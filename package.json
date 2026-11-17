@@ -131,6 +131,7 @@
     "!.guard",
     "!.tmp_removed",
     "!js/CLAUDE.md",
+      "!**/*.map",
       "!.minify-stage",
       {
         "from": ".minify-stage",

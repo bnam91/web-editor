@@ -5,9 +5,9 @@
  * M3 도우미 0: keepNames·format 안 씀 → 고전 스크립트 top-level 에 var 도우미가 안 생김(남의 전역을 덮지 않는다)
  * M4 고르기: build.files 그대로 — main.js·preload.js·js/ 는 실음 · tests/·scripts/·tools/·node_modules·스테이징은 안 실음 · 훅이 받는 정리본 꼴도 같은 집합
  * M5 스테이징: 임시 앱에서 실릴 JS 만 .minify-stage 에 · 주석 사라짐 · /*! 남음 · 다시 돌리면 지난 찌꺼기 지움
- * M6 asar 검증: 스테이징 사본으로 만든 asar = 문제 0 · 원본으로 만든 asar = «스테이징 사본과 다름» · 고지 잃은 asar = «/*! 고지 사라짐»
+ * M6 asar 검증: 스테이징 사본으로 만든 asar = 문제 0 · 원본으로 만든 asar = «스테이징 사본과 다름» · 고지 잃은 asar = «/*! 고지 사라짐» · .map(asar 안·unpacked) = «.map 실림»
  * M7 소스 글자를 «실행»하는 런타임(main/crash/scrub.js 가 js/report-buffer.js 를 new Function 으로 돌린다) — minify 본도 scrubPaths 가 돈다
- * M8 배선: build.beforePack·afterPack = 이 훅 · files 에 스테이징 묶음 + 본 묶음 제외 · esbuild 고정 판 devDependency · .gitignore
+ * M8 배선: build.beforePack·afterPack = 이 훅 · files 에 스테이징 묶음 + 본 묶음 제외 + "!**\/*.map" · esbuild 고정 판 devDependency · .gitignore
  * 양성대조(CTL · srv 실측 261117): minifyCode 가 원문을 그대로 돌려주게(«minify 단계 빼기») → M1·M2·M3·M5·M6 빨강(주석·긴 이름 남음 · 원본 asar 칸) · M4·M7·M8 초록
  */
 import test from 'node:test';
@@ -129,6 +129,11 @@ test('M6 asar 검증 — 스테이징 asar 통과 · 원본 asar «다름» · �
   assert.ok(MD.verifyAsar(stripped, dir).some((p) => p === '/*! 고지 사라짐: main.js'), '고지');
   const extra = await pack('extra', (src) => { copyStaged(src); fs.writeFileSync(path.join(src, 'js/b.js'), '// 원본\n'); });
   assert.ok(MD.verifyAsar(extra, dir).includes('minify 안 된 채 실림: js/b.js'));
+  const withMap = await pack('map', (src) => { copyStaged(src); fs.mkdirSync(path.join(src, 'node_modules/dep'), { recursive: true }); fs.writeFileSync(path.join(src, 'node_modules/dep/i.js.map'), '{}'); });
+  assert.ok(MD.verifyAsar(withMap, dir).includes('.map 실림: node_modules/dep/i.js.map'), 'asar 안 .map');
+  fs.mkdirSync(path.join(dir, 'good.asar.unpacked/node_modules/node-pty'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'good.asar.unpacked/node_modules/node-pty/x.js.map'), '{}');
+  assert.ok(MD.verifyAsar(good, dir).includes('.map 실림(unpacked): node_modules/node-pty/x.js.map'), 'unpacked .map');
 });
 
 test('M7 소스 글자를 실행하는 런타임 — minify 한 report-buffer.js 도 scrubPaths 가 돈다', () => {
@@ -147,6 +152,7 @@ test('M8 배선 — 훅 · 스테이징 묶음 · esbuild 고정 판 · .gitigno
   assert.equal(typeof MD.beforePack, 'function');
   assert.equal(typeof MD.afterPack, 'function');
   assert.ok(b.files.includes(`!${MD.STAGE}`), '본 묶음이 스테이징 폴더를 통째로 싣지 않게');
+  assert.ok(b.files.includes('!**/*.map'), '.map 제외 — 의존성 동봉 소스맵(asar 68 · node-pty unpacked 19 실측)까지 뺀다');
   assert.ok(b.files.some((f) => f && f.from === MD.STAGE && f.to === '.'), '스테이징 묶음');
   assert.match(PKG.devDependencies.esbuild, /^\d+\.\d+\.\d+$/, '고정 판');
   assert.match(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8'), /^\.minify-stage\/$/m);

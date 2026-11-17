@@ -7,6 +7,7 @@
  *     build.files 의 { from: ".minify-stage", to: "." } 묶음이 asar 에 «먼저» 들어가 원본을 이긴다
  *     (asarUtil.pack: 앱 본 묶음 fileSets[0] 을 맨 끝에 · 같은 경로는 첫 항목만). ⛔asar 를 뒤에서 고치지 않는다 — 무결성 퓨즈.
  *   afterPack: app.asar 를 열어 앱 JS(node_modules 밖)가 «전부» 스테이징 사본과 같고 /*! 고지가 남았는지 잰다 — 어긋나면 빌드 실패.
+ *     .map 은 asar·app.asar.unpacked 어디에도 0(build.files "!**\/*.map" — 의존성 동봉 소스맵 68+19 실측 261117).
  *     (위 «첫 항목이 이긴다»는 electron-builder 속사정이라 판이 바뀌면 조용히 원본이 실릴 수 있다 → 여기서 막는다.)
  *
  *   개발 소스(js/·main.js·preload.js)는 읽기만 한다 · npm start 무관(electron-builder 만 이 훅을 부른다).
@@ -89,10 +90,12 @@ function verifyAsar(asarPath, appDir) {
   const asar = require('@electron/asar');
   const stageDir = path.join(appDir, STAGE);
   const staged = new Set(listStaged(stageDir));
-  const packed = asar.listPackage(asarPath, { isPack: false })
-    .map((p) => p.replace(/^[\\/]+/, '').split(/[\\/]/).join('/'))
-    .filter((p) => JS_RE.test(p) && !p.startsWith('node_modules/') && !p.includes('/node_modules/'));
+  const all = asar.listPackage(asarPath, { isPack: false }).map((p) => p.replace(/^[\\/]+/, '').split(/[\\/]/).join('/'));
+  const packed = all.filter((p) => JS_RE.test(p) && !p.startsWith('node_modules/') && !p.includes('/node_modules/'));
   const problems = [];
+  /* .map 0 — build.files 의 "!**\/*.map" 이 앱·의존성(asar 안)과 asarUnpack(node-pty 등 app.asar.unpacked) 둘 다에서 뺐는지 */
+  for (const rel of all) if (/\.map$/i.test(rel)) problems.push(`.map 실림: ${rel}`);
+  for (const rel of listStaged(`${asarPath}.unpacked`)) if (/\.map$/i.test(rel)) problems.push(`.map 실림(unpacked): ${rel}`);
   for (const rel of packed) {
     if (!staged.has(rel)) { problems.push(`minify 안 된 채 실림: ${rel}`); continue; }
     const got = asar.extractFile(asarPath, rel).toString('utf8');
@@ -107,6 +110,7 @@ function verifyAsar(asarPath, appDir) {
 
 function listStaged(stageDir) {
   const out = [];
+  if (!fs.existsSync(stageDir)) return out;   // app.asar.unpacked 는 asarUnpack 이 없으면 안 생긴다
   (function walk(dir) {
     for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, ent.name);
