@@ -34,3 +34,6 @@ build/patena_*.png
 #   ★실측 2026-10-10: `tools/dom-scratch-mutate.py` 를 ★자가 시험에서 import 하니 ★생겼다.
 __pycache__/
 *.pyc
+
+# 배포 빌드 minify 스테이징(scripts/minify-dist.cjs beforePack 가 매번 새로 씀) — 재생성물
+.minify-stage/

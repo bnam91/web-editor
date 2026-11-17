@@ -130,8 +130,16 @@
     "!.github",
     "!.guard",
     "!.tmp_removed",
-    "!js/CLAUDE.md"
-    ]
+    "!js/CLAUDE.md",
+      "!.minify-stage",
+      {
+        "from": ".minify-stage",
+        "to": ".",
+        "filter": ["**/*"]
+      }
+    ],
+    "beforePack": "./scripts/minify-dist.cjs",
+    "afterPack": "./scripts/minify-dist.cjs"
   },
   "repository": {
     "type": "git",
@@ -148,7 +156,8 @@
   "devDependencies": {
     "@playwright/test": "^1.58.2",
     "electron": "43.8.6",
-    "electron-builder": "^26.8.1"
+    "electron-builder": "^26.8.1",
+    "esbuild": "0.28.2"
   },
   "dependencies": {
     "electron-updater": "^6.8.3",
