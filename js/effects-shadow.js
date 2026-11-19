@@ -37,7 +37,8 @@ import { textShadowControlsHtml } from './props/prop-text-template.js';
 export const FX_SHADOW_KEYS = ['fxShadow', 'fxShadowX', 'fxShadowY', 'fxShadowBlur', 'fxShadowColor', 'fxShadowOp'];
 /* ★텍스트 「Shadow」 절(prop-text-wireup-shadow.js SHADOW_DEFAULTS)에서 빌린 값 — 손으로 고른 수가 아니다. */
 export const FX_SHADOW_DEFAULTS = { x: 2, y: 2, blur: 4, color: '#000000', op: 50 };
-export const FX_SHADOW_RANGES = { x: [-20, 20], y: [-20, 20], blur: [0, 40], op: [0, 100] };
+/* t13B-05 — spread 범위는 옛 정본에 없던 칸이라 X 범위를 빌렸다(⛔R4 피그마 실측 전 임시 · 다른 칸은 옛 범위 그대로). */
+export const FX_SHADOW_RANGES = { x: [-20, 20], y: [-20, 20], blur: [0, 40], spread: [-20, 20], op: [0, 100] };
 
 /** ★★「반사에 그림자가 비치나」 — ★결론: ★안 비친다(실측). ★이 줄이 참값이다.
  *  ★역사 — 지디 1차 판정(2026-10-06)은 「비치는 것이 맞다 · 진짜 거울이 그렇다」였다. 같은 판정이 건 조건
@@ -67,13 +68,113 @@ const _hex6 = (h) => {
   return /^#[0-9a-f]{6}$/i.test(s) ? s.toLowerCase() : FX_SHADOW_DEFAULTS.color;
 };
 
-/** 효과 읽기 — {state:'none'|'on'|'off', x, y, blur, color, op}. ★패널·그리개·시험이 «같은 이 함수»를 본다. */
+/** 효과 읽기 — {state:'none'|'on'|'off', x, y, blur, color, op}. ★패널·그리개·시험이 «같은 이 함수»를 본다.
+ *  t13B-05 — 다중(fxShadows) 블럭이면 첫 줄을 옛 꼴로 돌려준다(옛 호출자·그리드 대리는 그대로). */
 export function fxShadowOf(el) {
   const ds = (el && el.dataset) || {};
+  if (ds.fxShadows !== undefined) {
+    const r = fxShadowsOf(el)[0];
+    return r ? { state: r.on ? 'on' : 'off', x: r.x, y: r.y, blur: r.blur, color: r.color, op: r.op } : { state: 'none', ...FX_SHADOW_DEFAULTS };
+  }
   const state = ds.fxShadow === 'on' ? 'on' : (ds.fxShadow === 'off' ? 'off' : 'none');
   const D = FX_SHADOW_DEFAULTS, R = FX_SHADOW_RANGES;
   return { state, x: _int(ds.fxShadowX, R.x, D.x), y: _int(ds.fxShadowY, R.y, D.y),
     blur: _int(ds.fxShadowBlur, R.blur, D.blur), color: _hex6(ds.fxShadowColor || D.color), op: _int(ds.fxShadowOp, R.op, D.op) };
+}
+
+/* ═══ t13B-05 다중 그림자 (현빈 261119 · 피그마 Effects 꼴) ═══════════════════════
+   정본 = dataset `fxShadows` 한 키 = JSON 배열 [{type:'drop'|'inner', on, x, y, blur, spread, color, op}] (배열 순서 = 목록 순서 · 앞 줄이 위에 그려진다).
+   ★옛 납작 6키는 «drop 한 줄»로 읽힌다(fxShadowsOf) ⇒ 안 만진 옛 문서는 바이트 그대로.
+   ★쓸 때(_writeRows) — 목록이 «spread 0 · 정수 · 옛 범위 안의 drop 한 줄»이면 옛 6키로 쓴다(옛 setFxShadow 와 같은 바이트 ·
+     그 꼴의 시험·t13B-01/02 선택자가 그대로 산다). 그 밖(줄 둘 이상 · inner · spread · 소수)은 배열만 남기고 6키는 지운다 — ⛔두 벌 동시 0.
+   ★저장값은 범위로 안 죈다(원 이너 그림자 변환값 4.8px·blur>40 이 살아야 한다) — 죄는 것은 사람이 고칠 때(patch)뿐.
+   대상 = 도형·프레임·에셋(_multiEl). 텍스트·그리드·그리드 원 대리는 옛 한 벌 그대로(R6). inner·spread = 도형·프레임만(_innerOk · 에셋은 R2 실측 대기). */
+export const FX_SHADOWS_KEY = 'fxShadows';
+const _r3 = (n) => Math.round(n * 1000) / 1000;
+const _num = (raw, d) => {
+  const n = typeof raw === 'number' ? raw : (typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN);
+  return Number.isFinite(n) ? _r3(n) : d;
+};
+/** 한 줄 정규화(읽기) — 모르는 값은 기본값 · 범위로는 안 죈다(위). */
+export function fxShadowRow(r = {}) {
+  const D = FX_SHADOW_DEFAULTS;
+  return { type: r.type === 'inner' ? 'inner' : 'drop', on: r.on !== false,
+    x: _num(r.x, D.x), y: _num(r.y, D.y), blur: Math.max(0, _num(r.blur, D.blur)), spread: _num(r.spread, 0),
+    color: _hex6(r.color || D.color), op: Math.max(0, Math.min(100, _num(r.op, D.op))) };
+}
+/** 목록 읽기 — ★그리개·패널·시험이 보는 한 문. 깨진 JSON = 빈 목록(키는 남긴다 · 지우지 않는다). */
+export function fxShadowsOf(el) {
+  const ds = (el && el.dataset) || {};
+  if (ds.fxShadows !== undefined) {
+    let a = null; try { a = JSON.parse(ds.fxShadows); } catch (_) { a = null; }
+    return Array.isArray(a) ? a.filter(r => r && typeof r === 'object').map(fxShadowRow) : [];
+  }
+  const fx = fxShadowOf(el);
+  return fx.state === 'none' ? [] : [{ type: 'drop', on: fx.state === 'on', x: fx.x, y: fx.y, blur: fx.blur, spread: 0, color: fx.color, op: fx.op }];
+}
+const _FLAT_NUM = [['x', 'fxShadowX'], ['y', 'fxShadowY'], ['blur', 'fxShadowBlur'], ['op', 'fxShadowOp']];
+/** 옛 6키로 옮겨 적을 수 있는 목록인가(위 «쓸 때»). */
+export function fxShadowsFlatAble(rows) {
+  const r = rows && rows.length === 1 ? rows[0] : null;
+  return !!r && r.type === 'drop' && r.spread === 0
+    && _FLAT_NUM.every(([k]) => Number.isInteger(r[k]) && r[k] >= FX_SHADOW_RANGES[k][0] && r[k] <= FX_SHADOW_RANGES[k][1]);
+}
+/** 목록 → dataset. 옛 꼴로 쓸 땐 «있던 키 · 기본값과 다른 값»만 적는다(옛 setFxShadow 가 남기는 키 묶음과 같게). */
+function _writeRows(ds, rows) {
+  if (!rows.length) { FX_SHADOW_KEYS.forEach(k => { delete ds[k]; }); delete ds.fxShadows; return; }
+  if (fxShadowsFlatAble(rows)) {
+    const r = rows[0], D = FX_SHADOW_DEFAULTS;
+    delete ds.fxShadows;
+    ds.fxShadow = r.on ? 'on' : 'off';
+    for (const [k, key] of _FLAT_NUM) if (ds[key] !== undefined || r[k] !== D[k]) ds[key] = String(r[k]);
+    if (ds.fxShadowColor !== undefined || r.color !== D.color) ds.fxShadowColor = r.color;
+    return;
+  }
+  FX_SHADOW_KEYS.forEach(k => { delete ds[k]; });
+  ds.fxShadows = JSON.stringify(rows.map(r => ({ type: r.type, on: r.on, x: r.x, y: r.y, blur: r.blur, spread: r.spread, color: r.color, op: r.op })));
+}
+/** 사람이 고친 값 — 옛 범위·정수로 죈다(옛 setFxShadow 와 같은 규칙 · spread 는 위 임시 범위). */
+function _clampPatch(p = {}) {
+  const R = FX_SHADOW_RANGES, D = FX_SHADOW_DEFAULTS, o = {};
+  for (const k of ['x', 'y', 'blur', 'spread', 'op']) if (p[k] !== undefined) o[k] = _int(p[k], R[k], k === 'spread' ? 0 : D[k]);
+  if (p.color !== undefined) o.color = _hex6(p.color);
+  if (p.type !== undefined) o.type = p.type === 'inner' ? 'inner' : 'drop';
+  if (p.on !== undefined) o.on = !!p.on;
+  return o;
+}
+const _cls = (el, c) => !!(el && el.classList && el.classList.contains(c));
+const _multiEl = (el) => _cls(el, 'shape-block') || _cls(el, 'frame-block') || _cls(el, 'asset-block');
+const _innerOk = (el) => _cls(el, 'shape-block') || _cls(el, 'frame-block');
+
+/** 목록 통째로 쓰기 — 다중 문의 바닥. ★이력: push-before(옛 setFxShadow 와 같은 규약 · 한 제스처 한 걸음). */
+export function setFxShadows(el, rows, { history = true } = {}) {
+  if (!el || !el.dataset) return { ok: false, code: 'NOT_FOUND' };
+  if (!Array.isArray(rows)) return { ok: false, code: 'INVALID' };
+  if (history) window.pushHistory?.('효과');
+  let list = rows.map(fxShadowRow);
+  if (!_innerOk(el)) list = list.map(r => ({ ...r, type: 'drop', spread: 0 }));   /* 에셋 — inner·spread 없음(R2 대기) */
+  _writeRows(el.dataset, list);
+  applyFxShadow(el);
+  window.scheduleAutoSave?.();
+  return { ok: true, applied: fxShadowsOf(el) };
+}
+/** 한 줄 고치기 — patch: {type?, on?, x?, y?, blur?, spread?, color?, op?} (사람 값 → 죈다). */
+export function setFxShadowRow(el, i, patch = {}, opts) {
+  const rows = fxShadowsOf(el);
+  if (!rows[i]) return { ok: false, code: 'NOT_FOUND' };
+  rows[i] = { ...rows[i], ..._clampPatch(patch) };
+  return setFxShadows(el, rows, opts);
+}
+/** 줄 더하기(맨 끝 · 기본 = Drop · 옛 기본값) */
+export function addFxShadowRow(el, row = {}, opts) {
+  return setFxShadows(el, [...fxShadowsOf(el), { ...FX_SHADOW_DEFAULTS, spread: 0, type: 'drop', on: true, ..._clampPatch(row) }], opts);
+}
+/** 줄 지우기 — 마지막 줄이면 키 전부 지움(✕ = 켜기 전 바이트). */
+export function removeFxShadowRow(el, i, opts) {
+  const rows = fxShadowsOf(el);
+  if (!rows[i]) return { ok: false, code: 'NOT_FOUND' };
+  rows.splice(i, 1);
+  return setFxShadows(el, rows, opts);
 }
 
 /** 그림자를 «거는 상자» — ★블럭 자신. 반사와 «같은 자리»지만 서로 다른 속성을 쓴다(filter ↔ -webkit-box-reflect).
@@ -122,6 +223,12 @@ export function applyFxShadow(el) {
  *  ★이력: 부르기 «전»에 pushHistory(push-before · 반사와 같은 규약) — 한 제스처 한 걸음. */
 export function setFxShadow(el, patch = {}, { history = true } = {}) {
   if (!el || !el.dataset) return { ok: false, code: 'NOT_FOUND' };
+  if (el.dataset.fxShadows !== undefined) {   /* t13B-05 — 다중 블럭이면 첫 줄을 고친다(none = 목록 통째 지움) */
+    if (patch.state === 'none') return setFxShadows(el, [], { history });
+    const { state, ...rest } = patch;
+    if (!fxShadowsOf(el).length) return addFxShadowRow(el, { ...rest, on: state !== 'off' }, { history });
+    return setFxShadowRow(el, 0, { ...rest, ...(state === 'on' || state === 'off' ? { on: state === 'on' } : {}) }, { history });
+  }
   if (history) window.pushHistory?.('효과');
   const ds = el.dataset;
   if (patch.state === 'none') { FX_SHADOW_KEYS.forEach(k => { delete ds[k]; }); }
@@ -258,5 +365,6 @@ registerFxType({
 });
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { fxShadowOf, applyFxShadow, setFxShadow, fxShadowFilterOf, fxShadowBoxOf, FX_SHADOW_KEYS, FX_SHADOW_DEFAULTS, FX_SHADOW_RANGES });
+  Object.assign(window, { fxShadowOf, applyFxShadow, setFxShadow, fxShadowFilterOf, fxShadowBoxOf, FX_SHADOW_KEYS, FX_SHADOW_DEFAULTS, FX_SHADOW_RANGES,
+    fxShadowsOf, setFxShadows, setFxShadowRow, addFxShadowRow, removeFxShadowRow });
 }
