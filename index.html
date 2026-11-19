@@ -142,6 +142,11 @@
         <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1v7M3 5l3 3 3-3"/><path d="M2 10h8"/></svg>
         JSON 내보내기
       </div>
+      <!-- HTML-EXPORT-ADMIN-ONLY-01 — 관리자만 보인다(노출 = js/io/export-html.js syncHtmlExportMenu · main will-download 도 같은 문지기). -->
+      <div class="pub-dd-item" id="html-export-item" style="display:none" onclick="exportHTMLFile(); closePublishDropdown()" title="단독 HTML 파일로 내보내기 (관리자)">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 3L1 6l3 3M8 3l3 3-3 3"/></svg>
+        HTML 내보내기
+      </div>
       <div class="pub-dd-divider"></div>
       <div class="pub-dd-item pub-dd-item--row" id="figma-bridge-item" onclick="toggleFigmaBridge(event)">
         <span style="display:flex;align-items:center;gap:6px;">
