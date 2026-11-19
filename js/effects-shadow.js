@@ -151,9 +151,11 @@ export function setFxShadows(el, rows, { history = true } = {}) {
   if (!el || !el.dataset) return { ok: false, code: 'NOT_FOUND' };
   if (!Array.isArray(rows)) return { ok: false, code: 'INVALID' };
   if (history) window.pushHistory?.('효과');
+  const wasRows = el.dataset.fxShadows !== undefined;
   let list = rows.map(fxShadowRow);
   if (!_innerOk(el)) list = list.map(r => ({ ...r, type: 'drop', spread: 0 }));   /* 에셋 — inner·spread 없음(R2 대기) */
   _writeRows(el.dataset, list);
+  if (wasRows && el.dataset.fxShadows === undefined && el.style) _clearRowsPaint(el);   /* 배열 → 옛 6키: 배열 그림을 걷고 옛 그리개가 다시 그린다 */
   applyFxShadow(el);
   window.scheduleAutoSave?.();
   return { ok: true, applied: fxShadowsOf(el) };
@@ -206,11 +208,147 @@ export function fxShadowBoxOf(keys) {
 
 function _dropEmptyStyle(el) { if (el && el.getAttribute && el.getAttribute('style') === '') el.removeAttribute('style'); }
 
+/* ═══ t13B-05 그리기 — 배열 블럭(fxShadows) ══════════════════════════════════════
+   대상 × 기법(코드로 정한 것 · 피그마 실측 전):
+     도형(svg)      = svg 안 <filter> 하나(줄마다 사슬 → feMerge · 원의 옛 이너 그림자 사슬을 일반화) — 도형 모양(알파)을 따른다.
+                      값은 px → viewBox 로 «축마다» 환산(svg 가 preserveAspectRatio none) ⇒ 화면에선 등방 · 크기가 바뀌면 다시 짓는다(ResizeObserver).
+                      ⚠️도형 «요소마다» 걸린다(원 N개 = 원마다 · 옛 이너 그림자와 같은 결) · spread = feMorphology(네모 커널 — 큰 값은 각진다 · R5 허용).
+                      가림막(.shape-redact)은 칠이 비어 알파가 없다 ⇒ box-shadow 목록(t13B-02 와 같은 갈래).
+     프레임          = drop(spread 0) → filter drop-shadow 사슬(옛 기법 · 실루엣) · drop(spread≠0)·inner → box-shadow(상자 · inner 는 inset = 자식 «아래» · R3 미정).
+     에셋            = drop 만 filter drop-shadow 사슬(투명 PNG 윤곽 · 옛 그대로 · R2 미정).
+   ⚠️filter drop-shadow 를 여러 개 이으면 뒤 그림자가 앞 그림자의 그림자도 친다(CSS 사슬) — 프레임·에셋 다중 drop 의 알려진 차이. */
+const _fxshId = (id) => `fxsh-${id || 'shp_anon'}`;
+const _FILL_SEL = ':scope > rect, :scope > ellipse, :scope > circle, :scope > polygon, :scope > polyline, :scope > path, :scope > line';
+/** 블럭의 화면 크기(디자인 px · 배율 transform 앞). 레이아웃이 없으면(숨은 페이지) 래퍼 프레임 dataset. */
+export function fxShadowBoxPx(block) {
+  const w = block.offsetWidth, h = block.offsetHeight;
+  if (w > 0 && h > 0) return [w, h];
+  const f = block.parentElement && block.parentElement.dataset;
+  const fw = Number(f && f.width), fh = Number(f && f.height);
+  return [fw > 0 ? fw : 100, fh > 0 ? fh : 100];
+}
+const _boxCss = (r) => `${r.type === 'inner' ? 'inset ' : ''}${r.x}px ${r.y}px ${r.blur}px ${r.spread}px ${_rgba(r)}`;
+/** 줄 하나가 블럭 밖으로 번지는 px(필터 영역 여백) — 3σ + 옮김 + spread. */
+const _extPx = (r) => Math.max(Math.abs(r.x), Math.abs(r.y)) + 1.5 * r.blur + Math.abs(r.spread);
+
+/** 줄 목록 → svg <filter> 글자(순수 · 단위 시험이 잰다).
+ *  k = [sx, sy] = viewBox 단위 / px (축마다) · region = 'bbox'(요소 상자 −20% · 옛 원 이너 그림자와 같은 글자) | [x, y, w, h](userSpaceOnUse · viewBox 단위).
+ *  그리는 순서 = 앞 줄이 위: drop(뒤 줄부터) → 원래 그림 → inner(뒤 줄부터). 숨긴 줄(on:false)은 빠진다 · 다 숨기면 ''. */
+export function fxShadowSvgFilter(rows, { id, k = [1, 1], region = 'bbox' } = {}) {
+  const vis = (rows || []).map((r, i) => [fxShadowRow(r), i]).filter(([r]) => r.on);
+  if (!vis.length) return '';
+  const [sx, sy] = k;
+  const two = (a, b) => (_r3(a) === _r3(b) ? `${_r3(a)}` : `${_r3(a)} ${_r3(b)}`);
+  let body = '';
+  const drops = [], inners = [];
+  for (const [r, i] of vis) {
+    const n = i ? String(i) : '';
+    const mor = (src) => {   /* spread > 0 = 키운다 — drop 은 알파를, inner 는 뒤집은 알파를(그림자가 안쪽으로 두꺼워진다) */
+      if (!r.spread) return src;
+      body += `<feMorphology in="${src}" operator="${r.spread > 0 ? 'dilate' : 'erode'}" radius="${two(Math.abs(r.spread) * sx, Math.abs(r.spread) * sy)}" result="mor${n}"/>`;
+      return `mor${n}`;
+    };
+    let src;
+    if (r.type === 'inner') {
+      body += `<feComponentTransfer in="SourceAlpha" result="inv${n}"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>`;
+      src = mor(`inv${n}`);
+    } else src = mor('SourceAlpha');
+    if (r.blur > 0) { body += `<feGaussianBlur in="${src}" stdDeviation="${two(r.blur / 2 * sx, r.blur / 2 * sy)}" result="blur${n}"/>`; src = `blur${n}`; }
+    body += `<feOffset in="${src}" dx="${_r3(r.x * sx)}" dy="${_r3(r.y * sy)}" result="off${n}"/>`
+      + `<feFlood flood-color="${r.color}" flood-opacity="${_r3(r.op / 100)}" result="col${n}"/>`;
+    if (r.type === 'inner') {
+      body += `<feComposite in="col${n}" in2="off${n}" operator="in" result="sh${n}"/>`
+        + `<feComposite in="sh${n}" in2="SourceAlpha" operator="in" result="inner${n}"/>`;
+      inners.push(`inner${n}`);
+    } else {
+      body += `<feComposite in="col${n}" in2="off${n}" operator="in" result="drop${n}"/>`;
+      drops.push(`drop${n}`);
+    }
+  }
+  const merge = [...drops.reverse(), 'SourceGraphic', ...inners.reverse()].map(x => `<feMergeNode in="${x}"/>`).join('');
+  const reg = region === 'bbox' ? 'x="-20%" y="-20%" width="140%" height="140%"'
+    : `filterUnits="userSpaceOnUse" x="${_r3(region[0])}" y="${_r3(region[1])}" width="${_r3(region[2])}" height="${_r3(region[3])}"`;
+  return `<filter id="${id}" ${reg} color-interpolation-filters="sRGB">${body}<feMerge>${merge}</feMerge></filter>`;
+}
+
+/** 배열 블럭이 남긴 그림(필터·box-shadow·svg 필터·감시)을 걷는다 — 배열 → 옛 6키로 돌아갈 때 · 다시 그리기 전. */
+function _clearRowsPaint(el) {
+  el.style.removeProperty('filter');
+  el.style.removeProperty('box-shadow');
+  const svg = _cls(el, 'shape-block') ? el.querySelector('svg.shape-svg') : null;
+  if (svg) {
+    svg.querySelectorAll(':scope > filter[id^="fxsh-"]').forEach(f => f.remove());
+    svg.querySelectorAll('[filter^="url(#fxsh-"]').forEach(n => n.removeAttribute('filter'));
+    if (svg.style.overflow === 'visible') { svg.style.removeProperty('overflow'); if (svg.getAttribute('style') === '') svg.removeAttribute('style'); }
+  }
+  if (el._fxShRO) { el._fxShRO.disconnect(); delete el._fxShRO; }
+  _dropEmptyStyle(el);
+}
+
+/** 도형 svg 필터 — 멱등(같은 글자면 안 쓴다 · 감시 콜백이 매번 부른다). */
+function _paintShapeSvg(el, rows) {
+  const svg = el.querySelector('svg.shape-svg');
+  if (!svg) return;
+  const [W, H] = fxShadowBoxPx(el);
+  const vb = (svg.getAttribute('viewBox') || '0 0 100 100').split(/[\s,]+/).map(Number);
+  const vbW = vb[2] > 0 ? vb[2] : 100, vbH = vb[3] > 0 ? vb[3] : 100;
+  const sx = vbW / W, sy = vbH / H;
+  const vis = rows.filter(r => r.on);
+  const ext = vis.reduce((m, r) => Math.max(m, _extPx(r)), 0);
+  /* 요소 상자(px) — 원 N개는 원 하나(viewBox 100) · 선·화살표는 상자 높이 0 이라 bbox 영역을 못 쓴다 */
+  const t = el.dataset.shapeType;
+  const elW = (t === 'ellipse' ? 100 : vbW) / sx, elH = vbH / sy;
+  const bboxOk = t !== 'line' && t !== 'arrow' && ext <= 0.2 * Math.min(elW, elH);   /* 옛 원 이너 그림자(3 + 3σ = 18 ≤ 20) 가 이 가지 — 같은 글자 */
+  const pad = ext + 1;
+  const region = bboxOk ? 'bbox' : [vb[0] - pad * sx, vb[1] - pad * sy, vbW + 2 * pad * sx, vbH + 2 * pad * sy];
+  const id = _fxshId(el.id);
+  const html = fxShadowSvgFilter(rows, { id, k: [sx, sy], region });
+  const old = svg.querySelector(':scope > filter[id^="fxsh-"]');
+  if (!html) { if (old) _clearRowsPaint(el); return; }
+  const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  tmp.innerHTML = html;
+  const f = tmp.firstChild;   /* 같은 직렬화꼴끼리 잰다(<feFuncA/> 는 넣었다 읽으면 </feFuncA> — block-factory F2 와 같은 병) */
+  if (!old || old.outerHTML !== f.outerHTML) {
+    if (old) old.replaceWith(f); else { const defs = svg.querySelector(':scope > defs'); defs ? defs.after(f) : svg.prepend(f); }
+  }
+  svg.querySelectorAll(':scope > filter[id^="fxsh-"]').forEach((f, i) => { if (i) f.remove(); });
+  const url = `url(#${id})`;
+  svg.querySelectorAll(_FILL_SEL).forEach(n => { if (n.getAttribute('filter') !== url) n.setAttribute('filter', url); });
+  const drop = vis.some(r => r.type === 'drop');
+  if (drop && svg.style.overflow !== 'visible') svg.style.overflow = 'visible';   /* svg 는 기본 overflow hidden — 밖으로 번지는 drop 이 잘린다 */
+  if (!drop && svg.style.overflow === 'visible') { svg.style.removeProperty('overflow'); if (svg.getAttribute('style') === '') svg.removeAttribute('style'); }
+  if (!el._fxShRO && typeof ResizeObserver !== 'undefined') {
+    let last = `${W}x${H}`;
+    el._fxShRO = new ResizeObserver(() => { const k = fxShadowBoxPx(el).join('x'); if (k !== last) { last = k; _applyRows(el); } });
+    el._fxShRO.observe(el);
+  }
+}
+
+function _applyRows(el) {
+  const rows = fxShadowsOf(el);
+  const vis = rows.filter(r => r.on);
+  if (_cls(el, 'shape-block') && !_cls(el, 'shape-redact')) {
+    el.style.removeProperty('filter'); el.style.removeProperty('box-shadow'); _dropEmptyStyle(el);
+    _paintShapeSvg(el, rows);
+    return;
+  }
+  const svg = _cls(el, 'shape-block') ? el.querySelector('svg.shape-svg') : null;
+  if (svg && svg.querySelector(':scope > filter[id^="fxsh-"]')) _clearRowsPaint(el);   /* 가림막을 켠 도형 — svg 필터 → 상자 그림자 */
+  const boxAll = _cls(el, 'shape-block');               /* 가림막 = 전부 상자 */
+  const innerOk = _innerOk(el);
+  const drops = vis.filter(r => r.type === 'drop' && (!innerOk || r.spread === 0) && !boxAll);
+  const boxes = innerOk ? vis.filter(r => boxAll || r.type === 'inner' || r.spread !== 0) : [];
+  if (drops.length) el.style.filter = drops.map(_css).join(' '); else el.style.removeProperty('filter');
+  if (boxes.length) el.style.boxShadow = boxes.map(_boxCss).join(', '); else el.style.removeProperty('box-shadow');
+  _dropEmptyStyle(el);
+}
+
 /** 데이터 → 화면. ★키 없음·흔적 없음 = 아무것도 안 만진다(옛 문서 바이트 동일). */
 export function applyFxShadow(el) {
   if (!el || !el.style) return;
   /* ★그리드 = 블럭 자신이 아니라 배경 층(.grd-bg)에 — 그 층은 렌더러가 키를 읽어 다시 짓는다(⛔블럭 filter 금지: 칸·글자마다 그림자가 생긴다). */
   if (el.classList && el.classList.contains('grid-block')) { window.applyGridBlockBg?.(el); return; }
+  if (el.dataset && el.dataset.fxShadows !== undefined) { _applyRows(el); return; }   /* t13B-05 */
   const fx = fxShadowOf(el);
   const t = _target(el);
   const trace = !!(t.style && t.style.filter);
@@ -362,6 +500,13 @@ registerFxType({
   add:  (el) => (_isText(el) ? _txtAdd(el) : setFxShadow(el, { state: 'on' })),
   card: (el, P) => (_isText(el) ? _txtCardHtml(el, P) : _shadowCardHtml(el, P)),
   wire: (el, P, again) => (_isText(el) ? _txtWire(el, P, again) : _wireShadowCard(el, P, again)),
+  /* t13B-05 — 배열 블럭은 svg 필터·감시(ResizeObserver)를 문서를 연 뒤 다시 세운다(인라인 filter 와 달리 크기를 따라 다시 지어야 한다). */
+  watchAll: (root = document) => {
+    if (!root || !root.querySelectorAll) return 0;
+    const els = root.querySelectorAll('[data-fx-shadows]');
+    els.forEach(applyFxShadow);
+    return els.length;
+  },
 });
 
 if (typeof window !== 'undefined') {

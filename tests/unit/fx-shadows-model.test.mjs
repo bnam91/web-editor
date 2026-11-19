@@ -3,7 +3,9 @@
  *   재는 것 = dataset ↔ 목록 한 축: 옛 6키 읽기 · 쓰기 규칙(옛 꼴로 적을 수 있으면 옛 바이트 · 아니면 배열만) · 사람 값 죄기.
  *   그리기·패널·저장 왕복은 tests/dom/fx-shadows-multi.dom.spec.js.
  *   effects-shadow.js 의 import 셋(명부·텍스트 그림자 두 파일)은 대역으로 둔다 — 이 시험은 그 셋을 안 잰다.
- *   양성대조: _patches/T13B05-U1-CTL-always-array.patch(옛 꼴 쓰기 가지 삭제) → M2·M4 빨강.
+ *   F* = svg 필터 글자(fxShadowSvgFilter · 순수).
+ *   양성대조: _patches/T13B05-U1-CTL-always-array.patch(옛 꼴 쓰기 가지 삭제) → M2·M4 빨강 ·
+ *             _patches/T13B05-U2-CTL-merge-order.patch(drop 쌓는 순서 뒤집음) → F2 빨강(+ DOM G4).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +17,7 @@ const { mkTmpRoot } = _cr(import.meta.url)('./_tmproot.js');
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 globalThis.window = globalThis.window || {};   /* 제품 코드가 window.pushHistory?.() 를 부른다 — 이름만 서면 된다 */
-const M = await (async () => {
+const { M, E } = await (async () => {
   const tmp = mkTmpRoot('gd-fxsh-');
   fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
   fs.mkdirSync(path.join(tmp, 'props'));
@@ -25,7 +27,7 @@ const M = await (async () => {
   for (const f of ['effects-shadow.js', 'shape-ellipse.js', 'shape-star.js']) {
     if (fs.existsSync(path.join(ROOT, 'js', f))) fs.copyFileSync(path.join(ROOT, 'js', f), path.join(tmp, f));
   }
-  return import(pathToFileURL(path.join(tmp, 'effects-shadow.js')).href);
+  return { M: await import(pathToFileURL(path.join(tmp, 'effects-shadow.js')).href), E: await import(pathToFileURL(path.join(tmp, 'shape-ellipse.js')).href) };
 })();
 
 /** 가짜 블럭 — dataset 과 클래스만(style 없음 ⇒ applyFxShadow 는 그리지 않는다). */
@@ -102,4 +104,36 @@ test('M7 깨진 JSON = 빈 목록(던지지 않는다) · 옛 문(fxShadowOf·se
   assert.equal(M.fxShadowsOf(s).length, 2, '옛 문이 둘째 줄을 안 지운다');
   M.setFxShadow(s, { state: 'none' }, { history: false });
   assert.deepEqual(s.dataset, {});
+});
+
+/* ══ F — svg 필터 글자(도형 갈래) ══ */
+const oldEllFilter = (s) => (E.ellipseInnerSVG({ shadow: s, id: 'X' }).match(/<filter[\s\S]*?<\/filter>/) || [''])[0];
+
+test('F1 ★원 옛 이너 그림자와 같은 사슬 — 정원 160px · 세기 35 의 px 값을 viewBox 로 되돌리면 옛 글자(id 만 다름)', () => {
+  const H = 160, k = 100 / H;
+  const got = M.fxShadowSvgFilter([{ type: 'inner', x: 0, y: 3 * H / 100, blur: 2 * 5 * H / 100, op: 35 * 0.6 }], { id: 'eish-X', k: [k, k], region: 'bbox' });
+  assert.ok(oldEllFilter(35).length > 50, '[전제] 옛 필터 글자를 뽑았다');
+  assert.equal(got, oldEllFilter(35));
+});
+
+test('F2 쌓는 순서 — drop 은 원래 그림 밑(뒤 줄부터) · inner 는 위(뒤 줄부터) · 숨긴 줄 빠짐 · 다 숨기면 빈 글자', () => {
+  const f = M.fxShadowSvgFilter([{ type: 'drop' }, { type: 'inner' }, { type: 'drop', on: false }, { type: 'drop' }, { type: 'inner' }], { id: 'f' });
+  const merge = [...f.matchAll(/<feMergeNode in="([^"]+)"\/>/g)].map(m => m[1]);
+  assert.deepEqual(merge, ['drop3', 'drop', 'SourceGraphic', 'inner4', 'inner1']);
+  assert.equal(M.fxShadowSvgFilter([{ on: false }], { id: 'f' }), '');
+});
+
+test('F3 축마다 환산 · spread = feMorphology(drop 양수 dilate · 음수 erode · inner 양수 dilate) · blur 0 = 흐림 없음', () => {
+  const f = M.fxShadowSvgFilter([{ type: 'drop', x: 10, y: 4, blur: 8, spread: 2 }], { id: 'f', k: [0.5, 1] });
+  assert.match(f, /stdDeviation="2 4"/);
+  assert.match(f, /dx="5" dy="4"/);
+  assert.match(f, /<feMorphology in="SourceAlpha" operator="dilate" radius="1 2"/);
+  assert.match(M.fxShadowSvgFilter([{ type: 'drop', spread: -3 }], { id: 'f' }), /operator="erode" radius="3"/);
+  assert.match(M.fxShadowSvgFilter([{ type: 'inner', spread: 3 }], { id: 'f' }), /<feMorphology in="inv" operator="dilate"/);
+  assert.doesNotMatch(M.fxShadowSvgFilter([{ blur: 0 }], { id: 'f' }), /feGaussianBlur/);
+});
+
+test('F4 영역 — bbox = 옛 −20% 글자 · 배열 = userSpaceOnUse(viewBox 단위)', () => {
+  assert.match(M.fxShadowSvgFilter([{}], { id: 'f' }), /x="-20%" y="-20%" width="140%" height="140%"/);
+  assert.match(M.fxShadowSvgFilter([{}], { id: 'f', region: [-5, -6, 110, 112] }), /filterUnits="userSpaceOnUse" x="-5" y="-6" width="110" height="112"/);
 });

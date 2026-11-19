@@ -2614,6 +2614,11 @@ body.redact-mosaic-off .shape-block.shape-redact[data-shape-redact-mode="mosaic"
 .frame-block:has(.shape-block.selected) {
   overflow: visible;
 }
+/* t13B-05 — 다중 그림자(fxShadows) 도형의 래퍼(도형 하나를 감싼 껍데기)는 안 자른다 — drop 이 도형 상자 밖으로 번진다.
+   직속 자식만(바깥 사용자 프레임의 내용 자르기는 그대로). 옛 6키 도형은 t13B-01 의 같은 꼴 규칙이 맡는다. */
+.frame-block:has(> .shape-block[data-fx-shadows]) {
+  overflow: visible;
+}
 
 /* 회전된 자식을 가진 frame은 항상 overflow 해제 —
    사용자 의도: 회전 시 frame 크기는 그대로 두되 시각적 잘림은 피한다.

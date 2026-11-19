@@ -2978,6 +2978,7 @@ function refreshShapeInnerSVG(block) {
     });
   }
   relinkShapeGradient(block);   // def id 도 grad-<지금 id> 로(붙여넣기로 id 가 바뀐 사본·저장본 치유)
+  if (block.dataset.fxShadows !== undefined) window.applyFxShadow?.(block);   // t13B-05 — 위 innerHTML 이 그림자 svg 필터를 지웠다 → 다시 짓는다
 }
 window.refreshShapeInnerSVG = refreshShapeInnerSVG;
 
