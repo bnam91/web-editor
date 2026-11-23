@@ -895,6 +895,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   });
   wrapper.addEventListener('dragstart', e => {
     e.stopPropagation();
+    if (ssEl.dataset.gridCell === 'true') { e.preventDefault(); return; }   // 그리드 칸은 자리다 — 줄 끌기로 빼지 않는다(P2a H2 · 슬라이드 칸은 레이어에 안 나옴)
     window.layerDragSrc = wrapper;
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
@@ -960,6 +961,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
     });
     header.addEventListener('dragstart', e => {
       e.stopPropagation();
+      if (ssEl.dataset.gridCell === 'true') { e.preventDefault(); return; }   // P2a H2(위와 같은 까닭)
       window.layerDragSrc = group;
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', '');

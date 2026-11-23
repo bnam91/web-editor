@@ -2263,6 +2263,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
   )];
   // text-frame 래퍼는 그룹 대상이 아님 (안의 text-block이 실제 선택 단위)
   selected = selected.filter(el => el.dataset?.textFrame !== 'true');
+  selected = selected.filter(el => el.dataset?.gridCell !== 'true');   // 그리드 칸도 자리다(P2a H3 · 칸 «안» 블럭은 묶을 수 있다)
   selected = selected.filter(el => el.dataset?.sldCell !== '1');   // SLIDE-CELL-AS-FRAME-01 — 슬라이드 칸은 트랙 자리라 묶어 빼지 않는다(칸 «안» 블럭은 묶을 수 있다)
   // ★도형은 «래퍼째» 한 단위다(0918 A안, T-057) — shape-block 을 그 도형 래퍼로 바꿔 묶는다.
   //   안 바꾸면 ① freeLayout 분기에서 closest 가 도형 래퍼 자신을 잡아 새 그룹/프레임이 래퍼 «안»에 생기고

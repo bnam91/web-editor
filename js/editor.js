@@ -1363,6 +1363,7 @@ function duplicateSelected() {
   const selSS = window._leafSelFrames?.()[0] || document.querySelector('.frame-block.selected:not([data-text-frame])');
   const selSection = document.querySelector('.section-block.selected');
   /* SLIDE-CELL-AS-FRAME-01 적대 리뷰 [중간4] — 칸만 고른 ⌘D 가 아래 폴백(copySelected+paste)으로 슬라이드 «통째»를 그 칸 «안»에 중첩 복제했다 ⇒ 칸만 골랐으면 무시(알림) · 칸 «안» 블럭을 고른 ⌘D 는 위 블럭 갈래 그대로 */
+  if (selSS && selSS.dataset.gridCell === 'true' && !selBlock) { window.showToast?.('칸은 복제할 수 없어요 — 칸 안 블럭을 고르세요'); return; }   // 그리드 칸(P2a H7 · 슬라이드 칸 아래 줄과 같은 결)
   if (selSS && selSS.dataset.sldCell === '1' && !selBlock) { window.showToast?.('칸은 복제할 수 없어요 — 패널 «프레임 추가하기»를 쓰세요'); return; }
 
   // freeLayout 내 절대 배치 블록: text-frame 또는 shape-frame 래퍼 복제
@@ -1768,7 +1769,7 @@ function copySelected() {
       : ((_row1 && _isRowFullySelected(_row1, ALL_TYPES_SEL)) ? _row1 : selNormal);
     const banner = target.closest?.('.frame-block[data-banner-preset]');
     clipboard = { type: 'block', html: target.outerHTML, sourceBannerId: banner?.id || null };
-  } else if (selSS && selSS.dataset.sldCell === '1') {
+  } else if (selSS && (selSS.dataset.sldCell === '1' || selSS.dataset.gridCell === 'true')) {   // + 그리드 칸(P2a H7 — 칸을 담으면 .row 째 = 그리드 통째)
     /* SLIDE-CELL-AS-FRAME-01 적대 리뷰 [높음1] — 칸을 고른 ⌘C/⌘X/⌘D 가 아래 갈래로 «슬라이드 줄 통째»를 담았다 ⇒ 칸은 복사 단위가 아니다(트랙 밖에 칸을 붙일 자리가 없다) · 클립보드 무변 */
     window.showToast?.('칸은 복사할 수 없어요 — 칸 안 블럭을 고르세요');
     return;
@@ -2190,7 +2191,7 @@ function _pasteTarget(dup) {
   const f = fr.length === 1 ? fr[0] : null;
   if (!f || f.querySelector('.selected') || isShapeFrame(f) || f.dataset.bannerPreset || f.dataset.group === 'true') return null;
   if ((clipboard.items ? clipboard.items.map(i => i.srcId) : [clipboard.srcId]).includes(f.id)) return null;   // 제 프레임을 고른 채 ⌘C⌘V = 다음 자리(frame-insert-sibling S1a)
-  return window._enteredFrame === f ? { into: f } : null;
+  return window._enteredFrame === f ? { into: window.frameGridInsertTarget?.(f) || f } : null;   // 그리드 호스트에 들어갔으면 칸으로(P2a H4)
 }
 /* into 면 그 프레임 끝(자유면 좌표 단위로 쌓기) · 아니면 키보드 입구 옛 문. */
 function _putIn(t, sec, el) {
@@ -4052,6 +4053,12 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
         .some(el => el !== selSS && !selSS.contains(el) && !el.contains(selSS));
       /* SLIDE-CELL-AS-FRAME-01 적대 리뷰 [높음1] — 슬라이드 칸(data-sld-cell)만 골라 ⌫/Delete/⌘X 면 아래 «프레임 줄째 삭제»가 selSS.closest('.row') = 슬라이드 줄 «통째»를 지웠다.
          ⇒ 칸 둘 이상 = 그 칸만 빼기(패널 ✕ 와 같은 일) · 한 칸 = 무동작(알림) · ⌘X(잘라내기)는 칸이면 무동작(복사도 막았다 — 아래 copySelected) */
+      /* 그리드 칸(frame-grid.js) — 칸 하나 ⌫ 가 아래 «프레임 줄째 삭제»로 호스트가 든 .row 통째를 지웠다(P2a H7). 칸은 자리다 ⇒ 무동작(알림) · 행·열 지우기는 그리드 쪽 일 */
+      if (!ssHasSelectedChild && !_selOutsideSS && selSS.dataset.gridCell === 'true') {
+        consumed = true;
+        window.showToast?.(isCut ? '칸은 잘라낼 수 없어요 — 칸 안 블럭을 고르세요' : '칸은 지울 수 없어요 — 칸 안 블럭을 고르세요');
+        return consumed;
+      }
       if (!ssHasSelectedChild && !_selOutsideSS && selSS.dataset.sldCell === '1') {
         consumed = true;
         const sl = selSS.closest('.slide-block');
@@ -5113,6 +5120,8 @@ function moveBlock(blockId, { beforeId, afterId } = {}) {
   if (!refUnit || refUnit === unit) return false;
   // 순환 방지 — 기준이 이동 대상 내부(또는 그 반대)면 거부
   if (unit.contains(refUnit) || refUnit.contains(unit)) return false;
+  /* 그리드(frame-grid.js) — 칸은 옮기지 않고, 칸 «옆»(= 호스트 직속)으로도 안 옮긴다(P2a H5) */
+  if (unit.dataset?.gridCell === 'true' || window.isFrameGridHost?.(refUnit.parentElement)) return false;
   // ★moveSection의 실수(이동 «후»에 pushHistory → undo가 대기중 변경까지 뭉갬, INV-B3 ②)를
   //   복제하지 않는다 — 검증을 모두 끝낸 뒤, mutate «전»에 pushHistory.
   pushHistory('블록 이동 전');
@@ -5131,7 +5140,8 @@ function insertGapAfterBlock(blockId, height) {
   if (!block) return null;
   const gb = window.makeGapBlock?.() || (() => { const d = document.createElement('div'); d.className = 'gap-block'; d.dataset.type = 'gap'; d.id = 'gb_' + Math.random().toString(36).slice(2,8); return d; })();
   if (height) gb.style.height = height + 'px';
-  anchorUnitOf(block).after(gb);   // shp_ 기준이면 래퍼 뒤(래퍼 안 ✗)
+  if (block.dataset?.gridCell === 'true') block.appendChild(gb);   // 그리드 칸 «바로 아래» = 칸 안 끝(호스트 직속 = 없는 칸 · P2a H6)
+  else anchorUnitOf(block).after(gb);   // shp_ 기준이면 래퍼 뒤(래퍼 안 ✗)
   if (typeof window.bindBlock === 'function') { try { window.bindBlock(gb); } catch (_) {} }
   pushHistory('갭 삽입 전');
   window.buildLayerPanel?.();

@@ -50,12 +50,15 @@ test('H1 칸 끌기 — 고른 칸을 섹션으로 끌어도 칸은 제자리', 
 test('H2 레이어 패널 — 칸 줄은 끌기 시작이 막힌다', async ({ page }) => {
   const s = await scene(page);
   const r = await page.evaluate((c0) => {
-    const row = document.getElementById(c0)._layerItem;
-    if (!row) return { noRow: true };
-    const handles = [row, row.closest('.layer-row-group')?.querySelector('.layer-row-header')].filter(Boolean);
+    window.buildLayerPanel();   // 칸에 자식이 생긴 뒤의 줄(자식 있으면 묶음 머리 · 없으면 낱 줄 — 두 꼴 다 makeLayerFrameItem)
+    const k0 = document.getElementById(c0), k1 = k0.nextElementSibling;
+    k1.innerHTML = '';   // 칸 2 = 빈 칸(낱 줄 꼴)
+    window.buildLayerPanel();
+    const handles = [k0._layerItem, k1._layerItem].filter(Boolean);   // ⛔closest 묶음 머리를 잡지 마라 — 그건 호스트 줄이다(호스트는 끌 수 있어야 한다)
+    if (handles.length !== 2) return { noRow: true };
     return handles.map(el => { const ev = new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }); window.layerDragSrc = null; el.dispatchEvent(ev); return { prevented: ev.defaultPrevented, src: !!window.layerDragSrc }; });
   }, s.c0);
-  expect(Array.isArray(r) && r.length > 0, '전제 — 칸의 레이어 줄이 있다').toBe(true);
+  expect(Array.isArray(r) && r.length === 2, '전제 — 칸 두 꼴(묶음 머리·낱 줄)의 레이어 줄').toBe(true);
   expect(r.every(x => x.prevented && !x.src), '칸 줄 끌기 = 시작부터 막힘').toBe(true);
   expect(s.errs).toEqual([]);
 });
@@ -71,11 +74,10 @@ test('H3 칸 둘 ⌘G · ⌘⌥G — 호스트 직속에 그룹/프레임이 안
 
 test('H4 호스트에 «들어간» 채 ⌘V — 붙인 것은 칸으로(호스트 직속 0)', async ({ page }) => {
   const s = await scene(page);
-  await page.evaluate(() => window.selectBlock('tOut'));
-  await page.keyboard.press('Meta+c');
-  await page.evaluate((host) => { window.deselectAll(); const h = document.getElementById(host); h.classList.add('selected'); window._activeFrame = h; window._enteredFrame = h; }, s.host);
-  await page.keyboard.press('Meta+v');
-  await page.waitForFunction(() => document.querySelectorAll('.text-block').length >= 2);
+  /* ⌘C·⌘V 는 편집기 함수로 직접(copySelected · pasteClipboard) — 하네스의 키 ⌘V 는 붙여넣기에 안 닿았다(실측 3/3 · 글자 수 그대로) */
+  const n0 = await page.evaluate(() => { window.selectBlock('tOut'); window.copySelected(); return document.querySelectorAll('.text-block').length; });
+  await page.evaluate((host) => { window.deselectAll(); const h = document.getElementById(host); h.classList.add('selected'); window._activeFrame = h; window._enteredFrame = h; window.pasteClipboard(); }, s.host);
+  expect(await page.evaluate(() => document.querySelectorAll('.text-block').length), `전제 — 붙여넣기가 실제로 됐다(전 ${n0} → +1)`).toBe(n0 + 1);
   expect(await shape(page, s.host)).toEqual(OK);
   expect(await page.evaluate((host) => [...document.getElementById(host).querySelectorAll('.text-block')].length, s.host), '붙인 글자는 칸 안에').toBe(1);
   expect(s.errs).toEqual([]);
@@ -97,18 +99,28 @@ test('H6 칸 뒤에 여백 넣기(우클릭 메뉴·MCP) — 여백은 칸 안 �
   expect(s.errs).toEqual([]);
 });
 
-test('H7 .row 안 호스트에서 칸 하나 ⌫ · ⌘C⌘V · ⌘D — 그리드째 지우기·복사·복제 0', async ({ page }) => {
+test('H7a .row 안 호스트에서 칸 하나 ⌫ — 그리드째 지우기 0', async ({ page }) => {
   const s = await scene(page, { inRow: true });
   await pickOnly(page, s.c0);
   await page.keyboard.press('Delete');
-  expect(await shape(page, s.host), '⌫').toEqual(OK);
+  expect(await shape(page, s.host)).toEqual(OK);
+  expect(s.errs).toEqual([]);
+});
+
+test('H7b .row 안 호스트에서 칸 ⌘C → ⌘V — 그리드 통째 복사 0', async ({ page }) => {
+  const s = await scene(page, { inRow: true });
   await pickOnly(page, s.c0);
-  await page.keyboard.press('Meta+c');
-  await page.evaluate(() => { window.deselectAll(); window.selectSection(document.querySelector('.section-block')); window._activeFrame = null; });
-  await page.keyboard.press('Meta+v');
-  expect(await shape(page, s.host), '⌘C 뒤 ⌘V').toEqual(OK);
+  await page.evaluate(() => window.copySelected());
+  await page.evaluate(() => { window.deselectAll(); window.selectSection(document.querySelector('.section-block')); window._activeFrame = null; window.pasteClipboard(); });
+  expect(await shape(page, s.host)).toEqual(OK);
+  expect(s.errs).toEqual([]);
+});
+
+test('H7c .row 안 호스트에서 칸 ⌘D — 그리드 통째 복제 0', async ({ page }) => {
+  const s = await scene(page, { inRow: true });
   await pickOnly(page, s.c0);
   await page.keyboard.press('Meta+d');
-  expect(await shape(page, s.host), '⌘D').toEqual(OK);
+  await page.waitForFunction(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+  expect(await shape(page, s.host)).toEqual(OK);
   expect(s.errs).toEqual([]);
 });
