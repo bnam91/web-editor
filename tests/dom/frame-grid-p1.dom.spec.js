@@ -138,9 +138,11 @@ test('G4 끌기 — 글자 블럭을 칸에 놓으면 그 칸 · 칸 사이(간�
   const drag = async (to) => {
     const s = await box('#tDrag');
     await page.mouse.move(s.x, s.y); await page.mouse.down(); await page.mouse.move(s.x + 10, s.y + 10, { steps: 3 });
-    await page.mouse.move(to.x, to.y, { steps: 12 }); await page.waitForTimeout(150); await page.mouse.move(to.x + 1, to.y); await page.waitForTimeout(150);
+    const frames2 = () => page.waitForFunction(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));   // dragover 는 rAF 로 솎는다 — 두 프레임 기다림(고정 대기 0 · dom-fixed-wait-census)
+    await page.mouse.move(to.x, to.y, { steps: 12 }); await frames2(); await page.mouse.move(to.x + 1, to.y); await frames2();
     const started = await page.evaluate(() => !!document.querySelector('.dragging'));   // 리뷰: «안 끌렸어도 초록»을 막는 전제
-    await page.mouse.up(); await page.waitForTimeout(300);
+    await page.mouse.up();
+    await page.waitForFunction(() => !document.querySelector('.dragging'));   // 놓기 처리 끝 = 끌기 표식이 걷힘
     return started;
   };
   const owner = () => page.evaluate(() => { const k = document.getElementById('tDrag').closest('[data-grid-cell]'); return k ? [...k.parentElement.children].indexOf(k) : 'sec'; });
