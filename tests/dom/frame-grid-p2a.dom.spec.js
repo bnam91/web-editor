@@ -229,3 +229,55 @@ test('U3 칸이 빠진 그리드(옛 저장본·모르는 길)에 넣기 — 빠
   expect(await shape(page, s.host)).toEqual(OK);
   expect(s.errs).toEqual([]);
 });
+
+/* ── P2 본편 ② 호스트 레이아웃 절 · 정렬 단추 (D6 «같은 패널») ── */
+const hostPanel = (page, host) => page.evaluate((host) => { window.showFrameProperties(document.getElementById(host)); }, host);
+const setNum = async (page, id, v) => { await page.evaluate(({ id, v }) => { const el = document.getElementById(id); el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, { id, v }); };
+
+test('Y1 호스트 Layout 절 — 자유/스택 바꾸기 없음 · 열·행 수와 간격 칸이 지금 값으로', async ({ page }) => {
+  const s = await scene(page);
+  await hostPanel(page, s.host);
+  expect(await page.evaluate(() => ({
+    toFree: !!document.getElementById('ss-to-free-btn'), toStack: !!document.getElementById('ss-to-stack-btn'),
+    cols: document.getElementById('ss-grid-cols')?.value, rows: document.getElementById('ss-grid-rows')?.value,
+    cg: document.getElementById('ss-grid-colgap')?.value, rg: document.getElementById('ss-grid-rowgap')?.value,
+  }))).toEqual({ toFree: false, toStack: false, cols: '2', rows: '1', cg: '0', rg: '0' });
+  expect(s.errs).toEqual([]);
+});
+
+test('Y2 열·행 수 — 늘리면 빈 칸 · 줄이면 밖 칸 빠짐(내용 있으면 알림) · ⌘Z 한 번 = 한 바꿈', async ({ page }) => {
+  const s = await scene(page);
+  await hostPanel(page, s.host);
+  await setNum(page, 'ss-grid-cols', 3);
+  await setNum(page, 'ss-grid-rows', 2);
+  const grown = await page.evaluate(({ host }) => { const h = document.getElementById(host); return { cells: h.querySelectorAll(':scope > [data-grid-cell]').length, cols: h.style.gridTemplateColumns, rows: h.style.gridTemplateRows }; }, s);
+  expect(grown).toEqual({ cells: 6, cols: '1fr 1fr 1fr', rows: 'auto auto' });
+  await setNum(page, 'ss-grid-cols', 1);   // 칸 (0,1) 에 gap 내용이 있다 → 지워짐 + 알림
+  const shrunk = await page.evaluate(({ host }) => ({ cells: document.getElementById(host).querySelectorAll(':scope > [data-grid-cell]').length, toast: document.body.innerText.includes('내용이 지워졌어요') }), s);
+  expect(shrunk).toEqual({ cells: 2, toast: true });
+  await page.evaluate(() => window.undo());
+  expect(await page.evaluate(({ host }) => document.getElementById(host).querySelectorAll(':scope > [data-grid-cell]').length, s), '⌘Z 한 번 = 줄이기 전(6칸)').toBe(6);
+  expect(s.errs).toEqual([]);
+});
+
+test('Y3 열/행 간격 — 호스트 column/row-gap 과 data-grid-*-gap 이 같이', async ({ page }) => {
+  const s = await scene(page);
+  await hostPanel(page, s.host);
+  await setNum(page, 'ss-grid-colgap', 12);
+  await setNum(page, 'ss-grid-rowgap', 30);
+  expect(await page.evaluate(({ host }) => { const h = document.getElementById(host); return [h.style.columnGap, h.style.rowGap, h.dataset.gridColGap, h.dataset.gridRowGap]; }, s)).toEqual(['12px', '30px', '12', '30']);
+  expect(s.errs).toEqual([]);
+});
+
+test('Y4 호스트 정렬 단추 — 호스트가 아니라 모든 칸에 · 칸은 행 높이로 계속 늘어난다', async ({ page }) => {
+  const s = await scene(page);
+  await page.evaluate(({ c1 }) => { document.getElementById(c1).querySelector('.gap-block').style.height = '200px'; }, s);   // 칸 높이를 다르게 — 늘어남이 풀리면 칸 0 이 짧아진다
+  await hostPanel(page, s.host);
+  await page.evaluate(() => { document.getElementById('ss-align-hcenter').click(); document.getElementById('ss-align-vcenter').click(); });
+  const r = await page.evaluate(({ host, c0, c1 }) => {
+    const h = document.getElementById(host), k0 = document.getElementById(c0), k1 = document.getElementById(c1);
+    return { hostAI: h.style.alignItems, hostJC: h.style.justifyContent, cells: [k0, k1].map(k => [k.style.alignItems, k.style.justifyContent]), sameH: Math.round(k0.getBoundingClientRect().height) === Math.round(k1.getBoundingClientRect().height) };
+  }, s);
+  expect(r).toEqual({ hostAI: '', hostJC: '', cells: [['center', 'center'], ['center', 'center']], sameH: true });
+  expect(s.errs).toEqual([]);
+});

@@ -149,6 +149,41 @@ export function ensureFrameGridCells(host) {
   return n;
 }
 
+/** 열·행 수 바꾸기(패널 숫자 칸 · P2 ②). 늘리면 새 track(열 1fr · 행 auto) + 빈 칸 · 줄이면 밖으로 나간 칸을 뺀다(합친 칸은 안으로 줄임).
+ *  옛 그리드와 같은 규약: 잘려 나간 칸의 내용은 지워지고 ⌘Z 가 되돌린다(부르는 쪽이 바꾸기 «전·뒤»를 찍는다).
+ *  반환 = { ok, removed: 뺀 칸 수, lost: 내용이 있던 칸 수 } · 범위 밖이면 { ok:false }. */
+export function frameGridResize(host, nCols, nRows) {
+  if (!isFrameGridHost(host)) return { ok: false };
+  const C = Number(nCols), R = Number(nRows);
+  if (![C, R].every(n => Number.isInteger(n) && n >= 1 && n <= FRAME_GRID_MAX)) return { ok: false };
+  const g = readFrameGrid(host);
+  const cols = g.cols.slice(0, C); while (cols.length < C) cols.push('1fr');
+  const rows = g.rows.slice(0, R); while (rows.length < R) rows.push('auto');
+  host.dataset.gridCols = JSON.stringify(cols.map(s => ({ s })));
+  host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
+  let removed = 0, lost = 0;
+  for (const k of g.cells) {
+    if (k.r >= R || k.c >= C) { removed++; if (k.el.children.length) lost++; k.el.remove(); continue; }
+    if (k.r + k.rs > R) k.el.dataset.grs = String(R - k.r);
+    if (k.c + k.cs > C) k.el.dataset.gcs = String(C - k.c);
+  }
+  ensureFrameGridCells(host);
+  applyFrameGrid(host);
+  window.buildLayerPanel?.();
+  window.scheduleAutoSave?.();
+  return { ok: true, removed, lost };
+}
+
+/** 열/행 간격(0~200 · 옛 그리드 GRID_GAP_MAX 와 같은 위). 반환 = 넣은 값. */
+export function frameGridSetGap(host, axis, v) {
+  if (!isFrameGridHost(host)) return null;
+  const n = _gap(v);
+  host.dataset[axis === 'row' ? 'gridRowGap' : 'gridColGap'] = String(n);
+  applyFrameGrid(host);
+  window.scheduleAutoSave?.();
+  return n;
+}
+
 /** 넣기 문이 «호스트»를 받았을 때 대신 쓸 칸 — 고른 것이 든 칸, 없으면 첫 칸. 호스트가 아니면 그대로. */
 export function frameGridInsertTarget(frame) {
   if (!isFrameGridHost(frame)) return frame;
@@ -173,5 +208,5 @@ export function addFrameGrid(opts = {}) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells });
+  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap });
 }

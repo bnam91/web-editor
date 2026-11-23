@@ -380,6 +380,16 @@ function _renderAutoPanel(ss) {
   /* 142 SLIDE-CELL-PANEL-PARITY-02(ⓐ) — 슬라이드 칸이면 «슬라이드 칸» 조각(prop-slide slideCellPanelParts) · 그 밖 프레임은 null = 아래 칸 갈래 전부 안 탐(일반 프레임 패널 무변) */
   const _cellParts = ss.dataset.sldCell === '1' ? (window.slideCellPanelParts?.(ss) || null) : null;
   const isFreeLayout = ss.dataset.freeLayout === 'true';
+  /* 그리드 호스트(frame-grid.js) — Layout 절의 자유/스택 바꾸기 대신 «열·행 수 + 열/행 간격»(P2 ② · D6 «같은 패널»: 옛 그리드 칸 수·간격).
+     자유/스택 바꾸기는 호스트를 깨므로 안 보인다. 정렬 3×2 는 «모든 칸»에 건다(D3 · 아래 _setAlign). */
+  const _gm = ss.dataset.layout === 'grid' ? (window.readFrameGrid?.(ss) || null) : null;
+  const _gridHostHtml = _gm ? `
+      <div class="prop-row" style="gap:6px;">
+        <span class="prop-label">열</span><input type="number" class="prop-number" id="ss-grid-cols" min="1" max="8" value="${_gm.cols.length}" title="열 수(1~8)">
+        <span class="prop-label">행</span><input type="number" class="prop-number" id="ss-grid-rows" min="1" max="8" value="${_gm.rows.length}" title="행 수(1~8)">
+      </div>
+      ${sliderRowHTML('열 간격', 'ss-grid-colgap-slider', 'ss-grid-colgap', { min: 0, max: 200, step: 2, value: _gm.colGap })}
+      ${sliderRowHTML('행 간격', 'ss-grid-rowgap-slider', 'ss-grid-rowgap', { min: 0, max: 200, step: 2, value: _gm.rowGap })}` : '';
   const rawBg  = ss.style.backgroundColor || ss.dataset.bg || '#f5f5f5';
   // T-059 2라운드: 그라데이션 배경이면 rawBg 는 'initial'/그라데이션 문자열 → rgbToHex 가 #ffffff·쓰레기 hex 를 냈다.
   //   그 값은 스와치(단색 표시)·Solid 복귀 색이 됐다 → 그라데이션 CSS 를 따로 잡아 wireColorField(gradientValue)로 넘긴다.
@@ -553,7 +563,7 @@ function _renderAutoPanel(ss) {
         <input type="number" class="prop-number" id="ss-height-num" min="100" max="1200" value="${height}">
       </div>
 `),
-      sec('layout', (isBuzzFrame(ss) ? '' : `
+      sec('layout', (isBuzzFrame(ss) ? '' : _gm ? _gridHostHtml : `
       <div class="prop-row" style="gap:4px;">
         <span style="font-size:11px;color:${isFreeLayout ? '#9ca3af' : '#5fb4d8'};font-weight:500;flex:1;">${isFreeLayout ? 'free' : 'stack'}</span>
         <button class="prop-action-btn secondary" id="${isFreeLayout ? 'ss-to-stack-btn' : 'ss-to-free-btn'}" style="height:24px;padding:0 10px;font-size:11px;width:auto;flex:0 0 auto;">${isFreeLayout ? 'stack' : 'free'}</button>
@@ -759,6 +769,15 @@ function _renderAutoPanel(ss) {
 
   // ── 자식 정렬 핸들러 ──
   const _setAlign = (alignItems, justifyContent) => {
+    /* 그리드 호스트 — 호스트 자신이 아니라 «모든 칸»(칸 = 흐름 프레임 · 아래 흐름 갈래와 같은 규칙). 호스트 alignItems 를 쓰면 칸이 행 높이로 안 늘어난다(P2 ②) */
+    if (_gm) {
+      [...ss.children].filter((k) => k.dataset.gridCell === 'true').forEach((k) => {
+        if (alignItems !== null) { k.style.alignItems = alignItems; k.dataset.alignItems = alignItems; [...k.children].forEach((c) => applyFrameHAlignToChild(c, alignItems)); }
+        if (justifyContent !== null) { k.style.justifyContent = justifyContent; k.dataset.justifyContent = justifyContent; }
+      });
+      window.scheduleAutoSave?.();
+      return;
+    }
     // freeLayout(자유배치) 프레임: 자식이 절대좌표라 flex 정렬이 무효 →
     // 부모 프레임 크기 기준으로 각 자식의 left/top을 직접 재계산
     if (ss.dataset.freeLayout === 'true') {
@@ -796,8 +815,27 @@ function _renderAutoPanel(ss) {
   };
 
   // 현재 상태 반영
-  const curAlignItems    = ss?.style.alignItems    || ss.dataset.alignItems    || 'flex-start';
-  const curJustifyContent= ss?.style.justifyContent|| ss.dataset.justifyContent|| 'flex-start';
+  const _alignSrc = _gm ? ([...ss.children].find((k) => k.dataset.gridCell === 'true') || ss) : ss;   // 그리드 호스트 = 첫 칸의 정렬을 보인다
+  const curAlignItems    = _alignSrc?.style.alignItems    || _alignSrc.dataset.alignItems    || 'flex-start';
+  const curJustifyContent= _alignSrc?.style.justifyContent|| _alignSrc.dataset.justifyContent|| 'flex-start';
+  /* 그리드 호스트 — 열·행 수 · 간격(바꾸기 «전» 체크포인트 + «뒤» 표본 = 패널 push-after 규약 · ⌘Z 한 번 = 한 바꿈) */
+  if (_gm) {
+    const _commit = (label, fn) => { window.ensureHistoryCheckpoint?.(label + ' 전'); fn(); window.pushHistory?.(label); };
+    const _resize = (C, R) => _commit('그리드 칸 수', () => {
+      const r = window.frameGridResize?.(ss, C, R);
+      if (r && r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
+    });
+    document.getElementById('ss-grid-cols')?.addEventListener('change', (e) => _resize(parseInt(e.target.value), window.readFrameGrid(ss).rows.length));
+    document.getElementById('ss-grid-rows')?.addEventListener('change', (e) => _resize(window.readFrameGrid(ss).cols.length, parseInt(e.target.value)));
+    for (const ax of ['col', 'row']) {
+      const sl = document.getElementById(`ss-grid-${ax}gap-slider`), nb = document.getElementById(`ss-grid-${ax}gap`);
+      const put = (v) => { const n = window.frameGridSetGap?.(ss, ax, v); if (sl) sl.value = n; if (nb) nb.value = n; };
+      sl?.addEventListener('input', (e) => put(e.target.value));
+      nb?.addEventListener('input', (e) => put(e.target.value));
+      sl?.addEventListener('change', () => window.pushHistory?.('그리드 간격'));
+      nb?.addEventListener('change', () => window.pushHistory?.('그리드 간격'));
+    }
+  }
   const _markAlignActive = (id, group) => {
     group.forEach(i => document.getElementById(i)?.classList.remove('active'));
     document.getElementById(id)?.classList.add('active');
