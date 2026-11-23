@@ -232,6 +232,7 @@ test('U3 칸이 빠진 그리드(옛 저장본·모르는 길)에 넣기 — 빠
 
 /* ── P2 본편 ② 호스트 레이아웃 절 · 정렬 단추 (D6 «같은 패널») ── */
 const hostPanel = (page, host) => page.evaluate((host) => { window.showFrameProperties(document.getElementById(host)); }, host);
+const panel_ = (page, id) => page.evaluate((id) => { window.showFrameProperties(document.getElementById(id)); }, id);
 const setNum = async (page, id, v) => { await page.evaluate(({ id, v }) => { const el = document.getElementById(id); el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, { id, v }); };
 
 test('Y1 호스트 Layout 절 — 자유/스택 바꾸기 없음 · 열·행 수와 간격 칸이 지금 값으로', async ({ page }) => {
@@ -349,5 +350,48 @@ test('F2 Figma JSON — 칸 안 글자: 높이 0 프레임 없음 · 글 상자 
     return { found: true, bad, texts, direct, nested, cellNoClip, hostNoClip: f.noClip === true };
   }, s);
   expect(r).toEqual({ found: true, bad: [], texts: 2, direct: [[{ direct: true, noClip: true }], [{ direct: true, noClip: true }]], nested: false, cellNoClip: [true, true], hostNoClip: false });
+  expect(s.errs).toEqual([]);
+});
+
+/* ── P2 B2 track 크기 · 칸 합치기/풀기 (대조표 A 열 비율·행 높이 · C 칸 머리 · F 합치기/풀기) ── */
+test('Z1 열 비율 «1:2:1» · 행 높이(px / 비우면 auto) — 호스트 track 이 바뀐다 · 잘못된 비율은 안 먹는다', async ({ page }) => {
+  const s = await scene(page);
+  await page.evaluate(({ host }) => window.frameGridResize(document.getElementById(host), 3, 2), s);
+  await hostPanel(page, s.host);
+  expect(await page.evaluate(() => [!!document.getElementById('ss-grid-ratio'), !!document.getElementById('ss-grid-rowh-0'), !!document.getElementById('ss-grid-rowh-1')]), '입력 칸').toEqual([true, true, true]);
+  await setNum(page, 'ss-grid-ratio', '1:2:1');
+  await setNum(page, 'ss-grid-rowh-1', 150);
+  const a = await page.evaluate(({ host }) => [document.getElementById(host).style.gridTemplateColumns, document.getElementById(host).style.gridTemplateRows], s);
+  expect(a).toEqual(['1fr 2fr 1fr', 'auto minmax(150px, auto)']);
+  await setNum(page, 'ss-grid-ratio', '1:x');   // 열 수와 안 맞음 · 숫자 아님 → 그대로
+  await setNum(page, 'ss-grid-rowh-1', '');      // 비움 → auto
+  const b = await page.evaluate(({ host }) => [document.getElementById(host).style.gridTemplateColumns, document.getElementById(host).style.gridTemplateRows], s);
+  expect(b).toEqual(['1fr 2fr 1fr', 'auto auto']);
+  expect(s.errs).toEqual([]);
+});
+
+test('Z2 칸 패널 — 자유/스택 바꾸기 없음 · 칸 머리(R·C · span) · 합치기/풀기 단추', async ({ page }) => {
+  const s = await scene(page);
+  await panel_(page, s.c0);
+  expect(await page.evaluate(() => ({ toFree: !!document.getElementById('ss-to-free-btn'), head: document.getElementById('ss-gcell-at')?.textContent.trim(), right: !!document.getElementById('ss-gcell-merge-right'), down: !!document.getElementById('ss-gcell-merge-down'), un: !!document.getElementById('ss-gcell-unmerge') })))
+    .toEqual({ toFree: false, head: '칸 1·1', right: true, down: true, un: true });
+  expect(s.errs).toEqual([]);
+});
+
+test('Z3 오른쪽과 합치기 — 앵커 span 2 · 가려진 칸 빠짐(내용 지움 + 알림) · ⌘Z 한 번 · 풀기 = 빈 칸 다시', async ({ page }) => {
+  const s = await scene(page);
+  await panel_(page, s.c0);
+  await page.evaluate(() => document.getElementById('ss-gcell-merge-right').click());
+  const m = await page.evaluate(({ host, c0 }) => { const h = document.getElementById(host), k = document.getElementById(c0); return { cells: h.querySelectorAll(':scope > [data-grid-cell]').length, span: [k.dataset.grs, k.dataset.gcs], col: k.style.gridColumn, toast: document.body.innerText.includes('내용이 지워졌어요') }; }, s);
+  expect(m).toEqual({ cells: 1, span: ['1', '2'], col: '1 / span 2', toast: true });
+  await page.evaluate(() => window.undo());
+  expect(await page.evaluate(({ host }) => document.getElementById(host).querySelectorAll(':scope > [data-grid-cell]').length, s), '⌘Z 한 번 = 합치기 전').toBe(2);
+  await panel_(page, s.c0);
+  await page.evaluate(() => document.getElementById('ss-gcell-merge-right').click());
+  await panel_(page, s.c0);
+  await page.evaluate(() => document.getElementById('ss-gcell-unmerge').click());
+  const u = await page.evaluate(({ host, c0 }) => { const h = document.getElementById(host), k = document.getElementById(c0); return { cells: h.querySelectorAll(':scope > [data-grid-cell]').length, span: [k.dataset.grs, k.dataset.gcs] }; }, s);
+  expect(u).toEqual({ cells: 2, span: ['1', '1'] });
+  expect(await shape(page, s.host)).toEqual(OK);
   expect(s.errs).toEqual([]);
 });
