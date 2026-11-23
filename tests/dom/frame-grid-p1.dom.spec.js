@@ -147,6 +147,8 @@ test('G4 끌기 — 글자 블럭을 칸에 놓으면 그 칸 · 칸 사이(간�
   };
   const owner = () => page.evaluate(() => { const k = document.getElementById('tDrag').closest('[data-grid-cell]'); return k ? [...k.parentElement.children].indexOf(k) : 'sec'; });
   // 칸 사이 — 두 칸 사이 간격(120px)의 가운데
+  await waitStableRect(page, `#${ids.host}`);   // 배율 정착 뒤에 잰다 — 묶음에서만 2회 빨강(FLAKY.md G4 · 2026-11-24)
+  await waitStableRect(page, '#tDrag');
   const k0 = await box(`#${ids.host} > :nth-child(1)`), k1 = await box(`#${ids.host} > :nth-child(2)`);
   expect(await drag({ x: (k0.r + k1.l) / 2, y: k0.y }), '전제 — 이 제스처에서 끌기가 실제로 시작됐다').toBe(true);
   expect(await owner(), '간격에 놓으면 칸에 안 든다').toBe('sec');

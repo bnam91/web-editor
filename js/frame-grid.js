@@ -260,6 +260,56 @@ export function frameGridUnmerge(cell) {
   return true;
 }
 
+/* ══ 행·열 옮기기·지우기(P2 B4a · 옛 그리드 moveGridRow/Col · removeGridRow/Col 과 같은 뜻) ══ */
+const _AUTO_NAME = /^칸 \d+·\d+$/;
+function _settleCells(host) {   // 칸 DOM 순서 = (행, 열) · 자동 이름표 다시 — 레이어·내보내기 순서가 화면과 같게
+  const ks = [...host.children].filter(isFrameGridCell).sort((a, b) => (+a.dataset.gr - +b.dataset.gr) || (+a.dataset.gc - +b.dataset.gc));
+  ks.forEach((k) => { host.appendChild(k); if (!k.dataset.layerName || _AUTO_NAME.test(k.dataset.layerName)) k.dataset.layerName = `칸 ${+k.dataset.gr + 1}·${+k.dataset.gc + 1}`; });
+}
+/** 행/열 하나를 from → to 로(삽입 꼴 · 그 track 크기도 따라간다). 합친 칸이 찢어지면 막는다. 반환 = { ok, why? }. */
+export function frameGridMoveTrack(host, axis, from, to) {
+  if (!isFrameGridHost(host)) return { ok: false };
+  const g = readFrameGrid(host), col = axis === 'col';
+  const tracks = (col ? g.cols : g.rows).slice(), n = tracks.length;
+  if (![from, to].every((v) => Number.isInteger(v) && v >= 0 && v < n) || from === to) return { ok: false };
+  const order = [...Array(n).keys()]; const [m] = order.splice(from, 1); order.splice(to, 0, m);   // order[새 자리] = 옛 자리
+  const at = new Map(order.map((old, k) => [old, k]));
+  const P = col ? 'c' : 'r', S = col ? 'cs' : 'rs';
+  const upd = [];
+  for (const k of g.cells) {
+    const idx = []; for (let j = 0; j < k[S]; j++) idx.push(at.get(k[P] + j));
+    idx.sort((a, b) => a - b);
+    if (idx.some((v, j) => v !== idx[0] + j)) return { ok: false, why: 'merge' };
+    upd.push([k.el, idx[0]]);
+  }
+  host.dataset[col ? 'gridCols' : 'gridRows'] = JSON.stringify(order.map((old) => ({ s: tracks[old] })));
+  upd.forEach(([el, p]) => { el.dataset[col ? 'gc' : 'gr'] = String(p); });
+  _settleCells(host); applyFrameGrid(host);
+  window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  return { ok: true };
+}
+/** 행/열 i 지우기 — 그 안 칸은 내용째 빠진다(합친 칸은 한 칸 줄어든다). 마지막 하나는 막는다. 반환 = { ok, lost, last? }. */
+export function frameGridRemoveTrack(host, axis, i) {
+  if (!isFrameGridHost(host)) return { ok: false };
+  const g = readFrameGrid(host), col = axis === 'col';
+  const tracks = (col ? g.cols : g.rows).slice();
+  if (!Number.isInteger(i) || i < 0 || i >= tracks.length) return { ok: false };
+  if (tracks.length <= 1) return { ok: false, last: true };
+  const P = col ? 'c' : 'r', S = col ? 'cs' : 'rs', PK = col ? 'gc' : 'gr', SK = col ? 'gcs' : 'grs';
+  let lost = 0;
+  for (const k of g.cells) {
+    if (i >= k[P] && i < k[P] + k[S]) {
+      if (k[S] > 1) k.el.dataset[SK] = String(k[S] - 1);
+      else { if (k.el.children.length) lost++; k.el.remove(); }
+    } else if (k[P] > i) k.el.dataset[PK] = String(k[P] - 1);
+  }
+  tracks.splice(i, 1);
+  host.dataset[col ? 'gridCols' : 'gridRows'] = JSON.stringify(tracks.map((t) => ({ s: t })));
+  ensureFrameGridCells(host); _settleCells(host); applyFrameGrid(host);
+  window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  return { ok: true, lost };
+}
+
 /* ══ 캔버스 손잡이(P2 B3 · 옛 그리드 거터 끌기·끝 ＋) — 오버레이(#ss-handles-overlay · position:fixed · 저장·내보내기 밖)에만 선다.
    overlay-handles.js showFrameHandles / _updateHandlePositions / hideFrameHandles 가 window 로 이 셋을 부른다(그 파일엔 한 줄씩만).
    자리 = 호스트 화면 사각형 + 계산된 track px(getComputedStyle grid-template-*) × 배율 — 칸 사각형에 기대지 않는다(합친 칸이 경계를 가린다). */
@@ -298,6 +348,10 @@ export function frameGridHandlesCreate(overlay, host) {
     });
   };
   add('col'); add('row');
+  /* 머리띠(옛 t3-04 U2a) — 열 = 그 열 «위» · 행 = 그 행 «왼쪽»(호스트 상자 밖 · 칸 안 누름을 안 덮는다) */
+  g.cols.forEach((_, i) => mk('fg-band', 'col', i, `${i + 1}열 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`).addEventListener('mousedown', (e) => _onBandDown(e, host, 'col', i)));
+  g.rows.forEach((_, i) => mk('fg-band', 'row', i, `${i + 1}행 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`).addEventListener('mousedown', (e) => _onBandDown(e, host, 'row', i)));
+  if (_bandSel && _bandSel.host === host) overlay.querySelector(`.fg-band[data-axis="${_bandSel.axis}"][data-i="${_bandSel.i}"]`)?.classList.add('fg-band-on');
 }
 
 export function frameGridHandlesPosition(overlay, host) {
@@ -319,6 +373,16 @@ export function frameGridHandlesPosition(overlay, host) {
       Object.assign(s, { left: ox + 'px', top: (y - HIT / 2) + 'px', width: innerW * t.k + 'px', height: HIT + 'px', cursor: 'row-resize' });
     }
   });
+  const BT = 16, BG = 4;   // 머리띠 두께·호스트와 사이(화면 px · 옛 GRD_BAND_T/GAP 와 같은 값)
+  overlay.querySelectorAll('.fg-band').forEach((e) => {
+    const i = +e.dataset.i, s = e.style, col = e.dataset.axis === 'col';
+    const sizes = col ? t.cols : t.rows, gap = col ? t.cg : t.rg;
+    const start = (sizes.slice(0, i).reduce((a, b) => a + b, 0) + i * gap) * t.k;
+    Object.assign(s, { position: 'fixed', zIndex: '97', pointerEvents: 'auto', boxSizing: 'border-box', borderRadius: '3px',
+      border: '1px dashed var(--ui-divider, #9ca3af)', background: e.classList.contains('fg-band-on') ? 'var(--sel-color-fill, rgba(45,111,232,.18))' : 'transparent', cursor: 'grab' });
+    if (col) Object.assign(s, { left: (ox + start) + 'px', top: (t.r.top - BG - BT) + 'px', width: (sizes[i] * t.k) + 'px', height: BT + 'px' });
+    else Object.assign(s, { left: (t.r.left - BG - BT) + 'px', top: (oy + start) + 'px', width: BT + 'px', height: (sizes[i] * t.k) + 'px' });
+  });
   overlay.querySelectorAll('.fg-add').forEach((b) => {
     const s = b.style, D = 18;
     Object.assign(s, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', lineHeight: D + 'px', textAlign: 'center',
@@ -329,8 +393,71 @@ export function frameGridHandlesPosition(overlay, host) {
 }
 
 export function frameGridHandlesRemove(overlay) {
-  overlay?.querySelectorAll('.fg-gutter, .fg-add').forEach((e) => e.remove());
+  overlay?.querySelectorAll('.fg-gutter, .fg-add, .fg-band').forEach((e) => e.remove());
+  _bandSel = null;
 }
+function _refreshHandles(host) {
+  const ov = document.getElementById('ss-handles-overlay');
+  if (!ov) return;
+  const keep = _bandSel;
+  ov.querySelectorAll('.fg-gutter, .fg-add, .fg-band').forEach((e) => e.remove());
+  _bandSel = keep && keep.host === host ? keep : null;
+  frameGridHandlesCreate(ov, host); frameGridHandlesPosition(ov, host);
+}
+
+/* 머리띠 누름 — 4px 넘게 끌면 옮기기(놓은 자리 = track 가운데 기준 «삽입 자리») · 안 끌면 «고름»(⌫ 로 지우기). 바꾸기 = 체크포인트 + 표본(⌘Z 한 번). */
+let _bandSel = null;   // { host, axis, i } — 저장 안 되는 «손잡이 고름» 상태(dataset 에 안 쓴다)
+function _onBandDown(e, host, axis, from) {
+  if (e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation();
+  const x0 = e.clientX, y0 = e.clientY;
+  let dragging = false;
+  const onMove = (ev) => { if (!dragging && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 4) dragging = true; };
+  const onUp = (ev) => {
+    document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp);
+    if (!dragging) { _bandSel = { host, axis, i: from }; _refreshHandles(host); return; }
+    const t = _trackGeom(host), col = axis === 'col';
+    const sizes = col ? t.cols : t.rows, gap = col ? t.cg : t.rg;
+    const o = col ? t.r.left + (t.bl + t.pl) * t.k : t.r.top + (t.bt + t.pt) * t.k;
+    const p = ((col ? ev.clientX : ev.clientY) - o) / (t.k || 1);
+    let slot = sizes.length;
+    for (let j = 0, acc = 0; j < sizes.length; acc += sizes[j] + gap, j++) if (p < acc + sizes[j] / 2) { slot = j; break; }
+    const to = slot > from ? slot - 1 : slot;
+    if (to === from) return;
+    window.ensureHistoryCheckpoint?.('그리드 순서 전');
+    const r = frameGridMoveTrack(host, axis, from, to);
+    if (!r.ok) { if (r.why === 'merge') window.showToast?.('합친 칸이 갈라져서 옮길 수 없어요 — 먼저 풀어 주세요'); return; }
+    window.pushHistory?.('그리드 순서');
+    _bandSel = null; _refreshHandles(host);
+    if (host.classList.contains('selected')) window.showFrameProperties?.(host);
+  };
+  document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
+}
+/* 고른 머리띠 ⌫·Delete = 그 행/열 지우기 — ★창 캡처 단계에서 먼저 받는다(호스트가 골라진 채라 편집기 ⌫ 가 그리드째 지우기 전에) */
+function _onBandKey(e) {
+  if (!_bandSel || (e.key !== 'Delete' && e.key !== 'Backspace')) return;
+  const tg = e.target;
+  if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+  const { host, axis, i } = _bandSel;
+  if (!host.isConnected) { _bandSel = null; return; }
+  e.preventDefault(); e.stopImmediatePropagation();
+  const n = (axis === 'col' ? readFrameGrid(host).cols : readFrameGrid(host).rows).length;
+  if (n <= 1) { window.showToast?.(axis === 'col' ? '마지막 열은 지울 수 없어요' : '마지막 행은 지울 수 없어요'); return; }
+  window.ensureHistoryCheckpoint?.('그리드 행·열 지우기 전');
+  const r = frameGridRemoveTrack(host, axis, i);
+  if (!r.ok) return;
+  window.pushHistory?.('그리드 행·열 지우기');
+  if (r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
+  _bandSel = null; _refreshHandles(host);
+  if (host.classList.contains('selected')) window.showFrameProperties?.(host);
+}
+function _onAnyDown(e) {   // 머리띠 밖을 누르면 머리띠 고름을 푼다
+  if (!_bandSel || e.target?.closest?.('.fg-band')) return;
+  const h = _bandSel.host; _bandSel = null;
+  document.querySelectorAll('#ss-handles-overlay .fg-band.fg-band-on').forEach((b) => b.classList.remove('fg-band-on'));
+  if (h?.isConnected) { const ov = document.getElementById('ss-handles-overlay'); if (ov) frameGridHandlesPosition(ov, h); }
+}
+if (typeof window !== 'undefined') { window.addEventListener('keydown', _onBandKey, true); window.addEventListener('mousedown', _onAnyDown, true); }
 
 /* 경계 끌기 — 열: 이웃 두 열의 합을 지키며 나눔(모든 열을 «지금 px 비율»의 fr 로 다시 적어 다른 열은 안 움직인다)
  *            행: 그 행의 최소 높이(px) = 지금 높이 + 끈 만큼(옛 그리드 행 끌기와 같은 뜻).
@@ -393,5 +520,5 @@ export function addFrameGrid(opts = {}) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove });
+  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack });
 }
