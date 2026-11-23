@@ -12,7 +12,7 @@
  * ⛔앱을 «안» 띄운다(_root-harness bootApp — 헤드리스 크로미움 · 9510 무접촉).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function fresh(page, opts) {
   await page.setViewportSize({ width: 1500, height: 1400 });
@@ -224,4 +224,30 @@ test('G7 옛 그리드 무변 — frame-grid.js 를 뺀 판과 옛 grid-block �
   await pg2.close();
   expect(errs).toEqual([]);
   expect(errs2.filter(e => !/frame-grid/.test(e))).toEqual([]);
+});
+
+/* G8 클릭 깊이 = 두 겹(옛 그리드 «블럭 → 줄»과 같은 겹 수) — 칸은 덮개를 자기 몫으로 안 갖는다(css 덮개 규칙의 칸 예외 · P1.5 ①).
+ *   프레임 규칙(현빈 B안 261107: 한 번 = 프레임 · 더블클릭 = 진입+자식)을 따른다 ⇒ 누름 = 호스트 · 더블클릭 = 칸 안 글자(칸 겹을 건너뛴다).
+ *   양성대조(srv 실측 261124): 칸 예외를 뗀 판(e9a65d6f9 의 css)이면 더블클릭이 «칸»에서 멈춘다(글자까지 세 겹). */
+test('G8 클릭 깊이 — 누름 = 호스트 · 더블클릭 = 칸 안 글자(칸 단계 없음)', async ({ page }) => {
+  const errs = await fresh(page);
+  const id = await page.evaluate(() => {
+    const id = window.addFrameGrid({ cols: 2, rows: 1, cellPad: 16 }); const h = document.getElementById(id);
+    window.deselectAll(); window._activeFrame = h.children[1]; window.addTextBlock('body', { content: '칸 글자' });
+    window.deselectAll(); window._activeFrame = null;
+    [...document.querySelectorAll('.text-block')].find(e => e.textContent.includes('칸 글자')).id = 'tCell';
+    return id;
+  });
+  /* 누르는 자리는 «누르기 직전»에 멈춘 사각형으로 다시 잰다 — 첫 누름이 패널을 열어 캔버스가 움직인다(옛 좌표로 누르면 섹션 여백을 누른다 · 실측) */
+  const at = async () => { const r = await waitStableRect(page, '#tCell'); return { x: r.left + 8, y: r.cy }; };
+  let pt = await at();
+  const picked = () => page.evaluate((hid) => { const s = [...document.querySelectorAll('#canvas .selected')].filter(e => !e.classList.contains('section-block')); /* 섹션 표식은 «고른 블럭»이 아니다 */ return s.map(e => e.id === hid ? 'host' : e.dataset.gridCell === 'true' ? 'cell' : e.classList.contains('text-block') ? 'text' : (e.className || '').split(' ')[0]); }, id);
+  await page.mouse.click(pt.x, pt.y);
+  await page.waitForFunction((hid) => document.getElementById(hid).classList.contains('selected'), id);
+  expect(await picked(), '첫 누름 = 호스트').toEqual(['host']);
+  pt = await at();
+  await page.mouse.dblclick(pt.x, pt.y);
+  await page.waitForFunction(() => document.getElementById('tCell').classList.contains('selected') || document.querySelector('[data-grid-cell].selected'));
+  expect(await picked(), '더블클릭 = 칸 안 글자까지 한 번에(칸만 골라지고 멈추면 빨강)').toContain('text');
+  expect(errs).toEqual([]);
 });

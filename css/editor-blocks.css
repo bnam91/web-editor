@@ -283,7 +283,11 @@
    ⇒ 프레임을 한 번 골라도 자식 자리 누름은 프레임으로 간다(끌면 프레임째). 정의 원문 handoff ORDER-frame-dblclick-focus §1. */
 /* SLIDE-CELL-CHILD-SELECT-OUTLINE-01(현빈 피드백 3 ③) — 펼친 슬라이드의 칸은 «진입한» 것으로 본다(펼침이 이미 두 번 누름 · 칸마다 또 두 번 = 세 겹) ⇒ 칸 안 블럭 한 번 누름 = 그 블럭.
    접힌 칸은 위 .slide-block:not(.sld-unfold) .sld-cell 규칙이 그대로 막는다. */
-.frame-block:not(.frame-entered):not([data-text-frame]):not(:has(.selected)):not(.slide-block.sld-unfold .sld-cell) *:not(.shape-block):not(.shape-handle) {
+/* ★그리드 칸(프레임 그리드 모듈의 칸 프레임)은 덮개를 «자기» 몫으로 안 갖는다 — 덮개는 그리드 호스트 하나가 진다(GRID-FRAME-MODE-P15-01 · 지디 GO 261124).
+   까닭 둘: ⑴ 클릭 깊이 = 옛 그리드(블럭 한 번 → 줄 한 번)와 같게 «호스트 → 칸 안 블럭» 두 겹(칸을 한 겹 더 거치지 않는다)
+           ⑵ 끄는 동안 칸 안 바뀜마다 칸마다의 이 규칙(고른 자손 여부 + 그 아래 모든 자손 다시 맞춤)을 재지 않는다 — 추적 = 지디 handoff P15 끌기 추적 문서(261124)
+   ⛔여기 선택자 꼴을 적지 마라(이 파일을 정규식으로 훑는 검사가 있다 — 맨 위 프레임 규칙 머리 주석). ★머지 전 전수 대상(파급 큰 변경 ②). */
+.frame-block:not(.frame-entered):not([data-text-frame]):not([data-grid-cell]):not(:has(.selected)):not(.slide-block.sld-unfold .sld-cell) *:not(.shape-block):not(.shape-handle) {
   pointer-events: none;
 }
 /* 선택 상태: 자식 pointer-events 복원 */
