@@ -149,7 +149,7 @@ function _unrotateDelta(el, dx, dy) {
 
 function showFrameHandles(ss) {
   /* 슬라이드 칸 = 크기·회전 px 손잡이 0(크기는 트랙 % · 칸 손잡이는 slide-block) · 코너 반경 손잡이만 일반 프레임 것 그대로(SLIDE-CELL-RADIUS-HANDLE-01 · 136) */
-  const cellOnly = ss?.dataset?.sldCell === '1';
+  const cellOnly = ss?.dataset?.sldCell === '1' || ss?.dataset?.gridCell === 'true';   // + 그리드 칸 — 크기는 track 이 정한다(P2a M8)
   if (_overlayFrame === ss) return; // already showing
   hideFrameHandles();
   _overlayFrame = ss;

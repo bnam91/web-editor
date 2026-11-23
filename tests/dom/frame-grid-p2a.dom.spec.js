@@ -124,3 +124,42 @@ test('H7c .row 안 호스트에서 칸 ⌘D — 그리드 통째 복제 0', asyn
   expect(await shape(page, s.host)).toEqual(OK);
   expect(s.errs).toEqual([]);
 });
+
+/* ── Med 3 (근거 #8~#10) ── */
+test('M8 칸 패널·손잡이 — 위치·크기·템플릿 절과 크기 손잡이가 없다(모서리 손잡이만)', async ({ page }) => {
+  const s = await scene(page);
+  const r = await page.evaluate(({ c0, host }) => {
+    const k = document.getElementById(c0);
+    window.showFrameProperties(k); window.showFrameHandles?.(k);
+    const has = (id) => !!document.getElementById(id);
+    const out = { cellW: has('ss-width-slider'), cellH: has('ss-height-slider'), resize: document.querySelectorAll('.ss-resize-handle').length, radius: document.querySelectorAll('.ss-radius-handle').length };
+    window.hideFrameHandles?.(); window.showFrameProperties(document.getElementById(host));
+    out.hostW = has('ss-width-slider');   // 호스트 폭(= 옛 그리드 폭)은 그대로
+    return out;
+  }, s);
+  expect(r).toEqual({ cellW: false, cellH: false, resize: 0, radius: r.radius, hostW: true });
+  expect(r.radius, '모서리 손잡이는 남는다').toBeGreaterThan(0);
+  expect(s.errs).toEqual([]);
+});
+
+test('M9 updateFrameBlock(MCP) — 칸 폭·높이 · 호스트 간격·정렬·높이는 거절(이유) · 칸 정렬·칠은 받음', async ({ page }) => {
+  const s = await scene(page);
+  const r = await page.evaluate(({ c0, host }) => ({
+    cellW: window.updateFrameBlock(c0, { width: 200 }).ok,
+    cellH: window.updateFrameBlock(c0, { height: 300 }).ok,
+    hostGap: window.updateFrameBlock(host, { gap: 10 }).ok,
+    hostAlign: window.updateFrameBlock(host, { alignItems: 'center' }).ok,
+    hostH: window.updateFrameBlock(host, { height: 400 }).ok,
+    cellBg: window.updateFrameBlock(c0, { bg: '#ffeecc' }).ok,
+    cellStyleW: document.getElementById(c0).style.width, hostDisplay: document.getElementById(host).style.display, hostGapStyle: document.getElementById(host).style.columnGap,
+  }), s);
+  expect(r).toEqual({ cellW: false, cellH: false, hostGap: false, hostAlign: false, hostH: false, cellBg: true, cellStyleW: '100%', hostDisplay: 'grid', hostGapStyle: '0px' });
+  expect(s.errs).toEqual([]);
+});
+
+test('M10 cleanupSection — 칸이 다 빈 그리드도 지우지 않는다', async ({ page }) => {
+  const s = await scene(page);
+  await page.evaluate(({ host }) => { document.getElementById(host).querySelectorAll('.gap-block').forEach(g => g.remove()); window.cleanupSection(document.querySelector('.section-block').id); }, s);
+  expect(await shape(page, s.host)).toEqual(OK);
+  expect(s.errs).toEqual([]);
+});

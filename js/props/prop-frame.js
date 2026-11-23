@@ -500,7 +500,9 @@ function _renderAutoPanel(ss) {
      Buzz = special · 코너(radius) = Appearance(Q2). */
   const _fx = window.fxSectionParts(ss, 'ss');   /* ★1017a7 Effects — 조각(U0b effects-registry) · #ss-fx-section 유지 · 머리 select = headTools */
   /* 142 — 칸이면 위치·크기(px)·템플릿·이펙트 목록(칸 그림자 = 3단 · Q4)을 빼고 맨 위 «슬라이드 칸»(Content) + Effects = 그림자 3단. 그 밖은 그대로 */
-  const _forCell = (list) => !_cellParts ? list
+  /* 그리드 칸(frame-grid.js) — 크기·자리는 호스트 track·span 이 정한다 ⇒ 위치·크기(px)·템플릿 절 뺌(P2a M8 · 칸 정렬·칠·여백·모서리는 그대로) */
+  const _gridCellPanel = ss.dataset.gridCell === 'true';
+  const _forCell = (list) => _gridCellPanel ? list.filter((x) => !['position', 'size', 'template'].includes(x.key)) : !_cellParts ? list
     : [sec('content', _cellParts.content), ...list.filter((x) => !['position', 'size', 'template', 'effects', 'content'].includes(x.key)), sec('effects', _cellParts.effects)];
   renderPanel(ss, {
     header: _headerHTML(ss, 'auto'),
@@ -1020,7 +1022,7 @@ function _renderAutoPanel(ss) {
   bindSlider(radiusSlider, radiusNum, applyRadius, { min: 0, max: 80 });
 
   // 높이
-  const _sizeEl = (id) => document.getElementById(id) || (_cellParts ? document.createElement('input') : null);   // 142 — 칸은 크기 절이 없다(트랙 %) ⇒ 칸일 때만 떨어진 빈 입력에 배선(효과 0)
+  const _sizeEl = (id) => document.getElementById(id) || ((_cellParts || _gridCellPanel) ? document.createElement('input') : null);   // + 그리드 칸(P2a M8 — 크기 절 없음)   // 142 — 칸은 크기 절이 없다(트랙 %) ⇒ 칸일 때만 떨어진 빈 입력에 배선(효과 0)
   const heightSlider = _sizeEl('ss-height-slider');
   const heightNum    = _sizeEl('ss-height-num');
   const minHeight    = isShapeFrame ? Math.min(height, 20) : 100;

@@ -6776,6 +6776,13 @@ function updateFrameBlock(blockId, partial = {}) {
   if (Object.keys(partial).length === 0) {
     return { ok: false, code: 'INVALID', message: 'partial must have at least 1 field' };
   }
+  /* 그리드(frame-grid.js) — 칸 크기는 track 이 · 호스트 간격·정렬·높이는 그리드 모델이 정한다. 이 문으로 쓰면 인라인 grid 를 덮어
+     data-grid-* 가 낡는다(P2a M9). 거절하고 이유를 준다(조용히 버리지 않는다). */
+  {
+    const _gk = block.dataset.gridCell === 'true' ? ['width', 'height'] : block.dataset.layout === 'grid' ? ['gap', 'alignItems', 'justifyContent', 'height'] : [];
+    const _hit = _gk.filter((k) => partial[k] !== undefined);
+    if (_hit.length) return { ok: false, code: 'INVALID', message: `${_hit.join(', ')}: ${block.dataset.gridCell === 'true' ? 'grid cell size comes from the grid tracks' : 'grid host layout comes from data-grid-* (frame-grid)'} — not settable via update_frame_block` };
+  }
 
   // before 스냅샷 (mutate / pushHistory 이전)
   const before = {
