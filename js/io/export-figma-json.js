@@ -1550,7 +1550,9 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       };
       const _cells = (h) => [...h.children].filter((k) => k.dataset && k.dataset.gridCell === 'true');
       const _cellKids = (k) => [...k.children].filter((c) => !c.classList.contains('drop-indicator'));
-      return node(fb, _cells);
+      const out = node(fb, _cells);
+      out.children.forEach((c) => { c.block.noClip = true; });   // ③d — 칸 프레임 자르기 끔: 앱은 칸이 내용만큼 자라 글을 안 자른다(행 track auto/최소 px) · Figma 칸은 고정 크기라 켜 두면 앱과 다르다(미카사 재실기 2)
+      return out;
     }
     function _frameBlock(fb) {
       if (fb.dataset && fb.dataset.layout === 'grid') return _gridHostBlock(fb);

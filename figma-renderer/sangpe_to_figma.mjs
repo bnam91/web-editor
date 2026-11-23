@@ -233,7 +233,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
     }
     const frame = run('create_frame', wrap
       ? { x: 0, y: pad, width: fw, height: fh, name: `frame_${block.id || ''}`, parentId: wrap.id, clipsContent: false }
-      : { x: fx, y, width: fw, height: fh, name: `frame_${block.id || ''}`, parentId });
+      : { x: fx, y, width: fw, height: fh, name: `frame_${block.id || ''}`, parentId, ...(block.noClip ? { clipsContent: false } : {}) });   // 그리드 칸(export-figma-json _gridHostBlock · noClip) — 앱은 칸이 자라 안 자른다 · 그 밖 프레임 인자 그대로(키 0)
     if (!frame) return fh;
     if (block.shadow) run('set_effects', { nodeId: frame.id, effects: [{ type: 'DROP_SHADOW', color: hex(block.shadow.color), offset: { x: 0, y: +block.shadow.y || 0 }, radius: +block.shadow.blur || 0, spread: 0, visible: true, blendMode: 'NORMAL' }] });
     const bgc = (block.bg || '').trim();
