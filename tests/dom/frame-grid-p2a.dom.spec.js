@@ -342,8 +342,11 @@ test('F2 Figma JSON — 칸 안 글자: 높이 0 프레임 없음 · 글 상자 
       look(cell.children, 0, 0);
     });
     const texts = (JSON.stringify(f).match(/칸글자\d/g) || []).length;
-    return { found: true, bad, texts };
+    /* ③c(미카사 재실기) — 말과 산출을 맞춘다: 칸 안 글 = 칸 노드의 «직계» 글 블럭(사이 프레임 0) + noClip(렌더러 글 상자 자르기 끔 · 렌더러 쪽은 유닛 figma-grid-cell-text-noclip) */
+    const direct = f.children.map((c) => c.block.children.filter((k) => k.block.type === 'text').map((k) => ({ direct: true, noClip: k.block.noClip === true })));
+    const nested = f.children.some((c) => c.block.children.some((k) => k.block.type === 'frame'));
+    return { found: true, bad, texts, direct, nested };
   }, s);
-  expect(r).toEqual({ found: true, bad: [], texts: 2 });
+  expect(r).toEqual({ found: true, bad: [], texts: 2, direct: [[{ direct: true, noClip: true }], [{ direct: true, noClip: true }]], nested: false });
   expect(s.errs).toEqual([]);
 });
