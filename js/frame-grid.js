@@ -184,6 +184,82 @@ export function frameGridSetGap(host, axis, v) {
   return n;
 }
 
+/** 열 비율 «1:2:1»(옛 그리드 grd-col-ratio 와 같은 글꼴) — 열 수와 같고 모두 양수일 때만 fr track 으로 쓴다. 반환 = 썼으면 true. */
+export function frameGridSetColRatio(host, text) {
+  if (!isFrameGridHost(host)) return false;
+  const parts = String(text ?? '').split(':').map(t => t.trim());
+  const n = parts.map(Number);
+  if (n.length !== readFrameGrid(host).cols.length || !n.every(v => Number.isFinite(v) && v > 0)) return false;
+  host.dataset.gridCols = JSON.stringify(n.map(v => ({ s: `${v}fr` })));
+  applyFrameGrid(host);
+  window.scheduleAutoSave?.();
+  return true;
+}
+
+export const FRAME_GRID_ROW_H_MAX = 3000;   // 행 최소 높이 상한(옛 그리드 상한과 다른 이름·수 — 그쪽 «리터럴 검사»(grid-callsite-ssot)를 안 건드린다)
+/** 행 높이 — '' · 'auto' = auto · 0~3000 숫자 = 최소 px(옛 그리드와 같은 뜻 · 내용이 크면 자란다). 반환 = 쓴 track | null. */
+export function frameGridSetRowHeight(host, r, v) {
+  if (!isFrameGridHost(host)) return null;
+  const rows = readFrameGrid(host).rows;
+  if (!Number.isInteger(r) || r < 0 || r >= rows.length) return null;
+  const raw = String(v ?? '').trim();
+  let t;
+  if (raw === '' || raw === 'auto') t = 'auto';
+  else { const n = Math.round(Number(raw)); if (!Number.isFinite(n) || n < 0 || n > FRAME_GRID_ROW_H_MAX) return null; t = `${n}px`; }
+  rows[r] = t;
+  host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
+  applyFrameGrid(host);
+  window.scheduleAutoSave?.();
+  return t;
+}
+
+/** 칸 합치기 — 범위(r0,c0)~(r1,c1)를 걸친 합친 칸까지 «통째로» 덮게 넓힌 뒤 왼쪽 위 칸이 span 을 갖고 나머지 칸은 빠진다(내용째 · 옛 그리드 엑셀 규약).
+ *  반환 = { ok, anchor, lost: 내용이 있던 빠진 칸 수 } | { ok:false }. ⌘Z 는 부르는 쪽(패널)이 «전·뒤»를 찍는다. */
+export function frameGridMerge(host, r0, c0, r1, c1) {
+  if (!isFrameGridHost(host)) return { ok: false };
+  const g0 = readFrameGrid(host), R = g0.rows.length, C = g0.cols.length;
+  const box = { r0: Math.min(r0, r1), c0: Math.min(c0, c1), r1: Math.max(r0, r1), c1: Math.max(c0, c1) };
+  if (box.r0 < 0 || box.c0 < 0 || box.r1 >= R || box.c1 >= C || (box.r0 === box.r1 && box.c0 === box.c1)) return { ok: false };
+  const hits = (k) => k.r <= box.r1 && box.r0 < k.r + k.rs && k.c <= box.c1 && box.c0 < k.c + k.cs;
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const k of g0.cells) {
+      if (!hits(k)) continue;
+      const n = { r0: Math.min(box.r0, k.r), c0: Math.min(box.c0, k.c), r1: Math.max(box.r1, k.r + k.rs - 1), c1: Math.max(box.c1, k.c + k.cs - 1) };
+      if (n.r0 !== box.r0 || n.c0 !== box.c0 || n.r1 !== box.r1 || n.c1 !== box.c1) { Object.assign(box, n); grew = true; }
+    }
+  }
+  ensureFrameGridCells(host);   // 빠진 자리가 있으면 앵커가 없을 수 있다 — 먼저 메운다
+  const g = readFrameGrid(host);
+  const anchor = g.cells.find(k => k.r === box.r0 && k.c === box.c0);
+  if (!anchor) return { ok: false };
+  let lost = 0;
+  for (const k of g.cells) {
+    if (k === anchor || !hits(k)) continue;
+    if (k.el.children.length) lost++;
+    k.el.remove();
+  }
+  anchor.el.dataset.grs = String(box.r1 - box.r0 + 1);
+  anchor.el.dataset.gcs = String(box.c1 - box.c0 + 1);
+  applyFrameGrid(host);
+  window.buildLayerPanel?.();
+  window.scheduleAutoSave?.();
+  return { ok: true, anchor: anchor.el, lost };
+}
+
+/** 칸 풀기 — span 을 1×1 로 · 비는 자리는 빈 칸으로 다시(내용은 앵커에 그대로). 반환 = 풀었으면 true. */
+export function frameGridUnmerge(cell) {
+  if (!isFrameGridCell(cell)) return false;
+  if (cell.dataset.grs === '1' && cell.dataset.gcs === '1') return false;
+  cell.dataset.grs = '1'; cell.dataset.gcs = '1';
+  const host = cell.parentElement;
+  ensureFrameGridCells(host);
+  applyFrameGrid(host);
+  window.buildLayerPanel?.();
+  window.scheduleAutoSave?.();
+  return true;
+}
+
 /** 넣기 문이 «호스트»를 받았을 때 대신 쓸 칸 — 고른 것이 든 칸, 없으면 첫 칸. 호스트가 아니면 그대로. */
 export function frameGridInsertTarget(frame) {
   if (!isFrameGridHost(frame)) return frame;
@@ -208,5 +284,5 @@ export function addFrameGrid(opts = {}) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap });
+  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge });
 }

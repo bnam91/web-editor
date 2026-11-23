@@ -389,7 +389,25 @@ function _renderAutoPanel(ss) {
         <span class="prop-label">행</span><input type="number" class="prop-number" id="ss-grid-rows" min="1" max="8" value="${_gm.rows.length}" title="행 수(1~8)">
       </div>
       ${sliderRowHTML('열 간격', 'ss-grid-colgap-slider', 'ss-grid-colgap', { min: 0, max: 200, step: 2, value: _gm.colGap })}
-      ${sliderRowHTML('행 간격', 'ss-grid-rowgap-slider', 'ss-grid-rowgap', { min: 0, max: 200, step: 2, value: _gm.rowGap })}` : '';
+      ${sliderRowHTML('행 간격', 'ss-grid-rowgap-slider', 'ss-grid-rowgap', { min: 0, max: 200, step: 2, value: _gm.rowGap })}
+      <div class="prop-row" style="gap:6px;">
+        <span class="prop-label">열 비율</span><input type="text" class="prop-input" id="ss-grid-ratio" placeholder="1:1" title="예: 1:2:1 → 25/50/25% (열 수와 같은 개수 · fr)" value="${_gm.cols.map(t => (/fr$/.test(t) ? parseFloat(t) : t)).join(':')}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;">
+      </div>
+      <div class="prop-row" style="gap:4px;flex-wrap:wrap;">
+        <span class="prop-label">행 높이</span>${_gm.rows.map((t, r) => `<input type="number" class="prop-number" id="ss-grid-rowh-${r}" min="0" max="3000" placeholder="auto" title="${r + 1}행 최소 높이(px · 비우면 auto)" value="${t === 'auto' ? '' : parseFloat(t)}" style="width:52px;">`).join('')}
+      </div>` : '';
+  /* 그리드 칸 — Layout 절의 자유/스택 바꾸기(칸을 깨는 것) 대신 «칸 머리»(자리·span) + 합치기/풀기(옛 그리드 우클릭 합치기 · 대조표 C·F · P2 B2) */
+  const _gcell = ss.dataset.gridCell === 'true' && ss.parentElement?.dataset?.layout === 'grid' ? { r: +ss.dataset.gr || 0, c: +ss.dataset.gc || 0, rs: +ss.dataset.grs || 1, cs: +ss.dataset.gcs || 1, g: window.readFrameGrid?.(ss.parentElement) } : null;
+  const _gcellHtml = _gcell ? `
+      <div class="prop-row" style="gap:6px;">
+        <span id="ss-gcell-at" style="font-size:11px;font-weight:500;flex:1;">칸 ${_gcell.r + 1}·${_gcell.c + 1}</span>
+        <span id="ss-gcell-span" style="font-size:11px;color:#9ca3af;">${_gcell.rs > 1 || _gcell.cs > 1 ? `${_gcell.rs}×${_gcell.cs} 합침` : ''}</span>
+      </div>
+      <div class="prop-row" style="gap:4px;">
+        <button class="prop-action-btn secondary" id="ss-gcell-merge-right" style="height:24px;padding:0 8px;font-size:11px;flex:1 1 0;"${_gcell.g && _gcell.c + _gcell.cs >= _gcell.g.cols.length ? ' disabled' : ''}>오른쪽과 합치기</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-merge-down" style="height:24px;padding:0 8px;font-size:11px;flex:1 1 0;"${_gcell.g && _gcell.r + _gcell.rs >= _gcell.g.rows.length ? ' disabled' : ''}>아래와 합치기</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-unmerge" style="height:24px;padding:0 8px;font-size:11px;flex:1 1 0;"${_gcell.rs > 1 || _gcell.cs > 1 ? '' : ' disabled'}>풀기</button>
+      </div>` : '';
   const rawBg  = ss.style.backgroundColor || ss.dataset.bg || '#f5f5f5';
   // T-059 2라운드: 그라데이션 배경이면 rawBg 는 'initial'/그라데이션 문자열 → rgbToHex 가 #ffffff·쓰레기 hex 를 냈다.
   //   그 값은 스와치(단색 표시)·Solid 복귀 색이 됐다 → 그라데이션 CSS 를 따로 잡아 wireColorField(gradientValue)로 넘긴다.
@@ -563,7 +581,7 @@ function _renderAutoPanel(ss) {
         <input type="number" class="prop-number" id="ss-height-num" min="100" max="1200" value="${height}">
       </div>
 `),
-      sec('layout', (isBuzzFrame(ss) ? '' : _gm ? _gridHostHtml : `
+      sec('layout', (isBuzzFrame(ss) ? '' : _gm ? _gridHostHtml : _gcell ? _gcellHtml : `
       <div class="prop-row" style="gap:4px;">
         <span style="font-size:11px;color:${isFreeLayout ? '#9ca3af' : '#5fb4d8'};font-weight:500;flex:1;">${isFreeLayout ? 'free' : 'stack'}</span>
         <button class="prop-action-btn secondary" id="${isFreeLayout ? 'ss-to-stack-btn' : 'ss-to-free-btn'}" style="height:24px;padding:0 10px;font-size:11px;width:auto;flex:0 0 auto;">${isFreeLayout ? 'stack' : 'free'}</button>
@@ -815,6 +833,16 @@ function _renderAutoPanel(ss) {
   };
 
   // 현재 상태 반영
+  /* 그리드 칸 — 합치기/풀기(⌘Z 한 번 = 한 바꿈 · 잘린 칸 내용은 알림) · 바꾼 뒤 패널은 그 칸으로 다시 그린다 */
+  if (_gcell) {
+    const host = ss.parentElement;
+    const _do = (label, fn) => { window.ensureHistoryCheckpoint?.(label + ' 전'); const r = fn(); window.pushHistory?.(label);
+      if (r && r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
+      showFrameProperties(ss); };
+    document.getElementById('ss-gcell-merge-right')?.addEventListener('click', () => _do('칸 합치기', () => window.frameGridMerge(host, _gcell.r, _gcell.c, _gcell.r + _gcell.rs - 1, _gcell.c + _gcell.cs)));
+    document.getElementById('ss-gcell-merge-down')?.addEventListener('click', () => _do('칸 합치기', () => window.frameGridMerge(host, _gcell.r, _gcell.c, _gcell.r + _gcell.rs, _gcell.c + _gcell.cs - 1)));
+    document.getElementById('ss-gcell-unmerge')?.addEventListener('click', () => _do('칸 풀기', () => window.frameGridUnmerge(ss)));
+  }
   const _alignSrc = _gm ? ([...ss.children].find((k) => k.dataset.gridCell === 'true') || ss) : ss;   // 그리드 호스트 = 첫 칸의 정렬을 보인다
   const curAlignItems    = _alignSrc?.style.alignItems    || _alignSrc.dataset.alignItems    || 'flex-start';
   const curJustifyContent= _alignSrc?.style.justifyContent|| _alignSrc.dataset.justifyContent|| 'flex-start';
@@ -827,6 +855,12 @@ function _renderAutoPanel(ss) {
     });
     document.getElementById('ss-grid-cols')?.addEventListener('change', (e) => _resize(parseInt(e.target.value), window.readFrameGrid(ss).rows.length));
     document.getElementById('ss-grid-rows')?.addEventListener('change', (e) => _resize(window.readFrameGrid(ss).cols.length, parseInt(e.target.value)));
+    document.getElementById('ss-grid-ratio')?.addEventListener('change', (e) => _commit('그리드 열 비율', () => {
+      if (!window.frameGridSetColRatio?.(ss, e.target.value)) { e.target.value = window.readFrameGrid(ss).cols.map((t) => (/fr$/.test(t) ? parseFloat(t) : t)).join(':'); window.showToast?.('열 비율은 열 수만큼 «1:2:1» 꼴로 적어 주세요'); }
+    }));
+    _gm.rows.forEach((_, r) => document.getElementById(`ss-grid-rowh-${r}`)?.addEventListener('change', (e) => _commit('그리드 행 높이', () => {
+      if (window.frameGridSetRowHeight?.(ss, r, e.target.value) == null) { const t = window.readFrameGrid(ss).rows[r]; e.target.value = t === 'auto' ? '' : parseFloat(t); }
+    })));
     for (const ax of ['col', 'row']) {
       const sl = document.getElementById(`ss-grid-${ax}gap-slider`), nb = document.getElementById(`ss-grid-${ax}gap`);
       const put = (v) => { const n = window.frameGridSetGap?.(ss, ax, v); if (sl) sl.value = n; if (nb) nb.value = n; };
