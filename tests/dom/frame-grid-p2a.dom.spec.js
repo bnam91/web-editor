@@ -311,3 +311,39 @@ test('F1 Figma JSON — 그리드 = 자유 프레임 노드 하나 · 칸 = 살�
   expect(r).toEqual({ found: true, free: true, n: 4, xs: 2, ys: 2, matchLive: true, cellsFree: true, texts: ['칸글자0', '칸글자1', '칸글자2', '칸글자3'] });
   expect(s.errs).toEqual([]);
 });
+
+/* F2 — 미카사 Figma 실기(261124 · d0a9836be): 칸 안 글이 안 보였다 — 칸 안 글자 틀이 «높이 0 · 폭 null» 프레임 + 그 안 글 상자가 섹션 기준 폭(716).
+ *   ⇒ 노드 JSON 에서: 칸 안 어떤 노드도 높이 0 프레임이 아니고 · 글 상자(x·y·폭·높이)는 칸 상자 «안». */
+test('F2 Figma JSON — 칸 안 글자: 높이 0 프레임 없음 · 글 상자 ⊂ 칸(칸 기준 폭·자리)', async ({ page }) => {
+  const s = await scene(page);
+  const r = await page.evaluate(async ({ host }) => {
+    const h = document.getElementById(host);
+    const sec = h.closest('.section-block');
+    [...h.children].forEach((k, i) => { k.querySelectorAll('.gap-block').forEach(g => g.remove()); window.deselectAll(); window.selectSection(sec); window._activeFrame = k; window.addTextBlock('body', { content: '칸글자' + i }); });
+    window.deselectAll(); window._activeFrame = null;
+    const ps = { bg: '#eeeeee', padX: 0 };
+    const { state } = await import('/js/globals.js');
+    state.pages = [{ canvas: document.getElementById('canvas').innerHTML, pageSettings: ps }]; state.pageSettings = ps;
+    const json = window.buildFigmaExportJSON(null);
+    let f = null; const walk = (o) => { if (!o || typeof o !== 'object' || f) return; if (o.type === 'frame' && o.id === host) { f = o; return; } Object.values(o).forEach(walk); }; walk(json);
+    if (!f) return { found: false };
+    const bad = [];
+    f.children.forEach((c, ci) => {
+      const cell = c.block;
+      const look = (kids, ox, oy) => kids.forEach((k) => {
+        const b = k.block, x = ox + k.x, y = oy + k.y;
+        if (b.type === 'frame' && !(b.height > 0)) bad.push(`칸${ci}: 높이 ${b.height} 프레임`);
+        if (b.type === 'text') {
+          const w = Math.min(k.w || 0, b.liveWidth || k.w || 0) || k.w;
+          if (x < 0 || y < 0 || x + k.w > cell.width + 0.5 || y + (b.height || 0) > cell.height + 0.5) bad.push(`칸${ci}: 글 상자 ${x},${y},${k.w}x${b.height} ⊄ 칸 ${cell.width}x${cell.height}`);
+        }
+        if (b.type === 'frame' && Array.isArray(b.children)) look(b.children, x, y);
+      });
+      look(cell.children, 0, 0);
+    });
+    const texts = (JSON.stringify(f).match(/칸글자\d/g) || []).length;
+    return { found: true, bad, texts };
+  }, s);
+  expect(r).toEqual({ found: true, bad: [], texts: 2 });
+  expect(s.errs).toEqual([]);
+});
