@@ -281,3 +281,33 @@ test('Y4 호스트 정렬 단추 — 호스트가 아니라 모든 칸에 · 칸
   expect(r).toEqual({ hostAI: '', hostJC: '', cells: [['center', 'center'], ['center', 'center']], sameH: true });
   expect(s.errs).toEqual([]);
 });
+
+/* ── P2 본편 ③ Figma 내보내기 — 칸이 세로로 쌓이던 것(위험③ 변환 충실도 · Figma 실기는 미카사 몫 · 재현 장면 = tests/measure/frame-grid-figma) ── */
+test('F1 Figma JSON — 그리드 = 자유 프레임 노드 하나 · 칸 = 살아 있는 자리의 자유 프레임(2열×2행) · 칸 안 글자 노드', async ({ page }) => {
+  const s = await scene(page);
+  const r = await page.evaluate(async ({ host }) => {
+    const h = document.getElementById(host);
+    window.frameGridResize(h, 2, 2); window.frameGridSetGap(h, 'col', 20); window.frameGridSetGap(h, 'row', 10);
+    const sec = h.closest('.section-block');
+    [...h.children].forEach((k, i) => { window.deselectAll(); window.selectSection(sec); window._activeFrame = k; window.addTextBlock('body', { content: '칸글자' + i }); });
+    window.deselectAll(); window._activeFrame = null;
+    const ps = { bg: '#eeeeee', padX: 0 };
+    const { state } = await import('/js/globals.js');
+    state.pages = [{ canvas: document.getElementById('canvas').innerHTML, pageSettings: ps }]; state.pageSettings = ps;
+    const json = window.buildFigmaExportJSON(null);
+    let found = null; const walk = (o) => { if (!o || typeof o !== 'object' || found) return; if (o.type === 'frame' && o.id === host) { found = o; return; } Object.values(o).forEach(walk); };
+    walk(json);
+    if (!found) return { found: false };
+    const cells = [...h.children].filter(k => k.dataset.gridCell === 'true');
+    const txt = (n) => JSON.stringify(n).match(/칸글자\d/g) || [];
+    return {
+      found: true, free: found.free, n: found.children.length,
+      xs: [...new Set(found.children.map(c => c.x))].length, ys: [...new Set(found.children.map(c => c.y))].length,
+      matchLive: found.children.every((c, i) => c.x === cells[i].offsetLeft && c.y === cells[i].offsetTop && c.block.width === cells[i].offsetWidth),
+      cellsFree: found.children.every(c => c.block.type === 'frame' && c.block.free === true),
+      texts: found.children.map(c => txt(c.block)).flat().sort(),
+    };
+  }, s);
+  expect(r).toEqual({ found: true, free: true, n: 4, xs: 2, ys: 2, matchLive: true, cellsFree: true, texts: ['칸글자0', '칸글자1', '칸글자2', '칸글자3'] });
+  expect(s.errs).toEqual([]);
+});

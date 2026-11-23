@@ -1509,10 +1509,34 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       _blockChildren(fb).forEach(b => {
         _blockAll(b, psEx).forEach(x => blocks.push(x));   // G19 — 그리드면 자식 블럭까지
       });
-      fb.querySelectorAll(':scope > .frame-block').forEach(nested => _processFrameBlock(nested));
+      fb.querySelectorAll(':scope > .frame-block').forEach(nested => (nested.dataset.layout === 'grid' ? blocks.push(_frameBlock(nested)) : _processFrameBlock(nested)));   // 그리드 호스트 = 노드 하나(P2 ③)
     }
     // free-layout 프레임: 절대배치 구조 보존(높이·배경·자식 위치) → 렌더 충실도↑.
+    /* 그리드 호스트(frame-grid.js · P2 ③) — 흐름 프레임 길(_processFrameBlock)은 칸을 섹션 흐름으로 «펴서» 세로로 쌓았고,
+       자유 프레임 안이면 _frameBlock 이 칸을 모두 0,0 에 포갰다. ⇒ 호스트 = 자유 프레임 노드 · 칸 = 그 안 자유 프레임(살아 있는 배치 자리) ·
+       칸 안 = 칸 안 자리(offsetLeft/Top — 줌 transform 무관 · 호스트·칸은 position:relative 라 offsetParent 가 곧 그 그릇).
+       내보내기는 파싱한 사본에서 돌 수 있다 ⇒ 자리는 «같은 id 의 살아 있는 요소»로 잰다(없으면 세로로 쌓아 둠 — 빠지지는 않게). */
+    function _gridHostBlock(fb) {
+      const live = (el) => (el && el.id && document.getElementById(el.id)) || null;
+      const box = (el, i, acc) => { const L = live(el); return L ? { x: L.offsetLeft, y: L.offsetTop, w: L.offsetWidth, h: L.offsetHeight } : { x: 0, y: acc, w: 0, h: 0 }; };
+      const node = (el, kidsOf) => {
+        const L = live(el);
+        const out = { type: 'frame', id: el.id || '', width: L ? L.offsetWidth : (parseInt(el.dataset.width) || null), height: L ? L.offsetHeight : 0,
+          bg: el.dataset.bg || '', radius: parseInt(el.dataset.radius) || 0, free: true, children: [] };
+        let acc = 0;
+        kidsOf(el).forEach((c, i) => {
+          const b = box(c, i, acc);
+          const inner = kidsOf === _cellKids ? (c.classList.contains('frame-block') ? _frameBlock(c) : _block(c, psEx)) : node(c, _cellKids);
+          if (inner) { out.children.push({ x: b.x, y: b.y, w: b.w || out.width || 716, block: inner }); acc = b.y + b.h; }
+        });
+        return out;
+      };
+      const _cells = (h) => [...h.children].filter((k) => k.dataset && k.dataset.gridCell === 'true');
+      const _cellKids = (k) => [...k.children].filter((c) => !c.classList.contains('drop-indicator'));
+      return node(fb, _cells);
+    }
     function _frameBlock(fb) {
+      if (fb.dataset && fb.dataset.layout === 'grid') return _gridHostBlock(fb);
       // ★0919 QA: 폭 = 캔버스에서 «보이는» 폭. dataset.width(860)인데 max-width:100% 로 716 에 눌린 프레임이
       //   Figma 에선 860 으로 나갔다. 지금 페이지의 살아 있는 요소가 있으면 그 layout 폭(줌 transform 무관)이 더 좁을 때 그걸 쓴다.
       const _liveFb = fb.id ? document.getElementById(fb.id) : null;
@@ -1575,7 +1599,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       } else if (child.classList.contains('gap-block')) {
         blocks.push({ type: 'gap', height: parseFloat(child.style.height) || 50 });
       } else if (child.classList.contains('frame-block')) {
-        if (child.dataset.freeLayout === 'true') blocks.push(_frameBlock(child));
+        if (child.dataset.freeLayout === 'true' || child.dataset.layout === 'grid') blocks.push(_frameBlock(child));   // + 그리드 호스트(P2 ③)
         else _processFrameBlock(child);
       } else if (_isContentBlock(child)) {
         // section-inner 직속 콘텐츠 블록(row/frame 미포함) — 드롭 방지. G19 — 그리드면 자식 블럭까지.
