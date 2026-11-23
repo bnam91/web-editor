@@ -1526,10 +1526,27 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         let acc = 0;
         kidsOf(el).forEach((c, i) => {
           const b = box(c, i, acc);
-          const inner = kidsOf === _cellKids ? (c.classList.contains('frame-block') ? _frameBlock(c) : _block(c, psEx)) : node(c, _cellKids);
+          const inner = kidsOf === _cellKids ? _cellChild(c, b) : node(c, _cellKids);
           if (inner) { out.children.push({ x: b.x, y: b.y, w: b.w || out.width || 716, block: inner }); acc = b.y + b.h; }
         });
         return out;
+      };
+      /* 칸 안 한 단위 → 노드. 미카사 실기(261124): 글자 틀을 _frameBlock 에 넣으면 «흐름» 글자 틀이라 높이 0·폭 null 프레임이 되고
+         그 안 글은 섹션 기준 폭(716)으로 나와 칸 밖에서 잘렸다(Clip). ⇒ 글자 틀은 «벗겨» 글 블럭을 칸 기준 자리·폭으로 바로 놓는다
+         (자유 프레임 갈래와 같은 꼴: 글 padding 0). 그 밖 프레임은 살아 있는 폭·높이로 메운다(흐름 프레임은 dataset 크기가 없다). */
+      const _cellChild = (c, b) => {
+        if (c.classList.contains('frame-block') && c.dataset.textFrame === 'true') {
+          const tb = c.querySelector(':scope > .text-block');
+          const t = tb ? _block(tb, psEx) : null;
+          if (t) { t.padding = { top: 0, right: 0, bottom: 0, left: 0 }; if (b.w) t.liveWidth = b.w; if (b.h && !(t.height > 0)) t.height = b.h; }
+          return t;
+        }
+        if (c.classList.contains('frame-block')) {
+          const f = _frameBlock(c);
+          if (f && f.type === 'frame') { if (!(f.width > 0) && b.w) f.width = b.w; if (!(f.height > 0) && b.h) f.height = b.h; }
+          return f;
+        }
+        return _block(c, psEx);
       };
       const _cells = (h) => [...h.children].filter((k) => k.dataset && k.dataset.gridCell === 'true');
       const _cellKids = (k) => [...k.children].filter((c) => !c.classList.contains('drop-indicator'));
