@@ -6105,7 +6105,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
        고침 — 증거 커밋 3f832141: block 갈래가 넣는 블록과 안의 [id] 를 새로 주고 section 갈래와 같은 묶기 도우미(_bindInsertedTree)를 탄다.
        (실앱 왕복 = 프레임 저장 → 넣기 → 클릭·끌기: reports/lane-drag 실앱 표.) */
     const saveTplItem = document.getElementById('bcm-save-template');
-    if (saveTplItem) saveTplItem.style.display = '';
+    if (saveTplItem) saveTplItem.style.display = block?.dataset?.gridCell === 'true' ? 'none' : '';   // 그리드 칸 하나는 템플릿 단위가 아니다(호스트 없는 낡은 칸 · P2a L14)
 
     /* ★U17② 「바로 아래에 여백 넣기 (G)」 — 블럭·프레임 모두. 자리 = _gapAnchorOf(누른 그것).
        ⛔자유배치 프레임 «안»에선 안 보인다 — 거기 흐름 갭은 좌표 자식들과 겹쳐 y=0 에 선다.

@@ -512,6 +512,7 @@ function _alignFreeLayoutContents(b, dir) {
      그 자리엔 원래 `.text-block` 만 도는 사본이 있어서 글자만 움직이고 이미지·도형은
      제자리였다. 타입별 분기는 «여기 한 벌»만 둔다 — 사본이 둘이면 다음 블록에서 또 갈린다. */
 export function alignFlowBlock(b, dir) {
+  if (b.dataset?.gridCell === 'true') return;   // 그리드 칸 — alignSelf 는 그리드에선 세로 정렬이라 행 높이로 안 늘어난다(P2a L12)
   const selfMap = { left: 'flex-start', center: 'center', right: 'flex-end' };
   const jcMap   = { left: 'flex-start', center: 'center', right: 'flex-end' };
   if (b.classList.contains('text-block')) {

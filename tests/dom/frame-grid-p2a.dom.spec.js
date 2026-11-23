@@ -163,3 +163,35 @@ test('M10 cleanupSection — 칸이 다 빈 그리드도 지우지 않는다', a
   expect(await shape(page, s.host)).toEqual(OK);
   expect(s.errs).toEqual([]);
 });
+
+/* ── Low 4 (근거 #11~#14) ── */
+test('L11 칸 고르고 ⌘[ ⌘](moveSelectedBlocks) — 칸 순서 무변', async ({ page }) => {
+  const s = await scene(page);
+  await pickOnly(page, s.c1);
+  const order = await page.evaluate(({ host }) => { window.moveSelectedBlocks('up'); window.moveSelectedBlocks('down'); window.moveSelectedBlocks('up'); return [...document.getElementById(host).children].map(k => k.id); }, s);
+  expect(order).toEqual([s.c0, s.c1]);
+  expect(s.errs).toEqual([]);
+});
+
+test('L12·L13 정렬이 칸에 alignSelf·margin 을 안 쓴다(여러 칸 정렬 · 호스트 정렬 전파)', async ({ page }) => {
+  const s = await scene(page);
+  const r = await page.evaluate(async ({ c0, c1 }) => {
+    const ms = await import('/js/props/prop-multisel.js');   // 이미 실린 모듈과 같은 실체
+    const fg = await import('/js/frame-geometry.js');
+    ms.alignFlowBlock(document.getElementById(c0), 'center');
+    fg.applyFrameHAlignToChild(document.getElementById(c1), 'flex-end');
+    return [c0, c1].map(id => { const st = document.getElementById(id).style; return [st.alignSelf, st.margin]; });
+  }, s);
+  expect(r).toEqual([['', ''], ['', '']]);
+  expect(s.errs).toEqual([]);
+});
+
+test('L14 칸 우클릭 메뉴 — «블록 템플릿으로 저장» 숨김 · 호스트는 보임', async ({ page }) => {
+  const s = await scene(page);
+  const r = await page.evaluate(({ c0, host }) => {
+    const shown = (el) => { const b = el.getBoundingClientRect(); window._openBlockContextMenu({ preventDefault() {}, stopPropagation() {}, clientX: b.left + 5, clientY: b.top + 5, target: el }, el); const it = document.getElementById('bcm-save-template'); const v = it ? it.style.display !== 'none' : null; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return v; };
+    return { cell: shown(document.getElementById(c0)), host: shown(document.getElementById(host)) };
+  }, s);
+  expect(r).toEqual({ cell: false, host: true });
+  expect(s.errs).toEqual([]);
+});
