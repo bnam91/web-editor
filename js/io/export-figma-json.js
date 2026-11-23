@@ -1538,7 +1538,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         if (c.classList.contains('frame-block') && c.dataset.textFrame === 'true') {
           const tb = c.querySelector(':scope > .text-block');
           const t = tb ? _block(tb, psEx) : null;
-          if (t) { t.padding = { top: 0, right: 0, bottom: 0, left: 0 }; if (b.w) t.liveWidth = b.w; if (b.h && !(t.height > 0)) t.height = b.h; }
+          if (t) { t.padding = { top: 0, right: 0, bottom: 0, left: 0 }; if (b.w) t.liveWidth = b.w; if (b.h && !(t.height > 0)) t.height = b.h; t.noClip = true; }   // noClip — 렌더러 글 상자(모든 글에 씌우는 `<variant>_<id>` 프레임) 자르기 끔: 칸에 꼭 맞게 놓여 Figma 에서 글을 늘리면 잘렸다(미카사 재실기 ③c)
           return t;
         }
         if (c.classList.contains('frame-block')) {

@@ -512,6 +512,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       height: totalH,
       name: `${block.variant || 'text'}_${block.id}`,
       parentId,
+      ...(block.noClip ? { clipsContent: false } : {}),   // 그리드 칸 안 글(export-figma-json _gridHostBlock · noClip) — 꼭 맞는 글 상자가 Figma 에서 글을 늘릴 때 자르지 않게 · 그 밖 글은 옛 인자 그대로(키 0)
     });
     if (!frame) return totalH;
     run('set_fill_color', { nodeId: frame.id, color: { r: 0, g: 0, b: 0, a: 0 } });
