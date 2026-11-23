@@ -195,3 +195,37 @@ test('L14 칸 우클릭 메뉴 — «블록 템플릿으로 저장» 숨김 · �
   expect(r).toEqual({ cell: false, host: true });
   expect(s.errs).toEqual([]);
 });
+
+/* ── P2 본편 ① 칸 다 지움(데이터 손실 쪽 · 지디 261124 순서 1) ── */
+test('U1 칸 둘 다 골라 ⌫ — 칸·칸 안 내용이 사라지지 않는다', async ({ page }) => {
+  const s = await scene(page);
+  await page.evaluate(({ c0, c1 }) => { window.deselectAll(); document.getElementById(c0).classList.add('selected'); document.getElementById(c1).classList.add('selected'); window._activeFrame = document.getElementById(c1); }, s);
+  await page.keyboard.press('Delete');
+  expect(await shape(page, s.host)).toEqual(OK);
+  expect(await page.evaluate(({ host }) => document.getElementById(host).querySelectorAll('.gap-block').length, s), '칸 안 내용 그대로').toBe(2);
+  expect(s.errs).toEqual([]);
+});
+
+test('U2 deleteBlock(칸 id · MCP delete_block·정리) — 거절 · 호스트 id 는 그리드째 지움(의도)', async ({ page }) => {
+  const s = await scene(page);
+  expect(await page.evaluate(({ c0 }) => window.deleteBlock(c0), s)).toBe(false);
+  expect(await shape(page, s.host)).toEqual(OK);
+  expect(await page.evaluate(({ host }) => window.deleteBlock(host), s)).toBe(true);
+  expect(await shape(page, s.host)).toEqual({ gone: true });
+  expect(s.errs).toEqual([]);
+});
+
+test('U3 칸이 빠진 그리드(옛 저장본·모르는 길)에 넣기 — 빠진 칸을 빈 칸으로 다시 세우고 거기에(호스트 직속 0)', async ({ page }) => {
+  const s = await scene(page);
+  const r = await page.evaluate(({ host, c0, c1 }) => {
+    const h = document.getElementById(host);
+    document.getElementById(c0).remove(); document.getElementById(c1).remove();   // 칸 다 빠진 상태(로드는 고치지 않는다 — D1)
+    const sec = h.closest('.section-block');
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = h; window.addTextBlock('body', { content: '빈 그리드로' }); window._activeFrame = null;
+    const tb = [...document.querySelectorAll('.text-block')].find(e => e.textContent.includes('빈 그리드로'));
+    return { inCell: !!tb?.closest('[data-grid-cell]'), cellAt: tb?.closest('[data-grid-cell]') ? [+tb.closest('[data-grid-cell]').dataset.gr, +tb.closest('[data-grid-cell]').dataset.gc] : null };
+  }, s);
+  expect(r).toEqual({ inCell: true, cellAt: [0, 0] });
+  expect(await shape(page, s.host)).toEqual(OK);
+  expect(s.errs).toEqual([]);
+});
