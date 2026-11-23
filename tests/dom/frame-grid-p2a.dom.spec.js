@@ -520,3 +520,48 @@ test('V4 합친 칸을 찢는 옮기기는 막는다(옛 그리드 Q2)', async (
   expect(await page.evaluate(({ host }) => [...document.getElementById(host).children].map(k => `${k.dataset.gc}/${k.dataset.gcs}`), s)).toEqual(['0/2', '2/1']);
   expect(s.errs).toEqual([]);
 });
+
+/* ── P2 B4b 칸 범위 복사/붙여넣기(옛 t3-04 U2b) — ⛔하네스 키 ⌘V 는 붙여넣기에 안 닿는다 ⇒ 함수 직접 + «붙여넣기 됐다» 전제 ── */
+const pickCells = (page, ids) => page.evaluate((ids) => { window.deselectAll(); ids.forEach(id => document.getElementById(id).classList.add('selected')); window._activeFrame = document.getElementById(ids[ids.length - 1]); }, ids);
+const cellIdAt = (page, host, r, c) => page.evaluate(({ host, r, c }) => [...document.getElementById(host).children].find(k => +k.dataset.gr === r && +k.dataset.gc === c)?.id, { host, r, c });
+test('R1 칸 둘 복사 → 다른 칸에 붙이기 — 내용·칸 꾸밈째 · 새 id · ⌘Z 한 번', async ({ page }) => {
+  const s = await scene(page);
+  await gridAB(page, s, 2, 2);
+  await page.evaluate(({ c0 }) => { const k = document.getElementById(c0); k.dataset.bg = '#ffeecc'; k.style.background = '#ffeecc'; }, s);
+  const a = [await cellIdAt(page, s.host, 0, 0), await cellIdAt(page, s.host, 0, 1)];
+  await pickCells(page, a);
+  expect(await page.evaluate(() => window.frameGridCopyCells()), '복사 = 칸 범위').toBe(true);
+  const tgt = await cellIdAt(page, s.host, 1, 0);
+  await pickCells(page, [tgt]);
+  const n0 = await page.evaluate(() => document.querySelectorAll('.text-block').length);
+  expect(await page.evaluate(() => window.frameGridPasteCells())).toBe(true);
+  expect(await page.evaluate(() => document.querySelectorAll('.text-block').length), '전제 — 붙여넣기가 실제로 됐다(옛 두 칸 글 지우고 둘 넣음 = 수 그대로)').toBe(n0);
+  expect(await labelAt(page, s.host)).toEqual({ T00: '1,0', T01: '1,1' });
+  const r = await page.evaluate(({ host }) => { const h = document.getElementById(host); const ids = [...h.querySelectorAll('[id]')].map(e => e.id); const k10 = [...h.children].find(k => k.dataset.gr === '1' && k.dataset.gc === '0'); return { uniq: new Set(ids).size === ids.length, bg: k10.dataset.bg }; }, s);
+  expect(r).toEqual({ uniq: true, bg: '#ffeecc' });
+  await page.evaluate(() => window.undo());
+  expect(await labelAt(page, s.host), '⌘Z 한 번').toEqual({ T00: '0,0', T01: '0,1', T10: '1,0', T11: '1,1' });
+  expect(s.errs).toEqual([]);
+});
+test('R2 그리드 밖으로 넘치는 칸은 버림(알림) · R3 뒤에 다른 복사가 있으면 칸 범위 붙여넣기 안 함', async ({ page }) => {
+  const s = await scene(page);
+  await gridAB(page, s, 2, 1);
+  await pickCells(page, [await cellIdAt(page, s.host, 0, 0), await cellIdAt(page, s.host, 0, 1)]);
+  await page.evaluate(() => window.frameGridCopyCells());
+  await pickCells(page, [await cellIdAt(page, s.host, 0, 1)]);
+  expect(await page.evaluate(() => window.frameGridPasteCells())).toBe(true);
+  expect(await page.evaluate(() => document.body.innerText.includes('그리드 밖')), '넘친 칸 알림').toBe(true);
+  expect(await labelAt(page, s.host), '0,1 = 첫 칸 글 · 넘친 둘째는 버림').toEqual({ T00: '0,1' });
+  await page.evaluate(() => { window.deselectAll(); window.selectBlock('tOut'); window.copySelected(); });   // 뒤에 블럭 복사
+  await pickCells(page, [await cellIdAt(page, s.host, 0, 0)]);
+  expect(await page.evaluate(() => window.frameGridPasteCells()), '최신 클립이 블럭이면 칸 범위 붙여넣기 거짓').toBe(false);
+  expect(s.errs).toEqual([]);
+});
+test('R4 키 ⌘C 가 칸 범위 복사에 닿는다(⌘V 는 하네스가 못 닿아 함수로 잼)', async ({ page }) => {
+  const s = await scene(page);
+  await gridAB(page, s, 2, 1);
+  await pickCells(page, [await cellIdAt(page, s.host, 0, 0)]);
+  await page.keyboard.press('Meta+c');
+  expect(await page.evaluate(() => window.frameGridClipInfo?.()), '⌘C = 칸 범위 클립 1×1').toEqual({ h: 1, w: 1, fresh: true });
+  expect(s.errs).toEqual([]);
+});
