@@ -1,0 +1,114 @@
+/* frame-grid-p2a.dom.spec.js — P2 첫 묶음: 프레임 공용 길이 그리드 칸/호스트를 «보통 스택»으로 다루던 High 7 (GRID-FRAME-MODE-P2A-01)
+ * 근거 = 지디 handoff/P15-grid-frame-shared-paths-census-261124.md 의 #1~#7. 규칙 하나: 칸은 «자리»지 «오브젝트»가 아니다
+ *   (슬라이드 칸 sldCell 과 같은 결 — 끌어 빼기·묶기·복사·복제·지우기 0) · 호스트 직속은 언제나 칸뿐(없는 칸 0).
+ * H1 칸 끌기 · H2 레이어 패널 칸 줄 끌기 · H3 칸 ⌘G/⌘⌥G · H4 호스트 진입 후 ⌘V · H5 MCP moveBlock · H6 여백 넣기 · H7 .row 안 호스트에서 칸 ⌫/⌘C⌘V/⌘D
+ * 양성대조: 고치기 전 판(d411e169c)에서 H1~H7 빨강(이 파일 첫 커밋 제목). ⛔앱을 «안» 띄운다(_root-harness · 9510 무접촉).
+ */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
+
+async function scene(page, { inRow = false } = {}) {
+  await page.setViewportSize({ width: 1500, height: 1400 });
+  const errs = await bootApp(page);
+  const ids = await page.evaluate(async (inRow) => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove());
+    await window.addSection(); const sec = c.querySelector('.section-block');
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    window.addTextBlock('body', { content: '밖 글자' });
+    const tOut = [...sec.querySelectorAll('.text-block')].pop(); tOut.id = 'tOut';
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const id = window.addFrameGrid({ cols: 2, rows: 1, cellPad: 24 }); const h = document.getElementById(id);
+    for (const k of h.children) { const g = document.createElement('div'); g.className = 'gap-block'; g.dataset.type = 'gap'; g.style.height = '80px'; k.appendChild(g); }
+    if (inRow) { const row = document.createElement('div'); row.className = 'row'; row.id = 'rHost'; row.dataset.layout = 'stack'; h.before(row); row.appendChild(h); }   // 템플릿 넣기 꼴(template-system.js:597-604)
+    window.rebindAll(); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.();
+    return { host: id, c0: h.children[0].id, c1: h.children[1].id };
+  }, inRow);
+  return { errs, ...ids };
+}
+const shape = (page, host) => page.evaluate((host) => {
+  const h = document.getElementById(host);
+  if (!h) return { gone: true };
+  return { cells: [...h.children].filter(k => k.dataset.gridCell === 'true').length, strays: [...h.children].filter(k => k.dataset.gridCell !== 'true').map(k => k.className.split(' ')[0]), abs: [...h.children].filter(k => k.style.position === 'absolute').length, grids: document.querySelectorAll('#canvas [data-layout="grid"]').length };
+}, host);
+const OK = { cells: 2, strays: [], abs: 0, grids: 1 };
+const pickOnly = (page, id) => page.evaluate((id) => { window.deselectAll(); document.getElementById(id).classList.add('selected'); window._activeFrame = document.getElementById(id); }, id);
+
+test('H1 칸 끌기 — 고른 칸을 섹션으로 끌어도 칸은 제자리', async ({ page }) => {
+  const s = await scene(page);
+  await pickOnly(page, s.c0);
+  const a = await waitStableRect(page, `#${s.c0}`);
+  const b = await page.evaluate(() => { const r = document.querySelector('.section-block').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 20 }; });
+  await page.mouse.move(a.left + 6, a.top + 6); await page.mouse.down();
+  await page.mouse.move(a.left + 20, a.top + 20, { steps: 3 }); await page.mouse.move(b.x, b.y, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForFunction(() => !document.querySelector('.dragging'));
+  expect(await page.evaluate((c0) => document.getElementById(c0)?.parentElement?.dataset.layout, s.c0), '칸의 부모 = 호스트 그대로').toBe('grid');
+  expect(await shape(page, s.host)).toEqual(OK);
+  expect(s.errs).toEqual([]);
+});
+
+test('H2 레이어 패널 — 칸 줄은 끌기 시작이 막힌다', async ({ page }) => {
+  const s = await scene(page);
+  const r = await page.evaluate((c0) => {
+    const row = document.getElementById(c0)._layerItem;
+    if (!row) return { noRow: true };
+    const handles = [row, row.closest('.layer-row-group')?.querySelector('.layer-row-header')].filter(Boolean);
+    return handles.map(el => { const ev = new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }); window.layerDragSrc = null; el.dispatchEvent(ev); return { prevented: ev.defaultPrevented, src: !!window.layerDragSrc }; });
+  }, s.c0);
+  expect(Array.isArray(r) && r.length > 0, '전제 — 칸의 레이어 줄이 있다').toBe(true);
+  expect(r.every(x => x.prevented && !x.src), '칸 줄 끌기 = 시작부터 막힘').toBe(true);
+  expect(s.errs).toEqual([]);
+});
+
+test('H3 칸 둘 ⌘G · ⌘⌥G — 호스트 직속에 그룹/프레임이 안 생기고 칸은 absolute 가 안 된다', async ({ page }) => {
+  const s = await scene(page);
+  for (const asGroup of [true, false]) {
+    await page.evaluate(({ c0, c1, asGroup }) => { window.deselectAll(); document.getElementById(c0).classList.add('selected'); document.getElementById(c1).classList.add('selected'); window.wrapSelectedBlocksInFrame({ asGroup }); }, { ...s, asGroup });
+    expect(await shape(page, s.host), `asGroup=${asGroup}`).toEqual(OK);
+  }
+  expect(s.errs).toEqual([]);
+});
+
+test('H4 호스트에 «들어간» 채 ⌘V — 붙인 것은 칸으로(호스트 직속 0)', async ({ page }) => {
+  const s = await scene(page);
+  await page.evaluate(() => window.selectBlock('tOut'));
+  await page.keyboard.press('Meta+c');
+  await page.evaluate((host) => { window.deselectAll(); const h = document.getElementById(host); h.classList.add('selected'); window._activeFrame = h; window._enteredFrame = h; }, s.host);
+  await page.keyboard.press('Meta+v');
+  await page.waitForFunction(() => document.querySelectorAll('.text-block').length >= 2);
+  expect(await shape(page, s.host)).toEqual(OK);
+  expect(await page.evaluate((host) => [...document.getElementById(host).querySelectorAll('.text-block')].length, s.host), '붙인 글자는 칸 안에').toBe(1);
+  expect(s.errs).toEqual([]);
+});
+
+test('H5 MCP moveBlock — 칸 옆으로 옮기기·칸 옮기기는 거절', async ({ page }) => {
+  const s = await scene(page);
+  const r = await page.evaluate(({ c0 }) => [window.moveBlock('tOut', { afterId: c0 }), window.moveBlock('tOut', { beforeId: c0 }), window.moveBlock(c0, { afterId: 'tOut' })], s);
+  expect(r, '셋 다 false').toEqual([false, false, false]);
+  expect(await shape(page, s.host)).toEqual(OK);
+  expect(s.errs).toEqual([]);
+});
+
+test('H6 칸 뒤에 여백 넣기(우클릭 메뉴·MCP) — 여백은 칸 안 끝으로', async ({ page }) => {
+  const s = await scene(page);
+  const gid = await page.evaluate(({ c0 }) => window.insertGapAfterBlock(c0, 30), s);
+  expect(await shape(page, s.host)).toEqual(OK);
+  expect(await page.evaluate(({ gid, c0 }) => document.getElementById(gid)?.parentElement?.id === c0, { gid, c0: s.c0 }), '새 여백의 부모 = 그 칸').toBe(true);
+  expect(s.errs).toEqual([]);
+});
+
+test('H7 .row 안 호스트에서 칸 하나 ⌫ · ⌘C⌘V · ⌘D — 그리드째 지우기·복사·복제 0', async ({ page }) => {
+  const s = await scene(page, { inRow: true });
+  await pickOnly(page, s.c0);
+  await page.keyboard.press('Delete');
+  expect(await shape(page, s.host), '⌫').toEqual(OK);
+  await pickOnly(page, s.c0);
+  await page.keyboard.press('Meta+c');
+  await page.evaluate(() => { window.deselectAll(); window.selectSection(document.querySelector('.section-block')); window._activeFrame = null; });
+  await page.keyboard.press('Meta+v');
+  expect(await shape(page, s.host), '⌘C 뒤 ⌘V').toEqual(OK);
+  await pickOnly(page, s.c0);
+  await page.keyboard.press('Meta+d');
+  expect(await shape(page, s.host), '⌘D').toEqual(OK);
+  expect(s.errs).toEqual([]);
+});
