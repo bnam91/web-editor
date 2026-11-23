@@ -395,3 +395,59 @@ test('Z3 오른쪽과 합치기 — 앵커 span 2 · 가려진 칸 빠짐(내용
   expect(await shape(page, s.host)).toEqual(OK);
   expect(s.errs).toEqual([]);
 });
+
+/* ── P2 B3 캔버스 손잡이(대조표 F · 옛 그리드 거터 끌기·끝 ＋) — 호스트를 고르면 오버레이(#ss-handles-overlay)에 선다 · 저장·내보내기에 안 샌다 ── */
+const pickHost = async (page, host) => { await page.evaluate((host) => { window.deselectAll(); const h = document.getElementById(host); h.classList.add('selected'); window._activeFrame = h; window.showFrameHandles(h); }, host); await page.waitForFunction(() => document.querySelectorAll('#ss-handles-overlay .fg-gutter').length > 0); };
+const gut = (page) => page.evaluate(() => [...document.querySelectorAll('#ss-handles-overlay .fg-gutter')].map(g => { const r = g.getBoundingClientRect(); return { ax: g.dataset.axis, i: +g.dataset.i, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; }));
+test('K1 호스트 고름 → 열·행 경계 손잡이(C-1 · R-1)가 칸 사이 간격 가운데 · ＋ 둘 · 고름 풀면 걷힘 · 캔버스 HTML 에 0', async ({ page }) => {
+  const s = await scene(page);
+  await page.evaluate(({ host }) => { const h = document.getElementById(host); window.frameGridResize(h, 3, 2); window.frameGridSetGap(h, 'col', 20); window.frameGridSetGap(h, 'row', 10); }, s);
+  await pickHost(page, s.host);
+  const g = await gut(page);
+  expect([g.filter(x => x.ax === 'col').length, g.filter(x => x.ax === 'row').length]).toEqual([2, 1]);
+  const mid = await page.evaluate(({ host }) => { const k = [...document.getElementById(host).children]; const a = k[0].getBoundingClientRect(), b = k[1].getBoundingClientRect(), d = k[3].getBoundingClientRect(); return { col0: (a.right + b.left) / 2, row0: (a.bottom + d.top) / 2 }; }, s);
+  expect(Math.abs(g.find(x => x.ax === 'col' && x.i === 0).cx - mid.col0), '열 0|1 경계 = 간격 가운데').toBeLessThan(2);
+  expect(Math.abs(g.find(x => x.ax === 'row' && x.i === 0).cy - mid.row0), '행 0|1 경계 = 간격 가운데').toBeLessThan(2);
+  expect(await page.evaluate(() => document.querySelectorAll('#ss-handles-overlay .fg-add').length)).toBe(2);
+  expect(await page.evaluate(() => /fg-gutter|fg-add/.test(document.getElementById('canvas').innerHTML)), '캔버스(저장 대상)에 손잡이 0').toBe(false);
+  await page.evaluate(() => { window.deselectAll(); window.hideFrameHandles(); });
+  expect(await page.evaluate(() => document.querySelectorAll('#ss-handles-overlay .fg-gutter, #ss-handles-overlay .fg-add').length)).toBe(0);
+  expect(s.errs).toEqual([]);
+});
+test('K2 열 경계 끌기 → 왼쪽 열 넓어지고 오른쪽 좁아짐(합 그대로) · ⌘Z 한 번에 되돌림', async ({ page }) => {
+  const s = await scene(page);
+  await pickHost(page, s.host);
+  const w0 = await page.evaluate(({ c0, c1 }) => [document.getElementById(c0).offsetWidth, document.getElementById(c1).offsetWidth], s);
+  const g = (await gut(page)).find(x => x.ax === 'col' && x.i === 0);
+  const sc = await page.evaluate(({ host }) => { const h = document.getElementById(host); return h.getBoundingClientRect().width / h.offsetWidth; }, s);
+  await page.mouse.move(g.cx, g.cy); await page.mouse.down(); await page.mouse.move(g.cx + 20, g.cy, { steps: 4 }); await page.mouse.move(g.cx + 60, g.cy, { steps: 6 }); await page.mouse.up();
+  const w1 = await page.evaluate(({ c0, c1 }) => [document.getElementById(c0).offsetWidth, document.getElementById(c1).offsetWidth], s);
+  expect(Math.abs((w1[0] - w0[0]) - 60 / sc), '왼쪽 열 = 끈 만큼(캔버스 px)').toBeLessThan(3);
+  expect(Math.abs((w1[0] + w1[1]) - (w0[0] + w0[1])), '두 열 합 그대로').toBeLessThan(2);
+  await page.evaluate(() => window.undo());
+  const w2 = await page.evaluate(({ c0, c1 }) => [document.getElementById(c0).offsetWidth, document.getElementById(c1).offsetWidth], s);
+  expect(w2, '⌘Z 한 번').toEqual(w0);
+  expect(s.errs).toEqual([]);
+});
+test('K3 행 경계 끌기 → 그 행 최소 높이(px) · K4 끝 ＋ → 열·행 하나씩 늘고 ⌘Z 한 번', async ({ page }) => {
+  const s = await scene(page);
+  await page.evaluate(({ host }) => window.frameGridResize(document.getElementById(host), 2, 2), s);
+  await pickHost(page, s.host);
+  const g = (await gut(page)).find(x => x.ax === 'row' && x.i === 0);
+  const h0 = await page.evaluate(({ c0 }) => document.getElementById(c0).offsetHeight, s);
+  const sc = await page.evaluate(({ host }) => { const h = document.getElementById(host); return h.getBoundingClientRect().width / h.offsetWidth; }, s);
+  await page.mouse.move(g.cx, g.cy); await page.mouse.down(); await page.mouse.move(g.cx, g.cy + 20, { steps: 4 }); await page.mouse.move(g.cx, g.cy + 50, { steps: 6 }); await page.mouse.up();
+  const r = await page.evaluate(({ host, c0 }) => ({ rows: document.getElementById(host).style.gridTemplateRows, h: document.getElementById(c0).offsetHeight }), s);
+  expect(r.rows.startsWith('minmax(')).toBe(true);
+  expect(Math.abs(r.h - (h0 + 50 / sc))).toBeLessThan(3);
+  await pickHost(page, s.host);
+  const add = await page.evaluate(() => [...document.querySelectorAll('#ss-handles-overlay .fg-add')].map(b => b.dataset.axis));
+  expect(add.sort()).toEqual(['col', 'row']);
+  await page.evaluate(() => document.querySelector('#ss-handles-overlay .fg-add[data-axis="col"]').click());
+  await page.evaluate(() => document.querySelector('#ss-handles-overlay .fg-add[data-axis="row"]').click());
+  const n = await page.evaluate(({ host }) => window.readFrameGrid(document.getElementById(host)), s);
+  expect([n.cols.length, n.rows.length]).toEqual([3, 3]);
+  await page.evaluate(() => window.undo());
+  expect(await page.evaluate(({ host }) => window.readFrameGrid(document.getElementById(host)).rows.length, s), '⌘Z 한 번 = ＋ 하나').toBe(2);
+  expect(s.errs).toEqual([]);
+});
