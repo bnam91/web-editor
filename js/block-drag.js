@@ -3075,6 +3075,22 @@ function _bindFrameFlowDrop(ss) {
   let _rafId = null;
 
   const _placeIndicator = (clientX, clientY) => {
+    /* ★P1.5 끌기 성능(GRID-FRAME-MODE-P15-01) — 표시선이 «이미 그 자리»면 DOM 을 안 만진다.
+       옛 판은 rAF 마다 표시선을 떼고 다시 꽂았다(+ ss-drag-over 떼고 붙이기). 바뀜 하나하나가 조상들의 :has() 규칙을 다시 재게 해
+       칸이 많은 프레임(그리드 8×8·칸당 10)에서 재계산 한 번에 요소 ≈6,000 · 끌기 p95 2~4배(추적 tests/measure/frame-grid-perf/drag-invalidation).
+       ⛔G19(그리드 밑 자리)가 있을 수 있는 프레임(안에 .grid-block)은 종전 길 — 그 판정은 매번 다시 해야 한다. */
+    if (ss.dataset.freeLayout !== 'true' && !inner.querySelector('.grid-block')) {
+      const inds = document.querySelectorAll('.drop-indicator');
+      if (inds.length === 1 && inds[0].parentElement === inner) {
+        const after = getDragAfterElement(inner, clientY) || null;
+        let nx = inds[0].nextElementSibling;
+        while (nx && (nx === dragState.dragSrc || nx.classList.contains('sp2c-insert-indicator'))) nx = nx.nextElementSibling;
+        if (nx === after) {
+          document.querySelectorAll('.ss-drag-over').forEach(el => { if (el !== ss) el.classList.remove('ss-drag-over'); });
+          return;
+        }
+      }
+    }
     clearDropIndicators();
     /* G19 — 그리드 «밑» 자리(사각형 판정)면 표시선을 그 그릇 안에 그렸다(js/grid-children.js). */
     if (window.gridChildDragOver?.(inner, clientX, clientY, dragState.dragSrc)) return;
@@ -3114,9 +3130,8 @@ function _bindFrameFlowDrop(ss) {
     _rafId = requestAnimationFrame(() => {
       _rafId = null;
       if (!dragState.dragSrc) return;
-      clearDropIndicators();
-      _placeIndicator(clientX, clientY);
-      ss.classList.add('ss-drag-over');   // 표시선 «뒤»에 붙인다 — _placeIndicator 의 clearDropIndicators 가 테두리까지 지웠다(t2-09)
+      _placeIndicator(clientX, clientY);   // ★P1.5 — 앞의 clearDropIndicators 를 뗐다: _placeIndicator 가 «자리가 바뀔 때만» 스스로 지운다
+      ss.classList.add('ss-drag-over');   // 표시선 «뒤»에 붙인다 — _placeIndicator 의 clearDropIndicators 가 테두리까지 지웠다(t2-09) · 이미 있으면 바뀜 0
     });
   });
 

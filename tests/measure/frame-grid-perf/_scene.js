@@ -1,0 +1,119 @@
+/* 성능 자 공용 부품 — 장면 짓기·재기·끌기(frame-grid-perf · drag-trace 가 같이 쓴다 · 두 벌 금지). */
+const { bootApp } = require('../../dom/_root-harness.js');
+const SCENES = [
+  { key: 'S3', n: 1, C: 3, R: 3, per: 3 },
+  { key: 'S8', n: 1, C: 8, R: 8, per: 10 },
+  { key: 'P10', n: 10, C: 4, R: 4, per: 3 },
+];
+
+async function boot(page) {
+  await page.setViewportSize({ width: 1500, height: 1400 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove());
+    await window.addSection(); window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
+  });
+  return errs;
+}
+
+/* 장면 만들기 — 넣기 문을 수천 번 부르면 pushHistory 가 장면을 먼저 무너뜨린다 ⇒ 글자 틀 하나를 만들고 «복제»한다(재는 것은 만든 뒤의 비용). */
+async function build(page, s, model) {
+  return page.evaluate(({ s, model }) => {
+    const sec = document.querySelector('.section-block');
+    const inner = sec.querySelector('.section-inner');
+    let seq = 0;
+    const uid = (p) => `${p}_pf${(seq++).toString(36)}`;
+    if (model === 'new') {
+      window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+      window.addTextBlock('body', { content: '본문 글자 줄' });
+      const tf0 = [...sec.querySelectorAll('.frame-block[data-text-frame]')].pop();
+      for (let g = 0; g < s.n; g++) {
+        const h = window.makeFrameGrid({ cols: s.C, rows: s.R, colGap: 16, rowGap: 16, cellPad: 12 });
+        h.id = uid('ss');
+        for (const k of h.children) for (let i = 0; i < s.per; i++) {
+          const tf = tf0.cloneNode(true); tf.id = uid('ss');
+          tf.querySelectorAll('[id]').forEach(e => { e.id = uid(e.id.split('_')[0] || 'tb'); });
+          k.appendChild(tf);
+        }
+        inner.appendChild(h);
+      }
+      tf0.remove();
+    } else {
+      const line = { type: 'body', text: '본문 글자 줄' };
+      for (let g = 0; g < s.n; g++) {
+        const cols = Array.from({ length: s.C }, () => ({ width: 1, padding: 12, lines: Array.from({ length: s.per }, () => ({ ...line })) }));
+        const cells = Array.from({ length: s.R }, () => Array.from({ length: s.C }, () => ({ lines: Array.from({ length: s.per }, () => ({ ...line })) })));
+        const row = document.createElement('div'); row.className = 'row'; row.id = uid('row'); row.dataset.layout = 'stack';
+        const b = document.createElement('div'); b.className = 'grid-block'; b.id = uid('grd'); b.dataset.type = 'grid';
+        Object.assign(b.dataset, { cols: JSON.stringify(cols), cells: JSON.stringify(cells), rows: JSON.stringify(Array.from({ length: s.R }, () => ({ height: 'auto' }))), rowGap: '16', colGap: '16' });
+        row.appendChild(b); inner.appendChild(row);
+      }
+    }
+    window.rebindAll(); window.buildLayerPanel(); window.clearHistory?.(); window.deselectAll();
+    return true;
+  }, { s, model });
+}
+
+async function measure(page, model) {
+  return page.evaluate(async (model) => {
+    const med = (a) => { const b = [...a].sort((x, y) => x - y); return Math.round(b[Math.floor(b.length / 2)] * 100) / 100; };
+    const c = document.getElementById('canvas');
+    const time = (fn, n = 7) => { const t = []; for (let i = 0; i < n; i++) { const t0 = performance.now(); fn(i); t.push(performance.now() - t0); } return med(t); };
+    const anyTb = c.querySelector('.text-block .tb-body, .grd-line');
+    const out = {
+      blocks: c.querySelectorAll('.frame-block, .text-block').length,
+      nodes: c.querySelectorAll('*').length,
+      bytes: window.getSerializedCanvas().length,
+      layerMs: time(() => window.buildLayerPanel()),
+      histMs: time((i) => { if (anyTb) anyTb.dataset.pf = String(i); window.pushHistory(); }),
+    };
+    if (model === 'old') { const g = c.querySelector('.grid-block'); out.renderMs = time(() => window.renderGridBlock(g)); }
+    else { const h = c.querySelector('[data-layout="grid"]'); out.renderMs = time(() => window.applyFrameGrid(h)); }
+    return out;
+  }, model);
+}
+
+/* 끌기 — 새 모델은 칸 안 글자 틀을 다른 칸으로, 옛 모델은 섹션의 글자 블럭을 칸 위로(G9 길). rAF 간격을 잰다. */
+async function dragProbe(page, model) {
+  const pts = await page.evaluate((model) => {
+    const c = document.getElementById('canvas');
+    let src, dst;
+    if (model === 'new') {
+      const h = c.querySelector('[data-layout="grid"]');
+      src = h.children[0].querySelector('.text-block'); dst = h.children[h.children.length > 1 ? 1 : 0];
+    } else {
+      window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
+      window.addTextBlock('body', { content: '끌 글' });
+      window.deselectAll();
+      src = [...c.querySelectorAll('.text-block')].pop();
+      dst = c.querySelector('.grd-cell[data-r="0"][data-c="1"]') || c.querySelector('.grd-cell');
+    }
+    if (!src.id) src.id = 'pfSrc';
+    window.__pfFrom = (src.closest('[data-grid-cell]') || src.parentElement).id || 'sec';
+    window.selectBlock?.(src.id);   // 고르지 않은 프레임의 자손은 누르기를 못 받는다(css :286) — 고른 뒤 끈다(리뷰 261123)
+    src.scrollIntoView({ block: 'center' });
+    const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
+    window.__pfFrames = []; let last = performance.now(); window.__pfOn = true;
+    const tick = (t) => { if (!window.__pfOn) return; window.__pfFrames.push(t - last); last = t; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    return { sx: a.left + a.width / 2, sy: a.top + a.height / 2, dx: b.left + b.width / 2, dy: b.top + Math.min(b.height / 2, 40) };
+  }, model);
+  const t0 = Date.now();
+  await page.mouse.move(pts.sx, pts.sy); await page.mouse.down();
+  await page.mouse.move(pts.sx + 10, pts.sy + 10, { steps: 3 });
+  await page.mouse.move(pts.dx, pts.dy, { steps: 30 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  const wall = Date.now() - t0;
+  return page.evaluate((wall) => {
+    window.__pfOn = false;
+    const f = window.__pfFrames.slice(1).sort((x, y) => x - y);
+    const q = (p) => f.length ? Math.round(f[Math.min(f.length - 1, Math.floor(p * f.length))] * 10) / 10 : null;
+    const src = document.getElementById('pfSrc') || [...document.querySelectorAll('.text-block')].pop();
+    const now = src ? ((src.closest('[data-grid-cell]') || src.closest('.grd-cell')) ? 'cell' : 'sec') : 'gone';   // 옛 G9 = 블럭이 줄이 되며 사라진다(gone)
+    const moved = now === 'gone' || (src && (src.closest('[data-grid-cell]') || {}).id !== window.__pfFrom);
+    return { p50: q(0.5), p95: q(0.95), max: f.length ? Math.round(f[f.length - 1] * 10) / 10 : null, frames: f.length, wallMs: wall, moved };
+  }, wall);
+}
+
+module.exports = { SCENES, boot, build, measure, dragProbe };
