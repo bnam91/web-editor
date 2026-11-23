@@ -453,3 +453,70 @@ test('K3 행 경계 끌기 → 그 행 최소 높이(px) · K4 끝 ＋ → 열·
   expect(await page.evaluate(({ host }) => window.readFrameGrid(document.getElementById(host)).rows.length, s), '⌘Z 한 번 = ＋ 하나').toBe(2);
   expect(s.errs).toEqual([]);
 });
+
+/* ── P2 B4a 행·열 머리띠(옛 그리드 t3-04 U2a) — 끌어 순서 바꾸기 · 눌러 고르고 ⌫ = 그 행/열 지우기 ── */
+const bands = (page) => page.evaluate(() => [...document.querySelectorAll('#ss-handles-overlay .fg-band')].map(b => { const r = b.getBoundingClientRect(); return { ax: b.dataset.axis, i: +b.dataset.i, cx: r.left + r.width / 2, cy: r.top + r.height / 2, l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
+const labelAt = (page, host) => page.evaluate((host) => { const out = {}; [...document.getElementById(host).children].forEach(k => { const t = k.querySelector('.text-block'); if (t) out[t.textContent.trim()] = `${k.dataset.gr},${k.dataset.gc}`; }); return out; }, host);
+async function gridAB(page, s, C = 2, R = 1) {
+  await page.evaluate(({ host, C, R }) => {
+    const h = document.getElementById(host); window.frameGridResize(h, C, R);
+    const sec = h.closest('.section-block');
+    [...h.children].forEach(k => { k.querySelectorAll('.gap-block').forEach(g => g.remove()); window.deselectAll(); window.selectSection(sec); window._activeFrame = k; window.addTextBlock('body', { content: `T${k.dataset.gr}${k.dataset.gc}` }); });
+    window.deselectAll(); window._activeFrame = null; window.clearHistory?.();
+  }, { host: s.host, C, R });
+}
+test('V1 머리띠 — 열마다 위 · 행마다 왼쪽 · 호스트 상자 밖 · 고름 풀면 걷힘', async ({ page }) => {
+  const s = await scene(page);
+  await gridAB(page, s, 3, 2);
+  await pickHost(page, s.host);
+  const b = await bands(page);
+  expect([b.filter(x => x.ax === 'col').length, b.filter(x => x.ax === 'row').length]).toEqual([3, 2]);
+  const hr = await page.evaluate(({ host }) => { const r = document.getElementById(host).getBoundingClientRect(); return { t: r.top, l: r.left }; }, s);
+  expect(b.filter(x => x.ax === 'col').every(x => x.b <= hr.t + 0.5), '열 머리띠 = 호스트 위').toBe(true);
+  expect(b.filter(x => x.ax === 'row').every(x => x.r <= hr.l + 0.5), '행 머리띠 = 호스트 왼쪽').toBe(true);
+  await page.evaluate(() => { window.deselectAll(); window.hideFrameHandles(); });
+  expect(await page.evaluate(() => document.querySelectorAll('#ss-handles-overlay .fg-band').length)).toBe(0);
+  expect(s.errs).toEqual([]);
+});
+test('V2 열 머리띠 끌어 옮기기 — 내용이 열째 옮겨진다 · ⌘Z 한 번', async ({ page }) => {
+  const s = await scene(page);
+  await gridAB(page, s, 3, 1);
+  await pickHost(page, s.host);
+  const b = (await bands(page)).filter(x => x.ax === 'col');
+  await page.mouse.move(b[0].cx, b[0].cy); await page.mouse.down(); await page.mouse.move(b[0].cx + 10, b[0].cy, { steps: 3 });
+  await page.mouse.move(b[2].r - 2, b[2].cy, { steps: 10 }); await page.mouse.move(b[2].r - 2, b[2].cy); await page.mouse.up();
+  expect(await labelAt(page, s.host), 'T00 이 맨 끝 열로').toEqual({ T00: '0,2', T01: '0,0', T02: '0,1' });
+  await page.evaluate(() => window.undo());
+  expect(await labelAt(page, s.host), '⌘Z 한 번').toEqual({ T00: '0,0', T01: '0,1', T02: '0,2' });
+  expect(s.errs).toEqual([]);
+});
+test('V3 머리띠 눌러 고르고 ⌫ — 그 열 지움(내용 있으면 알림) · ⌘Z 한 번 · 마지막 열은 막음', async ({ page }) => {
+  const s = await scene(page);
+  await gridAB(page, s, 2, 1);
+  await pickHost(page, s.host);
+  let b = (await bands(page)).filter(x => x.ax === 'col');
+  await page.mouse.click(b[0].cx, b[0].cy);
+  await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay .fg-band.fg-band-on'));
+  await page.keyboard.press('Delete');
+  const a = await page.evaluate(({ host }) => ({ cols: window.readFrameGrid(document.getElementById(host)).cols.length, toast: document.body.innerText.includes('내용이 지워졌어요') }), s);
+  expect(a).toEqual({ cols: 1, toast: true });
+  expect(await labelAt(page, s.host), '남은 열 = 옛 1열이 0열로').toEqual({ T01: '0,0' });
+  await page.evaluate(() => window.undo());
+  expect(await page.evaluate(({ host }) => window.readFrameGrid(document.getElementById(host)).cols.length, s), '⌘Z 한 번').toBe(2);
+  await page.evaluate(({ host }) => window.frameGridResize(document.getElementById(host), 1, 1), s);
+  await pickHost(page, s.host);
+  b = (await bands(page)).filter(x => x.ax === 'col');
+  await page.mouse.click(b[0].cx, b[0].cy);
+  await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay .fg-band.fg-band-on'));
+  await page.keyboard.press('Delete');
+  expect(await page.evaluate(({ host }) => ({ cols: window.readFrameGrid(document.getElementById(host)).cols.length, toast: document.body.innerText.includes('마지막 열') }), s)).toEqual({ cols: 1, toast: true });
+  expect(s.errs).toEqual([]);
+});
+test('V4 합친 칸을 찢는 옮기기는 막는다(옛 그리드 Q2)', async ({ page }) => {
+  const s = await scene(page);
+  await gridAB(page, s, 3, 1);
+  const r = await page.evaluate(({ host }) => { const h = document.getElementById(host); window.frameGridMerge(h, 0, 0, 0, 1); return window.frameGridMoveTrack(h, 'col', 2, 1); }, s);
+  expect(r.ok).toBe(false);
+  expect(await page.evaluate(({ host }) => [...document.getElementById(host).children].map(k => `${k.dataset.gc}/${k.dataset.gcs}`), s)).toEqual(['0/2', '2/1']);
+  expect(s.errs).toEqual([]);
+});
