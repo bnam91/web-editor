@@ -93,6 +93,34 @@ test('G3 넣기 — 활성 프레임이 호스트여도 블럭은 칸으로 · �
   expect(errs).toEqual([]);
 });
 
+/* 리뷰(Evaluator 261123) 블로커 ① — 칸을 «한 번 클릭»(오브젝트 선택)한 채 넣기·붙여넣기 문이 호스트 직속(다음 형제)으로 보냈다 · ③ 호스트를 고른 채면 넣기와 ⌘V 의 답이 갈렸다 */
+const pick = (page, which) => page.evaluate((which) => {
+  const sec = document.querySelector('.section-block');
+  window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+  const id = window.addFrameGrid({ cols: 2, rows: 1 }); const h = document.getElementById(id);
+  const target = which === 'cell' ? h.children[1] : h;
+  window.deselectAll(); target.classList.add('selected'); window._activeFrame = target;
+  const mk = (txt) => { const d = document.createElement('div'); d.className = 'gap-block'; d.dataset.mk = txt; d.style.height = '10px'; return d; };
+  window.addTextBlock('body', { content: '툴바 넣기' });
+  window.deselectAll(); target.classList.add('selected'); window._activeFrame = target;
+  window.insertAfterSelectedAsSibling(sec, mk('붙여넣기'));
+  window.deselectAll(); target.classList.add('selected'); window._activeFrame = target;
+  window.insertAfterSelected(sec, mk('패널 넣기'));
+  const where = (el) => { if (!el) return 'none'; const k = el.closest('[data-grid-cell]'); if (k && h.contains(k)) return 'cell' + [...h.children].indexOf(k); return el.parentElement === h ? 'HOST' : (h.contains(el) ? 'host-inside' : 'outside'); };
+  const tb = [...document.querySelectorAll('.text-block')].find(e => e.textContent.includes('툴바 넣기'));
+  return { toolbar: where(tb), paste: where(document.querySelector('[data-mk="붙여넣기"]')), panel: where(document.querySelector('[data-mk="패널 넣기"]')), strays: [...h.children].filter(k => k.dataset.gridCell !== 'true').length };
+}, which);
+test('G3b 칸을 오브젝트로 골랐을 때 — 툴바·붙여넣기·패널 넣기 셋 다 «그 칸 안» · 호스트 직속 0', async ({ page }) => {
+  const errs = await fresh(page);
+  expect(await pick(page, 'cell')).toEqual({ toolbar: 'cell1', paste: 'cell1', panel: 'cell1', strays: 0 });
+  expect(errs).toEqual([]);
+});
+test('G3c 호스트를 오브젝트로 골랐을 때(H11) — 셋 다 «밖»(다음 형제) · 호스트 직속 0', async ({ page }) => {
+  const errs = await fresh(page);
+  expect(await pick(page, 'host')).toEqual({ toolbar: 'outside', paste: 'outside', panel: 'outside', strays: 0 });
+  expect(errs).toEqual([]);
+});
+
 test('G4 끌기 — 글자 블럭을 칸에 놓으면 그 칸 · 칸 사이(간격)는 아무 일 없음', async ({ page }) => {
   const errs = await fresh(page);
   const ids = await page.evaluate(() => {
@@ -111,15 +139,17 @@ test('G4 끌기 — 글자 블럭을 칸에 놓으면 그 칸 · 칸 사이(간�
     const s = await box('#tDrag');
     await page.mouse.move(s.x, s.y); await page.mouse.down(); await page.mouse.move(s.x + 10, s.y + 10, { steps: 3 });
     await page.mouse.move(to.x, to.y, { steps: 12 }); await page.waitForTimeout(150); await page.mouse.move(to.x + 1, to.y); await page.waitForTimeout(150);
+    const started = await page.evaluate(() => !!document.querySelector('.dragging'));   // 리뷰: «안 끌렸어도 초록»을 막는 전제
     await page.mouse.up(); await page.waitForTimeout(300);
+    return started;
   };
   const owner = () => page.evaluate(() => { const k = document.getElementById('tDrag').closest('[data-grid-cell]'); return k ? [...k.parentElement.children].indexOf(k) : 'sec'; });
   // 칸 사이 — 두 칸 사이 간격(120px)의 가운데
   const k0 = await box(`#${ids.host} > :nth-child(1)`), k1 = await box(`#${ids.host} > :nth-child(2)`);
-  await drag({ x: (k0.r + k1.l) / 2, y: k0.y });
+  expect(await drag({ x: (k0.r + k1.l) / 2, y: k0.y }), '전제 — 이 제스처에서 끌기가 실제로 시작됐다').toBe(true);
   expect(await owner(), '간격에 놓으면 칸에 안 든다').toBe('sec');
   expect(await page.evaluate((id) => [...document.getElementById(id).children].every(k => k.dataset.gridCell === 'true'), ids.host), '호스트 직속 = 칸뿐').toBe(true);
-  await drag({ x: k1.x, y: k1.y });
+  expect(await drag({ x: k1.x, y: k1.y }), '전제 — 끌기 시작').toBe(true);
   expect(await owner(), '칸 2 위에 놓으면 칸 2').toBe(1);
   expect(await page.evaluate(() => document.getElementById('tDrag').closest('[data-text-frame]')?.parentElement?.dataset.gridCell), '글자 틀 째 칸의 자식(D5)').toBe('true');
   expect(errs).toEqual([]);

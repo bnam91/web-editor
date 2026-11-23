@@ -421,6 +421,7 @@ function frameSelectedAsObject(section) {
   const ok = (f) => f && f.classList?.contains('frame-block') && f.classList.contains('selected')
     && !isShapeFrame(f) && !f.dataset?.textFrame && !f.dataset?.bannerPreset
     && f.dataset?.group !== 'true'                                  // 그룹(⌘G)은 F1 범위 밖 — 예전대로 «안»
+    && f.dataset?.gridCell !== 'true'                               // 그리드 칸(frame-grid.js) — 슬라이드 칸과 같은 까닭: 고르면 늘 «안»(다음 형제 = 호스트 직속 = 없는 칸)
     && f.dataset?.sldCell !== '1'                                   // SLIDE-CELL-AS-FRAME-01 — 슬라이드 칸은 «오브젝트»가 아니다(옮기기·묶기 0) ⇒ 고르면 늘 «안»(옛 H11 갈래면 다음 형제가 트랙 안 낱 요소로 끼었다)
     && (!section || f.closest('.section-block') === section);
   const act = window._activeFrame;
@@ -612,7 +613,7 @@ function insertAfterSelected(section, el) {
       /* ★H11 — 10-05 재지시: 한 번 클릭(오브젝트 선택)은 «밖»(다음 형제). 아래 «안» 줄은 09-23 결정의 기록으로 남는다(들어간 상태에서만 탄다). */
       _placeAfterFrameAsSibling(selSS, el);
     } else {
-      selSS.appendChild(el);           // 진짜 프레임 = 화면이 약속한 대로 «안»에
+      (window.frameGridInsertTarget?.(selSS) || selSS).appendChild(el);   // 진짜 프레임 = 화면이 약속한 대로 «안»에 · 그리드 호스트면 칸으로(frame-grid.js)
       window.settleRowInFreeFrame?.(selSS, el, 'stack');     // B2
     }
     return;

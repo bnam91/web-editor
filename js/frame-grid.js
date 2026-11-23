@@ -133,6 +133,7 @@ export function makeFrameGrid(opts = {}) {
 /** 넣기 문이 «호스트»를 받았을 때 대신 쓸 칸 — 고른 것이 든 칸, 없으면 첫 칸. 호스트가 아니면 그대로. */
 export function frameGridInsertTarget(frame) {
   if (!isFrameGridHost(frame)) return frame;
+  if (typeof window.frameTakesInsert === 'function' && !window.frameTakesInsert(frame)) return frame;   // H11 — 오브젝트로 고른 호스트 = 밖(다음 형제)
   const cells = [...frame.children].filter(isFrameGridCell);
   const sel = frame.querySelector('.selected');
   return (sel && cells.find(k => k.contains(sel))) || cells[0] || frame;

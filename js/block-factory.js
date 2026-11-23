@@ -3123,7 +3123,7 @@ function addShapeBlock(type = 'rectangle') {
         ss.style.left = '20px';
         ss.style.top  = stackY + 'px';
       }
-      selSS.appendChild(ss);
+      (window.frameGridInsertTarget?.(selSS) || selSS).appendChild(ss);   // 그리드 호스트면 칸으로(frame-grid.js)
       _followFrameHAlign(selSS, ss);   // E122
     } else {
       // 섹션 레벨에 삽입 (shape frame은 다른 ss 중첩 금지)

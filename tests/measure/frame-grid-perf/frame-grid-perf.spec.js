@@ -103,6 +103,9 @@ async function dragProbe(page, model) {
       src = [...c.querySelectorAll('.text-block')].pop();
       dst = c.querySelector('.grd-cell[data-r="0"][data-c="1"]') || c.querySelector('.grd-cell');
     }
+    if (!src.id) src.id = 'pfSrc';
+    window.__pfFrom = (src.closest('[data-grid-cell]') || src.parentElement).id || 'sec';
+    window.selectBlock?.(src.id);   // 고르지 않은 프레임의 자손은 누르기를 못 받는다(css :286) — 고른 뒤 끈다(리뷰 261123)
     src.scrollIntoView({ block: 'center' });
     const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
     window.__pfFrames = []; let last = performance.now(); window.__pfOn = true;
@@ -121,7 +124,10 @@ async function dragProbe(page, model) {
     window.__pfOn = false;
     const f = window.__pfFrames.slice(1).sort((x, y) => x - y);
     const q = (p) => f.length ? Math.round(f[Math.min(f.length - 1, Math.floor(p * f.length))] * 10) / 10 : null;
-    return { p50: q(0.5), p95: q(0.95), max: f.length ? Math.round(f[f.length - 1] * 10) / 10 : null, frames: f.length, wallMs: wall };
+    const src = document.getElementById('pfSrc') || [...document.querySelectorAll('.text-block')].pop();
+    const now = src ? ((src.closest('[data-grid-cell]') || src.closest('.grd-cell')) ? 'cell' : 'sec') : 'gone';   // 옛 G9 = 블럭이 줄이 되며 사라진다(gone)
+    const moved = now === 'gone' || (src && (src.closest('[data-grid-cell]') || {}).id !== window.__pfFrom);
+    return { p50: q(0.5), p95: q(0.95), max: f.length ? Math.round(f[f.length - 1] * 10) / 10 : null, frames: f.length, wallMs: wall, moved };
   }, wall);
 }
 
@@ -134,7 +140,8 @@ test('frame-grid 성능 게이트 — S3 · S8 · P10 × old/new', async ({ brow
       const tb0 = Date.now(); await build(page, s, model); const buildMs = Date.now() - tb0;
       const m = await measure(page, model);
       const d = await dragProbe(page, model);
-      rows.push({ scene: s.key, model, ...m, drag: d, buildMs, errs: errs.length, errList: errs.slice(0, 3) });
+        const built = await page.evaluate(() => ({ hosts: document.querySelectorAll('#canvas [data-layout="grid"]').length, olds: document.querySelectorAll('#canvas .grid-block').length }));
+      rows.push({ scene: s.key, model, ...m, built, drag: d, buildMs, errs: errs.length, errList: errs.slice(0, 3) });
     } catch (e) {
       rows.push({ scene: s.key, model, fail: String(e).slice(0, 300), drag: {} });
     }
@@ -143,5 +150,5 @@ test('frame-grid 성능 게이트 — S3 · S8 · P10 × old/new', async ({ brow
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), host: require('os').hostname(), rows }, null, 1));
   console.log('scene model  blocks  nodes   bytes    layerMs histMs renderMs drag(p50/p95/max·wall)  errs');
-  for (const r of rows) if (r.fail) console.log(`${r.scene} ${r.model} FAIL ${r.fail}`); else console.log(`${r.scene.padEnd(5)} ${r.model.padEnd(5)} ${String(r.blocks).padStart(6)} ${String(r.nodes).padStart(6)} ${String(r.bytes).padStart(8)} ${String(r.layerMs).padStart(8)} ${String(r.histMs).padStart(6)} ${String(r.renderMs).padStart(8)}  ${r.drag.p50}/${r.drag.p95}/${r.drag.max}·${r.drag.wallMs}  ${r.errs}`);
+  for (const r of rows) if (r.fail) console.log(`${r.scene} ${r.model} FAIL ${r.fail}`); else console.log(`${r.scene.padEnd(5)} ${r.model.padEnd(5)} ${String(r.blocks).padStart(6)} ${String(r.nodes).padStart(6)} ${String(r.bytes).padStart(8)} ${String(r.layerMs).padStart(8)} ${String(r.histMs).padStart(6)} ${String(r.renderMs).padStart(8)}  ${r.drag.p50}/${r.drag.p95}/${r.drag.max}·${r.drag.wallMs}${r.drag.moved ? '' : ' (안 옮겨짐!)'}  ${r.errs}`);
 });

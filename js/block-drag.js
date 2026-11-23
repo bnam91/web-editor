@@ -3338,11 +3338,13 @@ function _bindFrameFlowDrop(ss) {
 
 /* 좌표 끌기로 프레임 밖에 놓는 자리의 다른 프레임 — 없으면 null(섹션으로 빠진다). 안 고른 프레임의 자식은 pointer-events:none 이라 사각형으로 잰다. 뒤에 그려진(안쪽) 것부터. */
 function _frameUnderPointer(x, y, dragEl, section) {
-  return [...section.querySelectorAll('.frame-block:not([data-text-frame])')].reverse().find((f) => {
+  const f = [...section.querySelectorAll('.frame-block:not([data-text-frame])')].reverse().find((f) => {
     if (f.contains(dragEl) || dragEl.contains(f) || f.dataset.overlayBlock === 'true' || f.closest('[data-group="true"]') || _isShapeFrameEl(f)) return false;
     const r = f.getBoundingClientRect();
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   }) || null;
+  /* ★그리드 호스트(frame-grid.js) — 가장 깊은 것이 호스트 = 칸 «사이» 간격이다. 놓을 자리가 아니다(칸 위면 칸이 더 깊어 먼저 잡힌다). */
+  return f && f.dataset.layout === 'grid' ? null : f;
 }
 
 /* 커서 아래 «놓을» 다른 프레임 — 부모 밖이면 어느 프레임이든, 부모 «안»이면 그 부모 안의 프레임(형제·형제의 자손)만. 없으면 null = 제자리.
