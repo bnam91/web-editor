@@ -3104,6 +3104,8 @@ function _bindFrameFlowDrop(ss) {
     if (!dragState.dragSrc) return;
     if (_handOffDeeper(e)) return;
     if (isShapeFrame()) return; // shape frame은 외부 블록 수신 차단
+    /* ★그리드 호스트(frame-grid.js) — 칸 «사이»(간격)는 받는 자리가 아니다(호스트에 넣으면 없는 칸이 생긴다). 칸 위는 위 _handOffDeeper 가 칸에 넘긴다. */
+    if (ss.dataset.layout === 'grid') { e.stopPropagation(); clearDropIndicators(); return; }
     e.preventDefault();
     e.stopPropagation();
     e.dataTransfer.dropEffect = 'move';
@@ -3128,6 +3130,7 @@ function _bindFrameFlowDrop(ss) {
 
   inner.addEventListener('drop', e => {
     if (dragState.dragSrc && _handOffDeeper(e)) return;
+    if (ss.dataset.layout === 'grid') { e.stopPropagation(); return; }   // ★그리드 호스트 — 위 dragover 와 같은 까닭
     e.preventDefault();
     e.stopPropagation();
     if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }

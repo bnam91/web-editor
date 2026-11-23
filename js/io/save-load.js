@@ -1887,7 +1887,8 @@ function rebindAll(opts = {}) {
     const _legacyFloor = !ss.style.height && ss.dataset.freeLayout !== 'true' && parseInt(ss.style.minHeight) === parseInt(ss.dataset.height);
     /* SLIDE-CELL-AS-FRAME-01 적대 리뷰 [높음2] — 슬라이드 칸은 높이를 트랙(renderSlideBlock)이 정한다 ⇒ 여기서 px 를 박지 않는다
        (옛 판: makeFrameBlock 기본 data-height 520 이 다시 열기·⌘Z 마다 칸에 박혀 칸·cover 사진이 잘리고 GIF/Figma 비율이 틀렸다) */
-    if (_ssH && !_legacyFloor && ss.dataset.sldCell !== '1') ss.style.height = _ssH + 'px';
+    /* ★그리드 칸(frame-grid.js) — 슬라이드 칸과 같은 까닭: 높이는 행 track 이 정한다. min-height 14(빈 칸 바닥)를 높이로 박으면 칸이 안 자란다(frame-grid-p1 G5). */
+    if (_ssH && !_legacyFloor && ss.dataset.sldCell !== '1' && ss.dataset.gridCell !== 'true') ss.style.height = _ssH + 'px';
     /* ★도형 프레임은 minHeight 도 «세트로» 복원한다 (2026-09-21 최종통합 QA medium ③ 후속)
        .frame-block 엔 CSS 바닥이 있다 — css/editor-blocks.css `.frame-block { min-height: 60px }`.
        위 줄은 height 만 되돌려서, 60 아래로 줄여 둔 도형을 다시 열면 style.height 는 30 인데

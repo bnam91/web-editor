@@ -41,7 +41,9 @@ export function resolveInsertFrame(af) {
   while (cur && isShapeFrame(cur) && guard++ < 64) {
     cur = cur.parentElement?.closest('.frame-block:not([data-text-frame])') || null;
   }
-  return cur;
+  /* ★그리드 호스트(frame-grid.js)는 칸만 자식으로 받는다 — 호스트에 바로 넣으면 CSS grid 가 «없는 칸»을 만든다 ⇒ 칸으로 내린다. */
+  const _fg = typeof window !== 'undefined' ? window.frameGridInsertTarget : null;
+  return cur && _fg ? _fg(cur) : cur;
 }
 
 /** `X.after(newEl)` 의 X 로 쓸 단위 — shape-block 이면 그 래퍼(래퍼가 .row 직속이면 row). 아니면 el. */

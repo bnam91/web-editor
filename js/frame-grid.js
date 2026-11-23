@@ -1,0 +1,156 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FRAME GRID — 프레임의 세 번째 레이아웃 모드 «그리드» (GRID-FRAME-MODE-P1-01 · 설계 = 지디 handoff/PLAN-grid-frame-mode-261123.md)
+
+   모양: .frame-block[data-layout="grid"]                     ← 호스트 (CSS display:grid)
+           data-grid-cols='[{"s":"1fr"},…]'  data-grid-rows='[{"s":"auto"}|{"s":"120px"},…]'
+           data-grid-col-gap · data-grid-row-gap
+           └ .frame-block[data-grid-cell] data-gr data-gc data-grs data-gcs   ← 칸 = 보통 흐름(stack) 프레임
+                └ 진짜 블럭(글자·에셋·갭…) — 넣기·끌기·패널은 기존 흐름 프레임 길을 그대로 탄다.
+
+   ★옛 grid-block 과 아무것도 나누지 않는다(옛 산출 바이트 무변 · 옛 시험 무변).
+   ★D1 — 로드 때 아무것도 안 바꾼다. 상태는 dataset + 인라인 style 이라 저장·로드·내보내기에 그대로 산다.
+     (2026-06-08 NewGrid 봉인 4367cea40 = 로드 자동 변환 좀비. ⛔여기에 «로드 때 고치기»를 붙이지 마라.)
+   ★D7 — 화면 이름은 «그리드». 입구는 window.addFrameGrid 하나(UI 단추·MCP 도구 0 — 1단계는 숨김).
+   ⛔옛 그리드처럼 문자열로 칸을 다시 짓지 않는다 — applyFrameGrid 는 «스타일만» 고친다(칸 안 블럭은 안 만진다).
+═══════════════════════════════════════════════════════════════════════════ */
+import { insertAfterSelected } from './drag-utils.js';
+import { makeFrameBlock } from './block-factory.js';
+
+export const FRAME_GRID_MAX = 8;            // 열·행 상한 — 옛 그리드와 같다(D6 «같은 기능»). 칸당 블럭·깊이 한도는 1단계 측정 뒤.
+export const FRAME_GRID_GAP_MAX = 200;      // 옛 GRID_GAP_MAX 와 같다. 음수 간격은 P3(변환) 결정 — 1단계는 0 이상만.
+export const FRAME_GRID_CELL_MIN_H = 14;    // 옛 GRID_EMPTY_CELL_MIN_H — 빈 칸이 내보내기에서 사라지지 않게.
+
+const TRACK_RE = /^(\d+(?:\.\d+)?)(fr|px)$/;
+
+/** 'free' | 'stack' | 'grid' — 프레임 레이아웃 판정 한 자리(새 모드만 명시 키, free/stack 은 옛 플래그 그대로). */
+export function frameLayoutOf(el) {
+  if (!el || !el.classList || !el.classList.contains('frame-block')) return null;
+  if (el.dataset.layout === 'grid') return 'grid';
+  return el.dataset.freeLayout === 'true' ? 'free' : 'stack';
+}
+export const isFrameGridHost = (el) => frameLayoutOf(el) === 'grid';
+export const isFrameGridCell = (el) => !!(el && el.classList && el.classList.contains('frame-block') && el.dataset.gridCell === 'true' && isFrameGridHost(el.parentElement));
+
+/* 열 track: 숫자(=fr) | 'Nfr' | 'Npx' → 'Nfr'|'Npx'. 행 track: 'auto' | 숫자(=px) | 'Npx' → 'auto'|'Npx'. 못 읽으면 null. */
+function _colTrack(v) {
+  if (typeof v === 'number') return v > 0 ? `${v}fr` : null;
+  const m = TRACK_RE.exec(String(v ?? '').trim());
+  return m && Number(m[1]) > 0 ? `${Number(m[1])}${m[2]}` : null;
+}
+function _rowTrack(v) {
+  if (v === 'auto' || v == null || v === '') return 'auto';
+  if (typeof v === 'number') return v >= 0 ? `${v}px` : null;
+  const m = TRACK_RE.exec(String(v).trim());
+  return m && m[2] === 'px' ? `${Number(m[1])}px` : null;
+}
+const _gap = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(FRAME_GRID_GAP_MAX, Math.round(n))) : 0; };
+const _json = (s, d) => { try { const v = JSON.parse(s); return Array.isArray(v) ? v : d; } catch (_) { return d; } };
+
+/** 호스트 dataset → 모델. 칸 = 호스트의 직계 칸 프레임(DOM 순서). */
+export function readFrameGrid(host) {
+  const cols = _json(host.dataset.gridCols, []).map(t => _colTrack(t && t.s)).filter(Boolean);
+  const rows = _json(host.dataset.gridRows, []).map(t => _rowTrack(t && t.s)).filter(Boolean);
+  const cells = [...host.children].filter(isFrameGridCell).map(el => ({
+    el, r: +el.dataset.gr || 0, c: +el.dataset.gc || 0, rs: Math.max(1, +el.dataset.grs || 1), cs: Math.max(1, +el.dataset.gcs || 1),
+  }));
+  return { cols: cols.length ? cols : ['1fr'], rows: rows.length ? rows : ['auto'], colGap: _gap(host.dataset.gridColGap), rowGap: _gap(host.dataset.gridRowGap), cells };
+}
+
+/** 모델대로 «스타일만» 다시 건다(호스트 track·간격 · 칸 자리). 칸 안 블럭은 안 만진다. 반환 = 호스트. */
+export function applyFrameGrid(host) {
+  if (!isFrameGridHost(host)) return host;
+  const g = readFrameGrid(host);
+  const s = host.style;
+  s.display = 'grid';
+  s.gridTemplateColumns = g.cols.join(' ');
+  s.gridTemplateRows = g.rows.map(t => (t === 'auto' ? 'auto' : `minmax(${t}, auto)`)).join(' ');   // 행 px = «최소 높이»(옛 그리드와 같은 뜻)
+  s.columnGap = g.colGap + 'px';
+  s.rowGap = g.rowGap + 'px';
+  s.minHeight = '0px';   // .frame-block 기본 min-height:60 을 푼다(빈 그리드도 칸 높이만큼)
+  for (const k of g.cells) {
+    const cs = k.el.style;
+    cs.gridRow = `${k.r + 1} / span ${k.rs}`;
+    cs.gridColumn = `${k.c + 1} / span ${k.cs}`;
+    cs.minWidth = '0px';
+    cs.minHeight = FRAME_GRID_CELL_MIN_H + 'px';
+  }
+  return host;
+}
+
+/** 합친 칸 목록을 검사해 «쓸 수 있는 것만» 돌려준다 — 범위 밖은 자르고, 1×1·겹침은 버린다(옛 gridMerges 와 같은 규칙). */
+function _cleanMerges(merges, R, C) {
+  const out = [];
+  const hit = (a, b) => a.r < b.r + b.rs && b.r < a.r + a.rs && a.c < b.c + b.cs && b.c < a.c + a.cs;
+  for (const m of Array.isArray(merges) ? merges : []) {
+    if (!m || ![m.r, m.c, m.rs, m.cs].every(Number.isInteger) || m.r < 0 || m.c < 0 || m.rs < 1 || m.cs < 1 || m.r >= R || m.c >= C) continue;
+    const g = { r: m.r, c: m.c, rs: Math.min(m.rs, R - m.r), cs: Math.min(m.cs, C - m.c) };
+    if (g.rs * g.cs < 2 || out.some(o => hit(o, g))) continue;
+    out.push(g);
+  }
+  return out;
+}
+
+function _makeCell(r, c, rs, cs, opts) {
+  const cell = makeFrameBlock({ fullWidth: true, bg: opts.cellBg || 'transparent' });
+  cell.dataset.gridCell = 'true';
+  Object.assign(cell.dataset, { gr: String(r), gc: String(c), grs: String(rs), gcs: String(cs) });
+  cell.dataset.layerName = `칸 ${r + 1}·${c + 1}`;
+  const p = Math.max(0, Math.min(200, Number(opts.cellPad) || 0));
+  if (p) { cell.dataset.padY = String(p); cell.dataset.padX = String(p); cell.style.padding = p + 'px'; }
+  return cell;
+}
+
+/**
+ * 새 그리드 호스트(DOM 에 안 붙임). opts:
+ *   cols: 열 수 | track 배열(숫자=fr · 'Nfr' · 'Npx') · rows: 행 수 | track 배열('auto' · 숫자=px · 'Npx')
+ *   colGap · rowGap(0~200) · merges [{r,c,rs,cs}] · cellPad(칸 안쪽 여백 px) · cellBg · bg(호스트 바탕, 기본 투명)
+ * 잘못된 크기는 던진다(조용히 고치지 않는다).
+ */
+export function makeFrameGrid(opts = {}) {
+  const colIn = Array.isArray(opts.cols) ? opts.cols : Array.from({ length: Number.isInteger(opts.cols) ? opts.cols : 2 }, () => 1);
+  const rowIn = Array.isArray(opts.rows) ? opts.rows : Array.from({ length: Number.isInteger(opts.rows) ? opts.rows : 1 }, () => 'auto');
+  const cols = colIn.map(_colTrack), rows = rowIn.map(_rowTrack);
+  if (!cols.length || cols.length > FRAME_GRID_MAX || cols.includes(null)) throw new Error(`frame-grid: cols must be 1~${FRAME_GRID_MAX} tracks (fr|px)`);
+  if (!rows.length || rows.length > FRAME_GRID_MAX || rows.includes(null)) throw new Error(`frame-grid: rows must be 1~${FRAME_GRID_MAX} tracks (auto|px)`);
+  const R = rows.length, C = cols.length;
+  const host = makeFrameBlock({ fullWidth: true, bg: opts.bg || 'transparent' });
+  host.dataset.layout = 'grid';
+  host.dataset.layerName = '그리드';
+  host.dataset.gridCols = JSON.stringify(cols.map(s => ({ s })));
+  host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
+  host.dataset.gridColGap = String(_gap(opts.colGap));
+  host.dataset.gridRowGap = String(_gap(opts.rowGap));
+  const merges = _cleanMerges(opts.merges, R, C);
+  const covered = (r, c) => merges.some(m => r >= m.r && r < m.r + m.rs && c >= m.c && c < m.c + m.cs && !(r === m.r && c === m.c));
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    if (covered(r, c)) continue;
+    const m = merges.find(o => o.r === r && o.c === c);
+    host.appendChild(_makeCell(r, c, m ? m.rs : 1, m ? m.cs : 1, opts));
+  }
+  return applyFrameGrid(host);
+}
+
+/** 넣기 문이 «호스트»를 받았을 때 대신 쓸 칸 — 고른 것이 든 칸, 없으면 첫 칸. 호스트가 아니면 그대로. */
+export function frameGridInsertTarget(frame) {
+  if (!isFrameGridHost(frame)) return frame;
+  const cells = [...frame.children].filter(isFrameGridCell);
+  const sel = frame.querySelector('.selected');
+  return (sel && cells.find(k => k.contains(sel))) || cells[0] || frame;
+}
+
+/** ★명시 입구(1단계 유일 · 숨김) — 고른 섹션의 넣기 자리에 새 그리드. 반환 = 호스트 id | null. */
+export function addFrameGrid(opts = {}) {
+  const sec = window.getSelectedSection?.();
+  if (!sec) { window.showNoSelectionHint?.(); return null; }
+  const host = makeFrameGrid(opts);   // 잘못된 크기는 여기서 던진다 — pushHistory 전에
+  window.pushHistory?.();
+  insertAfterSelected(sec, host);
+  [host, ...host.children].forEach(f => window.bindFrameDropZone?.(f));
+  window.buildLayerPanel?.();
+  window.scheduleAutoSave?.();
+  return host.id;
+}
+
+if (typeof window !== 'undefined') {
+  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget });
+}
