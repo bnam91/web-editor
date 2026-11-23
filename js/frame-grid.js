@@ -130,10 +130,30 @@ export function makeFrameGrid(opts = {}) {
   return applyFrameGrid(host);
 }
 
+/** 빠진 칸(어느 칸의 span 에도 안 덮인 자리)을 빈 칸 프레임으로 세운다. 세운 수를 돌려준다. 칸 안 내용·있는 칸은 안 만진다.
+ *  ★까닭(P2 ① U3) — 칸이 다 빠진 호스트는 넣기가 호스트 직속으로 가 «없는 칸»을 만들었다. 칸을 지우는 문은 막았지만(H7a·U1·U2)
+ *    옛 저장본·모르는 길로 빠진 상태가 올 수 있다 ⇒ 넣기 직전에 메운다(사용자 동작 안에서 · ⌘Z 는 그 넣기와 한 칸). */
+export function ensureFrameGridCells(host) {
+  if (!isFrameGridHost(host)) return 0;
+  const g = readFrameGrid(host);
+  const R = g.rows.length, C = g.cols.length;
+  const cover = (r, c) => g.cells.some(k => r >= k.r && r < k.r + k.rs && c >= k.c && c < k.c + k.cs);
+  let n = 0;
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    if (cover(r, c)) continue;
+    const cell = _makeCell(r, c, 1, 1, {});
+    host.appendChild(cell); g.cells.push({ el: cell, r, c, rs: 1, cs: 1 }); n++;
+    window.bindFrameDropZone?.(cell);
+  }
+  if (n) { applyFrameGrid(host); window.buildLayerPanel?.(); }
+  return n;
+}
+
 /** 넣기 문이 «호스트»를 받았을 때 대신 쓸 칸 — 고른 것이 든 칸, 없으면 첫 칸. 호스트가 아니면 그대로. */
 export function frameGridInsertTarget(frame) {
   if (!isFrameGridHost(frame)) return frame;
   if (typeof window.frameTakesInsert === 'function' && !window.frameTakesInsert(frame)) return frame;   // H11 — 오브젝트로 고른 호스트 = 밖(다음 형제)
+  ensureFrameGridCells(frame);   // 칸이 빠졌으면(옛 저장본·모르는 길) 넣기 «직전»에 빈 칸으로 다시 세운다 — 로드 때는 안 한다(D1)
   const cells = [...frame.children].filter(isFrameGridCell);
   const sel = frame.querySelector('.selected');
   return (sel && cells.find(k => k.contains(sel))) || cells[0] || frame;
@@ -153,5 +173,5 @@ export function addFrameGrid(opts = {}) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget });
+  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells });
 }

@@ -1572,7 +1572,7 @@ function _leafSelFrames() {
    ⇒ 프레임이 둘 이상 골라졌으면(자손을 품은 조상은 맥락이라 뺀다) 그 묶음을 돌려준다 · 아니면 null(여태 길).
    ★부모가 달라도 묶음이다(현빈 0.9.10 FRAME-GROUP-PASTE-TARGET-RULE-01 「선택된 곳에 붙여넣기」 · 1109t1C1 들어간 프레임 → 그 안 끝 · 밖에서 고른 프레임 → 다음 자리 · 섹션만 고름 → 섹션 끝 — 자리 규칙은 _pasteTarget·_pastePickedFrames). ★2026-11-10 현빈 «진입 기반 일관»으로 FRAME-GROUP-PASTE-TARGET-RULE-01 의 이 칸 갱신(옛: 다른 자유 프레임 밖에서 클릭 = 안 → 새: 다음 자리 · «안»은 들어간 뒤 · 1109t1C1 ⑴ 제거). ⛔오버레이는 null. 시험: tests/dom/multi-frame-copy-294.dom.spec.js */
 function _pickedFrames() {
-  const picked = _leafSelFrames();
+  const picked = _leafSelFrames().filter(f => f.dataset.gridCell !== 'true');   // 그리드 칸은 자리다 — 묶음 ⌫·⌘X·⌘C 의 «프레임 묶음»에 안 든다(P2 ① U1 · 실측: 칸 둘 ⌫ 가 여기서 칸째 지웠다)
   if (picked.length < 2 || picked.some(f => f.dataset.overlayBlock === 'true')) return null;
   return picked;
 }
@@ -4099,7 +4099,8 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
        ⚠️«자식이 골라진» 프레임은 뺀다 — 그건 「프레임은 두고 안의 블록만 지운다」는 기존 규약이고
          도형 래퍼 프레임도 그 꼴이다(래퍼는 allSelShapes 경로가 이미 줄째 지운다). */
     const allSelFrames = [...document.querySelectorAll('.frame-block.selected')]
-      .filter(f => !f.querySelector(SECTION_BLOCK_TYPE_SEL_SELECTED) && !f.querySelector('.frame-block.selected:not([data-text-frame])'));
+      .filter(f => !f.querySelector(SECTION_BLOCK_TYPE_SEL_SELECTED) && !f.querySelector('.frame-block.selected:not([data-text-frame])'))
+      .filter(f => f.dataset.gridCell !== 'true');   // 그리드 칸은 자리다 — 일괄 ⌫ 에서도 빼고 안 지운다(P2 ① U1 · 칸 안 «골라진 블럭»은 위 allSelBlocks 가 지운다)
     if (allSelShapes.length > 0 || allSelBlocks.length > 0 || allSelFrames.length > 0) {
       consumed = true;
       // A13: 보호섹션(메모 '삭제하지말것' 등) 내부 블록/도형 삭제 우회 차단.
@@ -5048,6 +5049,7 @@ function deleteBlock(blockIdOrEl) {
   if (!block) return false;
   // section은 deleteSection 별도
   if (block.classList.contains('section-block')) return false;
+  if (block.dataset?.gridCell === 'true') return false;   // 그리드 칸은 자리다(MCP delete_block·정리 길 · P2 ① U2) — 그리드째는 호스트 id 로
   pushHistory('블록 삭제 전');
   // 삭제 전 부모 text-frame 캡처 — 삭제 후 빈 wrapper(orphan) 정리용
   const parentTf = block.closest?.('.frame-block[data-text-frame="true"]');
