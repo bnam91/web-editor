@@ -260,6 +260,115 @@ export function frameGridUnmerge(cell) {
   return true;
 }
 
+/* ══ 캔버스 손잡이(P2 B3 · 옛 그리드 거터 끌기·끝 ＋) — 오버레이(#ss-handles-overlay · position:fixed · 저장·내보내기 밖)에만 선다.
+   overlay-handles.js showFrameHandles / _updateHandlePositions / hideFrameHandles 가 window 로 이 셋을 부른다(그 파일엔 한 줄씩만).
+   자리 = 호스트 화면 사각형 + 계산된 track px(getComputedStyle grid-template-*) × 배율 — 칸 사각형에 기대지 않는다(합친 칸이 경계를 가린다). */
+const _px = (s) => String(s || '').split(/\s+/).map(parseFloat).filter(Number.isFinite);
+function _trackGeom(host) {
+  const cs = getComputedStyle(host), r = host.getBoundingClientRect(), k = host.offsetWidth ? r.width / host.offsetWidth : 1;
+  const g = readFrameGrid(host);
+  return { r, k, cols: _px(cs.gridTemplateColumns), rows: _px(cs.gridTemplateRows), cg: g.colGap, rg: g.rowGap,
+    pl: parseFloat(cs.paddingLeft) || 0, pt: parseFloat(cs.paddingTop) || 0, bl: parseFloat(cs.borderLeftWidth) || 0, bt: parseFloat(cs.borderTopWidth) || 0, g };
+}
+/* i 번째 경계(트랙 i | i+1)의 «간격 가운데» — 캔버스 px(호스트 안쪽 원점) */
+const _edgeAt = (sizes, gap, i) => sizes.slice(0, i + 1).reduce((a, b) => a + b, 0) + i * gap + gap / 2;
+
+export function frameGridHandlesCreate(overlay, host) {
+  if (!overlay || !isFrameGridHost(host)) return;
+  const g = readFrameGrid(host);
+  const mk = (cls, axis, i, title) => { const e = document.createElement('div'); e.className = cls; e.dataset.axis = axis; if (i != null) e.dataset.i = String(i); e.title = title; overlay.appendChild(e); return e; };
+  for (let i = 0; i < g.cols.length - 1; i++) mk('fg-gutter', 'col', i, '끌어서 열 너비').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'col', i));
+  for (let i = 0; i < g.rows.length - 1; i++) mk('fg-gutter', 'row', i, '끌어서 행 높이').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'row', i));
+  /* 끝 행은 아래 경계가 없다 — 그 행 높이는 «아래 끝» 손잡이로(옛 그리드 마지막 행 끌기와 같은 일) */
+  mk('fg-gutter fg-gutter-end', 'row', g.rows.length - 1, '끌어서 마지막 행 높이').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'row', g.rows.length - 1));
+  const add = (axis) => {
+    const b = mk('fg-add', axis, null, axis === 'col' ? '열 하나 더하기' : '행 하나 더하기');
+    b.textContent = '+';
+    b.addEventListener('mousedown', (e) => e.stopPropagation());
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const cur = readFrameGrid(host);
+      const C = cur.cols.length + (axis === 'col' ? 1 : 0), R = cur.rows.length + (axis === 'row' ? 1 : 0);
+      if (C > FRAME_GRID_MAX || R > FRAME_GRID_MAX) { window.showToast?.(`그리드는 ${FRAME_GRID_MAX}×${FRAME_GRID_MAX} 까지예요`); return; }
+      window.ensureHistoryCheckpoint?.('그리드 칸 수 전');
+      frameGridResize(host, C, R);
+      window.pushHistory?.('그리드 칸 수');
+      frameGridHandlesRemove(overlay); frameGridHandlesCreate(overlay, host); frameGridHandlesPosition(overlay, host);
+      window.showFrameProperties?.(host);
+    });
+  };
+  add('col'); add('row');
+}
+
+export function frameGridHandlesPosition(overlay, host) {
+  if (!overlay || !isFrameGridHost(host)) return;
+  const t = _trackGeom(host);
+  const ox = t.r.left + (t.bl + t.pl) * t.k, oy = t.r.top + (t.bt + t.pt) * t.k;
+  const innerW = t.cols.reduce((a, b) => a + b, 0) + t.cg * Math.max(0, t.cols.length - 1);
+  const innerH = t.rows.reduce((a, b) => a + b, 0) + t.rg * Math.max(0, t.rows.length - 1);
+  const HIT = 8;   // 화면 px — 잡기 폭(배율 무관)
+  overlay.querySelectorAll('.fg-gutter').forEach((e) => {
+    const i = +e.dataset.i, s = e.style;
+    s.position = 'fixed'; s.zIndex = '97'; s.pointerEvents = 'auto';
+    if (e.dataset.axis === 'col') {
+      const x = ox + _edgeAt(t.cols, t.cg, i) * t.k;
+      Object.assign(s, { left: (x - HIT / 2) + 'px', top: oy + 'px', width: HIT + 'px', height: innerH * t.k + 'px', cursor: 'col-resize' });
+    } else {
+      const last = e.classList.contains('fg-gutter-end');
+      const y = oy + (last ? (innerH + t.rg / 2) : _edgeAt(t.rows, t.rg, i)) * t.k;
+      Object.assign(s, { left: ox + 'px', top: (y - HIT / 2) + 'px', width: innerW * t.k + 'px', height: HIT + 'px', cursor: 'row-resize' });
+    }
+  });
+  overlay.querySelectorAll('.fg-add').forEach((b) => {
+    const s = b.style, D = 18;
+    Object.assign(s, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', lineHeight: D + 'px', textAlign: 'center',
+      borderRadius: '50%', background: 'var(--sel-color, #2d6fe8)', color: '#fff', fontSize: '14px', cursor: 'pointer', userSelect: 'none' });
+    if (b.dataset.axis === 'col') { s.left = (t.r.right + 6) + 'px'; s.top = (t.r.top + t.r.height / 2 - D / 2) + 'px'; }
+    else { s.left = (t.r.left + t.r.width / 2 - D / 2) + 'px'; s.top = (t.r.bottom + 6) + 'px'; }
+  });
+}
+
+export function frameGridHandlesRemove(overlay) {
+  overlay?.querySelectorAll('.fg-gutter, .fg-add').forEach((e) => e.remove());
+}
+
+/* 경계 끌기 — 열: 이웃 두 열의 합을 지키며 나눔(모든 열을 «지금 px 비율»의 fr 로 다시 적어 다른 열은 안 움직인다)
+ *            행: 그 행의 최소 높이(px) = 지금 높이 + 끈 만큼(옛 그리드 행 끌기와 같은 뜻).
+ * 히스토리 = js/CLAUDE.md «드래그는 양쪽 끝»: 누를 때 beginDragHistory · 첫 실제 이동에 arm · 놓을 때 pushHistory. */
+function _onGutterDown(e, host, axis, i) {
+  if (e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation();
+  const _hist = window.beginDragHistory?.('그리드 경계');
+  const t = _trackGeom(host);
+  const sizes = (axis === 'col' ? t.cols : t.rows).slice();
+  const x0 = e.clientX, y0 = e.clientY;
+  const MIN = 20;
+  const onMove = (ev) => {
+    const d = ((axis === 'col' ? ev.clientX - x0 : ev.clientY - y0)) / (t.k || 1);
+    _hist?.arm(axis === 'col' ? d : 0, axis === 'col' ? 0 : d);
+    if (axis === 'col') {
+      const pair = sizes[i] + sizes[i + 1];
+      const a = Math.max(MIN, Math.min(pair - MIN, sizes[i] + d));
+      const next = sizes.slice(); next[i] = a; next[i + 1] = pair - a;
+      host.dataset.gridCols = JSON.stringify(next.map((w) => ({ s: `${Math.round(w * 100) / 100}fr` })));
+      applyFrameGrid(host);
+    } else {
+      frameGridSetRowHeight(host, i, Math.max(0, Math.round(sizes[i] + d)));
+    }
+    const ov = document.getElementById('ss-handles-overlay');
+    if (ov) frameGridHandlesPosition(ov, host);
+  };
+  const onUp = () => {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    window.pushHistory?.('그리드 경계');
+    window.scheduleAutoSave?.();
+    if (host.classList.contains('selected')) window.showFrameProperties?.(host);   // 패널 숫자(비율·행 높이)를 새 값으로
+  };
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+}
+
 /** 넣기 문이 «호스트»를 받았을 때 대신 쓸 칸 — 고른 것이 든 칸, 없으면 첫 칸. 호스트가 아니면 그대로. */
 export function frameGridInsertTarget(frame) {
   if (!isFrameGridHost(frame)) return frame;
@@ -284,5 +393,5 @@ export function addFrameGrid(opts = {}) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge });
+  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove });
 }
