@@ -46,3 +46,18 @@ test('N2 [지킴] 보통 글 → 글 상자 인자에 clipsContent 키 없음(�
   assert.ok(b);
   assert.equal(Object.prototype.hasOwnProperty.call(b.params, 'clipsContent'), false);
 });
+
+/* ③d(미카사 재실기 2 · 261124) — 칸 프레임도 자르기 끔. 앱은 칸이 내용만큼 자라(행 track auto/최소 px · 실측: 긴 글 → 칸 715px · scrollH = clientH) 글을 안 자른다.
+ *   Figma 칸은 고정 크기 프레임이라 자르면 앱과 다르다 ⇒ 내보내기가 칸 노드에 noClip:true · 렌더러 프레임 갈래가 그 프레임만 clipsContent:false. */
+const fr = (cmds, id) => cmds.find((c) => c.cmd === 'create_frame' && c.params.name === `frame_${id}`);
+test('N3 칸 프레임(noClip) → 자르기 끔', () => {
+  const g = grid(text('t3', { noClip: true })); g.children[0].block.noClip = true;
+  const f = fr(render([g]), 'cell');
+  assert.ok(f, '칸 프레임이 없다');
+  assert.equal(f.params.clipsContent, false);
+});
+test('N4 [지킴] 보통 프레임(호스트 포함) → clipsContent 키 없음(옛 그대로)', () => {
+  const f = fr(render([grid(text('t4', { noClip: true }))]), 'host');
+  assert.ok(f);
+  assert.equal(Object.prototype.hasOwnProperty.call(f.params, 'clipsContent'), false);
+});
