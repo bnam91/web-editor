@@ -1366,6 +1366,10 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   outline-offset: -2px;
   background-image: linear-gradient(var(--sel-color-fill, rgba(43,138,255,0.16)), var(--sel-color-fill, rgba(43,138,255,0.16)));
 }
+/* 0.9.14 표 S4 — 고른 칸 서식(js/props/prop-table-cell.js · td 인라인 css 변수) · 열 색(_applyColColors 인라인 color/background-color)보다 이긴다 */
+.table-block .tb-table td[style*="--tc-fg"] { color: var(--tc-fg) !important; }
+.table-block .tb-table td[style*="--tc-bg"] { background-color: var(--tc-bg) !important; }
+.table-block .tb-table td[style*="--tc-bd"] { border: var(--tc-bd) solid var(--tbl-line-color, #ccc) !important; }
 .tb-table {
   width: 100%;
   border-collapse: collapse;

@@ -6,7 +6,8 @@ import { renderPanel, sec } from './_panel-frame.js';
 import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
 import { panelRenderedPx } from './_panel-rendered.js';
 import { layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
-import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';
+import { showTableCellProperties } from './prop-table-cell.js';   // 0.9.14 표 S4 — 고른 칸 패널   // 표준 Appearance(A4 Opacity)
 
 function _tblTok(name, fallback) {
   if (typeof getComputedStyle !== 'function') return fallback;
@@ -217,6 +218,9 @@ window.__revertTableRowToImg = _revertTableRowToImg;
 //    ⚠️dataset 에 두지 않는 이유: UI 상태가 사용자 문서(저장 HTML)에 새어 들어가면 안 된다.
 
 export function showTableProperties(block) {
+  /* 0.9.14 표 S4 — 본문 칸을 고르면 «칸 패널»(prop-table-cell.js · 칸 = 텍스트 블럭 꼴) · 안 고르면 아래 옛 패널 그대로 */
+  const _cells = [...block.querySelectorAll('.tb-table > tbody > tr > td.cell-selected')];
+  if (_cells.length) return showTableCellProperties(block, _cells);
   const table    = block.querySelector('.tb-table');
   const thead    = table.querySelector('thead');
   const tbody    = table.querySelector('tbody');
