@@ -252,6 +252,11 @@
   outline-offset: calc(-1 * var(--sel-outline-w));
   cursor: grab;
 }
+/* 그리드 여러 칸 고름(P2 D3) — 고른 칸과 같은 외곽선 */
+.frame-block[data-grid-cell].fg-cell-selected {
+  outline: var(--sel-outline-w) solid var(--sel-color);
+  outline-offset: calc(-1 * var(--sel-outline-w));
+}
 /* banner-preset 외곽도 통일 토큰 사용 (다른 component blocks와 일관) */
 .frame-block[data-banner-preset].selected {
   outline: var(--sel-outline-w) solid var(--sel-color);

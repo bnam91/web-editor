@@ -535,6 +535,68 @@ function _onCellOrderKey(e) {
   if (!isFrameGridCell(f) || !f.classList.contains('selected') || f.querySelector('.selected')) return;
   e.preventDefault(); e.stopImmediatePropagation();
 }
+/* P2 D3 — 여러 칸 골라 일괄(옛 그리드 «모든 칸» 여백·배경·모서리 자리 · 열 기본값 없이 칸마다 박는다).
+   칸 하나 고른 뒤 ⇧클릭 = 같은 그리드 칸 더하기/빼기(표식 = 저장에서 걷히는 런타임 클래스) · ⇧ 없이 캔버스를 누르면 풀림.
+   칸 패널은 처음 칸 그대로 — 패널 입력이 처음 칸에 쓴 «바뀐 것만»(인라인 스타일·data-·클래스) 고른 칸에 똑같이 쓰고, 그 입력이 쌓은 히스토리 꼭대기를 다시 찍는다(⌘Z 한 번).
+   shortcut: 패널 밖에서 쓰는 값(색 고르개 팝업·배경 이미지 자식 요소)은 안 옮긴다 — 필요해지면 그 입구에서 같은 _bulkApply 를 부른다. */
+const PICK = 'fg-cell-selected';
+const _cellOf = (host, el) => { while (el && el.parentElement !== host) el = el.parentElement; return el && isFrameGridCell(el) ? el : null; };
+const _picks = () => document.querySelectorAll('.' + PICK);
+let _pickSwallow = false;
+function _onCellPickPress(e) {
+  if (e.type !== 'pointerdown') { if (_pickSwallow) { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'click') _pickSwallow = false; } return; }
+  _pickSwallow = false;
+  const cur = window._activeFrame;
+  if (!e.shiftKey) { if (e.target?.closest?.('#canvas-area, #canvas')) _picks().forEach(k => k.classList.remove(PICK)); return; }
+  if (e.button !== 0 || !isFrameGridCell(cur) || !cur.classList.contains('selected')) return;
+  const k = _cellOf(cur.parentElement, e.target);
+  if (!k || k === cur) return;
+  e.preventDefault(); e.stopImmediatePropagation(); _pickSwallow = true;
+  [..._picks()].filter(x => x.parentElement !== cur.parentElement).forEach(x => x.classList.remove(PICK));
+  cur.classList.add(PICK); k.classList.toggle(PICK);
+  if (cur.parentElement.querySelectorAll(':scope > .' + PICK).length < 2) cur.classList.remove(PICK);
+}
+const _SKIP_DATA = new Set(['data-gr', 'data-gc', 'data-grs', 'data-gcs', 'data-grid-cell', 'data-layer-name', 'data-name']);
+const _RUNTIME_CLS = /selected|dragging|entered|see-through|hover|drag-over/;
+function _snapCell(k) {
+  const st = {}; for (let i = 0; i < k.style.length; i++) { const p = k.style[i]; if (!p.startsWith('grid')) st[p] = [k.style.getPropertyValue(p), k.style.getPropertyPriority(p)]; }
+  const at = {}; for (const a of k.attributes) if (a.name.startsWith('data-') && !_SKIP_DATA.has(a.name)) at[a.name] = a.value;
+  return { st, at, cls: new Set([...k.classList].filter(c => !_RUNTIME_CLS.test(c))) };
+}
+export function _bulkApply(primary, before, others) {
+  const now = _snapCell(primary);
+  for (const k of others) {
+    for (const p of new Set([...Object.keys(before.st), ...Object.keys(now.st)])) {
+      const a = before.st[p], b = now.st[p];
+      if (a && b && a[0] === b[0] && a[1] === b[1]) continue;
+      if (b) k.style.setProperty(p, b[0], b[1]); else k.style.removeProperty(p);
+    }
+    for (const n of new Set([...Object.keys(before.at), ...Object.keys(now.at)])) {
+      if (before.at[n] === now.at[n]) continue;
+      if (n in now.at) k.setAttribute(n, now.at[n]); else k.removeAttribute(n);
+    }
+    for (const c of now.cls) if (!before.cls.has(c)) k.classList.add(c);
+    for (const c of before.cls) if (!now.cls.has(c)) k.classList.remove(c);
+  }
+}
+let _bulk = null;
+function _onPanelCapture(e) {
+  _bulk = null;
+  const cur = window._activeFrame;
+  if (!isFrameGridCell(cur) || !cur.classList.contains(PICK) || !e.target?.closest?.('#panel-right')) return;
+  const others = [...cur.parentElement.querySelectorAll(':scope > .' + PICK)].filter(k => k !== cur);
+  if (others.length) _bulk = { ev: e, cur, others, before: _snapCell(cur), seq: window.getHistoryTip?.()?.seq };
+}
+function _onPanelBubble(e) {
+  const b = _bulk; if (!b || b.ev !== e) return; _bulk = null;
+  _bulkApply(b.cur, b.before, b.others);
+  const seq = window.getHistoryTip?.()?.seq;
+  if (seq != null && seq !== b.seq && !window.restampHistoryTop?.(seq)) window.pushHistory?.('그리드 칸 일괄');
+}
+if (typeof window !== 'undefined') {
+  for (const t of ['pointerdown', 'mousedown', 'click']) window.addEventListener(t, _onCellPickPress, true);
+  for (const t of ['input', 'change', 'click']) { document.addEventListener(t, _onPanelCapture, true); document.addEventListener(t, _onPanelBubble, false); }
+}
 if (typeof window !== 'undefined') { window.addEventListener('keydown', _onCellOrderKey, true); window.addEventListener('keydown', _onBandKey, true); window.addEventListener('mousedown', _onAnyDown, true); }
 
 /* 경계 끌기 — 열: 이웃 두 열의 합을 지키며 나눔(모든 열을 «지금 px 비율»의 fr 로 다시 적어 다른 열은 안 움직인다)
