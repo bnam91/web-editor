@@ -176,7 +176,7 @@ async function exportHTMLFile() {
   //   배송본에서 제거(저장 경로 serializeCleanRoot에선 유지 → 로드 복원 가능).
   clone.querySelectorAll('[data-ref-links]').forEach(el => el.removeAttribute('data-ref-links'));
   clone.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
-  ['gd-tg-host', 'gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov'].forEach(c => clone.querySelectorAll('.' + c).forEach(el => { el.classList.remove(c); if (!el.getAttribute('class')) el.removeAttribute('class'); })); // P1.5 ⓔ 편집용 파생 표식 — 배송본은 아래 [style*=…] 규칙이 맡는다
+  ['gd-tg-host', 'gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov', 'gd-has-sel'].forEach(c => clone.querySelectorAll('.' + c).forEach(el => { el.classList.remove(c); if (!el.getAttribute('class')) el.removeAttribute('class'); })); // P1.5 ⓔ 편집용 파생 표식 — 배송본은 아래 [style*=…] 규칙이 맡는다
   clone.querySelectorAll('.cell-selected').forEach(el => el.classList.remove('cell-selected')); // #5-b 테이블 셀 선택 마킹 (UI 상태 — export 유출 방지). rowspan/colspan은 HTML 속성이라 그대로 보존.
   clone.querySelectorAll('.dragging').forEach(el => el.classList.remove('dragging'));
   /* ★별 한 개 고르기(1010t1b2) — ★★이 파일은 ★`runtimeMarkers` 를 ★안 쓰고 ★제 명부를 든다

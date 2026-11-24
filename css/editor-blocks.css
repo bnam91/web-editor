@@ -294,7 +294,8 @@
    까닭 둘: ⑴ 클릭 깊이 = 옛 그리드(블럭 한 번 → 줄 한 번)와 같게 «호스트 → 칸 안 블럭» 두 겹(칸을 한 겹 더 거치지 않는다)
            ⑵ 끄는 동안 칸 안 바뀜마다 칸마다의 이 규칙(고른 자손 여부 + 그 아래 모든 자손 다시 맞춤)을 재지 않는다 — 추적 = 지디 handoff P15 끌기 추적 문서(261124)
    ⛔여기 선택자 꼴을 적지 마라(이 파일을 정규식으로 훑는 검사가 있다 — 맨 위 프레임 규칙 머리 주석). ★머지 전 전수 대상(파급 큰 변경 ②). */
-.frame-block:not(.frame-entered):not([data-text-frame]):not([data-grid-cell]):not(:has(.selected)):not(.slide-block.sld-unfold .sld-cell) *:not(.shape-block):not(.shape-handle) {
+/* P1.5 ⓗ — :has 를 «맨 오른쪽(주어) 겹»에만(또는 JS 표식 js/block-drag.js _hmApply). `X:has(…) Y` 꼴 하나가 문서의 :has 무효화를 «닻 서브트리 통째»로 만든다 — 다시 쓰지 마라(tests/unit/css-has-subject-only 가 막는다). */
+.frame-block:not(.frame-entered):not([data-text-frame]):not([data-grid-cell]):not(.gd-has-sel):not(.slide-block.sld-unfold .sld-cell) *:not(.shape-block):not(.shape-handle) {
   pointer-events: none;
 }
 /* 선택 상태: 자식 pointer-events 복원 */
@@ -1347,7 +1348,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 /* 그림 위치 조절 중엔 원이 overflow:visible 이 된다 — 그동안 자식은 숨겨 그림만 보이게 */
 .icon-circle-block.img-editing .icb-children { visibility: hidden; }
 /* 자식이 있으면 빈 원 자리표시는 숨긴다 */
-.icb-circle:has(> .icb-children:not(:empty)) > .icb-placeholder { display: none; }
+/* P1.5 ⓗ — :has 를 «맨 오른쪽(주어) 겹»에만(또는 JS 표식 js/block-drag.js _hmApply). `X:has(…) Y` 꼴 하나가 문서의 :has 무효화를 «닻 서브트리 통째»로 만든다 — 다시 쓰지 마라(tests/unit/css-has-subject-only 가 막는다). */
+.icb-circle > .icb-placeholder:has(~ .icb-children:not(:empty)) { display: none; }   /* 그릇은 원 맨 끝에 붙는다(js/icb-children.js ensureIcbKidsBox) */
 
 /* ═══════════════════════════════════
    TABLE BLOCK
@@ -2370,13 +2372,15 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
    ⇒ 자유변형이 걸린 글상자를 «고른 동안»만 오버레이 모서리 손잡이를 숨긴다(편집 중 숨김과 같은 뜻 · 자유변형을 빼면 돌아온다).
    ⛔js/overlay-handles.js 무접촉 — U3 는 제 층을 쓴다(text-freetransform U2-SCOPE 가 잠근다).
    ★rAF(overlay-handles.js _startTextOverlayResizeRaf)는 인라인 display 를 '' 로만 쓴다 ⇒ 이 규칙이 이긴다 · 편집 중 'none' 과도 안 싸운다. */
-#canvas-area:has(.text-block.selected[data-tf-corners]) #ss-handles-overlay > .tfo-overlay-handle {
+/* P1.5 ⓗ — :has 를 «맨 오른쪽(주어) 겹»에만(또는 JS 표식 js/block-drag.js _hmApply). `X:has(…) Y` 꼴 하나가 문서의 :has 무효화를 «닻 서브트리 통째»로 만든다 — 다시 쓰지 마라(tests/unit/css-has-subject-only 가 막는다). */
+#canvas-area.gd-tfc-sel.gd-tfc-sel.gd-tfc-sel #ss-handles-overlay > .tfo-overlay-handle {   /* 특이도 옛과 같게(2,4,0) */
   display: none;
 }
 /* T6: outline 2겹 픽스 — 부모 row/text-frame이 outline을 책임지면
    .text-block.selected의 자체 outline은 transparent로 되돌려 한 겹만 보이게 한다.
    (text-block은 padding/border-box 변화로 부모와 미세 어긋남이 생겨 2겹으로 보였음) */
-.row:has(.text-block.selected) > .text-block.selected,
+/* P1.5 ⓗ — :has 를 «맨 오른쪽(주어) 겹»에만(또는 JS 표식 js/block-drag.js _hmApply). `X:has(…) Y` 꼴 하나가 문서의 :has 무효화를 «닻 서브트리 통째»로 만든다 — 다시 쓰지 마라(tests/unit/css-has-subject-only 가 막는다). */
+.row > .text-block.selected.selected.selected,   /* 옛 .row:has(.text-block.selected) > … — 자기가 그 .selected 라 :has 는 늘 참 · 특이도 옛과 같게(0,5,0) */
 .frame-block[data-text-frame="true"] > .text-block.selected {
   outline: var(--sel-outline-w) solid transparent;
 }

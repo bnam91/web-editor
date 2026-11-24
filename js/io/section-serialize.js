@@ -255,7 +255,8 @@
                                                  //   ★선례이자 경고: `stb-step-selected` 가 규칙 밖 이름이라 ★저장본에 샜다(2026-09-15).
     'dragging', 'ss-drag-over', 'drag-over', 'hovered',
     'gd-tg-host',
-    'gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov',   // P1.5 ㉮ 지나감 대상 표식(js/block-drag.js _hovApply) — 규칙 밖 이름                                // P1.5 ⓔ 글자 그라데이션 표식(js/props/text-block-color.js — 인라인 style 에서 파생) — 규칙 밖 이름
+    'gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov',
+    'gd-has-sel', 'gd-tfc-sel', 'gd-scr-sel', 'gd-scr-multi', 'gd-scr-slice', 'gd-scr-hovsel',   // P1.5 ⓗ :has 비주어 자리 표식(js/block-drag.js _hmApply)   // P1.5 ㉮ 지나감 대상 표식(js/block-drag.js _hovApply) — 규칙 밖 이름                                // P1.5 ⓔ 글자 그라데이션 표식(js/props/text-block-color.js — 인라인 style 에서 파생) — 규칙 밖 이름
     'frame-see-through',                         // t2-07(261112) 지나감 아웃라인 표식(js/block-drag.js mouseenter) — 규칙 밖 이름이라 손으로 든다. 안 들면 저장본·⌘Z 표본에 샜다(nested-frame-width-cap W1)
     'pin-peek',                                  // ⑦ 섹션 핀 «전체 보기»(js/section-pin.js) — 저장·히스토리에 안 남긴다
     'sld-unfold',                                // SLIDE-CLICK-SELECT-DBL-UNFOLD-01 슬라이드 «펼침»(두 번 누름) — 편집 상태 · 저장·히스토리에 안 남긴다

@@ -3488,6 +3488,52 @@ function _hovApply() {
   _hovSwap('gd-hov', si && si.parentElement?.id === 'canvas-scaler' ? [si] : []);
 }
 function _hovQueue(t) { _hovTarget = t; if (!_hovRaf2) _hovRaf2 = requestAnimationFrame(_hovApply); }
+
+/* P1.5 ⓗ(261125) — «:has 비주어 자리» 표식. CSS 에 `X:has(…) Y` 꼴(:has 겹 뒤에 조합자)이 하나라도 있으면 크로미움이 :has 무효화를
+   «닻 서브트리 통째»로 쓴다 — 드롭의 DOM 옮김마다 그리드 호스트 서브트리 3274 요소(인텔 S8 · 14 다 걷으면 712). 다시 쓰기:
+     gd-has-sel   .selected 를 품은 .frame-block 조상 전부(옛 .frame-block:not(:has(.selected)) * 덮개 — 현빈 B안 «자손 선택 = 진입»)
+     gd-tfc-sel   #canvas-area — 고른 글상자에 자유변형 모서리(data-tf-corners)가 있음(옛 #canvas-area:has(.text-block.selected[data-tf-corners]) …)
+     gd-scr-sel · gd-scr-multi · gd-scr-slice · gd-scr-hovsel  #canvas-scaler — 직계 스크래치 장 고름 ≥1 · ≥2 · 잘라내기 모드 · 고른 장 지나감
+   MutationObserver 한 문(#canvas-area · class·data-tf-corners·childList) — 뜻 있는 낱말이 바뀐 기록에만 다시 셈(지나감·끌기 표식은 거름). */
+const _HM_TOK = new Set(['selected', 'scratch-selected', 'scratch-slice-mode', 'gd-hov']);
+const _hmOn = [];
+function _hmRelevant(recs) {
+  for (const r of recs) {
+    if (r.type === 'childList') { if ([...r.addedNodes, ...r.removedNodes].some((n) => n.nodeType === 1)) return true; continue; }
+    if (r.attributeName === 'data-tf-corners') return true;
+    const was = new Set((r.oldValue || '').split(/\s+/)), now = r.target.classList;
+    for (const t of _HM_TOK) if (was.has(t) !== now.contains(t)) return true;
+  }
+  return false;
+}
+function _hmApply() {
+  const area = document.getElementById('canvas-area'), scaler = document.getElementById('canvas-scaler');
+  if (!area) return;
+  const next = new Set();
+  area.querySelectorAll('.selected').forEach((s) => { for (let p = s.parentElement?.closest('.frame-block'); p; p = p.parentElement?.closest('.frame-block')) { if (next.has(p)) break; next.add(p); } });
+  _hmOn.forEach((el) => { if (!next.has(el)) el.classList.remove('gd-has-sel'); });
+  next.forEach((el) => { if (!el.classList.contains('gd-has-sel')) el.classList.add('gd-has-sel'); });
+  _hmOn.length = 0; _hmOn.push(...next);
+  const tog = (el, c, on) => { if (el && el.classList.contains(c) !== on) el.classList.toggle(c, on); };
+  tog(area, 'gd-tfc-sel', !!area.querySelector('.text-block.selected[data-tf-corners]'));
+  if (scaler) {
+    const sel = scaler.querySelectorAll(':scope > .scratch-item.scratch-selected');
+    tog(scaler, 'gd-scr-sel', sel.length >= 1);
+    tog(scaler, 'gd-scr-multi', sel.length >= 2);
+    tog(scaler, 'gd-scr-slice', !!scaler.querySelector(':scope > .scratch-item.scratch-slice-mode'));
+    tog(scaler, 'gd-scr-hovsel', [...sel].some((s) => s.classList.contains('gd-hov')));
+  }
+}
+function _installHasMarks() {
+  const area = document.getElementById('canvas-area');
+  if (!area || area._hmMo) return;
+  _hmApply();
+  area._hmMo = new MutationObserver((recs) => { if (_hmRelevant(recs)) _hmApply(); });
+  area._hmMo.observe(area, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'data-tf-corners'], attributeOldValue: true });
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _installHasMarks); else _installHasMarks();
+}
 if (typeof document !== 'undefined') {
   document.addEventListener('mouseover', (e) => _hovQueue(e.target), true);
   document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) _hovQueue(null); }, true);   // 창 밖으로
