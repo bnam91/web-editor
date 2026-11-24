@@ -3349,7 +3349,9 @@ function _bindFrameFlowDrop(ss) {
     // dragging 클래스 고착 방지
     dragState.dragSrc?.classList.remove('dragging', 'section-dragging', 'layer-dragging');
     clearDropIndicators();
-    window.buildLayerPanel();
+    /* P1.5 ㉯ — 옛 부모·새 부모 프레임 줄만 갈아 끼움(섹션 밖에서 왔으면 통째 · layer-panel.js refreshLayerFrames). */
+    const _fromFrame = _fromKids?.isConnected ? _fromKids.closest('.frame-block') : null;
+    if (_fromFrame && window.refreshLayerFrames) window.refreshLayerFrames([_fromFrame, ss]); else window.buildLayerPanel();
     dragState.dragSrc = null;
   });
 }

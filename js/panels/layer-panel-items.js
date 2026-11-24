@@ -907,6 +907,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
     window.layerDragSrc = null;
   });
   ssEl._layerItem = wrapper;
+  ssEl._layerDepth = depth;   // P1.5 ㉯ refreshLayerFrames — 같은 깊이로 다시 짓기
 
   const ssChildren = document.createElement('div');
   ssChildren.className = 'layer-row-children';

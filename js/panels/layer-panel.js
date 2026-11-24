@@ -238,6 +238,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
       directBlocks.forEach(renderBlock);
     }
 
+    sec._layerAppendRow = appendRowToLayer;   // P1.5 ㉯ refreshLayerFrames 가 그 섹션 줄 짓기를 다시 쓴다
     // ★합쳐 넣은 상자(.section-merged-part)는 «레이어에 안 보인다» — 안의 것들을 같은 깊이로 편다.
     //   상자는 배경·좌표를 이고 있는 «껍데기»지 사용자가 다루는 대상이 아니다.
     function walkInnerChild(child) {
@@ -530,6 +531,40 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
 }
 
 // GAP-003: buildLayerPanel 후처리(variation 그룹화·row-group collapse 기본값·a11y) — 전체 재빌드 경로 전용.
+/* 꼬리 후처리 둘 — 통째(_buildLayerPanelTail)와 «바뀐 줄만»(refreshLayerFrames)이 같은 몸을 쓴다(P1.5 ㉯ 에서 꺼냄 · 몸 무변). */
+function _applyRowGroupCollapse(root) {
+  [...(root.matches?.('.layer-row-group') ? [root] : []), ...root.querySelectorAll('.layer-row-group')].forEach(g => {
+    const id = _rowGroupKey(g);
+    if (!id) {
+      // id 없으면 매번 신규로 간주 → collapsed
+      if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
+      return;
+    }
+    if (_seenRowGroupIds.has(id)) {
+      // 이미 본 row-group: 사용자가 펼친 적이 있으면 펼침 유지, 아니면 닫힌 채 유지
+      if (_expandedRowGroupIds.has(id)) g.classList.remove('collapsed');
+      else if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
+    } else {
+      // 신규 row-group → collapsed
+      if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
+      _seenRowGroupIds.add(id);
+    }
+  });
+}
+function _applyRowA11y(root) {
+  [...(root.matches?.('.layer-item, .layer-row-header') ? [root] : []), ...root.querySelectorAll('.layer-item, .layer-row-header')].forEach(row => {
+    if (row.getAttribute('role')) return;
+    row.tabIndex = 0;
+    row.setAttribute('role', 'button');
+    const nm = row.querySelector('.layer-item-name')?.textContent?.trim();
+    const ty = row.querySelector('.layer-item-type')?.textContent?.trim();
+    if (nm) row.setAttribute('aria-label', `${nm}${ty ? ' ' + ty : ''}`);
+    row.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); }
+    });
+  });
+}
+
 function _buildLayerPanelTail(panel, collapsedSections) {
 
   // variation 그룹 포스트 처리: A/B 쌍을 wrapper로 묶기
@@ -661,37 +696,10 @@ function _buildLayerPanelTail(panel, collapsedSections) {
   // - 처음 보는 row-group → collapsed (사용자 미접촉 = 닫혀있어야 함)
   // - 기존 seen + expanded 상태 → 펼친 채로 유지
   // - variation inactive 처럼 buildLayerPanel 도중 강제로 .collapsed 가 부여된 경우는 그대로 보존
-  panel.querySelectorAll('.layer-row-group').forEach(g => {
-    const id = _rowGroupKey(g);
-    if (!id) {
-      // id 없으면 매번 신규로 간주 → collapsed
-      if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
-      return;
-    }
-    if (_seenRowGroupIds.has(id)) {
-      // 이미 본 row-group: 사용자가 펼친 적이 있으면 펼침 유지, 아니면 닫힌 채 유지
-      if (_expandedRowGroupIds.has(id)) g.classList.remove('collapsed');
-      else if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
-    } else {
-      // 신규 row-group → collapsed
-      if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
-      _seenRowGroupIds.add(id);
-    }
-  });
+  _applyRowGroupCollapse(panel);
 
   // a11y(N8): 키보드 포커스/활성화를 모든 인터랙티브 레이어 행에 보장 (개별 생성부 누락 방지 후처리).
-  // role이 이미 부여된 행(개별 생성부에서 처리)은 건너뛰어 이중 keydown 바인딩을 막는다.
-  panel.querySelectorAll('.layer-item, .layer-row-header').forEach(row => {
-    if (row.getAttribute('role')) return;
-    row.tabIndex = 0;
-    row.setAttribute('role', 'button');
-    const nm = row.querySelector('.layer-item-name')?.textContent?.trim();
-    const ty = row.querySelector('.layer-item-type')?.textContent?.trim();
-    if (nm) row.setAttribute('aria-label', `${nm}${ty ? ' ' + ty : ''}`);
-    row.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); }
-    });
-  });
+  _applyRowA11y(panel);
 
   if (window.buildFilePageSection) window.buildFilePageSection();
 
@@ -880,8 +888,42 @@ export function appendLayerSection(sec) {
   if (window.buildFilePageSection) window.buildFilePageSection();
 }
 
+/* P1.5 ㉯(261125 · 지디 GO) — 드롭으로 바뀐 «프레임 줄만» 갈아 끼운다(통째 다시 짓기 0). 인텔 S8: 드롭 작업 안 레이어 통째 = 패스 요소 ≈935.
+   frames = 옛 부모·새 부모(글 프레임은 투명 줄이라 그 위 비글자 프레임으로). 바깥 것만 다시 짓는다(안 것은 따라 지어진다).
+   아직 안 지은(접힌 채 늦게 짓는 _lazyFill) 줄은 할 일 없음 — 펼칠 때 지금 DOM 으로 짓는다.
+   안전 폴백(정확성 우선): 섹션 밖에서 왔거나 · 줄을 못 찾거나 · 짓기 문맥(섹션 줄 짓기·깊이)이 없으면 통째. 반환 = 통째로 갔으면 false. */
+export function refreshLayerFrames(frames) {
+  const panel = document.getElementById('layer-panel-body');
+  const fs = [...new Set(frames.map((f) => f && (f.matches?.('.frame-block[data-text-frame]') ? f.parentElement?.closest('.frame-block:not([data-text-frame])') : f)))];
+  if (!panel || fs.some((f) => !f || !f.isConnected || !f.matches('.frame-block'))) { buildLayerPanel(); return false; }
+  const outer = fs.filter((f) => !fs.some((g) => g !== f && g.contains(f)));
+  const plan = [];
+  for (const f of outer) {
+    const node = (f._layerGroup && f._layerGroup.isConnected) ? f._layerGroup : (f._layerItem && f._layerItem.isConnected && !f._layerItem.matches('.layer-row-header') ? f._layerItem : null);
+    if (!node) {
+      const lazyAnc = (() => { for (let p = f.parentElement?.closest('.frame-block'); p; p = p.parentElement?.closest('.frame-block')) if (p._layerGroup?._lazyFill) return true; return false; })();
+      if (lazyAnc) continue;   // 아직 안 지은 자리 — 펼칠 때 지금 DOM 으로
+      buildLayerPanel(); return false;
+    }
+    const sec = f.closest('.section-block');
+    if (!panel.contains(node) || !sec?._layerAppendRow || typeof f._layerDepth !== 'number') { buildLayerPanel(); return false; }
+    plan.push({ f, node, sec });
+  }
+  for (const { f, node, sec } of plan) {
+    const fresh = makeLayerFrameItem(f, sec, sec._layerAppendRow, f._layerDepth);
+    fresh._dragTarget = node._dragTarget;
+    node.replaceWith(fresh);
+    _applyRowGroupCollapse(fresh);
+    _applyRowA11y(fresh);
+  }
+  if (window.buildFilePageSection) window.buildFilePageSection();
+  if (document.querySelector('.tab-btn[data-tab="inspector"]')?.classList.contains('active')) window.renderInspectorPanel?.();
+  return true;
+}
+
 // Backward compat
 window.buildLayerPanel = buildLayerPanel;
+window.refreshLayerFrames = refreshLayerFrames;
 window.appendLayerSection = appendLayerSection;
 window.syncLayerActive = syncLayerActive;
 window.syncLayerRow    = syncLayerRow;
