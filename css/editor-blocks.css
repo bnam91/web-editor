@@ -1465,6 +1465,9 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   vertical-align: middle;
 }
 .table-block[data-style="borderless"] .tb-table thead th { background: var(--tbl-header-bg, transparent); font-weight: 600; color: var(--tbl-header-fg, var(--tbl-text-color, var(--ui-text-dim))); }
+/* 0.9.14 표 7단계 — 블럭 세로 정렬(dataset.cellVAlign · 없으면 위 테마 규칙의 middle 그대로) · 칸 인라인(칸 패널)이 이긴다 */
+.table-block[data-cell-v-align="top"] .tb-table th, .table-block[data-cell-v-align="top"] .tb-table td { vertical-align: top; }
+.table-block[data-cell-v-align="bottom"] .tb-table th, .table-block[data-cell-v-align="bottom"] .tb-table td { vertical-align: bottom; }
 
 /* ──────────────────────────────────────────────
    라인 표시/숨김 옵션 (모든 테마 공통)
