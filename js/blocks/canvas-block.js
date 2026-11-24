@@ -1023,6 +1023,83 @@ function cvbClearCardSel() {
   return true;
 }
 
+/* ── 0.9.14 C3 카드 복붙(PLAN-0914-card-unify · 표 S2/S3 와 같은 자) ─────────────────────────────────────────
+ * ⌘C(고른 카드) = OS 글자 TSV(카드 = 칸 · 제목+설명 공백 · 고른 범위의 사각 · 안 고른 칸 = 빈 글 · 모두 비면 «고디터 카드 w×h»)
+ *   + 안 클립(장 깊은 사본 · 안 고른 칸 = null). 부르는 자 = editor.js _appCopy 첫 줄. 고른 카드 없으면 false(블럭 복사 옛 그대로).
+ * ⌘V = paste 사건(OS 글은 여기에만 실린다 · 표 S3 와 같은 꼴). 고른 카드 왼위부터:
+ *   안 클립이 최신(clipboardPrefersInternal + 내 복사 시각) → 장 덮어씀 · OS 가 더 새로우면 → 칸 글 = 카드 제목(설명 손 0).
+ *   격자 밖 = 잘림 + 알림(격자를 안 키움 · 4×4 한도) · 쓰기 = updateCanvasBlock({cards}) 한 번 = ⌘Z 한 번.
+ *   다른 고디터 복사(블럭 등)가 더 새로우면 손 0(옛 붙여넣기). */
+let _cvbClip = null, _cvbClipAt = 0;
+function _cvbSoleSelBlock() {
+  const b = document.querySelector('#canvas .canvas-block.selected');
+  return b && b.dataset.cardMode === 'simple' && window.grdIsSoleSelected?.(b) && cvbSelectedCards(b).length ? b : null;
+}
+function _cvbSelRect(block, ix) {
+  const cols = Math.max(1, parseInt(block.dataset.gridCols) || 1);
+  const rs = ix.map(i => Math.floor(i / cols)), cs = ix.map(i => i % cols);
+  return { cols, rows: Math.max(1, parseInt(block.dataset.gridRows) || 1), r0: Math.min(...rs), r1: Math.max(...rs), c0: Math.min(...cs), c1: Math.max(...cs) };
+}
+function cvbCopyCards() {
+  const block = _cvbSoleSelBlock();
+  if (!block) return false;
+  const ix = cvbSelectedCards(block), sel = new Set(ix), R = _cvbSelRect(block, ix);
+  const cards = JSON.parse(block.dataset.cards || '[]');
+  const one = (t) => String(t || '').replace(/[\t\r\n]+/g, ' ').trim();
+  const deep = [], lines = [];
+  for (let r = R.r0; r <= R.r1; r++) {
+    const drow = [], trow = [];
+    for (let c = R.c0; c <= R.c1; c++) {
+      const i = r * R.cols + c, k = sel.has(i) ? (cards[i] || {}) : null;
+      drow.push(k ? JSON.parse(JSON.stringify(k)) : null);
+      trow.push(k ? [one(k.title), one(k.desc)].filter(Boolean).join(' ') : '');
+    }
+    deep.push(drow); lines.push(trow.join('\t'));
+  }
+  const w = R.c1 - R.c0 + 1, h = R.r1 - R.r0 + 1, tsv = lines.join('\n');
+  _cvbClip = deep;
+  window.claimInternalClipboard?.(tsv.replace(/[\t\n]/g, '') ? tsv : `고디터 카드 ${w}×${h}`);
+  _cvbClipAt = window._internalClipboardTime || 0;
+  window.showToast?.(`카드 ${w}×${h} 복사됨 — 붙일 카드를 고르고 ⌘V`);
+  return true;
+}
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('paste', (e) => {   // 가드 = 유닛 하네스(cvb-card-inline)가 이 파일을 Node 에서 싣는다
+  const a = document.activeElement;
+  if (a && (a.isContentEditable || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+  const block = _cvbSoleSelBlock();
+  if (!block) return;
+  if ([...(e.clipboardData?.items || [])].some(it => it.type.startsWith('image/'))) return;
+  const internal = window.clipboardPrefersInternal?.(e);
+  const mine = internal && _cvbClip && _cvbClipAt === (window._internalClipboardTime || 0);
+  const text = e.clipboardData?.getData('text/plain') || '';
+  if (internal ? !mine : !text) return;   // 블럭 등 다른 고디터 클립이 최신 = 옛 붙여넣기
+  e.preventDefault();
+  window._scratchJustHandledPaste = true;   // ⌘V keydown 길(editor.js _appPaste)의 옛 붙여넣기가 물러난다
+  setTimeout(() => { window._scratchJustHandledPaste = false; }, 100);
+  const src = mine ? _cvbClip
+    : text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
+  const R = _cvbSelRect(block, cvbSelectedCards(block));
+  const n = R.cols * R.rows;
+  const cards = JSON.parse(block.dataset.cards || '[]');
+  while (cards.length < n) cards.push({ title: '', desc: '', imgSrc: '', cellBg: '' });
+  let put = 0, cut = 0; const now = [];
+  src.forEach((row, i) => row.forEach((v, j) => {
+    if (mine && !v) return;
+    const r = R.r0 + i, c = R.c0 + j;
+    if (r >= R.rows || c >= R.cols) { cut++; return; }
+    const t = r * R.cols + c;
+    cards[t] = mine ? JSON.parse(JSON.stringify(v)) : { ...cards[t], title: String(v).slice(0, 500) };
+    now.push(t); put++;
+  }));
+  if (!put) { window.showToast?.('붙일 자리가 카드 격자 밖이에요'); return; }
+  const res = updateCanvasBlock(block.id, { cards });
+  if (res && res.ok === false) { window.showToast?.(`카드 붙여넣기 실패: ${res.message}`); return; }
+  cvbCardSelect(block, now);
+  if (block.classList.contains('selected')) window.showSimpleCardProperties?.(block);
+  const what = mine ? '카드' : '카드 제목';
+  window.showToast?.(cut ? `⚠️ ${what} ${put}장 붙임 · ${cut}장은 격자 밖이라 잘림(격자는 안 키움)` : `${what} ${put}장 붙임`);
+});
+
 function renderCanvas(block) {
   const layers   = JSON.parse(block.dataset.layers || '[]');
   const designW  = parseInt(block.dataset.canvasW) || 360;
@@ -1984,7 +2061,7 @@ function updateCanvasBlock(blockId, partial = {}) {
 
 // ── window 노출 ────────────────────────────────────────────────────────────
 window.makeCanvasBlock  = makeCanvasBlock;
-Object.assign(window, { cvbCardIndexAt, cvbSelectedCards, cvbCardSelect, cvbCardPick, cvbClearCardSel });   // C1 카드 고르기
+Object.assign(window, { cvbCardIndexAt, cvbSelectedCards, cvbCardSelect, cvbCardPick, cvbClearCardSel, cvbCopyCards });   // C1 카드 고르기
 window.addCanvasBlock   = addCanvasBlock;
 window.renderCanvas     = renderCanvas;
 // window 노출 — banner02 패턴 미러

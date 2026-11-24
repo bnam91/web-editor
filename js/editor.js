@@ -2254,6 +2254,7 @@ function _copyGridImgLineAsAsset() {
    글 고침·입력칸·글 선택(네이티브 글 복사)은 손 안 댐. */
 let _keyCopyAt = 0, _keyPasteAt = 0;
 function _appCopy() {
+  if (window.cvbCopyCards?.()) return;   // 0.9.14 카드 C3 — 고른 카드가 있을 때만 참(canvas-block.js · TSV + 장 사본)
   if (window.grdCopyRange?.()) return;   // ★t3-04 U2b — 칸 범위가 있을 때만 참(prop-grid.js)
   if (_copyGridImgLineAsAsset()) return;   // ★t13A-01 — 그림 줄 하나 = 에셋 클립 + 줄 클립
   if (window.grdCopySelectedLines?.()) return;
