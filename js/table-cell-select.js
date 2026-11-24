@@ -70,7 +70,7 @@
 
   // 본문 논리 좌표 사각(거꾸로·표 밖은 맞춰 자름) → 병합 칸을 품도록 펼쳐 고른다. 펼친 사각 또는 null.
   window.tblSelectRect = function (block, r0, c0, r1, c1) {
-    const tbody = block && block.querySelector && block.querySelector('.tb-table tbody');
+    const tbody = block && block.classList && block.classList.contains('table-block') && block.querySelector('.tb-table tbody');
     if (!tbody) return null;
     const grid = buildGrid(bodyTrs(tbody));
     const R = grid.length, C = gridColCount(grid);
