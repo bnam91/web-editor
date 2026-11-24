@@ -3442,6 +3442,22 @@ function _frameIsSeeThrough(ss) {
   return p.a === 0 || (p.a === 1 && p.rgb === '255,255,255');
 }
 if (typeof window !== 'undefined') window._frameIsSeeThrough = _frameIsSeeThrough;
+/* P1.5 ⑶ — 포인터가 칸으로 들어오면 호스트·칸 «조상마다» mouseenter 가 온다. 사건마다 읽기(getComputedStyle)→쓰기(class·레이어 배경)를 하면
+   다음 읽기가 스타일을 다시 잰다(인텔 S8 강제 3회 · 요소 12k). ⇒ 한 프레임에 모아 «읽기 전부 → 쓰기 전부». 판정은 여전히 live(그 프레임의 값). */
+const _hoverQ = new Set(); let _hoverRaf = 0;
+function _queueFrameHover(ss) {
+  _hoverQ.add(ss);
+  if (_hoverRaf) return;
+  _hoverRaf = requestAnimationFrame(() => {
+    _hoverRaf = 0;
+    const list = [..._hoverQ].filter((f) => f.isConnected); _hoverQ.clear();
+    const see = list.map(_frameIsSeeThrough);
+    list.forEach((f, i) => {
+      f.classList.toggle('frame-see-through', see[i]);   // t2-07 — 지나갈 때 아웃라인(css .frame-see-through:hover)
+      if (f._layerItem && !f._layerItem.classList.contains('active')) f._layerItem.style.background = 'var(--ui-bg-card)';
+    });
+  });
+}
 
 /* SLIDE-CELL-AS-FRAME-01 — 슬라이드 칸(data-sld-cell)을 고르면 프레임 패널(px 폭·높이·오버레이·⌘G 단추) 대신 «슬라이드 패널 + 그 칸» · 프레임 px 손잡이 0.
    칸 크기는 트랙(패널 %)이 정한다 — 프레임 손잡이·패널이 px 를 박으면 트랙 배치를 깬다. 칸이면 true. */
@@ -3838,13 +3854,10 @@ function bindFrameDropZone(ss) {
   });
 
   // 프레임 자체 hover → 레이어 패널 하이라이트
-  ss.addEventListener('mouseenter', () => {
-    ss.classList.toggle('frame-see-through', _frameIsSeeThrough(ss));   // t2-07 — 지나갈 때 아웃라인(css .frame-see-through:hover) · 판정은 매번 live
-    if (ss._layerItem && !ss._layerItem.classList.contains('active'))
-      ss._layerItem.style.background = 'var(--ui-bg-card)';
-  });
+  ss.addEventListener('mouseenter', () => _queueFrameHover(ss));   // t2-07 지나감 판정 + 레이어 하이라이트 — 한 프레임에 묶어서(아래)
   ss.addEventListener('mouseleave', e => {
     if (ss.contains(e.relatedTarget)) return; // ss 내부로 이동 시 유지
+    _hoverQ.delete(ss);   // 아직 안 칠한 지나감은 버린다(P1.5 ⑶ 한 프레임 묶음)
     if (ss._layerItem && !ss._layerItem.classList.contains('active'))
       ss._layerItem.style.background = '';
   });
