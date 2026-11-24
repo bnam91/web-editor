@@ -300,7 +300,8 @@ body.scratch-yield-drag .scratch-item { pointer-events: none; opacity: .35; }
 #canvas-scaler:has(> .scratch-item.scratch-slice-mode) > .scratch-resize-sel,
 body.scratch-hidden-all .scratch-resize-sel,
 body.scratch-yield-drag .scratch-resize-sel { display: none; }
-#canvas-scaler:has(> .scratch-item.scratch-selected:hover) > .scratch-resize-sel,
+/* P1.5 ㉮ — :has(…:hover) 대신 JS 가 다는 «지나감 대상» 표식(js/block-drag.js _hovApply) — hover 옮김마다 호스트 서브트리 통째 재계산이 났다. ⛔:has(…:hover) 로 되돌리지 마라. */
+#canvas-scaler:has(> .scratch-item.scratch-selected.gd-hov) > .scratch-resize-sel,
 .scratch-resize-sel:hover { opacity: 1; }
 .scratch-item.scratch-selected {
   outline: var(--sel-outline-w) solid var(--sel-color);
@@ -348,7 +349,8 @@ body.scratch-yield-drag .scratch-resize-sel { display: none; }
    특정도가 더 높아서, 빼지 않으면 «선택된 섹션의 라벨에 마우스를 올리는 순간» z-index 가
    0 으로 떨어져 full-bleed 블록 뒤로 아웃라인이 다시 숨는다. 선택 중엔 hover fill 이 없어도
    자연스럽다 — 선택 표시가 이미 «여기»라고 말하고 있다. */
-.section-block:not(.selected):has(.section-hitzone:hover)::after { content:''; position:absolute; inset:0; background:var(--sel-color-fill); pointer-events:none; z-index:0; }
+/* P1.5 ㉮ — :has(…:hover) 대신 JS 가 다는 «지나감 대상» 표식(js/block-drag.js _hovApply) — hover 옮김마다 호스트 서브트리 통째 재계산이 났다. ⛔:has(…:hover) 로 되돌리지 마라. */
+.section-block.gd-hov-sec:not(.selected):hover::after { content:''; position:absolute; inset:0; background:var(--sel-color-fill); pointer-events:none; z-index:0; }
 /* ★선택 아웃라인은 «오버레이 의사요소»로 그린다.
    outline 은 z-순서에서 콘텐츠에 «진다» — 패딩 제외(full-bleed) 이미지처럼 섹션
    가장자리까지 닿는 블록이 있으면 그 구간의 파란 선이 가려져 끊겨 보였다

@@ -273,7 +273,9 @@
 /* t2-07(현빈 261112 Q9) — 배경이 안 보이는(투명·순백) 프레임은 지나갈 때 경계 아웃라인(Figma식). 클릭 규칙 무변.
    ★«맨 안쪽» 지나가는 프레임만 — 안에서 다른 프레임이 :hover 면 바깥은 안 긋는다(덮개 아래 자식은 pointer-events:none 이라 :hover 가 안 선다 = 클릭이 고를 그 프레임).
    표식 .frame-see-through 은 js/block-drag.js _frameIsSeeThrough 가 mouseenter 때 단다. */
-.frame-block.frame-see-through:not([data-text-frame]):not(.selected):hover:not(:has(.frame-block:not([data-text-frame]):hover)) {
+/* P1.5 ㉮ — :has(…:hover) 대신 JS 가 다는 «지나감 대상» 표식(js/block-drag.js _hovApply) — hover 옮김마다 호스트 서브트리 통째 재계산이 났다. ⛔:has(…:hover) 로 되돌리지 마라. */
+/* 특이도 = 옛 규칙과 같게(0,8,0) — 옛 :not(:has(…)) 몫(3)을 같은 클래스 세 번으로 */
+.frame-block.frame-see-through.gd-hov-frame.gd-hov-frame.gd-hov-frame:not([data-text-frame]):not(.selected):hover {
   outline: var(--sel-outline-w) solid var(--sel-color);
   outline-offset: calc(-1 * var(--sel-outline-w));
 }
@@ -2900,8 +2902,9 @@ body.redact-mosaic-off .shape-block.shape-redact[data-shape-redact-mode="mosaic"
 .frame-block[data-text-frame="true"]:not(.selected) .speech-bubble-block:hover::after {
   display: none !important;
 }
-.frame-block:not(.selected) .row:has(.text-block:hover),
-.frame-block:not(.selected) .frame-block[data-text-frame="true"]:has(.text-block:hover) {
+/* P1.5 ㉮ — :has(…:hover) 대신 JS 가 다는 «지나감 대상» 표식(js/block-drag.js _hovApply) — hover 옮김마다 호스트 서브트리 통째 재계산이 났다. ⛔:has(…:hover) 로 되돌리지 마라. */
+.frame-block:not(.selected) .row.gd-hov-tbwrap:hover,
+.frame-block:not(.selected) .frame-block[data-text-frame="true"].gd-hov-tbwrap:hover {
   outline: none !important;
 }
 

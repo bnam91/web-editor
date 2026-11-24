@@ -3459,6 +3459,40 @@ function _queueFrameHover(ss) {
   });
 }
 
+/* P1.5 ㉮(261125) — «지나감 대상» 런타임 표식. CSS 의 :has(…:hover) 넷(editor-blocks.css 프레임 아웃라인·글자 감싸개 · editor-canvas.css 스크래치 손잡이·섹션 칠)은
+   hover 가 옮길 때마다 :has 무효화로 그리드 호스트 서브트리를 통째 다시 쟀다(인텔 S8 드롭 뒤 3274 요소 ×2 → 넷 걷으면 712 ×1).
+   ⇒ 포인터 아래 요소(= :hover 사슬의 맨 끝)를 한 프레임에 한 번 보고, 대상에만 좁은 클래스를 단다. 고름·투명 판정은 CSS 가 그대로 본다.
+     gd-hov-frame  맨 안쪽 비글자 프레임(옛 :hover:not(:has(.frame-block…:hover)))  · gd-hov-tbwrap 지나가는 글자 블럭을 품은 .row·글자 프레임
+     gd-hov-sec    hitzone 을 지나가는 섹션 · gd-hov  지나가는 #canvas-scaler 직계 스크래치 장
+   저장·히스토리에선 section-serialize RUNTIME_MARKER_CLS 가 벗긴다. */
+const HOV_CLS = ['gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov'];
+let _hovTarget = null, _hovRaf2 = 0;
+const _hovOn = new Map(HOV_CLS.map((c) => [c, []]));
+function _hovSwap(cls, next) {
+  const prev = _hovOn.get(cls);
+  prev.forEach((el) => { if (!next.includes(el)) el.classList.remove(cls); });
+  next.forEach((el) => { if (!el.classList.contains(cls)) el.classList.add(cls); });
+  _hovOn.set(cls, next);
+}
+function _hovApply() {
+  _hovRaf2 = 0;
+  const t = _hovTarget && _hovTarget.isConnected ? (_hovTarget.nodeType === 1 ? _hovTarget : _hovTarget.parentElement) : null;
+  const fr = t?.closest('.frame-block:not([data-text-frame])');
+  _hovSwap('gd-hov-frame', fr ? [fr] : []);
+  const wraps = [];
+  for (let p = t?.closest('.text-block')?.parentElement; p; p = p.parentElement) if (p.matches('.row, .frame-block[data-text-frame="true"]')) wraps.push(p);
+  _hovSwap('gd-hov-tbwrap', wraps);
+  const sec = t?.closest('.section-hitzone')?.closest('.section-block');
+  _hovSwap('gd-hov-sec', sec ? [sec] : []);
+  const si = t?.closest('.scratch-item');
+  _hovSwap('gd-hov', si && si.parentElement?.id === 'canvas-scaler' ? [si] : []);
+}
+function _hovQueue(t) { _hovTarget = t; if (!_hovRaf2) _hovRaf2 = requestAnimationFrame(_hovApply); }
+if (typeof document !== 'undefined') {
+  document.addEventListener('mouseover', (e) => _hovQueue(e.target), true);
+  document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) _hovQueue(null); }, true);   // 창 밖으로
+}
+
 /* SLIDE-CELL-AS-FRAME-01 — 슬라이드 칸(data-sld-cell)을 고르면 프레임 패널(px 폭·높이·오버레이·⌘G 단추) 대신 «슬라이드 패널 + 그 칸» · 프레임 px 손잡이 0.
    칸 크기는 트랙(패널 %)이 정한다 — 프레임 손잡이·패널이 px 를 박으면 트랙 배치를 깬다. 칸이면 true. */
 function _pickSlideCell(ss) {
