@@ -180,6 +180,7 @@ function getComparisonFeaturedIdx(d, n) {
   if (f === 'left') return 0;
   if (f === 'right') return n - 1;
   const i = parseInt(f);
+  if (i === -1) return -1;   // M3 — 강조 칼럼을 지우면 «강조 없음»(렌더 isFeat 0 · Figma 내보내기도 -1 = 없음)
   return (isNaN(i) || i < 0 || i >= n) ? (n - 1) : i;
 }
 function setComparisonCols(block, cols) { block.dataset.cols = JSON.stringify(cols); }
@@ -234,10 +235,14 @@ function _cmpPaintSel(block) {
     el?.classList.add(cols[c]?.rows?.[r]?.type === 'image' ? 'cmp-cell-selected' : 'ln-cell-selected');
   }
 }
-export function cmpSetSelCells(block, list, anchor) {
+export function cmpSetSelCells(block, list, anchor, band) {
   if (!block) return;
   block._cmpSel = new Set((list || []).map(a => _cmpK(a.colIdx, a.rowIdx)));
   block._cmpAnchor = anchor || (list && list[0]) || null;
+  block._cmpBand = band || null;   // M3 — 머리띠로 고른 칼럼/행({axis,i}) = ⌫ 대상
+  if (block._cmpSel.size > 1) {   // 여럿 = 옛 단일 표식(활성 칸·줄)을 걷고 덧칠만
+    cmpSetActiveCell(block, null); window.grdSetActiveLine?.(block, null); lnRemark(block);
+  }
   _cmpPaintSel(block);
 }
 /** ⇧ = 기준 칸부터 사각 · ⌘ = 한 칸 넣고/빼기(기준 칸 옮김). 빈 모둠이 되면 활성 칸·줄도 걷는다. */
@@ -254,7 +259,7 @@ export function cmpExtendSel(block, addr, how) {
     if (s.has(k)) s.delete(k); else s.add(k);
     block._cmpAnchor = { colIdx: addr.colIdx, rowIdx: addr.rowIdx };
   }
-  block._cmpSel = s;
+  block._cmpSel = s; block._cmpBand = null;
   // 옛 단일 표식(활성 칸·줄)을 남은 모둠에 맞춘다 — 한 칸이면 그 칸을 옛 길로, 여럿/0 이면 걷고 덧칠
   const one = s.size === 1 ? cmpGetSelCells(block)[0] : null;
   const row = one ? getComparisonCols(block.dataset)[one.colIdx]?.rows?.[one.rowIdx] : null;
@@ -265,7 +270,7 @@ export function cmpExtendSel(block, addr, how) {
 }
 /* editor.js clearSelectionMarks 가 부른다(그리드 grdClearAllActiveLines 와 같은 자리) — 표시 + 모델 둘 다. */
 export function cmpClearAllActiveCells(root) {
-  (root || document).querySelectorAll('.comparison-block').forEach(b => { b._cmpActiveCell = null; b._cmpSel = null; b._cmpAnchor = null; });
+  (root || document).querySelectorAll('.comparison-block').forEach(b => { b._cmpActiveCell = null; b._cmpSel = null; b._cmpAnchor = null; b._cmpBand = null; });
   (root || document).querySelectorAll('.cmp-cell-selected').forEach(el => el.classList.remove('cmp-cell-selected'));
 }
 /* 비교 블록 (x,y) → 「어느 ★행 칸인가」 {colIdx,rowIdx} · 헤더·카드 여백·캡션이면 null.
@@ -1184,6 +1189,68 @@ if (typeof document !== 'undefined') document.addEventListener('paste', (e) => {
 });
 window.cmpCopyRange = cmpCopyRange;   // editor.js _appCopy 가 부른다
 
+/* ══ M3/M4(0914 cmp-unify) — 칼럼·행 옮기기/지우기/칼럼 더하기 «쓰기 한 벌» · 손 = js/cmp-handles.js 머리띠 · 아래 ＋ ══════════════
+ * 이력 = push-after 한 번(패널 「+ 행 추가」·cmpAddRowAt 과 같은 규약) ⇒ ⌘Z 한 걸음. 옛 주소를 쥔 고른 칸·활성 칸/줄은 비운다.
+ * 강조 없음 = featured '-1'(getComparisonFeaturedIdx 가 -1 을 돌려준다 · Figma 내보내기 parseInt → -1 = 강조 칼럼 0 · 렌더러 isFeat 거짓). */
+const CMP_COLS_MIN = 2, CMP_COLS_MAX = 8;
+function _cmpAfterEdit(block, msg) {
+  cmpSetSelCells(block, []); cmpSetActiveCell(block, null); window.grdSetActiveLine?.(block, null);
+  renderComparison(block);
+  window.pushHistory?.(); window.scheduleAutoSave?.();
+  if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
+  if (msg) window.showToast?.(msg);
+}
+/** 칼럼 from 을 «삽입 자리» at(0..N) 으로 — 강조 칼럼 번호가 따라간다. */
+export function cmpMoveCol(block, from, at) {
+  const cols = getComparisonCols(block.dataset), N = cols.length;
+  if (!(from >= 0 && from < N) || at === from || at === from + 1) return false;
+  const f = getComparisonFeaturedIdx(block.dataset, N);
+  const [c] = cols.splice(from, 1); const to = at > from ? at - 1 : at; cols.splice(to, 0, c);
+  const order = [...Array(N).keys()]; order.splice(to, 0, order.splice(from, 1)[0]);
+  if (f >= 0) block.dataset.featured = String(order.indexOf(f));
+  setComparisonCols(block, cols);
+  _cmpAfterEdit(block);
+  return true;
+}
+/** 행 from 을 «삽입 자리» at 으로 — 모든 칼럼의 rows[r] 와 rowHeights 가 같이 간다. */
+export function cmpMoveRow(block, from, at) {
+  const cols = getComparisonCols(block.dataset), R = Math.min(...cols.map(c => (c.rows || []).length));
+  if (!(from >= 0 && from < R) || at === from || at === from + 1) return false;
+  const to = at > from ? at - 1 : at;
+  cols.forEach(c => { const [r] = c.rows.splice(from, 1); c.rows.splice(to, 0, r); });
+  setComparisonCols(block, cols);
+  const rh = cmpRowHeights(block.dataset);
+  if (rh.length) {
+    while (rh.length < R) rh.push(null);
+    const [h] = rh.splice(from, 1); rh.splice(to, 0, h ?? null);
+    while (rh.length && rh[rh.length - 1] == null) rh.pop();
+    block.dataset.rowHeights = JSON.stringify(rh);
+  }
+  _cmpAfterEdit(block);
+  return true;
+}
+export function cmpDelCol(block, i) {
+  const cols = getComparisonCols(block.dataset), N = cols.length;
+  if (N <= CMP_COLS_MIN) { window.showToast?.(`칼럼은 ${CMP_COLS_MIN}개 아래로 줄일 수 없어요`); return false; }
+  if (!(i >= 0 && i < N)) return false;
+  const f = getComparisonFeaturedIdx(block.dataset, N);
+  cols.splice(i, 1); setComparisonCols(block, cols);
+  block.dataset.featured = String(f === i ? -1 : (f > i ? f - 1 : f));
+  _cmpAfterEdit(block, f === i ? `칼럼 ${i + 1} 지움 — 강조 칼럼이라 강조 없음(패널 Featured 에서 다시 고르세요)` : `칼럼 ${i + 1} 지움`);
+  return true;
+}
+export function cmpDelRow(block, i) {
+  const cols = getComparisonCols(block.dataset), R = Math.min(...cols.map(c => (c.rows || []).length));
+  if (R <= 1) { window.showToast?.('마지막 행은 지울 수 없어요'); return false; }
+  if (!(i >= 0 && i < R)) return false;
+  cols.forEach(c => c.rows.splice(i, 1)); setComparisonCols(block, cols);
+  const rh = cmpRowHeights(block.dataset);
+  if (i < rh.length) { rh.splice(i, 1); while (rh.length && rh[rh.length - 1] == null) rh.pop(); block.dataset.rowHeights = JSON.stringify(rh); }
+  _cmpAfterEdit(block, `행 ${i + 1} 지움(모든 칼럼)`);
+  return true;
+}
+window.cmpMoveCol = cmpMoveCol; window.cmpMoveRow = cmpMoveRow; window.cmpDelCol = cmpDelCol; window.cmpDelRow = cmpDelRow;
+
 /* ══ t13C-10 캔버스 ＋ — 행 위(맨 앞)·아래(맨 끝)에 «전 칼럼» 한 행 ══════════════════════════════════
  * ★부품 = 그리드 ＋ 그대로(새 컴포넌트 0): 층 = gridPlusLayer()(#grd-plus-layer · #canvas 밖 ⇒ 저장·PNG·MCP 에 안 샌다 · E65) ·
  *   꼴 = `.ln-add-btn[data-grd-add="row"]`(css/editor-blocks.css 같은 규칙 · 로렐 1013t1B2 선례 — ⛔`.grd-add-btn` 은 문서 전체 개수를 세는 시험이 있다).
@@ -1273,6 +1340,7 @@ function cmpSyncPlus(block) {
 function cmpBindPlus(block) {
   if (!block || block._cmpPlusBound || typeof MutationObserver !== 'function') return;
   block._cmpPlusBound = true;
+  window.cmpBindBands?.(block);   // M3 — 머리띠(js/cmp-handles.js) 같은 생애
   new MutationObserver(() => cmpSyncPlus(block)).observe(block, { attributes: true, attributeFilter: ['class'] });
   cmpSyncPlus(block);
 }
