@@ -1,0 +1,121 @@
+{
+ "type": "table",
+ "id": "ID5",
+ "rows": [
+  {
+   "header": true,
+   "cells": [
+    {
+     "text": "가",
+     "align": "center",
+     "color": "#222222",
+     "weight": 600,
+     "fontSize": 28,
+     "colSpan": 2
+    },
+    {
+     "text": "",
+     "align": "center",
+     "color": null,
+     "weight": null,
+     "fontSize": null,
+     "_spanned": true
+    },
+    {
+     "text": "나",
+     "align": "center",
+     "color": "#222222",
+     "weight": 600,
+     "fontSize": 28,
+     "colSpan": 2
+    },
+    {
+     "text": "",
+     "align": "center",
+     "color": null,
+     "weight": null,
+     "fontSize": null,
+     "_spanned": true
+    }
+   ]
+  },
+  {
+   "header": false,
+   "cells": [
+    {
+     "text": "1",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "2",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "3",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "4",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    }
+   ]
+  },
+  {
+   "header": false,
+   "cells": [
+    {
+     "text": "5",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "6",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "7",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "8",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    }
+   ]
+  }
+ ],
+ "colCount": 4,
+ "rowCount": 3,
+ "showHeader": true,
+ "showVLines": true,
+ "showHLines": true,
+ "lineColor": "#cccccc",
+ "headerBg": "#f0f0f0",
+ "textColor": "#222222",
+ "cellAlign": "center",
+ "fontSize": 28,
+ "rowH": 0,
+ "height": 182
+}
