@@ -281,3 +281,19 @@ test('L6 패널 «칸 선» — 굵기·색 넣기 → 층 · ⌘Z 한 번에 �
   expect(await page.evaluate((host) => document.getElementById(host).querySelectorAll('.fg-lines i').length, s.host), '⌘Z = 선 0').toBe(0);
   expect(s.errs).toEqual([]);
 });
+
+test('L7 칸 테두리 — 간격 0 이면 맞닿은 변 «한 줄»(옛 그리드와 같은 자리) · 간격 있으면 칸마다 네 변', async ({ page }) => {
+  const s = await scene(page);
+  const r = await page.evaluate((host) => {
+    const h = document.getElementById(host); window.frameGridResize(h, 2, 2);
+    const sides = () => window.frameGridLineRects(h).filter(x => x.kind === 'box').map(x => x.sides.map(Number).join(''));
+    window.frameGridSetGap(h, 'col', 0); window.frameGridSetGap(h, 'row', 0); window.frameGridSetLines(h, { box: { w: 2, color: '#ff0000' } });
+    const g0 = sides();
+    window.frameGridSetGap(h, 'col', 16); window.frameGridSetGap(h, 'row', 16);
+    return { g0, g16: sides() };
+  }, s.host);
+  // 칸 순서 = (0,0)(0,1)(1,0)(1,1) · 변 순서 = 위·오른·아래·왼
+  expect(r.g0, '간격 0 — 위는 첫 행만 · 왼은 첫 열만').toEqual(['1111', '1110', '0111', '0110']);
+  expect(r.g16, '간격 16 — 칸마다 네 변').toEqual(['1111', '1111', '1111', '1111']);
+  expect(s.errs).toEqual([]);
+});

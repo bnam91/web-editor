@@ -151,7 +151,8 @@ export function frameGridLineRects(host) {
   }
   if (m.box) for (const k of g.cells) {
     const x = X[k.c], y = Y[k.r], w = X[k.c + k.cs - 1] + W[k.c + k.cs - 1] - x, h = Y[k.r + k.rs - 1] + H[k.r + k.rs - 1] - y;
-    out.push({ kind: 'box', x, y, w, h, bw: m.box.w, color: m.box.color, style: m.box.style, sides: [true, true, true, true] });
+    // 간격 0 인 축에선 맞닿은 변을 «한 줄»로 — 오른·아래는 늘 · 위·왼은 첫 행·첫 열만(옛 그리드와 같은 자리 · lines-parity 실측 261124)
+    out.push({ kind: 'box', x, y, w, h, bw: m.box.w, color: m.box.color, style: m.box.style, sides: [g.rowGap > 0 || k.r === 0, true, true, g.colGap > 0 || k.c === 0] });
   }
   if (m.outer) out.push({ kind: 'box', x: pl, y: pt, w: gw, h: gh, bw: m.outer.w, color: m.outer.color, style: m.outer.style, sides: m.outer.sides });
   return out;
