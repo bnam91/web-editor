@@ -1249,6 +1249,17 @@ export function cmpDelRow(block, i) {
   _cmpAfterEdit(block, `행 ${i + 1} 지움(모든 칼럼)`);
   return true;
 }
+/** M4 오른쪽 ＋ — 끝에 빈 칼럼(행 수 같음 · 색 = 렌더 기본 · 새 색값 0). 상한 8. */
+export function cmpAddCol(block) {
+  const cols = getComparisonCols(block.dataset);
+  if (cols.length >= CMP_COLS_MAX) return false;
+  const R = Math.max(1, ...cols.map(c => (c.rows || []).length));
+  cols.push({ title: '', bg: '', text: '', rows: cmpEmptyRows(R) });
+  setComparisonCols(block, cols);
+  _cmpAfterEdit(block);
+  return true;
+}
+window.cmpAddCol = cmpAddCol;
 window.cmpMoveCol = cmpMoveCol; window.cmpMoveRow = cmpMoveRow; window.cmpDelCol = cmpDelCol; window.cmpDelRow = cmpDelRow;
 
 /* ══ t13C-10 캔버스 ＋ — 행 위(맨 앞)·아래(맨 끝)에 «전 칼럼» 한 행 ══════════════════════════════════
@@ -1279,21 +1290,21 @@ function _cmpMakePlusBtn(block, where) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'ln-add-btn';
-  btn.dataset.grdAdd = 'row';
+  btn.dataset.grdAdd = where === 'col' ? 'col' : 'row';   // M4 — 오른쪽 ＋ = 칼럼
   btn.dataset.cmpAdd = where;
   if (block.id) btn.dataset.lnFor = block.id;
-  btn.title = where === 'top' ? '맨 위에 행 추가' : '맨 아래에 행 추가';
+  btn.title = where === 'col' ? '칼럼 추가(오른쪽 끝)' : where === 'top' ? '맨 위에 행 추가' : '맨 아래에 행 추가';
   btn.setAttribute('aria-label', btn.title);
   if (where === 'top') btn.style.transform = 'translate(-50%, -100%)';
   // ⛔캔버스 쪽 손(마키·선택 해제·더블클릭 편집)으로 새지 않게 — 그리드 ＋(_makeGridAddBtn)와 같은 세 겹
   btn.addEventListener('mousedown', e => { e.stopPropagation(); e.preventDefault(); });
   btn.addEventListener('dblclick', e => { e.stopPropagation(); e.preventDefault(); });
-  btn.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (btn.disabled) return; cmpAddRowAt(block, where); });
+  btn.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (btn.disabled) return; where === 'col' ? cmpAddCol(block) : cmpAddRowAt(block, where); });
   return btn;
 }
 function _cmpDropPlus(block) {
   const p = _cmpPlusBtns.get(block);
-  if (p) { p.top.remove(); p.bot.remove(); }
+  if (p) { p.top.remove(); p.bot.remove(); p.col?.remove(); }
   _cmpPlusBtns.delete(block);
 }
 function _cmpPlacePlus(block) {
@@ -1306,8 +1317,17 @@ function _cmpPlacePlus(block) {
   const x = ((br.left + br.right) / 2 - sr.left) / scale + 'px';
   const put = (b, y) => { const t = (y - sr.top) / scale + 'px'; if (b.style.left !== x) b.style.left = x; if (b.style.top !== t) b.style.top = t; };
   put(p.top, br.top); put(p.bot, br.bottom);
-  const full = getComparisonCols(block.dataset).some(c => (c.rows || []).length >= CMP_ROWS_MAX);
+  const cs = getComparisonCols(block.dataset);
+  const full = cs.some(c => (c.rows || []).length >= CMP_ROWS_MAX);
   for (const b of [p.top, p.bot]) if (b.disabled !== full) b.disabled = full;
+  if (p.col) {   // M4 — 블럭 오른쪽 끝 바깥 · 세로 가운데(그리드 열 ＋ 자리와 같은 꼴) · 8 이면 흐림
+    // 그리드 오른쪽 ＋ 와 같은 자리 식(grid-block.js _placeGridAddBtns · 변에서 6px 틈 = GRID_PLUS_EDGE_CLEAR)
+    const cx = (br.right + 6 + (p.col.offsetWidth * scale) / 2 - sr.left) / scale + 'px', cy = ((br.top + br.bottom) / 2 - sr.top) / scale + 'px';
+    if (p.col.style.left !== cx) p.col.style.left = cx;
+    if (p.col.style.top !== cy) p.col.style.top = cy;
+    const cfull = cs.length >= CMP_COLS_MAX;
+    if (p.col.disabled !== cfull) p.col.disabled = cfull;
+  }
 }
 let _cmpPlusRaf = 0;
 function _cmpStartPlusRaf() {
@@ -1327,10 +1347,10 @@ function cmpSyncPlus(block) {
   const L = gridPlusLayer();
   if (!L) return;
   let p = _cmpPlusBtns.get(block);
-  if (!p || !p.top.isConnected || !p.bot.isConnected) {
+  if (!p || !p.top.isConnected || !p.bot.isConnected || !p.col?.isConnected) {
     _cmpDropPlus(block);
-    p = { top: _cmpMakePlusBtn(block, 'top'), bot: _cmpMakePlusBtn(block, 'bottom') };
-    L.append(p.top, p.bot);
+    p = { top: _cmpMakePlusBtn(block, 'top'), bot: _cmpMakePlusBtn(block, 'bottom'), col: _cmpMakePlusBtn(block, 'col') };
+    L.append(p.top, p.bot, p.col);
     _cmpPlusBtns.set(block, p);
   }
   _cmpPlacePlus(block);
