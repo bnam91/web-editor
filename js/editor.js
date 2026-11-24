@@ -2255,6 +2255,7 @@ function _copyGridImgLineAsAsset() {
 let _keyCopyAt = 0, _keyPasteAt = 0;
 function _appCopy() {
   if (window.grdCopyRange?.()) return;   // ★t3-04 U2b — 칸 범위가 있을 때만 참(prop-grid.js)
+  if (window.cmpCopyRange?.()) return;   // 0.9.14 비교 M2 — 고른 비교 칸이 있을 때만 참(comparison-block.js · TSV)
   if (_copyGridImgLineAsAsset()) return;   // ★t13A-01 — 그림 줄 하나 = 에셋 클립 + 줄 클립
   if (window.grdCopySelectedLines?.()) return;
   copySelected();

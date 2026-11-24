@@ -1122,6 +1122,68 @@ window.cmpRowSetLines         = cmpRowSetLines;   // ★D2 — line-host 비교 
 window.cmpRowHeights          = cmpRowHeights;
 window.cmpFeatScale           = cmpFeatScale;   // ★1017t1c4 — 드래그가 강조 칼럼 높이를 되돌려 셈할 때 쓴다
 
+/* ══ M2(0914 cmp-unify) — 고른 칸 ⌘C/⌘V TSV · 표 S2/S3(table-cell-select.js tblCopyRange · paste) 꼴 ══════════════
+ * 저장 = 칼럼 우선(cols[c].rows[r]) ↔ TSV = 엑셀 행 우선(줄 = 비교 행 · 탭 = 칼럼) · 그림 칸 = 그 아래 글(row.text) ·
+ * 줄 칸(lines)은 글 거울(row.text)을 내보내고, 붙이면 줄을 걷고 글 한 덩이가 된다 · 칼럼 8·행 20 = 지금 칸 수 밖은 잘림+알림(늘리지 않음).
+ * shortcut: 엑셀 따옴표 칸(칸 안 줄바꿈 "a\nb")은 줄로 갈라 읽는다 — 표 S3 와 같은 한계 · 실제로 오면 RFC4180 식으로. */
+function _cmpSelBlock() {
+  const b = document.querySelector('#canvas .comparison-block.selected');
+  return b && b.isConnected && cmpGetSelCells(b).length && !b.classList.contains('editing') ? b : null;
+}
+function _cmpSelRect(block) {
+  const s = cmpGetSelCells(block);
+  const cs = s.map(a => a.colIdx), rs = s.map(a => a.rowIdx);
+  return { c0: Math.min(...cs), c1: Math.max(...cs), r0: Math.min(...rs), r1: Math.max(...rs) };
+}
+/** editor.js _appCopy 가 부른다 — 고른 칸이 있을 때만 참(없으면 옛 블럭 복사). 사각 안 안 고른 칸 = 빈 글. */
+export function cmpCopyRange() {
+  const block = _cmpSelBlock(); if (!block) return false;
+  const { c0, c1, r0, r1 } = _cmpSelRect(block);
+  const on = new Set(cmpGetSelCells(block).map(a => _cmpK(a.colIdx, a.rowIdx)));
+  const cols = getComparisonCols(block.dataset), lines = [];
+  for (let r = r0; r <= r1; r++) {
+    const row = [];
+    for (let c = c0; c <= c1; c++) row.push(on.has(_cmpK(c, r)) ? String(cols[c]?.rows?.[r]?.text ?? '').replace(/[\t\r\n]+/g, ' ').trim() : '');
+    lines.push(row.join('\t'));
+  }
+  const w = c1 - c0 + 1, h = r1 - r0 + 1, tsv = lines.join('\n');
+  window.claimInternalClipboard?.(tsv.replace(/[\t\n]/g, '') ? tsv : `고디터 비교 칸 ${w}×${h}`);
+  window.showToast?.(`비교 칸 ${w}×${h} 복사됨`);
+  return true;
+}
+if (typeof document !== 'undefined') document.addEventListener('paste', (e) => {
+  const a = document.activeElement;
+  if (a && (a.isContentEditable || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+  const block = _cmpSelBlock(); if (!block) return;
+  if ([...(e.clipboardData?.items || [])].some(it => it.type.startsWith('image/'))) return;
+  const text = e.clipboardData?.getData('text/plain') || '';
+  if (!/[\t\n\r]/.test(text)) return;
+  if (window.clipboardPrefersInternal?.(e) && window._internalClipboardText !== text) return;
+  e.preventDefault();
+  window._scratchJustHandledPaste = true;
+  setTimeout(() => { window._scratchJustHandledPaste = false; }, 100);
+  const rows = text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
+  const { c0, r0 } = _cmpSelRect(block);
+  const cols = getComparisonCols(block.dataset);
+  const NC = cols.length, NR = Math.min(...cols.map(c => (c.rows || []).length));
+  window.ensureHistoryCheckpoint?.();
+  let cut = 0; const done = [];
+  rows.forEach((line, i) => line.forEach((v, j) => {
+    const c = c0 + j, r = r0 + i, row = cols[c]?.rows?.[r];
+    if (c >= NC || r >= NR || !row) { cut++; return; }
+    if (row.lines) cmpRowSetLines(row, null);   // 줄 칸 = 글 한 덩이로
+    row.text = v; done.push({ colIdx: c, rowIdx: r });
+  }));
+  setComparisonCols(block, cols);
+  renderComparison(block);
+  if (done.length) cmpSetSelCells(block, done, done[0]);
+  window.pushHistory?.('비교 붙여넣기');
+  window.scheduleAutoSave?.();
+  window.showToast?.(`비교 칸 ${done.length}칸 붙임${cut ? ` — ${cut}칸 잘림(칼럼 ${NC}·행 ${NR} 밖 · 늘리지 않음)` : ''}`);
+  if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
+});
+window.cmpCopyRange = cmpCopyRange;   // editor.js _appCopy 가 부른다
+
 /* ══ t13C-10 캔버스 ＋ — 행 위(맨 앞)·아래(맨 끝)에 «전 칼럼» 한 행 ══════════════════════════════════
  * ★부품 = 그리드 ＋ 그대로(새 컴포넌트 0): 층 = gridPlusLayer()(#grd-plus-layer · #canvas 밖 ⇒ 저장·PNG·MCP 에 안 샌다 · E65) ·
  *   꼴 = `.ln-add-btn[data-grd-add="row"]`(css/editor-blocks.css 같은 규칙 · 로렐 1013t1B2 선례 — ⛔`.grd-add-btn` 은 문서 전체 개수를 세는 시험이 있다).
