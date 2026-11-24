@@ -911,18 +911,37 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   const ssChildren = document.createElement('div');
   ssChildren.className = 'layer-row-children';
 
-  appendFlowChildrenToLayer(ssEl, ssChildren, sec, appendRowFn, depth + 1);
+  /* P1.5 ⑵-b(현빈 261124 14:42 A) — 그리드 호스트·칸은 «접힌 채 시작 · 접힌 건 안 그림». 펼친 적 있거나(_layerGroupExpanded) 고른 것이
+     그 안에 있으면 지금처럼 다 그린다. 아니면 자식 줄을 만들지 않고 쉐브론으로 펼칠 때 그린다(S8 레이어 항목 708 → 1).
+     옛 그리드 블럭은 글자 줄이 레이어에 안 올라왔다 — 그 «가벼운 레이어»를 접힘으로 되찾는다. */
+  const _gridFold = (ssEl.dataset.layout === 'grid' || ssEl.dataset.gridCell === 'true')
+    && !(ssEl.id && window._layerGroupExpanded?.(ssEl.id))
+    && !(ssEl.querySelector('.selected') || (window._activeFrame && window._activeFrame !== ssEl && ssEl.contains(window._activeFrame)));
+  const _lazyKids = _gridFold && [...ssEl.children].some((k) => !k.matches('.fg-lines, .sec-bg-clip'));
+  if (!_gridFold) appendFlowChildrenToLayer(ssEl, ssChildren, sec, appendRowFn, depth + 1);   // 펼침 «기억»은 실제 고르기(highlightBlock → _revealGridAncestors)만 한다
 
   // shape-only frame이 아니고 자식이 있으면 chevron + group 구조로 반환
   // ★도형 래퍼는 «그냥 도형» — 자식 수와 무관하게 쉐브론 없는 단일 행(0918 A안, SSOT 직속 판정).
   //   (로드 정규화가 래퍼 안 침입 블록을 꺼내므로 여기서 숨겨지는 실제 자식은 없다)
   const isShapeOnly = _isShapeFrameEl(ssEl);
 
-  if (!isShapeOnly && ssChildren.children.length > 0) {
+  if (!isShapeOnly && (ssChildren.children.length > 0 || _lazyKids)) {
     const group = document.createElement('div');
     group.className = 'layer-row-group';
     group.dataset.type = 'frame';
     group._dragTarget = ssEl;
+    ssEl._layerGroup = group;
+    if (_lazyKids) {
+      group.classList.add('collapsed');
+      group._lazyFill = () => {   // 펼칠 때 한 번 — 그 자리의 자식 줄만 그린다(a11y 는 다시 그리기 꼬리와 같은 꼴)
+        appendFlowChildrenToLayer(ssEl, ssChildren, sec, appendRowFn, depth + 1);
+        ssChildren.querySelectorAll('.layer-item, .layer-row-header').forEach((row) => {
+          if (row.getAttribute('role')) return;
+          row.tabIndex = 0; row.setAttribute('role', 'button');
+          row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); } });
+        });
+      };
+    }
 
     const header = document.createElement('div');
     header.className = 'layer-row-header';
@@ -939,6 +958,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
     header.querySelector('.layer-chevron').addEventListener('click', e => {
       e.stopPropagation();
       group.classList.toggle('collapsed');
+      if (!group.classList.contains('collapsed') && group._lazyFill) { const f = group._lazyFill; group._lazyFill = null; f(); }   // P1.5 ⑵-b
     });
     header.setAttribute('draggable', 'true');
     header.addEventListener('click', e => {

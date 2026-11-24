@@ -11,6 +11,21 @@ import { makeIndents, layerIcons, addLayerRename, makeLayerBlockItem, makeLayerG
 const _seenRowGroupIds = new Set();
 const _expandedRowGroupIds = new Set();
 
+/* P1.5 ⑵-b — 그리드 호스트·칸 접힘(layer-panel-items.js makeLayerFrameItem)이 «펼친 적 있나»를 묻는 문. */
+window._layerGroupExpanded = (id) => _expandedRowGroupIds.has(id);
+/* 캔버스에서 그리드 칸 안 블럭을 고르면 그 칸까지 펼친다(Figma 꼴) — 안 그린 칸이면 그때 그린다. 그 블럭의 레이어 줄을 돌려준다. */
+function _revealGridAncestors(block) {
+  const chain = []; let f = block && block.parentElement && block.parentElement.closest('.frame-block');
+  while (f) { if (f.dataset.layout === 'grid' || f.dataset.gridCell === 'true') chain.unshift(f); f = f.parentElement && f.parentElement.closest('.frame-block'); }
+  for (const fr of chain) {
+    if (fr.id) { _expandedRowGroupIds.add(fr.id); _seenRowGroupIds.add(fr.id); }
+    const g = fr._layerGroup; if (!g || !g.isConnected) continue;
+    if (g._lazyFill) { const fn = g._lazyFill; g._lazyFill = null; fn(); }
+    g.classList.remove('collapsed');
+  }
+  return block && block._layerItem;
+}
+
 function _rowGroupKey(wrapper) {
   // 안정적인 식별자: _dragTarget.id 우선. 없으면 별도 키 생성 불가 → 매번 신규로 간주(=collapsed)
   return wrapper && wrapper._dragTarget && wrapper._dragTarget.id ? wrapper._dragTarget.id : null;
@@ -801,6 +816,7 @@ export function syncLayerActive(sec) {
 }
 
 export function highlightBlock(block, layerItem) {
+  if (block && block.closest && block.closest('[data-layout="grid"]')) layerItem = _revealGridAncestors(block) || layerItem;   // P1.5 ⑵-b 칸 자동 펼침
   document.querySelectorAll('.layer-item').forEach(i => { i.classList.remove('active'); i.style.background = ''; });
   document.querySelectorAll('.layer-row-header.active').forEach(h => h.classList.remove('active'));
   if (layerItem) {
