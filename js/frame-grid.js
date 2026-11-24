@@ -525,7 +525,17 @@ function _onAnyDown(e) {   // 머리띠 밖을 누르면 머리띠 고름을 푼
   document.querySelectorAll('#ss-handles-overlay .fg-band.fg-band-on').forEach((b) => b.classList.remove('fg-band-on'));
   if (h?.isConnected) { const ov = document.getElementById('ss-handles-overlay'); if (ov) frameGridHandlesPosition(ov, h); }
 }
-if (typeof window !== 'undefined') { window.addEventListener('keydown', _onBandKey, true); window.addEventListener('mousedown', _onAnyDown, true); }
+/* P2a L11 — 칸만 고르고 ⌘[ ⌘] = 무동작(칸 자리는 track·span · DOM 순서만 바뀌면 레이어·내보내기가 어긋난다).
+   editor.js moveSelectedBlocks 는 바이트 잠금(scratch-layer-order U0) · ⌘[ 갈래는 400자 창(W1)이라 여기 capture 로 먼저 먹는다. */
+function _onCellOrderKey(e) {
+  if (!(e.metaKey || e.ctrlKey) || (e.code !== 'BracketLeft' && e.code !== 'BracketRight')) return;
+  const tg = e.target;
+  if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+  const f = window._activeFrame;
+  if (!isFrameGridCell(f) || !f.classList.contains('selected') || f.querySelector('.selected')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}
+if (typeof window !== 'undefined') { window.addEventListener('keydown', _onCellOrderKey, true); window.addEventListener('keydown', _onBandKey, true); window.addEventListener('mousedown', _onAnyDown, true); }
 
 /* 경계 끌기 — 열: 이웃 두 열의 합을 지키며 나눔(모든 열을 «지금 px 비율»의 fr 로 다시 적어 다른 열은 안 움직인다)
  *            행: 그 행의 최소 높이(px) = 지금 높이 + 끈 만큼(옛 그리드 행 끌기와 같은 뜻).

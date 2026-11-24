@@ -168,7 +168,11 @@ test('M10 cleanupSection — 칸이 다 빈 그리드도 지우지 않는다', a
 test('L11 칸 고르고 ⌘[ ⌘](moveSelectedBlocks) — 칸 순서 무변', async ({ page }) => {
   const s = await scene(page);
   await pickOnly(page, s.c1);
-  const order = await page.evaluate(({ host }) => { window.moveSelectedBlocks('up'); window.moveSelectedBlocks('down'); window.moveSelectedBlocks('up'); return [...document.getElementById(host).children].map(k => k.id); }, s);
+  // 키 길(⌘[ ⌘]) — moveSelectedBlocks 는 바이트 잠금(U0)이라 막음은 frame-grid.js capture 에 있다
+  const order = await page.evaluate(({ host }) => {
+    for (const code of ['BracketLeft', 'BracketRight', 'BracketLeft']) document.dispatchEvent(new KeyboardEvent('keydown', { code, key: code === 'BracketLeft' ? '[' : ']', metaKey: true, bubbles: true, cancelable: true }));
+    return [...document.getElementById(host).children].map(k => k.id);
+  }, s);
   expect(order).toEqual([s.c0, s.c1]);
   expect(s.errs).toEqual([]);
 });
