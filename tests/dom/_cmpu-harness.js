@@ -12,7 +12,7 @@ const COLS = [
 ];
 
 async function setup(page, opts = {}) {
-  await page.setViewportSize({ width: 1700, height: 1200 });
+  await page.setViewportSize({ width: 1700, height: 2000 });   // 그림 행이 높아 아래 행이 1200 밖으로 나간다
   const errs = await bootApp(page);
   await page.evaluate(([cols, sec, featured]) => {
     const c = document.getElementById('canvas');
@@ -49,7 +49,10 @@ async function pickCell(page, c, r) {
 }
 async function clickCell(page, c, r, modifiers) {
   const p = await at(page, cellSel(c, r));
-  await page.mouse.click(p.cx, p.cy, modifiers ? { modifiers } : undefined);
+  // page.mouse.click 은 modifiers 를 안 받는다 — 키를 눌러 쥔 채 누른다
+  for (const k of modifiers || []) await page.keyboard.down(k);
+  await page.mouse.click(p.cx, p.cy);
+  for (const k of modifiers || []) await page.keyboard.up(k);
 }
 /* 표식이 붙은 칸 주소(정렬된 "c,r") */
 const marked = (page) => page.evaluate(() => [...document.querySelectorAll('#sB .comparison-block .cmp-row.ln-cell-selected, #sB .comparison-block .cmp-row.cmp-cell-selected')]
