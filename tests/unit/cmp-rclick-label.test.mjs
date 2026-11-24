@@ -12,4 +12,9 @@ test('L1 비교 우클릭 = «칸 그림 넣기» · «칸 그림 빼기» · �
   assert.strictEqual(label('bcm-cmp-text'), '칸 그림 빼기');
   assert.doesNotMatch(html, /이미지 칸으로|텍스트 칸으로/);
 });
-test('L2 [양성 짝] 표 우클릭과 같은 말', () => { assert.strictEqual(label('bcm-cell-img'), label('bcm-cmp-img')); });
+// L2 = 같은 갈래 안 짝(Cell 패널 말) — 표 #bcm-cell-img(T1) 와의 같음은 통합 사본에서만 잴 수 있다
+test('L2 Cell 패널과 같은 말(«그림 넣기» · «그림 빼기»)', () => {
+  const pc = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'js', 'props', 'prop-comparison.js'), 'utf8');
+  assert.match(pc, /'그림 넣기…'/); assert.match(pc, />그림 빼기</);
+  assert.ok(label('bcm-cmp-img').endsWith('그림 넣기') && label('bcm-cmp-text').endsWith('그림 빼기'));
+});
