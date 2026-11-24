@@ -74,8 +74,125 @@ export function applyFrameGrid(host) {
     cs.minWidth = '0px';
     cs.minHeight = FRAME_GRID_CELL_MIN_H + 'px';
   }
+  frameGridLinesSync(host);
   return host;
 }
+
+/* ══ P2 D4 칸 선 한 벌 — 호스트 data-grid-lines(JSON) 하나가 정본 · 화면은 «파생 층»(.fg-lines) 하나가 그린다 ══
+   모델 = { box:{w,color,style}            칸마다 네 변(옛 cellBorder*)
+           col:{on,w,color,inset,span}     열 사이 줄(on = true | 경계별 [bool] · span 'cell' = 행마다 끊고 들임 · 'through' = 이어서)
+           row:{…}                         행 사이 줄
+           outer:{sides:[t,r,b,l],w,color,style} }  그리드 바깥 선(옛 blockOutline 변별)
+   층은 저장·복사·HTML 에서 걷히고(section-serialize 임시 DOM 명부) 로드·⌘Z(rebindAll)·applyFrameGrid·크기 바뀜 때 다시 그린다.
+   ⛔«호스트 직속 = 칸뿐» 가드가 층을 볼 땐 isGridLinesLayer 하나로 거른다(자리마다 따로 쓰지 않는다). */
+export const isGridLinesLayer = (el) => !!(el && el.classList && el.classList.contains('fg-lines'));
+export function readFrameGridLines(host) {
+  let m = null; try { m = JSON.parse(host?.dataset?.gridLines || 'null'); } catch (_) {}
+  return m && typeof m === 'object' && !Array.isArray(m) ? m : null;
+}
+const _num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+const _col = (v, d) => (typeof v === 'string' && /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent)$/i.test(v.trim()) ? v.trim() : d);
+const _sty = (v) => (['solid', 'dashed', 'dotted'].includes(v) ? v : 'solid');
+function _normLines(m) {
+  if (!m || typeof m !== 'object') return null;
+  const out = {};
+  if (m.box && _num(m.box.w, 0, 20, 0) > 0) out.box = { w: _num(m.box.w, 0, 20, 1), color: _col(m.box.color, '#d1d5db'), style: _sty(m.box.style) };
+  for (const ax of ['col', 'row']) {
+    const a = m[ax]; if (!a) continue;
+    const on = Array.isArray(a.on) ? a.on.map(Boolean) : !!a.on;
+    if (!(Array.isArray(on) ? on.some(Boolean) : on) || !(_num(a.w, 0, 20, 0) > 0)) continue;
+    out[ax] = { on, w: _num(a.w, 0, 20, 1), color: _col(a.color, '#d1d5db'), inset: _num(a.inset, 0, 400, 0), span: a.span === 'through' ? 'through' : 'cell' };
+  }
+  if (m.outer && _num(m.outer.w, 0, 20, 0) > 0) {
+    const sd = Array.isArray(m.outer.sides) && m.outer.sides.length === 4 ? m.outer.sides.map(Boolean) : [true, true, true, true];
+    if (sd.some(Boolean)) out.outer = { sides: sd, w: _num(m.outer.w, 0, 20, 1), color: _col(m.outer.color, '#111827'), style: _sty(m.outer.style) };
+  }
+  return Object.keys(out).length ? out : null;
+}
+/** 칸 선 모델을 쓰고(정규화 · 비면 지움) 층을 다시 그린다. 반환 = 쓴 모델(null = 선 없음). */
+export function frameGridSetLines(host, m) {
+  if (!isFrameGridHost(host)) return null;
+  const n = _normLines(m);
+  if (n) host.dataset.gridLines = JSON.stringify(n); else delete host.dataset.gridLines;
+  frameGridLinesSync(host);
+  return n;
+}
+/* 층이 그릴 선 목록(호스트 안쪽 좌표 · 층 = padding 상자) — 그리기·Figma 내보내기가 같은 자를 쓴다. */
+export function frameGridLineRects(host) {
+  const m = readFrameGridLines(host); if (!m) return [];
+  const g = readFrameGrid(host), cs = getComputedStyle(host);
+  const px = (s) => String(s).split(/\s+/).map(parseFloat).filter(Number.isFinite);
+  const W = px(cs.gridTemplateColumns), H = px(cs.gridTemplateRows);
+  if (W.length !== g.cols.length || H.length !== g.rows.length) return [];
+  const pl = parseFloat(cs.paddingLeft) || 0, pt = parseFloat(cs.paddingTop) || 0;
+  const starts = (sz, gap, p) => { const a = []; let x = p; sz.forEach((s) => { a.push(x); x += s + gap; }); return a; };
+  const X = starts(W, g.colGap, pl), Y = starts(H, g.rowGap, pt);
+  const gw = X[X.length - 1] + W[W.length - 1] - pl, gh = Y[Y.length - 1] + H[H.length - 1] - pt;
+  const out = [];
+  const covered = (ax, i, t) => g.cells.some((k) => ax === 'col' ? (k.c <= i && k.c + k.cs - 1 > i && k.r <= t && t < k.r + k.rs) : (k.r <= i && k.r + k.rs - 1 > i && k.c <= t && t < k.c + k.cs));
+  for (const ax of ['col', 'row']) {
+    const a = m[ax]; if (!a) continue;
+    const S = ax === 'col' ? X : Y, Z = ax === 'col' ? W : H, gap = ax === 'col' ? g.colGap : g.rowGap;
+    const T = ax === 'col' ? Y : X, TZ = ax === 'col' ? H : W;
+    for (let i = 0; i < S.length - 1; i++) {
+      if (Array.isArray(a.on) ? !a.on[i] : !a.on) continue;
+      const mid = S[i] + Z[i] + gap / 2;
+      const segs = [];   // 덮이지 않은 이웃 track 들을 이어 붙인 [시작, 끝]
+      for (let t = 0; t < T.length; t++) {
+        if (covered(ax, i, t)) continue;
+        const s0 = T[t], s1 = T[t] + TZ[t];
+        if (a.span === 'through' && segs.length && segs[segs.length - 1].t === t - 1) { segs[segs.length - 1].e = s1; segs[segs.length - 1].t = t; } else segs.push({ s: s0, e: s1, t });
+      }
+      for (const sg of segs) {
+        const s = sg.s + a.inset, e = sg.e - a.inset; if (e - s <= 0) continue;
+        out.push(ax === 'col' ? { kind: 'rule', x: mid - a.w / 2, y: s, w: a.w, h: e - s, color: a.color } : { kind: 'rule', x: s, y: mid - a.w / 2, w: e - s, h: a.w, color: a.color });
+      }
+    }
+  }
+  if (m.box) for (const k of g.cells) {
+    const x = X[k.c], y = Y[k.r], w = X[k.c + k.cs - 1] + W[k.c + k.cs - 1] - x, h = Y[k.r + k.rs - 1] + H[k.r + k.rs - 1] - y;
+    out.push({ kind: 'box', x, y, w, h, bw: m.box.w, color: m.box.color, style: m.box.style, sides: [true, true, true, true] });
+  }
+  if (m.outer) out.push({ kind: 'box', x: pl, y: pt, w: gw, h: gh, bw: m.outer.w, color: m.outer.color, style: m.outer.style, sides: m.outer.sides });
+  return out;
+}
+const _ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((es) => { for (const e of es) { const h = isFrameGridHost(e.target) ? e.target : e.target.parentElement; if (isFrameGridHost(h)) _linesSoon(h); } }) : null;
+const _soon = new Set(); let _soonRaf = 0;
+function _linesSoon(h) { _soon.add(h); if (!_soonRaf) _soonRaf = requestAnimationFrame(() => { _soonRaf = 0; const a = [..._soon]; _soon.clear(); a.forEach((x) => x.isConnected && frameGridLinesSync(x, true)); }); }
+/** 층을 모델대로 «정확히 하나» 그린다(선 없으면 층 0). fromRo = 크기 바뀜에서 왔다(관찰 다시 안 건다). */
+export function frameGridLinesSync(host, fromRo) {
+  if (!isFrameGridHost(host)) return;
+  const layers = [...host.children].filter(isGridLinesLayer);
+  const rects = frameGridLineRects(host);
+  if (!readFrameGridLines(host)) { layers.forEach((l) => l.remove()); if (_ro) { _ro.unobserve(host); [...host.children].forEach((k) => _ro.unobserve(k)); } return; }
+  let L = layers[0]; layers.slice(1).forEach((l) => l.remove());
+  if (!L) { L = document.createElement('div'); L.className = 'fg-lines'; L.setAttribute('aria-hidden', 'true'); L.contentEditable = 'false'; host.appendChild(L); }
+  L.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;';
+  const html = rects.map((r) => r.kind === 'rule'
+    ? `<i style="position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background:${r.color};"></i>`
+    : `<i style="position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;box-sizing:border-box;border-style:${r.style};border-color:${r.color};border-width:${r.sides.map((s) => (s ? r.bw : 0) + 'px').join(' ')};"></i>`).join('');
+  if (L.innerHTML !== html) L.innerHTML = html;
+  if (_ro && !fromRo) { _ro.observe(host); g_cells(host).forEach((k) => _ro.observe(k)); }
+}
+const g_cells = (host) => [...host.children].filter(isFrameGridCell);
+/* 붙여넣기·템플릿·⌘D·MCP 등 «그리드가 새로 들어오는» 모든 입구 — 모델(data-grid-lines)은 실려 오고 층은 안 실려 온다(파생) ⇒ 들어온 호스트를 한 자리에서 다시 그린다 */
+if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+  const _mo = new MutationObserver((ms) => {
+    for (const m of ms) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1 || isGridLinesLayer(n)) continue;
+      if (n.matches?.('.frame-block[data-layout="grid"][data-grid-lines]')) frameGridLinesSync(n);
+      n.querySelectorAll?.('.frame-block[data-layout="grid"][data-grid-lines]').forEach((h) => frameGridLinesSync(h));
+    }
+  });
+  const _arm = () => { const c = document.getElementById('canvas'); if (c) _mo.observe(c, { childList: true, subtree: true }); };
+  if (document.getElementById('canvas')) _arm(); else document.addEventListener('DOMContentLoaded', _arm, { once: true });
+}
+/** 칸 선 층을 뺀 outerHTML — 복사 묶음용(층은 파생 · 붙인 뒤 위 관찰자가 다시 그린다). 층 없으면 그대로. */
+export function frameGridHtmlSansLines(el) {
+  if (!el.querySelector('.fg-lines')) return el.outerHTML;
+  const c = el.cloneNode(true); c.querySelectorAll('.fg-lines').forEach((x) => { if (isGridLinesLayer(x)) x.remove(); }); return c.outerHTML;
+}
+export function frameGridLinesSyncAll(root) { (root || document).querySelectorAll('.frame-block[data-layout="grid"]').forEach((h) => { if (h.dataset.gridLines || h.querySelector(':scope > .fg-lines')) frameGridLinesSync(h); }); }
 
 /** 합친 칸 목록을 검사해 «쓸 수 있는 것만» 돌려준다 — 범위 밖은 자르고, 1×1·겹침은 버린다(옛 gridMerges 와 같은 규칙). */
 function _cleanMerges(merges, R, C) {
@@ -667,5 +784,5 @@ export function addFrameGrid(opts = {}) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo });
+  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }

@@ -383,6 +383,25 @@ function _renderAutoPanel(ss) {
   /* 그리드 호스트(frame-grid.js) — Layout 절의 자유/스택 바꾸기 대신 «열·행 수 + 열/행 간격»(P2 ② · D6 «같은 패널»: 옛 그리드 칸 수·간격).
      자유/스택 바꾸기는 호스트를 깨므로 안 보인다. 정렬 3×2 는 «모든 칸»에 건다(D3 · 아래 _setAlign). */
   const _gm = ss.dataset.layout === 'grid' ? (window.readFrameGrid?.(ss) || null) : null;
+  /* P2 D4 칸 선 한 벌(호스트 data-grid-lines) — 칸 테두리 · 열/행 사이 줄 · 바깥 선. 굵기 0 = 끔.
+     shortcut: 줄은 «모든 경계» 한 벌만 — 경계별 켬(on[])은 API(frameGridSetLines)로만, 패널 경계별 단추가 필요해지면 그때. */
+  const _glHtml = (m) => {
+    const row = (k, label, a, extra) => `
+      <div class="prop-row" style="gap:4px;flex-wrap:wrap;">
+        <span class="prop-label">${label}</span>
+        <input type="number" class="prop-number" id="ss-gl-${k}-w" min="0" max="20" value="${a?.w || 0}" title="${label} 굵기(px · 0 = 끔)" style="width:44px;">
+        <input type="text" class="prop-input" id="ss-gl-${k}-color" value="${a?.color || ''}" placeholder="#d1d5db" title="${label} 색" style="width:72px;font-size:11px;height:24px;">
+        ${extra}
+      </div>`;
+    const sty = (k, v) => `<select class="prop-select" id="ss-gl-${k}-style" title="종류" style="height:24px;font-size:11px;">${['solid', 'dashed', 'dotted'].map(o => `<option value="${o}"${(v || 'solid') === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+    const rule = (k, a) => `<input type="number" class="prop-number" id="ss-gl-${k}-inset" min="0" max="400" value="${a?.inset || 0}" title="들임(px)" style="width:44px;"><select class="prop-select" id="ss-gl-${k}-span" title="이어짐" style="height:24px;font-size:11px;"><option value="cell"${a?.span !== 'through' ? ' selected' : ''}>칸마다</option><option value="through"${a?.span === 'through' ? ' selected' : ''}>이어서</option></select>`;
+    const sd = m.outer?.sides || [true, true, true, true];
+    return `<div class="prop-sub-label" style="margin-top:6px;font-size:11px;color:#9ca3af;">칸 선</div>`
+      + row('box', '칸 테두리', m.box, sty('box', m.box?.style))
+      + row('col', '열 사이', m.col, rule('col', m.col))
+      + row('row', '행 사이', m.row, rule('row', m.row))
+      + row('outer', '바깥 선', m.outer, sty('outer', m.outer?.style) + ['위', '오른', '아래', '왼'].map((t, i) => `<label style="font-size:11px;display:inline-flex;align-items:center;gap:2px;"><input type="checkbox" id="ss-gl-outer-s${i}"${sd[i] ? ' checked' : ''}>${t}</label>`).join(''));
+  };
   const _gridHostHtml = _gm ? `
       <div class="prop-row" style="gap:6px;">
         <span class="prop-label">열</span><input type="number" class="prop-number" id="ss-grid-cols" min="1" max="8" value="${_gm.cols.length}" title="열 수(1~8)">
@@ -395,7 +414,7 @@ function _renderAutoPanel(ss) {
       </div>
       <div class="prop-row" style="gap:4px;flex-wrap:wrap;">
         <span class="prop-label">행 높이</span>${_gm.rows.map((t, r) => `<input type="number" class="prop-number" id="ss-grid-rowh-${r}" min="0" max="3000" placeholder="auto" title="${r + 1}행 최소 높이(px · 비우면 auto)" value="${t === 'auto' ? '' : parseFloat(t)}" style="width:52px;">`).join('')}
-      </div>` : '';
+      </div>${_glHtml(window.readFrameGridLines?.(ss) || {})}` : '';
   /* 그리드 칸 — Layout 절의 자유/스택 바꾸기(칸을 깨는 것) 대신 «칸 머리»(자리·span) + 합치기/풀기(옛 그리드 우클릭 합치기 · 대조표 C·F · P2 B2) */
   const _gcell = ss.dataset.gridCell === 'true' && ss.parentElement?.dataset?.layout === 'grid' ? { r: +ss.dataset.gr || 0, c: +ss.dataset.gc || 0, rs: +ss.dataset.grs || 1, cs: +ss.dataset.gcs || 1, g: window.readFrameGrid?.(ss.parentElement) } : null;
   const _gcellHtml = _gcell ? `
@@ -849,6 +868,17 @@ function _renderAutoPanel(ss) {
   /* 그리드 호스트 — 열·행 수 · 간격(바꾸기 «전» 체크포인트 + «뒤» 표본 = 패널 push-after 규약 · ⌘Z 한 번 = 한 바꿈) */
   if (_gm) {
     const _commit = (label, fn) => { window.ensureHistoryCheckpoint?.(label + ' 전'); fn(); window.pushHistory?.(label); };
+    const _glRead = () => {
+      const v = (id) => document.getElementById(id)?.value ?? '';
+      const old = window.readFrameGridLines?.(ss) || {};
+      const m = {
+        box: { w: +v('ss-gl-box-w') || 0, color: v('ss-gl-box-color') || undefined, style: v('ss-gl-box-style') },
+        outer: { w: +v('ss-gl-outer-w') || 0, color: v('ss-gl-outer-color') || undefined, style: v('ss-gl-outer-style'), sides: [0, 1, 2, 3].map(i => !!document.getElementById(`ss-gl-outer-s${i}`)?.checked) },
+      };
+      for (const ax of ['col', 'row']) m[ax] = { on: Array.isArray(old[ax]?.on) ? old[ax].on : true, w: +v(`ss-gl-${ax}-w`) || 0, color: v(`ss-gl-${ax}-color`) || undefined, inset: +v(`ss-gl-${ax}-inset`) || 0, span: v(`ss-gl-${ax}-span`) };
+      return m;
+    };
+    document.querySelectorAll('[id^="ss-gl-"]').forEach(el => el.addEventListener('change', () => _commit('그리드 칸 선', () => window.frameGridSetLines?.(ss, _glRead()))));
     const _resize = (C, R) => _commit('그리드 칸 수', () => {
       const r = window.frameGridResize?.(ss, C, R);
       if (r && r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);

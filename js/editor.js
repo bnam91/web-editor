@@ -1633,9 +1633,11 @@ function _deletePickedFrames() {
 window._leafSelFrames = _leafSelFrames;
 window._deletePickedFrames = _deletePickedFrames;
 
+/* 그리드 칸 선 층(frame-grid.js · P2 D4)은 파생이라 복사에 안 싣는다 — 붙인 뒤 모델(data-grid-lines)에서 다시 그린다 */
+const _htmlSansGridLines = (f) => (window.frameGridHtmlSansLines ? window.frameGridHtmlSansLines(f) : f.outerHTML);
 function _frameItem(f) {
   const r = f.getBoundingClientRect(), k = (r.width / (f.offsetWidth || 1)) || 1;   // 묶음 상대 배치는 부모가 달라도 재야 해서 화면 값 ÷ 배율
-  return { html: f.outerHTML, srcId: f.id, parentId: f.parentElement.id || null, secId: f.closest('.section-block')?.id || null,
+  return { html: _htmlSansGridLines(f), srcId: f.id, parentId: f.parentElement.id || null, secId: f.closest('.section-block')?.id || null,
     absAt: f.style.position === 'absolute' ? [parseInt(f.style.left) || 0, parseInt(f.style.top) || 0] : null, at: [r.left / k, r.top / k] };
 }
 
@@ -1706,7 +1708,7 @@ function copySelected() {
       if (!seen.has(ref)) {
         seen.add(ref);
         const banner = ref.closest?.('.frame-block[data-banner-preset]');
-        items.push({ html: ref.outerHTML, sourceBannerId: banner?.id || null });
+        items.push({ html: _htmlSansGridLines(ref), sourceBannerId: banner?.id || null });
       }
     });
     clipboard = { type: 'multi-block', items };
@@ -1725,7 +1727,7 @@ function copySelected() {
     const ss = selShape.closest('.frame-block');
     const rowEl = ss?.closest('.row') || ss || selShape;
     const banner = rowEl.closest?.('.frame-block[data-banner-preset]');
-    clipboard = { type: 'block', html: rowEl.outerHTML, sourceBannerId: banner?.id || null };
+    clipboard = { type: 'block', html: _htmlSansGridLines(rowEl), sourceBannerId: banner?.id || null };
   } else if (selNormal) {
     // free-layout 프레임 내 블록: absolute 래퍼(text-frame) 또는 자신(absolute)을 복사해
     // 좌표·절대배치를 보존(안 그러면 붙여넣기 시 일반 플로우로 들어가 스택됨).
@@ -1768,7 +1770,7 @@ function copySelected() {
       : _flowTf ? _flowTf
       : ((_row1 && _isRowFullySelected(_row1, ALL_TYPES_SEL)) ? _row1 : selNormal);
     const banner = target.closest?.('.frame-block[data-banner-preset]');
-    clipboard = { type: 'block', html: target.outerHTML, sourceBannerId: banner?.id || null };
+    clipboard = { type: 'block', html: _htmlSansGridLines(target), sourceBannerId: banner?.id || null };
   } else if (selSS && (selSS.dataset.sldCell === '1' || selSS.dataset.gridCell === 'true')) {   // + 그리드 칸(P2a H7 — 칸을 담으면 .row 째 = 그리드 통째)
     /* SLIDE-CELL-AS-FRAME-01 적대 리뷰 [높음1] — 칸을 고른 ⌘C/⌘X/⌘D 가 아래 갈래로 «슬라이드 줄 통째»를 담았다 ⇒ 칸은 복사 단위가 아니다(트랙 밖에 칸을 붙일 자리가 없다) · 클립보드 무변 */
     window.showToast?.('칸은 복사할 수 없어요 — 칸 안 블럭을 고르세요');
@@ -1776,9 +1778,9 @@ function copySelected() {
   } else if (selSS) {
     // 서브섹션은 row > col > frame-block 구조이므로 row 단위로 복사
     const rowEl = selSS.closest('.row') || selSS;
-    clipboard = { type: 'block', html: rowEl.outerHTML, srcId: selSS.id };   // 1109t1C1 — 제 프레임을 고른 채 ⌘V 는 «안»이 아니라 다음 자리(_pasteTarget)
+    clipboard = { type: 'block', html: _htmlSansGridLines(rowEl), srcId: selSS.id };   // 1109t1C1 — 제 프레임을 고른 채 ⌘V 는 «안»이 아니라 다음 자리(_pasteTarget)
   } else if (selRow) {
-    clipboard = { type: 'block', html: selRow.outerHTML };
+    clipboard = { type: 'block', html: _htmlSansGridLines(selRow) };
   } else if (selSection) {
     /* ★T-031 — 원본 outerHTML 을 그대로 복사하면 video-pending(트림 확정 전 영상)의
      *   원본 data URL 이 세척 없이 클립보드 객체에 «한 벌 더» 남는다(T-012 는 저장·undo

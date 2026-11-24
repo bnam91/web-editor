@@ -1551,7 +1551,17 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       const _cells = (h) => [...h.children].filter((k) => k.dataset && k.dataset.gridCell === 'true');
       const _cellKids = (k) => [...k.children].filter((c) => !c.classList.contains('drop-indicator'));
       const out = node(fb, _cells);
-      out.children.forEach((c) => { c.block.noClip = true; });   // ③d — 칸 프레임 자르기 끔: 앱은 칸이 내용만큼 자라 글을 안 자른다(행 track auto/최소 px) · Figma 칸은 고정 크기라 켜 두면 앱과 다르다(미카사 재실기 2)
+      out.children.forEach((c) => { c.block.noClip = true; });
+      /* P2 D4 칸 선 — Figma 엔 그리드 선이 없다 ⇒ 선 하나 = 칠한 사각형 프레임 노드(PLAN ②-4) · 자는 화면 층과 같은 frameGridLineRects.
+         shortcut: 점선·파선도 실선 사각형으로 나간다 — Figma 점선이 필요해지면 렌더러에 stroke 선 노드를 더할 때. */
+      const _rect = (x, y, w, h, color) => (w > 0 && h > 0 ? { x, y, w, block: { type: 'frame', id: '', name: 'grid-line', width: w, height: h, bg: color, radius: 0, free: true, children: [] } } : null);
+      const _L = live(fb);
+      (_L && window.frameGridLineRects ? window.frameGridLineRects(_L) : []).forEach((r) => {
+        const rs = r.kind === 'rule' ? [_rect(r.x, r.y, r.w, r.h, r.color)]
+          : [r.sides[0] && _rect(r.x, r.y, r.w, r.bw, r.color), r.sides[1] && _rect(r.x + r.w - r.bw, r.y, r.bw, r.h, r.color),
+             r.sides[2] && _rect(r.x, r.y + r.h - r.bw, r.w, r.bw, r.color), r.sides[3] && _rect(r.x, r.y, r.bw, r.h, r.color)];
+        rs.filter(Boolean).forEach((n) => out.children.push(n));
+      });   // ③d — 칸 프레임 자르기 끔: 앱은 칸이 내용만큼 자라 글을 안 자른다(행 track auto/최소 px) · Figma 칸은 고정 크기라 켜 두면 앱과 다르다(미카사 재실기 2)
       return out;
     }
     function _frameBlock(fb) {

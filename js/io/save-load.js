@@ -2018,6 +2018,7 @@ function rebindAll(opts = {}) {
      ⛔import 하지 않는다(★이 파일은 ★io 층) — ★`window.X?.()` 관용구.
      ★재는 자 = `tests/dom/text-ft-handles-u3.dom.spec.js` ★H7 */
   window.watchAllFx?.(canvasEl || document);
+  window.frameGridLinesSyncAll?.(canvasEl || document);   // 그리드 칸 선 층(frame-grid.js · P2 D4) — 저장본엔 층이 없다(파생) ⇒ 로드·⌘Z 마다 다시 그린다
 }
 
 const LAST_COMMIT_KEY = 'goya-last-commit';
