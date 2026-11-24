@@ -102,6 +102,25 @@
     window._tblSel = { tbody, anchorCell: aCell, rect };
   }
 
+  function toggleCell(tbody, cell) {
+    const st = window._tblSel;
+    if (!st || st.tbody !== tbody) clearMarks();
+    cell.classList.toggle('cell-selected');
+    const sel = [...tbody.querySelectorAll('td.cell-selected')];
+    if (!sel.length) { window._tblSel = null; return; }
+    const grid = buildGrid(bodyTrs(tbody));
+    let r0 = Infinity, c0 = Infinity, r1 = -1, c1 = -1, area = 0;
+    for (const td of sel) {
+      const p = findCellPos(grid, td); if (!p) continue;
+      const { rs, cs } = spanOf(td);
+      r0 = Math.min(r0, p.r); c0 = Math.min(c0, p.c); r1 = Math.max(r1, p.r + rs - 1); c1 = Math.max(c1, p.c + cs - 1); area += rs * cs;
+    }
+    const full = area === (r1 - r0 + 1) * (c1 - c0 + 1);
+    window._tblSel = { tbody, anchorCell: cell.classList.contains('cell-selected') ? cell : sel[sel.length - 1], rect: full ? { r0, c0, r1, c1 } : null };
+  }
+  // 고르기가 바뀌면 패널을 다시 그린다(칸 있으면 칸 패널 · prop-table.js 가 가른다)
+  function notify(block) { if (block.classList.contains('selected')) window.showTableProperties?.(block); }
+
   // ── S2(0.9.14 테이블 리팩터) — 칸 범위 ⌘C → OS 글자 TSV ─────────────────
   //   그리드 _grdRangeClipText(prop-grid.js)와 같은 자: 칸 글 innerText · 칸 안 탭/줄바꿈 → 공백 · 병합은 앵커에만 ·
   //   placeholder · 그림 행 = 빈 글 · 모두 비면 «고디터 표 칸 w×h». 범위 없으면 false(블럭 복사 그대로 · editor.js _appCopy).
@@ -354,6 +373,16 @@
     const tbody = cell.closest('tbody');
     if (!tbody) return;
 
+    // 3단계(시안 v3) — ⌘클릭 = 한 칸 더하기/빼기. 고른 칸이 사각을 꽉 채우면 rect 를 둔다(⌘C·⌘V 가 씀) · 아니면 null(⌘M 은 표식으로 판정).
+    if (e.metaKey || e.ctrlKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleCell(tbody, cell);
+      armClickSwallow();
+      notify(block);
+      return;
+    }
+
     if (e.shiftKey) {
       const st = window._tblSel;
       const anchor = (st && st.tbody === tbody && st.anchorCell && tbody.contains(st.anchorCell))
@@ -362,6 +391,7 @@
       e.stopPropagation();
       applyRect(tbody, anchor, cell);
       armClickSwallow();
+      notify(block);
       return;
     }
 
@@ -388,7 +418,9 @@
       restoreAncestorDrag();
       // 드래그로 셀을 선택한 경우 직후 click을 삼켜 block-drag click(→deselectAll)이
       // 방금 만든 셀 선택을 지우지 못하게 한다. 순수 클릭(미시작)은 일반 흐름 유지.
-      if (started) armClickSwallow();
+      if (!started) applyRect(tbody, cell, cell);   // 3단계 — 맨 클릭 = 그 칸 하나
+      armClickSwallow();
+      notify(block);
     };
     document.addEventListener('mousemove', onMove, true);
     document.addEventListener('mouseup', onUp, true);
