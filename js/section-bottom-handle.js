@@ -188,13 +188,21 @@
     if (!sec || sec.classList.contains('section-bottom-dragging')) return;
     const h = sec.querySelector(':scope > .' + CLS);
     if (!h) return;
-    h.classList.toggle(PASS_CLS, onGrip(sec, ev));   // ★142 — 손잡이 위에선 띠가 누름을 안 가져간다(스티커 밖 띠는 그대로 끈다)
+    /* P1.5 ㉠ — 읽기를 모두 먼저(쓰기 뒤 읽기 = 강제 재계산) · 블럭 전수 재기는 띠 근처에서만(가운데 움직임은 손 0 · 인텔 S8 59ms).
+       ⛔rAF 로 미루지 않는다 — 움직인 «바로 뒤» 누름이 비킨 자리를 봐야 한다(Y1·Y2). */
+    const grip = onGrip(sec, ev);
     const r = sec.getBoundingClientRect();
     const band = 10 * (r.width / (sec.offsetWidth || 1) || 1);
-    const reaches = (t) => t.getBoundingClientRect().bottom > r.bottom - band && !window.sectionPin?.isFullyHidden(t, sec);   // ⑦ 핀에 완전히 숨은 블럭은 띠에 안 닿는다
-    h.classList.toggle(OUT_CLS, [...sec.querySelectorAll('.text-block, .sticker-block')].some(reaches)
-      || (roomBelow(sec, r, band) && [...sec.querySelectorAll('.frame-block')].some(reaches)));
+    let out = h.classList.contains(OUT_CLS);
+    if (ev.clientY > r.bottom - band - SBH_NEAR_PX) {   // shortcut: 바닥에서 먼 동안 글자가 바뀌면 sbh-out 은 다음에 바닥 근처로 올 때 고친다
+      const reaches = (t) => t.getBoundingClientRect().bottom > r.bottom - band && !window.sectionPin?.isFullyHidden(t, sec);   // ⑦ 핀에 완전히 숨은 블럭은 띠에 안 닿는다
+      out = [...sec.querySelectorAll('.text-block, .sticker-block')].some(reaches)
+        || (roomBelow(sec, r, band) && [...sec.querySelectorAll('.frame-block')].some(reaches));
+    }
+    h.classList.toggle(PASS_CLS, grip);   // ★142 — 손잡이 위에선 띠가 누름을 안 가져간다(스티커 밖 띠는 그대로 끈다)
+    h.classList.toggle(OUT_CLS, out);
   }, true);
+  const SBH_NEAR_PX = 48;   // 띠 위로 이만큼(화면 px) 안에 들어와야 비키기를 다시 잰다 — 띠에 닿기 전 몇 번의 움직임 몫
   /* 337 — 끌기 중에는 띠가 놓는 자리를 먹지 않게 비킨다(그 자리에서 dragover 가 inner 로 안 가 drop 이 안 났다).
      행·블럭 dragstart 가 stopPropagation 하니 capture 로 받는다. 원본이 놓는 중 사라지면 dragend 가 안 오고,
      dragstart 가 취소되면 끌기가 없으니 drop·포인터로도 푼다. */
