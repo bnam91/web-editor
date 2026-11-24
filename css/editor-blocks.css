@@ -1370,6 +1370,9 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .table-block .tb-table td[style*="--tc-fg"] { color: var(--tc-fg) !important; }
 .table-block .tb-table td[style*="--tc-bg"] { background-color: var(--tc-bg) !important; }
 .table-block .tb-table td[style*="--tc-bd"] { border: var(--tc-bd) solid var(--tbl-line-color, #ccc) !important; }
+/* 0.9.14 표 S6 — 칸 그림(js/table-cell-img.js) · 원형 · 고른 칸에선 끌기 = 위치 */
+.table-block .tb-table td[data-cell-img] > .tbl-img-cell.tbl-img-round { border-radius: 50%; }
+.table-block.selected .tb-table td.cell-selected > .tbl-img-cell { cursor: move; }
 .tb-table {
   width: 100%;
   border-collapse: collapse;

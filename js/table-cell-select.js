@@ -205,7 +205,7 @@
         if (!s || !s.isAnchor || s.cell.closest('tr')?.dataset.rowImg === 'true') continue;
         const v = rows[i][j] ?? '';
         if (v === '' && s.cell.dataset.isPlaceholder === 'true') continue;   // 빈 글로 안내 글(placeholder)을 지우지 않는다
-        s.cell.textContent = v;
+        if (window.tblSetCellText) window.tblSetCellText(s.cell, v); else s.cell.textContent = v;   // S6 — 칸 그림은 남긴다
         delete s.cell.dataset.isPlaceholder;
       }
     }
@@ -261,7 +261,7 @@
     if (rspan > 1) tlCell.setAttribute('rowspan', String(rspan)); else tlCell.removeAttribute('rowspan');
     if (cspan > 1) tlCell.setAttribute('colspan', String(cspan)); else tlCell.removeAttribute('colspan');
     const merged = texts.join(' ');
-    if (merged !== (tlCell.textContent || '').trim()) tlCell.textContent = merged;
+    if (merged !== (tlCell.textContent || '').trim()) { if (window.tblSetCellText) window.tblSetCellText(tlCell, merged); else tlCell.textContent = merged; }
 
     clearMarks();
     tlCell.classList.add('cell-selected');
@@ -369,6 +369,9 @@
     // → 실제로 드래그가 일어났을 때만 그 click 1회를 삼켜 부분선택을 보존한다.
     //   (순수 클릭=캐럿 이동은 삼키지 않아 기존 동작 그대로.)
     if (cell.getAttribute('contenteditable') === 'true') { swallowClickIfDragged(e); return; }
+    // S6 — 이미 골라진 칸의 그림 위 = 그림 편집(끌기 위치 · 아래 변 높이 · table-cell-img.js)
+    if (!e.shiftKey && !e.metaKey && !e.ctrlKey && cell.classList.contains('cell-selected') && e.target.closest('.tbl-img-cell') && cell.dataset.cellImg === 'true'
+        && window.tblCellImgGesture?.(e, cell)) return;
     if (document.activeElement && document.activeElement.isContentEditable) return;
     const tbody = cell.closest('tbody');
     if (!tbody) return;
