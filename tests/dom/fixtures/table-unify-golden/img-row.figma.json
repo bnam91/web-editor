@@ -83,6 +83,11 @@
  "rowCount": 4,
  "showHeader": true,
  "showVLines": true,
+ "outer": {
+  "x": false,
+  "y": true,
+  "width": 1
+ },
  "showHLines": true,
  "lineColor": "#cccccc",
  "headerBg": "#f0f0f0",
