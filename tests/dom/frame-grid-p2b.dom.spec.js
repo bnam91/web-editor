@@ -78,3 +78,25 @@ test('B3 ⇧ 없는 클릭이면 고른 칸이 풀린다 · 저장본에 «고�
   expect(await picked(page, s.host), '⇧ 없는 클릭 = 풀림').toEqual([]);
   expect(s.errs).toEqual([]);
 });
+
+/* ⑷ 칸 배경 이미지 «실제로 넣기» — 대조표 C 의 «배경 이미지 단추»는 있음만 쟀다(parity). 진짜 파일 입력(setInputFiles)으로 넣는다. */
+const PNG_1PX = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+test('B4 칸 배경 이미지 — 파일 넣기 = 그 칸에만 그림 · 칸 자리·크기 무변 · 저장본에 실림 · ⌘Z 로 걷힘', async ({ page }) => {
+  const s = await scene(page);
+  await pickOnly(page, s.c1);
+  const geo = () => page.evaluate((ids) => ids.map(id => { const k = document.getElementById(id); return [k.parentElement?.dataset.layout, k.style.gridColumn, k.offsetWidth, k.offsetHeight].join('|'); }), [s.c0, s.c1, s.c2]);
+  const g0 = await geo();
+  await page.evaluate(() => window.ensureHistoryCheckpoint?.('시험 기준'));
+  await page.setInputFiles('#ss-bg-img-input', { name: 'p.png', mimeType: 'image/png', buffer: PNG_1PX });
+  await page.waitForFunction((c1) => !!document.getElementById(c1).dataset.bgImg, s.c1);
+  const r = await page.evaluate(({ c0, c1, c2 }) => ({
+    img: getComputedStyle(document.getElementById(c1)).backgroundImage.startsWith('url('),
+    others: [c0, c2].map(id => getComputedStyle(document.getElementById(id)).backgroundImage),
+    saved: (window.getSerializedCanvas?.() || '').includes('data-bg-img'),
+  }), s);
+  expect(r).toEqual({ img: true, others: ['none', 'none'], saved: true });
+  expect(await geo(), '칸 자리·크기 무변(그리드 그대로)').toEqual(g0);
+  await page.evaluate(() => window.undo());
+  expect(await page.evaluate((c1) => { const k = document.getElementById(c1); return [!!k?.dataset.bgImg, k && getComputedStyle(k).backgroundImage]; }, s.c1), '⌘Z = 그림 걷힘').toEqual([false, 'none']);
+  expect(s.errs).toEqual([]);
+});
