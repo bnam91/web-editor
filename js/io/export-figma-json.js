@@ -726,27 +726,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       // #5-b: 논리 그리드 «평면화 복원» — rowspan/colspan을 풀어 모든 행의 열수를 논리 colCount로 정합.
       //   앵커 셀에 내용, 가려진(spanned) 위치는 빈 셀로 채워 «열 밀림 0».
       //   병합 없는 표는 각 셀이 물리 위치=논리 위치 → 기존과 동일 결과(회귀 0).
-      const _buildGrid = (trs) => {
-        const g = [];
-        trs.forEach((tr, r) => {
-          g[r] = g[r] || [];
-          let c = 0, phys = 0;
-          [...tr.children].forEach(cell => {
-            if (cell.tagName !== 'TD' && cell.tagName !== 'TH') return;
-            while (g[r][c] !== undefined) c++;
-            const rs = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
-            const cs = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
-            for (let dr = 0; dr < rs; dr++) for (let dc = 0; dc < cs; dc++) {
-              g[r + dr] = g[r + dr] || [];
-              g[r + dr][c + dc] = { cell, isAnchor: dr === 0 && dc === 0, phys, rs, cs };
-            }
-            c += cs; phys++;
-          });
-        });
-        return g;
-      };
-      const _grid = _buildGrid(trEls);
-      let colCount = 0; _grid.forEach(row => { if (row) colCount = Math.max(colCount, row.length); });
+      const _grid = window.cellSpanGrid.build(trEls);   // S1 — 칸 셈 한 벌(js/cell-span-grid.js)
+      let colCount = window.cellSpanGrid.colCount(_grid);
       if (!colCount) colCount = trEls.length ? Math.max(...trEls.map(tr => tr.querySelectorAll('th,td').length)) : 2;
       const rows = trEls.map((tr, ri) => {
         const cells = [];

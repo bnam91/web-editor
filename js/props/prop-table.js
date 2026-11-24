@@ -22,28 +22,10 @@ function _rgbToHex(rgb) {
 /* #5-b: 논리 그리드(thead+tbody 전체, rowspan/colspan 반영) — 열 정합 계산 공용.
    grid[r][c] = { cell, ac(앵커 논리열), isAnchor }. 병합 없으면 물리열=논리열이라 기존과 동일. */
 function _tblGrid(table) {
-  const g = [];
-  [...table.querySelectorAll('tr')].forEach((tr, r) => {
-    g[r] = g[r] || [];
-    let c = 0;
-    [...tr.children].forEach(cell => {
-      if (cell.tagName !== 'TD' && cell.tagName !== 'TH') return;
-      while (g[r][c] !== undefined) c++;
-      const rs = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
-      const cs = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
-      for (let dr = 0; dr < rs; dr++) for (let dc = 0; dc < cs; dc++) {
-        g[r + dr] = g[r + dr] || [];
-        g[r + dr][c + dc] = { cell, ac: c, isAnchor: dr === 0 && dc === 0 };
-      }
-      c += cs;
-    });
-  });
-  return g;
+  return window.cellSpanGrid.build([...table.querySelectorAll('tr')]);   // S1 — 칸 셈 한 벌(js/cell-span-grid.js)
 }
 function _tblLogicalColCount(table) {
-  const g = _tblGrid(table);
-  let m = 0; g.forEach(row => { if (row) m = Math.max(m, row.length); });
-  return m;
+  return window.cellSpanGrid.colCount(_tblGrid(table));
 }
 // tbody 바디셀에 rowspan/colspan(>1) 병합이 있는지 — 열 추가/삭제 가드용
 function _tblBodyHasMerge(table) {

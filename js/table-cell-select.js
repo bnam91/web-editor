@@ -10,34 +10,11 @@
   // ── 논리 그리드 (rowspan/colspan 반영) ──────────────────────────
   // trs: tr 배열. 반환 grid[r][c] = { cell, ar, ac, isAnchor, phys, rs, cs }
   //   ar/ac = 앵커(좌상) 논리좌표, isAnchor = 그 셀의 좌상 슬롯인지, phys = tr 내 물리 인덱스.
-  function buildGrid(trs) {
-    const grid = [];
-    trs.forEach((tr, r) => {
-      grid[r] = grid[r] || [];
-      let c = 0, phys = 0;
-      [...tr.children].forEach(cell => {
-        const tag = cell.tagName;
-        if (tag !== 'TD' && tag !== 'TH') return;
-        while (grid[r][c] !== undefined) c++;
-        const rs = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
-        const cs = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
-        for (let dr = 0; dr < rs; dr++) {
-          for (let dc = 0; dc < cs; dc++) {
-            grid[r + dr] = grid[r + dr] || [];
-            grid[r + dr][c + dc] = { cell, ar: r, ac: c, isAnchor: dr === 0 && dc === 0, phys, rs, cs };
-          }
-        }
-        c += cs; phys++;
-      });
-    });
-    return grid;
-  }
+  const buildGrid = (trs) => window.cellSpanGrid.build(trs);   // S1 — 칸 셈 한 벌(js/cell-span-grid.js)
   window.__tableBuildGrid = buildGrid;
 
   const bodyTrs = (tbody) => [...tbody.querySelectorAll(':scope > tr')];
-  const gridColCount = (grid) => {
-    let m = 0; grid.forEach(row => { if (row) m = Math.max(m, row.length); }); return m;
-  };
+  const gridColCount = (grid) => window.cellSpanGrid.colCount(grid);
   const spanOf = (cell) => ({
     rs: Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1),
     cs: Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1),
