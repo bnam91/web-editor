@@ -373,6 +373,7 @@ export function showComparisonProperties(block) {
   /* ★1012t1D2 — 캔버스에서 «글자 칸»이나 «줄»을 골랐으면 블럭 헤더 바로 아래에 줄 절(줄바 「+ 줄 추가」·줄 꾸미기·Typography).
      ★그리드·버블·챗과 «같은 함수»(js/blocks/line-host.js → prop-grid.js grdLineUi) — 이름·순서 그대로 · 사본 0. 블럭만 고른 상태 = 0. */
   window.lnAugmentCmpPanel?.(block);
+  window.cmpPaintSel?.(block);   // M1 — 고른 칸 여럿 표식(위 줄이 활성 줄 하나로 걷는다)
 
   // 선택 시 활성 칼럼 배경이 그라데이션이면 캔버스 위 그라데이션 라인 표시 (아니면 overlay가 no-op)
   window.showGradientLine?.(block);

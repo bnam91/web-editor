@@ -217,9 +217,55 @@ export function cmpSetActiveCell(block, addr) {
     ? { colIdx: addr.colIdx, rowIdx: addr.rowIdx } : null;
   _cmpPaintActiveMark(block);
 }
+/* ══ M1(0914 cmp-unify) — 고른 칸 «여럿» ══ 블럭 속성 block._cmpSel = Set("c,r") · 기준 칸 block._cmpAnchor(⇧ 사각의 한 끝).
+   런타임만(저장 안 됨) · 표식은 위 둘 그대로(그림 칸 = cmp-cell-selected · 글 칸 = ln-cell-selected — 둘 다 RUNTIME_MARKER_RE 가 벗긴다).
+   한 칸일 땐 옛 활성 칸/줄 길이 표식을 칠하고, 여럿일 때만 _cmpPaintSel 이 덧칠한다. */
+const _cmpK = (c, r) => c + ',' + r;
+export function cmpGetSelCells(block) {
+  const s = block && block._cmpSel;
+  return s ? [...s].map(k => { const [c, r] = k.split(',').map(Number); return { colIdx: c, rowIdx: r }; }) : [];
+}
+function _cmpPaintSel(block) {
+  const s = block && block._cmpSel;
+  if (!s || s.size < 2) return;
+  const cols = getComparisonCols(block.dataset);
+  for (const { colIdx: c, rowIdx: r } of cmpGetSelCells(block)) {
+    const el = block.querySelector(`.cmp-row[data-col-idx="${c}"][data-row-idx="${r}"]`);
+    el?.classList.add(cols[c]?.rows?.[r]?.type === 'image' ? 'cmp-cell-selected' : 'ln-cell-selected');
+  }
+}
+export function cmpSetSelCells(block, list, anchor) {
+  if (!block) return;
+  block._cmpSel = new Set((list || []).map(a => _cmpK(a.colIdx, a.rowIdx)));
+  block._cmpAnchor = anchor || (list && list[0]) || null;
+  _cmpPaintSel(block);
+}
+/** ⇧ = 기준 칸부터 사각 · ⌘ = 한 칸 넣고/빼기(기준 칸 옮김). 빈 모둠이 되면 활성 칸·줄도 걷는다. */
+export function cmpExtendSel(block, addr, how) {
+  if (!block || !addr) return;
+  let s = block._cmpSel || new Set();
+  const a = block._cmpAnchor;
+  if (how === 'rect' && a) {
+    s = new Set();
+    for (let c = Math.min(a.colIdx, addr.colIdx); c <= Math.max(a.colIdx, addr.colIdx); c++)
+      for (let r = Math.min(a.rowIdx, addr.rowIdx); r <= Math.max(a.rowIdx, addr.rowIdx); r++) s.add(_cmpK(c, r));
+  } else {
+    const k = _cmpK(addr.colIdx, addr.rowIdx);
+    if (s.has(k)) s.delete(k); else s.add(k);
+    block._cmpAnchor = { colIdx: addr.colIdx, rowIdx: addr.rowIdx };
+  }
+  block._cmpSel = s;
+  // 옛 단일 표식(활성 칸·줄)을 남은 모둠에 맞춘다 — 한 칸이면 그 칸을 옛 길로, 여럿/0 이면 걷고 덧칠
+  const one = s.size === 1 ? cmpGetSelCells(block)[0] : null;
+  const row = one ? getComparisonCols(block.dataset)[one.colIdx]?.rows?.[one.rowIdx] : null;
+  cmpSetActiveCell(block, row && row.type === 'image' ? one : null);
+  window.grdSetActiveLine?.(block, row && row.type !== 'image' ? { r: one.rowIdx, c: one.colIdx, li: null } : null);
+  lnRemark(block);   // 줄/칸 표식을 활성 줄대로 다시(여럿이면 걷힘) → 아래 덧칠
+  _cmpPaintSel(block);
+}
 /* editor.js clearSelectionMarks 가 부른다(그리드 grdClearAllActiveLines 와 같은 자리) — 표시 + 모델 둘 다. */
 export function cmpClearAllActiveCells(root) {
-  (root || document).querySelectorAll('.comparison-block').forEach(b => { b._cmpActiveCell = null; });
+  (root || document).querySelectorAll('.comparison-block').forEach(b => { b._cmpActiveCell = null; b._cmpSel = null; b._cmpAnchor = null; });
   (root || document).querySelectorAll('.cmp-cell-selected').forEach(el => el.classList.remove('cmp-cell-selected'));
 }
 /* 비교 블록 (x,y) → 「어느 ★행 칸인가」 {colIdx,rowIdx} · 헤더·카드 여백·캡션이면 null.
@@ -492,6 +538,7 @@ function renderComparison(block, _lnNeed = null) {
   }
   _cmpPaintActiveMark(block);   // ★D3 — 통째 재렌더가 지운 «칸 선택» 표시를 모델(block._cmpActiveCell)에서 다시 칠한다
   lnRemark(block);              // ★D2 — 통째 재렌더가 지운 «줄 선택» 표시를 되붙인다(선택된 블럭의 활성 줄만 · 줄 없으면 DOM 무변)
+  _cmpPaintSel(block);          // M1 — 고른 칸 여럿이면 덧칠(한 칸이면 위 두 줄이 이미 칠했다)
 
   const applyScale = () => {
     const aw = block.offsetWidth; if (aw <= 0) return;
@@ -1062,6 +1109,10 @@ window.cmpCellAddrAt          = cmpCellAddrAt;
 window.cmpGetActiveCell       = cmpGetActiveCell;
 window.cmpSetActiveCell       = cmpSetActiveCell;
 window.cmpClearAllActiveCells = cmpClearAllActiveCells;
+window.cmpGetSelCells         = cmpGetSelCells;   // M1 — 고른 칸 여럿(패널·TSV·머리띠가 읽는다)
+window.cmpSetSelCells         = cmpSetSelCells;
+window.cmpExtendSel           = cmpExtendSel;
+window.cmpPaintSel            = _cmpPaintSel;   // 패널(lnAugmentCmpPanel)이 활성 줄대로 표식을 다시 걷은 뒤 덧칠
 window.cmpPickRowImage        = cmpPickRowImage;
 window.cmpImgBgSize           = cmpImgBgSize;
 window.cmpImgBgPos            = cmpImgBgPos;
