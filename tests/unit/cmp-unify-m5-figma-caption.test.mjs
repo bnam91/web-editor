@@ -2,7 +2,8 @@
  * 자: figma-renderer-images.test.mjs 와 같은 손(진짜 렌더러 + 기록하는 가짜 figma_cmd.mjs · ⛔실 Figma 0).
  * 띠 높이 = round(rFont × 1.5) + 12(에디터 comparison-block.js CMP_IMG_CAP_H 와 같은 식).
  * F1 글 있는 그림 칸 — 그림 프레임 높이 = 행 높이 − 띠 · 그 아래 글 노드(cmp_rc_) 하나 · 글 = row.text
- * F2 [음성] 글 없는 그림 칸 — 그림 프레임 높이 = 행 높이 그대로 · 글 노드 0(옛 명령 그대로) */
+ * F2 [음성] 글 없는 그림 칸 — 그림 프레임 높이 = 행 높이 그대로 · 글 노드 0(옛 명령 그대로)
+ * F3(QA 261125 M⑴ · 지디 (나)) 글은 있어도 cap 없음(옛 문서에 남은 글) — 옛 명령 그대로 · 글 노드 0 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -29,8 +30,8 @@ function render(blocks) {
   return fs.readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 }
 const IMG = 'data:image/png;base64,R1JJRA==';
-const cmp = (text) => ({ type: 'comparison', id: 'c1', featured: -1, compW: 720, rowFont: 20, rowH: 74, rowHeights: [160],
-  cols: [{ title: 'A', rows: [{ type: 'image', imgSrc: IMG, imgFit: 'cover', text }] }, { title: 'B', rows: [{ type: 'text', text: 'b' }] }] });
+const cmp = (text, cap = 1) => ({ type: 'comparison', id: 'c1', featured: -1, compW: 720, rowFont: 20, rowH: 74, rowHeights: [160],
+  cols: [{ title: 'A', rows: [{ type: 'image', imgSrc: IMG, imgFit: 'cover', text, ...(cap ? { cap } : {}) }] }, { title: 'B', rows: [{ type: 'text', text: 'b' }] }] });
 const CAP = Math.round(20 * 1.5) + 12;
 
 test('F1 글 있는 그림 칸 — 그림 = 행 − 띠 · 아래 글 노드 하나', () => {
@@ -46,6 +47,13 @@ test('F1 글 있는 그림 칸 — 그림 = 행 − 띠 · 아래 글 노드 하
 
 test('F2 [음성] 글 없는 그림 칸 — 옛 명령 그대로', () => {
   const cmds = render([cmp('')]);
+  const [im] = cmds.filter((c) => c.cmd === 'create_frame' && c.params.name === 'cmp_img_0_0');
+  assert.equal(im.params.height, 160);
+  assert.equal(cmds.filter((c) => c.cmd === 'create_text' && /^cmp_rc_/.test(c.params.name || '')).length, 0);
+});
+
+test('F3 글 있어도 cap 없음(옛 문서 남은 글) — 옛 명령 그대로 · 글 노드 0', () => {
+  const cmds = render([cmp('옛 글', 0)]);
   const [im] = cmds.filter((c) => c.cmd === 'create_frame' && c.params.name === 'cmp_img_0_0');
   assert.equal(im.params.height, 160);
   assert.equal(cmds.filter((c) => c.cmd === 'create_text' && /^cmp_rc_/.test(c.params.name || '')).length, 0);
