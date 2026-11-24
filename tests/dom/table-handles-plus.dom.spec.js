@@ -22,7 +22,7 @@ const PLUS = (axis) => `#grd-plus-layer > .ln-add-btn[data-tbl-add="${axis}"]`;
 const size = (page) => page.evaluate(() => { const b = document.getElementById(window.__id); return { cols: b.querySelectorAll('thead th').length, rows: b.querySelectorAll('tbody tr').length, bodyCols: b.querySelector('tbody tr').children.length }; });
 async function clickPlus(page, axis) {
   const rc = await waitStableRect(page, PLUS(axis));
-  const hit = await page.evaluate(([x, y, s]) => document.elementFromPoint(x, y) === document.querySelector(s), [rc.cx, rc.cy, PLUS(axis)]);
+  const hit = await page.evaluate(([x, y, s]) => { const e = document.elementFromPoint(x, y); return e === document.querySelector(s) ? true : `${e?.tagName}.${e?.className}#${e?.id}`; }, [rc.cx, rc.cy, PLUS(axis)]);
   expect(hit, `전제 — ${axis} ＋ 가운데가 ＋ 자신`).toBe(true);
   await page.mouse.click(rc.cx, rc.cy);
 }
@@ -30,6 +30,7 @@ const DATA = { headers: ['항목', '내용', '비고'], rows: [['A', '1', 'x'], 
 
 test('H1-1 오른쪽 ＋ = 열 끝 추가(헤더·본문 같이) · 블럭 오른쪽 바깥 · ⌘Z 한 번', async ({ page }) => {
   const errs = await setup(page, DATA);
+  await waitStableRect(page, PLUS('col'));   // 배율 맞추기·패널 그리기가 끝난 뒤에 잰다
   const geo = await page.evaluate(() => { const b = document.getElementById(window.__id).getBoundingClientRect(), p = document.querySelector('#grd-plus-layer > .ln-add-btn[data-tbl-add="col"]').getBoundingClientRect(); return { right: p.left >= b.right, midY: Math.abs((p.top + p.bottom) / 2 - (b.top + b.bottom) / 2) < 3 }; });
   expect(geo).toEqual({ right: true, midY: true });
   await clickPlus(page, 'col');

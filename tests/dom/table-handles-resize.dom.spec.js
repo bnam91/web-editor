@@ -21,11 +21,13 @@ async function setup(page, opts) {
   return errs;
 }
 const H = (d) => `#ss-handles-overlay > .grd-overlay-handle[data-tbl-resize-dir="${d}"]`;
-async function dragBy(page, sel, dx, dy) {
+async function dragBy(page, sel, dx, dy, measure) {
   const r = await waitStableRect(page, sel);
+  const m = measure ? await measure() : null;   // 기준값은 누르기 바로 앞에서 잰다(배치가 늦게 자리 잡는다)
   await page.mouse.move(r.cx, r.cy); await page.mouse.down();
   await page.mouse.move(r.cx + dx / 2, r.cy + dy / 2, { steps: 3 }); await page.mouse.move(r.cx + dx, r.cy + dy, { steps: 3 });
   await page.mouse.up();
+  return m;
 }
 const box = (page) => page.evaluate(() => { const b = document.getElementById(window.__id); return { w: Math.round(b.getBoundingClientRect().width), key: b.dataset.tableW ?? null, style: b.style.width }; });
 const DATA = { headers: ['항목', '내용', '비고'], rows: [['A', '1', 'x'], ['B', '2', 'y']] };
@@ -34,7 +36,7 @@ test('H5-1 손잡이 일곱이 블럭 모서리·변에 · 옛 표 = 키 없음 
   const errs = await setup(page, DATA);
   const g = await page.evaluate(() => {
     const b = document.getElementById(window.__id).getBoundingClientRect();
-    const c = (d) => { const r = document.querySelector(`#ss-handles-overlay > .grd-overlay-handle[data-tbl-resize-dir="${d}"]`).getBoundingClientRect(); return [Math.round((r.left + r.right) / 2 - b.left), Math.round((r.top + r.bottom) / 2 - b.top)]; };
+    const c = (d) => { const r = document.querySelector(`#ss-handles-overlay > .grd-overlay-handle[data-tbl-resize-dir="${d}"]`).getBoundingClientRect(); return [Math.round((r.left + r.right) / 2 - b.left) + 0, Math.round((r.top + r.bottom) / 2 - b.top) + 0]; };   // + 0 = -0 걷기
     return { se: c('se'), nw: c('nw'), w: Math.round(b.width), h: Math.round(b.height) };
   });
   expect(g.nw).toEqual([0, 0]);
@@ -45,8 +47,8 @@ test('H5-1 손잡이 일곱이 블럭 모서리·변에 · 옛 표 = 키 없음 
 
 test('H5-2 오른쪽 변을 왼쪽 100px — 폭이 줄고 data-table-w 에 씀 · ⌘Z 한 번에 키 없음', async ({ page }) => {
   const errs = await setup(page, DATA);
-  const b0 = await box(page), z = await page.evaluate(() => (window.currentZoom || 40) / 100);
-  await dragBy(page, H('e'), -100, 0);
+  const z = await page.evaluate(() => (window.currentZoom || 40) / 100);
+  const b0 = await dragBy(page, H('e'), -100, 0, () => box(page));
   await expect.poll(() => box(page).then((b) => Math.abs(b.w - (b0.w - 100)) <= 2)).toBe(true);
   const b1 = await box(page);
   expect(Math.abs(Number(b1.key) - (b0.w - 100) / z) <= 2).toBe(true);
@@ -59,8 +61,7 @@ test('H5-2 오른쪽 변을 왼쪽 100px — 폭이 줄고 data-table-w 에 씀 
 test('H5-3 아래 변을 아래로 40px — 본문 행 둘이 20px 씩', async ({ page }) => {
   const errs = await setup(page, DATA);
   const h = () => page.evaluate(() => [...document.querySelectorAll(`#${window.__id} tbody tr`)].map((t) => Math.round(t.getBoundingClientRect().height)));
-  const h0 = await h();
-  await dragBy(page, H('s'), 0, 40);
+  const h0 = await dragBy(page, H('s'), 0, 40, h);
   await expect.poll(() => h().then((x) => x.map((v, k) => Math.abs(v - h0[k] - 20) <= 2))).toEqual([true, true]);
   expect(errs).toEqual([]);
 });
