@@ -19,6 +19,7 @@ test('M1·M2 호스트·칸 mouseenter 한 작업 = 재계산 ≤1 · 판정 그
     for (const k of h.children) for (let i = 0; i < 40; i++) k.appendChild(Object.assign(document.createElement('div'), { className: 'gap-block', style: 'height:6px' }));
     h.children[1].style.backgroundColor = 'rgb(255, 0, 0)';   // 색 칸(음성)
     window.buildLayerPanel?.(); window.deselectAll();
+    h._layerGroup?.querySelector(':scope > .layer-row-header .layer-chevron')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));   // ⑵-b — 칸 줄은 호스트를 펼쳐야 생긴다
     return id;
   });
   const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');

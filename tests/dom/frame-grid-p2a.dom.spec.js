@@ -54,6 +54,8 @@ test('H2 레이어 패널 — 칸 줄은 끌기 시작이 막힌다', async ({ p
     const k0 = document.getElementById(c0), k1 = k0.nextElementSibling;
     k1.innerHTML = '';   // 칸 2 = 빈 칸(낱 줄 꼴)
     window.buildLayerPanel();
+    // P1.5 ⑵-b(현빈 261124 A) — 호스트는 접힌 채 시작 · 칸 줄은 펼칠 때 그린다 ⇒ 사용자가 하듯 호스트를 펼친 뒤 잰다
+    k0.parentElement._layerGroup?.querySelector(':scope > .layer-row-header .layer-chevron')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const handles = [k0._layerItem, k1._layerItem].filter(Boolean);   // ⛔closest 묶음 머리를 잡지 마라 — 그건 호스트 줄이다(호스트는 끌 수 있어야 한다)
     if (handles.length !== 2) return { noRow: true };
     return handles.map(el => { const ev = new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }); window.layerDragSrc = null; el.dispatchEvent(ev); return { prevented: ev.defaultPrevented, src: !!window.layerDragSrc }; });
