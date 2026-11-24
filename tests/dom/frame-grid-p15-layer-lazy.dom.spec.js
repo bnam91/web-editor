@@ -17,8 +17,12 @@ async function scene(page) {
     await window.addSection(); window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
     const host = window.addFrameGrid({ cols: 2, rows: 2, colGap: 16, cellPad: 12 });
     const h = document.getElementById(host);
-    [...h.children].forEach((k, ki) => { for (let i = 0; i < 5; i++) { window.deselectAll(); window._activeFrame = k; window.addTextBlock('body', { content: `칸${ki} 글${i}` }); } });
-    [...h.querySelectorAll('.text-block')].forEach((t, i) => { t.id = 'lzT' + i; });
+    // «불러온 프로젝트» 꼴 — 고르지 않고 넣는다(고르면 그 칸이 펼친 것으로 적힌다 = Figma 꼴 · L4 가 잰다). _scene.js(성능 장면)와 같은 복제 길.
+    window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null; window.addTextBlock('body', { content: '원본' });
+    const tb0 = [...c.querySelectorAll('.text-block')].find((t) => !h.contains(t)); const tf0 = (tb0.closest('[data-text-frame]') || tb0); window.deselectAll();
+    let n = 0;
+    [...h.children].forEach((k, ki) => { for (let i = 0; i < 5; i++) { const tf = tf0.cloneNode(true); tf.removeAttribute('id'); tf.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id')); const tb = tf.classList.contains('text-block') ? tf : tf.querySelector('.text-block'); tb.id = 'lzT' + (n++); tb.querySelector('[contenteditable], .tb-body')?.replaceChildren(`칸${ki} 글${i}`); if (tf !== tb) tf.id = 'lzF' + n; k.appendChild(tf); } });
+    tf0.remove(); window.rebindAll();
     // 보통 프레임(음성)
     window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
     window.addFrameBlock?.(); const fr = [...c.querySelectorAll('.frame-block')].filter((f) => f.dataset.layout !== 'grid' && f.dataset.gridCell !== 'true' && !f.dataset.textFrame && !f.closest('[data-layout="grid"]')).pop();
