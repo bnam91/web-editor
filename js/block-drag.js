@@ -3046,7 +3046,10 @@ function _bindFrameOwnDrag(ss) {
     setTimeout(() => ghost.remove(), 0);
     requestAnimationFrame(() => ss.classList.add('dragging'));
   });
-  ss.addEventListener('dragend', () => {
+  ss.addEventListener('dragend', (e) => {
+    // P1.5 ⑴ — dragstart 와 같은 자: 프레임 «자체» 끌기만. 자식 블럭 끌기의 dragend 가 조상 프레임마다 올라와
+    //   buildLayerPanel 을 그 수만큼 돌렸다(그리드 칸 → 호스트 = 2번 · 인텔 trace 90+83ms). 자식 정리는 블럭 dragend·document 캡처가 한다.
+    if (e.target !== ss) return;
     _resumeDragSave();
     ss.classList.remove('dragging');
     clearDropIndicators();
