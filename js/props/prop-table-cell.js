@@ -70,7 +70,7 @@ export function showTableCellProperties(block, tds) {
       sec('stroke', `
       <div class="prop-row"><span class="prop-label">칸 테두리</span>
         <input type="range" class="prop-slider" id="tblc-bd-slider" min="0" max="12" step="1" value="${bdSet || 0}">
-        <input type="number" class="prop-number" id="tblc-bd-number" min="0" max="12" value="${bdSet ?? ''}"${bdSet === null ? ' placeholder="Mix"' : ''}></div>`),
+        <input type="number" class="prop-number" id="tblc-bd-number" min="0" max="12" value="${bdSet ?? ''}"${bdSet === null ? ' placeholder="Mix" data-empty="invalid"' : ''}></div>`),
       sec('typography', buildTypographySectionHtml({
         p: P, font: ff || '', weight: fw || '400', size: fs || '', isBold: fw !== null && +fw >= 700, isItalic, isStrike,
         lh: lhRaw ? parseFloat(lhRaw) : '', ls: lsRaw ? parseFloat(lsRaw) : '', sizeMin: 8, sizeMax: 200, showHighlight: false, mix, bare: true,
@@ -131,4 +131,3 @@ export function showTableCellProperties(block, tds) {
   $('tblc-img-del')?.addEventListener('click', () => { window.tblCellImgRemove?.(block); showTableCellProperties(block, live()); });
   $('tblc-img-round')?.addEventListener('change', (e) => hasImg && apply((t) => t.querySelector(':scope > .tbl-img-cell')?.classList.toggle('tbl-img-round', e.target.checked)));
 }
-window.showTableCellProperties = showTableCellProperties;

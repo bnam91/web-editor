@@ -6,8 +6,8 @@ import { renderPanel, sec } from './_panel-frame.js';
 import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
 import { panelRenderedPx } from './_panel-rendered.js';
 import { layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
-import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';
-import { showTableCellProperties } from './prop-table-cell.js';   // 0.9.14 표 S4 — 고른 칸 패널   // 표준 Appearance(A4 Opacity)
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
+import { showTableCellProperties } from './prop-table-cell.js';   // 0.9.14 표 S4 — 고른 칸 패널
 
 function _tblTok(name, fallback) {
   if (typeof getComputedStyle !== 'function') return fallback;
@@ -458,24 +458,7 @@ export function showTableProperties(block) {
       <div class="prop-row">
         <span class="prop-label">정렬</span>
         <div class="prop-align-group" id="tbl-align-group">
-          <button class="prop-align-btn${curAlign==='left'   ?' active':''}" data-align="left">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-              <line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/>
-              <line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/>
-            </svg>
-          </button>
-          <button class="prop-align-btn${curAlign==='center' ?' active':''}" data-align="center">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-              <line x1="1" y1="3" x2="13" y2="3"/><line x1="3" y1="6" x2="11" y2="6"/>
-              <line x1="2" y1="9" x2="12" y2="9"/><line x1="4" y1="12" x2="10" y2="12"/>
-            </svg>
-          </button>
-          <button class="prop-align-btn${curAlign==='right'  ?' active':''}" data-align="right">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-              <line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/>
-              <line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/>
-            </svg>
-          </button>
+          ${[['left', '왼쪽 정렬'], ['center', '가운데 정렬'], ['right', '오른쪽 정렬']].map(([k, lab]) => alignBtn('text', k, { label: lab, active: curAlign === k, attrs: { 'data-align': k } })).join('')}
         </div>
       </div>
       <div class="prop-row">
