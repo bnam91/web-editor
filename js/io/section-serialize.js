@@ -254,6 +254,7 @@
                                                  //   ★짝 `star-cell-selected` 는 ★RE 가 잡는다(`-cell-selected`) ⇒ ★여기 안 적는다.
                                                  //   ★선례이자 경고: `stb-step-selected` 가 규칙 밖 이름이라 ★저장본에 샜다(2026-09-15).
     'dragging', 'ss-drag-over', 'drag-over', 'hovered',
+    'gd-tg-host',                                // P1.5 ⓔ 글자 그라데이션 표식(js/props/text-block-color.js — 인라인 style 에서 파생) — 규칙 밖 이름
     'frame-see-through',                         // t2-07(261112) 지나감 아웃라인 표식(js/block-drag.js mouseenter) — 규칙 밖 이름이라 손으로 든다. 안 들면 저장본·⌘Z 표본에 샜다(nested-frame-width-cap W1)
     'pin-peek',                                  // ⑦ 섹션 핀 «전체 보기»(js/section-pin.js) — 저장·히스토리에 안 남긴다
     'sld-unfold',                                // SLIDE-CLICK-SELECT-DBL-UNFOLD-01 슬라이드 «펼침»(두 번 누름) — 편집 상태 · 저장·히스토리에 안 남긴다
@@ -272,6 +273,7 @@
     if (!el || !el.getAttribute || !el.classList) return el;
     const hits = String(el.getAttribute('class') || '').split(/\s+/).filter(isRuntimeMarker);
     if (hits.length) el.classList.remove(...hits);
+    if (hits.length && !String(el.getAttribute('class') || '').trim()) el.removeAttribute('class');   // 0.9.14 카드 C1 — 표식만 있던 요소(카드 칸 · 표 td 등)에 빈 class="" 를 남기지 않는다(골라도 표본 무변)
     return el;
   }
 

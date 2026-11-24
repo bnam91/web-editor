@@ -176,6 +176,7 @@ async function exportHTMLFile() {
   //   배송본에서 제거(저장 경로 serializeCleanRoot에선 유지 → 로드 복원 가능).
   clone.querySelectorAll('[data-ref-links]').forEach(el => el.removeAttribute('data-ref-links'));
   clone.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+  clone.querySelectorAll('.gd-tg-host').forEach(el => { el.classList.remove('gd-tg-host'); if (!el.getAttribute('class')) el.removeAttribute('class'); }); // P1.5 ⓔ 편집용 파생 표식 — 배송본은 아래 [style*=…] 규칙이 맡는다
   clone.querySelectorAll('.cell-selected').forEach(el => el.classList.remove('cell-selected')); // #5-b 테이블 셀 선택 마킹 (UI 상태 — export 유출 방지). rowspan/colspan은 HTML 속성이라 그대로 보존.
   clone.querySelectorAll('.dragging').forEach(el => el.classList.remove('dragging'));
   /* ★별 한 개 고르기(1010t1b2) — ★★이 파일은 ★`runtimeMarkers` 를 ★안 쓰고 ★제 명부를 든다
@@ -293,6 +294,7 @@ body{background:${bg};font-family:'Noto Sans KR',sans-serif;}
 [style*="--gd-stroke-filter"]{filter:var(--gd-stroke-filter);}
 /* 그라데이션 글자 안 형광펜 span — 앱의 style 쿼리 블록을 Firefox 150 이하·Safari 17 이하는 버려 글자가 사라진다. 배송본은 인라인 스타일을 안 고치니 이 꼴의 재계산 값을 안 치른다. */
 [style*="background-clip: text"] span[style*="background-color"]{-webkit-text-fill-color:currentColor;}
+[style*="background-clip: text"]::selection,[style*="background-clip: text"] ::selection{background-color:Highlight;color:HighlightText;-webkit-text-fill-color:HighlightText;}
 .tgs{text-shadow:none!important;filter:var(--gd-stroke-filter,) var(--tgs-filter)!important;}
 `;
 
