@@ -118,6 +118,70 @@
     return true;
   };
 
+  // ── S3(0.9.14 테이블 리팩터) — 엑셀 TSV → 고른 칸부터 붙여넣기 ─────────────
+  //   paste 사건(OS 글은 여기에만 실린다 · ⌘V keydown 길은 _scratchJustHandledPaste 를 보고 물러난다 — vector-block.js 와 같은 꼴).
+  //   조건: 본문 칸 고름(편집 중 아님) · 그림 클립 아님 · 글에 탭 또는 줄바꿈 · 고디터 안 클립이 더 새로우면(우리 TSV 제외) 손 0.
+  //   표보다 크면 행 늘림(≤500 · 패널 «+» 와 같은 꼴) · 열은 자르고 알림 · 대상 안 병합 칸 = 거절 + 알림 · 그림 행 칸은 건너뜀.
+  //   shortcut: 엑셀 따옴표 칸(칸 안 줄바꿈 "a\nb")은 줄로 갈라 읽는다 — 그런 칸이 실제로 오면 RFC4180 식 파싱으로.
+  const TBL_ROWS_MAX = 500;   // addTableBlock 의 행 상한과 같은 값(block-factory.js)
+  function _newBodyRow(block, tbody, cols) {
+    const tr = document.createElement('tr');
+    for (let i = 0; i < cols; i++) { const td = document.createElement('td'); td.setAttribute('contenteditable', 'false'); tr.appendChild(td); }
+    const rh = parseInt(block.dataset.rowH) || 0;
+    const prevH = rh > 0 ? rh : (tbody.lastElementChild ? tbody.lastElementChild.offsetHeight : 0);
+    if (prevH > 0) tr.style.height = prevH + 'px';
+    tbody.appendChild(tr);
+  }
+  document.addEventListener('paste', (e) => {
+    const a = document.activeElement;
+    if (a && (a.isContentEditable || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+    const st = window._tblSel, tbody = st && st.tbody;
+    if (!tbody || !tbody.isConnected || !st.rect || !tbody.querySelector('td.cell-selected')) return;
+    const block = tbody.closest('.table-block');
+    if (!block || !block.classList.contains('selected')) return;
+    if ([...(e.clipboardData?.items || [])].some((it) => it.type.startsWith('image/'))) return;
+    const text = e.clipboardData?.getData('text/plain') || '';
+    if (!/[\t\n\r]/.test(text)) return;
+    if (window.clipboardPrefersInternal?.(e) && window._internalClipboardText !== text) return;
+    e.preventDefault();
+    window._scratchJustHandledPaste = true;
+    setTimeout(() => { window._scratchJustHandledPaste = false; }, 100);
+
+    const rows = text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').map((l) => l.split('\t'));
+    const h = rows.length, w = Math.max(...rows.map((r) => r.length));
+    const { r0, c0 } = st.rect;
+    let grid = buildGrid(bodyTrs(tbody));
+    const C = gridColCount(grid);
+    const wc = Math.min(w, C - c0);
+    const hc = Math.min(h, TBL_ROWS_MAX - r0);
+    if (wc <= 0 || hc <= 0) { window.showToast?.('붙일 자리가 표 밖이에요'); return; }
+    for (let r = r0; r < Math.min(r0 + hc, grid.length); r++) {
+      for (let c = c0; c < c0 + wc; c++) {
+        const s = grid[r] && grid[r][c];
+        if (s && (s.rs > 1 || s.cs > 1)) { window.showToast?.('붙일 자리에 병합된 칸이 있어요 — 병합을 풀고 붙여 주세요'); return; }
+      }
+    }
+    window.ensureHistoryCheckpoint?.();
+    while (bodyTrs(tbody).length < r0 + hc) _newBodyRow(block, tbody, C);
+    grid = buildGrid(bodyTrs(tbody));
+    for (let i = 0; i < hc; i++) {
+      for (let j = 0; j < wc; j++) {
+        const s = grid[r0 + i] && grid[r0 + i][c0 + j];
+        if (!s || !s.isAnchor || s.cell.closest('tr')?.dataset.rowImg === 'true') continue;
+        const v = rows[i][j] ?? '';
+        if (v === '' && s.cell.dataset.isPlaceholder === 'true') continue;   // 빈 글로 안내 글(placeholder)을 지우지 않는다
+        s.cell.textContent = v;
+        delete s.cell.dataset.isPlaceholder;
+      }
+    }
+    applyRect(tbody, grid[r0][c0].cell, grid[r0 + hc - 1][c0 + wc - 1].cell);
+    window.pushHistory?.('표 붙여넣기');
+    window.scheduleAutoSave?.();
+    const cut = [w > wc ? `${w - wc}열` : '', h > hc ? `${h - hc}행` : ''].filter(Boolean).join(' · ');
+    window.showToast?.(cut ? `표 칸 ${wc}×${hc} 붙임 — ${cut} 잘림(표 밖)` : `표 칸 ${wc}×${hc} 붙임`);
+    if (block.classList.contains('selected')) window.showTableProperties?.(block);
+  });
+
   // ── 병합 ──────────────────────────────────────────────────────
   window.mergeSelectedCells = function () {
     const st = window._tblSel;
