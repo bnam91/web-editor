@@ -101,7 +101,12 @@ async function dragProbe(page, model) {
   const t0 = Date.now();
   await page.mouse.move(pts.sx, pts.sy); await page.mouse.down();
   await page.mouse.move(pts.sx + 10, pts.sy + 10, { steps: 3 });
-  await page.mouse.move(pts.dx, pts.dy, { steps: 30 });
+  // 표본 ≥100 프레임(지디 261124 — ~20 프레임이면 p95 = 최악 1프레임) · 한 프레임에 한 걸음(실제 마우스 꼴) · 옛/새 같은 걸음 수 · FG_DRAG_STEPS
+  const N = Number(process.env.FG_DRAG_STEPS || 120), x0 = pts.sx + 10, y0 = pts.sy + 10;
+  for (let i = 1; i <= N; i++) {
+    await page.mouse.move(x0 + (pts.dx - x0) * i / N, y0 + (pts.dy - y0) * i / N);
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(r)));
+  }
   await page.mouse.up();
   await page.waitForTimeout(200);
   const wall = Date.now() - t0;
