@@ -43,7 +43,7 @@ async function selectBlock(page) {
   const rc = await waitStableRect(page, `#sB .comparison-block .cmp-row[data-col-idx="0"][data-row-idx="0"]`);
   await page.mouse.click(rc.cx, rc.cy);
   await page.waitForFunction(() => document.getElementById(window.__bid).classList.contains('selected'), null, { timeout: 3000 });
-  await page.waitForFunction(() => document.querySelectorAll(`#grd-plus-layer > .ln-add-btn[data-ln-for="${window.__bid}"]`).length === 2,
+  await page.waitForFunction(() => document.querySelectorAll(`#grd-plus-layer > .ln-add-btn[data-grd-add="row"][data-ln-for="${window.__bid}"]`).length === 2,
     null, { timeout: 3000 });
 }
 /* ＋ 한가운데가 그 ＋ 자신인지(가려지지 않았는지) 보고 누른다 */
