@@ -1,10 +1,15 @@
 import { propPanel, state } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from './color-picker.js';
+import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_POP_WHY } from './_stroke-section.js';
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss } from './_fill-section.js';
+import { hasSides, readSides, writeSides, cssSideWidths, sidesMixed } from '../stroke-look.js';
 import { alignBtn, overlayToggleBtnHTML, blockHeaderHTML, animGifBtnHTML, wireAnimGifBtn, checkHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
 import { posElOf, wireFloatToggle, wireFloatPosition, floatPositionRowHTML } from '../overlay-float.js';
 import { videoTrimSectionHTML, wireVideoTrim } from './asset-video-trim.js';
 import { clipsContent, CLIP_DEFAULTS, applyAssetClip } from '../clip-content.js';   /* ★「내용 자르기」 한 자리(2026-10-10 c2) */
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
+import { layoutSizeRowHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout(L1 · 첫 소비자)
 /* ★폭 하한은 «리터럴로 쓰지 않는다» — asset-width-limits.js 한 자리에서 온다.
    패널(슬라이더·숫자칸·커밋 clamp)과 모서리 핸들이 «같은 수»를 봐야 갈라지지 않는다.
    (선례: prop-modal.js 가 MODAL_LIMITS 를, prop-gap.js 가 GAP_MIN/MAX 를 그렇게 쓴다.) */
@@ -27,6 +32,7 @@ export function applyAssetPadX(ab, padX) {
   ab.style.height       = newH + 'px';
 }
 
+const ASSET_RATIO_DEFAULT = true;   // 비율 사슬 기본 = 켬(에셋·이미지 — PLAN §3)
 export function showAssetProperties(ab) {
   const currentH   = parseInt(ab.style.height) || ab.offsetHeight || 780;
   const hasImage   = ab.classList.contains('has-image');
@@ -89,6 +95,7 @@ export function showAssetProperties(ab) {
   // T-059 2라운드: 그라데이션이면 _hex6 가 #000000 으로 떨어져 Solid 복귀 = 검정이었다 → wireColorField(gradientValue)가 첫 스탑으로 채운다
   const assetBgGrad = /gradient\s*\(/i.test(currentBgColor) ? currentBgColor : '';
   const currentBgAlpha = assetBgGrad ? 100 : parseAlphaFromColor(currentBgColor);
+  const fillOn = ab.dataset.bgColor !== 'transparent';   // 표준 Fill F2-2 — «없음» = bgColor 'transparent'(지디 (ㄴ) 261124) · 키 없음 = 옛 그대로 «켬·A0A0A0»(바이트·시험 무변 · 거짓 표시는 시트 ASSET-BG-NOKEY-FALSE-ON-DISPLAY-01)
   const currentFit = ab.dataset.fit || 'cover';
   // B23: 에셋 외곽선(stroke)
   const currentStrokeWidth = parseInt(ab.dataset.strokeWidth || '0');
@@ -108,19 +115,16 @@ export function showAssetProperties(ab) {
           <option value="solid">단색 — 사각형으로</option>
         </select>
       </div>
-      <div class="prop-color-row">
-        <span class="prop-label">배경색</span>
-        ${colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad ? '#a0a0a0' : currentBgColor, alpha: currentBgAlpha, gradientCss: assetBgGrad })}
-      </div>
+      ${fillSectionHTML({ prefix: 'asset-fill', on: fillOn, kind: fillKindOfCss(assetBgGrad), colorHtml: colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad ? '#a0a0a0' : currentBgColor, alpha: currentBgAlpha, gradientCss: assetBgGrad }) })}
       <!-- 1120b A6(현빈 261120) — 「초기화」(#asset-bg-clear) 단추 걷음 -->
       ${hasImage ? '' : `<!-- ★t4-15 체커 톤(현빈 ④) — 꼴·어휘는 섹션 라디오 그대로(새 클래스 0).
            ★입구 조건 없음 — 현빈 「에셋블럭은 최초 추가시에 체크배경으로 두기를 켤 필요가 없지 않아?」(빈 에셋은 늘 체커다).
            ★이미지가 있으면 숨긴다 — 체커가 안 보이니 정할 것이 없다(현빈 QA 자 「불필요한 프롭힌트는 없는지」).
            (옛 라디오 name 함정은 체크박스가 되며 사라졌다 — 1120b A5) -->
-      <div class="prop-row" title="이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.">
+      <div class="ui-fill-slot" data-slot="below" data-slot-kind="checker"><div class="prop-row" title="이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.">
         <!-- 1120b A5(현빈 261120) 켬/끔 라디오 → 토글 · ★현빈 261123 «온/오프 = 체크» → check 부품 · 켬 = dataset.checkerTone 'dark' · 끔 = 키 지움(저장 꼴 그대로) -->
         ${checkHTML({ id: 'asset-checker-tone-on', label: '체커 어둡게', checked: _ckTone === 'dark' })}
-      </div>`}
+      </div></div>`}
       ${hasImage && currentFit === 'cover' ? '<div class="prop-hint" style="margin-top:6px;">꽉 채우기에서는 배경이 이미지 뒤에 가려집니다 — 원본 비율에서 보입니다.</div>' : ''}
   `;
   const imageSection = hasImage ? `
@@ -214,35 +218,24 @@ export function showAssetProperties(ab) {
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1) · X/Y(플로팅일 때만 — 몸통이 비어도 머리 손잡이가 있으면 절은 남는다)
       /* 1120b A1(현빈 261120) — 정렬 줄 = Position 절 · 라벨은 텍스트 블럭 Layout 과 같은 꼴(.prop-field-label «Alignment» + .prop-align-group) */
       sec('position', `
-      ${floatPositionRowHTML({ prefix: 'asset', posEl: floatPosEl })}${isFloatOverlay ? '' : `
+      ${floatPositionRowHTML({ prefix: 'asset', posEl: floatPosEl, flowAlign: false })}${isFloatOverlay ? '' : `
       <span class="prop-field-label">Alignment</span>${/* 현빈 261123 S1-4 — 떠 있으면 흐름용 가로 정렬은 뜻이 없어 걷고 위 부모 기준 6칸이 그 자리(시안 8910 floatalign) */ ''}
       <div class="prop-align-group" id="asset-align-group">
           ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: currentAlign==='left', attrs: { 'data-align': 'left' } })}
           ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: currentAlign==='center', attrs: { 'data-align': 'center' } })}
           ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: currentAlign==='right', attrs: { 'data-align': 'right' } })}
       </div>`}`, { headTools: overlayToggleBtnHTML({ id: 'asset-float-toggle', active: isFloatOverlay }) }),
-      sec('size', `
-      <div class="prop-row">
-        <span class="prop-label">너비</span>
-        <input type="range" class="prop-slider" id="asset-w-slider" min="${ASSET_W_MIN}" max="860" step="10" value="${currentW}">
-        <input type="number" class="prop-number" id="asset-w-number" min="${ASSET_W_MIN}" max="860" value="${currentW}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">높이</span>
-        <input type="range" class="prop-slider" id="asset-h-slider" min="${H_MIN}" max="1600" step="10" value="${currentH}">
-        <input type="number" class="prop-number" id="asset-h-number" min="${H_MIN}" max="1600" value="${currentH}">
-      </div>`),
+      /* ★표준 Layout L1(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 슬라이더 걷음 · 숫자 칸 id·범위 무변 · 비율 사슬 기본 켬(에셋 · 키 = dataset.ratioLock 다를 때만) */
+      sec('size', layoutSizeRowHTML({ prefix: 'asset', chain: { on: ratioLockOn(ab, ASSET_RATIO_DEFAULT), blocked: currentW >= 860 ? LAY_FULLW_WHY : null },   // 꽉참(줄 폭) = 사슬 막힘(지디 261125 ⒜ · 저장 키 무변)
+        w: { id: 'asset-w-number', min: ASSET_W_MIN, max: 860, value: currentW },
+        h: { id: 'asset-h-number', min: H_MIN, max: 1600, value: currentH } })),
       sec('padding', `
       <div class="prop-row">
         ${checkHTML({ id: 'asset-padx-toggle', label: '패딩 제외', checked: usePadX })}
       </div>`),
       // 모서리(radius)는 어디서나 Appearance(§8 Q2) · 내용 자르기 · 옛 「그레인」
       sec('appearance', `
-      <div class="prop-row">
-        <span class="prop-label">모서리</span>
-        <input type="range" class="prop-slider" id="asset-r-slider" min="0" max="${R_MAX}" step="2" value="${currentR}">
-        <input type="number" class="prop-number" id="asset-r-number" min="0" max="${R_MAX}" value="${currentR}">
-      </div>
+      ${appearanceSectionHTML({ prefix: 'asset', op: { value: window.readBlockOpacity?.(ab) ?? 100 }, radius: { numberId: 'asset-r-number', value: currentR, max: R_MAX } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
       <!-- ★★2026-10-10 (현빈 1010t1c2 「이미지 삽입할 수 있는 상황에서 ‘내용자르기’ 기능이 있으면 좋겠다」)
            ★★이름·값꼴은 ★프레임과 ★★같다(★data-clip-content) — ⛔새 이름 ★금지.
            ★★켬 판정은 ★js/clip-content.js 의 ★★술어 ★하나가 한다 — ⛔여기서 ★다시 세지 ★않는다.
@@ -250,29 +243,17 @@ export function showAssetProperties(ab) {
              (★2026-10-10 에 ★실제로 ★끊었다 · ★내 명부의 ★「in-template 주석이 ★JS 를 깨뜨렸다」 그 자리) -->
       <div class="prop-row">
         ${checkHTML({ id: 'asset-clip-toggle', label: '내용 자르기', checked: clipsContent(ab) })}
-      </div>`),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) */
+      </div>`, { headTools: appearanceHeadToolsHTML({ prefix: 'asset' }) }),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) · 머리 눈 = 표준 Appearance A3 */
       // 옛 「Background」
-      sec('fill', bgSection),
+      sec('fill', bgSection, { headTools: fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn }) }),   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커)이면 머리 ＋
       // 옛 「Border」
       /* 1120b A2(현빈 261120 「Stroke 절도 text-h1 처럼 [+]」) — 머리 «＋»(켜면 «−») · 몸 줄 = 텍스트 Stroke 와 같은 마크업(strokeSection: 두께 → 색상).
          켬 = strokeWidth > 0(저장 꼴 그대로 · 새 키 0). 위치(내부/외부)는 에셋 테두리에 없어 줄이 없다. */
-      sec('stroke', `
-      <div id="asset-stroke-controls" style="display:${currentStrokeWidth > 0 ? 'block' : 'none'}">
-        <div class="prop-row">
-          <span class="prop-label">두께</span>
-          <input type="range" class="prop-slider" id="asset-stroke-slider" min="0" max="20" step="1" value="${currentStrokeWidth}">
-          <input type="number" class="prop-number" id="asset-stroke-num" min="0" max="20" value="${currentStrokeWidth}">
-        </div>
-        <div class="prop-color-row">
-          <span class="prop-label">색상</span>
-          ${colorFieldHTML({ idPrefix: 'asset-stroke-color', hex: currentStrokeColor, alpha: currentStrokeAlpha })}
-        </div>
-      </div>`, { id: 'asset-stroke-section', headTools: `
-        <label class="prop-chain-btn prop-sec-add" title="Stroke 추가">
-          <input type="checkbox" id="asset-stroke-on" ${currentStrokeWidth > 0 ? 'checked' : ''} aria-label="Stroke">
-          <svg class="prop-sec-add-plus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>
-          <svg class="prop-sec-add-minus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>
-        </label>` }),
+      /* ★표준 Stroke 절 부품(현빈 261123 GO · 8910 strokestd2 · js/props/_stroke-section.js) — 옛 1120b A2 꼴(머리 ＋ · 꺼지면 몸 숨김 · 켜면 2)은 부품이 그대로 잇는다.
+         위치 = 칸만 막힘: 에셋 테두리는 CSS border(전역 box-sizing:border-box) = 안쪽 · 옛 id(asset-stroke-controls·-on·-num·-color) 지킴 */
+      sec('stroke', strokeSectionHTML({ prefix: 'asset-stroke', pop: { why: STROKE_POP_WHY.css, styleWhy: STROKE_POP_WHY.soon }, color: currentStrokeColor, alpha: currentStrokeAlpha, width: currentStrokeWidth, maxWidth: 20,
+        align: 'inside', canAlign: false, alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 안쪽', on: currentStrokeWidth > 0, bodyId: 'asset-stroke-controls', widthId: 'asset-stroke-num' , sides: { w: hasSides(ab.dataset) ? readSides(ab.dataset, currentStrokeWidth) : null, std: currentStrokeWidth, open: hasSides(ab.dataset), mixed: sidesMixed(ab.dataset, currentStrokeWidth) } }),
+        { id: 'asset-stroke-section', headTools: strokeHeadToolsHTML({ prefix: 'asset-stroke', on: currentStrokeWidth > 0 }) }),
       /* 효과 목록(1120b A4 — 옛 「텍스트 막」 줄 걷음) */
       sec('effects', _fx?.body || '', { headTools: _fx?.headTools || '', id: _fx?.id }),
       // 영상 트림(옛 「Video 트림」)
@@ -287,7 +268,6 @@ export function showAssetProperties(ab) {
   if (window.setRpIdBadge) window.setRpIdBadge(ab.id || null);
   wireAnimGifBtn(document.getElementById('open-anim-btn'), ab);
 
-  const wSlider = document.getElementById('asset-w-slider');
   const wNumber = document.getElementById('asset-w-number');
   const applyW = v => {
     if (v >= 860) {
@@ -301,31 +281,8 @@ export function showAssetProperties(ab) {
       ab.style.alignSelf = ab.dataset.align === 'left' ? 'flex-start'
         : ab.dataset.align === 'right' ? 'flex-end' : 'center';
     }
-    wSlider.value = v;
     wNumber.value = v;
   };
-  wSlider.addEventListener('input', () => { applyW(parseInt(wSlider.value)); });
-  wSlider.addEventListener('change', () => { window.pushHistory?.(); });
-  wNumber.addEventListener('change', () => {
-    /* ⚠️★옛 꼴 `Math.max(100, parseInt(v) || 860)` 은 «0 과 빈 칸을 같은 것으로» 봤다.
-         둘 다 falsy 라 폴백 860 으로 떨어져 «꽉참(풀블리드)»이 된다 —
-           · 0 을 넣은 사람은 「가장 작게」를 원했는데 화면은 제일 커졌다
-           · 지우다 만 빈 칸도 마찬가지로 꽉 차 버렸다 (지우는 동안 값이 날아간다)
-         ⇒ 하한 숫자만 60 으로 바꿔서는 이 문이 «안» 닫힌다. 셋을 갈라야 한다.
-       ⑴ 빈 칸·NaN = «값 없음» → 커밋하지 않는다(지금 폭을 칸에 되돌려 놓기만).
-       ⑵ 0 을 포함한 숫자 → 하한 ASSET_W_MIN·상한 860 으로 «막는다».
-       ⚠️높이 칸(hNumber)의 `|| 780` 도 같은 꼴이지만 «높이 축»은 이 카드의 범위가 아니다. */
-    const raw = parseInt(wNumber.value, 10);
-    if (!Number.isFinite(raw)) {
-      const now = readW();
-      wNumber.value = now; wSlider.value = now;
-      return;                                   // ⛔pushHistory 도 안 한다 — «아무 일도 없었다»
-    }
-    applyW(Math.min(860, Math.max(ASSET_W_MIN, raw)));
-    window.pushHistory?.();
-  });
-
-  const hSlider = document.getElementById('asset-h-slider');
   const hNumber = document.getElementById('asset-h-number');
 
   /* ★★★«내용 자르기» — ★★★기본값과 ★같아지면 ★★속성을 ★★지운다(지디 조건 ㉢ · ★옛 바이트 보존)
@@ -363,11 +320,7 @@ export function showAssetProperties(ab) {
       ab.style.marginLeft = '';
       ab.style.marginRight = '';
       if (wNumber) wNumber.value = 200;
-      if (wSlider) wSlider.value = 200;
-      const hS = document.getElementById('asset-h-slider');
-      const hN = document.getElementById('asset-h-number');
-      if (hS) hS.value = 64;
-      if (hN) hN.value = 64;
+      if (hNumber) hNumber.value = 64;
       applyAssetCollab(ab);           // ★1013t2A2 — 콜라보면 폭을 «칸 수»대로 다시(위 200 은 칸 하나 폭)
       window.pushHistory();
       return;                         // ★아래 폭·높이 재계산을 «안» 탄다(usePadx 무시가 정의다)
@@ -397,10 +350,7 @@ export function showAssetProperties(ab) {
       if (prevH > 0) {
         const newH = Math.round(prevH * newWidth / prevWidth);
         ab.style.height = newH + 'px';
-        const hSliderEl = document.getElementById('asset-h-slider');
-        const hNumberEl = document.getElementById('asset-h-number');
-        if (hSliderEl) hSliderEl.value = newH;
-        if (hNumberEl) hNumberEl.value = newH;
+        if (hNumber) hNumber.value = newH;
       }
     }
     window.pushHistory();
@@ -409,20 +359,20 @@ export function showAssetProperties(ab) {
   const applyH = v => {
     ab.style.height = v + 'px';
     applyAssetCollab(ab);   // ★1013t2A2 — × 기본 크기가 높이를 따른다(꺼짐이면 아무것도 안 한다)
-    hSlider.value = v;
     hNumber.value = v;
   };
-  hSlider.addEventListener('input', () => { applyH(parseInt(hSlider.value)); });
-  hSlider.addEventListener('change', () => { window.pushHistory?.(); }); // wSlider 패턴 통일: change에서만 pushHistory
-  hNumber.addEventListener('change', () => {
-    const v = Math.min(1600, Math.max(H_MIN, parseInt(hNumber.value) || 780));  // ★하한은 눈금과 «같은 한 벌»
-    applyH(v); window.pushHistory();
-  });
+  /* ★표준 Layout L1 — 칸 배선은 부품 한 벌(input = 범위 안이면 바로 · change = 잘라 + 이력 한 번 · 라벨 끌기 · 비율 사슬).
+     ★옛 폭 칸 규약(⚠️`parseInt(v) || 860` 은 0 과 빈 칸을 둘 다 꽉참으로 보냈다) 그대로 — 0 = 하한 ASSET_W_MIN 으로 막고 ·
+       빈 칸·NaN = «값 없음» → 편집 전 값(readW())으로 되돌리고 pushHistory 도 안 한다(Number.isFinite 판정은 wireLayoutSection 안).
+     높이 칸도 같은 규약(옛 `|| 780` 폴백 걷음 — 빈 칸이 780 으로 튀지 않는다) · 하한은 눈금과 «같은 한 벌»(H_MIN). */
+  const _layAsset = wireLayoutSection({ commit: () => window.pushHistory?.(),
+    w: { numberId: 'asset-w-number', min: ASSET_W_MIN, max: 860, apply: applyW, read: readW },
+    h: { numberId: 'asset-h-number', min: H_MIN, max: 1600, apply: applyH, read: () => parseInt(ab.style.height) || ab.offsetHeight },
+    chain: { id: 'asset-ratio', on: ratioLockOn(ab, ASSET_RATIO_DEFAULT), set: (on) => setRatioLock(ab, on, ASSET_RATIO_DEFAULT),
+      blocked: () => (readW() >= 860 ? LAY_FULLW_WHY : null) } });   // 꽉참 = applyW 의 «v >= 860 → 풀블리드» 와 같은 셈(readW) · 고정 폭으로 돌아오면 다시 묶인다
 
   const setWSliderDisabled = disabled => {
-    wSlider.disabled = disabled;
     wNumber.disabled = disabled;
-    wSlider.style.opacity = disabled ? 'var(--ui-disabled-opacity)' : '';
     wNumber.style.opacity = disabled ? 'var(--ui-disabled-opacity)' : '';
   };
 
@@ -553,6 +503,7 @@ export function showAssetProperties(ab) {
       return;
     }
     syncPresetActive();
+    _layAsset?.refresh();   // 핸들·프리셋·패딩 토글이 폭을 바꾸면 사슬 막힘(꽉참)도 다시 잰다
   });
   try {
     _presetObs.observe(ab, { attributes: true, attributeFilter: ['style', 'data-preset'] });
@@ -593,23 +544,15 @@ export function showAssetProperties(ab) {
     btn.addEventListener('click', () => { applyAlign(btn.dataset.align); window.pushHistory?.(); });
   });
 
-  const rSlider = document.getElementById('asset-r-slider');
-  const rNumber = document.getElementById('asset-r-number');
-  const applyR = v => { ab.style.borderRadius = v + 'px'; };
-  rSlider.addEventListener('input', () => { applyR(parseInt(rSlider.value)); rNumber.value = rSlider.value; });
-  rSlider.addEventListener('change', () => { window.pushHistory?.(); });
-  rNumber.addEventListener('change', () => { window.pushHistory?.(); });
-  rNumber.addEventListener('input', () => {
-    const v = Math.min(assetRadiusMax(ab.offsetWidth, ab.offsetHeight), Math.max(0, parseInt(rNumber.value) || 0));
-    applyR(v); rSlider.value = v;
-  });
+  wireAppearanceSection({ radius: { numberId: 'asset-r-number', max: assetRadiusMax(ab.offsetWidth, ab.offsetHeight), apply: (v) => { ab.style.borderRadius = v + 'px'; }, commit: () => window.pushHistory?.() },
+    op: { numberId: 'asset-opacity', apply: (v) => window.setBlockOpacity?.(ab, v), commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); } } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0   // 표준 Appearance A3 — 슬라이더 걷음 · 상한 = t13F-03 짧은 변 절반(바닥 120) 그대로
 
   // ── B23: 외곽선(border) — 도형 stroke와 동등. 에셋은 div라 border-* 사용(box-sizing:border-box로 레이아웃 시프트 없음) ──
   const applyAssetBorder = v => {
     ab.dataset.strokeWidth = String(v);
     if (v > 0) {
       ab.style.borderStyle = 'solid';
-      ab.style.borderWidth = v + 'px';
+      ab.style.borderWidth = cssSideWidths(ab.dataset, v) || (v + 'px');   // 단계 4-2 면별(키 있을 때만 4값 · 없으면 옛 바이트)
       ab.style.borderColor = ab.dataset.strokeColor || '#000000';
     } else {
       ab.style.border = '';
@@ -620,29 +563,9 @@ export function showAssetProperties(ab) {
     if ((parseInt(ab.dataset.strokeWidth) || 0) > 0) ab.style.borderColor = c;
   };
   if ((parseInt(ab.dataset.strokeWidth) || 0) > 0) applyAssetBorder(parseInt(ab.dataset.strokeWidth));
-  wireColorField('asset-stroke-color', {
-    initialAlpha: currentStrokeAlpha,
-    onApply: (c) => applyAssetStrokeColor(c),
-    onCommit: () => window.pushHistory?.(),
-  });
-  const stSlider = document.getElementById('asset-stroke-slider');
-  const stNum    = document.getElementById('asset-stroke-num');
-  stSlider.addEventListener('input',  () => { stNum.value = stSlider.value; applyAssetBorder(parseInt(stSlider.value)); });
-  stSlider.addEventListener('change', () => window.pushHistory?.());
-  stNum.addEventListener('input', () => {
-    const v = Math.min(20, Math.max(0, parseInt(stNum.value) || 0));
-    stSlider.value = v; applyAssetBorder(v);
-  });
-  stNum.addEventListener('change', () => window.pushHistory?.());
-  /* 1120b A2 — 머리 «＋»: 켜면 두께 2(텍스트 Stroke 처럼 «추가» = 보이는 기본값) · 끄면 0(테두리 걷힘) */
-  const stOn = document.getElementById('asset-stroke-on');
-  stOn?.addEventListener('change', () => {
-    const v = stOn.checked ? (parseInt(stNum.value) || 2) : 0;
-    stSlider.value = stNum.value = v || stNum.value;
-    applyAssetBorder(v);
-    document.getElementById('asset-stroke-controls').style.display = stOn.checked ? 'block' : 'none';
-    window.pushHistory?.();
-  });
+  /* 표준 Stroke 부품 배선 — 어댑터 = 위 applyAssetBorder/applyAssetStrokeColor 그대로(저장 키 strokeWidth·strokeColor 무변) · 없음 = 굵기 0 · 켜면 2(옛 1120b A2) */
+  wireStrokeSection({ prefix: 'asset-stroke', alpha: currentStrokeAlpha, maxWidth: 20, widthId: 'asset-stroke-num', onWidth: 2,
+    adapter: { color: (c) => applyAssetStrokeColor(c), width: (v) => applyAssetBorder(v), commit: () => window.pushHistory?.() , sides: { read: () => { const sd = parseInt(ab.dataset.strokeWidth) || 0; return hasSides(ab.dataset) ? readSides(ab.dataset, sd) : null; }, write: (o) => { writeSides(ab.dataset, o, parseInt(ab.dataset.strokeWidth) || 0); applyAssetBorder(parseInt(ab.dataset.strokeWidth) || 0); }, std: () => parseInt(ab.dataset.strokeWidth) || 0 } } });
 
   if (hasImage) {
     document.getElementById('asset-fit-group').addEventListener('click', e => {
@@ -677,15 +600,22 @@ export function showAssetProperties(ab) {
       ab.style.background = '';
       ab.dataset.bgColor = c;
       ab.style.backgroundColor = c;
+      setFillKindName(document.getElementById('asset-bg-hex'), 'solid');
     },
     onGradient: (css, commit) => {
       ab.style.backgroundColor = '';
       ab.style.background = css;
       ab.dataset.bgColor = css;
+      setFillKindName(document.getElementById('asset-bg-hex'), fillKindOfCss(css));
       if (commit) window.pushHistory?.();
     },
     onCommit: () => window.pushHistory?.(),
   });
+  /* 표준 Fill F2-2 — − = bgColor 'transparent'(지디 (ㄴ) · 그라데이션 걷음) · ＋ = 지난 색 · 없으면 #A0A0A0(옛 패널 기본) */
+  wireFillSection({ prefix: 'asset-fill', adapter: {
+    none: () => { fillLast.set(ab.id, assetBgGrad || currentBgColor); ab.dataset.bgColor = 'transparent'; ab.style.background = ''; ab.style.backgroundColor = 'transparent'; window.scheduleAutoSave?.(); showAssetProperties(ab); },
+    add: () => { const c = fillLast.get(ab.id, '#a0a0a0'); ab.style.background = ''; ab.dataset.bgColor = c; if (/gradient\s*\(/i.test(c)) ab.style.background = c; else ab.style.backgroundColor = c; window.scheduleAutoSave?.(); showAssetProperties(ab); },
+    commit: () => window.pushHistory?.() } });
   /* ★t4-15 체커 톤 라디오 — 쓰는 문은 여기 하나(ab.dataset.checkerTone). CSS 가 속성을 보고 전용 쌍만 바꾼다.
      ★패널을 다시 안 그린다(섹션 선례 · js/props/prop-section.js) — 바뀐 것은 화면 색뿐이다. */
   const ckOn  = document.getElementById('asset-checker-tone-on');

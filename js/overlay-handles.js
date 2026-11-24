@@ -643,9 +643,7 @@ function _onRadiusHandleMouseDown(e, ss, dir) {
     if (cell && !newR) delete ss.dataset.radius; else ss.dataset.radius = String(newR);
     ss.style.borderRadius = newR ? newR + 'px' : (cell ? '' : '0px');
     // 프로퍼티 패널 동기화
-    const slider = document.getElementById('ss-radius-slider');   // 142 — 칸 패널도 프레임 패널(같은 코너 칸)
-    const num    = document.getElementById('ss-radius-num');
-    if (slider) slider.value = String(newR);
+    const num    = document.getElementById('ss-radius-num');   // 142 — 칸 패널도 프레임 패널(같은 코너 칸) · 슬라이더는 표준 Appearance A1 에서 걷음
     if (num)    num.value    = String(newR);
     window.scheduleAutoSave?.();
   }
@@ -970,10 +968,8 @@ function _onAssetRadiusHandleMouseDown(e, ab, dir) {
     const newR = Math.min(assetRadiusMax(ab.offsetWidth, ab.offsetHeight), Math.max(0, Math.round(startRadius + delta)));   // t13F-03 — 패널과 한 자
     ab.style[oneCorner ? cornerProp : 'borderRadius'] = newR + 'px';
     // 프로퍼티 패널 동기화
-    const slider = document.getElementById('asset-r-slider');
     const num    = document.getElementById('asset-r-number');
-    if (slider) slider.value = String(newR);
-    if (num)    num.value    = String(newR);
+    if (num)    num.value    = String(newR);   // 표준 Appearance A3 — 슬라이더 걷음(칸 하나)
     window.scheduleAutoSave?.();
   }
   function onUp() {
@@ -1236,11 +1232,8 @@ function _onModalRadiusHandleMouseDown(e, block, dir) {
     const newR = clampModal(startR + delta, MODAL_LIMITS.radius);
     block.dataset.radius = String(newR);              // ★진실
     block.style.borderRadius = newR + 'px';           // 미리보기(끝나면 재렌더가 같은 값으로 굳힌다)
-    /* 패널의 «두 필드»를 다 맞춘다 — 하나만 맞추면 슬라이더와 숫자가 갈라진다.
-       슬라이더 step 은 1 이어야 홀수를 담는다(prop-modal.js 의 별도 줄). */
-    const slider = document.getElementById('mdl-radius-slider');
+    /* 패널 숫자 칸을 맞춘다(표준 Appearance A2 — 슬라이더 걷음 · 칸 하나). */
     const num    = document.getElementById('mdl-radius-number');
-    if (slider) slider.value = String(newR);
     if (num)    num.value    = String(newR);
     window.scheduleAutoSave?.();
   }
@@ -1817,9 +1810,7 @@ function _onCanvasRadiusHandleMouseDown(e, cb, dir = 'nw') {
     const newR = Math.min(60, Math.max(0, Math.round(startRadius + delta)));
     cb.dataset.radius = String(newR);
     window.renderCanvas(cb);
-    const rSlider = document.getElementById('cvb-radius-slider');
-    const rNumber = document.getElementById('cvb-radius-number');
-    if (rSlider) rSlider.value = String(newR);
+    const rNumber = document.getElementById('cvb-radius-number');   // 표준 Appearance A2 — 슬라이더 걷음(카드·심플카드 둘 다)
     if (rNumber) rNumber.value = String(newR);
     window.scheduleAutoSave?.();
   }
@@ -4260,7 +4251,7 @@ function _startZoomRotateRaf() {
  *    id 는 `zm-rot`·`zm-rot-num` 이다. 둘 다 null 이라 오류도 안 나고 값도 안 바뀐다.
  *  ⇒ 전용으로 둔다. prop-zoom.js 의 _pairRow 규약이 바뀌면 «여기»도 같이 바뀌어야 한다. */
 function _syncZoomRotUI(deg) {
-  const s = document.getElementById('zm-rot');
+  const s = document.getElementById('zm-rot') || document.getElementById('zm-rot-num-slider');   // 표준 Position 슬라이드 모드 슬라이더(부품 id = 숫자 칸 id + -slider)
   const n = document.getElementById('zm-rot-num');
   if (s) s.value = String(deg);
   if (n) n.value = String(deg);
@@ -4947,10 +4938,8 @@ function _onGridBgRadiusMouseDown(e, block, dir) {
     const newR = Math.max(0, Math.min(GRID_BLOCK_BG_RADIUS_MAX, Math.round(startR + delta)));
     block.dataset.blockBgRadius = String(newR);
     window.applyGridBlockBg?.(block);
-    const slider = document.getElementById('grd-bbg-radius-slider');
     const num    = document.getElementById('grd-bbg-radius-num');
-    if (slider) slider.value = String(newR);
-    if (num)    num.value    = String(newR);
+    if (num)    num.value    = String(newR);   // 표준 Appearance A3 — 슬라이더 걷음(칸 하나)
     window.scheduleAutoSave?.();
   }
   function onUp() {

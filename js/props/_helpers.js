@@ -371,6 +371,14 @@ export function floatAlignRowHTML() {
     + `</div>`;
 }
 if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;   // overlay-float.js floatPositionRowHTML 이 window 로 부른다
+/* ★표준 Position 6-2(현빈 확정 261124 · 0.9.14 73행 P2) — 흐름 안 블럭 = 같은 정렬 6칸을 disabled + 툴팁(숨김 아님) · 까닭 글 한 벌.
+   여기(순수 모듈)에 두는 까닭: overlay-float.js 는 window 로 부르고 · 텍스트 패널·골든 하네스(vm)는 이 파일을 직접 싣는다. */
+export const POS_FLOW_WHY = '흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요';
+export function flowAlignDisabledHTML() {
+  const dis = ` disabled aria-disabled="true" title="${POS_FLOW_WHY}"`;
+  return floatAlignRowHTML().replace(/<button /g, `<button${dis} `).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${POS_FLOW_WHY}"`);
+}
+if (typeof window !== 'undefined') { window.flowAlignDisabledHTML = flowAlignDisabledHTML; window.POS_FLOW_WHY = POS_FLOW_WHY; }
 
 /* ★문자열 조립은 «한 벌» — alignBtn 과 borderBtn 이 같이 쓴다(G17 에서 뽑아냄, 산출 바이트 불변).
  *   ⛔두 헬퍼에 조립을 따로 적지 마라 — 위 「하지 않는 것」 넷이 한쪽에서만 지켜지게 된다. */
@@ -615,6 +623,26 @@ export function wireRotRow({ p, numberId, host, ids = {}, scrubOnly = false } = 
     sc.setPointerCapture(e.pointerId);
     sc.addEventListener('pointermove', move);
     sc.addEventListener('lostpointercapture', () => { sc.removeEventListener('pointermove', move); n.dispatchEvent(new Event('change', { bubbles: true })); }, { once: true });
+    e.preventDefault();
+  });
+}
+
+/** 라벨 끌기(숫자 칸 옆 아이콘을 좌우로 끌면 값이 바뀐다 · 슬라이더 대신 — 표준 Appearance·Layout 공용).
+ *  끄는 동안 = input(그리기만) · 놓을 때 = change 한 번(이력·저장은 그 칸의 change 배선이 한다) · 1px = 1 · min/max 로 자름. */
+export function wireNumberScrub(handle, input, { min = -Infinity, max = Infinity } = {}) {
+  if (!handle || !input) return;
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.button || input.disabled) return;   // 막힌 칸(로고 폭 등)은 끌기도 막힘
+    const x0 = e.clientX, v0 = parseFloat(input.value) || 0;
+    let moved = false;
+    const move = (ev) => {
+      const v = Math.min(max, Math.max(min, v0 + Math.round(ev.clientX - x0)));
+      if (String(v) === input.value) return;
+      moved = true; input.value = String(v); input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    handle.setPointerCapture(e.pointerId);
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('lostpointercapture', () => { handle.removeEventListener('pointermove', move); if (moved) input.dispatchEvent(new Event('change', { bubbles: true })); }, { once: true });
     e.preventDefault();
   });
 }

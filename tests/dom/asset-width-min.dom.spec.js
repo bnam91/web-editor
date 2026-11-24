@@ -100,7 +100,8 @@ async function mount(page, w) {
 
 const read = (page) => page.evaluate(() => {
   const ab = window.__ab;
-  const sl = document.getElementById('asset-w-slider');
+  /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 폭·높이 슬라이더 없음 → 같은 값·min 을 가진 숫자 칸(옛 id)으로 잰다 */
+  const sl = document.getElementById('asset-w-number');
   const nu = document.getElementById('asset-w-number');
   return {
     cssW: Math.round(ab.getBoundingClientRect().width),
@@ -152,7 +153,7 @@ test.describe('T-078 ㉠ — 에셋 폭 하한 60', () => {
     await boot(page); await mount(page, 60);
     // 슬라이더를 그 자리에서 한 번 튕긴다(사용자가 손잡이를 잡았다 놓은 것과 같은 문).
     await page.evaluate(() => {
-      const sl = document.getElementById('asset-w-slider');
+      const sl = document.getElementById('asset-w-number');   // ★기대 바뀜(현빈 261124 L-4 슬라이더 걷음) — «그 자리에서 한 번 튕김» = 숫자 칸 input
       sl.dispatchEvent(new Event('input', { bubbles: true }));
     });
     const r = await read(page);
@@ -164,7 +165,7 @@ test.describe('T-078 ㉠ — 에셋 폭 하한 60', () => {
     await boot(page); await mount(page, 60);
     await page.evaluate(() => {
       document.querySelector('#asset-align-group .prop-align-btn[data-align="left"]').click();
-      const st = document.getElementById('asset-stroke-slider');
+      const st = document.getElementById('asset-stroke-num');   // ★기대 바뀜(현빈 261123 표준 Stroke 부품 · 8910 strokestd2): 굵기 = 숫자 칸 하나(옛 슬라이더 걷음) — «외곽선만 만져도 폭 그대로»는 같은 뜻
       st.value = '4'; st.dispatchEvent(new Event('input', { bubbles: true }));
     });
     const r = await read(page);
@@ -331,9 +332,9 @@ test.describe('T-078 ㉠ — 현빈 신고 경로 통째로 (스크래치 60px �
     // 패널에서 «폭이 아닌» 것만 만진다 — 정렬 → 외곽선 → 모서리
     await page.evaluate(() => {
       document.querySelector('#asset-align-group .prop-align-btn[data-align="right"]').click();
-      const st = document.getElementById('asset-stroke-slider');
+      const st = document.getElementById('asset-stroke-num');   // ★기대 바뀜(표준 Stroke 부품 — 옛 슬라이더 걷음 · 숫자 칸)
       st.value = '2'; st.dispatchEvent(new Event('input', { bubbles: true }));
-      const r = document.getElementById('asset-r-slider');
+      const r = document.getElementById('asset-r-number');   /* ★기대 바뀜(표준 Appearance A3 · 현빈 261124 L-4/7 슬라이더 걷음) — 모서리 = 숫자 칸 하나(같은 id·키·상한) */
       r.value = '8'; r.dispatchEvent(new Event('input', { bubbles: true }));
     });
     const r = await read(page);
