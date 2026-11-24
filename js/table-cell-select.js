@@ -86,6 +86,38 @@
     window._tblSel = { tbody, anchorCell: aCell, rect };
   }
 
+  // ── S2(0.9.14 테이블 리팩터) — 칸 범위 ⌘C → OS 글자 TSV ─────────────────
+  //   그리드 _grdRangeClipText(prop-grid.js)와 같은 자: 칸 글 innerText · 칸 안 탭/줄바꿈 → 공백 · 병합은 앵커에만 ·
+  //   placeholder · 그림 행 = 빈 글 · 모두 비면 «고디터 표 칸 w×h». 범위 없으면 false(블럭 복사 그대로 · editor.js _appCopy).
+  //   표 DOM 은 안 바꾼다 — 읽기만.
+  window.tblCopyRange = function () {
+    const st = window._tblSel;
+    const tbody = st && st.tbody;
+    if (!tbody || !tbody.isConnected || !st.rect) return false;
+    const block = tbody.closest('.table-block');
+    if (!block || !block.classList.contains('selected')) return false;
+    if (!tbody.querySelector('td.cell-selected')) return false;
+    const grid = buildGrid(bodyTrs(tbody));
+    const { r0, c0, r1, c1 } = st.rect;
+    const textOf = (slot) => {
+      if (!slot || !slot.isAnchor) return '';
+      const cell = slot.cell;
+      if (cell.dataset.isPlaceholder === 'true' || cell.closest('tr')?.dataset.rowImg === 'true') return '';
+      return (cell.innerText || '').replace(/[\t\r\n]+/g, ' ').trim();
+    };
+    const lines = [];
+    for (let r = r0; r <= r1; r++) {
+      const row = [];
+      for (let c = c0; c <= c1; c++) row.push(textOf(grid[r] && grid[r][c]));
+      lines.push(row.join('\t'));
+    }
+    const w = c1 - c0 + 1, h = r1 - r0 + 1;
+    const tsv = lines.join('\n');
+    window.claimInternalClipboard?.(tsv.replace(/[\t\n]/g, '') ? tsv : `고디터 표 칸 ${w}×${h}`);
+    window.showToast?.(`표 칸 ${w}×${h} 복사됨`);
+    return true;
+  };
+
   // ── 병합 ──────────────────────────────────────────────────────
   window.mergeSelectedCells = function () {
     const st = window._tblSel;
