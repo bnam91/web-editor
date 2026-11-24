@@ -100,3 +100,35 @@ test('B4 칸 배경 이미지 — 파일 넣기 = 그 칸에만 그림 · 칸 �
   expect(await page.evaluate((c1) => { const k = document.getElementById(c1); return [!!k?.dataset.bgImg, k && getComputedStyle(k).backgroundImage]; }, s.c1), '⌘Z = 그림 걷힘').toEqual([false, 'none']);
   expect(s.errs).toEqual([]);
 });
+
+/* ⑶ OS 클립보드 TSV — 옛 그리드 grdCopyRange 는 claimInternalClipboard(TSV) 로 OS 에도 올렸다(엑셀·시트에 붙으면 표).
+   새 그리드 칸 범위 복사(frameGridCopyCells)도 같은 자로 올린다. ⇧클릭으로 고른 칸(D3)이 곧 «칸 범위»다. */
+async function textScene(page) {
+  const s = await scene(page);
+  await page.evaluate(({ host }) => {
+    const h = document.getElementById(host); window.frameGridResize(h, 3, 2);
+    const sec = document.querySelector('.section-block');
+    const put = (k, t) => { window.deselectAll(); window.selectSection(sec); window._activeFrame = k; window.addTextBlock('body', { content: t }); window._activeFrame = null; };
+    const ks = [...h.children]; put(ks[0], '가'); put(ks[1], '나\t탭'); put(ks[3], '라');
+    window.deselectAll(); window.__os = []; window._writeSpy = window.claimInternalClipboard;
+    window.claimInternalClipboard = (t) => { window.__os.push(t); return window._writeSpy(t); };
+  }, s);
+  const ids = await page.evaluate(({ host }) => [...document.getElementById(host).children].map(k => k.id), s);
+  return { ...s, ks: ids };
+}
+test('R5 ⇧로 고른 칸 범위 ⌘C → OS 에 TSV(행 = 줄바꿈 · 칸 = 탭 · 칸 안 탭/줄바꿈은 빈칸)', async ({ page }) => {
+  const s = await textScene(page);
+  await pickOnly(page, s.ks[0]);
+  await shiftClick(page, s.ks[4]);
+  expect(await page.evaluate(() => window.frameGridCopyCells()), '⇧로 고른 칸이 칸 범위 복사에 닿는다').toBe(true);
+  expect(await page.evaluate(() => window.__os)).toEqual(['가\t나 탭\n라\t']);
+  expect(s.errs).toEqual([]);
+});
+test('R6 글이 없는 칸 범위면 OS 에 «고디터 그리드 칸 w×h»(옛 그리드와 같은 말)', async ({ page }) => {
+  const s = await textScene(page);
+  await pickOnly(page, s.ks[2]);
+  await shiftClick(page, s.ks[5]);
+  expect(await page.evaluate(() => window.frameGridCopyCells())).toBe(true);
+  expect(await page.evaluate(() => window.__os)).toEqual(['고디터 그리드 칸 1×2']);
+  expect(s.errs).toEqual([]);
+});
