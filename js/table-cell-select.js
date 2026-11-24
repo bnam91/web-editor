@@ -66,6 +66,22 @@
   }
   function clearSel() { clearMarks(); window._tblSel = null; }
   window.tableClearCellSelection = clearSel;
+  window.tblClearSelection = clearSel;   // 0.9.14 표 통일 — 캔버스 손잡이(T2)가 부르는 이름
+
+  // 본문 논리 좌표 사각(거꾸로·표 밖은 맞춰 자름) → 병합 칸을 품도록 펼쳐 고른다. 펼친 사각 또는 null.
+  window.tblSelectRect = function (block, r0, c0, r1, c1) {
+    const tbody = block && block.querySelector && block.querySelector('.tb-table tbody');
+    if (!tbody) return null;
+    const grid = buildGrid(bodyTrs(tbody));
+    const R = grid.length, C = gridColCount(grid);
+    if (!R || !C) return null;
+    const cl = (v, n) => Math.max(0, Math.min(n - 1, v | 0));
+    const a = grid[cl(Math.min(r0, r1), R)][cl(Math.min(c0, c1), C)];
+    const b = grid[cl(Math.max(r0, r1), R)][cl(Math.max(c0, c1), C)];
+    if (!a || !b) return null;
+    applyRect(tbody, a.cell, b.cell);
+    return window._tblSel ? { ...window._tblSel.rect } : null;
+  };
 
   // 앵커/포커스 셀로 직사각 범위 마킹
   function applyRect(tbody, aCell, fCell) {
