@@ -141,6 +141,18 @@ export function showComparisonProperties(block) {
   //    .prop-section 을 빠뜨려 16px 넓게 재는 바람에 임계값이 한 칸 늦었다 — 독립 QA 가 잡았다.)
   //   N=6 에서는 1줄→2줄이 되어 섹션 높이가 146→174px 로 늘어난다: «잘림 대신 줄바꿈»이라는
   //   의도된 맞바꿈이다(가로 넘침 0).
+  /* M5(0914 cmp-unify) — 고른 칸이 있으면 Special 절 머리에 «Cell»(그림 넣기/빼기 · 아래 글 쓰기). 절 순서는 전역 SECTION_ORDER 그대로(M6 접음). */
+  const _cells = window.cmpGetSelCells?.(block) || [];
+  const _cellRows = _cells.map(a => cols[a.colIdx]?.rows?.[a.rowIdx]).filter(Boolean);
+  const _allImg = _cellRows.length && _cellRows.every(r => r.type === 'image'), _anyImg = _cellRows.some(r => r.type === 'image');
+  const _capOk = _cellRows.length === 1 && _allImg && !String(_cellRows[0].text || '').trim();
+  const cellSection = _cellRows.length ? `
+      <div id="cmp-cell-section">
+        <div class="prop-row"><span class="prop-label">Cell · ${_cellRows.length}칸</span></div>
+        <div class="prop-row"><button id="cmp-cell-img-add" class="prop-btn-full">${_allImg && _cellRows.length === 1 ? '그림 바꾸기…' : _cellRows.length === 1 ? '그림 넣기…' : '그림 칸으로'}</button></div>
+        <div class="prop-row"><button id="cmp-cell-img-del" class="prop-btn-full"${_anyImg ? '' : ' disabled'}>그림 빼기</button></div>
+        ${_capOk ? '<div class="prop-row"><button id="cmp-cell-cap" class="prop-btn-full">그림 아래 글 쓰기</button></div>' : ''}
+      </div>` : '';
   const featBtns = cols.map((c, i) =>
     `<button class="prop-align-btn${i === featuredIdx ? ' active' : ''}" data-feat="${i}" style="flex:1 0 auto;">칼럼 ${i + 1}</button>`).join('');
 
@@ -176,7 +188,7 @@ export function showComparisonProperties(block) {
         <input type="number" class="prop-number" id="cmp-rfont-num" min="10" max="40" value="${parseInt(d.rowFont) || 18}"></div>`),
       sec('fill', colParts.map(x => x.fill).join('')),
       // 옛 「강조 칼럼 (떠보이는 쪽)」 — 어느 칼럼을 띄울지 ＋ 얼마나
-      sec('special', `
+      sec('special', `${cellSection}
       <div class="prop-align-group" id="cmp-feat-group" style="display:flex;gap:4px;flex-wrap:wrap;">${featBtns}</div>
       <div class="prop-row"><span class="prop-label">강조 크기</span>
         <input type="range" class="prop-slider" id="cmp-scale" min="1" max="1.5" step="0.05" value="${parseFloat(d.featScale) || 1.2}">
@@ -190,6 +202,10 @@ export function showComparisonProperties(block) {
   const getCols = () => getComparisonCols(block.dataset);
   const saveCols = c => setComparisonCols(block, c);
 
+  // M5 — Special «Cell»
+  propPanel.querySelector('#cmp-cell-img-add')?.addEventListener('click', () => window.cmpCellsSetImage?.(block, true));
+  propPanel.querySelector('#cmp-cell-img-del')?.addEventListener('click', () => window.cmpCellsSetImage?.(block, false));
+  propPanel.querySelector('#cmp-cell-cap')?.addEventListener('click', () => { const a = _cells[0]; window.cmpOpenImgCaption?.(block, a.colIdx, a.rowIdx); });
   // 강조 칼럼 선택
   propPanel.querySelectorAll('#cmp-feat-group [data-feat]').forEach(b =>
     b.addEventListener('click', () => { block.dataset.featured = b.dataset.feat; rerender(); commit(); showComparisonProperties(block); }));

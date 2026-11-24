@@ -198,6 +198,8 @@ export function cmpFeatScale(d) {
   if (!(v >= 1)) v = 1.2;
   return Math.min(1.5, Math.max(1.0, v));
 }
+/* M5(0914 cmp-unify) — 그림 칸 «아래 글» 띠 높이(디자인 px · 강조 배율이 걸린 행 글자 크기 기준). Figma 렌더러(sangpe_to_figma.mjs comparison 절)가 같은 식을 쓴다. */
+export const cmpImgCapH = (rFont) => Math.round(rFont * 1.5) + 12;
 export function cmpImgBgSize(row) { return _cvbBackgroundSize(row || {}); }
 export function cmpImgBgPos(row) {
   if (!row || (row.imgX == null && row.imgY == null)) return 'center';   // ⛔옛 행 바이트 불변(E7)
@@ -270,7 +272,7 @@ export function cmpExtendSel(block, addr, how) {
 }
 /* editor.js clearSelectionMarks 가 부른다(그리드 grdClearAllActiveLines 와 같은 자리) — 표시 + 모델 둘 다. */
 export function cmpClearAllActiveCells(root) {
-  (root || document).querySelectorAll('.comparison-block').forEach(b => { b._cmpActiveCell = null; b._cmpSel = null; b._cmpAnchor = null; b._cmpBand = null; });
+  (root || document).querySelectorAll('.comparison-block').forEach(b => { b._cmpActiveCell = null; b._cmpSel = null; b._cmpAnchor = null; b._cmpBand = null; b._cmpCapOpen = null; });
   (root || document).querySelectorAll('.cmp-cell-selected').forEach(el => el.classList.remove('cmp-cell-selected'));
 }
 /* 비교 블록 (x,y) → 「어느 ★행 칸인가」 {colIdx,rowIdx} · 헤더·카드 여백·캡션이면 null.
@@ -500,6 +502,21 @@ function renderComparison(block, _lnNeed = null) {
             ? `background-image:url("${src}");background-size:${cmpImgBgSize(row)};background-position:${cmpImgBgPos(row)};background-repeat:no-repeat;`
             : '');
         if (!src) r.classList.add('cmp-img-empty');
+        /* M5 — 그림 위 + 글 아래: 글(row.text)이 있거나 «아래 글 쓰기»로 연 칸만 아래 띠를 둔다. 그림은 content-box 로 띠 위만 채운다.
+           글이 없으면 띠·clip 0 = 옛 저장본 바이트 그대로. shortcut: 블러(::after)·색보정(filter)은 칸 통째라 띠에도 걸린다 — 띠까지 빼려면 그림을 자식 층으로. */
+        const capTxt = row.text != null ? String(row.text) : '';
+        if (capTxt.trim() !== '' || block._cmpCapOpen === _cmpK(idx, ri)) {
+          const capH = cmpImgCapH(rFont);
+          r.style.cssText += `position:relative;padding-bottom:${capH}px;background-origin:content-box;background-clip:content-box;`;
+          const t = document.createElement('div');
+          t.className = 'cmp-img-txt'; t.dataset.colIdx = idx; t.dataset.rowIdx = ri;
+          t.textContent = capTxt;
+          t.style.cssText = `position:absolute;left:0;right:0;bottom:0;height:${capH}px;display:flex;align-items:center;justify-content:center;text-align:center;` +
+            `font-size:${rFont}px;font-weight:${isFeat ? 600 : 400};color:${textColor};padding:0 ${12 + insetR}px 0 ${12 + insetL}px;box-sizing:border-box;` +
+            `white-space:pre-wrap;word-break:keep-all;overflow:hidden;`;
+          _editableRow(t, block, idx, ri);
+          r.appendChild(t);
+        }
         /* ★1012t1D4 — 블러·색보정. ★정본은 모델(row.redact · row.adj) — div 는 매 렌더 새로 생기므로 «매번» 칠한다.
            블러 = 이 div 의 ::after backdrop(css/editor-layout.css · data-redact + --redact-blur) · 색보정 = 이 div 의 filter:url(#…)
            ⇒ 다른 요소·다른 속성이라 서로 안 덮는다. 0/기본값이면 흔적 0(옛 저장본 바이트 그대로). 빈 슬롯엔 안 건다. */
@@ -704,7 +721,7 @@ function _editableRow(el, block, colIdx, rowIdx) {
     const row = cols[colIdx]?.rows?.[rowIdx];
     // 객체행이면 .text만 갱신(이미지행 imgSrc 유실 방지). getComparisonCols가 항상 객체로 정규화하므로 항상 객체.
     if (row && typeof row === 'object') {
-      if (row.type !== 'image') {
+      if (row.type !== 'image' || el.classList.contains('cmp-img-txt')) {   // M5 — 그림 칸의 아래 띠는 row.text 를 쓴다
         /* ★⒝ 빈 칸을 기본문구로 ★«되돌리지 않는다» (현빈 2026-10-08).
            ~~예전: `if (val.trim()==='') { val = CMP_PLACEHOLDER_ROW; el.textContent = val; }`~~
            ★실측 — 비우고 blur → DOM·모델 둘 다 '내용 입력'으로 돌아왔다.
@@ -714,6 +731,7 @@ function _editableRow(el, block, colIdx, rowIdx) {
       }
       setComparisonCols(block, cols);
     }
+    if (el.classList.contains('cmp-img-txt') && block._cmpCapOpen) { block._cmpCapOpen = null; if (mdlReadText(el) === '') { try { renderComparison(block); } catch (_) {} } }   // M5 — 비운 채 나가면 띠를 걷는다(옛 그림)
     window.pushHistory?.(); window.scheduleAutoSave?.();
     if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
   });
@@ -1188,6 +1206,31 @@ if (typeof document !== 'undefined') document.addEventListener('paste', (e) => {
   if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
 });
 window.cmpCopyRange = cmpCopyRange;   // editor.js _appCopy 가 부른다
+
+/* ══ M5(0914 cmp-unify) — 고른 칸 그림 넣기/빼기 · 아래 글 쓰기(패널 Special «Cell») ══
+ * 넣기: 한 칸 = 파일 고르기(cmpPickRowImage 한 벌) · 여럿 = 빈 그림 칸으로(우클릭 «이미지 칸으로»와 같은 꼴 · imgSrc 보존) · 빼기 = 글 칸으로(imgSrc 보존 — 우클릭 «텍스트 칸으로»와 같다). 글은 늘 남는다. */
+export function cmpCellsSetImage(block, on) {
+  const sel = cmpGetSelCells(block); if (!sel.length) return false;
+  if (on && sel.length === 1) { cmpPickRowImage(block, sel[0].colIdx, sel[0].rowIdx); return true; }
+  const cols = getComparisonCols(block.dataset);
+  for (const { colIdx: c, rowIdx: r } of sel) {
+    const row = cols[c]?.rows?.[r]; if (!row) continue;
+    if (on) { row.type = 'image'; row.imgSrc = row.imgSrc || ''; row.imgFit = row.imgFit || 'cover'; } else row.type = 'text';
+  }
+  setComparisonCols(block, cols); renderComparison(block);
+  window.pushHistory?.(); window.scheduleAutoSave?.();
+  if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
+  return true;
+}
+/** 글 없는 그림 칸에 아래 띠를 열고 바로 글 고치기로 들어간다(비운 채 나가면 띠가 걷힌다). */
+export function cmpOpenImgCaption(block, colIdx, rowIdx) {
+  block._cmpCapOpen = _cmpK(colIdx, rowIdx);
+  renderComparison(block);
+  const t = block.querySelector(`.cmp-img-txt[data-col-idx="${colIdx}"][data-row-idx="${rowIdx}"]`);
+  t?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+  return !!t;
+}
+window.cmpCellsSetImage = cmpCellsSetImage; window.cmpOpenImgCaption = cmpOpenImgCaption;
 
 /* ══ M3/M4(0914 cmp-unify) — 칼럼·행 옮기기/지우기/칼럼 더하기 «쓰기 한 벌» · 손 = js/cmp-handles.js 머리띠 · 아래 ＋ ══════════════
  * 이력 = push-after 한 번(패널 「+ 행 추가」·cmpAddRowAt 과 같은 규약) ⇒ ⌘Z 한 걸음. 옛 주소를 쥔 고른 칸·활성 칸/줄은 비운다.

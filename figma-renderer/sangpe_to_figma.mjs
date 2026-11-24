@@ -1325,12 +1325,15 @@ function renderBlock(block, parentId, x, y, availableWidth) {
           ryAcc += effRowH + gap;
           if (rType === 'image') {
             const src = isObj ? (r.imgSrc || '') : '';
+            // 0914 cmp-unify M5 — 그림 위 + 글 아래: 글이 있으면 아래 띠(에디터 comparison-block.js cmpImgCapH 와 같은 식) · 없으면 옛 명령 그대로
+            const capH = rText.trim() ? Math.round(rFont * 1.5) + 12 : 0;
+            const imgH = effRowH - capH;
             const rRedact = isObj ? r.redact : null;   // ★1012t1D4 셀 블러 — 에디터가 원본 대신 덮개 색만 싣는다
             if (rRedact) {
-              const imf = run('create_frame', { x: 0, y: ryTop, width: cw, height: effRowH, name: `cmp_img_${i}_${ri}`, parentId: card.id });
+              const imf = run('create_frame', { x: 0, y: ryTop, width: cw, height: imgH, name: `cmp_img_${i}_${ri}`, parentId: card.id });
               if (imf) run('set_fill_color', { nodeId: imf.id, color: hex(rRedact.cover) });
             } else if (src) {
-              const imf = run('create_frame', { x: 0, y: ryTop, width: cw, height: effRowH, name: `cmp_img_${i}_${ri}`, parentId: card.id });
+              const imf = run('create_frame', { x: 0, y: ryTop, width: cw, height: imgH, name: `cmp_img_${i}_${ri}`, parentId: card.id });
               if (imf) {
                 let b64 = '';
                 try {
@@ -1341,6 +1344,10 @@ function renderBlock(block, parentId, x, y, availableWidth) {
               }
             }
             // src 없으면 placeholder 빈슬롯 → goditor처럼 아무것도 안 그림(텍스트 노출 방지)
+            if (capH) {
+              const ct = run('create_text', { x: 0, y: ryTop + imgH + Math.round((capH - rFont) / 2), width: cw, text: rText, fontSize: rFont, fontWeight: isFeat ? 700 : 400, fontColor: hex(rowColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_rc_${i}_${ri}`, parentId: card.id });
+              if (ct) run('set_font_name', { nodeId: ct.id, family: fontB.family, style: fontB.style });
+            }
           } else {
             const ry = ryTop + Math.round((effRowH - rFont) / 2);
             const rt = run('create_text', { x: 0, y: ry, width: cw, text: rText, fontSize: rFont, fontWeight: isFeat ? 700 : 400, fontColor: hex(rowColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_r_${i}_${ri}`, parentId: card.id });
