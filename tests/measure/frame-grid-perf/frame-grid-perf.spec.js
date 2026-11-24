@@ -5,7 +5,7 @@
  *   blocks(.frame-block+.text-block 수 — 새 모델만 의미) · nodes(캔버스 요소 수) · bytes(getSerializedCanvas 길이)
  *   layerMs(buildLayerPanel 중앙값×7) · histMs(pushHistory 중앙값×7 — 매번 한 글자 바꿔 중복 차단 피함)
  *   renderMs(old = renderGridBlock 한 번 = 옛 모델의 «편집 한 번» 값 · new = applyFrameGrid)
- *   drag(글자 하나를 칸→칸 끌기 · rAF 간격 p50/p95/max ms · 한 제스처 벽시계 ms)
+ *   drag(글자 하나를 칸→칸 끌기 · rAF 간격 p50/p95/max ms · 한 제스처 벽시계 ms) · entryMs(마우스 첫 진입 둘레 최대 틈 — 표본 밖) · dropMax(드롭 -20~+250ms 최대 틈)
  * 시간 단언 없음 — 숫자를 FG_PERF_OUT 에 쓰고 콘솔에 표로 찍는다. 장비·충전 상태는 부르는 쪽이 적는다.
  * ⚠️헤드리스 rAF 는 디스플레이 동기 없이 돈다 — drag p95 는 «상대 비교»(old vs new · 장면 간)로만 읽는다.
  */
@@ -34,5 +34,5 @@ test('frame-grid 성능 게이트 — S3 · S8 · P10 × old/new', async ({ brow
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), host: require('os').hostname(), rows }, null, 1));
   console.log('scene model  blocks  nodes   bytes    layerMs histMs renderMs drag(p50/p95/max·wall)  errs');
-  for (const r of rows) if (r.fail) console.log(`${r.scene} ${r.model} FAIL ${r.fail}`); else console.log(`${r.scene.padEnd(5)} ${r.model.padEnd(5)} ${String(r.blocks).padStart(6)} ${String(r.nodes).padStart(6)} ${String(r.bytes).padStart(8)} ${String(r.layerMs).padStart(8)} ${String(r.histMs).padStart(6)} ${String(r.renderMs).padStart(8)}  ${r.drag.p50}/${r.drag.p95}/${r.drag.max}·${r.drag.wallMs}${r.drag.moved ? '' : ' (안 옮겨짐!)'}  ${r.errs}`);
+  for (const r of rows) if (r.fail) console.log(`${r.scene} ${r.model} FAIL ${r.fail}`); else console.log(`${r.scene.padEnd(5)} ${r.model.padEnd(5)} ${String(r.blocks).padStart(6)} ${String(r.nodes).padStart(6)} ${String(r.bytes).padStart(8)} ${String(r.layerMs).padStart(8)} ${String(r.histMs).padStart(6)} ${String(r.renderMs).padStart(8)}  ${r.drag.p50}/${r.drag.p95}/${r.drag.max}·${r.drag.wallMs} 진입 ${r.drag.entryMs} 드롭 ${r.drag.dropMax}${r.drag.moved ? '' : ' (안 옮겨짐!)'}  ${r.errs}`);
 });

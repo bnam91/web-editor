@@ -17,6 +17,8 @@ async function boot(page) {
 }
 
 /* 장면 만들기 — 넣기 문을 수천 번 부르면 pushHistory 가 장면을 먼저 무너뜨린다 ⇒ 글자 틀 하나를 만들고 «복제»한다(재는 것은 만든 뒤의 비용). */
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { void document.documentElement.offsetHeight; r(); }))));   // rAF 두 번 + 강제 읽기
+
 async function build(page, s, model) {
   return page.evaluate(({ s, model }) => {
     const sec = document.querySelector('.section-block');
@@ -93,13 +95,23 @@ async function dragProbe(page, model) {
     window.selectBlock?.(src.id);   // 고르지 않은 프레임의 자손은 누르기를 못 받는다(css :286) — 고른 뒤 끈다(리뷰 261123)
     src.scrollIntoView({ block: 'center' });
     const a = src.getBoundingClientRect(), b = dst.getBoundingClientRect();
-    window.__pfFrames = []; let last = performance.now(); window.__pfOn = true;
-    const tick = (t) => { if (!window.__pfOn) return; window.__pfFrames.push(t - last); last = t; requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
     return { sx: a.left + a.width / 2, sy: a.top + a.height / 2, dx: b.left + b.width / 2, dy: b.top + Math.min(b.height / 2, 40) };
   }, model);
+  // 표본 창 = 끌기만(지디 261125 · 태양 가라앉힘 실측): 빌드가 남긴 첫 스타일 계산(S8 3272)과 «마우스 첫 진입» :hover 재계산(editor-blocks.css:1074 · 23~30ms)은 창 밖에서 치른다.
+  //   첫 진입은 숨기지 않는다 → entryMs(진입 둘레 rAF 최대 틈)로 따로 남긴다.
+  await settle(page);
+  await page.evaluate(() => { window.__pfEntry = []; let last = performance.now(); window.__pfEntryOn = true; const tk = (t) => { if (!window.__pfEntryOn) return; window.__pfEntry.push(t - last); last = t; requestAnimationFrame(tk); }; requestAnimationFrame(tk); });
+  await page.mouse.move(pts.sx, pts.sy);
+  const entryMs = await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { window.__pfEntryOn = false; r(Math.round(Math.max(0, ...window.__pfEntry) * 10) / 10); }))));
+  await settle(page);
+  await page.evaluate(() => {
+    window.__pfFrames = []; window.__pfAt = []; let last = performance.now(); window.__pfOn = true;
+    const tick = (t) => { if (!window.__pfOn) return; window.__pfFrames.push(t - last); window.__pfAt.push(t); last = t; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    window.__pfDropAt = null; document.addEventListener('drop', () => { window.__pfDropAt = performance.now(); }, { capture: true, once: true });
+  });
   const t0 = Date.now();
-  await page.mouse.move(pts.sx, pts.sy); await page.mouse.down();
+  await page.mouse.down();
   await page.mouse.move(pts.sx + 10, pts.sy + 10, { steps: 3 });
   // 표본 ≥100 프레임(지디 261124 — ~20 프레임이면 p95 = 최악 1프레임) · 한 프레임에 한 걸음(실제 마우스 꼴) · 옛/새 같은 걸음 수 · FG_DRAG_STEPS
   const N = Number(process.env.FG_DRAG_STEPS || 120), x0 = pts.sx + 10, y0 = pts.sy + 10;
@@ -110,15 +122,17 @@ async function dragProbe(page, model) {
   await page.mouse.up();
   await page.waitForTimeout(200);
   const wall = Date.now() - t0;
-  return page.evaluate((wall) => {
+  return page.evaluate(({ wall, entryMs }) => {
     window.__pfOn = false;
+    const D = window.__pfDropAt, at = window.__pfAt, fr = window.__pfFrames;   // 드롭 닻 창(-20 ~ +250ms) 최대 틈 — 하네스가 드롭을 «덮지 않는다»의 자
+    const dw = D == null ? [] : fr.filter((_, i) => i > 0 && at[i] >= D - 20 && at[i] - fr[i] <= D + 250);
     const f = window.__pfFrames.slice(1).sort((x, y) => x - y);
     const q = (p) => f.length ? Math.round(f[Math.min(f.length - 1, Math.floor(p * f.length))] * 10) / 10 : null;
     const src = document.getElementById('pfSrc') || [...document.querySelectorAll('.text-block')].pop();
     const now = src ? ((src.closest('[data-grid-cell]') || src.closest('.grd-cell')) ? 'cell' : 'sec') : 'gone';   // 옛 G9 = 블럭이 줄이 되며 사라진다(gone)
     const moved = now === 'gone' || (src && (src.closest('[data-grid-cell]') || {}).id !== window.__pfFrom);
-    return { p50: q(0.5), p95: q(0.95), max: f.length ? Math.round(f[f.length - 1] * 10) / 10 : null, frames: f.length, wallMs: wall, moved };
-  }, wall);
+    return { p50: q(0.5), p95: q(0.95), max: f.length ? Math.round(f[f.length - 1] * 10) / 10 : null, frames: f.length, wallMs: wall, moved, entryMs, dropMax: dw.length ? Math.round(Math.max(...dw) * 10) / 10 : null };
+  }, { wall, entryMs });
 }
 
 module.exports = { SCENES, boot, build, measure, dragProbe };
