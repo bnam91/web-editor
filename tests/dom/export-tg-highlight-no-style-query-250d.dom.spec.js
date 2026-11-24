@@ -36,11 +36,14 @@ const exported = (page) => page.evaluate(async () => { const o = URL.createObjec
 const dropStyleQueries = (html) => { let out = html, i; while ((i = out.search(/@container\s+style\(/)) >= 0) { let j = out.indexOf('{', i), d = 1; j++; while (d && j < out.length) { if (out[j] === '{') d++; else if (out[j] === '}') d--; j++; } out = out.slice(0, i) + out.slice(j); } return out; };
 const inkOnYellow = async (page, html) => { await page.setContent(html, { waitUntil: 'load' }); const fill = await page.evaluate(() => getComputedStyle(document.getElementById('hl')).webkitTextFillColor); const png = (await page.locator('#hl').screenshot()).toString('base64'); const ink = await page.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, i.width, i.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] < 128 && d[k + 1] < 128) n++; return n; }, png); return { fill, ink }; };
 
-test('E0 [전제] 산출물에 @container 가 실리고, 지우면 없어진다', async ({ page }) => {
+/* ★기대 바뀜(P1.5 ⓔ 261125 · 지디 GO): 앱이 style() 쿼리를 걷었다(표식 = 런타임 클래스 .gd-tg-host · 배송본에선 벗김) → 산출물에 style 쿼리 0 · 표식 0.
+   E2 는 «쿼리를 버리는 브라우저» 흉내 그대로 — 버릴 게 없어도 형광펜 글자가 보여야 한다(배송본 [style*=…] 규칙이 맡는다). */
+test('E0 [전제] 산출물에 @container style() 없음 · 편집용 표식(gd-tg-host) 없음', async ({ page }) => {
   await boot(page);
   const h = await exported(page);
-  expect(h).toMatch(/@container\s+style\(/);
-  expect(dropStyleQueries(h)).not.toMatch(/@container\s+style\(/);
+  expect(h).toContain('background-clip: text');
+  expect(h).not.toMatch(/@container\s+style\(/);
+  expect(h, '배송본 요소에 편집용 표식 클래스가 남았다').not.toMatch(/class="[^"]*\bgd-tg-host\b/);   // 수확 CSS 의 .gd-tg-host 규칙 글은 걸리는 요소가 없어 죽은 줄 — 그림 무관
 });
 
 test('E1 지원 브라우저 — 형광펜 글자가 보인다', async ({ page }) => {
