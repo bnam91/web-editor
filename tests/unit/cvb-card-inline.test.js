@@ -136,6 +136,10 @@ before(async () => {
       [/import \{([^}]*)\} from '\.\/_appearance-section\.js';/,
        (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
          .map(n => `const ${n} = () => "";`).join(' ')],
+      /* 표준 Layout C2(49c2c5857 · 261125) — 크기·슬롯 줄이 부품(_layout-section.js)으로 그려진다. 패널 마크업을 안 잰다 → 같은 꼴 '' 더블 · ⛔없으면 이 파일 21개 통째 빨강(실측 K 261125). */
+      [/import \{([^}]*)\} from '\.\/_layout-section\.js';/,
+       (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
+         .map(n => `const ${n} = () => "";`).join(' ')],
       [/import \{([^}]*)\} from '\.\/_panel-rendered\.js';/,
        (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
          .map(n => `const ${n} = () => "";`).join(' ')],
