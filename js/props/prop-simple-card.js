@@ -2,7 +2,7 @@
 // prop-canvas.js에서 분리: 심플 카드 블록 프로퍼티 패널 (showSimpleCardProperties + _escHtml)
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck } from './_helpers.js';
-import { renderPanel, sec, expandSection } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, scopeChipsHTML, hintHTML } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
 /* 색 코드 칸의 배선은 «한 자리»에서 온다 — 이 파일 안에만 손복사본이 여섯 벌 있었다
    (input/blur 가 아예 없어 무효값이 영원히 남던 사본 포함). 2026-09-20 유닛 colorhex. */
@@ -92,9 +92,110 @@ function _applyCvbLabelMode(block, newMode) {
 //   정수  = 그 카드를 펼친 채로 그린다(기억에도 남는다)
 //   null  = 전부 접는다
 //   생략  = 기억값 그대로 (updateCanvasBlock 의 패널 갱신이 이 경로다 → 펼침이 유지된다)
+/* ── 0.9.14 C2 «고른 카드» 패널(PLAN-0914-card-unify · 시안 card.tpl.html) ─────────────────────────────────────
+ * 절 = 표준 v1 순서(Content 범위 칩 → Typography(블럭 절 · 흐림) → Fill 글자색 → Stroke 테두리 → Card 배경·그림).
+ * 쓰기 = 장 키 옛 이름만(cellBg · titleColor* · descColor* · borderWidth/borderColor · imgFit · imgSrc) · 새 키 0.
+ * 여럿 = 한꺼번에 · 다른 값 = Mixed · 한 번 바꿈 = updateCanvasBlock({cards}) 한 번 = 이력 한 칸(⌘Z 한 번).
+ * 글자색 장 키는 슬롯이 있는 라벨 위치(top → *Top · both → *Top+*Bottom)에서만 렌더가 읽는다 — 그 밖(아래·오버레이·가로)은
+ *   새 키를 안 만들려고 칸을 막고 까닭을 단다(블럭 절 Fill 의 제목 색/설명 색이 그 자리). */
+let _cvbSelScope = 'title';
+function _cvbSelSlots(block) {
+  if ((block.dataset.cardOrient || 'portrait') === 'landscape') return [];
+  const lp = block.dataset.labelPos || 'bottom';
+  return lp === 'top' ? ['Top'] : lp === 'both' ? ['Top', 'Bottom'] : [];
+}
+function _cvbSelSame(arr) { return arr.every(v => v === arr[0]) ? arr[0] : null; }   // null = Mixed
+function _cvbSelApply(block, ix, fn) {
+  const n = Math.max(1, parseInt(block.dataset.gridCols) || 1) * Math.max(1, parseInt(block.dataset.gridRows) || 1);
+  const cards = JSON.parse(block.dataset.cards || '[]');
+  while (cards.length < n) cards.push({ title: '', desc: '', imgSrc: '', cellBg: '' });
+  ix.forEach(i => { cards[i] = { ...cards[i] }; fn(cards[i]); });
+  const r = window.updateCanvasBlock(block.id, { cards });
+  if (r && r.ok === false) window.showToast?.(`카드 바꾸기 실패: ${r.message}`);
+}
+function _cvbSelColorRow(id, label, val, { disabled = false, why = '' } = {}) {
+  const hex = val ? formatHex6(val) : '';
+  return `<div class="prop-color-row"${why ? ` title="${_escHtml(why)}"` : ''}>
+        <span class="prop-label">${label}</span>
+        <div class="prop-color-swatch" style="background:${val || 'transparent'}"><input type="color" id="${id}-pick" value="${parseHex6(val) || '#ffffff'}" aria-label="${label}"${disabled ? ' disabled' : ''}></div>
+        <input type="text" class="prop-color-hex" id="${id}-hex" value="${hex}" maxlength="7" aria-label="${label}"${val === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}${disabled ? ' disabled' : ''}>
+      </div>`;
+}
+function _showCvbCardSel(block, ix) {
+  const cards = JSON.parse(block.dataset.cards || '[]');
+  const ms = ix.map(i => cards[i] || {});
+  const slots = _cvbSelSlots(block);
+  const scope = _cvbSelScope;
+  const ck = scope === 'title' ? 'titleColor' : 'descColor';
+  const txtCol = slots.length ? _cvbSelSame(ms.flatMap(m => slots.map(s => m[ck + s] || ''))) : '';
+  const bg = _cvbSelSame(ms.map(m => m.cellBg || ''));
+  const bw = _cvbSelSame(ms.map(m => String(parseInt(m.borderWidth) || 0)));
+  const bc = _cvbSelSame(ms.map(m => m.borderColor || ''));
+  const fit = _cvbSelSame(ms.map(m => m.imgFit || 'cover'));
+  const anyImg = ms.some(m => m.imgSrc), allImg = ms.every(m => m.imgSrc);
+  const noSlotWhy = '이 라벨 위치에선 카드마다 글자색 키가 없어요 — 블럭 Fill 의 제목 색/설명 색을 쓰세요(라벨 위치 위·위아래에서 카드별)';
+  renderPanel(block, {
+    header: blockHeaderHTML({
+      icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="1" width="10" height="10" rx="1"/><rect x="4" y="4" width="4" height="4"/></svg>`,
+      name: `카드 ${ix.length}장`,
+      crumb: ix.map(i => `카드 ${i + 1}`).join(' · '),
+      id: block.id,
+    }),
+    sections: [
+      sec('content', `<div id="cvbsel-scope">${scopeChipsHTML([{ scope: 'title', label: '제목' }, { scope: 'desc', label: '설명' }], scope)}</div>
+      ${hintHTML('Esc = 블럭 · ⇧ 사각 · ⌘ 한 장 · 더블클릭 = 글')}`),
+      sec('typography', `<div class="cvb-text-area-dim" style="opacity:0.35;pointer-events:none;" title="글꼴·크기는 블럭 절 그대로(카드마다 안 쪼갬)">
+      <div class="prop-row"><span class="prop-label">${scope === 'title' ? '제목 크기' : '설명 크기'}</span><input type="number" class="prop-number" id="cvbsel-size" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" disabled></div>
+      </div>`),
+      sec('fill', _cvbSelColorRow('cvbsel-text', scope === 'title' ? '제목 색' : '설명 색', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy })),
+      sec('stroke', `<div class="prop-row"><span class="prop-label">테두리</span><input type="number" class="prop-number" id="cvbsel-border-w" min="0" max="20" step="1" value="${bw ?? ''}"${bw === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}></div>
+      ${_cvbSelColorRow('cvbsel-border', '테두리 색', bc)}`),
+      sec('special', `${_cvbSelColorRow('cvbsel-bg', '카드 배경', bg)}
+      <button class="prop-btn-full" id="cvbsel-img-add">${allImg ? '그림 바꾸기…' : '그림 넣기…'}</button>
+      <div class="prop-row"><span class="prop-label">맞춤</span><div class="prop-align-group" id="cvbsel-fit">
+        <button class="prop-align-btn${fit === 'cover' ? ' active' : ''}" data-fit="cover">채우기</button><button class="prop-align-btn${fit === 'contain' ? ' active' : ''}" data-fit="contain">맞추기</button></div></div>
+      <button class="prop-btn-full" id="cvbsel-img-del"${anyImg ? '' : ' disabled'}>그림 빼기</button>`, { title: 'Card' }),
+    ],
+  });
+  const $ = (id) => document.getElementById(id);
+  const apply = (fn) => _cvbSelApply(block, ix, fn);
+  const wireColor = (id, set) => {
+    const go = (v) => { const h = parseHex6(v); if (h) apply(m => set(m, h)); };
+    $(id + '-pick')?.addEventListener('change', e => go(e.target.value));
+    $(id + '-hex')?.addEventListener('change', e => go(e.target.value));
+  };
+  document.querySelectorAll('#cvbsel-scope [data-scope]').forEach(b => b.addEventListener('click', () => { _cvbSelScope = b.dataset.scope; _showCvbCardSel(block, ix); }));
+  if (slots.length) wireColor('cvbsel-text', (m, h) => slots.forEach(s => { m[ck + s] = h; }));
+  wireColor('cvbsel-border', (m, h) => { m.borderColor = h; if (!(parseInt(m.borderWidth) > 0)) m.borderWidth = 1; });
+  wireColor('cvbsel-bg', (m, h) => { m.cellBg = h; });
+  $('cvbsel-border-w')?.addEventListener('change', e => { const v = parseInt(e.target.value); if (Number.isInteger(v) && v >= 0 && v <= 20) apply(m => { m.borderWidth = v; if (v > 0 && !m.borderColor) m.borderColor = '#ffffff'; }); });
+  document.querySelectorAll('#cvbsel-fit [data-fit]').forEach(b => b.addEventListener('click', () => apply(m => { m.imgFit = b.dataset.fit; })));
+  $('cvbsel-img-del')?.addEventListener('click', () => apply(m => { m.imgSrc = ''; }));
+  $('cvbsel-img-add')?.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*';
+    input.onchange = (e) => {   // 몸통 = canvas-block.js _triggerCvbCardImage 와 같은 문(10MB · grdAssetSrcFor) — 여러 장에 한 번에
+      const file = e.target.files && e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      if (file.size > 10 * 1024 * 1024) { alert('이미지 파일은 10MB 이하만 업로드할 수 있습니다.'); return; }
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const src = await window.grdAssetSrcFor(block, ev.target.result); if (!src) return;
+        apply(m => { m.imgSrc = src; if (!m.imgFit) m.imgFit = 'cover'; });
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  });
+  window.lnAugmentCardPanel?.(block);   // 옛 패널 꼬리와 같은 두 줄 — 고른 카드/줄의 줄바(+ 줄 추가)·손잡이 · 행 경계 거터
+  window.showCvbGutters?.(block);
+}
+
 function showSimpleCardProperties(block, expandCardArg) {
   if (expandCardArg === null) JSON.parse(block.dataset.cards || '[]').forEach((_, i) => _cvbSetExpanded(block, i, false));
   else if (Number.isInteger(expandCardArg)) _cvbSetExpanded(block, expandCardArg, true);
+  const _selIdx = window.cvbSelectedCards?.(block) || [];
+  if (_selIdx.length) { _showCvbCardSel(block, _selIdx); return; }   // 0.9.14 C2 — 카드를 고르면 «고른 카드» 패널(고르지 않으면 아래 옛 패널 그대로)
   const w         = parseInt(block.dataset.canvasW)  || 360;
   const h         = parseInt(block.dataset.canvasH)  || 480;
   const radius    = parseInt(block.dataset.radius)   || 12;
