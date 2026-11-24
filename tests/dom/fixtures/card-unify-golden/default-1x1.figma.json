@@ -1,0 +1,34 @@
+{
+ "type": "card-grid",
+ "id": "ID5",
+ "cards": [
+  {
+   "title": "카드 제목",
+   "desc": "",
+   "imgSrc": "",
+   "cellBg": ""
+  }
+ ],
+ "gridCols": 1,
+ "gridRows": 1,
+ "cardGap": 12,
+ "canvasW": 360,
+ "canvasH": 480,
+ "radius": 12,
+ "imgRatio": 76,
+ "cardMode": "simple",
+ "textBg": "#a2abb8",
+ "labelPos": "below",
+ "overlayHeight": 180,
+ "overlayWidth": 100,
+ "gradientBg": "",
+ "imgShape": "rect",
+ "titleSize": 40,
+ "descSize": 22,
+ "titleColor": "",
+ "descColor": "",
+ "iconColor": "",
+ "textAlign": "center",
+ "padX": 0,
+ "height": 480
+}

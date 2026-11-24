@@ -1,0 +1,38 @@
+{
+ "type": "card-grid",
+ "id": "ID5",
+ "cards": [
+  {
+   "title": "오버A",
+   "desc": "그라데이션",
+   "imgSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjMmU4NmRlIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iOSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg=="
+  },
+  {
+   "title": "오버B",
+   "desc": "",
+   "imgSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjYzAzOTJiIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iOSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg=="
+  }
+ ],
+ "gridCols": 2,
+ "gridRows": 1,
+ "cardGap": 12,
+ "canvasW": 240,
+ "canvasH": 300,
+ "radius": 12,
+ "imgRatio": 60,
+ "cardMode": "simple",
+ "textBg": "linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.8))",
+ "labelPos": "overlay-bottom",
+ "overlayHeight": 180,
+ "overlayWidth": 100,
+ "gradientBg": "linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.8))",
+ "imgShape": "rect",
+ "titleSize": 45,
+ "descSize": 26,
+ "titleColor": "",
+ "descColor": "",
+ "iconColor": "",
+ "textAlign": "center",
+ "padX": 0,
+ "height": 485
+}
