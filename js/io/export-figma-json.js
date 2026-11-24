@@ -1523,6 +1523,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         const L = live(el);
         const out = { type: 'frame', id: el.id || '', width: L ? L.offsetWidth : (parseInt(el.dataset.width) || null), height: L ? L.offsetHeight : 0,
           bg: el.dataset.bg || '', radius: parseInt(el.dataset.radius) || 0, free: true, children: [] };
+        /* 0.9.14 71행 칸 몫 — 배경 그림 키 둘. _frameBlock(태양 a4c5dfab1)과 «같은 식»(원문 src · 없음·자리표시 = 키 0 = 옛 바이트) — 렌더러 frame 갈래가 그대로 그린다 */
+        if (el.dataset.bgImg && el.dataset.bgImgEmpty !== '1') { out.bgImg = el.dataset.bgImg; out.bgSize = el.dataset.bgSize || 'cover'; }
         let acc = 0;
         kidsOf(el).forEach((c, i) => {
           const b = box(c, i, acc);
