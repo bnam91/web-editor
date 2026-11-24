@@ -355,6 +355,77 @@
   //   그 시점엔 아직 undefined 다. 실제 호출(mousedown 런타임)때 window 에서 다시 읽는다.
   function suppressAncestorDrag(block) { return window.suppressAncestorDrag(block); }
 
+  // ── 6단계 — 헤더 칸 고르기(클릭 · ⇧ 가로 범위) → ⌘M/우클릭 합치기·풀기 ─────────
+  //   저장 = 옛 키 mergedHeaderCols 그대로(updateTableBlock 한 문). 고르기 표식 = th.cell-selected(본문과 같은 표식 · 한 번에 한 쪽).
+  //   ⌘클릭(띄엄띄엄) = 거절. shortcut: 헤더는 한 줄(thead 첫 tr)만 본다 — 여러 줄 헤더가 생기면 cellSpanGrid 로.
+  const headTh = (block) => [...(block.querySelector('.tb-table > thead > tr')?.children || [])].filter((c) => c.tagName === 'TH');
+  function headSpans(block) {   // [{th, c0, c1}] 논리 열
+    let c = 0;
+    return headTh(block).map((th) => { const n = Math.max(1, th.colSpan || 1); const o = { th, c0: c, c1: c + n - 1 }; c += n; return o; });
+  }
+  function markHead(block, a, b) {
+    clearMarks(); window._tblSel = null;
+    const sp = headSpans(block);
+    let lo = Math.min(a, b), hi = Math.max(a, b);
+    sp.forEach((x) => { if (x.c1 >= lo && x.c0 <= hi) { lo = Math.min(lo, x.c0); hi = Math.max(hi, x.c1); } });
+    sp.forEach((x) => { if (x.c0 >= lo && x.c1 <= hi) x.th.classList.add('cell-selected'); });
+    return { lo, hi };
+  }
+  let _hAnchor = null;   // { block, c }
+  window.tblHeaderMergeToggle = function (block) {
+    block = block || document.querySelector('.table-block.selected');
+    if (!block) return false;
+    const sp = headSpans(block).filter((x) => x.th.classList.contains('cell-selected'));
+    if (!sp.length) return false;
+    let cur = [];
+    try { cur = JSON.parse(block.dataset.mergedHeaderCols || '[]'); } catch (_) { cur = []; }
+    if (!Array.isArray(cur)) cur = [];
+    const lo = sp[0].c0, hi = sp[sp.length - 1].c1;
+    let next;
+    if (sp.length === 1 && lo !== hi) next = cur.filter(([s]) => s !== lo);          // 합친 칸 하나 = 풀기
+    else if (sp.length >= 2) next = cur.filter(([s, n]) => s + n - 1 < lo || s > hi).concat([[lo, hi - lo + 1]]).sort((x, y) => x[0] - y[0]);
+    else { window.showToast?.('헤더 칸 두 개 이상 고르고 ⌘M'); return true; }
+    // 헤더 글 무손실 — mergedHeaderCols 만 주면 updateTableBlock 이 옛 th 글을 «차례대로» 다시 깔아 합친 뒤 칸 글이 밀리고 끝 글이 잘린다.
+    //   새 칸마다 «그 논리 열 범위에 있던 옛 칸 글»을 이어붙인 headers(시각 칸 목록)를 같이 준다(본문 mergeSelectedCells 와 같은 꼴 · 풀면 첫 칸에만) — 한 번에 그려 ⌘Z 한 칸.
+    const before = headSpans(block).map((x) => ({ c0: x.c0, t: (x.th.textContent || '').trim() }));
+    const C = before.length ? headSpans(block).slice(-1)[0].c1 + 1 : 0;
+    const headers = [];
+    for (let c = 0; c < C;) {
+      const m = next.find(([s0]) => s0 === c);
+      const n = m ? m[1] : 1;
+      headers.push(before.filter((o) => o.c0 >= c && o.c0 < c + n).map((o) => o.t).filter(Boolean).join(' '));
+      c += n;
+    }
+    const r = window.updateTableBlock?.(block.id, { headers, mergedHeaderCols: next });
+    if (!r || r.ok === false) { window.showToast?.('헤더 병합 실패: ' + (r?.message || '')); return true; }
+    const tip = window.getHistoryTip?.();
+    if (sp.length === 1) markHead(block, lo, lo); else markHead(block, lo, hi);
+    // 고르기 표식을 걷은 자리에 class="" 가 남아 끝 표본과 어긋나면 ⌘Z 가 «되돌리기 전 체크포인트»를 하나 더 쌓는다 → 끝 표본을 제자리에서 다시 찍는다(새 칸 0)
+    if (tip && tip.seq != null) window.restampHistoryTop?.(tip.seq);
+    window.scheduleAutoSave?.();
+    window.showToast?.(sp.length === 1 ? '헤더 병합 풀림' : `헤더 칸 ${hi - lo + 1}칸 합침`);
+    return true;
+  };
+
+  document.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    const th = e.target.closest && e.target.closest('.table-block .tb-table > thead th');
+    if (!th) return;
+    const block = th.closest('.table-block');
+    if (!block || !block.classList.contains('selected')) return;
+    if (th.getAttribute('contenteditable') === 'true') return;
+    if (document.activeElement && document.activeElement.isContentEditable) return;
+    const me = headSpans(block).find((x) => x.th === th);
+    if (!me) return;
+    e.preventDefault();
+    e.stopPropagation();
+    armClickSwallow();
+    if (e.metaKey || e.ctrlKey) { window.showToast?.('헤더는 이어진 가로 범위만 합칠 수 있어요 — ⇧클릭으로 고르세요'); return; }
+    if (e.shiftKey && _hAnchor && _hAnchor.block === block) markHead(block, _hAnchor.c, me.c0);
+    else { markHead(block, me.c0, me.c1); _hAnchor = { block, c: me.c0 }; }
+    notify(block);
+  }, true);
+
   // ── 셀 선택 입력(mousedown: shift-click / 드래그 사각) ──────────
   document.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
@@ -419,8 +490,8 @@
       document.removeEventListener('mousemove', onMove, true);
       document.removeEventListener('mouseup', onUp, true);
       restoreAncestorDrag();
-      // 드래그로 셀을 선택한 경우 직후 click을 삼켜 block-drag click(→deselectAll)이
-      // 방금 만든 셀 선택을 지우지 못하게 한다. 순수 클릭(미시작)은 일반 흐름 유지.
+      // 직후 click을 삼켜 block-drag click(→deselectAll)이 방금 만든 셀 선택을 지우지 못하게 한다.
+      // (0.9.14 3단계부터 순수 클릭도 «그 칸 하나»를 고르므로 늘 삼킨다 · 더블클릭 편집은 dblclick 사건이라 그대로)
       if (!started) applyRect(tbody, cell, cell);   // 3단계 — 맨 클릭 = 그 칸 하나
       armClickSwallow();
       notify(block);
