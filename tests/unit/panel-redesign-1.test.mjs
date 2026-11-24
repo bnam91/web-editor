@@ -126,7 +126,7 @@ test('R5a 패딩 새 이름 — 블럭 줄 «상하패딩·좌우패딩·좌측�
   }
   const src = Object.fromEntries(files);
   assert.match(src['prop-step'], />좌측패딩<[\s\S]*id="stb-padl-slider"/);
-  assert.match(src['prop-table'], />좌우패딩</, '★표 «좌우 여백» → «좌우패딩»(v6)');
+  assert.match(src['prop-table'], /layoutPadSlotHTML\(\{\s*xId:\s*'tbl-padx-number'/, '★표 좌우패딩 = 표준 Layout 패딩 슬롯 x(tbl-padx-number · C1 59b15b04d 를 T1 이 받음 — 옛 «좌우패딩» 라벨 줄은 걷혔다 · 지디 261125 (나))');
   assert.match(src['prop-text-template'], /sliderRowHTML\('태그 좌우', 'txt-label-padx-slider'[^\n]*title="태그 좌우패딩"/, '★태그 알약 여백 = 짧은 라벨 «태그 좌우» + title(시안 v9 · Q24)');
   /* Q27 — 뜻이 다른 줄은 그대로 */
   assert.match(stripComments(readSrc(ROOT, 'js/props/prop-section.js')), /아래 패딩/);
