@@ -319,7 +319,7 @@ const _DECO_ST = ['background', 'borderRadius', 'padding', 'alignItems', 'justif
 let _fgClip = null, _fgClipAt = 0;
 function _selectedCellsOneHost() {
   const sel = [...document.querySelectorAll('#canvas .selected')].filter((e) => !e.classList.contains('section-block'));
-  const cells = sel.filter(isFrameGridCell);
+  const cells = [...new Set([...sel.filter(isFrameGridCell), ...document.querySelectorAll('#canvas .fg-cell-selected')])];   // D3 ⇧로 고른 칸도 칸 범위
   if (!cells.length) return null;
   const host = cells[0].parentElement;
   if (!cells.every((k) => k.parentElement === host)) return null;
@@ -339,7 +339,14 @@ export function frameGridCopyCells() {
     st: Object.fromEntries(_DECO_ST.map((p) => [p, k.el.style[p]])),
   }));
   _fgClip = { h: r1 - r0 + 1, w: c1 - c0 + 1, items };
-  _fgClipAt = window._internalClipboardTime = Date.now();
+  /* ⑶ OS 에도 TSV(옛 그리드 grdCopyRange 와 같은 자 · 합친 칸은 머리 칸에만 글) — claimInternalClipboard 가 «고디터 복사가 최신» 시각도 찍는다 */
+  const txt = (el) => [...el.querySelectorAll('.text-block')].map((t) => t.innerText.trim()).filter(Boolean).join(' ').replace(/[\t\r\n]+/g, ' ');
+  const grid = Array.from({ length: _fgClip.h }, () => Array(_fgClip.w).fill(''));
+  items.forEach((it) => { grid[it.dr][it.dc] = txt(g.cells.find((k) => k.r - r0 === it.dr && k.c - c0 === it.dc).el); });
+  const tsv = grid.map((row) => row.join('\t')).join('\n');
+  if (window.claimInternalClipboard) window.claimInternalClipboard(tsv.replace(/[\t\n]/g, '') ? tsv : `고디터 그리드 칸 ${_fgClip.w}×${_fgClip.h}`);
+  else window._internalClipboardTime = Date.now();
+  _fgClipAt = window._internalClipboardTime;
   window.showToast?.(`칸 ${_fgClip.w}×${_fgClip.h} 복사했어요`);
   return true;
 }
