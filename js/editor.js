@@ -3344,6 +3344,7 @@ document.addEventListener('keydown', e => {
       window.showGridProperties?.(_gridSelEsc, null);
       return;
     }
+    if (window.cvbClearCardSel?.()) return;   // 0.9.14 C1 — 첫 Esc 는 고른 카드만 푼다(블럭은 남음)
     if (window.lnEscLine?.()) return;   // ★BT2 D10 — 말풍선·챗도 «줄 선택만» 먼저 푼다(그리드와 같은 규칙)
     deselectAll();
   }
@@ -4569,6 +4570,7 @@ function clearSelectionMarks(root) {
   canvas.querySelectorAll('.grb-pie-cell-selected').forEach(el => el.classList.remove('grb-pie-cell-selected'));
   // ★1017t1f5 — 꺾은선 «값 라벨 선택» 마커도 같은 자리에서 해제 (drag-utils.js grbVLabelPick 와 짝 · 같은 까닭)
   canvas.querySelectorAll('.grb-vlabel-cell-selected').forEach(el => el.classList.remove('grb-vlabel-cell-selected'));
+  canvas.querySelectorAll('.cvb-cell-selected').forEach(el => { el.classList.remove('cvb-cell-selected'); if (!el.classList.length) el.removeAttribute('class'); });   // 0.9.14 C1 — 카드 «고른 카드» 표식(canvas-block.js cvbCardPick 과 짝 · 상태는 이 표식 하나뿐)
   // ★0918 grid: 마커만 지우고 «모델»(활성줄 WeakMap)을 두면, 블럭으로 다시 골랐을 때 옛 줄이 살아나
   //   Backspace 가 줄 삭제 분기로 새서 블럭이 안 지워졌다. 블럭을 떠나면 줄 선택도 해제한다.
   window.grdClearAllActiveLines?.(canvas);
