@@ -471,3 +471,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 - `iconify-bundle-preview.dom.spec.js:59` B2 — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3 · srv workers 1 ×5 0/5 · srv workers 2 ×3 0/3.
 - `s3v-icon-text.dom.spec.js:122` ⒤⒦ — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3.
 - `ft-restore-remeasures-at-other-width.dom.spec.js:112` X0 — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3(앞 2026-11-21 dev16 줄과 같은 칸).
+
+## 2026-11-24 · ds/0914-table-unify S2 이웃 묶음(srv workers 1 · 3파일씩) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `asset-imgedit-copy-scratch-1116.dom.spec.js:88` S3 — srv 묶음 1/1 빨강(재시도 초록) · srv workers 1 단독 ×3 0/3.
