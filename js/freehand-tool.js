@@ -80,13 +80,6 @@ function _onUp(e) {
 
 /** 모은 점(host 로컬 px) → 확정. 시험·진단도 이 문(현재 도구·보정 세기·붓 프리셋을 따른다). 만든 것을 돌려준다(없으면 null). */
 function commitFreehand(host, pts, tool = _tool) {
-  /* 0.9.13 45행 — 섹션 «안» 연필·붓도 그린 자리에 떠 있는(IAL) 벡터: 점을 #canvas-scaler 좌표로 옮겨 섹션 밖과 «같은» 길(받을 섹션·조임·이력)로. 옛: 흐름 블럭(앞 선 아래로 쌓임) */
-  const scaler = document.getElementById('canvas-scaler');
-  if (scaler && host !== scaler && host.classList?.contains('section-block')) {
-    const z = _zoom(), hr = host.getBoundingClientRect(), sr = scaler.getBoundingClientRect(), dx = (hr.left - sr.left) / z, dy = (hr.top - sr.top) / z;
-    pts = pts.map((p) => ({ x: p.x + dx, y: p.y + dy }));
-    host = scaler;
-  }
   const segs = fitCurve(pts, smoothToError(_smooth()) / _zoom());   // 보정 오차 = 화면 px → 로컬 px
   if (!segs.length) { window.showToast?.('조금 더 길게 그려 주세요'); return null; }
   if (tool !== 'brush') return window.commitPenNodes?.(host, segmentsToPenNodes(segs), false) ?? null;

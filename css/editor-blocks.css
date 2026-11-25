@@ -689,8 +689,6 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .vector-overlay-handle.ne { cursor: ne-resize; }
 .vector-overlay-handle.sw { cursor: sw-resize; }
 .vector-overlay-handle.se { cursor: se-resize; }
-.vector-overlay-handle.n, .vector-overlay-handle.s { cursor: ns-resize; }
-.vector-overlay-handle.e, .vector-overlay-handle.w { cursor: ew-resize; }
 
 /* ── Canvas Block corner radius handle ── */
 .canvas-radius-handle {
