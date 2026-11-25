@@ -149,8 +149,9 @@ test('K5b (151) 다시 열기 ⇒ 저장 바이트 같음 · 라이브 차이는
   const { errs } = await setup(page);
   await addKid(page, 'body');
   await addKid(page, 'h2');
-  const r = await page.evaluate(() => {
+  const r = await page.evaluate(async () => {
     window.deselectAll?.();   // 고른 줄 표시(패널 쪽 임시 표식)는 재는 양이 아니다
+    await new Promise((res) => requestAnimationFrame(() => res()));   // gd-has-sel 은 MutationObserver(_hmApply · P1.5 ⓗ 8a91859c5)가 «다음 틱»에 걷는다 — 같은 틱에 읽으면 고른 흔적이 라이브에 남아 길이가 다르게 잡혔다(저장 바이트는 벗겨져 같음)
     const live = () => document.querySelector('#gG .grd-inner').innerHTML;
     const sortAttrs = (h) => { const t = document.createElement('template'); t.innerHTML = h; t.content.querySelectorAll('.tb-rotate-zone').forEach((z) => z.remove());   /* 회전 손잡이 = 편집 UI · 저장 안 됨 */ t.content.querySelectorAll('*').forEach((e) => { const a = [...e.attributes].sort((x, y) => (x.name < y.name ? -1 : 1)); a.forEach((x) => e.removeAttribute(x.name)); a.forEach((x) => e.setAttribute(x.name, x.value)); }); return t.innerHTML; };
     const A = live(); const sA = window.getSerializedCanvas();

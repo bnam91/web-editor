@@ -157,6 +157,7 @@ export function duplicateSlideCell(block, src) {
   const c = from.cloneNode(true);
   [c, ...c.querySelectorAll('[id]')].forEach((el) => { el.id = genId(String(el.id).split('_')[0] || 'el'); });
   [c, ...c.querySelectorAll('.selected')].forEach((el) => el.classList.remove('selected'));
+  window.runtimeMarkers?.stripTree?.(c, new Set(['gd-tg-host']));   // 2회차 리뷰 N2 — 살아 있는 칸 사본에 지나감 표식·gd-has-sel 이 따라왔다(공용 helper · gd-tg-host 는 그림 파생 표식이라 남김)
   from.after(c);
   renderSlideBlock(block);
   [c, ...c.querySelectorAll('.frame-block')].forEach((f) => window.bindFrameDropZone?.(f));
