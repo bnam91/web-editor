@@ -23,8 +23,8 @@ async function setup(page, opts) {
   return errs;
 }
 const pick = (page, c, r) => page.locator(`#tbl-grid-picker .grid-picker-cell[data-r="${r}"][data-c="${c}"]`).click();
-const head = (page) => page.evaluate(() => [...window.__b.querySelectorAll('.tb-table thead th')].map((th) => [th.textContent.trim(), Number(th.getAttribute('colspan') || 1)]));
-const key = (page) => page.evaluate(() => window.__b.dataset.mergedHeaderCols ?? null);
+const head = (page) => page.evaluate(() => [...document.getElementById(window.__b.id).querySelectorAll('.tb-table thead th')].map((th) => [th.textContent.trim(), Number(th.getAttribute('colspan') || 1)]));
+const key = (page) => page.evaluate(() => document.getElementById(window.__b.id).dataset.mergedHeaderCols ?? null);   // ⌘Z 복원은 블럭 DOM 을 갈아 끼운다 — 잡아 둔 노드 말고 id 로 다시 찾는다
 const toast = (page) => page.evaluate(() => { const t = document.getElementById('editor-toast'); return t && t.classList.contains('show') ? t.textContent : null; });
 const FIVE = { headers: ['A', 'B', 'C', 'D', 'E'], rows: [['a', 'b', 'c', 'd', 'e'], ['f', 'g', 'h', 'i', 'j']] };
 
@@ -39,6 +39,7 @@ test('MP1 헤더 B~D 합침(1:3) → 4열 = 무변 · 3열 = 줄어듦(1:2) + �
   await page.evaluate(() => document.activeElement?.blur());
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(() => key(page)).toBe('[[1,3]]');
+  expect(await head(page), '⌘Z 한 칸 = 3열로 줄이기 전(4열 · B~D 합침)').toEqual([['A', 1], ['B', 3]]);
   expect(errs).toEqual([]);
 });
 
