@@ -16,6 +16,7 @@ import path from 'path';
 import os from 'os';
 import { cssGradientToFigmaPaint } from './gradient-paint.mjs';
 import { applyTextRanges } from './text-ranges.mjs';
+import { cornerRadiusCalls } from './corner-calls.mjs';   // 모서리 따로(7-3)
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -298,7 +299,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       const _gr = run('set_gradient', { nodeId: frame.id, ..._gPaint });
       if (!_gr) console.log(`      ⚠️ frame gradient 실패 → 투명 폴백 ${block.id}`);
     }
-    if (block.radius) run('set_corner_radius', { nodeId: frame.id, radius: block.radius });
+    for (const c of cornerRadiusCalls(frame.id, block.radius, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3) = 같은 값끼리 corners 가림막 · 없으면 옛 한 값
     if (block.free) {
       for (const ch of (block.children || [])) {
         renderBlock(ch.block, frame.id, ch.x || 0, ch.y || 0, ch.w || fw);
@@ -493,7 +494,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
     });
     if (labelFrame) {
       run('set_fill_color', { nodeId: labelFrame.id, color: hex(lb.bg) });
-      if (lb.radius > 0) run('set_corner_radius', { nodeId: labelFrame.id, radius: lb.radius });
+      for (const c of cornerRadiusCalls(labelFrame.id, lb.radius, lb.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3)
 
       // 오토레이아웃 적용 (Shift+A) — 텍스트 수정 시 박스 자동 크기 조절
       run('set_auto_layout', {
@@ -762,7 +763,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       const bubble = run('create_frame', { x: bx, y: cy, width: bubbleW, height: bubbleH, name: `bubble_${mi}`, parentId: wrap.id });
       if (bubble) {
         run('set_fill_color', { nodeId: bubble.id, color: hex(bg) });
-        run('set_corner_radius', { nodeId: bubble.id, radius });
+        for (const c of cornerRadiusCalls(bubble.id, radius, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3) — 앱과 같이 말풍선마다 같은 네 값
         const tn = run('create_text', {
           x: padH, y: padV, width: bubbleW - padH * 2,
           text: m.text || '', fontSize, fontWeight: 400, fontColor: hex(color),
@@ -843,8 +844,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
         if (_ck) run('resize_node', { nodeId: _ck.id, width: Math.round(availableWidth), height: Math.round(imgH) });
         console.log(`      · image ${availableWidth}×${imgH} → ${node.id} (빈 슬롯 체커)`);
       }
-      if ((s.borderRadius || 0) > 0)
-        run('set_corner_radius', { nodeId: node.id, radius: s.borderRadius });
+      for (const c of cornerRadiusCalls(node.id, s.borderRadius, s.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3)
 
       // ── 오버레이 렌더링 ──
       if (block.overlayOn && node) {
@@ -922,7 +922,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       const cardFrame = run('create_frame', { x: cardX, y: cardY, width: cardW, height: thisH, name: `card_${i}`, parentId: wrapper.id });
       if (!cardFrame) return;
       run('set_fill_color', { nodeId: cardFrame.id, color: { r: 1, g: 1, b: 1, a: 0 } });
-      if (radius > 0) run('set_corner_radius', { nodeId: cardFrame.id, radius });
+      for (const c of cornerRadiusCalls(cardFrame.id, radius, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3)
 
       // 상단 영역: 이미지(있으면) / 아이콘(SVG) / 둘 다 없으면 생략
       const isIconCard = !card.imgSrc && card.icon && card.icon.svg;
@@ -1253,7 +1253,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
     const frame = run('create_frame', { x: bx, y, width: bw, height: bh, name: `banner02_${block.id || ''}`, parentId });
     if (!frame) return block.height || bh;
     run('set_fill_color', { nodeId: frame.id, color: /^transparent$/i.test(block.bg || '') ? { r: 1, g: 1, b: 1, a: 0 } : hex(block.bg || '#1a1f3d') });   // 표준 Fill F2-2 — 칠 없음 = 투명(hex() 는 # 아닌 글자를 흰색으로 읽는다 · 공용 함수는 안 고침)
-    if (block.radius) run('set_corner_radius', { nodeId: frame.id, radius: block.radius });
+    for (const c of cornerRadiusCalls(frame.id, block.radius, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3) = 같은 값끼리 corners 가림막 · 없으면 옛 한 값
     // 우측 이미지(또는 플레이스홀더)
     if (block.imgW > 0) {
       const imgF = run('create_frame', { x: block.imgX || 0, y: block.imgY || 0, width: block.imgW, height: block.imgH, name: 'banner_img', parentId: frame.id });
@@ -1332,7 +1332,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       const card = run('create_frame', { x: colX, y: colY, width: cw, height: ch, name: `cmp_col_${i}`, parentId: wrap.id });
       if (card) {
         run('set_fill_color', { nodeId: card.id, color: hex(col.bg || (isFeat ? '#ffffff' : '#e9ebef')) });
-        run('set_corner_radius', { nodeId: card.id, radius: block.radius || 20 });
+        for (const c of cornerRadiusCalls(card.id, block.radius || 20, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3) — 옛 줄처럼 강조 칸 배율 없이
         const titleColor = isFeat ? '#111111' : '#999999';
         const rowColor = isFeat ? '#222222' : '#aaaaaa';
         const ht = run('create_text', { x: 0, y: Math.round((hH - tFont) / 2) + 8, width: cw, text: col.title || '', fontSize: tFont, fontWeight: 700, fontColor: hex(titleColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_h_${i}`, parentId: card.id });
@@ -1486,7 +1486,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       const bgc = (block.bg || '').trim();
       if (bgc.startsWith('#') || bgc.startsWith('rgb')) run('set_fill_color', { nodeId: frame.id, color: hex(bgc) });
       else run('set_fill_color', { nodeId: frame.id, color: { r: 1, g: 1, b: 1, a: 0 } });
-      if (block.radius) run('set_corner_radius', { nodeId: frame.id, radius: block.radius });
+      for (const c of cornerRadiusCalls(frame.id, block.radius, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3) = 같은 값끼리 corners 가림막 · 없으면 옛 한 값
       applyBorder(frame.id, block.border);   // 표준 Stroke 4-3 — 모달 테두리 · 그리드 블럭 외곽선(G17 면별)
       /* FIGMA-EXPORT-GRID-IMAGES-MISSING-01 — 그리드 칸 그림(보내는 쪽 block.images · 블럭 왼위 기준 레이아웃 px)을 글 «아래» 층에 채운다 */
       (block.images || []).forEach((im, i) => {

@@ -12,6 +12,7 @@ import { coinSections, wireCoinSection } from './prop-sticker-coin.js';
 import { arrowSections, wireArrowSection } from './prop-sticker-arrow.js';
 import { burstPoints, clampBurst, BURST_LIMITS, BURST_DEFAULTS, clampRound, ROUND_MIN, ROUND_MAX } from '../blocks/burst-geometry.js';   // B2 톱니 스탬프
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
+import { readCorners, writeCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
 
 import { layoutSizeRowHTML, layoutPadSlotHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout(L2~L4 · C2)
 
@@ -496,7 +497,7 @@ export function showStickerProperties(block) {
     <div id="stk-text-pad-section">${layoutPadSlotHTML({ xId: 'stk-t-pad-x-num', yId: 'stk-t-pad-y-num', x: tPadX, y: tPadY, max: 400 })}
     </div>`);   // ★표준 Layout(C2) — 옛 슬라이더 stk-t-pad-x/y 걷음
     put('appearance', `
-      ${appearanceSectionHTML({ prefix: 'stk-t', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'stk-t-radius-num', value: tCornerR, max: 400 } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->`);
+      ${appearanceSectionHTML({ prefix: 'stk-t', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'stk-t-radius-num', corners: readCorners(block.dataset, 'cornerRadius', block.dataset.cornerRadius), value: tCornerR, max: 400 } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->`);
     put('position', `
     <div id="stk-text-rot-section">
       ${positionSectionHTML({ prefix: 'stk-t', posEl: null, xy: false, rot: { p: 'stk-t', numberId: 'stk-t-rot-num', value: tRotation, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}
@@ -629,7 +630,7 @@ export function showStickerProperties(block) {
   /* ★표준 Layout(C2) — 칸 배선은 부품(input = 범위 안이면 바로 · change = 잘라 + 이력 한 번 · 빈 칸 = 옛 값 · 라벨 끌기) · 키·범위 무변 */
   wireLayoutSection({ w: { numberId: 'stk-t-pad-x-num', max: 400, apply: (v) => { block.dataset.padX = v; rerender(); } } });
   wireLayoutSection({ w: { numberId: 'stk-t-pad-y-num', max: 400, apply: (v) => { block.dataset.padY = v; rerender(); } } });
-  wireAppearanceSection({ op: { numberId: 'stk-t-opacity', apply: (v) => window.setBlockOpacity?.(block, v) }, radius: { numberId: 'stk-t-radius-num', max: 400, apply: (v) => { block.dataset.cornerRadius = v; rerender(); } } });   // 표준 Appearance A3 — 옛 _bindTPair(stk-t-radius) 자리(슬라이더 걷음 · 0~400 · change = 이력 + 저장 같음)
+  wireAppearanceSection({ op: { numberId: 'stk-t-opacity', apply: (v) => window.setBlockOpacity?.(block, v) }, radius: { numberId: 'stk-t-radius-num', corners: { read: () => readCorners(block.dataset, 'cornerRadius', block.dataset.cornerRadius), apply: (a) => { writeCorners(block.dataset, 'cornerRadius', a); rerender(); } }, max: 400, apply: (v) => { block.dataset.cornerRadius = v; rerender(); } } });   // 표준 Appearance A3 — 옛 _bindTPair(stk-t-radius) 자리(슬라이더 걷음 · 0~400 · change = 이력 + 저장 같음)
   wireLayoutSection({ w: { numberId: 'stk-t-boxw-num', min: 20, max: 2000, apply: (v) => { block.dataset.boxW = v; rerender(); } } });
 
   // 박스 너비 모드(옛 체크 stk-t-boxw-on 과 같은 길) — 자동 = boxW 'auto'(내용맞춤) · 고정 = px.

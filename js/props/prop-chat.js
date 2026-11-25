@@ -2,6 +2,7 @@ import { propPanel } from '../globals.js';
 import { blockHeaderHTML, checkHTML } from './_helpers.js';
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
+import { readCorners, writeCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // ⛔글자 크기 칸을 «손으로» 만들지 마라 — 정본은 여기 하나다(tests/unit/typo-section-ssot.test.mjs T2)
@@ -193,7 +194,7 @@ export function showChatProperties(block) {
       </div>
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'chb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
+      ${appearanceSectionHTML({ prefix: 'chb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'chb' }) }),
       /* ★⒝(2026-10-06 · 지디 GO) — 「폰트 크기」가 여기 «손으로 만든 숫자칸»이었다(min 10 · max 60).
           ⛔그게 ㉡ 복사본이었다: 절의 정본은 _typo-section.js 하나이고 텍스트·모달·그리드가 그걸 쓴다.
@@ -299,7 +300,7 @@ export function showChatProperties(block) {
   _fsEl?.addEventListener('change', () => {
     window.pushHistory?.();
   });
-  wireAppearanceSection({ radius: { numberId: 'chb-radius', min: B.radius.min, max: B.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit: () => window.pushHistory?.() },   // 표준 Appearance A2(경계 = B.radius 그대로 · 옛 change = 이력만)
+  wireAppearanceSection({ radius: { numberId: 'chb-radius', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { writeCorners(block.dataset, 'radius', a); rerender(); } }, min: B.radius.min, max: B.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit: () => window.pushHistory?.() },   // 표준 Appearance A2(경계 = B.radius 그대로 · 옛 change = 이력만)
     op: { numberId: 'chb-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약(갈래 E) 없으면 그리기 0
   lay('chb-gap', 'gap', (n) => { block.dataset.gap = String(n); rerender(); });   // 메시지 간격 = 표준 Gap 슬롯
 

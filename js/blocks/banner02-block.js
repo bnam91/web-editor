@@ -4,6 +4,7 @@
 //   - makeBanner02Block / addBanner02Block — canvas-block과 동일 구조
 import { genId, showNoSelectionHint, insertAfterSelected, selectAllEditableContents } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
+import { readCorners, cornersCss } from '../corner-radii.js';   // 모서리 따로(7-3)
 
 // 기존 BANNER_PRESETS 디자인을 variant로 포팅 (런타임 의존 없이 값 복사 — 두 시스템 분리)
 const BANNER02_VARIANTS = {
@@ -141,7 +142,7 @@ function renderBanner02(block) {
   // 외곽
   if (block.style.position !== 'absolute') block.style.position = 'relative';   // 자유 프레임 자리를 안 지운다
   block.style.overflow = 'hidden';
-  block.style.borderRadius = radius + 'px';
+  block.style.borderRadius = cornersCss(readCorners(d, 'radius', radius), radius);   // 모서리 따로(7-3) — 꺼짐 = 옛 한 값 그대로
   block.style.background = bg;
   block.style.width = '100%';
   block.style.maxWidth = designW + 'px';

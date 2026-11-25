@@ -31,6 +31,7 @@ import {
    ★그 함수의 정본·명부 = js/blocks/coupon-presets.js (★칩이 명부를 읽는가 = unit C-P2·C-P3). */
 import { couponPresetChipsHTML } from '../blocks/coupon-presets.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
+import { readCorners, writeCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
 
 import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
 
@@ -184,7 +185,7 @@ ${openKey ? _slotPanelHTML(block, openKey) : ''}`),
         w: { id: 'cpn-width-number', min: L.width.min, max: L.width.max, value: width },
         h: { id: 'cpn-height-auto', max: 0, value: 0, auto: true } })}
       <div class="prop-row" title="비율 16:9 를 블럭이 스스로 지킵니다 (비율 고르기는 2단계)"><span class="prop-label">비율</span><span class="prop-value-text">16:9 · 높이 ${boxH}px</span></div>`),   // 옛 «높이» 값 줄 꼴 그대로(⛔prop-hint 로 두면 칸 열림 때 패널 안내가 3개 → 게이트 «prop-hint > 2»)
-      sec('appearance', appearanceSectionHTML({ prefix: 'cpn', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cpn-radius-number', value: radius, min: L.radius.min, max: L.radius.max } }), { headTools: appearanceHeadToolsHTML({ prefix: 'cpn' }) }),   // ★표준 Appearance A2 — 옛 _pairRow 슬라이더 걷음 · 숫자 칸 id·dataset.radius·L.radius 무변
+      sec('appearance', appearanceSectionHTML({ prefix: 'cpn', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cpn-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: L.radius.min, max: L.radius.max } }), { headTools: appearanceHeadToolsHTML({ prefix: 'cpn' }) }),   // ★표준 Appearance A2 — 옛 _pairRow 슬라이더 걷음 · 숫자 칸 id·dataset.radius·L.radius 무변
       sec('fill', `
       <div class="prop-row">
         <span class="prop-label">본체색</span>
@@ -225,7 +226,7 @@ ${openKey ? _slotPanelHTML(block, openKey) : ''}`),
   /* ★표준 Layout(C2) — 폭 칸은 부품(input = 범위 안이면 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 옛 값) · change 뒤 패널을 다시 그려 높이 안내를 맞춘다(옛 슬라이더 change → reopen 과 같은 몫) */
   wireLayoutSection({ commit: () => { commit(); reopen(); },
     w: { numberId: 'cpn-width-number', min: L.width.min, max: L.width.max, apply: (v) => { block.dataset.width = String(v); rerender(); } } });
-  wireAppearanceSection({ op: { numberId: 'cpn-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit }, radius: { numberId: 'cpn-radius-number', min: L.radius.min, max: L.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit } });   // 표준 Appearance A2 — 옛 wireNum('cpn-radius') 자리
+  wireAppearanceSection({ op: { numberId: 'cpn-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit }, radius: { numberId: 'cpn-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { writeCorners(block.dataset, 'radius', a); rerender(); } }, min: L.radius.min, max: L.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit } });   // 표준 Appearance A2 — 옛 wireNum('cpn-radius') 자리
 
   // ── 색 (raw input[type=color] 금지 — 공용 컴포넌트) ──
   const wireColor = (prefix, key) => {

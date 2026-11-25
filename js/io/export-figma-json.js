@@ -1,4 +1,5 @@
 import { canvasEl, state } from '../globals.js';
+import { readCorners, readStyleCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
 import { inlineGoyaAssetsInJSON, makeElectronAssetReader } from './goya-asset-inline.js';
 import { NOT_HIDDEN_VARIATION } from '../variation-visibility.js';
 import { getTextGradient, hasPaintingTextEffect, textShadowSource } from '../props/text-block-color.js';
@@ -606,6 +607,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
           radius:   !isNaN(inlineRadius) ? inlineRadius : (ps?.labelRadius || 8),
           paddingH: !isNaN(_padH) ? _padH : 36,
           paddingV: !isNaN(_padV) ? _padV : 11,
+          ...(readStyleCorners(inner) ? { corners: readStyleCorners(inner) } : {}),   // 모서리 따로(7-3) — 넷이 다를 때만
         };
       }
 
@@ -662,7 +664,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         height: parseFloat(el.style.height) || 780,
         sizePct,
         padX,
-        style: { borderRadius: parseFloat(el.style.borderRadius) || 0 },
+        style: { borderRadius: parseFloat(el.style.borderRadius) || 0, ...(readStyleCorners(el) ? { corners: readStyleCorners(el) } : {}) },   // 모서리 따로(7-3) — 넷이 다를 때만
         src: el.dataset.imgSrc || null,
         ...(_halftoneSrc(el) ? { src: _halftoneSrc(el), halftone: true } : {}),   // IMG-FX-HALFTONE-01 — 덮개 = 화면에 보이는 그 상자 그대로 구운 그림(아래 clip·crop 안 씀)
         ...(!_halftoneSrc(el) && _imageDecorBlur(el) ? { decorBlur: _imageDecorBlur(el) } : {}),   // IMG-FX-BLUR-01 흐림 — 원본 + LAYER_BLUR(하프톤 덮개 있으면 안 실음 · 열차 261121)
@@ -839,7 +841,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         cardGap:   parseInt(el.dataset.cardGap)   || 10,
         canvasW:   parseInt(el.dataset.canvasW)   || 440,
         canvasH:   parseInt(el.dataset.canvasH)   || 400,
-        radius:    parseInt(el.dataset.radius)    || 16,
+        radius:    parseInt(el.dataset.radius)    || 16, ...(readCorners(el.dataset, 'radius') ? { corners: readCorners(el.dataset, 'radius', el.dataset.radius) } : {}),   /* 모서리 따로(7-3) */
         imgRatio:  parseInt(el.dataset.imgRatio)  || 75,
         cardMode:  el.dataset.cardMode || 'simple',
         textBg:    el.dataset.textBg   || '#cccccc',
@@ -886,7 +888,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         bgRight:    _bg(_rb, el.dataset.bgRight   || '#1888fe'),
         colorLeft:  _fg(_lb, el.dataset.colorLeft || '#111111'),
         colorRight: _fg(_rb, el.dataset.colorRight|| '#ffffff'),
-        radius:     parseInt(el.dataset.radius)  || 16,
+        radius:     parseInt(el.dataset.radius)  || 16, ...(readCorners(el.dataset, 'radius') ? { corners: readCorners(el.dataset, 'radius', el.dataset.radius) } : {}),   /* 모서리 따로(7-3) */
         gap:        _gap,
         topPad:     _topPad,
         padding:    parseInt(el.dataset.padding) || 16,
@@ -989,7 +991,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         type: 'banner02', id: el.id || '',
         bannerW: parseInt(el.dataset.bannerW) || 780,
         bannerH: parseInt(el.dataset.bannerH) || 260,
-        radius: parseInt(el.dataset.radius) || 20,
+        radius: parseInt(el.dataset.radius) || 20, ...(readCorners(el.dataset, 'radius') ? { corners: readCorners(el.dataset, 'radius', el.dataset.radius) } : {}),   /* 모서리 따로(7-3) */
         bg: el.dataset.bg || '#1a1f3d',
         textX: parseInt(el.dataset.textX) || 36,
         textY: parseInt(el.dataset.textY) || 35,
@@ -1041,7 +1043,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         headerH: parseInt(el.dataset.headerH) || 72,
         rowH: parseInt(el.dataset.rowH) || 74,
         rowGap: parseInt(el.dataset.rowGap) || 12,
-        radius: parseInt(el.dataset.radius) || 20,
+        radius: parseInt(el.dataset.radius) || 20, ...(readCorners(el.dataset, 'radius') ? { corners: readCorners(el.dataset, 'radius', el.dataset.radius) } : {}),   /* 모서리 따로(7-3) */
         featScale: parseFloat(el.dataset.featScale) || 1.2,
         height: Math.round((el.id && document.getElementById(el.id)?.offsetHeight) || el.offsetHeight || 400),
       };
@@ -1146,7 +1148,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         /* ★#88 — hMode='fixed' 의 H 는 «최소 높이»(renderModalBlock min-height · frameify minHeight) ⇒ max(H, 실측) */
         height: Math.max((ds.hMode === 'fixed' && parseInt(ds.height)) || 0,
                 Math.round((el.id && document.getElementById(el.id)?.offsetHeight) || el.offsetHeight || 0)),
-        bg: ds.bg || '', radius: parseInt(ds.radius) || 0,
+        bg: ds.bg || '', radius: parseInt(ds.radius) || 0, ...(readCorners(ds, 'radius') ? { corners: readCorners(ds, 'radius', ds.radius) } : {}),   /* 모서리 따로(7-3) */
         padX: parseInt(ds.padX) || 0, padY: parseInt(ds.padY) || 0,
         border: _strokeBorderOut(ds, bw, ds.borderColor || '', ds.borderStyle || 'solid'),   // 표준 Stroke 4-3 — 옛 {width,style,color} 같은 글자 순서 · 면별 키 있으면 sides 덧붙음
         gap: ds.variant === 'grid-2' ? (parseInt(ds.gap) || 0) : 0,
@@ -1237,7 +1239,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       const ds = el.dataset || {};
       const out = {
         type: 'generic', id: el.id || '', kind: ds.type || '',
-        width: w, height: h || 0, bg: ds.bg || '', radius: parseInt(ds.radius) || 0,
+        width: w, height: h || 0, bg: ds.bg || '', radius: parseInt(ds.radius) || 0, ...(readCorners(ds, 'radius') ? { corners: readCorners(ds, 'radius', ds.radius) } : {}),   /* 모서리 따로(7-3) */
         svg: [...el.querySelectorAll('svg')].find(s => _notKid(s) && !s.closest('.itb-icon'))?.outerHTML || '', texts,   /* ICONTEXT-EMPTY-ICON-PLACEHOLDER-IN-EXPORT-01 — .itb-icon 안 svg 는 편집 자리표시뿐(고른 아이콘·사진은 img) */
       };
       /* FIGMA-EXPORT-GRID-IMAGES-MISSING-01 — 그리드 칸 그림(<img class="grd-img">)은 위 svg·texts 어디에도 안 실려 Figma 엔 빈 프레임이었다.
@@ -1574,6 +1576,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       const _bg = fb.dataset.bg || '';
       const out = { type: 'frame', id: fb.id || '', width: w, height: h,
                bg: _bg, radius: parseInt(fb.dataset.radius) || 0, free, children };
+      { const _cr = readCorners(fb.dataset, 'radius', fb.dataset.radius); if (_cr) out.corners = _cr; }   // 모서리 따로(7-3) — 켰을 때만 실음(꺼짐 = 옛 JSON 그대로)
       { const _op = _opacityOf(fb); if (_op != null) out.opacity = _op; }   // ★A4 — 프레임 노드 제 값(자식은 제 노드에 따로)
       { const _bd = _strokeBorderOut(fb.dataset, parseInt(fb.dataset.borderWidth) || 0, fb.dataset.borderColor || '', fb.dataset.borderStyle || 'solid'); if (_bd) out.border = _bd; }   // 표준 Stroke 4-3 — 프레임 테두리(굵기 0 = 안 실음)
       // ★0919 QA: 배경 그라데이션 → 모델(렌더러가 set_gradient 로 칠함). 예전엔 렌더러가 CSS 문자열에서 «처음 나오는 rgba()»

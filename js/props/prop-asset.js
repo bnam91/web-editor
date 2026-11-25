@@ -9,6 +9,7 @@ import { posElOf, wireFloatToggle, wireFloatPosition, floatPositionRowHTML } fro
 import { videoTrimSectionHTML, wireVideoTrim } from './asset-video-trim.js';
 import { clipsContent, CLIP_DEFAULTS, applyAssetClip } from '../clip-content.js';   /* ★「내용 자르기」 한 자리(2026-10-10 c2) */
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
+import { readStyleCorners, writeStyleCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
 import { layoutSizeRowHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout(L1 · 첫 소비자)
 /* ★폭 하한은 «리터럴로 쓰지 않는다» — asset-width-limits.js 한 자리에서 온다.
    패널(슬라이더·숫자칸·커밋 clamp)과 모서리 핸들이 «같은 수»를 봐야 갈라지지 않는다.
@@ -235,7 +236,7 @@ export function showAssetProperties(ab) {
       </div>`),
       // 모서리(radius)는 어디서나 Appearance(§8 Q2) · 내용 자르기 · 옛 「그레인」
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'asset', op: { value: window.readBlockOpacity?.(ab) ?? 100 }, radius: { numberId: 'asset-r-number', value: currentR, max: R_MAX } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
+      ${appearanceSectionHTML({ prefix: 'asset', op: { value: window.readBlockOpacity?.(ab) ?? 100 }, radius: { numberId: 'asset-r-number', value: currentR, max: R_MAX, corners: readStyleCorners(ab) } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
       <!-- ★★2026-10-10 (현빈 1010t1c2 「이미지 삽입할 수 있는 상황에서 ‘내용자르기’ 기능이 있으면 좋겠다」)
            ★★이름·값꼴은 ★프레임과 ★★같다(★data-clip-content) — ⛔새 이름 ★금지.
            ★★켬 판정은 ★js/clip-content.js 의 ★★술어 ★하나가 한다 — ⛔여기서 ★다시 세지 ★않는다.
@@ -544,7 +545,8 @@ export function showAssetProperties(ab) {
     btn.addEventListener('click', () => { applyAlign(btn.dataset.align); window.pushHistory?.(); });
   });
 
-  wireAppearanceSection({ radius: { numberId: 'asset-r-number', max: assetRadiusMax(ab.offsetWidth, ab.offsetHeight), apply: (v) => { ab.style.borderRadius = v + 'px'; }, commit: () => window.pushHistory?.() },
+  wireAppearanceSection({ radius: { numberId: 'asset-r-number', max: assetRadiusMax(ab.offsetWidth, ab.offsetHeight), apply: (v) => { ab.style.borderRadius = v + 'px'; }, commit: () => window.pushHistory?.(),
+    corners: { read: () => readStyleCorners(ab), apply: (a) => writeStyleCorners(ab, a, parseInt(ab.style.borderRadius) || 0) } },   // 모서리 따로(7-3) — 인라인 style 네 값(새 dataset 키 0)
     op: { numberId: 'asset-opacity', apply: (v) => window.setBlockOpacity?.(ab, v), commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); } } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0   // 표준 Appearance A3 — 슬라이더 걷음 · 상한 = t13F-03 짧은 변 절반(바닥 120) 그대로
 
   // ── B23: 외곽선(border) — 도형 stroke와 동등. 에셋은 div라 border-* 사용(box-sizing:border-box로 레이아웃 시프트 없음) ──

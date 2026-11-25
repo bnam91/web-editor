@@ -10,6 +10,7 @@
 import { insertAfterSelected, genId, keepFreePos, blockContextLuminance } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
 import { gridLineHtml } from './grid-block.js';
+import { readCorners, cornersCss } from '../corner-radii.js';   // 모서리 따로(7-3)
 
 const INNERCARD_DEFAULTS = {
   bg: '#ffffff', radius: 16, padding: 40, align: 'left', shadow: 'none', width: 0, // width 0 = 100%
@@ -54,7 +55,7 @@ function renderInnerCardBlock(block) {
   block.style.cssText = `box-sizing:border-box;position:relative;` +
     (width > 0 ? `width:${width}px;max-width:100%;margin-left:auto;margin-right:auto;` : 'width:100%;') +
     `background:${bg};color:${_cardDark ? '#f2f2f2' : '#1a1a1a'};` +
-    (Number.isFinite(radius) && radius > 0 ? `border-radius:${radius}px;` : '') +
+    (readCorners(block.dataset, 'radius', radius) ? `border-radius:${cornersCss(readCorners(block.dataset, 'radius', radius))};` : Number.isFinite(radius) && radius > 0 ? `border-radius:${radius}px;` : '') +   // 모서리 따로(7-3)
     `padding:${Number.isFinite(padding) ? padding : INNERCARD_DEFAULTS.padding}px;` +
     (shadow ? `box-shadow:${shadow};` : '') +
     (borderW > 0 ? `border:${borderW}px solid ${borderColor};` : '') +

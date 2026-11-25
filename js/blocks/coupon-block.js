@@ -66,6 +66,7 @@
 import { insertAfterSelected, genId, keepFreePos, showNoSelectionHint } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
 import { paint } from './coupon-geometry.js';
+import { readCorners } from '../corner-radii.js';
 /* ★허용값 명부·프리셋 명부는 ★한 자리다 — ★js/blocks/coupon-presets.js (2026-10-08).
    ⛔여기에 리터럴 배열을 ★되살리지 마라: 그 순간 명부가 둘이 되고 프리셋이 ★조용히 떨어진다.
    ★그 합침을 재는 자 = tests/unit/coupon-presets.test.mjs C-P6. */
@@ -189,6 +190,7 @@ function _cpnState(block) {
   return {
     cw: _num(block, 'cw', D.cw), ch: _num(block, 'ch', D.ch),
     radius: clampCoupon(_num(block, 'radius', D.radius), COUPON_LIMITS.radius),
+    corners: readCorners(block?.dataset, 'radius', block?.dataset?.radius)?.map((v) => clampCoupon(v, COUPON_LIMITS.radius)) || null,   // 모서리 따로(7-3) — 켰을 때만
     bgKind: COUPON_ENUMS.bgKind.includes(block?.dataset?.bgKind) ? block.dataset.bgKind : D.bgKind,
     canvasCol: _col(block, 'canvasCol', D.canvasCol),
     bodyCol: _col(block, 'bodyCol', D.bodyCol),

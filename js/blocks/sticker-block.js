@@ -37,6 +37,7 @@ window._stickerHtmlHasFormatting = richTextHasFormatting;
 import { sanitizeSvgString, sanitizeIconMarkup } from '../util/sanitize-svg.js';
 import { burstPoints, burstRingR, BURST_DEFAULTS } from './burst-geometry.js';   // B2 톱니 스탬프(261114) — 자체 제작 도형
 import { escHtml } from '../props/_helpers.js';   // HTML 이스케이프 정본 한 벌(사본 금지 — name-axes-to-markup X9)
+import { readCorners, cornersCss } from '../corner-radii.js';   // 모서리 따로(7-3)
 window._sanitizeSvgString = sanitizeSvgString;
 
 /* 마킹 블럭(data-count)의 아이콘 표기(data-count-style="icon") — .sticker-text 자리에 들어갈 마크업. (1013t2B5)
@@ -298,7 +299,7 @@ function _renderStickerBlockInner(block) {
     const tCornerR = Number.isFinite(parseInt(block.dataset.cornerRadius)) ? parseInt(block.dataset.cornerRadius) : 4;
 
     block.style.cssText = `position:absolute;left:${x}px;top:${y}px;`
-      + `background:${tBgColor};border-radius:${tCornerR}px;`
+      + `background:${tBgColor};border-radius:${cornersCss(readCorners(block.dataset, 'cornerRadius', tCornerR), tCornerR)};`   /* 모서리 따로(7-3) */
       + `padding:${padY}px ${padX}px;${boxWCss}`
       + `display:inline-block;white-space:pre-wrap;word-break:break-word;`
       + `font-family:${tFontFamily};font-size:${tFontSize}px;font-weight:${tFontWeight};font-style:${tFontStyle};`

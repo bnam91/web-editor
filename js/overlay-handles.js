@@ -665,6 +665,7 @@ function _onRadiusHandleMouseDown(e, ss, dir) {
     const newR = Math.min(cell ? 80 : 200, Math.max(0, Math.round(startRadius + delta)));
     if (cell && !newR) delete ss.dataset.radius; else ss.dataset.radius = String(newR);
     ss.style.borderRadius = newR ? newR + 'px' : (cell ? '' : '0px');
+    if (window.cornerRadii?.readCorners(ss.dataset, 'radius')) window.cornerRadii.writeCorners(ss.dataset, 'radius', [newR, newR, newR, newR]);   // 모서리 따로 켬 = 손잡이는 넷 다(7-3)
     // 프로퍼티 패널 동기화
     const num    = document.getElementById('ss-radius-num');   // 142 — 칸 패널도 프레임 패널(같은 코너 칸) · 슬라이더는 표준 Appearance A1 에서 걷음
     if (num)    num.value    = String(newR);
@@ -1250,6 +1251,7 @@ function _onModalRadiusHandleMouseDown(e, block, dir) {
                 : (-dx - dy) / 2;
     const newR = clampModal(startR + delta, MODAL_LIMITS.radius);
     block.dataset.radius = String(newR);              // ★진실
+    if (window.cornerRadii?.readCorners(block.dataset, 'radius')) window.cornerRadii.writeCorners(block.dataset, 'radius', [newR, newR, newR, newR]);   // 모서리 따로 켬 = 손잡이는 넷 다(7-3)
     block.style.borderRadius = newR + 'px';           // 미리보기(끝나면 재렌더가 같은 값으로 굳힌다)
     /* 패널 숫자 칸을 맞춘다(표준 Appearance A2 — 슬라이더 걷음 · 칸 하나). */
     const num    = document.getElementById('mdl-radius-number');
@@ -1824,6 +1826,7 @@ function _onCanvasRadiusHandleMouseDown(e, cb, dir = 'nw') {
     const delta = (-sx * dx + -sy * dy) / 2;
     const newR = Math.min(60, Math.max(0, Math.round(startRadius + delta)));
     cb.dataset.radius = String(newR);
+    if (window.cornerRadii?.readCorners(cb.dataset, 'radius')) window.cornerRadii.writeCorners(cb.dataset, 'radius', [newR, newR, newR, newR]);   // 모서리 따로 켬 = 손잡이는 넷 다(7-3)
     window.renderCanvas(cb);
     const rNumber = document.getElementById('cvb-radius-number');   // 표준 Appearance A2 — 슬라이더 걷음(카드·심플카드 둘 다)
     if (rNumber) rNumber.value = String(newR);
