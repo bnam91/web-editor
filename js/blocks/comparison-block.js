@@ -1108,13 +1108,16 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
   }
   // cols 변경분
   if (draftCols) {
-    /* 3회차 ⑤ 갈림 — 읽은 cols 를 통째로 되써도 «안 바뀐» 옛 그림+글 칸(키 없음 = 숨은 옛 글)은 키를 안 얻는다(되쓰기가 숨은 글을 드러내지 않게).
-       shortcut: 같은 자리(칼럼·행 번호)·같은 글로만 «안 바뀜»을 본다 — API 로 순서를 바꾸며 되쓰면 새 쓰기로 친다. 순서 바꿈은 cmpMoveCol/Row 를 쓴다. */
-    const _prev = getComparisonCols(block.dataset);
-    draftCols.forEach((c, ci) => (c.rows || []).forEach((r, ri) => {
+    /* 3회차 ⑤ 갈림 · 4회차 ❶❷ — 읽은 cols 를 통째로 되써도 «안 바뀐» 옛 그림+글 칸(키 없음 = 숨은 옛 글)은 키를 안 얻는다(되쓰기가 숨은 글을 드러내지 않게).
+       ★자리 말고 «내용»으로 맞춘다: 옛 칸 전체에서 그림·키 없음·같은 imgSrc·같은 글을 찾고, 한 번 맞춘 옛 칸은 다시 안 쓴다
+       (API 로 행을 지우거나 끼우거나 칼럼을 맞바꿔 되써도 옮겨 간 숨은 칸은 숨은 채 · 새 그림 + 같은 글 = 새로 쓴 것 → 키 그대로). */
+    const _pool = [];
+    for (const c of getComparisonCols(block.dataset)) for (const p of (c.rows || [])) if (p && p.type === 'image' && !cmpCapOn(p)) _pool.push(p);
+    const _used = new Set();
+    draftCols.forEach(c => (c.rows || []).forEach(r => {
       if (!r || !r._autoCap) return;
-      const p = _prev[ci]?.rows?.[ri];
-      if (p && p.type === 'image' && !cmpCapOn(p) && String(p.text ?? '') === String(r.text ?? '')) delete r.cap;
+      const i = _pool.findIndex((p, k) => !_used.has(k) && String(p.imgSrc ?? '') === String(r.imgSrc ?? '') && String(p.text ?? '') === String(r.text ?? ''));
+      if (i >= 0) { _used.add(i); delete r.cap; }
     }));
     block.dataset.cols = JSON.stringify(draftCols);
   }
