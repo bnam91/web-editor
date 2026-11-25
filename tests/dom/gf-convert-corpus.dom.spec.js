@@ -6,6 +6,7 @@
  * 모델마다: 옛으로 그림 → 변환. 거절이면 이유가 있고 옛 블럭 outerHTML 이 그대로여야 한다.
  *   바뀌면 판정 2(칸·줄 상자 ±1 · 글 · 꼴) → 되돌림 → 판정 1(정규 모델 같음 · rev B1 과 같은 정규화).
  * 끝에 표: 출처별 바꿈/거절/실패 · 거절 이유 분포(자리 앞머리 걷음 · 모델당 한 번) · 실패는 줄마다 이유. 실패 0 이어야 초록.
+ * C2 판정 3(산출 동등) — 무작위 500 을 시드 섞음으로 돌며 «바뀌는» 것 20 표본: 실앱 PNG 내보내기(gf-convert-out 과 같은 손) 픽셀 차 · 0 아닌 것은 이유 줄.
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/gf-convert-corpus.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
@@ -248,5 +249,80 @@ test('C1 말뭉치 — 픽스처 · ifg 2×4(그대로/키 뺌) · 무작위 500
   console.log(md);
   expect(res.filter((x) => x.state === 'ok').length, '바뀐 모델이 있어야 판이 뭘 본다').toBeGreaterThan(50);
   expect(fails.map((x) => `${x.src} ${x.name} — ${x.why[0]}`)).toEqual([]);
+  expect(errs).toEqual([]);
+});
+
+/* ── C2 판정 3 표본 — 내보내기 PNG 픽셀 차(어느 채널 > 48) · gf-convert-out 과 같은 CDP 캡처 · 문턱도 같은 값 ── */
+const PX_MAX = 0.0005;
+async function installCdpCapture(page) {
+  const cdp = await page.context().newCDPSession(page);
+  await page.exposeFunction('__cdpShot', async ({ x = 0, y = 0, width, height }) => {
+    const r = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: Math.round(x), y: Math.round(y), width: Math.ceil(width), height: Math.ceil(height), scale: 1 }, captureBeyondViewport: true, fromSurface: true });
+    return r.data;
+  });
+  await page.evaluate(() => { const old = window.electronAPI; window.electronAPI = new Proxy({}, { get: (t, k) => (k === 'captureSectionCdp' ? (o) => window.__cdpShot(o) : old?.[k]) }); });
+}
+const PNG_SRC = `async (key) => {
+  window.deselectAll?.();
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const url = await window.exportSection(document.querySelector('#canvas .section-block'), 'png', 860, { returnDataUrl: true });
+  if (typeof url !== 'string' || !url.startsWith('data:image/png')) return { err: String(url).slice(0, 80) };
+  const im = new Image(); im.src = url; await im.decode();
+  const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+  (window.__px ||= {})[key] = g.getImageData(0, 0, im.width, im.height).data;
+  (window.__url ||= {})[key] = url;
+  return { w: im.width, h: im.height };
+}`;
+
+test('C2 판정 3 표본 — 무작위 중 바뀌는 20(시드 섞음) · PNG 픽셀 차 ≤ 문턱 · 0 아닌 것은 이유', async ({ page }, info) => {
+  test.setTimeout(15 * 60 * 1000);
+  await page.setViewportSize({ width: 1500, height: 1400 });
+  const errs = await bootApp(page);
+  await installCdpCapture(page);
+  await page.evaluate(async () => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection();
+  });
+  const pool = randomModels(500, 261126);
+  let s = 20261126 >>> 0;   // 표본 순서 — 시드 고정 섞음(Fisher-Yates)
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const rows = [];
+  let tried = 0;
+  for (const m of pool) {
+    if (rows.length >= 20) break;
+    tried++;
+    const ok = await page.evaluate(({ opts, ds }) => {
+      const sec = document.querySelector('#canvas .section-block');
+      sec.querySelectorAll('.row, .frame-block').forEach((e) => e.remove());
+      window.deselectAll(); window.selectSection(sec);
+      const { block } = window.addGridBlock(opts); Object.assign(block.dataset, ds); window.renderGridBlock(block);
+      window.__blk = block;
+      return !!window.gfPlanFromLegacy(window.getGridModel(block), { ...block.dataset }, { childCount: 0 }).plan;
+    }, { opts: m.opts, ds: m.ds });
+    if (!ok) continue;
+    const a = await page.evaluate(({ src }) => (0, eval)(src)('a'), { src: PNG_SRC });
+    const conv = await page.evaluate(() => { const r = window.gfConvertGridToFrame(window.__blk); return r.ok || (r.why || []).join(' · '); });
+    if (conv !== true) { rows.push({ name: m.name, why: '변환 거절(판 통과인데): ' + conv }); continue; }
+    const b = await page.evaluate(({ src }) => (0, eval)(src)('b'), { src: PNG_SRC });
+    if (a.err || b.err) { rows.push({ name: m.name, why: '내보내기 실패 ' + (a.err || b.err) }); continue; }
+    if (a.w !== b.w || a.h !== b.h) { rows.push({ name: m.name, w: a.w, h: a.h, why: `크기 ${a.w}×${a.h} ≠ ${b.w}×${b.h}` }); continue; }
+    const d = await page.evaluate(() => { const A = window.__px.a, B = window.__px.b; let bad = 0;
+      for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) > 48 || Math.abs(A[i + 1] - B[i + 1]) > 48 || Math.abs(A[i + 2] - B[i + 2]) > 48) bad++;
+      return { bad }; });
+    if (d.bad && process.env.GF_PNG_DUMP) {   // 조사용 — 옛/새 PNG 를 결과 폴더에
+      const u = await page.evaluate(() => [window.__url.a, window.__url.b]);
+      u.forEach((x, k) => fs.writeFileSync(info.outputPath(`${m.name.replace('#', '_')}-${'ab'[k]}.png`), Buffer.from(x.split(',')[1], 'base64')));
+    }
+    rows.push({ name: m.name, w: a.w, h: a.h, bad: d.bad, why: d.bad ? `다른 픽셀 ${d.bad} = ${(100 * d.bad / (a.w * a.h)).toFixed(3)}%` : '' });
+  }
+  const L = ['# gf-convert 판정 3 표본(PNG)', '', `무작위 500 시드 섞음 → 앞에서부터 ${tried} 개를 보아 바뀌는 ${rows.length} 개`, '', '| 표본 | 크기 | 다른 픽셀 | 이유 |', '|---|---|---|---|',
+    ...rows.map((r) => `| ${r.name} | ${r.w ? r.w + '×' + r.h : '-'} | ${r.bad ?? '-'} | ${r.why || ''} |`)];
+  const md = L.join('\n');
+  fs.writeFileSync(info.outputPath('gf-corpus-png.md'), md);
+  console.log(md);
+  expect(rows.length).toBe(20);
+  expect(rows.filter((r) => r.why && !(r.bad !== undefined && r.bad / (r.w * r.h) <= PX_MAX)).map((r) => `${r.name} — ${r.why}`)).toEqual([]);
   expect(errs).toEqual([]);
 });
