@@ -40,22 +40,31 @@ test('K2 저장 왕복 — 옛 칸 글 남음·띠 0 · 새 칸 cap 1·띠', asy
   expect(await capOf(page, 2, 0)).toEqual({ band: 'NEW', pad: true });
 });
 
-test('K3 «아래 글 쓰기» → cap 1 · 띠 · ⌘Z 한 번 = cap 없음·띠 0 · ⌘⇧Z = 다시', async ({ page }) => {
+test('K3 패널 «그림 아래 글 쓰기» 단추(진짜 클릭) — 옛 글 칸에도 단추 보임 · 띠는 빈 채로 열림 · 손 안 대고 나가면 옛 글·cap 그대로 · 쓰면 cap 1 · ⌘Z/⌘⇧Z', async ({ page }) => {
   const errs = await setup(page, { cols: FIX });
+  const row = async () => { const r = (await cols(page))[1].rows[0]; return [r.text, r.cap ?? null]; };
   await pickCell(page, 1, 0);
-  await page.evaluate(() => window.cmpOpenImgCaption(document.getElementById(window.__bid), 1, 0));
+  await page.waitForSelector('#cmp-cell-cap', { timeout: 3000 });   // ① 옛 글 남은 그림 칸에서도 단추가 선다
+  await page.click('#cmp-cell-cap');
   await page.waitForFunction(() => document.activeElement?.classList?.contains('cmp-img-txt'), null, { timeout: 3000 });
-  await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('쓴 글');
+  expect(await page.evaluate(() => document.activeElement.textContent), '② 띠는 빈 채로(옛 글 미리 채움 0)').toBe('');
   await page.evaluate(() => document.activeElement.blur());
-  await expect.poll(async () => (await cols(page))[1].rows[0]).toMatchObject({ text: '쓴 글', cap: 1 });
+  await expect.poll(row, '손 안 대고 나가면 옛 글·cap 그대로(되살림 0 · 지우기 0)').toEqual(['b0', null]);
+  expect(await capOf(page, 1, 0)).toEqual({ band: null, pad: false });
+  await pickCell(page, 1, 0);
+  await page.waitForSelector('#cmp-cell-cap', { timeout: 3000 });
+  await page.click('#cmp-cell-cap');
+  await page.waitForFunction(() => document.activeElement?.classList?.contains('cmp-img-txt'), null, { timeout: 3000 });
+  await page.keyboard.type('쓴 글');
+  await page.evaluate(() => document.activeElement.blur());
+  await expect.poll(row).toEqual(['쓴 글', 1]);
   expect(await capOf(page, 1, 0)).toEqual({ band: '쓴 글', pad: true });
   await page.evaluate(() => window.deselectAll());
   await page.keyboard.press('ControlOrMeta+z');
-  await expect.poll(async () => { const r = (await cols(page))[1].rows[0]; return [r.text, r.cap]; }).toEqual(['b0', undefined]);
+  await expect.poll(row).toEqual(['b0', null]);
   expect(await capOf(page, 1, 0), '되돌리면 옛 칸 = 띠 0').toEqual({ band: null, pad: false });
   await page.keyboard.press('ControlOrMeta+Shift+z');
-  await expect.poll(async () => (await cols(page))[1].rows[0]).toMatchObject({ text: '쓴 글', cap: 1 });
-  expect(await capOf(page, 1, 0)).toEqual({ band: '쓴 글', pad: true });
+  await expect.poll(row).toEqual(['쓴 글', 1]);
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
@@ -104,4 +113,32 @@ test('K7 Figma JSON — 옛 칸 cap 없음(글은 실음) · 새 칸 cap 1', asy
     const c = find(j); return [c.cols[1].rows[0], c.cols[2].rows[0]].map((r) => ({ text: r.text, cap: r.cap ?? null }));
   });
   expect(rows).toEqual([{ text: 'b0', cap: null }, { text: 'NEW', cap: 1 }]);
+});
+
+const pasteEv = (page, text) => page.evaluate((t) => { const dt = new DataTransfer(); dt.setData('text/plain', t); const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }); document.dispatchEvent(ev); return ev.defaultPrevented; }, text);
+test('K8 ⌘C/⌘V(헤드리스) — 복사 = 보이는 것만(숨은 옛 글 0) · 그림 칸에 글 붙이면 cap 1 로 보임 · 빈 값은 숨은 옛 글 안 지움', async ({ page }) => {
+  const errs = await setup(page, { cols: FIX });
+  const { clickCell } = require('./_cmpu-harness.js');
+  await pickCell(page, 1, 0); await clickCell(page, 2, 0, ['Shift']);
+  await page.waitForFunction(() => (window.cmpGetSelCells?.(document.getElementById(window.__bid)) || []).length === 2, null, { timeout: 3000 });
+  await page.evaluate(() => { window._internalClipboardText = null; });
+  await page.keyboard.press('ControlOrMeta+c');
+  await page.waitForFunction(() => window._internalClipboardText != null, null, { timeout: 3000 });
+  expect(await page.evaluate(() => window._internalClipboardText), '옛 칸(숨은 b0) = 빈 글 · 새 칸 = NEW').toBe('\tNEW');
+  await pickCell(page, 1, 0);
+  expect(await pasteEv(page, '\tZ')).toBe(true);
+  await expect.poll(async () => { const c = await cols(page); return [c[1].rows[0].text, c[1].rows[0].cap ?? null, c[2].rows[0].text, c[2].rows[0].cap ?? null]; }, '빈 값 = 숨은 옛 글 그대로 · Z = 보이는 칸 덮음').toEqual(['b0', null, 'Z', 1]);
+  await pickCell(page, 1, 0);
+  expect(await pasteEv(page, '붙인 글\t')).toBe(true);
+  await expect.poll(async () => { const r = (await cols(page))[1].rows[0]; return [r.text, r.cap ?? null]; }).toEqual(['붙인 글', 1]);
+  expect(await capOf(page, 1, 0), '붙인 글은 보인다(알림과 같게)').toEqual({ band: '붙인 글', pad: true });
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+test('K9 cap 값이 true·"1" 이어도 같은 규칙 — 캔버스 = Figma JSON(cap 1)', async ({ page }) => {
+  const F2 = JSON.parse(JSON.stringify(FIX)); F2[1].rows[0].cap = true; F2[2].rows[0].cap = '1';
+  await setup(page, { cols: F2 });
+  const shown = await page.evaluate(() => [...document.querySelectorAll('#sB .comparison-block .cmp-img-txt')].map((e) => e.textContent));
+  const caps = await page.evaluate(async () => { const j = await window.buildFigmaExportJSON(); const find = (o) => { if (!o || typeof o !== 'object') return null; if (o.type === 'comparison') return o; for (const v of Object.values(o)) { const r = find(v); if (r) return r; } return null; }; const c = find(j); return [c.cols[1].rows[0].cap ?? null, c.cols[2].rows[0].cap ?? null]; });
+  expect({ shown, caps }).toEqual({ shown: ['b0', 'NEW'], caps: [1, 1] });
 });
