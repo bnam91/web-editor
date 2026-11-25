@@ -96,7 +96,7 @@ test('R0 ⛔옛 문서 — 자유 프레임 안 100% 블럭은 다시 열어도 
   const s = await freshF(page); await enter(page, s.F);
   const ids = await page.evaluate(() => { const out = []; for (const fn of ['addTableBlock', 'addModalBlock', 'addQuoteBlock']) { const f = window._activeFrame; const b = new Set(f.children); window[fn](); const u = [...f.children].find((x) => !b.has(x)); u.style.width = '100%'; out.push(u.id); } window._enteredFrame = null; return out; });   // 옛 판 저장 꼴을 손으로 만든다
   await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); });
-  await page.waitForTimeout(300); await raf(page);
+  await expect.poll(() => page.evaluate((ids) => ids.every((id) => !!document.getElementById(id)), ids)).toBe(true); await raf(page);   // 다시 연 블럭이 선 뒤(고정 대기 0)
   const ws = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)?.style.width), ids);
   console.log('[R0]', JSON.stringify(ws));
   expect(ws, '다시 연 뒤에도 100%').toEqual(['100%', '100%', '100%']);
