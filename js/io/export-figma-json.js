@@ -756,6 +756,14 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
               fontSize: (cs && Math.round(parseFloat(cs.fontSize))) || null,
             };
             if (slot.cs > 1) obj.colSpan = slot.cs;   // 메타(빌더가 무시해도 무방)
+            /* 0.9.14 ⓑ(QA 261125) — 칸 그림(table-cell-img.js S6): 그림 틀 인라인이 정본 · 없으면 키 없음(옛 바이트) · src 는 data: 만(⛔file:// 안 읽음 — main 이 data: 로 바꿔 준다) */
+            const _ci = cCell.querySelector(':scope > .tbl-img-cell');
+            const _cu = _ci && /url\(["']?(data:[^"')]+)["']?\)/.exec(_ci.style.backgroundImage || '');
+            if (_cu) {
+              const _sz = _ci.style.backgroundSize, _ps = (_ci.style.backgroundPosition || '50% 50%').split(' ').map(v => parseFloat(v));
+              obj.img = { src: _cu[1], size: !_sz || _sz === 'cover' ? 100 : (parseFloat(_sz) || 100), pos: [Number.isFinite(_ps[0]) ? _ps[0] : 50, Number.isFinite(_ps[1]) ? _ps[1] : 50], h: parseInt(_ci.style.height) || null };
+              if (_ci.classList.contains('tbl-img-round')) obj.img.round = true;
+            }
             if (slot.rs > 1) obj.rowSpan = slot.rs;
             cells.push(obj);
           } else {
@@ -789,6 +797,11 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         fontSize,
         rowH:       parseInt(el.dataset.rowH) || 0,
         height:     realH || (rows.length * (fontSize + 28) + 24),
+        /* 0.9.14 ⓑ — 새 키는 «쓴 표»에만(없으면 옛 바이트 · S0 골든 무변): 열/행 간격 · 세로 정렬(T1 7단계) · 표 폭(T2 H5 dataset.tableW) */
+        ...(parseInt(el.dataset.colGap) > 0 ? { colGap: parseInt(el.dataset.colGap) } : {}),
+        ...(parseInt(el.dataset.rowGap) > 0 ? { rowGap: parseInt(el.dataset.rowGap) } : {}),
+        ...(el.dataset.cellVAlign ? { cellVAlign: el.dataset.cellVAlign } : {}),
+        ...(parseInt(el.dataset.tableW) > 0 ? { tableW: parseInt(el.dataset.tableW) } : {}),
       };
     }
     if (el.classList.contains('canvas-block')) {
