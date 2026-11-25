@@ -43,7 +43,8 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-pic
    ★`attrs` 는 ★`data-al` 이다 — ⛔`data-align` 을 ★쓰지 마라: prop-text-wireup-align.js:8 이
      `.prop-align-btn` 을 ★전부 잡아 `dataset.align` ★유무로만 거른다 ⇒ ★엉뚱한 블럭이
      ★조용히 정렬된다. ★prop-modal.js:263~265 가 ★같은 까닭으로 `data-al` 을 쓴다(그 선례를 베꼈다). */
-import { blockHeaderHTML, escHtml as _esc, alignBtn, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml as _esc, alignBtn, checkHTML, overlayToggleBtnHTML } from './_helpers.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 /* ★★Typography 절은 ★정본 ★하나에서 온다 — ⛔글꼴·굵기·크기·줄간격·자간 칸을 ★손으로 만들지 마라
    (`js/props/_typo-section.js` 머리말 · `tests/unit/typo-section-ssot.test.mjs` 가 그 정본을 잠근다).
    ★폰트 ★위젯도 ★같은 벌이다(`_font-picker.js` `wireFontPicker`) — 우리는 ★«적용»만 준다. */
@@ -210,6 +211,7 @@ export function showQuoteProperties(block) {
       id: block.id,
     }),
     sections: [
+      sec('position', floatPositionRowHTML({ prefix: 'qt', posEl: block }), { headTools: overlayToggleBtnHTML({ id: 'qt-float-toggle', active: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       /* ★1017t1m1ⓑ — 텍스트 블럭 Type 절의 「Quote」(#txt-to-quote)의 «되돌림». */
       sec('kind', `
       <button class="prop-type-btn" id="qt-to-text" title="텍스트 블럭으로 되돌리기 — 인용 부호·꾸밈은 사라집니다">Text</button>`, { id: 'qt-type-section' }),
@@ -552,6 +554,8 @@ ${_pairRow('qt-markdy', '부호 y', markDy, L.markDy.min, L.markDy.max)}
 
   /* ★★⚰️2026-10-11 — ★«글» 배선(`qt-text` change)이 ★여기 있었다. ★걷은 까닭·되살리는 법은
      ★이 함수 ★위쪽의 ★⚰️ 주석 ★한 자리에 ★모아 뒀다(⛔까닭을 ★두 곳에 ★적지 않는다). */
+  wireFloatToggle({ block, buttonId: 'qt-float-toggle', rerender: () => { showQuoteProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block, xId: 'qt-x-number', yId: 'qt-y-number' });
 }
 
 window.showQuoteProperties = showQuoteProperties;

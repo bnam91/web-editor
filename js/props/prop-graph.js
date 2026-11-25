@@ -1,6 +1,7 @@
 import '../graph-limits.js';   // side-effect import — window.GRAPH_LIMITS 를 «이 모듈보다 먼저» 싣는다(하네스·앱 같은 길, 로드 순서 의존 없음)
 import { propPanel, state } from '../globals.js';
-import { blockHeaderHTML, escHtml, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml, checkHTML, overlayToggleBtnHTML } from './_helpers.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from './color-picker.js';
 import { strokeSectionHTML, wireStrokeSection } from './_stroke-section.js';
@@ -514,6 +515,7 @@ export function showGraphProperties(block) {
       id: block.id,
     }),
     sections: [
+      sec('position', floatPositionRowHTML({ prefix: 'grb', posEl: block }), { headTools: overlayToggleBtnHTML({ id: 'grb-float-toggle', active: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', `
       <div class="prop-type-group">
         ${GRAPH_TYPES.map(t => `<button class="prop-preset-btn prop-type-btn ${(chartType === t.type || (t.type === 'pie' && chartType === 'donut')) ? 'active' : ''}" id="${t.id}">${t.label}</button>`).join('\n        ')}
@@ -1374,6 +1376,8 @@ ${pieTagTypoRowsHTML(block)}
       window.pushHistory();
     });
   }
+  wireFloatToggle({ block, buttonId: 'grb-float-toggle', rerender: () => { showGraphProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block, xId: 'grb-x-number', yId: 'grb-y-number' });
 }
 
 

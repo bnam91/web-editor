@@ -1,5 +1,6 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, escHtml } from './_helpers.js';
+import { blockHeaderHTML, escHtml, overlayToggleBtnHTML } from './_helpers.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, hintHTML } from './_panel-frame.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { panelRenderedPx } from './_panel-rendered.js';
@@ -21,6 +22,7 @@ let _lgLastPreset = 'Default';
 
 function showLabelGroupProperties(block, selectedItem) {
   const isAbsolute = block.style.position === 'absolute';
+  const floating   = isFloat(block);   // 234 IAL — 떠 있으면 X/Y 는 공용 줄(offsetX/Y 가 SSOT) · 옛 절대 꼴(IAL 아님)만 옛 lg-x 손 줄
   const currentW   = parseInt(block.style.width)  || Math.round(block.offsetWidth);
   const currentX   = parseInt(block.style.left)   || 0;
   const currentY   = parseInt(block.style.top)    || 0;
@@ -88,7 +90,7 @@ function showLabelGroupProperties(block, selectedItem) {
         <button class="prop-action-btn secondary" id="lg-preset-name-cancel" style="flex:0 0 52px;margin-top:0">취소</button>
       </div>${selectedItem ? '' : `
       ${hintHTML('태그를 눌러 색 바꾸기')}`}`),   /* R8ⓐ(현빈 261123) 한국어 UI 의 유일한 영어 힌트 → 한국어 · 안 골랐을 땐 Fill 절이 없다(컨트롤 0 절 금지 · 게이트 빈 머리 검사) — 안내는 여기 */
-      sec('position', !isAbsolute ? '' : `
+      sec('position', (isAbsolute && !floating) ? `
       <div class="prop-lhls-row">
         <div class="prop-lhls-col">
           <div class="prop-icon-input">
@@ -102,7 +104,7 @@ function showLabelGroupProperties(block, selectedItem) {
             <input type="number" id="lg-y-number" value="${currentY}" aria-label="Y position">
           </div>
         </div>
-      </div>`),
+      </div>` : floatPositionRowHTML({ prefix: 'lg', posEl: block }), { headTools: overlayToggleBtnHTML({ id: 'lg-float-toggle', active: floating }) }),   // 234 — 흐름에서도 머리 손잡이
       sec('size', (!isAbsolute ? '' : `
       <div class="prop-row">
         <span class="prop-label">Width</span>
@@ -339,13 +341,15 @@ function showLabelGroupProperties(block, selectedItem) {
     });
     wNumber?.addEventListener('change', () => window.pushHistory?.());
 
-    const xNum = document.getElementById('lg-x-number');
-    const yNum = document.getElementById('lg-y-number');
+    const xNum = floating ? null : document.getElementById('lg-x-number');   // 떠 있으면 아래 wireFloatPosition 이 잡는다
+    const yNum = floating ? null : document.getElementById('lg-y-number');
     xNum?.addEventListener('input', () => { block.style.left = (parseInt(xNum.value) || 0) + 'px'; });
     xNum?.addEventListener('change', () => window.pushHistory?.());
     yNum?.addEventListener('input', () => { block.style.top  = (parseInt(yNum.value) || 0) + 'px'; });
     yNum?.addEventListener('change', () => window.pushHistory?.());
   }
+  wireFloatToggle({ block, buttonId: 'lg-float-toggle', rerender: () => { showLabelGroupProperties(block, null); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block, xId: 'lg-x-number', yId: 'lg-y-number' });
 }
 
 /* ── t3-01 내 프리셋: 등록·덮어쓰기·이름 변경·삭제 ─────────────────────────

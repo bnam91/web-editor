@@ -1,5 +1,6 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, checkHTML, overlayToggleBtnHTML } from './_helpers.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // ⛔글자 크기 칸을 «손으로» 만들지 마라 — 정본은 여기 하나다(tests/unit/typo-section-ssot.test.mjs T2)
@@ -174,13 +175,13 @@ export function showChatProperties(block) {
       </div>
       <div id="chb-msg-list">${msgListHtml()}</div>
       <button class="prop-btn-full" id="chb-add-msg" style="margin-top:6px">+ 대화 추가하기</button>`),
-      sec('position', `
+      sec('position', `${floatPositionRowHTML({ prefix: 'chb', posEl: block })}
       <div class="prop-row">
         <span class="prop-label">프로필 Y</span>
         <input type="range" class="prop-slider" id="chb-profile-y-range" min="${B.profileOffsetY.min}" max="${B.profileOffsetY.max}" value="${profileOffsetY}">
         <input type="number" id="chb-profile-y-num" class="prop-number" value="${profileOffsetY}" min="${B.profileOffsetY.min}" max="${B.profileOffsetY.max}" style="width:54px">
       </div>
-`),
+`, { headTools: overlayToggleBtnHTML({ id: 'chb-float-toggle', active: isFloat(block) }) }),
       sec('size', `
       <div class="prop-row">
         <span class="prop-label">말풍선 최대폭</span>
@@ -588,6 +589,8 @@ export function showChatProperties(block) {
 
   // ★BT2 — 고른 메시지/줄의 줄바·줄 꾸미기·Typography (버블과 «같은» 함수, js/blocks/line-host.js)
   window.lnAugmentChatPanel?.(block);
+  wireFloatToggle({ block, buttonId: 'chb-float-toggle', rerender: () => { showChatProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block, xId: 'chb-x-number', yId: 'chb-y-number' });
 }
 
 window.showChatProperties = showChatProperties;
