@@ -127,3 +127,133 @@ test('R6 [새 것] 띄운 뒤 갭에서 ⇧↓ — 빈 행에 멈추지 않고 �
   await expect.poll(selId, { message: '★⇧↓ = gBot', timeout: 2000 }).toBe('gBot');
   expect(errs).toEqual([]);
 });
+
+/* ══ 2회차(지디 독립 리뷰 F1~F6 · 시험 틈) ══ */
+/* 행 하나 더(블럭 혼자) — gTop 뒤 첫 행(rA) 바로 뒤에 붙인다 */
+const addRowAfter = (page, afterId, rowId, blockId) => page.evaluate(([svg, afterId, rowId, blockId]) => {
+  const { row, block } = window.makeIconifyBlock('mdi:circle', svg, 48); row.id = rowId; block.id = blockId;
+  document.getElementById(afterId).after(row); window.rebindAll?.(); window.clearHistory?.();
+}, [SVG, afterId, rowId, blockId]);
+const order = (page) => page.evaluate(() => [...document.getElementById('sA-in').children].map((x) => x.classList.contains('row') ? `${x.id || 'row?'}[${[...x.children].map((k) => k.id).join(',')}]` : x.id));
+
+test('S1 [새 것·F1] 짓궂은 껍데기(onerror·자식 HTML·옛 HTML 꼴) — 열고 IAL 끄면 스크립트 0 · 자식 = 블럭 하나 · 행은 .row', async ({ page }) => {
+  const { errs, block } = await setup(page);
+  await toggle(page, block);
+  const evil = [
+    '<div class="row"><img src=x onerror="window.__pwn=(window.__pwn||0)+1"></div>',
+    JSON.stringify({ class: 'zz', onerror: 'window.__pwn=2', onclick: 'window.__pwn=3', 'data-x': '<img src=x onerror=window.__pwn=4>', style: 'min-height:0' }),
+  ];
+  for (const shell of evil) {
+    const r = await page.evaluate(async ([id, shell]) => {
+      const b = document.getElementById(id); if (b.dataset.overlayBlock !== 'true') window.OverlayFloat.enterFloat(b);
+      b.dataset.overlayReturnRow = shell;
+      window.applyProjectData(JSON.parse(window.serializeProject()));   // 만든 파일을 «연» 꼴
+      const b2 = document.getElementById(id); window.OverlayFloat.exitFloat(b2);
+      /* 양성 시계 — 같은 문서에 진짜 onerror 그림을 넣어 그게 돈 뒤에 잰다(고정 대기 0) */
+      await new Promise((res) => { const p = document.createElement('img'); p.onerror = res; p.src = 'x-probe-' + Math.random(); document.body.appendChild(p); });
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      const row = b2.parentElement;
+      return { pwn: window.__pwn ?? null, isRow: row.classList.contains('row'), kids: [...row.children].map((k) => k.id), on: [...row.attributes].map((a) => a.name).filter((n) => /^on/i.test(n)) };
+    }, [block, shell]);
+    expect(r, `★껍데기 ${shell.slice(0, 40)}`).toEqual({ pwn: null, isRow: true, kids: [block], on: [] });
+  }
+  expect(errs).toEqual([]);
+});
+
+for (const first of ['B', 'A']) {
+  test(`S2 [새 것·F2] 붙은 두 행 R(A)·R2(B) — B 띄움 → A 띄움 → ${first} 먼저 끔 · 둘 다 정확한 자리`, async ({ page }) => {
+    const { errs, block, row } = await setup(page);
+    await addRowAfter(page, row, 'rowB', 'tbB');
+    const before = await order(page);
+    await toggle(page, 'tbB'); await toggle(page, block);
+    const ids = first === 'B' ? ['tbB', block] : [block, 'tbB'];
+    for (const id of ids) await toggle(page, id);
+    expect(await order(page), '★처음과 같은 흐름').toEqual(before);
+    expect(await emptyRows(page)).toEqual({ live: 0, saved: 0 });
+    expect(errs).toEqual([]);
+  });
+}
+
+test('S3 [지킴] 같은 행 둘 — 둘 다 띄웠다 끄면 그 행에 둘 · 빈 행 0', async ({ page }) => {
+  const { errs, block, row } = await setup(page, { withSibling: true });
+  await toggle(page, block); await toggle(page, 'tbSib');
+  await toggle(page, block); await toggle(page, 'tbSib');
+  expect(await page.evaluate((r) => [...document.getElementById(r).children].map((k) => k.id).sort(), row)).toEqual([block, 'tbSib'].sort());
+  expect(await emptyRows(page)).toEqual({ live: 0, saved: 0 });
+  expect(errs).toEqual([]);
+});
+
+test('S4 [지킴] 띄운 채 다른 섹션으로 옮겨 끄면 그 섹션 흐름 · 원래 섹션 빈 행 0', async ({ page }) => {
+  const { errs, block } = await setup(page);
+  await toggle(page, block);
+  const r = await page.evaluate((id) => {
+    document.getElementById('sA').insertAdjacentHTML('afterend', '<div class="section-block" id="sB" data-section="1"><div class="section-hitzone"></div><div class="section-inner" id="sB-in"><div class="gap-block" id="gB" data-type="gap" style="height:200px"></div></div></div>');
+    const b = document.getElementById(id); document.getElementById('sB').appendChild(b); b.style.left = '20px'; b.style.top = '20px';
+    window.OverlayFloat.exitFloat(b);
+    return { sec: b.closest('.section-block').id, inner: b.closest('.section-inner')?.id };
+  }, block);
+  expect(r).toEqual({ sec: 'sB', inner: 'sB-in' });
+  expect(await emptyRows(page)).toEqual({ live: 0, saved: 0 });
+  expect(errs).toEqual([]);
+});
+
+test('S5 [지킴] ⌘D — 떠 있는 블럭 복제 뒤 둘 다 끄면 id 겹침 0 · 빈 행 0 · 둘 다 행 안', async ({ page }) => {
+  const { errs, block } = await setup(page);
+  await toggle(page, block);
+  const r = await page.evaluate((id) => {
+    const OF = window.OverlayFloat;
+    const before = new Set([...document.querySelectorAll('[data-overlay-block="true"]')]);
+    window.selectBlock(id); window.duplicateInPlace();
+    const fl = [...document.querySelectorAll('[data-overlay-block="true"]')];
+    const copy = fl.find((x) => !before.has(x));
+    fl.forEach((x) => OF.exitFloat(x));
+    const all = [...document.querySelectorAll('#canvas [id]')].map((x) => x.id);
+    return { copied: !!copy, dupIds: all.filter((x, i) => all.indexOf(x) !== i), inRows: fl.map((x) => x.parentElement.classList.contains('row')) };
+  }, block);
+  expect(r).toEqual({ copied: true, dupIds: [], inRows: [true, true] });
+  expect(await emptyRows(page)).toEqual({ live: 0, saved: 0 });
+  expect(errs).toEqual([]);
+});
+
+test('S6 [새 것·F4] 꾸민 빈 행(패딩)은 열 때 안 접힘 · 협업 수신 흉내(rebindAll preserveHistory) = 이주 0', async ({ page }) => {
+  const { errs, block, row } = await setup(page);
+  const r = await page.evaluate(([id, rowId]) => {
+    const oldForm = (padded) => {   // 옛 판 꼴: 블럭 섹션 직속 · 행은 빈 채 · overlayReturnParent = 그 행
+      const b = document.getElementById(id), rw = document.getElementById(rowId);
+      document.getElementById('sA').appendChild(b); b.style.position = 'absolute'; b.style.left = '40px'; b.style.top = '60px';
+      b.dataset.overlayBlock = 'true'; b.dataset.overlayReturnParent = rowId; b.dataset.overlayReturnAfter = '';
+      if (padded) rw.style.padding = '24px 0';
+    };
+    oldForm(true);
+    window.applyProjectData(JSON.parse(window.serializeProject()));
+    const padded = !!document.getElementById(rowId);
+    document.getElementById(rowId).removeAttribute('style');
+    window.rebindAll({ preserveHistory: true });   // collab/sync.js 수신 적용과 같은 부름
+    return { padded, syncKept: !!document.getElementById(rowId) };
+  }, [block, row]);
+  expect(r).toEqual({ padded: true, syncKept: true });
+  expect(errs).toEqual([]);
+});
+
+test('S7 [새 것·F5] HTML 내보내기에 data-overlay-return-* 새지 않음', async ({ page }) => {
+  const { errs, block } = await setup(page);
+  await toggle(page, block);
+  const r = await page.evaluate(async (id) => {
+    const b = document.getElementById(id);
+    let blob = null; const oC = URL.createObjectURL, oR = URL.revokeObjectURL, oClick = HTMLAnchorElement.prototype.click;
+    URL.createObjectURL = (x) => { blob = x; return 'blob:__stub__'; }; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = function () {};
+    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
+    const html = blob ? await blob.text() : '';
+    return { pre: !!b.dataset.overlayReturnParent, got: !!html, leak: /data-overlay-return-/.test(html) };
+  }, block);
+  expect(r).toEqual({ pre: true, got: true, leak: false });
+  expect(errs).toEqual([]);
+});
+
+test('S8 [새 것·F6] 글만 든 행은 빈 행이 아니다 — 띄워도 행·글 그대로', async ({ page }) => {
+  const { errs, block, row } = await setup(page);
+  await page.evaluate((r) => document.getElementById(r).append('글'), row);
+  await toggle(page, block);
+  expect(await page.evaluate((r) => document.getElementById(r)?.textContent, row)).toBe('글');
+  expect(errs).toEqual([]);
+});
