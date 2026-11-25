@@ -34,7 +34,7 @@
   function lineWhy(l) {
     const t = (l && l.type) || 'body';
     if (t === 'graph') return '막대 그래프 줄(graph-block 과 모양이 달라 바꾸지 않아요)';
-    if (t === 'duo') return '나란히 두 칸 줄(중첩 그리드 · 다음 조각)';
+    if (Array.isArray(l.cols)) return '나란히 두 칸 줄(중첩 그리드 · 다음 조각)';   // 중첩 줄 = 제 cols 를 품은 줄(이름 토큰은 grid-block 정본 상수 · S1)
     if (t === 'divider') return '구분선 줄(구분선 블럭 %너비·정렬 키가 들어온 뒤)';
     if (t === 'image') return '이미지 줄(다음 조각)';
     if (t === 'gap') return null;
@@ -63,11 +63,16 @@
     const cellPadY = Math.max(0, num(ds.cellPadY) || 0);
     const merges = cleanMerges(parse(ds.merges, []), R, C);
     const covered = (r, c) => merges.some((m) => r >= m.r && r < m.r + m.rs && c >= m.c && c < m.c + m.cs && !(r === m.r && c === m.c));
-    const cells = [];
+    const cells = [], hidden = [];
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-      if (covered(r, c)) continue;
       const cell = (model.cells[r] && model.cells[r][c]) || {}, col = cols[c] || {};
       const pick = (k) => (cell[k] !== undefined ? cell[k] : col[k]);
+      if (covered(r, c)) {   // 옛 grid 는 가려진 칸 데이터를 들고 있다(병합 풀면 다시 보임) — 그리지 않고 실어 둔다
+        const deco = {};
+        for (const k of DECO) { const v = pick(k); if (v !== undefined) deco[k] = v; }
+        hidden.push({ r, c, deco, lines: clone(Array.isArray(cell.lines) ? cell.lines : []) });
+        continue;
+      }
       if (pick('bgImg')) why.push(`칸 ${r + 1}·${c + 1} 배경 그림(다음 조각)`);
       if (Array.isArray(pick('padSides'))) why.push(`칸 ${r + 1}·${c + 1} 변마다 패딩(다음 조각)`);
       const lines = Array.isArray(cell.lines) ? cell.lines : [];
@@ -81,14 +86,14 @@
     const plan = {
       cols: cols.map((c) => `${Number(c.width) > 0 ? Number(c.width) : 1}fr`),
       rows: rows.map((r) => (r.height === 'auto' || r.height == null ? 'auto' : `${Number(r.height) + 2 * cellPadY}px`)),
-      colGap, rowGap, cellPadY, valign: ds.valign || 'top', merges, cells,
+      colGap, rowGap, cellPadY, valign: ds.valign || 'top', merges, cells, hidden,
     };
     return { why: [], plan };
   }
 
-  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');   // grid-block.js _esc 와 같은 식
   /** 호스트 서술 → 계획(CONV-REV). h = { cols[], rows[], colGap, rowGap, merges, from, cells:[{r,c,rs,cs,gfCell,styled,kids:[…]}] }
-   *  kid = { kind:'text'|'gap'|'frame'|'other', name, gfLine, gfCss, css, html, text, height }. 반환 { why[], plan(+ds) | null }. */
+   *  kid = { kind:'text'|'gap'|'frame'|'other', name, gfLine, gfCss, gfHtml, css, html, text, plain, height }
+   *    gfHtml = 지을 때 옮긴 innerHTML(안 고쳤나 자) · plain = html 이 text 를 글자로만 넣은 꼴과 같나(DOM 이 잰다 · 이스케이프 사본 0). 반환 { why[], plan(+ds) | null }. */
   function planFromHost(h) {
     const why = [];
     h.cols.forEach((s, i) => { if (!/^\d*\.?\d+fr$/.test(s)) why.push(/px$/.test(s) ? `열 ${i + 1} px 열(옛 그리드는 비율만)` : `열 ${i + 1} 폭 «${s}»`); });
@@ -108,11 +113,10 @@
         if (d.kind === 'gap') return lines.push(old && d.css === d.gfCss ? old : { type: 'gap', height: Math.max(0, Math.round(num(d.height) || 0)) });
         if (!old) return why.push(`${w}: 표식 없는 글 블럭(변환 뒤 새로 넣음 · 다음 조각)`);
         if (d.css !== d.gfCss) return why.push(`${w}: 꼴을 바꾼 줄(옛 줄 키로 못 적음)`);
-        const was = typeof old.textHtml === 'string' && old.textHtml ? old.textHtml : esc(old.text ?? '');
-        if (d.html === was) return lines.push(old);
+        if (d.html === d.gfHtml) return lines.push(old);
         const l = { ...old, text: d.text };
         delete l.textHtml;
-        if (d.html !== esc(d.text)) l.textHtml = d.html;
+        if (!d.plain) l.textHtml = d.html;
         lines.push(l);
       });
       return { r: k.r, c: k.c, rs: k.rs || 1, cs: k.cs || 1, deco, lines };
@@ -120,7 +124,7 @@
     if (why.length) return { why: [...new Set(why)], plan: null };
     const cellPadY = Math.max(0, num(from.cellPadY) || 0);
     const merges = cleanMerges(h.merges, h.rows.length, h.cols.length);
-    const plan = { cols: h.cols.slice(), rows: h.rows.slice(), colGap: h.colGap, rowGap: h.rowGap, cellPadY, valign: from.valign || 'top', merges, cells };
+    const plan = { cols: h.cols.slice(), rows: h.rows.slice(), colGap: h.colGap, rowGap: h.rowGap, cellPadY, valign: from.valign || 'top', merges, cells, hidden: parse(h.hidden, []) };
     plan.ds = { valign: plan.valign, cellPadY: String(cellPadY), rowGap: String(h.rowGap), colGap: String(h.colGap), merges: JSON.stringify(merges) };
     return { why: [], plan };
   }
@@ -131,7 +135,7 @@
     const cols = plan.cols.map((s) => ({ width: parseFloat(s) || 1, lines: [] }));
     const rows = plan.rows.map((s) => ({ height: s === 'auto' ? 'auto' : parseFloat(s) - 2 * (plan.cellPadY || 0) }));
     const cells = Array.from({ length: R }, (_, r) => Array.from({ length: C }, () => (r > 0 ? { lines: [] } : {})));
-    for (const k of plan.cells) {
+    for (const k of [...plan.cells, ...(plan.hidden || [])]) {
       const o = cells[k.r][k.c];
       for (const d of DECO) if (k.deco[d] !== undefined) o[d] = k.deco[d];
       if (k.r === 0) cols[k.c].lines = clone(k.lines); else o.lines = clone(k.lines);
@@ -175,6 +179,7 @@
       ce.style.fontFamily = ff;
       tb.dataset.gfLine = JSON.stringify(line);
       tb.dataset.gfCss = ce.style.cssText;
+      tb.dataset.gfHtml = ce.innerHTML;
       const wrap = root._makeTextFrame();
       wrap.appendChild(tb);
       fc.appendChild(wrap);
@@ -192,6 +197,7 @@
     const p = res.plan;
     const host = root.makeFrameGrid({ cols: p.cols, rows: p.rows, colGap: p.colGap, rowGap: p.rowGap, merges: p.merges });
     host.dataset.gfFrom = JSON.stringify({ valign: p.valign, cellPadY: p.cellPadY, rowGap: p.rowGap, colGap: p.colGap });
+    if (p.hidden.length) host.dataset.gfHidden = JSON.stringify(p.hidden);
     if (block.dataset.layerName) host.dataset.layerName = block.dataset.layerName;
     for (const k of p.cells) {
       const fc = [...host.children].find((e) => +e.dataset.gr === k.r && +e.dataset.gc === k.c);
@@ -218,7 +224,9 @@
       : (e.dataset.textFrame === 'true' && e.children.length === 1 && e.firstElementChild.classList.contains('text-block') ? e.firstElementChild : null);
     if (tb) {
       const ce = tb.querySelector('[class^="tb-"]');
-      return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, css: ce ? ce.style.cssText : '', html: ce ? ce.innerHTML : '', text: ce ? ce.textContent : '' };
+      if (!ce) return { kind: 'other', name: 'text-block(알맹이 없음)' };
+      const t = document.createElement('div'); t.textContent = ce.textContent;
+      return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, gfHtml: tb.dataset.gfHtml, css: ce.style.cssText, html: ce.innerHTML, text: ce.textContent, plain: t.innerHTML === ce.innerHTML };
     }
     if (e.classList.contains('gap-block')) return { kind: 'gap', gfLine: e.dataset.gfLine, gfCss: e.dataset.gfCss, css: e.style.cssText, height: parseFloat(e.style.height) || 0 };
     if (e.classList.contains('frame-block')) return { kind: 'frame' };
@@ -234,7 +242,7 @@
         kids: [...fc.children].map(_kidOf) };
     }).sort((a, b) => a.r - b.r || a.c - b.c);
     return { cols: tracks('gridCols'), rows: tracks('gridRows'), colGap: num(host.dataset.gridColGap) ?? 0, rowGap: num(host.dataset.gridRowGap) ?? 0,
-      merges: cells.filter((k) => k.rs * k.cs > 1).map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs })), from: parse(host.dataset.gfFrom, null), cells };
+      merges: cells.filter((k) => k.rs * k.cs > 1).map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs })), from: parse(host.dataset.gfFrom, null), hidden: host.dataset.gfHidden, cells };
   }
 
   /** 프레임 그리드 호스트 → 옛 grid-block(제자리 · 이력 한 칸). 반환 { ok, block } | { ok:false, why[] }(아무것도 안 바뀜).
@@ -248,7 +256,7 @@
     const { row, block } = root.makeGridBlock({ cols: m.cols, rows: m.rows, cells, gap: +ds.colGap, rowGap: +ds.rowGap, colGap: +ds.colGap, valign: ds.valign, cellPadY: +ds.cellPadY });
     if (m.merges.length) block.dataset.merges = JSON.stringify(m.merges);
     if (host.dataset.layerName && host.dataset.layerName !== '그리드') block.dataset.layerName = host.dataset.layerName;
-    root.renderDuoBlock(block);
+    root.renderGridBlock(block);
     root.ensureHistoryCheckpoint?.();
     host.replaceWith(row);
     root.rebindAll?.();
@@ -256,6 +264,48 @@
     root.buildLayerPanel?.();
     root.scheduleAutoSave?.();
     return { ok: true, block };
+  }
+
+  /* ══ 입구(CONV-MENU) — #block-context-menu 에 제 항목을 스스로 붙인다(1020t2d2 스타일 복사와 같은 꼴 · block-factory 무접촉).
+     보임 = 관리자(animGifVisible · slide-block 과 같은 판정) 이고 우클릭 대상이 옛 grid-block → «프레임 그리드로» / 그리드 호스트 자체 → «옛 그리드로».
+     대상은 window._openBlockContextMenu(e, block) 를 감싸 받는다(부르는 쪽 넷 모두 부를 때 window 에서 읽는다). */
+  function _installMenu() {
+    const menu = document.getElementById('block-context-menu');
+    if (!menu || document.getElementById('bcm-gf-to-frame') || typeof root._openBlockContextMenu !== 'function') return false;
+    const mk = (id, label) => {
+      const it = document.createElement('div');
+      it.className = 'bcm-item'; it.id = id; it.style.display = 'none';
+      it.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M6 1.5v9M1.5 6h9"/></svg>${label}`;
+      return it;
+    };
+    const toFrame = mk('bcm-gf-to-frame', '프레임 그리드로'), toGrid = mk('bcm-gf-to-grid', '옛 그리드로');
+    const anchor = document.getElementById('bcm-style-paste') || document.getElementById('bcm-insert-gap');
+    if (anchor && anchor.parentElement === menu) { anchor.after(toFrame); toFrame.after(toGrid); } else { menu.append(toFrame, toGrid); }
+    let target = null;
+    const isHost = (b) => !!b && b.classList.contains('frame-block') && b.dataset.layout === 'grid' && b.dataset.gridCell !== 'true';
+    const orig = root._openBlockContextMenu;
+    root._openBlockContextMenu = function (e, block) {
+      const r = orig.apply(this, arguments);
+      const admin = !!root.animGifVisible?.(root.ANIM_GIF_ENABLED, root.__admin && typeof root.__admin.state === 'function' ? root.__admin.state() : null);
+      target = block;
+      toFrame.style.display = admin && block && block.classList.contains('grid-block') ? 'flex' : 'none';
+      toGrid.style.display = admin && isHost(block) ? 'flex' : 'none';
+      return r;
+    };
+    const run = (fn) => (e) => {
+      e.stopPropagation();
+      const b = target; target = null;
+      menu.style.display = 'none';
+      if (!b || !b.isConnected) return;
+      const res = fn(b);
+      if (!res.ok) root.showToast?.(`바꾸지 않았어요 — ${res.why.join(' · ')}`);
+    };
+    toFrame.addEventListener('click', run(convertGridToFrame));
+    toGrid.addEventListener('click', run(convertFrameToGrid));
+    return true;
+  }
+  if (root && typeof document !== 'undefined') {
+    if (!_installMenu()) document.addEventListener('DOMContentLoaded', _installMenu, { once: true });
   }
 
   const api = { planFromLegacy, planFromHost, foldPlan, TEXT_ROLES };

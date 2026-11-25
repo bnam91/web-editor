@@ -24,10 +24,11 @@ function hostOf(plan) {
   return {
     cols: plan.cols, rows: plan.rows, colGap: plan.colGap, rowGap: plan.rowGap, merges: plan.merges,
     from: { valign: plan.valign, cellPadY: plan.cellPadY, rowGap: plan.rowGap, colGap: plan.colGap },
+    hidden: plan.hidden && plan.hidden.length ? JSON.stringify(plan.hidden) : undefined,   // 호스트 data-gf-hidden(가려진 칸)
     cells: plan.cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs, gfCell: JSON.stringify(k.deco),
       kids: k.lines.map((l, i) => (l.type === 'gap'
         ? { kind: 'gap', gfLine: JSON.stringify(l), css: `height:${l.height}px`, gfCss: `height:${l.height}px` }
-        : { kind: 'text', gfLine: JSON.stringify(l), css: `font-size:${i}px`, gfCss: `font-size:${i}px`, html: esc(l.text), text: l.text })) })),
+        : { kind: 'text', gfLine: JSON.stringify(l), css: `font-size:${i}px`, gfCss: `font-size:${i}px`, gfHtml: esc(l.text), html: esc(l.text), text: l.text, plain: true })) })),
   };
 }
 const normalize = (m) => foldPlan(planFromLegacy(gm(m), DS1, {}).plan);   // 앞 판(F1 이 normalize 와 대조) 을 자로 쓴다
@@ -45,7 +46,7 @@ test('R1 왕복 — 지은 그대로면 옛 모델 ≡ · dataset 축 값(valign
 test('R2 글자만 고침 — text 가 DOM 글로 · 서식이 있으면 textHtml · 다른 키 그대로', () => {
   const h = hostOf(planFromLegacy(gm(M1), DS1, {}).plan);
   Object.assign(h.cells[0].kids[0], { html: '새 제목', text: '새 제목' });
-  Object.assign(h.cells[0].kids[1], { html: '<b>굵</b>게', text: '굵게' });
+  Object.assign(h.cells[0].kids[1], { html: '<b>굵</b>게', text: '굵게', plain: false });
   const m = foldPlan(planFromHost(h).plan);
   assert.deepStrictEqual(m.cols[0].lines[0], txt('h2', '새 제목'));
   assert.deepStrictEqual(m.cols[0].lines[1], txt('body', '굵게', { marginTop: 8, textHtml: '<b>굵</b>게' }));
