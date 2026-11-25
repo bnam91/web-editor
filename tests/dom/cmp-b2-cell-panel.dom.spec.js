@@ -92,24 +92,32 @@ test('P5 글자색·칸 바탕(Fill) = 칸 키 · 렌더에 실림', async ({ pa
   expect(errs).toEqual([]);
 });
 
-test('P6 앱 안 칸 복사 → 붙여넣기 = 칸 키 같이 · 바깥 TSV = 글만(서식 무변)', async ({ page }) => {
+test('P6 앱 안 칸 복사 → 붙여넣기 = 칸 키 같이 · 바깥 TSV = 글만(붙는 칸 서식 무변)', async ({ page }) => {
   const { errs, id } = await scene(page, [T('a0', { fontSize: 30, cellBg: '#abcdef' }), T('a1'), T('a2', { fontWeight: 700 })]);
-  await pick(page, id, [[0, 0]]);
-  const tsv = await page.evaluate(() => { window.cmpCopyRange(); return window._internalClipboardText; });
+  // ① 바깥 TSV — 앱 안 클립보드 없음 · 붙는 칸(1,0)에 원래 크기 22 → 글만 바뀌고 22 그대로(시트: 바깥 붙여넣기 = 값만)
+  await page.evaluate((id) => { const c = window.getComparisonCols(document.getElementById(id).dataset); c[1].rows[0].fontSize = 22; document.getElementById(id).dataset.cols = JSON.stringify(c); window.renderComparison(document.getElementById(id)); window._internalClipboardText = null; window._cmpFmtClip = null; }, id);
   await pick(page, id, [[1, 0]]);
-  await page.evaluate((tsv) => { const dt = new DataTransfer(); dt.setData('text/plain', tsv + '\t'); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, tsv);   // 끝 탭 = TSV 판정용(한 칸 글엔 탭·줄이 없다)
+  await page.evaluate(() => { const dt = new DataTransfer(); dt.setData('text/plain', 'ext0\next1'); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); });
   await raf(page);
-  const p = await rowOf(page, id, 1, 0);
-  // 끝 탭을 붙인 글은 앱 안 복사본과 «다르다» → 바깥 TSV 로 읽힌다. 앱 안 판은 아래에서 같은 글 그대로 붙인다.
-  expect([p.text, p.fontSize ?? null], '바깥 TSV = 글만').toEqual(['a0', null]);
-  await page.evaluate(() => { window.cmpSetSelCells(document.querySelector('.comparison-block.selected'), [{ colIdx: 0, rowIdx: 0 }, { colIdx: 0, rowIdx: 1 }]); window.cmpCopyRange(); });
-  const tsv2 = await page.evaluate(() => window._internalClipboardText);
+  const e0 = await rowOf(page, id, 1, 0), e1 = await rowOf(page, id, 1, 1);
+  expect([e0.text, e0.fontSize, e1.text, e1.fontSize ?? null], '바깥 TSV = 글만 · 서식 무변').toEqual(['ext0', 22, 'ext1', null]);
+  // ② 앱 안 — 칼럼 0 의 두 칸 복사 → 칼럼 1 의 1행에 붙임 = 글 + 칸 키(없던 키는 지움)
+  await pick(page, id, [[0, 0], [0, 1]]);
+  const tsv2 = await page.evaluate(() => { window.cmpCopyRange(); return window._internalClipboardText; });
   await pick(page, id, [[1, 1]]);
   await page.evaluate((tsv) => { const dt = new DataTransfer(); dt.setData('text/plain', tsv); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, tsv2);
   await raf(page);
   const q1 = await rowOf(page, id, 1, 1), q2 = await rowOf(page, id, 1, 2);
   expect([q1.text, q1.fontSize, q1.cellBg], '앱 안 복붙 = 키 같이').toEqual(['a0', 30, '#abcdef']);
   expect([q2.text, q2.fontSize ?? null, q2.fontWeight ?? null], '둘째 칸 = 원본 a1(키 없음) → 키 없음').toEqual(['a1', null, null]);
+  // ③ 한 칸 앱 안 복사(탭·줄 없는 글)도 키 같이
+  await pick(page, id, [[0, 2]]);
+  const tsv3 = await page.evaluate(() => { window.cmpCopyRange(); return window._internalClipboardText; });
+  await pick(page, id, [[1, 0]]);
+  await page.evaluate((tsv) => { const dt = new DataTransfer(); dt.setData('text/plain', tsv); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, tsv3);
+  await raf(page);
+  const s1 = await rowOf(page, id, 1, 0);
+  expect([s1.text, s1.fontWeight, s1.fontSize ?? null], '한 칸 앱 안 복붙 = 키 같이(없던 크기 22 는 지움)').toEqual(['a2', 700, null]);
   expect(errs).toEqual([]);
 });
 
