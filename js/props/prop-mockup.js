@@ -44,8 +44,8 @@ export function showMockupProperties(block) {
         <input type="number" class="prop-number" id="mkp-width-number" min="100" max="860"
           value="${parseInt(block.style.width) || parseInt(block.dataset.width) || 360}">
       </div>`),
-      sec('position', positionSectionHTML({ prefix: 'mkp', posEl: null, xy: false, rot: { p: 'mkp', numberId: 'mkp-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
-        { headTools: positionHeadToolsHTML({ prefix: 'mkp' }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드] · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,
+      sec('position', positionSectionHTML({ prefix: 'mkp', posEl: block, rot: { p: 'mkp', numberId: 'mkp-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
+        { headTools: positionHeadToolsHTML({ prefix: 'mkp', ialId: 'mkp-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL](234 · posElOf = 블럭 자신 · 떠 있으면 X/Y 줄 = 공용 floatPositionRowHTML) · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,
       // 화면 이미지(옛 「Screen Image」)
       sec('content', `
       <div class="prop-row" style="flex-direction:column;gap:4px;">
@@ -118,6 +118,9 @@ export function showMockupProperties(block) {
   mRotN.addEventListener('change', () => { _mkpRot(mRotN.value); window.pushHistory?.(); });
   wireRotRow({ p: 'mkp', numberId: 'mkp-rot-number', host: () => block });   // Q17 · Q20(시안 v10 — 슬라이더 없음)
   wirePositionSection({ prefix: 'mkp', numberId: 'mkp-rot-number', rerender: () => window.showMockupProperties?.(block) });   // 슬라이드 모드 토글·슬라이더만
+  /* IAL(0.9.13 234) — 공용 js/overlay-float.js · window 로 부른다(iconify 꼴 · 정적 import 를 늘리면 축소 복사 하네스가 깨진다) */
+  window.wireFloatToggle?.({ block, buttonId: 'mkp-float-toggle', rerender: () => { showMockupProperties(block); window.showHandlesFor?.(block); } });
+  window.wireFloatPosition?.({ block, xId: 'mkp-x-number', yId: 'mkp-y-number' });
 
   // 캡처 버튼
   const secIdInput = propPanel.querySelector('#mkp-sec-id-input');

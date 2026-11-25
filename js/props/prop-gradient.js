@@ -89,6 +89,7 @@ export function showGradientProperties(block) {
       ${hintHTML('바를 클릭해 중간색 추가 · 핸들 드래그로 위치 · ×로 삭제(최소 2개)')}
       <div id="grad-stops-list"></div>
       <button type="button" id="grad-add-stop" class="prop-btn" style="margin-top:6px;width:100%;font-size:12px;">+ 중간색 추가</button></div>` })),   // 표준 Fill F3ⓐ — 겹 줄(이름칸 Linear/Radial · 견본 = goya-cp 그라데이션 탭) + 옛 정지점 바·목록 = 슬롯(옛 id · 걷기는 따로 결정)
+      /* IAL 없음 = 일부러(0.9.13 234 · 탑 워커 fill 측정 ial-C Z0) — 그라데이션 블럭은 늘 떠 있다(섹션 직속 · position:absolute · 제 x/y) · 스티커·줌과 같은 까닭 */
       sec('size', `
       <div class="prop-row">
         <span class="prop-label">너비</span>
