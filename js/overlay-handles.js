@@ -283,6 +283,7 @@ function _updateHandlePositions() {
   // 회전 인식: 회전된 프레임이면 실제 회전된 코너에 핸들 배치(회전 0이면 기존과 동일)
   overlay.querySelectorAll('.ss-resize-handle').forEach(h => {
     place(h, _cornerScreen(_overlayFrame, h.dataset.dir), HALF);
+    syncHandleSelVariant(h, _overlayFrame);   // 233 ⓑ 떠 있으면 보라 — 테두리와 한 색(값 같으면 안 씀 = 쓰기 0)
   });
 
   // 코너 반경 핸들 위치 (프레임 안쪽 코너에서 INSET만큼 안쪽)
@@ -290,6 +291,7 @@ function _updateHandlePositions() {
   const RADIUS_HALF = 3.5; // 7px 핸들 중앙 정렬 (= 7/2)
   overlay.querySelectorAll('.ss-radius-handle').forEach(h => {
     place(h, _cornerScreen(_overlayFrame, h.dataset.radiusDir, INSET), RADIUS_HALF);
+    syncHandleSelVariant(h, _overlayFrame);   // 233 ⓑ
   });
 
   // 회전 핫존 위치 (코너 리사이즈 핸들 바깥쪽) — U14 프레임 핸들 회전
@@ -713,6 +715,7 @@ function _updateMockupHandlePositions() {
     const c = _cornerScreen(_overlayMockup, dir); // #14b 회전 인식(회전0=rect 모서리 동일)
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _overlayMockup);   // 233 ⓑ 떠 있으면 보라
   });
 }
 
@@ -813,6 +816,7 @@ function _updateIconHandlePositions() {
     const c = _cornerScreen(_overlayIcon, dir); // #14b 회전 인식(회전0=rect 모서리 동일)
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _overlayIcon);   // 233 ⓑ 떠 있으면 보라
   });
 }
 
@@ -1191,6 +1195,7 @@ function _updateModalRadiusHandlePositions() {
     const c = _cornerScreen(_modalRadiusBlock, h.dataset.modalRadiusDir, INSET);
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _modalRadiusBlock);   // 233 ⓑ 떠 있으면 보라
   });
 }
 
@@ -1297,6 +1302,7 @@ function _updateModalResizeHandlePositions() {
     const c = _cornerScreen(_modalResizeBlock, h.dataset.modalResizeDir);
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _modalResizeBlock);   // 233 ⓑ 떠 있으면 보라
   });
 }
 
@@ -1564,6 +1570,7 @@ function _updateCertResizeHandlePositions() {
     const c = _cornerScreen(_crtResizeBlock, h.dataset.certResizeDir);
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _crtResizeBlock);   // 233 ⓑ 떠 있으면 보라
   });
 }
 
@@ -1992,6 +1999,7 @@ function _updateVectorResizeHandlePositions() {
     const c = _cornerScreen(_vectorResizeBlock, dir); // #14b 회전 인식(회전0=rect 모서리 동일)
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _vectorResizeBlock);   // 233 ⓑ 떠 있으면 보라
   });
 }
 

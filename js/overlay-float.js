@@ -235,8 +235,11 @@ function _freezeWidth(posEl) {
     return;
   }
   const inlineW = (posEl.style.width || '').trim();
-  if (/^\d+(\.\d+)?px$/.test(inlineW)) return;   // 이미 px 로 굳어 있다(도형 래퍼 대부분)
   const w = Math.round(posEl.offsetWidth);
+  /* 이미 px 로 굳어 있다(도형 래퍼 대부분) — 단 «보이는 폭»과 같을 때만. 234 곁 ②(미카사 휴먼QA 01): 프레임 style.width 860px 를 흐름에선
+     max-width:100% 가 796(716)으로 깎아 보이다가, 띄우면 안 깎여 860 으로 커졌다 — IAL 은 크기를 안 바꾼다(FigCraft·Figma).
+     ⇒ 보이는 폭으로 굳히고 옛 값은 overlayPrevWidth 에 둔다(끄면 _unfreezeWidth 가 그대로 되돌림 = 저장 바이트 무변). */
+  if (/^\d+(\.\d+)?px$/.test(inlineW) && (w <= 0 || Math.abs(parseFloat(inlineW) - w) < 1)) return;
   if (w > 0) {
     posEl.dataset.overlayPrevWidth = inlineW;
     posEl.style.width = w + 'px';
