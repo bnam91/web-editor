@@ -142,7 +142,8 @@ test('B-6 패널 맨 끝에 놓으면 안내선과 같은 자리(끝 여백 앞)
   expect(line, '안내선 다음 = 끝 여백').toBe(g.id);
   expect(await nextOfMarked(page)).toBe(g.id);
 });
-/* ★기대 바뀜(66행): 프레임 줄 «가운데 1/2» 는 이제 «안으로»(선 대신 줄 테두리) ⇒ 선 ↔ 놓임 두 B-6 은 맨 위 프레임 R 머리 «윗 띠»(15%)에 놓아 옛 뜻(섹션 층 R 앞)을 그대로 잰다 */
+/* ★기대 바뀜(66행): 문턱 = 머리 줄 위 1/4 · 가운데 1/2 · 아래 1/4 — 가운데(25%<y<75%)만 «안으로»(선 대신 줄 테두리).
+   ⇒ 선 ↔ 놓임 두 B-6 은 맨 위 프레임 R 머리 «위 1/4 띠» 안의 한 점(높이 15% 지점)에 놓아 옛 뜻(섹션 층 R 앞)을 그대로 잰다. 15% 는 문턱이 아니라 띠 안에서 고른 점이다 */
 const headTopBand = (page, id) => page.evaluate((id) => { const it = document.getElementById(id)._layerItem; const h = it.querySelector(':scope > .layer-row-header, :scope > .layer-row') || it; h.scrollIntoView({ block: 'center' }); const r = h.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * 0.15]; }, id);
 test('B-6 음성: 프레임 행 윗 띠에서는 안내선이 섹션 층 맨 위 프레임 앞이고 정말 거기 놓인다', async ({ page }) => {
   const { ids } = await scene(page); await addBlock(page, 'addTableBlock', '.table-block', ids.sec, ids.GG); await J.settle(page);

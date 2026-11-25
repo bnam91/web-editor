@@ -829,7 +829,8 @@ function _layerIntoSrc(ssEl) {
   if (ssEl.dataset.freeLayout === 'true' && src.parentElement === ssEl) return null;
   return src;
 }
-/* zone = 놓는 자리(머리 줄이면 가운데 1/2 만) · box = 자식 칸(있으면 그 안 선 자리 앞에 넣음 · 없으면 끝) */
+/* zone = 놓는 자리 · box = 자식 칸(있으면 그 안 선 자리 앞에 넣음 · 없으면 끝).
+   ★문턱 하나(머리 줄 높이 기준): 위 1/4 · 가운데 1/2 · 아래 1/4 — 가운데(25%<y<75%)만 «안으로» · 위·아래 1/4 는 손 안 대고 바깥 칸(옛 순서 바꾸기 선)으로 버블 */
 function _bindLayerInto(zone, ssEl, box) {
   const inMid = (e) => { const r = zone.getBoundingClientRect(); return e.clientY > r.top + r.height / 4 && e.clientY < r.bottom - r.height / 4; };
   const place = (e) => {
