@@ -40,10 +40,10 @@ const geo = (page, { sec, id }) => page.evaluate(([si, bi]) => { const s0 = docu
   return { x: Math.round((r.left - s.left) / k), y: Math.round((r.top - s.top) / k), w: Math.round(r.width / k), h: Math.round(r.height / k),
     float: b.dataset.overlayBlock === 'true', parent: b.parentElement.id || b.parentElement.className }; }, [sec, id]);
 const bytes = (page, id) => page.evaluate((bi) => { const b = document.getElementById(bi); return { style: b.getAttribute('style'), data: JSON.stringify({ ...b.dataset }) }; }, id);
-async function openPanel(page, id) {
+async function openPanel(page, id, sec = 'position') {
   const [x, y] = await page.evaluate((bi) => { const r = document.getElementById(bi).getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 200)]; }, id);
   await page.mouse.click(x, y);
-  await page.waitForFunction(() => !!document.querySelector('#panel-right .prop-section[data-sec="position"]'));
+  await page.waitForFunction((k) => !!document.querySelector(`#panel-right .prop-section[data-sec="${k}"]`), sec);
 }
 const toggle = async (page, id) => { const on = await page.evaluate((bi) => document.getElementById(bi).dataset.overlayBlock !== 'true', id); await page.click('#mkp-float-toggle'); await floatIs(page, id, on); await raf(page); };
 const near = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -146,7 +146,7 @@ for (const [kind, add, cls] of [['zoom', 'window.addZoomBlock()', 'zoom-block'],
       (0, eval)(add); const b = sec.querySelector('.' + cls); window.deselectAll?.(); sec.scrollIntoView({ block: 'start' }); return b.id;
     }, [add, cls]);
     await raf(page);
-    await openPanel(page, id);
+    await openPanel(page, id, 'size');   // 그라데이션은 Position 절 자체가 없다 · 둘 다 Size 절은 있다
     const o = await page.evaluate((bi) => { const b = document.getElementById(bi);
       return { direct: b.parentElement.classList.contains('section-block'), abs: getComputedStyle(b).position, xy: b.dataset.x != null && b.dataset.y != null,
         panel: !!document.querySelector('#panel-right .prop-section'), ial: !!document.querySelector('#panel-right [id$="-float-toggle"]') }; }, id);
