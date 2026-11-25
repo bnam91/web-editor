@@ -198,5 +198,5 @@ test('T17 ★exitFloat 의 «다른 섹션» 갈래가 무조건 prepend 하지 
   const body = src.slice(src.indexOf('export function exitFloat'));
   assert.match(body, /flowDropIndex\(target, _centerY, posEl\)/,
     'exitFloat 이 flowDropIndex 를 안 부른다 — 자리 고르기가 다시 하드코딩됐다');
-  assert.match(body, /insertBefore\(posEl, ref\)/, 'insertBefore 경로가 사라졌다');
+  assert.match(body, /insertBefore\((?:posEl|node), ref\)/, 'insertBefore 경로가 사라졌다');   // 225행 — 행 껍데기를 되살리면 node(= 행) 를 끼운다
 });

@@ -382,6 +382,7 @@ export function enterFloat(posEl) {
   const prevSib  = posEl.previousElementSibling;
   posEl.dataset.overlayReturnParent = parentId;
   posEl.dataset.overlayReturnAfter  = prevSib ? _ensureId(prevSib) : '';
+  delete posEl.dataset.overlayReturnRow;   // 225행 — 옛 껍데기는 이번 자리와 무관(아래 foldEmptyReturnRow 가 다시 정한다)
   /* ★t13D-05 — 흐름 «프레임»은 흐름 끌기(네이티브 HTML5 · draggable=true)를 달고 있다 ⇒ 떠 있는 동안 그대로면 첫 움직임에 dragstart 가 끌기를 가로챈다
      (실측: 일반 프레임 오버레이 끌기 Δ 한 걸음만). 떠 있는 동안 끄고 해제 때 되돌린다(표식은 저장본에도 남아 다시 연 뒤 해제도 맞다). 글 프레임은 무접촉. */
   /* ★FLOAT-DRAG-NATIVE-DND-SWALLOW-01(0.9.13 · 지디 261123) — 위 t13D-05 를 «종류 무관»으로 넓힌다: 벡터(vector-block.js 가 블럭 자신에 draggable)·글 프레임도 떠 있는 동안 draggable 을 쥐면
@@ -423,6 +424,7 @@ export function enterFloat(posEl) {
   _freezeMargins(posEl);
 
   host.appendChild(posEl); // 섹션(또는 t13D-06 프레임) 직접 자식 — 스티커/확대블럭과 같은 스태킹(DOM 뒤 = 맨 위)
+  foldEmptyReturnRow(posEl);   // 225행 — 행의 마지막 요소였으면 빈 행을 흐름에 안 남긴다
   posEl.style.position = 'absolute';
   _applyOverlayPos(posEl, x, y);
   posEl.dataset.overlayBlock = 'true';
@@ -482,6 +484,24 @@ export function flowDropIndex(container, centerY, skipEl = null) {
   return kids.length;
 }
 
+/* ★OVERLAY-EMPTY-ROW-LEFT-IN-FLOW-01(0.9.13 225행) — 띄운 블럭이 행의 «마지막 요소»였으면 빈 .row(높이 0)가 흐름·저장본에 남아
+   ⌘] 첫 번이 그 빈 행을 지나갔다. ⇒ 행 껍데기(cloneNode(false) = 속성만)를 dataset.overlayReturnRow 에 담고, 돌아갈 자리를
+   «행의 부모 + 행의 앞 형제»로 바꾼 뒤 행을 걷는다. exitFloat 이 같은 섹션 복귀 때 껍데기로 행을 되살려 그 안에 넣는다(끈 뒤 DOM = 옛 그대로).
+   ⛔다른 떠 있는 블럭이 이 행으로 돌아갈 자리를 쥐고 있으면 안 걷는다(그쪽 복귀가 끊긴다). 열기(save-load migrateColsFromDOM)도 부른다 — 멱등.
+   돌려주는 값 = 걷었으면 true. */
+export function foldEmptyReturnRow(posEl) {
+  const row = document.getElementById(posEl?.dataset?.overlayReturnParent || '');
+  if (!row?.classList.contains('row') || !row.parentElement || row.contains(posEl)) return false;
+  if ([...row.children].some(k => !k.classList.contains('drop-indicator'))) return false;
+  if ([...document.querySelectorAll('[data-overlay-return-parent]')].some(f => f !== posEl && f.dataset.overlayReturnParent === row.id)) return false;
+  const prev = row.previousElementSibling;
+  posEl.dataset.overlayReturnRow = row.cloneNode(false).outerHTML;
+  posEl.dataset.overlayReturnParent = _ensureId(row.parentElement);
+  posEl.dataset.overlayReturnAfter = prev ? _ensureId(prev) : '';
+  row.remove();
+  return true;
+}
+
 // 오버레이(플로팅) → 오토레이아웃 복귀
 export function exitFloat(posEl) {
   if (!posEl) return false;
@@ -515,6 +535,15 @@ export function exitFloat(posEl) {
   const _r = posEl.getBoundingClientRect?.();
   const _centerY = _r ? _r.top + _r.height / 2 : NaN;
 
+  /* 225행 — 띄울 때 걷은 행이 있으면(같은 섹션 복귀만) 껍데기로 되살려 «행째» 제자리에 넣는다. 다른 섹션 갈래 = 옛 E130 과 같이 행 없이. */
+  let node = posEl;
+  if (returnParentSameSection && posEl.dataset.overlayReturnRow) {
+    const t = document.createElement('template');
+    t.innerHTML = posEl.dataset.overlayReturnRow;
+    node = t.content.firstElementChild || posEl;
+    if (node.id && document.getElementById(node.id)) node.removeAttribute('id');   // ⌘D 사본 둘이 같은 껍데기를 쥔 경우 — id 겹침 0
+  }
+
   if (target) {
     const afterEl = afterId ? document.getElementById(afterId) : null;
     /* «원위치 기억»이 성한가 — 같은 섹션이고, 기억한 앞 형제가 지금도 그 부모 밑에 있는가.
@@ -522,8 +551,8 @@ export function exitFloat(posEl) {
     const exactRestore = returnParentSameSection && (afterEl ? afterEl.parentElement === target : !afterId);
     if (exactRestore) {
       // ✔이 갈래는 손대지 않는다 — 같은 섹션 안에서 켰다 끄면 «원래 정확한 자리»로 복귀(㉘).
-      if (afterEl) afterEl.after(posEl);
-      else target.prepend(posEl);
+      if (afterEl) afterEl.after(node);
+      else target.prepend(node);
     } else {
       /* ★2026-09-22 현빈 결정 — 여기가 바뀐 자리다. 그 전(2026-09-16 응급처치)에는
          target.prepend(posEl) 로 «무조건 맨 위»였다. 그건 "처음 섹션으로 순간이동"보다
@@ -533,9 +562,10 @@ export function exitFloat(posEl) {
          가로 자리는 오토레이아웃이 정한다 — 여기서 되살리는 것은 «세로 의도»뿐이다. */
       const kids = Array.from(target.children);           // flowDropIndex 가 본 것과 같은 배열
       const ref  = kids[flowDropIndex(target, _centerY, posEl)] || null;
-      if (ref) target.insertBefore(posEl, ref);
-      else target.appendChild(posEl);
+      if (ref) target.insertBefore(node, ref);
+      else target.appendChild(node);
     }
+    if (node !== posEl) node.appendChild(posEl);
   }
 
   /* ★t13D-06 — 돌아간 곳이 자유배치 프레임이면 «자유 자식»(좌표로 산다)으로 남긴다: 흐름으로 풀면 그 프레임 안에서 맨 위로 겹쳐 쌓인다.
@@ -552,6 +582,7 @@ export function exitFloat(posEl) {
   posEl.style.removeProperty('--sec-clip');   // t13E-07 — 흐름으로 돌아오면 섹션 밖 크롭 값도 걷는다
   delete posEl.dataset.overlayReturnParent;
   delete posEl.dataset.overlayReturnAfter;
+  delete posEl.dataset.overlayReturnRow;
   _selHostsOf(posEl).forEach(h => { delete h.dataset.selVariant; });
   if (!_unfreezeWidth(posEl)) _unfreezeMargins(posEl);
   /* ★모서리 리사이즈가 «섹션 폭 밖까지» 키우려고 풀어 둔 maxWidth 를 되돌린다
@@ -989,7 +1020,7 @@ function _flowXYHTML(prefix) {
 /* classic script / 타 모듈용 전역 — 이름은 «옛 이름 그대로» 유지한다(block-drag.js 가 부른다). */
 if (typeof window !== 'undefined') {
   window._bindOverlayMoveDrag = bindFloatMoveDrag;
-  window.OverlayFloat = { posElOf, isFloat, floatHostOf, rehomeStrayFloat, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
+  window.OverlayFloat = { posElOf, isFloat, floatHostOf, rehomeStrayFloat, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
   /* ★1020t2f3 — 스티커 끌기(classic script js/sticker-select.js)가 오버레이와 «같은 탄성 곡선»을 쓰게 낸다.
      ⛔사본을 만들지 않는다 — 곡선이 둘이면 손맛이 조용히 갈라진다(T-068 이 이동·크기조절을 한 벌로 묶은 까닭과 같다). */
   window.OverlayFloat.elastic = { clamp: _elasticClampToSection, axisInverse: _elasticAxisInverse, zoneScreenPx: OVERLAY_RESIST_ZONE_SCREEN_PX };
