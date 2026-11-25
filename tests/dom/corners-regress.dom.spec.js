@@ -68,17 +68,18 @@ for (const [name, make, numId, prefix, sel] of [
   });
 }
 
-test('RG4 프레임 r10 → 켬 → 넷 30 → 다른 블럭 갔다 옴 → 끔 = 한 값 키 30 · 그림 30', async ({ page }) => {
+test('RG4 프레임 r10 → 켬 → 넷 30 → 패널 다시 열림 → 끔 = 한 값 키 30 · 그림 30', async ({ page }) => {
   const errs = await boot(page);
-  await page.evaluate(() => { window.addFrameBlock(); const f = [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].pop(); f.id = 'rgF';
-    window.addAssetBlock(); const a = [...document.querySelectorAll('#canvas .asset-block')].pop(); a.id = 'rgO'; });
-  /* 넣기 입구 래퍼(insert-select)가 새 블럭을 늦게 고른다 — 고른 뒤에 고친다(인텔 f85f07bdf 진단: 고른 것 = rgO) */
-  await page.waitForFunction(() => document.getElementById('rgO')?.classList.contains('selected'));
+  /* 장면 고침(인텔 9bbfb64f2 · srv 632011616): 두 번째 블럭을 넣으면 넣기 래퍼가 늦게 골라 프레임 패널이 안 열렸다 → 블럭 하나 · «다시 열림» = 풀고 다시 고름 */
+  await page.evaluate(() => { window.addFrameBlock(); const f = [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].pop(); f.id = 'rgF'; });
+  await page.waitForFunction(() => document.getElementById('rgF')?.classList.contains('selected'));
   await page.evaluate(() => window.selectBlock('rgF'));
-  await page.waitForSelector('#ss-radius-num', { state: 'attached' });   // 프레임 패널이 늦게 열린다(인텔 9bbfb64f2 · RG4 null)
+  await page.waitForSelector('#ss-radius-num', { state: 'attached' });
   await set(page, 'ss-radius-num', 10); await click(page, 'ss-corners');
   for (const t of ['tl', 'tr', 'br', 'bl']) await set(page, `ss-radius-num-${t}`, 30);
-  await page.evaluate(() => { window.selectBlock('rgO'); window.selectBlock('rgF'); });
+  await page.evaluate(() => { window.deselectAll(); window.selectBlock('rgF'); });
+  await page.waitForSelector('#ss-corners', { state: 'attached' });
+  expect(await page.getAttribute('#ss-radius-num', 'data-single'), '[전제] 다시 연 패널 = 한 값 키 10').toBe('10');
   await click(page, 'ss-corners');
   expect(await page.evaluate(() => document.getElementById('rgF').dataset.radius), '★RG4 끔 = 한 값 키 = max 30').toBe('30');
   expect(await radii(page, '#rgF'), '★RG4 그림 30').toEqual([30, 30, 30, 30]);
@@ -185,9 +186,10 @@ const rowOf = (page, k0, k1) => page.evaluate(([k0, k1]) => { const sec = docume
   sec.insertAdjacentHTML('beforeend', `<div class="row" id="rgRow" data-layout="flex"><div class="col">${card('rgK0', k0)}</div><div class="col">${card('rgK1', k1)}</div></div>`);
   window.rebindAll?.(); window.showRowProperties(document.getElementById('rgRow')); }, [k0, k1]);
 
-test('RG10 자식 한 값 같고 모서리만 Mixed(A=[12,12,12,20] B=12) → 켬→끔 = 자식 제 값(①)', async ({ page }) => {
+test('RG10 자식 한 값 10 같고 모서리만 Mixed(A=[12,12,12,20] B=[12,12,12,12]) → 켬→끔 = 자식 제 값(①)', async ({ page }) => {
   const errs = await boot(page);
-  await rowOf(page, ' data-radius="12" data-radius-tl="12" data-radius-tr="12" data-radius-br="12" data-radius-bl="20" ', ' data-radius="12" ');
+  /* 한 값 키 둘 다 10(같음 = Mixed 아님) · 모서리만 A=[12,12,12,20] B=[12,12,12,12] — 옛 코드는 접는 값 12(null→0 max) ≠ 한 값 10 이라 r.apply(12) 가 A 의 20 을 덮었다(9bbfb64f2 리뷰 ① · 앞 판 RG10 은 한 값 12 라 헛시험) */
+  await rowOf(page, ' data-radius="10" data-radius-tl="12" data-radius-tr="12" data-radius-br="12" data-radius-bl="20" ', ' data-radius="10" data-radius-tl="12" data-radius-tr="12" data-radius-br="12" data-radius-bl="12" ');
   await page.evaluate(() => { document.getElementById('rgK0').style.borderRadius = '12px 12px 12px 20px'; document.getElementById('rgK1').style.borderRadius = '12px'; window.showRowProperties(document.getElementById('rgRow')); });
   await expect(page.locator('#row-child-corners'), '[전제] 켜진 채 열림').toHaveAttribute('aria-pressed', 'true');
   await click(page, 'row-child-corners');
