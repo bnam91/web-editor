@@ -114,7 +114,7 @@ function randomModels(n, seed) {
 /* 페이지 안 판 — 모델 하나를 옛으로 그리고 바꾸고 재고 되돌린다. 반환 { state:'ok'|'refused'|'fail'|'oldfail', why[] } */
 const RUN_SRC = `async (list) => {
   const sec = document.querySelector('#canvas .section-block');
-  const K = ['align', 'valign', 'bg', 'padding', 'radius'];
+  const K = ['align', 'valign', 'bg', 'padding', 'radius', 'padSides'];
   const norm = (b) => { const m = window.getGridModel(b), ds = b.dataset, g = Number(ds.gap ?? 24);
     return { cols: m.cols.map((c) => Number(c.width) || 1), rows: m.rows.map((r) => (r.height === 'auto' || r.height == null ? 'auto' : Number(r.height))),
       cells: m.cells.map((row, r) => row.map((cell, c) => { const o = { lines: JSON.parse(JSON.stringify(cell.lines || [])) }; for (const k of K) { const v = cell[k] !== undefined ? cell[k] : m.cols[c][k]; if (v !== undefined) o[k] = v; } return o; })),
@@ -218,7 +218,10 @@ test('C1 말뭉치 — 픽스처 · ifg 2×4(그대로/키 뺌) · 무작위 500
     }
     return out;
   });
-  let all = [...fx.models, ...ifg, ...randomModels(500, 261126)];
+  /* 손 모델 — 무작위가 안 만드는 꼴(무작위 순서를 흔들지 않으려 따로): 네 변 같은 padSides(PAD4 · 열·칸 둘 다) */
+  const hand = [{ src: '손', name: 'padSides 네 변 같음', ds: {}, opts: { cols: [{ width: 1, padSides: [10, 10, 10, 10], bg: '#eeeeee', lines: [{ type: 'h2', text: '열 값' }] }, { width: 1, lines: [{ type: 'body', text: '둘째' }] }],
+    rows: [{ height: 'auto' }, { height: 80 }], cells: [[{}, {}], [{ lines: [{ type: 'body', text: '셋' }] }, { padSides: [24, 24, 24, 24], bg: '#123456', lines: [{ type: 'caption', text: '칸 값' }] }]], gap: 12 } }];
+  let all = [...fx.models, ...ifg, ...hand, ...randomModels(500, 261126)];
   const only = (process.env.GF_ONLY || '').split(',').filter(Boolean);   // 조사용 — 이름 몇 개만 돌리고 꼴을 쏟는다
   if (only.length) all = all.filter((m) => only.includes(m.name)).map((m) => ({ ...m, probe: true }));
   const res = [];

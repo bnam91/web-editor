@@ -12,7 +12,7 @@
 (function (root) {
   'use strict';
   const TEXT_ROLES = ['label', 'h1', 'h2', 'h3', 'body', 'caption'];
-  const DECO = ['align', 'valign', 'bg', 'padding', 'radius'];
+  const DECO = ['align', 'valign', 'bg', 'padding', 'radius', 'padSides'];
   const CELL_BORDER_KEYS = ['cellBorderWidth', 'cellBorderStyle', 'cellBorderColor', 'cellBorderEdges'];   // 옛 블럭 dataset 그대로 실어 되돌린다
   const GAP_DEFAULT = 24;   // grid-block.js GRID_DEFAULTS.gap(옛 렌더러 _gridGaps 의 폴백)
   const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -83,7 +83,8 @@
         continue;
       }
       if (pick('bgImg')) why.push(`칸 ${r + 1}·${c + 1} 배경 그림(다음 조각)`);
-      if (Array.isArray(pick('padSides'))) why.push(`칸 ${r + 1}·${c + 1} 변마다 패딩(다음 조각)`);
+      const ps = pick('padSides');   // PAD4 = 2축으로 닫힘(현빈) — 네 변 같으면 패딩 한 값과 같은 그림(옛 렌더가 인라인 padding 으로 그린다 · 칸 꼴로 옮김) · padSides 그대로 실어 되돌린다
+      if (Array.isArray(ps) && new Set(ps.map(Number)).size !== 1) why.push(`칸 ${r + 1}·${c + 1} 변마다 패딩(네 변이 다름 · 칸 패딩은 2축 · 다음 조각)`);
       const lines = Array.isArray(cell.lines) ? cell.lines : [];
       lines.forEach((l, li) => { const w = lineWhy(l); if (w) why.push(`칸 ${r + 1}·${c + 1} 줄 ${li + 1}: ${w}`); });
       const deco = {};
