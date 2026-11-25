@@ -72,12 +72,12 @@ test('K4·K5 ⌘Z/⇧⌘Z 뒤 표식 = style · 저장 바이트에 표식 없�
   expect(saved, 'K5 [전제] 저장본에 그라데이션 style 은 있다').toContain('background-clip: text');
   expect(saved, 'K5 저장본에 표식 없음').not.toContain('gd-tg-host');
   await page.evaluate(() => window.undo());
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => { const e = document.querySelector('#canvas .text-block [contenteditable]'); return e && !/background-clip:\s*text/.test(e.getAttribute('style') || ''); }, null, { timeout: 3000 });   // 고정 대기 0(census) — 되돌림이 그라데이션을 걷을 때까지
   const u = await page.evaluate(() => { const e = document.querySelector('#canvas .text-block [contenteditable]'); return { grad: /background-clip:\s*text/.test(e.getAttribute('style') || ''), mark: e.classList.contains('gd-tg-host') }; });
   expect(u.grad, '[전제] ⌘Z → 그라데이션 걷힘').toBe(false);
   expect(u.mark, 'K4 ⌘Z 뒤 표식도 걷힘').toBe(false);
   await page.evaluate(() => window.redo());
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => { const e = document.querySelector('#canvas .text-block [contenteditable]'); return e && /background-clip:\s*text/.test(e.getAttribute('style') || ''); }, null, { timeout: 3000 });
   const r = await page.evaluate(() => { const e = document.querySelector('#canvas .text-block [contenteditable]'); return { grad: /background-clip:\s*text/.test(e.getAttribute('style') || ''), mark: e.classList.contains('gd-tg-host') }; });
   expect(r.grad, '[전제] ⇧⌘Z → 그라데이션 다시').toBe(true);
   expect(r.mark, 'K4 ⇧⌘Z 뒤 표식도 다시').toBe(true);

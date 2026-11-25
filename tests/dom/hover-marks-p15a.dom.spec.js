@@ -93,14 +93,14 @@ test('H4 고른 스크래치 장 지나감 = 크기 손잡이 opacity 1 · 나�
   await page.mouse.click(p.x, p.y); await frames(page);
   expect(await page.evaluate(() => document.querySelector('[data-scratch-id="A"]').classList.contains('scratch-selected')), '[전제] A 고름').toBe(true);
   const op = () => page.evaluate(() => { const h = document.querySelector('#canvas-scaler > .scratch-resize-sel'); return h ? getComputedStyle(h).opacity : null; });
-  await away(page); await frames(page); await page.waitForTimeout(800);   // opacity 전환이 멎은 값
+  await away(page); await frames(page); await page.waitForFunction(() => { const h = document.querySelector('#canvas-scaler > .scratch-resize-sel'); return !!h && h.getAnimations().length === 0; }, null, { timeout: 3000 });   // opacity 전환이 멎은 값(고정 대기 0 · census)
   const o0 = await op();
   expect(o0, '[전제] 손잡이 있음 · 안 지날 땐 1 아님').not.toBe('1');
   await page.mouse.move(p.x, p.y, { steps: 4 }); await frames(page);
   await page.waitForFunction(() => getComputedStyle(document.querySelector('#canvas-scaler > .scratch-resize-sel')).opacity === '1', null, { timeout: 3000 }).catch(() => {});   // opacity 전환
   expect(await op(), 'H4 지나감 = 1').toBe('1');
   await away(page); await frames(page);
-  await page.waitForTimeout(800);
+  await page.waitForFunction(() => { const h = document.querySelector('#canvas-scaler > .scratch-resize-sel'); return !!h && h.getAnimations().length === 0; }, null, { timeout: 3000 });
   expect(await op(), 'H4 나가면 아님').toBe(o0);
   expect(errs).toEqual([]);
 });

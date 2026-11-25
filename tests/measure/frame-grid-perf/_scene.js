@@ -119,8 +119,10 @@ async function dragProbe(page, model) {
     await page.mouse.move(x0 + (pts.dx - x0) * i / N, y0 + (pts.dy - y0) * i / N);
     await page.evaluate(() => new Promise(r => requestAnimationFrame(r)));
   }
+  await page.evaluate(() => { window.__pfUpAt = performance.now(); });
   await page.mouse.up();
-  await page.waitForTimeout(200);
+  // 고정 대기 0(dom-fixed-wait-census H2 — 이 파일은 DOM spec 공용 하네스) · 놓은 뒤 표본이 드롭 닻 창(+250ms)을 다 덮을 때까지
+  await page.waitForFunction(() => { const a = window.__pfAt; return a.length && a[a.length - 1] >= (window.__pfDropAt ?? window.__pfUpAt) + 260; }, null, { timeout: 5000 });
   const wall = Date.now() - t0;
   return page.evaluate(({ wall, entryMs }) => {
     window.__pfOn = false;
