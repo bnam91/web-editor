@@ -656,6 +656,14 @@ function renderBlock(block, parentId, x, y, availableWidth) {
     const font  = loadFontSafe(block.fontFamily || 'Pretendard', 'Regular');
     const fontB = loadFontSafe(block.fontFamily || 'Pretendard', 'Bold');
     const rowH  = Math.floor((tblH - gy * (rows.length - 1)) / rows.length);
+    /* ⑶ 합친 칸 B(현빈 17:36) — 내보내기가 싣는 colSpan/rowSpan(헤더 합침도 th colspan → 같은 키)으로 «덮는 자리 표» cov[r][c] = 그 자리를 그리는 닻 칸.
+       합친 칸 = 한 칸(폭 = 걸친 열 + 간격 · 높이 = 걸친 행) · 같은 닻 사이 선 0 · 글은 합친 칸 가운데. ⛔합침 없으면 cov = null = 옛 길 바이트 그대로 */
+    const cov = rows.some((r) => (r.cells || []).some((c) => c.colSpan > 1 || c.rowSpan > 1)) ? rows.map(() => []) : null;
+    if (cov) rows.forEach((r, ri) => (r.cells || []).forEach((c, ci) => {
+      if (c._spanned) return;
+      for (let a = 0; a < (c.rowSpan || 1); a++) for (let b = 0; b < (c.colSpan || 1); b++) if (cov[ri + a]) cov[ri + a][ci + b] = c;
+    }));
+    const rowBot = (r) => (r >= rows.length - 1 ? tblH : r * (rowH + gy) + rowH);
 
     rows.forEach((row, ri) => {
       const ry       = ri * (rowH + gy);
@@ -666,20 +674,38 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       if (!rowFrame) return;
       run('set_fill_color', { nodeId: rowFrame.id, color: isHeader ? hex(headerBg) : { r: 1, g: 1, b: 1, a: 0 } });
 
-      // 하단 수평선
-      if (block.showHLines && ri < rows.length - 1 && !gx && !gy) {
-        const line = run('create_frame', { x: 0, y: thisRowH - 1, width: tblW, height: 1, name: `hline_${ri}`, parentId: rowFrame.id });
-        if (line) run('set_fill_color', { nodeId: line.id, color: hex(lineColor) });
-      }
-
       const cells = row.cells || [];
       const cw = cells.length ? Math.floor((tblW - gx * (cells.length - 1)) / cells.length) : tblW;
+
+      // 하단 수평선 — 합친 칸이 이 경계를 건너는 열은 비운다(나머지 열 토막만 · 다 그리면 옛 한 줄)
+      if (block.showHLines && ri < rows.length - 1 && !gx && !gy) {
+        const segs = [];
+        if (cov) {
+          let s = -1;
+          for (let c = 0; c <= cells.length; c++) {
+            const draw = c < cells.length && !(cov[ri][c] && cov[ri][c] === cov[ri + 1]?.[c]);
+            if (draw && s < 0) s = c;
+            if (!draw && s >= 0) { segs.push([s * cw, c === cells.length ? tblW : c * cw]); s = -1; }
+          }
+        } else segs.push([0, tblW]);
+        segs.forEach(([x0, x1]) => {
+          const line = run('create_frame', { x: x0, y: thisRowH - 1, width: x1 - x0, height: 1, name: `hline_${ri}`, parentId: rowFrame.id });
+          if (line) run('set_fill_color', { nodeId: line.id, color: hex(lineColor) });
+        });
+      }
+
       cells.forEach((cell, ci) => {
         const cx = ci * (cw + gx);
+        const cs = cov ? Math.max(1, cell.colSpan || 1) : 1, rs = cov ? Math.max(1, cell.rowSpan || 1) : 1;
+        const w = cs > 1 ? cs * cw + (cs - 1) * gx : cw;                       // 합친 칸 폭 = 걸친 열 + 사이 간격
+        const h = rs > 1 ? rowBot(ri + rs - 1) - ry : thisRowH;                // 합친 칸 높이 = 걸친 행
+        const par = rs > 1 ? wrap.id : rowFrame.id, oy = rs > 1 ? ry : 0;     // 여러 행 = 표 틀에 바로(행 틀은 제 높이로 자른다)
         if (gx || gy) {   // 간격 = 칸마다 제 테두리(border-collapse: separate) — 선 대신 칸 상자
-          const box = run('create_frame', { x: cx, y: 0, width: cw, height: thisRowH, name: `tcellbox_${ri}_${ci}`, parentId: rowFrame.id });
-          if (box) { run('set_fill_color', { nodeId: box.id, color: { r: 1, g: 1, b: 1, a: 0 } }); applyBorder(box.id, { width: 1, color: lineColor }); }
-        } else if (block.showVLines && ci > 0) {
+          if (!(cov && cell._spanned)) {   // 가려진 자리 = 상자 0(닻 칸 상자 하나가 덮는다)
+            const box = run('create_frame', { x: cx, y: oy, width: w, height: h, name: `tcellbox_${ri}_${ci}`, parentId: par });
+            if (box) { run('set_fill_color', { nodeId: box.id, color: { r: 1, g: 1, b: 1, a: 0 } }); applyBorder(box.id, { width: 1, color: lineColor }); }
+          }
+        } else if (block.showVLines && ci > 0 && !(cov && cov[ri][ci] && cov[ri][ci] === cov[ri][ci - 1])) {   // 같은 합친 칸 안 = 세로선 0
           const vline = run('create_frame', { x: cx, y: 0, width: 1, height: thisRowH, name: `vline_${ri}_${ci}`, parentId: rowFrame.id });
           if (vline) run('set_fill_color', { nodeId: vline.id, color: hex(lineColor) });
         }
@@ -688,10 +714,10 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         let areaTop = 0;
         const ci0 = cell.img;
         if (ci0 && typeof ci0.src === 'string' && ci0.src.startsWith('data:')) {
-          const ih = Math.min(thisRowH, ci0.h > 0 ? ci0.h : cw);
-          const imf = run('create_frame', { x: cx, y: 0, width: cw, height: ih, name: `tcellimg_${ri}_${ci}`, parentId: rowFrame.id });
+          const ih = Math.min(h, ci0.h > 0 ? ci0.h : w);
+          const imf = run('create_frame', { x: cx, y: oy, width: w, height: ih, name: `tcellimg_${ri}_${ci}`, parentId: par });
           if (imf) {
-            if (ci0.round) run('set_corner_radius', { nodeId: imf.id, radius: Math.round(Math.min(cw, ih) / 2) });
+            if (ci0.round) run('set_corner_radius', { nodeId: imf.id, radius: Math.round(Math.min(w, ih) / 2) });
             run('set_image_fill', { nodeId: imf.id, imageSource: ci0.src.split(',')[1], sourceType: 'base64', scaleMode: 'FILL' }, { timeout: 25000 });
             const s = (ci0.size || 100) / 100, px = (ci0.pos?.[0] ?? 50) / 100, py = (ci0.pos?.[1] ?? 50) / 100;
             if (s > 1 || px !== 0.5 || py !== 0.5) run('apply_image_transform', { nodeId: imf.id, scaleMode: 'CROP', scale: 1 / s, translateX: (1 - 1 / s) * px, translateY: (1 - 1 / s) * py });
@@ -706,14 +732,14 @@ function renderBlock(block, parentId, x, y, availableWidth) {
           const cellFont   = loadFontSafe(block.fontFamily || 'Pretendard', toFigmaFontStyle(cellWeight));
           const tn = run('create_text', {
             x: cx + 8, y: (() => {   // 0.9.14 ⓑ — 세로 정렬(cellVAlign · 없으면 옛 가운데) · 그림 있는 칸은 그림 아래 남은 자리에서
-              const aH = thisRowH - areaTop, tH = cellFs * 1.3, va = block.cellVAlign;
-              return areaTop + (va === 'top' ? 8 : va === 'bottom' ? Math.max(0, Math.round(aH - tH - 8)) : Math.max(0, Math.round((aH - tH) / 2)));
+              const aH = h - areaTop, tH = cellFs * 1.3, va = block.cellVAlign;
+              return oy + areaTop + (va === 'top' ? 8 : va === 'bottom' ? Math.max(0, Math.round(aH - tH - 8)) : Math.max(0, Math.round((aH - tH) / 2)));
             })(),
-            width: cw - 16, text: cell.text,
+            width: w - 16, text: cell.text,
             fontSize: cellFs, fontWeight: cellWeight,
             fontColor: hex(cellColor),
             textAlignHorizontal: toFigmaAlign(cell.align || 'center'),
-            textAutoResize: 'HEIGHT', name: `tcell_${ri}_${ci}`, parentId: rowFrame.id,
+            textAutoResize: 'HEIGHT', name: `tcell_${ri}_${ci}`, parentId: par,
           });
           if (tn) run('set_font_name', { nodeId: tn.id, family: cellFont.family, style: cellFont.style });
         }
