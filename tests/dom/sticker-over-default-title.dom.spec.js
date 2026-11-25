@@ -25,8 +25,9 @@ async function scene(page, shape) {
     window.addStickerBlock(shape ? { shape, x: mx - 20, y: my - 6 } : { x: mx - 20, y: my - 20 });
     window.deselectAll?.();
     const st = [...sec.querySelectorAll('.sticker-block')].pop();
-    const q = st.getBoundingClientRect();
-    return { shape: st.dataset.shape, cx: Math.round(q.left + q.width / 2), cy: Math.round(q.top + q.height / 2) };
+    // 누를 점 = 제목 가운데(스티커를 그 점에 걸치게 놓았다) — 선 형광펜 상자 가운데는 svg 넘침 탓에 캔버스 밖으로 잡혔다(요청 09 실측)
+    const t2 = tf.getBoundingClientRect();
+    return { shape: st.dataset.shape, cx: Math.round(t2.left + t2.width / 2), cy: Math.round(t2.top + t2.height / 2) };
   }, shape);
   expect(info.noTitle, '[전제] 새 섹션에 기본 제목').toBeFalsy();
   return { errs, info };
@@ -48,6 +49,7 @@ for (const [id, shape] of [['B2', 'highlightB'], ['B3', 'highlight']]) {
   test(`${id} ${shape} 를 기본 제목 위에 → 맨클릭 = 제목(+⌥ 안내 한 번) · ⌥클릭 = 형광펜`, async ({ page }) => {
     const { errs, info } = await scene(page, shape);
     const stack = await probe(page, info);
+    expect(stack.includes('sticker-block') && stack.includes('text-block'), `[전제] 그 점에 제목·형광펜 둘 다 · ${stack}`).toBe(true);
     await page.mouse.click(info.cx, info.cy);
     await expect.poll(() => sel(page), `★맨클릭 = 제목(형광펜은 글자 밑) · 쌓임 ${stack}`).toEqual({ st: 0, tb: 1 });
     await expect(page.locator('#editor-toast'), '★첫 맨클릭 = ⌥ 안내').toContainText('⌥');
