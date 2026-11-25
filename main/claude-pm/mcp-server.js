@@ -8287,6 +8287,7 @@ function _validateComparisonCol(c, label) {
 
 // 행 1개 검증 — 문자열(text행) 또는 {type:'text'|'image', text?, imgSrc?, imgFit?} 객체.
 // imgSrc는 렌더의 url("...") template에 들어가므로 escape 가드(banner02 imgSrc 패턴 미러).
+const CMP_CELL_FMT_KEYS_MAIN = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'textDecoration', 'lineHeight', 'letterSpacing', 'textAlign', 'cellVAlign', 'textColor', 'cellBg'];
 function _validateComparisonRow(r, label) {
   if (r == null || typeof r === 'string') {
     const s = r == null ? '' : r;
@@ -8303,7 +8304,13 @@ function _validateComparisonRow(r, label) {
     if ([...r.text].length > 500) throw new Error(`${label}.text too long (>500 code points)`);
     text = r.text;
   }
-  if (type === 'text') return { type: 'text', text };
+  /* B안 B4 — 글 칸 서식 키 11 은 «있는 그대로» 넘긴다. 범위·명부 거절은 렌더러 CMP_ROW_KEEP 한 벌(INVALID) — 여기서 두 벌을 짓지 않는다.
+     명부 = js/blocks/comparison-block.js CMP_CELL_FMT_KEYS(메인 프로세스라 import 못 함 · 이름만 같게 · tests/unit/cmp-b4-mcp-fmt-keys.test.js 가 잼). */
+  if (type === 'text') {
+    const out = { type: 'text', text };
+    for (const k of CMP_CELL_FMT_KEYS_MAIN) if (r[k] !== undefined && r[k] !== null) out[k] = r[k];
+    return out;
+  }
   // image
   let imgSrc = '';
   if (r.imgSrc !== undefined && r.imgSrc !== null) {
