@@ -63,7 +63,8 @@ async function boot(page, { bind = true } = {}) {
           </script>
           </head><body>
           <div class="section-block" style="width:900px;height:700px;">
-            <div class="frame-block" style="position:absolute;left:80px;top:120px;width:300px;height:300px;">
+            <!-- gd-has-sel = 앱이 «고른 자손이 든 프레임»에 다는 표식(P1.5 ⓗ block-drag.js _hmApply · 덮개 pointer-events 를 푼다). 이 하네스는 block-drag.js 를 안 실어 앱처럼 손으로 단다 -->
+            <div class="frame-block gd-has-sel" style="position:absolute;left:80px;top:120px;width:300px;height:300px;">
               <div class="shape-block selected" id="shp" data-shape-type="rectangle" data-shape-color="${CSS3}">
                 <svg class="shape-svg" viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%;display:block"><rect width="100" height="100"/></svg>
               </div>

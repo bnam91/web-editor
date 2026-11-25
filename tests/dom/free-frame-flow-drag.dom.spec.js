@@ -10,14 +10,14 @@ const { boot } = require('./_root-harness.js');
 const PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="/css/editor-base.css"><link rel="stylesheet" href="/css/editor-layout.css"><link rel="stylesheet" href="/css/editor-blocks.css">
 <style>body{margin:0} #canvas{position:relative;width:860px}</style></head><body>
-<div id="canvas-wrap"><div id="canvas-scaler"><div id="canvas">
+<div id="canvas-area"><!-- 실앱 꼴(index.html #canvas-area > #canvas-wrap) — P1.5 ⓗ _installHasMarks 가 여기를 관찰한다(gd-has-sel) --><div id="canvas-wrap"><div id="canvas-scaler"><div id="canvas">
  <div class="section-block" id="sec1"><div class="section-inner" id="inner1">
   <div class="frame-block" id="fr1" data-free-layout="true" style="position:relative;width:860px;height:600px;">
     <div class="row" id="rowOld" draggable="true"><div class="grid-block" id="grdOld" style="width:400px;height:120px;background:#ccd">그리드</div></div>
   </div>
   <div class="row" id="rowFlow"><div class="grid-block" id="grdFlow" style="width:400px;height:80px;background:#dcd">흐름 그리드</div></div>
  </div></div>
-</div></div></div>
+</div></div></div></div>
 <script src="/js/panel-dispatch.js"></script>
 <script type="module">
   const errs = [];
