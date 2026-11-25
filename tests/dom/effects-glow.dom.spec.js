@@ -157,7 +157,8 @@ test('G3 ★글로우 + Shadow 절 — 켜면 4겹(글로우 3 위 · 사용자 
 test('G4 눈 끔 = 키 보존·그림 0 · ✕ → 블럭·섹션 outerHTML 이 켜기 전과 바이트 동일', async ({ page }) => {
   const errs = await setup(page);
   await pick(page, 'eT');
-  const snap = () => page.evaluate(() => ({ t: document.getElementById('eT').outerHTML, s: document.getElementById('eS').outerHTML }));
+  /* 런타임 표식(지나감 gd-hov-* 등)은 저장에서 벗겨지는 «살아 있는 DOM» 꼬리다 — 비교 전에 앱의 명부(section-serialize.js RUNTIME_MARKER_CLS · window.runtimeMarkers)로 벗긴다(⛔목록 손으로 다시 쓰지 않음 · P1.5 ㉮ 7b2196e0e 뒤 마우스가 글 블럭 위에 있으면 row·frame 에 gd-hov-tbwrap) */
+  const snap = () => page.evaluate(() => { const clean = (id) => { const c = document.getElementById(id).cloneNode(true); const rm = window.runtimeMarkers.stripRuntimeMarkers; rm(c); c.querySelectorAll('[class]').forEach(rm); return c.outerHTML; }; return { t: clean('eT'), s: clean('eS') }; });
   const before = await snap();
   await addGlow(page);
   await page.evaluate(() => window.setFxGlow(document.getElementById('eT'), { blur: 12, op: 70, color: '#123456' }));
