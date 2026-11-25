@@ -820,7 +820,7 @@ function renderModalBlock(block) {
      ⚠️★근본은 ★cssText 통째 쓰기다 · ㉮ 는 ★«지운 뒤 다시 얹기»라, ★지워지는 것이 또 생기면 ★또 빠진다 · ★T11 과 같은 병.
        (오버레이 진입이 얹는 인라인 = position · left · top · width · max-width · margin-left/right — 무엇이 지워지는지는
         tests/dom/w2c-1020t2 F4b 의 lost 명부가 잰다.) */
-  if (_freePos) { block.style.position = 'absolute'; block.style.left = _freePos.left; block.style.top = _freePos.top; if (!block.style.width) block.style.width = _freePos.width; }
+  if (_freePos) { block.style.position = 'absolute'; block.style.left = _freePos.left; block.style.top = _freePos.top; if (!block.style.width || (wMode !== 'fixed' && /px$/.test(_freePos.width))) block.style.width = _freePos.width; }   // ⓑ(261125 · FigCraft layout lib.rs:186-192) 자유 프레임 안 «채우기» 모달은 받은 고정 px 를 지킨다(위 cssText 의 100% 가 덮던 것) · 옛 문서 100% 는 그대로 100%
   if (block.dataset.overlayBlock === 'true') {
     block.style.position = 'absolute';
     block.style.left = (parseInt(block.dataset.offsetX, 10) || 0) + 'px';

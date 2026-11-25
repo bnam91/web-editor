@@ -1925,7 +1925,8 @@ function _insertToFlowFrame(makeBlockFn, opts = {}) {
     const stackY = hasAbsCoords ? (opts.y ?? 0) : _calcFreeLayoutStackY(ss);
     const leftPx = hasAbsCoords ? (opts.x ?? 0) : framePadding(ss).l;   // F5
     // opts.width 없으면 preset이 설정한 width 유지 (logo 등 고정 너비 preset 보호)
-    const widthVal = opts.width ? opts.width + 'px' : ((block.style.width && block.style.width !== '100%') ? block.style.width : innerFullWidth(ss));   // F5: 100% 는 안쪽 상자 폭
+    const _fillsFrame = !opts.width && !(block.style.width && block.style.width !== '100%');
+    const widthVal = opts.width ? opts.width + 'px' : (!_fillsFrame ? block.style.width : innerFullWidth(ss));   // F5: 100% 는 안쪽 상자 폭
     block.style.position = 'absolute';
     block.style.left     = leftPx + 'px';
     block.style.top      = stackY + 'px';
@@ -1940,6 +1941,9 @@ function _insertToFlowFrame(makeBlockFn, opts = {}) {
        폭은 그리드 폭 모델로 준다(opts.width 가 있으면 그 값을 키로). 규칙은 grid-block.js fitGridWidthToFreeFrame 한 곳.
        append «뒤»라 프레임 폭을 잰다 · 아래 중앙 놓기가 줄어든 폭으로 가운데를 잡는다. */
     if (block.classList.contains('grid-block')) window.fitGridWidthToFreeFrame?.(block, ss, opts.width);
+    /* ⓑ(지디 261125 · FigCraft crates/layout/src/lib.rs:186-192 «흐름 부모 없음 = Fill → Fixed») — 자유 프레임에 «새로» 넣은 블럭의 꽉 폭(100%·calc)을
+       지금 안쪽 상자 폭 px 로 굳힌다(끌어 넣기·붙여넣기와 같은 꼴 · 28). append «뒤» 잰다 · clientWidth = 배율 무관 모델 px. ⛔옛 문서 다시 열기는 이 길을 안 지난다. */
+    else if (_fillsFrame) { const _p = framePadding(ss); block.style.width = Math.max(1, Math.round(ss.clientWidth - _p.l - _p.r)) + 'px'; }
     // #3 «블록을 프레임 중앙에 놓기» — 좌표 미지정 삽입의 기본값을 프레임 중앙으로.
     // append «뒤»에 불러야 offsetWidth/Height 가 실측된다. hasAbsCoords(MCP·명시좌표)면 유지.
     if (!hasAbsCoords) _placeAtFrameCenter(block, ss);
