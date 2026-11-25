@@ -537,14 +537,9 @@ function _cntOnKeydown(e) {
     exitCountStickerMode();
     return;
   }
-  if (inField || inEdit) return;
-  // V — 선택 도구로 복귀(⌘V 붙여넣기는 그대로 둔다)
-  if ((e.key === 'v' || e.key === 'V') && !e.metaKey && !e.ctrlKey && !e.altKey) {
-    e.stopPropagation();
-    e.preventDefault();
-    exitCountStickerMode();
-  }
+  // 맨 V 는 editor.js → exitToolModes 명부('countSticker' 출구)가 끈다(V-KEY-HANDLERS-UNIFY-01)
 }
+window.registerToolModeExit?.('countSticker', () => { if (!_cntMode) return false; exitCountStickerMode(); return true; });
 
 window.CountSticker = {
   label: countStickerLabel,
