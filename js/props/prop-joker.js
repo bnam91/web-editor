@@ -1,6 +1,7 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML } from './_helpers.js';
+import { blockHeaderHTML, overlayToggleBtnHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { wireFloatToggle, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57)
 
 export function showJokerProperties(jb) {
   const isAbsolute = jb.style.position === 'absolute';
@@ -33,10 +34,11 @@ export function showJokerProperties(jb) {
         <span class="prop-label">Y</span>
         <input type="range" class="prop-slider" id="joker-y-slider" min="-500" max="500" step="1" value="${currentY}">
         <input type="number" class="prop-number" id="joker-y-number" min="-500" max="500" value="${currentY}">
-      </div>`)],
+      </div>`, { headTools: overlayToggleBtnHTML({ id: 'joker-float-toggle', active: isFloat(posElOf(jb)) }) })],   // 234 IAL — X/Y 는 조커 옛 칸 그대로(떠 있으면 left/top · 흐름이면 translate)
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(jb.id || null);
+  wireFloatToggle({ block: jb, buttonId: 'joker-float-toggle', rerender: () => { showJokerProperties(jb); window.showHandlesFor?.(jb); } });   // 234 IAL
 
   const xSlider = document.getElementById('joker-x-slider');
   const xNumber = document.getElementById('joker-x-number');
