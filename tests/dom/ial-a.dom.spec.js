@@ -110,7 +110,26 @@ for (const C of CASES) {
       const m = await page.evaluate(() => { const g = document.getElementById('ialB'); return { ox: +g.dataset.offsetX, oy: +g.dataset.offsetY }; });
       expect(m, '[전제] 패널 X/Y 가 모델에 닿았다').toEqual({ ox: 60, oy: 50 });
 
-      /* PNG — 캡처 복제본을 블럭 있음/없음 두 번 찍어 갈린 픽셀 상자 = 그 블럭 자리(블럭 색과 무관) */
+      /* PNG — ★자 고침(탑 게이트 261126 · ★기대 바뀜(표준 Position · 탑 워커 261126)): «있음/없음 갈린 상자»는 블럭 «내용» 자리라(투명 상자 + 가운데 내용) 모델 offsetX 와 직접 못 견준다.
+         ⇒ 같은 자로 라이브 캔버스(섹션 스샷 · 블럭 보임/숨김)의 갈린 상자 vs PNG 복제본의 갈린 상자를 견준다(배율 = 그림 폭 / 860). */
+      const diffBox = (a, b) => page.evaluate(async ([a, b]) => {
+        const px = async (b64) => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+          const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0);
+          return { d: ctx.getImageData(0, 0, cv.width, cv.height).data, w: img.width, h: img.height }; };
+        const A = await px(a), B = await px(b), W = Math.min(A.w, B.w), H = Math.min(A.h, B.h);
+        let x0 = 1e9, y0 = 1e9, n = 0;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * A.w + x) * 4, j = (y * B.w + x) * 4;
+          if (Math.abs(A.d[i] - B.d[j]) + Math.abs(A.d[i + 1] - B.d[j + 1]) + Math.abs(A.d[i + 2] - B.d[j + 2]) > 30) { n++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); } }
+        const k = A.w / 860;
+        return { x: x0 / k, y: y0 / k, n };
+      }, [a.toString('base64'), b.toString('base64')]);
+      /* 라이브 — 고름·호버 표식이 갈린 상자에 안 끼게 풀고 찍는다 */
+      await page.evaluate(() => window.deselectAll?.()); await page.mouse.move(2, 2); await page.waitForTimeout(250);
+      const liveA = await page.locator('#ialS').screenshot({ type: 'png' });
+      await page.evaluate(() => { document.getElementById('ialB').style.visibility = 'hidden'; });
+      const liveB = await page.locator('#ialS').screenshot({ type: 'png' });
+      await page.evaluate(() => { document.getElementById('ialB').style.visibility = ''; });
+      const live = await diffBox(liveA, liveB);
       await page.evaluate(async () => {
         const ex = await import('/js/io/export-image.js');
         document.getElementById('__ialclone')?.remove();
@@ -121,21 +140,12 @@ for (const C of CASES) {
       const shotA = await page.locator('#__ialclone').screenshot({ type: 'png' });
       await page.evaluate(() => { const f = document.querySelector('#__ialclone [data-overlay-block="true"]'); if (f) f.style.visibility = 'hidden'; });
       const shotB = await page.locator('#__ialclone').screenshot({ type: 'png' });
-      const bb = await page.evaluate(async ([a, b]) => {
-        const px = async (b64) => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
-          const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0);
-          return { d: ctx.getImageData(0, 0, cv.width, cv.height).data, w: img.width, h: img.height }; };
-        const A = await px(a), B = await px(b);
-        let x0 = 1e9, y0 = 1e9, n = 0;
-        for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const i = (y * A.w + x) * 4;
-          if (Math.abs(A.d[i] - B.d[i]) + Math.abs(A.d[i + 1] - B.d[i + 1]) + Math.abs(A.d[i + 2] - B.d[i + 2]) > 30) { n++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); } }
-        return { x0, y0, n, w: A.w };
-      }, [shotA.toString('base64'), shotB.toString('base64')]);
-      expect(bb.n, '[전제] 복제본에 떠 있는 블럭이 찍혔다').toBeGreaterThan(200);
-      const k = bb.w / 860;
-      /* 4px 여유 = 블럭 그림자·안티에일리어싱이 상자 밖으로 번지는 몫 */
-      expect(Math.abs(bb.x0 / k - m.ox), `PNG 좌측 ${(bb.x0 / k).toFixed(1)} vs 모델 ${m.ox}`).toBeLessThanOrEqual(4);
-      expect(Math.abs(bb.y0 / k - m.oy), `PNG 상단 ${(bb.y0 / k).toFixed(1)} vs 모델 ${m.oy}`).toBeLessThanOrEqual(4);
+      await page.evaluate(() => document.getElementById('__ialclone')?.remove());
+      const png = await diffBox(shotA, shotB);
+      expect(live.n, '[전제] 라이브 캔버스에 블럭이 찍혔다').toBeGreaterThan(200);
+      expect(png.n, '[전제] 복제본에 떠 있는 블럭이 찍혔다').toBeGreaterThan(200);
+      expect(Math.abs(png.x - live.x), `PNG 좌측 ${png.x.toFixed(1)} vs 라이브 ${live.x.toFixed(1)}`).toBeLessThanOrEqual(4);
+      expect(Math.abs(png.y - live.y), `PNG 상단 ${png.y.toFixed(1)} vs 라이브 ${live.y.toFixed(1)}`).toBeLessThanOrEqual(4);
 
       /* HTML — 내보낸 문자열에서 그 블럭 = absolute + left/top */
       const html = await page.evaluate(async () => {
