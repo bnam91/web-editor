@@ -31,9 +31,9 @@ const dvdKid = (l) => {
 function hostOf(plan) {
   return {
     cols: plan.cols, rows: plan.rows, colGap: plan.colGap, rowGap: plan.rowGap, merges: plan.merges,
-    from: { valign: plan.valign, cellPadY: plan.cellPadY, rowGap: plan.rowGap, colGap: plan.colGap },
+    from: { valign: plan.valign, cellPadY: plan.cellPadY, rowGap: plan.rowGap, colGap: plan.colGap }, clip: 'false',
     hidden: plan.hidden && plan.hidden.length ? JSON.stringify(plan.hidden) : undefined,   // 호스트 data-gf-hidden(가려진 칸)
-    cells: plan.cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs, gfCell: JSON.stringify(k.deco),
+    cells: plan.cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs, clip: 'false', gfCell: JSON.stringify(k.deco),
       kids: k.lines.map((l, i) => (l.type === 'divider' ? dvdKid(l)
         : l.type === 'gap'
         ? { kind: 'gap', gfLine: JSON.stringify(l), css: `height:${l.height}px`, gfCss: `height:${l.height}px` }
@@ -67,9 +67,10 @@ test('R3 거절 — px 열 · 표식 없는 글 · 그림 블럭 · 칸 안 프�
   h.cols = ['200px', '2fr']; h.rows = ['auto', 'min-content'];
   h.cells[0].kids.push({ kind: 'text', css: '', html: 'x', text: 'x' }, { kind: 'other', name: 'image-block' }, { kind: 'frame' });
   h.cells[1].kids[0].css = 'font-size:99px';
-  Object.assign(h.cells[2], { cellCss: '["#000"]', gfCellCss: '["#123456"]' });   // 변환 뒤 칸 배경을 바꿈 — gfCell 이 낡았다
+  Object.assign(h.cells[2], { cellCss: '["#000"]', gfCellCss: '["#123456"]' });
+  h.cells[1].clip = 'true'; h.clip = undefined;   // 변환 뒤 «내용 자르기» 켬 — 옛 칸·블럭에 자리 없음   // 변환 뒤 칸 배경을 바꿈 — gfCell 이 낡았다
   const why = planFromHost(h).why.join(' | ');
-  for (const w of ['px 열', '행 높이', '표식 없는 글', 'image-block', '칸 안 프레임', '꼴을 바꾼 줄', '꾸밈을 바꾼 칸']) assert.ok(why.includes(w), `${w} — ${why}`);
+  for (const w of ['px 열', '행 높이', '표식 없는 글', 'image-block', '칸 안 프레임', '꼴을 바꾼 줄', '꾸밈을 바꾼 칸', '내용 자르기를 켠 칸', '호스트 내용 자르기']) assert.ok(why.includes(w), `${w} — ${why}`);
 });
 
 test('R4 병합에 가려진 칸 — 옛 데이터(줄·꾸밈)가 계획 hidden 으로 실려 되돌림에 그대로 돌아온다(DOM B1 이 찾은 유실)', () => {

@@ -107,6 +107,7 @@
       const at = `칸 ${k.r + 1}·${k.c + 1}`;
       const deco = k.gfCell ? parse(k.gfCell, {}) : {};
       if (!k.gfCell && k.styled) why.push(`${at} 꾸밈 표식 없음(새로 꾸민 칸 · 다음 조각)`);
+      if (k.gfCell && k.clip !== 'false') why.push(`${at} 내용 자르기를 켠 칸(옛 칸은 안 자른다)`);
       if (k.gfCell && k.cellCss !== k.gfCellCss) why.push(`${at} 꾸밈을 바꾼 칸(변환 뒤 바뀜 · 옛 값으로 조용히 못 돌린다)`);
       const lines = [];
       (k.kids || []).forEach((d, i) => {
@@ -138,6 +139,7 @@
       });
       return { r: k.r, c: k.c, rs: k.rs || 1, cs: k.cs || 1, deco, lines };
     });
+    if (h.from && h.clip !== 'false') why.push('호스트 내용 자르기를 켬(옛 그리드는 안 자른다)');
     if (why.length) return { why: [...new Set(why)], plan: null };
     const cellPadY = Math.max(0, num(from.cellPadY) || 0);
     const merges = cleanMerges(h.merges, h.rows.length, h.cols.length);
@@ -197,6 +199,7 @@
     if (parseFloat(os.borderRadius) > 0) fc.dataset.radius = String(parseFloat(os.borderRadius));
     if (os.justifyContent) fc.dataset.justifyContent = os.justifyContent;
     fc.dataset.gfCell = JSON.stringify(k.deco);
+    fc.dataset.clipContent = 'false';
     const els = [...oc.children].filter((e) => e.hasAttribute('data-line'));
     k.lines.forEach((line, i) => {
       const el = els[i];
@@ -240,6 +243,7 @@
       tb.dataset.gfCss = ce.style.cssText;
       tb.dataset.gfHtml = ce.innerHTML;
       const wrap = root._makeTextFrame();
+      wrap.dataset.clipContent = 'false';
       if (el.style.marginTop === 'auto') wrap.style.marginTop = 'auto';   // 옛 칸(flex 세로)에서 아래로 미는 auto — 글 요소는 감싼 틀 안이라 틀이 받아야 민다
       wrap.appendChild(tb);
       fc.appendChild(wrap);
@@ -256,6 +260,7 @@
     if (!res.plan) return { ok: false, why: res.why };
     const p = res.plan;
     const host = root.makeFrameGrid({ cols: p.cols, rows: p.rows, colGap: p.colGap, rowGap: p.rowGap, merges: p.merges });
+    host.dataset.clipContent = 'false';   // 옛 .grd-inner·.grd-cell 은 넘친 글을 안 자른다 — 프레임 기본(자름)을 끈다(말뭉치 판정 3 표본 실측)
     host.dataset.gfFrom = JSON.stringify({ valign: p.valign, cellPadY: p.cellPadY, rowGap: p.rowGap, colGap: p.colGap });
     if (p.hidden.length) host.dataset.gfHidden = JSON.stringify(p.hidden);
     if (block.dataset.layerName) host.dataset.layerName = block.dataset.layerName;
@@ -302,12 +307,12 @@
     const tracks = (k) => parse(host.dataset[k], []).map((t) => t.s);
     const cells = [...host.children].filter((e) => e.dataset.gridCell === 'true').map((fc) => {
       const d = fc.dataset;
-      return { r: +d.gr, c: +d.gc, rs: +d.grs || 1, cs: +d.gcs || 1, gfCell: d.gfCell, gfCellCss: d.gfCellCss, cellCss: cellCssOf(fc),
+      return { r: +d.gr, c: +d.gc, rs: +d.grs || 1, cs: +d.gcs || 1, clip: d.clipContent, gfCell: d.gfCell, gfCellCss: d.gfCellCss, cellCss: cellCssOf(fc),
         styled: !!((d.bg && d.bg !== 'transparent') || +d.radius > 0 || +d.padY > 0 || +d.padX > 0),
         kids: [...fc.children].map(_kidOf) };
     }).sort((a, b) => a.r - b.r || a.c - b.c);
     return { cols: tracks('gridCols'), rows: tracks('gridRows'), colGap: num(host.dataset.gridColGap) ?? 0, rowGap: num(host.dataset.gridRowGap) ?? 0,
-      merges: cells.filter((k) => k.rs * k.cs > 1).map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs })), from: parse(host.dataset.gfFrom, null), hidden: host.dataset.gfHidden, cells };
+      merges: cells.filter((k) => k.rs * k.cs > 1).map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs })), from: parse(host.dataset.gfFrom, null), clip: host.dataset.clipContent, hidden: host.dataset.gfHidden, cells };
   }
 
   /** 프레임 그리드 호스트 → 옛 grid-block(제자리 · 이력 한 칸). 반환 { ok, block } | { ok:false, why[] }(아무것도 안 바뀜).
