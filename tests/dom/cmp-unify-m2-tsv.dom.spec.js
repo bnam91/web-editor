@@ -13,7 +13,7 @@ const paste = (page, text) => page.evaluate((t) => {
 const texts = async (page) => (await cols(page)).map(c => c.rows.map(r => r.text));
 const toast = (page) => page.evaluate(() => { const t = document.getElementById('editor-toast'); return t ? t.textContent : ''; });
 
-test('T1 ⌘C — (0,0)~(1,1) 사각 → 행 우선 TSV · 그림 칸 = 그 아래 글', async ({ page }) => {
+test('T1 ⌘C — (0,0)~(1,1) 사각 → 행 우선 TSV · 그림 칸 = 보이는 아래 글만', async ({ page }) => {
   const errs = await setup(page);
   await pickCell(page, 0, 0);
   await clickCell(page, 1, 1, ['Shift']);
@@ -21,7 +21,8 @@ test('T1 ⌘C — (0,0)~(1,1) 사각 → 행 우선 TSV · 그림 칸 = 그 아�
   await page.evaluate(() => { window._internalClipboardText = null; });
   await page.keyboard.press('ControlOrMeta+c');
   await page.waitForFunction(() => window._internalClipboardText != null, null, { timeout: 3000 });
-  expect(await page.evaluate(() => window._internalClipboardText)).toBe('a0\tb0\na1\tb1');
+  // QA 261125 M⑴ 리뷰 ③ — 복사 = 보이는 것만: (1,0) 은 cap 없는 그림 칸(옛 문서 남은 글 b0 = 숨김) → 빈 글
+  expect(await page.evaluate(() => window._internalClipboardText)).toBe('a0\t\na1\tb1');
   expect(errs, errs.join('\n')).toEqual([]);
 });
 

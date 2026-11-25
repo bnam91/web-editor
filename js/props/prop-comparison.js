@@ -5,7 +5,7 @@ import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3·L4 · C1)
 import { colorFieldHTML, wireColorField } from './color-picker.js';
-import { _num, getComparisonCols, getComparisonFeaturedIdx, setComparisonCols, cmpEmptyRow, cmpEmptyRows, CMP_HD_HINT, cmpGetActiveCell, cmpPickRowImage, cmpRowHeights } from '../blocks/comparison-block.js';
+import { _num, getComparisonCols, getComparisonFeaturedIdx, setComparisonCols, cmpEmptyRow, cmpEmptyRows, CMP_HD_HINT, cmpGetActiveCell, cmpPickRowImage, cmpRowHeights, cmpCapShown } from '../blocks/comparison-block.js';
 /* ★1017t1c4 — 행 높이의 바닥·천장과 «쓰는 한 벌». 캔버스 행 경계 드래그(overlay-handles.js)와 ★같은 함수·같은 수를 쓴다.
    ⛔여기 16·400 을 다시 적지 마라(그 둘이 갈리면 「패널에서는 되는데 끌면 다른 값」이 된다). */
 import { CMP_ROW_H_MIN, CMP_ROW_H_MAX, setCmpRowHeight } from '../grid-cell-resize.js';
@@ -145,7 +145,7 @@ export function showComparisonProperties(block) {
   const _cells = window.cmpGetSelCells?.(block) || [];
   const _cellRows = _cells.map(a => cols[a.colIdx]?.rows?.[a.rowIdx]).filter(Boolean);
   const _allImg = _cellRows.length && _cellRows.every(r => r.type === 'image'), _anyImg = _cellRows.some(r => r.type === 'image');
-  const _capOk = _cellRows.length === 1 && _allImg && !String(_cellRows[0].text || '').trim();
+  const _capOk = _cellRows.length === 1 && _allImg && !cmpCapShown(_cellRows[0]);   // 리뷰 ① — 숨은 옛 글 칸에도 단추(보이는 아래 글이 없을 때)
   const cellSection = _cellRows.length ? `
       <div id="cmp-cell-section">
         <div class="prop-row"><span class="prop-label">Cell · ${_cellRows.length}칸</span></div>

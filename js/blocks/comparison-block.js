@@ -95,6 +95,10 @@ export const CMP_ROW_KEEP = {
     try { return JSON.parse(JSON.stringify(v)); } catch (_) { return null; }
   },
 };
+/* QA 261125 M⑴(리뷰 ④) — «아래 글 키»를 읽는 문 한 벌: 캔버스·패널·복붙·Figma 내보내기가 같은 정규화(CMP_ROW_KEEP.cap)로 본다. */
+export const cmpCapOn = (row) => !!row && CMP_ROW_KEEP.cap(row.cap) === 1;
+/** 그림 칸 «아래 글»이 지금 보이나 — 그림 칸 · 키 · 글 셋 다. 글 칸은 거짓(글 칸 글은 늘 보인다). */
+export const cmpCapShown = (row) => !!row && row.type === 'image' && cmpCapOn(row) && String(row.text ?? '').trim() !== '';
 /* ★1012t1D2 — 칸(행 객체)에 줄을 싣는 «한 벌»: 줄이 있으면 lines + text 거울(챗 D3 — Figma JSON·AI 읽기가 text 를 읽는다) ·
    없으면 lines 를 걷고 text 를 비운다(= 줄을 다 지운 칸은 빈 글자 칸 — D5 안내가 다시 뜬다). line-host 주인(write)·문(rowLines)이 같이 쓴다. */
 export function cmpRowSetLines(row, lines) {
@@ -508,12 +512,12 @@ function renderComparison(block, _lnNeed = null) {
         /* M5 — 그림 위 + 글 아래: 글(row.text)이 있거나 «아래 글 쓰기»로 연 칸만 아래 띠를 둔다. 그림은 content-box 로 띠 위만 채운다.
            글이 없으면 띠·clip 0 = 옛 저장본 바이트 그대로. shortcut: 블러(::after)·색보정(filter)은 칸 통째라 띠에도 걸린다 — 띠까지 빼려면 그림을 자식 층으로. */
         const capTxt = row.text != null ? String(row.text) : '';
-        if ((row.cap === 1 && capTxt.trim() !== '') || block._cmpCapOpen === _cmpK(idx, ri)) {   // M⑴ — cap 없는 글(옛 문서 남은 글)은 안 그림
+        if (cmpCapShown(row) || block._cmpCapOpen === _cmpK(idx, ri)) {   // M⑴ — cap 없는 글(옛 문서 남은 글)은 안 그림
           const capH = cmpImgCapH(rFont);
           r.style.cssText += `position:relative;padding-bottom:${capH}px;background-origin:content-box;background-clip:content-box;`;
           const t = document.createElement('div');
           t.className = 'cmp-img-txt'; t.dataset.colIdx = idx; t.dataset.rowIdx = ri;
-          t.textContent = capTxt;
+          t.textContent = cmpCapShown(row) ? capTxt : '';   // 리뷰 ② — 숨은 옛 글은 띠에 미리 채우지 않는다(빈 채로 열림)
           t.style.cssText = `position:absolute;left:0;right:0;bottom:0;height:${capH}px;display:flex;align-items:center;justify-content:center;text-align:center;` +
             `font-size:${rFont}px;font-weight:${isFeat ? 600 : 400};color:${textColor};padding:0 ${12 + insetR}px 0 ${12 + insetL}px;box-sizing:border-box;` +
             `white-space:pre-wrap;word-break:keep-all;overflow:hidden;`;
@@ -730,8 +734,12 @@ function _editableRow(el, block, colIdx, rowIdx) {
            ★실측 — 비우고 blur → DOM·모델 둘 다 '내용 입력'으로 돌아왔다.
            ⛔행은 ★면적을 잃지 않는다 — r 의 `height:${effRowH}px` 가 늘 박혀 있다(캡션 모드에서도).
            ★1017t1c2 — ★el.textContent 대신 ★mdlReadText(el) — Enter 줄바꿈이 \n 으로 산다(모달 한 벌). */
-        row.text = mdlReadText(el);
-        if (el.classList.contains('cmp-img-txt')) { if (row.text.trim() !== '') row.cap = 1; else delete row.cap; }   // M⑴ — 키를 쓰는 자리는 여기 하나
+        if (el.classList.contains('cmp-img-txt')) {   // M⑴ — 키를 쓰는 자리(띠 고치기)
+          const v = mdlReadText(el);
+          if (v.trim() !== '') { row.text = v; row.cap = 1; }             // 실제로 쓴 글만 덮고 보인다
+          else if (cmpCapOn(row)) { row.text = ''; delete row.cap; }       // 보이던 아래 글을 비움 = 사용자가 지운 것
+          // else: 빈 띠 + 키 없음 = 숨은 옛 글 그대로(리뷰 ② · 데이터 지우기 0)
+        } else row.text = mdlReadText(el);
       }
       setComparisonCols(block, cols);
     }
@@ -1170,7 +1178,11 @@ export function cmpCopyRange() {
   const cols = getComparisonCols(block.dataset), lines = [];
   for (let r = r0; r <= r1; r++) {
     const row = [];
-    for (let c = c0; c <= c1; c++) row.push(on.has(_cmpK(c, r)) ? String(cols[c]?.rows?.[r]?.text ?? '').replace(/[\t\r\n]+/g, ' ').trim() : '');
+    for (let c = c0; c <= c1; c++) {
+      const it = cols[c]?.rows?.[r];
+      const vis = it && it.type === 'image' && !cmpCapShown(it) ? '' : (it?.text ?? '');   // 리뷰 ③ — 복사 = 보이는 것만(숨은 옛 글 0)
+      row.push(on.has(_cmpK(c, r)) ? String(vis).replace(/[\t\r\n]+/g, ' ').trim() : '');
+    }
     lines.push(row.join('\t'));
   }
   const w = c1 - c0 + 1, h = r1 - r0 + 1, tsv = lines.join('\n');
@@ -1199,7 +1211,11 @@ if (typeof document !== 'undefined') document.addEventListener('paste', (e) => {
     const c = c0 + j, r = r0 + i, row = cols[c]?.rows?.[r];
     if (c >= NC || r >= NR || !row) { cut++; return; }
     if (row.lines) cmpRowSetLines(row, null);   // 줄 칸 = 글 한 덩이로
-    row.text = v; done.push({ colIdx: c, rowIdx: r });
+    if (row.type === 'image') {   // 리뷰 ③ — 그림 칸 = 보이는 대로: 글 붙이면 아래 글(cap 1) · 빈 값은 숨은 옛 글 안 지움
+      if (String(v).trim() !== '') { row.text = v; row.cap = 1; }
+      else if (cmpCapOn(row)) { row.text = ''; delete row.cap; }
+    } else row.text = v;
+    done.push({ colIdx: c, rowIdx: r });
   }));
   setComparisonCols(block, cols);
   renderComparison(block);
@@ -1209,7 +1225,8 @@ if (typeof document !== 'undefined') document.addEventListener('paste', (e) => {
   window.showToast?.(`비교 칸 ${done.length}칸 붙임${cut ? ` — ${cut}칸 잘림(칼럼 ${NC}·행 ${NR} 밖 · 늘리지 않음)` : ''}`);
   if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
 });
-window.cmpCopyRange = cmpCopyRange;   // editor.js _appCopy 가 부른다
+window.cmpCopyRange = cmpCopyRange;
+window.cmpCapShown = cmpCapShown;   // editor.js _appCopy 가 부른다
 
 /* ══ M5(0914 cmp-unify) — 고른 칸 그림 넣기/빼기 · 아래 글 쓰기(패널 Special «Cell») ══
  * 넣기: 한 칸 = 파일 고르기(cmpPickRowImage 한 벌) · 여럿 = 빈 그림 칸으로(우클릭 «이미지 칸으로»와 같은 꼴 · imgSrc 보존) · 빼기 = 글 칸으로(imgSrc 보존 — 우클릭 «텍스트 칸으로»와 같다). 글은 늘 남는다. */
