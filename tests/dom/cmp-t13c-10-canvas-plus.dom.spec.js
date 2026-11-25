@@ -43,7 +43,7 @@ async function selectBlock(page) {
   const rc = await waitStableRect(page, `#sB .comparison-block .cmp-row[data-col-idx="0"][data-row-idx="0"]`);
   await page.mouse.click(rc.cx, rc.cy);
   await page.waitForFunction(() => document.getElementById(window.__bid).classList.contains('selected'), null, { timeout: 3000 });
-  await page.waitForFunction(() => document.querySelectorAll(`#grd-plus-layer > .ln-add-btn[data-grd-add="row"][data-ln-for="${window.__bid}"]`).length === 2,
+  await page.waitForFunction(() => document.querySelectorAll(`#grd-plus-layer > .ln-add-btn[data-grd-add="row"][data-ln-for="${window.__bid}"]`).length === 1,   // 현빈 17:36 — 위 ＋ 걷음(그리드와 같게) · 행 ＋ = 아래 하나
     null, { timeout: 3000 });
 }
 /* ＋ 한가운데가 그 ＋ 자신인지(가려지지 않았는지) 보고 누른다 */
@@ -54,33 +54,23 @@ async function clickPlus(page, where) {
   await page.mouse.click(rc.cx, rc.cy);
 }
 
-test('D1 위 ＋ — 블럭 위 끝 바깥에 뜨고, 누르면 전 칼럼 맨 앞에 빈 행 · 이력 한 칸 · ⌘Z 한 번 복구', async ({ page }) => {
+/* D1(현빈 261125 17:36 결정) — 비교 ＋ 자리 = 그리드 블럭 ＋ 자리와 똑같이. 그리드 ＋(grid-block.js _placeGridAddBtns) = ① 열 ＋ 오른쪽 끝 바깥·세로 가운데 ② 행 ＋ 아래 끝·가로 가운데 — 위 ＋ 는 없다
+ *   ⇒ 비교의 «위 가운데 ＋»(t13C-10 이 더한 것)를 걷는다. «맨 위 행 추가»는 패널·API(cmpAddRowAt 'top')로 남는다. */
+test('D1 ＋ 자리 = 그리드와 같다 — 아래 가운데(행) · 오른쪽(칼럼) 둘 · 위 ＋ 0', async ({ page }) => {
   const errs = await setup(page);
   await selectBlock(page);
   const g = await page.evaluate(() => {
-    const b = document.getElementById(window.__bid).getBoundingClientRect();
-    const t = document.querySelector('#grd-plus-layer > .ln-add-btn[data-cmp-add="top"]').getBoundingClientRect();
-    const d = document.querySelector('#grd-plus-layer > .ln-add-btn[data-cmp-add="bottom"]').getBoundingClientRect();
-    return { bt: b.top, bb: b.bottom, bcx: (b.left + b.right) / 2, tb: t.bottom, tcx: (t.left + t.right) / 2, dt: d.top, dcx: (d.left + d.right) / 2,
-             inCanvas: document.querySelectorAll('#canvas .ln-add-btn').length };
+    const id = window.__bid; const b = document.getElementById(id).getBoundingClientRect();
+    const q = (w) => document.querySelector(`#grd-plus-layer > .ln-add-btn[data-cmp-add="${w}"][data-ln-for="${id}"]`);
+    const d = q('bottom').getBoundingClientRect(), c = q('col').getBoundingClientRect();
+    return { top: document.querySelectorAll(`#grd-plus-layer > .ln-add-btn[data-cmp-add="top"][data-ln-for="${id}"]`).length,
+      bb: b.bottom, bcx: (b.left + b.right) / 2, bcy: (b.top + b.bottom) / 2, br: b.right, dt: d.top, dcx: (d.left + d.right) / 2, cl: c.left, ccy: (c.top + c.bottom) / 2,
+      inCanvas: document.querySelectorAll('#canvas .ln-add-btn').length };
   });
   expect(g.inCanvas, '＋ 는 #canvas 안에 없다').toBe(0);
-  expect(Math.abs(g.tb - g.bt), '위 ＋ 아래 끝 = 블럭 위 끝').toBeLessThan(1.5);
-  expect(Math.abs(g.dt - g.bb), '아래 ＋ 위 끝 = 블럭 아래 끝').toBeLessThan(1.5);
-  expect(Math.abs(g.tcx - g.bcx) < 1.5 && Math.abs(g.dcx - g.bcx) < 1.5, '둘 다 블럭 가로 가운데').toBe(true);
-
-  expect(await texts(page), '전제').toEqual([['a0', 'a1'], ['b0', 'b1']]);
-  const h0 = await page.evaluate(() => window.getHistoryTip());
-  await clickPlus(page, 'top');
-  await expect.poll(() => texts(page), { timeout: 3000, message: '전 칼럼 맨 앞에 빈 행' }).toEqual([['', 'a0', 'a1'], ['', 'b0', 'b1']]);
-  const h1 = await page.evaluate(() => window.getHistoryTip());
-  expect(h1.pos - h0.pos, `이력 한 칸 ${JSON.stringify([h0, h1])}`).toBe(1);
-  expect(await page.evaluate(() => document.getElementById(window.__bid)?.classList.contains('selected')), '누른 뒤에도 블럭은 골라진 채').toBe(true);
-
-  await page.keyboard.press('Meta+z');
-  await expect.poll(() => texts(page), { timeout: 3000, message: '⌘Z 한 번 → 처음 그대로' }).toEqual([['a0', 'a1'], ['b0', 'b1']]);
-  const h2 = await page.evaluate(() => window.getHistoryTip());
-  expect([h2.len - h1.len, h2.pos - h1.pos], `⌘Z = 정확히 한 칸 아래 ${JSON.stringify([h1, h2])}`).toEqual([0, -1]);
+  expect(g.top, '위 ＋ 없음(그리드에 없는 자리)').toBe(0);
+  expect(Math.abs(g.dt - g.bb) < 1.5 && Math.abs(g.dcx - g.bcx) < 1.5, '행 ＋ = 아래 끝 · 가로 가운데(그리드 행 ＋ 와 같다)').toBe(true);
+  expect(g.cl > g.br - 1 && Math.abs(g.ccy - g.bcy) < 1.5, '칼럼 ＋ = 오른쪽 끝 바깥 · 세로 가운데(그리드 열 ＋ 와 같다)').toBe(true);
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
