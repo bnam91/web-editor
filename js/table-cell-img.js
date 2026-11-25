@@ -96,6 +96,7 @@
     const d = e.target.closest && e.target.closest('.table-block.selected .tb-table tbody td.cell-selected > .tbl-img-cell');
     if (!d) return;
     e.preventDefault();
+    e.stopPropagation();   // ⓔ(QA 261125) — #canvas-wrap 트랙패드 팬이 같이 돌면 첫 틱에 그림이 마우스 밑을 벗어나 뒤 틱을 못 맞힌다(비교·카드 휠과 같게)
     const cur = d.style.backgroundSize === 'cover' || !d.style.backgroundSize ? 100 : pct(d.style.backgroundSize, 100);
     d.style.backgroundSize = `${Math.max(100, Math.min(300, cur + (e.deltaY < 0 ? 10 : -10)))}%`;
     clearTimeout(wheelT);
