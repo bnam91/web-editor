@@ -899,6 +899,9 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         type: 'divider', id: el.id || '',
         color: el.dataset.lineColor || '#cccccc',
         weight, lineLength, dir, padV, height,
+        /* ★10 DIVIDER(PLAN §⑦-3) — %너비·정렬 키가 있을 때만 싣는다(없으면 옛 바이트 그대로) */
+        ...(() => { const p = Number(el.dataset.lineWidthPct); if (!(Number.isFinite(p) && p < 100)) return {};
+          const al = el.dataset.lineAlign; return { widthPct: Math.max(5, p), align: al === 'left' || al === 'right' ? al : 'center' }; })(),
       };
     }
     // ── GRAPH (graph-block) : 막대/라인 차트 ──

@@ -1905,7 +1905,14 @@ function applyDividerStyle(block) {
     /* ★가로 «너비»(현빈 2026-10-01) — dataset.lineWidth(px)가 있을 때만 가운데로 줄인다. 없으면 지금처럼 전폭(옛 블록 무변화).
        ⛔lineLength 를 쓰지 않는다 — 옛 가로 디바이더에도 기본값 80 이 박혀 있어 그걸 너비로 읽으면 전부 줄어든다. */
     const lineW = parseInt(block.dataset.lineWidth) || 0;
-    hr.style.cssText = `border-top:${weight}px ${style} ${color};` + (lineW > 0 ? `width:${lineW}px;max-width:100%;margin-left:auto;margin-right:auto;` : '');
+    /* ★10 DIVIDER(PLAN 그리드=프레임모드 §⑦-3) — 칸 안 구분선 줄을 무손실로 받는 키 둘: lineWidthPct(5~100 % · 100 이상/아님 = 없음) · lineAlign(left|right · 그 밖 = 가운데).
+       %가 있으면 px(lineWidth)보다 먼저 · 정렬은 줄어든 선에만 뜻이 있다 · ⛔둘 다 없으면 옛 바이트 그대로(px 가운데 · 꽉참). */
+    const pctRaw = Number(block.dataset.lineWidthPct);
+    const pct = Number.isFinite(pctRaw) && pctRaw < 100 ? Math.max(5, pctRaw) : 0;
+    const al = block.dataset.lineAlign;
+    const mCss = al === 'left' ? 'margin-left:0;margin-right:auto;' : al === 'right' ? 'margin-left:auto;margin-right:0;' : 'margin-left:auto;margin-right:auto;';
+    const wCss = pct > 0 ? `width:${pct}%;` : lineW > 0 ? `width:${lineW}px;max-width:100%;` : '';
+    hr.style.cssText = `border-top:${weight}px ${style} ${color};` + (wCss ? wCss + mCss : '');
     block.style.padding = `${padV}px ${padH}px`;
     block.style.display = '';
   }
