@@ -3445,7 +3445,9 @@ document.addEventListener('keydown', e => {
   if ((e.code === 'Enter' || e.code === 'NumpadEnter' || (e.code === 'Backslash' && !e.shiftKey)) && !e.metaKey && !e.ctrlKey && !e.altKey && !e.isComposing) {
     const _t = e.target;
     const _typing = _t && (_t.tagName === 'INPUT' || _t.tagName === 'TEXTAREA' || _t.tagName === 'SELECT' || _t.isContentEditable);   // 글 편집 중 = 초점이 contentEditable(핸들러 첫 문장도 막는다)
-    if (!_typing && ((e.code === 'Backslash' || e.shiftKey) ? _selectParentLayer() : _selectChildLayers())) { e.preventDefault(); return; }
+    /* ★리뷰 261126(지디 76) ⑤ — 단추·레이어 줄(role=button) 초점의 Enter 는 그 단추 몫이다(레이어 줄 Enter = 그 줄 클릭 → 여기서 한 겹 더 내려가 두 겹이 됐다) · 이미 먹힌 키도 안 본다 */
+    const _btn = e.defaultPrevented || !!_t?.closest?.('button, a[href], [role="button"], [role="menuitem"], [role="option"]');
+    if (!_typing && !_btn && ((e.code === 'Backslash' || e.shiftKey) ? _selectParentLayer() : _selectChildLayers())) { e.preventDefault(); return; }
   }
 
   // 블록 추가 단축키: addGap/addText/addAsset (사용자 설정 가능, 기본 G/T/A — IME 안전: e.code 사용)

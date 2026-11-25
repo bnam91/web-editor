@@ -1015,17 +1015,35 @@ function bindGroupLayerDrop(groupEl, list) {
     const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets.filter(ok) : null;
     const els = (multi?.length ? multi : [src]).sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
     const sc = parseFloat(document.getElementById('canvas-scaler')?.style.transform?.match(/scale\(([^)]+)\)/)?.[1] || 1);
+    /* ★리뷰 261126(지디 76) ② — 옮기기 «전»에 전부 잰다(앞 것을 옮기면 뒤 흐름 블럭이 그 높이만큼 올라와 어긋났다). 중심으로 잰다 — 회전 블럭은 rect 가 회전 상자다(⌘G block-factory _bleedBox 와 같은 뜻). */
+    const pre = new Map(els.map((el) => { const r = el.getBoundingClientRect(); return [el, { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: el.offsetWidth, h: el.offsetHeight, inside: el.parentElement === groupEl, abs: getComputedStyle(el).position === 'absolute' }]; }));
+    els.forEach((el) => { if (ref && ref !== el && ref.parentElement === groupEl) groupEl.insertBefore(el, ref); else if (ref !== el) groupEl.appendChild(el); });
+    const gr = groupEl.getBoundingClientRect();
     els.forEach((el) => {
-      const inside = el.parentElement === groupEl;
-      const er = el.getBoundingClientRect(), w = el.offsetWidth, wasAbs = getComputedStyle(el).position === 'absolute';
-      if (ref && ref !== el && ref.parentElement === groupEl) groupEl.insertBefore(el, ref); else if (ref !== el) groupEl.appendChild(el);
-      if (inside) return;   // 안에서 순서만 — 좌표 그대로
-      const gr = groupEl.getBoundingClientRect();
-      const left = Math.round((er.left - gr.left) / sc - groupEl.clientLeft), top = Math.round((er.top - gr.top) / sc - groupEl.clientTop);
+      const m = pre.get(el);
+      if (m.inside) return;   // 안에서 순서만 — 좌표 그대로
+      const left = Math.round((m.cx - gr.left) / sc - groupEl.clientLeft - m.w / 2), top = Math.round((m.cy - gr.top) / sc - groupEl.clientTop - m.h / 2);
+      /* ① 자리 정본이 dataset.x/y 인 떠 있는 블럭(스티커·그라데이션·줌)은 정본째 민다 — style 만 바꾸면 다음 렌더·⌘Z·열기에 옛 자리로 튄다(⌘G block-factory _shiftXY 와 같은 규칙) */
+      if (el.dataset.x != null && el.dataset.y != null) {
+        const dx = left - (parseFloat(el.style.left) || 0), dy = top - (parseFloat(el.style.top) || 0);
+        if (el.classList.contains('sticker-block') && window._translateSticker) window._translateSticker(el, dx, dy);
+        else {
+          el.dataset.x = String((parseFloat(el.dataset.x) || 0) + dx); el.dataset.y = String((parseFloat(el.dataset.y) || 0) + dy);
+          el.style.left = left + 'px'; el.style.top = top + 'px';
+          if (el.classList.contains('zoom-block')) window.renderZoomBlock?.(el);
+        }
+        return;
+      }
       el.style.position = 'absolute'; el.style.left = left + 'px'; el.style.top = top + 'px';
       el.dataset.offsetX = String(left); el.dataset.offsetY = String(top);
-      if (el.offsetWidth !== w) el.style.width = w + 'px';   // 흐름 100% 폭은 그룹 폭을 따라가 버린다 — 보이던 폭으로 박는다
-      if (!wasAbs) window.rebirthFlowUnit?.(document.getElementById(el.id) || el);   // 끌기 처리기는 묶일 때의 position 으로 갈린다(section-drag.js rebirthFlowUnit 머리말) — 흐름 → 좌표도 다시 묶는다
+      if (m.abs) return;
+      /* ③ 흐름 → 좌표: 보이던 폭을 style·dataset 둘 다에(dataset '100%' 가 남으면 ⌘Z·열기 뒤 부푼다) · 흐름 마진(가운데 auto·패딩 제외 음수·회전 보정)은 좌표가 이미 담았으니 걷는다 · translate 도 left/top 이 담았다 */
+      if (el.offsetWidth !== m.w || el.dataset.width != null) { el.style.width = m.w + 'px'; el.style.maxWidth = 'none'; if (el.dataset.width != null) el.dataset.width = String(m.w); }   // max-width:100% 면 그룹 폭에 잘린다 — 그룹이 자식을 따라 늘어난다(R1)
+      el.style.margin = '0';
+      if (el.style.transform) el.style.transform = el.style.transform.replace(/translate\([^)]*\)\s*/g, '').trim();
+      delete el.dataset.translateX; delete el.dataset.translateY;
+      window.applyFrameRotationMargin?.(el);   // absolute 면 rotMarginY 를 걷는다(frame-geometry)
+      window.rebirthFlowUnit?.(el);   // 끌기 처리기는 묶일 때의 position 으로 갈린다(section-drag.js rebirthFlowUnit 머리말) — 흐름 → 좌표도 다시 묶는다
     });
     els.forEach((el) => growGroupToFitChildren(document.getElementById(el.id) || el));
     window.clearLayerIndicators?.();

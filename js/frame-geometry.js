@@ -608,16 +608,18 @@ export function growFrameToFitChildren(frameEl) {
    ⑵ 오른쪽·아래로 나갔으면 폭·높이를 넓힌다. ⛔줄이지 않는다(핸들로 키운 상자를 지킨다 · frameFitHeight 와 같은 뜻).
    쓰는 값은 리사이즈 규약 그대로(style.width·dataset.width · style.height·minHeight·dataset.height · left/top·dataset.offsetX/Y) ⇒ 저장·⌘Z·내보내기가 따라온다.
    ⛔그룹이 아니면 손대지 않는다(일반 프레임 무변 — 그쪽은 핸들로만 큰다).
-   shortcut: 회전·뒤집힌 자식은 offsetWidth 로 잰다(돌린 상자 아님) · 흐름(absolute 아님) 그룹은 가로로 안 민다 — 그 둘이 문제로 오면 measureLocalBasis/AABB 로 푼다.
+   shortcut: 회전·뒤집힌 자식은 offsetWidth 로 잰다(돌린 상자 아님) · 흐름 그룹은 안 키운다(위 ④) — 문제로 오면 measureLocalBasis/AABB 로 푼다.
    반환: 손댄 그룹 수. */
 export function growGroupToFitChildren(el) {
   let n = 0;
   for (let g = el && el.parentElement && el.parentElement.closest('.frame-block[data-group="true"]'); g; g = g.parentElement && g.parentElement.closest('.frame-block[data-group="true"]')) {
+    /* ★리뷰 261126(지디 76) ④ — 흐름 그룹(섹션 직속 ⌘G · absolute 아님)은 손대지 않는다: 왼쪽으로 못 밀고(흐름 자리) · 폭 100% 가 px·maxWidth none 으로 섹션 밖에 나가고 ·
+       음수 marginTop 은 회전 보정(applyFrameRotationMargin)이 덮는다. 그 그룹은 1cd189937 그대로 둔다(상자 맞춤 없음). */
+    if (g.style.position !== 'absolute') continue;
     const kids = [...g.children].filter((c) => c.style && c.style.position === 'absolute');
     if (!kids.length) continue;
     const L = (c) => parseFloat(c.style.left) || 0, T = (c) => parseFloat(c.style.top) || 0;
-    const flow = g.style.position !== 'absolute';
-    const dx = flow ? 0 : Math.max(0, -Math.min(...kids.map(L))), dy = Math.max(0, -Math.min(...kids.map(T)));
+    const dx = Math.max(0, -Math.min(...kids.map(L))), dy = Math.max(0, -Math.min(...kids.map(T)));
     if (dx || dy) {
       kids.forEach((c) => {
         // 떠 있는 종류는 정본(dataset.x/y)째 민다 — 렌더러가 cssText 를 그 값으로 다시 쓴다(block-factory t5-07 _shiftXY 와 같은 규칙)
@@ -629,12 +631,9 @@ export function growGroupToFitChildren(el) {
         if (c.dataset.offsetY != null) c.dataset.offsetY = String(t);
         if (c.classList.contains('zoom-block')) window.renderZoomBlock?.(c);
       });
-      if (flow) g.style.marginTop = ((parseFloat(g.style.marginTop) || 0) - dy) + 'px';
-      else {
-        const gl = L(g) - dx, gt = T(g) - dy;
-        g.style.left = gl + 'px'; g.style.top = gt + 'px';
-        g.dataset.offsetX = String(gl); g.dataset.offsetY = String(gt);
-      }
+      const gl = L(g) - dx, gt = T(g) - dy;
+      g.style.left = gl + 'px'; g.style.top = gt + 'px';
+      g.dataset.offsetX = String(gl); g.dataset.offsetY = String(gt);
     }
     const cw = g.offsetWidth - g.clientWidth, ch = g.offsetHeight - g.clientHeight;   // 테두리·스크롤 몫(그룹은 패딩 0)
     const w = Math.max(g.offsetWidth + dx, Math.ceil(Math.max(...kids.map((c) => L(c) + c.offsetWidth)) + cw));
