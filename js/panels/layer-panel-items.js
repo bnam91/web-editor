@@ -827,40 +827,44 @@ function _layerIntoSrc(ssEl) {
   if ((src.dataset.x != null && src.dataset.y != null) || src.dataset.overlayBlock === 'true') return null;
   if (!src.matches(`.frame-block, .row, ${window.SECTION_BLOCK_TYPE_SEL}`)) return null;
   if (ssEl.dataset.freeLayout === 'true' && src.parentElement === ssEl) return null;
+  /* 섹션 끝 여백(섹션 층 마지막 gap) — 섹션의 «끝» 자리라 프레임에 들면 섹션 놓기 기준이 사라진다 · 프레임 안 gap 은 넣을 수 있다 */
+  if (src.classList.contains('gap-block') && src.parentElement?.matches('.section-inner, .section-merged-part')
+      && [...src.parentElement.children].filter(c => c.classList.contains('gap-block')).pop() === src) return null;
   return src;
 }
 /* zone = 놓는 자리 · box = 자식 칸(있으면 그 안 선 자리 앞에 넣음 · 없으면 끝).
    ★문턱 하나(머리 줄 높이 기준): 위 1/4 · 가운데 1/2 · 아래 1/4 — 가운데(25%<y<75%)만 «안으로» · 위·아래 1/4 는 손 안 대고 바깥 칸(옛 순서 바꾸기 선)으로 버블 */
-function _bindLayerInto(zone, ssEl, box) {
+function _bindLayerInto(zone, ssEl, box, mark = zone) {
+  const free = () => ssEl.dataset.freeLayout === 'true';
   const inMid = (e) => { const r = zone.getBoundingClientRect(); return e.clientY > r.top + r.height / 4 && e.clientY < r.bottom - r.height / 4; };
+  const inZone = (e) => window.layerDragSrc && (box || inMid(e));
+  /* 흐름 자식 칸 = 그 자리 선 · 머리 가운데 또는 자유 프레임(자리 = 바닥+16 · 순서 무시) = 머리 줄 «안으로» 테두리 */
   const place = (e) => {
     window.clearLayerIndicators();
-    if (!box) { zone.classList.add('layer-drop-into'); return; }
+    if (!box || free()) { mark.classList.add('layer-drop-into'); return; }
     const ind = document.createElement('div');
     ind.className = 'layer-drop-indicator';
     box.insertBefore(ind, window.getLayerDragAfterItem(box, e.clientY) || null);
   };
   zone.addEventListener('dragover', e => {
-    if (!window.layerDragSrc || (!box && !inMid(e))) { if (!box) zone.classList.remove('layer-drop-into'); return; }
-    e.stopPropagation();
-    if (!_layerIntoSrc(ssEl)) { window.clearLayerIndicators(); return; }   // 거절 = 놓기 안 받음(preventDefault 안 함)
-    e.preventDefault();
+    if (!inZone(e) || !_layerIntoSrc(ssEl)) { mark.classList.remove('layer-drop-into'); return; }   // 리뷰 ❷ 거절·띠 밖 = 막지 않고 바깥(옛 섹션 순서 바꾸기)으로
+    e.preventDefault(); e.stopPropagation();
     place(e);
   });
-  zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) window.clearLayerIndicators(); });
+  zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) mark.classList.remove('layer-drop-into'); });
   zone.addEventListener('drop', e => {
-    if (!window.layerDragSrc || (!box && !inMid(e))) return;
-    e.preventDefault(); e.stopPropagation();
+    if (!inZone(e)) return;
     const src = _layerIntoSrc(ssEl);
+    if (!src) { mark.classList.remove('layer-drop-into'); return; }   // 리뷰 ❷ 바깥 처리기가 받는다
+    e.preventDefault(); e.stopPropagation();
     let before = null;
-    if (src && box) {
+    if (box && !free()) {
       if (!box.querySelector(':scope > .layer-drop-indicator')) place(e);
       before = box.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null;
       while (before && before.parentElement !== ssEl) before = before.parentElement;   // 줄은 row 안 블럭일 수 있다 → ssEl 직계까지 올림
     }
     window.clearLayerIndicators();
-    /* 받기 몸은 push-before(캔버스 길 그대로) — «넣은 뒤»도 찍어야 다음 레이어 빼기(push-after)와 ⌘Z 가 한 단계씩 간다(실앱 L3b). 같은 상태면 무변화 게이트가 버린다 */
-    if (src && ssEl._acceptIntoFrame(src, before)) window.pushHistory?.('레이어 프레임 넣기');
+    ssEl._acceptIntoFrame(src, before);   // 기록(넣기 전·뒤)은 받기 쪽이 한다(리뷰 ❸ · 두 길 같게)
     window.layerDragSrc = null;
   });
 }
@@ -1021,7 +1025,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
 
     group.appendChild(header);
     group.appendChild(ssChildren);
-    if (!isGroup) { _bindLayerInto(header, ssEl, null); _bindLayerInto(ssChildren, ssEl, ssChildren); }   // ⓑ 그룹 = 넣기 없음
+    if (!isGroup) { _bindLayerInto(header, ssEl, null); _bindLayerInto(ssChildren, ssEl, ssChildren, header); }   // ⓑ 그룹 = 넣기 없음
 
     ssEl._layerItem = header;
     return group;

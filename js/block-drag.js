@@ -3351,6 +3351,14 @@ function _bindFrameFlowDrop(ss) {
       ss.insertBefore(ind, before?.parentElement === ss ? before : null);
     }
     _acceptDrop(src);
+    /* 리뷰 ❶ — 자유 프레임에서 온 absolute 가 흐름 프레임에 들면 좌표가 남아 형제 위에 겹쳤다 ⇒ 캔버스 _moveFrameIntoFlow 와 같은 넷을 걷고 다시 태어나게 한다(push-before «뒤»라 ⌘Z 는 옛 좌표로) */
+    if (ss.dataset.freeLayout !== 'true' && src.parentElement === ss && src.style.position === 'absolute') {
+      for (const k of ['position', 'left', 'top']) src.style[k] = '';
+      delete src.dataset.offsetX; delete src.dataset.offsetY;
+      window.rebirthFlowUnit?.(src);
+      window.buildLayerPanel?.();
+    }
+    window.pushHistory?.('프레임에 넣기');   // 리뷰 ❸ — 넣은 «뒤»도 찍는다(캔버스 drop 리스너와 같게 · 같은 상태면 게이트가 버림)
     return true;
   };
   inner.addEventListener('drop', e => {
@@ -3368,6 +3376,7 @@ function _bindFrameFlowDrop(ss) {
     /* G9 — 글자 블럭을 «그리드 칸» 위에 놓았으면 칸의 한 줄로 받는다(prop-grid.js grdDropTextBlockOnCell — 거짓이면 종전 그대로). */
     if (window.grdDropTextBlockOnCell?.(e, dragState.dragSrc) || window.grdDropAssetOnCell?.(e, dragState.dragSrc)) { clearDropIndicators(); dragState.dragSrc = null; return; }   // 203 — 에셋도 칸의 그림 줄로
     _acceptDrop(dragState.dragSrc);
+    window.pushHistory?.('프레임에 넣기');   // 리뷰 ❸ — 받기 몸은 push-before 라 «넣은 뒤»가 없어 다음 push-after 동작과 ⌘Z 한 번에 둘이 되돌려졌다(L3c)
   });
 }
 
