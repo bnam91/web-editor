@@ -125,6 +125,7 @@ test('K8 ⌘C/⌘V(헤드리스) — 복사 = 보이는 것만(숨은 옛 글 0)
   await page.keyboard.press('ControlOrMeta+c');
   await page.waitForFunction(() => window._internalClipboardText != null, null, { timeout: 3000 });
   expect(await page.evaluate(() => window._internalClipboardText), '옛 칸(숨은 b0) = 빈 글 · 새 칸 = NEW').toBe('\tNEW');
+  await page.evaluate(() => { window._internalClipboardTime = 0; });   // 헤드리스엔 OS 클립보드가 없다 — 위 ⌘C 뒤 «바깥 복사가 더 새로움»을 밝힌다(clipboardPrefersInternal 이 안쪽 클립을 고르지 않게)
   await pickCell(page, 1, 0);
   expect(await pasteEv(page, '\tZ')).toBe(true);
   await expect.poll(async () => { const c = await cols(page); return [c[1].rows[0].text, c[1].rows[0].cap ?? null, c[2].rows[0].text, c[2].rows[0].cap ?? null]; }, '빈 값 = 숨은 옛 글 그대로 · Z = 보이는 칸 덮음').toEqual(['b0', null, 'Z', 1]);
