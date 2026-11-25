@@ -558,14 +558,17 @@ export function exitFloat(posEl) {
      좌표 = 지금 자리(프레임 안 오버레이였으면 이미 그 프레임 기준 · dataset.offsetX/Y 그대로). 흐름 자리(섹션·스택 프레임)는 옛 그대로 푼다. */
   const _keepFree = !!target?.matches?.('.frame-block[data-free-layout="true"]') && !isShapeFrame(target) && posEl.parentElement === target;
   if (!_keepFree) {
-    posEl.style.position = posEl.dataset.overlayPrevPos || '';   // 234 — 흐름 때 인라인 position 그대로(없으면 옛처럼 '')
+    /* 234 — 흐름 때 인라인 position·offsetX/Y 는 «처음 부모로 정확히 돌아갈 때만» 되돌린다(끄면 처음 바이트).
+       다른 섹션으로 옮겨진 뒤 끄면(다른 부모 = 흐름 새 자리) 옛처럼 비운다(overlay-exit-return-section Q3).
+       offsetX/Y 는 «지우고 다시 쓰기»가 아니라 제자리 덮어쓰기 — 속성 순서까지 처음 그대로. */
+    const _back = !!returnParentSameSection;
+    posEl.style.position = _back ? (posEl.dataset.overlayPrevPos || '') : '';
     posEl.style.left = '';
     posEl.style.top  = '';
-    delete posEl.dataset.offsetX;
-    delete posEl.dataset.offsetY;
-    if (posEl.dataset.overlayPrevOffset) {   // 234 — 흐름 때도 offsetX/Y 를 제 키로 쓰던 블럭(조커) = 그 값 되돌림
-      try { const [ox, oy] = JSON.parse(posEl.dataset.overlayPrevOffset); if (ox != null) posEl.dataset.offsetX = ox; if (oy != null) posEl.dataset.offsetY = oy; } catch (_) {}
-    }
+    let _prevOff = null;
+    if (_back && posEl.dataset.overlayPrevOffset) { try { _prevOff = JSON.parse(posEl.dataset.overlayPrevOffset); } catch (_) {} }
+    if (_prevOff && _prevOff[0] != null) posEl.dataset.offsetX = _prevOff[0]; else delete posEl.dataset.offsetX;
+    if (_prevOff && _prevOff[1] != null) posEl.dataset.offsetY = _prevOff[1]; else delete posEl.dataset.offsetY;
   }
   delete posEl.dataset.overlayPrevPos;
   delete posEl.dataset.overlayPrevOffset;
