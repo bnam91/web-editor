@@ -7,7 +7,8 @@
  *   X1 내보내기 자리 — PNG(내보낸 그림의 블럭 상자 = 캔버스 상자) · HTML(absolute + left/top = offsetX/Y) · Figma JSON(노드 floating · x/y = offsetX/Y)
  *      qa 는 내보내기 제외 블럭(prop-qa 안내문 · 그 꼴 그대로 «안 실림»을 잰다)
  * 빨강 기대: refs/tp-srv/ial 885677bf2 = 패널에 IAL 단추 없음 → 블럭마다 I1·I5·I7·X1 전제에서 빨강.
- * 고친 판(이 가지 고침 커밋) 빨강 기대 = 공용 물음 셋(그 블럭 멈춤 · 패널 단추는 tp/0913-ial-B-hold 에 보류):
+ * 공용 고침 8507e78d2 merge + hold 4570a31f0 merge 뒤 = 빨강 0(45/45 · 아래 셋 풀림)
+ * (옛) 고친 판 a1081c34d 빨강 기대 = 공용 물음 셋(그 블럭 멈춤 · 패널 단추는 tp/0913-ial-B-hold 에 보류):
  *   joker I1(exitFloat 가 offsetX/Y "0" 을 지움 = 저장 바이트 바뀜) · J1(enterFloat 이 흐름 translate 를 안 걷어 +40/+20 두 번 밀림) — 바탕엔 단추가 없어 전제 빨강
  *   qa X1(export-figma-json 떠 있는 갈래가 _TRAVERSE_SKIP qa-block 을 안 봄 = 떠 있는 QA 가 Figma 에 실림) */
 const { test, expect } = require('@playwright/test');
