@@ -1352,8 +1352,6 @@ function migrateColsFromDOM(canvasEl) {
   //   멱등(오염 없으면 DOM 무변이) — rebindAll 이 로드·undo/redo 양쪽에서 불러도 dirty 를 만들지 않는다.
   //   강제 저장은 안 한다(다음 자연 저장에 반영, 그 전엔 매 로드 같은 결과).
   ejectShapeFrameIntruders(canvasEl);
-  /* ★225행 — 옛 판이 남긴 «떠 있는 블럭이 돌아갈 자리»인 빈 행만 접는다(새 판 enterFloat 과 같은 꼴). 아무도 안 가리키는 빈 행은 손 0(옛 바이트). 멱등. */
-  canvasEl.querySelectorAll('[data-overlay-block="true"][data-overlay-return-parent]').forEach(foldEmptyReturnRow);
 }
 
 /* ★CLONE-RERENDER-01 — «다시 그릴 종류» 한 벌(정본). 소비자 4:
@@ -1447,6 +1445,9 @@ function rebindAll(opts = {}) {
   // clearHistory가 실행돼 로컬 커맨드 undo 이력이 통째로 사라진다(len 12→1 재현). 협업 수신은
   // undo/redo 복원과 «다른 이유»로 스택을 보존해야 하므로 별도 플래그로 가드(_historyPaused 오버로드 회피).
   if (!window._historyPaused && !opts.preserveHistory) window.clearHistory?.();
+  /* ★225행 — 옛 판이 남긴 «떠 있는 블럭이 돌아갈 자리»인 빈 행만 접는다(새 판 enterFloat 과 같은 꼴 · 아무도 안 가리키는 빈 행 = 손 0 · 멱등).
+     «새로 연 판»에서만(위 clearHistory 와 같은 조건) — ⌘Z 복원·협업 수신(preserveHistory)은 받은 DOM 그대로(되울림·갈림 0 · 리뷰 F4). */
+  if (!window._historyPaused && !opts.preserveHistory) canvasEl.querySelectorAll('[data-overlay-block="true"][data-overlay-return-parent]').forEach(foldEmptyReturnRow);
   // undo/redo 복원 후 색상 조정 SVG 필터 재적용
   // (data-adj-* 속성은 HTML에 포함되어 복원되지만 SVG 필터 매트릭스는 별도 DOM이므로 재동기화 필요)
   // ★대상 술어는 image-color-adjust.js 의 ADJ_DIRTY_SEL 하나만 쓴다(에셋 img + 카드 배경이미지 div).

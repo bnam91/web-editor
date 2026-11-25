@@ -489,13 +489,31 @@ export function flowDropIndex(container, centerY, skipEl = null) {
    «행의 부모 + 행의 앞 형제»로 바꾼 뒤 행을 걷는다. exitFloat 이 같은 섹션 복귀 때 껍데기로 행을 되살려 그 안에 넣는다(끈 뒤 DOM = 옛 그대로).
    ⛔다른 떠 있는 블럭이 이 행으로 돌아갈 자리를 쥐고 있으면 안 걷는다(그쪽 복귀가 끊긴다). 열기(save-load migrateColsFromDOM)도 부른다 — 멱등.
    돌려주는 값 = 걷었으면 true. */
+/* 껍데기 = 속성 JSON(class·id·style·draggable·data-* 만 · 행 끌기가 다는 draggable 포함). ⛔HTML 로 담아 innerHTML 로 풀지 않는다 — 만든 파일이 값 안에 <img onerror> 를 넣으면 끄는 순간 돈다(리뷰 F1). */
+const _shellAttrOk = (n) => n === 'class' || n === 'id' || n === 'style' || n === 'draggable' || n.startsWith('data-');
+function _rowFromShell(json) {
+  const row = document.createElement('div');
+  let a = null; try { a = JSON.parse(json); } catch { /* JSON 아님(옛 HTML 꼴 등) = 빈 .row */ }
+  if (a && typeof a === 'object' && !Array.isArray(a)) {
+    for (const [k, v] of Object.entries(a)) if (typeof v === 'string' && _shellAttrOk(k)) { try { row.setAttribute(k, v); } catch { /* 못 쓰는 이름 */ } }
+  }
+  row.classList.add('row');
+  /* 행은 만들 때 id(⌘Z 제자리 · tests/unit/row-id-at-creation) — 껍데기 id 가 없거나 이미 쓰이면(⌘D 사본 둘이 같은 껍데기) 새로 */
+  if (!row.id || document.getElementById(row.id)) row.id = typeof window.genId === 'function' ? window.genId('row') : ('row_' + Math.random().toString(36).slice(2, 9));
+  return row;
+}
 export function foldEmptyReturnRow(posEl) {
   const row = document.getElementById(posEl?.dataset?.overlayReturnParent || '');
   if (!row?.classList.contains('row') || !row.parentElement || row.contains(posEl)) return false;
-  if ([...row.children].some(k => !k.classList.contains('drop-indicator'))) return false;
-  if ([...document.querySelectorAll('[data-overlay-return-parent]')].some(f => f !== posEl && f.dataset.overlayReturnParent === row.id)) return false;
+  if ([...row.children].some(k => !k.classList.contains('drop-indicator')) || row.textContent.trim()) return false;   // 요소 0 «그리고» 글 0(F6)
+  /* 꾸민 행(인라인 style · row 밖 클래스)은 높이 0 빈 행이 아니다 — 접으면 화면·PNG·Figma 높이가 바뀐다(F4) */
+  if (row.getAttribute('style') || [...row.classList].some(c => c !== 'row' && c !== 'selected')) return false;
+  /* 다른 떠 있는 블럭이 이 행을 «돌아갈 부모» 또는 «앞 형제»로 쥐면 안 걷는다(F2 — 붙은 두 행을 끄는 순서와 무관하게 정확) */
+  const id = row.id;
+  if (id && [...document.querySelectorAll('[data-overlay-return-parent], [data-overlay-return-after]')]
+    .some(f => f !== posEl && (f.dataset.overlayReturnParent === id || f.dataset.overlayReturnAfter === id))) return false;
   const prev = row.previousElementSibling;
-  posEl.dataset.overlayReturnRow = row.cloneNode(false).outerHTML;
+  posEl.dataset.overlayReturnRow = JSON.stringify(Object.fromEntries([...row.attributes].filter(x => _shellAttrOk(x.name)).map(x => [x.name, x.value])));
   posEl.dataset.overlayReturnParent = _ensureId(row.parentElement);
   posEl.dataset.overlayReturnAfter = prev ? _ensureId(prev) : '';
   row.remove();
@@ -538,10 +556,7 @@ export function exitFloat(posEl) {
   /* 225행 — 띄울 때 걷은 행이 있으면(같은 섹션 복귀만) 껍데기로 되살려 «행째» 제자리에 넣는다. 다른 섹션 갈래 = 옛 E130 과 같이 행 없이. */
   let node = posEl;
   if (returnParentSameSection && posEl.dataset.overlayReturnRow) {
-    const t = document.createElement('template');
-    t.innerHTML = posEl.dataset.overlayReturnRow;
-    node = t.content.firstElementChild || posEl;
-    if (node.id && document.getElementById(node.id)) node.removeAttribute('id');   // ⌘D 사본 둘이 같은 껍데기를 쥔 경우 — id 겹침 0
+    node = _rowFromShell(posEl.dataset.overlayReturnRow);
   }
 
   if (target) {
