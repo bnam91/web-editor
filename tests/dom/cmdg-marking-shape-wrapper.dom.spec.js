@@ -56,7 +56,11 @@ const layerHas = (page, id) => page.evaluate((id) => [...document.querySelectorA
 const state = (page, { mk, sw }) => page.evaluate(({ mk, sw }) => {
   const m = document.getElementById(mk), s = document.getElementById(sw), sec = document.getElementById('secM');
   const g = m.closest('.frame-block[data-group="true"]');
-  const vis = (e) => { const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const sr = sec.getBoundingClientRect();
+  /* «보임» = 가운데 점에서 맨 위에 칠해졌나. ★기대 바뀜(76행 t13B-03 · 현빈 261119 피그마식): 고르기만 한 그룹 안 도형은 pointer-events:none 이라
+     맞춤이 그룹으로 간다 ⇒ 잴 동안만 그 요소를 auto 로 두고 잰다(칠·잘림 판정은 그대로 · 누름 규칙은 group-figma-select G2 가 잰다). */
+  const vis = (e) => { const pe = e.style.pointerEvents; e.style.pointerEvents = 'auto';
+    const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const sr = sec.getBoundingClientRect();
+    e.style.pointerEvents = pe;
     return !!h && (h === e || e.contains(h)) && r.left >= sr.left - 1 && r.right <= sr.right + 1 && r.top >= sr.top - 1 && r.bottom <= sr.bottom + 1; };
   return { group: !!g && g.contains(s), mkInSw: s.contains(m), mkParent: m.parentElement.id || m.parentElement.className, mkVis: vis(m), swVis: vis(s.querySelector('.shape-block') || s) };
 }, { mk, sw });

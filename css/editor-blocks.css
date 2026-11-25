@@ -290,6 +290,10 @@
 .frame-block.selected * {
   pointer-events: auto;
 }
+/* t13B-03(현빈 261119 피그마식) — 그룹은 «고르기만» 해선 안의 도형도 안 눌린다(위 줄이 도형만 되살렸다). 진입·자손 선택 때만 풀린다. 일반 프레임은 무변. */
+.frame-block[data-group="true"]:not(.frame-entered):not(:has(.selected)) :is(.shape-block, .shape-handle) {
+  pointer-events: none;
+}
 .frame-block.ss-drag-over {
   outline: 2px dashed var(--sel-color);
 }
