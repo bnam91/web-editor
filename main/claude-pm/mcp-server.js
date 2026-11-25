@@ -5550,7 +5550,7 @@ function _registerDefaultTools() {
               type: 'object',
               properties: {
                 title: { type: 'string' }, bg: { type: 'string' }, text: { type: 'string' },
-                rows:  { type: 'array', description: '행 배열. 문자열(text행) 또는 {type:"text"|"image", text?, imgSrc?, imgFit?} 객체.' }
+                rows:  { type: 'array', description: '행 배열. 문자열(text행) 또는 {type:"text"|"image", text?, imgSrc?, imgFit?} 객체. 글 칸 서식 키(칸 서식 > 칼럼 서식 · 생략 = 지금 그대로): fontFamily · fontSize 8~96 · fontWeight 100~900 · fontStyle "italic" · textDecoration "underline"|"line-through"|"underline line-through" · lineHeight 0.8~3 · letterSpacing -10~50 · textAlign "left"|"right" · cellVAlign "top"|"bottom" · textColor·cellBg #hex.' }
               }
             }
           },
@@ -5562,7 +5562,7 @@ function _registerDefaultTools() {
               properties: {
                 index: { type: 'integer', description: '대상 칼럼 인덱스 (0-base)' },
                 title: { type: 'string' }, bg: { type: 'string' }, text: { type: 'string' },
-                rows:  { type: 'array', description: '행 배열. 문자열 또는 {type, text, imgSrc, imgFit} 객체.' }
+                rows:  { type: 'array', description: '행 배열. 문자열 또는 {type, text, imgSrc, imgFit} 객체 + 글 칸 서식 키(cols.rows 와 같음).' }
               },
               required: ['index']
             }

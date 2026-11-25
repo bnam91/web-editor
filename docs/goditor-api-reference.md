@@ -728,6 +728,8 @@ window.addComparisonBlock({ cols: [ { title: 'A사', rows: ['항목1'] }, { titl
 | 메타 | layerName |
 
 > rows 항목: 문자열 또는 `{ type:'text'|'image', text?, imgSrc?, imgFit:'cover'|'contain' }`.
+> 글 칸 서식 키(B안 · 칸 서식 > 칼럼 서식 · 없으면 키 없음 = 지금 그대로): `fontFamily`(글꼴 스택) · `fontSize`(8~96) · `fontWeight`(100~900) · `fontStyle:'italic'` · `textDecoration:'underline'|'line-through'|'underline line-through'` · `lineHeight`(배 0.8~3) · `letterSpacing`(px −10~50) · `textAlign:'left'|'right'`(가운데 = 키 없음) · `cellVAlign:'top'|'bottom'`(가운데 = 키 없음) · `textColor`·`cellBg`(#hex). 무효 값은 `INVALID` 로 거절. 그림 칸엔 안 씀. 예: `rows:[{ type:'text', text:'가격', fontSize:24, fontWeight:700, textColor:'#ff4400', cellBg:'#fff5ee' }]`.
+> Figma 내보내기 한계: 밑줄+취소선 둘 다 = 밑줄만 · 기울임 글꼴 없으면 바로 섬 · 좌/우 정렬 인셋 12.
 
 ### `window.addMockupBlock(opts?)` / `window.updateMockupBlock(blockId, opts)`
 
