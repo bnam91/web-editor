@@ -62,9 +62,10 @@ test('P2 PNG 내보내기 클론 = 지나감 표식·gd-has-sel 0', async ({ pag
   const r = await page.evaluate(async ({ HOV }) => {
     const seen = []; const oA = Node.prototype.appendChild;
     Node.prototype.appendChild = function (n) { if (this === document.body && n && n.classList && n.classList.contains('section-block')) seen.push(n.outerHTML); return oA.call(this, n); };
-    try { await window.exportSection(document.querySelector('#canvas .section-block'), 'png', 860, { returnDataUrl: true }); } finally { Node.prototype.appendChild = oA; }
+    let err = null;   // 하네스엔 그림 읽기가 실패할 수 있다(Event) — 클론은 그 전에 body 에 붙으므로 잡은 클론으로 잰다
+    try { await window.exportSection(document.querySelector('#canvas .section-block'), 'png', 860, { returnDataUrl: true }); } catch (e) { err = String(e && e.type || e); } finally { Node.prototype.appendChild = oA; }
     const names = [...HOV, 'gd-has-sel'];
-    return { clones: seen.length, leak: seen.flatMap((h) => names.filter((c) => new RegExp(`class="[^"]*\\b${c}\\b`).test(h))) };
+    return { clones: seen.length, err, leak: seen.flatMap((h) => names.filter((c) => new RegExp(`class="[^"]*\\b${c}\\b`).test(h))) };
   }, { HOV });
   expect(r.clones, '[전제] 클론을 잡았다').toBeGreaterThan(0);
   expect(r.leak, 'PNG 클론 = 지나감 표식·gd-has-sel 0').toEqual([]);
