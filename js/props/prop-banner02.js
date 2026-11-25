@@ -1,6 +1,8 @@
 // prop-banner02.js — banner02 블록 우측 프로퍼티 패널 (prop-canvas 패턴 미러링)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
-import { readCorners, writeCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML } from './_helpers.js';
 import { renderPanel, sec, expandSection } from './_panel-frame.js';

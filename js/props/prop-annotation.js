@@ -8,7 +8,9 @@ import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLE
 /* ★1017t1h3 — 「고른 글자만」 한 벌. ⛔선택을 여기서 따로 저장하지 않는다(_text-selection.js 머리말 ⛔). */
 import { getSavedTextSelection, withTextSelection, applyStyleToRange } from './_text-selection.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, appearanceSlotNumberHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3 · annotation)
-import { readCorners, writeCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 import { layoutPadSlotHTML, layoutSizeRowHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY } from './_layout-section.js';   // 표준 Layout 패딩 슬롯(C3)
 
 // ── 프리셋 ───────────────────────────────────────────────────────────────

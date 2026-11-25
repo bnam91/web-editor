@@ -9,7 +9,9 @@
  *   한 값 칸 편집 = 넷 다 그 값 · 끔 = 네 키 지우고 한 값 = 넷 중 max(corner-radii.js foldCorners) · 저장 키는 블럭 어댑터(corners.apply)
  */
 import { wireNumberScrub } from './_helpers.js';
-import { foldCorners, uniformCorners } from '../corner-radii.js';
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const foldCorners = (a) => globalThis.cornerRadii?.foldCorners(a) ?? Math.max(0, ...a);
+const uniformCorners = (a) => globalThis.cornerRadii?.uniformCorners(a) ?? null;
 
 const _appIcon = (d) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
 const APP_EYE_ICON = _appIcon('<path d="M1 6s2-3.5 5-3.5S11 6 11 6 9 9.5 6 9.5 1 6 1 6z"/><circle cx="6" cy="6" r="1.4"/>');

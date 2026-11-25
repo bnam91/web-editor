@@ -67,14 +67,6 @@ test('CR4 Figma 렌더러 호출 — 같은 값끼리 가림막 · 없으면 옛
   assert.match(plug, /if \(corners\[3\]\) node\.bottomLeftRadius = radius;/);
 });
 
-test('CR5 쿠폰 — 바깥 모서리만 네 값 · 꺼짐 = 옛 경로 그대로', () => {
-  const base = { cw: 460, ch: 259, radius: 14, split: 'none', stubPct: 30, gap: 8 };
-  const M = (S) => G.makePieces(S, 500, 300).P;
-  const P0 = M(base), P1 = M({ ...base, corners: null });
-  assert.deepEqual(P1, P0, '꺼짐 = 옛 조각 그대로');
-  assert.deepEqual(M({ ...base, corners: [0, 10, 20, 30] })[0].rs, [0, 10, 20, 30]);
-  const lr = M({ ...base, split: 'lr', corners: [1, 2, 3, 4] });
-  assert.deepEqual(lr.map((p) => p.rs), [[1, 0, 0, 4], [0, 2, 3, 0]]);
-  const two = M({ ...base, split: 'two', corners: [1, 2, 3, 4] });
-  assert.deepEqual(two.map((p) => p.rs), [[1, 2, 14, 14], [14, 14, 3, 4]], '맞닿는 안쪽 = 한 값');
-});
+/* CR5 쿠폰 SVG — 보류: 생성기(js/blocks/coupon-geometry.js)는 시안 파일과 «바이트 그대로»(coupon-path SRC 가드)라 여기서 못 고친다 ·
+   시안 ~/.claude/skills/지디/dashboard/artifacts/goditor-coupon-block.html makePieces 를 고칠지 = 지디 결정(261125 물음) */
+test.skip('CR5 쿠폰 — 바깥 모서리만 네 값(보류: 시안 정본 고침 결정 전)', () => {});

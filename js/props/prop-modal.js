@@ -3,7 +3,9 @@
      prop-block-label 풀 구조, setRpIdBadge, pushHistory()+scheduleAutoSave().
    글자 편집은 캔버스에서 더블클릭(block-drag) — 여기선 구조/스타일만 만진다. */
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
-import { readCorners, writeCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 import { propPanel } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor,
          wireHexText, parseHex6, formatHex6 } from './color-picker.js';
@@ -396,7 +398,7 @@ export function showModalProperties(block) {
     s.addEventListener('change', commit);
     n.addEventListener('change', () => { apply(parseInt(n.value)); commit(); });
   };
-  wireAppearanceSection({ radius: { numberId: 'mdl-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { writeCorners(block.dataset, 'radius', a); rerender(); } }, min: L.radius.min, max: L.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit },
+  wireAppearanceSection({ radius: { numberId: 'mdl-radius-number', min: L.radius.min, max: L.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit, corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { writeCorners(block.dataset, 'radius', a); rerender(); } } },
     op: { numberId: 'mdl-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // 표준 Appearance A2 — 옛 wireNum('radius') 자리(슬라이더 걷음)
   /* 표준 Layout L3 — 옛 wireNum('padx'·'pady'·'gap') 자리(슬라이더 걷음) · 같은 쓰기(dataset → rerender · change = commit 한 번) */
   const _mdlKey = (key) => (v) => { block.dataset[key] = String(v); rerender(); };

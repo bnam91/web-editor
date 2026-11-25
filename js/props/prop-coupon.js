@@ -31,7 +31,9 @@ import {
    ★그 함수의 정본·명부 = js/blocks/coupon-presets.js (★칩이 명부를 읽는가 = unit C-P2·C-P3). */
 import { couponPresetChipsHTML } from '../blocks/coupon-presets.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
-import { readCorners, writeCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 
 import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
 

@@ -4,7 +4,9 @@
 //   - makeBanner02Block / addBanner02Block — canvas-block과 동일 구조
 import { genId, showNoSelectionHint, insertAfterSelected, selectAllEditableContents } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
-import { readCorners, cornersCss } from '../corner-radii.js';   // 모서리 따로(7-3)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 // 기존 BANNER_PRESETS 디자인을 variant로 포팅 (런타임 의존 없이 값 복사 — 두 시스템 분리)
 const BANNER02_VARIANTS = {

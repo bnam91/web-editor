@@ -37,7 +37,9 @@ window._stickerHtmlHasFormatting = richTextHasFormatting;
 import { sanitizeSvgString, sanitizeIconMarkup } from '../util/sanitize-svg.js';
 import { burstPoints, burstRingR, BURST_DEFAULTS } from './burst-geometry.js';   // B2 톱니 스탬프(261114) — 자체 제작 도형
 import { escHtml } from '../props/_helpers.js';   // HTML 이스케이프 정본 한 벌(사본 금지 — name-axes-to-markup X9)
-import { readCorners, cornersCss } from '../corner-radii.js';   // 모서리 따로(7-3)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 window._sanitizeSvgString = sanitizeSvgString;
 
 /* 마킹 블럭(data-count)의 아이콘 표기(data-count-style="icon") — .sticker-text 자리에 들어갈 마크업. (1013t2B5)

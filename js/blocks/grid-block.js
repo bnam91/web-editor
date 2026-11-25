@@ -45,7 +45,9 @@ import { bindBlock } from '../drag-drop.js';
  *   ⇒ ★허용 태그·style 명부는 ★그 모듈의 ★정의 자리 ★하나뿐이고, ★다음에 꼴이 하나 늘면
  *     ★거기만 고치면 ★세 소비자가 ★같이 따라온다. */
 import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
-import { readCorners, cornersCss } from '../corner-radii.js';   // 모서리 따로(7-3)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 /* ★[M41] 새 칸의 기본 내용 — «한 줄». 열 추가(prop-grid.js)·행 추가도 이 값을 쓴다. */
 export const GRID_CELL_DEFAULT_TEXT = '내용을 입력하세요.';

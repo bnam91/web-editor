@@ -9,7 +9,9 @@ import { GRID_ROLES, gridPlusLayer } from './grid-block.js';   // ★D2 — 문�
 /* ★1017t1c4 — 행 높이의 바닥·천장은 ★한 곳에서 온다(js/grid-cell-resize.js). 패널(.cmp-row-h)·캔버스 드래그(overlay-handles.js)와 ★같은 수를 쓴다.
    ⛔여기 16·400 을 다시 적지 마라 — 그리드가 「패널 4000 / 드래그 2000」으로 갈렸던 그 결함의 거울상이다. */
 import { CMP_ROW_H_MIN, CMP_ROW_H_MAX } from '../grid-cell-resize.js';
-import { readCorners, cornersCss } from '../corner-radii.js';   // 모서리 따로(7-3)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 // ── cmp 셀 placeholder(기본문구) 식별 ───────────────────────────────────────
 // comparison 셀은 일반 텍스트블럭과 달리 cols 모델에 텍스트가 들어있어 data-isPlaceholder

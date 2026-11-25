@@ -10,7 +10,9 @@ import { markLabelAutoColor, forgetLabelAutoColor } from './label-auto-color.js'
 import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';
 import { labelShapeFromRendered } from './_panel-rendered.js';
 import { wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
-import { readStyleCorners, writeStyleCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readStyleCorners = (...a) => globalThis.cornerRadii?.readStyleCorners(...a) ?? null;
+const writeStyleCorners = (...a) => globalThis.cornerRadii?.writeStyleCorners(...a);
 
 export function wireLabelSection({ ctx }) {
   /* 태그 배경색 */

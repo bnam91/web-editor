@@ -27,7 +27,9 @@ import { escHtml } from '../props/_helpers.js';
 import '../radial-geom.js';
 import '../radial-samples.js';
 import '../radial-arc-geom.js';
-import { readCorners, cornersCss } from '../corner-radii.js';   // 모서리 따로(7-3)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 /* t4-03(2026-10-21 · 현빈 «Data로 디폴트로 들어가있는거 플레이스 홀더로, 내용을 입력하세요로 해줘»):
  *   새 블럭 항목 글은 저장값 '' — 비어 있으면 그릴 때 안내문구(RADIAL_LABEL_PH)를 흐리게 그린다(가운데 글 · 인용구 블럭과 같은 표식).
