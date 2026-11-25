@@ -4,6 +4,8 @@
  *   ② click 의 deselectAll 가 방금 고른 selected 를 벗기고 → 같은 deselectAll 끝 showPageProperties(_cssTokenHex getComputedStyle) 읽기
  *   ③ click 이 같은 selected 를 다시 쓰고 → highlightBlock 읽기 = ①과 같은 값 재쓰기
  * 자 = CDP trace 의 UpdateLayoutTree(elementCount > 1000) 수 · 한 번의 실제 마우스 클릭(누름~다음 두 프레임)
+ *   문턱 여유(지디 리뷰 261125): 세는 것은 시간이 아니라 «요소 수»라 맥·부하에 덜 흔들린다 — 통째 재계산 = 3293~3388(S8 장면이 정함) ·
+ *   작은 것 = 159·468(패널·레이어 줄) ⇒ 1000 은 두 무리 사이 넉넉한 틈. 흔들림이 나면(장면 크기·렌더러 판 바뀜) 먼저 [H] 줄의 요소 수 목록을 보라.
  *   H1 그 수 ≤ 1(지금 3 = 빨강)
  *   H2 [지킴] 고른 뒤 상태 = 호스트·그 섹션만 .selected · _activeFrame = 호스트 · 프레임 패널 · 레이어 줄 active — 옛 길과 같음 */
 const { test, expect } = require('@playwright/test');
@@ -49,12 +51,46 @@ test('G1 [데이터] 다른 글 편집 중 호스트 가장자리 클릭 = 편�
   const typed = await page.evaluate((id) => document.getElementById(id).textContent, ids.tb);
   expect(typed, '[전제] 글자가 들어갔다').toContain('추가됨');
   const hb = await page.evaluate((id) => { const h = document.getElementById(id); h.scrollIntoView({ block: 'center' }); const b = h.getBoundingClientRect(); return { x: b.left + 2, y: b.top + b.height / 2 }; }, ids.host);
+  const tip0 = await page.evaluate(() => window.getHistoryTip());
   await page.mouse.click(hb.x, hb.y);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const st = await page.evaluate(([tbId, hostId]) => { const tb = document.getElementById(tbId);
     return { hostSel: document.getElementById(hostId).classList.contains('selected'), editing: tb.classList.contains('editing'), ce: tb.querySelectorAll('[contenteditable="true"]').length, text: tb.textContent, saved: window.serializeProject().includes('추가됨') }; }, [ids.tb, ids.host]);
-  console.log('[G1]', JSON.stringify(st));
+  const tip1 = await page.evaluate(() => window.getHistoryTip());
+  console.log('[G1]', JSON.stringify(st), 'history', JSON.stringify({ tip0, tip1 }));
+  /* 지디 리뷰 ①: 편집 확정 기록(pushHistory «텍스트 편집»)이 정확히 한 번 — 옛 판·새 판 같은 수(확정은 pointerdown 의 deselectAll 에서) */
+  expect([tip1.pos - tip0.pos, tip1.action], '★클릭 한 번에 기록 하나 = «텍스트 편집»').toEqual([1, '텍스트 편집']);
   expect(st, '★편집 확정 + 호스트 고름 + 저장본에 새 글').toEqual({ hostSel: true, editing: false, ce: 0, text: st.text, saved: true });
   expect(st.text).toContain('추가됨');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* R1~R3 [지킴 · 지디 리뷰 ②] 거꾸로 가는 길 — 누름(_pickFrameOnPress) 뒤 click 전에 다른 상태가 생기면 click 은 옛 길(deselectAll) 그대로
+ *   주입 자리 = mouseup(누름과 click 사이) · 자 = click 안 window.deselectAll 부른 수(그 누름 뒤부터 셈)
+ *   R0 아무것도 안 생김 = 0(건너뜀 · H1 의 길) · R1 다른 블럭 .multi-selected = 1 · R2 .selected 셋(자유 프레임 안 꼴) = 1 · R3 다른 글 .editing = 1
+ *   양성대조: _samePick 을 «표식만 보면 참»으로 느슨하게 하면 R1~R3 빨강 */
+for (const [key, inject] of [['R0', 'none'], ['R1', 'multi'], ['R2', 'third'], ['R3', 'editing']]) {
+  test(`${key} 누름 뒤 click 전 «${inject}» → click 의 deselectAll ${inject === 'none' ? '0' : '1'}번`, async ({ page }) => {
+    const errs = await SC.boot(page);
+    await SC.build(page, SC.SCENES.find((x) => x.key === 'S3'), 'new');
+    const hb = await page.evaluate((inject) => { const sec = document.querySelector('#canvas .section-block'); const h = sec.querySelector('[data-layout="grid"]');
+      const other = [...sec.querySelectorAll('.text-block')].find((t) => !h.contains(t)) || sec.querySelector('.text-block');
+      window.deselectAll(); h.scrollIntoView({ block: 'center' });
+      const orig = window.deselectAll; window.__dsCalls = 0; window.__armed = false;
+      window.deselectAll = function (...a) { if (window.__armed) window.__dsCalls++; return orig.apply(this, a); };
+      document.addEventListener('mouseup', () => { window.__armed = true;
+        if (inject === 'multi') other.classList.add('multi-selected');
+        if (inject === 'third') other.classList.add('selected');
+        if (inject === 'editing') other.classList.add('editing'); }, { capture: true, once: true });
+      return h.id; }, inject);
+    /* 스크롤 뒤 두 프레임 + 강제 읽기로 자리를 굳힌 «뒤» 좌표를 잰다(첫 판은 굳기 전 좌표로 눌러 호스트를 못 맞힌 판이 섞였다) */
+    const pt = await page.evaluate((id) => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.getElementById(id).getBoundingClientRect(); r({ x: b.left + 2, y: b.top + b.height / 2, id }); }))), hb);
+    const hit = await page.evaluate(([x, y, id]) => document.elementFromPoint(x, y)?.closest('.frame-block')?.id === id, [pt.x, pt.y, pt.id]);
+    expect(hit, '[전제] 누를 자리가 호스트').toBe(true);
+    await page.mouse.click(pt.x, pt.y);
+    const r = await page.evaluate((id) => ({ calls: window.__dsCalls, hostSel: document.getElementById(id).classList.contains('selected') }), pt.id);
+    console.log(`[${key}]`, JSON.stringify(r));
+    expect(r, `★${key} click 안 deselectAll 수 · 호스트 고름`).toEqual({ calls: inject === 'none' ? 0 : 1, hostSel: true });
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
