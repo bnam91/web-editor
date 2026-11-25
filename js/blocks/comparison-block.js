@@ -715,7 +715,7 @@ function _editableRow(el, block, colIdx, rowIdx) {
     else placeCaretAtClickPoint(el, e);
   });
   el.addEventListener('blur', () => {
-    const _cmpBefore = block.dataset.cols;   // 3회차 ④ — 값이 안 바뀌면 되돌리기·저장 안 쌓음
+    const _cmpBefore = JSON.stringify(getComparisonCols(block.dataset));   // 3회차 ④ — 값이 안 바뀌면 되돌리기·저장 안 쌓음(정규화한 값끼리 — 저장 글자는 정규화로 순서·기본값이 달라질 수 있다)
     el.setAttribute('contenteditable', 'false');
     /* ★★1020t1a-⑤ ★이 줄은 ★«여기» 여야 한다 — ★`window.pushHistory()` ★«앞»이다. ⛔뒤로 옮기지 마라.
        ★까닭(실측): `js/history.js:170` `_captureSelection` 이 ★`canvas.querySelector('.editing')` 이
@@ -746,7 +746,7 @@ function _editableRow(el, block, colIdx, rowIdx) {
       setComparisonCols(block, cols);
     }
     if (el.classList.contains('cmp-img-txt') && block._cmpCapOpen) { block._cmpCapOpen = null; if (mdlReadText(el) === '') { try { renderComparison(block); } catch (_) {} } }   // M5 — 비운 채 나가면 띠를 걷는다(옛 그림)
-    if (block.dataset.cols !== _cmpBefore) {
+    if (JSON.stringify(getComparisonCols(block.dataset)) !== _cmpBefore) {
       if (el.classList.contains('cmp-img-txt') && !cmpCapShown(getComparisonCols(block.dataset)[colIdx]?.rows?.[rowIdx])) { try { renderComparison(block); } catch (_) {} }   // 3회차 — 비운 아래 글의 띠를 걷는다(데이터와 화면 같게)
       window.pushHistory?.(); window.scheduleAutoSave?.();
     }
