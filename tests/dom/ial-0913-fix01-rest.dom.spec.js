@@ -1,0 +1,81 @@
+/* ial-0913-fix01-rest.dom.spec.js — 0.9.13 192행 IAL-0913-FIX-01 남은 칸(태양 워커 261126) · 근거 = handoff/IAL-RUNS/r1/notes.md
+ *   같은 섹션 안 S5-2·S1-5·S3-4 는 ial-0913b I4·I5·I6 이 잰다. 여기는 1회차 손짓 «그대로»의 빈칸:
+ *   X1 (S5-2 원장면) 떠 있는 R 이 «섹션 02» · 프레임 F 가 «섹션 01» — R 을 F 위에 놓음 → F 자식 · IAL 유지 · 놓은 자리 그대로 · 레이어 = 섹션 01 아래 · ⌘Z 한 번
+ *   X2 (S1-5 [짐작] «그룹이 F 보다 넓어서») F 보다 넓은 떠 있는 그룹을 F 위에 놓음 → F 자식 · IAL 유지 */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+const mid = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+const rectOf = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }, id);
+async function drag(page, [ax, ay], [bx, by]) {
+  await page.mouse.move(ax, ay); await page.mouse.down();
+  await page.mouse.move((ax + bx) / 2, (ay + by) / 2, { steps: 8 }); await page.mouse.move(bx, by, { steps: 8 });
+  await page.mouse.up(); await raf(page);
+}
+
+test('X1 (S5-2) 섹션 02 의 떠 있는 R 을 섹션 01 프레임 F 위에 놓음 → F 자식 · IAL 유지 · 자리 그대로 · 레이어 섹션 01 아래 · ⌘Z 한 번', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const s1 = await window.addSection(); s1.id = 's1'; const s2 = await window.addSection(); s2.id = 's2';
+    window.applyZoom?.(50);
+    window.deselectAll(); window.selectSection(s1); window.addFrameBlock();
+    const f = [...s1.querySelectorAll('.frame-block:not([data-text-frame])')].find((x) => !x.dataset.group); f.id = 'fF';
+    window.deselectAll(); window.selectSection(s2);
+    const before = new Set(s2.querySelectorAll('.shape-block')); window.addShapeBlock('rectangle');
+    const r = [...s2.querySelectorAll('.shape-block')].find((x) => !before.has(x)); r.id = 'rR';
+    window.OverlayFloat.enterFloat(window.OverlayFloat.posElOf(r));
+    window.deselectAll(); window.clearHistory?.(); window.buildLayerPanel();
+  });
+  await waitZoomSettled(page, 50);
+  const pre = await page.evaluate(() => ({ f: document.getElementById('fF').closest('.section-block').id, r: window.OverlayFloat.posElOf(document.getElementById('rR')).parentElement.id }));
+  expect(pre, '[전제] F 는 섹션 01 · R 은 섹션 02 직속 떠 있음').toEqual({ f: 's1', r: 's2' });
+  const r0 = await rectOf(page, 'rR'), a = await mid(page, 'rR'), b = await mid(page, 'fF');
+  await page.mouse.move(a[0], a[1]); await page.mouse.down();
+  await page.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { steps: 8 }); await page.mouse.move(b[0], b[1], { steps: 8 });
+  const rUp = await rectOf(page, 'rR'); await page.mouse.up(); await raf(page);   // 프레임 안 탄성으로 커서를 덜 따라갈 수 있다 ⇒ «놓기 직전 화면 자리»와 견준다(I5 와 같음)
+  const r1 = await rectOf(page, 'rR');
+  const got = await page.evaluate(() => {
+    const r = document.getElementById('rR'), w = window.OverlayFloat.posElOf(r);
+    const row = [...document.querySelectorAll('#layer-panel-body *')].find((i) => i._dragTarget === w || i._dragTarget === r);   // r._layerItem 은 흐름 때 옛 줄일 수 있다
+    return { parent: w.parentElement.id, overlay: w.dataset.overlayBlock ?? null, layerSec: row?.closest?.('.layer-section')?.dataset.secId ?? null };
+  });
+  const want = rUp;
+  console.log('[X1 실측]', JSON.stringify({ r0, rUp, r1, got }));
+  expect(got, '★F 자식 · 떠 있음 · 레이어 줄 = 섹션 01 아래').toEqual({ parent: 'fF', overlay: 'true', layerSec: 's1' });
+  expect([Math.abs(r1[0] - want[0]) <= 2, Math.abs(r1[1] - want[1]) <= 2, r1[2], r1[3]], `★놓은 자리 그대로(${want}) · 크기 그대로`).toEqual([true, true, r0[2], r0[3]]);
+  await page.evaluate(() => window.undo()); await raf(page);
+  expect(await page.evaluate(() => window.OverlayFloat.posElOf(document.getElementById('rR')).parentElement.id), '★⌘Z 한 번 = 섹션 02 직속').toBe('s2');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('X2 (S1-5) F 보다 넓은 떠 있는 그룹을 F 위에 놓음 → F 자식 · IAL 유지', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const sec = await window.addSection(); sec.id = 'sG'; window.applyZoom?.(100);
+    const OF = window.OverlayFloat;
+    const addShape = (id) => { window.deselectAll(); window.selectSection(sec); const before = new Set(sec.querySelectorAll('.shape-block')); window.addShapeBlock('rectangle'); const b = [...sec.querySelectorAll('.shape-block')].find((x) => !before.has(x)); b.id = id; return b; };
+    const b = addShape('rB'), d = addShape('rD');
+    window.updateShapeBlock('rB', { width: 700, height: 60 });
+    [b, d].forEach((x) => OF.enterFloat(OF.posElOf(x)));
+    window.deselectAll(); [b, d].forEach((x) => x.classList.add('selected')); window.groupSelectedBlocks();
+    const g = b.closest('[data-group="true"]'); g.id = 'gG';
+    window.deselectAll(); window.selectSection(sec); window.addFrameBlock();
+    const f = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].find((x) => !x.dataset.group && !x.closest('[data-group]')); f.id = 'fF';
+    f.style.width = '400px'; f.style.height = '300px';
+    window.deselectAll(); window.clearHistory?.();
+  });
+  await waitZoomSettled(page, 100);
+  const w = await page.evaluate(() => [document.getElementById('gG').getBoundingClientRect().width, document.getElementById('fF').getBoundingClientRect().width, document.getElementById('gG').dataset.overlayBlock ?? null]);
+  expect([w[0] > w[1], w[2]], `[전제] 그룹(${w[0]}) 이 F(${w[1]}) 보다 넓음 · 떠 있는 그룹`).toEqual([true, 'true']);
+  const a = await mid(page, 'rD'), b = await mid(page, 'fF');
+  await page.mouse.click(a[0], a[1]); await raf(page);
+  await drag(page, a, b);
+  const got = await page.evaluate(() => { const g = document.getElementById('gG'); return { parent: g.parentElement.id, overlay: g.dataset.overlayBlock ?? null }; });
+  console.log('[X2 실측]', JSON.stringify(got));
+  expect(got, '★그룹 = F 자식 · 떠 있음').toEqual({ parent: 'fF', overlay: 'true' });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
