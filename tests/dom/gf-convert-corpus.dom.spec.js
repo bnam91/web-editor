@@ -221,8 +221,9 @@ test('C1 말뭉치 — 픽스처 · ifg 2×4(그대로/키 뺌) · 무작위 500
   const only = (process.env.GF_ONLY || '').split(',').filter(Boolean);   // 조사용 — 이름 몇 개만 돌리고 꼴을 쏟는다
   if (only.length) all = all.filter((m) => only.includes(m.name)).map((m) => ({ ...m, probe: true }));
   const res = [];
-  for (let i = 0; i < all.length; i += 40) {
-    const chunk = all.slice(i, i + 40);
+  const CHUNK = 40;   // 한 page.evaluate 에 실을 모델 수
+  for (let i = 0; i < all.length; i += CHUNK) {
+    const chunk = all.slice(i, i + CHUNK);
     const r = await page.evaluate(({ src, list }) => (0, eval)(src)(list), { src: RUN_SRC, list: chunk.map((m) => ({ opts: m.opts, ds: m.ds, probe: m.probe })) });
     r.forEach((x, j) => res.push({ ...chunk[j], ...x }));
   }
