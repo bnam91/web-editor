@@ -72,8 +72,8 @@ test('RG4 프레임 r10 → 켬 → 넷 30 → 패널 다시 열림 → 끔 = �
   const errs = await boot(page);
   /* 장면 고침(인텔 9bbfb64f2 · srv 632011616): 두 번째 블럭을 넣으면 넣기 래퍼가 늦게 골라 프레임 패널이 안 열렸다 → 블럭 하나 · «다시 열림» = 풀고 다시 고름 */
   await page.evaluate(() => { window.addFrameBlock(); const f = [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].pop(); f.id = 'rgF'; });
-  await page.waitForFunction(() => document.getElementById('rgF')?.classList.contains('selected'));
-  await page.evaluate(() => window.selectBlock('rgF'));
+  /* 이미 골라진 프레임에 selectBlock 을 또 부르면 패널이 프레임 패널로 안 열린다(srv ac5cbe23e 타임아웃) — RG1 처럼 한 번만 */
+  await page.evaluate(() => { window.deselectAll(); window.selectBlock('rgF'); });
   await page.waitForSelector('#ss-radius-num', { state: 'attached' });
   await set(page, 'ss-radius-num', 10); await click(page, 'ss-corners');
   for (const t of ['tl', 'tr', 'br', 'bl']) await set(page, `ss-radius-num-${t}`, 30);
