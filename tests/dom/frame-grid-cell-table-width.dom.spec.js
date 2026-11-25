@@ -61,7 +61,7 @@ test('T28a [대조] 칸 표 → 자유 프레임 F 복사 붙이기 = F 에 새�
   const P = await meas(page, pid);
   console.log('[T28a]', JSON.stringify({ R, S, P }));
   expect(S.w, '[전제] 칸 안 표가 F 에 넣은 표보다 좁다').toBeLessThan(R.w - 50);
-  expect(P.w, `붙인 표 폭 ${P.w} = 새 표 폭 ${R.w}`).toBeGreaterThanOrEqual(R.w - 2);
+  expect(P.w, `붙인 표 폭 ${P.w} = F 폭 ${P.hostW}(F 에 새로 넣은 표처럼 꽉)`).toBeGreaterThanOrEqual(P.hostW - 2);   // F 폭은 장면 뒤 배치로 몇 px 흔들린다 — 같은 순간의 F 폭과 견줌
   expect(errs).toEqual([]);
 });
 
@@ -75,7 +75,8 @@ test('T28b 칸 표를 끌어(HTML5 끌기 손) 자유 프레임 F 에 놓으면 
   const src = await addTableInto(page, cells[0]); await raf(page); const S = await meas(page, src);
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; }); await raf(page);
   const ev = await page.evaluate(async ({ src, F, ref }) => {
-    const t = document.getElementById(src); const unit = t;   // 칸 안 표 = 표 블럭 자체가 끌기 단위(앞 meas: unit = 표)
+    const t = document.getElementById(src); const unit = t;
+    const _sp = t.parentElement, _cs = getComputedStyle(_sp); const fillProbe = { parent: _sp.id || _sp.className, pCW: _sp.clientWidth, pPad: [_cs.paddingLeft, _cs.paddingRight], tOW: t.offsetWidth, tStyleW: t.style.width, tDisplay: getComputedStyle(t).display, tMargin: [getComputedStyle(t).marginLeft, getComputedStyle(t).marginRight] };   // 칸 안 표 = 표 블럭 자체가 끌기 단위(앞 meas: unit = 표)
     const dt = new DataTransfer();
     const fire = (el, type, x, y) => el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x, clientY: y }));
     const tb = t.getBoundingClientRect(); const okStart = fire(unit, 'dragstart', tb.left + 20, tb.top + 10);
@@ -85,13 +86,13 @@ test('T28b 칸 표를 끌어(HTML5 끌기 손) 자유 프레임 F 에 놓으면 
     const tgt = document.elementFromPoint(x, y) || inner;
     fire(tgt, 'dragenter', x, y); fire(tgt, 'dragover', x, y); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     fire(tgt, 'drop', x, y); fire(unit, 'dragend', x, y);
-    return { okStart, tgt: tgt.id || tgt.className?.toString().slice(0, 40), tgtFrame: tgt.closest('.frame-block')?.id };
+    return { fillProbe, okStart, tgt: tgt.id || tgt.className?.toString().slice(0, 40), tgtFrame: tgt.closest('.frame-block')?.id };
   }, { src, F, ref });
   await raf(page);
   const D = await meas(page, src);
   console.log('[T28b]', JSON.stringify({ ev, R, S, D }));
   expect(ev.tgtFrame, '[전제] 놓은 자리 = F').toBe(F);
   expect(D.host, '[전제] 끌어 놓은 표가 F 안').toBe(F);
-  expect(D.w, `끌어 놓은 표 폭 ${D.w} = 새 표 폭 ${R.w}(칸 폭 ${S.w} 아님)`).toBeGreaterThanOrEqual(R.w - 2);
+  expect(D.w, `끌어 놓은 표 폭 ${D.w} = F 폭 ${D.hostW}(칸 폭 ${S.w} 아님 · F 에 새로 넣은 표 ${R.w})`).toBeGreaterThanOrEqual(D.hostW - 2);
   expect(errs).toEqual([]);
 });
