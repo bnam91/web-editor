@@ -102,6 +102,25 @@ test('L3 [데이터] 저장본에 새 부모 · ⌘Z 한 번 = 원래 부모·�
   expect(await page.evaluate(() => window.serializeProject()), '★저장본 바이트 = 넣기 전').toBe(before);
 });
 
+/* 실앱(efcaa3017 · 43.8.6)에서 잡음: 넣기 몸은 push-before 라 «넣은 뒤» 상태가 기록에 없다 → 다음 레이어 빼기(push-after)가 제 뒤 상태만 찍어
+   ⌘Z 한 번이 넣기·빼기 둘을 한꺼번에 되돌렸다(가운데 «P 안» 단계 사라짐). */
+test('L3b ⌘Z 단계 — 넣기 → 빼기 → ⌘Z = P 안 · 다시 ⌘Z = 원래 자리', async ({ page }) => {
+  await setup(page); await mark(page);
+  const w0 = await where(page, 'TF');
+  await page.locator(L('row-TF')).dragTo(page.locator(L('head-P')), { targetPosition: await mid(page, 'head-P') });
+  await expect.poll(async () => (await where(page, 'TF')).parent).toBe('P');
+  await page.evaluate(() => document.querySelectorAll('#layer-panel-body .collapsed').forEach((el) => el.classList.remove('collapsed')));   // 다시 그린 패널은 접혀 있다
+  await mark(page);
+  await page.locator(L('row-TF')).dragTo(page.locator(L('row-gEnd')), { targetPosition: { x: 20, y: 2 } });
+  await expect.poll(async () => (await where(page, 'TF')).parent, '[전제] 빼기').toBe('inA');
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => (await where(page, 'TF')).parent, '★⌘Z 한 번 = 빼기만 되돌림(P 안)').toBe('P');
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => (await where(page, 'TF')).parent, '★⌘Z 두 번 = 넣기 전').toBe(w0.parent);
+  expect((await where(page, 'TF')).idx).toBe(w0.idx);
+});
+
 /* 내보내기는 흐름 프레임을 펴고(노드 없음) 자유 프레임만 frame 노드로 낸다(export-figma-json.js _section · 실측 탐침) ⇒ 계층은 자유 프레임 P 로 잰다 */
 test('L4 Figma JSON 계층 — 자유 프레임 P 노드 아래 T · 넣기 전엔 없음', async ({ page }) => {
   await setup(page); await mark(page);
