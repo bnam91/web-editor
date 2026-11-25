@@ -60,13 +60,15 @@ test('P1 붙여넣기 사본 = 지나감 표식 0(직후·두 프레임 뒤) · 
 test('P2 PNG 내보내기 클론 = 지나감 표식·gd-has-sel·고름(selected·multi-selected) 0', async ({ page }) => {
   const { errs } = await scene(page);
   const r = await page.evaluate(async ({ HOV }) => {
+    const srcSel = document.querySelectorAll('#canvas .section-block .selected, #canvas .section-block.selected').length;   // 전제: 원본에 고름이 «있다» — 없으면 아래 selected 0 지킴 줄이 헛돈다
     const seen = []; const oA = Node.prototype.appendChild;
     Node.prototype.appendChild = function (n) { if (this === document.body && n && n.classList && n.classList.contains('section-block')) seen.push(n.outerHTML); return oA.call(this, n); };
     let err = null;   // 하네스엔 그림 읽기가 실패할 수 있다(Event) — 클론은 그 전에 body 에 붙으므로 잡은 클론으로 잰다
     try { await window.exportSection(document.querySelector('#canvas .section-block'), 'png', 860, { returnDataUrl: true }); } catch (e) { err = String(e && e.type || e); } finally { Node.prototype.appendChild = oA; }
     const names = [...HOV, 'gd-has-sel', 'selected', 'multi-selected'];   // 붙여넣기에선 남기는 고름 둘도 PNG 클론에선 벗겨져야(고름 표시가 그림에 나오면 안 됨 · 지디 261125)
-    return { clones: seen.length, err, leak: seen.flatMap((h) => names.filter((c) => new RegExp(`class="[^"]*\\b${c}\\b`).test(h))) };
+    return { srcSel, clones: seen.length, err, leak: seen.flatMap((h) => names.filter((c) => new RegExp(`class="[^"]*\\b${c}\\b`).test(h))) };
   }, { HOV });
+  expect(r.srcSel, '[전제] 원본 섹션에 selected 가 있다(지킴 줄이 헛돌지 않게)').toBeGreaterThan(0);
   expect(r.clones, '[전제] 클론을 잡았다').toBeGreaterThan(0);
   expect(r.leak, 'PNG 클론 = 지나감 표식·gd-has-sel 0').toEqual([]);
   expect(errs).toEqual([]);
