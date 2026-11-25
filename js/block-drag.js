@@ -3272,8 +3272,8 @@ function _bindFrameFlowDrop(ss) {
         }, 0);
         if (nextY > 0) nextY += 16;
         blocks.forEach(block => {
+          inner.appendChild(block);   // ★28 — 붙인 «뒤» 잰다(makeAbsolute 가 offsetWidth 를 px 로 굳힘). 앞에서 재면 옛 칸 row 안 폭이 박혔다(실앱: 칸 358 → F 안 표 358px) · 단일 블럭 갈래와 같은 차례
           makeAbsolute(block, 0, nextY);
-          inner.appendChild(block);
           nextY += (block.offsetHeight || 60) + 16;
         });
         // ★365 — 옮긴 것이 없거나 명부 밖 알맹이가 남았으면 row 를 지우지 않는다(제자리). 지우면 저장본에서도 사라진다.
