@@ -104,7 +104,7 @@ for (const kind of Object.keys(KINDS)) {
       document.getElementById('__xclone')?.remove();
       const clone = await ex.prepareCloneForCapture(sec, 860, true);
       ex.renderComponentsInClone?.(clone);
-      clone.id = '__xclone'; clone.style.top = '0px'; clone.style.left = '0px'; clone.style.background = '#ffffff'; clone.style.zIndex = '2147483647';   // 왼 패널(≈240px)이 고정 복제본 위에 그려져 화면 찍기가 그 띠를 패널로 읽던 것(탐침: 복제 DOM 화면 x 136.5 · 픽셀 240)
+      clone.id = '__xclone'; clone.style.top = '0px'; clone.style.left = '0px'; clone.style.background = '#ffffff'; clone.style.zIndex = '2147483647'; const cf = clone.querySelector('[data-overlay-block="true"]'); if (cf) cf.style.filter = 'none';   // 자리만 잰다 — 목업 drop-shadow(0 20px 60px)는 화면을 숨기면 그림자 꼴도 바뀌어 갈린 상자를 ≈56px 넓힘(복제본만 · 모델 무변)   // 왼 패널(≈240px)이 고정 복제본 위에 그려져 화면 찍기가 그 띠를 패널로 읽던 것(탐침: 복제 DOM 화면 x 136.5 · 픽셀 240)
       return { ox: +b.dataset.offsetX, oy: +b.dataset.offsetY, inX: (sr.left - br.left) / k, inY: (sr.top - br.top) / k };
     }, [ids.sec, ids.id]);
     expect([m.ox, m.oy], '[전제] 패널 X/Y 가 모델에 닿았다').toEqual([120, 80]);
