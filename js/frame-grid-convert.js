@@ -8,7 +8,7 @@
  *   ② DOM 판 — 짓기(옛 블럭 → 호스트)·읽기(호스트 → plan). 줄 꼴은 «옛 렌더러가 그 줄에 박은 인라인 스타일»을 그대로 옮긴다
  *      (역할 기본값 표를 여기 다시 적지 않는다 = 렌더러 한 곳). 되돌림용으로 옛 줄 JSON·옮긴 스타일을 블럭 표식에 남긴다.
  * ★거절(조용한 근사 금지 · PLAN ⑤-4 ②) — 매핑 표에 아직 없는 것은 바꾸지 않고 이유를 돌려준다.
- *   graph 줄 = 거절 고정(D8 · ⑦-4) · divider 줄 = 샤샤 2키(lineWidthPct·lineAlign) 뒤까지 거절(⑦-3) · 나머지는 다음 조각에서 하나씩 연다. */
+ *   graph 줄 = 거절 고정(D8 · ⑦-4) · divider 줄 ⇄ 칸 안 divider-block(⑦-3 · 샤샤 10 키 lineWidthPct·lineAlign · 굵기 40) · 나머지는 다음 조각에서 하나씩 연다. */
 (function (root) {
   'use strict';
   const TEXT_ROLES = ['label', 'h1', 'h2', 'h3', 'body', 'caption'];
@@ -35,13 +35,16 @@
     const t = (l && l.type) || 'body';
     if (t === 'graph') return '막대 그래프 줄(graph-block 과 모양이 달라 바꾸지 않아요)';
     if (Array.isArray(l.cols)) return '나란히 두 칸 줄(중첩 그리드 · 다음 조각)';   // 중첩 줄 = 제 cols 를 품은 줄(이름 토큰은 grid-block 정본 상수 · S1)
-    if (t === 'divider') return '구분선 줄(구분선 블럭 %너비·정렬 키가 들어온 뒤)';
     if (t === 'image') return '이미지 줄(다음 조각)';
-    if (t === 'gap') return null;
+    if (t === 'gap' || t === 'divider') return null;
     if (!TEXT_ROLES.includes(t)) return `모르는 줄 종류 «${t}»`;
     if (typeof l.bg === 'string' && l.bg.trim()) return '배지 줄(배경 칩 · 다음 조각)';
     return null;
   }
+
+  /* 구분선 블럭 dataset(applyDividerStyle 이 읽는 키 전부) · 옛 줄 필드로 가는 넷 — 나머지 키가 지을 때와 다르면 옛 줄에 꼴이 없다(거절). */
+  const DVD_KEYS = ['lineColor', 'lineStyle', 'lineWeight', 'padV', 'padH', 'lineDir', 'lineLength', 'lineWidth', 'lineWidthPct', 'lineAlign', 'tickGap', 'tickHeight', 'markerPos', 'markerColor', 'markerSize'];
+  const DVD_MAP = { lineWeight: 'height', lineColor: 'color', lineWidthPct: 'widthPct', lineAlign: 'align' };
 
   /** 옛 모델 → 계획. model = getGridModel(block) · ds = block.dataset(평범한 객체로 줘도 됨) · ctx = { childCount }.
    *  반환 { why: [거절 이유…], plan|null }. why 가 비어야 plan 이 있다. */
@@ -108,9 +111,22 @@
       (k.kids || []).forEach((d, i) => {
         const w = `${at} 블럭 ${i + 1}`;
         if (d.kind === 'frame') return why.push(`${w}: 칸 안 프레임(깊이 3 · 옛 그리드에 없음)`);
-        if (d.kind !== 'text' && d.kind !== 'gap') return why.push(`${w}: 옛 줄로 못 옮기는 블럭 «${d.name || '?'}»`);
+        if (d.kind !== 'text' && d.kind !== 'gap' && d.kind !== 'divider') return why.push(`${w}: 옛 줄로 못 옮기는 블럭 «${d.name || '?'}»`);
         const old = d.gfLine ? parse(d.gfLine, null) : null;
         if (d.kind === 'gap') return lines.push(old && d.css === d.gfCss ? old : { type: 'gap', height: Math.max(0, Math.round(num(d.height) || 0)) });
+        if (d.kind === 'divider') {   // 지을 때 찍은 dataset(gfDvd)과 같은 키는 옛 줄 값 그대로 — 바뀐 넷만 옛 필드로
+          if (!old) return why.push(`${w}: 표식 없는 구분선 블럭(변환 뒤 새로 넣음 · 다음 조각)`);
+          if (d.css !== d.gfCss) return why.push(`${w}: 꼴을 바꾼 줄(구분선 위 여백 · 옛 줄 키로 못 적음)`);
+          const s = parse(d.gfDvd, {}), v = d.dvd || {}, same = (q) => (v[q] ?? '') === (s[q] ?? '');
+          const odd = DVD_KEYS.filter((q) => !DVD_MAP[q] && !same(q));
+          if (odd.length) return why.push(`${w}: 옛 줄에 없는 구분선 꼴(${odd.join('·')})`);
+          const l = { ...old };
+          if (!same('lineWeight')) l.height = +v.lineWeight;
+          if (!same('lineColor')) l.color = v.lineColor;
+          if (!same('lineWidthPct')) { if (num(v.lineWidthPct) != null && +v.lineWidthPct < 100) l.widthPct = +v.lineWidthPct; else delete l.widthPct; }
+          if (!same('lineAlign')) l.align = v.lineAlign || 'center';   // 키 없음 = 가운데(applyDividerStyle)
+          return lines.push(l);
+        }
         if (!old) return why.push(`${w}: 표식 없는 글 블럭(변환 뒤 새로 넣음 · 다음 조각)`);
         if (d.css !== d.gfCss) return why.push(`${w}: 꼴을 바꾼 줄(옛 줄 키로 못 적음)`);
         if (d.html === d.gfHtml) return lines.push(old);
@@ -193,6 +209,22 @@
         fc.appendChild(gb);
         return;
       }
+      if (line.type === 'divider') {   // 옛 렌더가 그린 div(배경·높이·%폭·좌우 auto) → 선(hr) · 위아래 숨 margin-block 8 = padV 8 · 위 여백은 «계산값 − 8»
+        const { block: dv } = root.makeDividerBlock(), es = el.style, d = dv.dataset;
+        Object.assign(d, { lineColor: es.backgroundColor || 'transparent', lineStyle: 'solid', lineWeight: String(parseFloat(es.height) || 1), padV: '8', padH: '0' });
+        if (/%$/.test(es.width) && parseFloat(es.width) < 100) {
+          d.lineWidthPct = String(parseFloat(es.width));
+          if (es.marginLeft !== 'auto') d.lineAlign = 'left'; else if (es.marginRight !== 'auto') d.lineAlign = 'right';   // 옛: 가운데 = 좌우 auto · 오른 = 왼만 auto · 왼 = 둘 다 없음
+        }
+        root.applyDividerStyle(dv);
+        dv.style.marginTop = es.marginTop === 'auto' ? 'auto' : `${(parseFloat(getComputedStyle(el).marginTop) || 0) - 8}px`;
+        if (dv.style.marginTop === '0px') dv.style.marginTop = '';
+        dv.dataset.gfLine = JSON.stringify(line);
+        dv.dataset.gfDvd = JSON.stringify(Object.fromEntries(DVD_KEYS.filter((q) => d[q] !== undefined).map((q) => [q, d[q]])));
+        dv.dataset.gfCss = dv.style.marginTop;
+        fc.appendChild(dv);
+        return;
+      }
       const { block: tb } = root.makeTextBlock(line.type || 'body');
       const ce = tb.querySelector('[class^="tb-"]');
       ce.innerHTML = el.innerHTML;
@@ -257,6 +289,8 @@
       return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, gfHtml: tb.dataset.gfHtml, css: ce.style.cssText, html: ce.innerHTML, text: ce.textContent, plain: t.innerHTML === ce.innerHTML };
     }
     if (e.classList.contains('gap-block')) return { kind: 'gap', gfLine: e.dataset.gfLine, gfCss: e.dataset.gfCss, css: e.style.cssText, height: parseFloat(e.style.height) || 0 };
+    if (e.classList.contains('divider-block')) return { kind: 'divider', gfLine: e.dataset.gfLine, gfDvd: e.dataset.gfDvd, css: e.style.marginTop, gfCss: e.dataset.gfCss,
+      dvd: Object.fromEntries(DVD_KEYS.filter((q) => e.dataset[q] !== undefined).map((q) => [q, e.dataset[q]])) };
     if (e.classList.contains('frame-block')) return { kind: 'frame' };
     return { kind: 'other', name: e.classList[0] || e.tagName.toLowerCase() };
   }
