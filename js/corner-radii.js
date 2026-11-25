@@ -50,7 +50,7 @@ export function readStyleCorners(el) {
 /** 인라인 style 쓰기 — 배열 = 네 값 · null = 한 값(single px) 짧은 꼴로 */
 export function writeStyleCorners(el, arr, single) {
   if (arr && uniformCorners(arr) == null) _LONG.forEach((p, i) => { el.style[p] = `${arr[i]}px`; });
-  else if (readStyleCorners(el)) el.style.borderRadius = `${arr ? arr[0] : single}px`;   // 넷이 같아짐/끔 = 짧은 한 값으로 · 이미 한 값이면 손 0(인라인이 없던 블럭에 새로 안 씀)
+  else if (readStyleCorners(el)) el.style.borderRadius = `${arr ? arr[0] : foldCorners(readStyleCorners(el))}px`;   // 넷 같아짐 = 그 값 · 끔 = max(리뷰 ❹ · 왼위로 접지 않음)   // 넷이 같아짐/끔 = 짧은 한 값으로 · 이미 한 값이면 손 0(인라인이 없던 블럭에 새로 안 씀)
 }
 
 if (typeof window !== 'undefined') {

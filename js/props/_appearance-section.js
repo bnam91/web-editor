@@ -56,7 +56,7 @@ export function appearanceSectionHTML({ prefix, op = null, radius: r = null }) {
       <div class="ui-appearance" data-part="appearance">
         <div class="ui-s2-main prop-row">
           ${op ? _appCell({ label: 'Opacity', field: 'appearance-opacity', id: `${prefix}-opacity`, icon: APP_OP_ICON, value: op.value, min: 0, max: 100, mixed: op.mixed, unit: '%' }) : ''}${r ? `
-          ${_appCell({ label: 'Corner radius', field: 'appearance-radius', id: r.numberId, icon: APP_RADIUS_ICON, value: one.value, min: r.min ?? 0, max: r.max, mixed: one.mixed })}
+          ${_appCell({ label: 'Corner radius', field: 'appearance-radius', id: r.numberId, icon: APP_RADIUS_ICON, value: one.value, min: r.min ?? 0, max: r.max, mixed: one.mixed }).replace(`id="${r.numberId}" `, live ? `id="${r.numberId}" data-single="${r.mixed ? '' : r.value ?? ''}" ` : `id="${r.numberId}" `)}
           ${btn}` : ''}
         </div>${rows}
       </div>`;
@@ -116,15 +116,27 @@ function _appWireCorners(r) {
     }
   };
   const done = r.commit || (() => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
-  let preOn = parseInt(one.value);   // 켤 때 한 값 — 끌 때 접는 값이 이와 같으면 한 값 키를 «안» 쓴다(규칙① 켬→끔 바이트 그대로 · 한 값 키가 없던 블럭 포함)
+  /* 켬 상태 = 패널이 든다(그릴 때 단추 aria-pressed) — style 블럭은 넷 같으면 읽기가 null 이라 «읽기»로 못 가른다(리뷰 ❸) */
+  let on = btn?.getAttribute('aria-pressed') === 'true';
+  /* 한 값 키 = 그릴 때 블럭 값(data-single) · 한 값 칸 편집마다 따라감 — 끌 때 이것과 비교(켤 때 값 아님 · 리뷰 ❹) */
+  const single = () => parseFloat(one.dataset.single);
+  const seed = () => { const v = parseInt(one.value); const s = Number.isFinite(v) ? v : single(); return [s, s, s, s].map((x) => (Number.isFinite(x) ? x : 0)); };
   /* 한 값 칸 — 꺼짐 = 옛 길 그대로 · 켬 = 넷 다 그 값(한 값 키도 같이) */
-  _appWireNum(r.numberId, { ...r, apply: (v) => { r.apply(v); const a = C.read(); if (a) { C.apply([v, v, v, v]); show([v, v, v, v]); } } });
+  _appWireNum(r.numberId, { ...r, apply: (v) => { r.apply(v); one.dataset.single = String(v); if (on) { C.apply([v, v, v, v]); show([v, v, v, v]); } } });
+  /* 모서리 칸 — 바탕 = 지금 네 값(Mixed 칸은 null = 자식마다 제 값) · 없으면 지금 한 값 넷(0 아님 · 리뷰 ❸) */
   _CORNER_CELLS.forEach(([t, , k]) => _appWireNum(`${r.numberId}-${t}`, { min, max: r.max, commit: r.commit,
-    apply: (v) => { const a = (C.read() || [0, 0, 0, 0]).slice(); a[k] = v; C.apply(a); show(a); } }));
+    apply: (v) => { const a = (C.read() || seed()).slice(); a[k] = v; C.apply(a); show(C.read() || a); } }));
   btn?.addEventListener('click', () => {
-    const a = C.read();
-    if (a) { const m = foldCorners(a); C.apply(null); if (m !== preOn) r.apply(m); one.value = m; one.removeAttribute('placeholder'); delete one.dataset.empty; show(null); }
-    else { const v = parseInt(one.value) || 0; preOn = v; C.apply([v, v, v, v]); show([v, v, v, v]); }
+    if (on) {
+      const a = C.read() || seed(), m = foldCorners(a);   // 접기 = 늘 max(FigCraft radius_of)
+      C.apply(null);
+      if (m !== single()) { r.apply(m); one.dataset.single = String(m); }   // 한 값 키와 같으면 안 씀(규칙① 바이트 그대로)
+      one.value = m; one.removeAttribute('placeholder'); delete one.dataset.empty; on = false; show(null);
+    } else {
+      /* Mixed(여럿 값 다름)에서 켜면 자식마다 제 값으로 시작(null = 제 값 · 리뷰 ❺) · 아니면 지금 한 값 넷 */
+      if (one.dataset.empty === 'invalid') C.apply([null, null, null, null]); else C.apply(seed());   // Mixed 표식(placeholder Mixed · data-empty=invalid)
+      on = true; show(C.read() || seed());
+    }
     done();
   });
 }

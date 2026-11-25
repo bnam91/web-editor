@@ -1873,7 +1873,8 @@ function rebindAll(opts = {}) {
       if (active) syncFrameBgVars(ss);
     }
     // 코너 반경 복원
-    if (ss.dataset.radius) ss.style.borderRadius = ss.dataset.radius + 'px';
+    { const _c4 = window.cornerRadii?.readCorners(ss.dataset, 'radius', ss.dataset.radius);   // 모서리 따로(7-3 · 리뷰 ❶) — 켰으면 네 값 · 아니면 옛 한 값
+      if (_c4) ss.style.borderRadius = window.cornerRadii.cornersCss(_c4); else if (ss.dataset.radius) ss.style.borderRadius = ss.dataset.radius + 'px'; }
     // explicit height 복원 — justify-content 정렬 작동을 위해 필요
     // dataset.height 없으면 minHeight 폴백 (레거시 요소 대응)
     // ★0919 QA: ⌘G(wrapSelectedBlocksInFrame)가 style 높이만 쓰고 makeFrameBlock 기본값 dataset.height='520' 을

@@ -79,6 +79,7 @@ export function unbindLabelItem(item, spec) {
   if (!item) return;
   const st = shapeStyle(spec);
   item.style.backgroundColor = st.bg; item.style.color = st.color; item.style.borderRadius = st.radius;
+  globalThis.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 한 값 박음 = 모서리 따로 끔(7-3 · 리뷰 ❻)
   item.style.clipPath = st.clip === 'none' ? '' : st.clip; item.style.border = st.border === 'none' ? '' : st.border;
   delete item.dataset.labelShape;
 }
