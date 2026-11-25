@@ -645,15 +645,22 @@ function _dropHostAt(posEl, sec, x, y) {
   }
   return sec;
 }
-function _rehost(posEl, host) {
+function _rehost(posEl, host, before) {
   const old = floatHostOf(posEl) || posEl.parentElement;
-  if (!host || host === old) return false;
+  if (!host || (host === old && before === undefined)) return false;
   const z = _zoom(), o = old.getBoundingClientRect(), n = host.getBoundingClientRect();
   const x = (parseFloat(posEl.style.left) || 0) + (o.left - n.left) / z + (old.clientLeft || 0) - (host.clientLeft || 0);
   const y = (parseFloat(posEl.style.top) || 0) + (o.top - n.top) / z + (old.clientTop || 0) - (host.clientTop || 0);
-  host.appendChild(posEl);
+  if (before && before !== posEl && before.parentElement === host) host.insertBefore(posEl, before);
+  else host.appendChild(posEl);
   _applyOverlayPos(posEl, x, y);
   return true;
+}
+/* ★IAL-03 ①(188행 · 새는 길 = 레이어 패널 끌기) — 떠 있는 것을 레이어 섹션 목록에 놓으면 흐름(.section-inner)에 넣지 않는다:
+   섹션 직속 떠 있는 채 · 화면 자리 그대로 · before(섹션 직속 형제) 앞 = 그 뒤에 그려짐 · null = 맨 앞. */
+export function placeFloatInSection(posEl, sec, before = null) {
+  if (!isFloat(posEl) || !sec) return false;
+  return _rehost(posEl, sec, before);
 }
 
 export function bindFloatMoveDrag(posEl) {
