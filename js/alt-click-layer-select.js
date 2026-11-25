@@ -344,6 +344,19 @@
     _selectTarget(target, e);
   }, true);
 
+  /* 0.9.13 128행(현빈 261126 판정 ⓪) — 형광펜은 글자 «밑»이라 맨클릭은 위 블럭을 고른다 ⇒ 밑에 형광펜이 깔린 자리를 맨클릭하면
+     세션당 한 번만 ⌥ 안내(기존 showToast 한 벌 · 새 꼴 0). */
+  const _HINT_KEY = 'goditor.altDrillHint';
+  document.addEventListener('click', function (e) {
+    if (e.altKey || e.button !== 0 || e._altLayerSelect) return;
+    try { if (sessionStorage.getItem(_HINT_KEY)) return; } catch (_) { return; }
+    const stack = _collectStack(e.clientX, e.clientY);
+    const hi = stack.findIndex(b => b.matches('.sticker-block[data-shape="highlight"], .sticker-block[data-shape="highlightB"]'));
+    if (hi <= 0) return;   // 형광펜이 없거나 맨 위(그럼 그냥 골라진다)
+    try { sessionStorage.setItem(_HINT_KEY, '1'); } catch (_) {}
+    window.showToast?.('⌥ 누른 채 클릭하면 밑에 있는 것을 고릅니다');
+  }, true);
+
   // 디버그용 노출
   window._altLayerSelect = {
     collectStack: _collectStack,
