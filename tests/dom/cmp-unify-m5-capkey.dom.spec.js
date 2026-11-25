@@ -206,7 +206,9 @@ test('K14 그림→글(칸 그림 빼기)→그림 — 글 칸으로 바꿀 때 
   await pickCell(page, 2, 0);
   await page.evaluate(() => window.cmpCellsSetImage(document.getElementById(window.__bid), false));
   await expect.poll(() => r10(page, 2, 0)).toMatchObject({ type: 'text', text: 'NEW', cap: null, imgSrc: true });
-  await pickCell(page, 2, 0);
+  const { clickCell } = require('./_cmpu-harness.js');
+  await pickCell(page, 2, 0); await clickCell(page, 2, 1, ['Shift']);   // 둘 이상 = 빈 그림 칸으로(한 칸이면 파일 고르기 창)
+  await page.waitForFunction(() => (window.cmpGetSelCells?.(document.getElementById(window.__bid)) || []).length === 2, null, { timeout: 3000 });
   await page.evaluate(() => window.cmpCellsSetImage(document.getElementById(window.__bid), true));
   await expect.poll(() => r10(page, 2, 0)).toMatchObject({ type: 'image', text: 'NEW', cap: null });
   expect(await capOf(page, 2, 0)).toEqual({ band: null, pad: false });
@@ -214,8 +216,8 @@ test('K14 그림→글(칸 그림 빼기)→그림 — 글 칸으로 바꿀 때 
 
 test('K15 띠 열고 손 안 대고 나감 = 되돌리기 칸 안 쌓임', async ({ page }) => {
   await setup(page, { cols: FIX });
-  const tip0 = await page.evaluate(() => window.getHistoryTip());
   await openCap(page, 1, 0);
+  const tip0 = await page.evaluate(() => window.getHistoryTip());   // ④ 는 blur 자리 — 여는 손(고르기·띠 열기)과 가른다
   await page.evaluate(() => document.activeElement.blur());
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const tip1 = await page.evaluate(() => window.getHistoryTip());

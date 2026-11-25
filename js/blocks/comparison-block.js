@@ -746,7 +746,10 @@ function _editableRow(el, block, colIdx, rowIdx) {
       setComparisonCols(block, cols);
     }
     if (el.classList.contains('cmp-img-txt') && block._cmpCapOpen) { block._cmpCapOpen = null; if (mdlReadText(el) === '') { try { renderComparison(block); } catch (_) {} } }   // M5 — 비운 채 나가면 띠를 걷는다(옛 그림)
-    if (block.dataset.cols !== _cmpBefore) { window.pushHistory?.(); window.scheduleAutoSave?.(); }
+    if (block.dataset.cols !== _cmpBefore) {
+      if (el.classList.contains('cmp-img-txt') && !cmpCapShown(getComparisonCols(block.dataset)[colIdx]?.rows?.[rowIdx])) { try { renderComparison(block); } catch (_) {} }   // 3회차 — 비운 아래 글의 띠를 걷는다(데이터와 화면 같게)
+      window.pushHistory?.(); window.scheduleAutoSave?.();
+    }
     if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
   });
 }
@@ -878,7 +881,7 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
     }
     const bad = _cmpKeep(CMP_ROW_KEEP, raw, row);   // 보존 명부(행) — D3: imgX/imgY/imgScale. D2·D4 가 더한다.
     if (bad) return { ok: false, msg: `${bad} invalid` };
-    if (type === 'image' && raw.cap === undefined && text.trim() !== '') row.cap = 1;   // 3회차 ⑤ — 바깥(API·생성)이 «새로 쓰는» 그림+글 = 보이는 아래 글 · 옛 문서 읽기(normalizeRow)는 안 붙임
+    if (type === 'image' && raw.cap === undefined && text.trim() !== '') { row.cap = 1; Object.defineProperty(row, '_autoCap', { value: true }); }   // 3회차 ⑤ — 바깥(API·생성)이 «새로 쓰는» 그림+글 = 보이는 아래 글 · 옛 문서 읽기(normalizeRow)는 안 붙임 · 표식은 안 직렬화(열거 0)
     if (type === 'text' && row.lines) cmpRowSetLines(row, row.lines);   // ★D2 — text = 줄 글자 거울
     return { ok: true, row };
   };
@@ -1104,7 +1107,17 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
     block.dataset[k] = v;
   }
   // cols 변경분
-  if (draftCols) block.dataset.cols = JSON.stringify(draftCols);
+  if (draftCols) {
+    /* 3회차 ⑤ 갈림 — 읽은 cols 를 통째로 되써도 «안 바뀐» 옛 그림+글 칸(키 없음 = 숨은 옛 글)은 키를 안 얻는다(되쓰기가 숨은 글을 드러내지 않게).
+       shortcut: 같은 자리(칼럼·행 번호)·같은 글로만 «안 바뀜»을 본다 — API 로 순서를 바꾸며 되쓰면 새 쓰기로 친다. 순서 바꿈은 cmpMoveCol/Row 를 쓴다. */
+    const _prev = getComparisonCols(block.dataset);
+    draftCols.forEach((c, ci) => (c.rows || []).forEach((r, ri) => {
+      if (!r || !r._autoCap) return;
+      const p = _prev[ci]?.rows?.[ri];
+      if (p && p.type === 'image' && !cmpCapOn(p) && String(p.text ?? '') === String(r.text ?? '')) delete r.cap;
+    }));
+    block.dataset.cols = JSON.stringify(draftCols);
+  }
   // featured
   if (draftFeatured !== null) block.dataset.featured = draftFeatured;
   // rowHeights
