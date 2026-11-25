@@ -257,3 +257,41 @@ test('S8 [새 것·F6] 글만 든 행은 빈 행이 아니다 — 띄워도 행�
   expect(await page.evaluate((r) => document.getElementById(r)?.textContent, row)).toBe('글');
   expect(errs).toEqual([]);
 });
+
+/* ══ 3회차(지디 리뷰 2라운드 ①②③) ══ */
+test('U1 [새 것·①] 골라진(selected) 행에서 띄움 → 끔 — 되살린 행에 selected 0 · 떠 있는 동안 저장본 껍데기에도 0', async ({ page }) => {
+  const { errs, block, row } = await setup(page);
+  await page.evaluate((r) => document.getElementById(r).classList.add('selected', 'multi-selected'), row);
+  await toggle(page, block);
+  const saved = await page.evaluate((id) => document.getElementById(id).dataset.overlayReturnRow || '', block);
+  await toggle(page, block);
+  const cls = await page.evaluate((id) => document.getElementById(id).parentElement.className, block);
+  expect({ savedSel: /selected/.test(saved), cls }).toEqual({ savedSel: false, cls: 'row' });
+  expect(errs).toEqual([]);
+});
+
+test('U2 [새 것·②] 같은 앞 형제 뒤 붙은 두 행 — A 띄움 → B 띄움 → A 끔 → B 끔 = 처음 차례', async ({ page }) => {
+  const { errs, block, row } = await setup(page);
+  await addRowAfter(page, row, 'rowB', 'tbB');
+  const before = await order(page);
+  await toggle(page, block); await toggle(page, 'tbB');
+  await toggle(page, block); await toggle(page, 'tbB');
+  expect(await order(page), '★처음과 같은 흐름').toEqual(before);
+  expect(await emptyRows(page)).toEqual({ live: 0, saved: 0 });
+  expect(errs).toEqual([]);
+});
+
+test('U3 [새 것·③] 페이지 전환·컴포넌트 넣기 흉내(rebindAll() 맨 부름) = 이주 0 · 프로젝트 열기만 접음', async ({ page }) => {
+  const { errs, block, row } = await setup(page);
+  const r = await page.evaluate(([id, rowId]) => {
+    const b = document.getElementById(id);
+    document.getElementById('sA').appendChild(b); b.style.position = 'absolute'; b.style.left = '40px'; b.style.top = '60px';
+    b.dataset.overlayBlock = 'true'; b.dataset.overlayReturnParent = rowId; b.dataset.overlayReturnAfter = '';
+    window.rebindAll();   // save-load 페이지 전환·템플릿 넣기 등 rebindAll 손님과 같은 부름
+    const kept = !!document.getElementById(rowId);
+    window.applyProjectData(JSON.parse(window.serializeProject()));
+    return { kept, openFolded: !document.getElementById(rowId) };
+  }, [block, row]);
+  expect(r).toEqual({ kept: true, openFolded: true });
+  expect(errs).toEqual([]);
+});
