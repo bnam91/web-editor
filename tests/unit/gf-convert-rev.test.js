@@ -1,0 +1,62 @@
+/* gf-convert-rev.test.js — 그리드=프레임모드 8 CONV-REV «새 호스트 → 옛 grid-block» 순수 판(PLAN ③-1 · ③-3 판정 1).
+ *   planFromHost(호스트 서술) → { why[], plan } · foldPlan(plan) → 옛 모델 · plan.ds = 블럭 dataset 축 값.
+ *   호스트 서술 = DOM 읽기가 만드는 평범한 객체(열·행 track · 간격 · 병합 · from 표식 · 칸마다 gfCell · 자식 블럭 목록).
+ *   자: 앞 변환(planFromLegacy)이 지은 그대로면 왕복 ≡ normalize · 글자만 고치면 text/textHtml 만 바뀜 ·
+ *       매핑 밖(px 열 · 표식 없는 글 블럭 · 그림 등 · 칸 안 프레임(깊이 3) · 꼴을 바꾼 줄)은 거절 + 이유. */
+const test = require('node:test');
+const assert = require('node:assert');
+const { planFromLegacy, planFromHost, foldPlan } = require('../../js/frame-grid-convert.js');
+
+const txt = (type, text, extra) => ({ type, text, ...extra });
+const M1 = {
+  cols: [
+    { width: 1, bg: '#eeeeee', padding: 12, lines: [txt('h2', '제목'), txt('body', '본문', { marginTop: 8 })] },
+    { width: 2, align: 'center', lines: [txt('label', '라벨'), { type: 'gap', height: 20 }, txt('caption', '캡션', { color: '#ff0000' })] },
+  ],
+  rows: [{ height: 'auto' }, { height: 120 }],
+  cells: [[{}, { bg: '#123456' }], [{ lines: [txt('h3', '셋')], valign: 'middle', radius: 8 }, { lines: [] }]],
+};
+const gm = (m) => ({ cols: m.cols, rows: m.rows, cells: [m.cols.map((c, i) => ({ lines: c.lines || [], ...((m.cells[0] || [])[i] || {}) })), ...m.cells.slice(1)] });
+const DS1 = { gap: '16', rowGap: '10', merges: '[]', valign: 'top', cellPadY: '5' };
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/* «지은 호스트»를 손으로 서술 — 변환기 DOM 판이 남기는 표식 그대로(다른 손). css 는 아무 문자열이면 된다(gfCss 와 같기만). */
+function hostOf(plan) {
+  return {
+    cols: plan.cols, rows: plan.rows, colGap: plan.colGap, rowGap: plan.rowGap, merges: plan.merges,
+    from: { valign: plan.valign, cellPadY: plan.cellPadY, rowGap: plan.rowGap, colGap: plan.colGap },
+    cells: plan.cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs, gfCell: JSON.stringify(k.deco),
+      kids: k.lines.map((l, i) => (l.type === 'gap'
+        ? { kind: 'gap', gfLine: JSON.stringify(l), css: `height:${l.height}px`, gfCss: `height:${l.height}px` }
+        : { kind: 'text', gfLine: JSON.stringify(l), css: `font-size:${i}px`, gfCss: `font-size:${i}px`, html: esc(l.text), text: l.text })) })),
+  };
+}
+const normalize = (m) => foldPlan(planFromLegacy(gm(m), DS1, {}).plan);   // 앞 판(F1 이 normalize 와 대조) 을 자로 쓴다
+
+test('R1 왕복 — 지은 그대로면 옛 모델 ≡ · dataset 축 값(valign·cellPadY·간격·병합)', () => {
+  const ds = { ...DS1, merges: JSON.stringify([{ r: 0, c: 0, rs: 2, cs: 1 }]) };
+  const p0 = planFromLegacy(gm(M1), ds, {}).plan;
+  const p = planFromHost(hostOf(p0));
+  assert.deepStrictEqual(p.why, []);
+  assert.deepStrictEqual(foldPlan(p.plan), foldPlan(p0));
+  assert.deepStrictEqual(p.plan.ds, { valign: 'top', cellPadY: '5', rowGap: '10', colGap: '16', merges: JSON.stringify([{ r: 0, c: 0, rs: 2, cs: 1 }]) });
+  assert.deepStrictEqual(foldPlan(p.plan).rows, [{ height: 'auto' }, { height: 120 }]);
+});
+
+test('R2 글자만 고침 — text 가 DOM 글로 · 서식이 있으면 textHtml · 다른 키 그대로', () => {
+  const h = hostOf(planFromLegacy(gm(M1), DS1, {}).plan);
+  Object.assign(h.cells[0].kids[0], { html: '새 제목', text: '새 제목' });
+  Object.assign(h.cells[0].kids[1], { html: '<b>굵</b>게', text: '굵게' });
+  const m = foldPlan(planFromHost(h).plan);
+  assert.deepStrictEqual(m.cols[0].lines[0], txt('h2', '새 제목'));
+  assert.deepStrictEqual(m.cols[0].lines[1], txt('body', '굵게', { marginTop: 8, textHtml: '<b>굵</b>게' }));
+  assert.deepStrictEqual(m, { ...normalize(M1), cols: m.cols });
+});
+
+test('R3 거절 — px 열 · 표식 없는 글 · 그림 블럭 · 칸 안 프레임 · 꼴 바꾼 줄 · 이상한 행', () => {
+  const h = hostOf(planFromLegacy(gm(M1), DS1, {}).plan);
+  h.cols = ['200px', '2fr']; h.rows = ['auto', 'min-content'];
+  h.cells[0].kids.push({ kind: 'text', css: '', html: 'x', text: 'x' }, { kind: 'other', name: 'image-block' }, { kind: 'frame' });
+  h.cells[1].kids[0].css = 'font-size:99px';
+  const why = planFromHost(h).why.join(' | ');
+  for (const w of ['px 열', '행 높이', '표식 없는 글', 'image-block', '칸 안 프레임', '꼴을 바꾼 줄']) assert.ok(why.includes(w), `${w} — ${why}`);
+});
