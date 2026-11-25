@@ -73,6 +73,38 @@ function _cmpAdj(v) {
   }
   return any ? out : '';
 }
+/* ══ B안 B1(현빈 261125 17:36 · PLAN-cmp-B-261125.md v2) — 칸 서식 키 11 정규화 ══════════════════════════════
+   이름 = 앱 dataset 기존 낱말(textAlign·textColor·fontFamily·fontWeight·fontSize·lineHeight · 표 cellVAlign) · 표준 _typo-section 항목과 1:1.
+   ★기본값은 «키 없음»(가운데 정렬·가운데 세로·normal) ⇒ 키 없는 칸 = 지금 산출 바이트 그대로. 칸 키 > 칼럼 키(구글 시트: 칸 서식 > 열 서식). */
+const _CMP_HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const _cmpHex = v => (v === '' ? '' : (typeof v === 'string' && _CMP_HEX.test(v.trim()) ? v.trim().toLowerCase() : null));
+const _cmpEnum = (ok, dflt) => v => (v === '' || v === dflt ? '' : (ok.includes(v) ? v : null));
+function _cmpWeight(v) { if (v === '') return ''; const n = Number(v); return Number.isFinite(n) ? Math.min(900, Math.max(100, Math.round(n / 100) * 100)) : null; }
+function _cmpDeco(v) {
+  if (v === '' || v === 'none') return '';
+  const parts = String(v).trim().split(/\s+/);
+  if (!parts.every(p => p === 'underline' || p === 'line-through')) return null;
+  return ['underline', 'line-through'].filter(p => parts.includes(p)).join(' ');
+}
+function _cmpFont(v) { if (v === '') return ''; const s = String(v); return (s.length > 120 || /[;{}<>]/.test(s)) ? null : s; }   // 120 = 글꼴 스택 넉넉 · ⛔128 은 빈 그림 판정 임계와 같은 꼴이라 잠금 시험(one-empty-image-judge J3)이 사본으로 본다
+export const CMP_CELL_FMT_KEYS = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'textDecoration', 'lineHeight', 'letterSpacing', 'textAlign', 'cellVAlign', 'textColor', 'cellBg'];
+/** 칸 서식 키 → 글 칸 CSS 덧(키 없으면 '' = 옛 바이트 그대로). 글 칸은 flex(행) — 가로 = justify-content · 세로 = align-items. */
+export function cmpCellFmtCss(row) {
+  if (!row) return '';
+  let css = '';
+  if (row.fontFamily) css += `font-family:${row.fontFamily};`;
+  if (row.fontSize) css += `font-size:${row.fontSize}px;`;
+  if (row.fontWeight) css += `font-weight:${row.fontWeight};`;
+  if (row.fontStyle) css += `font-style:${row.fontStyle};`;
+  if (row.textDecoration) css += `text-decoration:${row.textDecoration};`;
+  if (row.lineHeight) css += `line-height:${row.lineHeight};`;
+  if (row.letterSpacing) css += `letter-spacing:${row.letterSpacing}px;`;
+  if (row.textAlign) css += `text-align:${row.textAlign};justify-content:${row.textAlign === 'left' ? 'flex-start' : 'flex-end'};`;
+  if (row.cellVAlign) css += `align-items:${row.cellVAlign === 'top' ? 'flex-start' : 'flex-end'};`;
+  if (row.textColor) css += `color:${row.textColor};`;
+  if (row.cellBg) css += `background-color:${row.cellBg};`;
+  return css;
+}
 export const CMP_ROW_KEEP = {
   /* ★1012t1D3 — 이미지 칸 위치/확대 (카드블럭 card.imgX/imgY/imgScale 과 ★이름·범위 그대로).
      없으면 키 없음 = 현행 렌더(가운데 · cover|contain) 바이트 그대로. */
@@ -84,6 +116,18 @@ export const CMP_ROW_KEEP = {
   cap:      v => (v === 1 || v === true || v === '1') ? 1 : '',
   /* ★1012t1D4 — 셀 이미지 블러(Redact) 강도 0..100 정수(C1 공용 normalizeRedact 그대로 · 0 = 끔 = 키 없음). */
   redact:   v => { const n = normalizeRedact(v); return n > 0 ? n : ''; },
+  /* B안 B1 — 칸 서식 키 11(위 정규화 · 기본값 = 키 없음) */
+  fontFamily:     _cmpFont,
+  fontSize:       _cmpNumIn(8, 96),
+  fontWeight:     _cmpWeight,
+  fontStyle:      _cmpEnum(['italic'], 'normal'),
+  textDecoration: _cmpDeco,
+  lineHeight:     _cmpNumIn(0.8, 3),
+  letterSpacing:  v => { const n = _cmpNumIn(-10, 50)(v); return n === 0 ? '' : n; },   // 0 = 기본 = 키 없음
+  textAlign:      _cmpEnum(['left', 'right'], 'center'),
+  cellVAlign:     _cmpEnum(['top', 'bottom'], 'middle'),
+  textColor:      _cmpHex,
+  cellBg:         _cmpHex,
   /* ★1012t1D4 — 셀 이미지 색보정(카드 card.adj 와 ★이름·꼴 그대로 · 7키 -1..1 클램프). 객체가 아니면 무효 · 전부 0 = 키 없음. */
   adj:      _cmpAdj,
   /* ★1012t1D2 — 칸 안 «줄»(그리드 줄 데이터 · line-host LN_KINDS = 글자 역할 + 여백 · ⛔그림 줄 없음). 빈 배열 = 키 없음(= 글자 하나 칸).
@@ -546,7 +590,8 @@ function renderComparison(block, _lnNeed = null) {
         r.style.cssText = `height:${effRowH}px;--cmp-h:${effRowH}px;margin-top:${gap}px;display:flex;align-items:center;justify-content:center;text-align:center;` +
           `font-size:${rFont}px;font-weight:${isFeat ? 600 : 400};color:${textColor};` +
           `padding:0 ${12 + insetR}px 0 ${12 + insetL}px;box-sizing:border-box;` +
-          `white-space:pre-wrap;word-break:keep-all;`;   /* ★1017t1c2 — 캡션 헤더(:392)와 ★같은 선언. Enter 줄바꿈이 그려지게 */
+          `white-space:pre-wrap;word-break:keep-all;` +   /* ★1017t1c2 — 캡션 헤더(:392)와 ★같은 선언. Enter 줄바꿈이 그려지게 */
+          cmpCellFmtCss(row);   // B안 B1 — 칸 서식 키(뒤에 붙어 칼럼 글자색·기본 정렬을 이김 · 키 없으면 '' = 옛 바이트)
         _editableRow(r, block, idx, ri);
       }
       col.appendChild(r);
@@ -1158,6 +1203,8 @@ window.CMP_ROW_HINT        = CMP_ROW_HINT;   // D5 — 빈 칸 안내문(시각 
 window.CMP_HD_HINT         = CMP_HD_HINT;
 window.CMP_COL_KEEP        = CMP_COL_KEEP;  // D1 — 보존 명부(검사가 런타임으로 읽는다)
 window.CMP_ROW_KEEP        = CMP_ROW_KEEP;
+window.CMP_CELL_FMT_KEYS   = CMP_CELL_FMT_KEYS;
+window.cmpCellFmtCss       = cmpCellFmtCss;
 // ★D3 — 이미지 칸 편집 (block-drag.js · block-factory.js · editor.js 는 import 대신 window 로 부른다 — 순환 회피 관례)
 window.cmpCellAddrAt          = cmpCellAddrAt;
 window.cmpGetActiveCell       = cmpGetActiveCell;
