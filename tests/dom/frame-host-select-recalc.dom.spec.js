@@ -10,6 +10,7 @@
  *   H2 [지킴] 고른 뒤 상태 = 호스트·그 섹션만 .selected · _activeFrame = 호스트 · 프레임 패널 · 레이어 줄 active — 옛 길과 같음 */
 const { test, expect } = require('@playwright/test');
 const SC = require('../measure/frame-grid-perf/_scene.js');
+const { waitStableRect } = require('./_root-harness.js');
 
 test('H1 큰 호스트 캔버스 클릭 고르기 = 요소 1000 넘는 강제 재계산 ≤1 · H2 [지킴] 고른 뒤 상태', async ({ page }) => {
   const errs = await SC.boot(page);
@@ -17,6 +18,10 @@ test('H1 큰 호스트 캔버스 클릭 고르기 = 요소 1000 넘는 강제 �
   const box = await page.evaluate(() => { const h = document.querySelector('#canvas [data-layout="grid"]'); h.scrollIntoView({ block: 'center' }); window.deselectAll();
     window.addEventListener('pointerdown', () => performance.mark('hs-down'), true); const b = h.getBoundingClientRect(); return { id: h.id, x: b.left + 2, y: b.top + b.height / 2 }; });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { void document.body.offsetHeight; r(); }))));
+  // 잡은 뒤 늦은 배치(첫 두 프레임 캔버스 폭 514→344·높이 14123→9450)로 호스트가 움직인다 — 지혜맥 앞 끌기 spec 뒤 x +72·가운데가 화면 밖(y −2402) → 과녁 #canvas-wrap
+  //   ⇒ 멈출 때까지 기다린 뒤 다시 가운데로 · 다시 멈춘 자리에서 클릭 자리를 잡는다
+  await waitStableRect(page, '#' + box.id); await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), box.id);
+  { const q = await waitStableRect(page, '#' + box.id); box.x = q.left + 2; box.y = q.cy; }
   const cdp = await page.context().newCDPSession(page); const ev = []; cdp.on('Tracing.dataCollected', (e) => ev.push(...e.value));
   const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
   await cdp.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline,blink.user_timing', transferMode: 'ReportEvents' });
