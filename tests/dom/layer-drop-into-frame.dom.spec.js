@@ -1,0 +1,168 @@
+/* layer-drop-into-frame.dom.spec.js — 66행 LAYER-PANEL-DROP-INTO-FRAME-01(지디 261125 GO)
+ * 레이어 패널에서 블럭 줄을 프레임 줄 위로 끌어 «자식으로 넣기» · 밖으로 «빼기». 옛: 레이어 drop = 섹션 단위뿐(프레임 자식 칸에 놓아도 섹션으로 빠짐).
+ * 규칙(지디 판단): 캔버스 끌어 넣기와 «같은 결과»(같은 받기 몸 block-drag.js _acceptDrop) — 흐름 프레임 = 놓은 순서 자리 ·
+ *   자유 프레임 = 들어온 것만 기존 자식 바닥+16 · 가로 가운데 · ⌘Z 한 단계 · 프레임만(그룹 줄 = 표시선 없음) · 다중 = 거절
+ * 진짜 HTML5 끌기(locator.dragTo — 선례 frame-abs-coords-layer-drop) */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+async function setup(page) {
+  await page.setViewportSize({ width: 1600, height: 1300 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    c.insertAdjacentHTML('beforeend', `<div class="section-block" id="sA" data-section="1"><div class="section-hitzone"></div><div class="section-inner" id="inA">
+      <div class="gap-block" id="g0" data-type="gap" style="height:40px"></div>
+      <div class="frame-block" id="FF" style="width:600px;min-height:60px;background:#eef"><div class="gap-block" id="K1" data-type="gap" style="height:30px"></div><div class="gap-block" id="K2" data-type="gap" style="height:30px"></div></div>
+      <div class="frame-block" id="EF" style="width:600px;height:60px;background:#efe"></div>
+      <div class="frame-block" id="P" data-free-layout="true" style="width:860px;height:300px;position:relative;background:#fee">
+        <div class="frame-block" id="C1" data-offset-x="40" data-offset-y="20" style="position:absolute;left:40px;top:20px;width:200px;height:100px;background:#abc"></div>
+      </div>
+      <div class="frame-block" id="P2" style="width:600px;background:#ffe"><div class="frame-block" id="Q" style="width:400px;min-height:40px;background:#eff"><div class="gap-block" id="Q1" data-type="gap" style="height:20px"></div></div></div>
+      <div class="frame-block" id="G" data-group="true" data-free-layout="true" style="width:400px;height:120px;position:relative"><div class="frame-block" id="G1" style="position:absolute;left:0;top:0;width:100px;height:50px;background:#ccc"></div></div>
+      <div class="gap-block" id="gEnd" data-type="gap" style="height:40px"></div></div></div>`);
+    const sec = document.getElementById('sA');
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    window.addTextBlock('body', { content: '옮길 글' });
+    const tb = [...sec.querySelectorAll('.text-block')].pop(); tb.id = 'T'; tb.closest('.frame-block[data-text-frame]').id = 'TF';
+    window.addTextBlock('body', { content: '다른 글' });
+    const tb2 = [...sec.querySelectorAll('.text-block')].pop(); tb2.closest('.frame-block[data-text-frame]').id = 'TF2';
+    window.selectSection(sec); window.addStickerBlock?.({ count: '1', x: 100, y: 100 }); const st = sec.querySelector('.sticker-block'); if (st) st.id = 'STK';
+    window.applyPageSettings();   // 손으로 꽂은 섹션에 앱 꼴(페이지 padX → section-inner 여백)을 입힌다 — 없으면 ⌘Z 복원이 입히는 여백만큼 L3 바이트가 다르다(탐침)
+    window.rebindAll(); window.deselectAll(); window.buildLayerPanel(); window.clearHistory?.();
+    document.querySelectorAll('#layer-panel-body .collapsed').forEach((el) => el.classList.remove('collapsed'));
+  });
+  return errs;
+}
+/** 레이어 줄에 표식 — 끄는 줄(블럭) = _dragTarget 이 그것인 draggable · 프레임 머리 = 그룹이면 .layer-row-header · 빈 프레임이면 .layer-item 자체 */
+const mark = (page) => page.evaluate(() => {
+  const all = [...document.querySelectorAll('#layer-panel-body *')];
+  const rowOf = (id) => all.find((el) => el._dragTarget?.id === id && el.getAttribute('draggable') === 'true') || all.find((el) => el._dragTarget?.id === id);
+  const headOf = (id) => { const g = all.find((el) => el.classList.contains('layer-row-group') && el._dragTarget?.id === id); return g ? g.querySelector(':scope > .layer-row-header') : rowOf(id); };
+  const set = (el, k) => { if (el) el.setAttribute('data-lt', k); };
+  for (const id of ['TF', 'TF2', 'K1', 'K2', 'C1', 'g0', 'gEnd', 'Q1', 'STK']) set(rowOf(id), 'row-' + id);
+  for (const id of ['FF', 'EF', 'P', 'P2', 'Q', 'G']) set(headOf(id), 'head-' + id);
+  return [...document.querySelectorAll('[data-lt]')].map((e) => e.getAttribute('data-lt')).sort();
+});
+const L = (k) => `#layer-panel-body [data-lt="${k}"]`;
+const mid = async (page, k) => { const b = await page.locator(L(k)).boundingBox(); return { x: Math.min(40, b.width / 2), y: b.height / 2 }; };
+const where = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); return { parent: e.parentElement.id || e.parentElement.className, idx: [...e.parentElement.children].indexOf(e), pos: e.style.position, left: e.style.left, top: e.style.top }; }, id);
+const tip = (page) => page.evaluate(() => window.getHistoryTip());
+
+test('L1 흐름 프레임 자식 칸(K2 줄 위쪽)에 글 줄 놓기 = FF 안 K2 앞', async ({ page }) => {
+  const errs = await setup(page); await mark(page);
+  await page.locator(L('row-TF')).dragTo(page.locator(L('row-K2')), { targetPosition: { x: 30, y: 2 } });
+  await expect.poll(async () => (await where(page, 'TF')).parent, '★FF 안으로').toBe('FF');
+  expect(await page.evaluate(() => [...document.getElementById('FF').children].map((e) => e.id))).toEqual(['K1', 'TF', 'K2']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('L1h 흐름 프레임 머리 줄 가운데 = FF 맨 끝 · L1e 빈 프레임 머리 줄 가운데 = EF 안', async ({ page }) => {
+  await setup(page); await mark(page);
+  await page.locator(L('row-TF')).dragTo(page.locator(L('head-FF')), { targetPosition: await mid(page, 'head-FF') });
+  await expect.poll(async () => (await where(page, 'TF')).parent).toBe('FF');
+  expect(await page.evaluate(() => [...document.getElementById('FF').children].map((e) => e.id))).toEqual(['K1', 'K2', 'TF']);
+  await mark(page);
+  await page.locator(L('row-TF2')).dragTo(page.locator(L('head-EF')), { targetPosition: await mid(page, 'head-EF') });
+  await expect.poll(async () => (await where(page, 'TF2')).parent, '★빈 프레임 EF 안으로').toBe('EF');
+});
+
+test('L1c 접힌 프레임 줄 머리 가운데 = 그 프레임 맨 끝', async ({ page }) => {
+  await setup(page); await mark(page);
+  await page.evaluate(() => { const h = document.querySelector('#layer-panel-body [data-lt="head-FF"]'); h.closest('.layer-row-group').classList.add('collapsed'); });
+  await page.locator(L('row-TF')).dragTo(page.locator(L('head-FF')), { targetPosition: await mid(page, 'head-FF') });
+  await expect.poll(async () => (await where(page, 'TF')).parent, '★접힌 FF 안으로').toBe('FF');
+  expect(await page.evaluate(() => document.getElementById('FF').lastElementChild.id)).toBe('TF');
+});
+
+test('L2 자유 프레임 머리 가운데 = absolute · 기존 바닥(20+100)+16 · 가로 가운데(캔버스 끌어 넣기와 같은 규칙)', async ({ page }) => {
+  await setup(page); await mark(page);
+  await page.locator(L('row-TF')).dragTo(page.locator(L('head-P')), { targetPosition: await mid(page, 'head-P') });
+  await expect.poll(async () => (await where(page, 'TF')).parent).toBe('P');
+  const w = await where(page, 'TF');
+  const c = await page.evaluate(() => { const p = document.getElementById('P').getBoundingClientRect(), t = document.getElementById('TF').getBoundingClientRect(); return Math.round((t.left + t.width / 2) - (p.left + p.width / 2)); });
+  expect([w.pos, w.top, Math.abs(c) <= 2], `★자유 프레임 규칙(가운데 차 ${c})`).toEqual(['absolute', '136px', true]);
+  expect(await where(page, 'C1'), '[지킴] 기존 자식 C1 무변').toMatchObject({ parent: 'P', left: '40px', top: '20px' });
+});
+
+test('L3 [데이터] 저장본에 새 부모 · ⌘Z 한 번 = 원래 부모·자리 · 저장본 바이트 같음', async ({ page }) => {
+  await setup(page); await mark(page);
+  const before = await page.evaluate(() => window.serializeProject());
+  const w0 = await where(page, 'TF'); const t0 = await tip(page);
+  await page.locator(L('row-TF')).dragTo(page.locator(L('head-FF')), { targetPosition: await mid(page, 'head-FF') });
+  await expect.poll(async () => (await where(page, 'TF')).parent).toBe('FF');
+  const saved = await page.evaluate(() => { const p = JSON.parse(window.serializeProject()); const d = new DOMParser().parseFromString(p.pages.find((x) => x.canvas.includes('id="TF"')).canvas, 'text/html'); return d.getElementById('TF')?.parentElement?.id; });
+  expect(saved, '★저장본에서 TF 부모 = FF').toBe('FF');
+  /* 받기 몸은 캔버스와 같은 push-before(넣기 «전»을 찍음) — 꼭대기가 이미 그 상태면 무변화 게이트가 안 쌓는다(0). 그래서 «많아야 하나» + 아래 ⌘Z 한 번 복원으로 «한 단계»를 잰다 */
+  expect((await tip(page)).pos - t0.pos, '★기록 많아야 하나').toBeLessThanOrEqual(1);
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => (await where(page, 'TF')).parent, '★⌘Z 한 번 = 원래 부모').toBe(w0.parent);
+  expect((await where(page, 'TF')).idx).toBe(w0.idx);
+  expect(await page.evaluate(() => window.serializeProject()), '★저장본 바이트 = 넣기 전').toBe(before);
+});
+
+/* 내보내기는 흐름 프레임을 펴고(노드 없음) 자유 프레임만 frame 노드로 낸다(export-figma-json.js _section · 실측 탐침) ⇒ 계층은 자유 프레임 P 로 잰다 */
+test('L4 Figma JSON 계층 — 자유 프레임 P 노드 아래 T · 넣기 전엔 없음', async ({ page }) => {
+  await setup(page); await mark(page);
+  const pNode = () => page.evaluate(() => { const j = window.buildFigmaExportJSON(); let n = null; (function walk(o) { if (!o || typeof o !== 'object' || n) return; if (o.id === 'P' && o.type === 'frame') { n = o; return; } for (const v of Object.values(o)) walk(v); })(j);
+    return { p: !!n, hasT: !!n && JSON.stringify(n).includes('"id":"T"') }; });
+  expect(await pNode(), '[전제] 넣기 전 P 아래 T 없음').toEqual({ p: true, hasT: false });
+  await page.locator(L('row-TF')).dragTo(page.locator(L('head-P')), { targetPosition: await mid(page, 'head-P') });
+  await expect.poll(async () => (await where(page, 'TF')).parent).toBe('P');
+  expect(await pNode(), '★Figma P 노드 아래 T').toEqual({ p: true, hasT: true });
+});
+
+for (const [k, src, dst, why] of [
+  ['L5a', 'head-FF', 'row-K1', '자기 자신 안으로(FF 를 FF 자식 칸 K1 줄 위에)'],
+  ['L5b', 'head-P2', 'head-Q', '자기 자손 프레임 안으로'],
+  ['L5d', 'row-STK', 'head-FF', '스티커(dataset.x/y 정본) — acceptIntoFrame 닿기 전 거절'],
+]) {
+  test(`${k} 거절 — ${why} = DOM·기록 무변`, async ({ page }) => {
+    await setup(page); const marks = await mark(page);
+    expect(marks, `[전제] ${src}·${dst} 줄이 있다`).toEqual(expect.arrayContaining([src, dst]));
+    const snap = () => page.evaluate(() => document.getElementById('inA').innerHTML.replace(/ class="[^"]*"/g, ''));
+    const b = await snap(); const t0 = await tip(page);
+    await page.locator(L(src)).dragTo(page.locator(L(dst)), { targetPosition: await mid(page, dst) });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    expect(await snap(), `★${k} DOM 무변`).toBe(b);
+    expect((await tip(page)).pos, `★${k} 기록 무변`).toBe(t0.pos);
+    expect(await page.evaluate(() => document.querySelectorAll('#layer-panel-body .layer-drop-indicator, #layer-panel-body .layer-drop-into').length), '표시 남음 0').toBe(0);
+  });
+}
+
+/* 그룹·글자 프레임 줄엔 «넣기» 처리기가 없다 — 놓으면 옛 섹션 순서 바꾸기 그대로(이번 몫 밖 ⓑ). 그래서 «안으로 안 들어감»만 본다. */
+for (const [k, src, dst, inId, kids, why] of [
+  ['L5c', 'row-TF', 'head-G', 'G', ['G1'], '그룹 줄(프레임만 · 그룹 = 넣기 없음)'],
+  ['L5e', 'row-TF2', 'row-TF', 'TF', null, '글자 프레임은 그릇 아님(TF 줄 위)'],
+]) {
+  test(`${k} 안 넣음 — ${why}`, async ({ page }) => {
+    await setup(page); const marks = await mark(page);
+    expect(marks, `[전제] ${src}·${dst} 줄이 있다`).toEqual(expect.arrayContaining([src, dst]));
+    const kidsOf = () => page.evaluate((id) => [...document.getElementById(id).children].map((e) => e.id || e.className), inId);
+    const k0 = await kidsOf();
+    if (kids) expect(k0).toEqual(kids);
+    await page.locator(L(src)).dragTo(page.locator(L(dst)), { targetPosition: await mid(page, dst) });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    expect(await kidsOf(), `★${k} ${inId} 자식 무변`).toEqual(k0);
+    expect(await page.evaluate(() => document.querySelectorAll('#layer-panel-body .layer-drop-indicator, #layer-panel-body .layer-drop-into').length), '표시 남음 0').toBe(0);
+  });
+}
+
+test('L5f 다중(두 줄 active) 끌어 프레임 머리 = 거절', async ({ page }) => {
+  await setup(page); await mark(page);
+  const snap = () => page.evaluate(() => document.getElementById('inA').innerHTML.replace(/ class="[^"]*"/g, ''));
+  await page.locator(L('row-TF')).click(); await page.locator(L('row-TF2')).click({ modifiers: ['Shift'] });
+  await mark(page);
+  const b = await snap();
+  await page.locator(L('row-TF')).dragTo(page.locator(L('head-FF')), { targetPosition: await mid(page, 'head-FF') });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await snap(), '★다중 넣기 거절 = DOM 무변').toBe(b);
+});
+
+test('L6 [지킴] 빼기 — 자유 프레임 자식 C1 을 섹션 자리(gEnd 줄 위)로 = 섹션 흐름 · 좌표 걷힘', async ({ page }) => {
+  await setup(page); await mark(page);
+  await page.locator(L('row-C1')).dragTo(page.locator(L('row-gEnd')), { targetPosition: { x: 20, y: 2 } });
+  await expect.poll(async () => (await where(page, 'C1')).parent).toBe('inA');
+  expect(await where(page, 'C1')).toMatchObject({ pos: '', left: '', top: '' });
+});
