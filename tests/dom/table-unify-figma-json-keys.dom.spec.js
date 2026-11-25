@@ -49,3 +49,10 @@ test('J3 [음성] 새 키 안 쓴 표 = 키 0', async ({ page }) => {
   expect(['colGap', 'rowGap', 'cellVAlign', 'tableW'].filter((k) => k in t)).toEqual([]);
   expect(t.rows.some((r) => r.cells.some((c) => 'img' in c))).toBe(false);
 });
+
+test('J4 저장·다시 연 문서의 칸 그림(goya-asset://) 도 img 로 실린다 — data: 로 바꾸는 건 inlineGoyaAssetsInJSON 몫(QA 261125 실앱: 다시 연 판 칸 그림이 Figma JSON 에서 빠졌다)', async ({ page }) => {
+  await setup(page);
+  await page.evaluate((src) => { const b = document.getElementById(window.__id); window.selectBlock(window.__id); window.tblSelectRect(b, 0, 1, 0, 1); window.tblCellImgSet(b, src); }, 'goya-asset://proj_x/abc123.png');
+  const t = await tableJson(page);
+  expect(t.rows.find((r) => !r.header).cells[1].img?.src).toBe('goya-asset://proj_x/abc123.png');
+});
