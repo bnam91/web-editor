@@ -75,6 +75,7 @@ test('RG4 프레임 r10 → 켬 → 넷 30 → 다른 블럭 갔다 옴 → 끔 
   /* 넣기 입구 래퍼(insert-select)가 새 블럭을 늦게 고른다 — 고른 뒤에 고친다(인텔 f85f07bdf 진단: 고른 것 = rgO) */
   await page.waitForFunction(() => document.getElementById('rgO')?.classList.contains('selected'));
   await page.evaluate(() => window.selectBlock('rgF'));
+  await page.waitForSelector('#ss-radius-num', { state: 'attached' });   // 프레임 패널이 늦게 열린다(인텔 9bbfb64f2 · RG4 null)
   await set(page, 'ss-radius-num', 10); await click(page, 'ss-corners');
   for (const t of ['tl', 'tr', 'br', 'bl']) await set(page, `ss-radius-num-${t}`, 30);
   await page.evaluate(() => { window.selectBlock('rgO'); window.selectBlock('rgF'); });
