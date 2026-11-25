@@ -858,7 +858,8 @@ function _bindLayerInto(zone, ssEl, box) {
       while (before && before.parentElement !== ssEl) before = before.parentElement;   // 줄은 row 안 블럭일 수 있다 → ssEl 직계까지 올림
     }
     window.clearLayerIndicators();
-    if (src) ssEl._acceptIntoFrame(src, before);
+    /* 받기 몸은 push-before(캔버스 길 그대로) — «넣은 뒤»도 찍어야 다음 레이어 빼기(push-after)와 ⌘Z 가 한 단계씩 간다(실앱 L3b). 같은 상태면 무변화 게이트가 버린다 */
+    if (src && ssEl._acceptIntoFrame(src, before)) window.pushHistory?.('레이어 프레임 넣기');
     window.layerDragSrc = null;
   });
 }
