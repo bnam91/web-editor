@@ -143,3 +143,100 @@ test('K9 cap 값이 true·"1" 이어도 같은 규칙 — 캔버스 = Figma JSON
   const caps = await page.evaluate(async () => { const j = await window.buildFigmaExportJSON(); const find = (o) => { if (!o || typeof o !== 'object') return null; if (o.type === 'comparison') return o; for (const v of Object.values(o)) { const r = find(v); if (r) return r; } return null; }; const c = find(j); return [c.cols[1].rows[0].cap ?? null, c.cols[2].rows[0].cap ?? null]; });
   expect({ shown, caps }).toEqual({ shown: ['b0', 'NEW'], caps: [1, 1] });
 });
+
+/* ── 3회차(지디 2회차 리뷰 261125) ── */
+const r10 = async (page, c, r) => { const x = (await cols(page))[c].rows[r]; return { type: x.type, text: x.text, cap: x.cap ?? null, lines: x.lines ? x.lines.length : 0, imgSrc: !!x.imgSrc }; };
+const openCap = async (page, c, r) => { await pickCell(page, c, r); await page.waitForSelector('#cmp-cell-cap', { timeout: 3000 }); await page.click('#cmp-cell-cap'); await page.waitForFunction(() => document.activeElement?.classList?.contains('cmp-img-txt'), null, { timeout: 3000 }); };
+
+test('K0 cmpCapOn·cmpCapShown 진리표(양성·음성)', async ({ page }) => {
+  await setup(page, { cols: FIX });
+  const t = await page.evaluate(() => {
+    const on = window.cmpCapOn, sh = window.cmpCapShown;
+    return { on: [1, true, '1', 0, false, '0', undefined, null, 2, 'yes'].map((v) => on({ cap: v })),
+      shown: [{ type: 'image', cap: 1, text: 'a' }, { type: 'image', cap: 1, text: '  ' }, { type: 'image', text: 'a' }, { type: 'text', cap: 1, text: 'a' }, { type: 'image', cap: '1', text: 'a' }, null].map((r) => sh(r)) };
+  });
+  expect(t).toEqual({ on: [true, true, true, false, false, false, false, false, false, false], shown: [true, false, false, false, true, false] });
+});
+
+test('K10 보이던 아래 글을 띠에서 다 지우고 나감 = text "" · cap 걷힘 · ⌘Z 한 번에 NEW·cap 1', async ({ page }) => {
+  const errs = await setup(page, { cols: FIX });
+  const t = await (async () => { await pickCell(page, 2, 0); return page.waitForSelector(`${cellSel(2, 0)} .cmp-img-txt`); })();
+  const b = await t.boundingBox(); await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2);
+  await page.waitForFunction(() => document.activeElement?.classList?.contains('cmp-img-txt'), null, { timeout: 3000 });
+  await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.press('Backspace');
+  await page.evaluate(() => document.activeElement.blur());
+  await expect.poll(() => r10(page, 2, 0)).toMatchObject({ type: 'image', text: '', cap: null });
+  expect(await capOf(page, 2, 0)).toEqual({ band: null, pad: false });
+  await page.evaluate(() => window.deselectAll()); await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => r10(page, 2, 0)).toMatchObject({ text: 'NEW', cap: 1 });
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+test('K11 보이던 아래 글 칸에 빈 값 붙여넣기 = text "" · cap 걷힘(보이는 대로)', async ({ page }) => {
+  await setup(page, { cols: FIX });
+  await page.evaluate(() => { window._internalClipboardTime = 0; });
+  await pickCell(page, 2, 0);
+  expect(await pasteEv(page, '\tX')).toBe(true);   // (2,0)='' · (3,0) 밖 = 잘림
+  await expect.poll(() => r10(page, 2, 0)).toMatchObject({ text: '', cap: null });
+});
+
+test('K12 ★데이터 — 줄 품은 그림 칸(cap 없음)에 빈 값 붙여넣기 = lines·text 그대로', async ({ page }) => {
+  const F3 = JSON.parse(JSON.stringify(FIX));
+  F3[1].rows[0] = { type: 'image', imgSrc: PX, imgFit: 'cover', text: '첫 줄 둘째 줄', lines: [{ type: 'body', text: '첫 줄' }, { type: 'body', text: '둘째 줄' }] };
+  await setup(page, { cols: F3 });
+  const before = await r10(page, 1, 0); expect(before.lines, '[전제] 줄 둘').toBe(2);
+  await page.evaluate(() => { window._internalClipboardTime = 0; });
+  await pickCell(page, 1, 0);
+  expect(await pasteEv(page, '\tY')).toBe(true);
+  await expect.poll(() => r10(page, 2, 0)).toMatchObject({ text: 'Y', cap: 1 });
+  expect(await r10(page, 1, 0), '빈 값은 숨은 줄·글을 안 지운다').toEqual(before);
+});
+
+test('K13 칼럼·행 순서 바꿈 — cap 이 칸을 따라간다', async ({ page }) => {
+  await setup(page, { cols: FIX });
+  await page.evaluate(() => { const b = document.getElementById(window.__bid); window.cmpMoveCol(b, 2, 0); });
+  await expect.poll(async () => { const c = await cols(page); return [c[0].rows[0].text, c[0].rows[0].cap ?? null]; }).toEqual(['NEW', 1]);
+  await page.evaluate(() => { const b = document.getElementById(window.__bid); window.cmpMoveRow(b, 0, 3); });
+  await expect.poll(async () => { const c = await cols(page); return [c[0].rows[2].text, c[0].rows[2].cap ?? null]; }).toEqual(['NEW', 1]);
+  expect(await page.evaluate(() => [...document.querySelectorAll('#sB .comparison-block .cmp-img-txt')].map((e) => e.textContent))).toEqual(['NEW']);
+});
+
+test('K14 그림→글(칸 그림 빼기)→그림 — 글 칸으로 바꿀 때 cap 걷힘 · 다시 그림이면 숨김(이력 무관 한 규칙)', async ({ page }) => {
+  await setup(page, { cols: FIX });
+  await pickCell(page, 2, 0);
+  await page.evaluate(() => window.cmpCellsSetImage(document.getElementById(window.__bid), false));
+  await expect.poll(() => r10(page, 2, 0)).toMatchObject({ type: 'text', text: 'NEW', cap: null, imgSrc: true });
+  await pickCell(page, 2, 0);
+  await page.evaluate(() => window.cmpCellsSetImage(document.getElementById(window.__bid), true));
+  await expect.poll(() => r10(page, 2, 0)).toMatchObject({ type: 'image', text: 'NEW', cap: null });
+  expect(await capOf(page, 2, 0)).toEqual({ band: null, pad: false });
+});
+
+test('K15 띠 열고 손 안 대고 나감 = 되돌리기 칸 안 쌓임', async ({ page }) => {
+  await setup(page, { cols: FIX });
+  const tip0 = await page.evaluate(() => window.getHistoryTip());
+  await openCap(page, 1, 0);
+  await page.evaluate(() => document.activeElement.blur());
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const tip1 = await page.evaluate(() => window.getHistoryTip());
+  expect([tip1.len, tip1.pos]).toEqual([tip0.len, tip0.pos]);
+});
+
+test('K16 Figma — 글 칸으로 되돌린 칸(imgSrc 남음) = 글 행(그림 아님)', async ({ page }) => {
+  const F4 = JSON.parse(JSON.stringify(FIX)); F4[0].rows[1] = { type: 'text', text: '되돌린 글', imgSrc: PX, imgFit: 'cover' };
+  await setup(page, { cols: F4 });
+  const r = await page.evaluate(async () => { const j = await window.buildFigmaExportJSON(); const f = (o) => { if (!o || typeof o !== 'object') return null; if (o.type === 'comparison') return o; for (const v of Object.values(o)) { const x = f(v); if (x) return x; } return null; }; return f(j).cols[0].rows[1]; });
+  expect(r).toEqual({ type: 'text', text: '되돌린 글' });
+});
+
+test('K17 API(updateComparisonBlock) — 새로 쓰는 그림+글 행 = cap 1 · cap:0 을 밝히면 없음 · 옛 문서 읽기(normalize)는 cap 안 붙임', async ({ page }) => {
+  await setup(page, { cols: FIX });
+  const r = await page.evaluate(() => {
+    const b = document.getElementById(window.__bid); const cols = JSON.parse(b.dataset.cols);
+    cols[0].rows[0] = { type: 'image', imgSrc: '', text: 'API 글' }; cols[0].rows[1] = { type: 'image', imgSrc: '', text: '끔', cap: 0 };
+    const res = window.updateComparisonBlock(b.id, { cols });
+    const now = JSON.parse(b.dataset.cols);
+    return { ok: res?.ok, a: now[0].rows[0].cap ?? null, b: now[0].rows[1].cap ?? null, old: now[1].rows[0].cap ?? null };
+  });
+  expect(r).toEqual({ ok: true, a: 1, b: null, old: null });
+});

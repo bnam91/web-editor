@@ -58,3 +58,10 @@ test('F3 글 있어도 cap 없음(옛 문서 남은 글) — 옛 명령 그대�
   assert.equal(im.params.height, 160);
   assert.equal(cmds.filter((c) => c.cmd === 'create_text' && /^cmp_rc_/.test(c.params.name || '')).length, 0);
 });
+
+test('F4 cap 이 true·"1" 이어도 같은 규칙(에디터 CMP_ROW_KEEP.cap 정규화와 같게) — 아래 글 노드', () => {
+  for (const v of [true, '1']) {
+    const b = cmp('글', 0); b.cols[0].rows[0].cap = v;
+    assert.equal(render([b]).filter((c) => c.cmd === 'create_text' && /^cmp_rc_0_0$/.test(c.params.name || '')).length, 1, `cap=${JSON.stringify(v)}`);
+  }
+});
