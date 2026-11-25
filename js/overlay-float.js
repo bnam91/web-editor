@@ -407,7 +407,10 @@ export function enterFloat(posEl) {
   if (posEl.dataset.overlayFreeWidth === 'true') posEl.style.maxWidth = 'none';
 
   // 현재 화면 위치 → 섹션 기준 좌표로 고정 (줌 보정, freeLayout 드래그와 같은 계산식)
-  const zoom = _zoom();
+  /* 234 공용(대성 ial-d · 묶음 B 곁 · 탑 실측 261126): «지금 화면에 그려진» 배율로 잰다 — _zoom()(목표값)은 배율 전이 도중 화면과 갈려
+     띄우는 순간 점프했다(100→60 직후 표 블럭 dx 21 · dy 177 · 전이 끝난 뒤 0). 섹션 그린 폭 ÷ 레이아웃 폭 = 실제 배율. */
+  const _k = sec.offsetWidth ? sec.getBoundingClientRect().width / sec.offsetWidth : 0;
+  const zoom = _k > 0 ? _k : _zoom();
   const host = floatHostOf(posEl) || sec;   // t13D-06 — 프레임 안이면 그 프레임 기준(패딩 상자 = 테두리 안쪽)
   const secRect = host.getBoundingClientRect();
   const elRect  = posEl.getBoundingClientRect();
@@ -420,11 +423,21 @@ export function enterFloat(posEl) {
     x += (elRect.width  / zoom - posEl.offsetWidth)  / 2;
     y += (elRect.height / zoom - posEl.offsetHeight) / 2;
   }
+  /* 234 공용 ②(묶음 B joker J1) — 흐름에서 이미 translate 로 옮겨진 블럭은 rect 에 그 이동이 들어 있다 · left/top 으로 굳힌 뒤에도
+     transform 은 남으므로 그대로 두면 이동이 «두 번» 걸린다 ⇒ 행렬의 이동분(e,f · 로컬 px)을 뺀다. 중심 회전만이면 e,f = 0(동작 불변). */
+  if (typeof getComputedStyle === 'function' && typeof DOMMatrixReadOnly === 'function') {
+    const _tf = getComputedStyle(posEl).transform;
+    if (_tf && _tf !== 'none') { const _m = new DOMMatrixReadOnly(_tf); x -= _m.e; y -= _m.f; }
+  }
   x = Math.round(x); y = Math.round(y);
   /* ⛔마진은 «좌표를 «재고 난 뒤»» 걷어낸다 — 지금 눈에 보이는 자리(=마진이 이미 반영된 rect)가
      우리가 유지해야 할 자리다. 먼저 걷어내고 재면 마진만큼 어긋난 자리를 «정답»으로 굳힌다. */
   _freezeMargins(posEl);
 
+  /* 234 공용 ①·바이트(묶음 A quote·coupon · C mockup · B joker): 끄면 «처음 바이트» — 흐름에서 원래 갖던 인라인 position·offsetX/Y 를 적어 두고 exitFloat 이 되돌린다
+     (옛: exitFloat 이 position 을 '' 로 · offsetX/Y 를 지워 «position: relative»·조커 offsetX/Y 0 이 사라졌다). */
+  posEl.dataset.overlayPrevPos = posEl.style.position || '';
+  if (posEl.dataset.offsetX !== undefined || posEl.dataset.offsetY !== undefined) posEl.dataset.overlayPrevOffset = JSON.stringify([posEl.dataset.offsetX ?? null, posEl.dataset.offsetY ?? null]);
   host.appendChild(posEl); // 섹션(또는 t13D-06 프레임) 직접 자식 — 스티커/확대블럭과 같은 스태킹(DOM 뒤 = 맨 위)
   posEl.style.position = 'absolute';
   _applyOverlayPos(posEl, x, y);
@@ -545,12 +558,17 @@ export function exitFloat(posEl) {
      좌표 = 지금 자리(프레임 안 오버레이였으면 이미 그 프레임 기준 · dataset.offsetX/Y 그대로). 흐름 자리(섹션·스택 프레임)는 옛 그대로 푼다. */
   const _keepFree = !!target?.matches?.('.frame-block[data-free-layout="true"]') && !isShapeFrame(target) && posEl.parentElement === target;
   if (!_keepFree) {
-    posEl.style.position = '';
+    posEl.style.position = posEl.dataset.overlayPrevPos || '';   // 234 — 흐름 때 인라인 position 그대로(없으면 옛처럼 '')
     posEl.style.left = '';
     posEl.style.top  = '';
     delete posEl.dataset.offsetX;
     delete posEl.dataset.offsetY;
+    if (posEl.dataset.overlayPrevOffset) {   // 234 — 흐름 때도 offsetX/Y 를 제 키로 쓰던 블럭(조커) = 그 값 되돌림
+      try { const [ox, oy] = JSON.parse(posEl.dataset.overlayPrevOffset); if (ox != null) posEl.dataset.offsetX = ox; if (oy != null) posEl.dataset.offsetY = oy; } catch (_) {}
+    }
   }
+  delete posEl.dataset.overlayPrevPos;
+  delete posEl.dataset.overlayPrevOffset;
   delete posEl.dataset.overlayBlock;
   posEl.style.removeProperty('--sec-clip');   // t13E-07 — 흐름으로 돌아오면 섹션 밖 크롭 값도 걷는다
   delete posEl.dataset.overlayReturnParent;
