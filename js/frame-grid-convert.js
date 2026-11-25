@@ -86,6 +86,44 @@
     return { why: [], plan };
   }
 
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');   // grid-block.js _esc 와 같은 식
+  /** 호스트 서술 → 계획(CONV-REV). h = { cols[], rows[], colGap, rowGap, merges, from, cells:[{r,c,rs,cs,gfCell,styled,kids:[…]}] }
+   *  kid = { kind:'text'|'gap'|'frame'|'other', name, gfLine, gfCss, css, html, text, height }. 반환 { why[], plan(+ds) | null }. */
+  function planFromHost(h) {
+    const why = [];
+    h.cols.forEach((s, i) => { if (!/^\d*\.?\d+fr$/.test(s)) why.push(/px$/.test(s) ? `열 ${i + 1} px 열(옛 그리드는 비율만)` : `열 ${i + 1} 폭 «${s}»`); });
+    h.rows.forEach((s, i) => { if (s !== 'auto' && !/^\d*\.?\d+px$/.test(s)) why.push(`행 ${i + 1} 행 높이 «${s}»`); });
+    const from = h.from || {};
+    const cells = h.cells.map((k) => {
+      const at = `칸 ${k.r + 1}·${k.c + 1}`;
+      const deco = k.gfCell ? parse(k.gfCell, {}) : {};
+      if (!k.gfCell && k.styled) why.push(`${at} 꾸밈 표식 없음(새로 꾸민 칸 · 다음 조각)`);
+      const lines = [];
+      (k.kids || []).forEach((d, i) => {
+        const w = `${at} 블럭 ${i + 1}`;
+        if (d.kind === 'frame') return why.push(`${w}: 칸 안 프레임(깊이 3 · 옛 그리드에 없음)`);
+        if (d.kind !== 'text' && d.kind !== 'gap') return why.push(`${w}: 옛 줄로 못 옮기는 블럭 «${d.name || '?'}»`);
+        const old = d.gfLine ? parse(d.gfLine, null) : null;
+        if (d.kind === 'gap') return lines.push(old && d.css === d.gfCss ? old : { type: 'gap', height: Math.max(0, Math.round(num(d.height) || 0)) });
+        if (!old) return why.push(`${w}: 표식 없는 글 블럭(변환 뒤 새로 넣음 · 다음 조각)`);
+        if (d.css !== d.gfCss) return why.push(`${w}: 꼴을 바꾼 줄(옛 줄 키로 못 적음)`);
+        const was = typeof old.textHtml === 'string' && old.textHtml ? old.textHtml : esc(old.text ?? '');
+        if (d.html === was) return lines.push(old);
+        const l = { ...old, text: d.text };
+        delete l.textHtml;
+        if (d.html !== esc(d.text)) l.textHtml = d.html;
+        lines.push(l);
+      });
+      return { r: k.r, c: k.c, rs: k.rs || 1, cs: k.cs || 1, deco, lines };
+    });
+    if (why.length) return { why: [...new Set(why)], plan: null };
+    const cellPadY = Math.max(0, num(from.cellPadY) || 0);
+    const merges = cleanMerges(h.merges, h.rows.length, h.cols.length);
+    const plan = { cols: h.cols.slice(), rows: h.rows.slice(), colGap: h.colGap, rowGap: h.rowGap, cellPadY, valign: from.valign || 'top', merges, cells };
+    plan.ds = { valign: plan.valign, cellPadY: String(cellPadY), rowGap: String(h.rowGap), colGap: String(h.colGap), merges: JSON.stringify(merges) };
+    return { why: [], plan };
+  }
+
   /** 계획 → 옛 모델(되돌림 · 열 값은 width 와 행 0 줄만 · 꾸밈은 칸마다). */
   function foldPlan(plan) {
     const R = plan.rows.length, C = plan.cols.length;
@@ -100,7 +138,78 @@
     return { cols, rows, cells, merges: plan.merges.map((m) => ({ ...m })) };
   }
 
-  const api = { planFromLegacy, foldPlan, TEXT_ROLES };
+  /* ══ DOM 판 — 짓기(CONV-FWD) ══════════════════════════════════════════════════════════════════════
+     칸·줄 꼴 = 옛 렌더러가 그 칸(.grd-cell)·줄([data-line])에 박은 인라인 스타일을 그대로 옮긴다(렌더러 한 곳 · 역할 표 사본 0).
+     되돌림 표식: 호스트 data-gf-from(블럭 축 값) · 칸 data-gf-cell(펼친 꾸밈) · 블럭 data-gf-line(옛 줄 JSON) + data-gf-css(옮긴 스타일). */
+  const CELL_CSS = ['background', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent'];
+  function _buildCell(fc, oc, k) {
+    const os = oc.style, s = fc.style;
+    for (const p of CELL_CSS) if (os[p]) s[p] = os[p];
+    if (k.deco.bg && /^#|^rgb/i.test(String(k.deco.bg).trim())) fc.dataset.bg = String(k.deco.bg).trim();
+    fc.dataset.padY = String(parseFloat(os.paddingTop) || 0);
+    fc.dataset.padX = String(parseFloat(os.paddingLeft) || 0);
+    if (parseFloat(os.borderRadius) > 0) fc.dataset.radius = String(parseFloat(os.borderRadius));
+    if (os.justifyContent) fc.dataset.justifyContent = os.justifyContent;
+    fc.dataset.gfCell = JSON.stringify(k.deco);
+    const els = [...oc.children].filter((e) => e.hasAttribute('data-line'));
+    k.lines.forEach((line, i) => {
+      const el = els[i];
+      if (!el) return;
+      if ((line.type || 'body') === 'gap') {
+        const gb = root.makeGapBlock();
+        gb.style.height = el.style.height;
+        if (el.style.marginTop) gb.style.marginTop = el.style.marginTop;
+        gb.dataset.gfLine = JSON.stringify(line);
+        gb.dataset.gfCss = gb.style.cssText;
+        fc.appendChild(gb);
+        return;
+      }
+      const { block: tb } = root.makeTextBlock(line.type || 'body');
+      const ce = tb.querySelector('[class^="tb-"]');
+      ce.innerHTML = el.innerHTML;
+      if (el.dataset.isPlaceholder === 'true') { ce.dataset.isPlaceholder = 'true'; ce.dataset.placeholder = el.dataset.placeholder || ''; }
+      else delete ce.dataset.isPlaceholder;
+      const ff = el.style.fontFamily || getComputedStyle(el).fontFamily;   // 글꼴을 안 정한 줄 = 블럭에서 물려받던 글꼴(만드는 문의 Pretendard 인라인을 덮는다)
+      ce.style.cssText = el.style.cssText;
+      ce.style.fontFamily = ff;
+      tb.dataset.gfLine = JSON.stringify(line);
+      tb.dataset.gfCss = ce.style.cssText;
+      const wrap = root._makeTextFrame();
+      wrap.appendChild(tb);
+      fc.appendChild(wrap);
+    });
+  }
+
+  /** 옛 grid-block → 프레임 그리드 호스트(제자리 바꿈 · 이력 한 칸). 반환 { ok, host } | { ok:false, why[] }(아무것도 안 바뀜). */
+  function convertGridToFrame(block) {
+    if (!block || !block.classList || !block.classList.contains('grid-block')) return { ok: false, why: ['옛 그리드 블럭이 아니에요'] };
+    const inner = block.querySelector(':scope > .grd-inner');
+    if (!inner) return { ok: false, why: ['아직 그려지지 않은 그리드예요'] };
+    const kids = block.querySelector(':scope > .grd-children');
+    const res = planFromLegacy(root.getGridModel(block), { ...block.dataset }, { childCount: kids ? kids.childElementCount : 0 });
+    if (!res.plan) return { ok: false, why: res.why };
+    const p = res.plan;
+    const host = root.makeFrameGrid({ cols: p.cols, rows: p.rows, colGap: p.colGap, rowGap: p.rowGap, merges: p.merges });
+    host.dataset.gfFrom = JSON.stringify({ valign: p.valign, cellPadY: p.cellPadY, rowGap: p.rowGap, colGap: p.colGap });
+    if (block.dataset.layerName) host.dataset.layerName = block.dataset.layerName;
+    for (const k of p.cells) {
+      const fc = [...host.children].find((e) => +e.dataset.gr === k.r && +e.dataset.gc === k.c);
+      const oc = inner.querySelector(`:scope > .grd-cell[data-r="${k.r}"][data-c="${k.c}"]`);
+      if (fc && oc) _buildCell(fc, oc, k);
+    }
+    root.applyFrameGrid(host);
+    root.ensureHistoryCheckpoint?.();
+    const row = block.parentElement;
+    const slot = row && row.classList.contains('row') && row.children.length === 1 ? row : block;
+    slot.replaceWith(host);
+    root.rebindAll?.();
+    root.pushHistory?.('프레임 그리드로 바꾸기');
+    root.buildLayerPanel?.();
+    root.scheduleAutoSave?.();
+    return { ok: true, host };
+  }
+
+  const api = { planFromLegacy, planFromHost, foldPlan, TEXT_ROLES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  if (root) Object.assign(root, { gfPlanFromLegacy: planFromLegacy, gfFoldPlan: foldPlan });
+  if (root) Object.assign(root, { gfPlanFromLegacy: planFromLegacy, gfFoldPlan: foldPlan, gfPlanFromHost: planFromHost, gfConvertGridToFrame: convertGridToFrame });
 })(typeof window !== 'undefined' ? window : null);
