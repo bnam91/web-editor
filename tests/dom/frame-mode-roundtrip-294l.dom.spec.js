@@ -143,6 +143,7 @@ test('B-6 패널 맨 끝에 놓으면 안내선과 같은 자리(끝 여백 앞)
   expect(await nextOfMarked(page)).toBe(g.id);
 });
 /* ★기대 바뀜(66행): 문턱 = 머리 줄 위 1/4 · 가운데 1/2 · 아래 1/4 — 가운데(25%<y<75%)만 «안으로»(선 대신 줄 테두리).
+   (옛 뜻 한 줄: 옛 B-6 음성은 «중첩 프레임 G1 줄 가운데 → 섹션 층 맨 위 R 앞»이었다 — 이제 그 자리는 G1 «안으로»(B-6 값과 같은 규칙)라 옛 뜻은 R 머리 위 1/4 로만 남는다)
    ⇒ 선 ↔ 놓임 두 B-6 은 맨 위 프레임 R 머리 «위 1/4 띠» 안의 한 점(높이 15% 지점)에 놓아 옛 뜻(섹션 층 R 앞)을 그대로 잰다. 15% 는 문턱이 아니라 띠 안에서 고른 점이다 */
 const headTopBand = (page, id) => page.evaluate((id) => { const it = document.getElementById(id)._layerItem; const h = it.querySelector(':scope > .layer-row-header, :scope > .layer-row') || it; h.scrollIntoView({ block: 'center' }); const r = h.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * 0.15]; }, id);
 test('B-6 음성: 프레임 행 윗 띠에서는 안내선이 섹션 층 맨 위 프레임 앞이고 정말 거기 놓인다', async ({ page }) => {
