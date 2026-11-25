@@ -55,3 +55,14 @@ test('144 ⑵ 글자 든 svg — text 가 dropped 에 잡힌다 · 허용 목록
   assert.deepEqual(dropped, ['text']);
   assert.equal(SVG_ALLOWED_TAGS.includes('text'), false, '⛔허용 목록 안 넓힘(보안 경계)');
 });
+
+/* 0.9.13 144행 되돌림(휴먼QA 05 · 261125): 글자 든 SVG 를 라이브러리에 «저장»하면 썸네일에서 글자가 조용히 빠짐(토스트 0) — 저장 길도 같은 검사·같은 낱말.
+   ⓐ 저장 = 같은 세척기 dropped + 같은 _droppedNote 토스트(ⓑ 썸네일 글자 살림 = 허용 목록 넓힘 = 보안 경계 → 안 함 · 위 «허용 목록 그대로»). */
+test('144 ⑶ 라이브러리 «저장» 길도 버려질 태그를 알린다(같은 _droppedNote)', () => {
+  const s = read('js/props/prop-iconify.js');
+  const body = s.slice(s.indexOf('const submitSave = async'), s.indexOf("saveBtn?.addEventListener('click'"));
+  assert.ok(body.length > 100, '[전제] submitSave 몸');
+  assert.match(body, /sanitizeSvgString\(svg,\s*\{[^}]*\bdropped\b/, '저장 때 같은 세척기로 버려질 태그를 잰다');
+  assert.match(body, /_droppedNote\(dropped\)/, '같은 낱말(«빠진 요소: …») 한 벌');
+  assert.match(body, /showToast\?\.\(`저장: \$\{res\.category\}\/\$\{res\.file\}\$\{_droppedNote\(dropped\)\}/, '저장 토스트에 붙여 말한다');
+});
