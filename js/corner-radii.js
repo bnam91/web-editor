@@ -38,7 +38,7 @@ export function writeCornersMany(list, key, arr, styleToo = false) {
     const one = _num(e.dataset[key]) ?? 0, cur = readCorners(e.dataset, key, one) || [one, one, one, one];
     const nx = arr ? arr.map((v, k) => (v == null ? cur[k] : v)) : null;
     writeCorners(e.dataset, key, nx);
-    if (!arr) { const m = foldCorners(cur); if (String(m) !== e.dataset[key]) e.dataset[key] = String(m); }   // 끔 = 자식마다 제 max 로 접음(리뷰 N1 · 같으면 손 0)
+    if (!arr && e.dataset[key] != null) { const m = foldCorners(cur); if (String(m) !== e.dataset[key]) e.dataset[key] = String(m); }   // 끔 = 자식마다 제 max 로 접음(리뷰 N1 · 같으면 손 0 · 키 없던 자식은 안 씀 = 옛 바이트 · 3회차 ④)
     if (styleToo) writeStyleCorners(e, nx, one);
   });
 }

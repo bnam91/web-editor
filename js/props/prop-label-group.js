@@ -251,7 +251,9 @@ function showLabelGroupProperties(block, selectedItem) {
 
   // 모서리
   if (selectedItem) wireAppearanceSection({ radius: { numberId: 'lg-item-radius-number', max: 50, apply: (v) => { selectedItem.style.borderRadius = v + 'px'; selectedItem.dataset.radius = v; },
-    corners: { read: () => readCorners(selectedItem.dataset, 'radius', selectedItem.dataset.radius), apply: (a) => { writeCorners(selectedItem.dataset, 'radius', a); writeStyleCorners(selectedItem, a, parseInt(selectedItem.dataset.radius) || 0); } }, commit: () => window.pushHistory?.() } });   // 표준 Appearance A3(슬라이더 걷음 · 모양 변수에 묶이면 칸 없음 = 무동작)   // 모서리 따로(7-3) — 고른 태그
+    corners: { read: () => readCorners(selectedItem.dataset, 'radius', selectedItem.dataset.radius),
+      keepSingle: () => /%$/.test(selectedItem.dataset.radius || ''),   // 원형(50%) = 끌 때 % 한 값 그대로(3회차 ③)
+      apply: (a) => { writeCorners(selectedItem.dataset, 'radius', a); if (!a && /%$/.test(selectedItem.dataset.radius || '')) selectedItem.style.borderRadius = selectedItem.dataset.radius; else writeStyleCorners(selectedItem, a, parseInt(selectedItem.dataset.radius) || 0); } }, commit: () => window.pushHistory?.() } });   // 표준 Appearance A3(슬라이더 걷음 · 모양 변수에 묶이면 칸 없음 = 무동작)   // 모서리 따로(7-3) — 고른 태그
 
   // B1 — 모양 변수 끊기·바꾸기·연결 (변수 값은 좌측 Design System 에서 고친다)
   const _rebind = (name) => {

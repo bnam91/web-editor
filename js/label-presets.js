@@ -108,7 +108,7 @@ export function applyLabelStyleToItem(item, s) {
     const circle = s.shape === 'circle';
     item.dataset.shape = s.shape;
     item.classList.toggle('label-circle', circle);
-    if (circle) { item.style.borderRadius = '50%'; item.dataset.radius = '50%'; }
+    if (circle) { item.style.borderRadius = '50%'; item.dataset.radius = '50%'; globalThis.cornerRadii?.writeCorners(item.dataset, 'radius', null); }   // 원형 = 모서리 따로 끔(7-3 · 3회차 ②)
   }
   if (s.radius != null && item.dataset.shape !== 'circle') {
     const r = parseInt(s.radius, 10);
