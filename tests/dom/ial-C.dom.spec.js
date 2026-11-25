@@ -104,7 +104,7 @@ for (const kind of Object.keys(KINDS)) {
       document.getElementById('__xclone')?.remove();
       const clone = await ex.prepareCloneForCapture(sec, 860, true);
       ex.renderComponentsInClone?.(clone);
-      clone.id = '__xclone'; clone.style.top = '0px'; clone.style.left = '0px'; clone.style.background = '#ffffff';
+      clone.id = '__xclone'; clone.style.top = '0px'; clone.style.left = '0px'; clone.style.background = '#ffffff'; clone.style.zIndex = '2147483647';   // 왼 패널(≈240px)이 고정 복제본 위에 그려져 화면 찍기가 그 띠를 패널로 읽던 것(탐침: 복제 DOM 화면 x 136.5 · 픽셀 240)
       return { ox: +b.dataset.offsetX, oy: +b.dataset.offsetY, inX: (sr.left - br.left) / k, inY: (sr.top - br.top) / k };
     }, [ids.sec, ids.id]);
     expect([m.ox, m.oy], '[전제] 패널 X/Y 가 모델에 닿았다').toEqual([120, 80]);
