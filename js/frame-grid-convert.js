@@ -98,6 +98,7 @@
       const at = `칸 ${k.r + 1}·${k.c + 1}`;
       const deco = k.gfCell ? parse(k.gfCell, {}) : {};
       if (!k.gfCell && k.styled) why.push(`${at} 꾸밈 표식 없음(새로 꾸민 칸 · 다음 조각)`);
+      if (k.gfCell && k.cellCss !== k.gfCellCss) why.push(`${at} 꾸밈을 바꾼 칸(변환 뒤 바뀜 · 옛 값으로 조용히 못 돌린다)`);
       const lines = [];
       (k.kids || []).forEach((d, i) => {
         const w = `${at} 블럭 ${i + 1}`;
@@ -198,6 +199,7 @@
       if (fc && oc) _buildCell(fc, oc, k);
     }
     root.applyFrameGrid(host);
+    for (const fc of host.children) if (fc.dataset.gfCell) fc.dataset.gfCellCss = cellCssOf(fc);   // 그린 뒤의 칸 꼴 = 되돌림 때 «바뀌었나» 자
     root.ensureHistoryCheckpoint?.();
     const row = block.parentElement;
     const slot = row && row.classList.contains('row') && row.children.length === 1 ? row : block;
@@ -209,7 +211,54 @@
     return { ok: true, host };
   }
 
+  /* ══ DOM 판 — 읽기·되짓기(CONV-REV) ══ */
+  const cellCssOf = (fc) => JSON.stringify(CELL_CSS.map((p) => fc.style[p] || ''));
+  function _kidOf(e) {
+    const tb = e.classList.contains('text-block') ? e
+      : (e.dataset.textFrame === 'true' && e.children.length === 1 && e.firstElementChild.classList.contains('text-block') ? e.firstElementChild : null);
+    if (tb) {
+      const ce = tb.querySelector('[class^="tb-"]');
+      return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, css: ce ? ce.style.cssText : '', html: ce ? ce.innerHTML : '', text: ce ? ce.textContent : '' };
+    }
+    if (e.classList.contains('gap-block')) return { kind: 'gap', gfLine: e.dataset.gfLine, gfCss: e.dataset.gfCss, css: e.style.cssText, height: parseFloat(e.style.height) || 0 };
+    if (e.classList.contains('frame-block')) return { kind: 'frame' };
+    return { kind: 'other', name: e.classList[0] || e.tagName.toLowerCase() };
+  }
+  /** 호스트 DOM → 서술(planFromHost 입력). */
+  function readHost(host) {
+    const tracks = (k) => parse(host.dataset[k], []).map((t) => t.s);
+    const cells = [...host.children].filter((e) => e.dataset.gridCell === 'true').map((fc) => {
+      const d = fc.dataset;
+      return { r: +d.gr, c: +d.gc, rs: +d.grs || 1, cs: +d.gcs || 1, gfCell: d.gfCell, gfCellCss: d.gfCellCss, cellCss: cellCssOf(fc),
+        styled: !!((d.bg && d.bg !== 'transparent') || +d.radius > 0 || +d.padY > 0 || +d.padX > 0),
+        kids: [...fc.children].map(_kidOf) };
+    }).sort((a, b) => a.r - b.r || a.c - b.c);
+    return { cols: tracks('gridCols'), rows: tracks('gridRows'), colGap: num(host.dataset.gridColGap) ?? 0, rowGap: num(host.dataset.gridRowGap) ?? 0,
+      merges: cells.filter((k) => k.rs * k.cs > 1).map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs })), from: parse(host.dataset.gfFrom, null), cells };
+  }
+
+  /** 프레임 그리드 호스트 → 옛 grid-block(제자리 · 이력 한 칸). 반환 { ok, block } | { ok:false, why[] }(아무것도 안 바뀜).
+   *  shortcut: 호스트 자체의 배경·패딩·폭은 안 본다(옛 블럭에 자리 없음) — 호스트 꾸밈 패널이 열리면 거절 이유로 더한다. */
+  function convertFrameToGrid(host) {
+    if (!host || !host.classList || !host.classList.contains('frame-block') || host.dataset.layout !== 'grid' || host.dataset.gridCell === 'true') return { ok: false, why: ['프레임 그리드 호스트가 아니에요'] };
+    const res = planFromHost(readHost(host));
+    if (!res.plan) return { ok: false, why: res.why };
+    const m = foldPlan(res.plan), ds = res.plan.ds;
+    const cells = m.cells.map((row, r) => (r === 0 ? row.map((o, c) => ({ ...o, lines: m.cols[c].lines })) : row));
+    const { row, block } = root.makeGridBlock({ cols: m.cols, rows: m.rows, cells, gap: +ds.colGap, rowGap: +ds.rowGap, colGap: +ds.colGap, valign: ds.valign, cellPadY: +ds.cellPadY });
+    if (m.merges.length) block.dataset.merges = JSON.stringify(m.merges);
+    if (host.dataset.layerName && host.dataset.layerName !== '그리드') block.dataset.layerName = host.dataset.layerName;
+    root.renderDuoBlock(block);
+    root.ensureHistoryCheckpoint?.();
+    host.replaceWith(row);
+    root.rebindAll?.();
+    root.pushHistory?.('옛 그리드로 바꾸기');
+    root.buildLayerPanel?.();
+    root.scheduleAutoSave?.();
+    return { ok: true, block };
+  }
+
   const api = { planFromLegacy, planFromHost, foldPlan, TEXT_ROLES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  if (root) Object.assign(root, { gfPlanFromLegacy: planFromLegacy, gfFoldPlan: foldPlan, gfPlanFromHost: planFromHost, gfConvertGridToFrame: convertGridToFrame });
+  if (root) Object.assign(root, { gfPlanFromLegacy: planFromLegacy, gfFoldPlan: foldPlan, gfPlanFromHost: planFromHost, gfConvertFrameToGrid: convertFrameToGrid, gfReadHost: readHost, gfConvertGridToFrame: convertGridToFrame });
 })(typeof window !== 'undefined' ? window : null);
