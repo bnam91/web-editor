@@ -11,6 +11,8 @@
 const { test, expect } = require('@playwright/test');
 const SC = require('../measure/frame-grid-perf/_scene.js');
 const { waitStableRect } = require('./_root-harness.js');
+// 누름 자리 = 늦은 배치가 멈춘 뒤 · 다시 가운데로 · 다시 멈춘 사각형(rect 만 다시 잡으면 가운데가 화면 밖일 수 있다 — ce7e28fe3)
+async function settledRect(page, id) { await waitStableRect(page, '#' + id); await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id); return waitStableRect(page, '#' + id); }
 
 test('H1 큰 호스트 캔버스 클릭 고르기 = 요소 1000 넘는 강제 재계산 ≤1 · H2 [지킴] 고른 뒤 상태', async ({ page }) => {
   const errs = await SC.boot(page);
@@ -20,8 +22,7 @@ test('H1 큰 호스트 캔버스 클릭 고르기 = 요소 1000 넘는 강제 �
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { void document.body.offsetHeight; r(); }))));
   // 잡은 뒤 늦은 배치(첫 두 프레임 캔버스 폭 514→344·높이 14123→9450)로 호스트가 움직인다 — 지혜맥 앞 끌기 spec 뒤 x +72·가운데가 화면 밖(y −2402) → 과녁 #canvas-wrap
   //   ⇒ 멈출 때까지 기다린 뒤 다시 가운데로 · 다시 멈춘 자리에서 클릭 자리를 잡는다
-  await waitStableRect(page, '#' + box.id); await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), box.id);
-  { const q = await waitStableRect(page, '#' + box.id); box.x = q.left + 2; box.y = q.cy; }
+  { const q = await settledRect(page, box.id); box.x = q.left + 2; box.y = q.cy; }
   const cdp = await page.context().newCDPSession(page); const ev = []; cdp.on('Tracing.dataCollected', (e) => ev.push(...e.value));
   const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
   await cdp.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline,blink.user_timing', transferMode: 'ReportEvents' });
@@ -49,13 +50,13 @@ test('G1 [데이터] 다른 글 편집 중 호스트 가장자리 클릭 = 편�
   const ids = await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
     window.addTextBlock('body', { content: '편집할 글' }); const tb = [...sec.querySelectorAll('.text-block')].find((t) => /편집할 글/.test(t.textContent));
     const h = sec.querySelector('[data-layout="grid"]'); window.deselectAll(); tb.scrollIntoView({ block: 'center' }); return { tb: tb.id, host: h.id }; });
-  const tbBox = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, ids.tb);
+  const tbBox = await settledRect(page, ids.tb).then((q) => ({ x: q.cx, y: q.cy }));
   await page.mouse.dblclick(tbBox.x, tbBox.y);
   await page.waitForFunction((id) => document.getElementById(id).classList.contains('editing') || !!document.getElementById(id).querySelector('[contenteditable="true"]'), ids.tb);
   await page.keyboard.press('End'); await page.keyboard.type(' 추가됨');
   const typed = await page.evaluate((id) => document.getElementById(id).textContent, ids.tb);
   expect(typed, '[전제] 글자가 들어갔다').toContain('추가됨');
-  const hb = await page.evaluate((id) => { const h = document.getElementById(id); h.scrollIntoView({ block: 'center' }); const b = h.getBoundingClientRect(); return { x: b.left + 2, y: b.top + b.height / 2 }; }, ids.host);
+  const hb = await settledRect(page, ids.host).then((q) => ({ x: q.left + 2, y: q.cy }));
   const tip0 = await page.evaluate(() => window.getHistoryTip());
   await page.mouse.click(hb.x, hb.y);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
