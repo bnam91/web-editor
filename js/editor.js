@@ -2724,7 +2724,10 @@ function _selectFlowSibling(sel, dir) {
   const units = [...inner.children].filter(isFlow);
   if (!units.length) return false;
   const i = unit ? units.indexOf(unit) : -1;
-  const next = units[((i < 0 ? (dir > 0 ? -1 : 0) : i) + dir + units.length) % units.length];
+  return _selectLayerUnit(units[((i < 0 ? (dir > 0 ? -1 : 0) : i) + dir + units.length) % units.length]);
+}
+/* 레이어 «한 단위»를 고른다(⇧↑↓ 형제 · Enter 자식 · ⇧Enter 부모가 같이 쓴다) — 고르면 true. */
+function _selectLayerUnit(next) {
   /* ★HBQA 198(현빈 9510 QA 4-b · 0.9.13) — 이웃이 «프레임»이면 selectBlock 이 못 고른다(getBlockById 가 프레임을 블럭으로 안 봄 → 무동작).
      ⇒ 프레임은 레이어 패널 프레임 줄 누름(js/panels/layer-panel-items.js makeLayerFrameItem)과 같은 길로 고른다: 도형 래퍼 = 안 도형(selectShapeBlock) · 그 밖 = 프레임 고르기. */
   if (next.matches('.frame-block:not([data-text-frame])')) {
@@ -2751,6 +2754,43 @@ function _selectFlowSibling(sel, dir) {
   window.showHandlesFor?.(leaf);
   leaf.scrollIntoView?.({ block: 'nearest' });
   return true;
+}
+/* t13B-03 R2(현빈 261125 «Enter = 피그마식 한 겹씩 · 그룹·프레임 둘 다») — FigCraft keymap.rs:288-290(Esc = 해제 · Enter = 자식 · ⇧Enter·\ = 부모) ·
+   cmd/edit/select.rs:66-97(자식 = 고른 것의 «직계» 전부 · 부모 = 고른 것들의 부모 · 페이지는 안 고른다 ⇒ 여기선 캔버스가 페이지, 섹션은 고른다).
+   단위 = 레이어 패널 한 줄(글자 래퍼 = 글자 · 도형 래퍼 = 도형). 프레임 안 단위는 클릭 길처럼 조상 자유 프레임에 .selected(맥락)를 단다. */
+function _unitOfSel(el) {
+  return el.closest('.frame-block[data-text-frame]') || shapeFrameOf(el) || el;
+}
+function _pickLayerUnits(units) {
+  const leafOf = (u) => u.matches('.frame-block[data-text-frame]') ? (u.querySelector(':scope > .text-block') || u)
+    : isShapeFrame(u) ? (u.querySelector(':scope > .shape-block') || u) : u;
+  units.forEach((u, i) => {
+    const isFrame = u.matches('.frame-block:not([data-text-frame])') && !isShapeFrame(u);
+    if (i === 0) { if (!_selectLayerUnit(u)) return; }
+    else window.toggleBlockSelect?.(leafOf(u), u.closest('.section-block'));
+    if (u.parentElement?.closest('.frame-block')) {
+      const af = window._activeFrame;
+      _restoreFreeLayoutFrameSelected(u.parentElement);
+      if (isFrame && i === 0) window._activeFrame = af;
+    }
+  });
+  return true;
+}
+function _selectChildLayers() {
+  if (canvasEl.querySelector(SECTION_BLOCK_TYPE_SEL_SELECTED)) return false;   // 블럭(글자 등)을 골랐다 — 글자 Enter = 편집(옛 길)
+  const picked = _leafSelFrames();
+  if (picked.length !== 1 || window._innermostEntryFrame?.(picked[0], true) !== picked[0]) return false;   // 진짜 프레임·그룹 하나만(도형·글자 래퍼·배너 외곽 아님)
+  const units = [...picked[0].children].filter((c) => c.id && c.matches('.frame-block, ' + SECTION_BLOCK_TYPE_SEL));   // shortcut: 프레임 안 .row 는 안 센다 — 자유·스택 프레임 자식은 직속이다
+  return units.length ? _pickLayerUnits(units) : false;
+}
+function _selectParentLayer() {
+  const leaves = [...canvasEl.querySelectorAll(SECTION_BLOCK_TYPE_SEL_SELECTED)];
+  const picked = leaves.length ? leaves : _leafSelFrames();
+  if (!picked.length) return false;
+  const pars = [...new Set(picked.map((el) => _unitOfSel(el).parentElement?.closest('.frame-block:not([data-text-frame]), .section-block')).filter(Boolean))];
+  if (!pars.length) return false;
+  if (pars[0].classList.contains('section-block')) { window.selectSection?.(pars[0]); return true; }   // 섹션 = 맨 위 프레임 꼴(페이지 아님)
+  return _pickLayerUnits(pars.filter((p) => !p.classList.contains('section-block')));
 }
 /** 단일·다중선택 모두 커버. 중첩 프레임에서 «조상과 자식이 둘 다» 잡힐 때는 조상을 버린다(이중 이동 방지). */
 function _freeNudgeTargets() {
@@ -3399,6 +3439,13 @@ document.addEventListener('keydown', e => {
         if (!_gapFall) return;
       }
     }
+  }
+
+  /* t13B-03 R2 — Enter = 직계 자식 · ⇧Enter·\ = 부모(위 _selectChildLayers 머리말). 못 고르면(글자 하나 등) 아래 옛 Enter(글자 편집)로 흘린다. */
+  if ((e.code === 'Enter' || e.code === 'NumpadEnter' || (e.code === 'Backslash' && !e.shiftKey)) && !e.metaKey && !e.ctrlKey && !e.altKey && !e.isComposing) {
+    const _t = e.target;
+    const _typing = _t && (_t.tagName === 'INPUT' || _t.tagName === 'TEXTAREA' || _t.tagName === 'SELECT' || _t.isContentEditable);   // 글 편집 중 = 초점이 contentEditable(핸들러 첫 문장도 막는다)
+    if (!_typing && ((e.code === 'Backslash' || e.shiftKey) ? _selectParentLayer() : _selectChildLayers())) { e.preventDefault(); return; }
   }
 
   // 블록 추가 단축키: addGap/addText/addAsset (사용자 설정 가능, 기본 G/T/A — IME 안전: e.code 사용)
