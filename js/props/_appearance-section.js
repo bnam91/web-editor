@@ -114,14 +114,15 @@ function _appWireCorners(r) {
     }
   };
   const done = r.commit || (() => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
+  let preOn = parseInt(one.value);   // 켤 때 한 값 — 끌 때 접는 값이 이와 같으면 한 값 키를 «안» 쓴다(규칙① 켬→끔 바이트 그대로 · 한 값 키가 없던 블럭 포함)
   /* 한 값 칸 — 꺼짐 = 옛 길 그대로 · 켬 = 넷 다 그 값(한 값 키도 같이) */
   _appWireNum(r.numberId, { ...r, apply: (v) => { r.apply(v); const a = C.read(); if (a) { C.apply([v, v, v, v]); show([v, v, v, v]); } } });
   _CORNER_CELLS.forEach(([t, , k]) => _appWireNum(`${r.numberId}-${t}`, { min, max: r.max, commit: r.commit,
     apply: (v) => { const a = (C.read() || [0, 0, 0, 0]).slice(); a[k] = v; C.apply(a); show(a); } }));
   btn?.addEventListener('click', () => {
     const a = C.read();
-    if (a) { const m = foldCorners(a); C.apply(null); r.apply(m); one.value = m; one.removeAttribute('placeholder'); delete one.dataset.empty; show(null); }
-    else { const v = parseInt(one.value) || 0; C.apply([v, v, v, v]); show([v, v, v, v]); }
+    if (a) { const m = foldCorners(a); C.apply(null); if (m !== preOn) r.apply(m); one.value = m; one.removeAttribute('placeholder'); delete one.dataset.empty; show(null); }
+    else { const v = parseInt(one.value) || 0; preOn = v; C.apply([v, v, v, v]); show([v, v, v, v]); }
     done();
   });
 }

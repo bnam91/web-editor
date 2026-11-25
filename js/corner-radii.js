@@ -23,6 +23,22 @@ export const uniformCorners = (arr) => (arr && arr.every((v) => v === arr[0]) ? 
 /** CSS border-radius 값 — 따로 켬 = 네 값 · 꺼짐 = 한 값(px) */
 export const cornersCss = (arr, single) => (arr ? arr.map((v) => `${v}px`).join(' ') : `${single}px`);
 
+/** 여럿(행 자식 등 · 지디 규칙③ 한 값 Mixed 와 같은 꼴) — 하나도 안 켰으면 null · 모서리마다 다 같으면 값 / 다르면 null(Mixed) · 안 켠 것은 넷 다 제 한 값 */
+export function readCornersMany(list, key) {
+  const per = list.map((e) => readCorners(e.dataset, key, e.dataset[key]));
+  if (!per.some(Boolean)) return null;
+  const full = per.map((a, i) => a || Array(4).fill(_num(list[i].dataset[key]) ?? 0));
+  return [0, 1, 2, 3].map((k) => (full.every((a) => a[k] === full[0][k]) ? full[0][k] : null));
+}
+/** 여럿 쓰기 — 칸 값 null(Mixed) = 그 자식 제 값 그대로 · arr null = 넷 다 지움 · styleToo = 인라인 border-radius 도 */
+export function writeCornersMany(list, key, arr, styleToo = false) {
+  list.forEach((e) => {
+    const one = _num(e.dataset[key]) ?? 0, cur = readCorners(e.dataset, key, one) || [one, one, one, one];
+    const nx = arr ? arr.map((v, k) => (v == null ? cur[k] : v)) : null;
+    writeCorners(e.dataset, key, nx);
+    if (styleToo) e.style.borderRadius = cornersCss(nx, one);
+  });
+}
 const _LONG = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'];
 /** 인라인 style 네 값 → 배열 · 넷 다 같으면 null(= 한 값 · 새 키가 없는 블럭이라 «켬»은 넷이 다를 때만 남는다) */
 export function readStyleCorners(el) {
@@ -31,10 +47,10 @@ export function readStyleCorners(el) {
 }
 /** 인라인 style 쓰기 — 배열 = 네 값 · null = 한 값(single px) 짧은 꼴로 */
 export function writeStyleCorners(el, arr, single) {
-  if (arr) _LONG.forEach((p, i) => { el.style[p] = `${arr[i]}px`; });
-  else el.style.borderRadius = `${single}px`;
+  if (arr && uniformCorners(arr) == null) _LONG.forEach((p, i) => { el.style[p] = `${arr[i]}px`; });
+  else if (readStyleCorners(el)) el.style.borderRadius = `${arr ? arr[0] : single}px`;   // 넷이 같아짐/끔 = 짧은 한 값으로 · 이미 한 값이면 손 0(인라인이 없던 블럭에 새로 안 씀)
 }
 
 if (typeof window !== 'undefined') {
-  window.cornerRadii = { readCorners, writeCorners, foldCorners, uniformCorners, cornersCss, readStyleCorners, writeStyleCorners };
+  window.cornerRadii = { readCorners, writeCorners, readCornersMany, writeCornersMany, foldCorners, uniformCorners, cornersCss, readStyleCorners, writeStyleCorners };
 }
