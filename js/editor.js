@@ -3446,7 +3446,9 @@ document.addEventListener('keydown', e => {
     const _t = e.target;
     const _typing = _t && (_t.tagName === 'INPUT' || _t.tagName === 'TEXTAREA' || _t.tagName === 'SELECT' || _t.isContentEditable);   // 글 편집 중 = 초점이 contentEditable(핸들러 첫 문장도 막는다)
     /* ★리뷰 261126(지디 76) ⑤ — 단추·레이어 줄(role=button) 초점의 Enter 는 그 단추 몫이다(레이어 줄 Enter = 그 줄 클릭 → 여기서 한 겹 더 내려가 두 겹이 됐다) · 이미 먹힌 키도 안 본다 */
-    const _btn = e.defaultPrevented || !!_t?.closest?.('button, a[href], [role="button"], [role="menuitem"], [role="option"]');
+    /* ★리뷰2(지디 76) ① — 레이어 줄(.layer-item·.layer-row-header · role=button)은 빼고 본다: 그 줄은 이미 골라진 블럭이면 Enter 를 안 먹고(layer-panel-items _rowKey) 여기로 넘긴다 */
+    const _b = _t?.closest?.('button, a[href], [role="button"], [role="menuitem"], [role="option"]');
+    const _btn = e.defaultPrevented || (!!_b && !_b.matches('.layer-item, .layer-row-header'));
     if (!_typing && !_btn && ((e.code === 'Backslash' || e.shiftKey) ? _selectParentLayer() : _selectChildLayers())) { e.preventDefault(); return; }
   }
 

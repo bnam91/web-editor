@@ -246,9 +246,7 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
   item.tabIndex = 0;
   item.setAttribute('role', 'button');
   item.setAttribute('aria-label', `${displayName} 레이어`);
-  item.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); item.click(); }
-  });
+  item.addEventListener('keydown', e => _rowKey(e, item, block));
   item._dragTarget = dragTarget;
   addLayerRename(item.querySelector('.layer-item-name'), block, labels[type] || type);
 
@@ -861,9 +859,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   wrapper.tabIndex = 0;
   wrapper.setAttribute('role', 'button');
   wrapper.setAttribute('aria-label', `${name} ${typeLabel}`);
-  wrapper.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wrapper.click(); }
-  });
+  wrapper.addEventListener('keydown', e => _rowKey(e, wrapper, ssEl));
   wrapper.setAttribute('draggable', 'true');
   wrapper.addEventListener('click', e => {
     if (e.target.classList.contains('editing')) return;
@@ -942,6 +938,9 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
       group.classList.toggle('collapsed');
     });
     header.setAttribute('draggable', 'true');
+    header.tabIndex = 0;   // a11y(N8) — 자식 있는 프레임·그룹 줄도 다른 줄처럼 초점·Enter(리뷰2 ①)
+    header.setAttribute('role', 'button');
+    header.addEventListener('keydown', e => _rowKey(e, header, ssEl));
     header.addEventListener('click', e => {
       if (e.target.closest('.layer-chevron')) return;
       if (e.target.classList.contains('editing')) return;
@@ -983,6 +982,13 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   return wrapper;
 }
 
+/* ★리뷰2 261126(지디 76) ① — 레이어 줄 Enter: 그 줄 블럭이 이미 골라졌거나 ⇧Enter 면 줄이 손 안 대고 캔버스 Enter 길(editor.js — 자식/부모 고르기 · 글자 편집)로 넘긴다.
+   안 그러면 줄이 preventDefault + 다시 고르기를 해서 Enter 한 겹 내려가기·⇧Enter 부모가 레이어 초점에선 아예 안 됐다. Space·안 골라진 줄 Enter = 옛 그대로(그 줄 고르기). */
+function _rowKey(e, row, el) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (e.key === 'Enter' && (e.shiftKey || el?.classList?.contains('selected') || el?.querySelector?.(':scope > .shape-block.selected'))) return;
+  e.preventDefault(); row.click();
+}
 /* t13B-03 R3(현빈 261125 «레이어 패널: 그룹 안 순서 바꾸기 · 안으로 넣기») — 그룹 자식 목록에 놓으면 그 그룹 «안» 그 자리(쌓기 순서 = DOM 순서 · 레이어 순서와 같다).
    피그마식: 끌어서 그룹을 떠나는 길은 레이어 패널뿐이고(캔버스 끌기는 block-drag.js 가 막는다), 들어오는 것도 여기서. 화면 자리는 그대로(좌표를 그룹 안쪽 원점으로 바꾼다) · 상자는 자식을 따라 늘어난다(R1 · growGroupToFitChildren).
    ⛔다른 섹션 것·그룹 자신·그 조상·오버레이 줄은 안 받는다(그땐 섹션 목록 처리기로 안 넘기고 그냥 무시 — 놓을 자리가 그룹 안이었으니).
@@ -1013,7 +1019,8 @@ function bindGroupLayerDrop(groupEl, list) {
     if (!list.querySelector(':scope > .layer-drop-indicator')) placeLine(e.clientY);
     const ref = list.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null;
     const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets.filter(ok) : null;
-    const els = (multi?.length ? multi : [src]).sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    const els = (multi?.length ? multi : [src]).filter((el, _i, a) => !a.some((o) => o !== el && o.contains(el))).sort(   // 리뷰2 ④ — 조상이 같이 골라졌으면 자식은 조상째 간다(안 거르면 프레임 밖 형제로 빠졌다)
+      (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
     const sc = parseFloat(document.getElementById('canvas-scaler')?.style.transform?.match(/scale\(([^)]+)\)/)?.[1] || 1);
     /* ★리뷰 261126(지디 76) ② — 옮기기 «전»에 전부 잰다(앞 것을 옮기면 뒤 흐름 블럭이 그 높이만큼 올라와 어긋났다). 중심으로 잰다 — 회전 블럭은 rect 가 회전 상자다(⌘G block-factory _bleedBox 와 같은 뜻). */
     const pre = new Map(els.map((el) => { const r = el.getBoundingClientRect(); return [el, { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: el.offsetWidth, h: el.offsetHeight, inside: el.parentElement === groupEl, abs: getComputedStyle(el).position === 'absolute' }]; }));
@@ -1039,7 +1046,7 @@ function bindGroupLayerDrop(groupEl, list) {
       if (m.abs) return;
       /* ③ 흐름 → 좌표: 보이던 폭을 style·dataset 둘 다에(dataset '100%' 가 남으면 ⌘Z·열기 뒤 부푼다) · 흐름 마진(가운데 auto·패딩 제외 음수·회전 보정)은 좌표가 이미 담았으니 걷는다 · translate 도 left/top 이 담았다 */
       if (el.offsetWidth !== m.w || el.dataset.width != null) { el.style.width = m.w + 'px'; el.style.maxWidth = 'none'; if (el.dataset.width != null) el.dataset.width = String(m.w); }   // max-width:100% 면 그룹 폭에 잘린다 — 그룹이 자식을 따라 늘어난다(R1)
-      el.style.margin = '0';
+      el.style.marginLeft = '0'; el.style.marginRight = '0';   // 흐름 가로 마진(가운데 auto·패딩 제외 음수)만 — 위·아래는 회전 보정·반사 여백(rotMarginY·rfMarginY)의 자리라 applyFrameRotationMargin 이 맡는다(리뷰2 ③)
       if (el.style.transform) el.style.transform = el.style.transform.replace(/translate\([^)]*\)\s*/g, '').trim();
       delete el.dataset.translateX; delete el.dataset.translateY;
       window.applyFrameRotationMargin?.(el);   // absolute 면 rotMarginY 를 걷는다(frame-geometry)

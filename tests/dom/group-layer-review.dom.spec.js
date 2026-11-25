@@ -5,7 +5,12 @@
  *   V3 ③ 흐름 글자 TA 를 G 에 = dataset.width 가 style 폭과 같다 · 열기 뒤 폭 그대로.  흐름 회전 프레임 F 를 G 에 = 회전 마진 걷힘 · 중심 화면 자리 그대로 · 열기 뒤 그대로.
  *   V4 ④ 섹션 직속 흐름 그룹(TA·TB ⌘G)에서 진입한 글자를 오른쪽으로 끌어도 그 그룹 폭·max-width 무변(섹션 밖으로 안 나감).
  *   V5 ⑤ G 를 고른 채 단추에 초점 · Enter = 단추 몫(선택은 G 그대로 · 자식으로 안 내려감).
- * 양성대조: 2300950b0(리뷰 전 판)의 js/panels/layer-panel-items.js·js/frame-geometry.js·js/editor.js 로 = V1·V2·V3·V4·V5 빨강(같은 대본 · 커밋 본문). */
+ *   ── 리뷰2(지디 261126) ──
+ *   V1b ① 그라데이션·줌·선 스티커·돌린 스티커 · R 이 섹션 아래 · 열기 뒤.   V3 전제 = F2 dataset.width 있음(없으면 그냥 통과하던 꼴 막음).
+ *   V4 ② 흐름 그룹 = 아래로 높이만(끌기·레이어 넣기) · 폭·max-width·marginTop 무변 · 다음 흐름 블럭과 안 겹침 · 열기 뒤.
+ *   V6 ① 진짜 레이어 줄 초점 Enter = 자식 · ⇧Enter = 부모(V5 단추 초점 Enter 는 그대로 막힘).   V7 ③ 반사 여백 margin-bottom 이 남는다.
+ *   ④(프레임 ＋ 그 자식 같이 넣기)는 레이어 UI 로 못 만든다(머리 줄은 다중 끌기 명부 .layer-item.active 에 안 든다) — 걸러내기 한 줄만 · 시험 없음.
+ * 양성대조: 2300950b0(리뷰 전 판)의 js/panels/layer-panel-items.js·js/frame-geometry.js·js/editor.js 로 = V1·V2·V3·V4·V5 빨강 · 6b22d134c(리뷰2 전 판) 로 = V1b·V3·V4·V6·V7 빨강(같은 대본 · 커밋 본문). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
@@ -41,10 +46,10 @@ const at = (page, id, base) => page.evaluate(({ id, base, FR }) => {
 const near = (a, b, d = 2) => Math.abs(a - b) <= d;
 const same = (a, b) => near(a.cx, b.cx) && near(a.cy, b.cy);
 
-async function scene(page) {
+async function scene(page, { rLast = false } = {}) {
   await page.setViewportSize({ width: 1500, height: 1800 });
   const errs = await bootApp(page);
-  const ids = await page.evaluate(async (FR) => {
+  const ids = await page.evaluate(async ({ FR, rLast }) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); const sec = c.querySelector('.section-block'); window.__sec = sec.id;
     const into = (par, sel, fn) => { window.deselectAll(); window.selectSection(sec); window._activeFrame = par ? document.getElementById(par) : null;
@@ -59,12 +64,16 @@ async function scene(page) {
     const TB = into(null, '.text-block', () => window.addTextBlock('body'));
     const F = into(null, FR, () => window.addFrameBlock()); window.updateFrameBlock(F.id, { width: 200, height: 120, rotateDeg: 30 });
     window.applyFrameRotationMargin?.(F);
+    const F2 = into(null, FR, () => window.addFrameBlock());   // 손 안 댄 흐름 프레임 — dataset.width 기본값(리뷰2 V3 전제)
+    const S = into(null, '.shape-block', () => window.addShapeBlock('rectangle')); const SH = S.closest('.frame-block');
+    SH.dataset.rfMarginY = '20'; SH.style.marginBottom = '20px';   // 반사 여백 꼴(effects-reflect _setHostMargin 이 거는 키·자리 그대로 · 리뷰2 ③)
     window.selectSection(sec); window.addStickerBlock({ count: '1', x: 600, y: 60 });
     const ST = sec.querySelector('.sticker-block');
+    if (rLast) { const inner = sec.querySelector(':scope > .section-inner'); let u = document.getElementById(R); while (u.parentElement !== inner) u = u.parentElement; inner.appendChild(u); }
     window.deselectAll();
     const unit = (t) => t.closest('.frame-block[data-text-frame]') || t;
-    return { R, K1: K1.id, K2: K2.id, TA: TA.id, TAU: unit(TA).id, TB: TB.id, TBU: unit(TB).id, F: F.id, ST: ST.id };
-  }, FR);
+    return { R, K1: K1.id, K2: K2.id, TA: TA.id, TAU: unit(TA).id, TB: TB.id, TBU: unit(TB).id, F: F.id, F2: F2.id, SH: SH.id, ST: ST.id };
+  }, { FR, rLast });
   await reopen(page);
   await page.evaluate(() => { window.applyZoom(60); window.clearHistory?.(); }); await waitZoomSettled(page, 60);
   await page.evaluate((R) => document.getElementById(R).scrollIntoView({ block: 'start' }), ids.R); await raf(page);
@@ -109,11 +118,15 @@ test('V2 ② 흐름 글자 둘을 함께 그룹에 = 둘 다 화면 자리 그�
 test('V3 ③ 흐름 글자·회전 프레임을 그룹에 = 폭 정본·회전 마진 · 열기 뒤 그대로', async ({ page }) => {
   const s = await scene(page);
   expect(await page.evaluate((F) => document.getElementById(F).dataset.rotMarginY != null, s.F), '[전제] F 회전 마진').toBe(true);
-  const t0 = await at(page, s.TAU, s.R);
+  const dw0 = await page.evaluate((id) => document.getElementById(id).dataset.width ?? null, s.F2);
+  expect(dw0, '[전제] 흐름 프레임 F2 에 dataset.width(정본)가 있다').not.toBe(null);
+  const t0 = await at(page, s.TAU, s.R), q0 = await at(page, s.F2, s.R);
+  await dragRow(page, s.F2, s.K1);
+  await expect.poll(async () => (await at(page, s.F2, s.R)).par).toBe(s.G);
+  const ds = await page.evaluate((id) => { const e = document.getElementById(id); return { sw: e.style.width, dw: e.dataset.width ?? null, ow: e.offsetWidth }; }, s.F2);
+  expect([ds.dw + 'px', ds.ow + 'px'], `F2 dataset.width ${dw0} → ${ds.dw} · style ${ds.sw}`).toEqual([ds.sw, ds.sw]);
   await dragRow(page, s.TAU, s.K1);
   await expect.poll(async () => (await at(page, s.TAU, s.R)).par).toBe(s.G);
-  const ds = await page.evaluate((id) => { const e = document.getElementById(id); return { sw: e.style.width, dw: e.dataset.width ?? null, ow: e.offsetWidth }; }, s.TAU);
-  expect(ds.dw === null || ds.dw + 'px' === ds.sw, `dataset.width ${ds.dw} · style ${ds.sw}`).toBe(true);
   const f0 = await at(page, s.F, s.R);
   await dragRow(page, s.F, s.K1);
   await expect.poll(async () => (await at(page, s.F, s.R)).par).toBe(s.G);
@@ -121,28 +134,43 @@ test('V3 ③ 흐름 글자·회전 프레임을 그룹에 = 폭 정본·회전 �
   const fm = await page.evaluate((F) => { const e = document.getElementById(F); return { mt: e.style.marginTop || '', rm: e.dataset.rotMarginY ?? null }; }, s.F);
   expect([same(f1, f0), fm.rm, parseFloat(fm.mt) || 0], `F ${JSON.stringify(f0)}→${JSON.stringify(f1)} · ${JSON.stringify(fm)}`).toEqual([true, null, 0]);
   await reopen(page);
-  const t2 = await at(page, s.TAU, s.R), f2 = await at(page, s.F, s.R);
-  expect([same(t2, t0), near(t2.w, t0.w), same(f2, f0)], `열기 뒤 TA ${JSON.stringify(t2)} · F ${JSON.stringify(f2)}`).toEqual([true, true, true]);
+  const t2 = await at(page, s.TAU, s.R), f2 = await at(page, s.F, s.R), q2 = await at(page, s.F2, s.R);
+  expect([same(t2, t0), near(t2.w, t0.w), same(f2, f0), same(q2, q0), near(q2.w, q0.w)], `열기 뒤 TA ${JSON.stringify(t2)} · F ${JSON.stringify(f2)} · F2 ${JSON.stringify(q0)}→${JSON.stringify(q2)}`).toEqual([true, true, true, true, true]);
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });
 
-test('V4 ④ 섹션 직속 흐름 그룹은 끌어도 폭·max-width 무변', async ({ page }) => {
+test('V4 ④ 섹션 직속 흐름 그룹 = 아래로 높이만 큰다(끌기·레이어 넣기) · 폭 무변 · 다음 블럭과 안 겹침 · 열기 뒤 그대로', async ({ page }) => {
   const s = await scene(page);
   await clickRow(page, s.TAU); await clickRow(page, s.TBU, 'Shift');
   await page.keyboard.press('Meta+g'); await raf(page);
   const FG = await page.evaluate((id) => { const g = document.getElementById(id).parentElement.closest('.frame-block[data-group="true"]'); return g && getComputedStyle(g).position !== 'absolute' ? g.id : null; }, s.TAU);
   expect(FG, '[전제] 흐름 그룹').not.toBe(null);
-  const w0 = await page.evaluate((id) => { const g = document.getElementById(id); return [g.style.width, g.style.maxWidth, g.offsetWidth]; }, FG);
+  const box = (id) => page.evaluate((id) => { const g = document.getElementById(id), r = g.getBoundingClientRect(); return { sw: g.style.width, mw: g.style.maxWidth, w: g.offsetWidth, h: g.offsetHeight, b: r.bottom, mt: g.style.marginTop || '' }; }, id);
+  const nextTop = (id) => page.evaluate((id) => { let u = document.getElementById(id); const inner = u.closest('.section-inner'); while (u.parentElement !== inner) u = u.parentElement; const n = u.nextElementSibling; return n ? n.getBoundingClientRect().top : null; }, id);
+  const g0 = await box(FG);
   await page.evaluate(() => window.deselectAll());
   const t = await at(page, s.TA, s.R), rb = await page.evaluate((R) => document.getElementById(R).getBoundingClientRect().toJSON(), s.R);
   const x = rb.left + t.cx, y = rb.top + t.cy;
   for (let i = 0; i < 3 && !(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.TA)); i++) { await page.mouse.dblclick(x, y); await raf(page); }
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.TA), '[전제] 진입 ＋ 글자').toBe(true);
   await page.mouse.move(x, y); await page.mouse.down();
-  for (let i = 1; i <= 10; i++) { await page.mouse.move(x + 30 * i, y); await raf(page); }
+  for (let i = 1; i <= 10; i++) { await page.mouse.move(x + 20 * i, y + 8 * i); await raf(page); }
   await page.mouse.up(); await raf(page);
-  const w1 = await page.evaluate((id) => { const g = document.getElementById(id); return [g.style.width, g.style.maxWidth, g.offsetWidth]; }, FG);
-  expect(w1, '흐름 그룹 상자 무변').toEqual(w0);
+  const g1 = await box(FG), tu = await page.evaluate((id) => { const e = document.getElementById(id); return { top: parseFloat(e.style.top) || 0, h: e.offsetHeight, par: e.parentElement.id }; }, s.TAU);
+  expect(tu.par, '[전제] 글자는 그룹 안').toBe(FG);
+  expect([g1.sw, g1.mw, g1.w, g1.mt], '폭·max-width·marginTop 무변').toEqual([g0.sw, g0.mw, g0.w, g0.mt]);
+  expect(g1.h >= tu.top + tu.h, `높이 ${g0.h} → ${g1.h} ⊇ 글자 ${tu.top}+${tu.h}`).toBe(true);
+  const n1 = await nextTop(FG);
+  expect(n1 === null || n1 >= g1.b - 1, `다음 흐름 블럭 top ${n1} ≥ 그룹 bottom ${g1.b}`).toBe(true);
+  // 레이어로 아래 블럭(F) 넣기 = 높이가 F 를 덮게
+  await dragRow(page, s.F, s.TBU);
+  await expect.poll(async () => (await at(page, s.F, s.R)).par).toBe(FG);
+  const g2 = await box(FG), fb = await page.evaluate((id) => { const e = document.getElementById(id); return { top: parseFloat(e.style.top) || 0, h: e.offsetHeight }; }, s.F);
+  expect([g2.sw, g2.w, g2.h >= fb.top + fb.h - 1], `레이어 넣기 뒤 폭 그대로 · 높이 ${g2.h} ⊇ F ${fb.top}+${fb.h}`).toEqual([g0.sw, g0.w, true]);
+  const b2 = await box(FG);
+  await reopen(page);
+  const b3 = await box(FG);
+  expect([b3.sw, b3.w, b3.h], '열기 뒤 그대로').toEqual([b2.sw, b2.w, b2.h]);
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });
 
@@ -154,5 +182,59 @@ test('V5 ⑤ 그룹을 고른 채 단추 초점 Enter = 단추 몫(선택 그대
   await page.evaluate(() => { const b = document.createElement('button'); b.id = 'zzBtn'; b.textContent = 'x'; b.onclick = () => { window.__btn = (window.__btn || 0) + 1; }; document.body.appendChild(b); b.focus(); });
   await page.keyboard.press('Enter'); await raf(page);
   expect([await picked(), await page.evaluate(() => window.__btn || 0)], '선택 G 그대로 · 단추 눌림').toEqual([[s.G], 1]);
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
+
+test('V1b ① 그라데이션·줌·선 스티커·돌린 스티커(dataset.x/y) — R 이 섹션 아래일 때도 화면 자리 그대로 · 열기 뒤 그대로', async ({ page }) => {
+  const s = await scene(page, { rLast: true });
+  const made = await page.evaluate(() => {
+    const sec = document.getElementById(window.__sec), out = {};
+    const mk = (k, fn) => { window.deselectAll(); window.selectSection(sec); const b = new Set(sec.querySelectorAll('[id]')); fn(); const e = [...sec.querySelectorAll('[data-x][data-y]')].find((x) => !b.has(x)); window.deselectAll(); out[k] = e?.id || null; return e; };
+    mk('GR', () => window.addGradientBlock({ x: 520, y: 40 }));
+    mk('ZM', () => window.addZoomBlock({ x: 300, y: 40 }));
+    mk('LN', () => window.addStickerBlock({ shape: 'arrow' }));
+    const rs = mk('RS', () => window.addStickerBlock({ count: '2', x: 700, y: 120 }));
+    if (rs) { rs.dataset.rotation = '35'; window.renderStickerBlock?.(rs); }
+    window.buildLayerPanel?.(); return out;
+  });
+  expect(Object.values(made).every(Boolean), `[전제] 넷 다 만듦 ${JSON.stringify(made)}`).toBe(true);
+  const before = {};
+  for (const [k, id] of Object.entries(made)) before[k] = await at(page, id, s.R);
+  for (const [k, id] of Object.entries(made)) {
+    await dragRow(page, id, s.K1);
+    await expect.poll(async () => (await at(page, id, s.R)).par, `${k} 부모 G`).toBe(s.G);
+    const a = await at(page, id, s.R);
+    expect(same(a, before[k]), `${k} ${JSON.stringify(before[k])} → ${JSON.stringify(a)}`).toBe(true);
+  }
+  await reopen(page);
+  for (const [k, id] of Object.entries(made)) {
+    const a = await at(page, id, s.R);
+    expect([a.par, same(a, before[k])], `열기 뒤 ${k} ${JSON.stringify(before[k])} → ${JSON.stringify(a)}`).toEqual([s.G, true]);
+  }
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
+
+test('V6 ① 레이어 줄 초점 Enter = 그 줄 그룹의 자식 · 자식 줄 초점 ⇧Enter = 그룹', async ({ page }) => {
+  const s = await scene(page);
+  const picked = () => page.evaluate(() => { const a = [...document.querySelectorAll('#canvas .selected')]; return a.filter((x) => !a.some((y) => y !== x && x.contains(y))).map((e) => e.id).sort(); });
+  await clickRow(page, s.G);
+  await expect.poll(picked, '[전제] G 만').toEqual([s.G]);
+  expect(await page.evaluate(() => document.activeElement?.id), '[전제] 초점 = G 레이어 줄').toBe('lpClick');
+  await page.keyboard.press('Enter'); await raf(page);
+  expect(await picked(), 'Enter = 자식 K1·K2').toEqual([s.K1, s.K2].sort());
+  await clickRow(page, s.K1);
+  await expect.poll(picked, '[전제] K1 만').toEqual([s.K1]);
+  expect(await page.evaluate(() => document.activeElement?.id), '[전제] 초점 = K1 레이어 줄').toBe('lpClick');
+  await page.keyboard.press('Shift+Enter'); await raf(page);
+  expect(await picked(), '⇧Enter = 그룹').toEqual([s.G]);
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
+
+test('V7 ③ 반사 여백(rfMarginY) 걸린 도형 래퍼를 그룹에 = margin-bottom 그대로(DOM = dataset)', async ({ page }) => {
+  const s = await scene(page);
+  await dragRow(page, s.SH, s.K1);
+  await expect.poll(async () => (await at(page, s.SH, s.R)).par).toBe(s.G);
+  const m = await page.evaluate((id) => { const e = document.getElementById(id); return [e.dataset.rfMarginY ?? null, e.style.marginBottom]; }, s.SH);
+  expect(m, 'dataset.rfMarginY 와 margin-bottom 이 같다').toEqual(['20', '20px']);
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });

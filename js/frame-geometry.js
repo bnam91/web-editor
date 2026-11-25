@@ -608,17 +608,21 @@ export function growFrameToFitChildren(frameEl) {
    ⑵ 오른쪽·아래로 나갔으면 폭·높이를 넓힌다. ⛔줄이지 않는다(핸들로 키운 상자를 지킨다 · frameFitHeight 와 같은 뜻).
    쓰는 값은 리사이즈 규약 그대로(style.width·dataset.width · style.height·minHeight·dataset.height · left/top·dataset.offsetX/Y) ⇒ 저장·⌘Z·내보내기가 따라온다.
    ⛔그룹이 아니면 손대지 않는다(일반 프레임 무변 — 그쪽은 핸들로만 큰다).
-   shortcut: 회전·뒤집힌 자식은 offsetWidth 로 잰다(돌린 상자 아님) · 흐름 그룹은 안 키운다(위 ④) — 문제로 오면 measureLocalBasis/AABB 로 푼다.
+   shortcut: 회전·뒤집힌 자식은 offsetWidth 로 잰다(돌린 상자 아님) · 흐름 그룹은 아래로 높이만(위 ④) — 문제로 오면 measureLocalBasis/AABB 로 푼다.
    반환: 손댄 그룹 수. */
 export function growGroupToFitChildren(el) {
   let n = 0;
   for (let g = el && el.parentElement && el.parentElement.closest('.frame-block[data-group="true"]'); g; g = g.parentElement && g.parentElement.closest('.frame-block[data-group="true"]')) {
-    /* ★리뷰 261126(지디 76) ④ — 흐름 그룹(섹션 직속 ⌘G · absolute 아님)은 손대지 않는다: 왼쪽으로 못 밀고(흐름 자리) · 폭 100% 가 px·maxWidth none 으로 섹션 밖에 나가고 ·
-       음수 marginTop 은 회전 보정(applyFrameRotationMargin)이 덮는다. 그 그룹은 1cd189937 그대로 둔다(상자 맞춤 없음). */
-    if (g.style.position !== 'absolute') continue;
     const kids = [...g.children].filter((c) => c.style && c.style.position === 'absolute');
     if (!kids.length) continue;
     const L = (c) => parseFloat(c.style.left) || 0, T = (c) => parseFloat(c.style.top) || 0;
+    /* ★리뷰 261126 ④ · 리뷰2 ②(지디 76) — 흐름 그룹(섹션 직속 ⌘G · absolute 아님)은 «아래로 높이만» 키운다: 흐름 자리라 왼·위로 못 밀고(음수 marginTop 은 회전 보정이 덮는다) ·
+       폭 100% 를 px 로 바꾸면 섹션 밖으로 나간다. 높이는 흐름이라 아래 블럭이 같이 밀린다(겹침 없음). */
+    if (g.style.position !== 'absolute') {
+      const ch = g.offsetHeight - g.clientHeight, h = Math.ceil(Math.max(...kids.map((c) => T(c) + c.offsetHeight)) + ch);
+      if (h > g.offsetHeight) { g.style.height = h + 'px'; g.style.minHeight = h + 'px'; g.dataset.height = String(h); n++; }
+      continue;
+    }
     const dx = Math.max(0, -Math.min(...kids.map(L))), dy = Math.max(0, -Math.min(...kids.map(T)));
     if (dx || dy) {
       kids.forEach((c) => {
