@@ -10,6 +10,7 @@
 import { genId, insertAfterSelected } from '../drag-utils.js';
 import { prepareCloneForCapture, renderComponentsInClone, captureCloneToCanvas, isNativeCapture, sectionBgColor } from '../io/export-image.js';   // 프레임 칸 찍기 = grid-step stepPrepare 와 같은 길(③ 새 엔진 0)
 import { withGuideOff } from '../io/capture-safety.js';
+import { prepareGoyaAssetsForClone } from '../io/goya-asset-inline.js';   // 236 — 미리보기(H2C) 칸 찍기도 goya-asset 을 IPC data URL 로(썸네일 T-149 · GIF 와 같은 문)
 import { gridPlusLayer } from './grid-block.js';   // SLIDE-CANVAS-PLUS-ADD-CELL-01 — 캔버스 ＋ 는 그리드 ＋ 층(#grd-plus-layer)을 빌린다(line-host 선례 · 블럭 DOM·저장·PNG 에 안 샘)
 import { bindBlock } from '../drag-drop.js';
 import {
@@ -565,6 +566,13 @@ async function _frameCellImgs(block, opts = {}) {
           const cc = [...track.querySelectorAll(':scope > .sld-cell')];
           cc.forEach((c, i) => Object.assign(c.style, { flex: `0 0 ${sizes[i][0]}px`, width: `${sizes[i][0]}px`, height: `${sizes[i][1]}px`, position: 'relative', inset: 'auto', clipPath: 'none', display: '', margin: '0', borderRadius: '0', boxShadow: 'none' }));   // 둥글기·그림자는 GIF 가 그린다(찍을 땐 네모 칸 그대로)   // 전후 비교 겹침·clip·숨김도 찍을 땐 걷음(칸 전부 · 제 모양)
           cb.querySelector(':scope > .sld-wipe')?.remove();
+          /* 236(SLIDE-PREVIEW-FX-WHITE-CELL-01 · 미카사 Q-236) — 미리보기는 H2C(199 forceH2C)라 칸 안 외부화 사진(goya-asset://)을 html2canvas 가 못 읽어 «흰 칸»이 됐다(GIF 저장 = native 라 정상).
+             ⇒ 썸네일(save-load captureThumbnail · T-149)과 같은 문: 클론의 goya-asset 을 assets:readAsDataUri IPC data URL 로 갈아 끼우고 들어설 때까지 기다린다 · crossOrigin/corsEnabled 로 안 푼다(지디). */
+          if (!native) {
+            const g = await prepareGoyaAssetsForClone(cb);
+            if (g.unresolved.length) console.warn('[slide] 칸 찍기 실패 — goya-asset 을 못 읽어 미리보기 칸에서 빠진다:', g.unresolved);
+            await g.applyAndSettle(cb);
+          }
           const cr = clone.getBoundingClientRect(), rects = cc.map((c) => c.getBoundingClientRect());
           const cap = await captureCloneToCanvas(clone, w, sectionBgColor(sec), native, sec);
           const s = cap.canvas.width / cr.width;
