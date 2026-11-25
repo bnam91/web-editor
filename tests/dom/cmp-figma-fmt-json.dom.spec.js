@@ -27,7 +27,7 @@ async function cmpJson(page, cols, raw) {
 
 test('X0 [지킴] 키 없는 비교 = JSON 바이트 무변', async ({ page }) => {
   const { errs, j } = await cmpJson(page);
-  expect(crypto.createHash('sha256').update(JSON.stringify(j)).digest('hex')).toBe('PIN_X0');
+  expect(crypto.createHash('sha256').update(JSON.stringify(j)).digest('hex')).toBe('0118601cea8f229f89af1745967d325498128952749cdd3959e41fe180278543');
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
