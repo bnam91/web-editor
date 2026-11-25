@@ -39,7 +39,7 @@ const ASSET_RATIO_DEFAULT = true;   // 비율 사슬 기본 = 켬(에셋·이미
 export function showAssetProperties(ab) {
   const currentH   = parseInt(ab.style.height) || ab.offsetHeight || 780;
   const hasImage   = ab.classList.contains('has-image');
-  const currentR   = parseInt(ab.style.borderRadius) || 0;
+  const currentR   = (() => { const c = readStyleCorners(ab); return c ? Math.max(...c) : parseInt(ab.style.borderRadius) || 0; })();   // 모서리 따로 켬 = 한 값 = max(짧은 꼴 parseInt 은 왼위 · 리뷰 2회차)
   const R_MAX      = assetRadiusMax(ab.offsetWidth, ab.offsetHeight);   // t13F-03 — 짧은 변 절반(바닥 120)
   const currentAlign = ab.dataset.align || 'center';
   /* 너비: inline px → 그대로 / inline % → px 환산 / 없거나 calc() → 860 (full)

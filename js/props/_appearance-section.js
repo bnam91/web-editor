@@ -130,7 +130,8 @@ function _appWireCorners(r) {
     if (on) {
       const a = C.read() || seed(), m = foldCorners(a);   // 접기 = 늘 max(FigCraft radius_of)
       C.apply(null);
-      if (m !== single()) { r.apply(m); one.dataset.single = String(m); }   // 한 값 키와 같으면 안 씀(규칙① 바이트 그대로)
+      /* 한 값 키와 같으면 안 씀(규칙① 바이트 그대로) · 여럿 Mixed(한 값 키 없음 = NaN)면 자식마다 제 max 로 이미 접었으니 안 씀(리뷰 N1) */
+      if (Number.isFinite(single()) && m !== single()) { r.apply(m); one.dataset.single = String(m); }
       one.value = m; one.removeAttribute('placeholder'); delete one.dataset.empty; on = false; show(null);
     } else {
       /* Mixed(여럿 값 다름)에서 켜면 자식마다 제 값으로 시작(null = 제 값 · 리뷰 ❺) · 아니면 지금 한 값 넷 */

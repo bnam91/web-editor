@@ -517,8 +517,8 @@ function makeAnnotationBlock(opts = {}) {
   if (anchorRot !== 0) block.dataset.anchorRot = String(anchorRot);   // ★1013t2C7 — 0 이면 키 없음(= 자동 방향)
   if (labelPad != null) block.dataset.labelPad = String(labelPad);   // ★1017t1h5 — null 이면 키 없음(= CSS 기본 4px 8px 유지)
   if (labelMode !== 'image' && labelWidth != null) block.dataset.labelWidth = String(labelWidth);     // ★1013t2C6 — null 이면 키 없음(= 글 길이)
-  if (labelMode !== 'image' && labelRadius != null) block.dataset.labelRadius = String(labelRadius);
-  if (labelMode !== 'image' && labelCorners) writeCorners(block.dataset, 'labelRadius', labelCorners);  // ★1013t2C6 — null 이면 키 없음(= CSS 4px)
+  if (labelMode !== 'image' && labelRadius != null) block.dataset.labelRadius = String(labelRadius);  // ★1013t2C6 — null 이면 키 없음(= CSS 4px)
+  if (labelMode !== 'image' && labelCorners) writeCorners(block.dataset, 'labelRadius', labelCorners);   // 모서리 따로(7-3 · 리뷰 ❷)
   /* ★1017t1h3 — 서식이 ★없으면 키를 ★안 단다(= 옛 저장본과 ★같은 바이트). 이미지 모드엔 ★글이 없다.
      ⛔순서는 ANNOT_DATA_KEYS 의 ★마지막과 ★같아야 한다(위 F2 주석 — 직렬화 문자열이 갈리면 ⌘Z 유령 칸이 난다). */
   /* ★★t3-01 — ★표식이 ★있을 때만 ★다른 그림을 낸다. ⛔없으면 ★아래가 ★예전 그대로다(회귀 0 · 검사가 그 축을 잰다). */
@@ -676,8 +676,8 @@ function annotPropsFromDataset(block) {
     labelBorderWidth: _annNum(ds.labelBorderWidth, D.labelBorderWidth),
     labelPad:         (ds.labelPad != null && ds.labelPad !== '') ? _annNum(ds.labelPad, D.labelPad) : D.labelPad,   // ★1017t1h5 — 키 없으면 null(CSS 기본)
     labelWidth:       annotClampLabelBox(ds.labelWidth, 'labelWidth'),     // ★1013t2C6 — 키 없으면 null(글 길이)
-    labelRadius:      annotClampLabelBox(ds.labelRadius, 'labelRadius'),
-    labelCorners:     readCorners(ds, 'labelRadius')?.map((v) => annotClampLabelBox(v, 'labelRadius') ?? 0) || null,   // 모서리 따로(7-3 · 리뷰 ❷)   // ★1013t2C6 — 키 없으면 null(CSS 4px · 옛 저장본)
+    labelRadius:      annotClampLabelBox(ds.labelRadius, 'labelRadius'),   // ★1013t2C6 — 키 없으면 null(CSS 4px · 옛 저장본)
+    labelCorners:     readCorners(ds, 'labelRadius')?.map((v) => annotClampLabelBox(v, 'labelRadius') ?? 0) || null,   // 모서리 따로(7-3 · 리뷰 ❷)
     labelDx:          annotLabelOffsetOf(block).dx,   // ★1013t1A3 — 안 읽으면 리로드·⌘Z 복원 때 오프셋이 화면에서 사라진다
     labelDy:          annotLabelOffsetOf(block).dy,
     anchorRot:        annotAnchorRotOf(block),        // ★1013t2C7 — 안 읽으면 리로드·⌘Z 복원 때 회전이 사라진다

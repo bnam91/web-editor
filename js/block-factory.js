@@ -5276,6 +5276,7 @@ function updateLabelGroupBlock(blockId, partial = {}) {
       if (isCircle) {
         item.style.borderRadius = '50%';
         item.dataset.radius     = '50%';
+        window.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 원형 = 모서리 따로 끔(7-3 · 리뷰 N2)
       } else {
         const r = parseInt(item.dataset.radius);
         const rPx = Number.isFinite(r) ? r : 40;

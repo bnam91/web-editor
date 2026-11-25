@@ -90,7 +90,8 @@ export function showTextProperties(tb) {
   const currentClass = ['tb-h1','tb-h2','tb-h3','tb-body','tb-caption','tb-label','tb-bullet','tb-liner'].find(c => contentEl.classList.contains(c)) || (isSpeechBubble ? 'tb-bubble' : isLiner ? 'tb-liner' : 'tb-body');
   const rawBg = window.getComputedStyle(contentEl).backgroundColor;
   const currentBgColor = (!rawBg || rawBg === 'rgba(0, 0, 0, 0)' || rawBg === 'transparent') ? '#111111' : (rgbToHex(rawBg) || '#111111');
-  const currentRadius = Math.round(panelRenderedPx(contentEl, 'borderTopLeftRadius'));   // 묶음 B E113 — 그려진 모서리(CSS var(--preset-label-radius)=8). 옛 `|| 4` 는 빈 값·0 둘 다 4
+  const _lc4 = window.cornerRadii?.readStyleCorners(contentEl) ?? null;   // 모서리 따로 켬 = 한 값 = max(왼위만 읽지 않음 · 7-3 리뷰 2회차)
+  const currentRadius = _lc4 ? Math.max(..._lc4) : Math.round(panelRenderedPx(contentEl, 'borderTopLeftRadius'));   // 묶음 B E113 — 그려진 모서리(CSS var(--preset-label-radius)=8). 옛 `|| 4` 는 빈 값·0 둘 다 4
   const isLabel = currentClass === 'tb-label';
   const currentTail = tb.dataset.tail || 'left';
   /* BT3 — dataset 이 없으면 «기본»(템플릿의 selected 판정·makeSpeechBubbleBlock 기본값과 같은 값). 옛 'imessage' 폴백은 드롭다운엔 iMessage 를 띄우고 모습은 기본이라 어긋났다. */

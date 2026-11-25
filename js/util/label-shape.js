@@ -71,6 +71,7 @@ export function bindLabelItem(item, name, spec) {
   item.dataset.labelShape = name;
   item.dataset.bg = st.bg; item.dataset.color = st.color;
   item.dataset.radius = st.radius.endsWith('px') ? String(parseFloat(st.radius)) : st.radius;
+  globalThis.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 모양 묶음 = 모서리 따로 끔(7-3 · 리뷰 N2)
   return true;
 }
 

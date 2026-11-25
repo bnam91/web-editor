@@ -521,7 +521,7 @@ function updateBanner02Block(blockId, partial = {}) {
   };
   if (partial.width  !== undefined) { if (_setNum('bannerW', partial.width, 80, 4000))  applied.width  = Number(partial.width); }
   if (partial.height !== undefined) { if (_setNum('bannerH', partial.height, 40, 4000)) applied.height = Number(partial.height); }
-  if (partial.radius !== undefined) { if (_setNum('radius',  partial.radius, 0, 400))   applied.radius = Number(partial.radius); }
+  if (partial.radius !== undefined) { if (_setNum('radius',  partial.radius, 0, 400))   { applied.radius = Number(partial.radius); globalThis.cornerRadii?.writeCorners(block.dataset, 'radius', null); } }   // 한 값 씀 = 모서리 따로 끔(7-3 · 리뷰 N2)
   if (partial.bg !== undefined && partial.bg !== null) {
     block.dataset.bg = String(partial.bg);
     applied.bg = block.dataset.bg;

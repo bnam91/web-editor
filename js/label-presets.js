@@ -114,6 +114,7 @@ export function applyLabelStyleToItem(item, s) {
     const r = parseInt(s.radius, 10);
     const px = Number.isFinite(r) ? r : 40;
     item.style.borderRadius = px + 'px'; item.dataset.radius = String(px);
+    globalThis.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 한 값 씀 = 모서리 따로 끔(7-3 · 리뷰 N2)
   }
   if (s.padT != null) item.style.paddingTop = s.padT;
   if (s.padB != null) item.style.paddingBottom = s.padB;
