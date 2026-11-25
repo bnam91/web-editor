@@ -315,7 +315,7 @@ function _makeSlideHHandle(block) {
     e.stopPropagation(); e.preventDefault();
     const y0 = e.clientY, h0 = readSlideState(block).layout.h, z = (window.currentZoom || 40) / 100;
     const mv = (ev) => { setSlideLayout(block, { h: Math.round(h0 + (ev.clientY - y0) / z) }); kickSlidePlus(); };
-    const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); if (readSlideState(block).layout.h !== h0) { window.pushHistory?.('슬라이드 높이'); window.scheduleAutoSave?.(); } };
+    const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); if (readSlideState(block).layout.h !== h0) { window.pushHistory?.('슬라이드 높이'); window.scheduleAutoSave?.(); window.showSlideProperties?.(block, { cell: block.querySelector('.sld-cell.selected') }); } };   // 142 휴먼 QA 08 — 놓은 뒤 패널 «높이» 칸도 따라오게(칸 손잡이 up 과 같은 손)
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
   });
   return h;
