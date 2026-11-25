@@ -100,7 +100,7 @@ test('S4 겹침 0 — 절 머리끼리 안 겹치고 패널 안 · 제목 글자
     const outside = heads.filter((h) => h.left < P.left - 0.5 || h.right > P.right + 0.5).length;
     return { n: heads.length, overlap, outside, small: fs.filter((v) => v < minFs).length };
   });
-  expect(r.n, '[전제] 브릿지 절 셋').toBe(3);
+  expect(r.n, '[전제] 브릿지 절 넷').toBe(4);   /* ★기대 바뀜(234 IAL 모든 블럭 · a1081c34d) — 브릿지에 Position 절(머리 IAL 단추)이 더해짐 · 재는 것(겹침·패널 밖·글자 크기) 무변 */
   expect(r.overlap, '★절 머리 겹침').toEqual([]);
   expect(r.outside, '★패널 밖 절 머리').toBe(0);
   expect(r.small, '★--ui-fs-10 보다 작은 제목').toBe(0);
