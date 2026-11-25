@@ -1,0 +1,153 @@
+/* ial-C — 0.9.13 234 NEW-현빈QA-IAL-ALL-BLOCKS-01 묶음 C(탑 워커 fill · 지디 판정 261126 · 표 ~/tp-briefs/TABLE-233-234.md)
+ *   mockup(addMockupBlock) · device mockup(addDeviceMockupBlock(피커 키 · 그 기본 폭)) = 같은 블럭(.mockup-block · showMockupProperties) · 흐름(.row) 안 ⇒ IAL 켬
+ *   I1 Position 머리 IAL 단추(진짜 클릭) → 떠 있음 · 자리·보이는 폭/높이 그대로(|Δ|≤1) · 다시 누름 = 원래 .row · 자리 · 저장 바이트(style·dataset) 처음 그대로
+ *   I5 저장(serializeProject) → 다시 띄움(bootApp) → applyProjectData → 떠 있고 자리 그대로
+ *   I7 토글 = ⌘Z 한 걸음(되돌리면 원래 .row)
+ *   X1 패널 X/Y = 120/80 → PNG(I6 꼴 · 빨간 화면 좌상단 = 모델 좌표 + 화면 안쪽 들임) · HTML(내보낸 그 블럭 absolute + left/top) · Figma JSON(그 노드 floating · x/y)
+ *   Z0 측정 — zoom·gradient = 늘 떠 있는 꼴(섹션 직속 · position:absolute · 제 x/y) ⇒ IAL 일부러 막음(스티커 선례 prop-sticker.js «IAL 없음») · 패널 단추 0
+ * 양성대조 = 바탕 refs/tp-srv/ial 885677bf2(목업 패널 단추 없음) ⇒ I1·I5·I7·X1 여덟 빨강 · Z0 둘 초록(측정)
+ * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/ial-C.dom.spec.js --workers=1 */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+const KINDS = {
+  mockup: "window.addMockupBlock({ deviceKey: 'iphone', width: 300 })",
+  'device-mockup': "window.addDeviceMockupBlock('macbook', window.MOCKUP_DEVICES.macbook.defaultWidth)",   // 피커(mockup-panel.js _doMockupInsert)가 넘기는 꼴 그대로
+};
+
+async function setup(page, kind) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  await bootApp(page);
+  const ids = await page.evaluate(async (add) => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const sec = await window.addSection(); window.deselectAll?.(); window.selectSection(sec);
+    const before = new Set(document.querySelectorAll('.mockup-block'));
+    (0, eval)(add);
+    const b = [...document.querySelectorAll('.mockup-block')].find((x) => !before.has(x));
+    const cv = document.createElement('canvas'); cv.width = cv.height = 40; const ctx = cv.getContext('2d'); ctx.fillStyle = '#ff0000'; ctx.fillRect(0, 0, 40, 40);
+    window.updateMockupBlock(b.id, { imgSrc: cv.toDataURL('image/png') });   // 빨간 화면 = PNG 자리 표식
+    window.deselectAll?.(); sec.scrollIntoView({ block: 'start' });
+    return { sec: sec.id, id: b.id };
+  }, KINDS[kind]);
+  await page.waitForTimeout(250);
+  return ids;
+}
+/* 섹션 기준 자리·보이는 크기(모델 px) */
+const geo = (page, { sec, id }) => page.evaluate(([si, bi]) => { const s0 = document.getElementById(si), b = document.getElementById(bi);
+  const s = s0.getBoundingClientRect(), r = b.getBoundingClientRect(), k = s.width / s0.offsetWidth;
+  return { x: Math.round((r.left - s.left) / k), y: Math.round((r.top - s.top) / k), w: Math.round(r.width / k), h: Math.round(r.height / k),
+    float: b.dataset.overlayBlock === 'true', parent: b.parentElement.id || b.parentElement.className }; }, [sec, id]);
+const bytes = (page, id) => page.evaluate((bi) => { const b = document.getElementById(bi); return { style: b.getAttribute('style'), data: JSON.stringify({ ...b.dataset }) }; }, id);
+async function openPanel(page, id) {
+  const [x, y] = await page.evaluate((bi) => { const r = document.getElementById(bi).getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 200)]; }, id);
+  await page.mouse.click(x, y); await page.waitForTimeout(250);
+}
+const toggle = async (page) => { await page.click('#mkp-float-toggle'); await page.waitForTimeout(250); };
+const near = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+
+for (const kind of Object.keys(KINDS)) {
+  test(`I1 ${kind} — IAL 단추 → 떠 있음 · 자리·보이는 크기 그대로 · 다시 누름 = 원래 .row · 저장 바이트 처음 그대로`, async ({ page }) => {
+    const ids = await setup(page, kind);
+    await openPanel(page, ids.id);
+    const g0 = await geo(page, ids), b0 = await bytes(page, ids.id);
+    expect(await page.isVisible('#mkp-float-toggle'), '★목업 패널 Position 머리에 IAL 단추').toBe(true);
+    await toggle(page);
+    const g1 = await geo(page, ids);
+    expect(g1.float, '★떠 있음').toBe(true);
+    expect(near(g1, g0), `★자리 그대로 ${JSON.stringify([g0, g1])}`).toBeLessThanOrEqual(1);
+    expect(Math.max(Math.abs(g1.w - g0.w), Math.abs(g1.h - g0.h)), '★보이는 폭·높이 그대로(233 ②)').toBeLessThanOrEqual(1);
+    await toggle(page);
+    const g2 = await geo(page, ids);
+    expect({ float: g2.float, parent: g2.parent }, '★다시 누름 = 원래 .row').toEqual({ float: false, parent: g0.parent });
+    expect(near(g2, g0)).toBeLessThanOrEqual(1);
+    expect(await bytes(page, ids.id), '★저장 바이트(style·dataset) 처음 그대로').toEqual(b0);
+  });
+
+  test(`I5 ${kind} — 저장 → 다시 열기 뒤에도 떠 있고 자리 그대로`, async ({ page }) => {
+    const ids = await setup(page, kind);
+    await openPanel(page, ids.id); await toggle(page);
+    const g0 = await geo(page, ids);
+    const snap = await page.evaluate(() => window.serializeProject());
+    await bootApp(page);
+    await page.evaluate((d) => window.applyProjectData(d), JSON.parse(snap));
+    await page.waitForTimeout(300);
+    await page.evaluate((si) => document.getElementById(si).scrollIntoView({ block: 'start' }), ids.sec);
+    const g1 = await geo(page, ids);
+    expect({ float: g1.float, x: g1.x, y: g1.y }, '★다시 열어도 떠 있고 자리 그대로').toEqual({ float: true, x: g0.x, y: g0.y });
+  });
+
+  test(`I7 ${kind} — 토글 = ⌘Z 한 걸음(되돌리면 원래 .row)`, async ({ page }) => {
+    const ids = await setup(page, kind);
+    await openPanel(page, ids.id);
+    const g0 = await geo(page, ids);
+    await toggle(page);
+    expect((await geo(page, ids)).float).toBe(true);
+    await page.keyboard.press('Meta+z'); await page.waitForTimeout(300);
+    const g1 = await geo(page, ids);
+    expect({ float: g1.float, parent: g1.parent }, '★⌘Z 한 번 = 원래 .row').toEqual({ float: false, parent: g0.parent });
+    expect(near(g1, g0)).toBeLessThanOrEqual(1);
+  });
+
+  test(`X1 ${kind} — 떠 있는 자리(X/Y 120/80) = PNG · HTML · Figma JSON 같은 자리`, async ({ page }) => {
+    const ids = await setup(page, kind);
+    await openPanel(page, ids.id); await toggle(page);
+    await page.fill('#mkp-x-number', '120'); await page.press('#mkp-x-number', 'Enter');
+    await page.fill('#mkp-y-number', '80'); await page.press('#mkp-y-number', 'Enter');
+    await page.waitForTimeout(250);
+    const m = await page.evaluate(async ([si, bi]) => {
+      const ex = await import('/js/io/export-image.js');
+      const sec = document.getElementById(si), b = document.getElementById(bi), scr = b.querySelector('.mkp-screen');
+      const k = sec.getBoundingClientRect().width / sec.offsetWidth, br = b.getBoundingClientRect(), sr = scr.getBoundingClientRect();
+      document.getElementById('__xclone')?.remove();
+      const clone = await ex.prepareCloneForCapture(sec, 860, true);
+      ex.renderComponentsInClone?.(clone);
+      clone.id = '__xclone'; clone.style.top = '0px'; clone.style.left = '0px'; clone.style.background = '#ffffff';
+      return { ox: +b.dataset.offsetX, oy: +b.dataset.offsetY, inX: (sr.left - br.left) / k, inY: (sr.top - br.top) / k };
+    }, [ids.sec, ids.id]);
+    expect([m.ox, m.oy], '[전제] 패널 X/Y 가 모델에 닿았다').toEqual([120, 80]);
+    const shot = await page.locator('#__xclone').screenshot({ type: 'png' });
+    const bb = await page.evaluate(async (b64) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+      const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0);
+      const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      let x0 = 1e9, y0 = 1e9, n = 0;
+      for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) { const i = (y * cv.width + x) * 4;
+        if (d[i] > 200 && d[i + 1] < 60 && d[i + 2] < 60) { n++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); } }
+      return { x0, y0, n, w: img.width };
+    }, shot.toString('base64'));
+    await page.evaluate(() => document.getElementById('__xclone')?.remove());
+    expect(bb.n, '[전제] 내보낸 그림에 빨간 화면이 있다').toBeGreaterThan(500);
+    const k = bb.w / 860;
+    expect(Math.abs(bb.x0 / k - (m.ox + m.inX)), `★PNG 좌 ${bb.x0 / k} vs 모델 ${m.ox}+${m.inX}`).toBeLessThanOrEqual(2);
+    expect(Math.abs(bb.y0 / k - (m.oy + m.inY)), `★PNG 위 ${bb.y0 / k} vs 모델 ${m.oy}+${m.inY}`).toBeLessThanOrEqual(2);
+    const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+    const html = require('fs').readFileSync(await dh.path(), 'utf8');
+    const tag = (html.match(new RegExp(`<div[^>]*id="${ids.id}"[^>]*>`)) || [''])[0];
+    const st = (tag.match(/style="([^"]*)"/) || ['', ''])[1];
+    expect({ abs: /position:\s*absolute/.test(st), left: /left:\s*120px/.test(st), top: /top:\s*80px/.test(st) }, `★HTML 그 블럭 = absolute · left 120 · top 80 (${st})`).toEqual({ abs: true, left: true, top: true });
+    const fig = await page.evaluate((bi) => { const find = (o) => { if (!o || typeof o !== 'object') return null; if (o.id === bi && o.type === 'mockup') return o; for (const v of Object.values(o)) { const f = find(v); if (f) return f; } return null; };
+      const n = find(window.buildFigmaExportJSON(null)); return n ? { floating: n.floating ?? null, x: n.x ?? null, y: n.y ?? null } : null; }, ids.id);
+    expect(fig, '★Figma JSON 그 노드 = floating · x/y 모델 좌표').toEqual({ floating: true, x: 120, y: 80 });
+  });
+}
+
+/* Z0 측정 — 늘 떠 있는 꼴이면 IAL 일부러 막음(까닭 = 패널 주석 · 스티커 선례) */
+for (const [kind, add, cls] of [['zoom', 'window.addZoomBlock()', 'zoom-block'], ['gradient', 'window.addGradientBlock()', 'gradient-block']]) {
+  test(`Z0 ${kind} — 늘 떠 있음(섹션 직속 · absolute · 제 x/y) · 패널 IAL 단추 0(일부러 막음)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1100 });
+    const errs = await bootApp(page);
+    const id = await page.evaluate(async ([add, cls]) => {
+      const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+      const sec = await window.addSection(); window.deselectAll?.(); window.selectSection(sec);
+      (0, eval)(add); const b = sec.querySelector('.' + cls); window.deselectAll?.(); sec.scrollIntoView({ block: 'start' }); return b.id;
+    }, [add, cls]);
+    await page.waitForTimeout(250);
+    await openPanel(page, id);
+    const o = await page.evaluate((bi) => { const b = document.getElementById(bi);
+      return { direct: b.parentElement.classList.contains('section-block'), abs: getComputedStyle(b).position, xy: b.dataset.x != null && b.dataset.y != null,
+        panel: !!document.querySelector('#panel-right .prop-section'), ial: !!document.querySelector('#panel-right [id$="-float-toggle"]') }; }, id);
+    expect(o, '★늘 떠 있는 꼴 · 패널은 열렸고 IAL 단추 0').toEqual({ direct: true, abs: 'absolute', xy: true, panel: true, ial: false });
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
