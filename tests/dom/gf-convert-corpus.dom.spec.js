@@ -1,0 +1,251 @@
+/* gf-convert-corpus.dom.spec.js — 그리드=프레임모드 7·8 PLAN ③-3 «말뭉치» — 옛 grid-block ⇄ 프레임 그리드 변환기를 많은 모델에 돌린다.
+ * 말뭉치: ① 시험 픽스처 — tests/dom/*.spec.js 의 addGridBlock(…)/makeGridBlock(…) 인자 중 «글자 그대로 값»인 것(변수 낀 것은 셈만)
+ *         ② 인포그래픽 프리셋 2 × 열 1~4(ifgBuildOpts · 있는 그대로 + ifgPreset 키만 뺀 것 — 프리셋 키 뒤에 무엇이 또 막는지)
+ *         ③ 시드 고정 무작위 500(열·행 1~8 · 줄 종류 전부 · 병합 · 칸 선 · 음수 간격 · 중첩 깊이 2 · 40% 는 거절감 1~2개 섞음)
+ *         ④ 실사용 꼴 — 현빈 프로젝트 폴더는 열지 않는다(PLAN) → 이 판에는 없음.
+ * 모델마다: 옛으로 그림 → 변환. 거절이면 이유가 있고 옛 블럭 outerHTML 이 그대로여야 한다.
+ *   바뀌면 판정 2(칸·줄 상자 ±1 · 글 · 꼴) → 되돌림 → 판정 1(정규 모델 같음 · rev B1 과 같은 정규화).
+ * 끝에 표: 출처별 바꿈/거절/실패 · 거절 이유 분포(자리 앞머리 걷음 · 모델당 한 번) · 실패는 줄마다 이유. 실패 0 이어야 초록.
+ * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/gf-convert-corpus.dom.spec.js --workers=1 */
+const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { bootApp } = require('./_root-harness.js');
+
+/* ① 픽스처 — 여는 괄호에서 짝 닫는 괄호까지(문자열·템플릿 안 괄호는 건너뜀) · 첫 인자가 «{» 로 시작하고 빈 맥락에서 값이 되면 모델 */
+function fixtureModels() {
+  const dir = __dirname, out = [], seen = new Set();
+  let calls = 0, notLiteral = 0;
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.spec.js') && n !== path.basename(__filename))) {
+    const src = fs.readFileSync(path.join(dir, f), 'utf8');
+    const re = /\b(?:addGridBlock|makeGridBlock)\(/g;
+    for (let m; (m = re.exec(src));) {
+      calls++;
+      let i = re.lastIndex, depth = 1, q = null;
+      for (; i < src.length && depth; i++) {
+        const ch = src[i];
+        if (q) { if (ch === '\\') i++; else if (ch === q) q = null; continue; }
+        if (ch === '"' || ch === "'" || ch === '`') q = ch; else if ('([{'.includes(ch)) depth++; else if (')]}'.includes(ch)) depth--;
+      }
+      const arg = src.slice(re.lastIndex, i - 1).trim();
+      let v = null;
+      if (arg.startsWith('{')) { try { v = vm.runInNewContext(`(${arg})`, {}, { timeout: 50 }); } catch (_) { v = null; } }
+      if (!v || !Array.isArray(v.cols)) { notLiteral++; continue; }
+      const key = JSON.stringify(v);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ src: '픽스처', name: `${f}:${src.slice(0, m.index).split('\n').length}`, opts: JSON.parse(key), ds: {} });
+    }
+  }
+  return { models: out, calls, notLiteral };
+}
+
+/* ③ 무작위 — mulberry32 시드 고정(같은 500이 늘 나온다) */
+function randomModels(n, seed) {
+  let s = seed >>> 0;
+  const rnd = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = (a) => a[Math.floor(rnd() * a.length)], p = (x) => rnd() < x;
+  const ROLES = ['label', 'h1', 'h2', 'h3', 'body', 'caption'], COLORS = ['#ff0000', '#123456', '#888888', '#00aa55'];
+  const WORDS = ['가나다', '본문 글', '짧은', '조금 더 긴 줄 글자', 'AB 12', '제목'];
+  const IMG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"/>';
+  const okLine = () => {
+    const k = rnd();
+    if (k < 0.12) return { type: 'gap', height: int(0, 40), ...(p(0.2) ? { marginTop: int(0, 20) } : {}) };
+    if (k < 0.24) {
+      const d = { type: 'divider' };
+      if (p(0.7)) d.height = int(1, 40);
+      if (p(0.5)) d.color = pick(COLORS);
+      if (p(0.6)) d.widthPct = int(5, 100);
+      if (p(0.5)) d.align = pick(['left', 'center', 'right']);
+      if (p(0.3)) d.marginTop = p(0.15) ? 'auto' : int(0, 30);
+      return d;
+    }
+    const t = { type: pick(ROLES), text: pick(WORDS) };
+    if (p(0.3)) t.marginTop = p(0.1) ? 'auto' : int(0, 24);
+    if (p(0.25)) t.color = pick(COLORS);
+    if (p(0.2)) t.align = pick(['left', 'center', 'right']);
+    return t;
+  };
+  const badLine = () => pick([
+    () => ({ type: 'graph', items: [{ label: 'a', value: int(0, 100) }] }),
+    () => ({ type: 'image', imgSrc: IMG }),
+    () => ({ type: pick(ROLES), text: '배지', bg: pick(COLORS) }),
+    () => ({ type: 'duo', cols: [{ width: 1, lines: [okLine()] }, { width: 1, lines: [{ type: 'duo', cols: [{ width: 1, lines: [okLine()] }] }] }] }),
+  ])();
+  const deco = () => { const o = {}; if (p(0.3)) o.bg = pick(COLORS); if (p(0.3)) o.padding = int(0, 24); if (p(0.25)) o.align = pick(['left', 'center', 'right']); if (p(0.2)) o.valign = pick(['top', 'middle', 'bottom']); if (p(0.15)) o.radius = int(0, 16); return o; };
+  const lines = () => Array.from({ length: int(0, 3) }, okLine);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const C = int(1, 8), R = int(1, Math.max(1, Math.min(8, Math.floor(24 / C))));
+    const opts = {
+      cols: Array.from({ length: C }, () => ({ width: int(1, 3), ...deco(), lines: lines() })),
+      rows: Array.from({ length: R }, () => ({ height: p(0.6) ? 'auto' : int(40, 200) })),
+      cells: Array.from({ length: R }, (_, r) => Array.from({ length: C }, () => ({ ...deco(), ...(r > 0 ? { lines: lines() } : {}) }))),
+      gap: int(0, 40),
+    };
+    const ds = {};
+    if (p(0.4)) ds.rowGap = String(int(0, 40));
+    if (p(0.4)) ds.colGap = String(int(0, 40));
+    if (p(0.3)) ds.cellPadY = String(int(0, 12));
+    if (p(0.3)) ds.valign = pick(['top', 'middle', 'bottom']);
+    const merges = [];
+    for (let k = int(0, 2); k > 0; k--) { const r = int(0, R - 1), c = int(0, C - 1); merges.push({ r, c, rs: int(1, R - r), cs: int(1, C - c) }); }
+    if (merges.length) ds.merges = JSON.stringify(merges);
+    if (p(0.4)) {   // 거절감 1~2개
+      for (let k = int(1, 2); k > 0; k--) {
+        pick([
+          () => { const c = int(0, C - 1); opts.cols[c].lines.push(badLine()); },
+          () => { if (R > 1) opts.cells[int(1, R - 1)][int(0, C - 1)].lines.push(badLine()); else opts.cols[0].lines.push(badLine()); },
+          () => { ds.colGap = String(-int(1, 20)); },
+          () => { ds.colRuleOn = JSON.stringify(Array.from({ length: C }, () => true)); },
+          () => { ds.cellBorderWidth = '1'; },
+          () => { opts.cells[0][0].bgImg = IMG; },
+          () => { opts.cols[0].padSides = [1, 2, 3, 4]; },
+        ])();
+      }
+    }
+    out.push({ src: '무작위', name: `seed${seed}#${i}`, opts, ds });
+  }
+  return out;
+}
+
+/* 페이지 안 판 — 모델 하나를 옛으로 그리고 바꾸고 재고 되돌린다. 반환 { state:'ok'|'refused'|'fail'|'oldfail', why[] } */
+const RUN_SRC = `async (list) => {
+  const sec = document.querySelector('#canvas .section-block');
+  const K = ['align', 'valign', 'bg', 'padding', 'radius'];
+  const norm = (b) => { const m = window.getGridModel(b), ds = b.dataset, g = Number(ds.gap ?? 24);
+    return { cols: m.cols.map((c) => Number(c.width) || 1), rows: m.rows.map((r) => (r.height === 'auto' || r.height == null ? 'auto' : Number(r.height))),
+      cells: m.cells.map((row, r) => row.map((cell, c) => { const o = { lines: JSON.parse(JSON.stringify(cell.lines || [])) }; for (const k of K) { const v = cell[k] !== undefined ? cell[k] : m.cols[c][k]; if (v !== undefined) o[k] = v; } return o; })),
+      merges: window.gridMerges(b, m.rows.length, m.cols.length).map(({ r, c, rs, cs }) => ({ r, c, rs, cs })).sort((x, y) => x.r - y.r || x.c - y.c), valign: ds.valign || 'top', cellPadY: Number(ds.cellPadY || 0), rowGap: Number(ds.rowGap ?? g), colGap: Number(ds.colGap ?? g) }; };
+  const snap = (root, cellSel, lineSel, rc) => {
+    const B = root.getBoundingClientRect(), z = B.width / root.offsetWidth;
+    const rr = (e) => { const r = e.getBoundingClientRect(); return [(r.left - B.left) / z, (r.top - B.top) / z, r.width / z, r.height / z].map(Math.round); };
+    const sty = (e) => { const s = getComputedStyle(e); return [s.fontSize, s.fontWeight, s.color, s.lineHeight, s.textAlign].join(' '); };
+    return [...root.querySelectorAll(cellSel)].map((k) => ({ rc: rc(k), box: rr(k),
+      lines: [...k.querySelectorAll(lineSel)].map((e) => { const t = e.matches('.grd-gap, .gap-block') ? 'gap' : e.matches('.grd-divider, hr') ? 'dv' : 'txt';
+        return { t, box: rr(e), text: t === 'txt' && e.dataset.isPlaceholder !== 'true' ? e.textContent : '', sty: t === 'txt' ? sty(e) : t === 'dv' ? getComputedStyle(e)[e.tagName === 'HR' ? 'borderTopColor' : 'backgroundColor'] : '' }; }) }))
+      .sort((a, b) => a.rc[0] - b.rc[0] || a.rc[1] - b.rc[1]);
+  };
+  const diff = (o, n) => {
+    const bad = [], near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 1);
+    if (o.length !== n.length) return ['칸 수 ' + o.length + ' ≠ ' + n.length];
+    o.forEach((k, i) => { const m = n[i];
+      if (String(k.rc) !== String(m.rc)) bad.push('칸 차례 ' + k.rc + ' ≠ ' + m.rc);
+      if (!near(k.box, m.box)) bad.push('칸 ' + k.rc + ' 상자 ' + k.box + ' ≠ ' + m.box);
+      if (k.lines.length !== m.lines.length) return bad.push('칸 ' + k.rc + ' 줄 수 ' + k.lines.length + ' ≠ ' + m.lines.length);
+      k.lines.forEach((l, j) => { const q = m.lines[j];
+        if (l.t !== q.t) bad.push('칸 ' + k.rc + ' 줄 ' + j + ' 종류 ' + l.t + ' ≠ ' + q.t);
+        if (!near(l.box, q.box)) bad.push('칸 ' + k.rc + ' 줄 ' + j + '(' + l.t + ') 상자 ' + l.box + ' ≠ ' + q.box);
+        if (l.text !== q.text) bad.push('칸 ' + k.rc + ' 줄 ' + j + ' 글 «' + l.text + '» ≠ «' + q.text + '»');
+        if (l.sty !== q.sty) bad.push('칸 ' + k.rc + ' 줄 ' + j + ' 꼴 ' + l.sty + ' ≠ ' + q.sty); }); });
+    return bad;
+  };
+  const firstDiff = (a, b, at = '') => {
+    if (JSON.stringify(a) === JSON.stringify(b)) return null;
+    if (a && b && typeof a === 'object' && typeof b === 'object') {
+      for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const d = firstDiff(a[k], b[k], at + '.' + k); if (d) return d; }
+    }
+    return at + ' ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b);
+  };
+  const P = ['display', 'height', 'minHeight', 'gridTemplateRows', 'gridRow', 'alignSelf', 'paddingTop', 'wordBreak', 'overflowWrap', 'whiteSpace', 'letterSpacing', 'fontFamily', 'width', 'lineHeight', 'fontSize'];
+  const cs = (e) => e ? Object.fromEntries(P.map((k) => [k, getComputedStyle(e)[k]])) : null;
+  const out = [];
+  for (const it of list) {
+    sec.querySelectorAll('.row, .frame-block').forEach((e) => e.remove());
+    window.deselectAll(); window.selectSection(sec);
+    let block;
+    try {
+      ({ block } = window.addGridBlock(it.opts));
+      Object.assign(block.dataset, it.ds);
+      window.renderGridBlock(block);
+    } catch (e) { out.push({ state: 'oldfail', why: ['옛 렌더 던짐: ' + (e && e.message)] }); continue; }
+    if (!block || !block.querySelector(':scope > .grd-inner')) { out.push({ state: 'oldfail', why: ['옛 렌더 없음'] }); continue; }
+    const n0 = norm(block), s0 = snap(block.querySelector('.grd-inner'), ':scope > .grd-cell', ':scope > [data-line]', (k) => [+k.dataset.r, +k.dataset.c]);
+    const html0 = block.outerHTML;
+    const oldCs = it.probe ? [...block.querySelectorAll('[data-line]')].map((e) => e.className + ':' + JSON.stringify(cs(e))).join(' ; ') : '';
+    let r;
+    try { r = window.gfConvertGridToFrame(block); } catch (e) { out.push({ state: 'fail', why: ['변환 던짐: ' + (e && e.message)] }); continue; }
+    if (!r.ok) {
+      const why = r.why || [];
+      if (!why.length) out.push({ state: 'fail', why: ['거절인데 이유 없음'] });
+      else if (!block.isConnected || block.outerHTML !== html0) out.push({ state: 'fail', why: ['거절인데 옛 블럭이 바뀜', ...why] });
+      else out.push({ state: 'refused', why });
+      continue;
+    }
+    const s1 = snap(r.host, ':scope > [data-grid-cell="true"]', '.gap-block, .text-block [class^="tb-"], .divider-block > hr', (k) => [+k.dataset.gr, +k.dataset.gc]);
+    const bad = diff(s0, s1).map((x) => '판정2 ' + x);
+    if (it.probe && bad.length) {   // GF_ONLY 로 고른 모델만 — 첫 어긋난 칸의 옛/새 꼴
+      const m = /칸 (\d+),(\d+)/.exec(bad[0]), [pr, pc] = m ? [m[1], m[2]] : ["0", "0"];
+      bad.push('PROBE old-html ' + html0.slice(0, 1500));
+      bad.push('PROBE old-lines ' + oldCs);
+      const nc = [...document.querySelectorAll('[data-grid-cell="true"]')].find((e) => e.dataset.gr === pr && e.dataset.gc === pc);
+      bad.push('PROBE new-cell ' + (nc ? nc.style.cssText + ' | ' + JSON.stringify(cs(nc)) + ' | kids ' + [...nc.querySelectorAll('[class^="tb-"], .gap-block, hr')].map((e) => e.className + ':' + JSON.stringify(cs(e))).join(' ; ') : '없음'));
+      bad.push('PROBE new-host ' + JSON.stringify(cs(nc && nc.parentElement)));
+    }
+    let back;
+    try { back = window.gfConvertFrameToGrid(r.host); } catch (e) { back = { ok: false, why: ['되돌림 던짐: ' + (e && e.message)] }; }
+    if (!back.ok) bad.push('되돌림 거절: ' + (back.why || []).join(' · '));
+    else { const d = firstDiff(n0, norm(back.block)); if (d) bad.push('판정1 모델' + d); }
+    out.push(bad.length ? { state: 'fail', why: bad } : { state: 'ok', why: [] });
+    window.clearHistory?.();
+  }
+  return out;
+}`;
+
+test('C1 말뭉치 — 픽스처 · ifg 2×4(그대로/키 뺌) · 무작위 500 : 바뀐 것은 판정 1·2 통과 · 거절은 이유 + 옛 블럭 무변 · 표', async ({ page }, info) => {
+  test.setTimeout(15 * 60 * 1000);
+  await page.setViewportSize({ width: 1500, height: 1400 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection();
+    /* 옛 빈 칸 편집 안내문(«+ 내용 추가» · #canvas 한정 ::before)은 산출물에 안 나가고 새 칸엔 짝이 없다 — 판정 2 자에서 뺀다.
+       빈 줄 안내(옛 ::before 한 줄 ↔ 새 글 블럭 placeholder 한 줄)는 둘 다 한 줄이라 그대로 두고 글만 «»로 견준다(아래 snap) */
+    const st = document.createElement('style'); st.textContent = '#canvas .grid-block .grd-cell-empty::before { content: none !important; }'; document.head.appendChild(st);
+  });
+  const fx = fixtureModels();
+  const ifg = await page.evaluate(async () => {
+    const { ifgBuildOpts, GRID_IFG_PRESETS } = await import('/js/blocks/grid-infographic.js');
+    const out = [];
+    for (const key of Object.keys(GRID_IFG_PRESETS)) for (let n = 1; n <= 4; n++) {
+      const o = ifgBuildOpts([{ title: '제목', desc: '설명' }], n, 2, key);
+      out.push({ src: 'ifg', name: `${key}×${n}`, opts: o, ds: {} });
+      const bare = JSON.parse(JSON.stringify(o)); delete bare.ifgPreset;
+      out.push({ src: 'ifg(키 뺌)', name: `${key}×${n}`, opts: bare, ds: {} });
+    }
+    return out;
+  });
+  let all = [...fx.models, ...ifg, ...randomModels(500, 261126)];
+  const only = (process.env.GF_ONLY || '').split(',').filter(Boolean);   // 조사용 — 이름 몇 개만 돌리고 꼴을 쏟는다
+  if (only.length) all = all.filter((m) => only.includes(m.name)).map((m) => ({ ...m, probe: true }));
+  const res = [];
+  for (let i = 0; i < all.length; i += 40) {
+    const chunk = all.slice(i, i + 40);
+    const r = await page.evaluate(({ src, list }) => (0, eval)(src)(list), { src: RUN_SRC, list: chunk.map((m) => ({ opts: m.opts, ds: m.ds, probe: m.probe })) });
+    r.forEach((x, j) => res.push({ ...chunk[j], ...x }));
+  }
+  /* 표 */
+  const srcs = [...new Set(res.map((x) => x.src))];
+  const L = [`# gf-convert 말뭉치 — ${new Date().toISOString().slice(0, 10)}`, '',
+    `픽스처: addGridBlock/makeGridBlock 부름 ${fx.calls} · 글자 그대로 아님(변수 낌) ${fx.notLiteral} · 중복 뺀 모델 ${fx.models.length} · updateGridBlock(부분 패치)은 모델이 아니라 뺌`, '',
+    '| 출처 | 모델 | 바꿈(판정 1·2 통과) | 거절 | 실패 | 옛 렌더 실패 |', '|---|---|---|---|---|---|'];
+  for (const s of srcs) { const g = res.filter((x) => x.src === s), c = (st) => g.filter((x) => x.state === st).length; L.push(`| ${s} | ${g.length} | ${c('ok')} | ${c('refused')} | ${c('fail')} | ${c('oldfail')} |`); }
+  const strip = (w) => w.replace(/^칸 \d+·\d+ (블럭 \d+: |줄 \d+: )?/, '').replace(/«[^»]*»/g, '«…»');
+  const dist = {};
+  for (const x of res.filter((y) => y.state === 'refused')) for (const w of new Set(x.why.map(strip))) { (dist[w] ||= {}); dist[w][x.src] = (dist[w][x.src] || 0) + 1; }
+  L.push('', '## 거절 이유 분포(모델당 한 번 · 한 모델이 이유 여럿이면 여럿에 셈)', '', `| 이유 | ${srcs.join(' | ')} | 합 |`, `|---|${srcs.map(() => '---|').join('')}---|`);
+  for (const [w, by] of Object.entries(dist).sort((a, b) => Object.values(b[1]).reduce((p, q) => p + q, 0) - Object.values(a[1]).reduce((p, q) => p + q, 0))) {
+    L.push(`| ${w} | ${srcs.map((s) => by[s] || 0).join(' | ')} | ${Object.values(by).reduce((p, q) => p + q, 0)} |`);
+  }
+  const fails = res.filter((x) => x.state === 'fail' || x.state === 'oldfail');
+  L.push('', `## 실패 ${fails.length}`, '');
+  for (const x of fails) for (const w of x.why.slice(0, only.length ? 99 : 6)) L.push(`- ${x.src} ${x.name} — ${w}`);
+  const md = L.join('\n');
+  fs.writeFileSync(info.outputPath('gf-corpus-report.md'), md);
+  console.log(md);
+  expect(res.filter((x) => x.state === 'ok').length, '바뀐 모델이 있어야 판이 뭘 본다').toBeGreaterThan(50);
+  expect(fails.map((x) => `${x.src} ${x.name} — ${x.why[0]}`)).toEqual([]);
+  expect(errs).toEqual([]);
+});
