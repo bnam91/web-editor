@@ -3067,6 +3067,17 @@ function _pickFrameOnPress(ss) {
   window._activeFrame = ss;
   window.highlightBlock?.(ss, ss._layerItem);
   window.showFrameProperties?.(ss);
+  ss._pressPicked = true;   // 같은 누름의 click 이 «이미 고른 그대로»인지 본다(아래 click 의 _samePick)
+}
+/** 이 누름이 _pickFrameOnPress 로 고른 «그대로»인가 — 캔버스 .selected 가 이 프레임·그 섹션 둘뿐이고 편집 중인 것이 없다.
+ *  (deselectAll 의 곁일 — 글 편집 확정·pushHistory·다중 고름·들어간 프레임·손잡이·패널 — 은 그 누름에서 이미 돌았다) */
+function _samePick(ss, parentSec) {
+  if (!ss._pressPicked || !ss.classList.contains('selected')) return false;
+  const canvas = document.getElementById('canvas');
+  if (!canvas || canvas.querySelector('.editing, .multi-selected')) return false;
+  const sel = canvas.querySelectorAll('.selected');
+  const want = parentSec ? 2 : 1;
+  return sel.length === want && [...sel].every((el) => el === ss || el === parentSec);
 }
 
 /* 흐름 프레임의 «드롭 자리»(dragover·dragleave·drop). */
@@ -3582,14 +3593,21 @@ function bindFrameDropZone(ss) {
     const parentSec = ss.closest('.section-block');
     if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(ss, parentSec); return; }
     // 일반 click — 단일 선택
-    window.deselectAll?.();
-    if (parentSec) {
-      parentSec.classList.add('selected');
-      window.syncLayerActive?.(parentSec);
+    /* P1.5 호스트 고르기(지디 261125 · 태양 trace): 같은 누름의 pointerdown 이 _pickFrameOnPress 로 «이미 이 상태»를 만들었으면
+       deselectAll(고른 selected 를 벗김 → 그 끝 showPageProperties 가 «안 고른 상태»를 강제 계산) → 같은 selected 다시 쓰기 → highlightBlock 읽기를 건너뛴다
+       = 큰 그리드 호스트(S8 3300 요소) 통째 재계산 셋 → 하나. 상태·패널·손잡이·앵커는 옛 길과 같다(아래 줄은 그대로 돈다). */
+    const _same = _samePick(ss, parentSec);
+    ss._pressPicked = false;
+    if (!_same) {
+      window.deselectAll?.();
+      if (parentSec) {
+        parentSec.classList.add('selected');
+        window.syncLayerActive?.(parentSec);
+      }
+      ss.classList.add('selected');
     }
-    ss.classList.add('selected');
     window._activeFrame = ss;   // ★슬라이드 칸도 같다 — 고른 칸 = 들어간 칸(추가 메뉴·라이브러리·스크래치가 _insertToFlowFrame 로 이 칸 안에 넣는다)
-    window.highlightBlock?.(ss, ss._layerItem);
+    if (!_same) window.highlightBlock?.(ss, ss._layerItem);
     window.setBlockAnchor?.(ss);
     if (_pickSlideCell(ss)) return;
     window.showFrameProperties?.(ss);
@@ -3884,6 +3902,7 @@ function bindFrameDropZone(ss) {
   // FIX(T5): .mockup-block 누락 시 mockup pointerdown → deselectAll 후 frame 재선택되어
   // 직후 mousedown drag 핸들러의 selected 체크에 걸려 드래그 시작이 막힘 (asset 등 다른 블록은 정상)
   ss.addEventListener('pointerdown', e => {
+    ss._pressPicked = false;   // 누름마다 새로 — 아래 _pickFrameOnPress 가 골랐을 때만 참
     /* 손으로 적은 목록이 chat·coupon·quote·radial·laurel·qa 를 빠뜨려, 프레임 안 그 블럭을 끌면 그릇 프레임의 HTML5 끌기가 시작됐다
        (FREE-FRAME-BLOCK-DRAG-GRABS-CONTAINER-01 · 앞서 I4-F1 의 .icon-block · FIX(T5) 의 .mockup-block 도 같은 병). ⛔다시 손으로 적지 마라 — 정본에서 읽는다. 시험: tests/dom/frame-block-drag-container.dom.spec.js */
     const isInnerBlock = e.target.closest(window.SECTION_BLOCK_TYPE_SEL);

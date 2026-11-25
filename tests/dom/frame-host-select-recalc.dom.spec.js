@@ -1,0 +1,60 @@
+/* frame-host-select-recalc — 큰 그리드 호스트를 캔버스 클릭으로 고를 때 «호스트 통째 스타일 재계산»은 한 번(지디 261125 GO · 태양 trace)
+ * 관찰(인텔 · S8 = 8×8·칸당 글 10 · 호스트 자손 ≈2000): 누름→다음 프레임 173~181ms 중 요소 3000 넘는 강제 UpdateLayoutTree 세 번
+ *   ① pointerdown(_pickFrameOnPress) 섹션·호스트 selected 쓰기 → highlightBlock(layer-panel.js 레이어 높이 맞춤) 읽기
+ *   ② click 의 deselectAll 가 방금 고른 selected 를 벗기고 → 같은 deselectAll 끝 showPageProperties(_cssTokenHex getComputedStyle) 읽기
+ *   ③ click 이 같은 selected 를 다시 쓰고 → highlightBlock 읽기 = ①과 같은 값 재쓰기
+ * 자 = CDP trace 의 UpdateLayoutTree(elementCount > 1000) 수 · 한 번의 실제 마우스 클릭(누름~다음 두 프레임)
+ *   H1 그 수 ≤ 1(지금 3 = 빨강)
+ *   H2 [지킴] 고른 뒤 상태 = 호스트·그 섹션만 .selected · _activeFrame = 호스트 · 프레임 패널 · 레이어 줄 active — 옛 길과 같음 */
+const { test, expect } = require('@playwright/test');
+const SC = require('../measure/frame-grid-perf/_scene.js');
+
+test('H1 큰 호스트 캔버스 클릭 고르기 = 요소 1000 넘는 강제 재계산 ≤1 · H2 [지킴] 고른 뒤 상태', async ({ page }) => {
+  const errs = await SC.boot(page);
+  await SC.build(page, SC.SCENES.find((x) => x.key === 'S8'), 'new');
+  const box = await page.evaluate(() => { const h = document.querySelector('#canvas [data-layout="grid"]'); h.scrollIntoView({ block: 'center' }); window.deselectAll();
+    window.addEventListener('pointerdown', () => performance.mark('hs-down'), true); const b = h.getBoundingClientRect(); return { id: h.id, x: b.left + 2, y: b.top + b.height / 2 }; });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { void document.body.offsetHeight; r(); }))));
+  const cdp = await page.context().newCDPSession(page); const ev = []; cdp.on('Tracing.dataCollected', (e) => ev.push(...e.value));
+  const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
+  await cdp.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline,blink.user_timing', transferMode: 'ReportEvents' });
+  await page.mouse.click(box.x, box.y);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { performance.mark('hs-end'); r(); }))));
+  await cdp.send('Tracing.end'); await done;
+  const A = ev.find((e) => e.name === 'hs-down' && e.ph !== 'e')?.ts, B = ev.find((e) => e.name === 'hs-end' && e.ph !== 'e')?.ts;
+  expect(A && B, '[전제] 누름·끝 표식이 trace 에 있다').toBeTruthy();
+  const big = ev.filter((e) => e.name === 'UpdateLayoutTree' && e.ph === 'X' && e.ts >= A && e.ts <= B && (e.args?.elementCount || 0) > 1000).map((e) => e.args.elementCount);
+  const st = await page.evaluate((id) => { const h = document.getElementById(id); const sec = h.closest('.section-block');
+    return { sel: [...document.querySelectorAll('#canvas .selected')].map((e) => e.id).sort(), want: [h.id, sec.id].sort(), active: window._activeFrame === h, layerActive: !!h._layerItem?.classList.contains('active'),
+      panel: !!document.querySelector('#panel-right [data-prop-for], #panel-right .prop-block-label') }; }, box.id);
+  console.log('[H] big recalcs', JSON.stringify(big), JSON.stringify(st));
+  expect(st.sel, '[지킴] H2 고른 뒤 .selected = 호스트·그 섹션 둘').toEqual(st.want);
+  expect([st.active, st.layerActive], '[지킴] H2 _activeFrame = 호스트 · 레이어 줄 active').toEqual([true, true]);
+  expect(big.length, `★H1 요소 1000 넘는 강제 재계산 ${big.length}번 ${JSON.stringify(big)}`).toBeLessThanOrEqual(1);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* G1 [데이터 · 지디 조건] 다른 글 블럭을 편집하는 중 큰 호스트 가장자리를 누르면 그 편집이 확정된다(.editing 풀림·contenteditable false·저장본에 새 글)
+ *   확정은 pointerdown 의 _pickFrameOnPress → deselectAll 에서 일어난다 — click 의 두 번째 deselectAll 를 건너뛰어도 같아야 한다(고친 판도 초록) */
+test('G1 [데이터] 다른 글 편집 중 호스트 가장자리 클릭 = 편집 확정·저장본에 새 글', async ({ page }) => {
+  const errs = await SC.boot(page);
+  await SC.build(page, SC.SCENES.find((x) => x.key === 'S3'), 'new');
+  const ids = await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    window.addTextBlock('body', { content: '편집할 글' }); const tb = [...sec.querySelectorAll('.text-block')].find((t) => /편집할 글/.test(t.textContent));
+    const h = sec.querySelector('[data-layout="grid"]'); window.deselectAll(); tb.scrollIntoView({ block: 'center' }); return { tb: tb.id, host: h.id }; });
+  const tbBox = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, ids.tb);
+  await page.mouse.dblclick(tbBox.x, tbBox.y);
+  await page.waitForFunction((id) => document.getElementById(id).classList.contains('editing') || !!document.getElementById(id).querySelector('[contenteditable="true"]'), ids.tb);
+  await page.keyboard.press('End'); await page.keyboard.type(' 추가됨');
+  const typed = await page.evaluate((id) => document.getElementById(id).textContent, ids.tb);
+  expect(typed, '[전제] 글자가 들어갔다').toContain('추가됨');
+  const hb = await page.evaluate((id) => { const h = document.getElementById(id); h.scrollIntoView({ block: 'center' }); const b = h.getBoundingClientRect(); return { x: b.left + 2, y: b.top + b.height / 2 }; }, ids.host);
+  await page.mouse.click(hb.x, hb.y);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const st = await page.evaluate(([tbId, hostId]) => { const tb = document.getElementById(tbId);
+    return { hostSel: document.getElementById(hostId).classList.contains('selected'), editing: tb.classList.contains('editing'), ce: tb.querySelectorAll('[contenteditable="true"]').length, text: tb.textContent, saved: window.serializeProject().includes('추가됨') }; }, [ids.tb, ids.host]);
+  console.log('[G1]', JSON.stringify(st));
+  expect(st, '★편집 확정 + 호스트 고름 + 저장본에 새 글').toEqual({ hostSel: true, editing: false, ce: 0, text: st.text, saved: true });
+  expect(st.text).toContain('추가됨');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
