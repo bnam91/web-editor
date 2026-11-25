@@ -3334,7 +3334,9 @@ function addLinerBlock(preset) {
 // 지원 필드 (data-* 매핑):
 //   - lineColor  (color)        → dataset.lineColor
 //   - lineStyle  (enum)         → dataset.lineStyle  (solid|dashed|dotted)
-//   - lineWeight (int 1~24)     → dataset.lineWeight
+//   - lineWeight (int 1~40)     → dataset.lineWeight   (★10 DIVIDER — 칸 안 구분선 줄 상한과 같게 40)
+//   - lineWidthPct (int 5~100)  → dataset.lineWidthPct (100 = 키 지움 = 옛 꽉참/px)
+//   - lineAlign  (enum)         → dataset.lineAlign    (left|center|right · center = 키 지움)
 //   - padV       (int 0~120)    → dataset.padV
 //   - padH       (int 0~2000)    → dataset.padH
 //   - lineDir    (enum)         → dataset.lineDir    (horizontal|vertical)
@@ -3361,6 +3363,8 @@ function updateDividerBlock(blockId, partial = {}) {
     padH:       block.dataset.padH,
     lineDir:    block.dataset.lineDir,
     lineLength: block.dataset.lineLength,
+    lineWidthPct: block.dataset.lineWidthPct,
+    lineAlign:  block.dataset.lineAlign,
   };
 
   window.pushHistory?.();
@@ -3402,10 +3406,10 @@ function updateDividerBlock(blockId, partial = {}) {
     applied.lineStyle = partial.lineStyle;
   }
 
-  // 3) lineWeight (1~24)
+  // 3) lineWeight (1~40 · ★10 DIVIDER — 칸 안 구분선 줄 GRID_DIVIDER_H_MAX 와 같게)
   if (partial.lineWeight !== undefined && partial.lineWeight !== null) {
-    if (!_setInt('lineWeight', partial.lineWeight, 1, 24)) {
-      return { ok: false, code: 'INVALID', message: `invalid lineWeight: ${partial.lineWeight} (1~24)` };
+    if (!_setInt('lineWeight', partial.lineWeight, 1, 40)) {
+      return { ok: false, code: 'INVALID', message: `invalid lineWeight: ${partial.lineWeight} (1~40)` };
     }
     applied.lineWeight = Number(block.dataset.lineWeight);
   }
@@ -3441,6 +3445,23 @@ function updateDividerBlock(blockId, partial = {}) {
       return { ok: false, code: 'INVALID', message: `invalid lineLength: ${partial.lineLength} (20~400)` };
     }
     applied.lineLength = Number(block.dataset.lineLength);
+  }
+
+  // 7b) lineWidthPct (5~100 · 100 = 키 지움) · lineAlign (left|center|right · center = 키 지움) — ★10 DIVIDER(PLAN §⑦-3)
+  if (partial.lineWidthPct !== undefined && partial.lineWidthPct !== null) {
+    const n = Number(partial.lineWidthPct);
+    if (!Number.isFinite(n) || n < 5 || n > 100) {
+      return { ok: false, code: 'INVALID', message: `invalid lineWidthPct: ${partial.lineWidthPct} (5~100)` };
+    }
+    if (n >= 100) delete block.dataset.lineWidthPct; else block.dataset.lineWidthPct = String(Math.trunc(n));
+    applied.lineWidthPct = n >= 100 ? 100 : Math.trunc(n);
+  }
+  if (partial.lineAlign !== undefined && partial.lineAlign !== null) {
+    if (!['left', 'center', 'right'].includes(partial.lineAlign)) {
+      return { ok: false, code: 'INVALID', message: `invalid lineAlign: ${partial.lineAlign}` };
+    }
+    if (partial.lineAlign === 'center') delete block.dataset.lineAlign; else block.dataset.lineAlign = partial.lineAlign;
+    applied.lineAlign = partial.lineAlign;
   }
 
   // 8) 실 스타일 반영 (필수)

@@ -1017,8 +1017,8 @@ function renderBlock(block, parentId, x, y, availableWidth) {
     const padV = block.padV || 0;
     let lineW, lineH;
     if (block.dir === 'vertical') { lineW = weight; lineH = block.lineLength || 100; }
-    else { lineW = Math.round(availableWidth * (block.lineLength || 100) / 100); lineH = weight; }
-    const lx = x + Math.round((availableWidth - lineW) / 2);
+    else { lineW = Math.round(availableWidth * (block.widthPct || block.lineLength || 100) / 100); lineH = weight; }   // ★10 DIVIDER — widthPct 가 있으면 그것(없으면 옛 lineLength)
+    const lx = x + (block.widthPct && block.align === 'left' ? 0 : block.widthPct && block.align === 'right' ? availableWidth - lineW : Math.round((availableWidth - lineW) / 2));
     const ly = y + padV;
     const line = run('create_frame', { x: lx, y: ly, width: Math.max(1, lineW), height: Math.max(1, lineH), name: `divider_${block.id || ''}`, parentId });
     if (line) run('set_fill_color', { nodeId: line.id, color: hex(block.color || '#cccccc') });

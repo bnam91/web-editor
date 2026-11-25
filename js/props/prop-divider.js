@@ -17,6 +17,11 @@ export function showDividerProperties(block) {
   /* 가로 «너비» 슬라이더의 끝 = 지금 선이 펼 수 있는 전폭(블록 폭 − 좌우 패딩). 끝까지 올리면 «전폭»(값 없음)으로 돌아간다. */
   const fullW = Math.max(40, Math.round((block.clientWidth || 860) - padH * 2));
   const lineWidth = Math.min(fullW, parseInt(block.dataset.lineWidth) || fullW);
+  /* ★10 DIVIDER(PLAN §⑦-3 · 대성 261125) — %너비·정렬 칸은 «키가 있을 때만»(칸 안 구분선에서 옮겨 온 divider = 보이는 값 = 저장 값) · 키 없는 패널은 옛 그대로 */
+  const hasPct = 'lineWidthPct' in block.dataset || 'lineAlign' in block.dataset;
+  const _pctRaw = Number(block.dataset.lineWidthPct);
+  const lineWidthPct = Number.isFinite(_pctRaw) && _pctRaw < 100 ? Math.max(5, Math.round(_pctRaw)) : 100;
+  const lineAlign = ['left', 'right'].includes(block.dataset.lineAlign) ? block.dataset.lineAlign : 'center';
 
   renderPanel(block, {
     header: blockHeaderHTML({
@@ -58,11 +63,26 @@ export function showDividerProperties(block) {
       </div>
       <div class="prop-row">
         <span class="prop-label">두께</span>
-        <input type="range" class="prop-slider" id="dvd-weight-slider" min="1" max="24" step="1" value="${lineWeight}">
-        <input type="number" class="prop-number" id="dvd-weight-number" min="1" max="24" value="${lineWeight}">
+        <input type="range" class="prop-slider" id="dvd-weight-slider" min="1" max="40" step="1" value="${lineWeight}">
+        <input type="number" class="prop-number" id="dvd-weight-number" min="1" max="40" value="${lineWeight}">
       </div>`),
       sec('size', `
-      <div class="prop-row" id="dvd-width-row" style="display:${isVertical?'none':'flex'}">
+      ${hasPct ? `
+      <div class="prop-row" id="dvd-wpct-row" style="display:${isVertical?'none':'flex'}">
+        <span class="prop-label" title="가로 선의 너비 — 줄 폭의 % (칸 안 구분선 줄과 같은 자)">너비 %</span>
+        <input type="range" class="prop-slider" id="dvd-wpct-slider" min="5" max="100" step="1" value="${lineWidthPct}">
+        <input type="number" class="prop-number" id="dvd-wpct-number" min="5" max="100" value="${lineWidthPct}">
+      </div>
+      <div class="prop-row" id="dvd-align-row" style="display:${isVertical?'none':'flex'}">
+        <span class="prop-label">정렬</span>
+        <div class="prop-align-group" id="dvd-align-group">
+          ${['left', 'center', 'right'].map((a) => `<button class="prop-align-btn${lineAlign === a ? ' active' : ''}" data-align="${a}">${{ left: '왼쪽', center: '가운데', right: '오른쪽' }[a]}</button>`).join('')}
+        </div>
+      </div>
+      <div class="prop-row" style="display:${isVertical?'none':'flex'}">
+        <button class="prop-btn" id="dvd-wpct-reset" style="width:100%" title="%너비·정렬 키를 지우고 px 너비(가운데)로">px 로 되돌리기</button>
+      </div>` : ''}
+      <div class="prop-row" id="dvd-width-row" style="display:${isVertical||hasPct?'none':'flex'}">
         <span class="prop-label" title="가로 선의 너비 — 끝까지 올리면 전폭">너비</span>
         <input type="range" class="prop-slider" id="dvd-width-slider" min="20" max="${fullW}" step="4" value="${lineWidth}">
         <input type="number" class="prop-number" id="dvd-width-number" min="20" max="${fullW}" value="${lineWidth}">
@@ -97,7 +117,9 @@ export function showDividerProperties(block) {
     propPanel.querySelectorAll('#dvd-dir-group .prop-align-btn').forEach(b =>
       b.classList.toggle('active', b.dataset.dir === btn.dataset.dir));
     propPanel.querySelector('#dvd-length-row').style.display = isVert ? 'flex' : 'none';
-    propPanel.querySelector('#dvd-width-row').style.display = isVert ? 'none' : 'flex';
+    propPanel.querySelector('#dvd-width-row').style.display = isVert || hasPct ? 'none' : 'flex';
+    ['#dvd-wpct-row', '#dvd-align-row'].forEach((s) => { const r = propPanel.querySelector(s); if (r) r.style.display = isVert ? 'none' : 'flex'; });
+    propPanel.querySelector('#dvd-wpct-reset')?.closest('.prop-row')?.style.setProperty('display', isVert ? 'none' : 'flex');
     window.applyDividerStyle(block);
     window.pushHistory();
   });
@@ -128,6 +150,35 @@ export function showDividerProperties(block) {
   wdNumber.addEventListener('change', () => { applyWidth(parseInt(wdNumber.value)); window.pushHistory(); });
   wdSlider.addEventListener('change', () => window.pushHistory());
 
+  // %너비·정렬(키 있을 때만 그린 칸) — 100 이면 %키를 지운다(«꽉참»은 숫자가 아니라 «없음») · 가운데면 정렬 키를 지운다
+  if (hasPct) {
+    const pSlider = propPanel.querySelector('#dvd-wpct-slider');
+    const pNumber = propPanel.querySelector('#dvd-wpct-number');
+    const applyPct = (v) => {
+      v = Math.min(100, Math.max(5, Number.isFinite(v) ? v : 100));
+      if (v >= 100) delete block.dataset.lineWidthPct; else block.dataset.lineWidthPct = String(v);
+      window.applyDividerStyle(block);
+      pSlider.value = v; pNumber.value = v;
+    };
+    pSlider.addEventListener('input',  () => applyPct(parseInt(pSlider.value)));
+    pNumber.addEventListener('change', () => { applyPct(parseInt(pNumber.value)); window.pushHistory(); });
+    pSlider.addEventListener('change', () => window.pushHistory());
+    propPanel.querySelector('#dvd-align-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-align]');
+      if (!btn) return;
+      if (btn.dataset.align === 'center') delete block.dataset.lineAlign; else block.dataset.lineAlign = btn.dataset.align;
+      propPanel.querySelectorAll('#dvd-align-group .prop-align-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      window.applyDividerStyle(block);
+      window.pushHistory();
+    });
+    propPanel.querySelector('#dvd-wpct-reset').addEventListener('click', () => {
+      delete block.dataset.lineWidthPct; delete block.dataset.lineAlign;
+      window.applyDividerStyle(block);
+      window.pushHistory();
+      showDividerProperties(block);
+    });
+  }
+
   const applyAll = () => window.applyDividerStyle(block);
   wireColorField('dvd', {
     initialAlpha: lineAlpha,
@@ -143,7 +194,7 @@ export function showDividerProperties(block) {
   const wSlider = document.getElementById('dvd-weight-slider');
   const wNumber = document.getElementById('dvd-weight-number');
   const applyWeight = v => {
-    v = Math.min(24, Math.max(1, v));
+    v = Math.min(40, Math.max(1, v));   // ★10 DIVIDER — 칸 안 구분선 줄 상한과 같게 40(데이터·패널 같은 자)
     block.dataset.lineWeight = v;
     applyAll();
     wSlider.value = v; wNumber.value = v;
