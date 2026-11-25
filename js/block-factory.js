@@ -6827,7 +6827,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     closeMenu();
     if (!block || !addr) return;
     // imgSrc/imgFit 는 ⛔안 턴다 — 패널 토글과 ★같다(다시 이미지로 전환하면 그림이 돌아온다).
-    _cmpPatchRow(block, addr, row => { row.type = 'text'; });
+    _cmpPatchRow(block, addr, row => { row.type = 'text'; delete row.cap; });   // 3회차 ③ — 글 칸엔 아래 글 키 없음
   });
   document.getElementById('bcm-cmp-img-del')?.addEventListener('click', e => {
     e.stopPropagation();

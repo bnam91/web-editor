@@ -1002,7 +1002,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     }
     // comparison 행: image 행은 객체로 보존(placeholder 텍스트 노출 방지), 그 외 텍스트 (회차12 z8lg3v4 fix)
     function _cmpRow(r) {
-      if (r && typeof r === 'object' && (r.type === 'image' || r.imgSrc !== undefined)) {
+      if (r && typeof r === 'object' && r.type === 'image') {   // 3회차 ② — «칸 그림 빼기»가 imgSrc 를 일부러 남긴다 → 키가 아니라 type 으로(시트 92행 닫음)
         /* ★1012t1D4 셀 이미지 블러 — 에셋(_imageRedactField)과 같은 원칙: 원본 imgSrc 를 싣지 않고 덮개 색만. */
         const rd = r.imgSrc ? normalizeRedact(r.redact) : 0;
         const cap = cmpCapOn(r) ? { cap: 1 } : {};   // 리뷰 ④ — true·'1' 도 캔버스와 같게(정규화 한 벌)   // M⑴ — 아래 글을 그리는 칸만(렌더러가 cap 없는 글은 안 그림 · 글은 실음)

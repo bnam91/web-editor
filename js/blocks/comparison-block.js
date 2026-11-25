@@ -150,7 +150,8 @@ function normalizeRow(r) {
       }
       return out;
     }
-    return { ...r, type: 'text', text: r.text != null ? String(r.text) : '' };
+    const { cap: _c, ...rt } = r;   // 3회차 ③ — 글 칸엔 «아래 글 키»가 없다(그림→글→그림 이력 따라 보임이 갈리지 않게 · text 는 그대로)
+    return { ...rt, type: 'text', text: r.text != null ? String(r.text) : '' };
   }
   return { type: 'text', text: '' };
 }
@@ -714,6 +715,7 @@ function _editableRow(el, block, colIdx, rowIdx) {
     else placeCaretAtClickPoint(el, e);
   });
   el.addEventListener('blur', () => {
+    const _cmpBefore = block.dataset.cols;   // 3회차 ④ — 값이 안 바뀌면 되돌리기·저장 안 쌓음
     el.setAttribute('contenteditable', 'false');
     /* ★★1020t1a-⑤ ★이 줄은 ★«여기» 여야 한다 — ★`window.pushHistory()` ★«앞»이다. ⛔뒤로 옮기지 마라.
        ★까닭(실측): `js/history.js:170` `_captureSelection` 이 ★`canvas.querySelector('.editing')` 이
@@ -736,15 +738,15 @@ function _editableRow(el, block, colIdx, rowIdx) {
            ★1017t1c2 — ★el.textContent 대신 ★mdlReadText(el) — Enter 줄바꿈이 \n 으로 산다(모달 한 벌). */
         if (el.classList.contains('cmp-img-txt')) {   // M⑴ — 키를 쓰는 자리(띠 고치기)
           const v = mdlReadText(el);
-          if (v.trim() !== '') { row.text = v; row.cap = 1; }             // 실제로 쓴 글만 덮고 보인다
-          else if (cmpCapOn(row)) { row.text = ''; delete row.cap; }       // 보이던 아래 글을 비움 = 사용자가 지운 것
+          if (v.trim() !== '') { if (row.lines) cmpRowSetLines(row, null); row.text = v; row.cap = 1; }   // 실제로 쓴 글만 덮고 보인다
+          else if (cmpCapOn(row)) { if (row.lines) cmpRowSetLines(row, null); row.text = ''; delete row.cap; }   // 보이던 아래 글을 비움 = 사용자가 지운 것
           // else: 빈 띠 + 키 없음 = 숨은 옛 글 그대로(리뷰 ② · 데이터 지우기 0)
         } else row.text = mdlReadText(el);
       }
       setComparisonCols(block, cols);
     }
     if (el.classList.contains('cmp-img-txt') && block._cmpCapOpen) { block._cmpCapOpen = null; if (mdlReadText(el) === '') { try { renderComparison(block); } catch (_) {} } }   // M5 — 비운 채 나가면 띠를 걷는다(옛 그림)
-    window.pushHistory?.(); window.scheduleAutoSave?.();
+    if (block.dataset.cols !== _cmpBefore) { window.pushHistory?.(); window.scheduleAutoSave?.(); }
     if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
   });
 }
@@ -876,6 +878,7 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
     }
     const bad = _cmpKeep(CMP_ROW_KEEP, raw, row);   // 보존 명부(행) — D3: imgX/imgY/imgScale. D2·D4 가 더한다.
     if (bad) return { ok: false, msg: `${bad} invalid` };
+    if (type === 'image' && raw.cap === undefined && text.trim() !== '') row.cap = 1;   // 3회차 ⑤ — 바깥(API·생성)이 «새로 쓰는» 그림+글 = 보이는 아래 글 · 옛 문서 읽기(normalizeRow)는 안 붙임
     if (type === 'text' && row.lines) cmpRowSetLines(row, row.lines);   // ★D2 — text = 줄 글자 거울
     return { ok: true, row };
   };
@@ -1210,11 +1213,10 @@ if (typeof document !== 'undefined') document.addEventListener('paste', (e) => {
   rows.forEach((line, i) => line.forEach((v, j) => {
     const c = c0 + j, r = r0 + i, row = cols[c]?.rows?.[r];
     if (c >= NC || r >= NR || !row) { cut++; return; }
-    if (row.lines) cmpRowSetLines(row, null);   // 줄 칸 = 글 한 덩이로
-    if (row.type === 'image') {   // 리뷰 ③ — 그림 칸 = 보이는 대로: 글 붙이면 아래 글(cap 1) · 빈 값은 숨은 옛 글 안 지움
-      if (String(v).trim() !== '') { row.text = v; row.cap = 1; }
-      else if (cmpCapOn(row)) { row.text = ''; delete row.cap; }
-    } else row.text = v;
+    if (row.type === 'image') {   // 리뷰 ③ — 그림 칸 = 보이는 대로: 글 붙이면 아래 글(cap 1) · 빈 값은 숨은 옛 글·줄 안 지움(3회차 ①)
+      if (String(v).trim() !== '') { if (row.lines) cmpRowSetLines(row, null); row.text = v; row.cap = 1; }
+      else if (cmpCapOn(row)) { if (row.lines) cmpRowSetLines(row, null); row.text = ''; delete row.cap; }
+    } else { if (row.lines) cmpRowSetLines(row, null); row.text = v; }   // 줄 칸 = 글 한 덩이로
     done.push({ colIdx: c, rowIdx: r });
   }));
   setComparisonCols(block, cols);
@@ -1226,7 +1228,8 @@ if (typeof document !== 'undefined') document.addEventListener('paste', (e) => {
   if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
 });
 window.cmpCopyRange = cmpCopyRange;
-window.cmpCapShown = cmpCapShown;   // editor.js _appCopy 가 부른다
+window.cmpCapShown = cmpCapShown;
+window.cmpCapOn = cmpCapOn;   // editor.js _appCopy 가 부른다
 
 /* ══ M5(0914 cmp-unify) — 고른 칸 그림 넣기/빼기 · 아래 글 쓰기(패널 Special «Cell») ══
  * 넣기: 한 칸 = 파일 고르기(cmpPickRowImage 한 벌) · 여럿 = 빈 그림 칸으로(우클릭 «이미지 칸으로»와 같은 꼴 · imgSrc 보존) · 빼기 = 글 칸으로(imgSrc 보존 — 우클릭 «텍스트 칸으로»와 같다). 글은 늘 남는다. */
@@ -1236,7 +1239,7 @@ export function cmpCellsSetImage(block, on) {
   const cols = getComparisonCols(block.dataset);
   for (const { colIdx: c, rowIdx: r } of sel) {
     const row = cols[c]?.rows?.[r]; if (!row) continue;
-    if (on) { row.type = 'image'; row.imgSrc = row.imgSrc || ''; row.imgFit = row.imgFit || 'cover'; } else row.type = 'text';
+    if (on) { row.type = 'image'; row.imgSrc = row.imgSrc || ''; row.imgFit = row.imgFit || 'cover'; } else { row.type = 'text'; delete row.cap; }   // 3회차 ③
   }
   setComparisonCols(block, cols); renderComparison(block);
   window.pushHistory?.(); window.scheduleAutoSave?.();

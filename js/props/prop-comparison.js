@@ -300,7 +300,7 @@ export function showComparisonProperties(block) {
       const newType = btn.dataset.type;
       if (row.type === newType) return;
       if (newType === 'image') { row.type = 'image'; row.imgSrc = row.imgSrc || ''; row.imgFit = row.imgFit || 'cover'; }
-      else { row.type = 'text'; } // imgSrc/imgFit는 보존(다시 이미지로 전환 시 복원)
+      else { row.type = 'text'; delete row.cap; } // imgSrc/imgFit는 보존(다시 이미지로 전환 시 복원) · 아래 글 키는 걷음(3회차 ③)
       saveCols(c); rerender(); commit(); showComparisonProperties(block);
     }));
   // 행 이미지 업로드/교체 — ★1012t1D3: 파일 고르기 한 벌(comparison-block.js cmpPickRowImage)을 부른다(우클릭·더블클릭·Image 절과 같은 함수 · 사본 금지)
