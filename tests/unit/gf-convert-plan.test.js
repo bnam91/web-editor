@@ -87,3 +87,12 @@ test('F6 칸 테두리 — 네 변 고른 꼴(ctx.cellBorderUniform · DOM 이 �
   assert.ok(no.includes('칸 테두리 변마다'), no);
   assert.deepStrictEqual(planFromLegacy(gm(M1), DS1, {}).plan.cellBorder, {}, '테두리 키 없음 = 빈 짐');
 });
+
+test('F7 변마다 패딩(PAD4 = 2축으로 닫힘) — 네 변 같으면 바꿈(padSides 그대로 실어 왕복) · 다르면 거절 그대로', () => {
+  const same = JSON.parse(JSON.stringify(M1)); same.cells[1][0].padSides = [6, 6, 6, 6];
+  const p = planFromLegacy(gm(same), DS1, {});
+  assert.deepStrictEqual(p.why, []);
+  assert.deepStrictEqual(foldPlan(p.plan).cells[1][0].padSides, [6, 6, 6, 6]);
+  const diff = JSON.parse(JSON.stringify(M1)); diff.cols[0].padSides = [1, 2, 3, 4];
+  assert.ok(planFromLegacy(gm(diff), DS1, {}).why.join(' ').includes('변마다 패딩'));
+});
