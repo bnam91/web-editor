@@ -434,14 +434,8 @@ function _onKeydown(e) {
     return;
   }
 
-  /* V — ★V-KEY-HANDLERS-UNIFY-01: 맨 V 는 editor.js → exitToolModes 명부(아래 'annotationPen' 출구)가 끈다.
-     라벨 편집 중(contenteditable)만 editor.js 가 맨 위 가드로 빠지므로 여기서 명부를 부른다 — 'v' 가 라벨에 안 끼게. */
-  if (editingLabel && (e.key === 'v' || e.key === 'V') && !e.metaKey && !e.ctrlKey && !e.altKey) {
-    e.stopPropagation();
-    e.preventDefault();
-    window.exitToolModes?.();
-    return;
-  }
+  /* V — ★V-KEY-HANDLERS-UNIFY-01: 맨 V 는 editor.js → exitToolModes 명부(위 'annotationPen' 출구 · 판정 e.code = 한글 ㅍ 도)가 끈다.
+     라벨 편집 중 V 는 글자(0.9.13 52행 재채점 · FigCraft keymap.rs:81·180 tool.move V = Canvas 문맥만) — editor.js 맨 위 contenteditable 가드가 흘려보낸다. */
 
   if (e.key === 'Backspace' || e.key === 'Delete') {
     if (editingLabel) return;            // 라벨 편집 중엔 텍스트 삭제로 위임
