@@ -72,3 +72,40 @@ test('W2 사진 칸 · 효과 10개 연달아 → 미리보기 사진 남음', a
   await expect.poll(red, { message: `★효과 10개 뒤(${last}) 미리보기에 사진 · ${JSON.stringify(await diag())}`, timeout: 6000 }).toBeGreaterThan(50);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* W3 — ★미카사 Q-236 단서: 칸 사진 = 외부화 goya-asset://(칸 클릭 → Standard 에셋 → PNG 끌어놓기) · GIF 파일엔 정상 · 미리보기만 흰 칸.
+ *   뿌리 가설 = 미리보기는 H2C(199 · forceH2C)로 찍는데 html2canvas 는 goya-asset:// 를 못 읽는다(thumb-goya-asset T-149 와 같은 뿌리) · GIF 저장은 native.
+ *   장면 = asset-upload-goya 와 같은 꼴: electronAPI Proxy 로 assets:readAsDataUri(IPC)만 진짜 바이트(빨강 PNG)를 준다 · 칸 img src = goya-asset://p1/ast_red.png */
+test('W3 칸 사진이 goya-asset:// 여도 미리보기에 사진 화소', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const warns = [];
+  page.on('console', (m) => { if (m.type() === 'warning' && /\[slide\]/.test(m.text())) warns.push(m.text()); });
+  const id = await page.evaluate(async () => {
+    window.__admin = { state: () => ({ isAdmin: true }) };
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#ff0000'; x.fillRect(0, 0, 64, 64);
+    const red = cv.toDataURL('image/png');
+    window.activeProjectId = 'p1';
+    const read = async () => ({ ok: true, dataUri: red });
+    window.electronAPI = new Proxy(window.electronAPI, { get: (t, k) => (k === 'assetsReadAsDataUri' ? read : t[k]) });   // ⛔{...} 로 펼치지 마라 — 하네스 가짜는 Proxy
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection();
+    window.selectSection(c.querySelector('.section-block'));
+    const made = window.addSlideBlock();
+    made.block.querySelectorAll('.sld-cell').forEach((cell) => { cell.insertAdjacentHTML('beforeend', '<img src="goya-asset://p1/ast_red.png" style="display:block;width:100%;height:100%;object-fit:cover;">'); });
+    made.block.scrollIntoView({ block: 'center' });
+    window.selectBlock(made.block.id);
+    return made.block.id;
+  });
+  await page.click('#open-anim-btn');
+  const red = () => page.evaluate(() => {
+    const cv = document.getElementById('anim-preview-canvas'); if (!cv || !cv.width) return -1;
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0;
+    for (let i = 0; i < d.length; i += 16) if (d[i] > 200 && d[i + 1] < 60 && d[i + 2] < 60) n++;
+    return n;
+  });
+  await expect.poll(red, { message: `★처음 미리보기에 goya-asset 사진(빨강) · 경고 ${JSON.stringify(warns)}`, timeout: 6000 }).toBeGreaterThan(50);
+  await page.click('#anim-list .anim-item[data-id="slide-fade"]');
+  await expect.poll(red, { message: `★효과 바꾼 뒤도 사진 · 경고 ${JSON.stringify(warns)}`, timeout: 6000 }).toBeGreaterThan(50);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
