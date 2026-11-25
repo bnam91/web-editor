@@ -1,0 +1,84 @@
+/* ial-03-layer-leak.dom.spec.js — 0.9.13 188행 IAL-03 ① «떠 있는 상자가 .section-inner 흐름 줄 사이에 낀» 새는 길(태양 워커 261126).
+ *   길 = 레이어 패널 끌기: 섹션 직속 떠 있는 줄(글 프레임 ss_ · 도형)을 흐름 줄 사이에 놓으면 drop 의 insertIntoSec 가
+ *        «흐름 순서 바꾸기»로 .section-inner 에 넣었다(떠 있음·absolute 는 그대로) ⇒ gepsa 꼴(ss_ 가 흐름 줄 사이) · ⌘[ ⌘] 가 지나침.
+ *   레이어 HTML5 끌기는 하네스에서 dragover rAF 가 안 선다 → 지시선을 세우고 실제 drop 핸들러를 합성 이벤트로 태운다(free-frame-grid-width-exits ⑤ 와 같은 꼴).
+ *   L1 떠 있는 글을 흐름 줄 사이에 놓음 → 섹션 직속 그대로 · 떠 있음 · 화면 자리 그대로 · 흐름 순서 무변 · 떠 있는 것 중 맨 뒤 · ⌘] 가 먹음 · ⌘Z 한 번
+ *   L2 맨 끝에 놓음 → 떠 있는 것 중 맨 앞 · L3 둘 골라(다중) 흐름 사이 → 둘 다 섹션 직속 */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const raf = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+async function scene(page) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const sec = await window.addSection(); sec.id = 'sL'; window.applyZoom?.(100);
+    const inner = sec.querySelector('.section-inner');
+    const add = (fn, tag) => { const before = new Set(inner.children); window.deselectAll(); window.selectSection(sec); fn(); const u = [...inner.children].find((x) => !before.has(x)); u.dataset.probe = tag; return u; };
+    add(() => window.addTextBlock('body'), 'A'); add(() => window.addTextBlock('body'), 'B');
+    const t = add(() => window.addTextBlock('body'), 'T'); const s = add(() => window.addShapeBlock('rectangle'), 'S');
+    const OF = window.OverlayFloat; [t, s].forEach((u, i) => { OF.enterFloat(u); const x = 60 + i * 200, y = 40 + i * 30; u.style.left = x + 'px'; u.style.top = y + 'px'; u.dataset.offsetX = x; u.dataset.offsetY = y; });
+    window.deselectAll(); window.clearHistory?.(); window.buildLayerPanel();
+  });
+  await waitZoomSettled(page, 100);
+  return errs;
+}
+/* 지시선을 «tag 줄 앞»(없으면 맨 끝)에 세우고 drop — 실제 핸들러 */
+const layerDrop = (page, tags, beforeTag) => page.evaluate(([tags, beforeTag]) => {
+  window.buildLayerPanel();
+  const sec = document.getElementById('sL'), kids = sec._layerEl.querySelector('.layer-children');
+  const unit = (tag) => sec.querySelector(`[data-probe="${tag}"]`);
+  const rowOf = (tag) => [...kids.children].find((r) => r._dragTarget === unit(tag));
+  const units = tags.map(unit);
+  window.layerDragSrc = rowOf(tags[0]) || { _dragTarget: units[0] };
+  window.layerMultiDragTargets = units.length > 1 ? units : null;
+  const ind = document.createElement('div'); ind.className = 'layer-drop-indicator';
+  if (beforeTag) kids.insertBefore(ind, rowOf(beforeTag)); else kids.appendChild(ind);
+  kids.dispatchEvent(new Event('drop', { bubbles: true, cancelable: true }));
+}, [tags, beforeTag]);
+const st = (page) => page.evaluate(() => {
+  const sec = document.getElementById('sL'), inner = sec.querySelector('.section-inner');
+  return {
+    flow: [...inner.querySelectorAll('[data-probe]')].map((x) => x.dataset.probe),
+    floats: [...sec.children].map((x) => x.dataset.probe).filter(Boolean),
+    ov: [...sec.querySelectorAll('[data-probe="T"], [data-probe="S"]')].map((x) => x.dataset.overlayBlock ?? null),
+  };
+});
+const rectOf = (page, tag) => page.evaluate((tag) => { const r = document.querySelector(`#sL [data-probe="${tag}"]`).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }, tag);
+
+test('L1 떠 있는 줄을 흐름 줄 사이에 놓음 → 섹션 직속 · 떠 있음 · 화면 자리 그대로 · 흐름 무변 · ⌘] 먹음 · ⌘Z 한 번', async ({ page }) => {
+  const errs = await scene(page);
+  const s0 = await st(page);
+  expect(s0, '[전제] 흐름 A B · 섹션 직속 T S').toEqual({ flow: ['A', 'B'], floats: ['T', 'S'], ov: ['true', 'true'] });
+  const r0 = await rectOf(page, 'S');
+  await layerDrop(page, ['S'], 'B'); await raf(page);
+  const s1 = await st(page), r1 = await rectOf(page, 'S');
+  console.log('[L1 실측]', JSON.stringify({ s1, r0, r1 }));
+  expect(s1, '★S 는 흐름(.section-inner)에 안 들어감 · 섹션 직속 떠 있는 것 중 맨 뒤(S T) · 흐름 A B 무변').toEqual({ flow: ['A', 'B'], floats: ['S', 'T'], ov: ['true', 'true'] });
+  expect(r1, '★화면 자리·폭 그대로').toEqual(r0);
+  await page.evaluate(() => { window.deselectAll(); window.selectShapeBlock(document.querySelector('#sL [data-probe="S"] .shape-block') || document.querySelector('#sL [data-probe="S"]')); });
+  await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  expect((await st(page)).floats, '★⌘] = 한 칸 앞으로(지나치지 않음)').toEqual(['T', 'S']);
+  await page.evaluate(() => window.undo()); await raf(page);
+  await page.evaluate(() => window.undo()); await raf(page);
+  expect((await st(page)).floats, '★⌘Z 두 번 = ⌘] · 레이어 놓기 하나씩').toEqual(['T', 'S']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('L2 떠 있는 줄을 맨 끝에 놓음 → 떠 있는 것 중 맨 앞 · 섹션 직속', async ({ page }) => {
+  const errs = await scene(page);
+  const r0 = await rectOf(page, 'T');
+  await layerDrop(page, ['T'], null); await raf(page);
+  expect(await st(page), '★T 맨 앞(S T) · 흐름 무변').toEqual({ flow: ['A', 'B'], floats: ['S', 'T'], ov: ['true', 'true'] });
+  expect(await rectOf(page, 'T'), '★화면 자리 그대로').toEqual(r0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('L3 떠 있는 둘을 골라(다중) 흐름 줄 사이에 놓음 → 둘 다 섹션 직속 · 흐름 무변', async ({ page }) => {
+  const errs = await scene(page);
+  await layerDrop(page, ['T', 'S'], 'B'); await raf(page);
+  const s = await st(page);
+  expect([s.flow, s.floats.sort(), s.ov], '★둘 다 섹션 직속 떠 있음 · 흐름 A B').toEqual([['A', 'B'], ['S', 'T'], ['true', 'true']]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
