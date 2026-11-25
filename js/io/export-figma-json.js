@@ -8,7 +8,7 @@ import { collabParams, collabSlotSrc } from '../blocks/logo-collab.js';   /* ★
 import { COLLAB_GLYPH } from '../blocks/logo-collab-model.js';
 import { sanitizeRichTextHtml } from '../util/sanitize-rich-text.js';
 import { gridNumOr } from '../blocks/grid-block.js';   /* ★197 내보내기 축 — 0 을 살리는 문 하나(빈 값만 기본 · 두 벌 금지) */
-import { cmpCapOn } from '../blocks/comparison-block.js';   /* QA 261125 M⑴ 리뷰 ④ — 아래 글 키 정규화 한 벌 */
+import { cmpCapOn, CMP_CELL_FMT_KEYS, CMP_ROW_KEEP } from '../blocks/comparison-block.js';   /* QA 261125 M⑴ 리뷰 ④ — 아래 글 키 정규화 한 벌 */
 /* 332 — 모달 슬롯 부분 서식 ↔ 평문 tx 의 글자 범위. 받는 쪽(figma-renderer/text-ranges.mjs)이 칠할 수 있는 굵게·색만 싣는다.
    글자가 평문과 안 맞으면 틀린 자리를 칠하느니 안 싣는다. */
 function _modalTextRanges(html, tx) {
@@ -1010,7 +1010,13 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
                              redact: { intensity: rd, blurPx: redactPx(rd), cover: _REDACT_COVER } };
         return { type: 'image', imgSrc: r.imgSrc || '', imgFit: r.imgFit || 'cover', text: r.text || '', ...cap };
       }
-      return { type: 'text', text: _cmpCell(r) };
+      const out = { type: 'text', text: _cmpCell(r) };
+      /* B3(PLAN-cmp-B 「산출」) — 칸 서식 키 11 · 글 칸만 · 명부(CMP_ROW_KEEP)로 다시 걸러 실음(손 편집·옛 문서 대비) · 기본값 = 키 없음 = 옛 바이트 */
+      if (r && typeof r === 'object') for (const k of CMP_CELL_FMT_KEYS) {
+        if (r[k] == null || r[k] === '') continue;
+        const v = CMP_ROW_KEEP[k](r[k]); if (v !== '' && v != null) out[k] = v;
+      }
+      return out;
     }
     // ── COMPARISON (comparison-block) : 2열 비교(헤더+행, featured 강조) ──
     if (el.classList.contains('comparison-block')) {
