@@ -61,3 +61,12 @@ test('R3 거절 — px 열 · 표식 없는 글 · 그림 블럭 · 칸 안 프�
   const why = planFromHost(h).why.join(' | ');
   for (const w of ['px 열', '행 높이', '표식 없는 글', 'image-block', '칸 안 프레임', '꼴을 바꾼 줄', '꾸밈을 바꾼 칸']) assert.ok(why.includes(w), `${w} — ${why}`);
 });
+
+test('R4 병합에 가려진 칸 — 옛 데이터(줄·꾸밈)가 계획 hidden 으로 실려 되돌림에 그대로 돌아온다(DOM B1 이 찾은 유실)', () => {
+  const ds = { ...DS1, merges: JSON.stringify([{ r: 0, c: 0, rs: 2, cs: 1 }]) };
+  const p0 = planFromLegacy(gm(M1), ds, {}).plan;
+  assert.deepStrictEqual(p0.hidden, [{ r: 1, c: 0, deco: { bg: '#eeeeee', padding: 12, valign: 'middle', radius: 8 }, lines: [txt('h3', '셋')] }]);
+  const h = { ...hostOf(p0), hidden: JSON.stringify(p0.hidden) };
+  const m = foldPlan(planFromHost(h).plan);
+  assert.deepStrictEqual(m.cells[1][0], { lines: [txt('h3', '셋')], valign: 'middle', bg: '#eeeeee', padding: 12, radius: 8 });
+});
