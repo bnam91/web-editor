@@ -72,12 +72,13 @@ test('RG4 프레임 r10 → 켬 → 넷 30 → 패널 다시 열림 → 끔 = �
   const errs = await boot(page);
   /* 장면 고침(인텔 9bbfb64f2 · srv 632011616): 두 번째 블럭을 넣으면 넣기 래퍼가 늦게 골라 프레임 패널이 안 열렸다 → 블럭 하나 · «다시 열림» = 풀고 다시 고름 */
   await page.evaluate(() => { window.addFrameBlock(); const f = [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].pop(); f.id = 'rgF'; });
-  /* 이미 골라진 프레임에 selectBlock 을 또 부르면 패널이 프레임 패널로 안 열린다(srv ac5cbe23e 타임아웃) — RG1 처럼 한 번만 */
-  await page.evaluate(() => { window.deselectAll(); window.selectBlock('rgF'); });
+  /* 프레임 패널 열기 = showFrameProperties(selectBlock 만으로는 프레임 패널이 안 열린다 — RG1 은 넣기 래퍼의 늦은 고름이 열어 줌 · srv c2ab1a91a :77 진단) */
+  const openFrame = () => page.evaluate(() => { const f = document.getElementById('rgF'); window.deselectAll(); f.classList.add('selected'); window.showFrameProperties(f); });
+  await openFrame();
   await page.waitForSelector('#ss-radius-num', { state: 'attached' });
   await set(page, 'ss-radius-num', 10); await click(page, 'ss-corners');
   for (const t of ['tl', 'tr', 'br', 'bl']) await set(page, `ss-radius-num-${t}`, 30);
-  await page.evaluate(() => { window.deselectAll(); window.selectBlock('rgF'); });
+  await openFrame();   // 패널 다시 열림
   await page.waitForSelector('#ss-corners', { state: 'attached' });
   expect(await page.getAttribute('#ss-radius-num', 'data-single'), '[전제] 다시 연 패널 = 한 값 키 10').toBe('10');
   await click(page, 'ss-corners');
