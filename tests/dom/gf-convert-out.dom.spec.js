@@ -24,15 +24,20 @@ async function installCdpCapture(page) {
   });
   await page.evaluate(() => { const old = window.electronAPI; window.electronAPI = new Proxy({}, { get: (t, k) => (k === 'captureSectionCdp' ? (o) => window.__cdpShot(o) : old?.[k]) }); });
 }
-const png = (page) => page.evaluate(async () => {
+/* 픽셀은 페이지 안에 둔다(window.__px[key]) — 860×H×4 배열을 두 번 밖으로 나르던 것이 한 판 ~25s(문턱 30s) 의 주범이었다(«병합 없음» 시간 초과 실측) */
+const png = (page, key) => page.evaluate(async (key) => {
   window.deselectAll?.();
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const url = await window.exportSection(document.querySelector('#canvas .section-block'), 'png', 860, { returnDataUrl: true });
   if (typeof url !== 'string' || !url.startsWith('data:image/png')) return { err: String(url).slice(0, 80) };
   const im = new Image(); im.src = url; await im.decode();
   const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
-  return { w: im.width, h: im.height, d: Array.from(g.getImageData(0, 0, im.width, im.height).data) };
-});
+  (window.__px ||= {})[key] = g.getImageData(0, 0, im.width, im.height).data;
+  return { w: im.width, h: im.height };
+}, key);
+const pxDiff = (page) => page.evaluate(() => { const a = window.__px.a, b = window.__px.b; let bad = 0;
+  for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 48 || Math.abs(a[i + 1] - b[i + 1]) > 48 || Math.abs(a[i + 2] - b[i + 2]) > 48) bad++;
+  return bad; });
 const htmlTexts = (page) => page.evaluate(async () => {
   const OB = window.Blob, oc = HTMLAnchorElement.prototype.click; let b = null;
   HTMLAnchorElement.prototype.click = function () {};
@@ -60,14 +65,13 @@ for (const [name, merges] of [['병합 없음', null], ['병합 1칸', [{ r: 0, 
       window.renderGridBlock(block); window.deselectAll();
       return block.id;
     }, { o: OPTS, merges });
-    const a = await png(page), ta = await htmlTexts(page);
+    const a = await png(page, 'a'), ta = await htmlTexts(page);
     const res = await page.evaluate((id) => { const r = window.gfConvertGridToFrame(document.getElementById(id)); return r.ok || r.why; }, id);
     expect(res).toBe(true);
-    const b = await png(page), tb = await htmlTexts(page);
+    const b = await png(page, 'b'), tb = await htmlTexts(page);
     expect(a.err || b.err || null).toBe(null);
     expect([b.w, b.h]).toEqual([a.w, a.h]);
-    let bad = 0;
-    for (let i = 0; i < a.d.length; i += 4) if (Math.abs(a.d[i] - b.d[i]) > 48 || Math.abs(a.d[i + 1] - b.d[i + 1]) > 48 || Math.abs(a.d[i + 2] - b.d[i + 2]) > 48) bad++;
+    const bad = await pxDiff(page);
     const ratio = bad / (a.w * a.h);
     console.log(`[gf-out ${name}] ${a.w}×${a.h} 다른 픽셀 ${bad} = ${(ratio * 100).toFixed(3)}%`);
     expect(ratio).toBeLessThanOrEqual(PX_MAX);
