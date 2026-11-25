@@ -74,13 +74,14 @@ export function showCanvasProperties(block) {
       <span class="prop-field-label">Layers ${layers.length}</span>
       <div id="cvb-layer-list">${layerRows || '<div style="color:var(--ui-text-muted);font-size:11px;padding:6px 0">레이어 없음</div>'}</div>
 `),
-      sec('position', `
+      /* 0.9.13 234 IAL — 머리 = 공용 IAL 단추 · 떠 있으면 공용 X/Y 를 회전 줄 위에(공용 부품 부르기만) */
+      sec('position', `${window.floatPositionRowHTML?.({ prefix: 'cvb', posEl: block }) || ''}
       <div class="prop-row">
         <span class="prop-label">회전°</span>
         <input type="range" class="prop-slider" id="cvb-rot-slider" min="-180" max="180" step="1" value="${parseInt(block.dataset.rotation || '0')}">
         <input type="number" class="prop-number" id="cvb-rot-number" min="-180" max="180" value="${parseInt(block.dataset.rotation || '0')}">
       </div>
-`),
+`, { headTools: window.overlayToggleBtnHTML?.({ id: 'cvb-float-toggle', active: block.dataset.overlayBlock === 'true' }) || '' }),
       sec('size', `
       <div class="prop-row">
         <span class="prop-label">W</span>
@@ -126,6 +127,8 @@ export function showCanvasProperties(block) {
       </div>` }), { headTools: fillHeadToolsHTML({ prefix: 'cvb-fill', on: bg !== 'transparent' }) }),   // 표준 Fill F2-2 — 옛 칸(cvb-bg-pick·hex · % 없음 = 옛 그대로) · 없음 = 'transparent'(옛 기본값 = 새 카드는 «칠 없음»)
     ],
   });
+  window.wireFloatToggle?.({ block, buttonId: 'cvb-float-toggle', rerender: () => { showCanvasProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL
+  window.wireFloatPosition?.({ block, xId: 'cvb-x-number', yId: 'cvb-y-number' });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
 
