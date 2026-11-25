@@ -6,7 +6,8 @@
  *   RG5 행 자식 Mixed(8·12) → 켬 → 왼위 0 = [0,8,8,8]·[0,12,12,12](❺ 제 값 잃음)
  *   RG6 한 값 쓰는 바깥 길(updateFrameBlock radius) = 따로 끔(네 키 지움 · ❻)
  * 2회차(f85f07bdf 리뷰): RG5b Mixed 켬 → 바로 끔 = 자식 제 값(N1 · 0 으로 덮임) · RG6b~e 바깥 길 넷(배너02 MCP · applyLabelStyleToItem · bindLabelItem · 태그 원형 전환 · N2)
- *   RG7 치수선 점 끌기 길(annotRedrawDim) 뒤에도 네 값 · RG9 에셋 [20,5,5,5] 패널 다시 열고 끔 = 20(r.value 가 짧은 꼴 parseInt 라 우연 통과 의심)
+ *   RG7 = 가드(재현 아님 — annotRedrawDim 은 처음부터 style 을 안 다시 지음) · RG9 에셋 [5,20,5,5] 패널 다시 열고 끔 = 20(왼위 ≠ max · 옛 [20,5,5,5] 는 왼위=max 라 헛시험이었다 · 3회차)
+ * 3회차(9bbfb64f2 리뷰): RG10 자식 한 값 같고 모서리만 Mixed 끔 = 제 값 · RG11 원형 프리셋 = 네 키 지움 · RG12 원형 태그 켬→편집→끔 = % 유지 · RG13 키 없던 card 자식 Mixed 켬→끔 = 키 안 씀 · RG14 글 라벨 한 값 = max
  * 빨강 기대: 409d25fe0 = RG1~RG6 빨강. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -120,7 +121,9 @@ test('RG5b 행 자식 Mixed(8·12) → 켬 → 바로 끔 = 자식 제 값 그�
   await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block .section-inner');
     sec.insertAdjacentHTML('beforeend', '<div class="row" id="rgRow" data-layout="flex"><div class="col"><div class="card-block" id="rgK0" data-radius="8" style="border-radius:8px;min-height:80px;background:#eee"></div></div><div class="col"><div class="card-block" id="rgK1" data-radius="12" style="border-radius:12px;min-height:80px;background:#eee"></div></div></div>');
     window.rebindAll?.(); window.showRowProperties(document.getElementById('rgRow')); });
-  await click(page, 'row-child-corners'); await click(page, 'row-child-corners');
+  await click(page, 'row-child-corners');
+  expect(await page.evaluate(() => Object.keys(document.getElementById('rgK0').dataset).filter((k) => /^radius(Tl|Tr|Br|Bl)$/.test(k)).length), '[전제] 첫 클릭 뒤 네 키 생김').toBe(4);
+  await click(page, 'row-child-corners');
   expect(await page.evaluate(() => ['rgK0', 'rgK1'].map((id) => document.getElementById(id).dataset.radius)), '★RG5b 한 값 키 제 값').toEqual(['8', '12']);
   expect(await radii(page, '#rgK0'), '★RG5b 자식0 그림 8').toEqual([8, 8, 8, 8]);
   expect(await radii(page, '#rgK1'), '★RG5b 자식1 그림 12').toEqual([12, 12, 12, 12]);
@@ -132,6 +135,7 @@ test('RG6b 배너02 바깥 길(updateBanner02Block radius) = 네 키 지움 · �
   await page.evaluate(() => { window.addBanner02Block(); const b = [...document.querySelectorAll('#canvas .banner02-block')].pop(); b.id = 'rgB'; });
   await page.waitForFunction(() => document.getElementById('rgB')?.classList.contains('selected')); await page.evaluate(() => window.selectBlock('rgB'));
   await click(page, 'bn2-corners'); await four(page, 'bn2-radius-num');
+  expect(await page.evaluate(() => ['Tl', 'Tr', 'Br', 'Bl'].map((t) => document.getElementById('rgB').dataset['radius' + t])), '[전제] four() 들어감').toEqual(['0', '10', '20', '30']);
   await page.evaluate(() => window.updateBanner02Block('rgB', { radius: 14 }));
   expect(await page.evaluate(() => Object.keys(document.getElementById('rgB').dataset).filter((k) => /^radius(Tl|Tr|Br|Bl)$/.test(k))), '★RG6b 네 키 0').toEqual([]);
   expect(await radii(page, '#rgB'), '★RG6b 그림 14').toEqual([14, 14, 14, 14]);
@@ -163,14 +167,67 @@ test('RG7 치수선 점 끌기 길(annotRedrawDim) 뒤에도 라벨 네 값', as
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('RG9 에셋 [20,5,5,5] → 패널 다시 열고 끔 = 20(max)', async ({ page }) => {
+test('RG9 에셋 [5,20,5,5] → 패널 다시 열고 끔 = 20(max · 왼위 아님)', async ({ page }) => {
   const errs = await boot(page);
   await page.evaluate(() => { window.addAssetBlock(); const b = [...document.querySelectorAll('#canvas .asset-block')].pop(); b.id = 'rgS'; });
   await page.waitForFunction(() => document.getElementById('rgS')?.classList.contains('selected')); await page.evaluate(() => window.selectBlock('rgS'));
-  await set(page, 'asset-r-number', 5); await click(page, 'asset-corners'); await set(page, 'asset-r-number-tl', 20);
+  await set(page, 'asset-r-number', 5); await click(page, 'asset-corners'); await set(page, 'asset-r-number-tr', 20);
   await page.evaluate(() => { window.deselectAll(); window.selectBlock('rgS'); });
   expect(await page.getAttribute('#asset-r-number', 'data-single'), 'RG9 다시 연 패널 한 값 = max 20(짧은 꼴 parseInt = 왼위 아님)').toBe('20');
   await click(page, 'asset-corners');
   expect(await radii(page, '#rgS'), '★RG9 끔 = 20').toEqual([20, 20, 20, 20]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+const rowOf = (page, k0, k1) => page.evaluate(([k0, k1]) => { const sec = document.querySelector('#canvas .section-block .section-inner');
+  const card = (id, a) => `<div class="card-block" id="${id}"${a}style="min-height:80px;background:#eee"></div>`;
+  sec.insertAdjacentHTML('beforeend', `<div class="row" id="rgRow" data-layout="flex"><div class="col">${card('rgK0', k0)}</div><div class="col">${card('rgK1', k1)}</div></div>`);
+  window.rebindAll?.(); window.showRowProperties(document.getElementById('rgRow')); }, [k0, k1]);
+
+test('RG10 자식 한 값 같고 모서리만 Mixed(A=[12,12,12,20] B=12) → 켬→끔 = 자식 제 값(①)', async ({ page }) => {
+  const errs = await boot(page);
+  await rowOf(page, ' data-radius="12" data-radius-tl="12" data-radius-tr="12" data-radius-br="12" data-radius-bl="20" ', ' data-radius="12" ');
+  await page.evaluate(() => { document.getElementById('rgK0').style.borderRadius = '12px 12px 12px 20px'; document.getElementById('rgK1').style.borderRadius = '12px'; window.showRowProperties(document.getElementById('rgRow')); });
+  await expect(page.locator('#row-child-corners'), '[전제] 켜진 채 열림').toHaveAttribute('aria-pressed', 'true');
+  await click(page, 'row-child-corners');
+  expect(await page.evaluate(() => ['rgK0', 'rgK1'].map((id) => document.getElementById(id).dataset.radius)), '★RG10 A = 20(제 max) · B = 12').toEqual(['20', '12']);
+  expect(await radii(page, '#rgK0'), '★RG10 A 그림 20').toEqual([20, 20, 20, 20]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('RG11 원형 프리셋(applyLabelStyleToItem shape circle) = 네 키 지움(②)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => { window.addLabelGroupBlock(); const b = [...document.querySelectorAll('#canvas .label-group-block')].pop(); b.id = 'rgLG'; b.querySelector('.label-item').id = 'rgI0'; });
+  await page.evaluate(async () => { const it = document.getElementById('rgI0'); window.cornerRadii.writeCorners(it.dataset, 'radius', [0, 10, 20, 30]);
+    const m = await import('./js/label-presets.js'); m.applyLabelStyleToItem(it, { shape: 'circle' }); });
+  expect(await page.evaluate(() => Object.keys(document.getElementById('rgI0').dataset).filter((k) => /^radius(Tl|Tr|Br|Bl)$/.test(k)).length), '★RG11 네 키 0').toBe(0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('RG12 원형 태그(50%) 켬 → 편집 → 끔 = 한 값 키·그림 50% 유지(③)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => { window.addLabelGroupBlock(); const b = [...document.querySelectorAll('#canvas .label-group-block')].pop(); b.id = 'rgLG';
+    const it = b.querySelector('.label-item'); it.id = 'rgI0'; it.style.borderRadius = '50%'; it.dataset.radius = '50%'; window.showLabelGroupProperties(b, it); });
+  await click(page, 'lg-item-corners'); await set(page, 'lg-item-radius-number-tl', 4); await click(page, 'lg-item-corners');
+  expect(await page.evaluate(() => { const it = document.getElementById('rgI0'); return [it.dataset.radius, it.style.borderRadius]; }), '★RG12 % 유지').toEqual(['50%', '50%']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('RG13 radius 키 없던 옛 card 자식 Mixed 켬→끔 = 키 안 씀(④ 옛 바이트)', async ({ page }) => {
+  const errs = await boot(page);
+  await rowOf(page, ' ', ' data-radius="12" ');
+  const ds0 = await page.evaluate(() => JSON.stringify({ ...document.getElementById('rgK0').dataset }));
+  await click(page, 'row-child-corners'); await click(page, 'row-child-corners');
+  expect(await page.evaluate(() => JSON.stringify({ ...document.getElementById('rgK0').dataset })), '★RG13 키 없던 자식 dataset 그대로').toBe(ds0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('RG14 글 라벨 [5,20,5,5] → 패널 다시 열면 한 값 = max 20', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => { window.addTextBlock('label'); const b = [...document.querySelectorAll('#canvas .text-block')].pop(); b.id = 'rgS'; });
+  await page.waitForFunction(() => document.getElementById('rgS')?.classList.contains('selected')); await page.evaluate(() => window.selectBlock('rgS'));
+  await set(page, 'label-radius-number', 5); await click(page, 'label-corners'); await set(page, 'label-radius-number-tr', 20);
+  await page.evaluate(() => { window.deselectAll(); window.selectBlock('rgS'); });
+  expect(await page.getAttribute('#label-radius-number', 'data-single'), '★RG14 한 값 = max 20(computed 왼위 아님)').toBe('20');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
