@@ -242,3 +242,31 @@ test('K17 API(updateComparisonBlock) — 새로 쓰는 그림+글 행 = cap 1 ·
   });
   expect(r).toEqual({ ok: true, a: 1, b: null, old: null });
 });
+
+/* ── 4회차(지디 3회차 리뷰 ❶❷) — 되쓰기 «안 바뀐 옛 칸» = 자리 말고 내용(같은 imgSrc·같은 글·키 없음)으로 · 한 번 맞춘 옛 칸은 다시 안 씀 ── */
+const PX2 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+test('K18 ❶ API 로 행0 지우고 cols 통째 되쓰기 — 옮겨 간 옛 숨은 칸은 키 없음(숨은 글 안 드러남)', async ({ page }) => {
+  const F5 = JSON.parse(JSON.stringify(COLS));
+  F5[1].rows[0] = { type: 'image', imgSrc: PX, imgFit: 'cover', text: '옛A' }; F5[1].rows[1] = { type: 'image', imgSrc: PX, imgFit: 'cover', text: '옛B' };
+  await setup(page, { cols: F5 });
+  const r = await page.evaluate(() => {
+    const b = document.getElementById(window.__bid); const cols = JSON.parse(b.dataset.cols);
+    cols.forEach((c) => c.rows.splice(0, 1));   // AI 가 행 지울 때 흔한 길 — 읽고 지우고 통째 되쓰기
+    const res = window.updateComparisonBlock(b.id, { cols });
+    const now = JSON.parse(b.dataset.cols)[1].rows[0];
+    return { ok: res?.ok, text: now.text, cap: now.cap ?? null, band: b.querySelectorAll('.cmp-img-txt').length };
+  });
+  expect(r).toEqual({ ok: true, text: '옛B', cap: null, band: 0 });
+});
+test('K19 ❷ 같은 자리 숨은 옛 A 를 API 가 «새 그림 + 같은 글 A» 로 = 새로 쓴 것 → cap 1(보임)', async ({ page }) => {
+  const F6 = JSON.parse(JSON.stringify(COLS)); F6[1].rows[0] = { type: 'image', imgSrc: PX, imgFit: 'cover', text: 'A' };
+  await setup(page, { cols: F6 });
+  const r = await page.evaluate((px2) => {
+    const b = document.getElementById(window.__bid); const cols = JSON.parse(b.dataset.cols);
+    cols[1].rows[0] = { type: 'image', imgSrc: px2, imgFit: 'cover', text: 'A' };
+    const res = window.updateComparisonBlock(b.id, { cols });
+    const now = JSON.parse(b.dataset.cols)[1].rows[0];
+    return { ok: res?.ok, cap: now.cap ?? null };
+  }, PX2);
+  expect(r).toEqual({ ok: true, cap: 1 });
+});
