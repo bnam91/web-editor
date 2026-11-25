@@ -105,3 +105,12 @@ test('R5 구분선 블럭 — 안 고치면 옛 줄 그대로 · 굵기/색/%/�
   const why = planFromHost(bad).why.join(' | ');
   for (const w of ['옛 줄에 없는 구분선 꼴', 'lineStyle', '표식 없는 구분선', '꼴을 바꾼 줄']) assert.ok(why.includes(w), `${w} — ${why}`);
 });
+
+test('R6 칸 테두리 되돌림 — 호스트 표식(from.cellBorder)의 옛 키가 plan.ds 로', () => {
+  const ds = { ...DS1, cellBorderWidth: '3', cellBorderStyle: 'dashed', cellBorderColor: '#ff0000' };
+  const p0 = planFromLegacy(gm(M1), ds, { cellBorderUniform: true }).plan;
+  const h = hostOf(p0); h.from.cellBorder = p0.cellBorder;
+  const p = planFromHost(h);
+  assert.deepStrictEqual(p.why, []);
+  assert.deepStrictEqual([p.plan.ds.cellBorderWidth, p.plan.ds.cellBorderStyle, p.plan.ds.cellBorderColor], ['3', 'dashed', '#ff0000']);
+});

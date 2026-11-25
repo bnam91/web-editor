@@ -77,3 +77,13 @@ test('F5 구분선 줄 — 거절 아님 · 굵기·색·%너비·정렬·margin
   assert.deepStrictEqual(p.why, []);
   assert.deepStrictEqual(foldPlan(p.plan), normalize(m, DS1));
 });
+
+test('F6 칸 테두리 — 네 변 고른 꼴(ctx.cellBorderUniform · DOM 이 옛 렌더에서 잼)이면 거절 아님 · 옛 키 그대로 실음 · 아니면 «변마다» 거절', () => {
+  const ds = { ...DS1, cellBorderWidth: '3', cellBorderStyle: 'dashed', cellBorderColor: '#ff0000' };
+  const ok = planFromLegacy(gm(M1), ds, { cellBorderUniform: true });
+  assert.deepStrictEqual(ok.why, []);
+  assert.deepStrictEqual(ok.plan.cellBorder, { cellBorderWidth: '3', cellBorderStyle: 'dashed', cellBorderColor: '#ff0000' });
+  const no = planFromLegacy(gm(M1), { ...ds, rowGap: '0' }, { cellBorderUniform: false }).why.join(' | ');
+  assert.ok(no.includes('칸 테두리 변마다'), no);
+  assert.deepStrictEqual(planFromLegacy(gm(M1), DS1, {}).plan.cellBorder, {}, '테두리 키 없음 = 빈 짐');
+});

@@ -55,19 +55,20 @@ const htmlTexts = (page) => page.evaluate(async () => {
 const DV = (x) => ({ type: 'divider', ...x });   // 구분선 장면 — 굵기·%·정렬·색·위 여백(gf-convert-divider D1 과 같은 꼴)
 const OPTS_DV = { ...OPTS, cols: [{ ...OPTS.cols[0], lines: [T('h2', '제목'), DV({ height: 30, color: '#ff8800', widthPct: 40, align: 'right' }), T('body', '본문 한 줄', { marginTop: 8 })] },
   { ...OPTS.cols[1], lines: [T('label', '라벨'), DV({ height: 2, widthPct: 60 }), DV({ marginTop: 0, height: 40 }), T('caption', '캡션', { color: '#ff0000' })] }] };
-for (const [name, merges, opts] of [['병합 없음', null, OPTS], ['병합 1칸', [{ r: 0, c: 0, rs: 2, cs: 1 }], OPTS], ['구분선', null, OPTS_DV]]) {
+for (const [name, merges, opts, dsx] of [['병합 없음', null, OPTS], ['병합 1칸', [{ r: 0, c: 0, rs: 2, cs: 1 }], OPTS], ['구분선', null, OPTS_DV], ['칸 테두리', null, OPTS, { cellBorderWidth: '3', cellBorderStyle: 'dashed', cellBorderColor: '#ff0000' }]]) {
   test(`O1 ${name} — PNG 픽셀 차 ≤ 문턱 · HTML 텍스트 순서 같음`, async ({ page }) => {
     await page.setViewportSize({ width: 1500, height: 1400 });
     const errs = await bootApp(page);
     await installCdpCapture(page);
-    const id = await page.evaluate(async ({ o, merges }) => {
+    const id = await page.evaluate(async ({ o, merges, dsx }) => {
       const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
       await window.addSection(); window.deselectAll(); window.selectSection(c.querySelector('.section-block'));
       const { block } = window.addGridBlock(o); block.dataset.rowGap = '10';
       if (merges) block.dataset.merges = JSON.stringify(merges);
+      if (dsx) { Object.assign(block.dataset, dsx); }
       window.renderGridBlock(block); window.deselectAll();
       return block.id;
-    }, { o: opts, merges });
+    }, { o: opts, merges, dsx });
     const a = await png(page, 'a'), ta = await htmlTexts(page);
     const res = await page.evaluate((id) => { const r = window.gfConvertGridToFrame(document.getElementById(id)); return r.ok || r.why; }, id);
     expect(res).toBe(true);
