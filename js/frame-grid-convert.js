@@ -146,6 +146,30 @@
   /* ══ DOM 판 — 짓기(CONV-FWD) ══════════════════════════════════════════════════════════════════════
      칸·줄 꼴 = 옛 렌더러가 그 칸(.grd-cell)·줄([data-line])에 박은 인라인 스타일을 그대로 옮긴다(렌더러 한 곳 · 역할 표 사본 0).
      되돌림 표식: 호스트 data-gf-from(블럭 축 값) · 칸 data-gf-cell(펼친 꾸밈) · 블럭 data-gf-line(옛 줄 JSON) + data-gf-css(옮긴 스타일). */
+  const BOX_CSS = ['display', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-left', 'margin-right', 'margin-bottom', 'background-color', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-radius', 'max-width'];
+  const _boxWant = new WeakMap();
+  /* 붙은 뒤(계산값이 있을 때) — 옛 줄과 계산값이 다른 상자 꼴만 인라인으로 적고 gfCss 를 그 뒤 값으로 다시 찍는다. width 는 안 옮긴다(옛 계산값 = 그때 칸 폭 px · display 가 맞으면 따라온다). */
+  function _fixBoxes(host) {
+    for (const ce of host.querySelectorAll('.text-block [class^="tb-"]')) {
+      const want = _boxWant.get(ce);
+      if (!want) continue;
+      const cs = getComputedStyle(ce);
+      BOX_CSS.forEach((q, i) => {
+        if (cs.getPropertyValue(q) === want[i]) return;
+        ce.style.setProperty(q, want[i]);
+      });
+      ce.closest('.text-block').dataset.gfCss = ce.style.cssText;
+    }
+  }
+  /* 끝 표본을 정착 뒤 값으로 다시 찍는다(insert-history.js 규약 ⑤와 같은 길 · 새 칸 0 · 안전조건은 restampHistoryTop 이 본다) — 예방.
+     까닭: 붙인 뒤 한 프레임 안에 레이아웃 값이 더 써지면 꼭대기 ≠ 라이브 → ⌘Z 첫 번이 먹통 한 칸(삽입 입구에서 실측된 병 · 여기선 아직 못 잼). */
+  function _restampSoon() {
+    const tip = root.getHistoryTip?.(), seq = tip && !tip.empty ? tip.seq : null;
+    if (seq == null || typeof root.restampHistoryTop !== 'function') return;
+    const run = () => { try { root.restampHistoryTop(seq); } catch (_) {} };
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(run, 0)));
+    setTimeout(run, 120);   // rAF 가 늦거나 안 돌 때(insert-history RESTAMP_FALLBACK_MS 와 같은 값)
+  }
   const CELL_CSS = ['background', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent'];
   function _buildCell(fc, oc, k) {
     const os = oc.style, s = fc.style;
@@ -177,6 +201,8 @@
       const ff = el.style.fontFamily || getComputedStyle(el).fontFamily;   // 글꼴을 안 정한 줄 = 블럭에서 물려받던 글꼴(만드는 문의 Pretendard 인라인을 덮는다)
       ce.style.cssText = el.style.cssText;
       ce.style.fontFamily = ff;
+      const ocs = getComputedStyle(el);
+      _boxWant.set(ce, BOX_CSS.map((q) => ocs.getPropertyValue(q)));   // 역할 클래스(.tb-label 칩 등)가 덧대는 꼴을 붙인 뒤 옛 값으로 맞춘다(_fixBoxes)
       tb.dataset.gfLine = JSON.stringify(line);
       tb.dataset.gfCss = ce.style.cssText;
       tb.dataset.gfHtml = ce.innerHTML;
@@ -210,8 +236,10 @@
     const row = block.parentElement;
     const slot = row && row.classList.contains('row') && row.children.length === 1 ? row : block;
     slot.replaceWith(host);
-    root.rebindAll?.();
+    _fixBoxes(host);
+    root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
     root.pushHistory?.('프레임 그리드로 바꾸기');
+    _restampSoon();
     root.buildLayerPanel?.();
     root.scheduleAutoSave?.();
     return { ok: true, host };
@@ -259,8 +287,9 @@
     root.renderGridBlock(block);
     root.ensureHistoryCheckpoint?.();
     host.replaceWith(row);
-    root.rebindAll?.();
+    root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
     root.pushHistory?.('옛 그리드로 바꾸기');
+    _restampSoon();
     root.buildLayerPanel?.();
     root.scheduleAutoSave?.();
     return { ok: true, block };
