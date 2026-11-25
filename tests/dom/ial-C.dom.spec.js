@@ -9,6 +9,8 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/ial-C.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+const floatIs = (page, id, on) => page.waitForFunction(([bi, on]) => (document.getElementById(bi)?.dataset.overlayBlock === 'true') === on, [id, on]);
 
 const KINDS = {
   mockup: "window.addMockupBlock({ deviceKey: 'iphone', width: 300 })",
@@ -29,7 +31,7 @@ async function setup(page, kind) {
     window.deselectAll?.(); sec.scrollIntoView({ block: 'start' });
     return { sec: sec.id, id: b.id };
   }, KINDS[kind]);
-  await page.waitForTimeout(250);
+  await raf(page);
   return ids;
 }
 /* 섹션 기준 자리·보이는 크기(모델 px) */
@@ -40,9 +42,10 @@ const geo = (page, { sec, id }) => page.evaluate(([si, bi]) => { const s0 = docu
 const bytes = (page, id) => page.evaluate((bi) => { const b = document.getElementById(bi); return { style: b.getAttribute('style'), data: JSON.stringify({ ...b.dataset }) }; }, id);
 async function openPanel(page, id) {
   const [x, y] = await page.evaluate((bi) => { const r = document.getElementById(bi).getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 200)]; }, id);
-  await page.mouse.click(x, y); await page.waitForTimeout(250);
+  await page.mouse.click(x, y);
+  await page.waitForFunction(() => !!document.querySelector('#panel-right .prop-section[data-sec="position"]'));
 }
-const toggle = async (page) => { await page.click('#mkp-float-toggle'); await page.waitForTimeout(250); };
+const toggle = async (page, id) => { const on = await page.evaluate((bi) => document.getElementById(bi).dataset.overlayBlock !== 'true', id); await page.click('#mkp-float-toggle'); await floatIs(page, id, on); await raf(page); };
 const near = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
 for (const kind of Object.keys(KINDS)) {
@@ -51,12 +54,12 @@ for (const kind of Object.keys(KINDS)) {
     await openPanel(page, ids.id);
     const g0 = await geo(page, ids), b0 = await bytes(page, ids.id);
     expect(await page.isVisible('#mkp-float-toggle'), '★목업 패널 Position 머리에 IAL 단추').toBe(true);
-    await toggle(page);
+    await toggle(page, ids.id);
     const g1 = await geo(page, ids);
     expect(g1.float, '★떠 있음').toBe(true);
     expect(near(g1, g0), `★자리 그대로 ${JSON.stringify([g0, g1])}`).toBeLessThanOrEqual(1);
     expect(Math.max(Math.abs(g1.w - g0.w), Math.abs(g1.h - g0.h)), '★보이는 폭·높이 그대로(233 ②)').toBeLessThanOrEqual(1);
-    await toggle(page);
+    await toggle(page, ids.id);
     const g2 = await geo(page, ids);
     expect({ float: g2.float, parent: g2.parent }, '★다시 누름 = 원래 .row').toEqual({ float: false, parent: g0.parent });
     expect(near(g2, g0)).toBeLessThanOrEqual(1);
@@ -65,12 +68,12 @@ for (const kind of Object.keys(KINDS)) {
 
   test(`I5 ${kind} — 저장 → 다시 열기 뒤에도 떠 있고 자리 그대로`, async ({ page }) => {
     const ids = await setup(page, kind);
-    await openPanel(page, ids.id); await toggle(page);
+    await openPanel(page, ids.id); await toggle(page, ids.id);
     const g0 = await geo(page, ids);
     const snap = await page.evaluate(() => window.serializeProject());
     await bootApp(page);
     await page.evaluate((d) => window.applyProjectData(d), JSON.parse(snap));
-    await page.waitForTimeout(300);
+    await page.waitForFunction((bi) => !!document.getElementById(bi), ids.id); await raf(page);
     await page.evaluate((si) => document.getElementById(si).scrollIntoView({ block: 'start' }), ids.sec);
     const g1 = await geo(page, ids);
     expect({ float: g1.float, x: g1.x, y: g1.y }, '★다시 열어도 떠 있고 자리 그대로').toEqual({ float: true, x: g0.x, y: g0.y });
@@ -80,9 +83,9 @@ for (const kind of Object.keys(KINDS)) {
     const ids = await setup(page, kind);
     await openPanel(page, ids.id);
     const g0 = await geo(page, ids);
-    await toggle(page);
+    await toggle(page, ids.id);
     expect((await geo(page, ids)).float).toBe(true);
-    await page.keyboard.press('Meta+z'); await page.waitForTimeout(300);
+    await page.keyboard.press('Meta+z'); await floatIs(page, ids.id, false); await raf(page);
     const g1 = await geo(page, ids);
     expect({ float: g1.float, parent: g1.parent }, '★⌘Z 한 번 = 원래 .row').toEqual({ float: false, parent: g0.parent });
     expect(near(g1, g0)).toBeLessThanOrEqual(1);
@@ -90,10 +93,10 @@ for (const kind of Object.keys(KINDS)) {
 
   test(`X1 ${kind} — 떠 있는 자리(X/Y 120/80) = PNG · HTML · Figma JSON 같은 자리`, async ({ page }) => {
     const ids = await setup(page, kind);
-    await openPanel(page, ids.id); await toggle(page);
+    await openPanel(page, ids.id); await toggle(page, ids.id);
     await page.fill('#mkp-x-number', '120'); await page.press('#mkp-x-number', 'Enter');
     await page.fill('#mkp-y-number', '80'); await page.press('#mkp-y-number', 'Enter');
-    await page.waitForTimeout(250);
+    await expect.poll(() => page.evaluate((bi) => [document.getElementById(bi).dataset.offsetX, document.getElementById(bi).dataset.offsetY], ids.id)).toEqual(['120', '80']);
     const m = await page.evaluate(async ([si, bi]) => {
       const ex = await import('/js/io/export-image.js');
       const sec = document.getElementById(si), b = document.getElementById(bi), scr = b.querySelector('.mkp-screen');
@@ -142,7 +145,7 @@ for (const [kind, add, cls] of [['zoom', 'window.addZoomBlock()', 'zoom-block'],
       const sec = await window.addSection(); window.deselectAll?.(); window.selectSection(sec);
       (0, eval)(add); const b = sec.querySelector('.' + cls); window.deselectAll?.(); sec.scrollIntoView({ block: 'start' }); return b.id;
     }, [add, cls]);
-    await page.waitForTimeout(250);
+    await raf(page);
     await openPanel(page, id);
     const o = await page.evaluate((bi) => { const b = document.getElementById(bi);
       return { direct: b.parentElement.classList.contains('section-block'), abs: getComputedStyle(b).position, xy: b.dataset.x != null && b.dataset.y != null,
