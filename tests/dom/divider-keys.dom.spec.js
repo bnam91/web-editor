@@ -32,9 +32,10 @@ async function setup(page, extra = '') {
 /* 선·블럭 상자(블럭 안쪽 = 패딩 뺀 줄 폭) */
 const geo = (page) => page.evaluate(() => {
   const b = document.getElementById('dvK'), l = b.querySelector('.dvd-line');
-  const br = b.getBoundingClientRect(), lr = l.getBoundingClientRect(), cs = getComputedStyle(b);
-  const left = br.left + parseFloat(cs.paddingLeft), right = br.right - parseFloat(cs.paddingRight);
-  return { w: Math.round(lr.width), full: Math.round(right - left), dl: Math.round(lr.left - left), dr: Math.round(right - lr.right), style: l.getAttribute('style') };
+  /* 모델 px(캔버스 배율 무관 · divider-width 와 같은 자) — 화면 사각형 ÷ 배율(블럭 화면 폭 ÷ offsetWidth) · 재현 2a52b642 r1: 배율 ~0.4 를 안 나눠 K0 px 300 이 120 으로 읽힘 */
+  const br = b.getBoundingClientRect(), lr = l.getBoundingClientRect(), cs = getComputedStyle(b), k = br.width / b.offsetWidth;
+  const left = br.left + parseFloat(cs.paddingLeft) * k, right = br.right - parseFloat(cs.paddingRight) * k;
+  return { w: Math.round(lr.width / k), full: Math.round((right - left) / k), dl: Math.round((lr.left - left) / k), dr: Math.round((right - lr.right) / k), style: l.getAttribute('style') };
 });
 const figmaBlock = (page) => page.evaluate(() => {
   const j = window.buildFigmaExportJSON(null);   // 전체(다른 시험과 같은 입구) · 빌더가 페이지를 스스로 굳힌다
