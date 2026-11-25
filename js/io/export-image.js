@@ -293,6 +293,8 @@ export async function prepareCloneForCapture(sec, w, useNative) {
      ⛔★«빠뜨렸다»로 읽고 ★넣지 ★마라. ★넣으면 ★사용자가 ★본 화면과 ★다른 PNG 가 나간다.
      ★이 판정을 ★잠그는 자 = tests/unit/artifact-clone-roster (★이 파일은 ★rest:false 로 ★명부에 있다). */
   const clone = sec.cloneNode(true);
+  /* P1.5 ❶(지디 261125) — 런타임 표식(지나감 gd-hov-* · gd-has-sel 등)은 PNG 클론에 안 싣는다 · 앱 명부 그대로(window.runtimeMarkers = section-serialize RUNTIME_MARKER_CLS · 저장본과 같은 벗김) */
+  { const rm = window.runtimeMarkers?.stripRuntimeMarkers; if (rm) { rm(clone); clone.querySelectorAll('[class]').forEach(rm); } }
   /* ★편집 전용 DOM·상태 걷기는 «한 벌»이다 — js/io/capture-safety.js stripEditorOnlyForCapture.
      썸네일 경로(js/io/save-load.js captureThumbnail)와 같은 명부를 쓴다. 두 벌로 두었더니
      썸네일 쪽이 셋(.section-label/.section-toolbar/루트 .selected)에서 멈춘 채 늙어 있었다

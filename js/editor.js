@@ -2139,6 +2139,7 @@ function _pastePickedFrames(t) {
   items.forEach(item => {
     const temp = document.createElement('div');
     temp.innerHTML = item.html;
+    _pasteStripMarkers(temp);
     const el = temp.firstElementChild;
     if (!el) return;
     const home = into || (targetSec ? null : homeOf(item));
@@ -2240,6 +2241,9 @@ function _copyGridImgLineAsAsset() {
   if (!window.grdCopySelectedLines?.()) claimInternalClipboard('고디터 그림 1개');
   return true;
 }
+/* P1.5 ❶(태양 실측 · 지디 261125) — 붙여넣기 사본엔 런타임 표식 0: 복사는 살아 있는 DOM 을 담아 지나감 표식(gd-hov-* · frame-see-through)·gd-has-sel 등이
+   사본에 따라오고, 지나감 손(_hovSwap)은 제가 단 요소만 벗겨 사본은 영영 품는다(→ 사본 행 위 hover 에 outline:none 이 잘못 선다). 앱 명부 그대로(section-serialize RUNTIME_MARKER_CLS) · 고름 등은 붙여넣기가 뒤에서 다시 단다. */
+function _pasteStripMarkers(root) { const rm = window.runtimeMarkers?.stripRuntimeMarkers; if (rm && root) root.querySelectorAll('[class]').forEach(rm); return root; }
 function pasteClipboard() {
   const _dup = _copyForDuplicate; _copyForDuplicate = false;
   if (!clipboard) { window.showToast?.('복사한 것이 없어요'); return; }
@@ -2284,6 +2288,7 @@ function pasteClipboard() {
     clipboard.items.forEach(item => {
       const temp = document.createElement('div');
       temp.innerHTML = item.html;
+      _pasteStripMarkers(temp);
       const el = temp.firstElementChild;
       if (!el) return;
       // banner 내부 출처면 같은 banner 안에 복제
@@ -2322,6 +2327,7 @@ function pasteClipboard() {
 
   const temp = document.createElement('div');
   temp.innerHTML = clipboard.html || '';   // ★multi-section 은 html 이 없다(items 로 온다)
+  _pasteStripMarkers(temp);
   const el = temp.firstElementChild;
 
   /* [#16-DUP] 섹션 붙여넣기가 만든 «스크래치 사본» 결과 — 꼬리의 pushHistory 에 sideEffects 로 싣는다.
@@ -2345,6 +2351,7 @@ function pasteClipboard() {
     clipboard.items.forEach(item => {
       const t = document.createElement('div');
       t.innerHTML = item.html;
+      _pasteStripMarkers(t);
       const secEl = t.firstElementChild;
       if (!secEl) return;
       const r = _insertPastedSection(secEl, anchor);
