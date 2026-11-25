@@ -1,7 +1,7 @@
 /* gf-convert-plan.test.js — 그리드=프레임모드 7 CONV-FWD · 8 CONV-REV 의 «순수 판»(PLAN ③-1 3 · ③-3 판정 1 데이터 왕복).
  *   planFromLegacy(옛 모델, dataset, ctx) → 계획 | 거절 이유 · foldPlan(계획) → 옛 모델.
  *   자: foldPlan(planFromLegacy(m)) ≡ normalize(m) — normalize = 열 기본값을 칸마다 펼침 · 빈 키 걷음(이 파일에 따로 적는다 — 변환기와 다른 손).
- *   거절: 매핑 밖 줄(graph · duo · divider · 배지 · 이미지(다음 조각)) · 음수 간격 · 칸 선/블럭 배경·외곽선 · 그리드 밑 블럭 · 칸 배경 그림 · 변마다 패딩. */
+ *   거절: 매핑 밖 줄(graph · duo · 배지 · 이미지(다음 조각)) — 구분선 줄은 샤샤 10 키(lineWidthPct·lineAlign) 뒤로 받는다(F5) · 음수 간격 · 칸 선/블럭 배경·외곽선 · 그리드 밑 블럭 · 칸 배경 그림 · 변마다 패딩. */
 const test = require('node:test');
 const assert = require('node:assert');
 const { planFromLegacy, foldPlan } = require('../../js/frame-grid-convert.js');
@@ -64,7 +64,16 @@ test('F3 cellPadY — 행 px track 에 2배를 더한다(옛 gridTrackMin 한 �
 
 test('F4 거절 — 이유 목록(조용한 근사 0)', () => {
   const bad = JSON.parse(JSON.stringify(M1));
-  bad.cols[0].lines.push({ type: 'graph', items: [] }, { type: 'duo', cols: [] }, { type: 'divider' }, { type: 'image', imgSrc: 'x' }, txt('body', '배지', { bg: '#000000' }));
+  bad.cols[0].lines.push({ type: 'graph', items: [] }, { type: 'duo', cols: [] }, { type: 'image', imgSrc: 'x' }, txt('body', '배지', { bg: '#000000' }));
   const why = planFromLegacy(gm(bad), { ...DS1, rowGap: '-10', colRuleOn: '[true]', blockOutline: '{}' }, { childCount: 2 }).why.join(' | ');
-  for (const w of ['막대 그래프', '나란히 두 칸', '구분선', '이미지', '배지', '음수 간격', '칸 사이 줄', '외곽선', '그리드 밑 블럭']) assert.ok(why.includes(w), `${w} — ${why}`);
+  for (const w of ['막대 그래프', '나란히 두 칸', '이미지', '배지', '음수 간격', '칸 사이 줄', '외곽선', '그리드 밑 블럭']) assert.ok(why.includes(w), `${w} — ${why}`);
+});
+
+test('F5 구분선 줄 — 거절 아님 · 굵기·색·%너비·정렬·marginTop 그대로 왕복', () => {
+  const m = JSON.parse(JSON.stringify(M1));
+  m.cols[0].lines.push({ type: 'divider', height: 30, color: '#ff8800', widthPct: 40, align: 'right' }, { type: 'divider' });
+  m.cells[1][0].lines.push({ type: 'divider', height: 2, widthPct: 60, marginTop: 20 });
+  const p = planFromLegacy(gm(m), DS1, {});
+  assert.deepStrictEqual(p.why, []);
+  assert.deepStrictEqual(foldPlan(p.plan), normalize(m, DS1));
 });

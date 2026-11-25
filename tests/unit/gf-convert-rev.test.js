@@ -19,6 +19,14 @@ const M1 = {
 const gm = (m) => ({ cols: m.cols, rows: m.rows, cells: [m.cols.map((c, i) => ({ lines: c.lines || [], ...((m.cells[0] || [])[i] || {}) })), ...m.cells.slice(1)] });
 const DS1 = { gap: '16', rowGap: '10', merges: '[]', valign: 'top', cellPadY: '5' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/* 구분선 블럭 서술 — 지을 때 찍은 dataset 한 벌(gfDvd)과 지금 dataset(dvd) · css = 블럭 margin-top(앞 변환이 «marginTop − 8»로 적은 값). */
+const dvdKid = (l) => {
+  const v = { lineColor: l.color || '#e0e0e0', lineStyle: 'solid', lineWeight: String(l.height || 1), padV: '8', padH: '0', lineDir: 'horizontal' };
+  if (l.widthPct < 100) v.lineWidthPct = String(l.widthPct);
+  if (l.align && l.align !== 'center') v.lineAlign = l.align;
+  const mt = l.marginTop !== undefined ? `${l.marginTop - 8}px` : '';
+  return { kind: 'divider', gfLine: JSON.stringify(l), gfDvd: JSON.stringify(v), dvd: { ...v }, css: mt, gfCss: mt };
+};
 /* «지은 호스트»를 손으로 서술 — 변환기 DOM 판이 남기는 표식 그대로(다른 손). css 는 아무 문자열이면 된다(gfCss 와 같기만). */
 function hostOf(plan) {
   return {
@@ -26,7 +34,8 @@ function hostOf(plan) {
     from: { valign: plan.valign, cellPadY: plan.cellPadY, rowGap: plan.rowGap, colGap: plan.colGap },
     hidden: plan.hidden && plan.hidden.length ? JSON.stringify(plan.hidden) : undefined,   // 호스트 data-gf-hidden(가려진 칸)
     cells: plan.cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs, gfCell: JSON.stringify(k.deco),
-      kids: k.lines.map((l, i) => (l.type === 'gap'
+      kids: k.lines.map((l, i) => (l.type === 'divider' ? dvdKid(l)
+        : l.type === 'gap'
         ? { kind: 'gap', gfLine: JSON.stringify(l), css: `height:${l.height}px`, gfCss: `height:${l.height}px` }
         : { kind: 'text', gfLine: JSON.stringify(l), css: `font-size:${i}px`, gfCss: `font-size:${i}px`, gfHtml: esc(l.text), html: esc(l.text), text: l.text, plain: true })) })),
   };
@@ -70,4 +79,28 @@ test('R4 병합에 가려진 칸 — 옛 데이터(줄·꾸밈)가 계획 hidden
   const h = { ...hostOf(p0), hidden: JSON.stringify(p0.hidden) };
   const m = foldPlan(planFromHost(h).plan);
   assert.deepStrictEqual(m.cells[1][0], { lines: [txt('h3', '셋')], valign: 'middle', bg: '#eeeeee', padding: 12, radius: 8 });
+});
+
+test('R5 구분선 블럭 — 안 고치면 옛 줄 그대로 · 굵기/색/%/정렬 고치면 그 키만 · 옛 줄에 없는 꼴·표식 없음·여백 바꿈은 거절', () => {
+  const m = JSON.parse(JSON.stringify(M1));
+  const D0 = { type: 'divider', height: 30, color: '#ff8800', widthPct: 40, align: 'right' };
+  const D1 = { type: 'divider', height: 2, widthPct: 60, marginTop: 20 };
+  m.cols[0].lines.push(D0); m.cells[1][0].lines.push(D1);
+  const p0 = planFromLegacy(gm(m), DS1, {}).plan;
+  const same = planFromHost(hostOf(p0));
+  assert.deepStrictEqual(same.why, []);
+  assert.deepStrictEqual(foldPlan(same.plan), foldPlan(p0));
+  const h = hostOf(p0);
+  const k0 = h.cells[0].kids[2], k1 = h.cells.find((k) => k.r === 1 && k.c === 0).kids[1];
+  Object.assign(k0.dvd, { lineWeight: '12', lineColor: '#000000' }); delete k0.dvd.lineWidthPct;   // % 지움 = 꽉참
+  k1.dvd.lineAlign = 'left';
+  const f = foldPlan(planFromHost(h).plan);
+  assert.deepStrictEqual(f.cols[0].lines[2], { type: 'divider', height: 12, color: '#000000', align: 'right' });
+  assert.deepStrictEqual(f.cells[1][0].lines[1], { ...D1, align: 'left' });
+  const bad = hostOf(p0);
+  bad.cells[0].kids[2].dvd.lineStyle = 'dashed';
+  bad.cells[0].kids.push({ kind: 'divider', dvd: {}, css: '', gfCss: '' });
+  bad.cells.find((k) => k.r === 1 && k.c === 0).kids[1].css = '30px';
+  const why = planFromHost(bad).why.join(' | ');
+  for (const w of ['옛 줄에 없는 구분선 꼴', 'lineStyle', '표식 없는 구분선', '꼴을 바꾼 줄']) assert.ok(why.includes(w), `${w} — ${why}`);
 });
