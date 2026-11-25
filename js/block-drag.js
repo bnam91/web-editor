@@ -3341,6 +3341,18 @@ function _bindFrameFlowDrop(ss) {
     window.buildLayerPanel();
     dragState.dragSrc = null;
   };
+  /* 66행 — 레이어 패널 넣기 입구: 캔버스와 같은 받기 몸. before = 그 앞에 넣을 직계 자식(없으면 끝) · 거절이면 false(DOM·기록 손 0) */
+  ss._acceptIntoFrame = (src, before) => {
+    if (!src || src === ss || src.contains(ss) || isShapeFrame()) return false;
+    clearDropIndicators();
+    if (ss.dataset.freeLayout !== 'true') {
+      const ind = document.createElement('div');
+      ind.className = 'drop-indicator';
+      ss.insertBefore(ind, before?.parentElement === ss ? before : null);
+    }
+    _acceptDrop(src);
+    return true;
+  };
   inner.addEventListener('drop', e => {
     if (dragState.dragSrc && _handOffDeeper(e)) return;
     e.preventDefault();

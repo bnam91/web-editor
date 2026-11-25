@@ -817,6 +817,52 @@ function makeLayerGridItem(block, dragTarget, sec, depth = 1, appendRowFn) {
 }
 
 /* 레이어 Frame 아이템 생성 */
+/* 66행 LAYER-PANEL-DROP-INTO-FRAME-01 — 레이어 줄을 프레임 줄에 놓아 «안으로 넣기». 받기 몸 = 캔버스와 같은 ssEl._acceptIntoFrame(block-drag.js).
+   거절(손 0): 다중 · 섹션 줄 · 떠 있는 것(스티커·그라데이션·dataset x/y 정본·오버레이) · 자기/조상 · 이미 그 자유 프레임 자식 · 블럭/프레임/row 아닌 것 */
+function _layerIntoSrc(ssEl) {
+  if (window.layerMultiDragTargets?.length > 1 || !ssEl._acceptIntoFrame) return null;
+  const src = window.layerDragSrc?._dragTarget;
+  if (!src?.isConnected || src === ssEl || src.contains(ssEl)) return null;
+  if (src.matches('.section-block, .sticker-block, .gradient-block, .overlay-tb') || src.closest('.asset-overlay')) return null;
+  if ((src.dataset.x != null && src.dataset.y != null) || src.dataset.overlayBlock === 'true') return null;
+  if (!src.matches(`.frame-block, .row, ${window.SECTION_BLOCK_TYPE_SEL}`)) return null;
+  if (ssEl.dataset.freeLayout === 'true' && src.parentElement === ssEl) return null;
+  return src;
+}
+/* zone = 놓는 자리(머리 줄이면 가운데 1/2 만) · box = 자식 칸(있으면 그 안 선 자리 앞에 넣음 · 없으면 끝) */
+function _bindLayerInto(zone, ssEl, box) {
+  const inMid = (e) => { const r = zone.getBoundingClientRect(); return e.clientY > r.top + r.height / 4 && e.clientY < r.bottom - r.height / 4; };
+  const place = (e) => {
+    window.clearLayerIndicators();
+    if (!box) { zone.classList.add('layer-drop-into'); return; }
+    const ind = document.createElement('div');
+    ind.className = 'layer-drop-indicator';
+    box.insertBefore(ind, window.getLayerDragAfterItem(box, e.clientY) || null);
+  };
+  zone.addEventListener('dragover', e => {
+    if (!window.layerDragSrc || (!box && !inMid(e))) { if (!box) zone.classList.remove('layer-drop-into'); return; }
+    e.stopPropagation();
+    if (!_layerIntoSrc(ssEl)) { window.clearLayerIndicators(); return; }   // 거절 = 놓기 안 받음(preventDefault 안 함)
+    e.preventDefault();
+    place(e);
+  });
+  zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) window.clearLayerIndicators(); });
+  zone.addEventListener('drop', e => {
+    if (!window.layerDragSrc || (!box && !inMid(e))) return;
+    e.preventDefault(); e.stopPropagation();
+    const src = _layerIntoSrc(ssEl);
+    let before = null;
+    if (src && box) {
+      if (!box.querySelector(':scope > .layer-drop-indicator')) place(e);
+      before = box.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null;
+      while (before && before.parentElement !== ssEl) before = before.parentElement;   // 줄은 row 안 블럭일 수 있다 → ssEl 직계까지 올림
+    }
+    window.clearLayerIndicators();
+    if (src) ssEl._acceptIntoFrame(src, before);
+    window.layerDragSrc = null;
+  });
+}
+
 function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   const wrapper = document.createElement('div');
   wrapper.className = 'layer-item';
@@ -973,11 +1019,13 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
 
     group.appendChild(header);
     group.appendChild(ssChildren);
+    if (!isGroup) { _bindLayerInto(header, ssEl, null); _bindLayerInto(ssChildren, ssEl, ssChildren); }   // ⓑ 그룹 = 넣기 없음
 
     ssEl._layerItem = header;
     return group;
   }
 
+  if (!isGroup && !isShapeOnly) _bindLayerInto(wrapper, ssEl, null);   // 빈 프레임 줄 = 머리 가운데
   return wrapper;
 }
 
