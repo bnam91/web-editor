@@ -131,3 +131,14 @@ test('P7 글 칸 + 그림 칸 섞임 → 칸 판 = 공통(Fill)만 + «글 칸 n
   expect(r.line).toContain('그림 칸 1');
   expect(errs).toEqual([]);
 });
+
+test('P8 행 머리띠(행 전체) 고름 + I = 그 행의 칼럼마다 칸 키 · 다른 행 무변 · ⌘Z 한 칸', async ({ page }) => {
+  const { errs, id } = await scene(page, [T('a0'), T('a1'), T('a2')]);
+  await pick(page, id, [[0, 1], [1, 1]], { axis: 'row', i: 1 });
+  await page.click('#cmpc-italic-btn'); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const st = () => page.evaluate((id) => window.getComparisonCols(document.getElementById(id).dataset).map((c) => c.rows.map((x) => x.fontStyle ?? null)), id);
+  expect(await st(), '행 1 의 두 칼럼만 italic').toEqual([[null, 'italic', null], [null, 'italic', null]]);
+  await undo(page);
+  expect(await st(), '⌘Z 한 번 = 둘 다 되돌림').toEqual([[null, null, null], [null, null, null]]);
+  expect(errs).toEqual([]);
+});
