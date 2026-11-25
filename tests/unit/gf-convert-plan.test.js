@@ -1,0 +1,68 @@
+/* gf-convert-plan.test.js — 그리드=프레임모드 7 CONV-FWD · 8 CONV-REV 의 «순수 판»(PLAN ③-1 3 · ③-3 판정 1 데이터 왕복).
+ *   planFromLegacy(옛 모델, dataset, ctx) → 계획 | 거절 이유 · foldPlan(계획) → 옛 모델.
+ *   자: foldPlan(planFromLegacy(m)) ≡ normalize(m) — normalize = 열 기본값을 칸마다 펼침 · 빈 키 걷음(이 파일에 따로 적는다 — 변환기와 다른 손).
+ *   거절: 매핑 밖 줄(graph · duo · divider · 배지 · 이미지(다음 조각)) · 음수 간격 · 칸 선/블럭 배경·외곽선 · 그리드 밑 블럭 · 칸 배경 그림 · 변마다 패딩. */
+const test = require('node:test');
+const assert = require('node:assert');
+const { planFromLegacy, foldPlan } = require('../../js/frame-grid-convert.js');
+
+const DECO = ['align', 'valign', 'bg', 'padding', 'radius'];
+/* 변환기와 «다른 손» — 열 기본값(cols[c].꾸밈)을 칸마다 펼치고 cols 엔 width·lines 만 남긴다. */
+function normalize(m, ds) {
+  const R = m.rows.length, C = m.cols.length;
+  const cells = [];
+  for (let r = 0; r < R; r++) {
+    cells.push([]);
+    for (let c = 0; c < C; c++) {
+      const cell = (m.cells[r] && m.cells[r][c]) || {}, col = m.cols[c];
+      const o = {};
+      for (const k of DECO) { const v = cell[k] !== undefined ? cell[k] : col[k]; if (v !== undefined) o[k] = v; }
+      if (r > 0) o.lines = JSON.parse(JSON.stringify(cell.lines || []));
+      cells[r].push(o);
+    }
+  }
+  return {
+    cols: m.cols.map((c) => ({ width: Number(c.width) > 0 ? Number(c.width) : 1, lines: JSON.parse(JSON.stringify(c.lines || [])) })),
+    rows: m.rows.map((r) => ({ height: r.height === 'auto' || r.height == null ? 'auto' : Number(r.height) })),
+    cells,
+    merges: JSON.parse(ds.merges || '[]'),
+  };
+}
+const txt = (type, text, extra) => ({ type, text, ...extra });
+const M1 = {
+  cols: [
+    { width: 1, bg: '#eeeeee', padding: 12, lines: [txt('h2', '제목'), txt('body', '본문', { marginTop: 8 })] },
+    { width: 2, align: 'center', lines: [txt('label', '라벨'), { type: 'gap', height: 20 }, txt('caption', '캡션', { color: '#ff0000' })] },
+  ],
+  rows: [{ height: 'auto' }, { height: 120 }],
+  cells: [[{}, { bg: '#123456' }], [{ lines: [txt('h3', '셋')], valign: 'middle', radius: 8 }, { lines: [] }]],
+};
+const DS1 = { gap: '16', rowGap: '10', merges: '[]', valign: 'top' };
+
+test('F1 데이터 왕복 — 열 기본값 펼침 · marginTop · 칸 꾸밈 · track', () => {
+  const p = planFromLegacy(M1, DS1, {});
+  assert.deepStrictEqual(p.why, []);
+  assert.deepStrictEqual(foldPlan(p.plan), normalize(M1, DS1));
+  assert.deepStrictEqual([p.plan.cols, p.plan.rows, p.plan.colGap, p.plan.rowGap], [['1fr', '2fr'], ['auto', '120px'], 16, 10]);
+});
+
+test('F2 병합 — span 이 계획 칸에 실린다 · 가려진 칸은 칸 없음 · 왕복', () => {
+  const ds = { ...DS1, merges: JSON.stringify([{ r: 0, c: 0, rs: 2, cs: 1 }]) };
+  const p = planFromLegacy(M1, ds, {});
+  assert.deepStrictEqual(p.why, []);
+  assert.deepStrictEqual(p.plan.cells.map((k) => [k.r, k.c, k.rs, k.cs]), [[0, 0, 2, 1], [0, 1, 1, 1], [1, 1, 1, 1]]);
+  assert.deepStrictEqual(foldPlan(p.plan).merges, [{ r: 0, c: 0, rs: 2, cs: 1 }]);
+});
+
+test('F3 cellPadY — 행 px track 에 2배를 더한다(옛 gridTrackMin 한 식)', () => {
+  const p = planFromLegacy(M1, { ...DS1, cellPadY: '5' }, {});
+  assert.deepStrictEqual(p.plan.rows, ['auto', '130px']);
+  assert.strictEqual(foldPlan(p.plan).rows[1].height, 120);
+});
+
+test('F4 거절 — 이유 목록(조용한 근사 0)', () => {
+  const bad = JSON.parse(JSON.stringify(M1));
+  bad.cols[0].lines.push({ type: 'graph', items: [] }, { type: 'duo', cols: [] }, { type: 'divider' }, { type: 'image', imgSrc: 'x' }, txt('body', '배지', { bg: '#000000' }));
+  const why = planFromLegacy(bad, { ...DS1, rowGap: '-10', colRuleOn: '[true]', blockOutline: '{}' }, { childCount: 2 }).why.join(' | ');
+  for (const w of ['막대 그래프', '나란히 두 칸', '구분선', '이미지', '배지', '음수 간격', '칸 사이 줄', '외곽선', '그리드 밑 블럭']) assert.ok(why.includes(w), `${w} — ${why}`);
+});
