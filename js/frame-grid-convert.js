@@ -36,6 +36,7 @@
     if (t === 'graph') return '막대 그래프 줄(graph-block 과 모양이 달라 바꾸지 않아요)';
     if (Array.isArray(l.cols)) return '나란히 두 칸 줄(중첩 그리드 · 다음 조각)';   // 중첩 줄 = 제 cols 를 품은 줄(이름 토큰은 grid-block 정본 상수 · S1)
     if (t === 'image') return '이미지 줄(다음 조각)';
+    if (t === 'divider' && l.marginTop === 'auto') return '위 여백 auto 구분선(블럭 padV 8 이 auto 에 더해져 빈 틈 없을 때 8px 커짐 · 다음 조각)';   // 말뭉치 무작위 5 실측
     if (t === 'gap' || t === 'divider') return null;
     if (!TEXT_ROLES.includes(t)) return `모르는 줄 종류 «${t}»`;
     if (typeof l.bg === 'string' && l.bg.trim()) return '배지 줄(배경 칩 · 다음 조각)';
@@ -162,7 +163,7 @@
   /* ══ DOM 판 — 짓기(CONV-FWD) ══════════════════════════════════════════════════════════════════════
      칸·줄 꼴 = 옛 렌더러가 그 칸(.grd-cell)·줄([data-line])에 박은 인라인 스타일을 그대로 옮긴다(렌더러 한 곳 · 역할 표 사본 0).
      되돌림 표식: 호스트 data-gf-from(블럭 축 값) · 칸 data-gf-cell(펼친 꾸밈) · 블럭 data-gf-line(옛 줄 JSON) + data-gf-css(옮긴 스타일). */
-  const BOX_CSS = ['display', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-left', 'margin-right', 'margin-bottom', 'background-color', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-radius', 'max-width'];
+  const BOX_CSS = ['overflow-wrap', 'word-break', 'white-space', 'display', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-left', 'margin-right', 'margin-bottom', 'background-color', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-radius', 'max-width'];
   const _boxWant = new WeakMap();
   /* 붙은 뒤(계산값이 있을 때) — 옛 줄과 계산값이 다른 상자 꼴만 인라인으로 적고 gfCss 를 그 뒤 값으로 다시 찍는다. width 는 안 옮긴다(옛 계산값 = 그때 칸 폭 px · display 가 맞으면 따라온다). */
   function _fixBoxes(host) {
@@ -217,7 +218,7 @@
           if (es.marginLeft !== 'auto') d.lineAlign = 'left'; else if (es.marginRight !== 'auto') d.lineAlign = 'right';   // 옛: 가운데 = 좌우 auto · 오른 = 왼만 auto · 왼 = 둘 다 없음
         }
         root.applyDividerStyle(dv);
-        dv.style.marginTop = es.marginTop === 'auto' ? 'auto' : `${(parseFloat(getComputedStyle(el).marginTop) || 0) - 8}px`;
+        dv.style.marginTop = `${(parseFloat(getComputedStyle(el).marginTop) || 0) - 8}px`;   // auto 는 앞에서 거절(lineWhy)
         if (dv.style.marginTop === '0px') dv.style.marginTop = '';
         dv.dataset.gfLine = JSON.stringify(line);
         dv.dataset.gfDvd = JSON.stringify(Object.fromEntries(DVD_KEYS.filter((q) => d[q] !== undefined).map((q) => [q, d[q]])));
@@ -239,6 +240,7 @@
       tb.dataset.gfCss = ce.style.cssText;
       tb.dataset.gfHtml = ce.innerHTML;
       const wrap = root._makeTextFrame();
+      if (el.style.marginTop === 'auto') wrap.style.marginTop = 'auto';   // 옛 칸(flex 세로)에서 아래로 미는 auto — 글 요소는 감싼 틀 안이라 틀이 받아야 민다
       wrap.appendChild(tb);
       fc.appendChild(wrap);
     });
@@ -285,6 +287,7 @@
     if (tb) {
       const ce = tb.querySelector('[class^="tb-"]');
       if (!ce) return { kind: 'other', name: 'text-block(알맹이 없음)' };
+      if (ce.dataset.isPlaceholder === 'true') return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, gfHtml: tb.dataset.gfHtml, css: ce.style.cssText, html: '', text: '', plain: true };   // 빈 글 = 붙인 뒤 rebind 가 안내 글로 채운 꼴(save-load 보정) — 글은 «»
       const t = document.createElement('div'); t.textContent = ce.textContent;
       return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, gfHtml: tb.dataset.gfHtml, css: ce.style.cssText, html: ce.innerHTML, text: ce.textContent, plain: t.innerHTML === ce.innerHTML };
     }
