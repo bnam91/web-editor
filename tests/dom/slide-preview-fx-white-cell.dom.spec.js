@@ -37,3 +37,38 @@ test('W1 효과 연달아 바꿔도 미리보기 칸 그림이 남는다(흰 칸
   expect([d.err, d.imgs.every(Boolean), d.imgs.length], `★지금 효과 그림 = 칸 셋 · 오류 0 · ${JSON.stringify(d)}`).toEqual([null, true, 3]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* W2 — 미카사 원문(humanqa 12 · 판 ef03022b9): «효과 10개(가로 흐름~격자 줌아웃) 0.9초 간격 클릭 · 효과를 바꾼 뒤 미리보기 칸이 사진 없이 흰 칸만(6초 · 실화면도)».
+ *   칸 안 = 진짜 «사진»(img · data URL 빨강) · 효과 10개를 목록 순서대로 쉼 없이 클릭(찍기가 겹치게) → 미리보기에 빨강 · 캔버스 재생 전 _sldImgs 도 사진 셋 */
+test('W2 사진 칸 · 효과 10개 연달아 → 미리보기 사진 남음', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const id = await page.evaluate(async () => {
+    window.__admin = { state: () => ({ isAdmin: true }) };
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection();
+    window.selectSection(c.querySelector('.section-block'));
+    const made = window.addSlideBlock();
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#ff0000'; x.fillRect(0, 0, 64, 64);
+    const url = cv.toDataURL('image/png');
+    made.block.querySelectorAll('.sld-cell').forEach((cell) => { cell.insertAdjacentHTML('beforeend', `<img src="${url}" style="display:block;width:100%;height:100%;object-fit:cover;">`); });
+    await Promise.all([...made.block.querySelectorAll('.sld-cell img')].map((im) => im.decode().catch(() => {})));
+    made.block.scrollIntoView({ block: 'center' });
+    window.selectBlock(made.block.id);
+    return made.block.id;
+  });
+  await page.click('#open-anim-btn');
+  const red = () => page.evaluate(() => {
+    const cv = document.getElementById('anim-preview-canvas'); if (!cv || !cv.width) return -1;
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0;
+    for (let i = 0; i < d.length; i += 16) if (d[i] > 200 && d[i + 1] < 60 && d[i + 2] < 60) n++;
+    return n;
+  });
+  await expect.poll(red, { message: '[전제] 첫 미리보기에 사진(빨강)', timeout: 6000 }).toBeGreaterThan(50);
+  const ids = await page.evaluate(() => [...document.querySelectorAll('#anim-list .anim-item')].map((e) => e.dataset.id));
+  for (const fx of ids.slice(1, 11)) await page.click(`#anim-list .anim-item[data-id="${fx}"]`);
+  const last = ids.slice(1, 11).pop();
+  const diag = () => page.evaluate((id) => { const s = document.getElementById(id)._sldImgs; return { fx: document.querySelector('#anim-list .anim-item.active')?.dataset.id, err: s?.err || null, imgs: (s?.imgs || []).map((x) => (x ? 1 : 0)) }; }, id);
+  await expect.poll(red, { message: `★효과 10개 뒤(${last}) 미리보기에 사진 · ${JSON.stringify(await diag())}`, timeout: 6000 }).toBeGreaterThan(50);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
