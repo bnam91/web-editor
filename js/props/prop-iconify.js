@@ -314,7 +314,9 @@ export function showIconifyProperties(block) {
     if (!window.electronAPI?.svgPresets) { window.showToast?.('프리셋 라이브러리는 데스크톱 앱에서만 사용할 수 있어요'); return; }
     const res = await window.electronAPI?.svgPresets?.save({ category: cat, name, svg });
     if (res?.ok) {
-      window.showToast?.(`저장: ${res.category}/${res.file}`);
+      /* 0.9.13 144행 되돌림(휴먼QA 05) — 썸네일·적용은 세척본이라 글자(<text>) 등이 빠진다 ⇒ 저장 때 같은 세척기로 재서 같은 낱말로 말한다(파일은 원본 그대로 · 허용 목록 안 넓힘) */
+      const dropped = []; sanitizeSvgString(svg, { dropped });
+      window.showToast?.(`저장: ${res.category}/${res.file}${_droppedNote(dropped)}`);
       hideSaveInput();
       await loadPresets();
       presetCatSelect.value = cat;
