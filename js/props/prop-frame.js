@@ -387,45 +387,45 @@ function _renderAutoPanel(ss) {
      shortcut: 줄은 «모든 경계» 한 벌만 — 경계별 켬(on[])은 API(frameGridSetLines)로만, 패널 경계별 단추가 필요해지면 그때. */
   const _glHtml = (m) => {
     const row = (k, label, a, extra) => `
-      <div class="prop-row" style="gap:4px;flex-wrap:wrap;">
+      <div class="prop-row" style="gap:var(--ui-space-1);flex-wrap:wrap;">
         <span class="prop-label">${label}</span>
-        <input type="number" class="prop-number" id="ss-gl-${k}-w" min="0" max="20" value="${a?.w || 0}" title="${label} 굵기(px · 0 = 끔)" style="width:44px;">
-        <input type="text" class="prop-input" id="ss-gl-${k}-color" value="${a?.color || ''}" placeholder="#d1d5db" title="${label} 색" style="width:72px;font-size:11px;height:24px;">
+        <input type="number" class="prop-number" id="ss-gl-${k}-w" min="0" max="20" value="${a?.w || 0}" title="${label} 굵기(px · 0 = 끔)" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-1));">
+        <input type="text" class="prop-input" id="ss-gl-${k}-color" value="${a?.color || ''}" placeholder="#d1d5db" title="${label} 색" style="width:calc(var(--ui-input-h) * 3);font-size:var(--ui-fs-base);height:var(--ui-input-h);">
         ${extra}
       </div>`;
-    const sty = (k, v) => `<select class="prop-select" id="ss-gl-${k}-style" title="종류" style="height:24px;font-size:11px;">${['solid', 'dashed', 'dotted'].map(o => `<option value="${o}"${(v || 'solid') === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
-    const rule = (k, a) => `<input type="number" class="prop-number" id="ss-gl-${k}-inset" min="0" max="400" value="${a?.inset || 0}" title="들임(px)" style="width:44px;"><select class="prop-select" id="ss-gl-${k}-span" title="이어짐" style="height:24px;font-size:11px;"><option value="cell"${a?.span !== 'through' ? ' selected' : ''}>칸마다</option><option value="through"${a?.span === 'through' ? ' selected' : ''}>이어서</option></select>`;
+    const sty = (k, v) => `<select class="prop-select" id="ss-gl-${k}-style" title="종류" style="height:var(--ui-input-h);font-size:var(--ui-fs-base);">${['solid', 'dashed', 'dotted'].map(o => `<option value="${o}"${(v || 'solid') === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+    const rule = (k, a) => `<input type="number" class="prop-number" id="ss-gl-${k}-inset" min="0" max="400" value="${a?.inset || 0}" title="들임(px)" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-1));"><select class="prop-select" id="ss-gl-${k}-span" title="이어짐" style="height:var(--ui-input-h);font-size:var(--ui-fs-base);"><option value="cell"${a?.span !== 'through' ? ' selected' : ''}>칸마다</option><option value="through"${a?.span === 'through' ? ' selected' : ''}>이어서</option></select>`;
     const sd = m.outer?.sides || [true, true, true, true];
-    return `<div class="prop-sub-label" style="margin-top:6px;font-size:11px;color:#9ca3af;">칸 선</div>`
+    return `<div class="prop-sub-label" style="margin-top:var(--ui-space-1_5);font-size:var(--ui-fs-base);color:var(--ui-text-muted);">칸 선</div>`
       + row('box', '칸 테두리', m.box, sty('box', m.box?.style))
       + row('col', '열 사이', m.col, rule('col', m.col))
       + row('row', '행 사이', m.row, rule('row', m.row))
-      + row('outer', '바깥 선', m.outer, sty('outer', m.outer?.style) + ['위', '오른', '아래', '왼'].map((t, i) => `<label style="font-size:11px;display:inline-flex;align-items:center;gap:2px;"><input type="checkbox" id="ss-gl-outer-s${i}"${sd[i] ? ' checked' : ''}>${t}</label>`).join(''));
+      + row('outer', '바깥 선', m.outer, sty('outer', m.outer?.style) + ['위', '오른', '아래', '왼'].map((t, i) => `<label style="font-size:var(--ui-fs-base);display:inline-flex;align-items:center;gap:var(--ui-space-0_5);"><input type="checkbox" id="ss-gl-outer-s${i}"${sd[i] ? ' checked' : ''}>${t}</label>`).join(''));
   };
   const _gridHostHtml = _gm ? `
-      <div class="prop-row" style="gap:6px;">
+      <div class="prop-row" style="gap:var(--ui-space-1_5);">
         <span class="prop-label">열</span><input type="number" class="prop-number" id="ss-grid-cols" min="1" max="8" value="${_gm.cols.length}" title="열 수(1~8)">
         <span class="prop-label">행</span><input type="number" class="prop-number" id="ss-grid-rows" min="1" max="8" value="${_gm.rows.length}" title="행 수(1~8)">
       </div>
       ${sliderRowHTML('열 간격', 'ss-grid-colgap-slider', 'ss-grid-colgap', { min: 0, max: 200, step: 2, value: _gm.colGap })}
       ${sliderRowHTML('행 간격', 'ss-grid-rowgap-slider', 'ss-grid-rowgap', { min: 0, max: 200, step: 2, value: _gm.rowGap })}
-      <div class="prop-row" style="gap:6px;">
-        <span class="prop-label">열 비율</span><input type="text" class="prop-input" id="ss-grid-ratio" placeholder="1:1" title="예: 1:2:1 → 25/50/25% (열 수와 같은 개수 · fr)" value="${_gm.cols.map(t => (/fr$/.test(t) ? parseFloat(t) : t)).join(':')}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;">
+      <div class="prop-row" style="gap:var(--ui-space-1_5);">
+        <span class="prop-label">열 비율</span><input type="text" class="prop-input" id="ss-grid-ratio" placeholder="1:1" title="예: 1:2:1 → 25/50/25% (열 수와 같은 개수 · fr)" value="${_gm.cols.map(t => (/fr$/.test(t) ? parseFloat(t) : t)).join(':')}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
       </div>
-      <div class="prop-row" style="gap:4px;flex-wrap:wrap;">
-        <span class="prop-label">행 높이</span>${_gm.rows.map((t, r) => `<input type="number" class="prop-number" id="ss-grid-rowh-${r}" min="0" max="3000" placeholder="auto" title="${r + 1}행 최소 높이(px · 비우면 auto)" value="${t === 'auto' ? '' : parseFloat(t)}" style="width:52px;">`).join('')}
+      <div class="prop-row" style="gap:var(--ui-space-1);flex-wrap:wrap;">
+        <span class="prop-label">행 높이</span>${_gm.rows.map((t, r) => `<input type="number" class="prop-number" id="ss-grid-rowh-${r}" min="0" max="3000" placeholder="auto" title="${r + 1}행 최소 높이(px · 비우면 auto)" value="${t === 'auto' ? '' : parseFloat(t)}" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-3));">`).join('')}
       </div>${_glHtml(window.readFrameGridLines?.(ss) || {})}` : '';
   /* 그리드 칸 — Layout 절의 자유/스택 바꾸기(칸을 깨는 것) 대신 «칸 머리»(자리·span) + 합치기/풀기(옛 그리드 우클릭 합치기 · 대조표 C·F · P2 B2) */
   const _gcell = ss.dataset.gridCell === 'true' && ss.parentElement?.dataset?.layout === 'grid' ? { r: +ss.dataset.gr || 0, c: +ss.dataset.gc || 0, rs: +ss.dataset.grs || 1, cs: +ss.dataset.gcs || 1, g: window.readFrameGrid?.(ss.parentElement) } : null;
   const _gcellHtml = _gcell ? `
-      <div class="prop-row" style="gap:6px;">
-        <span id="ss-gcell-at" style="font-size:11px;font-weight:500;flex:1;">칸 ${_gcell.r + 1}·${_gcell.c + 1}</span>
-        <span id="ss-gcell-span" style="font-size:11px;color:#9ca3af;">${_gcell.rs > 1 || _gcell.cs > 1 ? `${_gcell.rs}×${_gcell.cs} 합침` : ''}</span>
+      <div class="prop-row" style="gap:var(--ui-space-1_5);">
+        <span id="ss-gcell-at" style="font-size:var(--ui-fs-base);font-weight:500;flex:1;">칸 ${_gcell.r + 1}·${_gcell.c + 1}</span>
+        <span id="ss-gcell-span" style="font-size:var(--ui-fs-base);color:var(--ui-text-muted);">${_gcell.rs > 1 || _gcell.cs > 1 ? `${_gcell.rs}×${_gcell.cs} 합침` : ''}</span>
       </div>
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-action-btn secondary" id="ss-gcell-merge-right" style="height:24px;padding:0 8px;font-size:11px;flex:1 1 0;"${_gcell.g && _gcell.c + _gcell.cs >= _gcell.g.cols.length ? ' disabled' : ''}>오른쪽과 합치기</button>
-        <button class="prop-action-btn secondary" id="ss-gcell-merge-down" style="height:24px;padding:0 8px;font-size:11px;flex:1 1 0;"${_gcell.g && _gcell.r + _gcell.rs >= _gcell.g.rows.length ? ' disabled' : ''}>아래와 합치기</button>
-        <button class="prop-action-btn secondary" id="ss-gcell-unmerge" style="height:24px;padding:0 8px;font-size:11px;flex:1 1 0;"${_gcell.rs > 1 || _gcell.cs > 1 ? '' : ' disabled'}>풀기</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-merge-right" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gcell.g && _gcell.c + _gcell.cs >= _gcell.g.cols.length ? ' disabled' : ''}>오른쪽과 합치기</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-merge-down" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gcell.g && _gcell.r + _gcell.rs >= _gcell.g.rows.length ? ' disabled' : ''}>아래와 합치기</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-unmerge" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gcell.rs > 1 || _gcell.cs > 1 ? '' : ' disabled'}>풀기</button>
       </div>` : '';
   const rawBg  = ss.style.backgroundColor || ss.dataset.bg || '#f5f5f5';
   // T-059 2라운드: 그라데이션 배경이면 rawBg 는 'initial'/그라데이션 문자열 → rgbToHex 가 #ffffff·쓰레기 hex 를 냈다.
