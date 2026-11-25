@@ -125,8 +125,8 @@ for (const kind of Object.keys(KINDS)) {
     await page.evaluate(() => document.getElementById('__xclone')?.remove());
     expect(bb.n, '[전제] 복제본에 떠 있는 목업 화면이 찍혔다').toBeGreaterThan(500);
     const k = bb.w / 860;
-    expect(Math.abs(bb.x0 / k - (m.ox + m.inX)), `★PNG 좌 ${bb.x0 / k} vs 모델 ${m.ox}+${m.inX}`).toBeLessThanOrEqual(2);
-    expect(Math.abs(bb.y0 / k - (m.oy + m.inY)), `★PNG 위 ${bb.y0 / k} vs 모델 ${m.oy}+${m.inY}`).toBeLessThanOrEqual(2);
+    expect(Math.abs(bb.x0 / k - (m.ox + m.inX)), `★PNG 좌 ${bb.x0 / k} vs 모델 ${m.ox}+${m.inX}`).toBeLessThanOrEqual(4);   // 4px = W2 여유(틀 PNG 가 화면 가장자리를 덮는 안티에일리어싱)
+    expect(Math.abs(bb.y0 / k - (m.oy + m.inY)), `★PNG 위 ${bb.y0 / k} vs 모델 ${m.oy}+${m.inY}`).toBeLessThanOrEqual(4);
     const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
     const html = require('fs').readFileSync(await dh.path(), 'utf8');
     const tag = (html.match(new RegExp(`<div[^>]*id="${ids.id}"[^>]*>`)) || [''])[0];
