@@ -1803,8 +1803,9 @@ function copySelected() {
 const _PASTE_KEEP_CLS = new Set(['selected', 'multi-selected', 'gd-tg-host']);
 function _bindPastedEl(el) {
   window.runtimeMarkers?.stripTree?.(el, _PASTE_KEEP_CLS);
-  /* ❹(리뷰 261125) — 편집 중 복사한 사본: 'editing' 은 위 명부가 벗기지만 contenteditable="true" 는 남았다 → 저장 쪽(section-serialize)처럼 편집 상태 속성도 걷는다(false 는 남김 — 막는 뜻) */
-  [el, ...el.querySelectorAll('[contenteditable]')].forEach((n) => { const v = n.getAttribute?.('contenteditable'); if (v != null && v !== 'false') n.removeAttribute('contenteditable'); });
+  /* ❹(리뷰 261125 · 2회차 N1) — 편집 중 복사한 사본: 'editing' 은 위 명부가 벗기지만 contenteditable="true" 는 남았다 → 쉬는 상태 «false» 로 둔다(앱 관례 — clearSelectionMarks ·
+     save-load 다시 열기 · line-host 가 다 false 로 쉰다 · 지우면 더블클릭 편집 editEls·텍스트 패널 [contenteditable] 조회가 사본에서 죽을 수 있다) */
+  [el, ...el.querySelectorAll('[contenteditable]')].forEach((n) => { const v = n.getAttribute?.('contenteditable'); if (v != null && v !== 'false') n.setAttribute('contenteditable', 'false'); });
   /* ★NEW-현빈QA-ASSET-OVERLAY-COPY-PASTE-01 — 에셋 오버레이 글(.overlay-tb)은 «그 막 위»에서만 흰 글자·흰 점선이다(editor-layout.css).
      막 밖(섹션)에 붙으면 흰 바탕 위 흰 글자라 «붙여넣기가 안 된 듯» 보였다 ⇒ 막 밖에 놓인 것만 보통 글로. 사본 에셋 «안»의 막 글은 그대로. */
   [el, ...el.querySelectorAll('.overlay-tb')].forEach(n => { if (n.classList?.contains('overlay-tb') && !n.closest('.asset-overlay')) n.classList.remove('overlay-tb'); });

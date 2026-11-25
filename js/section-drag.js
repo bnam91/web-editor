@@ -131,6 +131,8 @@ function getLayerDragAfterItem(container, y) {
 /* 끌기 처리기는 바인드 때의 position 으로 갈린다 ⇒ absolute→흐름으로 바뀐 단위는 새로 태어나게 해 다시 묶는다(그룹 풀기 · 프레임 스택 변환). */
 function rebirthFlowUnit(unit) {
   const fresh = unit.cloneNode(true);
+  /* 2회차 리뷰 N3 — 지나감 손(_hovSwap)은 옛 노드를 쥐어 새 노드의 지나감 표식이 고아로 남았다 · 고름은 그대로 둔다(같은 단위가 다시 태어날 뿐) · gd-has-sel 은 앱 _hmApply 가 다시 셈 */
+  window.runtimeMarkers?.stripTree?.(fresh, new Set(['selected', 'multi-selected', 'gd-tg-host']));
   unit.replaceWith(fresh);
   [fresh, ...fresh.querySelectorAll('.frame-block')].filter(f => f.classList.contains('frame-block')).forEach(f => window.bindFrameDropZone?.(f));
   const blocks = [...fresh.querySelectorAll(window.SECTION_BLOCK_TYPE_SEL)].filter(b => !b.classList.contains('sticker-block'));   // 스티커는 bindBlock 을 안 탄다(bindStickerSelect 전용)
