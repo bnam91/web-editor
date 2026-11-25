@@ -73,3 +73,26 @@ test('P2 PNG 내보내기 클론 = 지나감 표식·gd-has-sel·고름(selected
   expect(r.leak, 'PNG 클론 = 지나감 표식·gd-has-sel 0').toEqual([]);
   expect(errs).toEqual([]);
 });
+
+/* P3 ❶ 다섯째 길(지디 261125 GO) — 칸 범위 복사(frame-grid.js frameGridCopyCells)는 칸 자식의 «살아 있는» outerHTML 을 담고
+ *   붙이기(frameGridPasteCells)는 .selected 만 벗겼다 → 마우스가 칸 안 글 블럭 위일 때 복사하면 지나감 표식이 새 칸 사본에 남는다. */
+test('P3 칸 범위 붙여넣기 사본 = 지나감 표식·gd-has-sel 0', async ({ page }) => {
+  const { errs, id } = await scene(page);
+  const r = await page.evaluate(({ id, HOV }) => {
+    const tb = document.getElementById(id); const host = document.querySelector('#canvas [data-layout="grid"]');
+    const src = [...host.children].find((k) => k.contains(tb)); const dst = [...host.children].find((k) => k !== src);
+    const names = [...HOV, 'gd-has-sel'];
+    const marks = (root) => [...root.querySelectorAll('[class]')].flatMap((e) => [...e.classList].filter((c) => names.includes(c)));
+    const pre = marks(src);
+    window.deselectAll(); src.classList.add('selected'); window._activeFrame = src;
+    const copied = window.frameGridCopyCells();
+    window.deselectAll(); dst.classList.add('selected'); window._activeFrame = dst;
+    const pasted = window.frameGridPasteCells();
+    return { pre, copied, pasted, dstN: dst.querySelectorAll('*').length, leak: marks(dst) };
+  }, { id, HOV });
+  expect(r.pre.length, '[전제] 복사하는 칸 자식에 지나감 표식이 산다(마우스가 칸 안 글 블럭 위)').toBeGreaterThan(0);
+  expect([r.copied, r.pasted], '[전제] 칸 범위 복사·붙여넣기가 돌았다').toEqual([true, true]);
+  expect(r.dstN, '[전제] 새 칸에 사본이 섰다').toBeGreaterThan(0);
+  expect(r.leak, '칸 범위 붙여넣기 사본 = 지나감 표식·gd-has-sel 0').toEqual([]);
+  expect(errs).toEqual([]);
+});
