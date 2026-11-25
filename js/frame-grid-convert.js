@@ -200,6 +200,7 @@
     if (os.justifyContent) fc.dataset.justifyContent = os.justifyContent;
     fc.dataset.gfCell = JSON.stringify(k.deco);
     fc.dataset.clipContent = 'false';
+    fc.style.isolation = 'isolate';   // 칸 하나 = 칠하기 한 덩어리(옛 grid 항목처럼 DOM 차례) — 위치 잡힌 글 틀이 넘쳐 옆 칸 배경 «위»로 올라오던 것(판정 3 #452·#497)
     const els = [...oc.children].filter((e) => e.hasAttribute('data-line'));
     k.lines.forEach((line, i) => {
       const el = els[i];
