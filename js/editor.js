@@ -2243,7 +2243,15 @@ function _copyGridImgLineAsAsset() {
 }
 /* P1.5 ❶(태양 실측 · 지디 261125) — 붙여넣기 사본엔 런타임 표식 0: 복사는 살아 있는 DOM 을 담아 지나감 표식(gd-hov-* · frame-see-through)·gd-has-sel 등이
    사본에 따라오고, 지나감 손(_hovSwap)은 제가 단 요소만 벗겨 사본은 영영 품는다(→ 사본 행 위 hover 에 outline:none 이 잘못 선다). 앱 명부 그대로(section-serialize RUNTIME_MARKER_CLS) · 고름 등은 붙여넣기가 뒤에서 다시 단다. */
-function _pasteStripMarkers(root) { const rm = window.runtimeMarkers?.stripRuntimeMarkers; if (rm && root) root.querySelectorAll('[class]').forEach(rm); return root; }
+const _PASTE_KEEP_CLS = new Set(['selected', 'multi-selected']);   // 붙여넣기는 «고른 상태»를 사본에 실어 패널·뒤 손이 사본을 잡는다(t4-12 P1·P2 · 이 둘을 벗기면 패널이 사본을 못 잡음) — 명부의 나머지는 다 벗긴다
+function _pasteStripMarkers(root) {
+  const isRm = window.runtimeMarkers?.isRuntimeMarker; if (!isRm || !root) return root;
+  root.querySelectorAll('[class]').forEach((el) => {
+    const hits = [...el.classList].filter((c) => isRm(c) && !_PASTE_KEEP_CLS.has(c));
+    if (hits.length) { el.classList.remove(...hits); if (!String(el.getAttribute('class') || '').trim()) el.removeAttribute('class'); }
+  });
+  return root;
+}
 function pasteClipboard() {
   const _dup = _copyForDuplicate; _copyForDuplicate = false;
   if (!clipboard) { window.showToast?.('복사한 것이 없어요'); return; }
