@@ -150,5 +150,47 @@ test('D7 편집 중 복사 → 붙여넣기 사본 = editing 0 · contenteditabl
   const r = await freshMarks(page);
   expect(r.n, '[전제] 사본이 섰다').toBeGreaterThan(0);
   expect([r.editing, r.ce], '사본 = editing 0 · contenteditable="true" 0(저장 쪽 벗김과 같게)').toEqual([0, 0]);
+  /* 2회차 리뷰 N1 — 앱 관례는 쉬는 상태 contenteditable=«false»(지우면 더블클릭 편집 editEls 가 비고 텍스트 패널 [contenteditable] 조회가 사본에서 죽는다) */
+  const tb = await page.evaluate(() => { const fresh = [...document.querySelectorAll('#canvas *')].filter((e) => !window.__before.has(e)); const t = fresh.find((e) => e.classList.contains('text-block')); return t ? { id: t.id, ce: t.querySelectorAll('[contenteditable]').length + (t.hasAttribute('contenteditable') ? 1 : 0) } : null; });
+  expect(tb && tb.ce, '사본 글 블럭에 [contenteditable] 하나 이상(쉬는 상태 false)').toBeGreaterThan(0);
+  await page.evaluate((id) => { window.deselectAll(); document.getElementById(id).scrollIntoView({ block: 'center' }); }, tb.id); await raf(page);
+  const c = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, tb.id);
+  await page.mouse.click(c.x, c.y); await raf(page); await page.mouse.dblclick(c.x, c.y);
+  await page.waitForFunction((id) => !!document.getElementById(id).querySelector('[contenteditable="true"]') || document.getElementById(id).getAttribute('contenteditable') === 'true', tb.id, { timeout: 3000 }).catch(() => {});
+  expect(await page.evaluate((id) => !!document.getElementById(id).querySelector('[contenteditable="true"]') || document.getElementById(id).getAttribute('contenteditable') === 'true', tb.id), '붙인 사본 더블클릭 = 편집이 열린다').toBe(true);
+  expect(errs).toEqual([]);
+});
+
+/* N2(2회차 리뷰) — 슬라이드 칸 복제(slide-block.js duplicateSlideCell)는 살아 있는 칸을 cloneNode 하고 .selected 만 벗겼다 */
+test('D8 슬라이드 칸 복제(duplicateSlideCell) 사본 = 표식 0', async ({ page }) => {
+  const { errs } = await scene(page);
+  /* 칸 = makeFrameBlock(자유) + data-sld-cell · 쉬는 동안 마우스는 슬라이드 블럭에 걸려 칸엔 지나감 표식이 안 선다(전제 빨강 실측)
+     ⇒ 실제로 새는 것 = gd-has-sel: 칸 안 글을 고르면 앱(_hmApply)이 칸에 gd-has-sel → 복제는 .selected 만 벗겨 «고름 안 품은 gd-has-sel» 사본 */
+  const ids = await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null; const b = new Set(sec.querySelectorAll('.slide-block')); window.addSlideBlock(); const blk = [...sec.querySelectorAll('.slide-block')].find((x) => !b.has(x)); const cell = blk.querySelector('[data-sld-cell="1"]');
+    window.deselectAll(); cell.classList.add('selected'); window._activeFrame = cell; const tb0 = new Set(cell.querySelectorAll('.text-block')); window.addTextBlock('body', { content: '슬라이드 칸 글' }); const tb = [...cell.querySelectorAll('.text-block')].find((x) => !tb0.has(x));
+    window.deselectAll(); tb.classList.add('selected'); return { blk: blk.id, cell: cell.id, tb: tb?.id || null }; });
+  await raf(page);
+  const pre = await page.evaluate(({ cell }) => window.__marksIn(document.getElementById(cell)), ids);
+  expect(ids.tb, '[전제] 칸 안에 글이 섰다').toBeTruthy();
+  expect(pre, `[전제] 복제할 칸에 gd-has-sel ${JSON.stringify(pre)}`).toEqual(expect.arrayContaining(['gd-has-sel']));
+  await snapshotIds(page); await page.evaluate(({ blk, cell }) => window.duplicateSlideCell(document.getElementById(blk), document.getElementById(cell)), ids); await waitFresh(page);
+  const r = await freshMarks(page);
+  expect(r.n, '[전제] 사본 칸이 섰다').toBeGreaterThan(0);
+  expect(r.marks, '슬라이드 칸 복제 사본 = 표식 0(고름 안 품은 gd-has-sel 포함)').toEqual([]);
+  expect(errs).toEqual([]);
+});
+
+/* N3(2회차 리뷰) — rebirthFlowUnit(section-drag.js · 그룹 풀기·스택 변환·좌표 자식을 스택으로)이 단위를 cloneNode 로 갈아끼운다 → 지나감 손(_hovSwap)은 옛 노드를 쥐어 새 노드의 지나감 표식이 고아로 남는다.
+ *   하네스에서 그 함수를 바로 부른다(스택 변환 입구는 이스터에그 문 뒤) · 마우스 = 글 귀퉁이 → 치운 뒤 두 프레임 */
+test('D9 흐름 단위 다시 태어남(rebirthFlowUnit) 뒤 고아 지나감 표식 0', async ({ page }) => {
+  const { errs, T1 } = await scene(page);
+  await page.evaluate(({ T1 }) => window.selectBlock(T1), { T1 });
+  await hoverOn(page, T1, true);
+  const unit = await page.evaluate(({ T1 }) => { const u = document.getElementById(T1).closest('.frame-block[data-text-frame]'); return { id: u.id, marks: window.__marksIn(u) }; }, { T1 });
+  expect(unit.marks.filter((c) => c !== 'gd-has-sel').length, `[전제] 단위에 지나감 표식 ${JSON.stringify(unit.marks)}`).toBeGreaterThan(0);
+  await snapshotIds(page); await page.evaluate(({ id }) => window.rebirthFlowUnit(document.getElementById(id)), unit); await waitFresh(page);
+  const r = await freshMarks(page);
+  expect(r.n, '[전제] 새 단위가 섰다').toBeGreaterThan(0);
+  expect(r.marks, '다시 태어난 단위 = 고아 표식 0(마우스 치운 뒤)').toEqual([]);
   expect(errs).toEqual([]);
 });
