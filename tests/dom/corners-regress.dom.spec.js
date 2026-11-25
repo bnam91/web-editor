@@ -71,7 +71,8 @@ test('RG4 프레임 r10 → 켬 → 넷 30 → 다른 블럭 갔다 옴 → 끔 
   const errs = await boot(page);
   await page.evaluate(() => { window.addFrameBlock(); const f = [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].pop(); f.id = 'rgF';
     window.addAssetBlock(); const a = [...document.querySelectorAll('#canvas .asset-block')].pop(); a.id = 'rgO'; });
-  await page.waitForTimeout(100);   /* 넣기 입구 래퍼(insert-select)가 새 블럭을 늦게 고른다 — 그 뒤에 고른다(인텔 f85f07bdf 진단: 고른 것 = rgO) */
+  /* 넣기 입구 래퍼(insert-select)가 새 블럭을 늦게 고른다 — 고른 뒤에 고친다(인텔 f85f07bdf 진단: 고른 것 = rgO) */
+  await page.waitForFunction(() => document.getElementById('rgO')?.classList.contains('selected'));
   await page.evaluate(() => window.selectBlock('rgF'));
   await set(page, 'ss-radius-num', 10); await click(page, 'ss-corners');
   for (const t of ['tl', 'tr', 'br', 'bl']) await set(page, `ss-radius-num-${t}`, 30);
@@ -129,7 +130,7 @@ test('RG5b 행 자식 Mixed(8·12) → 켬 → 바로 끔 = 자식 제 값 그�
 test('RG6b 배너02 바깥 길(updateBanner02Block radius) = 네 키 지움 · 그림 = 그 값', async ({ page }) => {
   const errs = await boot(page);
   await page.evaluate(() => { window.addBanner02Block(); const b = [...document.querySelectorAll('#canvas .banner02-block')].pop(); b.id = 'rgB'; });
-  await page.waitForTimeout(100); await page.evaluate(() => window.selectBlock('rgB'));
+  await page.waitForFunction(() => document.getElementById('rgB')?.classList.contains('selected')); await page.evaluate(() => window.selectBlock('rgB'));
   await click(page, 'bn2-corners'); await four(page, 'bn2-radius-num');
   await page.evaluate(() => window.updateBanner02Block('rgB', { radius: 14 }));
   expect(await page.evaluate(() => Object.keys(document.getElementById('rgB').dataset).filter((k) => /^radius(Tl|Tr|Br|Bl)$/.test(k))), '★RG6b 네 키 0').toEqual([]);
@@ -165,7 +166,7 @@ test('RG7 치수선 점 끌기 길(annotRedrawDim) 뒤에도 라벨 네 값', as
 test('RG9 에셋 [20,5,5,5] → 패널 다시 열고 끔 = 20(max)', async ({ page }) => {
   const errs = await boot(page);
   await page.evaluate(() => { window.addAssetBlock(); const b = [...document.querySelectorAll('#canvas .asset-block')].pop(); b.id = 'rgS'; });
-  await page.waitForTimeout(100); await page.evaluate(() => window.selectBlock('rgS'));
+  await page.waitForFunction(() => document.getElementById('rgS')?.classList.contains('selected')); await page.evaluate(() => window.selectBlock('rgS'));
   await set(page, 'asset-r-number', 5); await click(page, 'asset-corners'); await set(page, 'asset-r-number-tl', 20);
   await page.evaluate(() => { window.deselectAll(); window.selectBlock('rgS'); });
   expect(await page.getAttribute('#asset-r-number', 'data-single'), 'RG9 다시 연 패널 한 값 = max 20(짧은 꼴 parseInt = 왼위 아님)').toBe('20');
