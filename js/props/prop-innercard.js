@@ -4,6 +4,7 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
@@ -70,7 +71,7 @@ export function showInnerCardProperties(block) {
     none: () => { fillLast.set(block.id, bg); block.dataset.bg = 'transparent'; window.renderInnerCardBlock?.(block); window.scheduleAutoSave?.(); showInnerCardProperties(block); },
     add: () => { block.dataset.bg = fillLast.get(block.id, '#ffffff'); window.renderInnerCardBlock?.(block); window.scheduleAutoSave?.(); showInnerCardProperties(block); },
     commit: () => window.pushHistory?.() } });
-  wireAppearanceSection({ op: { numberId: 'icd-opacity', apply: (v) => window.setBlockOpacity?.(block, v) }, radius: { numberId: 'icd-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { writeCorners(block.dataset, 'radius', a); window.renderInnerCardBlock?.(block); } }, max: 60, apply: (v) => { block.dataset.radius = String(v); window.renderInnerCardBlock?.(block); } } });   // 표준 Appearance A2 — 옛 wireNum('radius') 자리(슬라이더 걷음)
+  wireAppearanceSection({ op: { numberId: 'icd-opacity', apply: (v) => window.setBlockOpacity?.(block, v) }, radius: { numberId: 'icd-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) window.renderInnerCardBlock?.(block); } }, max: 60, apply: (v) => { block.dataset.radius = String(v); window.renderInnerCardBlock?.(block); } } });   // 표준 Appearance A2 — 옛 wireNum('radius') 자리(슬라이더 걷음)
   wireLayoutSection({ w: { numberId: 'icd-pad-number', max: 120, apply: (v) => { block.dataset.padding = String(v); window.renderInnerCardBlock?.(block); } } });   // ★표준 Layout(C2) — 옛 wireNum('pad') 자리
 
   propPanel.querySelectorAll('[data-sh]').forEach(btn => btn.addEventListener('click', () => {

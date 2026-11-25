@@ -22,6 +22,7 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout L3·L4
 
 const L = RADIAL_LIMITS;
@@ -456,7 +457,7 @@ export function showRadialProperties(block, idx) {
   wireLay('rdl-cell-number', 'cellSize');
   wireType('rdl-cellshape', [['circle'], ['round']], 'cellShape');
   wireAppearanceSection({ radius: { numberId: 'rdl-cellradius-number', min: L.cellRadius.min, max: L.cellRadius.max, apply: (v) => { block.dataset.cellRadius = String(v); rerender(); }, commit,
-    corners: { read: () => readCorners(block.dataset, 'cellRadius', block.dataset.cellRadius), apply: (a) => { writeCorners(block.dataset, 'cellRadius', a); rerender(); } } },   /* 모서리 따로(7-3) */
+    corners: { read: () => readCorners(block.dataset, 'cellRadius', block.dataset.cellRadius), apply: (a) => { const w = readCorners(block.dataset, 'cellRadius'); writeCorners(block.dataset, 'cellRadius', a); if (cornersRedraw(w, a)) rerender(); } } },   /* 모서리 따로(7-3) */
     op: { numberId: 'rdl-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0   // 표준 Appearance A3(옛 wireOnlyNum · 둥근 칸일 때만 칸)
   wireColor('rdl-cellfill', 'cellFill');
 

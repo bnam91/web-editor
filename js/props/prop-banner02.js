@@ -3,6 +3,7 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML } from './_helpers.js';
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
@@ -427,7 +428,7 @@ export function showBanner02Properties(block, activeIdxArg) {
     commit } });
 
   // Radius — 표준 Appearance A2(슬라이더 걷음 · 숫자 칸 + 라벨 끌기)
-  wireAppearanceSection({ radius: { numberId: 'bn2-radius-num', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { writeCorners(block.dataset, 'radius', a); rerender(); } }, max: 60, apply: (v) => { block.dataset.radius = v; rerender(); }, commit },
+  wireAppearanceSection({ radius: { numberId: 'bn2-radius-num', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) rerender(); } }, max: 60, apply: (v) => { block.dataset.radius = v; rerender(); }, commit },
     op: { numberId: 'bn2-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
 
   // 가변 lines — 각 줄 핸들러 바인딩

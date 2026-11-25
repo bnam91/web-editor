@@ -34,6 +34,7 @@ import { appearanceSectionHTML, wireAppearanceSection } from './_appearance-sect
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { appearanceHeadToolsHTML } from './_appearance-section.js';   // 표준 Appearance A4(머리 눈)
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY } from './_layout-section.js';   // 표준 Layout L2~L4
 import { wireNumberScrub } from './_helpers.js';   // 너비 칸 라벨 끌기(«빈 값 = 자동» 칸이라 확정 길은 옛 그대로)
@@ -2982,7 +2983,7 @@ function _grdWireBlockBgSection(block) {
   bindSlider(document.getElementById('grd-bbg-pady-slider'), document.getElementById('grd-bbg-pady-num'), live('blockBgPadY'), { min: 0, max: GRID_BLOCK_BG_PAD_Y_MAX });
   bindSlider(document.getElementById('grd-bbg-padx-slider'), document.getElementById('grd-bbg-padx-num'), live('blockBgPadX'), { min: 0, max: GRID_BLOCK_BG_PAD_X_MAX });
   wireAppearanceSection({ radius: { numberId: 'grd-bbg-radius-num', max: GRID_BLOCK_BG_RADIUS_MAX, apply: live('blockBgRadius'),
-    corners: { read: () => readCorners(block.dataset, 'blockBgRadius', block.dataset.blockBgRadius), apply: (a) => { writeCorners(block.dataset, 'blockBgRadius', a); window.applyGridBlockBg?.(block); } } } });   // 모서리 따로(7-3)   // 표준 Appearance A3(옛 bindSlider · 슬라이더 걷음 · change = 이력 + 저장 같음)
+    corners: { read: () => readCorners(block.dataset, 'blockBgRadius', block.dataset.blockBgRadius), apply: (a) => { const w = readCorners(block.dataset, 'blockBgRadius'); writeCorners(block.dataset, 'blockBgRadius', a); if (cornersRedraw(w, a)) window.applyGridBlockBg?.(block); } } } });   // 모서리 따로(7-3)   // 표준 Appearance A3(옛 bindSlider · 슬라이더 걷음 · change = 이력 + 저장 같음)
   window.wireFxSection?.(block, 'grdbb', () => window.showGridProperties?.(block));   // GRID-BG-RADIUS-SHADOW-01 — 에셋과 같은 배선
 }
 

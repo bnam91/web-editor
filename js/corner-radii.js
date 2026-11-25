@@ -20,6 +20,8 @@ export function writeCorners(ds, key, arr) {
 export const foldCorners = (arr) => Math.max(0, ...arr.map((v) => _num(v) ?? 0));
 /** 넷이 같으면 그 값 · 다르면 null(Mixed) */
 export const uniformCorners = (arr) => (arr && arr.every((v) => v === arr[0]) ? arr[0] : null);
+/** 다시 그려야 하나 — 앞·뒤 둘 다 «넷 같음/꺼짐»이면 그림이 같다(다시 그리면 블럭 제 마크업 정리로 바이트만 바뀐다 · 규칙①) */
+export const cornersRedraw = (was, now) => !!((was && uniformCorners(was) == null) || (now && uniformCorners(now) == null));
 /** CSS border-radius 값 — 따로 켬 = 네 값 · 꺼짐 = 한 값(px) */
 export const cornersCss = (arr, single) => (arr ? arr.map((v) => `${v}px`).join(' ') : `${single}px`);
 
@@ -52,5 +54,5 @@ export function writeStyleCorners(el, arr, single) {
 }
 
 if (typeof window !== 'undefined') {
-  window.cornerRadii = { readCorners, writeCorners, readCornersMany, writeCornersMany, foldCorners, uniformCorners, cornersCss, readStyleCorners, writeStyleCorners };
+  window.cornerRadii = { readCorners, writeCorners, cornersRedraw, readCornersMany, writeCornersMany, foldCorners, uniformCorners, cornersCss, readStyleCorners, writeStyleCorners };
 }

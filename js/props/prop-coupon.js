@@ -34,6 +34,7 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 
 import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
 
@@ -228,7 +229,7 @@ ${openKey ? _slotPanelHTML(block, openKey) : ''}`),
   /* ★표준 Layout(C2) — 폭 칸은 부품(input = 범위 안이면 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 옛 값) · change 뒤 패널을 다시 그려 높이 안내를 맞춘다(옛 슬라이더 change → reopen 과 같은 몫) */
   wireLayoutSection({ commit: () => { commit(); reopen(); },
     w: { numberId: 'cpn-width-number', min: L.width.min, max: L.width.max, apply: (v) => { block.dataset.width = String(v); rerender(); } } });
-  wireAppearanceSection({ op: { numberId: 'cpn-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit }, radius: { numberId: 'cpn-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { writeCorners(block.dataset, 'radius', a); rerender(); } }, min: L.radius.min, max: L.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit } });   // 표준 Appearance A2 — 옛 wireNum('cpn-radius') 자리
+  wireAppearanceSection({ op: { numberId: 'cpn-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit }, radius: { numberId: 'cpn-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) rerender(); } }, min: L.radius.min, max: L.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit } });   // 표준 Appearance A2 — 옛 wireNum('cpn-radius') 자리
 
   // ── 색 (raw input[type=color] 금지 — 공용 컴포넌트) ──
   const wireColor = (prefix, key) => {

@@ -11,6 +11,7 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, appearanceSlotNumberHTM
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { layoutPadSlotHTML, layoutSizeRowHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY } from './_layout-section.js';   // 표준 Layout 패딩 슬롯(C3)
 
 // ── 프리셋 ───────────────────────────────────────────────────────────────
@@ -758,7 +759,7 @@ export function showAnnotationProperties(block) {
   // ★택일5 — 모서리(치수선만 · 칸이 없으면 무동작). 건드려야만 CSS 기본(4px)을 이긴다 — 여백(labelPad)과 같은 꼴.
   wireAppearanceSection({ op: { numberId: 'annot-label-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 Opacity(블럭)
   wireAppearanceSection({ radius: { numberId: 'annot-label-radius-num', max: 50, apply: (v) => _writeProps(block, { labelRadius: v }), commit: () => window.pushHistory?.('라벨 모서리'),
-    corners: { read: () => readCorners(block.dataset, 'labelRadius', block.dataset.labelRadius ?? 4), apply: (a) => { writeCorners(block.dataset, 'labelRadius', a); _writeProps(block, {}); } } } });   // 모서리 따로(7-3) — 치수선만(칸 없으면 무동작)   // 표준 R(치수선만 · 칸 없으면 무동작) · 범위 = ANNOT_LIMITS.labelRadius 0~50 과 같음
+    corners: { read: () => readCorners(block.dataset, 'labelRadius', block.dataset.labelRadius ?? 4), apply: (a) => { const w = readCorners(block.dataset, 'labelRadius'); writeCorners(block.dataset, 'labelRadius', a); if (cornersRedraw(w, a)) _writeProps(block, {}); } } } });   // 모서리 따로(7-3) — 치수선만(칸 없으면 무동작)   // 표준 R(치수선만 · 칸 없으면 무동작) · 범위 = ANNOT_LIMITS.labelRadius 0~50 과 같음
 
   // ★1013t1A3 라벨 위치 — 쓰고 → 다시 그리고(패널 포함) → 찍는다(push-after · tests/unit/prop-push-after)
   const dxIn = propPanel.querySelector('#annot-label-dx');
