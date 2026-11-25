@@ -1241,18 +1241,21 @@ export function cmpCopyRange() {
   const block = _cmpSelBlock(); if (!block) return false;
   const { c0, c1, r0, r1 } = _cmpSelRect(block);
   const on = new Set(cmpGetSelCells(block).map(a => _cmpK(a.colIdx, a.rowIdx)));
-  const cols = getComparisonCols(block.dataset), lines = [];
+  const cols = getComparisonCols(block.dataset), lines = [], fmt = [];
   for (let r = r0; r <= r1; r++) {
-    const row = [];
+    const row = [], frow = [];
     for (let c = c0; c <= c1; c++) {
       const it = cols[c]?.rows?.[r];
       const vis = it && it.type === 'image' && !cmpCapShown(it) ? '' : (it?.text ?? '');   // 리뷰 ③ — 복사 = 보이는 것만(숨은 옛 글 0)
       row.push(on.has(_cmpK(c, r)) ? String(vis).replace(/[\t\r\n]+/g, ' ').trim() : '');
+      frow.push(on.has(_cmpK(c, r)) && it && it.type !== 'image' ? Object.fromEntries(CMP_CELL_FMT_KEYS.filter(k => it[k] != null).map(k => [k, it[k]])) : null);   // B2 — 칸 서식 키(시트: 앱 안 칸 복붙엔 서식이 실린다)
     }
-    lines.push(row.join('\t'));
+    lines.push(row.join('\t')); fmt.push(frow);
   }
   const w = c1 - c0 + 1, h = r1 - r0 + 1, tsv = lines.join('\n');
-  window.claimInternalClipboard?.(tsv.replace(/[\t\n]/g, '') ? tsv : `고디터 비교 칸 ${w}×${h}`);
+  const claimed = tsv.replace(/[\t\n]/g, '') ? tsv : `고디터 비교 칸 ${w}×${h}`;
+  window._cmpFmtClip = { text: claimed, fmt };   // B2 — 붙일 때 글이 «이 복사본 그대로»일 때만 키를 싣는다(바깥 TSV = 글만)
+  window.claimInternalClipboard?.(claimed);
   window.showToast?.(`비교 칸 ${w}×${h} 복사됨`);
   return true;
 }
@@ -1262,7 +1265,8 @@ if (typeof document !== 'undefined') document.addEventListener('paste', (e) => {
   const block = _cmpSelBlock(); if (!block) return;
   if ([...(e.clipboardData?.items || [])].some(it => it.type.startsWith('image/'))) return;
   const text = e.clipboardData?.getData('text/plain') || '';
-  if (!/[\t\n\r]/.test(text)) return;
+  const _fmtClip = window._cmpFmtClip && window._cmpFmtClip.text === text ? window._cmpFmtClip.fmt : null;   // B2 — 앱 안 칸 복사본 그대로일 때만(한 칸 복사 = 탭·줄 없어도)
+  if (!/[\t\n\r]/.test(text) && !_fmtClip) return;
   if (window.clipboardPrefersInternal?.(e) && window._internalClipboardText !== text) return;
   e.preventDefault();
   window._scratchJustHandledPaste = true;
@@ -1280,6 +1284,11 @@ if (typeof document !== 'undefined') document.addEventListener('paste', (e) => {
       if (String(v).trim() !== '') { if (row.lines) cmpRowSetLines(row, null); row.text = v; row.cap = 1; }
       else if (cmpCapOn(row)) { if (row.lines) cmpRowSetLines(row, null); row.text = ''; delete row.cap; }
     } else { if (row.lines) cmpRowSetLines(row, null); row.text = v; }   // 줄 칸 = 글 한 덩이로
+    if (_fmtClip && row.type !== 'image') {   // B2 — 서식도 갈아 끼움(시트: 붙인 칸 서식 = 복사한 칸 서식 · 없던 키는 지움)
+      const f = _fmtClip[i]?.[j];
+      for (const k of CMP_CELL_FMT_KEYS) delete row[k];
+      if (f) for (const [k, fv] of Object.entries(f)) { const nv = CMP_ROW_KEEP[k](fv); if (nv !== null && nv !== '') row[k] = nv; }
+    }
     done.push({ colIdx: c, rowIdx: r });
   }));
   setComparisonCols(block, cols);
@@ -1290,6 +1299,47 @@ if (typeof document !== 'undefined') document.addEventListener('paste', (e) => {
   window.showToast?.(`비교 칸 ${done.length}칸 붙임${cut ? ` — ${cut}칸 잘림(칼럼 ${NC}·행 ${NR} 밖 · 늘리지 않음)` : ''}`);
   if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
 });
+/* ══ B안 B2 — 고른 칸 서식(칸 패널 · 범위·머리띠 적용 · push-after) ══
+ * 기준: 적용 범위 = 구글 시트(고른 범위 «전부» · 칸 서식 > 열 서식) · 값 섞임 = FigCraft «Mixed»(패널은 표준 부품의 «Mix») ·
+ * 한 번 고침 = pushHistory 한 번 «뒤»(우리 관례 push-after = ⌘Z 한 칸). 글 서식 키는 글 칸에만(그림 칸 = 그림 절이 맡는다 · 렌더도 글 칸만 읽는다). */
+/** 고른 칸의 키마다 { value, mixed } + 글/그림 칸 수. 키 없음 = '' 로 센다(= 기본). */
+export function cmpCellFmtSummary(block) {
+  const cols = getComparisonCols(block.dataset);
+  const rows = cmpGetSelCells(block).map(a => cols[a.colIdx]?.rows?.[a.rowIdx]).filter(Boolean);
+  const text = rows.filter(r => r.type !== 'image');
+  const keys = {};
+  for (const k of CMP_CELL_FMT_KEYS) {
+    const vs = new Set(text.map(r => r[k] ?? ''));
+    keys[k] = { mixed: vs.size > 1, value: vs.size === 1 ? [...vs][0] : '' };
+  }
+  return { nText: text.length, nImg: rows.length - text.length, keys, rows: text };
+}
+/** 고른 글 칸 전부에 patch(키 → 값 · '' = 키 지움) 또는 patch(row) 함수. 정규화 = CMP_ROW_KEEP(무효 값은 그 칸에서 버림).
+ *  commit=false = 끄는 중(색 끌기 등) 화면만 · commit=true = pushHistory 한 번 «뒤». 돌려줌 = 바뀐 칸 수. */
+export function cmpApplyCellFmt(block, patch, { commit = true } = {}) {
+  const sel = cmpGetSelCells(block); if (!sel.length) return 0;
+  const cols = getComparisonCols(block.dataset); let n = 0;
+  for (const { colIdx: c, rowIdx: r } of sel) {
+    const row = cols[c]?.rows?.[r];
+    if (!row || row.type === 'image') continue;
+    const p = typeof patch === 'function' ? patch(row) : patch;
+    for (const [k, v] of Object.entries(p || {})) {
+      if (!CMP_CELL_FMT_KEYS.includes(k)) continue;
+      const nv = (v === '' || v == null) ? '' : CMP_ROW_KEEP[k](v);
+      if (nv === null) continue;
+      if (nv === '') delete row[k]; else row[k] = nv;
+    }
+    n++;
+  }
+  setComparisonCols(block, cols);
+  const anchor = block._cmpAnchor, band = block._cmpBand;
+  renderComparison(block);
+  cmpSetSelCells(block, sel, anchor, band);   // 다시 그린 뒤 고른 표식 되얹음(같은 칸 · 같은 머리띠)
+  if (commit) { window.pushHistory?.('비교 칸 서식'); window.scheduleAutoSave?.(); }
+  return n;
+}
+window.cmpCellFmtSummary = cmpCellFmtSummary;
+window.cmpApplyCellFmt = cmpApplyCellFmt;
 window.cmpCopyRange = cmpCopyRange;
 window.cmpCapShown = cmpCapShown;
 window.cmpCapOn = cmpCapOn;   // editor.js _appCopy 가 부른다

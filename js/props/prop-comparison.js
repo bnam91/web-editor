@@ -5,6 +5,8 @@ import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3·L4 · C1)
 import { colorFieldHTML, wireColorField } from './color-picker.js';
+import { buildTypographySectionHtml } from './_typo-section.js';   // B2 — 칸 판 글 서식 = 표준 부품 끼움(손 0 · 탑 표준 절)
+import { wireFontPicker } from './_font-picker.js';
 import { _num, getComparisonCols, getComparisonFeaturedIdx, setComparisonCols, cmpEmptyRow, cmpEmptyRows, CMP_HD_HINT, cmpGetActiveCell, cmpPickRowImage, cmpRowHeights, cmpCapShown } from '../blocks/comparison-block.js';
 /* ★1017t1c4 — 행 높이의 바닥·천장과 «쓰는 한 벌». 캔버스 행 경계 드래그(overlay-handles.js)와 ★같은 함수·같은 수를 쓴다.
    ⛔여기 16·400 을 다시 적지 마라(그 둘이 갈리면 「패널에서는 되는데 끌면 다른 값」이 된다). */
@@ -153,6 +155,29 @@ export function showComparisonProperties(block) {
         <div class="prop-row"><button id="cmp-cell-img-del" class="prop-btn-full"${_anyImg ? '' : ' disabled'}>그림 빼기</button></div>
         ${_capOk ? '<div class="prop-row"><button id="cmp-cell-cap" class="prop-btn-full">그림 아래 글 쓰기</button></div>' : ''}
       </div>` : '';
+  /* ══ B안 B2 — 칸 판(고른 칸 1개 이상): Typography·Fill 절 «내용»을 칸 판으로(절 순서·이름 무변 · 블럭만 고름 = 지금 패널 그대로).
+     값 섞임 = 표준 부품의 «Mix»(FigCraft «Mixed» a11y.rs:907) · 글 서식은 글 칸만 · 섞이면(글+그림) 공통 = Fill(칸 바탕) + 종류 한 줄. */
+  const _fmt = _cells.length ? window.cmpCellFmtSummary?.(block) : null;
+  const _fk = _fmt?.keys || {};
+  const _fv = (k) => (_fk[k] && !_fk[k].mixed ? _fk[k].value : '');
+  const _allHas = (k, tok) => !!_fmt?.rows.length && _fmt.rows.every(r => String(r[k] || '').split(' ').includes(tok));
+  const _cellOnlyText = _fmt && _fmt.nText > 0 && _fmt.nImg === 0;
+  const cellTypo = _cellOnlyText ? `${buildTypographySectionHtml({
+      p: 'cmpc', bare: true, omitHidden: true,
+      font: _fv('fontFamily'), weight: String(_fv('fontWeight') || ''), size: _fv('fontSize'),
+      isBold: !_fk.fontWeight?.mixed && Number(_fv('fontWeight')) >= 700, isItalic: _allHas('fontStyle', 'italic'),
+      isUnderline: _allHas('textDecoration', 'underline'), isStrike: _allHas('textDecoration', 'line-through'),
+      lh: _fv('lineHeight'), ls: _fv('letterSpacing'),
+      sizeMin: 8, sizeMax: 96, showHighlight: false, showUnderline: true, showDots: false,
+      sizePh: String(parseInt(d.rowFont) || 18), lhPh: _fk.lineHeight?.mixed ? 'Mix' : '', lsPh: _fk.letterSpacing?.mixed ? 'Mix' : '',
+      mix: { fontSize: { mixed: !!_fk.fontSize?.mixed }, fontWeight: { mixed: !!_fk.fontWeight?.mixed }, color: { mixed: !!_fk.textColor?.mixed } },
+    })}
+      <div class="prop-row"><span class="prop-label">가로</span><div class="prop-align-group" id="cmpc-halign">${[['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']].map(([v, t]) => `<button class="prop-align-btn${!_fk.textAlign?.mixed && (_fv('textAlign') || 'center') === v ? ' active' : ''}" data-ha="${v}">${t}</button>`).join('')}</div></div>
+      <div class="prop-row"><span class="prop-label">세로</span><div class="prop-align-group" id="cmpc-valign">${[['top', '위'], ['middle', '가운데'], ['bottom', '아래']].map(([v, t]) => `<button class="prop-align-btn${!_fk.cellVAlign?.mixed && (_fv('cellVAlign') || 'middle') === v ? ' active' : ''}" data-va="${v}">${t}</button>`).join('')}</div></div>
+      <div class="prop-color-row"><span class="prop-label">글자색</span>${colorFieldHTML({ idPrefix: 'cmpc-text', hex: _fv('textColor') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'color') || '#1a1a1a' })}</div>` : '';
+  const cellFill = _fmt && _fmt.nText > 0 ? `
+      ${_fmt.nImg ? `<div class="prop-row"><span class="prop-label" id="cmpc-kinds">글 칸 ${_fmt.nText} · 그림 칸 ${_fmt.nImg} — 바탕은 글 칸만</span></div>` : ''}
+      <div class="prop-color-row"><span class="prop-label">칸 바탕</span>${colorFieldHTML({ idPrefix: 'cmpc-bg', hex: _fv('cellBg') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'backgroundColor') || '#ffffff' })}</div>` : '';
   const featBtns = cols.map((c, i) =>
     `<button class="prop-align-btn${i === featuredIdx ? ' active' : ''}" data-feat="${i}" style="flex:1 0 auto;">칼럼 ${i + 1}</button>`).join('');
 
@@ -179,14 +204,14 @@ export function showComparisonProperties(block) {
       sec('padding', layoutPadSlotHTML({ xId: 'cmp-padx-num', yId: 'cmp-pady-num', x: parseInt(d.padX) || 0, y: parseInt(d.padY) || 0, xMax: 160, yMax: 80 })),
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'cmp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cmp-rad-num', value: _num(d.radius, 20), max: 40 } })}${redactSection}`, { headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
-      sec('typography', `
+      cellTypo ? sec('typography', cellTypo) : sec('typography', `
       <div class="prop-row"><span class="prop-label">제목 크기</span>
         <input type="range" class="prop-slider" id="cmp-tfont" min="12" max="56" step="1" value="${parseInt(d.titleFont) || 26}">
         <input type="number" class="prop-number" id="cmp-tfont-num" min="12" max="56" value="${parseInt(d.titleFont) || 26}"></div>
       <div class="prop-row"><span class="prop-label">내용 크기</span>
         <input type="range" class="prop-slider" id="cmp-rfont" min="10" max="40" step="1" value="${parseInt(d.rowFont) || 18}">
         <input type="number" class="prop-number" id="cmp-rfont-num" min="10" max="40" value="${parseInt(d.rowFont) || 18}"></div>`),
-      sec('fill', colParts.map(x => x.fill).join('')),
+      sec('fill', cellFill || colParts.map(x => x.fill).join('')),
       // 옛 「강조 칼럼 (떠보이는 쪽)」 — 어느 칼럼을 띄울지 ＋ 얼마나
       sec('special', `${cellSection}
       <div class="prop-align-group" id="cmp-feat-group" style="display:flex;gap:4px;flex-wrap:wrap;">${featBtns}</div>
@@ -206,6 +231,25 @@ export function showComparisonProperties(block) {
   propPanel.querySelector('#cmp-cell-img-add')?.addEventListener('click', () => window.cmpCellsSetImage?.(block, true));
   propPanel.querySelector('#cmp-cell-img-del')?.addEventListener('click', () => window.cmpCellsSetImage?.(block, false));
   propPanel.querySelector('#cmp-cell-cap')?.addEventListener('click', () => { const a = _cells[0]; window.cmpOpenImgCaption?.(block, a.colIdx, a.rowIdx); });
+  /* B2 — 칸 판 배선: 고치면 고른 글 칸 전부(cmpApplyCellFmt) · 한 번 = pushHistory 한 번 뒤 · 끝나면 패널 다시(섞임·켜짐 다시 셈) */
+  if (_fmt) {
+    const apply = (patch, opt) => { window.cmpApplyCellFmt?.(block, patch, opt); if (!opt || opt.commit !== false) showComparisonProperties(block); };
+    const num = (id, key) => { const el = propPanel.querySelector('#' + id); el?.addEventListener('change', () => { if (el.value === '') return; apply({ [key]: Number(el.value) }); }); };
+    num('cmpc-size-number', 'fontSize'); num('cmpc-lh-number', 'lineHeight'); num('cmpc-ls-number', 'letterSpacing');
+    propPanel.querySelector('#cmpc-font-weight')?.addEventListener('change', (e) => { if (e.target.value) apply({ fontWeight: Number(e.target.value) === 400 ? '' : Number(e.target.value) }); });
+    if (propPanel.querySelector('#cmpc-font-trigger')) wireFontPicker({ root: propPanel, p: 'cmpc', getCurrent: () => _fv('fontFamily'), onPick: (v) => apply({ fontFamily: v || '' }) });
+    const allBold = !_fk.fontWeight?.mixed && Number(_fv('fontWeight')) >= 700;
+    propPanel.querySelector('#cmpc-bold-btn')?.addEventListener('click', () => apply({ fontWeight: allBold ? '' : 700 }));
+    propPanel.querySelector('#cmpc-italic-btn')?.addEventListener('click', () => apply({ fontStyle: _allHas('fontStyle', 'italic') ? '' : 'italic' }));
+    const deco = (tok) => { const on = _allHas('textDecoration', tok); apply((row) => { const t = new Set(String(row.textDecoration || '').split(' ').filter(Boolean)); if (on) t.delete(tok); else t.add(tok); return { textDecoration: [...t].join(' ') }; }); };
+    propPanel.querySelector('#cmpc-underline-btn')?.addEventListener('click', () => deco('underline'));
+    propPanel.querySelector('#cmpc-strike-btn')?.addEventListener('click', () => deco('line-through'));
+    propPanel.querySelectorAll('#cmpc-halign [data-ha]').forEach(b => b.addEventListener('click', () => apply({ textAlign: b.dataset.ha === 'center' ? '' : b.dataset.ha })));
+    propPanel.querySelectorAll('#cmpc-valign [data-va]').forEach(b => b.addEventListener('click', () => apply({ cellVAlign: b.dataset.va === 'middle' ? '' : b.dataset.va })));
+    const cellCommit = () => { window.pushHistory?.('비교 칸 서식'); window.scheduleAutoSave?.(); showComparisonProperties(block); };
+    if (propPanel.querySelector('#cmpc-text-hex')) wireColorField('cmpc-text', { onApply: v => window.cmpApplyCellFmt?.(block, { textColor: v }, { commit: false }), onCommit: cellCommit });
+    if (propPanel.querySelector('#cmpc-bg-hex')) wireColorField('cmpc-bg', { onApply: v => window.cmpApplyCellFmt?.(block, { cellBg: v }, { commit: false }), onCommit: cellCommit });
+  }
   // 강조 칼럼 선택
   propPanel.querySelectorAll('#cmp-feat-group [data-feat]').forEach(b =>
     b.addEventListener('click', () => { block.dataset.featured = b.dataset.feat; rerender(); commit(); showComparisonProperties(block); }));
