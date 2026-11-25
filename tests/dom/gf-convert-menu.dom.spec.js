@@ -7,6 +7,14 @@ const { bootApp } = require('./_root-harness.js');
 
 const OPTS = { cols: [{ width: 1, lines: [{ type: 'h2', text: '제목' }] }, { width: 2, lines: [{ type: 'body', text: '본문' }] }], rows: [{ height: 'auto' }, { height: 80 }],
   cells: [[{}, {}], [{ lines: [{ type: 'caption', text: '아래' }] }, { bg: '#123456' }]], gap: 12 };
+/* «다른 손» 정규화 — 열 기본값을 칸마다 펼침(D3) · 행 0 줄도 칸에 · 가려진 칸 포함 전부 · 축 값은 숫자. 변환기 코드를 안 쓴다. */
+const NORM_SRC = `(b) => {
+  const m = window.getGridModel(b), D = ['align', 'valign', 'bg', 'padding', 'radius'], ds = b.dataset;
+  const cells = m.cells.map((row, r) => row.map((cell, c) => { const o = { lines: JSON.parse(JSON.stringify(cell.lines || [])) }; for (const k of D) { const v = cell[k] !== undefined ? cell[k] : m.cols[c][k]; if (v !== undefined) o[k] = v; } return o; }));
+  const g = Number(ds.gap ?? 24);
+  return { cols: m.cols.map((c) => Number(c.width) || 1), rows: m.rows.map((r) => (r.height === 'auto' || r.height == null ? 'auto' : Number(r.height))), cells,
+    merges: JSON.parse(ds.merges || '[]'), valign: ds.valign || 'top', cellPadY: Number(ds.cellPadY || 0), rowGap: Number(ds.rowGap ?? g), colGap: Number(ds.colGap ?? g) };
+}`;
 async function scene(page, admin) {
   await page.setViewportSize({ width: 1500, height: 1200 });
   const errs = await bootApp(page);
@@ -36,21 +44,23 @@ test('M1 관리자 — 옛 그리드 우클릭 = «프레임 그리드로»만 �
   await expect.poll(() => shown(page)).toEqual([true, false]);
   await page.click('#bcm-gf-to-frame');
   await expect.poll(() => page.evaluate((id) => [!!document.getElementById(id), !!document.querySelector('#canvas .frame-block[data-gf-from]')], id)).toEqual([false, true]);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));   // 끝 표본 재찍기(rAF 2 → 매크로태스크) 뒤 — 변환기가 먼저 건 같은 사슬이 먼저 돈다 · 고정 대기 0
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(() => page.evaluate((id) => [!!document.getElementById(id), !!document.querySelector('#canvas .frame-block[data-gf-from]')], id)).toEqual([true, false]);
   expect(errs).toEqual([]);
 });
 
-test('M2 관리자 — 골라진 새 호스트 우클릭 = «옛 그리드로»만 · 누르면 옛 블럭(dataset 같음) · ⌘Z 한 번에 호스트', async ({ page }) => {
+test('M2 관리자 — 골라진 새 호스트 우클릭 = «옛 그리드로»만 · 누르면 옛 블럭(정규화 모델 같음) · ⌘Z 한 번에 호스트', async ({ page }) => {
   const { errs, id } = await scene(page, true);
-  const before = await page.evaluate((id) => { const d = document.getElementById(id).dataset; return { cols: d.cols, rows: d.rows, cells: d.cells }; }, id);
+  const before = await page.evaluate(([id, src]) => (0, eval)(src)(document.getElementById(id)), [id, NORM_SRC]);
   const hid = await page.evaluate((id) => { const r = window.gfConvertGridToFrame(document.getElementById(id)); window.selectBlock(r.host.id); return r.host.id; }, id);
   await rclick(page, `#${hid}`);
   await expect.poll(() => shown(page)).toEqual([false, true]);
   await page.click('#bcm-gf-to-grid');
   await expect.poll(() => page.evaluate((h) => [!!document.getElementById(h), document.querySelectorAll('#canvas .grid-block').length], hid)).toEqual([false, 1]);
-  const after = await page.evaluate(() => { const d = document.querySelector('#canvas .grid-block').dataset; return { cols: d.cols, rows: d.rows, cells: d.cells }; });
+  const after = await page.evaluate((src) => (0, eval)(src)(document.querySelector('#canvas .grid-block')), NORM_SRC);
   expect(after).toEqual(before);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));   // 끝 표본 재찍기(rAF 2 → 매크로태스크) 뒤 — 변환기가 먼저 건 같은 사슬이 먼저 돈다 · 고정 대기 0
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(() => page.evaluate(() => [document.querySelectorAll('#canvas .grid-block').length, !!document.querySelector('#canvas .frame-block[data-gf-from]')])).toEqual([0, true]);
   expect(errs).toEqual([]);

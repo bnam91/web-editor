@@ -35,16 +35,16 @@ async function scene(page, merges) {
 }
 /* 옛: .grd-cell 과 그 [data-line] · 새: 칸 프레임과 그 안 블럭(글자는 [class^=tb-] · gap 은 블럭) — 호스트/블럭 왼위 기준 */
 const snapOld = (page, id) => page.evaluate((id) => {
-  const b = document.getElementById(id), B = b.querySelector('.grd-inner').getBoundingClientRect();
-  const rr = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left - B.left), Math.round(r.top - B.top), Math.round(r.width), Math.round(r.height)]; };
+  const b = document.getElementById(id), I = b.querySelector('.grd-inner'), B = I.getBoundingClientRect(), z = B.width / I.offsetWidth;   // 캔버스 배율로 나눔(=CSS px)
+  const rr = (e) => { const r = e.getBoundingClientRect(); return [Math.round((r.left - B.left) / z), Math.round((r.top - B.top) / z), Math.round(r.width / z), Math.round(r.height / z)]; };
   const sty = (e) => { const s = getComputedStyle(e); return [s.fontSize, s.fontWeight, s.color, s.lineHeight, s.textAlign]; };
   return [...b.querySelectorAll('.grd-inner > .grd-cell')].map((k) => ({ rc: [+k.dataset.r, +k.dataset.c], box: rr(k),
     lines: [...k.children].filter((e) => e.hasAttribute('data-line')).map((e) => ({ box: rr(e), text: e.textContent, sty: e.classList.contains('grd-gap') ? null : sty(e) })) }));
 }, id);
 const snapNew = (page, hostId) => page.evaluate((id) => {
   const h = document.getElementById(id), cs = getComputedStyle(h);
-  const H = h.getBoundingClientRect(), pl = parseFloat(cs.paddingLeft) || 0, pt = parseFloat(cs.paddingTop) || 0;
-  const rr = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left - H.left - pl), Math.round(r.top - H.top - pt), Math.round(r.width), Math.round(r.height)]; };
+  const H = h.getBoundingClientRect(), z = H.width / h.offsetWidth, pl = parseFloat(cs.paddingLeft) || 0, pt = parseFloat(cs.paddingTop) || 0;
+  const rr = (e) => { const r = e.getBoundingClientRect(); return [Math.round((r.left - H.left) / z - pl), Math.round((r.top - H.top) / z - pt), Math.round(r.width / z), Math.round(r.height / z)]; };
   const sty = (e) => { const s = getComputedStyle(e); return [s.fontSize, s.fontWeight, s.color, s.lineHeight, s.textAlign]; };
   return [...h.children].filter((k) => k.dataset.gridCell === 'true').map((k) => ({ rc: [+k.dataset.gr, +k.dataset.gc], box: rr(k),
     lines: [...k.querySelectorAll('.gap-block, .text-block [class^="tb-"]')].map((e) => ({ box: rr(e), text: e.classList.contains('gap-block') ? '' : e.textContent, sty: e.classList.contains('gap-block') ? null : sty(e) })) }));
@@ -78,6 +78,7 @@ for (const [name, merges] of [['병합 없음', null], ['병합 1칸(왼 열 두
     expect(same(before, await snapNew(page, res.host))).toEqual([]);
     expect(await page.evaluate((id) => !!document.getElementById(id), id), '옛 블럭은 사라짐').toBe(false);
     await page.evaluate(() => document.activeElement?.blur?.());
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));   // 끝 표본 재찍기(rAF 2 → 매크로태스크) 뒤 — 변환기가 먼저 건 같은 사슬이 먼저 돈다 · 고정 대기 0
     await page.keyboard.press('ControlOrMeta+z');
     await expect.poll(() => page.evaluate((id) => !!document.getElementById(id), id)).toBe(true);
     expect(await page.evaluate((h) => !!document.getElementById(h), res.host)).toBe(false);
