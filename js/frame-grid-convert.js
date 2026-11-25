@@ -13,6 +13,7 @@
   'use strict';
   const TEXT_ROLES = ['label', 'h1', 'h2', 'h3', 'body', 'caption'];
   const DECO = ['align', 'valign', 'bg', 'padding', 'radius'];
+  const CELL_BORDER_KEYS = ['cellBorderWidth', 'cellBorderStyle', 'cellBorderColor', 'cellBorderEdges'];   // 옛 블럭 dataset 그대로 실어 되돌린다
   const GAP_DEFAULT = 24;   // grid-block.js GRID_DEFAULTS.gap(옛 렌더러 _gridGaps 의 폴백)
   const clone = (v) => JSON.parse(JSON.stringify(v));
   const num = (v) => (v !== undefined && v !== '' && Number.isFinite(+v) ? +v : null);
@@ -58,7 +59,11 @@
     const rowGap = num(ds.rowGap) ?? legacyGap, colGap = num(ds.colGap) ?? legacyGap;
     if (rowGap < 0 || colGap < 0) why.push('음수 간격(겹치기 · 다음 조각)');
     if (['colRuleOn', 'rowRuleOn'].some((k) => /true/.test(String(ds[k] || '')))) why.push('칸 사이 줄(칸 선 · 다음 조각)');
-    if (num(ds.cellBorderWidth) > 0) why.push('칸 테두리(칸 선 · 다음 조각)');
+    /* 칸 테두리 → 칸 프레임 Stroke(앱 프레임 stroke = 네 변 한 값 · FigCraft StrokeProps). 네 변을 같게 긋는지는 DOM 이 옛 렌더에서 잰다(ctx.cellBorderUniform — 렌더러 규칙 사본 0).
+       ⛔PLAN ③ 표의 «cellBorder* → data-grid-lines» 줄을 갈음(대성 261126 GO): lines 층은 칸 안쪽을 안 먹어 옛 border(내용을 bw 만큼 민다)와 상자가 다르다 — 칸 패딩 +bw 꼼수가 패널에 보이고 간격 0 은 PAD4 2축으로 못 맞춘다. */
+    if (num(ds.cellBorderWidth) > 0 && ctx.cellBorderUniform !== true) why.push('칸 테두리 변마다 다름(간격 0 의 맞닿은 선 한 겹 · 구분선 모드 — 칸 프레임 Stroke 는 네 변 한 값 · 다음 조각)');
+    const cellBorder = {};
+    for (const k of CELL_BORDER_KEYS) if (ds[k] !== undefined) cellBorder[k] = String(ds[k]);
     if (ds.blockOutline) why.push('블럭 외곽선(칸 선 · 다음 조각)');
     if (ds.blockBgOn === 'true') why.push('블럭 배경(다음 조각)');
     if (ds.ifgPreset) why.push('인포그래픽 프리셋(다음 조각)');
@@ -90,7 +95,7 @@
     const plan = {
       cols: cols.map((c) => `${Number(c.width) > 0 ? Number(c.width) : 1}fr`),
       rows: rows.map((r) => (r.height === 'auto' || r.height == null ? 'auto' : `${Number(r.height) + 2 * cellPadY}px`)),
-      colGap, rowGap, cellPadY, valign: ds.valign || 'top', merges, cells, hidden,
+      colGap, rowGap, cellPadY, valign: ds.valign || 'top', merges, cells, hidden, cellBorder,
     };
     return { why: [], plan };
   }
@@ -144,7 +149,7 @@
     const cellPadY = Math.max(0, num(from.cellPadY) || 0);
     const merges = cleanMerges(h.merges, h.rows.length, h.cols.length);
     const plan = { cols: h.cols.slice(), rows: h.rows.slice(), colGap: h.colGap, rowGap: h.rowGap, cellPadY, valign: from.valign || 'top', merges, cells, hidden: parse(h.hidden, []) };
-    plan.ds = { valign: plan.valign, cellPadY: String(cellPadY), rowGap: String(h.rowGap), colGap: String(h.colGap), merges: JSON.stringify(merges) };
+    plan.ds = { valign: plan.valign, cellPadY: String(cellPadY), rowGap: String(h.rowGap), colGap: String(h.colGap), merges: JSON.stringify(merges), ...(from.cellBorder || {}) };
     return { why: [], plan };
   }
 
@@ -189,7 +194,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(run, 0)));
     setTimeout(run, 120);   // rAF 가 늦거나 안 돌 때(insert-history RESTAMP_FALLBACK_MS 와 같은 값)
   }
-  const CELL_CSS = ['background', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent'];
+  const CELL_CSS = ['background', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
   function _buildCell(fc, oc, k) {
     const os = oc.style, s = fc.style;
     for (const p of CELL_CSS) if (os[p]) s[p] = os[p];
@@ -198,6 +203,12 @@
     fc.dataset.padX = String(parseFloat(os.paddingLeft) || 0);
     if (parseFloat(os.borderRadius) > 0) fc.dataset.radius = String(parseFloat(os.borderRadius));
     if (os.justifyContent) fc.dataset.justifyContent = os.justifyContent;
+    const ocs = getComputedStyle(oc), bw = parseFloat(ocs.borderTopWidth) || 0;
+    if (bw > 0) {   // 칸 프레임 Stroke 칸(prop-frame «stroke» · save-load 복원이 읽는 키) — 네 변 같음은 앞에서 잼
+      const rgb = (ocs.borderTopColor.match(/[\d.]+/g) || []).map(Number);
+      Object.assign(fc.dataset, { borderWidth: String(bw), borderStyle: ocs.borderTopStyle,
+        borderColor: rgb.length === 3 || rgb[3] === 1 ? '#' + rgb.slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('') : ocs.borderTopColor });
+    }
     fc.dataset.gfCell = JSON.stringify(k.deco);
     fc.dataset.clipContent = 'false';
     fc.style.isolation = 'isolate';   // 칸 하나 = 칠하기 한 덩어리(옛 grid 항목처럼 DOM 차례) — 위치 잡힌 글 틀이 넘쳐 옆 칸 배경 «위»로 올라오던 것(판정 3 #452·#497)
@@ -257,12 +268,14 @@
     const inner = block.querySelector(':scope > .grd-inner');
     if (!inner) return { ok: false, why: ['아직 그려지지 않은 그리드예요'] };
     const kids = block.querySelector(':scope > .grd-children');
-    const res = planFromLegacy(root.getGridModel(block), { ...block.dataset }, { childCount: kids ? kids.childElementCount : 0 });
+    const sides = (k) => { const c = getComputedStyle(k); return ['Top', 'Right', 'Bottom', 'Left'].map((q) => [c['border' + q + 'Width'], c['border' + q + 'Style'], c['border' + q + 'Color']].join(' ')); };
+    const cellBorderUniform = [...inner.querySelectorAll(':scope > .grd-cell')].every((k) => new Set(sides(k)).size === 1);   // 옛 렌더가 칸마다 네 변을 같게 그었나
+    const res = planFromLegacy(root.getGridModel(block), { ...block.dataset }, { childCount: kids ? kids.childElementCount : 0, cellBorderUniform });
     if (!res.plan) return { ok: false, why: res.why };
     const p = res.plan;
     const host = root.makeFrameGrid({ cols: p.cols, rows: p.rows, colGap: p.colGap, rowGap: p.rowGap, merges: p.merges });
     host.dataset.clipContent = 'false';   // 옛 .grd-inner·.grd-cell 은 넘친 글을 안 자른다 — 프레임 기본(자름)을 끈다(말뭉치 판정 3 표본 실측)
-    host.dataset.gfFrom = JSON.stringify({ valign: p.valign, cellPadY: p.cellPadY, rowGap: p.rowGap, colGap: p.colGap });
+    host.dataset.gfFrom = JSON.stringify({ valign: p.valign, cellPadY: p.cellPadY, rowGap: p.rowGap, colGap: p.colGap, ...(Object.keys(p.cellBorder).length ? { cellBorder: p.cellBorder } : {}) });
     if (p.hidden.length) host.dataset.gfHidden = JSON.stringify(p.hidden);
     if (block.dataset.layerName) host.dataset.layerName = block.dataset.layerName;
     for (const k of p.cells) {
@@ -309,7 +322,7 @@
     const cells = [...host.children].filter((e) => e.dataset.gridCell === 'true').map((fc) => {
       const d = fc.dataset;
       return { r: +d.gr, c: +d.gc, rs: +d.grs || 1, cs: +d.gcs || 1, clip: d.clipContent, gfCell: d.gfCell, gfCellCss: d.gfCellCss, cellCss: cellCssOf(fc),
-        styled: !!((d.bg && d.bg !== 'transparent') || +d.radius > 0 || +d.padY > 0 || +d.padX > 0),
+        styled: !!((d.bg && d.bg !== 'transparent') || +d.radius > 0 || +d.padY > 0 || +d.padX > 0 || +d.borderWidth > 0),
         kids: [...fc.children].map(_kidOf) };
     }).sort((a, b) => a.r - b.r || a.c - b.c);
     return { cols: tracks('gridCols'), rows: tracks('gridRows'), colGap: num(host.dataset.gridColGap) ?? 0, rowGap: num(host.dataset.gridRowGap) ?? 0,
@@ -326,6 +339,7 @@
     const cells = m.cells.map((row, r) => (r === 0 ? row.map((o, c) => ({ ...o, lines: m.cols[c].lines })) : row));
     const { row, block } = root.makeGridBlock({ cols: m.cols, rows: m.rows, cells, gap: +ds.colGap, rowGap: +ds.rowGap, colGap: +ds.colGap, valign: ds.valign, cellPadY: +ds.cellPadY });
     if (m.merges.length) block.dataset.merges = JSON.stringify(m.merges);
+    for (const k of CELL_BORDER_KEYS) if (ds[k] !== undefined) block.dataset[k] = ds[k];
     if (host.dataset.layerName && host.dataset.layerName !== '그리드') block.dataset.layerName = host.dataset.layerName;
     root.renderGridBlock(block);
     root.ensureHistoryCheckpoint?.();
