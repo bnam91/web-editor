@@ -257,6 +257,22 @@
   outline: var(--sel-outline-w) solid var(--sel-color);
   outline-offset: calc(-1 * var(--sel-outline-w));
 }
+/* GRID-FRAME-CELL-ASSET-BLEED-01(현빈 261125 실측) — «패딩 제외(꽉 채움)» 에셋의 음수 마진 + calc(100% + 2·padX)(block-factory.js applyExcludePadX)는
+   «섹션» 여백을 먹는 값이다. 칸 안에선 칸 밖 섹션 여백까지 좌우로 넘쳤다 ⇒ 칸 안에서만 마진 0 · 칸 폭을 넘지 않게. 저장값(인라인)은 그대로 — 칸에서 빼면 원래 꽉 채움으로. */
+.frame-block[data-grid-cell] .asset-block {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  max-width: 100%;
+}
+/* GRID-FRAME-CELL-SHAPE-OVERFLOW-01(현빈 261125 실측) — 칸보다 넓은 도형(래퍼 프레임 고정 px)이 칸을 넘쳤다 ⇒ 칸 «바로 아래» 도형 래퍼만 칸 폭에 맞춰 줄이고
+   비율은 래퍼 저장값(data-width/data-height)으로 지킨다. 저장값 무변 — 칸에서 빼면 원래 크기. :has 는 «주어 자리 · 칸 직계»만(P1.5 ⓗ 가 걷은 «:has 뒤 자손 조합자» 꼴 아님). */
+.frame-block[data-grid-cell] > .frame-block:has(> .shape-block)[data-width][data-height] {
+  min-width: 0 !important;   /* 실앱 실측: 래퍼 인라인 max-width:none · min 값이 칸 폭 맞춤을 이겼다(270 > 칸 161) */
+  min-height: 0 !important;  /* 인라인 min-height:200px 가 aspect-ratio 높이를 이겨 비율이 1.79 로 깨졌다 */
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: attr(data-width type(<number>)) / attr(data-height type(<number>));
+}
 /* banner-preset 외곽도 통일 토큰 사용 (다른 component blocks와 일관) */
 .frame-block[data-banner-preset].selected {
   outline: var(--sel-outline-w) solid var(--sel-color);
