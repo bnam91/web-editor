@@ -3,7 +3,7 @@
  *   I1 Position 머리 IAL 단추(진짜 클릭) → 떠 있음 · 자리·보이는 폭/높이 그대로(|Δ|≤1) · 다시 누름 = 원래 .row · 자리 · 저장 바이트(style·dataset) 처음 그대로
  *   I5 저장(serializeProject) → 다시 띄움(bootApp) → applyProjectData → 떠 있고 자리 그대로
  *   I7 토글 = ⌘Z 한 걸음(되돌리면 원래 .row)
- *   X1 패널 X/Y = 120/80 → PNG(I6 꼴 · 빨간 화면 좌상단 = 모델 좌표 + 화면 안쪽 들임) · HTML(내보낸 그 블럭 absolute + left/top) · Figma JSON(그 노드 floating · x/y)
+ *   X1 패널 X/Y = 120/80 → PNG(W2 꼴 · 복제본 화면 있음/숨김 갈린 상자 좌상단 = 모델 좌표 + 화면 안쪽 들임 · 탑 261126) · HTML(내보낸 그 블럭 absolute + left/top) · Figma JSON(그 노드 floating · x/y)
  *   Z0 측정 — zoom·gradient = 늘 떠 있는 꼴(섹션 직속 · position:absolute · 제 x/y) ⇒ IAL 일부러 막음(스티커 선례 prop-sticker.js «IAL 없음») · 패널 단추 0
  * 양성대조 = 바탕 refs/tp-srv/ial 885677bf2(목업 패널 단추 없음) ⇒ I1·I5·I7·X1 여덟 빨강 · Z0 둘 초록(측정)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/ial-C.dom.spec.js --workers=1 */
@@ -108,19 +108,22 @@ for (const kind of Object.keys(KINDS)) {
       return { ox: +b.dataset.offsetX, oy: +b.dataset.offsetY, inX: (sr.left - br.left) / k, inY: (sr.top - br.top) / k };
     }, [ids.sec, ids.id]);
     expect([m.ox, m.oy], '[전제] 패널 X/Y 가 모델에 닿았다').toEqual([120, 80]);
-    const shot = await page.locator('#__xclone').screenshot({ type: 'png' });
-    const bb = await page.evaluate(async (b64) => {
-      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
-      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
-      const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0);
-      const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+    /* PNG 자 = W2 꼴(ial-a X1) — 복제본을 «화면 있음/숨김» 두 번 찍어 갈린 픽셀 상자 = 그 블럭 화면 자리(색 무관 · 틀 그림자 번짐 밖) */
+    const shotA = await page.locator('#__xclone').screenshot({ type: 'png' });
+    await page.evaluate(() => { const f = document.querySelector('#__xclone [data-overlay-block="true"] .mkp-screen'); if (f) f.style.visibility = 'hidden'; });
+    const shotB = await page.locator('#__xclone').screenshot({ type: 'png' });
+    const bb = await page.evaluate(async ([a, b]) => {
+      const px = async (b64) => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0);
+        return { d: ctx.getImageData(0, 0, cv.width, cv.height).data, w: img.width, h: img.height }; };
+      const A = await px(a), B = await px(b);
       let x0 = 1e9, y0 = 1e9, n = 0;
-      for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) { const i = (y * cv.width + x) * 4;
-        if (d[i] > 200 && d[i + 1] < 60 && d[i + 2] < 60) { n++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); } }
-      return { x0, y0, n, w: img.width };
-    }, shot.toString('base64'));
+      for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const i = (y * A.w + x) * 4;
+        if (Math.abs(A.d[i] - B.d[i]) + Math.abs(A.d[i + 1] - B.d[i + 1]) + Math.abs(A.d[i + 2] - B.d[i + 2]) > 30) { n++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); } }
+      return { x0, y0, n, w: A.w };
+    }, [shotA.toString('base64'), shotB.toString('base64')]);
     await page.evaluate(() => document.getElementById('__xclone')?.remove());
-    expect(bb.n, '[전제] 내보낸 그림에 빨간 화면이 있다').toBeGreaterThan(500);
+    expect(bb.n, '[전제] 복제본에 떠 있는 목업 화면이 찍혔다').toBeGreaterThan(500);
     const k = bb.w / 860;
     expect(Math.abs(bb.x0 / k - (m.ox + m.inX)), `★PNG 좌 ${bb.x0 / k} vs 모델 ${m.ox}+${m.inX}`).toBeLessThanOrEqual(2);
     expect(Math.abs(bb.y0 / k - (m.oy + m.inY)), `★PNG 위 ${bb.y0 / k} vs 모델 ${m.oy}+${m.inY}`).toBeLessThanOrEqual(2);
