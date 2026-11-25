@@ -31,6 +31,7 @@ import { wireColorVarChips, parseColorVarName } from './color-var-chips.js';
 import { parseAlphaFromColor, swatchHex, wireHexText, parseHex6, formatHex6 } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokePopover, STROKE_STYLES_CSS, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';   // 표준 Stroke 부품(color-picker 무 import — 이 파일 규율 지킴)
 import { appearanceSectionHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
+import { readCorners, writeCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
 import { appearanceHeadToolsHTML } from './_appearance-section.js';   // 표준 Appearance A4(머리 눈)
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY } from './_layout-section.js';   // 표준 Layout L2~L4
 import { wireNumberScrub } from './_helpers.js';   // 너비 칸 라벨 끌기(«빈 값 = 자동» 칸이라 확정 길은 옛 그대로)
@@ -2938,7 +2939,7 @@ function _grdBlockBgSectionHtml(block) {
         </div>
       </div>
       ${/* ★GRID-BG-RADIUS-SHADOW-01 — 「코너」 = 프레임 Style 절과 같은 말·같은 범위(prop-frame.js ss-radius 0~80) · 같은 그리개 sliderRowHTML */
-        appearanceSectionHTML({ prefix: 'grd-bbg', radius: { numberId: 'grd-bbg-radius-num', value: bg.radius, max: GRID_BLOCK_BG_RADIUS_MAX } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 · 자리 = 블럭 배경 슬롯 안 그대로 -->
+        appearanceSectionHTML({ prefix: 'grd-bbg', radius: { numberId: 'grd-bbg-radius-num', value: bg.radius, max: GRID_BLOCK_BG_RADIUS_MAX, corners: bg.corners } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 · 자리 = 블럭 배경 슬롯 안 그대로 -->
     </div>`;   /* ★U1 — 그림자(fxSectionHtml 'grdbb')는 Effects 절로 옮겼다(showGridProperties · _grdBlockBgFxHtml) */
 }
 
@@ -2978,7 +2979,8 @@ function _grdWireBlockBgSection(block) {
   bindSlider(document.getElementById('grd-bbg-op-slider'), document.getElementById('grd-bbg-op-num'), live('blockBgOpacity'), { min: 0, max: 100 });
   bindSlider(document.getElementById('grd-bbg-pady-slider'), document.getElementById('grd-bbg-pady-num'), live('blockBgPadY'), { min: 0, max: GRID_BLOCK_BG_PAD_Y_MAX });
   bindSlider(document.getElementById('grd-bbg-padx-slider'), document.getElementById('grd-bbg-padx-num'), live('blockBgPadX'), { min: 0, max: GRID_BLOCK_BG_PAD_X_MAX });
-  wireAppearanceSection({ radius: { numberId: 'grd-bbg-radius-num', max: GRID_BLOCK_BG_RADIUS_MAX, apply: live('blockBgRadius') } });   // 표준 Appearance A3(옛 bindSlider · 슬라이더 걷음 · change = 이력 + 저장 같음)
+  wireAppearanceSection({ radius: { numberId: 'grd-bbg-radius-num', max: GRID_BLOCK_BG_RADIUS_MAX, apply: live('blockBgRadius'),
+    corners: { read: () => readCorners(block.dataset, 'blockBgRadius', block.dataset.blockBgRadius), apply: (a) => { writeCorners(block.dataset, 'blockBgRadius', a); window.applyGridBlockBg?.(block); } } } });   // 모서리 따로(7-3)   // 표준 Appearance A3(옛 bindSlider · 슬라이더 걷음 · change = 이력 + 저장 같음)
   window.wireFxSection?.(block, 'grdbb', () => window.showGridProperties?.(block));   // GRID-BG-RADIUS-SHADOW-01 — 에셋과 같은 배선
 }
 

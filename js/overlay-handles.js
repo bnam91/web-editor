@@ -4955,6 +4955,7 @@ function _onGridBgRadiusMouseDown(e, block, dir) {
                 : (-dx - dy) / 2;
     const newR = Math.max(0, Math.min(GRID_BLOCK_BG_RADIUS_MAX, Math.round(startR + delta)));
     block.dataset.blockBgRadius = String(newR);
+    if (window.cornerRadii?.readCorners(block.dataset, 'blockBgRadius')) window.cornerRadii.writeCorners(block.dataset, 'blockBgRadius', [newR, newR, newR, newR]);   // 모서리 따로 켬 = 손잡이는 넷 다(7-3)
     window.applyGridBlockBg?.(block);
     const num    = document.getElementById('grd-bbg-radius-num');
     if (num)    num.value    = String(newR);   // 표준 Appearance A3 — 슬라이더 걷음(칸 하나)

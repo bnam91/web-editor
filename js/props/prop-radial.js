@@ -19,6 +19,7 @@ import {
   radialSanitizeSvg, radialCenterKeys, radialCenterSvg, radialCenterLabel, RADIAL_ICON_SVG_MAX, radialSetCenterSel, radialNoteOpen,
 } from '../blocks/radial-block.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
+import { readCorners, writeCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
 import { layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout L3·L4
 
 const L = RADIAL_LIMITS;
@@ -242,7 +243,7 @@ export function showRadialProperties(block, idx) {
       </div>` : ''}
       ${layoutPadSlotHTML({ xId: 'rdl-padx-number', x: st.padX, min: L.padX.min, max: L.padX.max })}`),   // 표준 Layout L3 패딩 슬롯(좌우만 · 슬라이더 걷음 · id·키·범위 무변 · step = 배선 snap)
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'rdl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: !isDot && st.cellShape === 'round' ? { numberId: 'rdl-cellradius-number', value: st.cellRadius, min: L.cellRadius.min, max: L.cellRadius.max } : null })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
+      ${appearanceSectionHTML({ prefix: 'rdl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: !isDot && st.cellShape === 'round' ? { numberId: 'rdl-cellradius-number', value: st.cellRadius, min: L.cellRadius.min, max: L.cellRadius.max, corners: readCorners(block.dataset, 'cellRadius', st.cellRadius) } : null })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
       ${isDot ? '' : `<div class="prop-row">
         ${checkHTML({ id: 'rdl-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
       </div>`}`, { headTools: appearanceHeadToolsHTML({ prefix: 'rdl' }) }),   // A4 — 점 마커도 Opacity(절이 늘 선다 · 모서리·자르기는 칸 마커만 · 옛 그대로)
@@ -452,7 +453,8 @@ export function showRadialProperties(block, idx) {
   wireLay('rdl-icon-number', 'iconSize');
   wireLay('rdl-cell-number', 'cellSize');
   wireType('rdl-cellshape', [['circle'], ['round']], 'cellShape');
-  wireAppearanceSection({ radius: { numberId: 'rdl-cellradius-number', min: L.cellRadius.min, max: L.cellRadius.max, apply: (v) => { block.dataset.cellRadius = String(v); rerender(); }, commit },
+  wireAppearanceSection({ radius: { numberId: 'rdl-cellradius-number', min: L.cellRadius.min, max: L.cellRadius.max, apply: (v) => { block.dataset.cellRadius = String(v); rerender(); }, commit,
+    corners: { read: () => readCorners(block.dataset, 'cellRadius', block.dataset.cellRadius), apply: (a) => { writeCorners(block.dataset, 'cellRadius', a); rerender(); } } },   /* 모서리 따로(7-3) */
     op: { numberId: 'rdl-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0   // 표준 Appearance A3(옛 wireOnlyNum · 둥근 칸일 때만 칸)
   wireColor('rdl-cellfill', 'cellFill');
 

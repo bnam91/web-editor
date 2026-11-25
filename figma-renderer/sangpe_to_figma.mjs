@@ -392,7 +392,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       if (!frame) continue;
 
       run('set_fill_color', { nodeId: frame.id, color: hex(item.bg || '#111111') });
-      if ((item.radius || 0) > 0) run('set_corner_radius', { nodeId: frame.id, radius: item.radius });
+      for (const c of cornerRadiusCalls(frame.id, item.radius, item.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3)
       // 태그 내부 오토레이아웃 — hug content, 텍스트 수정 시 태그 박스 자동 확장
       run('set_auto_layout', {
         nodeId: frame.id,

@@ -621,7 +621,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
           text:   span?.textContent.trim() || 'Label',
           bg:     item.dataset.bg    || '#111111',
           color:  item.dataset.color || '#ffffff',
-          radius: parseInt(item.dataset.radius) || 40,
+          radius: parseInt(item.dataset.radius) || 40, ...(readCorners(item.dataset, 'radius') ? { corners: readCorners(item.dataset, 'radius', item.dataset.radius) } : {}),   /* 모서리 따로(7-3) */
         });
       });
       const gap   = parseInt(el.style.gap) || 10;

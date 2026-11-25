@@ -8,6 +8,7 @@ import { checkerBgBigColors } from '../checker-tokens.js';
    ★1017t1h3 — ＋라벨 «부분 서식»(고른 글자만 색·크기·⌘B/I/U/S). ⛔새 거르개를 ★만들지 않았다 —
      스티커·그리드 줄·line-host 가 쓰는 ★그 모듈 ★한 벌을 그대로 들인다(그 파일 머리말 소비자 명부 ⑸). */
 import { stripCtlChars, sanitizeRichTextHtml, richTextHasFormatting, richTextBlocksToBreaks } from '../util/sanitize-rich-text.js';
+import { readCorners, cornersCss } from '../corner-radii.js';   // 모서리 따로(7-3)
 
 // ★«부를 때» 찾는다 — 모듈 로드 시점에 잡아두면 drag-utils 가 아직 window.genId 를
 //   안 심었을 때 폴백에 고정돼, 여기서 만든 블록만 actorId 조각이 빠진다(협업에서 출처 불명).
@@ -186,7 +187,8 @@ function annotApplyLabelBox(block) {
     label.style.boxSizing = 'border-box';
     label.style.whiteSpace = 'pre-wrap';
   }
-  if (r != null) label.style.borderRadius = r + 'px';
+  const _lc = readCorners(block.dataset, 'labelRadius')?.map((v) => annotClampLabelBox(v, 'labelRadius') ?? 0) || null;   // 모서리 따로(7-3) — 치수선 라벨 · 한 값 키 없어도(CSS 기본 4) 켬이면 네 값
+  if (_lc) label.style.borderRadius = cornersCss(_lc); else if (r != null) label.style.borderRadius = r + 'px';
   annotApplyLabelOffset(block);   // translate 는 «맨 끝»(위 머리말)
 }
 Object.assign(window, { annotClampLabelBox, annotApplyLabelBox });

@@ -6,6 +6,7 @@ import { propPanel } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
+import { readCornersMany, writeCornersMany } from '../corner-radii.js';   // 모서리 따로(7-3)
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
 
 function showRowProperties(rowEl) {
@@ -61,7 +62,7 @@ function showRowProperties(rowEl) {
   const childBatchHTML = hasChildren ? `
       ${layoutSizeRowHTML({ prefix: 'row-child-h', one: { id: 'row-child-h-number', label: '자식 높이', icon: 'h', min: 0, max: 600, value: childHeightVal, mixed: childHeightVal === '' } })}` : '';   /* 0 = 자동(옛 뜻 그대로) · 자식 높이가 서로 다르면 Mixed(옛 빈 칸과 같은 뜻) */
   const childRadiusHTML = allCards ? `
-      ${appearanceSectionHTML({ prefix: 'row-child', radius: { numberId: 'row-child-r-number', value: childRadiusVal, max: 40, mixed: childRadiusVal === '' } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->` : '';   /* 자식 카드 값이 서로 다르면 Mixed(옛 빈 칸과 같은 뜻) */
+      ${appearanceSectionHTML({ prefix: 'row-child', radius: { numberId: 'row-child-r-number', value: childRadiusVal, max: 40, mixed: childRadiusVal === '', corners: readCornersMany(childBlocks, 'radius') } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->` : '';   /* 자식 카드 값이 서로 다르면 Mixed(옛 빈 칸과 같은 뜻) */
 
 
   /* 컬럼 비율 HTML */
@@ -170,7 +171,8 @@ function showRowProperties(rowEl) {
 
     /* ── 자식 블록 일괄: radius (card 전용) ── */
     if (allCards) {
-      wireAppearanceSection({ radius: { numberId: 'row-child-r-number', max: 40, apply: (v) => { childBlocks.forEach(b => { b.dataset.radius = v; b.style.borderRadius = v + 'px'; }); }, commit: () => window.pushHistory() } });   // 표준 Appearance A3 — 자식 카드 일괄(슬라이더 걷음)
+      wireAppearanceSection({ radius: { numberId: 'row-child-r-number', max: 40, apply: (v) => { childBlocks.forEach(b => { b.dataset.radius = v; b.style.borderRadius = v + 'px'; }); }, commit: () => window.pushHistory(),
+        corners: { read: () => readCornersMany(childBlocks, 'radius'), apply: (a) => writeCornersMany(childBlocks, 'radius', a, true) } } });   // 모서리 따로(7-3) — 자식 여럿 = 모서리마다 Mixed(규칙③)   // 표준 Appearance A3 — 자식 카드 일괄(슬라이더 걷음)
     }
   }
 
