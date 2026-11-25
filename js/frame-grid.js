@@ -488,7 +488,7 @@ export function frameGridPasteCells() {
     tpl.content.querySelectorAll('[id]').forEach((e) => { e.id = _freshId(e.id); });
     /* ❶ 다섯째 길(지디 261125) — 복사가 칸 자식의 살아 있는 outerHTML 이라 지나감 표식(gd-hov-*)·gd-has-sel 등 런타임 표식이 실려 온다 → 앱 명부 통째로 벗김.
        KEEP 없음: editor.js 붙여넣기는 고름(selected·multi-selected)을 남겨 패널이 사본을 잡지만, 여긴 원래도 .selected 를 벗기는 자리(고름은 칸이 들고 사본 자식은 안 고름) */
-    { const rm = window.runtimeMarkers?.stripRuntimeMarkers; if (rm) tpl.content.querySelectorAll('[class]').forEach(rm); }
+    window.runtimeMarkers?.stripTree?.(tpl.content);
     tpl.content.querySelectorAll('.selected').forEach((e) => e.classList.remove('selected'));
     k.el.appendChild(tpl.content);
     _DECO_DS.forEach((d) => { if (it.ds[d] != null) k.el.dataset[d] = it.ds[d]; else delete k.el.dataset[d]; });

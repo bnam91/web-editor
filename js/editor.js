@@ -1795,7 +1795,16 @@ function copySelected() {
 }
 
 /* 붙여넣기 후 블록 이벤트 재바인딩 공통 함수 */
+/* P1.5 ❶(태양 실측 · 지디 261125 · 독립 리뷰로 공용 문에 모음) — 사본엔 런타임 표식 0: 복사·복제는 살아 있는 DOM 을 담아 지나감 표식(gd-hov-* · frame-see-through)·gd-has-sel 등이
+   사본에 따라오고, 지나감 손(_hovSwap)·고름 자리 손(_hmApply)은 제가 단 요소만 벗겨 사본은 영영 품는다(→ 사본 위 hover outline 이 잘못 서고 · 사본 안 프레임 자식이 바로 눌림).
+   이 문 하나가 붙여넣기 넷·배너·⌘D 절대배치·⌥끌기(duplicateInPlace)·섹션/그라데 넣기를 다 지난다. 앱 명부 그대로(section-serialize RUNTIME_MARKER_CLS).
+   KEEP: 고름 둘 — 붙여넣기는 «고른 상태»를 사본에 실어 패널·뒤 손이 사본을 잡는다(t4-12 P1·P2 · 벗기면 패널이 사본을 못 잡음). 복제 갈래는 제가 고름을 다시 정한다(select:'from' 은 걷고 'copy' 는 deselectAll 뒤 다시 닮).
+         gd-tg-host — 그림에 쓰는 파생 표식(그라데이션 글자 안 형광펜 · text-block-color.js 감시가 다시 맞춘다 · 남겨도 같은 값). */
+const _PASTE_KEEP_CLS = new Set(['selected', 'multi-selected', 'gd-tg-host']);
 function _bindPastedEl(el) {
+  window.runtimeMarkers?.stripTree?.(el, _PASTE_KEEP_CLS);
+  /* ❹(리뷰 261125) — 편집 중 복사한 사본: 'editing' 은 위 명부가 벗기지만 contenteditable="true" 는 남았다 → 저장 쪽(section-serialize)처럼 편집 상태 속성도 걷는다(false 는 남김 — 막는 뜻) */
+  [el, ...el.querySelectorAll('[contenteditable]')].forEach((n) => { const v = n.getAttribute?.('contenteditable'); if (v != null && v !== 'false') n.removeAttribute('contenteditable'); });
   /* ★NEW-현빈QA-ASSET-OVERLAY-COPY-PASTE-01 — 에셋 오버레이 글(.overlay-tb)은 «그 막 위»에서만 흰 글자·흰 점선이다(editor-layout.css).
      막 밖(섹션)에 붙으면 흰 바탕 위 흰 글자라 «붙여넣기가 안 된 듯» 보였다 ⇒ 막 밖에 놓인 것만 보통 글로. 사본 에셋 «안»의 막 글은 그대로. */
   [el, ...el.querySelectorAll('.overlay-tb')].forEach(n => { if (n.classList?.contains('overlay-tb') && !n.closest('.asset-overlay')) n.classList.remove('overlay-tb'); });
@@ -2139,7 +2148,6 @@ function _pastePickedFrames(t) {
   items.forEach(item => {
     const temp = document.createElement('div');
     temp.innerHTML = item.html;
-    _pasteStripMarkers(temp);
     const el = temp.firstElementChild;
     if (!el) return;
     const home = into || (targetSec ? null : homeOf(item));
@@ -2241,17 +2249,6 @@ function _copyGridImgLineAsAsset() {
   if (!window.grdCopySelectedLines?.()) claimInternalClipboard('고디터 그림 1개');
   return true;
 }
-/* P1.5 ❶(태양 실측 · 지디 261125) — 붙여넣기 사본엔 런타임 표식 0: 복사는 살아 있는 DOM 을 담아 지나감 표식(gd-hov-* · frame-see-through)·gd-has-sel 등이
-   사본에 따라오고, 지나감 손(_hovSwap)은 제가 단 요소만 벗겨 사본은 영영 품는다(→ 사본 행 위 hover 에 outline:none 이 잘못 선다). 앱 명부 그대로(section-serialize RUNTIME_MARKER_CLS) · 고름 등은 붙여넣기가 뒤에서 다시 단다. */
-const _PASTE_KEEP_CLS = new Set(['selected', 'multi-selected']);   // 붙여넣기는 «고른 상태»를 사본에 실어 패널·뒤 손이 사본을 잡는다(t4-12 P1·P2 · 이 둘을 벗기면 패널이 사본을 못 잡음) — 명부의 나머지는 다 벗긴다
-function _pasteStripMarkers(root) {
-  const isRm = window.runtimeMarkers?.isRuntimeMarker; if (!isRm || !root) return root;
-  root.querySelectorAll('[class]').forEach((el) => {
-    const hits = [...el.classList].filter((c) => isRm(c) && !_PASTE_KEEP_CLS.has(c));
-    if (hits.length) { el.classList.remove(...hits); if (!String(el.getAttribute('class') || '').trim()) el.removeAttribute('class'); }
-  });
-  return root;
-}
 function pasteClipboard() {
   const _dup = _copyForDuplicate; _copyForDuplicate = false;
   if (!clipboard) { window.showToast?.('복사한 것이 없어요'); return; }
@@ -2296,7 +2293,6 @@ function pasteClipboard() {
     clipboard.items.forEach(item => {
       const temp = document.createElement('div');
       temp.innerHTML = item.html;
-      _pasteStripMarkers(temp);
       const el = temp.firstElementChild;
       if (!el) return;
       // banner 내부 출처면 같은 banner 안에 복제
@@ -2335,7 +2331,6 @@ function pasteClipboard() {
 
   const temp = document.createElement('div');
   temp.innerHTML = clipboard.html || '';   // ★multi-section 은 html 이 없다(items 로 온다)
-  _pasteStripMarkers(temp);
   const el = temp.firstElementChild;
 
   /* [#16-DUP] 섹션 붙여넣기가 만든 «스크래치 사본» 결과 — 꼬리의 pushHistory 에 sideEffects 로 싣는다.
@@ -2359,7 +2354,6 @@ function pasteClipboard() {
     clipboard.items.forEach(item => {
       const t = document.createElement('div');
       t.innerHTML = item.html;
-      _pasteStripMarkers(t);
       const secEl = t.firstElementChild;
       if (!secEl) return;
       const r = _insertPastedSection(secEl, anchor);

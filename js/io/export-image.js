@@ -293,8 +293,11 @@ export async function prepareCloneForCapture(sec, w, useNative) {
      ⛔★«빠뜨렸다»로 읽고 ★넣지 ★마라. ★넣으면 ★사용자가 ★본 화면과 ★다른 PNG 가 나간다.
      ★이 판정을 ★잠그는 자 = tests/unit/artifact-clone-roster (★이 파일은 ★rest:false 로 ★명부에 있다). */
   const clone = sec.cloneNode(true);
-  /* P1.5 ❶(지디 261125) — 런타임 표식(지나감 gd-hov-* · gd-has-sel 등)은 PNG 클론에 안 싣는다 · 앱 명부 그대로(window.runtimeMarkers = section-serialize RUNTIME_MARKER_CLS · 저장본과 같은 벗김) */
-  { const rm = window.runtimeMarkers?.stripRuntimeMarkers; if (rm) { rm(clone); clone.querySelectorAll('[class]').forEach(rm); } }
+  /* P1.5 ❶(지디 261125) — 런타임 표식(지나감 gd-hov-* · gd-has-sel 등)은 PNG 클론에 안 싣는다 · 앱 명부 그대로(window.runtimeMarkers = section-serialize RUNTIME_MARKER_CLS).
+     ★gd-tg-host 만 남긴다 — «그림에 쓰는 표식»이다: .gd-tg-host span[style*=background-color]{-webkit-text-fill-color:currentColor}(editor-blocks.css)가
+       그라데이션 글자 안 형광펜 구간 글자를 채운다. 벗기면 클론(body 에 붙음)엔 다시 다는 감시(text-block-color.js · #canvas-scaler 만 봄)가 없어
+       형광펜 구간 글자가 PNG 에서 사라졌다(32c8ba37b 회귀 · 실앱 CDP 화소: 옛 판 글자 6112 → 0). 명부의 나머지는 css 전수상 그림 규칙이 없거나 편집 표시다. */
+  window.runtimeMarkers?.stripTree?.(clone, new Set(['gd-tg-host']));
   /* ★편집 전용 DOM·상태 걷기는 «한 벌»이다 — js/io/capture-safety.js stripEditorOnlyForCapture.
      썸네일 경로(js/io/save-load.js captureThumbnail)와 같은 명부를 쓴다. 두 벌로 두었더니
      썸네일 쪽이 셋(.section-label/.section-toolbar/루트 .selected)에서 멈춘 채 늙어 있었다

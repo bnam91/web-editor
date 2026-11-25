@@ -278,6 +278,22 @@
     if (hits.length && !String(el.getAttribute('class') || '').trim()) el.removeAttribute('class');   // 0.9.14 카드 C1 — 표식만 있던 요소(카드 칸 · 표 td 등)에 빈 class="" 를 남기지 않는다(골라도 표본 무변)
     return el;
   }
+  /** 사본·클론 «하위 트리 통째»의 런타임 표식을 벗긴다(root 자신 포함) — keep 에 든 이름만 남긴다.
+   *  쓰는 곳(P1.5 ❶ · 261125 리뷰): 붙여넣기·⌘D·⌥끌기 공용 문(editor.js _bindPastedEl · keep = 고름 둘 + gd-tg-host) ·
+   *  PNG 클론(export-image.js · keep = gd-tg-host — 그림에 쓰는 표식) · 칸 범위 붙여넣기(frame-grid.js · keep 없음) · 섹션 변형 · 컴포넌트 선반. */
+  function stripRuntimeMarkersTree(root, keep) {
+    if (!root) return root;
+    const nodes = root.querySelectorAll ? [root, ...root.querySelectorAll('[class]')] : [root];
+    if (!keep || !keep.size) { nodes.forEach(stripRuntimeMarkers); return root; }
+    nodes.forEach((el) => {
+      if (!el.getAttribute || !el.classList) return;
+      const hits = String(el.getAttribute('class') || '').split(/\s+/).filter((c) => c && isRuntimeMarker(c) && !keep.has(c));
+      if (!hits.length) return;
+      el.classList.remove(...hits);
+      if (!String(el.getAttribute('class') || '').trim()) el.removeAttribute('class');
+    });
+    return root;
+  }
 
   /** ★★파티클 ★움직임을 ★«쉬는 자리»로 되돌린다 (v1.5 ⑴ · 2026-10-09).
    *
@@ -528,7 +544,7 @@
   /* ★비교 채널(js/market-merge.js · js/version-diff.js)이 «같은 자»를 쓰게 내준다.
      그쪽은 결과물이 아니라 «비교 키»를 만들지만, 마커가 남으면 「줄을 골랐을 뿐인데 변경됨」
      오탐이 난다. 목록이 두 벌이면 한쪽만 고쳐지는 날이 온다 — 그래서 여기가 유일한 원본이다. */
-  window.runtimeMarkers = { isRuntimeMarker, stripRuntimeMarkers, LIST: RUNTIME_MARKER_CLS, RE: RUNTIME_MARKER_RE };
+  window.runtimeMarkers = { isRuntimeMarker, stripRuntimeMarkers, stripTree: stripRuntimeMarkersTree, LIST: RUNTIME_MARKER_CLS, RE: RUNTIME_MARKER_RE };
   /* ★★움직이개(js/fx/particles-animate.js)가 ★«쉬는 꼴로 되돌리기»를 ★같이 쓴다 —
      ★모션 감소에서 ★멈출 때 ★제자리로 ★돌려놓아야 한다. ⛔거기에 ★사본을 지으면 ★명부가 ★둘이다
      (★꼬리표 꼴 `x,y,vj,dir,rot0` 을 ★두 곳이 ★읽게 된다). ⇒ ★임자는 ★여기 하나다. */
