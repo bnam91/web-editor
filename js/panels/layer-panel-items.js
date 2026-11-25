@@ -11,6 +11,7 @@
    - window.show*Properties, window.layerDragSrc, window.layerMultiDragTargets
 ══════════════════════════════════════ */
 import { isShapeFrame as _isShapeFrameEl } from '../shape-frame.js';
+import { growGroupToFitChildren } from '../frame-geometry.js';   /* t13B-03 R1·R3 — 레이어로 넣어도 그룹 상자가 따라 늘어난다 */
 import { gridCircleIconSvg } from '../blocks/grid-circle-icon.js';
 import { isBuzzFrame, buzzIconSvg } from '../blocks/buzz-mark.js';   /* 버즈(1012t1Z5) — 판정 · 아이콘 한 벌(패널 머리와 같은 것) */
 
@@ -911,6 +912,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   ssChildren.className = 'layer-row-children';
 
   appendFlowChildrenToLayer(ssEl, ssChildren, sec, appendRowFn, depth + 1);
+  if (ssEl.dataset.group === 'true') bindGroupLayerDrop(ssEl, ssChildren);
 
   // shape-only frame이 아니고 자식이 있으면 chevron + group 구조로 반환
   // ★도형 래퍼는 «그냥 도형» — 자식 수와 무관하게 쉐브론 없는 단일 행(0918 A안, SSOT 직속 판정).
@@ -979,6 +981,60 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   }
 
   return wrapper;
+}
+
+/* t13B-03 R3(현빈 261125 «레이어 패널: 그룹 안 순서 바꾸기 · 안으로 넣기») — 그룹 자식 목록에 놓으면 그 그룹 «안» 그 자리(쌓기 순서 = DOM 순서 · 레이어 순서와 같다).
+   피그마식: 끌어서 그룹을 떠나는 길은 레이어 패널뿐이고(캔버스 끌기는 block-drag.js 가 막는다), 들어오는 것도 여기서. 화면 자리는 그대로(좌표를 그룹 안쪽 원점으로 바꾼다) · 상자는 자식을 따라 늘어난다(R1 · growGroupToFitChildren).
+   ⛔다른 섹션 것·그룹 자신·그 조상·오버레이 줄은 안 받는다(그땐 섹션 목록 처리기로 안 넘기고 그냥 무시 — 놓을 자리가 그룹 안이었으니).
+   shortcut: 회전·뒤집힌 조상 안에선 화면 자리가 어긋난다(_placeInFreeFrame 과 같은 한계) — 문제로 오면 measureLocalBasis 로. */
+function bindGroupLayerDrop(groupEl, list) {
+  let raf = null;
+  const placeLine = (y) => {
+    window.clearLayerIndicators?.();
+    const after = window.getLayerDragAfterItem?.(list, y);
+    const ind = document.createElement('div');
+    ind.className = 'layer-drop-indicator';
+    if (after) list.insertBefore(ind, after); else list.appendChild(ind);
+  };
+  const ok = (el) => el && el.id && el !== groupEl && !el.contains(groupEl) && el.closest('.section-block') === groupEl.closest('.section-block')
+    && !el.closest('.asset-overlay') && el.dataset.overlayBlock !== 'true';
+  list.addEventListener('dragover', (e) => {
+    if (!ok(window.layerDragSrc?._dragTarget)) return;   // 못 받는 것은 섹션 목록 처리기 몫(옛 길)
+    e.preventDefault(); e.stopPropagation();
+    if (raf) return;
+    const y = e.clientY;
+    raf = requestAnimationFrame(() => { raf = null; placeLine(y); });
+  });
+  list.addEventListener('drop', (e) => {
+    const src = window.layerDragSrc?._dragTarget;
+    if (!ok(src)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    if (!list.querySelector(':scope > .layer-drop-indicator')) placeLine(e.clientY);
+    const ref = list.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null;
+    const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets.filter(ok) : null;
+    const els = (multi?.length ? multi : [src]).sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    const sc = parseFloat(document.getElementById('canvas-scaler')?.style.transform?.match(/scale\(([^)]+)\)/)?.[1] || 1);
+    els.forEach((el) => {
+      const inside = el.parentElement === groupEl;
+      const er = el.getBoundingClientRect(), w = el.offsetWidth, wasAbs = getComputedStyle(el).position === 'absolute';
+      if (ref && ref !== el && ref.parentElement === groupEl) groupEl.insertBefore(el, ref); else if (ref !== el) groupEl.appendChild(el);
+      if (inside) return;   // 안에서 순서만 — 좌표 그대로
+      const gr = groupEl.getBoundingClientRect();
+      const left = Math.round((er.left - gr.left) / sc - groupEl.clientLeft), top = Math.round((er.top - gr.top) / sc - groupEl.clientTop);
+      el.style.position = 'absolute'; el.style.left = left + 'px'; el.style.top = top + 'px';
+      el.dataset.offsetX = String(left); el.dataset.offsetY = String(top);
+      if (el.offsetWidth !== w) el.style.width = w + 'px';   // 흐름 100% 폭은 그룹 폭을 따라가 버린다 — 보이던 폭으로 박는다
+      if (!wasAbs) window.rebirthFlowUnit?.(document.getElementById(el.id) || el);   // 끌기 처리기는 묶일 때의 position 으로 갈린다(section-drag.js rebirthFlowUnit 머리말) — 흐름 → 좌표도 다시 묶는다
+    });
+    els.forEach((el) => growGroupToFitChildren(document.getElementById(el.id) || el));
+    window.clearLayerIndicators?.();
+    window.buildLayerPanel?.();
+    window.pushHistory?.('레이어 그룹 안으로');
+    window.triggerAutoSave?.();
+    window.layerDragSrc = null;
+    window.layerMultiDragTargets = null;
+  });
 }
 
 export {
