@@ -1378,7 +1378,6 @@ function _cmpMakePlusBtn(block, where) {
   if (block.id) btn.dataset.lnFor = block.id;
   btn.title = where === 'col' ? '칼럼 추가(오른쪽 끝)' : where === 'top' ? '맨 위에 행 추가' : '맨 아래에 행 추가';
   btn.setAttribute('aria-label', btn.title);
-  if (where === 'top') btn.style.transform = 'translate(-50%, -100%)';
   // ⛔캔버스 쪽 손(마키·선택 해제·더블클릭 편집)으로 새지 않게 — 그리드 ＋(_makeGridAddBtn)와 같은 세 겹
   btn.addEventListener('mousedown', e => { e.stopPropagation(); e.preventDefault(); });
   btn.addEventListener('dblclick', e => { e.stopPropagation(); e.preventDefault(); });
@@ -1387,22 +1386,22 @@ function _cmpMakePlusBtn(block, where) {
 }
 function _cmpDropPlus(block) {
   const p = _cmpPlusBtns.get(block);
-  if (p) { p.top.remove(); p.bot.remove(); p.col?.remove(); }
+  if (p) { p.bot.remove(); p.col?.remove(); }
   _cmpPlusBtns.delete(block);
 }
 function _cmpPlacePlus(block) {
   const p = _cmpPlusBtns.get(block);
-  const scaler = p && p.top.parentElement && p.top.parentElement.parentElement;
+  const scaler = p && p.bot.parentElement && p.bot.parentElement.parentElement;
   if (!p || !scaler) return;
   const sr = scaler.getBoundingClientRect();
   const scale = (window.currentZoom || 40) / 100;   // ← grid-block.js _placeGridAddBtns 와 같은 식
   const br = block.getBoundingClientRect();
   const x = ((br.left + br.right) / 2 - sr.left) / scale + 'px';
   const put = (b, y) => { const t = (y - sr.top) / scale + 'px'; if (b.style.left !== x) b.style.left = x; if (b.style.top !== t) b.style.top = t; };
-  put(p.top, br.top); put(p.bot, br.bottom);
+  put(p.bot, br.bottom);
   const cs = getComparisonCols(block.dataset);
   const full = cs.some(c => (c.rows || []).length >= CMP_ROWS_MAX);
-  for (const b of [p.top, p.bot]) if (b.disabled !== full) b.disabled = full;
+  if (p.bot.disabled !== full) p.bot.disabled = full;
   if (p.col) {   // M4 — 블럭 오른쪽 끝 바깥 · 세로 가운데(그리드 열 ＋ 자리와 같은 꼴) · 8 이면 흐림
     // 그리드 오른쪽 ＋ 와 같은 자리 식(grid-block.js _placeGridAddBtns · 변에서 6px 틈 = GRID_PLUS_EDGE_CLEAR)
     const cx = (br.right + 6 + (p.col.offsetWidth * scale) / 2 - sr.left) / scale + 'px', cy = ((br.top + br.bottom) / 2 - sr.top) / scale + 'px';
@@ -1430,10 +1429,11 @@ function cmpSyncPlus(block) {
   const L = gridPlusLayer();
   if (!L) return;
   let p = _cmpPlusBtns.get(block);
-  if (!p || !p.top.isConnected || !p.bot.isConnected || !p.col?.isConnected) {
+  if (!p || !p.bot.isConnected || !p.col?.isConnected) {
     _cmpDropPlus(block);
-    p = { top: _cmpMakePlusBtn(block, 'top'), bot: _cmpMakePlusBtn(block, 'bottom'), col: _cmpMakePlusBtn(block, 'col') };
-    L.append(p.top, p.bot, p.col);
+    /* 현빈 261125 17:36 — ＋ 자리 = 그리드 블럭 ＋ 와 똑같이(grid-block.js _placeGridAddBtns = 열 ＋ 오른쪽 · 행 ＋ 아래 둘뿐) ⇒ 위 가운데 ＋ 걷음 · «맨 위 행 추가»는 패널·API(cmpAddRowAt 'top')로 남음 */
+    p = { bot: _cmpMakePlusBtn(block, 'bottom'), col: _cmpMakePlusBtn(block, 'col') };
+    L.append(p.bot, p.col);
     _cmpPlusBtns.set(block, p);
   }
   _cmpPlacePlus(block);

@@ -37,9 +37,8 @@ function _sync(b) {
     bands = [...cols.map((_, i) => mk('col', i)), ...rows.map((_, i) => mk('row', i))];
   }
   const br = b.getBoundingClientRect();
-  // 위 행 ＋(t13C-10 · 블럭 위 끝 바로 바깥)를 덮지 않게 — 떠 있으면 칼럼 머리띠는 그 ＋ 위로 비킨다
-  const plusTop = document.querySelector(`#grd-plus-layer > .ln-add-btn[data-cmp-add="top"][data-ln-for="${b.id}"]`)?.getBoundingClientRect().top;
-  const top = Math.min(...cols.map(c => c.getBoundingClientRect().top), br.top, plusTop ?? Infinity);
+  // (위 행 ＋ 를 비키던 자리는 걷음 — 현빈 261125 17:36 위 ＋ 없앰 · 그리드와 같게 · 머리띠는 그리드처럼 블럭 위 끝에)
+  const top = Math.min(...cols.map(c => c.getBoundingClientRect().top), br.top);
   const left = Math.min(...cols.map(c => c.getBoundingClientRect().left), br.left);
   for (const e of bands) {
     const i = +e.dataset.i, col = e.dataset.axis === 'col';
