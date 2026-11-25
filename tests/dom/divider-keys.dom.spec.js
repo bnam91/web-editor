@@ -8,7 +8,7 @@
  *   K3 lineWidthPct 100 · 'abc' = 꽉참(키 없음과 같음)
  *   K4 updateDividerBlock — lineWeight 40 받음 · 41 거절 · lineWidthPct/lineAlign 받음(100·center = 키 지움) · 'diag' 거절
  *   K5 패널 굵기 상한 40(슬라이더·숫자 칸) · 40 을 치면 40 이 저장된다
- *   K6 패널 «%너비·정렬» 칸 = 키가 있을 때만(대성 261125 판정) · 키 없는 패널엔 없다 · «px 로 되돌리기» = 두 키 지움
+ *   K6 패널 «%너비·정렬» 칸 = 가로 선이면 늘(대성 261125 2차 · 처음엔 «키 있을 때만») · 키 없음 = 100 · «px 로 되돌리기»(키 있을 때만) = 두 키 지움
  *   K7 Figma JSON — 키 있으면 widthPct·align 실림 · 없으면 안 실림
  *   양성대조(CTL) = 고친 제품 파일을 바탕(base/gf-ee9f8d925)으로 되돌림 → K1·K2·K4·K5·K6·K7 빨강 · K0·K3 초록(지키는 칸).
  * 키·칸 값 넣기만 evaluate · 고정 대기 0. */
@@ -108,11 +108,11 @@ test('K5 패널 굵기 상한 40 — 슬라이더·숫자 칸 max 40 · 40 을 �
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
-test('K6 패널 %너비·정렬 = 키가 있을 때만 · 바꾸면 저장 · «px 로 되돌리기» = 두 키 지움 · 키 없는 패널엔 없다', async ({ page }) => {
+test('K6 패널 %너비·정렬 = 늘(키 없음 = 100) · 바꾸면 저장 · «px 로 되돌리기» = 두 키 지움', async ({ page }) => {
   const errs = await setup(page);
   await page.evaluate(() => { const b = document.getElementById('dvK'); b.classList.add('selected'); window.showDividerProperties(b); });
   await expect(page.locator('#dvd-weight-number')).toHaveCount(1);
-  expect(await page.evaluate(() => [!!document.getElementById('dvd-wpct-number'), !!document.getElementById('dvd-align-group')]), '키 없음 = 칸 없음').toEqual([false, false]);
+  expect(await page.evaluate(() => [document.getElementById('dvd-wpct-number')?.value ?? null, !!document.getElementById('dvd-align-group'), !!document.getElementById('dvd-wpct-reset')]), '키 없음 = 칸 100 · 되돌리기 없음').toEqual(['100', true, false]);
   await page.evaluate(() => { const b = document.getElementById('dvK'); b.dataset.lineWidthPct = '50'; window.applyDividerStyle(b); window.showDividerProperties(b); });
   await expect(page.locator('#dvd-wpct-number')).toHaveCount(1);
   expect(await page.inputValue('#dvd-wpct-number'), '보이는 값 = 저장 값').toBe('50');
@@ -124,7 +124,7 @@ test('K6 패널 %너비·정렬 = 키가 있을 때만 · 바꾸면 저장 · «
   const g = await geo(page);
   expect([Math.abs(g.w - Math.round(g.full * 0.25)) <= 1, Math.abs(g.dr) <= 1], JSON.stringify(g)).toEqual([true, true]);
   await page.click('#dvd-wpct-reset');
-  await expect.poll(() => page.evaluate(() => { const d = document.getElementById('dvK').dataset; return ['lineWidthPct' in d, 'lineAlign' in d, !!document.getElementById('dvd-wpct-number')]; })).toEqual([false, false, false]);
+  await expect.poll(() => page.evaluate(() => { const d = document.getElementById('dvK').dataset; return ['lineWidthPct' in d, 'lineAlign' in d, document.getElementById('dvd-wpct-number')?.value ?? null]; })).toEqual([false, false, '100']);
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
