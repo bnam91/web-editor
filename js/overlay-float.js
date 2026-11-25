@@ -382,7 +382,7 @@ export function enterFloat(posEl) {
   const prevSib  = posEl.previousElementSibling;
   posEl.dataset.overlayReturnParent = parentId;
   posEl.dataset.overlayReturnAfter  = prevSib ? _ensureId(prevSib) : '';
-  delete posEl.dataset.overlayReturnRow;   // 225행 — 옛 껍데기는 이번 자리와 무관(아래 foldEmptyReturnRow 가 다시 정한다)
+  delete posEl.dataset.overlayReturnRow; delete posEl.dataset.overlayReturnSeq;   // 225행 — 옛 껍데기는 이번 자리와 무관(아래 foldEmptyReturnRow 가 다시 정한다)
   /* ★t13D-05 — 흐름 «프레임»은 흐름 끌기(네이티브 HTML5 · draggable=true)를 달고 있다 ⇒ 떠 있는 동안 그대로면 첫 움직임에 dragstart 가 끌기를 가로챈다
      (실측: 일반 프레임 오버레이 끌기 Δ 한 걸음만). 떠 있는 동안 끄고 해제 때 되돌린다(표식은 저장본에도 남아 다시 연 뒤 해제도 맞다). 글 프레임은 무접촉. */
   /* ★FLOAT-DRAG-NATIVE-DND-SWALLOW-01(0.9.13 · 지디 261123) — 위 t13D-05 를 «종류 무관»으로 넓힌다: 벡터(vector-block.js 가 블럭 자신에 draggable)·글 프레임도 떠 있는 동안 draggable 을 쥐면
@@ -502,18 +502,24 @@ function _rowFromShell(json) {
   if (!row.id || document.getElementById(row.id)) row.id = typeof window.genId === 'function' ? window.genId('row') : ('row_' + Math.random().toString(36).slice(2, 9));
   return row;
 }
+/* 고름 같은 일시 클래스(section-serialize runtimeMarkers 명부)는 껍데기에 안 베낀다 — 되살린 행이 묵은 고름 테두리를 달고 오고 파일에도 남는다(3회차 ①) */
+const _isTransientCls = (c) => (window.runtimeMarkers?.isRuntimeMarker?.(c)) || c === 'selected' || c === 'multi-selected';
+let _foldSeq = 0;   // 접은 차례(3회차 ②) — 같은 앞 형제를 기억한 두 블럭 중 «나중에 접힌» 쪽이 원래 뒤였다
 export function foldEmptyReturnRow(posEl) {
   const row = document.getElementById(posEl?.dataset?.overlayReturnParent || '');
   if (!row?.classList.contains('row') || !row.parentElement || row.contains(posEl)) return false;
   if ([...row.children].some(k => !k.classList.contains('drop-indicator')) || row.textContent.trim()) return false;   // 요소 0 «그리고» 글 0(F6)
   /* 꾸민 행(인라인 style · row 밖 클래스)은 높이 0 빈 행이 아니다 — 접으면 화면·PNG·Figma 높이가 바뀐다(F4) */
-  if (row.getAttribute('style') || [...row.classList].some(c => c !== 'row' && c !== 'selected')) return false;
+  if (row.getAttribute('style') || [...row.classList].some(c => c !== 'row' && !_isTransientCls(c))) return false;
   /* 다른 떠 있는 블럭이 이 행을 «돌아갈 부모» 또는 «앞 형제»로 쥐면 안 걷는다(F2 — 붙은 두 행을 끄는 순서와 무관하게 정확) */
   const id = row.id;
   if (id && [...document.querySelectorAll('[data-overlay-return-parent], [data-overlay-return-after]')]
     .some(f => f !== posEl && (f.dataset.overlayReturnParent === id || f.dataset.overlayReturnAfter === id))) return false;
   const prev = row.previousElementSibling;
-  posEl.dataset.overlayReturnRow = JSON.stringify(Object.fromEntries([...row.attributes].filter(x => _shellAttrOk(x.name)).map(x => [x.name, x.value])));
+  const attrs = Object.fromEntries([...row.attributes].filter(x => _shellAttrOk(x.name)).map(x => [x.name, x.value]));
+  if (attrs.class != null) attrs.class = attrs.class.split(/\s+/).filter(c => c && !_isTransientCls(c)).join(' ');
+  posEl.dataset.overlayReturnRow = JSON.stringify(attrs);
+  posEl.dataset.overlayReturnSeq = String(_foldSeq = Math.max(Date.now(), _foldSeq + 1));
   posEl.dataset.overlayReturnParent = _ensureId(row.parentElement);
   posEl.dataset.overlayReturnAfter = prev ? _ensureId(prev) : '';
   row.remove();
@@ -580,7 +586,14 @@ export function exitFloat(posEl) {
       if (ref) target.insertBefore(node, ref);
       else target.appendChild(node);
     }
-    if (node !== posEl) node.appendChild(posEl);
+    if (node !== posEl) {
+      node.appendChild(posEl);
+      /* 3회차 ② — 나와 같은 «부모·앞 형제»를 기억한 채 나보다 나중에 접힌 떠 있는 블럭은 원래 내 행 «뒤»였다 → 그 기준을 되살린 내 행으로(끄는 순서와 무관하게 원래 차례) */
+      const seq = +posEl.dataset.overlayReturnSeq || 0;
+      if (exactRestore) document.querySelectorAll('[data-overlay-return-row]').forEach(f => {
+        if (f !== posEl && f.dataset.overlayReturnParent === parentId && (f.dataset.overlayReturnAfter || '') === (afterId || '') && (+f.dataset.overlayReturnSeq || 0) > seq) f.dataset.overlayReturnAfter = node.id;
+      });
+    }
   }
 
   /* ★t13D-06 — 돌아간 곳이 자유배치 프레임이면 «자유 자식»(좌표로 산다)으로 남긴다: 흐름으로 풀면 그 프레임 안에서 맨 위로 겹쳐 쌓인다.
@@ -598,6 +611,7 @@ export function exitFloat(posEl) {
   delete posEl.dataset.overlayReturnParent;
   delete posEl.dataset.overlayReturnAfter;
   delete posEl.dataset.overlayReturnRow;
+  delete posEl.dataset.overlayReturnSeq;
   _selHostsOf(posEl).forEach(h => { delete h.dataset.selVariant; });
   if (!_unfreezeWidth(posEl)) _unfreezeMargins(posEl);
   /* ★모서리 리사이즈가 «섹션 폭 밖까지» 키우려고 풀어 둔 maxWidth 를 되돌린다

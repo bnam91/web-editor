@@ -1055,6 +1055,9 @@ function applyProjectData(data) {
     canvasEl.innerHTML = sanitizeCanvasHtml(page.canvas || '');
     stripLoadedRuntimeState(canvasEl);
     rebindAll();
+    /* ★225행 — 옛 판이 남긴 «떠 있는 블럭이 돌아갈 자리»인 빈 행만 접는다(새 판 enterFloat 과 같은 꼴 · 아무도 안 가리키는 빈 행 = 손 0 · 멱등).
+       «프로젝트 열기»(applyProjectData = 파일·탭·가지·커밋 열기)에서만 — rebindAll 의 다른 손님(⌘Z 복원·협업 수신·페이지 전환·컴포넌트 넣기·Figma 가져오기)은 받은 DOM 그대로(리뷰 F4·3회차 ③). */
+    canvasEl.querySelectorAll('[data-overlay-block="true"][data-overlay-return-parent]').forEach(foldEmptyReturnRow);
     initLazySections();       // 멱등 — 최초 1회만 IntersectionObserver 생성
     refreshLazyObservation(); // innerHTML 교체 후 새 section-block 관찰 등록
     applyPageSettings();
@@ -1445,9 +1448,6 @@ function rebindAll(opts = {}) {
   // clearHistory가 실행돼 로컬 커맨드 undo 이력이 통째로 사라진다(len 12→1 재현). 협업 수신은
   // undo/redo 복원과 «다른 이유»로 스택을 보존해야 하므로 별도 플래그로 가드(_historyPaused 오버로드 회피).
   if (!window._historyPaused && !opts.preserveHistory) window.clearHistory?.();
-  /* ★225행 — 옛 판이 남긴 «떠 있는 블럭이 돌아갈 자리»인 빈 행만 접는다(새 판 enterFloat 과 같은 꼴 · 아무도 안 가리키는 빈 행 = 손 0 · 멱등).
-     «새로 연 판»에서만(위 clearHistory 와 같은 조건) — ⌘Z 복원·협업 수신(preserveHistory)은 받은 DOM 그대로(되울림·갈림 0 · 리뷰 F4). */
-  if (!window._historyPaused && !opts.preserveHistory) canvasEl.querySelectorAll('[data-overlay-block="true"][data-overlay-return-parent]').forEach(foldEmptyReturnRow);
   // undo/redo 복원 후 색상 조정 SVG 필터 재적용
   // (data-adj-* 속성은 HTML에 포함되어 복원되지만 SVG 필터 매트릭스는 별도 DOM이므로 재동기화 필요)
   // ★대상 술어는 image-color-adjust.js 의 ADJ_DIRTY_SEL 하나만 쓴다(에셋 img + 카드 배경이미지 div).
