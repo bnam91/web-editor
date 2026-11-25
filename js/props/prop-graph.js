@@ -1390,7 +1390,7 @@ window.grbPieDropSlicePanel = dropPieSlicePanel;   // 1013t1C4 고침 2 — 조�
 function _revealGraphLabelRows() {
   const rows = ['grb-label-slider', 'grb-xlabel-color'].map(id => document.getElementById(id)?.closest('.prop-row')).filter(Boolean);
   if (!rows.length) return;
-  rows[0].scrollIntoView({ block: 'nearest' });
+  rows[rows.length - 1].scrollIntoView({ block: 'nearest' }); rows[0].scrollIntoView({ block: 'nearest' });   // 두 줄 다 — 첫 줄만 데려가면 둘째 줄은 패널 길이에 따라 화면 밖(234 Position 절이 패널을 늘려 R3 가 맞음)
   const fill = getComputedStyle(document.documentElement).getPropertyValue('--sel-color-fill').trim() || 'rgba(74, 158, 255, 0.12)';
   rows.forEach(r => r.animate?.([{ backgroundColor: 'transparent' }, { backgroundColor: fill, offset: 0.4 }, { backgroundColor: fill, offset: 0.7 }, { backgroundColor: 'transparent' }], { duration: 700, iterations: 3, easing: 'ease-in-out' }));
 }

@@ -266,6 +266,8 @@ function showLabelGroupProperties(block, selectedItem) {
   });
 
   _wireLabelUserPresets(block, selectedItem, styleSelect);
+  wireFloatToggle({ block, buttonId: 'lg-float-toggle', rerender: () => { showLabelGroupProperties(block, null); window.showHandlesFor?.(block); } });   // 234 IAL — ⛔아래 «항목 없음 return» 앞(블럭 전체 패널에서도 단추가 산다)
+  wireFloatPosition({ block, xId: 'lg-x-number', yId: 'lg-y-number' });
 
   if (!selectedItem) return;
 
@@ -348,8 +350,6 @@ function showLabelGroupProperties(block, selectedItem) {
     yNum?.addEventListener('input', () => { block.style.top  = (parseInt(yNum.value) || 0) + 'px'; });
     yNum?.addEventListener('change', () => window.pushHistory?.());
   }
-  wireFloatToggle({ block, buttonId: 'lg-float-toggle', rerender: () => { showLabelGroupProperties(block, null); window.showHandlesFor?.(block); } });   // 234 IAL
-  wireFloatPosition({ block, xId: 'lg-x-number', yId: 'lg-y-number' });
 }
 
 /* ── t3-01 내 프리셋: 등록·덮어쓰기·이름 변경·삭제 ─────────────────────────
