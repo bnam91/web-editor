@@ -52,11 +52,12 @@ test('R2 글자만 고침 — text 가 DOM 글로 · 서식이 있으면 textHtm
   assert.deepStrictEqual(m, { ...normalize(M1), cols: m.cols });
 });
 
-test('R3 거절 — px 열 · 표식 없는 글 · 그림 블럭 · 칸 안 프레임 · 꼴 바꾼 줄 · 이상한 행', () => {
+test('R3 거절 — px 열 · 표식 없는 글 · 그림 블럭 · 칸 안 프레임 · 꼴 바꾼 줄 · 이상한 행 · 꾸밈 바꾼 칸', () => {
   const h = hostOf(planFromLegacy(gm(M1), DS1, {}).plan);
   h.cols = ['200px', '2fr']; h.rows = ['auto', 'min-content'];
   h.cells[0].kids.push({ kind: 'text', css: '', html: 'x', text: 'x' }, { kind: 'other', name: 'image-block' }, { kind: 'frame' });
   h.cells[1].kids[0].css = 'font-size:99px';
+  Object.assign(h.cells[2], { cellCss: '["#000"]', gfCellCss: '["#123456"]' });   // 변환 뒤 칸 배경을 바꿈 — gfCell 이 낡았다
   const why = planFromHost(h).why.join(' | ');
-  for (const w of ['px 열', '행 높이', '표식 없는 글', 'image-block', '칸 안 프레임', '꼴을 바꾼 줄']) assert.ok(why.includes(w), `${w} — ${why}`);
+  for (const w of ['px 열', '행 높이', '표식 없는 글', 'image-block', '칸 안 프레임', '꼴을 바꾼 줄', '꾸밈을 바꾼 칸']) assert.ok(why.includes(w), `${w} — ${why}`);
 });
