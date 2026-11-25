@@ -79,6 +79,9 @@ export const CMP_ROW_KEEP = {
   imgX:     _cmpNumIn(0, 100),     // background-position x (%) · 기본 50
   imgY:     _cmpNumIn(0, 100),     // background-position y (%) · 기본 50
   imgScale: _cmpNumIn(100, 400),   // 확대(%) · 기본 100 (= imgFit 그대로)
+  /* QA 261125 M⑴(지디 (나) · 새 키 하나 예외) — 그림 칸 «아래 글»을 그린다는 표식. M5 «그림 아래 글 쓰기»(띠 고치기)만 쓴다.
+     없으면 그림 칸의 row.text 는 «안 그림»일 뿐 그대로 남는다(옛 문서에서 그림 칸으로 바꾸며 남은 글이 산출물로 새지 않게). */
+  cap:      v => (v === 1 || v === true || v === '1') ? 1 : '',
   /* ★1012t1D4 — 셀 이미지 블러(Redact) 강도 0..100 정수(C1 공용 normalizeRedact 그대로 · 0 = 끔 = 키 없음). */
   redact:   v => { const n = normalizeRedact(v); return n > 0 ? n : ''; },
   /* ★1012t1D4 — 셀 이미지 색보정(카드 card.adj 와 ★이름·꼴 그대로 · 7키 -1..1 클램프). 객체가 아니면 무효 · 전부 0 = 키 없음. */
@@ -136,7 +139,7 @@ function normalizeRow(r) {
                imgSrc: r.imgSrc != null ? String(r.imgSrc) : '',
                imgFit: r.imgFit === 'contain' ? 'contain' : 'cover' };
       // ★D3 위치/확대 — 있으면 명부(CMP_ROW_KEEP)의 범위로 클램프, 수가 아니면 키를 걷는다(없으면 키 없음 그대로).
-      for (const k of ['imgX', 'imgY', 'imgScale', 'redact', 'adj']) {   // ★D4 redact/adj 도 같은 명부로(0·기본값 = 키 없음)
+      for (const k of ['imgX', 'imgY', 'imgScale', 'redact', 'adj', 'cap']) {   // ★D4 redact/adj 도 같은 명부로(0·기본값 = 키 없음)
         if (out[k] === undefined) continue;
         const v = (out[k] === null || out[k] === '') ? null : CMP_ROW_KEEP[k](out[k]);
         if (v === null || v === '') delete out[k]; else out[k] = v;
@@ -505,7 +508,7 @@ function renderComparison(block, _lnNeed = null) {
         /* M5 — 그림 위 + 글 아래: 글(row.text)이 있거나 «아래 글 쓰기»로 연 칸만 아래 띠를 둔다. 그림은 content-box 로 띠 위만 채운다.
            글이 없으면 띠·clip 0 = 옛 저장본 바이트 그대로. shortcut: 블러(::after)·색보정(filter)은 칸 통째라 띠에도 걸린다 — 띠까지 빼려면 그림을 자식 층으로. */
         const capTxt = row.text != null ? String(row.text) : '';
-        if (capTxt.trim() !== '' || block._cmpCapOpen === _cmpK(idx, ri)) {
+        if ((row.cap === 1 && capTxt.trim() !== '') || block._cmpCapOpen === _cmpK(idx, ri)) {   // M⑴ — cap 없는 글(옛 문서 남은 글)은 안 그림
           const capH = cmpImgCapH(rFont);
           r.style.cssText += `position:relative;padding-bottom:${capH}px;background-origin:content-box;background-clip:content-box;`;
           const t = document.createElement('div');
@@ -728,6 +731,7 @@ function _editableRow(el, block, colIdx, rowIdx) {
            ⛔행은 ★면적을 잃지 않는다 — r 의 `height:${effRowH}px` 가 늘 박혀 있다(캡션 모드에서도).
            ★1017t1c2 — ★el.textContent 대신 ★mdlReadText(el) — Enter 줄바꿈이 \n 으로 산다(모달 한 벌). */
         row.text = mdlReadText(el);
+        if (el.classList.contains('cmp-img-txt')) { if (row.text.trim() !== '') row.cap = 1; else delete row.cap; }   // M⑴ — 키를 쓰는 자리는 여기 하나
       }
       setComparisonCols(block, cols);
     }

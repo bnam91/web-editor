@@ -3,11 +3,13 @@
  * 띠 더블클릭 = 글 고치기(그림 무변) · 패널 Special «Cell» = 고른 칸 그림 넣기/빼기(우클릭 «이미지 칸으로/텍스트 칸으로»와 같은 길).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/cmp-unify-m5-cellimg.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
-const { setup, pickCell, clickCell, cols, cellSel } = require('./_cmpu-harness.js');
+const { setup, COLS, pickCell, clickCell, cols, cellSel } = require('./_cmpu-harness.js');
+// QA 261125 M⑴ — 아래 글은 row.cap 1 인 칸만 그린다(키 없는 글 = 옛 문서 남은 글 · cmp-unify-m5-capkey) ⇒ E1·E2 는 «아래 글을 쓴» 칸 픽스처
+const CAPPED = JSON.parse(JSON.stringify(COLS)); CAPPED[1].rows[0].cap = 1;
 const { waitStableRect } = require('./_root-harness.js');
 
 test('E1 글 있는 그림 칸 = 그림 위 + 글 아래 띠 · 글 없는 그림 칸 = 옛 그림(띠·clip 0)', async ({ page }) => {
-  const errs = await setup(page);
+  const errs = await setup(page, { cols: CAPPED });
   const g = await page.evaluate((s) => { const c = document.querySelector(s); const t = c.querySelector('.cmp-img-txt'); const cs = getComputedStyle(c);
     return { txt: t && t.textContent, bg: cs.backgroundImage.startsWith('url('), clip: cs.backgroundClip, tBelow: t ? t.getBoundingClientRect().top >= c.getBoundingClientRect().top + c.getBoundingClientRect().height / 2 : null }; }, cellSel(1, 0));
   expect(g).toEqual({ txt: 'b0', bg: true, clip: 'content-box', tBelow: true });
@@ -19,7 +21,7 @@ test('E1 글 있는 그림 칸 = 그림 위 + 글 아래 띠 · 글 없는 그�
 });
 
 test('E2 띠 더블클릭 = 그림 아래 글 고치기 · 그림(imgSrc) 그대로', async ({ page }) => {
-  const errs = await setup(page);
+  const errs = await setup(page, { cols: CAPPED });
   await pickCell(page, 0, 0);
   const t = await waitStableRect(page, `${cellSel(1, 0)} .cmp-img-txt`);
   await page.mouse.dblclick(t.cx, t.cy);

@@ -1326,7 +1326,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
           if (rType === 'image') {
             const src = isObj ? (r.imgSrc || '') : '';
             // 0914 cmp-unify M5 — 그림 위 + 글 아래: 글이 있으면 아래 띠(에디터 comparison-block.js cmpImgCapH 와 같은 식) · 없으면 옛 명령 그대로
-            const capH = rText.trim() ? Math.round(rFont * 1.5) + 12 : 0;
+            const capH = (isObj && r.cap === 1 && rText.trim()) ? Math.round(rFont * 1.5) + 12 : 0;   // QA 261125 M⑴ — cap 없는 글(옛 문서 남은 글) = 옛 명령
             const imgH = effRowH - capH;
             const rRedact = isObj ? r.redact : null;   // ★1012t1D4 셀 블러 — 에디터가 원본 대신 덮개 색만 싣는다
             if (rRedact) {
