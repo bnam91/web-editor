@@ -196,7 +196,7 @@ export function showComparisonProperties(block) {
       ${colParts.map(x => x.content).join('')}`),
       // 띄우기 토글 = Position 절 머리 손잡이(안 띄웠으면 머리만 남는다) · 공용 X/Y 줄 라벨은 U0b 가 「X / Y」로 고쳤다(걷기 불필요)
       sec('position', window.floatPositionRowHTML?.({ prefix: 'cmp', posEl: block }) || '', {
-        headTools: window.overlayToggleBtnHTML?.({ id: 'cmp-float-toggle', active: floating, title: '오토레이아웃에서 빼서 섹션 위에 절대위치로 띄웁니다(Figma의 Ignore Auto Layout과 같은 개념). 다시 누르면 원래 있던 자리로 돌아갑니다.' }) || '',
+        headTools: window.overlayToggleBtnHTML?.({ id: 'cmp-float-toggle', active: floating })   /* 툴팁 = 공용 IAL_TITLE(_helpers.js · 제 글 걷음 · 탑 IAL 표 233·234 곁 · 미카사 휴먼QA 01·12) */ || '',
       }),
       /* ★표준 Layout L3·L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 cmp-ovl/rowh/rowgap/padx/pady 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
          겹침·행 높이 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 행 간격 = Gap 슬롯 · 패딩 = 축마다 제 상한(좌우 160 · 상하 80) */
