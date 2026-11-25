@@ -1,7 +1,8 @@
 /* ── InfoCard 블록 프로퍼티 패널 — countup(정적 빅넘버)/price/review 3변형 ── */
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML } from './_helpers.js';
+import { blockHeaderHTML, overlayToggleBtnHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 
 const _VARIANTS = [
@@ -61,10 +62,13 @@ export function showInfoCardProperties(block) {
       <div class="prop-row"><span class="prop-label">강조색</span>${colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })}</div>
       <div class="prop-row"><span class="prop-label">본문색</span>${colorFieldHTML({ idPrefix: 'ifc-text', hex: text, alpha: parseAlphaFromColor(text) })}</div>
       <div class="prop-row"><span class="prop-label">보조색</span>${colorFieldHTML({ idPrefix: 'ifc-sub', hex: sub, alpha: parseAlphaFromColor(sub) })}</div>`),
+      sec('position', floatPositionRowHTML({ prefix: 'ifc', posEl: posElOf(block) }), { headTools: overlayToggleBtnHTML({ id: 'ifc-float-toggle', active: isFloat(posElOf(block)) }) }),   // 234 IAL — 표준 Position 절 머리(공용 IAL_TITLE)
     ],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
+  wireFloatToggle({ block: block, buttonId: 'ifc-float-toggle', rerender: () => { showInfoCardProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block: block, xId: 'ifc-x-number', yId: 'ifc-y-number' });
 
   propPanel.querySelectorAll('[data-variant]').forEach(btn => btn.addEventListener('click', () => {
     window.updateInfoCardBlock?.(block.id, { variant: btn.dataset.variant });

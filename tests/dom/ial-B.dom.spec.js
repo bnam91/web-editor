@@ -6,7 +6,10 @@
  *   I7 토글 = ⌘Z 한 걸음(되돌리면 원래 부모 · 떠 있지 않음)
  *   X1 내보내기 자리 — PNG(내보낸 그림의 블럭 상자 = 캔버스 상자) · HTML(absolute + left/top = offsetX/Y) · Figma JSON(노드 floating · x/y = offsetX/Y)
  *      qa 는 내보내기 제외 블럭(prop-qa 안내문 · 그 꼴 그대로 «안 실림»을 잰다)
- * 빨강 기대: refs/tp-srv/ial 885677bf2 = 패널에 IAL 단추 없음 → 블럭마다 I1·I5·I7·X1 전제에서 빨강. */
+ * 빨강 기대: refs/tp-srv/ial 885677bf2 = 패널에 IAL 단추 없음 → 블럭마다 I1·I5·I7·X1 전제에서 빨강.
+ * 고친 판(이 가지 고침 커밋) 빨강 기대 = 공용 물음 셋(그 블럭 멈춤 · 패널 단추는 tp/0913-ial-B-hold 에 보류):
+ *   joker I1(exitFloat 가 offsetX/Y "0" 을 지움 = 저장 바이트 바뀜) · J1(enterFloat 이 흐름 translate 를 안 걷어 +40/+20 두 번 밀림) — 바탕엔 단추가 없어 전제 빨강
+ *   qa X1(export-figma-json 떠 있는 갈래가 _TRAVERSE_SKIP qa-block 을 안 봄 = 떠 있는 QA 가 Figma 에 실림) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
@@ -35,8 +38,12 @@ async function setup(page, B) {
     window.deselectAll(); sec.scrollIntoView({ block: 'start' });
   }, B);
   await page.waitForFunction(() => document.getElementById('iB')?.offsetHeight > 0);
+  await zoomSettled(page);
   return errs;
 }
+/* 배율 전이(#canvas-scaler transition 0.15s)가 끝날 때까지 — 도중이면 enterFloat 의 _zoom()(목표 배율)과 rect(전이 중 배율)가 갈려 y 가 몇 px 어긋난다(실측 3~7) */
+const zoomSettled = (page) => page.waitForFunction(() => { const s = document.getElementById('iS'); if (!s) return false;
+  return Math.abs(s.getBoundingClientRect().width / s.offsetWidth - (window.currentZoom || 40) / 100) < 0.0005; });
 /* 섹션 기준 자리·크기(모델 px — 배율 무관) */
 const geo = (page) => page.evaluate(() => { const sec = document.getElementById('iS'), g = document.getElementById('iB');
   const s = sec.getBoundingClientRect(), b = g.getBoundingClientRect(), k = s.width / sec.offsetWidth;
@@ -45,10 +52,13 @@ const geo = (page) => page.evaluate(() => { const sec = document.getElementById(
 /* 저장 바이트 = 블럭 style 속성 + dataset(선택 표식 selVariant 는 고름 상태라 뺌) */
 const bytes = (page) => page.evaluate(() => { const g = document.getElementById('iB'); const d = { ...g.dataset }; delete d.selVariant;
   return JSON.stringify({ style: g.getAttribute('style') || '', d }); });
+/* 진짜 마우스로 블럭 클릭 — 첫 클릭이 섹션 고름에 먹히는 판이 있어(실측 9 중 3) 단추가 뜰 때까지 다시 누른다(최대 3번 · 바탕 판은 끝내 안 뜸 = 빨강 그대로) */
 async function openPanel(page, B) {
-  const [x, y] = await page.evaluate(() => { const r = document.getElementById('iB').getBoundingClientRect(); return [r.left + Math.min(6, r.width / 2), r.top + Math.min(6, r.height / 2)]; });
-  await page.mouse.click(x, y);
-  await page.waitForFunction((id) => !!document.getElementById(id), B.btn, { timeout: 3000 }).catch(() => {});
+  for (let i = 0; i < 3; i++) {
+    const [x, y] = await page.evaluate(() => { const r = document.getElementById('iB').getBoundingClientRect(); return [r.left + Math.min(6, r.width / 2), r.top + Math.min(6, r.height / 2)]; });
+    await page.mouse.click(x, y);
+    if (await page.waitForFunction((id) => !!document.getElementById(id), B.btn, { timeout: 1500 }).then(() => true, () => false)) return;
+  }
 }
 const toggle = async (page, B, want) => {
   await page.click('#' + B.btn, { timeout: 3000 });
@@ -88,6 +98,7 @@ for (const B of BLOCKS) {
       await page.evaluate((d) => window.applyProjectData(d), JSON.parse(snap));
       await page.waitForFunction(() => document.getElementById('iB')?.offsetHeight > 0);
       await page.evaluate(() => document.getElementById('iS').scrollIntoView({ block: 'start' }));
+      await zoomSettled(page);
       const g1 = await geo(page);
       expect({ float: g1.float, x: g1.x, y: g1.y }, '★I5').toEqual({ float: true, x: g0.x, y: g0.y });
       expect(errs, errs.join(' | ')).toEqual([]);
@@ -155,3 +166,21 @@ for (const B of BLOCKS) {
     });
   });
 }
+
+/* J1 조커 — 흐름에서도 X/Y 를 translate 로 쥔다(block-factory makeJokerBlock · prop-joker applyX). 공용 enterFloat 은 rect(translate 포함)로 left/top 을 굳히고 transform 을 안 걷는다 → 두 번 밀리나 · exitFloat 은 offsetX/Y 를 지운다 → transform 과 갈리나 */
+test('J1 joker translate(40,20) — 띄워도 자리 그대로 · 끄면 바이트 처음 그대로', async ({ page }) => {
+  const B = { ...BLOCKS.find((b) => b.name === 'joker'), opts: { width: 300, height: 120, x: 40, y: 20 } };
+  const errs = await setup(page, B);
+  await openPanel(page, B);
+  const g0 = await geo(page), b0 = await bytes(page);
+  expect(JSON.parse(b0).style, '[전제] 흐름 translate').toContain('translate(40px, 20px)');
+  await toggle(page, B, true);
+  const g1 = await geo(page);
+  expect(g1.float, '[전제] 떠 있음').toBe(true);
+  expect(near(g1.x, g0.x) && near(g1.y, g0.y), `★J1 자리 ${JSON.stringify([g0.x, g0.y])} → ${JSON.stringify([g1.x, g1.y])}`).toBe(true);
+  await toggle(page, B, false);
+  const g2 = await geo(page);
+  expect(near(g2.x, g0.x) && near(g2.y, g0.y), `★J1 되돌린 자리 ${JSON.stringify([g0.x, g0.y])} → ${JSON.stringify([g2.x, g2.y])}`).toBe(true);
+  expect(await bytes(page), '★J1 되돌린 style·dataset').toBe(b0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

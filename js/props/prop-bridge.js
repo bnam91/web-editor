@@ -1,6 +1,7 @@
 import { propPanel, state } from '../globals.js';
-import { blockHeaderHTML } from './_helpers.js';
+import { blockHeaderHTML, overlayToggleBtnHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 
@@ -84,9 +85,12 @@ export function showBridgeProperties(block) {
         <input type="range" class="prop-slider" id="brg-a-slider" min="-200" max="100" step="1" value="${arc}">
         <input type="number" class="prop-number" id="brg-a-number" min="-200" max="100" value="${arc}">
       </div>`), { title: 'Tail' }),
+      sec('position', floatPositionRowHTML({ prefix: 'brg', posEl: posElOf(block) }), { headTools: overlayToggleBtnHTML({ id: 'brg-float-toggle', active: isFloat(posElOf(block)) }) }),   // 234 IAL — 표준 Position 절 머리(공용 IAL_TITLE)
     ],
   });
 
+  wireFloatToggle({ block, buttonId: 'brg-float-toggle', rerender: () => { showBridgeProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block, xId: 'brg-x-number', yId: 'brg-y-number' });
   // 색상
   wireColorField('brg', {
     initialAlpha: alpha,

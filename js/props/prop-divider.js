@@ -1,6 +1,7 @@
 import { propPanel, state } from '../globals.js';
-import { blockHeaderHTML } from './_helpers.js';
+import { blockHeaderHTML, overlayToggleBtnHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { panelRenderedPx } from './_panel-rendered.js';
 
@@ -83,10 +84,13 @@ export function showDividerProperties(block) {
         <input type="range" class="prop-slider" id="dvd-padx-slider" min="0" max="2000" step="4" value="${padH}">
         <input type="number" class="prop-number" id="dvd-padx-number" min="0" max="2000" value="${padH}">
       </div>`),
+      sec('position', floatPositionRowHTML({ prefix: 'dvd', posEl: posElOf(block) }), { headTools: overlayToggleBtnHTML({ id: 'dvd-float-toggle', active: isFloat(posElOf(block)) }) }),   // 234 IAL — 표준 Position 절 머리(공용 IAL_TITLE)
     ],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
+  wireFloatToggle({ block: block, buttonId: 'dvd-float-toggle', rerender: () => { showDividerProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block: block, xId: 'dvd-x-number', yId: 'dvd-y-number' });
 
   // 방향 토글
   propPanel.querySelector('#dvd-dir-group').addEventListener('click', e => {

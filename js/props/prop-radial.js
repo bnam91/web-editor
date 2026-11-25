@@ -11,8 +11,9 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-pic
 import { strokeSectionHTML, wireStrokeSection, STROKE_STYLES_SVG, STROKE_POP_WHY } from './_stroke-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { readLook, writeLook } from '../stroke-look.js';
-import { blockHeaderHTML, escHtml as _esc, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml as _esc, checkHTML, overlayToggleBtnHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import {
   radialStateOf, radialSetCount, RADIAL_LIMITS, RADIAL_DEFAULTS, RADIAL_ARC_PRESET, RADIAL_LOOK_KEYS,
   radialNormDeg, radialAutoDegs, radialItemIsManual, radialResetPlacement,
@@ -294,10 +295,13 @@ export function showRadialProperties(block, idx) {
       ${_typeRow('위치', 'rdl-label', _LABEL_OPTS, st.labelPos)}
       ${st.labelPos === 'none' || st.labelPos === 'inside' ? '' : _numRow('rdl-labelgap-number', '간격', st.labelGap, L.labelGap)}
       ${st.labelPos === 'outside' ? _numRow('rdl-labelwidth-number', '최대 폭', st.labelWidth, L.labelWidth) : ''}`, { title: 'Label' }),
+      sec('position', floatPositionRowHTML({ prefix: 'rdl', posEl: posElOf(block) }), { headTools: overlayToggleBtnHTML({ id: 'rdl-float-toggle', active: isFloat(posElOf(block)) }) }),   // 234 IAL — 표준 Position 절 머리(공용 IAL_TITLE)
     ],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
+  wireFloatToggle({ block: block, buttonId: 'rdl-float-toggle', rerender: () => { showRadialProperties(block, block._rdlSel ?? -1); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block: block, xId: 'rdl-x-number', yId: 'rdl-y-number' });
 
   const $ = (id) => document.getElementById(id);
   const rerender = () => window.renderRadialBlock?.(block);
