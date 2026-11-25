@@ -28,6 +28,8 @@ function normalize(m, ds) {
     merges: JSON.parse(ds.merges || '[]'),
   };
 }
+/* getGridModel 꼴 — 행 0 칸 = { lines: cols[c].lines, ...cells[0][c] }(grid-block.js getGridModel 과 같은 합침). */
+const gm = (m) => ({ cols: m.cols, rows: m.rows, cells: [m.cols.map((c, i) => ({ lines: c.lines || [], ...((m.cells[0] || [])[i] || {}) })), ...m.cells.slice(1)] });
 const txt = (type, text, extra) => ({ type, text, ...extra });
 const M1 = {
   cols: [
@@ -40,7 +42,7 @@ const M1 = {
 const DS1 = { gap: '16', rowGap: '10', merges: '[]', valign: 'top' };
 
 test('F1 데이터 왕복 — 열 기본값 펼침 · marginTop · 칸 꾸밈 · track', () => {
-  const p = planFromLegacy(M1, DS1, {});
+  const p = planFromLegacy(gm(M1), DS1, {});
   assert.deepStrictEqual(p.why, []);
   assert.deepStrictEqual(foldPlan(p.plan), normalize(M1, DS1));
   assert.deepStrictEqual([p.plan.cols, p.plan.rows, p.plan.colGap, p.plan.rowGap], [['1fr', '2fr'], ['auto', '120px'], 16, 10]);
@@ -48,14 +50,14 @@ test('F1 데이터 왕복 — 열 기본값 펼침 · marginTop · 칸 꾸밈 ·
 
 test('F2 병합 — span 이 계획 칸에 실린다 · 가려진 칸은 칸 없음 · 왕복', () => {
   const ds = { ...DS1, merges: JSON.stringify([{ r: 0, c: 0, rs: 2, cs: 1 }]) };
-  const p = planFromLegacy(M1, ds, {});
+  const p = planFromLegacy(gm(M1), ds, {});
   assert.deepStrictEqual(p.why, []);
   assert.deepStrictEqual(p.plan.cells.map((k) => [k.r, k.c, k.rs, k.cs]), [[0, 0, 2, 1], [0, 1, 1, 1], [1, 1, 1, 1]]);
   assert.deepStrictEqual(foldPlan(p.plan).merges, [{ r: 0, c: 0, rs: 2, cs: 1 }]);
 });
 
 test('F3 cellPadY — 행 px track 에 2배를 더한다(옛 gridTrackMin 한 식)', () => {
-  const p = planFromLegacy(M1, { ...DS1, cellPadY: '5' }, {});
+  const p = planFromLegacy(gm(M1), { ...DS1, cellPadY: '5' }, {});
   assert.deepStrictEqual(p.plan.rows, ['auto', '130px']);
   assert.strictEqual(foldPlan(p.plan).rows[1].height, 120);
 });
@@ -63,6 +65,6 @@ test('F3 cellPadY — 행 px track 에 2배를 더한다(옛 gridTrackMin 한 �
 test('F4 거절 — 이유 목록(조용한 근사 0)', () => {
   const bad = JSON.parse(JSON.stringify(M1));
   bad.cols[0].lines.push({ type: 'graph', items: [] }, { type: 'duo', cols: [] }, { type: 'divider' }, { type: 'image', imgSrc: 'x' }, txt('body', '배지', { bg: '#000000' }));
-  const why = planFromLegacy(bad, { ...DS1, rowGap: '-10', colRuleOn: '[true]', blockOutline: '{}' }, { childCount: 2 }).why.join(' | ');
+  const why = planFromLegacy(gm(bad), { ...DS1, rowGap: '-10', colRuleOn: '[true]', blockOutline: '{}' }, { childCount: 2 }).why.join(' | ');
   for (const w of ['막대 그래프', '나란히 두 칸', '구분선', '이미지', '배지', '음수 간격', '칸 사이 줄', '외곽선', '그리드 밑 블럭']) assert.ok(why.includes(w), `${w} — ${why}`);
 });
