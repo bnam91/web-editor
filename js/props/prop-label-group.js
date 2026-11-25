@@ -8,7 +8,7 @@ import {
   resolveLabelPreset, readLabelStyle, applyLabelStyleToItem, applyLabelStyleToBlock,
 } from '../label-presets.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
-import { readCorners, writeCorners, cornersCss } from '../corner-radii.js';   // 모서리 따로(7-3)
+import { readCorners, writeCorners, writeStyleCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
 import { layoutSizeRowHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
 
 /** 단일 label-item에 스타일 프리셋 적용 — 기본 4종 또는 'user:<id>'(t3-01 내 프리셋) */
@@ -248,7 +248,7 @@ function showLabelGroupProperties(block, selectedItem) {
 
   // 모서리
   if (selectedItem) wireAppearanceSection({ radius: { numberId: 'lg-item-radius-number', max: 50, apply: (v) => { selectedItem.style.borderRadius = v + 'px'; selectedItem.dataset.radius = v; },
-    corners: { read: () => readCorners(selectedItem.dataset, 'radius', selectedItem.dataset.radius), apply: (a) => { writeCorners(selectedItem.dataset, 'radius', a); selectedItem.style.borderRadius = cornersCss(a, parseInt(selectedItem.dataset.radius) || 0); } }, commit: () => window.pushHistory?.() } });   // 표준 Appearance A3(슬라이더 걷음 · 모양 변수에 묶이면 칸 없음 = 무동작)   // 모서리 따로(7-3) — 고른 태그
+    corners: { read: () => readCorners(selectedItem.dataset, 'radius', selectedItem.dataset.radius), apply: (a) => { writeCorners(selectedItem.dataset, 'radius', a); writeStyleCorners(selectedItem, a, parseInt(selectedItem.dataset.radius) || 0); } }, commit: () => window.pushHistory?.() } });   // 표준 Appearance A3(슬라이더 걷음 · 모양 변수에 묶이면 칸 없음 = 무동작)   // 모서리 따로(7-3) — 고른 태그
 
   // B1 — 모양 변수 끊기·바꾸기·연결 (변수 값은 좌측 Design System 에서 고친다)
   const _rebind = (name) => {

@@ -9,7 +9,7 @@ import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLE
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss } from './_fill-section.js';
 import { hasSides, readSides, writeSides, cssSideWidths, sidesMixed } from '../stroke-look.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A1 · 첫 소비자)
-import { readCorners, writeCorners, cornersCss } from '../corner-radii.js';   // 모서리 따로(7-3)
+import { readCorners, writeCorners, writeStyleCorners } from '../corner-radii.js';   // 모서리 따로(7-3)
 import { bindSlider, alignBtn, blockHeaderHTML, overlayToggleBtnHTML, wireRotRow, checkHTML, wireCheck } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
 import { applyFrameTransform, frameAlignOffset, framePadding, applyFrameHAlignToChild } from '../frame-geometry.js';
@@ -973,7 +973,7 @@ function _renderAutoPanel(ss) {
 
   // 코너
   wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: 80, apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; },
-      corners: { read: () => readCorners(ss.dataset, 'radius', ss.dataset.radius), apply: (a) => { writeCorners(ss.dataset, 'radius', a); ss.style.borderRadius = cornersCss(a, parseInt(ss.dataset.radius) || 0); } } },
+      corners: { read: () => readCorners(ss.dataset, 'radius', ss.dataset.radius), apply: (a) => { writeCorners(ss.dataset, 'radius', a); writeStyleCorners(ss, a, parseInt(ss.dataset.radius) || 0); } } },   // style = 넷 다를 때만 네 값(인라인 없던 프레임에 새로 안 씀)
     op: { numberId: 'ss-opacity', apply: (v) => window.setBlockOpacity?.(ss, v) } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
 
   // 높이

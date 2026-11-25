@@ -57,7 +57,10 @@ for (const [name, make, numId, prefix, store, figma] of SITES) {
     /* K0 ① 켰다 바로 끄면 문서 바이트 그대로 */
     const s0 = await page.evaluate(() => window.serializeProject());
     await btn.evaluate((b) => b.click()); await btn.evaluate((b) => b.click());
-    expect(await page.evaluate(() => window.serializeProject()) === s0, 'K0 ★켬→끔 = serializeProject 바이트 그대로').toBe(true);
+    const s0b = await page.evaluate(() => window.serializeProject());
+    if (s0b !== s0) { let i = 0; while (i < s0.length && s0[i] === s0b[i]) i++;
+      require('fs').appendFileSync(process.env.CR_OUT || '/tmp/corners-k0.txt', `[${name}] K0 diff @${i} 옛 «${s0.slice(Math.max(0, i - 80), i + 120)}» 새 «${s0b.slice(Math.max(0, i - 80), i + 120)}»\n`); }
+    expect(s0b === s0, 'K0 ★켬→끔 = serializeProject 바이트 그대로').toBe(true);
     /* K1 켬 → 네 칸 */
     const svg0 = (await blockOf(page)).svg;
     await btn.evaluate((b) => b.click());

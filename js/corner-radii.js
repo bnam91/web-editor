@@ -36,7 +36,7 @@ export function writeCornersMany(list, key, arr, styleToo = false) {
     const one = _num(e.dataset[key]) ?? 0, cur = readCorners(e.dataset, key, one) || [one, one, one, one];
     const nx = arr ? arr.map((v, k) => (v == null ? cur[k] : v)) : null;
     writeCorners(e.dataset, key, nx);
-    if (styleToo) e.style.borderRadius = cornersCss(nx, one);
+    if (styleToo) writeStyleCorners(e, nx, one);
   });
 }
 const _LONG = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'];

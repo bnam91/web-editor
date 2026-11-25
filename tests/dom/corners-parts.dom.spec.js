@@ -9,9 +9,9 @@ const { bootApp } = require('./_root-harness.js');
 const Q = [0, 10, 20, 30];
 /* [이름, 만들기(in-page · 패널까지 열고 {root 그림 찾을 곳, store 키 가진 요소} 의 id 를 돌려줌), 한 값 칸 id, 단추 접두, 'ds:키', Figma JSON 단언] */
 const SITES = [
-  ['row-child', () => { window.addPresetRow('img2'); const row = [...document.querySelectorAll('#canvas .row')].pop(); row.id = 'crRow';
-      const kids = [...row.querySelectorAll(':scope > .col > .asset-block')]; kids.forEach((k, i) => { k.id = 'crK' + i; k.dataset.radius = '8'; k.style.borderRadius = '8px'; });
-      window.showRowProperties(row); return { root: 'crRow', store: 'crK0' }; }, 'row-child-r-number', 'row-child', 'ds:radius', false],
+  ['row-child', () => { const sec = document.querySelector('#canvas .section-block .section-inner');   /* 행 자식 R = «자식이 다 card-block» 일 때만(prop-row allCards · 옛 카드 저장본) */
+      sec.insertAdjacentHTML('beforeend', '<div class="row" id="crRow" data-layout="flex"><div class="col"><div class="card-block" id="crK0" data-radius="8" style="border-radius:8px;min-height:80px;background:#eee"></div></div><div class="col"><div class="card-block" id="crK1" data-radius="8" style="border-radius:8px;min-height:80px;background:#eee"></div></div></div>');
+      const row = document.getElementById('crRow'); window.rebindAll?.(); window.showRowProperties(row); return { root: 'crRow', store: 'crK0' }; }, 'row-child-r-number', 'row-child', 'ds:radius', false],
   ['grid-bg', () => { const sec = document.querySelector('#canvas .section-block .section-inner');
       sec.insertAdjacentHTML('beforeend', '<div class="row" id="crGR" data-layout="stack"></div>');
       const { block: g } = window.makeGridBlock({ cols: [{ width: 1, lines: [{ type: 'body', text: 'A' }] }], rows: [{ height: 'auto' }] });
@@ -55,7 +55,10 @@ for (const [name, make, numId, prefix, store, figma] of SITES) {
     /* K0 ① 켰다 바로 끄면 문서 바이트 그대로 */
     const s0 = await page.evaluate(() => window.serializeProject());
     await btn.evaluate((b) => b.click()); await btn.evaluate((b) => b.click());
-    expect(await page.evaluate(() => window.serializeProject()) === s0, 'K0 ★켬→끔 = serializeProject 바이트 그대로').toBe(true);
+    const s0b = await page.evaluate(() => window.serializeProject());
+    if (s0b !== s0) { let i = 0; while (i < s0.length && s0[i] === s0b[i]) i++;
+      require('fs').appendFileSync(process.env.CR_OUT || '/tmp/corners-k0.txt', `[${name}] K0 diff @${i} 옛 «${s0.slice(Math.max(0, i - 80), i + 120)}» 새 «${s0b.slice(Math.max(0, i - 80), i + 120)}»\n`); }
+    expect(s0b === s0, 'K0 ★켬→끔 = serializeProject 바이트 그대로').toBe(true);
     /* K1 켬 → 네 칸 */
     const svg0 = (await blockOf(page)).svg;
     await btn.evaluate((b) => b.click());
