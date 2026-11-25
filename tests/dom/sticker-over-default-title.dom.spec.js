@@ -6,7 +6,7 @@
  * ⛔고정 대기 0.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page, shape) {
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -19,7 +19,7 @@ async function scene(page, shape) {
     sec.scrollIntoView({ block: 'center' });
     const tf = sec.querySelector('.section-inner .frame-block[data-text-frame]');
     if (!tf) return { noTitle: true };
-    const tr = tf.getBoundingClientRect(), sr = sec.getBoundingClientRect(), z = (window.currentZoom || 100) / 100;
+    const tr = tf.getBoundingClientRect(), sr = sec.getBoundingClientRect(), z = sr.width / sec.offsetWidth;   // 실제 화면 배율(currentZoom 이 움직이는 중이어도 맞다)
     const mx = Math.round((tr.left + tr.width / 2 - sr.left) / z), my = Math.round((tr.top + tr.height / 2 - sr.top) / z);
     window.selectSection?.(sec);
     window.addStickerBlock(shape ? { shape, x: mx - 20, y: my - 6 } : { x: mx - 20, y: my - 20 });
@@ -30,6 +30,10 @@ async function scene(page, shape) {
     return { shape: st.dataset.shape, cx: Math.round(t2.left + t2.width / 2), cy: Math.round(t2.top + t2.height / 2) };
   }, shape);
   expect(info.noTitle, '[전제] 새 섹션에 기본 제목').toBeFalsy();
+  /* 스티커를 넣으면 패널이 열고 닫히며 배율·자리가 움직인다(요청 10·11: 미리 잰 점이 간격 블럭에 떨어짐) ⇒ 배율·제목 상자가 멎은 «뒤» 제목 가운데를 다시 잰다 */
+  await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));
+  const r = await waitStableRect(page, '#canvas .section-block .section-inner .frame-block[data-text-frame]');
+  info.cx = Math.round(r.cx); info.cy = Math.round(r.cy);
   return { errs, info };
 }
 const sel = (page) => page.evaluate(() => ({ st: document.querySelectorAll('.sticker-block.selected').length, tb: document.querySelectorAll('.text-block.selected').length }));
