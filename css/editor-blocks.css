@@ -1070,9 +1070,6 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .gap-block::before { display: none; }
 .gap-block:hover::before { display: none; }
 
-/* 첫 번째 블록 라벨 ↔ 섹션 라벨 겹침 방지 */
-.section-block:hover .section-inner > :first-child::before,
-.section-block.selected .section-inner > :first-child::before { display: none; }
 
 .gap-block.selected {
   outline: var(--sel-outline-w) solid var(--sel-color);
