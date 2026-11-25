@@ -1038,4 +1038,21 @@ if (typeof window !== 'undefined') {   // Node 에서 직접 불러오는 unit �
   window.wireFloatToggle = wireFloatToggle;
   window.wireFloatPosition = wireFloatPosition;
   window.floatPositionRowHTML = floatPositionRowHTML;
+  /* ★226 OVERLAY-SHRINK-GAP-NATIVE-DRAG-01 — 고른 섹션 직속 떠 있는 블럭이 «자기 섹션 밖(다음 섹션 위)»에 걸리면 다음 섹션(z 2 쌓임 맥락)이 그 위에 그려져
+     누름이 다음 섹션 블럭(gap 등 draggable)에 맞았다 → 네이티브 끌기 · mouseup 0 · 블럭 안 움직임(196 과 같은 꼴).
+     ⇒ 고른 블럭의 상자 안을 «다른 섹션»에서 누르면 그 블럭이 누름을 받는다(Figma: 고른 것의 상자 안 끌기 = 그것을 끎). window 캡처 = 다른 누름 처리기보다 먼저.
+     ⛔안 고른 것(가려져 안 보임)·⇧ 누름·같은 섹션 안은 손 0. */
+  window.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || e.shiftKey || !e.isTrusted) return;
+    const tSec = e.target?.closest?.('.section-block');
+    if (!tSec) return;
+    for (const pe of document.querySelectorAll('.section-block > [data-overlay-block="true"]')) {
+      if (pe.parentElement === tSec || !(pe.classList.contains('selected') || pe.querySelector('.selected'))) continue;
+      const r = pe.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) continue;
+      e.preventDefault(); e.stopImmediatePropagation();   // preventDefault = 네이티브 끌기 시작 막음
+      pe.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: 0, buttons: 1, metaKey: e.metaKey, altKey: e.altKey, ctrlKey: e.ctrlKey }));
+      return;
+    }
+  }, true);
 }
