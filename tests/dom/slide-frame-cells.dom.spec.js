@@ -1247,3 +1247,104 @@ test('O134 옛 저장본(인라인 overflow:hidden · clip-path 없음) → 다�
     '★다시 그림 = overflow visible · clip-path inset(가로만 자름)').toEqual(['visible', true]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── 142 휴먼 QA 08(지디 261126 · 판 ef03022b9) — 칸 Stroke 머리 체크 · 칸 손잡이 놓은 뒤 패널 높이 칸
+ * S1 칸 2 고름 → 머리 ＋(label:has(#ss-stroke-on) · 사람처럼 진짜 클릭) → 그 칸 테두리 1px · 이력 한 칸 · ⌘Z 한 번 = 테두리 0
+ * S2 칸 2 고름 → 칸 손잡이 진짜 끌기(위로) → 놓은 뒤 패널 «높이 %» 칸(#sld-cell-h-number) = 칸 data-h */
+test('S1 칸 Stroke 머리 체크 = 테두리 · 이력 한 칸 · ⌘Z', async ({ page }) => {
+  const { errs, id } = await menuScene(page);
+  await pickCell(page, id, 1);
+  const rd = () => page.evaluate((id) => { const c = document.getElementById(id).querySelectorAll('.sld-cell')[1], on = document.getElementById('ss-stroke-on');
+    return { bw: getComputedStyle(c).borderTopWidth, key: c.dataset.borderWidth ?? null, on: !!on?.checked, ons: document.querySelectorAll('#ss-stroke-on').length, len: window.getHistoryTip().len, pos: window.getHistoryTip().pos, panelFor: document.querySelector('#panel-right .prop-block-id, #panel-right [data-block-id]')?.textContent?.trim() || null, cellId: c.id }; }, id);
+  const r0 = await rd();
+  await page.click('#panel-right label:has(#ss-stroke-on)');
+  await expect.poll(async () => (await rd()).bw, '★칸 테두리 생김').toBe('1px');
+  const r1 = await rd();
+  console.log('[S1 실측]', JSON.stringify({ r0, r1 }));
+  expect([r0.bw, r0.on, r1.on, r1.key], '★0 → 1px · 체크 켜짐 · 저장 키').toEqual(['0px', false, true, '1']);
+  expect(r1.pos - r0.pos, '★이력 한 칸').toBe(1);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+  await expect.poll(() => page.evaluate((id) => getComputedStyle(document.getElementById(id).querySelectorAll('.sld-cell')[1]).borderTopWidth, id), '★⌘Z 한 번 = 테두리 0').toBe('0px');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('S2 칸 손잡이 놓은 뒤 = 패널 높이 칸 따라옴', async ({ page }) => {
+  const { errs, id } = await menuScene(page);
+  await pickCell(page, id, 1);
+  const ch = page.locator('#grd-plus-layer .sld-cell-handle');
+  const corner = () => page.evaluate((id) => { const r = document.getElementById(id).querySelectorAll('.sld-cell')[1].getBoundingClientRect(), h = document.querySelector('#grd-plus-layer .sld-cell-handle')?.getBoundingClientRect(); return h ? Math.abs((h.left + h.right) / 2 - r.right) + Math.abs((h.top + h.bottom) / 2 - r.bottom) : 99; }, id);
+  await expect.poll(corner, '[전제] 칸 손잡이가 칸 모서리에').toBeLessThanOrEqual(1.5);
+  const z = await page.evaluate(() => (window.currentZoom || 40) / 100);
+  const bx = await ch.boundingBox(), x = bx.x + bx.width / 2, y = bx.y + bx.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 40 * z, y - 90 * z, { steps: 6 }); await page.mouse.up();
+  const rd = () => page.evaluate((id) => { const c = document.getElementById(id).querySelectorAll('.sld-cell')[1];
+    return { h: c.dataset.h ?? null, w: c.dataset.w ?? null, hn: document.getElementById('sld-cell-h-number')?.value ?? null, hs: document.getElementById('sld-cell-h-slider')?.value ?? null, wn: document.getElementById('sld-cell-w-number')?.value ?? null, row: document.querySelector('.sld-cell-row[data-idx="1"] .sld-ch')?.value ?? null, sel: c.classList.contains('selected') }; }, id);
+  const r = await rd();
+  console.log('[S2 실측]', JSON.stringify(r));
+  expect(+r.h < 100, `[전제] 칸 높이 줄어듦 ${r.h}`).toBe(true);
+  await expect.poll(async () => { const q = await rd(); return [q.hn, q.hs, q.wn]; }, '★놓은 뒤 패널 높이·폭 칸 = 칸 값').toEqual([r.h, r.h, r.w]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('S3 칸 패딩 바꿈 → ⌘Z → (패널 그대로면) Stroke 머리 체크 = 지금 칸에 테두리', async ({ page }) => {
+  const { errs, id } = await menuScene(page);
+  await pickCell(page, id, 1);
+  await page.locator('#ss-pady-num').fill('24'); await page.locator('#ss-pady-num').dispatchEvent('change');
+  const cid = await page.evaluate((id) => document.getElementById(id).querySelectorAll('.sld-cell')[1].id, id);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+  await expect.poll(() => page.evaluate((cid) => getComputedStyle(document.getElementById(cid)).paddingTop, cid), '[전제] ⌘Z = 패딩 전').not.toBe('24px');
+  const d = await page.evaluate((cid) => ({ on: !!document.getElementById('ss-stroke-on'), hdr: document.querySelector('#panel-right .prop-block-id')?.textContent?.trim() || null, sel: document.getElementById(cid)?.classList.contains('selected'), unf: document.getElementById(cid)?.closest('.slide-block')?.classList.contains('sld-unfold') }), cid);
+  console.log('[S3 ⌘Z 뒤]', JSON.stringify(d));
+  if (!d.on) await pickCell(page, id, 1);
+  const p0 = await page.evaluate(() => window.getHistoryTip().pos);
+  await page.click('#panel-right label:has(#ss-stroke-on)');
+  const r = await page.evaluate((cid) => ({ bw: getComputedStyle(document.getElementById(cid)).borderTopWidth, pos: window.getHistoryTip().pos }), cid);
+  console.log('[S3 실측]', JSON.stringify({ d, p0, r }));
+  expect([r.bw, r.pos - p0], '★지금 칸 테두리 1px · 이력 한 칸').toEqual(['1px', 1]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('S4 사람 순서 — 정렬·패딩·배경 그림 뒤 Stroke 머리 체크', async ({ page }) => {
+  const { errs, id } = await menuScene(page);
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('[S4 console]', m.type(), m.text().slice(0, 300)); });
+  await pickCell(page, id, 1);
+  const cid = await page.evaluate((id) => document.getElementById(id).querySelectorAll('.sld-cell')[1].id, id);
+  await page.click('#ss-align-left');
+  await page.locator('#ss-pady-num').fill('24'); await page.locator('#ss-pady-num').dispatchEvent('change');
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
+  await page.setInputFiles('#ss-bg-img-input', { name: 'a.png', mimeType: 'image/png', buffer: PNG });
+  await expect.poll(() => page.evaluate((cid) => !!document.getElementById(cid).dataset.bgImg, cid), '[전제] 칸 배경 그림').toBe(true);
+  const st = async (tag) => { const r = await page.evaluate((cid) => { const c = document.getElementById(cid); return { conn: !!c?.isConnected, bw: c && getComputedStyle(c).borderTopWidth, pos: window.getHistoryTip().pos, on: document.getElementById('ss-stroke-on')?.checked ?? null, body: document.querySelector('#panel-right .ui-stroke')?.hidden ?? null, panelId: document.querySelector('#panel-right .prop-block-id')?.textContent?.trim() || null }; }, cid); console.log('[S4]', tag, JSON.stringify(r)); return r; };
+  const a0 = await st('그림 뒤');
+  await page.click('#panel-right label:has(#ss-stroke-on)');
+  const a1 = await st('체크 뒤(그대로 패널)');
+  if (a1.bw === '1px') { await page.click('#panel-right label:has(#ss-stroke-on)'); }
+  /* 다시 고른 뒤(패널 새로 그림) */
+  await page.mouse.click(5, 5); await pickCell(page, id, 1);
+  const b0 = await st('다시 고른 뒤');
+  await page.click('#panel-right label:has(#ss-stroke-on)');
+  const b1 = await st('체크 뒤(다시 고른 패널)');
+  expect([a1.bw, a1.pos - a0.pos, b1.bw, b1.pos - b0.pos], '★두 길 다 테두리 1px · 이력 한 칸').toEqual(['1px', 1, '1px', 1]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+
+test('S6 높이 손잡이 놓은 뒤 = 슬라이드 패널 «높이» 칸 따라옴', async ({ page }) => {
+  const { errs, id } = await menuScene(page);
+  await page.evaluate((id) => window.selectBlock(id), id);
+  await expect(page.locator('#sld-h-number'), '[전제] 슬라이드 패널').toHaveCount(1);
+  const hh = page.locator('#grd-plus-layer .sld-h-handle');
+  const corner = () => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(), h = document.querySelector('#grd-plus-layer .sld-h-handle')?.getBoundingClientRect(); return h ? Math.abs((h.left + h.right) / 2 - r.right) + Math.abs((h.top + h.bottom) / 2 - r.bottom) : 99; }, id);
+  await expect.poll(corner, '[전제] 손잡이가 블럭 모서리에').toBeLessThanOrEqual(1.5);
+  const z = await page.evaluate(() => (window.currentZoom || 40) / 100);
+  const bx = await hh.boundingBox(), x = bx.x + bx.width / 2, y = bx.y + bx.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 60 * z, { steps: 6 }); await page.mouse.up();
+  const rd = () => page.evaluate((id) => ({ h: String(window.readSlideState(document.getElementById(id)).layout.h), num: document.getElementById('sld-h-number')?.value ?? null, sl: document.getElementById('sld-h-slider')?.value ?? null }), id);
+  const r = await rd();
+  console.log('[S6 실측]', JSON.stringify(r));
+  expect(r.h, '[전제] 높이 420').toBe('420');
+  await expect.poll(async () => { const q = await rd(); return [q.num, q.sl]; }, '★놓은 뒤 패널 높이 칸·슬라이더 = 420').toEqual(['420', '420']);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+  await expect.poll(() => page.evaluate((id) => window.readSlideState(document.getElementById(id)).layout.h, id), '⌘Z 한 번 = 360').toBe(360);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
