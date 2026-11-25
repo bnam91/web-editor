@@ -756,9 +756,9 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
               fontSize: (cs && Math.round(parseFloat(cs.fontSize))) || null,
             };
             if (slot.cs > 1) obj.colSpan = slot.cs;   // 메타(빌더가 무시해도 무방)
-            /* 0.9.14 ⓑ(QA 261125) — 칸 그림(table-cell-img.js S6): 그림 틀 인라인이 정본 · 없으면 키 없음(옛 바이트) · src 는 data: 만(⛔file:// 안 읽음 — main 이 data: 로 바꿔 준다) */
+            /* 0.9.14 ⓑ(QA 261125) — 칸 그림(table-cell-img.js S6): 그림 틀 인라인이 정본 · 없으면 키 없음(옛 바이트) · src 는 data: 또는 goya-asset://(저장하면 외부화된다 → inlineGoyaAssetsInJSON 이 data: 로 바꿈 · ⛔file:// 안 읽음) */
             const _ci = cCell.querySelector(':scope > .tbl-img-cell');
-            const _cu = _ci && /url\(["']?(data:[^"')]+)["']?\)/.exec(_ci.style.backgroundImage || '');
+            const _cu = _ci && /url\(["']?((?:data:|goya-asset:\/\/)[^"')]+)["']?\)/.exec(_ci.style.backgroundImage || '');
             if (_cu) {
               const _sz = _ci.style.backgroundSize, _ps = (_ci.style.backgroundPosition || '50% 50%').split(' ').map(v => parseFloat(v));
               obj.img = { src: _cu[1], size: !_sz || _sz === 'cover' ? 100 : (parseFloat(_sz) || 100), pos: [Number.isFinite(_ps[0]) ? _ps[0] : 50, Number.isFinite(_ps[1]) ? _ps[1] : 50], h: parseInt(_ci.style.height) || null };
