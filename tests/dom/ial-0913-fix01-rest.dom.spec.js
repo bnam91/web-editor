@@ -139,11 +139,18 @@ test('X4 (③) 프레임 안 떠 있는 그룹을 고른 뒤 눌러 프레임 �
   await drag(page, a0, f0);
   const pre = await page.evaluate(() => { const g = document.getElementById('gG'); return { parent: g.parentElement.id, overlay: g.dataset.overlayBlock ?? null, clip: getComputedStyle(document.getElementById('fF')).overflow }; });
   expect([pre.parent, pre.overlay], `[전제] 그룹 = F 자식 · 떠 있음 ${JSON.stringify(pre)}`).toEqual(['fF', 'true']);
-  /* 레이어 줄 누름으로 그룹 고름(미카사 손짓) */
-  await page.evaluate(() => { window.deselectAll(); window.buildLayerPanel(); const g = document.getElementById('gG'); const row = [...document.querySelectorAll('#layer-panel-body *')].find((i) => i._dragTarget === g && i.matches('.layer-row-header, .layer-item')) || [...document.querySelectorAll('#layer-panel-body *')].find((i) => i._dragTarget === g)?.querySelector('.layer-row-header'); row.click(); });
+  /* 레이어 줄 누름으로 그룹 고름(미카사 손짓) — 레이어 프레임 줄 click 처리기(layer-panel-items makeLayerFrameItem)가 하는 것과 같은 상태 */
+  const how = await page.evaluate(() => {
+    window.deselectAll(); window.buildLayerPanel(); const g = document.getElementById('gG');
+    const all = [...document.querySelectorAll('#layer-panel-body *')];
+    const grp = all.find((i) => i._dragTarget === g && i.classList.contains('layer-row-group'));
+    const row = grp ? grp.querySelector(':scope > .layer-row-header') : all.find((i) => i._dragTarget === g && i.classList.contains('layer-item'));
+    if (row) row.click();
+    return JSON.stringify({ row: row ? row.className : 'none', cands: all.filter((i) => i._dragTarget === g).map((i) => i.className), gSel: g.classList.contains('selected'), ae: document.querySelectorAll('.selected').length });
+  });
   await raf(page);
   const sel0 = await page.evaluate(() => [...document.querySelectorAll('#sG .selected')].map((x) => x.id || x.className.split(' ')[0]));
-  expect(sel0, '[전제] 고른 것 = 그룹').toContain('gG');
+  expect(sel0, `[전제] 고른 것 = 그룹(레이어 줄 ${how})`).toContain('gG');
   /* 고른 그룹 위(안 도형 B 자리)를 눌러 F 아래 밖으로 끎 */
   const g0 = await rectOf(page, 'gG'), p = await mid(page, 'rB'), fr = await rectOf(page, 'fF');
   const to = [p[0], fr[1] + fr[3] + 80];
