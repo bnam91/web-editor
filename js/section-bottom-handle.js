@@ -180,7 +180,7 @@
     });
   }
 
-  /* ★326 — 글자 칸·스티커 바닥이 띠 안이면 손잡이를 섹션 아래로 비킨다. 띠(10px×배율)가 글자 끝·선 스티커를 먹었다
+  /* ★326 — 글자 칸·스티커 바닥이 띠 안이면 손잡이를 섹션 아래로 비킨다. 띠(화면 8px · 옛 10px×배율)가 글자 끝·선 스티커를 먹었다
      (text-selection-panel R7 · w2d06d O5 — 그 자리 클릭이 편집·선택으로 안 갔다). 앱 ×3 값은 시트 326.
      shortcut: x 겹침은 안 본다(닿는 블럭이 하나라도 있으면 띠 전체를 비킨다) · 띠 폭 일부만 비킬 일이 생기면 그때 나눠라
      shortcut: 눌러 보기 «전» 마우스가 움직여야 비킨다 — 사람은 늘 움직인다 · 안 움직이고 임자를 읽는 시험은 손잡이를 본다
@@ -192,7 +192,7 @@
     if (!h) return;
     h.classList.toggle(PASS_CLS, onGrip(sec, ev));   // ★142 — 손잡이 위에선 띠가 누름을 안 가져간다(스티커 밖 띠는 그대로 끈다)
     const r = sec.getBoundingClientRect();
-    const band = 10 * (r.width / (sec.offsetWidth || 1) || 1);
+    const band = 8;   // 화면 px — css/section-bottom-handle.css 띠 높이 8px × --inv-zoom 과 같은 값(0.9.13 현빈QA ⑬ · 옛 10 × 배율)
     const reaches = (t) => t.getBoundingClientRect().bottom > r.bottom - band && !window.sectionPin?.isFullyHidden(t, sec);   // ⑦ 핀에 완전히 숨은 블럭은 띠에 안 닿는다
     h.classList.toggle(OUT_CLS, [...sec.querySelectorAll('.text-block, .sticker-block')].some(reaches)
       || (roomBelow(sec, r, band) && [...sec.querySelectorAll('.frame-block')].some(reaches)));
