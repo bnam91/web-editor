@@ -47,3 +47,15 @@ test('X2 그림 칸 = 서식 키 안 실림 · 명부 밖 값은 걸러 실음',
   expect([r.fontSize ?? null, 'textColor' in r, 'textAlign' in r]).toEqual([96, false, false]);
   expect([...a.errs, ...b.errs]).toEqual([]);
 });
+
+/* 0.9.13 273 FIGMA-CMP-IMG-POS-SCALE-MISSING-01 — 그림 칸 위치·확대(imgX/imgY/imgScale · 1012t1D3 편집기)가 Figma JSON 에 실린다(명부 정규화 값 · 없으면 키 없음 = X0 그대로) */
+test('X3 그림 칸 imgX·imgY·imgScale 실림 · 범위 밖은 클램프 · 없는 칸은 키 없음', async ({ page }) => {
+  const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const a = await cmpJson(page, [{ title: 'A', rows: [{ type: 'image', imgSrc: PNG, text: '', imgX: 20, imgY: 80, imgScale: 150 }, { type: 'image', imgSrc: PNG, text: '' }] }, { title: 'B', rows: [{ type: 'text', text: 'b0' }, { type: 'text', text: 'b1' }] }]);
+  const [r0, r1] = a.j.cols[0].rows;
+  expect([r0.imgX, r0.imgY, r0.imgScale]).toEqual([20, 80, 150]);
+  expect(['imgX', 'imgY', 'imgScale'].filter((k) => k in r1)).toEqual([]);
+  const b = await cmpJson(page, null, { type: 'image', imgSrc: PNG, imgScale: 900, imgX: -5 });
+  expect([b.j.cols[0].rows[0].imgScale, b.j.cols[0].rows[0].imgX]).toEqual([400, 0]);
+  expect([...a.errs, ...b.errs]).toEqual([]);
+});

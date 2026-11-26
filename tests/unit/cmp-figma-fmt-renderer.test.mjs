@@ -121,3 +121,23 @@ test('W2 그림 칸 아래 글(cap)·서식 키 있는 칸의 굵기 기본값�
   assert.deepEqual(fontOf(all, 'cmp_rc_1_2'), [600, 'SemiBold']);
   assert.deepEqual(fontOf(all, 'cmp_r_0_1'), [400, 'Regular']);
 });
+
+/* 0.9.13 273 — 그림 칸 위치·확대 → set_image_fill FILL 뒤 apply_image_transform CROP(표 칸 그림 6b76bf785 와 같은 식 · 플러그인 명령 이미 있음) */
+const PNG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const imgCell = (extra) => {
+  const b = CMP(); b.cols[0].rows[2] = { type: 'image', imgSrc: PNG1, imgFit: 'cover', text: '', ...extra };
+  const all = render([b]);
+  const f = all.find((c) => c.cmd === 'create_frame' && c.params.name === 'cmp_img_0_2');
+  assert.ok(f, '그림 틀 없음');
+  return all.filter((c) => c.cmd === 'apply_image_transform' && c.params.nodeId === f.id).map((c) => c.params);
+};
+test('I1 imgX 20·imgY 80·imgScale 150 → CROP scale 1/1.5 · 자리 (1−1/s)·p', () => {
+  const t = imgCell({ imgX: 20, imgY: 80, imgScale: 150 });
+  assert.equal(t.length, 1);
+  const s = 1.5;
+  assert.equal(t[0].scaleMode, 'CROP');
+  assert.ok(Math.abs(t[0].scale - 1 / s) < 1e-9 && Math.abs(t[0].translateX - (1 - 1 / s) * 0.2) < 1e-9 && Math.abs(t[0].translateY - (1 - 1 / s) * 0.8) < 1e-9, JSON.stringify(t[0]));
+});
+test('I2 키 없는 그림 칸 = 변환 명령 0(옛 그대로)', () => {
+  assert.deepEqual(imgCell({}), []);
+});
