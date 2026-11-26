@@ -40,7 +40,7 @@ test('R2 head = 이름 자리 마크업 그대로 · end = 끝 칸', () => {
 });
 
 const PANELS = {
-  cert: ['crt-fx-rot-slider', 'crt-fx-shadow'],
+  cert: ['crt-fx-rot-number', 'crt-fx-shadow'],   // ★기대 바뀜(표준 Effects 몸 숫자 슬롯 · 슬라이더 걷음 · 탑 워커 W8 261126)
   graph: ['grb-drop-group'],
   mockup: ['mkp-shadow-group'],
   modal: ['mdl-drop-group', 'mdl-deco-tail-group', 'mdl-deco-tape-group'],
