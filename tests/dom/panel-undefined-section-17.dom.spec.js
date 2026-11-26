@@ -17,9 +17,9 @@ for (const withText of [false, true]) {
       if (withText) { window.deselectAll(); window.selectSection(sec); window.addTextBlock('h2'); }
       window.deselectAll();
     }, withText);
-    const r = await page.evaluate(() => { const s = document.getElementById('uS').getBoundingClientRect(); return [s.left + 30, s.top + 8]; });
-    await page.mouse.click(r[0], r[1]);
-    await expect.poll(() => page.evaluate(() => window.getSelectedSection?.()?.id), { message: '[전제] 섹션 골라짐 · 섹션 패널' }).toBe('uS');
+    /* 섹션 패널을 직접 연다(selectSection + showSectionProperties) — 섹션 윗가장자리 클릭은 툴바·라벨에 걸려 장면이 흔들렸다(첫 판 b66c54bad 가 바탕에서도 초록 = 못 잼) */
+    await page.evaluate(() => { const sec = document.getElementById('uS'); window.deselectAll(); window.selectSection(sec); window.showSectionProperties?.(sec); });
+    await expect.poll(() => page.evaluate(() => window.getSelectedSection?.()?.id), { message: '[전제] 섹션 골라짐' }).toBe('uS');
     await page.waitForSelector('#panel-right .prop-section', { state: 'attached' });
     const bad = await page.evaluate(() => ({ undefSec: document.querySelectorAll('#panel-right [data-sec="undefined"]').length,
       undefText: [...document.querySelectorAll('#panel-right .prop-section-title, #panel-right [data-title]')].filter((e) => /undefined/.test(e.textContent + (e.getAttribute('data-title') || ''))).length }));
