@@ -3233,13 +3233,18 @@ function convertAssetToRect(ab) {
   ss.style.width = Math.round(w) + 'px'; ss.style.height = Math.round(h) + 'px'; ss.style.minHeight = Math.round(h) + 'px'; ss.style.maxWidth = '100%';
   ss.style.backgroundColor = 'transparent'; ss.style.background = ''; ss.style.padding = '0'; ss.dataset.bg = '';
   /* 자리 — 떠 있으면 좌표 그대로 · 흐름이면 같은 자리(replaceWith) 같은 가로 맞춤 */
-  for (const k of ['position', 'left', 'top', 'transform', 'opacity', 'zIndex']) if (ab.style[k]) ss.style[k] = ab.style[k];
+  for (const k of ['position', 'left', 'top', 'opacity', 'zIndex']) if (ab.style[k]) ss.style[k] = ab.style[k];
+  /* 회전·반전 = 에셋 키(rotation·flipH/V) → 사각형 키(shapeRotation·flipH/V · 패널·회전 손잡이·Figma 가 읽는 자리) — 래퍼에 transform 을 베끼면 키가 0 으로 남아 패널 0°·Figma 0° 였다 */
+  const tfRest = (ab.style.transform || '').replace(/\s*rotate\([^)]*\)/g, '').replace(/\s*scale\(\s*-?1\s*,\s*-?1\s*\)/g, '').trim();
+  if (tfRest) ss.style.transform = tfRest;
+  for (const k of ['flipH', 'flipV']) if (ab.dataset[k] === '1') block.dataset[k] = '1';
   if (ab.style.position !== 'absolute') { ss.style.margin = ab.style.margin || '0 auto'; ss.style.alignSelf = ab.style.alignSelf || 'center'; }
-  for (const k of ['overlayBlock', 'x', 'y', 'rotateDeg']) if (ab.dataset[k] !== undefined) ss.dataset[k] = ab.dataset[k];
+  for (const k of ['overlayBlock', 'x', 'y']) if (ab.dataset[k] !== undefined) ss.dataset[k] = ab.dataset[k];
   const r = parseInt(ab.style.borderRadius) || 0; if (r) { ss.dataset.radius = String(r); ss.style.borderRadius = r + 'px'; ss.style.overflow = 'hidden'; }
   const sw = parseInt(ab.dataset.strokeWidth || '0'); if (sw > 0) { block.dataset.shapeStrokeWidth = String(sw); block.dataset.shapeStrokeColor = ab.dataset.strokeColor || '#000000'; }
   if (ab.dataset.bgColor) block.dataset.shapeColor = ab.dataset.bgColor;
   block.style.position = 'absolute'; block.style.left = '0'; block.style.top = '0';
+  window.writeRotation?.(block, parseFloat(ab.dataset.rotation) || 0);   // 반전 scale 도 같이 붙는다(block-flip.js)
   ss.appendChild(block);
   ab.replaceWith(ss);
   bindBlock(block);
