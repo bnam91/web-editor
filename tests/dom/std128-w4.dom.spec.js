@@ -1,0 +1,78 @@
+/* std128-w4.dom.spec.js — 매트릭스 128 W4 묶음(현빈 22:06 «128칸도 0.9.13 에 최대한» · task-std128.md · PLAN-128 ② W4 줄)
+ *   칸 하나 = 그 절을 공용 부품으로 — 여기서 재는 것 = «표준 부품 씀» + 옛 배선(키·이력) 그대로
+ *   D1 Slide.layout     점/진행바 sliderRowHTML 넷 → layoutSlotNumberHTML(키 layout.dotGap·dotSpace·barThick)
+ *   I1 InfoCard.appearance(모) 표준 Opacity 절(appearanceSectionHTML · readBlockOpacity/setBlockOpacity 옛 계약)
+ *   R1 Radial.special   Center 크기·가로 밀기 _pairRow 슬라이더 → layoutSlotNumberHTML(키 centerSize·centerDx)
+ *   B1 Bridge.special   Tail 슬라이더 다섯(물결 둘 · V 셋) → layoutSlotNumberHTML(키 bridgeWave*·bridgeWidth·Depth·Arc)
+ * 빨강 기대: 0fcfcf4bf = D1(×2)·I1·R1·B1(×2) 빨강 6 · 탑 261126 몫 줄임 = IAL-B 패널만(Page·Section·Row·Gap = W6). */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+async function scene(page, body) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async (body) => {
+    document.querySelectorAll('#canvas .section-block').forEach((s) => s.remove());
+    const s = await window.addSection(); window.deselectAll(); window.selectSection(s);
+    await new Function('s', `return (async () => { ${body} })()`)(s);
+  }, body);
+  return errs;
+}
+const blockScene = (page, add, cls, show) => scene(page, `${add}; const b = [...document.querySelectorAll('#canvas .${cls}')].pop(); window.selectBlock?.(b.id); window.${show}(b);`);
+/* 이 절(들) 안 슬라이더 수 · 칸들이 표준 슬롯 숫자(.ui-lay-slot-num[data-part=layout]) 안인가 */
+const slotState = (page, ids) => page.evaluate((ids) => ({
+  sliders: document.querySelectorAll('#panel-right input[type="range"]:not([data-lay-for])').length,
+  notSlot: ids.filter((id) => !document.getElementById(id)?.closest('.ui-lay-slot-num[data-part="layout"]')),
+  noScrub: ids.filter((id) => !document.getElementById(id + '-scrub')),
+}), ids);
+const setNum = (page, id, v) => page.evaluate(([id, v]) => { const n = document.getElementById(id); n.value = String(v); n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
+
+for (const kind of ['dots', 'bar']) {
+  test(`D1 Slide.layout ${kind} — 표시 줄 수 = 슬롯 숫자(슬라이더 0) · 치면 layout 키에 먹음`, async ({ page }) => {
+    const errs = await blockScene(page, 'window.addSlideBlock()', 'slide-block', 'showSlideProperties');
+    await page.selectOption('#sld-dots-kind', kind);
+    const ids = kind === 'dots' ? ['sld-dotgap-number', 'sld-dotspace-number'] : ['sld-bargap-number', 'sld-barh-number'];
+    await expect(page.locator('#' + ids[0])).toBeAttached();
+    const r = await slotState(page, ids);
+    expect({ notSlot: r.notSlot, noScrub: r.noScrub }, '★표준 슬롯 숫자').toEqual({ notSlot: [], noScrub: [] });
+    expect(await page.evaluate((ids) => ids.filter((id) => document.getElementById(id.replace('-number', '-slider'))), ids), '★옛 슬라이더 걷음').toEqual([]);
+    await setNum(page, ids[1], 7);
+    const L = await page.evaluate(() => { const b = [...document.querySelectorAll('#canvas .slide-block')].pop(); return window.readSlideState ? window.readSlideState(b).layout : JSON.parse(b.dataset.slideLayout || '{}'); });
+    expect(kind === 'dots' ? L.dotSpace : L.barThick, '★키 그대로').toBe(7);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+test('I1 InfoCard.appearance — 표준 Opacity 절 · 치면 블럭 불투명도', async ({ page }) => {
+  const errs = await blockScene(page, 'window.addInfoCardBlock()', 'infocard-block', 'showInfoCardProperties');
+  const r = await page.evaluate(() => { const n = document.getElementById('ifc-opacity'); return { sec: n?.closest('.prop-section[data-sec]')?.dataset.sec || null, part: !!n?.closest('[data-part="appearance"]'), v: n?.value ?? null }; });
+  expect(r, '★표준 Appearance Opacity').toEqual({ sec: 'appearance', part: true, v: '100' });
+  await setNum(page, 'ifc-opacity', 40);
+  expect(await page.evaluate(() => window.readBlockOpacity?.([...document.querySelectorAll('#canvas .infocard-block')].pop())), '★블럭 불투명도 40').toBe(40);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('R1 Radial.special Center — 크기·가로 밀기 = 슬롯 숫자(슬라이더 0) · 치면 키', async ({ page }) => {
+  const errs = await blockScene(page, 'window.addRadialBlock()', 'radial-block', 'showRadialProperties');
+  const ids = ['rdl-center-number', 'rdl-centerdx-number'];
+  await expect(page.locator('#rdl-center-number')).toBeAttached();
+  expect(await slotState(page, ids), '★표준 슬롯 숫자').toMatchObject({ notSlot: [], noScrub: [] });
+  expect(await page.evaluate(() => ['rdl-center-slider', 'rdl-centerdx-slider'].filter((id) => document.getElementById(id))), '★옛 슬라이더 걷음').toEqual([]);
+  await setNum(page, 'rdl-centerdx-number', 12);
+  expect(await page.evaluate(() => [...document.querySelectorAll('#canvas .radial-block')].pop().dataset.centerDx), '★키 centerDx').toBe('12');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+for (const shape of ['round', 'v']) {
+  test(`B1 Bridge.special Tail ${shape} — 수 칸 = 슬롯 숫자(슬라이더 0) · 치면 키`, async ({ page }) => {
+    const errs = await blockScene(page, 'window.addBridgeBlock()', 'bridge-block', 'showBridgeProperties');
+    if (shape === 'round') { await page.selectOption('#brg-shape', 'round'); }
+    const ids = shape === 'round' ? ['brg-wa-number', 'brg-wn-number'] : ['brg-w-number', 'brg-d-number', 'brg-a-number'];
+    await expect(page.locator('#' + ids[0])).toBeAttached();
+    expect(await slotState(page, ids), '★표준 슬롯 숫자 · 패널 슬라이더 0').toEqual({ sliders: 0, notSlot: [], noScrub: [] });
+    const [id, k, v] = shape === 'round' ? ['brg-wa-number', 'bridgeWaveAmp', 22] : ['brg-d-number', 'bridgeDepth', 40];
+    await setNum(page, id, v);
+    expect(await page.evaluate((k) => [...document.querySelectorAll('#canvas .bridge-block')].pop().dataset[k], k), `★키 ${k}`).toBe(String(v));
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
