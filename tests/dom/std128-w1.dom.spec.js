@@ -125,3 +125,16 @@ test('C10 Zoom typography — 정렬 = 표준 정렬 단추(aria-label · 그림
   expect(r.title).toContain('더블클릭');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+test('C11 Gradient 타입 낱말 괄호 0 · Mockup·Zoom Appearance 머리 엔드슬롯(눈 = 보류 표식)', async ({ page }) => {
+  const errs = await scene(page, "await window.addDeviceMockupBlock('iphone', 360); window.showMockupProperties(document.querySelector('#canvas .mockup-block'))");
+  const eye = () => page.evaluate(() => document.querySelector('.prop-section[data-sec="appearance"] .prop-sec-head .ui-app-eye')?.getAttribute('aria-disabled') ?? null);
+  await expect.poll(eye, '★Mockup Appearance 머리 눈').toBe('true');
+  await page.evaluate(() => { window.addZoomBlock(); window.showZoomProperties?.(document.querySelector('#canvas .zoom-block')); });
+  await expect(page.locator('#zm-txa-group')).toHaveCount(1);
+  await expect.poll(eye, '★Zoom Appearance 머리 눈').toBe('true');
+  await page.evaluate(async () => { await window.addGradientBlock(); window.showGradientProperties([...document.querySelectorAll('#canvas .gradient-block')].pop()); });
+  await expect(page.locator('#grad-style')).toHaveCount(1);
+  expect(await page.evaluate(() => [...document.getElementById('grad-style').options].map((o) => o.textContent.trim())), '★괄호 낱말 0').toEqual(['Linear', 'Radial']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
