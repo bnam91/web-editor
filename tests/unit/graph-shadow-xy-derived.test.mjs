@@ -75,6 +75,7 @@ test('B2 — 패널의 그림자 x/y/blur/색상 네 라벨이 정확히 X·Y·B
   const src = read('js/props/prop-graph.js');
   const sec = /function pieShadowSectionHTML[\s\S]*?\n\}/.exec(src)?.[0] || '';
   assert.ok(sec, '전제: pieShadowSectionHTML 본문을 찾았다');
-  const labels = [...sec.matchAll(/<span class="prop-label">([^<]+)<\/span>/g)].map(m => m[1]);
+  /* ★기대 바뀜(표준 128 · 탑 워커 261126) — x/y/blur = 표준 숫자 슬롯(_numSlot({ … label: 'X' … })) · 라벨은 슬롯 인자에서 읽는다(집합 기대 그대로) */
+  const labels = [...sec.matchAll(/<span class="prop-label">([^<]+)<\/span>|label: '([^']+)'/g)].map(m => m[1] || m[2]);
   assert.deepEqual(labels, ['그림자', 'X', 'Y', 'Blur', '색상'], '그림자 절의 라벨 집합이 바뀌었다(불투명도 등 새 문장이 생겼는지 확인)');
 });
