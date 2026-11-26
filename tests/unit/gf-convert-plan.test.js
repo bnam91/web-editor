@@ -162,3 +162,11 @@ test('F16 ⑥ 행 높이 하한 0 — 프레임 행 px < 2×cellPadY 면 되돌�
   const f = foldPlan({ cols: ['1fr'], rows: ['6px'], cellPadY: 5, merges: [], cells: [{ r: 0, c: 0, rs: 1, cs: 1, deco: {}, lines: [] }], hidden: [] });
   assert.strictEqual(f.rows[0].height, 0);
 });
+
+/* ── 미카사 11판 A(대성 261126) ── */
+test('F17 ❷ 프레임 안 그리드 — 그리드 폭 모델(gridWidth)은 프레임 안이면 자리(ctx.inFrame)로 받음 · 섹션 흐름이면 거절 그대로 · 프레임 자리 밖 꼴(ctx.placeBad)은 «프레임 안 자리» 이유로 거절', () => {
+  const ds = { ...DS1, gridWidth: '573', gridWidthAuto: '1' };
+  assert.deepStrictEqual(planFromLegacy(gm(M1), ds, { inFrame: true }).why, []);
+  assert.ok(planFromLegacy(gm(M1), ds, {}).why.join(' ').includes('그리드 자체 폭'));
+  assert.ok(planFromLegacy(gm(M1), ds, { inFrame: true, placeBad: ['폭 600px ≠ 그리드 폭 모델 573'] }).why.join(' ').includes('프레임 안 자리(폭·위치)'));
+});
