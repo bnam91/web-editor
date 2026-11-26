@@ -6,7 +6,7 @@ import { renderPanel, sec as panelSec, panelRenderGen } from './_panel-frame.js'
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout 패딩(탑 워커 261125)
 import { forgetLabelAutoColor } from './label-auto-color.js';
 import { wireHexText, parseHex6, formatHex6, colorFieldHTML, wireColorField } from './color-picker.js';
-import { fillSectionHTML, setFillKindName, fillKindOfCss } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 섹션 배경 = 겹 줄(그라데이션 = 이름칸) · VAR·최근·이미지·무늬 = 그대로
+import { fillSectionHTML, setFillKindName, fillKindOfCss, fillHiddenOf, setFillHiddenKey, wireFillSection } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 섹션 배경 = 겹 줄(그라데이션 = 이름칸) · VAR·최근·이미지·무늬 = 그대로
 import { wireColorVarChips, parseColorVarName } from './color-var-chips.js';   /* 섹션 보강(현빈 261123 · d92ea91) — 배경색 VAR·최근 줄(텍스트 Fill 과 같은 벌) */
 import { pushHistory, PRESETS, _presetsReady, rgbToHex, getBlockBreadcrumb } from '../editor.js';
 import { alignFlowBlock } from './prop-multisel.js';
@@ -777,7 +777,7 @@ async function showSectionProperties(sec) {
       <!-- ★16:42 ⑪(현빈 QA · 261126) — 배경 그림을 색 칠 «위로»: 칠 목록 = 위가 위 층(FigCraft paints · Figma 칠 목록 꼴) · 그리기도 그림이 색 위(_applySectionBg) -->
       <span class="prop-field-label">Background Image</span>
       ${bgImgHTML}
-      ${fillSectionHTML({ prefix: 'sec-fill', kind: fillKindOfCss(bgGradCss), removeWhy: '섹션 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'sec-bg', hex: hexBg, alpha: secBgAlpha, gradientCss: bgGradCss }) })}
+      ${fillSectionHTML({ prefix: 'sec-fill', hiddenWhy: '', hidden: fillHiddenOf(sec), kind: fillKindOfCss(bgGradCss), removeWhy: '섹션 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'sec-bg', hex: hexBg, alpha: secBgAlpha, gradientCss: bgGradCss }) })}
       <div class="cv-chips" id="sec-bg-chips" hidden></div>
       <!-- ★무늬·효과 묶음 — 현빈 261116 «노트무늬를 파티클 켜기랑 같이 묶고 소제목을 바꿔(임시)». 소제목은 여기 한 자리
            (secParticlesHTML 은 라벨을 안 낸다). 둘 다 비면(그림 있음 + 파티클 미탑재) 라벨도 안 낸다. -->
@@ -930,6 +930,7 @@ async function showSectionProperties(sec) {
     showSectionProperties(sec);
   });
   { const h = document.getElementById('sec-bg-hex'), k = fillKindOfCss(bgGradCss); if (k !== 'solid') { setFillKindName(h, 'solid'); setFillKindName(h, k); } }   // 시드가 HEX 칸을 첫 정지점으로 덮어 이름칸이 사라진다 → 이름 다시(data-fill-hex = 첫 정지점)
+  wireFillSection({ prefix: 'sec-fill', adapter: { hide: (on) => { setFillHiddenKey(sec, on); window.scheduleAutoSave?.(); }, commit: () => pushHistory() } });   // 217 — 눈만(− 막힘) · 그리기 = css 규칙 한 벌(색·그림 키 그대로)
   wireColorVarChips({
     container: document.getElementById('sec-bg-chips'),
     getActiveName: () => parseColorVarName(sec.dataset.bg || ''),

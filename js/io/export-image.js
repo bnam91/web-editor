@@ -542,6 +542,9 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
     //   backdrop-filter가 정상 렌더링된다(건드리면 정상 블러가 망가진다).
     neutralizeRedactForH2C(clone); // html2canvas는 backdrop-filter 미지원 → 가림막 원본노출 방지(안전실패)
     neutralizeTextGradForH2C(clone); // html2canvas는 background-clip:text 미지원 → 글자 그라데이션은 첫 스탑 단색으로(0918r2 textgrad)
+    /* 217 — 숨긴 글자 칠(css 는 -webkit-text-fill-color)을 html2canvas 는 안 읽는다 ⇒ 이 갈래 클론만 color 투명(위 단색화 «뒤») */
+    const _tfh = '.text-block[data-fill-hidden="1"] :is([contenteditable],.tb-h1,.tb-h2,.tb-h3,.tb-body,.tb-caption,.tb-label,.tb-bullet,.tb-liner)';
+    clone.querySelectorAll(`${_tfh}, ${_tfh} *`).forEach((e) => e.style.setProperty('color', 'transparent', 'important'));
     await neutralizeObjectFitForH2C(clone); // html2canvas는 object-fit 미지원 → 상자에 «늘려» 그린다. 상자 크기대로 미리 잘라 끼운다(썸네일이 화면과 다른 그림이 되던 자리)
     /* SLIDE-CELL-SHADOW-CLIP-01(134) — 슬라이드 블럭은 overflow visible + clip-path(가로 자름)인데 html2canvas 는 clip-path 를 «무시» → 트랙 밖 칸까지 찍힌다 ⇒ 이 갈래 클론에서만 옛 자름(overflow hidden)으로(위아래 그림자는 이 길에선 옛처럼 잘림) */
     clone.querySelectorAll('.slide-block').forEach((b) => { b.style.overflow = 'hidden'; b.style.clipPath = 'none'; });
