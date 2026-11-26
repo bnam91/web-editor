@@ -12,7 +12,7 @@
 (function (root) {
   'use strict';
   const TEXT_ROLES = ['label', 'h1', 'h2', 'h3', 'body', 'caption'];
-  const DECO = ['align', 'valign', 'bg', 'padding', 'radius', 'padSides'];
+  const DECO = ['align', 'valign', 'bg', 'padding', 'radius', 'padSides', 'bgFit', 'bgPos'];   // 렌더러 칸 필드 명부(GRID_CELL_FIELDS) − lines − bgImg(거절)
   const CELL_BORDER_KEYS = ['cellBorderWidth', 'cellBorderStyle', 'cellBorderColor', 'cellBorderEdges'];   // 옛 블럭 dataset 그대로 실어 되돌린다
   const RULE_KEYS = ['colRuleOn', 'colRuleWidth', 'colRuleColor', 'colRuleInset', 'colRuleSpan', 'rowRuleOn', 'rowRuleWidth', 'rowRuleColor', 'rowRuleInset', 'rowRuleSpan'];
   const BACK_KEYS = [...CELL_BORDER_KEYS, ...RULE_KEYS, 'blockOutline'];   // 되돌림 때 블럭 dataset 에 그대로 다시 쓰는 옛 키
@@ -68,7 +68,7 @@
     for (const k of CELL_BORDER_KEYS) if (ds[k] !== undefined) cellBorder[k] = String(ds[k]);
     /* 블럭 외곽선 → 호스트 프레임 Stroke(네 변 한 값) — 옛 외곽선 = 블럭 자기 border(내용을 민다) · lines outer 층은 안 민다(칸 테두리와 같은 까닭). 네 변 같음은 DOM 이 잰다. */
     if (ds.blockOutline !== undefined && ctx.outlineUniform === false) why.push('블럭 외곽선 변 일부(호스트 프레임 Stroke 는 네 변 한 값 · 다음 조각)');
-    const legacyOutline = ds.blockOutline !== undefined ? String(ds.blockOutline) : null;    if (ds.blockBgOn === 'true') why.push('블럭 배경(다음 조각)');
+    const legacyOutline = ds.blockOutline !== undefined ? String(ds.blockOutline) : null;    if (ds.blockBgOn === '1') why.push('블럭 배경(다음 조각)');   // 저장 꼴 «1»(렌더러 _gridBlockBg on: === '1') — 앞 판은 'true' 를 봐서 배경을 조용히 버렸다
     if (ds.ifgPreset) why.push('인포그래픽 프리셋(다음 조각)');
     if (ds.gridWidth || ds.fullBleed === 'true' || ds.overlayBlock === 'true') why.push('그리드 자체 폭·좌우 패딩 제외·떠 있음(다음 조각)');
     if (ctx.childCount > 0) why.push('그리드 밑 블럭(G19 · 다음 조각)');
@@ -300,7 +300,9 @@
     };
     const rules = { col: ruleOf('.grd-crule', 'width', 'top', 'bottom'), row: ruleOf('.grd-rrule', 'height', 'left', 'right') };
     const outlineUniform = new Set(sides(block)).size === 1;
-    const res = planFromLegacy(root.getGridModel(block), { ...block.dataset }, { childCount: kids ? kids.childElementCount : 0, cellBorderUniform, rules, outlineUniform });
+    const dsx = { ...block.dataset }, padY = root.getGridCellPadY?.(block);   // 렌더러가 «읽어 그린» cellPadY(0~70 정수 · 무효 = 0) — 손 고친 저장값이 그림과 다를 때만 갈음
+    if (typeof padY === 'number' && Number(dsx.cellPadY || 0) !== padY) dsx.cellPadY = String(padY);
+    const res = planFromLegacy(root.getGridModel(block), dsx, { childCount: kids ? kids.childElementCount : 0, cellBorderUniform, rules, outlineUniform });
     if (!res.plan) return { ok: false, why: res.why };
     const p = res.plan;
     const host = root.makeFrameGrid({ cols: p.cols, rows: p.rows, colGap: p.colGap, rowGap: p.rowGap, merges: p.merges });

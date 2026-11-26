@@ -129,16 +129,18 @@ function randomModels(n, seed) {
 /* 페이지 안 판 — 모델 하나를 옛으로 그리고 바꾸고 재고 되돌린다. 반환 { state:'ok'|'refused'|'fail'|'oldfail', why[] } */
 const RUN_SRC = `async (list) => {
   const sec = document.querySelector('#canvas .section-block');
-  const K = ['align', 'valign', 'bg', 'padding', 'radius', 'padSides'];
+  const K = ['align', 'valign', 'bg', 'padding', 'radius', 'padSides', 'bgFit', 'bgPos'];
   const norm = (b) => { const m = window.getGridModel(b), ds = b.dataset, g = Number(ds.gap ?? 24);
     return { cols: m.cols.map((c) => Number(c.width) || 1), rows: m.rows.map((r) => (r.height === 'auto' || r.height == null ? 'auto' : Number(r.height))),
       cells: m.cells.map((row, r) => row.map((cell, c) => { const o = { lines: JSON.parse(JSON.stringify(cell.lines || [])) }; for (const k of K) { const v = cell[k] !== undefined ? cell[k] : m.cols[c][k]; if (v !== undefined) o[k] = v; } return o; })),
+      lineKeys: ['cellBorderWidth', 'cellBorderStyle', 'cellBorderColor', 'cellBorderEdges', 'colRuleOn', 'colRuleWidth', 'colRuleColor', 'colRuleInset', 'colRuleSpan', 'rowRuleOn', 'rowRuleWidth', 'rowRuleColor', 'rowRuleInset', 'rowRuleSpan', 'blockOutline', 'blockBgOn'].map((k) => ds[k] ?? null),
       merges: window.gridMerges(b, m.rows.length, m.cols.length).map(({ r, c, rs, cs }) => ({ r, c, rs, cs })).sort((x, y) => x.r - y.r || x.c - y.c), valign: ds.valign || 'top', cellPadY: Number(ds.cellPadY || 0), rowGap: Number(ds.rowGap ?? g), colGap: Number(ds.colGap ?? g) }; };
+  const bdOf = (e) => { const s = getComputedStyle(e); return ['Top', 'Right', 'Bottom', 'Left'].map((q) => s['border' + q + 'Width'] + ' ' + s['border' + q + 'Style'] + ' ' + s['border' + q + 'Color']).join(' | '); };
   const snap = (root, cellSel, lineSel, rc) => {
     const B = root.getBoundingClientRect(), z = B.width / root.offsetWidth;
-    const rr = (e) => { const r = e.getBoundingClientRect(); return [(r.left - B.left) / z, (r.top - B.top) / z, r.width / z, r.height / z].map(Math.round); };
+    const rr = (e) => { const r = e.getBoundingClientRect(); return [(r.left - B.left) / z - root.clientLeft, (r.top - B.top) / z - root.clientTop, r.width / z, r.height / z].map(Math.round); };   // 바깥 = 옛 .grd-inner(테두리 없음) ↔ 새 호스트(외곽선 테두리 안쪽부터)
     const sty = (e) => { const s = getComputedStyle(e); return [s.fontSize, s.fontWeight, s.color, s.lineHeight, s.textAlign].join(' '); };
-    return [...root.querySelectorAll(cellSel)].map((k) => ({ rc: rc(k), box: rr(k),
+    return [...root.querySelectorAll(cellSel)].map((k) => ({ rc: rc(k), box: rr(k), bd: bdOf(k),
       lines: [...k.querySelectorAll(lineSel)].map((e) => { const t = e.matches('.grd-gap, .gap-block') ? 'gap' : e.matches('.grd-divider, hr') ? 'dv' : 'txt';
         return { t, box: rr(e), text: t === 'txt' && e.dataset.isPlaceholder !== 'true' ? e.textContent : '', sty: t === 'txt' ? sty(e) : t === 'dv' ? getComputedStyle(e)[e.tagName === 'HR' ? 'borderTopColor' : 'backgroundColor'] : '' }; }) }))
       .sort((a, b) => a.rc[0] - b.rc[0] || a.rc[1] - b.rc[1]);
@@ -149,6 +151,7 @@ const RUN_SRC = `async (list) => {
     o.forEach((k, i) => { const m = n[i];
       if (String(k.rc) !== String(m.rc)) bad.push('칸 차례 ' + k.rc + ' ≠ ' + m.rc);
       if (!near(k.box, m.box)) bad.push('칸 ' + k.rc + ' 상자 ' + k.box + ' ≠ ' + m.box);
+      if (k.bd !== m.bd) bad.push('칸 ' + k.rc + ' 테두리 ' + k.bd + ' ≠ ' + m.bd);
       if (k.lines.length !== m.lines.length) return bad.push('칸 ' + k.rc + ' 줄 수 ' + k.lines.length + ' ≠ ' + m.lines.length);
       k.lines.forEach((l, j) => { const q = m.lines[j];
         if (l.t !== q.t) bad.push('칸 ' + k.rc + ' 줄 ' + j + ' 종류 ' + l.t + ' ≠ ' + q.t);
@@ -179,6 +182,9 @@ const RUN_SRC = `async (list) => {
     if (!block || !block.querySelector(':scope > .grd-inner')) { out.push({ state: 'oldfail', why: ['옛 렌더 없음'] }); continue; }
     const n0 = norm(block), s0 = snap(block.querySelector('.grd-inner'), ':scope > .grd-cell', ':scope > [data-line]', (k) => [+k.dataset.r, +k.dataset.c]);
     const html0 = block.outerHTML;
+    const rules0 = (() => { const O = block.getBoundingClientRect(), z = O.width / block.offsetWidth;
+      return [...block.querySelectorAll('.grd-crule, .grd-rrule')].map((e) => { const r = e.getBoundingClientRect(); return [(r.left - O.left) / z, (r.top - O.top) / z, r.width / z, r.height / z].map(Math.round).concat(getComputedStyle(e).backgroundColor); }).sort((a, b) => a[0] - b[0] || a[1] - b[1]); })();
+    const out0 = bdOf(block);
     const oldCs = it.probe ? [...block.querySelectorAll('[data-line]')].map((e) => e.className + ':' + JSON.stringify(cs(e))).join(' ; ') : '';
     let r;
     try { r = window.gfConvertGridToFrame(block); } catch (e) { out.push({ state: 'fail', why: ['변환 던짐: ' + (e && e.message)] }); continue; }
@@ -191,6 +197,14 @@ const RUN_SRC = `async (list) => {
     }
     const s1 = snap(r.host, ':scope > [data-grid-cell="true"]', '.gap-block, .text-block [class^="tb-"], .divider-block > hr', (k) => [+k.dataset.gr, +k.dataset.gc]);
     const bad = diff(s0, s1).map((x) => '판정2 ' + x);
+    {   // 칸 사이 줄(옛 .grd-crule/.grd-rrule ↔ 새 .fg-lines > i) · 외곽선(옛 블럭 ↔ 새 호스트 네 변) — 바깥 상자 기준
+      const rects = (outer, sel) => { const O = outer.getBoundingClientRect(), z = O.width / outer.offsetWidth;
+        return [...outer.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return [(r.left - O.left) / z, (r.top - O.top) / z, r.width / z, r.height / z].map(Math.round).concat(getComputedStyle(e).backgroundColor); }).sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
+      const ro = rules0, rn = rects(r.host, ':scope > .fg-lines > i');
+      if (ro.length !== rn.length) bad.push('판정2 칸 사이 줄 수 ' + ro.length + ' ≠ ' + rn.length);
+      else ro.forEach((a, i) => { const b = rn[i]; if (a.slice(0, 4).some((v, j) => Math.abs(v - b[j]) > 1) || a[4] !== b[4]) bad.push('판정2 칸 사이 줄 ' + i + ' ' + a + ' ≠ ' + b); });
+      if (out0 !== bdOf(r.host)) bad.push('판정2 외곽선 ' + out0 + ' ≠ ' + bdOf(r.host));
+    }
     if (it.probe && bad.length) {   // GF_ONLY 로 고른 모델만 — 첫 어긋난 칸의 옛/새 꼴
       const m = /칸 (\d+),(\d+)/.exec(bad[0]), [pr, pc] = m ? [m[1], m[2]] : ["0", "0"];
       bad.push('PROBE old-html ' + html0.slice(0, 1500));
