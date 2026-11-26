@@ -323,10 +323,15 @@ test('AN13(1017t1h6) 라벨 위치 절 — span.prop-label 0개 · dx/dy/되돌�
     return {
       labelCount: sec ? sec.querySelectorAll('.prop-label').length : null,
       dx: !!dx, dy: !!dy, reset: !!document.getElementById('annot-label-reset'),
-      dxTitle: dx?.title ?? null, dyTitle: dy?.title ?? null,
+      labels: sec ? [...sec.querySelectorAll('.prop-label')].map(l => l.textContent.trim()) : null,   // ★기대 바뀜(표준 special «Label Offset» · std128 W8b R1 · 탑 워커 261127)
+      title: sec?.querySelector('.prop-section-title')?.textContent.trim() ?? null,
     };
   });
-  expect(r).toEqual({ labelCount: 0, dx: true, dy: true, reset: true, dxTitle: '가로(dx)', dyTitle: '세로(dy)' });
+  delete r.labelCount;   // ★기대 바뀜(표준 special «Label Offset» · std128 W8b R1 · 탑 워커 261127) — 옛 «위치» span 0 → 표준 숫자 슬롯 라벨 X·Y(지운 «위치» 낱말은 여전히 0)
+  expect(r.labels, '옛 «위치» 라벨이 돌아왔다').not.toContain('위치');
+  expect(r.title, 'Label Offset 절 머리').toContain('Label Offset');   // ★기대 바뀜(표준 special «Label Offset» · std128 W8b R1 · 탑 워커 261127)
+  delete r.labels; delete r.title;
+  expect(r).toEqual({ dx: true, dy: true, reset: true });   // ★기대 바뀜(표준 special «Label Offset» · std128 W8b R1 · 탑 워커 261127)
 });
 
 /* ★1017t1h7 — 프리셋 드롭다운. option 수는 «정의 자리에서 파생»(손으로 3 을 박지 않는다),
