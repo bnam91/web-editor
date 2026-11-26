@@ -152,7 +152,7 @@ function addLayerRename(nameSpan, targetEl, fallbackName, datasetKey = 'layerNam
       window.pushHistory?.();
     };
     const onKeyDown = ev => {
-      if (ev.key === 'Enter')  { ev.preventDefault(); nameSpan.blur(); }
+      if (ev.key === 'Enter' && !ev.isComposing)  { ev.preventDefault(); nameSpan.blur(); }   // 한글 조합 중 Enter 는 조합 확정 몫(리뷰3 IME)
       if (ev.key === 'Escape') { nameSpan.textContent = orig; nameSpan.blur(); }
     };
     nameSpan.addEventListener('keydown', onKeyDown);
@@ -435,9 +435,7 @@ function makeLayerGroupItem(groupEl, sec, appendRowFn) {
   header.tabIndex = 0;
   header.setAttribute('role', 'button');
   header.setAttribute('aria-label', `${name} 그룹`);
-  header.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); header.click(); }
-  });
+  header.addEventListener('keydown', e => _rowKey(e, header, groupEl));
   header.querySelector('.layer-item-name').textContent = name;   // ★이름은 글자로 (T-049)
   addLayerRename(header.querySelector('.layer-item-name'), groupEl, 'Group', 'name');
 
@@ -986,9 +984,12 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
    안 그러면 줄이 preventDefault + 다시 고르기를 해서 Enter 한 겹 내려가기·⇧Enter 부모가 레이어 초점에선 아예 안 됐다. Space·안 골라진 줄 Enter = 옛 그대로(그 줄 고르기). */
 function _rowKey(e, row, el) {
   if (e.key !== 'Enter' && e.key !== ' ') return;
-  if (e.key === 'Enter' && (e.shiftKey || el?.classList?.contains('selected') || el?.querySelector?.(':scope > .shape-block.selected'))) return;
+  if (e.isComposing) return;
+  /* 골라짐 = 그 블럭 자신 · 옛 그룹(group-selected) · 래퍼 안 직속(글자 래퍼 = 글자 · 도형 래퍼 = 도형). 안 골라진 줄의 ⇧Enter 도 옛 그대로 «그 줄 먼저»(리뷰3 C) */
+  if (e.key === 'Enter' && el && (el.classList?.contains('selected') || el.classList?.contains('group-selected') || el.querySelector?.(':scope > .selected'))) return;
   e.preventDefault(); row.click();
 }
+window.layerRowKey = _rowKey;   // layer-panel.js 의 «역할 없는 줄» 후처리도 같은 한 벌(리뷰3 D)
 /* t13B-03 R3(현빈 261125 «레이어 패널: 그룹 안 순서 바꾸기 · 안으로 넣기») — 그룹 자식 목록에 놓으면 그 그룹 «안» 그 자리(쌓기 순서 = DOM 순서 · 레이어 순서와 같다).
    피그마식: 끌어서 그룹을 떠나는 길은 레이어 패널뿐이고(캔버스 끌기는 block-drag.js 가 막는다), 들어오는 것도 여기서. 화면 자리는 그대로(좌표를 그룹 안쪽 원점으로 바꾼다) · 상자는 자식을 따라 늘어난다(R1 · growGroupToFitChildren).
    ⛔다른 섹션 것·그룹 자신·그 조상·오버레이 줄은 안 받는다(그땐 섹션 목록 처리기로 안 넘기고 그냥 무시 — 놓을 자리가 그룹 안이었으니).
@@ -1046,7 +1047,8 @@ function bindGroupLayerDrop(groupEl, list) {
       if (m.abs) return;
       /* ③ 흐름 → 좌표: 보이던 폭을 style·dataset 둘 다에(dataset '100%' 가 남으면 ⌘Z·열기 뒤 부푼다) · 흐름 마진(가운데 auto·패딩 제외 음수·회전 보정)은 좌표가 이미 담았으니 걷는다 · translate 도 left/top 이 담았다 */
       if (el.offsetWidth !== m.w || el.dataset.width != null) { el.style.width = m.w + 'px'; el.style.maxWidth = 'none'; if (el.dataset.width != null) el.dataset.width = String(m.w); }   // max-width:100% 면 그룹 폭에 잘린다 — 그룹이 자식을 따라 늘어난다(R1)
-      el.style.marginLeft = '0'; el.style.marginRight = '0';   // 흐름 가로 마진(가운데 auto·패딩 제외 음수)만 — 위·아래는 회전 보정·반사 여백(rotMarginY·rfMarginY)의 자리라 applyFrameRotationMargin 이 맡는다(리뷰2 ③)
+      el.style.marginLeft = '0'; el.style.marginRight = '0';   // 흐름 가로 마진(가운데 auto·패딩 제외 음수) — 좌표가 보이는 상자로 이미 담았다
+      if (el.dataset.rotMarginY == null) el.style.removeProperty('margin-top');   // 리뷰3 A — 흐름 위 마진(⌘G 흐름 그룹의 −dy 등)도 top 이 담았다 · 회전 보정분은 아래 applyFrameRotationMargin 이 걷는다 · 아래 마진(반사 rfMarginY)은 남긴다(리뷰2 ③)
       if (el.style.transform) el.style.transform = el.style.transform.replace(/translate\([^)]*\)\s*/g, '').trim();
       delete el.dataset.translateX; delete el.dataset.translateY;
       window.applyFrameRotationMargin?.(el);   // absolute 면 rotMarginY 를 걷는다(frame-geometry)

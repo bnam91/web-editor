@@ -2555,6 +2555,8 @@ function pasteClipboard() {
 // Option 키 독립 추적 (Korean IME가 altKey를 먹어버리는 문제 대응)
 window._optionKeyHeld = false;
 document.addEventListener('keydown', e => { if (e.code === 'AltLeft' || e.code === 'AltRight') window._optionKeyHeld = true; }, true);
+/* 76행 t13B-03 리뷰3 ④ — 자르는 프레임은 스크롤되지 않는다(FigCraft: 편집 문서엔 스크롤 오프셋 없음 · crates/doc/src/node.rs:492-494 · 스크롤은 present 전용 crates/doc/src/proto.rs:828-834). CSS 는 overflow:clip(css/editor-blocks.css) · 옛 저장본·인라인 overflow:hidden 프레임은 여기서 되돌린다 */
+document.addEventListener('scroll', (e) => { const t = e.target; if (t?.classList?.contains('frame-block') && (t.scrollLeft || t.scrollTop)) { t.scrollLeft = 0; t.scrollTop = 0; } }, true);
 document.addEventListener('keyup',   e => { if (e.code === 'AltLeft' || e.code === 'AltRight') window._optionKeyHeld = false; }, true);
 // ★ stuck 방지: Option을 누른 채 창 포커스/가시성을 잃으면(앱 전환·Spotlight·Alt-tab) keyup을 못 받아
 //   _optionKeyHeld가 영구 true로 남고 → ⌘G가 ⌘⌥G(프레임 묶기)로 오라우팅돼 스크래치/블록 그룹이 안 된다.
@@ -2779,8 +2781,9 @@ function _pickLayerUnits(units) {
 function _selectChildLayers() {
   if (canvasEl.querySelector(SECTION_BLOCK_TYPE_SEL_SELECTED)) return false;   // 블럭(글자 등)을 골랐다 — 글자 Enter = 편집(옛 길)
   const picked = _leafSelFrames();
-  if (picked.length !== 1 || window._innermostEntryFrame?.(picked[0], true) !== picked[0]) return false;   // 진짜 프레임·그룹 하나만(도형·글자 래퍼·배너 외곽 아님)
-  const units = [...picked[0].children].filter((c) => c.id && c.matches('.frame-block, ' + SECTION_BLOCK_TYPE_SEL));   // shortcut: 프레임 안 .row 는 안 센다 — 자유·스택 프레임 자식은 직속이다
+  if (!picked.length || picked.some((f) => window._innermostEntryFrame?.(f, true) !== f)) return false;   // 진짜 프레임·그룹만(도형·글자 래퍼·배너 외곽 아님)
+  /* 여럿 골랐으면 직계 자식의 합(FigCraft select.rs:66-79 — 고른 것마다 children 을 잇는다 · 리뷰3 B 연타가 겹마다 내려가게) */
+  const units = picked.flatMap((f) => [...f.children].filter((c) => c.id && c.matches('.frame-block, ' + SECTION_BLOCK_TYPE_SEL)));   // shortcut: 프레임 안 .row 는 안 센다 — 자유·스택 프레임 자식은 직속이다
   return units.length ? _pickLayerUnits(units) : false;
 }
 function _selectParentLayer() {

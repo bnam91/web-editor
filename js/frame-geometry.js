@@ -614,15 +614,29 @@ export function growGroupToFitChildren(el) {
   let n = 0;
   for (let g = el && el.parentElement && el.parentElement.closest('.frame-block[data-group="true"]'); g; g = g.parentElement && g.parentElement.closest('.frame-block[data-group="true"]')) {
     const kids = [...g.children].filter((c) => c.style && c.style.position === 'absolute');
-    if (!kids.length) continue;
     const L = (c) => parseFloat(c.style.left) || 0, T = (c) => parseFloat(c.style.top) || 0;
-    /* ★리뷰 261126 ④ · 리뷰2 ②(지디 76) — 흐름 그룹(섹션 직속 ⌘G · absolute 아님)은 «아래로 높이만» 키운다: 흐름 자리라 왼·위로 못 밀고(음수 marginTop 은 회전 보정이 덮는다) ·
-       폭 100% 를 px 로 바꾸면 섹션 밖으로 나간다. 높이는 흐름이라 아래 블럭이 같이 밀린다(겹침 없음). */
+    /* ★리뷰 261126 ④ · 리뷰2 ② · 리뷰3 E·F·G(지디 76) — 흐름 그룹(섹션 직속 ⌘G · absolute 아님)은 «아래로 높이만» 키운다: 흐름 자리라 왼·위로 못 밀고 · 폭 100% 를 px 로 바꾸면 섹션 밖으로 나간다 ·
+       높이는 흐름이라 아래 블럭이 같이 밀린다(겹침 없음).
+       E 위·왼으로 나간 자식은 0 으로 접는다(그 자식만 · 위로 안 크니 안 접으면 overflow:hidden 에 잘려 안 보인다) · G 흐름 자식(안 흐름 그룹 등)도 높이에 센다 · F 돌린 그룹은 회전 보정 마진을 다시 잰다.
+       shortcut: 접힌 자식은 놓은 자리에서 그만큼 옮겨진다 — 피그마식 «위로 늘기»가 필요해지면 섹션 흐름 자리째 옮기는 길로. */
     if (g.style.position !== 'absolute') {
-      const ch = g.offsetHeight - g.clientHeight, h = Math.ceil(Math.max(...kids.map((c) => T(c) + c.offsetHeight)) + ch);
-      if (h > g.offsetHeight) { g.style.height = h + 'px'; g.style.minHeight = h + 'px'; g.dataset.height = String(h); n++; }
+      kids.forEach((c) => {
+        const ux = Math.max(0, -L(c)), uy = Math.max(0, -T(c));
+        if (!ux && !uy) return;
+        if (c.classList.contains('sticker-block') && window._translateSticker) { window._translateSticker(c, ux, uy); return; }
+        if (c.dataset.x != null && c.dataset.y != null) { c.dataset.x = String((parseFloat(c.dataset.x) || 0) + ux); c.dataset.y = String((parseFloat(c.dataset.y) || 0) + uy); }
+        c.style.left = (L(c) + ux) + 'px'; c.style.top = (T(c) + uy) + 'px';
+        if (c.dataset.offsetX != null) c.dataset.offsetX = String(L(c));
+        if (c.dataset.offsetY != null) c.dataset.offsetY = String(T(c));
+        if (c.classList.contains('zoom-block')) window.renderZoomBlock?.(c);
+      });
+      const all = [...g.children].filter((c) => c.offsetParent === g);
+      if (!all.length) continue;
+      const ch = g.offsetHeight - g.clientHeight, h = Math.ceil(Math.max(...all.map((c) => (c.style.position === 'absolute' ? T(c) : c.offsetTop) + c.offsetHeight)) + ch);
+      if (h > g.offsetHeight) { g.style.height = h + 'px'; g.style.minHeight = h + 'px'; g.dataset.height = String(h); applyFrameRotationMargin(g); n++; }
       continue;
     }
+    if (!kids.length) continue;
     const dx = Math.max(0, -Math.min(...kids.map(L))), dy = Math.max(0, -Math.min(...kids.map(T)));
     if (dx || dy) {
       kids.forEach((c) => {

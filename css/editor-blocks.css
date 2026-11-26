@@ -28,7 +28,7 @@
        ＋ ★끌는 ★동안은 ★아래 `:has()` 가 ★★푼다(= ★끌면서 ★위치가 보인다 · 현빈 ㄴ)
      ⚠️★★남은 칸 — ★밖에 ★«놓고 나면» 그 블록은 ★안 보인다(값은 남는다). ★★그건 ★09-28 증상과 ★같은 꼴이다.
        ★지디·현빈이 ★ㄴ 을 ★그렇게 고른 것이고, ★「놓을 때 안으로 되돌릴까」는 ★★열린 칸이다. ⛔조용히 더하지 마라. */
-  overflow: hidden;
+  overflow: clip;   /* 76행 t13B-03 리뷰3 ④ — hidden 은 «숨은 스크롤 상자»라 scrollIntoView·끌기가 scrollLeft 를 남겨 화면이 저장 좌표와 어긋났다(실앱 25px). clip = 자르기만(FigCraft crates/pdf/src/draw.rs:370-378 · 편집 문서엔 스크롤 오프셋 없음 crates/doc/src/node.rs:492-494) */
   display: flex;
   flex-direction: column;
   min-height: 60px;
@@ -126,7 +126,7 @@
    ★★`> ` 직속 자식이다 — ★손자까지 열면 ★먼 조상 프레임들이 ★같이 풀린다.
    ★★거는·떼는 자리 = `js/block-drag.js` onMove/onUp ★한 쌍. ⛔onUp 에서 ★안 떼면 ★영구 visible = ★고치기 전과 같다. */
 .frame-block[data-radius]:not([data-radius="0"]) {
-  overflow: hidden;
+  overflow: clip;
 }
 /* ★★2026-10-10 ★2차 — ★★자리와 ★선택자를 ★고쳤다. ★잰 값으로.
    ★★⑴ ★자리: ★위 ★모서리 규칙 ★★«뒤»로 옮겼다. ★명시도가 ★같아져(★속성/의사류 ★둘) ★★나중이 ★이긴다.
@@ -156,7 +156,7 @@
    ⚠️대가: 도형 손잡이처럼 프레임 «안»에 그려지는 손잡이는 프레임 밖으로 나간 만큼 잘린다
      (아래 「도형 선택 시 overflow 해제」가 풀어 주던 것을 이 켬이 다시 막는다). 켠 사람이 고른 것이다. */
 .frame-block[data-clip-content="true"] {
-  overflow: hidden !important;
+  overflow: clip !important;
 }
 /* ★★배경 «프레임 안 위치·크기» 편집을 켜 둔 동안만 푼다 (2026-10-10 · 현빈 1009t3-③).
    ★까닭 — 그 편집기는 숙주 «안»에 임시 대리 요소를 넣고 그 위에 네 귀·네 변 손잡이를 그린다.
