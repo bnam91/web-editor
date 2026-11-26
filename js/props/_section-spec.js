@@ -64,7 +64,7 @@ export const SECTION_TITLE = Object.freeze({
   effects: 'Effects',
   selection: 'Selection Colors',
   export: 'Export',
-  template: 'Template',
+  template: 'Templates',   // 현빈 261126 16:42 ⑯ «Templates 뒤에 s» — 정본 v1 순서 «Effects → GIF → Templates»(현빈 261122) 낱말 그대로
 });
 
 /** 절 제목 규칙 — 단어(Title Case 「Abc」 또는 약어 [A-Z0-9]{2,4}) 1~2개 + 선택 개수 접미(「Cards 3」). 한글·괄호·기호면 거짓. */
