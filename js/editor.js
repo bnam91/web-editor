@@ -2310,22 +2310,26 @@ document.addEventListener('cut', (e) => {   // ★157 — 메뉴 «편집›오�
 /* 141 FIGMA-CLIPBOARD-PASTE-01 ③ — Figma ⌘C(text/html 의 (figma) 덩어리)를 새 섹션으로. 클립보드 «내용»은 paste 사건에만 오므로 여기서 가른다.
    겹침 잣대 = 스크래치 그림과 같음(clipboardPrefersInternal — OS 글이 내가 쓴 그대로면 고디터 안 복사가 이김) · (figma) 없으면 손 0.
    가로채면 keydown 쪽 _appPaste 의 pasteClipboard 를 _scratchJustHandledPaste 로 막는다(scratch-pad 와 같은 깃발). */
+/* 141 보안 ④ — 사건을 잡는 건 «(figma)…(/figma) 꼴 + 해독 성공 + 프레임 ≥1» 일 때만(아니면 지금 붙여넣기 그대로).
+   해독은 동기라야 그 판정을 사건 안에서 한다 → 모듈은 시작 때 미리 불러 둔다(아직이면 이번 ⌘V 는 안 잡음 = 옛 길). */
+let _figClip = null;
+import('./io/figma-clipboard.js').then((m) => { _figClip = m; }).catch((err) => console.warn('[figma-paste] 모듈', err));
 document.addEventListener('paste', (e) => {
-  if (e.defaultPrevented || _nativeClipSkip()) return;
+  if (e.defaultPrevented || _nativeClipSkip() || !_figClip) return;
   const html = e.clipboardData?.getData?.('text/html') || '';
-  if (!html.includes('(figma)') || clipboardPrefersInternal(e)) return;
+  if (!/\(figma\)[\s\S]*?\(\/figma\)/.test(html) || clipboardPrefersInternal(e)) return;
+  const r = _figClip.decodeFigmaClipboard(html);
+  const out = r && _figClip.figmaClipToFrames(r.message);
+  if (!out?.frames.length) return;
   e.preventDefault();
   window._scratchJustHandledPaste = true;
   setTimeout(() => { window._scratchJustHandledPaste = false; }, 100);
   const after = getSelectedSection();
-  Promise.all([import('./io/figma-clipboard.js'), import('./io/import-figma-json.js')]).then(([fc, ij]) => {
-    const r = fc.decodeFigmaClipboard(html);
-    const out = r && fc.figmaClipToFrames(r.message);
-    if (!out?.frames.length) { window.showToast?.('Figma 복사본을 읽지 못했어요'); return; }
+  import('./io/import-figma-json.js').then((ij) => {
     window.ensureHistoryCheckpoint?.('붙여넣기 전');
     ij.importFigmaFrames(out.frames, null, { after, preserveHistory: true });
     if (out.missingImages) window.showToast?.(`그림 ${out.missingImages}개는 클립보드에 안 실렸어요 — Figma 에서 내보내 넣어 주세요`);
-  }).catch((err) => { console.warn('[figma-paste]', err); window.showToast?.('Figma 복사본을 읽지 못했어요'); });
+  }).catch((err) => { console.warn('[figma-paste]', err); window.showToast?.('Figma 복사본을 넣지 못했어요'); });
 });
 document.addEventListener('paste', (e) => {
   if (Date.now() - _keyPasteAt < 500 || _nativeClipSkip()) return;
