@@ -8,14 +8,25 @@ import { Inflate } from '../../node_modules/fflate/esm/browser.js';
 import { decompress as zstdDecompress } from '../../node_modules/fzstd/esm/index.mjs';
 
 const MAGIC = 'fig-kiwi';
-const MAX_B64 = 256 * 1024 * 1024;   // FigCraft 와 같은 상한
+/* 141 재리뷰 — base64 상한 = 덩이 둘 × MAX_CHUNK_IN(16MB) 의 base64(×4/3) + 여유. 옛 256MB(FigCraft) 는 atob 중 ~600MB 를 잡았다 */
+export const MAX_B64 = 48 * 1024 * 1024;
+
+/* «(figma)»…«(/figma)» 자리 — indexOf 두 번(정규식 [\s\S]*? 는 열림만 여럿·닫힘 없음 1MB 에 분 단위 · 141 재리뷰) */
+function _figmaSpan(html) {
+  if (typeof html !== 'string') return null;
+  const a = html.indexOf('(figma)');
+  if (a < 0) return null;
+  const b = html.indexOf('(/figma)', a + 7);
+  return b < 0 ? null : [a + 7, b];
+}
+/** text/html 에 (figma)…(/figma) 꼴이 있나 (붙여넣기 입구가 쓴다 · 해독은 안 함) */
+export const hasFigmaBlock = (html) => _figmaSpan(html) !== null;
 
 /** text/html → (figma) 바이트 | null */
 export function extractFigmaBuffer(html) {
-  if (typeof html !== 'string') return null;
-  const m = html.match(/\(figma\)([\s\S]*?)\(\/figma\)/);
-  if (!m) return null;
-  const b64 = m[1].replace(/\s+/g, '');
+  const sp = _figmaSpan(html);
+  if (!sp || sp[1] - sp[0] > MAX_B64 * 2) return null;   // 빈칸 걷기 전 길이도 묶음
+  const b64 = html.slice(sp[0], sp[1]).replace(/\s+/g, '');
   if (!b64 || b64.length > MAX_B64) return null;
   try {
     const bin = atob(b64);
@@ -56,36 +67,30 @@ function _inflateCapped(bytes) {
   for (const p of parts) { out.set(p, o); o += p.length; }
   return out;
 }
-/* fzstd 는 프레임 머리를 읽자마자 창 크기만큼 잡는다(≤2GB) → 풀기 «전»에 프레임·블럭 머리만 걸어 창·출력 상한을 잰다(RFC 8878 §3.1) */
+/* fzstd 는 프레임 머리를 읽자마자 max(창, 선언 크기) 만큼 잡는다(≤2GB) → 풀기 «전»에 프레임·블럭 머리만 걸어 잰다(RFC 8878 §3.1).
+   ★프레임은 정확히 1개(Figma 실측 = 1) — 여러 프레임이면 프레임마다 따로 잡아 합이 상한을 넘는다(141 재리뷰 ①②) · skippable·뒤꼬리 바이트도 거절 */
 function _zstdBound(b) {
-  let i = 0, out = 0;
-  while (i < b.length) {
-    if (i + 8 <= b.length && (b[i + 3] === 0x18 && (b[i + 2] === 0x4d) && (b[i + 1] === 0x2a) && (b[i] & 0xf0) === 0x50)) {   // skippable
-      i += 8 + (b[i + 4] | (b[i + 5] << 8) | (b[i + 6] << 16)) + b[i + 7] * 16777216; continue;
-    }
-    if (!(b[i] === 0x28 && b[i + 1] === 0xb5 && b[i + 2] === 0x2f && b[i + 3] === 0xfd)) throw new Error('zstd: 표식');
-    const fhd = b[i + 4], ss = (fhd >> 5) & 1, fcf = fhd >> 6, did = fhd & 3, cc = (fhd >> 2) & 1;
-    let j = i + 5;
-    let win = 0;
-    if (!ss) { const wd = b[j++]; const wb = 2 ** (10 + (wd >> 3)); win = wb + (wb / 8) * (wd & 7); }
-    j += [0, 1, 2, 4][did];
-    const fsb = fcf ? 1 << fcf : ss;
-    let fss = 0; for (let k = 0; k < fsb; k++) fss += b[j + k] * 2 ** (8 * k);
-    if (fcf === 1) fss += 256;
-    j += fsb;
-    if (win > MAX_CHUNK_OUT || fss > MAX_CHUNK_OUT) throw new Error('zstd: 창/내용 상한 넘음');
-    for (;;) {
-      if (j + 3 > b.length) throw new Error('zstd: 블럭 잘림');
-      const h = b[j] | (b[j + 1] << 8) | (b[j + 2] << 16), last = h & 1, type = (h >> 1) & 3, size = h >>> 3;
-      j += 3;
-      out += type === 2 ? 128 * 1024 : size;   // 압축 블럭은 최대 128KB 로 풂 · raw/RLE 는 Block_Size 그대로
-      j += type === 1 ? 1 : type === 2 || type === 0 ? size : 0;
-      if (out > MAX_CHUNK_OUT) throw new Error('zstd: 출력 상한 넘음');
-      if (last) break;
-    }
-    i = j + (cc ? 4 : 0);
+  if (!(b[0] === 0x28 && b[1] === 0xb5 && b[2] === 0x2f && b[3] === 0xfd)) throw new Error('zstd: 표식');
+  const fhd = b[4], ss = (fhd >> 5) & 1, fcf = fhd >> 6, did = fhd & 3, cc = (fhd >> 2) & 1;
+  let j = 5, win = 0, out = 0;
+  if (!ss) { const wd = b[j++]; const wb = 2 ** (10 + (wd >> 3)); win = wb + (wb / 8) * (wd & 7); }
+  j += [0, 1, 2, 4][did];
+  const fsb = fcf ? 1 << fcf : ss;
+  let fss = 0; for (let k = 0; k < fsb; k++) fss += b[j + k] * 2 ** (8 * k);
+  if (fcf === 1) fss += 256;
+  j += fsb;
+  if (Math.max(win, fss) > MAX_CHUNK_OUT) throw new Error('zstd: 창/내용 상한 넘음');
+  for (;;) {
+    if (j + 3 > b.length) throw new Error('zstd: 블럭 잘림');
+    const h = b[j] | (b[j + 1] << 8) | (b[j + 2] << 16), last = h & 1, type = (h >> 1) & 3, size = h >>> 3;
+    j += 3;
+    out += type === 2 ? 128 * 1024 : size;   // 압축 블럭은 최대 128KB 로 풂 · raw/RLE 는 Block_Size 그대로
+    j += type === 1 ? 1 : type === 2 || type === 0 ? size : 0;
+    if (out > MAX_CHUNK_OUT) throw new Error('zstd: 출력 상한 넘음');
+    if (last) break;
   }
-  return out;
+  if (j + (cc ? 4 : 0) !== b.length) throw new Error('zstd: 프레임 1개만');   // skippable·두 번째 프레임·뒤꼬리 거절
+  return Math.max(out, fss);
 }
 function _unpack(c) {
   if (c.bytes.length > MAX_CHUNK_IN) throw new Error('덩이 입력 상한 넘음');
@@ -93,8 +98,12 @@ function _unpack(c) {
   return _inflateCapped(c.bytes);
 }
 
-/* 해석형 kiwi 해독 — kiwi-esm.js 코드 생성기가 만드는 코드와 같은 규칙(배열·deprecated·enum 이름·message 필드 번호) */
+/* 해석형 kiwi 해독 — kiwi-esm.js 코드 생성기가 만드는 코드와 같은 규칙(배열·deprecated·enum 이름·message 필드 번호)
+   ★값 예산 VALUE_MAX(141 재리뷰 ⑤) — 빈 메시지 원소는 1바이트라 64MB 가 {} 6400만 개가 된다 · 실측 클립보드는 수천 개
+   ★결과·정의 표는 원형 없는 객체(__proto__·constructor 같은 이름이 원형을 바꾸거나 Object 함수로 새지 않게) */
+export const VALUE_MAX = 1000000;
 function _readValue(bb, type, defs) {
+  if (++defs.values > VALUE_MAX) throw new Error('kiwi: 값 예산 넘음');
   switch (type) {
     case 'bool': return !!bb.readByte();
     case 'byte': return bb.readByte();
@@ -105,7 +114,7 @@ function _readValue(bb, type, defs) {
     case 'int64': return bb.readVarInt64();
     case 'uint64': return bb.readVarUint64();
   }
-  const d = defs.byName[type];
+  const d = Object.hasOwn(defs.byName, type) ? defs.byName[type] : null;
   if (!d) throw new Error('kiwi: 모르는 꼴 ' + type);
   if (d.kind === 'ENUM') return d.enumNames.get(bb.readVarUint());
   return _readDef(bb, d, defs);
@@ -123,7 +132,7 @@ function _readField(bb, f, defs, result) {
   if (!f.isDeprecated) result[f.name] = v;
 }
 function _readDef(bb, d, defs) {
-  const result = {};
+  const result = Object.create(null);
   if (d.kind === 'STRUCT') { for (const f of d.fields) _readField(bb, f, defs, result); return result; }
   for (;;) {
     const id = bb.readVarUint();
@@ -134,24 +143,24 @@ function _readDef(bb, d, defs) {
   }
 }
 function _index(schema) {
-  const byName = {};
+  const byName = Object.create(null);
   for (const d of schema.definitions) {
     byName[d.name] = d;
     if (d.kind === 'ENUM') d.enumNames = new Map(d.fields.map((f) => [f.value, f.name]));
     if (d.kind === 'MESSAGE') d.byValue = new Map(d.fields.map((f) => [f.value, f]));
   }
   /* 141 보안 ③ — 바이트를 안 먹는 STRUCT(필드 0 · 또는 STRUCT 만 거쳐 자기에게 돌아옴)는 배열·재귀로 끝없이 돈다 → 스키마째 거절 */
-  const state = {};
+  const state = Object.create(null);
   const visit = (d) => {
     if (state[d.name] === 1) throw new Error('kiwi: 자기 재귀 STRUCT ' + d.name);
     if (state[d.name] === 2) return;
     state[d.name] = 1;
     if (!d.fields.length) throw new Error('kiwi: 필드 0 STRUCT ' + d.name);
-    for (const f of d.fields) { const t = byName[f.type]; if (t && t.kind === 'STRUCT' && !f.isArray) visit(t); }
+    for (const f of d.fields) { const t = Object.hasOwn(byName, f.type) ? byName[f.type] : null; if (t && t.kind === 'STRUCT' && !f.isArray) visit(t); }
     state[d.name] = 2;
   };
   for (const d of schema.definitions) if (d.kind === 'STRUCT') visit(d);
-  return { byName };
+  return { byName, values: 0 };
 }
 
 /** text/html → { version, schema, message } | null (Figma 덩어리가 없거나 깨졌으면 null — 붙여넣기는 원래 길로) */
@@ -163,7 +172,7 @@ export function decodeFigmaClipboard(html) {
     if (chunks.length < 2) return null;
     const schema = decodeBinarySchema(_unpack(chunks[0]));
     const defs = _index(schema);
-    if (!defs.byName.Message) return null;
+    if (!Object.hasOwn(defs.byName, 'Message')) return null;
     const message = _readDef(new ByteBuffer(_unpack(chunks[1])), defs.byName.Message, defs);
     return { version, schema, message };
   } catch { return null; }
@@ -195,10 +204,11 @@ function _leaf(n, x, y, acc) {
     const fs = _fin(n.fontSize, 16, 1000) || 16;
     const lh = n.lineHeight;
     const st = (n.fontName?.style || '').toLowerCase().replace(/[\s_-]|italic/g, '');
-    const style = { fontSize: fs, fontWeight: _WEIGHT[st] || 400, color: _solid(n) || '#111111' };
+    const style = { fontSize: fs, fontWeight: Object.hasOwn(_WEIGHT, st) ? _WEIGHT[st] : 400, color: _solid(n) || '#111111' };
     const ff = _fontName(n.fontName?.family);
     if (ff) style.fontFamily = ff;
-    const ta = { CENTER: 'center', RIGHT: 'right', JUSTIFIED: 'justify' }[n.textAlignHorizontal];
+    const _TA = { CENTER: 'center', RIGHT: 'right', JUSTIFIED: 'justify' };
+    const ta = Object.hasOwn(_TA, n.textAlignHorizontal) ? _TA[n.textAlignHorizontal] : null;
     if (ta) style.textAlign = ta;
     const lhv = _fin(lh?.value, 0, 10000);
     if (lh?.units === 'PERCENT' && lhv) style.lineHeight = lhv / 100;
@@ -212,7 +222,8 @@ function _leaf(n, x, y, acc) {
   } else acc.skipped++;   // shortcut: VECTOR·LINE·BOOLEAN 은 클립보드에 SVG 가 없어 건너뜀 — 벡터 길이 필요하면 vectorData blobs 풀기
 }
 function _walk(n, ox, oy, kids, acc) {
-  if (n.visible === false) return;
+  if (n.visible === false || acc.seen.has(n)) return;   // 141 재리뷰 ③ — 노드마다 한 번(같은 guid 를 여럿이 가지면 m^d 로 불었다)
+  acc.seen.add(n);
   const p = _pos(n), x = ox + p.x, y = oy + p.y;
   if (_CONTAINERS.has(n.type)) { for (const c of kids(n)) _walk(c, x, y, kids, acc); return; }
   _leaf(n, x, y, acc);
@@ -239,7 +250,7 @@ export function figmaClipToFrames(message) {
   for (const r of roots) {
     if (r.visible === false) continue;
     if (!_CONTAINERS.has(r.type)) { loose.push(r); continue; }
-    const acc = { children: [], missingImages: 0, skipped: 0 };
+    const acc = { children: [], missingImages: 0, skipped: 0, seen: new Set() };
     for (const c of kids(r)) _walk(c, 0, 0, kids, acc);
     out.frames.push({ name: r.name || 'Figma', width: Math.round(_fin(r.size?.x, 0)) || 860, background: _solid(r) || '#ffffff', children: acc.children });
     out.missingImages += acc.missingImages; out.skipped += acc.skipped;
@@ -247,7 +258,7 @@ export function figmaClipToFrames(message) {
   if (loose.length) {
     const x0 = loose.reduce((m, n) => Math.min(m, _pos(n).x), Infinity), y0 = loose.reduce((m, n) => Math.min(m, _pos(n).y), Infinity);
     const x1 = loose.reduce((m, n) => Math.max(m, _pos(n).x + _fin(n.size?.x, 0)), -Infinity);
-    const acc = { children: [], missingImages: 0, skipped: 0 };
+    const acc = { children: [], missingImages: 0, skipped: 0, seen: new Set() };
     for (const n of loose) _walk(n, -x0, -y0, kids, acc);
     out.frames.unshift({ name: loose.length === 1 ? (loose[0].name || 'Figma') : 'Figma', width: Math.round(x1 - x0) || 860, background: '#ffffff', children: acc.children });
     out.missingImages += acc.missingImages; out.skipped += acc.skipped;

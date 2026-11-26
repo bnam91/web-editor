@@ -100,8 +100,14 @@ test('P1 __proto__ · constructor 이름 → 원형 안 바뀜 · 모르는 꼴'
   assert.ok(r, '풀림');
   assert.ok(Object.hasOwn(r.message, '__proto__') && r.message.__proto__ === 7, '제 값으로');
   assert.equal(({}).polluted, undefined);
-  const ctor = { package: null, definitions: [{ name: 'Message', kind: 'MESSAGE', fields: [{ name: 'a', type: 'constructor', isArray: false, isDeprecated: false, value: 1 }] }] };
-  assert.equal(M.decodeFigmaClipboard(html(figKiwi(deflateSync(encodeBinarySchema(ctor)), deflateSync(cat(varu(1), varu(0), varu(0)))))), null, '정의 없는 꼴 = 모르는 꼴');
+  /* 바이너리 스키마는 꼴을 «정의 번호»로 적는다 → 위험한 건 정의 «이름» 자체가 __proto__ · constructor 인 것(이름표에 원형 덮기) */
+  const names = { package: null, definitions: [
+    { name: '__proto__', kind: 'STRUCT', fields: [{ name: 'x', type: 'uint', isArray: false, isDeprecated: false, value: 1 }] },
+    { name: 'constructor', kind: 'STRUCT', fields: [{ name: 'y', type: 'uint', isArray: false, isDeprecated: false, value: 1 }] },
+    { name: 'Message', kind: 'MESSAGE', fields: [{ name: 'p', type: '__proto__', isArray: false, isDeprecated: false, value: 1 }, { name: 'c', type: 'constructor', isArray: false, isDeprecated: false, value: 2 }] }] };
+  const r2 = M.decodeFigmaClipboard(html(figKiwi(deflateSync(encodeBinarySchema(names)), deflateSync(cat(varu(1), varu(5), varu(2), varu(6), varu(0))))));
+  assert.ok(r2, '이름이 __proto__·constructor 인 정의도 제 정의로 풀림');
+  assert.deepEqual(JSON.parse(JSON.stringify(r2.message)), { p: { x: 5 }, c: { y: 6 } });
 });
 
 test('W1 글꼴 스타일 «Constructor» · 정렬 «constructor» → 굵기 400 · 정렬 없음', () => {

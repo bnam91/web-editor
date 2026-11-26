@@ -2317,7 +2317,7 @@ import('./io/figma-clipboard.js').then((m) => { _figClip = m; }).catch((err) => 
 document.addEventListener('paste', (e) => {
   if (e.defaultPrevented || _nativeClipSkip() || !_figClip) return;
   const html = e.clipboardData?.getData?.('text/html') || '';
-  if (!/\(figma\)[\s\S]*?\(\/figma\)/.test(html) || clipboardPrefersInternal(e)) return;
+  if (!_figClip.hasFigmaBlock(html) || clipboardPrefersInternal(e)) return;
   const r = _figClip.decodeFigmaClipboard(html);
   const out = r && _figClip.figmaClipToFrames(r.message);
   if (!out?.frames.length) return;

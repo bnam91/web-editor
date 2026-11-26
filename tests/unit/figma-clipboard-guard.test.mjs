@@ -72,7 +72,7 @@ test('G3 스키마 폭탄 — 배열 길이 > 남은 바이트 · 필드 0 STRUC
     { name: 'Message', kind: 'MESSAGE', fields: [{ name: 'a', type: 'S', isArray: false, isDeprecated: false, value: 1 }] }] }));
   assert.equal(M.decodeFigmaClipboard(html(figKiwi(rec, deflateSync(cat(varu(1), varu(0)))))), null, 'G3c 자기 재귀');
   const ok = M.decodeFigmaClipboard(html(figKiwi(schemaChunk('message Message { uint[] a = 1; }'), deflateSync(cat(varu(1), varu(3), varu(7), varu(8), varu(9), varu(0))))));
-  assert.deepEqual(ok?.message, { a: [7, 8, 9] }, '[음성] 정상 배열');
+  assert.deepEqual({ ...ok?.message }, { a: [7, 8, 9] }, '[음성] 정상 배열(결과는 원형 없는 객체 · 141 재리뷰)');
 });
 
 test('G4 자식 10만 개 → 던지지 않음 · 상한 · skipped', () => {
