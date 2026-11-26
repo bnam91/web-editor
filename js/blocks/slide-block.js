@@ -342,6 +342,25 @@ function _makeCellHandle(cell, block) {
   });
   return h;
 }
+/* 269 ⓑ SLIDE-OUT-CELL-OUTLINE(현빈 22:02 · 지디) — 고른(접힌) 슬라이드의 «블럭 밖으로 나간 칸» = 옅은 테두리(FigCraft 꼴 = 자르는 프레임 밖 자식은 고른 동안 옅은 테두리 · 밀면 따라감).
+   층 = #grd-plus-layer(블럭 DOM·저장·PNG 에 안 샘) · 꼴 = .img-boundary 와 같은 1px sel-color 선(인라인 · 새 CSS 0 · 그 클래스는 그림 편집 걷기가 쓸어 가서 안 빌림) + 옅음. */
+let _sldOut = [];
+function _syncOutCells(block, L) {
+  const want = [];
+  if (block && L) {
+    const br = block.getBoundingClientRect();
+    for (const c of block.querySelector(':scope > .sld-track')?.children || []) { const r = c.getBoundingClientRect(); if (r.width && (r.left < br.left - 0.5 || r.right > br.right + 0.5 || r.top < br.top - 0.5 || r.bottom > br.bottom + 0.5)) want.push(r); }
+  }
+  while (_sldOut.length > want.length) _sldOut.pop().remove();
+  if (!want.length) return;
+  const sr = L.parentElement.getBoundingClientRect(), z = (window.currentZoom || 40) / 100;
+  want.forEach((r, i) => {
+    let d = _sldOut[i];
+    if (!d) { d = _sldOut[i] = document.createElement('div'); d.className = 'sld-out-cell'; d.style.cssText = 'position:absolute;box-sizing:border-box;outline:1px solid var(--sel-color);outline-offset:-1px;opacity:.45;pointer-events:none;'; }
+    if (!d.isConnected) L.appendChild(d);
+    Object.assign(d.style, { left: `${(r.left - sr.left) / z}px`, top: `${(r.top - sr.top) / z}px`, width: `${r.width / z}px`, height: `${r.height / z}px` });
+  });
+}
 function _syncSlidePlus() {
   _sldRaf = 0;
   const L = gridPlusLayer();
@@ -353,7 +372,8 @@ function _syncSlidePlus() {
     Object.assign(_sldCH.el.style, { left: `${(r.right - sr.left) / z}px`, top: `${(r.bottom - sr.top) / z}px` });
   }
   const sel = document.querySelector('#canvas .slide-block.selected');
-  if (sel) window.showSlideResizeHandles?.(sel);   // 267 — 블럭 높이 = 공용 모서리 손잡이 넷(overlay-handles · 옛 .sld-h-handle 갈음 · 숨김은 그쪽 rAF)
+  if (sel) window.showSlideResizeHandles?.(sel);
+  _syncOutCells(sel && !sel.classList.contains('sld-unfold') ? sel : null, L);   // 269 ⓑ — 펼친 동안은 칸이 다 보이니 0   // 267 — 블럭 높이 = 공용 모서리 손잡이 넷(overlay-handles · 옛 .sld-h-handle 갈음 · 숨김은 그쪽 rAF)
   /* 임시 가로 막대 — 고른 슬라이드(접힘)이고 트랙이 블럭보다 넓을 때 · 블럭 바로 아래 */
   const sb = sel && !sel.classList.contains('sld-unfold') && _scrollMax(sel) > 0 && !slideCentered(readSlideState(sel).fx) ? sel : null;
   if (!sb || !L) { if (_sldS) { _sldS.el.remove(); _sldS = null; } }

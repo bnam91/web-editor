@@ -717,6 +717,35 @@ test('O1 칸 그림이 칸보다 크면 — 칸 밖 원본 고스트 + 테두리
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
+/* O2 269 ⓑ SLIDE-OUT-CELL-OUTLINE(현빈 22:02) — 고른(접힌) 슬라이드의 블럭 밖 칸 = 옅은 테두리(#grd-plus-layer .sld-out-cell) · 칸 자리 그대로 · 밀면 따라감 · 펼침·고름 풀림 = 0 · #canvas 흔적 0
+ *    양성대조: _syncOutCells 부름 줄 지운 판 → O2 빨강 */
+test('O2 슬라이드 밀 때 블럭 밖 칸 = 옅은 테두리 · 밀면 따라감 · 펼침·풀림 0', async ({ page }) => {
+  const { errs, id } = await menuScene(page);
+  await page.evaluate((id) => { window.setSlideLayout(document.getElementById(id), { cardW: 50 }); window.selectBlock(id); }, id);
+  await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));
+  const m = () => page.evaluate((id) => {
+    const b = document.getElementById(id), br = b.getBoundingClientRect();
+    const out = [...b.querySelector(':scope > .sld-track').children].map((c) => c.getBoundingClientRect()).filter((r) => r.left < br.left - 0.5 || r.right > br.right + 0.5);
+    const ol = [...document.querySelectorAll('#grd-plus-layer .sld-out-cell')].map((d) => d.getBoundingClientRect());
+    const fit = out.length === ol.length && out.every((r, i) => ['left', 'top', 'width', 'height'].every((k) => Math.abs(r[k] - ol[i][k]) <= 1));
+    return { out: out.length, ol: ol.length, fit, firstOutLeft: out[0] ? out[0].left < br.left : null, inCanvas: document.querySelectorAll('#canvas .sld-out-cell').length, op: ol.length ? getComputedStyle(document.querySelector('#grd-plus-layer .sld-out-cell')).opacity : null };
+  }, id);
+  await expect.poll(async () => (await m()).ol, '[전제] 밖 칸 테두리 섬').toBeGreaterThan(0);
+  const a = await m();
+  console.log('[O2 실측 처음]', JSON.stringify(a));
+  expect({ fit: a.fit, firstOutLeft: a.firstOutLeft, inCanvas: a.inCanvas, faint: +a.op < 1 }, '★처음 = 오른쪽 밖 칸마다 옅은 테두리 · 칸 자리 그대로 · #canvas 0').toEqual({ fit: true, firstOutLeft: false, inCanvas: 0, faint: true });
+  const bar = page.locator('#grd-plus-layer .sld-hscroll');
+  await bar.evaluate((el) => { el.value = el.max; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect.poll(async () => { const q = await m(); return [q.fit, q.firstOutLeft]; }, '★끝까지 밀면 = 왼쪽으로 나간 칸에 테두리(따라감)').toEqual([true, true]);
+  await page.evaluate((id) => window.unfoldSlide(document.getElementById(id), true), id);
+  await expect.poll(async () => (await m()).ol, '★펼친 동안 = 0').toBe(0);
+  await page.evaluate((id) => window.unfoldSlide(document.getElementById(id), false), id);
+  await expect.poll(async () => (await m()).ol, '[전제] 접으면 다시 섬').toBeGreaterThan(0);
+  await page.evaluate(() => window.deselectAll());
+  await expect.poll(async () => (await m()).ol, '★고름 풀면 = 0').toBe(0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
 test('C2 칸 모서리·그림자 — 첫 장면 · Figma · GIF 둥근 모서리', async ({ page }) => {
   const { errs, id } = await menuScene(page);
   await wireCdp(page);
