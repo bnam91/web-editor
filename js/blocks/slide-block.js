@@ -581,7 +581,7 @@ async function _frameCellImgs(block, opts = {}) {
             await g.applyAndSettle(cb);
           }
           const cr = clone.getBoundingClientRect(), rects = cc.map((c) => c.getBoundingClientRect());
-          const cap = await captureCloneToCanvas(clone, w, sectionBgColor(sec), native, sec);
+          const cap = await captureCloneToCanvas(clone, w, sectionBgColor(sec), native, sec, pv ? { skipOutside: true } : undefined);   // 227 — 미리보기만 «클론 밖» 복제 건너뜀(첫 찍기 ≈1.9 → 0.25초) · 내보내기 무변
           const s = cap.canvas.width / cr.width;
           return rects.map((r) => {
             const cv = document.createElement('canvas');
