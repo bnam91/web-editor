@@ -142,3 +142,23 @@ test('F13 칸 사이 줄 — 칸 테두리와 함께면 거절(옛 줄은 칸 �
   const none = planFromLegacy(gm(M1), { ...DS1, colRuleOn: '1' }, { rules: {} });
   assert.deepStrictEqual([none.why, none.plan.gridLines], [[], null]);
 });
+
+/* ── 리뷰 2라운드(지디 261126) ── */
+test('F14 ★1 숨은 칸(합친 칸 아래)의 배경 그림 — 칸 값이든 열 값이든 거절(숨은 데이터는 DECO 만 실어 그림이 조용히 사라졌다)', () => {
+  const IMG = 'data:image/png;base64,iVBORw0KGgo=';
+  const ds = { ...DS1, merges: JSON.stringify([{ r: 0, c: 0, rs: 1, cs: 2 }]) };
+  const cellImg = JSON.parse(JSON.stringify(M1)); cellImg.cells[0][1].bgImg = IMG;
+  assert.ok(planFromLegacy(gm(cellImg), ds, {}).why.join(' ').includes('숨은 칸 배경 그림'));
+  const colImg = JSON.parse(JSON.stringify(M1)); colImg.cols[1].bgImg = IMG;   // 열 값 — (0,1) 은 숨고 (1,1) 은 보임
+  assert.ok(planFromLegacy(gm(colImg), ds, {}).why.join(' ').includes('배경 그림'));
+});
+
+test('F15 ③ 블럭 단위 꾸밈 — 렌더러가 안 쓰는 블럭 인라인 꼴(ctx.blockStyleExtra · DOM 이 잼)·일반 효과 키(rotation·shadow·fxKind·fxOpacity)는 거절', () => {
+  assert.ok(planFromLegacy(gm(M1), DS1, { blockStyleExtra: ['opacity', 'transform'] }).why.join(' ').includes('블럭 꾸밈'));
+  for (const k of ['rotation', 'shadow', 'fxKind', 'fxOpacity']) assert.ok(planFromLegacy(gm(M1), { ...DS1, [k]: '1' }, {}).why.join(' ').includes('블럭 꾸밈'), k);
+});
+
+test('F16 ⑥ 행 높이 하한 0 — 프레임 행 px < 2×cellPadY 면 되돌림 행 높이 음수 대신 0', () => {
+  const f = foldPlan({ cols: ['1fr'], rows: ['6px'], cellPadY: 5, merges: [], cells: [{ r: 0, c: 0, rs: 1, cs: 1, deco: {}, lines: [] }], hidden: [] });
+  assert.strictEqual(f.rows[0].height, 0);
+});
