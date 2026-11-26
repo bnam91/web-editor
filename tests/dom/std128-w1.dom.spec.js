@@ -97,3 +97,16 @@ test('C7 Zoom content · C8 Gradient fill — prop-hint 0(안내 = title)', asyn
   expect(await page.locator('#grad-stops-bar').getAttribute('title')).toContain('중간색');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+test('C9 Mockup kind·content — 라벨 자리 = 이름(기기·섹션) · 손짠 인라인 색(#888·#111) 0 · 단추 = prop-action-btn', async ({ page }) => {
+  const errs = await scene(page, "await window.addDeviceMockupBlock('iphone', 360); window.showMockupProperties(document.querySelector('#canvas .mockup-block'))");
+  await expect(page.locator('#mkp-change-device-btn')).toHaveCount(1);
+  const r = await page.evaluate(() => {
+    const k = document.querySelector('.prop-section[data-sec="kind"]'), c = document.querySelector('.prop-section[data-sec="content"]');
+    const inl = [k, c].flatMap((s) => [...s.querySelectorAll('[style]')].filter((e) => /#888|#111|#333|#ddd/i.test(e.getAttribute('style'))).map((e) => e.id || e.tagName));
+    return { kindLabel: k.querySelector('.prop-label')?.textContent.trim(), secLabel: document.getElementById('mkp-sec-id-input')?.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? null,
+      inl, btn: ['mkp-change-device-btn', 'mkp-capture-btn'].every((id) => document.getElementById(id)?.classList.contains('prop-action-btn')) };
+  });
+  expect(r).toEqual({ kindLabel: '기기', secLabel: '섹션', inl: [], btn: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
