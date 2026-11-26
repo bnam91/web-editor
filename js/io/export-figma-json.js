@@ -8,6 +8,7 @@ import { collabParams, collabSlotSrc } from '../blocks/logo-collab.js';   /* ★
 import { COLLAB_GLYPH } from '../blocks/logo-collab-model.js';
 import { sanitizeRichTextHtml } from '../util/sanitize-rich-text.js';
 import { gridNumOr } from '../blocks/grid-block.js';   /* ★197 내보내기 축 — 0 을 살리는 문 하나(빈 값만 기본 · 두 벌 금지) */
+import { cmpCapOn, CMP_CELL_FMT_KEYS, CMP_ROW_KEEP } from '../blocks/comparison-block.js';   /* QA 261125 M⑴ 리뷰 ④ — 아래 글 키 정규화 한 벌 */
 /* 332 — 모달 슬롯 부분 서식 ↔ 평문 tx 의 글자 범위. 받는 쪽(figma-renderer/text-ranges.mjs)이 칠할 수 있는 굵게·색만 싣는다.
    글자가 평문과 안 맞으면 틀린 자리를 칠하느니 안 싣는다. */
 function _modalTextRanges(html, tx) {
@@ -587,6 +588,14 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         const _tg = getTextGradient(inner);
         if (_tg) {
           block.style.fill = { kind: 'gradient', type: _tg.type, angle: _tg.angle, stops: _tg.stops };
+          /* 0.9.14 11 TEXT-GRAD-FIGMA-PAINT-SPAN-01 — 앱 칠 구간(text-block-color.js syncTextGradGeometry: background-size w px · position 정렬 %)이
+             내용폭보다 좁을 때만 span = { w, at } (렌더러 gradient-paint.mjs 가 구간으로 맞춘다) · 꽉 참·옛 저장본(기하 없음) = 키 없음(옛 바이트).
+             내용폭은 살아있는 DOM 에서(이 el 은 떼어진 사본 — 계산값 없음 · 라벨 :525 선례). */
+          const _sw = parseFloat(inner.style.backgroundSize);
+          const _li = el.id ? document.getElementById(el.id)?.querySelector('.tb-h1, .tb-h2, .tb-body, .tb-caption, .tb-label') : null;
+          let _cw = 0;
+          if (_li) { const _c = getComputedStyle(_li); _cw = _li.clientWidth - (parseFloat(_c.paddingLeft) || 0) - (parseFloat(_c.paddingRight) || 0); }
+          if (_sw > 0 && _cw > 0 && _sw < _cw - 0.5) block.style.fill.span = { w: Math.round(_sw * 10) / 10, at: Math.max(0, Math.min(1, (parseFloat(inner.style.backgroundPosition) || 0) / 100)) };
           const _fh = [..._tg.stops].sort((a, b) => a.offset - b.offset)[0]?.color || '';
           const _m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(_fh);
           if (_m) block.style.color = `rgb(${parseInt(_m[1], 16)}, ${parseInt(_m[2], 16)}, ${parseInt(_m[3], 16)})`;
@@ -946,10 +955,18 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       const dir = el.dataset.lineDir || 'horizontal';
       const lineLength = parseInt(el.dataset.lineLength) || 100; // 가로=% , 세로=px
       const height = dir === 'vertical' ? (padV * 2 + lineLength) : (padV * 2 + weight);
+      /* 0.9.13 277 — 가로 선은 «그려진» 폭·자리(모델 px · offset* 는 캔버스 배율 안 탐)를 싣는다: 앱 = 꽉 참(− padH) 또는 lineWidth px 가운데 · 옛 lineLength(기본 80 박힘)는 가로에 안 씀(drag-utils.js applyDividerStyle). 못 재면(0) 옛 꼴 */
+      const live = (el.id && document.getElementById(el.id)) || el;   // 내보내기는 클론을 걷는다 — 잴 땐 살아 있는 블럭(graph 절과 같은 꼴)
+      const hr = dir === 'vertical' ? null : live.querySelector('.dvd-line');
+      let drawn = {};
+      if (hr && hr.offsetWidth > 0) {   // 자리 = 블럭 왼쪽 끝부터(offsetLeft 는 offsetParent 기준이라 화면 상자 차 ÷ 배율)
+        const er = live.getBoundingClientRect(), hrr = hr.getBoundingClientRect(), k = live.offsetWidth > 0 ? er.width / live.offsetWidth : 1;
+        drawn = { drawnW: hr.offsetWidth, drawnX: Math.round((hrr.left - er.left) / (k || 1)) };
+      }
       return {
         type: 'divider', id: el.id || '',
         color: el.dataset.lineColor || '#cccccc',
-        weight, lineLength, dir, padV, height,
+        weight, lineLength, dir, padV, height, ...drawn,
       };
     }
     // ── GRAPH (graph-block) : 막대/라인 차트 ──
@@ -1040,14 +1057,24 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     }
     // comparison 행: image 행은 객체로 보존(placeholder 텍스트 노출 방지), 그 외 텍스트 (회차12 z8lg3v4 fix)
     function _cmpRow(r) {
-      if (r && typeof r === 'object' && (r.type === 'image' || r.imgSrc !== undefined)) {
+      if (r && typeof r === 'object' && r.type === 'image') {   // 3회차 ② — «칸 그림 빼기»가 imgSrc 를 일부러 남긴다 → 키가 아니라 type 으로(시트 92행 닫음)
         /* ★1012t1D4 셀 이미지 블러 — 에셋(_imageRedactField)과 같은 원칙: 원본 imgSrc 를 싣지 않고 덮개 색만. */
         const rd = r.imgSrc ? normalizeRedact(r.redact) : 0;
-        if (rd > 0) return { type: 'image', imgSrc: '', imgFit: r.imgFit || 'cover', text: r.text || '',
+        const cap = cmpCapOn(r) ? { cap: 1 } : {};   // 리뷰 ④ — true·'1' 도 캔버스와 같게(정규화 한 벌)   // M⑴ — 아래 글을 그리는 칸만(렌더러가 cap 없는 글은 안 그림 · 글은 실음)
+        if (rd > 0) return { type: 'image', imgSrc: '', imgFit: r.imgFit || 'cover', text: r.text || '', ...cap,
                              redact: { intensity: rd, blurPx: redactPx(rd), cover: _REDACT_COVER } };
-        return { type: 'image', imgSrc: r.imgSrc || '', imgFit: r.imgFit || 'cover', text: r.text || '' };
+        /* 0.9.13 273 — 위치·확대(1012t1D3 편집기 · 캔버스 background-position/size) · 명부로 다시 걸러 실음 · 없으면 키 없음(옛 바이트) */
+        const pos = {};
+        for (const k of ['imgX', 'imgY', 'imgScale']) { if (r[k] == null || r[k] === '') continue; const v = CMP_ROW_KEEP[k](r[k]); if (v !== '' && v != null) pos[k] = v; }
+        return { type: 'image', imgSrc: r.imgSrc || '', imgFit: r.imgFit || 'cover', text: r.text || '', ...cap, ...pos };
       }
-      return { type: 'text', text: _cmpCell(r) };
+      const out = { type: 'text', text: _cmpCell(r) };
+      /* B3(PLAN-cmp-B 「산출」) — 칸 서식 키 11 · 글 칸만 · 명부(CMP_ROW_KEEP)로 다시 걸러 실음(손 편집·옛 문서 대비) · 기본값 = 키 없음 = 옛 바이트 */
+      if (r && typeof r === 'object') for (const k of CMP_CELL_FMT_KEYS) {
+        if (r[k] == null || r[k] === '') continue;
+        const v = CMP_ROW_KEEP[k](r[k]); if (v !== '' && v != null) out[k] = v;
+      }
+      return out;
     }
     // ── COMPARISON (comparison-block) : 2열 비교(헤더+행, featured 강조) ──
     if (el.classList.contains('comparison-block')) {
@@ -1617,7 +1644,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       { const _op = _opacityOf(fb); if (_op != null) out.opacity = _op; }   // ★A4 — 프레임 노드 제 값(자식은 제 노드에 따로)
       /* 71행 FIGMA-FRAME-BG-IMAGE-MISSING-01 — 프레임 배경 그림(prop-frame 이 쓰는 dataset.bgImg = 원문 src · data: 또는 goya-asset:// · url() 안 씌움) + 맞춤(bgSize)
          그림 없음·자리표시(bgImgEmpty)면 키 0(옛 바이트) · goya-asset 은 buildFigmaExportJSONInlined 후처리가 data URI 로 · 그리드 칸(_gridHostBlock)도 같은 식(대성 몫) */
-      if (fb.dataset.bgImg && fb.dataset.bgImgEmpty !== '1') { out.bgImg = fb.dataset.bgImg; out.bgSize = fb.dataset.bgSize || 'cover'; }
+      if (fb.dataset.bgImg && fb.dataset.bgImgEmpty !== '1') { out.bgImg = fb.dataset.bgImg; out.bgSize = fb.dataset.bgSize || 'cover'; if (fb.dataset.bgPos) out.bgPos = fb.dataset.bgPos; }   // 0.9.13 288 — 끌어 옮긴 자리(배경이미지 편집 · 없으면 키 없음 = 옛 바이트)
       { const _bd = _strokeBorderOut(fb.dataset, parseInt(fb.dataset.borderWidth) || 0, fb.dataset.borderColor || '', fb.dataset.borderStyle || 'solid'); if (_bd) out.border = _bd; }   // 표준 Stroke 4-3 — 프레임 테두리(굵기 0 = 안 실음)
       // ★0919 QA: 배경 그라데이션 → 모델(렌더러가 set_gradient 로 칠함). 예전엔 렌더러가 CSS 문자열에서 «처음 나오는 rgba()»
       //   를 단색으로 칠해 가운데 스탑 색 한 가지가 됐다.

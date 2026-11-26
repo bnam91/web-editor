@@ -6368,8 +6368,8 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
 
     /* ★비교 셀의 «칸 종류» (현빈 2026-10-08) — 그리드가 `_targetGridAddr` 하나로 네 항목을 가르는 ★그 꼴.
        ★판정은 `_targetCmpAddr` ★하나다. 갈래는 «누른 행이 그림이냐»로 가른다(그리드 T-168 과 같은 축):
-         · 글자 행을 눌렀다 → 「이미지 칸으로」만        (빈 슬롯으로 바꾼다 · ⛔파일창 안 열린다)
-         · 그림 행을 눌렀다 → 「텍스트 칸으로」 ＋ 그림이 ★있으면 「이미지 삭제」
+         · 글자 행을 눌렀다 → 「칸 그림 넣기」만(옛 「이미지 칸으로」 · QA 261125 M⑵)        (빈 슬롯으로 바꾼다 · ⛔파일창 안 열린다)
+         · 그림 행을 눌렀다 → 「칸 그림 빼기」(옛 「텍스트 칸으로」) ＋ 그림이 ★있으면 「이미지 삭제」
        ⛔헤더·카드 여백에선 `_cmpCellAddrAt` 이 null 이라 ★셋 다 숨는다(검사 R5·R7). */
     _targetCmpAddr = block.classList.contains('comparison-block') ? _cmpCellAddrAt(e, block) : null;
     {
@@ -6827,7 +6827,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     closeMenu();
     if (!block || !addr) return;
     // imgSrc/imgFit 는 ⛔안 턴다 — 패널 토글과 ★같다(다시 이미지로 전환하면 그림이 돌아온다).
-    _cmpPatchRow(block, addr, row => { row.type = 'text'; });
+    _cmpPatchRow(block, addr, row => { row.type = 'text'; delete row.cap; });   // 3회차 ③ — 글 칸엔 아래 글 키 없음
   });
   document.getElementById('bcm-cmp-img-del')?.addEventListener('click', e => {
     e.stopPropagation();

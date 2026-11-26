@@ -5550,7 +5550,7 @@ function _registerDefaultTools() {
               type: 'object',
               properties: {
                 title: { type: 'string' }, bg: { type: 'string' }, text: { type: 'string' },
-                rows:  { type: 'array', description: '행 배열. 문자열(text행) 또는 {type:"text"|"image", text?, imgSrc?, imgFit?} 객체.' }
+                rows:  { type: 'array', description: '행 배열. 문자열(text행) 또는 {type:"text"|"image", text?, imgSrc?, imgFit?} 객체. 글 칸 서식 키(칸 서식 > 칼럼 서식 · 생략 = 지금 그대로): fontFamily · fontSize 8~96 · fontWeight 100~900 · fontStyle "italic" · textDecoration "underline"|"line-through"|"underline line-through" · lineHeight 0.8~3 · letterSpacing -10~50 · textAlign "left"|"right" · cellVAlign "top"|"bottom" · textColor·cellBg #hex.' }
               }
             }
           },
@@ -5562,7 +5562,7 @@ function _registerDefaultTools() {
               properties: {
                 index: { type: 'integer', description: '대상 칼럼 인덱스 (0-base)' },
                 title: { type: 'string' }, bg: { type: 'string' }, text: { type: 'string' },
-                rows:  { type: 'array', description: '행 배열. 문자열 또는 {type, text, imgSrc, imgFit} 객체.' }
+                rows:  { type: 'array', description: '행 배열. 문자열 또는 {type, text, imgSrc, imgFit} 객체 + 글 칸 서식 키(cols.rows 와 같음).' }
               },
               required: ['index']
             }
@@ -8277,6 +8277,7 @@ function _validateComparisonCol(c, label) {
   }
   if (c.bg !== undefined && c.bg !== null) out.bg = _validateComparisonBg(c.bg, `${label}.bg`);
   if (c.text !== undefined && c.text !== null) out.text = _validateComparisonTextColor(c.text, `${label}.text`);
+  _cmpPassKeys(c, out, CMP_COL_KEEP_KEYS_MAIN);
   if (c.rows !== undefined && c.rows !== null) {
     if (!Array.isArray(c.rows)) throw new Error(`${label}.rows must be array`);
     if (c.rows.length > 20) throw new Error(`${label}.rows length > 20`);
@@ -8287,6 +8288,11 @@ function _validateComparisonCol(c, label) {
 
 // 행 1개 검증 — 문자열(text행) 또는 {type:'text'|'image', text?, imgSrc?, imgFit?} 객체.
 // imgSrc는 렌더의 url("...") template에 들어가므로 escape 가드(banner02 imgSrc 패턴 미러).
+/* 0.9.14 110 — 렌더러 보존 명부 전부(CMP_ROW_KEEP · CMP_COL_KEEP 키 이름 · tests/unit/cmp-mcp-row-keep-keys.test.js R4 가 잰다).
+   ⛔여기서 칸을 다시 지으며 명부 키를 버리면 MCP 로 cols 를 쓸 때 위치·확대·블러·아래 글·색보정·줄이 조용히 사라진다. 값 판정은 렌더러 한 벌. */
+const CMP_ROW_KEEP_KEYS_MAIN = ['imgX', 'imgY', 'imgScale', 'cap', 'redact', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'textDecoration', 'lineHeight', 'letterSpacing', 'textAlign', 'cellVAlign', 'textColor', 'cellBg', 'adj', 'lines'];
+const CMP_COL_KEEP_KEYS_MAIN = ['titleBg', 'titleColor'];
+const _cmpPassKeys = (src, out, keys) => { for (const k of keys) if (src[k] !== undefined && src[k] !== null) out[k] = src[k]; return out; };
 function _validateComparisonRow(r, label) {
   if (r == null || typeof r === 'string') {
     const s = r == null ? '' : r;
@@ -8300,10 +8306,13 @@ function _validateComparisonRow(r, label) {
   let text = '';
   if (r.text !== undefined && r.text !== null) {
     if (typeof r.text !== 'string') throw new Error(`${label}.text must be string`);
-    if ([...r.text].length > 500) throw new Error(`${label}.text too long (>500 code points)`);
+    const hasLines = Array.isArray(r.lines) && r.lines.length > 0;   // 줄 있는 글 칸의 text = 줄 거울 · 상한은 줄마다(렌더러 _sanitizeRow 와 같은 규칙)
+    if (!(hasLines && type === 'text') && [...r.text].length > 500) throw new Error(`${label}.text too long (>500 code points)`);
     text = r.text;
   }
-  if (type === 'text') return { type: 'text', text };
+  /* B안 B4 · 0.9.14 110 — 보존 명부 키(서식 11 · 위치·확대·블러·아래 글·색보정·줄)는 «있는 그대로» 넘긴다. 범위·명부 거절은 렌더러 CMP_ROW_KEEP 한 벌(INVALID) — 여기서 두 벌을 짓지 않는다.
+     명부 = CMP_ROW_KEEP_KEYS_MAIN(메인 프로세스라 import 못 함 · 이름만 같게 · tests/unit/cmp-mcp-row-keep-keys.test.js R4 가 잼). */
+  if (type === 'text') return _cmpPassKeys(r, { type: 'text', text }, CMP_ROW_KEEP_KEYS_MAIN);
   // image
   let imgSrc = '';
   if (r.imgSrc !== undefined && r.imgSrc !== null) {
@@ -8317,7 +8326,7 @@ function _validateComparisonRow(r, label) {
     if (r.imgFit !== 'cover' && r.imgFit !== 'contain') throw new Error(`${label}.imgFit invalid: ${r.imgFit} (allowed: cover|contain)`);
     imgFit = r.imgFit;
   }
-  return { type: 'image', text, imgSrc, imgFit };
+  return _cmpPassKeys(r, { type: 'image', text, imgSrc, imgFit }, CMP_ROW_KEEP_KEYS_MAIN);
 }
 
 function _validateComparisonOpts(args, { mode } = {}) {
