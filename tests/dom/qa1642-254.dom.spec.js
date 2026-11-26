@@ -3,7 +3,7 @@
  * 뿌리(코드 읽기): 탭만 누름 = 체커 자리표시 → 패널을 다시 그린다(showSectionProperties) → 피커가 잡은 대상 칸 #sec-bg-color 가 떨어진다
  *   → 업로드 때 grdAssetSrcFor(떨어진 칸) = null(«화면이 바뀌어…» 토스트) → 그림 0. (qa1642-w2 Q15 는 사이에 섹션을 다시 골라 이 길을 비켜 갔다)
  * ★빨강 기대(바탕 refs/tp-srv/train-k2 c726fbd7a): P1 · P2 · D1. P0 = 음성대조(«이미지 선택» 단추 길 · 초록) · P3 = 지킴(바탕도 초록 · 고친 뒤 다시 안 그려도 단추 켜짐).
- * D1(끌어놓기)은 공용 피커(color-picker.js) 업로드 칸에 drop 배선이 없다 → 공용 물음(탑 로그) · 공용 고침 전까지 빨강.
+ * D1(끌어놓기)은 공용 피커(color-picker.js) 업로드 칸에 drop 배선이 없었다 → 탑 판정으로 이미지 탭 안만 배선(고름과 같은 길 · ⌘Z 한 걸음).
  * 진짜 마우스(page.click) · 고정 대기 0 · 지혜맥 DOM 0 — 쓰기만(탑이 srv 헤드리스). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -86,5 +86,11 @@ test('D1 ★피커 이미지 탭 업로드 칸에 파일 끌어놓기(drop 합�
   }, PNG.toString('base64'));
   await expect.poll(async () => !!(await ds(page)).bgImg, { timeout: 5000 }).toBe(true);
   expect((await ds(page)).bgSize).toBe('cover');
+  /* ⌘Z 한 걸음 = 끌어놓은 그림만 걷힘(앞 걸음 = 자리표시) — P2 와 같은 길 */
+  await page.keyboard.press('Escape');
+  await page.mouse.click(5, 600);
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => !!(await ds(page)).bgImg).toBe(false);
+  expect((await ds(page)).bgImgEmpty, '앞 걸음 = 자리표시').toBe('1');
   expect(errs).toEqual([]);
 });
