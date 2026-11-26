@@ -932,7 +932,13 @@ async function showSectionProperties(sec) {
     if (!d.src) {
       if (sec.dataset.bgImg || sec.dataset.bgImgEmpty === '1') return;
       sec.dataset.bgImgEmpty = '1'; delete sec.dataset.checkerTone;
-      _applySectionBg(sec); pushHistory(); window.scheduleAutoSave?.(); showSectionProperties(sec);
+      _applySectionBg(sec); syncSectionCheckerTextTone(sec); pushHistory(); window.scheduleAutoSave?.();
+      /* 254(미카사 15판) — ⛔여기서 패널을 다시 그리지 마라: 피커가 잡은 대상 칸(#sec-bg-color)이 떨어져 바로 이은 업로드가
+         grdAssetSrcFor(떨어진 칸) = null 로 버려졌다(그림 0). 패널은 그대로 두고 체커 단추만 제자리에서 켠다(라이트 · 톤 걷음). */
+      for (const [id, on] of [['sec-bg-chk-light', true], ['sec-bg-chk-dark', false]]) {
+        const b = document.getElementById(id); if (!b) continue;
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+      }
       return;
     }
     window.pushHistory?.('섹션 배경 이미지');
