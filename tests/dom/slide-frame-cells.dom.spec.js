@@ -881,8 +881,8 @@ test('D1 칸↔점 갭 — 칸 높이 그대로 · 블럭이 커짐 · 바깥 �
   await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));   // 261120 지혜맥 DIAG: 배율이 멎기 전(실제 0.4566 · 이름 0.4)에 재서 9.1~9.5 — 멎은 뒤 잰다
   await page.evaluate((id) => window.showSlideProperties(document.getElementById(id)), id);
   await page.locator('#sld-dots-kind').selectOption('dots'); // ★기대 바뀜(현빈 261123 D «표시 모양» 확정 · 0.9.13 195): 옛 «점 표시» select(없음/위/아래) → [표시 모양 ▾(없음·점·진행바) | 엔드슬롯 위↔아래] — «아래» = 점 고르기(처음 켜면 아래)
-  await expect(page.locator('#sld-dotgap-slider'), '[전제] 갭 슬라이더').toHaveCount(1);
-  const gapTo = (v) => page.evaluate((v) => { const e = document.getElementById('sld-dotgap-slider'); e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+  await expect(page.locator('#sld-dotgap-number'), '[전제] 갭 칸').toHaveCount(1);   // ★기대 바뀜(std128-W4 Slide.layout — 점 갭 슬라이더 걷음 · 표준 슬롯 숫자 · 칸 id·키 dotGap 무변)
+  const gapTo = (v) => page.evaluate((v) => { const e = document.getElementById('sld-dotgap-number'); e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
   const geo = () => page.evaluate((id) => {
     const b = document.getElementById(id), c = b.querySelector('.sld-cell'), d = b.querySelector(':scope > .sld-dots > span'), z = b.getBoundingClientRect().height / b.offsetHeight;   // 실제 배율(블럭 화면 높이 ÷ 높이) — 이름 배율(currentZoom)이 아니라(D8 과 같은 자)
     const br = b.getBoundingClientRect(), cr = c.getBoundingClientRect(), dr = d.getBoundingClientRect(), r = (v) => Math.round(v / z);

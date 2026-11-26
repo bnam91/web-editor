@@ -6,6 +6,7 @@ import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typ
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity · std128-W4 모 칸)
 
 const _VARIANTS = [
   { id: 'countup', label: '스탯' },
@@ -64,6 +65,7 @@ export function showInfoCardProperties(block) {
       <div class="prop-row"><span class="prop-label">강조색</span>${colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })}</div>
       <div class="prop-row"><span class="prop-label">본문색</span>${colorFieldHTML({ idPrefix: 'ifc-text', hex: text, alpha: parseAlphaFromColor(text) })}</div>
       <div class="prop-row"><span class="prop-label">보조색</span>${colorFieldHTML({ idPrefix: 'ifc-sub', hex: sub, alpha: parseAlphaFromColor(sub) })}</div>`),
+      sec('appearance', appearanceSectionHTML({ prefix: 'ifc', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'ifc' }) }),   // std128-W4 모 칸 — 다른 블럭 A4 와 같은 Opacity 만(모서리 없음 · 공용 readBlockOpacity/setBlockOpacity · 새 키 0)
       sec('position', positionSectionHTML({ prefix: 'ifc', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'ifc', ialId: 'ifc-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
@@ -113,6 +115,7 @@ export function showInfoCardProperties(block) {
   wireC('ifc-accent', 'accentColor');
   wireC('ifc-text', 'textColor');
   wireC('ifc-sub', 'subColor');
+  wireAppearanceSection({ op: { numberId: 'ifc-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약 없으면 그리기 0
 }
 
 window.showInfoCardProperties = showInfoCardProperties;

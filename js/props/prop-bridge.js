@@ -5,7 +5,7 @@ import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
-import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2 · C1)
+import { layoutSizeRowHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2 · C1)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 
 // 브릿지(V 커버) 블록 프로퍼티 — 색상 + 꼬리(V홈) 모양(너비/깊이/곡률 슬라이더) + 블록 높이. 공용 prop 클래스 재사용.
@@ -53,16 +53,8 @@ export function showBridgeProperties(block) {
           <option value="sharp"${shape === 'sharp' ? ' selected' : ''}>뾰족 물결</option>
         </select>
       </div>` + (shape !== 'v' ? `
-      <div class="prop-row">
-        <span class="prop-label">높이</span>
-        <input type="range" class="prop-slider" id="brg-wa-slider" min="4" max="80" step="1" value="${wAmp}">
-        <input type="number" class="prop-number" id="brg-wa-number" min="4" max="80" value="${wAmp}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">반복</span>
-        <input type="range" class="prop-slider" id="brg-wn-slider" min="1" max="24" step="1" value="${wCount}">
-        <input type="number" class="prop-number" id="brg-wn-number" min="1" max="24" value="${wCount}">
-      </div>
+      ${layoutSlotNumberHTML({ id: 'brg-wa-number', label: '높이', value: wAmp, min: 4, max: 80, step: 1 })}
+      ${layoutSlotNumberHTML({ id: 'brg-wn-number', label: '반복', value: wCount, min: 1, max: 24, step: 1 })}
       <div class="prop-row">
         <span class="prop-label">방향</span>
         <select class="prop-select" id="brg-wp" style="flex:1">
@@ -70,21 +62,9 @@ export function showBridgeProperties(block) {
           <option value="trough"${wPhase === 'trough' ? ' selected' : ''}>골로 시작</option>
         </select>
       </div>` : `
-      <div class="prop-row">
-        <span class="prop-label">너비</span>
-        <input type="range" class="prop-slider" id="brg-w-slider" min="30" max="860" step="2" value="${width}">
-        <input type="number" class="prop-number" id="brg-w-number" min="30" max="860" value="${width}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">깊이</span>
-        <input type="range" class="prop-slider" id="brg-d-slider" min="8" max="90" step="1" value="${depth}">
-        <input type="number" class="prop-number" id="brg-d-number" min="8" max="90" value="${depth}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">곡률</span>
-        <input type="range" class="prop-slider" id="brg-a-slider" min="-200" max="100" step="1" value="${arc}">
-        <input type="number" class="prop-number" id="brg-a-number" min="-200" max="100" value="${arc}">
-      </div>`), { title: 'Tail' }),
+      ${layoutSlotNumberHTML({ id: 'brg-w-number', label: '너비', value: width, min: 30, max: 860, step: 2 })}
+      ${layoutSlotNumberHTML({ id: 'brg-d-number', label: '깊이', value: depth, min: 8, max: 90, step: 1 })}
+      ${layoutSlotNumberHTML({ id: 'brg-a-number', label: '곡률', value: arc, min: -200, max: 100, step: 1 })}`), { title: 'Tail' }),
       sec('position', positionSectionHTML({ prefix: 'brg', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'brg', ialId: 'brg-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
@@ -110,14 +90,7 @@ export function showBridgeProperties(block) {
     commit: () => window.pushHistory?.() } });
 
   const $ = (id) => document.getElementById(id);
-  const wSlider = $('brg-w-slider'), wNumber = $('brg-w-number');
-  const dSlider = $('brg-d-slider'), dNumber = $('brg-d-number');
-  const aSlider = $('brg-a-slider'), aNumber = $('brg-a-number');
-
   const rerender = () => { window.renderBridgeBlock?.(block); };
-  const setWidth  = (v) => { v = Math.max(30, Math.min(860, parseInt(v) || 120)); block.dataset.bridgeWidth  = String(v); wSlider.value = v; wNumber.value = v; rerender(); };
-  const setDepth  = (v) => { v = Math.max(8,  Math.min(90,  parseInt(v) || 88));  block.dataset.bridgeDepth  = String(v); dSlider.value = v; dNumber.value = v; rerender(); };
-  const setArc    = (v) => { v = parseInt(v); if (!Number.isFinite(v)) v = 0; v = Math.max(-200, Math.min(100, v)); block.dataset.bridgeArc = String(v); aSlider.value = v; aNumber.value = v; rerender(); };  // 부호값: −안으로 오목 / 0 직선 / +밖으로 볼록
   const commit = () => { window.pushHistory?.(); window.scheduleAutoSave?.(); };
 
   /* 블럭 높이(Size) — 모양과 무관 · 표준 Layout 배선(부품: input = 범위 안이면 바로 · change = 잘라 + 이력 한 번 · 빈 칸 = 옛 값 · 라벨 끌기) */
@@ -130,26 +103,16 @@ export function showBridgeProperties(block) {
     if (v === 'round' || v === 'sharp') block.dataset.bridgeShape = v; else delete block.dataset.bridgeShape;
     rerender(); commit(); showBridgeProperties(block);
   });
-  const wire = (sid, nid, key, lo, hi) => {
-    const sl = $(sid), nu = $(nid); if (!sl || !nu) return;
-    const set = (v) => { v = Math.max(lo, Math.min(hi, Math.round(+v))); if (!Number.isFinite(v)) return; block.dataset[key] = String(v); sl.value = v; nu.value = v; rerender(); };
-    sl.addEventListener('input', () => set(sl.value)); sl.addEventListener('change', commit);
-    nu.addEventListener('change', () => { set(nu.value); commit(); });
-  };
-  wire('brg-wa-slider', 'brg-wa-number', 'bridgeWaveAmp', 4, 80);
-  wire('brg-wn-slider', 'brg-wn-number', 'bridgeWaveCount', 1, 24);
+  /* std128-W4 — Tail 수 칸 = 표준 슬롯 숫자(옛 슬라이더 다섯 걷음 · 키·범위·step 무변) · 부품 배선(input = 범위 안이면 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 되돌림 · 라벨 끌기) */
+  const wireTail = (numberId, key, min, max, step = 1) => wireLayoutSection({ commit, w: { numberId, min, max, step, apply: (v) => { block.dataset[key] = String(v); rerender(); } } });
+  wireTail('brg-wa-number', 'bridgeWaveAmp', 4, 80);
+  wireTail('brg-wn-number', 'bridgeWaveCount', 1, 24);
   $('brg-wp')?.addEventListener('change', (e) => { block.dataset.bridgeWavePhase = e.target.value === 'trough' ? 'trough' : 'crest'; rerender(); commit(); });
   if (shape !== 'v') return;   // 아래는 V 손잡이(물결일 땐 그 줄이 없다)
 
-  wSlider.addEventListener('input', () => setWidth(wSlider.value));
-  wSlider.addEventListener('change', commit);
-  wNumber.addEventListener('change', () => { setWidth(wNumber.value); commit(); });
-  dSlider.addEventListener('input', () => setDepth(dSlider.value));
-  dSlider.addEventListener('change', commit);
-  dNumber.addEventListener('change', () => { setDepth(dNumber.value); commit(); });
-  aSlider.addEventListener('input', () => setArc(aSlider.value));
-  aSlider.addEventListener('change', commit);
-  aNumber.addEventListener('change', () => { setArc(aNumber.value); commit(); });
+  wireTail('brg-w-number', 'bridgeWidth', 30, 860, 2);
+  wireTail('brg-d-number', 'bridgeDepth', 8, 90);
+  wireTail('brg-a-number', 'bridgeArc', -200, 100);   // 부호값: −안으로 오목 / 0 직선 / +밖으로 볼록
 }
 
 window.showBridgeProperties = showBridgeProperties;

@@ -80,14 +80,6 @@ const _ARC_ANGLE_KEYS = ['startDeg', 'endDeg'];
 function _arcAnglesAtStart(st) {
   return _ARC_ANGLE_KEYS.every((k) => Number(st[k]) === Number(RADIAL_ARC_PRESET[k]));
 }
-function _pairRow(id, label, val, lim, step = 1) {
-  return `
-      <div class="prop-row">
-        <span class="prop-label">${_esc(label)}</span>
-        <input type="range" class="prop-slider" id="${id}-slider" min="${lim.min}" max="${lim.max}" step="${step}" value="${val}">
-        <input type="number" class="prop-number" id="${id}-number" min="${lim.min}" max="${lim.max}" step="${step}" value="${val}">
-      </div>`;
-}
 /* 표준 Layout 블럭 슬롯 숫자(L4) — 옛 _pairRow 의 숫자 칸 id(${id}-number)·범위·step 그대로 · 슬라이더 없음 · 라벨 끌기(-number-scrub) */
 const _slotNum = (id, label, val, lim) => layoutSlotNumberHTML({ id: `${id}-number`, label: _esc(label), value: val, min: lim.min, max: lim.max, step: lim.step || 1 });
 function _numRow(id, label, val, lim, step = 1) {
@@ -281,8 +273,8 @@ export function showRadialProperties(block, idx) {
         slotsBelow: isArc && lineCur === 'orbit' ? `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="radial-line-extend">${_numRow('rdl-lineext-number', '선 연장°', st.lineExtend, L.lineExtend)}</div>` : '' })}`),
       sec('special', `
       ${_typeRow('가운데', 'rdl-center', _CENTER_OPTS, st.centerMode)}
-      ${st.centerMode === 'none' ? '' : _pairRow('rdl-center', '크기', st.centerSize, L.centerSize)}
-      ${st.centerMode === 'none' ? '' : _pairRow('rdl-centerdx', '가로 밀기', st.centerDx, L.centerDx)}
+      ${st.centerMode === 'none' ? '' : _slotNum('rdl-center', '크기', st.centerSize, L.centerSize)}
+      ${st.centerMode === 'none' ? '' : _slotNum('rdl-centerdx', '가로 밀기', st.centerDx, L.centerDx)}
       ${st.centerMode === 'image' ? `
       ${_typeRow('자르기', 'rdl-centerclip', [['circle', '원형'], ['none', '없음 (네모)']], st.centerClip)}
       <div class="prop-row" title="샘플 그림 고르기">
@@ -325,23 +317,6 @@ export function showRadialProperties(block, idx) {
   const curItems = () => radialStateOf(block).items;
 
   // ── 슬라이더 + 숫자 «쌍» ──
-  const wireNum = (id, key) => {
-    const s = $(`${id}-slider`), n = $(`${id}-number`);
-    if (!s || !n) return;
-    const lim = L[key];
-    /* ★t4-09 — 한도에 step 이 있으면 그 걸음으로 맞춘다(소수 step 이 parseInt 에 잘려 먹지 않던 자리). step 없으면 옛 정수 그대로. */
-    const stp = lim.step || 1;
-    const snap = (v) => Math.round(Math.round(v / stp) * stp * 100) / 100;
-    const apply = (val) => {
-      const x = G.clamp(Number.isFinite(val) ? snap(val) : val, lim.min, lim.max, RADIAL_DEFAULTS[key]);
-      block.dataset[key] = String(x);
-      rerender();
-      s.value = x; n.value = x;
-    };
-    s.addEventListener('input', () => apply(parseFloat(s.value)));
-    s.addEventListener('change', commit);
-    n.addEventListener('change', () => { apply(parseFloat(n.value)); commit(); });
-  };
   /* 표준 Layout — 옛 wireNum(슬라이더 쌍) 자리 · 같은 쓰기(snap → clamp → dataset → rerender) · 부품 배선(input = 범위 안이면 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 되돌림 · 라벨 끌기) */
   const wireLay = (numberId, key) => {
     const lim = L[key], stp = lim.step || 1;
@@ -470,8 +445,8 @@ export function showRadialProperties(block, idx) {
 
   // ── Center ──
   wireType('rdl-center', _CENTER_OPTS, 'centerMode');
-  wireNum('rdl-center', 'centerSize');
-  wireNum('rdl-centerdx', 'centerDx');
+  wireLay('rdl-center-number', 'centerSize');     /* std128-W4 — Center 도 표준 슬롯 숫자(옛 _pairRow 슬라이더 걷음 · 키·범위·step 무변) */
+  wireLay('rdl-centerdx-number', 'centerDx');
   wireType('rdl-centerclip', [['circle'], ['none']], 'centerClip');
   if ($('rdl-center-bg-color')) {
     const cb = block.dataset.centerBg;

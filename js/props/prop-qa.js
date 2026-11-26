@@ -62,10 +62,7 @@ export function showQAProperties(block) {
         <span class="prop-label" style="padding-top:2px;">제목</span>
         <span class="prop-value-text" style="white-space:normal; word-break:break-word;">${_esc(title) || '—'}</span>
       </div>
-      <div class="prop-row"><span class="prop-label">판정</span><span class="prop-value-text">${_esc(_VERDICT_LABEL[verdict])}</span></div>
-      <p style="margin:0;font-size:11px;color:var(--ui-text-dim);line-height:1.5;">
-        체크·피드백 입력은 캔버스에서 직접 하세요(여기는 전문 확인용). 이 블록은 admin QA 전용이며 내보내기(PNG/Figma/HTML)에서 자동 제외됩니다.
-      </p>`),
+      <div class="prop-row" title="체크·피드백 입력은 캔버스에서 직접(여기는 전문 확인용) · admin QA 전용 · 내보내기(PNG/Figma/HTML)에서 자동 제외"><span class="prop-label">판정</span><span class="prop-value-text">${_esc(_VERDICT_LABEL[verdict])}</span></div>`),
       sec('position', positionSectionHTML({ prefix: 'qa', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'qa', ialId: 'qa-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
