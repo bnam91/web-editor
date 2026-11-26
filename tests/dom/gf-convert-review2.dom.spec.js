@@ -93,8 +93,9 @@ test('Q2b ② 칼럼(.col) 안 그리드 · 칸([data-grid-cell]) 안 그리드 
   const r = await page.evaluate((id) => {
     const b = document.getElementById(id), row = b.parentElement;
     const col = document.createElement('div'); col.className = 'col'; col.style.flex = '1'; col.dataset.flex = '1';
-    const r2 = document.createElement('div'); r2.className = 'row'; r2.dataset.layout = 'flex'; r2.appendChild(col);
-    row.after(r2); col.appendChild(b); row.remove();   // 섹션 > row > col > 그리드
+    const col2 = document.createElement('div'); col2.className = 'col'; col2.style.flex = '1'; col2.dataset.flex = '1'; col2.appendChild(window.makeGapBlock());
+    const r2 = document.createElement('div'); r2.className = 'row'; r2.dataset.layout = 'flex'; r2.append(col, col2);
+    row.after(r2); col.appendChild(b); row.remove();   // 섹션 > row(칼럼 둘) > col > 그리드 — ⛔칼럼 하나짜리 row 는 rebind 가 row 로 납작하게 편다(save-load.js:1281-1292) · 실제 칼럼은 둘 이상
     const f = window.gfConvertGridToFrame(b);
     const back = window.gfConvertFrameToGrid(f.host);
     const inCol = { ok: back.ok, parentIsCol: back.block && back.block.parentElement === col, rowInCol: !!col.querySelector(':scope > .row') };
