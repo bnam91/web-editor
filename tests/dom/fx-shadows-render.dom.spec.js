@@ -6,7 +6,7 @@
  *   G2 사각 도형 Inner + Drop — svg 필터 · 안 위쪽 띠 = inner 색 · 밖 오른쪽 = drop 색 · 가운데·왼쪽 밖 무변(양성대조 = 걸기 전 같은 점)
  *   G3 Spread — drop spread 6(blur 0) 의 오른쪽 띠 폭 ≈ 6px · spread 0 = 0px(양성대조)
  *   G4 쌓는 순서 — 같은 자리 drop 둘: 앞 줄 색이 보인다 · 순서를 바꾸면 다른 색
- *   G5 프레임 — inner = inset box-shadow(안 위쪽 띠 어두움) · drop spread 0 = filter · drop spread = box-shadow
+ *   G5 프레임 — inner = --fxsh-inner ::after 겹(W2 · 자식 위 · 안 위쪽 띠 어두움) · drop spread 0 = filter · drop spread = box-shadow
  *   G6 ⌘Z 한 번 = 걸기 전(키 0 · svg 필터 0) · 저장→다시 열기 = 같은 필터 글자·같은 픽셀
  *   G7 크기 바꿈 → 필터 viewBox 값이 다시 지어져 화면 px 고정(dy = y×100/H)
  *   양성대조: _patches/T13B05-U2-CTL-merge-order.patch(drop 쌓는 순서 뒤집음) → G4 빨강.
@@ -146,15 +146,16 @@ test('G4 쌓는 순서 — 같은 자리 drop 둘: 앞 줄이 위 · 순서를 �
   expect(errs).toEqual([]);
 });
 
-test('G5 프레임 — inner = inset box-shadow(안 위쪽 어두움) · drop spread 0 = filter · drop spread = box-shadow', async ({ page }) => {
+test('G5 프레임 — inner = ::after 겹(안 위쪽 어두움) · drop spread 0 = filter · drop spread = box-shadow', async ({ page }) => {
   const errs = await setup(page);
   const q = await rect(page, 'gFr');
   const P = [[q.l + q.w / 2, q.t + 4], [q.l + q.w / 2, q.t + q.h / 2]];
   const p0 = await pix(page, P);
   await rows(page, 'gFr', [{ type: 'inner', x: 0, y: 10, blur: 0, op: 100, color: '#000000' }, { type: 'drop', x: 4, y: 4, blur: 2 }, { type: 'drop', x: 0, y: 0, blur: 0, spread: 3, color: '#ff0000', op: 100 }]);
-  const st = await page.evaluate(() => { const e = document.getElementById('gFr'); return { f: e.style.filter, b: e.style.boxShadow }; });
+  const st = await page.evaluate(() => { const e = document.getElementById('gFr'); return { f: e.style.filter, b: e.style.boxShadow, v: e.style.getPropertyValue('--fxsh-inner') }; });
   expect(st.f, 'drop(spread 0) = filter').toMatch(/^drop-shadow\(/);
-  expect(st.b, 'inner = inset').toMatch(/inset/);
+  expect(st.v, '★기대 바뀜(t13B-05 W2 · 현빈 R3 «프레임 Inner = 자식 위»): inner = --fxsh-inner(::after 겹) · 프레임 box-shadow 엔 inset 없음').toMatch(/inset/);
+  expect(st.b).not.toMatch(/inset/);
   expect(st.b, 'drop spread = box-shadow 넷째 값').toMatch(/0px 0px 0px 3px/);
   await frame(page);
   const p1 = await pix(page, P);
