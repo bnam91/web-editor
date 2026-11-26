@@ -4,8 +4,9 @@
   cursor:ns-resize; z-index:5;
   display:none;                     /* ★평소엔 안 보인다 — 선택했을 때만 */
 }
-.section-block.selected > .section-bottom-handle,
-.section-block:hover   > .section-bottom-handle{ display:block; }
+/* ⑬ 곁 — 섹션 «안 블럭»을 고른 동안엔 섹션 바닥 손잡이를 안 띄운다(FigCraft = 고른 것의 손잡이만 · 밖 누름이 띠에 안 먹힘 · slide-frame-cells U1) */
+.section-block.selected:not(:has(.selected)) > .section-bottom-handle,
+.section-block:hover:not(:has(.selected))    > .section-bottom-handle{ display:block; }
 /* ★잡는 자리를 ★보이게 — 가운데 짧은 막대 하나(새 색을 안 만든다) */
 .section-bottom-handle::after{
   content:''; position:absolute; left:50%; bottom:3px; width:44px; height:4px;   /* 보이는 막대 = 옛 굵기 그대로(디자인 기준) · 화면 고정은 «누르는 띠»만(미카사 14판 D · FigCraft 손잡이 = 보이는 건 얇고 잡는 범위만 넓음) */
