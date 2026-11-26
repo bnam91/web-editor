@@ -23,7 +23,7 @@ async function textJson(page, { align = 'center', grad = true, full = false } = 
     const cs = getComputedStyle(inner), cw = inner.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     if (full) inner.style.backgroundSize = `${cw}px 100%`;
     const j = window.buildFigmaExportJSON(null), o = typeof j === 'string' ? JSON.parse(j) : j;
-    const find = (x) => { if (!x || typeof x !== 'object') return null; if (x.type === 'body' && x.text === '가나다' && x.style) return x; for (const v of Object.values(x)) { const f = find(v); if (f) return f; } return null; };
+    const find = (x) => { if (!x || typeof x !== 'object') return null; if (x.type === 'text' && x.id === tb.id && x.style) return x; for (const v of Object.values(x)) { const f = find(v); if (f) return f; } return null; };   // JSON 글 = type 'text' · 블럭 id(figma-export-coverage FX-5 꼴 · 4af7364e4 수지 r1: 모양을 잘못 짚어 NOT_FOUND)
     const n = find(o);
     return { bs: inner.style.backgroundSize || null, bp: inner.style.backgroundPosition || null, cw, fill: n ? n.style.fill ?? null : 'NOT_FOUND' };
   }, [align, grad, full, CSS]);
