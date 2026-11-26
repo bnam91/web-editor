@@ -88,7 +88,7 @@ async function inlineGoyaAssets(root) {
 }
 
 /* HTML-EXPORT-ADMIN-ONLY-01 (현빈 261118) — 관리자만. 판정 = library-panel 과 같은 animGifVisible(true, …) 한 자리(앱 관리자 ∨ 서버 role · 모르면 «아님»).
-   ⚠️이건 «공개 범위»다 — 진짜 문은 main will-download(_htmlDownloadAllowed)가 지킨다(렌더러만 막으면 콘솔로 우회). */
+   ⚠️이건 «공개 범위»다 — 진짜 문은 main will-download htmlGate(_isAdminOrServerRole)가 지킨다(렌더러만 막으면 콘솔로 우회). */
 const _htmlExportAdmin = () => (window.animGifVisible ? window.animGifVisible(true, window.__admin?.state?.() ?? null) : false);
 function syncHtmlExportMenu() {
   const b = document.getElementById('html-export-item');
