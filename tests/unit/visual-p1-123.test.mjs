@@ -51,8 +51,8 @@ test('S1 보호 단추 = 선 SVG(🔒🔓 글자 0)', () => {
 });
 test('S2 A/B 단추 = 선 SVG(«A/B»·«▷» 글자 0)', () => {
   const s = rd('js/section-variation.js');
-  assert.doesNotMatch(s, /textContent = 'A\/B'/);
-  assert.doesNotMatch(s, /▷/);
+  assert.doesNotMatch(s, /abBtn\.(textContent|innerHTML) = [`']?(A\/B|▷)/);
+  assert.match(s, /abBtn\.innerHTML = _AB_MAKE_SVG/);
 });
 test('S3 옛 프로젝트 메모 단추 = 새 판과 같은 선 SVG(📝 0)', () => {
   assert.doesNotMatch(rd('js/section-memo.js'), /textContent = '📝'/);
