@@ -99,7 +99,7 @@ function randomModels(n, seed) {
           () => { const c = int(0, C - 1); opts.cols[c].lines.push(badLine()); },
           () => { if (R > 1) opts.cells[int(1, R - 1)][int(0, C - 1)].lines.push(badLine()); else opts.cols[0].lines.push(badLine()); },
           () => { ds.colGap = String(-int(1, 20)); },
-          () => { ds.colRuleOn = JSON.stringify(Array.from({ length: C }, () => true)); },
+          () => { ds.colRuleOn = Array.from({ length: Math.max(1, C - 1) }, () => '1').join(','); },   // 옛 «경계 목록» 꼴('1,1,…' · 앞 판의 JSON [true…] 는 렌더러가 안 읽어 줄 없음이었다 · rnd 부름 수 같음)
           () => { ds.cellBorderWidth = '1'; },
           () => { opts.cells[0][0].bgImg = IMG; },
           () => { opts.cols[0].padSides = [1, 2, 3, 4]; },
