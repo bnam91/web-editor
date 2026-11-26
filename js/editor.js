@@ -3391,10 +3391,14 @@ document.addEventListener('keydown', e => {
             m.dataset.offsetY = String(ny);
           });
           const _m0 = _movers[0];
-          const _xNum = document.getElementById('txt-x-number') || document.getElementById('lg-x-number');
-          const _yNum = document.getElementById('txt-y-number') || document.getElementById('lg-y-number');
-          if (_xNum) _xNum.value = Math.round(parseFloat(_m0.style.left) || 0);
-          if (_yNum) _yNum.value = Math.round(parseFloat(_m0.style.top)  || 0);
+          /* 192 ⑤(미카사 9판) — 떠 있는 것은 패널 X/Y 를 공용 한 길로(도형·에셋·아이콘·벡터·프레임·표… · 옛 판은 txt-/lg- 칸만 고쳐 다시 골라야 바뀜) */
+          if (window.OverlayFloat?.isFloat?.(_m0)) window.OverlayFloat.syncPanelXY(_m0);
+          else {
+            const _xNum = document.getElementById('txt-x-number') || document.getElementById('lg-x-number');
+            const _yNum = document.getElementById('txt-y-number') || document.getElementById('lg-y-number');
+            if (_xNum) _xNum.value = Math.round(parseFloat(_m0.style.left) || 0);
+            if (_yNum) _yNum.value = Math.round(parseFloat(_m0.style.top)  || 0);
+          }
           window.scheduleAutoSave?.();
         }
         if (!_gapFall) return;

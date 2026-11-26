@@ -110,7 +110,8 @@ function _syncPanelXY(posEl) {
                    || document.getElementById('icn-' + suf)
                    || document.getElementById('vb-' + suf)   // VECTOR-OVERLAY-TOGGLE-01 벡터 패널
                    || document.getElementById('lg-' + suf);
-  const xN = pick('x-number') || document.getElementById('ss-pos-x'), yN = pick('y-number') || document.getElementById('ss-pos-y');   // t13D-05 후속 — 떠 있는 프레임 패널(prop-frame.js 는 X/Y id 가 옛 ss-pos-*)
+  const anyN = (a) => document.querySelector(`#panel-right input[aria-label="${a} position"]`);   // 192 ⑤ — 표·카드·모달… 공용 floatPositionRowHTML(${prefix}-x-number) 도 같은 칸
+  const xN = pick('x-number') || document.getElementById('ss-pos-x') || anyN('X'), yN = pick('y-number') || document.getElementById('ss-pos-y') || anyN('Y');   // t13D-05 후속 — 떠 있는 프레임 패널(prop-frame.js 는 X/Y id 가 옛 ss-pos-*)
   if (xN && xN !== document.activeElement) xN.value = posEl.dataset.offsetX;
   if (yN && yN !== document.activeElement) yN.value = posEl.dataset.offsetY;
 }
@@ -1056,7 +1057,7 @@ function _flowXYHTML(prefix) {
 /* classic script / 타 모듈용 전역 — 이름은 «옛 이름 그대로» 유지한다(block-drag.js 가 부른다). */
 if (typeof window !== 'undefined') {
   window._bindOverlayMoveDrag = bindFloatMoveDrag;
-  window.OverlayFloat = { posElOf, isFloat, floatHostOf, rehomeStrayFloat, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
+  window.OverlayFloat = { posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
   /* ★1020t2f3 — 스티커 끌기(classic script js/sticker-select.js)가 오버레이와 «같은 탄성 곡선»을 쓰게 낸다.
      ⛔사본을 만들지 않는다 — 곡선이 둘이면 손맛이 조용히 갈라진다(T-068 이 이동·크기조절을 한 벌로 묶은 까닭과 같다). */
   window.OverlayFloat.elastic = { clamp: _elasticClampToSection, axisInverse: _elasticAxisInverse, zoneScreenPx: OVERLAY_RESIST_ZONE_SCREEN_PX };
