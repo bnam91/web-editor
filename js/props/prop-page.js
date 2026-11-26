@@ -4,7 +4,7 @@
 import { propPanel, canvasEl, state } from '../globals.js';   /* ★canvasWrap 은 뺐다 — 깔때기(applyCanvasBackground)만 쓰므로 «바인딩 자체»를 없앤다(직접 대입 재유입 방지) */
 import { exportFormatOptionsHTML } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { renderPanel, sec } from './_panel-frame.js';
-import { checkHTML } from './_helpers.js';
+import { checkHTML, alignBtn } from './_helpers.js';
 import { layoutPadSlotHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 슬롯 · C3)
 import { applyBubbleSenderAlign } from './prop-text-wireup-align.js';
 import { NOT_HIDDEN_VARIATION } from '../variation-visibility.js';   /* 숨긴 A/B 시안은 세지 않는다 — export-image.js exportableSections 와 같은 셈 */
@@ -354,26 +354,11 @@ export function showPageProperties() {
       ${layoutGapSlotHTML({ id: 'section-gap-number', value: gap, max: 200 })}   <!-- ★표준 Layout(현빈 261124 L-4/7 · C3) — 섹션 간격 · 옛 슬라이더 걷음 · id·범위 무변 -->
       <!-- 「Background」 안내 절은 제거했다(현빈 2026-09-05) — 캔버스 바탕색은 왼쪽 Design System 패널. -->
       <div style="opacity:var(--ui-disabled-opacity);pointer-events:none;" title="잘못 누르는 사고 방지로 일시 비활성 — 필요 시 prop-page.js에서 복구">
-      <span class="prop-field-label">Bulk Align (비활성)</span>
-      <div class="prop-align-group">
-        <button class="prop-align-btn" id="page-align-left" disabled>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/>
-            <line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn" id="page-align-center" disabled>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="3" y1="6" x2="11" y2="6"/>
-            <line x1="2" y1="9" x2="12" y2="9"/><line x1="4" y1="12" x2="10" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn" id="page-align-right" disabled>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/>
-            <line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/>
-          </svg>
-        </button>
+      <span class="prop-field-label">Bulk Align</span>   <!-- 옛 «(비활성)» 괄호 걷음 — 까닭은 위 title 툴팁(std128-w6 · 검사 2·6) -->
+      <div class="prop-align-group">   <!-- 공용 alignBtn 부품 · _helpers.js:344 — 그림·id·disabled 그대로 -->
+        ${alignBtn('text', 'left', { label: '왼쪽 정렬', attrs: { id: 'page-align-left', disabled: '' } })}
+        ${alignBtn('text', 'center', { label: '가운데 정렬', attrs: { id: 'page-align-center', disabled: '' } })}
+        ${alignBtn('text', 'right', { label: '오른쪽 정렬', attrs: { id: 'page-align-right', disabled: '' } })}
       </div>
       </div>`),
       sec('padding', `
@@ -431,17 +416,13 @@ export function showPageProperties() {
           <button class="prop-type-btn" id="spl-expand-all">펼치기</button>
         </div>
       </div>
-      <div class="prop-row">
-        <span class="prop-label">형식</span>
-        <select class="prop-select" id="page-export-format">
+      <div class="prop-row" style="margin-bottom:4px;">   <!-- std128-w6 — 섹션 Export(prop-section.js 꼴·폭 한 줄)와 같은 꼴 · 옛 «형식»«폭» 라벨 줄 걷음(뜻 = aria-label) · id 그대로 -->
+        <select class="prop-select" id="page-export-format" style="flex:1;min-width:0;" aria-label="Format">
           ${/* ★t6-01 — ★꼴 명부 정본 한 자리에서 파생. ⛔selected 를 여기서 주지 않는다 —
                ★아래 _saveExportPref 둘레가 `expFmtSel.value = p.fmt` 로 ★복원한다(옛 규약 그대로). */''}
           ${exportFormatOptionsHTML()}
         </select>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">폭</span>
-        <select class="prop-select" id="page-export-width">
+        <select class="prop-select" id="page-export-width" style="flex:2;min-width:0;" aria-label="Width">
           <option value="860">860px (기본)</option>
           <option value="780">780px (쿠팡)</option>
           <option value="1000">1000px</option>
