@@ -154,3 +154,40 @@ test('B9 부트 중 탭 누름 — switchToTab 없음 예외 0 · 부트 뒤 그
   expect(errs.filter(e => /switchToTab/.test(e)), '★부트 중 탭 누름이 예외').toEqual([]);
   expect(await page.evaluate(() => [document.querySelector('.panel-tab.active')?.dataset.tab, document.getElementById('inspector-panel-body').style.display]), '★부트 중 누른 탭을 잃었다').toEqual(['inspector', 'flex']);
 });
+
+/* B10 (289 BOOT-EARLY-CLICK-INLINE-HANDLERS-ALL-01): 부트 중 인라인 on* 누름 — 블록 추가·드롭다운·배율 셋.
+ * 자: B9 와 같다(단추가 파싱되자마자 누름 · 그때 editor.js 전) · 알림 = #editor-toast 글 바뀜을 센다.
+ * 기대: 예외 0 · 블록 0(만들기는 줄 세우지 않음) · 알림 정확히 한 번 · 부트 뒤 같은 단추 = 블록 하나 · 부트 뒤 on* 의 맨 이름은 모두 있다. */
+test('B10 부트 중 인라인 단추 — 예외 0 · 만들기 0 · 알림 한 번 · 부트 뒤엔 된다', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__toasts = [];
+    new MutationObserver((recs) => { for (const r of recs) if (r.target.id === 'editor-toast') window.__toasts.push(r.target.textContent); })
+      .observe(document, { childList: true, subtree: true });
+    new MutationObserver((_, mo) => {
+      const h2 = document.querySelector('.fp-menu-item[onclick^="addTextBlock(\'h2\')"]');
+      if (!h2) return;
+      mo.disconnect();
+      window.__earlyClickBeforeEditor = typeof window.rebindAll !== 'function';
+      h2.click();
+      document.querySelector('.fp-dropdown-trigger[onclick*="fp-text-dropdown"]').click();
+      document.querySelector('.zoom-btn[onclick="zoomStep(+10)"]').click();
+    }).observe(document, { childList: true, subtree: true });
+  });
+  const errs = await bootApp(page);
+  expect(await page.evaluate(() => window.__earlyClickBeforeEditor), '자가 안 돎 — editor.js 뒤에 눌렀다').toBe(true);
+  expect(errs.filter(e => /is not defined/.test(e)), '★부트 중 인라인 누름이 예외').toEqual([]);
+  expect(await page.locator('#canvas .text-block').count(), '★부트 중 누른 블록 추가가 살아났다').toBe(0);
+  const msg = '앱이 준비되기 전 누른 것은 무시했어요 — 다시 눌러 주세요';
+  expect(await page.evaluate((m) => window.__toasts.filter(t => t === m).length, msg), '★알림이 한 번이 아니다').toBe(1);
+  // 부트 뒤 on* 의 맨 이름이 모두 있다 — 없으면 막이 벗겨진 뒤 그 단추는 예외(이름 명부 없이 같은 정규식으로 잰다)
+  expect(await page.evaluate(() => {
+    const KW = /^(if|for|while|switch|catch|function|return|typeof|new|void|delete|await)$/, out = new Set();
+    for (const el of document.querySelectorAll('*')) for (const a of el.attributes) if (a.name.startsWith('on'))
+      for (const m of a.value.matchAll(/(?<![\w$.?])([A-Za-z_$][\w$]*)\s*\(/g)) if (!KW.test(m[1]) && !(m[1] in window) && !(m[1] in el)) out.add(m[1]);
+    return [...out];
+  }), '★부트 뒤에도 없는 이름').toEqual([]);
+  const n0 = await page.evaluate(() => { if (!document.querySelector('#canvas .section-block')) window.addSection(); window.selectSection?.(document.querySelector('#canvas .section-block'));
+    return document.querySelectorAll('#canvas .text-block').length; });   // addSection 의 새 섹션은 글 블록을 품는다 — 누르기 전 수에서 잰다
+  await page.evaluate(() => document.querySelector('.fp-menu-item[onclick^="addTextBlock(\'h2\')"]').click());
+  expect(await page.locator('#canvas .text-block').count(), '★부트 뒤 단추가 블록 하나를 안 만들었다').toBe(n0 + 1);
+});
