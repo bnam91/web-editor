@@ -200,8 +200,12 @@
     btn.title = on
       ? `보호됨${sec.dataset.protectedReason ? ' — ' + sec.dataset.protectedReason : ''}`
       : '섹션 보호 (잠금)';
-    btn.textContent = on ? '🔒' : '🔓';
+    btn.innerHTML = on ? _LOCK_ON_SVG : _LOCK_OFF_SVG;
   }
+
+  /* 123 ② 섹션 툴바 한 세트 — 자물쇠도 이웃(AI 채우기·메모)과 같은 선 SVG(12 상자 · 굵기 1.3 · currentColor). 켜짐 = 고리 닫힘 · is-on 색은 CSS 그대로 */
+  const _LOCK_ON_SVG  = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>';
+  const _LOCK_OFF_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 3.9-.6"/></svg>';
 
   function _ensureProtectionButton(sec) {
     if (!sec) return;
@@ -212,7 +216,7 @@
       btn = document.createElement('button');
       btn.className = 'st-btn st-protected-btn';
       btn.type = 'button';
-      btn.textContent = '🔓';
+      btn.innerHTML = _LOCK_OFF_SVG;
       btn.title = '섹션 보호 (잠금)';
     }
     /* ★★onclick 은 «있든 없든 매번» 다시 건다 (T-094 ⒞ · 2026-09-22 실앱 실측).

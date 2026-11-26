@@ -22,7 +22,7 @@ for (const zoom of [40, 100, 200]) {
       await page.mouse.move(r.x, y); await page.mouse.click(r.x, y);
       return page.evaluate(() => ({ sec: window.getSelectedSection?.()?.id || null, block: [...document.querySelectorAll('#canvas .selected')].filter((e) => !e.classList.contains('section-block')).map((e) => String(e.className).split(' ')[0])[0] || null }));
     };
-    for (const d of [2, 5, 7]) {
+    for (const d of [2]) {   // 기대 바뀜(⑬ 걸침 bee37ee6f · 띠 = 섹션 경계 ±4 화면px · 지디 261127 (가)) — 결함 가림 아님 · 설계로 바뀐 띠 기하를 따름: 옛 2·5·7 → 띠 안쪽 반(화면 4) 안인 2 만 · 5 이상은 블럭(아래 B3 가 띠 기하를 직접 잰다)
       const s = await pick(d);
       expect(s, `★${zoom}% 아래 안 ${d}px = 섹션만(블럭 안 골라짐)`).toEqual({ sec: 'bS0', block: null });
     }
@@ -45,6 +45,28 @@ for (const zoom of [40, 200]) {
     expect(Math.abs(g.band - 8), `누르는 띠 화면 8 ${JSON.stringify(g)}`).toBeLessThanOrEqual(0.6);
     expect(Math.abs(g.barH - 4 * g.k), `★보이는 막대 높이 = 디자인 4 × 배율 ${JSON.stringify(g)}`).toBeLessThanOrEqual(0.3);
     expect(Math.abs(g.barW - 44 * g.k), `보이는 막대 폭 = 디자인 44 × 배율`).toBeLessThanOrEqual(0.5);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+/* B3 ★양성 — 띠 기하 자체(지디 261127 조건 ②): 경계 안 3 · 밖 3 = 띠 · 안 5 = 띠 아님. 띠가 또 커지거나 줄면 여기서 빨강. (기대 바뀜(⑬ 걸침 bee37ee6f · 띠 = 섹션 경계 ±4 화면px · 지디 261127 (가)) — 결함 가림 아님 · 설계로 바뀐 띠 기하를 따름) */
+for (const zoom of [40, 100, 200]) {
+  test(`B3 배율 ${zoom}% — 띠 = 섹션 경계 ±4 화면px(안 3·밖 3 = 띠 · 안 5 = 아님)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1100 });
+    const errs = await bootApp(page);
+    await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const s = await window.addSection(); s.id = 'bS0'; window.deselectAll(); window.selectSection(s); });
+    await page.evaluate((z) => window.applyZoom(z), zoom);
+    await waitZoomSettled(page, zoom);
+    await page.evaluate(() => document.getElementById('bS0').scrollIntoView({ block: 'center' }));
+    const g = await page.evaluate(() => {
+      const sec = document.getElementById('bS0'), h = sec.querySelector(':scope > .section-bottom-handle');
+      const r = sec.getBoundingClientRect(), b = h.getBoundingClientRect(), x = r.left + r.width / 2;
+      const isBand = (y) => !!document.elementFromPoint(x, y)?.closest('#bS0 > .section-bottom-handle');
+      return { top: +(r.bottom - b.top).toFixed(1), below: +(b.bottom - r.bottom).toFixed(1), in3: isBand(r.bottom - 3), out3: isBand(r.bottom + 3), in5: isBand(r.bottom - 5) };
+    });
+    expect(Math.abs(g.top - 4), `띠 위 끝 = 경계 안 4 ${JSON.stringify(g)}`).toBeLessThanOrEqual(0.6);
+    expect(Math.abs(g.below - 4), `띠 아래 끝 = 경계 밖 4 ${JSON.stringify(g)}`).toBeLessThanOrEqual(0.6);
+    expect([g.in3, g.out3, g.in5], `안 3·밖 3 = 띠 · 안 5 = 띠 아님 ${JSON.stringify(g)}`).toEqual([true, true, false]);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }

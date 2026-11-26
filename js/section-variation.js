@@ -3,6 +3,9 @@ import { BLOCK_BIND_SEL } from './block-bind-kinds.js';   // 0.9.6 — A/B 사�
    A/B VARIATION
 ═══════════════════════════════════ */
 const VARIATION_LABELS = ['A', 'B', 'C', 'D', 'E'];
+/* 123 ② 섹션 툴바 한 세트 — A/B 단추도 이웃과 같은 선 SVG. 만들기 = 겹친 두 장 · 바꾸기 = 맞바꿈 화살표 + 다음 안 글자(그 글자가 «어느 안으로»의 정보라 남긴다) */
+const _AB_MAKE_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><rect x="1.5" y="1.5" width="6" height="6" rx="1"/><path d="M9.5 4.5v5a1 1 0 0 1-1 1h-5"/></svg>';
+const _AB_SWAP_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M2 4h7.5M7.5 2l2 2-2 2M10 8H2.5M4.5 6l-2 2 2 2"/></svg>';
 
 function _addVariationBadge(sec) {
   sec.querySelector('.variation-badge')?.remove();
@@ -66,17 +69,17 @@ function bindVariationToolbarBtn(sec) {
     const v = sec.dataset.variation || 'A';
     const idx = VARIATION_LABELS.indexOf(v);
     const nextV = VARIATION_LABELS[(idx + 1) % all.length];
-    abBtn.textContent = `▷ ${nextV}`;
+    abBtn.innerHTML = `${_AB_SWAP_SVG} ${nextV}`;
     abBtn.title = `${nextV}안으로 전환`;
     abBtn.onclick = e => { e.stopPropagation(); toggleVariation(sec); };
   } else {
     if (!abBtn) {
       abBtn = document.createElement('button');
       abBtn.className = 'st-btn st-ab-btn';
-      abBtn.textContent = 'A/B';
       abBtn.title = 'A/B 베리에이션 생성';
       toolbar.appendChild(abBtn);
     }
+    if (!abBtn.querySelector('svg') || abBtn.textContent.trim()) abBtn.innerHTML = _AB_MAKE_SVG;   // 옛 저장본의 «A/B»·«▷ X» 글자도 이 꼴로
     _placeAbBtn(toolbar, abBtn);   // ★«만들 때만»이 아니라 «부를 때마다» — 위 머리말
     abBtn.onclick = e => { e.stopPropagation(); createVariation(sec); };
   }

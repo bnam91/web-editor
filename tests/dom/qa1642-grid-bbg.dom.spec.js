@@ -66,3 +66,17 @@ test('G263 카드 안 Opacity·Corner radius = 같은 행(top 같음) · 카드 
   expect(r.title, '★카드 머리 = Background(Fill 알파와 가름)').toBe('Background');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* 263b(미카사 16판 · 탑 261127) — 카드 안 Appearance 줄 끝 «Individual corners» 단추가 카드 오른쪽 끝 밖으로 삐짐(실앱 19 넘침)
+ * 까닭 = 끝 단추 줄 공용 규칙(.prop-section[data-sec] .prop-row:has(> .prop-chain-btn:last-child) → 끝 옵션 칼럼만큼 오른쪽으로 늘림)이 카드 안에도 먹음 · 카드는 그 칼럼 밖에 섬
+ * 레이아웃 px(offset*)로 잰다 — 화면 px 는 줌 배율을 탄다(dom-screen-px-census Z3) */
+test('G263b 카드 안 Individual corners 단추 오른쪽 끝 ≤ 카드 안쪽 오른쪽 끝', async ({ page }) => {
+  const { errs } = await scene(page);
+  const r = await page.evaluate(() => {
+    const x = (e) => { let v = 0; for (; e; e = e.offsetParent) v += e.offsetLeft; return v; };
+    const btn = document.getElementById('grd-bbg-corners'), card = document.getElementById('grd-bbg-card');
+    return { btnRight: x(btn) + btn.offsetWidth, cardInnerRight: x(card) + card.clientLeft + card.clientWidth };
+  });
+  expect(r.btnRight, `★단추가 카드 안 ${JSON.stringify(r)}`).toBeLessThanOrEqual(r.cardInnerRight);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
