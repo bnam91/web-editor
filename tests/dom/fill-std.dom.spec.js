@@ -249,6 +249,13 @@ test('D13 텍스트 Fill = 표준 겹 줄 · 옛 id · 눈·− 막힘 · 글자
       oldLabel: [...f.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === '글자색'), eye: document.getElementById('txt-fill-eye')?.getAttribute('aria-disabled'), rm: document.getElementById('txt-fill-remove')?.getAttribute('aria-disabled') }; });
   /* ★기대 바뀜(0.9.13 217 · 미카사 15판 ◑ «눈 = 곧 지원 토스트만»): 눈 산다(막힘 속성 0) · − 는 그대로 막힘 — 동작은 D26·D27 text 칸 */
   expect(ui, '★겹 줄 하나 · 옛 id · 이름 = aria «글자색» · 옛 라벨 줄 없음 · 눈 산다 · − 막힘').toEqual({ layers: 1, ids: true, aria: '글자색', oldLabel: false, eye: null, rm: 'true' });
+  /* 0.9.13 217 (B) — Figma JSON 글 색 = 화면 프리셋 색(인라인 색 없는 body · 옛: 표 #111111 · 화면 #555555) */
+  const fc = await page.evaluate((id) => { const j = window.buildFigmaExportJSON(null); let hit = null;
+    (function walk(o) { if (!o || typeof o !== 'object' || hit) return; if (o.id === id && o.type === 'text') { hit = o; return; } Object.values(o).forEach(walk); })(j);
+    const m = getComputedStyle(document.getElementById(id).querySelector('.tb-body')).color.match(/\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
+    return { fig: String(hit?.style?.color || '').toLowerCase(), live: '#' + m }; }, id);
+  console.log('[D13 Figma 글 색 실측]', JSON.stringify(fc));
+  expect(fc.fig, `★Figma 글 색 = 화면 색(${fc.live})`).toBe(fc.live);
   await page.fill('#txt-color-hex', 'FF0000'); await page.locator('#txt-color-hex').press('Enter'); await raf(page);
   const col = await page.evaluate((id) => { const b = document.getElementById(id); const t = b.querySelector('[class^="tb-"]') || b; return getComputedStyle(t).color; }, id);
   expect(col, '★글자색 칸 = 옛 배선 그대로 글자에 칠함').toBe('rgb(255, 0, 0)');

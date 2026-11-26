@@ -447,14 +447,14 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
   // sangpe_to_figma.mjs 가 기대하는 포맷으로 빌드
   // sections[].blocks[] — gap / text / image / { columns:[{width,blocks}] }
 
-  // CSS 클래스 기본값 (editor.css 기준)
+  // CSS 클래스 기본값 (editor.css 기준) · 색 = css/editor-base.css :root --preset-<종류>-color 와 같은 값(217 — 옛: 전부 #111111)
   const TEXT_DEFAULTS = {
     'tb-h1':      { fontSize: 104, fontWeight: 700, color: '#111111', lineHeight: 1.1,  letterSpacing: -2.08 },
-    'tb-h2':      { fontSize: 72,  fontWeight: 600, color: '#111111', lineHeight: 1.15, letterSpacing: 0 },
-    'tb-h3':      { fontSize: 52,  fontWeight: 600, color: '#111111', lineHeight: 1.2,  letterSpacing: 0 },
-    'tb-body':    { fontSize: 36,  fontWeight: 400, color: '#111111', lineHeight: 1.6,  letterSpacing: 0 },
-    'tb-caption': { fontSize: 26,  fontWeight: 400, color: '#111111', lineHeight: 1.6,  letterSpacing: 0.26 },
-    'tb-label':   { fontSize: 26,  fontWeight: 700, color: '#111111', lineHeight: 1.4,  letterSpacing: 1.56 },
+    'tb-h2':      { fontSize: 72,  fontWeight: 600, color: '#1a1a1a', lineHeight: 1.15, letterSpacing: 0 },
+    'tb-h3':      { fontSize: 52,  fontWeight: 600, color: '#333333', lineHeight: 1.2,  letterSpacing: 0 },
+    'tb-body':    { fontSize: 36,  fontWeight: 400, color: '#555555', lineHeight: 1.6,  letterSpacing: 0 },
+    'tb-caption': { fontSize: 26,  fontWeight: 400, color: '#999999', lineHeight: 1.6,  letterSpacing: 0.26 },
+    'tb-label':   { fontSize: 26,  fontWeight: 700, color: '#ffffff', lineHeight: 1.4,  letterSpacing: 1.56 },
   };
 
   function _getTextStyle(inner, el) {
@@ -476,7 +476,14 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     if (!color) {
       try { color = window.getComputedStyle(inner).color; } catch {}
     }
-    if (!color || color.startsWith('var(')) color = def.color;
+    /* 217 — 순회는 «저장 문자열»(DOMParser 문서)이라 computed 가 비어 표로 떨어졌다(h2 화면 #1a1a1a → Figma #111111)
+       ⇒ 그 글의 프리셋 변수 = 섹션 인라인(_section 의 --preset-label-* 선례) → 라이브 :root → 표 · 변수 이름 = 클래스 tb-<종류> 의 <종류> */
+    if (!color || color.startsWith('var(')) {
+      const _pv = `--preset-${cls.slice(3)}-color`;
+      color = inner.closest?.('.section-block')?.style.getPropertyValue(_pv).trim()
+        || (() => { try { return getComputedStyle(document.documentElement).getPropertyValue(_pv).trim(); } catch { return ''; } })()
+        || def.color;
+    }
 
     // lineHeight
     let lineHeight = def.lineHeight;
