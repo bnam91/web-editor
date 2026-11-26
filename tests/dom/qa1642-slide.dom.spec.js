@@ -88,3 +88,29 @@ test('L4 켬/끔 기억 — 패널 다시 열어도 켜짐 · 다시 누르면 �
   expect(await page.evaluate(() => localStorage.getItem('goditor.laySlideMode'))).toBeNull();
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+test('L5 ㉑ 다듬기(탑 시안 32) — W/H 슬라이더 = 그 칸 «바로 밑 같은 폭» · 따로 줄 없음(빈 엔드슬롯 네모 없음) · Hug 칸은 비움 · 끝 슬롯은 숫자칸 줄에 그대로', async ({ page }) => {
+  const errs = await scene(page, 'text');
+  await page.click(BTN);
+  const r = await page.evaluate(() => {
+    const R = (e) => e.getBoundingClientRect();
+    const s = document.querySelector('input[type="range"][data-lay-for="txt-width-number"]');
+    const n = document.getElementById('txt-width-number');
+    const box = n.closest('.prop-icon-input') || n;
+    const main = n.closest('.ui-s2-main');
+    const end = [...main.children].filter((c) => !c.classList.contains('ui-s2-cell'));
+    const hCell = document.getElementById('txt-height-number')?.closest('.ui-s2-cell');
+    return { sameCell: !!s && s.closest('.ui-s2-cell') === n.closest('.ui-s2-cell'),
+      dw: s ? Math.abs(R(s).width - R(box).width) : null, below: s ? R(s).top >= R(box).bottom - 0.5 : null,
+      rows: document.querySelectorAll('#panel-right .ui-lay-slide-row').length,
+      hEmpty: !!hCell && !hCell.querySelector('input[type="range"]'),
+      endOff: end.map((c) => Math.abs(R(c).bottom - R(box).bottom)) };
+  });
+  expect(r.sameCell, '★W 슬라이더가 Width 칸 안').toBe(true);
+  expect(r.dw, '★같은 폭').toBeLessThanOrEqual(0.5);
+  expect(r.below, '★숫자칸 바로 밑').toBe(true);
+  expect(r.rows, '★따로 슬라이더 줄 없음(빈 엔드슬롯 네모 없음)').toBe(0);
+  expect(r.hEmpty, '★Hug 칸은 비움').toBe(true);
+  for (const d of r.endOff) expect(d, '★끝 슬롯은 숫자칸 줄에 맞춤').toBeLessThanOrEqual(0.5);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
