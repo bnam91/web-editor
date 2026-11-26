@@ -71,8 +71,7 @@ export function showIconCircleProperties(block) {
       <div class="prop-row">
         ${checkHTML({ id: 'icb-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
       </div>` : `
-      <button class="prop-action-btn primary" id="icb-upload-btn">이미지 선택</button>
-      <div class="prop-hint" style="margin-top:6px;">또는 블록에 파일을 드래그</div>
+      <button class="prop-action-btn primary" id="icb-upload-btn" title="또는 블록에 파일을 드래그">이미지 선택</button>   <!-- std128 W1 IconCircle content(MATRIX ③ :75) — prop-hint 문장 = title -->
       ${window.circleSampleRowHTML?.(block) || ''}
       <div class="prop-row">
         ${checkHTML({ id: 'icb-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
@@ -81,7 +80,7 @@ export function showIconCircleProperties(block) {
       <div class="prop-row" style="align-items:center;gap:6px;">
         <select class="prop-select" id="icb-kid-add-kind" style="flex:1 1 0;min-width:0;width:auto;"
                 title="원 «안»에 블럭을 넣는다 — 글자는 원 안에서 고친다">
-          <option value="">＋ 블럭 넣기 (원 안)…</option>
+          <option value="">＋ 블럭 넣기…</option>   <!-- std128 W1(:82 괄호) — «원 안» = 위 title -->
           ${_ICB_KID_KINDS.map(([k, ko]) => `<option value="${k}">+ ${ko}</option>`).join('')}
         </select>
       </div>
