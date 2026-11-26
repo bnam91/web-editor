@@ -4,7 +4,8 @@
  * G3 ③ 스키마 폭탄: 배열 길이 > 남은 바이트 → null · 필드 0 STRUCT 를 담은 스키마 → null · 자기 재귀 STRUCT → null(지킴)
  * G4 그럴듯 ⑴: 자식 10만 개 → 던지지 않음 · 섹션당 자식 상한(LEAF_MAX) · 넘친 수 = skipped
  * (④ editor.js «(figma) 꼴 + 해독 성공 때만 잡기» = DOM figma-clipboard-paste FP9·FP10 · 그럴듯 ⑵ data-name = 0.9.13 FIGMA-IMPORT-STYLE-INJECTION-01 DOM FI3)
- * 양성대조(실측은 커밋 메시지): _readField 의 «남은 바이트» 검사 삭제 → G3a 빨강.
+ * 양성대조(261127 실측): ③ 두 지킴(_readField «남은 바이트» · _index «필드 0 STRUCT»)은 서로 겹친다 — 하나만 빼면 G3 초록 · 둘 다 빼면 G3 40초 넘게 멈춤(빨강).
+ *   G3a·G3c 는 지킴(지킴 없이도 던져서 null) · G3b 가 진짜 멈춤 재현.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -65,7 +66,11 @@ test('G3 스키마 폭탄 — 배열 길이 > 남은 바이트 · 필드 0 STRUC
   const t0 = Date.now();
   assert.equal(M.decodeFigmaClipboard(html(figKiwi(schemaChunk('struct E { } message Message { E[] a = 1; }'), deflateSync(cat(varu(1), varu(1e6), varu(0)))))), null, 'G3b 필드 0 STRUCT');
   assert.ok(Date.now() - t0 < 3000);
-  assert.equal(M.decodeFigmaClipboard(html(figKiwi(schemaChunk('struct S { S s; } message Message { S a = 1; }'), deflateSync(cat(varu(1), varu(0)))))), null, 'G3c 자기 재귀');
+  /* parseSchema 는 자기 재귀를 거절하므로(정직한 쓰개) 정의를 손으로 짜 바이너리로 — 남이 만든 바이트는 그 검사를 안 거친다 */
+  const rec = deflateSync(encodeBinarySchema({ package: null, definitions: [
+    { name: 'S', kind: 'STRUCT', fields: [{ name: 's', type: 'S', isArray: false, isDeprecated: false, value: 1 }] },
+    { name: 'Message', kind: 'MESSAGE', fields: [{ name: 'a', type: 'S', isArray: false, isDeprecated: false, value: 1 }] }] }));
+  assert.equal(M.decodeFigmaClipboard(html(figKiwi(rec, deflateSync(cat(varu(1), varu(0)))))), null, 'G3c 자기 재귀');
   const ok = M.decodeFigmaClipboard(html(figKiwi(schemaChunk('message Message { uint[] a = 1; }'), deflateSync(cat(varu(1), varu(3), varu(7), varu(8), varu(9), varu(0))))));
   assert.deepEqual(ok?.message, { a: [7, 8, 9] }, '[음성] 정상 배열');
 });

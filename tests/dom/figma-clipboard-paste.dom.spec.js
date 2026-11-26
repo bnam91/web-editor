@@ -11,6 +11,8 @@
  *   FP6 [음성] (figma) 없는 text/html → 이 처리기 손 0(사건 안 가로챔 · 섹션 수 그대로)
  *   FP7 ⌘Z 한 번 = 붙이기 전 섹션 수
  *   FP8 [지킴] importFigmaFrames(frames) 자리 인자 없음 = 옛 동작(고른 섹션 있어도 끝)
+ *   FP9 [음성·보안 ④] text/html 에 «(figma)» 글자만(꼴 아님) → 사건 안 잡음 · 섹션 수 그대로
+ *   FP10 [음성·보안 ④] (figma)…(/figma) 꼴이나 해독 실패(쓰레기 base64) → 사건 안 잡음 · 섹션 수 그대로
  * 양성대조(실측은 커밋 메시지): 처리기 갈래 삭제 → FP1~FP4·FP7 빨강 · 음성칸 초록.
  * ⛔고정 대기 0(expect.poll · 조건 대기).
  */
@@ -120,4 +122,20 @@ test('FP8 [지킴] importFigmaFrames 자리 인자 없음 = 끝', async ({ page 
   const now = await secIds(page);
   expect(now.slice(0, 3)).toEqual(ids);
   expect(await page.evaluate((id) => document.getElementById(id).dataset.name, now[3])).toBe('JSON 가져오기');
+});
+
+test('FP9 [음성] «(figma)» 글자만 → 안 잡음', async ({ page }) => {
+  await scene(page);
+  await deselect(page);
+  expect(await paste(page, { html: '<p>(figma) 이야기</p>', text: '(figma) 이야기' })).toBe(false);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect((await secIds(page)).length).toBe(3);
+});
+
+test('FP10 [음성] 꼴은 맞고 해독 실패 → 안 잡음', async ({ page }) => {
+  await scene(page);
+  await deselect(page);
+  expect(await paste(page, { html: '<span data-buffer="<!--(figma)Zm9vYmFyYmF6(/figma)-->"></span>', text: '' })).toBe(false);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect((await secIds(page)).length).toBe(3);
 });
