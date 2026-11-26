@@ -477,7 +477,7 @@ export function isNativeCapture(opts) {
    반환 { canvas, imgTimedOut, native } — imgTimedOut 이 true 면 export 도 truth 도
    «빈 그림»일 수 있어 둘이 같아도 PASS 라고 말하면 안 된다(판정에서 unmeasured 로 간다).
    ══════════════════════════════════════════════════════════════════════════ */
-export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec, opts) {   // opts.skipOutside = html2canvas 가 «클론 밖» body 자식을 복제 안 함(슬라이드 미리보기 · 227) — 내보내기는 안 줌(무변)
+export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec) {
     // ★w = «출력» 폭. 클론은 lw 로 배치돼 있다 — w>860 이면 k>1 로 «캡처 자체를» 키운다(업스케일 아님).
     const lw = captureLayoutWidth(w), k = w / lw;
     // 모자이크 redact(js/effects/redact-mosaic.js)는 cloneNode에 캔버스 비트맵이 안 딸려온다.
@@ -556,9 +556,6 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
       useCORS: true,
       backgroundColor: bgColor,
       logging: false,
-      /* 227 — html2canvas 는 문서 «전체»를 iframe 에 복제한다(아이맥 섹션 9 장면: 복제 1.86~1.89초 = 찍기의 98%). 썸네일 _skipOutsideClone(save-load · J159C)과 같은 규칙:
-         body 바로 밑은 찍을 클론(이 든 갈래)만 · ⛔STYLE·LINK 는 남긴다 ⇒ 복제 ≈0.22초. */
-      ...(opts?.skipOutside ? { ignoreElements: (el) => el.parentElement === document.body && el !== clone && !el.contains(clone) && el.tagName !== 'STYLE' && el.tagName !== 'LINK' } : {}),
     });
     return { canvas: _lockYtThumb(_h2c, w, bgColor, clone), imgTimedOut: _to2, native: false, imgMissing: _miss2 };
 }
