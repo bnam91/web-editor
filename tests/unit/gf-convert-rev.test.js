@@ -127,3 +127,11 @@ test('R7 칸 사이 줄·외곽선 되돌림 — 호스트 표식의 옛 키가 
   const why = planFromHost(bad).why.join(' ');
   for (const w of ['칸 선을 바꾼', '호스트 꾸밈을 바꾼']) assert.ok(why.includes(w), `${w} — ${why}`);
 });
+
+test('R8 옛 블럭 dataset 키 «전부» 되돌림 — 변환기가 다시 짓지 않는 키(꺼 둔 블럭 배경 설정 · 모르는 키)는 호스트 표식 from.keep 으로 그대로', () => {
+  const p0 = planFromLegacy(gm(M1), DS1, {}).plan;
+  const h = hostOf(p0); h.from.keep = { blockBgColor: '#ff0000', blockBgOpacity: '40', someFutureKey: 'x' };
+  const p = planFromHost(h);
+  assert.deepStrictEqual([p.plan.ds.blockBgColor, p.plan.ds.blockBgOpacity, p.plan.ds.someFutureKey], ['#ff0000', '40', 'x']);
+  assert.strictEqual(p.plan.ds.rowGap, '10', '다시 짓는 키는 계산값이 이긴다');
+});
