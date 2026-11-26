@@ -3,7 +3,10 @@
  *   장면 = 프레임 칸 셋(칸1 = 외부화 goya-asset://(IPC assetsReadAsDataUri 가짜 · 236 W3 꼴) · 칸2·3 = 800×800 data URL 사진).
  *   잣대: PerformanceObserver(longtask) · rAF 빈틈(100ms 넘는 프레임 끊김 [시작,길이] — 미카사 잰 법과 같음) · 무거운 손 호출 수·시간(html2canvas·slidePrepare·renderSlideBlock·pushHistory·scheduleAutoSave · IPC 읽기 수).
  *   S1 GIF 단추 · S2 효과 6번 0.12초 간격(스와이프→가운데 캐러셀 = 미카사 순서) · S3 미카사 실측 누름 간격(324,524,742 … ≈0.2초 = 모음 160ms 보다 김) · S4 효과 하나씩 1초 간격 10번(미카사 동작3).
- *   ★지금은 «재기만» — 빨강 단언 0(지디 261126: 미카사 재측 뒤 문턱을 정한다) · 전제(사진이 그려짐)만 단언.
+ *   ★단언(지디 GO 261126): S3 찍기 ≤ 1 · S4 = 10개를 두 바퀴 — 첫 바퀴 찍기 = 처음 보는 꼴마다 1번(꼴 = 가로·세로·꽉 · 연 꼴 가로는 이미 있음 ⇒ 2) ·
+ *     둘째 바퀴(같은 꼴 다시) 찍기 0 · 100ms 넘는 끊김 중 >500ms 0.
+ *   문턱 500ms 근거(아이맥 ×1 실측 9a2046fab): 찍기 한 번 = 빈틈 783~983ms(미카사 실앱 1.6~1.9초) · 찍기 없는 끊김 = 117~183ms ⇒ 500 = 둘 사이(찍기만 걸린다).
+ *   G1 [지킴] 칸 내용이 바뀌면 그 블럭 찍은 그림 캐시를 비운다 — 옛 그림(빨강)이 안 보이고 새 그림(파랑).
  * ⛔고정 대기 0(누름 예약 = 페이지 안 setTimeout · 끝 = 조건 대기).
  */
 const { test, expect } = require('@playwright/test');
@@ -85,7 +88,7 @@ for (const rate of [1, 4]) {
       expect(errs, errs.join(' | ')).toEqual([]);
     });
 
-    for (const [name, seq, at] of [['S2 0.12초 간격 6번', SIX, SIX.map((_, i) => i * 120)], ['S3 미카사 누름 간격 6번', SIX, MIKASA_AT], ['S4 하나씩 1초 간격 10번', TEN, TEN.map((_, i) => i * 1000)]]) {
+    for (const [name, seq, at] of [['S2 0.12초 간격 6번', SIX, SIX.map((_, i) => i * 120)], ['S3 미카사 누름 간격 6번', SIX, MIKASA_AT]]) {
       test(`${name} ×${rate}`, async ({ page }) => {
         test.setTimeout(180000);
         const { errs } = await open(page);
@@ -93,10 +96,59 @@ for (const rate of [1, 4]) {
         await reset(page);
         await clicks(page, seq, at);
         await settle(page, seq.at(-1));
-        const clk = await page.evaluate(() => window.__clk);
-        console.log(`[${name.split(' ')[0]} ×${rate} 실측]`, JSON.stringify({ clk, ...(await stats(page)) }));
+        const clk = await page.evaluate(() => window.__clk), s = await stats(page);
+        console.log(`[${name.split(' ')[0]} ×${rate} 실측]`, JSON.stringify({ clk, ...s }));
+        expect(s.fn.html2canvas?.n || 0, `★빠른 클릭 6번 = 칸 찍기 ≤ 1 · ${JSON.stringify(s.fn)}`).toBeLessThanOrEqual(1);
         expect(errs, errs.join(' | ')).toEqual([]);
       });
     }
+
+    test(`S4 하나씩 1초 간격 10번 두 바퀴 ×${rate}`, async ({ page }) => {
+      test.setTimeout(240000);
+      const { errs } = await open(page);
+      await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+      const out = [];
+      for (const lap of [1, 2]) {
+        await reset(page);
+        await clicks(page, TEN, TEN.map((_, i) => i * 1000));
+        await settle(page, TEN.at(-1));
+        const clk = await page.evaluate(() => window.__clk), s = await stats(page);
+        console.log(`[S4-${lap} ×${rate} 실측]`, JSON.stringify({ clk, ...s }));
+        out.push(s);
+      }
+      expect(out[0].fn.html2canvas?.n || 0, `★첫 바퀴 = 처음 보는 꼴(세로·꽉)마다 1번 = 2 · ${JSON.stringify(out[0].fn)}`).toBe(2);
+      expect(out[1].fn.html2canvas?.n || 0, `★둘째 바퀴(같은 꼴 다시) 찍기 0 · ${JSON.stringify(out[1].fn)}`).toBe(0);
+      expect(out[1].gaps.filter((g) => g[1] > 500), `★둘째 바퀴 >500ms 끊김 0 · ${JSON.stringify(out[1].gaps)}`).toEqual([]);
+      expect(errs, errs.join(' | ')).toEqual([]);
+    });
   });
 }
+
+test('G1 [지킴] 칸 내용이 바뀌면 찍은 그림 캐시를 비운다 — 옛 그림 안 보임', async ({ page }) => {
+  test.setTimeout(120000);
+  const errs = await scene(page);
+  await page.click('#open-anim-btn');
+  await expect.poll(() => red(page), { message: '[전제] 첫 미리보기에 사진(빨강)', timeout: 30000 }).toBeGreaterThan(50);
+  for (const fx of ['slide-vflow', 'slide-fade', 'slide-flow']) {   // 꼴 셋을 다 캐시에
+    await page.click(`#anim-list .anim-item[data-id="${fx}"]`);
+    await expect.poll(() => page.evaluate((fx) => document.querySelector('.slide-block')._sldImgs?.key?.split('|')[1] + '|' + fx, fx), '[전제] 그 꼴 그림').toMatch(fx === 'slide-vflow' ? /^y\|/ : fx === 'slide-fade' ? /^xF\|/ : /^x\|/);
+  }
+  await page.evaluate(async () => {   // 칸 사진 셋 → 파랑
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#0000ff'; x.fillRect(0, 0, 64, 64);
+    const url = cv.toDataURL('image/png');
+    const imgs = [...document.querySelectorAll('.slide-block .sld-cell img')];
+    imgs.forEach((im) => { im.src = url; });
+    await Promise.all(imgs.map((im) => im.decode().catch(() => {})));
+  });
+  await page.click('#anim-list .anim-item[data-id="slide-vflow"]');   // 캐시에 있던 꼴 — 옛 그림이면 빨강이 남는다
+  const blue = () => page.evaluate(() => {
+    const cv = document.getElementById('anim-preview-canvas'); const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let r = 0, b = 0;
+    for (let i = 0; i < d.length; i += 16) { if (d[i] > 200 && d[i + 1] < 60 && d[i + 2] < 60) r++; if (d[i + 2] > 200 && d[i] < 60 && d[i + 1] < 60) b++; }
+    return { r, b, cache: document.querySelector('.slide-block')._sldCache?.size };
+  });
+  await expect.poll(async () => { const v = await blue(); return v.b > 50 && v.r === 0; }, { message: `★바뀐 칸 = 파랑 · 옛 빨강 0`, timeout: 30000 }).toBe(true);
+  const v = await blue();
+  console.log('[G1 실측]', JSON.stringify(v));
+  expect(v.cache, '★옛 꼴 그림은 버려졌다(지금 그림 하나)').toBe(1);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
