@@ -32,7 +32,9 @@ test('144 ⑴ 아이콘 라이브러리 미리보기·적용 = idPrefix + droppe
   assert.match(calls[0], /idPrefix:\s*`icnp\$\{idx\}-`/, '미리보기 = 칸마다 다른 접두사');
   assert.match(calls[1], /icn-\$\{bid\}-/, '적용 = 블럭 id 접두사');
   assert.match(s, /if \(dropped\.length\) window\.showToast\?\.\(/, '적용 때 버린 태그 토스트');
-  for (const c of calls) assert.match(c, /allowText:\s*true/, `아이콘 라이브러리 = 글자 살림(261126): ${c}`);
+  assert.match(calls[0], /allowText:\s*true/, '미리보기(썸네일) = 글자 살림(261126)');
+  assert.match(calls[1], /allowText:\s*!block\.closest\?\.\('\.modal-block'/, '적용 = 글자 살림 · 모달 슬롯만 기본(모달이 기본 세척으로 다시 그린다 · 261126)');
+  assert.match(s, /const _droppedNote = svgDroppedNote;/, '«빠진 요소» 낱말 = 세척기의 한 벌');
 });
 
 test('144 ⑴ 아이콘 스티커 그리기 = 블럭 id 접두사', () => {

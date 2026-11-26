@@ -4,7 +4,7 @@ import { renderPanel, sec } from './_panel-frame.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, wireStrokeSection } from './_stroke-section.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
-import { sanitizeSvgString } from '../util/sanitize-svg.js';
+import { sanitizeSvgString, svgDroppedNote } from '../util/sanitize-svg.js';
 import { normIconStroke, isStrokeIcon, iconStrokeOf, applyIconStroke, msFillState, msNameFor, ICON_STROKE_MIN, ICON_STROKE_MAX, ICON_STROKE_STEP } from '../blocks/icon-variant.js';   /* ICON-FEATHER-MATERIAL(261121) 선 두께·채움 */
 
 /* ICON-FEATHER-MATERIAL — Iconify 에서 SVG 한 장(iconify-panel _doInsert 와 같은 검사: HTTP 오류·SVG 아님 = 실패) · 세척본만 돌려준다. */
@@ -140,7 +140,7 @@ export function showIconifyProperties(block) {
 
   /* VISUAL-9(261119): 피그마 SVG 는 거의 다 clip0 같은 «같은 id» — 칸·블럭마다 접두사를 붙여 서로 잘라먹지 않게(마킹 블럭 mk-<블럭id>- 선례).
      세척이 버린 태그(text 등)는 조용히 넘기지 않는다 — 미리보기 칸 툴팁 + 적용 때 토스트. 허용 목록(보안 경계)은 그대로. */
-  const _droppedNote = (d) => d.length ? ` · 빠진 요소: ${d.join(', ')}` : '';
+  const _droppedNote = svgDroppedNote;
   const renderPresetGrid = (catName) => {
     presetGrid.innerHTML = '';
     const cat = _presetCategories.find(c => c.name === catName);
@@ -168,7 +168,8 @@ export function showIconifyProperties(block) {
         const res = await window.electronAPI?.svgPresets?.read({ category: catName, file: it.file });
         if (!res?.ok) { window.showToast?.('SVG 로드 실패: ' + (res?.error || '')); return; }
         const dropped = [], bid = String(block.id || '').replace(/[^A-Za-z0-9_-]/g, '');
-        const svg = sanitizeSvgString(res.svg, { idPrefix: bid ? `icn-${bid}-` : '', dropped, allowText: true });   // ★같은 까닭 — 블럭에 넣고 dataset 에 남기는 것도 세척본
+        /* 모달 아이콘 슬롯은 모달이 기본 세척(sanitizeIconMarkup)으로 다시 그린다 ⇒ 글자를 싣지 않고 토스트로 말한다(보이는 것 = 남는 것 · 지디 261126) */
+        const svg = sanitizeSvgString(res.svg, { idPrefix: bid ? `icn-${bid}-` : '', dropped, allowText: !block.closest?.('.modal-block') });   // ★같은 까닭 — 블럭에 넣고 dataset 에 남기는 것도 세척본
         if (!svg) { window.showToast?.('SVG 를 읽을 수 없습니다(안전하지 않거나 그림이 아님)'); return; }
         if (dropped.length) window.showToast?.(`SVG 에서 지원하지 않는 요소를 뺐습니다${_droppedNote(dropped)}`);
         const existingSvg = block.querySelector('svg');

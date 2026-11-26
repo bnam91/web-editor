@@ -204,6 +204,11 @@ function _svgReadTag(src, i) {
   }
 }
 
+/** 버린 태그 목록 → 토스트 꼬리 « · 빠진 요소: a, b»(없으면 '') — 부르는 곳마다 같은 낱말 한 벌(144 · 261126). */
+export function svgDroppedNote(dropped) {
+  return Array.isArray(dropped) && dropped.length ? ` · 빠진 요소: ${dropped.join(', ')}` : '';
+}
+
 /**
  * svg 문자열을 허용목록으로 «다시 지어» 돌려준다. 뿌리가 <svg> 가 아니거나 못 읽으면 ''.
  * @param {string} input

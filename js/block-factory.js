@@ -6534,7 +6534,9 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     // 원본 아이콘블럭을 선택 상태로 만들어 그 섹션을 타겟으로 삼는다(복제 — 원본 유지).
     try { window.selectBlock?.(block.id); } catch (_) {}
     window.addStickerBlock?.({ shape: 'icon', iconName, svg, size, iconColor });
-    window.showToast?.('스티커로 변환됨');
+    /* 스티커는 기본 세척(sanitizeIconMarkup)으로 그린다 — 아이콘에 든 글자(라이브러리에서 적용한 것) 등은 빠진다 ⇒ 같은 낱말로 말한다(144 · 261126) */
+    const dropped = []; window._sanitizeSvgString?.(svg, { dropped });
+    window.showToast?.('스티커로 변환됨' + (window._svgDroppedNote?.(dropped) || ''));
   });
 
   // 이미지 메모 — 메뉴를 «먼저» 닫고 연다(메뉴 닫기 click 이 입력칸 blur 를 부르지 않게).

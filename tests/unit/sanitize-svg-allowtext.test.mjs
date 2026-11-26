@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { readSrc } = require('./_srcread.js');
@@ -127,4 +128,16 @@ test('T4 긴·깊은 입력 — 선형 · 상한 그대로', () => {
   assert.ok(flat.length <= SVG_MAX_LEN);
   t0 = Date.now(); assert.equal(clean(flat, { allowText: true }), flat); assert.ok(Date.now() - t0 < 500);
   assert.equal(clean(W('<text>' + 'a'.repeat(SVG_MAX_LEN) + '</text>'), { allowText: true }), '', '상한 넘으면 \'\'(옛 그대로)');
+});
+
+/* T5 지디 144 리뷰(261126) — allowText 는 아이콘 라이브러리 길만 · 다른 부르는 곳(①②③⑤ · 벡터 · Figma 가져오기 …)은 기본 꺼짐.
+   js/ 아래 «allowText» 낱말이 든 파일 = 세척기 + 두 자리뿐(새 자리는 여기 명부에 올리고 머리말 소비자 목록도 고쳐라). */
+test('T5 allowText 를 넘기는 파일 = prop-iconify · library-panel 뿐(나머지 소비자 = 기본)', () => {
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : /\.m?js$/.test(e.name) ? [path.join(d, e.name)] : []));
+  const users = walk(path.join(REPO, 'js')).filter((f) => /allowText/.test(readSrc(f))).map((f) => path.relative(REPO, f).split(path.sep).join('/')).sort();
+  assert.deepEqual(users, ['js/panels/library-panel.js', 'js/props/prop-iconify.js', 'js/util/sanitize-svg.js']);
+  for (const f of ['js/blocks/sticker-block.js', 'js/count-sticker-tool.js', 'js/blocks/modal-block.js', 'js/blocks/canvas-block.js', 'js/props/prop-sticker.js', 'js/panels/iconify-panel.js', 'js/blocks/vector-block.js']) {
+    assert.match(readSrc(REPO, f), /sanitize(?:SvgString|IconMarkup)\(/, `[전제] ${f} 는 세척기를 부른다`);
+  }
+  assert.equal(clean('<svg><text>A</text></svg>', { dropped: [] }).includes('<text'), false, '기본 = 글자 없음');
 });
