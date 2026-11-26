@@ -692,6 +692,29 @@ test('G1 칸 손잡이 — 늘리기 = 트랙 넘으면 블럭이 커짐', async
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
+/* O1 269 SLIDE-IMG-OVERFLOW-OUTLINE-01: 칸 안 그림(에셋)을 두 번 눌러 그림 편집 → 칸 밖으로 끌어 그림이 칸보다 커지면 ★칸 밖 원본 = 에셋 블럭과 같은 고스트(.img-edit-ghost · 흐림) + 원본 테두리(.img-boundary)
+ *    · 고스트 구멍 = 칸(그 안은 진짜 그림) · 칸 밖 점의 맨 위 = 고스트 · 제품 손 0(에셋 편집기 enterImageEditMode 가 칸 에셋에도 그대로 선다 — 이 시험은 그 자물쇠)
+ *    양성대조: _patches/o269-CTL-noghost.patch(편집기 고스트 끔) → O1 빨강 */
+test('O1 칸 그림이 칸보다 크면 — 칸 밖 원본 고스트 + 테두리(에셋과 같음)', async ({ page }) => {
+  const { errs, id } = await menuScene(page);
+  await page.evaluate((id) => { const cell = document.getElementById(id).querySelectorAll('.sld-cell')[1]; const cv = document.createElement('canvas'); cv.width = 400; cv.height = 100; const x = cv.getContext('2d'); x.fillStyle = '#0000ff'; x.fillRect(0, 0, 400, 100); window.appendSlideCellImage(cell, cv.toDataURL('image/png')); }, id);
+  await page.waitForFunction((id) => !!document.getElementById(id).querySelector('.sld-cell .asset-block img')?.naturalWidth, id);
+  await pickCell(page, id, 1);
+  const ib = await page.evaluate((id) => { const r = document.getElementById(id).querySelectorAll('.sld-cell')[1].querySelector('.asset-block').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  await page.mouse.click(ib[0], ib[1]);
+  await page.mouse.dblclick(ib[0], ib[1]);
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id).querySelector('.sld-cell .asset-block').classList.contains('img-editing'), id), '[전제] 칸 그림 편집').toBe(true);
+  await page.mouse.move(ib[0], ib[1]); await page.mouse.down(); await page.mouse.move(ib[0] + 60, ib[1] + 10, { steps: 4 }); await page.mouse.up();
+  const m = await page.evaluate((id) => {
+    const c = document.getElementById(id).querySelectorAll('.sld-cell')[1].getBoundingClientRect(), g = document.querySelector('#ss-handles-overlay .img-edit-ghost img')?.getBoundingClientRect(), bd = document.querySelector('#ss-handles-overlay .img-boundary')?.getBoundingClientRect();
+    if (!g || !bd) return { ghost: !!g, boundary: !!bd };
+    const top = document.elementFromPoint(Math.min(g.right, c.right + 40) - 5, (g.top + g.bottom) / 2);
+    return { ghost: true, boundary: true, out: g.right > c.right + 20, bdSame: Math.abs(bd.right - g.right) <= 1 && Math.abs(bd.left - g.left) <= 1, topGhost: !!top?.closest('.img-edit-ghost') };
+  }, id);
+  expect(m, '★칸 밖 원본 = 고스트 + 테두리 · 칸 밖 점 맨 위 = 고스트').toEqual({ ghost: true, boundary: true, out: true, bdSame: true, topGhost: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
 test('C2 칸 모서리·그림자 — 첫 장면 · Figma · GIF 둥근 모서리', async ({ page }) => {
   const { errs, id } = await menuScene(page);
   await wireCdp(page);
@@ -1275,3 +1298,4 @@ test('O134 옛 저장본(인라인 overflow:hidden · clip-path 없음) → 다�
     '★다시 그림 = overflow visible · clip-path inset(가로만 자름)').toEqual(['visible', true]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
