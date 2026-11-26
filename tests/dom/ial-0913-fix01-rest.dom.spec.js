@@ -79,3 +79,31 @@ test('X2 (S1-5) F 보다 넓은 떠 있는 그룹을 F 위에 놓음 → F 자�
   expect(got, '★그룹 = F 자식 · 떠 있음').toEqual({ parent: 'fF', overlay: 'true' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* X3 (⑤ · 미카사 9판 실앱 «화살표로 옮긴 뒤 패널 X/Y 안 바뀜(다시 골라야)») — 떠 있는 것 하나 고르고 → · ⇧↓ → 다시 고르지 않고 패널 X/Y = 정본(offsetX/Y)
+ * 옛 판: editor.js 화살표 갈래가 txt-/lg- 칸만 고침 ⇒ 글 블럭만 맞고 도형·에셋·아이콘·벡터·프레임은 안 바뀜 */
+for (const kind of ['shape', 'text']) {
+  test(`X3 (⑤) 떠 있는 ${kind} 하나 화살표 → 다시 안 골라도 패널 X/Y = 정본`, async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1100 });
+    const errs = await bootApp(page);
+    await page.evaluate(async (kind) => {
+      const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+      const sec = await window.addSection(); sec.id = 'sA'; window.applyZoom?.(100);
+      window.deselectAll(); window.selectSection(sec);
+      const sel = kind === 'shape' ? '.shape-block' : '.text-block';
+      const before = new Set(sec.querySelectorAll(sel));
+      if (kind === 'shape') window.addShapeBlock('rectangle'); else window.addTextBlock('body');
+      const b = [...sec.querySelectorAll(sel)].find((x) => !before.has(x)); b.id = 'bA';
+      window.OverlayFloat.enterFloat(window.OverlayFloat.posElOf(b));
+      window.deselectAll(); window.clearHistory?.();
+    }, kind);
+    await waitZoomSettled(page, 100);
+    const m = await mid(page, 'bA'); await page.mouse.click(m[0], m[1]); await raf(page);
+    await page.waitForFunction(() => !!document.querySelector('#panel-right input[aria-label="X position"]'), null, { timeout: 5000 });
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('Shift+ArrowDown'); await raf(page);
+    const got = await page.evaluate(() => { const w = window.OverlayFloat.posElOf(document.getElementById('bA')); return { off: [w.dataset.offsetX, w.dataset.offsetY], panel: [document.querySelector('#panel-right input[aria-label="X position"]')?.value, document.querySelector('#panel-right input[aria-label="Y position"]')?.value] }; });
+    console.log(`[X3 ${kind} 실측]`, JSON.stringify(got));
+    expect(got.panel, '★패널 X/Y = 정본(다시 안 골라도)').toEqual(got.off);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
