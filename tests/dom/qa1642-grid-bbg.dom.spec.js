@@ -55,8 +55,9 @@ test('G24 그 조절 = 블럭 배경 안 prop-cell-card 펼친 카드(Effects �
 test('G263 카드 안 Opacity·Corner radius = 같은 행(top 같음) · 카드 머리 = Background', async ({ page }) => {
   const { errs } = await scene(page);
   const r = await page.evaluate(() => {
-    const t = (id) => Math.round(document.getElementById(id).getBoundingClientRect().top);
-    const cut = (id) => { const e = document.getElementById(id); return e.getBoundingClientRect().width < 24; };
+    /* 레이아웃 px(offset*) 로 잰다 — 화면 px 는 줌 배율을 탄다(dom-screen-px-census Z3) */
+    const t = (id) => { let y = 0; for (let e = document.getElementById(id); e; e = e.offsetParent) y += e.offsetTop; return y; };
+    const cut = (id) => document.getElementById(id).offsetWidth < 24;
     return { top: [t('grd-bbg-opacity'), t('grd-bbg-radius-num')], narrow: [cut('grd-bbg-opacity'), cut('grd-bbg-radius-num')],
       title: document.querySelector('#grd-bbg-card .prop-cell-card-title')?.textContent.trim() };
   });
