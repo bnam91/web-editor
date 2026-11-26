@@ -138,7 +138,8 @@ for (const C of CASES) {
         document.getElementById('__ialclone')?.remove();
         const clone = await ex.prepareCloneForCapture(document.getElementById('ialS'), 860, true);
         ex.renderComponentsInClone?.(clone);
-        clone.id = '__ialclone'; clone.style.top = '0px'; clone.style.left = '0px'; clone.style.background = '#ffffff';
+        /* ★자 고침4(탑 · 수지 스샷 대조 261126): left 0 이면 앱 왼쪽 패널(폭 240)이 복제본을 덮어 요소 스샷 0~240 이 A/B 같음 → 첫 갈린 픽셀이 늘 240 뒤. 패널 밖 + 맨 위로 */
+        clone.id = '__ialclone'; clone.style.position = 'fixed'; clone.style.top = '0px'; clone.style.left = '300px'; clone.style.zIndex = '2147483647'; clone.style.background = '#ffffff';
       });
       const shotA = await page.locator('#__ialclone').screenshot({ type: 'png' });
       await page.evaluate(() => { const f = document.querySelector('#__ialclone [data-overlay-block="true"]'); if (f) f.style.visibility = 'hidden'; });
