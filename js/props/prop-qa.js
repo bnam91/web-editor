@@ -2,9 +2,10 @@
    여기는 «읽기 전용 전문(全文) 보기»다. 캔버스의 제목(.qa-title)은 한 줄 말줄임(ellipsis)이고
    항목 텍스트도 카드 폭에 눌려 읽기 힘들 수 있어(현빈 2026-09-16 지적, qa_ts0he_3hihtxr),
    패널에서는 줄바꿈 제한 없이 전체 텍스트를 보여준다. gap-block(prop-gap.js) 과 같은 얼개. */
-import { blockHeaderHTML, overlayToggleBtnHTML } from './_helpers.js';
+import { blockHeaderHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
-import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
+import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 
 /* qa-block.js 의 _escHtml 과 동일 — 모듈이 갈려 있어 import 대신 짧은 사본을 둔다(5종 이스케이프뿐). */
 function _esc(s) {
@@ -65,7 +66,7 @@ export function showQAProperties(block) {
       <p style="margin:0;font-size:11px;color:var(--ui-text-dim);line-height:1.5;">
         체크·피드백 입력은 캔버스에서 직접 하세요(여기는 전문 확인용). 이 블록은 admin QA 전용이며 내보내기(PNG/Figma/HTML)에서 자동 제외됩니다.
       </p>`),
-      sec('position', floatPositionRowHTML({ prefix: 'qa', posEl: posElOf(block) }), { headTools: overlayToggleBtnHTML({ id: 'qa-float-toggle', active: isFloat(posElOf(block)) }) }),   // 234 IAL — 표준 Position 절 머리(공용 IAL_TITLE)
+      sec('position', positionSectionHTML({ prefix: 'qa', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'qa', ialId: 'qa-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 
