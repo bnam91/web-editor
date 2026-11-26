@@ -3,7 +3,7 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, escHtml, checkHTML, wireNumberScrub } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
-import { positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 머리(시트 222) — 몸 = 부품에 칸 없음(옛 그대로 · 탑 보고)
+import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = 표준(std128 W8b R1)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML } from './_fill-section.js';
@@ -390,13 +390,9 @@ export function showAnnotationProperties(block) {
         <button class="prop-btn" id="annot-label-img-remove" style="width:100%;padding:6px 12px;font-size:12px;color:var(--ui-text-muted);">이미지 제거</button>
       </div>
       ` : ''}`}`),
-      // 옛 「라벨 위치」 — id 보존(annot-label-pos-section)
-      sec('position', `
-      <div class="prop-row">
-        <input type="number" class="prop-number" id="annot-label-dx" min="${LIM.labelDx.min}" max="${LIM.labelDx.max}" step="1" value="${st.labelDx}" title="가로(dx)">
-        <input type="number" class="prop-number" id="annot-label-dy" min="${LIM.labelDy.min}" max="${LIM.labelDy.max}" step="1" value="${st.labelDy}" title="세로(dy)">
-      </div>
-      <button class="prop-btn-full" id="annot-label-reset"${manual ? '' : ' disabled'}>자동 배치로 되돌리기</button>`, { id: 'annot-label-pos-section', headTools: positionHeadToolsHTML({ prefix: 'annot', rotCan: false }) }),
+      /* std128 W8b R1(현빈 261127 02:01 GO) — Position = 표준 몸(블럭 자리 · 주석은 흐름 밖 떠 있기 없음 ⇒ 정렬·X/Y disabled + 까닭 툴팁 · 회전 없음)
+         옛 dx/dy(라벨만 덧 이동 · 키 labelDx/Dy)는 뜻이 달라 아래 special «Label Offset» 으로 옮김 — 키·id 무변 */
+      sec('position', positionSectionHTML({ prefix: 'annot', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'annot', rotCan: false }) }),
       // 옛 「치수선」(치수선만) + 라벨 이미지 크기 / 라벨 너비
       sec('size', `${st.annotKind === 'dim' ? `
     <!-- ★★t3-01 사이즈 스티커(치수선) — ★이 절은 ★annotKind==='dim' 일 때만 그린다.
@@ -480,6 +476,11 @@ export function showAnnotationProperties(block) {
       ${layoutSlotNumberHTML({ id: 'annot-anchor-rot-num', label: '회전°', value: st.anchorRot, min: LIM.anchorRot.min, max: LIM.anchorRot.max })}
       <button class="prop-btn-full" id="annot-anchor-rot-reset"${st.anchorRot !== 0 ? '' : ' disabled'}>자동 방향으로 되돌리기</button>
       ` : ''}`, { title: 'Endpoints' }),
+      // std128 W8b R1 — 라벨 덧 이동(옛 「라벨 위치」 · id annot-label-pos-section 이 절로) = 표준 숫자 슬롯 둘 + 라벨 끌기 · id annot-label-dx/dy · 키 labelDx/Dy 무변
+      sec('special', `
+      ${layoutSlotNumberHTML({ id: 'annot-label-dx', label: 'X', value: st.labelDx, min: LIM.labelDx.min, max: LIM.labelDx.max })}
+      ${layoutSlotNumberHTML({ id: 'annot-label-dy', label: 'Y', value: st.labelDy, min: LIM.labelDy.min, max: LIM.labelDy.max })}
+      <button class="prop-btn-full" id="annot-label-reset"${manual ? '' : ' disabled'}>자동 배치로 되돌리기</button>`, { id: 'annot-label-pos-section', title: 'Label Offset' }),
     ],
   });
 
@@ -751,6 +752,8 @@ export function showAnnotationProperties(block) {
   };
   dxIn?.addEventListener('change', onOffset);
   dyIn?.addEventListener('change', onOffset);
+  wireNumberScrub(propPanel.querySelector('#annot-label-dx-scrub'), dxIn, { min: LIM.labelDx.min, max: LIM.labelDx.max });   // 라벨 끌기 = 놓을 때 change 한 번(위 onOffset)
+  wireNumberScrub(propPanel.querySelector('#annot-label-dy-scrub'), dyIn, { min: LIM.labelDy.min, max: LIM.labelDy.max });
   propPanel.querySelector('#annot-label-reset')?.addEventListener('click', () => {
     if (!window.annotResetLabelOffset?.(block)) return;
     showAnnotationProperties(block);
