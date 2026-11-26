@@ -87,7 +87,17 @@ async function inlineGoyaAssets(root) {
   return [...cache.values()].filter(v => !v).length;   // #11 — 못 읽은 그림(서로 다른 URL) 수
 }
 
+/* HTML-EXPORT-ADMIN-ONLY-01 (현빈 261118) — 관리자만. 판정 = library-panel 과 같은 animGifVisible(true, …) 한 자리(앱 관리자 ∨ 서버 role · 모르면 «아님»).
+   ⚠️이건 «공개 범위»다 — 진짜 문은 main will-download(_htmlDownloadAllowed)가 지킨다(렌더러만 막으면 콘솔로 우회). */
+const _htmlExportAdmin = () => (window.animGifVisible ? window.animGifVisible(true, window.__admin?.state?.() ?? null) : false);
+function syncHtmlExportMenu() {
+  const b = document.getElementById('html-export-item');
+  if (b) b.style.display = _htmlExportAdmin() ? '' : 'none';
+}
+if (typeof document !== 'undefined') { document.addEventListener('click', syncHtmlExportMenu, true); syncHtmlExportMenu(); }
+
 async function exportHTMLFile() {
+  if (!_htmlExportAdmin()) { window.showToast?.('HTML 내보내기는 관리자만 쓸 수 있습니다'); return; }
   window.certOutputNotice?.(document.getElementById('canvas'));   // Documents 빈 용지 — 비차단 알림(현빈 R1)
   /* ★E157 공용 대기(whenGridRatiosSettled · grid-block.js) — 칸 배경 비율이 서고 그 그리드가 다시 그려진 «뒤»에 찍는다(틀린 행 높이가 산출물로 굳지 않게).
      반환 none(기다릴 것 없음) / settled / cap(상한 — 함수가 수·주소를 찍음). ⛔그 결과로 막지 않는다 — 찍기는 그대로 간다. */
