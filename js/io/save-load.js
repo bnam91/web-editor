@@ -14,6 +14,7 @@ import { applyCanvasBackground, syncSectionCheckerTextTone } from '../canvas-con
 import { neutralizeRedactForH2C, neutralizeTextGradForH2C, neutralizeObjectFitForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, withGuideOff, neutralizeBoxReflectForH2C, restRuntimeForArtifact } from './capture-safety.js';
 import { prepareGoyaAssetsForClone } from './goya-asset-inline.js';   /* 썸네일 클론에서 goya-asset 을 data: 로 (T-149) */
 import { ejectShapeFrameIntruders } from '../shape-frame.js';
+import { foldEmptyReturnRow } from '../overlay-float.js';   /* 225행 — 옛 문서의 «떠 있는 블럭이 돌아갈 빈 행»을 열 때 접는다 */
 import { warnPendingVideoLossIf } from './pending-video-warn.js';   /* T-032: 미확정 영상 알림 단일 진실원 */
 // 탭 함수는 tab-system.js에서 window.* 노출 (saveTabState, renderTabBar, switchTab 등)
 
@@ -1054,6 +1055,9 @@ function applyProjectData(data) {
     canvasEl.innerHTML = sanitizeCanvasHtml(page.canvas || '');
     stripLoadedRuntimeState(canvasEl);
     rebindAll();
+    /* ★225행 — 옛 판이 남긴 «떠 있는 블럭이 돌아갈 자리»인 빈 행만 접는다(새 판 enterFloat 과 같은 꼴 · 아무도 안 가리키는 빈 행 = 손 0 · 멱등).
+       «프로젝트 열기»(applyProjectData = 파일·탭·가지·커밋 열기)에서만 — rebindAll 의 다른 손님(⌘Z 복원·협업 수신·페이지 전환·컴포넌트 넣기·Figma 가져오기)은 받은 DOM 그대로(리뷰 F4·3회차 ③). */
+    canvasEl.querySelectorAll('[data-overlay-block="true"][data-overlay-return-parent]').forEach(foldEmptyReturnRow);
     initLazySections();       // 멱등 — 최초 1회만 IntersectionObserver 생성
     refreshLazyObservation(); // innerHTML 교체 후 새 section-block 관찰 등록
     applyPageSettings();
