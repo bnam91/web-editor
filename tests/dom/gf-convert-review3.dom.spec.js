@@ -110,3 +110,22 @@ test('S6 ❸ 옛 문서 픽스처 — 합친 칸 아래 숨은 칸에 배경 그
   expect(r.same).toBe(true);
   expect(errs).toEqual([]);
 });
+
+for (const [name, clear] of [['자리 꼴 그대로 남김(최악)', false], ['자리 꼴 지움', true]]) {
+  test(`S8o ⑴ 호스트를 프레임 «밖»(섹션 흐름)으로 끌어낸 뒤 되돌림 — ${name} · 섹션 블럭에 position·left·top 안 붙음(대성 확인 ⑴)`, async ({ page }) => {
+    const errs = await boot(page);
+    const r = await page.evaluate(({ OPTS, PUT, clear }) => {
+      const fr = (0, eval)(PUT)('free', OPTS);
+      const f = window.gfConvertGridToFrame(fr.querySelector(':scope > .grid-block')); if (!f.ok) return { why: f.why };
+      const inner = document.querySelector('#canvas .section-block .section-inner');
+      inner.appendChild(f.host);   // 섹션 흐름으로 끌어냄
+      if (clear) for (const q of ['position', 'left', 'top', 'transform']) f.host.style.removeProperty(q);
+      const back = window.gfConvertFrameToGrid(f.host); if (!back.ok) return { why: back.why };
+      const b = back.block, cs = getComputedStyle(b);
+      return { why: [], pos: cs.position, inl: ['position', 'left', 'top', 'align-self'].map((q) => b.style.getPropertyValue(q)).filter(Boolean), inRow: b.parentElement.classList.contains('row') && b.parentElement.parentElement === inner };
+    }, { OPTS, PUT, clear });
+    expect(r.why).toEqual([]);
+    expect([r.pos === 'absolute', r.inl, r.inRow]).toEqual([false, [], true]);   // 섹션 그리드 계산 position = CSS relative(수지 실측) — absolute 아님 + 인라인 자리 꼴 0
+    expect(errs).toEqual([]);
+  });
+}
