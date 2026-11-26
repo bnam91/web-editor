@@ -1606,6 +1606,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
           ? (tf.querySelector('.text-block') || tf.querySelector('.shape-block'))
           : tf;
         if (!tb) return;
+        /* 234 공용 ③(묶음 B qa) — 떠 있는 갈래도 «내용 아님» 제외(_TRAVERSE_SKIP 의 qa-block 등)를 지킨다 · 구조 키(frame·group·section)는 이 갈래가 직접 푸는 것이라 뺀다 */
+        if ([...tb.classList].some(c => _TRAVERSE_SKIP[c] && !['frame-block', 'group-block', 'section-block'].includes(c))) return;
         const parsed = _block(tb, psEx);
         if (!parsed) return;
         const dx = tf.dataset.offsetX, dy = tf.dataset.offsetY;
