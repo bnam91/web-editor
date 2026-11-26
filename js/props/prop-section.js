@@ -764,7 +764,7 @@ async function showSectionProperties(sec) {
 `),
       panelSec('padding', `
       ${layoutPadSlotHTML({ xId: 'sec-padx-number', x: secPadX, max: 100 })}   <!-- 표준 Layout 패딩 슬롯(좌우만 · 슬라이더 걷음 · id·범위·저장 무변) -->
-      ${layoutSlotNumberHTML({ id: 'sec-padb-number', label: '아래 패딩', value: secPadB, max: 200, step: 4 })}   <!-- 아래만 = 면별 패딩은 부품 보류라 슬롯 숫자 -->
+      ${layoutSlotNumberHTML({ id: 'sec-padb-number', label: 'Bottom', value: secPadB, max: 200, step: 4 })}   <!-- 아래만 = 면별 패딩은 부품 보류라 슬롯 숫자 · 라벨 Bottom(std128-w6 · FigCraft paints.rs:445 tr("Bottom") 낱말 · 검사 2) -->
       <!-- 섹션 보강(현빈 261123 · v117a) — Clip content 줄은 Layout 묶음 «맨 아래»(Padding 뒤)로 자리만 옮김 · 기본값·극성은 그대로(기본 끔은 태양 ty/0913b-clip-default 몫) -->
       <div class="prop-row" title="켜면 섹션 경계 밖으로 나간 부분을 캔버스·미리보기에서 자릅니다. 끄면 캔버스·미리보기에서 밖까지 보입니다(작업 보조). 내보내기 PNG는 항상 섹션 크기로 잘림.">
         <!-- 현빈 261123 D-3(Figma «Clip content») — Layout 절 맨 아래 · 체크 = 자름(새 섹션 기본 = 켬) · 저장 키는 옛 data-overflow-visible 그대로(켬 = !그 값 · 옛 프로젝트 열림 보존)
