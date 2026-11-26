@@ -402,7 +402,7 @@ test('D6 ★capture-safety 의 neutralizeRedactForH2C 가 클론을 불투명 #4
    applyRedact 에 넘겨 dataset 을 blur 로 덮어썼다 ⇒ 스위치를 되살려도 그 블록은 이미 blur 라,
    이 유닛이 내세운 「데이터 보존 = 되돌리기 한 줄」이 평범한 조작 한 번에 깨졌다. */
 const slide = (page, v) => page.evaluate((val) => {
-  const sl = document.getElementById('shape-redact-blur-slider');
+  const sl = document.getElementById('shape-redact-blur-num');   // ★기대 바뀜(std128 W1 · 강도 슬라이더 걷음 → 숫자 칸 · input 핸들러가 같은 applyRedact 길)
   sl.value = String(val);
   sl.dispatchEvent(new Event('input', { bubbles: true }));
   const b = window.__block;

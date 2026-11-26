@@ -40,7 +40,7 @@ test('S0 전제 — 별 패널에 「꼭짓점」 줄이 있고 값은 5, 별이
   const errs = await setup(page);
   expect(errs, errs.join(' | ')).toEqual([]);
   await expect(page.locator('#shape-star-num')).toHaveValue('5');
-  await expect(page.locator('.prop-row:has(#shape-star-slider) .prop-label')).toHaveText('꼭짓점');
+  await expect(page.locator('.prop-row:has(#shape-star-num) .prop-label')).toHaveText('꼭짓점');   // ★기대 바뀜(std128 W1 · 슬라이더 걷음 → 표준 슬롯 숫자 칸)
   await page.evaluate((id) => { const b = document.getElementById(id); b.dataset.shapeType = 'polygon'; window.selectBlock(id); }, ID);
   await expect(page.locator('#shape-w-num')).toBeVisible();
   expect(await page.locator('#shape-star-num').count()).toBe(0);
@@ -51,7 +51,7 @@ test('S1 7 입력 → polygon 14쌍 · dataset.starPoints=7 · 슬라이더 동�
   await setStar(page, 7);
   expect(await nPairs(page)).toBe(14);
   expect(await ds(page)).toBe('7');
-  await expect(page.locator('#shape-star-slider')).toHaveValue('7');
+  await expect(page.locator('#shape-star-num')).toHaveValue('7');   // ★기대 바뀜(std128 W1 · 슬라이더 걷음 — 숫자 칸이 같은 값)
   await setStar(page, 99);   // 범위 밖 → 12
   expect(await nPairs(page)).toBe(24);
   await setStar(page, 5);
