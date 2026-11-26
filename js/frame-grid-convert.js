@@ -317,7 +317,7 @@
     };
     const rules = { col: ruleOf('.grd-crule', 'width', 'top', 'bottom'), row: ruleOf('.grd-rrule', 'height', 'left', 'right') };
     const outlineUniform = new Set(sides(block)).size === 1;
-    const OWN_STYLE = /^(width|box-sizing|border-(top|right|bottom|left)-(width|style|color))$/;   // 렌더러가 블럭 자기 style 에 쓰는 것(100% 폭 · 외곽선) — 그 밖 = 다른 손이 건 꾸밈
+    const OWN_STYLE = /^(width|box-sizing|isolation|border-(top|right|bottom|left)-(width|style|color))$/;   // 렌더러가 블럭 자기 style 에 쓰는 것(100% 폭 · 외곽선 · 블럭 배경 켬 때 isolation grid-block.js:632-636) — 그 밖 = 다른 손이 건 꾸밈
     const blockStyleExtra = [...block.style].filter((q) => !OWN_STYLE.test(q));
     const cellBorderOn = [...inner.querySelectorAll(':scope > .grd-cell')].some((k) => parseFloat(getComputedStyle(k).borderTopWidth) > 0 || parseFloat(getComputedStyle(k).borderLeftWidth) > 0);
     const dsx = { ...block.dataset }, padY = root.getGridCellPadY?.(block);   // 렌더러가 «읽어 그린» cellPadY(0~70 정수 · 무효 = 0) — 손 고친 저장값이 그림과 다를 때만 갈음
