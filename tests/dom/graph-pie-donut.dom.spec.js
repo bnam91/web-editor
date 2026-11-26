@@ -166,11 +166,12 @@ test('P4 구멍 슬라이더 — 끌면 그려지고 · 숫자칸은 한계에�
   await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate(() => { const g = document.querySelector('#sG .graph-block'); return g ? [g.dataset.chartType, g.dataset.pieHole ?? null] : null; })).toEqual(['donut', null]);
   expect(await page.evaluate(() => [...document.querySelectorAll('#sG .graph-block .grb-pie-slice')].map(p => p.getAttribute('d')))).toEqual(d0);
-  /* 빈 숫자칸이 확정돼도 NaN 이 안 들어간다 — 기본값으로 */
+  /* 빈 숫자칸이 확정돼도 NaN 이 안 들어간다 — 앞 값으로(표준 숫자 슬롯 = 빈 칸 확정은 «아무 일 없음»: 키·이력 0 · 칸만 앞 값) */
   await openPanel(page, await page.evaluate(() => document.querySelector('#sG .graph-block').id));
   await page.evaluate(() => { const n = document.getElementById('grb-pie-hole-number'); n.value = ''; n.dispatchEvent(new Event('change', { bubbles: true })); });
-  expect(await page.evaluate(() => document.querySelector('#sG .graph-block').dataset.pieHole)).toBe('55');
+  expect(await page.evaluate(() => document.querySelector('#sG .graph-block').dataset.pieHole ?? null), '키 없음 그대로 = 기본 구멍').toBeNull();   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 옛 = 빈 칸 확정이 기본값 '55' 를 «써 넣음» · 표준 = 안 씀(_layout-section.js wireLayoutSection change: 값 없음 = 되돌림 · apply·이력 0)
   expect(await page.inputValue('#grb-pie-hole-number')).toBe('55');
+  expect(await page.evaluate(() => [...document.querySelectorAll('#sG .graph-block .grb-pie-slice')].map(p => p.getAttribute('d'))), '그림 그대로 = 기본 구멍').toEqual(d0);
   expect(errs).toEqual([]);
 });
 
