@@ -12,6 +12,18 @@ import { stripComments } from './_strip-comments.js';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (f) => stripComments(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 
+/** 함수 몸통(중괄호 짝) — 고정 창 금지(fixed-window-census) */
+function bodyOf(src, label) {
+  const i = src.indexOf(label);
+  assert.ok(i >= 0, `★"${label}" 가 없다`);
+  const start = src.indexOf('{', src.indexOf(')', i));
+  for (let k = start, d = 0; k < src.length; k++) {
+    if (src[k] === '{') d++;
+    else if (src[k] === '}' && --d === 0) return src.slice(start, k + 1);
+  }
+  assert.fail(`★"${label}" 몸통 끝을 못 찾았다`);
+}
+
 const SITES = ['js/io/save-load.js', 'js/io/capture-safety.js', 'js/io/export-image.js'];
 
 test('B-1 h2c 3경로가 object-fit 중화 뒤에 bakeFilterBlurForH2C(clone) 를 부른다', () => {
@@ -33,7 +45,5 @@ test('B-2 ⛔네이티브(CDP) 분기보다 앞에 굽기가 없다(export-image
 
 test('B-3 굽기 = export · 장마다 try(안전 실패)', () => {
   const s = read('js/io/capture-safety.js');
-  const i = s.indexOf('export async function bakeFilterBlurForH2C');
-  assert.ok(i > 0, '★bakeFilterBlurForH2C 가 없다');
-  assert.match(s.slice(i, i + 3000), /try\s*\{/, '★장마다 try 가 없다 — 한 장 실패가 캡처 전체를 죽인다');
+  assert.match(bodyOf(s, 'export async function bakeFilterBlurForH2C'), /for \(const el of imgs\) \{\s*try\s*\{/, '★장마다 try 가 없다 — 한 장 실패가 캡처 전체를 죽인다');
 });
