@@ -1,7 +1,7 @@
 import { propPanel } from '../globals.js';
 import { exportFormatOptionsHTML, isAnimFormat } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { syncSectionCheckerTextTone } from '../canvas-contrast.js';   /* T6 — 섹션 안 글자 밝기 자동(판정은 그 파일 한 자리) */
-import { blockHeaderHTML, escHtml, sliderRowHTML, checkHTML, wireNumberScrub } from './_helpers.js';
+import { blockHeaderHTML, escHtml, sliderRowHTML, checkHTML, wireNumberScrub, alignBtn } from './_helpers.js';
 import { renderPanel, sec as panelSec, panelRenderGen } from './_panel-frame.js';
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout 패딩(탑 워커 261125)
 import { forgetLabelAutoColor } from './label-auto-color.js';
@@ -756,25 +756,10 @@ async function showSectionProperties(sec) {
 `),
       panelSec('layout', `
       <span class="prop-field-label">Alignment</span>
-      <div class="prop-align-group">
-        <button class="prop-align-btn" id="sec-align-left">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/>
-            <line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn" id="sec-align-center">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="3" y1="6" x2="11" y2="6"/>
-            <line x1="2" y1="9" x2="12" y2="9"/><line x1="4" y1="12" x2="10" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn" id="sec-align-right">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/>
-            <line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/>
-          </svg>
-        </button>
+      <div class="prop-align-group">   <!-- 공용 alignBtn 부품 · _helpers.js:344 · std128-w6) — 그림·id 그대로 -->
+        ${alignBtn('text', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'sec-align-left' } })}
+        ${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', attrs: { id: 'sec-align-center' } })}
+        ${alignBtn('text', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'sec-align-right' } })}
       </div>
 `),
       panelSec('padding', `
