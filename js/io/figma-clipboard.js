@@ -57,9 +57,10 @@ export function splitFigKiwi(buf) {
 /* ── 압축 폭탄 막기(141 보안 ②) — 덩이 하나: 입력 ≤ MAX_CHUNK_IN · 풀린 것 ≤ MAX_CHUNK_OUT (실측 스키마 ~36KB→수백KB · 메시지 수KB) ── */
 export const MAX_CHUNK_IN = 16 * 1024 * 1024;
 export const MAX_CHUNK_OUT = 64 * 1024 * 1024;
-function _inflateCapped(bytes) {
+export const MAX_SCHEMA_OUT = 2 * 1024 * 1024;   // 스키마 덩이(실측 78KB) — kiwi decodeBinarySchema 는 값 예산 밖이라 바이트로 묶음(141 셋째 리뷰)
+function _inflateCapped(bytes, cap) {
   const parts = []; let total = 0;
-  const inf = new Inflate((d) => { total += d.length; if (total > MAX_CHUNK_OUT) throw new Error('deflate: 상한 넘음'); parts.push(d); });
+  const inf = new Inflate((d) => { total += d.length; if (total > cap) throw new Error('deflate: 상한 넘음'); parts.push(d); });
   const STEP = 4096;   // 한 번에 4KB 씩 — deflate 최대 비 ~1032:1 이라 한 걸음 출력 ≤ ~4MB
   for (let i = 0; i < bytes.length; i += STEP) inf.push(bytes.subarray(i, i + STEP), i + STEP >= bytes.length);
   if (!bytes.length) inf.push(bytes, true);
@@ -69,7 +70,7 @@ function _inflateCapped(bytes) {
 }
 /* fzstd 는 프레임 머리를 읽자마자 max(창, 선언 크기) 만큼 잡는다(≤2GB) → 풀기 «전»에 프레임·블럭 머리만 걸어 잰다(RFC 8878 §3.1).
    ★프레임은 정확히 1개(Figma 실측 = 1) — 여러 프레임이면 프레임마다 따로 잡아 합이 상한을 넘는다(141 재리뷰 ①②) · skippable·뒤꼬리 바이트도 거절 */
-function _zstdBound(b) {
+function _zstdBound(b, cap) {
   if (!(b[0] === 0x28 && b[1] === 0xb5 && b[2] === 0x2f && b[3] === 0xfd)) throw new Error('zstd: 표식');
   const fhd = b[4], ss = (fhd >> 5) & 1, fcf = fhd >> 6, did = fhd & 3, cc = (fhd >> 2) & 1;
   let j = 5, win = 0, out = 0;
@@ -79,23 +80,23 @@ function _zstdBound(b) {
   let fss = 0; for (let k = 0; k < fsb; k++) fss += b[j + k] * 2 ** (8 * k);
   if (fcf === 1) fss += 256;
   j += fsb;
-  if (Math.max(win, fss) > MAX_CHUNK_OUT) throw new Error('zstd: 창/내용 상한 넘음');
+  if (Math.max(win, fss) > cap) throw new Error('zstd: 창/내용 상한 넘음');
   for (;;) {
     if (j + 3 > b.length) throw new Error('zstd: 블럭 잘림');
     const h = b[j] | (b[j + 1] << 8) | (b[j + 2] << 16), last = h & 1, type = (h >> 1) & 3, size = h >>> 3;
     j += 3;
     out += type === 2 ? 128 * 1024 : size;   // 압축 블럭은 최대 128KB 로 풂 · raw/RLE 는 Block_Size 그대로
     j += type === 1 ? 1 : type === 2 || type === 0 ? size : 0;
-    if (out > MAX_CHUNK_OUT) throw new Error('zstd: 출력 상한 넘음');
+    if (out > cap) throw new Error('zstd: 출력 상한 넘음');
     if (last) break;
   }
   if (j + (cc ? 4 : 0) !== b.length) throw new Error('zstd: 프레임 1개만');   // skippable·두 번째 프레임·뒤꼬리 거절
   return Math.max(out, fss);
 }
-function _unpack(c) {
+function _unpack(c, cap = MAX_CHUNK_OUT) {
   if (c.bytes.length > MAX_CHUNK_IN) throw new Error('덩이 입력 상한 넘음');
-  if (c.codec === 'zstd') { _zstdBound(c.bytes); return zstdDecompress(c.bytes); }
-  return _inflateCapped(c.bytes);
+  if (c.codec === 'zstd') { _zstdBound(c.bytes, cap); return zstdDecompress(c.bytes); }
+  return _inflateCapped(c.bytes, cap);
 }
 
 /* 해석형 kiwi 해독 — kiwi-esm.js 코드 생성기가 만드는 코드와 같은 규칙(배열·deprecated·enum 이름·message 필드 번호)
@@ -120,6 +121,7 @@ function _readValue(bb, type, defs) {
   return _readDef(bb, d, defs);
 }
 function _readField(bb, f, defs, result) {
+  if (++defs.values > VALUE_MAX) throw new Error('kiwi: 값 예산 넘음');   // 141 셋째 리뷰 ② — 필드도 센다(빈 배열·byte 배열이 2바이트로 객체 하나)
   let v;
   if (f.isArray) {
     if (f.type === 'byte') v = bb.readByteArray();
@@ -170,7 +172,7 @@ export function decodeFigmaClipboard(html) {
   try {
     const { version, chunks } = splitFigKiwi(buf);
     if (chunks.length < 2) return null;
-    const schema = decodeBinarySchema(_unpack(chunks[0]));
+    const schema = decodeBinarySchema(_unpack(chunks[0], MAX_SCHEMA_OUT));
     const defs = _index(schema);
     if (!Object.hasOwn(defs.byName, 'Message')) return null;
     const message = _readDef(new ByteBuffer(_unpack(chunks[1])), defs.byName.Message, defs);
@@ -194,7 +196,8 @@ const _hasImage = (n) => (n.fillPaints || []).some((f) => f.type === 'IMAGE' && 
 /* 141 보안 ① — 노드 값은 남이 만든 바이트다: 숫자 = 유한·범위 · 글꼴 = 허용 문자만(따옴표·<>;() 0) */
 const _fin = (v, def, lim = 100000) => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= lim ? v : def);
 const _fontName = (v) => (typeof v === 'string' && /^[\p{L}\p{N} _-]{1,64}$/u.test(v) ? v : '');
-export const LEAF_MAX = 2000;   // 섹션 하나에 넣는 자식 상한(그럴듯 ⑴ — 10만이면 가져오기 Math.max(...) 가 RangeError · 화면도 못 씀)
+export const LEAF_MAX = 2000;
+export const FRAME_MAX = 50;   // 한 번 붙여넣기로 넣는 섹션 상한(141 셋째 리뷰 ① — 15만 섹션이 저장돼 열 때마다 먹통) · 넘친 수 = framesDropped   // 섹션 하나에 넣는 자식 상한(그럴듯 ⑴ — 10만이면 가져오기 Math.max(...) 가 RangeError · 화면도 못 씀)
 const _pos = (n) => ({ x: _fin(n.transform?.m02, 0), y: _fin(n.transform?.m12, 0) });
 
 function _leaf(n, x, y, acc) {
@@ -244,13 +247,18 @@ export function figmaClipToFrames(message) {
   const kids = (n) => childrenOf.get(_gk(n.guid)) || [];
   let roots = (message?.clipboardSelectionRegions || []).flatMap((r) => (r.nodes || []).map((g) => byKey.get(_gk(g)))).filter(Boolean);
   if (!roots.length) { const page = all.find((n) => n.type === 'CANVAS'); roots = page ? kids(page) : []; }
+  roots = [...new Set(roots)];   // 141 셋째 리뷰 ① — 같은 뿌리 여러 번 = 한 번
 
-  const out = { frames: [], missingImages: 0, skipped: 0 };
+  const out = { frames: [], missingImages: 0, skipped: 0, framesDropped: 0 };
   const loose = [];
+  const seen = new Set();   // 뿌리 전체가 같이 쓴다 — 한 노드는 문서 전체에서 한 번만 걸음
+  let frameRoots = 0;
+  const looseSlot = roots.some((r) => r.visible !== false && !_CONTAINERS.has(r.type)) ? 1 : 0;
   for (const r of roots) {
     if (r.visible === false) continue;
     if (!_CONTAINERS.has(r.type)) { loose.push(r); continue; }
-    const acc = { children: [], missingImages: 0, skipped: 0, seen: new Set() };
+    if (++frameRoots + looseSlot > FRAME_MAX) { out.framesDropped++; continue; }   // 섹션 수 상한 — 넘친 프레임은 걷지도 않음
+    const acc = { children: [], missingImages: 0, skipped: 0, seen };
     for (const c of kids(r)) _walk(c, 0, 0, kids, acc);
     out.frames.push({ name: r.name || 'Figma', width: Math.round(_fin(r.size?.x, 0)) || 860, background: _solid(r) || '#ffffff', children: acc.children });
     out.missingImages += acc.missingImages; out.skipped += acc.skipped;
@@ -258,10 +266,26 @@ export function figmaClipToFrames(message) {
   if (loose.length) {
     const x0 = loose.reduce((m, n) => Math.min(m, _pos(n).x), Infinity), y0 = loose.reduce((m, n) => Math.min(m, _pos(n).y), Infinity);
     const x1 = loose.reduce((m, n) => Math.max(m, _pos(n).x + _fin(n.size?.x, 0)), -Infinity);
-    const acc = { children: [], missingImages: 0, skipped: 0, seen: new Set() };
+    const acc = { children: [], missingImages: 0, skipped: 0, seen };
     for (const n of loose) _walk(n, -x0, -y0, kids, acc);
     out.frames.unshift({ name: loose.length === 1 ? (loose[0].name || 'Figma') : 'Figma', width: Math.round(x1 - x0) || 860, background: '#ffffff', children: acc.children });
     out.missingImages += acc.missingImages; out.skipped += acc.skipped;
   }
   return out;
+}
+
+/* ── Worker 해독(141 셋째 리뷰 그럴듯) — fzstd 한 블럭의 큰 match 시퀀스는 출력 버퍼 밖 쓰기를 버리면서도 끝까지 돈다(CPU 상한 없음).
+   메인 스레드를 안 막게 Worker 에서 풀고 timeoutMs 넘으면 terminate. CSP worker-src 'self' blob: 안 · 모듈 Worker(같은 폴더 파일). */
+export const WORKER_TIMEOUT_MS = 4000;
+export function decodeFigmaInWorker(html, { timeoutMs = WORKER_TIMEOUT_MS, WorkerCtor = globalThis.Worker } = {}) {
+  return new Promise((resolve, reject) => {
+    let w;
+    try { w = new WorkerCtor(new URL('./figma-clipboard-worker.js', import.meta.url), { type: 'module' }); } catch (err) { reject(err); return; }
+    let t = 0;
+    const done = (fn, v) => { clearTimeout(t); try { w.terminate(); } catch {} fn(v); };
+    t = setTimeout(() => done(reject, new Error('figma: 시간 넘음')), timeoutMs);
+    w.onmessage = (e) => (e.data?.ok ? done(resolve, e.data.out) : done(reject, new Error('figma: 못 읽음')));
+    w.onerror = (e) => done(reject, new Error('figma: worker ' + (e?.message || '')));
+    w.postMessage({ html });
+  });
 }

@@ -13,7 +13,7 @@
  *   FP8 [지킴] importFigmaFrames(frames) 자리 인자 없음 = 옛 동작(고른 섹션 있어도 끝)
  *   FP9 [음성·보안 ④] text/html 에 «(figma)» 글자만(꼴 아님) → 사건 안 잡음 · 섹션 수 그대로
  *   FP10 [보안 ④ · 셋째 리뷰로 바뀜] (figma)…(/figma) 꼴이나 해독 실패(쓰레기 base64) → 꼴만 보고 잡음(해독은 Worker) · «못 읽었어요» 알림 · 섹션 수 그대로(붙여넣기 0)
- *   FP11 [보안 셋째 ①] 선택에 같은 FRAME 15만 번(실측 clip-4 를 다시 짠 공격 클립보드) → 새 섹션 ≤ 50 · «앞 50개만» 알림 · 저장본 섹션도 ≤ 50
+ *   FP11 [보안 셋째 ①] 선택에 같은 FRAME 15만 번(실측 clip-4 를 다시 짠 공격 클립보드) → 중복 제거로 새 섹션 하나 · 저장본 섹션도 ≤ 51(«앞 50개» 상한·알림은 단위 F2)
  * 양성대조(실측은 커밋 메시지): 처리기 갈래 삭제 → FP1~FP4·FP7 빨강 · 음성칸 초록.
  * ⛔고정 대기 0(expect.poll · 조건 대기).
  */
@@ -163,13 +163,13 @@ async function bombHtml() {
   return `<span data-buffer="<!--(figma)${out.toString('base64')}(/figma)-->"></span>`;
 }
 
-test('FP11 같은 FRAME 15만 번 → 새 섹션 ≤ 50 · 알림 · 저장본도', async ({ page }) => {
+test('FP11 같은 FRAME 15만 번 → 새 섹션 하나 · 저장본도', async ({ page }) => {
   const html = await bombHtml();
   await scene(page, 1);
   await deselect(page);
   expect(await paste(page, { html, text: '' })).toBe(true);
-  await expect.poll(() => page.evaluate(() => window.__t.join(' | ')), { timeout: 15000 }).toMatch(/앞 50개|못 읽었어요/);
-  const n = (await secIds(page)).length;
-  expect(n - 1).toBeLessThanOrEqual(50);
+  await expect.poll(() => secIds(page).then((a) => a.length), { timeout: 15000 }).toBe(2);   // 같은 뿌리 15만 = 한 뿌리(중복 제거) → 새 섹션 하나
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+  expect((await secIds(page)).length).toBe(2);
   expect(await page.evaluate(() => (window.getSerializedCanvas().match(/class="section-block/g) || []).length)).toBeLessThanOrEqual(51);
 });

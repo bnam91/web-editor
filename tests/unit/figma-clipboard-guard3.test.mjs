@@ -82,7 +82,7 @@ test('K1 decodeFigmaInWorker — 시간 넘음 끊기 · 답 · 못 읽음', asy
   const made = [];
   class Fake {
     constructor(url, opts) { this.url = String(url); this.opts = opts; this.terminated = false; made.push(this); }
-    postMessage(m) { this.sent = m; if (Fake.reply) setTimeout(() => this.onmessage?.({ data: Fake.reply }), 5); }
+    postMessage(m) { this.sent = m; if (Fake.reply) { const d = Fake.reply; queueMicrotask(() => this.onmessage?.({ data: d })); } }
     terminate() { this.terminated = true; }
   }
   Fake.reply = null;
