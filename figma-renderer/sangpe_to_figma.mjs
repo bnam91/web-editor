@@ -543,6 +543,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       });
       if (textNode) {
         run('set_font_name', { nodeId: textNode.id, family: resolvedFont.family, style: resolvedFont.style });
+        if (block.fillHidden) _hideFills(textNode.id);   // 217 F7 — 라벨 글자 칠만(배경 프레임 = 태그 배경 = 다른 칠)
       }
     }
 
@@ -628,6 +629,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
         }
       }
 
+      if (block.fillHidden) _hideFills(node.id);   // 217 F7 — 글자 칠만(그라데이션 칠 «뒤» · 노드·선 그대로)
       // text-effect(네온 등) 글로우 — CSS text-shadow를 Figma DROP_SHADOW effect로 적용(회차12 chart 크림글로우 fix)
       const _fx = parseTextShadowToEffects(s.textShadow);
       if (_fx.length) run('set_effects', { nodeId: node.id, effects: _fx });
@@ -1728,6 +1730,7 @@ for (let si = 0; si < sections.length; si++) {
     const src = section.bgImage.startsWith('data:') ? section.bgImage.split(',')[1] : section.bgImage;
     run('set_image_fill', { nodeId: secFrame.id, imageSource: src, sourceType: st, scaleMode: 'FILL' }, { timeout: 20000 });
   }
+  else if (section.fillHidden) _hideFills(secFrame.id);   // 217 F7 — 섹션 색만(그림 칠이 색을 갈아 끼운 섹션은 손 0 = 그림 지킴)
   // t3-09 노트 무늬(줄눈·모눈·점모눈) — 블록보다 «먼저» 만들어 맨 아래 층이 된다 · 섹션 프레임이 넘친 부분을 자른다.
   if (section.bgNoteSvg) {
     run('create_node_from_svg', { svg: section.bgNoteSvg, parentId: secFrame.id, x: 0, y: 0 }, { timeout: 15000 });

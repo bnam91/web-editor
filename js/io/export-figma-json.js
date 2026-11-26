@@ -555,7 +555,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
 
       const block = {
         type: 'text',
-        variant,
+        variant, ..._fh(el),   // 217 — 글자 칠 숨김(F7 꼴)
         id: el.id || ('tb_' + Math.random().toString(36).slice(2,8)),
         content: getTextWithLineBreaks(inner),
         height: Math.round((el.id && document.getElementById(el.id)?.offsetHeight) || el.offsetHeight || 0),  // 라이브 DOM 실측 높이
@@ -1751,7 +1751,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     let background;
     if (_liveOpaque) background = _liveBg;
     else if (bgColor && bgColor !== 'transparent' && bgColor !== 'rgba(0, 0, 0, 0)') background = bgColor;
-    else background = isGradient ? '#eeeeee' : (ps.bg || '#ffffff'); // 진짜 투명 섹션 → 페이지 회색
+    else background = isGradient ? '#eeeeee' : secEl.dataset.fillHidden === '1' ? '#ffffff' : (ps.bg || '#ffffff'); // 진짜 투명 섹션 → 페이지 회색 · 217 숨김이면 라이브가 숨김 규칙에 투명 = 클래스 흰색(색 그대로 + fillHidden)
     const name = secEl.dataset.name
       || secEl.querySelector('.section-label')?.textContent?.trim()
       || 'Section';
@@ -1761,7 +1761,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     const bgNoteSvg = _noteSpec && window.sectionNoteSvg
       ? window.sectionNoteSvg(_noteSpec, _liveEl?.offsetWidth || CANVAS_W || 860, _liveEl?.offsetHeight || parseFloat(secEl.style.minHeight) || 400)
       : '';
-    return { id: secEl.id || '', name, background, bgImage, ...(bgNoteSvg ? { bgNoteSvg } : {}), ..._sectionBox(secEl), blocks };   // ★186 — 아래 여백·바닥(min-height)
+    return { id: secEl.id || '', name, background, bgImage, ..._fh(secEl), ...(bgNoteSvg ? { bgNoteSvg } : {}), ..._sectionBox(secEl), blocks };   // ★186 — 아래 여백·바닥(min-height)
   }
 
   const parser = new DOMParser();
