@@ -35,8 +35,11 @@ async function dragHandle(page) {
   await page.mouse.move(s.x, s.bottom - 60); await page.mouse.move(s.x, s.bottom - 4); await raf2(page);
   await expect.poll(async () => (await handle(page)).shown, { message: '전제 — 손잡이가 떴다' }).toBe(true);
   const h = await handle(page);
-  await page.mouse.move(s.x, h.cy); await raf2(page);
-  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#sA > .section-bottom-handle'), [s.x, h.cy]), '★그 자리 임자가 손잡이').toBe(true);
+  /* 기대 바뀜(⑬ 걸침 bee37ee6f · 띠 = 섹션 경계 ±4 화면px · 지디 261127 (가)) — 결함 가림 아님 · 설계로 바뀐 띠 기하를 따름: 잡는 점 = 띠 «안쪽 반» 가운데. 비킨 띠(sbh-out · 섹션 밖)는 그 띠 가운데 그대로.
+     ★새 뜻(F3): 틈이 좁으면(아래 섹션 hitzone 이 띠 바깥 반을 덮음) 잡히는 건 안쪽 화면 4 뿐 — ⑬ 전 배율 40% 와 같음(시트 ⑬ 줄 근거) */
+  const gy = h.out ? h.cy : s.bottom - 2;
+  await page.mouse.move(s.x, gy); await raf2(page);
+  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#sA > .section-bottom-handle'), [s.x, gy]), '★그 자리 임자가 손잡이').toBe(true);
   const h0 = await page.evaluate(() => document.getElementById('sA').offsetHeight);
   await page.mouse.down(); await page.mouse.move(s.x, h.cy + 40, { steps: 3 }); await page.mouse.move(s.x, h.cy + 80, { steps: 3 }); await page.mouse.up();
   await raf2(page);
