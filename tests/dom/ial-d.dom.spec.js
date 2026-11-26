@@ -106,12 +106,14 @@ for (const k of KINDS) {
     /* 미카사 Q-234(train/0913-i f0e9b5a32 · 배율 40): 이너카드 켬(716 · style width 716px · overlayFrozenWidth 716px) → 캔버스 카드 켬 → ⌘Z 1번(tip 7→6)
        = 이너카드 화면 860 · style width:100% 로 풀림 · dataset 은 남음. I7b 는 한 블럭만 켜서 못 봤다. */
     const { errs, id } = await scene(page, k);
-    const other = KINDS.find((x) => x.name !== k.name && x.name !== 'innercard') || KINDS.find((x) => x.name !== k.name);
+    const other = KINDS.find((x) => x.name === (k.name === 'innercard' ? 'canvas' : k.name === 'table' ? 'innercard' : 'table'));   // 둘째 블럭(B) — table 판은 innercard(canvas 카드 패널은 떠 있는 표 옆에서 단추가 늦게 섬 · 자 쪽)
     const oid = await page.evaluate(async (o) => { const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
       const b = new Set(document.querySelectorAll('.' + o.cls)); await window[o.add](); return [...document.querySelectorAll('.' + o.cls)].find((x) => !b.has(x)).id; }, other);
     await raf(page);
     await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id); await raf(page);
     await openPanel(page, k, id); await toggle(page, k);
+    /* 떠서 흐름을 비우면 B 가 A 밑으로 올라와 통째로 덮일 수 있다(표 457 높이) → A 를 패널 Y 로 아래로 비켜 둔 뒤 잰다 */
+    await page.fill(`#${k.p}-y-number`, '900'); await page.press(`#${k.p}-y-number`, 'Enter'); await raf(page);
     const a1 = await geo(page, id);
     expect(a1.float, '[전제] 이 블럭 떠 있음').toBe(true);
     await page.evaluate((id) => { window.deselectAll(); document.getElementById(id).scrollIntoView({ block: 'center' }); }, oid); await raf(page);
