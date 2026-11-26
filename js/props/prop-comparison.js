@@ -5,7 +5,8 @@ import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3·L4 · C1)
 import { colorFieldHTML, wireColorField } from './color-picker.js';
-import { buildTypographySectionHtml } from './_typo-section.js';   // B2 — 칸 판 글 서식 = 표준 부품 끼움(손 0 · 탑 표준 절)
+import { buildTypographySectionHtml } from './_typo-section.js';
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position(std128 W5 · 회전 없음 = rotCan false · 그리드 선례)   // B2 — 칸 판 글 서식 = 표준 부품 끼움(손 0 · 탑 표준 절)
 import { wireFontPicker } from './_font-picker.js';
 import { _num, getComparisonCols, getComparisonFeaturedIdx, setComparisonCols, cmpEmptyRow, cmpEmptyRows, CMP_HD_HINT, cmpGetActiveCell, cmpPickRowImage, cmpRowHeights, cmpCapShown } from '../blocks/comparison-block.js';
 /* ★1017t1c4 — 행 높이의 바닥·천장과 «쓰는 한 벌». 캔버스 행 경계 드래그(overlay-handles.js)와 ★같은 함수·같은 수를 쓴다.
@@ -13,6 +14,14 @@ import { _num, getComparisonCols, getComparisonFeaturedIdx, setComparisonCols, c
 import { CMP_ROW_H_MIN, CMP_ROW_H_MAX, setCmpRowHeight } from '../grid-cell-resize.js';
 import { panelRenderedColor } from './_panel-rendered.js';
 import { redactSectionHTML, wireRedactSection, normalizeRedact } from '../effects/image-redact.js';   /* ★1012t1D4 셀 이미지 「블러 (Redact)」 — 에셋과 같은 공용 절(C1) */
+/* 표준 Typography 크기칸 하나(그래프 prop-graph.js _typoSize 선례) — 부위 이름은 칸 위 field-label · 숫자칸 id = <p>-size-number */
+const _typoSize = (p, label, size, sizeMin, sizeMax) => `
+      <span class="prop-field-label">${label}</span>${buildTypographySectionHtml({
+        p, bare: true, size, sizeMin, sizeMax,
+        showFont: false, showWeight: false, showStyleGroup: false,
+        showLetterSpacing: false, showLineHeight: false, showHighlight: false,
+        omitHidden: true,
+      })}`;
 
 /* ★1017t1c4 — 사본을 지웠다. 읽는 자는 comparison-block.js cmpRowHeights ★한 벌(렌더러가 쓰는 바로 그 함수)이다. */
 const _rowHeights = cmpRowHeights;
@@ -116,9 +125,7 @@ export function showComparisonProperties(block) {
         <button class="prop-align-btn${fit === 'cover' ? ' active' : ''}" data-fit="cover">꽉 채우기</button>
         <button class="prop-align-btn${fit === 'contain' ? ' active' : ''}" data-fit="contain">원본 비율</button>
       </div>
-      <div class="prop-row"><span class="prop-label">확대(%)</span>
-        <input type="range" class="prop-slider" id="cmp-img-scale" min="100" max="400" step="5" value="${sc}">
-        <input type="number" class="prop-number" id="cmp-img-scale-num" min="100" max="400" step="5" value="${sc}"></div>
+      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-img-scale 걷음 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-img-scale-num', label: '확대 %', min: 100, max: 400, step: 5, value: sc })}
       <div class="prop-row">
         <button id="cmp-img-pos-reset" class="prop-btn-full" title="위치·확대를 처음(가운데 · 100%)으로">위치 초기화</button>
       </div>
@@ -195,8 +202,9 @@ export function showComparisonProperties(block) {
       <button class="prop-btn" id="cmp-col-add" style="width:100%;margin-bottom:6px;">+ 칼럼 추가</button>
       ${colParts.map(x => x.content).join('')}`),
       // 띄우기 토글 = Position 절 머리 손잡이(안 띄웠으면 머리만 남는다) · 공용 X/Y 줄 라벨은 U0b 가 「X / Y」로 고쳤다(걷기 불필요)
-      sec('position', window.floatPositionRowHTML?.({ prefix: 'cmp', posEl: block }) || '', {
-        headTools: window.overlayToggleBtnHTML?.({ id: 'cmp-float-toggle', active: floating })   /* 툴팁 = 공용 IAL_TITLE(_helpers.js · 제 글 걷음 · 탑 IAL 표 233·234 곁 · 미카사 휴먼QA 01·12) */ || '',
+      // std128 W5 — 표준 Position(몸 = positionSectionHTML · 머리 = [슬라이드 막힘][IAL] positionHeadToolsHTML · IAL id cmp-float-toggle 그대로 · 회전 없음)
+      sec('position', positionSectionHTML({ prefix: 'cmp', posEl: block }), {
+        headTools: positionHeadToolsHTML({ prefix: 'cmp', ialId: 'cmp-float-toggle', ialOn: floating, rotCan: false }),
       }),
       /* ★표준 Layout L3·L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 cmp-ovl/rowh/rowgap/padx/pady 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
          겹침·행 높이 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 행 간격 = Gap 슬롯 · 패딩 = 축마다 제 상한(좌우 160 · 상하 80) */
@@ -204,20 +212,13 @@ export function showComparisonProperties(block) {
       sec('padding', layoutPadSlotHTML({ xId: 'cmp-padx-num', yId: 'cmp-pady-num', x: parseInt(d.padX) || 0, y: parseInt(d.padY) || 0, xMax: 160, yMax: 80 })),
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'cmp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cmp-rad-num', value: _num(d.radius, 20), max: 40 } })}${redactSection}`, { headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
-      cellTypo ? sec('typography', cellTypo) : sec('typography', `
-      <div class="prop-row"><span class="prop-label">제목 크기</span>
-        <input type="range" class="prop-slider" id="cmp-tfont" min="12" max="56" step="1" value="${parseInt(d.titleFont) || 26}">
-        <input type="number" class="prop-number" id="cmp-tfont-num" min="12" max="56" value="${parseInt(d.titleFont) || 26}"></div>
-      <div class="prop-row"><span class="prop-label">내용 크기</span>
-        <input type="range" class="prop-slider" id="cmp-rfont" min="10" max="40" step="1" value="${parseInt(d.rowFont) || 18}">
-        <input type="number" class="prop-number" id="cmp-rfont-num" min="10" max="40" value="${parseInt(d.rowFont) || 18}"></div>`),
+      /* std128 W5 — 표준 Typography 크기칸 둘(그래프 _typoSize 선례 · 부위 이름 = 칸 위 field-label · 옛 슬라이더 쌍 걷음 · 숫자 칸 id = <p>-size-number 부품 계약 · 키 titleFont/rowFont 그대로) */
+      cellTypo ? sec('typography', cellTypo) : sec('typography', `${_typoSize('cmp-tfont', '제목', parseInt(d.titleFont) || 26, 12, 56)}${_typoSize('cmp-rfont', '내용', parseInt(d.rowFont) || 18, 10, 40)}`),
       sec('fill', cellFill || colParts.map(x => x.fill).join('')),
       // 옛 「강조 칼럼 (떠보이는 쪽)」 — 어느 칼럼을 띄울지 ＋ 얼마나
       sec('special', `${cellSection}
       <div class="prop-align-group" id="cmp-feat-group" style="display:flex;gap:4px;flex-wrap:wrap;">${featBtns}</div>
-      <div class="prop-row"><span class="prop-label">강조 크기</span>
-        <input type="range" class="prop-slider" id="cmp-scale" min="1" max="1.5" step="0.05" value="${parseFloat(d.featScale) || 1.2}">
-        <input type="number" class="prop-number" id="cmp-scale-num" min="1" max="1.5" step="0.05" value="${parseFloat(d.featScale) || 1.2}"></div>`, { title: 'Featured' }),
+      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-scale 걷음 · 소수 눈금 0.05 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-scale-num', label: '강조 크기', min: 1, max: 1.5, step: 0.05, value: parseFloat(d.featScale) || 1.2 })}`, { title: 'Featured' }),
     ],
   });
 
@@ -277,18 +278,8 @@ export function showComparisonProperties(block) {
       rerender(); commit(); showComparisonProperties(block);
     }));
 
-  const pair = (sl, nm, dk, min, max) => {
-    const s = propPanel.querySelector('#' + sl), n = propPanel.querySelector('#' + nm);
-    const set = v => { v = Math.max(min, Math.min(max, parseInt(v) || 0)); block.dataset[dk] = v; s.value = v; n.value = v; rerender(); };
-    s?.addEventListener('input', () => set(s.value)); n?.addEventListener('input', () => set(n.value));
-    s?.addEventListener('change', commit); n?.addEventListener('change', commit);
-  };
-  // featScale은 소수(1.0~1.5) → 별도 핸들러
-  const sScale = propPanel.querySelector('#cmp-scale'), nScale = propPanel.querySelector('#cmp-scale-num');
-  const setScale = v => { v = Math.max(1, Math.min(1.5, parseFloat(v) || 1.2)); block.dataset.featScale = v; sScale.value = v; nScale.value = v; rerender(); };
-  sScale?.addEventListener('input', () => setScale(sScale.value));
-  nScale?.addEventListener('input', () => setScale(nScale.value));
-  sScale?.addEventListener('change', commit); nScale?.addEventListener('change', commit);
+  // featScale은 소수(1.0~1.5) — 표준 슬롯 숫자(std128 W5 · wireLayoutSection 이 step 0.05 를 소수로 읽는다)
+  wireLayoutSection({ commit, w: { numberId: 'cmp-scale-num', min: 1, max: 1.5, step: 0.05, apply: (v) => { block.dataset.featScale = v; rerender(); } } });
 
   /* 표준 Layout 배선(부품) — input = 범위 안이면 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 옛 값 되돌림 · 라벨 끌기 */
   const lay = (id, dk, min, max) => wireLayoutSection({ commit, w: { numberId: id, min, max, apply: (v) => { block.dataset[dk] = v; rerender(); } } });
@@ -297,8 +288,8 @@ export function showComparisonProperties(block) {
     op: { numberId: 'cmp-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // A4 — 계약(갈래 E) 없으면 그리기 0
   lay('cmp-padx-num', 'padX', 0, 160);
   lay('cmp-pady-num', 'padY', 0, 80);
-  pair('cmp-tfont', 'cmp-tfont-num', 'titleFont', 12, 56);
-  pair('cmp-rfont', 'cmp-rfont-num', 'rowFont', 10, 40);
+  lay('cmp-tfont-size-number', 'titleFont', 12, 56);   // std128 W5 — 표준 Typography 크기칸(옛 pair 슬라이더 쌍 자리 · 키 그대로)
+  lay('cmp-rfont-size-number', 'rowFont', 10, 40);
   lay('cmp-rowh-num', 'rowH', 24, 140);
   lay('cmp-rowgap-num', 'rowGap', 0, 40);
 
@@ -360,14 +351,8 @@ export function showComparisonProperties(block) {
       b.addEventListener('click', () => {
         if (withRow(row => { row.imgFit = b.dataset.fit === 'contain' ? 'contain' : 'cover'; })) { commit(); showComparisonProperties(block); }
       }));
-    const sS = propPanel.querySelector('#cmp-img-scale'), sN = propPanel.querySelector('#cmp-img-scale-num');
-    const setSc = v => {
-      v = Math.max(100, Math.min(400, parseInt(v) || 100));
-      if (sS) sS.value = v; if (sN) sN.value = v;
-      withRow(row => { if (v === 100) delete row.imgScale; else row.imgScale = v; });
-    };
-    sS?.addEventListener('input', () => setSc(sS.value)); sN?.addEventListener('input', () => setSc(sN.value));
-    sS?.addEventListener('change', commit); sN?.addEventListener('change', commit);
+    // std128 W5 — 표준 슬롯 숫자(옛 슬라이더 쌍 자리 · 100 = 키 지움 그대로)
+    wireLayoutSection({ commit, w: { numberId: 'cmp-img-scale-num', min: 100, max: 400, step: 5, apply: (v) => { withRow(row => { if (v === 100) delete row.imgScale; else row.imgScale = v; }); } } });
     propPanel.querySelector('#cmp-img-pos-reset')?.addEventListener('click', () => {
       if (withRow(row => { delete row.imgX; delete row.imgY; delete row.imgScale; })) { commit(); showComparisonProperties(block); }
     });
