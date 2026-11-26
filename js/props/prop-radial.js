@@ -13,7 +13,7 @@ import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHidd
 import { readLook, writeLook } from '../stroke-look.js';
 import { blockHeaderHTML, escHtml as _esc, checkHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
-import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만 · 굵기는 옛 bold/normal 줄 그대로
+import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸 + 굵기 select(400·700 · 저장 bold/normal)
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import {
@@ -244,11 +244,11 @@ export function showRadialProperties(block, idx) {
       sec('typography', st.labelPos === 'none' ? '' : `
       ${buildTypographySectionHtml({
         p: 'rdl-typo', bare: true, size: st.labelSize, sizeMin: L.labelSize.min, sizeMax: L.labelSize.max,
-        showFont: false, showWeight: false, showStyleGroup: false,
+        weight: st.labelWeight === 'normal' ? '400' : '700',   // 위험 칸 R-1 GO(현빈 02:01) — 읽기 normal↔400 · bold↔700 · 저장은 옛 글자 그대로
+        showFont: false, showWeight: true, showStyleGroup: false,
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,   // 크기칸 #rdl-typo-size-number(옛 rdl-labelsize 쌍 · 부품 계약) · 저장 키 labelSize 그대로
-      })}
-      ${/* 굵기 = 옛 줄 유지 — 부품 select(100~900)를 쓰면 저장 값 꼴(bold/normal)이 바뀐다 */ _typeRow('라벨 굵기', 'rdl-labelweight', [['bold', '굵게'], ['normal', '보통']], st.labelWeight)}`),
+      })}`),
       sec('fill', `
       ${fillSectionHTML({ prefix: 'rdl-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: !!st.bg && st.bg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'rdl-bg', hex: _swatchHex(st.bg || '#ffffff', '#ffffff'), alpha: parseAlphaFromColor(st.bg || '#ffffff') }) })}
       ${isDot ? _colorRow('rdl-dotcolor', '점 색', st.dotColor, RADIAL_DEFAULTS.dotColor) : _colorRow('rdl-cellfill', '칸 채움', st.cellFill, RADIAL_DEFAULTS.cellFill)}
@@ -470,7 +470,16 @@ export function showRadialProperties(block, idx) {
   wireColor('rdl-labelcolor', 'labelColor');
   wireOnlyNum('rdl-labelgap-number', 'labelGap');
   wireOnlyNum('rdl-labelwidth-number', 'labelWidth');
-  wireType('rdl-labelweight', [['bold'], ['normal']], 'labelWeight');
+  const wSel = $('rdl-typo-font-weight');   // 그리기는 bold/normal 둘뿐(radial-block.js:440) ⇒ 400·700 밖 값은 뺀다
+  if (wSel) {
+    [...wSel.options].forEach((o) => { if (o.value !== '400' && o.value !== '700') o.remove(); });
+    wSel.addEventListener('change', () => {
+      const v = wSel.value === '400' ? 'normal' : 'bold';
+      if (block.dataset.labelWeight === v) return;
+      block.dataset.labelWeight = v;
+      rerender(); reopen(); commit();
+    });
+  }
 
   // ── 전체 자동 배치로 되돌리기(Shape 절 · t4-03 에서 Data 절을 걷으며 옮김) ──
   $('rdl-reset-all')?.addEventListener('click', () => {

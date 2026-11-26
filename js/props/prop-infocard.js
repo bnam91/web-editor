@@ -54,7 +54,7 @@ export function showInfoCardProperties(block) {
         <span class="prop-label">${label}</span>
         <input type="text" class="prop-input ifc-field" data-key="${key}" value="${_esc(fieldVal(key))}" style="flex:1;min-width:0">
       </div>`).join('')),
-      // 옛 「Style」 절 — 숫자 크기는 글자 크기라 Typography, 색 셋은 Fill
+      // 옛 「Style」 절 — 숫자 크기는 글자 크기라 Typography, 색 셋은 Fill(위험 칸 R-2 GO 현빈 02:01 — fillSectionHTML 아님 · 이름 영어 · solid colorField · 저장 무변)
       sec('typography', variant === 'countup' ? buildTypographySectionHtml({
         p: 'ifc-typo', bare: true, size: numSize, sizeMin: 40, sizeMax: 200,
         showFont: false, showWeight: false, showStyleGroup: false,
@@ -62,9 +62,9 @@ export function showInfoCardProperties(block) {
         omitHidden: true,   // 배선은 크기칸(#ifc-typo-size-number) 하나만 찾는다 · 옛 슬라이더 ifc-num-slider 걷음 · 저장 키 numSize 그대로
       }) : ''),
       sec('fill', `
-      <div class="prop-row"><span class="prop-label">강조색</span>${colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })}</div>
-      <div class="prop-row"><span class="prop-label">본문색</span>${colorFieldHTML({ idPrefix: 'ifc-text', hex: text, alpha: parseAlphaFromColor(text) })}</div>
-      <div class="prop-row"><span class="prop-label">보조색</span>${colorFieldHTML({ idPrefix: 'ifc-sub', hex: sub, alpha: parseAlphaFromColor(sub) })}</div>`),
+      <div class="prop-row"><span class="prop-label">Accent</span>${colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })}</div>
+      <div class="prop-row"><span class="prop-label">Text</span>${colorFieldHTML({ idPrefix: 'ifc-text', hex: text, alpha: parseAlphaFromColor(text) })}</div>
+      <div class="prop-row"><span class="prop-label">Sub</span>${colorFieldHTML({ idPrefix: 'ifc-sub', hex: sub, alpha: parseAlphaFromColor(sub) })}</div>`),
       sec('appearance', appearanceSectionHTML({ prefix: 'ifc', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'ifc' }) }),   // std128-W4 모 칸 — 다른 블럭 A4 와 같은 Opacity 만(모서리 없음 · 공용 readBlockOpacity/setBlockOpacity · 새 키 0)
       sec('position', positionSectionHTML({ prefix: 'ifc', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'ifc', ialId: 'ifc-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
