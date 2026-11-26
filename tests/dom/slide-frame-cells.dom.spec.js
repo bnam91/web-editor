@@ -1299,4 +1299,3 @@ test('O134 옛 저장본(인라인 overflow:hidden · clip-path 없음) → 다�
     '★다시 그림 = overflow visible · clip-path inset(가로만 자름)').toEqual(['visible', true]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
-
