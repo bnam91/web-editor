@@ -301,25 +301,6 @@ function _makeSlidePlus(block) {
   });
   return btn;
 }
-/* SLIDE-HEIGHT-HANDLE-01 — 고른 슬라이드(사진·프레임 둘 다) 오른쪽 아래 모서리 손잡이 = 블럭 높이(layout.h) 끌기 · 칸은 트랙을 따라감 · 놓으면 이력 한 칸.
-   손잡이도 ＋ 와 같은 층(#grd-plus-layer · 블럭 DOM·저장·PNG 에 안 샘) · 꼴은 인라인(새 CSS 0). */
-let _sldH = null;
-function _makeSlideHHandle(block) {
-  const h = document.createElement('div');
-  h.className = 'sld-h-handle';
-  h.dataset.sldFor = block.id || '';
-  h.title = '높이';
-  h.style.cssText = 'position:absolute;width:12px;height:12px;box-sizing:border-box;border:1.5px solid var(--ui-accent-primary);background:var(--ui-bg-elevated);border-radius:2px;cursor:ns-resize;pointer-events:auto;transform:translate(-50%,-50%);';
-  h.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
-    e.stopPropagation(); e.preventDefault();
-    const y0 = e.clientY, h0 = readSlideState(block).layout.h, z = (window.currentZoom || 40) / 100;
-    const mv = (ev) => { setSlideLayout(block, { h: Math.round(h0 + (ev.clientY - y0) / z) }); kickSlidePlus(); };
-    const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); if (readSlideState(block).layout.h !== h0) { window.pushHistory?.('슬라이드 높이'); window.scheduleAutoSave?.(); } };
-    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
-  });
-  return h;
-}
 /* SLIDE-CELL-FRAME-HANDLES-RADIUS-SHADOW-01 — 고른 칸의 오른쪽 아래 손잡이(현빈 요구로 «칸 px 손잡이 막기»를 되돌림 — 단 값은 칸 폭 %·높이 %(data-w·data-h)로 들어가 트랙 셈과 맞다).
    끌기 = 칸 폭(가로 몫 · 블럭 폭 기준) + 높이(트랙 높이 기준 · 가로 효과) 실시간 · 놓으면 이력 한 칸 · 같은 층·같은 꼴. */
 let _sldCH = null;
@@ -363,12 +344,7 @@ function _syncSlidePlus() {
     Object.assign(_sldCH.el.style, { left: `${(r.right - sr.left) / z}px`, top: `${(r.bottom - sr.top) / z}px` });
   }
   const sel = document.querySelector('#canvas .slide-block.selected');
-  if (!sel || !L) { if (_sldH) { _sldH.el.remove(); _sldH = null; } }
-  else {
-    if (!_sldH || _sldH.block !== sel || !_sldH.el.isConnected) { _sldH?.el.remove(); _sldH = { block: sel, el: _makeSlideHHandle(sel) }; L.appendChild(_sldH.el); }
-    const r = sel.getBoundingClientRect(), sr = L.parentElement.getBoundingClientRect(), z = (window.currentZoom || 40) / 100;
-    Object.assign(_sldH.el.style, { left: `${(r.right - sr.left) / z}px`, top: `${(r.bottom - sr.top) / z}px` });
-  }
+  if (sel) window.showSlideResizeHandles?.(sel);   // 267 — 블럭 높이 = 공용 모서리 손잡이 넷(overlay-handles · 옛 .sld-h-handle 갈음 · 숨김은 그쪽 rAF)
   /* 임시 가로 막대 — 고른 슬라이드(접힘)이고 트랙이 블럭보다 넓을 때 · 블럭 바로 아래 */
   const sb = sel && !sel.classList.contains('sld-unfold') && _scrollMax(sel) > 0 && !slideCentered(readSlideState(sel).fx) ? sel : null;
   if (!sb || !L) { if (_sldS) { _sldS.el.remove(); _sldS = null; } }

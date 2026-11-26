@@ -39,7 +39,7 @@
  * ── 슬라이드 피드백 2 ──
  * U1 SLIDE-CLICK-SELECT-DBL-UNFOLD-01: 접힌 채 한 번 = 슬라이드만(칸 자리 elementFromPoint = 칸 아님 · 펼침 0) · 두 번 = 펼침 · 배율 10 에서 덮개 화면 너비 ≥ 창의 2배(끝 안 보임) ·
  *    Esc = 접힘 · 다시 펼치고 캔버스의 슬라이드 밖 누름 = 접힘 · 펼친 채 저장본에 sld-unfold 0 · 펼친 채 PNG = 접힌 PNG
- * H1 SLIDE-HEIGHT-HANDLE-01: 슬라이드 고름 → 오른쪽 아래 손잡이(#grd-plus-layer .sld-h-handle · #canvas 밖) · 진짜 끌기 아래로 60 → 블럭 높이 +60 · 칸 = 블럭 높이 따라감 · ⌘Z 한 번 = 옛 높이
+ * H1 SLIDE-HEIGHT-HANDLE-01 → 267 SLIDE-CORNER-HANDLES-01: 슬라이드 고름 → 공용 모서리 손잡이 넷(#ss-handles-overlay .sld-overlay-handle · #canvas 밖 · 옛 .sld-h-handle 0) · 위 모서리 위로 = 키움 · 펼친 동안 숨김 · se · 진짜 끌기 아래로 60 → 블럭 높이 +60 · 칸 = 블럭 높이 따라감 · ⌘Z 한 번 = 옛 높이
  * H2 SLIDE-CELL-HEIGHT-EACH-01: 패널 칸 2 높이 50 → 칸 2 = 트랙 50% · 가운데 · 다른 칸 100% · GIF t=0 칸 2 자리 위쪽 = 빔 · 가운데 = 칸 2 그림(첫 장면과 같음)
  * C1 SLIDE-CELL-FRAME-HANDLES-RADIUS-SHADOW-01: 펼쳐 칸 2 고름 → 칸 손잡이(#grd-plus-layer .sld-cell-handle) · 진짜 끌기 왼쪽 위로 → 칸 2 data-w·data-h 줄어듦(% · 트랙 셈) · 다른 칸 그대로 · ⌘Z 한 번 = 옛 값
  * C2 같은: 패널 모서리 20 · 그림자 옅게 → 첫 장면 칸 border-radius 20px · box-shadow · Figma 칸 radius 20 · GIF 칸 모서리 = 칸 색 아님(둥근 clip) · 가운데 = 칸 색
@@ -599,22 +599,27 @@ test('U1 한 번 = 슬라이드만 · 두 번 = 펼침 · 덮개 배율 10 에�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('H1 높이 손잡이 — 끌기 = 블럭 높이 · 칸 따라감 · ⌘Z', async ({ page }) => {
+test('H1 높이 손잡이 — 공용 모서리 넷 · 끌기 = 블럭 높이 · 칸 따라감 · ⌘Z', async ({ page }) => {
   const { errs, id } = await menuScene(page);
   await page.evaluate((id) => window.selectBlock(id), id);
-  const hh = page.locator('#grd-plus-layer .sld-h-handle');
-  await expect(hh, '★고르면 높이 손잡이').toHaveCount(1);
-  expect(await page.locator('#canvas .sld-h-handle').count(), '손잡이는 #canvas 밖').toBe(0);
+  const hs = page.locator('#ss-handles-overlay .sld-overlay-handle');
+  await expect(hs, '★267 고르면 공용 모서리 손잡이 넷').toHaveCount(4);
+  expect(await page.locator('#canvas .sld-overlay-handle, .sld-h-handle').count(), '손잡이는 #canvas 밖 · 옛 .sld-h-handle 0').toBe(0);
   const z = await page.evaluate(() => (window.currentZoom || 40) / 100);
-  /* ★손잡이 자리는 rAF 가 맞춘다 — 고른 바로 뒤엔 아직 (0,0) 일 수 있다(지혜맥 H1 흔들림) ⇒ 손잡이 가운데 = 블럭 오른쪽 아래가 될 때까지(조건 대기) */
-  const corner = () => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(), h = document.querySelector('#grd-plus-layer .sld-h-handle').getBoundingClientRect(); return Math.abs((h.left + h.right) / 2 - r.right) + Math.abs((h.top + h.bottom) / 2 - r.bottom); }, id);
-  await expect.poll(corner, '[전제] 손잡이가 블럭 모서리에').toBeLessThanOrEqual(1.5);
-  const bx = await hh.boundingBox(), x = bx.x + bx.width / 2, y = bx.y + bx.height / 2;
-  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 60 * z, { steps: 6 }); await page.mouse.up();
+  /* ★손잡이 자리는 rAF 가 맞춘다 — 손잡이 가운데 = 블럭 그 모서리가 될 때까지(조건 대기) */
+  const corner = (d) => page.evaluate(([id, d]) => { const r = document.getElementById(id).getBoundingClientRect(), h = document.querySelector(`#ss-handles-overlay .sld-overlay-handle.${d}`).getBoundingClientRect(); return Math.abs((h.left + h.right) / 2 - (d[1] === 'w' ? r.left : r.right)) + Math.abs((h.top + h.bottom) / 2 - (d[0] === 'n' ? r.top : r.bottom)); }, [id, d]);
+  for (const d of ['nw', 'ne', 'sw', 'se']) await expect.poll(() => corner(d), `[전제] ${d} 손잡이가 블럭 모서리에`).toBeLessThanOrEqual(1.5);
+  const drag = async (d, dy) => { const bx = await page.locator(`#ss-handles-overlay .sld-overlay-handle.${d}`).boundingBox(), x = bx.x + bx.width / 2, y = bx.y + bx.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + dy * z, { steps: 6 }); await page.mouse.up(); };
+  await drag('se', 60);
   const r = await page.evaluate((id) => { const b = document.getElementById(id); return { h: window.readSlideState(b).layout.h, ok: [...b.querySelectorAll('.sld-cell')].every((c) => Math.abs(c.offsetHeight - b.clientHeight) <= 1) }; }, id);
   expect(r, '★높이 360 → 420 · 칸 따라감').toEqual({ h: 420, ok: true });
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate((id) => window.readSlideState(document.getElementById(id)).layout.h, id), '⌘Z 한 번 = 360').toBe(360);
+  await expect.poll(() => corner('nw'), '[전제] ⌘Z 뒤 nw 자리').toBeLessThanOrEqual(1.5);
+  await drag('nw', -40);
+  expect(await page.evaluate((id) => window.readSlideState(document.getElementById(id)).layout.h, id), '★위 모서리 위로 40 = 400').toBe(400);
+  await pickCell(page, id, 1);
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('#ss-handles-overlay .sld-overlay-handle')].filter((h) => h.offsetParent !== null && getComputedStyle(h).display !== 'none').length), '★펼친 동안(칸 편집) 블럭 손잡이 숨김').toBe(0);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

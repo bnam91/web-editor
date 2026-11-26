@@ -1617,6 +1617,66 @@ function _onCertResizeHandleMouseDown(e, block, dir) {
 window.showCertResizeHandles = showCertResizeHandles;
 window.hideCertResizeHandles = hideCertResizeHandles;
 
+/* ══ 슬라이드 블럭 모서리 손잡이 — 267 SLIDE-CORNER-HANDLES-01(현빈 «에셋처럼 모서리 손잡이») ══
+   ★Documents 꼴 그대로(바로 위) · 네 모서리 · 수직 성분만(블럭 폭 = 섹션 폭 · 높이 layout.h 하나가 진실 · 옛 오른쪽 아래 .sld-h-handle 을 이것으로 갈음)
+   ★펼친 동안(.sld-unfold = 칸 편집)엔 숨김(칸 손잡이와 안 겹침) · 띄우는 자 = slide-block _syncSlidePlus(고른 슬라이드를 늘 보는 rAF) · 생애는 아래 rAF. */
+let _sldResizeBlock = null, _sldResizeRafId = null;
+function showSlideResizeHandles(block) {
+  if (_sldResizeBlock === block) return;
+  hideSlideResizeHandles();
+  const overlay = _getOverlay();
+  if (!overlay || !block) return;
+  _sldResizeBlock = block;
+  CORNER_DIRS.forEach(dir => {
+    const h = document.createElement('div');
+    h.className = `sld-overlay-handle ${dir}`;
+    h.dataset.slideResizeDir = dir;
+    overlay.appendChild(h);
+    h.addEventListener('mousedown', e => _onSlideResizeHandleMouseDown(e, block, dir));
+  });
+  const loop = () => {
+    const b = _sldResizeBlock;
+    if (!b) return;
+    if (!b.isConnected || !b.classList.contains('selected')) { hideSlideResizeHandles(); return; }
+    const off = b.classList.contains('sld-unfold');
+    overlay.querySelectorAll('.sld-overlay-handle').forEach(h => {
+      const c = _cornerScreen(b, h.dataset.slideResizeDir);
+      h.style.display = off ? 'none' : '';
+      h.style.top = (c.y - 3.5) + 'px';
+      h.style.left = (c.x - 3.5) + 'px';
+    });
+    _sldResizeRafId = requestAnimationFrame(loop);
+  };
+  loop();
+}
+function hideSlideResizeHandles() {
+  if (_sldResizeRafId) { cancelAnimationFrame(_sldResizeRafId); _sldResizeRafId = null; }
+  _sldResizeBlock = null;
+  _getOverlay()?.querySelectorAll('.sld-overlay-handle').forEach(h => h.remove());
+}
+function _onSlideResizeHandleMouseDown(e, block, dir) {
+  if (e.button !== 0) return;
+  e.stopPropagation();
+  e.preventDefault();
+  const y0 = e.clientY, h0 = window.readSlideState(block).layout.h, sy = dir.includes('n') ? -1 : 1;
+  const _hist = window.beginDragHistory?.('슬라이드 높이');
+  const onMove = (ev) => {
+    const dy = (ev.clientY - y0) / _canvasScaleNow();
+    _hist?.arm(0, dy);   // 시작 표본 1회(js/drag-history.js 양쪽 끝 규약)
+    window.setSlideLayout(block, { h: Math.round(h0 + sy * dy) }); window.kickSlidePlus?.();
+  };
+  const onUp = () => {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    window.pushHistory?.('슬라이드 높이');   // 끝 표본 — ⌘Z 한 번 = 끌기 전
+    if (window.readSlideState(block).layout.h !== h0) window.scheduleAutoSave?.();
+  };
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+}
+window.showSlideResizeHandles = showSlideResizeHandles;
+window.hideSlideResizeHandles = hideSlideResizeHandles;
+
 /* ═══════════════════════════════════
    ICON-CIRCLE BLOCK RESIZE HANDLE (overlay, east-only, square-constrained)
 ═══════════════════════════════════ */
