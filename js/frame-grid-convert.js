@@ -318,7 +318,7 @@
     };
     const rules = { col: ruleOf('.grd-crule', 'width', 'top', 'bottom'), row: ruleOf('.grd-rrule', 'height', 'left', 'right') };
     const outlineUniform = new Set(sides(block)).size === 1;
-    const OWN_STYLE = /^(width|box-sizing|isolation|border-(top|right|bottom|left)-(width|style|color))$/;   // 렌더러가 블럭 자기 style 에 쓰는 것(100% 폭 · 외곽선 · 블럭 배경 켬 때 isolation grid-block.js:632-636) — 그 밖 = 다른 손이 건 꾸밈
+    const OWN_STYLE = /^(width|max-width|box-sizing|isolation|border-(top|right|bottom|left)-(width|style|color))$/;   // max-width:100% = 그리드 폭 모델 있을 때 렌더러가 씀(grid-block.js:2928)   // 렌더러가 블럭 자기 style 에 쓰는 것(100% 폭 · 외곽선 · 블럭 배경 켬 때 isolation grid-block.js:632-636) — 그 밖 = 다른 손이 건 꾸밈
     /* 미카사 11A S8 — 프레임(자유·stack) 안 그리드: 넣을 때 프레임이 쓰는 자리(block-factory.js:1930-1940 _insertToFlowFrame B · block-drag.js:3226-3230 makeAbsolute ·
        grid-block.js:885 fitGridWidthToFreeFrame · frame-geometry.js:613-640 applyFrameHAlignToChild) = 자리 꼴 → 호스트로 실어 가고 되돌릴 때 그때 호스트 자리로 */
     const inFrame = !!(block.parentElement && block.parentElement.classList.contains('frame-block'));
