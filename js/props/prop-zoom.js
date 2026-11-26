@@ -154,7 +154,7 @@ export function showZoomProperties(block) {
            ★캔버스에서 돌리면 숫자 칸·슬라이더가 따라 움직인다(overlay-handles.js _syncZoomRotUI).
            ⛔id 규약은 zm-rot-num 이다 — -number 가 «아니다»(asset-rotate.js _syncNumSlider 와 다름 · 그래서 전용 동기).
            ⚠️템플릿 리터럴 «안»이라 이 주석에 백틱 금지. -->
-      ${positionSectionHTML({ prefix: 'zm', posEl: null, xy: false, rot: { p: 'zm', numberId: 'zm-rot-num', value: st.rot, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'zm' }) }),
+      ${positionSectionHTML({ prefix: 'zm', posEl: null, xy: false, rot: { p: 'zm', numberId: 'zm-rot-num', value: st.rot, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'zm' }) }),   /* IAL 없음 = 일부러(0.9.13 234 · 탑 워커 fill 측정 ial-C Z0) — 줌은 늘 떠 있다(섹션 직속 · position:absolute · 제 x/y · 제 끌기) · 스티커와 같은 까닭(prop-sticker.js «IAL 없음») */
       /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 크기 슬라이더 걷음 · 한 칸(크기 = 가로 · 모양이 정비율이라 사슬 없음) · 숫자 칸 id zm-size-num·범위 무변 */
       sec('size', layoutSizeRowHTML({ prefix: 'zm-size', one: { id: 'zm-size-num', label: '크기', icon: 'px', min: 20, max: 600, value: Math.round(st.w ?? st.size) } })),
       sec('appearance', appearanceSectionHTML({ prefix: 'zm', op: { value: window.readBlockOpacity?.(block) ?? 100 } })),   // A4 Opacity(블럭)
