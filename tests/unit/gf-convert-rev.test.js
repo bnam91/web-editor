@@ -114,3 +114,16 @@ test('R6 칸 테두리 되돌림 — 호스트 표식(from.cellBorder)의 옛 �
   assert.deepStrictEqual(p.why, []);
   assert.deepStrictEqual([p.plan.ds.cellBorderWidth, p.plan.ds.cellBorderStyle, p.plan.ds.cellBorderColor], ['3', 'dashed', '#ff0000']);
 });
+
+test('R7 칸 사이 줄·외곽선 되돌림 — 호스트 표식의 옛 키가 plan.ds 로 · 줄 모델을 바꿨으면 거절', () => {
+  const p0 = planFromLegacy(gm(M1), { ...DS1, colRuleOn: '1', blockOutline: 'top,right,bottom,left' }, { rules: { col: { w: 4, color: '#f00', inset: 0, span: 'cell' }, row: { w: 1, color: '#000', inset: 0, span: 'cell' } }, outlineUniform: true }).plan;
+  const h = hostOf(p0);
+  Object.assign(h.from, { lines: p0.legacyLines, outline: p0.legacyOutline });
+  h.gridLines = h.gfLines = JSON.stringify(p0.gridLines); h.hostCss = h.gfHostCss = 'x';
+  const p = planFromHost(h);
+  assert.deepStrictEqual(p.why, []);
+  assert.deepStrictEqual([p.plan.ds.colRuleOn, p.plan.ds.blockOutline], ['1', 'top,right,bottom,left']);
+  const bad = { ...h, gridLines: '{"col":{"on":true,"w":9}}', hostCss: 'y' };
+  const why = planFromHost(bad).why.join(' ');
+  for (const w of ['칸 선을 바꾼', '호스트 꾸밈을 바꾼']) assert.ok(why.includes(w), `${w} — ${why}`);
+});

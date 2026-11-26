@@ -96,3 +96,26 @@ test('F7 변마다 패딩(PAD4 = 2축으로 닫힘) — 네 변 같으면 바꿈
   const diff = JSON.parse(JSON.stringify(M1)); diff.cols[0].padSides = [1, 2, 3, 4];
   assert.ok(planFromLegacy(gm(diff), DS1, {}).why.join(' ').includes('변마다 패딩'));
 });
+
+/* 칸 사이 줄 · 블럭 외곽선 — 풀이된 값(굵기·색·들임·통짜)은 DOM 이 옛 렌더의 줄 div 에서 재서 ctx.rules 로 준다(렌더러 기본값 사본 0). */
+const RULES = { col: { w: 4, color: 'rgb(255, 0, 0)', inset: 10, span: 'cell' }, row: { w: 2, color: 'rgb(0, 0, 255)', inset: 0, span: 'through' } };
+test('F8 칸 사이 줄 → data-grid-lines col/row — 켠 경계 목록 · 굵기 20 넘음 거절 · 여러 행 합친 칸 옆 «칸마다» 경계 거절', () => {
+  const ds = { ...DS1, colRuleOn: '1', rowRuleOn: '1', colRuleWidth: '4' };
+  const p = planFromLegacy(gm(M1), ds, { rules: RULES });
+  assert.deepStrictEqual(p.why, []);
+  assert.deepStrictEqual(p.plan.gridLines, { col: { on: [true], w: 4, color: 'rgb(255, 0, 0)', inset: 10, span: 'cell' }, row: { on: [true], w: 2, color: 'rgb(0, 0, 255)', inset: 0, span: 'through' } });
+  assert.deepStrictEqual(p.plan.legacyLines, { colRuleOn: '1', rowRuleOn: '1', colRuleWidth: '4' }, '옛 키 문자열 그대로 실음(되돌림)');
+  const wide = planFromLegacy(gm(M1), ds, { rules: { ...RULES, col: { ...RULES.col, w: 30 } } }).why.join(' ');
+  assert.ok(wide.includes('칸 사이 줄 굵기'), wide);
+  const mg = planFromLegacy(gm(M1), { ...ds, merges: JSON.stringify([{ r: 0, c: 0, rs: 2, cs: 1 }]) }, { rules: RULES }).why.join(' ');
+  assert.ok(mg.includes('합친 칸 옆'), mg);
+  assert.deepStrictEqual(planFromLegacy(gm(M1), DS1, {}).plan.gridLines, null, '줄 없음 = null');
+});
+
+test('F9 블럭 외곽선 — 네 변 다 켜고 DOM 이 잰 네 변 같음이면 호스트 Stroke · 일부 변 = 거절', () => {
+  const all = planFromLegacy(gm(M1), { ...DS1, blockOutline: 'top,right,bottom,left' }, { outlineUniform: true });
+  assert.deepStrictEqual(all.why, []);
+  assert.strictEqual(all.plan.legacyOutline, 'top,right,bottom,left');
+  const part = planFromLegacy(gm(M1), { ...DS1, blockOutline: 'top,bottom' }, { outlineUniform: false }).why.join(' ');
+  assert.ok(part.includes('블럭 외곽선 변 일부'), part);
+});
