@@ -82,3 +82,35 @@ test('L3 떠 있는 둘을 골라(다중) 흐름 줄 사이에 놓음 → 둘 �
   expect([s.flow, s.floats.sort(), s.ov], '★둘 다 섹션 직속 떠 있음 · 흐름 A B').toEqual([['A', 'B'], ['S', 'T'], ['true', 'true']]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* L4 (225 곁 · 지디 덤) — 행에 혼자 든 블럭 X 를 띄운(또는 띄웠다 끈) 행 바로 위 머리글 H 에서 ⌘](한 칸 앞으로 = 흐름에서 한 칸 아래) 첫 번 → 화면상 바로 움직임(빈 행 지나감 0) */
+const SVG = '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="currentColor"/></svg>';
+for (const back of [false, true]) {
+  test(`L4 행에 혼자 든 블럭을 띄운${back ? ' 뒤 끈' : ''} 행 옆 머리글 ⌘] 첫 번 = 화면상 바로 움직임`, async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1100 });
+    const errs = await bootApp(page);
+    await page.evaluate(async ([svg, back]) => {
+      const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+      const sec = await window.addSection(); sec.id = 'sK'; window.applyZoom?.(100);
+      const inner = sec.querySelector('.section-inner');
+      const add = (fn) => { const before = new Set(inner.children); window.deselectAll(); window.selectSection(sec); fn(); return [...inner.children].find((x) => !before.has(x)); };
+      const h = add(() => window.addTextBlock('h1')); h.dataset.probe = 'H';
+      const t = add(() => window.addTextBlock('body')); t.dataset.probe = 'T';
+      const { row, block } = window.makeIconifyBlock('mdi:star', svg, 64); block.id = 'xX'; row.dataset.probe = 'R';
+      inner.insertBefore(row, t);
+      window.rebindAll?.();
+      const OF = window.OverlayFloat; OF.enterFloat(OF.posElOf(block)); if (back) OF.exitFloat(OF.posElOf(block));
+      window.deselectAll(); window.clearHistory?.();
+    }, [SVG, back]);
+    await waitZoomSettled(page, 100);
+    const st = () => page.evaluate(() => { const h = document.querySelector('#sK [data-probe="H"]'); return { top: Math.round(h.getBoundingClientRect().top), order: [...document.querySelector('#sK .section-inner').children].map((x) => x.dataset.probe || (x.classList.contains('row') && !x.children.length ? 'EMPTY-ROW' : null)).filter(Boolean) }; });
+    const s0 = await st();
+    await page.evaluate(() => { const tb = document.querySelector('#sK [data-probe="H"] .text-block'); window.deselectAll(); window.selectBlock(tb.id); });
+    await page.keyboard.press('Meta+BracketRight'); await raf(page);
+    const s1 = await st();
+    console.log(`[L4 ${back} 실측]`, JSON.stringify({ s0, s1 }));
+    expect(s0.order.includes('EMPTY-ROW'), '[전제] 흐름에 빈 행 없음').toBe(false);
+    expect(s1.top > s0.top, `★⌘] 첫 번에 H 가 화면상 아래로 ${s0.top} → ${s1.top}`).toBe(true);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
