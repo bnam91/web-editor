@@ -1636,6 +1636,10 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .slide-block.sld-hs > .sld-dots > span.sld-dot-hs-on { background: var(--sld-dot-on) !important; }
 /* SLIDE-ENTER-KEEP-HSCROLL-01(139) — 134 부터 밀기 = 위 translate 한 줄(펼침·접힘 같음) ⇒ 따로 규칙 없음 */
 .slide-block[data-cell-mode="frame"].sld-unfold { overflow: visible !important; clip-path: none !important; }   /* 134 — 렌더의 인라인 clip-path(가로 자름)도 펼친 동안 품 */
+/* SLIDE-GRID-ZOOMOUT-EXPAND-ONE-CELL-01(239) — 격자 줌아웃 첫 장면 = 히어로만(_renderHero 인라인 display:none · 트랙 가운데) ⇒ 펼친 동안만 칸 다 · 왼쪽부터(흐름과 같은 꼴).
+   펼침은 상태 클래스뿐(저장·캡처 명부가 걷음) ⇒ DOM·저장·GIF 첫 장면 무변 · 인라인을 이기려 !important */
+.slide-block[data-cell-mode="frame"][data-anim-fx="slide-gridzoom"].sld-unfold > .sld-track { justify-content: flex-start !important; }
+.slide-block[data-cell-mode="frame"][data-anim-fx="slide-gridzoom"].sld-unfold > .sld-track > .sld-cell { display: block !important; }
 /* ★섹션 안쪽도 가로로 자른다(editor-layout.css .section-inner overflow-x:clip — 그림자 까닭) ⇒ 펼친 동안만 그 섹션 안쪽 가로 clip 을 푼다.
    ⛔:has 안에 :has 를 못 넣는다(규격) — 두 갈래로 적는다(슬라이드 자신이 골라짐 · 슬라이드 안 무엇이 골라짐). 저장·캡처는 .selected 를 걷으니 영향 0. (지혜맥 P1 빨강 = 이 clip) */
 .section-inner:has(.slide-block[data-cell-mode="frame"].sld-unfold) { overflow-x: visible; }

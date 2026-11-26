@@ -24,9 +24,9 @@ async function setup(page, extra) {
 }
 async function bandPoint(page) {
   const s = await R(page, '#sG');
-  await page.mouse.move(s.x, s.top + 30); await page.mouse.move(s.x, s.bottom - 5); await raf2(page);
-  expect(await owner(page, s.x, s.bottom - 5), '전제: 놓는 점의 임자가 띠다').toBe('section-bottom-handle');
-  return { x: s.x, y: s.bottom - 5 };
+  await page.mouse.move(s.x, s.top + 30); await page.mouse.move(s.x, s.bottom - 2); await raf2(page);   // 기대 바뀜(⑬ 걸침 bee37ee6f · 띠 = 섹션 경계 ±4 화면px · 지디 261127 (가)) — 결함 가림 아님 · 설계로 바뀐 띠 기하를 따름: 옛 -5 → -2(띠 안쪽 반)
+  expect(await owner(page, s.x, s.bottom - 2), '전제: 놓는 점의 임자가 띠다').toBe('section-bottom-handle');
+  return { x: s.x, y: s.bottom - 2 };
 }
 async function startDrag(page) {
   const a = await R(page, '#tA');
