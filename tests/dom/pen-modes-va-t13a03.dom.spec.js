@@ -132,7 +132,9 @@ test('M8 펜 그리는 중 맨 V — 확정 + 펜 끔(선택 커서)', async ({ 
 test('M9 펜 그리는 중 Enter — 확정 + 펜 끔(선택 커서) · [지킴] 앵커 1 이면 안내 + 펜 그대로', async ({ page }) => {
   const { errs, sr } = await setup(page);
   await drawThree(page, sr);
+  await page.evaluate(() => { window.__toasts = []; const o = window.showToast; window.showToast = (m, ...a) => { window.__toasts.push(String(m)); return o?.(m, ...a); }; });
   await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.__toasts), '★17판 곁 — Enter 안내 = 하나 · «유지 중» 아님').toEqual(['🖊 패스 생성']);
   await expect.poll(() => st(page), '★Enter = 벡터 1 확정 + 펜 끔(옛 = 펜 켜진 채 «펜툴 유지 중»)').toEqual({ pen: false, edit: false, asset: false, vec: 1, penVec: 1 });
   await page.mouse.move(sr.left + sr.width * 0.5, sr.top + sr.height * 0.8);
   await page.keyboard.press('p');
