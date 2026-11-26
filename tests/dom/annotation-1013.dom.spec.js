@@ -141,7 +141,7 @@ test('AN5 우측 패널에 글 입력칸이 없다 — 글은 캔버스 더블�
   const id = await makeAnnotation(page);
   const lr = await selectByLabel(page, id);
   expect(await page.evaluate(() => ({ ta: document.querySelectorAll('#panel-right #annot-text, #panel-right .prop-section[data-sec] textarea').length,
-    hint: [...document.querySelectorAll('#panel-right .prop-hint')].some(h => h.textContent.includes('더블클릭')) })), '입력칸 0 · 안내 한 줄').toEqual({ ta: 0, hint: true });
+    hint: (document.querySelector('#panel-right [data-mode="text"]')?.title || '').includes('더블클릭') })), '입력칸 0 · 안내 = 텍스트 단추 툴팁').toEqual({ ta: 0, hint: true });   // ★기대 바뀜(표준 Content · std128 W8 ccf1df96a — 옛 prop-hint «더블클릭» → «텍스트» 단추 title · 탑 워커 261127)
   await page.mouse.dblclick(lr.cx, lr.cy);
   await expect.poll(() => page.evaluate((id) => { const l = document.querySelector(`[id="${id}"] .annot-label`); return l.getAttribute('contenteditable') === 'true' && document.activeElement === l; }, id),
     '더블클릭으로 라벨 편집에 들어갔다').toBe(true);
@@ -295,11 +295,12 @@ test('AN12(1017t1h4) 라벨 위치 절에 「한 번 더 누르면」 힌트가 
   await selectByLabel(page, id);
   const r = await page.evaluate(() => {
     const hints = [...document.querySelectorAll('#panel-right .prop-hint')];
-    return { total: hints.length, hasDbl: hints.some(h => h.textContent.includes('더블클릭')), hasOld: hints.some(h => h.textContent.includes('한 번 더 누르면')),
+    return { hasDbl: (document.querySelector('#panel-right [data-mode="text"]')?.title || '').includes('더블클릭'),   // ★기대 바뀜(표준 Content · std128 W8 ccf1df96a — 옛 prop-hint «더블클릭» → «텍스트» 단추 title · 탑 워커 261127)
+      hasOld: hints.some(h => h.textContent.includes('한 번 더 누르면')) || (document.querySelector('#panel-right [data-mode="text"]')?.title || '').includes('한 번 더 누르면'),
       /* ★1020t2c3 — 현빈 2026-10-20 「프롭힌트 없애주기」로 지운 ★회전 손잡이 힌트. */
       hasRot: hints.some(h => h.textContent.includes('손잡이를 끌어 돌립니다')) };
   });
-  expect(r.total >= 1 && r.hasDbl, '★전제: 패널이 떴다(다른 힌트가 살아있다 — 0건을 「없다」로 닫지 않는다)').toBe(true);
+  expect(r.hasDbl, '★전제: 패널이 떴다(더블클릭 안내 = 텍스트 단추 툴팁이 살아있다 — 0건을 「없다」로 닫지 않는다)').toBe(true);   // ★기대 바뀜(표준 Content · std128 W8 ccf1df96a — 옛 prop-hint «더블클릭» → «텍스트» 단추 title · 탑 워커 261127)
   expect(r.hasOld, '지운 문구는 없다').toBe(false);
   /* ★★1020t2c3 래칫 — ★이 힌트는 ★파티클 패널이 아니라 ★여기(주석/화살표 블럭 「고정점」 절, rotatable 분기)에 있었다.
      ★현빈 노트 제목은 「프롭힌트 없애주기 : 파티클 추가시」였지만 ★그 글자의 ★유일한 자리는 ★이 패널이다
