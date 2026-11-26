@@ -1,4 +1,5 @@
-/* std128-w2-b.dom.spec.js — 표준 128 W2 묶음 b: Quote · Coupon · Laurel 패널이 «표준 부품»을 쓰나 (탑 워커 261126)
+/* std128-w2-b.dom.spec.js — 표준 128 W2 묶음 b: Quote · Laurel 패널이 «표준 부품»을 쓰나 (탑 워커 261126)
+ *   ⛔Coupon 칸은 뺐다 — 현빈 결정(COUPON-PANEL-STD128-CELLS-01 · 쿠폰 작업 전부 중지 · c8723840b revert).
  *   셀마다 한 시험: 그 절에 손짠 슬라이더·prop-hint·손짠 색 줄이 없고, 옛 숫자 칸 id 가 표준 슬롯([data-slot="number"]) 안에 있다.
  *   + 바꾼 숫자 칸 무리마다 왕복 한 번(값 → 저장 키 · ⌘Z → 옛 값).
  *   ⛔저장 키·숫자 칸 id·범위 무변(그 셋이 이 시험의 고리다).
@@ -99,54 +100,6 @@ test.describe('quote', () => {
     expect(await ds(page, id, 'markSize')).toBe('80');
     await undo(page);
     await expect.poll(() => ds(page, id, 'markSize'), { message: '⌘Z 한 칸 = 옛 값' }).toBe(before);
-    expect(errs).toEqual([]);
-  });
-});
-
-test.describe('coupon', () => {
-  test('B-C1 Content — prop-hint 0 · 고른 칸 글자 크기 = 표준 숫자 슬롯(옛 id) · 슬라이더 0', async ({ page }) => {
-    const errs = await scene(page);
-    const id = await add(page, 'coupon-block', 'addCouponBlock');
-    await open(page, 'showCouponProperties', id);
-    expect(await hints(page), '닫힘 패널 prop-hint 0').toBe(0);
-    await open(page, 'showCouponProperties', id, 'num');
-    await expect(page.locator('#panel-right #cpn-slot-text')).toHaveCount(1);
-    expect(await hints(page), '칸 열림 패널 prop-hint 0').toBe(0);
-    const s = await secInfo(page, 'content');
-    expect(s.ranges).toBe(0);
-    expect(s.slotNums).toContain('cpn-slot-size-number');
-    expect(s.labels).toContain('글자 크기');
-    expect(s.labels).not.toContain('모델 크기');
-    expect(errs).toEqual([]);
-  });
-
-  test('B-C2 왕복 — 글자 크기 60 → dataset.slotNumSize · ⌘Z 옛 값', async ({ page }) => {
-    const errs = await scene(page);
-    const id = await add(page, 'coupon-block', 'addCouponBlock');
-    await open(page, 'showCouponProperties', id, 'num');
-    const before = await ds(page, id, 'slotNumSize');
-    expect(await put(page, '#cpn-slot-size-number', 60)).toBe(true);
-    expect(await ds(page, id, 'slotNumSize')).toBe('60');
-    await undo(page);
-    await expect.poll(() => ds(page, id, 'slotNumSize'), { message: '⌘Z 한 칸 = 옛 값' }).toBe(before);
-    expect(errs).toEqual([]);
-  });
-
-  test('B-C3 Fill — 스텁색이 표준 Fill 부품(슬롯 아래) 안', async ({ page }) => {
-    const errs = await scene(page);
-    const id = await add(page, 'coupon-block', 'addCouponBlock');
-    await open(page, 'showCouponProperties', id);
-    expect(await inFill(page, '#cpn-stub-color')).toBe(true);
-    expect(errs).toEqual([]);
-  });
-
-  test('B-C4 Size — 비율 줄 title 에 괄호 없음', async ({ page }) => {
-    const errs = await scene(page);
-    const id = await add(page, 'coupon-block', 'addCouponBlock');
-    await open(page, 'showCouponProperties', id);
-    const t = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec="size"] .prop-row[title]')].map((r) => r.title));
-    expect(t.length, '[전제] 비율 줄').toBeGreaterThan(0);
-    expect(t.filter((x) => /[()]/.test(x))).toEqual([]);
     expect(errs).toEqual([]);
   });
 });
