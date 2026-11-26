@@ -5605,7 +5605,10 @@ window.applyZoom = applyZoom;
 window.getPanOffset = () => ({ x: panOffsetX, y: panOffsetY });
 window.setPanOffset = (x, y) => { panOffsetX = x; panOffsetY = y; _applyScalerTransform(); scheduleNotchUpdate(); };
 window.toggleAllSections = toggleAllSections;
-window.switchToTab = switchToTab;
+{ const early = window.switchToTab?.pending;   // 240 — index.html 의 부트 전 자리표시가 기억한 누름
+  window.switchToTab = switchToTab;
+  // 모듈이 다 돈 뒤(inspector.js 가 뒤에 실릴 수 있다 — prop-section 이 editor.js 를 먼저 끌어온다)
+  if (early) document.addEventListener('DOMContentLoaded', () => switchToTab(early), { once: true }); }
 window.initFileTabToggle = initFileTabToggle;
 window.rgbToHex = rgbToHex;
 window.bindSectionDelete  = bindSectionDelete;
