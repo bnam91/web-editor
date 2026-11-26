@@ -294,5 +294,6 @@ test('P11 글자 든 라이브러리 svg(allowText) — 미리보기·적용에 
   judgeText(await textCheck(page, '#qaI'), errs, 'P11 적용');
   const ds = await page.evaluate(() => document.getElementById('qaI').dataset.iconSvg || '');
   expect(ds, '★P11 dataset.iconSvg 에 글자 · 독 0').toMatch(/<text[^>]*>HELLO<tspan dx="1">W<\/tspan>/);
-  expect(ds).not.toMatch(/\son[a-z]+\s*=|href|<script|<style|textPath|<img/i);
+  expect(ds.replace(/>[^<]*</g, '><'), '★P11 dataset 태그에 독 0(글자 노드 안 «onerror=» 는 이스케이프된 글자라 걷고 잰다)').not.toMatch(/\son[a-z]+\s*=|href|<script|<style|textPath|<img/i);
+  expect(ds, '★P11 글자 속 꺾쇠는 이스케이프').toContain('&lt;img src=x onerror=&quot;window.__pwnG=1&quot;&gt;');
 });
