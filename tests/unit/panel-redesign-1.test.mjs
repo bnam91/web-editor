@@ -289,7 +289,7 @@ test('R19 writeRotation — 순서 rotate → scale 고정 · 종류별 키 · 0
   const z = mk(''); F.writeRotation(z, 0);
   assert.equal(z.style.transform, '', '★아무 것도 없으면 transform 도 없다');
   const sites = [
-    ['js/asset-rotate.js', 5], ['js/props/prop-shape.js', 1], ['js/props/prop-text-wireup-position.js', 1], ['js/block-factory.js', 1],
+    ['js/asset-rotate.js', 5], ['js/props/prop-shape.js', 1], ['js/props/prop-text-wireup-position.js', 1], ['js/block-factory.js', 2],   // + convertAssetToRect(207행 · 에셋 회전 → 사각형 shapeRotation)
     ['js/section-drag.js', 1], ['js/sticker-select.js', 1], ['js/blocks/iconify-block.js', 2], ['js/blocks/modal-block.js', 1], ['js/props/prop-vector.js', 1], ['js/frame-geometry.js', 1],
   ];
   for (const [f, n] of sites) {

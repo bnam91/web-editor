@@ -68,6 +68,14 @@ function normCurvature(x) {
   if (!Number.isFinite(n)) return LINER_DEFAULTS.curvature;
   return Math.max(0, Math.min(100, n));
 }
+/* 181 t13F-05 — 원형 «원 크기»(같은 curvature 키)만 0~200: 0~100 = 옛 식(옛 저장본 그림 무변) · 200 = 최대 반지름 × 0.2(반지름 바닥 8px · 글 넘침은 글자 맞춤 루프가 줄임) */
+const LINER_CIRCLE_SIZE_MAX = 200;
+function normLinerCurvature(preset, x) {
+  if (preset !== 'circle') return normCurvature(x);
+  const n = Number(x);
+  return Number.isFinite(n) ? Math.max(0, Math.min(LINER_CIRCLE_SIZE_MAX, n)) : LINER_DEFAULTS.curvature;
+}
+const linerCircleScale = (c) => 1 - (normLinerCurvature('circle', c) / 100) * 0.40;   // 1.0(0) · 0.6(100) · 0.2(200)
 
 // 시작각(회전) 정규화 — 0~360 wrap. NaN은 0.
 function normStartAngle(x) {
@@ -224,7 +232,7 @@ function applyLiner(block, opts) {
 
   const prev = (() => { try { return JSON.parse(block.dataset.liner || '{}'); } catch (e) { return {}; } })();
   const cfg = { ...LINER_DEFAULTS, ...prev, ...(opts || {}) };
-  cfg.curvature     = normCurvature(cfg.curvature);          // m7: NaN → 기본값
+  cfg.curvature     = normLinerCurvature(cfg.preset, cfg.curvature);          // m7: NaN → 기본값
   cfg.letterSpacing = normLetterSpacing(cfg.letterSpacing);  // #1: 자간 정규화
   cfg.startAngle    = normStartAngle(cfg.startAngle);        // 시작각(회전) 정규화
   cfg.radius        = normRadius(cfg.radius);
@@ -325,7 +333,7 @@ function applyLiner(block, opts) {
     if (isCircle) {
       // M4c: circle 반지름/ascent/원 중심을 "현재(축소된) effFont" 기준으로 재계산.
       const ascent = effFont * 0.78;
-      const sizeScale = 1 - (normCurvature(cfg.curvature) / 100) * 0.40; // 1.0 ~ 0.60
+      const sizeScale = linerCircleScale(cfg.curvature); // 1.0 ~ 0.20 (181)
       const maxR = (W - 2 * P) / 2 - ascent;
       const r = Math.max(8, maxR * sizeScale);
       H = W;                       // 정사각형
@@ -581,7 +589,7 @@ function enhanceLinerPropPanel(block) {
       </div>
       <div class="prop-row">
         <span class="prop-label" id="lnr-curvature-label">${cfg.preset === 'circle' ? '원 크기' : '곡률'}</span>
-        <input type="range" class="prop-slider" id="lnr-curvature" min="0" max="100" value="${cfg.curvature}"${cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? ' disabled title="반지름을 넣으면 곡률 대신 반지름이 휨을 정합니다"' : ''}>
+        <input type="range" class="prop-slider" id="lnr-curvature" min="0" max="${cfg.preset === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100}" value="${cfg.curvature}"${cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? ' disabled title="반지름을 넣으면 곡률 대신 반지름이 휨을 정합니다"' : ''}>
         <span id="lnr-curvature-val">${cfg.curvature}</span>
       </div>
       <div class="prop-row">
@@ -613,6 +621,8 @@ function enhanceLinerPropPanel(block) {
   { const h = propPanel.querySelector('#lnr-radius-hint'); if (h) h._lnrBlock = block; }   // applyLiner 가 이 블럭일 때만 안내 수를 고친다
 
   const read = () => {
+    { const pv0 = propPanel.querySelector('#lnr-preset').value, cv0 = propPanel.querySelector('#lnr-curvature');   // 181 — max 를 먼저 고쳐 값이 잘린 뒤 읽는다
+      if (cv0) { cv0.max = String(pv0 === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100); const vv = propPanel.querySelector('#lnr-curvature-val'); if (vv) vv.textContent = cv0.value; } }
     const next = {
       preset:        propPanel.querySelector('#lnr-preset').value,
       curvature:     parseInt(propPanel.querySelector('#lnr-curvature').value),
@@ -724,3 +734,6 @@ window.LINER_DEFAULTS        = LINER_DEFAULTS;
 window.buildRadiusPathD      = buildRadiusPathD;
 window.linerAutoRadius       = linerAutoRadius;
 window.LINER_PRESETS         = LINER_PRESETS;
+window.LINER_CIRCLE_SIZE_MAX = LINER_CIRCLE_SIZE_MAX;
+window.normLinerCurvature    = normLinerCurvature;
+window.linerCircleScale      = linerCircleScale;

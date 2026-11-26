@@ -66,6 +66,8 @@ const COLOR_PICKER_STUB = `
   export const formatHex6 = (v) => String(v ?? '');
   export const alphaFromText = () => null;
   export const noticeAlphaText = () => {};
+  export const colorFieldHTML = () => '';   // 1642 ⑥ — 페이지 가이드 색칸 = 표준 colorField(이 스펙은 기하만 · 더블)
+  export const wireColorField = () => null;
 `;
 
 const STUBS = { '/js/globals.js': GLOBALS_STUB, '/js/canvas-contrast.js': CANVAS_CONTRAST_STUB, '/js/props/color-picker.js': COLOR_PICKER_STUB };

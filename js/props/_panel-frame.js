@@ -36,6 +36,7 @@ const _ownsLabels = (html) => String(html).includes('data-part="layout"');
 
 /** 절 목록 → 패널 HTML(순수 함수 — 유닛 시험이 이걸 본다). */
 export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) {   // panel = _section-spec SECTION_ORDER_EXCEPT 의 이름(없으면 전역 순서)
+  sections = sections.filter((s) => s && typeof s === 'object');   // 0.9.13 현빈QA ⑰ — `조건 ? panelSec(…) : ''` 의 빈 칸('' · null)은 절이 아니다(옛: String(undefined) 가 거름을 지나 «undefined» 절을 그림)
   const order = sectionOrderFor(panel);
   const seen = new Set();
   for (const s of sections) {

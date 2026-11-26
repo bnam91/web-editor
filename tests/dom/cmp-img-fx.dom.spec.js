@@ -322,12 +322,13 @@ test('K6 문(MCP/AI) — cols 교체 뒤 redact·adj 생존 · 범위 밖 클램
   const errs = await setup(page, { redact: 60, adj: ADJ_SAT });
   const r = await page.evaluate(() => {
     const b = document.getElementById(window.__bid);
+    const src1 = window.getComparisonCols(b.dataset)[1].rows[0].imgSrc;   // 0.9.13 96 — 그림 있는 칸에 imgSrc 없는 그림 칸 = 거절(그림 지움 막음) · 이 시험은 클램프·명부를 재니 그 칸 그림을 같이 보낸다
     const res = window.updateComparisonBlock(b.id, { cols: window.getComparisonCols(b.dataset) });
     const kept = window.getComparisonCols(b.dataset)[0].rows[0];
     const e = b.querySelector('.cmp-row[data-col-idx="0"][data-row-idx="0"]');
-    const res2 = window.updateComparisonBlock(b.id, { columnPatch: [{ index: 1, rows: [{ type: 'image', imgSrc: '', redact: 150, adj: { saturation: 5, bogus: 1 } }] }] });
+    const res2 = window.updateComparisonBlock(b.id, { columnPatch: [{ index: 1, rows: [{ type: 'image', imgSrc: src1, redact: 150, adj: { saturation: 5, bogus: 1 } }] }] });
     const clamped = window.getComparisonCols(b.dataset)[1].rows[0];
-    const res3 = window.updateComparisonBlock(b.id, { columnPatch: [{ index: 1, rows: [{ type: 'image', imgSrc: '', adj: 'abc' }] }] });
+    const res3 = window.updateComparisonBlock(b.id, { columnPatch: [{ index: 1, rows: [{ type: 'image', imgSrc: src1, adj: 'abc' }] }] });
     return { ok: res.ok, kept: [kept.redact, kept.adj], drawn: [e.getAttribute('data-redact'), e.getAttribute('data-adj-saturation')],
              ok2: res2.ok, clamped: [clamped.redact, clamped.adj], ok3: res3.ok, code3: res3.code };
   });

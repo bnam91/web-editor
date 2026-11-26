@@ -6524,7 +6524,10 @@ async function _invokeRendererHistoryTip() {
   if (!mainWindow || mainWindow.isDestroyed() || !mainWindow.webContents) throw new Error('renderer not ready');
   const js = `(() => { try {
       if (typeof window.getHistoryTip !== 'function') return { ok: false, code: 'API_MISSING', message: 'window.getHistoryTip not found' };
-      return window.getHistoryTip();
+      const t = window.getHistoryTip();
+      /* 갭 감수 범위 판정 재료(섹션 직속 자식) — 못 읽으면 빼고 보낸다(MCP 는 옛 길 = 페이지 전체 감수) */
+      try { if (t && typeof window.readSectionKidsSig === 'function') t.kids = window.readSectionKidsSig(); } catch (_) {}
+      return t;
     } catch (e) { return { ok: false, code: 'CALL_ERROR', message: e.message }; } })()`;
   return await mainWindow.webContents.executeJavaScript(js, true);
 }

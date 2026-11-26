@@ -1,0 +1,50 @@
+/* sec-band-screen-px-13.dom.spec.js — 0.9.13 현빈QA 16:42 ⑬ + 현빈 18:21 «히트 스트립은 4px이라서 너무 작았던건 아닐까?»
+ *   섹션 아래 띠(js/section-bottom-handle.js · css/section-bottom-handle.css) = height 10px «디자인 px» → 화면 = 10 × 배율(40% 에서 4px · 수지 실측 0~4px 만 섹션)
+ *   FigCraft: 손잡이·잡는 자리는 화면 좌표·화면 px(crates/ui-egui/src/canvas/overlays.rs to_screen · 반지름 고정) · 우리 선례 js/frame-grid.js HIT=8 «화면 px · 배율 무관» · 위 라벨 띠 .section-hitzone = 26px × --inv-zoom
+ *   ⇒ 아래 띠 = «화면 8px 고정»(8px × --inv-zoom) — 배율 40·100·200 어디서나 아래 안 2·5·7 화면px 진짜 마우스 누름 = 섹션 골라짐 · 8px 밖(11px) = 아래 블럭(갭) 골라짐(띠가 블럭을 너무 먹지 않음)
+ * 빨강 기대: b3d2c38d9 = 40% 의 5·7px 빨강(갭이 골라짐) · 200% 의 11px 빨강(옛 띠 20px 가 먹음). */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+
+for (const zoom of [40, 100, 200]) {
+  test(`B1 배율 ${zoom}% — 아래 안 2·5·7 화면px = 섹션 · 11px = 아래 갭`, async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1100 });
+    const errs = await bootApp(page);
+    await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+      for (let i = 0; i < 2; i++) { const s = await window.addSection(); s.id = 'bS' + i; } window.deselectAll(); });
+    await page.evaluate((z) => window.applyZoom(z), zoom);
+    await waitZoomSettled(page, zoom);
+    const pick = async (dIn) => {
+      await page.evaluate(() => { window.deselectAll(); document.getElementById('bS0').scrollIntoView({ block: 'center' }); });
+      await page.mouse.move(5, 1090);
+      const r = await page.evaluate(() => { const b = document.getElementById('bS0').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.bottom - b.height * 0 }; });
+      const y = r.y - dIn - 0.5;
+      await page.mouse.move(r.x, y); await page.mouse.click(r.x, y);
+      return page.evaluate(() => ({ sec: window.getSelectedSection?.()?.id || null, block: [...document.querySelectorAll('#canvas .selected')].filter((e) => !e.classList.contains('section-block')).map((e) => String(e.className).split(' ')[0])[0] || null }));
+    };
+    for (const d of [2, 5, 7]) {
+      const s = await pick(d);
+      expect(s, `★${zoom}% 아래 안 ${d}px = 섹션만(블럭 안 골라짐)`).toEqual({ sec: 'bS0', block: null });
+    }
+    const s11 = await pick(11);
+    expect(s11.block, `${zoom}% 아래 안 11px = 아래 블럭(띠 밖)`).not.toBe(null);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+/* B2 미카사 14판 D — «보이는 막대»는 옛 굵기(디자인 44×4) 그대로 · 화면 고정은 누르는 띠만 */
+for (const zoom of [40, 200]) {
+  test(`B2 배율 ${zoom}% — 보이는 막대 = 디자인 44×4(배율만큼) · 누르는 띠 = 화면 8`, async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1100 });
+    const errs = await bootApp(page);
+    await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const s = await window.addSection(); s.id = 'bS0'; window.deselectAll(); window.selectSection(s); });
+    await page.evaluate((z) => window.applyZoom(z), zoom);
+    await waitZoomSettled(page, zoom);
+    const g = await page.evaluate(() => { const h = document.querySelector('#bS0 > .section-bottom-handle'); const b = h.getBoundingClientRect(); const a = getComputedStyle(h, '::after'); const sec = document.getElementById('bS0'); const k = sec.getBoundingClientRect().width / sec.offsetWidth;
+      return { band: +b.height.toFixed(1), barW: parseFloat(a.width) * k, barH: parseFloat(a.height) * k, k }; });
+    expect(Math.abs(g.band - 8), `누르는 띠 화면 8 ${JSON.stringify(g)}`).toBeLessThanOrEqual(0.6);
+    expect(Math.abs(g.barH - 4 * g.k), `★보이는 막대 높이 = 디자인 4 × 배율 ${JSON.stringify(g)}`).toBeLessThanOrEqual(0.3);
+    expect(Math.abs(g.barW - 44 * g.k), `보이는 막대 폭 = 디자인 44 × 배율`).toBeLessThanOrEqual(0.5);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}

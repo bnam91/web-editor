@@ -514,6 +514,7 @@ async function _doInsert() {
   }
   closeIconifyModal();
   if (pick) pick({ name, svg: svgText, size, iconColor });
+  else if (window.ifgInsertIntoSelectedLine?.({ name, svg: svgText, size })) { /* 0.9.13 110행 — 인포그래픽 원 줄을 골라 뒀으면 그 원 안(grid-ifg-icon-pick.js) */ }
   else window.addIconifyBlock(name, svgText, size);
 }
 

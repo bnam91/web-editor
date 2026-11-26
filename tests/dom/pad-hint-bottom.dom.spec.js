@@ -300,7 +300,7 @@ test('B6 ★스와치를 넣어도 ⛔체크가 눌리지 않고 ⛔글자가 �
     if (!lab) return { found: false };
     const r = lab.closest('.prop-row');
     const grp = r.querySelector('.prop-radio-group, .ui-check');
-    const sw = r.querySelector('.prop-color-swatch');
+    const sw = r.querySelector('.prop-color-swatch') || (r.nextElementSibling?.classList.contains('prop-color-field') ? r.nextElementSibling.querySelector('.prop-color-swatch') : null);   // ★기대 바뀜(현빈 QA 1642 ⑥) — 스와치 = 체크 줄 바로 밑 표준 colorField 줄(색 코드 + 불투명도 · 체크 줄엔 안 든다)
     /* ★그룹의 «자연폭» — flex:1 을 잠깐 꺼서 내용이 요구하는 폭을 잰다. 바로 되돌린다.
        ⛔row.scrollWidth 로 재지 마라: flex:1 이 남는 폭을 흡수해 ★언제나 clientWidth 와 같다
          (2026-10-07 실측 — 그 자로는 아무것도 안 쟀다). */
@@ -346,8 +346,8 @@ test('B6 ★스와치를 넣어도 ⛔체크가 눌리지 않고 ⛔글자가 �
     const m = await row(t);
     expect(m.found, `★전제 — 「${t}」 로우를 못 찾았다`).toBe(true);
     expect(m.radios.length, `★전제 — 「${t}」 체크가 1개가 아니다`).toBe(1);
-    expect(m.swW, `★「${t}」 로우에 색 스와치가 없다(폭 0) — 현빈 ② 가 안 들어갔다`).toBe(24);
-    expect(m.swH, `★「${t}」 스와치가 세로로 눌렸다 — ${JSON.stringify(m.kids)}`).toBe(24);
+    expect(m.swW, `★「${t}」 로우에 색 스와치가 없다(폭 0) — 현빈 ② 가 안 들어갔다`).toBe(16);   // ★기대 바뀜(1642 ⑥) — 표준 colorField 스와치 16(.prop-color-field .prop-color-swatch) · 옛 줄 스와치 24
+    expect(m.swH, `★「${t}」 스와치가 세로로 눌렸다 — ${JSON.stringify(m.kids)}`).toBe(16);   // ★기대 바뀜(1642 ⑥)
 
     /* ★자 ㉠ — 그룹이 «자연폭» 밑으로 눌리지 않았다 = 라디오가 안 잘렸다 */
     expect(m.grpNow, `⛔「${t}」: 스와치 때문에 라디오 그룹이 자연폭(${m.grpNatural}) 밑으로 눌렸다`

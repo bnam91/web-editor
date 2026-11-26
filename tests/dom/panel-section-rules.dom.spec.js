@@ -44,7 +44,7 @@ test('R2 ⑵ 읽기 전용 글(.prop-value-text)만 있는 special·template 은
   const errs = await fixture(page, [
     secHtml('special', 'Checklist', '<div class="prop-row"><span class="prop-value-text">☑ 첫 항목 · ☐ 둘째 항목</span></div>'),
     secHtml('export', 'Export', '<div class="prop-row" style="display:none"><span class="prop-value-text">숨은 글</span></div>'),   // [음성] 보이는 내용 0
-    secHtml('template', 'Template', '<div class="prop-row"><span class="prop-value-text">QA-123 · 전문 보기</span></div>'),
+    secHtml('template', 'Templates', '<div class="prop-row"><span class="prop-value-text">QA-123 · 전문 보기</span></div>'),
   ]);
   const now = await verdicts(page);
   expect(now.filter((v) => v.startsWith('빈 머리 절')), '새 자: Checklist·Template 통과 · 숨은 글뿐인 Export 는 잡는다').toEqual([EMPTY('export')]);

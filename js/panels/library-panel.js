@@ -4,7 +4,7 @@
  */
 import { LIBRARY, LIBRARY_ROOT, ADMIN_LOCAL } from '../data/builtin-library.js';
 import { escHtml } from '../props/_helpers.js';
-import { sanitizeSvgString, SVG_MAX_LEN_CEIL } from '../util/sanitize-svg.js';
+import { sanitizeSvgString, svgDroppedNote, SVG_MAX_LEN_CEIL } from '../util/sanitize-svg.js';
 import { normalizeMonoSvg } from '../util/mono-svg.js';
 import { svgImportSize } from '../util/svg-import-size.js';
 import { posElOf, enterFloat, _applyOverlayPos } from '../overlay-float.js';   // 선택 없음 넣기 = 섹션 밖 SVG 드롭과 같은 오버레이(새 층 0)
@@ -45,7 +45,7 @@ function _floatAt(block, place, w, h) {
   const cl = (v, max) => Math.max(0, Math.min(Math.max(0, max), v));
   _applyOverlayPos(pe, cl((place.clientX - r.left) / z - w / 2, place.sec.offsetWidth - w), cl((place.clientY - r.top) / z - h / 2, place.sec.offsetHeight - h));
 }
-const _done = (it) => { if (_sess) _sess.n++; window.showToast?.(`넣었어요 · ${it.name}`); window.triggerAutoSave?.(); };
+const _done = (it, note = '') => { if (_sess) _sess.n++; window.showToast?.(`넣었어요 · ${it.name}${note}`); window.triggerAutoSave?.(); };
 
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', svg: 'image/svg+xml' };
 const FONT = 'font-family:Pretendard,-apple-system,sans-serif;';
@@ -113,7 +113,7 @@ const _localRead = (it) => Promise.resolve(window.electronAPI?.adminLibraryRead?
 /** 로컬 SVG → 거름(우회 0) → 단색이면 currentColor. 실패 = null. */
 async function _localSvg(it) {
   const r = await _localRead(it);
-  const clean = r && r.ok && r.svg ? sanitizeSvgString(r.svg, { maxLen: SVG_MAX_LEN_CEIL }) : '';
+  const clean = r && r.ok && r.svg ? sanitizeSvgString(r.svg, { maxLen: SVG_MAX_LEN_CEIL, allowText: true }) : '';
   return clean ? normalizeMonoSvg(clean) : null;
 }
 
@@ -164,17 +164,19 @@ function _insertRawSvg(it, dataUrl) {
 async function _insertLocalSvg(col, it) {
   const m = await _localSvg(it);
   if (!m) { window.showToast?.('❌ SVG 를 읽을 수 없어요(안전하지 않거나 그림이 아님)'); return; }
-  _insertSvgVector(col, it, m);
+  /* 썸네일은 글자(allowText)지만 벡터 블럭은 기본 세척으로 그린다(vector-block.js _cleanVectorSvg) ⇒ 빠질 것을 넣을 때 말한다(144 · 261126 · 벡터 넓힘 = 현빈 결정 거리) */
+  const dropped = []; sanitizeSvgString(m.svg, { maxLen: SVG_MAX_LEN_CEIL, dropped });
+  _insertSvgVector(col, it, m, svgDroppedNote(dropped));
 }
 /** 거른 SVG(m = normalizeMonoSvg 결과)를 벡터 블럭으로 — 관리자 로컬 SVG · 내장 단색 SVG(두들·화살표) 공용 한 벌. 단색이면 libMono(색 칸이 stroke·fill 을 바꾼다). */
-function _insertSvgVector(col, it, m) {
+function _insertSvgVector(col, it, m, note = '') {
   const t = _target();
   if (!t) return;
   const { w: sw, h: sh } = svgImportSize(m.svg);
   const w = Math.round(Math.min(_innerWidth(t.sec), col.w || sw));
   const opts = { color: m.color || '#000000', w, h: Math.max(1, Math.round((w * sh) / sw)), label: it.name, libMono: !!m.color };
   const b = t.place ? window.addVectorFromSvgText?.(m.svg, it.name, t.place, opts) : window.addVectorBlock?.(m.svg, opts);
-  if (b) _done(it);
+  if (b) _done(it, note);
 }
 
 /** 그림(data URL) 하나를 에셋 블럭으로 — 폭 = 원하는 폭(없으면 원본) ∧ 섹션 안쪽 폭. 내장 라이브러리·무료 이미지(t13A-06) 공용 한 벌.

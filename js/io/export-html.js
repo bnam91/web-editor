@@ -175,6 +175,7 @@ async function exportHTMLFile() {
   // #16: 참고이미지 연결(data-ref-links)은 ScratchPadDB 참조 «기획 메타» — export엔 그 DB가 없어 死참조.
   //   배송본에서 제거(저장 경로 serializeCleanRoot에선 유지 → 로드 복원 가능).
   clone.querySelectorAll('[data-ref-links]').forEach(el => el.removeAttribute('data-ref-links'));
+  clone.querySelectorAll('[data-overlay-return-parent], [data-overlay-return-after], [data-overlay-return-row], [data-overlay-return-seq]').forEach(el => ['data-overlay-return-parent', 'data-overlay-return-after', 'data-overlay-return-row', 'data-overlay-return-seq'].forEach(a => el.removeAttribute(a)));   // 225행 — IAL 끌 때 돌아갈 자리 = 편집기 몫 · 배송본엔 死참조
   clone.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
   clone.querySelectorAll('.cell-selected').forEach(el => el.classList.remove('cell-selected')); // #5-b 테이블 셀 선택 마킹 (UI 상태 — export 유출 방지). rowspan/colspan은 HTML 속성이라 그대로 보존.
   clone.querySelectorAll('.dragging').forEach(el => el.classList.remove('dragging'));
@@ -283,6 +284,10 @@ body{background:${bg};font-family:'Noto Sans KR',sans-serif;}
 .label-group-block{width:100%;display:flex;flex-wrap:wrap;gap:10px;padding:16px;}
 .label-item{display:inline-flex;align-items:center;padding:8px 20px;border-radius:40px;font-size:24px;background:var(--preset-label-bg,#e8e8e8);color:var(--preset-label-color,#333333);}
 .label-item-delete-btn,.label-group-add-btn,.grd-add-btn{display:none!important;}
+/* 0.9.13 275 — 비교 블럭 빈 제목·빈 행 «입력하세요» 안내는 CSS(:empty::before)라 앱 CSS 를 실으면 배송본에도 그려졌다(PNG 는 안 그림). 데이터는 원래 빈 글 — 그림만 끈다. */
+#canvas .comparison-block .cmp-row:not(.cmp-img):empty::before,#canvas .comparison-block .cmp-hd:empty::before{content:none!important;}
+/* 0.9.13 287 — 그리드 칸 빈 줄·line-host 빈 줄(비교 칸 줄·말풍선·챗) «입력하세요» 안내도 같은 꼴로 샜다 · 줄 높이는 PNG 클론과 같게 ZWSP 로 남긴다(editor-blocks.css 의 .ln-row 빈 줄 ZWSP 규칙과 같은 꼴) */
+#canvas .grd-line:empty::before{content:'\\200b'!important;}
 /* table */
 .table-block{width:100%;overflow:hidden;}
 .tb-table{width:100%;border-collapse:collapse;font-size:28px;}
