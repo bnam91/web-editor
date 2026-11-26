@@ -849,7 +849,9 @@ export function bindFloatMoveDrag(posEl) {
         if (ev.clientX < fr.left || ev.clientX > fr.right || ev.clientY < fr.top || ev.clientY > fr.bottom) {
           const sr = sec.getBoundingClientRect(), pr = posEl.getBoundingClientRect();
           const dx = (pr.left - sr.left) / zoom - (parseFloat(posEl.style.left) || 0), dy = (pr.top - sr.top) / zoom - (parseFloat(posEl.style.top) || 0);   // 회전과 무관하게 «지금 보이는 자리»를 섹션 기준으로(옮기기 전 rect 차)
-          const nx = (parseFloat(posEl.style.left) || 0) + dx, ny = (parseFloat(posEl.style.top) || 0) + dy;
+          /* ★300행(IAL-GROUP-DROP-OUT-FRAME-Y22-01 · 미카사 14판) — 새 자리 = «커서가 가리키는 날 자리»(누른 점 오프셋 그대로). 옛 판은 «보이는 자리»(프레임 탄성에 뒤처진 값)를 이어받아
+             그 뒤처짐(줌 100 ≈ 22px)이 놓을 때까지 굳었다. FigCraft crates/engine/src/canvas/tools/drag.rs:211 d = 커서 − 누른 점(부모 상자에 묶는 자 없음). */
+          const nx = startLeft + (ev.clientX - startClientX) / zoom + dx, ny = startTop + (ev.clientY - startClientY) / zoom + dy;
           sec.appendChild(posEl); box = sec; inFrame = false;
           _applyOverlayPos(posEl, nx, ny);
           [startLeft, startTop] = freeSpace ? [nx, ny] : _toRawStart(nx, ny); startClientX = ev.clientX; startClientY = ev.clientY;
