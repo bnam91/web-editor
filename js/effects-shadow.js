@@ -133,10 +133,14 @@ function _writeRows(ds, rows) {
   FX_SHADOW_KEYS.forEach(k => { delete ds[k]; });
   ds.fxShadows = JSON.stringify(rows.map(r => ({ type: r.type, on: r.on, x: r.x, y: r.y, blur: r.blur, spread: r.spread, color: r.color, op: r.op })));
 }
-/** 사람이 고친 값 — 옛 범위·정수로 죈다(옛 setFxShadow 와 같은 규칙 · spread 는 위 임시 범위). */
+/* t13B-05 W1 — 줄(배열) 편집의 사람 값 범위 = 현빈 261119 R4(미카사 피그마 실측): X·Y·Spread −30000~30000 · Blur 0~250 · 소수 허용(소수 3자리).
+   옛 6키 길(setFxShadow · fxShadowOf)은 옛 범위 FX_SHADOW_RANGES 그대로 — 옛 문서·옛 API 바이트 무변. 범위 밖·소수 값은 배열 꼴로만 저장된다(fxShadowsFlatAble). */
+export const FX_SHADOWS_RANGES = { x: [-30000, 30000], y: [-30000, 30000], blur: [0, 250], spread: [-30000, 30000], op: [0, 100] };
+const _numIn = (raw, [lo, hi], d) => { const n = _num(raw, NaN); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+/** 사람이 고친 값 — R4 범위로 죈다(소수 허용). */
 function _clampPatch(p = {}) {
-  const R = FX_SHADOW_RANGES, D = FX_SHADOW_DEFAULTS, o = {};
-  for (const k of ['x', 'y', 'blur', 'spread', 'op']) if (p[k] !== undefined) o[k] = _int(p[k], R[k], k === 'spread' ? 0 : D[k]);
+  const R = FX_SHADOWS_RANGES, D = FX_SHADOW_DEFAULTS, o = {};
+  for (const k of ['x', 'y', 'blur', 'spread', 'op']) if (p[k] !== undefined) o[k] = _numIn(p[k], R[k], k === 'spread' ? 0 : D[k]);
   if (p.color !== undefined) o.color = _hex6(p.color);
   if (p.type !== undefined) o.type = p.type === 'inner' ? 'inner' : 'drop';
   if (p.on !== undefined) o.on = !!p.on;
@@ -393,7 +397,85 @@ export function setFxShadow(el, patch = {}, { history = true } = {}) {
 }
 
 /* ═══ 카드 — 반사 카드와 ★같은 꼴(.prop-cell-card · 눈 · ✕ · 접기) ═══════════ */
+/* ═══ t13B-05 W1 — 여러 줄 카드(도형·프레임·에셋) ═══════════════════════════════
+   꼴 = FigCraft Effects(crates/ui-egui/src/panels/right/effects.rs:11-112 · :141-202): ＋ 로 줄 더하기(기본 Drop) · 줄마다 종류(Drop/Inner)·눈·− ·
+   설정 X·Y / Blur·Spread / 색+불투명도. 숫자 칸만(범위가 ±30000 이라 슬라이더는 뜻이 없다 — FigCraft 도 숫자 칸).
+   카드 머리(눈·✕)는 옛 뜻 그대로 = 효과 «전체»(눈 = 전부 켬/끔 · ✕ = 줄 전부 지움 = 켜기 전 바이트).
+   id: 첫 줄 = 옛 id 그대로(`${P}-fxsh-x-num` · `-fxsh-color` …) · 둘째 줄부터 `${P}-fxsh-r<i>-…`.
+   종류·Spread 칸은 inner·spread 를 그릴 수 있는 블럭만(_innerOk · 에셋은 W3 R2 에서 연다). */
+const _rowId = (P, i, k) => (i ? `${P}-fxsh-r${i}-${k}` : `${P}-fxsh-${k}`);
+function _rowsCardHtml(el, P) {
+  const rows = fxShadowsOf(el);
+  const open = fxIsCardOpen(el, 'shadow');
+  const allOff = rows.length > 0 && rows.every(r => !r.on);
+  const eye = (window.EYE_ICONS || {})[allOff ? 'hidden' : 'shown'] || '';
+  const R = FX_SHADOWS_RANGES, inn = _innerOk(el);
+  const num = (P_, i, key, lbl, val) => `<span class="prop-label">${lbl}</span><input type="number" class="prop-number" id="${_rowId(P_, i, key + '-num')}" min="${R[key][0]}" max="${R[key][1]}" step="any" value="${val}">`;
+  const rowHtml = (r, i) => {
+    const hex = (window.formatHex6 ? window.formatHex6(r.color) : r.color.replace('#', '').toUpperCase());
+    const reye = (window.EYE_ICONS || {})[r.on ? 'shown' : 'hidden'] || '';
+    return `
+          <div class="fxsh-row" data-fxsh-row="${i}">
+            <div class="prop-row">
+              ${inn ? `<select class="prop-select" id="${_rowId(P, i, 'type')}" aria-label="그림자 종류"><option value="drop"${r.type === 'drop' ? ' selected' : ''}>Drop shadow</option><option value="inner"${r.type === 'inner' ? ' selected' : ''}>Inner shadow</option></select>`
+                : `<span class="fxsh-type-fixed" style="flex:1">Drop shadow</span>`}
+              <button class="prop-icon-btn" id="${_rowId(P, i, 'row-eye')}" title="${r.on ? '이 그림자 끄기' : '이 그림자 켜기'}" aria-pressed="${r.on}">${reye}</button>
+              <button class="prop-icon-btn" id="${_rowId(P, i, 'row-del')}" title="이 그림자 지우기" aria-label="이 그림자 지우기">−</button>
+            </div>
+            <div class="prop-row">${num(P, i, 'x', 'X', r.x)}${num(P, i, 'y', 'Y', r.y)}</div>
+            <div class="prop-row">${num(P, i, 'blur', 'Blur', r.blur)}${inn ? num(P, i, 'spread', 'Spread', r.spread) : ''}</div>
+            <div class="prop-row">${num(P, i, 'op', '불투명도', r.op)}</div>
+            <div class="prop-color-row">
+              <span class="prop-label">색상</span>
+              <div class="prop-color-field">
+                <div class="prop-color-swatch" style="background:${r.color}">
+                  <input type="color" id="${_rowId(P, i, 'color')}" value="${r.color}">
+                </div>
+                <input type="text" class="prop-color-hex" id="${_rowId(P, i, 'color-hex')}" value="${hex}" maxlength="7" aria-label="Shadow color">
+              </div>
+            </div>
+          </div>`;
+  };
+  return `
+      <div class="prop-cell-card${open ? ' expanded' : ''}" id="${P}-fxsh-card" data-fx-type="shadow">
+        <div class="prop-cell-card-header" id="${P}-fxsh-head">
+          <button class="prop-icon-btn" id="${P}-fxsh-eye" title="${allOff ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${!allOff}">${eye}</button>
+          <span class="prop-cell-card-title" style="flex:1;${allOff ? 'text-decoration:line-through;opacity:.6;' : ''}">그림자</span>
+          <button class="prop-icon-btn" id="${P}-fxsh-add" title="그림자 더하기" aria-label="그림자 더하기">＋</button>
+          <button class="prop-icon-btn" id="${P}-fxsh-del" title="효과 삭제" aria-label="효과 삭제">×</button>
+        </div>
+        <div class="prop-cell-card-body" id="${P}-fxsh-body"${open ? '' : ' hidden'}>${rows.map(rowHtml).join('')}
+        </div>
+      </div>`;
+}
+function _wireRowsCard(el, P, again) {
+  const $ = (id) => document.getElementById(id);
+  $(`${P}-fxsh-del`)?.addEventListener('click', (e) => { e.stopPropagation(); setFxShadows(el, []); window.pushHistory?.('효과 끔'); again(); });
+  $(`${P}-fxsh-add`)?.addEventListener('click', (e) => { e.stopPropagation(); addFxShadowRow(el); fxSetCardOpen(el, 'shadow', true); again(); });
+  $(`${P}-fxsh-eye`)?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rows = fxShadowsOf(el), on = rows.every(r => !r.on);
+    setFxShadows(el, rows.map(r => ({ ...r, on })));
+    again();
+  });
+  $(`${P}-fxsh-head`)?.addEventListener('click', () => { const b = $(`${P}-fxsh-body`); if (!b) return; const open = b.hidden; b.hidden = !open; fxSetCardOpen(el, 'shadow', open); $(`${P}-fxsh-card`)?.classList.toggle('expanded', open); });
+  fxShadowsOf(el).forEach((_, i) => {
+    const q = (k) => $(_rowId(P, i, k));
+    q('type')?.addEventListener('change', (e) => { setFxShadowRow(el, i, { type: e.target.value }); again(); });
+    q('row-eye')?.addEventListener('click', (e) => { e.stopPropagation(); setFxShadowRow(el, i, { on: !fxShadowsOf(el)[i]?.on }); again(); });
+    q('row-del')?.addEventListener('click', (e) => { e.stopPropagation(); removeFxShadowRow(el, i); again(); });
+    for (const key of ['x', 'y', 'blur', 'spread', 'op']) {
+      const n = q(`${key}-num`);
+      n?.addEventListener('change', () => { setFxShadowRow(el, i, { [key]: n.value }); const v = fxShadowsOf(el)[i]?.[key]; if (v !== undefined) n.value = v; });
+    }
+    const col = q('color'), hex = q('color-hex');
+    col?.addEventListener('change', () => { setFxShadowRow(el, i, { color: col.value }); again(); });
+    hex?.addEventListener('change', () => { setFxShadowRow(el, i, { color: hex.value }); again(); });
+  });
+}
+
 function _shadowCardHtml(el, P) {
+  if (_multiEl(el)) return _rowsCardHtml(el, P);
   const fx = fxShadowOf(el);
   const open = fxIsCardOpen(el, 'shadow');
   const eye = (window.EYE_ICONS || {})[fx.state === 'off' ? 'hidden' : 'shown'] || '';
@@ -427,6 +509,7 @@ function _shadowCardHtml(el, P) {
 }
 
 function _wireShadowCard(el, P, again) {
+  if (_multiEl(el)) { _wireRowsCard(el, P, again); return; }
   const $ = (id) => document.getElementById(`${P}-${id}`);
   $('fxsh-del')?.addEventListener('click', (e) => { e.stopPropagation(); setFxShadow(el, { state: 'none' }); window.pushHistory?.('효과 끔'); again(); });
   $('fxsh-eye')?.addEventListener('click', (e) => { e.stopPropagation(); const cur = fxShadowOf(el).state; setFxShadow(el, { state: cur === 'off' ? 'on' : 'off' }); again(); });
@@ -503,7 +586,7 @@ registerFxType({
   /* ★t4-01 — 텍스트(글자칸이 있는)도 — 옛 텍스트 그림자로 잇는다(위 텍스트 갈래). */
   supports: (el) => !!(el && el.classList && ((el.classList.contains('text-block') && _txtContent(el)) || el.classList.contains('shape-block') || el.classList.contains('asset-block') || el.classList.contains('frame-block') || el.classList.contains('grd-img-circle')
     || (el.classList.contains('grid-block') && el.dataset.blockBgOn === '1'))),
-  has:  (el) => (_isText(el) ? _txtHas(el) : fxShadowOf(el).state !== 'none'),
+  has:  (el) => (_isText(el) ? _txtHas(el) : _multiEl(el) ? fxShadowsOf(el).length > 0 : fxShadowOf(el).state !== 'none'),
   add:  (el) => (_isText(el) ? _txtAdd(el) : setFxShadow(el, { state: 'on' })),
   card: (el, P) => (_isText(el) ? _txtCardHtml(el, P) : _shadowCardHtml(el, P)),
   wire: (el, P, again) => (_isText(el) ? _txtWire(el, P, again) : _wireShadowCard(el, P, again)),
@@ -517,6 +600,6 @@ registerFxType({
 });
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { fxShadowOf, applyFxShadow, setFxShadow, fxShadowFilterOf, fxShadowBoxOf, FX_SHADOW_KEYS, FX_SHADOW_DEFAULTS, FX_SHADOW_RANGES,
+  Object.assign(window, { fxShadowOf, applyFxShadow, setFxShadow, fxShadowFilterOf, fxShadowBoxOf, FX_SHADOW_KEYS, FX_SHADOW_DEFAULTS, FX_SHADOW_RANGES, FX_SHADOWS_RANGES,
     fxShadowsOf, setFxShadows, setFxShadowRow, addFxShadowRow, removeFxShadowRow });
 }
