@@ -101,3 +101,23 @@ test('K1 decodeFigmaInWorker — 시간 넘음 끊기 · 답 · 못 읽음', asy
   assert.match(src, /decodeFigmaClipboard/);
   assert.match(src, /figmaClipToFrames/);
 });
+
+/* ── 넷째 리뷰 그럴듯(지디 261127 · 수렴 뒤 작은 셋) ── */
+test('P1 블럭 예산은 붙여넣기 전체 공용 — 50 프레임 × 2000 사각 → 블럭 ≤ BLOCK_MAX · blocksDropped', () => {
+  const frames = Array.from({ length: 50 }, (_, i) => frame(i + 1));
+  const rects = frames.flatMap((f, i) => Array.from({ length: 2000 }, (_, k) => rect(i * 2000 + k, f.guid)));
+  const t = Date.now();
+  const r = M.figmaClipToFrames({ nodeChanges: [page, ...frames, ...rects] });
+  assert.ok(Date.now() - t < 2000, `${Date.now() - t}ms`);
+  assert.ok(M.BLOCK_MAX === 5000);
+  const total = r.frames.reduce((s, f) => s + f.children.length, 0);
+  assert.equal(total, M.BLOCK_MAX);
+  assert.equal(r.blocksDropped, 50 * 2000 - M.BLOCK_MAX);
+});
+
+test('P3 hasFigmaBlock — (figma) 뒤 base64 가 «fig-kiwi»(ZmlnLWtpd2) 로 시작할 때만', () => {
+  assert.equal(M.hasFigmaBlock('<p>(figma)hello(/figma)</p>'), false, '글자만');
+  assert.equal(M.hasFigmaBlock('<!--(figma)Zm9vYmFy(/figma)-->'), false, 'base64 지만 fig-kiwi 아님');
+  assert.equal(M.hasFigmaBlock('<!--(figma)\n  ZmlnLWtpd2kAAAAA(/figma)-->'), true, '공백 건너 fig-kiwi');
+  assert.equal(M.hasFigmaBlock(fs.readFileSync(path.join(ROOT, 'tests/unit/fixtures/figma-paste/clip-1-text.html'), 'utf8')), true, '실측');
+});

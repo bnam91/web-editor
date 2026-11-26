@@ -12,7 +12,8 @@
  *   FP7 ⌘Z 한 번 = 붙이기 전 섹션 수
  *   FP8 [지킴] importFigmaFrames(frames) 자리 인자 없음 = 옛 동작(고른 섹션 있어도 끝)
  *   FP9 [음성·보안 ④] text/html 에 «(figma)» 글자만(꼴 아님) → 사건 안 잡음 · 섹션 수 그대로
- *   FP10 [보안 ④ · 셋째 리뷰로 바뀜] (figma)…(/figma) 꼴이나 해독 실패(쓰레기 base64) → 꼴만 보고 잡음(해독은 Worker) · «못 읽었어요» 알림 · 섹션 수 그대로(붙여넣기 0)
+ *   FP10 [보안 ④ · 셋째·넷째 리뷰] (figma) 꼴 + base64 가 fig-kiwi(ZmlnLWtpd2) 로 시작 + 깨짐 → 잡고 «못 읽었어요» 알림만(붙여넣기 0) · fig-kiwi 아닌 base64 → 안 잡음
+ *   FP12 [넷째 리뷰 P2] 한 틱에 ⌘V 다섯 → 다섯 다 삼키고 Worker 하나 · 새 섹션 하나
  *   FP11 [보안 셋째 ①] 선택에 같은 FRAME 15만 번(실측 clip-4 를 다시 짠 공격 클립보드) → 중복 제거로 새 섹션 하나 · 저장본 섹션도 ≤ 51(«앞 50개» 상한·알림은 단위 F2)
  * 양성대조(실측은 커밋 메시지): 처리기 갈래 삭제 → FP1~FP4·FP7 빨강 · 음성칸 초록.
  * ⛔고정 대기 0(expect.poll · 조건 대기).
@@ -133,12 +134,30 @@ test('FP9 [음성] «(figma)» 글자만 → 안 잡음', async ({ page }) => {
   expect((await secIds(page)).length).toBe(3);
 });
 
-test('FP10 꼴은 맞고 해독 실패 → 잡고 알림만 · 붙여넣기 0', async ({ page }) => {
+test('FP10 (figma) 꼴 + fig-kiwi 머리 + 깨짐 → 잡고 알림만 · 붙여넣기 0 · [음성] fig-kiwi 아닌 base64 는 안 잡음', async ({ page }) => {
   await scene(page);
   await deselect(page);
-  expect(await paste(page, { html: '<span data-buffer="<!--(figma)Zm9vYmFyYmF6(/figma)-->"></span>', text: '' })).toBe(true);
+  expect(await paste(page, { html: '<span data-buffer="<!--(figma)Zm9vYmFyYmF6(/figma)-->"></span>', text: '' }), 'fig-kiwi 아님 = 지금 붙여넣기 그대로(넷째 리뷰 P3)').toBe(false);
+  expect(await paste(page, { html: '<span data-buffer="<!--(figma)ZmlnLWtpd2kAAAAAAAAAAA==(/figma)-->"></span>', text: '' })).toBe(true);
   await expect.poll(() => page.evaluate(() => window.__t.join(' | '))).toContain('못 읽었어요');
   expect((await secIds(page)).length).toBe(3);
+});
+
+test('FP12 ⌘V 연타(한 틱에 다섯) → Worker 하나 · 새 섹션 하나(넷째 리뷰 P2)', async ({ page }) => {
+  await scene(page, 1);
+  await deselect(page);
+  await page.evaluate(() => { const W = window.Worker; window.__wk = 0; window.Worker = class extends W { constructor(...a) { super(...a); window.__wk++; } }; });
+  const h = clip('clip-4-frame');
+  const prevented = await page.evaluate((h) => Array.from({ length: 5 }, () => {
+    const dt = new DataTransfer(); dt.setData('text/html', h); dt.setData('text/plain', '');
+    const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+    document.dispatchEvent(ev); return ev.defaultPrevented;
+  }), h);
+  expect(prevented, '다섯 다 삼킴(지금 붙여넣기로 새지 않음)').toEqual([true, true, true, true, true]);
+  await expect.poll(() => secIds(page).then((a) => a.length)).toBe(2);
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+  expect((await secIds(page)).length).toBe(2);
+  expect(await page.evaluate(() => window.__wk)).toBe(1);
 });
 
 /* 공격 클립보드: 실측 clip-4 의 스키마로 메시지를 다시 짠다(선택 = 같은 FRAME guid 15만 번) — 시험 쪽(node)에서만 kiwi compileSchema */
