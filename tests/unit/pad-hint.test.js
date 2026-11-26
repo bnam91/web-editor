@@ -508,14 +508,15 @@ test('T13 ★색 피커 둘이 Grid 절 «안»에 각자 자기 로우에 있�
   assert.ok(grid.length > 200 && grid.length < 6000, `Grid 절을 ${grid.length}자로 떴다`);
   assert.match(grid, /id: 'page-grid-on'/, 'Grid 절 안에 그리드 체크가 없다 — 엉뚱한 덩이를 떴다');   // ★기대 바뀜(현빈 261123 «온/오프 = 고디터 커스텀 체크 하나» — 옛 «켬/끔 라디오 쌍»(현빈 2026-09-09 «라디오버튼으로») 결정 대체)
 
-  assert.match(grid, /type="color"[^>]*id="page-grid-color"/,
-    '★그리드 가이드 색 피커가 Grid 절 안에 없다 (현빈 ②「그리드 가이드 켬 라디오 같은 로우에」)');
-  assert.match(grid, /type="color"[^>]*id="page-pad-hint-color"/,
-    '★패딩 비주얼 색 피커가 Grid 절 안에 없다 (현빈 ②「패딩비쥬얼 로우에도」)');
+  /* ★기대 바뀜(현빈 QA 1642 ⑥ «색 코드 + 불투명도» — 피커 = 표준 colorFieldHTML(idPrefix → id `${p}-color` 그대로) · 체크 줄 바로 밑 줄) */
+  assert.match(grid, /colorFieldHTML\(\{ idPrefix: 'page-grid',/,
+    '★그리드 가이드 색 칸(colorField)이 Grid 절 안에 없다 (현빈 ② · 1642 ⑥)');
+  assert.match(grid, /colorFieldHTML\(\{ idPrefix: 'page-pad-hint',/,
+    '★패딩 비주얼 색 칸(colorField)이 Grid 절 안에 없다 (현빈 ② · 1642 ⑥)');
 
   /* ★각 피커가 «자기 로우» 안에 있나 — 한 로우에 둘이 몰리면 폭이 넘친다(211px 실측). */
   for (const [pickId, radioId] of [['page-grid-color', 'page-grid-on'], ['page-pad-hint-color', 'page-pad-hint-on']]) {
-    const pi = grid.indexOf('id="' + pickId + '"');
+    const pi = grid.indexOf("idPrefix: '" + pickId.replace(/-color$/, '') + "'");   // ★기대 바뀜(1642 ⑥) — colorField 접두
     const ri = grid.indexOf("id: '" + radioId + "'");   // check 부품(checkHTML) 꼴
     assert.ok(pi > ri && pi > 0 && ri > 0, `★${pickId} 가 ${radioId} 보다 앞에 있다 — 로우 짝이 어긋났다`);
     /* 그 사이에 «다음 로우의 시작»이 끼면 다른 로우에 붙은 것이다. */
@@ -526,13 +527,13 @@ test('T13 ★색 피커 둘이 Grid 절 «안»에 각자 자기 로우에 있�
 
   /* ★키 넷이 모두 다르다 — 한 키에 섞으면 토글 한 번이 색을 지운다(그 까닭이 코드 주석에 있다). */
   const keys = {};
-  for (const name of ['PAD_HINT_KEY', 'GRID_KEY', 'PAD_HINT_COLOR_KEY', 'GRID_COLOR_KEY']) {
+  for (const name of ['PAD_HINT_KEY', 'GRID_KEY', 'PAD_HINT_COLOR_KEY', 'GRID_COLOR_KEY', 'PAD_HINT_ALPHA_KEY', 'GRID_ALPHA_KEY']) {   // 1642 ⑥ 불투명도 키 둘(따로)
     const m = src.match(new RegExp('const ' + name + "\\s*=\\s*'([^']+)'"));
     assert.ok(m, `★${name} 를 못 찾았다`);
     keys[name] = m[1];
   }
   const vals = Object.values(keys);
-  assert.strictEqual(new Set(vals).size, 4,
+  assert.strictEqual(new Set(vals).size, 6,
     `★저장 키가 겹친다: ${JSON.stringify(keys)} — 한쪽 저장이 다른 쪽을 지운다`);
 
   /* ★칠하는 식은 «한 곳»에서만 온다 — 패널 열 때와 피커 만질 때가 갈리면 색이 두 벌이 된다. */

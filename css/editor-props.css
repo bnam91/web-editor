@@ -872,6 +872,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
    ⇒ 직접입력 칸을 «다른 줄의 숫자칸과 같은 세로줄»(행 오른쪽 끝)로 민다. 프리셋과 사이가 벌어져
      [6][12] 는 한 덩어리, 입력칸은 「내가 치는 값」으로 갈린다. 새 색·새 클래스 0건 — 자리만 옮긴다. */
 .prop-row > .prop-type-group + .prop-number { margin-left: auto; }
+#page-grid-opts > .prop-type-group + .prop-number { margin-left: 0; }   /* 현빈 QA 1642 ⑦ «6·12·12 간격 다름» — 칼럼·거터 두 묶음이 한 줄이라 끝 칼럼 밀기를 끈다(사이 간격 = 줄 gap 하나 · 남는 폭은 줄 끝) */
 .prop-btn-sm {
   height: 24px; padding: 0 8px;
   background: var(--ui-bg-app); border: 1px solid var(--ui-border-strong);
