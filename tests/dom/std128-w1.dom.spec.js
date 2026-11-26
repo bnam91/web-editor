@@ -110,3 +110,18 @@ test('C9 Mockup kind·content — 라벨 자리 = 이름(기기·섹션) · 손�
   expect(r).toEqual({ kindLabel: '기기', secLabel: '섹션', inl: [], btn: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+test('C10 Zoom typography — 정렬 = 표준 정렬 단추(aria-label · 그림) · 안내 날 span 0(= 글자 줄 title)', async ({ page }) => {
+  const errs = await scene(page, 'window.addZoomBlock()');
+  await expect(page.locator('#zm-txa-group')).toHaveCount(1);
+  const r = await page.evaluate(() => {
+    const t = document.querySelector('.prop-section[data-sec="typography"]');
+    return { btns: [...document.querySelectorAll('#zm-txa-group .prop-align-btn')].map((b) => [b.dataset.txa, !!b.getAttribute('aria-label'), !!b.querySelector('svg')]),
+      span: [...t.querySelectorAll('span[style]')].filter((e) => /font-size:\s*10px/.test(e.getAttribute('style'))).length,
+      title: document.getElementById('zm-tx-on')?.closest('.prop-row')?.title || '' };
+  });
+  expect(r.btns).toEqual([['left', true, true], ['center', true, true], ['right', true, true]]);
+  expect(r.span, '★안내 날 span 0').toBe(0);
+  expect(r.title).toContain('더블클릭');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
