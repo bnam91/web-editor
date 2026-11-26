@@ -46,6 +46,28 @@ async function openPanel(page, k, id) {
 }
 const toggle = async (page, k) => { await page.click(`#${k.p}-float-toggle`); await raf(page); };
 
+const marg = (page, id) => page.evaluate((id) => { const e = document.getElementById(id), cs = getComputedStyle(e), sec = e.closest('.section-block'); const k = sec.getBoundingClientRect().width / sec.offsetWidth;
+  return { ml: Math.round(parseFloat(cs.marginLeft)), mr: Math.round(parseFloat(cs.marginRight)), x: Math.round((e.getBoundingClientRect().left - sec.getBoundingClientRect().left) / k), w: Math.round(e.getBoundingClientRect().width / k), float: e.dataset.overlayBlock === 'true', style: e.getAttribute('style') || '', ds: JSON.stringify({ ...e.dataset }) }; }, id);
+
+test('I7c canvas — 켜고 ⌘Z 로 «꺼진» 캔버스 카드의 보이는 자리·폭·style = 켜기 전 그대로 · 재렌더 뒤도(미카사 10판 · 31f6d518a 계산 여백 178 → 0 · 자리 x 같음)', async ({ page }) => {
+  const k = KINDS.find((x) => x.name === 'canvas');
+  const { errs, id } = await scene(page, k);
+  const m0 = await marg(page, id);
+  await openPanel(page, k, id); await toggle(page, k);
+  expect((await marg(page, id)).float).toBe(true);
+  await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur(); }); await page.keyboard.press('Meta+z');
+  await expect.poll(async () => (await marg(page, id)).float).toBe(false); await raf(page);
+  const m1 = await marg(page, id);
+  /* 자 = 보이는 자리 x·폭 + 인라인 style·dataset. ⛔계산 여백(getComputedStyle marginLeft)은 자로 안 씀 — 탐침(261126): .canvas-block{margin:0 auto} 의 auto 여백은
+     renderCanvas 한 번만 불러도(IAL 없이 새 카드에서도) 218 → 0 으로 «읽힘»이 바뀌는데 보이는 x·폭·인라인 style 은 그대로 · 내보내기(Figma·PNG·HTML)는 계산 여백을 안 읽음 = 읽기 차이(옛부터) */
+  expect({ x: m1.x, w: m1.w, style: m1.style, ds: m1.ds }, `보이는 자리·폭·style ${JSON.stringify(m0)} → ${JSON.stringify(m1)}`).toEqual({ x: m0.x, w: m0.w, style: m0.style, ds: m0.ds });
+  /* 다시 그려도(재렌더) 같은가 — 꺼진 뒤 renderCanvas 한 번 */
+  await page.evaluate((id) => window.renderCanvas?.(document.getElementById(id)) ?? window.renderCanvasBlock?.(document.getElementById(id)), id); await raf(page);
+  const m2 = await marg(page, id);
+  expect({ x: m2.x, w: m2.w, style: m2.style }, '재렌더 뒤 보이는 자리·폭·style').toEqual({ x: m0.x, w: m0.w, style: m0.style });
+  expect(errs).toEqual([]);
+});
+
 for (const k of KINDS) {
   test(`I1 ${k.name} — 단추로 띄움: 자리·보이는 크기 그대로 · 다시 누르면 처음 자리 · style·dataset 그대로`, async ({ page }) => {
     const { errs, id } = await scene(page, k);
