@@ -84,7 +84,7 @@ test('G1 [지킴] 그리드 아닌 보통 프레임 어두운 바탕 위 글 = �
   const r = await page.evaluate(async () => {
     window.deselectAll(); window.selectSection(document.querySelector('.section-block')); window._activeFrame = null;
     window.addFrameBlock(); const f = [...document.querySelectorAll('#canvas .frame-block')].filter((x) => !x.closest('[data-layout="grid"]') && !x.dataset.layout).pop();
-    window._activeFrame = f; window.addTextBlock('h3', { content: '밖' }); window._activeFrame = null;
+    window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.addTextBlock('h3', { content: '밖' }); window._activeFrame = null;   // 넣기 문은 «고른» 프레임으로(46acacaba r1 = 안 들어가 null)
     const e = f.querySelector('.text-block [class^="tb-"]'); const before = [e.style.color, getComputedStyle(e).color];
     window.updateFrameBlock(f.id, { bg: '#111111' });
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 300))));
