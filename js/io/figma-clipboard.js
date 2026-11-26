@@ -105,3 +105,81 @@ export function decodeFigmaClipboard(html) {
     return { version, schema, message };
   } catch { return null; }
 }
+
+/* ── 노드 → importFigmaFrames 꼴(frames/children · 절대 x/y 는 섹션(프레임) 기준) ──
+ * 맨 위(선택) = clipboardSelectionRegions[].nodes · 없으면 첫 CANVAS 의 자식. 프레임꼴은 저마다 한 섹션 · 낱 레이어는 모두 한 섹션(묶음 상자 기준).
+ * 안쪽 프레임·그룹은 펴서 자식만(중첩·오토레이아웃은 잃음 — 가져오기가 줄 묶기로 근사). 그림은 해시뿐이라 빈 그림 칸 + missingImages. */
+const _CONTAINERS = new Set(['FRAME', 'GROUP', 'SECTION', 'COMPONENT', 'COMPONENT_SET', 'INSTANCE', 'SYMBOL']);
+const _SHAPES = new Set(['RECTANGLE', 'ROUNDED_RECTANGLE', 'ELLIPSE', 'REGULAR_POLYGON', 'STAR']);
+const _WEIGHT = { thin: 100, extralight: 200, ultralight: 200, light: 300, regular: 400, normal: 400, medium: 500, semibold: 600, demibold: 600, bold: 700, extrabold: 800, ultrabold: 800, black: 900, heavy: 900 };
+const _gk = (g) => (g ? g.sessionID + ':' + g.localID : '');
+const _hex2 = (v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0');
+const _solid = (n) => {
+  const p = (n.fillPaints || []).find((f) => f.type === 'SOLID' && f.visible !== false && f.color);
+  return p ? '#' + _hex2(p.color.r) + _hex2(p.color.g) + _hex2(p.color.b) : null;
+};
+const _hasImage = (n) => (n.fillPaints || []).some((f) => f.type === 'IMAGE' && f.visible !== false);
+const _pos = (n) => ({ x: n.transform?.m02 || 0, y: n.transform?.m12 || 0 });
+
+function _leaf(n, x, y, acc) {
+  const base = { name: n.name || '', x: Math.round(x), y: Math.round(y), width: Math.round(n.size?.x || 0), height: Math.round(n.size?.y || 0) };
+  if (n.type === 'TEXT') {
+    const fs = n.fontSize || 16;
+    const lh = n.lineHeight;
+    const st = (n.fontName?.style || '').toLowerCase().replace(/[\s_-]|italic/g, '');
+    const style = { fontSize: fs, fontWeight: _WEIGHT[st] || 400, color: _solid(n) || '#111111' };
+    if (n.fontName?.family) style.fontFamily = n.fontName.family;
+    const ta = { CENTER: 'center', RIGHT: 'right', JUSTIFIED: 'justify' }[n.textAlignHorizontal];
+    if (ta) style.textAlign = ta;
+    if (lh?.units === 'PERCENT' && lh.value) style.lineHeight = lh.value / 100;
+    else if (lh?.units === 'PIXELS' && lh.value) style.lineHeight = +(lh.value / fs).toFixed(3);
+    if (n.letterSpacing?.units === 'PIXELS' && n.letterSpacing.value) style.letterSpacing = n.letterSpacing.value;
+    acc.children.push({ ...base, type: 'TEXT', text: n.textData?.characters || '', style });
+  } else if (_SHAPES.has(n.type)) {
+    if (_hasImage(n)) { acc.missingImages++; acc.children.push({ ...base, type: 'IMAGE' }); }
+    else acc.children.push({ ...base, type: 'RECTANGLE' });
+  } else acc.skipped++;   // shortcut: VECTOR·LINE·BOOLEAN 은 클립보드에 SVG 가 없어 건너뜀 — 벡터 길이 필요하면 vectorData blobs 풀기
+}
+function _walk(n, ox, oy, kids, acc) {
+  if (n.visible === false) return;
+  const p = _pos(n), x = ox + p.x, y = oy + p.y;
+  if (_CONTAINERS.has(n.type)) { for (const c of kids(n)) _walk(c, x, y, kids, acc); return; }
+  _leaf(n, x, y, acc);
+}
+
+/** Message → { frames, missingImages, skipped } */
+export function figmaClipToFrames(message) {
+  const all = message?.nodeChanges || [];
+  const byKey = new Map(all.map((n) => [_gk(n.guid), n]));
+  const childrenOf = new Map();
+  for (const n of all) {
+    const pk = _gk(n.parentIndex?.guid);
+    if (!pk) continue;
+    if (!childrenOf.has(pk)) childrenOf.set(pk, []);
+    childrenOf.get(pk).push(n);
+  }
+  for (const a of childrenOf.values()) a.sort((p, q) => ((p.parentIndex.position || '') < (q.parentIndex.position || '') ? -1 : 1));
+  const kids = (n) => childrenOf.get(_gk(n.guid)) || [];
+  let roots = (message?.clipboardSelectionRegions || []).flatMap((r) => (r.nodes || []).map((g) => byKey.get(_gk(g)))).filter(Boolean);
+  if (!roots.length) { const page = all.find((n) => n.type === 'CANVAS'); roots = page ? kids(page) : []; }
+
+  const out = { frames: [], missingImages: 0, skipped: 0 };
+  const loose = [];
+  for (const r of roots) {
+    if (r.visible === false) continue;
+    if (!_CONTAINERS.has(r.type)) { loose.push(r); continue; }
+    const acc = { children: [], missingImages: 0, skipped: 0 };
+    for (const c of kids(r)) _walk(c, 0, 0, kids, acc);
+    out.frames.push({ name: r.name || 'Figma', width: Math.round(r.size?.x || 0) || 860, background: _solid(r) || '#ffffff', children: acc.children });
+    out.missingImages += acc.missingImages; out.skipped += acc.skipped;
+  }
+  if (loose.length) {
+    const x0 = Math.min(...loose.map((n) => _pos(n).x)), y0 = Math.min(...loose.map((n) => _pos(n).y));
+    const x1 = Math.max(...loose.map((n) => _pos(n).x + (n.size?.x || 0)));
+    const acc = { children: [], missingImages: 0, skipped: 0 };
+    for (const n of loose) _walk(n, -x0, -y0, kids, acc);
+    out.frames.unshift({ name: loose.length === 1 ? (loose[0].name || 'Figma') : 'Figma', width: Math.round(x1 - x0) || 860, background: '#ffffff', children: acc.children });
+    out.missingImages += acc.missingImages; out.skipped += acc.skipped;
+  }
+  return out;
+}

@@ -206,20 +206,24 @@ export function parseFigmaImportJSON(raw) {
 /* ── 실제 임포트 실행 ──
    checked: 임포트할 frame 인덱스 배열 (없으면 전체)
 */
-export function importFigmaFrames(frames, checked) {
+export function importFigmaFrames(frames, checked, afterSection = null) {
   const targets = checked && checked.length > 0
     ? frames.filter((_, i) => checked.includes(i))
     : frames;
 
   // 기존 캔버스를 비우지 않고 섹션을 추가 (섹션 단위 임포트 원칙)
   const existingCount = canvasEl.querySelectorAll('.section-block').length;
+  /* 141 ③ — afterSection(캔버스 안 섹션)이 오면 그 바로 뒤에 차례로(⌘V = 고른 섹션 뒤) · 없으면 옛 길 그대로 끝에 */
+  let anchor = afterSection && canvasEl.contains(afterSection) ? afterSection : null;
+  const added = [];
 
   targets.forEach((frame, i) => {
     const html = convertFrameToSectionHTML(frame, existingCount + i);
-    canvasEl.insertAdjacentHTML('beforeend', html);
+    if (anchor) { anchor.insertAdjacentHTML('afterend', html); anchor = anchor.nextElementSibling; added.push(anchor); }
+    else canvasEl.insertAdjacentHTML('beforeend', html);
   });
   /* t3-06 (A) — 들여온 벡터 블럭을 그린다(유일한 그리기 문 renderVector · 그 안에서 한 번 더 거른다) */
-  [...canvasEl.querySelectorAll('.section-block')].slice(existingCount)
+  (afterSection && added.length ? added : [...canvasEl.querySelectorAll('.section-block')].slice(existingCount))
     .forEach((sec) => sec.querySelectorAll('.vector-block').forEach((b) => window.renderVector?.(b)));
 
   // 에디터 재바인딩
