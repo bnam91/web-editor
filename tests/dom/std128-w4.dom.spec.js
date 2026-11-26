@@ -4,7 +4,7 @@
  *   I1 InfoCard.appearance(모) 표준 Opacity 절(appearanceSectionHTML · readBlockOpacity/setBlockOpacity 옛 계약)
  *   R1 Radial.special   Center 크기·가로 밀기 _pairRow 슬라이더 → layoutSlotNumberHTML(키 centerSize·centerDx)
  *   B1 Bridge.special   Tail 슬라이더 다섯(물결 둘 · V 셋) → layoutSlotNumberHTML(키 bridgeWave*·bridgeWidth·Depth·Arc)
- * 빨강 기대: 0fcfcf4bf = D1(×2)·I1·R1·B1(×2) 빨강 6 · 탑 261126 몫 줄임 = IAL-B 패널만(Page·Section·Row·Gap = W6). */
+ * 빨강 기대: 0fcfcf4bf = D1(×2)·I1·R1·B1(×2) 빨강 6 · 탑 261126 몫 줄임 = IAL-B 패널만(Page·Section·Row·Gap = W6) · Q1(QA 안내 <p> → title · 탑 판정) 빨강 1 더. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
@@ -76,3 +76,14 @@ for (const shape of ['round', 'v']) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+test('Q1 QA 안내 문장(<p>) 걷음 — hint 걷기 규칙 · 까닭(캔버스에서 입력 · 내보내기 제외)은 title 툴팁 · Template 절 그대로(탑 판정 의도 유지)', async ({ page }) => {
+  const errs = await blockScene(page, 'window.addQABlock()', 'qa-block', 'showQAProperties');
+  const r = await page.evaluate(() => {
+    const t = document.querySelector('#panel-right .prop-section[data-sec="template"]');
+    return { tmpl: !!t, p: t ? [...t.querySelectorAll('p')].map((e) => e.textContent.trim()).filter((x) => /캔버스에서 직접|내보내기/.test(x)) : null,
+      tip: t ? [...t.querySelectorAll('[title]')].map((e) => e.getAttribute('title')).some((x) => /캔버스에서/.test(x) && /내보내기/.test(x)) : false };
+  });
+  expect(r, '★안내 <p> 0 · 까닭은 title').toEqual({ tmpl: true, p: [], tip: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
