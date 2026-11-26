@@ -172,7 +172,6 @@ async function captureThumbnail() {
     neutralizeRedactForH2C(clone); // html2canvas는 backdrop-filter 미지원 → 가림막 원본노출 방지(안전실패)
     neutralizeTextGradForH2C(clone); // html2canvas는 background-clip:text 미지원 → 글자 그라데이션은 첫 스탑 단색으로(0918r2 textgrad)
     await neutralizeObjectFitForH2C(clone); // html2canvas는 object-fit 미지원 → 상자에 «늘려» 그린다. 상자 크기대로 미리 잘라 끼운다(썸네일이 화면과 다른 그림이 되던 자리)
-    await bakeFilterBlurForH2C(clone); // html2canvas는 CSS filter 미지원 → 꾸밈 흐림(blur)을 클론에서 미리 구워 끼운다(0.9.13 230 · 선명 원본이 찍히던 자리)
     /* 빈 이미지 칸의 체크무늬는 «편집용 무늬»다 — 프로젝트 목록 썸네일에 박히면 내보내기와 똑같이 새는 것.
        ★여기엔 컴포넌트 재렌더(renderComponentsInClone)가 «없다» — banner02/canvas-block 을 다시
          안 그리므로 이 자리(append 뒤)에서 한 번 부르면 충분하다. */
@@ -200,6 +199,8 @@ async function captureThumbnail() {
       }
       await _goya.applyAndSettle(clone);   /* ★apply 만 하면 느린 기계에서 옛 goya-asset 을 찍는다 — goya-asset-inline.js applyAndSettle 주석 (2026-10-02) */
     } catch (e) { console.warn('[thumb] goya-asset 클론 준비 실패:', e); }
+    /* 꾸밈 흐림 굽기는 goya 인라인 «뒤» — 앞이면 goya-asset:// 그림을 canvas 에 그려 오염(SecurityError) → 선명 원본(0.9.13 230b) */
+    await bakeFilterBlurForH2C(clone); // html2canvas는 CSS filter 미지원 → 꾸밈 흐림(blur)을 클론에서 미리 구워 끼운다(0.9.13 230 · 선명 원본이 찍히던 자리)
 
     const bgColor = firstSec.style.background || firstSec.style.backgroundColor || '#ffffff';
     /* ★반사(-webkit-box-reflect)를 ★클론에서 «그릴 수 있는 꼴»로 바꾼다 (C 버그 ② · 2026-10-08).
