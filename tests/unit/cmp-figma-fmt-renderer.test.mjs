@@ -100,3 +100,23 @@ test('F5 글자색 · 칸 바탕(칸 크기 · 글 뒤)', () => {
   const fill = a.all.find((c) => c.cmd === 'set_fill_color' && c.params.nodeId === a.all[bg].id).params.color;
   assert.deepEqual([fill.r, fill.g, fill.b], [0, 1, 0]);
 });
+
+/* 0.9.13 272 FIGMA-CMP-CELL-FONT-ALWAYS-BOLD-01 — 칸 글 굵기 = 캔버스 굵기(comparison-block.js:584-591 보통 400 · 강조 600) ·
+   create_text fontWeight 와 set_font_name style 이 같은 굵기(전엔 굵기 값과 상관없이 «Bold»). 아래 글(cap) 도 같다. */
+const fontOf = (all, name) => {
+  const t = all.find((c) => c.cmd === 'create_text' && c.params.name === name);
+  assert.ok(t, `${name} 없음`);
+  return [t.params.fontWeight, all.filter((c) => c.cmd === 'set_font_name' && c.params.nodeId === t.id).at(-1)?.params.style];
+};
+test('W1 키 없는 글 칸 굵기 = 캔버스(보통 400 Regular · 강조 600 SemiBold)', () => {
+  const all = render([CMP()]);
+  assert.deepEqual(fontOf(all, 'cmp_r_0_0'), [400, 'Regular']);
+  assert.deepEqual(fontOf(all, 'cmp_r_1_0'), [600, 'SemiBold']);
+});
+test('W2 그림 칸 아래 글(cap)·서식 키 있는 칸의 굵기 기본값도 캔버스와 같다', () => {
+  const b = CMP({ fontSize: 20 });
+  b.cols[1].rows[2] = { type: 'image', imgSrc: '', imgFit: 'cover', text: '아래', cap: 1 };
+  const all = render([b]);
+  assert.deepEqual(fontOf(all, 'cmp_rc_1_2'), [600, 'SemiBold']);
+  assert.deepEqual(fontOf(all, 'cmp_r_0_1'), [400, 'Regular']);
+});
