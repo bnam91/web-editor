@@ -76,7 +76,7 @@ test('R1 «(figma)» 15만 + 닫힘 없음 → 1초 안 false/null · [음성] �
   assert.equal(M.hasFigmaBlock(evil), false);
   assert.equal(M.extractFigmaBuffer(evil), null);
   assert.ok(Date.now() - t < 1000, `${Date.now() - t}ms`);
-  assert.equal(M.hasFigmaBlock('<!--(figma)QUJD(/figma)-->'), true);
+  assert.equal(M.hasFigmaBlock('<!--(figma)ZmlnLWtpd2k=(/figma)-->'), true);   // 넷째 리뷰 P3 뒤 = fig-kiwi 머리여야 참
   assert.deepEqual(Array.from(M.extractFigmaBuffer('<!--(figma)QUJD(/figma)-->')), [65, 66, 67]);
   const src = fs.readFileSync(path.join(ROOT, 'js/editor.js'), 'utf8');
   assert.ok(!/\[\\s\\S\]\*\?\\\(\\\/figma/.test(src), 'editor.js 도 정규식 대신 hasFigmaBlock');

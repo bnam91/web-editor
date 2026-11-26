@@ -19,8 +19,14 @@ function _figmaSpan(html) {
   const b = html.indexOf('(/figma)', a + 7);
   return b < 0 ? null : [a + 7, b];
 }
-/** text/html 에 (figma)…(/figma) 꼴이 있나 (붙여넣기 입구가 쓴다 · 해독은 안 함) */
-export const hasFigmaBlock = (html) => _figmaSpan(html) !== null;
+/** text/html 에 (figma)…(/figma) 꼴 + 그 안 base64 가 «fig-kiwi»(ZmlnLWtpd2)로 시작하나 (붙여넣기 입구가 쓴다 · 해독은 안 함 · 넷째 리뷰 P3 — 글자만 든 HTML 이 붙여넣기를 먹지 않게) */
+export function hasFigmaBlock(html) {
+  const sp = _figmaSpan(html);
+  if (!sp) return false;
+  let i = sp[0];
+  while (i < sp[1] && /\s/.test(html[i])) i++;
+  return html.startsWith('ZmlnLWtpd2', i);
+}
 
 /** text/html → (figma) 바이트 | null */
 export function extractFigmaBuffer(html) {
@@ -197,11 +203,14 @@ const _hasImage = (n) => (n.fillPaints || []).some((f) => f.type === 'IMAGE' && 
 const _fin = (v, def, lim = 100000) => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= lim ? v : def);
 const _fontName = (v) => (typeof v === 'string' && /^[\p{L}\p{N} _-]{1,64}$/u.test(v) ? v : '');
 export const LEAF_MAX = 2000;
-export const FRAME_MAX = 50;   // 한 번 붙여넣기로 넣는 섹션 상한(141 셋째 리뷰 ① — 15만 섹션이 저장돼 열 때마다 먹통) · 넘친 수 = framesDropped   // 섹션 하나에 넣는 자식 상한(그럴듯 ⑴ — 10만이면 가져오기 Math.max(...) 가 RangeError · 화면도 못 씀)
+export const FRAME_MAX = 50;
+export const BLOCK_MAX = 5000;   // 붙여넣기 한 번 전체가 같이 쓰는 블럭 예산(넷째 리뷰 P1 — 섹션마다 LEAF_MAX 면 50×2000=10만) · 넘친 수 = blocksDropped   // 한 번 붙여넣기로 넣는 섹션 상한(141 셋째 리뷰 ① — 15만 섹션이 저장돼 열 때마다 먹통) · 넘친 수 = framesDropped   // 섹션 하나에 넣는 자식 상한(그럴듯 ⑴ — 10만이면 가져오기 Math.max(...) 가 RangeError · 화면도 못 씀)
 const _pos = (n) => ({ x: _fin(n.transform?.m02, 0), y: _fin(n.transform?.m12, 0) });
 
 function _leaf(n, x, y, acc) {
   if (acc.children.length >= LEAF_MAX) { acc.skipped++; return; }
+  if (acc.budget.left <= 0) { acc.budget.dropped++; return; }
+  acc.budget.left--;
   const base = { name: n.name || '', x: Math.round(_fin(x, 0)), y: Math.round(_fin(y, 0)), width: Math.round(_fin(n.size?.x, 0)), height: Math.round(_fin(n.size?.y, 0)) };
   if (n.type === 'TEXT') {
     const fs = _fin(n.fontSize, 16, 1000) || 16;
@@ -249,7 +258,8 @@ export function figmaClipToFrames(message) {
   if (!roots.length) { const page = all.find((n) => n.type === 'CANVAS'); roots = page ? kids(page) : []; }
   roots = [...new Set(roots)];   // 141 셋째 리뷰 ① — 같은 뿌리 여러 번 = 한 번
 
-  const out = { frames: [], missingImages: 0, skipped: 0, framesDropped: 0 };
+  const out = { frames: [], missingImages: 0, skipped: 0, framesDropped: 0, blocksDropped: 0 };
+  const budget = { left: BLOCK_MAX, dropped: 0 };
   const loose = [];
   const seen = new Set();   // 뿌리 전체가 같이 쓴다 — 한 노드는 문서 전체에서 한 번만 걸음
   let frameRoots = 0;
@@ -258,7 +268,7 @@ export function figmaClipToFrames(message) {
     if (r.visible === false) continue;
     if (!_CONTAINERS.has(r.type)) { loose.push(r); continue; }
     if (++frameRoots + looseSlot > FRAME_MAX) { out.framesDropped++; continue; }   // 섹션 수 상한 — 넘친 프레임은 걷지도 않음
-    const acc = { children: [], missingImages: 0, skipped: 0, seen };
+    const acc = { children: [], missingImages: 0, skipped: 0, seen, budget };
     for (const c of kids(r)) _walk(c, 0, 0, kids, acc);
     out.frames.push({ name: r.name || 'Figma', width: Math.round(_fin(r.size?.x, 0)) || 860, background: _solid(r) || '#ffffff', children: acc.children });
     out.missingImages += acc.missingImages; out.skipped += acc.skipped;
@@ -266,11 +276,12 @@ export function figmaClipToFrames(message) {
   if (loose.length) {
     const x0 = loose.reduce((m, n) => Math.min(m, _pos(n).x), Infinity), y0 = loose.reduce((m, n) => Math.min(m, _pos(n).y), Infinity);
     const x1 = loose.reduce((m, n) => Math.max(m, _pos(n).x + _fin(n.size?.x, 0)), -Infinity);
-    const acc = { children: [], missingImages: 0, skipped: 0, seen };
+    const acc = { children: [], missingImages: 0, skipped: 0, seen, budget };
     for (const n of loose) _walk(n, -x0, -y0, kids, acc);
     out.frames.unshift({ name: loose.length === 1 ? (loose[0].name || 'Figma') : 'Figma', width: Math.round(x1 - x0) || 860, background: '#ffffff', children: acc.children });
     out.missingImages += acc.missingImages; out.skipped += acc.skipped;
   }
+  out.blocksDropped = budget.dropped;
   return out;
 }
 
