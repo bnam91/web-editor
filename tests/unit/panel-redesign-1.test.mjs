@@ -132,7 +132,7 @@ test('R5a 패딩 새 이름 — 블럭 줄 «상하패딩·좌우패딩·좌측�
   /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 태그 알약 여백 = 표준 Layout 한 칸(짧은 라벨 «태그 좌우» 그대로 · 옛 줄 title «태그 좌우패딩» 은 부품 손잡이 title 로 갈음되어 뺌) */
   assert.match(src['prop-text-template'], /layoutSizeRowHTML\(\{ prefix: 'txt-label-padx', one: \{ id: 'txt-label-padx-number', label: '태그 좌우'/, '★태그 알약 여백 = 짧은 라벨 «태그 좌우»(시안 v9 · Q24)');
   /* Q27 — 뜻이 다른 줄은 그대로 */
-  assert.match(stripComments(readSrc(ROOT, 'js/props/prop-section.js')), /아래 패딩/);
+  assert.match(stripComments(readSrc(ROOT, 'js/props/prop-section.js')), /label: 'Bottom'/);   // ★기대 바뀜(표준 Layout 슬롯 라벨 영어 · 탑 워커 261125 · std128-w6)
   assert.match(stripComments(readSrc(ROOT, 'js/props/prop-grid.js')), /위아래 여백/);
 });
 
