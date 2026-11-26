@@ -477,7 +477,7 @@ export function isNativeCapture(opts) {
    반환 { canvas, imgTimedOut, native } — imgTimedOut 이 true 면 export 도 truth 도
    «빈 그림»일 수 있어 둘이 같아도 PASS 라고 말하면 안 된다(판정에서 unmeasured 로 간다).
    ══════════════════════════════════════════════════════════════════════════ */
-export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec, opts) {   // opts.scale = html2canvas 갈래 배율 곱(슬라이드 «미리보기» 0.5 · 227) — native·내보내기는 안 줌(무변)
+export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec) {
     // ★w = «출력» 폭. 클론은 lw 로 배치돼 있다 — w>860 이면 k>1 로 «캡처 자체를» 키운다(업스케일 아님).
     const lw = captureLayoutWidth(w), k = w / lw;
     // 모자이크 redact(js/effects/redact-mosaic.js)는 cloneNode에 캔버스 비트맵이 안 딸려온다.
@@ -552,7 +552,7 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
     const _to2 = await _waitImagesReady(clone);
     const _miss2 = await _countMissingImages(clone);
     const _h2c = await html2canvas(clone, {
-      scale: k * (opts?.scale || 1),
+      scale: k,
       useCORS: true,
       backgroundColor: bgColor,
       logging: false,
