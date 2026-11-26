@@ -61,7 +61,9 @@ const PUSH_BEFORE = /pushHistory\?\.\([^)]*\)\s*;\s*([A-Za-z_$][\w$]*)\s*\(/g;
 /** 뒤따라도 «기록이 아닌» 것들 — 이건 push-before 가 아니다. */
 const BENIGN = new Set(['scheduleAutoSave', 'triggerAutoSave', 'showZoomProperties', 'showToast', 'console',
   /* ★제어문은 «호출»이 아니다 — 안 빼면 if(·for( 가 잡혀 이 검사가 노이즈로 죽는다 */
-  'if', 'for', 'while', 'switch', 'catch', 'return', 'do']);
+  'if', 'for', 'while', 'switch', 'catch', 'return', 'do',
+  /* ★패널만 다시 그린다(캔버스 무변) — 97행에서 기록이 쓰기 «뒤»로 오며 이 둘이 기록 바로 뒤에 섰다 */
+  'showAnnotationProperties', 'rebindMsgList']);
 
 /* ★명부 = «지금 있는 것»(15쌍 · 33자리). 전부 ★미측정이다 — 결함으로 읽지 마라.
    한 줄이라도 «늘면» 빨강이다 — 새 핸들러가 조용히 이 꼴을 갖고 못 들어온다.
@@ -69,21 +71,15 @@ const BENIGN = new Set(['scheduleAutoSave', 'triggerAutoSave', 'showZoomProperti
    ⛔여기 넣을 땐 «자리(파일:줄)»가 아니라 «이유»를 반드시 같이 적어라. 이름만 적으면
      같은 이름의 다른 자리가 면제 뒤로 숨는다(2026-09-21 T-131 에서 실제로 그랬다). */
 const KNOWN_PUSH_BEFORE = {
-  'js/props/_font-picker.js::onPick': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
   'js/props/prop-annotation.js::_writeProps': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
   'js/props/prop-chat.js::rerender': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
   'js/props/prop-grid.js::_applyRatioInput': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
-  'js/props/prop-grid.js::gridPreviewLine': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
-  'js/props/prop-label-group.js::_applyPresetToItem': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
   'js/props/prop-laurel.js::showLaurelProperties': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
   'js/props/prop-mockup.js::_applyScreenImage': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
-  'js/props/prop-modal.js::setDs': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
   'js/props/prop-multisel.js::showFlowMultiSelPanel': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
   'js/props/prop-multisel.js::showFreeLayoutMultiSelPanel': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
   'js/props/prop-shape.js::showShapeProperties': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
   'js/props/prop-simple-card.js::setTextBgTransparentUI': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
-  'js/props/prop-text-wireup-label.js::_resetLabelInline': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
-  'js/props/prop-text-wireup-text-edit.js::applyColorToSel': '★미측정 — 실앱에서 «이 자리가 정말 자기 칸을 잃는가»를 안 쟀다(2026-09-21)',
 };
 
 test('PA-1 ★속성 패널에 «새» push-before 가 안 생긴다 (js/props 전수 · 명부 밖만)', () => {
@@ -105,11 +101,12 @@ test('PA-1 ★속성 패널에 «새» push-before 가 안 생긴다 (js/props �
 
 test('PA-2 ★음성대조 — 이 검사가 «옛 모양»을 실제로 잡는가', () => {
   /* 화석을 안 베낀다 — 지금 소스에서 옛 모양으로 되돌린 변형본을 만든다. */
-  const f = sources().find(s => s.rel.endsWith('prop-mockup.js'));
-  assert.ok(f, '★prop-mockup.js 를 못 찾았다 — 이 검사가 «안 돈» 것이지 통과가 아니다');
+  /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음): 목업(C3)·iconify(C2) 둘 다 부품 배선이 돼 옛 모양 표본이 사라짐 → 표준 절 갈래 밖 prop-infocard.js 숫자 칸(applyNum → pushHistory)을 표본으로(탑 통합 · C2·C3 병합 충돌 풀이) */
+  const f = sources().find(s => s.rel.endsWith('prop-infocard.js'));
+  assert.ok(f, '★prop-infocard.js 를 못 찾았다 — 이 검사가 «안 돈» 것이지 통과가 아니다');
   const mutated = f.code.replace(
-    /applyWidth\(parseInt\(wNumber\.value\)\);\s*window\.pushHistory\?\.\(\);/,
-    'window.pushHistory?.(); applyWidth(parseInt(wNumber.value));');
+    /applyNum\(parseInt\(nN\.value\)\);\s*window\.pushHistory\?\.\(\);/,
+    'window.pushHistory?.(); applyNum(parseInt(nN.value));');
   assert.notEqual(mutated, f.code, '★변환이 늙었다 — 폭 숫자칸 배선을 못 찾았다');
   const found = [...mutated.matchAll(PUSH_BEFORE)].filter(m => !BENIGN.has(m[1]));
   assert.ok(found.length > 0,
@@ -118,8 +115,9 @@ test('PA-2 ★음성대조 — 이 검사가 «옛 모양»을 실제로 잡는�
 
 test('PA-3 세 자리가 «지금 모양»으로 남아 있다 (고침이 되돌려지면 빨강)', () => {
   const want = [
-    ['prop-mockup.js',  /applyWidth\(parseInt\(wNumber\.value\)\);\s*window\.pushHistory\?\.\(\)/],
-    ['prop-iconify.js', /applySize\(parseInt\(sNumber\.value\)\);\s*window\.pushHistory\?\.\(\)/],
+    ['prop-mockup.js',  /wireLayoutSection\(\{ commit: \(\) => window\.pushHistory\?\.\(\), w: \{ numberId: 'mkp-width-number'/],   // ★기대 바뀜(C3 · 슬라이더 걷음) — 폭 칸 = 부품(change: apply → commit)
+    /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C2) — 크기 칸은 부품 배선: wireLayoutSection 의 change 가 «apply → commit» 순서를 한 자리에서 지킨다(js/props/_layout-section.js) ⇒ 여기선 그 부품에 applySize·pushHistory 를 넘기는지 잠근다 */
+    ['prop-iconify.js', /wireLayoutSection\(\{\s*commit:\s*\(\)\s*=>\s*window\.pushHistory\?\.\(\)\s*,\s*w:\s*\{\s*numberId:\s*'icn-size-number'[^}]*apply:\s*applySize\s*\}/],
     ['prop-asset.js',   /applyAlign\(btn\.dataset\.align\);\s*window\.pushHistory\?\.\(\)/],
   ];
   const all = sources();
@@ -251,3 +249,203 @@ test('PA-6 ★검사가 «눈을 감지» 않았는가 — 주석 걷기가 코�
     '★옛 정규식으로도 6,000자 넘는 덩어리가 «안» 나온다 — 그러면 위 초록이 «없어서»인지 ' +
     '«못 봐서»인지 갈리지 않는다. 한계선(6000)이 늙었거나 원인이 사라진 것이니 다시 재고 고쳐라.');
 });
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PA-7/PA-8 — ★[0.9.14 80행 UNDO-CHECK-PUSH-BEFORE-01] 체크박스 칸 bindCheck(js/props/prop-zoom.js)
+   ──────────────────────────────────────────────────────────────────────────
+   PA-1 의 사각지대 둘째: 기록 뒤에 «대입»(`block.dataset[key] = …`)이 와서 PA-1 이 못 봤다.
+   실앱(미카사 0913-d ⑥): 줌 «테두리 켬 → 굵기 14 → ⌘Z» 한 번에 off/6 — 켬이 자기 칸을 못 가졌다.
+   ⇒ bindCheck 의 onChange 몸통을 PA-4 와 같은 잣대(기록 앞에 대입이 있다)로 잠근다.
+   행동 쪽은 tests/dom/undo-check-push-after.dom.spec.js(U1·U2 · bindCheck 세 자리)가 잰다.
+   ⛔이 검사는 «소스 모양»만 잰다.
+═══════════════════════════════════════════════════════════════════════════ */
+const CHECK_ANCHOR = ['js/props/prop-zoom.js', 'const bindCheck'];
+/** 판정 — 몸통에 기록이 있고, 그 «앞»에 대입이 하나라도 있다(= 적용 먼저). */
+const appliesBeforeRecord = (body) => { const rec = body.search(RECORD_RE); return rec >= 0 && ASSIGN_RE.test(body.slice(0, rec)); };
+function checkBody() {
+  const [file, anchor] = CHECK_ANCHOR;
+  const f = sources().find(s => s.rel === file);
+  assert.ok(f, `★${file} 을 못 찾았다 — 검사가 «안 돈» 것이지 통과가 아니다`);
+  const at = f.code.indexOf(anchor);
+  assert.ok(at >= 0, `★${file} 에서 «${anchor}» 를 못 찾았다 — 앵커가 늙었다`);
+  const on = f.code.indexOf('onChange:', at);
+  assert.ok(on > at, `★${file} bindCheck 에서 onChange 를 못 찾았다 — 앵커가 늙었다`);
+  const body = bodyFrom(f.code, on);
+  assert.ok(body, `★${file} bindCheck onChange 몸통을 못 떼어냈다`);
+  return body;
+}
+
+test('PA-7 ★bindCheck(체크박스 칸)는 «바꾸고 나서» 찍는다', () => {
+  const body = checkBody();
+  assert.match(body, /window\.pushHistory\?\.\(label\)/, '★bindCheck 가 기록을 안 한다 — 켬/끔이 칸을 못 만든다');
+  assert.ok(appliesBeforeRecord(body),
+    '★bindCheck 가 «찍고 나서» 바꾼다(push-before). 앞 편집이 push-after 면 켬/끔이 자기 칸을 잃고 ' +
+    '다음 편집과 함께 ⌘Z 한 번에 사라진다(줌 «테두리 켬 → 굵기 14 → ⌘Z» = off/6) — 적용 먼저, 기록 나중.');
+});
+
+test('PA-8 ★음성·양성대조 — PA-7 의 판정이 두 순서를 실제로 가르는가', () => {
+  /* 화석을 안 베낀다 — 지금 몸통에서 기록 줄을 떼어 «맨 앞»(옛 모양)과 «맨 뒤»(고친 모양)에 붙인 변형본 둘을 만든다.
+     ⇒ 지금 소스가 어느 순서든 두 변형본은 같다 — 이 대조는 판정 자체만 잰다. */
+  const body = checkBody();
+  const rec = body.search(RECORD_RE);
+  assert.ok(rec >= 0, '★변환이 늙었다 — 기록 줄을 못 찾았다');
+  const ls = body.lastIndexOf('\n', rec) + 1, le = body.indexOf(';', rec) + 1;
+  const recLine = body.slice(ls, le), rest = body.slice(0, ls) + body.slice(le);
+  assert.ok(ASSIGN_RE.test(rest), '★변환이 늙었다 — 몸통에 대입(적용)이 없다');
+  assert.equal(appliesBeforeRecord(recLine + '\n' + rest), false, '★push-before 변형본을 판정이 «못 잡는다» — PA-7 의 초록은 «못 봐서»다');
+  assert.equal(appliesBeforeRecord(rest + '\n' + recLine), true, '★push-after 변형본을 판정이 «틀렸다»고 한다 — PA-7 의 빨강은 잣대 탓이다');
+});
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PA-9/PA-10 — ★[0.9.14 94행 UNDO-CHECK-PUSH-BEFORE-OTHERS-01] 80행과 같은 병 · 다른 자리 열하나
+   ──────────────────────────────────────────────────────────────────────────
+   체크박스(켬/끔) change 여덟 + 줌 단일 선택 단추 무리 셋이 «찍고 나서» 바꿨다 — PA-7 과 같은 병.
+   PA-1 은 기록 뒤 «대입»·«delete»를 못 본다. ⇒ 핸들러 몸통을 자리마다 잠근다.
+   판정은 PA-7 보다 좁다: 앞의 `const x = …`(읽기)와 화살표 `=>`는 «쓰기»가 아니다 — 안 빼면 줌 단추의
+     `const next = btn.dataset…` 가 쓰기로 읽혀 고치기 전에도 초록이 난다.
+   행동 쪽은 tests/dom/undo-check-push-after-2.dom.spec.js 가 잰다. ⛔이 검사는 «소스 모양»만 잰다.
+═══════════════════════════════════════════════════════════════════════════ */
+/* [파일, 자리 앵커, 그 뒤 처음 오는 핸들러 머리] */
+const CHECK_SITES_2 = [
+  ['js/props/prop-asset.js',             "'asset-clip-toggle')",            "addEventListener('change'"],
+  ['js/props/prop-asset.js',             'const applyTone',                 '=>'],
+  ['js/props/prop-icon-circle.js',       "'#icb-clip-toggle')",             "addEventListener('change'"],
+  ['js/props/prop-banner02.js',          "'#bn2-fullbleed-toggle')",        "addEventListener('change'"],
+  ['js/props/prop-text-wireup-bubble.js', "'bubble-show-sender')",          "addEventListener('change'"],
+  ['js/props/prop-frame.js',             "'ss-fullbleed-toggle')",          "addEventListener('change'"],
+  ['js/props/prop-text-wireup-shadow.js', 'onChk.addEventListener',         "addEventListener('change'"],
+  ['js/props/prop-page.js',              'padxAsset.addEventListener',      "addEventListener('change'"],
+  ['js/props/prop-zoom.js',              "'#zm-shape-group .prop-align-btn').forEach", "addEventListener('click'"],
+  ['js/props/prop-zoom.js',              "'#zm-drop-group .prop-align-btn').forEach",  "addEventListener('click'"],
+  ['js/props/prop-zoom.js',              "'#zm-txa-group .prop-align-btn').forEach",   "addEventListener('click'"],
+];
+/** 판정 — 기록 «앞»에 블럭 쓰기(대입·delete)가 있다. 선언(`const x =`)과 `=>`·비교는 빼고 본다. */
+const writesBeforeRecord = (body) => {
+  const rec = body.search(RECORD_RE);
+  if (rec < 0) return false;
+  const pre = body.slice(0, rec).replace(/\b(?:const|let|var)\s+[\w$]+\s*=/g, '');
+  return /[^=!<>]=(?![=>])/.test(pre) || /\bdelete\s/.test(pre);
+};
+function siteBody([file, anchor, hook]) {
+  const f = sources().find(s => s.rel === file);
+  assert.ok(f, `★${file} 을 못 찾았다 — 검사가 «안 돈» 것이지 통과가 아니다`);
+  const at = f.code.indexOf(anchor);
+  assert.ok(at >= 0, `★${file} 에서 «${anchor}» 를 못 찾았다 — 앵커가 늙었다`);
+  const on = f.code.indexOf(hook, at);
+  assert.ok(on >= at, `★${file} «${anchor}» 뒤에 «${hook}» 가 없다 — 앵커가 늙었다`);
+  const body = bodyFrom(f.code, on);
+  assert.ok(body, `★${file} «${anchor}» 몸통을 못 떼어냈다`);
+  return body;
+}
+
+test('PA-9 ★켬/끔 체크 · 줌 단추 무리 열하나는 «바꾸고 나서» 찍는다', () => {
+  const bad = [];
+  for (const site of CHECK_SITES_2) {
+    const body = siteBody(site);
+    assert.match(body, RECORD_RE, `★${site[0]} «${site[1]}» 가 기록을 안 한다 — 칸을 못 만든다`);
+    if (!writesBeforeRecord(body)) bad.push(`${site[0]} «${site[1]}»`);
+  }
+  assert.deepEqual(bad, [],
+    '★«찍고 나서» 바꾼다(push-before). 앞 편집이 push-after 면 이 켬/끔은 자기 칸을 잃고 ' +
+    '⌘Z 한 번에 다음 편집과 같이 사라진다 — 적용 먼저, 기록 나중.');
+});
+
+test('PA-10 ★음성·양성대조 — PA-9 의 판정이 자리마다 두 순서를 실제로 가르는가', () => {
+  /* PA-8 과 같은 꼴: 지금 몸통에서 기록 줄을 떼어 «맨 앞»(옛 모양)·«맨 뒤»(고친 모양)에 붙인다 — 지금 순서와 무관하다. */
+  for (const site of CHECK_SITES_2) {
+    const body = siteBody(site);
+    const rec = body.search(RECORD_RE);
+    assert.ok(rec >= 0, `★변환이 늙었다 — ${site[0]} 기록 줄을 못 찾았다`);
+    const ls = body.lastIndexOf('\n', rec) + 1, le = body.indexOf(';', rec) + 1;
+    const recLine = body.slice(ls, le), rest = body.slice(0, ls) + body.slice(le);
+    assert.equal(writesBeforeRecord(recLine + '\n' + rest), false, `★${site[0]} «${site[1]}» push-before 변형본을 판정이 «못 잡는다»`);
+    assert.equal(writesBeforeRecord(rest + '\n' + recLine), true, `★${site[0]} «${site[1]}» push-after 변형본을 판정이 «틀렸다»고 한다`);
+  }
+});
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PA-11/PA-12 — ★[0.9.14 97행 UNDO-PUSH-BEFORE-BUTTONS-PICKERS-01] 80·94행과 같은 병 · 단추·피커·목록 더하기/지우기·올리기
+   ──────────────────────────────────────────────────────────────────────────
+   94행 전수(census)가 남긴 «찍고 나서 바꾸는» 자리들. 쓰기가 «함수 호출»(_writeProps·rerender·previewLine…)이라
+   PA-9 의 대입 잣대로는 못 가른다 ⇒ 자리마다 «그 쓰기»를 이름으로 적고, 기록이 그 «뒤»에 오는지 본다.
+   ⛔안 잠근 것(일부러 둠): prop-grid «적용 전에 한 번» 둘(규칙 줄 commit · 줄 정렬) · 양쪽 끝 핸들러 · 구조 전환(글 종류 · 인용구 → 글 · 스택).
+   행동 쪽은 tests/dom/undo-push-after-3.dom.spec.js 가 잰다. ⛔이 검사는 «소스 모양»만 잰다.
+═══════════════════════════════════════════════════════════════════════════ */
+/* [파일, 자리 앵커, 그 뒤 처음 오는 핸들러 머리, 기록보다 앞에 와야 하는 쓰기] */
+const PICK_SITES = [
+  ['js/props/prop-annotation.js', "'#annot-label-mode-group .prop-align-btn').forEach", "addEventListener('click'", '_writeProps('],
+  ['js/props/prop-annotation.js', 'reader.onload = ev =>',                     '=>',                         '_writeProps('],
+  ['js/props/prop-annotation.js', 'removeBtn.addEventListener',                "addEventListener('click'",   '_writeProps('],
+  ['js/props/prop-chat.js',       "'.chb-del-btn').forEach",                   "addEventListener('click'",   'rerender('],
+  ['js/props/prop-chat.js',       "'#chb-add-msg')",                           "addEventListener('click'",   'rerender('],
+  ['js/props/prop-frame.js',      'function _swapBannerChildren',              'function _swapBannerChildren', 'Array.from(ss.children).forEach'],
+  ['js/props/prop-frame.js',      'bannerSel.addEventListener',                "addEventListener('change'",  '_applyBannerPreset'],
+  ['js/props/prop-frame.js',      'bgSizeSel) bgSizeSel.addEventListener',     "addEventListener('change'",  'applyFrameBgImageInline('],
+  ['js/props/prop-gap.js',        'presetBtns.forEach(btn',                    "addEventListener('click'",   'gb.style.height ='],
+  ['js/props/prop-grid.js',       'const numWire = (id, field, lo = 0, hi = Infinity)', "addEventListener('change'", 'gridPreviewLine(block'],
+  ['js/props/prop-grid.js',       "const gapH = document.getElementById('grd-line-gap-h')", "addEventListener('change'", 'H.previewLine('],
+  ['js/props/prop-grid.js',       "const dvH = document.getElementById('grd-divider-h')",   "addEventListener('change'", 'H.previewLine('],
+  ['js/props/prop-grid.js',       "getElementById('grd-line-reset')",          "addEventListener('click'",   'H.previewLine('],
+  ['js/props/prop-grid.js',       "'.grd-row-h-item').forEach",                "addEventListener('change'",  'window.renderGridBlock'],
+  ['js/props/prop-label-group.js', "styleSelect?.addEventListener('change'",   "addEventListener('change'",  '_applyPresetToItem('],
+  ['js/props/prop-label-group.js', "applyAllBtn?.addEventListener('click'",    "addEventListener('click'",   '_applyPresetToItem('],
+  ['js/props/prop-label-group.js', 'const _rebind = (name) =>',                '=>',                         'window.LabelShape?.unbindLabelItem'],
+  ['js/props/prop-mockup.js',     "'#mkp-shadow-group .prop-align-btn').forEach", "addEventListener('click'", '_applyShadow(block'],
+  ['js/props/prop-mockup.js',     'async function _captureAndApply',           'try',                        '_applyScreenImage(block'],
+  ['js/props/prop-modal.js',      "getElementById('mdl-typo-color-chips')",    'onPick:',                    "setDs('textColor'"],
+  ['js/props/prop-page.js',       'getElementById(`page-align-${align}`)',     "addEventListener('click'",   "'.label-group-block').forEach"],
+  ['js/props/prop-section.js',    'const _chk = (dark) =>',                    '=>',                         '_applySectionBg(sec)'],
+  ['js/props/prop-section.js',    'bgSizeEl.addEventListener',                 "addEventListener('change'",  '_applySectionBg(sec)'],
+  ['js/props/prop-section.js',    'bgImgRemove.addEventListener',              "addEventListener('click'",   '_applySectionBg(sec)'],
+  ['js/props/prop-sticker.js',    "'#stk-preset-select')",                     "addEventListener('change'",  'rerender('],
+  ['js/props/prop-sticker.js',    "'#stk-icon-replace')",                      'openIconifyModal',           'rerender('],
+  ['js/props/prop-text-wireup-bubble.js', "'bubble-style-select')",            "addEventListener('change'",  'applySpeechBubbleStyle'],
+  ['js/props/prop-text-wireup-bubble.js', 'const _setTail = (dir) =>',         '=>',                         'replaceWith('],
+  ['js/props/prop-text-wireup-bubble.js', 'const _setSize = (mode) =>',        '=>',                         'applyBubbleSize(tb)'],
+  ['js/props/prop-text-wireup-bubble.js', 'const _wireDim = (input, key, min, max) =>', "addEventListener('change'", 'applyBubbleSize(tb)'],
+  ['js/props/prop-text-wireup-label.js', "'label-shape-pill')",                "addEventListener('click'",   'if (rNumber2)'],
+  ['js/props/prop-text-wireup-label.js', "'label-shape-box')",                 "addEventListener('click'",   'if (rNumber2)'],
+  ['js/props/prop-text-wireup-label.js', "'label-shape-outline')",             "addEventListener('click'",   'if (rNumber2)'],
+  ['js/props/prop-text-wireup-label.js', "'label-shape-circle')",              "addEventListener('click'",   'if (rNumber2)'],
+  ['js/props/prop-text-wireup-label.js', "'label-shape-oval')",                "addEventListener('click'",   'if (rNumber2)'],
+  ['js/props/prop-text-wireup-label.js', "'label-shape-text')",                "addEventListener('click'",   'if (rNumber2)'],
+  ['js/props/prop-text-wireup-text-edit.js', 'container: chipContainer',       'onPick:',                    'applyColorToSel(cssRef)'],
+  ['js/props/prop-zoom.js',       "'#zm-img-clear')",                          "addEventListener('click'",   'rerender('],
+  ['js/props/prop-zoom.js',       "'#zm-ab-reset')",                           "addEventListener('click'",   'clearPinnedZoomShortEdge'],
+];
+/** 판정 — 몸통에 기록이 있고, 그 자리의 쓰기가 기록보다 «앞»에 있다. */
+const writeBeforeRecord = (body, write) => { const rec = body.search(RECORD_RE), w = body.indexOf(write); return rec >= 0 && w >= 0 && w < rec; };
+
+function checkPickSites(sites, tag) {
+  const bad = [];
+  for (const site of sites) {
+    const body = siteBody(site);
+    assert.match(body, RECORD_RE, `★${site[0]} «${site[1]}» 가 기록을 안 한다 — 칸을 못 만든다`);
+    assert.ok(body.includes(site[3]), `★${site[0]} «${site[1]}» 몸통에 쓰기 «${site[3]}» 가 없다 — 앵커가 늙었다`);
+    if (!writeBeforeRecord(body, site[3])) bad.push(`${site[0]} «${site[1]}»`);
+  }
+  assert.deepEqual(bad, [],
+    `★${tag}: «찍고 나서» 바꾼다(push-before). 앞 편집이 push-after 면 이 조작은 자기 칸을 잃고 ` +
+    '⌘Z 한 번에 다음 편집과 같이 사라진다 — 적용 먼저, 기록 나중.');
+}
+function controlPickSites(sites) {
+  /* PA-10 과 같은 꼴: 지금 몸통에서 기록 줄을 떼어 «맨 앞»(옛 모양)·«맨 뒤»(고친 모양)에 붙인다 — 지금 순서와 무관하다. */
+  for (const site of sites) {
+    const body = siteBody(site);
+    const rec = body.search(RECORD_RE);
+    assert.ok(rec >= 0, `★변환이 늙었다 — ${site[0]} 기록 줄을 못 찾았다`);
+    const ls = body.lastIndexOf('\n', rec) + 1, le = body.indexOf(';', rec) + 1;
+    const recLine = body.slice(ls, le), rest = body.slice(0, ls) + body.slice(le);
+    assert.equal(writeBeforeRecord(recLine + '\n' + rest, site[3]), false, `★${site[0]} «${site[1]}» push-before 변형본을 판정이 «못 잡는다»`);
+    assert.equal(writeBeforeRecord(rest + '\n' + recLine, site[3]), true, `★${site[0]} «${site[1]}» push-after 변형본을 판정이 «틀렸다»고 한다`);
+  }
+}
+
+test('PA-11 ★단추·피커·목록·올리기 서른아홉 자리는 «바꾸고 나서» 찍는다', () => checkPickSites(PICK_SITES, 'PA-11'));
+test('PA-12 ★음성·양성대조 — PA-11 의 판정이 자리마다 두 순서를 실제로 가르는가', () => controlPickSites(PICK_SITES));
+
+/* PA-13/PA-14 — 공용 폰트 피커(js/props/_font-picker.js) 한 자리. 쓰는 화면 = 글(txt) · 모달(mdl-typo) · 인용구(qt-typo) ·
+   그리드 줄(grd-typo — line-host 주인 버블·챗·비교·월계·카드도 같은 배선). onPick 이 기록을 안 하는 배선(txt)도 있어 «피커가» 뒤에 찍는다. */
+const FONT_PICKER_SITE = [['js/props/_font-picker.js', "const item = e.target.closest('.font-item')", 'if (item)', 'onPick(rawVal)']];
+test('PA-13 ★폰트 피커는 «고른 값을 적용하고 나서» 찍는다', () => checkPickSites(FONT_PICKER_SITE, 'PA-13'));
+test('PA-14 ★음성·양성대조 — PA-13 의 판정이 두 순서를 가르는가', () => controlPickSites(FONT_PICKER_SITE));
