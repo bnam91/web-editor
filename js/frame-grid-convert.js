@@ -410,6 +410,7 @@
       if (oldId) host.id = oldId;   // 리뷰 1 ⑤ — id 로 가리키는 것(참고 이미지·IAL 복귀·주석 대상)이 안 끊기게
       _fixBoxes(host);
       root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
+      if (wrap) wrap.dataset.gfWrapDs = wrapDsOf(wrap);   // 묶은 «뒤» 찍음(rebind 가 붙이는 키까지 같은 자)
       if (p.gridLines) root.frameGridLinesSync?.(host);   // 붙기 전엔 track 을 못 재 층이 비었다 — 붙은 뒤 다시 그림
       root.pushHistory?.('프레임 그리드로 바꾸기');
     } catch (e) {
@@ -430,6 +431,7 @@
   }
 
   /* ══ DOM 판 — 읽기·되짓기(CONV-REV) ══ */
+  const wrapDsOf = (w) => JSON.stringify(Object.entries(w.dataset).filter(([k]) => !/^gf[A-Z]/.test(k)).sort());   // G19 2조각 — 감싼 프레임 data 키(레이어 이름 등) 자 · gf 표식 뺌
   const cellCssOf = (fc) => JSON.stringify(CELL_CSS.map((p) => fc.style[p] || ''));
   function _kidOf(e) {
     const tb = e.classList.contains('text-block') ? e
@@ -472,7 +474,7 @@
     if (wrap) {
       const w = [];
       if (wrap.firstElementChild !== host) w.push('감싼 프레임 안 호스트 앞 블럭(옛 그릇은 그리드 «밑»만)');
-      if (wrap.style.cssText !== wrap.dataset.gfWrapCss || wrap.dataset.bg !== 'transparent' || wrap.dataset.freeLayout !== undefined) w.push('감싼 프레임 꾸밈을 바꿈(옛 그릇엔 꾸밈이 없다)');
+      if (wrap.style.cssText !== wrap.dataset.gfWrapCss || wrap.dataset.bg !== 'transparent' || wrap.dataset.freeLayout !== undefined || wrapDsOf(wrap) !== wrap.dataset.gfWrapDs) w.push('감싼 프레임 꾸밈을 바꿈(이름 등 · 옛 그릇엔 꾸밈·이름이 없다)');   // 2조각 ① — data 만 바뀐 편집(레이어 이름 layer-panel-items.js:85)도
       if (w.length) return { ok: false, why: w };
     }
     const res = planFromHost(readHost(host));
@@ -499,7 +501,7 @@
     if (placed) for (const q of placed) { const v = host.style.getPropertyValue(q); if (v && !(q === 'width' && freeTarget && block.dataset.gridWidth !== undefined)) block.style.setProperty(q, v); }   // 자유 프레임 폭은 그리드 폭 모델이 그림 · stack 은 stackW 파생 폭 그대로
     root.ensureHistoryCheckpoint?.();
     const hostId = host.id;
-    const out = wrap || host, wrapKids = wrap ? [...wrap.children].slice(1) : [];
+    const out = wrap || host, wrapKids = wrap ? [...wrap.children].slice(1).filter((c) => !c.classList.contains('drop-indicator')) : [];   // 2조각 — 끄는 중 표시선은 옛 그릇에 안 감(gridKids 와 같은 거름)
     const put = out.parentElement && out.parentElement.classList.contains('section-inner') ? row : block;   // 리뷰 2·3 ② — row 는 섹션 흐름 그릇(.section-inner 직속) 자리에서만 · 칼럼(.col)·프레임·칸 안이면 블럭만(앞으로 갈 때 «row 의 유일한 자식이면 row 째» 의 짝)
     try {
       out.replaceWith(put);

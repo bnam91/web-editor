@@ -175,8 +175,8 @@ async function exportHTMLFile() {
   // #16: 참고이미지 연결(data-ref-links)은 ScratchPadDB 참조 «기획 메타» — export엔 그 DB가 없어 死참조.
   //   배송본에서 제거(저장 경로 serializeCleanRoot에선 유지 → 로드 복원 가능).
   clone.querySelectorAll('[data-ref-links]').forEach(el => el.removeAttribute('data-ref-links'));
-  // 그리드=프레임모드 변환기 되돌림 표식(data-gf-* · js/frame-grid-convert.js) — 옛 줄 JSON·숨은 칸 글이 배송본에 새지 않게 걷는다(저장 경로엔 유지 → 다시 열어도 되돌리기 · 리뷰 2 ⑤)
-  clone.querySelectorAll('.frame-block[data-gf-from], .frame-block[data-gf-from] *').forEach(el => { for (const a of [...el.attributes]) if (a.name.startsWith('data-gf-')) el.removeAttribute(a.name); });
+  // 그리드=프레임모드 변환기 되돌림 표식(data-gf-* · js/frame-grid-convert.js) — 옛 줄 JSON·숨은 칸 글이 배송본에 새지 않게 걷는다(저장 경로엔 유지 → 다시 열어도 되돌리기 · 리뷰 2 ⑤ · G19 감싼 프레임 data-gf-wrap* 도 · 리뷰 G19 ②)
+  clone.querySelectorAll('.frame-block[data-gf-from], .frame-block[data-gf-from] *, .frame-block[data-gf-wrap]').forEach(el => { for (const a of [...el.attributes]) if (a.name.startsWith('data-gf-')) el.removeAttribute(a.name); });
   clone.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
   ['gd-tg-host', 'gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov', 'gd-has-sel'].forEach(c => clone.querySelectorAll('.' + c).forEach(el => { el.classList.remove(c); if (!el.getAttribute('class')) el.removeAttribute('class'); })); // P1.5 ⓔ 편집용 파생 표식 — 배송본은 아래 [style*=…] 규칙이 맡는다
   clone.querySelectorAll('.cell-selected').forEach(el => el.classList.remove('cell-selected')); // #5-b 테이블 셀 선택 마킹 (UI 상태 — export 유출 방지). rowspan/colspan은 HTML 속성이라 그대로 보존.
