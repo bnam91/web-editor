@@ -14,6 +14,8 @@ import { readLook, writeLook } from '../stroke-look.js';
 import { blockHeaderHTML, escHtml as _esc, checkHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만 · 굵기는 옛 bold/normal 줄 그대로
+import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import {
   radialStateOf, radialSetCount, RADIAL_LIMITS, RADIAL_DEFAULTS, RADIAL_ARC_PRESET, RADIAL_LOOK_KEYS,
   radialNormDeg, radialAutoDegs, radialItemIsManual, radialResetPlacement,
@@ -292,10 +294,13 @@ export function showRadialProperties(block, idx) {
       ${_typeRow('위치', 'rdl-label', _LABEL_OPTS, st.labelPos)}
       ${st.labelPos === 'none' || st.labelPos === 'inside' ? '' : _numRow('rdl-labelgap-number', '간격', st.labelGap, L.labelGap)}
       ${st.labelPos === 'outside' ? _numRow('rdl-labelwidth-number', '최대 폭', st.labelWidth, L.labelWidth) : ''}`, { title: 'Label' }),
+      sec('position', positionSectionHTML({ prefix: 'rdl', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'rdl', ialId: 'rdl-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
+  wireFloatToggle({ block: block, buttonId: 'rdl-float-toggle', rerender: () => { showRadialProperties(block, block._rdlSel ?? -1); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block: block, xId: 'rdl-x-number', yId: 'rdl-y-number' });
 
   const $ = (id) => document.getElementById(id);
   const rerender = () => window.renderRadialBlock?.(block);
