@@ -531,6 +531,10 @@ function _hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^
 /* ★HBQA 199(현빈 9510 QA ☐9 · 0.9.13) — GIF 단추·효과 고르기 직후 «흰 한 장» 번쩍: 미리보기도 내보내기와 같은 native(CDP Page.captureScreenshot · captureBeyondViewport — 창 보기를 잠깐 키워 찍음 = 번쩍)를 탔다.
    ⇒ 미리보기(opts.preview)는 비네이티브(H2C · isNativeCapture forceH2C)로 찍고 가이드 끄기(withGuideOff · 가이드 깜빡)도 건너뜀 · 캐시 키는 «P» 를 앞에 붙여 내보내기(native) 그림과 안 섞임.
    내보내기(_exportSlideGif → prepare 옵션 없음)는 옛 native 그대로(품질 무변). shortcut: 미리보기 그림은 H2C 라 내보낸 GIF 와 글꼴·그림자 같은 잔결이 다를 수 있다 — 같게 하려면 미리보기 전에 native 를 한 번 미리 찍어(선캡처) 그 캐시를 쓰게. */
+/* 227(GIF-BTN-FREEZE-SLIDEFX-LAG-01 · 9판 되돌림) — 찍은 칸 그림 캐시 = 꼴 전부. 옛 2칸이면 가로·세로·꽉 셋을 오갈 때 다시 찍어(아이맥 ≈1~1.9초 멈춤) 효과를 바꿀 때마다 멈췄다.
+   칸 = 꼴 3(가로 · 세로 · 꽉) × 미리보기/내보내기 2 = 6 (되돌리기 = 2). 메모리: 한 칸 그림 = 칸 px × 찍는 배율² × 4B · 최악(꽉 꼴 = 칸마다 블럭 크기 860×600 · 배율 1 · 칸 10)
+   ≈ 20MB/꼴 → 6칸 ≈ 124MB ⇒ 상한 SLIDE_SHOT_MB 96 — 넘으면 오래된 것부터 버림(지금 것 하나는 늘 남김 · 칸 6 이하면 ≈74MB 로 안 닿음). */
+const SLIDE_SHOT_CACHE = 6, SLIDE_SHOT_MB = 96;
 async function _frameCellImgs(block, opts = {}) {
   const pv = !!opts.preview;
   const cells = slideCells(block), sec = block.closest('.section-block');
@@ -542,10 +546,13 @@ async function _frameCellImgs(block, opts = {}) {
   const ST = readSlideState(block), L = ST.layout, vert = slideAxis(ST.fx) === 'y', bw = Math.max(1, block.offsetWidth), th = Math.max(1, block.clientHeight - (L.dots === 'top' || L.dots === 'bottom' ? dotBand(L) : 0));
   const full = slideInPlace(ST.fx) || slideWipe(ST.fx);   // 꽉 채우는 효과(제자리·전후 비교)는 첫 장면 칸이 블럭 꽉 ⇒ 그 크기로 찍어야 GIF = 첫 장면(두 «꼴»만 키에 · 효과마다 다시 찍지 않음)
   const wsPct = cells.map((c) => (full ? 100 : (normCardW(c.dataset.w) ?? L.cardW)));
-  const key = `${pv ? 'P' : ''}F|${vert ? 'y' : 'x'}${full ? 'F' : ''}|${bw}|${th}|${wsPct.join(',')}|${cells.map((c) => c.dataset.h ?? '').join(',')}|${cells.map((c) => c.dataset.bg ?? '').join(',')}|${_hash(cells.map((c) => c.innerHTML).join('\u0001'))}`;
+  const content = `${bw}|${th}|${L.cardW}|${Math.round(sec?.offsetWidth || 0)}|${cells.map((c) => `${c.dataset.w ?? ''}/${c.dataset.h ?? ''}/${c.dataset.bg ?? ''}`).join(',')}|${_hash(cells.map((c) => c.innerHTML).join('\u0001'))}`;   // 칸 내용·크기·찍는 배율(섹션 폭) — 꼴 밖 전부
+  const key = `${pv ? 'P' : ''}F|${vert ? 'y' : 'x'}${full ? 'F' : ''}|${content}`;
   if (block._sldImgs && block._sldImgs.key === key) return block._sldImgs.imgs;
-  const hit = block._sldCache?.get(key);   // 두 «꼴»(카드 폭 · 꽉)을 오가도 다시 안 찍게 최근 둘을 쥔다
-  if (hit) { block._sldImgs = hit; return hit.imgs; }
+  if (block._sldCache && block._sldCacheC !== content) block._sldCache.clear();   // 227 — 칸 내용이 바뀌면 그 블럭 옛 그림 전부 버림(옛 그림이 보이면 안 됨 · 메모리도)
+  block._sldCacheC = content;
+  const hit = block._sldCache?.get(key);   // 꼴(가로·세로·꽉)을 오가도 다시 안 찍는다 — 쓴 것은 맨 뒤로(오래된 것부터 버림)
+  if (hit) { block._sldCache.delete(key); block._sldCache.set(key, hit); block._sldImgs = hit; return hit.imgs; }
   const hsPct = cells.map((c) => (vert || full ? 100 : (normCardH(c.dataset.h) ?? 100)));
   const sizes = wsPct.map((w, i) => (vert ? [bw, Math.max(1, Math.round((th * w) / 100))] : [Math.max(1, Math.round((bw * w) / 100)), Math.max(1, Math.round((th * hsPct[i]) / 100))]));   // 효과 무관 «기본 꼴» 칸 크기(숨긴 칸도 제 크기 · 세로 효과는 % = 높이 몫 — 축만 키에)
   let imgs = cells.map(() => null), err = null;
@@ -590,7 +597,11 @@ async function _frameCellImgs(block, opts = {}) {
     }
   }
   block._sldImgs = { key, imgs, err, native };
-  if (!err) { if (!block._sldCache) block._sldCache = new Map(); block._sldCache.set(key, block._sldImgs); while (block._sldCache.size > 2) block._sldCache.delete(block._sldCache.keys().next().value); }
+  if (!err) {
+    const C = block._sldCache ||= new Map(); C.set(key, block._sldImgs);
+    const mb = () => [...C.values()].reduce((a, e) => a + e.imgs.reduce((b, cv) => b + (cv ? cv.width * cv.height * 4 : 0), 0), 0) / 1048576;
+    while (C.size > 1 && (C.size > SLIDE_SHOT_CACHE || mb() > SLIDE_SHOT_MB)) C.delete(C.keys().next().value);
+  }
   return imgs;
 }
 
