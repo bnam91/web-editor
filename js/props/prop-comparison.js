@@ -169,7 +169,7 @@ export function showComparisonProperties(block) {
       isUnderline: _allHas('textDecoration', 'underline'), isStrike: _allHas('textDecoration', 'line-through'),
       lh: _fv('lineHeight'), ls: _fv('letterSpacing'),
       sizeMin: 8, sizeMax: 96, showHighlight: false, showUnderline: true, showDots: false,
-      sizePh: String(parseInt(d.rowFont) || 18), lhPh: _fk.lineHeight?.mixed ? 'Mix' : '', lsPh: _fk.letterSpacing?.mixed ? 'Mix' : '',
+      sizePh: _fk.fontSize?.eff || String(parseInt(d.rowFont) || 18),   /* 같으면 보이는 크기(강조 칼럼 22 등)를 흐리게 · 섞이면 위 mix 가 «Mix» */ lhPh: _fk.lineHeight?.mixed ? 'Mix' : '', lsPh: _fk.letterSpacing?.mixed ? 'Mix' : '',
       mix: { fontSize: { mixed: !!_fk.fontSize?.mixed }, fontWeight: { mixed: !!_fk.fontWeight?.mixed }, color: { mixed: !!_fk.textColor?.mixed } },
     })}
       <div class="prop-row"><span class="prop-label">가로</span><div class="prop-align-group" id="cmpc-halign">${[['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']].map(([v, t]) => `<button class="prop-align-btn${!_fk.textAlign?.mixed && (_fv('textAlign') || 'center') === v ? ' active' : ''}" data-ha="${v}">${t}</button>`).join('')}</div></div>

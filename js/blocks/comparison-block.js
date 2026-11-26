@@ -1312,6 +1312,28 @@ export function cmpCellFmtSummary(block) {
     const vs = new Set(text.map(r => r[k] ?? ''));
     keys[k] = { mixed: vs.size > 1, value: vs.size === 1 ? [...vs][0] : '' };
   }
+  /* «Mix» = 보이는(풀린) 값이 다르면 — 키가 없어도 기본값(칼럼 글 크기·강조 칼럼 등)이 갈리면 섞임(FigCraft crates/doc/src/text.rs:1126 «every char shares one style … "Mixed" otherwise» = 풀린 꼴 기준 · 미카사 9판 «기본 18·22 다르면 흐린 18»).
+     eff = 그려진 칸의 계산값(키 있으면 그 키가 이미 그려져 있다) · 같으면 eff.value 를 패널 자리표시로. */
+  const cells = cmpGetSelCells(block).filter(a => cols[a.colIdx]?.rows?.[a.rowIdx]?.type !== 'image');
+  const els = cells.map(a => block.querySelector(`.cmp-row[data-col-idx="${a.colIdx}"][data-row-idx="${a.rowIdx}"]`)).filter(Boolean);
+  if (els.length && typeof getComputedStyle === 'function') {
+    const hex = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return ''; const [r, g, b, a = 1] = m[1].split(',').map(Number); return a === 0 ? '' : '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join(''); };
+    const READ = {
+      fontSize: (cs) => Math.round(parseFloat(cs.fontSize)),
+      fontWeight: (cs) => Number(cs.fontWeight),
+      fontFamily: (cs) => cs.fontFamily,
+      lineHeight: (cs) => (cs.lineHeight === 'normal' ? 'normal' : Math.round((parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)) * 100) / 100),
+      letterSpacing: (cs) => (cs.letterSpacing === 'normal' ? 0 : Math.round(parseFloat(cs.letterSpacing) * 10) / 10),
+      textColor: (cs) => hex(cs.color),
+      cellBg: (cs) => hex(cs.backgroundColor),
+    };
+    for (const [k, rd] of Object.entries(READ)) {
+      const ev = new Set(els.map(e => String(rd(getComputedStyle(e)))));
+      keys[k].effMixed = ev.size > 1;
+      keys[k].eff = ev.size === 1 ? [...ev][0] : '';
+      if (keys[k].effMixed) { keys[k].mixed = true; keys[k].value = ''; }
+    }
+  }
   return { nText: text.length, nImg: rows.length - text.length, keys, rows: text };
 }
 /** 고른 글 칸 전부에 patch(키 → 값 · '' = 키 지움) 또는 patch(row) 함수. 정규화 = CMP_ROW_KEEP(무효 값은 그 칸에서 버림).
