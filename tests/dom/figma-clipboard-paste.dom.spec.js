@@ -12,7 +12,8 @@
  *   FP7 ⌘Z 한 번 = 붙이기 전 섹션 수
  *   FP8 [지킴] importFigmaFrames(frames) 자리 인자 없음 = 옛 동작(고른 섹션 있어도 끝)
  *   FP9 [음성·보안 ④] text/html 에 «(figma)» 글자만(꼴 아님) → 사건 안 잡음 · 섹션 수 그대로
- *   FP10 [음성·보안 ④] (figma)…(/figma) 꼴이나 해독 실패(쓰레기 base64) → 사건 안 잡음 · 섹션 수 그대로
+ *   FP10 [보안 ④ · 셋째 리뷰로 바뀜] (figma)…(/figma) 꼴이나 해독 실패(쓰레기 base64) → 꼴만 보고 잡음(해독은 Worker) · «못 읽었어요» 알림 · 섹션 수 그대로(붙여넣기 0)
+ *   FP11 [보안 셋째 ①] 선택에 같은 FRAME 15만 번(실측 clip-4 를 다시 짠 공격 클립보드) → 새 섹션 ≤ 50 · «앞 50개만» 알림 · 저장본 섹션도 ≤ 50
  * 양성대조(실측은 커밋 메시지): 처리기 갈래 삭제 → FP1~FP4·FP7 빨강 · 음성칸 초록.
  * ⛔고정 대기 0(expect.poll · 조건 대기).
  */
@@ -132,10 +133,43 @@ test('FP9 [음성] «(figma)» 글자만 → 안 잡음', async ({ page }) => {
   expect((await secIds(page)).length).toBe(3);
 });
 
-test('FP10 [음성] 꼴은 맞고 해독 실패 → 안 잡음', async ({ page }) => {
+test('FP10 꼴은 맞고 해독 실패 → 잡고 알림만 · 붙여넣기 0', async ({ page }) => {
   await scene(page);
   await deselect(page);
-  expect(await paste(page, { html: '<span data-buffer="<!--(figma)Zm9vYmFyYmF6(/figma)-->"></span>', text: '' })).toBe(false);
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await paste(page, { html: '<span data-buffer="<!--(figma)Zm9vYmFyYmF6(/figma)-->"></span>', text: '' })).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__t.join(' | '))).toContain('못 읽었어요');
   expect((await secIds(page)).length).toBe(3);
+});
+
+/* 공격 클립보드: 실측 clip-4 의 스키마로 메시지를 다시 짠다(선택 = 같은 FRAME guid 15만 번) — 시험 쪽(node)에서만 kiwi compileSchema */
+async function bombHtml() {
+  const { pathToFileURL } = require('url');
+  const nm = (p) => pathToFileURL(path.join(__dirname, '../../node_modules', p)).href;
+  const { inflateSync, deflateSync } = await import(nm('fflate/esm/index.mjs'));
+  const { decompress } = await import(nm('fzstd/esm/index.mjs'));
+  const { decodeBinarySchema, compileSchema } = await import(nm('kiwi-schema/kiwi-esm.js'));
+  const h = clip('clip-4-frame');
+  const buf = Buffer.from(h.slice(h.indexOf('(figma)') + 7, h.indexOf('(/figma)')), 'base64');
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const n0 = dv.getUint32(12, true), c0 = buf.subarray(16, 16 + n0);
+  const n1 = dv.getUint32(16 + n0, true), c1 = buf.subarray(20 + n0, 20 + n0 + n1);
+  const S = compileSchema(decodeBinarySchema(inflateSync(c0)));
+  const msg = S.decodeMessage(decompress(c1));
+  const fr = msg.nodeChanges.find((n) => n.type === 'FRAME');
+  msg.clipboardSelectionRegions = [{ ...msg.clipboardSelectionRegions[0], nodes: Array(150000).fill(fr.guid) }];
+  const m = deflateSync(S.encodeMessage(msg));
+  const u32 = (x) => { const b = Buffer.alloc(4); b.writeUInt32LE(x); return b; };
+  const out = Buffer.concat([buf.subarray(0, 12), u32(c0.length), c0, u32(m.length), Buffer.from(m)]);
+  return `<span data-buffer="<!--(figma)${out.toString('base64')}(/figma)-->"></span>`;
+}
+
+test('FP11 같은 FRAME 15만 번 → 새 섹션 ≤ 50 · 알림 · 저장본도', async ({ page }) => {
+  const html = await bombHtml();
+  await scene(page, 1);
+  await deselect(page);
+  expect(await paste(page, { html, text: '' })).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__t.join(' | ')), { timeout: 15000 }).toMatch(/앞 50개|못 읽었어요/);
+  const n = (await secIds(page)).length;
+  expect(n - 1).toBeLessThanOrEqual(50);
+  expect(await page.evaluate(() => (window.getSerializedCanvas().match(/class="section-block/g) || []).length)).toBeLessThanOrEqual(51);
 });
