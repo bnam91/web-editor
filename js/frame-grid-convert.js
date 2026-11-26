@@ -322,13 +322,16 @@
     /* 미카사 11A S8 — 프레임(자유·stack) 안 그리드: 넣을 때 프레임이 쓰는 자리(block-factory.js:1930-1940 _insertToFlowFrame B · block-drag.js:3226-3230 makeAbsolute ·
        grid-block.js:885 fitGridWidthToFreeFrame · frame-geometry.js:613-640 applyFrameHAlignToChild) = 자리 꼴 → 호스트로 실어 가고 되돌릴 때 그때 호스트 자리로 */
     const inFrame = !!(block.parentElement && block.parentElement.classList.contains('frame-block'));
-    const PLACE = /^(position|left|top|width|transform|align-self|margin-left|margin-right)$/;
+    const PLACE = /^(position|left|top|width|transform|align-self|margin-left|margin-right|margin-top|margin-bottom|flex-shrink)$/;   // + stack 단추 _convertFreeLayoutToStack(prop-frame.js:266-273 flex-shrink 0) · stack→자유 _convertStackToFree(:362 margin 0) — 그 손이 쓰는 값만(아래 placeBad)
     const st = block.style, placeBad = [];
     if (inFrame) {
       if (!['', 'absolute'].includes(st.position)) placeBad.push(`position ${st.position}`);
       if (!['', 'none'].includes(st.transform)) placeBad.push(`transform ${st.transform}`);
       for (const q of ['marginLeft', 'marginRight']) if (!['', '0px', 'auto'].includes(st[q])) placeBad.push(`${q} ${st[q]}`);
-      if (block.dataset.gridWidth && st.width !== `${block.dataset.gridWidth}px`) placeBad.push(`폭 ${st.width} ≠ 그리드 폭 모델 ${block.dataset.gridWidth}px`);
+      for (const q of ['marginTop', 'marginBottom']) if (!['', '0px'].includes(st[q])) placeBad.push(`${q} ${st[q]}`);
+      if (!['', '0'].includes(st.flexShrink)) placeBad.push(`flex-shrink ${st.flexShrink}`);   // ⛔flex 계열 통째 열기 금지 — 쓰는 손이 쓰는 0 만
+      const freeFr = block.parentElement.dataset.freeLayout === 'true';   // stack 프레임 폭은 stackW 파생(prop-frame.js:242 _applyStackChildWidths) — 그리드 폭 모델과 견주는 건 자유 프레임만
+      if (freeFr && block.dataset.gridWidth && st.width !== `${block.dataset.gridWidth}px`) placeBad.push(`폭 ${st.width} ≠ 그리드 폭 모델 ${block.dataset.gridWidth}px`);
     }
     const blockStyleExtra = [...block.style].filter((q) => !OWN_STYLE.test(q) && !(inFrame && PLACE.test(q)));
     const cellBorderOn = [...inner.querySelectorAll(':scope > .grd-cell')].some((k) => parseFloat(getComputedStyle(k).borderTopWidth) > 0 || parseFloat(getComputedStyle(k).borderLeftWidth) > 0);
@@ -351,7 +354,7 @@
       const place = Object.fromEntries([...block.style].filter((q) => PLACE.test(q)).map((q) => [q, st.getPropertyValue(q)]));
       for (const [q, v] of Object.entries(place)) host.style.setProperty(q, v);
       if (/px$/.test(st.width)) host.dataset.width = String(Math.round(parseFloat(st.width)));
-      for (const k of ['offsetX', 'offsetY']) if (block.dataset[k] !== undefined) host.dataset[k] = block.dataset[k];
+      for (const k of ['offsetX', 'offsetY', 'stackW']) if (block.dataset[k] !== undefined) host.dataset[k] = block.dataset[k];   // stackW = stack 프레임이 폭을 다시 낼 때 읽는 뜻
       host.dataset.gfPlace = JSON.stringify(place);
     }
     if (p.hidden.length) host.dataset.gfHidden = JSON.stringify(p.hidden);
@@ -442,15 +445,20 @@
     const { row, block } = root.makeGridBlock({ cols: m.cols, rows: m.rows, cells, gap: +ds.colGap, rowGap: +ds.rowGap, colGap: +ds.colGap, valign: ds.valign, cellPadY: +ds.cellPadY });
     if (m.merges.length) block.dataset.merges = JSON.stringify(m.merges);
     for (const [k, v] of Object.entries(ds)) if (!REBUILT.includes(k) && v !== undefined) block.dataset[k] = v;   // 옛 키 전부(keep · 칸 테두리 · 칸 사이 줄 · 외곽선)
-    const placed = host.dataset.gfPlace ? Object.keys(parse(host.dataset.gfPlace, {})) : null;   // 프레임 안에서 온 그리드 — 지금 호스트 자리(옮겼으면 옮긴 자리)로
+    /* 프레임 안에서 온 그리드 — 지금 호스트가 «프레임 안»일 때만 그 자리(옮겼으면 옮긴 자리)로. 섹션 흐름으로 끌려 나왔으면 자리 꼴 안 실음(대성 확인 ⑴) */
+    const hostFrame = host.parentElement && host.parentElement.classList.contains('frame-block') ? host.parentElement : null;
+    const placed = host.dataset.gfPlace && hostFrame ? Object.keys(parse(host.dataset.gfPlace, {})) : null;
+    const freeTarget = !!(hostFrame && hostFrame.dataset.freeLayout === 'true');
     if (placed) {
       const hw = host.style.width;
-      if (block.dataset.gridWidth !== undefined && /px$/.test(hw)) block.dataset.gridWidth = String(Math.round(parseFloat(hw)));
-      for (const k of ['offsetX', 'offsetY']) if (host.dataset[k] !== undefined) block.dataset[k] = host.dataset[k];
+      if (freeTarget && block.dataset.gridWidth !== undefined && /px$/.test(hw)) block.dataset.gridWidth = String(Math.round(parseFloat(hw)));
+      for (const k of ['offsetX', 'offsetY', 'stackW']) if (host.dataset[k] !== undefined) block.dataset[k] = host.dataset[k]; else delete block.dataset[k];
+    } else if (host.dataset.gfPlace) {
+      for (const k of ['offsetX', 'offsetY']) delete block.dataset[k];   // 흐름으로 나온 그리드엔 자유 좌표 키가 뜻이 없다
     }
     if (host.dataset.layerName && host.dataset.layerName !== '그리드') block.dataset.layerName = host.dataset.layerName;
     root.renderGridBlock(block);
-    if (placed) for (const q of placed) { const v = host.style.getPropertyValue(q); if (v && !(q === 'width' && block.dataset.gridWidth !== undefined)) block.style.setProperty(q, v); }   // 폭은 그리드 폭 모델이 그림
+    if (placed) for (const q of placed) { const v = host.style.getPropertyValue(q); if (v && !(q === 'width' && freeTarget && block.dataset.gridWidth !== undefined)) block.style.setProperty(q, v); }   // 자유 프레임 폭은 그리드 폭 모델이 그림 · stack 은 stackW 파생 폭 그대로
     root.ensureHistoryCheckpoint?.();
     const hostId = host.id;
     const put = host.parentElement && host.parentElement.classList.contains('section-inner') ? row : block;   // 리뷰 2·3 ② — row 는 섹션 흐름 그릇(.section-inner 직속) 자리에서만 · 칼럼(.col)·프레임·칸 안이면 블럭만(앞으로 갈 때 «row 의 유일한 자식이면 row 째» 의 짝)
