@@ -1602,13 +1602,21 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
        (겹침 없는 흐름이라 그림은 같다 · 흐름 프레임이 노드를 갖게 되면 노드에 싣고 곱셈을 걷는다). */
     function _processFrameBlock(fb, mul = 1) {
       const m = mul * (_opacityOf(fb) ?? 1);
-      _blockChildren(fb).forEach(b => {
-        _blockAll(b, psEx).forEach(x => {   // G19 — 그리드면 자식 블럭까지
+      /* FIGMA-FLOW-FRAME-GAP-01(0.9.13 · 대성 261126) — 펴는 흐름 프레임의 «자식 사이 간격»(flex column gap · 저장 data-gap → style.gap)을 gap 블럭으로 · 차례 = DOM 차례(앞 판: 직속 블럭 먼저 · 안 프레임 뒤)
+         간격 = 살아 있는 요소의 계산값(배율 무관 CSS px) · flex 세로일 때만(블럭 꼴이면 gap 이 안 그려짐) · 살아 있는 요소가 없으면(복제본) 인라인 값 */
+      const _live = (fb.id && typeof document !== 'undefined' && document.getElementById(fb.id)) || fb, _cs = typeof getComputedStyle === 'function' ? getComputedStyle(_live) : {};
+      const gap = _cs.display ? (/flex/.test(_cs.display) && /^column/.test(_cs.flexDirection) ? parseFloat(_cs.rowGap) || 0 : 0) : (parseFloat(fb.style.rowGap) || 0);
+      let n = 0;
+      [...fb.children].forEach(c => {
+        const at = blocks.length;
+        if (c.classList.contains('frame-block')) _processFrameBlock(c, m);
+        else if (_isContentBlock(c)) _blockAll(c, psEx).forEach(x => {   // G19 — 그리드면 자식 블럭까지
           if (m < 1 && x.type !== 'gap') x.opacity = Math.round((x.opacity ?? 1) * m * 1000) / 1000;
           blocks.push(x);
         });
+        if (blocks.length === at) return;
+        if (n++ && gap > 0) blocks.splice(at, 0, { type: 'gap', height: gap });
       });
-      fb.querySelectorAll(':scope > .frame-block').forEach(nested => _processFrameBlock(nested, m));
     }
     // free-layout 프레임: 절대배치 구조 보존(높이·배경·자식 위치) → 렌더 충실도↑.
     function _frameBlock(fb) {
