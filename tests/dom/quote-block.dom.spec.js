@@ -828,6 +828,8 @@ const panelCensus = (page) => page.evaluate(() => {
     alignBtns: [...p.querySelectorAll('#qt-align-group [data-al]')].map(e => e.getAttribute('data-al')),
     valignGroup: p.querySelectorAll('#qt-valign-group').length,
     valignBtns: [...p.querySelectorAll('#qt-valign-group [data-qv]')].map(e => e.getAttribute('data-qv')),
+    valignLive: p.querySelectorAll('#qt-valign-group [data-qv]:not([disabled])').length,   // ★기대 바뀜(표준 128 · 탑 워커 261126) — stack 은 줄째 없음 → disabled 줄
+    valignWhy: p.querySelector('#qt-valign-group [data-qv]')?.title || '',
     markDySlider: p.querySelectorAll('#qt-markdy-slider').length,
     markDyNumber: p.querySelectorAll('#qt-markdy-number').length,
     labels: [...p.querySelectorAll('.prop-label')].map(e => e.textContent.trim()),
@@ -966,10 +968,9 @@ test('Q15 ★★⒝ 부호 ★y 슬라이더(두 꼴 ★모두) ＋ ★세로 �
 
   /* ㉠ ★명부 — ★y 슬라이더가 ★«쌍»으로 서 있나(`_pairRow` 꼴). */
   const c = await panelCensus(page);
-  expect(c.markDySlider, `★★부호 ★y 슬라이더(#qt-markdy-slider)가 ★있어야 한다.\n` +
-    `  ⚰️핀 a3556b936f8f 실측 = ★0 · 그때 슬라이더 전수 = [qt-marksize · qt-gap · qt-fontsize]\n` +
-    `  지금 잰 슬라이더 명부: ${JSON.stringify(c.sliders)}`).toBe(1);
-  expect(c.markDyNumber, '★숫자칸도 ★같이 있어야 한다(이 패널의 ★슬라이더＋숫자 «쌍» 관례)').toBe(1);
+  // ★기대 바뀜(표준 128 · 탑 워커 261126) — 부호 위치 = 표준 슬롯 숫자 칸 하나(슬라이더 걷음 · 숫자 칸 id 무변)
+  expect(c.markDySlider, `★부호 위치 슬라이더(#qt-markdy-slider)는 걷었다. 지금 잰 슬라이더 명부: ${JSON.stringify(c.sliders)}`).toBe(0);
+  expect(c.markDyNumber, '★숫자칸(#qt-markdy-number)은 있어야 한다').toBe(1);
 
   /* ㉡ ★★슬라이더를 ★움직이면 ★부호가 ★내려간다 — ★inline·stack ★둘 다(P4 실측대로). */
   for (const layout of ['inline', 'stack']) {
@@ -978,13 +979,14 @@ test('Q15 ★★⒝ 부호 ★y 슬라이더(두 꼴 ★모두) ＋ ★세로 �
     const got = {};
     for (const val of [-30, 0, 30]) {
       got[val] = await page.evaluate((v) => {
-        const s = document.getElementById('qt-markdy-slider');
-        s.value = String(v);
-        s.dispatchEvent(new Event('input', { bubbles: true }));   /* ★슬라이더의 ★진짜 경로 */
+        const n = document.getElementById('qt-markdy-number');   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 대신 숫자 칸(표준 슬롯 · input = 범위 안 즉시)
+        n.value = String(v);
+        n.dispatchEvent(new Event('input', { bubbles: true }));
+        n.dispatchEvent(new Event('change', { bubbles: true }));
         return null;
       }, val).then(() => vOf(page));
       const n = await page.evaluate(() => document.getElementById('qt-markdy-number').value);
-      expect(Number(n), `★[${layout}] ★숫자칸이 ★슬라이더를 ★따라와야 한다(«쌍»). 잰 값 ${n}`).toBe(val);
+      expect(Number(n), `★[${layout}] ★숫자칸 값. 잰 값 ${n}`).toBe(val);
     }
     for (const val of [-30, 0, 30]) {
       expect(got[val].markDy, `★[${layout}] ★모델(dataset.markDy)에 ★안 써졌다. 잰 값 ${got[val].markDy}`).toBe(String(val));
@@ -1044,10 +1046,10 @@ test('Q15 ★★⒝ 부호 ★y 슬라이더(두 꼴 ★모두) ＋ ★세로 �
   await setup(page, { layout: 'stack', text: '안녕' });
   await openPanel(page);
   const cs2 = await panelCensus(page);
-  expect(cs2.valignGroup, `★★stack 에서는 ★«세로 정렬» 줄이 ★없어야 한다 — ★눌러도 ★안 움직이는 칸을 ★내지 않는다(P4 실측). 잰 값 ${cs2.valignGroup}`).toBe(0);
-  expect(cs2.markDySlider, '★★그런데 ★y 슬라이더는 ★stack 에도 ★있어야 한다(P4: translateY 는 ★두 꼴 모두 먹는다)').toBe(1);
-  const hint = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-hint')].map(e => e.textContent).join(' '));
-  expect(/세로/.test(hint), `★★그 자리에 ★까닭이 ★글로 적혀 있어야 한다(⛔없는 칸을 ★말 없이 ★지우지 않는다). 잰 안내문 「${hint.slice(0, 200)}」`).toBe(true);
+  // ★기대 바뀜(표준 128 · 탑 워커 261126) — stack = 줄째 없음 → «disabled + 까닭 title» 줄(옛 prop-hint 문장 자리 · 흐름 X/Y 6-2 꼴). 눌러도 안 움직이는 «산» 단추는 여전히 0.
+  expect(cs2.valignLive, `★★stack 에서는 ★눌리는 «세로 정렬» 단추가 ★없어야 한다(P4 실측). 잰 값 ${cs2.valignLive}`).toBe(0);
+  expect(cs2.markDyNumber, '★★그런데 ★부호 위치 칸은 ★stack 에도 ★있어야 한다(P4: translateY 는 ★두 꼴 모두 먹는다)').toBe(1);
+  expect(/세로/.test(cs2.valignWhy), `★★까닭이 disabled 단추 title 로 적혀 있어야 한다(⛔말 없이 막지 않는다). 잰 값 「${cs2.valignWhy.slice(0, 200)}」`).toBe(true);
 
   /* ㉤ ★왕복 — ★두 칸이 ★저장 왕복(rebindAll 재렌더)을 ★산다. */
   const rt = await page.evaluate(() => {
@@ -1863,10 +1865,12 @@ test('Q21 ★1012t1H 패널 꼴 — 인용구 패널 (H6: 블럭 넣기 select 0
   const pnStack = await page.evaluate(() => ({
     layout: window.__qt.dataset.layout,
     hints: [...document.getElementById('panel-right').querySelectorAll('.prop-hint')].map(e => e.textContent),
+    why: document.querySelector('#panel-right #qt-valign-group [data-qv][disabled]')?.title || '',   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   }));
   expect(pnStack.layout, '★전제 — stack 꼴로 바뀌었다').toBe('stack');
-  expect(pnStack.hints.length, `★1017t1a1 음성 — stack 패널엔 남긴 안내 1건이 있어야 한다. 잰 값 ${JSON.stringify(pnStack.hints)}`).toBe(1);
-  expect(/세로 정렬/.test(pnStack.hints[0]), `★1017t1a1 음성 — 남은 안내가 「세로 정렬」 문구가 아니다. 잰 값 ${JSON.stringify(pnStack.hints)}`).toBe(true);
+  // ★기대 바뀜(표준 128 · 탑 워커 261126) — 남긴 안내는 prop-hint 가 아니라 stack 의 disabled 세로 정렬 줄 title 로 산다 ⇒ hint 0 · title 에 「세로 정렬」
+  expect(pnStack.hints.length, `★stack 패널 prop-hint 0. 잰 값 ${JSON.stringify(pnStack.hints)}`).toBe(0);
+  expect(/세로 정렬/.test(pnStack.why), `★1017t1a1 음성 — 남은 안내(title)가 「세로 정렬」 문구가 아니다. 잰 값 ${JSON.stringify(pnStack.why)}`).toBe(true);
   /* ★★원복 — 아래 H3(⑷)가 ★`window.__qt` 를 ★★다시 ★live 로 읽는다(`dist()`). stack 으로 바꿔 둔 채
      두면 그 칸이 ★엉뚱한 블럭(stack)을 재게 된다 ⇒ inline 으로 ★되돌린다(패널은 안 열어도 된다 — dist() 는
      패널 DOM 이 아니라 block 자체와 renderQuoteBlock 만 쓴다). */
