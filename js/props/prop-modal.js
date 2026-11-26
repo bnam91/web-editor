@@ -909,10 +909,13 @@ export function showModalIconProperties(block) {
   if (_icnGrp && !_icnGrp.querySelector(':scope > .prop-section[data-sec]')) _icnGrp.remove();
 
   // 돌아가는 문 — 없으면 모달 속성으로 못 돌아온다(아이콘 패널은 모달을 모른다).
-  const back = document.createElement('div');
-  back.className = 'prop-section';
-  back.innerHTML = '<button class="prop-btn-full" id="mdl-icn-back">← 모달 속성으로</button>';
-  propPanel.insertBefore(back, propPanel.firstChild);
+  /* 이름표 상자 맨 위에 단추만 — 옛: data-sec 없는 손짠 .prop-section 을 패널 맨 앞에 꽂아 «키 없는 절»이 생겼다(0.9.13 NEW-현빈QA-MATRIX-EMPTY-SECTION) */
+  const back = document.createElement('button');
+  back.className = 'prop-btn-full';
+  back.id = 'mdl-icn-back';
+  back.textContent = '← 모달 속성으로';
+  const _head = propPanel.querySelector(':scope > .prop-section .prop-block-label')?.closest('.prop-section') || propPanel;
+  _head.insertBefore(back, _head.firstChild);
 
   /* ⭐아이콘블럭 패널의 「교체」 두 버튼을 «모달의 문»으로 돌려놓는다.
      ⛔그대로 두면 사고다 — 그 두 버튼은 콜백 없이 openIconifyModal 을 부르고
