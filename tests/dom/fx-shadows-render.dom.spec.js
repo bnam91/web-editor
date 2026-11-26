@@ -162,10 +162,11 @@ test('G5 프레임 — inner = ::after 겹(안 위쪽 어두움) · drop spread 
   expect(p1[0].every(v => v < 40), `★안 위쪽 띠 = inner 검정 ${JSON.stringify(p1[0])} (전 ${JSON.stringify(p0[0])})`).toBe(true);
   /* W2 — ::after 겹(z-index 100)이 합성 층을 하나 더 만들어 칠 색이 채널마다 1 씩 반올림이 갈린다(수지 실측 220,237,254 → 221,238,255) · 눈 차이 0 이라 ±2 로 잼 */
   expect(p1[1].every((v, i) => Math.abs(v - p0[1][i]) <= 2), `가운데 무변(±2) ${p1[1]} / ${p0[1]}`).toBe(true);
-  /* 에셋 — inner·spread 는 안 받는다(R2 대기) */
+  /* 에셋 — ★기대 바뀜(W3 · 대성 261127 ⓐ): inner = --fxsh-inner(::before 상자) · drop spread = 상자 box-shadow */
   await rows(page, 'gA', [{ type: 'inner', y: 6 }, { type: 'drop', spread: 5 }]);
-  expect(await page.evaluate(() => window.fxShadowsOf(document.getElementById('gA')).map(r => [r.type, r.spread]))).toEqual([['drop', 0], ['drop', 0]]);
-  expect(await page.evaluate(() => document.getElementById('gA').style.boxShadow)).toBe('');
+  expect(await page.evaluate(() => window.fxShadowsOf(document.getElementById('gA')).map(r => [r.type, r.spread]))).toEqual([['inner', 0], ['drop', 5]]);
+  expect(await page.evaluate(() => document.getElementById('gA').style.boxShadow)).toMatch(/5px/);
+  expect(await page.evaluate(() => document.getElementById('gA').style.getPropertyValue('--fxsh-inner'))).toMatch(/inset/);
   expect(errs).toEqual([]);
 });
 

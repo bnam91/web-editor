@@ -93,9 +93,9 @@ test('M5 저장값은 범위로 안 죈다(소수·blur>40 유지) · 사람 값
   assert.ok(f.dataset.fxShadows, '소수 한 줄은 옛 6키로 못 적는다 → 배열');
 });
 
-test('M6 에셋 = inner·spread 없음(R2 대기) · 도형/프레임 = 있음', () => {
+test('M6 에셋도 inner·spread 를 받는다(★기대 바뀜 W3 · 대성 261127 ⓐ = Inner 상자 · Drop spread 상자) · 도형/프레임 = 있음', () => {
   const a = el('asset-block'); M.setFxShadows(a, [{ type: 'inner', spread: 4 }, { x: 1 }], { history: false });
-  assert.deepEqual(M.fxShadowsOf(a).map(r => [r.type, r.spread]), [['drop', 0], ['drop', 0]]);
+  assert.deepEqual(M.fxShadowsOf(a).map(r => [r.type, r.spread]), [['inner', 4], ['drop', 0]]);
   const f = el('frame-block'); M.setFxShadows(f, [{ type: 'inner', spread: 4 }], { history: false });
   assert.deepEqual(M.fxShadowsOf(f).map(r => [r.type, r.spread]), [['inner', 4]]);
 });

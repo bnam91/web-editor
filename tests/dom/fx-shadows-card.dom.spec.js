@@ -6,7 +6,7 @@
  *   C4 R4 범위: X 1234.5 → 1234.5(배열) · X 40000 → 30000 · Blur 300 → 250
  *   C5 줄 − → 한 줄 · 옛 6키로 돌아감(그 줄이 옛 꼴로 적힐 수 있을 때)
  *   C6 줄 눈 → 그 줄만 on:false · 머리 눈 → 전부 · 머리 ✕ → 키 0
- *   C7 [지킴] 에셋 카드 = 종류·Spread 칸 없음(W3 에서 염) · 텍스트 카드 = 옛 칸 그대로
+ *   C7 에셋 카드 = 종류·Spread 칸 있음(W3 · 대성 ⓐ)
  *   바닥(f3049642d) 대조: 카드가 옛 한 줄 → C1~C6 빨강 예측.
  * ⛔page.waitForTimeout 0곳 — 조건 기다림만.
  */
@@ -119,11 +119,11 @@ test('C6 줄 눈 · 머리 눈 · 머리 ✕', async ({ page }) => {
   await expect.poll(() => ds(page, 'cSh').then(shadowKeys)).toEqual([]);
 });
 
-test('C7 [지킴] 에셋 카드 = 종류·Spread 없음', async ({ page }) => {
+test('C7 에셋 카드 = 종류·Spread 칸 있음(★기대 바뀜 W3 · 대성 ⓐ)', async ({ page }) => {
   await setup(page);
   await pick(page, 'cA', 'asset'); await addShadow(page, 'asset');
-  expect(await page.evaluate(() => !!document.getElementById('asset-fxsh-type'))).toBe(false);
-  expect(await page.evaluate(() => !!document.getElementById('asset-fxsh-spread-num'))).toBe(false);
+  expect(await page.evaluate(() => !!document.getElementById('asset-fxsh-type'))).toBe(true);
+  expect(await page.evaluate(() => !!document.getElementById('asset-fxsh-spread-num'))).toBe(true);
   const labels = await page.evaluate(() => [...document.querySelectorAll('#asset-fxsh-body .prop-label')].map((e) => e.textContent.trim()));
-  expect(labels, 'effects-registry A6 과 같은 칸(옛 다섯)').toEqual(['X', 'Y', 'Blur', '불투명도', '색상']);
+  expect(labels, 'effects-registry A6 과 같은 칸').toEqual(['X', 'Y', 'Blur', 'Spread', '불투명도', '색상']);
 });
