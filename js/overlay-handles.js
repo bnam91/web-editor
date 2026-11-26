@@ -2968,6 +2968,20 @@ function grdClearRange() {
   return had;
 }
 
+/** ★278행(지디 ⓐ · 구글 시트 «⇧클릭 = 앵커에서 그 칸까지 사각 범위») — 드릴 중(이 그리드만 고름 + 활성 줄 또는 범위) ⇧클릭한 «이 그리드의 바깥 칸»으로 범위를 넓힌다.
+ *  앵커 = 지금 범위의 앵커 → 없으면 활성 줄의 칸. 넓혔으면 true(부르는 쪽 block-drag 가 블럭 넣고빼기로 안 간다). 드릴 아님·칸 밖이면 false(옛 ⇧ = 블럭 넣고빼기). */
+function grdExtendRangeClick(block, target) {
+  if (!block || !window.grdIsSoleSelected?.(block)) return false;
+  const cell = target && target.closest ? target.closest('.grd-cell[data-r][data-c]') : null;
+  if (!cell || cell.parentElement?.parentElement !== block || !cell.parentElement.classList.contains('grd-inner')) return false;
+  const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+  const live = grdGetRange(block) ? _grdRange : null;
+  const al = live ? null : window.grdGetActiveLine?.(block);
+  const ar = live ? live.ar : Number(al?.r), ac = live ? live.ac : Number(al?.c);
+  if (![r, c, ar, ac].every(Number.isInteger)) return false;
+  return grdSetRange(block, { r0: ar, c0: ac, r1: r, c1: c });
+}
+
 function _updateGridRangeRect(overlay, block) {
   if (!overlay) return;
   const rng = _grdRange && _grdRange.block === block ? grdGetRange(block) : null;
@@ -3067,6 +3081,7 @@ document.addEventListener('mousedown', _onGridRangeMouseDown);   // ★버블(�
 
 window.grdGetRange = grdGetRange;
 window.grdSetRange = grdSetRange;
+window.grdExtendRangeClick = grdExtendRangeClick;
 window.grdClearRange = grdClearRange;
 
 window.showGridGutters = showGridGutters;
