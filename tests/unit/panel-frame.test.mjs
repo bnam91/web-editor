@@ -90,6 +90,12 @@ test('F1b 순서 예외 — panel 이름이 SECTION_ORDER_EXCEPT 에 있으면 �
   assert.equal(F.SECTION_ORDER_EXCEPT.section.first, undefined, '★섹션 «Fill 맨 앞» 예외가 되살아났다(현빈 261123 걷음)');
   assert.match(mk('section'), /data-order="section"/);
   for (const p of ['', 'nope']) { assert.deepEqual(secsOf(mk(p)), ['kind', 'size', 'layout', 'fill'], `★예외 없는 패널(${p || '없음'})이 전역 순서가 아니다`); assert.doesNotMatch(mk(p), /data-order/); }
+  /* ★기대 바뀜(현빈 16:42 ⑧ · 탑 261126 공용 물음 답) — 페이지 = Export 가 Layout Guide(special) 아래 · 다른 순서 그대로 */
+  const pg = [...F.sectionOrderFor('page')];
+  assert.equal(pg.indexOf('special') + 1, pg.indexOf('export'), '★페이지 Export 가 Layout Guide 바로 아래가 아니다');
+  assert.deepEqual(pg.filter((k) => k !== 'special'), [...F.SECTION_ORDER].filter((k) => k !== 'special'), '★페이지 예외가 special 말고 다른 절 순서까지 바꿨다');
+  const pgHtml = F.buildPanelHTML({ panel: 'page', sections: [F.sec('export', 'e'), F.sec('special', 'g', { title: 'Layout Guide' })] });
+  assert.deepEqual(secsOf(pgHtml), ['special', 'export']);
 });
 
 test('F2 중복 — 같은 key 두 번 · 같은 special 제목 두 번 → throw', () => {

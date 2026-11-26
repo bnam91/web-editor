@@ -451,7 +451,7 @@ export function showPageProperties() {
       </div>
 `, { headTools: `<button type="button" class="prop-chain-btn" id="page-export-toggle" title="Export 펼치기" aria-expanded="false" aria-controls="page-export-form">${_P8}</button>` }),
     ],
-    /* ⑧ 자리(Export 를 Layout Guide 아래로) = 공용 _section-spec SECTION_ORDER_EXCEPT 한 줄 몫 — 탑께 «공용 물음»(그 줄이 서면 여기 panel: 'page' 한 줄) */
+    panel: 'page',   /* _section-spec SECTION_ORDER_EXCEPT.page — Export 가 Layout Guide(special) 아래(현빈 16:42 ⑧ · 탑 261126 OK) */
   });
   _wireExportFold();
 
