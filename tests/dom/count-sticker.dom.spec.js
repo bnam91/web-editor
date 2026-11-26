@@ -251,7 +251,7 @@ test('C7 크기 — 크기 칸이 폭·높이와 폰트를 같은 비율로 바�
   const read = () => page.evaluate(() => { const b = document.querySelector('#secA .sticker-block[data-count]');
     return { sizeW: b.dataset.sizeW, sizeH: b.dataset.sizeH, size: b.dataset.size, fs: b.dataset.fontSize, w: b.offsetWidth, h: b.offsetHeight,
       drawnFs: getComputedStyle(b).fontSize, sizeRow: ((e) => (e ? getComputedStyle(e).display : 'absent'))(document.getElementById('stk-size-row')),
-      num: document.getElementById('stk-count-size-num').value, slider: document.getElementById('stk-count-size').value }; });
+      num: document.getElementById('stk-count-size-num').value };   /* std128 W5 — 슬라이더 stk-count-size 걷음(표준 Layout 한 칸) */ });
   const r0 = await read();
   expect([r0.sizeW, r0.sizeH, r0.fs, r0.w], '★전제: 기본 크기 56 · 폰트 26').toEqual(['56', '56', '26', 56]);
   /* U6 · 계획 §2-3(안 쓰는 절·행은 DOM 에 없다): 옛 = display:none 으로 그림 → 새 = 안 그림(prop-sticker.js `if (!isCount) put('size'`).
@@ -260,7 +260,7 @@ test('C7 크기 — 크기 칸이 폭·높이와 폰트를 같은 비율로 바�
   await typeNumber(page, '#stk-count-size-num', 112);
   await expect.poll(async () => (await read()).sizeW).toBe('112');
   const r1 = await read();
-  expect([r1.sizeW, r1.sizeH, r1.size, r1.fs, r1.w, r1.h, r1.drawnFs, r1.slider]).toEqual(['112', '112', '112', '52', 112, 112, '52px', '112']);
+  expect([r1.sizeW, r1.sizeH, r1.size, r1.fs, r1.w, r1.h, r1.drawnFs, r1.num]).toEqual(['112', '112', '112', '52', 112, 112, '52px', '112']);   // std128 W5 — 슬라이더 값 대신 숫자 칸
   // 다음 찍기는 크기·폰트를 물려받는다
   await page.evaluate(() => document.activeElement?.blur?.());
   await stamp(page, SEC_A, 0.2, 0.5);
@@ -478,18 +478,18 @@ test('C14 크기 키 단계(숫자칸) — ArrowUp 으로 한 칸씩 올려도 �
   expect((await readSizeFs(page)).fs, '폰트 칸으로 고친 비율(20/30)을 따른다').toBe(40);
 });
 
-test('C15 크기 키 단계(슬라이더) — ArrowRight 로 한 칸씩 · 중간에 패널을 다시 그려도 폰트가 비례한다', async ({ page }) => {
+test('C15 크기 키 단계(숫자 칸 · std128 W5 슬라이더 걷음) — ArrowUp 으로 한 칸씩 · 중간에 패널을 다시 그려도 폰트가 비례한다', async ({ page }) => {
   await oneSelected(page);
-  await pressN(page, '#stk-count-size', 'ArrowRight', 1);
+  await pressN(page, '#stk-count-size-num', 'ArrowUp', 1);
   await expect.poll(async () => (await readSizeFs(page)).size, '1칸 뒤 크기').toBe(SIZE0 + 1);
   // 패널을 통째로 다시 그린다(다른 블럭을 골랐다 돌아온 것과 같은 길) — 소수 비율이 여기서 사라지면 끝이 38 이 된다(26/57×84)
   await page.evaluate(() => window.showStickerProperties(document.querySelector('#secA .sticker-block[data-count]')));
-  await pressN(page, '#stk-count-size', 'ArrowRight', STEPS - 1);
+  await pressN(page, '#stk-count-size-num', 'ArrowUp', STEPS - 1);
   await expect.poll(async () => (await readSizeFs(page)).size, '다 올린 뒤 크기').toBe(SIZE0 + STEPS);
   const up = await readSizeFs(page);
   expect(up.fs, `크기 ${up.size} 에 폰트 ${up.fs} — 정확히 1.5배`).toBe(wantFs(SIZE0 + STEPS));
   expect([up.num, up.drawnFs]).toEqual([String(SIZE0 + STEPS), wantFs(SIZE0 + STEPS) + 'px']);
-  await pressN(page, '#stk-count-size', 'ArrowLeft', STEPS);
+  await pressN(page, '#stk-count-size-num', 'ArrowDown', STEPS);
   await expect.poll(async () => (await readSizeFs(page)).size, '도로 내린 크기').toBe(SIZE0);
   expect((await readSizeFs(page)).fs, '올렸다 내리면 폰트도 제자리').toBe(FS0);
 });
@@ -741,7 +741,7 @@ test('C23 Esc — 패널 칸에 포커스가 있어도 한 번에 꺼진다(슬�
   const errs = await bootApp(page);
   await setup(page);
   /* ⛔여기서는 blur() 로 피해 가지 않는다(C9 는 다른 길) — 칸에 포커스가 있는 «채» Esc 를 누른다. */
-  const FIELDS = ['stk-count-size', 'stk-count-start', 'stk-bg-hex'];
+  const FIELDS = ['stk-count-size-num', 'stk-count-start', 'stk-bg-hex'];   // std128 W5 — 크기 슬라이더 걷음 → 숫자 칸
   for (const id of FIELDS) {
     await page.evaluate(() => { document.querySelectorAll('#secA .sticker-block').forEach((b) => b.remove()); });
     await toolOn(page);
@@ -819,8 +819,8 @@ test('C25 Esc 뒤 — 방금 찍은 것은 골라진 채, 두 번째 Esc 가 선
   await setup(page);
   await toolOn(page);
   await stamp(page, SEC_A, 0.3, 0.5);
-  await page.click('#stk-count-size');
-  expect(await page.evaluate(() => document.activeElement?.id), '★전제: 슬라이더에 포커스').toBe('stk-count-size');
+  await page.click('#stk-count-size-num');   // std128 W5 — 슬라이더 걷음 → 숫자 칸
+  expect(await page.evaluate(() => document.activeElement?.id), '★전제: 크기 칸에 포커스').toBe('stk-count-size-num');
   const sel = () => page.evaluate(() => document.querySelectorAll('#secA .sticker-block.selected').length);
   expect(await sel(), '★전제: 방금 찍은 것이 골라져 있다').toBe(1);
   await page.keyboard.press('Escape');
