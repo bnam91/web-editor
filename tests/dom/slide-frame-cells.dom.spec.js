@@ -601,6 +601,7 @@ test('U1 한 번 = 슬라이드만 · 두 번 = 펼침 · 덮개 배율 10 에�
 
 test('H1 높이 손잡이 — 공용 모서리 넷 · 끌기 = 블럭 높이 · 칸 따라감 · ⌘Z', async ({ page }) => {
   const { errs, id } = await menuScene(page);
+  await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));   // 앞 시험 뒤엔 배율이 아직 움직여 손잡이 bbox 가 낡는다(수지 261126 탐침: mousedown 임자 = section-inner · setSlideLayout 0번) — 멎은 뒤 잡는다
   await page.evaluate((id) => window.selectBlock(id), id);
   const hs = page.locator('#ss-handles-overlay .sld-overlay-handle');
   await expect(hs, '★267 고르면 공용 모서리 손잡이 넷').toHaveCount(4);
@@ -1322,6 +1323,7 @@ test('S1 칸 Stroke 머리 체크 = 테두리 · 이력 한 칸 · ⌘Z', async 
 
 test('S2 칸 손잡이 놓은 뒤 = 패널 높이 칸 따라옴', async ({ page }) => {
   const { errs, id } = await menuScene(page);
+  await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));   // 앞 시험 뒤엔 배율이 아직 움직여 손잡이 bbox 가 낡는다(수지 261126 탐침: mousedown 임자 = section-inner · setSlideLayout 0번) — 멎은 뒤 잡는다
   await pickCell(page, id, 1);
   const ch = page.locator('#grd-plus-layer .sld-cell-handle');
   const corner = () => page.evaluate((id) => { const r = document.getElementById(id).querySelectorAll('.sld-cell')[1].getBoundingClientRect(), h = document.querySelector('#grd-plus-layer .sld-cell-handle')?.getBoundingClientRect(); return h ? Math.abs((h.left + h.right) / 2 - r.right) + Math.abs((h.top + h.bottom) / 2 - r.bottom) : 99; }, id);
@@ -1383,6 +1385,7 @@ test('S4 사람 순서 — 정렬·패딩·배경 그림 뒤 Stroke 머리 체�
 
 test('S6 높이 손잡이 놓은 뒤 = 슬라이드 패널 «높이» 칸 따라옴', async ({ page }) => {
   const { errs, id } = await menuScene(page);
+  await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));   // 앞 시험 뒤엔 배율이 아직 움직여 손잡이 bbox 가 낡는다(수지 261126 탐침: mousedown 임자 = section-inner · setSlideLayout 0번) — 멎은 뒤 잡는다
   await page.evaluate((id) => window.selectBlock(id), id);
   await expect(page.locator('#sld-h-number'), '[전제] 슬라이드 패널').toHaveCount(1);
   const hh = page.locator('#ss-handles-overlay .sld-overlay-handle.se');
