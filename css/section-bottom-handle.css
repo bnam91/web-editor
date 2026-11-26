@@ -8,7 +8,7 @@
 .section-block:hover   > .section-bottom-handle{ display:block; }
 /* ★잡는 자리를 ★보이게 — 가운데 짧은 막대 하나(새 색을 안 만든다) */
 .section-bottom-handle::after{
-  content:''; position:absolute; left:50%; bottom:calc(2px * var(--inv-zoom, 1)); width:calc(44px * var(--inv-zoom, 1)); height:calc(4px * var(--inv-zoom, 1));
+  content:''; position:absolute; left:50%; bottom:3px; width:44px; height:4px;   /* 보이는 막대 = 옛 굵기 그대로(디자인 기준) · 화면 고정은 «누르는 띠»만(미카사 14판 D · FigCraft 손잡이 = 보이는 건 얇고 잡는 범위만 넓음) */
   transform:translateX(-50%); border-radius:2px;
   background:var(--ui-accent-primary); opacity:.35;
 }
