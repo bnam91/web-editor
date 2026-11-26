@@ -106,6 +106,8 @@ export const OWNERSHIP_EXEMPT = Object.freeze({
 export const OWNERSHIP_ID_STEM = Object.freeze({
   'tbl-size': ['typography', '표 글자 크기(prop-table applySize → table.style.fontSize) — 접두 바로 뒤 size 라 «블록 크기»와 꼴이 같다'],
   'sec-txt': ['selection', '섹션 «Selection Colors» 글자 색(sec-txt-<타입>) — 색 칸이라 꼴로는 fill 로 읽힌다(섹션 보강 · 현빈 261123)'],
+  'cmp-tfont-size': ['typography', '비교표 제목 글자 크기(std128 W5 dd689d78f · 공용 Typography 빌더 · 키 titleFont) — 부위 단어 tfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
+  'cmp-rfont-size': ['typography', '비교표 행 글자 크기(std128 W5 dd689d78f · 공용 Typography 빌더 · 키 rowFont) — 부위 단어 rfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
   'txt-size': ['typography', '텍스트 글자 크기(공용 Typography 빌더 p:\'txt\' → txt-size-number) — 접두 txt 에 글 부위 단어가 없어 «블록 크기»와 꼴이 같다'],
 });
 /** 줄임 단어 → 뜻 단어. ★id 의 «첫 단어»(블록 접두 — 스티커 stk-·…)에는 안 건다: stk-t-STK-c-color 의 둘째 stk 만 stroke. */
