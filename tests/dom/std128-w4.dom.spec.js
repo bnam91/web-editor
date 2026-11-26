@@ -4,7 +4,7 @@
  *   I1 InfoCard.appearance(모) 표준 Opacity 절(appearanceSectionHTML · readBlockOpacity/setBlockOpacity 옛 계약)
  *   R1 Radial.special   Center 크기·가로 밀기 _pairRow 슬라이더 → layoutSlotNumberHTML(키 centerSize·centerDx)
  *   B1 Bridge.special   Tail 슬라이더 다섯(물결 둘 · V 셋) → layoutSlotNumberHTML(키 bridgeWave*·bridgeWidth·Depth·Arc)
- * 빨강 기대: 0fcfcf4bf = D1(×2)·I1·R1·B1(×2) 빨강 6 · 탑 261126 몫 줄임 = IAL-B 패널만(Page·Section·Row·Gap = W6) · Q1(QA 안내 <p> → title · 탑 판정) 빨강 1 더. */
+ * 빨강 기대: 0fcfcf4bf = D1(×2)·I1·R1·B1(×2) 빨강 6 · 탑 261126 몫 줄임 = IAL-B 패널만(Page·Section·Row·Gap = W6) · Q1(QA 안내 <p> → title · 탑 판정) 빨강 1 더 · R2(×2)·F1(위험 칸 GO 현빈 02:01 · 저장 무변) 빨강 3 더. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
@@ -85,5 +85,29 @@ test('Q1 QA 안내 문장(<p>) 걷음 — hint 걷기 규칙 · 까닭(캔버스
       tip: t ? [...t.querySelectorAll('[title]')].map((e) => e.getAttribute('title')).some((x) => /캔버스에서/.test(x) && /내보내기/.test(x)) : false };
   });
   expect(r, '★안내 <p> 0 · 까닭은 title').toEqual({ tmpl: true, p: [], tip: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* 위험 칸 GO(현빈 02:01 · 탑) — 저장 무변 정리 · out-std128-risk-W4.md 안 A */
+for (const [old, shown, pick, stored] of [['bold', '700', '400', 'normal'], ['normal', '400', '700', 'bold']]) {
+  test(`R2 Radial.typography 라벨 굵기 ${old} — 표준 굵기 select(400·700 둘만) · 읽기 ${old}→${shown} · 고르면 옛 글자 ${stored} 저장`, async ({ page }) => {
+    const errs = await blockScene(page, `window.addRadialBlock(); [...document.querySelectorAll('#canvas .radial-block')].pop().dataset.labelWeight = '${old}'`, 'radial-block', 'showRadialProperties');
+    const r = await page.evaluate(() => { const s = document.getElementById('rdl-typo-font-weight');
+      return { opts: s ? [...s.options].map((o) => o.value) : null, v: s?.value ?? null, sec: s?.closest('.prop-section[data-sec]')?.dataset.sec || null, oldBtn: !!document.getElementById('rdl-labelweight-bold') }; });
+    expect(r, '★표준 굵기 select').toEqual({ opts: ['400', '700'], v: shown, sec: 'typography', oldBtn: false });
+    await page.selectOption('#rdl-typo-font-weight', pick);
+    expect(await page.evaluate(() => [...document.querySelectorAll('#canvas .radial-block')].pop().dataset.labelWeight), '★저장 = 옛 글자').toBe(stored);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+test('F1 InfoCard.fill 색 셋 — 이름 영어 Accent/Text/Sub · solid colorField · 키 그대로', async ({ page }) => {
+  const errs = await blockScene(page, 'window.addInfoCardBlock()', 'infocard-block', 'showInfoCardProperties');
+  const r = await page.evaluate(() => ['ifc-accent', 'ifc-text', 'ifc-sub'].map((p) => { const c = document.getElementById(p + '-color');
+    return [c?.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? null, c?.closest('.prop-section[data-sec]')?.dataset.sec || null]; }));
+  expect(r, '★이름 영어 · Fill 절').toEqual([['Accent', 'fill'], ['Text', 'fill'], ['Sub', 'fill']]);
+  expect(await page.evaluate(() => document.querySelectorAll('#panel-right [data-part="fill"]').length), '★fillSectionHTML 안 씀(그라데이션 길 0)').toBe(0);
+  await page.evaluate(() => { const h = document.getElementById('ifc-text-hex'); h.value = '112233'; h.dispatchEvent(new Event('input', { bubbles: true })); h.dispatchEvent(new Event('change', { bubbles: true })); h.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  expect(await page.evaluate(() => [...document.querySelectorAll('#canvas .infocard-block')].pop().dataset.textColor), '★키 textColor 그대로').toMatch(/^#112233$/i);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
