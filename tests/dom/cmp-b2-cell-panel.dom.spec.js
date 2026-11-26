@@ -142,3 +142,18 @@ test('P8 행 머리띠(행 전체) 고름 + I = 그 행의 칼럼마다 칸 키 
   expect(await st(), '⌘Z 한 번 = 둘 다 되돌림').toEqual([[null, null, null], [null, null, null]]);
   expect(errs).toEqual([]);
 });
+
+test('P9 «Mix» = 보이는(풀린) 값 기준 — 키 없는 두 칸도 기본 크기가 다르면 Mix(강조 칼럼) · 같으면 그 보이는 크기를 자리표시로', async ({ page }) => {
+  /* 미카사 9판(지디 261126): «Mix 는 칸에 직접 넣은 값이 다를 때만(기본 18·22 다르면 흐린 18)» → FigCraft crates/doc/src/text.rs:1126(«every char shares one style … "Mixed" otherwise» = 풀린 꼴) */
+  const { errs, id } = await scene(page, [T('a0'), T('a1'), T('a2')]);
+  const fs = (c, r) => page.evaluate(([id, c, r]) => Math.round(parseFloat(getComputedStyle(document.querySelector(`#${id} .cmp-row[data-col-idx="${c}"][data-row-idx="${r}"]`)).fontSize)), [id, c, r]);
+  const [fa, fb] = [await fs(0, 0), await fs(1, 0)];
+  expect(fa, '[전제] 강조 칼럼(B) 칸이 기본으로 더 크다').not.toBe(fb);
+  await pick(page, id, [[0, 0], [1, 0]]);
+  const m = await page.evaluate(() => { const e = document.getElementById('cmpc-size-number'); return { v: e.value, ph: e.getAttribute('placeholder') }; });
+  expect(m, '키 없어도 보이는 크기가 다르면 Mix').toEqual({ v: '', ph: 'Mix' });
+  await pick(page, id, [[0, 0], [0, 1]]);
+  const u = await page.evaluate(() => { const e = document.getElementById('cmpc-size-number'); return { v: e.value, ph: e.getAttribute('placeholder') }; });
+  expect(u, '같은 칼럼 두 칸 = 보이는 크기 자리표시').toEqual({ v: '', ph: String(fa) });
+  expect(errs).toEqual([]);
+});
