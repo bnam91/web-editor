@@ -214,7 +214,7 @@ export function importFigmaFrames(frames, checked, { after: afterSection = null,
   // 기존 캔버스를 비우지 않고 섹션을 추가 (섹션 단위 임포트 원칙)
   const existingCount = canvasEl.querySelectorAll('.section-block').length;
   /* 141 ③ — after(캔버스 안 섹션)가 오면 그 바로 뒤에 차례로(⌘V = 고른 섹션 뒤) · 없으면 옛 길 그대로 끝에.
-     preserveHistory — ⌘V 는 이력을 지킨다(rebindAll 기본은 clearHistory → ⌘Z 가 붙이기 전으로 못 감 · 수지 탐침 len 4→2) · 파일 가져오기는 옛 길 그대로 */
+     preserveHistory — ⌘V 는 이력을 지킨다(rebindAll 기본은 clearHistory → ⌘Z 가 붙이기 전으로 못 감 · 수지 탐침 len 4→2) · 파일 가져오기(doFigmaImport)도 같은 옵션(146) */
   let anchor = afterSection && canvasEl.contains(afterSection) ? afterSection : null;
   const added = [];
 
@@ -279,7 +279,7 @@ export function doFigmaImport() {
   if (checked.length === 0) { alert('임포트할 프레임을 선택하세요.'); return; }
 
   closeFigmaImportModal();
-  importFigmaFrames(data.frames, checked);
+  importFigmaFrames(data.frames, checked, { preserveHistory: true });   // 146 — 파일 가져오기도 ⌘Z 한 번 = 가져오기 전(⌘V 141 과 같은 길)
   delete window._figmaImportData;
 }
 
