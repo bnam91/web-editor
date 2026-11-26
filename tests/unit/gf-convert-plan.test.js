@@ -131,3 +131,7 @@ test('F11 칸 필드 명부(GRID_CELL_FIELDS) 전부 왕복 — bgFit·bgPos(그
   const f = foldPlan(planFromLegacy(gm(m), DS1, {}).plan);
   assert.deepStrictEqual([f.cells[0][1].bgFit, f.cells[1][1].bgFit, f.cells[1][0].bgPos], ['contain', 'contain', 'left top']);
 });
+
+test('F12 ★2 그리드 GIF 효과(data-anim-fx/anim-step · grid-step.js) — 있으면 거절(프레임 그리드엔 칸 차례 채우기 없음 · 조용히 버리지 않게)', () => {
+  for (const k of ['animFx', 'animStep', 'animGif']) assert.ok(planFromLegacy(gm(M1), { ...DS1, [k]: k === 'animStep' ? '{"dur":1}' : 'step-fill' }, {}).why.join(' ').includes('GIF'), k);
+});

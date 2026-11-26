@@ -33,7 +33,7 @@ function hostOf(plan) {
     cols: plan.cols, rows: plan.rows, colGap: plan.colGap, rowGap: plan.rowGap, merges: plan.merges,
     from: { valign: plan.valign, cellPadY: plan.cellPadY, rowGap: plan.rowGap, colGap: plan.colGap }, clip: 'false',
     hidden: plan.hidden && plan.hidden.length ? JSON.stringify(plan.hidden) : undefined,   // 호스트 data-gf-hidden(가려진 칸)
-    cells: plan.cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs, clip: 'false', gfCell: JSON.stringify(k.deco),
+    cells: plan.cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs, gfRc: `${k.r},${k.c},${k.rs},${k.cs}`, clip: 'false', gfCell: JSON.stringify(k.deco),
       kids: k.lines.map((l, i) => (l.type === 'divider' ? dvdKid(l)
         : l.type === 'gap'
         ? { kind: 'gap', gfLine: JSON.stringify(l), css: `height:${l.height}px`, gfCss: `height:${l.height}px` }
@@ -134,4 +134,22 @@ test('R8 옛 블럭 dataset 키 «전부» 되돌림 — 변환기가 다시 짓
   const p = planFromHost(h);
   assert.deepStrictEqual([p.plan.ds.blockBgColor, p.plan.ds.blockBgOpacity, p.plan.ds.someFutureKey], ['#ff0000', '40', 'x']);
   assert.strictEqual(p.plan.ds.rowGap, '10', '다시 짓는 키는 계산값이 이긴다');
+});
+
+/* ── 리뷰 1라운드(지디 261126) ── */
+test('R9 ★1 숨은 칸 짝 — 변환 뒤 칸 자리·합침이 바뀌면(트랙 옮김·풀기·지움) 되돌리기 거절 · 범위 밖 숨은 칸에도 던지지 않음', () => {
+  const ds = { ...DS1, merges: JSON.stringify([{ r: 0, c: 0, rs: 2, cs: 1 }]) };
+  const p0 = planFromLegacy(gm(M1), ds, {}).plan;
+  const moved = hostOf(p0); moved.cells.forEach((k) => { k.c = 1 - k.c; });   // 예A: 0열 ↔ 1열 옮김 — 표식 gfRc 는 옛 자리
+  assert.ok(planFromHost(moved).why.join(' ').includes('숨은 칸'));
+  const unmerged = hostOf(p0); Object.assign(unmerged.cells[0], { rs: 1 }); unmerged.cells.push({ r: 1, c: 0, rs: 1, cs: 1, clip: 'false', kids: [] });   // 예B: 풀기 → 빈 칸
+  assert.ok(planFromHost(unmerged).why.join(' ').includes('숨은 칸'));
+  const cut = hostOf(p0); cut.rows = ['auto']; cut.cells = cut.cells.filter((k) => k.r === 0);   // 행 지움 → 숨은 (1,0) 범위 밖
+  assert.doesNotThrow(() => { const r = planFromHost(cut); if (r.plan) foldPlan(r.plan); });
+  assert.ok(planFromHost(cut).why.join(' ').includes('숨은 칸'));
+});
+
+test('R10 ★6 호스트 바로 아래 칸 아닌 블럭 — 되돌리기 거절(조용히 사라지지 않게)', () => {
+  const h = hostOf(planFromLegacy(gm(M1), DS1, {}).plan); h.strays = ['image-block'];
+  assert.ok(planFromHost(h).why.join(' ').includes('칸 밖 블럭'));
 });
