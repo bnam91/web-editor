@@ -12,10 +12,10 @@ async function dv(page, ds) {
     const b = new Set(document.querySelectorAll('.divider-block')); window.addDividerBlock(); const el = [...document.querySelectorAll('.divider-block')].find((x) => !b.has(x));
     Object.assign(el.dataset, ds); window.applyDividerStyle?.(el);
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-    const hr = el.querySelector('.dvd-line');
+    const hr = el.querySelector('.dvd-line'); const er = el.getBoundingClientRect(), hrr = hr.getBoundingClientRect(), k = er.width / el.offsetWidth;
     const o = window.buildFigmaExportJSON(null), J = typeof o === 'string' ? JSON.parse(o) : o;
     const find = (x) => { if (!x || typeof x !== 'object') return null; if (x.type === 'divider' && x.id === el.id) return x; for (const v of Object.values(x)) { const f = find(v); if (f) return f; } return null; };
-    return { j: find(J), w: hr.offsetWidth, x: hr.offsetLeft, bw: el.clientWidth, hasApply: typeof window.applyDividerStyle === 'function' };
+    return { j: find(J), w: hr.offsetWidth, x: Math.round((hrr.left - er.left) / k), bw: el.clientWidth, hasApply: typeof window.applyDividerStyle === 'function' };
   }, ds);
   return { errs, ...r };
 }

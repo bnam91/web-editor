@@ -1118,8 +1118,9 @@ function renderBlock(block, parentId, x, y, availableWidth) {
     const padV = block.padV || 0;
     let lineW, lineH;
     if (block.dir === 'vertical') { lineW = weight; lineH = block.lineLength || 100; }
-    else { lineW = Math.round(availableWidth * (block.lineLength || 100) / 100); lineH = weight; }
-    const lx = x + Math.round((availableWidth - lineW) / 2);
+    else if (block.drawnW > 0) { lineW = Math.min(Math.round(block.drawnW), availableWidth); lineH = weight; }   // 0.9.13 277 — 앱에 그려진 폭(내보내기가 잼)
+    else { lineW = Math.round(availableWidth * (block.lineLength || 100) / 100); lineH = weight; }   // 옛 JSON(drawnW 없음) = 옛 식
+    const lx = x + (block.dir !== 'vertical' && block.drawnW > 0 ? Math.max(0, Math.min(Math.round(block.drawnX || 0), availableWidth - lineW)) : Math.round((availableWidth - lineW) / 2));
     const ly = y + padV;
     const line = run('create_frame', { x: lx, y: ly, width: Math.max(1, lineW), height: Math.max(1, lineH), name: `divider_${block.id || ''}`, parentId });
     if (line) run('set_fill_color', { nodeId: line.id, color: hex(block.color || '#cccccc') });
