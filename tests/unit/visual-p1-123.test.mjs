@@ -62,6 +62,8 @@ test('S3 옛 프로젝트 메모 단추 = 새 판과 같은 선 SVG(📝 0)', ()
 test('P1 카드 폴더·공유 단추 = SVG currentColor(📁👥 글자 0)', () => {
   const s = rd('pages/projects.html');
   assert.doesNotMatch(s, /class="card-action card-(folder-move|share)[^`]*>(📁|👥)<\/button>/);
-  assert.match(s, /card-folder-move"[^`]*<svg[^>]*stroke="currentColor"/);
-  assert.match(s, /card-share"[^`]*<svg[^>]*stroke="currentColor"/);
+  assert.match(s, /card-folder-move"[^`]*>\$\{cardIconFolder\}<\/button>/);
+  assert.match(s, /card-share"[^`]*>\$\{cardIconShare\}<\/button>/);
+  assert.match(s, /const cardIconFolder = '<svg[^>]*stroke="currentColor"/);
+  assert.match(s, /const cardIconShare {2}= '<svg[^>]*stroke="currentColor"/);
 });
