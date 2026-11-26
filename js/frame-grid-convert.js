@@ -82,8 +82,9 @@
       const on = Array.from({ length: n }, (_, i) => String(parts[i] ?? '').trim() === '1');
       if (!on.some(Boolean)) continue;
       const ru = ctx.rules && ctx.rules[ax];
-      if (!ru) { why.push(`칸 사이 줄(${ax === 'col' ? '세로' : '가로'}) 값을 못 읽음`); continue; }
-      if (ru.w > LINES_W_MAX) why.push(`칸 사이 줄 굵기 ${ru.w}(새 칸 선 상한 ${LINES_W_MAX} · 다음 조각)`);
+      if (!ru) continue;   // 켠 경계가 전부 합친 칸 안 — 옛도 안 그린다(새 층도 덮인 자리는 안 그림) · 옛 키는 keep 으로 돌아간다
+      if (ru.w > LINES_W_MAX) why.push(`칸 사이 줄 굵기 ${LINES_W_MAX} 넘음(새 칸 선 상한 · 다음 조각)`);
+      if (ctx.cellBorderOn) why.push('칸 사이 줄 + 칸 테두리 함께(옛 줄은 칸 테두리 안쪽 기준이라 굵기만큼 어긋남 · 다음 조각)');   // 수지 DOM 실측: out 장면 PNG 0.93% · 말뭉치 줄 사각형 어긋남
       if (ru.span === 'cell') for (const m of merges) {   // 옛 = 합친 칸 하나가 제 오른/아래 경계에 줄 하나 · 새 = track 마다 끊김
         const edge = ax === 'col' ? m.c + m.cs - 1 : m.r + m.rs - 1, long = ax === 'col' ? m.rs > 1 : m.cs > 1;
         if (long && edge < n && on[edge]) why.push(`칸 사이 줄 — 여러 ${ax === 'col' ? '행' : '열'} 합친 칸 옆 «칸마다» 경계(옛 = 칸 하나에 한 줄 · 새 = 칸마다 끊김 · 다음 조각)`);
@@ -312,9 +313,10 @@
     };
     const rules = { col: ruleOf('.grd-crule', 'width', 'top', 'bottom'), row: ruleOf('.grd-rrule', 'height', 'left', 'right') };
     const outlineUniform = new Set(sides(block)).size === 1;
+    const cellBorderOn = [...inner.querySelectorAll(':scope > .grd-cell')].some((k) => parseFloat(getComputedStyle(k).borderTopWidth) > 0 || parseFloat(getComputedStyle(k).borderLeftWidth) > 0);
     const dsx = { ...block.dataset }, padY = root.getGridCellPadY?.(block);   // 렌더러가 «읽어 그린» cellPadY(0~70 정수 · 무효 = 0) — 손 고친 저장값이 그림과 다를 때만 갈음
     if (typeof padY === 'number' && Number(dsx.cellPadY || 0) !== padY) dsx.cellPadY = String(padY);
-    const res = planFromLegacy(root.getGridModel(block), dsx, { childCount: kids ? kids.childElementCount : 0, cellBorderUniform, rules, outlineUniform });
+    const res = planFromLegacy(root.getGridModel(block), dsx, { childCount: kids ? kids.childElementCount : 0, cellBorderUniform, rules, outlineUniform, cellBorderOn });
     if (!res.plan) return { ok: false, why: res.why };
     const p = res.plan;
     const host = root.makeFrameGrid({ cols: p.cols, rows: p.rows, colGap: p.colGap, rowGap: p.rowGap, merges: p.merges });

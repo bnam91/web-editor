@@ -43,10 +43,10 @@ test('M1 관리자 — 옛 그리드 우클릭 = «프레임 그리드로»만 �
   await rclick(page, `#${id}`);
   await expect.poll(() => shown(page)).toEqual([true, false]);
   await page.click('#bcm-gf-to-frame');
-  await expect.poll(() => page.evaluate((id) => [!!document.getElementById(id), !!document.querySelector('#canvas .frame-block[data-gf-from]')], id)).toEqual([false, true]);
+  await expect.poll(() => page.evaluate(() => [!!document.querySelector('#canvas .grid-block'), !!document.querySelector('#canvas .frame-block[data-gf-from]')])).toEqual([false, true]);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));   // 끝 표본 재찍기(rAF 2 → 매크로태스크) 뒤 — 변환기가 먼저 건 같은 사슬이 먼저 돈다 · 고정 대기 0
   await page.keyboard.press('ControlOrMeta+z');
-  await expect.poll(() => page.evaluate((id) => [!!document.getElementById(id), !!document.querySelector('#canvas .frame-block[data-gf-from]')], id)).toEqual([true, false]);
+  await expect.poll(() => page.evaluate(() => [!!document.querySelector('#canvas .grid-block'), !!document.querySelector('#canvas .frame-block[data-gf-from]')])).toEqual([true, false]);
   expect(errs).toEqual([]);
 });
 
@@ -57,7 +57,7 @@ test('M2 관리자 — 골라진 새 호스트 우클릭 = «옛 그리드로»�
   await rclick(page, `#${hid}`);
   await expect.poll(() => shown(page)).toEqual([false, true]);
   await page.click('#bcm-gf-to-grid');
-  await expect.poll(() => page.evaluate((h) => [!!document.getElementById(h), document.querySelectorAll('#canvas .grid-block').length], hid)).toEqual([false, 1]);
+  await expect.poll(() => page.evaluate(() => [!!document.querySelector('#canvas .frame-block[data-gf-from]'), document.querySelectorAll('#canvas .grid-block').length])).toEqual([false, 1]);
   const after = await page.evaluate((src) => (0, eval)(src)(document.querySelector('#canvas .grid-block')), NORM_SRC);
   expect(after).toEqual(before);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));   // 끝 표본 재찍기(rAF 2 → 매크로태스크) 뒤 — 변환기가 먼저 건 같은 사슬이 먼저 돈다 · 고정 대기 0

@@ -76,12 +76,13 @@ for (const [name, merges] of [['병합 없음', null], ['병합 1칸(왼 열 두
     expect(res.why).toEqual([]);
     expect(res.ok).toBe(true);
     expect(same(before, await snapNew(page, res.host))).toEqual([]);
-    expect(await page.evaluate((id) => !!document.getElementById(id), id), '옛 블럭은 사라짐').toBe(false);
+    expect(await page.evaluate(() => !!document.querySelector('#canvas .grid-block')), '옛 블럭은 사라짐').toBe(false);
+    expect(res.host, 'id 지킴(리뷰 1 ⑤) — 호스트 = 옛 블럭 id').toBe(id);
     await page.evaluate(() => document.activeElement?.blur?.());
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));   // 끝 표본 재찍기(rAF 2 → 매크로태스크) 뒤 — 변환기가 먼저 건 같은 사슬이 먼저 돈다 · 고정 대기 0
     await page.keyboard.press('ControlOrMeta+z');
-    await expect.poll(() => page.evaluate((id) => !!document.getElementById(id), id)).toBe(true);
-    expect(await page.evaluate((h) => !!document.getElementById(h), res.host)).toBe(false);
+    await expect.poll(() => page.evaluate((id) => !!document.getElementById(id)?.classList.contains('grid-block'), id)).toBe(true);
+    expect(await page.evaluate(() => !!document.querySelector('#canvas .frame-block[data-gf-from]'))).toBe(false);
     expect(errs).toEqual([]);
   });
 }

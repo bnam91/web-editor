@@ -15,7 +15,7 @@ const OPTS = {
   gap: 16,
 };
 const RULES = { colRuleOn: '1,1', rowRuleOn: '1', colRuleWidth: '4', colRuleColor: '#ff0000', colRuleInset: '10', rowRuleWidth: '2', rowRuleColor: '#0000ff', rowRuleSpan: 'through' };
-const OUTLINE = { blockOutline: 'top,right,bottom,left', cellBorderWidth: '3', cellBorderStyle: 'dashed', cellBorderColor: '#00aa55' };
+const OUTLINE = { blockOutline: 'top,right,bottom,left', cellBorderStyle: 'dashed', cellBorderColor: '#00aa55' };   // 칸 테두리 0 → 외곽선 1px(렌더러 _gridBlockOutline) · 줄+칸 테두리는 G3 거절
 async function scene(page, ds, merges) {
   await page.setViewportSize({ width: 1500, height: 1300 });
   const errs = await bootApp(page);
@@ -37,7 +37,8 @@ const SNAP = `(outer, cellSel, lineSel, ruleSel) => {
   const rr = (e) => { const r = e.getBoundingClientRect(); return [(r.left - B.left) / z, (r.top - B.top) / z, r.width / z, r.height / z].map(Math.round); };
   const bd = (e) => { const s = getComputedStyle(e); return ['Top', 'Right', 'Bottom', 'Left'].map((q) => [s['border' + q + 'Width'], s['border' + q + 'Style'], s['border' + q + 'Color']].join(' ')).join(' | '); };
   const cells = [...outer.querySelectorAll(cellSel)].map((k) => ({ box: rr(k), lines: [...k.querySelectorAll(lineSel)].map(rr) }));
-  const rules = [...outer.querySelectorAll(ruleSel)].map((e) => [...rr(e), getComputedStyle(e).backgroundColor]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const mergeSegs = (a) => { const out = []; for (const r of a.slice().sort((p, q) => (p[2] > p[3]) - (q[2] > q[3]) || p[4].localeCompare(q[4]) || (p[2] > p[3] ? p[1] - q[1] || p[0] - q[0] : p[0] - q[0] || p[1] - q[1]))) { const l = out[out.length - 1], hz = r[2] > r[3]; if (l && (l[2] > l[3]) === hz && l[4] === r[4] && (hz ? Math.abs(l[1] - r[1]) <= 1 && Math.abs(l[3] - r[3]) <= 1 && r[0] <= l[0] + l[2] + 1 : Math.abs(l[0] - r[0]) <= 1 && Math.abs(l[2] - r[2]) <= 1 && r[1] <= l[1] + l[3] + 1)) { if (hz) l[2] = Math.max(l[0] + l[2], r[0] + r[2]) - l[0]; else l[3] = Math.max(l[1] + l[3], r[1] + r[3]) - l[1]; } else out.push(r.slice()); } return out; };   // 옛 통짜 = 칸마다 div 여럿(맞닿음) ↔ 새 = 이은 선 하나 — 맞닿은 같은 선을 이어 붙여 «덮은 자리»로 견준다
+  const rules = mergeSegs([...outer.querySelectorAll(ruleSel)].map((e) => [...rr(e), getComputedStyle(e).backgroundColor])).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   return { outline: bd(outer), cells, rules };
 }`;
 const snapOld = (page, id) => page.evaluate(({ id, SNAP }) => (0, eval)(SNAP)(document.getElementById(id), '.grd-inner > .grd-cell', ':scope > [data-line]', '.grd-crule, .grd-rrule'), { id, SNAP });
@@ -94,6 +95,7 @@ for (const [name, ds, merges, want] of [
   ['줄 굵기 30', { ...RULES, colRuleWidth: '30' }, null, '칸 사이 줄 굵기'],
   ['여러 행 합친 칸 옆 «칸마다» 경계', RULES, [{ r: 0, c: 0, rs: 2, cs: 1 }], '합친 칸 옆'],
   ['외곽선 일부 변', { ...OUTLINE, blockOutline: 'top,bottom' }, null, '블럭 외곽선 변 일부'],
+  ['줄 + 칸 테두리 함께', { ...RULES, cellBorderWidth: '3' }, null, '칸 사이 줄 + 칸 테두리'],
 ]) {
   test(`G3 거절 — ${name} · 이유 · DOM 무변`, async ({ page }) => {
     const { errs, id } = await scene(page, ds, merges);
