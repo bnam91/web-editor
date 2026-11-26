@@ -33,10 +33,11 @@ export function showMockupProperties(block) {
     sections: [
       // 디바이스 선택
       sec('kind', `
-      <div class="prop-row" style="gap:4px;">
-        <span class="prop-label" style="flex:1;font-size:10px;color:#888;">${deviceLabel}</span>
-        <button class="prop-btn" id="mkp-change-device-btn"
-          style="width:auto;height:auto;padding:3px 8px;font-size:10px;">변경</button>
+      <!-- std128 W1 Mockup kind(MATRIX ③ Mockup 35-40) — 라벨 자리 = 이름(«기기») · 값 = 글자 · 단추 = prop-action-btn(인라인 색·크기 걷음) · id 무변 -->
+      <div class="prop-row">
+        <span class="prop-label">기기</span>
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${deviceLabel}</span>
+        <button class="prop-action-btn secondary" id="mkp-change-device-btn">변경</button>
       </div>`),
       // 너비
       /* ★표준 Layout(현빈 261124 L-4/7 · C3) — 옛 슬라이더 걷음 · 높이 = 기기 비율이 정함 → 너비 한 칸(사슬 없음) · id·범위 무변 */
@@ -45,28 +46,20 @@ export function showMockupProperties(block) {
         { headTools: positionHeadToolsHTML({ prefix: 'mkp', ialId: 'mkp-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL](234 · posElOf = 블럭 자신 · 떠 있으면 X/Y 줄 = 공용 floatPositionRowHTML) · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,
       // 화면 이미지(옛 「Screen Image」)
       sec('content', `
-      <div class="prop-row" style="flex-direction:column;gap:4px;">
-        <!-- 섹션 ID로 캡처 -->
-        <div style="display:flex;gap:6px;align-items:center;">
-          <input type="text" id="mkp-sec-id-input" placeholder="섹션 ID 입력 (sec_xxx)"
-            value="${sourceSec}"
-            style="flex:1;background:#111;border:1px solid #333;border-radius:4px;color:#ddd;font-size:10px;padding:4px 7px;font-family:Pretendard,-apple-system,sans-serif;min-width:0;">
-          <button class="prop-btn" id="mkp-capture-btn"
-            style="width:auto;height:auto;padding:3px 8px;font-size:10px;white-space:nowrap;">가져오기</button>
+      <!-- std128 W1 Mockup content(MATRIX ③ Mockup 47-67) — 세로 손짠 줄 → 라벨 + 값 한 줄(prop-row) · 입력칸 = prop-input · 단추 = prop-action-btn(인라인 색 걷음) · id 무변 -->
+        <div class="prop-row">
+          <span class="prop-label">섹션</span>
+          <input type="text" class="prop-input" id="mkp-sec-id-input" placeholder="sec_xxx" aria-label="섹션 ID" value="${sourceSec}" style="flex:1;min-width:0;">
+          <button class="prop-action-btn secondary" id="mkp-capture-btn">가져오기</button>
         </div>
         ${sourceSec ? `
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:10px;color:#888;flex:1;">연결된 섹션</span>
-            <button class="prop-btn" id="mkp-toggle-sec-btn"
-              style="width:auto;height:auto;padding:3px 8px;font-size:10px;">
-              ${_isSecHidden(sourceSec) ? '섹션 보이기' : '섹션 숨기기'}
-            </button>
+          <div class="prop-row">
+            <span class="prop-label">연결됨</span>
+            <button class="prop-action-btn secondary" id="mkp-toggle-sec-btn" style="flex:1;">${_isSecHidden(sourceSec) ? '섹션 보이기' : '섹션 숨기기'}</button>
           </div>
         ` : ''}
         <!-- 직접 이미지 업로드 -->
-        <button class="prop-btn-full" id="mkp-upload-btn">이미지 파일 업로드</button>
-        ${imgSrc ? `<div style="font-size:10px;color:#888;text-align:center;">이미지 등록됨 ✓</div>` : ''}
-      </div>`),
+        <button class="prop-btn-full" id="mkp-upload-btn">${imgSrc ? '이미지 바꾸기' : '이미지 파일 업로드'}</button>   <!-- 옛 «이미지 등록됨 ✓» 날 글자 = 단추 낱말(에셋 «이미지 바꾸기» 꼴) -->`),
       sec('appearance', appearanceSectionHTML({ prefix: 'mkp', op: { value: window.readBlockOpacity?.(block) ?? 100 } })),   // A4 Opacity
       // 그림자
       sec('effects', effectRowHTML({ id: 'mkp-fx-shadow', label: '그림자', body: `
