@@ -665,6 +665,28 @@ test('C1 칸 손잡이 — 끌기 = 칸 폭·높이 % · 그 칸만 · ⌘Z', as
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
+/* G1 268 SLIDE-CELL-GROW-01: 칸 2(높이 100 기본) 손잡이를 오른쪽 아래로 끌기 → ★칸 2 화면 높이·폭 늘어남(옛 판 = 높이 100 에 막혀 그대로) · 블럭 높이 늘어남 · 다른 칸 px 높이 그대로 · ⌘Z 한 번 = 옛 높이
+ *    양성대조: _patches/g268-CTL-grow.patch(손잡이 높이 셈 옛 줄) → G1 빨강(칸 높이 그대로) */
+test('G1 칸 손잡이 — 늘리기 = 트랙 넘으면 블럭이 커짐', async ({ page }) => {
+  const { errs, id } = await menuScene(page);
+  await pickCell(page, id, 1);
+  const ch = page.locator('#grd-plus-layer .sld-cell-handle');
+  await expect(ch, '★고른 칸 = 칸 손잡이').toHaveCount(1);
+  const z = await page.evaluate(() => (window.currentZoom || 40) / 100);
+  const corner = () => page.evaluate((id) => { const r = document.getElementById(id).querySelectorAll('.sld-cell')[1].getBoundingClientRect(), h = document.querySelector('#grd-plus-layer .sld-cell-handle').getBoundingClientRect(); return Math.abs((h.left + h.right) / 2 - r.right) + Math.abs((h.top + h.bottom) / 2 - r.bottom); }, id);
+  await expect.poll(corner, '[전제] 칸 손잡이가 칸 모서리에').toBeLessThanOrEqual(1.5);
+  const geo = () => page.evaluate((id) => { const b = document.getElementById(id); return { bh: b.offsetHeight, cs: [...b.querySelectorAll('.sld-cell')].map((c) => [c.offsetWidth, c.offsetHeight]) }; }, id);
+  const g0 = await geo();
+  const bx = await ch.boundingBox(), x = bx.x + bx.width / 2, y = bx.y + bx.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 60 * z, y + 80 * z, { steps: 6 }); await page.mouse.up();
+  const g1 = await geo();
+  expect({ w: g1.cs[1][0] > g0.cs[1][0], h: g1.cs[1][1] - g0.cs[1][1] >= 70, bh: g1.bh - g0.bh >= 70 }, `★칸 2 늘어남 · 블럭 커짐 ${JSON.stringify([g0, g1])}`).toEqual({ w: true, h: true, bh: true });
+  expect([0, 2].map((i) => Math.abs(g1.cs[i][1] - g0.cs[i][1]) <= 3), '다른 칸 px 높이 그대로').toEqual([true, true]);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+  await expect.poll(async () => (await geo()).bh, '⌘Z 한 번 = 옛 높이').toBe(g0.bh);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
 test('C2 칸 모서리·그림자 — 첫 장면 · Figma · GIF 둥근 모서리', async ({ page }) => {
   const { errs, id } = await menuScene(page);
   await wireCdp(page);

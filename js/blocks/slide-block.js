@@ -333,11 +333,18 @@ function _makeCellHandle(cell, block) {
     e.stopPropagation(); e.preventDefault();
     const L = readSlideState(block).layout, bw = Math.max(1, block.offsetWidth), th = Math.max(1, block.querySelector(':scope > .sld-track')?.clientHeight || block.clientHeight);
     const x0 = e.clientX, y0 = e.clientY, w0 = normCardW(cell.dataset.w) ?? L.cardW, h0 = normCardH(cell.dataset.h) ?? 100, z = (window.currentZoom || 40) / 100;
-    const vert = slideAxis(readSlideState(block).fx) === 'y';
+    const vert = slideAxis(readSlideState(block).fx) === 'y', oh = slideCells(block).map((c) => normCardH(c.dataset.h));
     const mv = (ev) => {
       const w = Math.round(Math.max(20, Math.min(100, w0 + ((vert ? ev.clientY - y0 : ev.clientX - x0) / z / (vert ? th : bw)) * 100)));
       cell.dataset.w = String(w);
-      if (!vert) { const hh = Math.round(Math.max(20, Math.min(100, h0 + ((ev.clientY - y0) / z / th) * 100))); if (hh === 100) delete cell.dataset.h; else cell.dataset.h = String(hh); }
+      if (!vert) {
+        /* 268 SLIDE-CELL-GROW-01 — 칸 높이가 트랙(100%)을 넘으면 블럭 높이(layout.h)를 키운다(옛 판 = 100 에 막혀 «늘리기 안 됨») · 다른 칸은 px 그대로(% 다시 셈) */
+        const want = (h0 / 100) * th + (ev.clientY - y0) / z, nh = want > th ? Math.min(1200, Math.round(L.h + want - th)) : L.h, nth = th + nh - L.h;
+        const hh = nh > L.h ? 100 : Math.round(Math.max(20, Math.min(100, (want / th) * 100)));
+        if (hh === 100) delete cell.dataset.h; else cell.dataset.h = String(hh);
+        slideCells(block).forEach((c, i) => { if (c === cell) return; const p = Math.round(Math.max(20, Math.min(100, ((oh[i] ?? 100) * th) / nth))); if (p === 100) delete c.dataset.h; else c.dataset.h = String(p); });
+        if (readSlideState(block).layout.h !== nh) setSlideLayout(block, { h: nh });
+      }
       renderSlideBlock(block); kickSlidePlus();
     };
     const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); window.pushHistory?.('칸 크기'); window.scheduleAutoSave?.(); window.showSlideProperties?.(block, { cell }); };
