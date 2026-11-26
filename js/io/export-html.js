@@ -283,6 +283,8 @@ body{background:${bg};font-family:'Noto Sans KR',sans-serif;}
 .label-group-block{width:100%;display:flex;flex-wrap:wrap;gap:10px;padding:16px;}
 .label-item{display:inline-flex;align-items:center;padding:8px 20px;border-radius:40px;font-size:24px;background:var(--preset-label-bg,#e8e8e8);color:var(--preset-label-color,#333333);}
 .label-item-delete-btn,.label-group-add-btn,.grd-add-btn{display:none!important;}
+/* 0.9.13 275 — 비교 블럭 빈 제목·빈 행 «입력하세요» 안내는 CSS(:empty::before)라 앱 CSS 를 실으면 배송본에도 그려졌다(PNG 는 안 그림). 데이터는 원래 빈 글 — 그림만 끈다. */
+#canvas .comparison-block .cmp-row:not(.cmp-img):empty::before,#canvas .comparison-block .cmp-hd:empty::before{content:none!important;}
 /* table */
 .table-block{width:100%;overflow:hidden;}
 .tb-table{width:100%;border-collapse:collapse;font-size:28px;}
