@@ -98,11 +98,12 @@ body.preview-mode #preview-navigator { display: flex; }
 
 /* 0.9.13 71 곁(미카사 휴먼QA 16 · 현빈 261126 13:39 «피그마/피그크래프트 기준») — 가로 미리보기 «고른 섹션» 표시.
    FigCraft: 고른 것 = 선택 테두리 + 손잡이 · 크기를 못 바꾸는 잠긴 레이어는 테두리만(crates/ui-egui/src/canvas/overlays.rs:404-420 transform_box) ⇒ 미리보기 섹션 = 테두리만.
-   옛 인라인 outline 2px(js/preview.js) = 줄 zoom 50% 에서 화면 1px + 콘텐츠 «아래»라 가장자리 블럭이 덮음 → 편집 섹션 고름과 같은 덮개(::after · z 90 · css/editor-canvas.css:360) · 두께 = 화면 2px(--pv-inv = 1/배율). */
+   옛 인라인 outline(js/preview.js) = 줄 zoom 50% 에서 너무 얇고 콘텐츠 «아래»라 가장자리 블럭이 덮음 → 편집 섹션 고름과 같은 덮개(::after · z 90 · css/editor-canvas.css .section-block.selected::after)
+   · 굵기 = 편집 선택 토큰 --sel-outline-w 두 겹 × --pv-inv(1/배율) — 배율과 무관한 화면 굵기 · 숫자 리터럴 0(디자인 토큰 래칫). */
 #preview-content .section-block[data-pv-selected]::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 90;
-  outline: calc(2px * var(--pv-inv, 1)) solid var(--sel-color, var(--ui-accent-primary));
-  outline-offset: calc(-2px * var(--pv-inv, 1));
+  outline: calc(var(--sel-outline-w) * 2 * var(--pv-inv, 1)) solid var(--sel-color, var(--ui-accent-primary));
+  outline-offset: calc(var(--sel-outline-w) * -2 * var(--pv-inv, 1));
 }
 .preview-page-inner {
   width: 860px;
