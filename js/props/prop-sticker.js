@@ -2,6 +2,8 @@ import { propPanel } from '../globals.js';
 import { blockHeaderHTML, sliderRowHTML, escHtml, wireRotRow, checkHTML } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
 import { renderPanel, sec } from './_panel-frame.js';
+import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 기본·텍스트 스티커 같은 한 벌(p 'stk-typo')
+import { wireFontPicker } from './_font-picker.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_POP_WHY } from './_stroke-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill F5-2b
@@ -12,6 +14,9 @@ import { countSections, wireCountSection, syncCountGroup } from './prop-sticker-
 import { coinSections, wireCoinSection } from './prop-sticker-coin.js';
 import { arrowSections, wireArrowSection } from './prop-sticker-arrow.js';
 import { burstPoints, clampBurst, BURST_LIMITS, BURST_DEFAULTS, clampRound, ROUND_MIN, ROUND_MAX } from '../blocks/burst-geometry.js';   // B2 톱니 스탬프
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
+
+import { layoutSizeRowHTML, layoutPadSlotHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C2)
 
 function _esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -197,6 +202,14 @@ export function showStickerProperties(block) {
   /* ★right-panel-unify U5 — 절은 _section-spec 순서·제목(영어)으로 프레임이 그린다. 모양(shape)마다 «있는 칸만» 낸다 —
      모양을 바꾸면 패널을 통째로 다시 그린다(아래 stk-shape-group 핸들러) ⇒ 머리만 남은 빈 절이 안 생긴다.
      옛 절 id(stk-*-section)는 절 «안» 감싸개로 남긴다(배선·spec 이 id 로 찾는다). 한 key 는 한 절 — 조각을 key 별로 모은다. */
+  /* 표준 Typography — 기본(원·사각·카운트)·텍스트 스티커 두 갈래는 배타 ⇒ 접두 하나 'stk-typo'. B = 굵기 700/400 · I/U/S = 옛 fontStyle/textDecoration 쓰기.
+     줄간격은 끔(스티커 렌더에 그 키가 없다) · 폰트·자간은 텍스트 스티커만(옛 칸이 거기만 있었다). */
+  const _stkTypo = ({ sizeMin, sizeMax, showFont = false, showLetterSpacing = false }) => buildTypographySectionHtml({
+    p: 'stk-typo', bare: true, font: tFontFamily, weight: String(fontWeight), size: fontSize,
+    isBold: fontWeight >= 700, isItalic: tFontStyle === 'italic', isUnderline: tDecoUnderline, isStrike: tDecoStrike,
+    showUnderline: true, showHighlight: false, ls: tLetterSpacing,
+    sizeMin, sizeMax, showFont, showLetterSpacing, showLineHeight: false, omitHidden: true,
+  });
   const P = {};
   const put = (key, html) => { if (html) P[key] = (P[key] || '') + html; };
   const basic = !hideBasic;   // circle/square(+카운트)
@@ -253,12 +266,7 @@ export function showStickerProperties(block) {
       </div>`);
     put('position', `
       ${positionSectionHTML({ prefix: 'stk-icon', posEl: null, xy: false, rot: { p: 'stk-icon', numberId: 'stk-icon-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`);
-    put('size', `
-      <div class="prop-row">
-        <span class="prop-label">크기</span>
-        <input type="range" class="prop-slider" id="stk-icon-size" min="16" max="300" step="2" value="${parseInt(block.dataset.size) || 64}">
-        <input type="number" class="prop-number" id="stk-icon-size-num" min="16" max="600" value="${parseInt(block.dataset.size) || 64}">
-      </div>`);
+    put('size', layoutSizeRowHTML({ prefix: 'stk-icon', one: { id: 'stk-icon-size-num', label: 'Size', icon: 'px', min: 16, max: 600, value: parseInt(block.dataset.size) || 64 } }));   // ★표준 Layout(C2) — 옛 슬라이더 stk-icon-size 걷음 · 숫자 칸 id·범위 무변
     put('fill', `
       ${fillSectionHTML({ prefix: 'stk-icon-fill', removeWhy: '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-icon-color', hex: _stkIconShown, alpha: parseAlphaFromColor(_stkIconShown) }) })}
       <div class="prop-hint">SVG가 currentColor를 쓰는 아이콘만 색상이 반영됩니다.</div>`);
@@ -283,17 +291,9 @@ export function showStickerProperties(block) {
     </div>`);
   if (isHl) {
     put('size', `
-    <div id="stk-hl-section">
-      <div class="prop-row">
-        <span class="prop-label">너비</span>
-        <input type="range" class="prop-slider" id="stk-hl-w" min="20" max="800" step="2" value="${parseInt(block.dataset.hlW) || 160}">
-        <input type="number" class="prop-number" id="stk-hl-w-num" min="10" max="1200" value="${parseInt(block.dataset.hlW) || 160}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">높이</span>
-        <input type="range" class="prop-slider" id="stk-hl-h" min="6" max="200" step="1" value="${parseInt(block.dataset.hlH) || 28}">
-        <input type="number" class="prop-number" id="stk-hl-h-num" min="4" max="400" value="${parseInt(block.dataset.hlH) || 28}">
-      </div>
+    <div id="stk-hl-section">${layoutSizeRowHTML({ prefix: 'stk-hl', chain: { on: ratioLockOn(block, false) },   /* ★표준 Layout(C2) — 옛 슬라이더 stk-hl-w/h 걷음 · 사슬 기본 끔 */
+        w: { id: 'stk-hl-w-num', min: 10, max: 1200, value: parseInt(block.dataset.hlW) || 160 },
+        h: { id: 'stk-hl-h-num', min: 4, max: 400, value: parseInt(block.dataset.hlH) || 28 } })}
     </div>`);
     put('fill', fillSectionHTML({ prefix: 'stk-hl-fill', removeWhy: '형광펜이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-hl-color', hex: _stkHlShown, alpha: parseAlphaFromColor(_stkHlShown) }) }));
   }
@@ -337,44 +337,9 @@ export function showStickerProperties(block) {
   if (basic) {
     if (!isCount) put('size', `
     <div id="stk-size-section">
-      <div class="prop-row" id="stk-size-row">
-        <span class="prop-label">크기</span>
-        <input type="range" class="prop-slider" id="stk-size" min="20" max="300" step="2" value="${size}">
-        <input type="number" class="prop-number" id="stk-size-num" min="10" max="600" value="${size}">
-      </div>
-    </div>`);
-    put('typography', `
-      <div class="prop-row">
-        <span class="prop-label">폰트 크기</span>
-        <input type="range" class="prop-slider" id="stk-fs" min="8" max="72" step="1" value="${fontSize}">
-        <input type="number" class="prop-number" id="stk-fs-num" min="6" max="150" value="${fontSize}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">폰트 굵기</span>
-        <select class="prop-select" id="stk-fw">
-          <option value="300" ${fontWeight === 300 ? 'selected' : ''}>Light</option>
-          <option value="400" ${fontWeight === 400 ? 'selected' : ''}>Regular</option>
-          <option value="500" ${fontWeight === 500 ? 'selected' : ''}>Medium</option>
-          <option value="600" ${fontWeight === 600 ? 'selected' : ''}>Semibold</option>
-          <option value="700" ${fontWeight === 700 ? 'selected' : ''}>Bold</option>
-          <option value="800" ${fontWeight === 800 ? 'selected' : ''}>Extrabold</option>
-          <option value="900" ${fontWeight === 900 ? 'selected' : ''}>Black</option>
-        </select>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">스타일</span>
-        <div class="prop-align-group" id="stk-b-style-group">
-          <button class="prop-align-btn${tFontStyle === 'italic' ? ' active' : ''}" data-style="italic" title="이탤릭">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="7" y1="3" x2="13" y2="3"/><line x1="3" y1="13" x2="9" y2="13"/><line x1="10" y1="3" x2="6" y2="13"/></svg>
-          </button>
-          <button class="prop-align-btn${tDecoUnderline ? ' active' : ''}" data-style="underline" title="밑줄">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4.5 3 L4.5 7.5 A3.5 3.5 0 0 0 11.5 7.5 L11.5 3"/><line x1="3.5" y1="13.5" x2="12.5" y2="13.5"/></svg>
-          </button>
-          <button class="prop-align-btn${tDecoStrike ? ' active' : ''}" data-style="line-through" title="취소선">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M11.5 4.5 C11 3.4 9.7 2.8 8 2.8 C6 2.8 4.8 3.8 4.8 5.1 C4.8 5.7 5 6.2 5.6 6.6"/><path d="M4.5 11.5 C5 12.6 6.3 13.2 8 13.2 C10 13.2 11.2 12.2 11.2 10.9 C11.2 10.5 11.1 10.1 10.9 9.8"/><line x1="2.5" y1="8" x2="13.5" y2="8"/></svg>
-          </button>
-        </div>
-      </div>`);
+      <div id="stk-size-row">${layoutSizeRowHTML({ prefix: 'stk', one: { id: 'stk-size-num', label: 'Size', icon: 'px', min: 10, max: 600, value: size } })}</div>
+    </div>`);   // ★표준 Layout(C2) — 옛 슬라이더 stk-size 걷음 · 줄 id stk-size-row(시험이 보임 판정) 남김
+    put('typography', _stkTypo({ sizeMin: 6, sizeMax: 150 }));   // 옛 stk-fs 쌍·stk-fw·stk-b-style-group 걷음 · 저장 키 fontSize/fontWeight/fontStyle/textDecoration 그대로
     put('fill', `
     <div id="stk-colors-section">
       <span class="prop-label">${isCountNone ? '숫자색' : '배경색'}</span>   <!-- 표준 Fill F5-2b — 이름표 지킴(카운트 «없음» 꼴이면 이 칸 = 숫자색 · 뜻이 바뀌어 이름이 필요 · count-sticker C6·C13) · 겹 줄 위 한 줄 -->
@@ -387,56 +352,7 @@ export function showStickerProperties(block) {
   }
   if (isText) {
     put('typography', `
-    <div id="stk-text-sticker-section">
-      <div class="prop-row">
-        <span class="prop-label">폰트</span>
-        <select class="prop-select" id="stk-t-ff">
-          <option value="'Pretendard', sans-serif" ${tFontFamily.includes('Pretendard') ? 'selected' : ''}>Pretendard</option>
-          <option value="'Noto Sans KR', sans-serif" ${tFontFamily.includes('Noto Sans KR') ? 'selected' : ''}>Noto Sans KR</option>
-          <option value="'Noto Serif KR', serif" ${tFontFamily.includes('Noto Serif KR') ? 'selected' : ''}>Noto Serif KR</option>
-          <option value="'Inter', sans-serif" ${tFontFamily.includes('Inter') ? 'selected' : ''}>Inter</option>
-          <option value="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" ${tFontFamily.includes('-apple-system') ? 'selected' : ''}>System</option>
-          <option value="sans-serif" ${tFontFamily === 'sans-serif' ? 'selected' : ''}>Sans-serif</option>
-          <option value="serif" ${tFontFamily === 'serif' ? 'selected' : ''}>Serif</option>
-          <option value="monospace" ${tFontFamily === 'monospace' ? 'selected' : ''}>Monospace</option>
-        </select>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">크기</span>
-        <input type="range" class="prop-slider" id="stk-t-fs" min="8" max="200" step="1" value="${fontSize}">
-        <input type="number" class="prop-number" id="stk-t-fs-num" min="8" max="400" value="${fontSize}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">굵기</span>
-        <select class="prop-select" id="stk-t-fw">
-          <option value="300" ${fontWeight === 300 ? 'selected' : ''}>Light</option>
-          <option value="400" ${fontWeight === 400 ? 'selected' : ''}>Regular</option>
-          <option value="500" ${fontWeight === 500 ? 'selected' : ''}>Medium</option>
-          <option value="600" ${fontWeight === 600 ? 'selected' : ''}>Semibold</option>
-          <option value="700" ${fontWeight === 700 ? 'selected' : ''}>Bold</option>
-          <option value="800" ${fontWeight === 800 ? 'selected' : ''}>Extrabold</option>
-          <option value="900" ${fontWeight === 900 ? 'selected' : ''}>Black</option>
-        </select>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">스타일</span>
-        <div class="prop-align-group" id="stk-t-style-group">
-          <button class="prop-align-btn${tFontStyle === 'italic' ? ' active' : ''}" data-style="italic" title="이탤릭">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="7" y1="3" x2="13" y2="3"/><line x1="3" y1="13" x2="9" y2="13"/><line x1="10" y1="3" x2="6" y2="13"/></svg>
-          </button>
-          <button class="prop-align-btn${tDecoUnderline ? ' active' : ''}" data-style="underline" title="밑줄">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4.5 3 L4.5 7.5 A3.5 3.5 0 0 0 11.5 7.5 L11.5 3"/><line x1="3.5" y1="13.5" x2="12.5" y2="13.5"/></svg>
-          </button>
-          <button class="prop-align-btn${tDecoStrike ? ' active' : ''}" data-style="line-through" title="취소선">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M11.5 4.5 C11 3.4 9.7 2.8 8 2.8 C6 2.8 4.8 3.8 4.8 5.1 C4.8 5.7 5 6.2 5.6 6.6"/><path d="M4.5 11.5 C5 12.6 6.3 13.2 8 13.2 C10 13.2 11.2 12.2 11.2 10.9 C11.2 10.5 11.1 10.1 10.9 9.8"/><line x1="2.5" y1="8" x2="13.5" y2="8"/></svg>
-          </button>
-        </div>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">자간</span>
-        <input type="range" class="prop-slider" id="stk-t-ls" min="-5" max="20" step="0.1" value="${tLetterSpacing}">
-        <input type="number" class="prop-number" id="stk-t-ls-num" min="-10" max="40" step="0.1" value="${tLetterSpacing}">
-      </div>
+    <div id="stk-text-sticker-section">${_stkTypo({ sizeMin: 8, sizeMax: 400, showFont: true, showLetterSpacing: true })}
       <div class="prop-row">
         <span class="prop-label">정렬</span>
         <div class="prop-align-group" id="stk-t-align-group">
@@ -452,15 +368,11 @@ export function showStickerProperties(block) {
         </div>
       </div>
     </div>`);
-    put('size', `
-      <div class="prop-row" title="고정 너비 켜기(끄면 내용맞춤)">
-        ${checkHTML({ id: 'stk-t-boxw-on', label: '박스 너비', checked: tBoxWOn })}
-      </div>
-      <div class="prop-row" id="stk-t-boxw-detail" style="display:${tBoxWOn ? 'flex' : 'none'}">
-        <span class="prop-label">너비</span>
-        <input type="range" class="prop-slider" id="stk-t-boxw" min="40" max="1000" step="2" value="${tBoxWVal}">
-        <input type="number" class="prop-number" id="stk-t-boxw-num" min="20" max="2000" step="1" value="${tBoxWVal}">
-      </div>`);
+    /* ★표준 Layout(C2 · §2-b) — 옛 체크 stk-t-boxw-on(박스 너비) → 너비 모드 드롭다운(고정/자동 · 이미 있는 모드만) · 옛 슬라이더 stk-t-boxw 걷음 · 높이 = 내용(자동) */
+    put('size', layoutSizeRowHTML({ prefix: 'stk-t',
+      w: { id: 'stk-t-boxw-num', min: 20, max: 2000, value: tBoxWVal, auto: !tBoxWOn },
+      h: { id: 'stk-t-h-auto', max: 0, value: 0, auto: true },
+      mode: { w: { id: 'stk-t-boxw-mode', value: tBoxWOn ? 'fixed' : 'auto', options: [['fixed', ...LAY_SIZING.fixed], ['auto', ...LAY_SIZING.hug]] } } }));
     put('fill', `
     <div id="stk-text-colors-section">
       ${fillSectionHTML({ prefix: 'stk-t-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: bgColor !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'stk-t-bg', hex: (bgColor === 'transparent' ? '#ffffff' : bgColor), alpha: (bgColor === 'transparent' ? 0 : bgAlpha) }) })}
@@ -496,24 +408,10 @@ export function showStickerProperties(block) {
         </div>
       </div>`);
     put('padding', `
-    <div id="stk-text-pad-section">
-      <div class="prop-row">
-        <span class="prop-label">좌우패딩</span>
-        <input type="range" class="prop-slider" id="stk-t-pad-x" min="0" max="200" step="1" value="${tPadX}">
-        <input type="number" class="prop-number" id="stk-t-pad-x-num" min="0" max="400" step="1" value="${tPadX}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">상하패딩</span>
-        <input type="range" class="prop-slider" id="stk-t-pad-y" min="0" max="200" step="1" value="${tPadY}">
-        <input type="number" class="prop-number" id="stk-t-pad-y-num" min="0" max="400" step="1" value="${tPadY}">
-      </div>
-    </div>`);
+    <div id="stk-text-pad-section">${layoutPadSlotHTML({ xId: 'stk-t-pad-x-num', yId: 'stk-t-pad-y-num', x: tPadX, y: tPadY, max: 400 })}
+    </div>`);   // ★표준 Layout(C2) — 옛 슬라이더 stk-t-pad-x/y 걷음
     put('appearance', `
-      <div class="prop-row">
-        <span class="prop-label">코너 라운드</span>
-        <input type="range" class="prop-slider" id="stk-t-radius" min="0" max="60" step="1" value="${tCornerR}">
-        <input type="number" class="prop-number" id="stk-t-radius-num" min="0" max="400" step="1" value="${tCornerR}">
-      </div>`);
+      ${appearanceSectionHTML({ prefix: 'stk-t', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'stk-t-radius-num', value: tCornerR, max: 400 } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->`);
     put('position', `
     <div id="stk-text-rot-section">
       ${positionSectionHTML({ prefix: 'stk-t', posEl: null, xy: false, rot: { p: 'stk-t', numberId: 'stk-t-rot-num', value: tRotation, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}
@@ -538,6 +436,7 @@ export function showStickerProperties(block) {
       ${sliderRowHTML('테두리', 'stk-ring-bw', 'stk-ring-bw-num', { min: 0, max: 12, step: 1, value: Math.round(parseFloat(block.dataset.ringBorderW) || 0) })}
       <div class="prop-color-row" data-own="special:Mark">${/* data-own: 마크 테두리·둘레 글자 색 한 칸 — 별칭 bc→Stroke 로 가지만 Mark 절의 한 몸(dev B3) */ ''}<span class="prop-label">테두리·둘레색</span>${colorFieldHTML({ idPrefix: 'stk-ring-bc', hex: block.dataset.ringBorderColor || block.dataset.textColor || '#ffffff' })}</div>
       <div class="prop-row"><span class="prop-label">작은 줄</span><input type="text" class="prop-input" id="stk-sub-text" maxlength="60" value="${escHtml(block.dataset.subText || '')}" placeholder="예: COMPLETED" style="flex:1;min-width:0"></div>`, { title: 'Mark', id: 'stk-mark-section' }));
+  if (!isText) put('appearance', appearanceSectionHTML({ prefix: 'stk', op: { value: window.readBlockOpacity?.(block) ?? 100 } }));   // ★표준 Appearance A4(C2) — 글 밖 모양 = Opacity 만(모서리 없음)
   const KEYS = ['kind', 'content', 'position', 'size', 'padding', 'appearance', 'typography', 'fill', 'stroke', 'effects'];
   const OPTS = {
     kind: { id: 'stk-fav-section', headTools: `
@@ -547,6 +446,7 @@ export function showStickerProperties(block) {
     stroke: isText ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-t-stk', on: tStrokeWidth > 0 }) } : {},
     effects: isText ? { id: 'stk-text-shadow-section', headTools: `
         ${checkHTML({ id: 'stk-t-shadow-on', label: '켜기', checked: tShadowOn, attrs: 'aria-label="그림자 켜기"' })}` } : {},   /* ②ⓒ(현빈 261123) — 이름 없이 홀로 선 켬/끔 = 체크 + 옆에 «켜기» 글 */
+    appearance: { headTools: appearanceHeadToolsHTML({ prefix: isText ? 'stk-t' : 'stk' }) },   // 표준 Appearance A3 — 글 스티커만(머리 눈 = 7-2 보류 표식)
   };
   if (isText) OPTS.fill = { headTools: fillHeadToolsHTML({ prefix: 'stk-t-fill', on: bgColor !== 'transparent' }) };   // 표준 Fill F5-2b — 글 스티커 배경 없음이면 머리 ＋ (OPTS 밖 한 줄 = dev 효과 머리 체크 이관 줄과 안 겹침)
   renderPanel(block, {
@@ -604,18 +504,40 @@ export function showStickerProperties(block) {
     txt.addEventListener('change', () => { window.pushHistory?.('스티커 텍스트'); window.scheduleAutoSave?.(); });
   }
 
-  // 텍스트 스티커 — 폰트 패밀리
-  propPanel.querySelector('#stk-t-ff')?.addEventListener('change', e => {
-    block.dataset.fontFamily = e.target.value;
-    rerender();
-    window.pushHistory?.('텍스트 스티커 폰트'); window.scheduleAutoSave?.();
-  });
-  // 텍스트 스티커 — 폰트 굵기
-  propPanel.querySelector('#stk-t-fw')?.addEventListener('change', e => {
-    block.dataset.fontWeight = e.target.value;
-    rerender();
-    window.pushHistory?.('텍스트 스티커 굵기'); window.scheduleAutoSave?.();
-  });
+  /* ── 표준 Typography 배선(p 'stk-typo' · 기본·텍스트 갈래 공용) — 쓰기·이력 이름은 옛 칸들 그대로 · 카운트 무리 동기(syncGroup) 그대로 ── */
+  {
+    const _set = (patch) => { Object.assign(block.dataset, patch); rerender(); syncGroup(Object.keys(patch)); };
+    const _commit = (label) => { window.pushHistory?.(label); window.scheduleAutoSave?.(); };
+    const _q = (id) => propPanel.querySelector('#stk-typo-' + id);
+    if (isText) wireFontPicker({ root: propPanel, p: 'stk-typo', getCurrent: () => block.dataset.fontFamily || '',
+      onPick: (v) => { _set({ fontFamily: v }); _commit('텍스트 스티커 폰트'); } });
+    const _fw = _q('font-weight');
+    const _wLabel = isText ? '텍스트 스티커 굵기' : '스티커 굵기';
+    _fw?.addEventListener('change', () => { _set({ fontWeight: _fw.value }); _q('bold-btn')?.classList.toggle('active', +_fw.value >= 700); _commit(_wLabel); });
+    /* 숫자칸 — input = 바로 그림(화살표 스텝·Enter 합성 input — prop-number-commit-guard.js) · change = 이력 한 번 */
+    const _num = (id, key, min, max, parse) => {
+      const n = _q(id); if (!n) return;
+      const apply = () => { const v = parse(n.value); if (Number.isFinite(v)) _set({ [key]: String(Math.min(max, Math.max(min, v))) }); };
+      n.addEventListener('input', apply);
+      n.addEventListener('change', () => { apply(); _commit(); });   // 옛 숫자칸 꼴: change 도 값을 먹인다
+    };
+    _num('size-number', 'fontSize', isText ? 8 : 6, isText ? 400 : 150, parseInt);
+    _num('ls-number', 'letterSpacing', -10, 40, parseFloat);
+    /* B = 굵기 700/400(굵기 select 와 같은 키) · I/U/S = 옛 스타일 그룹과 같은 쓰기 */
+    const _b = _q('bold-btn');
+    _b?.addEventListener('click', () => {
+      const w = _b.classList.toggle('active') ? '700' : '400';
+      if (_fw) _fw.value = w;
+      _set({ fontWeight: w }); _commit(_wLabel);
+    });
+    const _on = (k) => !!_q(k + '-btn')?.classList.contains('active');
+    ['italic', 'underline', 'strike'].forEach(k => _q(k + '-btn')?.addEventListener('click', () => {
+      _q(k + '-btn').classList.toggle('active');
+      const decos = [_on('underline') && 'underline', _on('strike') && 'line-through'].filter(Boolean);
+      _set({ fontStyle: _on('italic') ? 'italic' : 'normal', textDecoration: decos.length ? decos.join(' ') : 'none' });
+      _commit('스티커 스타일');
+    }));
+  }
   // 텍스트 스티커 — 폰트 사이즈
   const _bindTPair = (sliderId, numberId, key, min, max, step) => {
     const s = propPanel.querySelector('#' + sliderId);
@@ -634,40 +556,31 @@ export function showStickerProperties(block) {
     n.addEventListener('change', () => { apply(parse(n.value)); window.pushHistory?.(); window.scheduleAutoSave?.(); });
     s?.addEventListener('change', () => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
   };
-  _bindTPair('stk-t-fs',    'stk-t-fs-num',    'fontSize',      8,    400, 1);
-  _bindTPair('stk-t-ls',    'stk-t-ls-num',    'letterSpacing', -10,  40,  0.1);
   _bindTPair('stk-t-sh-x',  'stk-t-sh-x-num',  'shadowX',       -20,  20,  1);
   _bindTPair('stk-t-sh-y',  'stk-t-sh-y-num',  'shadowY',       -20,  20,  1);
   _bindTPair('stk-t-sh-b',  'stk-t-sh-b-num',  'shadowBlur',    0,    40,  1);
   _bindTPair('stk-t-rot',   'stk-t-rot-num',   'rotation',      -180, 180, 1);
   wireRotRow({ p: 'stk-t', numberId: 'stk-t-rot-num', host: () => block });   // Q17 · Q20(시안 v10)
   wirePositionSection({ prefix: 'stk-t', numberId: 'stk-t-rot-num', rerender: () => showStickerProperties(block) });
-  _bindTPair('stk-t-pad-x', 'stk-t-pad-x-num', 'padX',          0,    400, 1);
-  _bindTPair('stk-t-pad-y', 'stk-t-pad-y-num', 'padY',          0,    400, 1);
-  _bindTPair('stk-t-radius', 'stk-t-radius-num', 'cornerRadius', 0,   400, 1);
-  _bindTPair('stk-t-boxw',  'stk-t-boxw-num',  'boxW',          20,   2000, 1);
+  /* ★표준 Layout(C2) — 칸 배선은 부품(input = 범위 안이면 바로 · change = 잘라 + 이력 한 번 · 빈 칸 = 옛 값 · 라벨 끌기) · 키·범위 무변 */
+  wireLayoutSection({ w: { numberId: 'stk-t-pad-x-num', max: 400, apply: (v) => { block.dataset.padX = v; rerender(); } } });
+  wireLayoutSection({ w: { numberId: 'stk-t-pad-y-num', max: 400, apply: (v) => { block.dataset.padY = v; rerender(); } } });
+  wireAppearanceSection({ op: { numberId: 'stk-t-opacity', apply: (v) => window.setBlockOpacity?.(block, v) }, radius: { numberId: 'stk-t-radius-num', max: 400, apply: (v) => { block.dataset.cornerRadius = v; rerender(); } } });   // 표준 Appearance A3 — 옛 _bindTPair(stk-t-radius) 자리(슬라이더 걷음 · 0~400 · change = 이력 + 저장 같음)
+  wireLayoutSection({ w: { numberId: 'stk-t-boxw-num', min: 20, max: 2000, apply: (v) => { block.dataset.boxW = v; rerender(); } } });
 
-  // 박스 너비 토글 — off = auto(내용맞춤, 기존 동작), on = 고정 px.
-  //   on 전환 시 현재 렌더 폭(offsetWidth, 줌 미영향)으로 seed → 사용자가 슬라이더로 넓힘.
-  const _boxwOn     = propPanel.querySelector('#stk-t-boxw-on');
-  const _boxwDetail = propPanel.querySelector('#stk-t-boxw-detail');
-  const _boxwS      = propPanel.querySelector('#stk-t-boxw');
-  const _boxwN      = propPanel.querySelector('#stk-t-boxw-num');
-  _boxwOn?.addEventListener('change', e => {
-    if (e.target.checked) {
+  // 박스 너비 모드(옛 체크 stk-t-boxw-on 과 같은 길) — 자동 = boxW 'auto'(내용맞춤) · 고정 = px.
+  //   고정 전환 시 현재 렌더 폭(offsetWidth, 줌 미영향)으로 seed → 패널을 다시 그려 너비 칸을 연다.
+  propPanel.querySelector('#stk-t-boxw-mode')?.addEventListener('change', e => {
+    if (e.target.value === 'fixed') {
       let w = parseInt(block.dataset.boxW);
       if (!Number.isFinite(w) || w <= 0) w = Math.round(block.offsetWidth) || 200;
-      w = Math.min(2000, Math.max(20, w));
-      block.dataset.boxW = String(w);
-      if (_boxwS) _boxwS.value = String(Math.min(1000, Math.max(40, w)));
-      if (_boxwN) _boxwN.value = String(w);
-      if (_boxwDetail) _boxwDetail.style.display = 'flex';
+      block.dataset.boxW = String(Math.min(2000, Math.max(20, w)));
     } else {
       block.dataset.boxW = 'auto';
-      if (_boxwDetail) _boxwDetail.style.display = 'none';
     }
     rerender();
     window.pushHistory?.('텍스트 스티커 박스 너비'); window.scheduleAutoSave?.();
+    showStickerProperties(block);
   });
 
   // 텍스트 스티커 — 정렬
@@ -677,27 +590,6 @@ export function showStickerProperties(block) {
       block.dataset.textAlign = btn.dataset.align;
       rerender();
       window.pushHistory?.('텍스트 스티커 정렬'); window.scheduleAutoSave?.();
-    });
-  });
-
-  // 스티커 — 스타일 (이탤릭/밑줄/취소선 — 정렬 그룹과 달리 각 버튼 독립 토글)
-  //   stk-t-style-group = text shape(Typography 섹션) / stk-b-style-group = circle·square(Size 섹션).
-  //   두 그룹은 shape에 따라 배타 노출 — 같은 dataset(fontStyle/textDecoration)에 쓰는 동일 로직 공유.
-  ['stk-t-style-group', 'stk-b-style-group'].forEach(groupId => {
-    propPanel.querySelectorAll(`#${groupId} .prop-align-btn`).forEach(btn => {
-      btn.addEventListener('click', () => {
-        btn.classList.toggle('active');
-        const grp = propPanel.querySelector(`#${groupId}`);
-        const isOn = (s) => !!grp.querySelector(`[data-style="${s}"]`)?.classList.contains('active');
-        block.dataset.fontStyle = isOn('italic') ? 'italic' : 'normal';
-        const decos = [];
-        if (isOn('underline'))    decos.push('underline');
-        if (isOn('line-through')) decos.push('line-through');
-        block.dataset.textDecoration = decos.length ? decos.join(' ') : 'none';
-        rerender();
-        syncGroup(['fontStyle', 'textDecoration']);
-        window.pushHistory?.('스티커 스타일'); window.scheduleAutoSave?.();
-      });
     });
   });
 
@@ -859,24 +751,10 @@ export function showStickerProperties(block) {
     });
   });
 
-  // Highlight W/H 슬라이더
-  const bindHlPair = (sliderId, numId, key, min, max) => {
-    const s = propPanel.querySelector('#' + sliderId);
-    const n = propPanel.querySelector('#' + numId);
-    if (!s || !n) return;
-    const apply = v => {
-      v = Math.min(max, Math.max(min, v));
-      block.dataset[key] = v;
-      rerender();
-      s.value = Math.min(parseInt(s.max), v);
-      n.value = v;
-    };
-    s.addEventListener('input',  () => apply(parseInt(s.value)));
-    n.addEventListener('change', () => { apply(parseInt(n.value)); window.pushHistory?.(); window.scheduleAutoSave?.(); });
-    s.addEventListener('change', () => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
-  };
-  bindHlPair('stk-hl-w', 'stk-hl-w-num', 'hlW', 10, 1200);
-  bindHlPair('stk-hl-h', 'stk-hl-h-num', 'hlH', 4,  400);
+  wireLayoutSection({   // ★표준 Layout(C2) — 옛 bindHlPair(슬라이더) 자리 · 키·범위 무변 · 사슬 = dataset.ratioLock(기본 끔)
+    w: { numberId: 'stk-hl-w-num', min: 10, max: 1200, apply: (v) => { block.dataset.hlW = v; rerender(); }, read: () => parseInt(block.dataset.hlW) || 160 },
+    h: { numberId: 'stk-hl-h-num', min: 4, max: 400, apply: (v) => { block.dataset.hlH = v; rerender(); }, read: () => parseInt(block.dataset.hlH) || 28 },
+    chain: { id: 'stk-hl-ratio', on: ratioLockOn(block, false), set: (on) => setRatioLock(block, on, false) } });
 
   // Highlight color (alpha 70% default)
   wireColorField('stk-hl-color', {
@@ -965,35 +843,10 @@ export function showStickerProperties(block) {
   });
 
   // Size pair
-  const bindNumPair = (sliderId, numberId, key, min, max, syncKeys) => {
-    const s = propPanel.querySelector('#' + sliderId);
-    const n = propPanel.querySelector('#' + numberId);
-    if (!s || !n) return;   // ★U5: 이 모양엔 없는 칸(마킹엔 stk-size 없음 · 글자/형광/아이콘…엔 둘 다 없음)
-    const apply = v => {
-      v = Math.min(max, Math.max(min, v));
-      block.dataset[key] = v;
-      // syncKeys: 함께 동일 값으로 맞출 dataset 키 (예: 코너 리사이즈가 박아둔 sizeW/sizeH를
-      // 단일 size 슬라이더로 덮어써 균일 크기로 — 안 그러면 render가 sizeW/sizeH 우선해 슬라이더 무시됨)
-      if (syncKeys) syncKeys.forEach(k => { block.dataset[k] = v; });
-      rerender();
-      syncGroup([key, ...(syncKeys || [])]);
-      s.value = Math.min(parseInt(s.max), v);
-      n.value = v;
-    };
-    s.addEventListener('input',  () => apply(parseInt(s.value)));
-    n.addEventListener('change', () => { apply(parseInt(n.value)); window.pushHistory?.(); window.scheduleAutoSave?.(); });
-    s.addEventListener('change', () => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
-  };
-  bindNumPair('stk-size', 'stk-size-num', 'size',     10, 600, ['sizeW', 'sizeH']);
-  bindNumPair('stk-fs',   'stk-fs-num',   'fontSize', 6,  150);
-
-  // Font weight
-  propPanel.querySelector('#stk-fw')?.addEventListener('change', e => {
-    block.dataset.fontWeight = e.target.value;
-    rerender();
-    syncGroup(['fontWeight']);
-    window.pushHistory?.('스티커 굵기'); window.scheduleAutoSave?.();
-  });
+  /* ★표준 Layout(C2) — 옛 bindNumPair('stk-size') 자리(한 칸) · sizeW/sizeH 를 같은 값으로 덮는 몫 그대로(코너 리사이즈가 박은 값보다 이 칸이 이긴다) */
+  wireLayoutSection({ w: { numberId: 'stk-size-num', min: 10, max: 600, apply: (v) => {
+    block.dataset.size = v; block.dataset.sizeW = v; block.dataset.sizeH = v; rerender(); syncGroup(['size', 'sizeW', 'sizeH']);
+  } } });
 
   // Colors
   wireColorField('stk-bg', {
@@ -1068,10 +921,10 @@ export function showStickerProperties(block) {
   propPanel.querySelector('#stk-preset-select')?.addEventListener('change', e => {
     const preset = TEXT_PRESETS[parseInt(e.target.value)];
     if (!preset) return;
-    window.pushHistory?.('텍스트 스티커 프리셋');
     // text 내용(dataset.text)은 건드리지 않음 — 스타일 토큰만 덮어씀
     Object.entries(preset.style).forEach(([k, v]) => { block.dataset[k] = v; });
     rerender();
+    window.pushHistory?.('텍스트 스티커 프리셋');
     window.scheduleAutoSave?.();
     showStickerProperties(block); // 패널 재렌더 (슬라이더/색상 동기화)
   });
@@ -1079,19 +932,20 @@ export function showStickerProperties(block) {
   // ── U6(e): Icon 섹션 — 교체 / 크기 / 회전 / 색상 ──────────────────────────────
   propPanel.querySelector('#stk-icon-replace')?.addEventListener('click', () => {
     window.openIconifyModal?.((p) => {
-      window.pushHistory?.('아이콘 스티커 교체');
       block.dataset.iconName = p.name || '';
       block.dataset.iconSvg  = p.svg  || '';
       if (p.size) block.dataset.size = String(p.size);
       // 즐겨찾기 픽(iconColor 정의됨)일 때만 색 적용 — 일반 교체는 '아이콘만 교체' 유지
       if (p.iconColor !== undefined && p.iconColor !== '') block.dataset.iconColor = p.iconColor;
       rerender();
+      window.pushHistory?.('아이콘 스티커 교체');
       window.scheduleAutoSave?.();
       showStickerProperties(block);
     }, { favorites: true }); // 스티커 경로 = iconColor 소비 가능 → Favorite 탭 노출
   });
   // icon size / rotation — _bindTPair 패턴 재사용 (rerender 기반)
-  _bindTPair('stk-icon-size', 'stk-icon-size-num', 'size',     16,   600, 1);
+  wireAppearanceSection({ op: { numberId: 'stk-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // ★표준 Appearance A4(C2) — 글 밖 모양(칸 없으면 아무것도 안 함)
+  wireLayoutSection({ w: { numberId: 'stk-icon-size-num', min: 16, max: 600, apply: (v) => { block.dataset.size = v; rerender(); } } });   // ★표준 Layout(C2) — 옛 _bindTPair(stk-icon-size) 자리
   _bindTPair('stk-icon-rot',  'stk-icon-rot-num',  'rotation', -180, 180, 1);
   wireRotRow({ p: 'stk-icon', numberId: 'stk-icon-rot-num', host: () => block });   // Q17 · Q20(시안 v10)
   wirePositionSection({ prefix: 'stk-icon', numberId: 'stk-icon-rot-num', rerender: () => showStickerProperties(block) });
