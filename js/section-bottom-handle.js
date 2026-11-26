@@ -192,7 +192,7 @@
     if (!h) return;
     h.classList.toggle(PASS_CLS, onGrip(sec, ev));   // ★142 — 손잡이 위에선 띠가 누름을 안 가져간다(스티커 밖 띠는 그대로 끈다)
     const r = sec.getBoundingClientRect();
-    const band = 8;   // 화면 px — css/section-bottom-handle.css 띠 높이 8px × --inv-zoom 과 같은 값(0.9.13 현빈QA ⑬ · 옛 10 × 배율)
+    const band = 4;   // ⑬ 곁 — 띠가 섹션 «안»으로 먹는 화면 px(경계에 걸친 화면 8 의 안쪽 반) · 화면 px — css/section-bottom-handle.css 띠 높이 8px × --inv-zoom 과 같은 값(0.9.13 현빈QA ⑬ · 옛 10 × 배율)
     const reaches = (t) => t.getBoundingClientRect().bottom > r.bottom - band && !window.sectionPin?.isFullyHidden(t, sec);   // ⑦ 핀에 완전히 숨은 블럭은 띠에 안 닿는다
     h.classList.toggle(OUT_CLS, [...sec.querySelectorAll('.text-block, .sticker-block')].some(reaches)
       || (roomBelow(sec, r, band) && [...sec.querySelectorAll('.frame-block')].some(reaches)));
