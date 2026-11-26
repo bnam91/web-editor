@@ -465,6 +465,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       x, y, width: availableWidth, height: totalH,
       name: `label_${block.id}`,
       parentId,
+      clipsContent: false,   // 68 — label 겉 상자도 글 상자(안 칩 label_box_ 는 자동 크기라 손 0)
     });
     if (!wrapper) return totalH;
     run('set_fill_color', { nodeId: wrapper.id, color: { r: 0, g: 0, b: 0, a: 0 } });
@@ -558,6 +559,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       height: totalH,
       name: `${block.variant || 'text'}_${block.id}`,
       parentId,
+      clipsContent: false,   // 68 FIGMA-TEXT-BOX-CLIP-DEFAULT-01 — 꼭 맞는 글 상자가 Figma 에서 글을 늘릴 때 자르지 않게 · 늘 명시(Figma 기본값 true 에 기대지 않는다 · :792 image_ 꼴)
     });
     if (!frame) return totalH;
     run('set_fill_color', { nodeId: frame.id, color: { r: 0, g: 0, b: 0, a: 0 } });
