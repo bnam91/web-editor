@@ -49,3 +49,19 @@ test('G24 그 조절 = 블럭 배경 안 prop-cell-card 펼친 카드(Effects �
   await expect(page.locator('#grd-bbg-opacity'), '★다시 누름 = 펼침').toBeVisible();
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* 263(미카사 15판 되돌림 · 탑 261126) — ⑲(Appearance 칸마다 제 줄) 뒤 카드 안이 두 줄(Opacity / Corner radius)로 갈렸다 ⇒ 한 줄에 둘(FigCraft Appearance «Opacity | Corner radius»)
+ * [곁] Fill 색 줄 알파(blockBgColor 의 알파)와 카드 Opacity(blockBgOpacity)는 다른 키·다른 뜻 ⇒ 카드 머리 «Background» 로 가름(배경 상자 전체의 불투명도) · 저장 키 무변 */
+test('G263 카드 안 Opacity·Corner radius = 같은 행(top 같음) · 카드 머리 = Background', async ({ page }) => {
+  const { errs } = await scene(page);
+  const r = await page.evaluate(() => {
+    const t = (id) => Math.round(document.getElementById(id).getBoundingClientRect().top);
+    const cut = (id) => { const e = document.getElementById(id); return e.getBoundingClientRect().width < 24; };
+    return { top: [t('grd-bbg-opacity'), t('grd-bbg-radius-num')], narrow: [cut('grd-bbg-opacity'), cut('grd-bbg-radius-num')],
+      title: document.querySelector('#grd-bbg-card .prop-cell-card-title')?.textContent.trim() };
+  });
+  expect(r.top[0], `★두 칸 같은 행 ${JSON.stringify(r.top)}`).toBe(r.top[1]);
+  expect(r.narrow, '★숫자 칸이 24px 아래로 좁아지지 않는다').toEqual([false, false]);
+  expect(r.title, '★카드 머리 = Background(Fill 알파와 가름)').toBe('Background');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
