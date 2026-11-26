@@ -60,7 +60,7 @@ async function diffBox(page, loc, sel) {
     const A = await px(a), B = await px(b);
     let x0 = 1e9, y0 = 1e9, n = 0;
     for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const i = (y * A.w + x) * 4;
-      if (Math.abs(A.d[i] - B.d[i]) + Math.abs(A.d[i + 1] - B.d[i + 1]) + Math.abs(A.d[i + 2] - B.d[i + 2]) > 30) { n++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); } }
+      if (Math.abs(A.d[i] - B.d[i]) + Math.abs(A.d[i + 1] - B.d[i + 1]) + Math.abs(A.d[i + 2] - B.d[i + 2]) > 90) { n++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); } }
     return { x0, y0, n, w: A.w };
   }, [A, B]);
 }
@@ -133,9 +133,10 @@ for (const kind of Object.keys(KINDS)) {
     await page.evaluate(() => document.getElementById('__xclone')?.remove());
     expect([live.n > 200, bb.n > 500], '[전제] 라이브·복제본 둘 다 화면이 찍혔다').toEqual([true, true]);
     const k = bb.w / 860, L = { x: live.x0 / m.kl, y: live.y0 / m.kl }, C = { x: bb.x0 / k, y: bb.y0 / k };
-    /* 4px = W2 여유 + 라이브 배율(≈0.4 · 1px ≈ 2.5 모델 px) 반올림 */
-    expect(Math.abs(C.x - L.x), `★PNG 좌 복제 ${C.x.toFixed(1)} vs 라이브 ${L.x.toFixed(1)}`).toBeLessThanOrEqual(4);
-    expect(Math.abs(C.y - L.y), `★PNG 위 복제 ${C.y.toFixed(1)} vs 라이브 ${L.y.toFixed(1)}`).toBeLessThanOrEqual(4);
+    /* 갈린 픽셀 문턱 90(진한 것만 · 배율 0.4 라이브의 흐린 안티에일리어싱 가장자리가 첫 픽셀을 당기던 것 · 7e376d44 수지 133.0 vs 137.5) · PNG 는 soft = 빨강이어도 HTML·Figma 단언까지 돈다
+     * 4px = W2 여유 + 라이브 배율(≈0.4 · 1px ≈ 2.5 모델 px) 반올림 */
+    expect.soft(Math.abs(C.x - L.x), `★PNG 좌 복제 ${C.x.toFixed(1)} vs 라이브 ${L.x.toFixed(1)}`).toBeLessThanOrEqual(4);
+    expect.soft(Math.abs(C.y - L.y), `★PNG 위 복제 ${C.y.toFixed(1)} vs 라이브 ${L.y.toFixed(1)}`).toBeLessThanOrEqual(4);
     const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
     const html = require('fs').readFileSync(await dh.path(), 'utf8');
     const tag = (html.match(new RegExp(`<div[^>]*id="${ids.id}"[^>]*>`)) || [''])[0];
