@@ -37,7 +37,10 @@ const geo = (page, id) => page.evaluate((id) => {
     style: g.getAttribute('style') || '', ds: JSON.stringify({ ...g.dataset }), ox: g.dataset.offsetX, oy: g.dataset.offsetY };
 }, id);
 async function openPanel(page, k, id) {
-  const pt = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + Math.min(12, r.width / 4), r.top + Math.min(12, r.height / 4)]; }, id);
+  /* 누를 점 = 그 블럭이 «맨 위»인 곳(떠 있는 다른 블럭이 덮은 자리 피함) — 왼위 모서리부터 격자로 찾음 */
+  const pt = await page.evaluate((id) => { const el = document.getElementById(id), r = el.getBoundingClientRect();
+    for (let fy = 0.05; fy < 1; fy += 0.1) for (let fx = 0.03; fx < 1; fx += 0.1) { const x = r.left + Math.max(6, r.width * fx), y = r.top + Math.max(6, r.height * fy); const h = document.elementFromPoint(x, y); if (h && el.contains(h)) return [x, y]; }
+    return [r.left + Math.min(12, r.width / 4), r.top + Math.min(12, r.height / 4)]; }, id);
   await page.mouse.click(pt[0], pt[1]); await raf(page);
   await expect.poll(() => page.evaluate((s) => !!document.querySelector(s), `#${k.p}-float-toggle`), { message: `${k.name} 패널에 IAL 단추(#${k.p}-float-toggle)` }).toBe(true);
 }
@@ -82,6 +85,45 @@ for (const k of KINDS) {
     await expect.poll(async () => (await geo(page, id)).float).toBe(false);
     const g1 = await geo(page, id);
     expect([Math.abs(g1.x - g0.x) <= 1, Math.abs(g1.y - g0.y) <= 1], '되돌리면 처음 자리').toEqual([true, true]);
+    expect(errs).toEqual([]);
+  });
+
+  test(`I7b ${k.name} — 켜고 ⌘Z 한 걸음 뒤 보이는 폭·style·dataset 처음 그대로(띄울 때 굳힌 폭이 풀림)`, async ({ page }) => {
+    /* 미카사 9판 곁(train/0913-i): 이너카드 IAL 켬 → ⌘Z 뒤 폭 716 → 860 · I7 은 자리만 쟀다 */
+    const { errs, id } = await scene(page, k);
+    const g0 = await geo(page, id);
+    await openPanel(page, k, id); await toggle(page, k);
+    expect((await geo(page, id)).float).toBe(true);
+    await page.evaluate(() => document.activeElement?.blur()); await page.keyboard.press('Meta+z');
+    await expect.poll(async () => (await geo(page, id)).float).toBe(false); await raf(page);
+    const g1 = await geo(page, id);
+    expect([g1.w, g1.h], `보이는 크기 ${g0.w}×${g0.h} → ${g1.w}×${g1.h}`).toEqual([g0.w, g0.h]);
+    expect({ style: g1.style, ds: g1.ds }, '⌘Z 뒤 style·dataset 처음 그대로').toEqual({ style: g0.style, ds: g0.ds });
+    expect(errs).toEqual([]);
+  });
+
+  test(`I8 ${k.name} — 먼저 띄운 이 블럭은 «다른 블럭» IAL 켬을 ⌘Z 한 걸음 되돌려도 폭·style 그대로(굳힌 폭 안 풀림)`, async ({ page }) => {
+    /* 미카사 Q-234(train/0913-i f0e9b5a32 · 배율 40): 이너카드 켬(716 · style width 716px · overlayFrozenWidth 716px) → 캔버스 카드 켬 → ⌘Z 1번(tip 7→6)
+       = 이너카드 화면 860 · style width:100% 로 풀림 · dataset 은 남음. I7b 는 한 블럭만 켜서 못 봤다. */
+    const { errs, id } = await scene(page, k);
+    const other = KINDS.find((x) => x.name !== k.name && x.name !== 'innercard') || KINDS.find((x) => x.name !== k.name);
+    const oid = await page.evaluate(async (o) => { const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+      const b = new Set(document.querySelectorAll('.' + o.cls)); await window[o.add](); return [...document.querySelectorAll('.' + o.cls)].find((x) => !b.has(x)).id; }, other);
+    await raf(page);
+    await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id); await raf(page);
+    await openPanel(page, k, id); await toggle(page, k);
+    const a1 = await geo(page, id);
+    expect(a1.float, '[전제] 이 블럭 떠 있음').toBe(true);
+    await page.evaluate((id) => { window.deselectAll(); document.getElementById(id).scrollIntoView({ block: 'center' }); }, oid); await raf(page);
+    await openPanel(page, other, oid); await toggle(page, other);
+    expect((await geo(page, oid)).float, '[전제] 다른 블럭도 떠 있음').toBe(true);
+    await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur(); }); await page.keyboard.press('Meta+z');
+    await expect.poll(async () => (await geo(page, oid)).float, { message: '⌘Z 한 걸음 = 다른 블럭 켬만 되돌림' }).toBe(false);
+    await raf(page);
+    const a2 = await geo(page, id);
+    expect(a2.float, '이 블럭은 그대로 떠 있음').toBe(true);
+    expect([a2.w, a2.h], `보이는 크기 ${a1.w}×${a1.h} → ${a2.w}×${a2.h}`).toEqual([a1.w, a1.h]);
+    expect({ style: a2.style, ds: a2.ds }, '굳힌 폭 style·dataset 그대로').toEqual({ style: a1.style, ds: a1.ds });
     expect(errs).toEqual([]);
   });
 
