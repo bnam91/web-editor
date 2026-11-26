@@ -110,7 +110,7 @@ test('F5 저장·HTML·Figma 에 실림 · PNG 높이 그대로(높이 지키기
   const out = await page.evaluate(async (key) => {
     let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = function (x) { blob = x; return oc.call(URL, x); }; HTMLAnchorElement.prototype.click = function () { if (!this.download) return ok.call(this); };
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
     const html = blob ? await blob.text() : '';
     const fig = JSON.stringify(await window.buildFigmaExportJSON(['sL']));
     return { save: window.getSerializedCanvas().includes(key), html: html.includes(key), figma: fig.includes(key) };

@@ -71,13 +71,13 @@ if (cmd === 'get_document_info') out = { children: [] };
 if (cmd === 'get_node_info') out = { document: { id: 'svgroot', type: 'FRAME', fills: [], children: [{ id: 'vfill', type: 'VECTOR', fills: [{ type: 'SOLID' }], children: [] }, { id: 'vline', type: 'VECTOR', fills: [], children: [] }] }, absoluteBoundingBox: { width: 30, height: 20 } };   // 폭 30 = 85행 W1 자리 셈용(다른 칸은 document 만 봄)
 if (cmd === 'set_node_properties') out = process.env.FAKE_OLD ? { id: p.nodeId, visible: true } : { id: p.nodeId, visible: true, fillsVisible: p.fillsVisible !== false };
 console.log(JSON.stringify(out));`;
-function render(blocks, old, srcDir) {
+function render(blocks, old, srcDir, sec = {}) {
   const dir = mkTmpRoot('fill-f7-');
   const src = srcDir || path.join(ROOT, 'figma-renderer');
   for (const f of fs.readdirSync(src)) if (f.endsWith('.mjs')) fs.copyFileSync(path.join(src, f), path.join(dir, f));
   fs.writeFileSync(path.join(dir, 'figma_cmd.mjs'), FAKE);
   const json = path.join(dir, 'd.json'), log = path.join(dir, 'l.log');
-  fs.writeFileSync(json, JSON.stringify({ meta: { canvasWidth: 860, theme: { sectionGap: 100 } }, sections: [{ id: 's', name: 's', background: '#ffffff', paddingBottom: 0, minHeight: 0, blocks }] }));
+  fs.writeFileSync(json, JSON.stringify({ meta: { canvasWidth: 860, theme: { sectionGap: 100 } }, sections: [{ id: 's', name: 's', background: '#ffffff', paddingBottom: 0, minHeight: 0, blocks, ...sec }] }));
   const r = spawnSync('node', [path.join(dir, 'sangpe_to_figma.mjs'), 'CH', json], { encoding: 'utf8', env: { ...process.env, FAKE_LOG: log, ...(old ? { FAKE_OLD: '1' } : {}) } });
   assert.equal(r.status, 0, r.stderr);
   return { cmds: fs.readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l)), out: r.stdout };
@@ -376,4 +376,30 @@ test('B3 [지킴] bgImg 없음·data: 아님 = 그림 명령 0 · 자식 0', () 
     const { cmds } = render([b]);
     assert.equal(cmds.filter((c) => c.cmd === 'set_image_fill' || (c.cmd === 'create_frame' && /^bgimg_/.test(c.params.name))).length, 0);
   }
+});
+
+/* 0.9.13 217(미카사 15판 ◑) — 텍스트·섹션 눈 → Figma 칠 눈(FigCraft paints.rs:566 칠마다 visible · draw.rs:935 글자 = 노드 fills)
+ *   R4 글 fillHidden = 그 글 노드(create_text)에 fillsVisible:false · 래퍼 프레임 손 0 · R5 라벨 = 글 노드만(태그 배경 프레임 손 0)
+ *   R6 섹션 fillHidden = 섹션 프레임 · [지킴] 그림 칠이 색을 갈아 끼운 섹션 = 손 0(그림 지킴) · 안 숨기면 0
+ * 양성대조: 렌더러 217 세 줄 뺀 판(af05b05ae figma-renderer) → R4·R5·R6 빨강 */
+const hidOf = (cmds) => cmds.filter((c) => c.cmd === 'set_node_properties' && c.params.fillsVisible === false).map((c) => c.params.nodeId);
+const textIdOf = (cmds, name) => cmds.find((c) => c.cmd === 'create_text' && c.params.name === name)?.id;
+const R4T = { type: 'text', variant: 'body', id: 't1', content: 'A', height: 60, liveWidth: 300, style: { fontSize: 36, fontWeight: 400, fontFamily: 'Noto Sans KR', color: '#12ab34', textAlign: 'left', lineHeight: 1.6, letterSpacing: 0 }, padding: { top: 0, right: 0, bottom: 0, left: 0 } };
+test('R4 글 — 숨김 = 그 글 노드만 fillsVisible:false · 안 숨기면 0', () => {
+  const on = render([{ ...R4T, fillHidden: true }], false, process.env.GD1001_RENDERER).cmds, off = render([R4T], false, process.env.GD1001_RENDERER).cmds;
+  assert.deepEqual(hidOf(on), [textIdOf(on, 'text_t1')], '글 노드(text_t1)에만 칠 눈을 꺼야 한다');
+  assert.equal(hidOf(off).length, 0);
+});
+test('R5 라벨 — 숨김 = 라벨 글 노드만 · 태그 배경 프레임 손 0', () => {
+  const b = { ...R4T, id: 'l1', variant: 'label', labelBox: { bg: '#000000', radius: 8, paddingH: 20, paddingV: 8 }, style: { ...R4T.style, fontSize: 26, fontWeight: 700 } };
+  const on = render([{ ...b, fillHidden: true }], false, process.env.GD1001_RENDERER).cmds, off = render([b], false, process.env.GD1001_RENDERER).cmds;
+  assert.deepEqual(hidOf(on), [textIdOf(on, 'label_text_l1')]);
+  assert.equal(hidOf(off).length, 0);
+});
+test('R6 섹션 — 숨김 = 섹션 프레임 칠 · [지킴] 그림 섹션 = 손 0 · 안 숨기면 0', () => {
+  const on = render([], false, process.env.GD1001_RENDERER, { background: '#12ab34', fillHidden: true }).cmds;
+  const secId = on.find((c) => c.cmd === 'create_frame' && c.params.name === 's')?.id;
+  assert.deepEqual(hidOf(on), [secId], '섹션 프레임에 칠 눈을 꺼야 한다');
+  assert.equal(hidOf(render([], false, process.env.GD1001_RENDERER, { background: '#12ab34' }).cmds).length, 0);
+  assert.equal(hidOf(render([], false, process.env.GD1001_RENDERER, { background: '#12ab34', fillHidden: true, bgImage: 'data:image/png;base64,AAAA' }).cmds).length, 0, '그림 칠 섹션은 숨김이 그림을 끄면 안 된다');
 });

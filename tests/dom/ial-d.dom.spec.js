@@ -161,7 +161,7 @@ for (const k of KINDS) {
     const r = await page.evaluate(async (id) => {
       const html = await new Promise((res) => { const o = URL.createObjectURL; URL.createObjectURL = function (b) { URL.createObjectURL = o; if (b instanceof Blob && /html/.test(b.type)) b.text().then(res); return o.call(URL, b); };
         const oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { HTMLAnchorElement.prototype.click = oc; return; } return oc.call(this); };
-        Promise.resolve(window.exportHTMLFile()).catch((e) => res('ERR ' + e)); });
+        Promise.resolve((window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile())).catch((e) => res('ERR ' + e)); });
       const d = new DOMParser().parseFromString(html, 'text/html'); const he = d.getElementById(id);
       let fn = null; const walk = (n) => { if (!n || typeof n !== 'object' || fn) return; if (Array.isArray(n)) return n.forEach(walk); if (n.id === id) { fn = n; return; } Object.values(n).forEach(walk); };
       walk(window.buildFigmaExportJSON());

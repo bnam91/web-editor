@@ -485,12 +485,8 @@ function _wireEvents(pop) {
 
   /* Image upload */
   const imgZone = pop.querySelector('[data-el="imgZone"]');
-  imgZone.addEventListener('click', () => {
-    const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = 'image/*';
-    inp.onchange = () => {
-      const file = inp.files?.[0];
-      if (!file) return;
+  /* 254 — 고름(click)·끌어놓기(drop) 한 길: 같은 읽기 → 같은 goya-cp:image(commit 1회 = ⌘Z 한 걸음) */
+  const readImgFile = (file) => {
       const reader = new FileReader();
       const target = _targetInput;
       reader.onload = async e => {
@@ -508,8 +504,18 @@ function _wireEvents(pop) {
         }));
       };
       reader.readAsDataURL(file);
-    };
+  };
+  imgZone.addEventListener('click', () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => { const file = inp.files?.[0]; if (file) readImgFile(file); };
     inp.click();
+  });
+  imgZone.addEventListener('dragover', (e) => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; });
+  imgZone.addEventListener('drop', (e) => {
+    e.preventDefault(); e.stopPropagation();   // 캔버스·스크래치 drop 처리기가 같은 파일을 또 넣지 않게
+    const file = [...(e.dataTransfer?.files || [])].find((f) => /^image\//.test(f.type));
+    if (file) readImgFile(file);
   });
 
   /* Gradient — N-stop bar(드래그 이동·더블클릭 추가) + 각도 다이얼 → CSS gradient + 메타 emit.

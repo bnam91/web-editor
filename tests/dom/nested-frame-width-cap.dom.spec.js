@@ -104,7 +104,7 @@ test('W4 HTML 내보내기 — 넓힌 중첩 프레임은 화면과 같이 부�
     window.getSelectedSection = () => document.querySelector('#canvas .section-block');
     const orig = URL.createObjectURL; let got = null;
     URL.createObjectURL = (b) => { got = b; return orig.call(URL, b); };
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = orig; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = orig; }
     const fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:0;top:0;width:1200px;height:900px';
     document.body.appendChild(fr);
     const html = await got.text();

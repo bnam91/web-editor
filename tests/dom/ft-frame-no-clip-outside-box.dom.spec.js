@@ -57,7 +57,7 @@ test('F2 HTML 내보내기 — 자유변형 프레임은 visible, 안 건 글자
     await window.addTextBlock('body');
     const orig = URL.createObjectURL; let got = null;
     URL.createObjectURL = (b) => { got = b; return orig.call(URL, b); };
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = orig; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = orig; }
     const fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:0;top:0;width:860px;height:800px';
     document.body.appendChild(fr);
     const html = await got.text();

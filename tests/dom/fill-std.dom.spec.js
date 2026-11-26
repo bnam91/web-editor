@@ -247,7 +247,15 @@ test('D13 텍스트 Fill = 표준 겹 줄 · 옛 id · 눈·− 막힘 · 글자
   const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const ok = (i) => !!f.querySelector('.ui-fill-layer[data-fill-index="0"] #' + i);
     return { layers: f.querySelectorAll('.ui-fill-layer').length, ids: ['txt-color', 'txt-color-hex', 'txt-color-alpha'].every(ok), aria: document.getElementById('txt-color')?.getAttribute('aria-label'),
       oldLabel: [...f.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === '글자색'), eye: document.getElementById('txt-fill-eye')?.getAttribute('aria-disabled'), rm: document.getElementById('txt-fill-remove')?.getAttribute('aria-disabled') }; });
-  expect(ui, '★겹 줄 하나 · 옛 id · 이름 = aria «글자색» · 옛 라벨 줄 없음 · 눈·− 막힘').toEqual({ layers: 1, ids: true, aria: '글자색', oldLabel: false, eye: 'true', rm: 'true' });
+  /* ★기대 바뀜(0.9.13 217 · 미카사 15판 ◑ «눈 = 곧 지원 토스트만»): 눈 산다(막힘 속성 0) · − 는 그대로 막힘 — 동작은 D26·D27 text 칸 */
+  expect(ui, '★겹 줄 하나 · 옛 id · 이름 = aria «글자색» · 옛 라벨 줄 없음 · 눈 산다 · − 막힘').toEqual({ layers: 1, ids: true, aria: '글자색', oldLabel: false, eye: null, rm: 'true' });
+  /* 0.9.13 217 (B) — Figma JSON 글 색 = 화면 프리셋 색(인라인 색 없는 body · 옛: 표 #111111 · 화면 #555555) */
+  const fc = await page.evaluate((id) => { const j = window.buildFigmaExportJSON(null); let hit = null;
+    (function walk(o) { if (!o || typeof o !== 'object' || hit) return; if (o.id === id && o.type === 'text') { hit = o; return; } Object.values(o).forEach(walk); })(j);
+    const m = getComputedStyle(document.getElementById(id).querySelector('.tb-body')).color.match(/\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
+    return { fig: String(hit?.style?.color || '').toLowerCase(), live: '#' + m }; }, id);
+  console.log('[D13 Figma 글 색 실측]', JSON.stringify(fc));
+  expect(fc.fig, `★Figma 글 색 = 화면 색(${fc.live})`).toBe(fc.live);
   await page.fill('#txt-color-hex', 'FF0000'); await page.locator('#txt-color-hex').press('Enter'); await raf(page);
   const col = await page.evaluate((id) => { const b = document.getElementById(id); const t = b.querySelector('[class^="tb-"]') || b; return getComputedStyle(t).color; }, id);
   expect(col, '★글자색 칸 = 옛 배선 그대로 글자에 칠함').toBe('rgb(255, 0, 0)');
@@ -470,7 +478,8 @@ for (const [name, add, cls, colorId, prefix] of [
     const o = await page.evaluate(([colorId, prefix]) => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const hex = document.getElementById(`${colorId}-hex`);
       return { parts: f.querySelectorAll('.ui-fill[data-part="fill"]').length, inLayer: !!hex?.closest('.ui-fill[data-part="fill"] > .ui-fill-layer[data-fill-index="0"]') && f.contains(hex),
         eye: document.getElementById(`${prefix}-eye`)?.getAttribute('aria-disabled') ?? null, add: !!document.getElementById(`${prefix}-add`) }; }, [colorId, prefix]);
-    expect(o, '★몸 색 = 겹 줄 · 부품 하나 · 눈 막힘 · ＋ 0').toEqual({ parts: 1, inLayer: true, eye: 'true', add: false });
+    /* ★기대 바뀜(0.9.13 217): 섹션 눈 산다(막힘 속성 0 · 동작 = D26·D27 section 칸) · 나머지 다섯 = 눈 막힘 그대로 */
+    expect(o, '★몸 색 = 겹 줄 · 부품 하나 · 눈 막힘(섹션 = 산다) · ＋ 0').toEqual({ parts: 1, inLayer: true, eye: name === 'section' ? null : 'true', add: false });
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
@@ -567,20 +576,23 @@ const F62B = [
   ['icon-circle', 'window.addIconCircleBlock()', '.icon-circle-block', 'showIconCircleProperties', 'icb-fill', 'icb-bg-hex'],
   ['bridge', 'window.addBridgeBlock()', '.bridge-block', 'showBridgeProperties', 'brg-fill', 'brg-hex'],
   ['simple-card', 'window.addCanvasBlock()', '.canvas-block', 'showCanvasProperties', 'cvb-textbg-fill', 'cvb-textbg-hex'],
+  /* 0.9.13 217(미카사 15판 ◑) — 텍스트 = 글자 칠(계산 -webkit-text-fill-color) · 섹션 = 배경(섹션 자체 · sel 이 섹션과 맞으면 그 섹션) · 끝 칸 true = D27 에서 Figma JSON fillHidden 도 잰다 */
+  ['text', "(window.addTextBlock('h1'), Object.assign([...document.querySelectorAll('#canvas .text-block .tb-h1')].pop(), { textContent: '가나다 ABC' }))", '.text-block', 'showTextProperties', 'txt-fill', 'txt-color-hex', true],
+  ['section', 'null', '.section-block', 'showSectionProperties', 'sec-fill', 'sec-bg-hex', true],
 ];
 for (const [name, make, sel, show, px, hex] of F62B) {
   test(`D26 ${name} — 숨김 유지: ⑴ 다시 고름 ⑵ 색 다시 씀 ⑶ 저장·다시 열기`, async ({ page }) => {
     await page.setViewportSize({ width: 1500, height: 1100 });
     const errs = await bootApp(page);
     const id = await page.evaluate(async ([make, sel, show]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
-      const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await eval(make); const b = sec.querySelector(sel); window.selectBlock(b.id); window[show](b); return b.id; }, [make, sel, show]);
+      const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await eval(make); const b = sec.matches(sel) ? sec : [...sec.querySelectorAll(sel)].pop(); window.selectBlock(b.id); window[show](b); return b.id; }, [make, sel, show]);
     const reopenPanel = () => page.evaluate(([id, show]) => { window.deselectAll(); const b = document.getElementById(id); window.selectBlock(id); window[show](b); }, [id, show]);
     const setHex = async (v) => { if (!(await page.$(`#${hex}`)) && (await page.$(`#${px}-add`))) { await page.click(`#${px}-add`); await raf(page); }
       await page.fill(`#${hex}`, v); await page.press(`#${hex}`, 'Enter'); await raf(page); await reopenPanel(); };
     const vis = () => page.evaluate(async (id) => { await Promise.all(document.getAnimations().map((an) => an.finished.catch(() => {})));   // transition 끝난 값만(«안 보임»이 칠하는 도중의 투명으로 공짜로 참이 되지 않게)
       const b = document.getElementById(id); const re = /rgb\(18, 171, 5[23]\)/;
       return [b, ...b.querySelectorAll('*')].some((e) => { const cs = getComputedStyle(e);
-        if (re.test(cs.backgroundColor) || re.test(cs.backgroundImage)) return true;
+        if (re.test(cs.backgroundColor) || re.test(cs.backgroundImage) || re.test(cs.webkitTextFillColor)) return true;   // 217 글자 = 칠하는 색(text-fill)
         return e instanceof SVGElement && re.test(cs.fill) && parseFloat(cs.fillOpacity) !== 0; }); }, id);
     const k = () => page.evaluate(([id, px]) => [document.getElementById(id)?.getAttribute('data-fill-hidden') ?? null, document.getElementById(`${px}-eye`)?.getAttribute('aria-pressed') ?? null], [id, px]);
     await setHex('#12ab34');
@@ -604,7 +616,7 @@ for (const [name, make, sel, show, px, hex] of F62B) {
  *   [전제] 보일 때 내보내면 그 색이 «있다» → 눈 → 다시 내보내면 «없다»
  * 양성대조: D26 CTL 패치(_patches/fill-f6-2b-CTL-<블럭>.patch)를 걸면 그 블럭 숨김 내보내기에 색이 다시 나와 빨강 */
 const fsx = require('fs');
-for (const [name, make, sel, show, px, hex] of F62B) {
+for (const [name, make, sel, show, px, hex, fig] of F62B) {
   test(`D27 ${name} — 숨김이 PNG·HTML 내보내기에도 · [전제] 보일 땐 실림`, async ({ page, context }) => {
     test.setTimeout(240000);
     await page.setViewportSize({ width: 1500, height: 1100 });
@@ -613,7 +625,7 @@ for (const [name, make, sel, show, px, hex] of F62B) {
     await page.exposeFunction('__cdpShot', async ({ x = 0, y = 0, width, height }) => (await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: Math.round(x), y: Math.round(y), width: Math.ceil(width), height: Math.ceil(height), scale: 1 }, captureBeyondViewport: true, fromSurface: true })).data);
     const lane = (native) => page.evaluate((native) => { window.electronAPI = new Proxy({}, { get: (t, k) => k === 'captureSection' ? (native ? (() => Promise.resolve(null)) : undefined) : k === 'captureSectionCdp' ? ((o) => window.__cdpShot(o)) : (() => Promise.resolve(null)) }); }, native);
     const ids = await page.evaluate(async ([make, sel, show]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
-      const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await eval(make); const b = sec.querySelector(sel); window.selectBlock(b.id); window[show](b); return { id: b.id, sec: sec.id }; }, [make, sel, show]);
+      const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await eval(make); const b = sec.matches(sel) ? sec : [...sec.querySelectorAll(sel)].pop(); window.selectBlock(b.id); window[show](b); return { id: b.id, sec: sec.id }; }, [make, sel, show]);
     if (!(await page.$(`#${hex}`)) && (await page.$(`#${px}-add`))) { await page.click(`#${px}-add`); await raf(page); }
     await page.fill(`#${hex}`, '#12ab34'); await page.press(`#${hex}`, 'Enter'); await raf(page);
     const png = async (native) => { await lane(native); await page.evaluate((s) => { window.deselectAll(); const sec = document.getElementById(s); window.selectSection(sec); window.showSectionProperties?.(sec); }, ids.sec);
@@ -625,13 +637,16 @@ for (const [name, make, sel, show, px, hex] of F62B) {
       await page.evaluate(() => document.querySelector('#exres-modal [data-act="close"]')?.click());   // 내보내기 결과 창(#exres-modal)이 패널을 덮어 다음 눈 누름이 멈춤(실측) — 그 창의 닫기 단추로 닫음
       return page.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const x = cv.getContext('2d'); x.drawImage(im, 0, 0);
         const d = x.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 18) < 6 && Math.abs(d[i + 1] - 171) < 6 && Math.abs(d[i + 2] - 52) < 6 && d[i + 3] > 200) n++; return n; }, b64); };
-    const html = async () => { const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+    const html = async () => { const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
       const body = fsx.readFileSync(await dh.path(), 'utf8'); const xp = await context.newPage(); await xp.setViewportSize({ width: 1500, height: 1100 });
       await xp.route('**/*', (rq) => { const u = rq.request().url(); if (u === 'http://fx.test/export.html') return rq.fulfill({ contentType: 'text/html', body }); if (u.startsWith('data:') || u.startsWith('blob:')) return rq.continue(); return rq.abort(); });
       await xp.goto('http://fx.test/export.html');
       const r = await xp.evaluate(async (id) => { await Promise.all(document.getAnimations().map((an) => an.finished.catch(() => {}))); const b = document.getElementById(id); if (!b) return 'no-block'; const re = /rgb\(18, 171, 52\)/;
-        return [b, ...b.querySelectorAll('*')].some((e) => { const cs = getComputedStyle(e); if (re.test(cs.backgroundColor) || re.test(cs.backgroundImage)) return true; return e instanceof SVGElement && re.test(cs.fill) && parseFloat(cs.fillOpacity) !== 0; }); }, ids.id);
+        return [b, ...b.querySelectorAll('*')].some((e) => { const cs = getComputedStyle(e); if (re.test(cs.backgroundColor) || re.test(cs.backgroundImage) || re.test(cs.webkitTextFillColor)) return true; return e instanceof SVGElement && re.test(cs.fill) && parseFloat(cs.fillOpacity) !== 0; }); }, ids.id);
       await xp.close(); return r; };
+    const figE = () => page.evaluate((id) => { const j = window.buildFigmaExportJSON(null); let hit = null;   // 217 — 그 항목(블럭 = type · 섹션 = blocks)
+      (function walk(o) { if (!o || typeof o !== 'object' || hit) return; if (o.id === id && (o.type || o.blocks)) { hit = o; return; } Object.values(o).forEach(walk); })(j); return hit ? { fh: hit.fillHidden ?? null, c: String(hit.style?.color ?? hit.background ?? '') } : null; }, ids.id);
+    const figShown = fig ? await figE() : null;
     const shown = { native: await png(true), h2c: await png(false), html: await html() };
     expect([shown.native > 0, shown.h2c > 0, shown.html], `[전제] 보일 때 내보내면 실린다 ${JSON.stringify(shown)}`).toEqual([true, true, true]);
     await page.evaluate(([id, show]) => { window.deselectAll(); const b = document.getElementById(id); window.selectBlock(id); window[show](b); }, [ids.id, show]);
@@ -639,6 +654,12 @@ for (const [name, make, sel, show, px, hex] of F62B) {
     const hidden = { native: await png(true), h2c: await png(false), html: await html() };
     console.log(`[D27 ${name} 실측]`, JSON.stringify({ shown, hidden }));
     expect(hidden, '★숨기면 PNG(native·h2c) 화소 0 · 따로 연 HTML 에서 안 보임').toEqual({ native: 0, h2c: 0, html: false });
+    if (fig) {
+      const figHidden = await figE();
+      console.log(`[D27 ${name} Figma]`, JSON.stringify({ figShown, figHidden }));
+      expect([figShown?.fh, /18, ?171, ?52|12ab34/i.test(figShown?.c)], '[지킴] 안 숨기면 Figma fillHidden 키 0 · [전제] 그 색이 간다').toEqual([null, true]);
+      expect([figHidden?.fh, /18, ?171, ?52|12ab34/i.test(figHidden?.c)], '★숨기면 Figma JSON fillHidden:true · 색 그대로').toEqual([true, true]);
+    }
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
@@ -1034,7 +1055,7 @@ test('D42 프레임 배경 Contain = 반복 없음(캔버스·::before·열기·
     for (let k = 0; k < d.length; k += 4) { if (d[k] > 200 && d[k + 1] < 60 && d[k + 2] < 60) red++; if (d[k] < 60 && d[k + 1] < 60 && d[k + 2] > 200) blue++; }
     return { red, blue, w: i.width }; });
   /* HTML — 받은 파일을 그대로 다른 탭에 띄워 computed 를 잰다 */
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
   const html = require('fs').readFileSync(await dh.path(), 'utf8');
   const hp = await page.context().newPage();
   await hp.setContent(html, { waitUntil: 'domcontentloaded' });

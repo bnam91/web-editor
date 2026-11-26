@@ -85,7 +85,7 @@ test('K5 HTML 배송본 — 옛 칸 글 안 그림 · 새 칸 글 그림', async
   const r = await page.evaluate(async () => {
     let blob = null; const oC = URL.createObjectURL, oR = URL.revokeObjectURL, oK = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = (b) => { blob = b; return 'blob:__stub__'; }; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oK; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oK; }
     const html = await blob.text();
     const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-99999px;top:0;width:900px;height:1600px;border:0;'; document.body.appendChild(f);
     await new Promise((res) => { f.onload = res; f.srcdoc = html; });
