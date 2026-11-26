@@ -99,11 +99,11 @@ test('S5 떠 있는 이너카드 뒤 다른 블럭(캔버스) IAL 켬 → ⌘Z �
     const icd = await mk('addInnerCardBlock'); const cvb = await mk('addCanvasBlock'); window.applyZoom(40); window.deselectAll(); return { icd, cvb };
   });
   await page.waitForFunction(() => { const s = document.querySelector('#canvas .section-block'); return Math.abs(s.getBoundingClientRect().width / s.offsetWidth - 0.4) < 0.01; });
+  /* IAL 단추와 같은 손(overlay-float.js wireFloatToggle: 시작 표본 → enterFloat → 끝 표본) — 이 가지엔 이너카드·캔버스 패널 단추가 아직 없다(대성 묶음 D) */
   const ial = async (id) => {
-    const p = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 20)]; }, id);
-    await page.mouse.click(p[0], p[1]);
-    await page.waitForSelector('#panel-right [aria-label="Ignore Auto Layout"]', { state: 'visible' });
-    await page.click('#panel-right [aria-label="Ignore Auto Layout"]');
+    await page.evaluate((id) => { const pos = window.OverlayFloat.posElOf(document.getElementById(id));
+      if (typeof window.pushHistoryStartSample === 'function') window.pushHistoryStartSample('Ignore Auto Layout 켬'); else window.pushHistory?.('Ignore Auto Layout 켬');
+      window.OverlayFloat.enterFloat(pos); window.pushHistory?.('Ignore Auto Layout 켬'); }, id);
     await page.waitForFunction((id) => document.getElementById(id)?.dataset.overlayBlock === 'true', id);
   };
   await ial(ids.icd);
