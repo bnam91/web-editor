@@ -5,6 +5,8 @@
  *   P4 prop-sticker.js 스티커 즐겨찾기 미리보기 · P5 iconify-panel.js 아이콘 창 즐겨찾기 칸 · P6 같은 창 «고른 아이콘» 미리보기
  *   P7 modal-block.js 모달 아이콘 · P8 canvas-block.js 카드 아이콘
  *   G1 [지킴] 멀쩡한 아이콘식 svg(g·path·defs·linearGradient·stop-color 속성)는 세척 뒤에도 도형·그라데이션 수가 같다(P3 길)
+ *   P11 (0.9.13 144행 · 261126 allowText) 글자 든 라이브러리 svg — 미리보기(썸네일)·적용에 <text>·<tspan> 글자가 그려진다 · 글자 안·위 독(on* · href · textPath · script · 실체참조 태그 · @font-face)은 안 산다
+ *       양성대조: prop-iconify.js 미리보기·적용 두 줄의 `allowText: true` 를 빼면 P11 빨강(글자 0)
  *   ── 2차(인텔 전수 modal-icon-img-fallback I0·I1·I3 회귀 · 지디 261114) — 저장된 아이콘이 iconify «<img src=https://…> 폴백»일 수 있다 ──
  *   P9  모달 아이콘 · P10 아이콘 스티커 — <img> 폴백에 onerror·onload 를 심어도: img 는 «그려진다»(https src 그대로) · on* 0 · 표식 0
  *       고침: 6곳(P3~P8)이 sanitizeIconMarkup(svg 면 sanitizeSvgString · <img> 하나면 다시 지음 · 그 밖 '')
@@ -67,17 +69,17 @@ function judge(r, errs, label) {
 }
 
 /** 라이브러리(svgPresets) 가짜 — 카테고리 qa 에 evil.svg 하나. 나머지 electronAPI 는 하네스와 같이 null. */
-async function fakeLibrary(page) {
+async function fakeLibrary(page, svg = EVIL) {
   await page.evaluate((evil) => {
     const svgPresets = {
       list: async () => ({ ok: true, categories: [{ name: 'qa', items: [{ name: 'evil', file: 'evil.svg' }] }] }),
       read: async () => ({ ok: true, svg: evil }),
     };
     window.electronAPI = new Proxy({ svgPresets }, { get: (t, k) => (k in t ? t[k] : () => Promise.resolve(null)) });
-  }, EVIL);
+  }, svg);
 }
-async function iconifyPanel(page) {
-  await fakeLibrary(page);
+async function iconifyPanel(page, svg) {
+  await fakeLibrary(page, svg);
   await page.evaluate(() => {
     // addIconifyBlock 은 { row, block } 을 돌려준다(블럭 클래스는 .icon-block — 인텔 r: .iconify-block 으로 찾다 TypeError)
     const b = window.addIconifyBlock('mdi:star', '<svg viewBox="0 0 24 24"><path d="M2 2h4v4H2z"/></svg>', 64)?.block;
@@ -243,4 +245,54 @@ test('P10 [2차] 아이콘 스티커 — <img> 폴백은 그리고 핸들러는 
     [...sec.querySelectorAll('.sticker-block')].find((x) => !before.has(x)).id = 'qaS2';
   }, IMG_EVIL);
   judgeImg(await imgCheck(page, '#qaS2'), errs, 'P10');
+});
+
+/* P11 — 0.9.13 144행(현빈 261126 «svg 정리 범위를 넓혀» · 지디 GO): 아이콘 라이브러리 길만 opts.allowText. 글자는 살고 독은 안 산다. */
+const TEXT_EVIL = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${OK_D}" fill="currentColor"/>`
+  + `<text x="2" y="20" font-size="6" onload="window.__pwnE=1" onclick="window.__pwnE=1" style="fill:red;font-family:url(https://example.invalid/f.woff)">HELLO`
+  + `<tspan dx="1" href="javascript:window.__pwnF=1" xlink:href="javascript:window.__pwnF=1" onmouseover="window.__pwnF=1">W</tspan>`
+  + `&lt;img src=x onerror="window.__pwnG=1"&gt;<textPath href="#p">TP</textPath><script>window.__pwnC=1</script><![CDATA[<img src=x onerror="window.__pwnG=1">]]></text>`
+  + `<style>@font-face{font-family:q;src:url(https://example.invalid/f.woff)}</style></svg>`;
+async function textCheck(page, sel) {
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  return page.evaluate((sel) => {
+    const root = document.querySelector(sel);
+    const svg = root?.querySelector('svg');
+    if (!svg) return { missing: sel };
+    for (const el of svg.querySelectorAll('text, tspan')) ['click', 'mouseover', 'load'].forEach((t) => el.dispatchEvent(new Event(t, { bubbles: true })));
+    const all = [svg, ...svg.querySelectorAll('*')];
+    return {
+      texts: svg.querySelectorAll('text').length, tspans: svg.querySelectorAll('tspan').length,
+      content: svg.querySelector('text')?.textContent || '',
+      onAttrs: all.filter((e) => [...e.attributes].some((a) => /^on/i.test(a.name) || /href$/i.test(a.name))).length,
+      bad: svg.querySelectorAll('textPath, script, style, img, image, foreignObject').length,
+      styleUrl: all.some((e) => /url\(/i.test(e.getAttribute('style') || '')),
+      flags: ['__pwnC', '__pwnE', '__pwnF', '__pwnG'].filter((k) => window[k]),
+    };
+  }, sel);
+}
+function judgeText(r, errs, label) {
+  expect(r.missing, `[전제] ${label} svg 가 없다`).toBeUndefined();
+  expect(r.texts, `★${label} <text> 가 그려졌다(글자 살림)`).toBe(1);
+  expect(r.tspans, `★${label} <tspan> 이 그려졌다`).toBe(1);
+  expect(r.content, `★${label} 글자 그대로(실체참조 태그는 글자로)`).toBe('HELLOW<img src=x onerror="window.__pwnG=1">]]>');
+  expect(r.onAttrs, `★${label} on*·href 가 DOM 에 남았다`).toBe(0);
+  expect(r.bad, `★${label} textPath/script/style/img 가 DOM 에 남았다`).toBe(0);
+  expect(r.styleUrl, `★${label} style 의 url( 이 남았다(바깥 글꼴)`).toBe(false);
+  expect(r.flags, `★${label} 핸들러가 실행됐다`).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+}
+
+test('P11 글자 든 라이브러리 svg(allowText) — 미리보기·적용에 글자가 그려지고 독은 안 산다', async ({ page }) => {
+  const errs = await boot(page);
+  await iconifyPanel(page, TEXT_EVIL);
+  const cell = '#icn-preset-grid button[data-file="evil.svg"]';
+  judgeText(await textCheck(page, cell), errs, 'P11 미리보기');
+  expect(await page.evaluate((c) => document.querySelector(c).dataset.svgDropped || '', cell), 'P11 미리보기: 버린 것 = 글자 밖 독만(text 아님)').toBe('textpath,script,style');
+  await page.click(cell);
+  await page.waitForFunction(() => document.getElementById('qaI')?.dataset.iconName === 'preset:qa/evil', null, { timeout: 5000 });
+  judgeText(await textCheck(page, '#qaI'), errs, 'P11 적용');
+  const ds = await page.evaluate(() => document.getElementById('qaI').dataset.iconSvg || '');
+  expect(ds, '★P11 dataset.iconSvg 에 글자 · 독 0').toMatch(/<text[^>]*>HELLO<tspan dx="1">W<\/tspan>/);
+  expect(ds).not.toMatch(/\son[a-z]+\s*=|href|<script|<style|textPath|<img/i);
 });

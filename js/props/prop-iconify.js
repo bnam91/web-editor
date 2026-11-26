@@ -158,7 +158,7 @@ export function showIconifyProperties(block) {
       window.electronAPI?.svgPresets?.read({ category: catName, file: it.file }).then(res => {
         if (res?.ok && res.svg) {
           const dropped = [];
-          cell.innerHTML = sanitizeSvgString(res.svg, { idPrefix: `icnp${idx}-`, dropped });   // ★라이브러리 파일은 사용자 폴더에 있어 손댈 수 있다 — 그릴 때 거른다(SEC · 피그마 에셋 가져오기 앞 단독 커밋)
+          cell.innerHTML = sanitizeSvgString(res.svg, { idPrefix: `icnp${idx}-`, dropped, allowText: true });   // ★라이브러리 파일은 사용자 폴더에 있어 손댈 수 있다 — 그릴 때 거른다(SEC · 피그마 에셋 가져오기 앞 단독 커밋)
           const svg = cell.querySelector('svg');
           if (svg) { svg.setAttribute('width', '28'); svg.setAttribute('height', '28'); svg.style.color = '#222'; }
           if (dropped.length) { cell.title += _droppedNote(dropped); cell.dataset.svgDropped = dropped.join(','); }
@@ -168,7 +168,7 @@ export function showIconifyProperties(block) {
         const res = await window.electronAPI?.svgPresets?.read({ category: catName, file: it.file });
         if (!res?.ok) { window.showToast?.('SVG 로드 실패: ' + (res?.error || '')); return; }
         const dropped = [], bid = String(block.id || '').replace(/[^A-Za-z0-9_-]/g, '');
-        const svg = sanitizeSvgString(res.svg, { idPrefix: bid ? `icn-${bid}-` : '', dropped });   // ★같은 까닭 — 블럭에 넣고 dataset 에 남기는 것도 세척본
+        const svg = sanitizeSvgString(res.svg, { idPrefix: bid ? `icn-${bid}-` : '', dropped, allowText: true });   // ★같은 까닭 — 블럭에 넣고 dataset 에 남기는 것도 세척본
         if (!svg) { window.showToast?.('SVG 를 읽을 수 없습니다(안전하지 않거나 그림이 아님)'); return; }
         if (dropped.length) window.showToast?.(`SVG 에서 지원하지 않는 요소를 뺐습니다${_droppedNote(dropped)}`);
         const existingSvg = block.querySelector('svg');
@@ -315,7 +315,7 @@ export function showIconifyProperties(block) {
     const res = await window.electronAPI?.svgPresets?.save({ category: cat, name, svg });
     if (res?.ok) {
       /* 0.9.13 144행 되돌림(휴먼QA 05) — 썸네일·적용은 세척본이라 글자(<text>) 등이 빠진다 ⇒ 저장 때 같은 세척기로 재서 같은 낱말로 말한다(파일은 원본 그대로 · 허용 목록 안 넓힘) */
-      const dropped = []; sanitizeSvgString(svg, { dropped });
+      const dropped = []; sanitizeSvgString(svg, { dropped, allowText: true });   // 썸네일과 같은 옵션(글자 살림 · 261126)
       window.showToast?.(`저장: ${res.category}/${res.file}${_droppedNote(dropped)}`);
       hideSaveInput();
       await loadPresets();

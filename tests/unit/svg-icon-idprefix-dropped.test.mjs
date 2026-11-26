@@ -32,6 +32,7 @@ test('144 ⑴ 아이콘 라이브러리 미리보기·적용 = idPrefix + droppe
   assert.match(calls[0], /idPrefix:\s*`icnp\$\{idx\}-`/, '미리보기 = 칸마다 다른 접두사');
   assert.match(calls[1], /icn-\$\{bid\}-/, '적용 = 블럭 id 접두사');
   assert.match(s, /if \(dropped\.length\) window\.showToast\?\.\(/, '적용 때 버린 태그 토스트');
+  for (const c of calls) assert.match(c, /allowText:\s*true/, `아이콘 라이브러리 = 글자 살림(261126): ${c}`);
 });
 
 test('144 ⑴ 아이콘 스티커 그리기 = 블럭 id 접두사', () => {
@@ -49,11 +50,17 @@ test('144 ⑵ 같은 clip0 두 svg — 접두사로 갈리고 각자 제 틀을 
   assert.deepEqual(ids(b), ['icnp1-clip0']); assert.deepEqual(refs(b), ['icnp1-clip0']);
 });
 
-test('144 ⑵ 글자 든 svg — text 가 dropped 에 잡힌다 · 허용 목록은 그대로', () => {
+/* ★기대 바뀜(0.9.13 144행 · 현빈 261126 «svg 정리 범위를 넓혀» · 지디 GO): 옛 잠금 «SVG_ALLOWED_TAGS 에 text 없음»의 뜻(기본 허용 목록은 안 넓힘)은 그대로 —
+   글자는 opts.allowText 를 준 자리(아이콘 라이브러리 길)에서만 남는다. */
+test('144 ⑵ 글자 든 svg — 기본은 text 가 dropped 에 잡힌다 · 글자는 allowText 일 때만', () => {
+  const T = '<svg viewBox="0 0 10 10"><rect width="10" height="10"/><text x="1" y="8">AB</text></svg>';
   const dropped = [];
-  clean('<svg viewBox="0 0 10 10"><rect width="10" height="10"/><text x="1" y="8">AB</text></svg>', { dropped });
+  assert.equal(clean(T, { dropped }), '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>');
   assert.deepEqual(dropped, ['text']);
-  assert.equal(SVG_ALLOWED_TAGS.includes('text'), false, '⛔허용 목록 안 넓힘(보안 경계)');
+  assert.equal(SVG_ALLOWED_TAGS.includes('text') || SVG_ALLOWED_TAGS.includes('tspan'), false, '⛔기본 허용 목록 안 넓힘(보안 경계)');
+  const d2 = [];
+  assert.equal(clean(T, { dropped: d2, allowText: true }), T, 'allowText = 글자 살림');
+  assert.deepEqual(d2, []);
 });
 
 /* 0.9.13 144행 되돌림(휴먼QA 05 · 261125): 글자 든 SVG 를 라이브러리에 «저장»하면 썸네일에서 글자가 조용히 빠짐(토스트 0) — 저장 길도 같은 검사·같은 낱말.
@@ -63,6 +70,7 @@ test('144 ⑶ 라이브러리 «저장» 길도 버려질 태그를 알린다(�
   const body = s.slice(s.indexOf('const submitSave = async'), s.indexOf("saveBtn?.addEventListener('click'"));
   assert.ok(body.length > 100, '[전제] submitSave 몸');
   assert.match(body, /sanitizeSvgString\(svg,\s*\{[^}]*\bdropped\b/, '저장 때 같은 세척기로 버려질 태그를 잰다');
+  assert.match(body, /sanitizeSvgString\(svg,\s*\{[^}]*allowText:\s*true/, '저장 토스트 = 썸네일과 같은 옵션(글자는 빠지지 않는다 · 261126)');
   assert.match(body, /_droppedNote\(dropped\)/, '같은 낱말(«빠진 요소: …») 한 벌');
   assert.match(body, /showToast\?\.\(`저장: \$\{res\.category\}\/\$\{res\.file\}\$\{_droppedNote\(dropped\)\}/, '저장 토스트에 붙여 말한다');
 });

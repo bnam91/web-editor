@@ -23,6 +23,11 @@
  *           그림 요소(path · g …)의 id · class · data-* 를 버리는 까닭이 그것이다: 에디터의 셀렉터
  *           (.sticker-block[data-count] · #stk-count-label …)에 «아이콘 안의 가짜 요소»가 잡히지 않게.
  *   · 글자 노드는 <title> 안의 것만(실체참조를 풀고 다시 이스케이프해서) 남긴다. 주석·doctype·처리 명령은 버린다.
+ *   · 글자 SVG(opts.allowText · 0.9.13 144행 · 현빈 261126 «svg 정리 범위를 넓혀» · 지디 GO) — 켤 때만 <text>·<tspan> 과 그 안 글자 노드를 남긴다.
+ *       - 기본(안 켬)은 옛 바이트 그대로: text·tspan 은 버리고 dropped 에 든다(«빠진 요소: text» 토스트).
+ *       - 속성은 _SVG_TEXT_ATTR_OK 만(x y dx dy rotate text-anchor dominant-baseline font-* letter-spacing + 칠·선·투명도·transform · style 은 위 허용 목록) — 값은 위 속성 판정을 그대로 거친다.
+ *       - ⛔textPath(href 가 있어야 함) · 바깥 글꼴(@font-face 는 <style> 안이라 버린다 · style 허용 목록에 font-* 없음)은 여전히 버린다.
+ *       - 켜는 자리 = 아이콘 라이브러리 길만(④ 미리보기·적용·저장 토스트 · ⑥ 관리자 로컬 라이브러리). ①②③⑤ 는 기본.
  *   · 안 닫힌 태그는 끝에서 닫아 준다.
  *   · ★선형 시간(D1): 여는 태그를 읽다 «문자열 끝»에 닿으면 거기서 끝낸다(뒤에 `>` 가 없으면 더 읽을 태그도 없다).
  *     옛 판은 태그마다 끝까지 다시 읽어 `<g x` 가 줄지은 16KB 에 5초가 걸렸다. 입력 상한도 20,000자로 낮췄다(아이콘은 수 KB).
@@ -39,7 +44,8 @@
  *   ⑵ js/count-sticker-tool.js(고전 스크립트 · 그 알리아스로) — dataset 에 «쓸 때»
  *   ⑶ js/blocks/sticker-block.js — 아이콘 스티커(shape:'icon')의 data-icon-svg 를 «그릴 때»(261114 · 예전엔 날것)
  *   ⑷ js/props/prop-iconify.js — SVG 프리셋 라이브러리 미리보기·적용(261114 · 예전엔 날것)
- *   ⑹ js/panels/library-panel.js — 관리자 로컬 라이브러리 SVG(<userData>/admin-library · 사용자 폴더라 손댈 수 있다) 미리보기·벡터 넣기 «전»(LIB-FIGMA 261118)
+ *       └ 미리보기·적용·저장(썸네일 토스트) = allowText(글자 살림 · 261126)
+ *   ⑹ js/panels/library-panel.js — 관리자 로컬 라이브러리 SVG(<userData>/admin-library · 사용자 폴더라 손댈 수 있다) 미리보기·벡터 넣기 «전»(LIB-FIGMA 261118) = allowText(261126)
  *   ⑸ sanitizeIconMarkup(아래) — 저장된 «아이콘»(svg 또는 iconify <img> 폴백)을 그리는 6곳: 아이콘 스티커 · 스티커 즐겨찾기 · 아이콘 창 즐겨찾기·고른 미리보기 · 모달 아이콘 · 카드 아이콘
  */
 
@@ -47,6 +53,8 @@ export const SVG_ALLOWED_TAGS = [
   'svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon',
   'defs', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'mask', 'title',
 ];
+/** opts.allowText 일 때만 더 허용하는 태그(기본 허용 목록은 안 넓힌다 · ⛔textPath 없음 — href 가 있어야 한다). */
+const _SVG_TEXT_TAGS = ['text', 'tspan'];
 /** 입력 상한 — 넘으면 ''. 아이콘 svg 는 수 KB 다(상한이 크면 손댄 저장본이 그릴 때마다 그만큼 읽힌다). */
 export const SVG_MAX_LEN = 20000;
 /** opts.maxLen 의 천장(SEC-VECTOR-SVG-RAW-01 · 지디 261113 결정 A) — 벡터 블록은 MCP 상한(200000 · vector-block.js updateVectorBlock)·긴 펜 경로가 있어 아이콘 상한으로는 빈 그림이 된다.
@@ -55,6 +63,15 @@ export const SVG_MAX_LEN_CEIL = 200000;
 
 const _SVG_CANON = Object.create(null);
 SVG_ALLOWED_TAGS.forEach((t) => { _SVG_CANON[t.toLowerCase()] = t; });
+const _SVG_TEXT_CANON = Object.create(null);
+_SVG_TEXT_TAGS.forEach((t) => { _SVG_TEXT_CANON[t] = t; });
+/* 글자 노드를 남기는 부모(바로 위 열린 태그). text·tspan 은 allowText 일 때만 열린다 ⇒ 기본 길은 옛대로 title 만. */
+const _SVG_TEXT_KEEP = { title: 1, text: 1, tspan: 1 };
+/* text·tspan 에 남기는 속성 이름(소문자) — 이 밖은 버린다. 값은 _svgAttrOk(style 은 _svgStyleClean)를 그대로 거친다. */
+const _SVG_TEXT_ATTR_OK = Object.create(null);
+['x', 'y', 'dx', 'dy', 'rotate', 'text-anchor', 'dominant-baseline', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'font-family',
+  'fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'transform', 'style',
+].forEach((n) => { _SVG_TEXT_ATTR_OK[n] = 1; });
 
 const _SVG_NAME_RE = /^[A-Za-z][A-Za-z0-9:_.-]*/;
 const _SVG_WS_RE = /[\u0000- ]/;
@@ -195,6 +212,7 @@ function _svgReadTag(src, i) {
  *   url(#…) 는 «이 svg 가 남기는 id» 만 가리킬 수 있다 — 밖 id 를 가리키는 속성은 버린다(접두사 줄 때만 · 261120).
  *   ⚠️접두사를 준 결과는 «그 자리에서 그릴 것»이다 — dataset 에 되쓰면 걸 때마다 접두사가 자란다(쓰는 길은 이 옵션을 안 준다).
  * opts.maxLen = 입력 상한(정수 · SVG_MAX_LEN_CEIL 이 천장 · 없거나 틀리면 SVG_MAX_LEN).
+ * opts.allowText = true 면 <text>·<tspan> 과 그 안 글자를 남긴다(아이콘 라이브러리 길만 · 위 머리글). 아니면 옛 바이트 그대로.
  * opts.dropped = 배열을 주면 «버린 태그 이름»(맨 바깥 것만 · 소문자 · 중복 없음)을 넣어 준다 — 부르는 쪽이 손실을 알리게(조용히 버리지 않게).
  * @param {{ root?: Record<string,string>, idPrefix?: string, maxLen?: number, dropped?: string[] }} [opts]  root = 뿌리 <svg> 에 «덮어쓸» 속성(같은 이름은 바꾸고 없으면 더한다 — 값은 이스케이프된다)
  */
@@ -204,6 +222,8 @@ export function sanitizeSvgString(input, opts) {
   if (input.length > maxLen) return '';
   const dropped = (opts && Array.isArray(opts.dropped)) ? opts.dropped : null;
   const drop = (nm) => { if (dropped && dropped.indexOf(nm) < 0) dropped.push(nm); };
+  const allowText = !!(opts && opts.allowText === true);
+  const canonOf = (lower) => _SVG_CANON[lower] || (allowText ? _SVG_TEXT_CANON[lower] : undefined);
   const src = input;
   const len = src.length;
   let lowerSrc = null;      // script/style 의 닫는 자리를 찾을 때만 한 번 만든다
@@ -214,7 +234,7 @@ export function sanitizeSvgString(input, opts) {
   let ownIds = null;
   if (idPrefix) {
     ownIds = Object.create(null);
-    const bare = sanitizeSvgString(input, (opts && opts.maxLen) ? { maxLen: opts.maxLen } : undefined);
+    const bare = sanitizeSvgString(input, (opts && (opts.maxLen || allowText)) ? { maxLen: opts.maxLen, allowText } : undefined);
     for (const m of bare.matchAll(/\sid="([^"]*)"/g)) ownIds[_svgDecode(m[1])] = 1;
   }
   let overLower = null;
@@ -235,9 +255,9 @@ export function sanitizeSvgString(input, opts) {
 
   while (i < len) {
     const lt = src.indexOf('<', i);
-    /* 글자 — <title> 바로 안의 것만 남긴다 */
+    /* 글자 — <title>(allowText 면 <text>·<tspan> 도) 바로 안의 것만 남긴다 */
     const textEnd = lt < 0 ? len : lt;
-    if (textEnd > i && started && !skip.length && open.length && open[open.length - 1] === 'title') {
+    if (textEnd > i && started && !skip.length && open.length && _SVG_TEXT_KEEP[open[open.length - 1]]) {
       out += _svgEsc(_svgDecode(src.slice(i, textEnd)));
     }
     if (lt < 0) break;
@@ -268,7 +288,7 @@ export function sanitizeSvgString(input, opts) {
         }
         continue;
       }
-      const canon = _SVG_CANON[lower];
+      const canon = canonOf(lower);
       if (!canon) continue;
       if (!openHas[canon]) continue;                     // 열린 적 없는 이름 — 스택을 훑지 않는다(선형 시간)
       let top;
@@ -285,7 +305,7 @@ export function sanitizeSvgString(input, opts) {
       if (!tag.selfClose) skipPush(lower);
       continue;
     }
-    const canon = _SVG_CANON[lower];
+    const canon = canonOf(lower);
     if (!canon) {
       drop(lower);
       if (tag.selfClose) continue;
@@ -313,6 +333,7 @@ export function sanitizeSvgString(input, opts) {
       const key = an.toLowerCase();
       if (seen[key]) continue;                           // 같은 이름은 첫 것만(HTML 파서와 같은 규칙)
       if (isRoot && overLower && overLower[key]) continue;   // 뿌리에서 덮어쓸 속성 — 원문 것은 버리고 아래에서 새로 적는다
+      if (_SVG_TEXT_CANON[canon] && !_SVG_TEXT_ATTR_OK[key]) continue;   // text·tspan = 이름 허용 목록만(allowText 길)
       if (key === 'style') {                             // ⑥ style = 허용 목록(_svgStyleClean) · 남는 선언이 없으면 속성째 없음
         const sv = _svgStyleClean(av);
         if (sv) { seen[key] = true; kept.push([an, sv]); }

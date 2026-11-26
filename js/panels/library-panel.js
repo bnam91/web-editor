@@ -109,7 +109,7 @@ const _localRead = (it) => Promise.resolve(window.electronAPI?.adminLibraryRead?
 /** 로컬 SVG → 거름(우회 0) → 단색이면 currentColor. 실패 = null. */
 async function _localSvg(it) {
   const r = await _localRead(it);
-  const clean = r && r.ok && r.svg ? sanitizeSvgString(r.svg, { maxLen: SVG_MAX_LEN_CEIL }) : '';
+  const clean = r && r.ok && r.svg ? sanitizeSvgString(r.svg, { maxLen: SVG_MAX_LEN_CEIL, allowText: true }) : '';
   return clean ? normalizeMonoSvg(clean) : null;
 }
 
