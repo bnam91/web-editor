@@ -935,10 +935,11 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       const lineLength = parseInt(el.dataset.lineLength) || 100; // 가로=% , 세로=px
       const height = dir === 'vertical' ? (padV * 2 + lineLength) : (padV * 2 + weight);
       /* 0.9.13 277 — 가로 선은 «그려진» 폭·자리(모델 px · offset* 는 캔버스 배율 안 탐)를 싣는다: 앱 = 꽉 참(− padH) 또는 lineWidth px 가운데 · 옛 lineLength(기본 80 박힘)는 가로에 안 씀(drag-utils.js applyDividerStyle). 못 재면(0) 옛 꼴 */
-      const hr = dir === 'vertical' ? null : el.querySelector('.dvd-line');
+      const live = (el.id && document.getElementById(el.id)) || el;   // 내보내기는 클론을 걷는다 — 잴 땐 살아 있는 블럭(graph 절과 같은 꼴)
+      const hr = dir === 'vertical' ? null : live.querySelector('.dvd-line');
       let drawn = {};
       if (hr && hr.offsetWidth > 0) {   // 자리 = 블럭 왼쪽 끝부터(offsetLeft 는 offsetParent 기준이라 화면 상자 차 ÷ 배율)
-        const er = el.getBoundingClientRect(), hrr = hr.getBoundingClientRect(), k = el.offsetWidth > 0 ? er.width / el.offsetWidth : 1;
+        const er = live.getBoundingClientRect(), hrr = hr.getBoundingClientRect(), k = live.offsetWidth > 0 ? er.width / live.offsetWidth : 1;
         drawn = { drawnW: hr.offsetWidth, drawnX: Math.round((hrr.left - er.left) / (k || 1)) };
       }
       return {
