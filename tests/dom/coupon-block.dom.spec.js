@@ -231,7 +231,7 @@ test('C-PANEL2 ★다섯을 «다 펼치지 않는다» — 아무 칸도 안 �
     return {
       openPanels: document.querySelectorAll('#cpn-slot-text').length,
       listRows: document.querySelectorAll('[data-cpn-open]').length,
-      saysNone: document.querySelectorAll('#panel-right [data-cpn-open][aria-expanded="true"]').length === 0 && !/prop-hint/.test(html),   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 「아무 칸도 펼치지 않은」 prop-hint 문장 걷음 → 펼친 칸 0 은 쉐브론 aria-expanded 로 읽는다
+      saysNone: /아무 칸도 펼치지 않은/.test(html),
     };
   });
   expect(r.openPanels).toBe(0);               // ★펼쳐진 칸 0 — 현빈 지시의 핵심

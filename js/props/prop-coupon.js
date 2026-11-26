@@ -34,10 +34,9 @@ import {
 import { couponPresetChipsHTML } from '../blocks/coupon-presets.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
 
-import { layoutSizeRowHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
+import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
 
 const L = COUPON_LIMITS;
-const STUB_NO_ROOM = '「스텁/머리 글자」가 들어갈 자리가 없습니다 — 분할이나 절취선을 켜십시오';
 
 /** 스와치가 보여 줄 hex — prop-modal._swatchHex 와 같은 규칙(변수·rgba 를 hex 로 풀어 보여 준다). */
 function _swatchHex(v, dflt) {
@@ -59,6 +58,16 @@ const _ICON = `          <svg width="12" height="12" viewBox="0 0 12 12" fill="n
             <rect x="1" y="3" width="10" height="6" rx="1.2"/><path d="M8 3 V9" stroke-dasharray="1.4 1.2"/>
           </svg>`;
 
+/** 슬라이더＋숫자 한 쌍. prop-modal 의 wireNum 과 같은 꼴. */
+function _pairRow(id, label, val, min, max, step = 1) {
+  return `
+      <div class="prop-row">
+        <span class="prop-label">${_esc(label)}</span>
+        <input type="range" class="prop-slider" id="${id}-slider" min="${min}" max="${max}" step="${step}" value="${val}">
+        <input type="number" class="prop-number" id="${id}-number" min="${min}" max="${max}" step="${step}" value="${val}">
+      </div>`;
+}
+
 /* ══ 칸 목록 — ★어느 칸이 있는지만 보여 준다(펼치지 않는다) ════════════════════
    ★스텁 줄은 ★자리가 없으면 «회색»이다 — 관례는 prop-laurel/prop-banner02 의
      `opacity:0.4;pointer-events:none`(prop-zoom.js:41 이 그 관례를 적어 뒀다).
@@ -69,10 +78,9 @@ function _slotListHTML(block, openKey) {
   const rows = COUPON_SLOTS.map(def => {
     const sl = _slotOf(block, def.key);
     const dead = (def.key === 'stub' && !stubRoom);
-    /* 자리 없음 까닭 = 줄 title ＋ 미리보기 칸 글(옛 Content 머리 prop-hint 문장 · 표준 128) */
-    const style = dead ? ` style="opacity:0.4;pointer-events:none" title="${STUB_NO_ROOM}"` : '';
+    const style = dead ? ' style="opacity:0.4;pointer-events:none"' : '';
     const sel = (def.key === openKey) ? ' style="font-weight:700"' : '';
-    const preview = dead ? '들어갈 자리 없음' : sl.isPh ? `<span style="opacity:.55">${_esc(def.ph)}</span>` : _esc(sl.txt);
+    const preview = sl.isPh ? `<span style="opacity:.55">${_esc(def.ph)}</span>` : _esc(sl.txt);
     const open = (def.key === openKey);
     /* ★줄 꼴은 ★prop-laurel.js:51~59 의 «줄 머리»와 ★같다 — 라벨 ＋ 체크 ＋ ★아이콘 토글.
        ⛔글자 단추(「열기」)를 ★쓰지 않는다: 줄 폭 211 에서 ★17px 로 눌려 ★두 줄로 쪼개졌다
@@ -87,7 +95,7 @@ function _slotListHTML(block, openKey) {
         <span class="prop-label"${sel} title="${_esc(def.label)}">${_esc(def.label)}</span>
         ${checkHTML({ ariaLabel: `${def.label} 표시`, checked: sl.on, attrs: `data-cpn-on="${_esc(def.key)}" title="이 칸을 캔버스에 보일지"` })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         <button class="prop-icon-btn" data-cpn-open="${def.key}" aria-expanded="${open ? 'true' : 'false'}"
-                title="${open ? '이 칸 접기' : '이 칸만 열기 — 캔버스에서 글자를 눌러도 그 칸만 열립니다'}">${disclosureChevronHtml(open)}</button>
+                title="${open ? '이 칸 접기' : '이 칸만 열기'}">${disclosureChevronHtml(open)}</button>
         <span class="prop-value-text" style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${preview}</span>
       </div>`;
   }).join('');
@@ -97,7 +105,7 @@ function _slotListHTML(block, openKey) {
 /* ══ 고른 칸 ★하나 ═══════════════════════════════════════════════════════════
    ⚠️크기 슬라이더는 ★저장본(dataset.slot*Size)을 움직인다. 화면에 보이는 크기는
      ★폭 비율이 곱해진 값이다(coupon-block.js `_cpnEffFontSize`) — 그래서 라벨에
-     「글자 크기」(⚰️옛 「모델 크기」)라 적고 ★지금 화면 크기를 ★같이 보여 준다. 안 보여 주면 「슬라이더 46 인데
+     「모델 크기」라 적고 ★지금 화면 크기를 ★같이 보여 준다. 안 보여 주면 「슬라이더 46 인데
      화면은 23」이 ★버그로 읽힌다. */
 function _slotPanelHTML(block, key) {
   const def = COUPON_SLOTS.find(s => s.key === key);
@@ -114,9 +122,9 @@ function _slotPanelHTML(block, key) {
         <input type="text" class="prop-input" id="cpn-slot-text" value="${_esc(raw)}" placeholder="${_esc(def.ph)}" style="flex:1">
       </div>
       <div data-own="content">${/* data-own: 고른 칸의 글자 크기 — 그 칸 편집기(Content)와 한 몸(옆 색 줄과 같은 까닭) */ ''}
-${layoutSlotNumberHTML({ id: 'cpn-slot-size-number', label: '글자 크기', value: size, min: 4, max: 150 })}
+${_pairRow('cpn-slot-size', '모델 크기', size, 4, 150)}
       </div>
-      <div class="prop-row" title="글자 크기 × 폭 비율 — 폭이 좁아지면 같은 비율로 줄어듭니다"><span class="prop-label">화면 크기</span><span class="prop-value-text">${eff}px</span></div>
+      <div class="prop-row" title="폭이 좁아지면 같은 비율로 줄어듭니다"><span class="prop-label">화면 크기</span><span class="prop-value-text">${eff}px</span></div>
       <div class="prop-row">
         <span class="prop-label">굵기</span>
         <select class="prop-select" id="cpn-slot-weight">
@@ -170,18 +178,22 @@ export function showCouponProperties(block, slotKey) {
       sec('position', floatPositionRowHTML({ prefix: 'cpn', posEl: block }), { headTools: overlayToggleBtnHTML({ id: 'cpn-float-toggle', active: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', couponPresetChipsHTML(block)),
       sec('content', `
+      <div class="prop-hint" style="padding:2px 8px;line-height:1.5">★캔버스에서 글자를 누르면 <b>그 칸만</b> 열립니다. 지금은 ${openKey ? `<b>${_esc(openKey)}</b> 칸이 열려 있습니다.` : '아무 칸도 펼치지 않은 상태입니다.'}${couponStubHasRoom(block) ? '' : `
+        <br>⛔「스텁/머리 글자」가 <b>들어갈 자리가 없습니다</b> — 분할이나 절취선을 켜십시오.`}</div>
 ${_slotListHTML(block, openKey)}
 ${openKey ? _slotPanelHTML(block, openKey) : ''}`),
       /* ★표준 Layout(C2 · 꼴 ⓒ) — 옛 _pairRow 슬라이더 cpn-width-slider 걷음 · 숫자 칸 id·dataset.width·L.width 무변 · 높이 = 블럭이 16:9 로 정함(자동 칸 막힘) */
       sec('size', `${layoutSizeRowHTML({ prefix: 'cpn',
         w: { id: 'cpn-width-number', min: L.width.min, max: L.width.max, value: width },
         h: { id: 'cpn-height-auto', max: 0, value: 0, auto: true } })}
-      <div class="prop-row" title="비율 16:9 를 블럭이 스스로 지킵니다 — 비율 고르기는 2단계"><span class="prop-label">비율</span><span class="prop-value-text">16:9 · 높이 ${boxH}px</span></div>`),   // 옛 «높이» 값 줄 꼴 그대로(⛔prop-hint 로 두면 칸 열림 때 패널 안내가 3개 → 게이트 «prop-hint > 2»)
+      <div class="prop-row" title="비율 16:9 를 블럭이 스스로 지킵니다 (비율 고르기는 2단계)"><span class="prop-label">비율</span><span class="prop-value-text">16:9 · 높이 ${boxH}px</span></div>`),   // 옛 «높이» 값 줄 꼴 그대로(⛔prop-hint 로 두면 칸 열림 때 패널 안내가 3개 → 게이트 «prop-hint > 2»)
       sec('appearance', appearanceSectionHTML({ prefix: 'cpn', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cpn-radius-number', value: radius, min: L.radius.min, max: L.radius.max } }), { headTools: appearanceHeadToolsHTML({ prefix: 'cpn' }) }),   // ★표준 Appearance A2 — 옛 _pairRow 슬라이더 걷음 · 숫자 칸 id·dataset.radius·L.radius 무변
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'cpn-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: bodyCol !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'cpn-body', hex: _swatchHex(bodyCol, COUPON_DEFAULTS.bodyCol), alpha: parseAlphaFromColor(bodyCol) }),
-        slotsBelow: `
-        <div class="prop-color-row"><span class="prop-label">스텁색</span>${colorFieldHTML({ idPrefix: 'cpn-stub', hex: _swatchHex(stubCol, COUPON_DEFAULTS.stubCol), alpha: parseAlphaFromColor(stubCol) })}</div>` })}`, { headTools: fillHeadToolsHTML({ prefix: 'cpn-fill', on: bodyCol !== 'transparent' }) }),   // 표준 Fill F5-1 — 본체 = 표준 줄(없음 = 'transparent' · 블럭 색 검사가 받음) · 스텁색 = 부위 색 줄(슬롯 아래 · 표준 128)
+      ${fillSectionHTML({ prefix: 'cpn-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: bodyCol !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'cpn-body', hex: _swatchHex(bodyCol, COUPON_DEFAULTS.bodyCol), alpha: parseAlphaFromColor(bodyCol) }) })}
+      <div class="prop-row">
+        <span class="prop-label">스텁색</span>
+        ${colorFieldHTML({ idPrefix: 'cpn-stub', hex: _swatchHex(stubCol, COUPON_DEFAULTS.stubCol), alpha: parseAlphaFromColor(stubCol) })}
+      </div>`, { headTools: fillHeadToolsHTML({ prefix: 'cpn-fill', on: bodyCol !== 'transparent' }) }),   // 표준 Fill F5-1 — 본체 = 표준 줄(없음 = 'transparent' · 블럭 색 검사가 받음) · 스텁색 = 부위 색 줄 그대로
     ],
   });
 
@@ -192,6 +204,22 @@ ${openKey ? _slotPanelHTML(block, openKey) : ''}`),
   const commit = () => { window.pushHistory?.(); window.scheduleAutoSave?.(); };
   const reopen = () => showCouponProperties(block);   // ⛔slotKey 를 안 넘긴다 — 토글이 또 돌면 칸이 닫힌다
 
+  // ── 슬라이더 + 숫자 «쌍» ──
+  const wireNum = (id, key, min, max, after) => {
+    const s = document.getElementById(`${id}-slider`);
+    const n = document.getElementById(`${id}-number`);
+    if (!s || !n) return;
+    const apply = (val) => {
+      const x = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      block.dataset[key] = String(x);
+      rerender();
+      s.value = x; n.value = x;
+      after?.();
+    };
+    s.addEventListener('input', () => apply(parseInt(s.value, 10)));
+    s.addEventListener('change', commit);
+    n.addEventListener('change', () => { apply(parseInt(n.value, 10)); commit(); });
+  };
   /* ★폭이 바뀌면 ★높이 안내와 ★「지금 화면 크기」가 같이 바뀐다 ⇒ 패널을 다시 그린다.
      ⛔슬라이더 input 마다 다시 그리면 손잡이가 손에서 떨어진다 ⇒ change(손을 뗄 때)에만. */
   /* ★표준 Layout(C2) — 폭 칸은 부품(input = 범위 안이면 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 옛 값) · change 뒤 패널을 다시 그려 높이 안내를 맞춘다(옛 슬라이더 change → reopen 과 같은 몫) */
@@ -254,9 +282,8 @@ ${openKey ? _slotPanelHTML(block, openKey) : ''}`),
     t?.addEventListener('change', () => {
       if (window.commitCouponSlot?.(block, openKey, t.value)) { rerender(); commit(); reopen(); }
     });
-    /* 글자 크기 = 표준 슬롯(옛 슬라이더 cpn-slot-size-slider 걷음 · 숫자 칸 id·키·범위 무변) · 확정 뒤 다시 그려 «화면 크기»를 맞춘다(옛 슬라이더 change → reopen 몫) */
-    const sizeKey = _dsKey(openKey, 'Size');
-    wireLayoutSection({ commit: () => { commit(); reopen(); }, w: { numberId: 'cpn-slot-size-number', min: 4, max: 150, apply: (v) => { block.dataset[sizeKey] = String(v); rerender(); } } });
+    wireNum('cpn-slot-size', _dsKey(openKey, 'Size'), 4, 150);
+    document.getElementById('cpn-slot-size-slider')?.addEventListener('change', reopen);
     document.getElementById('cpn-slot-weight')?.addEventListener('change', (e) => {
       block.dataset[_dsKey(openKey, 'Weight')] = String(e.target.value);
       rerender(); commit();
