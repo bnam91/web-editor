@@ -543,6 +543,11 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         : inner.classList.contains('tb-h3') ? 'subheading3'
         : inner.classList.contains('tb-body') ? 'body'
         : inner.classList.contains('tb-caption') ? 'caption' : 'label';
+      /* 0.9.13(미카사 14판 B 곁) — 아직 안 쓴 글 블럭(안내 글 «제목을 입력하세요» 등 · data-is-placeholder 이고 글이 안내문과 같음)은 글 대신 같은 높이 빈칸으로:
+         PNG 는 안내를 숨기고 자리만 남긴다(capture-safety hidePlaceholderTextForCapture) · Figma 도 같은 겉 · 빈 글 노드는 플러그인 쪽 동작을 몰라 안 만든다 */
+      if (isStillPlaceholderText(inner) || isStillPlaceholderText(el)) {
+        return { type: 'gap', height: Math.round((el.id && document.getElementById(el.id)?.offsetHeight) || el.offsetHeight || 0) };
+      }
       const style = _getTextStyle(inner, el);
 
       // label: 개별 라벨의 라이브 computed-style(bg/색)을 우선 — 전역 ps.labelBg/labelColor 하드코딩은 흰bg/검은글자 라벨을 뒤집음(회차12 tja5ovp).
