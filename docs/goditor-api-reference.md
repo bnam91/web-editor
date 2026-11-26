@@ -729,6 +729,8 @@ window.addComparisonBlock({ cols: [ { title: 'A사', rows: ['항목1'] }, { titl
 
 > rows 항목: 문자열 또는 `{ type:'text'|'image', text?, imgSrc?, imgFit:'cover'|'contain' }`.
 > 글 칸 서식 키(B안 · 칸 서식 > 칼럼 서식 · 없으면 키 없음 = 지금 그대로): `fontFamily`(글꼴 스택) · `fontSize`(8~96) · `fontWeight`(100~900) · `fontStyle:'italic'` · `textDecoration:'underline'|'line-through'|'underline line-through'` · `lineHeight`(배 0.8~3) · `letterSpacing`(px −10~50) · `textAlign:'left'|'right'`(가운데 = 키 없음) · `cellVAlign:'top'|'bottom'`(가운데 = 키 없음) · `textColor`·`cellBg`(#hex). 무효 값은 `INVALID` 로 거절. 그림 칸엔 안 씀. 예: `rows:[{ type:'text', text:'가격', fontSize:24, fontWeight:700, textColor:'#ff4400', cellBg:'#fff5ee' }]`.
+> 그림 칸 키: `imgSrc`·`imgFit` + `imgX`·`imgY`(0~100 %) · `imgScale`(100~400) · `redact`(0~100) · `cap:1`(아래 글 보임) · `adj`(색보정 7키 −1~1) · 글 칸 `lines`(줄 배열) · 칼럼 `titleBg`·`titleColor` — MCP 도 그대로 넘긴다(판정은 렌더러 한 벌).
+> ⚠️읽기(`get_canvas_state`·`read_section`)의 비교 블럭 `summary.cols` = cols 원본(숨은 아래 글·키 그대로) · 단 `imgSrc` 는 안 주고 `image`(파일명 · `'(inline data)'`) 이름표만. 그래서 **지금 그림이 있는 칸에 `imgSrc` 없는 그림 칸을 쓰면 `INVALID` 로 거절**(그림이 안 사라진다) — 그림은 그대로 두고 다른 칸만 고칠 땐 `columnPatch`(rows 없이) 또는 그 칸의 `imgSrc` 를 같이.
 > Figma 내보내기 한계: 밑줄+취소선 둘 다 = 밑줄만 · 기울임 글꼴 없으면 바로 섬 · 좌/우 정렬 인셋 12.
 
 ### `window.addMockupBlock(opts?)` / `window.updateMockupBlock(blockId, opts)`

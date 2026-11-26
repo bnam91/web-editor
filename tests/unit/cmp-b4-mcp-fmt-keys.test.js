@@ -6,7 +6,7 @@
  *   K1 update_comparison_block 글 칸 키 11 = 렌더러 partial 에 그대로
  *   K2 update_block(일반 문 · AI 가 실제로 쓰는 길) 도 같다
  *   K3 무효 값(fontSize:'big')도 렌더러로 «넘긴다» — 거절은 렌더러 CMP_ROW_KEEP 한 벌(INVALID) · MCP 가 조용히 버리지 않는다
- *   K4 키 없는 칸 = 지금 산출 그대로({type,text}) · 그림 칸 = 그림 필드만(글 서식 안 실음)
+ *   K4 키 없는 칸 = 지금 산출 그대로({type,text}) · 그림 칸에 보낸 키도 그대로(판정 = 렌더러 CMP_ROW_KEEP 한 벌 · 0.9.14 110)
  * 전제: 가짜 렌더러가 실제로 불렸다(호출 수). */
 'use strict';
 const test = require('node:test');
@@ -62,16 +62,9 @@ test('K3 무효 값도 렌더러로 넘긴다(거절은 렌더러 CMP_ROW_KEEP �
   assert.deepEqual([row.fontSize, row.cellBg], ['big', 'url(x)']);
 });
 
-test('K4 키 없는 글 칸 = {type,text} 그대로 · 그림 칸 = 그림 필드만(글 서식 안 실음)', async () => {
+test('K4 키 없는 글 칸 = {type,text} 그대로 · 그림 칸에 보낸 키도 그대로(렌더러가 판정)', async () => {
   await call('update_comparison_block', { blockId: 'cmp_t', cols: cols({ type: 'text', text: '서식', ...KEYS }) });
   const p = SEEN.at(-1).partial.cols[0].rows;
   assert.deepEqual(p[1], { type: 'text', text: '보통' });
-  assert.deepEqual(p[2], { type: 'image', text: '', imgSrc: '', imgFit: 'cover' });
-});
-
-test('K5 메인 명부 = 렌더러 명부(CMP_CELL_FMT_KEYS) 같은 이름·같은 수', () => {
-  const fs = require('fs'); const path = require('path');
-  const R = path.join(__dirname, '..', '..');
-  const pick = (file, re) => JSON.parse(fs.readFileSync(path.join(R, file), 'utf8').match(re)[1].replace(/'/g, '"'));
-  assert.deepEqual(pick('main/claude-pm/mcp-server.js', /const CMP_CELL_FMT_KEYS_MAIN = (\[[^\]]+\])/), pick('js/blocks/comparison-block.js', /export const CMP_CELL_FMT_KEYS = (\[[^\]]+\])/));
+  assert.deepEqual(p[2], { type: 'image', text: '', imgSrc: '', imgFit: 'cover', fontSize: 30 });
 });

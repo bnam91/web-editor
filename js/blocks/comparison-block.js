@@ -983,6 +983,12 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
     applied.stagger = Math.round(n);
   }
 
+  /* 0.9.14 96(현빈 261125 19:20 ㉰ ②) — 지금 그림이 있는 칸에 «그림 주소 없는 그림 칸»을 쓰면 거절. 읽기(get_canvas_state)는 imgSrc 를 안 주므로
+     읽은 cols 를 그대로 되쓰는 길이 그림을 지우던 자리. 패널은 이 문(cols·columnPatch rows)을 안 쓴다(그림 지우기는 패널 몫). */
+  const _oldCols = getComparisonCols(block.dataset);
+  const _erasesImg = (ci, ri, row) => row.type === 'image' && !row.imgSrc && _oldCols[ci]?.rows?.[ri]?.type === 'image' && !!_oldCols[ci].rows[ri].imgSrc;
+  const _ERASE_MSG = 'image cell without imgSrc would erase the existing image (read tools never return imgSrc) — send the cell\'s imgSrc, or edit other fields with columnPatch without rows';
+
   // cols 전체 교체 (draft만 갱신, mutate X)
   if (partial.cols !== undefined && partial.cols !== null) {
     if (!Array.isArray(partial.cols)) {
@@ -1008,6 +1014,7 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
       for (let ri = 0; ri < rows.length; ri++) {
         const sr = _sanitizeRow(rows[ri]);
         if (!sr.ok) return { ok: false, code: 'INVALID', message: `cols[${i}].rows[${ri}] ${sr.msg}` };
+        if (_erasesImg(i, ri, sr.row)) return { ok: false, code: 'INVALID', message: `cols[${i}].rows[${ri}] ${_ERASE_MSG}` };
         safeRows.push(sr.row);
       }
       const safeCol = { title, bg, text, rows: safeRows };
@@ -1066,6 +1073,7 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
         for (let ri = 0; ri < p.rows.length; ri++) {
           const sr = _sanitizeRow(p.rows[ri]);
           if (!sr.ok) return { ok: false, code: 'INVALID', message: `columnPatch[${pi}].rows[${ri}] ${sr.msg}` };
+          if (_erasesImg(idx, ri, sr.row)) return { ok: false, code: 'INVALID', message: `columnPatch[${pi}].rows[${ri}] ${_ERASE_MSG}` };
           newRows.push(sr.row);
         }
         col.rows = newRows;
