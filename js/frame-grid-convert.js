@@ -74,7 +74,8 @@
     if (ctx.blockStyleExtra && ctx.blockStyleExtra.length) why.push(`블럭 꾸밈(인라인 ${ctx.blockStyleExtra.join('·')} · 렌더러가 안 쓰는 꼴 · 다음 조각)`);
     if (ds.blockBgOn === '1') why.push('블럭 배경(다음 조각)');   // 저장 꼴 «1»(렌더러 _gridBlockBg on: === '1') — 앞 판은 'true' 를 봐서 배경을 조용히 버렸다
     if (ds.ifgPreset) why.push('인포그래픽 프리셋(다음 조각)');
-    if (ds.gridWidth || ds.fullBleed === 'true' || ds.overlayBlock === 'true') why.push('그리드 자체 폭·좌우 패딩 제외·떠 있음(다음 조각)');
+    if (ctx.placeBad && ctx.placeBad.length) why.push(`프레임 안 자리(폭·위치) — 넣을 때 쓰는 꼴 밖(${ctx.placeBad.join(' · ')}) · 다음 조각`);   // 미카사 11A S8
+    if ((ds.gridWidth && !ctx.inFrame) || ds.fullBleed === 'true' || ds.overlayBlock === 'true') why.push('그리드 자체 폭·좌우 패딩 제외·떠 있음(다음 조각)');
     if (ctx.childCount > 0) why.push('그리드 밑 블럭(G19 · 다음 조각)');
     const cellPadY = Math.max(0, num(ds.cellPadY) || 0);
     const merges = cleanMerges(parse(ds.merges, []), R, C);
@@ -318,11 +319,22 @@
     const rules = { col: ruleOf('.grd-crule', 'width', 'top', 'bottom'), row: ruleOf('.grd-rrule', 'height', 'left', 'right') };
     const outlineUniform = new Set(sides(block)).size === 1;
     const OWN_STYLE = /^(width|box-sizing|isolation|border-(top|right|bottom|left)-(width|style|color))$/;   // 렌더러가 블럭 자기 style 에 쓰는 것(100% 폭 · 외곽선 · 블럭 배경 켬 때 isolation grid-block.js:632-636) — 그 밖 = 다른 손이 건 꾸밈
-    const blockStyleExtra = [...block.style].filter((q) => !OWN_STYLE.test(q));
+    /* 미카사 11A S8 — 프레임(자유·stack) 안 그리드: 넣을 때 프레임이 쓰는 자리(block-factory.js:1930-1940 _insertToFlowFrame B · block-drag.js:3226-3230 makeAbsolute ·
+       grid-block.js:885 fitGridWidthToFreeFrame · frame-geometry.js:613-640 applyFrameHAlignToChild) = 자리 꼴 → 호스트로 실어 가고 되돌릴 때 그때 호스트 자리로 */
+    const inFrame = !!(block.parentElement && block.parentElement.classList.contains('frame-block'));
+    const PLACE = /^(position|left|top|width|transform|align-self|margin-left|margin-right)$/;
+    const st = block.style, placeBad = [];
+    if (inFrame) {
+      if (!['', 'absolute'].includes(st.position)) placeBad.push(`position ${st.position}`);
+      if (!['', 'none'].includes(st.transform)) placeBad.push(`transform ${st.transform}`);
+      for (const q of ['marginLeft', 'marginRight']) if (!['', '0px', 'auto'].includes(st[q])) placeBad.push(`${q} ${st[q]}`);
+      if (block.dataset.gridWidth && st.width !== `${block.dataset.gridWidth}px`) placeBad.push(`폭 ${st.width} ≠ 그리드 폭 모델 ${block.dataset.gridWidth}px`);
+    }
+    const blockStyleExtra = [...block.style].filter((q) => !OWN_STYLE.test(q) && !(inFrame && PLACE.test(q)));
     const cellBorderOn = [...inner.querySelectorAll(':scope > .grd-cell')].some((k) => parseFloat(getComputedStyle(k).borderTopWidth) > 0 || parseFloat(getComputedStyle(k).borderLeftWidth) > 0);
     const dsx = { ...block.dataset }, padY = root.getGridCellPadY?.(block);   // 렌더러가 «읽어 그린» cellPadY(0~70 정수 · 무효 = 0) — 손 고친 저장값이 그림과 다를 때만 갈음
     if (typeof padY === 'number' && Number(dsx.cellPadY || 0) !== padY) dsx.cellPadY = String(padY);
-    const res = planFromLegacy(root.getGridModel(block), dsx, { childCount: kids ? kids.childElementCount : 0, cellBorderUniform, rules, outlineUniform, cellBorderOn, blockStyleExtra });
+    const res = planFromLegacy(root.getGridModel(block), dsx, { childCount: kids ? kids.childElementCount : 0, cellBorderUniform, rules, outlineUniform, cellBorderOn, blockStyleExtra, inFrame, placeBad });
     if (!res.plan) return { ok: false, why: res.why };
     const p = res.plan;
     const host = root.makeFrameGrid({ cols: p.cols, rows: p.rows, colGap: p.colGap, rowGap: p.rowGap, merges: p.merges });
@@ -334,6 +346,13 @@
     if (obw > 0) {   // 옛 외곽선(네 변 같음은 앞에서 잼) → 호스트 프레임 Stroke
       host.style.border = `${obw}px ${bcs.borderTopStyle} ${bcs.borderTopColor}`;
       Object.assign(host.dataset, { borderWidth: String(obw), borderStyle: bcs.borderTopStyle, borderColor: hexOf(bcs.borderTopColor) });
+    }
+    if (inFrame) {   // 자리 꼴을 호스트에 — 겉 같음(폭 px · 절대 좌표 · 정렬) · 자유 프레임 좌표 키도
+      const place = Object.fromEntries([...block.style].filter((q) => PLACE.test(q)).map((q) => [q, st.getPropertyValue(q)]));
+      for (const [q, v] of Object.entries(place)) host.style.setProperty(q, v);
+      if (/px$/.test(st.width)) host.dataset.width = String(Math.round(parseFloat(st.width)));
+      for (const k of ['offsetX', 'offsetY']) if (block.dataset[k] !== undefined) host.dataset[k] = block.dataset[k];
+      host.dataset.gfPlace = JSON.stringify(place);
     }
     if (p.hidden.length) host.dataset.gfHidden = JSON.stringify(p.hidden);
     if (block.dataset.layerName) host.dataset.layerName = block.dataset.layerName;
@@ -385,7 +404,10 @@
     if (tb) {
       const ce = tb.querySelector('[class^="tb-"]');
       if (!ce) return { kind: 'other', name: 'text-block(알맹이 없음)' };
-      if (ce.dataset.isPlaceholder === 'true') return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, gfHtml: tb.dataset.gfHtml, css: ce.style.cssText, html: '', text: '', plain: true };   // 빈 글 = 붙인 뒤 rebind 가 안내 글로 채운 꼴(save-load 보정) — 글은 «»
+      if (ce.dataset.isPlaceholder === 'true') {   // 자리표시 — 지을 때 찍은 글과 같으면 안 고친 것(옛 자리표시 줄 = 진짜 글 «내용을 입력하세요.» · 미카사 11A S1) · 다르면 붙인 뒤 rebind 가 빈 줄에 채운 안내 글 = «»
+        const html = ce.innerHTML === tb.dataset.gfHtml ? ce.innerHTML : '';
+        return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, gfHtml: tb.dataset.gfHtml, css: ce.style.cssText, html, text: html ? ce.textContent : '', plain: true };
+      }
       const t = document.createElement('div'); t.textContent = ce.textContent;
       return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, gfHtml: tb.dataset.gfHtml, css: ce.style.cssText, html: ce.innerHTML, text: ce.textContent, plain: t.innerHTML === ce.innerHTML };
     }
@@ -420,8 +442,15 @@
     const { row, block } = root.makeGridBlock({ cols: m.cols, rows: m.rows, cells, gap: +ds.colGap, rowGap: +ds.rowGap, colGap: +ds.colGap, valign: ds.valign, cellPadY: +ds.cellPadY });
     if (m.merges.length) block.dataset.merges = JSON.stringify(m.merges);
     for (const [k, v] of Object.entries(ds)) if (!REBUILT.includes(k) && v !== undefined) block.dataset[k] = v;   // 옛 키 전부(keep · 칸 테두리 · 칸 사이 줄 · 외곽선)
+    const placed = host.dataset.gfPlace ? Object.keys(parse(host.dataset.gfPlace, {})) : null;   // 프레임 안에서 온 그리드 — 지금 호스트 자리(옮겼으면 옮긴 자리)로
+    if (placed) {
+      const hw = host.style.width;
+      if (block.dataset.gridWidth !== undefined && /px$/.test(hw)) block.dataset.gridWidth = String(Math.round(parseFloat(hw)));
+      for (const k of ['offsetX', 'offsetY']) if (host.dataset[k] !== undefined) block.dataset[k] = host.dataset[k];
+    }
     if (host.dataset.layerName && host.dataset.layerName !== '그리드') block.dataset.layerName = host.dataset.layerName;
     root.renderGridBlock(block);
+    if (placed) for (const q of placed) { const v = host.style.getPropertyValue(q); if (v && !(q === 'width' && block.dataset.gridWidth !== undefined)) block.style.setProperty(q, v); }   // 폭은 그리드 폭 모델이 그림
     root.ensureHistoryCheckpoint?.();
     const hostId = host.id;
     const put = host.parentElement && host.parentElement.classList.contains('section-inner') ? row : block;   // 리뷰 2·3 ② — row 는 섹션 흐름 그릇(.section-inner 직속) 자리에서만 · 칼럼(.col)·프레임·칸 안이면 블럭만(앞으로 갈 때 «row 의 유일한 자식이면 row 째» 의 짝)
