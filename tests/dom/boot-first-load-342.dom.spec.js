@@ -136,3 +136,21 @@ test('B8 [음성] 로드 중 홈 — B 저장 0', async ({ page }) => {
   await page.waitForURL(/projects\.html/);
   expect(of(s, B)).toEqual([]);
 });
+
+/* B9 (240 BOOT-EARLY-CLICK-SWITCHTOTAB-UNDEFINED-01 · 미카사 10판): 부트 중 우측 탭 누름 — 인라인 onclick 이 editor.js(모듈) 보다 먼저 돈다.
+ * 자: 탭 단추가 파싱되자마자(모듈은 파싱 뒤에야 돈다 ⇒ 늘 «정의 전») 누른다 · pageerror 0 · 부트 뒤 그 탭이 열려 있다(누름을 안 잃음). */
+test('B9 부트 중 탭 누름 — switchToTab 없음 예외 0 · 부트 뒤 그 탭', async ({ page }) => {
+  await page.addInitScript(() => {
+    new MutationObserver((_, mo) => {
+      const b = document.querySelector('.panel-tab[data-tab="inspector"]');
+      if (!b) return;
+      mo.disconnect();
+      window.__earlyClickBeforeEditor = typeof window.rebindAll !== 'function';
+      b.click();
+    }).observe(document, { childList: true, subtree: true });
+  });
+  const errs = await bootApp(page);
+  expect(await page.evaluate(() => window.__earlyClickBeforeEditor), '자가 안 돎 — editor.js 뒤에 눌렀다').toBe(true);
+  expect(errs.filter(e => /switchToTab/.test(e)), '★부트 중 탭 누름이 예외').toEqual([]);
+  expect(await page.evaluate(() => [document.querySelector('.panel-tab.active')?.dataset.tab, document.getElementById('inspector-panel-body').style.display]), '★부트 중 누른 탭을 잃었다').toEqual(['inspector', 'flex']);
+});
