@@ -15,7 +15,7 @@ const FAV_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><pa
 async function scene(page) {
   await page.setViewportSize({ width: 1600, height: 1400 });
   const errs = await bootApp(page);
-  await page.click('.fp-btn.primary[title="새 섹션 추가"]');
+  await page.click('.fp-btn.primary[onclick="addSection()"]');   // ★기대 바뀜(판): 툴바 단축키 표기(toolbar-shortcut-tip · data-sc)가 title 을 «새 섹션 추가  S» 로 바꿈 → title 대신 그 시험과 같은 손잡이(onclick) · 뜻 그대로
   await expect.poll(() => page.evaluate(() => !!window.getSelectedSection?.())).toBe(true);
   const id = await page.evaluate(async (svg) => {
     const g = window.addInfographicBlock();
