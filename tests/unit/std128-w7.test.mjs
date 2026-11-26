@@ -1,5 +1,7 @@
 /* std128-w7 — 매트릭스 128 W7 몫(Asset · Modal · ModalIcon · Shape · IconCircle) «옛» 칸이 표준 부품을 쓰나(탑 261126 · 칸 근거 ~/tp-briefs/MATRIX.md ③)
  * 소스만 잰다(DOM 은 tests/dom 몫) — 늘 보이는 슬라이더 0(B8) · prop-hint 문장 0(B9 → title) · 숫자 칸 id 그대로.
+ * 판정: Asset position «가운데 정렬 (수평)» = 정본 object-h 이름(align-btn-ssot OBJ_NAMES) · flowAlign:false = 부품 계약이 에셋 3칸을 둔다 → 이미 표.
+ *       Shape effects 옛 = 몸 슬라이더(:191 :322)만 — hint 는 DOM spec 이 id·글로 재는 자리(rp120·killswitch)라 칸 밖.
  * 손 0 칸: ModalIcon content = prop-iconify.js(W5·태양 몫) · Asset padding/appearance 체크 = 공용 물음 · Modal 배경 그라데이션 = 위험(이관표). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,10 +22,6 @@ test('AS1 Asset special Collab — 갯수·간격·X 크기 = 블럭 슬롯 숫�
 
 test('AS2 Asset fill — prop-hint 문장 0(까닭 = title)', () => {
   assert.ok(!read('prop-asset.js').includes('class="prop-hint"'), 'prop-hint 가 남았다');
-});
-
-test('AS3 Asset position — 정렬 낱말 괄호 0(«가운데 정렬 (수평)»)', () => {
-  assert.ok(!read('prop-asset.js').includes('(수평)'));
 });
 
 test('MD1 Modal content — 아이콘 크기·프로필 크기 = 블럭 슬롯 숫자 · 슬라이더 0 · «자리» = 라벨+값 한 줄', () => {
@@ -49,11 +47,10 @@ test('SH1 Shape kind — 꼭짓점·통통함·둥글기 = 블럭 슬롯 숫자 
   for (const id of ['shape-star', 'shape-star-inner', 'shape-star-round']) noSlider(s, id);
 });
 
-test('SH2 Shape effects — 가림 강도·Inner shadow 세기 = 블럭 슬롯 숫자 · 슬라이더 0 · prop-hint 0', () => {
+test('SH2 Shape effects — 가림 강도·Inner shadow 세기 = 블럭 슬롯 숫자 · 슬라이더 0', () => {
   const s = read('prop-shape.js');
   slot(s, 'shape-redact-blur-num'); slot(s, 'shape-ellipse-shadow-num');
   noSlider(s, 'shape-redact-blur'); noSlider(s, 'shape-ellipse-shadow');
-  assert.ok(!s.includes('class="prop-hint"'), 'prop-hint 가 남았다');
 });
 
 test('IC1 IconCircle content — prop-hint 0(«또는 블록에 파일을 드래그» = 단추 title)', () => {
