@@ -12,6 +12,7 @@ import { prepareCloneForCapture, renderComponentsInClone, captureCloneToCanvas, 
 import { withGuideOff } from '../io/capture-safety.js';
 import { gridPlusLayer } from './grid-block.js';   // SLIDE-CANVAS-PLUS-ADD-CELL-01 — 캔버스 ＋ 는 그리드 ＋ 층(#grd-plus-layer)을 빌린다(line-host 선례 · 블럭 DOM·저장·PNG 에 안 샘)
 import { bindBlock } from '../drag-drop.js';
+import { showLineGuide, hideGuides } from '../smart-guides.js';   // 266 가운데 안내선 = 블럭 끌기 스마트 가이드 선(새 꼴 0)
 import {
   SLIDE_FX, SLIDE_MAX, SLIDE_LAYOUT_DEFAULT, SLIDE_ANIM_DEFAULT, normLayout, normAnim, diffFromDefault,
   slideGeom, loopSec, slideOffset, gifPlan, slideInfoText, drawSlides, slideAxis, normCardW, normCardH, normRadius, CELL_SHADOWS, cellShadowPad, slideInPlace, inPlaceState, drawInPlace, slideCentered, centerState, centerTrackShift, slideWipe, wipePos, drawWipe, WIPE_LINE, WIPE_KNOB, WIPE_LINE_W, WIPE_KNOB_R, trailGhosts, slideGridZoom, gridZoomFrame, drawGridZoom,
@@ -213,17 +214,24 @@ function _syncHScrollDots(block) {
   dots.children[k]?.classList.add('sld-dot-hs-on');
 }
 let _sldS = null;
+const SLIDE_SNAP_PX = 4.5;   // 화면 px — FigCraft crates/engine/src/canvas/tools/handles.rs:76 SNAP_PX(Figma 실측 4.4 붙음 · 4.6 안 붙음 · 배율 무관)
 function _makeScrollBar(block) {
   const r = document.createElement('input');
   r.type = 'range'; r.className = 'sld-hscroll'; r.min = '0'; r.step = '1'; r.title = '가로로 밀어 보기(임시 · «스크롤 고정» 켜면 그 자리로 내보냄)';
   r.style.cssText = 'position:absolute;pointer-events:auto;transform:translate(0,-50%);accent-color:var(--ui-accent-primary);';
   r.addEventListener('mousedown', (e) => e.stopPropagation());
   r.addEventListener('input', () => {
-    const v = +r.value;
+    /* 266 SLIDE-CENTER-GUIDE-01 — 칸 가운데가 블럭 가운데에 화면 SNAP_PX 안이면 자석(그 자리로) + 가운데 세로 안내선(smart-guides 선 · 블럭 끌기와 같은 꼴) */
+    let v = +r.value;
+    const z = (window.currentZoom || 40) / 100, br = block.getBoundingClientRect(), bc = (br.left + br.right) / 2, x0 = _fixedX(block) || _hsX(block);
+    const near = [...(block.querySelector(':scope > .sld-track')?.children || [])].map((c) => { const cr = c.getBoundingClientRect(); return Math.round(x0 + ((cr.left + cr.right) / 2 - bc) / z); })
+      .filter((t) => t >= 0 && t <= +r.max).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
+    if (near !== undefined && Math.abs(near - v) * z <= SLIDE_SNAP_PX) { v = near; r.value = String(v); showLineGuide('vertical', bc, br.top, br.height); }
+    else hideGuides();
     if (_fixedX(block)) { block.dataset.scrollX = String(v); renderSlideBlock(block); }   // 고정 중 = 고정 값을 옮김
     else _setHScroll(block, v);   // 임시(저장 흔적 0 — 134 부터 scrollLeft 대신 값+translate)
   });
-  r.addEventListener('change', () => { if (_fixedX(block)) { window.pushHistory?.('슬라이드 스크롤 고정'); window.scheduleAutoSave?.(); } });
+  r.addEventListener('change', () => { hideGuides(); if (_fixedX(block)) { window.pushHistory?.('슬라이드 스크롤 고정'); window.scheduleAutoSave?.(); } });
   return r;
 }
 

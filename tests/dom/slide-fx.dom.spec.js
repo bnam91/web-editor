@@ -258,6 +258,30 @@ test('X1 임시 가로 막대 · 스크롤 고정 → 내보내기 자리', asyn
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
+/* X2 266 SLIDE-CENTER-GUIDE-01: 임시 가로 막대로 밀다가 둘째 칸 가운데가 블럭 가운데에 화면 3px 안 = ★자석(그 자리로) + 세로 안내선(.smart-guide.vertical · 블럭 가운데) · 화면 8px = 그대로·선 0 · 놓기(change) = 선 0
+ *    문턱 = 화면 4.5px(FigCraft handles.rs:76 SNAP_PX · 배율로 나눔) · 양성대조: _patches/x266-CTL-center.patch(제품 되돌림) → X2 빨강 */
+test('X2 가로 밀기 — 칸이 가운데면 자석 + 가운데 안내선', async ({ page }) => {
+  const { errs, id } = await photoScene(page, ['#ff0000', '#0000ff', '#00aa00'], { fx: 'slide-flow' });
+  await page.evaluate((id) => { window.setSlideLayout(document.getElementById(id), { cardW: 50 }); window.selectBlock(id); }, id);
+  const bar = page.locator('#grd-plus-layer .sld-hscroll');
+  await expect(bar, '[전제] 임시 가로 막대').toHaveCount(1);
+  const z = await page.evaluate(() => (window.currentZoom || 40) / 100);
+  /* 둘째 칸이 가운데 오는 밀기 값(바깥에서 잼 · 지금 0) */
+  const t = await page.evaluate((id) => { const b = document.getElementById(id), br = b.getBoundingClientRect(), c = b.querySelector('.sld-track').children[1].getBoundingClientRect(), z = (window.currentZoom || 40) / 100; return ((c.left + c.right) / 2 - (br.left + br.right) / 2) / z; }, id);
+  const push = (v) => bar.evaluate((el, v) => { el.value = String(Math.round(v)); el.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+  const st = () => page.evaluate((id) => { const b = document.getElementById(id), br = b.getBoundingClientRect(), c = b.querySelector('.sld-track').children[1].getBoundingClientRect(), g = [...document.querySelectorAll('#ss-handles-overlay .smart-guide.vertical')];
+    return { off: Math.abs((c.left + c.right) / 2 - (br.left + br.right) / 2), n: g.length, gx: g[0] ? Math.abs(g[0].getBoundingClientRect().left - (br.left + br.right) / 2) : null }; }, id);
+  await push(t + 8 / z);
+  const far = await st();
+  expect({ snap: far.off <= 1, n: far.n }, `화면 8px = 자석 0 · 선 0 ${JSON.stringify(far)}`).toEqual({ snap: false, n: 0 });
+  await push(t + 3 / z);
+  const nr = await st();
+  expect({ snap: nr.off <= 1, n: nr.n, gx: nr.gx !== null && nr.gx <= 1 }, `★화면 3px = 가운데로 자석 · 가운데 선 하나 ${JSON.stringify(nr)}`).toEqual({ snap: true, n: 1, gx: true });
+  await bar.evaluate((el) => el.dispatchEvent(new Event('change', { bubbles: true })));
+  expect((await st()).n, '놓으면 선 0').toBe(0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
 test('L1 정지 꼴 — 가운데 캐러셀·단일 컷 · GIF 효과와 별개 · Figma 같은 자리', async ({ page }) => {
   const { errs, id } = await photoScene(page, ['#ff0000', '#0000ff', '#00aa00'], { fx: 'slide-flow' });
   await page.evaluate((id) => { window.setSlideLayout(document.getElementById(id), { cardW: 50 }); window.selectBlock(id); }, id);
