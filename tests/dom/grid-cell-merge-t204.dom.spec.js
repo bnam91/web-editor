@@ -463,3 +463,53 @@ test('M11 합친 칸을 «걸친» 행 머리띠 ⌘M = 막고 토스트(상자 
   expect((await model(page)).raw, '아무 칸도 안 바뀐다').toBe(before.raw);
   expect(errs).toEqual([]);
 });
+
+/* ★278행 GRID-CMD-M-EATS-SECTION-MERGE-01(대성 261126 · 미카사 11판) — 그리드를 고르고 칸 범위 없이 ⌘M = 섹션 합치기로 새면 안 되고 이유를 말한다.
+ *   gH 는 둘째 섹션(sH) 안이라 «바로 위 섹션과 합치기»가 돌면 섹션이 하나로 준다 · mergeSelectedSectionUp 부름 수도 센다. 길 셋: 그리드만 · 줄 드릴 · 범위 뒤 Esc.
+ *   바닥 판(b3d2c38d9) 실측: 세 길 모두 섹션 둘 그대로 · 토스트 «» = 조용한 무동작(이유 없음) → 이유 칸이 빨강. */
+test('M12 그리드 맥락 · 칸 범위 없음 ⌘M = 섹션 합치기 안 함(섹션 둘 그대로 · 칸 무변 · 이유 토스트)', async ({ page }) => {
+  const errs = await setup(page);
+  await page.evaluate(() => document.getElementById('gH').scrollIntoView({ block: 'center' }));
+  const hCell = (r, c) => `#gH > .grd-inner > .grd-cell[data-r="${r}"][data-c="${c}"]`;
+  await page.evaluate(() => { const f = window.mergeSelectedSectionUp; window.__secMergeCalls = 0; window.mergeSelectedSectionUp = (...a) => { window.__secMergeCalls++; return f?.(...a); }; });
+  const before = await model(page, 'gH');
+  const nSec = () => page.evaluate(() => document.querySelectorAll('#canvas > .section-block').length);
+  const probe = (tag) => page.evaluate((tag) => {
+    const g = document.getElementById('gH');
+    return `${tag} sel=[${[...document.querySelectorAll('#canvas .selected')].map(e => e.id || e.className.split(' ')[0]).join(',')}] rng=${JSON.stringify(window.grdGetRange?.(g) || null)} line=${JSON.stringify(window.grdGetActiveLine?.(g) || null)} ae=${document.activeElement?.tagName}.${document.activeElement?.className || ''}`;
+  }, tag);
+  const res = [];
+  for (const way of ['grid', 'drill', 'esc']) {
+    const c = await waitStableRect(page, hCell(2, 0));
+    await clickAt(page, c.cx, c.cy, { sel: 'div#gH' }, { label: '그리드 gH 고르기' });
+    await page.waitForFunction(() => document.getElementById('gH').classList.contains('selected'));
+    if (way !== 'grid') {
+      const l = await waitStableRect(page, `#gH [data-r="1"][data-c="1"][data-line="0"]`);
+      await clickAt(page, l.cx, l.cy, { sel: `#gH [data-r="1"][data-c="1"][data-line="0"]` }, { label: '줄 11' });
+      await page.waitForFunction(() => !!window.grdGetActiveLine(document.getElementById('gH')));
+      await page.evaluate(() => document.activeElement?.blur?.());
+    }
+    if (way === 'esc') {
+      const a = await waitStableRect(page, hCell(1, 1)), b = await waitStableRect(page, hCell(2, 2));
+      await page.mouse.move(a.cx, a.cy); await page.mouse.down(); await page.mouse.move(b.cx, b.cy, { steps: 8 }); await page.mouse.up();
+      await page.waitForFunction(() => !!window.grdGetRange(document.getElementById('gH')));
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !window.grdGetRange(document.getElementById('gH')));
+    }
+    await page.evaluate(() => { const t = document.getElementById('editor-toast'); if (t) t.textContent = ''; });
+    console.log('[실측] M12 ' + await probe(way + ' 앞'));
+    await page.keyboard.press('Meta+m');
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));   // 키 처리(동기) 뒤 두 프레임
+    const got = { way, calls: await page.evaluate(() => window.__secMergeCalls), sec: await nSec(), same: (await model(page, 'gH')).raw === before.raw, toast: await toast(page) };
+    console.log('[실측] M12 ' + await probe(way + ' 뒤') + ' ' + JSON.stringify(got));
+    res.push(got);
+    if (got.sec !== 2) break;   // 섹션이 합쳐졌으면 장면이 깨졌다 — 다음 길은 못 잰다
+  }
+  for (const g of res) {
+    expect(g.calls, `${g.way}: 섹션 합치기 문을 안 부른다`).toBe(0);
+    expect(g.sec, `${g.way}: 섹션 합치기로 새지 않는다`).toBe(2);
+    expect(g.same, `${g.way}: 칸 무변`).toBe(true);
+    expect(g.toast, `${g.way}: 이유 = 칸 범위`).toContain('칸');
+  }
+  expect(errs).toEqual([]);
+});
