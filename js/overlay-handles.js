@@ -1642,6 +1642,8 @@ function showSlideResizeHandles(block) {
     overlay.querySelectorAll('.sld-overlay-handle').forEach(h => {
       const c = _cornerScreen(b, h.dataset.slideResizeDir);
       h.style.display = off ? 'none' : '';
+      // 233 ⓑ 떠 있으면 보라(tp/0913-ial-outline 의 같은 파일 함수) — 그 가지 들기 전 판에선 없으니 typeof 로(?. 는 선언 없는 이름에 ReferenceError)
+      if (typeof syncHandleSelVariant === 'function') syncHandleSelVariant(h, b);
       h.style.top = (c.y - 3.5) + 'px';
       h.style.left = (c.x - 3.5) + 'px';
     });
