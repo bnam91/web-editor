@@ -145,7 +145,7 @@ test('X4 (③) 프레임 안 떠 있는 그룹을 고른 뒤 눌러 프레임 �
     const all = [...document.querySelectorAll('#layer-panel-body *')];
     const grp = all.find((i) => i._dragTarget === g && i.classList.contains('layer-row-group'));
     const row = grp ? grp.querySelector(':scope > .layer-row-header') : all.find((i) => i._dragTarget === g && i.classList.contains('layer-item'));
-    if (row) row.click();
+    if (row) (row.querySelector(':scope > .layer-item') || row).click();   // 줄 머리 안에 블럭 줄(.layer-item)을 품는 꼴이면 그 줄이 누름을 받는다(makeLayerGridItem)
     return JSON.stringify({ row: row ? row.className : 'none', cands: all.filter((i) => i._dragTarget === g).map((i) => i.className), gSel: g.classList.contains('selected'), ae: document.querySelectorAll('.selected').length });
   });
   await raf(page);
