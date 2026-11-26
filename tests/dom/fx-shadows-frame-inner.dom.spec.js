@@ -5,7 +5,7 @@
  *   F2 인라인 = --fxsh-inner 에 inset · 프레임 자신 box-shadow 에 inset 없음(자식 아래로 안 감)
  *   F3 줄 지움 → --fxsh-inner 없어짐 · style 바이트 = 걸기 전
  *   F4 Drop spread 는 그대로 프레임 box-shadow(바깥) · Drop spread 0 = filter(옛 기법)
- *   F5 덮개 겹은 클릭을 안 막는다(pointer-events none) — 자식 고르기 그대로
+ *   F5 덮개 겹은 클릭을 안 가로챈다(pointer-events none) — 그 점에 잡히는 요소 = 걸기 전과 같음
  * ⛔page.waitForTimeout 0곳.
  */
 const { test, expect } = require('@playwright/test');
@@ -89,8 +89,9 @@ test('F4 Drop spread = 바깥 box-shadow · Drop spread 0 = filter', async ({ pa
 
 test('F5 덮개 겹은 클릭을 안 막는다', async ({ page }) => {
   await setup(page);
-  await set(page, [INNER]);
   const q = await rect(page, 'iFr');
-  const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id || null, [(q.l + q.r) / 2, q.t + 3]);
-  expect(hit).toBe('iKid');
+  const at = () => page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id || null, [(q.l + q.r) / 2, q.t + 3]);
+  const before = await at();   /* 고르지 않은 프레임은 자식 클릭을 막아 두는 게 옛 규칙 — 걸기 «전»과 같은 것이 잡히면 된다 */
+  await set(page, [INNER]);
+  expect(await at()).toBe(before);
 });

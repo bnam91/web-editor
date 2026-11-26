@@ -279,6 +279,7 @@ export function fxShadowSvgFilter(rows, { id, k = [1, 1], region = 'bbox' } = {}
 function _clearRowsPaint(el) {
   el.style.removeProperty('filter');
   el.style.removeProperty('box-shadow');
+  el.style.removeProperty('--fxsh-inner');
   const svg = _cls(el, 'shape-block') ? el.querySelector('svg.shape-svg') : null;
   if (svg) {
     svg.querySelectorAll(':scope > filter[id^="fxsh-"]').forEach(f => f.remove());
@@ -340,10 +341,16 @@ function _applyRows(el) {
   if (svg && svg.querySelector(':scope > filter[id^="fxsh-"]')) _clearRowsPaint(el);   /* 가림막을 켠 도형 — svg 필터 → 상자 그림자 */
   const boxAll = _cls(el, 'shape-block');               /* 가림막 = 전부 상자 */
   const innerOk = _innerOk(el);
+  /* W2 — 프레임 Inner = 자식 «위»(현빈 261119 R3 · 미카사 피그마 실측). ⚠FigCraft 는 «칠 위·자식 아래»(crates/render/src/draw.rs:745 ·
+     crates/svg/src/lib.rs:571) — 최신 현빈 결정이 이김(대성 261127). 프레임 자신의 inset 은 자식 밑에 깔리므로
+     인라인 변수 --fxsh-inner → css/editor-blocks.css «.frame-block[data-fx-shadows]::after» 한 겹(클릭 통과)이 그린다. */
+  const frameInner = _cls(el, 'frame-block');
   const drops = vis.filter(r => r.type === 'drop' && (!innerOk || r.spread === 0) && !boxAll);
-  const boxes = innerOk ? vis.filter(r => boxAll || r.type === 'inner' || r.spread !== 0) : [];
+  const boxes = innerOk ? vis.filter(r => boxAll || (r.type === 'inner' && !frameInner) || (r.type === 'drop' && r.spread !== 0)) : [];
+  const inners = frameInner ? vis.filter(r => r.type === 'inner') : [];
   if (drops.length) el.style.filter = drops.map(_css).join(' '); else el.style.removeProperty('filter');
   if (boxes.length) el.style.boxShadow = boxes.map(_boxCss).join(', '); else el.style.removeProperty('box-shadow');
+  if (inners.length) el.style.setProperty('--fxsh-inner', inners.map(_boxCss).join(', ')); else el.style.removeProperty('--fxsh-inner');
   _dropEmptyStyle(el);
 }
 

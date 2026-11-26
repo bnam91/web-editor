@@ -2689,6 +2689,17 @@ body.redact-mosaic-off .shape-block.shape-redact[data-shape-redact-mode="mosaic"
 .frame-block:has(> .shape-block[data-fx-shadows]) {
   overflow: visible;
 }
+/* t13B-05 W2 — 프레임 Inner 그림자 = 자식 «위» 한 겹(현빈 R3). 값은 인라인 변수 --fxsh-inner(js/effects-shadow.js _applyRows 가 씀).
+   클릭은 통과 · 모서리는 프레임을 따름 · 지나갈 때 덮개(같은 ::after 의 배경)와 함께 선다(덮개는 배경만 칠함). */
+.frame-block[data-fx-shadows]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: var(--fxsh-inner, none);
+  z-index: 100;
+}
 
 /* 회전된 자식을 가진 frame은 항상 overflow 해제 —
    사용자 의도: 회전 시 frame 크기는 그대로 두되 시각적 잘림은 피한다.
