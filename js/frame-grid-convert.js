@@ -209,6 +209,20 @@
   /* ══ DOM 판 — 짓기(CONV-FWD) ══════════════════════════════════════════════════════════════════════
      칸·줄 꼴 = 옛 렌더러가 그 칸(.grd-cell)·줄([data-line])에 박은 인라인 스타일을 그대로 옮긴다(렌더러 한 곳 · 역할 표 사본 0).
      되돌림 표식: 호스트 data-gf-from(블럭 축 값) · 칸 data-gf-cell(펼친 꾸밈) · 블럭 data-gf-line(옛 줄 JSON) + data-gf-css(옮긴 스타일). */
+  /* 39 TEXTTONE M1 — 옛 렌더가 색 안 정한 줄에 박은 «어두운 배경 역할색»(grid-block.js:2705 · 표 window.__gdGridRoleOnDark) = 자동색 ⇒ 옮기되 표식 둘(data-tone-auto = 그 색 · data-tone-legacy = 섹션 톤도 따름 canvas-contrast.js syncFrameGridTextTone).
+     되돌림 비교·gfCss 에선 legacy 글의 color 를 뺀다(톤 동기가 바꾸거나 걷어도 «꼴 바꾼 줄» 아님 · 옛 줄 JSON 엔 color 가 없어 옛 렌더가 다시 정함). 사용자가 색을 고치면 동기가 legacy 를 걷어 color 가 다시 비교에 든다. */
+  function _markAutoTone(ce, line) {
+    const map = root.__gdGridRoleOnDark;
+    if (line.color || !map || !ce.style.color) return;
+    const p = document.createElement('span'); p.style.color = map[line.type] || map.body;
+    if (p.style.color !== ce.style.color) return;   // light 표 값만(var(--preset-*)·hex 자동색 = 표식 0 · E127 ⒜)
+    ce.dataset.toneAuto = ce.style.color; ce.dataset.toneLegacy = '1';
+  }
+  function _cssOf(ce) {
+    if (ce.dataset.toneLegacy === undefined) return ce.style.cssText;
+    const p = document.createElement('span'); p.style.cssText = ce.style.cssText; p.style.removeProperty('color');
+    return p.style.cssText;
+  }
   const BOX_CSS = ['overflow-wrap', 'word-break', 'white-space', 'display', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-left', 'margin-right', 'margin-bottom', 'background-color', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-radius', 'max-width'];
   const _boxWant = new WeakMap();
   /* 붙은 뒤(계산값이 있을 때) — 옛 줄과 계산값이 다른 상자 꼴만 인라인으로 적고 gfCss 를 그 뒤 값으로 다시 찍는다. width 는 안 옮긴다(옛 계산값 = 그때 칸 폭 px · display 가 맞으면 따라온다). */
@@ -221,7 +235,7 @@
         if (cs.getPropertyValue(q) === want[i]) return;
         ce.style.setProperty(q, want[i]);
       });
-      ce.closest('.text-block').dataset.gfCss = ce.style.cssText;
+      ce.closest('.text-block').dataset.gfCss = _cssOf(ce);
     }
   }
   /* 끝 표본을 정착 뒤 값으로 다시 찍는다(insert-history.js 규약 ⑤와 같은 길 · 새 칸 0 · 안전조건은 restampHistoryTop 이 본다) — 예방.
@@ -289,10 +303,11 @@
       const ff = el.style.fontFamily || getComputedStyle(el).fontFamily;   // 글꼴을 안 정한 줄 = 블럭에서 물려받던 글꼴(만드는 문의 Pretendard 인라인을 덮는다)
       ce.style.cssText = el.style.cssText;
       ce.style.fontFamily = ff;
+      _markAutoTone(ce, line);
       const ocs = getComputedStyle(el);
       _boxWant.set(ce, BOX_CSS.map((q) => ocs.getPropertyValue(q)));   // 역할 클래스(.tb-label 칩 등)가 덧대는 꼴을 붙인 뒤 옛 값으로 맞춘다(_fixBoxes)
       tb.dataset.gfLine = JSON.stringify(line);
-      tb.dataset.gfCss = ce.style.cssText;
+      tb.dataset.gfCss = _cssOf(ce);
       tb.dataset.gfHtml = ce.innerHTML;
       const wrap = root._makeTextFrame();
       wrap.dataset.clipContent = 'false';
@@ -410,10 +425,10 @@
       if (!ce) return { kind: 'other', name: 'text-block(알맹이 없음)' };
       if (ce.dataset.isPlaceholder === 'true') {   // 자리표시 — 지을 때 찍은 글과 같으면 안 고친 것(옛 자리표시 줄 = 진짜 글 «내용을 입력하세요.» · 미카사 11A S1) · 다르면 붙인 뒤 rebind 가 빈 줄에 채운 안내 글 = «»
         const html = ce.innerHTML === tb.dataset.gfHtml ? ce.innerHTML : '';
-        return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, gfHtml: tb.dataset.gfHtml, css: ce.style.cssText, html, text: html ? ce.textContent : '', plain: true };
+        return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, gfHtml: tb.dataset.gfHtml, css: _cssOf(ce), html, text: html ? ce.textContent : '', plain: true };
       }
       const t = document.createElement('div'); t.textContent = ce.textContent;
-      return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, gfHtml: tb.dataset.gfHtml, css: ce.style.cssText, html: ce.innerHTML, text: ce.textContent, plain: t.innerHTML === ce.innerHTML };
+      return { kind: 'text', gfLine: tb.dataset.gfLine, gfCss: tb.dataset.gfCss, gfHtml: tb.dataset.gfHtml, css: _cssOf(ce), html: ce.innerHTML, text: ce.textContent, plain: t.innerHTML === ce.innerHTML };
     }
     if (e.classList.contains('gap-block')) return { kind: 'gap', gfLine: e.dataset.gfLine, gfCss: e.dataset.gfCss, css: e.style.cssText, height: parseFloat(e.style.height) || 0 };
     if (e.classList.contains('divider-block')) return { kind: 'divider', gfLine: e.dataset.gfLine, gfDvd: e.dataset.gfDvd, css: e.style.marginTop, gfCss: e.dataset.gfCss,

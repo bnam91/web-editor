@@ -376,8 +376,8 @@ export function syncFrameGridTextTone(host) {
     if (tb.querySelector('[contenteditable="true"]')) return;                                  // 편집 중 = 안 건드림
     tb.querySelectorAll(_CONTENT_SEL).forEach((el) => {
       const cur = el.style.color || '', mark = el.dataset.toneAuto;
-      if (cur && cur !== mark) { if (mark !== undefined) delete el.dataset.toneAuto; return; }   // 사용자 색
-      const light = _gridLayerPainted(el, host) && textToneOver(backdropRgbAt(el)) === 'light';
+      if (cur && cur !== mark) { if (mark !== undefined) delete el.dataset.toneAuto; delete el.dataset.toneLegacy; return; }   // 사용자 색(변환 표식도 걷음 → 새 꼴로 수렴)
+      const light = (_gridLayerPainted(el, host) || el.dataset.toneLegacy !== undefined) && textToneOver(backdropRgbAt(el)) === 'light';   // 변환에서 온 글(data-tone-legacy · frame-grid-convert.js)만 섹션 톤도 따름(옛 그리드처럼 · 대성 261126) · 새 글 = ① 그대로
       const want = light ? _normColor(map[(el.className.match(_ROLE_RE) || [])[1]] || map.body) : '';
       if (want) { if (cur !== want) { el.style.color = want; n++; } el.dataset.toneAuto = want; }
       else if (mark !== undefined) { el.style.color = ''; delete el.dataset.toneAuto; n++; }
