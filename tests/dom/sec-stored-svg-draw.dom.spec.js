@@ -289,9 +289,14 @@ test('P11 글자 든 라이브러리 svg(allowText) — 미리보기·적용에 
   const cell = '#icn-preset-grid button[data-file="evil.svg"]';
   judgeText(await textCheck(page, cell), errs, 'P11 미리보기');
   expect(await page.evaluate((c) => document.querySelector(c).dataset.svgDropped || '', cell), 'P11 미리보기: 버린 것 = 글자 밖 독만(text 아님)').toBe('textpath,script,style');
+  await page.evaluate(() => { const t = document.getElementById('editor-toast'); if (t) t.textContent = ''; });
   await page.click(cell);
   await page.waitForFunction(() => document.getElementById('qaI')?.dataset.iconName === 'preset:qa/evil', null, { timeout: 5000 });
-  judgeText(await textCheck(page, '#qaI'), errs, 'P11 적용');
+  /* 미카사 9판(261126): 실앱 «적용» = 글자 사라짐 · 토스트 0 — 적용 뒤 «캔버스 안» 블럭에 글자 노드 · 적용 토스트는 글자 밖 버린 것만 말한다 */
+  judgeText(await textCheck(page, '#canvas #qaI'), errs, 'P11 적용(캔버스)');
+  await page.waitForFunction(() => /빠진 요소: /.test(document.getElementById('editor-toast')?.textContent || ''), null, { timeout: 3000 }).catch(() => {});
+  const toast = await page.evaluate(() => document.getElementById('editor-toast')?.textContent || '');
+  expect(toast, '★P11 적용 토스트 = 버린 것(textpath·script·style)을 말하고 text 는 안 든다').toBe('SVG 에서 지원하지 않는 요소를 뺐습니다 · 빠진 요소: textpath, script, style');
   const ds = await page.evaluate(() => document.getElementById('qaI').dataset.iconSvg || '');
   expect(ds, '★P11 dataset.iconSvg 에 글자 · 독 0').toMatch(/<text[^>]*>HELLO<tspan dx="1">W<\/tspan>/);
   expect(ds.replace(/>[^<]*</g, '><'), '★P11 dataset 태그에 독 0(글자 노드 안 «onerror=» 는 이스케이프된 글자라 걷고 잰다)').not.toMatch(/\son[a-z]+\s*=|href|<script|<style|textPath|<img/i);
