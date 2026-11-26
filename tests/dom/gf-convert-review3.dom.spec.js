@@ -43,17 +43,26 @@ test('S1 ❶ 자리표시 칸 — 바꿈→되돌림 = 글 «내용을 입력하
 });
 
 const OPTS = { cols: [{ width: 1, lines: [T('h2', '제목')] }, { width: 2, lines: [T('body', '본문 글')] }], rows: [{ height: 'auto' }], cells: [[{}, {}]], gap: 12 };
-for (const [name, mk] of [
-  ['자유 프레임', '() => window.addFrameBlock()'],
-  ['stack 프레임(가운데 정렬)', '() => { window.addFrameBlock({ fullWidth: true }); const f = [...document.querySelectorAll("#canvas .frame-block:not([data-text-frame])")].pop(); f.dataset.alignItems = "center"; return f; }'],
-]) {
+/* 장면 = 앱이 그리드를 프레임에 넣는 길 그대로(addGridBlock 은 늘 섹션 흐름 grid-block.js:3324 · 그리드는 끌어 넣기로만 프레임에 든다):
+ *   자유 = block-drag.js:3219-3230 makeAbsolute(absolute·left·top) + window.fitGridWidthToFreeFrame(폭 px·gridWidth) · stack = block-drag.js:3197-3205 블럭 째 붙임 + 정렬 단추 align-self(frame-geometry.js:622) */
+const PUT = `(kind, OPTS) => {
+  const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec);
+  if (kind === 'free') window.addFrameBlock(); else window.addFrameBlock({ fullWidth: true });
+  const fr = [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].pop();
+  window.deselectAll(); window.selectSection(sec);
+  const { row, block } = window.addGridBlock(OPTS);
+  if (kind === 'free') { fr.appendChild(block); row.remove(); block.style.position = 'absolute'; block.style.left = '20px'; block.style.top = '30px'; window.fitGridWidthToFreeFrame(block, fr); }
+  else { fr.dataset.alignItems = 'center'; fr.appendChild(block); row.remove(); block.style.alignSelf = 'center'; }
+  window.rebindAll({ preserveHistory: true });
+  return fr;
+}`;
+for (const [name, kind] of [['자유 프레임', 'free'], ['stack 프레임(가운데 정렬)', 'stack']]) {
   test(`S8 ❷ ${name} 안 그리드 — 바꿈(겉 같음) · 호스트 옮긴 뒤 되돌리면 옮긴 자리 · 모델 같음`, async ({ page }) => {
     const errs = await boot(page);
-    const r = await page.evaluate(({ mk, NORM, OPTS }) => {
+    const r = await page.evaluate(({ kind, NORM, OPTS, PUT }) => {
       const norm = (0, eval)(NORM);
-      const made = (0, eval)(mk)(); const fr = made && made.classList ? made : [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].pop();
-      window.deselectAll(); window._activeFrame = fr; window.addGridBlock(OPTS); window._activeFrame = null;
-      const b = fr.querySelector('.grid-block'); if (!b) return { why: ['그리드가 프레임에 안 들어감'] };
+      const fr = (0, eval)(PUT)(kind, OPTS);
+      const b = fr.querySelector(':scope > .grid-block'); if (!b) return { why: ['그리드가 프레임에 안 들어감'] };
       const style0 = b.style.cssText, R = (e) => { const x = e.getBoundingClientRect(); return [x.left, x.top, x.width, x.height].map(Math.round); };
       const box0 = R(b), m0 = norm(b);
       const f = window.gfConvertGridToFrame(b); if (!f.ok) return { why: f.why, style0 };
@@ -62,7 +71,7 @@ for (const [name, mk] of [
       const moved = R(f.host);
       const back = window.gfConvertFrameToGrid(f.host); if (!back.ok) return { why: back.why, style0 };
       return { why: [], style0, box0, box1, moved, box2: R(back.block), sameModel: norm(back.block) === m0, inFrame: back.block.parentElement === fr, abs };
-    }, { mk, NORM, OPTS });
+    }, { kind, NORM, OPTS, PUT });
     expect(r.why, r.style0).toEqual([]);
     r.box1.forEach((v, i) => expect(Math.abs(v - r.box0[i]), `바꿈 겉 ${r.box0} ≠ ${r.box1}`).toBeLessThanOrEqual(1));
     r.box2.forEach((v, i) => expect(Math.abs(v - r.moved[i]), `되돌림 자리 ${r.moved} ≠ ${r.box2}`).toBeLessThanOrEqual(1));
@@ -73,13 +82,12 @@ for (const [name, mk] of [
 
 test('S8n ❷ 음성 — 자유 프레임 안 그리드 폭을 그리드 폭 모델과 다르게 둠 → «프레임 안 자리(폭·위치)» 거절 · DOM 무변', async ({ page }) => {
   const errs = await boot(page);
-  const r = await page.evaluate((OPTS) => {
-    const fr = window.addFrameBlock() || [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].pop();
-    window.deselectAll(); window._activeFrame = fr; window.addGridBlock(OPTS); window._activeFrame = null;
-    const b = fr.querySelector('.grid-block'); b.style.width = (parseFloat(b.style.width) + 40) + 'px';
+  const r = await page.evaluate(({ OPTS, PUT }) => {
+    const fr = (0, eval)(PUT)('free', OPTS);
+    const b = fr.querySelector(':scope > .grid-block'); b.style.width = (parseFloat(b.style.width) + 40) + 'px';   // 사용자가 폭만 따로 — 그리드 폭 모델(gridWidth)과 어긋남
     const html = b.outerHTML, x = window.gfConvertGridToFrame(b);
     return { ok: x.ok, why: (x.why || []).join(' '), same: b.isConnected && b.outerHTML === html };
-  }, OPTS);
+  }, { OPTS, PUT });
   expect(r.ok).toBe(false);
   expect(r.why).toContain('프레임 안 자리(폭·위치)');
   expect(r.same).toBe(true);
