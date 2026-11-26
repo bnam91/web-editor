@@ -84,3 +84,37 @@ test('S4 떠 있는 qa 블럭 = Figma JSON 에 안 실림(흐름 qa 와 같음) 
   expect(j2.includes(`"${tbl}"`) && /"floating":true/.test(j2), `[양성대조] 떠 있는 표(${tbl})는 floating 으로 실린다`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* S5 미카사 Q-234(train/0913-i f0e9b5a32 · 배율 40%) — 떠 있는 이너카드 «뒤에» 캔버스 카드를 IAL 켬 → ⌘Z 한 걸음(캔버스만 되돌림)
+ *   = 이너카드 폭·style.width 그대로여야 · 옛: 스냅숏 복원 뒤 다시 렌더(renderInnerCard cssText width:100%) → keepFreePos 가 폭을 안 되살려 716 → 860
+ * 빨강 기대: 8507e78d2 = S5 빨강. */
+test('S5 떠 있는 이너카드 뒤 다른 블럭(캔버스) IAL 켬 → ⌘Z 한 걸음 = 이너카드 폭·style 그대로', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const ids = await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec);
+    const mk = async (fn) => { const before = new Set(c.querySelectorAll('*')); const r = window[fn](); if (r && r.then) await r; await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      const fr = [...c.querySelectorAll('[class*="-block"]')].filter((e) => !before.has(e) && !e.classList.contains('section-block')); const b = fr.filter((e) => !fr.some((o) => o !== e && o.contains(e)))[0]; window.deselectAll(); window.selectSection(sec); return b.id; };
+    const icd = await mk('addInnerCardBlock'); const cvb = await mk('addCanvasBlock'); window.applyZoom(40); window.deselectAll(); return { icd, cvb };
+  });
+  await page.waitForFunction(() => { const s = document.querySelector('#canvas .section-block'); return Math.abs(s.getBoundingClientRect().width / s.offsetWidth - 0.4) < 0.01; });
+  const ial = async (id) => {
+    const p = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 20)]; }, id);
+    await page.mouse.click(p[0], p[1]);
+    await page.waitForSelector('#panel-right [aria-label="Ignore Auto Layout"]', { state: 'visible' });
+    await page.click('#panel-right [aria-label="Ignore Auto Layout"]');
+    await page.waitForFunction((id) => document.getElementById(id)?.dataset.overlayBlock === 'true', id);
+  };
+  await ial(ids.icd);
+  const a = await page.evaluate((id) => { const b = document.getElementById(id); return { ow: b.offsetWidth, sw: b.style.width, fz: b.dataset.overlayFrozenWidth || null }; }, ids.icd);
+  expect(a.sw, '[전제] 이너카드 띄움 = 굳힌 px 폭').toMatch(/px$/);
+  await ial(ids.cvb);
+  await page.mouse.click(5, 1090);
+  await page.keyboard.press('Meta+z');
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.overlayBlock || null, ids.cvb), { message: '[전제] ⌘Z 한 걸음 = 캔버스만 흐름으로' }).toBe(null);
+  const b = await page.evaluate((id) => { const x = document.getElementById(id); return { ow: x.offsetWidth, sw: x.style.width, fz: x.dataset.overlayFrozenWidth || null, float: x.dataset.overlayBlock }; }, ids.icd);
+  expect(b.float, '이너카드는 여전히 떠 있음').toBe('true');
+  expect({ ow: b.ow, sw: b.sw }, `★이너카드 폭 그대로 ${JSON.stringify({ a, b })}`).toEqual({ ow: a.ow, sw: a.sw });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
