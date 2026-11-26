@@ -1433,9 +1433,38 @@ function renderBlock(block, parentId, x, y, availableWidth) {
               if (ct) run('set_font_name', { nodeId: ct.id, family: fontB.family, style: fontB.style });
             }
           } else {
-            const ry = ryTop + Math.round((effRowH - rFont) / 2);
-            const rt = run('create_text', { x: 0, y: ry, width: cw, text: rText, fontSize: rFont, fontWeight: isFeat ? 700 : 400, fontColor: hex(rowColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_r_${i}_${ri}`, parentId: card.id });
-            if (rt) run('set_font_name', { nodeId: rt.id, family: fontB.family, style: fontB.style });
+            /* B3(PLAN-cmp-B 「산출」) — 칸 서식 키 11(내보내기가 CMP_ROW_KEEP 로 거른 값 · 렌더러는 에디터 모듈을 못 읽어 이름을 적는다) · 칸 키 > 칼럼 기본
+               ⛔키가 하나도 없으면 옛 명령 그대로(F0 바이트 자) */
+            const F = isObj ? r : {};
+            const hasFmt = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'textDecoration', 'lineHeight', 'letterSpacing', 'textAlign', 'cellVAlign', 'textColor', 'cellBg'].some((k) => F[k] != null && F[k] !== '');
+            if (!hasFmt) {
+              const ry = ryTop + Math.round((effRowH - rFont) / 2);
+              const rt = run('create_text', { x: 0, y: ry, width: cw, text: rText, fontSize: rFont, fontWeight: isFeat ? 700 : 400, fontColor: hex(rowColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_r_${i}_${ri}`, parentId: card.id });
+              if (rt) run('set_font_name', { nodeId: rt.id, family: fontB.family, style: fontB.style });
+            } else {
+              const fs = F.fontSize || rFont, fw = F.fontWeight || (isFeat ? 700 : 400), tH = Math.round(fs * (F.lineHeight || 1));
+              const ry = ryTop + (F.cellVAlign === 'top' ? 0 : F.cellVAlign === 'bottom' ? effRowH - tH : Math.round((effRowH - tH) / 2));   // 캔버스 = flex align-items(세로 여백 0)
+              if (F.cellBg) {   // 칸 바탕 = 칸 크기 사각 · 글보다 먼저(뒤에 깔림)
+                const bg = run('create_frame', { x: 0, y: ryTop, width: cw, height: effRowH, name: `cmp_rbg_${i}_${ri}`, parentId: card.id });
+                if (bg) run('set_fill_color', { nodeId: bg.id, color: hex(F.cellBg) });
+              }
+              const side = F.textAlign === 'left' || F.textAlign === 'right';   // 캔버스 글 칸 좌우 여백 12(comparison-block.js 글 칸 padding)
+              // shortcut: 그림 인셋(insetL/R)은 JSON 에 없어 여백 12 만 · 인셋 있는 칸의 좌/우 정렬이 어긋나면 내보내기에 인셋을 싣는다
+              const rt = run('create_text', { x: side ? 12 : 0, y: ry, width: side ? cw - 24 : cw, text: rText, fontSize: fs, fontWeight: fw, fontColor: hex(F.textColor || rowColor), textAlignHorizontal: side ? toFigmaAlign(F.textAlign) : 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_r_${i}_${ri}`, parentId: card.id });
+              if (rt) {
+                let font = fontB;   // 글꼴·굵기·기울임 키가 없으면 옛 글꼴 그대로
+                if (F.fontFamily || F.fontWeight || F.fontStyle) {
+                  const fam = (F.fontFamily ? String(F.fontFamily).split(',')[0].replace(/['"]/g, '').trim() : '') || 'Pretendard';
+                  const st = toFigmaFontStyle(fw);
+                  const it = F.fontStyle === 'italic' ? loadFontSafe(fam, st === 'Regular' ? 'Italic' : `${st} Italic`) : null;
+                  font = (it && it.family === fam && /Italic/.test(it.style)) ? it : loadFontSafe(fam, st);   // 기울임 글꼴 없으면(Pretendard) 같은 굵기 바로 선 글꼴 — Noto 폴백으로 새지 않게
+                }
+                run('set_font_name', { nodeId: rt.id, family: font.family, style: font.style });
+                if (F.textDecoration) run('set_text_decoration', { nodeId: rt.id, textDecoration: /underline/.test(F.textDecoration) ? 'UNDERLINE' : 'STRIKETHROUGH' });   // Figma 는 하나만 — 둘 다면 밑줄
+                if (F.lineHeight) run('set_line_height', { nodeId: rt.id, lineHeight: F.lineHeight * fs, unit: 'PIXELS' });   // 글 블럭과 같은 꼴(배 × 크기 px)
+                if (F.letterSpacing) run('set_letter_spacing', { nodeId: rt.id, letterSpacing: F.letterSpacing, unit: 'PIXELS' });
+              }
+            }
           }
         });
       }
