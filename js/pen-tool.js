@@ -589,7 +589,10 @@ function _onDrawKeydown(e) {
     if (_draw && _draw.nodes.length >= 1) {
       e.stopPropagation();
       e.preventDefault();
-      _finalizeDraw();
+      /* PEN-ENTER-STAYS-PEN-MODE-01(미카사 16판) — Enter = 패스 끝 + 선택 커서(V 출구와 같은 길) · FigCraft keys.rs:11-14 · pen.rs:263 pen_enter → Move 도구
+         (닫는 클릭·더블클릭은 옛 그대로 펜 유지 · 앵커 1 = 옛 안내 + 펜 그대로) */
+      if (_draw.nodes.length >= 2) { if (penToolExitToSelect()) window.showToast?.('🖊 패스 생성'); }
+      else _finalizeDraw();
     }
     return;
   }
