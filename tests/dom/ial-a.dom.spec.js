@@ -124,12 +124,15 @@ for (const C of CASES) {
         return { x: x0 / k, y: y0 / k, n };
       }, [a.toString('base64'), b.toString('base64')]);
       /* 라이브 — 고름·호버 표식이 갈린 상자에 안 끼게 풀고 찍는다 */
-      await page.evaluate(() => window.deselectAll?.()); await page.mouse.move(2, 2); await page.waitForTimeout(250);
+      /* ★자 고침3(탑 게이트 2 · 261126): 고른 채면 선택 테두리·손잡이(#ss-handles-overlay)가 상자 가장자리를 갈린 픽셀로 잡는다 → 풀고 덮개를 숨긴 «내용만» 견준다 */
+      await page.evaluate(() => { window.deselectAll?.(); const o = document.getElementById('ss-handles-overlay'); if (o) o.style.visibility = 'hidden'; });
+      await page.mouse.move(2, 2); await page.waitForTimeout(250);
       const liveA = await page.locator('#ialS').screenshot({ type: 'png' });
       await page.evaluate(() => { document.getElementById('ialB').style.visibility = 'hidden'; });
       const liveB = await page.locator('#ialS').screenshot({ type: 'png' });
       await page.evaluate(() => { document.getElementById('ialB').style.visibility = ''; });
       const live = await diffBox(liveA, liveB);
+      await page.evaluate(() => { const o = document.getElementById('ss-handles-overlay'); if (o) o.style.visibility = ''; });
       await page.evaluate(async () => {
         const ex = await import('/js/io/export-image.js');
         document.getElementById('__ialclone')?.remove();
