@@ -1336,7 +1336,7 @@ test('S2 칸 손잡이 놓은 뒤 = 패널 높이 칸 따라옴', async ({ page 
   const r = await rd();
   console.log('[S2 실측]', JSON.stringify(r));
   expect(+r.h < 100, `[전제] 칸 높이 줄어듦 ${r.h}`).toBe(true);
-  await expect.poll(async () => { const q = await rd(); return [q.hn, q.hs, q.wn]; }, '★놓은 뒤 패널 높이·폭 칸 = 칸 값').toEqual([r.h, r.h, r.w]);
+  await expect.poll(async () => { const q = await rd(); return [q.hn, q.hs, q.wn]; }, '★놓은 뒤 패널 높이·폭 칸 = 칸 값(표준 Layout C3 119df7e4c 뒤 슬라이더 없음 = null)').toEqual([r.h, null, r.w]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -1398,7 +1398,7 @@ test('S6 높이 손잡이 놓은 뒤 = 슬라이드 패널 «높이» 칸 따라
   const r = await rd();
   console.log('[S6 실측]', JSON.stringify(r));
   expect(r.h, '[전제] 높이 420').toBe('420');
-  await expect.poll(async () => { const q = await rd(); return [q.num, q.sl]; }, '★놓은 뒤 패널 높이 칸·슬라이더 = 420').toEqual(['420', '420']);
+  await expect.poll(async () => { const q = await rd(); return [q.num, q.sl]; }, '★놓은 뒤 패널 높이 칸 = 420(표준 Layout C3 119df7e4c 뒤 슬라이더 없음 = null)').toEqual(['420', null]);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate((id) => window.readSlideState(document.getElementById(id)).layout.h, id), '⌘Z 한 번 = 360').toBe(360);
   expect(errs, errs.join(' | ')).toEqual([]);
