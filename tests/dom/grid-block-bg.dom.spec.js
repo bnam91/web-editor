@@ -279,7 +279,7 @@ async function clickEl(page, sel) {
   expect(p, `패널에 ${sel} 가 있다`).not.toBeNull();
   await page.mouse.click(p[0], p[1]); await page.waitForTimeout(300);
 }
-const rowsShown = (page) => page.evaluate(() => ['grd-bbg-color', 'grd-bbg-img-btn', 'grd-bbg-op-slider', 'grd-bbg-pady-slider', 'grd-bbg-padx-slider'].filter(id => document.getElementById(id)));
+const rowsShown = (page) => page.evaluate(() => ['grd-bbg-color', 'grd-bbg-img-btn', 'grd-bbg-opacity', 'grd-bbg-pady-slider', 'grd-bbg-padx-slider'].filter(id => document.getElementById(id)));   // ★기대 바뀜(qa1642 ㉓ · 현빈 261126 — 투명도 = 표준 Appearance 칸 grd-bbg-opacity · 옛 슬라이더 걷음)
 
 test('B1 ★토글(진짜 마우스) — 끄면 제목 한 줄뿐 · 켜면 줄이 «생긴다» · 다시 끄면 사라지고 블럭 바이트가 처음과 같다 · 라벨 「배경 여백」 안 잘림', async ({ page }) => {
   const errs = await setup(page);
@@ -297,7 +297,7 @@ test('B1 ★토글(진짜 마우스) — 끄면 제목 한 줄뿐 · 켜면 줄�
   expect(await rowsShown(page)).toEqual([]);
   await clickEl(page, '#grd-bbg-section .ui-check');
   expect(await page.evaluate(() => document.getElementById('gG').dataset.blockBgOn)).toBe('1');
-  expect(await rowsShown(page), '켜면 줄들이 생긴다').toEqual(['grd-bbg-color', 'grd-bbg-img-btn', 'grd-bbg-op-slider', 'grd-bbg-pady-slider', 'grd-bbg-padx-slider']);
+  expect(await rowsShown(page), '켜면 줄들이 생긴다').toEqual(['grd-bbg-color', 'grd-bbg-img-btn', 'grd-bbg-opacity', 'grd-bbg-pady-slider', 'grd-bbg-padx-slider']);
   expect(await page.evaluate(() => !!document.querySelector('#gG > .grd-bg'))).toBe(true);
   const lbl = await page.evaluate(() => { const l = [...document.querySelectorAll('#grd-bbg-section .prop-label')].find(e => e.textContent.trim() === '배경 여백'); return l && { sw: l.scrollWidth, cw: l.clientWidth }; });
   expect(lbl, '라벨 「배경 여백」').not.toBeNull();

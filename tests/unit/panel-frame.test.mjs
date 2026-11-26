@@ -75,7 +75,7 @@ function orderedAsExpected(F) {
 test('F1 정렬 — SECTION_ORDER 순 · special 은 선언순', () => {
   const r = orderedAsExpected(loadFrame());
   assert.deepEqual(r.secs, ['kind', 'size', 'fill', 'template', 'special', 'special']);   // ★기대 바뀜(지디 261123 ⑶ⓑ · 정본 v1 꼬리 Templates → Export → [Special])
-  assert.deepEqual(r.titles, ['Layout', 'Fill', 'Template', 'First', 'Second']);   // ★기대 바뀜(Q2 Type 머리 없음 · Q1 Size → «Layout» 머리)
+  assert.deepEqual(r.titles, ['Layout', 'Fill', 'Templates', 'First', 'Second']);   // ★기대 바뀜(Q2 Type 머리 없음 · Q1 Size → «Layout» 머리)
   assert.match(r.html, /id="psec-special-0"[\s\S]*First[\s\S]*id="psec-special-1"[\s\S]*Second/, '★special id 가 선언순으로 안 붙는다');
 });
 
@@ -90,6 +90,12 @@ test('F1b 순서 예외 — panel 이름이 SECTION_ORDER_EXCEPT 에 있으면 �
   assert.equal(F.SECTION_ORDER_EXCEPT.section.first, undefined, '★섹션 «Fill 맨 앞» 예외가 되살아났다(현빈 261123 걷음)');
   assert.match(mk('section'), /data-order="section"/);
   for (const p of ['', 'nope']) { assert.deepEqual(secsOf(mk(p)), ['kind', 'size', 'layout', 'fill'], `★예외 없는 패널(${p || '없음'})이 전역 순서가 아니다`); assert.doesNotMatch(mk(p), /data-order/); }
+  /* ★기대 바뀜(현빈 16:42 ⑧ · 탑 261126 공용 물음 답) — 페이지 = Export 가 Layout Guide(special) 아래 · 다른 순서 그대로 */
+  const pg = [...F.sectionOrderFor('page')];
+  assert.equal(pg.indexOf('special') + 1, pg.indexOf('export'), '★페이지 Export 가 Layout Guide 바로 아래가 아니다');
+  assert.deepEqual(pg.filter((k) => k !== 'special'), [...F.SECTION_ORDER].filter((k) => k !== 'special'), '★페이지 예외가 special 말고 다른 절 순서까지 바꿨다');
+  const pgHtml = F.buildPanelHTML({ panel: 'page', sections: [F.sec('export', 'e'), F.sec('special', 'g', { title: 'Layout Guide' })] });
+  assert.deepEqual(secsOf(pgHtml), ['special', 'export']);
 });
 
 test('F2 중복 — 같은 key 두 번 · 같은 special 제목 두 번 → throw', () => {
@@ -218,7 +224,7 @@ test('F8 정본 표 — ORDER 와 TITLE 이 special 외 1:1 · 모든 제목이 
   /* ★현빈 확정 라벨(2026-11-13 Q1 정정 · 지디 확정값) — 바꾸려면 현빈 결정이 먼저다 */
   assert.deepEqual({ ...F.SECTION_TITLE }, { kind: 'Type', content: 'Content', position: 'Position', size: 'Size', layout: 'Layout',
     padding: 'Padding', appearance: 'Appearance', typography: 'Typography', fill: 'Fill', stroke: 'Stroke', effects: 'Effects',
-    selection: 'Selection Colors', export: 'Export', template: 'Template' });   // ★selection 더함 — 현빈 261123 섹션 보강(근거 8910 v117a 상태 70 · 지디 261123 이름 판정)
+    selection: 'Selection Colors', export: 'Export', template: 'Templates' });   // ★selection 더함 — 현빈 261123 섹션 보강(근거 8910 v117a 상태 70 · 지디 261123 이름 판정)
   assert.equal(new Set(Object.values(F.SECTION_TITLE)).size, 14, '★제목이 겹친다');
 });
 

@@ -191,6 +191,8 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-icon-input > .prop-unit { flex-shrink: 0; color: var(--ui-text-dim); font-size: var(--ui-fs-base); margin-right: var(--ui-space-1_5); }
 .prop-icon-input:has(> input:disabled) { opacity: var(--ui-disabled-opacity); cursor: not-allowed; }   /* 꺼진 칸(텍스트 높이 auto) */
 .prop-icon-input:has(> input:disabled):hover { border-color: transparent; }
+.prop-icon-input:has(> input[aria-readonly="true"]) { opacity: var(--ui-disabled-opacity); cursor: help; }   /* 읽기 전용 칸(섹션 너비 = 페이지 폭 · 16:42 ⑫) — 회색 · 누르면 까닭(prop-section) */
+.prop-icon-input:has(> input[aria-readonly="true"]):hover { border-color: transparent; }
 .prop-icon-input > input:disabled { cursor: not-allowed; }
 .prop-value-text { font-size: var(--ui-fs-base); color: var(--ui-text-sub); }
 .prop-count-btn { background:var(--ui-bg-input); border:1px solid var(--ui-border-mid); color:var(--ui-text-sub); width:20px; height:20px; border-radius:4px; cursor:pointer; font-size:var(--ui-fs-14); line-height:1; display:flex; align-items:center; justify-content:center; }
@@ -872,6 +874,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
    ⇒ 직접입력 칸을 «다른 줄의 숫자칸과 같은 세로줄»(행 오른쪽 끝)로 민다. 프리셋과 사이가 벌어져
      [6][12] 는 한 덩어리, 입력칸은 「내가 치는 값」으로 갈린다. 새 색·새 클래스 0건 — 자리만 옮긴다. */
 .prop-row > .prop-type-group + .prop-number { margin-left: auto; }
+#page-grid-opts > .prop-type-group + .prop-number { margin-left: 0; }   /* 현빈 QA 1642 ⑦ «6·12·12 간격 다름» — 칼럼·거터 두 묶음이 한 줄이라 끝 칼럼 밀기를 끈다(사이 간격 = 줄 gap 하나 · 남는 폭은 줄 끝) */
 .prop-btn-sm {
   height: 24px; padding: 0 8px;
   background: var(--ui-bg-app); border: 1px solid var(--ui-border-strong);
@@ -1403,6 +1406,11 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .ui-stroke2 .ui-s2-cell, .ui-appearance .ui-s2-cell, .ui-layout .ui-s2-cell { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--ui-space-0_5); }
 .ui-stroke2 .ui-s2-cell > span, .ui-appearance .ui-s2-cell > span, .ui-layout .ui-s2-cell > span { font-size: var(--ui-fs-10); color: var(--ui-text-dim); }
 .ui-stroke2 .ui-s2-cell > *, .ui-appearance .ui-s2-cell > *, .ui-layout .ui-s2-cell > * { flex: 0 0 auto; }
+/* 0.9.13 현빈QA ⑲ — Appearance 칸 = 라벨 + 값 한 줄(FigCraft effects.rs:280 number_field Lead::Text «Opacity» 꼴) · Stroke·Layout 은 그대로(두 줄) */
+.ui-appearance .ui-s2-main { flex-wrap: wrap; row-gap: var(--ui-space-1); }
+.ui-appearance .ui-s2-cell { flex-direction: row; align-items: center; gap: var(--ui-space-1); flex: 1 1 calc(100% - var(--ui-opt-col-w) - var(--ui-space-2)); }   /* 칸마다 제 줄(«Opacity [  ]» / «Corner radius [  ] ⧉») — 반 폭 둘이면 Corner radius 칸이 좁아 잘림(수지 실측 폭 < 40) · 끝 단추 자리는 남김 */
+.ui-appearance .ui-s2-cell > span { white-space: nowrap; }
+.ui-appearance .ui-s2-cell > .prop-icon-input { flex: 1 1 auto; min-width: 0; }
 .ui-stroke2 .ui-s2-cell > select, .ui-stroke2 .ui-s2-cell > .prop-icon-input, .ui-appearance .ui-s2-cell > .prop-icon-input, .ui-layout .ui-s2-cell > .prop-icon-input { width: 100%; min-width: 0; height: var(--ui-input-h); box-sizing: border-box; }
 .ui-stroke2 .ui-s2-main > .prop-chain-btn, .ui-appearance .ui-s2-main > .prop-chain-btn, .ui-layout .ui-s2-main > .prop-chain-btn { flex: 0 0 auto; }
 /* 표준 Appearance(js/props/_appearance-section.js · A1) — 줄 꼴은 Stroke 표준 줄을 같이 씀 · 라벨 끌기 손잡이 · 보류 표식(7-2 눈 · 7-3 모서리 따로) */
@@ -1446,3 +1454,8 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .ui-stroke2 > :last-child > :last-child, .ui-fill > :last-child > :last-child { margin-bottom: 0; }   /* + Fill 부품(몸 › .ui-fill › 겹 › 줄 = 세 겹째 · train/0913-d 머지 panel-frame-states S6 실측 22 → 16) */
 .ui-fill .prop-color-swatch.ui-fill-mixed { background: repeating-linear-gradient(45deg, var(--ui-border-mid) 0 var(--ui-space-0_5), transparent var(--ui-space-0_5) var(--ui-space-1_5)) !important; }   /* F6-3 여러 고름 색 섞임 = 빗금 견본(옛 인라인 색은 --mixed-was 로 비킴) */
 .ui-fill .prop-color-field[aria-disabled="true"] { opacity: var(--ui-disabled-opacity); pointer-events: none; }   /* F6-3 그라데이션·이미지 섞임 = 색 칸 막힘 */
+/* 현빈 QA 1642 ㉑ 슬라이드 모드(js/props/_layout-section.js) — 켰을 때만 DOM 에 선다 · 두 칸 줄 밑 슬라이더 줄은 칸 자리 그대로 · 옛 한 줄은 걷은 슬라이더 자리(prop-row-fill)에 */
+.ui-layout .ui-s2-main:has(> .ui-s2-cell > .ui-lay-slider) { padding-bottom: calc(var(--ui-space-1_5) * 2 + var(--ui-space-0_5)); }   /* 슬라이드 모드 — 칸 밑 슬라이더 자리(줄 맞춤은 숫자칸 그대로 · 끝 슬롯 안 내려감) */
+.ui-layout .ui-s2-cell:has(> .ui-lay-slider) { position: relative; }
+.ui-layout .ui-s2-cell > .ui-lay-slider { position: absolute; left: 0; right: 0; top: calc(100% + var(--ui-space-1_5)); width: 100%; margin: 0; }
+.prop-row > .ui-lay-slider { flex: 1; min-width: 0; }

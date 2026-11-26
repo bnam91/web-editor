@@ -196,3 +196,75 @@ export function wireLayoutSection({ w, h, chain = null, commit } = {}) {
   });
   return { refresh };
 }
+
+/* ══ 슬라이드 모드(현빈 QA 1642 ㉑ · 17:13 «예» — «L-4 ‹옛 슬라이더 걷음› ↔ 16:42 ①②⑨ ‹슬라이더 다시› → 엔드슬롯 토글로 둘 다») ══
+ * 꼴 = Layout 묶음 머리 엔드슬롯 단추 하나(텍스트 Position 슬라이드 모드 _position-section 꼴 · 같은 아이콘) · 기본 = 숫자칸만(L-4 그대로)
+ *   켜면 Layout 묶음 안 «쓸 수 있는» 숫자칸(W·H·패딩·간격·슬롯 숫자 · 옛 줄 숫자칸)마다 슬라이더 — 막힌 칸(disabled·readonly·범위 없음)·이미 슬라이더 있는 줄은 뺌
+ *   슬라이더 = 그 숫자칸을 움직인다: input → 칸 값 + 칸 input · change → 칸 change(값·이력 길 = 칸 배선 그대로 = ⌘Z 한 칸)
+ *   기억 = 패널 설정 하나(LAY_SLIDE_KEY · 문서 저장 0 · 회전 키와 따로)
+ * ★패널 HTML 은 안 바꾼다(머리 단추·슬라이더 = 패널이 그려진 «뒤» DOM 에 단다) ⇒ 꺼진 판 바이트 무변(L1b 골든·텍스트 골든 그대로) · 패널마다 배선 0.
+ *   단는 때 = #panel-right 아래가 바뀔 때(MutationObserver 한 개 · 마이크로태스크로 모음 · 이미 단 것은 건너뜀 = 멱등). */
+export const LAY_SLIDE_KEY = 'goditor.laySlideMode';
+const LAY_SLIDE_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M1.5 6h9"/><circle cx="7.5" cy="6" r="1.8" fill="currentColor"/></svg>';
+export function laySlideOn() { try { return localStorage.getItem(LAY_SLIDE_KEY) === '1'; } catch (_) { return false; } }
+function _setLaySlide(on) { try { if (on) localStorage.setItem(LAY_SLIDE_KEY, '1'); else localStorage.removeItem(LAY_SLIDE_KEY); } catch (_) {} }
+
+/* 슬라이더를 달 숫자칸 — Layout 묶음(.prop-sec-group) 안 · 쓸 수 있고 범위가 있는 칸만 */
+const _slideTargets = (group) => [...group.querySelectorAll('input[type="number"]')].filter((n) => n.id && !n.disabled && !n.readOnly && n.style.visibility !== 'hidden'
+  && Number.isFinite(parseFloat(n.min)) && Number.isFinite(parseFloat(n.max)) && !n.closest('.prop-row')?.querySelector('input[type="range"]:not([data-lay-for])'));
+
+function _addSlider(n) {
+  if (document.querySelector(`input[type="range"][data-lay-for="${n.id}"]`)) return;
+  const s = document.createElement('input');
+  s.type = 'range'; s.className = 'prop-slider ui-lay-slider'; s.dataset.layFor = n.id;
+  s.min = n.min; s.max = n.max; s.step = n.step || '1'; s.value = n.value || n.min;   // 빈 칸(Mixed 등) = 슬라이더만 맨 앞 — 칸 값은 안 건드린다
+  s.setAttribute('aria-label', `${n.getAttribute('aria-label') || n.id}(슬라이더)`);
+  const drive = (type) => { n.value = s.value; n.dispatchEvent(new Event(type, { bubbles: true })); };
+  s.addEventListener('input', () => drive('input'));
+  s.addEventListener('change', () => drive('change'));
+  const follow = () => { if (n.value) s.value = n.value; };
+  n.addEventListener('input', follow); n.addEventListener('change', follow);
+  /* 자리: 표준 두 칸 줄 = 그 칸(.ui-s2-cell) 안 숫자칸 바로 밑 같은 폭(탑 시안 32 ① · 따로 줄 없음 = 빈 엔드슬롯 네모 없음 · Hug 칸은 비움) · 옛 한 줄 = 걷은 슬라이더 자리(prop-row-fill) · 슬롯 숫자 줄 = 라벨과 칸 사이 */
+  const cell = n.closest('.ui-s2-main > .ui-s2-cell');
+  if (cell) { cell.append(s); return; }
+  const row = n.closest('.prop-row');
+  const fill = row && [...row.children].find((c) => c.classList.contains('prop-row-fill'));
+  if (fill) { fill.hidden = true; fill.after(s); return; }
+  (n.closest('.prop-icon-input') || n).before(s);
+}
+
+function _removeSliders(root) {
+  root.querySelectorAll('input[type="range"][data-lay-for]').forEach((s) => s.remove());
+  root.querySelectorAll('.prop-row-fill[hidden]').forEach((f) => { f.hidden = false; });
+}
+
+function _installLaySlide(panel) {
+  const on = laySlideOn();
+  for (const g of panel.querySelectorAll('.prop-sec-group')) {
+    const head = g.querySelector(':scope > .prop-sec-head');
+    if (head && !head.querySelector('.ui-lay-slide')) {
+      head.insertAdjacentHTML('beforeend', `<button type="button" class="prop-chain-btn ui-lay-slide${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" title="슬라이드 모드 — 크기·패딩·간격을 슬라이더로(다시 누르면 숫자 칸)" aria-label="슬라이드 모드">${LAY_SLIDE_ICON}</button>`);
+    }
+    if (on) _slideTargets(g).forEach(_addSlider);
+  }
+}
+
+if (typeof document !== 'undefined') {
+  const boot = () => {
+    const panel = document.getElementById('panel-right');
+    if (!panel) return;
+    let queued = false;
+    new MutationObserver(() => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; _installLaySlide(panel); }); })
+      .observe(panel, { childList: true, subtree: true });
+    panel.addEventListener('click', (e) => {
+      const b = e.target.closest('.ui-lay-slide');
+      if (!b) return;
+      e.preventDefault();
+      const on = !laySlideOn(); _setLaySlide(on);
+      panel.querySelectorAll('.ui-lay-slide').forEach((x) => { x.setAttribute('aria-pressed', String(on)); x.classList.toggle('active', on); });
+      if (on) _installLaySlide(panel); else _removeSliders(panel);
+    });
+    _installLaySlide(panel);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
+}

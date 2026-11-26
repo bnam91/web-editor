@@ -2263,6 +2263,7 @@ function _copyGridImgLineAsAsset() {
 let _keyCopyAt = 0, _keyPasteAt = 0, _keyCutAt = 0;
 function _appCopy() {
   if (window.grdCopyRange?.()) return;   // ★t3-04 U2b — 칸 범위가 있을 때만 참(prop-grid.js)
+  if (window.cmpCopyRange?.()) return;   // 0.9.14 비교 M2 — 고른 비교 칸이 있을 때만 참(comparison-block.js · TSV)
   if (_copyGridImgLineAsAsset()) return;   // ★t13A-01 — 그림 줄 하나 = 에셋 클립 + 줄 클립
   if (window.grdCopySelectedLines?.()) return;
   copySelected();
@@ -2540,6 +2541,7 @@ function pasteClipboard() {
       // 지워서 exitOverlay의 기존 폴백(섹션 맨 앞)을 타게 한다. (t13D-06 — 프레임에 붙였으면 그 프레임 맨 앞)
       delete el.dataset.overlayReturnParent;
       delete el.dataset.overlayReturnAfter;
+      delete el.dataset.overlayReturnRow; delete el.dataset.overlayReturnSeq;   // 225행 — 원본의 행 껍데기도 물려받지 않는다
       if (box !== sec && box.id) { el.dataset.overlayReturnParent = box.id; el.dataset.overlayReturnAfter = ''; }
       deselectAll();
       // 선택 대상 = 안쪽 콘텐츠 블록(텍스트/도형) 또는 자기 자신(에셋). 이름 목록이 아니라
@@ -2892,9 +2894,12 @@ document.addEventListener('keydown', e => {
     } else if (document.querySelector('.table-block .tb-table td.cell-selected')) {
       /* #5-b 테이블 바디셀 병합 (table-cell-select.js) */
       window.mergeSelectedCells?.();
-    } else if (window.grdMergeAction?.(document.querySelector('#canvas .grid-block.selected'))) {
-      /* ★t2-04 그리드 셀 병합/해제 — 범위 2칸+ = 병합 · 합친 칸 = 해제(메뉴와 같은 문). 섹션보다 앞(좁은 대상이 먼저). */
-      window.grdMergeToggle?.(document.querySelector('#canvas .grid-block.selected'));
+    } else if (document.querySelector('#canvas .grid-block.selected') && !document.querySelector('#canvas .section-block.multi-selected')) {
+      /* ★t2-04 그리드 셀 병합/해제 — 범위 2칸+ = 병합 · 합친 칸 = 해제(메뉴와 같은 문). 섹션보다 앞(좁은 대상이 먼저).
+         ★278행 — 그리드 맥락이면 할 게 없어도 여기서 끝낸다(섹션 합치기로 새지 않게 · 조용한 무동작 대신 이유). */
+      const g = document.querySelector('#canvas .grid-block.selected');
+      if (window.grdMergeAction?.(g)) window.grdMergeToggle?.(g);
+      else window.showToast?.('합칠 칸 범위가 없어요 — 칸을 끌어 두 칸 이상 골라 주세요');
     } else if (_sectionOnlySelection()) {
       /* 섹션 합치기 (section-merge.js) — 「바로 위 섹션과 하나로」 */
       window.mergeSelectedSectionUp?.();
@@ -3413,10 +3418,14 @@ document.addEventListener('keydown', e => {
             m.dataset.offsetY = String(ny);
           });
           const _m0 = _movers[0];
-          const _xNum = document.getElementById('txt-x-number') || document.getElementById('lg-x-number');
-          const _yNum = document.getElementById('txt-y-number') || document.getElementById('lg-y-number');
-          if (_xNum) _xNum.value = Math.round(parseFloat(_m0.style.left) || 0);
-          if (_yNum) _yNum.value = Math.round(parseFloat(_m0.style.top)  || 0);
+          /* 192 ⑤(미카사 9판) — 떠 있는 것은 패널 X/Y 를 공용 한 길로(도형·에셋·아이콘·벡터·프레임·표… · 옛 판은 txt-/lg- 칸만 고쳐 다시 골라야 바뀜) */
+          if (window.OverlayFloat?.isFloat?.(_m0)) window.OverlayFloat.syncPanelXY(_m0);
+          else {
+            const _xNum = document.getElementById('txt-x-number') || document.getElementById('lg-x-number');
+            const _yNum = document.getElementById('txt-y-number') || document.getElementById('lg-y-number');
+            if (_xNum) _xNum.value = Math.round(parseFloat(_m0.style.left) || 0);
+            if (_yNum) _yNum.value = Math.round(parseFloat(_m0.style.top)  || 0);
+          }
           window.scheduleAutoSave?.();
         }
         if (!_gapFall) return;
@@ -5596,7 +5605,10 @@ window.applyZoom = applyZoom;
 window.getPanOffset = () => ({ x: panOffsetX, y: panOffsetY });
 window.setPanOffset = (x, y) => { panOffsetX = x; panOffsetY = y; _applyScalerTransform(); scheduleNotchUpdate(); };
 window.toggleAllSections = toggleAllSections;
-window.switchToTab = switchToTab;
+{ const early = window.switchToTab?.pending;   // 240 — index.html 의 부트 전 자리표시가 기억한 누름
+  window.switchToTab = switchToTab;
+  // 모듈이 다 돈 뒤(inspector.js 가 뒤에 실릴 수 있다 — prop-section 이 editor.js 를 먼저 끌어온다)
+  if (early) document.addEventListener('DOMContentLoaded', () => switchToTab(early), { once: true }); }
 window.initFileTabToggle = initFileTabToggle;
 window.rgbToHex = rgbToHex;
 window.bindSectionDelete  = bindSectionDelete;
