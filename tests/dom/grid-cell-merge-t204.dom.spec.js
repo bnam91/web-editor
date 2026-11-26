@@ -513,3 +513,39 @@ test('M12 그리드 맥락 · 칸 범위 없음 ⌘M = 섹션 합치기 안 함(
   }
   expect(errs).toEqual([]);
 });
+
+/* ★278행 후속(미카사 Q-278 손 순서 · 지디 ⓐ 261126) — 칸 1·1 두 번(고르기 → 드릴) → 칸 1·2 ⇧클릭 → ⌘M.
+ *   옛 판: ⇧클릭이 블럭 넣고빼기(toggleBlockSelect)로 가 그리드가 풀리고 섹션만 남아 ⌘M = 섹션 합치기(13→12).
+ *   기대(구글 시트 «⇧클릭 = 앵커에서 그 칸까지 범위 넓히기»): 범위 A1:B1 · 섹션 고름 그대로 · ⌘M = 칸 병합 · 섹션 수 그대로 · ⌘Z 한 번 = 병합 전. */
+test('M13 드릴한 칸에서 ⇧클릭 = 칸 범위 넓히기(섹션 고름 아님) → ⌘M 칸 병합 · 섹션 수 그대로 · ⌘Z 한 번', async ({ page }) => {
+  const errs = await setup(page);
+  await page.evaluate(() => document.getElementById('gH').scrollIntoView({ block: 'center' }));
+  const hCell = (r, c) => `#gH > .grd-inner > .grd-cell[data-r="${r}"][data-c="${c}"]`;
+  const hLine = `#gH [data-r="0"][data-c="0"][data-line="0"]`;
+  const before = await model(page, 'gH');
+  const nSec = () => page.evaluate(() => document.querySelectorAll('#canvas > .section-block').length);
+  const sel = () => page.evaluate(() => [...document.querySelectorAll('#canvas .selected')].map(e => e.id || e.className.split(' ')[0]).join(','));
+  const n0 = await nSec();
+  const l = await waitStableRect(page, hLine);
+  await clickAt(page, l.cx, l.cy, { sel: 'div#gH' }, { label: '칸 1·1 — 그리드 고르기' });
+  await page.waitForFunction(() => document.getElementById('gH').classList.contains('selected'));
+  await clickAt(page, l.cx, l.cy, { sel: hLine }, { label: '칸 1·1 — 드릴' });
+  await page.waitForFunction(() => !!window.grdGetActiveLine(document.getElementById('gH')));
+  const b = await waitStableRect(page, hCell(0, 1));
+  await page.keyboard.down('Shift'); await page.mouse.click(b.cx, b.cy); await page.keyboard.up('Shift');
+  const after = { sel: await sel(), rng: await page.evaluate(() => window.grdGetRange(document.getElementById('gH'))), multi: await page.evaluate(() => document.querySelectorAll('#canvas .section-block.multi-selected').length) };
+  console.log('[실측] M13 ⇧클릭 뒤 ' + JSON.stringify(after));
+  await page.keyboard.press('Meta+m');
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const merged = { sec: await nSec(), merges: (await model(page, 'gH')).merges };
+  console.log('[실측] M13 ⌘M 뒤 ' + JSON.stringify(merged));
+  expect(merged.sec, '★섹션 합치기로 새지 않는다').toBe(n0);
+  expect(after.sel, '★⇧클릭 뒤에도 그리드가 골라져 있다(섹션만 남지 않음)').toBe('sH,gH');
+  expect(after.multi, '섹션 여럿 고름 0').toBe(0);
+  expect(after.rng, '★범위 = 드릴한 칸(앵커) ~ ⇧클릭 칸').toEqual({ r0: 0, c0: 0, r1: 0, c1: 1 });
+  expect(merged.merges, '★⌘M = 그 범위 칸 병합').toBe('[{"r":0,"c":0,"rs":1,"cs":2}]');
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => (await model(page, 'gH')).raw, '⌘Z 한 번 = 병합 전 바이트').toBe(before.raw);
+  expect(await nSec()).toBe(n0);
+  expect(errs).toEqual([]);
+});
