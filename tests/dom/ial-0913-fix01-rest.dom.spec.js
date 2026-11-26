@@ -107,3 +107,53 @@ for (const kind of ['shape', 'text']) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* X4 (③ · 미카사 9판 실앱 «레이어로 Group 1 고른 뒤 캔버스 끌기 = 누르는 순간 안쪽 도형 프레임이 골라져 그것만 위로 감 · 프레임 Clip 에 잘려 안 보임 → 프레임 밖으로 못 뺌»)
+ * FigCraft 판정(crates/doc/src/geometry.rs:310-316 select_target «groups select as a whole; when something is already selected, its siblings … resolve relative to that context»):
+ *   고른 그룹 G(프레임 F 자식) 위를 누름 = 문맥 G 의 부모 F 가 사슬에 있으니 F 의 자식 = G 가 잡힘 → G 째 끌림. 프레임 밖에서 놓으면 섹션 자식(4c38ab316 ⓐ).
+ * ⚠ 안 고른 채 첫 누름 = 섹션(최상위 프레임)의 직속 자식 F 가 잡힘(같은 줄 «top-level frames … select their direct child») = 지금 동작 그대로(고칠 것 아님). */
+test('X4 (③) 프레임 안 떠 있는 그룹을 고른 뒤 눌러 프레임 밖으로 끎 → 그룹째 · 섹션 자식 · IAL 유지 · 안 도형 그룹 안 그대로', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const sec = await window.addSection(); sec.id = 'sG'; window.applyZoom?.(100);
+    const OF = window.OverlayFloat;
+    const addShape = (id) => { window.deselectAll(); window.selectSection(sec); const before = new Set(sec.querySelectorAll('.shape-block')); window.addShapeBlock('rectangle'); const b = [...sec.querySelectorAll('.shape-block')].find((x) => !before.has(x)); b.id = id; return b; };
+    const b = addShape('rB'), d = addShape('rD');
+    [b, d].forEach((x) => OF.enterFloat(OF.posElOf(x)));
+    const pb = OF.posElOf(b), pd = OF.posElOf(d);
+    pb.style.left = '60px'; pb.style.top = '40px'; pb.dataset.offsetX = 60; pb.dataset.offsetY = 40;
+    pd.style.left = '200px'; pd.style.top = '40px'; pd.dataset.offsetX = 200; pd.dataset.offsetY = 40;
+    window.deselectAll(); [b, d].forEach((x) => x.classList.add('selected')); window.groupSelectedBlocks();
+    const g = b.closest('[data-group="true"]'); g.id = 'gG';
+    window.deselectAll(); window.selectSection(sec); window.addFrameBlock();
+    const f = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].find((x) => !x.dataset.group && !x.closest('[data-group]')); f.id = 'fF';
+    f.style.width = '600px'; f.style.height = '400px';
+    window.deselectAll(); window.clearHistory?.();
+  });
+  await waitZoomSettled(page, 100);
+  /* 그룹을 F 안으로(캔버스 끌기 = I5 길) */
+  const a0 = await mid(page, 'rD'), f0 = await mid(page, 'fF');
+  await page.mouse.click(a0[0], a0[1]); await raf(page);
+  await drag(page, a0, f0);
+  const pre = await page.evaluate(() => { const g = document.getElementById('gG'); return { parent: g.parentElement.id, overlay: g.dataset.overlayBlock ?? null, clip: getComputedStyle(document.getElementById('fF')).overflow }; });
+  expect([pre.parent, pre.overlay], `[전제] 그룹 = F 자식 · 떠 있음 ${JSON.stringify(pre)}`).toEqual(['fF', 'true']);
+  /* 레이어 줄 누름으로 그룹 고름(미카사 손짓) */
+  await page.evaluate(() => { window.deselectAll(); window.buildLayerPanel(); const g = document.getElementById('gG'); const row = [...document.querySelectorAll('#layer-panel-body *')].find((i) => i._dragTarget === g && i.matches('.layer-row-header, .layer-item')) || [...document.querySelectorAll('#layer-panel-body *')].find((i) => i._dragTarget === g)?.querySelector('.layer-row-header'); row.click(); });
+  await raf(page);
+  const sel0 = await page.evaluate(() => [...document.querySelectorAll('#sG .selected')].map((x) => x.id || x.className.split(' ')[0]));
+  expect(sel0, '[전제] 고른 것 = 그룹').toContain('gG');
+  /* 고른 그룹 위(안 도형 B 자리)를 눌러 F 아래 밖으로 끎 */
+  const g0 = await rectOf(page, 'gG'), p = await mid(page, 'rB'), fr = await rectOf(page, 'fF');
+  const to = [p[0], fr[1] + fr[3] + 80];
+  await page.mouse.move(p[0], p[1]); await page.mouse.down();
+  await page.mouse.move(p[0], (p[1] + to[1]) / 2, { steps: 8 }); await page.mouse.move(to[0], to[1], { steps: 8 });
+  await page.mouse.up(); await raf(page);
+  const got = await page.evaluate(() => { const g = document.getElementById('gG'); return { parent: g.parentElement.id, overlay: g.dataset.overlayBlock ?? null, kids: ['rB', 'rD'].every((id) => document.getElementById(id).closest('[data-group="true"]') === g) }; });
+  const g1 = await rectOf(page, 'gG');
+  console.log('[X4 실측]', JSON.stringify({ sel0, g0, g1, to, got }));
+  expect(got, '★그룹째 섹션 자식 · 떠 있음 · 안 도형 그대로').toEqual({ parent: 'sG', overlay: 'true', kids: true });
+  expect(g1[1] - g0[1] > 100, `★그룹이 아래로 옮겨짐 ${g0} → ${g1}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
