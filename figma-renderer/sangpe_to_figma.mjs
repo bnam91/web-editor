@@ -16,6 +16,7 @@ import path from 'path';
 import os from 'os';
 import { cssGradientToFigmaPaint } from './gradient-paint.mjs';
 import { applyTextRanges } from './text-ranges.mjs';
+import { applyFrameBgCrop } from './frame-bg-crop.mjs';   // 0.9.13 288
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -318,6 +319,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       let _imgNode = frame.id;
       if (_hasColor) { const _bi = run('create_frame', { x: 0, y: 0, width: fw, height: fh, name: `bgimg_${block.id || ''}`, parentId: frame.id, clipsContent: true }); if (_bi) { _imgNode = _bi.id; if (block.radius) run('set_corner_radius', { nodeId: _bi.id, radius: block.radius }); } }
       run('set_image_fill', { nodeId: _imgNode, imageSource: block.bgImg.split(',')[1], sourceType: 'base64', scaleMode: block.bgSize === 'contain' ? 'FIT' : 'FILL' }, { timeout: 25000 });
+      applyFrameBgCrop(_imgNode, block, fw, fh, run);   // 0.9.13 288 FIGMA-FRAME-BG-IMAGE-POS-01 — 배경이미지 편집 위치·크기 → CROP(frame-bg-crop.mjs · 편집 안 함 = 명령 0)
     }
     if (block.radius) run('set_corner_radius', { nodeId: frame.id, radius: block.radius });
     if (block.free) {
