@@ -113,3 +113,76 @@ test('W7 저장·다시 열기 뒤 되돌림 — 왕복 같음', async ({ page }
   expect(await roundTrip(page, s.id, true)).toEqual({ why: [], childGap: '40', kidIds: s.kidIds, wraps: 0, inRow: true, rowInSec: true });
   expect(s.errs).toEqual([]);
 });
+
+/* ── 2조각(지디 독립 리뷰 e0dd464aa · 대성 261127) ─────────────────────────────────────────────
+ *   W8 [거절] wrap data 만 바뀐 편집(레이어 이름 dataset.layerName · layer-panel-items.js:85) — 앞 판 잣대(cssText·배경)엔 안 걸려 이름·id 를 버렸다
+ *   W9 HTML 내보내기에 data-gf-* 0(wrap 의 data-gf-wrap·data-gf-wrap-css 포함 · export-html.js:179 는 호스트 안만 뗐다)
+ *   W10 앞 바꿔치기 중 던짐(rebindAll 주입) → ok:false · 옛 그리드 outerHTML 같음(자식 꼴 포함) · wrap 0
+ *   W11 되돌림 바꿔치기 중 던짐 → ok:false · wrap outerHTML 같음
+ *   W12 되돌림 때 wrap 안 drop-indicator 는 옛 그릇에 안 감(자식 2 그대로) */
+test('W8 [거절] wrap 레이어 이름만 바꿈 — 되돌리기 거절 · DOM 무변', async ({ page }) => {
+  const s = await scene(page, 40);
+  const r = await page.evaluate(({ id }) => {
+    const f = window.gfConvertGridToFrame(document.getElementById(id)); if (!f.ok) return { conv: f.why };
+    f.host.parentElement.dataset.layerName = '내 묶음';
+    const html = document.getElementById('canvas').innerHTML, b = window.gfConvertFrameToGrid(f.host);
+    return { ok: b.ok, why: (b.why || []).join(' '), same: document.getElementById('canvas').innerHTML === html };
+  }, { id: s.id });
+  expect(r.conv).toBeUndefined();
+  expect([r.ok, r.same]).toEqual([false, true]);
+  expect(r.why).toContain('감싼 프레임');
+  expect(s.errs).toEqual([]);
+});
+
+test('W9 HTML 내보내기 — data-gf-* 0(감싼 프레임 표식 포함)', async ({ page }) => {
+  const s = await scene(page, 40);
+  const html = await page.evaluate(async ({ id }) => {
+    window.gfConvertGridToFrame(document.getElementById(id));
+    const OB = window.Blob, oc = HTMLAnchorElement.prototype.click; let b = '';
+    HTMLAnchorElement.prototype.click = function () {};
+    window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); };
+    try { await window.exportHTMLFile(); } finally { window.Blob = OB; HTMLAnchorElement.prototype.click = oc; }
+    return b;
+  }, { id: s.id });
+  expect(html.length).toBeGreaterThan(1000);
+  expect(html.match(/data-gf-[a-z-]+/g) || []).toEqual([]);
+  expect(s.errs).toEqual([]);
+});
+
+test('W10 앞 바꿔치기 중 던짐 — ok:false · 옛 그리드 그대로(자식 꼴 포함) · wrap 0', async ({ page }) => {
+  const s = await scene(page, 40);
+  const r = await page.evaluate(({ id }) => {
+    const b = document.getElementById(id), html = b.outerHTML, orig = window.rebindAll;
+    window.rebindAll = () => { throw new Error('주입'); };
+    let x; try { x = window.gfConvertGridToFrame(b); } finally { window.rebindAll = orig; }
+    const now = document.getElementById(id);
+    return { ok: x.ok, same: !!now && now.outerHTML === html, wraps: document.querySelectorAll('#canvas [data-gf-wrap]').length };
+  }, { id: s.id });
+  expect(r).toEqual({ ok: false, same: true, wraps: 0 });
+  expect(s.errs).toEqual([]);
+});
+
+test('W11 되돌림 바꿔치기 중 던짐 — ok:false · 감싼 프레임 그대로', async ({ page }) => {
+  const s = await scene(page, 40);
+  const r = await page.evaluate(({ id }) => {
+    const f = window.gfConvertGridToFrame(document.getElementById(id)); if (!f.ok) return { conv: f.why };
+    const W = f.host.parentElement, html = W.outerHTML, orig = window.rebindAll;
+    window.rebindAll = () => { throw new Error('주입'); };
+    let y; try { y = window.gfConvertFrameToGrid(f.host); } finally { window.rebindAll = orig; }
+    return { ok: y.ok, same: W.isConnected && W.outerHTML === html, grids: document.querySelectorAll('#canvas .grid-block').length };
+  }, { id: s.id });
+  expect(r).toEqual({ ok: false, same: true, grids: 0 });
+  expect(s.errs).toEqual([]);
+});
+
+test('W12 되돌림 — wrap 안 drop-indicator 는 옛 그릇에 안 감', async ({ page }) => {
+  const s = await scene(page, 40);
+  const r = await page.evaluate(({ id }) => {
+    const f = window.gfConvertGridToFrame(document.getElementById(id)); if (!f.ok) return { conv: f.why };
+    const d = document.createElement('div'); d.className = 'drop-indicator'; f.host.parentElement.appendChild(d);
+    const b = window.gfConvertFrameToGrid(f.host); if (!b.ok) return { why: b.why };
+    return { kids: b.block.querySelectorAll(':scope > .grd-children > *').length, ind: b.block.querySelectorAll('.drop-indicator').length };
+  }, { id: s.id });
+  expect(r).toEqual({ kids: 2, ind: 0 });
+  expect(s.errs).toEqual([]);
+});
