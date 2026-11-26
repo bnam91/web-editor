@@ -5,6 +5,7 @@ import { propPanel, canvasEl, state } from '../globals.js';   /* ★canvasWrap �
 import { exportFormatOptionsHTML } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { renderPanel, sec } from './_panel-frame.js';
 import { checkHTML } from './_helpers.js';
+import { layoutPadSlotHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 슬롯 · C3)
 import { applyBubbleSenderAlign } from './prop-text-wireup-align.js';
 import { NOT_HIDDEN_VARIATION } from '../variation-visibility.js';   /* 숨긴 A/B 시안은 세지 않는다 — export-image.js exportableSections 와 같은 셈 */
 import { applyCanvasBackground } from '../canvas-contrast.js';   /* 캔버스 배경은 «이 문 하나»로만 칠한다(검사 B1) */
@@ -327,11 +328,7 @@ export function showPageProperties() {
 `,
     sections: [
       sec('layout', `
-      <div class="prop-row">
-        <span class="prop-label">섹션 간격</span>
-        <input type="range" class="prop-slider" id="section-gap-slider" min="0" max="200" step="1" value="${gap}">
-        <input type="number" class="prop-number" id="section-gap-number" min="0" max="200" value="${gap}">
-      </div>
+      ${layoutGapSlotHTML({ id: 'section-gap-number', value: gap, max: 200 })}   <!-- ★표준 Layout(현빈 261124 L-4/7 · C3) — 섹션 간격 · 옛 슬라이더 걷음 · id·범위 무변 -->
       <!-- 「Background」 안내 절은 제거했다(현빈 2026-09-05) — 캔버스 바탕색은 왼쪽 Design System 패널. -->
       <div style="opacity:var(--ui-disabled-opacity);pointer-events:none;" title="잘못 누르는 사고 방지로 일시 비활성 — 필요 시 prop-page.js에서 복구">
       <span class="prop-field-label">Bulk Align (비활성)</span>
@@ -357,24 +354,15 @@ export function showPageProperties() {
       </div>
       </div>`),
       sec('padding', `
-      <div class="prop-row">
-        <span class="prop-label">좌우패딩</span>
-        <input type="range" class="prop-slider" id="page-padx-slider" min="0" max="200" step="1" value="${padX}">
-        <input type="number" class="prop-number" id="page-padx-number" min="0" max="200" value="${padX}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">상하패딩</span>
-        <input type="range" class="prop-slider" id="page-pady-slider" min="0" max="200" step="1" value="${padY}">
-        <input type="number" class="prop-number" id="page-pady-number" min="0" max="200" value="${padY}">
-      </div>
+      ${layoutPadSlotHTML({ xId: 'page-padx-number', yId: 'page-pady-number', x: padX, y: padY, max: 200 })}   <!-- ★표준 Layout 패딩 슬롯(C3) — 옛 슬라이더 둘 걷음 · id·범위 무변 -->
       <div class="prop-row">
         ${checkHTML({ id: 'page-padx-asset', label: '에셋블록 제외', checked: padXExcludesAsset })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>
       <div class="prop-hint" style="font-size:11px;color:#888;">에셋 블록은 좌우 패딩 일괄 적용에서 제외됩니다.</div>
 `),
       sec('special', `
-      <!-- data-own=special:Grid: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
-      <div class="prop-row" data-own="special:Grid">
+      <!-- data-own=special:Layout Guide: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
+      <div class="prop-row" data-own="special:Layout Guide">
         ${checkHTML({ id: 'page-grid-on', label: '그리드 가이드' })}   <!-- 현빈 261123 «온/오프 = 체크»(옛 켬/끔 라디오 · 처음 값은 배선이 저장 값으로) -->
         <!-- ★색 피커 — 현빈 ②「그리드 가이드 켬 라디오 같은 로우에 컬러피커 넣어줘도 될것 같고」.
              ★폭 실측(2026-10-07): 가용 211px · 라벨 60 + gap 4 + 라디오쌍 자연폭 65 + gap 4 + 스와치 24 = 157
@@ -389,8 +377,8 @@ export function showPageProperties() {
            ⚠️어휘를 «섞지» 않는다: 이 절은 이미 체크박스를 쓴다. 옆에 라디오를 놓으면 한 절에 두 어휘가 된다.
              (줌 패널은 라디오가 강제된 자리지만 — zoom-block.test.js ⓑ-14 — 그건 prop-zoom.js 전용이고
               이 패널엔 그런 제약이 없다. 실제로 바로 위 줄이 체크박스다.) -->
-      <!-- data-own=special:Grid: 패딩 «보기 보조» 켬/끔·색 — 패딩 값(Padding)이 아니다(현빈 ② Grid 한 절) -->
-      <div class="prop-row" data-own="special:Grid">
+      <!-- data-own=special:Layout Guide: 패딩 «보기 보조» 켬/끔·색 — 패딩 값(Padding)이 아니다(현빈 ② Grid 한 절) -->
+      <div class="prop-row" data-own="special:Layout Guide">
         ${checkHTML({ id: 'page-pad-hint-on', label: '패딩 비주얼' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         <!-- ★색 피커 — 현빈 ②「혹은 … 패딩비쥬얼 로우에도 넣어도 될듯?」. 여유 64px(위와 같은 자로 실측).
              ★스와치는 «새 어휘»가 아니다 — 그 라디오가 켜는 ★그것의 색이라, 위 :어휘 주석과 부딪치지 않는다
@@ -417,7 +405,7 @@ export function showPageProperties() {
         <span class="prop-label prop-label--narrow">거터</span>
         <input type="number" class="prop-number" id="page-grid-gut" min="0" max="80" value="10" title="칼럼 사이 간격(px)">
       </div>
-`, { title: 'Grid' }),
+`, { title: 'Layout Guide' }),   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
       sec('export', `
       <span class="prop-field-label">참고 이미지</span>
       <div class="prop-type-group">
@@ -447,26 +435,7 @@ export function showPageProperties() {
   });
 
 
-  const gapSlider = document.getElementById('section-gap-slider');
-  const gapNumber = document.getElementById('section-gap-number');
-  gapSlider.addEventListener('mousedown', () => window.pushHistory?.());
-  gapSlider.addEventListener('input', () => {
-    state.pageSettings.gap = parseInt(gapSlider.value);
-    canvasEl.style.gap = state.pageSettings.gap + 'px';
-    gapNumber.value = state.pageSettings.gap;
-  });
-  gapSlider.addEventListener('change', () => window.pushHistory?.());   // 끝 표본(mousedown 은 시작 표본)
-  gapSlider.addEventListener('change', () => window.scheduleAutoSave?.());
-  gapNumber.addEventListener('input', () => {
-    const v = Math.min(200, Math.max(0, parseInt(gapNumber.value) || 0));
-    state.pageSettings.gap = v;
-    canvasEl.style.gap = v + 'px';
-    gapSlider.value = v;
-  });
-  gapNumber.addEventListener('change', () => {
-    window.pushHistory?.();
-    window.scheduleAutoSave?.();
-  });
+  wireLayoutSection({ w: { numberId: 'section-gap-number', max: 200, apply: (v) => { state.pageSettings.gap = v; canvasEl.style.gap = v + 'px'; } } });   // commit = pushHistory + autoSave(옛 숫자 칸 그대로)
 
   /* ── 그리드 가이드 (편집 보조) ────────────────────────────────────────
      ★★DOM 도 인라인 스타일도 «안» 건드린다 — 고디터는 캔버스 DOM 을 그대로 직렬화해 저장하므로
@@ -615,8 +584,6 @@ export function showPageProperties() {
     refreshGrid();
   }
 
-  const padxSlider = document.getElementById('page-padx-slider');
-  const padxNumber = document.getElementById('page-padx-number');
   const padxAsset  = document.getElementById('page-padx-asset');
 
   const applyPadX = (v) => {
@@ -625,18 +592,9 @@ export function showPageProperties() {
     window.__gdtRefreshGrid?.();   /* ★그리드는 «패딩 안쪽»에 그려진다 — 같이 다시 재야 한다 */
   };
 
-  padxSlider.addEventListener('mousedown', () => window.pushHistory?.());
-  padxSlider.addEventListener('input', () => { applyPadX(parseInt(padxSlider.value)); padxNumber.value = padxSlider.value; });
-  padxSlider.addEventListener('change', () => window.pushHistory?.());   // 끝 표본(mousedown 은 시작 표본)
-  padxSlider.addEventListener('change', () => window.scheduleAutoSave?.());
-  padxNumber.addEventListener('input', () => { const v = Math.min(200, Math.max(0, parseInt(padxNumber.value)||0)); applyPadX(v); padxSlider.value = v; });
-  padxNumber.addEventListener('change', () => {
-    window.pushHistory?.();
-    window.scheduleAutoSave?.();
-  });
+  wireLayoutSection({ w: { numberId: 'page-padx-number', max: 200, apply: applyPadX } });
 
   padxAsset.addEventListener('change', e => {
-    window.pushHistory?.();
     state.pageSettings.padXExcludesAsset = e.target.checked;
     document.querySelectorAll('.section-block').forEach(sec => {
       const inner = sec.querySelector('.section-inner');
@@ -645,6 +603,7 @@ export function showPageProperties() {
       const px = hasOverride ? parseInt(inner.dataset.paddingX) : state.pageSettings.padX;
       applyPadXToSection(inner, px || 0);
     });
+    window.pushHistory?.();   // push-after(0.9.14 94행) — tests/unit/prop-push-after PA-9
     window.scheduleAutoSave?.();
   });
 
@@ -652,23 +611,12 @@ export function showPageProperties() {
     state.pageSettings.padY = v;
     canvasEl.style.setProperty('--page-pady', v + 'px');
   };
-  const padySlider = document.getElementById('page-pady-slider');
-  const padyNumber = document.getElementById('page-pady-number');
-  padySlider.addEventListener('mousedown', () => window.pushHistory?.());
-  padySlider.addEventListener('input', () => { applyPadY(parseInt(padySlider.value)); padyNumber.value = padySlider.value; });
-  padySlider.addEventListener('change', () => window.pushHistory?.());   // 끝 표본(mousedown 은 시작 표본)
-  padySlider.addEventListener('change', () => window.scheduleAutoSave?.());
-  padyNumber.addEventListener('input', () => { const v = Math.min(200, Math.max(0, parseInt(padyNumber.value)||0)); applyPadY(v); padySlider.value = v; });
-  padyNumber.addEventListener('change', () => {
-    window.pushHistory?.();
-    window.scheduleAutoSave?.();
-  });
+  wireLayoutSection({ w: { numberId: 'page-pady-number', max: 200, apply: applyPadY } });
 
   ['left','center','right'].forEach(align => {
     const btn = document.getElementById(`page-align-${align}`);
     if (!btn) return;
     btn.addEventListener('click', () => {
-      window.pushHistory?.();
       document.querySelectorAll('.text-block').forEach(tb => {
         const parentFrame = tb.closest('.frame-block');
         if (parentFrame && parentFrame.dataset.textFrame !== 'true') return;
@@ -687,6 +635,7 @@ export function showPageProperties() {
         if (parentFrame && parentFrame.dataset.textFrame !== 'true') return;
         block.style.justifyContent = align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start';
       });
+      window.pushHistory?.();
       propPanel.querySelectorAll('#page-align-left,#page-align-center,#page-align-right')
         .forEach(b => b.classList.toggle('active', b === btn));
       window.scheduleAutoSave?.();

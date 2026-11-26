@@ -118,8 +118,24 @@ const _blockRotationDeg = blockRotationDeg;
 /** ★export — 선택 오버레이가 테두리 꼭지점을 «이 함수로» 얻는다(핸들과 같은 좌표).
  *  ⛔베끼지 마라 — 베끼는 순간 「핸들은 여기, 선은 저기」로 갈라진다(M39 가 바로 그 병이었다).
  *  ⚠️한계: 회전은 el «자신»의 dataset 만 본다. 회전한 «조상» 안의 자식은 AABB 가 나온다. */
+/* P1.5(대성 261125 · 인텔 trace S8: 끄는 중 selection-overlay _frame → 여기서 강제 재계산 15회 · 113ms · 요소 12k) —
+   HTML5 끌기 동안엔 고른 블럭이 제자리다(놓기 전까지 DOM 자리 무변) ⇒ 그동안만 상자 사각형을 블럭마다 한 번 재고 다시 쓴다.
+   비우는 때: dragend · drop · pointerup(끌기 끝) · scroll(가장자리 자동 스크롤이 화면 자리를 옮긴다). 끌기 밖에선 지금 그대로 매번 잰다. */
+let _csDragging = false, _csRects = new WeakMap();
+const _csClear = () => { _csDragging = false; _csRects = new WeakMap(); };
+if (typeof document !== 'undefined') {
+  document.addEventListener('dragstart', () => { _csDragging = true; _csRects = new WeakMap(); }, true);
+  for (const t of ['dragend', 'drop', 'pointerup']) document.addEventListener(t, _csClear, true);
+  document.addEventListener('scroll', () => { _csRects = new WeakMap(); }, true);
+}
+function _cornerRect(el) {
+  if (!_csDragging) return el.getBoundingClientRect();
+  let r = _csRects.get(el);
+  if (!r) { r = el.getBoundingClientRect(); _csRects.set(el, r); }
+  return r;
+}
 export function _cornerScreen(el, dir, inset = 0) {
-  const rect = el.getBoundingClientRect();
+  const rect = _cornerRect(el);
   const deg = _blockRotationDeg(el);
   if (!deg) {
     // 회귀 0: 기존과 완전히 동일한 rect 모서리 기반 계산
@@ -450,6 +466,13 @@ function _onHandleMouseDown(e, ss, dir) {
     if (!isFullWidth) {
       ss.style.height = `${newH}px`; ss.style.minHeight = `${newH}px`; ss.dataset.height = String(newH);
     }
+    /* ★표준 Layout(갈래 C4) — 패널 W/H 숫자 칸을 끄는 동안 같이 맞춘다(에셋 손잡이와 같은 꼴). 칸이 옛 값을 쥔 채면
+       포커스가 남은 칸의 늦은 change(패널을 다시 그릴 때 등)가 그 옛 값을 다시 먹여 손잡이 결과를 되돌린다(resize-handle-*-1020w2b 실측). */
+    if (ss.classList.contains('selected')) {
+      const _wN = document.getElementById('ss-width-num'), _hN = document.getElementById('ss-height-num');
+      if (_wN) _wN.value = String(Math.round(newW));
+      if (_hN && !isFullWidth) _hN.value = String(Math.round(newH));
+    }
     if (_anchor0) {
       const p = anchoredLeftTop(_anchor0.L, _anchor0.T, startW, startH, newW, newH, _dirL, _rotStart);
       _applyOverlayPos(ss, p.left, p.top);
@@ -643,9 +666,7 @@ function _onRadiusHandleMouseDown(e, ss, dir) {
     if (cell && !newR) delete ss.dataset.radius; else ss.dataset.radius = String(newR);
     ss.style.borderRadius = newR ? newR + 'px' : (cell ? '' : '0px');
     // 프로퍼티 패널 동기화
-    const slider = document.getElementById('ss-radius-slider');   // 142 — 칸 패널도 프레임 패널(같은 코너 칸)
-    const num    = document.getElementById('ss-radius-num');
-    if (slider) slider.value = String(newR);
+    const num    = document.getElementById('ss-radius-num');   // 142 — 칸 패널도 프레임 패널(같은 코너 칸) · 슬라이더는 표준 Appearance A1 에서 걷음
     if (num)    num.value    = String(newR);
     window.scheduleAutoSave?.();
   }
@@ -848,10 +869,8 @@ function _onIconHandleMouseDown(e, block, dir) {
     if (svg) { svg.setAttribute('width', newSize); svg.setAttribute('height', newSize); }
     const img = block.querySelector('img');
     if (img) { img.width = newSize; img.height = newSize; }
-    // 프로퍼티 패널 동기화
-    const slider = document.getElementById('icn-size-slider');
+    // 프로퍼티 패널 동기화 — 숫자 칸만(표준 Layout · 슬라이더 걷음)
     const num    = document.getElementById('icn-size-number');
-    if (slider) slider.value = String(newSize);
     if (num)    num.value    = String(newSize);
     window.scheduleAutoSave?.();
   }
@@ -970,10 +989,8 @@ function _onAssetRadiusHandleMouseDown(e, ab, dir) {
     const newR = Math.min(assetRadiusMax(ab.offsetWidth, ab.offsetHeight), Math.max(0, Math.round(startRadius + delta)));   // t13F-03 — 패널과 한 자
     ab.style[oneCorner ? cornerProp : 'borderRadius'] = newR + 'px';
     // 프로퍼티 패널 동기화
-    const slider = document.getElementById('asset-r-slider');
     const num    = document.getElementById('asset-r-number');
-    if (slider) slider.value = String(newR);
-    if (num)    num.value    = String(newR);
+    if (num)    num.value    = String(newR);   // 표준 Appearance A3 — 슬라이더 걷음(칸 하나)
     window.scheduleAutoSave?.();
   }
   function onUp() {
@@ -1111,13 +1128,11 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
       const p = anchoredLeftTop(_anchor0.L, _anchor0.T, startW, startH, newW, newH, dir, _rotStart);
       _applyOverlayPos(ab, p.left, p.top);
     }
-    // 우측 패널 슬라이더 동기화
+    // 우측 패널 숫자 칸 동기화(표준 Layout L1 · 슬라이더 걷음)
     const wNum = document.getElementById('asset-w-number');
-    const wSl  = document.getElementById('asset-w-slider');
     const hNum = document.getElementById('asset-h-number');
-    const hSl  = document.getElementById('asset-h-slider');
-    if (wNum) { wNum.value = newW; if (wSl) wSl.value = newW; }
-    if (hNum) { hNum.value = newH; if (hSl) hSl.value = newH; }
+    if (wNum) wNum.value = newW;
+    if (hNum) hNum.value = newH;
     window.scheduleAutoSave?.();
   }
   function onUp() {
@@ -1236,11 +1251,8 @@ function _onModalRadiusHandleMouseDown(e, block, dir) {
     const newR = clampModal(startR + delta, MODAL_LIMITS.radius);
     block.dataset.radius = String(newR);              // ★진실
     block.style.borderRadius = newR + 'px';           // 미리보기(끝나면 재렌더가 같은 값으로 굳힌다)
-    /* 패널의 «두 필드»를 다 맞춘다 — 하나만 맞추면 슬라이더와 숫자가 갈라진다.
-       슬라이더 step 은 1 이어야 홀수를 담는다(prop-modal.js 의 별도 줄). */
-    const slider = document.getElementById('mdl-radius-slider');
+    /* 패널 숫자 칸을 맞춘다(표준 Appearance A2 — 슬라이더 걷음 · 칸 하나). */
     const num    = document.getElementById('mdl-radius-number');
-    if (slider) slider.value = String(newR);
     if (num)    num.value    = String(newR);
     window.scheduleAutoSave?.();
   }
@@ -1491,10 +1503,8 @@ function _onCouponResizeHandleMouseDown(e, block, dir) {
     block.style.width = newW + 'px';
     const h = window.cpnBoxH ? window.cpnBoxH(block, newW) : null;
     if (h) block.style.height = h + 'px';
-    const wNum = document.getElementById('cpn-width-number');
-    const wSld = document.getElementById('cpn-width-slider');
+    const wNum = document.getElementById('cpn-width-number');   // 숫자 칸만(표준 Layout · 슬라이더 걷음)
     if (wNum) wNum.value = String(newW);
-    if (wSld) wSld.value = String(newW);
     window.scheduleAutoSave?.();
   }
   function onUp() {
@@ -1656,10 +1666,8 @@ function showIconCircleResizeHandle(block) {
       const circle = block.querySelector('.icb-circle');
       if (circle) { circle.style.width = newSize + 'px'; circle.style.height = newSize + 'px'; }
       block.dataset.size = newSize;
-      // prop panel sync
-      const sl = document.getElementById('icb-size-slider');
+      // prop panel sync — 숫자 칸만(표준 Layout L4 · 슬라이더 걷음)
       const nb = document.getElementById('icb-size-number');
-      if (sl) sl.value = newSize;
       if (nb) nb.value = newSize;
       window.scheduleAutoSave?.();
     }
@@ -1817,9 +1825,7 @@ function _onCanvasRadiusHandleMouseDown(e, cb, dir = 'nw') {
     const newR = Math.min(60, Math.max(0, Math.round(startRadius + delta)));
     cb.dataset.radius = String(newR);
     window.renderCanvas(cb);
-    const rSlider = document.getElementById('cvb-radius-slider');
-    const rNumber = document.getElementById('cvb-radius-number');
-    if (rSlider) rSlider.value = String(newR);
+    const rNumber = document.getElementById('cvb-radius-number');   // 표준 Appearance A2 — 슬라이더 걷음(카드·심플카드 둘 다)
     if (rNumber) rNumber.value = String(newR);
     window.scheduleAutoSave?.();
   }
@@ -4959,10 +4965,8 @@ function _onGridBgRadiusMouseDown(e, block, dir) {
     const newR = Math.max(0, Math.min(GRID_BLOCK_BG_RADIUS_MAX, Math.round(startR + delta)));
     block.dataset.blockBgRadius = String(newR);
     window.applyGridBlockBg?.(block);
-    const slider = document.getElementById('grd-bbg-radius-slider');
     const num    = document.getElementById('grd-bbg-radius-num');
-    if (slider) slider.value = String(newR);
-    if (num)    num.value    = String(newR);
+    if (num)    num.value    = String(newR);   // 표준 Appearance A3 — 슬라이더 걷음(칸 하나)
     window.scheduleAutoSave?.();
   }
   function onUp() {

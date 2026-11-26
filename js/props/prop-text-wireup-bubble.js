@@ -3,6 +3,7 @@
  */
 import { wireColorField } from './color-picker.js';
 import { clearBubbleSenderAlign } from './prop-text-wireup-align.js';
+import { wireNumberScrub } from './_helpers.js';
 
 export function wireBubbleSection({ tb, ctx }) {
   // 말꼬리 방향 — contentEl은 ctx 통해 동적 조회 (R1: type 토글 후 교체 대비)
@@ -17,15 +18,14 @@ export function wireBubbleSection({ tb, ctx }) {
      ⛔패널을 «열 때» 적용하지 않는다 — 옛 판은 열 때마다 다시 칠했는데, 이제 칠하면 손으로 바꾼 배경색이 지워진다.
      바꾼 뒤엔 패널을 다시 그린다 — 배경색 칸·글자색 칸이 «새 값»을 보이게. */
   document.getElementById('bubble-style-select')?.addEventListener('change', e => {
-    window.pushHistory?.();
     window.applySpeechBubbleStyle?.(tb, e.target.value);
+    window.pushHistory?.();
     window.triggerAutoSave?.();
     window.showTextProperties?.(tb);
   });
 
   // 말꼬리 방향
   const _setTail = (dir) => {
-    window.pushHistory?.();
     tb.dataset.tail = dir;
     tb.style.marginLeft = dir === 'right' ? 'auto' : dir === 'center' ? 'auto' : '';
     tb.style.marginRight = dir === 'center' ? 'auto' : '';
@@ -42,6 +42,7 @@ export function wireBubbleSection({ tb, ctx }) {
     ['left','center','right'].forEach(d => {
       document.getElementById('bubble-tail-' + d)?.classList.toggle('active', d === dir);
     });
+    window.pushHistory?.();
     window.triggerAutoSave?.();
   };
 
@@ -58,22 +59,20 @@ export function wireBubbleSection({ tb, ctx }) {
 
   // 발신자 이름 토글
   document.getElementById('bubble-show-sender')?.addEventListener('change', e => {
-    window.pushHistory?.();
     const show = e.target.checked;
     tb.dataset.showSender = show ? 'true' : 'false';
     const senderEl = tb.querySelector('.tb-sender-name');
     if (senderEl) senderEl.style.display = show ? '' : 'none';
+    window.pushHistory?.();   // push-after(0.9.14 94행) — tests/unit/prop-push-after PA-9
     window.triggerAutoSave?.();
   });
   /* ★1017t1m3 크기 «고정» — 현빈 「해당 기능을 끄면 모달처럼 배경사이즈를 고정해두고 조절가능하게 해줘 👉 이거 반영이 됐는지?」
      ★모달(prop-modal.js 너비 풀폭/고정 · 높이 자동/최소)의 뜻을 그대로 옮긴다: 고정 = 너비 고정 + 높이 «최소»(글이 넘치면 자란다 — 잘리지 않게).
      ★고정으로 바꿀 때 지금 그려진 크기(모델 px)를 시작값으로 ⇒ 누르는 순간 모양이 안 튄다.
-     ★이력 = push-before(이 파일의 말꼬리·발신자와 같은 규약). */
-  const _sizeBtns = [...document.querySelectorAll('#bubble-size-group [data-bsz]')];
+     ★이력 = push-after(이 파일의 말꼬리·발신자와 같은 규약 · 0.9.14 94·97행). */
   const _wIn = document.getElementById('bubble-w-number');
   const _hIn = document.getElementById('bubble-h-number');
   const _setSize = (mode) => {
-    window.pushHistory?.();
     if (mode === 'fixed') {
       const body = tb.querySelector('.tb-bubble');
       /* ★시작 너비는 «올림» — offsetWidth 는 정수로 깎는다(실폭 348.445 → 348) ⇒ 그만큼 좁아져 줄이 꺾이고 높이가 튄다
@@ -87,21 +86,26 @@ export function wireBubbleSection({ tb, ctx }) {
       delete tb.dataset.bubbleSize;
     }
     applyBubbleSize(tb);
-    _sizeBtns.forEach((b) => b.classList.toggle('active', b.dataset.bsz === mode));
-    if (_wIn) { _wIn.disabled = mode !== 'fixed'; _wIn.value = tb.dataset.bubbleW || ''; }
-    if (_hIn) { _hIn.disabled = mode !== 'fixed'; _hIn.value = tb.dataset.bubbleH || ''; }
+    window.pushHistory?.();
     window.triggerAutoSave?.();
+    window.showTextProperties?.(tb);   // W/H 칸 막힘(자동)·값을 새로 그린다(스타일 드롭다운과 같은 길)
   };
-  _sizeBtns.forEach((b) => b.addEventListener('click', () => _setSize(b.dataset.bsz)));
+  /* ★L4b(현빈 L-2) — 옛 자동/고정 세그먼트 → 모드 드롭다운(같은 _setSize · 같은 키) */
+  document.getElementById('bubble-size-mode')?.addEventListener('change', (e) => {
+    if ((e.target.value === 'fixed') === (tb.dataset.bubbleSize === 'fixed')) return;
+    _setSize(e.target.value);
+  });
   const _wireDim = (input, key, min, max) => input?.addEventListener('change', () => {
     const n = Math.min(max, Math.max(min, parseInt(input.value, 10) || min));
-    window.pushHistory?.();
     tb.dataset[key] = String(n); input.value = n;
     applyBubbleSize(tb);
+    window.pushHistory?.();
     window.triggerAutoSave?.();
   });
   _wireDim(_wIn, 'bubbleW', 60, 860);
   _wireDim(_hIn, 'bubbleH', 40, 2000);
+  wireNumberScrub(document.getElementById('bubble-w-number-scrub'), _wIn, { min: 60, max: 860 });   // 라벨 끌기 — 놓을 때 change 한 번 = 위 길
+  wireNumberScrub(document.getElementById('bubble-h-number-scrub'), _hIn, { min: 40, max: 2000 });
 
   /* BT1 — 발신자 «이름 입력칸»은 패널에서 뺐다. 이름은 캔버스 이름표를 더블클릭해 고친다(js/block-drag.js bindBlock 말풍선 갈래). */
 }

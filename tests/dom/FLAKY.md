@@ -450,6 +450,14 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 ## 2026-11-24 · Position frame·zoom 표적 (tp/0914-position-std 4e1e23489) — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `t13d-02-grid-handles-on-create.dom.spec.js:17` A1 — srv 표적 1 워커 flaky 1/1 · 머리 ×5 0/5 · 제품 파일 c04fbfb8b 판 ×5 0/5 빨강.
 - `u3-purple-outline-geometry.dom.spec.js:131` U2 — srv 표적 1 워커 flaky 1/1 · 머리 ×5 0/5 · 제품 파일 c04fbfb8b 판 ×5 0/5 빨강.
+- `slide-frame-cells.dom.spec.js:408` R3 — srv 공유 DOM 10 파일 1 워커(94) 빨강 1/1(놓기 = insert, 기대 slidecell) · 단독 ×3 0/3(통합 9b7820839+)
+- `iconify-bundle-preview.dom.spec.js:59 B2` — 수지 합친 판 표적 651abaee6(5443 · 1 워커) 빨강 1/1 · 단독 ×3 0/3(651abaee6)
+- `itb-photo-upload-door.dom.spec.js:121 U1` — 수지 합친 판 표적 651abaee6(5443 · 1 워커) 빨강 1/1 · 단독 ×3 0/3(651abaee6)
+- `sec-asset-url-card-noop.dom.spec.js:89 U3` — 수지 합친 판 표적 651abaee6(5443 · 1 워커) 빨강 1/1 · 단독 ×3 0/3(651abaee6)
+- `slide-fb.dom.spec.js:57 F1b` — 수지 합친 판 표적 651abaee6(5443 · 1 워커) 빨강 1/1 · 단독 ×3 0/3(651abaee6)
+- `ial-0913b.dom.spec.js:54 I2` — 수지 2차 합친 판 표적 7250496e2 빨강 1/1 · srv 단독 ×3 0/3(2aec0dbe9)
+- `t13d-02-grid-handles-on-create.dom.spec.js:17 A1(수지 두 번 빨강 · srv 늘 초록 — 기계 몫 의심)` — 수지 2차 합친 판 표적 7250496e2 빨강 1/1 · srv 단독 ×3 0/3(2aec0dbe9)
+- `w2c-1020t2.dom.spec.js:306 F4b` — srv 꼬리 빨강 1/1 · 다시 0/1(2aec0dbe9)
 ## 2026-11-23 · 통일판 2맥(아이맥·수지) 전수 — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `t13d-02-grid-handles-on-create.dom.spec.js:17` A1 — 2맥(아이맥·수지) 전수(f7bda8bd8) 1/1 빨강 · 앞 판 7b69bcbd5 전수(수지 샤드) 1/1 빨강 · f7bda8bd8 수지 단독 workers 1 ×3 0/3.
 
@@ -477,6 +485,16 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 - `iconify-bundle-preview.dom.spec.js:59` B2 — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3 · srv workers 1 ×5 0/5 · srv workers 2 ×3 0/3.
 - `s3v-icon-text.dom.spec.js:122` ⒤⒦ — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3.
 - `ft-restore-remeasures-at-other-width.dom.spec.js:112` X0 — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3(앞 2026-11-21 dev16 줄과 같은 칸).
+
+## 2026-11-24 · train/0913-d 표적 438(e301ce57f) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `text-dot-anchor-clip.dom.spec.js:118` S2 — srv 표적 1 워커 flaky 1/1 · 머리 ×6 0/6 · dev bb85e952f 제품 판 ×6 0/6 빨강.
+
+## 2026-11-24 · tp/0914-applayout-std 표적 621(A2 e106672c7) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `grid-bg-radius-handle.dom.spec.js:123` H4 — srv 표적 1 워커 빨강 1/1 · 단독 ×3 0/3.
+- `slide-frame-cells.dom.spec.js:571` U1 — srv 표적 1 워커 빨강 1/1 · 단독 ×3 0/3.
+
+## 2026-11-25 · tp/0914-applayout-std 통합 표적(C3 a5d39dac4) — 이름 ＋ 수
+- `u3-purple-outline-geometry.dom.spec.js:131` U2 — 수지 표적 1 워커 빨강 1/1 · 단독 ×3 0/3(C3 머리) · P 머리 ×3 0/3.
 
 ## 2026-11-24 · tp/0913-ifg-edit 표적 — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `itb-photo-upload-door.dom.spec.js:165` U2 — 파일 통째 srv workers 1 ×5: tp/front(f27025897 파일) 2/5 흔들림 · 가지(c033b6ba1) 3/5 흔들림 · U2 단독 ×5 둘 다 0/5.
