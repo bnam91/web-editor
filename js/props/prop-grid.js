@@ -1,7 +1,7 @@
 /* ── Grid(다단) 블록 프로퍼티 패널 ──
    구조(컬럼/라인 추가·삭제)는 CDP/updateGridBlock 영역 — 패널은 간격·정렬·행 높이만 다룬다(P1.5: 글자는 캔버스 인라인 편집 — js/block-drag.js). */
 import { propPanel } from '../globals.js';
-import { parseRatio, parseRatioStrict, noticeRatioRejected, buildGridPicker, alignBtn, borderBtn, bindSlider, blockHeaderHTML, disclosureChevronHtml, sliderRowHTML,
+import { parseRatio, parseRatioStrict, noticeRatioRejected, buildGridPicker, alignBtn, borderBtn, bindSlider, blockHeaderHTML, disclosureChevronHtml,
   discSecOpen as _grdSecOpen, discSecToggle as _grdSecToggle, disclosureSectionHtml as _grdDisclosureHtml, wireDisclosureSection as _grdWireDisclosure, animGifBtnHTML, wireAnimGifBtn, checkHTML } from './_helpers.js';
 /* ★상·하한은 한 곳에서만 온다 — IMG_MIN_PCT 는 캔버스 코너 드래그(resizeGridImage)가 쓰는
    «그» 하한이다. 패널의 폭(%) 칸이 같은 수를 쓰게 import 한다(손으로 5 를 적지 않는다). */
@@ -2894,6 +2894,7 @@ function _grdWireOutlineSection(block) {
  * ⛔위치 단추에 data-align 을 붙이지 마라 — prop-text-wireup-align.js 가 .prop-align-btn[data-align] 을 전부 잡아 블럭을 정렬한다.
  * ★라벨 「배경 여백」(현빈 확정) — 패딩(안쪽)도 마진(밀어냄)도 아니다. */
 /* 위치 단추 여섯 — 이름은 객체정렬 «정본 6개» 그대로(align-btn-ssot C3: 「이름이 정확히 그 6개」). 세로 가운데 그림 키는 'middle', CSS 값은 'center'. */
+let _grdBbgCardOpen = true;   // ㉔ 카드 접힘 = 패널 안 기억만(저장 0 · 효과 카드 fxIsCardOpen 과 달리 블럭 키 없음)
 function _grdBlockBgSectionHtml(block) {
   const bg = gridBlockBg(block);
   const toggle = checkHTML({ id: 'grd-bbg-toggle', label: '켜기', checked: bg.on, attrs: 'aria-label="블럭 배경" title="그리드 블럭 전체 뒤에 배경을 깝니다 — 「배경 여백」만큼 블럭 바깥까지"' });   /* ②ⓒ 머리 홀로 켬/끔 = 체크 + «켜기» */
@@ -2938,14 +2939,15 @@ function _grdBlockBgSectionHtml(block) {
         </div>
         <input type="file" id="grd-bbg-img-input" accept="image/*" style="display:none">
       </div>${posRow}
-      ${sliderRowHTML('투명도', 'grd-bbg-op-slider', 'grd-bbg-op-num', { min: 0, max: 100, step: 1, value: bg.opacity })}
       <div class="prop-row" style="align-items:flex-start;">
         <span class="prop-label" style="padding-top:4px;" title="배경을 블럭 «바깥»으로 얼마나 넓힐지 — 이웃을 밀지도, 칸을 줄이지도 않습니다">배경 여백</span>
         <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;">${sub('상하', 'grd-bbg-pady', GRID_BLOCK_BG_PAD_Y_MAX, 4, bg.padY)}${sub('좌우', 'grd-bbg-padx', GRID_BLOCK_BG_PAD_X_MAX, 2, bg.padX)}
         </div>
       </div>
       ${/* ★GRID-BG-RADIUS-SHADOW-01 — 「코너」 = 프레임 Style 절과 같은 말·같은 범위(prop-frame.js ss-radius 0~80) · 같은 그리개 sliderRowHTML */
-        appearanceSectionHTML({ prefix: 'grd-bbg', radius: { numberId: 'grd-bbg-radius-num', value: bg.radius, max: GRID_BLOCK_BG_RADIUS_MAX } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 · 자리 = 블럭 배경 슬롯 안 그대로 -->
+        /* ★qa1642 ㉓㉔(현빈 261126) — 투명도·모서리 = 표준 Appearance 한 줄(Opacity | Corner radius · FigCraft Appearance) · 옛 투명도 슬라이더 걷음 · 그 줄 = 펼친 prop-cell-card(텍스트 Effects 카드 꼴 · 머리 누름 접기) · 저장 키 blockBgOpacity·blockBgRadius 무변 */
+        `<div class="prop-cell-card${_grdBbgCardOpen ? ' expanded' : ''}" id="grd-bbg-card"><div class="prop-cell-card-header" id="grd-bbg-card-head"><span class="prop-cell-card-title" style="flex:1;">투명도 · 모서리</span></div><div class="prop-cell-card-body" id="grd-bbg-card-body"${_grdBbgCardOpen ? '' : ' hidden'}>${
+        appearanceSectionHTML({ prefix: 'grd-bbg', op: { value: bg.opacity }, radius: { numberId: 'grd-bbg-radius-num', value: bg.radius, max: GRID_BLOCK_BG_RADIUS_MAX } })}</div></div>`}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 · 자리 = 블럭 배경 슬롯 안 그대로 -->
     </div>`;   /* ★U1 — 그림자(fxSectionHtml 'grdbb')는 Effects 절로 옮겼다(showGridProperties · _grdBlockBgFxHtml) */
 }
 
@@ -2982,10 +2984,10 @@ function _grdWireBlockBgSection(block) {
   document.querySelectorAll('#grd-bbg-pos-x [data-bbg-h]').forEach(b => b.addEventListener('click', () => commit({ pos: `${b.dataset.bbgH} ${cur()[1]}` })));
   document.querySelectorAll('#grd-bbg-pos-y [data-bbg-v]').forEach(b => b.addEventListener('click', () => commit({ pos: `${cur()[0]} ${b.dataset.bbgV}` })));
   const live = (key) => (v) => { block.dataset[key] = String(v); window.applyGridBlockBg?.(block); };
-  bindSlider(document.getElementById('grd-bbg-op-slider'), document.getElementById('grd-bbg-op-num'), live('blockBgOpacity'), { min: 0, max: 100 });
   bindSlider(document.getElementById('grd-bbg-pady-slider'), document.getElementById('grd-bbg-pady-num'), live('blockBgPadY'), { min: 0, max: GRID_BLOCK_BG_PAD_Y_MAX });
   bindSlider(document.getElementById('grd-bbg-padx-slider'), document.getElementById('grd-bbg-padx-num'), live('blockBgPadX'), { min: 0, max: GRID_BLOCK_BG_PAD_X_MAX });
-  wireAppearanceSection({ radius: { numberId: 'grd-bbg-radius-num', max: GRID_BLOCK_BG_RADIUS_MAX, apply: live('blockBgRadius') } });   // 표준 Appearance A3(옛 bindSlider · 슬라이더 걷음 · change = 이력 + 저장 같음)
+  wireAppearanceSection({ op: { numberId: 'grd-bbg-opacity', apply: live('blockBgOpacity') }, radius: { numberId: 'grd-bbg-radius-num', max: GRID_BLOCK_BG_RADIUS_MAX, apply: live('blockBgRadius') } });   // ㉓ 투명도 = 옛 bindSlider 몫(input 그림 · change 이력+저장)
+  document.getElementById('grd-bbg-card-head')?.addEventListener('click', () => { const b = document.getElementById('grd-bbg-card-body'); if (!b) return; _grdBbgCardOpen = b.hidden; b.hidden = !_grdBbgCardOpen; document.getElementById('grd-bbg-card')?.classList.toggle('expanded', _grdBbgCardOpen); });   // ㉔ 효과 카드 머리와 같은 접기   // 표준 Appearance A3(옛 bindSlider · 슬라이더 걷음 · change = 이력 + 저장 같음)
   window.wireFxSection?.(block, 'grdbb', () => window.showGridProperties?.(block));   // GRID-BG-RADIUS-SHADOW-01 — 에셋과 같은 배선
 }
 
