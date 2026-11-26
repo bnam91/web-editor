@@ -588,6 +588,14 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         const _tg = getTextGradient(inner);
         if (_tg) {
           block.style.fill = { kind: 'gradient', type: _tg.type, angle: _tg.angle, stops: _tg.stops };
+          /* 0.9.14 11 TEXT-GRAD-FIGMA-PAINT-SPAN-01 — 앱 칠 구간(text-block-color.js syncTextGradGeometry: background-size w px · position 정렬 %)이
+             내용폭보다 좁을 때만 span = { w, at } (렌더러 gradient-paint.mjs 가 구간으로 맞춘다) · 꽉 참·옛 저장본(기하 없음) = 키 없음(옛 바이트).
+             내용폭은 살아있는 DOM 에서(이 el 은 떼어진 사본 — 계산값 없음 · 라벨 :525 선례). */
+          const _sw = parseFloat(inner.style.backgroundSize);
+          const _li = el.id ? document.getElementById(el.id)?.querySelector('.tb-h1, .tb-h2, .tb-body, .tb-caption, .tb-label') : null;
+          let _cw = 0;
+          if (_li) { const _c = getComputedStyle(_li); _cw = _li.clientWidth - (parseFloat(_c.paddingLeft) || 0) - (parseFloat(_c.paddingRight) || 0); }
+          if (_sw > 0 && _cw > 0 && _sw < _cw - 0.5) block.style.fill.span = { w: Math.round(_sw * 10) / 10, at: Math.max(0, Math.min(1, (parseFloat(inner.style.backgroundPosition) || 0) / 100)) };
           const _fh = [..._tg.stops].sort((a, b) => a.offset - b.offset)[0]?.color || '';
           const _m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(_fh);
           if (_m) block.style.color = `rgb(${parseInt(_m[1], 16)}, ${parseInt(_m[2], 16)}, ${parseInt(_m[3], 16)})`;
