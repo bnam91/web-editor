@@ -28,7 +28,7 @@ test('K1 값만 고친 updateComparisonBlock — 서명 무변', async ({ page }
   expect(cmp, '[전제] 비교 블럭').toBeTruthy();
   const s0 = await sig(page);
   expect(typeof s0, 'readSectionKidsSig 있음').toBe('object');
-  expect(s0[a], '[전제] 서명에 비교 블럭 id').toContain(cmp);
+  expect(s0[a], '[전제] 서명에 비교 블럭 줄(직속 자식 = row · 줄 자식 타입 comparison)').toContain('[comparison]');
   const r = await page.evaluate((cmp) => window.updateComparisonBlock(cmp, { columnPatch: [{ index: 0, title: '일반 제품' }] }), cmp);
   expect(r && r.ok !== false, `update ${JSON.stringify(r)}`).toBe(true);
   expect(await sig(page)).toEqual(s0);
