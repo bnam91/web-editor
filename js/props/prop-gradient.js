@@ -73,8 +73,8 @@ export function showGradientProperties(block) {
       <div class="prop-row">
         <span class="prop-label">타입</span>
         <select class="prop-select" id="grad-style" style="flex:1">
-          <option value="linear" ${style==='linear'?'selected':''}>Linear (선형)</option>
-          <option value="radial" ${style==='radial'?'selected':''}>Radial (비네트)</option>
+          <option value="linear" ${style==='linear'?'selected':''}>Linear</option>
+          <option value="radial" ${style==='radial'?'selected':''}>Radial</option>   <!-- std128 W1(MATRIX ③ Gradient 76-77 괄호 낱말 걷음 · 뜻 = 값 이름 · 비네트 = 방향 줄이 숨는 것으로 보인다) -->
         </select>
       </div>
       <div class="prop-row" id="grad-dir-row" style="${style==='radial'?'display:none':''}">

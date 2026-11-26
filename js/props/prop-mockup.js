@@ -5,7 +5,7 @@ import { blockHeaderHTML, rotRowHTML, wireRotRow } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position P3
 import { renderPanel, sec } from './_panel-frame.js';
 import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2 · C3)
-import { appearanceSectionHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity
 import { checkerBg } from '../checker-tokens.js';
 import { captureSectionImage } from '../io/capture-safety.js';
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
@@ -60,7 +60,7 @@ export function showMockupProperties(block) {
         ` : ''}
         <!-- 직접 이미지 업로드 -->
         <button class="prop-btn-full" id="mkp-upload-btn">${imgSrc ? '이미지 바꾸기' : '이미지 파일 업로드'}</button>   <!-- 옛 «이미지 등록됨 ✓» 날 글자 = 단추 낱말(에셋 «이미지 바꾸기» 꼴) -->`),
-      sec('appearance', appearanceSectionHTML({ prefix: 'mkp', op: { value: window.readBlockOpacity?.(block) ?? 100 } })),   // A4 Opacity
+      sec('appearance', appearanceSectionHTML({ prefix: 'mkp', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'mkp' }) }),   // std128 W1(MATRIX ③ Mockup 70) — 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)   // A4 Opacity
       // 그림자
       sec('effects', effectRowHTML({ id: 'mkp-fx-shadow', label: '그림자', body: `
       <div class="prop-align-group" id="mkp-shadow-group">
