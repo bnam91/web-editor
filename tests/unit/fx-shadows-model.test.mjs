@@ -77,13 +77,18 @@ test('M4 줄을 지워 «옛 꼴 한 줄»이 되면 옛 6키로 돌아온다 ·
   assert.deepEqual(s.dataset, {});
 });
 
-test('M5 저장값은 범위로 안 죈다(소수·blur>40 유지) · 사람 값(patch)은 옛 범위·정수로 죈다', () => {
+test('M5 저장값은 범위로 안 죈다(소수·blur>40 유지) · 사람 값(patch)은 R4 범위(현빈 261119 · X·Y·Spread ±30000 · Blur 0~250 · 소수)로 죈다', () => {
   const s = el('shape-block');
   M.setFxShadows(s, [{ type: 'inner', x: 0, y: 4.8, blur: 66.6, op: 21 }], { history: false });
   assert.deepEqual(M.fxShadowsOf(s)[0], { type: 'inner', on: true, x: 0, y: 4.8, blur: 66.6, spread: 0, color: '#000000', op: 21 });
   M.setFxShadowRow(s, 0, { x: 999, spread: -999, blur: 3.6 }, { history: false });
   const r = M.fxShadowsOf(s)[0];
-  assert.deepEqual([r.x, r.spread, r.blur, r.y], [20, -20, 4, 4.8]);
+  assert.deepEqual([r.x, r.spread, r.blur, r.y], [999, -999, 3.6, 4.8], 'R4 안 = 그대로(소수 포함)');
+  M.setFxShadowRow(s, 0, { x: 40000, y: -40000, spread: 31000, blur: 300, op: 120 }, { history: false });
+  const r2 = M.fxShadowsOf(s)[0];
+  assert.deepEqual([r2.x, r2.y, r2.spread, r2.blur, r2.op], [30000, -30000, 30000, 250, 100], 'R4 끝으로 죔');
+  assert.deepEqual(M.FX_SHADOWS_RANGES, { x: [-30000, 30000], y: [-30000, 30000], blur: [0, 250], spread: [-30000, 30000], op: [0, 100] });
+  assert.deepEqual(M.FX_SHADOW_RANGES.x, [-20, 20], '옛 6키 범위는 그대로(옛 API·옛 문서)');
   const f = el('shape-block'); M.setFxShadows(f, [{ x: 2.5 }], { history: false });
   assert.ok(f.dataset.fxShadows, '소수 한 줄은 옛 6키로 못 적는다 → 배열');
 });
