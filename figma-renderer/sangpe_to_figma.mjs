@@ -55,10 +55,13 @@ function run(command, params, opts = {}) {
   if (tmpFile) { try { unlinkSync(tmpFile); } catch {} }
 
   if (result.error) throw result.error;
+  if (command === 'delete_node') _noteTopNode(command, params, null);
   // delete_node 등 반환값 없는 커맨드는 파싱 경고 생략
   if (!result.stdout?.trim()) return null;
   try {
-    return JSON.parse(result.stdout);
+    const out = JSON.parse(result.stdout);
+    if (command !== 'delete_node') _noteTopNode(command, params, out);
+    return out;
   } catch {
     console.error(`  ⚠️  [${command}] 파싱 실패:`, result.stdout?.slice(0, 80));
     return null;
@@ -218,8 +221,28 @@ function checkerSvg(w, h, ellipse) {
     + `</pattern>${clip}</defs><rect width="${W}" height="${H}" fill="url(#ckp)"${ca}/></svg>`;
 }
 
-// 반환값: 실제 점유 높이(px)
+/* ★A4 블럭 불투명도(지디 261124) — block.opacity(0~1)를 그 블럭이 parentId 바로 밑에 만든 노드(들)에 건다
+   (플러그인 set_node_properties — 옛 플러그인에도 있다 ⇒ 플러그인 갱신 불필요). 안쪽 블럭(자식 renderBlock)은 제 몫을 따로 건다.
+   shortcut: 한 블럭이 parentId 밑에 노드를 여럿 만들면 각자에 걸린다(겹친 자리는 그룹 불투명도와 다르다) — 그런 갈래가 문제되면 감싸는 프레임으로. */
+const _opCapture = [];
+function _noteTopNode(command, params, out) {
+  const cap = _opCapture[_opCapture.length - 1];
+  if (!cap) return;
+  if (command === 'delete_node') { cap.ids.delete(params?.nodeId); return; }
+  if (/^create_/.test(command) && out?.id && params?.parentId === cap.parentId) cap.ids.add(out.id);
+}
 function renderBlock(block, parentId, x, y, availableWidth) {
+  if (!(block?.opacity >= 0 && block.opacity < 1)) return renderBlockInner(block, parentId, x, y, availableWidth);
+  const cap = { parentId, ids: new Set() };
+  _opCapture.push(cap);
+  let h;
+  try { h = renderBlockInner(block, parentId, x, y, availableWidth); } finally { _opCapture.pop(); }
+  for (const nodeId of cap.ids) run('set_node_properties', { nodeId, opacity: block.opacity });
+  return h;
+}
+
+// 반환값: 실제 점유 높이(px)
+function renderBlockInner(block, parentId, x, y, availableWidth) {
 
   // ── GAP (빈 프레임 스페이서) ─────────────────────────────────
   if (block.type === 'gap') {
@@ -1604,12 +1627,14 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         if (im.circle) run('set_corner_radius', { nodeId: n.id, radius: Math.round(Math.min(iw, ih) / 2) });
       });
       /* VECTOR-FIGMA-EXPORT-DROPS-SVG-01 — 벡터 블럭(kind 'vector')은 svg 가 몸이다 → 프레임 안에 그린다(옛: 빈 프레임).
-         보내는 쪽 svg 는 화면 렌더(뿌리 width/height 100%) — 블럭 크기 숫자로 바꿔 넣는다. 그 밖 generic 의 svg(어노 등)는 종전대로 안 그림(겹쳐 그릴 위험 · 별건). */
+         보내는 쪽 svg 는 화면 렌더(뿌리 width/height 100%) — 블럭 크기 숫자로 바꿔 넣는다. 그 밖 generic 의 svg 는 종전대로 안 그림(겹쳐 그릴 위험 · 별건).
+         FIGMA-ANNOTATION-LINE-ANCHOR-MISSING-01 — 주석(kind 'annotation')도 svg 가 선·앵커 점이다(라벨은 texts) → 같이 그린다 · 고른 동안만 사는 손잡이(.annot-handle)는 뺀다. */
       /* F8 ③⑤⑥(시트 83행 FIGMA-EXPORT-EMPTY-FRAME-COUPON-ZOOM-BRIDGE-01 · 실측: 이 조건 하나 때문에 쿠폰·줌·브리지가 Figma 에 «투명 빈 프레임») — 몸이 svg 인 셋도 그린다
          쿠폰 svg 의 <text> 는 generic 글 모음(tb-* 등)에 안 잡혀 겹쳐 그리지 않는다 · 그 밖 generic svg(어노 등)는 종전대로 안 그림 */
-      if (_SVG_BODY_KINDS.includes(block.kind) && typeof block.svg === 'string' && /^\s*<svg\b/i.test(block.svg)) {
+      if ((_SVG_BODY_KINDS.includes(block.kind) || block.kind === 'annotation') && typeof block.svg === 'string' && /^\s*<svg\b/i.test(block.svg)) {   // 어노 = 0.9.14 row 70(svg 선·앵커 · 손잡이 뺌) · 나머지 = F8 _SVG_BODY_KINDS
         const vw = Math.max(1, w), vh = Math.max(1, h || 1);
-        let vsvg = block.svg.replace(/^\s*<svg\b([^>]*)>/i, (m, at) => `<svg${at.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi, '')} width="${vw}" height="${vh}">`);
+        let vsvg = block.svg.replace(/<(\w+)\b[^>]*\bclass="[^"]*\bannot-handle\b[^"]*"[^>]*?(\/>|>\s*<\/\1>)/g, '')
+          .replace(/^\s*<svg\b([^>]*)>/i, (m, at) => `<svg${at.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi, '')} width="${vw}" height="${vh}">`);
         /* 85행 — vector-effect="non-scaling-stroke"(별 스티커 안쪽 고리 등) 는 Figma SVG 가져오기가 선을 버린다(미카사 2차: 고리 벡터 strokes 0 · 보낸 svg 엔 stroke 있음 = 가설: 이 속성)
            ⇒ 속성을 빼고 선 굵기를 화면과 같은 px 로 viewBox 단위로 바꿔 넣는다(viewBox 100 · 그린 크기 60 → 1.2px = 2 단위) · 이 속성 없는 svg 는 손 0 */
         const _vb = /viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(vsvg);

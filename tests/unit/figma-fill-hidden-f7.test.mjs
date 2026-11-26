@@ -251,9 +251,10 @@ test('T1 별 스티커 svg(stk-burst) = 1번 그림 · 부모 = 그 프레임', 
   const fr = cmds.find((c) => c.cmd === 'create_frame' && c.params.name === 'sticker_sk');
   assert.deepEqual(cmds.filter((c) => c.cmd === 'create_node_from_svg').map((c) => c.params.parentId), [fr.id], '별 몸이 안 그려졌다(빈 프레임)');
 });
-test('T2 [지킴] svg 없는 스티커(원·네모) = svg 그림 0 · 어노 svg 는 여전히 안 그림', () => {
+/* ★기대 바뀜(통합 × dev f93500071 만남 · 탑 261126): 어노 svg 는 0.9.14 row 70 FIGMA-ANNOTATION-LINE-ANCHOR-MISSING-01 이 «그린다»로 정함(행동 자 = figma-annot-line-anchor.test.mjs) ⇒ 어노 = 1번 그림 */
+test('T2 [지킴] svg 없는 스티커(원·네모) = svg 그림 0 · 어노 svg = 1번 그림(row 70)', () => {
   assert.equal(render([stk({})]).cmds.filter((c) => c.cmd === 'create_node_from_svg').length, 0);
-  assert.equal(render([stk({ kind: 'annotation', svg: BURST })]).cmds.filter((c) => c.cmd === 'create_node_from_svg').length, 0, '어노 svg 를 그렸다');
+  assert.equal(render([stk({ kind: 'annotation', svg: BURST })]).cmds.filter((c) => c.cmd === 'create_node_from_svg').length, 1, '어노 svg 가 안 그려졌다(row 70)');
 });
 test('T3 원 스티커 = 프레임 칠 bg(rgb()) + 둥글기 = 짧은 변 ÷ 2 + 글', () => {
   const { cmds } = render([stk({ bg: 'rgb(231, 76, 60)', radius: 40 })]);
