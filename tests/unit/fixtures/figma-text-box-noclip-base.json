@@ -1,0 +1,405 @@
+[
+ {
+  "cmd": "get_document_info",
+  "params": {}
+ },
+ {
+  "cmd": "create_frame",
+  "params": {
+   "x": 0,
+   "y": 0,
+   "width": 860,
+   "height": 100,
+   "name": "s"
+  }
+ },
+ {
+  "cmd": "set_fill_color",
+  "params": {
+   "nodeId": "#1",
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1
+   }
+  }
+ },
+ {
+  "cmd": "load_font_async",
+  "params": {
+   "family": "Noto Sans KR",
+   "style": "Regular"
+  }
+ },
+ {
+  "cmd": "load_font_async",
+  "params": {
+   "family": "Noto Sans KR",
+   "style": "Regular"
+  }
+ },
+ {
+  "cmd": "create_frame",
+  "params": {
+   "x": 0,
+   "y": 0,
+   "width": 860,
+   "height": 36,
+   "name": "body_tb",
+   "parentId": "#1"
+  }
+ },
+ {
+  "cmd": "set_fill_color",
+  "params": {
+   "nodeId": "#5",
+   "color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   }
+  }
+ },
+ {
+  "cmd": "create_text",
+  "params": {
+   "x": 0,
+   "y": 0,
+   "text": "본문 글",
+   "fontSize": 24,
+   "fontWeight": 400,
+   "fontColor": {
+    "r": 0.06666666666666667,
+    "g": 0.06666666666666667,
+    "b": 0.06666666666666667,
+    "a": 1
+   },
+   "textAlignHorizontal": "LEFT",
+   "width": 860,
+   "textAutoResize": "HEIGHT",
+   "name": "text_tb",
+   "parentId": "#5"
+  }
+ },
+ {
+  "cmd": "set_font_name",
+  "params": {
+   "nodeId": "#7",
+   "family": "Noto Sans KR",
+   "style": "Regular"
+  }
+ },
+ {
+  "cmd": "set_line_height",
+  "params": {
+   "nodeId": "#7",
+   "lineHeight": 36,
+   "unit": "PIXELS"
+  }
+ },
+ {
+  "cmd": "resize_node",
+  "params": {
+   "nodeId": "#7",
+   "width": 860,
+   "height": 36
+  }
+ },
+ {
+  "cmd": "load_font_async",
+  "params": {
+   "family": "Noto Sans KR",
+   "style": "Bold"
+  }
+ },
+ {
+  "cmd": "load_font_async",
+  "params": {
+   "family": "Noto Sans KR",
+   "style": "Bold"
+  }
+ },
+ {
+  "cmd": "create_frame",
+  "params": {
+   "x": 0,
+   "y": 36,
+   "width": 860,
+   "height": 84,
+   "name": "h1_th",
+   "parentId": "#1"
+  }
+ },
+ {
+  "cmd": "set_fill_color",
+  "params": {
+   "nodeId": "#13",
+   "color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   }
+  }
+ },
+ {
+  "cmd": "create_text",
+  "params": {
+   "x": 0,
+   "y": 8,
+   "text": "제목",
+   "fontSize": 48,
+   "fontWeight": 700,
+   "fontColor": {
+    "r": 0.06666666666666667,
+    "g": 0.06666666666666667,
+    "b": 0.06666666666666667,
+    "a": 1
+   },
+   "textAlignHorizontal": "CENTER",
+   "width": 860,
+   "textAutoResize": "HEIGHT",
+   "name": "text_th",
+   "parentId": "#13"
+  }
+ },
+ {
+  "cmd": "set_font_name",
+  "params": {
+   "nodeId": "#15",
+   "family": "Noto Sans KR",
+   "style": "Bold"
+  }
+ },
+ {
+  "cmd": "resize_node",
+  "params": {
+   "nodeId": "#15",
+   "width": 860,
+   "height": 68
+  }
+ },
+ {
+  "cmd": "create_frame",
+  "params": {
+   "x": 0,
+   "y": 120,
+   "width": 860,
+   "height": 23,
+   "name": "caption_tc",
+   "parentId": "#1"
+  }
+ },
+ {
+  "cmd": "set_fill_color",
+  "params": {
+   "nodeId": "#18",
+   "color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   }
+  }
+ },
+ {
+  "cmd": "create_text",
+  "params": {
+   "x": 0,
+   "y": 0,
+   "text": "캡션\n둘째 줄",
+   "fontSize": 16,
+   "fontWeight": 400,
+   "fontColor": {
+    "r": 0.4,
+    "g": 0.4,
+    "b": 0.4,
+    "a": 1
+   },
+   "textAlignHorizontal": "LEFT",
+   "width": 860,
+   "textAutoResize": "HEIGHT",
+   "name": "text_tc",
+   "parentId": "#18"
+  }
+ },
+ {
+  "cmd": "set_font_name",
+  "params": {
+   "nodeId": "#20",
+   "family": "Noto Sans KR",
+   "style": "Regular"
+  }
+ },
+ {
+  "cmd": "resize_node",
+  "params": {
+   "nodeId": "#20",
+   "width": 860,
+   "height": 23
+  }
+ },
+ {
+  "cmd": "create_text",
+  "params": {
+   "x": 0,
+   "y": 0,
+   "text": "NEW",
+   "fontSize": 26,
+   "fontWeight": 700,
+   "fontColor": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1
+   },
+   "textAlignHorizontal": "CENTER",
+   "textAutoResize": "WIDTH_AND_HEIGHT",
+   "name": "_tmp_label_tl",
+   "parentId": "#1"
+  }
+ },
+ {
+  "cmd": "set_font_name",
+  "params": {
+   "nodeId": "#23",
+   "family": "Noto Sans KR",
+   "style": "Bold"
+  }
+ },
+ {
+  "cmd": "get_node_info",
+  "params": {
+   "nodeId": "#23"
+  }
+ },
+ {
+  "cmd": "delete_node",
+  "params": {
+   "nodeId": "#23"
+  }
+ },
+ {
+  "cmd": "create_frame",
+  "params": {
+   "x": 0,
+   "y": 143,
+   "width": 860,
+   "height": 52.4,
+   "name": "label_tl",
+   "parentId": "#1"
+  }
+ },
+ {
+  "cmd": "set_fill_color",
+  "params": {
+   "nodeId": "#27",
+   "color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   }
+  }
+ },
+ {
+  "cmd": "set_auto_layout",
+  "params": {
+   "nodeId": "#27",
+   "layoutMode": "HORIZONTAL",
+   "paddingLeft": 0,
+   "paddingRight": 0,
+   "paddingTop": 0,
+   "paddingBottom": 0,
+   "itemSpacing": 0,
+   "primaryAxisAlignItems": "CENTER",
+   "counterAxisAlignItems": "CENTER",
+   "primaryAxisSizingMode": "FIXED",
+   "counterAxisSizingMode": "AUTO"
+  }
+ },
+ {
+  "cmd": "create_frame",
+  "params": {
+   "x": 0,
+   "y": 0,
+   "width": 148,
+   "height": 52.4,
+   "name": "label_box_tl",
+   "parentId": "#27"
+  }
+ },
+ {
+  "cmd": "set_fill_color",
+  "params": {
+   "nodeId": "#30",
+   "color": {
+    "r": 0.06666666666666667,
+    "g": 0.06666666666666667,
+    "b": 0.06666666666666667,
+    "a": 1
+   }
+  }
+ },
+ {
+  "cmd": "set_corner_radius",
+  "params": {
+   "nodeId": "#30",
+   "radius": 999
+  }
+ },
+ {
+  "cmd": "set_auto_layout",
+  "params": {
+   "nodeId": "#30",
+   "layoutMode": "HORIZONTAL",
+   "paddingLeft": 24,
+   "paddingRight": 24,
+   "paddingTop": 8,
+   "paddingBottom": 8,
+   "itemSpacing": 0,
+   "primaryAxisAlignItems": "CENTER",
+   "counterAxisAlignItems": "CENTER",
+   "primaryAxisSizingMode": "AUTO",
+   "counterAxisSizingMode": "AUTO"
+  }
+ },
+ {
+  "cmd": "create_text",
+  "params": {
+   "x": 0,
+   "y": 0,
+   "text": "NEW",
+   "fontSize": 26,
+   "fontWeight": 700,
+   "fontColor": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1
+   },
+   "textAlignHorizontal": "CENTER",
+   "textAutoResize": "WIDTH_AND_HEIGHT",
+   "name": "label_text_tl",
+   "parentId": "#30"
+  }
+ },
+ {
+  "cmd": "set_font_name",
+  "params": {
+   "nodeId": "#34",
+   "family": "Noto Sans KR",
+   "style": "Bold"
+  }
+ },
+ {
+  "cmd": "resize_node",
+  "params": {
+   "nodeId": "#1",
+   "width": 860,
+   "height": 195.4
+  }
+ }
+]

@@ -84,5 +84,5 @@ test('R1 렌더러 — span 있는 글 → set_gradient 변환 = 구간 식', ()
 });
 
 test('R0 [지킴] span 없는 그라데이션 글 · 단색 글 = 명령열 무변', () => {
-  assert.equal(digest(render([TX({ kind: 'gradient', type: 'linear', angle: 90, stops: STOPS }), TX(null, 'left')])), 'fd127f122039b02385731e52a8fc67b40e456bd8149b8813da63dd9a9f0a25a3');
+  assert.equal(digest(render([TX({ kind: 'gradient', type: 'linear', angle: 90, stops: STOPS }), TX(null, 'left')])), '06788b607a2feb109902b12c5b869cddcc1a71836ae0b93d67d06ceddabb3beb'   /* 0.9.13 판에서 FIGMA-TEXT-BOX-CLIP(bbfc46089) 과 합쳐 한 번 바뀜 — 렌더러 차이 = 글 상자 create_frame 의 clipsContent:false 뿐(그 갈래 옛·새 명령 대조) · gradient-paint 무변 */);
 });
