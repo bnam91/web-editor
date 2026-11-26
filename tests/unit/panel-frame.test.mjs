@@ -75,7 +75,7 @@ function orderedAsExpected(F) {
 test('F1 정렬 — SECTION_ORDER 순 · special 은 선언순', () => {
   const r = orderedAsExpected(loadFrame());
   assert.deepEqual(r.secs, ['kind', 'size', 'fill', 'template', 'special', 'special']);   // ★기대 바뀜(지디 261123 ⑶ⓑ · 정본 v1 꼬리 Templates → Export → [Special])
-  assert.deepEqual(r.titles, ['Layout', 'Fill', 'Template', 'First', 'Second']);   // ★기대 바뀜(Q2 Type 머리 없음 · Q1 Size → «Layout» 머리)
+  assert.deepEqual(r.titles, ['Layout', 'Fill', 'Templates', 'First', 'Second']);   // ★기대 바뀜(Q2 Type 머리 없음 · Q1 Size → «Layout» 머리)
   assert.match(r.html, /id="psec-special-0"[\s\S]*First[\s\S]*id="psec-special-1"[\s\S]*Second/, '★special id 가 선언순으로 안 붙는다');
 });
 
@@ -218,7 +218,7 @@ test('F8 정본 표 — ORDER 와 TITLE 이 special 외 1:1 · 모든 제목이 
   /* ★현빈 확정 라벨(2026-11-13 Q1 정정 · 지디 확정값) — 바꾸려면 현빈 결정이 먼저다 */
   assert.deepEqual({ ...F.SECTION_TITLE }, { kind: 'Type', content: 'Content', position: 'Position', size: 'Size', layout: 'Layout',
     padding: 'Padding', appearance: 'Appearance', typography: 'Typography', fill: 'Fill', stroke: 'Stroke', effects: 'Effects',
-    selection: 'Selection Colors', export: 'Export', template: 'Template' });   // ★selection 더함 — 현빈 261123 섹션 보강(근거 8910 v117a 상태 70 · 지디 261123 이름 판정)
+    selection: 'Selection Colors', export: 'Export', template: 'Templates' });   // ★selection 더함 — 현빈 261123 섹션 보강(근거 8910 v117a 상태 70 · 지디 261123 이름 판정)
   assert.equal(new Set(Object.values(F.SECTION_TITLE)).size, 14, '★제목이 겹친다');
 });
 
