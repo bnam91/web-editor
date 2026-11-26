@@ -53,7 +53,7 @@ const HARNESS = (() => {
     URL.createObjectURL = (b) => { blob = b; return 'blob:__stub__'; };
     URL.revokeObjectURL = () => {};
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); }
     finally {
       URL.createObjectURL = oC; URL.revokeObjectURL = oR;
       HTMLAnchorElement.prototype.click = oClick;

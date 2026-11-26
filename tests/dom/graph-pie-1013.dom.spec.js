@@ -1465,7 +1465,7 @@ test('K3 쓰레기 dropShadow 값(abc)에서 「없음」을 누르면 키가 �
 
 const exportHtml = (page) => page.evaluate(async () => { let out = null; const oc = URL.createObjectURL; URL.createObjectURL = (b) => { out = b; return 'blob:x'; };
   const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
-  try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; } return out ? await out.text() : ''; });
+  try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; } return out ? await out.text() : ''; });
 test('X1 단독 HTML 내보내기 — 조각을 고른 채 내보내도 표식(grb-pie-cell-selected)이 안 실린다 · 조각·밀어내기·라벨은 실린다', async ({ page }) => {
   const { errs, id } = await setup(page, { type: 'pie', items: V3.map((it, i) => i === 0 ? { ...it, piePull: 20 } : it), extra: { pieRank: '1' } });
   await pickSlice(page, id, 1);

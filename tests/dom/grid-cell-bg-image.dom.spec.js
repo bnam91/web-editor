@@ -195,7 +195,7 @@ test('C4 ⌘Z 한 걸음 · 저장 왕복 · 단독 HTML · MCP 입구 계약 ·
   const html = await page.evaluate(async () => {
     let out = null; const oc = URL.createObjectURL; URL.createObjectURL = (b) => { out = b; return 'blob:none'; };
     const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
     return out ? await out.text() : null;
   });
   const p2 = await page.context().newPage(); await p2.setContent(html);

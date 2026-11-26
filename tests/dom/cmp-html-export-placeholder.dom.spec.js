@@ -20,7 +20,7 @@ test('H0·H1 편집 캔버스 = 안내 보임 · HTML 배송본 = 안내 없음'
     let blob = null;
     const oC = URL.createObjectURL, oR = URL.revokeObjectURL, oClick = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = (x) => { blob = x; return 'blob:__stub__'; }; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
     return { live, html: blob ? await blob.text() : null, id: el.id };
   });
   expect(r.live, '[전제·음성] 편집 캔버스는 안내를 그린다').toEqual(['"내용을 입력하세요."', '"제목을 입력하세요"']);

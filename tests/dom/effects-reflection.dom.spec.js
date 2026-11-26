@@ -356,7 +356,7 @@ test('R10 ★U8 조건⑵ — 눈 끔(\'off\')을 읽는 쪽 전부 «효과 없
     const figma = await page.evaluate(() => { window.flushCurrentPage?.(); const j = window.buildFigmaExportJSON(null); let hit = null; JSON.stringify(j, (k, v) => { if (v && v.id === 'eA') hit = v; return v; }); return JSON.stringify(hit); });
     const mcp = await page.evaluate(() => JSON.stringify(window.getCanvasState?.('eS') ?? window.getCanvasState?.()));
     const html = await page.evaluate(async () => { let out = null; const oc = URL.createObjectURL; URL.createObjectURL = (b) => { out = b; return 'blob:none'; };
-      const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {}; try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; } return out ? await out.text() : ''; });
+      const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {}; try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; } return out ? await out.text() : ''; });
     const p2 = await page.context().newPage(); await p2.setContent(html);
     const h = await p2.evaluate(() => { const a = document.getElementById('eA'); return a ? { reflect: getComputedStyle(a).webkitBoxReflect, mb: getComputedStyle(a).marginBottom } : null; }); await p2.close();
     const png = await page.evaluate(async () => { const ex = await import('/js/io/export-image.js'); const clone = await ex.prepareCloneForCapture(document.getElementById('eS'), 860, true); ex.renderComponentsInClone(clone);

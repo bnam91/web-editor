@@ -54,7 +54,7 @@ const figNode = (page) => page.evaluate(async () => { const j = await window.bui
 const htmlOut = (page) => page.evaluate(async () => {
   let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click;
   URL.createObjectURL = function (x) { blob = x; return oc.call(URL, x); }; HTMLAnchorElement.prototype.click = function () { if (!this.download) return ok.call(this); };
-  try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+  try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
   const t = blob ? await blob.text() : ''; const m = /<img[^>]*class="[^"]*asset-img[^"]*"[^>]*>/.exec(t);
   return { hasData: m ? /src="data:image\/png;base64,/.test(m[0]) : false, blur: m ? /blur\(\d+(\.\d+)?px\)/.test(m[0]) : false, anyPng: /data:image\/png;base64,iVBOR/.test(t) };
 });
