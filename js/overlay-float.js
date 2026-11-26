@@ -1067,20 +1067,31 @@ if (typeof window !== 'undefined') {   // Node 에서 직접 불러오는 unit �
   window.wireFloatToggle = wireFloatToggle;
   window.wireFloatPosition = wireFloatPosition;
   window.floatPositionRowHTML = floatPositionRowHTML;
-  /* ★226 OVERLAY-SHRINK-GAP-NATIVE-DRAG-01 — 고른 섹션 직속 떠 있는 블럭이 «자기 섹션 밖(다음 섹션 위)»에 걸리면 다음 섹션(z 2 쌓임 맥락)이 그 위에 그려져
-     누름이 다음 섹션 블럭(gap 등 draggable)에 맞았다 → 네이티브 끌기 · mouseup 0 · 블럭 안 움직임(196 과 같은 꼴).
-     ⇒ 고른 블럭의 상자 안을 «다른 섹션»에서 누르면 그 블럭이 누름을 받는다(Figma: 고른 것의 상자 안 끌기 = 그것을 끎). window 캡처 = 다른 누름 처리기보다 먼저.
-     ⛔안 고른 것(가려져 안 보임)·⇧ 누름·같은 섹션 안은 손 0. */
+  /* ★226 OVERLAY-SHRINK-GAP-NATIVE-DRAG-01 — 오버레이로 섹션이 줄어 섹션 직속 떠 있는 블럭이 «자기 섹션 밖»에 걸리면 다음 섹션(z 2 쌓임 맥락)의 것이 누름을 가로챘다
+     (gap = 네이티브 끌기 · mouseup 0 / 섹션 사이 틈 = 다음 섹션 머리 히트존 → 섹션이 골라짐).
+     판정 = FigCraft hit_leaf(crates/doc/src/geometry.rs:151 «The innermost visible … node under pt, honouring clip content») — 맨 위에 «그려진» 것이 받는다:
+       ⑴ 섹션 사이 틈 = 다음 섹션 머리 히트존(투명 틀 · 라벨·배지 아님) 위 · 블럭이 안 잘림(clip-path none) ⇒ 그 자리 맨 위에 그려진 것 = 걸친 블럭 → 고른 것 아니어도
+       ⑵ 다음 섹션 몸 위(블럭이 가려짐) ⇒ 다음 섹션 몫 · 단 «고른» 블럭의 상자 안이면 그 블럭(고른 것의 상자 안 끌기 = 그것을 끎)
+     받을 때 = 원 누름 preventDefault(네이티브 끌기 막음) + 블럭 안 맨 위 요소에 같은 좌표 mousedown · 뒤따르는 click 도 그 요소로(그냥 클릭 = 블럭 고름).
+     window 캡처 = 다른 누름 처리기보다 먼저. ⛔⇧ 누름·같은 섹션 안 = 손 0.
+     shortcut: 회전한 블럭은 축정렬 상자로 잰다 — 모서리 빈 자리도 블럭이 받는다 · 문제 되면 elementsFromPoint 로 좁힌다. */
   window.addEventListener('mousedown', (e) => {
     if (e.button !== 0 || e.shiftKey || !e.isTrusted) return;
     const tSec = e.target?.closest?.('.section-block');
     if (!tSec) return;
+    const onHz = e.target.classList?.contains('section-hitzone');
     for (const pe of document.querySelectorAll('.section-block > [data-overlay-block="true"]')) {
-      if (pe.parentElement === tSec || !(pe.classList.contains('selected') || pe.querySelector('.selected'))) continue;
+      if (pe.parentElement === tSec) continue;
+      const sel = pe.classList.contains('selected') || !!pe.querySelector('.selected');
+      if (!sel && !(onHz && getComputedStyle(pe).clipPath === 'none')) continue;
       const r = pe.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) continue;
       e.preventDefault(); e.stopImmediatePropagation();   // preventDefault = 네이티브 끌기 시작 막음
-      pe.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: 0, buttons: 1, metaKey: e.metaKey, altKey: e.altKey, ctrlKey: e.ctrlKey }));
+      const inner = document.elementsFromPoint(e.clientX, e.clientY).find((el) => pe.contains(el)) || pe;
+      const o = { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: 0, metaKey: e.metaKey, altKey: e.altKey, ctrlKey: e.ctrlKey };
+      /* 놓을 때: 진짜 click(다음 섹션 쪽)은 공용 0ms 삼키기로 먹고 다음 틱에 블럭 쪽 click — 끌었으면 bindFloatMoveDrag 의 120ms 삼키기가 그것도 먹는다(옛 끈 뒤 꼴 그대로) */
+      window.addEventListener('mouseup', () => { window.swallowNextClick({ immediate: true }); setTimeout(() => inner.dispatchEvent(new MouseEvent('click', { ...o, detail: 1 })), 0); }, { capture: true, once: true });
+      inner.dispatchEvent(new MouseEvent('mousedown', { ...o, buttons: 1 }));
       return;
     }
   }, true);
