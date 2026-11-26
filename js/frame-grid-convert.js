@@ -68,7 +68,8 @@
     for (const k of CELL_BORDER_KEYS) if (ds[k] !== undefined) cellBorder[k] = String(ds[k]);
     /* 블럭 외곽선 → 호스트 프레임 Stroke(네 변 한 값) — 옛 외곽선 = 블럭 자기 border(내용을 민다) · lines outer 층은 안 민다(칸 테두리와 같은 까닭). 네 변 같음은 DOM 이 잰다. */
     if (ds.blockOutline !== undefined && ctx.outlineUniform === false) why.push('블럭 외곽선 변 일부(호스트 프레임 Stroke 는 네 변 한 값 · 다음 조각)');
-    const legacyOutline = ds.blockOutline !== undefined ? String(ds.blockOutline) : null;    if (ds.blockBgOn === '1') why.push('블럭 배경(다음 조각)');   // 저장 꼴 «1»(렌더러 _gridBlockBg on: === '1') — 앞 판은 'true' 를 봐서 배경을 조용히 버렸다
+    const legacyOutline = ds.blockOutline !== undefined ? String(ds.blockOutline) : null;    if (['animFx', 'animStep', 'animGif'].some((k) => ds[k] !== undefined && ds[k] !== '')) why.push('그리드 GIF 효과(칸 차례 채우기 · data-anim-fx/anim-step · 프레임 그리드엔 아직 없음 · 다음 조각)');   // 리뷰 1 ★2 — keep 으로만 실으면 GIF 가 말없이 사라졌다
+    if (ds.blockBgOn === '1') why.push('블럭 배경(다음 조각)');   // 저장 꼴 «1»(렌더러 _gridBlockBg on: === '1') — 앞 판은 'true' 를 봐서 배경을 조용히 버렸다
     if (ds.ifgPreset) why.push('인포그래픽 프리셋(다음 조각)');
     if (ds.gridWidth || ds.fullBleed === 'true' || ds.overlayBlock === 'true') why.push('그리드 자체 폭·좌우 패딩 제외·떠 있음(다음 조각)');
     if (ctx.childCount > 0) why.push('그리드 밑 블럭(G19 · 다음 조각)');
@@ -166,12 +167,19 @@
       return { r: k.r, c: k.c, rs: k.rs || 1, cs: k.cs || 1, deco, lines };
     });
     if (h.from && h.clip !== 'false') why.push('호스트 내용 자르기를 켬(옛 그리드는 안 자른다)');
+    if (h.strays && h.strays.length) why.push(`칸 밖 블럭(호스트 바로 아래 ${h.strays.join('·')} · 옛 그리드에 자리 없음)`);   // 리뷰 1 ⑥
+    const hidden = parse(h.hidden, []);
+    if (hidden.length) {   // 리뷰 1 ★1 — 숨은 칸(합친 칸 아래 옛 줄)은 변환 때 칸 자리·합침 그대로일 때만 맞는 칸으로 돌아간다
+      const moved = h.cells.some((k) => k.gfRc !== `${k.r},${k.c},${k.rs || 1},${k.cs || 1}`);
+      const uncovered = hidden.some((x) => x.r >= h.rows.length || x.c >= h.cols.length || !h.cells.some((k) => x.r >= k.r && x.r < k.r + (k.rs || 1) && x.c >= k.c && x.c < k.c + (k.cs || 1) && !(x.r === k.r && x.c === k.c)));
+      if (moved || uncovered) why.push('숨은 칸(합친 칸 아래 옛 줄)의 자리가 변환 뒤 바뀜(트랙 옮김·풀기·지움 · 옛 줄을 맞는 칸에 못 돌림)');
+    }
     if ((h.gridLines || h.gfLines) && h.gridLines !== h.gfLines) why.push('칸 선을 바꾼 호스트(새 칸 선 모델을 옛 줄 키로 못 적음 · 다음 조각)');
     if (h.gfHostCss !== undefined && h.hostCss !== h.gfHostCss) why.push('호스트 꾸밈을 바꾼(Stroke 등 · 옛 외곽선으로 못 적음)');
     if (why.length) return { why: [...new Set(why)], plan: null };
     const cellPadY = Math.max(0, num(from.cellPadY) || 0);
     const merges = cleanMerges(h.merges, h.rows.length, h.cols.length);
-    const plan = { cols: h.cols.slice(), rows: h.rows.slice(), colGap: h.colGap, rowGap: h.rowGap, cellPadY, valign: from.valign || 'top', merges, cells, hidden: parse(h.hidden, []) };
+    const plan = { cols: h.cols.slice(), rows: h.rows.slice(), colGap: h.colGap, rowGap: h.rowGap, cellPadY, valign: from.valign || 'top', merges, cells, hidden };
     plan.ds = { valign: plan.valign, cellPadY: String(cellPadY), rowGap: String(h.rowGap), colGap: String(h.colGap), merges: JSON.stringify(merges) };
     plan.ds = { ...(from.keep || {}), ...(from.cellBorder || {}), ...(from.lines || {}), ...(from.outline != null ? { blockOutline: from.outline } : {}), ...plan.ds };
     return { why: [], plan };
@@ -184,7 +192,8 @@
     const rows = plan.rows.map((s) => ({ height: s === 'auto' ? 'auto' : parseFloat(s) - 2 * (plan.cellPadY || 0) }));
     const cells = Array.from({ length: R }, (_, r) => Array.from({ length: C }, () => (r > 0 ? { lines: [] } : {})));
     for (const k of [...plan.cells, ...(plan.hidden || [])]) {
-      const o = cells[k.r][k.c];
+      const o = cells[k.r] && cells[k.r][k.c];
+      if (!o) continue;   // 범위 밖(planFromHost 가 먼저 거절 — 던지지 않게 한 겹 더)
       for (const d of DECO) if (k.deco[d] !== undefined) o[d] = k.deco[d];
       if (k.r === 0) cols[k.c].lines = clone(k.lines); else o.lines = clone(k.lines);
     }
@@ -224,7 +233,7 @@
   function _buildCell(fc, oc, k) {
     const os = oc.style, s = fc.style;
     for (const p of CELL_CSS) if (os[p]) s[p] = os[p];
-    if (k.deco.bg && /^#|^rgb/i.test(String(k.deco.bg).trim())) fc.dataset.bg = String(k.deco.bg).trim();
+    if (k.deco.bg && os.background) fc.dataset.bg = String(k.deco.bg).trim();   // 리뷰 1 곁 — 렌더러가 그린 값이면 꼴 무관(hsl()·var() 도 · 앞 판은 #/rgb 만)
     fc.dataset.padY = String(parseFloat(os.paddingTop) || 0);
     fc.dataset.padX = String(parseFloat(os.paddingLeft) || 0);
     if (parseFloat(os.borderRadius) > 0) fc.dataset.radius = String(parseFloat(os.borderRadius));
@@ -237,9 +246,10 @@
     fc.dataset.clipContent = 'false';
     fc.style.isolation = 'isolate';   // 칸 하나 = 칠하기 한 덩어리(옛 grid 항목처럼 DOM 차례) — 위치 잡힌 글 틀이 넘쳐 옆 칸 배경 «위»로 올라오던 것(판정 3 #452·#497)
     const els = [...oc.children].filter((e) => e.hasAttribute('data-line'));
+    let missing = 0;
     k.lines.forEach((line, i) => {
       const el = els[i];
-      if (!el) return;
+      if (!el) { missing++; return; }   // 리뷰 1 ③ — 부르는 쪽이 거절로 돌린다(줄이 조용히 빠지지 않게)
       if ((line.type || 'body') === 'gap') {
         const gb = root.makeGapBlock();
         gb.style.height = el.style.height;
@@ -284,6 +294,7 @@
       wrap.appendChild(tb);
       fc.appendChild(wrap);
     });
+    return missing;
   }
 
   /** 옛 grid-block → 프레임 그리드 호스트(제자리 바꿈 · 이력 한 칸). 반환 { ok, host } | { ok:false, why[] }(아무것도 안 바뀜). */
@@ -318,11 +329,15 @@
     }
     if (p.hidden.length) host.dataset.gfHidden = JSON.stringify(p.hidden);
     if (block.dataset.layerName) host.dataset.layerName = block.dataset.layerName;
+    const short = [];
     for (const k of p.cells) {
       const fc = [...host.children].find((e) => +e.dataset.gr === k.r && +e.dataset.gc === k.c);
       const oc = inner.querySelector(`:scope > .grd-cell[data-r="${k.r}"][data-c="${k.c}"]`);
-      if (fc && oc) _buildCell(fc, oc, k);
+      if (!fc || !oc) { short.push(`칸 ${k.r + 1}·${k.c + 1}`); continue; }
+      fc.dataset.gfRc = `${k.r},${k.c},${k.rs},${k.cs}`;   // 리뷰 1 ★1 — 변환 때 칸 자리·합침(숨은 칸 짝 자)
+      if (_buildCell(fc, oc, k)) short.push(`칸 ${k.r + 1}·${k.c + 1}`);
     }
+    if (short.length) return { ok: false, why: [`옛 렌더 줄 요소가 모자람(${short.join(' · ')} · 그린 것과 모델이 어긋남)`] };   // 아직 아무것도 안 붙임
     root.applyFrameGrid(host);
     for (const fc of host.children) if (fc.dataset.gfCell) fc.dataset.gfCellCss = cellCssOf(fc);
     if (p.gridLines) { root.frameGridSetLines(host, p.gridLines); host.dataset.gfLines = host.dataset.gridLines || ''; }
@@ -330,15 +345,28 @@
     root.ensureHistoryCheckpoint?.();
     const row = block.parentElement;
     const slot = row && row.classList.contains('row') && row.children.length === 1 ? row : block;
-    slot.replaceWith(host);
-    _fixBoxes(host);
-    root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
-    if (p.gridLines) root.frameGridLinesSync?.(host);   // 붙기 전엔 track 을 못 재 층이 비었다 — 붙은 뒤 다시 그림
-    root.pushHistory?.('프레임 그리드로 바꾸기');
+    const oldId = block.id;
+    try {   // 리뷰 1 ④ — 바꿔치기 뒤 하나라도 던지면 옛 블럭을 그 자리에 되돌린다(문서가 반쪽으로 남지 않게)
+      slot.replaceWith(host);
+      if (oldId) host.id = oldId;   // 리뷰 1 ⑤ — id 로 가리키는 것(참고 이미지·IAL 복귀·주석 대상)이 안 끊기게
+      _fixBoxes(host);
+      root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
+      if (p.gridLines) root.frameGridLinesSync?.(host);   // 붙기 전엔 track 을 못 재 층이 비었다 — 붙은 뒤 다시 그림
+      root.pushHistory?.('프레임 그리드로 바꾸기');
+    } catch (e) {
+      return _undoSwap(host, slot, e);
+    }
     _restampSoon();
     root.buildLayerPanel?.();
     root.scheduleAutoSave?.();
     return { ok: true, host };
+  }
+
+  /* 바꿔치기 뒤 던짐 — 새 것을 빼고 옛 것을 제자리에(이력은 checkpoint 그대로라 한 칸도 안 쌓임) · 다시 묶기는 한 번 시도(또 던지면 삼킴) */
+  function _undoSwap(made, old, e) {
+    if (made.isConnected) made.replaceWith(old);
+    try { root.rebindAll?.({ preserveHistory: true }); } catch (_) {}
+    return { ok: false, why: [`바꾸는 중 오류 — 옛 것으로 되돌림(${(e && e.message) || e})`] };
   }
 
   /* ══ DOM 판 — 읽기·되짓기(CONV-REV) ══ */
@@ -364,12 +392,13 @@
     const tracks = (k) => parse(host.dataset[k], []).map((t) => t.s);
     const cells = [...host.children].filter((e) => e.dataset.gridCell === 'true').map((fc) => {
       const d = fc.dataset;
-      return { r: +d.gr, c: +d.gc, rs: +d.grs || 1, cs: +d.gcs || 1, clip: d.clipContent, gfCell: d.gfCell, gfCellCss: d.gfCellCss, cellCss: cellCssOf(fc),
+      return { r: +d.gr, c: +d.gc, rs: +d.grs || 1, cs: +d.gcs || 1, gfRc: d.gfRc, clip: d.clipContent, gfCell: d.gfCell, gfCellCss: d.gfCellCss, cellCss: cellCssOf(fc),
         styled: !!((d.bg && d.bg !== 'transparent') || +d.radius > 0 || +d.padY > 0 || +d.padX > 0 || +d.borderWidth > 0),
         kids: [...fc.children].map(_kidOf) };
     }).sort((a, b) => a.r - b.r || a.c - b.c);
     return { cols: tracks('gridCols'), rows: tracks('gridRows'), colGap: num(host.dataset.gridColGap) ?? 0, rowGap: num(host.dataset.gridRowGap) ?? 0,
-      merges: cells.filter((k) => k.rs * k.cs > 1).map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs })), from: parse(host.dataset.gfFrom, null), clip: host.dataset.clipContent, gridLines: host.dataset.gridLines, gfLines: host.dataset.gfLines, hostCss: hostCssOf(host), gfHostCss: host.dataset.gfHostCss, hidden: host.dataset.gfHidden, cells };
+      merges: cells.filter((k) => k.rs * k.cs > 1).map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs })), from: parse(host.dataset.gfFrom, null), clip: host.dataset.clipContent, gridLines: host.dataset.gridLines, gfLines: host.dataset.gfLines, hostCss: hostCssOf(host), gfHostCss: host.dataset.gfHostCss, hidden: host.dataset.gfHidden, cells,
+      strays: [...host.children].filter((e) => e.dataset.gridCell !== 'true' && !e.classList.contains('fg-lines')).map((e) => e.classList[0] || e.tagName.toLowerCase()) };
   }
 
   /** 프레임 그리드 호스트 → 옛 grid-block(제자리 · 이력 한 칸). 반환 { ok, block } | { ok:false, why[] }(아무것도 안 바뀜).
@@ -386,9 +415,15 @@
     if (host.dataset.layerName && host.dataset.layerName !== '그리드') block.dataset.layerName = host.dataset.layerName;
     root.renderGridBlock(block);
     root.ensureHistoryCheckpoint?.();
-    host.replaceWith(row);
-    root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
-    root.pushHistory?.('옛 그리드로 바꾸기');
+    const hostId = host.id;
+    try {
+      host.replaceWith(row);
+      if (hostId) block.id = hostId;   // 리뷰 1 ⑤ — 변환 때 지킨 옛 id 로
+      root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
+      root.pushHistory?.('옛 그리드로 바꾸기');
+    } catch (e) {
+      return _undoSwap(row, host, e);
+    }
     _restampSoon();
     root.buildLayerPanel?.();
     root.scheduleAutoSave?.();
@@ -426,7 +461,8 @@
       const b = target; target = null;
       menu.style.display = 'none';
       if (!b || !b.isConnected) return;
-      const res = fn(b);
+      let res;
+      try { res = fn(b); } catch (err) { res = { ok: false, why: [`오류 ${(err && err.message) || err}`] }; }   // 바꿔치기 전 단계 예외(읽기·계획) — 문서는 안 바뀜
       if (!res.ok) root.showToast?.(`바꾸지 않았어요 — ${res.why.join(' · ')}`);
     };
     toFrame.addEventListener('click', run(convertGridToFrame));
