@@ -186,3 +186,111 @@ test('W12 되돌림 — wrap 안 drop-indicator 는 옛 그릇에 안 감', asyn
   expect(r).toEqual({ kids: 2, ind: 0 });
   expect(s.errs).toEqual([]);
 });
+
+/* G19 3조각(대성 261127) — 프레임 안 그리드 + 밑 블럭: 거절 → 감싼 stack 프레임이 프레임 안 자리 꼴(PLACE — 자유 position/left/top/폭 · stack flex-shrink 0·align-self·stackW)을 받음 · 호스트는 감싼 프레임 안 꽉 폭
+ *   장면 = review3 S8 길(addGridBlock → 그리드 밑 블럭 2 · childGap 40 → 자유: makeAbsolute + fitGridWidthToFreeFrame · stack: 블럭 째 + align-self · 자유→stack 단추 __convertFreeLayoutToStack)
+ *   실측(accff56da · 손 0): 자유 = 옛 블럭 absolute 20·30 · 폭 637(gridWidth) · 높이 268 · 그리드 48 · 자식 dy 88·186(= 그리드 + gap 40 · 감싼 flex column gap 과 같은 꼴)
+ *   W13 자유 프레임 — 감싼 프레임 = 옛 블럭 겉 ±1 · 자식 dy ±1 · 호스트 자리 꼴 0 · 감싼 프레임 옮긴 뒤 되돌리면 옮긴 자리 · 모델·자식·childGap 같음
+ *   W14 stack 프레임(가운데) — 겉 ±1 · 되돌림 align-self 그대로 · 그 프레임 안
+ *   W15 자유 → stack 단추(flex-shrink 0 · stackW) — 감싼 프레임이 stackW·flex-shrink 받음 · 되돌림 꼴(fs·as·w·sw) = 옛 그대로
+ *   W16 [거절 그대로] 프레임 안 감싼 프레임 — 이름만 바꿈 · 배경 바꿈 = 되돌리기 거절 · DOM 무변 */
+async function frameScene(page, kind) {
+  await page.setViewportSize({ width: 1500, height: 1300 });
+  const errs = await bootApp(page);
+  const r = await page.evaluate(async ({ kind, o }) => {
+    const wait = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 50))));
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec);
+    if (kind === 'stack') window.addFrameBlock({ fullWidth: true }); else window.addFrameBlock();
+    const fr = [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].pop();
+    window.deselectAll(); window.selectSection(sec);
+    const { row, block } = window.addGridBlock(o);
+    window.addGridChild(block, 'body'); window.addGridChild(block, 'h2'); block.dataset.childGap = '40'; window.applyGridChildGap(block);
+    if (kind !== 'stack') { fr.appendChild(block); row.remove(); block.style.position = 'absolute'; block.style.left = '20px'; block.style.top = '30px'; window.fitGridWidthToFreeFrame(block, fr); }
+    else { fr.dataset.alignItems = 'center'; fr.appendChild(block); row.remove(); block.style.alignSelf = 'center'; }
+    window.rebindAll({ preserveHistory: true }); await wait();
+    if (kind === 'free2stack') { window.__convertFreeLayoutToStack(fr); await wait(); }
+    const b = document.getElementById(block.id);
+    window.deselectAll(); window.clearHistory?.(); window.pushHistory?.();
+    const z = b.getBoundingClientRect().width / b.offsetWidth || 1, F = fr.getBoundingClientRect(), B = b.getBoundingClientRect();
+    return { id: b.id, frId: fr.id, inFrame: b.parentElement === fr, pick: { fs: b.style.flexShrink, as: b.style.alignSelf, w: b.style.width, sw: b.dataset.stackW ?? null },
+      box: [B.left - F.left, B.top - F.top, B.width, B.height].map((v) => Math.round(v / z)),
+      kids: [...b.querySelectorAll(':scope > .grd-children > *')].map((k) => Math.round((k.getBoundingClientRect().top - B.top) / z)), kidIds: [...b.querySelectorAll(':scope > .grd-children > *')].map((k) => k.id),
+      model: JSON.stringify(window.getGridModel(b)) };
+  }, { kind, o: OPTS });
+  return { errs, ...r };
+}
+const fwdInFrame = (page, s, moveX) => page.evaluate(async ({ id, frId, moveX }) => {
+  const f = window.gfConvertGridToFrame(document.getElementById(id)); if (!f.ok) return { why: f.why };
+  await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 50))));
+  const fr = document.getElementById(frId), W = f.host.parentElement;
+  if (!W || W.dataset.gfWrap === undefined) return { why: ['감싼 프레임 없음'] };
+  const z = W.getBoundingClientRect().width / W.offsetWidth || 1, F = fr.getBoundingClientRect(), B = W.getBoundingClientRect();
+  const out = { why: [], wrapInFrame: W.parentElement === fr, first: W.firstElementChild === f.host,
+    box: [B.left - F.left, B.top - F.top, B.width, B.height].map((v) => Math.round(v / z)),
+    kids: [...W.children].slice(1).map((k) => Math.round((k.getBoundingClientRect().top - B.top) / z)),
+    hostPlace: ['position', 'left', 'top', 'flex-shrink', 'align-self'].map((q) => f.host.style.getPropertyValue(q)).join('') + (f.host.dataset.stackW ?? '') + (f.host.dataset.gfPlace ?? ''),
+    wrapPick: { fs: W.style.flexShrink, as: W.style.alignSelf, sw: W.dataset.stackW ?? null, pos: W.style.position } };
+  if (moveX) { W.style.left = (parseFloat(W.style.left) + moveX) + 'px'; await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 30))); }
+  const M = W.getBoundingClientRect(); out.moved = [M.left - F.left, M.top - F.top].map((v) => Math.round(v / z));
+  const back = window.gfConvertFrameToGrid(f.host); if (!back.ok) return { ...out, why: back.why };
+  await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 50))));
+  const g = back.block, G = g.getBoundingClientRect();
+  return { ...out, back: { inFrame: g.parentElement === fr, at: [G.left - F.left, G.top - F.top, G.width].map((v) => Math.round(v / z)), childGap: g.dataset.childGap ?? null,
+    kidIds: [...g.querySelectorAll(':scope > .grd-children > *')].map((k) => k.id), wraps: document.querySelectorAll('#canvas [data-gf-wrap]').length,
+    model: JSON.stringify(window.getGridModel(g)), pick: { fs: g.style.flexShrink, as: g.style.alignSelf, w: g.style.width, sw: g.dataset.stackW ?? null } } };
+}, { id: s.id, frId: s.frId, moveX });
+const near = (a, b, what) => a.forEach((v, i) => expect(Math.abs(v - b[i]), `${what} ${a} vs 옛 ${b}`).toBeLessThanOrEqual(1));
+
+test('W13 자유 프레임 안 그리드 + 밑 블럭 — 감싼 프레임이 자리 꼴 · 겉 같음 · 옮긴 뒤 되돌리면 옮긴 자리', async ({ page }) => {
+  const s = await frameScene(page, 'free');
+  expect(s.inFrame, '[전제] 그리드가 자유 프레임 직속').toBe(true);
+  const r = await fwdInFrame(page, s, 30);
+  expect(r.why).toEqual([]);
+  expect([r.wrapInFrame, r.first, r.hostPlace, r.wrapPick.pos]).toEqual([true, true, '', 'absolute']);
+  near(r.box, s.box, '감싼 겉'); near(r.kids, s.kids, '자식 dy');
+  expect(r.back.inFrame).toBe(true);
+  near(r.back.at, [...r.moved, s.box[2]], '되돌림 자리');
+  expect([r.back.childGap, r.back.kidIds, r.back.wraps, r.back.model]).toEqual(['40', s.kidIds, 0, s.model]);
+  expect(s.errs).toEqual([]);
+});
+
+test('W14 stack 프레임(가운데) 안 그리드 + 밑 블럭 — 겉 같음 · 되돌림 align-self 그대로 · 그 프레임 안', async ({ page }) => {
+  const s = await frameScene(page, 'stack');
+  expect(s.inFrame).toBe(true);
+  const r = await fwdInFrame(page, s, 0);
+  expect(r.why).toEqual([]);
+  expect([r.wrapInFrame, r.first, r.hostPlace, r.wrapPick.as]).toEqual([true, true, '', 'center']);
+  near(r.box, s.box, '감싼 겉'); near(r.kids, s.kids, '자식 dy');
+  expect([r.back.inFrame, r.back.pick, r.back.childGap, r.back.kidIds, r.back.wraps, r.back.model]).toEqual([true, s.pick, '40', s.kidIds, 0, s.model]);
+  near(r.back.at, s.box.slice(0, 3), '되돌림 겉');
+  expect(s.errs).toEqual([]);
+});
+
+test('W15 자유 → stack 단추(flex-shrink 0 · stackW) 안 그리드 + 밑 블럭 — 감싼 프레임이 stackW·flex-shrink · 되돌림 꼴 = 옛', async ({ page }) => {
+  const s = await frameScene(page, 'free2stack');
+  expect([s.inFrame, s.pick.fs, !!s.pick.sw], '[전제] stack 단추가 flex-shrink 0 · stackW').toEqual([true, '0', true]);
+  const r = await fwdInFrame(page, s, 0);
+  expect(r.why).toEqual([]);
+  expect([r.wrapInFrame, r.first, r.hostPlace, r.wrapPick.fs, r.wrapPick.sw]).toEqual([true, true, '', '0', s.pick.sw]);
+  near(r.box, s.box, '감싼 겉'); near(r.kids, s.kids, '자식 dy');
+  expect([r.back.inFrame, r.back.pick, r.back.childGap, r.back.kidIds, r.back.wraps, r.back.model]).toEqual([true, s.pick, '40', s.kidIds, 0, s.model]);
+  expect(s.errs).toEqual([]);
+});
+
+test('W16 [거절 그대로] 프레임 안 감싼 프레임 — 이름만 바꿈 · 배경 바꿈 = 되돌리기 거절 · DOM 무변', async ({ page }) => {
+  const s = await frameScene(page, 'free');
+  const r = await page.evaluate(({ id }) => {
+    const f = window.gfConvertGridToFrame(document.getElementById(id)); if (!f.ok) return { conv: f.why };
+    const W = f.host.parentElement, cv = document.getElementById('canvas'), out = [];
+    for (const edit of [() => { W.dataset.layerName = '내 묶음'; }, () => { delete W.dataset.layerName; W.style.background = '#ff0000'; W.dataset.bg = '#ff0000'; }]) {
+      edit(); const html = cv.innerHTML, b = window.gfConvertFrameToGrid(f.host);
+      out.push({ ok: b.ok, wrap: (b.why || []).join(' ').includes('감싼 프레임'), same: cv.innerHTML === html });
+    }
+    return { out };
+  }, { id: s.id });
+  expect(r.conv).toBeUndefined();
+  expect(r.out).toEqual([{ ok: false, wrap: true, same: true }, { ok: false, wrap: true, same: true }]);
+  expect(s.errs).toEqual([]);
+});

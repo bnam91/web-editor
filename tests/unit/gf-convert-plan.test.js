@@ -75,6 +75,12 @@ test('F18 그리드 밑 블럭(G19) — 거절 아님(감싸기는 DOM 판 · �
   assert.ok(p.plan, p.why.join(' | '));
 });
 
+test('F19 프레임 안 그리드 밑 블럭(G19 3조각) — 거절 아님(감싼 프레임이 자리 꼴 · 대성 261127)', () => {
+  const p = planFromLegacy(gm(M1), DS1, { childCount: 2, inFrame: true });
+  assert.ok(!p.why.join(' ').includes('밑 블럭'), p.why.join(' | '));
+  assert.ok(p.plan, p.why.join(' | '));
+});
+
 test('F5 구분선 줄 — 거절 아님 · 굵기·색·%너비·정렬·marginTop 그대로 왕복', () => {
   const m = JSON.parse(JSON.stringify(M1));
   m.cols[0].lines.push({ type: 'divider', height: 30, color: '#ff8800', widthPct: 40, align: 'right' }, { type: 'divider' });
