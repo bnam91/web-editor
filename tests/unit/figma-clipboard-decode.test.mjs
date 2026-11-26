@@ -6,13 +6,15 @@
  * D4 CSP(index.html script-src 에 'unsafe-eval' 없음): 해독기는 kiwi compileSchema(new Function)를 안 쓴다 · 결과는 compileSchema 와 같다(시험에서만 대조).
  * D5 (figma) 없거나 깨진 덩어리 → null(붙여넣기 길이 그대로 지나가게).
  * D6 픽스처 위생: amazonaws·X-Amz·Signature·token 0(base64 풀어서도).
- * 양성대조(실측은 커밋 메시지): 해독기 모듈이 없으면 전부 빨강 · _readValue 의 enum 갈래를 숫자 그대로 두면 D3·D4 빨강.
+ * 양성대조(실측은 커밋 메시지): 해독기 모듈이 없으면 전부 빨강 · _readValue 의 enum 갈래를 숫자 그대로 두면 D2·D3·D4 빨강(261126 실측 3 빨강).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+const { mkTmpRoot } = createRequire(import.meta.url)('./_tmproot.js');
 import { inflateSync } from '../../node_modules/fflate/esm/index.mjs';
 import { decompress } from '../../node_modules/fzstd/esm/index.mjs';
 import { decodeBinarySchema, compileSchema } from '../../node_modules/kiwi-schema/kiwi-esm.js';
@@ -22,7 +24,15 @@ const FX = path.join(ROOT, 'tests/unit/fixtures/figma-paste');
 const CLIPS = ['clip-1-text', 'clip-2-rect', 'clip-3-image', 'clip-4-frame', 'clip-5-autolayout'];
 const html = (c) => fs.readFileSync(path.join(FX, c + '.html'), 'utf8');
 const MOD = path.join(ROOT, 'js/io/figma-clipboard.js');
-const load = () => import('../../js/io/figma-clipboard.js');
+/* js/*.js 는 루트 type:commonjs 라 Node 가 ESM 으로 못 읽는다 — 임시 우산(type:module)에 복사 · node_modules 상대 경로는 절대 file: URL 로 */
+let _mod;
+const load = () => (_mod ||= (async () => {
+  const tmp = mkTmpRoot('gd-figclip-');
+  fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
+  const f = path.join(tmp, 'figma-clipboard.js');
+  fs.writeFileSync(f, fs.readFileSync(MOD, 'utf8').replace(/'\.\.\/\.\.\/node_modules\/([^']+)'/g, (_, r) => `'${pathToFileURL(path.join(ROOT, 'node_modules', r)).href}'`));
+  return import(pathToFileURL(f).href);
+})());
 
 test('D1 덩이 꼴 — fig-kiwi · 판 101 · 덩이 둘(deflate · zstd)', async () => {
   const { extractFigmaBuffer, splitFigKiwi } = await load();
