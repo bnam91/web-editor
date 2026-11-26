@@ -76,7 +76,6 @@
     if (ds.ifgPreset) why.push('인포그래픽 프리셋(다음 조각)');
     if (ctx.placeBad && ctx.placeBad.length) why.push(`프레임 안 자리(폭·위치) — 넣을 때 쓰는 꼴 밖(${ctx.placeBad.join(' · ')}) · 다음 조각`);   // 미카사 11A S8
     if ((ds.gridWidth && !ctx.inFrame) || ds.fullBleed === 'true' || ds.overlayBlock === 'true') why.push('그리드 자체 폭·좌우 패딩 제외·떠 있음(다음 조각)');
-    if (ctx.childCount > 0 && ctx.inFrame) why.push('프레임 안 그리드의 밑 블럭(G19 · 감싼 프레임이 프레임 자리 꼴을 받아야 함 · 다음 조각)');   // G19 섹션 흐름 = DOM 판이 감쌈(대성 261126)
     const cellPadY = Math.max(0, num(ds.cellPadY) || 0);
     const merges = cleanMerges(parse(ds.merges, []), R, C);
     /* 칸 사이 줄 → 호스트 data-grid-lines col/row(PLAN ③ 표 · 옛도 겹친 층). 켠 경계 = 옛 «경계 목록»('1,0,1') · 굵기·색·들임·통짜 = DOM 이 옛 줄 div 에서 잰 값(ctx.rules · 렌더러 기본값 사본 0). */
@@ -337,7 +336,6 @@
     /* 미카사 11A S8 — 프레임(자유·stack) 안 그리드: 넣을 때 프레임이 쓰는 자리(block-factory.js:1930-1940 _insertToFlowFrame B · block-drag.js:3226-3230 makeAbsolute ·
        grid-block.js:885 fitGridWidthToFreeFrame · frame-geometry.js:613-640 applyFrameHAlignToChild) = 자리 꼴 → 호스트로 실어 가고 되돌릴 때 그때 호스트 자리로 */
     const inFrame = !!(block.parentElement && block.parentElement.classList.contains('frame-block'));
-    const PLACE = /^(position|left|top|width|transform|align-self|margin-left|margin-right|margin-top|margin-bottom|flex-shrink)$/;   // + stack 단추 _convertFreeLayoutToStack(prop-frame.js:266-273 flex-shrink 0) · stack→자유 _convertStackToFree(:362 margin 0) — 그 손이 쓰는 값만(아래 placeBad)
     const st = block.style, placeBad = [];
     if (inFrame) {
       if (!['', 'absolute'].includes(st.position)) placeBad.push(`position ${st.position}`);
@@ -365,13 +363,15 @@
       host.style.border = `${obw}px ${bcs.borderTopStyle} ${bcs.borderTopColor}`;
       Object.assign(host.dataset, { borderWidth: String(obw), borderStyle: bcs.borderTopStyle, borderColor: hexOf(bcs.borderTopColor) });
     }
-    if (inFrame) {   // 자리 꼴을 호스트에 — 겉 같음(폭 px · 절대 좌표 · 정렬) · 자유 프레임 좌표 키도
-      const place = Object.fromEntries([...block.style].filter((q) => PLACE.test(q)).map((q) => [q, st.getPropertyValue(q)]));
-      for (const [q, v] of Object.entries(place)) host.style.setProperty(q, v);
-      if (/px$/.test(st.width)) host.dataset.width = String(Math.round(parseFloat(st.width)));
-      for (const k of ['offsetX', 'offsetY', 'stackW']) if (block.dataset[k] !== undefined) host.dataset[k] = block.dataset[k];   // stackW = stack 프레임이 폭을 다시 낼 때 읽는 뜻
-      host.dataset.gfPlace = JSON.stringify(place);
-    }
+    const kidEls = kids ? [...kids.children].filter((c) => !c.classList.contains('drop-indicator')) : [];
+    const place = inFrame ? Object.fromEntries([...block.style].filter((q) => PLACE.test(q)).map((q) => [q, st.getPropertyValue(q)])) : null;
+    const putPlace = (el) => {   // 자리 꼴을 받는 것(호스트 · G19 3조각 밑 블럭 있으면 감싼 프레임 — 그 안 호스트는 꽉 폭) — 겉 같음(폭 px · 절대 좌표 · 정렬) · 자유 프레임 좌표 키도
+      for (const [q, v] of Object.entries(place)) el.style.setProperty(q, v);
+      if (/px$/.test(st.width)) el.dataset.width = String(Math.round(parseFloat(st.width)));
+      for (const k of ['offsetX', 'offsetY', 'stackW']) if (block.dataset[k] !== undefined) el.dataset[k] = block.dataset[k];   // stackW = stack 프레임이 폭을 다시 낼 때 읽는 뜻
+      el.dataset.gfPlace = JSON.stringify(place);
+    };
+    if (place && !kidEls.length) putPlace(host);
     for (const k of ANIM_KEYS) if (block.dataset[k] !== undefined) host.dataset[k] = block.dataset[k];
     if (p.hidden.length) host.dataset.gfHidden = JSON.stringify(p.hidden);
     if (block.dataset.layerName) host.dataset.layerName = block.dataset.layerName;
@@ -392,14 +392,13 @@
     const row = block.parentElement;
     /* G19 그리드 밑 블럭 — [호스트, 자식들] 을 투명 stack 프레임으로 감싼다(대성 261126 판정 · MEASURE-gf-g19-261126.md) · 감싼 프레임 = 옛 row 안(되돌림 row 규칙과 짝)
        gfWrap = 옛 childGap 원문(되돌림은 keep 이 childGap 을 돌림) · gap = 옛 렌더 값(grid-children.js gridChildGap) · gfWrapCss = 되돌림 «꾸밈 바뀜» 자 */
-    const kidEls = kids ? [...kids.children].filter((c) => !c.classList.contains('drop-indicator')) : [];
     let wrap = null;
     if (kidEls.length) {
       wrap = root.makeFrameBlock({ fullWidth: true, bg: 'transparent' });
       const g = root.gridChildGap ? root.gridChildGap(block) : 24;
       wrap.dataset.gfWrap = block.dataset.childGap ?? '';
       wrap.dataset.gap = String(g); wrap.style.gap = `${g}px`;
-      wrap.dataset.gfWrapCss = wrap.style.cssText;
+      if (place) putPlace(wrap);
     }
     const made = wrap || host;
     const slot = !wrap && row && row.classList.contains('row') && row.children.length === 1 ? row : block;
@@ -410,7 +409,7 @@
       if (oldId) host.id = oldId;   // 리뷰 1 ⑤ — id 로 가리키는 것(참고 이미지·IAL 복귀·주석 대상)이 안 끊기게
       _fixBoxes(host);
       root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
-      if (wrap) wrap.dataset.gfWrapDs = wrapDsOf(wrap);   // 묶은 «뒤» 찍음(rebind 가 붙이는 키까지 같은 자)
+      if (wrap) { wrap.dataset.gfWrapDs = wrapDsOf(wrap); wrap.dataset.gfWrapCss = wrapCssOf(wrap); }   // 묶은 «뒤» 찍음(rebind 가 붙이는 키·stack 폭 다시 냄까지 같은 자)
       if (p.gridLines) root.frameGridLinesSync?.(host);   // 붙기 전엔 track 을 못 재 층이 비었다 — 붙은 뒤 다시 그림
       root.pushHistory?.('프레임 그리드로 바꾸기');
     } catch (e) {
@@ -431,7 +430,10 @@
   }
 
   /* ══ DOM 판 — 읽기·되짓기(CONV-REV) ══ */
-  const wrapDsOf = (w) => JSON.stringify(Object.entries(w.dataset).filter(([k]) => !/^gf[A-Z]/.test(k)).sort());   // G19 2조각 — 감싼 프레임 data 키(레이어 이름 등) 자 · gf 표식 뺌
+  const PLACE = /^(position|left|top|width|transform|align-self|margin-left|margin-right|margin-top|margin-bottom|flex-shrink)$/;   // 프레임 안 자리 꼴 — + stack 단추 _convertFreeLayoutToStack(prop-frame.js:266-273 flex-shrink 0) · stack→자유 _convertStackToFree(:362 margin 0) — 그 손이 쓰는 값만(convertGridToFrame placeBad)
+  const PLACE_DS = ['width', 'offsetX', 'offsetY', 'stackW'];   // 자리 꼴 data 키(옮김·폭 다시 냄이 씀)
+  const wrapDsOf = (w) => JSON.stringify(Object.entries(w.dataset).filter(([k]) => !/^gf[A-Z]/.test(k) && !PLACE_DS.includes(k)).sort());   // G19 2조각 — 감싼 프레임 data 키(레이어 이름 등) 자 · gf 표식 뺌 · 3조각 — 자리 꼴 키 뺌(옮김은 꾸밈이 아니다)
+  const wrapCssOf = (w) => [...w.style].filter((q) => !PLACE.test(q)).map((q) => `${q}:${w.style.getPropertyValue(q)}`).join(';');   // 3조각 — 꾸밈 자 = 자리 꼴 뺀 인라인(호스트 자리 꼴과 같은 뜻 · S8 옮긴 뒤 되돌림)
   const cellCssOf = (fc) => JSON.stringify(CELL_CSS.map((p) => fc.style[p] || ''));
   function _kidOf(e) {
     const tb = e.classList.contains('text-block') ? e
@@ -474,7 +476,7 @@
     if (wrap) {
       const w = [];
       if (wrap.firstElementChild !== host) w.push('감싼 프레임 안 호스트 앞 블럭(옛 그릇은 그리드 «밑»만)');
-      if (wrap.style.cssText !== wrap.dataset.gfWrapCss || wrap.dataset.bg !== 'transparent' || wrap.dataset.freeLayout !== undefined || wrapDsOf(wrap) !== wrap.dataset.gfWrapDs) w.push('감싼 프레임 꾸밈을 바꿈(이름 등 · 옛 그릇엔 꾸밈·이름이 없다)');   // 2조각 ① — data 만 바뀐 편집(레이어 이름 layer-panel-items.js:85)도
+      if (wrapCssOf(wrap) !== wrap.dataset.gfWrapCss || wrap.dataset.bg !== 'transparent' || wrap.dataset.freeLayout !== undefined || wrapDsOf(wrap) !== wrap.dataset.gfWrapDs) w.push('감싼 프레임 꾸밈을 바꿈(이름 등 · 옛 그릇엔 꾸밈·이름이 없다)');   // 2조각 ① — data 만 바뀐 편집(레이어 이름 layer-panel-items.js:85)도
       if (w.length) return { ok: false, why: w };
     }
     const res = planFromHost(readHost(host));
@@ -485,20 +487,21 @@
     if (m.merges.length) block.dataset.merges = JSON.stringify(m.merges);
     for (const [k, v] of Object.entries(ds)) if (!REBUILT.includes(k) && v !== undefined) block.dataset[k] = v;   // 옛 키 전부(keep · 칸 테두리 · 칸 사이 줄 · 외곽선)
     /* 프레임 안에서 온 그리드 — 지금 호스트가 «프레임 안»일 때만 그 자리(옮겼으면 옮긴 자리)로. 섹션 흐름으로 끌려 나왔으면 자리 꼴 안 실음(대성 확인 ⑴) */
-    const hostFrame = !wrap && host.parentElement && host.parentElement.classList.contains('frame-block') ? host.parentElement : null;   // 감싼 프레임은 자리 그릇이 아니다(G19 · 프레임 안 그리드 밑 블럭은 앞에서 거절)
+    const pl = wrap || host;   // 자리 꼴을 지닌 것(G19 3조각 — 밑 블럭 있으면 감싼 프레임)
+    const hostFrame = pl.parentElement && pl.parentElement.classList.contains('frame-block') ? pl.parentElement : null;   // 감싼 프레임 자체는 자리 그릇이 아니다
     for (const k of ANIM_KEYS) if (host.dataset[k] !== undefined) block.dataset[k] = host.dataset[k]; else delete block.dataset[k];   // 프레임 그리드에서 효과를 바꿨으면 그 값 · 껐으면 끔(keep 의 옛 값보다 지금 호스트)
-    const placed = host.dataset.gfPlace && hostFrame ? Object.keys(parse(host.dataset.gfPlace, {})) : null;
+    const placed = pl.dataset.gfPlace && hostFrame ? Object.keys(parse(pl.dataset.gfPlace, {})) : null;
     const freeTarget = !!(hostFrame && hostFrame.dataset.freeLayout === 'true');
     if (placed) {
-      const hw = host.style.width;
+      const hw = pl.style.width;
       if (freeTarget && block.dataset.gridWidth !== undefined && /px$/.test(hw)) block.dataset.gridWidth = String(Math.round(parseFloat(hw)));
-      for (const k of ['offsetX', 'offsetY', 'stackW']) if (host.dataset[k] !== undefined) block.dataset[k] = host.dataset[k]; else delete block.dataset[k];
-    } else if (host.dataset.gfPlace) {
+      for (const k of ['offsetX', 'offsetY', 'stackW']) if (pl.dataset[k] !== undefined) block.dataset[k] = pl.dataset[k]; else delete block.dataset[k];
+    } else if (pl.dataset.gfPlace) {
       for (const k of ['offsetX', 'offsetY']) delete block.dataset[k];   // 흐름으로 나온 그리드엔 자유 좌표 키가 뜻이 없다
     }
     if (host.dataset.layerName && host.dataset.layerName !== '그리드') block.dataset.layerName = host.dataset.layerName;
     root.renderGridBlock(block);
-    if (placed) for (const q of placed) { const v = host.style.getPropertyValue(q); if (v && !(q === 'width' && freeTarget && block.dataset.gridWidth !== undefined)) block.style.setProperty(q, v); }   // 자유 프레임 폭은 그리드 폭 모델이 그림 · stack 은 stackW 파생 폭 그대로
+    if (placed) for (const q of placed) { const v = pl.style.getPropertyValue(q); if (v && !(q === 'width' && freeTarget && block.dataset.gridWidth !== undefined)) block.style.setProperty(q, v); }   // 자유 프레임 폭은 그리드 폭 모델이 그림 · stack 은 stackW 파생 폭 그대로
     root.ensureHistoryCheckpoint?.();
     const hostId = host.id;
     const out = wrap || host, wrapKids = wrap ? [...wrap.children].slice(1).filter((c) => !c.classList.contains('drop-indicator')) : [];   // 2조각 — 끄는 중 표시선은 옛 그릇에 안 감(gridKids 와 같은 거름)

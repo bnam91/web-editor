@@ -236,8 +236,8 @@ const fwdInFrame = (page, s, moveX) => page.evaluate(async ({ id, frId, moveX })
   const M = W.getBoundingClientRect(); out.moved = [M.left - F.left, M.top - F.top].map((v) => Math.round(v / z));
   const back = window.gfConvertFrameToGrid(f.host); if (!back.ok) return { ...out, why: back.why };
   await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 50))));
-  const g = back.block, G = g.getBoundingClientRect();
-  return { ...out, back: { inFrame: g.parentElement === fr, at: [G.left - F.left, G.top - F.top, G.width].map((v) => Math.round(v / z)), childGap: g.dataset.childGap ?? null,
+  const g = back.block, G = g.getBoundingClientRect(), F2 = fr.getBoundingClientRect(), z2 = G.width / g.offsetWidth || 1;   // 되돌림 rebind 가 배율을 바꿀 수 있다(W1 과 같은 까닭) — 그 뒤 배율로 잼
+  return { ...out, back: { inFrame: g.parentElement === fr, at: [G.left - F2.left, G.top - F2.top, G.width].map((v) => Math.round(v / z2)), childGap: g.dataset.childGap ?? null,
     kidIds: [...g.querySelectorAll(':scope > .grd-children > *')].map((k) => k.id), wraps: document.querySelectorAll('#canvas [data-gf-wrap]').length,
     model: JSON.stringify(window.getGridModel(g)), pick: { fs: g.style.flexShrink, as: g.style.alignSelf, w: g.style.width, sw: g.dataset.stackW ?? null } } };
 }, { id: s.id, frId: s.frId, moveX });
