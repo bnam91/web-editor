@@ -49,7 +49,8 @@ function randomModels(n, seed) {
   const int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = (a) => a[Math.floor(rnd() * a.length)], p = (x) => rnd() < x;
   const ROLES = ['label', 'h1', 'h2', 'h3', 'body', 'caption'], COLORS = ['#ff0000', '#123456', '#888888', '#00aa55'];
   const WORDS = ['가나다', '본문 글', '짧은', '조금 더 긴 줄 글자', 'AB 12', '제목'];
-  const IMG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"/>';
+  /* ★저장 꼴 그대로(261126 훑기): 렌더러 _GRID_BG_IMG_RE 는 따옴표·괄호·<>·공백 든 값을 «안 그린다» — 앞 판 svg utf8 꼴은 헛꼴(거절만 부풀림) → base64 1×1 PNG */
+  const IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   const okLine = () => {
     const k = rnd();
     if (k < 0.12) return { type: 'gap', height: int(0, 40), ...(p(0.2) ? { marginTop: int(0, 20) } : {}) };
@@ -74,7 +75,7 @@ function randomModels(n, seed) {
     () => ({ type: pick(ROLES), text: '배지', bg: pick(COLORS) }),
     () => ({ type: 'duo', cols: [{ width: 1, lines: [okLine()] }, { width: 1, lines: [{ type: 'duo', cols: [{ width: 1, lines: [okLine()] }] }] }] }),
   ])();
-  const deco = () => { const o = {}; if (p(0.3)) o.bg = pick(COLORS); if (p(0.3)) o.padding = int(0, 24); if (p(0.25)) o.align = pick(['left', 'center', 'right']); if (p(0.2)) o.valign = pick(['top', 'middle', 'bottom']); if (p(0.15)) o.radius = int(0, 16); return o; };
+  const deco = () => { const o = {}; if (p(0.3)) o.bg = pick(COLORS); if (p(0.3)) o.padding = int(0, 24); if (p(0.05)) { const n = int(0, 24); o.padSides = [n, n, n, n]; } if (p(0.04)) o.bgFit = pick(['cover', 'contain']); if (p(0.25)) o.align = pick(['left', 'center', 'right']); if (p(0.2)) o.valign = pick(['top', 'middle', 'bottom']); if (p(0.15)) o.radius = int(0, 16); return o; };
   const lines = () => Array.from({ length: int(0, 3) }, okLine);
   const out = [];
   for (let i = 0; i < n; i++) {
@@ -93,6 +94,15 @@ function randomModels(n, seed) {
     const merges = [];
     for (let k = int(0, 2); k > 0; k--) { const r = int(0, R - 1), c = int(0, C - 1); merges.push({ r, c, rs: int(1, R - r), cs: int(1, C - c) }); }
     if (merges.length) ds.merges = JSON.stringify(merges);
+    /* 바꿀 수 있는 저장 꼴(옛 grid-block 이 dataset 에 쓰는 그대로 — updateGridBlock 꼴): 칸 사이 줄 «경계 목록» · 칸 테두리 · 외곽선 네 변 */
+    for (const ax of ['col', 'row']) if (p(0.15)) {
+      const n = (ax === 'col' ? C : R) - 1; if (n < 1) continue;
+      ds[ax + 'RuleOn'] = Array.from({ length: n }, () => (p(0.7) ? '1' : '0')).join(',');
+      ds[ax + 'RuleWidth'] = String(int(1, 8)); ds[ax + 'RuleColor'] = pick(COLORS);
+      if (p(0.4)) ds[ax + 'RuleInset'] = String(int(1, 12)); if (p(0.4)) ds[ax + 'RuleSpan'] = 'through';
+    }
+    if (p(0.12)) { ds.cellBorderWidth = String(int(1, 4)); ds.cellBorderStyle = pick(['solid', 'dashed', 'dotted']); ds.cellBorderColor = pick(COLORS); }
+    if (p(0.08)) ds.blockOutline = 'top,right,bottom,left';
     if (p(0.4)) {   // 거절감 1~2개
       for (let k = int(1, 2); k > 0; k--) {
         pick([
@@ -103,6 +113,11 @@ function randomModels(n, seed) {
           () => { ds.cellBorderWidth = '1'; },
           () => { opts.cells[0][0].bgImg = IMG; },
           () => { opts.cols[0].padSides = [1, 2, 3, 4]; },
+          () => { ds.blockBgOn = '1'; ds.blockBgColor = pick(COLORS); },   // 저장 꼴 «1»(렌더러 on: === '1')
+          () => { ds.blockOutline = 'top,bottom'; },                        // 외곽선 일부 변
+          () => { ds.cellBorderWidth = '2'; ds.cellBorderEdges = 'top,vsep'; },   // 구분선 모드
+          () => { ds.cellBorderWidth = '2'; ds.rowGap = '0'; ds.colGap = '0'; },  // 간격 0 맞닿은 선
+          () => { ds.colRuleOn = '1'; ds.colRuleWidth = String(int(21, 40)); },   // 새 칸 선 상한 넘음
         ])();
       }
     }

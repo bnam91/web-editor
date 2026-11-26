@@ -119,3 +119,15 @@ test('F9 블럭 외곽선 — 네 변 다 켜고 DOM 이 잰 네 변 같음이�
   const part = planFromLegacy(gm(M1), { ...DS1, blockOutline: 'top,bottom' }, { outlineUniform: false }).why.join(' ');
   assert.ok(part.includes('블럭 외곽선 변 일부'), part);
 });
+
+/* ── 저장 꼴 훑기(대성·지디 261126) — 판정이 «렌더러가 읽는 저장 꼴»로 비교하나 ── */
+test('F10 블럭 배경 — 저장 꼴 blockBgOn «1»(렌더러 _gridBlockBg on: ds.blockBgOn === \'1\')이면 거절 · «true» 는 렌더러가 안 켜는 값이라 거절 아님', () => {
+  assert.ok(planFromLegacy(gm(M1), { ...DS1, blockBgOn: '1', blockBgColor: '#ff0000' }, {}).why.join(' ').includes('블럭 배경'));
+  assert.deepStrictEqual(planFromLegacy(gm(M1), { ...DS1, blockBgOn: 'true' }, {}).why, []);
+});
+
+test('F11 칸 필드 명부(GRID_CELL_FIELDS) 전부 왕복 — bgFit·bgPos(그림 없으면 안 그려지는 값)도 조용히 안 버린다', () => {
+  const m = JSON.parse(JSON.stringify(M1)); m.cols[1].bgFit = 'contain'; m.cells[1][0].bgPos = 'left top';
+  const f = foldPlan(planFromLegacy(gm(m), DS1, {}).plan);
+  assert.deepStrictEqual([f.cells[0][1].bgFit, f.cells[1][1].bgFit, f.cells[1][0].bgPos], ['contain', 'contain', 'left top']);
+});
