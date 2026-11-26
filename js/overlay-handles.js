@@ -1970,7 +1970,8 @@ function showVectorResizeHandles(vb) {
   const overlay = _getOverlay();
   if (!overlay) return;
 
-  const dirs = ['nw', 'ne', 'sw', 'se'];
+  /* 0.9.13 68행 — 모서리 넷 + 변 가운데 넷(피그마 꼴 · 한 축 늘이기는 onMove 의 dir 한 글자가 이미 처리) */
+  const dirs = ['nw', 'ne', 'sw', 'se', 'n', 's', 'e', 'w'];
   dirs.forEach(dir => {
     const h = document.createElement('div');
     h.className = `vector-overlay-handle ${dir}`;
@@ -1995,7 +1996,7 @@ function _updateVectorResizeHandlePositions() {
   const HALF = 3.5;
   overlay.querySelectorAll('.vector-overlay-handle').forEach(h => {
     const dir = h.dataset.vectorResizeDir;
-    const c = _cornerScreen(_vectorResizeBlock, dir); // #14b 회전 인식(회전0=rect 모서리 동일)
+    const c = _grdHandlePoint(_vectorResizeBlock, dir); // #14b 회전 인식(모서리 = _cornerScreen · 변 = 두 모서리 가운데)
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
   });
@@ -2057,6 +2058,9 @@ function _onVectorResizeHandleMouseDown(e, vb, dir) {
     vb.dataset.w = String(newW);
     vb.dataset.h = String(newH);
     window.renderVector(vb);
+    const wIn = document.getElementById('vb-w'), hIn = document.getElementById('vb-h');   // 68행 — 패널 W/H 가 끌기를 따라온다(캔버스 블럭 손잡이와 같은 꼴)
+    if (wIn) wIn.value = String(newW);
+    if (hIn) hIn.value = String(newH);
     if (_anchor0) {
       const p = anchoredLeftTop(_anchor0.L, _anchor0.T, startW, startH, newW, newH, dir, _anchor0.deg);
       _applyOverlayPos(_vpe, p.left, p.top);

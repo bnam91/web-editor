@@ -1896,6 +1896,7 @@ function _grdImageSectionHtml(anyHit, block, host = null, coreOnly = false) {
    *   이 절의 단추를 «이미지 선택/교체» 하나로 줄였다(grid-img-crop P1 이 잠금). 바꾸기는 캔버스 우클릭
    *   (#bcm-grid-img-circle — 이미지 줄 위에선 「원형으로/사각으로 바꾸기」)에 있다. 숨긴 칸도 «줄은 남는다»(P1 의 줄 수 4). */
   const circle = !foreign && line.imgShape === 'circle';
+  const _ifgIcon = circle && !!block?.dataset?.ifgPreset && (!line.imgSrc || !!window.ifgIsIconSrc?.(line.imgSrc));   // 0.9.13 110행 — 인포그래픽 원 줄 = 아이콘(Iconify) · 사진이면 옛 길
   /* ══ ★★G20 원 «채움색» · 원 «안 글자» (현빈 2026-10-07 · 길은 지디 ⒜「작은 길」 ＋ ㉠-a) ════════════
    * ★★왜 ★패널이고 ★캔버스가 아닌가 (지디 2026-10-07 ㉠-a 판정 — ⛔되돌리기 전에 이 네 줄을 읽어라)
    *   원형 줄의 ★더블클릭은 ★이미 ★둘 다 차 있다(실측 js/block-drag.js 2306~2319 ＋ 그 위 가지):
@@ -1964,7 +1965,7 @@ function _grdImageSectionHtml(anyHit, block, host = null, coreOnly = false) {
     <div class="prop-section" id="grd-img-section" data-scope="line">
       <div class="prop-section-title">Image</div>
       <div class="prop-row">
-        <button id="grd-img-pick-btn" class="prop-btn-full">${line.imgSrc ? '이미지 교체…' : '이미지 선택…'}</button>
+        <button id="grd-img-pick-btn" class="prop-btn-full">${_ifgIcon ? (line.imgSrc ? '아이콘 교체…' : '아이콘 선택…') : (line.imgSrc ? '이미지 교체…' : '이미지 선택…')}</button>
       </div>
       <div class="prop-row"${(circle || foreign) ? ' style="display:none"' : ''}>
         <span class="prop-label" title="칸 안에서 그림이 차지하는 가로 폭(%). 100 이면 정렬이 안 보인다 — 줄일 데가 없어서다. 비우면 100.">폭(%)</span>
@@ -2030,6 +2031,11 @@ function _grdWireImageSection(block, addr, host = null) {
   const { r, c, li } = hit;
 
   document.getElementById('grd-img-pick-btn')?.addEventListener('click', () => {
+    /* 0.9.13 110행 — 인포그래픽 원 줄 = Iconify(파일 창 아님 · 현빈 1017t1i2 «인포그라피 블럭에서는 이미지 넣을 일이 없어») · 넣기 = grid-ifg-icon-pick ifgInsertIntoSelectedLine 한 문 */
+    if (!foreign && block.dataset.ifgPreset && window.ifgSelectedIconLine?.() && typeof window.openIconifyModal === 'function') {
+      window.openIconifyModal((picked) => { window.ifgInsertIntoSelectedLine?.(picked); }, { hideSize: true, prefix: window.ifgIconLook?.(block)?.set });
+      return;
+    }
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
