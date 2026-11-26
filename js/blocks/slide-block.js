@@ -13,6 +13,7 @@ import { withGuideOff } from '../io/capture-safety.js';
 import { prepareGoyaAssetsForClone } from '../io/goya-asset-inline.js';   // 236 — 미리보기(H2C) 칸 찍기도 goya-asset 을 IPC data URL 로(썸네일 T-149 · GIF 와 같은 문)
 import { gridPlusLayer } from './grid-block.js';   // SLIDE-CANVAS-PLUS-ADD-CELL-01 — 캔버스 ＋ 는 그리드 ＋ 층(#grd-plus-layer)을 빌린다(line-host 선례 · 블럭 DOM·저장·PNG 에 안 샘)
 import { bindBlock } from '../drag-drop.js';
+import { showLineGuide, hideGuides } from '../smart-guides.js';   // 266 가운데 안내선 = 블럭 끌기 스마트 가이드 선(새 꼴 0)
 import {
   SLIDE_FX, SLIDE_MAX, SLIDE_LAYOUT_DEFAULT, SLIDE_ANIM_DEFAULT, normLayout, normAnim, diffFromDefault,
   slideGeom, loopSec, slideOffset, gifPlan, slideInfoText, drawSlides, slideAxis, normCardW, normCardH, normRadius, CELL_SHADOWS, cellShadowPad, slideInPlace, inPlaceState, drawInPlace, slideCentered, centerState, centerTrackShift, slideWipe, wipePos, drawWipe, WIPE_LINE, WIPE_KNOB, WIPE_LINE_W, WIPE_KNOB_R, trailGhosts, slideGridZoom, gridZoomFrame, drawGridZoom,
@@ -214,17 +215,24 @@ function _syncHScrollDots(block) {
   dots.children[k]?.classList.add('sld-dot-hs-on');
 }
 let _sldS = null;
+const SLIDE_SNAP_PX = 4.5;   // 화면 px — FigCraft crates/engine/src/canvas/tools/handles.rs:76 SNAP_PX(Figma 실측 4.4 붙음 · 4.6 안 붙음 · 배율 무관)
 function _makeScrollBar(block) {
   const r = document.createElement('input');
   r.type = 'range'; r.className = 'sld-hscroll'; r.min = '0'; r.step = '1'; r.title = '가로로 밀어 보기(임시 · «스크롤 고정» 켜면 그 자리로 내보냄)';
   r.style.cssText = 'position:absolute;pointer-events:auto;transform:translate(0,-50%);accent-color:var(--ui-accent-primary);';
   r.addEventListener('mousedown', (e) => e.stopPropagation());
   r.addEventListener('input', () => {
-    const v = +r.value;
+    /* 266 SLIDE-CENTER-GUIDE-01 — 칸 가운데가 블럭 가운데에 화면 SNAP_PX 안이면 자석(그 자리로) + 가운데 세로 안내선(smart-guides 선 · 블럭 끌기와 같은 꼴) */
+    let v = +r.value;
+    const z = (window.currentZoom || 40) / 100, br = block.getBoundingClientRect(), bc = (br.left + br.right) / 2, x0 = _fixedX(block) || _hsX(block);
+    const near = [...(block.querySelector(':scope > .sld-track')?.children || [])].map((c) => { const cr = c.getBoundingClientRect(); return Math.round(x0 + ((cr.left + cr.right) / 2 - bc) / z); })
+      .filter((t) => t >= 0 && t <= +r.max).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
+    if (near !== undefined && Math.abs(near - v) * z <= SLIDE_SNAP_PX) { v = near; r.value = String(v); showLineGuide('vertical', bc, br.top, br.height); }
+    else hideGuides();
     if (_fixedX(block)) { block.dataset.scrollX = String(v); renderSlideBlock(block); }   // 고정 중 = 고정 값을 옮김
     else _setHScroll(block, v);   // 임시(저장 흔적 0 — 134 부터 scrollLeft 대신 값+translate)
   });
-  r.addEventListener('change', () => { if (_fixedX(block)) { window.pushHistory?.('슬라이드 스크롤 고정'); window.scheduleAutoSave?.(); } });
+  r.addEventListener('change', () => { hideGuides(); if (_fixedX(block)) { window.pushHistory?.('슬라이드 스크롤 고정'); window.scheduleAutoSave?.(); } });
   return r;
 }
 
@@ -302,25 +310,6 @@ function _makeSlidePlus(block) {
   });
   return btn;
 }
-/* SLIDE-HEIGHT-HANDLE-01 — 고른 슬라이드(사진·프레임 둘 다) 오른쪽 아래 모서리 손잡이 = 블럭 높이(layout.h) 끌기 · 칸은 트랙을 따라감 · 놓으면 이력 한 칸.
-   손잡이도 ＋ 와 같은 층(#grd-plus-layer · 블럭 DOM·저장·PNG 에 안 샘) · 꼴은 인라인(새 CSS 0). */
-let _sldH = null;
-function _makeSlideHHandle(block) {
-  const h = document.createElement('div');
-  h.className = 'sld-h-handle';
-  h.dataset.sldFor = block.id || '';
-  h.title = '높이';
-  h.style.cssText = 'position:absolute;width:12px;height:12px;box-sizing:border-box;border:1.5px solid var(--ui-accent-primary);background:var(--ui-bg-elevated);border-radius:2px;cursor:ns-resize;pointer-events:auto;transform:translate(-50%,-50%);';
-  h.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
-    e.stopPropagation(); e.preventDefault();
-    const y0 = e.clientY, h0 = readSlideState(block).layout.h, z = (window.currentZoom || 40) / 100;
-    const mv = (ev) => { setSlideLayout(block, { h: Math.round(h0 + (ev.clientY - y0) / z) }); kickSlidePlus(); };
-    const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); if (readSlideState(block).layout.h !== h0) { window.pushHistory?.('슬라이드 높이'); window.scheduleAutoSave?.(); window.showSlideProperties?.(block, { cell: block.querySelector('.sld-cell.selected') }); } };   // 142 휴먼 QA 08 — 놓은 뒤 패널 «높이» 칸도 따라오게(칸 손잡이 up 과 같은 손)
-    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
-  });
-  return h;
-}
 /* SLIDE-CELL-FRAME-HANDLES-RADIUS-SHADOW-01 — 고른 칸의 오른쪽 아래 손잡이(현빈 요구로 «칸 px 손잡이 막기»를 되돌림 — 단 값은 칸 폭 %·높이 %(data-w·data-h)로 들어가 트랙 셈과 맞다).
    끌기 = 칸 폭(가로 몫 · 블럭 폭 기준) + 높이(트랙 높이 기준 · 가로 효과) 실시간 · 놓으면 이력 한 칸 · 같은 층·같은 꼴. */
 let _sldCH = null;
@@ -334,11 +323,18 @@ function _makeCellHandle(cell, block) {
     e.stopPropagation(); e.preventDefault();
     const L = readSlideState(block).layout, bw = Math.max(1, block.offsetWidth), th = Math.max(1, block.querySelector(':scope > .sld-track')?.clientHeight || block.clientHeight);
     const x0 = e.clientX, y0 = e.clientY, w0 = normCardW(cell.dataset.w) ?? L.cardW, h0 = normCardH(cell.dataset.h) ?? 100, z = (window.currentZoom || 40) / 100;
-    const vert = slideAxis(readSlideState(block).fx) === 'y';
+    const vert = slideAxis(readSlideState(block).fx) === 'y', oh = slideCells(block).map((c) => normCardH(c.dataset.h));
     const mv = (ev) => {
       const w = Math.round(Math.max(20, Math.min(100, w0 + ((vert ? ev.clientY - y0 : ev.clientX - x0) / z / (vert ? th : bw)) * 100)));
       cell.dataset.w = String(w);
-      if (!vert) { const hh = Math.round(Math.max(20, Math.min(100, h0 + ((ev.clientY - y0) / z / th) * 100))); if (hh === 100) delete cell.dataset.h; else cell.dataset.h = String(hh); }
+      if (!vert) {
+        /* 268 SLIDE-CELL-GROW-01 — 칸 높이가 트랙(100%)을 넘으면 블럭 높이(layout.h)를 키운다(옛 판 = 100 에 막혀 «늘리기 안 됨») · 다른 칸은 px 그대로(% 다시 셈) */
+        const want = (h0 / 100) * th + (ev.clientY - y0) / z, nh = want > th ? Math.min(1200, Math.round(L.h + want - th)) : L.h, nth = th + nh - L.h;
+        const hh = nh > L.h ? 100 : Math.round(Math.max(20, Math.min(100, (want / th) * 100)));
+        if (hh === 100) delete cell.dataset.h; else cell.dataset.h = String(hh);
+        slideCells(block).forEach((c, i) => { if (c === cell) return; const p = Math.round(Math.max(20, Math.min(100, ((oh[i] ?? 100) * th) / nth))); if (p === 100) delete c.dataset.h; else c.dataset.h = String(p); });
+        if (readSlideState(block).layout.h !== nh) setSlideLayout(block, { h: nh });
+      }
       renderSlideBlock(block); kickSlidePlus();
     };
     const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); window.pushHistory?.('칸 크기'); window.scheduleAutoSave?.(); window.showSlideProperties?.(block, { cell }); };
@@ -357,12 +353,7 @@ function _syncSlidePlus() {
     Object.assign(_sldCH.el.style, { left: `${(r.right - sr.left) / z}px`, top: `${(r.bottom - sr.top) / z}px` });
   }
   const sel = document.querySelector('#canvas .slide-block.selected');
-  if (!sel || !L) { if (_sldH) { _sldH.el.remove(); _sldH = null; } }
-  else {
-    if (!_sldH || _sldH.block !== sel || !_sldH.el.isConnected) { _sldH?.el.remove(); _sldH = { block: sel, el: _makeSlideHHandle(sel) }; L.appendChild(_sldH.el); }
-    const r = sel.getBoundingClientRect(), sr = L.parentElement.getBoundingClientRect(), z = (window.currentZoom || 40) / 100;
-    Object.assign(_sldH.el.style, { left: `${(r.right - sr.left) / z}px`, top: `${(r.bottom - sr.top) / z}px` });
-  }
+  if (sel) window.showSlideResizeHandles?.(sel);   // 267 — 블럭 높이 = 공용 모서리 손잡이 넷(overlay-handles · 옛 .sld-h-handle 갈음 · 숨김은 그쪽 rAF)
   /* 임시 가로 막대 — 고른 슬라이드(접힘)이고 트랙이 블럭보다 넓을 때 · 블럭 바로 아래 */
   const sb = sel && !sel.classList.contains('sld-unfold') && _scrollMax(sel) > 0 && !slideCentered(readSlideState(sel).fx) ? sel : null;
   if (!sb || !L) { if (_sldS) { _sldS.el.remove(); _sldS = null; } }
