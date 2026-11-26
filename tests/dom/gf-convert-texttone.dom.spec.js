@@ -6,6 +6,7 @@
  *   T4 섹션 흰색 → 변환 글 242 로 안 굳음(인라인 걷힘)
  *   E1 [지킴] 같은 호스트에 새로 넣은 글 = 섹션만 어두우면 안 뒤집음(판정 ① 그대로) · 변환 글만 예외
  *   E2 사용자가 변환 글 색을 고치면 표식 둘 다 걷힘 → 섹션 흰색이어도 그 색 그대로(새 꼴로 수렴)
+ *   E3 [지킴] 그 뒤(사용자 색) 우클릭 «옛 그리드로» = «꼴을 바꾼 줄» 이유 토스트로 거절 · 문서 무변 · 이력 0(대성 261126)
  * ⛔고정 대기 0(poll). 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/gf-convert-texttone.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -111,5 +112,35 @@ test('E2 사용자가 변환 글 색을 고치면 표식 둘 다 걷힘 → 섹�
   await secBg(page, s.sec, '#ffffff');
   await expect.poll(async () => (await st(page, s.id, '자동 제목')).inline).toBe(null);   // [전제] 관측자가 돌았다
   expect(await st(page, s.id, '자동 본문')).toEqual({ inline: 'rgb(0, 255, 0)', auto: null, legacy: null, computed: 'rgb(0, 255, 0)' });
+  expect(s.errs).toEqual([]);
+});
+
+test('E3 [지킴] 사용자 색 뒤 «옛 그리드로» = «꼴을 바꾼 줄» 토스트 거절 · 문서 무변 · 이력 0', async ({ page }) => {
+  const s = await scene(page);
+  const hid = await page.evaluate((id) => {
+    window.__admin = { ...(window.__admin || {}), state: () => ({ isAdmin: true }) };
+    const f = window.gfConvertGridToFrame(document.getElementById(id));
+    const ce = [...f.host.querySelectorAll('.text-block [class^="tb-"]')].find((x) => x.textContent === '자동 본문');
+    window.editTextBlock(ce.closest('.text-block').id, { color: '#00ff00' });
+    return f.host.id;
+  }, s.id);
+  await expect.poll(async () => { const b = await st(page, hid, '자동 본문'); return [b.auto, b.legacy]; }).toEqual([null, null]);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));   // 끝 표본 재찍기 사슬 뒤 · 고정 대기 0
+  const before = await page.evaluate((hid) => {
+    window.__toasts = []; const o = window.showToast; window.showToast = function (m) { window.__toasts.push(String(m)); return o?.apply(this, arguments); };
+    /* 문서 = 캔버스 HTML 에서 고름·맴돌기 겉 클래스만 뺀 것(우클릭·메뉴가 거는 화면 상태 · 문서 아님) */
+    window.__doc = () => { const c = document.getElementById('canvas').cloneNode(true); c.querySelectorAll('[class]').forEach((e) => [...e.classList].forEach((k) => { if (/^(selected|gd-hov-|frame-see-through)/.test(k)) e.classList.remove(k); })); return c.innerHTML; };
+    window.selectBlock(hid); const t = window.getHistoryTip?.();
+    return { html: window.__doc(), seq: t && t.seq };
+  }, hid);
+  const r = await page.evaluate((hid) => { const b = document.getElementById(hid).getBoundingClientRect(); return { x: b.left + 6, y: b.top + 6 }; }, hid);
+  await page.mouse.click(r.x, r.y, { button: 'right' });
+  await expect.poll(() => page.evaluate(() => { const e = document.getElementById('bcm-gf-to-grid'); return !!e && getComputedStyle(e).display !== 'none'; })).toBe(true);
+  await page.click('#bcm-gf-to-grid');
+  await expect.poll(() => page.evaluate(() => window.__toasts.join(' | '))).toContain('꼴을 바꾼 줄');
+  const after = await page.evaluate(() => { const t = window.getHistoryTip?.(); return { html: window.__doc(), seq: t && t.seq, grids: document.querySelectorAll('#canvas .grid-block').length }; });
+  expect(after.grids).toBe(0);
+  expect(after.seq).toBe(before.seq);
+  expect(after.html).toBe(before.html);
   expect(s.errs).toEqual([]);
 });
