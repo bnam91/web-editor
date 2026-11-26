@@ -5,9 +5,11 @@
  * - pill 높이 (상하 패딩으로 조절)
  * - 5개 shape preset (pill / box / outline / circle / text)
  */
+import { wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C3)
 import { markLabelAutoColor, forgetLabelAutoColor } from './label-auto-color.js';
 import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';
 import { labelShapeFromRendered } from './_panel-rendered.js';
+import { wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
 
 export function wireLabelSection({ ctx }) {
   /* 태그 배경색 */
@@ -77,24 +79,13 @@ export function wireLabelSection({ ctx }) {
     });
   }
   /* 태그 모서리 */
-  const rSlider = document.getElementById('label-radius-slider');
-  const rNumber = document.getElementById('label-radius-number');
-  if (rSlider) {
-    rSlider.addEventListener('input', () => { ctx.contentEl.style.borderRadius = rSlider.value+'px'; rNumber.value = rSlider.value; });
-    rSlider.addEventListener('change', () => window.pushHistory?.());
-    rNumber.addEventListener('input', () => {
-      const v = Math.min(40, Math.max(0, parseInt(rNumber.value)||0));
-      ctx.contentEl.style.borderRadius = v+'px'; rSlider.value = v;
-    });
-    rNumber.addEventListener('change', () => window.pushHistory?.());
-  }
+  wireAppearanceSection({ radius: { numberId: 'label-radius-number', max: 40, apply: (v) => { ctx.contentEl.style.borderRadius = v + 'px'; }, commit: () => window.pushHistory?.() } });   // 표준 Appearance A3(슬라이더 걷음 · 칸 없으면 무동작)
 
   /* 태그 pill 높이 (상하 패딩으로 조절) — label-style-section 의 label-pill-height-slider (Tag Style 안) «한 곳».
    * ★U22(2026-10-05 · 지디 ①): Padding 절에 같은 값을 쥔 「박스 높이」(txt-label-h-*)가 하나 더 있었고
    *   양방향 동기화로 묶여 있었다(c97f4541). 값의 정체가 «태그 모양»(높이)이라 Tag Style 쪽만 남겼다.
    *   ⛔Padding 절의 «상하»(txt-pv-*)는 이번에 안 건드렸다 — U7(E101) 을 잰 뒤 처방한다.
    */
-  const pillHSlider = document.getElementById('label-pill-height-slider');
   const pillHNumber = document.getElementById('label-pill-height-number');
   // ★원형(Circle)은 «패딩으로 커지지 않는다» — CSS 가드가 padding:0 !important 로 못박고
   //   크기를 인라인 width/height 로 잡기 때문이다. 그래서 원형에선 지름을 직접 바꾼다.
@@ -112,46 +103,30 @@ export function wireLabelSection({ ctx }) {
     _stashPad('y', half);
   };
   const syncPillH = v => {
-    if (pillHSlider) pillHSlider.value = v;
     if (pillHNumber) pillHNumber.value = v;
   };
-  if (pillHSlider) {
-    pillHSlider.addEventListener('input', () => { const v=parseInt(pillHSlider.value); setPillH(v); syncPillH(v); });
-    pillHSlider.addEventListener('change', () => window.pushHistory?.());
-    pillHNumber.addEventListener('input', () => {
-      const v = Math.min(120, Math.max(0, parseInt(pillHNumber.value)||0));
-      setPillH(v); syncPillH(v);
-    });
-    pillHNumber.addEventListener('change', () => window.pushHistory?.());
-  }
+  /* ★표준 Layout(C3) — 태그 높이 슬라이더 걷음 · 한 칸 = 부품(범위 안 즉시 · change 잘라 + 이력 한 번) */
+  if (pillHNumber) wireLayoutSection({ commit: () => window.pushHistory?.(), w: { numberId: 'label-pill-height-number', max: 120, apply: setPillH } });
 
   /* 알약 «안쪽» 좌우 패딩 — 글자 양옆 여백 = 알약 폭. (바깥 «왼쪽/오른쪽 패딩» 은 알약을 통째로 안쪽으로 민다)
    * 원형은 CSS 가드가 padding:0 !important 라 줄 자체를 숨긴다. 형태 버튼이 패딩을 다시 쓰므로 누른 뒤 값을 맞춘다. */
   const pxWrap   = document.getElementById('txt-label-padx-wrap');
-  const pxSlider = document.getElementById('txt-label-padx-slider');
   const pxNumber = document.getElementById('txt-label-padx-number');
   const syncPadX = () => {
-    if (!pxSlider) return;
+    if (!pxNumber) return;
     // 원형에서 줄을 숨기는 «까닭»: css/editor-layout.css 의 `.text-block .tb-label[data-shape="circle"]`(:357 근처)가
     //   `padding: 0 !important` 라 인라인 padding 으로도 못 덮는다 — 보여 줘도 안 먹어서 숨긴다. 「원형엔 칸 없음 = 버그」가 아니다.
     if (pxWrap) pxWrap.style.display = _isCircle() ? 'none' : 'block';
     const v = Math.round(parseFloat(getComputedStyle(ctx.contentEl).paddingLeft) || 0);
-    pxSlider.value = v; pxNumber.value = v;
+    pxNumber.value = v;
   };
-  if (pxSlider) {
+  if (pxNumber) {   /* ★표준 Layout(C3) — 태그 좌우 슬라이더 걷음 · 한 칸 = 부품 */
     const setPadX = v => {
       ctx.contentEl.style.paddingLeft  = v + 'px';
       ctx.contentEl.style.paddingRight = v + 'px';
       _stashPad('x', v);
     };
-    pxSlider.addEventListener('input', () => { const v = parseInt(pxSlider.value) || 0; setPadX(v); pxNumber.value = v; });
-    pxNumber.addEventListener('input', () => {
-      const v = Math.min(100, Math.max(0, parseInt(pxNumber.value) || 0));
-      setPadX(v); pxSlider.value = v;
-    });
-    const commitPadX = () => { window.pushHistory?.(); window.scheduleAutoSave?.(); };
-    pxSlider.addEventListener('change', commitPadX);
-    pxNumber.addEventListener('change', commitPadX);
+    wireLayoutSection({ w: { numberId: 'txt-label-padx-number', max: 100, apply: setPadX } });   // commit = pushHistory + autoSave(옛 commitPadX 그대로)
   }
 
   /* 태그 형태 프리셋 */
@@ -173,39 +148,35 @@ export function wireLabelSection({ ctx }) {
     delete ctx.contentEl.dataset.shape; // 원형 가드 마커 제거(타shape에 aspect-ratio 가드 미적용)
   };
   document.getElementById('label-shape-pill')?.addEventListener('click', () => {
-    window.pushHistory?.();
     _resetLabelInline();
     ctx.contentEl.style.borderRadius = '999px';
     ctx.contentEl.style.padding       = '11px 36px';
-    const rSlider2 = document.getElementById('label-radius-slider');
-    const rNumber2 = document.getElementById('label-radius-number');
-    if (rSlider2) { rSlider2.value = 999; rNumber2.value = 999; }
+    const rNumber2 = document.getElementById('label-radius-number');   // 표준 Appearance A3 — 슬라이더 걷음
+    if (rNumber2) rNumber2.value = 999;
+    window.pushHistory?.();
     window.scheduleAutoSave?.();
   });
   document.getElementById('label-shape-box')?.addEventListener('click', () => {
-    window.pushHistory?.();
     _resetLabelInline();
     ctx.contentEl.style.borderRadius = '8px';
     ctx.contentEl.style.padding       = '11px 36px';
-    const rSlider2 = document.getElementById('label-radius-slider');
-    const rNumber2 = document.getElementById('label-radius-number');
-    if (rSlider2) { rSlider2.value = 8; rNumber2.value = 8; }
+    const rNumber2 = document.getElementById('label-radius-number');   // 표준 Appearance A3 — 슬라이더 걷음
+    if (rNumber2) rNumber2.value = 8;
+    window.pushHistory?.();
     window.scheduleAutoSave?.();
   });
   document.getElementById('label-shape-outline')?.addEventListener('click', () => {
-    window.pushHistory?.();
     _resetLabelInline();
     ctx.contentEl.style.backgroundColor = 'transparent';
     ctx.contentEl.style.border = '1.5px solid currentColor'; // 텍스트 색 따라가는 외곽선
     ctx.contentEl.style.borderRadius = '8px';
     ctx.contentEl.style.padding = '11px 36px';
-    const rSlider2 = document.getElementById('label-radius-slider');
-    const rNumber2 = document.getElementById('label-radius-number');
-    if (rSlider2) { rSlider2.value = 8; rNumber2.value = 8; }
+    const rNumber2 = document.getElementById('label-radius-number');   // 표준 Appearance A3 — 슬라이더 걷음
+    if (rNumber2) rNumber2.value = 8;
+    window.pushHistory?.();
     window.scheduleAutoSave?.();
   });
   document.getElementById('label-shape-circle')?.addEventListener('click', () => {
-    window.pushHistory?.();
     _resetLabelInline();
     // CSS 가드(.tb-label[data-shape="circle"])가 정원/padding:0을 강제 → 저장된 블록도 회복
     ctx.contentEl.dataset.shape = 'circle';
@@ -221,26 +192,24 @@ export function wireLabelSection({ ctx }) {
     // ★슬라이더를 지금 지름(64)에 맞춰 둔다. 안 맞추면 첫 드래그에서 «이전 pill 높이»부터
     //   시작해 크기가 툭 튄다(슬라이더가 가리키는 값과 실제가 어긋난 상태).
     syncPillH(64);
-    const rSlider2 = document.getElementById('label-radius-slider');
-    const rNumber2 = document.getElementById('label-radius-number');
-    if (rSlider2) { rSlider2.value = 999; rNumber2.value = 999; }
+    const rNumber2 = document.getElementById('label-radius-number');   // 표준 Appearance A3 — 슬라이더 걷음
+    if (rNumber2) rNumber2.value = 999;
+    window.pushHistory?.();
     window.scheduleAutoSave?.();
   });
   /* Oval(타원) — 폭은 글자대로 두고 border-radius:50% = 가로로 긴 타원(Circle 은 64×64 정원 · Pill 은 999px 반원 끝).
      ⚠️B1 «라벨 모양 변수»(q/cert-* · label-group · LABEL_SHAPE_KINDS.ellipse)와 별개의 텍스트 라벨 기본 프리셋이다. */
   document.getElementById('label-shape-oval')?.addEventListener('click', () => {
-    window.pushHistory?.();
     _resetLabelInline();
     ctx.contentEl.dataset.shape = 'oval';   // 마커 = 레거시 원형 안전망(css/editor-layout.css «:not([data-shape])»)에서 빠지는 표
     ctx.contentEl.style.borderRadius = '50%';
     ctx.contentEl.style.padding       = '11px 36px';
-    const rSlider2 = document.getElementById('label-radius-slider');
-    const rNumber2 = document.getElementById('label-radius-number');
-    if (rSlider2) { rSlider2.value = 999; rNumber2.value = 999; }
+    const rNumber2 = document.getElementById('label-radius-number');   // 표준 Appearance A3 — 슬라이더 걷음
+    if (rNumber2) rNumber2.value = 999;
+    window.pushHistory?.();
     window.scheduleAutoSave?.();
   });
   document.getElementById('label-shape-text')?.addEventListener('click', () => {
-    window.pushHistory?.();
     _resetLabelInline();
     ctx.contentEl.style.backgroundColor = 'transparent';
     // textgrad-ok: 바로 위 _resetLabelInline 이 clearTextGradient 를 불렀다
@@ -248,9 +217,9 @@ export function wireLabelSection({ ctx }) {
     markLabelAutoColor(ctx.contentEl);   // 0920r6 labeltext: 프리셋이 넣은 색도 «라벨이 넣은 색» — 라벨을 벗어나면 이 색만 걷어낸다
     ctx.contentEl.style.borderRadius = '0';
     ctx.contentEl.style.padding = '0';
-    const rSlider2 = document.getElementById('label-radius-slider');
-    const rNumber2 = document.getElementById('label-radius-number');
-    if (rSlider2) { rSlider2.value = 0; rNumber2.value = 0; }
+    const rNumber2 = document.getElementById('label-radius-number');   // 표준 Appearance A3 — 슬라이더 걷음
+    if (rNumber2) rNumber2.value = 0;
+    window.pushHistory?.();
     window.scheduleAutoSave?.();
   });
 
