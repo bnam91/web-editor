@@ -2946,7 +2946,7 @@ function _grdBlockBgSectionHtml(block) {
       </div>
       ${/* ★GRID-BG-RADIUS-SHADOW-01 — 「코너」 = 프레임 Style 절과 같은 말·같은 범위(prop-frame.js ss-radius 0~80) · 같은 그리개 sliderRowHTML */
         /* ★qa1642 ㉓㉔(현빈 261126) — 투명도·모서리 = 표준 Appearance 한 줄(Opacity | Corner radius · FigCraft Appearance) · 옛 투명도 슬라이더 걷음 · 그 줄 = 펼친 prop-cell-card(텍스트 Effects 카드 꼴 · 머리 누름 접기) · 저장 키 blockBgOpacity·blockBgRadius 무변 */
-        `<div class="prop-cell-card${_grdBbgCardOpen ? ' expanded' : ''}" id="grd-bbg-card"><div class="prop-cell-card-header" id="grd-bbg-card-head"><span class="prop-cell-card-title" style="flex:1;">투명도 · 모서리</span></div><div class="prop-cell-card-body" id="grd-bbg-card-body"${_grdBbgCardOpen ? '' : ' hidden'}>${
+        `<div class="prop-cell-card${_grdBbgCardOpen ? ' expanded' : ''}" id="grd-bbg-card"><div class="prop-cell-card-header" id="grd-bbg-card-head"><span class="prop-cell-card-title" style="flex:1;" title="배경 상자 전체(색·이미지) — Opacity 는 위 Fill 색의 알파와 따로 곱해진다(dataset.blockBgOpacity · 층 opacity)">Background</span></div><div class="prop-cell-card-body" id="grd-bbg-card-body"${_grdBbgCardOpen ? '' : ' hidden'}>${
         appearanceSectionHTML({ prefix: 'grd-bbg', op: { value: bg.opacity }, radius: { numberId: 'grd-bbg-radius-num', value: bg.radius, max: GRID_BLOCK_BG_RADIUS_MAX } })}</div></div>`}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 · 자리 = 블럭 배경 슬롯 안 그대로 -->
     </div>`;   /* ★U1 — 그림자(fxSectionHtml 'grdbb')는 Effects 절로 옮겼다(showGridProperties · _grdBlockBgFxHtml) */
 }

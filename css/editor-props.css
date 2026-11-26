@@ -1410,6 +1410,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .ui-appearance .ui-s2-main { flex-wrap: wrap; row-gap: var(--ui-space-1); }
 .ui-appearance .ui-s2-cell { flex-direction: row; align-items: center; gap: var(--ui-space-1); flex: 1 1 calc(100% - var(--ui-opt-col-w) - var(--ui-space-2)); }   /* 칸마다 제 줄(«Opacity [  ]» / «Corner radius [  ] ⧉») — 반 폭 둘이면 Corner radius 칸이 좁아 잘림(수지 실측 폭 < 40) · 끝 단추 자리는 남김 */
 .ui-appearance .ui-s2-cell > span { white-space: nowrap; }
+/* 263(미카사 15판 · 탑 261126) — 그리드 «블럭 배경» 카드 안만 Opacity | Corner radius 한 줄(FigCraft Appearance: 작은 라벨 위 · 칸 둘 나란히) · ⑲ 한 줄 라벨 꼴은 반 폭에서 칸이 잘려(위 주석) 이 카드는 라벨 위 꼴로 */
+#grd-bbg-card .ui-appearance .ui-s2-main { flex-wrap: nowrap; }
+#grd-bbg-card .ui-appearance .ui-s2-cell { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: var(--ui-space-0_5); }
 .ui-appearance .ui-s2-cell > .prop-icon-input { flex: 1 1 auto; min-width: 0; }
 .ui-stroke2 .ui-s2-cell > select, .ui-stroke2 .ui-s2-cell > .prop-icon-input, .ui-appearance .ui-s2-cell > .prop-icon-input, .ui-layout .ui-s2-cell > .prop-icon-input { width: 100%; min-width: 0; height: var(--ui-input-h); box-sizing: border-box; }
 .ui-stroke2 .ui-s2-main > .prop-chain-btn, .ui-appearance .ui-s2-main > .prop-chain-btn, .ui-layout .ui-s2-main > .prop-chain-btn { flex: 0 0 auto; }
