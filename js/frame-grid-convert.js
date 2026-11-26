@@ -69,6 +69,9 @@
     /* 블럭 외곽선 → 호스트 프레임 Stroke(네 변 한 값) — 옛 외곽선 = 블럭 자기 border(내용을 민다) · lines outer 층은 안 민다(칸 테두리와 같은 까닭). 네 변 같음은 DOM 이 잰다. */
     if (ds.blockOutline !== undefined && ctx.outlineUniform === false) why.push('블럭 외곽선 변 일부(호스트 프레임 Stroke 는 네 변 한 값 · 다음 조각)');
     const legacyOutline = ds.blockOutline !== undefined ? String(ds.blockOutline) : null;    if (['animFx', 'animStep', 'animGif'].some((k) => ds[k] !== undefined && ds[k] !== '')) why.push('그리드 GIF 효과(칸 차례 채우기 · data-anim-fx/anim-step · 프레임 그리드엔 아직 없음 · 다음 조각)');   // 리뷰 1 ★2 — keep 으로만 실으면 GIF 가 말없이 사라졌다
+    const fxKeys = ['rotation', 'shadow', 'fxKind', 'fxOpacity'].filter((k) => ds[k] !== undefined && ds[k] !== '');
+    if (fxKeys.length) why.push(`블럭 꾸밈(${fxKeys.join('·')} · 프레임 모드 호스트에 안 걸림 · 다음 조각)`);   // 리뷰 2 ③ — 블럭 일반 효과 키
+    if (ctx.blockStyleExtra && ctx.blockStyleExtra.length) why.push(`블럭 꾸밈(인라인 ${ctx.blockStyleExtra.join('·')} · 렌더러가 안 쓰는 꼴 · 다음 조각)`);
     if (ds.blockBgOn === '1') why.push('블럭 배경(다음 조각)');   // 저장 꼴 «1»(렌더러 _gridBlockBg on: === '1') — 앞 판은 'true' 를 봐서 배경을 조용히 버렸다
     if (ds.ifgPreset) why.push('인포그래픽 프리셋(다음 조각)');
     if (ds.gridWidth || ds.fullBleed === 'true' || ds.overlayBlock === 'true') why.push('그리드 자체 폭·좌우 패딩 제외·떠 있음(다음 조각)');
@@ -99,6 +102,7 @@
       const cell = (model.cells[r] && model.cells[r][c]) || {}, col = cols[c] || {};
       const pick = (k) => (cell[k] !== undefined ? cell[k] : col[k]);
       if (covered(r, c)) {   // 옛 grid 는 가려진 칸 데이터를 들고 있다(병합 풀면 다시 보임) — 그리지 않고 실어 둔다
+        if (pick('bgImg')) why.push(`칸 ${r + 1}·${c + 1} 숨은 칸 배경 그림(합친 칸 아래 · 숨은 데이터는 꾸밈만 실어 그림이 사라짐 · 다음 조각)`);   // 리뷰 2 ★1
         const deco = {};
         for (const k of DECO) { const v = pick(k); if (v !== undefined) deco[k] = v; }
         hidden.push({ r, c, deco, lines: clone(Array.isArray(cell.lines) ? cell.lines : []) });
@@ -190,7 +194,7 @@
   function foldPlan(plan) {
     const R = plan.rows.length, C = plan.cols.length;
     const cols = plan.cols.map((s) => ({ width: parseFloat(s) || 1, lines: [] }));
-    const rows = plan.rows.map((s) => ({ height: s === 'auto' ? 'auto' : parseFloat(s) - 2 * (plan.cellPadY || 0) }));
+    const rows = plan.rows.map((s) => ({ height: s === 'auto' ? 'auto' : Math.max(0, parseFloat(s) - 2 * (plan.cellPadY || 0)) }));   // 리뷰 2 ⑥ 하한 0
     const cells = Array.from({ length: R }, (_, r) => Array.from({ length: C }, () => (r > 0 ? { lines: [] } : {})));
     for (const k of [...plan.cells, ...(plan.hidden || [])]) {
       const o = cells[k.r] && cells[k.r][k.c];
@@ -313,10 +317,12 @@
     };
     const rules = { col: ruleOf('.grd-crule', 'width', 'top', 'bottom'), row: ruleOf('.grd-rrule', 'height', 'left', 'right') };
     const outlineUniform = new Set(sides(block)).size === 1;
+    const OWN_STYLE = /^(width|box-sizing|border-(top|right|bottom|left)-(width|style|color))$/;   // 렌더러가 블럭 자기 style 에 쓰는 것(100% 폭 · 외곽선) — 그 밖 = 다른 손이 건 꾸밈
+    const blockStyleExtra = [...block.style].filter((q) => !OWN_STYLE.test(q));
     const cellBorderOn = [...inner.querySelectorAll(':scope > .grd-cell')].some((k) => parseFloat(getComputedStyle(k).borderTopWidth) > 0 || parseFloat(getComputedStyle(k).borderLeftWidth) > 0);
     const dsx = { ...block.dataset }, padY = root.getGridCellPadY?.(block);   // 렌더러가 «읽어 그린» cellPadY(0~70 정수 · 무효 = 0) — 손 고친 저장값이 그림과 다를 때만 갈음
     if (typeof padY === 'number' && Number(dsx.cellPadY || 0) !== padY) dsx.cellPadY = String(padY);
-    const res = planFromLegacy(root.getGridModel(block), dsx, { childCount: kids ? kids.childElementCount : 0, cellBorderUniform, rules, outlineUniform, cellBorderOn });
+    const res = planFromLegacy(root.getGridModel(block), dsx, { childCount: kids ? kids.childElementCount : 0, cellBorderUniform, rules, outlineUniform, cellBorderOn, blockStyleExtra });
     if (!res.plan) return { ok: false, why: res.why };
     const p = res.plan;
     const host = root.makeFrameGrid({ cols: p.cols, rows: p.rows, colGap: p.colGap, rowGap: p.rowGap, merges: p.merges });
@@ -418,13 +424,14 @@
     root.renderGridBlock(block);
     root.ensureHistoryCheckpoint?.();
     const hostId = host.id;
+    const put = host.parentElement && host.parentElement.classList.contains('frame-block') ? block : row;   // 리뷰 2 ② — 프레임(칸 등) 안이면 블럭만 · 섹션 흐름이면 row(앞으로 갈 때 row 를 걷은 것의 짝)
     try {
-      host.replaceWith(row);
+      host.replaceWith(put);
       if (hostId) block.id = hostId;   // 리뷰 1 ⑤ — 변환 때 지킨 옛 id 로
       root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
       root.pushHistory?.('옛 그리드로 바꾸기');
     } catch (e) {
-      return _undoSwap(row, host, e);
+      return _undoSwap(put, host, e);
     }
     _restampSoon();
     root.buildLayerPanel?.();
