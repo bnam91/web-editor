@@ -93,7 +93,7 @@ const callSites = () => {
 };
 
 test('S4 부르는 자리 14 — 파일별 수(양방향 · 244 가 modal-block 하나를 걷었다 — 근거·지킴 tests/unit/modal-profile-drag-render-guard · S3 D-A 가 block-drag 하나를 더했다)', () => {
-  const want = { 'js/annotation-select.js': 4, 'js/block-drag.js': 1, 'js/blocks/radial-block.js': 1, 'js/drag-utils.js': 2, 'js/gradient-line-overlay.js': 1, 'js/overlay-float.js': 1, 'js/overlay-handles.js': 1,
+  const want = { 'js/annotation-select.js': 4, 'js/block-drag.js': 1, 'js/blocks/radial-block.js': 1, 'js/drag-utils.js': 2, 'js/gradient-line-overlay.js': 1, 'js/overlay-float.js': 2, 'js/overlay-handles.js': 1,
     'js/scratch-pad.js': 1, 'js/section-bottom-handle.js': 1, 'js/sticker-select.js': 1, 'js/table-cell-select.js': 1 };
   assert.deepEqual(callSites(), want);
   assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /<script src="js\/click-swallow\.js"><\/script>/, 'index.html 이 그 한 벌을 싣는다');
@@ -107,7 +107,7 @@ const RULERS = {
   'js/blocks/radial-block.js': null,
   'js/drag-utils.js': ['click-swallow-drag-utils-237'],
   'js/gradient-line-overlay.js': ['grad-chip-swallow-305'],
-  'js/overlay-float.js': ['overlay-shrink-gap-drag-226'],   // ★기대 바뀜(226 2회차) — 섹션 사이 틈 클릭을 걸친 블럭으로 돌릴 때 진짜 click(다음 섹션 히트존) 삼킴 · 끄면 G4 빨강
+  'js/overlay-float.js': ['overlay-shrink-gap-drag-226', 'ial-0913-fix01-rest'],   // ★기대 바뀜(226 2회차) — 섹션 사이 틈 클릭을 걸친 블럭으로 돌릴 때 진짜 click(다음 섹션 히트존) 삼킴 · 끄면 G4 빨강
   'js/overlay-handles.js': ['grid-range-clip'],
   'js/scratch-pad.js': ['marquee-sections-blocks'],
   'js/section-bottom-handle.js': ['section-bottom-handle'],

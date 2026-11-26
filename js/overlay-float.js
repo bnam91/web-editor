@@ -1080,6 +1080,17 @@ if (typeof window !== 'undefined') {   // Node 에서 직접 불러오는 unit �
     if (e.button !== 0 || e.shiftKey || !e.isTrusted) return;
     const tSec = e.target?.closest?.('.section-block');
     if (!tSec) return;
+    /* ★192 ③(미카사 9판) — 고른 떠 있는 «그룹» 위 누름 = 그룹째(안 도형 아님). FigCraft select_target(crates/doc/src/geometry.rs:310-316
+       «groups select as a whole; when something is already selected, its siblings … resolve relative to that context»).
+       옛 판: 프레임 안 그룹을 고른 뒤 누르면 안 도형 래퍼가 잡혀 그것만 그룹 안에서 움직이고 프레임 Clip 에 잘려 안 보였다(프레임 밖으로 못 뺌).
+       ⛔두 번째 누름(detail 2 = 더블클릭 들어가기)·⌘(깊이 고름)·손잡이·글 편집 = 손 0. 안 움직인 그냥 클릭은 삼킴(고름 그대로). */
+    const grp = e.detail === 1 && !e.metaKey ? e.target.closest?.('[data-group="true"][data-overlay-block="true"].selected') : null;
+    if (grp && grp !== e.target && !e.target.closest('.resize-handle, .shape-handle, .ss-resize-handle, [contenteditable="true"]')) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      window.addEventListener('mouseup', () => window.swallowNextClick({ immediate: true }), { capture: true, once: true });
+      grp.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: 0, buttons: 1, altKey: e.altKey, ctrlKey: e.ctrlKey }));
+      return;
+    }
     const onHz = e.target.classList?.contains('section-hitzone');
     for (const pe of document.querySelectorAll('.section-block > [data-overlay-block="true"]')) {
       if (pe.parentElement === tSec) continue;
