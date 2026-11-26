@@ -424,7 +424,7 @@
     root.renderGridBlock(block);
     root.ensureHistoryCheckpoint?.();
     const hostId = host.id;
-    const put = host.parentElement && host.parentElement.classList.contains('frame-block') ? block : row;   // 리뷰 2 ② — 프레임(칸 등) 안이면 블럭만 · 섹션 흐름이면 row(앞으로 갈 때 row 를 걷은 것의 짝)
+    const put = host.parentElement && host.parentElement.classList.contains('section-inner') ? row : block;   // 리뷰 2·3 ② — row 는 섹션 흐름 그릇(.section-inner 직속) 자리에서만 · 칼럼(.col)·프레임·칸 안이면 블럭만(앞으로 갈 때 «row 의 유일한 자식이면 row 째» 의 짝)
     try {
       host.replaceWith(put);
       if (hostId) block.id = hostId;   // 리뷰 1 ⑤ — 변환 때 지킨 옛 id 로
