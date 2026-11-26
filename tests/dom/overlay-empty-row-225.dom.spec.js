@@ -295,3 +295,31 @@ test('U3 [새 것·③] 페이지 전환·컴포넌트 넣기 흉내(rebindAll()
   expect(r).toEqual({ kept: true, openFolded: true });
   expect(errs).toEqual([]);
 });
+
+/* ══ 4회차(미카사 9판 · Q-225: 표 → 카드 → 이너카드 순서로 만들고 IAL 표 → 이너카드 → 캔버스 카드 = 카드 행이 빈 채 남음) ══
+   뿌리: 이너카드의 return-after = 카드 행 → 카드를 띄울 때 «앞 형제로 쥠» 막이(F2)가 걷기를 거절 */
+for (const offOrder of [['tbl', 'cvb', 'icd'], ['icd', 'cvb', 'tbl'], ['cvb', 'icd', 'tbl']]) {
+  test(`V1 [새 것] 표·캔버스 카드·이너카드 — IAL 표 → 이너카드 → 카드 = 빈 행 0 · 끄기 ${offOrder.join('→')} = 처음 차례`, async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1300 });
+    const errs = await bootApp(page);
+    const ids = await page.evaluate(async () => {
+      const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove());
+      const sec = await window.addSection(); sec.id = 'sA'; window.applyZoom?.(100);
+      const make = (fn, sel) => { window.deselectAll(); window.selectSection(sec); const before = new Set(sec.querySelectorAll(sel)); fn(); const b = [...sec.querySelectorAll(sel)].find(x => !before.has(x)); return b?.id; };
+      const tbl = make(() => window.addTableBlock(), '.table-block');
+      const cvb = make(() => window.addCanvasBlock(), '.canvas-block');
+      const icd = make(() => window.addInnerCardBlock(), '.innercard-block');
+      window.deselectAll(); window.clearHistory?.();
+      return { tbl, cvb, icd };
+    });
+    await waitZoomSettled(page, 100);
+    expect(Object.values(ids).every(Boolean), `[전제] 셋 다 만들어짐 ${JSON.stringify(ids)}`).toBe(true);
+    const flow = () => page.evaluate(() => [...document.querySelector('#sA .section-inner').children].filter(x => x.id).map(x => x.classList.contains('row') ? `row[${[...x.children].map(k => k.id).join(',')}]` : x.className.split(' ')[0]));
+    const before = await flow();
+    for (const k of ['tbl', 'icd', 'cvb']) await toggle(page, ids[k]);
+    expect(await page.evaluate(() => [...document.querySelectorAll('#sA .row')].filter(r => ![...r.children].some(k => !k.classList.contains('drop-indicator'))).length), '★셋 다 띄운 뒤 빈 행').toBe(0);
+    for (const k of offOrder) await toggle(page, ids[k]);
+    expect(await flow(), '★처음과 같은 흐름').toEqual(before);
+    expect(errs).toEqual([]);
+  });
+}
