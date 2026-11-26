@@ -47,3 +47,11 @@ test('B-3 굽기 = export · 장마다 try(안전 실패)', () => {
   const s = read('js/io/capture-safety.js');
   assert.match(bodyOf(s, 'export async function bakeFilterBlurForH2C'), /for \(const el of imgs\) \{\s*try\s*\{/, '★장마다 try 가 없다 — 한 장 실패가 캡처 전체를 죽인다');
 });
+
+test('B-4 썸네일 길: 굽기가 goya-asset 인라인(applyAndSettle) «뒤»(0.9.13 230b · 미카사 16판)', () => {
+  const s = read('js/io/save-load.js');
+  const iGoya = s.search(/await\s+_goya\.applyAndSettle\s*\(\s*clone\s*\)/);
+  const iBake = s.search(/await\s+bakeFilterBlurForH2C\s*\(\s*clone\s*\)/);
+  assert.ok(iGoya > 0, '[전제] captureThumbnail 에 goya 인라인이 없다');
+  assert.ok(iBake > iGoya, '★굽기가 goya 인라인보다 앞 — goya-asset:// 그림을 canvas 에 그려 오염(SecurityError) → 카드 썸네일 선명 원본');
+});
