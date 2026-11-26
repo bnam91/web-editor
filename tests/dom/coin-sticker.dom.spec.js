@@ -753,7 +753,7 @@ test('K14 ★내보내기 HTML — 배송본에 코인 SVG 가 그대로 실리�
     URL.createObjectURL = (b) => { blob = b; return 'blob:__stub__'; };
     URL.revokeObjectURL = () => {};
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
     return blob ? blob.text() : null;
   });
   expect(typeof html === 'string' && html.length > 1000, '★전제: 배송본 HTML 을 받았다').toBe(true);

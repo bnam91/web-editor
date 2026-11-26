@@ -242,7 +242,7 @@ test('S7 [새 것·F5] HTML 내보내기에 data-overlay-return-* 새지 않음'
     const b = document.getElementById(id);
     let blob = null; const oC = URL.createObjectURL, oR = URL.revokeObjectURL, oClick = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = (x) => { blob = x; return 'blob:__stub__'; }; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
     const html = blob ? await blob.text() : '';
     return { pre: !!b.dataset.overlayReturnParent, got: !!html, leak: /data-overlay-return-/.test(html) };
   }, block);

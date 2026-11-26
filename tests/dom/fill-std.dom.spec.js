@@ -637,7 +637,7 @@ for (const [name, make, sel, show, px, hex, fig] of F62B) {
       await page.evaluate(() => document.querySelector('#exres-modal [data-act="close"]')?.click());   // 내보내기 결과 창(#exres-modal)이 패널을 덮어 다음 눈 누름이 멈춤(실측) — 그 창의 닫기 단추로 닫음
       return page.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const x = cv.getContext('2d'); x.drawImage(im, 0, 0);
         const d = x.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 18) < 6 && Math.abs(d[i + 1] - 171) < 6 && Math.abs(d[i + 2] - 52) < 6 && d[i + 3] > 200) n++; return n; }, b64); };
-    const html = async () => { const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+    const html = async () => { const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
       const body = fsx.readFileSync(await dh.path(), 'utf8'); const xp = await context.newPage(); await xp.setViewportSize({ width: 1500, height: 1100 });
       await xp.route('**/*', (rq) => { const u = rq.request().url(); if (u === 'http://fx.test/export.html') return rq.fulfill({ contentType: 'text/html', body }); if (u.startsWith('data:') || u.startsWith('blob:')) return rq.continue(); return rq.abort(); });
       await xp.goto('http://fx.test/export.html');
@@ -1055,7 +1055,7 @@ test('D42 프레임 배경 Contain = 반복 없음(캔버스·::before·열기·
     for (let k = 0; k < d.length; k += 4) { if (d[k] > 200 && d[k + 1] < 60 && d[k + 2] < 60) red++; if (d[k] < 60 && d[k + 1] < 60 && d[k + 2] > 200) blue++; }
     return { red, blue, w: i.width }; });
   /* HTML — 받은 파일을 그대로 다른 탭에 띄워 computed 를 잰다 */
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
   const html = require('fs').readFileSync(await dh.path(), 'utf8');
   const hp = await page.context().newPage();
   await hp.setContent(html, { waitUntil: 'domcontentloaded' });

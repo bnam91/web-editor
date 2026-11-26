@@ -92,7 +92,7 @@ test('F4 PNG·HTML·Figma', async ({ page }) => {
   expect(i1 > i0 + 2000, `★PNG 그림자 잉크 ${i0} → ${i1}`).toBe(true);
   const out = await page.evaluate(async () => {
     let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click; URL.createObjectURL = function (x) { blob = x; return oc.call(URL, x); }; HTMLAnchorElement.prototype.click = function () { if (!this.download) return ok.call(this); };
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
     const html = blob ? await blob.text() : ''; const m = /text-shadow:\s*([^;"]+)/.exec(html.slice(html.indexOf('SOFT SHADOW') - 1500, html.indexOf('SOFT SHADOW')));
     const j = await window.buildFigmaExportJSON(['sS']); let tsF = null; const w = (o) => { if (!o || typeof o !== 'object' || tsF) return; if (typeof o.textShadow === 'string' && o.textShadow) { tsF = o.textShadow; return; } Object.values(o).forEach(w); }; w(j);
     return { html: m ? m[1] : '', fig: tsF || '' };

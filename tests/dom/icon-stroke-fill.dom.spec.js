@@ -93,7 +93,7 @@ test('I4 PNG 잉크 3.5 > 1 · HTML·Figma 에 stroke-width', async ({ page }) =
   const out = await page.evaluate(async () => {
     let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = function (x) { blob = x; return oc.call(URL, x); }; HTMLAnchorElement.prototype.click = function () { if (!this.download) return ok.call(this); };
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
     const html = blob ? await blob.text() : ''; const j = await window.buildFigmaExportJSON(['sI']); let n = null; const w = (o) => { if (!o || typeof o !== 'object' || n) return; if (o.id === 'icI') { n = o; return; } Object.values(o).forEach(w); }; w(j);
     return { html: /stroke-width="3.5"/.test(html), figma: !!n && /stroke-width="3.5"/.test(n.svg || '') };
   });
@@ -155,7 +155,7 @@ test('I7 [미카사 재채점 261122] Feather sun 선 두께 4 — 빛살 끝이
   const out = await page.evaluate(async () => {
     let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = function (x) { blob = x; return oc.call(URL, x); }; HTMLAnchorElement.prototype.click = function () { if (!this.download) return ok.call(this); };
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
     const html = blob ? await blob.text() : ''; const j = await window.buildFigmaExportJSON(['sI']); let n = null; const w = (o) => { if (!o || typeof o !== 'object' || n) return; if (o.id === 'icI') { n = o; return; } Object.values(o).forEach(w); }; w(j);
     return { html: /viewBox="-1 -1 26 26"/.test(html), figma: !!n && /viewBox="-1 -1 26 26"/.test(n.svg || '') };
   });

@@ -183,7 +183,7 @@ test('N6 저장 왕복이 src 를 지키고 · HTML 내보내기에 빈 슬롯 �
     let out = null;
     const oc = URL.createObjectURL; URL.createObjectURL = (b) => { out = b; return 'blob:none'; };
     const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
     return out ? await out.text() : null;
   });
   expect(html, 'HTML 산출물').toBeTruthy();

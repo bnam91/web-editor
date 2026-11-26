@@ -71,7 +71,7 @@ test('P202 핀 섹션(484)에 넣은 인포그래픽 — 넘친 부분 안 보�
   });
   const fig = await page.evaluate(() => { const find = (o) => { if (!o || typeof o !== 'object') return null; if (o.id === 'sP' && 'heightPin' in o) return o; for (const v of Object.values(o)) { const f = find(v); if (f) return f; } return null; }; return find(window.buildFigmaExportJSON(null))?.heightPin ?? null; });
   const png = await page.evaluate(async () => { try { const url = await window.exportSection(document.getElementById('sP'), 'png', 860, { returnDataUrl: true, forceH2C: true }); const i = new Image(); i.src = url; await i.decode(); return { w: i.width, h: i.height }; } catch (e) { return { err: String(e?.message || e).slice(0, 120) }; } });
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
   const html = require('fs').readFileSync(await dh.path(), 'utf8');
   const htmlPin = /id="sP"[^>]*data-height-pin="true"|data-height-pin="true"[^>]*id="sP"/.test(html) && /\.section-block\[data-height-pin="true"\]\s*>\s*\.section-inner\s*\{[^}]*overflow-y:\s*clip/.test(html);
   console.log('[P202 실측]', JSON.stringify({ t0, r, fig, png, htmlPin }));

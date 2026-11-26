@@ -368,7 +368,7 @@ test('S8c 도형 점선(사용자 4·4) — 내보내기 3경로: PNG 위 변 �
   await page.keyboard.press('Escape');
   const dashed = await runs();
   const figma = await page.evaluate((id) => { const find = (o) => { if (!o || typeof o !== 'object') return null; if (o.id === id && o.type === 'shape') return o; for (const v of Object.values(o)) { const f = find(v); if (f) return f; } return null; }; const s = find(window.buildFigmaExportJSON(null)); return s && { dash: s.strokeDasharray ?? null, join: s.strokeLinejoin ?? null }; }, id);
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
   const html = require('fs').readFileSync(await dh.path(), 'utf8');
   const htmlDash = new RegExp(`id="${id}"[\\s\\S]{0,2000}?stroke-dasharray:\\s*4(px)?,?\\s*4`).test(html);
   console.log('[S8c 실측]', JSON.stringify({ solid, dashed, figma, htmlDash }));
@@ -461,7 +461,7 @@ test('S9c radial 사용자 점선 — 내보내기 3경로: PNG 선 색 픽셀 �
   await page.keyboard.press('Escape');
   const dashed = await pink();
   const figma = await page.evaluate((id) => { const find = (o) => { if (!o || typeof o !== 'object') return null; if (o.id === id) return o; for (const v of Object.values(o)) { const f = find(v); if (f) return f; } return null; }; const b = find(window.buildFigmaExportJSON(null)); return b ? /stroke-dasharray="2 10"/.test(b.svg || '') : null; }, id);
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
   const html = require('fs').readFileSync(await dh.path(), 'utf8');
   const htmlDash = new RegExp(`id="${id}"[\\s\\S]{0,4000}?class="rdl-line"[^>]*stroke-dasharray="2 10"`).test(html);
   console.log('[S9c 실측]', JSON.stringify({ solid, dashed, figma, htmlDash }));
@@ -552,7 +552,7 @@ test('S11a 프레임 — □ 열기 · 왼쪽 끔 = 키 넷 + CSS · 표준 칸 
   const mix1 = await page.evaluate(() => { const i = document.getElementById('ss-border-w-num'); return [i.value, i.placeholder]; });
   await page.fill('#ss-stroke-w-top', '4'); await page.locator('#ss-stroke-w-top').dispatchEvent('change');
   const s2 = await sidesOf(page, sel);
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
   const html = require('fs').readFileSync(await dh.path(), 'utf8');
   const htmlSides = new RegExp(`id="${id}"[^>]*style="[^"]*border-width:\\s*4px 1px 1px 0px`).test(html) || new RegExp(`style="[^"]*border-width:\\s*4px 1px 1px 0px[^"]*"[^>]*id="${id}"`).test(html);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
@@ -769,7 +769,7 @@ test('S15b 선 — 끝점 슬롯 · 끝 삼각 = Figma JSON shapeInner(캔버스
   await page.waitForSelector('#shape-stroke-end', { state: 'attached' });
   await page.selectOption('#shape-stroke-end', 'arrow-triangle');
   const r = await page.evaluate((id) => { const find = (o) => { if (!o || typeof o !== 'object') return null; if (o.id === id && o.type === 'shape') return o; for (const v of Object.values(o)) { const f = find(v); if (f) return f; } return null; }; const j = find(window.buildFigmaExportJSON(null)); return { inner: j?.shapeInner ?? null, live: document.querySelector(`#${id} svg`).innerHTML.replace(/\s+/g, ' ').trim() }; }, id);
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
   const html = require('fs').readFileSync(await dh.path(), 'utf8');
   const htmlPoly = new RegExp(`id="${id}"[\\s\\S]{0,3000}?<polygon points="194,20 170,10 170,30"`).test(html);
   const rect = await (async () => { await openNew(page, "window.addShapeBlock('rectangle')", '.shape-block', 'showShapeProperties'); return page.evaluate(() => !!document.getElementById('shape-stroke-start')); })();

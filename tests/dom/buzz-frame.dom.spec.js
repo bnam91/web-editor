@@ -716,7 +716,7 @@ test('BZ-15 내보내기 — PNG(html2canvas 길)가 돈다 · HTML 에 장식 �
     let captured = null;
     URL.createObjectURL = (b) => { captured = b; return 'blob:buzz-spec'; };
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
     return captured ? await captured.text() : null;
   });
   expect(typeof html, '전제: 내보낸 HTML 을 가로챘다').toBe('string');
@@ -980,7 +980,7 @@ test('BZ-21 내보낸 HTML 을 글꼴 없는 화면에서 열어도 말풍선 �
     let captured = null;
     URL.createObjectURL = (b) => { captured = b; return 'blob:buzz-spec'; };
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
     return captured ? await captured.text() : null;
   });
   const rename = (html) => html.replace(/Pretendard/g, NO_FONT);
@@ -1236,7 +1236,7 @@ test('BZ-25 1013t2D2⒞ Buzz 절 「배경」 묶음 — 그라데이션 프리�
     let captured = null;
     URL.createObjectURL = (b) => { captured = b; return 'blob:buzz-spec'; };
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
     return captured ? await captured.text() : null;
   });
   expect(typeof html, '전제: 내보낸 HTML 을 가로챘다').toBe('string');

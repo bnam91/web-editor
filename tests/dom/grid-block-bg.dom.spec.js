@@ -392,7 +392,7 @@ test('B9 ★내보내기 — PNG 클론에 띠가 «픽셀로» 찍힌다 · 단
     let out = null;
     const oc = URL.createObjectURL; URL.createObjectURL = (b) => { out = b; return 'blob:none'; };
     const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
     return out ? await out.text() : null;
   });
   expect(html, 'HTML 산출물을 못 받았다').toBeTruthy();

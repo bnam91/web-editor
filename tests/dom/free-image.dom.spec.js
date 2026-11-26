@@ -89,7 +89,7 @@ test('F3 ★키 새는 곳 0', async ({ page }) => {
     const origCreate = URL.createObjectURL, origClick = HTMLAnchorElement.prototype.click;
     let blob = null;
     URL.createObjectURL = (b) => { blob = b; return 'blob:fi'; }; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
     const html = blob ? await blob.text() : '';
     const ls = Object.keys(localStorage).map((k) => k + '=' + localStorage.getItem(k)).join('\n');
     return { saved: String(window.serializeProject?.() || '').includes(FAKE), html: !!html && html.includes(FAKE), htmlOk: !!html, ls: ls.includes(FAKE), dom: document.documentElement.outerHTML.includes(FAKE) };
