@@ -118,7 +118,7 @@ test('N1 화면 — 켜면 기본 줄눈 1겹 · 모눈 2겹 · 간격 칸이 �
     slider: document.getElementById('sec-note-gap-slider')?.type ?? null,
     number: document.getElementById('sec-note-gap-number')?.type ?? null,
   }));
-  expect([kinds.slider, kinds.number], `간격 줄 = ${JSON.stringify(kinds)}`).toEqual(['range', 'number']);
+  expect([kinds.slider, kinds.number], `간격 줄 = ${JSON.stringify(kinds)}`).toEqual([null, 'number']);   // ★기대 바뀜(표준 Layout 슬롯 숫자 · 탑 워커 261125 · std128-w6 슬라이더 걷음)
   await page.locator('#sec-note-kind').selectOption('grid');
   await raf2(page);
   const grid = await bgState(page, A);

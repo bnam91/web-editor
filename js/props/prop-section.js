@@ -1,7 +1,7 @@
 import { propPanel } from '../globals.js';
 import { exportFormatOptionsHTML, isAnimFormat } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { syncSectionCheckerTextTone } from '../canvas-contrast.js';   /* T6 — 섹션 안 글자 밝기 자동(판정은 그 파일 한 자리) */
-import { blockHeaderHTML, escHtml, sliderRowHTML, checkHTML, wireNumberScrub, alignBtn } from './_helpers.js';
+import { blockHeaderHTML, escHtml, checkHTML, wireNumberScrub, alignBtn } from './_helpers.js';
 import { renderPanel, sec as panelSec, panelRenderGen } from './_panel-frame.js';
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout 패딩(탑 워커 261125)
 import { forgetLabelAutoColor } from './label-auto-color.js';
@@ -630,7 +630,7 @@ async function showSectionProperties(sec) {
     <div class="goya-cp-grad-hint">모서리마다 · 더블클릭으로 스톱 추가 · 드래그로 위치 이동 · 위 색 칸 = 고른 스톱</div>` : ''}
   `;
   /* ★t3-09 노트 배경 — 그림이 있으면 안 뜬다(메시와 같은 까닭: 그림이 주인이라 켜도 안 그려진다).
-     칸은 기존 부품만 쓴다: 켜기 = .prop-action-btn(메시 선례) · 종류 = .prop-select · 수 = sliderRowHTML · 선색 = colorFieldHTML. */
+     칸은 기존 부품만 쓴다: 켜기 = .prop-action-btn(메시 선례) · 종류 = .prop-select · 수 = layoutSlotNumberHTML(std128-w6 · 옛 sliderRowHTML) · 선색 = colorFieldHTML. */
   const noteVal = noteParse(sec.dataset.bgNote);
   const noteHTML = hasBgImg ? '' : `
     ${noteVal ? `
@@ -640,9 +640,9 @@ async function showSectionProperties(sec) {
         ${NOTE_KINDS.map((k) => `<option value="${k}" ${noteVal.kind === k ? 'selected' : ''}>${NOTE_LABEL[k]}</option>`).join('')}
       </select>
     </div>
-    ${sliderRowHTML(noteVal.kind === 'lines' ? '줄 간격' : '격자 크기', 'sec-note-gap-slider', 'sec-note-gap-number', { min: NOTE_RANGE.gap[0], max: NOTE_RANGE.gap[1], step: 1, value: noteVal.gap })}
-    ${sliderRowHTML(noteVal.kind === 'dots' ? '점 크기' : '선 두께', 'sec-note-width-slider', 'sec-note-width-number', { min: NOTE_RANGE.width[0], max: NOTE_RANGE.width[1], step: 1, value: noteVal.width })}
-    ${sliderRowHTML('투명도', 'sec-note-opacity-slider', 'sec-note-opacity-number', { min: 0, max: 100, step: 1, value: noteVal.opacity })}
+    ${layoutSlotNumberHTML({ id: 'sec-note-gap-number', label: noteVal.kind === 'lines' ? '줄 간격' : '격자 크기', value: noteVal.gap, min: NOTE_RANGE.gap[0], max: NOTE_RANGE.gap[1] })}   <!-- std128-w6 — 노트 슬라이더 셋 → 표준 슬롯 숫자(라벨 끌기 · MATRIX 검사 4) · 수 칸 id·범위·저장(dataset.bgNote) 그대로 -->
+    ${layoutSlotNumberHTML({ id: 'sec-note-width-number', label: noteVal.kind === 'dots' ? '점 크기' : '선 두께', value: noteVal.width, min: NOTE_RANGE.width[0], max: NOTE_RANGE.width[1] })}
+    ${layoutSlotNumberHTML({ id: 'sec-note-opacity-number', label: '투명도', value: noteVal.opacity, min: 0, max: 100 })}
     <div class="prop-color-row">
       <span class="prop-label">선 색</span>
       ${colorFieldHTML({ idPrefix: 'sec-note', hex: noteVal.color, alpha: 100 })}
@@ -1120,14 +1120,10 @@ async function showSectionProperties(sec) {
     pushHistory();
     showSectionProperties(sec);
   });
+  /* std128-w6 — 슬라이더 걷음 · 표준 슬롯 배선(input = 그림 · change = 잘라 그림 + pushHistory 한 번 · 라벨 끌기) */
   ['gap', 'width', 'opacity'].forEach((key) => {
-    const sl = document.getElementById(`sec-note-${key}-slider`);
-    const nu = document.getElementById(`sec-note-${key}-number`);
-    if (!sl || !nu) return;
-    const sync = () => { const v = noteParse(sec.dataset.bgNote)?.[key]; if (v != null) { sl.value = v; nu.value = v; } };   // 자른 값을 칸에 되돌려 보인다
-    sl.addEventListener('input', () => { _noteWrite({ [key]: parseInt(sl.value, 10) }); sync(); });
-    sl.addEventListener('change', () => pushHistory());
-    nu.addEventListener('change', () => { _noteWrite({ [key]: parseInt(nu.value, 10) }); sync(); pushHistory(); });
+    const [min, max] = NOTE_RANGE[key];
+    wireLayoutSection({ w: { numberId: `sec-note-${key}-number`, min, max, apply: (v) => _noteWrite({ [key]: v }) }, commit: () => pushHistory() });
   });
   wireColorField('sec-note', {
     onApply: (c) => {
