@@ -87,3 +87,25 @@ test('Q5 ⑤ HTML 내보내기에 data-gf-* 없음(숨은 칸 옛 글이 안 샘
   expect(html).not.toContain('숨은 옛 줄');
   expect(errs).toEqual([]);
 });
+
+test('Q2b ② 칼럼(.col) 안 그리드 · 칸([data-grid-cell]) 안 그리드 — 되돌리면 그 그릇에 블럭만(.row 없음) · 섹션 흐름만 row(리뷰 3 한 줄)', async ({ page }) => {
+  const { errs, id } = await scene(page, {});
+  const r = await page.evaluate((id) => {
+    const b = document.getElementById(id), row = b.parentElement;
+    const col = document.createElement('div'); col.className = 'col'; col.style.flex = '1'; col.dataset.flex = '1';
+    const r2 = document.createElement('div'); r2.className = 'row'; r2.dataset.layout = 'flex'; r2.appendChild(col);
+    row.after(r2); col.appendChild(b); row.remove();   // 섹션 > row > col > 그리드
+    const f = window.gfConvertGridToFrame(b);
+    const back = window.gfConvertFrameToGrid(f.host);
+    const inCol = { ok: back.ok, parentIsCol: back.block && back.block.parentElement === col, rowInCol: !!col.querySelector(':scope > .row') };
+    const f2 = window.gfConvertGridToFrame(back.block);
+    const outer = window.makeFrameGrid({ cols: ['1fr'], rows: ['auto'], colGap: 0, rowGap: 0, merges: [] });
+    f2.host.replaceWith(outer); window.applyFrameGrid(outer);
+    const cell = [...outer.children].find((e) => e.dataset.gridCell === 'true'); cell.appendChild(f2.host);
+    const back2 = window.gfConvertFrameToGrid(f2.host);
+    return { inCol, inCell: { ok: back2.ok, parentIsCell: back2.block && back2.block.parentElement === cell, rowInCell: !!cell.querySelector(':scope > .row') } };
+  }, id);
+  expect(r.inCol).toEqual({ ok: true, parentIsCol: true, rowInCol: false });
+  expect(r.inCell).toEqual({ ok: true, parentIsCell: true, rowInCell: false });
+  expect(errs).toEqual([]);
+});
