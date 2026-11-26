@@ -416,17 +416,13 @@ export function showPageProperties() {
           <button class="prop-type-btn" id="spl-expand-all">펼치기</button>
         </div>
       </div>
-      <div class="prop-row">
-        <span class="prop-label">형식</span>
-        <select class="prop-select" id="page-export-format">
+      <div class="prop-row" style="margin-bottom:4px;">   <!-- std128-w6 — 섹션 Export(prop-section.js 꼴·폭 한 줄)와 같은 꼴 · 옛 «형식»«폭» 라벨 줄 걷음(뜻 = aria-label) · id 그대로 -->
+        <select class="prop-select" id="page-export-format" style="flex:1;min-width:0;" aria-label="Format">
           ${/* ★t6-01 — ★꼴 명부 정본 한 자리에서 파생. ⛔selected 를 여기서 주지 않는다 —
                ★아래 _saveExportPref 둘레가 `expFmtSel.value = p.fmt` 로 ★복원한다(옛 규약 그대로). */''}
           ${exportFormatOptionsHTML()}
         </select>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">폭</span>
-        <select class="prop-select" id="page-export-width">
+        <select class="prop-select" id="page-export-width" style="flex:2;min-width:0;" aria-label="Width">
           <option value="860">860px (기본)</option>
           <option value="780">780px (쿠팡)</option>
           <option value="1000">1000px</option>
