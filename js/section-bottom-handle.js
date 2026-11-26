@@ -172,15 +172,6 @@
     return !hz || hz.getBoundingClientRect().top - r.bottom >= band;
   }
 
-  /* ★⑬ 곁(bisect: grid-cell-selected-leak · grid-cell-merge-t204 · slide-frame-cells U1) — 띠가 화면 8px 로 고정된 뒤 낮은 배율에서
-     옛(디자인 10 × 배율)보다 두꺼워져 바닥 가까운 블럭(그리드 칸 등) 누름을 먹었다. 띠 안에서 포인터 밑에 블럭이 있으면 블럭이 이긴다.
-     띠 근처에서만 잰다(elementsFromPoint 한 번) — 그 밖 이동은 비용 0. */
-  function overBlock(sec, h, ev, r, band) {
-    if (ev.clientY < r.bottom - band - 1) return false;
-    return document.elementsFromPoint(ev.clientX, ev.clientY).some((el) => el !== h && el !== sec && sec.contains(el)
-      && /(^|\s)[\w-]+-block(\s|$)/.test(el.className?.baseVal ?? el.className ?? ''));
-  }
-
   /* ★142 — 포인터가 고른 블럭 손잡이 상자 안인가. hit 가 아니라 rect 로 잰다 — 띠가 덮으면 hit 로는 손잡이가 안 보인다(XREPRO: 호버 전 hit 는 손잡이 · 호버 뒤 띠). */
   function onGrip(sec, ev) {
     return [...sec.querySelectorAll(GRIPS)].some((g) => {
@@ -199,10 +190,10 @@
     if (!sec || sec.classList.contains('section-bottom-dragging')) return;
     const h = sec.querySelector(':scope > .' + CLS);
     if (!h) return;
+    h.classList.toggle(PASS_CLS, onGrip(sec, ev));   // ★142 — 손잡이 위에선 띠가 누름을 안 가져간다(스티커 밖 띠는 그대로 끈다)
     const r = sec.getBoundingClientRect();
     const band = 8;   // 화면 px — css/section-bottom-handle.css 띠 높이 8px × --inv-zoom 과 같은 값(0.9.13 현빈QA ⑬ · 옛 10 × 배율)
     const reaches = (t) => t.getBoundingClientRect().bottom > r.bottom - band && !window.sectionPin?.isFullyHidden(t, sec);   // ⑦ 핀에 완전히 숨은 블럭은 띠에 안 닿는다
-    h.classList.toggle(PASS_CLS, onGrip(sec, ev) || overBlock(sec, h, ev, r, band));   // ★142 손잡이 위 · ⑬ 곁 블럭 위 = 띠가 누름을 안 가져간다
     h.classList.toggle(OUT_CLS, [...sec.querySelectorAll('.text-block, .sticker-block')].some(reaches)
       || (roomBelow(sec, r, band) && [...sec.querySelectorAll('.frame-block')].some(reaches)));
   }, true);
