@@ -30,7 +30,7 @@
  *   slide-fx-CTL10-dots-default-opt.patch(GIF 기본 갈래 drawDots 에 레이아웃 점 값 안 넘김) → D8 빨강(GIF 점이 옛 자리·색) — 예측
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
 async function photoScene(page, colors, opts = {}) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -265,6 +265,7 @@ test('X2 가로 밀기 — 칸이 가운데면 자석 + 가운데 안내선', as
   await page.evaluate((id) => { window.setSlideLayout(document.getElementById(id), { cardW: 50 }); window.selectBlock(id); }, id);
   const bar = page.locator('#grd-plus-layer .sld-hscroll');
   await expect(bar, '[전제] 임시 가로 막대').toHaveCount(1);
+  await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));   // 배율이 멎기 전 t 를 재면 off 20px(수지 261126 · c0aec123c 에서도 같음)
   const z = await page.evaluate(() => (window.currentZoom || 40) / 100);
   /* 둘째 칸이 가운데 오는 밀기 값(바깥에서 잼 · 지금 0) */
   const t = await page.evaluate((id) => { const b = document.getElementById(id), br = b.getBoundingClientRect(), c = b.querySelector('.sld-track').children[1].getBoundingClientRect(), z = (window.currentZoom || 40) / 100; return ((c.left + c.right) / 2 - (br.left + br.right) / 2) / z; }, id);
