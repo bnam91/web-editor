@@ -1425,8 +1425,14 @@ function renderBlock(block, parentId, x, y, availableWidth) {
                 try {
                   if (src.startsWith('data:')) b64 = src.split(',')[1];   // ★SEC ④ file:// 는 안 읽는다 — main(figma-upload-sanitize)이 허용된 것만 data: 로 바꿔 준다
                 } catch (e) {}
-                if (b64) run('set_image_fill', { nodeId: imf.id, imageSource: b64, sourceType: 'base64', scaleMode: (isObj && r.imgFit === 'contain') ? 'FIT' : 'FILL' }, { timeout: 25000 });
-                else run('set_fill_color', { nodeId: imf.id, color: { r: 1, g: 1, b: 1, a: 0 } });
+                if (b64) {
+                  const fit = (isObj && r.imgFit === 'contain') ? 'FIT' : 'FILL';
+                  run('set_image_fill', { nodeId: imf.id, imageSource: b64, sourceType: 'base64', scaleMode: fit }, { timeout: 25000 });
+                  /* 0.9.13 273 — 위치·확대 = CROP 변환(표 칸 그림과 같은 식)
+                     shortcut: 그림 실비율 모름 → 칸 비율과 같다고 보고 창(1/s)·자리((1−1/s)·p)만 · contain(FIT) 칸은 변환 안 함 — 맞지 않으면 내보내기에 naturalW/H 를 싣는다 */
+                  const s = (Number(r.imgScale) || 100) / 100, px = (r.imgX ?? 50) / 100, py = (r.imgY ?? 50) / 100;
+                  if (fit === 'FILL' && (s > 1 || px !== 0.5 || py !== 0.5)) run('apply_image_transform', { nodeId: imf.id, scaleMode: 'CROP', scale: 1 / s, translateX: (1 - 1 / s) * px, translateY: (1 - 1 / s) * py });
+                } else run('set_fill_color', { nodeId: imf.id, color: { r: 1, g: 1, b: 1, a: 0 } });
               }
             }
             // src 없으면 placeholder 빈슬롯 → goditor처럼 아무것도 안 그림(텍스트 노출 방지)

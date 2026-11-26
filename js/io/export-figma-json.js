@@ -1034,7 +1034,10 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         const cap = cmpCapOn(r) ? { cap: 1 } : {};   // 리뷰 ④ — true·'1' 도 캔버스와 같게(정규화 한 벌)   // M⑴ — 아래 글을 그리는 칸만(렌더러가 cap 없는 글은 안 그림 · 글은 실음)
         if (rd > 0) return { type: 'image', imgSrc: '', imgFit: r.imgFit || 'cover', text: r.text || '', ...cap,
                              redact: { intensity: rd, blurPx: redactPx(rd), cover: _REDACT_COVER } };
-        return { type: 'image', imgSrc: r.imgSrc || '', imgFit: r.imgFit || 'cover', text: r.text || '', ...cap };
+        /* 0.9.13 273 — 위치·확대(1012t1D3 편집기 · 캔버스 background-position/size) · 명부로 다시 걸러 실음 · 없으면 키 없음(옛 바이트) */
+        const pos = {};
+        for (const k of ['imgX', 'imgY', 'imgScale']) { if (r[k] == null || r[k] === '') continue; const v = CMP_ROW_KEEP[k](r[k]); if (v !== '' && v != null) pos[k] = v; }
+        return { type: 'image', imgSrc: r.imgSrc || '', imgFit: r.imgFit || 'cover', text: r.text || '', ...cap, ...pos };
       }
       const out = { type: 'text', text: _cmpCell(r) };
       /* B3(PLAN-cmp-B 「산출」) — 칸 서식 키 11 · 글 칸만 · 명부(CMP_ROW_KEEP)로 다시 걸러 실음(손 편집·옛 문서 대비) · 기본값 = 키 없음 = 옛 바이트 */
