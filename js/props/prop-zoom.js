@@ -2,11 +2,11 @@
 // 헤더는 신규 블록 체크리스트가 요구하는 풀 구조:
 //   prop-block-label > prop-block-icon + prop-block-info + prop-block-id
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, wireRotRow, checkHTML, wireCheck } from './_helpers.js';
+import { blockHeaderHTML, wireRotRow, checkHTML, wireCheck, wireNumberScrub } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
 import { renderPanel, sec } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
-import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2 · C3)
+import { layoutSizeRowHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2 · C3)
 import { appearanceSectionHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity(C3)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, wireStrokeSection, STROKE_POP_WHY } from './_stroke-section.js';
@@ -23,14 +23,10 @@ function _esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/* 슬라이더 + 숫자 한 쌍. dataset[key] 에 쓰고 재렌더. */
+/* 숫자 한 칸(옛 «슬라이더 + 숫자 한 쌍»). dataset[key] 에 쓰고 재렌더.
+ * std128 W1 Zoom effects(MATRIX ③ Zoom :31 via :234·:239·:240) — 슬라이더 걷음 = 표준 Layout 슬롯 숫자(라벨 끌기) · 숫자 칸 id(`${id}-num`)·범위·키 무변 · 인자 여섯 그대로(zoom-panel-slim 이 잰다) */
 function _pairRow(id, label, value, min, max, step) {
-  return `
-    <div class="prop-row">
-      <span class="prop-label">${label}</span>
-      <input type="range" class="prop-slider" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}">
-      <input type="number" class="prop-number" id="${id}-num" min="${min}" max="${max}" step="${step}" value="${value}">
-    </div>`;
+  return layoutSlotNumberHTML({ id: `${id}-num`, label, value, min, max, step });
 }
 
 export function showZoomProperties(block) {
@@ -136,8 +132,7 @@ export function showZoomProperties(block) {
         </div>
       </div>`),
       sec('content', `
-      <div class="prop-hint">${hasImg ? '이미지 — 도형 «안»에 담긴다(모양·기하는 안 바뀐다)' : '이미지를 넣으면 도형 안을 채운다'}</div>
-      <div id="zm-img-drop" style="border:2px dashed var(--ui-border-mid, #444);border-radius:6px;padding:18px 10px;text-align:center;color:var(--ui-text-muted);font-size:11px;cursor:pointer;background:var(--ui-bg-input);">
+      <div id="zm-img-drop" title="${hasImg ? '이미지 — 도형 «안»에 담긴다(모양·기하는 안 바뀐다)' : '이미지를 넣으면 도형 안을 채운다'}" style="border:2px dashed var(--ui-border-mid, #444);border-radius:6px;padding:18px 10px;text-align:center;color:var(--ui-text-muted);font-size:11px;cursor:pointer;background:var(--ui-bg-input);">
         ${hasImg ? `<img src="${_esc(st.imgSrc)}" style="max-width:80px;max-height:80px;object-fit:contain;display:block;margin:0 auto 6px;">` : ''}
         <div>이미지 드래그앤드롭<br>또는 클릭해서 선택</div>
       </div>
@@ -321,7 +316,7 @@ ${narrowRow}
   const bindPair = (id, key, label, min, max) => {
     const s = propPanel.querySelector('#' + id);
     const n = propPanel.querySelector('#' + id + '-num');
-    if (!n || (!s && id !== 'zm-rot')) return;   // Q20(시안 v10) — 회전만 슬라이더 없이 각도 칸
+    if (!n) return;   // Q20(시안 v10) 회전 · std128 W1 _pairRow — 슬라이더 없이 숫자 칸(s 는 null)
     const apply = v => {
       const val = Math.min(max, Math.max(min, v));
       /* ★크기 슬라이더는 «덧씌우개»를 지운다 — 안 지우면 핸들로 한 번 끈 뒤로 슬라이더가
@@ -344,6 +339,7 @@ ${narrowRow}
     const commit = () => { window.pushHistory?.(label); window.triggerAutoSave?.(); };
     s?.addEventListener('change', commit);
     n.addEventListener('change', commit);
+    wireNumberScrub(propPanel.querySelector('#' + id + '-num-scrub'), n, { min, max });   // 옛 슬라이더 몫 = 라벨 끌기(없는 칸이면 조용히 0)
   };
   /* ★크기 칸은 «덧씌우개»를 지운다 — 안 지우면 핸들로 한 번 끈 뒤로 칸이 아무 반응도 안 한다(w/h 가 이기기 때문 · 옛 bindPair 규율 그대로) */
   wireLayoutSection({ commit: () => { window.pushHistory?.('확대블럭 크기'); window.triggerAutoSave?.(); },
