@@ -4959,6 +4959,7 @@ html.tgs-selecting .tgs:focus-within {
 .text-block[data-fill-hidden="1"] [style*="background-clip"] { background-image: none !important; }
 .text-block[data-fill-hidden="1"] svg.lnr-svg text { fill-opacity: 0 !important; }
 .section-block[data-fill-hidden="1"] { background-color: transparent !important; }
+.grid-block[data-fill-hidden="1"] > .grd-bg { background-color: transparent !important; }   /* 217 16판 ② 그리드 블럭 배경 = 색 칠만(그림·그림자·외곽선 .grd-edge = 다른 칠 그대로 · FigCraft draw.rs:156 칠마다 따로) */
 .section-block[data-fill-hidden="1"]:not([data-bg-img]):not([data-bg-note]):not([data-bg-mesh]):not(.sec-bg-empty) { background-image: none !important; }
 
 /* 인포그래픽 편집 모드(0.9.13 201행 · js/blocks/grid-ifg-edit.js) — 평소 선택 겹(실선 틀·가운데 네모 손잡이·거터)을 숨기고 점선 틀(.ifg-edit-frame)만 보인다(미카사 201 a) */
