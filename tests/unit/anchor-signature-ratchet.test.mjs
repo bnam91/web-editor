@@ -66,7 +66,8 @@ const SELF = 'unit/anchor-signature-ratchet.test.mjs';
 /* var 39→40(int-4 합침 · 두 가지가 따로 38→39): tests/unit/unreadable-projects-list.test.js 의 fnSrc — corrupt-unreadable 과 같은 꼴(⑵ 쪽 · 닻이 는 것 아님),
    변수 pat 에 드는 것은 `async function 이름(` · `function 이름(` · `const 이름 = ` 셋뿐 — 매개변수 없음(손으로 봄 · CORRUPT-PROJECT-NOT-FINDABLE-IN-APP-01). */
 /* var 40→41: tests/unit/save-sync-ok-after-write.test.js 의 fnSrc(SAVE-SYNC-FALSE-FAIL-AFTER-WRITE-01) — corrupt-unreadable 과 같은 꼴, pat 은 매개변수 없는 셋뿐(손으로 봄). */
-const BASELINE = { sig: 51, files: 18, name: 189, sel: 6, cond: 1, lit: 247, var: 41 };
+/* var 41→42: tests/unit/capture-decorblur.test.mjs(230 DECORBLUR-H2C-SHARP · train c535c631d 에서 셋 합친 뒤 드러남) — 잡힌 것은 제 자르개 «정의» `function bodyOf(src, label)` 한 줄(capture-objectfit.test.mjs 와 같은 꼴) · 부르는 자리는 하나뿐이고 닻은 리터럴 'export async function bakeFilterBlurForH2C'(매개변수 없음 · 서명 닻 아님 · 손으로 봄 · 탑 261127). */
+const BASELINE = { sig: 51, files: 18, name: 189, sel: 6, cond: 1, lit: 247, var: 42 };
 
 const CUTTERS = ['sliceBlock', 'bodyOf', 'arrowBodyOf', 'arrowBody', 'ruleOf', 'balanced'];
 const CALL = new RegExp(`(?:${CUTTERS.join('|')})\\(\\s*[A-Za-z_$][\\w$]*\\s*,\\s*'([^']+)'`, 'g');
