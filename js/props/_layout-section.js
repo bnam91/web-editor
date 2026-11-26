@@ -224,19 +224,9 @@ function _addSlider(n) {
   s.addEventListener('change', () => drive('change'));
   const follow = () => { if (n.value) s.value = n.value; };
   n.addEventListener('input', follow); n.addEventListener('change', follow);
-  /* 자리: 표준 두 칸 줄(.ui-s2-main) = 바로 밑 슬라이더 줄(칸 자리 맞춤 · 회전 ui-rot-slide-row 꼴) · 옛 한 줄 = 걷은 슬라이더 자리(prop-row-fill) · 슬롯 숫자 줄 = 라벨과 칸 사이 */
-  const main = n.closest('.ui-s2-main');
-  if (main) {
-    let row = main.nextElementSibling;
-    if (!row?.classList.contains('ui-lay-slide-row')) {
-      row = document.createElement('div'); row.className = 'ui-s2-main prop-row ui-lay-slide-row';
-      [...main.children].forEach((c) => { const cell = document.createElement(c.classList.contains('ui-s2-cell') ? 'div' : 'span'); cell.className = c.className; cell.setAttribute('aria-hidden', 'true'); row.append(cell); });
-      main.after(row);
-    }
-    const cell = row.children[[...main.children].indexOf(n.closest('.ui-s2-cell'))];
-    if (cell) { cell.removeAttribute('aria-hidden'); cell.append(s); }
-    return;
-  }
+  /* 자리: 표준 두 칸 줄 = 그 칸(.ui-s2-cell) 안 숫자칸 바로 밑 같은 폭(탑 시안 32 ① · 따로 줄 없음 = 빈 엔드슬롯 네모 없음 · Hug 칸은 비움) · 옛 한 줄 = 걷은 슬라이더 자리(prop-row-fill) · 슬롯 숫자 줄 = 라벨과 칸 사이 */
+  const cell = n.closest('.ui-s2-main > .ui-s2-cell');
+  if (cell) { cell.append(s); return; }
   const row = n.closest('.prop-row');
   const fill = row && [...row.children].find((c) => c.classList.contains('prop-row-fill'));
   if (fill) { fill.hidden = true; fill.after(s); return; }
@@ -245,7 +235,6 @@ function _addSlider(n) {
 
 function _removeSliders(root) {
   root.querySelectorAll('input[type="range"][data-lay-for]').forEach((s) => s.remove());
-  root.querySelectorAll('.ui-lay-slide-row').forEach((r) => r.remove());
   root.querySelectorAll('.prop-row-fill[hidden]').forEach((f) => { f.hidden = false; });
 }
 
