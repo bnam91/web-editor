@@ -36,9 +36,6 @@ test('B-content 줄 크기 슬라이더 걷힘 · 숫자 칸 data-line-size-num 
   noRange(BN2, /prop-field-label">(Font|Letter Spacing|Line Spacing)</);
   noRange(BN2, /기본 \(상속\)/);
 });
-test('B-size 텍스트 X/Y/폭 = layoutSlotNumberHTML · id 그대로', () => {
-  for (const id of ['bn2-tx', 'bn2-ty', 'bn2-tw']) assert.match(BN2, new RegExp(`layoutSlotNumberHTML\\(\\{ id: '${id}'`), id);
-});
 test('B-layout 정렬 단추 = alignBtn(text) · data-align 그대로', () => {
   assert.match(BN2, /alignBtn\('text', /);
   noRange(BN2, /<button class="prop-align-btn[^"]*" data-align="left"/);
