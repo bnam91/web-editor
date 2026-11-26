@@ -132,8 +132,8 @@ test('F11 칸 필드 명부(GRID_CELL_FIELDS) 전부 왕복 — bgFit·bgPos(그
   assert.deepStrictEqual([f.cells[0][1].bgFit, f.cells[1][1].bgFit, f.cells[1][0].bgPos], ['contain', 'contain', 'left top']);
 });
 
-test('F12 ★2 그리드 GIF 효과(data-anim-fx/anim-step · grid-step.js) — 있으면 거절(프레임 그리드엔 칸 차례 채우기 없음 · 조용히 버리지 않게)', () => {
-  for (const k of ['animFx', 'animStep', 'animGif']) assert.ok(planFromLegacy(gm(M1), { ...DS1, [k]: k === 'animStep' ? '{"dur":1}' : 'step-fill' }, {}).why.join(' ').includes('GIF'), k);
+test('F12 그리드 GIF 효과(data-anim-fx/anim-step/anim-gif) — 거절 아님(15 GRIDSTEP 머지 뒤 프레임 그리드 호스트도 신호등 · animation-engine.js _mkOf · 키는 호스트로 실어 감 · 앞 판 ★2 거절을 엶)', () => {
+  for (const k of ['animFx', 'animStep', 'animGif']) assert.ok(!planFromLegacy(gm(M1), { ...DS1, [k]: k === 'animStep' ? '{"dwell":1.2}' : 'step-pop' }, {}).why.join(' ').includes('GIF'), k);
 });
 
 test('F13 칸 사이 줄 — 칸 테두리와 함께면 거절(옛 줄은 칸 테두리 안쪽 기준 · 수지 DOM 실측) · 켠 경계를 옛이 하나도 안 그렸으면(전부 합친 칸 안) 거절 아님 · 줄 없음', () => {
