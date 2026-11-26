@@ -83,13 +83,16 @@ test('G1 [지킴] 그리드 아닌 보통 프레임 어두운 바탕 위 글 = �
   const { errs } = await scene(page);
   const r = await page.evaluate(async () => {
     window.deselectAll(); window.selectSection(document.querySelector('.section-block')); window._activeFrame = null;
-    window.addFrameBlock(); const f = [...document.querySelectorAll('#canvas .frame-block')].filter((x) => !x.closest('[data-layout="grid"]') && !x.dataset.layout).pop();
-    window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.addTextBlock('h3', { content: '밖' }); window._activeFrame = null;   // 넣기 문은 «고른» 프레임으로(46acacaba r1 = 안 들어가 null)
-    const e = f.querySelector('.text-block [class^="tb-"]'); const before = [e.style.color, getComputedStyle(e).color];
+    const seen = new Set(document.querySelectorAll('#canvas .text-block'));
+    window.addTextBlock('h3', { content: '밖' });   // 섹션에 보통 글(제 감싸개 프레임 안 · 그리드 밖)
+    const tb = [...document.querySelectorAll('#canvas .text-block')].find((x) => !seen.has(x));
+    const f = tb.closest('.frame-block');
+    const e = tb.querySelector('[class^="tb-"]'); const before = [e.style.color, getComputedStyle(e).color];
     window.updateFrameBlock(f.id, { bg: '#111111' });
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 300))));
-    return { before, after: [e.style.color, getComputedStyle(e).color], mark: e.dataset.toneAuto ?? null };
+    return { grid: !!tb.closest('[data-layout="grid"]'), fbg: getComputedStyle(f).backgroundColor, before, after: [e.style.color, getComputedStyle(e).color], mark: e.dataset.toneAuto ?? null };
   });
+  expect([r.grid, r.fbg]).toEqual([false, 'rgb(17, 17, 17)']);   // [전제] 그리드 밖 · 그 프레임이 정말 어두워졌다
   expect([r.after, r.mark]).toEqual([r.before, null]);
   expect(errs, errs.join('\n')).toEqual([]);
 });
