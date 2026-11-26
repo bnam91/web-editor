@@ -51,12 +51,11 @@ for (const [name, fn] of [
   });
 }
 
-test('P2 ★2 GIF 효과 든 그리드 — 변환 거절 · DOM 무변', async ({ page }) => {
+test('P2 ★2 GIF 효과 든 그리드 — (15 GRIDSTEP 뒤 규칙 뒤집음) 바꿈 · 효과 키가 호스트로(앞 판 «거절» 은 조용히 버리지 않으려던 것 · 이제 실어 감 · 왕복은 gf-convert-gif)', async ({ page }) => {
   const { errs, id } = await scene(page, { animFx: 'step-fill' });
-  const r = await page.evaluate((id) => { const b = document.getElementById(id), html = b.outerHTML, x = window.gfConvertGridToFrame(b); return { ok: x.ok, why: (x.why || []).join(' '), same: b.isConnected && b.outerHTML === html }; }, id);
-  expect(r.ok).toBe(false);
-  expect(r.why).toContain('GIF');
-  expect(r.same).toBe(true);
+  const r = await page.evaluate((id) => { const x = window.gfConvertGridToFrame(document.getElementById(id)); return { ok: x.ok, why: (x.why || []).join(' '), fx: x.host ? x.host.dataset.animFx : null }; }, id);
+  expect(r.why).toBe('');
+  expect([r.ok, r.fx]).toEqual([true, 'step-fill']);
   expect(errs).toEqual([]);
 });
 

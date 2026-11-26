@@ -15,6 +15,7 @@
   const DECO = ['align', 'valign', 'bg', 'padding', 'radius', 'padSides', 'bgFit', 'bgPos'];   // 렌더러 칸 필드 명부(GRID_CELL_FIELDS) − lines − bgImg(거절)
   const CELL_BORDER_KEYS = ['cellBorderWidth', 'cellBorderStyle', 'cellBorderColor', 'cellBorderEdges'];   // 옛 블럭 dataset 그대로 실어 되돌린다
   const RULE_KEYS = ['colRuleOn', 'colRuleWidth', 'colRuleColor', 'colRuleInset', 'colRuleSpan', 'rowRuleOn', 'rowRuleWidth', 'rowRuleColor', 'rowRuleInset', 'rowRuleSpan'];
+  const ANIM_KEYS = ['animFx', 'animStep', 'animGif', 'animGifGrow'];   // 그리드 GIF 효과(신호등 grid-step.js) — 15 GRIDSTEP 뒤 프레임 그리드 호스트도 같은 키로 돈다(animation-engine.js _mkOf) ⇒ 호스트로 실어 가고 되돌릴 때 «지금 호스트 값»으로
   const REBUILT = ['type', 'cols', 'rows', 'cells', 'merges', 'gap', 'rowGap', 'colGap', 'valign', 'cellPadY', 'layerName'];   // 되짓기가 계산해 쓰는 블럭 키 — 그 밖 옛 키는 «전부» from.keep 으로 실어 그대로 돌린다(명부식 실음의 구멍 막음 · 저장 꼴 훑기 R8)
   const LINES_W_MAX = 20;   // 새 칸 선 굵기 상한(frame-grid.js _normLines 의 _num(w, 0, 20)) — 넘으면 조여져 그림이 달라진다
   const GAP_DEFAULT = 24;   // grid-block.js GRID_DEFAULTS.gap(옛 렌더러 _gridGaps 의 폴백)
@@ -68,8 +69,7 @@
     for (const k of CELL_BORDER_KEYS) if (ds[k] !== undefined) cellBorder[k] = String(ds[k]);
     /* 블럭 외곽선 → 호스트 프레임 Stroke(네 변 한 값) — 옛 외곽선 = 블럭 자기 border(내용을 민다) · lines outer 층은 안 민다(칸 테두리와 같은 까닭). 네 변 같음은 DOM 이 잰다. */
     if (ds.blockOutline !== undefined && ctx.outlineUniform === false) why.push('블럭 외곽선 변 일부(호스트 프레임 Stroke 는 네 변 한 값 · 다음 조각)');
-    const legacyOutline = ds.blockOutline !== undefined ? String(ds.blockOutline) : null;    if (['animFx', 'animStep', 'animGif'].some((k) => ds[k] !== undefined && ds[k] !== '')) why.push('그리드 GIF 효과(칸 차례 채우기 · data-anim-fx/anim-step · 프레임 그리드엔 아직 없음 · 다음 조각)');   // 리뷰 1 ★2 — keep 으로만 실으면 GIF 가 말없이 사라졌다
-    const fxKeys = ['rotation', 'shadow', 'fxKind', 'fxOpacity'].filter((k) => ds[k] !== undefined && ds[k] !== '');
+    const legacyOutline = ds.blockOutline !== undefined ? String(ds.blockOutline) : null;    const fxKeys = ['rotation', 'shadow', 'fxKind', 'fxOpacity'].filter((k) => ds[k] !== undefined && ds[k] !== '');
     if (fxKeys.length) why.push(`블럭 꾸밈(${fxKeys.join('·')} · 프레임 모드 호스트에 안 걸림 · 다음 조각)`);   // 리뷰 2 ③ — 블럭 일반 효과 키
     if (ctx.blockStyleExtra && ctx.blockStyleExtra.length) why.push(`블럭 꾸밈(인라인 ${ctx.blockStyleExtra.join('·')} · 렌더러가 안 쓰는 꼴 · 다음 조각)`);
     if (ds.blockBgOn === '1') why.push('블럭 배경(다음 조각)');   // 저장 꼴 «1»(렌더러 _gridBlockBg on: === '1') — 앞 판은 'true' 를 봐서 배경을 조용히 버렸다
@@ -357,6 +357,7 @@
       for (const k of ['offsetX', 'offsetY', 'stackW']) if (block.dataset[k] !== undefined) host.dataset[k] = block.dataset[k];   // stackW = stack 프레임이 폭을 다시 낼 때 읽는 뜻
       host.dataset.gfPlace = JSON.stringify(place);
     }
+    for (const k of ANIM_KEYS) if (block.dataset[k] !== undefined) host.dataset[k] = block.dataset[k];
     if (p.hidden.length) host.dataset.gfHidden = JSON.stringify(p.hidden);
     if (block.dataset.layerName) host.dataset.layerName = block.dataset.layerName;
     const short = [];
@@ -447,6 +448,7 @@
     for (const [k, v] of Object.entries(ds)) if (!REBUILT.includes(k) && v !== undefined) block.dataset[k] = v;   // 옛 키 전부(keep · 칸 테두리 · 칸 사이 줄 · 외곽선)
     /* 프레임 안에서 온 그리드 — 지금 호스트가 «프레임 안»일 때만 그 자리(옮겼으면 옮긴 자리)로. 섹션 흐름으로 끌려 나왔으면 자리 꼴 안 실음(대성 확인 ⑴) */
     const hostFrame = host.parentElement && host.parentElement.classList.contains('frame-block') ? host.parentElement : null;
+    for (const k of ANIM_KEYS) if (host.dataset[k] !== undefined) block.dataset[k] = host.dataset[k]; else delete block.dataset[k];   // 프레임 그리드에서 효과를 바꿨으면 그 값 · 껐으면 끔(keep 의 옛 값보다 지금 호스트)
     const placed = host.dataset.gfPlace && hostFrame ? Object.keys(parse(host.dataset.gfPlace, {})) : null;
     const freeTarget = !!(hostFrame && hostFrame.dataset.freeLayout === 'true');
     if (placed) {
