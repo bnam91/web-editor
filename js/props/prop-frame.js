@@ -5,7 +5,7 @@ import { propPanel } from '../globals.js';
 import { syncFrameBgVars, frameBgSize, applyFrameBgImageInline, setFrameBgOpacity } from '../frame-bg.js';
 import { clipsContent } from '../clip-content.js';   /* ★★켬 판정의 ★단 한 자리(2026-10-10 c2 · 지디 ㉠) */   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { bindSlider, alignBtn, blockHeaderHTML, sliderRowHTML, overlayToggleBtnHTML, rotRowHTML, wireRotRow } from './_helpers.js';
+import { bindSlider, alignBtn, blockHeaderHTML, sliderRowHTML, overlayToggleBtnHTML, rotRowHTML, wireRotRow, animGifBtnHTML, wireAnimGifBtn } from './_helpers.js';
 import { applyFrameTransform, frameAlignOffset, framePadding, applyFrameHAlignToChild } from '../frame-geometry.js';
 import { isShapeFrame as _isShapeFrameEl } from '../shape-frame.js';
 /* 버즈(1012t1Z5) — 버즈 표식 프레임이면 머리 바로 뒤에 「Buzz」 절을 그린다(절의 마크업 · 배선은 그 파일의 것). */
@@ -717,6 +717,7 @@ function _renderAutoPanel(ss) {
 `),
       sec('effects', _fx.body, { id: _fx.id, headTools: _fx.headTools }),
       sec('special', isBuzzFrame(ss) ? buzzSectionHTML(ss) : '', { title: 'Buzz' }),
+      sec('export', _gm ? animGifBtnHTML() : '', { id: 'ss-anim-section' }),   // 15 GRIDSTEP — 그리드 호스트 = 옛 그리드와 같은 GIF 입구(prop-grid.js grd-anim-section)
       sec('template', `
       ${(() => {
         const allTemplates = window.loadTemplates?.() || [];
@@ -980,7 +981,8 @@ function _renderAutoPanel(ss) {
     _applyTransform();
     window.pushHistory?.();
   });
-  wireRotRow({ numberId: 'ss-rotate-deg', host: () => ss, scrubOnly: true });   // 아이콘 끌기만(90°·반전은 위 옛 배선)
+  wireRotRow({ numberId: 'ss-rotate-deg', host: () => ss, scrubOnly: true });
+  if (_gm) wireAnimGifBtn(document.getElementById('open-anim-btn'), ss);   // 15 GRIDSTEP   // 아이콘 끌기만(90°·반전은 위 옛 배선)
   // 초기 flip 상태 반영
   if (ss.dataset.flipH === '1') document.getElementById('ss-flip-h')?.classList.add('active');
   if (ss.dataset.flipV === '1') document.getElementById('ss-flip-v')?.classList.add('active');

@@ -155,7 +155,7 @@ const _MK = {
   reveal: { cls: 'asset-block', list: REVEAL_LIST, prepare: (b) => window.revealPrepare?.(b), plan: (b, a) => window.revealPlan(b, a), read: (b) => window.readRevealState(b),
     save: (b, a) => !!window.setRevealAnim?.(b, a), has: (b) => !!window.revealHasImage?.(b), emptyTitle: '그림이 없어 GIF 를 만들 수 없습니다 — 먼저 이미지를 넣으세요' },
 };
-const _mkOf = (el) => (el && el.classList ? Object.keys(_MK).find((k) => el.classList.contains(_MK[k].cls)) || null : null);
+const _mkOf = (el) => (el && el.classList ? Object.keys(_MK).find((k) => el.classList.contains(_MK[k].cls)) || (window.isFrameGridHost?.(el) ? 'step' : null) : null);   // + 프레임 그리드 호스트 = 신호등(15 GRIDSTEP · 칸 찾기 grid-step.js)
 const _isMotion = (el) => !!_mkOf(el);   // 움직임 블럭(슬라이드·신호등)
 const _kindList = () => (_MK[_animKind] ? _MK[_animKind].list : ANIM_LIST);
 const _slideBgStyle = (tb) => ({ sectionBg: window.slideBg ? window.slideBg(tb) : '#ffffff', fontSize: 1 });
@@ -525,7 +525,7 @@ const _hasGif = (tb) => !!(tb && tb.isConnected && (tb.dataset.animFx || tb.data
 function _playTarget() {
   const ok = (t) => _hasGif(t) || !!(_onCanvas && t === _onCanvas.tb && t.isConnected);
   if (ok(_hoverTb)) return _hoverTb;
-  const sel = document.querySelector('#canvas .text-block.selected, #canvas .slide-block.selected, #canvas .grid-block.selected');
+  const sel = document.querySelector('#canvas .text-block.selected, #canvas .slide-block.selected, #canvas .grid-block.selected, #canvas .frame-block[data-layout="grid"].selected');
   return ok(sel) ? sel : null;
 }
 function _placePlayBtn() {
@@ -550,7 +550,7 @@ function _placePlayBtn() {
 /* 마우스가 블럭 위로 — 단추 자체 위에선 대상 유지(누르러 가는 길에 사라지지 않게) · 스크롤·휠·클릭 뒤 자리·대상 다시 */
 document.addEventListener?.('pointermove', (e) => {
   if (_playBtn && e.target === _playBtn) return;
-  _hoverTb = e.target && e.target.closest ? e.target.closest('#canvas .text-block, #canvas .slide-block, #canvas .grid-block') : null;
+  _hoverTb = e.target && e.target.closest ? e.target.closest('#canvas .text-block, #canvas .slide-block, #canvas .grid-block, #canvas .frame-block[data-layout="grid"]') : null;
   _placePlayBtn();
 }, true);
 for (const t of ['scroll', 'wheel', 'pointerup', 'click', 'keyup']) document.addEventListener?.(t, () => _placePlayBtn(), true);
