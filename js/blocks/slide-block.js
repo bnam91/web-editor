@@ -566,7 +566,7 @@ async function _frameCellImgs(block, opts = {}) {
           const cc = [...track.querySelectorAll(':scope > .sld-cell')];
           cc.forEach((c, i) => Object.assign(c.style, { flex: `0 0 ${sizes[i][0]}px`, width: `${sizes[i][0]}px`, height: `${sizes[i][1]}px`, position: 'relative', inset: 'auto', clipPath: 'none', display: '', margin: '0', borderRadius: '0', boxShadow: 'none' }));   // 둥글기·그림자는 GIF 가 그린다(찍을 땐 네모 칸 그대로)   // 전후 비교 겹침·clip·숨김도 찍을 땐 걷음(칸 전부 · 제 모양)
           cb.querySelector(':scope > .sld-wipe')?.remove();
-          /* 236(SLIDE-PREVIEW-FX-WHITE-CELL-01 · 미카사 Q-236) — 미리보기는 H2C(199 forceH2C)라 칸 안 외부화 사진(goya-asset://)을 html2canvas 가 못 읽어 «흰 칸»이 됐다(GIF 저장 = native 라 정상).
+          /* 236(SLIDE-PREVIEW-FX-WHITE-CELL-01 · 미카사 Q-236) — 미리보기는 H2C(199 forceH2C)라 칸 안 외부화 사진(goya-asset://)을 H2C 가 못 읽어 «흰 칸»이 됐다(GIF 저장 = native 라 정상).
              ⇒ 썸네일(save-load captureThumbnail · T-149)과 같은 문: 클론의 goya-asset 을 assets:readAsDataUri IPC data URL 로 갈아 끼우고 들어설 때까지 기다린다 · crossOrigin/corsEnabled 로 안 푼다(지디). */
           if (!native) {
             const g = await prepareGoyaAssetsForClone(cb);
