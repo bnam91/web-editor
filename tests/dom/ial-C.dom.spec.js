@@ -3,7 +3,7 @@
  *   I1 Position 머리 IAL 단추(진짜 클릭) → 떠 있음 · 자리·보이는 폭/높이 그대로(|Δ|≤1) · 다시 누름 = 원래 .row · 자리 · 저장 바이트(style·dataset) 처음 그대로
  *   I5 저장(serializeProject) → 다시 띄움(bootApp) → applyProjectData → 떠 있고 자리 그대로
  *   I7 토글 = ⌘Z 한 걸음(되돌리면 원래 .row)
- *   X1 패널 X/Y = 120/80 → PNG(W2 꼴 · 복제본 화면 있음/숨김 갈린 상자 좌상단 = 모델 좌표 + 화면 안쪽 들임 · 탑 261126) · HTML(내보낸 그 블럭 absolute + left/top) · Figma JSON(그 노드 floating · x/y)
+ *   X1 패널 X/Y = 120/80 → PNG(라이브 갈린 상자 vs 복제본 갈린 상자 · 화면 보임/숨김 · 탑 261126 W2 꼴) · HTML(내보낸 그 블럭 absolute + left/top) · Figma JSON(그 노드 floating · x/y)
  *   Z0 측정 — zoom·gradient = 늘 떠 있는 꼴(섹션 직속 · position:absolute · 제 x/y) ⇒ IAL 일부러 막음(스티커 선례 prop-sticker.js «IAL 없음») · 패널 단추 0
  * 양성대조 = 바탕 refs/tp-srv/ial 885677bf2(목업 패널 단추 없음) ⇒ I1·I5·I7·X1 여덟 빨강 · Z0 둘 초록(측정)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/ial-C.dom.spec.js --workers=1 */
@@ -47,6 +47,23 @@ async function openPanel(page, id, sec = 'position') {
 }
 const toggle = async (page, id) => { const on = await page.evaluate((bi) => document.getElementById(bi).dataset.overlayBlock !== 'true', id); await page.click('#mkp-float-toggle'); await floatIs(page, id, on); await raf(page); };
 const near = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+/* 갈린 상자 — 그 요소(sel)를 «보임/숨김» 두 번 찍어(loc 상자) 픽셀이 갈린 좌상단(px)·수 */
+async function diffBox(page, loc, sel) {
+  const A = (await page.locator(loc).screenshot({ type: 'png' })).toString('base64');
+  await page.evaluate((q) => { document.querySelector(q).style.visibility = 'hidden'; }, sel);
+  const B = (await page.locator(loc).screenshot({ type: 'png' })).toString('base64');
+  await page.evaluate((q) => { document.querySelector(q).style.visibility = ''; }, sel);
+  return page.evaluate(async ([a, b]) => {
+    const px = async (b64) => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0);
+      return { d: ctx.getImageData(0, 0, cv.width, cv.height).data, w: img.width, h: img.height }; };
+    const A = await px(a), B = await px(b);
+    let x0 = 1e9, y0 = 1e9, n = 0;
+    for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const i = (y * A.w + x) * 4;
+      if (Math.abs(A.d[i] - B.d[i]) + Math.abs(A.d[i + 1] - B.d[i + 1]) + Math.abs(A.d[i + 2] - B.d[i + 2]) > 30) { n++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); } }
+    return { x0, y0, n, w: A.w };
+  }, [A, B]);
+}
 
 for (const kind of Object.keys(KINDS)) {
   test(`I1 ${kind} — IAL 단추 → 떠 있음 · 자리·보이는 크기 그대로 · 다시 누름 = 원래 .row · 저장 바이트 처음 그대로`, async ({ page }) => {
@@ -97,36 +114,28 @@ for (const kind of Object.keys(KINDS)) {
     await page.fill('#mkp-x-number', '120'); await page.press('#mkp-x-number', 'Enter');
     await page.fill('#mkp-y-number', '80'); await page.press('#mkp-y-number', 'Enter');
     await expect.poll(() => page.evaluate((bi) => [document.getElementById(bi).dataset.offsetX, document.getElementById(bi).dataset.offsetY], ids.id)).toEqual(['120', '80']);
-    const m = await page.evaluate(async ([si, bi]) => {
-      const ex = await import('/js/io/export-image.js');
-      const sec = document.getElementById(si), b = document.getElementById(bi), scr = b.querySelector('.mkp-screen');
-      const k = sec.getBoundingClientRect().width / sec.offsetWidth, br = b.getBoundingClientRect(), sr = scr.getBoundingClientRect();
-      document.getElementById('__xclone')?.remove();
-      const clone = await ex.prepareCloneForCapture(sec, 860, true);
-      ex.renderComponentsInClone?.(clone);
-      clone.id = '__xclone'; clone.style.top = '0px'; clone.style.left = '0px'; clone.style.background = '#ffffff'; clone.style.zIndex = '2147483647'; const cf = clone.querySelector('[data-overlay-block="true"]'); if (cf) cf.style.filter = 'none';   // 자리만 잰다 — 목업 drop-shadow(0 20px 60px)는 화면을 숨기면 그림자 꼴도 바뀌어 갈린 상자를 ≈56px 넓힘(복제본만 · 모델 무변)   // 왼 패널(≈240px)이 고정 복제본 위에 그려져 화면 찍기가 그 띠를 패널로 읽던 것(탐침: 복제 DOM 화면 x 136.5 · 픽셀 240)
-      return { ox: +b.dataset.offsetX, oy: +b.dataset.offsetY, inX: (sr.left - br.left) / k, inY: (sr.top - br.top) / k };
-    }, [ids.sec, ids.id]);
+    /* PNG 자 = 탑 261126 «라이브 갈린 상자 vs 복제본 갈린 상자»(W2 꼴) — 화면(.mkp-screen) 보임/숨김 두 장 갈린 상자를 라이브 섹션과 캡처 복제본에서 각각 · 두 자리가 같아야(틀 노치·둥근 화면·그림자는 양쪽 같아 지워진다)
+     * 그림자(drop-shadow)는 화면을 숨기면 꼴이 바뀌어 상자를 번지게 한다 ⇒ 재는 동안만 양쪽 다 끔 · 복제본 = 맨 앞(왼 패널 ≈240px 이 고정 복제본 위에 그려지던 것) */
+    const m = await page.evaluate(([si, bi]) => { const sec = document.getElementById(si), b = document.getElementById(bi); window.__f0 = b.style.filter; b.style.filter = 'none';
+      return { ox: +b.dataset.offsetX, oy: +b.dataset.offsetY, kl: sec.getBoundingClientRect().width / sec.offsetWidth }; }, [ids.sec, ids.id]);
     expect([m.ox, m.oy], '[전제] 패널 X/Y 가 모델에 닿았다').toEqual([120, 80]);
-    /* PNG 자 = W2 꼴(ial-a X1) — 복제본을 «화면 있음/숨김» 두 번 찍어 갈린 픽셀 상자 = 그 블럭 화면 자리(색 무관 · 틀 그림자 번짐 밖) */
-    const shotA = await page.locator('#__xclone').screenshot({ type: 'png' });
-    await page.evaluate(() => { const f = document.querySelector('#__xclone [data-overlay-block="true"] .mkp-screen'); if (f) f.style.visibility = 'hidden'; });
-    const shotB = await page.locator('#__xclone').screenshot({ type: 'png' });
-    const bb = await page.evaluate(async ([a, b]) => {
-      const px = async (b64) => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
-        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0);
-        return { d: ctx.getImageData(0, 0, cv.width, cv.height).data, w: img.width, h: img.height }; };
-      const A = await px(a), B = await px(b);
-      let x0 = 1e9, y0 = 1e9, n = 0;
-      for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const i = (y * A.w + x) * 4;
-        if (Math.abs(A.d[i] - B.d[i]) + Math.abs(A.d[i + 1] - B.d[i + 1]) + Math.abs(A.d[i + 2] - B.d[i + 2]) > 30) { n++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); } }
-      return { x0, y0, n, w: A.w };
-    }, [shotA.toString('base64'), shotB.toString('base64')]);
+    const live = await diffBox(page, `#${ids.sec}`, `#${ids.id} .mkp-screen`);
+    await page.evaluate(async ([si, bi]) => {
+      const b = document.getElementById(bi); b.style.filter = window.__f0;
+      const ex = await import('/js/io/export-image.js');
+      document.getElementById('__xclone')?.remove();
+      const clone = await ex.prepareCloneForCapture(document.getElementById(si), 860, true);
+      ex.renderComponentsInClone?.(clone);
+      clone.id = '__xclone'; clone.style.top = '0px'; clone.style.left = '0px'; clone.style.background = '#ffffff'; clone.style.zIndex = '2147483647';
+      const cf = clone.querySelector('[data-overlay-block="true"]'); if (cf) cf.style.filter = 'none';
+    }, [ids.sec, ids.id]);
+    const bb = await diffBox(page, '#__xclone', '#__xclone [data-overlay-block="true"] .mkp-screen');
     await page.evaluate(() => document.getElementById('__xclone')?.remove());
-    expect(bb.n, '[전제] 복제본에 떠 있는 목업 화면이 찍혔다').toBeGreaterThan(500);
-    const k = bb.w / 860;
-    expect(Math.abs(bb.x0 / k - (m.ox + m.inX)), `★PNG 좌 ${bb.x0 / k} vs 모델 ${m.ox}+${m.inX}`).toBeLessThanOrEqual(4);   // 4px = W2 여유(틀 PNG 가 화면 가장자리를 덮는 안티에일리어싱)
-    expect(Math.abs(bb.y0 / k - (m.oy + m.inY)), `★PNG 위 ${bb.y0 / k} vs 모델 ${m.oy}+${m.inY}`).toBeLessThanOrEqual(4);
+    expect([live.n > 200, bb.n > 500], '[전제] 라이브·복제본 둘 다 화면이 찍혔다').toEqual([true, true]);
+    const k = bb.w / 860, L = { x: live.x0 / m.kl, y: live.y0 / m.kl }, C = { x: bb.x0 / k, y: bb.y0 / k };
+    /* 4px = W2 여유 + 라이브 배율(≈0.4 · 1px ≈ 2.5 모델 px) 반올림 */
+    expect(Math.abs(C.x - L.x), `★PNG 좌 복제 ${C.x.toFixed(1)} vs 라이브 ${L.x.toFixed(1)}`).toBeLessThanOrEqual(4);
+    expect(Math.abs(C.y - L.y), `★PNG 위 복제 ${C.y.toFixed(1)} vs 라이브 ${L.y.toFixed(1)}`).toBeLessThanOrEqual(4);
     const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
     const html = require('fs').readFileSync(await dh.path(), 'utf8');
     const tag = (html.match(new RegExp(`<div[^>]*id="${ids.id}"[^>]*>`)) || [''])[0];
