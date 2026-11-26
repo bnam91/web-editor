@@ -191,6 +191,8 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-icon-input > .prop-unit { flex-shrink: 0; color: var(--ui-text-dim); font-size: var(--ui-fs-base); margin-right: var(--ui-space-1_5); }
 .prop-icon-input:has(> input:disabled) { opacity: var(--ui-disabled-opacity); cursor: not-allowed; }   /* 꺼진 칸(텍스트 높이 auto) */
 .prop-icon-input:has(> input:disabled):hover { border-color: transparent; }
+.prop-icon-input:has(> input[aria-readonly="true"]) { opacity: var(--ui-disabled-opacity); cursor: help; }   /* 읽기 전용 칸(섹션 너비 = 페이지 폭 · 16:42 ⑫) — 회색 · 누르면 까닭(prop-section) */
+.prop-icon-input:has(> input[aria-readonly="true"]):hover { border-color: transparent; }
 .prop-icon-input > input:disabled { cursor: not-allowed; }
 .prop-value-text { font-size: var(--ui-fs-base); color: var(--ui-text-sub); }
 .prop-count-btn { background:var(--ui-bg-input); border:1px solid var(--ui-border-mid); color:var(--ui-text-sub); width:20px; height:20px; border-radius:4px; cursor:pointer; font-size:var(--ui-fs-14); line-height:1; display:flex; align-items:center; justify-content:center; }
