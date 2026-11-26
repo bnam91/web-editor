@@ -12,7 +12,10 @@ import { prepareCloneForCapture, renderComponentsInClone, captureCloneToCanvas, 
 import { withGuideOff } from '../io/capture-safety.js';
 
 const _json = (s, d) => { try { const v = JSON.parse(s || ''); return v ?? d; } catch (_) { return d; } };
-const _cellsOf = (grid) => [...grid.querySelectorAll('.grd-cell')].filter((c) => c.closest('.grid-block') === grid);
+/* 15 GRIDSTEP — 새 프레임 그리드 호스트(frame-grid.js)도 같은 신호등: 칸 = 직계 칸 프레임 · 차례 = 자리 행 우선(DOM 순서는 칸 수 바꾸면 섞인다) */
+const _cellsOf = (grid) => (window.isFrameGridHost?.(grid)
+  ? [...grid.children].filter((k) => window.isFrameGridCell(k)).sort((a, b) => (+a.dataset.gr || 0) - (+b.dataset.gr || 0) || (+a.dataset.gc || 0) - (+b.dataset.gc || 0))
+  : [...grid.querySelectorAll('.grd-cell')].filter((c) => c.closest('.grid-block') === grid));
 
 export function readStepState(block) {
   const d = block.dataset;
