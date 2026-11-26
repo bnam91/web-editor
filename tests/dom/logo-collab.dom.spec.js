@@ -58,7 +58,7 @@ async function setRange(page, id, v) {
   }, [id, v]);
 }
 async function toCount(page, n) {
-  await setRange(page, 'asset-collab-count-slider', n);
+  await setRange(page, 'asset-collab-count-num', n);   // ★기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 std128-w7 261126)
   await page.waitForFunction((n) => (document.querySelector('#canvas .asset-block').dataset.collab || '1') === String(n), n);
 }
 const look = (page) => page.evaluate(() => {
@@ -82,7 +82,7 @@ test('LC1 패널 — 메뉴 로고에 「Collab」 절(콜라보·갯수 1~3) ·
   await assertLogoPre(page);
   const p1 = await page.evaluate(() => {
     const sec = document.getElementById('asset-collab-section');
-    const s = document.getElementById('asset-collab-count-slider');
+    const s = document.getElementById('asset-collab-count-num');   // ★기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 std128-w7 261126)
     /* U4: 절 제목은 틀 머리(.prop-sec-head .prop-sec-title-text) · special 절이다 */
     return { sec: !!sec && sec.dataset.sec === 'special', title: sec?.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(),
       labels: sec ? [...sec.querySelectorAll('.prop-label, .ui-check-label')].map((e) => e.textContent.trim()) : [],   /* ★2026-11-24 기대 바뀜 — 「콜라보」 = 체크 부품(checkHTML · .ui-check-label) · 열차 train/0913-c 전수 빨강 */
