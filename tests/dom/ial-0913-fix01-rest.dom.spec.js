@@ -213,7 +213,7 @@ for (const n of [1, 2]) {
     const s0 = await selState();
     expect(s0, `[전제] 고름 = 실앱 [[sec,grp],grp,null] (레이어 ${how})`).toEqual([['sG', 'gG'], 'gG', null]);
     const g0 = await rectOf(page, 'gG'), p = await mid(page, 'rB'), fr = await rectOf(page, 'fF');
-    const to = [p[0], fr[1] + fr[3] + 80];
+    const to = [p[0], fr[1] + fr[3] + 30];   // 300행 — 놓은 그룹이 섹션 안(바닥 탄성·자석 밖)에 들게 · +80 이면 섹션 바닥 탄성이 섞인다(aff886504 실측 섹션 887 < 그룹 바닥 917)
     await page.mouse.move(p[0], p[1]); await page.mouse.down();
     await page.mouse.move(p[0], p[1] + 10, { steps: 3 });
     const sMid = await selState();
@@ -221,10 +221,14 @@ for (const n of [1, 2]) {
     await page.mouse.up(); await raf(page);
     const got = await page.evaluate(() => { const g = document.getElementById('gG'); return { parent: g.parentElement.id, overlay: g.dataset.overlayBlock ?? null, kids: ['rB', 'rD'].filter((id) => document.getElementById(id)).every((id) => document.getElementById(id).closest('[data-group="true"]') === g) }; });
     const g1 = await rectOf(page, 'gG');
-    console.log(`[X5 ${n} 실측]`, JSON.stringify({ how, s0, sMid, g0, g1, got }));
+    const secR = await rectOf(page, 'sG');
+    /* ★300행(미카사 14판 · IAL-GROUP-DROP-OUT-FRAME-Y22-01) — 놓은 뒤 그룹 화면 자리 = 누른 점 오프셋 그대로 마우스를 따라감(FigCraft drag.rs:211 d = 커서 − 누른 점 · 상자에 묶는 자 없음) */
+    const want = [g0[0] + (to[0] - p[0]), g0[1] + (to[1] - p[1])];
+    console.log(`[X5 ${n} 300행 실측]`, JSON.stringify({ how, s0, sMid, g0, g1, want, dy: g1[1] - want[1], dx: g1[0] - want[0], secR, fr, to }));
     expect(sMid[0].includes('gG') && sMid[1] === 'gG', `★누르는 순간 고름 = 그룹 그대로 ${JSON.stringify(sMid)}`).toBe(true);
     expect(got, '★그룹째 섹션 자식 · 떠 있음 · 안 도형 그대로').toEqual({ parent: 'sG', overlay: 'true', kids: true });
     expect(g1[1] - g0[1] > 100, `★그룹이 아래로 옮겨짐 ${g0} → ${g1}`).toBe(true);
+    expect([g1[0] - want[0], g1[1] - want[1]].map((v) => Math.abs(v) <= 1), `★300행 놓은 자리 = 커서 따라감(누른 점 오프셋 그대로) 그룹 ${g1} · 기대 ${want}`).toEqual([true, true]);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
