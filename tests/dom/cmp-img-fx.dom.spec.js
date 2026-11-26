@@ -226,7 +226,6 @@ test('K4 패널 — Image 절 아래 블러 절 · 슬라이더 → 모델 · un
   /* 칸 선택(2번째 클릭과 같은 상태)으로 패널을 연다 */
   await page.evaluate(() => {
     const b = document.getElementById(window.__bid);
-    const src1 = window.getComparisonCols(b.dataset)[1].rows[0].imgSrc;   // 0.9.13 96 — 그림 있는 칸에 imgSrc 없는 그림 칸 = 거절(그림 지움 막음) · 이 시험은 클램프·명부를 재니 그 칸 그림을 같이 보낸다
     window.selectBlock?.(b.id);
     window.cmpSetActiveCell(b, { colIdx: 0, rowIdx: 0 });
     window.showComparisonProperties(b);
@@ -323,6 +322,7 @@ test('K6 문(MCP/AI) — cols 교체 뒤 redact·adj 생존 · 범위 밖 클램
   const errs = await setup(page, { redact: 60, adj: ADJ_SAT });
   const r = await page.evaluate(() => {
     const b = document.getElementById(window.__bid);
+    const src1 = window.getComparisonCols(b.dataset)[1].rows[0].imgSrc;   // 0.9.13 96 — 그림 있는 칸에 imgSrc 없는 그림 칸 = 거절(그림 지움 막음) · 이 시험은 클램프·명부를 재니 그 칸 그림을 같이 보낸다
     const res = window.updateComparisonBlock(b.id, { cols: window.getComparisonCols(b.dataset) });
     const kept = window.getComparisonCols(b.dataset)[0].rows[0];
     const e = b.querySelector('.cmp-row[data-col-idx="0"][data-row-idx="0"]');
