@@ -55,9 +55,9 @@ test('P5 에셋 제외 안내 prop-hint 없음', async ({ page }) => {
 test('P6 레이아웃 가이드 색 코드 + 불투명도 — 기본 10 · 바꾸면 그 투명도로 칠함', async ({ page }) => {
   const errs = await openPage(page);
   const ids = ['page-grid-hex', 'page-grid-alpha', 'page-pad-hint-hex', 'page-pad-hint-alpha'];
-  const r = await page.evaluate((ids) => ids.map((id) => { const e = document.getElementById(id); return e ? { v: e.value, sec: e.closest('.prop-section[data-sec]')?.dataset.title } : null; }), ids);
+  const r = await page.evaluate((ids) => ids.map((id) => { const e = document.getElementById(id); return e ? { v: e.value, sec: e.closest('.prop-section[data-sec]')?.dataset.secState } : null; }), ids);
   expect(r, '★⑥ 칸 넷(색 코드 · 불투명도 × 두 줄)').toEqual([
-    { v: 'FF0000', sec: 'Layout Guide' }, { v: '10', sec: 'Layout Guide' }, { v: '00D6FF', sec: 'Layout Guide' }, { v: '10', sec: 'Layout Guide' }]);
+    { v: 'FF0000', sec: 'special:Layout Guide' }, { v: '10', sec: 'special:Layout Guide' }, { v: '00D6FF', sec: 'special:Layout Guide' }, { v: '10', sec: 'special:Layout Guide' }]);
   const set = (id, v) => page.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
   await set('page-grid-alpha', '50');
   await set('page-pad-hint-hex', '14B8A6');
@@ -83,9 +83,9 @@ test('P8 Export 절 = Layout Guide 아래 · 머리 [+] · 처음 접힘 · 누�
   const errs = await openPage(page);
   const r = await page.evaluate(() => {
     const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')];
-    const t = (k) => secs.findIndex((s) => s.dataset.title === k);
+    const t = (k) => secs.findIndex((s) => s.dataset.secState === k);   // special 절은 data-title 이 없다 — 상태 키(special:제목 · export)로
     const tog = document.getElementById('page-export-toggle');
-    return { guide: t('Layout Guide'), exp: t('Export'), tog: !!tog && !!tog.closest('.prop-sec-head'), expanded: tog?.getAttribute('aria-expanded') ?? null,
+    return { guide: t('special:Layout Guide'), exp: t('export'), tog: !!tog && !!tog.closest('.prop-sec-head'), expanded: tog?.getAttribute('aria-expanded') ?? null,
       formHidden: document.getElementById('page-export-form')?.hidden ?? null };
   });
   expect(r.guide, '[전제] Layout Guide 절').toBeGreaterThanOrEqual(0);
