@@ -29,7 +29,7 @@ async function setup(page, C) {
     b.id = 'ialB'; window.rebindAll?.();
     window.deselectAll?.(); sec.scrollIntoView({ block: 'start' });
   }, C);
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => !!document.getElementById('ialB'));
   return errs;
 }
 /* 섹션 기준 자리·보이는 크기(모델 px — 배율 무관) */
@@ -43,10 +43,11 @@ const geo = (page) => page.evaluate(() => {
 const bytes = (page) => page.evaluate(() => { const g = document.getElementById('ialB'); return { style: g.getAttribute('style') || '', ds: JSON.stringify({ ...g.dataset }) }; });
 async function openPanel(page) {
   const [x, y] = await page.evaluate(() => { const r = document.getElementById('ialB').getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 40)]; });
-  await page.mouse.click(x, y); await page.waitForTimeout(300);
+  await page.mouse.click(x, y); await page.waitForSelector('#panel-right [id$="-float-toggle"]', { state: 'visible' });
 }
 const toggleId = (C) => `#${C.px}-float-toggle`;
-async function toggle(page, C) { await page.click(toggleId(C)); await page.waitForTimeout(300); }
+const isFl = () => document.getElementById('ialB')?.dataset.overlayBlock === 'true';
+async function toggle(page, C) { const was = await page.evaluate(isFl); await page.click(toggleId(C)); await page.waitForFunction((w) => (document.getElementById('ialB')?.dataset.overlayBlock === 'true') !== w, was); }
 const near = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
 for (const C of CASES) {
@@ -80,7 +81,7 @@ for (const C of CASES) {
       const snap = await page.evaluate(() => window.serializeProject());
       await bootApp(page);
       await page.evaluate((d) => window.applyProjectData(d), JSON.parse(snap));
-      await page.waitForTimeout(400);
+      await page.waitForFunction(() => !!document.getElementById('ialB') && !!document.getElementById('ialS'));
       await page.evaluate(() => document.getElementById('ialS').scrollIntoView({ block: 'start' }));
       const g1 = await geo(page);
       expect({ float: g1.float, x: g1.x, y: g1.y }).toEqual({ float: true, x: g0.x, y: g0.y });
@@ -93,7 +94,7 @@ for (const C of CASES) {
       await expect(page.locator(toggleId(C)), '[전제] IAL 단추').toBeVisible();
       await toggle(page, C);
       expect((await geo(page)).float).toBe(true);
-      await page.keyboard.press('Meta+z'); await page.waitForTimeout(400);
+      await page.keyboard.press('Meta+z'); await page.waitForFunction(() => document.getElementById('ialB')?.dataset.overlayBlock !== 'true');
       const g1 = await geo(page);
       expect({ float: g1.float, parent: g1.parent }).toEqual({ float: false, parent: g0.parent });
       expect(near(g1, g0)).toBeLessThanOrEqual(1);
@@ -106,7 +107,7 @@ for (const C of CASES) {
       await toggle(page, C);
       await page.fill(`#${C.px}-x-number`, '60'); await page.press(`#${C.px}-x-number`, 'Enter');
       await page.fill(`#${C.px}-y-number`, '50'); await page.press(`#${C.px}-y-number`, 'Enter');
-      await page.waitForTimeout(250);
+      await expect.poll(() => page.evaluate(() => document.getElementById('ialB').dataset.offsetY)).toBe('50');
       const m = await page.evaluate(() => { const g = document.getElementById('ialB'); return { ox: +g.dataset.offsetX, oy: +g.dataset.offsetY }; });
       expect(m, '[전제] 패널 X/Y 가 모델에 닿았다').toEqual({ ox: 60, oy: 50 });
 
@@ -126,7 +127,7 @@ for (const C of CASES) {
       /* 라이브 — 고름·호버 표식이 갈린 상자에 안 끼게 풀고 찍는다 */
       /* ★자 고침3(탑 게이트 2 · 261126): 고른 채면 선택 테두리·손잡이(#ss-handles-overlay)가 상자 가장자리를 갈린 픽셀로 잡는다 → 풀고 덮개를 숨긴 «내용만» 견준다 */
       await page.evaluate(() => { window.deselectAll?.(); const o = document.getElementById('ss-handles-overlay'); if (o) o.style.visibility = 'hidden'; });
-      await page.mouse.move(2, 2); await page.waitForTimeout(250);
+      await page.mouse.move(2, 2); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const liveA = await page.locator('#ialS').screenshot({ type: 'png' });
       await page.evaluate(() => { document.getElementById('ialB').style.visibility = 'hidden'; });
       const liveB = await page.locator('#ialS').screenshot({ type: 'png' });
