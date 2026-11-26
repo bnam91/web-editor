@@ -3,14 +3,14 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from '
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_POP_WHY } from './_stroke-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { hasSides, readSides, writeSides, cssSideWidths, sidesMixed } from '../stroke-look.js';
-import { alignBtn, blockHeaderHTML, animGifBtnHTML, wireAnimGifBtn, checkHTML } from './_helpers.js';
+import { alignBtn, blockHeaderHTML, animGifBtnHTML, wireAnimGifBtn, checkHTML, wireNumberScrub } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
 import { posElOf, wireFloatToggle, wireFloatPosition } from '../overlay-float.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = flowAlign:false(흐름 정렬 = 제 3칸)
 import { videoTrimSectionHTML, wireVideoTrim } from './asset-video-trim.js';
 import { clipsContent, CLIP_DEFAULTS, applyAssetClip } from '../clip-content.js';   /* ★「내용 자르기」 한 자리(2026-10-10 c2) */
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
-import { layoutSizeRowHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout(L1 · 첫 소비자)
+import { layoutSizeRowHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout(L1 · 첫 소비자)
 /* ★폭 하한은 «리터럴로 쓰지 않는다» — asset-width-limits.js 한 자리에서 온다.
    패널(슬라이더·숫자칸·커밋 clamp)과 모서리 핸들이 «같은 수»를 봐야 갈라지지 않는다.
    (선례: prop-modal.js 가 MODAL_LIMITS 를, prop-gap.js 가 GAP_MIN/MAX 를 그렇게 쓴다.) */
@@ -162,22 +162,11 @@ export function showAssetProperties(ab) {
       <div class="prop-row">
         ${checkHTML({ id: 'asset-collab-toggle', label: '콜라보', checked: collabOn })}
       </div>
-      <div class="prop-row">
-        <span class="prop-label">갯수</span>
-        <input type="range" class="prop-slider" id="asset-collab-count-slider" min="${COLLAB_MIN}" max="${COLLAB_MAX}" step="1" value="${cp.n}">
-        <input type="number" class="prop-number" id="asset-collab-count-num" min="${COLLAB_MIN}" max="${COLLAB_MAX}" value="${cp.n}">
-      </div>
+      ${/* std128 W1 Asset special(MATRIX ③ Asset :167·:173·:178) — 슬라이더 셋 = 표준 Layout 슬롯 숫자(L-4 옛 슬라이더 걷음 꼴 · 라벨 끌기) · 숫자 칸 id·범위·키 무변 */
+        layoutSlotNumberHTML({ id: 'asset-collab-count-num', label: '갯수', value: cp.n, min: COLLAB_MIN, max: COLLAB_MAX })}
       ${collabOn ? `
-      <div class="prop-row">
-        <span class="prop-label">간격</span>
-        <input type="range" class="prop-slider" id="asset-collab-gap-slider" min="${COLLAB_GAP_MIN}" max="${COLLAB_GAP_MAX}" step="1" value="${cp.gap}">
-        <input type="number" class="prop-number" id="asset-collab-gap-num" min="${COLLAB_GAP_MIN}" max="${COLLAB_GAP_MAX}" value="${cp.gap}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">X 크기</span>
-        <input type="range" class="prop-slider" id="asset-collab-xsize-slider" min="${COLLAB_X_MIN}" max="${COLLAB_X_MAX}" step="1" value="${cp.x}">
-        <input type="number" class="prop-number" id="asset-collab-xsize-num" min="${COLLAB_X_MIN}" max="${COLLAB_X_MAX}" value="${cp.x}">
-      </div>
+      ${layoutSlotNumberHTML({ id: 'asset-collab-gap-num', label: '간격', value: cp.gap, min: COLLAB_GAP_MIN, max: COLLAB_GAP_MAX })}
+      ${layoutSlotNumberHTML({ id: 'asset-collab-xsize-num', label: 'X 크기', value: cp.x, min: COLLAB_X_MIN, max: COLLAB_X_MAX })}
       <!-- data-own: 로고 사이 «×» 글자 색 — 콜라보 꾸밈의 한 줄이라 Collab 절에 둔다(color 단어가 Fill 로 끌어도) -->
       <div class="prop-color-row" data-own="special:Collab">
         <span class="prop-label">X 색</span>
@@ -656,20 +645,18 @@ function wireCollabSection(ab) {
     if (ab.dataset.collab) window.hideAssetResizeHandles?.();
     else if (ab.classList.contains('selected')) window.showAssetResizeHandles?.(ab);
   };
-  const cSlider = document.getElementById('asset-collab-count-slider');
   const cNum    = document.getElementById('asset-collab-count-num');
   const applyCount = (raw) => {
     const before = ab.dataset.collab || '1';
     setCollabCount(ab, raw);
-    if ((ab.dataset.collab || '1') === before) { cSlider.value = before; cNum.value = before; return; }
+    if ((ab.dataset.collab || '1') === before) { cNum.value = before; return; }
     syncHandles();
     window.scheduleAutoSave?.();
     showAssetProperties(ab);
   };
-  cSlider?.addEventListener('input',  () => applyCount(cSlider.value));
-  cSlider?.addEventListener('change', () => window.pushHistory?.());
   cNum?.addEventListener('input',  () => { if (cNum.value !== '') applyCount(cNum.value); });
   cNum?.addEventListener('change', () => { applyCount(cNum.value); window.pushHistory?.(); });
+  wireNumberScrub(document.getElementById('asset-collab-count-num-scrub'), cNum, { min: COLLAB_MIN, max: COLLAB_MAX });   // 옛 슬라이더 몫 = 라벨 끌기(끄는 동안 input · 놓을 때 change)
   document.getElementById('asset-collab-toggle')?.addEventListener('change', e => {
     setCollabCount(ab, e.target.checked ? Math.max(2, parseInt(ab.dataset.collab) || 2) : 1);
     syncHandles();
@@ -678,17 +665,16 @@ function wireCollabSection(ab) {
     showAssetProperties(ab);
   });
   if (!ab.dataset.collab) return;
-  const pair = (sid, nid, key) => {
-    const sl = document.getElementById(sid), nu = document.getElementById(nid);
-    if (!sl || !nu) return;
-    const apply = (raw) => { setCollabStyle(ab, { [key]: raw }); const v = collabParams(ab)[key === 'xSize' ? 'x' : 'gap']; sl.value = v; nu.value = v; };
-    sl.addEventListener('input',  () => apply(sl.value));
-    sl.addEventListener('change', () => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
+  const pair = (nid, key, min, max) => {
+    const nu = document.getElementById(nid);
+    if (!nu) return;
+    const apply = (raw) => { setCollabStyle(ab, { [key]: raw }); nu.value = collabParams(ab)[key === 'xSize' ? 'x' : 'gap']; };
+    wireNumberScrub(document.getElementById(nid + '-scrub'), nu, { min, max });
     nu.addEventListener('input',  () => { if (nu.value !== '') apply(nu.value); });
     nu.addEventListener('change', () => { apply(nu.value); window.pushHistory?.(); window.scheduleAutoSave?.(); });
   };
-  pair('asset-collab-gap-slider', 'asset-collab-gap-num', 'gap');
-  pair('asset-collab-xsize-slider', 'asset-collab-xsize-num', 'xSize');
+  pair('asset-collab-gap-num', 'gap', COLLAB_GAP_MIN, COLLAB_GAP_MAX);
+  pair('asset-collab-xsize-num', 'xSize', COLLAB_X_MIN, COLLAB_X_MAX);
   wireColorField('asset-collab-xcolor', {
     initialAlpha: 100,
     onApply: (c) => setCollabStyle(ab, { xColor: c }),
