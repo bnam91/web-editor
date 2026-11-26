@@ -126,7 +126,7 @@ for (const kind of Object.keys(KINDS)) {
       document.getElementById('__xclone')?.remove();
       const clone = await ex.prepareCloneForCapture(document.getElementById(si), 860, true);
       ex.renderComponentsInClone?.(clone);
-      clone.id = '__xclone'; clone.style.top = '0px'; clone.style.left = '0px'; clone.style.background = '#ffffff'; clone.style.zIndex = '2147483647';
+      clone.id = '__xclone'; clone.style.position = 'fixed'; clone.style.top = '0px'; clone.style.left = '300px'; clone.style.background = '#ffffff'; clone.style.zIndex = '2147483647';
       const cf = clone.querySelector('[data-overlay-block="true"]'); if (cf) cf.style.filter = 'none';
     }, [ids.sec, ids.id]);
     const bb = await diffBox(page, '#__xclone', '#__xclone [data-overlay-block="true"] .mkp-screen');
