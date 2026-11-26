@@ -285,6 +285,8 @@ body{background:${bg};font-family:'Noto Sans KR',sans-serif;}
 .label-item-delete-btn,.label-group-add-btn,.grd-add-btn{display:none!important;}
 /* 0.9.13 275 — 비교 블럭 빈 제목·빈 행 «입력하세요» 안내는 CSS(:empty::before)라 앱 CSS 를 실으면 배송본에도 그려졌다(PNG 는 안 그림). 데이터는 원래 빈 글 — 그림만 끈다. */
 #canvas .comparison-block .cmp-row:not(.cmp-img):empty::before,#canvas .comparison-block .cmp-hd:empty::before{content:none!important;}
+/* 0.9.13 287 — 그리드 칸 빈 줄·line-host 빈 줄(비교 칸 줄·말풍선·챗) «입력하세요» 안내도 같은 꼴로 샜다 · 줄 높이는 PNG 클론과 같게 ZWSP 로 남긴다(editor-blocks.css 의 .ln-row 빈 줄 ZWSP 규칙과 같은 꼴) */
+#canvas .grd-line:empty::before{content:'\\200b'!important;}
 /* table */
 .table-block{width:100%;overflow:hidden;}
 .tb-table{width:100%;border-collapse:collapse;font-size:28px;}
