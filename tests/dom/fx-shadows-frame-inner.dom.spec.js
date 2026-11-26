@@ -55,7 +55,8 @@ test('F1 Inner 가 자식 위에 보인다 · 양성대조 = 걸기 전 자식 �
   expect(await set(page, [INNER])).toBe(true);
   await frame2(page);
   q = await rect(page, 'iFr');
-  const p = await pix(page, [[(q.l + q.r) / 2, q.t + 3], [(q.l + q.r) / 2, (q.t + q.b) / 2]]);
+  const k = await rect(page, 'iKid');   /* 프레임은 min-height 520 이라 «프레임 가운데»는 자식 밖 — 자식 가운데를 잰다(수지 탐침) */
+  const p = await pix(page, [[(q.l + q.r) / 2, q.t + 3], [(k.l + k.r) / 2, (k.t + k.b) / 2]]);
   expect(isRed(p[0]), `위쪽 띠 = Inner 빨강(자식 위) ${p[0]}`).toBe(true);
   expect(isGreen(p[1]), `가운데 = 자식 초록 그대로 ${p[1]}`).toBe(true);
   expect(errs).toEqual([]);
