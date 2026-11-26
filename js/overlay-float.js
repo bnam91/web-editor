@@ -1097,6 +1097,17 @@ if (typeof window !== 'undefined') {   // Node 에서 직접 불러오는 unit �
     if (e.button !== 0 || e.shiftKey || !e.isTrusted) return;
     const tSec = e.target?.closest?.('.section-block');
     if (!tSec) return;
+    /* ★192 ③(미카사 9·10판 실앱) — 고른 떠 있는 그룹·프레임의 안쪽을 누르면 «고른 것 그대로» 그것을 끈다(안쪽 블럭을 새로 고르지 않는다).
+       FigCraft: crates/doc/src/geometry.rs:340-353 level_target(고른 G 의 부모가 잎의 사슬에 있으면 대상 = G) · crates/engine/src/canvas/tools/drag.rs:105-129(대상이 고름 안이면 고름 유지 · 끎).
+       옛 판: 안쪽 도형 래퍼(그룹 자유 배치 자식)의 누름 처리기(block-drag.js 절대배치 프레임 갈래)가 고름을 그 래퍼로 갈아치우고 그것만 끌었다 → 프레임 Clip 에 잘려 안 보임 · 프레임 밖으로 못 뺌.
+       ⛔둘째 누름(detail 2 = 더블클릭 들어가기)·⌘(깊이 = 잎)·손잡이·글 편집·도형 래퍼(제 도형 = 한 단위) = 손 0. 안 움직인 그냥 클릭은 삼킴(고름 그대로 = drag.rs «release narrows to the clicked layer» 의 그 layer = G). */
+    const box = e.detail === 1 && !e.metaKey ? e.target.closest?.('.frame-block:not([data-text-frame])[data-overlay-block="true"].selected') : null;
+    if (box && box !== e.target && !isShapeFrame(box) && !e.target.closest('.resize-handle, .shape-handle, .ss-resize-handle, [contenteditable="true"]')) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      window.addEventListener('mouseup', () => window.swallowNextClick({ immediate: true }), { capture: true, once: true });
+      box.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: 0, buttons: 1, altKey: e.altKey, ctrlKey: e.ctrlKey }));
+      return;
+    }
     const onHz = e.target.classList?.contains('section-hitzone');
     for (const pe of document.querySelectorAll('.section-block > [data-overlay-block="true"]')) {
       if (pe.parentElement === tSec) continue;
