@@ -59,7 +59,8 @@ function cell(fmt) {
 const ROW_TOP = 72 + 74 + 12, ROW_H = 74;
 
 test('F0 [지킴] 키 없는 비교 = 명령열 바이트 무변', () => {
-  assert.equal(digest(render([CMP()])), '37ae3141861b48b9d2ce3c862fc98809c6c98b82420919717be170b4f7a25158');
+  /* 0.9.13 272 로 한 번 바뀜 — 바뀐 것 = 칸 글 굵기·글꼴 스타일만(보통 400 Regular · 강조 600 SemiBold · 옛 37ae3141… 과 명령 대조 = 그 줄들만) */
+  assert.equal(digest(render([CMP()])), '511771d51b83e370b7fd271e52588239da242494df97fbcc3957db80940e2e5f');
 });
 
 test('F1 크기·굵기·글꼴·기울임 → create_text·set_font_name (기울임 글꼴 없으면 바로 선 같은 굵기)', () => {

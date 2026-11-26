@@ -1395,6 +1395,8 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         run('set_corner_radius', { nodeId: card.id, radius: block.radius || 20 });
         const titleColor = isFeat ? '#111111' : '#999999';
         const rowColor = isFeat ? '#222222' : '#aaaaaa';
+        /* 0.9.13 272 — 칸 글 굵기 = 캔버스(comparison-block.js:584-591 강조 600 · 보통 400) · 글꼴 스타일도 같은 굵기(전엔 늘 Bold) */
+        const rowW = isFeat ? 600 : 400, fontRow = loadFontSafe('Pretendard', toFigmaFontStyle(rowW));
         const ht = run('create_text', { x: 0, y: Math.round((hH - tFont) / 2) + 8, width: cw, text: col.title || '', fontSize: tFont, fontWeight: 700, fontColor: hex(titleColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_h_${i}`, parentId: card.id });
         if (ht) run('set_font_name', { nodeId: ht.id, family: fontB.family, style: fontB.style });
         let ryAcc = hH;
@@ -1429,8 +1431,8 @@ function renderBlock(block, parentId, x, y, availableWidth) {
             }
             // src 없으면 placeholder 빈슬롯 → goditor처럼 아무것도 안 그림(텍스트 노출 방지)
             if (capH) {
-              const ct = run('create_text', { x: 0, y: ryTop + imgH + Math.round((capH - rFont) / 2), width: cw, text: rText, fontSize: rFont, fontWeight: isFeat ? 700 : 400, fontColor: hex(rowColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_rc_${i}_${ri}`, parentId: card.id });
-              if (ct) run('set_font_name', { nodeId: ct.id, family: fontB.family, style: fontB.style });
+              const ct = run('create_text', { x: 0, y: ryTop + imgH + Math.round((capH - rFont) / 2), width: cw, text: rText, fontSize: rFont, fontWeight: rowW, fontColor: hex(rowColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_rc_${i}_${ri}`, parentId: card.id });
+              if (ct) run('set_font_name', { nodeId: ct.id, family: fontRow.family, style: fontRow.style });
             }
           } else {
             /* B3(PLAN-cmp-B 「산출」) — 칸 서식 키 11(내보내기가 CMP_ROW_KEEP 로 거른 값 · 렌더러는 에디터 모듈을 못 읽어 이름을 적는다) · 칸 키 > 칼럼 기본
@@ -1439,10 +1441,10 @@ function renderBlock(block, parentId, x, y, availableWidth) {
             const hasFmt = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'textDecoration', 'lineHeight', 'letterSpacing', 'textAlign', 'cellVAlign', 'textColor', 'cellBg'].some((k) => F[k] != null && F[k] !== '');
             if (!hasFmt) {
               const ry = ryTop + Math.round((effRowH - rFont) / 2);
-              const rt = run('create_text', { x: 0, y: ry, width: cw, text: rText, fontSize: rFont, fontWeight: isFeat ? 700 : 400, fontColor: hex(rowColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_r_${i}_${ri}`, parentId: card.id });
-              if (rt) run('set_font_name', { nodeId: rt.id, family: fontB.family, style: fontB.style });
+              const rt = run('create_text', { x: 0, y: ry, width: cw, text: rText, fontSize: rFont, fontWeight: rowW, fontColor: hex(rowColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_r_${i}_${ri}`, parentId: card.id });
+              if (rt) run('set_font_name', { nodeId: rt.id, family: fontRow.family, style: fontRow.style });
             } else {
-              const fs = F.fontSize || rFont, fw = F.fontWeight || (isFeat ? 700 : 400), tH = Math.round(fs * (F.lineHeight || 1));
+              const fs = F.fontSize || rFont, fw = F.fontWeight || rowW, tH = Math.round(fs * (F.lineHeight || 1));
               const ry = ryTop + (F.cellVAlign === 'top' ? 0 : F.cellVAlign === 'bottom' ? effRowH - tH : Math.round((effRowH - tH) / 2));   // 캔버스 = flex align-items(세로 여백 0)
               if (F.cellBg) {   // 칸 바탕 = 칸 크기 사각 · 글보다 먼저(뒤에 깔림)
                 const bg = run('create_frame', { x: 0, y: ryTop, width: cw, height: effRowH, name: `cmp_rbg_${i}_${ri}`, parentId: card.id });
@@ -1452,7 +1454,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
               // shortcut: 그림 인셋(insetL/R)은 JSON 에 없어 여백 12 만 · 인셋 있는 칸의 좌/우 정렬이 어긋나면 내보내기에 인셋을 싣는다
               const rt = run('create_text', { x: side ? 12 : 0, y: ry, width: side ? cw - 24 : cw, text: rText, fontSize: fs, fontWeight: fw, fontColor: hex(F.textColor || rowColor), textAlignHorizontal: side ? toFigmaAlign(F.textAlign) : 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_r_${i}_${ri}`, parentId: card.id });
               if (rt) {
-                let font = fontB;   // 글꼴·굵기·기울임 키가 없으면 옛 글꼴 그대로
+                let font = fontRow;   // 글꼴·굵기·기울임 키가 없으면 칼럼 기본 굵기 글꼴
                 if (F.fontFamily || F.fontWeight || F.fontStyle) {
                   const fam = (F.fontFamily ? String(F.fontFamily).split(',')[0].replace(/['"]/g, '').trim() : '') || 'Pretendard';
                   const st = toFigmaFontStyle(fw);
