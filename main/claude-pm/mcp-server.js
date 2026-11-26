@@ -816,14 +816,28 @@ const _SPACING_EXEMPT = new Set([
   'open_project', 'create_project', 'duplicate_project', 'delete_project',
 ]);
 
-function _scheduleSpacingAudit(toolName) {
+/* ★감수 범위 = 이 묶음에서 MCP 가 «직속 자식을 바꾼» 섹션들. null 이 한 번이라도 오면(판정 재료 없음) 페이지 전체(옛 길). */
+let _spacingScope = new Set();
+let _spacingScopeAll = false;
+
+/** 히스토리 전후 섹션 서명(historyTip.kids)을 비교 — 자식이 바뀌었거나 새로 생긴 섹션 id 들.
+ *  재료가 한쪽이라도 없으면 null(=모름 → 옛 길). 사라진 섹션은 감수할 게 없어 뺀다. */
+function _spacingChangedSections(before, after) {
+  if (!before || !after || typeof before !== 'object' || typeof after !== 'object') return null;
+  return Object.keys(after).filter((id) => before[id] !== after[id]);
+}
+
+function _scheduleSpacingAudit(toolName, sectionIds = null) {
   if (_SPACING_DEBOUNCE_MS < 0) return;                 // 꺼짐
   if (_SPACING_EXEMPT.has(toolName)) return;
+  if (sectionIds) sectionIds.forEach((id) => _spacingScope.add(id)); else _spacingScopeAll = true;
   if (_spacingTimer) clearTimeout(_spacingTimer);
   _spacingTimer = setTimeout(() => {
     _spacingTimer = null;
+    const scope = _spacingScopeAll ? null : [..._spacingScope];
+    _spacingScope = new Set(); _spacingScopeAll = false;
     /* 도구와 «같은 줄»에 세운다 — 감수가 편집 도중의 캔버스를 만지지 않게. */
-    _serializeCall(() => runSpacingAudit({ reason: 'batch-idle', trigger: toolName }))
+    _serializeCall(() => runSpacingAudit({ reason: 'batch-idle', trigger: toolName, sectionIds: scope }))
       .catch((e) => { try { console.warn('[spacing] 감수 실패(무시하고 계속):', e && e.message); } catch (_) {} });
   }, _SPACING_DEBOUNCE_MS);
   if (_spacingTimer && typeof _spacingTimer.unref === 'function') _spacingTimer.unref();
@@ -833,7 +847,7 @@ function _scheduleSpacingAudit(toolName) {
  * 감수 한 바퀴 — 읽고(렌더러) → 계획하고(순수 spacing.js) → 적용한다(렌더러).
  * ★판단은 «한 곳»에서만 한다: 이 함수는 규격을 하나도 안 들고 있다.
  */
-async function runSpacingAudit({ sectionId = null, reason = 'manual', trigger = null } = {}) {
+async function runSpacingAudit({ sectionId = null, sectionIds = null, reason = 'manual', trigger = null } = {}) {
   const inv = _rendererInvoker;
   if (!inv || typeof inv.readSpacingSequence !== 'function' || typeof inv.applySpacingOps !== 'function') {
     return (_spacingLastRun = { ok: false, code: 'API_MISSING', reason,
@@ -846,6 +860,7 @@ async function runSpacingAudit({ sectionId = null, reason = 'manual', trigger = 
   const notes = [];
   let scanned = 0;
   for (const sec of (read.sections || [])) {
+    if (sectionIds && !sectionIds.includes(sec.sectionId)) continue;   // MCP 가 손댄 섹션만(사람이 맞춘 옆 섹션은 안 고쳐 쓴다)
     scanned++;
     const plan = _spacing.normalizePlan(sec.items || []);
     for (const n of plan.notes) notes.push(`${sec.name || sec.sectionId}: ${n}`);
@@ -8885,6 +8900,7 @@ async function _handleRpc(msg) {
          ⛔withLive 를 «켜지 않는다» — 여기선 매 호출 도는 자리라 직렬화 비용을 물면 안 된다
            (실사용 프로젝트가 100MB 대다). 무거운 판정은 undo 도구가 «한 번» 한다. */
       let _before = null;
+      let _beforeKids = null;
       const _noteSeq = async (r) => {
         try {
           if (_NON_MUTATING.has(name)) return r;
@@ -8900,8 +8916,12 @@ async function _handleRpc(msg) {
                ⑵「캔버스가 실제로 바뀌었나」를 «도구 이름표»가 아니라 «히스토리 꼭대기가
                  움직였나»로 판정한다 — 이름 목록은 도구가 늘 때마다 썩는다.
                  (실측 2026-09-07: 이름으로 걸었더니 open_project 가 감수를 불러
-                  «프로젝트를 열기만 해도» 남의 갭을 고쳐 쓸 뻔했다.) */
-            _scheduleSpacingAudit(name);
+                  «프로젝트를 열기만 해도» 남의 갭을 고쳐 쓸 뻔했다.)
+               ⑶ 같은 까닭으로 «값만 고친 쓰기»도 이름표가 아니라 «섹션 직속 자식이 바뀌었나»로 가른다
+                 (실앱 261126: update_comparison_block 칼럼 제목만 고쳤는데 12초 뒤 사람 섹션에 Gap 80 —
+                  MCP-EDIT-TRIGGERS-SPACING-AUDIT-GAP-01). 바뀐 섹션만 감수 · 0 이면 예약 안 함 · 재료 없으면 옛 길. */
+            const _dirty = _spacingChangedSections(_beforeKids, t.kids);
+            if (_dirty === null || _dirty.length) _scheduleSpacingAudit(name, _dirty);
           }
         } catch (_) { /* 추적 실패는 편집을 막지 않는다 — undo 가 NOT_OURS 로 안전측 거절한다 */ }
         return r;
@@ -8913,7 +8933,7 @@ async function _handleRpc(msg) {
       if (!_NON_MUTATING.has(name) && _rendererInvoker?.historyTip) {
         /* ★seq 가 null 인 «옛 항목»(도장 이전에 생긴 것)은 0 으로 본다 —
            null 을 그대로 두면 구간 계산이 못 되고 「1칸」으로 조용히 축소된다. */
-        try { const b = await _rendererInvoker.historyTip(); if (b && b.ok !== false) _before = (b.empty || b.seq == null) ? 0 : b.seq; } catch (_) {}
+        try { const b = await _rendererInvoker.historyTip(); if (b && b.ok !== false) { _before = (b.empty || b.seq == null) ? 0 : b.seq; _beforeKids = b.kids || null; } } catch (_) {}
       }
       if (_SWITCH_EXEMPT.has(name)) {
         /* ★쓰고 나서 «되읽어» 대조한다 — _verifyApplied 주석 참고 */
