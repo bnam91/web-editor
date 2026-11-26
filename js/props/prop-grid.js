@@ -21,7 +21,7 @@ import { gridRows, getGridModel, gridPreviewLine, gridLineHasText, GRID_ROLES, G
 import { GAP_MIN, GAP_MAX } from '../blocks/gap-limits.js';
 import { showGridGutters, hideGridGutters } from '../overlay-handles.js';
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
-import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill F5-2 — 블럭 배경 색 줄
+import { fillSectionHTML, fillHiddenOf, setFillHiddenKey, wireFillSection } from './_fill-section.js';   // 표준 Fill F5-2 — 블럭 배경 색 줄
 /* ★right-panel-unify U1 — 패널 껍데기는 틀(renderPanel·sec)이 그린다 · 스코프칩(⑥)도 틀 부품. */
 import { renderPanel, sec, scopeChipsHTML, expandSection } from './_panel-frame.js';
 import { positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 머리 엔드슬롯(그리드 «흐름 안에 있음» 줄 걷음 · 현빈 19:22)
@@ -2930,7 +2930,7 @@ function _grdBlockBgSectionHtml(block) {
   return `
     <div class="prop-section" id="grd-bbg-section" data-scope="block">
       <div class="prop-section-title" style="display:flex;align-items:center;justify-content:space-between;">블럭 배경 ${toggle}</div>
-      ${fillSectionHTML({ prefix: 'grd-bbg-fill', removeWhy: '블럭 배경 끄기 = 제목 옆 토글', colorHtml: window.colorFieldHTML({ idPrefix: 'grd-bbg', hex: swatchHex(bg.color, '#f5f5f5'), alpha: parseAlphaFromColor(bg.color) }) })}   <!-- 표준 Fill F5-2 — 블럭 배경 색 = 표준 줄 · 켬/끔 정본 = 옛 토글(지디 (가) · Stroke 그리드와 같게 · 키 무변) -->
+      ${fillSectionHTML({ prefix: 'grd-bbg-fill', hiddenWhy: '', hidden: fillHiddenOf(block), removeWhy: '블럭 배경 끄기 = 제목 옆 토글', colorHtml: window.colorFieldHTML({ idPrefix: 'grd-bbg', hex: swatchHex(bg.color, '#f5f5f5'), alpha: parseAlphaFromColor(bg.color) }) })}   <!-- 표준 Fill F5-2 — 블럭 배경 색 = 표준 줄 · 켬/끔 정본 = 옛 토글(지디 (가) · Stroke 그리드와 같게 · 키 무변) -->
       <div class="prop-row">
         <span class="prop-label">이미지</span>
         <div style="display:flex;gap:4px;flex:1;min-width:0;">
@@ -2965,6 +2965,7 @@ function _grdWireBlockBgSection(block) {
   const commit = (patch, opts) => _grdToastCellFail(window.updateGridBlock?.(block.id, { blockBg: patch }, opts));
   tg.addEventListener('change', () => commit({ on: tg.checked }));
   if (!tg.checked) return;
+  wireFillSection({ prefix: 'grd-bbg-fill', adapter: { hide: (on) => { setFillHiddenKey(block, on); window.scheduleAutoSave?.(); }, commit: () => window.pushHistory?.() } });   // 217 16판 ② — 눈 산다(섹션·프레임 꼴 · − = 제목 옆 토글 그대로) · 그리기 = css 규칙 한 줄(.grd-bg 색만 · 그림 그대로)
   window.wireColorField?.('grd-bbg', {
     initialAlpha: parseAlphaFromColor(gridBlockBg(block).color),
     onApply: (c) => { block.dataset.blockBgColor = c; window.applyGridBlockBg?.(block); window.scheduleAutoSave?.(); },
