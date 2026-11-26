@@ -532,9 +532,10 @@ function _hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^
    ⇒ 미리보기(opts.preview)는 비네이티브(H2C · isNativeCapture forceH2C)로 찍고 가이드 끄기(withGuideOff · 가이드 깜빡)도 건너뜀 · 캐시 키는 «P» 를 앞에 붙여 내보내기(native) 그림과 안 섞임.
    내보내기(_exportSlideGif → prepare 옵션 없음)는 옛 native 그대로(품질 무변). shortcut: 미리보기 그림은 H2C 라 내보낸 GIF 와 글꼴·그림자 같은 잔결이 다를 수 있다 — 같게 하려면 미리보기 전에 native 를 한 번 미리 찍어(선캡처) 그 캐시를 쓰게. */
 /* 227(GIF-BTN-FREEZE-SLIDEFX-LAG-01 · 9판 되돌림) — 찍은 칸 그림 캐시 = 꼴 전부. 옛 2칸이면 가로·세로·꽉 셋을 오갈 때 다시 찍어(아이맥 ≈1~1.9초 멈춤) 효과를 바꿀 때마다 멈췄다.
-   칸 = 꼴 3(가로 · 세로 · 꽉) × 미리보기/내보내기 2 = 6 (되돌리기 = 2). 메모리: 한 칸 그림 = 칸 px × 찍는 배율² × 4B · 최악(꽉 꼴 = 칸마다 블럭 크기 860×600 · 배율 1 · 칸 10)
-   ≈ 20MB/꼴 → 6칸 ≈ 124MB ⇒ 상한 SLIDE_SHOT_MB 96 — 넘으면 오래된 것부터 버림(지금 것 하나는 늘 남김 · 칸 6 이하면 ≈74MB 로 안 닿음). */
-const SLIDE_SHOT_CACHE = 6, SLIDE_SHOT_MB = 96;
+   칸 = 꼴 3(가로 · 세로 · 꽉) × 미리보기/내보내기 2 = 6 (되돌리기 = 2). 메모리: 한 칸 그림 = 칸 px × 찍는 배율² × 4B · 최악(꽉 꼴 = 칸마다 블럭 크기 860×600 · 칸 10)
+   = 내보내기(배율 1) ≈ 20MB/꼴 × 3 + 미리보기(배율 0.5 → ¼) ≈ 5MB/꼴 × 3 ≈ 77MB ⇒ 상한 SLIDE_SHOT_MB 96 안 · 넘으면 오래된 것부터 버림(지금 것 하나는 늘 남김).
+   ⓑ(현빈 17:13 GO) 미리보기 칸 찍기 = SLIDE_PV_SCALE 0.5(H2C 화소 ¼ · 미리보기 캔버스 480px 라 충분) · 내보내기(GIF) 배율 무변 · 키 머리 «P» 로 두 캐시 안 섞임 · 되돌리기 = 1. */
+const SLIDE_SHOT_CACHE = 6, SLIDE_SHOT_MB = 96, SLIDE_PV_SCALE = 0.5;
 async function _frameCellImgs(block, opts = {}) {
   const pv = !!opts.preview;
   const cells = slideCells(block), sec = block.closest('.section-block');
@@ -581,7 +582,7 @@ async function _frameCellImgs(block, opts = {}) {
             await g.applyAndSettle(cb);
           }
           const cr = clone.getBoundingClientRect(), rects = cc.map((c) => c.getBoundingClientRect());
-          const cap = await captureCloneToCanvas(clone, w, sectionBgColor(sec), native, sec);
+          const cap = await captureCloneToCanvas(clone, w, sectionBgColor(sec), native, sec, pv ? { scale: SLIDE_PV_SCALE } : undefined);   // 227 ⓑ(현빈 17:13 GO) — 미리보기만 반 배율 · 내보내기 무변
           const s = cap.canvas.width / cr.width;
           return rects.map((r) => {
             const cv = document.createElement('canvas');
