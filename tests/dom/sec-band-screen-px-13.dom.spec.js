@@ -31,3 +31,20 @@ for (const zoom of [40, 100, 200]) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* B2 미카사 14판 D — «보이는 막대»는 옛 굵기(디자인 44×4) 그대로 · 화면 고정은 누르는 띠만 */
+for (const zoom of [40, 200]) {
+  test(`B2 배율 ${zoom}% — 보이는 막대 = 디자인 44×4(배율만큼) · 누르는 띠 = 화면 8`, async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1100 });
+    const errs = await bootApp(page);
+    await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const s = await window.addSection(); s.id = 'bS0'; window.deselectAll(); window.selectSection(s); });
+    await page.evaluate((z) => window.applyZoom(z), zoom);
+    await waitZoomSettled(page, zoom);
+    const g = await page.evaluate(() => { const h = document.querySelector('#bS0 > .section-bottom-handle'); const b = h.getBoundingClientRect(); const a = getComputedStyle(h, '::after'); const sec = document.getElementById('bS0'); const k = sec.getBoundingClientRect().width / sec.offsetWidth;
+      return { band: +b.height.toFixed(1), barW: parseFloat(a.width) * k, barH: parseFloat(a.height) * k, k }; });
+    expect(Math.abs(g.band - 8), `누르는 띠 화면 8 ${JSON.stringify(g)}`).toBeLessThanOrEqual(0.6);
+    expect(Math.abs(g.barH - 4 * g.k), `★보이는 막대 높이 = 디자인 4 × 배율 ${JSON.stringify(g)}`).toBeLessThanOrEqual(0.3);
+    expect(Math.abs(g.barW - 44 * g.k), `보이는 막대 폭 = 디자인 44 × 배율`).toBeLessThanOrEqual(0.5);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
