@@ -148,7 +148,10 @@ function _clampPatch(p = {}) {
 }
 const _cls = (el, c) => !!(el && el.classList && el.classList.contains(c));
 const _multiEl = (el) => _cls(el, 'shape-block') || _cls(el, 'frame-block') || _cls(el, 'asset-block');
-const _innerOk = (el) => _cls(el, 'shape-block') || _cls(el, 'frame-block');
+/* W3(대성 261127 ⓐ) — 에셋도 inner·spread 를 받는다: Drop spread 0 = 알파 drop-shadow(옛) · Drop spread≠0 = 상자 box-shadow(현빈 R2) ·
+   Inner = spread 무관 «상자»(::before 한 겹). ⚠FigCraft 는 그림 칠 Inner 를 픽셀 알파에서(crates/render/src/draw.rs:567-571 · :745-748) —
+   알파 Inner 는 svg filter 자식이 그림 다시 그리는 길에서 빠지면 그림째 안 그려질 위험 + html2canvas 썸네일 못 그림 → 상자(되돌리기 쉬움) · 투명 PNG 알파 Inner = 별건. */
+const _innerOk = (el) => _cls(el, 'shape-block') || _cls(el, 'frame-block') || _cls(el, 'asset-block');
 
 /** 목록 통째로 쓰기 — 다중 문의 바닥. ★이력: push-before(옛 setFxShadow 와 같은 규약 · 한 제스처 한 걸음). */
 export function setFxShadows(el, rows, { history = true } = {}) {
@@ -157,7 +160,7 @@ export function setFxShadows(el, rows, { history = true } = {}) {
   if (history) window.pushHistory?.('효과');
   const wasRows = el.dataset.fxShadows !== undefined;
   let list = rows.map(fxShadowRow);
-  if (!_innerOk(el)) list = list.map(r => ({ ...r, type: 'drop', spread: 0 }));   /* 에셋 — inner·spread 없음(R2 대기) */
+  if (!_innerOk(el)) list = list.map(r => ({ ...r, type: 'drop', spread: 0 }));
   _writeRows(el.dataset, list);
   if (wasRows && el.dataset.fxShadows === undefined && el.style) _clearRowsPaint(el);   /* 배열 → 옛 6키: 배열 그림을 걷고 옛 그리개가 다시 그린다 */
   applyFxShadow(el);
@@ -344,7 +347,7 @@ function _applyRows(el) {
   /* W2 — 프레임 Inner = 자식 «위»(현빈 261119 R3 · 미카사 피그마 실측). ⚠FigCraft 는 «칠 위·자식 아래»(crates/render/src/draw.rs:745 ·
      crates/svg/src/lib.rs:571) — 최신 현빈 결정이 이김(대성 261127). 프레임 자신의 inset 은 자식 밑에 깔리므로
      인라인 변수 --fxsh-inner → css/editor-blocks.css «.frame-block[data-fx-shadows]::after» 한 겹(클릭 통과)이 그린다. */
-  const frameInner = _cls(el, 'frame-block');
+  const frameInner = _cls(el, 'frame-block') || _cls(el, 'asset-block');   /* 에셋 Inner 도 같은 꼴(::before · W3) */
   const drops = vis.filter(r => r.type === 'drop' && (!innerOk || r.spread === 0) && !boxAll);
   const boxes = innerOk ? vis.filter(r => boxAll || (r.type === 'inner' && !frameInner) || (r.type === 'drop' && r.spread !== 0)) : [];
   const inners = frameInner ? vis.filter(r => r.type === 'inner') : [];

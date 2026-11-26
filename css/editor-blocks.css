@@ -2700,6 +2700,17 @@ body.redact-mosaic-off .shape-block.shape-redact[data-shape-redact-mode="mosaic"
   box-shadow: var(--fxsh-inner, none);
   z-index: 100;
 }
+/* t13B-05 W3 — 에셋 Inner 그림자 = 그림 위 «상자» 한 겹(대성 261127 ⓐ · 현빈 R2 · FigCraft 는 알파 — 주석 js/effects-shadow.js _innerOk).
+   ::after 는 지나갈 때 덮개·움짤 표식이 쓰고 ::before 는 그림 없는 메모 칸만 쓴다 → 그림 있는 에셋의 ::before. 그림·덮개 글(z-index 2) 위 · 클릭 통과. */
+.asset-block.has-image[data-fx-shadows]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: var(--fxsh-inner, none);
+  z-index: 3;
+}
 
 /* 회전된 자식을 가진 frame은 항상 overflow 해제 —
    사용자 의도: 회전 시 frame 크기는 그대로 두되 시각적 잘림은 피한다.
