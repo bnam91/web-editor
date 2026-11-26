@@ -613,6 +613,7 @@ test('H1 높이 손잡이 — 공용 모서리 넷 · 끌기 = 블럭 높이 · 
   await drag('se', 60);
   const r = await page.evaluate((id) => { const b = document.getElementById(id); return { h: window.readSlideState(b).layout.h, ok: [...b.querySelectorAll('.sld-cell')].every((c) => Math.abs(c.offsetHeight - b.clientHeight) <= 1) }; }, id);
   expect(r, '★높이 360 → 420 · 칸 따라감').toEqual({ h: 420, ok: true });
+  await expect.poll(() => page.evaluate(() => document.getElementById('sld-h-number')?.value ?? null), '놓은 뒤 패널 «Height» 칸 따라옴(142 QA 08 곁)').toBe('420');
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate((id) => window.readSlideState(document.getElementById(id)).layout.h, id), '⌘Z 한 번 = 360').toBe(360);
   await expect.poll(() => corner('nw'), '[전제] ⌘Z 뒤 nw 자리').toBeLessThanOrEqual(1.5);

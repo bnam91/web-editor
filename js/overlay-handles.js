@@ -1669,7 +1669,7 @@ function _onSlideResizeHandleMouseDown(e, block, dir) {
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
     window.pushHistory?.('슬라이드 높이');   // 끝 표본 — ⌘Z 한 번 = 끌기 전
-    if (window.readSlideState(block).layout.h !== h0) window.scheduleAutoSave?.();
+    if (window.readSlideState(block).layout.h !== h0) { window.scheduleAutoSave?.(); window.showSlideProperties?.(block, { cell: block.querySelector('.sld-cell.selected') }); }   // 142 휴먼 QA 08(ty/0914-slide-cell-stroke) — 놓은 뒤 패널 «높이» 칸도 따라오게
   };
   document.addEventListener('mousemove', onMove);
   document.addEventListener('mouseup', onUp);
