@@ -2323,7 +2323,7 @@ document.addEventListener('paste', (e) => {
     const out = r && fc.figmaClipToFrames(r.message);
     if (!out?.frames.length) { window.showToast?.('Figma 복사본을 읽지 못했어요'); return; }
     window.ensureHistoryCheckpoint?.('붙여넣기 전');
-    ij.importFigmaFrames(out.frames, null, after);
+    ij.importFigmaFrames(out.frames, null, { after, preserveHistory: true });
     if (out.missingImages) window.showToast?.(`그림 ${out.missingImages}개는 클립보드에 안 실렸어요 — Figma 에서 내보내 넣어 주세요`);
   }).catch((err) => { console.warn('[figma-paste]', err); window.showToast?.('Figma 복사본을 읽지 못했어요'); });
 });

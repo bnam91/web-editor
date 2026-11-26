@@ -206,14 +206,15 @@ export function parseFigmaImportJSON(raw) {
 /* ── 실제 임포트 실행 ──
    checked: 임포트할 frame 인덱스 배열 (없으면 전체)
 */
-export function importFigmaFrames(frames, checked, afterSection = null) {
+export function importFigmaFrames(frames, checked, { after: afterSection = null, preserveHistory = false } = {}) {
   const targets = checked && checked.length > 0
     ? frames.filter((_, i) => checked.includes(i))
     : frames;
 
   // 기존 캔버스를 비우지 않고 섹션을 추가 (섹션 단위 임포트 원칙)
   const existingCount = canvasEl.querySelectorAll('.section-block').length;
-  /* 141 ③ — afterSection(캔버스 안 섹션)이 오면 그 바로 뒤에 차례로(⌘V = 고른 섹션 뒤) · 없으면 옛 길 그대로 끝에 */
+  /* 141 ③ — after(캔버스 안 섹션)가 오면 그 바로 뒤에 차례로(⌘V = 고른 섹션 뒤) · 없으면 옛 길 그대로 끝에.
+     preserveHistory — ⌘V 는 이력을 지킨다(rebindAll 기본은 clearHistory → ⌘Z 가 붙이기 전으로 못 감 · 수지 탐침 len 4→2) · 파일 가져오기는 옛 길 그대로 */
   let anchor = afterSection && canvasEl.contains(afterSection) ? afterSection : null;
   const added = [];
 
@@ -227,7 +228,7 @@ export function importFigmaFrames(frames, checked, afterSection = null) {
     .forEach((sec) => sec.querySelectorAll('.vector-block').forEach((b) => window.renderVector?.(b)));
 
   // 에디터 재바인딩
-  if (window.rebindAll)       window.rebindAll();
+  if (window.rebindAll)       window.rebindAll(preserveHistory ? { preserveHistory: true } : undefined);
   if (window.buildLayerPanel) window.buildLayerPanel();
   if (window.pushHistory)     window.pushHistory('Figma 가져오기');
   if (window.triggerAutoSave) window.triggerAutoSave();
