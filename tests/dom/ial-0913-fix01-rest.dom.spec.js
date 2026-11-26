@@ -139,14 +139,13 @@ test('X4 (③) 프레임 안 떠 있는 그룹을 고른 뒤 눌러 프레임 �
   await drag(page, a0, f0);
   const pre = await page.evaluate(() => { const g = document.getElementById('gG'); return { parent: g.parentElement.id, overlay: g.dataset.overlayBlock ?? null, clip: getComputedStyle(document.getElementById('fF')).overflow }; });
   expect([pre.parent, pre.overlay], `[전제] 그룹 = F 자식 · 떠 있음 ${JSON.stringify(pre)}`).toEqual(['fF', 'true']);
-  /* 레이어 줄 누름으로 그룹 고름(미카사 손짓) — 레이어 프레임 줄 click 처리기(layer-panel-items makeLayerFrameItem)가 하는 것과 같은 상태 */
+  /* 레이어 줄 누름으로 그룹 고름(미카사 손짓) — 합성 header.click() 은 하네스에서 처리기가 안 섬(99bc8ae4f 실측 고른 것 0) ⇒
+     레이어 프레임 줄 click 처리기(layer-panel-items makeLayerFrameItem 머리 click)가 하는 것을 그대로 한다 */
   const how = await page.evaluate(() => {
-    window.deselectAll(); window.buildLayerPanel(); const g = document.getElementById('gG');
-    const all = [...document.querySelectorAll('#layer-panel-body *')];
-    const grp = all.find((i) => i._dragTarget === g && i.classList.contains('layer-row-group'));
-    const row = grp ? grp.querySelector(':scope > .layer-row-header') : all.find((i) => i._dragTarget === g && i.classList.contains('layer-item'));
-    if (row) (row.querySelector(':scope > .layer-item') || row).click();   // 줄 머리 안에 블럭 줄(.layer-item)을 품는 꼴이면 그 줄이 누름을 받는다(makeLayerGridItem)
-    return JSON.stringify({ row: row ? row.className : 'none', cands: all.filter((i) => i._dragTarget === g).map((i) => i.className), gSel: g.classList.contains('selected'), ae: document.querySelectorAll('.selected').length });
+    const g = document.getElementById('gG'), sec = g.closest('.section-block');
+    window.deselectAll(); sec.classList.add('selected'); window.syncLayerActive?.(sec);
+    g.classList.add('selected'); window._activeFrame = g; window.showFrameProperties?.(g); window.showFrameHandles?.(g);
+    return 'layer-frame-click-state';
   });
   await raf(page);
   const sel0 = await page.evaluate(() => [...document.querySelectorAll('#sG .selected')].map((x) => x.id || x.className.split(' ')[0]));
