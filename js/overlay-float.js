@@ -512,10 +512,12 @@ export function foldEmptyReturnRow(posEl) {
   if ([...row.children].some(k => !k.classList.contains('drop-indicator')) || row.textContent.trim()) return false;   // 요소 0 «그리고» 글 0(F6)
   /* 꾸민 행(인라인 style · row 밖 클래스)은 높이 0 빈 행이 아니다 — 접으면 화면·PNG·Figma 높이가 바뀐다(F4) */
   if (row.getAttribute('style') || [...row.classList].some(c => c !== 'row' && !_isTransientCls(c))) return false;
-  /* 다른 떠 있는 블럭이 이 행을 «돌아갈 부모» 또는 «앞 형제»로 쥐면 안 걷는다(F2 — 붙은 두 행을 끄는 순서와 무관하게 정확) */
+  /* 다른 떠 있는 블럭이 이 행을 «돌아갈 부모»로 쥐면 안 걷는다(그 블럭이 이 행 안으로 돌아온다).
+     «앞 형제»로 쥔 것은 걷어도 된다 — exitFloat 이 사라진 앞 형제를 그 행 껍데기의 앞 형제로 따라간다(_resolveAfter).
+     ⛔옛(F2) 은 앞 형제로 쥐어도 안 걷었다 → 아래 블럭을 먼저 띄우면 위 행이 빈 채 남았다(미카사 9판 캔버스 카드 — 이너카드 return-after = 카드 행). */
   const id = row.id;
-  if (id && [...document.querySelectorAll('[data-overlay-return-parent], [data-overlay-return-after]')]
-    .some(f => f !== posEl && (f.dataset.overlayReturnParent === id || f.dataset.overlayReturnAfter === id))) return false;
+  if (id && [...document.querySelectorAll('[data-overlay-return-parent]')]
+    .some(f => f !== posEl && f.dataset.overlayReturnParent === id)) return false;
   const prev = row.previousElementSibling;
   const attrs = Object.fromEntries([...row.attributes].filter(x => _shellAttrOk(x.name)).map(x => [x.name, x.value]));
   if (attrs.class != null) attrs.class = attrs.class.split(/\s+/).filter(c => c && !_isTransientCls(c)).join(' ');
@@ -525,6 +527,20 @@ export function foldEmptyReturnRow(posEl) {
   posEl.dataset.overlayReturnAfter = prev ? _ensureId(prev) : '';
   row.remove();
   return true;
+}
+
+/* 앞 형제가 DOM 에 없으면 — 그 자리가 «다른 떠 있는 블럭이 걷은 행»이면 그 껍데기의 앞 형제로 이어 간다(같은 부모만).
+   그 행이 나중에 되살아나면 자기 앞 형제 바로 뒤로 오므로 원래 차례(앞 형제 → 그 행 → 나)가 그대로다. */
+function _resolveAfter(posEl, parentId, afterId) {
+  for (let i = 0; afterId && !document.getElementById(afterId) && i < 64; i++) {
+    const via = [...document.querySelectorAll('[data-overlay-return-row]')].find(f => {
+      if (f === posEl || f.dataset.overlayReturnParent !== parentId) return false;
+      try { return JSON.parse(f.dataset.overlayReturnRow)?.id === afterId; } catch { return false; }
+    });
+    if (!via) break;
+    afterId = via.dataset.overlayReturnAfter || '';
+  }
+  return afterId;
 }
 
 // 오버레이(플로팅) → 오토레이아웃 복귀
@@ -567,10 +583,11 @@ export function exitFloat(posEl) {
   }
 
   if (target) {
-    const afterEl = afterId ? document.getElementById(afterId) : null;
+    const afterRef = returnParentSameSection ? _resolveAfter(posEl, parentId, afterId) : afterId;   // 걷힌 행을 앞 형제로 쥔 경우
+    const afterEl = afterRef ? document.getElementById(afterRef) : null;
     /* «원위치 기억»이 성한가 — 같은 섹션이고, 기억한 앞 형제가 지금도 그 부모 밑에 있는가.
        (기억이 "맨 앞"(afterId === '')이었다면 형제가 없는 게 정상이다.) */
-    const exactRestore = returnParentSameSection && (afterEl ? afterEl.parentElement === target : !afterId);
+    const exactRestore = returnParentSameSection && (afterEl ? afterEl.parentElement === target : !afterRef);
     if (exactRestore) {
       // ✔이 갈래는 손대지 않는다 — 같은 섹션 안에서 켰다 끄면 «원래 정확한 자리»로 복귀(㉘).
       if (afterEl) afterEl.after(node);
