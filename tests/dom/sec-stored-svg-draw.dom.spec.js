@@ -302,3 +302,56 @@ test('P11 글자 든 라이브러리 svg(allowText) — 미리보기·적용에 
   expect(ds.replace(/>[^<]*</g, '><'), '★P11 dataset 태그에 독 0(글자 노드 안 «onerror=» 는 이스케이프된 글자라 걷고 잰다)').not.toMatch(/\son[a-z]+\s*=|href|<script|<style|textPath|<img/i);
   expect(ds, '★P11 글자 속 꺾쇠는 이스케이프').toContain('&lt;img src=x onerror=&quot;window.__pwnG=1&quot;&gt;');
 });
+
+/* P12~P14 — 지디 144 리뷰 ②(261126): 적용한 «글자 든 아이콘»이 다른 길로 갈 때. 같은 블럭 = 글자 그대로 · 블럭 종류가 바뀌면 «빠진 요소: text» 토스트. */
+const TEXT_OK = `<svg viewBox="0 0 24 24"><path d="${OK_D}" fill="currentColor"/><text x="2" y="20" font-size="6">HELLO</text></svg>`;
+const toastOf = (page) => page.evaluate(() => document.getElementById('editor-toast')?.textContent || '');
+const clearToast = (page) => page.evaluate(() => { const t = document.getElementById('editor-toast'); if (t) t.textContent = ''; });
+async function applyText(page) {
+  await iconifyPanel(page, TEXT_OK);
+  await page.click('#icn-preset-grid button[data-file="evil.svg"]');
+  await page.waitForFunction(() => document.getElementById('qaI')?.dataset.iconName === 'preset:qa/evil', null, { timeout: 5000 });
+  expect(await page.evaluate(() => document.querySelector('#canvas #qaI svg text')?.textContent), '[전제] 적용 = 캔버스에 글자').toBe('HELLO');
+}
+
+test('P12 [지킴] 글자 아이콘 — 다시 열기(serializeProject → applyProjectData) · Figma JSON 에 글자 그대로', async ({ page }) => {
+  const errs = await boot(page);
+  await applyText(page);
+  const r = await page.evaluate(() => {
+    const fig = JSON.stringify(window.buildFigmaExportJSON(null));
+    const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.();
+    const b = document.getElementById('qaI');
+    return { text: b?.querySelector('svg text')?.textContent || '', ds: /<text[^>]*>HELLO<\/text>/.test(b?.dataset.iconSvg || ''), fig: /<text[^>]*>HELLO<\/text>/.test(fig) };
+  });
+  expect(r, '★P12 다시 열어도 블럭·dataset·Figma JSON 에 글자').toEqual({ text: 'HELLO', ds: true, fig: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('P13 글자 아이콘 → 스티커로 변환 — 스티커는 기본 세척이라 글자가 빠진다 ⇒ 토스트에 «빠진 요소: text»', async ({ page }) => {
+  const errs = await boot(page);
+  await applyText(page);
+  await clearToast(page);
+  await page.evaluate(() => {
+    const b = document.getElementById('qaI');
+    window._openBlockContextMenu(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 }), b);
+    document.getElementById('bcm-icon-to-sticker').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+  const st = await page.evaluate(() => { const s = [...document.querySelectorAll('#canvas .sticker-block')].pop(); return { svg: !!s?.querySelector('svg path'), text: s?.querySelectorAll('svg text').length ?? -1 }; });
+  expect(st, '[전제·한계] 스티커 = 그림은 오고 글자는 빠진다(기본 세척)').toEqual({ svg: true, text: 0 });
+  expect(await toastOf(page), '★P13 토스트가 빠진 글자를 말한다').toBe('스티커로 변환됨 · 빠진 요소: text');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('P14 모달 아이콘에 글자 SVG 적용 — 모달은 기본 세척으로 그린다 ⇒ 적용 때 글자 빼고 «빠진 요소: text» 토스트(보이는 것 = 남는 것)', async ({ page }) => {
+  const errs = await boot(page);
+  await fakeLibrary(page, TEXT_OK);
+  await page.evaluate(() => { const m = window.addModalBlock({ variant: 'icon' }); const blk = m?.block || m; blk.id = 'qaM'; window.showModalIconProperties(blk); });
+  await page.waitForFunction(() => !!document.querySelector('#icn-preset-grid button[data-file="evil.svg"] svg'), null, { timeout: 5000 });
+  await clearToast(page);
+  await page.click('#icn-preset-grid button[data-file="evil.svg"]');
+  await page.waitForFunction(() => document.getElementById('qaM')?.dataset.iconName === 'preset:qa/evil', null, { timeout: 5000 });
+  const r = await page.evaluate(() => { const m = document.getElementById('qaM'); return { slot: m.querySelectorAll('.mdl-icon svg text').length, ds: /<text/.test(m.dataset.iconSvg || '') }; });
+  expect(r, '★P14 모달 = 글자 안 실음(다시 그리면 어차피 빠진다)').toEqual({ slot: 0, ds: false });
+  expect(await toastOf(page), '★P14 적용 토스트 = 빠진 요소: text').toBe('SVG 에서 지원하지 않는 요소를 뺐습니다 · 빠진 요소: text');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
