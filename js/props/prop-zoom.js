@@ -2,7 +2,7 @@
 // 헤더는 신규 블록 체크리스트가 요구하는 풀 구조:
 //   prop-block-label > prop-block-icon + prop-block-info + prop-block-id
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, wireRotRow, checkHTML, wireCheck, wireNumberScrub } from './_helpers.js';
+import { blockHeaderHTML, wireRotRow, checkHTML, wireCheck, wireNumberScrub, alignBtn } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
 import { renderPanel, sec } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
@@ -169,23 +169,19 @@ export function showZoomProperties(block) {
            ⇒ 글은 ★캔버스 더블클릭으로 넣는다. 이 절은 ★«입구(켬/끔)»와 ★«꾸밈»을 진다.
          ★켬/끔 라디오를 둔 까닭 = ★글자가 ★꺼져 있으면 ★더블클릭할 과녁이 ★없다(빈 확대블럭엔 글자 층이 0개).
            ⛔새 컨트롤이 아니다 — 줌 이펙트·테두리가 쓰는 ★그 라디오 꼴 그대로다. -->
-      <div class="prop-row">
+      <div class="prop-row" title="글은 캔버스에서 넣는다 — 도형을 더블클릭하면 글자가 열린다.">
         ${checkHTML({ id: 'zm-tx-on', label: '글자', checked: txOn })}   <!-- 현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체 -->
       </div>
       <div id="zm-tx-fields" style="${dim(txOn)}">
         <!-- ⛔안내문을 prop-label 안에 넣으면 «폭 56px 라벨 칸»에서 잘린다(이 파일 아래 실측 주석).
              ⇒ 폭을 다 쓰는 행에 둔다 — Handles 절(옛 「손잡이」)이 쓰는 그 꼴 그대로. -->
-        <div class="prop-row">
-          <span style="font-size:10px;color:var(--ui-text-muted);line-height:1.5;">
-            글은 캔버스에서 넣는다 — 도형을 더블클릭하면 글자가 열린다.
-          </span>
-        </div>
+        <!-- std128 W1 Zoom typography(MATRIX ③ :183-186) — 안내 날 span = 위 «글자» 줄 title · 정렬 손짠 글자 단추(:189-195) = 표준 정렬 단추 text 계열(모달 Text 정렬과 같은 그림) · data-txa·저장 키 txa 무변 -->
         <div class="prop-row">
           <span class="prop-label">정렬</span>
           <div class="prop-align-group" id="zm-txa-group">
-            <button class="prop-align-btn${st.txa === 'left'   ? ' active' : ''}" data-txa="left">왼쪽</button>
-            <button class="prop-align-btn${st.txa === 'center' ? ' active' : ''}" data-txa="center">가운데</button>
-            <button class="prop-align-btn${st.txa === 'right'  ? ' active' : ''}" data-txa="right">오른쪽</button>
+            ${alignBtn('text', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: st.txa === 'left',   attrs: { 'data-txa': 'left' } })}
+            ${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: st.txa === 'center', attrs: { 'data-txa': 'center' } })}
+            ${alignBtn('text', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: st.txa === 'right',  attrs: { 'data-txa': 'right' } })}
           </div>
         </div>
         ${buildTypographySectionHtml({
