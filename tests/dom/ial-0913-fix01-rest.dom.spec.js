@@ -163,3 +163,68 @@ test('X4 (③) 프레임 안 떠 있는 그룹을 고른 뒤 눌러 프레임 �
   expect(g1[1] - g0[1] > 100, `★그룹이 아래로 옮겨짐 ${g0} → ${g1}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* X5 (③ · 미카사 10판 실앱 실측) — 레이어로 Group 고름 = [[sec,grp],grp,null] → 캔버스 안쪽 도형 자리 누르는 순간 [[sec,안쪽도형프레임],…] = 누름이 고름을 갈아치움 → 그것만 움직임.
+ * X4 는 고름 상태를 직접 세워 «안쪽 도형 래퍼의 누름 처리기»가 안 걸린 판을 쟀다(재현 0). 실앱처럼 ⌘Z·⇧⌘Z(스냅숏 복원 = rebindAll)를 지나 안쪽 래퍼에 처리기가 붙은 판에서 잰다.
+ * FigCraft: crates/doc/src/geometry.rs:340-353 level_target(고른 G 의 부모 F 가 잎의 사슬에 있음 ⇒ 대상 = G) · crates/engine/src/canvas/tools/drag.rs:105-129(대상이 이미 고름 안 ⇒ 고름 그대로 끎). */
+for (const n of [1, 2]) {
+  test(`X5 (③) 프레임 안 떠 있는 그룹(도형 ${n}) — ⌘Z·⇧⌘Z 뒤 레이어로 그룹 고름 → 안쪽 도형 자리 눌러 밖으로 끎 → 고름 = 그룹 그대로 · 그룹째 섹션 자식`, async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1100 });
+    const errs = await bootApp(page);
+    await page.evaluate(async (n) => {
+      const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+      const sec = await window.addSection(); sec.id = 'sG'; window.applyZoom?.(100);
+      const OF = window.OverlayFloat;
+      const addShape = (id) => { window.deselectAll(); window.selectSection(sec); const before = new Set(sec.querySelectorAll('.shape-block')); window.addShapeBlock('rectangle'); const b = [...sec.querySelectorAll('.shape-block')].find((x) => !before.has(x)); b.id = id; return b; };
+      const bs = ['rB', 'rD'].slice(0, n).map(addShape);
+      bs.forEach((x, i) => { OF.enterFloat(OF.posElOf(x)); const p = OF.posElOf(x); p.style.left = 60 + i * 140 + 'px'; p.style.top = '40px'; p.dataset.offsetX = 60 + i * 140; p.dataset.offsetY = 40; });
+      window.deselectAll(); bs.forEach((x) => x.classList.add('selected')); window.groupSelectedBlocks();
+      bs[0].closest('[data-group="true"]').id = 'gG';
+      window.deselectAll(); window.selectSection(sec); window.addFrameBlock();
+      const f = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].find((x) => !x.dataset.group && !x.closest('[data-group]')); f.id = 'fF';
+      f.style.width = '600px'; f.style.height = '400px';
+      window.deselectAll(); window.clearHistory?.();
+    }, n);
+    await waitZoomSettled(page, 100);
+    const a0 = await mid(page, 'rB'), f0 = await mid(page, 'fF');
+    await page.mouse.click(a0[0], a0[1]); await raf(page);
+    await drag(page, a0, f0);
+    await page.mouse.click(1590, 1090); await raf(page);
+    await page.keyboard.press('Meta+z'); await raf(page); await page.keyboard.press('Meta+Shift+z'); await raf(page);   // 스냅숏 복원 길(rebindAll) — 실앱 상태
+    const pre = await page.evaluate(() => { const g = document.getElementById('gG'); return [g?.parentElement.id, g?.dataset.overlayBlock ?? null]; });
+    expect(pre, '[전제] ⌘Z·⇧⌘Z 뒤 그룹 = F 자식 · 떠 있음').toEqual(['fF', 'true']);
+    /* 레이어로 그룹 고름 — 접힌 줄을 펴고 진짜 마우스로 그룹 줄 머리 이름을 누름 · 처리기가 안 돌면 그 처리기 몸을 부름 */
+    await page.evaluate(() => { window.buildLayerPanel(); document.querySelectorAll('#layer-panel-body .collapsed').forEach((x) => x.classList.remove('collapsed')); });
+    await raf(page);
+    const hb = await page.evaluate(() => {
+      const g = document.getElementById('gG'), all = [...document.querySelectorAll('#layer-panel-body *')];
+      const grp = all.find((i) => i._dragTarget === g && i.classList.contains('layer-row-group'));
+      const el = grp?.querySelector(':scope > .layer-row-header .layer-item-name') || all.find((i) => i._dragTarget === g && i.classList.contains('layer-item'))?.querySelector('.layer-item-name');
+      if (!el) return null; el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];
+    });
+    let how = 'none';
+    if (hb) { await page.mouse.click(hb[0], hb[1]); await raf(page); how = 'real'; }
+    if (!(await page.evaluate(() => document.getElementById('gG').classList.contains('selected')))) {
+      how += '+handler';
+      await page.evaluate(() => { const g = document.getElementById('gG'), sec = g.closest('.section-block'); window.deselectAll(); sec.classList.add('selected'); window.syncLayerActive?.(sec); g.classList.add('selected'); window._activeFrame = g; window.showFrameProperties?.(g); window.showFrameHandles?.(g); });
+      await raf(page);
+    }
+    const selState = () => page.evaluate(() => [[...document.querySelectorAll('#sG.selected, #sG .selected')].map((x) => x.id), window._activeFrame?.id ?? null, window._enteredFrame?.id ?? null]);
+    const s0 = await selState();
+    expect(s0, `[전제] 고름 = 실앱 [[sec,grp],grp,null] (레이어 ${how})`).toEqual([['sG', 'gG'], 'gG', null]);
+    const g0 = await rectOf(page, 'gG'), p = await mid(page, 'rB'), fr = await rectOf(page, 'fF');
+    const to = [p[0], fr[1] + fr[3] + 80];
+    await page.mouse.move(p[0], p[1]); await page.mouse.down();
+    await page.mouse.move(p[0], p[1] + 10, { steps: 3 });
+    const sMid = await selState();
+    await page.mouse.move(to[0], to[1], { steps: 10 });
+    await page.mouse.up(); await raf(page);
+    const got = await page.evaluate(() => { const g = document.getElementById('gG'); return { parent: g.parentElement.id, overlay: g.dataset.overlayBlock ?? null, kids: ['rB', 'rD'].filter((id) => document.getElementById(id)).every((id) => document.getElementById(id).closest('[data-group="true"]') === g) }; });
+    const g1 = await rectOf(page, 'gG');
+    console.log(`[X5 ${n} 실측]`, JSON.stringify({ how, s0, sMid, g0, g1, got }));
+    expect(sMid[0].includes('gG') && sMid[1] === 'gG', `★누르는 순간 고름 = 그룹 그대로 ${JSON.stringify(sMid)}`).toBe(true);
+    expect(got, '★그룹째 섹션 자식 · 떠 있음 · 안 도형 그대로').toEqual({ parent: 'sG', overlay: 'true', kids: true });
+    expect(g1[1] - g0[1] > 100, `★그룹이 아래로 옮겨짐 ${g0} → ${g1}`).toBe(true);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
