@@ -29,23 +29,23 @@ async function scene(page, childGap, kids = ['body', 'h2']) {
     window.deselectAll(); window.clearHistory?.(); window.pushHistory?.();
     const z = g.getBoundingClientRect().width / g.offsetWidth || 1, gt = g.getBoundingClientRect().top;
     const kidEls = [...g.querySelectorAll(':scope > .grd-children > *')];
-    return { id: g.id, z, kidIds: kidEls.map((k) => k.id), old: { top: Math.round(gt / z), kids: kidEls.map((k) => { const b = k.getBoundingClientRect(); return { dy: Math.round((b.top - gt) / z), w: Math.round(b.width / z) }; }) } };
+    const st = sec.getBoundingClientRect().top;   // 위끝은 섹션 기준(변환 뒤 rebind 가 배율을 바꿀 수 있다 — 화면 절대값은 배율마다 다름)
+    return { id: g.id, z, kidIds: kidEls.map((k) => k.id), old: { top: Math.round((gt - st) / z), kids: kidEls.map((k) => { const b = k.getBoundingClientRect(); return { dy: Math.round((b.top - gt) / z), w: Math.round(b.width / z) }; }) } };
   }, { o: OPTS, childGap, kids });
   return { errs, ...r };
 }
-const wrapOf = `(h) => { const w = h && h.parentElement; return w && w.classList.contains('frame-block') && w.dataset.gfWrap !== undefined ? w : null; }`;
 
 test('W1 앞 — 자식 있으면 투명 stack 프레임으로 감쌈 · row 안 · 자식 자리 = 옛 ±1', async ({ page }) => {
   const s = await scene(page, 40);
-  const r = await page.evaluate(async ({ id, wrapOf }) => {
+  const r = await page.evaluate(async ({ id }) => {
     const f = window.gfConvertGridToFrame(document.getElementById(id)); if (!f.ok) return { why: f.why };
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 50))));
-    const W = (0, eval)(wrapOf)(f.host); if (!W) return { why: ['감싼 프레임 없음'] };
+    const W = ((h) => { const w = h && h.parentElement; return w && w.classList.contains('frame-block') && w.dataset.gfWrap !== undefined ? w : null; })(f.host); if (!W) return { why: ['감싼 프레임 없음'] };
     const cs = getComputedStyle(W), z = W.getBoundingClientRect().width / W.offsetWidth || 1, wt = W.getBoundingClientRect().top;
     const kids = [...W.children].slice(1);
     return { why: [], first: W.firstElementChild === f.host, wrap: { gfWrap: W.dataset.gfWrap, gap: W.dataset.gap, cssGap: cs.rowGap, dir: cs.flexDirection, bg: cs.backgroundColor, free: W.dataset.freeLayout ?? null, inRow: W.parentElement.classList.contains('row') },
-      top: Math.round(wt / z), kidIds: kids.map((k) => k.id), kids: kids.map((k) => { const b = k.getBoundingClientRect(); return { dy: Math.round((b.top - wt) / z), w: Math.round(b.width / z) }; }), leftover: !!f.host.querySelector('.grd-children') };
-  }, { id: s.id, wrapOf });
+      top: Math.round((wt - W.closest('.section-block').getBoundingClientRect().top) / z), kidIds: kids.map((k) => k.id), kids: kids.map((k) => { const b = k.getBoundingClientRect(); return { dy: Math.round((b.top - wt) / z), w: Math.round(b.width / z) }; }), leftover: !!f.host.querySelector('.grd-children') };
+  }, { id: s.id });
   expect(r.why).toEqual([]);
   expect(r.first).toBe(true);
   expect(r.wrap).toEqual({ gfWrap: '40', gap: '40', cssGap: '40px', dir: 'column', bg: 'rgba(0, 0, 0, 0)', free: null, inRow: true });
@@ -73,7 +73,7 @@ test('W2 되돌림 왕복 — 자식 id·차례 · childGap 원문 · wrap 0 · 
 
 test('W3 childGap 없는 그리드(기본 24) → wrap gap 24 · 되돌리면 childGap 키 없음', async ({ page }) => {
   const s = await scene(page, null);
-  const w = await page.evaluate(({ id, wrapOf }) => { const f = window.gfConvertGridToFrame(document.getElementById(id)); const W = f.ok && (0, eval)(wrapOf)(f.host); const out = W ? { gfWrap: W.dataset.gfWrap, gap: W.dataset.gap } : { why: f.why }; if (f.ok) window.gfConvertFrameToGrid(f.host); return out; }, { id: s.id, wrapOf });
+  const w = await page.evaluate(({ id }) => { const f = window.gfConvertGridToFrame(document.getElementById(id)); const W = f.ok && ((h) => { const w = h && h.parentElement; return w && w.classList.contains('frame-block') && w.dataset.gfWrap !== undefined ? w : null; })(f.host); const out = W ? { gfWrap: W.dataset.gfWrap, gap: W.dataset.gap } : { why: f.why }; if (f.ok) window.gfConvertFrameToGrid(f.host); return out; }, { id: s.id });
   expect(w).toEqual({ gfWrap: '', gap: '24' });
   const s2 = await scene(page, null);
   expect(await roundTrip(page, s2.id, false)).toEqual({ why: [], childGap: null, kidIds: s2.kidIds, wraps: 0, inRow: true, rowInSec: true });
@@ -85,14 +85,14 @@ for (const [name, fn, word] of [
   ['W5 [거절] wrap 배경 바꿈', '(W) => { W.style.background = "#ff0000"; W.dataset.bg = "#ff0000"; }', '감싼 프레임'],
 ]) test(`${name} — 되돌리기 거절 · DOM 무변`, async ({ page }) => {
   const s = await scene(page, 40);
-  const r = await page.evaluate(({ id, wrapOf, fn }) => {
+  const r = await page.evaluate(({ id, fn }) => {
     const f = window.gfConvertGridToFrame(document.getElementById(id)); if (!f.ok) return { conv: f.why };
-    const W = (0, eval)(wrapOf)(f.host); if (!W) return { conv: ['감싼 프레임 없음'] };
+    const W = ((h) => { const w = h && h.parentElement; return w && w.classList.contains('frame-block') && w.dataset.gfWrap !== undefined ? w : null; })(f.host); if (!W) return { conv: ['감싼 프레임 없음'] };
     (0, eval)(fn)(W);
     const html = document.getElementById('canvas').innerHTML; let b, threw = null;
     try { b = window.gfConvertFrameToGrid(f.host); } catch (e) { threw = String(e && e.message); }
     return { threw, ok: b && b.ok, why: ((b && b.why) || []).join(' '), same: document.getElementById('canvas').innerHTML === html };
-  }, { id: s.id, wrapOf, fn });
+  }, { id: s.id, fn });
   expect(r.conv).toBeUndefined();
   expect(r.threw).toBe(null);
   expect(r.ok).toBe(false);
@@ -103,7 +103,7 @@ for (const [name, fn, word] of [
 
 test('W6 [지킴] 자식 없는 그리드 = 감싸기 없음', async ({ page }) => {
   const s = await scene(page, 40, []);
-  const r = await page.evaluate(({ id, wrapOf }) => { const f = window.gfConvertGridToFrame(document.getElementById(id)); return { ok: f.ok, wrap: f.ok ? !!(0, eval)(wrapOf)(f.host) : null, parent: f.ok ? f.host.parentElement.className : null }; }, { id: s.id, wrapOf });
+  const r = await page.evaluate(({ id }) => { const f = window.gfConvertGridToFrame(document.getElementById(id)); return { ok: f.ok, wrap: f.ok ? !!((h) => { const w = h && h.parentElement; return w && w.classList.contains('frame-block') && w.dataset.gfWrap !== undefined ? w : null; })(f.host) : null, parent: f.ok ? f.host.parentElement.className : null }; }, { id: s.id });
   expect(r).toEqual({ ok: true, wrap: false, parent: 'section-inner' });
   expect(s.errs).toEqual([]);
 });

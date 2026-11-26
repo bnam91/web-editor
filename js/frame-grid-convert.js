@@ -76,7 +76,7 @@
     if (ds.ifgPreset) why.push('인포그래픽 프리셋(다음 조각)');
     if (ctx.placeBad && ctx.placeBad.length) why.push(`프레임 안 자리(폭·위치) — 넣을 때 쓰는 꼴 밖(${ctx.placeBad.join(' · ')}) · 다음 조각`);   // 미카사 11A S8
     if ((ds.gridWidth && !ctx.inFrame) || ds.fullBleed === 'true' || ds.overlayBlock === 'true') why.push('그리드 자체 폭·좌우 패딩 제외·떠 있음(다음 조각)');
-    if (ctx.childCount > 0) why.push('그리드 밑 블럭(G19 · 다음 조각)');
+    if (ctx.childCount > 0 && ctx.inFrame) why.push('프레임 안 그리드의 밑 블럭(G19 · 감싼 프레임이 프레임 자리 꼴을 받아야 함 · 다음 조각)');   // G19 섹션 흐름 = DOM 판이 감쌈(대성 261126)
     const cellPadY = Math.max(0, num(ds.cellPadY) || 0);
     const merges = cleanMerges(parse(ds.merges, []), R, C);
     /* 칸 사이 줄 → 호스트 data-grid-lines col/row(PLAN ③ 표 · 옛도 겹친 층). 켠 경계 = 옛 «경계 목록»('1,0,1') · 굵기·색·들임·통짜 = DOM 이 옛 줄 div 에서 잰 값(ctx.rules · 렌더러 기본값 사본 0). */
@@ -390,17 +390,31 @@
     host.dataset.gfHostCss = hostCssOf(host);   // 그린 뒤의 칸 꼴 = 되돌림 때 «바뀌었나» 자
     root.ensureHistoryCheckpoint?.();
     const row = block.parentElement;
-    const slot = row && row.classList.contains('row') && row.children.length === 1 ? row : block;
+    /* G19 그리드 밑 블럭 — [호스트, 자식들] 을 투명 stack 프레임으로 감싼다(대성 261126 판정 · MEASURE-gf-g19-261126.md) · 감싼 프레임 = 옛 row 안(되돌림 row 규칙과 짝)
+       gfWrap = 옛 childGap 원문(되돌림은 keep 이 childGap 을 돌림) · gap = 옛 렌더 값(grid-children.js gridChildGap) · gfWrapCss = 되돌림 «꾸밈 바뀜» 자 */
+    const kidEls = kids ? [...kids.children].filter((c) => !c.classList.contains('drop-indicator')) : [];
+    let wrap = null;
+    if (kidEls.length) {
+      wrap = root.makeFrameBlock({ fullWidth: true, bg: 'transparent' });
+      const g = root.gridChildGap ? root.gridChildGap(block) : 24;
+      wrap.dataset.gfWrap = block.dataset.childGap ?? '';
+      wrap.dataset.gap = String(g); wrap.style.gap = `${g}px`;
+      wrap.dataset.gfWrapCss = wrap.style.cssText;
+    }
+    const made = wrap || host;
+    const slot = !wrap && row && row.classList.contains('row') && row.children.length === 1 ? row : block;
     const oldId = block.id;
     try {   // 리뷰 1 ④ — 바꿔치기 뒤 하나라도 던지면 옛 블럭을 그 자리에 되돌린다(문서가 반쪽으로 남지 않게)
-      slot.replaceWith(host);
+      slot.replaceWith(made);
+      if (wrap) wrap.append(host, ...kidEls);
       if (oldId) host.id = oldId;   // 리뷰 1 ⑤ — id 로 가리키는 것(참고 이미지·IAL 복귀·주석 대상)이 안 끊기게
       _fixBoxes(host);
       root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
       if (p.gridLines) root.frameGridLinesSync?.(host);   // 붙기 전엔 track 을 못 재 층이 비었다 — 붙은 뒤 다시 그림
       root.pushHistory?.('프레임 그리드로 바꾸기');
     } catch (e) {
-      return _undoSwap(host, slot, e);
+      if (wrap) kids.append(...kidEls);   // 자식을 옛 그릇으로 먼저
+      return _undoSwap(made, slot, e);
     }
     _restampSoon();
     root.buildLayerPanel?.();
@@ -454,6 +468,13 @@
    *  shortcut: 호스트 자체의 배경·패딩·폭은 안 본다(옛 블럭에 자리 없음) — 호스트 꾸밈 패널이 열리면 거절 이유로 더한다. */
   function convertFrameToGrid(host) {
     if (!host || !host.classList || !host.classList.contains('frame-block') || host.dataset.layout !== 'grid' || host.dataset.gridCell === 'true') return { ok: false, why: ['프레임 그리드 호스트가 아니에요'] };
+    const wrap = host.parentElement && host.parentElement.classList.contains('frame-block') && host.parentElement.dataset.gfWrap !== undefined ? host.parentElement : null;   // G19 감싼 프레임
+    if (wrap) {
+      const w = [];
+      if (wrap.firstElementChild !== host) w.push('감싼 프레임 안 호스트 앞 블럭(옛 그릇은 그리드 «밑»만)');
+      if (wrap.style.cssText !== wrap.dataset.gfWrapCss || wrap.dataset.bg !== 'transparent' || wrap.dataset.freeLayout !== undefined) w.push('감싼 프레임 꾸밈을 바꿈(옛 그릇엔 꾸밈이 없다)');
+      if (w.length) return { ok: false, why: w };
+    }
     const res = planFromHost(readHost(host));
     if (!res.plan) return { ok: false, why: res.why };
     const m = foldPlan(res.plan), ds = res.plan.ds;
@@ -462,7 +483,7 @@
     if (m.merges.length) block.dataset.merges = JSON.stringify(m.merges);
     for (const [k, v] of Object.entries(ds)) if (!REBUILT.includes(k) && v !== undefined) block.dataset[k] = v;   // 옛 키 전부(keep · 칸 테두리 · 칸 사이 줄 · 외곽선)
     /* 프레임 안에서 온 그리드 — 지금 호스트가 «프레임 안»일 때만 그 자리(옮겼으면 옮긴 자리)로. 섹션 흐름으로 끌려 나왔으면 자리 꼴 안 실음(대성 확인 ⑴) */
-    const hostFrame = host.parentElement && host.parentElement.classList.contains('frame-block') ? host.parentElement : null;
+    const hostFrame = !wrap && host.parentElement && host.parentElement.classList.contains('frame-block') ? host.parentElement : null;   // 감싼 프레임은 자리 그릇이 아니다(G19 · 프레임 안 그리드 밑 블럭은 앞에서 거절)
     for (const k of ANIM_KEYS) if (host.dataset[k] !== undefined) block.dataset[k] = host.dataset[k]; else delete block.dataset[k];   // 프레임 그리드에서 효과를 바꿨으면 그 값 · 껐으면 끔(keep 의 옛 값보다 지금 호스트)
     const placed = host.dataset.gfPlace && hostFrame ? Object.keys(parse(host.dataset.gfPlace, {})) : null;
     const freeTarget = !!(hostFrame && hostFrame.dataset.freeLayout === 'true');
@@ -478,14 +499,17 @@
     if (placed) for (const q of placed) { const v = host.style.getPropertyValue(q); if (v && !(q === 'width' && freeTarget && block.dataset.gridWidth !== undefined)) block.style.setProperty(q, v); }   // 자유 프레임 폭은 그리드 폭 모델이 그림 · stack 은 stackW 파생 폭 그대로
     root.ensureHistoryCheckpoint?.();
     const hostId = host.id;
-    const put = host.parentElement && host.parentElement.classList.contains('section-inner') ? row : block;   // 리뷰 2·3 ② — row 는 섹션 흐름 그릇(.section-inner 직속) 자리에서만 · 칼럼(.col)·프레임·칸 안이면 블럭만(앞으로 갈 때 «row 의 유일한 자식이면 row 째» 의 짝)
+    const out = wrap || host, wrapKids = wrap ? [...wrap.children].slice(1) : [];
+    const put = out.parentElement && out.parentElement.classList.contains('section-inner') ? row : block;   // 리뷰 2·3 ② — row 는 섹션 흐름 그릇(.section-inner 직속) 자리에서만 · 칼럼(.col)·프레임·칸 안이면 블럭만(앞으로 갈 때 «row 의 유일한 자식이면 row 째» 의 짝)
     try {
-      host.replaceWith(put);
+      out.replaceWith(put);
+      if (wrapKids.length) root.ensureGridKidsBox(block).append(...wrapKids);   // G19 — 감싼 프레임 자식 = 옛 그릇(간격 = keep 이 돌린 childGap)
       if (hostId) block.id = hostId;   // 리뷰 1 ⑤ — 변환 때 지킨 옛 id 로
       root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
       root.pushHistory?.('옛 그리드로 바꾸기');
     } catch (e) {
-      return _undoSwap(put, host, e);
+      if (wrap) wrap.append(...wrapKids);
+      return _undoSwap(put, out, e);
     }
     _restampSoon();
     root.buildLayerPanel?.();
