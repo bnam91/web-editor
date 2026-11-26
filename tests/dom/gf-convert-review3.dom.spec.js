@@ -129,3 +129,61 @@ for (const [name, clear] of [['자리 꼴 그대로 남김(최악)', false], ['�
     expect(errs).toEqual([]);
   });
 }
+
+/* 미카사 12판 — stack(흐름) 프레임 안 그리드: 쓰는 손 = prop-frame.js:266-273 _convertFreeLayoutToStack(자식마다 position/left/top 비움 · flex-shrink 0 · 좁으면 align-self center + dataset.stackW · 폭 px = _applyStackChildWidths :242)
+   ⛔flex 계열 통째 열기 금지 — 그 손이 쓰는 값(flex-shrink 0)만 자리 꼴 · 꼴 밖 값(flex-shrink 1)은 거절 그대로(S8x) */
+test('S8s stack 프레임(자유 → stack 단추 = window.__convertFreeLayoutToStack) 안 그리드 — 바꿈(겉 같음) · 되돌림 왕복(flex-shrink·align-self·stackW·모델)', async ({ page }) => {
+  const errs = await boot(page);
+  const r = await page.evaluate(({ OPTS, PUT, NORM }) => {
+    const norm = (0, eval)(NORM);
+    const fr = (0, eval)(PUT)('free', OPTS);
+    window.__convertFreeLayoutToStack(fr);
+    const b = fr.querySelector(':scope > .grid-block'); if (!b) return { why: ['stack 뒤 그리드 없음'] };
+    const pick = (e) => ({ fs: e.style.flexShrink, as: e.style.alignSelf, w: e.style.width, sw: e.dataset.stackW ?? null });
+    const R = (e) => { const x = e.getBoundingClientRect(); return [x.left, x.top, x.width, x.height].map(Math.round); };
+    const s0 = pick(b), box0 = R(b), m0 = norm(b);
+    const f = window.gfConvertGridToFrame(b); if (!f.ok) return { why: f.why, s0 };
+    const box1 = R(f.host), sh = pick(f.host);
+    const back = window.gfConvertFrameToGrid(f.host); if (!back.ok) return { why: back.why, s0 };
+    return { why: [], s0, sh, s2: pick(back.block), box0, box1, box2: R(back.block), same: norm(back.block) === m0, inFrame: back.block.parentElement === fr };
+  }, { OPTS, PUT, NORM });
+  expect(r.why, JSON.stringify(r.s0)).toEqual([]);
+  expect(r.s0.fs, '장면 = stack 단추가 flex-shrink 0 을 씀').toBe('0');
+  r.box1.forEach((v, i) => expect(Math.abs(v - r.box0[i]), `바꿈 겉 ${r.box0} ≠ ${r.box1}`).toBeLessThanOrEqual(1));
+  r.box2.forEach((v, i) => expect(Math.abs(v - r.box0[i]), `되돌림 겉 ${r.box0} ≠ ${r.box2}`).toBeLessThanOrEqual(1));
+  expect([r.sh.fs, r.sh.sw]).toEqual([r.s0.fs, r.s0.sw]);
+  expect(r.s2).toEqual(r.s0);
+  expect([r.same, r.inFrame]).toEqual([true, true]);
+  expect(errs).toEqual([]);
+});
+
+test('S8x stack 프레임 안 그리드 flex-shrink 1(쓰는 손 밖 값) — «프레임 안 자리» 거절 · DOM 무변', async ({ page }) => {
+  const errs = await boot(page);
+  const r = await page.evaluate(({ OPTS, PUT }) => {
+    const fr = (0, eval)(PUT)('free', OPTS); window.__convertFreeLayoutToStack(fr);
+    const b = fr.querySelector(':scope > .grid-block'); b.style.flexShrink = '1';
+    const html = b.outerHTML, x = window.gfConvertGridToFrame(b);
+    return { ok: x.ok, why: (x.why || []).join(' '), same: b.isConnected && b.outerHTML === html };
+  }, { OPTS, PUT });
+  expect(r.ok).toBe(false);
+  expect(r.why).toContain('프레임 안 자리(폭·위치)');
+  expect(r.same).toBe(true);
+  expect(errs).toEqual([]);
+});
+
+test('S8f 픽스처 — 흐름 프레임 안 row > 그리드(끌어 넣기 row 째 block-drag.js:3194-3196 · 패널로 못 만듦) → 바꿈 · 되돌림 모델 같음 · 그 프레임 안', async ({ page }) => {
+  const errs = await boot(page);
+  const r = await page.evaluate(({ OPTS, NORM }) => {
+    const norm = (0, eval)(NORM), sec = document.querySelector('#canvas .section-block');
+    window.addFrameBlock({ fullWidth: true }); const fr = [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].pop();
+    window.deselectAll(); window.selectSection(sec);
+    const { row, block } = window.addGridBlock(OPTS); fr.appendChild(row); window.rebindAll({ preserveHistory: true });
+    const m0 = norm(block);
+    const f = window.gfConvertGridToFrame(block); if (!f.ok) return { why: f.why };
+    const back = window.gfConvertFrameToGrid(f.host); if (!back.ok) return { why: back.why };
+    return { why: [], same: norm(back.block) === m0, inFrame: fr.contains(back.block), rowInRow: !!back.block.closest('.row .row') };
+  }, { OPTS, NORM });
+  expect(r.why).toEqual([]);
+  expect([r.same, r.inFrame, r.rowInRow]).toEqual([true, true, false]);
+  expect(errs).toEqual([]);
+});
