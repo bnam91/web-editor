@@ -1447,3 +1447,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .ui-stroke2 > :last-child > :last-child, .ui-fill > :last-child > :last-child { margin-bottom: 0; }   /* + Fill 부품(몸 › .ui-fill › 겹 › 줄 = 세 겹째 · train/0913-d 머지 panel-frame-states S6 실측 22 → 16) */
 .ui-fill .prop-color-swatch.ui-fill-mixed { background: repeating-linear-gradient(45deg, var(--ui-border-mid) 0 var(--ui-space-0_5), transparent var(--ui-space-0_5) var(--ui-space-1_5)) !important; }   /* F6-3 여러 고름 색 섞임 = 빗금 견본(옛 인라인 색은 --mixed-was 로 비킴) */
 .ui-fill .prop-color-field[aria-disabled="true"] { opacity: var(--ui-disabled-opacity); pointer-events: none; }   /* F6-3 그라데이션·이미지 섞임 = 색 칸 막힘 */
+/* 현빈 QA 1642 ㉑ 슬라이드 모드(js/props/_layout-section.js) — 켰을 때만 DOM 에 선다 · 두 칸 줄 밑 슬라이더 줄은 칸 자리 그대로 · 옛 한 줄은 걷은 슬라이더 자리(prop-row-fill)에 */
+.ui-lay-slide-row { min-height: 0; margin-top: calc(-1 * var(--ui-space-1)); }
+.ui-lay-slide-row .ui-lay-slider { width: 100%; min-width: 0; }
+.prop-row > .ui-lay-slider { flex: 1; min-width: 0; }
