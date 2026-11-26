@@ -579,6 +579,8 @@ const F62B = [
   /* 0.9.13 217(미카사 15판 ◑) — 텍스트 = 글자 칠(계산 -webkit-text-fill-color) · 섹션 = 배경(섹션 자체 · sel 이 섹션과 맞으면 그 섹션) · 끝 칸 true = D27 에서 Figma JSON fillHidden 도 잰다 */
   ['text', "(window.addTextBlock('h1'), Object.assign([...document.querySelectorAll('#canvas .text-block .tb-h1')].pop(), { textContent: '가나다 ABC' }))", '.text-block', 'showTextProperties', 'txt-fill', 'txt-color-hex', true],
   ['section', 'null', '.section-block', 'showSectionProperties', 'sec-fill', 'sec-bg-hex', true],
+  /* 217 16판 ② — 그리드 블럭 배경(켠 뒤) = .grd-bg 색 칠만 · Figma 렌더러는 그리드 블럭 배경을 안 그린다(그 길 = sometime) ⇒ Figma 칸 없음 */
+  ['grid', "(window.addGridBlock(), (() => { const g = [...document.querySelectorAll('#canvas .grid-block')].pop(); window.updateGridBlock(g.id, { blockBg: { on: true } }); })())", '.grid-block', 'showGridProperties', 'grd-bbg-fill', 'grd-bbg-hex'],
 ];
 for (const [name, make, sel, show, px, hex] of F62B) {
   test(`D26 ${name} — 숨김 유지: ⑴ 다시 고름 ⑵ 색 다시 씀 ⑶ 저장·다시 열기`, async ({ page }) => {
@@ -636,7 +638,8 @@ for (const [name, make, sel, show, px, hex, fig] of F62B) {
       const b64 = fsx.readFileSync(await dl.path()).toString('base64');
       await page.evaluate(() => document.querySelector('#exres-modal [data-act="close"]')?.click());   // 내보내기 결과 창(#exres-modal)이 패널을 덮어 다음 눈 누름이 멈춤(실측) — 그 창의 닫기 단추로 닫음
       return page.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const x = cv.getContext('2d'); x.drawImage(im, 0, 0);
-        const d = x.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 18) < 6 && Math.abs(d[i + 1] - 171) < 6 && Math.abs(d[i + 2] - 52) < 6 && d[i + 3] > 200) n++; return n; }, b64); };
+        const d = x.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 18) < 6 && Math.abs(d[i + 1] - 171) < 6 && Math.abs(d[i + 2] - 52) < 6 && d[i + 3] > 200) n++; window.__d27corner = [d[0], d[1], d[2], d[3]]; return n; }, b64); };
+    const corner = () => page.evaluate(() => window.__d27corner);   // 217 16판 ① — 왼위 화소(섹션 바탕 · 내용 없는 자리)
     const html = async () => { const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
       const body = fsx.readFileSync(await dh.path(), 'utf8'); const xp = await context.newPage(); await xp.setViewportSize({ width: 1500, height: 1100 });
       await xp.route('**/*', (rq) => { const u = rq.request().url(); if (u === 'http://fx.test/export.html') return rq.fulfill({ contentType: 'text/html', body }); if (u.startsWith('data:') || u.startsWith('blob:')) return rq.continue(); return rq.abort(); });
@@ -651,7 +654,14 @@ for (const [name, make, sel, show, px, hex, fig] of F62B) {
     expect([shown.native > 0, shown.h2c > 0, shown.html], `[전제] 보일 때 내보내면 실린다 ${JSON.stringify(shown)}`).toEqual([true, true, true]);
     await page.evaluate(([id, show]) => { window.deselectAll(); const b = document.getElementById(id); window.selectBlock(id); window[show](b); }, [ids.id, show]);
     await page.click(`#${px}-eye`); await raf(page);
-    const hidden = { native: await png(true), h2c: await png(false), html: await html() };
+    const hidden = { native: await png(true) };
+    const cornerN = await corner(); hidden.h2c = await png(false); const cornerH = await corner(); hidden.html = await html();
+    if (name === 'section') {   /* ★217 16판 ①(미카사 A-217-png-sec03) — 숨긴 섹션 PNG 바탕 = 앱 화면에서 섹션 뒤에 보이는 것(페이지 바탕 state.pageSettings.bg) · 옛 = native 가 불투명 #1A1A1A(밑바탕 샘) */
+      const pg = await page.evaluate(() => { const h = (window.state.pageSettings.bg || '#ffffff').replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); });
+      const near = (c) => !!c && c[3] > 250 && c.slice(0, 3).every((v, i) => Math.abs(v - pg[i]) <= 3);
+      console.log('[D27 section 바탕]', JSON.stringify({ pg, cornerN, cornerH }));
+      expect({ native: near(cornerN), h2c: near(cornerH) }, `★숨긴 섹션 PNG 바탕 = 페이지 바탕 ${JSON.stringify({ pg, cornerN, cornerH })}`).toEqual({ native: true, h2c: true });
+    }
     console.log(`[D27 ${name} 실측]`, JSON.stringify({ shown, hidden }));
     expect(hidden, '★숨기면 PNG(native·h2c) 화소 0 · 따로 연 HTML 에서 안 보임').toEqual({ native: 0, h2c: 0, html: false });
     if (fig) {
