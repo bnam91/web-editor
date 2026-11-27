@@ -6,7 +6,7 @@
  *   V4 프레임 Inner — 자식이 z-index 200 이어도 Inner 띠가 자식 위
  *   V5 타원 아닌 도형에 남은 data-ellipse-shadow — 그림자 편집해도 그 키 무변(옛 원 흡수는 타원만)
  *   V7 그 손질을 세 h2c 소비자(save-load 썸네일 · export-image 폴백 · capture-safety)가 다 부른다(글자 닻)
- *   V6 ⌘Z 로 배열 앞(키 없음)으로 돌린 도형 — 크기가 바뀌어도 배열 그림이 다시 생기지 않는다(ResizeObserver 남은 것 0)
+ *   V6 ⌘Z 로 배열 앞(키 없음)으로 돌린 도형 — 크기가 바뀌어도 배열 그림이 다시 생기지 않는다(ResizeObserver 남은 것 0) · 바닥 3bd6f6592 에서도 초록 = 결함 아님(⌘Z 는 요소를 새로 짓는다) · 지키는 칸
  * ⛔page.waitForTimeout 0곳.
  */
 const { test, expect } = require('@playwright/test');
@@ -46,7 +46,7 @@ test('V1 ★열기만 = 무변 — 레이아웃 없는 자리에서 열어도 sv
     const w = document.createElement('div'); w.id = 'vBox'; w.style.cssText = 'width:160px;height:160px'; w.appendChild(sb);
     document.getElementById('vR').appendChild(w);
     sb.style.width = '160px'; sb.style.height = '160px';
-    window.setFxShadows(sb, [{ type: 'drop', x: 4, y: 4, blur: 2, spread: 0, color: '#ff0000', op: 100 }, OFF], { history: false });
+    window.setFxShadows(sb, [{ type: 'drop', x: 4, y: 4, blur: 2, spread: 0, color: '#ff0000', op: 100 }, { type: 'drop', on: false }], { history: false });
     const html2 = document.getElementById('vS').outerHTML; document.getElementById('vS').remove(); return html2;
   }, SEC('vS', '<div class="row" id="vR" data-layout="stack"></div>'));
   const f0 = saved.match(/<filter id="fxsh-vSh"[\s\S]*?<\/filter>/)[0];
