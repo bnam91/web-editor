@@ -17,6 +17,7 @@
 import './radial-geom.js';
 import './radial-samples.js';
 import { escHtml } from './props/_helpers.js';   // HTML 이스케이프의 정본 — 사본을 두지 않는다
+import { layoutSlotNumberHTML, wireLayoutSection } from './props/_layout-section.js';   // ★표준 128 W2 — 늘 보이던 슬라이더 → 표준 숫자 슬롯
 
 const RD = Object.freeze({
   RADIUS_MIN: 15, RADIUS_MAX: 45, RADIUS_DEF: 34,
@@ -103,6 +104,8 @@ window.renderGraphRadial = function renderGraphRadial(block, ctx) {
 
 /* ── 패널 「Radial Settings」 ── */
 const optionsHTML = (list, labels, cur) => list.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${labels[v]}</option>`).join('');
+/* 표준 숫자 슬롯 + 옛 줄 설명 title(있으면 슬롯 줄에) — 옛 숫자칸 id·범위 그대로(숫자칸 step 은 옛과 같이 1) */
+const numSlotHTML = (o, title = '') => { const h = layoutSlotNumberHTML(o); return title ? h.replace('data-slot="number"', `data-slot="number" title="${title}"`) : h; };
 const sampleOptionsHTML = (cur, emptyLabel) => {
   const S = window.RADIAL_SAMPLES;
   return `<option value=""${cur ? '' : ' selected'}>${emptyLabel}</option>`
@@ -117,7 +120,7 @@ window.graphRadialSectionHTML = function graphRadialSectionHTML(block) {
   const imgRows = st.marker !== 'asset' ? '' : items.map((it, i) => `
       <div class="prop-row">
         <span class="prop-label" title="${escHtml(it && it.label)}">${escHtml((it && it.label) || ('항목 ' + (i + 1)))}</span>
-        <select class="prop-select" id="grb-radial-img-${i}" data-radial-img="${i}">${sampleOptionsHTML(S.has(it && it.img) ? it.img : '', '없음')}</select>
+        <select class="prop-select" id="grb-radial-img-${i}" data-radial-img="${i}" title="이 항목의 마커 그림(샘플)">${sampleOptionsHTML(S.has(it && it.img) ? it.img : '', '없음')}</select>
       </div>`).join('');
   return `
     <div class="prop-section" id="grb-radial-section">
@@ -126,16 +129,8 @@ window.graphRadialSectionHTML = function graphRadialSectionHTML(block) {
         <span class="prop-label">모양</span>
         <select class="prop-select" id="grb-radial-shape">${optionsHTML(RD.SHAPES, SHAPE_LABELS, st.shape)}</select>
       </div>
-      <div class="prop-row" title="스테이지 한 변 대비 %(높이를 바꾸면 같이 커진다)">
-        <span class="prop-label">반지름</span>
-        <input type="range" class="prop-slider" id="grb-radial-radius-slider" min="${RD.RADIUS_MIN}" max="${RD.RADIUS_MAX}" step="1" value="${st.radius}">
-        <input type="number" class="prop-number" id="grb-radial-radius-number" min="${RD.RADIUS_MIN}" max="${RD.RADIUS_MAX}" value="${st.radius}">
-      </div>
-      <div class="prop-row" title="첫 항목의 자리 — −90 = 12시 · 0 = 3시 · 시계 방향">
-        <span class="prop-label">시작 각도</span>
-        <input type="range" class="prop-slider" id="grb-radial-start-slider" min="${G.LIMITS.START_MIN}" max="${G.LIMITS.START_MAX}" step="5" value="${st.start}">
-        <input type="number" class="prop-number" id="grb-radial-start-number" min="${G.LIMITS.START_MIN}" max="${G.LIMITS.START_MAX}" value="${st.start}">
-      </div>
+      ${numSlotHTML({ id: 'grb-radial-radius-number', label: '반지름', min: RD.RADIUS_MIN, max: RD.RADIUS_MAX, value: st.radius }, '스테이지 한 변 대비 %(높이를 바꾸면 같이 커진다)')}
+      ${numSlotHTML({ id: 'grb-radial-start-number', label: '시작 각도', min: G.LIMITS.START_MIN, max: G.LIMITS.START_MAX, value: st.start }, '첫 항목의 자리 — −90 = 12시 · 0 = 3시 · 시계 방향')}
       <div class="prop-row">
         <span class="prop-label">마커</span>
         <div class="prop-type-group" style="flex:1;margin-bottom:0">
@@ -143,11 +138,7 @@ window.graphRadialSectionHTML = function graphRadialSectionHTML(block) {
           <button style="flex:1" class="prop-type-btn ${st.marker === 'asset' ? 'active' : ''}" id="grb-radial-marker-asset">그림</button>
         </div>
       </div>
-      <div class="prop-row">
-        <span class="prop-label">마커 크기</span>
-        <input type="range" class="prop-slider" id="grb-radial-msize-slider" min="${RD.SIZE_MIN}" max="${RD.SIZE_MAX}" step="2" value="${st.size}">
-        <input type="number" class="prop-number" id="grb-radial-msize-number" min="${RD.SIZE_MIN}" max="${RD.SIZE_MAX}" value="${st.size}">
-      </div>
+      ${numSlotHTML({ id: 'grb-radial-msize-number', label: '마커 크기', min: RD.SIZE_MIN, max: RD.SIZE_MAX, value: st.size })}
       <div class="prop-row">
         <span class="prop-label">연결선</span>
         <select class="prop-select" id="grb-radial-line">${optionsHTML(RD.LINES, LINE_LABELS, st.line)}</select>
@@ -155,8 +146,7 @@ window.graphRadialSectionHTML = function graphRadialSectionHTML(block) {
       <div class="prop-row" title="가운데에 놓는 샘플 그림">
         <span class="prop-label">가운데</span>
         <select class="prop-select" id="grb-radial-center">${sampleOptionsHTML(st.center, '없음')}</select>
-      </div>${imgRows ? `
-      <div class="prop-hint">항목별 그림 (샘플)</div>${imgRows}` : ''}
+      </div>${imgRows}
     </div>`;
 };
 
@@ -167,20 +157,9 @@ window.wireGraphRadialSection = function wireGraphRadialSection(block, reopen) {
   const draw = () => window.renderGraph?.(block);
   const commit = () => window.pushHistory?.();
 
-  /* 슬라이더 + 숫자 칸 한 쌍 — 이웃 절과 같은 꼴: input 에 적용 · change 에 히스토리. 빈 칸(NaN)은 기본값. */
-  const pair = (prefix, key, min, max, def) => {
-    const sl = $(prefix + '-slider'), nb = $(prefix + '-number');
-    if (!sl || !nb) return;
-    const apply = (raw) => {
-      const v = Math.round(G.clamp(Number.isFinite(raw) ? raw : '', min, max, def));
-      block.dataset[key] = v;
-      draw();
-      sl.value = v; nb.value = v;
-    };
-    sl.addEventListener('input', () => apply(parseInt(sl.value)));
-    nb.addEventListener('change', () => { apply(parseInt(nb.value)); commit(); });
-    sl.addEventListener('change', commit);
-  };
+  /* ★표준 128 W2 — 숫자 슬롯 배선(부품: 범위 안 input 즉시 · change 잘라 + 이력 한 번 · 빈 칸 = 옛 값 되돌림 · 아이콘 끌기) · 옛 슬라이더 걷음 · 쓰는 식(clamp·round) 그대로 */
+  const pair = (prefix, key, min, max, def) => wireLayoutSection({ commit, w: { numberId: prefix + '-number', min, max,
+    apply: (v) => { block.dataset[key] = Math.round(G.clamp(v, min, max, def)); draw(); } } });
   pair('grb-radial-radius', 'radialRadius', RD.RADIUS_MIN, RD.RADIUS_MAX, RD.RADIUS_DEF);
   pair('grb-radial-start', 'radialStart', G.LIMITS.START_MIN, G.LIMITS.START_MAX, -90);
   pair('grb-radial-msize', 'radialMarkerSize', RD.SIZE_MIN, RD.SIZE_MAX, RD.SIZE_DEF);
