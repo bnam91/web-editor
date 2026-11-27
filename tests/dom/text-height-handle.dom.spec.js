@@ -9,7 +9,7 @@
  * 양성대조: _patches/text-height-CTL.patch(옛 overlay-handles.js) ⇒ T1·T3 빨강 · T2 초록
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page, kind, stale) {
@@ -22,7 +22,7 @@ async function scene(page, kind, stale) {
 const pick = async (page, id) => {
   /* ★전제: 흐름 글의 상자 손잡이 = 관리자만(t13E-10 · overlay-handles.js boxOk = animGifVisible) — 현빈 9510 = 관리자 꼴 · 일반 계정은 흐름 글 손잡이 자체가 없음 */
   await page.evaluate((id) => { window.animGifVisible = () => true; window.deselectAll(); document.getElementById(id).scrollIntoView({ block: 'center' }); }, id); await raf(page);
-  const r = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, id);
+  const r = await waitStableRect(page, '#' + id).then((b) => [b.left + b.width / 2, b.top + b.height / 2]);
   await page.mouse.click(r[0], r[1]); await raf(page);
 };
 const meas = (page, id) => page.evaluate((id) => { const tb = document.getElementById(id); const tf = tb.closest('.frame-block'); return { frameH: tf.offsetHeight, contentH: tb.offsetHeight, styleH: tf.style.height, fixedH: tf.dataset.fixedH ?? null }; }, id);

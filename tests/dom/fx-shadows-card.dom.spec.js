@@ -11,7 +11,7 @@
  * ⛔page.waitForTimeout 0곳 — 조건 기다림만.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1400, height: 1100 });
@@ -32,7 +32,7 @@ async function setup(page) {
   return errs;
 }
 const pick = async (page, id, P) => {
-  const p = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, id);
+  const p = await settledRect(page, '#' + id).then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
   await page.evaluate(() => window.deselectAll?.()); await page.mouse.click(p[0], p[1]);
   await expect.poll(() => page.evaluate((P) => !!document.getElementById(`${P}-fx-add`), P)).toBe(true);
 };

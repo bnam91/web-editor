@@ -16,7 +16,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 const NEW_DOC = fs.readFileSync(path.join(__dirname, 'fixtures', 'fx-shadows-new-doc-2d39081af.html'), 'utf8');
 const frame2 = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -72,7 +72,7 @@ test('O2 ★새 꼴 문서 열기 — 오류 0 · 옛 6키 줄 = 같은 filter �
   expect(look.assetBoxShadow, '에셋 Drop spread 인라인 = 어느 판이든 보인다').toContain('4px');
   const oldBuild = look.cardKnows === 'no-fxShadowsOf';
   for (const id of ['nMulti', 'nFr', 'nA']) {
-    const p = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + 10, q.top + q.height / 2]; }, id);
+    const p = await settledRect(page, '#' + id).then((q) => [q.left + 10, q.top + q.height / 2]);
     await page.evaluate(() => window.deselectAll?.()); await page.mouse.click(p[0], p[1]);
     await expect.poll(() => page.evaluate(() => (document.querySelector('#panel-right')?.textContent || '').length > 0)).toBe(true);
     if (id === 'nA' && oldBuild) expect(await page.evaluate(() => !!document.getElementById('asset-fxsh-card')), '옛 판 패널엔 배열 그림자 카드 없음(보이나 못 고침)').toBe(false);
@@ -93,7 +93,7 @@ async function cardScene(page) {
     window.rebindAll?.(); window.deselectAll?.(); window.applyZoom?.(100);
   }, CARD_SCENE);
   await waitZoomSettled(page, 100);
-  const p = await page.evaluate(() => { const e = document.getElementById('uSh'); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+  const p = await settledRect(page, '#uSh').then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
   await page.mouse.click(p[0], p[1]);
   await expect.poll(() => page.evaluate(() => !!document.getElementById('shape-fx-add'))).toBe(true);
   await page.selectOption('#shape-fx-add', 'shadow');
@@ -138,7 +138,7 @@ async function innerFrame(page, withShadow) {
   await waitZoomSettled(page, 100);
   return errs;
 }
-const kidCenter = (page) => page.evaluate(() => { const e = document.getElementById('hKid'); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+const kidCenter = (page) => settledRect(page, '#hKid').then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
 
 test('O4 Inner 건 프레임 — 지나갈 때 덮개 + Inner 같이 · 고르면 선택 외곽선', async ({ page }) => {
   const errs = await innerFrame(page, true);

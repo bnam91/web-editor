@@ -6,7 +6,7 @@
  *   장면 = tests/dom/q2274-handle-leak-userpath.dom.spec.js 와 같은 꼴(이미지 = window.loadImageToAsset · 드롭 처리기 길 · 진짜 더블클릭 · 진짜 키).
  *   ⛔고정 대기 없음 · 키·마우스는 진짜 입력. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGNocFDAihiGlgQA+gM4Acru2/oAAAAASUVORK5CYII=';   // 8×8 RGB(파이썬 zlib 로 지음)
 
@@ -26,7 +26,7 @@ async function scene(page) {
   }, PNG);
   await page.waitForFunction((id) => document.getElementById(id)?.classList.contains('has-image'), id);
   await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id);
-  const r = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, id);
+  const r = await waitStableRect(page, '#' + id).then((b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 }));
   await page.mouse.dblclick(r.x, r.y);
   await page.waitForFunction((id) => document.getElementById(id)?.classList.contains('img-editing'), id);
   await page.evaluate((id) => { window.__q274old = document.getElementById(id); }, id);

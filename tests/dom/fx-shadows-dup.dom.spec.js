@@ -8,7 +8,7 @@
  * ⛔page.waitForTimeout 0곳.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 const ROW = { type: 'drop', x: 0, y: 10, blur: 0, spread: 0, color: '#ff0000', op: 100 };
 async function setup(page) {
@@ -28,7 +28,7 @@ async function setup(page) {
 }
 const frame2 = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 const clickShape = async (page, id) => {
-  const p = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, id);
+  const p = await settledRect(page, '#' + id).then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
   await page.mouse.click(p[0], p[1]);
 };
 const copies = (page) => page.evaluate(() => [...document.querySelectorAll('#canvas .shape-block')].map(e => e.id).filter(id => id !== 'shp_dOrig'));

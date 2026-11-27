@@ -120,6 +120,13 @@ async function waitStableRect(page, selector, { interval = 150, tries = 40, inde
   throw new Error(`waitStableRect: ${selector}[${index}] 가 ${tries * interval}ms 안에 멈추지 않았다(또는 없다) — 옛 좌표로 누르지 않는다`);
 }
 module.exports.waitStableRect = waitStableRect;
+/* 98 — 누름 자리 = 늦은 배치가 멈춘 뒤 · 다시 가운데로 · 다시 멈춘 사각형(c49f1261c 의 settledRect 를 공용으로 · rect 만 다시 잡으면 가운데가 화면 밖일 수 있다 — ce7e28fe3) */
+async function settledRect(page, selector, opts = {}) {
+  await waitStableRect(page, selector, opts);
+  await page.evaluate(([s, i]) => document.querySelectorAll(s)[i].scrollIntoView({ block: 'center' }), [selector, opts.index || 0]);
+  return waitStableRect(page, selector, opts);
+}
+module.exports.settledRect = settledRect;
 
 /* ★배율 전제(180·210 · 지디 261028) — «#canvas-scaler 행렬이 그 배율과 같고 멎었다» 까지 기다린다.
  *   ⛔`currentZoom === zoom` 만으로는 모자라다 — 맨 applyZoom(탭 복원·첫 배율·검사 setup)은 currentZoom 을 «바로» 세우고

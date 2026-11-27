@@ -13,7 +13,7 @@
  * 양성대조: _patches/gaze-conic-CTL.patch(conic 파싱 · 덮개 · gradientModel 걷음) → Z2~Z6 빨강 · Z1 초록 · _patches/gaze-ring-CTL.patch(원뿔형 원 그리기 걷음 = 옛 직선 바) → Z7 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(시안 v10): 텍스트 효과 추가 = ＋ 메뉴 · 도형·에셋 = 고르개(공용 꼴)
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
@@ -49,14 +49,14 @@ async function holo(page, kind, key) {
 }
 async function openPanel(page, kind) {
   const id = kind === 'shape' ? 'shZ' : 'tbZ', sw = kind === 'shape' ? '#shape-color-color' : '#txt-color';
-  const xy = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  const xy = await settledRect(page, '#' + id).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(({ id, kind, sw }) => { if (!document.querySelector(sw)) (kind === 'shape' ? window.showShapeProperties : window.showTextProperties)?.(document.getElementById(id)); }, { id, kind, sw });
   await page.waitForFunction((s) => !!document.querySelector(s), sw, { timeout: 5000 });
 }
 async function openGradTab(page, kind) {
   const id = kind === 'shape' ? 'shZ' : 'tbZ', sw = kind === 'shape' ? '#shape-color-color' : '#txt-color';
-  const xy = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  const xy = await settledRect(page, '#' + id).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(({ id, kind, sw }) => { if (!document.querySelector(sw)) (kind === 'shape' ? window.showShapeProperties : window.showTextProperties)?.(document.getElementById(id)); }, { id, kind, sw });
   await page.waitForFunction((s) => !!document.querySelector(s), sw, { timeout: 5000 });

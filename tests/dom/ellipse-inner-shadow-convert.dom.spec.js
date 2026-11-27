@@ -7,7 +7,7 @@
  * ⛔page.waitForTimeout 0곳.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 async function setup(page, list) {
   await page.setViewportSize({ width: 1400, height: 1300 });
@@ -94,7 +94,7 @@ test('E3 ★열기만 = 무변 · 다른 블럭 편집 · 저장 → 그 원 바
 
 test('E4 패널 — 옛 토글 없음 · 카드 Inner 한 줄 · 고치면 배열 · ⌘Z 한 번 = 옛 키', async ({ page }) => {
   await setup(page, [['p1', 160, 160, 35]]);
-  const p = await page.evaluate(() => { const e = document.getElementById('p1'); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+  const p = await settledRect(page, '#p1').then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
   await page.mouse.click(p[0], p[1]);
   await expect.poll(() => page.evaluate(() => !!document.getElementById('shape-fx-add') || !!document.getElementById('shape-fxsh-card'))).toBe(true);
   expect(await page.evaluate(() => !!document.getElementById('shape-ellipse-shadow-toggle')), '옛 토글 걷힘').toBe(false);

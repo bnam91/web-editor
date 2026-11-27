@@ -9,7 +9,7 @@
  * 양성대조: _patches/soft-shadow-CTL.patch(합성 문에서 부드러운 겹 걷음) → F1·F2·F3·F4·F5 빨강 · _patches/soft-shadow-clip-CTL.patch(프레임 안 자르기 규칙 걷음) → F6 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 const { addFx, fxAddKeys } = require('./_fx-add.js');   // ★기대 바뀜(시안 v10): 텍스트 효과 추가 = ＋ 메뉴 · 도형·에셋 = 고르개(공용 꼴)
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
@@ -38,7 +38,7 @@ async function scene(page, { oldShadow = false } = {}) {
   return errs;
 }
 async function openPanel(page) {
-  const xy = await page.evaluate(() => { const e = document.querySelector('#tbS [class^="tb-"]'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + 30, r.top + r.height / 2]; });
+  const xy = await settledRect(page, '#tbS [class^="tb-"]').then((r) => [r.left + 30, r.top + r.height / 2]);
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(() => { if (!document.querySelector('#panel-right [id$="-fx-add"], #panel-right [id$="-fx-add-btn"]')) window.showTextProperties?.(document.getElementById('tbS')); });
   await page.waitForFunction(() => !!document.querySelector('#panel-right [id$="-fx-add"], #panel-right [id$="-fx-add-btn"]'), null, { timeout: 5000 });

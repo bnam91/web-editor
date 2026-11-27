@@ -10,7 +10,7 @@
  * ⛔page.waitForTimeout 0곳.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1400, height: 1000 });
@@ -81,7 +81,7 @@ test('A3 Drop spread 0 → filter(옛 기법)', async ({ page }) => {
 
 test('A4 카드 — 에셋에도 종류·Spread', async ({ page }) => {
   await setup(page);
-  const p = await page.evaluate(() => { const e = document.getElementById('aA'); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+  const p = await settledRect(page, '#aA').then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
   await page.mouse.click(p[0], p[1]);
   await expect.poll(() => page.evaluate(() => !!document.getElementById('asset-fx-add'))).toBe(true);
   await page.selectOption('#asset-fx-add', 'shadow');
