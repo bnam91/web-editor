@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sliceBlock } from './_slice-block.js';   // 구간 끝 = 공용 균형괄호(slice-block-shared SB-16)
 
 const require = createRequire(import.meta.url);
 const { readSrc } = require('./_srcread.js');
@@ -23,8 +24,8 @@ const SRC = readSrc(ROOT, 'js/blocks/laurel-block.js');
 const head = SRC.match(/^const LAUREL_VIEWBOX = [^\n]*\n^const LAUREL_LEFT_PATH = [^\n]*\n/m)[0];
 const a = SRC.indexOf('const LAUREL_FILL_PRESETS');
 const fnAt = SRC.indexOf('function _laurelLeafSvg(');
-const b = SRC.indexOf('\n}', fnAt) + 2;
-const L = new Function(strip(readSrc(ROOT, 'js/props/gradient-model.js')) + strip(readSrc(ROOT, 'js/util/css-grad-svg.js')) + head + SRC.slice(a, b) + '\n;return { _laurelLeafSvg };')();
+const leafFn = sliceBlock(SRC, 'function _laurelLeafSvg(');
+const L = new Function(strip(readSrc(ROOT, 'js/props/gradient-model.js')) + strip(readSrc(ROOT, 'js/util/css-grad-svg.js')) + head + SRC.slice(a, fnAt) + leafFn + '\n;return { _laurelLeafSvg };')();
 const GRAD = 'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)';
 const attr = (s, k) => { const m = new RegExp(`<(?:linear|radial)Gradient [^>]*\\s${k}="([^"]*)"`).exec(s); return m ? m[1] : null; };
 const stopColors = (s) => [...s.matchAll(/stop-color="([^"]+)"/g)].map((m) => m[1]);
@@ -63,6 +64,6 @@ test('LF5 render — 고유 id(블럭·칸·좌우) · 무작위 0 · color: 에
   const fn = SRC.slice(SRC.indexOf('function _renderLaurelCellHtml('), SRC.indexOf('function renderLaurelBlock('));
   assert.match(fn, /_laurelLeafSvg\(width, height, false, leafFill, leafColor, `\$\{blockId\}-lf\$\{idx\}l`\)/);
   assert.match(fn, /_laurelLeafSvg\(width, height, true, leafFill, leafColor, `\$\{blockId\}-lf\$\{idx\}r`\)/);
-  assert.doesNotMatch(SRC.slice(fnAt, b), /Math\.random/, '잎 무작위 id = 렌더마다 바이트가 바뀐다');
+  assert.doesNotMatch(leafFn, /Math\.random/, '잎 무작위 id = 렌더마다 바이트가 바뀐다');
   assert.match(fn, /isCssGradient\(leafColor\)/, '칸 color: 는 단색일 때만');
 });
