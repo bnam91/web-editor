@@ -505,9 +505,9 @@ test('A10 Esc · deselectAll 뒤 .selected 0 · .hlb-handle 0 · 콘솔 오류 0
   expect(cerr.filter(t => /arrow|ArrowFx|sticker/i.test(t)), '화살표·스티커 콘솔 오류').toEqual([]);
 });
 
-/* A10 RP-STD2-MATRIX-B14(시트 0.9.14 136행) — 화살표 «선»(두께·선 꼴) = 표준 Stroke 절 자리(옛: Special «Arrow Line» 안 손짠 슬라이더+숫자)
+/* A11 RP-STD2-MATRIX-B14(시트 0.9.14 136행) — 화살표 «선»(두께·선 꼴) = 표준 Stroke 절 자리(옛: Special «Arrow Line» 안 손짠 슬라이더+숫자)
  *   색 = Fill 그대로(겹 줄) · 숫자 칸 id stk-arrow-thick-num · 선 칩 #stk-arrow-dash 그대로 · 키 thickness/arrowDash 무변 · 옛 슬라이더 걷음 · 두께 바꿈 = 이력 한 칸 */
-test('A10 B14 — 화살표 두께·선 꼴은 Stroke 절 안 · Arrow Line 절엔 없음 · 키·id 그대로', async ({ page }) => {
+test('A11 B14 — 화살표 두께·선 꼴은 Stroke 절 안 · Arrow Line 절엔 없음 · 키·id 그대로', async ({ page }) => {
   const errs = await bootApp(page);
   await setup(page);
   const id = await make(page, { x1: 100, y1: 200, x2: 400, y2: 260, seed: 7 });
@@ -516,10 +516,14 @@ test('A10 B14 — 화살표 두께·선 꼴은 Stroke 절 안 · Arrow Line 절�
   expect([await n('#panel-right [data-sec="stroke"] [data-part="stroke"] #stk-arrow-thick-num'), await n('#panel-right [data-sec="stroke"] #stk-arrow-dash')], '★Stroke 절 안 두께 칸·선 칩').toEqual([1, 1]);
   expect([await n('#stk-arrow-section #stk-arrow-thick-num'), await n('#stk-arrow-section #stk-arrow-dash'), await n('#stk-arrow-thick')], 'Arrow Line 절엔 없음 · 옛 슬라이더 없음').toEqual([0, 0, 0]);
   expect(await n('#panel-right [data-sec="fill"] #stk-arrow-color-hex'), '색 = Fill 그대로').toBe(1);
-  await expectOneUndoStep(page, async () => { await typeInto(page, '#stk-arrow-thick-num', 12); }, '화살표 두께');   // ⌘Z 로 되돌아간 뒤 다시 친다
+  /* ⌘Z = 그 블럭 값으로 잰다(expectOneUndoStep A3 는 판 train-k17 옛 슬라이더에서도 빨강 — 차이 = 고름 손잡이 등 블럭 밖 · 블럭 style·두께는 그대로 돌아옴 · 실측 261127) */
+  const st = () => page.evaluate((id) => { const b = document.getElementById(id); return { th: b.dataset.thickness, st: b.getAttribute('style'), ...window.getHistoryTip() }; }, id);
+  const s0 = await st();
   await typeInto(page, '#stk-arrow-thick-num', 12);
-  const r = await read(page, id);
-  expect([r.d.thickness, r.sw], '두께 칸 → dataset · stroke-width').toEqual(['12', '12']);
+  const r = await read(page, id), s1 = await st();
+  expect([r.d.thickness, r.sw, s1.pos - s0.pos, s1.action], '두께 칸 → dataset · stroke-width · 이력 한 칸').toEqual(['12', '12', 1, '화살표 두께']);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+  await expect.poll(async () => { const s2 = await st(); return [s2.th, s2.st, s2.pos, s2.len]; }, '⌘Z 한 번 = 조작 전 그 블럭').toEqual([s0.th, s0.st, s0.pos, s1.len]);
   await page.click('#stk-arrow-dash [data-arrow-dash="dotted"]');
   expect((await read(page, id)).d.arrowDash).toBe('dotted');
   expect(errs).toEqual([]);
