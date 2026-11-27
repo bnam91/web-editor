@@ -1471,6 +1471,10 @@ function _pieGeoOf(block, items) {
    같은 수 · K2 가 그 두 수가 확대블럭과 같은지 잠근다 — 이 오버레이는 K2 가 재는 가치를 안 바꾼다). */
 const _PIE_SH_RANGE = { x: [-20, 20], y: [-20, 20], blur: [0, 40] };
 const _PIE_SH_DEFAULT = { x: 2, y: 2, blur: 4 };
+/* r20(미카사 20판 B · 탑 261127) — 프리셋이 «보이는» 그림자 세 수 = css/editor-graph.css:328-329 의 사본(⛔임자는 CSS · tests/unit/graph-pie-shadow-preset.test.mjs 가 같은 수인지 잰다).
+   덮어쓰기 키가 «일부만» 있을 때 빈 칸은 이 수로 채운다(옛 = 2·2·4 로 떨어져 X 하나만 바꿔도 Y·Blur 가 튀었다) · 패널도 이 수를 «보이는 값»으로 읽는다(window.__grbPieShPreset) */
+const _PIE_SH_PRESET = { soft: { x: 0, y: 20, blur: 60 }, strong: { x: 0, y: 30, blur: 80 } };
+if (typeof window !== 'undefined') window.__grbPieShPreset = _PIE_SH_PRESET;   // r20 — 패널(prop-graph.js _pieShOf)이 «보이는 값»을 같은 사본에서 읽는다 · 선언 바로 뒤(앞이면 TDZ)
 const _pieShInt = (raw, [lo, hi], dflt) => { const n = parseInt(raw); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
 /* 색상은 패널의 colorFieldHTML/wireColorField(js/props/color-picker.js — 색 코드 칸 배선의 «한 자리» · tests/unit/color-hex-wiring-ssot.test.mjs
    가 손사본을 막는다)를 지나 hex 또는 rgba(…) 문자열로 저장된다 — 그 안에 이미 불투명도가 있다. 여기선 그 문법만 검증한다(저장본이 손으로
@@ -1486,9 +1490,10 @@ function _pieShadowFilterStyle(d) {
   const preset = (d.dropShadow === 'soft' || d.dropShadow === 'strong') ? d.dropShadow : 'none';
   const hasOverride = d.pieShadowX !== undefined || d.pieShadowY !== undefined || d.pieShadowBlur !== undefined || d.pieShadowColor !== undefined;
   if (preset === 'none' || !hasOverride) return '';   // 키 없음 = CSS 프리셋 그대로(그림 무변 · K1·K2·K3 유지)
-  const x = _pieShInt(d.pieShadowX, _PIE_SH_RANGE.x, _PIE_SH_DEFAULT.x);
-  const y = _pieShInt(d.pieShadowY, _PIE_SH_RANGE.y, _PIE_SH_DEFAULT.y);
-  const blur = _pieShInt(d.pieShadowBlur, _PIE_SH_RANGE.blur, _PIE_SH_DEFAULT.blur);
+  const P = _PIE_SH_PRESET[preset] || _PIE_SH_DEFAULT;   // 빈 칸 = 그 프리셋이 보이던 수(r20)
+  const x = _pieShInt(d.pieShadowX, _PIE_SH_RANGE.x, P.x);
+  const y = _pieShInt(d.pieShadowY, _PIE_SH_RANGE.y, P.y);
+  const blur = _pieShInt(d.pieShadowBlur, _PIE_SH_RANGE.blur, P.blur);
   const col = _pieShColor(d.pieShadowColor) || `rgba(0,0,0,${preset === 'strong' ? 0.55 : 0.25})`;   // css/editor-graph.css:310-311 과 같은 틴트(기본값)
   return ` style="filter:drop-shadow(${x}px ${y}px ${blur}px ${col})"`;
 }

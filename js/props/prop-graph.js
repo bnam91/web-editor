@@ -172,10 +172,11 @@ const _pieShOf = (ds) => {
   const preset = _pieDropOf(ds);
   const a0 = PIE_SH_PRESET_ALPHA[preset] ?? 0.25;
   const curColor = ds.pieShadowColor || `rgba(0,0,0,${a0})`;
+  const P = window.__grbPieShPreset?.[preset] || FX_SHADOW_DEFAULTS;   // r20(미카사 20판 B) — 키 없는 칸 = 화면에 «보이는» 프리셋 수(drag-utils.js _PIE_SH_PRESET = editor-graph.css:328-329) · 옛 = 2·2·4(안 보이는 수)
   return {
-    x: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.x[1], Math.max(FX_SHADOW_RANGES.x[0], n)) : FX_SHADOW_DEFAULTS.x)(parseInt(ds.pieShadowX)),
-    y: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.y[1], Math.max(FX_SHADOW_RANGES.y[0], n)) : FX_SHADOW_DEFAULTS.y)(parseInt(ds.pieShadowY)),
-    blur: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.blur[1], Math.max(FX_SHADOW_RANGES.blur[0], n)) : FX_SHADOW_DEFAULTS.blur)(parseInt(ds.pieShadowBlur)),
+    x: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.x[1], Math.max(FX_SHADOW_RANGES.x[0], n)) : P.x)(parseInt(ds.pieShadowX)),
+    y: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.y[1], Math.max(FX_SHADOW_RANGES.y[0], n)) : P.y)(parseInt(ds.pieShadowY)),
+    blur: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.blur[1], Math.max(FX_SHADOW_RANGES.blur[0], n)) : P.blur)(parseInt(ds.pieShadowBlur)),
     color: swatchHex(curColor, FX_SHADOW_DEFAULTS.color),
     alpha: ds.pieShadowColor ? parseAlphaFromColor(curColor) : Math.round(a0 * 100),
   };
