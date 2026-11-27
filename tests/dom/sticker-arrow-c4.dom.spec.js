@@ -504,3 +504,23 @@ test('A10 Esc · deselectAll 뒤 .selected 0 · .hlb-handle 0 · 콘솔 오류 0
   expect(errs).toEqual([]);
   expect(cerr.filter(t => /arrow|ArrowFx|sticker/i.test(t)), '화살표·스티커 콘솔 오류').toEqual([]);
 });
+
+/* A10 RP-STD2-MATRIX-B14(시트 0.9.14 136행) — 화살표 «선»(두께·선 꼴) = 표준 Stroke 절 자리(옛: Special «Arrow Line» 안 손짠 슬라이더+숫자)
+ *   색 = Fill 그대로(겹 줄) · 숫자 칸 id stk-arrow-thick-num · 선 칩 #stk-arrow-dash 그대로 · 키 thickness/arrowDash 무변 · 옛 슬라이더 걷음 · 두께 바꿈 = 이력 한 칸 */
+test('A10 B14 — 화살표 두께·선 꼴은 Stroke 절 안 · Arrow Line 절엔 없음 · 키·id 그대로', async ({ page }) => {
+  const errs = await bootApp(page);
+  await setup(page);
+  const id = await make(page, { x1: 100, y1: 200, x2: 400, y2: 260, seed: 7 });
+  await pick(page, id);
+  const n = (sel) => page.evaluate((sel) => document.querySelectorAll(sel).length, sel);
+  expect([await n('#panel-right [data-sec="stroke"] [data-part="stroke"] #stk-arrow-thick-num'), await n('#panel-right [data-sec="stroke"] #stk-arrow-dash')], '★Stroke 절 안 두께 칸·선 칩').toEqual([1, 1]);
+  expect([await n('#stk-arrow-section #stk-arrow-thick-num'), await n('#stk-arrow-section #stk-arrow-dash'), await n('#stk-arrow-thick')], 'Arrow Line 절엔 없음 · 옛 슬라이더 없음').toEqual([0, 0, 0]);
+  expect(await n('#panel-right [data-sec="fill"] #stk-arrow-color-hex'), '색 = Fill 그대로').toBe(1);
+  await expectOneUndoStep(page, async () => { await typeInto(page, '#stk-arrow-thick-num', 12); }, '화살표 두께');   // ⌘Z 로 되돌아간 뒤 다시 친다
+  await typeInto(page, '#stk-arrow-thick-num', 12);
+  const r = await read(page, id);
+  expect([r.d.thickness, r.sw], '두께 칸 → dataset · stroke-width').toEqual(['12', '12']);
+  await page.click('#stk-arrow-dash [data-arrow-dash="dotted"]');
+  expect((await read(page, id)).d.arrowDash).toBe('dotted');
+  expect(errs).toEqual([]);
+});
