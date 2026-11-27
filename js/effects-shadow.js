@@ -357,12 +357,16 @@ function _paintShapeSvg(el, rows) {
 /** 크기가 바뀌면 다시 짓는다 — 키는 실제 레이아웃(숨으면 0x0 → 보일 때 한 번 짓는다 · 리뷰 V1). */
 function _watchSize(el) {
   if (el._fxShRO || typeof ResizeObserver === 'undefined') return;
-  const key = () => `${el.offsetWidth}x${el.offsetHeight}`;
-  let last = key();
-  el._fxShRO = new ResizeObserver(() => {
-    const k = key(); if (k !== last) { last = k; _applyRows(el); }
-  });
+  el._fxShKey = _sizeKey(el);
+  el._fxShRO = new ResizeObserver(() => _settleOne(el));
   el._fxShRO.observe(el);
+}
+const _sizeKey = (el) => `${el.offsetWidth}x${el.offsetHeight}`;
+function _settleOne(el) { const k = _sizeKey(el); if (k !== el._fxShKey) { el._fxShKey = k; _applyRows(el); } }
+/** ★이력 칸을 찍기 «직전» 동기로 — RO 는 한 프레임 뒤라, 넓힘+push 같은 틱이면 칸엔 옛 크기 filter 가 찍히고
+ *  다음 프레임 RO 가 다시 써서 ⌘Z 첫머리 체크포인트가 칸을 하나 더 쌓는다(⌘Z 한 칸 먹통 · settleFxReflect 와 같은 병·같은 꼴). */
+export function settleFxShadows(root = document.getElementById('canvas')) {
+  root?.querySelectorAll('.shape-block[data-fx-shadows]').forEach((el) => { if (el._fxShRO) _settleOne(el); });
 }
 
 function _applyRows(el) {
@@ -644,5 +648,5 @@ registerFxType({
 
 if (typeof window !== 'undefined') {
   Object.assign(window, { fxShadowOf, applyFxShadow, setFxShadow, fxShadowFilterOf, fxShadowBoxOf, FX_SHADOW_KEYS, FX_SHADOW_DEFAULTS, FX_SHADOW_RANGES, FX_SHADOWS_RANGES,
-    fxShadowsOf, setFxShadows, setFxShadowRow, addFxShadowRow, removeFxShadowRow });
+    fxShadowsOf, setFxShadows, setFxShadowRow, addFxShadowRow, removeFxShadowRow, settleFxShadows });
 }
