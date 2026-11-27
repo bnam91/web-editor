@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* nested-frame-width-cap.dom.spec.js — NEW-현빈QA-NESTED-FRAME-WIDTH-CAP-01 ⒜(현빈 261110): 프레임 «안» 프레임의 모서리 손잡이 너비 상한을 없앤다.
  *   부모를 넘는 부분은 부모가 자른다(피그마 clip 꼴) · 부모 크기 무변 · ⌘Z 한 번 · 저장 왕복 · 섹션 직속 프레임 상한은 그대로 · 옛 프로젝트 무변 · HTML 내보내기도 같은 잘림.
  *   뿌리 둘: ① js/overlay-handles.js _onHandleMouseDown maxW(섹션 안쪽 폭) ② 프레임 max-width:100%(인라인 + .frame-block CSS) = 부모 폭.
@@ -62,7 +63,7 @@ for (const kind of ['free', 'stack']) {
     expect(b.Kw, '자식이 부모(500)보다 넓어졌다 — 상한 없음').toBeGreaterThan(700);
     expect(b.KmaxW, '그 프레임만 max-width 풀림').toBe('none');
     expect([b.Pw, b.Ph], '부모 크기 무변').toEqual([500, 400]);
-    expect(b.Pover, '부모가 자른다(clip)').toBe('hidden');
+    expect(b.Pover, '부모가 자른다(clip)').toBe('clip');
     expect(b.hitOutside, '부모 밖으로 넘친 자리는 안 보인다(그 점에서 자식을 못 맞힌다)').toBe(false);
     expect((await read(page)).Kw, '⌘Z 한 번 = 400').toBe(400);
     await page.keyboard.press('Meta+Shift+z'); await f2(page);
@@ -115,6 +116,6 @@ test('W4 HTML 내보내기 — 넓힌 중첩 프레임은 화면과 같이 부�
     return out;
   });
   console.log('[W4] ' + JSON.stringify({ live, r }));
-  expect(r, '내보낸 HTML — 자식 폭·부모 폭·부모 자름이 화면과 같다').toEqual({ Kw: live.Kw, Pw: live.Pw, Pover: 'hidden' });
+  expect(r, '내보낸 HTML — 자식 폭·부모 폭·부모 자름이 화면과 같다').toEqual({ Kw: live.Kw, Pw: live.Pw, Pover: 'clip' });
   expect(errs).toEqual([]);
 });
