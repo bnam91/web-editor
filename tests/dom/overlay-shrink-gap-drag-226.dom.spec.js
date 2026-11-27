@@ -22,12 +22,15 @@ async function scene(page, { clip = false } = {}) {
     const OF = window.OverlayFloat, pe = OF.posElOf(r); OF.enterFloat(pe);
     const y = s1.clientHeight - 60, x = 300;   // 아래 140 이 섹션 밖(다음 섹션 위)에 걸림
     if (clip) delete s1.dataset.overflowVisible;   // 섹션 Clip content 켬(키 없음 = 자름)
-    const m = await import(new URL('js/overlay-float.js', document.baseURI).href); m._applyOverlayPos(pe, x, y);   // 자리 + 섹션 밖 크롭 값(--sec-clip) 한 길
+    window.__pe226 = pe; window.__xy226 = [x, y];   // 자리 잡기 = 아래 따로 evaluate(_applyOverlayPos · 자리 + 섹션 밖 크롭 값 --sec-clip 한 길)
     window.deselectAll(); window.clearHistory?.();
     window.__ev = { dragstart: 0, mouseup: 0 };
     document.addEventListener('dragstart', () => window.__ev.dragstart++, true);
     document.addEventListener('mouseup', () => window.__ev.mouseup++, true);
   }, clip);
+  /* ★기대 바뀜(판 · 지디 261127 226 가름): 긴 장면 evaluate 안의 동적 import() 가 판마다 1~3칸 «Execution context was destroyed … navigation» 으로 끝났다
+     — srv 탐침: 몸은 끝까지 돎([S] 6 · import 뒤) · 문서 요청·CDP 컨텍스트 파괴 0 · 페이지 안 넘어감 = 돌려받는 자리의 Playwright 쪽 · import 를 따로 evaluate 로 떼면 18/18 ⇒ 뜻(장면) 그대로 떼기만 */
+  await page.evaluate(async () => { const m = await import(new URL('js/overlay-float.js', document.baseURI).href); m._applyOverlayPos(window.__pe226, ...window.__xy226); });
   await waitZoomSettled(page, 50);
   return errs;
 }
