@@ -8,6 +8,9 @@
  *   L4 goya-asset:// 원본 — 바꿈·다시 열기·되돌림 뒤 글자 그대로(손실 0)
  *   L5 [거절 남김] 빈 자리 · 자른 줄 · 원형 — 거절 · DOM 무변
  *   L6 바꾼 뒤 사람이 에셋 그림·높이를 바꾸면 — 되돌림 거절 «꼴을 바꾼 줄»(조용히 옛 그림으로 안 돌아감)
+ *   L7 패널(대성 261128 ①) — 바꾸기 전 고른 것(옛 그리드 · 아무것도 안 고름)의 패널이 바꾼 뒤에도 그대로 · 에셋 속성 패널이 안 뜸(setAssetImageFromSrc 끝 showAssetProperties)
+ *   L8 폭 따라 높이(대성 261128 ②) — 바꾼 뒤 열 비율 1:1 → 2:1 · 호스트 폭 좁힘 → 새 에셋 상자 = 되돌린 옛 틀 상자(±1 · 옛 = 그림 비율로 높이가 따라감)
+ *   L9 고정 높이 행 안 이미지 줄(대성 261128) — 바꿈 · PNG 옛 = 새
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/gf-convert-imgline.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -20,10 +23,10 @@ async function wireCdp(page) {   // gf-convert-cellimg 와 같은 꼴
   await page.evaluate(() => { const real = window.electronAPI; window.electronAPI = new Proxy({}, { get: (t, k) => (k === 'captureSectionCdp' ? (o) => window.__cdpShot(o) : real?.[k]) }); });
 }
 /* 옛 그리드 — 왼 칸: 제목 · 이미지 줄(img) · 본문 · 오른 칸 글. img.imgSrc 'GEN' = 4사분면 색 그림 80×40(자리·크기 차이가 픽셀로 드러남) */
-async function scene(page, img) {
+async function scene(page, img, opt = {}) {
   await page.setViewportSize({ width: 1500, height: 1300 });
   const errs = await bootApp(page); await wireCdp(page);
-  await page.evaluate(async (img) => {
+  await page.evaluate(async ({ img, opt }) => {
     const T3 = (type, text) => ({ type, text });
     window.applyZoom?.(100);
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
@@ -31,12 +34,12 @@ async function scene(page, img) {
     const cv = document.createElement('canvas'); cv.width = 80; cv.height = 40; const g = cv.getContext('2d');
     [['#e03030', 0, 0], ['#30a030', 40, 0], ['#3050e0', 0, 20], ['#e0c020', 40, 20]].forEach(([col, x, y]) => { g.fillStyle = col; g.fillRect(x, y, 40, 20); });
     const L = { type: 'image', ...img }; if (L.imgSrc === 'GEN') L.imgSrc = cv.toDataURL('image/png');
-    const o = { cols: [{ width: 1, lines: [T3('h2', '그림 칸'), L, T3('body', '그림 밑 본문')] }, { width: 1, lines: [T3('body', '오른 칸')] }], rows: [{ height: 'auto' }], cells: [[{}, {}]], gap: 16 };
+    const o = { cols: [{ width: 1, lines: [T3('h2', '그림 칸'), L, T3('body', '그림 밑 본문')] }, { width: 1, lines: [T3('body', '오른 칸')] }], rows: opt.rows || [{ height: 'auto' }], cells: [[{}, {}]], gap: 16 };
     const { block } = window.addGridBlock(o); block.id = 'gX';
     window.renderGridBlock(block); window.rebindAll({ preserveHistory: true }); window.deselectAll();
     window.__src = L.imgSrc; window.__line = L;
     await Promise.all([...block.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
-  }, img);
+  }, { img, opt });
   await raf(page);
   return errs;
 }
@@ -131,3 +134,52 @@ for (const [name, edit] of [
     expect(errs).toEqual([]);
   });
 }
+
+for (const [name, pre] of [['옛 그리드를 고른 채', 'gX'], ['아무것도 안 고른 채', null]]) {
+  test(`L7 ${name} 바꿈 — 패널 그대로 · 에셋 속성 패널 안 뜸`, async ({ page }) => {
+    const errs = await scene(page, { imgSrc: 'GEN', widthPct: 60 });
+    const panel = () => page.evaluate(() => { const b = document.getElementById('rp-block-id-badge');
+      return { badge: b && b.style.display !== 'none' ? b.textContent : null, asset: !!document.getElementById('asset-h-slider'), sel: [...document.querySelectorAll('#canvas .selected')].map((e) => e.id) }; });
+    await page.evaluate((id) => { window.deselectAll(); if (id) window.selectBlock(id); }, pre);
+    await raf(page);
+    const p0 = await panel();
+    const r = await page.evaluate(() => (window.gfConvertGridToFrame(document.getElementById('gX')).ok ? 'ok' : 'no'));
+    await raf(page);
+    expect(r).toBe('ok');
+    const p1 = await panel();
+    expect(p1.asset, `바꾼 뒤 패널 ${JSON.stringify(p1)} · 앞 ${JSON.stringify(p0)}`).toBe(false);
+    expect(p1.sel, '고른 것 그대로(옛 그리드 id = 호스트 id gX)').toEqual(p0.sel);
+    expect(errs).toEqual([]);
+  });
+}
+
+for (const [name, change] of [
+  ['열 비율 1:1 → 2:1', () => window.frameGridSetColRatio(document.getElementById('gX'), '2:1')],
+  ['호스트 폭 좁힘(섹션 안쪽 왼 여백 300)', () => { document.querySelector('#canvas .section-block .section-inner').style.paddingLeft = '300px'; }],
+]) {
+  test(`L8 바꾼 뒤 ${name} — 새 에셋 상자 = 되돌린 옛 틀 상자(그림 비율로 높이)`, async ({ page }) => {
+    const errs = await scene(page, { imgSrc: 'GEN', widthPct: 80 });
+    expect(await convert(page)).toBe('ok');
+    const box = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); const r = e.getBoundingClientRect(), z = r.width / e.offsetWidth; return [r.width / z, r.height / z].map(Math.round); }, sel);
+    const b0 = await box('#gX .asset-block');
+    await page.evaluate(`(${change.toString()})()`);
+    await raf(page);
+    const bn = await box('#gX .asset-block');
+    expect(bn[0], `폭이 바뀌어야 잼이 산다 ${b0} → ${bn}`).not.toBe(b0[0]);
+    expect(await back(page)).toBe('ok');
+    await page.evaluate(() => Promise.all([...document.querySelectorAll('#gX img')].map((i) => i.decode().catch(() => {}))));
+    await raf(page);
+    const bo = await box('#gX .grd-img-frame');
+    bn.forEach((v, i) => expect(Math.abs(v - bo[i]), `새 ${bn} vs 옛 ${bo}(바꾼 직후 ${b0})`).toBeLessThanOrEqual(1));
+    expect(errs).toEqual([]);
+  });
+}
+
+test('L9 고정 높이 행 안 이미지 줄 — 바꿈 · PNG 옛 = 새', async ({ page }) => {
+  const errs = await scene(page, { imgSrc: 'GEN', widthPct: 70, align: 'center' }, { rows: [{ height: 160 }] });
+  const p0 = await pngOf(page);
+  expect(await convert(page)).toBe('ok');
+  const p1 = await pngOf(page);
+  for (const w of [860, 780]) { const d = await diff(page, p0[w], p1[w]); expect(d.px, `${w} ${d.size}`).toBe(0); }
+  expect(errs).toEqual([]);
+});
