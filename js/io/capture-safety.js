@@ -10,7 +10,7 @@
 // 경로에서만» 호출해야 한다. 네이티브 경로의 clone에 걸면 정상 블러까지 망가진다.
 import { parseGradient } from '../props/gradient-model.js';
 import { stripImageMemoForCapture } from '../image-memo.js';
-import { liftSvgTransformsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
+import { liftSvgTransformsForH2C, prepFxShadowsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
 import { REDACT_HOST_SEL } from '../effects/image-redact.js';   /* ★이미지 블러(Redact) 호스트 명부 한 자리(1012t1 C1) */
 import { NON_CONTENT_UI_SELECTOR } from './editor-ui-roster.js';   /* ★R1 261023 — ★«편집 전용 UI» 명부 ★한 집. ⛔여기에 줄을 ★베껴 쓰지 마라 */
 
@@ -781,6 +781,7 @@ export async function captureSectionImage(sec) {
        (월계수 오른 잎 거울이 ★썸네일에서 사라지던 자리 · 현빈 2026-10-09). ★까닭·실측은 h2c-prep.js 머리말.
        ⛔클론이 ★document 에 ★붙은 «뒤»라야 한다 — detached 면 computed transform 이 ★빈 문자열이다. */
     try { liftSvgTransformsForH2C(clone); } catch (e) { console.warn('[capture] svg transform 올리기 실패:', e); }
+    try { prepFxShadowsForH2C(clone); } catch (e) { console.warn('[capture] 배열 그림자 손질 실패:', e); }   /* t13B-05 — Inner inset·도형 Drop 밖 */
 
     const bgColor = sec.style.backgroundColor || sec.style.background || '#ffffff';
     const canvas = await html2canvas(clone, {

@@ -47,10 +47,11 @@ test('SH1 Shape kind — 꼭짓점·통통함·둥글기 = 블럭 슬롯 숫자 
   for (const id of ['shape-star', 'shape-star-inner', 'shape-star-round']) noSlider(s, id);
 });
 
-test('SH2 Shape effects — 가림 강도·Inner shadow 세기 = 블럭 슬롯 숫자 · 슬라이더 0', () => {
+test('SH2 Shape effects — 가림 강도 = 블럭 슬롯 숫자 · 슬라이더 0 · 옛 Inner shadow 세기 칸은 걷힘(★기대 바뀜 t13B-05 W4 · 효과 카드로 흡수)', () => {
   const s = read('prop-shape.js');
-  slot(s, 'shape-redact-blur-num'); slot(s, 'shape-ellipse-shadow-num');
-  noSlider(s, 'shape-redact-blur'); noSlider(s, 'shape-ellipse-shadow');
+  slot(s, 'shape-redact-blur-num');
+  noSlider(s, 'shape-redact-blur');
+  assert.ok(!s.includes('shape-ellipse-shadow'), '옛 Inner shadow 칸이 남았다');
 });
 
 test('IC1 IconCircle content — prop-hint 0(«또는 블록에 파일을 드래그» = 단추 title)', () => {
