@@ -4,7 +4,7 @@ import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js
 import { renderPanel, sec } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 고른 태그 배경 = 겹 줄 · 태그 글자 = 부위 줄 그대로
+import { fillSectionHTML, fillKindOfCss, setFillKindName } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 고른 태그 배경 = 겹 줄 · 태그 글자 = 부위 줄 그대로
 import { panelRenderedPx } from './_panel-rendered.js';
 import {
   LABEL_BUILTIN_PRESETS, LABEL_USER_PREFIX, listLabelUserPresets, addLabelUserPreset, updateLabelUserPreset, removeLabelUserPreset,
@@ -41,6 +41,7 @@ function showLabelGroupProperties(block, selectedItem) {
   const itemBg     = selectedItem?.dataset.bg     || '#111111';
   const itemColor  = selectedItem?.dataset.color  || '#ffffff';
   const itemBgAlpha    = parseAlphaFromColor(itemBg);
+  const itemBgGrad     = fillKindOfCss(itemBg) === 'solid' ? '' : itemBg;   // grad 2/5 — 칩·재오픈 시드(dataset.bg 글자 그대로)
   const itemColorAlpha = parseAlphaFromColor(itemColor);
   const itemRadius = parseInt(selectedItem?.dataset.radius ?? 40);
   const itemPadT   = Math.round(panelRenderedPx(selectedItem, 'paddingTop'));      // E112
@@ -113,7 +114,7 @@ function showLabelGroupProperties(block, selectedItem) {
       ${appearanceSectionHTML({ prefix: 'lg-item', radius: { numberId: 'lg-item-radius-number', value: itemRadius, max: 50 } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
       ${_shapeNames.length ? `<div class="prop-row"><span class="prop-label">모양 변수</span><select class="prop-select" id="lg-shape-link"><option value="">연결 안 함</option>${_shapeOpts('')}</select></div>` : ''}`), { headTools: appearanceHeadToolsHTML({ prefix: selectedItem ? 'lg-item' : 'lg' }) }),   // 표준 128 — 머리 = 늘(블럭 Opacity 는 안 골라도 있다)
       sec('fill', (!selectedItem || boundName) ? '' : `
-      ${fillSectionHTML({ prefix: 'lg-item-fill', removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-item-bg', hex: itemBg, alpha: itemBgAlpha }),
+      ${fillSectionHTML({ prefix: 'lg-item-fill', kind: fillKindOfCss(itemBgGrad), removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-item-bg', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha, gradientCss: itemBgGrad }),
         slotsBelow: `
       <div class="prop-color-row">
         <span class="prop-label">태그 글자</span>
@@ -206,7 +207,13 @@ function showLabelGroupProperties(block, selectedItem) {
   // 아이템 배경색
   wireColorField('lg-item-bg', {
     initialAlpha: itemBgAlpha,
-    onApply: (c) => { selectedItem.style.backgroundColor = c; selectedItem.dataset.bg = c; },
+    gradientValue: itemBgGrad,   // grad 2/5 — 재오픈 = 그라데이션 탭·스탑
+    onApply: (c) => { selectedItem.style.background = c; selectedItem.dataset.bg = c; setFillKindName(document.getElementById('lg-item-bg-hex'), 'solid'); },
+    onGradient: (css, commit) => {
+      selectedItem.style.background = css; selectedItem.dataset.bg = css;   // background — backgroundColor 는 그라데이션을 버린다
+      setFillKindName(document.getElementById('lg-item-bg-hex'), fillKindOfCss(css));
+      if (commit) window.pushHistory?.();
+    },
     onCommit: () => window.pushHistory?.(),
   });
 

@@ -131,7 +131,7 @@ test('L8 기본 프리셋 적용 = 옛 동작(bg·color·border 셋만)', () => 
   const M = load(fakeLS());
   const it = fakeItem({ style: { borderRadius: '12px', paddingTop: '3px', paddingBottom: '3px' }, dataset: { radius: '12', shape: 'pill' } });
   M.applyLabelStyleToItem(it, M.resolveLabelPreset('Outline'));
-  assert.equal(it.style.backgroundColor, 'transparent');
+  assert.equal(it.style.background, 'transparent');   // ★기대 바뀜(칠 = background · 그라데이션 받기 · 탑 grad 워커 261127)
   assert.equal(it.style.color, '#111111');
   assert.equal(it.style.border, '1.5px solid #111111');
   assert.equal(it.dataset.bg, 'transparent'); assert.equal(it.dataset.color, '#111111');
@@ -150,7 +150,7 @@ test('L9 read → 저장 → 다른 태그 apply 왕복 = 같은 꼴', () => {
   const dstBlock = { dataset: { shape: 'circle' }, style: { gap: '4px' } };
   const s = M.resolveLabelPreset('user:' + p.id);
   M.applyLabelStyleToItem(dst, s); M.applyLabelStyleToBlock(dstBlock, s);
-  assert.equal(dst.style.backgroundColor, '#ff0000'); assert.equal(dst.style.color, '#00ff00');
+  assert.equal(dst.style.background, '#ff0000'); assert.equal(dst.style.color, '#00ff00');   // ★기대 바뀜(칠 = background · 탑 grad 워커 261127)
   assert.equal(dst.style.border, '2px solid #0000ff');
   assert.equal(dst.style.borderRadius, '8px', '원형 → 알약으로 바뀌며 모서리 8px'); assert.equal(dst.dataset.radius, '8');
   assert.equal(dst.dataset.shape, 'pill'); assert.equal(dst._cls.has('label-circle'), false);

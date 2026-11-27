@@ -268,7 +268,7 @@ function _applyLabelGroupOpts(block, opts) {
     // labels 없이 색만 지정 → 기본 3개 Tag 필 색만 갱신
     block.querySelectorAll('.label-item').forEach(item => {
       item.dataset.bg = groupBg; item.dataset.color = groupColor;
-      item.style.backgroundColor = groupBg; item.style.color = groupColor;
+      item.style.background = groupBg; item.style.color = groupColor;
     });
   }
   if (opts.shape) block.dataset.shape = opts.shape;
@@ -5326,7 +5326,7 @@ function updateLabelGroupBlock(blockId, partial = {}) {
     }
     const p = LABEL_STYLE_PRESETS[partial.stylePreset];
     block.querySelectorAll('.label-item').forEach(item => {
-      item.style.backgroundColor = p.bg;
+      item.style.background      = p.bg;
       item.style.color           = p.color;
       item.style.border          = p.border;
       item.dataset.bg            = p.bg;
@@ -5338,7 +5338,7 @@ function updateLabelGroupBlock(blockId, partial = {}) {
   if (partial.itemBg !== undefined && partial.itemBg !== null) {
     const bg = String(partial.itemBg);
     block.querySelectorAll('.label-item').forEach(item => {
-      item.style.backgroundColor = bg;
+      item.style.background      = bg;   // grad 2/5 — 그라데이션도 받는다
       item.dataset.bg            = bg;
     });
     applied.itemBg = bg;
