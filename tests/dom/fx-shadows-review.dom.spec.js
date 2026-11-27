@@ -43,9 +43,8 @@ test('V1 ★열기만 = 무변 — 레이아웃 없는 자리에서 열어도 sv
   const saved = await page.evaluate((html) => {
     document.getElementById('canvas').insertAdjacentHTML('beforeend', html);
     const { block: sb } = window.makeShapeBlock('rectangle'); sb.id = 'vSh';
-    const w = document.createElement('div'); w.id = 'vBox'; w.style.cssText = 'width:160px;height:160px'; w.appendChild(sb);
+    const w = document.createElement('div'); w.id = 'vBox'; w.style.cssText = 'position:relative;width:160px;height:160px'; w.appendChild(sb);
     document.getElementById('vR').appendChild(w);
-    sb.style.width = '160px'; sb.style.height = '160px';
     window.setFxShadows(sb, [{ type: 'drop', x: 4, y: 4, blur: 2, spread: 0, color: '#ff0000', op: 100 }, { type: 'drop', on: false }], { history: false });
     const html2 = document.getElementById('vS').outerHTML; document.getElementById('vS').remove(); return html2;
   }, SEC('vS', '<div class="row" id="vR" data-layout="stack"></div>'));
