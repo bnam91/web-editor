@@ -41,6 +41,14 @@ export function showQAProperties(block) {
     ${it.comment.trim() ? `<div style="margin:0 0 6px 22px; font-size:11px; color:var(--ui-text-dim); white-space:normal; word-break:break-word;">💬 ${_esc(it.comment)}</div>` : ''}
   `).join('') : '<p class="prop-value-text" style="opacity:.6;">체크리스트 항목 없음</p>';
 
+  const TICKET = `
+      <div class="prop-row"><span class="prop-label">티켓</span><span class="prop-value-text">${_esc(ticket) || '—'}</span></div>
+      <div class="prop-row" style="align-items:flex-start;">
+        <span class="prop-label" style="padding-top:2px;">제목</span>
+        <span class="prop-value-text" style="white-space:normal; word-break:break-word;">${_esc(title) || '—'}</span>
+      </div>
+      <div class="prop-row" title="체크·피드백 입력은 캔버스에서 직접(여기는 전문 확인용) · admin QA 전용 · 내보내기(PNG/Figma/HTML)에서 자동 제외"><span class="prop-label">판정</span><span class="prop-value-text">${_esc(_VERDICT_LABEL[verdict])}</span></div>`;
+
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
@@ -51,18 +59,12 @@ export function showQAProperties(block) {
       crumb: window.getBlockBreadcrumb?.(block) || '',
       id: block.id,
     }),
-    // 옛 「체크리스트 (전문)」·「피드백」 → special(영어 제목 규칙) · 「QA Ticket」 → template(§2-1) — 안내 문구는 그 끝에
+    // 옛 「체크리스트 (전문)」·「피드백」·「QA Ticket」 → special(영어 제목 규칙 · 선언순 = Ticket 먼저) — B16: 티켓은 template 키 오용이라 걷음 · Templates = 표준 블록 템플릿 절(_panel-frame 이 붙임)
     sections: [
+      sec('special', TICKET, { title: 'Ticket' }),
       sec('special', itemsHtml, { title: 'Checklist' }),
       sec('special', feedback.trim() ? `
       <p class="prop-value-text" style="white-space:normal; word-break:break-word;">${_esc(feedback)}</p>` : '', { title: 'Feedback' }),
-      sec('template', `
-      <div class="prop-row"><span class="prop-label">티켓</span><span class="prop-value-text">${_esc(ticket) || '—'}</span></div>
-      <div class="prop-row" style="align-items:flex-start;">
-        <span class="prop-label" style="padding-top:2px;">제목</span>
-        <span class="prop-value-text" style="white-space:normal; word-break:break-word;">${_esc(title) || '—'}</span>
-      </div>
-      <div class="prop-row" title="체크·피드백 입력은 캔버스에서 직접(여기는 전문 확인용) · admin QA 전용 · 내보내기(PNG/Figma/HTML)에서 자동 제외"><span class="prop-label">판정</span><span class="prop-value-text">${_esc(_VERDICT_LABEL[verdict])}</span></div>`),
       sec('position', positionSectionHTML({ prefix: 'qa', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'qa', ialId: 'qa-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });

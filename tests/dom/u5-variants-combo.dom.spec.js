@@ -160,10 +160,10 @@ test('V-Q1/Q2 qa — 피드백 없음/있음: 절이 맞게 뜬다(읽기 전용
   const titles = () => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-sec-title-text')].map((e) => e.textContent.trim()));
   await page.evaluate((id) => { delete document.getElementById(id).dataset.feedback; }, id);
   await open(page, 'showQAProperties', id);
-  expect(await titles()).toEqual(['Position', 'Templates', 'Checklist']);   // 9c2e19fcd ⑶ⓑ 꼬리 = Templates → Export → [Special] · ★기대 바뀜(234 IAL 모든 블럭 · 현빈 00:57 · prop-qa.js sec('position') + IAL 단추 = 0fcfcf4bf · 절 순서 SECTION_ORDER position < template)
+  expect(await titles()).toEqual(['Position', 'Templates', 'Ticket', 'Checklist']);   // ★기대 바뀜(B16 · 티켓 = special «Ticket» · Templates = 표준 블록 절) · 9c2e19fcd ⑶ⓑ 꼬리 = Templates → Export → [Special] · ★기대 바뀜(234 IAL 모든 블럭 · 현빈 00:57 · prop-qa.js sec('position') + IAL 단추 = 0fcfcf4bf · 절 순서 SECTION_ORDER position < template)
   await page.evaluate((id) => { document.getElementById(id).dataset.feedback = 'u5 피드백'; }, id);
   await open(page, 'showQAProperties', id);
-  expect(await titles()).toEqual(['Position', 'Templates', 'Checklist', 'Feedback']);   // ★기대 바뀜(위와 같음)
+  expect(await titles()).toEqual(['Position', 'Templates', 'Ticket', 'Checklist', 'Feedback']);   // ★기대 바뀜(위와 같음 · B16)
   expect(await page.locator('#panel-right').textContent()).toContain('u5 피드백');
   expect(errs).toEqual([]);
 });
