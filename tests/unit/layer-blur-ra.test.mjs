@@ -13,7 +13,7 @@ const flb = readSrc(ROOT, 'js', 'effects-layer-blur.js');
 
 test('RA1 카드 = 체크 0 · 옛 가림 줄 + 단추', () => {
   assert.doesNotMatch(flb, /fxlb-hide|checkHTML|type="checkbox"/, '«원본 숨김» 체크가 카드에 남았다');
-  assert.match(flb, /id="\$\{P\}-fxlb-legacy"[^>]*>옛 가림 — 내보낼 때 원본 빠짐</, '옛 가림 한 줄이 없다');
+  assert.match(flb, /id="\$\{P\}-fxlb-legacy"[^>]*>\$\{fx\.state === 'on' \? '옛 가림 — 내보낼 때 원본 빠짐'/, '옛 가림 한 줄이 없다'); // ★기대 바뀜(172 지디 ① 글 = 켬/끔 사실대로 · 글 갈래는 RA3 · 탑 워커 261127)
   assert.match(flb, /id="\$\{P\}-fxlb-to-decor"[^>]*>흐림으로 바꾸기</, '[흐림으로 바꾸기] 단추가 없다');
   assert.match(flb, /fxlb-to-decor'\)\?\.addEventListener\('click',[^\n]*setFxLayerBlur\(el, \{ hide: false \}\)/, '단추가 가림 → 흐림 옮김(push-before 한 칸)을 안 부른다');
 });
