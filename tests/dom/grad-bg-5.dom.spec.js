@@ -48,6 +48,18 @@ const pngColors = (page, sels) => page.evaluate(async (sels) => {
   });
 }, sels);
 
+/* 패널 피커 길 — 패널을 열고 그 칸 native input 에 피커가 내는 이벤트를 쏜다(gradient + commit) · 다시 열어 시드 확인 */
+const pickGrad = (page, { blockId, show, field, css }) => page.evaluate(({ blockId, show, field, css }) => {
+  const b = document.getElementById(blockId);
+  window.selectBlock?.(blockId); window[show](b);
+  const inp = document.getElementById(field + '-color');
+  const modes = inp?.dataset.cpModes || null;
+  inp.dispatchEvent(new CustomEvent('goya-cp:gradient', { detail: { css, type: 'linear', angle: 90, stops: [{ color: '#ff0000', offset: 0, opacity: 1 }, { color: '#0000ff', offset: 1, opacity: 1 }] } }));
+  inp.dispatchEvent(new CustomEvent('goya-cp:gradient-commit', { detail: { css } }));
+  window[show](document.getElementById(blockId));
+  return { modes, seed: !!document.getElementById(field + '-color')?.dataset.cpGradient };
+}, { blockId, show, field, css });
+
 const exportedHtml = (page) => page.evaluate(async () => {
   let blob = null;
   const oc = URL.createObjectURL; URL.createObjectURL = (b) => { blob = b; return oc.call(URL, b); };
@@ -58,11 +70,14 @@ const exportedHtml = (page) => page.evaluate(async () => {
 
 test('G1 Annotation 라벨 배경 — 화면·PNG·HTML', async ({ page }) => {
   const errs = await scene(page);
-  const scr = await page.evaluate((GRAD) => {
+  const scr = {};
+  await page.evaluate((GRAD) => {
     const sec = document.querySelector('#canvas .section-block');
-    const b = window.makeAnnotationBlock({ points: [[40, 40], [200, 120]], text: '그라데이션라벨', labelBg: GRAD, labelFontSize: 28 }); b.id = 'anG'; sec.querySelector('.section-inner').appendChild(b);
-    return { bgi: getComputedStyle(b.querySelector('.annot-label')).backgroundImage, key: b.dataset.labelBg };
+    const b = window.makeAnnotationBlock({ points: [[40, 40], [200, 120]], text: '그라데이션라벨', labelFontSize: 28 }); b.id = 'anG'; sec.querySelector('.section-inner').appendChild(b);
   }, GRAD);
+  const pk = await pickGrad(page, { blockId: 'anG', show: 'showAnnotationProperties', field: 'annot-label-bg', css: GRAD });
+  expect(pk, '패널 피커 = 그라데이션 탭 · 다시 열면 시드').toEqual({ modes: 'solid,gradient', seed: true });
+  Object.assign(scr, await page.evaluate(() => { const b = document.getElementById('anG'); return { bgi: getComputedStyle(b.querySelector('.annot-label')).backgroundImage, key: b.dataset.labelBg }; }));
   expect(scr.bgi, '화면 = 라벨 background-image 그라데이션').toContain('linear-gradient');
   expect(scr.key, '저장 키 labelBg 글자 그대로').toBe(GRAD);
   const [px] = await pngColors(page, ['#anG .annot-label']);
@@ -106,16 +121,24 @@ test('G2 LabelGroup 태그 배경 — 패널 피커 그라데이션 · 화면·P
 
 test('G3 Chat 말풍선 — 꼬리 SVG 정의 · 몸에 이어짐(왼 꼬리 빨강 · 오른 꼬리 파랑) · id 겹침 0 · HTML', async ({ page }) => {
   const errs = await scene(page);
+  await page.evaluate((GRAD) => {
+    const mk = (id, viaPanel) => { window.addChatBlock(); const b = [...document.querySelectorAll('#canvas .chat-block')].pop(); b.id = id; if (!viaPanel) { b.dataset.bgLeft = GRAD; b.dataset.bgRight = GRAD; } window.renderChatBlock(b); return b; };
+    mk('chG1', true); mk('chG2');
+  }, GRAD);
+  for (const field of ['chb-bg-left', 'chb-bg-right']) {
+    const pk = await pickGrad(page, { blockId: 'chG1', show: 'showChatProperties', field, css: GRAD });
+    expect(pk, `${field} 패널 피커 = 그라데이션 탭 · 시드`).toEqual({ modes: 'solid,gradient', seed: true });
+  }
   const r = await page.evaluate((GRAD) => {
-    const mk = (id) => { window.addChatBlock(); const b = [...document.querySelectorAll('#canvas .chat-block')].pop(); b.id = id; b.dataset.bgLeft = GRAD; b.dataset.bgRight = GRAD; window.renderChatBlock(b); return b; };
-    const b1 = mk('chG1'); mk('chG2');
+    const b1 = document.getElementById('chG1');
     const tails = [...document.querySelectorAll('#canvas .chb-tail')];
     const ids = tails.map((t) => t.querySelector('linearGradient')?.id);
     const path = b1.querySelector('.chb-left .chb-tail path') || b1.querySelector('.chb-tail path');
-    return { n: tails.length, ids, uniq: new Set(ids).size, fill: getComputedStyle(path).fill, units: b1.querySelector('.chb-tail linearGradient')?.getAttribute('gradientUnits'),
+    return { keys: [b1.dataset.bgLeft, b1.dataset.bgRight], n: tails.length, ids, uniq: new Set(ids).size, fill: getComputedStyle(path).fill, units: b1.querySelector('.chb-tail linearGradient')?.getAttribute('gradientUnits'),
       hasL: !!b1.querySelector('.chb-left .chb-tail'), hasR: !!b1.querySelector('.chb-right .chb-tail') };
   }, GRAD);
   console.log('[G3 화면]', JSON.stringify(r));
+  expect(r.keys, '패널 길로 키에 그라데이션').toEqual([GRAD, GRAD]);
   expect(r.n, '[전제] 꼬리 여럿').toBeGreaterThan(2);
   expect(r.ids.every(Boolean), '꼬리마다 정의').toBe(true);
   expect(r.uniq, '★id 겹침 0(블럭 둘·말풍선 여럿)').toBe(r.n);
@@ -145,6 +168,9 @@ test('G4 Modal 배경 — 만들 때 그라데이션 · 꼬리 data:svg 정의 �
   }, GRAD);
   console.log('[G4 화면]', JSON.stringify({ key: r.key, bgi: r.bgi.slice(0, 60), svg: r.svg.slice(0, 300) }));
   expect(r.key, '★만들 때 검사가 그라데이션을 안 버린다').toBe(GRAD);
+  const G2C = 'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)';
+  const pk = await pickGrad(page, { blockId: 'mdG', show: 'showModalProperties', field: 'mdl-bg', css: G2C });
+  expect(pk, '모달 패널 피커 = 그라데이션 탭 · 시드').toEqual({ modes: 'solid,gradient', seed: true });
   expect(r.bgi).toContain('linear-gradient');
   expect(r.svg).toMatch(/<linearGradient id="mdl-tg" gradientUnits="userSpaceOnUse"/);
   expect(r.svg).toMatch(/fill="url\(#mdl-tg\)"/);
@@ -159,14 +185,19 @@ test('G4 Modal 배경 — 만들 때 그라데이션 · 꼬리 data:svg 정의 �
 
 test('G5 Laurel 잎 — leafColor 그라데이션 · 칸마다 고유 id · 다시 그려도 같은 바이트 · PNG·HTML', async ({ page }) => {
   const errs = await scene(page);
-  const r = await page.evaluate((GRAD) => {
+  await page.evaluate(() => {
     window.addLaurelBlock();
     const b = [...document.querySelectorAll('#canvas .laurel-block')].pop(); b.id = 'lrG';
-    const cells = JSON.parse(b.dataset.cells || '[]'); cells[0].leafColor = GRAD; b.dataset.cells = JSON.stringify(cells); window.renderLaurelBlock(b);
+  });
+  const pk = await pickGrad(page, { blockId: 'lrG', show: 'showLaurelProperties', field: 'lrl-all-leaf', css: GRAD });
+  expect(pk, '월계수 패널 일괄 잎 = 그라데이션 탭 · 시드').toEqual({ modes: 'solid,gradient', seed: true });
+  const r = await page.evaluate(() => {
+    const b = document.getElementById('lrG');
     const html1 = b.innerHTML; window.renderLaurelBlock(b);
     const paths = [...b.querySelectorAll('.laurel-leaf path')];   // 다시 그린 «뒤» 노드(앞 노드는 떨어져 computed 가 빈 글자)
-    return { fills: paths.map((p) => getComputedStyle(p).fill), ids: [...b.querySelectorAll('.laurel-leaf linearGradient')].map((g) => g.id), stable: html1 === b.innerHTML };
-  }, GRAD);
+    return { key: JSON.parse(b.dataset.cells)[0].leafColor, fills: paths.map((p) => getComputedStyle(p).fill), ids: [...b.querySelectorAll('.laurel-leaf linearGradient')].map((g) => g.id), stable: html1 === b.innerHTML };
+  });
+  expect(r.key, '패널 길로 leafColor 에 그라데이션').toBe(GRAD);
   console.log('[G5 화면]', JSON.stringify(r));
   expect(r.fills.length).toBe(2);
   expect(r.fills.every((f) => /^url\(/.test(f)), '잎 칠 = 정의').toBe(true);

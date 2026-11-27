@@ -6,7 +6,9 @@ import { positionHeadToolsHTML } from './_position-section.js';   // 표준 Posi
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
+import { fillSectionHTML, fillKindOfCss, setFillKindName } from './_fill-section.js';
+const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
+   // 표준 Fill 칠 줄(미카사 18판 220)
 import { buildTypographySectionHtml } from './_typo-section.js';   // ⛔글자 크기 칸을 «손으로» 만들지 마라 — 정본은 여기 하나다(tests/unit/typo-section-ssot.test.mjs T2)
 import { CHAT_NUM_BOUNDS } from '../blocks/chat-bounds.js';
 /* ★★별점 ★채운 색의 ★임자는 ★`shape-star.js` ★한 자리다(1010t2a — ★★값이 아니라 ★«자리»를 합쳤다).
@@ -201,10 +203,10 @@ export function showChatProperties(block) {
       /* 미카사 18판 220 — 몸 색(좌측 배경) = 표준 칠 줄(눈·−) · 눈 막힘 = 렌더러가 fillHidden 을 안 읽는다(새 키 0) · 나머지 셋 = 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label">좌측 배경</span>
-      ${fillSectionHTML({ prefix: 'chb-fill', removeWhy: '말풍선이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: bgLeft, alpha: bgLeftAlpha }) })}
+      ${fillSectionHTML({ prefix: 'chb-fill', kind: fillKindOfCss(_gradOf(bgLeft)), removeWhy: '말풍선이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: _gradOf(bgLeft) ? '#e5e5ea' : bgLeft, alpha: bgLeftAlpha, gradientCss: _gradOf(bgLeft) }) })}
       <div class="prop-row">
         <span class="prop-label">우측 배경</span>
-        ${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: bgRight, alpha: bgRightAlpha })}
+        ${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: _gradOf(bgRight) ? '#1888fe' : bgRight, alpha: bgRightAlpha, gradientCss: _gradOf(bgRight) })}
       </div>
       <div class="prop-row">
         <span class="prop-label">좌측 글자</span>
@@ -277,12 +279,16 @@ export function showChatProperties(block) {
   // ─── 색상 이벤트 ─────────────────────────────────────────────
   wireColorField('chb-bg-left', {
     initialAlpha: bgLeftAlpha,
-    onApply: (c) => { block.dataset.bgLeft = c; rerender(); },
+    gradientValue: _gradOf(bgLeft),   // grad 3/5 — 꼬리까지 그린다(chat-block syncChatTailGrads)
+    onApply: (c) => { block.dataset.bgLeft = c; rerender(); setFillKindName(document.getElementById('chb-bg-left-hex'), 'solid'); },
+    onGradient: (css, commit) => { block.dataset.bgLeft = css; rerender(); setFillKindName(document.getElementById('chb-bg-left-hex'), fillKindOfCss(css)); if (commit) window.pushHistory?.(); },
     onCommit: () => window.pushHistory?.(),
   });
   wireColorField('chb-bg-right', {
     initialAlpha: bgRightAlpha,
-    onApply: (c) => { block.dataset.bgRight = c; rerender(); },
+    gradientValue: _gradOf(bgRight),
+    onApply: (c) => { block.dataset.bgRight = c; rerender(); setFillKindName(document.getElementById('chb-bg-right-hex'), 'solid'); },
+    onGradient: (css, commit) => { block.dataset.bgRight = css; rerender(); setFillKindName(document.getElementById('chb-bg-right-hex'), fillKindOfCss(css)); if (commit) window.pushHistory?.(); },
     onCommit: () => window.pushHistory?.(),
   });
   wireColorField('chb-color-left', {
