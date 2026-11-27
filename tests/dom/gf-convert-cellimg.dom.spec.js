@@ -6,6 +6,7 @@
  *   I3 저장 다시 열기(innerHTML 다시 · rebindAll) — 칸 프레임 값·PNG 무변 · 되돌리면 옛 모델 칸 꾸밈 같음
  *   I4 goya-asset:// 원본 — 바꿈·다시 열기·되돌림 뒤 글자 그대로(손실 0)
  *   I5 [거절 남김] 고정 높이 행 칸 배경 그림 · 합친 칸 아래 숨은 칸 배경 그림 — 거절 · DOM 무변
+ *   I6 바꾼 뒤 사람이 칸 프레임 그림을 바꾸면(패널 길 = dataset.bgImg + applyFrameBgImageInline · 맞춤만 바꿈) — 되돌림 거절 «꾸밈을 바꾼 칸»(조용히 옛 그림으로 안 돌아감 · 대성 261127)
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/gf-convert-cellimg.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -101,6 +102,23 @@ for (const [name, opt, want] of [['고정 높이 행', { rows: [{ height: 160 }]
     const r = await page.evaluate(() => { const b = document.getElementById('gX'), html = b.outerHTML, x = window.gfConvertGridToFrame(b); return { ok: x.ok, why: (x.why || []).join(' | '), same: b.isConnected && b.outerHTML === html }; });
     expect([r.ok, r.same]).toEqual([false, true]);
     expect(r.why).toContain(want);
+    expect(errs).toEqual([]);
+  });
+}
+
+for (const [name, edit] of [
+  ['그림 바꿈', (fc, other) => { fc.dataset.bgImg = other; window.applyFrameBgImageInline(fc); }],
+  ['맞춤만 contain → cover', (fc) => { fc.dataset.bgSize = 'cover'; window.applyFrameBgImageInline(fc); }],
+]) {
+  test(`I6 바꾼 뒤 칸 프레임 ${name} — 되돌림 거절 «꾸밈을 바꾼 칸»`, async ({ page }) => {
+    const errs = await scene(page, { bgImg: 'GEN', bgFit: 'contain', bgPos: 'right bottom' });
+    expect(await convert(page)).toBe('ok');
+    const r = await page.evaluate((src) => { const h = document.getElementById('gX'); const fc = [...h.children].find((e) => e.dataset.gr === '0' && e.dataset.gc === '0');
+      const cv = document.createElement('canvas'); cv.width = 20; cv.height = 20; cv.getContext('2d').fillRect(0, 0, 20, 20);
+      (new Function('fc', 'other', `(${src})(fc, other)`))(fc, cv.toDataURL('image/png'));
+      const html = h.outerHTML, b = window.gfConvertFrameToGrid(h); return { ok: b.ok, why: (b.why || []).join(' | '), same: h.isConnected && h.outerHTML === html }; }, edit.toString());
+    expect([r.ok, r.same]).toEqual([false, true]);
+    expect(r.why).toContain('꾸밈을 바꾼 칸');
     expect(errs).toEqual([]);
   });
 }
