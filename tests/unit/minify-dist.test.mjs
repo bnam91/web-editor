@@ -91,6 +91,8 @@ function fakeApp() {
   fs.mkdirSync(path.join(dir, 'tests'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'main.js'), CLASSIC);
   fs.writeFileSync(path.join(dir, 'js/a.js'), ESM);
+  fs.mkdirSync(path.join(dir, 'js/io'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'js/io/c.js'), ESM);   // 두 단 깊이 — verifyAsar 가 윈도우(path.sep '\\')에서도 꺼내나(35 독립 리뷰 ①)
   fs.writeFileSync(path.join(dir, 'tests/t.js'), '// 검사 파일\n');
   return dir;
 }
@@ -116,16 +118,16 @@ test('M6 asar 검증 — 스테이징 asar 통과 · 원본 asar «다름» · �
   MD.stage(dir, ['**/*', '!tests']);
   const pack = async (name, fill) => {
     const src = path.join(dir, `_pack-${name}`);
-    fs.mkdirSync(path.join(src, 'js'), { recursive: true });
+    fs.mkdirSync(path.join(src, 'js/io'), { recursive: true });
     fill(src);
     const out = path.join(dir, `${name}.asar`);
     await asar.createPackage(src, out);
     return out;
   };
-  const copyStaged = (src) => { for (const f of ['main.js', 'js/a.js']) fs.copyFileSync(path.join(dir, MD.STAGE, f), path.join(src, f)); };
+  const copyStaged = (src) => { for (const f of ['main.js', 'js/a.js', 'js/io/c.js']) fs.copyFileSync(path.join(dir, MD.STAGE, f), path.join(src, f)); };
   const good = await pack('good', copyStaged);
   assert.deepEqual(MD.verifyAsar(good, dir), []);
-  const raw = await pack('raw', (src) => { for (const f of ['main.js', 'js/a.js']) fs.copyFileSync(path.join(dir, f), path.join(src, f)); });
+  const raw = await pack('raw', (src) => { for (const f of ['main.js', 'js/a.js', 'js/io/c.js']) fs.copyFileSync(path.join(dir, f), path.join(src, f)); });
   assert.ok(MD.verifyAsar(raw, dir).some((p) => p.startsWith('스테이징 사본과 다름')), '원본이 실리면 잡아야 함');
   const stripped = await pack('stripped', (src) => {
     copyStaged(src);
@@ -139,6 +141,14 @@ test('M6 asar 검증 — 스테이징 asar 통과 · 원본 asar «다름» · �
   fs.mkdirSync(path.join(dir, 'good.asar.unpacked/node_modules/node-pty'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'good.asar.unpacked/node_modules/node-pty/x.js.map'), '{}');
   assert.ok(MD.verifyAsar(good, dir).includes('.map 실림(unpacked): node_modules/node-pty/x.js.map'), 'unpacked .map');
+});
+
+test('M9 고르기 — electron-builder 기본 제외(._* · .yarn — electron-builder.{yaml…ts}·.editorconfig 는 JS 가 아니라 목록 밖)와 출력 폴더(directories.output)를 따른다', () => {
+  const dir = fakeApp();
+  for (const [f, body] of [['js/._a.js', 'x'], ['.yarn/r.js', 'x'], ['out/mac/x.js', 'x'], ['dist/y.js', 'x']]) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), body); }
+  const got = MD.listAppJs(dir, ['**/*', '!tests'], 'out');
+  assert.deepEqual(got, ['js/a.js', 'js/io/c.js', 'main.js'], `고른 것 ${got}`);
+  assert.ok(MD.listAppJs(dir, ['**/*', '!tests']).includes('out/mac/x.js'), '[지킴] 출력 폴더를 안 주면(기본 dist) out/ 은 앱 파일');
 });
 
 test('M7 소스 글자를 실행하는 런타임 — minify 한 report-buffer.js 도 scrubPaths 가 돈다', NEED, () => {

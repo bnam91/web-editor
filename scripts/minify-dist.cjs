@@ -44,16 +44,20 @@ function mainPatterns(files) {
 }
 
 /** 앱 본 묶음과 같은 판정 —build.files 패턴 + electron-builder 기본 제외(getMainFileMatchers 와 같은 두 줄) + 출력·빌드자원·스테이징. */
-function _filter(appDir, patterns) {
+function _filter(appDir, patterns, outDir = 'dist') {
   const { FileMatcher, excludedExts, excludedNames } = require('app-builder-lib/out/fileMatcher');
   const m = new FileMatcher(appDir, '.', (p) => p, mainPatterns(patterns));
-  for (const p of ['!dist', '!build', `!${STAGE}`, `!**/*.{${excludedExts},pdb}`, `!**/{${excludedNames}}`]) m.addPattern(p);
+  /* 출력 폴더 = build.directories.output(기본 dist) — 프로젝트 밖·위(..)면 셀 것 없음 · app-builder-lib fileMatcher.js:144-147 과 같은 판정 */
+  const rel = path.relative(appDir, path.resolve(appDir, outDir)).split(path.sep).join('/');
+  const outs = new Set(['dist']); if (rel && !rel.startsWith('.')) outs.add(rel);
+  /* electron-builder 기본 제외(fileMatcher.js:157-168) 를 다 따른다 — 덜 빼면 «더 많이» 골라 afterPack 이 못 잡는다(35 독립 리뷰 ② 261127) */
+  for (const p of [...[...outs].map((o) => `!${o}{,/**/*}`), '!build', `!${STAGE}`, `!**/*.{${excludedExts},pdb}`, '!**/._*', '!**/electron-builder.{yaml,yml,json,json5,toml,ts}', `!**/{${excludedNames}}`, '!.yarn{,/**/*}', '!.editorconfig', '!.yarnrc.yml']) m.addPattern(p);
   return m.createFilter();
 }
 
 /** 앱이 실을 JS 의 appDir 상대 경로('/' 구분) — node_modules 는 따로 모아 싣고(의존성) 이번 범위 밖. */
-function listAppJs(appDir, patterns) {
-  const keep = _filter(appDir, patterns);
+function listAppJs(appDir, patterns, outDir) {
+  const keep = _filter(appDir, patterns, outDir);
   const out = [];
   (function walk(dir) {
     for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -69,10 +73,10 @@ function listAppJs(appDir, patterns) {
 }
 
 /** 스테이징 — 매번 비우고 새로 쓴다(지난 빌드 찌꺼기가 실리지 않게). 돌려줌 = 상대 경로 목록. */
-function stage(appDir, patterns) {
+function stage(appDir, patterns, outDir) {
   const dir = path.join(appDir, STAGE);
   fs.rmSync(dir, { recursive: true, force: true });
-  const files = listAppJs(appDir, patterns);
+  const files = listAppJs(appDir, patterns, outDir);
   let before = 0, after = 0;
   for (const rel of files) {
     const src = fs.readFileSync(path.join(appDir, rel), 'utf8');
@@ -99,7 +103,7 @@ function verifyAsar(asarPath, appDir) {
   for (const rel of listStaged(`${asarPath}.unpacked`)) if (/\.map$/i.test(rel)) problems.push(`.map 실림(unpacked): ${rel}`);
   for (const rel of packed) {
     if (!staged.has(rel)) { problems.push(`minify 안 된 채 실림: ${rel}`); continue; }
-    const got = asar.extractFile(asarPath, rel).toString('utf8');
+    const got = asar.extractFile(asarPath, rel.split('/').join(path.sep)).toString('utf8');   // @electron/asar 는 path.sep 로 쪼갠다(filesystem.js:60) — '/' 그대로면 윈도우에서 두 단 깊이부터 not found(35 독립 리뷰 ① 261127)
     if (got !== fs.readFileSync(path.join(stageDir, rel), 'utf8')) problems.push(`스테이징 사본과 다름(원본이 이김?): ${rel}`);
     const n = _notice(fs.readFileSync(path.join(appDir, rel), 'utf8'));
     if (n && !got.startsWith(n)) problems.push(`/*! 고지 사라짐: ${rel}`);
@@ -124,7 +128,7 @@ function listStaged(stageDir) {
 
 async function beforePack(context) {
   const appDir = path.resolve(context.packager.info.appDir);   // electron-builder 가 './' 로 준다(실측) — 상대면 매처가 전부 거른다
-  const r = stage(appDir, context.packager.config.files);
+  const r = stage(appDir, context.packager.config.files, context.packager.config.directories?.output);
   console.log(`  • minify-dist  JS ${r.files.length}개  ${r.before} → ${r.after} 바이트 (${((100 * r.after) / r.before).toFixed(1)}%)`);
 }
 
