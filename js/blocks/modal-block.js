@@ -15,6 +15,8 @@ import { sanitizeIconMarkup } from '../util/sanitize-svg.js';
    ★읽는 자만 빌린다(frameBgSize/frameBgPos/FRAME_BG_SIZE_DEFAULT) — 그리는 자는 이 파일(cssText)이다. */
 import { frameBgSize, frameBgPos, FRAME_BG_SIZE_DEFAULT } from '../frame-bg.js';
 import { needsBgLayer, ensureBgLayer, removeBgLayer } from '../bg-layer.js';
+import { cssFillToSvg } from '../util/css-grad-svg.js';
+import { parseGradientStrict } from '../props/gradient-model.js';   // 지디 리뷰 ② — bg 그라데이션 = 피커 문법 허용 목록   // grad 4/5 — 꼬리 data:svg 그라데이션(Chat·Laurel 과 한 길)
 
 // ★텍스트 요소 클래스가 `tb-mdl-*` 인 이유 = «내보내기 보험».
 //   export-figma-json 의 generic 폴백이 [class^="tb-"] 만 텍스트로 수집한다.
@@ -230,8 +232,17 @@ function _decoHtml(block, bg) {
       /* ★svg 를 «img 의 data URL»로 싣는다 — 인라인 <svg> 는 html2canvas(PNG 폴백 · 썸네일)가 이 자리에서 안 그렸다
          (2026-10-13 실측: 인라인 svg 변형 다섯 전부 빠짐 · img(data:svg) 는 그려짐. reports/S5-buzz/gen-1-h2c.png).
          색(fill)과 좌우 뒤집기는 svg 글자 안에 굳힌다 — 재렌더마다 dataset 에서 다시 짓는다. */
+      /* grad 4/5 — 그라데이션 배경이면 꼬리도 «상자 박스 위 같은 선»(userSpaceOnUse · px → viewBox 는 gradientTransform 의 scale).
+         꼬리 자리 = 아래 img 의 left/right·top 과 같은 수 · data: 그림은 제 문서라 id 고정이어도 안 겹친다.
+         잴 수 없으면(배치 전) 꼬리 자신 박스. 단색 = 옛 바이트. shortcut: 재렌더 없이 상자 높이만 바뀌면 선이 낡는다, 그 길이 보이면 거기서 다시 그린다. */
+      const _bw = block.clientWidth || 0, _bh = block.clientHeight || 0;
+      const _tf = (_bw && _bh)
+        ? cssFillToSvg(bg, 'mdl-tg', { box: { x: -(tail === 'left' ? 52 : _bw - 52 - 40), y: -(_bh - 13), w: _bw, h: _bh },
+                                       transform: `${tail === 'left' ? 'translate(19 0) scale(-1 1) ' : ''}scale(${19 / 40} ${16 / 34})` })
+        : cssFillToSvg(bg, 'mdl-tg');
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 16" width="40" height="34" preserveAspectRatio="none">`
-                + `<path d="${d}" fill="${_esc(bg)}"${tail === 'left' ? ' transform="translate(19 0) scale(-1 1)"' : ''}/></svg>`;
+                + (_tf.def ? `<defs>${_tf.def}</defs>` : '')
+                + `<path d="${d}" fill="${_esc(_tf.fill)}"${tail === 'left' ? ' transform="translate(19 0) scale(-1 1)"' : ''}/></svg>`;
       out += `<span class="mdl-deco-tailwrap" aria-hidden="true" style="position:absolute;left:0;right:0;top:100%;height:200px;overflow:hidden;pointer-events:none;">`
            + `<img class="mdl-deco-tail" data-side="${tail}" alt="" draggable="false" width="40" height="34" src="data:image/svg+xml,${encodeURIComponent(svg)}"`
            + ` style="position:absolute;top:-13px;${tail === 'left' ? 'left' : 'right'}:52px;display:block;max-width:none;${sh ? `filter:drop-shadow(${sh});` : ''}">`
@@ -518,6 +529,10 @@ const MODAL_PH = {
    ⛔여는/닫는 괄호와 허용 글자를 좁게 유지한다 — cssText 에 그대로 들어가는 값이라
      세미콜론·중괄호가 새면 선언을 깨고 그 뒤를 밀어낸다. */
 const _MDL_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|transparent)$|^(rgb|rgba|hsl|hsla)\(\s*[\d.,\s%/]+\)$|^var\(\s*--[\w-]+\s*(?:,\s*[^;{}()]*)?\)$/;
+/* grad 4/5 — 배경(bg)만 선형·원형 그라데이션도 받는다(테두리·글자·아이콘 색은 위 단색 검사 그대로).
+   ⛔cssText 에 그대로 들어간다 ⇒ 막는 글자 목록이 아니라 허용 목록: parseGradientStrict(각도 deg · circle · 스탑 = #rrggbb|rgb/rgba 숫자 · %).
+   따옴표·; { } url( 는 그 문법에 없어 거절(지디 리뷰 ② — 옛 정규식은 따옴표를 통과시켜 뒤 선언을 먹었다). conic 은 꼬리 SVG 가 못 그려 거절(옛 그대로). */
+const _mdlBgOk = (s) => _MDL_COLOR_RE.test(s) || (/^(linear|radial)-gradient\(/.test(s) && !!parseGradientStrict(s));
 const _esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -979,7 +994,7 @@ function makeModalBlock(opts = {}) {
   block.dataset.variant = variant;
   // ⚠️의도한 변경: opts.bg 가 «주어졌지만 형식이 틀린» 경우, 전에는 #f6f7f9 로 굳었다.
   //   이제는 그 변형의 유효 기본값으로 간다(dashed 면 transparent). 「잘못된 입력은 유효 기본값으로」.
-  block.dataset.bg = (typeof opts.bg === 'string' && _MDL_COLOR_RE.test(opts.bg.trim())) ? opts.bg.trim() : _effDefault(variant, 'bg');
+  block.dataset.bg = (typeof opts.bg === 'string' && _mdlBgOk(opts.bg.trim())) ? opts.bg.trim() : _effDefault(variant, 'bg');
   block.dataset.radius = String(Number.isFinite(Number(opts.radius)) ? Number(opts.radius) : MODAL_DEFAULTS.radius);
   block.dataset.padX = String(Number.isFinite(Number(opts.padX)) ? Number(opts.padX) : MODAL_DEFAULTS.padX);
   block.dataset.padY = String(Number.isFinite(Number(opts.padY)) ? Number(opts.padY) : MODAL_DEFAULTS.padY);
