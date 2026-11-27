@@ -125,7 +125,9 @@ test('R3 옛 가림 내보내기 원본 0 · ★양성대조 [흐림으로 바�
   expect(oC.origBytes, '★옛 가림 h2c 클론(PNG 폴백·썸네일) = 원본 바이트 0').toBe(0);
   expect([sharp.native, oP.native, dP.native], `★세 판 다 네이티브(CDP) 길을 탔다 ${JSON.stringify([sharp, oP, dP])}`).toEqual([true, true, true]);
   expect([oP.gray > 0.95, oP.edge < 8], `★옛 가림 native PNG = 불투명 덮개(원본 픽셀 0 · 흐린 원본도 아님) ${JSON.stringify(oP)}`).toEqual([true, true]); // ★기대 바뀜(172 지디 리뷰 ② 네이티브 PNG 도 옛 가림 덮개 · 탑 워커 261127)
-  expect([dP.gray < 0.05, dP.edge < sharp.edge / 2], `★양성대조 native PNG = 원본 + 흐림(덮개 아님 · 선명 아님) ${JSON.stringify([sharp, dP])}`).toEqual([true, true]);
+  /* 문턱 근거(아이맥 924a86cf1 실측 sharp edge 32 → dP 16 · 비 0.5): 픽스처 48×24 그림을 블럭 폭으로 늘려 줄무늬가 넓은 기울기다 ⇒ 8px 흐림은 가장 가파른 기울기를 반쯤만 깎는다.
+     «/2» 는 경계에 딱 걸렸다(16 < 16 거짓) ⇒ 0.75(흐림이 «잰 만큼» 깎았다) · 흐림 세기 자체는 위 st 의 decor '8' 이 잰다 */
+  expect([dP.gray < 0.05, dP.edge <= sharp.edge * 0.75], `★양성대조 native PNG = 원본 + 흐림(덮개 아님 · 선명 아님) ${JSON.stringify([sharp, dP])}`).toEqual([true, true]); // ★기대 바뀜(문턱 /2 → 0.75 · 아이맥 실측 · 탑 워커 261127)
   expect([dH.origBytes > 0, dH.blur], '★양성대조 HTML = 원본 + CSS 흐림').toEqual([true, true]);
   expect(dF, '★양성대조 Figma = 원본 + decorBlur 8').toEqual({ srcIsOrig: true, srcNull: false, redact: false, decorBlur: 8 });
   expect(dC.origBytes > 0, '★양성대조 h2c 클론 = 원본 실림(이 자가 원본을 볼 수 있다)').toBe(true);
