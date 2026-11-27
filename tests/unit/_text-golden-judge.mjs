@@ -46,7 +46,7 @@ function load(files, { mutate } = {}) {
   return ctx.__T.buildTextPropsHtml;
 }
 const SHARED = ['js/props/text-type-class.js', 'js/effects-registry.js'];
-const NOW = ['js/props/prop-text-utils.js', 'js/props/_helpers.js', 'js/props/_section-spec.js', 'js/props/_panel-frame.js', 'js/props/_fill-section.js', 'js/props/_typo-section.js', 'js/props/_stroke-section.js', 'js/props/_appearance-section.js', 'js/props/_layout-section.js', 'js/props/_position-section.js', 'js/props/_effects-section.js', ...SHARED, 'js/props/prop-text-template.js'];   // 표준 Stroke(태양 261123~) — 텍스트 Stroke 절 = 부품 strokeSectionHTML(탑 261124 P2 실측 «not defined»)
+const NOW = ['js/props/prop-text-utils.js', 'js/props/_helpers.js', 'js/props/_section-spec.js', 'js/props/_panel-frame.js', 'js/props/_fill-section.js', 'js/props/_typo-section.js', 'js/props/_stroke-section.js', 'js/props/_appearance-section.js', 'js/props/_layout-section.js', 'js/overlay-float.js', 'js/props/_position-section.js', 'js/props/_effects-section.js', ...SHARED, 'js/props/prop-text-template.js'];   // 표준 Stroke(태양 261123~) — 텍스트 Stroke 절 = 부품 strokeSectionHTML(탑 261124 P2 실측 «not defined»)
 const OLD = ['js/props/prop-text-utils.js', 'js/props/_helpers.js', 'js/props/_typo-section.js', ...SHARED, 'js/props/prop-text-template.js'];
 const OLD_FROM_BASE = new Set(['js/props/prop-text-utils.js', 'js/props/_helpers.js', 'js/props/_typo-section.js', 'js/props/prop-text-template.js']);
 const nowFiles = () => NOW.map((r) => [r, readNow(r)]);
@@ -279,7 +279,7 @@ function fillStdAllow(n) {
 const ctlStr = (k) => RENAME.reduce((x, [a, b]) => x.replace(a, b), tagNorm(k.raw));
 const rangeOf = (k) => `${k.attrs.min}|${k.attrs.max}`;
 function layAppStdAllow(o, n) {
-  const out = { cLost: [], cAdd: [], lLost: [], iLost: [], iAdd: [] };
+  const out = { cLost: [], cAdd: [], lLost: [], lAdd: [], iLost: [], iAdd: [] };
   const inputs = (root, type) => all(root).filter((k) => k.tag === 'input' && k.attrs.type === type && k.attrs.id);
   const nNum = new Map(inputs(n, 'number').map((k) => [k.attrs.id, k])), oNum = new Map(inputs(o, 'number').map((k) => [k.attrs.id, k]));
   const nIds = new Set(ids(n));
@@ -307,10 +307,13 @@ function layAppStdAllow(o, n) {
   /* ③c 표준 Position 머리 슬라이드 모드(ui-pos-slide · 부품 _position-section · 시트 222 · 탑 워커 pos 261125) — Position 절 «머리» 안에서만 */
   for (const sec of all(n).filter((k) => has(k, 'prop-section') && k.attrs['data-sec'] === 'position')) {
     for (const head of els(sec).filter((k) => has(k, 'prop-sec-head'))) for (const b of all(head).filter((k) => k.tag === 'button' && has(k, 'ui-pos-slide') && k.attrs['data-part'] === 'end-slot')) { out.cAdd.push(ctlStr(b)); out.iAdd.push(b.attrs.id); }
+    /* ③d 0.9.14 B11 — 텍스트 X/Y = 부품 몸(overlay-float floatPositionRowHTML): 그 줄 머리 라벨 «X / Y» 생김 허용 — Position 절 몸 안 · 바로 뒤 형제가 txt X 칸 든 줄일 때만 */
+    for (const body of els(sec).filter((k) => !has(k, 'prop-sec-head'))) { const kids = els(body);
+      kids.forEach((k, i) => { if (has(k, 'prop-field-label') && text(k).trim() === 'X / Y' && kids[i + 1] && all(kids[i + 1]).some((x) => x.attrs.id === 'txt-x-number')) out.lAdd.push('X / Y'); }); }
   }
   return out;
 }
-function withLayAppStd(sx, lx) { return { ...sx, cLost: sx.cLost.concat(lx.cLost), cAdd: sx.cAdd.concat(lx.cAdd), lLost: sx.lLost.concat(lx.lLost), iLost: sx.iLost.concat(lx.iLost), iAdd: sx.iAdd.concat(lx.iAdd) }; }
+function withLayAppStd(sx, lx) { return { ...sx, cLost: sx.cLost.concat(lx.cLost), cAdd: sx.cAdd.concat(lx.cAdd), lLost: sx.lLost.concat(lx.lLost), lAdd: (sx.lAdd || []).concat(lx.lAdd), iLost: sx.iLost.concat(lx.iLost), iAdd: sx.iAdd.concat(lx.iAdd) }; }
 
 function judge(name, st, oldHtml, newHtml) {
   const bad = [];
@@ -362,7 +365,7 @@ function runAll(buildNew) {
 }
 
 /* ① 내장 양성대조 — 새 템플릿의 id 하나를 바꾸면 판정이 실패해야 한다 */
-const blind = runAll(load(nowFiles(), { mutate: (s) => s.replace('id="txt-x-number"', 'id="txt-x-numbr"') }));
+const blind = runAll(load(nowFiles(), { mutate: (s) => s.replaceAll('-x-number"', '-x-numbr"') }));   // 0.9.14 B11: txt X 칸 id 는 이제 부품(overlay-float \${prefix}-x-number)이 그린다 — 떠 있음·흐름 두 갈래 다
 if (!blind.some((f) => f.includes('txt-x-numbr'))) { console.error('★양성대조 실패 — id 를 바꿔도 판정이 못 잡는다(자가 눈멀었다)'); process.exit(1); }
 console.log(`양성대조 OK — 바꾼 id 를 잡았다 (${blind.length}건)`);
 /* ★온/오프 → 체크 부품 이관(현빈 261123 «온/오프 = 체크» · 태양 §2c · 탑 tp/0913-check → dev) — 옛 맨 체크박스(+ 옆 .prop-label)가
