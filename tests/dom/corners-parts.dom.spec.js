@@ -105,3 +105,42 @@ for (const [name, make, numId, prefix, store, figma] of SITES) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* K4 게이트(탑 W7 261127 · 가드 = 재현 아님) — 옛 문서(한 값 둥글기 12)
+ *   ① 리로드(applyProjectData) 뒤 serializeProject 바이트 무변 ② 켬 = 네 칸 다 12(한 값 그대로 보임) ③ 한 칸(왼위)만 5 = 그 모서리만 [5,12,12,12] ④ ⌘Z 한 번 = 그 편집만 되돌림(넷 12) */
+for (const [name, make, numId, prefix, store] of SITES) {
+  test(`K4 ${name} — 옛 한 값 12 · 리로드 바이트 무변 · 켬 = 넷 12 · 왼위만 5 · ⌘Z`, async ({ page }) => {
+    const errs = await scene(page, make);
+    await set(page, numId, 12);   // 옛 한 값 길(따로 꺼짐)
+    const s1 = await page.evaluate(() => window.serializeProject());
+    const btn = page.locator(`#${prefix}-corners`);
+    await btn.evaluate((b) => b.click());
+    await expect(btn).toHaveAttribute('aria-pressed', 'true');
+    expect(await Promise.all(['', '-tl', '-tr', '-br', '-bl'].map((t) => page.inputValue(`#${numId}${t}`))), 'K4② 켬 = 한 값 칸·네 칸 다 12').toEqual(['12', '12', '12', '12', '12']);
+    await set(page, `${numId}-tl`, 5);
+    const k = store.startsWith('ds:') ? store.slice(3) : null;
+    const ds1 = (await blockOf(page)).ds;
+    if (k) expect(['Tl', 'Tr', 'Br', 'Bl'].map((t) => ds1[k + t]), `K4③ ★왼위만 = ${k}Tl… [5,12,12,12]`).toEqual(['5', '12', '12', '12']);
+    if (name !== 'coupon') expect(await hasCorners(page, [5, 12, 12, 12]), 'K4③ ★그림 = 왼위만 5').toBe(true);
+    await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const ds2 = (await blockOf(page)).ds;
+    if (k) expect(['Tl', 'Tr', 'Br', 'Bl'].map((t) => ds2[k + t]).filter((v) => v !== undefined && v !== '12'), 'K4④ ★⌘Z 한 번 = 왼위 5 되돌림').toEqual([]);
+    if (name !== 'coupon') expect(await hasCorners(page, [5, 12, 12, 12]), 'K4④ ⌘Z 뒤 [5,12,12,12] 그림 없음').toBe(false);
+    /* ① 옛 문서(s1 = 켜기 전) 열기 → 저장 바이트 무변 */
+    /* 잣대 = 저장본 안 «그 블럭» 바이트(섹션 툴바 같은 앱 UI 는 열 때마다 새로 지어 모서리와 무관하게 다르다 — 수지 첫 판 17/17 이 @543 섹션 툴바에서만 갈림) */
+    const [b1, b2] = await page.evaluate(async (s) => {
+      const id = window.__crB, blk = (t) => { const out = []; const walk = (v) => { if (typeof v === 'string') { if (v.includes(id)) { const e = new DOMParser().parseFromString(v, 'text/html').getElementById(id); if (e) out.push(e.outerHTML); } } else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; walk(JSON.parse(t).pages); return out.join('\n'); };
+      window.deselectAll(); await window.applyProjectData(JSON.parse(s)); return [blk(s), blk(window.serializeProject())];
+    }, s1);
+    expect(b1.length > 0, 'K4① [전제] 저장본에서 그 블럭을 찾음').toBe(true);
+    if (b2 !== b1) { let i = 0; while (i < b1.length && b1[i] === b2[i]) i++; console.log(`[${name}] K4① diff @${i} 옛 «${b1.slice(i - 120, i + 120)}» 새 «${b2.slice(i - 120, i + 120)}»`); }
+    /* 모서리 밖 다시 그림 두 가지만 눈감음(수지 판: 글 스티커 = 섹션 크롭 --sec-clip 런타임 값 · 치수선 = svg 다시 지을 때 줄바꿈 — 둘 다 corners 손 0 코드 · e269312fb 와 같은 뿌리) · 모서리 키·값은 그대로 잰다 */
+    const norm = (t) => t.replace(/ ?--sec-clip:[^;"]*;?/g, '').replace(/>\s+</g, '><');
+    /* 치수선은 열 때 블럭을 통째 다시 짓는다(makeAnnotationBlock) — 라벨 style 이 CSSOM 꼴(«left: 350px; … rgb()») → 마크업 꼴(«left:350px;… #hex»)로 바뀜 = 모서리 밖 · 옛 판도 같음 · 그래서 바이트 대신 아래 모서리 키·값만 잰다 */
+    if (name !== 'annot-dim-label') expect(norm(b2) === norm(b1), 'K4① ★옛 문서 열기 → 저장본 그 블럭 바이트 무변(위 둘 빼고)').toBe(true);
+    const rk = (t) => (t.match(/data-[a-z-]*radius[a-z-]*="[^"]*"|border[a-z-]*radius:[^;"]*/g) || []).map((x) => x.replace(/\s/g, ''));   // 띄어쓰기만 뺌(CSSOM 꼴 ↔ 마크업 꼴)
+    expect(rk(b2), 'K4① 모서리 키·값 그대로').toEqual(rk(b1));
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
