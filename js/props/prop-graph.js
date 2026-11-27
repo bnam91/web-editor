@@ -168,14 +168,16 @@ const _pieDropOf = (ds) => (ds.dropShadow === 'soft' || ds.dropShadow === 'stron
    색상은 colorFieldHTML/wireColorField(알파 내장 — 새 「불투명도」 글자 0) 로 배선한다 — 키가 없을 때 보일 기본값은 지금 켠 세기의 틴트
    (soft 0.25 · strong 0.55 · css/editor-graph.css:310-311 과 같은 수)라 오버레이를 처음 켜도 그림이 안 튄다. */
 const PIE_SH_PRESET_ALPHA = { soft: 0.25, strong: 0.55 };
+const _pieShR = () => window.__grbPieShRange || FX_SHADOW_RANGES;   // r20 넓힘 — 원형 칸·클램프 범위 = 렌더(drag-utils.js _PIE_SH_RANGE)와 같은 사본 · 없으면 공용 범위
 const _pieShOf = (ds) => {
   const preset = _pieDropOf(ds);
   const a0 = PIE_SH_PRESET_ALPHA[preset] ?? 0.25;
   const curColor = ds.pieShadowColor || `rgba(0,0,0,${a0})`;
+  const P = window.__grbPieShPreset?.[preset] || FX_SHADOW_DEFAULTS;   // r20(미카사 20판 B) — 키 없는 칸 = 화면에 «보이는» 프리셋 수(drag-utils.js _PIE_SH_PRESET = editor-graph.css:328-329) · 옛 = 2·2·4(안 보이는 수)
   return {
-    x: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.x[1], Math.max(FX_SHADOW_RANGES.x[0], n)) : FX_SHADOW_DEFAULTS.x)(parseInt(ds.pieShadowX)),
-    y: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.y[1], Math.max(FX_SHADOW_RANGES.y[0], n)) : FX_SHADOW_DEFAULTS.y)(parseInt(ds.pieShadowY)),
-    blur: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.blur[1], Math.max(FX_SHADOW_RANGES.blur[0], n)) : FX_SHADOW_DEFAULTS.blur)(parseInt(ds.pieShadowBlur)),
+    x: (n => Number.isFinite(n) ? Math.min(_pieShR().x[1], Math.max(_pieShR().x[0], n)) : P.x)(parseInt(ds.pieShadowX)),
+    y: (n => Number.isFinite(n) ? Math.min(_pieShR().y[1], Math.max(_pieShR().y[0], n)) : P.y)(parseInt(ds.pieShadowY)),
+    blur: (n => Number.isFinite(n) ? Math.min(_pieShR().blur[1], Math.max(_pieShR().blur[0], n)) : P.blur)(parseInt(ds.pieShadowBlur)),
     color: swatchHex(curColor, FX_SHADOW_DEFAULTS.color),
     alpha: ds.pieShadowColor ? parseAlphaFromColor(curColor) : Math.round(a0 * 100),
   };
@@ -190,9 +192,9 @@ function pieShadowSectionHTML(ds) {
           ${PIE_DROP_OPTS.map(([v, label]) => `<button class="prop-align-btn${cur === v ? ' active' : ''}" data-val="${v}">${label}</button>`).join('\n          ')}
         </div>
       </div>${cur !== 'none' ? `
-      ${_numSlot({ id: 'grb-pie-sh-x-number', label: 'X', min: FX_SHADOW_RANGES.x[0], max: FX_SHADOW_RANGES.x[1], value: sh.x })}
-      ${_numSlot({ id: 'grb-pie-sh-y-number', label: 'Y', min: FX_SHADOW_RANGES.y[0], max: FX_SHADOW_RANGES.y[1], value: sh.y })}
-      ${_numSlot({ id: 'grb-pie-sh-blur-number', label: 'Blur', min: FX_SHADOW_RANGES.blur[0], max: FX_SHADOW_RANGES.blur[1], value: sh.blur })}
+      ${_numSlot({ id: 'grb-pie-sh-x-number', label: 'X', min: _pieShR().x[0], max: _pieShR().x[1], value: sh.x })}
+      ${_numSlot({ id: 'grb-pie-sh-y-number', label: 'Y', min: _pieShR().y[0], max: _pieShR().y[1], value: sh.y })}
+      ${_numSlot({ id: 'grb-pie-sh-blur-number', label: 'Blur', min: _pieShR().blur[0], max: _pieShR().blur[1], value: sh.blur })}
       <div class="prop-row">
         <span class="prop-label">색상</span>
         ${colorFieldHTML({ idPrefix: 'grb-pie-sh', hex: sh.color, alpha: sh.alpha })}
@@ -1038,9 +1040,9 @@ ${pieTagTypoRowsHTML(block)}
   }));
   // 1017t1f4 — 그림자 x/y/blur(세기가 켜진 때만 패널에 보인다) — 표준 숫자 슬롯 배선(★표준 128 · 위 _num)
   for (const [pre, key, R] of [
-    ['grb-pie-sh-x', 'pieShadowX', FX_SHADOW_RANGES.x],
-    ['grb-pie-sh-y', 'pieShadowY', FX_SHADOW_RANGES.y],
-    ['grb-pie-sh-blur', 'pieShadowBlur', FX_SHADOW_RANGES.blur],
+    ['grb-pie-sh-x', 'pieShadowX', _pieShR().x],
+    ['grb-pie-sh-y', 'pieShadowY', _pieShR().y],
+    ['grb-pie-sh-blur', 'pieShadowBlur', _pieShR().blur],
   ]) _num(pre + '-number', R[0], R[1], (v) => { block.dataset[key] = v; window.renderGraph(block); });
   if (_isPie && _pieDropOf(block.dataset) !== 'none') {
     wireColorField('grb-pie-sh', {
