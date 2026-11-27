@@ -3,7 +3,9 @@ import { blockHeaderHTML, discSecOpen, discSecToggle, disclosureChevronHtml, che
 import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML } from './_fill-section.js';
+import { fillSectionHTML, fillKindOfCss } from './_fill-section.js';
+const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
+
 import { gridNumOr } from '../blocks/grid-block.js';   /* ★C 181 — 0 을 살려 읽는 문 하나(렌더러 laurel-block.js 와 같은 함수 · 두 벌 금지) */
 
 import { layoutSlotNumberHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
@@ -71,7 +73,7 @@ function _cellInnerHtml(cell, cellIdx) {
     </div>
     <div class="prop-color-row" data-solid-only style="${(cell.leafFill && cell.leafFill !== 'solid') ? 'opacity:0.4;pointer-events:none;' : ''}">
       <span class="prop-label">잎 색상</span>
-      ${colorFieldHTML({ idPrefix: `lrl-cell-leaf-${cellIdx}`, hex: leafColor, alpha: leafAlpha })}
+      ${colorFieldHTML({ idPrefix: `lrl-cell-leaf-${cellIdx}`, hex: _gradOf(leafColor) ? '#1a1a1a' : leafColor, alpha: leafAlpha, gradientCss: _gradOf(leafColor) })}
     </div>`;
 }
 
@@ -147,7 +149,7 @@ export function showLaurelProperties(block) {
       sec('fill', `
       <div data-scope="all" title="잎 색상 · 모든 칸(일괄)"><span class="prop-label" title="잎 색상 · 모든 칸(일괄)">일괄 색상</span>${fillSectionHTML({ prefix: 'lrl-fill', removeWhy: '잎이 안 보이게 되는 길이라 지금은 못 지워요',
         /* 단색일 때만 = 색 칸만 흐림(data-solid-only) — 프리셋 슬롯은 안 흐린다(단색으로 되돌아오는 길) */
-        colorHtml: colorFieldHTML({ idPrefix: 'lrl-all-leaf', hex: cells[0]?.leafColor || '#1a1a1a', alpha: parseAlphaFromColor(cells[0]?.leafColor || '#1a1a1a') })
+        colorHtml: colorFieldHTML({ idPrefix: 'lrl-all-leaf', hex: _gradOf(cells[0]?.leafColor) ? '#1a1a1a' : (cells[0]?.leafColor || '#1a1a1a'), alpha: parseAlphaFromColor(cells[0]?.leafColor || '#1a1a1a'), gradientCss: _gradOf(cells[0]?.leafColor) })
           .replace('<div class="prop-color-field">', `<div class="prop-color-field" data-solid-only style="${(cells[0]?.leafFill && cells[0].leafFill !== 'solid') ? 'opacity:0.4;pointer-events:none;' : ''}">`),
         slotsBelow: `
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="leaf-fill-preset">
@@ -303,6 +305,14 @@ export function showLaurelProperties(block) {
   const allLeafSeed = cells[0]?.leafColor || '#1a1a1a';
   wireColorField('lrl-all-leaf', {
     initialAlpha: parseAlphaFromColor(allLeafSeed),
+    gradientValue: _gradOf(allLeafSeed),   // grad 5/5 — 잎 SVG 가 그라데이션을 칠한다(laurel-block cssFillToSvg)
+    onGradient: (css, commit) => {
+      const cur = _readCells(block);
+      cur.forEach(cell => { cell.leafColor = css; });
+      _writeCells(block, cur);
+      rerender();
+      if (commit) { window.pushHistory?.('일괄 잎 색상'); showLaurelProperties(block); }   // 칸별 칩도 새 값으로
+    },
     onApply: (c) => {
       const cur = _readCells(block);
       cur.forEach(cell => { cell.leafColor = c; });
@@ -353,6 +363,15 @@ export function showLaurelProperties(block) {
     const la = parseAlphaFromColor(lc);
     wireColorField(`lrl-cell-leaf-${ci}`, {
       initialAlpha: la,
+      gradientValue: _gradOf(lc),
+      onGradient: (css, commit) => {
+        const cur = _readCells(block);
+        if (!cur[ci]) return;
+        cur[ci].leafColor = css;
+        _writeCells(block, cur);
+        rerender();
+        if (commit) window.pushHistory?.('월계수 색');
+      },
       onApply: (c) => {
         const cur = _readCells(block);
         if (!cur[ci]) return;

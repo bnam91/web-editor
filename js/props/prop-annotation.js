@@ -6,8 +6,10 @@ import { renderPanel, sec } from './_panel-frame.js';
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = 표준(std128 W8b R1)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML, wireFillSection } from './_fill-section.js';
+import { fillSectionHTML, wireFillSection, fillKindOfCss, setFillKindName } from './_fill-section.js';
+const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
 const FILL_EYE_LATER = '칠 숨김은 다음 판';   // 지디 판정 220 — 주석은 숨김 키가 새 저장 키(닫힌 명부 ANNOT_DATA_KEYS)라 눈 = 보류 표식(0.9.14 FILL-EYE-HIDDEN-KEY-4BLOCKS · 채팅·그래프와 같은 꼴)
+
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLES_CSS, STROKE_POP_WHY } from './_stroke-section.js';
 /* ★1017t1h3 — 「고른 글자만」 한 벌. ⛔선택을 여기서 따로 저장하지 않는다(_text-selection.js 머리말 ⛔). */
 import { getSavedTextSelection, withTextSelection, applyStyleToRange } from './_text-selection.js';
@@ -448,7 +450,7 @@ export function showAnnotationProperties(block) {
         omitHidden: true,   // 배선은 크기칸(#annot-typo-size-number) 하나만 찾는다 · 옛 슬라이더 annot-font-size 걷음 · 저장 키 labelFontSize 그대로
       }) : ''),
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'annot-fill', hiddenWhy: FILL_EYE_LATER, colorHtml: colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음' }),
+      ${fillSectionHTML({ prefix: 'annot-fill', hiddenWhy: FILL_EYE_LATER, kind: fillKindOfCss(_gradOf(st.labelBg)), colorHtml: colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _gradOf(st.labelBg) ? '#ffffff' : _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음', gradientCss: _gradOf(st.labelBg) }),
         slotsBelow: st.labelMode === 'text' ? `
       <div class="prop-color-row">
         <span class="prop-label">글자색</span>
@@ -711,7 +713,9 @@ export function showAnnotationProperties(block) {
   wireFillSection({ prefix: 'annot-fill', adapter: { none: () => { _writeProps(block, { labelBg: 'transparent' }); showAnnotationProperties(block); }, commit: () => window.pushHistory?.('라벨 배경') } });
   wireColorField('annot-label-bg', {
     initialAlpha: labelBgAlpha,
-    onApply: (c) => { _writeProps(block, { labelBg: c }); bgSwatch?.classList.toggle('swatch-none', parseAlphaFromColor(c) === 0); },
+    gradientValue: _gradOf(st.labelBg),   // grad — 재오픈 = 그라데이션 탭(그리기는 이미 background:)
+    onApply: (c) => { _writeProps(block, { labelBg: c }); bgSwatch?.classList.toggle('swatch-none', parseAlphaFromColor(c) === 0); setFillKindName(document.getElementById('annot-label-bg-hex'), 'solid'); },
+    onGradient: (css, commit) => { _writeProps(block, { labelBg: css }); bgSwatch?.classList.remove('swatch-none'); setFillKindName(document.getElementById('annot-label-bg-hex'), fillKindOfCss(css)); if (commit) window.pushHistory?.('라벨 배경'); },
     onCommit: () => window.pushHistory?.('라벨 배경'),
   });
   wireColorField('annot-label-border', {

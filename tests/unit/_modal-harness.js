@@ -38,6 +38,10 @@ const FRAME_BG_REL = 'js/frame-bg.js';
    ★import 하게 됐다(회전·색보정 배경이 재렌더에도 남게). ★같은 까닭으로 ★같이 올린다(frame-bg.js 앞 — 그 파일도 이 이름들을 쓴다).
    ★이름 충돌 0 을 확인했다(bg-layer 최상위 8개 ∩ sanitize·frame-bg·modal-block 최상위 = 0). */
 const BG_LAYER_REL = 'js/bg-layer.js';
+/* ★grad 4/5(2026-11-27 탑 grad) — modal-block.js 가 ★꼬리 그라데이션을 ★js/util/css-grad-svg.js(→ js/props/gradient-model.js)에서
+   빌리게 됐다. ★같은 까닭으로 ★둘 다 같이 올린다. ★이름 충돌 0 을 쟀다(도우미 속 이름은 _cgs 접두 · gradient-model 최상위 ∩ 나머지 = 0). */
+const GRAD_MODEL_REL = 'js/props/gradient-model.js';
+const CSS_GRAD_REL = 'js/util/css-grad-svg.js';
 
 /** modal-block.js 의 «원본 소스»(LF 정규화). 소스 문자열을 재는 검사가 같은 것을 보게. */
 function modalSrc() {
@@ -71,6 +75,7 @@ function loadModalModule(opts) {
   const strip = (src) => src
     .replace(/^import[^\n]*\n/gm, '')
     .replace(/export\s*\{[\s\S]*?\};/, '')
+    .replace(/^export\s+default\s[^\n]*\n?/gm, '')   // gradient-model.js 끝 줄(grad 4/5)
     .replace(/^export\s+/gm, '');
   const dep = strip(readSrc(ROOT, SANITIZE_REL));
   /* ★1017a5 — frame-bg.js 는 ★`./bg-layer.js` 를 import 한다(needsBgLayer 등). ★strip 이 ★그 import 줄도
@@ -78,8 +83,9 @@ function loadModalModule(opts) {
      (dataset 만 읽는다) ⇒ ★undefined 로 남아도 ★이 하네스가 ★부르는 길에서 ★안 걸린다. */
   const layerDep = strip(readSrc(ROOT, BG_LAYER_REL));
   const bgDep = strip(readSrc(ROOT, FRAME_BG_REL));
+  const gradDep = strip(readSrc(ROOT, GRAD_MODEL_REL)) + '\n;' + strip(readSrc(ROOT, CSS_GRAD_REL));
   const body = strip((opts && typeof opts.src === 'string') ? normalizeEol(opts.src) : modalSrc());
-  for (const [what, src] of [['공용 sanitizer', dep], ['bg-layer.js', layerDep], ['frame-bg.js', bgDep], ['modal-block.js', body]]) {
+  for (const [what, src] of [['공용 sanitizer', dep], ['bg-layer.js', layerDep], ['frame-bg.js', bgDep], ['css-grad-svg', gradDep], ['modal-block.js', body]]) {
     assert.ok(!/^\s*import\s/m.test(src), `${what}: import 줄을 다 못 벗겼다 — 하네스를 고쳐라`);
     assert.ok(!/^\s*export\s/m.test(src), `${what}: export 문을 다 못 벗겼다 — 하네스를 고쳐라`);
   }
@@ -101,7 +107,7 @@ function loadModalModule(opts) {
   };
   vm.createContext(ctx);
   vm.runInContext(
-    dep + '\n;' + layerDep + '\n;' + bgDep + '\n;' + body
+    dep + '\n;' + layerDep + '\n;' + bgDep + '\n;' + gradDep + '\n;' + body
          + '\n;globalThis.__M = { MODAL_VARIANT_IDENTITY, MODAL_IDENTITY_KEYS, MODAL_DEFAULTS,'
          + ' MODAL_VARIANTS, _effDefault, applyModalVariant, makeModalBlock, renderModalBlock,'
          + ' applyPickedIconToModal, iconBlockNewColor, syncModalIconFirstLineOffset,'
