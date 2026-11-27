@@ -436,7 +436,7 @@ export function showStickerProperties(block) {
     kind: { id: 'stk-fav-section', headTools: `
         <button class="prop-action-btn" id="stk-fav-add" title="현재 스티커 스타일을 즐겨찾기에 추가"
           style="width:auto;padding:2px 8px;font-size:11px;${FAV_ALLOWED_SHAPES.includes(shape) ? '' : 'opacity:0.4;cursor:not-allowed;'}">★ 추가</button>` },
-    position: (isText || isIcon || basic) ? { headTools: positionHeadToolsHTML({ prefix: isText ? 'stk-t' : isIcon ? 'stk-icon' : 'stk' }) } : {},   // 표준 Position P3 — 머리 [슬라이드](IAL 없음 · 옛도 없음)
+    position: isCoin ? { headTools: positionHeadToolsHTML({ prefix: 'stk-coin', rotCan: false }) } : (isText || isIcon || basic) ? { headTools: positionHeadToolsHTML({ prefix: isText ? 'stk-t' : isIcon ? 'stk-icon' : 'stk' }) } : {},   // 표준 Position P3 — 머리 [슬라이드](IAL 없음 · 옛도 없음) · B13 코인 = 회전 없음 막힘 표식
     stroke: isText ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-t-stk', on: tStrokeWidth > 0 }) } : isMark ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-ring', on: _ringBW > 0 }) } : {},
     effects: isText ? { id: 'stk-text-shadow-section', headTools: `
         ${checkHTML({ id: 'stk-t-shadow-on', label: '켜기', checked: tShadowOn, attrs: 'aria-label="그림자 켜기"' })}` } : {},   /* ②ⓒ(현빈 261123) — 이름 없이 홀로 선 켬/끔 = 체크 + 옆에 «켜기» 글 */
