@@ -6,7 +6,7 @@ import { renderPanel, sec } from './_panel-frame.js';
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = 표준(std128 W8b R1)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML, fillKindOfCss, setFillKindName } from './_fill-section.js';
+import { fillSectionHTML, wireFillSection, fillKindOfCss, setFillKindName } from './_fill-section.js';
 const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
 const FILL_EYE_LATER = '칠 숨김은 다음 판';   // 지디 판정 220 — 주석은 숨김 키가 새 저장 키(닫힌 명부 ANNOT_DATA_KEYS)라 눈 = 보류 표식(0.9.14 FILL-EYE-HIDDEN-KEY-4BLOCKS · 채팅·그래프와 같은 꼴)
 
@@ -450,7 +450,7 @@ export function showAnnotationProperties(block) {
         omitHidden: true,   // 배선은 크기칸(#annot-typo-size-number) 하나만 찾는다 · 옛 슬라이더 annot-font-size 걷음 · 저장 키 labelFontSize 그대로
       }) : ''),
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'annot-fill', hiddenWhy: FILL_EYE_LATER, kind: fillKindOfCss(_gradOf(st.labelBg)), removeWhy: '라벨 배경은 투명도 0 으로 없애요', colorHtml: colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _gradOf(st.labelBg) ? '#ffffff' : _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음', gradientCss: _gradOf(st.labelBg) }),
+      ${fillSectionHTML({ prefix: 'annot-fill', hiddenWhy: FILL_EYE_LATER, kind: fillKindOfCss(_gradOf(st.labelBg)), colorHtml: colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _gradOf(st.labelBg) ? '#ffffff' : _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음', gradientCss: _gradOf(st.labelBg) }),
         slotsBelow: st.labelMode === 'text' ? `
       <div class="prop-color-row">
         <span class="prop-label">글자색</span>
@@ -709,6 +709,8 @@ export function showAnnotationProperties(block) {
   const borderSwatch = propPanel.querySelector('#annot-label-border-color')?.closest('.prop-color-swatch');
   borderSwatch?.classList.toggle('swatch-none', labelBorderAlpha === 0);
 
+  /* 미카사 19판 C 220 — − = 칠 지우기: labelBg 'transparent'(옛 «투명도 0» 값 · 키를 안 지움 = 닫힌 명부 ANNOT_DATA_KEYS 순서 지킴) · 이력 한 칸 · 눈 = 보류 */
+  wireFillSection({ prefix: 'annot-fill', adapter: { none: () => { _writeProps(block, { labelBg: 'transparent' }); showAnnotationProperties(block); }, commit: () => window.pushHistory?.('라벨 배경') } });
   wireColorField('annot-label-bg', {
     initialAlpha: labelBgAlpha,
     gradientValue: _gradOf(st.labelBg),   // grad — 재오픈 = 그라데이션 탭(그리기는 이미 background:)

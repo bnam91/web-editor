@@ -148,7 +148,7 @@ const ROSTER = {
   'drag-move-autosave.dom.spec.js:82': 'safe',
   'e130-float-cross-section-row.dom.spec.js:55': 'safe',
   /* ★0911-int-2(2514848e2 — 검사 전제에 _enteredFrame 세 줄을 더해 ＋3) — ★줄이 ★움직였다(:185 → :188) · 글자 바이트 같은 자리 ⇒ 태그 그대로 옮김(판정 안 지어냄) */
-  'free-frame-fullwidth-drag.dom.spec.js:188': 'safe',
+  'free-frame-fullwidth-drag.dom.spec.js:189': 'safe',   // 76행 508aca91c — 머리에 «기대 바뀜» 한 줄이 붙어 한 줄 밀림(같은 줄)
   'free-frame-grid-width-roundtrip.dom.spec.js:58': 'safe',
   'gradient-canvas-bar.dom.spec.js:535': 'safe',
   /* ★t5-08(S7 · 261026) — ★자가 ★새로 잡았고 ★지디가 ★triage 했다. B4 는 ★화면 폭(getBoundingClientRect)을

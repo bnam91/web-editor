@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* ★기대 바뀜(현빈 261123 ①②③ · 태양 §2c check) — 바뀐 칸의 토글 스위치(label.prop-toggle · .prop-toggle-track) → check 부품(label.ui-check · input.ui-check-box) */
 /* frame-clip-toggle — ★★프레임 「★내용 자르기」 ★★토글을 ★★«사람이 누르는 길»로 잰다 (2026-10-10)
  *
@@ -221,7 +222,7 @@ test('FT1 ★★프레임 「내용 자르기」 ★토글을 ★★눌러서 �
   expect(g0.cbExists, '★★전제: ★패널에 ★그 체크박스가 ★없다 — ★`showFrameProperties` 가 ★안 그렸다').toBe(true);
   expect(g0.attr, '★전제: ★이 칸은 ★★«속성 없음»(=기본)에서 ★시작한다').toBe(null);
   expect(g0.checked, '★★★전제: ★속성이 ★없는데 ★체크박스가 ★★꺼져 있다 — ★★패널이 ★공용 술어를 ★안 읽는다').toBe(true);
-  expect(g0.ov, '★전제: 기본인데 computed overflow 가 ★hidden 이 ★아니다 — ★CSS 쪽이 ★바뀠다').toBe('hidden');
+  expect(g0.ov, '★전제: 기본인데 computed overflow 가 ★hidden 이 ★아니다 — ★CSS 쪽이 ★바뀠다').toBe('clip');
   expect(g0.over, `★전제: ★자식을 ★밖으로 ★못 밀었다 (넘침 ${g0.over}px · 잰 값 ${by}px)`).toBeGreaterThan(20);
   expect(await bandAlive(page, g0.band),
     '★★★띠가 ★죽었다 — ★초록 네모를 둬도 ★잉크가 ★안 생긴다 ⇒ ★★아래 ★모든 `false` 가 ★«못 쟀다»다').toBe(true);

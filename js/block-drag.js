@@ -36,7 +36,7 @@ import { MODAL_SLOT_KEYS, MODAL_RICH_TEXT_OPTS } from './blocks/modal-block.js';
 /* ★수지⑦ — ★그리드 허용목록은 ★그리드가 들고 있다(★렌더와 ★커밋이 ★같은 한 벌을 써야 한다).
    ⛔여기 ★사본을 적지 마라 — ★갈리면 「★커밋은 됐는데 ★렌더에서 사라진다」가 된다. */
 import { GRID_RICH_TEXT_OPTS } from './blocks/grid-block.js';
-import { frameAlignOffset, frameVisibleSize, growFrameToFitChildren, clampChildIntoFrame, framePadding, innerFullWidth, frameClampsDrag, fitContentWidthPx } from './frame-geometry.js';
+import { frameAlignOffset, frameVisibleSize, growFrameToFitChildren, clampChildIntoFrame, framePadding, innerFullWidth, frameClampsDrag, fitContentWidthPx, growGroupToFitChildren } from './frame-geometry.js';
 import {
   dragState,
   _suppressDragSave,
@@ -957,6 +957,7 @@ function bindBlock(block) {
        래퍼 크기(100×100)+60 으로 서서 옛 꼴 도형을 조금만 끌어도 프레임 밖으로 빠졌다(실앱 실측: (100,75) 끌기 → section-inner). */
     const _dragOutParentFrame   = dragEl.parentElement?.closest('.frame-block[data-free-layout]') || null;
     const _dragOutParentSection = dragEl.closest('.section-block');
+    const _inGroup = !!dragEl.parentElement?.closest('.frame-block[data-group="true"]');   // t13B-03(현빈 261119) — 그룹 안에선 끌어서 절대 안 빠진다(빼기는 레이어 패널만)
 
     let moved = false;
     let draggedOutside = false;    // 프레임 밖 드래그 상태 플래그
@@ -1006,7 +1007,7 @@ function bindBlock(block) {
 
       // 드래그아웃 감지 (단일 선택 + 다중선택 없을 때만)
       // 커서 화면 좌표 대신 요소 중심의 캔버스 좌표로 판단 — scale 오탐 방지
-      if (_dragOutParentFrame && _dragOutParentSection && multiPeers.length === 0) {
+      if (_dragOutParentFrame && _dragOutParentSection && multiPeers.length === 0 && !_inGroup) {
         const DRAGOUT_MARGIN = 60; // 캔버스 px — 의도치 않은 drag-out 방지
         const elW  = dragEl.offsetWidth, elH = dragEl.offsetHeight;
         const elCX = rawLeft + elW / 2;
@@ -1205,6 +1206,7 @@ function bindBlock(block) {
         }
         _resizeFrameToFitChildren(dragEl);
         multiPeers.forEach(p => _resizeFrameToFitChildren(p.el));
+        growGroupToFitChildren(dragEl);   // t13B-03 R1 — 그룹 상자는 자식을 따라 늘어난다(피어는 같은 부모라 한 번에 잰다) · ⛔pushHistory «앞»(한 제스처 한 칸)
         window.pushHistory?.();
         if (multiPeers.length && _grabWasSel && upEv?.type === 'mouseup') {
           _afterDropClick(dragEl, upEv, multiPeers, null);
@@ -1350,7 +1352,7 @@ function bindBlock(block) {
         document.removeEventListener('mousemove', onMove);
         document.removeEventListener('mouseup', onUp);
         document.removeEventListener('dragend', onUp);
-        if (moved) { _resizeFrameToFitChildren(block); window.pushHistory?.(); }
+        if (moved) { _resizeFrameToFitChildren(block); growGroupToFitChildren(block); window.pushHistory?.(); }   // t13B-03 R1
       }
 
       document.addEventListener('mousemove', onMove);
@@ -3379,6 +3381,7 @@ function _frameUnderPointer(x, y, dragEl, section) {
 function _frameOutsideParentAt(ev, el, parent) {
   const section = el.closest('.section-block');
   if (!parent || !section || el.dataset.overlayBlock === 'true') return null;
+  if (parent.closest('[data-group="true"]')) return null;   // t13B-03 — 그룹 안 자식 프레임은 끌어서 그룹을 안 떠난다(_frameUnderPointer 가 그룹 안 프레임을 빼니 표적은 늘 그룹 밖이다)
   const f = _frameUnderPointer(ev.clientX, ev.clientY, el, section);
   const r = parent.getBoundingClientRect();
   if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) return f && parent.contains(f) && parent.dataset.group !== 'true' ? f : null;   // 묶음(⌘G) 안 끌기는 종전 그대로
@@ -3666,7 +3669,7 @@ function bindFrameDropZone(ss) {
       let moved = false;
       let _shiftAxisF = null;
       let _outF;   // 부모 밖 가이드 상태(t2-09) — undefined = 안 그림
-      const _cueOK = parentFreeFrame && !multiPeers.length && parentFreeFrame.dataset.group !== 'true' && parentSec;
+      const _cueOK = parentFreeFrame && !multiPeers.length && parentFreeFrame.dataset.group !== 'true' && !parentFreeFrame.closest('[data-group="true"]') && parentSec;   // t13B-03 — 그룹 손자도 밖 가이드 없음
       const _hist = window.beginDragHistory?.('블록 이동');
 
       const onMove = ev => {
@@ -3741,7 +3744,7 @@ function bindFrameDropZone(ss) {
           if (_into && _into.dataset.freeLayout !== 'true') { _moveFrameIntoFlow(ss, _into, upEv); window.pushHistory?.(); window.triggerAutoSave?.(); return; }
           /* ★현빈 261107 — 자유 프레임 «밖»의 빈 섹션에 놓으면 섹션 흐름으로 꺼낸다(글자 끌어내기 :1106 과 같은 동작).
              옛: 다른 프레임 위가 아니면 아무 일 없이 부모 안으로 죄어 돌아왔다(8te2eiu 가 wz11mwt 밖으로 안 빠짐). 좌표는 _moveFrameIntoFlow 가 걷는다. */
-          if (!_into && !multiPeers.length && parentFreeFrame && ss.dataset.overlayBlock !== 'true' && parentFreeFrame.dataset.group !== 'true') {
+          if (!_into && !multiPeers.length && parentFreeFrame && ss.dataset.overlayBlock !== 'true' && parentFreeFrame.dataset.group !== 'true' && !parentFreeFrame.closest('[data-group="true"]')) {   // t13B-03 — 그룹 손자도 섹션으로 안 빠진다
             const pr = parentFreeFrame.getBoundingClientRect();
             const out = upEv.clientX < pr.left || upEv.clientX > pr.right || upEv.clientY < pr.top || upEv.clientY > pr.bottom;
             const inner = out && ss.closest('.section-block')?.querySelector(':scope > .section-inner');
@@ -3761,6 +3764,7 @@ function bindFrameDropZone(ss) {
             ss.dataset.offsetX = String(c.left);
             ss.dataset.offsetY = String(c.top);
           }
+          growGroupToFitChildren(ss);   // t13B-03 R1 — 그룹 안 자식 프레임을 놓은 뒤 상자를 맞춘다 · ⛔pushHistory «앞»
           window.pushHistory?.(); window.triggerAutoSave?.();
           /* 놓은 점이 ss 밖(부모가 잘라 낸 자리 등)이면 합성 click 이 공통 조상에서 나 그 조상이 선택된다(S3 D-A: 90도 돈 부모 안 G → 맨 위 R).
              click 은 지금 ss 를 고르는 일도 하므로(눌렀을 때 부모도 selected) 삼키지 않고 ss 로 돌린다. ss 안에서 난 click 은 그대로 둔다. */

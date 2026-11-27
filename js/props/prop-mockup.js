@@ -35,8 +35,7 @@ export function showMockupProperties(block) {
       sec('kind', `
       <!-- std128 W1 Mockup kind(MATRIX ③ Mockup 35-40) — 라벨 자리 = 이름(«기기») · 값 = 글자 · 단추 = prop-action-btn(인라인 색·크기 걷음) · id 무변 -->
       <div class="prop-row">
-        <span class="prop-label">기기</span>
-        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${deviceLabel}</span>
+        <span class="prop-label prop-label--auto" id="mkp-device-name" title="기기 — ${deviceLabel}">${deviceLabel}</span>   <!-- r20(미카사 20판 B) — 이름 = 라벨 칸(내용폭 · 안 줄어듦) · 옛 «기기» 라벨 + flex:1 값 span 은 단추에 밀려 «iPhone» 이 잘렸다 · «기기» 는 title 로 -->
         <button class="prop-action-btn secondary" id="mkp-change-device-btn">변경</button>
       </div>`),
       // 너비

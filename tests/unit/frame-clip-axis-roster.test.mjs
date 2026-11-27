@@ -117,8 +117,9 @@ test('R4 ★★각 spec 이 ★«축 값이 ★먹었나»를 ★제품의 compu
   for (const f of ROSTER) {
     const code = stripCommentsTA(read(f));
     const hasOv = /getComputedStyle\([^)]*\)\.overflow|\bov\b|\boverflow\b/.test(code);
-    const hasVisible = /'visible'/.test(code), hasHidden = /'hidden'/.test(code);
-    if (!(hasOv && hasVisible && hasHidden)) bad.push(`${f}(ov ${hasOv} · visible ${hasVisible} · hidden ${hasHidden})`);
+    /* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 칸의 computed overflow = hidden → clip(값만 · FigCraft crates/doc/src/node.rs:492-494) */
+    const hasVisible = /'visible'/.test(code), hasHidden = /'(clip|hidden)'/.test(code);   // 프레임 = clip · 에셋·그리드 그림(자기 overflow:hidden 그대로) = hidden — 이 명부는 둘 다 담는다(asset-clip-toggle · grid-img-clip-toggle)
+    if (!(hasOv && hasVisible && hasHidden)) bad.push(`${f}(ov ${hasOv} · visible ${hasVisible} · clip·hidden ${hasHidden})`);
   }
   assert.deepEqual(bad, [],
     '★★이 spec 들이 ★«축 값이 ★overflow 를 ★정했나»를 ★양쪽으로 ★전제 단언하지 ★않는다'

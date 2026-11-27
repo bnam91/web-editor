@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* frame-float-group.dom.spec.js — 현빈 2026-09-30 proj_1790568699549 sec_6f1aku6 에서 잡은 넷
  *   ① 프레임 안에 목업만 두면 레이어 패널에 토글이 안 생긴다
  *   ② 프레임 «내용 자르기» 켬/끔(피그마 Clip content, 기본 끔)
@@ -231,7 +232,7 @@ const ovOf = async (page, attrs, child) => {
 const ROT = '<div data-rotation="10"></div>';
 
 test('C1a ★기본 = ★자름 — ★속성 없음 · ★회전 자식 없음 ⇒ hidden (★2026-10-10 현빈 1009t3-②)', async ({ page }) => {
-  expect(await ovOf(page, '', ''), '★기본이 ★자름이다 — ⛔2026-09-30 의 ★«기본 끔»은 ★죽었다').toBe('hidden');
+  expect(await ovOf(page, '', ''), '★기본이 ★자름이다 — ⛔2026-09-30 의 ★«기본 끔»은 ★죽었다').toBe('clip');
 });
 
 test('C1b ★회전 예외 = ★안 자름 — ★`[data-rotation]` 자식 ⇒ visible (★`css/editor-blocks.css:2231` · 2026-09-05)', async ({ page }) => {
@@ -242,7 +243,7 @@ test('C1b ★회전 예외 = ★안 자름 — ★`[data-rotation]` 자식 ⇒ v
 
 test('C1c ★명시 ★켬이 ★이긴다 — ★`clip-content="true"` ＋ ★회전 자식 ⇒ hidden (★옛 C1 의 그 뜻)', async ({ page }) => {
   /* ★옛 제목의 ★「풀어 주는 예외보다 ★이긴다」가 ★이 칸이다 — ★`!important`(:118)가 ★회전 예외를 ★이긴다 */
-  expect(await ovOf(page, 'data-clip-content="true"', ROT), '★명시 켬이 ★회전 예외를 ★이긴다').toBe('hidden');
+  expect(await ovOf(page, 'data-clip-content="true"', ROT), '★명시 켬이 ★회전 예외를 ★이긴다').toBe('clip');
 });
 
 test('C1d ★명시 ★끔 — ★`clip-content="false"` ⇒ visible (★사람이 ★끌 수 있다 · unit `P1d-3` 의 ★DOM 짝)', async ({ page }) => {

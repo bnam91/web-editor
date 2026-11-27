@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* text-dot-anchor-clip — T4-02 위험 재기: 점(::before)의 담는 상자가 span → «가장 가까운 positioned 조상»으로 바뀌었다.
  *   그 사이에 overflow 가 visible 아닌(자르는) positioned 아닌 조상이 있으면, 예전엔 잘리던 점이 이제 넘친다.
  *   ⇒ 그 «사이»를 실물 자리 셋에서 잰다 — 텍스트 블럭(둥근 프레임 안) · 그리드 줄(row 안) · 인용구 줄.
@@ -122,7 +123,7 @@ test('S2 잘림 유지 — 자르는 상자 밖으로 민 점은 안 보인다 �
   const fr = await rectOf(page, '#frA');
   const bandA = { x: fr.x, y: fr.y - 110, w: fr.w, h: 100 };   // 프레임 위 띠(섹션 위 패딩 120 안)
   const ov = () => page.evaluate(() => getComputedStyle(document.getElementById('frA')).overflow);
-  expect(await ov(), '★전제 — 둥근 프레임이 자르는 판이어야 한다(제품 computed overflow)').toBe('hidden');
+  expect(await ov(), '★전제 — 둥근 프레임이 자르는 판이어야 한다(제품 computed overflow)').toBe('clip');
   const a = await redIn(page, bandA);
   await page.evaluate(() => document.getElementById('frA').dataset.clipContent = 'false');
   expect(await ov(), '★전제 — 자르기 끔이 먹었다(제품 computed overflow)').toBe('visible');

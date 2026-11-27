@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* frame-clip-drag — ★죔과 ★자름을 ★진짜 드래그로 잰다 (2026-10-09 · ★★2026-10-10 재서술)
  *
  * ★★2026-10-10 에 ★두 가지가 ★바뀌어 ★이 파일의 ★제목들이 ★거짓이 되었다 — ⛔지우지 않고 ★다시 적었다:
@@ -230,7 +231,7 @@ test('K1 ★★기본(속성 없음) = ★자르는 프레임 — ★손으로 �
   const g0 = await geom(page, frameId, childId);
   expect(g0.clipAttr, '★전제: `data-clip-content` 가 ★붙어 있다 — ★이 칸은 ★★«속성 없음»을 잰다').toBe(null);
   expect(g0.radiusAttr, '★전제: `data-radius` 가 ★붙어 있다 — ★그러면 ★radius 규칙이 ★자름을 정해 ★이 칸이 ★축을 ★못 잰다').toBe(null);
-  expect(g0.ov, '★★전제: ★속성이 ★없는데 ★자르지 ★않는다 — ★2026-10-10 의 ★«기본 = 자름»이 ★죽었다').toBe('hidden');
+  expect(g0.ov, '★★전제: ★속성이 ★없는데 ★자르지 ★않는다 — ★2026-10-10 의 ★«기본 = 자름»이 ★죽었다').toBe('clip');
 
   await selectFrame(page, frameId);
   const by = await pushChildOut(page, frameId, childId);
@@ -284,7 +285,7 @@ test('K2-move ★★「내용 자르기」 켠 프레임 — ★★끄는 ★동
   const { errs, frameId, childId } = await scene(page, { clipAttr: 'true' });
   const before = await geom(page, frameId, childId);
   expect(before.clipAttr, '★전제: 토글을 ★켰는데 ★속성이 ★안 붙었다').toBe('true');
-  expect(before.ov, '★전제: 토글을 켰는데 computed overflow 가 ★hidden 이 ★아니다').toBe('hidden');
+  expect(before.ov, '★전제: 토글을 켰는데 computed overflow 가 ★hidden 이 ★아니다').toBe('clip');
 
   const { plan, mid } = await dragToOverflow(page, frameId, childId);
   console.log(`K2-move ★잰 계획 — maxLeft ${plan.maxLeft} · target ${plan.target}`);
@@ -303,7 +304,7 @@ test('K2-move ★★「내용 자르기」 켠 프레임 — ★★끄는 ★동
        ⇒ ★★어느 쪽이 ★이기나는 ★★현빈 판정 ★대기다. ⛔내가 ★고르지 ★않았다. */
   expect(mid.ov, '★★켬 프레임인데 ★끌는 중 overflow 가 ★풀렸다 — ★★현빈 2026-09-30 결정(`!important` 로'
     + ' ★예외들을 ★이긴다)이 ★뒤집혔다. ★뒤집은 것이 ★뜻이었다면 ★★이 칸과 ★그 CSS 주석을 ★같이 고쳐라'
-    + ` (overflow ${mid.ov})`).toBe('hidden');
+    + ` (overflow ${mid.ov})`).toBe('clip');
   expect(errs, `★앱이 오류를 냈다: ${errs.join(' | ')}`).toEqual([]);
 });
 
@@ -315,13 +316,13 @@ test('K2-move-default ★★기본(속성 없음) 프레임 — ★★끌는 ★
   const before = await geom(page, frameId, childId);
   expect(before.clipAttr, '★전제: 이 칸은 ★«속성 없음»을 잰다').toBe(null);
   expect(before.radiusAttr, '★전제: radius 가 붙어 있다 — ★다른 규칙이 ★자름을 정한다').toBe(null);
-  expect(before.ov, '★전제: 기본이 ★hidden 이 ★아니다').toBe('hidden');
+  expect(before.ov, '★전제: 기본이 ★hidden 이 ★아니다').toBe('clip');
 
   const { mid, after } = await dragToOverflow(page, frameId, childId);
   expect(mid.ov, '★★기본 프레임인데 ★끌는 중 ★overflow 가 ★안 풀렸다 — ★`.frame-child-dragging` 마커 또는'
     + ` ★그 CSS 규칙이 ★죽었다 (overflow ${mid.ov}) ⇒ ★현빈 2026-10-09 「끌 때는 ★보인다」가 ★죽는다`).toBe('visible');
   expect(mid.over, `★★끌는 중에 ★죄었다 (${mid.over}px)`).toBeGreaterThan(0);
-  expect(after.ov, '★★놓았는데 ★overflow 가 ★visible 그대로다 — ★마커를 ★안 뗐다 ⇒ ★영구 visible').toBe('hidden');
+  expect(after.ov, '★★놓았는데 ★overflow 가 ★visible 그대로다 — ★마커를 ★안 뗐다 ⇒ ★영구 visible').toBe('clip');
   expect(errs, `★앱이 오류를 냈다: ${errs.join(' | ')}`).toEqual([]);
 });
 
@@ -334,7 +335,7 @@ test('K2-drop ★★「내용 자르기」 켠 프레임 — ★★놓은 ★뒤
   const { errs, frameId, childId } = await scene(page, { clipAttr: 'true' });
   const before = await geom(page, frameId, childId);
   expect(before.clipAttr, '★전제: 토글을 ★켰는데 ★속성이 ★안 붙었다').toBe('true');
-  expect(before.ov, '★전제: 토글을 켰는데 computed overflow 가 ★hidden 이 ★아니다').toBe('hidden');
+  expect(before.ov, '★전제: 토글을 켰는데 computed overflow 가 ★hidden 이 ★아니다').toBe('clip');
 
   const { plan, after } = await dragToOverflow(page, frameId, childId);
   console.log(`K2-drop ★잰 계획 — maxLeft ${plan.maxLeft} · target ${plan.target}(= ★K2-move 와 ★같은 거리)`);
@@ -342,7 +343,7 @@ test('K2-drop ★★「내용 자르기」 켠 프레임 — ★★놓은 ★뒤
   expect(after.over, `★★놓으니 ★★제자리로 ★돌아갔다 (넘침 ${after.over}px) — ★★현빈 1010t1c1 의 ★그 증상이다`
     + ' (「걸치게 두면 ★제자리로 ★돌아온다」) ⇒ ★`frameClampsDrag` 가 ★다시 ★죈다').toBeGreaterThan(0);
   expect(after.ov, '★★놓았는데 overflow 가 ★visible 그대로다 — ★`.frame-child-dragging` 을 ★안 뗐다'
-    + ' ⇒ ★영구 visible = ★고치기 ★전과 ★같다').toBe('hidden');
+    + ' ⇒ ★영구 visible = ★고치기 ★전과 ★같다').toBe('clip');
   expect(errs, `★앱이 오류를 냈다: ${errs.join(' | ')}`).toEqual([]);
 });
 
@@ -403,7 +404,7 @@ test('K2b ★★밑변 너머로 끌었다 → ★놓았다 ⇒ ★★값도 ★
 test('K3 ★★둥근 모서리 프레임 — ★★그 자리에 ★남는다(★안 가둔다) · ★가리는 것은 ★CSS 가 한다', async ({ page }) => {
   const { errs, frameId, childId } = await scene(page, { radius: 24 });
   const before = await geom(page, frameId, childId);
-  expect(before.ov, '★전제: 둥근 프레임인데 computed overflow 가 ★hidden 이 아니다 — CSS 가 바뀌었다').toBe('hidden');
+  expect(before.ov, '★전제: 둥근 프레임인데 computed overflow 가 ★hidden 이 아니다 — CSS 가 바뀌었다').toBe('clip');
 
   const { after } = await dragToOverflow(page, frameId, childId);
   expect(after.parentIsFrame, '★추출됐다').toBe(true);
@@ -468,7 +469,7 @@ test('K4 ★★같은 끌기 · 같은 장면 — ★★«끔»과 ★«기본»
     const { frameId, childId } = await scene(page, { clipAttr });
     const g0 = await geom(page, frameId, childId);
     expect(g0.clipAttr, `[${key}] ★전제: ★축 값이 ★안 걸렸다`).toBe(clipAttr);
-    expect(g0.ov, `[${key}] ★전제: ★축 값이 ★overflow 를 ★안 정했다`).toBe(clipAttr === 'false' ? 'visible' : 'hidden');
+    expect(g0.ov, `[${key}] ★전제: ★축 값이 ★overflow 를 ★안 정했다`).toBe(clipAttr === 'false' ? 'visible' : 'clip');
     const { after: g } = await dragToOverflow(page, frameId, childId);
     overs[key] = g.over;
     /* ★프레임 ★밖 띠를 ★그대로 찍는다 — ⛔「보인다」가 아니라 ★그려진 ★글자다 */
@@ -599,10 +600,10 @@ test('K6 ★★현빈 1010t1c1 의 ★그 프레임(켬 ＋ 둥근 ＋ 밖으로
   console.log(`K6 ★닿는 overflow 규칙 ${r.matched.length}건 — ${JSON.stringify(r.matched)}`);
   expect(r.matched.length, '★★이 조합에 ★닿는 overflow 규칙이 ★0 이다 — ★자가 ★죽었거나 CSS 가 ★안 실렸다')
     .toBeGreaterThan(0);
-  const notHidden = r.matched.filter((m) => m.ov !== 'hidden');
+  const notHidden = r.matched.filter((m) => m.ov !== 'clip');
   expect(notHidden, '★★닿는 규칙 중 ★자르지 ★않는 것이 ★생겼다 — ★★현빈 1010t1c1 의 ★그 조합에서'
     + ' ★★자름이 ★풀렸다는 뜻이다 (★그 규칙을 ★누가 넣었나부터 보라)').toEqual([]);
-  expect(r.ov, '★★★켬 ＋ 둥근 인데 computed overflow 가 ★hidden 이 ★아니다').toBe('hidden');
+  expect(r.ov, '★★★켬 ＋ 둥근 인데 computed overflow 가 ★hidden 이 ★아니다').toBe('clip');
   /* ★★㈁ */
   expect(r.childDirect, '★전제: 자식이 직계가 아니다').toBe(true);
   expect(r.offsetParentIsFrame, '★★자식의 ★containing block 이 ★그 프레임이 ★아니다 — ★그러면 ★안 잘린다').toBe(true);
