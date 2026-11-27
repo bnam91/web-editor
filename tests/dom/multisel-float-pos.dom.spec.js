@@ -26,7 +26,7 @@ async function setup(page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
   const errs = await bootApp(page);
   await page.evaluate((html) => { document.getElementById('canvas').insertAdjacentHTML('beforeend', html); window.rebindAll?.(); window.deselectAll?.(); document.getElementById('secM').scrollIntoView({ block: 'start' }); }, SEC);
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => !document.querySelector('#canvas .selected'));
   return errs;
 }
 const ctr = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
@@ -37,7 +37,7 @@ async function pick(page, ids) {
     await page.mouse.click(x, y);
     if (i) await page.keyboard.up('Meta');
   }
-  await page.waitForTimeout(150);
+  await page.waitForFunction(() => /선택됨/.test(document.querySelector('#panel-right .prop-block-name')?.textContent || ''));
 }
 const field = (page, id) => page.evaluate((id) => { const el = document.querySelector(`#panel-right #${id}`); return el && { value: el.value, ph: el.placeholder, empty: el.dataset.empty || '', part: el.closest('[data-part]')?.dataset.part || '', sec: el.closest('[data-section]')?.dataset.section || '' }; }, id);
 const pos = (page) => page.evaluate(() => ['ovS', 'ovT'].map((id) => { const e = document.getElementById(id); return [e.dataset.offsetX, e.dataset.offsetY, e.style.left, e.style.top]; }));
@@ -46,7 +46,6 @@ async function typeInto(page, id, v) {
   await page.keyboard.press('Meta+a');
   await page.keyboard.type(String(v));
   await page.keyboard.press('Enter');
-  await page.waitForTimeout(150);
 }
 
 test('M1 ★떠 있는 둘(X 다름) = Position X «Mixed»(빈 값 + data-empty=invalid)', async ({ page }) => {
@@ -80,10 +79,8 @@ test('M4 ★⌘Z 한 번에 둘 다 되돌림', async ({ page }) => {
   const before = await pos(page);
   await typeInto(page, 'msp-x', 150);
   await page.evaluate(() => document.activeElement?.blur?.());
-  await page.waitForTimeout(100);
   await page.keyboard.press('Meta+z');
-  await page.waitForTimeout(250);
-  expect(await pos(page)).toEqual(before);
+  await expect.poll(() => pos(page)).toEqual(before);
 });
 
 test('M5 음성 대조 — 흐름 여럿 = 옛 흐름 패널(Position X 칸 없음)', async ({ page }) => {
