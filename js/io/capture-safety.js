@@ -30,11 +30,18 @@ export function neutralizeRedactForH2C(root) {
     el.style.background = REDACT_OPAQUE_FILL;
     el.style.backgroundColor = REDACT_OPAQUE_FILL;
   }
-  /* ★이미지 블러(Redact, 1012t1 C1) — 그림 상자의 ::after backdrop-filter 도 html2canvas 가 못 그린다
+  coverRedactImagesForCapture(root);
+}
+
+/* ★이미지 블러(Redact, 1012t1 C1) — 그림 상자의 ::after backdrop-filter 도 html2canvas 가 못 그린다
      (plan-C1 §3 M4 실측: 원본 그대로 찍힘). ⇒ 같은 원칙으로 «그림 자체를 걷고» 불투명 회색으로 채운다.
      src 까지 지우는 까닭: 단독 HTML 내보내기는 클론 HTML 을 그대로 뱉는다 — 숨기기만 하면 원본 주소가 파일에 남는다.
      canvas 포함: 색보정 굽기가 img 를 canvas 로 갈아 끼운 뒤일 수 있다.
-     호스트 자신(D4 컴패리전 셀처럼 배경그림 div)이면 box = 호스트. */
+     호스트 자신(D4 컴패리전 셀처럼 배경그림 div)이면 box = 호스트.
+   ★172 지디 리뷰 ②: 네이티브(CDP) PNG 길도 이것을 부른다(export-image.js captureCloneToCanvas) — 화면 흐림을 찍으면 원본 픽셀이 흐린 채 나간다(약한 세기면 읽힘).
+     도형 가림막(.shape-redact)은 네이티브가 backdrop-filter 를 그대로 그리므로 h2c 길에서만 칠한다(위). */
+export function coverRedactImagesForCapture(root) {
+  if (!root) return;
   const hosts = [
     ...(root.matches?.(REDACT_HOST_SEL) ? [root] : []),
     ...root.querySelectorAll(REDACT_HOST_SEL),
