@@ -2,9 +2,9 @@ import { canvasEl, state } from '../globals.js';
 import { exportMimeOf, exportExtOf, isGifFormat, isAnimFormat } from './export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { runExportGate, isGateSupported } from './export-gate.js';
 import { noteExportOutcome, beginRun, endRun, isRunOpen } from './export-report.js';
-import { neutralizeRedactForH2C, neutralizeTextGradForH2C, neutralizeObjectFitForH2C, bakeFilterBlurForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, hidePlaceholderTextForCapture, warnIfCaptureTextVanished, warnIfCaptureAnnotVanished, withGuideOff } from './capture-safety.js';
+import { neutralizeRedactForH2C, coverRedactImagesForCapture, neutralizeTextGradForH2C, neutralizeObjectFitForH2C, bakeFilterBlurForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, hidePlaceholderTextForCapture, warnIfCaptureTextVanished, warnIfCaptureAnnotVanished, withGuideOff } from './capture-safety.js';
 import { NOT_HIDDEN_VARIATION } from '../variation-visibility.js';   /* 숨긴 A/B 시안 = 화면에 없음 = 내보내기 대상 아님(EXPORT-ALL-INCLUDES-HIDDEN-AB-VARIANT-01) */
-import { liftSvgTransformsForH2C } from './h2c-prep.js';
+import { liftSvgTransformsForH2C, prepFxShadowsForH2C } from './h2c-prep.js';
 import { fitUnderBytes, YT_JPG_LIMIT } from './jpg-fit.js';   /* ★t13C-04 — 1280(유튜브) JPG 만 2MB 안으로 품질 내림 */   /* ★h2c 폴백 가지에서만 쓴다 — CDP 주 경로는 브라우저가 그려 준다 */
 
 const CANVAS_W = 860;
@@ -498,6 +498,7 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
       /* 217 16판 ①(미카사 A-217-png-sec03) — Fill 숨긴 섹션은 숨김 규칙(!important)이 클론 바탕을 투명으로 만들어 native 캡처가 «클론 뒤»(앱 밑바탕 #1A1A1A)를 찍었다
          ⇒ 바탕 = bgColor(sectionBgColor: 투명이면 페이지 바탕 = 앱 화면에서 섹션 뒤에 보이는 것) · 그림·무늬 층은 손 0(색 층만) · h2c 길은 backgroundColor 옵션이 이미 같은 값 */
       if (clone.dataset?.fillHidden === '1') clone.style.setProperty('background-color', bgColor, 'important');
+      coverRedactImagesForCapture(clone);   // 172 지디 ② — 옛 가림(data-redact 켬) 그림은 네이티브 PNG 에도 덮개(원본 픽셀 0 · 화면 흐림이 아니라)
       await document.fonts.ready;
       const _to = await _waitImagesReady(clone); // goya-asset 이미지 디코드 대기(콜드 캐시 빈 캡처 방지)
       const _miss = await _countMissingImages(clone);
@@ -556,6 +557,7 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
        (월계수 오른 잎 거울이 ★썸네일에서 사라지던 자리 · 현빈 2026-10-09). ★까닭·실측은 h2c-prep.js 머리말.
        ⛔클론이 ★document 에 ★붙은 «뒤»라야 한다 — detached 면 computed transform 이 ★빈 문자열이다. */
     try { liftSvgTransformsForH2C(clone); } catch (e) { console.warn('[export] svg transform 올리기 실패:', e); }
+    try { prepFxShadowsForH2C(clone); } catch (e) { console.warn('[export] 배열 그림자 손질 실패:', e); }   /* t13B-05 — Inner inset·도형 Drop 밖 */
     const _to2 = await _waitImagesReady(clone);
     const _miss2 = await _countMissingImages(clone);
     const _h2c = await html2canvas(clone, {

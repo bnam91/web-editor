@@ -133,7 +133,7 @@ for (const B of BLOCKS) {
       /* HTML — 내보낸 문자열에서 그 블럭 */
       const html = await page.evaluate(async (cls) => { const OB = window.Blob, oc = HTMLAnchorElement.prototype.click; let b = null; HTMLAnchorElement.prototype.click = function () {};
         window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); };
-        try { await window.exportHTMLFile(); } catch (e) { b = 'THREW:' + (e && e.message); } window.Blob = OB; HTMLAnchorElement.prototype.click = oc;
+        try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); }   /* HTML 내보내기 = 관리자만(100 HTML-EXPORT-ADMIN-ONLY-01 · 5689fa434 b/adm) — f7f79658e 52 파일과 같은 꼴(이 파일은 그 쓸기 밖에서 들어옴) */ catch (e) { b = 'THREW:' + (e && e.message); } window.Blob = OB; HTMLAnchorElement.prototype.click = oc;
         if (String(b).startsWith('THREW')) return { threw: b };
         const d = new DOMParser().parseFromString(String(b), 'text/html'); const el = d.getElementById('iB') || d.querySelector('.' + cls);
         return el ? { pos: el.style.position, left: el.style.left, top: el.style.top } : null; }, B.cls);

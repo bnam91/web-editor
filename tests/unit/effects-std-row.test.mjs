@@ -44,7 +44,7 @@ const PANELS = {
   graph: ['grb-drop-group'],
   mockup: ['mkp-shadow-group'],
   modal: ['mdl-drop-group', 'mdl-deco-tail-group', 'mdl-deco-tape-group'],
-  shape: ['shape-redact-toggle', 'shape-ellipse-shadow-toggle'],
+  shape: ['shape-redact-toggle'],   // ★기대 바뀜(t13B-05 W4): 옛 shape-ellipse-shadow-toggle 은 효과 카드로 흡수돼 걷힘
   'text-template': ['txt-shadow-controls'],
   zoom: ['zm-shadow-on', 'zm-drop-group'],
 };

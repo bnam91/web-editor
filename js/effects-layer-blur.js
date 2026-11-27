@@ -5,10 +5,11 @@
      FigCraft 꼴: 이름 = Effect::TYPES «Layer blur»(crates/doc/src/props.rs Effect::TYPES) · 몸 = 종류 드롭다운 Uniform/Progressive
      + Blur 한 칸(panels/right/effects.rs:203-235). Progressive = 다음 물결(앱에 시작/끝 값 없음 · ~/tp-briefs/out-blur-keys.md C).
    ★저장 키 새로 0 — 카드는 옛 두 키의 «꼴»만 바꾼다(out-blur-keys.md B):
-     ☑ «원본 숨김» 켬 = data-redact(세기 1..100 = px×5 · 최대 20px) — 내보낼 때 원본을 뺀다(HTML·Figma·h2c 회색 덮개 · capture-safety)
-     ☐ 끔            = data-decor-blur(1..40 px) — 원본 그대로 싣고 흐리게만(HTML CSS filter · Figma LAYER_BLUR)
-     둘 다 있으면 가림이 이긴다(화면·내보내기와 같은 답) ⇒ 줄 하나 · 체크 켬 · 흐림 키는 건드리지 않고 둔다(옛 바이트).
-   ★체크 바꿈 = 값을 옮겨 쓴다(px 그대로) · 이력 = push-before 한 칸(⌘Z 한 번에 되돌림).
+     ★(라)+ⓒ 현빈 261127 «라»: 카드의 «원본 숨김» 체크는 걷었다 — 새로 거는 Layer blur = 늘 흐림. 가림 키는 옛 문서에서만 읽는다(카드 = «옛 가림» 한 줄 + [흐림으로 바꾸기]).
+     옛 가림        = data-redact(세기 1..100 = px×5 · 최대 REDACT_MAX_PX) — 내보낼 때 원본을 뺀다(HTML·Figma·h2c 회색 덮개 · capture-safety)
+     흐림           = data-decor-blur(1..40 px) — 원본 그대로 싣고 흐리게만(HTML CSS filter · Figma LAYER_BLUR)
+     둘 다 있으면 가림이 이긴다(화면·내보내기와 같은 답) ⇒ 줄 하나 · 옛 가림 줄 · 흐림 키는 건드리지 않고 둔다(옛 바이트).
+   ★[흐림으로 바꾸기] = 값을 옮겨 쓴다(px 그대로) · 이력 = push-before 한 칸(⌘Z 한 번에 되돌림).
    ★눈 = 값 보존 끔(걸린 키 «전부» — 둘 다 있으면 둘 다) · × = 네 키 다 지움.
    ★옛 두 파일의 읽기·쓰기 문(fxBlurOf·setFxBlur·fxDecorBlurOf·setFxDecorBlur · window 전역 · MCP/CDP 길)은 그대로 — 명부 등록만 이 파일로 옮겼다.
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -59,9 +60,11 @@ function _cardHtml(el, P) {
   const fx = fxLayerBlurOf(el), open = fxIsCardOpen(el, 'layerblur');
   const eye = (window.EYE_ICONS || {})[fx.state === 'off' ? 'hidden' : 'shown'] || '';
   const max = fx.hide ? REDACT_MAX_PX : DECOR_BLUR_MAX;
-  const chk = window.checkHTML
-    ? window.checkHTML({ id: `${P}-fxlb-hide`, label: '원본 숨김(내보낼 때 원본 빼기)', checked: fx.hide })
-    : `<label><input type="checkbox" id="${P}-fxlb-hide"${fx.hide ? ' checked' : ''}> 원본 숨김(내보낼 때 원본 빼기)</label>`;
+  /* ★(라)+ⓒ 현빈 261127: 체크 0 — 옛 가림(data-redact) 문서만 한 줄 + 단추. 누를 때만 흐림으로 옮긴다(열기·자동 저장은 손 0)
+     ★지디 리뷰 ①: 눈 끔 = data-redact-off — 덮개 선택자(REDACT_HOST_SEL) 밖이라 원본이 나간다 ⇒ 글은 켬일 때만 «원본 빠짐» */
+  const legacy = fx.hide
+    ? `<div class="prop-row"><span class="prop-hint" id="${P}-fxlb-legacy" style="flex:1;min-width:0;">${fx.state === 'on' ? '옛 가림 — 내보낼 때 원본 빠짐' : '꺼짐 — 내보낼 때 원본 나감'}</span><button class="prop-btn-sm" id="${P}-fxlb-to-decor" title="원본 + 흐림으로(Figma Layer blur 꼴) · 내보낼 때 원본이 실린다">흐림으로 바꾸기</button></div>`
+    : '';
   return `
       <div class="prop-cell-card${open ? ' expanded' : ''}" id="${P}-fxlb-card" data-fx-type="layerblur">
         <div class="prop-cell-card-header" id="${P}-fxlb-head">
@@ -73,7 +76,7 @@ function _cardHtml(el, P) {
           <div class="prop-row">
             <select class="prop-select" id="${P}-fxlb-type" style="flex:1;min-width:0;" aria-label="Blur type" title="Progressive = 다음 물결"><option value="uniform" selected>Uniform</option></select>
           </div>
-          <div class="prop-row">${chk}</div>
+          ${legacy}
           <div class="prop-row">
             <span class="prop-label">Blur</span>
             <input type="range" class="prop-slider" id="${P}-fxlb-slider" min="0" max="${max}" step="${fx.hide ? 0.2 : 1}" value="${fx.px}">
@@ -88,7 +91,7 @@ function _wireCard(el, P, again) {
   $('fxlb-del')?.addEventListener('click', (e) => { e.stopPropagation(); setFxLayerBlur(el, { state: 'none' }); window.pushHistory?.('효과 끔'); again(); });
   $('fxlb-eye')?.addEventListener('click', (e) => { e.stopPropagation(); setFxLayerBlur(el, { state: fxLayerBlurOf(el).state === 'off' ? 'on' : 'off' }); again(); });
   $('fxlb-head')?.addEventListener('click', () => { const b = $('fxlb-body'); if (!b) return; const open = b.hidden; b.hidden = !open; fxSetCardOpen(el, 'layerblur', open); $('fxlb-card')?.classList.toggle('expanded', open); });
-  $('fxlb-hide')?.addEventListener('change', (e) => { setFxLayerBlur(el, { hide: !!e.target.checked }); again(); });
+  $('fxlb-to-decor')?.addEventListener('click', (e) => { e.stopPropagation(); setFxLayerBlur(el, { hide: false }); again(); });
   const sl = $('fxlb-slider'), n = $('fxlb-num');
   if (!sl || !n) return;
   const keep = () => (fxLayerBlurOf(el).state === 'off' ? 'off' : 'on');

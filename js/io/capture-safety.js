@@ -10,7 +10,7 @@
 // 경로에서만» 호출해야 한다. 네이티브 경로의 clone에 걸면 정상 블러까지 망가진다.
 import { parseGradient } from '../props/gradient-model.js';
 import { stripImageMemoForCapture } from '../image-memo.js';
-import { liftSvgTransformsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
+import { liftSvgTransformsForH2C, prepFxShadowsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
 import { REDACT_HOST_SEL } from '../effects/image-redact.js';   /* ★이미지 블러(Redact) 호스트 명부 한 자리(1012t1 C1) */
 import { NON_CONTENT_UI_SELECTOR } from './editor-ui-roster.js';   /* ★R1 261023 — ★«편집 전용 UI» 명부 ★한 집. ⛔여기에 줄을 ★베껴 쓰지 마라 */
 
@@ -30,11 +30,18 @@ export function neutralizeRedactForH2C(root) {
     el.style.background = REDACT_OPAQUE_FILL;
     el.style.backgroundColor = REDACT_OPAQUE_FILL;
   }
-  /* ★이미지 블러(Redact, 1012t1 C1) — 그림 상자의 ::after backdrop-filter 도 html2canvas 가 못 그린다
+  coverRedactImagesForCapture(root);
+}
+
+/* ★이미지 블러(Redact, 1012t1 C1) — 그림 상자의 ::after backdrop-filter 도 html2canvas 가 못 그린다
      (plan-C1 §3 M4 실측: 원본 그대로 찍힘). ⇒ 같은 원칙으로 «그림 자체를 걷고» 불투명 회색으로 채운다.
      src 까지 지우는 까닭: 단독 HTML 내보내기는 클론 HTML 을 그대로 뱉는다 — 숨기기만 하면 원본 주소가 파일에 남는다.
      canvas 포함: 색보정 굽기가 img 를 canvas 로 갈아 끼운 뒤일 수 있다.
-     호스트 자신(D4 컴패리전 셀처럼 배경그림 div)이면 box = 호스트. */
+     호스트 자신(D4 컴패리전 셀처럼 배경그림 div)이면 box = 호스트.
+   ★172 지디 리뷰 ②: 네이티브(CDP) PNG 길도 이것을 부른다(export-image.js captureCloneToCanvas) — 화면 흐림을 찍으면 원본 픽셀이 흐린 채 나간다(약한 세기면 읽힘).
+     도형 가림막(.shape-redact)은 네이티브가 backdrop-filter 를 그대로 그리므로 h2c 길에서만 칠한다(위). */
+export function coverRedactImagesForCapture(root) {
+  if (!root) return;
   const hosts = [
     ...(root.matches?.(REDACT_HOST_SEL) ? [root] : []),
     ...root.querySelectorAll(REDACT_HOST_SEL),
@@ -774,6 +781,7 @@ export async function captureSectionImage(sec) {
        (월계수 오른 잎 거울이 ★썸네일에서 사라지던 자리 · 현빈 2026-10-09). ★까닭·실측은 h2c-prep.js 머리말.
        ⛔클론이 ★document 에 ★붙은 «뒤»라야 한다 — detached 면 computed transform 이 ★빈 문자열이다. */
     try { liftSvgTransformsForH2C(clone); } catch (e) { console.warn('[capture] svg transform 올리기 실패:', e); }
+    try { prepFxShadowsForH2C(clone); } catch (e) { console.warn('[capture] 배열 그림자 손질 실패:', e); }   /* t13B-05 — Inner inset·도형 Drop 밖 */
 
     const bgColor = sec.style.backgroundColor || sec.style.background || '#ffffff';
     const canvas = await html2canvas(clone, {

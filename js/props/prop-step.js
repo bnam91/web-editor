@@ -1,7 +1,8 @@
 import { propPanel } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
-import { alignBtn, blockHeaderHTML, checkHTML } from './_helpers.js';
+import { alignBtn, blockHeaderHTML, checkHTML, overlayToggleBtnHTML } from './_helpers.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸 둘(제목·설명)
 
@@ -109,6 +110,7 @@ export function showStepProperties(block, activeIdxArg) {
     /* 옛 절 → 틀 절: Direction·Style → Type · Steps → Content · Badge 크기 → Size · Align·간격·연결선 → Layout ·
        L/R Padding → Padding · 글자 크기 → Typography · 색 전부(카드 배경·배지·제목·설명) → Fill · 배지 시작·형식 → Badge */
     sections: [
+      sec('position', floatPositionRowHTML({ prefix: 'stb', posEl: block }), { headTools: overlayToggleBtnHTML({ id: 'stb-float-toggle', active: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', `
       <div class="prop-align-group" id="stb-orient-group">
         <button class="prop-align-btn${stepOrient === 'vertical'   ? ' active' : ''}" data-orient="vertical"   style="flex:1">세로</button>
@@ -429,6 +431,8 @@ export function showStepProperties(block, activeIdxArg) {
        ⇒ 늘리고 «난 뒤»에 한 번 더 찍는다(⛔옮기기가 아니라 더하기). */
     window.pushHistory?.('스텝 추가');
   });
+  wireFloatToggle({ block, buttonId: 'stb-float-toggle', rerender: () => { showStepProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block, xId: 'stb-x-number', yId: 'stb-y-number' });
 }
 
 window.showStepProperties = showStepProperties;

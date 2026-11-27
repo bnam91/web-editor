@@ -12,10 +12,10 @@
 // 로드 후 ensureLiner가 path id / d / 폰트를 재계산한다.
 
 const LINER_PRESETS = [
-  { value: 'round',    label: '둥글게 (글 기준)' },   // LINETEXT-ARC «기본 둥글게»(현빈 261121 · 지디 추천) — 위로 아치 · 반지름을 비우면 글이 호 약 120° 가 되게 글 길이에 맞춰 저절로
-  { value: 'arc-up',   label: 'Arc Up (위로 아치)' },
-  { value: 'arc-down', label: 'Arc Down (아래 오목)' },
-  { value: 'wave',     label: 'Wave (물결)' },
+  { value: 'round',    label: '둥글게', title: '둥글게 (글 기준)' },   // LINETEXT-ARC «기본 둥글게»(현빈 261121 · 지디 추천) — 위로 아치 · 반지름을 비우면 글이 호 약 120° 가 되게 글 길이에 맞춰 저절로
+  { value: 'arc-up',   label: '위 아치', title: 'Arc Up (위로 아치)' },
+  { value: 'arc-down', label: '아래 오목', title: 'Arc Down (아래 오목)' },
+  { value: 'wave',     label: '물결', title: 'Wave (물결)' },
   { value: 'circle',   label: '원형' }
 ];
 
@@ -548,9 +548,29 @@ function ensureLiner(block) {
   } catch (e) { /* malformed dataset → ignore */ }
 }
 
-// ── prop-panel 증강 (프리셋 select + 곡률 슬라이더) ──
+// ── 표준 부품(ES 모듈) — classic 스크립트라 부팅 때 동적 import 로 한 번 당겨 둔다(같은 URL = 같은 모듈 인스턴스) ──
+//   shortcut: 부품이 window 로 안 나와 있어 여기서 당김 — _layout-section 이 window.layoutSlotNumberHTML 을 내면(_helpers checkHTML 꼴) 이 블럭을 걷는다
+const _LNR_BASE = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
+let _lnrStd = null;
+const _lnrStdReady = _LNR_BASE
+  ? Promise.all([import(new URL('./props/_layout-section.js', _LNR_BASE).href), import(new URL('./props/_helpers.js', _LNR_BASE).href)])
+      .then(([lay, h]) => { _lnrStd = { slot: lay.layoutSlotNumberHTML, scrub: h.wireNumberScrub }; }).catch((e) => console.warn('[liner] 표준 부품을 못 불러왔다', e))
+  : Promise.resolve();
+const LNR_NUM_IDS = ['lnr-fontsize', 'lnr-curvature', 'lnr-letterspacing', 'lnr-startangle', 'lnr-outline-width'];
+/** 숫자 칸 값 — 빈 칸·NaN = 지금 값(d) · 칸의 min/max 로 자름(옛 슬라이더가 막던 범위) */
+function _lnrNum(panel, id, parse, d) {
+  const n = panel.querySelector('#' + id); if (!n) return d;
+  const v = parse(n.value); if (!Number.isFinite(v)) return d;
+  return Math.min(n.max === '' ? Infinity : +n.max, Math.max(n.min === '' ? -Infinity : +n.min, v));
+}
+
+// ── prop-panel 증강 (프리셋 select + Curve 숫자 칸) ──
 function enhanceLinerPropPanel(block) {
   if (!block || !block.classList.contains('liner-block')) return;
+  if (!_lnrStd) {   // 부품 모듈이 아직(부팅 직후 한 번뿐) — 다 온 뒤 그 블럭이 아직 골라져 있으면 다시 그림
+    _lnrStdReady.then(() => { if (_lnrStd && block.isConnected && block.classList.contains('selected')) enhanceLinerPropPanel(block); });
+    return;
+  }
   let cfg;
   try { cfg = JSON.parse(block.dataset.liner || '{}'); }
   catch (e) { cfg = { ...LINER_DEFAULTS }; }
@@ -570,68 +590,61 @@ function enhanceLinerPropPanel(block) {
   curFont = Math.max(LNR_FONT_MIN, Math.min(LNR_FONT_MAX, curFont));
 
   const presetOpts = LINER_PRESETS
-    .map(p => `<option value="${p.value}" ${p.value === cfg.preset ? 'selected' : ''}>${p.label}</option>`)
+    .map(p => `<option value="${p.value}" ${p.value === cfg.preset ? 'selected' : ''}${p.title ? ` title="${p.title}"` : ''}>${p.label}</option>`)   // 글 = 짧은 낱말(select 폭 · liner-std) · 긴 뜻 = title
     .join('');
 
   /* ★U2(right-panel-unify) — 블록 고유 절 special 「Curve」(틀 경유 window.placeTextPanelSection · 자리 = SECTION_ORDER).
      꼴 = 표준 .prop-row/.prop-label/.prop-select(옛 인라인 색·px 폐지). id·배선 그대로. */
+  /* ★표준 블럭 슬롯 숫자(liner-std · 탑 261127) — 옛 슬라이더 다섯(숫자 칸 짝 없이 «-val» 글만) 걷음 · 숫자 칸 id = 옛 슬라이더 id(배선·시험이 그 id) · 키·범위 무변
+     라벨 = 짧은 낱말(56px 라벨 칸 · 글꼴 넓은 판에서도 안 잘림) · 긴 뜻 = 줄 title */
+  const layoutSlotNumberHTML = _lnrStd.slot;
+  const _curvOff = cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0);
   const html = `
-      <div class="prop-row">
-        <span class="prop-label">글자크기</span>
-        <input type="range" class="prop-slider" id="lnr-fontsize" min="${LNR_FONT_MIN}" max="${LNR_FONT_MAX}" step="1" value="${curFont}">
-        <span id="lnr-fontsize-val">${curFont}</span>
-      </div>
+      <div title="글자크기">${layoutSlotNumberHTML({ id: 'lnr-fontsize', label: '크기', value: curFont, min: LNR_FONT_MIN, max: LNR_FONT_MAX })}</div>
       <div class="prop-row">
         <span class="prop-label">프리셋</span>
         <select class="prop-select" id="lnr-preset">
           ${presetOpts}
         </select>
       </div>
-      <div class="prop-row">
-        <span class="prop-label" id="lnr-curvature-label">${cfg.preset === 'circle' ? '원 크기' : '곡률'}</span>
-        <input type="range" class="prop-slider" id="lnr-curvature" min="0" max="${cfg.preset === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100}" value="${cfg.curvature}"${cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? ' disabled title="반지름을 넣으면 곡률 대신 반지름이 휨을 정합니다"' : ''}>
-        <span id="lnr-curvature-val">${cfg.curvature}</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">자간</span>
-        <input type="range" class="prop-slider" id="lnr-letterspacing" min="${LINER_LS_MIN}" max="${LINER_LS_MAX}" step="0.5" value="${cfg.letterSpacing}">
-        <span id="lnr-letterspacing-val">${cfg.letterSpacing}</span>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">시작 위치</span>
-        <input type="range" class="prop-slider" id="lnr-startangle" min="0" max="360" step="1" value="${cfg.startAngle}">
-        <span id="lnr-startangle-val">${cfg.startAngle}°</span>
-      </div>
+      <div${_curvOff ? ' title="반지름을 넣으면 곡률 대신 반지름이 휨을 정합니다"' : ''}>${layoutSlotNumberHTML({ id: 'lnr-curvature', label: cfg.preset === 'circle' ? '원 크기' : '곡률', value: cfg.curvature, min: 0, max: cfg.preset === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100 })}</div>
+      ${layoutSlotNumberHTML({ id: 'lnr-letterspacing', label: '자간', value: cfg.letterSpacing, min: LINER_LS_MIN, max: LINER_LS_MAX, step: 0.5 })}
+      <div title="시작 위치(°)">${layoutSlotNumberHTML({ id: 'lnr-startangle', label: '시작', value: cfg.startAngle, min: 0, max: 360 })}</div>
       <div class="prop-row" data-own="special:Curve" id="lnr-radius-row"${cfg.preset === 'arc-up' || cfg.preset === 'arc-down' || cfg.preset === 'round' ? '' : ' hidden'}>
         <span class="prop-label">반지름</span>
         <input type="number" class="prop-number" id="lnr-radius" min="0" max="${LINER_RADIUS_MAX}" step="1" value="${cfg.radius || ''}" placeholder="자동" data-empty="auto" title="px · 비우면 블럭 폭 기준 곡률 · 넣으면 그 반지름 원 위에 글 길이만큼(반원 넘게도)">
       </div>
       <div class="prop-hint" id="lnr-radius-hint"${cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}><span class="lnr-hint-nums">${linerRadiusHintNums(block)}</span><span class="lnr-hint-auto"${cfg.preset === 'round' ? '' : ' hidden'}> · 반지름을 비우면 글 길이 기준으로 자동(글을 고치면 따라감)</span></div>
-      <div class="prop-row" id="lnr-flip-row"${cfg.preset === 'circle' || cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}>
-        ${window.checkHTML({ id: 'lnr-flip', label: '안쪽 뒤집기', checked: !!cfg.flip })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+      <div class="prop-row" id="lnr-flip-row" title="안쪽 뒤집기"${cfg.preset === 'circle' || cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}>
+        ${window.checkHTML({ id: 'lnr-flip', label: '뒤집기', checked: !!cfg.flip })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>
       <div class="prop-row" data-own="special:Curve">   <!-- 절 정체 = special:<제목>(게이트 explicitOwnOf · prop-annotation 꼴) — 옛 «special» 은 없는 절이라 빨강(V6 · Electron 전수 261122) -->
         <span class="prop-label">외곽선</span>
         <input type="color" id="lnr-outline-color" value="${cfg.strokeColor || '#000000'}" aria-label="곡선 글자 외곽선 색">
-        <input type="range" class="prop-slider" id="lnr-outline-width" min="0" max="${LINER_STROKE_MAX}" step="0.5" value="${cfg.strokeWidth || 0}" aria-label="곡선 글자 외곽선 두께">
-        <span id="lnr-outline-width-val">${cfg.strokeWidth || 0}</span>
-      </div>`;
+      </div>
+      <div data-own="special:Curve" title="곡선 글자 외곽선 두께">${layoutSlotNumberHTML({ id: 'lnr-outline-width', label: '두께', value: cfg.strokeWidth || 0, min: 0, max: LINER_STROKE_MAX, step: 0.5 })}</div>`;
 
   window.placeTextPanelSection?.(propPanel, 'special', html, { title: 'Curve', id: 'liner-controls-section' });
-  { const h = propPanel.querySelector('#lnr-radius-hint'); if (h) h._lnrBlock = block; }   // applyLiner 가 이 블럭일 때만 안내 수를 고친다
+  { const h = propPanel.querySelector('#lnr-radius-hint'); if (h) h._lnrBlock = block; }
+  { const cv = propPanel.querySelector('#lnr-curvature');   // 옛 마크업이 칸에 달던 것 — 라벨 id(프리셋 바뀔 때 글을 고친다) · 막힘
+    const cl = cv?.closest('.ui-lay-slot-num')?.querySelector('.prop-label'); if (cl) cl.id = 'lnr-curvature-label';
+    if (cv) cv.disabled = _curvOff; }
+  ['lnr-curvature', 'lnr-letterspacing', 'lnr-startangle', 'lnr-outline-width'].forEach((id) => propPanel.querySelector('#' + id)?.addEventListener('change', () => { const c = read(); const n = propPanel.querySelector('#' + id); const k = { 'lnr-curvature': 'curvature', 'lnr-letterspacing': 'letterSpacing', 'lnr-startangle': 'startAngle', 'lnr-outline-width': 'strokeWidth' }[id]; if (n) n.value = String(c[k]); }));
+  LNR_NUM_IDS.forEach((id) => { const n = propPanel.querySelector('#' + id); if (n) _lnrStd.scrub(propPanel.querySelector(`#${id}-scrub`), n, { min: +n.min, max: +n.max }); });   // 라벨 끌기 — 놓을 때 change 한 번(아래 change 배선 = 이력)   // applyLiner 가 이 블럭일 때만 안내 수를 고친다
 
+  const cfgNow = () => { try { return { ...LINER_DEFAULTS, ...JSON.parse(block.dataset.liner || '{}') }; } catch (e) { return { ...LINER_DEFAULTS }; } };
   const read = () => {
     { const pv0 = propPanel.querySelector('#lnr-preset').value, cv0 = propPanel.querySelector('#lnr-curvature');   // 181 — max 를 먼저 고쳐 값이 잘린 뒤 읽는다
-      if (cv0) { cv0.max = String(pv0 === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100); const vv = propPanel.querySelector('#lnr-curvature-val'); if (vv) vv.textContent = cv0.value; } }
+      if (cv0) cv0.max = String(pv0 === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100); }
     const next = {
       preset:        propPanel.querySelector('#lnr-preset').value,
-      curvature:     parseInt(propPanel.querySelector('#lnr-curvature').value),
-      letterSpacing: parseFloat(propPanel.querySelector('#lnr-letterspacing').value),
-      startAngle:    parseInt(propPanel.querySelector('#lnr-startangle').value),
+      curvature:     _lnrNum(propPanel, 'lnr-curvature', parseInt, cfgNow().curvature),
+      letterSpacing: _lnrNum(propPanel, 'lnr-letterspacing', parseFloat, cfgNow().letterSpacing),
+      startAngle:    _lnrNum(propPanel, 'lnr-startangle', parseInt, cfgNow().startAngle),
       radius:        normRadius(propPanel.querySelector('#lnr-radius')?.value),
       flip:          !!propPanel.querySelector('#lnr-flip')?.checked,
       strokeColor:   propPanel.querySelector('#lnr-outline-color')?.value || '',
-      strokeWidth:   parseFloat(propPanel.querySelector('#lnr-outline-width')?.value) || 0
+      strokeWidth:   _lnrNum(propPanel, 'lnr-outline-width', parseFloat, cfgNow().strokeWidth || 0)
     };
     const arc = next.preset === 'arc-up' || next.preset === 'arc-down', round = next.preset === 'round';   // 줄 보이기 — 반지름 = arc·둥글게 · 뒤집기 = circle·둥글게·반지름 모드
     propPanel.querySelector('#lnr-radius-row')?.toggleAttribute('hidden', !(arc || round));
@@ -645,13 +658,17 @@ function enhanceLinerPropPanel(block) {
 
   // 글자크기 — userFont 단일소스(미러 style.fontSize) 갱신 → applyLiner(곡률 다운스케일/fit는 그 위에 재계산)
   propPanel.querySelector('#lnr-fontsize')?.addEventListener('input', e => {
+    if (e.target.value === '') return;   // 지우는 중 — 칸을 떠날 때(change) 되돌림
     const v = Math.max(LNR_FONT_MIN, Math.min(LNR_FONT_MAX, parseInt(e.target.value) || LNR_FONT_MIN));
-    propPanel.querySelector('#lnr-fontsize-val').textContent = String(v);
     const mr = findLinerMirror(block);                  // 라이브 미러 재조회(closure stale 방지)
     if (mr) mr.style.fontSize = v + 'px';               // 직렬화로 round-trip 보존
     applyLiner(block);                                   // dataset+미러에서 재계산 (effFont 미저장)
   });
-  propPanel.querySelector('#lnr-fontsize')?.addEventListener('change', () => {
+  propPanel.querySelector('#lnr-fontsize')?.addEventListener('change', e => {
+    const mr = findLinerMirror(block), cur = parseInt(mr && mr.style.fontSize) || curFont;
+    const v = e.target.value === '' ? cur : Math.max(LNR_FONT_MIN, Math.min(LNR_FONT_MAX, parseInt(e.target.value) || cur));
+    e.target.value = String(v);
+    if (mr && mr.style.fontSize !== v + 'px') { mr.style.fontSize = v + 'px'; applyLiner(block); }
     window.pushHistory?.('곡선 텍스트 글자크기'); window.scheduleAutoSave?.();
   });
   propPanel.querySelector('#lnr-preset')?.addEventListener('change', () => {
@@ -666,25 +683,16 @@ function enhanceLinerPropPanel(block) {
     if (lbl) lbl.textContent = (propPanel.querySelector('#lnr-preset').value === 'circle') ? '원 크기' : '곡률';
     read(); window.pushHistory?.('곡선 텍스트 프리셋'); window.scheduleAutoSave?.();
   });
-  propPanel.querySelector('#lnr-curvature')?.addEventListener('input', e => {
-    propPanel.querySelector('#lnr-curvature-val').textContent = e.target.value;
-    read();
-  });
+  propPanel.querySelector('#lnr-curvature')?.addEventListener('input', e => { if (e.target.value !== '') read(); });
   propPanel.querySelector('#lnr-curvature')?.addEventListener('change', () => {
     window.pushHistory?.('곡선 텍스트 곡률'); window.scheduleAutoSave?.();
   });
-  propPanel.querySelector('#lnr-letterspacing')?.addEventListener('input', e => {
-    propPanel.querySelector('#lnr-letterspacing-val').textContent = e.target.value;
-    read();
-  });
+  propPanel.querySelector('#lnr-letterspacing')?.addEventListener('input', e => { if (e.target.value !== '') read(); });
   propPanel.querySelector('#lnr-letterspacing')?.addEventListener('change', () => {
     window.pushHistory?.('곡선 텍스트 자간'); window.scheduleAutoSave?.();
   });
   // 시작 위치(회전) — input 마다 실시간 연속 이동(라이브 미리보기), change 시 history/autosave
-  propPanel.querySelector('#lnr-startangle')?.addEventListener('input', e => {
-    propPanel.querySelector('#lnr-startangle-val').textContent = e.target.value + '°';
-    read();
-  });
+  propPanel.querySelector('#lnr-startangle')?.addEventListener('input', e => { if (e.target.value !== '') read(); });
   propPanel.querySelector('#lnr-startangle')?.addEventListener('change', () => {
     window.pushHistory?.('곡선 텍스트 시작위치'); window.scheduleAutoSave?.();
   });
@@ -693,7 +701,8 @@ function enhanceLinerPropPanel(block) {
   propPanel.querySelector('#lnr-flip')?.addEventListener('change', () => { read(); window.pushHistory?.('곡선 텍스트 뒤집기'); window.scheduleAutoSave?.(); });
   propPanel.querySelector('#lnr-outline-color')?.addEventListener('input', () => read());
   propPanel.querySelector('#lnr-outline-color')?.addEventListener('change', () => { window.pushHistory?.('곡선 텍스트 외곽선'); window.scheduleAutoSave?.(); });
-  propPanel.querySelector('#lnr-outline-width')?.addEventListener('input', (e) => { propPanel.querySelector('#lnr-outline-width-val').textContent = e.target.value; read(); });
+  propPanel.querySelector('#lnr-outline-width')?.addEventListener('input', (e) => { if (e.target.value !== '') read(); });
+  /* change = 칸 값 바로잡기(빈 칸·범위 밖 → read 가 고친 값) — 이력 배선(아래·위 change)보다 먼저 단다 */
   propPanel.querySelector('#lnr-outline-width')?.addEventListener('change', () => { window.pushHistory?.('곡선 텍스트 외곽선'); window.scheduleAutoSave?.(); });
 }
 
