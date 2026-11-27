@@ -8,10 +8,13 @@ import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumb
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from './color-picker.js';
 import { strokeSectionHTML, wireStrokeSection } from './_stroke-section.js';
+import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
+const FILL_EYE_LATER = '칠 숨김은 다음 판';   // 지디 판정 220 — 렌더러가 숨김 키를 안 읽어 눈 = 보류 표식(0.9.14 FILL-EYE-HIDDEN-KEY-4BLOCKS)
 import { isBlurIntoPanel, parkEditing } from './_text-selection.js';
 import { graphFieldShown } from '../canvas-contrast.js';   // E149 — 색 칸 «보일 값»의 한 자리
 import '../graph-radial.js';   // 프로토 Z6-B — 「방사형」 유형의 렌더 · 패널 절(window.renderGraphRadial · graphRadialSectionHTML · wireGraphRadialSection)
 import { FX_SHADOW_DEFAULTS, FX_SHADOW_RANGES } from '../effects-shadow.js';   // 1017t1f4 — 그림자 x/y/blur 값·범위의 임자(⛔새 수 0 — 그 쪽을 그대로 읽는다)
+import { fxAddOffHTML } from '../effects-registry.js';   // 224 — 붙일 효과 없음 = 비활성 «효과 추가…» 머리
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
 /* 표준 Typography 크기칸 하나(챗 선례 prop-chat.js) — 부위 이름은 칸 위 field-label. 숫자칸 id = <p>-size-number(부품 계약 _typo-section.js:216) */
 const _typoSize = (p, label, size, sizeMin, sizeMax) => `
@@ -529,11 +532,10 @@ ${_bar.size || ''}`),
       ${layoutPadSlotHTML({ xId: 'grb-padx-number', x: padX, max: 80 })}
 ` : ''}`),
       sec('typography', `${_typoSize('grb-label', '라벨', labelSize, LABEL_SIZE_MIN, 28)}${_bar.typography || ''}`),   // 라벨 숫자칸 = grb-label-size-number(옛 grb-label-number · 부품 계약) · 저장 키 labelSize 그대로
+      /* 미카사 18판 220 — 라벨 색상 = 표준 칠 줄(눈·−) · 눈 막힘 = 렌더러가 fillHidden 을 안 읽는다(새 키 0) · 아래 부위 색 줄 그대로 */
       sec('fill', `
-      <div class="prop-row" title="값 라벨(숫자) + 카테고리 라벨 둘 다 일괄 적용. 아래 항목별로 따로 설정 가능">
-        <span class="prop-label">라벨 색상</span>
-        ${colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha })}
-      </div>
+      <span class="prop-field-label" title="값 라벨(숫자) + 카테고리 라벨 둘 다 일괄 적용. 아래 항목별로 따로 설정 가능">라벨 색상</span>
+      ${fillSectionHTML({ prefix: 'grb-fillsec', hiddenWhy: FILL_EYE_LATER, removeWhy: '라벨이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha }) })}
 ${_rd ? '' : `      <div class="prop-row" title="값 라벨(숫자)만 별도 색상">
         <span class="prop-label">값 색상</span>
         ${colorFieldHTML({ idPrefix: 'grb-vlabel', hex: _vlabelShown, alpha: parseAlphaFromColor(_vlabelShown) })}
@@ -570,7 +572,7 @@ ${_bar.fill || ''}
       /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 꺾은선: 굵기만(색 = 계열마다 · Content) · ＋/− · 위치 · ⫶ 없음 · 옛 id grb-stroke-number · 1~12 그대로 */
       sec('appearance', appearanceSectionHTML({ prefix: 'grb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'grb' }) }),   // A4 Opacity 만(모서리 없음)
       sec('stroke', chartType === 'line' ? strokeSectionHTML({ prefix: 'grb-stroke', noColor: true, noAlign: true, width: strokeWidth, minWidth: 1, maxWidth: 12, widthId: 'grb-stroke-number' }) : ''),
-      sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: '그림자', body: pieShadowSectionHTML(block.dataset) }) : ''),
+      sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: '그림자', body: pieShadowSectionHTML(block.dataset) }) : '', { headTools: _isPie ? '' : fxAddOffHTML('grb', '이 그래프 유형에 붙일 효과가 없다 — 그림자는 원(파이) 그래프만') }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       sec('special', chartType === 'line' ? `
       ${_numSlot({ id: 'grb-point-number', label: '점 크기', min: 0, max: 16, value: pointRadius })}
       <div class="prop-row">

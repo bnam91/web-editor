@@ -2,12 +2,12 @@
 // 헤더는 신규 블록 체크리스트가 요구하는 풀 구조:
 //   prop-block-label > prop-block-icon + prop-block-info + prop-block-id
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, wireRotRow, checkHTML, wireCheck } from './_helpers.js';
+import { blockHeaderHTML, wireRotRow, checkHTML, wireCheck, wireNumberScrub, alignBtn } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
 import { renderPanel, sec } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
-import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2 · C3)
-import { appearanceSectionHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity(C3)
+import { layoutSizeRowHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2 · C3)
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity(C3)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, wireStrokeSection, STROKE_POP_WHY } from './_stroke-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
@@ -23,14 +23,10 @@ function _esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/* 슬라이더 + 숫자 한 쌍. dataset[key] 에 쓰고 재렌더. */
+/* 숫자 한 칸(옛 «슬라이더 + 숫자 한 쌍»). dataset[key] 에 쓰고 재렌더.
+ * std128 W1 Zoom effects(MATRIX ③ Zoom :31 via :234·:239·:240) — 슬라이더 걷음 = 표준 Layout 슬롯 숫자(라벨 끌기) · 숫자 칸 id(`${id}-num`)·범위·키 무변 · 인자 여섯 그대로(zoom-panel-slim 이 잰다) */
 function _pairRow(id, label, value, min, max, step) {
-  return `
-    <div class="prop-row">
-      <span class="prop-label">${label}</span>
-      <input type="range" class="prop-slider" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}">
-      <input type="number" class="prop-number" id="${id}-num" min="${min}" max="${max}" step="${step}" value="${value}">
-    </div>`;
+  return layoutSlotNumberHTML({ id: `${id}-num`, label, value, min, max, step });
 }
 
 export function showZoomProperties(block) {
@@ -136,8 +132,7 @@ export function showZoomProperties(block) {
         </div>
       </div>`),
       sec('content', `
-      <div class="prop-hint">${hasImg ? '이미지 — 도형 «안»에 담긴다(모양·기하는 안 바뀐다)' : '이미지를 넣으면 도형 안을 채운다'}</div>
-      <div id="zm-img-drop" style="border:2px dashed var(--ui-border-mid, #444);border-radius:6px;padding:18px 10px;text-align:center;color:var(--ui-text-muted);font-size:11px;cursor:pointer;background:var(--ui-bg-input);">
+      <div id="zm-img-drop" title="${hasImg ? '이미지 — 도형 «안»에 담긴다(모양·기하는 안 바뀐다)' : '이미지를 넣으면 도형 안을 채운다'}" style="border:2px dashed var(--ui-border-mid, #444);border-radius:6px;padding:18px 10px;text-align:center;color:var(--ui-text-muted);font-size:11px;cursor:pointer;background:var(--ui-bg-input);">
         ${hasImg ? `<img src="${_esc(st.imgSrc)}" style="max-width:80px;max-height:80px;object-fit:contain;display:block;margin:0 auto 6px;">` : ''}
         <div>이미지 드래그앤드롭<br>또는 클릭해서 선택</div>
       </div>
@@ -157,7 +152,7 @@ export function showZoomProperties(block) {
       ${positionSectionHTML({ prefix: 'zm', posEl: null, xy: false, rot: { p: 'zm', numberId: 'zm-rot-num', value: st.rot, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'zm' }) }),   /* IAL 없음 = 일부러(0.9.13 234 · 탑 워커 fill 측정 ial-C Z0) — 줌은 늘 떠 있다(섹션 직속 · position:absolute · 제 x/y · 제 끌기) · 스티커와 같은 까닭(prop-sticker.js «IAL 없음») */
       /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 크기 슬라이더 걷음 · 한 칸(크기 = 가로 · 모양이 정비율이라 사슬 없음) · 숫자 칸 id zm-size-num·범위 무변 */
       sec('size', layoutSizeRowHTML({ prefix: 'zm-size', one: { id: 'zm-size-num', label: '크기', icon: 'px', min: 20, max: 600, value: Math.round(st.w ?? st.size) } })),
-      sec('appearance', appearanceSectionHTML({ prefix: 'zm', op: { value: window.readBlockOpacity?.(block) ?? 100 } })),   // A4 Opacity(블럭)
+      sec('appearance', appearanceSectionHTML({ prefix: 'zm', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'zm' }) }),   // std128 W1(MATRIX ③ Zoom «Appearance 머리») — 머리 눈 = 표준 보류 표식   // A4 Opacity(블럭)
       // 옛 「Text」 절 — 켬/끔·정렬·크기. 글자 색은 Fill 절(글자 꺼짐이면 흐리게)
       sec('typography', `
     <!-- ⚠️이 주석은 템플릿 리터럴 «안»이다 — ⛔백틱을 쓰면 리터럴이 «거기서 끝나» 터진다.
@@ -174,23 +169,19 @@ export function showZoomProperties(block) {
            ⇒ 글은 ★캔버스 더블클릭으로 넣는다. 이 절은 ★«입구(켬/끔)»와 ★«꾸밈»을 진다.
          ★켬/끔 라디오를 둔 까닭 = ★글자가 ★꺼져 있으면 ★더블클릭할 과녁이 ★없다(빈 확대블럭엔 글자 층이 0개).
            ⛔새 컨트롤이 아니다 — 줌 이펙트·테두리가 쓰는 ★그 라디오 꼴 그대로다. -->
-      <div class="prop-row">
+      <div class="prop-row" title="글은 캔버스에서 넣는다 — 도형을 더블클릭하면 글자가 열린다.">
         ${checkHTML({ id: 'zm-tx-on', label: '글자', checked: txOn })}   <!-- 현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체 -->
       </div>
       <div id="zm-tx-fields" style="${dim(txOn)}">
         <!-- ⛔안내문을 prop-label 안에 넣으면 «폭 56px 라벨 칸»에서 잘린다(이 파일 아래 실측 주석).
              ⇒ 폭을 다 쓰는 행에 둔다 — Handles 절(옛 「손잡이」)이 쓰는 그 꼴 그대로. -->
-        <div class="prop-row">
-          <span style="font-size:10px;color:var(--ui-text-muted);line-height:1.5;">
-            글은 캔버스에서 넣는다 — 도형을 더블클릭하면 글자가 열린다.
-          </span>
-        </div>
+        <!-- std128 W1 Zoom typography(MATRIX ③ :183-186) — 안내 날 span = 위 «글자» 줄 title · 정렬 손짠 글자 단추(:189-195) = 표준 정렬 단추 text 계열(모달 Text 정렬과 같은 그림) · data-txa·저장 키 txa 무변 -->
         <div class="prop-row">
           <span class="prop-label">정렬</span>
           <div class="prop-align-group" id="zm-txa-group">
-            <button class="prop-align-btn${st.txa === 'left'   ? ' active' : ''}" data-txa="left">왼쪽</button>
-            <button class="prop-align-btn${st.txa === 'center' ? ' active' : ''}" data-txa="center">가운데</button>
-            <button class="prop-align-btn${st.txa === 'right'  ? ' active' : ''}" data-txa="right">오른쪽</button>
+            ${alignBtn('text', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: st.txa === 'left',   attrs: { 'data-txa': 'left' } })}
+            ${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: st.txa === 'center', attrs: { 'data-txa': 'center' } })}
+            ${alignBtn('text', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: st.txa === 'right',  attrs: { 'data-txa': 'right' } })}
           </div>
         </div>
         ${buildTypographySectionHtml({
@@ -321,7 +312,7 @@ ${narrowRow}
   const bindPair = (id, key, label, min, max) => {
     const s = propPanel.querySelector('#' + id);
     const n = propPanel.querySelector('#' + id + '-num');
-    if (!n || (!s && id !== 'zm-rot')) return;   // Q20(시안 v10) — 회전만 슬라이더 없이 각도 칸
+    if (!n) return;   // Q20(시안 v10) 회전 · std128 W1 _pairRow — 슬라이더 없이 숫자 칸(s 는 null)
     const apply = v => {
       const val = Math.min(max, Math.max(min, v));
       /* ★크기 슬라이더는 «덧씌우개»를 지운다 — 안 지우면 핸들로 한 번 끈 뒤로 슬라이더가
@@ -344,6 +335,7 @@ ${narrowRow}
     const commit = () => { window.pushHistory?.(label); window.triggerAutoSave?.(); };
     s?.addEventListener('change', commit);
     n.addEventListener('change', commit);
+    wireNumberScrub(propPanel.querySelector('#' + id + '-num-scrub'), n, { min, max });   // 옛 슬라이더 몫 = 라벨 끌기(없는 칸이면 조용히 0)
   };
   /* ★크기 칸은 «덧씌우개»를 지운다 — 안 지우면 핸들로 한 번 끈 뒤로 칸이 아무 반응도 안 한다(w/h 가 이기기 때문 · 옛 bindPair 규율 그대로) */
   wireLayoutSection({ commit: () => { window.pushHistory?.('확대블럭 크기'); window.triggerAutoSave?.(); },

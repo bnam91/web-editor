@@ -116,7 +116,7 @@ function makeLabelItem(text = 'Label', bg = '#e8e8e8', color = '#333333', radius
   item.dataset.color  = color;
   item.dataset.radius = isCircle ? '50%' : radius;
   item.dataset.shape  = shape;
-  item.style.backgroundColor = bg;
+  item.style.background = bg;   // grad 2/5 — 그라데이션도 칠한다(단색은 같은 결과)
   item.style.color            = color;
   item.style.borderRadius     = isCircle ? '50%' : radius + 'px';
 

@@ -1,6 +1,6 @@
 /* layer-blur-merge — 0.9.13 172 t13E-06 «Layer blur» 합침(현빈 22:43 GO · 지디 조건 · 탑 task-blur-impl.md B)
  * 가림(data-redact) + 흐림(data-decor-blur) = Effects ＋ 목록 한 항목 «Layer blur»(FigCraft props-effect.rs:33-41 Effect::TYPES 낱말)
- *   카드 = Uniform 줄(effects.rs:213-222 · Progressive 는 다음 물결) + ☑ «원본 숨김(내보낼 때 원본 빼기)» + Blur 값(px · :231-232)
+ *   카드 = Uniform 줄(effects.rs:213-222 · Progressive 는 다음 물결) + Blur 값(px · :231-232) · ★(라)+ⓒ 261127: 체크 걷음 — 옛 가림이면 «옛 가림» 줄 + [흐림으로 바꾸기]
  *   ★저장 키 새로 0: 체크 켬 = data-redact(세기 = px×5) · 끔 = data-decor-blur(px) · 둘 다 있으면 가림 이김(줄 하나 · 체크 켬)
  * L1 목록 = «Layer blur» 하나(옛 «가림»·«흐림» 항목 0) · 고르면 흐림 8px · 체크 끔
  * L2 옛 문서 셋(가림만 · 흐림만 · 둘 다) — 다시 열기 = 캔버스 바이트 무변 · 패널 = Layer blur 카드 하나(체크 켬/끔/켬)
@@ -45,8 +45,9 @@ const st = (page) => page.evaluate(() => { const ab = document.getElementById('a
   return { redact: d.redact ?? null, redactOff: d.redactOff ?? null, decor: d.decorBlur ?? null, decorOff: d.decorBlurOff ?? null, filter: getComputedStyle(img).filter }; });
 const card = (page) => page.evaluate(() => {
   const cards = [...document.querySelectorAll('#asset-fx-list .prop-cell-card')].map((c) => c.dataset.fxType);
-  const hide = document.getElementById('asset-fxlb-hide'), num = document.getElementById('asset-fxlb-num');
-  return { cards, title: document.querySelector('#asset-fxlb-card .prop-cell-card-title')?.textContent.trim() ?? null, hide: hide ? hide.checked : null, num: num ? num.value : null,
+  const num = document.getElementById('asset-fxlb-num');
+  return { cards, title: document.querySelector('#asset-fxlb-card .prop-cell-card-title')?.textContent.trim() ?? null, hide: !!document.getElementById('asset-fxlb-legacy'), num: num ? num.value : null, // ★기대 바뀜(172 (라)+ⓒ 체크 걷음 · 탑 워커 261127)
+
     type: document.getElementById('asset-fxlb-type')?.value ?? null };
 });
 const figNode = (page) => page.evaluate(async () => { const j = await window.buildFigmaExportJSON(['sL']); let node = null; const walk = (o) => { if (!o || typeof o !== 'object' || node) return; if (o.id === 'abL') { node = o; return; } Object.values(o).forEach(walk); }; walk(j);
@@ -96,22 +97,21 @@ test('L2 옛 문서 셋 — 다시 열기 = 바이트 무변 · 패널 = Layer b
   expect(errs).toEqual([]);
 });
 
-test('L3 체크 바꿈 = 값 옮겨 씀 · ⌘Z 한 번 · 켬 20px 자름', async ({ page }) => {
+test('L3 [흐림으로 바꾸기] = 값 옮겨 씀 · ⌘Z 한 번 · 20px 그대로', async ({ page }) => { // ★기대 바뀜(172 (라)+ⓒ 체크 걷음 · 탑 워커 261127): 체크 → 옛 가림 단추(가림 → 흐림 한 방향)
   const errs = await scene(page);
-  await page.evaluate(() => window.setFxDecorBlur(document.getElementById('abL'), { state: 'on', v: 12 }, { history: false }));
+  await page.evaluate(() => window.setFxBlur(document.getElementById('abL'), { state: 'on', v: 60 }, { history: false }));
   await page.evaluate(() => window.pushHistory?.('표본'));
   await openPanel(page);
-  await page.click('#asset-fxlb-hide'); await raf(page);
-  expect(await st(page), '★켬 = 가림 세기 60(12px×5) · 흐림 키 0').toEqual({ redact: '60', redactOff: null, decor: null, decorOff: null, filter: 'blur(12px)' });
   expect((await card(page)).hide).toBe(true);
+  await page.click('#asset-fxlb-to-decor'); await raf(page);
+  expect(await st(page), '★바꿈 = 흐림 12px(세기 60 ÷ 5) · 가림 키 0').toEqual({ redact: null, redactOff: null, decor: '12', decorOff: null, filter: 'blur(12px)' });
+  expect((await card(page)).hide).toBe(false);
   await page.evaluate(() => window.undo()); await raf(page);
-  expect(await st(page), '★⌘Z 한 번 = 흐림 12 로').toEqual({ redact: null, redactOff: null, decor: '12', decorOff: null, filter: 'blur(12px)' });
-  await page.evaluate(() => { const ab = document.getElementById('abL'); window.setFxDecorBlur(ab, { state: 'on', v: 30 }, { history: false }); });
+  expect(await st(page), '★⌘Z 한 번 = 가림 60 으로').toEqual({ redact: '60', redactOff: null, decor: null, decorOff: null, filter: 'blur(12px)' });
+  await page.evaluate(() => { const ab = document.getElementById('abL'); window.setFxBlur(ab, { state: 'on', v: 100 }, { history: false }); });
   await openPanel(page);
-  await page.click('#asset-fxlb-hide'); await raf(page);
-  expect(await st(page), '★30px 켬 = 20px(세기 100) 에서 자름').toEqual({ redact: '100', redactOff: null, decor: null, decorOff: null, filter: 'blur(20px)' });
-  await page.click('#asset-fxlb-hide'); await raf(page);
-  expect(await st(page), '★끔 = 흐림 20px 로 옮김').toEqual({ redact: null, redactOff: null, decor: '20', decorOff: null, filter: 'blur(20px)' });
+  await page.click('#asset-fxlb-to-decor'); await raf(page);
+  expect(await st(page), '★세기 100 = 흐림 20px 로 옮김').toEqual({ redact: null, redactOff: null, decor: '20', decorOff: null, filter: 'blur(20px)' });
   expect(errs).toEqual([]);
 });
 
@@ -119,16 +119,15 @@ test('L4 내보내기 — 원본 숨김 켬 = 원본 0 · 끔 = 원본 그대로
   const errs = await scene(page);
   await openPanel(page); await page.selectOption('#asset-fx-add', 'layerblur'); await raf(page);
   const offP = await png(page), offH = await htmlOut(page), offF = await figNode(page);
-  await page.click('#asset-fxlb-hide'); await raf(page);
+  await page.evaluate(() => { const ab = document.getElementById('abL'); window.setFxLayerBlur(ab, { hide: true }); window.showAssetProperties(ab); }); await raf(page); // ★기대 바뀜(172 (라)+ⓒ 체크 걷음 · 탑 워커 261127): 켬 = 옛 가림 문서 꼴(API)
   const onP = await png(page), onH = await htmlOut(page), onF = await figNode(page);
   console.log(`[L4 실측] ${JSON.stringify({ offP, onP, offH, onH, offF, onF })}`);
   expect([offH.hasData, offH.blur], '★끔 HTML = 원본 src + filter blur').toEqual([true, true]);
   expect(offF, '★끔 Figma = 원본 + decorBlur 8 (렌더러 LAYER_BLUR 갈래 · sangpe_to_figma.mjs block.decorBlur)').toEqual({ srcIsOrig: true, srcNull: false, redact: false, decorBlur: 8 });
   expect([onH.hasData, onH.anyPng], '★켬 HTML = 원본 src 걷힘(파일에 원본 PNG 0)').toEqual([false, false]);
   expect(onF, '★켬 Figma = src null + redact 덮개 (렌더러 set_fill_color 갈래 · block.redact)').toEqual({ srcIsOrig: false, srcNull: true, redact: true, decorBlur: null });
-  /* PNG native(CDP) = 화면 그대로 — 켬이어도 회색 덮개가 아니라 화면 흐림과 같은 픽셀(원본 픽셀은 8px 흐림 뒤 것만) */
-  expect([offP.native, onP.native, offP.gray < 0.05, onP.gray < 0.05], '★PNG native 둘 다 화면 그대로(회색 아님)').toEqual([true, true, true, true]);
-  expect(Math.abs(onP.edge - offP.edge) <= 4, `★PNG 켬 = 끔과 같은 흐림 ${JSON.stringify([offP, onP])}`).toBe(true);
+  /* PNG native(CDP) — 끔 = 화면 그대로 흐림 · 켬(옛 가림) = 불투명 덮개(captureCloneToCanvas 네이티브 갈래 coverRedactImagesForCapture) // ★기대 바뀜(172 지디 리뷰 ② 네이티브 PNG 도 옛 가림 덮개 · 탑 워커 261127) */
+  expect([offP.native, onP.native, offP.gray < 0.05, onP.gray > 0.95], `★PNG native · 끔 = 흐림 · 켬 = 덮개 ${JSON.stringify([offP, onP])}`).toEqual([true, true, true, true]);
   expect(errs).toEqual([]);
 });
 

@@ -221,7 +221,7 @@ test('A6 그림자 카드 — 값(X·Y·Blur·불투명도·색상)이 텍스트
   await pick(page, 'eA');
   await page.selectOption('#asset-fx-add', 'shadow'); await page.waitForTimeout(250);
   const rows = await page.evaluate(() => [...document.querySelectorAll('#asset-fxsh-body .prop-label')].map(e => e.textContent.trim()));
-  expect(rows, '칸 = 그 절과 같은 말').toEqual(['X', 'Y', 'Blur', '불투명도', '색상']);
+  expect(rows, '칸 = 그 절과 같은 말 + Spread(★기대 바뀜 t13B-05 W1·W3 · 피그마 Effects 꼴 · 에셋 = 대성 261127 ⓐ)').toEqual(['X', 'Y', 'Blur', 'Spread', '불투명도', '색상']);
   /* ⚠️브라우저가 색을 «앞»으로 돌려 적는다(drop-shadow(rgba(...) 2px 2px 4px)) — 순서를 박지 않고 조각으로 잰다 */
   const f0 = await page.evaluate(() => document.getElementById('eA').style.filter);
   expect(f0, '기본값이 그대로 그려졌다').toContain('2px 2px 4px');

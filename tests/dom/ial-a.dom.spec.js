@@ -156,7 +156,7 @@ for (const C of CASES) {
       const html = await page.evaluate(async () => {
         const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click; let cap = null;
         URL.createObjectURL = (b) => { cap = b; return 'blob:ial-a'; }; HTMLAnchorElement.prototype.click = function () {};
-        try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+        try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); }   /* HTML 내보내기 = 관리자만(100 HTML-EXPORT-ADMIN-ONLY-01) — W4 03144ee60 · f7f79658e 52 파일과 같은 꼴 */ finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
         return cap ? await cap.text() : '';
       });
       const hp = await page.evaluate(({ html, cls }) => {

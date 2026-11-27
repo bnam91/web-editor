@@ -2692,6 +2692,40 @@ body.redact-mosaic-off .shape-block.shape-redact[data-shape-redact-mode="mosaic"
 .frame-block:has(.shape-block.selected) {
   overflow: visible;
 }
+/* t13B-05 — 다중 그림자(fxShadows) 도형의 래퍼(도형 하나를 감싼 껍데기)는 안 자른다 — drop 이 도형 상자 밖으로 번진다.
+   직속 자식만(바깥 사용자 프레임의 내용 자르기는 그대로). 옛 6키 도형은 t13B-01 의 같은 꼴 규칙이 맡는다. */
+.frame-block:has(> .shape-block[data-fx-shadows]) {
+  overflow: visible;
+}
+/* t13B-05 W2 — 프레임 Inner 그림자 = 자식 «위» 한 겹(현빈 R3). 값은 인라인 변수 --fxsh-inner(js/effects-shadow.js _applyRows 가 씀).
+   클릭은 통과 · 모서리는 프레임을 따름 · 지나갈 때 덮개(같은 ::after 의 배경)와 함께 선다(덮개는 배경만 칠함). */
+.frame-block[data-fx-shadows]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: var(--fxsh-inner, none);
+  z-index: 100;
+}
+/* 리뷰(지디 261127 V4) — 자식 z-index 가 100 을 넘어도 Inner 가 위: Inner 줄이 있는 프레임의 겹만 맨 위로.
+   ⛔isolation: isolate 는 쓰지 않는다 — filter 와 같이 걸리면 프레임 칠이 8% 어두워졌다(fx-shadows-render G5 · 아이맥 실측 221→203).
+   (JSON 키에 «inner» 글자는 type 값뿐 — 끈 줄도 걸리지만 겉은 같다) */
+/* 둘째 리뷰: ⓐ셀렉터 (0,3,1) = hover 덮개 규칙 «.frame-block:hover:not(.selected)::after»(0,3,1)와 같고 뒤에 있어 이긴다(지날 때도 맨 위 · W2)
+   ⓑ프레임에 z-index 0 = 쌓임 맥락만(이미 position relative) — 겹이 프레임 밖 형제 위로 새지 않는다(W3) */
+.frame-block[data-fx-shadows*="inner"] { z-index: 0; }
+.frame-block.frame-block[data-fx-shadows*="inner"]::after { z-index: 2147483647; }
+/* t13B-05 W3 — 에셋 Inner 그림자 = 그림 위 «상자» 한 겹(대성 261127 ⓐ · 현빈 R2 · FigCraft 는 알파 — 주석 js/effects-shadow.js _innerOk).
+   ::after 는 지나갈 때 덮개·움짤 표식이 쓰고 ::before 는 그림 없는 메모 칸만 쓴다 → 그림 있는 에셋의 ::before. 그림·덮개 글(z-index 2) 위 · 클릭 통과. */
+.asset-block.has-image[data-fx-shadows]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: var(--fxsh-inner, none);
+  z-index: 3;
+}
 
 /* 회전된 자식을 가진 frame은 항상 overflow 해제 —
    사용자 의도: 회전 시 frame 크기는 그대로 두되 시각적 잘림은 피한다.

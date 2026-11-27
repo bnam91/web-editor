@@ -41,6 +41,7 @@
   const CLS = 'section-bottom-handle';
   const OUT_CLS = 'sbh-out';
   const PASS_CLS = 'sbh-pass';
+  const SHOW_CLS = 'sbh-show';   // 253 ⑬ ◑ ① — 섹션 :hover 밖 «경계 밖 띠 반»에 포인터
   /* ★142 SECTION-BOTTOM-BAND-COVERS-STICKER-HANDLE-01 — 고른 블럭 손잡이(섹션 안에 사는 것). 띠(z5)는 스티커 쌓임맥락 위라 그 손잡이를 덮었다.
      shortcut: 섹션 «안»에 손잡이를 다는 블럭 중 스티커 것만 적었다 · 다른 블럭 손잡이가 섹션 바닥에서 띠에 먹히면 여기 이름을 더한다. */
   const GRIPS = '.hlb-handle, .sticker-corner-handle, .sticker-rotate-zone';
@@ -180,23 +181,47 @@
     });
   }
 
+  /* 253 ⑬ ◑(미카사 18판 C ②) — 포인터가 경계 «안»에서 그리드 블럭 위면 띠가 비킨다(맨 아래 칸 하단 1·3px 누름이 띠에 먹혀 섹션만 골라졌다).
+     경계 밖(띠 아래 반)은 그대로 띠 — 그리드 밑 «밖 2px» 끌기는 산다. 띠를 통째로 옮기는 sbh-out(글자·스티커·프레임)과 달리 그 자리만 비킨다(아래 섹션 hitzone 과 안 겹침). */
+  function overGrid(sec, ev, r) {
+    if (ev.clientY >= r.bottom) return false;
+    return [...sec.querySelectorAll('.grid-block')].some((g) => {
+      const q = g.getBoundingClientRect();
+      return q.width > 0 && ev.clientX >= q.left && ev.clientX <= q.right && ev.clientY >= q.top && ev.clientY <= q.bottom;
+    });
+  }
+
   /* ★326 — 글자 칸·스티커 바닥이 띠 안이면 손잡이를 섹션 아래로 비킨다. 띠(화면 8px · 옛 10px×배율)가 글자 끝·선 스티커를 먹었다
      (text-selection-panel R7 · w2d06d O5 — 그 자리 클릭이 편집·선택으로 안 갔다). 앱 ×3 값은 시트 326.
      shortcut: x 겹침은 안 본다(닿는 블럭이 하나라도 있으면 띠 전체를 비킨다) · 띠 폭 일부만 비킬 일이 생기면 그때 나눠라
      shortcut: 눌러 보기 «전» 마우스가 움직여야 비킨다 — 사람은 늘 움직인다 · 안 움직이고 임자를 읽는 시험은 손잡이를 본다
      ⚠️아래 섹션 hitzone 과 겹치는 간격(화면 약 26~36px)에서는 비킨 손잡이를 못 잡는다(시트 326 표 · 글자·스티커만, 프레임은 roomBelow 로 안 비킨다). */
+  /* 253 ⑬ ◑ ① — 포인터가 어느 섹션 «경계 밖 띠 반»(바닥 아래 화면 4) 안인가. 그 자리는 섹션 :hover 밖이라(canvas·아래 섹션이 받음) 띠가 안 떴다. */
+  function nearBottom(ev) {
+    for (const s of document.querySelectorAll('#canvas .section-block:not([data-ghost])')) {
+      const r = s.getBoundingClientRect();
+      if (ev.clientY >= r.bottom && ev.clientY < r.bottom + 4 && ev.clientX >= r.left && ev.clientX <= r.right) return s;
+    }
+    return null;
+  }
+  let nearSec = null;
   document.addEventListener('pointermove', (ev) => {
-    const sec = ev.target.closest && ev.target.closest('#canvas .section-block:not([data-ghost])');
-    if (!sec || sec.classList.contains('section-bottom-dragging')) return;
+    const near = document.querySelector('#canvas .section-bottom-dragging') ? nearSec : nearBottom(ev);   // 끄는 중엔 띄운 섹션을 그대로 둔다
+    if (near !== nearSec) { nearSec?.querySelector(':scope > .' + CLS)?.classList.remove(SHOW_CLS); near?.querySelector(':scope > .' + CLS)?.classList.add(SHOW_CLS); nearSec = near; }   // 표식은 손잡이에 — 손잡이는 저장·내보내기에서 통째로 걷힌다(section-serialize)
+    const own = ev.target.closest && ev.target.closest('#canvas .section-block:not([data-ghost])');
+    for (const sec of new Set([own, near])) if (sec) updateBand(sec, ev);
+  }, true);
+  function updateBand(sec, ev) {
+    if (sec.classList.contains('section-bottom-dragging')) return;
     const h = sec.querySelector(':scope > .' + CLS);
     if (!h) return;
-    h.classList.toggle(PASS_CLS, onGrip(sec, ev));   // ★142 — 손잡이 위에선 띠가 누름을 안 가져간다(스티커 밖 띠는 그대로 끈다)
     const r = sec.getBoundingClientRect();
+    h.classList.toggle(PASS_CLS, onGrip(sec, ev) || overGrid(sec, ev, r));   // ★142 — 손잡이 위에선 띠가 누름을 안 가져간다(스티커 밖 띠는 그대로 끈다) · 253 그리드 위(경계 안)도
     const band = 4;   // ⑬ 곁 — 띠가 섹션 «안»으로 먹는 화면 px(경계에 걸친 화면 8 의 안쪽 반) · 화면 px — css/section-bottom-handle.css 띠 높이 8px × --inv-zoom 과 같은 값(0.9.13 현빈QA ⑬ · 옛 10 × 배율)
     const reaches = (t) => t.getBoundingClientRect().bottom > r.bottom - band && !window.sectionPin?.isFullyHidden(t, sec);   // ⑦ 핀에 완전히 숨은 블럭은 띠에 안 닿는다
     h.classList.toggle(OUT_CLS, [...sec.querySelectorAll('.text-block, .sticker-block')].some(reaches)
       || (roomBelow(sec, r, 8) && [...sec.querySelectorAll('.frame-block')].some(reaches)));   // ⑬ 곁 — 비킨 띠는 섹션 밖에 화면 8 을 통째로 차지한다 · 틈 판정은 «안으로 먹는 4»(band)가 아니라 띠 전체 8(F3 좁은 틈에서 비키던 것 · srv 실측)
-  }, true);
+  }
   /* 337 — 끌기 중에는 띠가 놓는 자리를 먹지 않게 비킨다(그 자리에서 dragover 가 inner 로 안 가 drop 이 안 났다).
      행·블럭 dragstart 가 stopPropagation 하니 capture 로 받는다. 원본이 놓는 중 사라지면 dragend 가 안 오고,
      dragstart 가 취소되면 끌기가 없으니 drop·포인터로도 푼다. */

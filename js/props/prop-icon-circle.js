@@ -80,7 +80,7 @@ export function showIconCircleProperties(block) {
       <div class="prop-row" style="align-items:center;gap:6px;">
         <select class="prop-select" id="icb-kid-add-kind" style="flex:1 1 0;min-width:0;width:auto;"
                 title="원 «안»에 블럭을 넣는다 — 글자는 원 안에서 고친다">
-          <option value="">＋ 블럭 넣기 (원 안)…</option>
+          <option value="">＋ 블럭 넣기…</option>   <!-- std128 W1(:82 괄호) — «원 안» = 위 title -->
           ${_ICB_KID_KINDS.map(([k, ko]) => `<option value="${k}">+ ${ko}</option>`).join('')}
         </select>
       </div>
