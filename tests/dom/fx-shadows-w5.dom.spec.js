@@ -1,7 +1,9 @@
 /* fx-shadows-w5.dom.spec.js — t13B-05 W5 «왕복 · 옛 문서 무변 · 옛 판에서 새 문서 · ⌘Z · 겹 위 표시·클릭 · 내보내기» (대성·지디 261127 묶음)
  *   O1 ★옛 문서 열기 → 다른 블럭 편집 → 저장 = 옛 그림자 블럭(옛 6키 도형·프레임·에셋 + 옛 원 이너 그림자) 바이트 무변
  *   O2 ★새 꼴 문서(fixtures/fx-shadows-new-doc-2d39081af.html = 머리 2d39081af 저장 조각) 열기 — «어느 판에서 돌려도» 오류 0 · 옛 6키 줄 블럭 = 같은 filter ·
- *      배열 블럭이 무엇을 보이나를 [O2] 로 기록(바닥 e005bb293 에서 돌리면 옛 판 모습 · 판정은 사람) · 고르면 패널이 오류 없이 열림
+ *      배열 블럭이 무엇을 보이나를 [O2] 로 기록(바닥 e005bb293 에서 돌리면 옛 판 모습) · 고르면 패널이 오류 없이 열림 ·
+ *      ★에셋 Drop(spread 4) 인라인 box-shadow 는 «어느 판이든 보인다» · 옛 판(fxShadowsOf 없음) 패널엔 그 그림자 카드가 «없다»
+ *      (대성 261127 판정 = 0.9.13 알려진 한계: 옛 판 편집은 새 판이 배열을 먼저 읽어 무시 — 고치지 않고 꼴만 기록)
  *   O3 ★⌘Z 한 번 = 한 걸음 — 카드에서 Drop→Inner · 줄 더하기 · 줄 빼기 각각
  *   O4 Inner 건 프레임 — 지나갈 때 덮개(::after 배경)와 Inner(::after box-shadow) 가 같이 · 고르면 선택 외곽선 그대로
  *   O5 Inner 건 프레임 — 지나간 상태에서 자식 자리 클릭·더블클릭 결과(골라진 것) = 걸기 전과 같음
@@ -67,10 +69,13 @@ test('O2 ★새 꼴 문서 열기 — 오류 0 · 옛 6키 줄 = 같은 filter �
   });
   console.log('[O2] ' + JSON.stringify(look));
   expect(look.flatFilter, '옛 6키로 적힌 줄 = 어느 판이든 같은 filter').toContain('3px 3px 4px');
+  expect(look.assetBoxShadow, '에셋 Drop spread 인라인 = 어느 판이든 보인다').toContain('4px');
+  const oldBuild = look.cardKnows === 'no-fxShadowsOf';
   for (const id of ['nMulti', 'nFr', 'nA']) {
     const p = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + 10, q.top + q.height / 2]; }, id);
     await page.evaluate(() => window.deselectAll?.()); await page.mouse.click(p[0], p[1]);
     await expect.poll(() => page.evaluate(() => (document.querySelector('#panel-right')?.textContent || '').length > 0)).toBe(true);
+    if (id === 'nA' && oldBuild) expect(await page.evaluate(() => !!document.getElementById('asset-fxsh-card')), '옛 판 패널엔 배열 그림자 카드 없음(보이나 못 고침)').toBe(false);
   }
   expect(errs, '새 꼴 문서를 열고 골라도 오류 0').toEqual([]);
 });
