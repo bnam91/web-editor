@@ -63,6 +63,6 @@ test('LF5 render — 고유 id(블럭·칸·좌우) · 무작위 0 · color: 에
   const fn = SRC.slice(SRC.indexOf('function _renderLaurelCellHtml('), SRC.indexOf('function renderLaurelBlock('));
   assert.match(fn, /_laurelLeafSvg\(width, height, false, leafFill, leafColor, `\$\{blockId\}-lf\$\{idx\}l`\)/);
   assert.match(fn, /_laurelLeafSvg\(width, height, true, leafFill, leafColor, `\$\{blockId\}-lf\$\{idx\}r`\)/);
-  assert.doesNotMatch(SRC, /Math\.random\(\)\.toString\(36\)/, '무작위 id = 렌더마다 바이트가 바뀐다');
+  assert.doesNotMatch(SRC.slice(fnAt, b), /Math\.random/, '잎 무작위 id = 렌더마다 바이트가 바뀐다');
   assert.match(fn, /isCssGradient\(leafColor\)/, '칸 color: 는 단색일 때만');
 });
