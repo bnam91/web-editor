@@ -1,17 +1,21 @@
 /* _colorfield-load — color-picker.js 를 node 에 올린다(import 둘만 갈음: gradient-model = 실물 사본 · escHtml = _helpers.js 실물 몸 잘라 씀) · 탑 W4 261127 */
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
 import { pathToFileURL, fileURLToPath } from 'url';
+import { createRequire } from 'module';
+
+const _req = createRequire(import.meta.url);
+const { mkTmpRoot } = _req('./_tmproot.js');   // 치우기는 공용 자(_tmproot.js)가 쥔다 — tmproot-sole-owner
+const { readSrc } = _req('./_srcread.js');
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export async function loadColorPicker() {
   const P = path.join(ROOT, 'js/props');
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cf-load-'));
-  const helpers = fs.readFileSync(path.join(P, '_helpers.js'), 'utf8');
+  const tmp = mkTmpRoot('cf-load-');
+  const helpers = readSrc(P, '_helpers.js');
   const esc = helpers.slice(helpers.indexOf('export function escHtml('), helpers.indexOf('\n}\n', helpers.indexOf('export function escHtml(')) + 3).replace('export function', 'function');
   fs.copyFileSync(path.join(P, 'gradient-model.js'), path.join(tmp, 'gradient-model.mjs'));
-  const src = fs.readFileSync(path.join(P, 'color-picker.js'), 'utf8')
+  const src = readSrc(P, 'color-picker.js')
     .replace("from './gradient-model.js'", "from './gradient-model.mjs'")
     .replace(/^import \{ escHtml \} from '\.\/_helpers\.js';.*$/m, esc);
   fs.writeFileSync(path.join(tmp, 'cp.mjs'), src);

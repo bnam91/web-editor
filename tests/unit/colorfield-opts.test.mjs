@@ -5,7 +5,6 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
@@ -13,13 +12,14 @@ import { loadColorPicker, DEFAULT_CASES } from './_colorfield-load.mjs';
 
 const require = createRequire(import.meta.url);
 const { stripCommentsTA } = require('./_strip-comments.js');
+const { readSrc } = require('./_srcread.js');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const code = (f) => stripCommentsTA(fs.readFileSync(path.join(HERE, '../../js', f), 'utf8'));
+const code = (f) => stripCommentsTA(readSrc(HERE, '../../js', f));
 const M = await loadColorPicker();
 const cf = (o) => M.colorFieldHTML(o);
 
 test('G0 ★옵션 없이 = 바꾸기 전과 바이트 같음(6 꼴)', () => {
-  const gold = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/colorfield-default-golden.json'), 'utf8'));
+  const gold = JSON.parse(readSrc(HERE, 'fixtures/colorfield-default-golden.json'));
   assert.deepEqual(DEFAULT_CASES.map(cf), gold);
 });
 
