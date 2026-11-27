@@ -816,14 +816,28 @@ const _SPACING_EXEMPT = new Set([
   'open_project', 'create_project', 'duplicate_project', 'delete_project',
 ]);
 
-function _scheduleSpacingAudit(toolName) {
+/* ★감수 범위 = 이 묶음에서 MCP 가 «직속 자식을 바꾼» 섹션들. null 이 한 번이라도 오면(판정 재료 없음) 페이지 전체(옛 길). */
+let _spacingScope = new Set();
+let _spacingScopeAll = false;
+
+/** 히스토리 전후 섹션 서명(historyTip.kids)을 비교 — 자식이 바뀌었거나 새로 생긴 섹션 id 들.
+ *  재료가 한쪽이라도 없으면 null(=모름 → 옛 길). 사라진 섹션은 감수할 게 없어 뺀다. */
+function _spacingChangedSections(before, after) {
+  if (!before || !after || typeof before !== 'object' || typeof after !== 'object') return null;
+  return Object.keys(after).filter((id) => before[id] !== after[id]);
+}
+
+function _scheduleSpacingAudit(toolName, sectionIds = null) {
   if (_SPACING_DEBOUNCE_MS < 0) return;                 // 꺼짐
   if (_SPACING_EXEMPT.has(toolName)) return;
+  if (sectionIds) sectionIds.forEach((id) => _spacingScope.add(id)); else _spacingScopeAll = true;
   if (_spacingTimer) clearTimeout(_spacingTimer);
   _spacingTimer = setTimeout(() => {
     _spacingTimer = null;
+    const scope = _spacingScopeAll ? null : [..._spacingScope];
+    _spacingScope = new Set(); _spacingScopeAll = false;
     /* 도구와 «같은 줄»에 세운다 — 감수가 편집 도중의 캔버스를 만지지 않게. */
-    _serializeCall(() => runSpacingAudit({ reason: 'batch-idle', trigger: toolName }))
+    _serializeCall(() => runSpacingAudit({ reason: 'batch-idle', trigger: toolName, sectionIds: scope }))
       .catch((e) => { try { console.warn('[spacing] 감수 실패(무시하고 계속):', e && e.message); } catch (_) {} });
   }, _SPACING_DEBOUNCE_MS);
   if (_spacingTimer && typeof _spacingTimer.unref === 'function') _spacingTimer.unref();
@@ -833,7 +847,7 @@ function _scheduleSpacingAudit(toolName) {
  * 감수 한 바퀴 — 읽고(렌더러) → 계획하고(순수 spacing.js) → 적용한다(렌더러).
  * ★판단은 «한 곳»에서만 한다: 이 함수는 규격을 하나도 안 들고 있다.
  */
-async function runSpacingAudit({ sectionId = null, reason = 'manual', trigger = null } = {}) {
+async function runSpacingAudit({ sectionId = null, sectionIds = null, reason = 'manual', trigger = null } = {}) {
   const inv = _rendererInvoker;
   if (!inv || typeof inv.readSpacingSequence !== 'function' || typeof inv.applySpacingOps !== 'function') {
     return (_spacingLastRun = { ok: false, code: 'API_MISSING', reason,
@@ -846,6 +860,7 @@ async function runSpacingAudit({ sectionId = null, reason = 'manual', trigger = 
   const notes = [];
   let scanned = 0;
   for (const sec of (read.sections || [])) {
+    if (sectionIds && !sectionIds.includes(sec.sectionId)) continue;   // MCP 가 손댄 섹션만(사람이 맞춘 옆 섹션은 안 고쳐 쓴다)
     scanned++;
     const plan = _spacing.normalizePlan(sec.items || []);
     for (const n of plan.notes) notes.push(`${sec.name || sec.sectionId}: ${n}`);
@@ -5550,7 +5565,7 @@ function _registerDefaultTools() {
               type: 'object',
               properties: {
                 title: { type: 'string' }, bg: { type: 'string' }, text: { type: 'string' },
-                rows:  { type: 'array', description: '행 배열. 문자열(text행) 또는 {type:"text"|"image", text?, imgSrc?, imgFit?} 객체.' }
+                rows:  { type: 'array', description: '행 배열. 문자열(text행) 또는 {type:"text"|"image", text?, imgSrc?, imgFit?} 객체. 글 칸 서식 키(칸 서식 > 칼럼 서식 · 생략 = 지금 그대로): fontFamily · fontSize 8~96 · fontWeight 100~900 · fontStyle "italic" · textDecoration "underline"|"line-through"|"underline line-through" · lineHeight 0.8~3 · letterSpacing -10~50 · textAlign "left"|"right" · cellVAlign "top"|"bottom" · textColor·cellBg #hex.' }
               }
             }
           },
@@ -5562,7 +5577,7 @@ function _registerDefaultTools() {
               properties: {
                 index: { type: 'integer', description: '대상 칼럼 인덱스 (0-base)' },
                 title: { type: 'string' }, bg: { type: 'string' }, text: { type: 'string' },
-                rows:  { type: 'array', description: '행 배열. 문자열 또는 {type, text, imgSrc, imgFit} 객체.' }
+                rows:  { type: 'array', description: '행 배열. 문자열 또는 {type, text, imgSrc, imgFit} 객체 + 글 칸 서식 키(cols.rows 와 같음).' }
               },
               required: ['index']
             }
@@ -8277,6 +8292,7 @@ function _validateComparisonCol(c, label) {
   }
   if (c.bg !== undefined && c.bg !== null) out.bg = _validateComparisonBg(c.bg, `${label}.bg`);
   if (c.text !== undefined && c.text !== null) out.text = _validateComparisonTextColor(c.text, `${label}.text`);
+  _cmpPassKeys(c, out, CMP_COL_KEEP_KEYS_MAIN);
   if (c.rows !== undefined && c.rows !== null) {
     if (!Array.isArray(c.rows)) throw new Error(`${label}.rows must be array`);
     if (c.rows.length > 20) throw new Error(`${label}.rows length > 20`);
@@ -8287,6 +8303,11 @@ function _validateComparisonCol(c, label) {
 
 // 행 1개 검증 — 문자열(text행) 또는 {type:'text'|'image', text?, imgSrc?, imgFit?} 객체.
 // imgSrc는 렌더의 url("...") template에 들어가므로 escape 가드(banner02 imgSrc 패턴 미러).
+/* 0.9.14 110 — 렌더러 보존 명부 전부(CMP_ROW_KEEP · CMP_COL_KEEP 키 이름 · tests/unit/cmp-mcp-row-keep-keys.test.js R4 가 잰다).
+   ⛔여기서 칸을 다시 지으며 명부 키를 버리면 MCP 로 cols 를 쓸 때 위치·확대·블러·아래 글·색보정·줄이 조용히 사라진다. 값 판정은 렌더러 한 벌. */
+const CMP_ROW_KEEP_KEYS_MAIN = ['imgX', 'imgY', 'imgScale', 'cap', 'redact', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'textDecoration', 'lineHeight', 'letterSpacing', 'textAlign', 'cellVAlign', 'textColor', 'cellBg', 'adj', 'lines'];
+const CMP_COL_KEEP_KEYS_MAIN = ['titleBg', 'titleColor'];
+const _cmpPassKeys = (src, out, keys) => { for (const k of keys) if (src[k] !== undefined && src[k] !== null) out[k] = src[k]; return out; };
 function _validateComparisonRow(r, label) {
   if (r == null || typeof r === 'string') {
     const s = r == null ? '' : r;
@@ -8300,10 +8321,13 @@ function _validateComparisonRow(r, label) {
   let text = '';
   if (r.text !== undefined && r.text !== null) {
     if (typeof r.text !== 'string') throw new Error(`${label}.text must be string`);
-    if ([...r.text].length > 500) throw new Error(`${label}.text too long (>500 code points)`);
+    const hasLines = Array.isArray(r.lines) && r.lines.length > 0;   // 줄 있는 글 칸의 text = 줄 거울 · 상한은 줄마다(렌더러 _sanitizeRow 와 같은 규칙)
+    if (!(hasLines && type === 'text') && [...r.text].length > 500) throw new Error(`${label}.text too long (>500 code points)`);
     text = r.text;
   }
-  if (type === 'text') return { type: 'text', text };
+  /* B안 B4 · 0.9.14 110 — 보존 명부 키(서식 11 · 위치·확대·블러·아래 글·색보정·줄)는 «있는 그대로» 넘긴다. 범위·명부 거절은 렌더러 CMP_ROW_KEEP 한 벌(INVALID) — 여기서 두 벌을 짓지 않는다.
+     명부 = CMP_ROW_KEEP_KEYS_MAIN(메인 프로세스라 import 못 함 · 이름만 같게 · tests/unit/cmp-mcp-row-keep-keys.test.js R4 가 잼). */
+  if (type === 'text') return _cmpPassKeys(r, { type: 'text', text }, CMP_ROW_KEEP_KEYS_MAIN);
   // image
   let imgSrc = '';
   if (r.imgSrc !== undefined && r.imgSrc !== null) {
@@ -8317,7 +8341,7 @@ function _validateComparisonRow(r, label) {
     if (r.imgFit !== 'cover' && r.imgFit !== 'contain') throw new Error(`${label}.imgFit invalid: ${r.imgFit} (allowed: cover|contain)`);
     imgFit = r.imgFit;
   }
-  return { type: 'image', text, imgSrc, imgFit };
+  return _cmpPassKeys(r, { type: 'image', text, imgSrc, imgFit }, CMP_ROW_KEEP_KEYS_MAIN);
 }
 
 function _validateComparisonOpts(args, { mode } = {}) {
@@ -8876,6 +8900,7 @@ async function _handleRpc(msg) {
          ⛔withLive 를 «켜지 않는다» — 여기선 매 호출 도는 자리라 직렬화 비용을 물면 안 된다
            (실사용 프로젝트가 100MB 대다). 무거운 판정은 undo 도구가 «한 번» 한다. */
       let _before = null;
+      let _beforeKids = null;
       const _noteSeq = async (r) => {
         try {
           if (_NON_MUTATING.has(name)) return r;
@@ -8891,8 +8916,12 @@ async function _handleRpc(msg) {
                ⑵「캔버스가 실제로 바뀌었나」를 «도구 이름표»가 아니라 «히스토리 꼭대기가
                  움직였나»로 판정한다 — 이름 목록은 도구가 늘 때마다 썩는다.
                  (실측 2026-09-07: 이름으로 걸었더니 open_project 가 감수를 불러
-                  «프로젝트를 열기만 해도» 남의 갭을 고쳐 쓸 뻔했다.) */
-            _scheduleSpacingAudit(name);
+                  «프로젝트를 열기만 해도» 남의 갭을 고쳐 쓸 뻔했다.)
+               ⑶ 같은 까닭으로 «값만 고친 쓰기»도 이름표가 아니라 «섹션 직속 자식이 바뀌었나»로 가른다
+                 (실앱 261126: update_comparison_block 칼럼 제목만 고쳤는데 12초 뒤 사람 섹션에 Gap 80 —
+                  MCP-EDIT-TRIGGERS-SPACING-AUDIT-GAP-01). 바뀐 섹션만 감수 · 0 이면 예약 안 함 · 재료 없으면 옛 길. */
+            const _dirty = _spacingChangedSections(_beforeKids, t.kids);
+            if (_dirty === null || _dirty.length) _scheduleSpacingAudit(name, _dirty);
           }
         } catch (_) { /* 추적 실패는 편집을 막지 않는다 — undo 가 NOT_OURS 로 안전측 거절한다 */ }
         return r;
@@ -8904,7 +8933,7 @@ async function _handleRpc(msg) {
       if (!_NON_MUTATING.has(name) && _rendererInvoker?.historyTip) {
         /* ★seq 가 null 인 «옛 항목»(도장 이전에 생긴 것)은 0 으로 본다 —
            null 을 그대로 두면 구간 계산이 못 되고 「1칸」으로 조용히 축소된다. */
-        try { const b = await _rendererInvoker.historyTip(); if (b && b.ok !== false) _before = (b.empty || b.seq == null) ? 0 : b.seq; } catch (_) {}
+        try { const b = await _rendererInvoker.historyTip(); if (b && b.ok !== false) { _before = (b.empty || b.seq == null) ? 0 : b.seq; _beforeKids = b.kids || null; } } catch (_) {}
       }
       if (_SWITCH_EXEMPT.has(name)) {
         /* ★쓰고 나서 «되읽어» 대조한다 — _verifyApplied 주석 참고 */

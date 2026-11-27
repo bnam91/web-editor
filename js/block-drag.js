@@ -2362,9 +2362,17 @@ function bindBlock(block) {
         if (r && r.type === 'image') _cmpCell = a;
       }
       /* ★1012t1D2 — 같은 2단 규칙으로 «글자 칸 / 그 칸의 줄»을 고른다(챗 메시지/줄과 같은 꼴 · line-host lnClickAddr). 이미지 칸은 위 D3 몫. */
+      const _cmpSole = block.classList.contains('selected') && _isSoleSelectedBlock(block);
       const _lnAt = _cmpCell ? null
-        : window.lnClickAddr?.(block, e.target, block.classList.contains('selected') && _isSoleSelectedBlock(block));
+        : window.lnClickAddr?.(block, e.target, _cmpSole);
       const sec = block.closest('.section-block');
+      /* M1(0914 cmp-unify) — 혼자 골라진 블럭의 칸 위 ⇧/⌘ = 칸 여럿 고르기(⇧ 사각 · ⌘ 한 칸). 칸 밖·여러 블럭이면 옛 블럭 토글 그대로. */
+      const _cmpAddr = _cmpSole ? window.cmpCellAddrAt?.(e, block) : null;
+      if ((e.metaKey || e.ctrlKey || e.shiftKey) && _cmpAddr && window.cmpExtendSel) {
+        window.cmpExtendSel(block, _cmpAddr, e.shiftKey ? 'rect' : 'toggle');
+        window.showComparisonProperties?.(block);
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(block, sec); return; }
       if (_isInsideUnselectedFrame(block)) {
         const ss = _getParentFrame(block);
@@ -2384,6 +2392,7 @@ function bindBlock(block) {
       window.highlightBlock(block, block._layerItem);
       window.setBlockAnchor?.(block);
       window.cmpSetActiveCell?.(block, _cmpCell);   // ★D3 — 패널이 이 활성 칸을 읽어 「Image」 절을 띄운다
+      window.cmpSetSelCells?.(block, _cmpAddr && (_cmpCell || _lnAt) ? [_cmpAddr] : []);   // M1 — 그냥 클릭 = 한 칸(⇧ 기준 칸)
       if (_lnAt) window.grdSetActiveLine?.(block, _lnAt);   // ★D2 — 패널이 이 활성 줄/칸을 읽어 줄바(+ 줄 추가)를 띄운다
       window.showComparisonProperties?.(block);
     });
@@ -2628,6 +2637,8 @@ function bindBlock(block) {
         block.classList.remove('editing');
       }
       const sec = block.closest('.section-block');
+      /* ★278행 — 드릴한 그리드에서 ⇧클릭 = 칸 범위 넓히기(구글 시트) · 블럭 넣고빼기로 가면 그리드가 풀려 ⌘M 이 섹션 합치기가 됐다 */
+      if (showFn === 'showGridProperties' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && window.grdExtendRangeClick?.(block, e.target)) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(block, sec); return; }
       if (_isInsideUnselectedFrame(block)) {
         e.stopPropagation();

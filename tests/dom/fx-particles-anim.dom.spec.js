@@ -641,7 +641,7 @@ test('V9 ★★HTML 내보내기는 ★언제 해도 ★같은 글자 — ★움
   });
   const grab = () => page.evaluate(async () => {
     window.__blobs.length = 0;
-    await window.exportHTMLFile();
+    await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile());
     return window.__blobs.length ? await window.__blobs[window.__blobs.length - 1].text() : null;
   });
   const live = () => page.evaluate(() =>

@@ -137,6 +137,7 @@ test('W7 ★판정은 하나: 호출처 스냅샷 + 두 번째 admin 판정 없�
   // ＋_isAdminOrServerRole = 12 (2026-11-18 LIB-FIGMA 0098944e9 · 관리자 로컬 라이브러리 IPC adminLibrary:list/read 문지기)
   //   «두 번째 판정» 아님 — 앱 관리자 판정은 isAdminAuthorized() 를 «그대로 부르고», 거기에 서버 role(main/admin._fetchRole · 기존 함수)만 ∨ 로 더한다.
   //   렌더러 가드(feature-flags animGifVisible)와 같은 두 판정 · 'admin' 인자 판정은 아래 argvHits 가 여전히 main.js 1곳만 잰다.
+  //   ＋HTML-EXPORT-ADMIN-ONLY-01(2026-11-19 · train-0913-k 합침) — HTML 받기(will-download htmlGate)도 «같은» _isAdminOrServerRole 을 넘긴다 → 호출처 늘지 않음(12 그대로).
   assert.strictEqual(calls.length, 12, `isAdminAuthorized() 호출처 수가 바뀌었다(${calls.length}) — 새 자리면 이 스냅샷과 주석을 같이 갱신`);
   assert.match(code, /createDevToolsGate\(\{[\s\S]*?isAdminAuthorized,/, 'devtools-gate 주입(판정엔 안 씀)');
   // 'admin' 인자 판정은 isAdminAuthorized 한 곳뿐

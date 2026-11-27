@@ -19,6 +19,10 @@
 .fp-btn.primary:hover { background: var(--ui-accent-primary-hover); border-color: var(--ui-accent-primary-hover); }
 
 .fp-btn svg { flex-shrink: 0; }
+/* 123 ③ 아이콘 한 세트 — 맨 위 단추 아이콘은 크기·선 굵기를 토큰 하나로(viewBox·속성 크기가 제각각이던 것 · 꺾쇠는 뺀다) */
+.fp-btn > svg:not(.fp-chevron) { width: var(--ui-icon-md); height: var(--ui-icon-md); }
+.fp-btn > svg:not(.fp-chevron) { stroke-width: var(--ui-icon-stroke); }
+.fp-btn > svg:not(.fp-chevron) * { vector-effect: non-scaling-stroke; }
 .fp-btn-ai { color: var(--ui-sel-ai); font-size: var(--ui-fs-14); }
 .fp-btn-ai:hover { background: rgba(192,132,252,0.12) !important; border-color: rgba(192,132,252,0.4) !important; color: #d8b4fe !important; }
 .fp-btn#fp-plugin-btn.active { background: var(--ui-bg-input); border-color: var(--ui-border-mid); color: var(--ui-text); }

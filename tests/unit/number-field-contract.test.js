@@ -165,7 +165,8 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
     '★.prop-number 인데 type="number" 가 아닌 <input> 이 생겼다 — 타입 주도 판정이 이 칸을 놓친다');
 
   // ⒟ 규약의 재료(min/max)가 실제로 칸에 붙어 있다 — 「속성이 SSOT」라는 전제의 실측
-  assert.ok(withPropNumber > 150,
+  // ★150 → 130(탑 261127 std128 모음): W2·W1 이 손짠 <input class="prop-number"> 를 공용 layoutSlotNumberHTML(_layout-section · 같은 .prop-number 를 «템플릿 한 줄»에서 그림)로 옮겨 소스 글자 수가 줄었다(be110f13b 194 → 19f3b8b3b 175 줄) — 표준을 «떠난» 게 아니라 «공용 부품으로 들어간» 것 · 표준 밖 칸이 늘면 위 ⒜·⒝가 먼저 운다
+  assert.ok(withPropNumber > 130,
     `.prop-number 표준 칸이 ${withPropNumber}개로 줄었다 — 표준을 안 쓰는 칸이 늘었다면 그쪽부터 보라`);
 });
 

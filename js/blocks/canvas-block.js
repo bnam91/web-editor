@@ -1014,7 +1014,17 @@ function renderCanvas(block) {
     // 에셋과 달리 카드는 renderCanvas가 매 렌더 width를 덮으므로 여기서 통합 처리.
     const _fb    = block.dataset.fullBleed === 'true';
     const _secPX = _fb ? _effSectionPadX(block) : 0;
-    if (_fb && _secPX > 0) {
+    /* 0.9.13 234(지디·탑 판정 261126) — 떠 있으면(IAL) 폭 = 띄울 때 굳힌 px · 띄울 때 넣은 여백 0 유지 · 풀블리드 음수 여백 안 씀(comparison-block.js 굳힌 폭 꼴).
+       안 그러면 다른 블럭 IAL 한 걸음 ⌘Z 의 재렌더가 이 카드의 margin 0px 를 '' 로 걷고 폭을 다시 짓는다(I8 canvas 빨강). */
+    const _float = block.dataset.overlayBlock === 'true';
+    if (_float) {
+      if (block.dataset.overlayFrozenWidth) block.style.width = block.dataset.overlayFrozenWidth;
+      else if (gridCols === 1) block.style.width = designW + 'px';
+      block.style.maxWidth = '';
+      block.style.minWidth = gridCols === 1 ? '' : '0';
+      const _m = block.dataset.overlayIntroducedMargin === 'true' ? '0px' : '';
+      block.style.marginLeft = _m; block.style.marginRight = _m;
+    } else if (_fb && _secPX > 0) {
       block.style.width      = `calc(100% + ${_secPX * 2}px)`;
       block.style.maxWidth   = '';
       block.style.minWidth   = '0';

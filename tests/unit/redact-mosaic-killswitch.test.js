@@ -151,8 +151,7 @@ test('U8 ★강도 슬라이더가 레거시 mosaic 을 blur 로 «굳히지» �
   assert.equal(allExplicit, explicitCalls.length,
     `모드를 고르지 않는 자리에 explicitMode 가 붙었다(전체 ${allExplicit} vs 모드선택 ${explicitCalls.length})`);
   // ★강도 조작 두 자리 — opts 없이 부른다(붙는 순간 레거시 mosaic 이 blur 로 굳는다).
-  /* ★기대 바뀜(std128 W1 · 탑 261126) — 강도 슬라이더 걷음 → 강도 조작 = 숫자칸 «한 자리»(라벨 끌기도 그 칸의 input 을 쏜다) · 슬라이더 갈래가 되살아나지 않았나 */
-  assert.equal(/redactBlurSlider\b/.test(SHAPE), false, '강도 슬라이더 갈래가 되살아났다 — 그 호출도 opts 없이 불러야 한다');
+  assert.ok(!/redactBlurSlider\b/.test(SHAPE), '강도 슬라이더가 남았다');   // ★기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 std128-w7 261126) — 강도 = 숫자 칸 한 자리
   assert.match(SHAPE, /applyRedact\(true, v, redactMode\);/,
     '강도 숫자칸이 applyRedact 를 opts 없이 부르지 않는다');
 });

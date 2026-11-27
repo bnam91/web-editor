@@ -455,7 +455,7 @@ function _anchor(svg, n, isFirst, idx, selected) {
 // F17: penNodes JSON dataset 저장 길이 한도 (vector-block updateVectorBlock의 svg 한도와 동일)
 const PEN_NODES_MAX = 200000;
 
-function _finalizeDraw() {
+function _finalizeDraw(opts = {}) {   // opts.exiting = 확정 뒤 펜을 끈다(V·Enter 출구) — 끝 안내 글만 다름
   // A1: 앵커가 2개 미만이면 패스를 만들 수 없음 → 토스트 안내 + 펜딩 정리
   if (!_draw || _draw.nodes.length < 2) {
     if (_draw && _draw.nodes.length > 0) {
@@ -561,7 +561,7 @@ function _finalizeDraw() {
 
   _cancelDraw();
   window.scheduleAutoSave?.();
-  window.showToast?.('🖊 패스 생성 — 펜툴 유지 중(ESC 종료)');
+  window.showToast?.(opts.exiting ? '🖊 패스 생성' : '🖊 패스 생성 — 펜툴 유지 중(ESC 종료)');   // 304 곁(17판) — 끄는 길에 «유지 중» 거짓 안내 · 토스트 하나
   return vb;
 }
 
@@ -589,7 +589,10 @@ function _onDrawKeydown(e) {
     if (_draw && _draw.nodes.length >= 1) {
       e.stopPropagation();
       e.preventDefault();
-      _finalizeDraw();
+      /* PEN-ENTER-STAYS-PEN-MODE-01(미카사 16판) — Enter = 패스 끝 + 선택 커서(V 출구와 같은 길) · FigCraft keys.rs:11-14 · pen.rs:263 pen_enter → Move 도구
+         (닫는 클릭·더블클릭은 옛 그대로 펜 유지 · 앵커 1 = 옛 안내 + 펜 그대로) */
+      if (_draw.nodes.length >= 2) penToolExitToSelect();   // 안내 = _finalizeDraw 한 번(17판 곁 «토스트 둘» 걷음)
+      else _finalizeDraw();
     }
     return;
   }
@@ -926,7 +929,7 @@ function _onEditOutsideDown(e) {
 function penToolExitToSelect() {
   let vb = null;
   if (_mode) {
-    if (_draw && _draw.nodes.length >= 2) vb = _finalizeDraw() || null;
+    if (_draw && _draw.nodes.length >= 2) vb = _finalizeDraw({ exiting: true }) || null;
     exitVectorPenMode();
   }
   exitPenEditMode();

@@ -2,7 +2,7 @@ import { canvasEl, state } from '../globals.js';
 import { exportMimeOf, exportExtOf, isGifFormat, isAnimFormat } from './export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { runExportGate, isGateSupported } from './export-gate.js';
 import { noteExportOutcome, beginRun, endRun, isRunOpen } from './export-report.js';
-import { neutralizeRedactForH2C, neutralizeTextGradForH2C, neutralizeObjectFitForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, hidePlaceholderTextForCapture, warnIfCaptureTextVanished, warnIfCaptureAnnotVanished, withGuideOff } from './capture-safety.js';
+import { neutralizeRedactForH2C, coverRedactImagesForCapture, neutralizeTextGradForH2C, neutralizeObjectFitForH2C, bakeFilterBlurForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, hidePlaceholderTextForCapture, warnIfCaptureTextVanished, warnIfCaptureAnnotVanished, withGuideOff } from './capture-safety.js';
 import { NOT_HIDDEN_VARIATION } from '../variation-visibility.js';   /* 숨긴 A/B 시안 = 화면에 없음 = 내보내기 대상 아님(EXPORT-ALL-INCLUDES-HIDDEN-AB-VARIANT-01) */
 import { liftSvgTransformsForH2C } from './h2c-prep.js';
 import { fitUnderBytes, YT_JPG_LIMIT } from './jpg-fit.js';   /* ★t13C-04 — 1280(유튜브) JPG 만 2MB 안으로 품질 내림 */   /* ★h2c 폴백 가지에서만 쓴다 — CDP 주 경로는 브라우저가 그려 준다 */
@@ -477,7 +477,7 @@ export function isNativeCapture(opts) {
    반환 { canvas, imgTimedOut, native } — imgTimedOut 이 true 면 export 도 truth 도
    «빈 그림»일 수 있어 둘이 같아도 PASS 라고 말하면 안 된다(판정에서 unmeasured 로 간다).
    ══════════════════════════════════════════════════════════════════════════ */
-export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec) {
+export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec, opts) {   // opts.skipOutside = html2canvas 가 «클론 밖» body 자식을 복제 안 함(슬라이드 미리보기 · 227) — 내보내기는 안 줌(무변)
     // ★w = «출력» 폭. 클론은 lw 로 배치돼 있다 — w>860 이면 k>1 로 «캡처 자체를» 키운다(업스케일 아님).
     const lw = captureLayoutWidth(w), k = w / lw;
     // 모자이크 redact(js/effects/redact-mosaic.js)는 cloneNode에 캔버스 비트맵이 안 딸려온다.
@@ -495,6 +495,10 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
       if (!clone.style.backgroundImage && !clone.style.backgroundColor) {
         clone.style.backgroundColor = bgColor;
       }
+      /* 217 16판 ①(미카사 A-217-png-sec03) — Fill 숨긴 섹션은 숨김 규칙(!important)이 클론 바탕을 투명으로 만들어 native 캡처가 «클론 뒤»(앱 밑바탕 #1A1A1A)를 찍었다
+         ⇒ 바탕 = bgColor(sectionBgColor: 투명이면 페이지 바탕 = 앱 화면에서 섹션 뒤에 보이는 것) · 그림·무늬 층은 손 0(색 층만) · h2c 길은 backgroundColor 옵션이 이미 같은 값 */
+      if (clone.dataset?.fillHidden === '1') clone.style.setProperty('background-color', bgColor, 'important');
+      coverRedactImagesForCapture(clone);   // 172 지디 ② — 옛 가림(data-redact 켬) 그림은 네이티브 PNG 에도 덮개(원본 픽셀 0 · 화면 흐림이 아니라)
       await document.fonts.ready;
       const _to = await _waitImagesReady(clone); // goya-asset 이미지 디코드 대기(콜드 캐시 빈 캡처 방지)
       const _miss = await _countMissingImages(clone);
@@ -542,7 +546,11 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
     //   backdrop-filter가 정상 렌더링된다(건드리면 정상 블러가 망가진다).
     neutralizeRedactForH2C(clone); // html2canvas는 backdrop-filter 미지원 → 가림막 원본노출 방지(안전실패)
     neutralizeTextGradForH2C(clone); // html2canvas는 background-clip:text 미지원 → 글자 그라데이션은 첫 스탑 단색으로(0918r2 textgrad)
+    /* 217 — 숨긴 글자 칠(css 는 -webkit-text-fill-color)을 html2canvas 는 안 읽는다 ⇒ 이 갈래 클론만 color 투명(위 단색화 «뒤») */
+    const _tfh = '.text-block[data-fill-hidden="1"] :is([contenteditable],.tb-h1,.tb-h2,.tb-h3,.tb-body,.tb-caption,.tb-label,.tb-bullet,.tb-liner)';
+    clone.querySelectorAll(`${_tfh}, ${_tfh} *`).forEach((e) => e.style.setProperty('color', 'transparent', 'important'));
     await neutralizeObjectFitForH2C(clone); // html2canvas는 object-fit 미지원 → 상자에 «늘려» 그린다. 상자 크기대로 미리 잘라 끼운다(썸네일이 화면과 다른 그림이 되던 자리)
+    await bakeFilterBlurForH2C(clone); // html2canvas는 CSS filter 미지원 → 꾸밈 흐림(blur)을 클론에서 미리 구워 끼운다(0.9.13 230 · 선명 원본이 찍히던 자리)
     /* SLIDE-CELL-SHADOW-CLIP-01(134) — 슬라이드 블럭은 overflow visible + clip-path(가로 자름)인데 html2canvas 는 clip-path 를 «무시» → 트랙 밖 칸까지 찍힌다 ⇒ 이 갈래 클론에서만 옛 자름(overflow hidden)으로(위아래 그림자는 이 길에선 옛처럼 잘림) */
     clone.querySelectorAll('.slide-block').forEach((b) => { b.style.overflow = 'hidden'; b.style.clipPath = 'none'; });
     /* ★svg 에 닿는 CSS transform 을 «감싸는 span»으로 올린다 — html2canvas 는 svg 쪽 것을 ★안 그린다
@@ -556,6 +564,9 @@ export async function captureCloneToCanvas(clone, w, bgColor, useNative, liveSec
       useCORS: true,
       backgroundColor: bgColor,
       logging: false,
+      /* 227 — html2canvas 는 문서 «전체»를 iframe 에 복제한다(아이맥 섹션 9 장면: 복제 1.86~1.89초 = 찍기의 98%). 썸네일 _skipOutsideClone(save-load · J159C)과 같은 규칙:
+         body 바로 밑은 찍을 클론(이 든 갈래)만 · ⛔STYLE·LINK 는 남긴다 ⇒ 복제 ≈0.22초. */
+      ...(opts?.skipOutside ? { ignoreElements: (el) => el.parentElement === document.body && el !== clone && !el.contains(clone) && el.tagName !== 'STYLE' && el.tagName !== 'LINK' } : {}),
     });
     return { canvas: _lockYtThumb(_h2c, w, bgColor, clone), imgTimedOut: _to2, native: false, imgMissing: _miss2 };
 }

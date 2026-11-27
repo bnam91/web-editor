@@ -1,22 +1,25 @@
 /* section-bottom-handle.css — 섹션 바닥 높이 손잡이(js/section-bottom-handle.js) */
 .section-bottom-handle{
-  position:absolute; left:0; right:0; bottom:0; height:10px;
+  --sbh-h:calc(8px * var(--inv-zoom, 1));   /* 잡는 폭 = 화면 8(⑬ · 현빈 18:21) */
+  position:absolute; left:0; right:0; bottom:calc(var(--sbh-h) / -2); height:var(--sbh-h);   /* ⑬ 곁(bisect 7f782d630) — 띠를 섹션 «경계에 걸쳐»(FigCraft 모서리 손잡이 = 경계 가운데) · 섹션 안으로는 화면 반만(배율 40% 에서 옛 디자인 10 × 배율 과 같음) — 안쪽 바닥 근처 누름(그리드 칸 · 밖 누름 · 글자)을 덜 먹게 */   /* 0.9.13 현빈QA ⑬ · 현빈 18:21 — 화면 기준 고정 높이(옛 = 디자인 기준이라 배율 40% 에서 화면 네 칸 · FigCraft 손잡이 = 화면 좌표 · 선례 frame-grid.js HIT · 위 라벨 띠 .section-hitzone 과 같은 꼴) */
   cursor:ns-resize; z-index:5;
   display:none;                     /* ★평소엔 안 보인다 — 선택했을 때만 */
 }
 .section-block.selected > .section-bottom-handle,
-.section-block:hover   > .section-bottom-handle{ display:block; }
+.section-block:hover   > .section-bottom-handle,
+.section-block > .section-bottom-handle.sbh-show{ display:block; }   /* 253 ⑬ ◑ ① — 섹션 :hover 밖 «경계 밖 띠 반»(아래에서 올라옴)에 포인터가 오면 띄운다(js/section-bottom-handle.js nearBottom) */
 /* ★잡는 자리를 ★보이게 — 가운데 짧은 막대 하나(새 색을 안 만든다) */
 .section-bottom-handle::after{
-  content:''; position:absolute; left:50%; bottom:3px; width:44px; height:4px;
+  content:''; position:absolute; left:50%; bottom:calc(var(--sbh-h) / 2 + 3px);   /* 보이는 막대 = 옛 자리(섹션 안 바닥에서 3) — 띠가 경계로 내려간 만큼 올림 */ width:44px; height:4px;   /* 보이는 막대 = 옛 굵기 그대로(디자인 기준) · 화면 고정은 «누르는 띠»만(미카사 14판 D · FigCraft 손잡이 = 보이는 건 얇고 잡는 범위만 넓음) */
   transform:translateX(-50%); border-radius:2px;
+  pointer-events:none;   /* 보이는 막대는 누름을 안 받음 — 잡는 범위 = 띠만(화면 기준) · 큰 배율에서 막대가 띠 위로 삐져 그 자리 클릭을 먹던 것(srv 실측 · 배율 200%) */
   background:var(--ui-accent-primary); opacity:.35;
 }
 .section-block.selected > .section-bottom-handle::after{ opacity:.6; }
 .section-bottom-handle:hover::after{ opacity:.9; }
 .section-block.section-bottom-dragging{ user-select:none; }
 /* ★326 — 글자·스티커 바닥이 띠에 닿으면 섹션 아래로 비킨다(js/section-bottom-handle.js) */
-.section-bottom-handle.sbh-out{ bottom:-10px; }
+.section-bottom-handle.sbh-out{ bottom:calc(-8px * var(--inv-zoom, 1)); }
 /* 337 — 끌기 중에는 띠가 드롭을 먹지 않는다(js/section-bottom-handle.js) */
 body.sbh-html5-drag .section-bottom-handle{ pointer-events:none; }
 /* 142 — 고른 블럭 손잡이 위에선 띠가 누름을 안 가져간다(js/section-bottom-handle.js onGrip) */

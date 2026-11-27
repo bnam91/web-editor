@@ -95,7 +95,7 @@ test('E3 전체 PNG — 결과 모달 요약에 «그림 1개» · 그림 못 �
 
 test('E4 HTML 내보내기 · Figma JSON 파일 — 같은 문구 토스트(1개)', async ({ page }) => {
   const errs = await scene(page);
-  const html = await page.evaluate(async () => { window.__toasts = []; await window.exportHTMLFile(); return window.__toasts.slice(); });
+  const html = await page.evaluate(async () => { window.__toasts = []; await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return window.__toasts.slice(); });
   const fig = await page.evaluate(async () => { window.__toasts = []; await window.exportFigmaJSON(); return window.__toasts.slice(); });
   console.log('[MISSIMG-DIAG E4] ' + JSON.stringify({ html, fig }));
   expect(html, 'E4 HTML — 못 실은 그림 토스트가 없다(옛: console.warn 만)').toContain(MSG1);

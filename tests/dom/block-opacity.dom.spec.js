@@ -85,7 +85,7 @@ test('B3 HTML 내보내기 — 받는 화면에서 프레임 .5 · 글 .4', asyn
     let captured = null;
     URL.createObjectURL = (b) => { captured = b; return 'blob:op-spec'; };
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
     return captured ? await captured.text() : null;
   });
   expect(typeof html, '전제: 내보낸 HTML 을 가로챘다').toBe('string');

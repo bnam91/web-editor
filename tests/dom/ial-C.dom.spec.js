@@ -137,7 +137,7 @@ for (const kind of Object.keys(KINDS)) {
      * 4px = W2 여유 + 라이브 배율(≈0.4 · 1px ≈ 2.5 모델 px) 반올림 */
     expect.soft(Math.abs(C.x - L.x), `★PNG 좌 복제 ${C.x.toFixed(1)} vs 라이브 ${L.x.toFixed(1)}`).toBeLessThanOrEqual(4);
     expect.soft(Math.abs(C.y - L.y), `★PNG 위 복제 ${C.y.toFixed(1)} vs 라이브 ${L.y.toFixed(1)}`).toBeLessThanOrEqual(4);
-    const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+    const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
     const html = require('fs').readFileSync(await dh.path(), 'utf8');
     const tag = (html.match(new RegExp(`<div[^>]*id="${ids.id}"[^>]*>`)) || [''])[0];
     const st = (tag.match(/style="([^"]*)"/) || ['', ''])[1];

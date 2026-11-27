@@ -186,8 +186,7 @@ export function showShapeProperties(block) {
         <div class="prop-hint" id="shape-redact-legacy-note" style="margin-top:6px;">저장값은 <b>모자이크</b> · 지금은 블러로 보입니다.</div>
         <button type="button" class="prop-btn" id="shape-redact-to-blur" style="margin-top:6px;width:100%;">블러로 바꾸기 (저장값도 블러로)</button>
         ` : ''}
-        ${/* std128 W1 Shape effects(MATRIX ③ :191·:322) — 몸 슬라이더 = 표준 Layout 슬롯 숫자 · id·범위·키 무변 */
-          layoutSlotNumberHTML({ id: 'shape-redact-blur-num', label: '강도', value: redactBlur, min: 2, max: 20 })}
+        ${layoutSlotNumberHTML({ id: 'shape-redact-blur-num', label: '강도', value: redactBlur, min: 2, max: 20 })}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 걷음 · id·키·범위 무변) -->
         <!-- 힌트 ≤2: 레거시 모자이크 고지가 뜨면 블러 설명 줄은 뺀다(고지가 같은 말을 한다) -->
         ${redactMode === 'mosaic' ? `
         <button type="button" class="prop-btn" id="shape-redact-mosaic-refresh" style="margin-top:8px;width:100%;">${window.isMosaicPending?.(block) ? '캡처 중…' : '지금 스냅샷 새로고침'}</button>
@@ -208,15 +207,14 @@ export function showShapeProperties(block) {
     sections: [
       // 별 모양(꼭짓점·통통함) = Type
       sec('kind', shapeType === 'star' ? `
-      ${/* std128 W1 Shape kind(MATRIX ③ Shape :216·:225·:231) — 별 슬라이더 셋 = 표준 Layout 슬롯 숫자(갯수·간격과 같은 꼴 · 라벨 끌기) · 숫자 칸 id·범위·키 무변 */
-        layoutSlotNumberHTML({ id: 'shape-star-num', label: '꼭짓점', value: starN, min: STAR_MIN, max: STAR_MAX })}
+      ${layoutSlotNumberHTML({ id: 'shape-star-num', label: '꼭짓점', value: starN, min: STAR_MIN, max: STAR_MAX })}
       <!-- 별 «통통함»(현빈 2026-10-07 「별이 너무 뾰족해서 … 살짝 통통한 별로도」).
            꼴은 새로 짓지 않았다 — 위 「꼭짓점」·「갯수」와 같은 slider+number 쌍이다.
            ★미설정 = 옛 별이다(shape-star.js 머리말) ⇒ 초기 표시는 STAR_INNER_DISPLAY 지만
              ★dataset 에는 안 쓴다. 사람이 그 칸을 만진 뒤부터 비로 계산한다. -->
       ${layoutSlotNumberHTML({ id: 'shape-star-inner-num', label: '통통함', value: starInner ?? STAR_INNER_DISPLAY, min: STAR_INNER_MIN, max: STAR_INNER_MAX })}
       <!-- 꼭짓점 둥글기(현빈 QA 261116 «star 도 꼭짓점 곡률») — 톱니 스탬프 «끝 둥글기 %»와 같은 꼴(slider+number) · 같은 깎기(roundPolyPoints) -->
-      ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: '꼭짓점 둥글기 %', value: starRound, min: ROUND_MIN, max: ROUND_MAX })}` : ''),
+      ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: '꼭짓점 둥글기 %', value: starRound, min: ROUND_MIN, max: ROUND_MAX })}` : ''),   // 표준 블럭 슬롯 숫자(std128-w7 · 별 슬라이더 셋 걷음 · id·키·범위 무변)
       // 별점(평점) 켬·수
       sec('content', shapeType === 'star' ? `
       <!-- ★별 «평점»(별점) — 현빈 2026-10-10 1010t1b3 「★별점기능이 들어가야함 ★챗블럭에 ★이미 있는 기능인데
@@ -700,7 +698,6 @@ export function showShapeProperties(block) {
   /* 갯수·간격 칸 — 옛 숫자 칸 배선 그대로(아래) + 라벨 끌기(input/change 를 그대로 쏜다) · 막힘(가림막 원 1개 · 별점 5개) = disabled(옛 마크업 자리) */
   [['shape-star-count-num', STAR_COUNT_MIN, STAR_COUNT_MAX, ratingOn], ['shape-star-gap-num', STAR_GAP_MIN, STAR_GAP_MAX, false],
    ['shape-ellipse-count-num', ELLIPSE_COUNT_MIN, ELLIPSE_COUNT_MAX, isRedact], ['shape-ellipse-gap-num', ELLIPSE_GAP_MIN, ELLIPSE_GAP_MAX, false],
-   /* std128 W1 — 옛 슬라이더 다섯 몫 = 라벨 끌기 */
    ['shape-star-num', STAR_MIN, STAR_MAX, false], ['shape-star-inner-num', STAR_INNER_MIN, STAR_INNER_MAX, false], ['shape-star-round-num', ROUND_MIN, ROUND_MAX, false],
    ['shape-redact-blur-num', 2, 20, false], ['shape-ellipse-shadow-num', ELLIPSE_SHADOW_MIN, ELLIPSE_SHADOW_MAX, false]].forEach(([id, min, max, off]) => {
     const n = document.getElementById(id);

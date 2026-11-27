@@ -38,7 +38,7 @@ async function build(page, c, readOk) {
   if (c.after) await page.evaluate(`(async () => { ${c.after} })()`);
   return errs;
 }
-const exportHtml = (page) => page.evaluate(async () => { await window.exportHTMLFile(); return window.__blobs[window.__blobs.length - 1].text(); });
+const exportHtml = (page) => page.evaluate(async () => { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return window.__blobs[window.__blobs.length - 1].text(); });
 const stylesOf = (html) => [...html.matchAll(/\sstyle="([^"]*)"/g)].map((m) => m[1]);
 
 for (const [name, c] of Object.entries(CASES)) {

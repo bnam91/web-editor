@@ -109,7 +109,7 @@ export function showAssetProperties(ab) {
      선례: prop-icon-circle.js 의 Color/배경 절도 hasImage 삼항 밖에 있다. */
   const bgSection = `
       <!-- ★207행 BLOCK-CONVERT ⓐ(지디 Q1 = 가) — 칠 종류: 이미지(지금 = 에셋) · 단색 = 사각형으로 바꿈(그림은 사각형 이미지 칠로 · 확인창 없이 · ⌘Z 한 칸) -->
-      <div class="prop-row">
+      <div class="prop-row"${hasImage && currentFit === 'cover' ? ' title="꽉 채우기에서는 배경이 이미지 뒤에 가려집니다 — 원본 비율에서 보입니다."' : ''}><!-- 옛 prop-hint → title(B9 · std128-w7) -->
         <span class="prop-label">칠 종류</span>
         <select class="prop-select" id="asset-fill-kind" aria-label="칠 종류">
           <option value="image" selected>이미지</option>
@@ -126,7 +126,6 @@ export function showAssetProperties(ab) {
         <!-- 1120b A5(현빈 261120) 켬/끔 라디오 → 토글 · ★현빈 261123 «온/오프 = 체크» → check 부품 · 켬 = dataset.checkerTone 'dark' · 끔 = 키 지움(저장 꼴 그대로) -->
         ${checkHTML({ id: 'asset-checker-tone-on', label: '체커 어둡게', checked: _ckTone === 'dark' })}
       </div></div>`}
-      ${hasImage && currentFit === 'cover' ? '<div class="prop-hint" style="margin-top:6px;">꽉 채우기에서는 배경이 이미지 뒤에 가려집니다 — 원본 비율에서 보입니다.</div>' : ''}
   `;
   const imageSection = hasImage ? `
       <div class="prop-row">
@@ -162,8 +161,7 @@ export function showAssetProperties(ab) {
       <div class="prop-row">
         ${checkHTML({ id: 'asset-collab-toggle', label: '콜라보', checked: collabOn })}
       </div>
-      ${/* std128 W1 Asset special(MATRIX ③ Asset :167·:173·:178) — 슬라이더 셋 = 표준 Layout 슬롯 숫자(L-4 옛 슬라이더 걷음 꼴 · 라벨 끌기) · 숫자 칸 id·범위·키 무변 */
-        layoutSlotNumberHTML({ id: 'asset-collab-count-num', label: '갯수', value: cp.n, min: COLLAB_MIN, max: COLLAB_MAX })}
+      ${layoutSlotNumberHTML({ id: 'asset-collab-count-num', label: '갯수', value: cp.n, min: COLLAB_MIN, max: COLLAB_MAX })}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 셋 걷음 · id·키·범위 무변) -->
       ${collabOn ? `
       ${layoutSlotNumberHTML({ id: 'asset-collab-gap-num', label: '간격', value: cp.gap, min: COLLAB_GAP_MIN, max: COLLAB_GAP_MAX })}
       ${layoutSlotNumberHTML({ id: 'asset-collab-xsize-num', label: 'X 크기', value: cp.x, min: COLLAB_X_MIN, max: COLLAB_X_MAX })}
@@ -646,6 +644,7 @@ function wireCollabSection(ab) {
     else if (ab.classList.contains('selected')) window.showAssetResizeHandles?.(ab);
   };
   const cNum    = document.getElementById('asset-collab-count-num');
+  if (cNum) wireNumberScrub(document.getElementById('asset-collab-count-num-scrub'), cNum, { min: COLLAB_MIN, max: COLLAB_MAX });   // 라벨 끌기 = input/change 그대로
   const applyCount = (raw) => {
     const before = ab.dataset.collab || '1';
     setCollabCount(ab, raw);
@@ -656,7 +655,6 @@ function wireCollabSection(ab) {
   };
   cNum?.addEventListener('input',  () => { if (cNum.value !== '') applyCount(cNum.value); });
   cNum?.addEventListener('change', () => { applyCount(cNum.value); window.pushHistory?.(); });
-  wireNumberScrub(document.getElementById('asset-collab-count-num-scrub'), cNum, { min: COLLAB_MIN, max: COLLAB_MAX });   // 옛 슬라이더 몫 = 라벨 끌기(끄는 동안 input · 놓을 때 change)
   document.getElementById('asset-collab-toggle')?.addEventListener('change', e => {
     setCollabCount(ab, e.target.checked ? Math.max(2, parseInt(ab.dataset.collab) || 2) : 1);
     syncHandles();
@@ -668,8 +666,8 @@ function wireCollabSection(ab) {
   const pair = (nid, key, min, max) => {
     const nu = document.getElementById(nid);
     if (!nu) return;
-    const apply = (raw) => { setCollabStyle(ab, { [key]: raw }); nu.value = collabParams(ab)[key === 'xSize' ? 'x' : 'gap']; };
-    wireNumberScrub(document.getElementById(nid + '-scrub'), nu, { min, max });
+    wireNumberScrub(document.getElementById(`${nid}-scrub`), nu, { min, max });
+    const apply = (raw) => { setCollabStyle(ab, { [key]: raw }); const v = collabParams(ab)[key === 'xSize' ? 'x' : 'gap']; nu.value = v; };
     nu.addEventListener('input',  () => { if (nu.value !== '') apply(nu.value); });
     nu.addEventListener('change', () => { apply(nu.value); window.pushHistory?.(); window.scheduleAutoSave?.(); });
   };

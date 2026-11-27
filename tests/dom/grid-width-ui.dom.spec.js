@@ -300,7 +300,7 @@ test('S1 저장 왕복 — 떠 있음(굳힌 폭+키) · 안 떠 있음(키) 모
   await select(page); await toggleFloat(page); await select(page);
   await typeWidth(page, 455);
   const r = await page.evaluate(() => {
-    const { block: k } = window.makeGridBlock({}); k.id = 'gK'; document.getElementById('gR').after(k);
+    const { block: k } = window.makeGridBlock({}); k.id = 'gK'; document.querySelector('#canvas .gap-block').after(k);   // ★기대 바뀜(판 · 225 OVERLAY-EMPTY-ROW-LEFT-IN-FLOW-01 86b9563e9): 혼자 든 gG 를 띄우면 빈 행 gR 은 흐름·저장본에서 걷힌다(설계 · 채점된 줄) ⇒ 둘째 그리드 자리를 gR 대신 앞 간격 뒤로 · 뜻(폭 저장 왕복) 그대로
     window.updateGridBlock('gK', { width: 512 });
     const s = window.getSerializedCanvas();
     const c = document.getElementById('canvas'); c.innerHTML = s; window.rebindAll();

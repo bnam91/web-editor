@@ -138,6 +138,19 @@
           if (!lines.length && txt(c)) lines = [txt(c)];
           return lines;
         }).filter(function (a) { return a.length; });
+        /* 0.9.14 96(현빈 261125 19:20 ㉰ ①) — 비교 블럭은 cols 원본도 준다(숨은 아래 글·줄·서식·위치 키) · 그려진 글만 읽고 되쓰면 숨은 것이 덮였다.
+           ⛔imgSrc 는 빼고 이름표만(이 파일 머리 규칙) — 그림 주소 없는 되쓰기는 updateComparisonBlock 이 거절한다(그림이 안 사라진다). */
+        if (type === 'comparison' && typeof window.getComparisonCols === 'function') {
+          var cols = window.getComparisonCols(el.dataset).map(function (c) {
+            return Object.assign({}, c, { rows: (c.rows || []).map(function (r) {
+              var o = Object.assign({}, r), src = String(o.imgSrc || '');
+              delete o.imgSrc;
+              if (src) o.image = /^data:/.test(src) ? '(inline data)' : (src.split('/').pop() || '').slice(0, 60);
+              return o;
+            }) });
+          });
+          return { items: items, cols: cols };
+        }
         return { items: items };                          // ★칸마다 «줄들»
       }
       if (type === 'canvas' || type === 'card') {

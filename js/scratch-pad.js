@@ -1316,7 +1316,12 @@ function _createItem(src, x, y, w = 220, idArg, gArg, linkDyArg, fxArg, ocrArg) 
       g.style.height = '1px';
     };
 
+    let _lostUp = false;
     const onMove = mv => {
+      /* SLIDE-SCRATCH-DND-01(59 · 미카사 순서 261126) — 놓기(mouseup)를 못 받은 끌기: 버튼이 안 눌린 «진짜» 움직임이 오면 끌기는 이미 끝난 것이다.
+         안 끝내면 듣개가 남고 장이 pointer-events:none 인 채라 다음 누름이 장을 뚫고 캔버스로 가며, 남은 onUp 이 엉뚱한 놓기를 한다(실앱 OS 마우스 실측).
+         ⇒ 놓지 않고 끝낸 것으로 정리(변환 없이 지금 자리 저장). isTrusted 만 — 손으로 만든 MouseEvent(buttons 0) 시험은 그대로. */
+      if (mv.isTrusted && mv.buttons === 0) { _lostUp = true; onUp(); return; }
       // 미세 지터(클릭 중 1~2px 떨림)가 '드래그'로 승격되는 것 차단 — 화면좌표 기준 임계값
       if (!hasMoved && Math.hypot(mv.clientX - startClientX, mv.clientY - startClientY) < 3) return;
       hasMoved = true;
@@ -1495,7 +1500,7 @@ function _createItem(src, x, y, w = 220, idArg, gArg, linkDyArg, fxArg, ocrArg) 
 
       /* t13A-04 — 스크래치 «펜 항목»(SVG 안 data-goditor-pen · pen-tool 섹션 밖 그리기)을 섹션에 놓으면 그림 에셋이 아니라
          펜 벡터(penNodes 그대로 · 떠 있음 · 놓은 자리 = 그 장의 왼위)로. 이력·스크래치 되살림은 아래 committed 길 그대로(한 칸). */
-      if (isSingleDrag && hasMoved && dropKind !== 'none') {
+      if (!_lostUp && isSingleDrag && hasMoved && dropKind !== 'none') {
         const pen = await _scratchPenMeta(item.src);
         const sec = pen ? document.elementsFromPoint(lastClientX, lastClientY).map((el) => el.closest?.('#canvas .section-block')).find(Boolean) : null;
         if (pen && sec) {
@@ -1504,7 +1509,7 @@ function _createItem(src, x, y, w = 220, idArg, gArg, linkDyArg, fxArg, ocrArg) 
           committed = !!window.placePenVectorInSection?.(sec, pen, (r.left - sr.left) / z, (r.top - sr.top) / z);
         }
       }
-      if (!committed && isSingleDrag && hasMoved) {
+      if (!committed && !_lostUp && isSingleDrag && hasMoved) {
         try {
           /* 캔버스에 data URL 을 넣으면 표본·저장 직렬화마다 그림이 실려 렌더러가 죽는다(BIG-IMAGE-INSERT-RENDERER-OOM-01) — 칸 입구(loadImageToAsset)와 같은 몸통.
              ⌘Z 로 되살릴 장도 같은 주소를 쥔다(이력에 data URL 을 안 남긴다). 스크래치 안 이동은 안 탄다(파일을 안 만든다). */
