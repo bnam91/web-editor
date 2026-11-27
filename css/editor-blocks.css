@@ -2704,6 +2704,10 @@ body.redact-mosaic-off .shape-block.shape-redact[data-shape-redact-mode="mosaic"
   box-shadow: var(--fxsh-inner, none);
   z-index: 100;
 }
+/* 리뷰(지디 261127) — 자식 z-index 가 100 을 넘어도 Inner 가 위: Inner 줄이 있는 프레임만 쌓임 맥락을 가두고(isolation) 그 안 맨 위로.
+   (JSON 키에 «inner» 글자는 type 값뿐 — 끈 줄도 걸리지만 겉은 같다) */
+.frame-block[data-fx-shadows*="inner"] { isolation: isolate; }
+.frame-block[data-fx-shadows*="inner"]::after { z-index: 2147483647; }
 /* t13B-05 W3 — 에셋 Inner 그림자 = 그림 위 «상자» 한 겹(대성 261127 ⓐ · 현빈 R2 · FigCraft 는 알파 — 주석 js/effects-shadow.js _innerOk).
    ::after 는 지나갈 때 덮개·움짤 표식이 쓰고 ::before 는 그림 없는 메모 칸만 쓴다 → 그림 있는 에셋의 ::before. 그림·덮개 글(z-index 2) 위 · 클릭 통과. */
 .asset-block.has-image[data-fx-shadows]::before {

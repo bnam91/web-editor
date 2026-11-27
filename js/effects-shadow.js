@@ -178,7 +178,7 @@ export function setFxShadows(el, rows, { history = true } = {}) {
   const wasRows = el.dataset.fxShadows !== undefined;
   let list = rows.map(fxShadowRow);
   if (!_innerOk(el)) list = list.map(r => ({ ...r, type: 'drop', spread: 0 }));
-  const absorb = el.dataset.ellipseShadow !== undefined && _cls(el, 'shape-block');   /* W4 — 고칠 때만 옛 원 이너 그림자를 걷는다(위 머리말) */
+  const absorb = el.dataset.ellipseShadow !== undefined && _cls(el, 'shape-block') && el.dataset.shapeType === 'ellipse';   /* W4 — 고칠 때만 옛 원 이너 그림자를 걷는다(위 머리말) · 타원만(_oldEllipseRow 와 같은 조건 — 다른 도형에 남은 키는 손대지 않는다 · 리뷰 V5) */
   if (absorb) delete el.dataset.ellipseShadow;
   _writeRows(el.dataset, list);
   if (absorb) window.refreshShapeInnerSVG?.(el);   /* 옛 eish 필터를 걷고 원 글자를 다시 짓는다 — 새 그림은 아래 applyFxShadow */
@@ -317,6 +317,13 @@ function _clearRowsPaint(el) {
 function _paintShapeSvg(el, rows) {
   const svg = el.querySelector('svg.shape-svg');
   if (!svg) return;
+  /* 리뷰 V1 — 레이아웃 없는 자리(숨은 섹션·페이지)에서 연 문서: 있는 filter 를 폴백 크기로 다시 지으면 «열기만 = 문서 바뀜» → 그대로 두고 보일 때 잰다 */
+  const hold = svg.querySelector(':scope > filter[id^="fxsh-"]');
+  if (!(el.offsetWidth > 0 && el.offsetHeight > 0) && hold) {
+    const u = `url(#${hold.id})`;
+    svg.querySelectorAll(_FILL_SEL).forEach(n => { if (n.getAttribute('filter') !== u) n.setAttribute('filter', u); });
+    _watchSize(el); return;
+  }
   const [W, H] = fxShadowBoxPx(el);
   const vb = (svg.getAttribute('viewBox') || '0 0 100 100').split(/[\s,]+/).map(Number);
   const vbW = vb[2] > 0 ? vb[2] : 100, vbH = vb[3] > 0 ? vb[3] : 100;
@@ -345,11 +352,17 @@ function _paintShapeSvg(el, rows) {
   const drop = vis.some(r => r.type === 'drop');
   if (drop && svg.style.overflow !== 'visible') svg.style.overflow = 'visible';   /* svg 는 기본 overflow hidden — 밖으로 번지는 drop 이 잘린다 */
   if (!drop && svg.style.overflow === 'visible') { svg.style.removeProperty('overflow'); if (svg.getAttribute('style') === '') svg.removeAttribute('style'); }
-  if (!el._fxShRO && typeof ResizeObserver !== 'undefined') {
-    let last = `${W}x${H}`;
-    el._fxShRO = new ResizeObserver(() => { const k = fxShadowBoxPx(el).join('x'); if (k !== last) { last = k; _applyRows(el); } });
-    el._fxShRO.observe(el);
-  }
+  _watchSize(el);
+}
+/** 크기가 바뀌면 다시 짓는다 — 키는 실제 레이아웃(숨으면 0x0 → 보일 때 한 번 짓는다 · 리뷰 V1). */
+function _watchSize(el) {
+  if (el._fxShRO || typeof ResizeObserver === 'undefined') return;
+  const key = () => `${el.offsetWidth}x${el.offsetHeight}`;
+  let last = key();
+  el._fxShRO = new ResizeObserver(() => {
+    const k = key(); if (k !== last) { last = k; _applyRows(el); }
+  });
+  el._fxShRO.observe(el);
 }
 
 function _applyRows(el) {

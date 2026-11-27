@@ -2982,6 +2982,19 @@ function relinkShapeGradient(block) {
       });
     }
   }
+  /* t13B-05 리뷰 ①(지디 261127) — 배열 그림자 filter(fxsh-<id> · js/effects-shadow.js _fxshId)도 같은 병·같은 처방.
+     사본 filter 는 붙여넣기 문이 엉뚱한 id 로 바꾸고 url(#…) 은 «원본» filter 를 가리켜, 원본을 고치면 사본 겉이 바뀌었다. */
+  {
+    const fWant = `fxsh-${block.id || 'shp_anon'}`;
+    const flts = [...svg.querySelectorAll(':scope > filter[id^="fxsh-"]')];
+    if (flts.length) {
+      if (flts[0].id !== fWant) { flts[0].id = fWant; fxChanged = true; }
+      flts.slice(1).forEach(f => { f.remove(); fxChanged = true; });
+      svg.querySelectorAll('[filter^="url(#fxsh-"]').forEach(el => {
+        if (el.getAttribute('filter') !== `url(#${fWant})`) { el.setAttribute('filter', `url(#${fWant})`); fxChanged = true; }
+      });
+    }
+  }
   const defsGrads = [...svg.querySelectorAll('linearGradient, radialGradient')];
   const fills = [...svg.querySelectorAll('[fill^="url(#"]')];
   if (!defsGrads.length && !fills.length) return fxChanged;
@@ -3072,7 +3085,12 @@ function refreshShapeInnerSVG(block) {
     if (svg.getAttribute('viewBox') !== vb) svg.setAttribute('viewBox', vb);
   }
   const _next = defsHTML + _shapeInnerSVGCanon(type, sw, opts);
-  if (svg.innerHTML !== _next) svg.innerHTML = _next;
+  /* t13B-05 리뷰 V1 — 배열 그림자 filter 는 «그대로» 옮겨 둔다(지우고 다시 지으면 숨은 자리에선 폴백 크기 글이 돼 «열기만 = 문서 바뀜») */
+  const _fxKeep = block.dataset.fxShadows !== undefined ? svg.querySelector(':scope > filter[id^="fxsh-"]') : null;
+  if (svg.innerHTML !== _next) {
+    svg.innerHTML = _next;
+    if (_fxKeep) { const d = svg.querySelector(':scope > defs'); d ? d.after(_fxKeep) : svg.prepend(_fxKeep); }
+  }
   if (gradMeta) {
     const id = `grad-${block.id || 'shp_anon'}`;
     svg.querySelectorAll('rect,ellipse,circle,polygon,path').forEach(el => {
