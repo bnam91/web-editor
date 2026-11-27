@@ -210,6 +210,8 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
       { id: 'grd-cellall-pad-chain', states: ['block'], why: 'GRID-ROW-PADDING-PER-SIDE-01 6c2461ddb — 모든 칸 패딩 사슬(.prop-chain-btn)' },
       /* ★기대 바뀜(RP-PRD-PREEXIST-FAIL-01 · 261121) — 블록 «Template» 절(c5686f5a7 · 시안 v10 Q37 · 현빈 GO 261120)이 모든 블럭 패널 끝에 붙는다.
          지혜맥 갱신 거절 목록 = 8상태 모두 이 여섯 «만» 더해짐(지움 0) ⇒ 뜻한 ③ 더함. */
+      /* ★기대 바뀜(224 fd73e2203 · 미카사 18판 A · 탑 261127) — 그리드 Effects 절이 늘 선다(붙일 효과 없음 = 머리 «효과 추가…» 비활성 select · effects-registry fxAddOffHTML) · 이 판 8상태 모두 블럭 배경 끔 = 그 select «하나»만 더해짐(지움 0) */
+      { id: 'grd-fx-add', states: ['block', 'h2', 'body', 'gap', 'divider', 'image', 'badge', 'empty'], why: '224 fd73e2203 — 그리드 Effects 절 빈 머리(비활성 «효과 추가…»)' },
       ...['blk-tpl-toggle', 'blk-tpl-name', 'blk-tpl-folder', 'blk-tpl-folder-new', 'blk-tpl-tags', 'blk-tpl-save'].map((id) => ({ id, states: ['block', 'h2', 'body', 'gap', 'divider', 'image', 'badge', 'empty'], why: '블록 Template 절 c5686f5a7 — _panel-frame.js(Q37 · 현빈 GO 261120)' }))],
     /* ★표준 Stroke 이관(현빈 Stroke GO 261123 · 지디 261124 (가)) — 그리드 «모든 칸 테두리»·«블럭 외곽선» = 표준 Stroke 부품: 지움 = 옛 굵기 슬라이더 1 · 외곽선 단추 키 = 부품 덧속성(data-stroke-edge/edge-preset · type=button)만 바뀜 · 더함 = Stroke 부품 범위 안 컨트롤만(머리 ＋/− · 위치 · ⫶ 팝오버 · edge 슬롯) · 라벨 ④ «굵기»(슬라이더 줄) 1 · 양성대조 BT2_T6_MUT=plant(Stroke 밖에 칸 하나) = 여전히 거절 */
     strokeStd: { removedIds: ['grd-border-w-slider'], keyDrop: ['data-stroke-edge', 'data-edge-preset'], scope: '[data-part="stroke"], .ui-stroke-pop, .ui-stroke-slot, #grd-outline-group, label:has(> #grd-stroke-on)', labelGone: ['grd-border-w-slider'] },
