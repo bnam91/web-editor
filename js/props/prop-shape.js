@@ -307,7 +307,7 @@ export function showShapeProperties(block) {
           <input type="number" class="prop-number" id="shape-offset-d" value="10" step="1" min="-500" max="500" aria-label="Offset 거리(px · 음수 = 안쪽)" title="px · 음수 = 안쪽">
           <select class="prop-select" id="shape-offset-join" aria-label="모서리"${shapeType === 'ellipse' ? ' disabled title="원은 모서리 종류가 없어요"' : ''}><option value="round">Round</option><option value="miter">Miter</option></select>
         </div>
-        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" title="원본은 그대로 두고 그 둘레(또는 안쪽)에 새 도형을 만들어요">새 도형 만들기</button></div>` : '', { title: 'Offset Path' }),
+        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" style="width:100%" title="원본은 그대로 두고 그 둘레(또는 안쪽)에 새 도형을 만들어요">새 도형 만들기</button></div>` : '', { title: 'Offset Path' }),
     ],
   });
   /* 막 생긴 «추가 줄»이 Fill 절에 떨어지면(별 하나 고름 → 「N번 별」 색 · 별점 켬 → 두 색 · 원 2개 이상 → 원마다 색) 접혀 있던 Fill 을 연다.
