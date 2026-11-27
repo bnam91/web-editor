@@ -52,3 +52,20 @@ test('F3 왕복 — 채팅 좌측 배경 hex 입력 = dataset.bgLeft(옛 키) ·
   expect(await page.evaluate(() => { const d = document.getElementById('rB').dataset; return [d.bgLeft, d.fillHidden ?? null]; })).toEqual(['#ff0000', null]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* 지디 판정 220(261127) — 안 먹는 눈은 «보류 표식»: aria-disabled + 툴팁 «칠 숨김은 다음 판» · 눌러도 저장 바이트 무변 · 진짜 눈 = 0.9.14 FILL-EYE-HIDDEN-KEY-4BLOCKS
+ * ★빨강 기대(바탕 2374e5cf1): F4 둘(툴팁 = 기본 «숨기기 — 곧 지원»). */
+for (const [name, add, cls, prefix] of [['채팅', 'addChatBlock', 'chat-block', 'chb-fill'], ['그래프', 'addGraphBlock', 'graph-block', 'grb-fillsec']]) {
+  test(`F4 ${name} 눈 = 보류 표식(aria-disabled · «칠 숨김은 다음 판») · 누름 뒤 블럭 바이트 무변`, async ({ page }) => {
+    const errs = await boot(page, add, cls);
+    const eye = page.locator(`#${prefix}-eye`);
+    await expect(eye).toHaveAttribute('aria-disabled', 'true');
+    await expect(eye).toHaveAttribute('title', '칠 숨김은 다음 판');
+    const before = await page.evaluate(() => document.getElementById('rB').outerHTML);
+    await eye.click();
+    await page.keyboard.press('Enter');
+    await expect(eye).toHaveAttribute('aria-pressed', 'false');
+    expect(await page.evaluate(() => document.getElementById('rB').outerHTML), '누름 = 아무 일 없음').toBe(before);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
