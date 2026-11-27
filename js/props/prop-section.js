@@ -707,12 +707,7 @@ async function showSectionProperties(sec) {
     return `
       <div class="prop-color-row">
         <span class="prop-label">${typeMap[t]}</span>
-        <div class="prop-color-field">
-          <div class="prop-color-swatch" style="background:${c}">
-            <input type="color" id="sec-txt-${t}" value="${c}">
-          </div>
-          <input type="text" class="prop-color-hex" id="sec-txt-${t}-hex" value="${c.replace('#','').toUpperCase()}" maxlength="7" aria-label="Color">
-        </div>
+        ${colorFieldHTML({ idPrefix: `sec-txt-${t}`, ids: { color: `sec-txt-${t}` }, hex: c, alpha: false })}
       </div>`;
   }).join('');
 

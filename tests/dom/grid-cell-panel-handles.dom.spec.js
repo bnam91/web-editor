@@ -1445,7 +1445,7 @@ async function measurePanel(page) {
     for (const [name, get] of anchorTry) { const el = get(); if (el) { anchorName = name; anchorEl = el; break; } }
 
     const barBtns = [...(anchorEl ? anchorEl.querySelectorAll('button, select') : [])];
-    const colorFields = [...body.querySelectorAll('.prop-color-field')];
+    const colorFields = [...body.querySelectorAll('.prop-color-field')].filter(f => f.getClientRects().length);   // ★기대 바뀜(SHARED-PARTS ① colorFieldHTML · 탑 워커 W4) — 접힌 몸·숨은 줄의 색 칸(이제 부품 감싸개)은 폭 0 이라 «그려진» 칸만 잰다
     const overflowRight = [...body.querySelectorAll('*')].filter(el => {
       const r = el.getBoundingClientRect();
       return (r.width || r.height) && r.right > rb.right + 0.5;

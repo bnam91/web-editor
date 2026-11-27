@@ -1275,7 +1275,9 @@ export function noticeAlphaText(raw, value) {
   else if (n !== value) window.showToast?.(`⚠️ 0~100 값만 쓸 수 있어요 — 입력 ${t} → 적용 ${value}`);
 }
 
-export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', gradientCss = '' }) {
+/* SHARED-PARTS ①(0.9.14 142 · 탑 261127) — 더하기만 · 옵션 안 주면 산출 바이트 같음(tests/unit/colorfield-opts G0 골든)
+ *   alpha:false = 투명도 칸 안 냄 · empty:true = HEX 빈 값 + 스와치 swatch-none(배경 없음) · ids:{color,hex} = 옛 id 지킴 · label = HEX aria-label */
+export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', gradientCss = '', empty = false, ids = null, label = 'Color' }) {
   // gradientCss가 있으면 swatch 배경을 그라데이션으로, picker/hex는 첫 stop 색
   const h = _hex6(hex);
   const hexUp = h.replace('#','').toUpperCase();
@@ -1285,16 +1287,18 @@ export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', g
      표시가 한 글자도 안 바뀐다(속성 값은 파서가 엔티티를 되돌린다). ⛔이스케이프를 빼지 마라 — tests/dom/section-bg-gradient X2.
      h 는 _hex6 를 거친 #rrggbb 라 안전하다. placeholder 는 호출측 상수지만 같은 자리라 같이 감싼다. */
   const swatchBg = escHtml(gradientCss || h);
-  return `
-    <div class="prop-color-field">
-      <div class="prop-color-swatch" style="background:${swatchBg}">
-        <input type="color" id="${idPrefix}-color" value="${h}">
-      </div>
-      <input type="text" class="prop-color-hex" id="${idPrefix}-hex" value="${hexUp}" maxlength="7" aria-label="Color"${placeholder ? ` placeholder="${escHtml(placeholder)}"` : ''}>
+  const swatch = empty ? '<div class="prop-color-swatch swatch-none">' : `<div class="prop-color-swatch" style="background:${swatchBg}">`;
+  const alphaHtml = alpha === false ? '' : `
       <label class="prop-color-alpha" title="Opacity">
         <input type="text" class="prop-color-alpha-input" id="${idPrefix}-alpha" value="${alpha}" aria-label="Opacity">
         <span class="prop-color-alpha-suffix">%</span>
-      </label>
+      </label>`;
+  return `
+    <div class="prop-color-field">
+      ${swatch}
+        <input type="color" id="${ids?.color || `${idPrefix}-color`}" value="${h}">
+      </div>
+      <input type="text" class="prop-color-hex" id="${ids?.hex || `${idPrefix}-hex`}" value="${empty ? '' : hexUp}" maxlength="7" aria-label="${escHtml(label)}"${placeholder ? ` placeholder="${escHtml(placeholder)}"` : ''}>${alphaHtml}
     </div>
   `;
 }
