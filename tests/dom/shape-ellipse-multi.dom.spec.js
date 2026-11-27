@@ -258,7 +258,7 @@ test('E7 막기 — 갯수 3 이면 가림막 절 0 · 이미지 탭 없음 · �
   await page.waitForFunction(() => !!document.getElementById('shape-redact-toggle'));
   await setToggle(page, 'shape-redact-toggle', true);
   await page.evaluate(() => window.showShapeProperties?.(document.querySelector('#canvas .shape-block')));
-  await page.waitForFunction(() => !!document.getElementById('shape-ellipse-count-hint'));
+  await page.waitForFunction(() => /원은 1개만/.test(document.getElementById('shape-ellipse-count-num')?.closest('.prop-row')?.title || '')); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   const dis = await page.evaluate(() => [document.getElementById('shape-ellipse-count-num')?.disabled,
     !!document.getElementById('shape-ellipse-count-slider')]);   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 갯수 = 숫자 칸 하나(막힘 = 그 칸)
   expect(dis).toEqual([true, false]);

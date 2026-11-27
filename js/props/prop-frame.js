@@ -552,13 +552,8 @@ function _renderAutoPanel(ss) {
       sec('padding', `
       ${/* ★표준 Layout L3 — 패딩 슬롯(좌우 ↔ 0~100 · 상하 ↕ 0~200) · 슬라이더 걷음 · 숫자 칸 id·dataset.padX/padY 무변 */ layoutPadSlotHTML({ xId: 'ss-padx-num', yId: 'ss-pady-num', x: padX, y: padY, xMax: 100, yMax: 200 })}${_cellParts ? '' : `
       <div class="prop-row"${canFullBleed ? '' : ' style="opacity:.55"'}>
-        ${checkHTML({ id: 'ss-fullbleed-toggle', label: '패딩 제외', checked: isFullBleed, blockedWhy: canFullBleed ? '' : String(_fbWhy || '지금은 패딩 제외를 쓸 수 없습니다') })}   <!-- 막힘 = aria-disabled + 까닭(아래 안내 줄 그대로 · 태양 §2c) -->
-      </div>
-      ${canFullBleed ? '' : `
-      <div class="prop-row" style="align-items:flex-start">
-        <span class="prop-hint" id="ss-fullbleed-why" style="font-size:10px;line-height:1.4;color:#8a8a8a">${_fbWhy}</span>
-      </div>
-      `}`}
+        ${checkHTML({ id: 'ss-fullbleed-toggle', label: '패딩 제외', checked: isFullBleed, blockedWhy: canFullBleed ? '' : String(_fbWhy || '지금은 패딩 제외를 쓸 수 없습니다') })}   <!-- 막힘 = aria-disabled + 까닭 title(태양 §2c) -->
+      </div>`}   <!-- 옛 까닭 줄(prop-hint) 걷음 — 같은 _fbWhy 가 막힌 체크 title(B10 · 0.9.14 std2) -->
 `),
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: 80 } })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->

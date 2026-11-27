@@ -66,10 +66,9 @@ export function buildTextPanelSpec(state) {
     const _ul = tb?.querySelector?.('ul.tb-bullet');
     const _cur = _ul ? bulletListStyleOf(_ul) : '';
     return `
-      <div class="prop-type-group prop-preset-group">
+      <div class="prop-type-group prop-preset-group" title="크기는 Typography 의 글자 크기를 따릅니다">   <!-- 옛 prop-hint → title(B10 · 0.9.14 std2) -->
         ${BULLET_LIST_STYLES.map(x => `<button class="prop-preset-btn${(_cur || 'disc') === x.v ? ' active' : ''}" data-lst="${x.v}" title="${x.title}">${x.label}</button>`).join('\n        ')}
-      </div>
-      <div class="prop-hint">크기는 Typography 의 글자 크기를 따릅니다</div>`;
+      </div>`;
   })();
 
   /* ★TEXT-LOREM-FILL-01(현빈 261121) — Content 절 «더미 글» 세 줄: 단위 / 개수 슬라이더+숫자(t13E-08 2차 현빈 261123 · 공용 sliderRowHTML · 범위·값은 배선이 상자 높이로 맞춤) / 글·채우기. 배선 = prop-text-wireup-lorem.js · 생성 = js/text-lorem.js.

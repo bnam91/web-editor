@@ -8,7 +8,7 @@
      개수 +/−  = 흩어짐에서는 새 것만 놓는다(남은 것 불변) · 스택에서는 다시 쌓는다
      깊이      = 표식만 바꾼다(자리 불변)
      배경      = 알약 스타일일 때만 뜨는 묶음(솔리드 · 그라데이션) — 프레임 배경만 바꾼다(자리 · 낱개 불변 · 1013t2 D2)
-   어느 것도 프레임 높이를 안 바꾼다 — 넘치면 그 안에서 겹쳐 놓고 절 끝의 안내 한 줄(#bzf-squeeze)을 켠다.
+   어느 것도 프레임 높이를 안 바꾼다 — 넘치면 그 안에서 겹쳐 놓고 개수 줄(#bzf-n-row) title 에 안내를 싣는다.
 
    히스토리: 단추 · 선택 · 토글 = 값 쓰기 → 다시 놓기 → pushHistory(push-after) → scheduleAutoSave.
              슬라이더 = bindSlider(_helpers.js)가 mousedown 에 앞 표본 · 숫자 칸 change 에 뒤 표본.
@@ -123,7 +123,7 @@ export function buzzSectionHTML(frame) {
         </select>
       </div>
       ${_bgGroup(frame)}
-      <div class="prop-row">
+      <div class="prop-row" id="bzf-n-row" title="${squeezed ? SQUEEZE_TEXT : ''}">   <!-- 겹침 안내 = 개수 줄 title(옛 prop-hint #bzf-squeeze · B10 · 0.9.14 std2) -->
         <span class="prop-label">개수</span>
         <button class="prop-count-btn" id="bzf-n-minus" aria-label="개수 줄이기"${n <= BUZZ_COUNT[0] ? ' disabled' : ''}>−</button>
         <span class="prop-count-val" id="bzf-n-count">${n}</span>
@@ -152,20 +152,19 @@ export function buzzSectionHTML(frame) {
       ${_group('bzf-dir', '방향', [['alt', '번갈아'], ['one', '한 방향'], ['rand', '무작위']], getBuzz(frame, 'dir'))}
       ${_group('bzf-depth', '깊이', [['none', '없음'], ['weak', '약하게'], ['strong', '강하게']], getBuzz(frame, 'depth'))}
       ${_profileRows(frame)}
-      <div class="prop-hint" id="bzf-squeeze"${squeezed ? '' : ' hidden'}>${SQUEEZE_TEXT}</div>
     </div>`;
 }
 
 /**
  * 사용자가 프레임 크기를 바꾼 직후(패널 높이 칸 · 크기 손잡이를 놓았을 때) — 밖으로 나간 말풍선이 있으면 같은 무늬번호로 안에 다시 놓고,
- * 패널이 그 프레임의 Buzz 절을 보이고 있으면 안내 줄도 맞춘다. 히스토리는 안 찍는다 — 부른 쪽의 「크기 변경」 한 칸에 같이 들어간다.
+ * 패널이 그 프레임의 Buzz 절을 보이고 있으면 개수 줄 title 안내도 맞춘다. 히스토리는 안 찍는다 — 부른 쪽의 「크기 변경」 한 칸에 같이 들어간다.
  * 창구를 window 로도 낸다: js/overlay-handles.js(크기 손잡이)가 패널 모듈을 수입하지 않고 부른다.
  */
 export function refitBuzzOnResize(frame) {
   if (!isBuzzFrame(frame)) return false;
   const done = refitBuzzFrame(frame);
-  const el = propPanel?.querySelector('#bzf-squeeze');
-  if (el) el.hidden = !buzzCrowded(frame);
+  const el = propPanel?.querySelector('#bzf-n-row');
+  if (el) el.title = buzzCrowded(frame) ? SQUEEZE_TEXT : '';
   return done;
 }
 if (typeof window !== 'undefined') window.refitBuzzOnResize = refitBuzzOnResize;
@@ -177,7 +176,7 @@ export function wireBuzzSection(frame) {
   const $ = (id) => propPanel.querySelector('#' + id);
   const F = () => { const f = document.getElementById(frameId); return isBuzzFrame(f) ? f : null; };
   const save = (label) => { window.pushHistory?.(label); window.scheduleAutoSave?.(); };
-  const hint = (squeezed) => { const el = $('bzf-squeeze'); if (el) el.hidden = !squeezed; };
+  const hint = (squeezed) => { const el = $('bzf-n-row'); if (el) el.title = squeezed ? SQUEEZE_TEXT : ''; };
   /* 다시 놓고 → 안내 갱신 → 선택 손잡이를 새 상자에 맞춘다 */
   const again = (f) => { relayoutBuzzFrame(f); hint(buzzCrowded(f)); window.showFrameHandles?.(f); };
   /* 절만 다시 그린다(배치를 바꾸면 슬라이더 줄이 갈린다) */

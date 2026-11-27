@@ -495,7 +495,7 @@ test('E1 ★★★사람이 ★줄 수 있다 — ★더블클릭 → ★색 고
       hasRow: !!document.getElementById('shape-star-one-row'),
       label: document.getElementById('shape-star-one-label')?.textContent || null,
       hasHex: !!document.getElementById('shape-star-one-hex'),
-      hint: document.getElementById('shape-star-one-hint')?.textContent || null,
+      hint: document.getElementById('shape-star-one-row')?.title || null, // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
     };
   });
   expect(ui.modeCls, '★모드 표시가 ★안 붙었다').toBe(true);
