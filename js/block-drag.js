@@ -3846,6 +3846,9 @@ function bindFrameDropZone(ss) {
     if (e.button !== 0) return;
     // 빈 영역 pointerdown → dragstart 전에 selected 상태 즉시 적용
     /* gap 을 면으로 칠 때는 여기서 고르지 않는다 — 고르면 같은 클릭의 click 이 «고른 프레임의 자식»으로 읽어 한 번에 gap 까지 내려간다(뒤집기 칸이 있는 프레임 패널을 못 봤다). 프레임은 click 이 고른다. */
+    /* 76행 뒤(X4·X5 회귀 261127): 그룹 안 도형이 안 눌려(css t13B-03) 누름이 고른 그룹 상자에 닿는다 — 안에 «이미 고른» 프레임을 누른 것이면 바깥이 고름을 뺏지 않는다(FigCraft drag.rs:105-129 대상이 고름 안 = 고름 유지 · 끌기는 overlay-float 캡처 갈래) */
+    const _selInside = e.target.closest('.frame-block.selected');
+    if (_selInside && ss.contains(_selInside)) return;
     if (!ss.classList.contains('selected') && !_gapAsSurface) _pickFrameOnPress(ss);
   });
 

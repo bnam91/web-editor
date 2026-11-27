@@ -42,6 +42,7 @@
   const OUT_CLS = 'sbh-out';
   const PASS_CLS = 'sbh-pass';
   const SHOW_CLS = 'sbh-show';   // 253 ⑬ ◑ ① — 섹션 :hover 밖 «경계 밖 띠 반»에 포인터
+  const HZ_CLS = 'sbh-hz-yield';   // 253 다시(21판) — 포인터가 띠 ±4 안일 때 다음 섹션 hitzone 이 비킨다(css · 표식은 저장에서 걷히는 손잡이에)
   /* ★142 SECTION-BOTTOM-BAND-COVERS-STICKER-HANDLE-01 — 고른 블럭 손잡이(섹션 안에 사는 것). 띠(z5)는 스티커 쌓임맥락 위라 그 손잡이를 덮었다.
      shortcut: 섹션 «안»에 손잡이를 다는 블럭 중 스티커 것만 적었다 · 다른 블럭 손잡이가 섹션 바닥에서 띠에 먹히면 여기 이름을 더한다. */
   const GRIPS = '.hlb-handle, .sticker-corner-handle, .sticker-rotate-zone';
@@ -205,8 +206,22 @@
     return null;
   }
   let nearSec = null;
+  /* 253 다시 열림(미카사 21판 · 섹션 간격 50 · 줌 40) — 다음 섹션 hitzone(화면 26 · z 8 · css/editor-extra.css)이 좁은 간격을 넘어 이 섹션 경계 위까지 덮으면
+     띠 ±4 를 통째로 먹었다(아래 섹션이 골라짐). 포인터가 띠 ±4 안이고 그 hitzone 이 띠에 닿을 때만 hitzone 이 비킨다 — 띠 밖 간격은 그대로 hitzone. */
+  function bandEdgeOverHz(ev) {
+    for (const s of document.querySelectorAll('#canvas .section-block:not([data-ghost])')) {
+      const r = s.getBoundingClientRect();
+      if (ev.clientY < r.bottom - 4 || ev.clientY >= r.bottom + 4 || ev.clientX < r.left || ev.clientX > r.right) continue;
+      const hz = s.nextElementSibling?.querySelector?.(':scope > .section-hitzone');
+      return hz && hz.getBoundingClientRect().top < r.bottom + 4 ? s : null;
+    }
+    return null;
+  }
+  let hzYieldSec = null;
   document.addEventListener('pointermove', (ev) => {
-    const near = document.querySelector('#canvas .section-bottom-dragging') ? nearSec : nearBottom(ev);   // 끄는 중엔 띄운 섹션을 그대로 둔다
+    const hzSec = document.querySelector('#canvas .section-bottom-dragging') ? hzYieldSec : bandEdgeOverHz(ev);
+    if (hzSec !== hzYieldSec) { hzYieldSec?.querySelector(':scope > .' + CLS)?.classList.remove(HZ_CLS); hzSec?.querySelector(':scope > .' + CLS)?.classList.add(HZ_CLS); hzYieldSec = hzSec; }
+    const near = document.querySelector('#canvas .section-bottom-dragging') ? nearSec : (nearBottom(ev) || hzSec);   // 끄는 중엔 띄운 섹션을 그대로 둔다 · 253 다시 — hitzone 이 비킨 자리(경계 안 반 포함)는 :hover 가 다음 움직임까지 안 바뀌니 띠를 바로 띄운다
     if (near !== nearSec) { nearSec?.querySelector(':scope > .' + CLS)?.classList.remove(SHOW_CLS); near?.querySelector(':scope > .' + CLS)?.classList.add(SHOW_CLS); nearSec = near; }   // 표식은 손잡이에 — 손잡이는 저장·내보내기에서 통째로 걷힌다(section-serialize)
     const own = ev.target.closest && ev.target.closest('#canvas .section-block:not([data-ghost])');
     for (const sec of new Set([own, near])) if (sec) updateBand(sec, ev);
