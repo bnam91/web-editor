@@ -70,9 +70,9 @@ async function pickBlur(page) {
   expect(opts, 'Effects 드롭다운이 없다').not.toBe(null);
   expect(opts, 'Effects 드롭다운에 「Layer blur」 가 없다').toContainEqual(['layerblur', 'Layer blur']); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125): 가림·흐림 = 한 항목 · 가림 = ☑원본 숨김
   await page.selectOption('#asset-fx-add', 'layerblur');
-  await page.waitForFunction(() => !!document.getElementById('asset-fxlb-hide'), null, { timeout: 5000 });
-  await page.click('#asset-fxlb-hide');   // 흐림 8px → 원본 숨김 = data-redact 40(옛 기본 그대로)
-  await page.waitForFunction(() => document.getElementById('asset-fxlb-hide')?.checked === true, null, { timeout: 5000 });
+  await page.waitForFunction(() => !!document.getElementById('asset-fxlb-slider'), null, { timeout: 5000 });
+  await page.evaluate(() => { const ab = document.getElementById(window.__AB); window.setFxLayerBlur(ab, { hide: true }); window.showAssetProperties(ab); });   // 흐림 8px → 옛 가림 = data-redact 40(옛 기본 그대로) // ★기대 바뀜(172 (라)+ⓒ 체크 걷음 · 옛 가림 = API(옛 문서 꼴) · 탑 워커 261127)
+  await page.waitForFunction(() => !!document.getElementById('asset-fxlb-legacy'), null, { timeout: 5000 });
 }
 const state = (page) => page.evaluate(() => {
   const ab = document.getElementById(window.__AB);

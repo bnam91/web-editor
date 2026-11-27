@@ -94,8 +94,8 @@ test('D3 저장 → 다시 열기 = 흐림 그대로 · 옛 data-redact = Layer 
   expect((await st(page)).filter, '★다시 열면 합성이 흐림을 다시 씀').toBe('blur(12px)');
   await page.evaluate(() => { const ab = document.getElementById('abD'); window.setFxDecorBlur(ab, { state: 'none' }, { history: false }); ab.dataset.redact = '40'; window.rebindAll?.(); });
   await openPanel(page);
-  const card = await page.evaluate(() => ({ type: document.querySelector('#asset-fxlb-card')?.dataset.fxType || null, title: document.querySelector('#asset-fxlb-card .prop-cell-card-title')?.textContent.trim() || null, hide: document.getElementById('asset-fxlb-hide')?.checked ?? null }));
-  expect(card, '★옛 블러 = Layer blur 카드 · 원본 숨김 켬').toEqual({ type: 'layerblur', title: 'Layer blur', hide: true }); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
+  const card = await page.evaluate(() => ({ type: document.querySelector('#asset-fxlb-card')?.dataset.fxType || null, title: document.querySelector('#asset-fxlb-card .prop-cell-card-title')?.textContent.trim() || null, legacy: !!document.getElementById('asset-fxlb-legacy'), checkbox: !!document.getElementById('asset-fxlb-hide') }));
+  expect(card, '★옛 블러 = Layer blur 카드 · 옛 가림 줄 · 체크 0').toEqual({ type: 'layerblur', title: 'Layer blur', legacy: true, checkbox: false }); // ★기대 바뀜(172 (라)+ⓒ 체크 걷음 · 옛 가림 = API(옛 문서 꼴) · 탑 워커 261127)
   expect(errs).toEqual([]);
 });
 

@@ -72,9 +72,9 @@ const openPanel = async (page) => {
   await page.evaluate(() => window.showAssetProperties(document.getElementById(window.__AB)));
   await page.waitForFunction(() => !!document.getElementById('asset-fx-add'), null, { timeout: 5000 });
   await page.selectOption('#asset-fx-add', 'layerblur'); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125): 가림 = Layer blur + ☑원본 숨김(세기 40 = 8px 그대로)
-  await page.waitForFunction(() => !!document.getElementById('asset-fxlb-hide'), null, { timeout: 5000 });
-  await page.click('#asset-fxlb-hide');
-  await page.waitForFunction(() => document.getElementById('asset-fxlb-hide')?.checked === true && !!document.getElementById('asset-fxlb-slider'), null, { timeout: 5000 });
+  await page.waitForFunction(() => !!document.getElementById('asset-fxlb-slider'), null, { timeout: 5000 });
+  await page.evaluate(() => { const ab = document.getElementById(window.__AB); window.setFxLayerBlur(ab, { hide: true }); window.showAssetProperties(ab); }); // ★기대 바뀜(172 (라)+ⓒ 체크 걷음 · 옛 가림 = API(옛 문서 꼴) · 탑 워커 261127)
+  await page.waitForFunction(() => !!document.getElementById('asset-fxlb-legacy') && !!document.getElementById('asset-fxlb-slider'), null, { timeout: 5000 });
 };
 /** 슬라이더를 사람 손처럼: input(라이브) → change(커밋) */
 const slide = (page, v) => page.evaluate((val) => {

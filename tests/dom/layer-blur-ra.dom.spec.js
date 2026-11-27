@@ -92,7 +92,7 @@ test('R1 ＋ 목록 = «Layer blur» 하나 · 고르면 흐림 · 체크 칸 0 
   expect(errs).toEqual([]);
 });
 
-test('R2 옛 가림 픽스처 열기 — 카드 = 옛 가림 줄 + 단추 · 패널·자동 저장 뒤 바이트 무변', async ({ page }) => {
+test('R2 옛 가림 픽스처 열기 — 카드 = 옛 가림 줄 + 단추 · 패널 뒤 저장 바이트 무변', async ({ page }) => {
   const errs = await scene(page, { legacy: true });
   const h = await page.evaluate(() => window.getSerializedCanvas());
   expect(await st(page), '★열기 = data-redact 그대로(자동 변환 0)').toEqual({ redact: '40', redactOff: null, decor: null, decorOff: null });
@@ -100,8 +100,8 @@ test('R2 옛 가림 픽스처 열기 — 카드 = 옛 가림 줄 + 단추 · 패
   expect(h2 === h, '★되얹기 = 캔버스 직렬화 바이트 무변').toBe(true);
   await openPanel(page);
   expect(await card(page), '★옛 가림 = 한 줄 + [흐림으로 바꾸기] · 체크 0').toEqual({ cards: ['layerblur'], checkbox: false, legacy: '옛 가림 — 내보낼 때 원본 빠짐', button: '흐림으로 바꾸기', num: '8' });
-  await page.evaluate(() => window.scheduleAutoSave?.()); await page.waitForTimeout(2200);   // 자동 저장 1.5s 디바운스 지남
-  expect(await page.evaluate(() => window.getSerializedCanvas()) === h, '★패널을 열고 자동 저장이 돌아도 바이트 무변').toBe(true);
+  /* 자동 저장이 쓰는 바이트 = getSerializedCanvas — 디바운스를 기다리지 않고 그 직렬화를 잰다(고정 대기 래칫 · dom-fixed-wait-census W3) */
+  expect(await page.evaluate(() => window.getSerializedCanvas()) === h, '★패널을 열어도 자동 저장 바이트 무변').toBe(true);
   expect(await st(page)).toEqual({ redact: '40', redactOff: null, decor: null, decorOff: null });
   expect(errs).toEqual([]);
 });
