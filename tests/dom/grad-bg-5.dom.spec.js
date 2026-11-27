@@ -210,3 +210,41 @@ test('G5 Laurel 잎 — leafColor 그라데이션 · 칸마다 고유 id · 다�
   expect(html).toContain('<linearGradient id="lrG-lf0l"');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* G6 지디 리뷰 ① — 슬라이드 칸 복제(duplicateSlideCell): 사본 안 채팅 꼬리·월계 잎 칠이 «사본 자신의» 정의를 가리킨다
+ *   옛 판 = 복제가 id 만 새로 매기고 다시 안 그려 사본 칠이 url(#원본 정의) → 원본을 지우면 칠이 사라짐(빨강)
+ *   잰다: 사본의 url(#…) 참조 전부가 사본 안에서 풀린다 · 원본 정의 id 와 겹침 0 · 원본 블럭 지운 뒤에도 풀린다 */
+test('G6 슬라이드 칸 복제 — 사본 꼬리·잎 정의 = 새 id · 원본 지워도 칠 남음', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const r = await page.evaluate(async (GRAD) => {
+    const cv = document.getElementById('canvas'); cv.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection();
+    const sec = cv.querySelector('.section-block'); window.selectSection(sec);
+    const { row, block: sb } = window.makeSlideBlock({ cellMode: 'frame' });
+    (sec.querySelector('.section-inner') || sec).appendChild(row); window.bindBlock?.(sb);
+    const cell0 = sb.querySelector('.sld-cell');
+    window._activeFrame = cell0;
+    window.addChatBlock();
+    const ch = cell0.querySelector('.chat-block'); ch.dataset.bgLeft = GRAD; ch.dataset.bgRight = GRAD; window.renderChatBlock(ch);
+    window.addLaurelBlock();
+    const lr = cell0.querySelector('.laurel-block');
+    const cells = JSON.parse(lr.dataset.cells); cells.forEach((c) => { c.leafColor = GRAD; }); lr.dataset.cells = JSON.stringify(cells); window.renderLaurelBlock(lr);
+    window._activeFrame = null;
+    const refs = (root) => [...root.innerHTML.matchAll(/url\(\s*["']?#([^)"'\s]+)/g)].map((m) => m[1]);
+    const orig = new Set([...cell0.querySelectorAll('linearGradient, radialGradient')].map((g) => g.id));
+    const copy = window.duplicateSlideCell(sb, cell0);
+    const rf = refs(copy);
+    const inCopy = () => rf.filter((id) => { const d = document.getElementById(id); return d && copy.contains(d); }).length;
+    const before = inCopy();
+    ch.remove(); lr.remove();
+    return { pre: { chat: !!copy.querySelector('.chat-block'), laurel: !!copy.querySelector('.laurel-block'), orig: orig.size }, n: rf.length, before, after: inCopy(), overlap: rf.filter((id) => orig.has(id)).length };
+  }, GRAD);
+  console.log('[G6]', JSON.stringify(r));
+  expect(r.pre.chat && r.pre.laurel && r.pre.orig > 2, '[전제] 원본 칸에 채팅·월계 그라데이션 정의 여럿 · 사본에 둘 다').toBe(true);
+  expect(r.n, '[전제] 사본에 url(#…) 칠').toBeGreaterThan(2);
+  expect(r.overlap, '★사본 칠이 원본 정의 id 를 가리키지 않는다').toBe(0);
+  expect(r.before, '사본 칠 전부 사본 안에서 풀림').toBe(r.n);
+  expect(r.after, '★원본 지워도 사본 칠 남음').toBe(r.n);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
