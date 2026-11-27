@@ -8,7 +8,8 @@
  * 2회차(f85f07bdf 리뷰): RG5b Mixed 켬 → 바로 끔 = 자식 제 값(N1 · 0 으로 덮임) · RG6b~e 바깥 길 넷(배너02 MCP · applyLabelStyleToItem · bindLabelItem · 태그 원형 전환 · N2)
  *   RG7 = 가드(재현 아님 — annotRedrawDim 은 처음부터 style 을 안 다시 지음) · RG9 에셋 [5,20,5,5] 패널 다시 열고 끔 = 20(왼위 ≠ max · 옛 [20,5,5,5] 는 왼위=max 라 헛시험이었다 · 3회차)
  * 3회차(9bbfb64f2 리뷰): RG10 자식 한 값 같고 모서리만 Mixed 끔 = 제 값 · RG11 원형 프리셋 = 네 키 지움 · RG12 원형 태그 켬→편집→끔 = % 유지 · RG13 키 없던 card 자식 Mixed 켬→끔 = 키 안 씀 · RG14 글 라벨 한 값 = max
- * 빨강 기대: 409d25fe0 = RG1~RG6 빨강. */
+ * train-k15 머지 뒤: RG15 Offset Path(새 한 값 바깥 길) = 새 도형 네 키 0 · 리로드 뒤 한 값
+ * 빨강 기대: 409d25fe0 = RG1~RG6 빨강 · f9e4aa406 = RG15 빨강. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
@@ -233,5 +234,26 @@ test('RG14 글 라벨 [5,20,5,5] → 패널 다시 열면 한 값 = max 20', asy
   await set(page, 'label-radius-number', 5); await click(page, 'label-corners'); await set(page, 'label-radius-number-tr', 20);
   await page.evaluate(() => { window.deselectAll(); window.selectBlock('rgS'); });
   expect(await page.getAttribute('#label-radius-number', 'data-single'), '★RG14 한 값 = max 20(computed 왼위 아님)').toBe('20');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* RG15(train-k15 머지 뒤 · W7) — 새로 들어온 한 값 바깥 길 Offset Path(js/offset-path.js · 0.9.13 77): 도형 감싼 프레임이 네 키를 가지면 복제본이 네 키를 그대로 물려받아
+   한 값(box.r)과 어긋남(리로드 rebindAll = 옛 네 값으로 되그림) · 기대 = 새 도형은 한 값만(네 키 0 · 리뷰 ❻ 꼴) · 원본 네 키 그대로 */
+test('RG15 Offset Path 바깥 길 = 새 도형 네 키 0 · 리로드 뒤 한 값 · 원본 네 키 그대로', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => {
+    const sec = document.querySelector('#canvas .section-block'); sec.id = 'sO'; window.addShapeBlock('rectangle');
+    const shp = [...sec.querySelectorAll('.shape-block')].pop(), wr = shp.parentElement; shp.id = 'oS'; wr.id = 'oW';
+    window.OverlayFloat.enterFloat(window.OverlayFloat.posElOf(shp) || wr);
+    wr.dataset.radius = '10'; window.cornerRadii.writeCorners(wr.dataset, 'radius', [0, 10, 20, 30]); wr.style.borderRadius = window.cornerRadii.cornersCss([0, 10, 20, 30]);
+    const r = window.applyOffsetPath(shp, 10, 'round'); if (!r.ok) throw new Error(r.why);
+    const n = [...sec.querySelectorAll('.shape-block')].find((s) => s !== shp); n.parentElement.id = 'oN';
+  });
+  const keys = (id) => page.evaluate((id) => Object.keys(document.getElementById(id).dataset).filter((k) => /^radius(Tl|Tr|Br|Bl)$/.test(k)), id);
+  expect(await keys('oN'), '★RG15 새 도형 네 키 0').toEqual([]);
+  expect(await keys('oW'), 'RG15 원본 네 키 그대로').toEqual(['radiusTl', 'radiusTr', 'radiusBr', 'radiusBl']);
+  await reload(page);
+  const r = await radii(page, '#oN');
+  expect(new Set(r).size, '★RG15 리로드 뒤 새 도형 = 한 값(넷 같음)').toBe(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
