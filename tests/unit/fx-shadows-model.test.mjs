@@ -142,3 +142,34 @@ test('F4 영역 — bbox = 옛 −20% 글자 · 배열 = userSpaceOnUse(viewBox 
   assert.match(M.fxShadowSvgFilter([{}], { id: 'f' }), /x="-20%" y="-20%" width="140%" height="140%"/);
   assert.match(M.fxShadowSvgFilter([{}], { id: 'f', region: [-5, -6, 110, 112] }), /filterUnits="userSpaceOnUse" x="-5" y="-6" width="110" height="112"/);
 });
+
+/* ── W4 원 옛 «이너 그림자»(dataset.ellipseShadow 세기 1~100) 흡수 — 열 때 읽기만 새 꼴 · 저장 바이트는 그 블럭 고칠 때만(대성 261127) ── */
+const ell = (ds = {}, H = 160, W = H) => ({ dataset: { shapeType: 'ellipse', ...ds }, classList: { contains: (c) => c === 'shape-block' },
+  offsetWidth: W, offsetHeight: H, parentElement: { dataset: {} } });
+
+test('E1 변환식 — fxShadowFromEllipse(세기, 화면 높이) = inner · x 0 · y 3H/100 · blur 10H/100 · op 세기×0.6', () => {
+  assert.equal(typeof M.fxShadowFromEllipse, 'function');
+  assert.deepEqual(M.fxShadowFromEllipse(35, 160), { type: 'inner', on: true, x: 0, y: 4.8, blur: 16, spread: 0, color: '#000000', op: 21 });
+  assert.deepEqual(M.fxShadowFromEllipse(1, 100), { type: 'inner', on: true, x: 0, y: 3, blur: 10, spread: 0, color: '#000000', op: 0.6 });
+  assert.equal(M.fxShadowFromEllipse(100, 333).blur, 33.3);
+  assert.equal(M.fxShadowFromEllipse(null, 100), null, '꺼짐 = null');
+});
+
+test('E2 읽기만 — fxShadowsOf(옛 원) = inner 한 줄 · dataset 무변(열기만으로 안 바뀜)', () => {
+  const s = ell({ ellipseShadow: '35' });
+  const before = JSON.stringify(s.dataset);
+  assert.deepEqual(M.fxShadowsOf(s), [M.fxShadowFromEllipse(35, 160)]);
+  M.applyFxShadow(s);
+  assert.equal(JSON.stringify(s.dataset), before, '읽기·그리기는 키를 안 바꾼다');
+  const both = ell({ ellipseShadow: '35', fxShadow: 'on' });
+  assert.deepEqual(M.fxShadowsOf(both).map((r) => r.type), ['drop', 'inner'], '옛 drop 6키 + 옛 이너 = 두 줄');
+});
+
+test('E3 고칠 때만 흡수 — setFxShadows(옛 원) = ellipseShadow 지움 · 배열로 · 원이 아니면 손 0', () => {
+  const s = ell({ ellipseShadow: '35' });
+  M.setFxShadows(s, M.fxShadowsOf(s), { history: false });
+  assert.equal(s.dataset.ellipseShadow, undefined, '옛 키 걷힘');
+  assert.deepEqual(JSON.parse(s.dataset.fxShadows), [{ type: 'inner', on: true, x: 0, y: 4.8, blur: 16, spread: 0, color: '#000000', op: 21 }]);
+  const r = el('shape-block', { shapeType: 'rectangle', ellipseShadow: '35' });
+  assert.deepEqual(M.fxShadowsOf(r), [], '원 아닌 도형의 낡은 키는 안 읽음(옛 그리개도 원만 그림)');
+});
