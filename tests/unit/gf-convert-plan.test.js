@@ -64,9 +64,9 @@ test('F3 cellPadY — 행 px track 에 2배를 더한다(옛 gridTrackMin 한 �
 
 test('F4 거절 — 이유 목록(조용한 근사 0)', () => {
   const bad = JSON.parse(JSON.stringify(M1));
-  bad.cols[0].lines.push({ type: 'graph', items: [] }, { type: 'duo', cols: [] }, { type: 'image', imgSrc: 'x' }, txt('body', '배지', { bg: '#000000' }), { type: 'divider', marginTop: 'auto' });
+  bad.cols[0].lines.push({ type: 'graph', items: [] }, { type: 'duo', cols: [] }, { type: 'image' }, txt('body', '배지', { bg: '#000000' }), { type: 'divider', marginTop: 'auto' });
   const why = planFromLegacy(gm(bad), { ...DS1, rowGap: '-10' }, { childCount: 2 }).why.join(' | ');
-  for (const w of ['막대 그래프', '나란히 두 칸', '이미지', '배지', '위 여백 auto 구분선', '음수 간격']) assert.ok(why.includes(w), `${w} — ${why}`);   // 칸 사이 줄·외곽선 거절은 F8·F9(옛 «[true]»·«{}» 꼴은 렌더러가 안 그리는 값이라 거절감이 아니었다)
+  for (const w of ['막대 그래프', '나란히 두 칸', '빈 이미지 자리', '배지', '위 여백 auto 구분선', '음수 간격']) assert.ok(why.includes(w), `${w} — ${why}`);   // 칸 사이 줄·외곽선 거절은 F8·F9(옛 «[true]»·«{}» 꼴은 렌더러가 안 그리는 값이라 거절감이 아니었다)
 });
 
 test('F18 그리드 밑 블럭(G19) — 거절 아님(감싸기는 DOM 판 · 대성 261126)', () => {

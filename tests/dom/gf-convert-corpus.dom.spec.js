@@ -141,7 +141,7 @@ const RUN_SRC = `async (list) => {
     const rr = (e) => { const r = e.getBoundingClientRect(); return [(r.left - B.left) / z - root.clientLeft, (r.top - B.top) / z - root.clientTop, r.width / z, r.height / z].map(Math.round); };   // 바깥 = 옛 .grd-inner(테두리 없음) ↔ 새 호스트(외곽선 테두리 안쪽부터)
     const sty = (e) => { const s = getComputedStyle(e); return [s.fontSize, s.fontWeight, s.color, s.lineHeight, s.textAlign].join(' '); };
     return [...root.querySelectorAll(cellSel)].map((k) => ({ rc: rc(k), box: rr(k), bd: bdOf(k),
-      lines: [...k.querySelectorAll(lineSel)].map((e) => { const t = e.matches('.grd-gap, .gap-block') ? 'gap' : e.matches('.grd-divider, hr') ? 'dv' : 'txt';
+      lines: [...k.querySelectorAll(lineSel)].map((e) => { const t = e.matches('.grd-gap, .gap-block') ? 'gap' : e.matches('.grd-divider, hr') ? 'dv' : e.matches('.grd-img-frame, .asset-block') ? 'img' : 'txt';   // img = 이미지 2조각 ㉠(옛 틀 ↔ 칸 안 에셋 · 상자로 견줌)
         return { t, box: rr(e), text: t === 'txt' && e.dataset.isPlaceholder !== 'true' ? e.textContent : '', sty: t === 'txt' ? sty(e) : t === 'dv' ? getComputedStyle(e)[e.tagName === 'HR' ? 'borderTopColor' : 'backgroundColor'] : '' }; }) }))
       .sort((a, b) => a.rc[0] - b.rc[0] || a.rc[1] - b.rc[1]);
   };
@@ -195,7 +195,7 @@ const RUN_SRC = `async (list) => {
       else out.push({ state: 'refused', why });
       continue;
     }
-    const s1 = snap(r.host, ':scope > [data-grid-cell="true"]', '.gap-block, .text-block [class^="tb-"], .divider-block > hr', (k) => [+k.dataset.gr, +k.dataset.gc]);
+    const s1 = snap(r.host, ':scope > [data-grid-cell="true"]', '.gap-block, .text-block [class^="tb-"], .divider-block > hr, .asset-block', (k) => [+k.dataset.gr, +k.dataset.gc]);
     const bad = diff(s0, s1).map((x) => '판정2 ' + x);
     {   // 칸 사이 줄(옛 .grd-crule/.grd-rrule ↔ 새 .fg-lines > i) · 외곽선(옛 블럭 ↔ 새 호스트 네 변) — 바깥 상자 기준
       const mergeSegs = (a) => { const out = []; for (const r of a.slice().sort((p, q) => (p[2] > p[3]) - (q[2] > q[3]) || p[4].localeCompare(q[4]) || (p[2] > p[3] ? p[1] - q[1] || p[0] - q[0] : p[0] - q[0] || p[1] - q[1]))) { const l = out[out.length - 1], hz = r[2] > r[3]; if (l && (l[2] > l[3]) === hz && l[4] === r[4] && (hz ? Math.abs(l[1] - r[1]) <= 1 && Math.abs(l[3] - r[3]) <= 1 && r[0] <= l[0] + l[2] + 1 : Math.abs(l[0] - r[0]) <= 1 && Math.abs(l[2] - r[2]) <= 1 && r[1] <= l[1] + l[3] + 1)) { if (hz) l[2] = Math.max(l[0] + l[2], r[0] + r[2]) - l[0]; else l[3] = Math.max(l[1] + l[3], r[1] + r[3]) - l[1]; } else out.push(r.slice()); } return out; };   // 옛 통짜 = 칸마다 div 여럿(맞닿음) ↔ 새 = 이은 선 하나 — 맞닿은 같은 선을 이어 붙여 «덮은 자리»로 견준다

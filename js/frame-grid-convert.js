@@ -40,7 +40,13 @@
     const t = (l && l.type) || 'body';
     if (t === 'graph') return '막대 그래프 줄(graph-block 과 모양이 달라 바꾸지 않아요)';
     if (Array.isArray(l.cols)) return '나란히 두 칸 줄(중첩 그리드 · 다음 조각)';   // 중첩 줄 = 제 cols 를 품은 줄(이름 토큰은 grid-block 정본 상수 · S1)
-    if (t === 'image') return '이미지 줄(다음 조각)';
+    if (t === 'image') {   // 이미지 2조각 ㉠ — 그림 든 사각 줄만 받는다(칸 안 에셋 · 대성 261127)
+      if (l.imgShape === 'circle') return '원형 이미지 줄(다음 조각)';
+      if (!l.imgSrc) return '빈 이미지 자리 줄(체커 · 다음 조각)';
+      const set = (v) => v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v));   // 옛 렌더 cropped 판정과 같은 꼴(grid-block.js:2563 · h > 0 + 크롭 셋 중 하나)
+      if (Number(l.height) > 0 && (set(l.imgSizePct) || set(l.imgPosX) || set(l.imgPosY))) return '자른 이미지 줄(크롭 · 다음 조각)';
+      return null;
+    }
     if (t === 'divider' && l.marginTop === 'auto') return '위 여백 auto 구분선(블럭 padV 8 이 auto 에 더해져 빈 틈 없을 때 8px 커짐 · 다음 조각)';   // 말뭉치 무작위 5 실측
     if (t === 'gap' || t === 'divider') return null;
     if (!TEXT_ROLES.includes(t)) return `모르는 줄 종류 «${t}»`;
@@ -146,9 +152,14 @@
       (k.kids || []).forEach((d, i) => {
         const w = `${at} 블럭 ${i + 1}`;
         if (d.kind === 'frame') return why.push(`${w}: 칸 안 프레임(깊이 3 · 옛 그리드에 없음)`);
-        if (d.kind !== 'text' && d.kind !== 'gap' && d.kind !== 'divider') return why.push(`${w}: 옛 줄로 못 옮기는 블럭 «${d.name || '?'}»`);
+        if (d.kind !== 'text' && d.kind !== 'gap' && d.kind !== 'divider' && d.kind !== 'image') return why.push(`${w}: 옛 줄로 못 옮기는 블럭 «${d.name || '?'}»`);
         const old = d.gfLine ? parse(d.gfLine, null) : null;
         if (d.kind === 'gap') return lines.push(old && d.css === d.gfCss ? old : { type: 'gap', height: Math.max(0, Math.round(num(d.height) || 0)) });
+        if (d.kind === 'image') {   // 이미지 2조각 ㉠ — 지을 때 꼴(그림·크기·자리) 그대로면 옛 줄 그대로 · 바뀌면 거절(조용히 옛 그림 0)
+          if (!old) return why.push(`${w}: 표식 없는 에셋 블럭(변환 뒤 새로 넣음 · 다음 조각)`);
+          if (d.css !== d.gfCss) return why.push(`${w}: 꼴을 바꾼 줄(에셋 그림·크기 · 옛 줄 키로 못 적음)`);
+          return lines.push(old);
+        }
         if (d.kind === 'divider') {   // 지을 때 찍은 dataset(gfDvd)과 같은 키는 옛 줄 값 그대로 — 바뀐 넷만 옛 필드로
           if (!old) return why.push(`${w}: 표식 없는 구분선 블럭(변환 뒤 새로 넣음 · 다음 조각)`);
           if (d.css !== d.gfCss) return why.push(`${w}: 꼴을 바꾼 줄(구분선 위 여백 · 옛 줄 키로 못 적음)`);
@@ -284,6 +295,16 @@
         gb.dataset.gfLine = JSON.stringify(line);
         gb.dataset.gfCss = gb.style.cssText;
         fc.appendChild(gb);
+        return;
+      }
+      if (line.type === 'image') {   // 이미지 2조각 ㉠ — 옛 틀(grd-img-frame · 폭 % · 높이 = 그림 비율 계산값) → 칸 안 에셋(같은 상자 · 그림 cover = 같은 비율이라 안 잘림)
+        const { block: ab } = root.makeAssetBlock(), es = el.style, al = _gridImgAlign(es);
+        fc.appendChild(ab);
+        root.setAssetImageFromSrc(ab, line.imgSrc);   // dataset.imgSrc = 원본 그대로(data:/goya-asset://)
+        Object.assign(ab.style, { width: es.width || '100%', height: getComputedStyle(el).height, borderRadius: es.borderRadius, marginTop: es.marginTop, alignSelf: al === 'right' ? 'flex-end' : al === 'center' ? 'center' : 'flex-start' });
+        ab.dataset.align = al;   // 칸 안 에셋은 좌우 margin 이 0 !important(editor-blocks.css:262) — 정렬은 alignSelf 로
+        ab.dataset.gfLine = JSON.stringify(line);
+        ab.dataset.gfCss = _assetCss(ab);
         return;
       }
       if (line.type === 'divider') {   // 옛 렌더가 그린 div(배경·높이·%폭·좌우 auto) → 선(hr) · 위아래 숨 margin-block 8 = padV 8 · 위 여백은 «계산값 − 8»
@@ -443,6 +464,8 @@
   const wrapDsOf = (w) => JSON.stringify(Object.entries(w.dataset).filter(([k]) => !/^gf[A-Z]/.test(k) && !PLACE_DS.includes(k)).sort());   // G19 2조각 — 감싼 프레임 data 키(레이어 이름 등) 자 · gf 표식 뺌 · 3조각 — 자리 꼴 키 뺌(옮김은 꾸밈이 아니다)
   const wrapCssOf = (w) => [...w.style].filter((q) => !PLACE.test(q)).map((q) => `${q}:${w.style.getPropertyValue(q)}`).join(';');   // 3조각 — 꾸밈 자 = 자리 꼴 뺀 인라인(호스트 자리 꼴과 같은 뜻 · S8 옮긴 뒤 되돌림)
   const cellCssOf = (fc) => JSON.stringify(CELL_CSS.map((p) => fc.style[p] || ''));
+  const _gridImgAlign = (es) => (es.marginLeft === 'auto' ? (es.marginRight === 'auto' ? 'center' : 'right') : 'left');   // 옛: 가운데 = 좌우 auto · 오른 = 왼만 auto(grid-block.js:2461)
+  const _assetCss = (ab) => JSON.stringify([ab.dataset.imgSrc, ab.dataset.fit, ab.dataset.imgW, ab.dataset.imgX, ab.dataset.imgY, ab.dataset.imgPosition, ...['width', 'height', 'borderRadius', 'marginTop', 'alignSelf'].map((q) => ab.style[q])]);   // 되돌림 «꼴 바꾼 줄» 자
   function _kidOf(e) {
     const tb = e.classList.contains('text-block') ? e
       : (e.dataset.textFrame === 'true' && e.children.length === 1 && e.firstElementChild.classList.contains('text-block') ? e.firstElementChild : null);
@@ -459,6 +482,7 @@
     if (e.classList.contains('gap-block')) return { kind: 'gap', gfLine: e.dataset.gfLine, gfCss: e.dataset.gfCss, css: e.style.cssText, height: parseFloat(e.style.height) || 0 };
     if (e.classList.contains('divider-block')) return { kind: 'divider', gfLine: e.dataset.gfLine, gfDvd: e.dataset.gfDvd, css: e.style.marginTop, gfCss: e.dataset.gfCss,
       dvd: Object.fromEntries(DVD_KEYS.filter((q) => e.dataset[q] !== undefined).map((q) => [q, e.dataset[q]])) };
+    if (e.classList.contains('asset-block')) return { kind: 'image', gfLine: e.dataset.gfLine, gfCss: e.dataset.gfCss, css: _assetCss(e) };
     if (e.classList.contains('frame-block')) return { kind: 'frame' };
     return { kind: 'other', name: e.classList[0] || e.tagName.toLowerCase() };
   }
