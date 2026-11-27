@@ -50,6 +50,25 @@ test('P2 원형 «강하게» — 패널에서 X 하나만 바꾸면 Y·Blur 는
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
+/* P3(탑 20:1x · 224 남은 결정 = 넓힘 · FigCraft «숫자 칸은 보이는 값을 그대로 담는다») — 옛 Y·Blur 상한(그림자 공용 범위)이 프리셋 수보다 작아
+ *   보이는 값을 칸에 다시 넣으면(Enter) 상한으로 깎여 그림자가 바뀌었다 ⇒ 상한 ≥ 보이는 값 · 다시 넣어도 보이는 그림자 그대로 · 키 pieShadowY/Blur(새 키 0) */
+for (const preset of ['soft', 'strong']) {
+  test(`P3 원형 «${preset}» — Y·Blur 칸 상한이 보이는 값을 담는다 · 보이는 값을 다시 넣어도 그림자 그대로`, async ({ page }) => {
+    const { errs, id } = await pie(page, { dropShadow: preset });
+    const s = await seen(page, id);
+    const max = await page.evaluate(() => ({ y: +document.getElementById('grb-pie-sh-y-number').max, blur: +document.getElementById('grb-pie-sh-blur-number').max }));
+    expect(max.y >= s.y && max.blur >= s.blur, `★상한 ${JSON.stringify(max)} ≥ 보이는 값 ${s.raw}`).toBe(true);
+    for (const [f, k] of [['y', 'pieShadowY'], ['blur', 'pieShadowBlur']]) {
+      await page.fill(`#grb-pie-sh-${f}-number`, String(s[f])); await page.press(`#grb-pie-sh-${f}-number`, 'Enter');
+      await expect.poll(() => page.evaluate(([i, k]) => document.getElementById(i).dataset[k] ?? null, [id, k]), `★키 ${k}`).toBe(String(s[f]));
+    }
+    const after = await seen(page, id);
+    expect({ x: after.x, y: after.y, blur: after.blur }, `★그림자 그대로 ${s.raw} → ${after.raw}`).toEqual({ x: s.x, y: s.y, blur: s.blur });
+    expect(await panelVals(page), '★칸 = 보이는 값').toEqual({ x: s.x, y: s.y, blur: s.blur });
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
 test('M1 목업 패널 — 기기 이름(iPhone)이 칸 안에 다 보임(scrollWidth ≤ clientWidth) · title 있음', async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1100 });
   const errs = await bootApp(page);
