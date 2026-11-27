@@ -3,7 +3,7 @@
  *      판정 = 한 값(따로 사는 값 아님): 프리셋 키 dataset.dropShadow 가 CSS filter 를 고르고(editor-graph.css:328-329),
  *      덮어쓰기 키 pieShadowX/Y/Blur/Color 가 있으면 같은 filter 를 인라인으로 «갈음»(drag-utils.js _pieShadowFilterStyle) ⇒ 패널은 보이는 값을 읽어야
  *   M  목업 패널 기기 이름(«iPhone»)이 잘림 → 이름 칸 안에 다 보임 + title
- * 레이아웃 px(offset*/scroll*)·계산 스타일로 잰다 — 화면 px 는 줌 배율을 탄다(dom-screen-px-census Z3) */
+ * 레이아웃 px(offset·scroll 값)·계산 스타일로 잰다 — 화면 px 는 줌 배율을 탄다(dom-screen-px-census Z3) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
