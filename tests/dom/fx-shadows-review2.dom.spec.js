@@ -41,7 +41,8 @@ for (const type of ['rectangle', 'ellipse']) {
       const html2 = document.getElementById('wS').outerHTML; document.getElementById('wS').remove(); return html2;
     }, [type, SEC('wS', '<div class="row" id="wR" data-layout="stack"></div>')]);
     const shape0 = await page.evaluate((s) => { const d = document.createElement('div'); d.innerHTML = s; return d.querySelector('#wSh').outerHTML; }, saved);
-    expect(shape0, '[전제] 저장 순서 = filter 가 fill 앞').toMatch(/filter="url\(#fxsh-wSh\)" fill="url\(#grad-wSh\)"|filter="url\(#fxsh-wSh\)"[^>]*fill="url/);
+    /* 고침(둘째 리뷰 ①) = 그라데이션을 나중에 넣어도 fill 이 filter 앞(다시 묶기와 같은 순서) — f14ba8889 에선 filter,fill 로 적혀 열 때 바뀌었다 */
+    expect(shape0, '저장 순서 = fill, filter(다시 묶기와 같음)').toMatch(/fill="url\(#grad-wSh\)" filter="url\(#fxsh-wSh\)"/);
     /* 다시 열기 */
     await page.evaluate((s) => { document.getElementById('canvas').insertAdjacentHTML('beforeend', s); window.watchAllFx?.(document); }, saved);
     await settle(page);

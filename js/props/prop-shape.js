@@ -1367,7 +1367,13 @@ function _applyShapeGradient(block, svg, detail) {
     const f = el.getAttribute('fill');
     if (f === 'none') continue;
     if (el.hasAttribute('data-ell-own')) continue;   // ★1013t2A1 명시(원마다 색) > 파생(그라데이션)
-    if (f !== urlVal) el.setAttribute('fill', urlVal);
+    if (f !== urlVal) {
+      el.setAttribute('fill', urlVal);
+      /* t13B-05 둘째 리뷰 ① — 그림자(filter 속성) 뒤에 새로 붙은 fill 은 filter 앞으로: 다시 묶기(refreshShapeInnerSVG)가 늘 fill,filter 로 쓰므로
+         순서가 갈리면 열 때·⌘Z 마다 바이트가 바뀐다(그림은 같음) */
+      const fl = el.getAttribute('filter');
+      if (f === null && fl !== null) { el.removeAttribute('filter'); el.setAttribute('filter', fl); }
+    }
   }
 }
 
