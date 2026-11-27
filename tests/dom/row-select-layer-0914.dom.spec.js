@@ -6,6 +6,7 @@
  *   R1 두 칸 Row → 레이어 패널에 그 Row 머리 줄이 있다(_dragTarget === row) · 그 밑에 두 칸 블럭 줄
  *   R2 머리 줄 누름 → Row 패널(#row-height-number) · 캔버스 .row-active · 머리 줄 .active
  *   R3 Esc → .row-active 0 · 머리 줄 .active 0 (deselectAll 셀렉터)
+ *   R4 캔버스 빈 곳(#canvas-wrap · 섹션 밖) 누름 → Row 선택 풀림
  *   N1 음성 — 한 블럭짜리 stack Row 만 있는 문서는 Row 머리 줄 0(트리 무변)
  */
 const { test, expect } = require('@playwright/test');
@@ -84,6 +85,26 @@ test('R3 Esc → Row 선택 풀림', async ({ page }) => {
   const s = await rowState(page);
   expect(s.rowActive, 'Esc 뒤 .row-active 남음').toBe(0);
   expect(s.headActive, 'Esc 뒤 머리 줄 .active 남음').toBe(0);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+test('R4 캔버스 빈 곳 누름 → Row 선택 풀림', async ({ page }) => {
+  const errs = await setup(page, true);
+  const pt = await page.evaluate(() => {
+    const row = document.getElementById('row_w6fx');
+    [...document.querySelectorAll('#layer-panel-body .layer-row-group')].find(x => x._dragTarget === row)
+      ?.querySelector(':scope > .layer-row-header').click();
+    const w = document.getElementById('canvas-wrap').getBoundingClientRect();
+    const s = document.querySelector('#canvas > .section-block').getBoundingClientRect();
+    return { x: (w.left + s.left) / 2, y: s.top + 20, gap: s.left - w.left };
+  });
+  expect((await rowState(page)).rowActive, '[전제] Row 가 골라졌다').toBe(1);
+  expect(pt.gap, '[전제] 섹션 왼쪽에 빈 캔버스가 있다').toBeGreaterThan(20);
+  expect(await page.evaluate(({ x, y }) => !document.elementFromPoint(x, y)?.closest('.section-block'), pt), '[전제] 누를 자리가 섹션 밖').toBe(true);
+  await page.mouse.click(pt.x, pt.y);
+  const s = await rowState(page);
+  expect(s.rowActive, '빈 곳 뒤 .row-active 남음').toBe(0);
+  expect(s.headActive, '빈 곳 뒤 머리 줄 .active 남음').toBe(0);
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
