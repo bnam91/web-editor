@@ -448,6 +448,10 @@ export function showOverlayMultiSelPanel(units = getSelectedOverlayUnits(), anch
   if (!propPanel || !units || units.length + anchors.length < 2) return false;
   const n = units.length + anchors.length;
   const _fm = _fillMulti(units);   // F6-3 — Fill 은 떠 있는 것(units)만 · 0913-d anchors(흐름 블럭)는 정렬 경계에만
+  /* 0.9.14 MULTISEL-FLOAT-POSITION-01 — 전부 떠 있을 때만 표준 Position X/Y(다르면 Mixed · FigCraft number_field_mixed) · 섞임(anchors)은 옛 꼴 그대로 */
+  const _ovGs = anchors.length ? null : units.map(_overlayGeom);
+  const _ovXY = (f) => _mixedOrValue(_ovGs.map((g) => Math.round(g[f])));
+  const _ovPos = _ovGs && { xId: 'msp-x', yId: 'msp-y', x: _ovXY('x'), y: _ovXY('y'), xMixed: _ovXY('x') === 'mixed', yMixed: _ovXY('y') === 'mixed' };
   renderPanel(null, {
     header: `
       <div class="prop-block-label">
@@ -471,9 +475,25 @@ export function showOverlayMultiSelPanel(units = getSelectedOverlayUnits(), anch
         <button class="prop-btn-sm" data-ov-dist="h" title="가로 간격 균등 (셋 이상)" style="flex:1;"${units.length < 3 ? ' disabled' : ''}>가로 균등</button>
         <button class="prop-btn-sm" data-ov-dist="v" title="세로 간격 균등 (셋 이상)" style="flex:1;"${units.length < 3 ? ' disabled' : ''}>세로 균등</button>
       </div>
-`), sec('fill', _fm ? _fm.html : '')],   // F6-3
+`), _ovPos ? sec('position', positionSectionHTML({ prefix: 'msp', posEl: null, xy: false, liveXY: _ovPos }), { headTools: positionHeadToolsHTML({ prefix: 'msp', rotCan: false }) }) : '',
+      sec('fill', _fm ? _fm.html : '')],   // F6-3
   });
   _fm?.wire();
+  if (_ovPos) ['x', 'y'].forEach((f) => {   // 0.9.14 MULTISEL-FLOAT-POSITION-01 — Enter/blur = 고른 것 모두에 · 이력 한 칸(freeLayout 갈래와 같은 꼴)
+    const input = propPanel.querySelector(`#msp-${f}`);
+    const apply = () => {
+      const v = parseInt(input.value);
+      if (isNaN(v)) return;
+      const gs = units.map(_overlayGeom);
+      if (gs.every((g) => Math.round(g[f]) === v)) return;   // 바뀐 것 없음 = 이력 0(Enter 뒤 blur 가 또 와도 한 걸음)
+      _applyOverlay(units, gs.map((g) => ({ x: f === 'x' ? v : g.x, y: f === 'y' ? v : g.y })), '떠 있는 블럭 위치');
+    };
+    input?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); apply(); }
+      if (e.key === 'Escape') { input.blur(); showOverlayMultiSelPanel(units, anchors); }
+    });
+    input?.addEventListener('blur', apply);
+  });
   propPanel.querySelectorAll('[data-ov-align]').forEach(b => b.addEventListener('click', () => {
     const host = units[0].parentElement;
     const pos = alignPositions([...units.map(_overlayGeom), ...anchors.map(a => _anchorGeom(a, host))], b.dataset.ovAlign);   // 경계 = 고른 것 전부(흐름 포함)
