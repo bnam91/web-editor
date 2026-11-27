@@ -161,7 +161,8 @@ export function appendSlideCellImage(cell, src) {
 }
 
 /** SLIDE-CANVAS-PLUS-ADD-CELL-01 — 칸 하나를 «내용째» 복사해 바로 뒤에(고른 칸 · 없으면 마지막 칸) · 새 칸·안쪽 id 전부 새로 · 이력은 부르는 쪽(한 칸).
- *  ⚠️안쪽 svg 의 url(#id) 같은 참조는 따라 바꾸지 않는다(id 만 새로) — shortcut: 칸 안 그라데이션 svg 가 원본 정의를 가리킬 수 있음, 보이면 그때 참조도 다시 매김. */
+ *  안쪽 다시 그릴 블럭(RERENDER_KINDS)은 rerenderTree 로 새 id 기준 정의를 다시 짓는다(채팅 꼬리·월계 잎 그라데이션).
+ *  shortcut: 다시 그리지 않는 종류 안의 손 svg url(#id) 참조는 따라 바꾸지 않는다, 보이면 그때 참조도 다시 매김. */
 export function duplicateSlideCell(block, src) {
   const cells = slideCells(block);
   if (cells.length >= SLIDE_MAX) return null;
@@ -171,6 +172,7 @@ export function duplicateSlideCell(block, src) {
   [c, ...c.querySelectorAll('[id]')].forEach((el) => { el.id = genId(String(el.id).split('_')[0] || 'el'); });
   [c, ...c.querySelectorAll('.selected')].forEach((el) => el.classList.remove('selected'));
   from.after(c);
+  window.rerenderTree?.(c);   // 지디 리뷰 ① — 사본 안 블럭을 새 id 로 다시 그린다(채팅 꼬리·월계 잎 그라데이션 정의가 원본을 가리키지 않게)
   renderSlideBlock(block);
   [c, ...c.querySelectorAll('.frame-block')].forEach((f) => window.bindFrameDropZone?.(f));
   if (typeof window.SECTION_BLOCK_TYPE_SEL === 'string') c.querySelectorAll(window.SECTION_BLOCK_TYPE_SEL).forEach((b) => bindBlock(b));

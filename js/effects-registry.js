@@ -110,6 +110,15 @@ export function fxSectionParts(el, prefix, { plus = false } = {}) {   // plus = 
   return { headTools, body, id: `${P}-fx-section` };
 }
 
+/** 붙일 효과가 없는 블럭의 Effects 머리 — 같은 «효과 추가…» 목록 꼴 · 비활성 + 까닭(title).
+ *  ★224(탑 261127) — 몸·머리 둘 다 비면 틀이 절을 버려 패널에 Effects 가 안 뜬다 ⇒ 절은 늘 서고, 못 붙임은 비활성으로 말한다. */
+export function fxAddOffHTML(prefix, why) {
+  return `
+        <select class="prop-select" id="${prefix}-fx-add" style="flex:0 1 104px;min-width:0;width:auto;" disabled aria-disabled="true" title="${why}" aria-label="효과 추가">
+          <option value="">${FX_ADD_HEAD_LABEL}</option>
+        </select>`;
+}
+
 /** 옛 꼴 그대로의 절 한 벌 — 아직 틀로 안 옮긴 패널용. ⛔산출 바이트 불변(tests/unit/fx-section-parts.test.mjs 골든). */
 export function fxSectionHtml(el, prefix) {
   const { headTools, body, id } = fxSectionParts(el, prefix);
@@ -163,7 +172,7 @@ export function watchAllFx(root = document) {
 if (typeof window !== 'undefined') {
   Object.assign(window, {
     registerFxType, unregisterFxType, fxTypeKeys, fxTypesFor,
-    fxSectionHtml, fxSectionParts, wireFxSection, watchAllFx, FX_ADD_HEAD_LABEL, fxReplaces,
+    fxSectionHtml, fxSectionParts, fxAddOffHTML, wireFxSection, watchAllFx, FX_ADD_HEAD_LABEL, fxReplaces,
     fxIsCardOpen, fxSetCardOpen,
   });
   /* 문서가 열린 뒤 걸린 블럭을 감시에 올린다(로드는 캔버스를 통째로 갈아 끼운다 — 그 뒤 rebindAll 이 돈다).
