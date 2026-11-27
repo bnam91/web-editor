@@ -302,6 +302,8 @@ export function showTextProperties(tb) {
     isSpeechBubble, currentBubbleStyle, currentTail,
     bubbleBgHex, showSender, bubbleSizeFixed, bubbleW, bubbleH,
     /* 1120b B2 — 말풍선 배경 색 칸 = Fill 과 같은 부품(스와치 + HEX + %) · 투명도는 --bubble-bg 값(rgba) 안에 산다(100% 면 옛 hex 그대로) */
+    /* SHARED-PARTS ① — 태그 배경 색 칸 = 부품(투명도 칸 없음 · 없음 = 빈 HEX + swatch-none · id label-bg-color/-hex 그대로) */
+    labelBgColorHtml: isLabel ? colorFieldHTML({ idPrefix: 'label-bg', hex: currentBgColor === 'transparent' ? '#111111' : currentBgColor, alpha: false, empty: currentBgColor === 'transparent' }) : '',
     bubbleBgColorHtml: isSpeechBubble ? colorFieldHTML({ idPrefix: 'bubble-bg', hex: bubbleBgHex, alpha: parseAlphaFromColor(_blockBubbleVar || bubbleBgHex) || 100 }) : '',
     isIconText, currentItbGap, itbVertical,
     mix,

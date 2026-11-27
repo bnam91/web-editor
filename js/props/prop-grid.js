@@ -2426,10 +2426,7 @@ ${_grdDisclosureHtml('grd-cellall-toggle', '칸 꾸미기 · 모든 칸', open)}
       <div id="grd-cellall-body" style="display:${open ? 'block' : 'none'};">
         <div class="prop-row" style="margin-bottom:0;">
           <span class="prop-label" title="모든 칸의 배경색. 비우면 «없음»(열 기본값으로 돌아간다)">배경색</span>
-          <div class="prop-color-swatch${bgRaw ? '' : ' swatch-none'}"${bgRaw ? ` style="background:${bgRaw}"` : ''}>
-            <input type="color" id="grd-cellall-bg" value="${bgHex}">
-          </div>
-          <input type="text" class="prop-color-hex" id="grd-cellall-bg-hex" maxlength="7" placeholder="${bgRaw0 === null ? '여러 값' : '없음'}" aria-label="모든 칸 배경색" value="${bgRaw ? bgHex.replace('#', '').toUpperCase() : ''}">
+          ${window.colorFieldHTML({ idPrefix: 'grd-cellall-bg', ids: { color: 'grd-cellall-bg' }, hex: bgHex, alpha: false, empty: !bgRaw, gradientCss: bgRaw || '', placeholder: bgRaw0 === null ? '여러 값' : '없음', label: '모든 칸 배경색' })}
         </div>
 ${_grdPadRowsHtml('grd-cellall', '안쪽 여백(px)', pad, _grdPadSidesOf(_grdAllCellsSame(block, 'padSides')), _grdAllCellsSame(block, 'padding') === null ? '여러 값' : '0')}
         <div class="prop-row">
@@ -2523,10 +2520,7 @@ ${_grdDisclosureHtml('grd-cell-toggle', title, open)}
       <div id="grd-cell-body" style="display:${open ? 'block' : 'none'};">
         <div class="prop-row">
           <span class="prop-label">배경색</span>
-          <div class="prop-color-swatch${bgRaw ? '' : ' swatch-none'}"${bgRaw ? ` style="background:${bgRaw}"` : ''}>
-            <input type="color" id="grd-cell-bg" value="${bgHex}">
-          </div>
-          <input type="text" class="prop-color-hex" id="grd-cell-bg-hex" maxlength="7" placeholder="없음" aria-label="칸 배경색" value="${bgRaw ? bgHex.replace('#', '').toUpperCase() : ''}">
+          ${window.colorFieldHTML({ idPrefix: 'grd-cell-bg', ids: { color: 'grd-cell-bg' }, hex: bgHex, alpha: false, empty: !bgRaw, gradientCss: bgRaw || '', placeholder: '없음', label: '칸 배경색' })}
         </div>
         <!-- ★G4 칸 배경 이미지(2026-10-04 지디 승인) — 새 클래스 0: 이미지 단추 = prop-action-btn(프레임·G12 꼴) ·
              Fit = 에셋 블럭 #asset-fit-group 과 같은 글자 단추 두 개(cover/contain) · 위치 = G12 위치 단추 여섯(객체정렬 정본 이름). -->
@@ -3043,10 +3037,7 @@ function _grdRuleAxisHtml(ax, ru) {
         </div>
         <div class="prop-row" style="margin-bottom:0;">
           <span class="prop-label" title="줄 색. 비우면 기본 ${GRID_RULE_DEFAULT_COLOR}">줄 색</span>
-          <div class="prop-color-swatch${hasColor ? '' : ' swatch-none'}"${hasColor ? ` style="background:${ru.color}"` : ''}>
-            <input type="color" id="${id('color')}" value="${hex}">
-          </div>
-          <input type="text" class="prop-color-hex" id="${id('hex')}" maxlength="7" placeholder="기본" aria-label="${_GRD_RULE_AX_LABEL[ax]} 줄 색" value="${hasColor ? hex.replace('#', '').toUpperCase() : ''}">
+          ${window.colorFieldHTML({ idPrefix: id('color'), ids: { color: id('color'), hex: id('hex') }, hex, alpha: false, empty: !hasColor, gradientCss: hasColor ? ru.color : '', placeholder: '기본', label: `${_GRD_RULE_AX_LABEL[ax]} 줄 색` })}
         </div>`;
 }
 
@@ -3326,11 +3317,7 @@ function _borderRowHtml(bd) {
      옛 «선 꼴»·«선 자리» 줄 = 아래 슬롯(단계 3 팝오버 · 단계 4 면별) · 부품 import = color-picker 를 안 끌어옴(_stroke-section.js 머리 · 지디 ②) · 옛 id 지킴 */
   const on = bd.width > 0;
   const hex = swatchHex(bd.color, '#d0d0d0');
-  const colorHtml = `
-        <div class="prop-color-swatch" style="background:${bd.color}">
-          <input type="color" id="grd-border-color" value="${hex}">
-        </div>
-        <input type="text" class="prop-color-hex" id="grd-border-color-hex" maxlength="7" aria-label="칸 테두리 색" value="${hex.replace('#', '').toUpperCase()}">`;
+  const colorHtml = window.colorFieldHTML({ idPrefix: 'grd-border-color', ids: { color: 'grd-border-color' }, hex, alpha: false, gradientCss: bd.color, label: '칸 테두리 색' });
   const below = on ? `
       <div class="ui-stroke-slot" data-slot="below" data-slot-kind="grid-cell-edges">${_borderEdgesRowHtml(bd)}
       </div>` : '';   // 단계 3-1: «선 꼴» = ⫶ 팝오버 «스타일»(옛 id grd-border-style · 옛 change 배선 그대로 · 점 유지) · «선 자리»만 슬롯
@@ -3725,10 +3712,7 @@ ${_grdKindSelectHtml(line, H.kinds)}
         </div>
         <div class="prop-row">
           <span class="prop-label" title="구분선의 색. 비우면 기본 ${GRID_DIVIDER_DEFAULT_COLOR}">선 색</span>
-          <div class="prop-color-swatch${dvRaw ? '' : ' swatch-none'}"${dvRaw ? ` style="background:${dvRaw}"` : ''}>
-            <input type="color" id="grd-divider-color" value="${dvHex}">
-          </div>
-          <input type="text" class="prop-color-hex" id="grd-divider-hex" maxlength="7" placeholder="기본" aria-label="구분선 색" value="${dvRaw ? dvHex.replace('#', '').toUpperCase() : ''}">
+          ${window.colorFieldHTML({ idPrefix: 'grd-divider', hex: dvHex, alpha: false, empty: !dvRaw, gradientCss: dvRaw || '', placeholder: '기본', label: '구분선 색' })}
         </div>` : ''}
         ${canAlign ? `<div class="prop-row">
           <span class="prop-label" title="이 «줄»만 정렬한다(기본 = 열을 따른다). 열 정렬 단추는 그 열 전체다">가로 정렬 · 이 줄</span>
@@ -3736,10 +3720,7 @@ ${_grdKindSelectHtml(line, H.kinds)}
         </div>` : ''}
         ${isText ? `<div class="prop-row">
           <span class="prop-label" title="배경을 주면 이 줄이 «알약»(둥근 인라인 배지)이 된다. 비우면 꺼진다.">알약 배경</span>
-          <div class="prop-color-swatch${raw ? '' : ' swatch-none'}"${raw ? ` style="background:${raw}"` : ''}>
-            <input type="color" id="grd-badge-color" value="${hex}">
-          </div>
-          <input type="text" class="prop-color-hex" id="grd-badge-hex" maxlength="7" placeholder="없음" aria-label="알약 배경색" value="${raw ? hex.replace('#', '').toUpperCase() : ''}">
+          ${window.colorFieldHTML({ idPrefix: 'grd-badge', hex, alpha: false, empty: !raw, gradientCss: raw || '', placeholder: '없음', label: '알약 배경색' })}
         </div>${raw ? `<div class="prop-row" title="알약의 모서리 둥글기. 0 이면 모난 네모, 큰 값이면 완전 둥근 알약입니다">
           <span class="prop-label">알약 둥글기</span>
           <input type="range" class="prop-slider" id="grd-badge-radius-slider" min="0" max="${GRID_BADGE_SLIDER_MAX}" step="1" value="${Number.isFinite(Number(line.radius)) ? Math.min(GRID_BADGE_SLIDER_MAX, Number(line.radius)) : GRID_BADGE_SLIDER_MAX}">
