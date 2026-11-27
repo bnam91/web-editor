@@ -450,7 +450,8 @@ test('D21 구분선 — 색 = Special «Line» 첫 줄 · Fill 절 없음 · 색
   await expect.poll(() => page.evaluate(() => window.__b.dataset.lineColor), { message: '★색 쓰기 = 옛 배선 그대로' }).toBe('#ff0000');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
-for (const [add, cls, part] of [['addChatBlock', 'chat-block', 'chb-bg-left-hex'], ['addInfoCardBlock', 'infocard-block', 'ifc-accent-hex'], ['addGraphBlock', 'graph-block', 'grb-label-hex'], ['addComparisonBlock', 'comparison-block', 'cmp-c0HdBg-hex']]) {
+/* ★기대 바뀜(미카사 18판 220 · 탑 워커 261127) — 채팅·그래프는 D22 에서 빠져 FR1(표준 칠 줄 · 눈 막힘)로 간다 · 인포카드·비교표 = D22 그대로 */
+for (const [add, cls, part] of [['addInfoCardBlock', 'infocard-block', 'ifc-accent-hex'], ['addComparisonBlock', 'comparison-block', 'cmp-c0HdBg-hex']]) {
   test(`D22 ${cls} — Fill = 부위 색만 · 표준 부품 0 · ＋ 0 · 옛 id`, async ({ page }) => {
     const errs = await bootBlk(page, add, cls);
     const ui = await page.evaluate((part) => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
@@ -471,6 +472,8 @@ for (const [name, add, cls, colorId, prefix] of [
   ['section', "window.showSectionProperties([...document.querySelectorAll('#canvas .section-block')].pop())", null, 'sec-bg', 'sec-fill'],
   ['sticker-arrow', "window.addStickerBlock({ shape: 'arrow' })", null, 'stk-arrow-color', 'stk-arrow-fill'],
   ['vector', 'addVectorBlock', null, 'vb', 'vb-fill'],
+  ['chat', 'addChatBlock', 'chat-block', 'chb-bg-left', 'chb-fill'],        // ★기대 바뀜(미카사 18판 220 · 탑 워커 261127) — D22 에서 옮김
+  ['graph', 'addGraphBlock', 'graph-block', 'grb-label', 'grb-fillsec'],     // ★기대 바뀜(미카사 18판 220 · 탑 워커 261127) — D22 에서 옮김
 ]) {
   test(`FR1 ${name} — 몸 색(${colorId}) = 표준 겹 줄 안 · 부품 하나 · 눈 막힘 · ＋ 0`, async ({ page }) => {
     const errs = await bootBlk(page, add, cls);
