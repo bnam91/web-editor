@@ -347,7 +347,7 @@ test('V14 ④ [지킴] 내용 자르기 끔 프레임 = 넘친 자식 보임(손
     return { inR: mk(r, 'zzOutR'), inF: mk(f, 'zzOutF') };
   }, s);
   const hit = (pg, id) => pg.evaluate((id) => { const e = document.getElementById(id); if (!e) return 'gone'; const b = e.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.id === id; }, id);
-  expect([await hit(page, ids.inR), await hit(page, ids.inF), await page.evaluate((F2) => getComputedStyle(document.getElementById(F2)).overflowX, s.F2)], '캔버스: 켬(R) 잘림 · 끔(F2) 보임 · 끔 = visible').toEqual([false, true, 'visible']);
+  expect([await hit(page, ids.inR), await hit(page, ids.inF), await page.evaluate((R) => getComputedStyle(document.getElementById(R)).overflow, s.R), await page.evaluate((F2) => getComputedStyle(document.getElementById(F2)).overflowX, s.F2)], '캔버스: 켬(R) 잘림 · 끔(F2) 보임 · 켬 = clip · 끔 = visible').toEqual([false, true, 'clip', 'visible']);
   const html = await page.evaluate(async () => {
     const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click; let cap = null;
     URL.createObjectURL = (b) => { cap = b; return 'blob:t13b'; }; HTMLAnchorElement.prototype.click = function () {};

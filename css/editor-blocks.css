@@ -28,7 +28,7 @@
        ＋ ★끌는 ★동안은 ★아래 `:has()` 가 ★★푼다(= ★끌면서 ★위치가 보인다 · 현빈 ㄴ)
      ⚠️★★남은 칸 — ★밖에 ★«놓고 나면» 그 블록은 ★안 보인다(값은 남는다). ★★그건 ★09-28 증상과 ★같은 꼴이다.
        ★지디·현빈이 ★ㄴ 을 ★그렇게 고른 것이고, ★「놓을 때 안으로 되돌릴까」는 ★★열린 칸이다. ⛔조용히 더하지 마라. */
-  overflow: clip;   /* 76행 t13B-03 리뷰3 ④ — hidden 은 «숨은 스크롤 상자»라 scrollIntoView·끌기가 scrollLeft 를 남겨 화면이 저장 좌표와 어긋났다(실앱 25px). clip = 자르기만(FigCraft crates/pdf/src/draw.rs:370-378 · 편집 문서엔 스크롤 오프셋 없음 crates/doc/src/node.rs:492-494) */
+  overflow: clip;   /* 76행 t13B-03 리뷰3 ④ — hidden 은 «숨은 스크롤 상자»라 scrollIntoView·끌기가 scrollLeft 를 남겨 화면이 저장 좌표와 어긋났다(실앱 실측). clip = 자르기만(FigCraft crates/pdf/src/draw.rs:370-378 · 편집 문서엔 스크롤 오프셋 없음 crates/doc/src/node.rs:492-494) */
   display: flex;
   flex-direction: column;
   min-height: 60px;
