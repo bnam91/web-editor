@@ -125,7 +125,19 @@ test('음성 B-9: 프레임보다 작은 표는 전과 같이 멀리 끌면 프�
   const ids = await scene(page);
   await page.evaluate((f) => { const sec = document.getElementById(f).closest('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = document.getElementById(f); const b4 = new Set(document.querySelectorAll('.table-block')); window.addTableBlock(); const e = [...document.querySelectorAll('.table-block')].find((x) => !b4.has(x)); e.dataset.jk = '1'; window.deselectAll(); window._activeFrame = null; e.scrollIntoView({ block: 'center' }); }, ids.G); await J.settle(page);
   const a = await pickJoker(page); expect(a.sel, '[전제] 고름').toBe(true);
-  const p = await page.evaluate(() => { const r = document.querySelector('[data-jk]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  /* ★76행 리뷰3 ④(508aca91c) — 표(183px)가 프레임 G(80px)보다 길어 아래가 G 밖(잘림)이다 · 옛 «표 가운데»는 숨은 스크롤(G scrollTop 128)로만 보였다 · 지금 보이는 바닥 760 < 옛 점 771 ⇒ 표와 G 가 겹치는(보이는) 칸 가운데를 누른다 · 기대 그대로 */
+  const p = await page.evaluate((FR) => { const e = document.querySelector('[data-jk]'), r = e.getBoundingClientRect(), g = e.parentElement.closest(FR).getBoundingClientRect();
+    const t = Math.max(r.top, g.top), b = Math.min(r.bottom, g.bottom), l = Math.max(r.left, g.left), rr = Math.min(r.right, g.right); return [(l + rr) / 2, (t + b) / 2]; }, FR);
   await page.mouse.move(p[0], p[1]); await page.mouse.down(); await page.mouse.move(p[0] - 500, p[1] - 300, { steps: 14 }); await J.settle(page); await page.mouse.up(); await J.settle(page);
   expect(await page.evaluate((FR) => document.querySelector('[data-jk]').parentElement.closest(FR)?.id || null, FR)).toBe(null);
+});
+
+test('음성 B-9c [지킴] 잘린 곳을 누르면 안 잡힌다 — 표 가운데(G 밖 · 잘림)를 눌러 끌면 표는 그대로 G 안(Figma 꼴 · 결함 가림 아님)', async ({ page }) => {
+  const ids = await scene(page);
+  await page.evaluate((f) => { const sec = document.getElementById(f).closest('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = document.getElementById(f); const b4 = new Set(document.querySelectorAll('.table-block')); window.addTableBlock(); const e = [...document.querySelectorAll('.table-block')].find((x) => !b4.has(x)); e.dataset.jk = '1'; window.deselectAll(); window._activeFrame = null; e.scrollIntoView({ block: 'center' }); }, ids.G); await J.settle(page);
+  const a = await pickJoker(page); expect(a.sel, '[전제] 고름').toBe(true);
+  const p = await page.evaluate((FR) => { const e = document.querySelector('[data-jk]'), r = e.getBoundingClientRect(), g = e.parentElement.closest(FR).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, gb: g.bottom }; }, FR);
+  expect(p.y > p.gb, `[전제] 표 가운데 y ${Math.round(p.y)} 가 G 보이는 바닥 ${Math.round(p.gb)} 밖(잘림)`).toBe(true);
+  await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x - 500, p.y - 300, { steps: 14 }); await J.settle(page); await page.mouse.up(); await J.settle(page);
+  expect(await page.evaluate((FR) => document.querySelector('[data-jk]').parentElement.closest(FR)?.id || null, FR), '잘린 점 = 안 잡힘 = 표는 G 안 그대로').toBe(ids.G);
 });
