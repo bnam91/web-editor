@@ -81,6 +81,22 @@ test('F19 프레임 안 그리드 밑 블럭(G19 3조각) — 거절 아님(감�
   assert.ok(p.plan, p.why.join(' | '));
 });
 
+test('F20 칸 배경 그림(이미지 1조각 · 대성 261127) — auto 행이면 거절 아님 · bgImg·bgFit·bgPos 실어 감·접어 돌림 · 고정 높이 행 = 거절 남김', () => {
+  const SRC = 'data:image/png;base64,iVBORw0KGgo';
+  const m = JSON.parse(JSON.stringify(M1));
+  m.cells[0][1] = { ...m.cells[0][1], bgImg: SRC, bgFit: 'contain', bgPos: 'left top' };
+  const p = planFromLegacy(gm(m), DS1, {});
+  assert.ok(p.plan, p.why.join(' | '));
+  const k = p.plan.cells.find((x) => x.r === 0 && x.c === 1);
+  assert.deepStrictEqual([k.deco.bgImg, k.deco.bgFit, k.deco.bgPos], [SRC, 'contain', 'left top']);
+  const back = foldPlan(p.plan).cells[0][1];
+  assert.deepStrictEqual([back.bgImg, back.bgFit, back.bgPos], [SRC, 'contain', 'left top']);
+  const f = JSON.parse(JSON.stringify(M1));
+  f.cells[1][0] = { ...f.cells[1][0], bgImg: SRC };   // 행 2 = 높이 120(고정)
+  const why = planFromLegacy(gm(f), DS1, {}).why.join(' | ');
+  assert.ok(why.includes('배경 그림') && why.includes('고정 높이'), why);
+});
+
 test('F5 구분선 줄 — 거절 아님 · 굵기·색·%너비·정렬·marginTop 그대로 왕복', () => {
   const m = JSON.parse(JSON.stringify(M1));
   m.cols[0].lines.push({ type: 'divider', height: 30, color: '#ff8800', widthPct: 40, align: 'right' }, { type: 'divider' });
