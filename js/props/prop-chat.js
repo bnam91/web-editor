@@ -6,7 +6,7 @@ import { positionHeadToolsHTML } from './_position-section.js';   // 표준 Posi
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
+import { fillSectionHTML, wireFillSection } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
 const FILL_EYE_LATER = '칠 숨김은 다음 판';   // 지디 판정 220 — 렌더러가 숨김 키를 안 읽어 눈 = 보류 표식(0.9.14 FILL-EYE-HIDDEN-KEY-4BLOCKS)
 import { buildTypographySectionHtml } from './_typo-section.js';   // ⛔글자 크기 칸을 «손으로» 만들지 마라 — 정본은 여기 하나다(tests/unit/typo-section-ssot.test.mjs T2)
 import { CHAT_NUM_BOUNDS } from '../blocks/chat-bounds.js';
@@ -202,7 +202,7 @@ export function showChatProperties(block) {
       /* 미카사 18판 220 — 몸 색(좌측 배경) = 표준 칠 줄(눈·−) · 눈 막힘 = 렌더러가 fillHidden 을 안 읽는다(새 키 0) · 나머지 셋 = 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label">좌측 배경</span>
-      ${fillSectionHTML({ prefix: 'chb-fill', hiddenWhy: FILL_EYE_LATER, removeWhy: '말풍선이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: bgLeft, alpha: bgLeftAlpha }) })}
+      ${fillSectionHTML({ prefix: 'chb-fill', hiddenWhy: FILL_EYE_LATER, colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: bgLeft, alpha: bgLeftAlpha }) })}
       <div class="prop-row">
         <span class="prop-label">우측 배경</span>
         ${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: bgRight, alpha: bgRightAlpha })}
@@ -281,6 +281,8 @@ export function showChatProperties(block) {
     onApply: (c) => { block.dataset.bgLeft = c; rerender(); },
     onCommit: () => window.pushHistory?.(),
   });
+  /* 미카사 19판 C 220 — − = 칠 지우기: bgLeft 키 지움(키 없음 = 렌더러 기본 색 · 새 키 0) · 이력 한 칸 · 눈 = 보류(배선이 막음) */
+  wireFillSection({ prefix: 'chb-fill', adapter: { none: () => { delete block.dataset.bgLeft; rerender(); showChatProperties(block); }, commit: () => window.pushHistory?.() } });
   wireColorField('chb-bg-right', {
     initialAlpha: bgRightAlpha,
     onApply: (c) => { block.dataset.bgRight = c; rerender(); },
