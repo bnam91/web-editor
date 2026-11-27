@@ -3,7 +3,7 @@
  * test.fail = 지금 깨져 있는 칸. 고쳐지면 이 표시가 빨강이 되니 그때 뗀다.
  * ⛔안 재는 것: 시간(축 C 값은 격리 앱에서만 뜻이 있다, ~/.gd-work/j294l2), 파일 저장, 보호 섹션 프레임 삭제(회신 LOSS2, srv 워커1 몫). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const J = require('./_frame-judge-294.js');
 const FR = '.frame-block:not([data-text-frame])';
 
@@ -125,7 +125,7 @@ test('음성 B-9: 프레임보다 작은 표는 전과 같이 멀리 끌면 프�
   const ids = await scene(page);
   await page.evaluate((f) => { const sec = document.getElementById(f).closest('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = document.getElementById(f); const b4 = new Set(document.querySelectorAll('.table-block')); window.addTableBlock(); const e = [...document.querySelectorAll('.table-block')].find((x) => !b4.has(x)); e.dataset.jk = '1'; window.deselectAll(); window._activeFrame = null; e.scrollIntoView({ block: 'center' }); }, ids.G); await J.settle(page);
   const a = await pickJoker(page); expect(a.sel, '[전제] 고름').toBe(true);
-  const p = await page.evaluate(() => { const r = document.querySelector('[data-jk]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const p = await waitStableRect(page, '[data-jk]').then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.mouse.move(p[0], p[1]); await page.mouse.down(); await page.mouse.move(p[0] - 500, p[1] - 300, { steps: 14 }); await J.settle(page); await page.mouse.up(); await J.settle(page);
   expect(await page.evaluate((FR) => document.querySelector('[data-jk]').parentElement.closest(FR)?.id || null, FR)).toBe(null);
 });

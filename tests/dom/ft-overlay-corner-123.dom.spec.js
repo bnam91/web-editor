@@ -19,7 +19,7 @@
  */
 const { test, expect } = require('@playwright/test');
 /* ★기대 바뀜(시안 v10 · 현빈 GO 261120): 텍스트 Effects ＋ = 단추(#txt-fx-add-btn) → 종류 메뉴(#txt-fx-menu [data-fx]) — 옛 고르개 #txt-fx-add 없음 */
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 async function setup(page, { ft = true, tall = true } = {}) {
   await page.setViewportSize({ width: 1700, height: 1200 });
@@ -42,7 +42,7 @@ async function setup(page, { ft = true, tall = true } = {}) {
   const mid = () => page.evaluate(() => { const r = window.__tb.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   let p = await mid(); await page.mouse.click(p[0], p[1]);
   await page.waitForFunction(() => window.__tb.classList.contains('selected') && !!document.getElementById('txt-overlay-toggle'));
-  const t = await page.evaluate(() => { const e = document.getElementById('txt-overlay-toggle'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const t = await settledRect(page, '#txt-overlay-toggle').then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.mouse.click(t[0], t[1]);
   await page.waitForFunction(() => window.__tb.closest('[data-overlay-block="true"]'));
   /* 오버레이 손잡이는 «캔버스 클릭»으로 붙는다 — 한 번 비우고 다시 진짜 클릭 */

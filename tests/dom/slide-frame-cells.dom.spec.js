@@ -61,7 +61,7 @@
  *   slide-frame-CTL3-group-cell.patch(⌘G 칸 거르기 줄 삭제) → F2 빨강(칸이 묶음으로 빠짐) — 예측
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page, opts) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -802,7 +802,7 @@ test('K1 칸 안 블럭 클릭 = 선택선 보임(선택 층이 그 블럭을 �
   expect(tid, '[전제] 글자 = 칸 2 안').toBeTruthy();
   await page.evaluate(() => document.activeElement?.blur?.());
   await pickCell(page, id, 1);   // 칸 빈 곳(왼위) — 글 고침 끝 · 칸 고름
-  const tc = await page.evaluate((tid) => { const r = document.getElementById(tid).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, tid);
+  const tc = await waitStableRect(page, '#' + tid).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.mouse.click(tc[0], tc[1]);
   const diag = () => page.evaluate(({ tid, tc }) => {
     const t = document.getElementById(tid), host = t.closest('.frame-block[data-text-frame="true"], .row') || t, hr = host.getBoundingClientRect(), e = document.elementFromPoint(tc[0], tc[1]);

@@ -5,7 +5,7 @@
  * 실제 모듈을 싣고(bindBlock) Playwright «진짜 마우스»로 끈다. ⛔앱 미기동.
  */
 const { test, expect } = require('@playwright/test');
-const { boot } = require('./_root-harness.js');
+const { boot, waitStableRect } = require('./_root-harness.js');
 
 const PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="/css/editor-base.css"><link rel="stylesheet" href="/css/editor-layout.css"><link rel="stylesheet" href="/css/editor-blocks.css">
@@ -42,7 +42,7 @@ test('F0 하네스 — 실제 모듈이 실린다', async ({ page }) => {
 });
 
 async function dragBy(page, id, dx, dy) {
-  const b = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  const b = await waitStableRect(page, '#' + id).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.mouse.move(b[0], b[1]);
   await page.mouse.down();
   for (let i = 1; i <= 10; i++) await page.mouse.move(b[0] + dx * i / 10, b[1] + dy * i / 10);

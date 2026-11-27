@@ -28,7 +28,7 @@ async function scene(page) {
 }
 const ids = (page) => page.evaluate((s) => [...document.querySelectorAll('#canvas ' + s)].map((e) => e.id), FR);
 const scrollTo = (page, id) => page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id);
-const center = async (page, id) => { await waitStableRect(page, '#' + id); return page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id); };
+const center = async (page, id) => { await waitStableRect(page, '#' + id); return waitStableRect(page, '#' + id).then((r) => [r.left + r.width / 2, r.top + r.height / 2]); };
 const emptyPoint = (page, id) => page.evaluate((id) => { const f = document.getElementById(id); const r = f.getBoundingClientRect();
   for (let y = Math.round(r.bottom - 6); y > r.top; y -= 4) for (const x of [Math.round(r.right - 10), Math.round(r.left + 10)]) if (document.elementFromPoint(x, y) === f) return [x, y]; return null; }, id);
 async function until(page, ok, act) { for (let i = 0; i < 3 && !(await ok()); i++) { await act(); await raf(page); } expect(await ok(), '[전제] 고르기').toBe(true); }

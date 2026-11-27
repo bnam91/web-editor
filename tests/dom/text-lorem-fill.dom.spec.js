@@ -11,7 +11,7 @@
  *   F1 ⌘Z = 두 칸(채우기 · 줄이기) · F2 단어 상한 = 지금 높이에 들어가는 최대 · F5 PNG 높이 = 그대로(높이 지키기) · 글이 찍힘 = 그림이 바뀜.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
 async function wireCdp(page) {
@@ -36,7 +36,7 @@ async function scene(page, kind) {
     const f = tb.closest('.frame-block[data-text-frame]') || tb; f.dataset.fixedH = '1400'; f.style.minHeight = '1400px';   // ★기대 바뀜(174) — 높이 정한 상자(손잡이가 쓰는 두 키) · 이 안에 넉넉히 들어감
     window.clearHistory?.();
   }, kind);
-  const xy = await page.evaluate(() => { const e = document.querySelector('#tbL [class^="tb-"]'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + Math.min(20, r.width / 2), r.top + r.height / 2]; });
+  const xy = await settledRect(page, '#tbL [class^="tb-"]').then((r) => [r.left + Math.min(20, r.width / 2), r.top + r.height / 2]);
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(() => { if (!document.getElementById('txt-lorem-run')) window.showTextProperties?.(document.getElementById('tbL')); });
   await page.waitForFunction(() => !!document.getElementById('txt-lorem-run'), null, { timeout: 5000 });

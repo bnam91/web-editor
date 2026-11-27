@@ -3,7 +3,7 @@
  * test.fail = 지금 깨져 있는 칸(지금 0 칸). 고쳐지면 이 표시가 빨강이 되니 그때 뗀다.
  * ⛔안 재는 것: B-1 사라짐(srv 워커2 몫), 좌표·폭 왕복(설계 판정 전), 33 종 전수(회신 표의 값은 ~/.gd-work/j294l), 파일 저장. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const J = require('./_frame-judge-294.js');
 const FR = '.frame-block:not([data-text-frame])';
 
@@ -94,7 +94,7 @@ async function toStack(page, ids) {
   expect(await page.evaluate((l) => l.filter((id) => document.getElementById(id).dataset.freeLayout).length, [ids.GG, ids.GS, ids.G1, ids.R]), '[전제] 넷 다 stack').toBe(0);
 }
 async function pickMarked(page) { for (let i = 0; i < 6; i++) { if (await page.evaluate(() => document.querySelector('[data-j294l]').classList.contains('selected'))) return true; const m = await marked(page); await page.mouse.dblclick(m.x, m.y);  /* B안(현빈 261107): 자식은 더블클릭으로 진입해야 잡힌다 — 한 번 클릭은 바깥 프레임 */ await J.settle(page); } return false; }
-const lowerMiddle = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.9]; }, id);
+const lowerMiddle = (page, id) => waitStableRect(page, '#' + id).then((r) => [r.left + r.width / 2, r.top + r.height * 0.9]);
 
 test('B-5 변환 직후 안쪽 stack 프레임의 블럭을 옆 stack 프레임에 놓으면 그 프레임으로 들어간다', async ({ page }) => {
   const { ids } = await scene(page); await toStack(page, ids);

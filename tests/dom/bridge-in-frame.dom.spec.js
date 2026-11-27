@@ -2,7 +2,7 @@
  * 칸: B1 넣고 왕복 B2 프레임 패딩 40 B3 px 폭 B4 free↔stack 왕복 뒤 B5 깊이 2 D1~D4 끌어 넣기·내기는 놓자마자 재오픈 값 N1 [음성] 섹션 직속은 여전히 full-bleed N2 [음성] 자유 프레임 그대로 N3 [음성] 이미 넓게 저장된 옛 꼴은 그대로 N4 [음성] 다른 것을 끌어 넣어도 옛 꼴 그대로
  * 양성대조: applyBridgeFullBleed 가드를 '.frame-block[data-free-layout="true"]' 로 되돌리고 prop-page 가드를 걷으면 B1~B5 · N2 · N3 빨강, N1 초록. settleMovedBridge 를 걷으면 D1~D4 빨강. 왕복 = serializeProject → applyProjectData. 장면 준비만 evaluate. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const FR = '.frame-block:not([data-text-frame])';
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const reopen = async (page) => { await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); }); await raf(page); };
@@ -29,7 +29,7 @@ async function dragScene(page, from) {
   await waitZoomSettled(page, 30); await raf(page); return { errs, ...i };
 }
 const STEPS = 12;
-const centerOf = (page, id) => page.evaluate((id) => { const q = document.getElementById(id).getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, id);
+const centerOf = (page, id) => waitStableRect(page, '#' + id).then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
 const grab = async (page, id) => { const LIMIT = 4; for (let n = 0; n < LIMIT; n++) { const c = await centerOf(page, id); await page.mouse.dblclick(c[0], c[1]);  /* B안(현빈 261107): 자식은 더블클릭으로 진입해야 잡힌다 — 한 번 클릭은 바깥 프레임 */ await raf(page); if (await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id)) return true; } return false; };
 async function dragTo(page, id, t) { const a = await centerOf(page, id); await page.mouse.move(a[0], a[1]); await page.mouse.down(); for (let i = 1; i <= STEPS; i++) { await page.mouse.move(a[0] + (t[0] - a[0]) * i / STEPS, a[1] + (t[1] - a[1]) * i / STEPS); await raf(page); } await page.mouse.up(); await raf(page); }
 const bottomOf = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.bottom - 8]; }, id);
