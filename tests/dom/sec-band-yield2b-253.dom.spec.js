@@ -40,7 +40,7 @@ async function scene(page, zoom, withGrid) {
   await page.mouse.move(5, 1090); await raf2(page);
   return errs;
 }
-const secBox = (page) => page.evaluate(() => { const s = document.getElementById('bS0'), r = s.getBoundingClientRect(); return { x: r.left + r.width / 2, bottom: r.bottom, h: s.offsetHeight, k: r.width / s.offsetWidth, mh: s.style.minHeight }; });
+const secBox = async (page) => { await waitStableRect(page, '#bS0'); return page.evaluate(() => { const s = document.getElementById('bS0'), r = s.getBoundingClientRect(); return { x: r.left + r.width / 2, bottom: r.bottom, h: s.offsetHeight, k: r.width / s.offsetWidth, mh: s.style.minHeight }; }); };   // 잴 때마다 rect 가 선 뒤(40% 첫 판 flaky — 스크롤 덜 선 좌표로 topbar 를 찍었다)
 const who = (page, x, y) => page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.id || '') + '.' + String(e.className).split(' ').slice(0, 2).join('.') : null; }, [x, y]);
 
 for (const zoom of [40, 100, 200]) {
