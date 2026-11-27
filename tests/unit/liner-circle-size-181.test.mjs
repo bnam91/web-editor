@@ -40,8 +40,8 @@ test('C2 normLinerCurvature — circle 0~200 · 그 밖 0~100', () => {
 });
 
 test('C3 패널 원 크기 max — 원형 200 · 프리셋 바꿀 때 max 먼저 고침', () => {
-  assert.match(SRC, /id="lnr-curvature" min="0" max="\$\{cfg\.preset === 'circle' \? LINER_CIRCLE_SIZE_MAX : 100\}"/);
-  const i = SRC.indexOf('const read = () => {'), j = SRC.indexOf("curvature:     parseInt(propPanel.querySelector('#lnr-curvature').value)");
+  assert.match(SRC, /id: 'lnr-curvature',[^}]*min: 0, max: cfg\.preset === 'circle' \? LINER_CIRCLE_SIZE_MAX : 100 \}/);   // ★기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 liner-std 261127)
+  const i = SRC.indexOf('const read = () => {'), j = SRC.indexOf("curvature:     _lnrNum(propPanel, 'lnr-curvature'");   // ★기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 liner-std 261127)
   const k = SRC.indexOf("cv0.max = String(pv0 === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100)");
   assert.ok(i > 0 && k > i && k < j, '⛔read() 가 슬라이더 max 를 고치기 전에 값을 읽는다(아치로 가도 150 이 남음)');
 });
