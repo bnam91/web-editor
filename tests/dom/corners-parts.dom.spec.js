@@ -87,7 +87,7 @@ for (const [name, make, numId, prefix, store, figma] of SITES) {
     const html = await page.evaluate(async () => {
       const got = []; const oc = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { got.push(b); return oc(b); };
       const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
-      try { await window.exportHTMLFile(); for (let i = 0; i < 100 && !got.length; i++) await new Promise((r) => setTimeout(r, 50)); return got[0] ? await got[0].text() : ''; }
+      try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); for (let i = 0; i < 100 && !got.length; i++) await new Promise((r) => setTimeout(r, 50)); return got[0] ? await got[0].text() : ''; }   // ★기대 바뀜(train-k15 HTML-EXPORT-ADMIN-ONLY-01 = 관리자만 · block-opacity spec 꼴 · 탑 워커 261127)
       finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
     });
     expect(/0px 10px 20px 30px|border-top-left-radius: ?0px/.test(html), 'K2 HTML 글에 네 값').toBe(true);
