@@ -351,7 +351,7 @@ test('V14 ④ [지킴] 내용 자르기 끔 프레임 = 넘친 자식 보임(손
   const html = await page.evaluate(async () => {
     const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click; let cap = null;
     URL.createObjectURL = (b) => { cap = b; return 'blob:t13b'; }; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); }   /* HTML 내보내기 = 관리자만(100 HTML-EXPORT-ADMIN-ONLY-01) — ial-a X1 과 같은 꼴 · 옛 V14 는 관리자를 안 켜 cap null */ finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
     return cap ? await cap.text() : null;
   });
   expect(html, '[전제] HTML 내보내기').not.toBe(null);
