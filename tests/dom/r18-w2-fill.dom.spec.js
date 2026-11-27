@@ -61,11 +61,14 @@ for (const [name, add, cls, prefix] of [['채팅', 'addChatBlock', 'chat-block',
     const eye = page.locator(`#${prefix}-eye`);
     await expect(eye).toHaveAttribute('aria-disabled', 'true');
     await expect(eye).toHaveAttribute('title', '칠 숨김은 다음 판');
-    const before = await page.evaluate(() => document.getElementById('rB').outerHTML);
+    /* ★저장 바이트 = 블럭 «속성»(dataset·style — 저장되는 꼴). outerHTML 은 안 잰다 — 채팅·그래프 렌더가 속(SVG·말풍선)을 비동기로 다시 그려 누름과 무관하게 흔들린다(srv F4 빨강 261127 · 오류 전문 대기) */
+    const attrs = () => page.evaluate(() => { const b = document.getElementById('rB'); return [...b.attributes].filter((a) => a.name !== 'class').map((a) => `${a.name}=${a.value}`).sort(); });
+    const before = await attrs();
     await eye.click();
-    await page.keyboard.press('Enter');
+    await eye.press('Enter');
     await expect(eye).toHaveAttribute('aria-pressed', 'false');
-    expect(await page.evaluate(() => document.getElementById('rB').outerHTML), '누름 = 아무 일 없음').toBe(before);
+    await expect(eye).toHaveAttribute('aria-disabled', 'true');
+    expect(await attrs(), '누름 = 아무 일 없음(fillHidden 키 0 · 다른 키 그대로)').toEqual(before);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
