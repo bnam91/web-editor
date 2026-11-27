@@ -1,8 +1,8 @@
 {
   "_": "기준선 패널 치수. ⛔손으로 고치지 마라 — 다시 찍을 땐 «따로 커밋»해라(재촬영이 증명을 덮는다).",
-  "baseline": "f28755306",
+  "baseline": "670424ff3",
   "fixture": "4x4 · (0,0) li:1 글자 줄 · viewport 1280x900",
-  "productSha": "fcd6a88fa0dd",
+  "productSha": "08771f1f2ee4",
   "metrics": {
     "panelW": 240,
     "bodyClientW": 239,
