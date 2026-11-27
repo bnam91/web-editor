@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* free-frame-fullwidth-drag.dom.spec.js — F3 (현빈 「프레임블럭 안에 그리드 블럭을 넣었을 뿐인데 자유이동이 안 되고 수직 이동만」)
  * 원인(Evaluator 36cbe872): T-088 클램프가 x 를 [0, 프레임폭−폭] 으로 죄는데, 입구 셋이 그리드를 «프레임 폭 이상»으로 넣어 [0,0].
  *   패널 삽입(settleRowInFreeFrame) 764 · 드롭(makeAbsolute) 860 · _insertToFlowFrame '100%'.
@@ -78,7 +79,7 @@ async function judge(page, id, label, { side } = {}) {
     expect(axis.attr === null || axis.attr === 'true',
       `[${label}] ★전제: `+'`clip`'+` 라 선언했는데 ★속성이 ${axis.attr} 다`).toBe(true);
     expect(axis.ov, `[${label}] ★★전제: ★속성 ${axis.attr === null ? '없음(기본)' : axis.attr} 인데 ★안 자른다`
-      + ' — ★2026-10-10 의 ★«기본 = 자름»이 ★죽었다').toBe('hidden');
+      + ' — ★2026-10-10 의 ★«기본 = 자름»이 ★죽었다').toBe('clip');
   }
   const g0 = await geo(page, id);
   expect(g0 && g0.inFrame, `[${label}] 전제 — 프레임 안에 들어갔다`).toBe(true);
@@ -148,7 +149,7 @@ test('E1c ★★「내용 자르기」 ★켬(`true`) — ★★기본과 ★같
   });
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('frF')).overflow),
-    '★전제: 토글을 켰는데 computed overflow 가 ★hidden 이 아니다 — CSS 가 바뀌었다').toBe('hidden');
+    '★전제: 토글을 켰는데 computed overflow 가 ★hidden 이 아니다 — CSS 가 바뀌었다').toBe('clip');
   const r = await judge(page, id, '패널 삽입(켬)', { side: 'clip' });
   expect(r.g2.left + r.g2.uw - r.g2.fw, '★켬에서도 ★넘긴 50px 이 ★남아야 한다 — ★죔은 ★꺼졌다').toBe(50);
   expect(errs).toEqual([]);
