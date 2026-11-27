@@ -13,7 +13,7 @@ async function scene(page, add) {
   await page.evaluate(async (add) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     const sec = await window.addSection(); window.deselectAll?.(); window.selectSection?.(sec);
-    await (0, eval)(add);
+    await (0, eval)(`(async () => { ${add} })()`);   // 간접 eval = 전역 «스크립트»라 맨 위 await 가 SyntaxError(C9·C11 이 잰 적 없던 까닭 · srv 261127) ⇒ async 함수로 싸서 부름
   }, add);
   return errs;
 }
