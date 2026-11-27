@@ -126,9 +126,8 @@ test('L4 내보내기 — 원본 숨김 켬 = 원본 0 · 끔 = 원본 그대로
   expect(offF, '★끔 Figma = 원본 + decorBlur 8 (렌더러 LAYER_BLUR 갈래 · sangpe_to_figma.mjs block.decorBlur)').toEqual({ srcIsOrig: true, srcNull: false, redact: false, decorBlur: 8 });
   expect([onH.hasData, onH.anyPng], '★켬 HTML = 원본 src 걷힘(파일에 원본 PNG 0)').toEqual([false, false]);
   expect(onF, '★켬 Figma = src null + redact 덮개 (렌더러 set_fill_color 갈래 · block.redact)').toEqual({ srcIsOrig: false, srcNull: true, redact: true, decorBlur: null });
-  /* PNG native(CDP) = 화면 그대로 — 켬이어도 회색 덮개가 아니라 화면 흐림과 같은 픽셀(원본 픽셀은 8px 흐림 뒤 것만) */
-  expect([offP.native, onP.native, offP.gray < 0.05, onP.gray < 0.05], '★PNG native 둘 다 화면 그대로(회색 아님)').toEqual([true, true, true, true]);
-  expect(Math.abs(onP.edge - offP.edge) <= 4, `★PNG 켬 = 끔과 같은 흐림 ${JSON.stringify([offP, onP])}`).toBe(true);
+  /* PNG native(CDP) — 끔 = 화면 그대로 흐림 · 켬(옛 가림) = 불투명 덮개(captureCloneToCanvas 네이티브 갈래 coverRedactImagesForCapture) // ★기대 바뀜(172 지디 리뷰 ② 네이티브 PNG 도 옛 가림 덮개 · 탑 워커 261127) */
+  expect([offP.native, onP.native, offP.gray < 0.05, onP.gray > 0.95], `★PNG native · 끔 = 흐림 · 켬 = 덮개 ${JSON.stringify([offP, onP])}`).toEqual([true, true, true, true]);
   expect(errs).toEqual([]);
 });
 

@@ -18,6 +18,20 @@ test('RA1 카드 = 체크 0 · 옛 가림 줄 + 단추', () => {
   assert.match(flb, /fxlb-to-decor'\)\?\.addEventListener\('click',[^\n]*setFxLayerBlur\(el, \{ hide: false \}\)/, '단추가 가림 → 흐림 옮김(push-before 한 칸)을 안 부른다');
 });
 
+test('RA3 지디 ① 옛 가림 글 = 켬일 때만 · 끔이면 사실대로(원본 나감)', () => {
+  assert.match(flb, /fx\.state === 'on'\s*\?\s*'옛 가림 — 내보낼 때 원본 빠짐'\s*:\s*'꺼짐 — 내보낼 때 원본 나감'/, '옛 가림 글이 눈 상태를 안 본다(끔 = data-redact-off · 덮개 선택자 밖 · 원본 나감)');
+});
+
+test('RA4 지디 ② 네이티브 PNG 길도 옛 가림 덮개 — CDP 찍기 «앞»', () => {
+  const ei = readSrc(ROOT, 'js', 'io', 'export-image.js');
+  const nat = ei.slice(ei.indexOf('if (useNative) {'), ei.indexOf('captureSectionCdp({'));
+  assert.match(nat, /coverRedactImagesForCapture\(clone\)/, '네이티브 갈래가 찍기 전에 옛 가림 그림을 덮지 않는다(원본 + 화면 흐림이 PNG 로)');
+  const cs = readSrc(ROOT, 'js', 'io', 'capture-safety.js');
+  const fn = cs.slice(cs.indexOf('export function neutralizeRedactForH2C'), cs.indexOf('/* 0918r2 textgrad'));
+  assert.match(fn, /export function coverRedactImagesForCapture\(root\)[\s\S]*querySelectorAll\(REDACT_HOST_SEL\)/, '덮개 한 벌이 h2c 와 갈렸다');
+  assert.match(fn, /neutralizeRedactForH2C[\s\S]*coverRedactImagesForCapture\(root\)/, 'h2c 길이 같은 덮개를 안 부른다');
+});
+
 test('RA2 ＋ = 흐림 · 옛 가림 항목 0 · 내보내기 길 무변', () => {
   assert.match(flb, /add: \(el\) => setFxLayerBlur\(el, \{ state: 'on', hide: false,/, '＋ 고르기가 흐림이 아니다');
   assert.doesNotMatch(readSrc(ROOT, 'js', 'effects-blur.js'), /registerFxType\(/, '옛 가림 항목이 명부에 있다');
