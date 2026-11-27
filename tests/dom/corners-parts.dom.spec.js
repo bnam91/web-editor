@@ -134,7 +134,6 @@ for (const [name, make, numId, prefix, store] of SITES) {
       window.deselectAll(); await window.applyProjectData(JSON.parse(s)); return [blk(s), blk(window.serializeProject())];
     }, s1);
     expect(b1.length > 0, 'K4① [전제] 저장본에서 그 블럭을 찾음').toBe(true);
-    if (b2 !== b1) { let i = 0; while (i < b1.length && b1[i] === b2[i]) i++; console.log(`[${name}] K4① diff @${i} 옛 «${b1.slice(i - 120, i + 120)}» 새 «${b2.slice(i - 120, i + 120)}»`); }
     /* 모서리 밖 다시 그림 두 가지만 눈감음(수지 판: 글 스티커 = 섹션 크롭 --sec-clip 런타임 값 · 치수선 = svg 다시 지을 때 줄바꿈 — 둘 다 corners 손 0 코드 · e269312fb 와 같은 뿌리) · 모서리 키·값은 그대로 잰다 */
     const norm = (t) => t.replace(/ ?--sec-clip:[^;"]*;?/g, '').replace(/>\s+</g, '><');
     /* 치수선은 열 때 블럭을 통째 다시 짓는다(makeAnnotationBlock) — 라벨 style 이 CSSOM 꼴(«left: 350px; … rgb()») → 마크업 꼴(«left:350px;… #hex»)로 바뀜 = 모서리 밖 · 옛 판도 같음 · 그래서 바이트 대신 아래 모서리 키·값만 잰다 */
