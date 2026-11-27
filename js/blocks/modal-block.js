@@ -15,7 +15,8 @@ import { sanitizeIconMarkup } from '../util/sanitize-svg.js';
    ★읽는 자만 빌린다(frameBgSize/frameBgPos/FRAME_BG_SIZE_DEFAULT) — 그리는 자는 이 파일(cssText)이다. */
 import { frameBgSize, frameBgPos, FRAME_BG_SIZE_DEFAULT } from '../frame-bg.js';
 import { needsBgLayer, ensureBgLayer, removeBgLayer } from '../bg-layer.js';
-import { cssFillToSvg } from '../util/css-grad-svg.js';   // grad 4/5 — 꼬리 data:svg 그라데이션(Chat·Laurel 과 한 길)
+import { cssFillToSvg } from '../util/css-grad-svg.js';
+import { parseGradientStrict } from '../props/gradient-model.js';   // 지디 리뷰 ② — bg 그라데이션 = 피커 문법 허용 목록   // grad 4/5 — 꼬리 data:svg 그라데이션(Chat·Laurel 과 한 길)
 
 // ★텍스트 요소 클래스가 `tb-mdl-*` 인 이유 = «내보내기 보험».
 //   export-figma-json 의 generic 폴백이 [class^="tb-"] 만 텍스트로 수집한다.
@@ -529,9 +530,9 @@ const MODAL_PH = {
      세미콜론·중괄호가 새면 선언을 깨고 그 뒤를 밀어낸다. */
 const _MDL_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|transparent)$|^(rgb|rgba|hsl|hsla)\(\s*[\d.,\s%/]+\)$|^var\(\s*--[\w-]+\s*(?:,\s*[^;{}()]*)?\)$/;
 /* grad 4/5 — 배경(bg)만 선형·원형 그라데이션도 받는다(테두리·글자·아이콘 색은 위 단색 검사 그대로).
-   한 겹 괄호(rgba 등)까지 · ⛔; { } 와 url( 은 거절 — cssText 에 그대로 들어간다. */
-const _MDL_GRAD_RE = /^(linear|radial)-gradient\((?:[^;{}()]|\([^;{}()]*\))*\)$/;
-const _mdlBgOk = (s) => _MDL_COLOR_RE.test(s) || (_MDL_GRAD_RE.test(s) && !/url\(/i.test(s));
+   ⛔cssText 에 그대로 들어간다 ⇒ 막는 글자 목록이 아니라 허용 목록: parseGradientStrict(각도 deg · circle · 스탑 = #rrggbb|rgb/rgba 숫자 · %).
+   따옴표·; { } url( 는 그 문법에 없어 거절(지디 리뷰 ② — 옛 정규식은 따옴표를 통과시켜 뒤 선언을 먹었다). conic 은 꼬리 SVG 가 못 그려 거절(옛 그대로). */
+const _mdlBgOk = (s) => _MDL_COLOR_RE.test(s) || (/^(linear|radial)-gradient\(/.test(s) && !!parseGradientStrict(s));
 const _esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
