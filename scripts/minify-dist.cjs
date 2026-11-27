@@ -28,7 +28,8 @@ const JS_RE = /\.(js|mjs|cjs)$/;
 const ESBUILD_OPTS = { minify: true, legalComments: 'inline', target: 'esnext', loader: 'js', charset: 'utf8' };
 
 function minifyCode(src, sourcefile) {
-  return require('esbuild').transformSync(src, { ...ESBUILD_OPTS, sourcefile }).code;
+  let esbuild; try { esbuild = require('esbuild'); } catch (e) { throw new Error(`[minify-dist] esbuild 없음 — 배포 빌드는 압축 필수 · npm ci 로 devDependencies(esbuild 고정 판)를 받아라 (${e.message.split('\n')[0]})`); }
+  return esbuild.transformSync(src, { ...ESBUILD_OPTS, sourcefile }).code;
 }
 
 /** 본 묶음 패턴만 — package.json 날것(문자열 줄)과 electron-builder 가 훅에 넘기는 정리본([{ filter:[…] }, { from, filter }]) 둘 다 받는다(실측).

@@ -22,6 +22,11 @@ const { mkTmpRoot } = require('./_tmproot.js');
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../');
 const MD = require(path.join(ROOT, 'scripts/minify-dist.cjs'));
+/* ★esbuild 없는 node_modules(판 워크트리 = 공용 web-editor/node_modules 링크 · 머신마다 다름)에선 esbuild 를 부르는 칸만 건너뛴다(사유 출력) — 지디 261127.
+   빌드 대본(minifyCode)은 esbuild 를 «요구»한다(없으면 배포 빌드가 멈춤) · M4·M8(고르기·배선·고정 판 devDependency)은 늘 돈다. */
+let NO_ESBUILD = false; try { require.resolve('esbuild', { paths: [ROOT] }); } catch (_) { NO_ESBUILD = 'esbuild 없음(이 node_modules) — minify 칸 건너뜀 · npm ci 로 devDependencies 받은 곳(배포 빌드 맥·CI)에서 잼'; }
+if (NO_ESBUILD) console.log(`ℹ minify-dist: ${NO_ESBUILD}`);
+const NEED = { skip: NO_ESBUILD };
 const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
 const CLASSIC = `/*! GODITOR 고지 — 역분석 금지 */
@@ -42,7 +47,7 @@ export function publicApi(value) { return privateHelperName(value) + sharedThing
 window.publicApi = publicApi;
 `;
 
-test('M1 고전 스크립트 — 주석 0 · top-level 이름 그대로 · 안쪽 이름 줄임 · /*! 맨 앞 · 다시 읽힘', () => {
+test('M1 고전 스크립트 — 주석 0 · top-level 이름 그대로 · 안쪽 이름 줄임 · /*! 맨 앞 · 다시 읽힘', NEED, () => {
   const out = MD.minifyCode(CLASSIC, 'fixture.js');
   assert.ok(out.startsWith('/*! GODITOR 고지 — 역분석 금지 */'), out);
   for (const gone of ['줄 주석', '블럭 주석', 'localVariableName', 'innerHelperName', 'firstArgument']) assert.ok(!out.includes(gone), `${gone} 남음: ${out}`);
@@ -53,14 +58,14 @@ test('M1 고전 스크립트 — 주석 0 · top-level 이름 그대로 · 안�
   assert.equal(ctx.window.openThing(), 2, '줄인 뒤에도 같은 값');
 });
 
-test('M2 ESM — import/export 그대로 · 내보낸 이름 그대로 · 모듈 안 이름 줄임', () => {
+test('M2 ESM — import/export 그대로 · 내보낸 이름 그대로 · 모듈 안 이름 줄임', NEED, () => {
   const out = MD.minifyCode(ESM, 'fixture.mjs');
   assert.match(out, /^import\{sharedThing as \w+\}from"\.\/shared\.js";/);
   assert.match(out, /export\{\w+ as publicApi\}|export function publicApi\(/);
   for (const gone of ['privateHelperName', 'longParameterName', '모듈 주석']) assert.ok(!out.includes(gone), `${gone} 남음: ${out}`);
 });
 
-test('M3 도우미 0 — keepNames·format 안 씀 · 고전 스크립트 머리에 var 도우미 없음', () => {
+test('M3 도우미 0 — keepNames·format 안 씀 · 고전 스크립트 머리에 var 도우미 없음', NEED, () => {
   assert.equal(MD.ESBUILD_OPTS.keepNames, undefined);
   assert.equal(MD.ESBUILD_OPTS.format, undefined);
   assert.equal(MD.ESBUILD_OPTS.legalComments, 'inline');
@@ -90,7 +95,7 @@ function fakeApp() {
   return dir;
 }
 
-test('M5 스테이징 — 실릴 JS 만 · 주석 사라짐 · /*! 남음 · 다시 돌리면 찌꺼기 지움', () => {
+test('M5 스테이징 — 실릴 JS 만 · 주석 사라짐 · /*! 남음 · 다시 돌리면 찌꺼기 지움', NEED, () => {
   const dir = fakeApp();
   fs.mkdirSync(path.join(dir, MD.STAGE), { recursive: true });
   fs.writeFileSync(path.join(dir, MD.STAGE, 'old.js'), 'stale');
@@ -105,7 +110,7 @@ test('M5 스테이징 — 실릴 JS 만 · 주석 사라짐 · /*! 남음 · 다
   assert.equal(fs.readFileSync(path.join(dir, 'main.js'), 'utf8'), CLASSIC, '원본(개발 소스)은 그대로');
 });
 
-test('M6 asar 검증 — 스테이징 asar 통과 · 원본 asar «다름» · 고지 잃으면 «사라짐»', async () => {
+test('M6 asar 검증 — 스테이징 asar 통과 · 원본 asar «다름» · 고지 잃으면 «사라짐»', NEED, async () => {
   const asar = require('@electron/asar');
   const dir = fakeApp();
   MD.stage(dir, ['**/*', '!tests']);
@@ -136,7 +141,7 @@ test('M6 asar 검증 — 스테이징 asar 통과 · 원본 asar «다름» · �
   assert.ok(MD.verifyAsar(good, dir).includes('.map 실림(unpacked): node_modules/node-pty/x.js.map'), 'unpacked .map');
 });
 
-test('M7 소스 글자를 실행하는 런타임 — minify 한 report-buffer.js 도 scrubPaths 가 돈다', () => {
+test('M7 소스 글자를 실행하는 런타임 — minify 한 report-buffer.js 도 scrubPaths 가 돈다', NEED, () => {
   const out = MD.minifyCode(fs.readFileSync(path.join(ROOT, 'js/report-buffer.js'), 'utf8'), 'js/report-buffer.js');
   const w = { addEventListener() {}, console: {} };
   new Function('window', out)(w);   // main/crash/scrub.js loadCanonical 과 같은 꼴
