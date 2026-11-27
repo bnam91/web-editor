@@ -1,5 +1,5 @@
 /* appearance-std.dom.spec.js — 표준 Appearance 절(정본 시안 8910 #mkp-appstd gdragon 88f5aa9 · 현빈 확정 261124 10:47·10:59·14:39·18:38 · 계획 handoff/PLAN-appearance-layout-std-261124 · 지디 GO A1)
- *   A1 = 부품(js/props/_appearance-section.js) + 첫 소비자 frame — 슬라이더 걷음(숫자 + 라벨 끌기) · 머리 [눈](7-2 보류 표식) · 끝 Individual corners(7-3 보류 표식)
+ *   A1 = 부품(js/props/_appearance-section.js) + 첫 소비자 frame — 슬라이더 걷음(숫자 + 라벨 끌기) · 머리 [눈](7-2 보류 표식) · 끝 Individual corners(7-3 산 단추 · 261125 GO)
  *   ⛔저장 키(dataset.radius)·숫자 칸 id(ss-radius-num) 무변.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/appearance-std.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
@@ -19,7 +19,7 @@ async function frameScene(page) {
 const frameEl = (page) => page.evaluate(() => { const f = document.querySelector('#canvas .frame-block.selected'); return { r: f.dataset.radius ?? null, css: f.style.borderRadius }; });   // 고른 것 = 방금 더한 프레임(새 섹션엔 기본 프레임이 따로 하나 있다)
 const setNum = (page, v) => page.evaluate((v) => { const n = document.getElementById('ss-radius-num'); n.value = String(v); n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, v);
 
-test('AS1 frame Appearance = 표준 꼴 — 슬라이더 없음 · 숫자 칸(옛 id)은 부품 안 · 머리 눈/끝 모서리 단추 = 보류 표식(aria-disabled + 까닭)', async ({ page }) => {
+test('AS1 frame Appearance = 표준 꼴 — 슬라이더 없음 · 숫자 칸(옛 id)은 부품 안 · 머리 눈 = 보류 표식(aria-disabled + 까닭) · 끝 모서리 단추 = 산 단추(7-3)', async ({ page }) => {
   const errs = await frameScene(page);
   const o = await page.evaluate(() => {
     const sec = document.querySelector('#panel-right .prop-section[data-sec="appearance"]');
@@ -33,7 +33,7 @@ test('AS1 frame Appearance = 표준 꼴 — 슬라이더 없음 · 숫자 칸(�
       clip: !!document.getElementById('ss-clip-toggle'),
     };
   });
-  expect(o).toEqual({ slider: false, inPart: true, label: ['Opacity', 'Corner radius'], eye: ['true', true], corners: ['true', true, true], clip: true });
+  expect(o).toEqual({ slider: false, inPart: true, label: ['Opacity', 'Corner radius', 'Top left', 'Top right', 'Bottom left', 'Bottom right'], eye: ['true', true], corners: [null, false, true], clip: true });   // ★기대 바뀜(표준 Appearance 7-3 모서리 따로 GO 261125 · 보류 표식 걷음 = 산 단추 · 네 칸 라벨은 숨은 줄에 · 탑 워커 261127)
   expect(errs).toEqual([]);
 });
 
@@ -94,7 +94,7 @@ for (const [name, add, cls, pfx, numId, max] of [
       return { slider: !!sec?.querySelector('input[type=range]'), inPart: !!document.getElementById(numId)?.closest('[data-part="appearance"] [data-field="appearance-radius"]'),
         eye: document.querySelector(`#panel-right .prop-sec-head #${pfx}-app-eye`)?.getAttribute('aria-disabled'), corners: document.getElementById(`${pfx}-corners`)?.getAttribute('aria-disabled') };
     }, [numId, pfx]);
-    expect(part).toEqual({ slider: false, inPart: true, eye: 'true', corners: 'true' });
+    expect(part).toEqual({ slider: false, inPart: true, eye: 'true', corners: null });   // ★기대 바뀜(표준 Appearance 7-3 모서리 따로 GO 261125 · 보류 표식 걷음 = 산 단추 · 탑 워커 261127)
     const blockR = () => page.evaluate((cls) => [...document.querySelectorAll('#canvas .' + cls)].pop()?.dataset.radius ?? null, cls);
     await page.evaluate(() => { window.__ph = 0; const o = window.pushHistory; window.pushHistory = (...a) => { window.__ph++; return o?.(...a); }; });
     await page.evaluate((id) => { const n = document.getElementById(id); n.value = '20'; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, numId);
