@@ -53,8 +53,8 @@ test('S1 Shape — prop-hint = 레거시 모자이크 고지 하나(D11 «보이
   assert.equal(hints(s), 1, `prop-hint ${hints(s)}`);
   assert.ok(s.includes('class="prop-hint" id="shape-redact-legacy-note"'));
   assert.ok(s.includes('id="shape-redact-mosaic-refresh" title="밑 콘텐츠를 찍어 픽셀 모자이크로 가립니다. 옮기거나 크기를 바꾸면 다시 찍습니다 — 안 맞으면 위 버튼. 채우기 색은 무시됩니다."'));
-  assert.ok(s.includes("'도형을 얼굴·주민번호 등 위에 올리면 밑에 깔린 콘텐츠가 실시간으로 흐려집니다. 채우기 색상은 무시됩니다.'"));
-  assert.ok(s.includes("'가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다.'"));
+  assert.ok(s.includes('title="도형을 얼굴·주민번호 등 위에 올리면 밑에 깔린 콘텐츠가 실시간으로 흐려집니다. 채우기 색상은 무시됩니다."'));
+  assert.ok(s.includes('title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."'));
   assert.ok(s.includes('id="shape-star-one-row" title="${starSel + 1}번 별만 색이 바뀝니다 — 지우면 블록 색을 따릅니다. (Esc 로 끝내기)"'));
   assert.ok(!s.includes('shape-ellipse-count-hint') && !s.includes('shape-star-one-hint'));
 });

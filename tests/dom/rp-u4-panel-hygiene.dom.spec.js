@@ -42,7 +42,7 @@ const STATES = {
   },
   async 'shape 원+가림막+레거시 모자이크'(page) {
     await page.evaluate(() => { const b = window.__add('shape-block', () => window.addShapeBlock('ellipse')); b.dataset.shapeRedact = 'true'; b.dataset.shapeRedactMode = 'mosaic'; window.showShapeProperties(b); });
-    return page.evaluate(() => ({ legacy: !!document.getElementById('shape-redact-legacy-note'), countHint: !!document.getElementById('shape-ellipse-count-hint') }));
+    return page.evaluate(() => ({ legacy: !!document.getElementById('shape-redact-legacy-note'), countHint: !!document.getElementById('shape-ellipse-count-num')?.closest('.prop-row')?.title })); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   },
   async 'shape 사각+가림막(토글로 켬)'(page) {
     await page.evaluate(() => { const b = window.__add('shape-block', () => window.addShapeBlock('rectangle')); window.showShapeProperties(b); document.getElementById('shape-redact-toggle').click(); });

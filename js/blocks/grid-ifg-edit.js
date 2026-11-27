@@ -83,14 +83,14 @@ const V_AL = [['top', '↑', '위'], ['middle', '↕', '가운데'], ['bottom', 
 function _panelHtml(st) {
   const btns = (arr, kind, on) => arr.map(([v, ic, l]) => `<button type="button" class="prop-align-btn${v === on ? ' active' : ''}" id="ifg-edit-${kind}-${v}" data-ifg-al="${kind}:${v}" aria-label="${l} 정렬" title="${l} 정렬">${ic}</button>`).join('');
   return `<div class="prop-section" id="ifg-edit-panel">
-    <div class="prop-block-label"><span class="prop-block-name">인포그래픽 편집</span></div>
+    <div class="prop-block-label"><span class="prop-block-name" title="Esc 또는 블럭 밖 클릭으로 편집 종료">인포그래픽 편집</span></div>
     <div class="prop-section-title">크기</div>
-    <div class="prop-row"><span class="prop-label">배율</span><input type="number" class="prop-number" id="ifg-edit-scale" style="width:64px" value="${Math.round(st.s * 100)}" min="${Math.round(st.lo * 100)}" max="${Math.round(st.hi * 100)}" aria-label="안 내용 배율(%)"><span class="prop-label" style="flex:0 0 auto">%</span></div>
-    <div class="prop-hint">${Math.round(st.lo * 100)}~${Math.round(st.hi * 100)}% · 틀(너비·높이)은 그대로 · 아이콘·글자·간격·여백이 같이 바뀐다</div></div>
+    <div class="prop-row"><span class="prop-label">배율</span><input type="number" class="prop-number" id="ifg-edit-scale" title="${Math.round(st.lo * 100)}~${Math.round(st.hi * 100)}% · 틀(너비·높이)은 그대로 · 아이콘·글자·간격·여백이 같이 바뀐다" style="width:64px" value="${Math.round(st.s * 100)}" min="${Math.round(st.lo * 100)}" max="${Math.round(st.hi * 100)}" aria-label="안 내용 배율(%)"><span class="prop-label" style="flex:0 0 auto">%</span></div>
+    </div>
   <div class="prop-section"><div class="prop-section-title">정렬</div>
     <div class="prop-row"><span class="prop-label">가로</span><div class="prop-align-group">${btns(H_AL, 'h', st.ha || st.ha0)}</div></div>
     <div class="prop-row"><span class="prop-label">세로</span><div class="prop-align-group">${btns(V_AL, 'v', st.va || st.va0)}</div></div>
-    <div class="prop-hint">Esc 또는 블럭 밖 클릭으로 편집 종료</div></div>`;
+    </div>`;
 }
 
 const _sig = (b) => [b.dataset.cells, b.dataset.cols, b.dataset.rows, b.dataset.rowGap, b.dataset.colGap, b.dataset.valign].join('\u0001');
