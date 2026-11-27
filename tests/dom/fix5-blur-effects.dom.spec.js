@@ -18,6 +18,7 @@
  *   B8 내보내기 PNG — 앱 PNG 는 클론을 CDP 로 «스크린샷»한다(js/io/export-image.js captureCloneToCanvas native 갈래 ·
  *      neutralize 안 함). 그 클론(prepareCloneForCapture)을 같은 하네스 화면에 꺼내 찍어 흐린지 잰다(양성대조: 끈 클론).
  *      html2canvas 폴백 갈래는 블러를 못 그려 «불투명 회색 덮개»가 된다(capture-safety.js — 옛 동작 그대로) ⇒ 그 사실도 단언.
+ *      ★172 지디 ②(261127): 이 자는 «찍기 전» 클론(prepareCloneForCapture)을 잰다 — 네이티브 찍기 직전 captureCloneToCanvas 가 옛 가림 그림을 덮는다(실 PNG = 덮개 · layer-blur-ra R3 이 잰다).
  *
  * ⛔고정 대기 0(waitForFunction / expect.poll) · ⛔화면 px 사각형을 숫자와 견주지 않는다(픽셀은 locator.screenshot).
  * ★빨강 먼저(고치기 전 판 46d444b1): GD1001_ROOT=<그 판 사본> 으로 돌리면 B1·B2·B3·B4·B5·B6·B7·B8 이 빨강이어야 한다
@@ -70,9 +71,9 @@ async function pickBlur(page) {
   expect(opts, 'Effects 드롭다운이 없다').not.toBe(null);
   expect(opts, 'Effects 드롭다운에 「Layer blur」 가 없다').toContainEqual(['layerblur', 'Layer blur']); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125): 가림·흐림 = 한 항목 · 가림 = ☑원본 숨김
   await page.selectOption('#asset-fx-add', 'layerblur');
-  await page.waitForFunction(() => !!document.getElementById('asset-fxlb-hide'), null, { timeout: 5000 });
-  await page.click('#asset-fxlb-hide');   // 흐림 8px → 원본 숨김 = data-redact 40(옛 기본 그대로)
-  await page.waitForFunction(() => document.getElementById('asset-fxlb-hide')?.checked === true, null, { timeout: 5000 });
+  await page.waitForFunction(() => !!document.getElementById('asset-fxlb-slider'), null, { timeout: 5000 });
+  await page.evaluate(() => { const ab = document.getElementById(window.__AB); window.setFxLayerBlur(ab, { hide: true }); window.showAssetProperties(ab); });   // 흐림 8px → 옛 가림 = data-redact 40(옛 기본 그대로) // ★기대 바뀜(172 (라)+ⓒ 체크 걷음 · 옛 가림 = API(옛 문서 꼴) · 탑 워커 261127)
+  await page.waitForFunction(() => !!document.getElementById('asset-fxlb-legacy'), null, { timeout: 5000 });
 }
 const state = (page) => page.evaluate(() => {
   const ab = document.getElementById(window.__AB);
