@@ -12,7 +12,7 @@
 (function (root) {
   'use strict';
   const TEXT_ROLES = ['label', 'h1', 'h2', 'h3', 'body', 'caption'];
-  const DECO = ['align', 'valign', 'bg', 'padding', 'radius', 'padSides', 'bgFit', 'bgPos'];   // 렌더러 칸 필드 명부(GRID_CELL_FIELDS) − lines − bgImg(거절)
+  const DECO = ['align', 'valign', 'bg', 'padding', 'radius', 'padSides', 'bgFit', 'bgPos', 'bgImg'];   // 렌더러 칸 필드 명부(GRID_CELL_FIELDS) − lines · bgImg = 이미지 1조각(auto 행 · 칸 프레임 Fill 이미지)
   const CELL_BORDER_KEYS = ['cellBorderWidth', 'cellBorderStyle', 'cellBorderColor', 'cellBorderEdges'];   // 옛 블럭 dataset 그대로 실어 되돌린다
   const RULE_KEYS = ['colRuleOn', 'colRuleWidth', 'colRuleColor', 'colRuleInset', 'colRuleSpan', 'rowRuleOn', 'rowRuleWidth', 'rowRuleColor', 'rowRuleInset', 'rowRuleSpan'];
   const ANIM_KEYS = ['animFx', 'animStep', 'animGif', 'animGifGrow'];   // 그리드 GIF 효과(신호등 grid-step.js) — 15 GRIDSTEP 뒤 프레임 그리드 호스트도 같은 키로 돈다(animation-engine.js _mkOf) ⇒ 호스트로 실어 가고 되돌릴 때 «지금 호스트 값»으로
@@ -108,14 +108,14 @@
         hidden.push({ r, c, deco, lines: clone(Array.isArray(cell.lines) ? cell.lines : []) });
         continue;
       }
-      if (pick('bgImg')) why.push(`칸 ${r + 1}·${c + 1} 배경 그림(다음 조각)`);
+      const m = merges.find((o) => o.r === r && o.c === c);
+      if (pick('bgImg') && rows.slice(r, r + (m ? m.rs : 1)).some((x) => x && x.height !== 'auto' && x.height != null)) why.push(`칸 ${r + 1}·${c + 1} 배경 그림 + 고정 높이 행(행이 칸 폭×그림 비율로 자람 grid-block.js E157 · 다음 조각)`);   // 이미지 1조각 — auto 행만 받는다(대성 261127)
       const ps = pick('padSides');   // PAD4 = 2축으로 닫힘(현빈) — 네 변 같으면 패딩 한 값과 같은 그림(옛 렌더가 인라인 padding 으로 그린다 · 칸 꼴로 옮김) · padSides 그대로 실어 되돌린다
       if (Array.isArray(ps) && new Set(ps.map(Number)).size !== 1) why.push(`칸 ${r + 1}·${c + 1} 변마다 패딩(네 변이 다름 · 칸 패딩은 2축 · 다음 조각)`);
       const lines = Array.isArray(cell.lines) ? cell.lines : [];
       lines.forEach((l, li) => { const w = lineWhy(l); if (w) why.push(`칸 ${r + 1}·${c + 1} 줄 ${li + 1}: ${w}`); });
       const deco = {};
       for (const k of DECO) { const v = pick(k); if (v !== undefined) deco[k] = v; }
-      const m = merges.find((o) => o.r === r && o.c === c);
       cells.push({ r, c, rs: m ? m.rs : 1, cs: m ? m.cs : 1, deco, lines: clone(lines) });
     }
     if (why.length) return { why: [...new Set(why)], plan: null };
@@ -138,6 +138,7 @@
     const cells = h.cells.map((k) => {
       const at = `칸 ${k.r + 1}·${k.c + 1}`;
       const deco = k.gfCell ? parse(k.gfCell, {}) : {};
+      if (deco.bgImg === 1) { if (k.bgImg) deco.bgImg = k.bgImg; else delete deco.bgImg; }   // 이미지 1조각 — 원본은 칸 프레임 bgImg(바뀌면 아래 «꾸밈을 바꾼 칸» 이 거절)
       if (!k.gfCell && k.styled) why.push(`${at} 꾸밈 표식 없음(새로 꾸민 칸 · 다음 조각)`);
       if (k.gfCell && k.clip !== 'false') why.push(`${at} 내용 자르기를 켠 칸(옛 칸은 안 자른다)`);
       if (k.gfCell && k.cellCss !== k.gfCellCss) why.push(`${at} 꾸밈을 바꾼 칸(변환 뒤 바뀜 · 옛 값으로 조용히 못 돌린다)`);
@@ -261,7 +262,14 @@
     if (bw > 0) {   // 칸 프레임 Stroke 칸(prop-frame «stroke» · save-load 복원이 읽는 키) — 네 변 같음은 앞에서 잼
       Object.assign(fc.dataset, { borderWidth: String(bw), borderStyle: ocs.borderTopStyle, borderColor: hexOf(ocs.borderTopColor) });
     }
-    fc.dataset.gfCell = JSON.stringify(k.deco);
+    if (k.deco.bgImg) {   // 이미지 1조각 — 칸 배경 그림 → 칸 프레임 Fill 이미지(prop-frame.js:1018-1021 · frame-bg.js:35·41 과 같은 키)
+      fc.dataset.bgImg = String(k.deco.bgImg);   // 원본 그대로(data:/goya-asset:// · save-load.js:1845 복원이 읽음)
+      fc.dataset.bgSize = os.backgroundSize || 'cover';
+      if (os.backgroundPosition) fc.dataset.bgPos = os.backgroundPosition;
+      // 축약 복사는 url 을 잃는다(실측 43a571a39 · «background: right bottom transparent») — 롱핸드로 직접 · 프레임은 되풀이 기본이라 옛 no-repeat 도 적는다(grid-block.js:3031-3036)
+      Object.assign(s, { backgroundImage: `url("${fc.dataset.bgImg}")`, backgroundSize: fc.dataset.bgSize, backgroundPosition: os.backgroundPosition || 'center', backgroundRepeat: 'no-repeat' });
+    }
+    fc.dataset.gfCell = JSON.stringify(k.deco.bgImg ? { ...k.deco, bgImg: 1 } : k.deco);   // 그림 원본은 칸 프레임 bgImg 한 곳에만(저장본 두 벌 0) · 되돌림이 거기서 읽음
     fc.dataset.clipContent = 'false';
     fc.style.isolation = 'isolate';   // 칸 하나 = 칠하기 한 덩어리(옛 grid 항목처럼 DOM 차례) — 위치 잡힌 글 틀이 넘쳐 옆 칸 배경 «위»로 올라오던 것(판정 3 #452·#497)
     const els = [...oc.children].filter((e) => e.hasAttribute('data-line'));
@@ -460,7 +468,7 @@
     const cells = [...host.children].filter((e) => e.dataset.gridCell === 'true').map((fc) => {
       const d = fc.dataset;
       return { r: +d.gr, c: +d.gc, rs: +d.grs || 1, cs: +d.gcs || 1, gfRc: d.gfRc, clip: d.clipContent, gfCell: d.gfCell, gfCellCss: d.gfCellCss, cellCss: cellCssOf(fc),
-        styled: !!((d.bg && d.bg !== 'transparent') || +d.radius > 0 || +d.padY > 0 || +d.padX > 0 || +d.borderWidth > 0),
+        styled: !!((d.bg && d.bg !== 'transparent') || +d.radius > 0 || +d.padY > 0 || +d.padX > 0 || +d.borderWidth > 0 || d.bgImg), bgImg: d.bgImg,
         kids: [...fc.children].map(_kidOf) };
     }).sort((a, b) => a.r - b.r || a.c - b.c);
     return { cols: tracks('gridCols'), rows: tracks('gridRows'), colGap: num(host.dataset.gridColGap) ?? 0, rowGap: num(host.dataset.gridRowGap) ?? 0,
