@@ -9,6 +9,9 @@ import { GRID_ROLES, gridPlusLayer } from './grid-block.js';   // ★D2 — 문�
 /* ★1017t1c4 — 행 높이의 바닥·천장은 ★한 곳에서 온다(js/grid-cell-resize.js). 패널(.cmp-row-h)·캔버스 드래그(overlay-handles.js)와 ★같은 수를 쓴다.
    ⛔여기 16·400 을 다시 적지 마라 — 그리드가 「패널 4000 / 드래그 2000」으로 갈렸던 그 결함의 거울상이다. */
 import { CMP_ROW_H_MIN, CMP_ROW_H_MAX } from '../grid-cell-resize.js';
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 // ── cmp 셀 placeholder(기본문구) 식별 ───────────────────────────────────────
 // comparison 셀은 일반 텍스트블럭과 달리 cols 모델에 텍스트가 들어있어 data-isPlaceholder
@@ -392,6 +395,7 @@ function renderComparison(block, _lnNeed = null) {
   const d = block.dataset;
   const overlap   = _num(d.overlap, 32);
   const radius    = _num(d.radius, 20);
+  const _cmpCorners = readCorners(d, 'radius', radius);   // 모서리 따로(7-3) — 켰을 때만
   const headerH   = parseInt(d.headerH) || 72;
   const rowH      = parseInt(d.rowH) || 64;
   const rowGap    = _num(d.rowGap, 8);
@@ -489,7 +493,7 @@ function renderComparison(block, _lnNeed = null) {
     const bg = c.bg || (isFeat ? '#ffffff' : '#e9ebef');
     const textColor = c.text || (isFeat ? '#1a1a1a' : '#9aa0a8');
     col.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${w}px;` +
-      `padding:${padY}px 0;box-sizing:border-box;background:${bg};border-radius:${rad}px;` +
+      `padding:${padY}px 0;box-sizing:border-box;background:${bg};border-radius:${_cmpCorners ? cornersCss(_cmpCorners.map((v) => (isFeat ? Math.round(v * featScale) : v))) : rad + 'px'};` +
       `z-index:${isFeat ? 2 : 1};overflow:hidden;` +
       (isFeat ? 'box-shadow:0 18px 50px rgba(0,0,0,0.22);' : '');
 

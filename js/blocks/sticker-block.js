@@ -37,6 +37,9 @@ window._stickerHtmlHasFormatting = richTextHasFormatting;
 import { sanitizeSvgString, sanitizeIconMarkup, svgDroppedNote } from '../util/sanitize-svg.js';
 import { burstPoints, burstRingR, BURST_DEFAULTS } from './burst-geometry.js';   // B2 톱니 스탬프(261114) — 자체 제작 도형
 import { escHtml } from '../props/_helpers.js';   // HTML 이스케이프 정본 한 벌(사본 금지 — name-axes-to-markup X9)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 window._sanitizeSvgString = sanitizeSvgString;
 window._svgDroppedNote = svgDroppedNote;   // 고전·비모듈 부르는 곳(block-factory 아이콘 → 스티커 변환 토스트)의 같은 낱말
 
@@ -299,7 +302,7 @@ function _renderStickerBlockInner(block) {
     const tCornerR = Number.isFinite(parseInt(block.dataset.cornerRadius)) ? parseInt(block.dataset.cornerRadius) : 4;
 
     block.style.cssText = `position:absolute;left:${x}px;top:${y}px;`
-      + `background:${tBgColor};border-radius:${tCornerR}px;`
+      + `background:${tBgColor};border-radius:${cornersCss(readCorners(block.dataset, 'cornerRadius', tCornerR), tCornerR)};`   /* 모서리 따로(7-3) */
       + `padding:${padY}px ${padX}px;${boxWCss}`
       + `display:inline-block;white-space:pre-wrap;word-break:break-word;`
       + `font-family:${tFontFamily};font-size:${tFontSize}px;font-weight:${tFontWeight};font-style:${tFontStyle};`

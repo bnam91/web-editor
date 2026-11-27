@@ -33,6 +33,7 @@ export function applyOffsetPath(block, d, join = 'round') {
   if (type === 'rectangle') {
     if (box.r > 0) { c.dataset.radius = String(box.r); c.style.borderRadius = box.r + 'px'; c.style.overflow = 'hidden'; }
     else { delete c.dataset.radius; c.style.borderRadius = ''; }
+    window.cornerRadii?.writeCorners(c.dataset, 'radius', null);   // 한 값 쓰는 바깥 길 = 모서리 따로 끔(7-3 · 리뷰 ❻ · 복제본이 네 키를 물려받지 않게)
   }
   if (isFloat(c) || c.dataset.overlayBlock === 'true') _applyOverlayPos(c, Math.round(x0 + box.dx), Math.round(y0 + box.dy));
   else { const nx = Math.round(x0 + box.dx), ny = Math.round(y0 + box.dy); c.style.left = nx + 'px'; c.style.top = ny + 'px'; c.dataset.offsetX = String(nx); c.dataset.offsetY = String(ny); }

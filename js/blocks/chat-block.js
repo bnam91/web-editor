@@ -12,6 +12,9 @@ import { lnHasLines, lnLinesHtml, lnValidateLines, lnTextMirrorHtml, lnRemark } 
 import { CHAT_NUM_BOUNDS } from './chat-bounds.js';   // ⛔표를 여기 되적지 마라 — 그 파일 머리말의 까닭
 import { effSectionPadX as _effSectionPadX } from './outer-pad.js';
 import { cssFillToSvg, isCssGradient } from '../util/css-grad-svg.js';   // grad 3/5 — 꼬리 SVG 그라데이션(Modal·Laurel 과 한 길)   // ⛔사본을 되만들지 마라 — 그 파일 머리말의 까닭(두 벌이었다)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 const CHAT_DEFAULT_MESSAGES = [
   { text: '안녕하세요! 반갑습니다 😊', align: 'left' },
@@ -83,6 +86,7 @@ function renderChatBlock(block) {
   const colorLeft   = block.dataset.colorLeft  || _chatToken('--preset-chat-text-left', '#111111');
   const colorRight  = block.dataset.colorRight || _chatToken('--preset-chat-text-right', '#ffffff');
   const radius      = _chatNum(block.dataset.radius, 16);
+  const _chbCorners = readCorners(block.dataset, 'radius', radius);   // 모서리 따로(7-3) — 말풍선마다 같은 네 값(오른쪽 말풍선도 뒤집지 않음)
   const padding     = _chatNum(block.dataset.padding, 16);
   // 말풍선 "내부" 패딩(텍스트↔버블 경계). block.dataset.padding은 블록 "바깥" 패딩이라 별개.
   // 하위호환: 명시적으로 설정된 경우에만 인라인 주입 → 미설정 시 CSS 기본(.chb-bubble {padding:10px 14px}) 보존.
@@ -160,7 +164,7 @@ function renderChatBlock(block) {
     // bubblePadding 미설정(null) 시엔 인라인 padding 미주입 → CSS 10px 14px 기본 보존(무회귀).
     // 텍스트는 .chb-btext로 분리(편집 대상). data-msg-idx는 편집 타깃인 .chb-btext에 둔다.
     const padCss = (bubblePadding != null) ? `;padding:${bubblePadding}px` : '';
-    const wrapHtml = `<div class="chb-wrap" style="padding-bottom:${tailPadB}px;max-width:${bubbleMaxW}%">${nameHtml}<div class="chb-bubble" style="background:${bg};color:${color};font-size:${fontSize}px;border-radius:${radius}px${padCss}">${starsHtml}${lnHasLines(msg.lines) ? lnLinesHtml(msg.lines, idx) : `<div class="chb-btext" data-msg-idx="${idx}">${msg.text}</div>`}</div>${tail}</div>`;
+    const wrapHtml = `<div class="chb-wrap" style="padding-bottom:${tailPadB}px;max-width:${bubbleMaxW}%">${nameHtml}<div class="chb-bubble" style="background:${bg};color:${color};font-size:${fontSize}px;border-radius:${_chbCorners ? cornersCss(_chbCorners) : radius + 'px'}${padCss}">${starsHtml}${lnHasLines(msg.lines) ? lnLinesHtml(msg.lines, idx) : `<div class="chb-btext" data-msg-idx="${idx}">${msg.text}</div>`}</div>${tail}</div>`;
     const inner = isLeft ? `${profileHtml}${wrapHtml}` : `${wrapHtml}${profileHtml}`;
     return `<div class="chb-msg chb-${dir}" style="margin-bottom:${gap}px;gap:${profileGap}px">${inner}</div>`;
   }).join('');
