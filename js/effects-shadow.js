@@ -33,6 +33,7 @@
 import { registerFxType, fxIsCardOpen, fxSetCardOpen } from './effects-registry.js';
 import { readShadowState, writeTextShadow, TEXT_SHADOW_KEYS } from './props/prop-text-wireup-shadow.js';
 import { textShadowControlsHtml } from './props/prop-text-template.js';
+import { clampEllipseShadow, ELL_SH_COLOR, ELL_SH_BLUR, ELL_SH_DY, ELL_SH_OPA_MAX } from './shape-ellipse.js';
 
 export const FX_SHADOW_KEYS = ['fxShadow', 'fxShadowX', 'fxShadowY', 'fxShadowBlur', 'fxShadowColor', 'fxShadowOp'];
 /* ★텍스트 「Shadow」 절(prop-text-wireup-shadow.js SHADOW_DEFAULTS)에서 빌린 값 — 손으로 고른 수가 아니다. */
@@ -102,6 +103,19 @@ export function fxShadowRow(r = {}) {
     x: _num(r.x, D.x), y: _num(r.y, D.y), blur: Math.max(0, _num(r.blur, D.blur)), spread: _num(r.spread, 0),
     color: _hex6(r.color || D.color), op: Math.max(0, Math.min(100, _num(r.op, D.op))) };
 }
+/* ═══ t13B-05 W4 — 원 옛 «이너 그림자»(dataset.ellipseShadow 세기 1~100 · js/shape-ellipse.js 상수) 흡수 (현빈 D1 · R1 · 대성 261127) ═══
+   ★열 때는 «읽기만» 새 꼴 — fxShadowsOf 가 inner 한 줄로 보여 줄 뿐 키·그림(옛 eish 필터)은 그대로(열기만으로 문서가 안 바뀜).
+   ★저장 바이트는 사용자가 그 블럭의 그림자를 고칠 때만 바뀐다 — setFxShadows 가 옛 키를 걷고 배열로 적는다(옛 그리개가 eish 필터를 걷음).
+   변환(viewBox 지름 100 · svg preserveAspectRatio none ⇒ 화면 px = 값 × H/100): y = DY·H/100 · blur = 2·BLUR·H/100(σ = blur/2) · op = 세기×OPA_MAX(%) ·
+   정원은 새 필터 글자가 옛 글자와 같다(F1 · DOM E1 픽셀 차 0) · 타원은 옛 blur 가 축마다 달라 차이가 난다(R1 허용 · DOM E2 기록). */
+export function fxShadowFromEllipse(strength, H) {
+  const v = clampEllipseShadow(strength);
+  if (v === null) return null;
+  const h = Number(H) > 0 ? Number(H) : 100;
+  return { type: 'inner', on: true, x: 0, y: _r3(ELL_SH_DY * h / 100), blur: _r3(2 * ELL_SH_BLUR * h / 100), spread: 0, color: _hex6(ELL_SH_COLOR), op: _r3(v * ELL_SH_OPA_MAX) };
+}
+const _oldEllipseRow = (el) => (el && el.dataset && el.dataset.ellipseShadow !== undefined && _cls(el, 'shape-block') && el.dataset.shapeType === 'ellipse'
+  ? fxShadowFromEllipse(el.dataset.ellipseShadow, fxShadowBoxPx(el)[1]) : null);
 /** 목록 읽기 — ★그리개·패널·시험이 보는 한 문. 깨진 JSON = 빈 목록(키는 남긴다 · 지우지 않는다). */
 export function fxShadowsOf(el) {
   const ds = (el && el.dataset) || {};
@@ -110,7 +124,10 @@ export function fxShadowsOf(el) {
     return Array.isArray(a) ? a.filter(r => r && typeof r === 'object').map(fxShadowRow) : [];
   }
   const fx = fxShadowOf(el);
-  return fx.state === 'none' ? [] : [{ type: 'drop', on: fx.state === 'on', x: fx.x, y: fx.y, blur: fx.blur, spread: 0, color: fx.color, op: fx.op }];
+  const rows = fx.state === 'none' ? [] : [{ type: 'drop', on: fx.state === 'on', x: fx.x, y: fx.y, blur: fx.blur, spread: 0, color: fx.color, op: fx.op }];
+  const old = _oldEllipseRow(el);
+  if (old) rows.push(old);
+  return rows;
 }
 const _FLAT_NUM = [['x', 'fxShadowX'], ['y', 'fxShadowY'], ['blur', 'fxShadowBlur'], ['op', 'fxShadowOp']];
 /** 옛 6키로 옮겨 적을 수 있는 목록인가(위 «쓸 때»). */
@@ -161,7 +178,10 @@ export function setFxShadows(el, rows, { history = true } = {}) {
   const wasRows = el.dataset.fxShadows !== undefined;
   let list = rows.map(fxShadowRow);
   if (!_innerOk(el)) list = list.map(r => ({ ...r, type: 'drop', spread: 0 }));
+  const absorb = el.dataset.ellipseShadow !== undefined && _cls(el, 'shape-block');   /* W4 — 고칠 때만 옛 원 이너 그림자를 걷는다(위 머리말) */
+  if (absorb) delete el.dataset.ellipseShadow;
   _writeRows(el.dataset, list);
+  if (absorb) window.refreshShapeInnerSVG?.(el);   /* 옛 eish 필터를 걷고 원 글자를 다시 짓는다 — 새 그림은 아래 applyFxShadow */
   if (wasRows && el.dataset.fxShadows === undefined && el.style) _clearRowsPaint(el);   /* 배열 → 옛 6키: 배열 그림을 걷고 옛 그리개가 다시 그린다 */
   applyFxShadow(el);
   window.scheduleAutoSave?.();
