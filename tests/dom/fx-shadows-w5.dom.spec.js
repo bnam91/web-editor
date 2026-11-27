@@ -171,9 +171,21 @@ test('O5 Inner 건 프레임 — 지나간 상태 클릭·더블클릭 결과 = 
   expect(on).toEqual(off);
 });
 
+/* 실앱 PNG = main.js 'capture-section-cdp' — 하네스엔 electronAPI 가 없어 그림이 null(대성 261127 게이트) → export-all-hidden-variant 의 같은 손을 빌림 */
+async function installCdpCapture(page) {
+  const cdp = await page.context().newCDPSession(page);
+  await page.exposeFunction('__cdpShot', async ({ x = 0, y = 0, width, height, scale = 1 }) => {
+    const r = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: Math.round(x), y: Math.round(y), width: Math.ceil(width), height: Math.ceil(height), scale }, captureBeyondViewport: true, fromSurface: true });
+    return r.data;
+  });
+}
+const proxyCdp = (page) => page.evaluate(() => { const old = window.electronAPI || {}; window.electronAPI = new Proxy({}, { get: (t, k) => (k === 'captureSectionCdp' ? (o) => window.__cdpShot(o) : old[k]) }); });
+
 test('O6 PNG 내보내기 — 프레임 Inner 빨강이 찍힘 · 양성대조 0', async ({ page }) => {
+  await installCdpCapture(page);
   const reds = async (withShadow) => {
     await innerFrame(page, withShadow);
+    await proxyCdp(page);
     return page.evaluate(async () => {
       let url;
       try { url = await window.exportSection(document.getElementById('hS'), 'png', 860, { returnDataUrl: true }); }
@@ -234,7 +246,7 @@ test('O8a 바닥 판에서 — 새 꼴 문서 열기 → 다른 블럭 편집 �
   expect(errs).toEqual([]);
 });
 
-test('O8b 머리에서 — O8a 저장본 다시 열기 = 그림자 되살아남', async ({ page }) => {
+test('O8b 머리에서 — 바닥 저장본 다시 열기 = 그림자 되살아남', async ({ page }) => {
   test.skip(!fs.existsSync(O8_FILE), `O8a 파일 없음(${O8_FILE})`);
   await page.setViewportSize({ width: 1400, height: 1400 });
   const errs = await bootApp(page);
