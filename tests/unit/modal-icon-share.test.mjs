@@ -159,7 +159,7 @@ test('I3 모달 아이콘 패널이 아이콘블럭 패널을 «부른다» (이
   // ⑴ 모달 패널이 아이콘블럭 패널을 실제로 부른다
   assert.match(propModal, /export function showModalIconProperties\(block\)/,
     'showModalIconProperties 가 없다 — ⑷의 진입점이 사라졌다');
-  assert.match(propModal, /window\.showIconifyProperties\(slot\)/,
+  assert.match(propModal, /window\.showIconifyProperties\(slot[,)]/,   // ★기대 바뀜(RP-STD2-MATRIX-B15 — 둘째 인자 { noAlign, headTop } 로 틀이 한 번에 그린다 · 부르는 것은 그대로)
     '아이콘블럭 패널을 «안 부른다» — 그러면 이미지 버튼·프리셋 절이 어디서도 안 온다');
   assert.match(propModal, /id="mdl-icon-more"/, '패널에서 여는 버튼이 없다');
 

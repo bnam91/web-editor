@@ -23,7 +23,8 @@ async function _fetchIconSvg(name) {
   } catch (_) { return null; }
 }
 
-export function showIconifyProperties(block) {
+/** @param {object} [o] 모달 아이콘 슬롯(prop-modal showModalIconProperties)이 쓴다 — noAlign = 정렬 절 안 그림(슬롯의 .row = 모달 row) · headTop = 이름표 상자 맨 앞 HTML(돌아가는 단추) · RP-STD2-MATRIX-B15 그린 뒤 깎기 0 */
+export function showIconifyProperties(block, { noAlign = false, headTop = '' } = {}) {
   const iconName = block.dataset.iconName || '';
   const size     = parseInt(block.dataset.size)     || 64;
   const rotation = parseInt(block.dataset.rotation) || 0;
@@ -41,7 +42,7 @@ export function showIconifyProperties(block) {
   const fillState = isRaster ? null : msFillState(iconName);
 
   renderPanel(block, {
-    header: blockHeaderHTML({
+    header: headTop + blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5">
             <rect x="3" y="3" width="18" height="18" rx="2"/>
             <circle cx="8.5" cy="8.5" r="1.5"/>
@@ -69,7 +70,7 @@ export function showIconifyProperties(block) {
       sec('size', layoutSizeRowHTML({ prefix: 'icn', one: { id: 'icn-size-number', label: 'Size', icon: 'px', min: 16, max: 512, value: size } })),   // ★표준 Layout(C2) — 옛 슬라이더 icn-size-slider 걷음 · 숫자 칸 id·범위 무변
       sec('appearance', appearanceSectionHTML({ prefix: 'icn', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'icn' }) }),   // ★표준 Appearance A4(C2) — Opacity 만(모서리 없음)
       // 플로팅이면 정렬이 뜻이 없다 ⇒ 절째 안 그린다(숨긴 줄만 든 빈 머리 금지)
-      sec('layout', floating ? '' : `
+      sec('layout', floating || noAlign ? '' : `
       <div class="prop-row">
         <span class="prop-label">정렬</span>
         <div class="prop-align-group" id="icn-align-group">
