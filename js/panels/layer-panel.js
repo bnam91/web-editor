@@ -705,9 +705,7 @@ function _buildLayerPanelTail(panel, collapsedSections) {
     const nm = row.querySelector('.layer-item-name')?.textContent?.trim();
     const ty = row.querySelector('.layer-item-type')?.textContent?.trim();
     if (nm) row.setAttribute('aria-label', `${nm}${ty ? ' ' + ty : ''}`);
-    row.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); }
-    });
+    row.addEventListener('keydown', e => window.layerRowKey?.(e, row, (row.closest('.layer-row-group') || row)._dragTarget));   // 리뷰3 D — 이미 골라진 줄 Enter 는 캔버스 길로(layer-panel-items _rowKey)
   });
 
   if (window.buildFilePageSection) window.buildFilePageSection();
@@ -889,7 +887,7 @@ export function appendLayerSection(sec) {
       const nm = row.querySelector('.layer-item-name')?.textContent?.trim();
       const ty = row.querySelector('.layer-item-type')?.textContent?.trim();
       if (nm) row.setAttribute('aria-label', `${nm}${ty ? ' ' + ty : ''}`);
-      row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); } });
+      row.addEventListener('keydown', e => window.layerRowKey?.(e, row, (row.closest('.layer-row-group') || row)._dragTarget));
     });
     el.querySelectorAll('.layer-row-group').forEach(g => { if (!g.classList.contains('collapsed')) g.classList.add('collapsed'); });
   }

@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* effects-registry.dom.spec.js — 효과 «명부»와 ★「고르는 목록」 (현빈 2026-10-06 발주 · 지디 승인)
  *
  * ★발주 원문 — 「텍스트 블럭 등 이펙트 섹션에 지금은 ＋만 눌리면 바로 리플렉션이 적용되는데,
@@ -256,7 +257,7 @@ test('A7b ★전제 — ★★속성 ★없는 프레임은 ★`hidden` 이다(�
   expect(await page.evaluate(() => document.getElementById('eShF').dataset.clipContent ?? '(없음)'),
     '★전제 — 그 프레임엔 속성이 없다').toBe('(없음)');
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('eShF')).overflow),
-    '★전제 — 속성 없는 프레임의 computed overflow').toBe('hidden');
+    '★전제 — 속성 없는 프레임의 computed overflow').toBe('clip');
   expect(errs).toEqual([]);
 });
 

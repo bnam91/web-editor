@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* text-dot-frame-clip.dom.spec.js — 1012t1E4 「tb_tqvb0_hvh4swj 에 점효과를 적용했는데 안되네?」
  *
  * ★원인(잰 것) — 점은 그려지는데 텍스트 프레임의 overflow:hidden(2026-10-10 기본)이 잘라 낸다.
@@ -153,7 +154,7 @@ test('F3 음성대조 — 「내용 자르기」 켬이면 점은 잘린다(0)',
   await deselect(page);
   await pollPainted(page, 4);                      // 같은 칸의 양성 — 켜기 전엔 보인다
   await page.evaluate(() => { document.getElementById('ss_e4copy').dataset.clipContent = 'true'; });
-  await page.waitForFunction(() => getComputedStyle(document.getElementById('ss_e4copy')).overflow === 'hidden');
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('ss_e4copy')).overflow === 'clip');
   expect((await premise(page, COPY_ID)).dotCyBelowFrameTop).toBeLessThan(0);
   await pollPainted(page, 0);
   expect(errs).toEqual([]);
@@ -178,8 +179,8 @@ test('F4 음성대조 — 점 없는 텍스트 프레임은 계속 자른다(hid
   await page.evaluate((i) => {
     document.getElementById(i).querySelectorAll('span.tb-dot').forEach(s => s.classList.remove('tb-dot'));
   }, COPY_ID);
-  await page.waitForFunction(() => getComputedStyle(document.getElementById('ss_e4copy')).overflow === 'hidden');
-  expect(await page.evaluate(() => getComputedStyle(document.getElementById('ss_e4copy')).overflow)).toBe('hidden');
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('ss_e4copy')).overflow === 'clip');
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('ss_e4copy')).overflow)).toBe('clip');
   expect(errs).toEqual([]);
 });
 
@@ -189,7 +190,7 @@ test('F5 둥근 텍스트 프레임은 계속 자른다(0) — 규칙 자리 잠
   await deselect(page);
   await pollPainted(page, 4);                      // 둥글리기 전엔 보인다
   await page.evaluate(() => { document.getElementById('ss_e4copy').dataset.radius = '24'; });
-  await page.waitForFunction(() => getComputedStyle(document.getElementById('ss_e4copy')).overflow === 'hidden');
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('ss_e4copy')).overflow === 'clip');
   await pollPainted(page, 0);
   expect(errs).toEqual([]);
 });

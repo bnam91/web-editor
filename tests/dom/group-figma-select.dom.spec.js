@@ -1,0 +1,81 @@
+/* group-figma-select — t13B-03(현빈 261119 «그룹 = 피그마식») ① 첫 누름 = 그룹 통째 · ② 더블클릭 = 진입 → 자식.
+ * 장면: tests/dom/_group-figma-scene.js (그룹 G › 글자 T · 도형 S · 자식 프레임 K · 대조 = 같은 꼴 일반 프레임).
+ *   G1  안 고른 그룹의 도형을 누르고 끌기 = 그룹이 Δ · 도형 래퍼 자리 무변.  양성대조 G1c: 진입 뒤 같은 끌기 = 도형만 Δ(장면이 도형을 끌 수 있다).
+ *   G2  «고르기만 한» 그룹에서 도형을 누르고 끌기 = 그룹이 Δ(고친 자리 · css/editor-blocks.css 그룹 한정 줄).
+ *       대조 G2n: 일반 프레임을 고른 뒤 도형 누르고 끌기 = 옛 동작 그대로 도형이 Δ(이번 결정은 그룹만).
+ *   G5  더블클릭 = 진입 ＋ 글자 선택(편집 아님) · 한 번 더 더블클릭 = 편집(R3 무변).
+ * 양성대조: css/editor-blocks.css 그룹 한정 줄 ＋ js/block-drag.js 를 1cd189937 로 되돌리면 G1·G2 빨강 · G1c·G2n·G5 초록(같은 대본 · 커밋 본문). */
+const { test, expect } = require('@playwright/test');
+const { scene, st, scale, hitIn, drag, enterPick, enterR, raf } = require('./_group-figma-scene.js');
+
+const near = (a, b) => Math.abs(a - b) < 4;                // 프레임 좌표 끌기 — 스냅 없음
+const nearSnap = (a, b) => Math.abs(a - b) < 12;           // 블럭 끌기 — 스마트 가이드 스냅 몫(0 과 100 을 가르기엔 넉넉)
+
+async function selectGroupOnly(page, s) {
+  await enterR(page, s);
+  const g = await st(page, s.G);
+  const x = g.x + (g.r - g.x) * 0.06, y = g.y + (g.b - g.y) * 0.92;   // 자식이 없는 여백(장면 머리말)
+  expect(await hitIn(page, x, y, s.G), '[전제] 여백 점이 G 소속').toBe(true);
+  await page.mouse.click(x, y); await raf(page);
+  await expect.poll(() => page.evaluate((id) => { const e = document.getElementById(id); return e.classList.contains('selected') && !e.querySelector('.selected') && !e.classList.contains('frame-entered'); }, s.G), '[전제] G 만 골라짐 · 진입 아님').toBe(true);
+}
+async function dragShape(page, s) {
+  const p = await st(page, s.S);
+  expect(await hitIn(page, p.cx, p.cy, s.G), '[전제] 도형 가운데가 G 소속').toBe(true);
+  await drag(page, p.cx, p.cy, p.cx + 60, p.cy + 36);
+}
+
+test('G1 안 고른 그룹의 도형 위 끌기 = 그룹이 옮겨진다 · 도형 래퍼 자리 무변', async ({ page }) => {
+  const s = await scene(page);
+  await enterR(page, s);   // G 는 안 고름 · 바깥 R 만 들어감
+  const g0 = await st(page, s.G), w0 = await st(page, s.SW), k = await scale(page);
+  await dragShape(page, s);
+  const g1 = await st(page, s.G), w1 = await st(page, s.SW);
+  expect([near(g1.left - g0.left, 60 / k), near(g1.top - g0.top, 36 / k)], `그룹 Δ ${g1.left - g0.left},${g1.top - g0.top}`).toEqual([true, true]);
+  expect([w1.left, w1.top, w1.par], '도형 래퍼 그대로 · 그룹 안').toEqual([w0.left, w0.top, s.G]);
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
+
+test('G1c 양성대조 — 더블클릭 진입 뒤 같은 끌기 = 도형만 옮겨진다(그룹 무변)', async ({ page }) => {
+  const s = await scene(page);
+  expect(await enterPick(page, s.S), '[전제] 진입 ＋ 도형 선택').toBe(true);
+  const g0 = await st(page, s.G), w0 = await st(page, s.SW), k = await scale(page);
+  await dragShape(page, s);
+  const g1 = await st(page, s.G), w1 = await st(page, s.SW);
+  expect([g1.left, g1.top], '그룹 그대로').toEqual([g0.left, g0.top]);
+  expect([nearSnap(w1.left - w0.left, 60 / k), nearSnap(w1.top - w0.top, 36 / k), w1.par], `도형 Δ ${w1.left - w0.left},${w1.top - w0.top}`).toEqual([true, true, s.G]);
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
+
+test('G2 «고르기만 한» 그룹에서 도형을 누르고 끌기 = 그룹이 옮겨진다(도형이 따로 안 빠진다)', async ({ page }) => {
+  const s = await scene(page);
+  await selectGroupOnly(page, s);
+  const g0 = await st(page, s.G), w0 = await st(page, s.SW), k = await scale(page);
+  await dragShape(page, s);
+  const g1 = await st(page, s.G), w1 = await st(page, s.SW);
+  expect([near(g1.left - g0.left, 60 / k), near(g1.top - g0.top, 36 / k)], `그룹 Δ ${g1.left - g0.left},${g1.top - g0.top}`).toEqual([true, true]);
+  expect([w1.left, w1.top], '도형 래퍼 그대로').toEqual([w0.left, w0.top]);
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
+
+test('G2n 대조 — 일반 프레임은 옛 동작: 고른 뒤 도형을 누르고 끌면 도형이 옮겨진다', async ({ page }) => {
+  const s = await scene(page, { group: false });
+  await selectGroupOnly(page, s);
+  const g0 = await st(page, s.G), w0 = await st(page, s.SW), k = await scale(page);
+  await dragShape(page, s);
+  const g1 = await st(page, s.G), w1 = await st(page, s.SW);
+  expect([g1.left, g1.top], '프레임 그대로').toEqual([g0.left, g0.top]);
+  expect([nearSnap(w1.left - w0.left, 60 / k), nearSnap(w1.top - w0.top, 36 / k)], `도형 Δ ${w1.left - w0.left},${w1.top - w0.top}`).toEqual([true, true]);
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
+
+test('G5 더블클릭 = 진입 ＋ 글자 선택(편집 아님) · 한 번 더 더블클릭 = 편집', async ({ page }) => {
+  const s = await scene(page);
+  expect(await enterPick(page, s.T), '진입 ＋ 글자 선택').toBe(true);
+  const editing = () => page.evaluate(() => !!document.activeElement?.isContentEditable);
+  expect(await editing(), '첫 더블클릭은 편집이 아니다').toBe(false);
+  const t = await st(page, s.T);
+  await page.mouse.dblclick(t.cx, t.cy);
+  await expect.poll(editing, '둘째 더블클릭 = 편집').toBe(true);
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});

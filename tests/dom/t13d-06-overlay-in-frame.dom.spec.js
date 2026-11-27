@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* t13d-06 — 0.9.13 t13D-06 오버레이 블럭의 프레임 자식 편입 및 종속 이동(지디 승인 계획 ①~⑤ · 261121)
  * 고침: overlay-float.js floatHostOf — 오버레이의 «자리 주인» = posEl 바깥 첫 일반 프레임(없으면 섹션). enterFloat 은 그 주인에 남기고(좌표 = 주인 기준),
  *        끌기는 그 주인 안에서(탄성 · 가이드) · 프레임 안 오버레이는 섹션을 안 넘나든다. editor.js pasteClipboard 오버레이 갈래 — 섹션 오버레이를 «들어간» 프레임(_pasteTarget into)에 붙이면 프레임 안 오버레이(그 프레임 상자 안 자리).
@@ -168,7 +169,7 @@ for (const clipAttr of ['false', 'true']) {
     const errs = await scene(page);
     await page.evaluate((v) => { document.getElementById('frV').dataset.clipContent = v; }, clipAttr);
     const ov = await page.evaluate(() => getComputedStyle(document.getElementById('frV')).overflow);
-    expect(ov, `[전제] 내용 자르기 ${clipAttr} 가 먹었다(computed overflow)`).toBe(clipAttr === 'true' ? 'hidden' : 'visible');
+    expect(ov, `[전제] 내용 자르기 ${clipAttr} 가 먹었다(computed overflow)`).toBe(clipAttr === 'true' ? 'clip' : 'visible');
     await pickKid(page); await toggleTxt(page);
     const [fx, , fw] = await rect(page, '#frV');
     const [tx, ty, , th] = await rect(page, '#tfK .text-block');
