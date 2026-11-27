@@ -44,7 +44,9 @@ test('L1 태그 그룹 — 힌트 한국어', async ({ page }) => {
   const errs = await scene(page);
   await add(page, 'addLabelGroupBlock', 'label-group-block');
   const t = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-hint')].map((e) => e.textContent.trim()).join(' | '));
-  expect(t).toContain('태그를 눌러 색 바꾸기');
+  const tip = await page.evaluate(() => document.querySelector('#panel-right #lg-style-select')?.title || '');
+  expect(t).not.toContain('태그를 눌러 색 바꾸기');   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 힌트 걷음 → 프리셋 고르개 title(한국어)
+  expect(tip).toContain('태그를 눌러');   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   expect(t).not.toContain('Click a tag');
   expect(errs).toEqual([]);
 });

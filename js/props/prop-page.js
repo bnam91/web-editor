@@ -4,12 +4,12 @@
 import { propPanel, canvasEl, state } from '../globals.js';   /* ★canvasWrap 은 뺐다 — 깔때기(applyCanvasBackground)만 쓰므로 «바인딩 자체»를 없앤다(직접 대입 재유입 방지) */
 import { exportFormatOptionsHTML } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { renderPanel, sec } from './_panel-frame.js';
-import { checkHTML } from './_helpers.js';
+import { checkHTML, alignBtn } from './_helpers.js';
 import { layoutPadSlotHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 슬롯 · C3)
 import { applyBubbleSenderAlign } from './prop-text-wireup-align.js';
 import { NOT_HIDDEN_VARIATION } from '../variation-visibility.js';   /* 숨긴 A/B 시안은 세지 않는다 — export-image.js exportableSections 와 같은 셈 */
 import { applyCanvasBackground } from '../canvas-contrast.js';   /* 캔버스 배경은 «이 문 하나»로만 칠한다(검사 B1) */
-import { wireHexText, parseHex6, formatHex6, alphaFromText, noticeAlphaText } from './color-picker.js';
+import { wireHexText, parseHex6, formatHex6, alphaFromText, noticeAlphaText, colorFieldHTML, wireColorField } from './color-picker.js';
 /* 색 코드 칸 배선은 «한 자리»에서만 온다(유닛 colorhex) */
 
 /* ── 헬퍼: ab의 effective usePadx 결정 ──
@@ -114,19 +114,29 @@ function _saveColorPref(key, hex) {
 }
 export const readPadHintColor = () => _readColorPref(PAD_HINT_COLOR_KEY, PAD_HINT_COLOR_DEFAULT());
 export const readGridColor    = () => _readColorPref(GRID_COLOR_KEY, GRID_COLOR_DEFAULT);
+/* ★불투명도(현빈 QA 1642 ⑥ «색 코드 + 불투명도») — 키를 또 따로(색 키에 섞으면 색 저장이 투명도를 지운다 · 위 머리말 같은 까닭).
+   ★키가 없으면 옛 고정값 HINT_ALPHA(10%) — 안 만진 사람의 화면은 한 픽셀도 안 바뀐다(D1·D11 기대 그대로). 0~100 정수. */
+const PAD_HINT_ALPHA_KEY = 'gdt.padHintAlpha';
+const GRID_ALPHA_KEY     = 'gdt.gridAlpha';
+function _readAlphaPref(key) {
+  try { const v = localStorage.getItem(key); const n = v == null ? null : alphaFromText(v); return n == null ? Math.round(HINT_ALPHA * 100) : n; } catch (_) { return Math.round(HINT_ALPHA * 100); }
+}
+function _saveAlphaPref(key, a) { try { localStorage.setItem(key, String(a)); } catch (_) {} }
+export const readPadHintAlpha = () => _readAlphaPref(PAD_HINT_ALPHA_KEY);
+export const readGridAlpha    = () => _readAlphaPref(GRID_ALPHA_KEY);
 
 function _hexToRgba(hex, dflt, a) {
   const n = parseInt((parseHex6(hex) || dflt).slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 }
 /* ★칠하는 문도 «하나»다 — 쓰는 자리가 둘(패널 열 때 · 피커 만질 때)이라 식이 갈리기 쉽다. */
-export function applyPadHintColor(hex) {
+export function applyPadHintColor(hex, alpha = readPadHintAlpha()) {
   document.documentElement.style.setProperty('--gdt-padhint-color',
-    _hexToRgba(hex, PAD_HINT_COLOR_DEFAULT(), HINT_ALPHA));
+    _hexToRgba(hex, PAD_HINT_COLOR_DEFAULT(), alpha / 100));
 }
-export function applyGridColor(hex) {
+export function applyGridColor(hex, alpha = readGridAlpha()) {
   document.documentElement.style.setProperty('--gdt-grid-color',
-    _hexToRgba(hex, GRID_COLOR_DEFAULT, HINT_ALPHA));
+    _hexToRgba(hex, GRID_COLOR_DEFAULT, alpha / 100));
 }
 /* ★모듈을 ★싣는 순간 칠한다 — 페이지 패널을 «한 번도 안 열어도» 섹션 슬라이더는 띠를 띄운다
    (바로 위 readPadHintOn 머리말이 같은 까닭으로 모듈 최상위에 있다). */
@@ -302,6 +312,19 @@ window.applyPadXToSection = applyPadXToSection;
  *            끄려면 «끔 쪽을 켜야» 한다.
  *   ⇒ 읽기는 기존대로 `onEl.checked` 가 그대로 통한다(id 를 켬 쪽에 남겨 뒀다). */
 
+/* 현빈 QA 1642 ⑧ — 페이지 Export = 섹션 Export 와 같은 머리 ＋/− 접기(prop-section.js _wireSecFold 꼴 · 저장 0 — 패널 표시만).
+   shortcut: prop-section.js 가 이 파일을 import 해서 거꾸로 가져오면 순환 — 두 벌(6줄) · 공용 _helpers 로 올릴 때 하나로. */
+const _P8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
+const _M8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M2 6h8"/></svg>';
+function _wireExportFold() {
+  const tog = document.getElementById('page-export-toggle'), form = document.getElementById('page-export-form');
+  if (!tog || !form) return;
+  tog.addEventListener('click', () => {
+    const open = form.hidden; form.hidden = !open;
+    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Export 접기' : 'Export 펼치기';
+  });
+}
+
 export function showPageProperties() {
   if (window.setRpIdBadge) window.setRpIdBadge(null);
   // T-059 4라운드: 페이지 «재선택»(빈 곳 클릭) = 도형 패널 재구성과 같은 시점 — DS 바탕색 칸을 state 로 다시 맞춘다
@@ -331,26 +354,11 @@ export function showPageProperties() {
       ${layoutGapSlotHTML({ id: 'section-gap-number', value: gap, max: 200 })}   <!-- ★표준 Layout(현빈 261124 L-4/7 · C3) — 섹션 간격 · 옛 슬라이더 걷음 · id·범위 무변 -->
       <!-- 「Background」 안내 절은 제거했다(현빈 2026-09-05) — 캔버스 바탕색은 왼쪽 Design System 패널. -->
       <div style="opacity:var(--ui-disabled-opacity);pointer-events:none;" title="잘못 누르는 사고 방지로 일시 비활성 — 필요 시 prop-page.js에서 복구">
-      <span class="prop-field-label">Bulk Align (비활성)</span>
-      <div class="prop-align-group">
-        <button class="prop-align-btn" id="page-align-left" disabled>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/>
-            <line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn" id="page-align-center" disabled>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="3" y1="6" x2="11" y2="6"/>
-            <line x1="2" y1="9" x2="12" y2="9"/><line x1="4" y1="12" x2="10" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn" id="page-align-right" disabled>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/>
-            <line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/>
-          </svg>
-        </button>
+      <span class="prop-field-label">Bulk Align</span>   <!-- 옛 «(비활성)» 괄호 걷음 — 까닭은 위 title 툴팁(std128-w6 · 검사 2·6) -->
+      <div class="prop-align-group">   <!-- 공용 alignBtn 부품 · _helpers.js:344 — 그림·id·disabled 그대로 -->
+        ${alignBtn('text', 'left', { label: '왼쪽 정렬', attrs: { id: 'page-align-left', disabled: '' } })}
+        ${alignBtn('text', 'center', { label: '가운데 정렬', attrs: { id: 'page-align-center', disabled: '' } })}
+        ${alignBtn('text', 'right', { label: '오른쪽 정렬', attrs: { id: 'page-align-right', disabled: '' } })}
       </div>
       </div>`),
       sec('padding', `
@@ -358,34 +366,25 @@ export function showPageProperties() {
       <div class="prop-row">
         ${checkHTML({ id: 'page-padx-asset', label: '에셋블록 제외', checked: padXExcludesAsset })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>
-      <div class="prop-hint" style="font-size:11px;color:#888;">에셋 블록은 좌우 패딩 일괄 적용에서 제외됩니다.</div>
 `),
       sec('special', `
       <!-- data-own=special:Layout Guide: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
-      <div class="prop-row" data-own="special:Layout Guide">
-        ${checkHTML({ id: 'page-grid-on', label: '그리드 가이드' })}   <!-- 현빈 261123 «온/오프 = 체크»(옛 켬/끔 라디오 · 처음 값은 배선이 저장 값으로) -->
-        <!-- ★색 피커 — 현빈 ②「그리드 가이드 켬 라디오 같은 로우에 컬러피커 넣어줘도 될것 같고」.
-             ★폭 실측(2026-10-07): 가용 211px · 라벨 60 + gap 4 + 라디오쌍 자연폭 65 + gap 4 + 스와치 24 = 157
-               ⇒ 여유 54px. 라디오가 눌리지 않는다(주입 후 그룹 119px > 자연폭 65px).
-             ⛔.prop-row 는 overflow:hidden 이라 넘쳐도 «조용히» 잘린다 — 눈으로 재지 마라.
-               tests/dom/pad-hint-bottom.dom.spec.js 가 그 여유를 «수»로 지킨다. -->
-        <div class="prop-color-swatch" style="background:${gridColorHex}" title="그리드 가이드 색">
-          <input type="color" id="page-grid-color" value="${gridColorHex}" aria-label="그리드 가이드 색">
-        </div>
+      <div data-own="special:Layout Guide">   <!-- data-own: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
+      <div class="prop-row">
+        ${checkHTML({ id: 'page-grid-on', label: '그리드 가이드' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+      </div>
+      ${colorFieldHTML({ idPrefix: 'page-grid', hex: gridColorHex, alpha: readGridAlpha() })}   <!-- 현빈 QA 1642 ⑥ — 색 코드 + 불투명도(표준 colorField · Fill 줄 꼴) · 옛 스와치 줄 대신(체크 줄엔 hex·% 칸이 안 든다 211px) · id page-grid-color 그대로 -->
       </div>
       <!-- ★패딩 비주얼 — 그리드 가이드 «바로 아래». 둘 다 「편집 보조」라 같은 절이 맞다.
            ⚠️어휘를 «섞지» 않는다: 이 절은 이미 체크박스를 쓴다. 옆에 라디오를 놓으면 한 절에 두 어휘가 된다.
              (줌 패널은 라디오가 강제된 자리지만 — zoom-block.test.js ⓑ-14 — 그건 prop-zoom.js 전용이고
               이 패널엔 그런 제약이 없다. 실제로 바로 위 줄이 체크박스다.) -->
       <!-- data-own=special:Layout Guide: 패딩 «보기 보조» 켬/끔·색 — 패딩 값(Padding)이 아니다(현빈 ② Grid 한 절) -->
-      <div class="prop-row" data-own="special:Layout Guide">
+      <div data-own="special:Layout Guide">   <!-- data-own: 패딩 «보기 보조» 켬/끔·색 — 패딩 값(Padding)이 아니다 -->
+      <div class="prop-row">
         ${checkHTML({ id: 'page-pad-hint-on', label: '패딩 비주얼' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
-        <!-- ★색 피커 — 현빈 ②「혹은 … 패딩비쥬얼 로우에도 넣어도 될듯?」. 여유 64px(위와 같은 자로 실측).
-             ★스와치는 «새 어휘»가 아니다 — 그 라디오가 켜는 ★그것의 색이라, 위 :어휘 주석과 부딪치지 않는다
-               (지디 2026-10-07 판정). -->
-        <div class="prop-color-swatch" style="background:${padHintColorHex}" title="패딩 비주얼 색">
-          <input type="color" id="page-pad-hint-color" value="${padHintColorHex}" aria-label="패딩 비주얼 색">
-        </div>
+      </div>
+      ${colorFieldHTML({ idPrefix: 'page-pad-hint', hex: padHintColorHex, alpha: readPadHintAlpha() })}   <!-- 현빈 QA 1642 ⑥ — 위와 같은 꼴 · id page-pad-hint-color 그대로 -->
       </div>
       <!-- ★칼럼·거터를 «한 줄»에 둔다 (2026-09-08 현빈: "칼럼과 거터 하나의 로우에 둬도 될듯해").
            ⚠️그냥 합치면 안 들어간다 — 240px 패널의 가용 폭은 211px 인데
@@ -407,32 +406,35 @@ export function showPageProperties() {
       </div>
 `, { title: 'Layout Guide' }),   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
       sec('export', `
-      <span class="prop-field-label">참고 이미지</span>
-      <div class="prop-type-group">
-        <button class="prop-type-btn" id="spl-collapse-all">접기</button>
-        <button class="prop-type-btn" id="spl-expand-all">펼치기</button>
+      <div id="page-export-form" hidden>   <!-- 현빈 QA 1642 ⑧ — 섹션 Export 와 같은 꼴(처음 머리만 · ＋ → 몸) -->
+      <div class="prop-row">   <!-- 현빈 QA 1642 ③④ — 라벨 · 숫자 뱃지 · [접기][펼치기] 한 줄(옛 «연결된 참고 이미지 N개» 줄 걷음) -->
+        <span class="prop-label">참고 이미지</span>
+        <span class="prop-count-badge" id="spl-link-count" title="연결된 참고 이미지 수">0</span>
+        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
+        <div class="prop-type-group">
+          <button class="prop-type-btn" id="spl-collapse-all">접기</button>
+          <button class="prop-type-btn" id="spl-expand-all">펼치기</button>
+        </div>
       </div>
-      <div class="prop-hint" style="font-size:11px;color:#888;">연결된 참고 이미지 <span id="spl-link-count">0개</span></div>
-      <div class="prop-row">
-        <span class="prop-label">형식</span>
-        <select class="prop-select" id="page-export-format">
+      <div class="prop-row" style="margin-bottom:4px;">   <!-- std128-w6 — 섹션 Export(prop-section.js 꼴·폭 한 줄)와 같은 꼴 · 옛 «형식»«폭» 라벨 줄 걷음(뜻 = aria-label) · id 그대로 -->
+        <select class="prop-select" id="page-export-format" style="flex:1;min-width:0;" aria-label="Format">
           ${/* ★t6-01 — ★꼴 명부 정본 한 자리에서 파생. ⛔selected 를 여기서 주지 않는다 —
                ★아래 _saveExportPref 둘레가 `expFmtSel.value = p.fmt` 로 ★복원한다(옛 규약 그대로). */''}
           ${exportFormatOptionsHTML()}
         </select>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">폭</span>
-        <select class="prop-select" id="page-export-width">
+        <select class="prop-select" id="page-export-width" style="flex:2;min-width:0;" aria-label="Width">
           <option value="860">860px (기본)</option>
           <option value="780">780px (쿠팡)</option>
           <option value="1000">1000px</option>
         </select>
       </div>
       <button class="prop-export-btn" id="page-export-all-btn">전체 섹션 내보내기</button>
-`),
+      </div>
+`, { headTools: `<button type="button" class="prop-chain-btn" id="page-export-toggle" title="Export 펼치기" aria-expanded="false" aria-controls="page-export-form">${_P8}</button>` }),
     ],
+    panel: 'page',   /* _section-spec SECTION_ORDER_EXCEPT.page — Export 가 Layout Guide(special) 아래(현빈 16:42 ⑧ · 탑 261126 OK) */
   });
+  _wireExportFold();
 
 
   wireLayoutSection({ w: { numberId: 'section-gap-number', max: 200, apply: (v) => { state.pageSettings.gap = v; canvasEl.style.gap = v + 'px'; } } });   // commit = pushHistory + autoSave(옛 숫자 칸 그대로)
@@ -467,21 +469,19 @@ export function showPageProperties() {
   /* ── 색 피커 둘 — ★쓰는 식은 applyPadHintColor·applyGridColor «한 곳»에서만 온다 ──
      ★저장은 즉시다(보기 설정이라 pushHistory·autoSave 대상이 아니다 — 위 키 머리말).
      ★스와치 배경도 같이 맞춘다 — 안 맞추면 피커를 닫은 뒤 «고른 색이 안 보인다». */
-  for (const [id, read, save, apply, dflt] of [
-    ['page-pad-hint-color', readPadHintColor, (h) => _saveColorPref(PAD_HINT_COLOR_KEY, h), applyPadHintColor, PAD_HINT_COLOR_DEFAULT()],
-    ['page-grid-color',     readGridColor,    (h) => _saveColorPref(GRID_COLOR_KEY, h),     applyGridColor,     GRID_COLOR_DEFAULT],
+  for (const [pre, saveHex, saveA, apply, dflt] of [
+    ['page-pad-hint', (h) => _saveColorPref(PAD_HINT_COLOR_KEY, h), (a) => _saveAlphaPref(PAD_HINT_ALPHA_KEY, a), applyPadHintColor, PAD_HINT_COLOR_DEFAULT()],
+    ['page-grid',     (h) => _saveColorPref(GRID_COLOR_KEY, h),     (a) => _saveAlphaPref(GRID_ALPHA_KEY, a),     applyGridColor,     GRID_COLOR_DEFAULT],
   ]) {
-    const pick = document.getElementById(id);
-    if (!pick) continue;
-    const sw = pick.closest('.prop-color-swatch');
-    pick.value = read();
-    if (sw) sw.style.background = pick.value;
-    pick.addEventListener('input', () => {
-      const hex = parseHex6(pick.value) || dflt;
-      save(hex);
-      apply(hex);
-      if (sw) sw.style.background = hex;
-    });
+    const pick = document.getElementById(`${pre}-color`), alphaEl = document.getElementById(`${pre}-alpha`);
+    if (!pick || !alphaEl) continue;
+    /* 표준 colorField 배선(hex 칸·% 칸·피커 한 길) — 값은 «보기 설정»이라 즉시 저장 · pushHistory·autoSave 0 */
+    wireColorField(pre, { initialAlpha: alphaFromText(alphaEl.value) ?? 10, onApply: () => {
+      const hex = parseHex6(pick.value) || dflt, a = alphaFromText(alphaEl.value);
+      saveHex(hex);
+      if (a != null) saveA(a);
+      apply(hex, a ?? undefined);
+    } });
   }
 
   /* ⛔S1 «체커 어둡게» 전역 라디오는 2026-10-06 에 ★걷어냈다 — 현빈 「일괄이 아니라 섹션마다」(R1).
@@ -617,7 +617,6 @@ export function showPageProperties() {
     const btn = document.getElementById(`page-align-${align}`);
     if (!btn) return;
     btn.addEventListener('click', () => {
-      window.pushHistory?.();
       document.querySelectorAll('.text-block').forEach(tb => {
         const parentFrame = tb.closest('.frame-block');
         if (parentFrame && parentFrame.dataset.textFrame !== 'true') return;
@@ -636,6 +635,7 @@ export function showPageProperties() {
         if (parentFrame && parentFrame.dataset.textFrame !== 'true') return;
         block.style.justifyContent = align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start';
       });
+      window.pushHistory?.();
       propPanel.querySelectorAll('#page-align-left,#page-align-center,#page-align-right')
         .forEach(b => b.classList.toggle('active', b === btn));
       window.scheduleAutoSave?.();
@@ -660,7 +660,7 @@ export function showPageProperties() {
       const links = window.SPLink?.allLinks?.() ?? [];
       const t = links.length;
       const c = links.filter(l => l.collapsed).length;
-      splCount.textContent = `${t}개`;
+      splCount.textContent = String(t);   // ④ 뱃지 = 숫자만
       const none = t === 0;
       for (const b of [splCollapse, splExpand]) {
         b.disabled = none;

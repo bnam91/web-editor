@@ -90,3 +90,68 @@ export function liftSvgTransformsForH2C(root) {
   }
   return lifted;
 }
+
+/* ═══ t13B-05 리뷰(지디 261127) — 배열 그림자(data-fx-shadows)를 html2canvas 가 그릴 수 있는 꼴로 (★클론에서만) ═══
+ *   ⒜ 프레임·에셋 Inner = 인라인 변수 --fxsh-inner → ::after/::before inset box-shadow. h2c 1.4.1 은 inset 을 «칠»로 잘못 그린다
+ *      (실측: 240×200 프레임 Inner y 8 → 아래쪽 84px 통째 빨강 · export-image 의 .cvb-inner 손질과 같은 병) ⇒ 변수를 걷고
+ *      같은 그림을 canvas 로 구워 맨 위 자식으로 끼운다(h2c 는 canvas 를 그대로 그린다).
+ *   ⒝ 도형 Drop = svg 안 filter · svg 는 overflow visible 로 밖까지 그린다. h2c 는 svg 를 «제 상자 크기 그림»으로 그려 밖이 잘린다
+ *      ⇒ 번지는 만큼 svg 상자와 viewBox 를 같이 넓힌다(preserveAspectRatio none 이라 배율 같음 = 같은 그림).
+ * ⚠️전제 = 위와 같다(클론이 document 에 붙어 있어야 크기를 잰다). 반환 = 손본 개수(검사가 센다). */
+const _fxRgba = (r) => {
+  const h = String(r.color || '#000000').replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h.slice(0, 6), 16) || 0;
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${Math.max(0, Math.min(1, (r.op ?? 100) / 100))})`;
+};
+export function prepFxShadowsForH2C(root) {
+  if (!root || typeof root.querySelectorAll !== 'function' || typeof window.fxShadowsOf !== 'function') return 0;
+  let n = 0;
+  const els = [...root.querySelectorAll('[data-fx-shadows]')];
+  if (root.matches?.('[data-fx-shadows]')) els.unshift(root);
+  for (const el of els) {
+    const vis = window.fxShadowsOf(el).filter(r => r.on);
+    /* ⒜ */
+    if (el.style.getPropertyValue('--fxsh-inner')) {
+      el.style.removeProperty('--fxsh-inner');
+      const W = el.clientWidth, H = el.clientHeight, inner = vis.filter(r => r.type === 'inner');
+      if (W > 0 && H > 0 && inner.length) {
+        const k = 2, cv = document.createElement('canvas');
+        cv.width = Math.ceil(W * k); cv.height = Math.ceil(H * k);
+        const cs = getComputedStyle(el), rad = parseFloat(cs.borderTopLeftRadius) || 0;
+        cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;z-index:${el.classList.contains('asset-block') ? 3 : 2147483647};border-radius:${cs.borderRadius}`;
+        const g = cv.getContext('2d');
+        g.scale(k, k);
+        g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, rad) : g.rect(0, 0, W, H); g.clip();
+        for (const r of inner.slice().reverse()) {   /* box-shadow 목록은 앞이 위 */
+          /* 고리(구멍 뚫린 큰 상자)는 캔버스 «밖»(왼쪽 D)에 그리고 그림자만 끌어온다 — 고리 오른 끝 −D+W+M < 0 */
+          const M = W + H + 3 * r.blur + Math.abs(r.x) + Math.abs(r.y) + Math.abs(r.spread) + 10, D = W + 2 * M;
+          g.save();
+          g.shadowColor = _fxRgba(r); g.shadowBlur = r.blur * k; g.shadowOffsetX = (r.x + D) * k; g.shadowOffsetY = r.y * k;
+          g.fillStyle = '#000';
+          g.beginPath();
+          g.rect(-D - M, -M, W + 2 * M, H + 2 * M);
+          const s = r.spread;
+          if (W - 2 * s > 0 && H - 2 * s > 0) g.rect(-D + s, s, W - 2 * s, H - 2 * s);
+          g.fill('evenodd');
+          g.restore();
+        }
+        el.appendChild(cv);
+      }
+      n++;
+    }
+    /* ⒝ */
+    const svg = el.classList.contains('shape-block') ? el.querySelector(':scope > svg.shape-svg') : null;
+    if (svg && svg.style.overflow === 'visible' && svg.querySelector(':scope > filter[id^="fxsh-"]')) {
+      const P = Math.ceil(vis.filter(r => r.type === 'drop').reduce((m, r) => Math.max(m, Math.max(Math.abs(r.x), Math.abs(r.y)) + 1.5 * r.blur + Math.abs(r.spread)), 0)) + 1;
+      const W = el.offsetWidth, H = el.offsetHeight;
+      const vb = (svg.getAttribute('viewBox') || '0 0 100 100').split(/[\s,]+/).map(Number);
+      if (W > 0 && H > 0 && vb[2] > 0 && vb[3] > 0) {
+        const sx = vb[2] / W, sy = vb[3] / H;
+        svg.setAttribute('viewBox', `${vb[0] - P * sx} ${vb[1] - P * sy} ${vb[2] + 2 * P * sx} ${vb[3] + 2 * P * sy}`);
+        Object.assign(svg.style, { width: `${W + 2 * P}px`, height: `${H + 2 * P}px`, left: `${-P}px`, top: `${-P}px` });
+        n++;
+      }
+    }
+  }
+  return n;
+}

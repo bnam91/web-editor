@@ -976,7 +976,7 @@ function renderCanvas(block) {
   const layers   = JSON.parse(block.dataset.layers || '[]');
   const designW  = parseInt(block.dataset.canvasW) || 360;
   const designH  = parseInt(block.dataset.canvasH) || 400;
-  const bg       = block.dataset.bg || 'transparent';
+  const bg       = block.dataset?.fillHidden === '1' ? 'transparent' : (block.dataset.bg || 'transparent');   // F6-2 숨김(키 = props/_fill-section setFillHiddenKey · import 0 = 하네스 단독 적재) — 칠만 안 함 · 색 키 그대로
   const radius   = parseInt(block.dataset.radius) || 0;
   const _cvbR4 = readCorners(block.dataset, 'radius', radius) || [radius, radius, radius, radius];   // 모서리 따로(7-3) — 꺼짐 = 넷 다 한 값(옛 그림 그대로)
   const _cvbRad = cornersCss(readCorners(block.dataset, 'radius', radius), radius);
@@ -990,7 +990,7 @@ function renderCanvas(block) {
     const imgShape   = block.dataset.imgShape || 'rect'; // 'rect' | 'circle'
     const labelPos   = block.dataset.labelPos || 'bottom'; // 'top' | 'bottom' | 'both'
     const textHide   = block.dataset.textHide === 'true';
-    const textBg     = block.dataset.textBg    || '#f5f5f5';
+    const textBg     = block.dataset?.fillHidden === '1' ? 'transparent' : (block.dataset.textBg    || '#f5f5f5');   // F6-2b 숨김(키 = props/_fill-section setFillHiddenKey · import 0) — 칠만 안 함 · 색 키 그대로 · 글자 자동 색(_textBg 휘도)은 숨김과 무관하게 원래 색으로 잼
     const titleSize  = parseInt(block.dataset.titleSize) || 20;
     const descSize   = parseInt(block.dataset.descSize)  || 14;
     const textAlign  = block.dataset.textAlign || 'left';
@@ -1019,7 +1019,17 @@ function renderCanvas(block) {
     // 에셋과 달리 카드는 renderCanvas가 매 렌더 width를 덮으므로 여기서 통합 처리.
     const _fb    = block.dataset.fullBleed === 'true';
     const _secPX = _fb ? _effSectionPadX(block) : 0;
-    if (_fb && _secPX > 0) {
+    /* 0.9.13 234(지디·탑 판정 261126) — 떠 있으면(IAL) 폭 = 띄울 때 굳힌 px · 띄울 때 넣은 여백 0 유지 · 풀블리드 음수 여백 안 씀(comparison-block.js 굳힌 폭 꼴).
+       안 그러면 다른 블럭 IAL 한 걸음 ⌘Z 의 재렌더가 이 카드의 margin 0px 를 '' 로 걷고 폭을 다시 짓는다(I8 canvas 빨강). */
+    const _float = block.dataset.overlayBlock === 'true';
+    if (_float) {
+      if (block.dataset.overlayFrozenWidth) block.style.width = block.dataset.overlayFrozenWidth;
+      else if (gridCols === 1) block.style.width = designW + 'px';
+      block.style.maxWidth = '';
+      block.style.minWidth = gridCols === 1 ? '' : '0';
+      const _m = block.dataset.overlayIntroducedMargin === 'true' ? '0px' : '';
+      block.style.marginLeft = _m; block.style.marginRight = _m;
+    } else if (_fb && _secPX > 0) {
       block.style.width      = `calc(100% + ${_secPX * 2}px)`;
       block.style.maxWidth   = '';
       block.style.minWidth   = '0';

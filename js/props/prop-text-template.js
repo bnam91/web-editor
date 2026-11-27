@@ -1,13 +1,16 @@
 // HTML template extracted from prop-text.js (Phase 2 refactor)
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
-import { overlayToggleBtnHTML, blockHeaderHTML, sliderRowHTML, rotRowHTML, floatAlignRowHTML, flowAlignDisabledHTML, POS_FLOW_WHY, checkHTML } from './_helpers.js';
+import { fillHiddenOf } from './_fill-section.js';
+import { blockHeaderHTML, sliderRowHTML, floatAlignRowHTML, flowAlignDisabledHTML, POS_FLOW_WHY, checkHTML } from './_helpers.js';
 import { sec, buildPanelHTML } from './_panel-frame.js';
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { strokeSectionHTML, strokeHeadToolsHTML, STROKE_POP_WHY } from './_stroke-section.js';
 import { sectionOrderFor, sectionRank } from './_section-spec.js';
 /* T7 — 글머리 명부·판정은 ★한 자리(text-type-class.js). 패널과 배선이 ★같은 하나를 본다. */
 import { BULLET_LIST_STYLES, bulletListStyleOf } from './text-type-class.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
-import { layoutSizeRowHTML, layoutGapSlotHTML } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
+import { layoutSizeRowHTML, layoutGapSlotHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
+import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
 
 export function buildTextPanelSpec(state) {
   const {
@@ -112,7 +115,7 @@ export function buildTextPanelSpec(state) {
       mix: _mix,
     });
   /* ★「최근 그라데이션」 줄도 ★텍스트 패널만 — 글자 그라데이션 배선이 wireTextEditSection 에만 있다. */
-  const _fill = buildFillSectionHtml({ p: 'txt', bare: true, colorLabel: false, colorHex: currentColor, alpha: currentColorAlpha, mix: _mix, showGradRecent: true });
+  const _fill = buildFillSectionHtml({ p: 'txt', bare: true, colorLabel: false, colorHex: currentColor, alpha: currentColorAlpha, mix: _mix, showGradRecent: true, eye: fillHiddenOf(tb) });   // 217 — 눈 = 글자 칠 숨김(css .text-block[data-fill-hidden])
 
   /* Effects — 한 절 key. 보통 텍스트 = fx 명부(window.fxSectionParts → {headTools, body, id}) · 말풍선·태그·아이콘텍스트 = 그림자 조절칸. */
   /* 1120b B3(현빈 261120 「버블 Effects 도 [+]」) — 켜기 토글 → 머리 «＋»(켜면 «−») · Stroke 머리와 같은 단추꼴 label · 같은 체크박스(#txt-shadow-on · change 배선 그대로) */
@@ -125,7 +128,7 @@ export function buildTextPanelSpec(state) {
   const _fx = _plainText ? window.fxSectionParts(tb, 'txt', { plus: true }) : null;   /* 재설계 1차 ⑨ — 머리 «＋»(누르면 종류 목록) */
   const _effects = _fx
     ? sec('effects', _fx.body, { id: _fx.id, headTools: _fx.headTools })
-    : sec('effects', `\n${textShadowControlsHtml(_sh)}`, { id: 'txt-shadow-section', headTools: _shadowOn });
+    : sec('effects', effectRowHTML({ id: 'txt-fx-shadow', label: 'Shadow', body: `\n${textShadowControlsHtml(_sh)}` }), { id: 'txt-shadow-section', headTools: _shadowOn });   // 표준 Effects 줄(0.9.14 224)
 
   const _alignBtns = `
       <span class="prop-field-label">Alignment</span>
@@ -271,7 +274,7 @@ export function buildTextPanelSpec(state) {
         <div data-own="special:Bubble">${layoutSizeRowHTML({ prefix: 'bubble', chain: { on: false, blocked: '말풍선 높이는 «최소» 높이라 비율을 묶을 수 없어요' },
           w: { id: 'bubble-w-number', min: 60, max: 860, value: bubbleW || '', auto: !bubbleSizeFixed },
           h: { id: 'bubble-h-number', min: 40, max: 2000, value: bubbleH || '', auto: !bubbleSizeFixed },
-          mode: { w: { id: 'bubble-size-mode', value: bubbleSizeFixed ? 'fixed' : 'auto', options: [['fixed', '고정'], ['auto', '자동']] } } })}</div>   <!-- data-own: 모드 칸 id 의 «size» 낱말이 Size 절로 오판되지 않게(배경색 줄과 같은 까닭 · 말풍선 크기는 Bubble 절) -->
+          mode: { w: { id: 'bubble-size-mode', value: bubbleSizeFixed ? 'fixed' : 'auto', options: [['fixed', ...LAY_SIZING.fixed], ['auto', ...LAY_SIZING.hug]] } } })}</div>   <!-- data-own: 모드 칸 id 의 «size» 낱말이 Size 절로 오판되지 않게(배경색 줄과 같은 까닭 · 말풍선 크기는 Bubble 절) -->
         <div class="prop-row" title="발신자 이름 표시 — 이름은 캔버스에서 더블클릭해 고친다">
         ${checkHTML({ id: 'bubble-show-sender', label: '발신자 이름', checked: showSender })}
       </div>
@@ -338,9 +341,8 @@ export function buildTextPanelSpec(state) {
             <input type="number" id="txt-y-number" value="${isOverlayBlock ? currentY : ''}" aria-label="Y position"${isOverlayBlock ? '' : ` disabled aria-disabled="true" title="${POS_FLOW_WHY}"`}>
           </div>
         </div>
-      </div>
-      <span class="prop-field-label">Rotation</span>${/* Q17 · Q20(시안 v10) — 각도 칸(숫자 + °) + 90° · 좌우 · 상하 반전 한 줄. 반전 키 = 회전 host(텍스트 프레임 또는 글 블럭) dataset.flipH/V */
-      rotRowHTML({ p: 'txt', numberId: 'txt-rot-number', value: currentRotation, flipH: _rotHost?.dataset?.flipH === '1', flipV: _rotHost?.dataset?.flipV === '1' })}`, { headTools: isOverlayTb ? '' : overlayToggleBtnHTML({ id: 'txt-overlay-toggle', active: isOverlayBlock }) }),
+      </div>${/* Q17 · Q20(시안 v10) — 각도 칸 + 90° · 좌우 · 상하 반전 한 줄(반전 키 = 회전 host dataset.flipH/V) · 표준 Position = 부품 rot(+ 슬라이드 모드 슬라이더) · 정렬·X/Y 는 위 옛 줄 그대로(텍스트는 currentX 를 넘겨받아 posEl 이 없다) */
+      positionSectionHTML({ prefix: 'txt', posEl: null, xy: false, rot: { p: 'txt', numberId: 'txt-rot-number', value: currentRotation, flipH: _rotHost?.dataset?.flipH === '1', flipV: _rotHost?.dataset?.flipV === '1' } })}`, { headTools: isOverlayTb ? positionHeadToolsHTML({ prefix: 'txt', rotCan: false }) : positionHeadToolsHTML({ prefix: 'txt', ialId: 'txt-overlay-toggle', ialOn: isOverlayBlock }) }),   // overlay-tb = IAL·회전 배선 없음(옛 그대로) → 슬라이드 disabled
       sec('size', _sizeHtml),
       sec('layout', _alignBtns + _itbLayout),
       sec('padding', _paddingHtml),

@@ -251,7 +251,7 @@ test('C7 크기 — 크기 칸이 폭·높이와 폰트를 같은 비율로 바�
   const read = () => page.evaluate(() => { const b = document.querySelector('#secA .sticker-block[data-count]');
     return { sizeW: b.dataset.sizeW, sizeH: b.dataset.sizeH, size: b.dataset.size, fs: b.dataset.fontSize, w: b.offsetWidth, h: b.offsetHeight,
       drawnFs: getComputedStyle(b).fontSize, sizeRow: ((e) => (e ? getComputedStyle(e).display : 'absent'))(document.getElementById('stk-size-row')),
-      num: document.getElementById('stk-count-size-num').value, slider: document.getElementById('stk-count-size').value }; });
+      num: document.getElementById('stk-count-size-num').value };   /* std128 W5 — 슬라이더 stk-count-size 걷음(표준 Layout 한 칸) */ });
   const r0 = await read();
   expect([r0.sizeW, r0.sizeH, r0.fs, r0.w], '★전제: 기본 크기 56 · 폰트 26').toEqual(['56', '56', '26', 56]);
   /* U6 · 계획 §2-3(안 쓰는 절·행은 DOM 에 없다): 옛 = display:none 으로 그림 → 새 = 안 그림(prop-sticker.js `if (!isCount) put('size'`).
@@ -260,7 +260,7 @@ test('C7 크기 — 크기 칸이 폭·높이와 폰트를 같은 비율로 바�
   await typeNumber(page, '#stk-count-size-num', 112);
   await expect.poll(async () => (await read()).sizeW).toBe('112');
   const r1 = await read();
-  expect([r1.sizeW, r1.sizeH, r1.size, r1.fs, r1.w, r1.h, r1.drawnFs, r1.slider]).toEqual(['112', '112', '112', '52', 112, 112, '52px', '112']);
+  expect([r1.sizeW, r1.sizeH, r1.size, r1.fs, r1.w, r1.h, r1.drawnFs, r1.num]).toEqual(['112', '112', '112', '52', 112, 112, '52px', '112']);   // std128 W5 — 슬라이더 값 대신 숫자 칸
   // 다음 찍기는 크기·폰트를 물려받는다
   await page.evaluate(() => document.activeElement?.blur?.());
   await stamp(page, SEC_A, 0.2, 0.5);
@@ -435,7 +435,7 @@ const STEPS = 28;                                 // 키 단계 수: 56 → 84 (
 
 const readSizeFs = (page) => page.evaluate(() => { const b = document.querySelector('#secA .sticker-block[data-count]');
   return { size: parseInt(b.dataset.sizeW, 10), sizeH: parseInt(b.dataset.sizeH, 10), fs: parseInt(b.dataset.fontSize, 10), w: b.offsetWidth,
-    drawnFs: getComputedStyle(b).fontSize, num: document.getElementById('stk-count-size-num')?.value, fsNum: document.getElementById('stk-fs-num')?.value }; });
+    drawnFs: getComputedStyle(b).fontSize, num: document.getElementById('stk-count-size-num')?.value, fsNum: document.getElementById('stk-typo-size-number')?.value }; });   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
 
 /* 스티커 하나를 찍고 도구를 끈 채(선택은 남는다) 패널이 떠 있는 상태로 만든다. */
 async function oneSelected(page) {
@@ -471,25 +471,25 @@ test('C14 크기 키 단계(숫자칸) — ArrowUp 으로 한 칸씩 올려도 �
   const down = await readSizeFs(page);
   expect(Math.abs(down.fs - wantFs(30)), `크기 30 에 폰트 ${down.fs}(기대 ${wantFs(30)})`).toBeLessThanOrEqual(FS_TOL);
   // 폰트 크기 칸을 직접 고치면 그 값이 새 기준이 된다: 크기 30·폰트 20 → 크기 60 이면 폰트 40
-  await typeNumber(page, '#stk-fs-num', 20);
+  await typeNumber(page, '#stk-typo-size-number', 20);   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   await expect.poll(async () => (await readSizeFs(page)).fs, '★전제: 폰트 칸이 먹었다').toBe(20);
   await typeNumber(page, '#stk-count-size-num', 60);
   await expect.poll(async () => (await readSizeFs(page)).size).toBe(60);
   expect((await readSizeFs(page)).fs, '폰트 칸으로 고친 비율(20/30)을 따른다').toBe(40);
 });
 
-test('C15 크기 키 단계(슬라이더) — ArrowRight 로 한 칸씩 · 중간에 패널을 다시 그려도 폰트가 비례한다', async ({ page }) => {
+test('C15 크기 키 단계(숫자 칸 · std128 W5 슬라이더 걷음) — ArrowUp 으로 한 칸씩 · 중간에 패널을 다시 그려도 폰트가 비례한다', async ({ page }) => {
   await oneSelected(page);
-  await pressN(page, '#stk-count-size', 'ArrowRight', 1);
+  await pressN(page, '#stk-count-size-num', 'ArrowUp', 1);
   await expect.poll(async () => (await readSizeFs(page)).size, '1칸 뒤 크기').toBe(SIZE0 + 1);
   // 패널을 통째로 다시 그린다(다른 블럭을 골랐다 돌아온 것과 같은 길) — 소수 비율이 여기서 사라지면 끝이 38 이 된다(26/57×84)
   await page.evaluate(() => window.showStickerProperties(document.querySelector('#secA .sticker-block[data-count]')));
-  await pressN(page, '#stk-count-size', 'ArrowRight', STEPS - 1);
+  await pressN(page, '#stk-count-size-num', 'ArrowUp', STEPS - 1);
   await expect.poll(async () => (await readSizeFs(page)).size, '다 올린 뒤 크기').toBe(SIZE0 + STEPS);
   const up = await readSizeFs(page);
   expect(up.fs, `크기 ${up.size} 에 폰트 ${up.fs} — 정확히 1.5배`).toBe(wantFs(SIZE0 + STEPS));
   expect([up.num, up.drawnFs]).toEqual([String(SIZE0 + STEPS), wantFs(SIZE0 + STEPS) + 'px']);
-  await pressN(page, '#stk-count-size', 'ArrowLeft', STEPS);
+  await pressN(page, '#stk-count-size-num', 'ArrowDown', STEPS);
   await expect.poll(async () => (await readSizeFs(page)).size, '도로 내린 크기').toBe(SIZE0);
   expect((await readSizeFs(page)).fs, '올렸다 내리면 폰트도 제자리').toBe(FS0);
 });
@@ -741,7 +741,7 @@ test('C23 Esc — 패널 칸에 포커스가 있어도 한 번에 꺼진다(슬�
   const errs = await bootApp(page);
   await setup(page);
   /* ⛔여기서는 blur() 로 피해 가지 않는다(C9 는 다른 길) — 칸에 포커스가 있는 «채» Esc 를 누른다. */
-  const FIELDS = ['stk-count-size', 'stk-count-start', 'stk-bg-hex'];
+  const FIELDS = ['stk-count-size-num', 'stk-count-start', 'stk-bg-hex'];   // std128 W5 — 크기 슬라이더 걷음 → 숫자 칸
   for (const id of FIELDS) {
     await page.evaluate(() => { document.querySelectorAll('#secA .sticker-block').forEach((b) => b.remove()); });
     await toolOn(page);
@@ -819,8 +819,8 @@ test('C25 Esc 뒤 — 방금 찍은 것은 골라진 채, 두 번째 Esc 가 선
   await setup(page);
   await toolOn(page);
   await stamp(page, SEC_A, 0.3, 0.5);
-  await page.click('#stk-count-size');
-  expect(await page.evaluate(() => document.activeElement?.id), '★전제: 슬라이더에 포커스').toBe('stk-count-size');
+  await page.click('#stk-count-size-num');   // std128 W5 — 슬라이더 걷음 → 숫자 칸
+  expect(await page.evaluate(() => document.activeElement?.id), '★전제: 크기 칸에 포커스').toBe('stk-count-size-num');
   const sel = () => page.evaluate(() => document.querySelectorAll('#secA .sticker-block.selected').length);
   expect(await sel(), '★전제: 방금 찍은 것이 골라져 있다').toBe(1);
   await page.keyboard.press('Escape');
@@ -929,20 +929,20 @@ test('C28 일괄(켬 · 기본) — 모양 · 크기 · 폰트 크기 · 굵기 
   a = await groupLook(page, 'secA');
   expect([pluck(a, 'w'), pluck(a, 'fontSize'), pluck(a, 'drawnFs')], '크기: 그려진 폭 · 폰트(비례 26→39) 도 셋 다').toEqual([[84, 84, 84], ['39', '39', '39'], ['39px', '39px', '39px']]);
 
-  await typeNumber(page, '#stk-fs-num', 30);
+  await typeNumber(page, '#stk-typo-size-number', 30);   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   await expect.poll(async () => pluck(await groupLook(page, 'secA'), 'fontSize'), '폰트 크기: 셋 다 30').toEqual(['30', '30', '30']);
   expect(pluck(await groupLook(page, 'secA'), 'drawnFs'), '폰트 크기: 그려진 값').toEqual(['30px', '30px', '30px']);
 
-  await page.selectOption('#stk-fw', '900');
+  await page.selectOption('#stk-typo-font-weight', '900');   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   a = await groupLook(page, 'secA');
   expect([pluck(a, 'fontWeight'), pluck(a, 'drawnFw')], '굵기: 셋 다 900').toEqual([['900', '900', '900'], ['900', '900', '900']]);
 
   /* 스타일(이탤릭 · 밑줄) — 2차(이벨류에이터 D9): 이 줄이 없으면 prop-sticker.js 의 스타일 일괄 한 줄을 지워도 전부 초록이었다 */
   expect([pluck(a, 'drawnStyle'), pluck(a, 'drawnDeco')], '★전제: 처음엔 셋 다 바로 선 글자 · 장식 없음').toEqual([['normal', 'normal', 'normal'], ['none', 'none', 'none']]);
-  await page.click('#stk-b-style-group [data-style="italic"]');
+  await page.click('#stk-typo-italic-btn');   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   a = await groupLook(page, 'secA');
   expect([pluck(a, 'fontStyle'), pluck(a, 'drawnStyle')], '이탤릭: 셋 다').toEqual([['italic', 'italic', 'italic'], ['italic', 'italic', 'italic']]);
-  await page.click('#stk-b-style-group [data-style="underline"]');
+  await page.click('#stk-typo-underline-btn');   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   a = await groupLook(page, 'secA');
   expect([pluck(a, 'deco'), pluck(a, 'drawnDeco')], '밑줄: 셋 다').toEqual([['underline', 'underline', 'underline'], ['underline', 'underline', 'underline']]);
   expect(pluck(a, 'drawnStyle'), '밑줄을 켜도 이탤릭은 그대로').toEqual(['italic', 'italic', 'italic']);

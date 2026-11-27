@@ -29,7 +29,7 @@ const PAIRS = [
   { key: 'bubbleMaxW',     label: '말풍선 최대폭',  range: null, gone: 'chb-bubble-maxw-range',    num: 'chb-bubble-maxw-val' },
   { key: 'tailScale',      label: '꼬리 크기',      range: null, gone: 'chb-tail-range',           num: 'chb-tail-val' },
   { key: 'profileSize',    label: '프로필 크기',    range: null, gone: 'chb-profile-size-range',   num: 'chb-profile-size-num' },
-  { key: 'profileOffsetY', label: '프로필 Y',       range: 'chb-profile-y-range',      num: 'chb-profile-y-num' },
+  { key: 'profileOffsetY', label: '프로필 Y',       range: null, gone: 'chb-profile-y-range',      num: 'chb-profile-y-num' },   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 프로필 Y 슬라이더 걷음 · Layout «프로필 위치» 슬롯
   { key: 'profileGap',     label: '프로필 간격',    range: null, gone: 'chb-profile-gap-range',    num: 'chb-profile-gap-num' },
 ];
 

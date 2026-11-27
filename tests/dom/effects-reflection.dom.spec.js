@@ -312,7 +312,7 @@ test('R7 ★E57 지우기 꼴 + 선택 목록 — ✕ = 효과만 · 블럭 Dele
   for (const [k, v] of Object.entries(rows)) console.log(`[R7] ${k.padEnd(10)} ${JSON.stringify(v)}`);
 });
 
-test('R8 ★E64 — 도형 회전 여백과 «합» · 말풍선·그리드 패널엔 Effects 절이 없다', async ({ page }) => {
+test('R8 ★E64 — 도형 회전 여백과 «합» · 말풍선 Effects 절 없음 · 그리드 Effects 절에 반사 없음', async ({ page }) => {
   await setup(page);
   // 회전 여백(frame-geometry.js applyFrameRotationMargin) + 반사 여백 = 합 · 회전만 걷으면 반사 여백이 남는다
   await fx(page, 'eSh', { state: 'on', gap: 0, len: 50 });
@@ -332,10 +332,13 @@ test('R8 ★E64 — 도형 회전 여백과 «합» · 말풍선·그리드 패�
     const { block: bb } = window.makeTextBlock('body'); bb.classList.add('speech-bubble-block'); document.getElementById('eR4').appendChild(bb);
     try { window.showTextProperties(bb); out.bubble = !!document.getElementById('txt-fx-section'); } catch (e) { out.bubble = 'err:' + e.message; }
     const { block: g } = window.makeGridBlock({}); document.getElementById('eR4').appendChild(g); window.renderGridBlock(g);
-    try { window.showGridProperties(g); out.grid = !!document.querySelector('[id$="-fx-section"]'); } catch (e) { out.grid = 'err:' + e.message; }
+    try { window.showGridProperties(g); const fs = document.querySelector('#panel-right [id$="-fx-section"]');
+      out.grid = { sec: !!fs, reflect: [...document.querySelectorAll('#panel-right select[id$="-fx-add"] option')].some((o) => o.value === 'reflect'), addOff: !!document.getElementById('grd-fx-add')?.disabled }; } catch (e) { out.grid = 'err:' + e.message; }
     return out;
   });
-  expect(none.grid, '그리드 패널엔 Effects 없음').toBe(false);
+  /* ★기대 바뀜(224 · 미카사 18판 A · 지디 판정 «그래프·그리드 Effects 절 있어야» · 탑 261127) — E64 뜻 = «반사는 그리드 대상 밖»(effects-reflect.js supports) 은 그대로.
+     옛 자 «그리드 패널엔 Effects 절이 없다» → 절은 서고(붙일 효과 없음 = «효과 추가…» 비활성) 반사 선택지는 없다 */
+  expect(none.grid, '그리드 Effects 절 있음 · 반사 선택지 없음 · 효과 추가 비활성').toEqual({ sec: true, reflect: false, addOff: true });
   console.log(`[R8] 말풍선 패널 Effects 절 = ${none.bubble} (기대 false — 말풍선 판정은 prop-text.js isSpeechBubble)`);
 });
 
@@ -356,7 +359,7 @@ test('R10 ★U8 조건⑵ — 눈 끔(\'off\')을 읽는 쪽 전부 «효과 없
     const figma = await page.evaluate(() => { window.flushCurrentPage?.(); const j = window.buildFigmaExportJSON(null); let hit = null; JSON.stringify(j, (k, v) => { if (v && v.id === 'eA') hit = v; return v; }); return JSON.stringify(hit); });
     const mcp = await page.evaluate(() => JSON.stringify(window.getCanvasState?.('eS') ?? window.getCanvasState?.()));
     const html = await page.evaluate(async () => { let out = null; const oc = URL.createObjectURL; URL.createObjectURL = (b) => { out = b; return 'blob:none'; };
-      const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {}; try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; } return out ? await out.text() : ''; });
+      const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {}; try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; } return out ? await out.text() : ''; });
     const p2 = await page.context().newPage(); await p2.setContent(html);
     const h = await p2.evaluate(() => { const a = document.getElementById('eA'); return a ? { reflect: getComputedStyle(a).webkitBoxReflect, mb: getComputedStyle(a).marginBottom } : null; }); await p2.close();
     const png = await page.evaluate(async () => { const ex = await import('/js/io/export-image.js'); const clone = await ex.prepareCloneForCapture(document.getElementById('eS'), 860, true); ex.renderComponentsInClone(clone);

@@ -4,6 +4,7 @@ import { rgbToHex } from './prop-text-utils.js';
 import { parseAlphaFromColor, colorFieldHTML } from './color-picker.js';   /* ★형광펜 색 칸 — 스티커 형광펜이 쓰는 그 부품 그대로(새로 만들지 않는다) */
 import { panelRenderedPx, labelShapeFromRendered, panelRenderedWeight } from './_panel-rendered.js';
 import { buildTextPanelSpec } from './prop-text-template.js';
+import { wireFillSection, setFillHiddenKey } from './_fill-section.js';
 import { renderPanel } from './_panel-frame.js';
 import { detectMix, mixKeyOf, paintMixFields } from './prop-text-mix-detect.js';
 import { wireBubbleSection }   from './prop-text-wireup-bubble.js';
@@ -352,6 +353,7 @@ export function showTextProperties(tb) {
   wireLabelSection({ ctx });
   wireAlignSection({ tb, ctx, propPanel, isIconText });
   wireTextEditSection({ tb, ctx, currentColorAlpha });   // tb: 0920b textgrad-bar — 캔버스 그라데이션 바 대상 블럭
+  wireFillSection({ prefix: 'txt-fill', adapter: { hide: (on) => { setFillHiddenKey(tb, on); window.scheduleAutoSave?.(); }, commit: () => window.pushHistory?.() } });   // 217 — 눈만(− 막힘 · ＋ 없음) · 그리기 = css 규칙 한 벌
   wireSpacingSection({ ctx, isLiner }); // M6b: 라이너는 자간 바인딩 스킵(우리 슬라이더 단일소스)
   wireShadowSection({ ctx, initial: shadow });
   wireStrokeSection({ ctx, initial: stroke });   // ★1012t1E1 — 절이 없으면(라벨·말풍선·아이콘텍스트·liner) 아무것도 안 한다

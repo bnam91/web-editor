@@ -67,18 +67,12 @@ function showRowProperties(rowEl) {
       ${appearanceSectionHTML({ prefix: 'row-child', radius: { numberId: 'row-child-r-number', value: childRadiusVal, max: 40, mixed: childRadiusVal === '', corners: readCornersMany(childBlocks, 'radius') } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->` : '';   /* 자식 카드 값이 서로 다르면 Mixed(옛 빈 칸과 같은 뜻) */
 
 
-  /* 컬럼 비율 HTML */
-  let colRatioHTML = '';
+  /* 컬럼 비율 — 값만 꼴마다(flex = 칸 flex · grid = gridTemplateColumns) · 줄은 한 벌(std128-w6) · 라벨 Ratio(검사 2) */
+  let ratioVal = null;
   if (layout === 'flex') {
-    const ratioVal = cols.map(c => parseInt(c.dataset.flex) || 1).join(':');
-    colRatioHTML = `
-      <div class="prop-row">
-        <span class="prop-label">비율</span>
-        <input type="text" class="prop-layout-input" id="row-col-ratio" value="${ratioVal}" placeholder="1:1">
-      </div>`;
+    ratioVal = cols.map(c => parseInt(c.dataset.flex) || 1).join(':');
   } else if (layout === 'grid') {
     const gtc = rowEl.style.gridTemplateColumns || '';
-    let ratioVal;
     if (gtc.startsWith('repeat(')) {
       const count = parseInt(gtc.match(/repeat\((\d+)/)?.[1]) || cols.length;
       ratioVal = Array(count).fill('1').join(':');
@@ -87,12 +81,12 @@ function showRowProperties(rowEl) {
     } else {
       ratioVal = Array(cols.length).fill('1').join(':');
     }
-    colRatioHTML = `
+  }
+  const colRatioHTML = ratioVal == null ? '' : `
       <div class="prop-row">
-        <span class="prop-label">비율</span>
+        <span class="prop-label">Ratio</span>
         <input type="text" class="prop-layout-input" id="row-col-ratio" value="${ratioVal}" placeholder="1:1">
       </div>`;
-  }
 
   renderPanel(rowEl, {
     header: blockHeaderHTML({

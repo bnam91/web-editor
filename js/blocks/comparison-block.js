@@ -76,14 +76,61 @@ function _cmpAdj(v) {
   }
   return any ? out : '';
 }
+/* ══ B안 B1(현빈 261125 17:36 · PLAN-cmp-B-261125.md v2) — 칸 서식 키 11 정규화 ══════════════════════════════
+   이름 = 앱 dataset 기존 낱말(textAlign·textColor·fontFamily·fontWeight·fontSize·lineHeight · 표 cellVAlign) · 표준 _typo-section 항목과 1:1.
+   ★기본값은 «키 없음»(가운데 정렬·가운데 세로·normal) ⇒ 키 없는 칸 = 지금 산출 바이트 그대로. 칸 키 > 칼럼 키(구글 시트: 칸 서식 > 열 서식). */
+const _CMP_HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const _cmpHex = v => (v === '' ? '' : (typeof v === 'string' && _CMP_HEX.test(v.trim()) ? v.trim().toLowerCase() : null));
+const _cmpEnum = (ok, dflt) => v => (v === '' || v === dflt ? '' : (ok.includes(v) ? v : null));
+function _cmpWeight(v) { if (v === '') return ''; const n = Number(v); return Number.isFinite(n) ? Math.min(900, Math.max(100, Math.round(n / 100) * 100)) : null; }
+function _cmpDeco(v) {
+  if (v === '' || v === 'none') return '';
+  const parts = String(v).trim().split(/\s+/);
+  if (!parts.every(p => p === 'underline' || p === 'line-through')) return null;
+  return ['underline', 'line-through'].filter(p => parts.includes(p)).join(' ');
+}
+function _cmpFont(v) { if (v === '') return ''; const s = String(v); return (s.length > 120 || /[;{}<>]/.test(s)) ? null : s; }   // 120 = 글꼴 스택 넉넉 · ⛔128 은 빈 그림 판정 임계와 같은 꼴이라 잠금 시험(one-empty-image-judge J3)이 사본으로 본다
+export const CMP_CELL_FMT_KEYS = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'textDecoration', 'lineHeight', 'letterSpacing', 'textAlign', 'cellVAlign', 'textColor', 'cellBg'];
+/** 칸 서식 키 → 글 칸 CSS 덧(키 없으면 '' = 옛 바이트 그대로). 글 칸은 flex(행) — 가로 = justify-content · 세로 = align-items. */
+export function cmpCellFmtCss(row) {
+  if (!row) return '';
+  let css = '';
+  if (row.fontFamily) css += `font-family:${row.fontFamily};`;
+  if (row.fontSize) css += `font-size:${row.fontSize}px;`;
+  if (row.fontWeight) css += `font-weight:${row.fontWeight};`;
+  if (row.fontStyle) css += `font-style:${row.fontStyle};`;
+  if (row.textDecoration) css += `text-decoration:${row.textDecoration};`;
+  if (row.lineHeight) css += `line-height:${row.lineHeight};`;
+  if (row.letterSpacing) css += `letter-spacing:${row.letterSpacing}px;`;
+  if (row.textAlign) css += `text-align:${row.textAlign};justify-content:${row.textAlign === 'left' ? 'flex-start' : 'flex-end'};`;
+  if (row.cellVAlign) css += `align-items:${row.cellVAlign === 'top' ? 'flex-start' : 'flex-end'};`;
+  if (row.textColor) css += `color:${row.textColor};`;
+  if (row.cellBg) css += `background-color:${row.cellBg};`;
+  return css;
+}
 export const CMP_ROW_KEEP = {
   /* ★1012t1D3 — 이미지 칸 위치/확대 (카드블럭 card.imgX/imgY/imgScale 과 ★이름·범위 그대로).
      없으면 키 없음 = 현행 렌더(가운데 · cover|contain) 바이트 그대로. */
   imgX:     _cmpNumIn(0, 100),     // background-position x (%) · 기본 50
   imgY:     _cmpNumIn(0, 100),     // background-position y (%) · 기본 50
   imgScale: _cmpNumIn(100, 400),   // 확대(%) · 기본 100 (= imgFit 그대로)
+  /* QA 261125 M⑴(지디 (나) · 새 키 하나 예외) — 그림 칸 «아래 글»을 그린다는 표식. M5 «그림 아래 글 쓰기»(띠 고치기)만 쓴다.
+     없으면 그림 칸의 row.text 는 «안 그림»일 뿐 그대로 남는다(옛 문서에서 그림 칸으로 바꾸며 남은 글이 산출물로 새지 않게). */
+  cap:      v => (v === 1 || v === true || v === '1') ? 1 : '',
   /* ★1012t1D4 — 셀 이미지 블러(Redact) 강도 0..100 정수(C1 공용 normalizeRedact 그대로 · 0 = 끔 = 키 없음). */
   redact:   v => { const n = normalizeRedact(v); return n > 0 ? n : ''; },
+  /* B안 B1 — 칸 서식 키 11(위 정규화 · 기본값 = 키 없음) */
+  fontFamily:     _cmpFont,
+  fontSize:       _cmpNumIn(8, 96),
+  fontWeight:     _cmpWeight,
+  fontStyle:      _cmpEnum(['italic'], 'normal'),
+  textDecoration: _cmpDeco,
+  lineHeight:     _cmpNumIn(0.8, 3),
+  letterSpacing:  v => { const n = _cmpNumIn(-10, 50)(v); return n === 0 ? '' : n; },   // 0 = 기본 = 키 없음
+  textAlign:      _cmpEnum(['left', 'right'], 'center'),
+  cellVAlign:     _cmpEnum(['top', 'bottom'], 'middle'),
+  textColor:      _cmpHex,
+  cellBg:         _cmpHex,
   /* ★1012t1D4 — 셀 이미지 색보정(카드 card.adj 와 ★이름·꼴 그대로 · 7키 -1..1 클램프). 객체가 아니면 무효 · 전부 0 = 키 없음. */
   adj:      _cmpAdj,
   /* ★1012t1D2 — 칸 안 «줄»(그리드 줄 데이터 · line-host LN_KINDS = 글자 역할 + 여백 · ⛔그림 줄 없음). 빈 배열 = 키 없음(= 글자 하나 칸).
@@ -95,6 +142,10 @@ export const CMP_ROW_KEEP = {
     try { return JSON.parse(JSON.stringify(v)); } catch (_) { return null; }
   },
 };
+/* QA 261125 M⑴(리뷰 ④) — «아래 글 키»를 읽는 문 한 벌: 캔버스·패널·복붙·Figma 내보내기가 같은 정규화(CMP_ROW_KEEP.cap)로 본다. */
+export const cmpCapOn = (row) => !!row && CMP_ROW_KEEP.cap(row.cap) === 1;
+/** 그림 칸 «아래 글»이 지금 보이나 — 그림 칸 · 키 · 글 셋 다. 글 칸은 거짓(글 칸 글은 늘 보인다). */
+export const cmpCapShown = (row) => !!row && row.type === 'image' && cmpCapOn(row) && String(row.text ?? '').trim() !== '';
 /* ★1012t1D2 — 칸(행 객체)에 줄을 싣는 «한 벌»: 줄이 있으면 lines + text 거울(챗 D3 — Figma JSON·AI 읽기가 text 를 읽는다) ·
    없으면 lines 를 걷고 text 를 비운다(= 줄을 다 지운 칸은 빈 글자 칸 — D5 안내가 다시 뜬다). line-host 주인(write)·문(rowLines)이 같이 쓴다. */
 export function cmpRowSetLines(row, lines) {
@@ -139,14 +190,15 @@ function normalizeRow(r) {
                imgSrc: r.imgSrc != null ? String(r.imgSrc) : '',
                imgFit: r.imgFit === 'contain' ? 'contain' : 'cover' };
       // ★D3 위치/확대 — 있으면 명부(CMP_ROW_KEEP)의 범위로 클램프, 수가 아니면 키를 걷는다(없으면 키 없음 그대로).
-      for (const k of ['imgX', 'imgY', 'imgScale', 'redact', 'adj']) {   // ★D4 redact/adj 도 같은 명부로(0·기본값 = 키 없음)
+      for (const k of ['imgX', 'imgY', 'imgScale', 'redact', 'adj', 'cap']) {   // ★D4 redact/adj 도 같은 명부로(0·기본값 = 키 없음)
         if (out[k] === undefined) continue;
         const v = (out[k] === null || out[k] === '') ? null : CMP_ROW_KEEP[k](out[k]);
         if (v === null || v === '') delete out[k]; else out[k] = v;
       }
       return out;
     }
-    return { ...r, type: 'text', text: r.text != null ? String(r.text) : '' };
+    const { cap: _c, ...rt } = r;   // 3회차 ③ — 글 칸엔 «아래 글 키»가 없다(그림→글→그림 이력 따라 보임이 갈리지 않게 · text 는 그대로)
+    return { ...rt, type: 'text', text: r.text != null ? String(r.text) : '' };
   }
   return { type: 'text', text: '' };
 }
@@ -183,6 +235,7 @@ function getComparisonFeaturedIdx(d, n) {
   if (f === 'left') return 0;
   if (f === 'right') return n - 1;
   const i = parseInt(f);
+  if (i === -1) return -1;   // M3 — 강조 칼럼을 지우면 «강조 없음»(렌더 isFeat 0 · Figma 내보내기도 -1 = 없음)
   return (isNaN(i) || i < 0 || i >= n) ? (n - 1) : i;
 }
 function setComparisonCols(block, cols) { block.dataset.cols = JSON.stringify(cols); }
@@ -200,6 +253,8 @@ export function cmpFeatScale(d) {
   if (!(v >= 1)) v = 1.2;
   return Math.min(1.5, Math.max(1.0, v));
 }
+/* M5(0914 cmp-unify) — 그림 칸 «아래 글» 띠 높이(디자인 px · 강조 배율이 걸린 행 글자 크기 기준). Figma 렌더러(sangpe_to_figma.mjs comparison 절)가 같은 식을 쓴다. */
+export const cmpImgCapH = (rFont) => Math.round(rFont * 1.5) + 12;
 export function cmpImgBgSize(row) { return _cvbBackgroundSize(row || {}); }
 export function cmpImgBgPos(row) {
   if (!row || (row.imgX == null && row.imgY == null)) return 'center';   // ⛔옛 행 바이트 불변(E7)
@@ -220,9 +275,59 @@ export function cmpSetActiveCell(block, addr) {
     ? { colIdx: addr.colIdx, rowIdx: addr.rowIdx } : null;
   _cmpPaintActiveMark(block);
 }
+/* ══ M1(0914 cmp-unify) — 고른 칸 «여럿» ══ 블럭 속성 block._cmpSel = Set("c,r") · 기준 칸 block._cmpAnchor(⇧ 사각의 한 끝).
+   런타임만(저장 안 됨) · 표식은 위 둘 그대로(그림 칸 = cmp-cell-selected · 글 칸 = ln-cell-selected — 둘 다 RUNTIME_MARKER_RE 가 벗긴다).
+   한 칸일 땐 옛 활성 칸/줄 길이 표식을 칠하고, 여럿일 때만 _cmpPaintSel 이 덧칠한다. */
+const _cmpK = (c, r) => c + ',' + r;
+export function cmpGetSelCells(block) {
+  const s = block && block._cmpSel;
+  return s ? [...s].map(k => { const [c, r] = k.split(',').map(Number); return { colIdx: c, rowIdx: r }; }) : [];
+}
+function _cmpPaintSel(block) {
+  const s = block && block._cmpSel;
+  if (!s || s.size < 2) return;
+  const cols = getComparisonCols(block.dataset);
+  for (const { colIdx: c, rowIdx: r } of cmpGetSelCells(block)) {
+    const el = block.querySelector(`.cmp-row[data-col-idx="${c}"][data-row-idx="${r}"]`);
+    el?.classList.add(cols[c]?.rows?.[r]?.type === 'image' ? 'cmp-cell-selected' : 'ln-cell-selected');
+  }
+}
+export function cmpSetSelCells(block, list, anchor, band) {
+  if (!block) return;
+  block._cmpSel = new Set((list || []).map(a => _cmpK(a.colIdx, a.rowIdx)));
+  block._cmpAnchor = anchor || (list && list[0]) || null;
+  block._cmpBand = band || null;   // M3 — 머리띠로 고른 칼럼/행({axis,i}) = ⌫ 대상
+  if (block._cmpSel.size > 1) {   // 여럿 = 옛 단일 표식(활성 칸·줄)을 걷고 덧칠만
+    cmpSetActiveCell(block, null); window.grdSetActiveLine?.(block, null); lnRemark(block);
+  }
+  _cmpPaintSel(block);
+}
+/** ⇧ = 기준 칸부터 사각 · ⌘ = 한 칸 넣고/빼기(기준 칸 옮김). 빈 모둠이 되면 활성 칸·줄도 걷는다. */
+export function cmpExtendSel(block, addr, how) {
+  if (!block || !addr) return;
+  let s = block._cmpSel || new Set();
+  const a = block._cmpAnchor;
+  if (how === 'rect' && a) {
+    s = new Set();
+    for (let c = Math.min(a.colIdx, addr.colIdx); c <= Math.max(a.colIdx, addr.colIdx); c++)
+      for (let r = Math.min(a.rowIdx, addr.rowIdx); r <= Math.max(a.rowIdx, addr.rowIdx); r++) s.add(_cmpK(c, r));
+  } else {
+    const k = _cmpK(addr.colIdx, addr.rowIdx);
+    if (s.has(k)) s.delete(k); else s.add(k);
+    block._cmpAnchor = { colIdx: addr.colIdx, rowIdx: addr.rowIdx };
+  }
+  block._cmpSel = s; block._cmpBand = null;
+  // 옛 단일 표식(활성 칸·줄)을 남은 모둠에 맞춘다 — 한 칸이면 그 칸을 옛 길로, 여럿/0 이면 걷고 덧칠
+  const one = s.size === 1 ? cmpGetSelCells(block)[0] : null;
+  const row = one ? getComparisonCols(block.dataset)[one.colIdx]?.rows?.[one.rowIdx] : null;
+  cmpSetActiveCell(block, row && row.type === 'image' ? one : null);
+  window.grdSetActiveLine?.(block, row && row.type !== 'image' ? { r: one.rowIdx, c: one.colIdx, li: null } : null);
+  lnRemark(block);   // 줄/칸 표식을 활성 줄대로 다시(여럿이면 걷힘) → 아래 덧칠
+  _cmpPaintSel(block);
+}
 /* editor.js clearSelectionMarks 가 부른다(그리드 grdClearAllActiveLines 와 같은 자리) — 표시 + 모델 둘 다. */
 export function cmpClearAllActiveCells(root) {
-  (root || document).querySelectorAll('.comparison-block').forEach(b => { b._cmpActiveCell = null; });
+  (root || document).querySelectorAll('.comparison-block').forEach(b => { b._cmpActiveCell = null; b._cmpSel = null; b._cmpAnchor = null; b._cmpBand = null; b._cmpCapOpen = null; });
   (root || document).querySelectorAll('.cmp-cell-selected').forEach(el => el.classList.remove('cmp-cell-selected'));
 }
 /* 비교 블록 (x,y) → 「어느 ★행 칸인가」 {colIdx,rowIdx} · 헤더·카드 여백·캡션이면 null.
@@ -453,6 +558,21 @@ function renderComparison(block, _lnNeed = null) {
             ? `background-image:url("${src}");background-size:${cmpImgBgSize(row)};background-position:${cmpImgBgPos(row)};background-repeat:no-repeat;`
             : '');
         if (!src) r.classList.add('cmp-img-empty');
+        /* M5 — 그림 위 + 글 아래: 글(row.text)이 있거나 «아래 글 쓰기»로 연 칸만 아래 띠를 둔다. 그림은 content-box 로 띠 위만 채운다.
+           글이 없으면 띠·clip 0 = 옛 저장본 바이트 그대로. shortcut: 블러(::after)·색보정(filter)은 칸 통째라 띠에도 걸린다 — 띠까지 빼려면 그림을 자식 층으로. */
+        const capTxt = row.text != null ? String(row.text) : '';
+        if (cmpCapShown(row) || block._cmpCapOpen === _cmpK(idx, ri)) {   // M⑴ — cap 없는 글(옛 문서 남은 글)은 안 그림
+          const capH = cmpImgCapH(rFont);
+          r.style.cssText += `position:relative;padding-bottom:${capH}px;background-origin:content-box;background-clip:content-box;`;
+          const t = document.createElement('div');
+          t.className = 'cmp-img-txt'; t.dataset.colIdx = idx; t.dataset.rowIdx = ri;
+          t.textContent = cmpCapShown(row) ? capTxt : '';   // 리뷰 ② — 숨은 옛 글은 띠에 미리 채우지 않는다(빈 채로 열림)
+          t.style.cssText = `position:absolute;left:0;right:0;bottom:0;height:${capH}px;display:flex;align-items:center;justify-content:center;text-align:center;` +
+            `font-size:${rFont}px;font-weight:${isFeat ? 600 : 400};color:${textColor};padding:0 ${12 + insetR}px 0 ${12 + insetL}px;box-sizing:border-box;` +
+            `white-space:pre-wrap;word-break:keep-all;overflow:hidden;`;
+          _editableRow(t, block, idx, ri);
+          r.appendChild(t);
+        }
         /* ★1012t1D4 — 블러·색보정. ★정본은 모델(row.redact · row.adj) — div 는 매 렌더 새로 생기므로 «매번» 칠한다.
            블러 = 이 div 의 ::after backdrop(css/editor-layout.css · data-redact + --redact-blur) · 색보정 = 이 div 의 filter:url(#…)
            ⇒ 다른 요소·다른 속성이라 서로 안 덮는다. 0/기본값이면 흔적 0(옛 저장본 바이트 그대로). 빈 슬롯엔 안 건다. */
@@ -474,7 +594,8 @@ function renderComparison(block, _lnNeed = null) {
         r.style.cssText = `height:${effRowH}px;--cmp-h:${effRowH}px;margin-top:${gap}px;display:flex;align-items:center;justify-content:center;text-align:center;` +
           `font-size:${rFont}px;font-weight:${isFeat ? 600 : 400};color:${textColor};` +
           `padding:0 ${12 + insetR}px 0 ${12 + insetL}px;box-sizing:border-box;` +
-          `white-space:pre-wrap;word-break:keep-all;`;   /* ★1017t1c2 — 캡션 헤더(:392)와 ★같은 선언. Enter 줄바꿈이 그려지게 */
+          `white-space:pre-wrap;word-break:keep-all;` +   /* ★1017t1c2 — 캡션 헤더(:392)와 ★같은 선언. Enter 줄바꿈이 그려지게 */
+          cmpCellFmtCss(row);   // B안 B1 — 칸 서식 키(뒤에 붙어 칼럼 글자색·기본 정렬을 이김 · 키 없으면 '' = 옛 바이트)
         _editableRow(r, block, idx, ri);
       }
       col.appendChild(r);
@@ -496,6 +617,7 @@ function renderComparison(block, _lnNeed = null) {
   }
   _cmpPaintActiveMark(block);   // ★D3 — 통째 재렌더가 지운 «칸 선택» 표시를 모델(block._cmpActiveCell)에서 다시 칠한다
   lnRemark(block);              // ★D2 — 통째 재렌더가 지운 «줄 선택» 표시를 되붙인다(선택된 블럭의 활성 줄만 · 줄 없으면 DOM 무변)
+  _cmpPaintSel(block);          // M1 — 고른 칸 여럿이면 덧칠(한 칸이면 위 두 줄이 이미 칠했다)
 
   const applyScale = () => {
     const aw = block.offsetWidth; if (aw <= 0) return;
@@ -642,6 +764,7 @@ function _editableRow(el, block, colIdx, rowIdx) {
     else placeCaretAtClickPoint(el, e);
   });
   el.addEventListener('blur', () => {
+    const _cmpBefore = JSON.stringify(getComparisonCols(block.dataset));   // 3회차 ④ — 값이 안 바뀌면 되돌리기·저장 안 쌓음(정규화한 값끼리 — 저장 글자는 정규화로 순서·기본값이 달라질 수 있다)
     el.setAttribute('contenteditable', 'false');
     /* ★★1020t1a-⑤ ★이 줄은 ★«여기» 여야 한다 — ★`window.pushHistory()` ★«앞»이다. ⛔뒤로 옮기지 마라.
        ★까닭(실측): `js/history.js:170` `_captureSelection` 이 ★`canvas.querySelector('.editing')` 이
@@ -656,17 +779,26 @@ function _editableRow(el, block, colIdx, rowIdx) {
     const row = cols[colIdx]?.rows?.[rowIdx];
     // 객체행이면 .text만 갱신(이미지행 imgSrc 유실 방지). getComparisonCols가 항상 객체로 정규화하므로 항상 객체.
     if (row && typeof row === 'object') {
-      if (row.type !== 'image') {
+      if (row.type !== 'image' || el.classList.contains('cmp-img-txt')) {   // M5 — 그림 칸의 아래 띠는 row.text 를 쓴다
         /* ★⒝ 빈 칸을 기본문구로 ★«되돌리지 않는다» (현빈 2026-10-08).
            ~~예전: `if (val.trim()==='') { val = CMP_PLACEHOLDER_ROW; el.textContent = val; }`~~
            ★실측 — 비우고 blur → DOM·모델 둘 다 '내용 입력'으로 돌아왔다.
            ⛔행은 ★면적을 잃지 않는다 — r 의 `height:${effRowH}px` 가 늘 박혀 있다(캡션 모드에서도).
            ★1017t1c2 — ★el.textContent 대신 ★mdlReadText(el) — Enter 줄바꿈이 \n 으로 산다(모달 한 벌). */
-        row.text = mdlReadText(el);
+        if (el.classList.contains('cmp-img-txt')) {   // M⑴ — 키를 쓰는 자리(띠 고치기)
+          const v = mdlReadText(el);
+          if (v.trim() !== '') { if (row.lines) cmpRowSetLines(row, null); row.text = v; row.cap = 1; }   // 실제로 쓴 글만 덮고 보인다
+          else if (cmpCapOn(row)) { if (row.lines) cmpRowSetLines(row, null); row.text = ''; delete row.cap; }   // 보이던 아래 글을 비움 = 사용자가 지운 것
+          // else: 빈 띠 + 키 없음 = 숨은 옛 글 그대로(리뷰 ② · 데이터 지우기 0)
+        } else row.text = mdlReadText(el);
       }
       setComparisonCols(block, cols);
     }
-    window.pushHistory?.(); window.scheduleAutoSave?.();
+    if (el.classList.contains('cmp-img-txt') && block._cmpCapOpen) { block._cmpCapOpen = null; if (mdlReadText(el) === '') { try { renderComparison(block); } catch (_) {} } }   // M5 — 비운 채 나가면 띠를 걷는다(옛 그림)
+    if (JSON.stringify(getComparisonCols(block.dataset)) !== _cmpBefore) {
+      if (el.classList.contains('cmp-img-txt') && !cmpCapShown(getComparisonCols(block.dataset)[colIdx]?.rows?.[rowIdx])) { try { renderComparison(block); } catch (_) {} }   // 3회차 — 비운 아래 글의 띠를 걷는다(데이터와 화면 같게)
+      window.pushHistory?.(); window.scheduleAutoSave?.();
+    }
     if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
   });
 }
@@ -798,6 +930,7 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
     }
     const bad = _cmpKeep(CMP_ROW_KEEP, raw, row);   // 보존 명부(행) — D3: imgX/imgY/imgScale. D2·D4 가 더한다.
     if (bad) return { ok: false, msg: `${bad} invalid` };
+    if (type === 'image' && raw.cap === undefined && text.trim() !== '') { row.cap = 1; Object.defineProperty(row, '_autoCap', { value: true }); }   // 3회차 ⑤ — 바깥(API·생성)이 «새로 쓰는» 그림+글 = 보이는 아래 글 · 옛 문서 읽기(normalizeRow)는 안 붙임 · 표식은 안 직렬화(열거 0)
     if (type === 'text' && row.lines) cmpRowSetLines(row, row.lines);   // ★D2 — text = 줄 글자 거울
     return { ok: true, row };
   };
@@ -854,6 +987,12 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
     applied.stagger = Math.round(n);
   }
 
+  /* 0.9.14 96(현빈 261125 19:20 ㉰ ②) — 지금 그림이 있는 칸에 «그림 주소 없는 그림 칸»을 쓰면 거절. 읽기(get_canvas_state)는 imgSrc 를 안 주므로
+     읽은 cols 를 그대로 되쓰는 길이 그림을 지우던 자리. 패널은 이 문(cols·columnPatch rows)을 안 쓴다(그림 지우기는 패널 몫). */
+  const _oldCols = getComparisonCols(block.dataset);
+  const _erasesImg = (ci, ri, row) => row.type === 'image' && !row.imgSrc && _oldCols[ci]?.rows?.[ri]?.type === 'image' && !!_oldCols[ci].rows[ri].imgSrc;
+  const _ERASE_MSG = 'image cell without imgSrc would erase the existing image (read tools never return imgSrc) — send the cell\'s imgSrc, or edit other fields with columnPatch without rows';
+
   // cols 전체 교체 (draft만 갱신, mutate X)
   if (partial.cols !== undefined && partial.cols !== null) {
     if (!Array.isArray(partial.cols)) {
@@ -879,6 +1018,7 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
       for (let ri = 0; ri < rows.length; ri++) {
         const sr = _sanitizeRow(rows[ri]);
         if (!sr.ok) return { ok: false, code: 'INVALID', message: `cols[${i}].rows[${ri}] ${sr.msg}` };
+        if (_erasesImg(i, ri, sr.row)) return { ok: false, code: 'INVALID', message: `cols[${i}].rows[${ri}] ${_ERASE_MSG}` };
         safeRows.push(sr.row);
       }
       const safeCol = { title, bg, text, rows: safeRows };
@@ -937,6 +1077,7 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
         for (let ri = 0; ri < p.rows.length; ri++) {
           const sr = _sanitizeRow(p.rows[ri]);
           if (!sr.ok) return { ok: false, code: 'INVALID', message: `columnPatch[${pi}].rows[${ri}] ${sr.msg}` };
+          if (_erasesImg(idx, ri, sr.row)) return { ok: false, code: 'INVALID', message: `columnPatch[${pi}].rows[${ri}] ${_ERASE_MSG}` };
           newRows.push(sr.row);
         }
         col.rows = newRows;
@@ -1023,7 +1164,20 @@ function updateComparisonBlock(blockId, partial = {}, opts = {}) {
     block.dataset[k] = v;
   }
   // cols 변경분
-  if (draftCols) block.dataset.cols = JSON.stringify(draftCols);
+  if (draftCols) {
+    /* 3회차 ⑤ 갈림 · 4회차 ❶❷ — 읽은 cols 를 통째로 되써도 «안 바뀐» 옛 그림+글 칸(키 없음 = 숨은 옛 글)은 키를 안 얻는다(되쓰기가 숨은 글을 드러내지 않게).
+       ★자리 말고 «내용»으로 맞춘다: 옛 칸 전체에서 그림·키 없음·같은 imgSrc·같은 글을 찾고, 한 번 맞춘 옛 칸은 다시 안 쓴다
+       (API 로 행을 지우거나 끼우거나 칼럼을 맞바꿔 되써도 옮겨 간 숨은 칸은 숨은 채 · 새 그림 + 같은 글 = 새로 쓴 것 → 키 그대로). */
+    const _pool = [];
+    for (const c of getComparisonCols(block.dataset)) for (const p of (c.rows || [])) if (p && p.type === 'image' && !cmpCapOn(p)) _pool.push(p);
+    const _used = new Set();
+    draftCols.forEach(c => (c.rows || []).forEach(r => {
+      if (!r || !r._autoCap) return;
+      const i = _pool.findIndex((p, k) => !_used.has(k) && String(p.imgSrc ?? '') === String(r.imgSrc ?? '') && String(p.text ?? '') === String(r.text ?? ''));
+      if (i >= 0) { _used.add(i); delete r.cap; }
+    }));
+    block.dataset.cols = JSON.stringify(draftCols);
+  }
   // featured
   if (draftFeatured !== null) block.dataset.featured = draftFeatured;
   // rowHeights
@@ -1061,11 +1215,17 @@ window.CMP_ROW_HINT        = CMP_ROW_HINT;   // D5 — 빈 칸 안내문(시각 
 window.CMP_HD_HINT         = CMP_HD_HINT;
 window.CMP_COL_KEEP        = CMP_COL_KEEP;  // D1 — 보존 명부(검사가 런타임으로 읽는다)
 window.CMP_ROW_KEEP        = CMP_ROW_KEEP;
+window.CMP_CELL_FMT_KEYS   = CMP_CELL_FMT_KEYS;
+window.cmpCellFmtCss       = cmpCellFmtCss;
 // ★D3 — 이미지 칸 편집 (block-drag.js · block-factory.js · editor.js 는 import 대신 window 로 부른다 — 순환 회피 관례)
 window.cmpCellAddrAt          = cmpCellAddrAt;
 window.cmpGetActiveCell       = cmpGetActiveCell;
 window.cmpSetActiveCell       = cmpSetActiveCell;
 window.cmpClearAllActiveCells = cmpClearAllActiveCells;
+window.cmpGetSelCells         = cmpGetSelCells;   // M1 — 고른 칸 여럿(패널·TSV·머리띠가 읽는다)
+window.cmpSetSelCells         = cmpSetSelCells;
+window.cmpExtendSel           = cmpExtendSel;
+window.cmpPaintSel            = _cmpPaintSel;   // 패널(lnAugmentCmpPanel)이 활성 줄대로 표식을 다시 걷은 뒤 덧칠
 window.cmpPickRowImage        = cmpPickRowImage;
 window.cmpImgBgSize           = cmpImgBgSize;
 window.cmpImgBgPos            = cmpImgBgPos;
@@ -1074,6 +1234,247 @@ window.cmpRowSetLines         = cmpRowSetLines;   // ★D2 — line-host 비교 
    ★읽는 자가 없으면 드래그는 ★아무것도 안 쓴다(빈 배열로 떨어지면 «다른 행의 높이»를 지운다) — 그 가드는 그쪽에 있다. */
 window.cmpRowHeights          = cmpRowHeights;
 window.cmpFeatScale           = cmpFeatScale;   // ★1017t1c4 — 드래그가 강조 칼럼 높이를 되돌려 셈할 때 쓴다
+
+/* ══ M2(0914 cmp-unify) — 고른 칸 ⌘C/⌘V TSV · 표 S2/S3(table-cell-select.js tblCopyRange · paste) 꼴 ══════════════
+ * 저장 = 칼럼 우선(cols[c].rows[r]) ↔ TSV = 엑셀 행 우선(줄 = 비교 행 · 탭 = 칼럼) · 그림 칸 = 그 아래 글(row.text) ·
+ * 줄 칸(lines)은 글 거울(row.text)을 내보내고, 붙이면 줄을 걷고 글 한 덩이가 된다 · 칼럼 8·행 20 = 지금 칸 수 밖은 잘림+알림(늘리지 않음).
+ * shortcut: 엑셀 따옴표 칸(칸 안 줄바꿈 "a\nb")은 줄로 갈라 읽는다 — 표 S3 와 같은 한계 · 실제로 오면 RFC4180 식으로. */
+function _cmpSelBlock() {
+  const b = document.querySelector('#canvas .comparison-block.selected');
+  return b && b.isConnected && cmpGetSelCells(b).length && !b.classList.contains('editing') ? b : null;
+}
+function _cmpSelRect(block) {
+  const s = cmpGetSelCells(block);
+  const cs = s.map(a => a.colIdx), rs = s.map(a => a.rowIdx);
+  return { c0: Math.min(...cs), c1: Math.max(...cs), r0: Math.min(...rs), r1: Math.max(...rs) };
+}
+/** editor.js _appCopy 가 부른다 — 고른 칸이 있을 때만 참(없으면 옛 블럭 복사). 사각 안 안 고른 칸 = 빈 글. */
+export function cmpCopyRange() {
+  const block = _cmpSelBlock(); if (!block) return false;
+  const { c0, c1, r0, r1 } = _cmpSelRect(block);
+  const on = new Set(cmpGetSelCells(block).map(a => _cmpK(a.colIdx, a.rowIdx)));
+  const cols = getComparisonCols(block.dataset), lines = [], fmt = [];
+  for (let r = r0; r <= r1; r++) {
+    const row = [], frow = [];
+    for (let c = c0; c <= c1; c++) {
+      const it = cols[c]?.rows?.[r];
+      const vis = it && it.type === 'image' && !cmpCapShown(it) ? '' : (it?.text ?? '');   // 리뷰 ③ — 복사 = 보이는 것만(숨은 옛 글 0)
+      row.push(on.has(_cmpK(c, r)) ? String(vis).replace(/[\t\r\n]+/g, ' ').trim() : '');
+      frow.push(on.has(_cmpK(c, r)) && it && it.type !== 'image' ? Object.fromEntries(CMP_CELL_FMT_KEYS.filter(k => it[k] != null).map(k => [k, it[k]])) : null);   // B2 — 칸 서식 키(시트: 앱 안 칸 복붙엔 서식이 실린다)
+    }
+    lines.push(row.join('\t')); fmt.push(frow);
+  }
+  const w = c1 - c0 + 1, h = r1 - r0 + 1, tsv = lines.join('\n');
+  const claimed = tsv.replace(/[\t\n]/g, '') ? tsv : `고디터 비교 칸 ${w}×${h}`;
+  window._cmpFmtClip = { text: claimed, fmt };   // B2 — 붙일 때 글이 «이 복사본 그대로»일 때만 키를 싣는다(바깥 TSV = 글만)
+  window.claimInternalClipboard?.(claimed);
+  window.showToast?.(`비교 칸 ${w}×${h} 복사됨`);
+  return true;
+}
+if (typeof document !== 'undefined') document.addEventListener('paste', (e) => {
+  const a = document.activeElement;
+  if (a && (a.isContentEditable || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+  const block = _cmpSelBlock(); if (!block) return;
+  if ([...(e.clipboardData?.items || [])].some(it => it.type.startsWith('image/'))) return;
+  const text = e.clipboardData?.getData('text/plain') || '';
+  const _fmtClip = window._cmpFmtClip && window._cmpFmtClip.text === text ? window._cmpFmtClip.fmt : null;   // B2 — 앱 안 칸 복사본 그대로일 때만(한 칸 복사 = 탭·줄 없어도)
+  if (!/[\t\n\r]/.test(text) && !_fmtClip) return;
+  if (window.clipboardPrefersInternal?.(e) && window._internalClipboardText !== text) return;
+  e.preventDefault();
+  window._scratchJustHandledPaste = true;
+  setTimeout(() => { window._scratchJustHandledPaste = false; }, 100);
+  const rows = text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
+  const { c0, r0 } = _cmpSelRect(block);
+  const cols = getComparisonCols(block.dataset);
+  const NC = cols.length, NR = Math.min(...cols.map(c => (c.rows || []).length));
+  window.ensureHistoryCheckpoint?.();
+  let cut = 0; const done = [];
+  rows.forEach((line, i) => line.forEach((v, j) => {
+    const c = c0 + j, r = r0 + i, row = cols[c]?.rows?.[r];
+    if (c >= NC || r >= NR || !row) { cut++; return; }
+    if (row.type === 'image') {   // 리뷰 ③ — 그림 칸 = 보이는 대로: 글 붙이면 아래 글(cap 1) · 빈 값은 숨은 옛 글·줄 안 지움(3회차 ①)
+      if (String(v).trim() !== '') { if (row.lines) cmpRowSetLines(row, null); row.text = v; row.cap = 1; }
+      else if (cmpCapOn(row)) { if (row.lines) cmpRowSetLines(row, null); row.text = ''; delete row.cap; }
+    } else { if (row.lines) cmpRowSetLines(row, null); row.text = v; }   // 줄 칸 = 글 한 덩이로
+    if (_fmtClip && row.type !== 'image') {   // B2 — 서식도 갈아 끼움(시트: 붙인 칸 서식 = 복사한 칸 서식 · 없던 키는 지움)
+      const f = _fmtClip[i]?.[j];
+      for (const k of CMP_CELL_FMT_KEYS) delete row[k];
+      if (f) for (const [k, fv] of Object.entries(f)) { const nv = CMP_ROW_KEEP[k](fv); if (nv !== null && nv !== '') row[k] = nv; }
+    }
+    done.push({ colIdx: c, rowIdx: r });
+  }));
+  setComparisonCols(block, cols);
+  renderComparison(block);
+  if (done.length) cmpSetSelCells(block, done, done[0]);
+  window.pushHistory?.('비교 붙여넣기');
+  window.scheduleAutoSave?.();
+  window.showToast?.(`비교 칸 ${done.length}칸 붙임${cut ? ` — ${cut}칸 잘림(칼럼 ${NC}·행 ${NR} 밖 · 늘리지 않음)` : ''}`);
+  if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
+});
+/* ══ B안 B2 — 고른 칸 서식(칸 패널 · 범위·머리띠 적용 · push-after) ══
+ * 기준: 적용 범위 = 구글 시트(고른 범위 «전부» · 칸 서식 > 열 서식) · 값 섞임 = FigCraft «Mixed»(패널은 표준 부품의 «Mix») ·
+ * 한 번 고침 = pushHistory 한 번 «뒤»(우리 관례 push-after = ⌘Z 한 칸). 글 서식 키는 글 칸에만(그림 칸 = 그림 절이 맡는다 · 렌더도 글 칸만 읽는다). */
+/** 고른 칸의 키마다 { value, mixed } + 글/그림 칸 수. 키 없음 = '' 로 센다(= 기본). */
+export function cmpCellFmtSummary(block) {
+  const cols = getComparisonCols(block.dataset);
+  const rows = cmpGetSelCells(block).map(a => cols[a.colIdx]?.rows?.[a.rowIdx]).filter(Boolean);
+  const text = rows.filter(r => r.type !== 'image');
+  const keys = {};
+  for (const k of CMP_CELL_FMT_KEYS) {
+    const vs = new Set(text.map(r => r[k] ?? ''));
+    keys[k] = { mixed: vs.size > 1, value: vs.size === 1 ? [...vs][0] : '' };
+  }
+  /* «Mix» = 보이는(풀린) 값이 다르면 — 키가 없어도 기본값(칼럼 글 크기·강조 칼럼 등)이 갈리면 섞임(FigCraft crates/doc/src/text.rs:1126 «every char shares one style … "Mixed" otherwise» = 풀린 꼴 기준 · 미카사 9판 «기본 18·22 다르면 흐린 18»).
+     eff = 그려진 칸의 계산값(키 있으면 그 키가 이미 그려져 있다) · 같으면 eff.value 를 패널 자리표시로. */
+  const cells = cmpGetSelCells(block).filter(a => cols[a.colIdx]?.rows?.[a.rowIdx]?.type !== 'image');
+  const els = cells.map(a => block.querySelector(`.cmp-row[data-col-idx="${a.colIdx}"][data-row-idx="${a.rowIdx}"]`)).filter(Boolean);
+  if (els.length && typeof getComputedStyle === 'function') {
+    const hex = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return ''; const [r, g, b, a = 1] = m[1].split(',').map(Number); return a === 0 ? '' : '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join(''); };
+    const READ = {
+      fontSize: (cs) => Math.round(parseFloat(cs.fontSize)),
+      fontWeight: (cs) => Number(cs.fontWeight),
+      fontFamily: (cs) => cs.fontFamily,
+      lineHeight: (cs) => (cs.lineHeight === 'normal' ? 'normal' : Math.round((parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)) * 100) / 100),
+      letterSpacing: (cs) => (cs.letterSpacing === 'normal' ? 0 : Math.round(parseFloat(cs.letterSpacing) * 10) / 10),
+      textColor: (cs) => hex(cs.color),
+      cellBg: (cs) => hex(cs.backgroundColor),
+    };
+    for (const [k, rd] of Object.entries(READ)) {
+      const ev = new Set(els.map(e => String(rd(getComputedStyle(e)))));
+      keys[k].effMixed = ev.size > 1;
+      keys[k].eff = ev.size === 1 ? [...ev][0] : '';
+      if (keys[k].effMixed) { keys[k].mixed = true; keys[k].value = ''; }
+    }
+  }
+  return { nText: text.length, nImg: rows.length - text.length, keys, rows: text };
+}
+/** 고른 글 칸 전부에 patch(키 → 값 · '' = 키 지움) 또는 patch(row) 함수. 정규화 = CMP_ROW_KEEP(무효 값은 그 칸에서 버림).
+ *  commit=false = 끄는 중(색 끌기 등) 화면만 · commit=true = pushHistory 한 번 «뒤». 돌려줌 = 바뀐 칸 수. */
+export function cmpApplyCellFmt(block, patch, { commit = true } = {}) {
+  const sel = cmpGetSelCells(block); if (!sel.length) return 0;
+  const cols = getComparisonCols(block.dataset); let n = 0;
+  for (const { colIdx: c, rowIdx: r } of sel) {
+    const row = cols[c]?.rows?.[r];
+    if (!row || row.type === 'image') continue;
+    const p = typeof patch === 'function' ? patch(row) : patch;
+    for (const [k, v] of Object.entries(p || {})) {
+      if (!CMP_CELL_FMT_KEYS.includes(k)) continue;
+      const nv = (v === '' || v == null) ? '' : CMP_ROW_KEEP[k](v);
+      if (nv === null) continue;
+      if (nv === '') delete row[k]; else row[k] = nv;
+    }
+    n++;
+  }
+  setComparisonCols(block, cols);
+  const anchor = block._cmpAnchor, band = block._cmpBand;
+  renderComparison(block);
+  cmpSetSelCells(block, sel, anchor, band);   // 다시 그린 뒤 고른 표식 되얹음(같은 칸 · 같은 머리띠)
+  if (commit) { window.pushHistory?.('비교 칸 서식'); window.scheduleAutoSave?.(); }
+  return n;
+}
+window.cmpCellFmtSummary = cmpCellFmtSummary;
+window.cmpApplyCellFmt = cmpApplyCellFmt;
+window.cmpCopyRange = cmpCopyRange;
+window.cmpCapShown = cmpCapShown;
+window.cmpCapOn = cmpCapOn;   // editor.js _appCopy 가 부른다
+
+/* ══ M5(0914 cmp-unify) — 고른 칸 그림 넣기/빼기 · 아래 글 쓰기(패널 Special «Cell») ══
+ * 넣기: 한 칸 = 파일 고르기(cmpPickRowImage 한 벌) · 여럿 = 빈 그림 칸으로(우클릭 «이미지 칸으로»와 같은 꼴 · imgSrc 보존) · 빼기 = 글 칸으로(imgSrc 보존 — 우클릭 «텍스트 칸으로»와 같다). 글은 늘 남는다. */
+export function cmpCellsSetImage(block, on) {
+  const sel = cmpGetSelCells(block); if (!sel.length) return false;
+  if (on && sel.length === 1) { cmpPickRowImage(block, sel[0].colIdx, sel[0].rowIdx); return true; }
+  const cols = getComparisonCols(block.dataset);
+  for (const { colIdx: c, rowIdx: r } of sel) {
+    const row = cols[c]?.rows?.[r]; if (!row) continue;
+    if (on) { row.type = 'image'; row.imgSrc = row.imgSrc || ''; row.imgFit = row.imgFit || 'cover'; } else { row.type = 'text'; delete row.cap; }   // 3회차 ③
+  }
+  setComparisonCols(block, cols); renderComparison(block);
+  window.pushHistory?.(); window.scheduleAutoSave?.();
+  if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
+  return true;
+}
+/** 글 없는 그림 칸에 아래 띠를 열고 바로 글 고치기로 들어간다(비운 채 나가면 띠가 걷힌다). */
+export function cmpOpenImgCaption(block, colIdx, rowIdx) {
+  block._cmpCapOpen = _cmpK(colIdx, rowIdx);
+  renderComparison(block);
+  const t = block.querySelector(`.cmp-img-txt[data-col-idx="${colIdx}"][data-row-idx="${rowIdx}"]`);
+  t?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+  return !!t;
+}
+window.cmpCellsSetImage = cmpCellsSetImage; window.cmpOpenImgCaption = cmpOpenImgCaption;
+
+/* ══ M3/M4(0914 cmp-unify) — 칼럼·행 옮기기/지우기/칼럼 더하기 «쓰기 한 벌» · 손 = js/cmp-handles.js 머리띠 · 아래 ＋ ══════════════
+ * 이력 = push-after 한 번(패널 「+ 행 추가」·cmpAddRowAt 과 같은 규약) ⇒ ⌘Z 한 걸음. 옛 주소를 쥔 고른 칸·활성 칸/줄은 비운다.
+ * 강조 없음 = featured '-1'(getComparisonFeaturedIdx 가 -1 을 돌려준다 · Figma 내보내기 parseInt → -1 = 강조 칼럼 0 · 렌더러 isFeat 거짓). */
+const CMP_COLS_MIN = 2, CMP_COLS_MAX = 8;
+function _cmpAfterEdit(block, msg) {
+  cmpSetSelCells(block, []); cmpSetActiveCell(block, null); window.grdSetActiveLine?.(block, null);
+  renderComparison(block);
+  window.pushHistory?.(); window.scheduleAutoSave?.();
+  if (block.classList.contains('selected')) window.showComparisonProperties?.(block);
+  if (msg) window.showToast?.(msg);
+}
+/** 칼럼 from 을 «삽입 자리» at(0..N) 으로 — 강조 칼럼 번호가 따라간다. */
+export function cmpMoveCol(block, from, at) {
+  const cols = getComparisonCols(block.dataset), N = cols.length;
+  if (!(from >= 0 && from < N) || at === from || at === from + 1) return false;
+  const f = getComparisonFeaturedIdx(block.dataset, N);
+  const [c] = cols.splice(from, 1); const to = at > from ? at - 1 : at; cols.splice(to, 0, c);
+  const order = [...Array(N).keys()]; order.splice(to, 0, order.splice(from, 1)[0]);
+  if (f >= 0) block.dataset.featured = String(order.indexOf(f));
+  setComparisonCols(block, cols);
+  _cmpAfterEdit(block);
+  return true;
+}
+/** 행 from 을 «삽입 자리» at 으로 — 모든 칼럼의 rows[r] 와 rowHeights 가 같이 간다. */
+export function cmpMoveRow(block, from, at) {
+  const cols = getComparisonCols(block.dataset), R = Math.min(...cols.map(c => (c.rows || []).length));
+  if (!(from >= 0 && from < R) || at === from || at === from + 1) return false;
+  const to = at > from ? at - 1 : at;
+  cols.forEach(c => { const [r] = c.rows.splice(from, 1); c.rows.splice(to, 0, r); });
+  setComparisonCols(block, cols);
+  const rh = cmpRowHeights(block.dataset);
+  if (rh.length) {
+    while (rh.length < R) rh.push(null);
+    const [h] = rh.splice(from, 1); rh.splice(to, 0, h ?? null);
+    while (rh.length && rh[rh.length - 1] == null) rh.pop();
+    block.dataset.rowHeights = JSON.stringify(rh);
+  }
+  _cmpAfterEdit(block);
+  return true;
+}
+export function cmpDelCol(block, i) {
+  const cols = getComparisonCols(block.dataset), N = cols.length;
+  if (N <= CMP_COLS_MIN) { window.showToast?.(`칼럼은 ${CMP_COLS_MIN}개 아래로 줄일 수 없어요`); return false; }
+  if (!(i >= 0 && i < N)) return false;
+  const f = getComparisonFeaturedIdx(block.dataset, N);
+  cols.splice(i, 1); setComparisonCols(block, cols);
+  block.dataset.featured = String(f === i ? -1 : (f > i ? f - 1 : f));
+  _cmpAfterEdit(block, f === i ? `칼럼 ${i + 1} 지움 — 강조 칼럼이라 강조 없음(패널 Featured 에서 다시 고르세요)` : `칼럼 ${i + 1} 지움`);
+  return true;
+}
+export function cmpDelRow(block, i) {
+  const cols = getComparisonCols(block.dataset), R = Math.min(...cols.map(c => (c.rows || []).length));
+  if (R <= 1) { window.showToast?.('마지막 행은 지울 수 없어요'); return false; }
+  if (!(i >= 0 && i < R)) return false;
+  cols.forEach(c => c.rows.splice(i, 1)); setComparisonCols(block, cols);
+  const rh = cmpRowHeights(block.dataset);
+  if (i < rh.length) { rh.splice(i, 1); while (rh.length && rh[rh.length - 1] == null) rh.pop(); block.dataset.rowHeights = JSON.stringify(rh); }
+  _cmpAfterEdit(block, `행 ${i + 1} 지움(모든 칼럼)`);
+  return true;
+}
+/** M4 오른쪽 ＋ — 끝에 빈 칼럼(행 수 같음 · 색 = 렌더 기본 · 새 색값 0). 상한 8. */
+export function cmpAddCol(block) {
+  const cols = getComparisonCols(block.dataset);
+  if (cols.length >= CMP_COLS_MAX) return false;
+  const R = Math.max(1, ...cols.map(c => (c.rows || []).length));
+  cols.push({ title: '', bg: '', text: '', rows: cmpEmptyRows(R) });
+  setComparisonCols(block, cols);
+  _cmpAfterEdit(block);
+  return true;
+}
+window.cmpAddCol = cmpAddCol;
+window.cmpMoveCol = cmpMoveCol; window.cmpMoveRow = cmpMoveRow; window.cmpDelCol = cmpDelCol; window.cmpDelRow = cmpDelRow;
 
 /* ══ t13C-10 캔버스 ＋ — 행 위(맨 앞)·아래(맨 끝)에 «전 칼럼» 한 행 ══════════════════════════════════
  * ★부품 = 그리드 ＋ 그대로(새 컴포넌트 0): 층 = gridPlusLayer()(#grd-plus-layer · #canvas 밖 ⇒ 저장·PNG·MCP 에 안 샌다 · E65) ·
@@ -1103,35 +1504,43 @@ function _cmpMakePlusBtn(block, where) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'ln-add-btn';
-  btn.dataset.grdAdd = 'row';
+  btn.dataset.grdAdd = where === 'col' ? 'col' : 'row';   // M4 — 오른쪽 ＋ = 칼럼
   btn.dataset.cmpAdd = where;
   if (block.id) btn.dataset.lnFor = block.id;
-  btn.title = where === 'top' ? '맨 위에 행 추가' : '맨 아래에 행 추가';
+  btn.title = where === 'col' ? '칼럼 추가(오른쪽 끝)' : where === 'top' ? '맨 위에 행 추가' : '맨 아래에 행 추가';
   btn.setAttribute('aria-label', btn.title);
-  if (where === 'top') btn.style.transform = 'translate(-50%, -100%)';
   // ⛔캔버스 쪽 손(마키·선택 해제·더블클릭 편집)으로 새지 않게 — 그리드 ＋(_makeGridAddBtn)와 같은 세 겹
   btn.addEventListener('mousedown', e => { e.stopPropagation(); e.preventDefault(); });
   btn.addEventListener('dblclick', e => { e.stopPropagation(); e.preventDefault(); });
-  btn.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (btn.disabled) return; cmpAddRowAt(block, where); });
+  btn.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (btn.disabled) return; where === 'col' ? cmpAddCol(block) : cmpAddRowAt(block, where); });
   return btn;
 }
 function _cmpDropPlus(block) {
   const p = _cmpPlusBtns.get(block);
-  if (p) { p.top.remove(); p.bot.remove(); }
+  if (p) { p.bot.remove(); p.col?.remove(); }
   _cmpPlusBtns.delete(block);
 }
 function _cmpPlacePlus(block) {
   const p = _cmpPlusBtns.get(block);
-  const scaler = p && p.top.parentElement && p.top.parentElement.parentElement;
+  const scaler = p && p.bot.parentElement && p.bot.parentElement.parentElement;
   if (!p || !scaler) return;
   const sr = scaler.getBoundingClientRect();
   const scale = (window.currentZoom || 40) / 100;   // ← grid-block.js _placeGridAddBtns 와 같은 식
   const br = block.getBoundingClientRect();
   const x = ((br.left + br.right) / 2 - sr.left) / scale + 'px';
   const put = (b, y) => { const t = (y - sr.top) / scale + 'px'; if (b.style.left !== x) b.style.left = x; if (b.style.top !== t) b.style.top = t; };
-  put(p.top, br.top); put(p.bot, br.bottom);
-  const full = getComparisonCols(block.dataset).some(c => (c.rows || []).length >= CMP_ROWS_MAX);
-  for (const b of [p.top, p.bot]) if (b.disabled !== full) b.disabled = full;
+  put(p.bot, br.bottom);
+  const cs = getComparisonCols(block.dataset);
+  const full = cs.some(c => (c.rows || []).length >= CMP_ROWS_MAX);
+  if (p.bot.disabled !== full) p.bot.disabled = full;
+  if (p.col) {   // M4 — 블럭 오른쪽 끝 바깥 · 세로 가운데(그리드 열 ＋ 자리와 같은 꼴) · 8 이면 흐림
+    // 그리드 오른쪽 ＋ 와 같은 자리 식(grid-block.js _placeGridAddBtns · 변에서 6px 틈 = GRID_PLUS_EDGE_CLEAR)
+    const cx = (br.right + 6 + (p.col.offsetWidth * scale) / 2 - sr.left) / scale + 'px', cy = ((br.top + br.bottom) / 2 - sr.top) / scale + 'px';
+    if (p.col.style.left !== cx) p.col.style.left = cx;
+    if (p.col.style.top !== cy) p.col.style.top = cy;
+    const cfull = cs.length >= CMP_COLS_MAX;
+    if (p.col.disabled !== cfull) p.col.disabled = cfull;
+  }
 }
 let _cmpPlusRaf = 0;
 function _cmpStartPlusRaf() {
@@ -1151,10 +1560,11 @@ function cmpSyncPlus(block) {
   const L = gridPlusLayer();
   if (!L) return;
   let p = _cmpPlusBtns.get(block);
-  if (!p || !p.top.isConnected || !p.bot.isConnected) {
+  if (!p || !p.bot.isConnected || !p.col?.isConnected) {
     _cmpDropPlus(block);
-    p = { top: _cmpMakePlusBtn(block, 'top'), bot: _cmpMakePlusBtn(block, 'bottom') };
-    L.append(p.top, p.bot);
+    /* 현빈 261125 17:36 — ＋ 자리 = 그리드 블럭 ＋ 와 똑같이(grid-block.js _placeGridAddBtns = 열 ＋ 오른쪽 · 행 ＋ 아래 둘뿐) ⇒ 위 가운데 ＋ 걷음 · «맨 위 행 추가»는 패널·API(cmpAddRowAt 'top')로 남음 */
+    p = { bot: _cmpMakePlusBtn(block, 'bottom'), col: _cmpMakePlusBtn(block, 'col') };
+    L.append(p.bot, p.col);
     _cmpPlusBtns.set(block, p);
   }
   _cmpPlacePlus(block);
@@ -1164,6 +1574,7 @@ function cmpSyncPlus(block) {
 function cmpBindPlus(block) {
   if (!block || block._cmpPlusBound || typeof MutationObserver !== 'function') return;
   block._cmpPlusBound = true;
+  window.cmpBindBands?.(block);   // M3 — 머리띠(js/cmp-handles.js) 같은 생애
   new MutationObserver(() => cmpSyncPlus(block)).observe(block, { attributes: true, attributeFilter: ['class'] });
   cmpSyncPlus(block);
 }

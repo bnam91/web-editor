@@ -122,7 +122,7 @@ test('H4 PNG·HTML·Figma 에 하프톤', async ({ page }) => {
   const out = await page.evaluate(async () => {
     let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = function (x) { blob = x; return oc.call(URL, x); }; HTMLAnchorElement.prototype.click = function () { if (!this.download) return ok.call(this); };
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
     const html = blob ? await blob.text() : '';
     const ov = document.querySelector('#abH img.asset-halftone').getAttribute('src');
     const j = await window.buildFigmaExportJSON(['sH']); let node = null; const walk = (o) => { if (!o || typeof o !== 'object' || node) return; if (o.id === 'abH') { node = o; return; } Object.values(o).forEach(walk); }; walk(j);

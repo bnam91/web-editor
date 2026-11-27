@@ -10,6 +10,14 @@
     if (_globalsBound) return;
     _globalsBound = true;
 
+    // 맨 V 출구(js/tool-modes.js 명부) — 이 파일은 tool-modes.js «앞»에 실리므로 최상위가 아니라 첫 바인딩 때 등록한다
+    window.registerToolModeExit?.('annotationSelect', () => {
+      if (document.body.classList.contains('pen-mode')) return false;
+      if (!document.querySelector('.annotation-block.selected')) return false;
+      _deselectAllAnnotations();
+      return true;
+    });
+
     // 캔버스 다른 곳 mousedown → 어노테이션 선택 해제
     document.addEventListener('mousedown', (e) => {
       if (document.body.classList.contains('pen-mode')) return;
@@ -28,8 +36,8 @@
       const sel = document.querySelector('.annotation-block.selected');
       if (!sel) return;
 
-      // ESC / v → 선택 해제 (어노테이션 "모드" 빠져나옴)
-      if (e.key === 'Escape' || e.key === 'v' || e.key === 'V') {
+      // ESC → 선택 해제 (맨 V 는 아래 'annotationSelect' 명부 출구 — V-KEY-HANDLERS-UNIFY-01)
+      if (e.key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
         // ★1013t1A3 — 라벨을 «골라» 둔 상태면 ESC 한 번은 그 고르기만 푼다(다음 ESC 에 블럭 해제)

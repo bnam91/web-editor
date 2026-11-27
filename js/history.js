@@ -255,8 +255,14 @@ function _captureSelection() {
  *   ⇒ 돌아가는 칸 selection 이 «비었을 때만» 이것을 쓴다. 그 블록이 복원된 캔버스에 없으면(⌘Z 가 그 블록을 지웠다) 아래 contains 가 안 고른다.
  *   ⛔돌아가는 칸에 고름이 있으면 그것이 이긴다(0920b — 지운 블록 ⌘Z 는 «지운 그 블록»을 고른다). */
 let _leavingSelection = null;
+/* SLIDE-SCRATCH-DND-01 곁(지디 261126 «펼친 채 ⌘Z = 접힘») — 펼침(.sld-unfold)은 편집 상태라 표본에서 걷힌다(section-serialize) ⇒ 복원이 늘 접었다.
+   ⌘Z/⌘⇧Z 를 누른 순간 펼친 슬라이드 id 를 쥐고, 복원 뒤 그 블럭이 아직 프레임 칸 슬라이드면 다시 편다(고름 복원과 같은 자리 · 이력엔 안 남음). */
+let _leavingUnfold = null;
+const _unfoldedSlideId = () => (typeof document !== 'undefined' && document.querySelector?.('#canvas .slide-block.sld-unfold')?.id) || null;
 
 function _restoreSelection(snapSel) {
+  const unf = _leavingUnfold; _leavingUnfold = null;
+  try { const b = unf && document.getElementById(unf); if (b && b.closest('#canvas')) window.unfoldSlide?.(b, true); } catch (e) { console.warn('[history] 펼침 복원 실패:', e); }
   try {
     const fallback = _leavingSelection; _leavingSelection = null;
     const own = snapSel && Array.isArray(snapSel.blockIds) ? snapSel.blockIds : null;
@@ -587,6 +593,7 @@ function undo() {
   const _liveIsTop = ensureHistoryCheckpoint('현재 상태') === 'same';   // ★159 — 아래 «캔버스 복원 건너뛰기»가 쓴다
   if (historyPos <= 0) return;
   _leavingSelection = _captureSelection();   // ★228 — 누른 순간의 고름(복원이 deselectAll 하기 전)
+  _leavingUnfold = _unfoldedSlideId();
   // ★0919 QA: 열린 색 피커는 «떨어져 나갈» 블럭 DOM 을 붙잡고 있다 — 복원 전에 닫는다.
   //   (안 닫으면 undo 뒤 탭 클릭이 떨어진 노드에 적용되고 기록만 하나 쌓여 redo 스택이 잘렸다)
   try { window.closeGoyaColorPicker?.(); } catch (_) {}
@@ -673,6 +680,7 @@ function _restampRestored() {
 function redo() {
   if (historyPos >= historyStack.length - 1) return;
   _leavingSelection = _captureSelection();   // ★228 — undo 와 대칭
+  _leavingUnfold = _unfoldedSlideId();
   try { window.closeGoyaColorPicker?.(); } catch (_) {}   // undo 와 같은 이유(0919 QA)
   const currentSnap = historyStack[historyPos];
   historyPos++;
@@ -851,6 +859,22 @@ function restampHistoryTop(seq) {
   _setSnapCanvas(top, cur, undefined, true);   // ★130㉡ 명부 — 제자리 갈아끼우기(memo 썩는 길 ②)
   return true;
 }
+
+/* ★154 t13D-03 마감 ◑(⌥끌기 복제 · 지디 261122 재채점 «⌘Z 한 번에 사본 안 빠짐») — 한 손짓이 쌓은 칸들을 «한 칸»으로 접는다.
+ *   seq = 손짓 «전» 꼭대기의 seq. 그 칸은 남기고, 그 뒤에 생긴 칸들 중 꼭대기(끝 상태)만 남긴다 ⇒ ⌘Z 한 번 = 손짓 전.
+ *   ⛔안전: 그 사이 되돌리기가 있었거나(꼭대기 아님) 그 seq 가 없거나(밀려남) 새 칸이 둘 미만이면 아무것도 안 한다(false).
+ *   shortcut: 빠지는 가운데 칸의 remoteKeys(원격 기여분 표식)는 꼭대기로 안 옮긴다 — 협업 킬스위치 꺼진 지금은 무해(지디 261125 리뷰) · 협업 켤 때 합쳐 옮기게 고칠 것. */
+function squashHistorySince(seq) {
+  if (_historyPaused || seq == null) return false;
+  if (historyPos !== historyStack.length - 1) return false;
+  const i = historyStack.findIndex(x => x && x.seq === seq);
+  if (i < 0 || historyPos - i < 2) return false;
+  historyStack = historyStack.slice(0, i + 1).concat([historyStack[historyPos]]);
+  historyPos = i + 1;
+  _updateUndoRedoBtns();
+  return true;
+}
+window.squashHistorySince = squashHistorySince;
 
 /** 그 seq 가 «아직 스택에 있는가» — 없으면 MAX_HISTORY 로 밀려난 것. */
 function historyHasSeq(seq) { return historyStack.some(x => x && x.seq === seq); }

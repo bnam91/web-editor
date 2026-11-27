@@ -75,7 +75,7 @@ test('R6 텍스트 Size — 너비 슬라이더 없음 · 너비/높이 칸 한 
   assert.ok(size, '[전제] Size 절 몸을 찾았다');
   assert.doesNotMatch(size, /txt-width-slider|type="range"/, '★너비 슬라이더가 남았다');
   /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 너비/높이 = 표준 Layout 부품 한 줄(칸 안 끌기 손잡이 #txt-width-number-scrub) · 높이 꺼짐 placeholder «자동» · 끌기 배선 = 부품 wireLayoutSection → _helpers wireNumberScrub */
-  assert.match(size, /<div class="ui-layout" data-part="layout">[\s\S]*id="txt-width-number-scrub"[\s\S]*?<input type="number" class="prop-number" id="txt-width-number"[\s\S]*<span>Height<\/span>[\s\S]*?<input type="number" class="prop-number" id="txt-height-number"[^>]*placeholder="자동"[^>]* disabled /);
+  assert.match(size, /<div class="ui-layout" data-part="layout">[\s\S]*id="txt-width-number-scrub"[\s\S]*?<input type="number" class="prop-number" id="txt-width-number"[\s\S]*<span>Height<\/span>[\s\S]*?<input type="number" class="prop-number" id="txt-height-number"[^>]*placeholder="Hug"[^>]* disabled /);   // ★기대 바뀜(표준 Layout · 탑 워커 261125 — 크기 모드 낱말 Hug)
   const wire = stripComments(readSrc(ROOT, 'js/props/prop-text-wireup-position.js'));
   assert.match(wire, /wireLayoutSection\(\{ commit: \(\) => window\.pushHistory\?\.\(\), w: \{ numberId: 'txt-width-number', min: 80, max: 860,/, '★라벨 끌기 배선이 없다(부품 + 이력)');
   const helpers = stripComments(readSrc(ROOT, 'js/props/_helpers.js'));
@@ -132,7 +132,7 @@ test('R5a 패딩 새 이름 — 블럭 줄 «상하패딩·좌우패딩·좌측�
   /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 태그 알약 여백 = 표준 Layout 한 칸(짧은 라벨 «태그 좌우» 그대로 · 옛 줄 title «태그 좌우패딩» 은 부품 손잡이 title 로 갈음되어 뺌) */
   assert.match(src['prop-text-template'], /layoutSizeRowHTML\(\{ prefix: 'txt-label-padx', one: \{ id: 'txt-label-padx-number', label: '태그 좌우'/, '★태그 알약 여백 = 짧은 라벨 «태그 좌우»(시안 v9 · Q24)');
   /* Q27 — 뜻이 다른 줄은 그대로 */
-  assert.match(stripComments(readSrc(ROOT, 'js/props/prop-section.js')), /아래 패딩/);
+  assert.match(stripComments(readSrc(ROOT, 'js/props/prop-section.js')), /label: 'Bottom'/);   // ★기대 바뀜(표준 Layout 슬롯 라벨 영어 · 탑 워커 261125 · std128-w6)
   assert.match(stripComments(readSrc(ROOT, 'js/props/prop-grid.js')), /위아래 여백/);
 });
 
@@ -238,7 +238,7 @@ test('R17 block-flip — 켜고 끄기 · 회전과 한 transform · 멱등 · �
   const b = mk(''); F.toggleFlip(b, 'flipH'); F.toggleFlip(b, 'flipH');
   assert.equal(b.style.transform, '', '★아무 것도 없으면 transform 도 없다');
   const tpl = stripComments(readSrc(ROOT, 'js/props/prop-text-template.js'));
-  assert.match(tpl, /rotRowHTML\(\{ p: 'txt', numberId: 'txt-rot-number'/);
+  assert.match(tpl, /rotRowHTML\(\{ p: 'txt', numberId: 'txt-rot-number'|rot: \{ p: 'txt', numberId: 'txt-rot-number'/);   // ★기대 바뀜(표준 Position · 탑 워커 261125) — 회전 줄 = 부품 positionSectionHTML({ rot })(안에서 rotRowHTML)
   assert.doesNotMatch(tpl, /txt-rot-slider/, '★회전 슬라이더가 남았다(Q20)');
 });
 
@@ -289,7 +289,7 @@ test('R19 writeRotation — 순서 rotate → scale 고정 · 종류별 키 · 0
   const z = mk(''); F.writeRotation(z, 0);
   assert.equal(z.style.transform, '', '★아무 것도 없으면 transform 도 없다');
   const sites = [
-    ['js/asset-rotate.js', 5], ['js/props/prop-shape.js', 1], ['js/props/prop-text-wireup-position.js', 1], ['js/block-factory.js', 1],
+    ['js/asset-rotate.js', 5], ['js/props/prop-shape.js', 1], ['js/props/prop-text-wireup-position.js', 1], ['js/block-factory.js', 2],   // + convertAssetToRect(207행 · 에셋 회전 → 사각형 shapeRotation)
     ['js/section-drag.js', 1], ['js/sticker-select.js', 1], ['js/blocks/iconify-block.js', 2], ['js/blocks/modal-block.js', 1], ['js/props/prop-vector.js', 1], ['js/frame-geometry.js', 1],
   ];
   for (const [f, n] of sites) {

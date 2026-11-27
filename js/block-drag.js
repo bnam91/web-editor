@@ -32,7 +32,7 @@ import { isBlurIntoPanel, parkEditing } from './props/_text-selection.js';
 import { sanitizeRichTextHtml, richTextHasFormatting } from './util/sanitize-rich-text.js';
 /* ★수지② — ★슬롯 키 표는 ★modal-block.js 에서 ★파생한다.
    ⛔여기에 `{title:'titleText',…}` 를 ★되적지 마라 — 그게 ★둘째 명부였다(2026-10-08 합쳤다). */
-import { MODAL_SLOT_KEYS } from './blocks/modal-block.js';
+import { MODAL_SLOT_KEYS, MODAL_RICH_TEXT_OPTS } from './blocks/modal-block.js';
 /* ★수지⑦ — ★그리드 허용목록은 ★그리드가 들고 있다(★렌더와 ★커밋이 ★같은 한 벌을 써야 한다).
    ⛔여기 ★사본을 적지 마라 — ★갈리면 「★커밋은 됐는데 ★렌더에서 사라진다」가 된다. */
 import { GRID_RICH_TEXT_OPTS } from './blocks/grid-block.js';
@@ -364,8 +364,8 @@ function _modalEndEdit(block, host) {
      ★서식이 ★없으면 ★빈 문자열 ⇒ commitModalSlot 이 ★키를 ★지운다(★옛 평문 경로 유지 = ★무회귀).
      ★안내문구 상태(isPh)면 ★Html 도 ★없다 — 흐린 안내문구가 서식을 입으면 안 된다. */
   const sanitized = (!isPh && typeof sanitizeRichTextHtml === 'function')
-    ? sanitizeRichTextHtml(host.innerHTML) : '';
-  const nextHtml = (sanitized && richTextHasFormatting(sanitized)) ? sanitized : '';
+    ? sanitizeRichTextHtml(host.innerHTML, MODAL_RICH_TEXT_OPTS) : '';   // rp119 — 형광펜 span.tb-hl · 고른 글자 크기 font-size 가 다시 편집해도 산다(렌더와 같은 opts)
+  const nextHtml = (sanitized && richTextHasFormatting(sanitized, MODAL_RICH_TEXT_OPTS)) ? sanitized : '';
   const K = MODAL_SLOT_KEYS[slot];
   const curPlain = K ? (block.dataset[K.plain] || '') : '';
   const curHtml  = K ? (block.dataset[K.html]  || '') : '';
@@ -1342,12 +1342,8 @@ function bindBlock(block) {
         // 프로퍼티 패널 실시간 업데이트
         const xNum = document.getElementById('joker-x-number');
         const yNum = document.getElementById('joker-y-number');
-        const xSl  = document.getElementById('joker-x-slider');
-        const ySl  = document.getElementById('joker-y-slider');
         if (xNum) xNum.value = newLeft;
-        if (xSl)  xSl.value  = newLeft;
         if (yNum) yNum.value = newTop;
-        if (ySl)  ySl.value  = newTop;
       }
 
       function onUp() {
@@ -2366,9 +2362,17 @@ function bindBlock(block) {
         if (r && r.type === 'image') _cmpCell = a;
       }
       /* ★1012t1D2 — 같은 2단 규칙으로 «글자 칸 / 그 칸의 줄»을 고른다(챗 메시지/줄과 같은 꼴 · line-host lnClickAddr). 이미지 칸은 위 D3 몫. */
+      const _cmpSole = block.classList.contains('selected') && _isSoleSelectedBlock(block);
       const _lnAt = _cmpCell ? null
-        : window.lnClickAddr?.(block, e.target, block.classList.contains('selected') && _isSoleSelectedBlock(block));
+        : window.lnClickAddr?.(block, e.target, _cmpSole);
       const sec = block.closest('.section-block');
+      /* M1(0914 cmp-unify) — 혼자 골라진 블럭의 칸 위 ⇧/⌘ = 칸 여럿 고르기(⇧ 사각 · ⌘ 한 칸). 칸 밖·여러 블럭이면 옛 블럭 토글 그대로. */
+      const _cmpAddr = _cmpSole ? window.cmpCellAddrAt?.(e, block) : null;
+      if ((e.metaKey || e.ctrlKey || e.shiftKey) && _cmpAddr && window.cmpExtendSel) {
+        window.cmpExtendSel(block, _cmpAddr, e.shiftKey ? 'rect' : 'toggle');
+        window.showComparisonProperties?.(block);
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(block, sec); return; }
       if (_isInsideUnselectedFrame(block)) {
         const ss = _getParentFrame(block);
@@ -2388,6 +2392,7 @@ function bindBlock(block) {
       window.highlightBlock(block, block._layerItem);
       window.setBlockAnchor?.(block);
       window.cmpSetActiveCell?.(block, _cmpCell);   // ★D3 — 패널이 이 활성 칸을 읽어 「Image」 절을 띄운다
+      window.cmpSetSelCells?.(block, _cmpAddr && (_cmpCell || _lnAt) ? [_cmpAddr] : []);   // M1 — 그냥 클릭 = 한 칸(⇧ 기준 칸)
       if (_lnAt) window.grdSetActiveLine?.(block, _lnAt);   // ★D2 — 패널이 이 활성 줄/칸을 읽어 줄바(+ 줄 추가)를 띄운다
       window.showComparisonProperties?.(block);
     });
@@ -2632,6 +2637,8 @@ function bindBlock(block) {
         block.classList.remove('editing');
       }
       const sec = block.closest('.section-block');
+      /* ★278행 — 드릴한 그리드에서 ⇧클릭 = 칸 범위 넓히기(구글 시트) · 블럭 넣고빼기로 가면 그리드가 풀려 ⌘M 이 섹션 합치기가 됐다 */
+      if (showFn === 'showGridProperties' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && window.grdExtendRangeClick?.(block, e.target)) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(block, sec); return; }
       if (_isInsideUnselectedFrame(block)) {
         e.stopPropagation();
@@ -2727,6 +2734,9 @@ function bindBlock(block) {
          텍스트 블록의 dblclick 도 같은 이유로 elementFromPoint 로 대상을 고른다(이 파일 isText 분기). */
       const atPoint = document.elementFromPoint(e.clientX, e.clientY);
       const node = (atPoint && block.contains(atPoint)) ? atPoint : e.target;
+      /* ★0.9.13 201행(현빈 ⓑ «에셋블럭 방식» · 지디 (가) 두 겹) — 인포그래픽(data-ifg-preset)은 편집 모드 «밖» 더블클릭 = 인포그래픽 편집(틀 고정 · 안 내용 배율 · js/blocks/grid-ifg-edit.js).
+         편집 모드 «안» 더블클릭은 아래 옛 갈래(아이콘 고르개 · 글줄 글자 편집) 그대로 = 한 겹 더. 글자 바로 고치기는 Enter(그대로). */
+      if (block.dataset.ifgPreset && !window.isIfgEditing?.(block) && window.enterIfgEditMode?.(block)) { e.stopPropagation(); return; }
       /* ★t5-12ⓑ — 원 줄 «위» 블럭(.grd-circle-kids 안) 더블클릭은 그 블럭의 것(제 처리기가 편집을 연다) — 그리드는 손 뗀다. */
       { const _ck = node && node.closest ? node.closest('.grd-circle-kids') : null;
         if (_ck && block.contains(_ck) && node !== _ck) return; }

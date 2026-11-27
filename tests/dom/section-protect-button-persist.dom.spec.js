@@ -86,7 +86,7 @@ async function boot(page) {
 const btnState = (page) => page.evaluate(() => {
   const b = document.querySelector('#sec1 > .section-toolbar > .st-protected-btn');
   if (!b) return { exists: false };
-  return { exists: true, on: b.classList.contains('is-on'), text: (b.textContent || '').trim(), title: b.title };
+  return { exists: true, on: b.classList.contains('is-on'), text: (b.textContent || '').trim(), shackle: b.querySelector('svg path')?.getAttribute('d') ?? null, title: b.title };  // ★기대 바뀜(123 ② 섹션 툴바 선 SVG · 탑 워커 261126)
 });
 
 test('P1 ★작업 중에 켠 보호가 화면에 «뜬다» (단추가 없으면 만든다)', async ({ page }) => {
@@ -103,7 +103,7 @@ test('P1 ★작업 중에 켠 보호가 화면에 «뜬다» (단추가 없으�
     '★보호를 켰는데 🔒 가 «안» 생겼다 — setSectionProtected 가 _refreshProtectionButton 을 부르면 ' +
     '그 함수는 `if (!btn) return;` 으로 되돌아간다. _ensureProtectionButton 을 불러라').toBe(true);
   expect(after.on, '★단추는 생겼는데 «켜진 꼴»이 아니다').toBe(true);
-  expect(after.text, '★자물쇠가 잠긴 모양이 아니다').toBe('🔒');
+  expect(after.shackle, '★자물쇠가 잠긴 모양(고리 닫힘)이 아니다').toBe('M4 5.5V4a2 2 0 0 1 4 0v1.5');  // ★기대 바뀜(123 ② 섹션 툴바 선 SVG · 탑 워커 261126)
   expect(after.title, '★사유가 이름표에 안 실렸다').toContain('검수 중');
 });
 

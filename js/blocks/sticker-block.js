@@ -34,13 +34,14 @@ window._sanitizeStickerHtml     = sanitizeRichTextHtml;
 window._stickerHtmlHasFormatting = richTextHasFormatting;
 /* ★svg 문자열 거르개 한 벌 = js/util/sanitize-svg.js (1013t2B5 · 마킹 블럭의 커스텀 아이콘).
  *   그릴 때는 여기서 직접 부르고, 고전 스크립트(js/count-sticker-tool.js)는 dataset 에 «쓸 때» 아래 알리아스로 부른다(사본이 아니라 같은 함수). */
-import { sanitizeSvgString, sanitizeIconMarkup } from '../util/sanitize-svg.js';
+import { sanitizeSvgString, sanitizeIconMarkup, svgDroppedNote } from '../util/sanitize-svg.js';
 import { burstPoints, burstRingR, BURST_DEFAULTS } from './burst-geometry.js';   // B2 톱니 스탬프(261114) — 자체 제작 도형
 import { escHtml } from '../props/_helpers.js';   // HTML 이스케이프 정본 한 벌(사본 금지 — name-axes-to-markup X9)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 window._sanitizeSvgString = sanitizeSvgString;
+window._svgDroppedNote = svgDroppedNote;   // 고전·비모듈 부르는 곳(block-factory 아이콘 → 스티커 변환 토스트)의 같은 낱말
 
 /* 마킹 블럭(data-count)의 아이콘 표기(data-count-style="icon") — .sticker-text 자리에 들어갈 마크업. (1013t2B5)
  *   크기 = 폰트 크기, 색 = 글자색(투명 모양이면 배경색) — 그 두 칸이 아이콘에도 그대로 먹는다.
@@ -266,7 +267,7 @@ function _renderStickerBlockInner(block) {
     const tShadowY       = parseFloat(block.dataset.shadowY) || 2;
     const tShadowBlur    = parseFloat(block.dataset.shadowBlur) || 4;
     const tShadowColor   = block.dataset.shadowColor   || 'rgba(0,0,0,0.4)';
-    const tBgColor       = block.dataset.bgColor       || 'transparent';
+    const tBgColor       = block.dataset?.fillHidden === '1' ? 'transparent' : (block.dataset.bgColor       || 'transparent');   // F6-2 숨김(키 = props/_fill-section setFillHiddenKey · import 0 = 하네스 단독 적재) — 칠만 안 함 · 색 키 그대로
     const tRotation      = parseFloat(block.dataset.rotation) || 0;
     const tText          = block.dataset.text ?? 'Text';
     // 폰트 스타일 (이탤릭) / 장식 (밑줄·취소선 — 공백 조합 허용)

@@ -57,7 +57,7 @@ test('L1~L8 ★＋ 가 떠 있는 동안 제품의 읽기·내보내기 길 어�
     let blob = null;
     const oC = URL.createObjectURL, oR = URL.revokeObjectURL, oClick = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = (b) => { blob = b; return 'blob:__stub__'; }; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
     const html = blob ? await blob.text() : '';
     const body = html.replace(/<style[\s\S]*?<\/style>/gi, '');   // 숨김 CSS 줄(.grd-add-btn{display:none})은 «노드»가 아니다 — 본문만 본다
     out.L3 = { got: !!html, markup: /class="[^"]*grd-add-btn/.test(body), gridText: gridOnly(body.slice(body.indexOf('<body'))).split('\u0001')[1] };

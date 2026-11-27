@@ -100,7 +100,7 @@ test('S4 겹침 0 — 절 머리끼리 안 겹치고 패널 안 · 제목 글자
     const outside = heads.filter((h) => h.left < P.left - 0.5 || h.right > P.right + 0.5).length;
     return { n: heads.length, overlap, outside, small: fs.filter((v) => v < minFs).length };
   });
-  expect(r.n, '[전제] 브릿지 절 넷(★기대 바뀜 · 표준 A4 · C1 — Appearance 새 절)').toBe(4);
+  expect(r.n, '[전제] 브릿지 절 다섯').toBe(5);   /* ★기대 바뀜(dev 표준 A4 Appearance + 234 IAL Position · dev-af merge) — 재는 것(겹침·패널 밖·글자 크기) 무변 */
   expect(r.overlap, '★절 머리 겹침').toEqual([]);
   expect(r.outside, '★패널 밖 절 머리').toBe(0);
   expect(r.small, '★--ui-fs-10 보다 작은 제목').toBe(0);

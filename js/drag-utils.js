@@ -80,7 +80,10 @@ function keepFreePos(block) {
   const { left, top, width } = block.style;
   return () => {
     block.style.position = 'absolute'; block.style.left = left; block.style.top = top;
-    if (!block.style.width) block.style.width = width;
+    /* 234 공용(미카사 Q-234 · train/0913-i f0e9b5a32): 떠 있는(IAL) 블럭은 «굳힌 폭»이 이긴다 — 렌더러가 cssText 로 흐름 폭(width:100%)을 박으면
+       다른 블럭 IAL ⌘Z(스냅숏 복원 → 다시 렌더) 때 이미 떠 있던 이너카드가 716 → 860 으로 펴졌다(comparison-block.js:363 · grid-block.js:2924 와 같은 뜻 · 렌더러마다 말고 이 한 곳). */
+    if (block.dataset.overlayBlock === 'true' && (block.dataset.overlayFrozenWidth || width)) block.style.width = block.dataset.overlayFrozenWidth || width;
+    else if (!block.style.width) block.style.width = width;
   };
 }
 
@@ -113,7 +116,7 @@ function makeLabelItem(text = 'Label', bg = '#e8e8e8', color = '#333333', radius
   item.dataset.color  = color;
   item.dataset.radius = isCircle ? '50%' : radius;
   item.dataset.shape  = shape;
-  item.style.backgroundColor = bg;
+  item.style.background = bg;   // grad 2/5 — 그라데이션도 칠한다(단색은 같은 결과)
   item.style.color            = color;
   item.style.borderRadius     = isCircle ? '50%' : radius + 'px';
 

@@ -86,7 +86,7 @@ test('A4 Asset — 「텍스트 막」 토글·조절 없음 · 옛 data-overlay
   const errs = await open(page, 'asset');
   const r = await page.evaluate(() => {
     const none = !document.getElementById('asset-overlay-toggle') && !document.getElementById('asset-overlay-controls');
-    window.__b.dataset.overlay = 'true'; window.showAssetProperties(window.__b);   // 옛 저장본 꼴
+    window.__b.dataset.overlay = 'true'; window.__b.dataset.bgColor = '#a0a0a0'; window.showAssetProperties(window.__b);   // 옛 저장본 꼴 · ★기대 바뀜(74행 cf680cce1): 색 키 없는 새 에셋은 «칠 없음 + ＋»라 색 칸이 없다 → 색 있는 에셋으로 «패널이 열린다»를 잰다
     return { none, reopened: !!document.getElementById('asset-bg-hex') && !document.getElementById('asset-overlay-toggle') };
   });
   expect(r).toEqual({ none: true, reopened: true });
@@ -95,6 +95,8 @@ test('A4 Asset — 「텍스트 막」 토글·조절 없음 · 옛 data-overlay
 
 test('A6 Asset — 배경 「초기화」(#asset-bg-clear) 없음 · 배경색 칸은 있음', async ({ page }) => {
   const errs = await open(page, 'asset');
+  // ★기대 바뀜(74행 cf680cce1): 색 키 없는 새 에셋 = «칠 없음 + ＋»(색 칸 없음) → 색 있는 에셋에서 «색 칸 있음 · 초기화 없음»을 잰다
+  await page.evaluate(() => { window.__b.dataset.bgColor = '#a0a0a0'; window.showAssetProperties(window.__b); });
   expect(await page.evaluate(() => ({ clear: !!document.getElementById('asset-bg-clear'), hex: !!document.getElementById('asset-bg-hex') }))).toEqual({ clear: false, hex: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -211,17 +213,18 @@ test('B2 Bubble — 배경색 줄 = Fill 색 줄과 같은 부품(.prop-color-fi
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('B5 Text — «스타일 번호» 카드 하나(.prop-cell-card > header·body) · 접힘 시작 · Enter 로 펼침 · 줄 id 그대로', async ({ page }) => {
+/* ★기대 바뀜(표준 Typography · 탑 워커 261126) — 현빈 16:42 ⑳: «스타일 번호» 카드(.prop-cell-card) → Typography 절 머리 엔드슬롯 토글(#txt-code-fold-toggle · id 그대로) · 줄 셋은 #txt-code-fold-body 한 자리 그대로 */
+test('B5 Text — «스타일 번호» = Typography 절 머리 엔드슬롯 단추 하나 · 꺼짐 시작 · 누르면 켬 · 줄 id 그대로', async ({ page }) => {
   const pre = `try { localStorage.removeItem('goditor.textStyleCodeFold.open'); } catch (_) {}`;
   const errs = await open(page, 'text', pre);
   const r = await page.evaluate(() => {
-    const h = document.getElementById('txt-code-fold-toggle'); const card = h?.closest('.prop-cell-card'); const body = card?.querySelector(':scope > .prop-cell-card-body');
-    const rowsIn = ['hl', 'dot', 'ul'].map((k) => body?.contains(document.getElementById(`txt-${k}-code-row`)));
-    const start = { exp: h?.getAttribute('aria-expanded'), hidden: body?.hidden, title: h?.querySelector('.prop-cell-card-title')?.textContent, header: h?.classList.contains('prop-cell-card-header') };
-    h.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    return { rowsIn, start, after: { exp: h.getAttribute('aria-expanded'), hidden: body.hidden }, cards: document.querySelectorAll('#txt-code-fold-card').length };
+    const h = document.getElementById('txt-code-fold-toggle'); const body = document.getElementById('txt-code-fold-body');
+    const rowsIn = ['hl', 'dot', 'ul'].map((k) => !!body?.contains(document.getElementById(`txt-${k}-code-row`)));
+    const start = { pressed: h?.getAttribute('aria-pressed'), hidden: body?.hidden, slot: h?.dataset.part, head: !!h?.closest('.prop-sec-head'), sec: h?.closest('.prop-section')?.dataset.sec };
+    h.click();
+    return { rowsIn, start, after: { pressed: h.getAttribute('aria-pressed'), hidden: body.hidden }, n: document.querySelectorAll('#txt-code-fold-toggle').length, card: !!document.getElementById('txt-code-fold-card') };
   });
-  expect(r).toEqual({ rowsIn: [true, true, true], start: { exp: 'false', hidden: true, title: '스타일 번호 3', header: true }, after: { exp: 'true', hidden: false }, cards: 1 });
+  expect(r).toEqual({ rowsIn: [true, true, true], start: { pressed: 'false', hidden: true, slot: 'end-slot', head: true, sec: 'typography' }, after: { pressed: 'true', hidden: false }, n: 1, card: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

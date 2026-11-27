@@ -21,7 +21,8 @@
  */
 
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { checkHTML } from './_helpers.js';   // check 부품(현빈 261123 · 태양 §2c)
+import { layoutSizeRowHTML } from './_layout-section.js';   // 표준 Layout(std128 W5 · 마킹 크기)
+import { checkHTML, wireNumberScrub } from './_helpers.js';   // check 부품(현빈 261123 · 태양 §2c)
 
 const SIZE_MIN = 10, SIZE_MAX = 600;
 const FS_MIN = 6, FS_MAX = 150;      // 코너 드래그(js/sticker-select.js)와 같은 범위
@@ -191,17 +192,10 @@ export function countSections(block) {
         </div>
       </div>
     </div>`,
-    size: `
-      <div class="prop-row"><span class="prop-label">크기</span>
-        <input type="range" class="prop-slider" id="stk-count-size" min="${SIZE_MIN}" max="${SIZE_MAX}" step="1" value="${size}">
-        <input type="number" class="prop-number" id="stk-count-size-num" min="${SIZE_MIN}" max="${SIZE_MAX}" value="${size}">
-      </div>`,
-    // 모서리는 사각에만 — 원·투명이면 절째 없다(빈 Appearance 머리 방지 · 모양 칩이 패널을 다시 그린다)
-    appearance: shape !== 'square' ? '' : `
-      <div class="prop-row" id="stk-count-radius-row"><span class="prop-label">모서리</span>
-        <input type="range" class="prop-slider" id="stk-count-radius" min="${RADIUS_MIN}" max="${RADIUS_MAX}" step="1" value="${radiusPct}" title="사각 모서리의 둥글기 — 짧은 변의 % (50 = 반원 끝)">
-        <input type="number" class="prop-number" id="stk-count-radius-num" min="${RADIUS_MIN}" max="${RADIUS_MAX}" value="${radiusPct}" aria-label="모서리 %">
-      </div>`,
+    // std128 W5 — 표준 Layout 한 칸(옛 슬라이더 stk-count-size 걷음 · 숫자 칸 id·범위·키 무변)
+    size: layoutSizeRowHTML({ prefix: 'stk-count', one: { id: 'stk-count-size-num', label: 'Size', icon: 'px', min: SIZE_MIN, max: SIZE_MAX, value: size } }),
+    /* std128 W5 — 모서리는 사각에만 · 표준 Appearance 의 radius 칸으로(절 html 이 아니라 값 — prop-sticker.js 가 Opacity 와 «한 부품»에 넣는다 · 옛 슬라이더 stk-count-radius 걷음 · 값 = 한 변의 % · 키 countRadius) */
+    appearanceRadius: shape !== 'square' ? null : { numberId: 'stk-count-radius-num', value: radiusPct, min: RADIUS_MIN, max: RADIUS_MAX },
     typography: `
       <div class="prop-row"><span class="prop-label">라벨 크기</span>
         <input type="range" class="prop-slider" id="stk-count-label-size" min="${FS_MIN}" max="${FS_MAX}" step="1" value="${labelSize}">
@@ -298,22 +292,21 @@ export function wireCountSection(panel, block, rerender) {
   });
 
   /* 모서리 — 사각 모양일 때만 보인다 · 스위치를 따른다. 값 = 한 변의 %. */
-  const radS = $('stk-count-radius'), radN = $('stk-count-radius-num');
-  if (radS && radN) {
+  const radN = $('stk-count-radius-num');
+  if (radN) {
     const applyRadius = (raw) => {
       const v = parseInt(raw, 10);
       if (!Number.isFinite(v)) return;
       const next = clamp(v, RADIUS_MIN, RADIUS_MAX);
       block.dataset.countRadius = String(next);
-      radS.value = String(next); radN.value = String(next);
+      radN.value = String(next);
       redraw();
       syncCountGroup(block, ['countRadius']);
     };
     const doneRad = () => commit('마킹 모서리');
-    radS.addEventListener('input', () => applyRadius(radS.value));
     radN.addEventListener('input', () => applyRadius(radN.value));
-    radS.addEventListener('change', doneRad);
     radN.addEventListener('change', doneRad);
+    wireNumberScrub($('stk-count-radius-num-scrub'), radN, { min: RADIUS_MIN, max: RADIUS_MAX });
   }
 
   /* 시작 번호 — 묶음 */
@@ -334,8 +327,8 @@ export function wireCountSection(panel, block, rerender) {
   /* 크기 — 스위치를 따른다. 폰트는 폭 비율로 같이 키운다(코너 드래그와 같은 식 · 6~150).
      ★폰트/크기 «비율»은 반올림 전 소수로 들고 있는다(_fsRatio — 모듈 상태 · 저장 포맷 무변화).
        키 한 칸(input+change)마다 정수 폰트에서 비율을 다시 뽑으면 round(26×57/56)=26 이 되풀이돼 폰트가 영영 안 따라온다. */
-  const sizeS = $('stk-count-size'), sizeN = $('stk-count-size-num');
-  if (sizeS && sizeN) {
+  const sizeN = $('stk-count-size-num');
+  if (sizeN) {
     const applySize = (raw) => {
       const v = parseInt(raw, 10);
       if (!Number.isFinite(v)) return;
@@ -348,19 +341,17 @@ export function wireCountSection(panel, block, rerender) {
       d.fontSize = String(clamp(Math.round(next * ratio), FS_MIN, FS_MAX));
       if (lsRatio !== null) window.CountSticker?.rescaleLabel?.(d, prevW, next, lsRatio);
       _fsRatio.set(block, { w: d.sizeW, fs: d.fontSize, ratio, ls: d.countLabelSize, lsRatio: lsRatio === null ? undefined : lsRatio });
-      sizeS.value = String(next); sizeN.value = String(next);
-      const fsS = $('stk-fs'), fsN = $('stk-fs-num');
-      if (fsS) fsS.value = d.fontSize;
+      sizeN.value = String(next);
+      const fsN = $('stk-typo-size-number');   // 표준 Typography 크기칸(시트 221 · 옛 stk-fs 쌍 걷음)
       if (fsN) fsN.value = d.fontSize;
       redraw();
       block.classList.toggle('tiny', next < 40);
       syncCountGroup(block, ['size', 'sizeW', 'sizeH', 'fontSize', 'countLabelSize']);
     };
     const done = () => commit('마킹 크기');
-    sizeS.addEventListener('input', () => applySize(sizeS.value));
     sizeN.addEventListener('input', () => applySize(sizeN.value));
-    sizeS.addEventListener('change', done);
     sizeN.addEventListener('change', done);
+    wireNumberScrub($('stk-count-size-num-scrub'), sizeN, { min: SIZE_MIN, max: SIZE_MAX });
   }
 
   /* 아이콘 고르기 — 레포의 기존 고르개(js/panels/iconify-panel.js openIconifyModal)를 그대로 쓴다. 여기에 네트워크 코드는 없다.

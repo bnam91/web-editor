@@ -9,10 +9,13 @@
 import { propPanel } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, wireStrokeSection, STROKE_STYLES_SVG, STROKE_POP_WHY } from './_stroke-section.js';
-import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast } from './_fill-section.js';
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { readLook, writeLook } from '../stroke-look.js';
 import { blockHeaderHTML, escHtml as _esc, checkHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸 + 굵기 select(400·700 · 저장 bold/normal)
+import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import {
   radialStateOf, radialSetCount, RADIAL_LIMITS, RADIAL_DEFAULTS, RADIAL_ARC_PRESET, RADIAL_LOOK_KEYS,
   radialNormDeg, radialAutoDegs, radialItemIsManual, radialResetPlacement,
@@ -80,14 +83,6 @@ function _swatchHex(v, dflt) {
 const _ARC_ANGLE_KEYS = ['startDeg', 'endDeg'];
 function _arcAnglesAtStart(st) {
   return _ARC_ANGLE_KEYS.every((k) => Number(st[k]) === Number(RADIAL_ARC_PRESET[k]));
-}
-function _pairRow(id, label, val, lim, step = 1) {
-  return `
-      <div class="prop-row">
-        <span class="prop-label">${_esc(label)}</span>
-        <input type="range" class="prop-slider" id="${id}-slider" min="${lim.min}" max="${lim.max}" step="${step}" value="${val}">
-        <input type="number" class="prop-number" id="${id}-number" min="${lim.min}" max="${lim.max}" step="${step}" value="${val}">
-      </div>`;
 }
 /* 표준 Layout 블럭 슬롯 숫자(L4) — 옛 _pairRow 의 숫자 칸 id(${id}-number)·범위·step 그대로 · 슬라이더 없음 · 라벨 끌기(-number-scrub) */
 const _slotNum = (id, label, val, lim) => layoutSlotNumberHTML({ id: `${id}-number`, label: _esc(label), value: val, min: lim.min, max: lim.max, step: lim.step || 1 });
@@ -251,10 +246,15 @@ export function showRadialProperties(block, idx) {
         ${checkHTML({ id: 'rdl-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
       </div>`}`, { headTools: appearanceHeadToolsHTML({ prefix: 'rdl' }) }),   // A4 — 점 마커도 Opacity(절이 늘 선다 · 모서리·자르기는 칸 마커만 · 옛 그대로)
       sec('typography', st.labelPos === 'none' ? '' : `
-      ${_pairRow('rdl-labelsize', '라벨 크기', st.labelSize, L.labelSize)}
-      ${_typeRow('라벨 굵기', 'rdl-labelweight', [['bold', '굵게'], ['normal', '보통']], st.labelWeight)}`),
+      ${buildTypographySectionHtml({
+        p: 'rdl-typo', bare: true, size: st.labelSize, sizeMin: L.labelSize.min, sizeMax: L.labelSize.max,
+        weight: st.labelWeight === 'normal' ? '400' : '700',   // 위험 칸 R-1 GO(현빈 02:01) — 읽기 normal↔400 · bold↔700 · 저장은 옛 글자 그대로
+        showFont: false, showWeight: true, showStyleGroup: false,
+        showLetterSpacing: false, showLineHeight: false, showHighlight: false,
+        omitHidden: true,   // 크기칸 #rdl-typo-size-number(옛 rdl-labelsize 쌍 · 부품 계약) · 저장 키 labelSize 그대로
+      })}`),
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'rdl-fill', on: !!st.bg && st.bg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'rdl-bg', hex: _swatchHex(st.bg || '#ffffff', '#ffffff'), alpha: parseAlphaFromColor(st.bg || '#ffffff') }) })}
+      ${fillSectionHTML({ prefix: 'rdl-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: !!st.bg && st.bg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'rdl-bg', hex: _swatchHex(st.bg || '#ffffff', '#ffffff'), alpha: parseAlphaFromColor(st.bg || '#ffffff') }) })}
       ${isDot ? _colorRow('rdl-dotcolor', '점 색', st.dotColor, RADIAL_DEFAULTS.dotColor) : _colorRow('rdl-cellfill', '칸 채움', st.cellFill, RADIAL_DEFAULTS.cellFill)}
       ${st.centerMode === 'text' ? `
       ${/* 블럭 배경 꼴 — 가운데 기본값만 'transparent' 라 먼저 '' 로 바꿔 같은 빈 값 표시(#ffffff)에 닿게 한다 */ _colorRow('rdl-center-bg', '가운데 배경', (st.centerBg === 'transparent' ? '' : st.centerBg) || '#ffffff', '#ffffff')}
@@ -277,8 +277,8 @@ export function showRadialProperties(block, idx) {
         slotsBelow: isArc && lineCur === 'orbit' ? `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="radial-line-extend">${_numRow('rdl-lineext-number', '선 연장°', st.lineExtend, L.lineExtend)}</div>` : '' })}`),
       sec('special', `
       ${_typeRow('가운데', 'rdl-center', _CENTER_OPTS, st.centerMode)}
-      ${st.centerMode === 'none' ? '' : _pairRow('rdl-center', '크기', st.centerSize, L.centerSize)}
-      ${st.centerMode === 'none' ? '' : _pairRow('rdl-centerdx', '가로 밀기', st.centerDx, L.centerDx)}
+      ${st.centerMode === 'none' ? '' : _slotNum('rdl-center', '크기', st.centerSize, L.centerSize)}
+      ${st.centerMode === 'none' ? '' : _slotNum('rdl-centerdx', '가로 밀기', st.centerDx, L.centerDx)}
       ${st.centerMode === 'image' ? `
       ${_typeRow('자르기', 'rdl-centerclip', [['circle', '원형'], ['none', '없음 (네모)']], st.centerClip)}
       <div class="prop-row" title="샘플 그림 고르기">
@@ -290,10 +290,13 @@ export function showRadialProperties(block, idx) {
       ${_typeRow('위치', 'rdl-label', _LABEL_OPTS, st.labelPos)}
       ${st.labelPos === 'none' || st.labelPos === 'inside' ? '' : _numRow('rdl-labelgap-number', '간격', st.labelGap, L.labelGap)}
       ${st.labelPos === 'outside' ? _numRow('rdl-labelwidth-number', '최대 폭', st.labelWidth, L.labelWidth) : ''}`, { title: 'Label' }),
+      sec('position', positionSectionHTML({ prefix: 'rdl', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'rdl', ialId: 'rdl-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
+  wireFloatToggle({ block: block, buttonId: 'rdl-float-toggle', rerender: () => { showRadialProperties(block, block._rdlSel ?? -1); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block: block, xId: 'rdl-x-number', yId: 'rdl-y-number' });
 
   const $ = (id) => document.getElementById(id);
   const rerender = () => window.renderRadialBlock?.(block);
@@ -318,23 +321,6 @@ export function showRadialProperties(block, idx) {
   const curItems = () => radialStateOf(block).items;
 
   // ── 슬라이더 + 숫자 «쌍» ──
-  const wireNum = (id, key) => {
-    const s = $(`${id}-slider`), n = $(`${id}-number`);
-    if (!s || !n) return;
-    const lim = L[key];
-    /* ★t4-09 — 한도에 step 이 있으면 그 걸음으로 맞춘다(소수 step 이 parseInt 에 잘려 먹지 않던 자리). step 없으면 옛 정수 그대로. */
-    const stp = lim.step || 1;
-    const snap = (v) => Math.round(Math.round(v / stp) * stp * 100) / 100;
-    const apply = (val) => {
-      const x = G.clamp(Number.isFinite(val) ? snap(val) : val, lim.min, lim.max, RADIAL_DEFAULTS[key]);
-      block.dataset[key] = String(x);
-      rerender();
-      s.value = x; n.value = x;
-    };
-    s.addEventListener('input', () => apply(parseFloat(s.value)));
-    s.addEventListener('change', commit);
-    n.addEventListener('change', () => { apply(parseFloat(n.value)); commit(); });
-  };
   /* 표준 Layout — 옛 wireNum(슬라이더 쌍) 자리 · 같은 쓰기(snap → clamp → dataset → rerender) · 부품 배선(input = 범위 안이면 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 되돌림 · 라벨 끌기) */
   const wireLay = (numberId, key) => {
     const lim = L[key], stp = lim.step || 1;
@@ -445,6 +431,7 @@ export function showRadialProperties(block, idx) {
   }
   /* 표준 Fill F2-3 — − = bg ''(옛 «배경 지우기 (투명)» 단추가 쓰던 값 그대로 · 단추·힌트는 표준 «칠 없음» 줄로) · ＋ = 지난 색 · 없으면 #FFFFFF(옛 빈 값 표시) */
   wireFillSection({ prefix: 'rdl-fill', adapter: {
+    hide: (on) => { setFillHiddenKey(block, on); rerender(); },   // F6-2 숨김 — 키만 바꾸고 다시 그림(렌더러가 키를 보고 칠 안 함)
     none: () => { fillLast.set(block.id, block.dataset.bg); block.dataset.bg = ''; rerender(); reopen(); },
     add: () => { block.dataset.bg = fillLast.get(block.id, '#ffffff'); rerender(); reopen(); },
     commit } });
@@ -463,8 +450,8 @@ export function showRadialProperties(block, idx) {
 
   // ── Center ──
   wireType('rdl-center', _CENTER_OPTS, 'centerMode');
-  wireNum('rdl-center', 'centerSize');
-  wireNum('rdl-centerdx', 'centerDx');
+  wireLay('rdl-center-number', 'centerSize');     /* std128-W4 — Center 도 표준 슬롯 숫자(옛 _pairRow 슬라이더 걷음 · 키·범위·step 무변) */
+  wireLay('rdl-centerdx-number', 'centerDx');
   wireType('rdl-centerclip', [['circle'], ['none']], 'centerClip');
   if ($('rdl-center-bg-color')) {
     const cb = block.dataset.centerBg;
@@ -484,11 +471,20 @@ export function showRadialProperties(block, idx) {
 
   // ── Label ──
   wireType('rdl-label', _LABEL_OPTS, 'labelPos');
-  wireNum('rdl-labelsize', 'labelSize');
+  wireOnlyNum('rdl-typo-size-number', 'labelSize');
   wireColor('rdl-labelcolor', 'labelColor');
   wireOnlyNum('rdl-labelgap-number', 'labelGap');
   wireOnlyNum('rdl-labelwidth-number', 'labelWidth');
-  wireType('rdl-labelweight', [['bold'], ['normal']], 'labelWeight');
+  const wSel = $('rdl-typo-font-weight');   // 그리기는 bold/normal 둘뿐(radial-block.js:440) ⇒ 400·700 밖 값은 뺀다
+  if (wSel) {
+    [...wSel.options].forEach((o) => { if (o.value !== '400' && o.value !== '700') o.remove(); });
+    wSel.addEventListener('change', () => {
+      const v = wSel.value === '400' ? 'normal' : 'bold';
+      if (block.dataset.labelWeight === v) return;
+      block.dataset.labelWeight = v;
+      rerender(); reopen(); commit();
+    });
+  }
 
   // ── 전체 자동 배치로 되돌리기(Shape 절 · t4-03 에서 Data 절을 걷으며 옮김) ──
   $('rdl-reset-all')?.addEventListener('click', () => {

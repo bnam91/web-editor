@@ -4,6 +4,8 @@
    패널에서는 줄바꿈 제한 없이 전체 텍스트를 보여준다. gap-block(prop-gap.js) 과 같은 얼개. */
 import { blockHeaderHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 
 /* qa-block.js 의 _escHtml 과 동일 — 모듈이 갈려 있어 import 대신 짧은 사본을 둔다(5종 이스케이프뿐). */
 function _esc(s) {
@@ -60,14 +62,14 @@ export function showQAProperties(block) {
         <span class="prop-label" style="padding-top:2px;">제목</span>
         <span class="prop-value-text" style="white-space:normal; word-break:break-word;">${_esc(title) || '—'}</span>
       </div>
-      <div class="prop-row"><span class="prop-label">판정</span><span class="prop-value-text">${_esc(_VERDICT_LABEL[verdict])}</span></div>
-      <p style="margin:0;font-size:11px;color:var(--ui-text-dim);line-height:1.5;">
-        체크·피드백 입력은 캔버스에서 직접 하세요(여기는 전문 확인용). 이 블록은 admin QA 전용이며 내보내기(PNG/Figma/HTML)에서 자동 제외됩니다.
-      </p>`),
+      <div class="prop-row" title="체크·피드백 입력은 캔버스에서 직접(여기는 전문 확인용) · admin QA 전용 · 내보내기(PNG/Figma/HTML)에서 자동 제외"><span class="prop-label">판정</span><span class="prop-value-text">${_esc(_VERDICT_LABEL[verdict])}</span></div>`),
+      sec('position', positionSectionHTML({ prefix: 'qa', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'qa', ialId: 'qa-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
+  wireFloatToggle({ block, buttonId: 'qa-float-toggle', rerender: () => { showQAProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block, xId: 'qa-x-number', yId: 'qa-y-number' });
 }
 
 window.showQAProperties = showQAProperties;

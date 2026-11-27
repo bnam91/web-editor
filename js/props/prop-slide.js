@@ -5,10 +5,12 @@
  *   ⛔그림 주소는 escHtml 로 속성에(남이 준 프로젝트에서 올 수 있다).
  */
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, sliderRowHTML, escHtml, animGifBtnHTML, wireAnimGifBtn, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml, animGifBtnHTML, wireAnimGifBtn, checkHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
 import { appearanceSectionHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity(C3)
-import { layoutSizeRowHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2·L3 · C3)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2·L3 · C3)
+import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { grdPickImageFile } from './prop-grid.js';
 import { syncFrameBgVars } from '../frame-bg.js';
@@ -146,10 +148,13 @@ export function showSlideProperties(block, opts = {}) {
       </div>` : ''),
       sec('appearance', appearanceSectionHTML({ prefix: 'sld', op: { value: window.readBlockOpacity?.(block) ?? 100 } })),   // A4 Opacity(블럭)
       sec('export', animGifBtnHTML(), { id: 'sld-anim-section' }),
+      sec('position', positionSectionHTML({ prefix: 'sld', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'sld', ialId: 'sld-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
+  wireFloatToggle({ block: block, buttonId: 'sld-float-toggle', rerender: () => { showSlideProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block: block, xId: 'sld-x-number', yId: 'sld-y-number' });
   window.kickSlidePlus?.();   // 캔버스 ＋ 깨우기(패널이 열림 = 슬라이드·칸이 골라짐)
   const commit = () => { window.pushHistory?.(); window.scheduleAutoSave?.(); };
   const reopen = (cell = selCell) => showSlideProperties(block, { cell });
@@ -199,11 +204,8 @@ export function showSlideProperties(block, opts = {}) {
   $('sld-dots-kind')?.addEventListener('change', (e) => { const v = e.target.value, L0 = readSlideState(block).layout; setSlideLayout(block, v === 'none' ? { dots: 'none' } : { dots: L0.dots === 'none' ? 'bottom' : L0.dots, dotShape: v }); commit(); reopen(); });
   $('sld-dots-pos')?.addEventListener('click', () => { const L0 = readSlideState(block).layout; setSlideLayout(block, { dots: L0.dots === 'top' ? 'bottom' : 'top' }); commit(); reopen(); });
   /* SLIDE-DOTS-SPACING-01 — 칸↔점 갭 · 점↔점 간격 · 켜진/꺼진 점 색(첫 장면·GIF 같은 값) */
-  for (const [id, key] of [['sld-dotgap', 'dotGap'], ['sld-dotspace', 'dotSpace'], ['sld-bargap', 'dotGap'], ['sld-barh', 'barThick']]) {
-    const sl = $(`${id}-slider`), nu = $(`${id}-number`);
-    sl?.addEventListener('input', () => { nu.value = sl.value; setSlideLayout(block, { [key]: +sl.value }); });
-    sl?.addEventListener('change', commit);
-    nu?.addEventListener('change', () => { sl.value = nu.value; setSlideLayout(block, { [key]: +nu.value }); commit(); });
+  for (const [id, key, min, max] of [['sld-dotgap', 'dotGap', 0, 40], ['sld-dotspace', 'dotSpace', 2, 40], ['sld-bargap', 'dotGap', 0, 40], ['sld-barh', 'barThick', 1, 12]]) {
+    wireLayoutSection({ commit, w: { numberId: `${id}-number`, min, max, apply: (v) => setSlideLayout(block, { [key]: v }) } });   // std128-W4 — 표준 슬롯 숫자(옛 슬라이더 걷음 · 키·범위 무변)
   }
   for (const [pre, key] of [['sld-don', 'dotOn'], ['sld-doff', 'dotOff'], ['sld-bon', 'dotOn'], ['sld-boff', 'dotOff']]) {
     wireColorField(pre, { onApply: (c) => { setSlideLayout(block, { [key]: String(c) }); }, onCommit: commit });   // 소독은 normLayout(#rrggbb[aa] 만 · 그 밖은 기본색)
@@ -226,13 +228,13 @@ function _dotsRowsHTML(L) {
       </select>${kind === 'none' ? '' : `<button type="button" class="prop-chain-btn" id="sld-dots-pos" data-pos="${top ? 'top' : 'bottom'}" aria-label="${posT}" title="${posT}">${top ? _SB_UP : _SB_DN}</button>`}</div>`;
   if (kind === 'none') return head;
   if (kind === 'bar') return head + `
-      ${sliderRowHTML('칸↔바 갭', 'sld-bargap-slider', 'sld-bargap-number', { min: 0, max: 40, step: 1, value: L.dotGap })}
-      ${sliderRowHTML('바 두께', 'sld-barh-slider', 'sld-barh-number', { min: 1, max: 12, step: 1, value: L.barThick })}
+      ${layoutSlotNumberHTML({ id: 'sld-bargap-number', label: '칸↔바 갭', value: L.dotGap, min: 0, max: 40 })}
+      ${layoutSlotNumberHTML({ id: 'sld-barh-number', label: '바 두께', value: L.barThick, min: 1, max: 12 })}
       <div class="prop-row"><span class="prop-label">채운 색</span>${colorFieldHTML({ idPrefix: 'sld-bon', hex: L.dotOn })}</div>
       <div class="prop-row"><span class="prop-label">빈 색</span>${colorFieldHTML({ idPrefix: 'sld-boff', hex: L.dotOff })}</div>`;
   return head + `
-      ${sliderRowHTML('칸↔점 갭', 'sld-dotgap-slider', 'sld-dotgap-number', { min: 0, max: 40, step: 1, value: L.dotGap })}
-      ${sliderRowHTML('점 간격', 'sld-dotspace-slider', 'sld-dotspace-number', { min: 2, max: 40, step: 1, value: L.dotSpace })}
+      ${layoutSlotNumberHTML({ id: 'sld-dotgap-number', label: '칸↔점 갭', value: L.dotGap, min: 0, max: 40 })}
+      ${layoutSlotNumberHTML({ id: 'sld-dotspace-number', label: '점 간격', value: L.dotSpace, min: 2, max: 40 })}
       <div class="prop-row"><span class="prop-label">켜진 점</span>${colorFieldHTML({ idPrefix: 'sld-don', hex: L.dotOn })}</div>
       <div class="prop-row"><span class="prop-label">꺼진 점</span>${colorFieldHTML({ idPrefix: 'sld-doff', hex: L.dotOff })}</div>`;
 }

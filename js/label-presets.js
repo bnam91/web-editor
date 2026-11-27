@@ -99,7 +99,7 @@ export function readLabelStyle(item, block) {
 /** 태그 하나에 꼴을 입힌다. 기본 4종은 bg·color·border 만 있어 그 셋만 바뀐다(옛 동작 그대로). */
 export function applyLabelStyleToItem(item, s) {
   if (!item || !s) return;
-  item.style.backgroundColor = s.bg;
+  item.style.background = s.bg;   // grad 2/5 — backgroundColor 는 그라데이션을 버린다
   item.style.color = s.color;
   item.style.border = s.border ?? 'none';
   item.dataset.bg = s.bg;
