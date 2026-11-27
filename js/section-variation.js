@@ -69,7 +69,8 @@ function bindVariationToolbarBtn(sec) {
     const v = sec.dataset.variation || 'A';
     const idx = VARIATION_LABELS.indexOf(v);
     const nextV = VARIATION_LABELS[(idx + 1) % all.length];
-    abBtn.innerHTML = `${_AB_SWAP_SVG} ${nextV}`;
+    /* 꼴이 같으면 안 쓴다(보호 단추와 같은 까닭 · frame-paste-target-c1 ㉡㉡㉢㉤) — 다음 안 글자 + 맞바꿈 화살표 path */
+    if (abBtn.textContent.trim() !== nextV || !abBtn.querySelector('svg path[d^="M2 4h7.5"]')) abBtn.innerHTML = `${_AB_SWAP_SVG} ${nextV}`;
     abBtn.title = `${nextV}안으로 전환`;
     abBtn.onclick = e => { e.stopPropagation(); toggleVariation(sec); };
   } else {
