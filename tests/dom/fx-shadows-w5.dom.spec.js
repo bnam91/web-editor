@@ -7,6 +7,8 @@
  *   O5 Inner 건 프레임 — 지나간 상태에서 자식 자리 클릭·더블클릭 결과(골라진 것) = 걸기 전과 같음
  *   O6 PNG 내보내기(exportSection) — 프레임 Inner 빨강이 PNG 에 찍힘 · 양성대조 = 걸기 전 0
  *   O7 HTML 내보내기 — 산출물을 iframe 에 띄우면 프레임 ::after 에 inset · 도형 svg 필터 · 에셋 ::before inset
+ *   O8 ★판 건너 왕복(두 단계 · 지디 리뷰 칼날): O8a 를 «바닥 판»에서 — 새 꼴 문서 열기 → 다른 블럭 편집 → 저장본을 파일(FX_O8_FILE · 기본 /tmp/fx-shadows-o8-saved.html)로 ·
+ *      O8b 를 «머리»에서 — 그 파일을 열면 키(data-fx-shadows)가 남아 그림자가 되살아나나(옛 판이 키를 버리면 = 데이터 손실). 파일 없으면 O8b 건너뜀.
  * ⛔page.waitForTimeout 0곳.
  */
 const { test, expect } = require('@playwright/test');
@@ -173,7 +175,10 @@ test('O6 PNG 내보내기 — 프레임 Inner 빨강이 찍힘 · 양성대조 0
   const reds = async (withShadow) => {
     await innerFrame(page, withShadow);
     return page.evaluate(async () => {
-      const url = await window.exportSection(document.getElementById('hS'), 'png', 860, { returnDataUrl: true });
+      let url;
+      try { url = await window.exportSection(document.getElementById('hS'), 'png', 860, { returnDataUrl: true }); }
+      catch (e) { return { err: 'export ' + (e && (e.message || e.type) || String(e)), src: String(e?.target?.src || e?.target?.href?.baseVal || '').slice(0, 120), tag: e?.target?.tagName || null }; }
+      if (typeof url !== 'string' || !url.startsWith('data:image/png')) return { err: 'not png ' + String(url).slice(0, 40) };
       const img = new Image(); img.src = url; await img.decode();
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
       const d = x.getImageData(0, 0, img.width, img.height).data; let n = 0;
@@ -183,6 +188,8 @@ test('O6 PNG 내보내기 — 프레임 Inner 빨강이 찍힘 · 양성대조 0
   };
   const off = await reds(false), on = await reds(true);
   console.log('[O6] ' + JSON.stringify({ off, on }));
+  expect(off.err, `[전제] 걸기 전 내보내기가 돌았다 ${JSON.stringify(off)}`).toBeUndefined();
+  expect(on.err, `걸고 내보내기가 돌았다 ${JSON.stringify(on)}`).toBeUndefined();
   expect(off, '[양성대조] 걸기 전 빨강 0').toBe(0);
   expect(on, 'PNG 에 Inner 띠(240 × 8 ≈ 1900px 쯤)').toBeGreaterThan(800);
 });
@@ -212,4 +219,38 @@ test('O7 HTML 내보내기 — 산출물에서 프레임 ::after inset · 도형
   expect(r.fr, '프레임 Inner').toContain('inset');
   expect(r.a, '에셋 Inner').toContain('inset');
   expect(r.svg, '도형 svg 필터').toBe(true);
+});
+
+const O8_FILE = process.env.FX_O8_FILE || '/tmp/fx-shadows-o8-saved.html';
+test('O8a 바닥 판에서 — 새 꼴 문서 열기 → 다른 블럭 편집 → 저장본을 파일로', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 1400 });
+  const errs = await bootApp(page);
+  await load(page, NEW_DOC);
+  await page.evaluate(() => { const g = document.querySelector('.gap-block'); if (g) g.style.height = '44px'; window.pushHistory?.('편집'); });
+  const saved = await page.evaluate(() => { const sec = document.getElementById('nS'); const s = window.serializeSectionClone ? window.serializeSectionClone(sec) : sec.outerHTML; return typeof s === 'string' ? s : (s && s.outerHTML) || ''; });
+  fs.writeFileSync(O8_FILE, saved);
+  const keep = await page.evaluate((s) => { const d = document.createElement('div'); d.innerHTML = s; return ['nMulti', 'nFr', 'nA'].map((id) => [id, d.querySelector('#' + id)?.dataset.fxShadows ? 'key' : 'none', (d.querySelector('#' + id)?.getAttribute('style') || '').includes('--fxsh-inner') ? 'var' : '-']); }, saved);
+  console.log('[O8a] ' + JSON.stringify({ bytes: saved.length, keep }));
+  expect(errs).toEqual([]);
+});
+
+test('O8b 머리에서 — O8a 저장본 다시 열기 = 그림자 되살아남', async ({ page }) => {
+  test.skip(!fs.existsSync(O8_FILE), `O8a 파일 없음(${O8_FILE})`);
+  await page.setViewportSize({ width: 1400, height: 1400 });
+  const errs = await bootApp(page);
+  await load(page, fs.readFileSync(O8_FILE, 'utf8'));
+  const look = await page.evaluate(() => {
+    const g = (id) => document.getElementById(id);
+    return { multiRows: window.fxShadowsOf(g('nMulti')).length, multiSvg: !!g('nMulti')?.querySelector('svg > filter[id^="fxsh-"]'),
+      frRows: window.fxShadowsOf(g('nFr')).length, frAfter: getComputedStyle(g('nFr'), '::after').boxShadow,
+      aRows: window.fxShadowsOf(g('nA')).length, aBefore: getComputedStyle(g('nA'), '::before').boxShadow };
+  });
+  console.log('[O8b] ' + JSON.stringify(look));
+  expect(look.multiRows, '도형 배열 키 남음').toBe(2);
+  expect(look.multiSvg, '도형 svg 필터 되살아남').toBe(true);
+  expect(look.frRows).toBe(1);
+  expect(look.frAfter, '프레임 Inner 되살아남').toContain('inset');
+  expect(look.aRows).toBe(2);
+  expect(look.aBefore, '에셋 Inner 되살아남').toContain('inset');
+  expect(errs).toEqual([]);
 });
