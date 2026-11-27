@@ -47,11 +47,10 @@ test('C2 Shape 별 kind — 꼭짓점·통통함·둥글기 = 표준 슬롯 숫�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('C3 Shape effects — 가림 강도·Inner shadow 세기 = 표준 슬롯 숫자(Effects 몸 슬라이더 0)', async ({ page }) => {
+test('C3 Shape effects — 가림 강도 = 표준 슬롯 숫자(Inner shadow 는 그림자 카드로 흡수)(Effects 몸 슬라이더 0)', async ({ page }) => {
   const errs = await scene(page, "window.addShapeBlock('ellipse')");
-  await page.evaluate(() => { const t = document.getElementById('shape-ellipse-shadow-toggle'); t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); });
-  await expect(page.locator('#shape-ellipse-shadow-num')).toHaveCount(1);
-  expect(await secLook(page, '.prop-section[data-sec="effects"]', ['shape-ellipse-shadow-num'])).toMatchObject({ range: 0, slot: ['shape-ellipse-shadow-num'] });
+  // ★기대 바뀜(78 t13B-05 W4 6b1bf2ef7 · 현빈 D1): 원 옛 «Inner shadow» 토글·세기 칸 = 그림자 카드 Inner 줄로 흡수 — 그 패널은 ellipse-inner-shadow-convert E4 가 잰다 · 여기선 걷힘만
+  expect(await page.evaluate(() => !!document.getElementById('shape-ellipse-shadow-toggle')), '옛 토글 걷힘').toBe(false);
   await page.evaluate(() => { const t = document.getElementById('shape-redact-toggle'); t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); });
   await expect(page.locator('#shape-redact-blur-num')).toHaveCount(1);
   expect(await secLook(page, '.prop-section[data-sec="effects"]', ['shape-redact-blur-num'])).toMatchObject({ range: 0, slot: ['shape-redact-blur-num'] });
