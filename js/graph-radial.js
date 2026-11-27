@@ -12,16 +12,21 @@
  *   radialMarkerSize 8~96 px(기본 18)
  *   radialLine   none | orbit | outline(기본) | spoke
  *   radialCenter 샘플 키 | ''(기본)
+ *   radialLineWidth 0.5~12 · radialLineColor 색 · radialLineStyle solid | dashed  ★0.9.14 168 — 연결선 Stroke 절. 비면 «CSS 겉 그대로»(editor-graph.css .grb-radial-line)
+ *     키 이름 = 이 파일 radial* 꼴 + 꺾은선 strokeWidth/lineColor 와 안 섞이게(유형을 바꿔도 서로 안 번짐)
  * 좌표는 radial-geom.js 한 자리, 그림은 radial-samples.js 표(키만 저장 · has() 로 거른 뒤에만 innerHTML 에 넣는다).
  * 사용자 글자는 escHtml(정본), 색은 safeColor 만 지난다. */
 import './radial-geom.js';
 import './radial-samples.js';
 import { escHtml } from './props/_helpers.js';   // HTML 이스케이프의 정본 — 사본을 두지 않는다
-import { layoutSlotNumberHTML, wireLayoutSection } from './props/_layout-section.js';   // ★표준 128 W2 — 늘 보이던 슬라이더 → 표준 숫자 슬롯
+import { layoutSlotNumberHTML, wireLayoutSection } from './props/_layout-section.js';
+import { strokeSectionHTML, wireStrokeSection, STROKE_STYLES_SVG, STROKE_POP_WHY } from './props/_stroke-section.js';   // ★0.9.14 168 연결선 = 표준 Stroke 절(래디얼 블럭 prop-radial.js 꼴)
+import { swatchHex, parseAlphaFromColor } from './props/color-picker.js';   // ★표준 128 W2 — 늘 보이던 슬라이더 → 표준 숫자 슬롯
 
 const RD = Object.freeze({
   RADIUS_MIN: 15, RADIUS_MAX: 45, RADIUS_DEF: 34,
   SIZE_MIN: 8, SIZE_MAX: 96, SIZE_DEF: 18, SIZE_ASSET_DEF: 72,
+  LW_MIN: 0.5, LW_MAX: 12, LW_DEF: 1.5,   // 연결선 굵기 — 기본 = CSS 1.5(키 없을 때 겉)
   HEIGHT_DEF: 520, LABEL_GAP: 10, CENTER_PCT: 30,
   SHAPES: ['circle', 'poly'], LINES: ['none', 'orbit', 'outline', 'spoke'], MARKERS: ['dot', 'asset'],
 });
@@ -47,6 +52,9 @@ function radialSettings(block) {
     size: Math.round(G.clamp(d.radialMarkerSize, RD.SIZE_MIN, RD.SIZE_MAX, RD.SIZE_DEF)),
     line: oneOf(d.radialLine, RD.LINES, 'outline'),
     center: S.has(d.radialCenter) ? d.radialCenter : '',
+    lineWidth: d.radialLineWidth ? G.clamp(d.radialLineWidth, RD.LW_MIN, RD.LW_MAX, RD.LW_DEF) : null,   // null = 키 없음 = CSS 겉
+    lineColor: safeColor(d.radialLineColor || '') || null,
+    lineStyle: d.radialLineStyle === 'solid' ? 'solid' : null,   // null = 점선(CSS 기본)
     height: Math.min(2000, Math.max(80, parseInt(d.chartHeight) || RD.HEIGHT_DEF)),
   };
 }
@@ -69,6 +77,8 @@ window.renderGraphRadial = function renderGraphRadial(block, ctx) {
 
   const plateD = st.shape === 'circle' ? G.orbitPath(C, C, R) : G.polygonPath(pts);
   const lineD = G.connectorPath(st.line, geo);
+  /* 키가 있는 칸만 덮는다 — 키 0 이면 style 속성 자체가 없다(옛 그림 바이트 무변) · 색 = 투명도까지 담은 값이라 stroke-opacity 1 */
+  const lineCss = (st.lineWidth != null ? `stroke-width:${st.lineWidth};` : '') + (st.lineColor ? `stroke:${st.lineColor};stroke-opacity:1;` : '') + (st.lineStyle === 'solid' ? 'stroke-dasharray:none;' : '');
   const off = Math.round(st.size / 2) + RD.LABEL_GAP;
 
   const nodes = pts.map((p, i) => {
@@ -98,7 +108,7 @@ window.renderGraphRadial = function renderGraphRadial(block, ctx) {
     + `<div class="grb-radial-stage" style="width:${st.height}px;font-size:${labelSize}px">`
     + `<svg class="grb-radial-svg" viewBox="0 0 1000 1000" aria-hidden="true">`
     + `<path class="grb-radial-plate" d="${plateD}"/>`
-    + `<path class="grb-radial-line" d="${lineD}" vector-effect="non-scaling-stroke"/>`
+    + `<path class="grb-radial-line" d="${lineD}"${lineCss ? ` style="${lineCss}"` : ''} vector-effect="non-scaling-stroke"/>`
     + `</svg>${center}${nodes}${labels}</div></div>`;
 };
 
@@ -150,6 +160,21 @@ window.graphRadialSectionHTML = function graphRadialSectionHTML(block) {
     </div>`;
 };
 
+/* ★0.9.14 168 — 연결선 Stroke 절(prop-graph.js sec('stroke') 가 부른다). 칸 = 보이는 값: 키 없으면 그려진 path 의 계산값(CSS 겉).
+ *   위치 = 가운데 막힘(SVG path = 경계 가운데) · ⫶ 스타일 = 실선/점선만 산다(점선 길이·끝·꼭짓점 = 막힘) · 연결선 «없음» = 몸 숨김(켬/끔 정본 = 연결선 select) */
+const _lineShown = (block) => {
+  const p = block.querySelector('.grb-radial-line'), cs = p ? getComputedStyle(p) : null;
+  const op = cs ? Math.round(parseFloat(cs.strokeOpacity) * 100) : 100;
+  return { hex: swatchHex(cs?.stroke, '#000000'), alpha: Number.isFinite(op) ? op : 100 };
+};
+window.graphRadialStrokeHTML = function graphRadialStrokeHTML(block) {
+  if (!block) return '';
+  const st = radialSettings(block), shown = _lineShown(block);
+  return strokeSectionHTML({ prefix: 'grb-radial-stroke', color: st.lineColor ? swatchHex(st.lineColor, shown.hex) : shown.hex, alpha: st.lineColor ? parseAlphaFromColor(st.lineColor) : shown.alpha,
+    width: st.lineWidth ?? RD.LW_DEF, minWidth: RD.LW_MIN, maxWidth: RD.LW_MAX, step: 0.5, canAlign: false, alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 가운데', on: st.line !== 'none',
+    pop: { styles: STROKE_STYLES_SVG, style: st.lineStyle || 'dashed', live: {}, why: STROKE_POP_WHY.soon } });
+};
+
 window.wireGraphRadialSection = function wireGraphRadialSection(block, reopen) {
   if (!block) return;
   const G = window.RADIAL_GEOM, S = window.RADIAL_SAMPLES;
@@ -177,9 +202,16 @@ window.wireGraphRadialSection = function wireGraphRadialSection(block, reopen) {
     draw(); commit();
   });
   lineSel?.addEventListener('change', () => {
+    const was = radialSettings(block).line;
     block.dataset.radialLine = oneOf(lineSel.value, RD.LINES, 'outline');
     draw(); commit();
+    if ((was === 'none') !== (block.dataset.radialLine === 'none')) reopen?.();   // Stroke 몸 보임/숨김
   });
+
+  /* 연결선 Stroke — 칸을 바꿀 때만 키가 생긴다 · 이력 = 칸마다 한 칸(push-after · 이 파일 commit 꼴) */
+  wireStrokeSection({ prefix: 'grb-radial-stroke', alpha: _lineShown(block).alpha, minWidth: RD.LW_MIN, maxWidth: RD.LW_MAX, step: 0.5, headToggle: false,
+    adapter: { color: (c) => { block.dataset.radialLineColor = c; draw(); }, width: (v) => { block.dataset.radialLineWidth = String(v); draw(); },
+      look: (part) => { if (part.style === 'solid') block.dataset.radialLineStyle = 'solid'; else if (part.style) delete block.dataset.radialLineStyle; draw(); }, commit } });
   const centerSel = $('grb-radial-center');
   centerSel?.addEventListener('change', () => {
     block.dataset.radialCenter = S.has(centerSel.value) ? centerSel.value : '';
