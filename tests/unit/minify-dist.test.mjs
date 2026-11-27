@@ -102,7 +102,7 @@ test('M5 스테이징 — 실릴 JS 만 · 주석 사라짐 · /*! 남음 · 다
   fs.mkdirSync(path.join(dir, MD.STAGE), { recursive: true });
   fs.writeFileSync(path.join(dir, MD.STAGE, 'old.js'), 'stale');
   const r = MD.stage(dir, ['**/*', '!tests']);
-  assert.deepEqual(r.files, ['js/a.js', 'main.js']);
+  assert.deepEqual(r.files, ['js/a.js', 'js/io/c.js', 'main.js']);   // js/io/c.js = M6 두 단 깊이 픽스처(fe8da93c2) — 실릴 JS 라 스테이징도 된다
   assert.equal(fs.existsSync(path.join(dir, MD.STAGE, 'old.js')), false, '지난 빌드 찌꺼기');
   assert.equal(fs.existsSync(path.join(dir, MD.STAGE, 'tests/t.js')), false, '안 실릴 파일은 스테이징도 안 함');
   const main = fs.readFileSync(path.join(dir, MD.STAGE, 'main.js'), 'utf8');
