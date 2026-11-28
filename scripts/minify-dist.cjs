@@ -8,6 +8,7 @@
  *     (asarUtil.pack: 앱 본 묶음 fileSets[0] 을 맨 끝에 · 같은 경로는 첫 항목만). ⛔asar 를 뒤에서 고치지 않는다 — 무결성 퓨즈.
  *   afterPack: app.asar 를 열어 앱 JS(node_modules 밖)가 «전부» 스테이징 사본과 같고 /*! 고지가 남았는지 잰다 — 어긋나면 빌드 실패.
  *     .map 은 asar·app.asar.unpacked 어디에도 0(build.files "!**\/*.map" — 의존성 동봉 소스맵 68+19 실측 261117).
+ *     앱 JS 소스맵은 beforePack 이 <출력>/sourcemaps/<경로>.map 에 따로 쓴다(272행 · 앱 밖 · CI 가 판 sha 산출물로 올림 · 압축본에 sourceMappingURL 0).
  *     (위 «첫 항목이 이긴다»는 electron-builder 속사정이라 판이 바뀌면 조용히 원본이 실릴 수 있다 → 여기서 막는다.)
  *
  *   개발 소스(js/·main.js·preload.js)는 읽기만 한다 · npm start 무관(electron-builder 만 이 훅을 부른다).
@@ -27,10 +28,12 @@ const STAGE = '.minify-stage';
 const JS_RE = /\.(js|mjs|cjs)$/;
 const ESBUILD_OPTS = { minify: true, legalComments: 'inline', target: 'esnext', loader: 'js', charset: 'utf8' };
 
-function minifyCode(src, sourcefile) {
+/* 272행 MINIFY-SOURCEMAP-CI-ARTIFACT-01 — 소스맵은 «따로»(external: 압축본에 sourceMappingURL 주석 0 · 앱엔 안 실림) · sourcesContent 담음(CI 산출물에서 충돌 보고 줄 번호를 원본으로 되돌리게) */
+function _transform(src, sourcefile) {
   let esbuild; try { esbuild = require('esbuild'); } catch (e) { throw new Error(`[minify-dist] esbuild 없음 — 배포 빌드는 압축 필수 · npm ci 로 devDependencies(esbuild 고정 판)를 받아라 (${e.message.split('\n')[0]})`); }
-  return esbuild.transformSync(src, { ...ESBUILD_OPTS, sourcefile }).code;
+  return esbuild.transformSync(src, { ...ESBUILD_OPTS, sourcefile, sourcemap: 'external', sourcesContent: true });
 }
+function minifyCode(src, sourcefile) { return _transform(src, sourcefile).code; }
 
 /** 본 묶음 패턴만 — package.json 날것(문자열 줄)과 electron-builder 가 훅에 넘기는 정리본([{ filter:[…] }, { from, filter }]) 둘 다 받는다(실측).
  *  from 이 있는 묶음(스테이징 등)은 본 묶음이 아니다. */
@@ -73,19 +76,25 @@ function listAppJs(appDir, patterns, outDir) {
 }
 
 /** 스테이징 — 매번 비우고 새로 쓴다(지난 빌드 찌꺼기가 실리지 않게). 돌려줌 = 상대 경로 목록. */
+/** 소스맵 자리 = 출력 폴더 안(electron-builder 가 앱에서 빼는 곳 · _filter 도 뺀다) — CI 가 <출력>/sourcemaps 를 판 sha 이름 산출물로 올린다(release-*.yml) */
+const mapsDirOf = (appDir, outDir) => path.join(appDir, outDir || 'dist', 'sourcemaps');
+
 function stage(appDir, patterns, outDir) {
-  const dir = path.join(appDir, STAGE);
+  const dir = path.join(appDir, STAGE), maps = mapsDirOf(appDir, outDir);
   fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(maps, { recursive: true, force: true });   // 지난 빌드 맵이 섞이면 다른 판 줄 번호로 읽힌다
   const files = listAppJs(appDir, patterns, outDir);
   let before = 0, after = 0;
   for (const rel of files) {
     const src = fs.readFileSync(path.join(appDir, rel), 'utf8');
-    const code = minifyCode(src, rel);
+    const { code, map } = _transform(src, rel);
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
     fs.writeFileSync(path.join(dir, rel), code);
+    fs.mkdirSync(path.dirname(path.join(maps, rel)), { recursive: true });
+    fs.writeFileSync(path.join(maps, `${rel}.map`), map);
     before += Buffer.byteLength(src); after += Buffer.byteLength(code);
   }
-  return { files, before, after };
+  return { files, before, after, maps };
 }
 
 const _notice = (s) => (s.startsWith('/*!') ? s.slice(0, s.indexOf('*/') + 2) : null);
@@ -129,7 +138,7 @@ function listStaged(stageDir) {
 async function beforePack(context) {
   const appDir = path.resolve(context.packager.info.appDir);   // electron-builder 가 './' 로 준다(실측) — 상대면 매처가 전부 거른다
   const r = stage(appDir, context.packager.config.files, context.packager.config.directories?.output);
-  console.log(`  • minify-dist  JS ${r.files.length}개  ${r.before} → ${r.after} 바이트 (${((100 * r.after) / r.before).toFixed(1)}%)`);
+  console.log(`  • minify-dist  JS ${r.files.length}개  ${r.before} → ${r.after} 바이트 (${((100 * r.after) / r.before).toFixed(1)}%) · 소스맵 ${r.maps}(앱 밖 · CI 산출물)`);
 }
 
 async function afterPack(context) {
@@ -140,4 +149,4 @@ async function afterPack(context) {
   console.log(`  • minify-dist  asar 검증 통과 (${asarPath})`);
 }
 
-module.exports = { beforePack, afterPack, minifyCode, listAppJs, stage, verifyAsar, STAGE, ESBUILD_OPTS };
+module.exports = { beforePack, afterPack, minifyCode, listAppJs, stage, verifyAsar, mapsDirOf, STAGE, ESBUILD_OPTS };

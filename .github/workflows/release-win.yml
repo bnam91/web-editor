@@ -114,6 +114,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # 272행 MINIFY-SOURCEMAP-CI-ARTIFACT-01 — 압축한 앱 JS 의 소스맵(beforePack 이 dist/sourcemaps 에 씀 · 앱엔 안 실림 · 게시 안 함).
+      #   충돌 보고의 줄 번호를 원본으로 되돌릴 때 쓴다 → 판 sha 이름 · 오래 둠. 맵이 없으면(압축 안 돈 빌드) 실패로 알린다.
+      - name: Upload sourcemaps
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: win-sourcemaps-${{ github.sha }}
+          path: dist/sourcemaps/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Upload artifact (backup)
         if: always()
         uses: actions/upload-artifact@v7
