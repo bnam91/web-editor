@@ -210,7 +210,7 @@ test('B2 Bubble — 배경색 줄 = Fill 색 줄과 같은 부품(.prop-color-fi
     return { same: cls('bubble-bg-hex') === cls('txt-color-hex'), alpha: !!document.getElementById('bubble-bg-alpha'), sec,
              bg: window.__b.style.getPropertyValue('--bubble-bg').trim().toLowerCase() };
   });
-  expect(r).toEqual({ same: true, alpha: true, sec: 'special:Bubble', bg: '#ff0000' });
+  expect(r).toEqual({ same: true, alpha: true, sec: 'fill', bg: '#ff0000' });   /* ★기대 바뀜(rpqa 공용 S14 · asks A1 «Fill = 배경» · 탑 261129) — 배경색 줄 = Fill 절 below 슬롯(bubble-bg) · 줄 모드도 «글자색 칸만» 숨겨 배경이 남는다 · 부품·값(--bubble-bg) 그대로 */
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
