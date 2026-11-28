@@ -18,5 +18,6 @@ test('PS1 text Position 몸 = positionSectionHTML(posEl 있음 · X/Y 손짠 0)'
 });
 
 test('PS2 coin Position 머리 = positionHeadToolsHTML(stk-coin · 회전 없음)', () => {
-  assert.match(src('prop-sticker'), /positionHeadToolsHTML\(\{ prefix: 'stk-coin', rotCan: false \}\)/, '코인 Position 머리가 부품이 아니다(B13)');
+  /* ★기대 바뀜(rpqa asks S13 g2#12 · 탑 261128 — 이펙트·코인도 Rotation 칸(stk-rot-num)이 생겨 머리 = 스티커 공용 'stk' 부품(슬라이드 산다)) */
+  assert.match(src('prop-sticker'), /position: \(isText \|\| isIcon \|\| basic \|\| isGlow \|\| isCoin\) \? \{ headTools: positionHeadToolsHTML\(/, '코인 Position 머리가 부품이 아니다(B13)');
 });

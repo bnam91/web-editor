@@ -149,7 +149,8 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
   }
 
   // ⒜ 양성대조 — 센서스가 실제로 세고 있다(정규식이 0건을 세고 초록나는 것 방지)
-  assert.ok(numberInputs > 150, `센서스가 깨졌다: input[type=number] 를 ${numberInputs}개밖에 못 셌다`);
+  /* ★기대 바뀜(rpqa asks S13 g2#13): 150 → 140 — 코인 두께·광택·번짐 손짠 <input type=number> 셋이 공용 슬롯 숫자(layoutSlotNumberHTML 한 줄)로 들어감(148) · 양성대조 뜻(정규식이 0건을 세는가) 그대로 */
+  assert.ok(numberInputs > 140, `센서스가 깨졌다: input[type=number] 를 ${numberInputs}개밖에 못 셌다`);
 
   // ⒝ ★핵심 — 옛 «목록»(.prop-number)은 이 중 일부만 덮었다. 타입 주도는 전부 덮는다.
   assert.ok(outsideList.length > 0,

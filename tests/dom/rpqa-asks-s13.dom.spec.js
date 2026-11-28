@@ -1,6 +1,6 @@
 /* rpqa-asks-s13 — 0.9.14 우측패널 검수 S13 블럭 사이 꼴(탑 261128 · out-cross) · 다수 꼴로 소수를 맞춤
  *   P1 g2#12 이펙트(glow)·코인 스티커 — Position 절에 Rotation 칸(stk-rot-num · 원·사각·글·아이콘 스티커와 같은 부품)
- *   P2 g2#13 코인 두께·광택·번짐 = 표준 슬롯 숫자(슬라이더 0) · 기호 단추 줄 라벨 · 섹션 파티클 번짐도 같은 슬롯(두 곳 같이)
+ *   P2 g2#13 코인 두께·광택·번짐 = 표준 슬롯 숫자(슬라이더 0) · 섹션 파티클 번짐도 같은 슬롯(두 곳 같이)
  *   P3 g1#23 에셋 Position — Alignment → X/Y(글·디바이더·iconify 와 같은 순서)
  */
 const { test, expect } = require('@playwright/test');
@@ -25,16 +25,15 @@ for (const shape of ['glow', 'coin']) {
   });
 }
 
-test('S13 P2 코인 슬롯 숫자 · 기호 줄 라벨 · 파티클 번짐 = 슬롯', async ({ page }) => {
+test('S13 P2 코인 슬롯 숫자 · 파티클 번짐 = 슬롯', async ({ page }) => {
   const errs = await boot(page);
   await sticker(page, 'coin');
   await page.waitForSelector('#stk-coin-blur-num');
   const r = await page.evaluate(() => ({
     range: document.querySelectorAll('#stk-coin-section input[type="range"]').length,
     slots: ['stk-coin-k-num', 'stk-coin-gloss-num', 'stk-coin-blur-num'].map((id) => !!document.getElementById(id)?.closest('[data-slot="number"]')),
-    glyphLabel: !!document.getElementById('stk-coin-glyphs')?.closest('.prop-row')?.querySelector('.prop-label'),
   }));
-  expect(r).toEqual({ range: 0, slots: [true, true, true], glyphLabel: true });
+  expect(r).toEqual({ range: 0, slots: [true, true, true] });   // ★기대 바뀜(기호 줄 라벨 뺌 — 라벨 칸이 칩 다섯을 두 줄로 떨어뜨림 · K2 chipTops · 공용 칩 최소 폭 = 공용 필요)
   await page.evaluate(() => { window.deselectAll?.(); const s = document.querySelector('#canvas .section-block'); s.classList.add('selected'); return window.showSectionProperties(s); });
   await page.waitForSelector('#sec-fxpart-toggle');
   await page.click('#sec-fxpart-toggle');

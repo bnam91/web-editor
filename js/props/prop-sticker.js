@@ -414,6 +414,9 @@ export function showStickerProperties(block) {
   if (isGlow) put('effects', glowSectionHTML(block));
   const extra = isCount ? countSections(block) : isCoin ? coinSections(block) : isArrow ? arrowSections(block) : {};
   for (const [k, html] of Object.entries(extra)) if (k !== 'special' && k !== 'appearanceRadius') put(k, html);
+  /* S13 g2#12(블럭 사이 꼴 · 탑 261128) — 이펙트·코인 스티커도 Position = Rotation(원·사각·글·아이콘 스티커와 같은 부품 · 같은 칸 stk-rot-num · 키 rotation 그대로 — 그리개가 이미 이 둘을 돌린다 sticker-block.js _stkRotCss)
+     형광펜(면) = 그리개가 회전을 안 읽어 걷음 대상 아님(새 기능) · 화살표 = 각도 = 두 끝점(뜻한 꼴) */
+  if (isGlow || isCoin) put('position', positionSectionHTML({ prefix: 'stk', posEl: null, xy: false, rot: { p: 'stk', numberId: 'stk-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }));
   /* dev B2·B3(톱니 스탬프 · 인증마크) — U5 틀 위로 옮겨 심음: 블록 고유 절(special)로, 옛 절 id 는 sec id 로 남긴다(배선이 id 로 찾는다). */
   const _stkSpecials = [];
   if (_hlbSpecialHTML) _stkSpecials.push(sec('special', _hlbSpecialHTML, { title: 'Highlight' }));   // 선 형광펜 = Special «Highlight»(위 _hlbSpecialHTML 머리말)
@@ -440,7 +443,7 @@ export function showStickerProperties(block) {
     kind: { id: 'stk-fav-section', headTools: `
         <button class="prop-action-btn" id="stk-fav-add" title="${FAV_ALLOWED_SHAPES.includes(shape) ? '현재 스티커 스타일을 즐겨찾기에 추가' : '이 스티커 꼴은 즐겨찾기에 못 넣어요(원·사각·톱니·글·형광펜·아이콘만)'}"${FAV_ALLOWED_SHAPES.includes(shape) ? '' : ' aria-disabled="true"'}
           style="width:auto;padding:2px 8px;font-size:11px;${FAV_ALLOWED_SHAPES.includes(shape) ? '' : 'opacity:0.4;cursor:not-allowed;'}">★ 추가</button>` },
-    position: isCoin ? { headTools: positionHeadToolsHTML({ prefix: 'stk-coin', rotCan: false }) } : (isText || isIcon || basic) ? { headTools: positionHeadToolsHTML({ prefix: isText ? 'stk-t' : isIcon ? 'stk-icon' : 'stk' }) } : {},   // 표준 Position P3 — 머리 [슬라이드](IAL 없음 · 옛도 없음) · 코인 = 회전은 캔버스 손잡이라 슬라이드 막힘(B11 std2-pos · B13 std2-headtools 같은 뜻 — 합침)
+    position: (isText || isIcon || basic || isGlow || isCoin) ? { headTools: positionHeadToolsHTML({ prefix: isText ? 'stk-t' : isIcon ? 'stk-icon' : 'stk' }) } : {},   // 표준 Position P3 — 머리 [슬라이드](IAL 없음 · 옛도 없음) · S13 g2#12 — 이펙트·코인도 회전 칸(stk-rot-num)이 생겨 슬라이드 산다(옛 코인 막힘 걷음)
     stroke: isText ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-t-stk', on: tStrokeWidth > 0 }) } : isMark ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-ring', on: _ringBW > 0 }) } : {},
     effects: isText ? { id: 'stk-text-shadow-section', headTools: `
         ${checkHTML({ id: 'stk-t-shadow-on', label: '켜기', checked: tShadowOn, attrs: 'aria-label="그림자 켜기"' })}` } : {},   /* ②ⓒ(현빈 261123) — 이름 없이 홀로 선 켬/끔 = 체크 + 옆에 «켜기» 글 */
