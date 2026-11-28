@@ -702,11 +702,12 @@ function enhanceLinerPropPanel(block) {
   const _olHex = propPanel.querySelector('#lnr-outline-hex'), _olPick = propPanel.querySelector('#lnr-outline-color');
   const _olShow = (h) => { if (_olHex) _olHex.value = h.replace('#', '').toUpperCase(); const sw = _olPick?.closest('.prop-color-swatch'); if (sw) sw.style.background = h; };
   _olPick?.addEventListener('input', () => { _olShow(_olPick.value); read(); });
-  _olHex?.addEventListener('change', () => {   // HEX 칸 = 스와치와 같은 길(값 → 스와치 → read · 이력 한 칸) · 틀린 글 = 옛 값으로 되돌림
-    const m = /^#?([0-9a-f]{6})$/i.exec(_olHex.value.trim());
-    if (!m) { _olShow(_olPick.value); return; }
-    _olPick.value = '#' + m[1].toLowerCase(); _olShow(_olPick.value); read();
-    window.pushHistory?.('곡선 텍스트 외곽선'); window.scheduleAutoSave?.();
+  /* HEX 칸 = 색 코드 칸 배선 한 자리(color-picker wireHexText · color-hex-wiring-ssot A) — input = 바로 그림 · change/Enter = 이력 한 칸 · 틀린 글 = 옛 값 되돌림 */
+  window.wireHexText?.(_olHex, {
+    parse: window.parseHex6, format: window.formatHex6,
+    getCurrent: () => _olPick?.value,
+    onApply: (v) => { _olPick.value = v; _olShow(v); read(); },
+    onCommit: () => { window.pushHistory?.('곡선 텍스트 외곽선'); window.scheduleAutoSave?.(); },
   });
   propPanel.querySelector('#lnr-outline-color')?.addEventListener('change', () => { window.pushHistory?.('곡선 텍스트 외곽선'); window.scheduleAutoSave?.(); });
   propPanel.querySelector('#lnr-outline-width')?.addEventListener('input', (e) => { if (e.target.value !== '') read(); });
