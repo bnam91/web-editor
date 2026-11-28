@@ -1126,6 +1126,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 }
 
 /* 레이어 패널 드롭 인디케이터 */
+/* 66행 — 프레임 머리 줄 가운데에 놓으면 «안으로» (선과 같은 색 토큰) */
+.layer-drop-into { box-shadow: inset 0 0 0 var(--ui-focus-ring) var(--ui-accent-primary); border-radius: var(--ui-radius-sm); }
 .layer-drop-indicator {
   height: 3px; background: var(--ui-accent-primary);
   border-radius: 2px; flex-shrink: 0;

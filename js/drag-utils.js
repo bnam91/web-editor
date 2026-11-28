@@ -98,6 +98,7 @@ function clearDropIndicators() {
 
 function clearLayerIndicators() {
   document.querySelectorAll('.layer-drop-indicator').forEach(d => d.remove());
+  document.querySelectorAll('.layer-drop-into').forEach(el => el.classList.remove('layer-drop-into'));   // 66행 머리 줄 «안으로» 표시
 }
 
 function clearSectionIndicators() {
