@@ -1137,6 +1137,7 @@ function bindBlock(block) {
         clearDropIndicators();
 
         // 절대 위치 스타일 초기화
+        restoreFlowFillWidth(dragEl);   // 101 — 넣을 때 맞춘 폭 그대로면 원래 폭(100%)으로
         dragEl.style.position = '';
         dragEl.style.left = '';
         dragEl.style.top = '';
@@ -3244,7 +3245,9 @@ function _bindFrameFlowDrop(ss) {
           // append 후 측정해야 정확. 명시 px가 이미 있으면 보존(클램프 헬퍼 내부에서 정렬·측정 처리).
           if (window._clampTextFrameWidth) {
             if (!src.style.width || src.style.width === '' || src.style.width === '100%') {
+              const _s0 = src.style.width, _d0 = src.dataset.width;   // 101 — 넣기 전 폭(흐름으로 나올 때 되돌릴 값)
               window._clampTextFrameWidth(src, inner);
+              _markFlowFill(src, _s0, _d0);
             }
           } else if (!src.style.width || src.style.width === '') {
             src.style.width = innerFullWidth(inner);
@@ -3365,6 +3368,7 @@ function _bindFrameFlowDrop(ss) {
     _acceptDrop(src);
     /* 리뷰 ❶ — 자유 프레임에서 온 absolute 가 흐름 프레임에 들면 좌표가 남아 형제 위에 겹쳤다 ⇒ 캔버스 _moveFrameIntoFlow 와 같은 넷을 걷고 다시 태어나게 한다(push-before «뒤»라 ⌘Z 는 옛 좌표로) */
     if (ss.dataset.freeLayout !== 'true' && src.parentElement === ss && src.style.position === 'absolute') {
+      restoreFlowFillWidth(src);   // 101
       for (const k of ['position', 'left', 'top']) src.style[k] = '';
       delete src.dataset.offsetX; delete src.dataset.offsetY;
       window.rebirthFlowUnit?.(src);
@@ -3415,7 +3419,27 @@ function _frameOutsideParentAt(ev, el, parent) {
 }
 
 /* 좌표로 끌던 자식 프레임을 스택에 넣는다 — 처리기는 묶을 때의 position 으로 갈리니 흐름 단위로 다시 태어나게 한다(section-drag.js rebirthFlowUnit). */
+/* ★101 FREE-FRAME-TAKEOUT-TEXT-WIDTH-STUCK-01(지디 261128 승인) — 흐름 글 프레임(폭 100%)을 자유 프레임에 넣으면 내용 폭 px 로 맞춘다(_clampTextFrameWidth · 현빈 2026-10-11 통일).
+   옛: 흐름으로 다시 빼도 그 px(103) 그대로 → 섹션 가운데에서 −208 어긋남. ⇒ 넣을 때 «원래 폭·맞춘 폭»을 표식 하나(data-flow-fill = JSON {s,d,f})로 남기고,
+   흐름으로 나오는 길(캔버스 끌어내기 · 프레임→흐름 옮김 · 받기 몸 자유→흐름 · 레이어 빼기)에서 폭이 «맞춘 그대로»면 원래 폭으로 · 손으로 바꿨으면 그 폭 · 표식은 늘 지움.
+   ⛔표식은 «넣을 때만» 생긴다 — 옛 문서·이미 자유 프레임에 있던 글 프레임엔 키를 안 쓴다(열기만으론 바이트 0). 저장·⌘Z 는 DOM 그대로라 표식도 같이 간다. */
+function _markFlowFill(el, s0, d0) {
+  if (!el?.dataset || el.style.width === s0) return;   // 폭이 안 바뀌었으면 표식 0
+  el.dataset.flowFill = JSON.stringify({ s: s0 || '', d: d0 ?? null, f: el.style.width });
+}
+function restoreFlowFillWidth(el) {
+  if (!el?.dataset?.flowFill) return false;
+  let m = null; try { m = JSON.parse(el.dataset.flowFill); } catch (_) { m = null; }
+  delete el.dataset.flowFill;
+  if (!m || el.style.width !== m.f) return false;   // 손으로 폭을 바꿨으면 그대로(표식만 지움)
+  el.style.width = m.s;
+  if (m.d == null) delete el.dataset.width; else el.dataset.width = m.d;
+  return true;
+}
+window.restoreFlowFillWidth = restoreFlowFillWidth;   // 레이어 패널 빼기 길(layer-panel.js _dropFreeCoords)
+
 function _moveFrameIntoFlow(el, frame, ev) {
+  restoreFlowFillWidth(el);   // 101
   for (const k of ['position', 'left', 'top']) el.style[k] = '';
   delete el.dataset.offsetX; delete el.dataset.offsetY;
   frame.insertBefore(el, getDragAfterElement(frame, ev.clientY) || null);
