@@ -43,7 +43,7 @@ const LIM = () => (fx() && fx().LIMITS) || { thickness: [1, 40], bend: [-100, 10
 
 function chipGroup(id, attr, list, ui, cur) {
   return `<div class="prop-align-group" id="${id}" style="flex:1;">
-          ${list.map(k => `<button class="prop-align-btn${k === cur ? ' active' : ''}" data-${attr}="${k}" title="${ui[k]?.title || k}">${SVG(ui[k]?.icon || '')}</button>`).join('')}
+          ${list.map(k => `<button class="prop-align-btn${k === cur ? ' active' : ''}" data-${attr}="${k}" style="flex:1 1 0;min-width:0" title="${ui[k]?.title || k}">${SVG(ui[k]?.icon || '')}</button>`).join('')}
         </div>`;
 }
 

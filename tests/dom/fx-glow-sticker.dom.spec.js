@@ -110,9 +110,10 @@ test('F5 패널 — glow 절만 보이고(Shape·기본 절 숨김) · 세기·�
     const sd = () => b.querySelector('feGaussianBlur').getAttribute('stdDeviation');
     const slope = () => b.querySelector('feFuncA').getAttribute('slope');
     const sd0 = sd(), sl0 = slope();
-    const s = document.getElementById('stk-glow-int'); s.value = '20'; s.dispatchEvent(new Event('input', { bubbles: true }));
+    /* ★기대 바뀜(rpqa g2#14 · 탑 261128) — 슬라이더 stk-glow-int/spread 걷음 → 같은 값의 숫자 칸(-num · 같은 input 배선) */
+    const s = document.getElementById('stk-glow-int-num'); s.value = '20'; s.dispatchEvent(new Event('input', { bubbles: true }));
     out.int = b.dataset.intensity; out.slopeChanged = slope() !== sl0; out.sdSameAfterInt = sd() === sd0;
-    const sp = document.getElementById('stk-glow-spread'); sp.value = '15'; sp.dispatchEvent(new Event('input', { bubbles: true }));
+    const sp = document.getElementById('stk-glow-spread-num'); sp.value = '15'; sp.dispatchEvent(new Event('input', { bubbles: true }));
     out.spread = b.dataset.spread; out.sdChanged = sd() !== sd0;
     document.querySelector('#stk-glow-kind [data-fx-kind="flare"]').click();
     out.kind = b.dataset.fxKind; out.color = b.dataset.glowColor;

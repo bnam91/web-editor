@@ -5,7 +5,8 @@
  *   ★「다시 뿌리기」의 0.2초 페이드는 «상태 전이 표시»다(지디 ②-1: 효과 애니메이션은 넣지 않는다 — 화면 == 내보낸 것).
  */
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { checkHTML } from './_helpers.js';
+import { checkHTML, wireNumberScrub } from './_helpers.js';
+import { layoutSlotNumberHTML } from './_layout-section.js';
 
 const KIND_LABEL = { star: '별 반짝이', flare: '렌즈 플레어', dot: '빛점' };
 
@@ -34,22 +35,10 @@ export function glowSectionHTML(block) {
       <div class="prop-row"><span class="prop-label">심</span>
         ${colorFieldHTML({ idPrefix: 'stk-glow-core', hex: d.coreColor || '#ffffff', alpha: parseAlphaFromColor(d.coreColor || '#ffffff') })}
       </div>
-      <div class="prop-row"><span class="prop-label">세기</span>
-        <input type="range" class="prop-slider" id="stk-glow-int" min="0" max="100" step="1" value="${Number.isFinite(I) ? I : 70}">
-        <input type="number" class="prop-number" id="stk-glow-int-num" min="0" max="100" value="${Number.isFinite(I) ? I : 70}">
-      </div>
-      <div class="prop-row"><span class="prop-label">퍼짐</span>
-        <input type="range" class="prop-slider" id="stk-glow-spread" min="0" max="20" step="1" value="${Number.isFinite(SP) ? SP : 6}">
-        <input type="number" class="prop-number" id="stk-glow-spread-num" min="0" max="20" value="${Number.isFinite(SP) ? SP : 6}">
-      </div>
-      <div class="prop-row"><span class="prop-label">불투명도</span>
-        <input type="range" class="prop-slider" id="stk-glow-op" min="0" max="100" step="1" value="${Number.isFinite(OP) ? OP : 100}">
-        <input type="number" class="prop-number" id="stk-glow-op-num" min="0" max="100" value="${Number.isFinite(OP) ? OP : 100}">
-      </div>
-      <div class="prop-row" id="stk-glow-rays-row" style="display:${raysOn ? 'flex' : 'none'};"><span class="prop-label">갈래</span>
-        <input type="range" class="prop-slider" id="stk-glow-rays" min="${kind === 'star' ? 2 : 0}" max="${kind === 'star' ? 8 : 12}" step="1" value="${Number.isFinite(rays) ? rays : 4}">
-        <input type="number" class="prop-number" id="stk-glow-rays-num" min="${kind === 'star' ? 2 : 0}" max="${kind === 'star' ? 8 : 12}" value="${Number.isFinite(rays) ? rays : 4}">
-      </div>
+      ${layoutSlotNumberHTML({ id: 'stk-glow-int-num', label: '세기', min: 0, max: 100, value: Number.isFinite(I) ? I : 70 }).replace('aria-label="세기"></div>', 'aria-label="세기 %"><span class="prop-unit">%</span></div>')}
+      ${layoutSlotNumberHTML({ id: 'stk-glow-spread-num', label: '퍼짐', min: 0, max: 20, value: Number.isFinite(SP) ? SP : 6 })}
+      ${layoutSlotNumberHTML({ id: 'stk-glow-op-num', label: '불투명도', min: 0, max: 100, value: Number.isFinite(OP) ? OP : 100 }).replace('aria-label="불투명도"></div>', 'aria-label="불투명도 %"><span class="prop-unit">%</span></div>')}
+      ${layoutSlotNumberHTML({ id: 'stk-glow-rays-num', label: '갈래', min: kind === 'star' ? 2 : 0, max: kind === 'star' ? 8 : 12, value: Number.isFinite(rays) ? rays : 4 }).replace('class="prop-row ui-lay-slot-num"', `class="prop-row ui-lay-slot-num" id="stk-glow-rays-row" style="display:${raysOn ? 'flex' : 'none'};"`)}${/* rpqa g2#14 — 늘 보이는 슬라이더 넷 걷음(std128 W5 꼴 · 숫자 칸 id·범위·키 무변) · 세기·불투명도 = % 단위 칸 */ ''}
       <div class="prop-row">${checkHTML({ id: 'stk-glow-chroma', label: '색수차', checked: d.chroma === '1' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>
       <div class="prop-row">
@@ -87,22 +76,21 @@ export function wireGlowSection(panel, block, rerender) {
     onCommit: () => commit('글로우 심 색'),
   });
 
-  const pair = (sid, nid, key, label) => {
-    const s = $(sid), n = $(nid);
-    if (!s || !n) return;
+  const pair = (nid, key, label) => {
+    const n = $(nid);
+    if (!n) return;
     const apply = (v) => {
-      v = Math.min(+s.max, Math.max(+s.min, Math.round(+v || 0)));
-      block.dataset[key] = String(v); s.value = v; n.value = v; rerender();
+      v = Math.min(+n.max, Math.max(+n.min, Math.round(+v || 0)));
+      block.dataset[key] = String(v); n.value = v; rerender();
     };
-    s.addEventListener('input', () => apply(s.value));
     n.addEventListener('input', () => apply(n.value));
-    s.addEventListener('change', () => commit(label));
     n.addEventListener('change', () => commit(label));
+    wireNumberScrub($(nid + '-scrub'), n, { min: +n.min, max: +n.max });   // 라벨 끌기(표준 슬롯 숫자 · 옛 슬라이더 자리)
   };
-  pair('stk-glow-int', 'stk-glow-int-num', 'intensity', '글로우 세기');
-  pair('stk-glow-rays', 'stk-glow-rays-num', 'rays', '글로우 갈래');
-  pair('stk-glow-op', 'stk-glow-op-num', 'fxOpacity', '글로우 불투명도');
-  pair('stk-glow-spread', 'stk-glow-spread-num', 'spread', '글로우 퍼짐');
+  pair('stk-glow-int-num', 'intensity', '글로우 세기');
+  pair('stk-glow-rays-num', 'rays', '글로우 갈래');
+  pair('stk-glow-op-num', 'fxOpacity', '글로우 불투명도');
+  pair('stk-glow-spread-num', 'spread', '글로우 퍼짐');
 
   $('stk-glow-chroma')?.addEventListener('change', (e) => {
     block.dataset.chroma = e.target.checked ? '1' : '0'; rerender(); commit('글로우 색수차');
