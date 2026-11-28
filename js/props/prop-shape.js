@@ -54,6 +54,9 @@ function rgbToHex(rgb) {
   return '#' + m.slice(0, 3).map(n => parseInt(n).toString(16).padStart(2, '0')).join('');
 }
 
+/* 모자이크 설명(옛 prop-hint → 새로고침 단추 title · std2-hint B10) — 그릴 때와 캡처 뒤 라벨 되돌릴 때 같은 문장 */
+const MOSAIC_TIP = '밑 콘텐츠를 찍어 픽셀 모자이크로 가립니다. 옮기거나 크기를 바꾸면 다시 찍습니다 — 안 맞으면 위 버튼. 채우기 색은 무시됩니다.';
+
 const SHAPE_ICONS = {
   star:      `<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><polygon points="8,2 9.8,6.2 14.5,6.2 10.8,8.9 12.2,13.5 8,10.8 3.8,13.5 5.2,8.9 1.5,6.2 6.2,6.2" fill="#888"/></svg>`,
   rectangle: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="8" rx="1" stroke="#888" stroke-width="1.4" fill="none"/></svg>`,
@@ -188,7 +191,7 @@ export function showShapeProperties(block) {
         ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-redact-blur-num', label: '강도', value: redactBlur, min: 2, max: 20 }); return redactMode === 'mosaic' || legacyMosaic ? row : row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="도형을 얼굴·주민번호 등 위에 올리면 밑에 깔린 콘텐츠가 실시간으로 흐려집니다. 채우기 색상은 무시됩니다."`); })()}   <!-- 블러 설명 = 강도 줄 title(옛 prop-hint · B10 · 0.9.14 std2) --><!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 걷음 · id·키·범위 무변) -->
         <!-- 힌트 ≤2: 레거시 모자이크 고지가 뜨면 블러 설명 줄은 뺀다(고지가 같은 말을 한다) -->
         ${redactMode === 'mosaic' ? `
-        <button type="button" class="prop-btn" id="shape-redact-mosaic-refresh" title="밑 콘텐츠를 찍어 픽셀 모자이크로 가립니다. 옮기거나 크기를 바꾸면 다시 찍습니다 — 안 맞으면 위 버튼. 채우기 색은 무시됩니다." style="margin-top:8px;width:100%;">${window.isMosaicPending?.(block) ? '캡처 중…' : '지금 스냅샷 새로고침'}</button>
+        <button type="button" class="prop-btn" id="shape-redact-mosaic-refresh" title="${MOSAIC_TIP}" style="margin-top:8px;width:100%;">${window.isMosaicPending?.(block) ? '캡처 중…' : '지금 스냅샷 새로고침'}</button>
         ` : `
         `}
       </div>` });   // 표준 Effects 줄(0.9.14 224) — 머리 = 옛 켬/끔 체크(id·라벨 무변)
@@ -420,7 +423,7 @@ export function showShapeProperties(block) {
         && !window.isMosaicCaptured?.(block);
       btn.textContent = pending ? '캡처 중…' : (failed ? '캡처 실패 — 다시 시도' : '지금 스냅샷 새로고침');
       if (failed) btn.title = '밑 화면을 찍지 못해 회색으로 가려 둔 상태입니다(원본은 안 보임). 눌러서 다시 찍으세요.';
-      else btn.removeAttribute('title');
+      else btn.title = MOSAIC_TIP;   // 설명 = 이 단추 title(std2-hint B10) — 옛 removeAttribute 가 캡처마다 설명을 지우던 것
     };
     setLabel(undefined);
     if (p && typeof p.then === 'function') p.then(setLabel, () => setLabel(false));
