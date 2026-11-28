@@ -5980,8 +5980,16 @@ window.addLabelGroupBlock   = addLabelGroupBlock;
 window.makeIconTextBlock    = makeIconTextBlock;
 window.addIconTextBlock     = addIconTextBlock;
 window.makeTableBlock       = makeTableBlock;
-window.addTextBlock         = addTextBlock;
-window.addBlankTextBlock    = addBlankTextBlock;
+/* FRAME-TEXT-AUTO-TONE ⓑ — 사람이 새 글을 넣는 두 문(모든 호출자가 window 로 부른다) · 새로 생긴 글만 칠 있는 프레임 대비를 잰다
+   ⛔몸에 넣지 마라 — tests/unit/modal-frameify-gates·frame-textcenter 가 «function addTextBlock(» 몸을 읽는다 */
+const _toneNewText = (fn) => (...a) => {
+  const seen = new Set(document.querySelectorAll('#canvas .text-block'));
+  const r = fn(...a);
+  document.querySelectorAll('#canvas .text-block').forEach((tb) => { if (!seen.has(tb)) window.__gdTextTone?.syncFrameTextTone?.(tb); });
+  return r;
+};
+window.addTextBlock         = _toneNewText(addTextBlock);
+window.addBlankTextBlock    = _toneNewText(addBlankTextBlock);
 window._clampTextFrameWidth = _clampTextFrameWidth;
 window.isVisuallyBlankButHasBreaks = isVisuallyBlankButHasBreaks;
 /* ★현빈 261123 F S1-9 «⌘Z 한 번에 두 단계» — 묶기는 push-before(안의 pushHistory)라 «묶은 뒤» 표본이 없어 다음 push-after(정렬 등) 뒤 ⌘Z 가 묶기까지 걷었다.
@@ -7252,6 +7260,7 @@ function updateFrameBlock(blockId, partial = {}) {
   }
   // 12) 레이어 패널
   try { window.buildLayerPanel?.(); } catch (_) {}
+  if ('bg' in applied || 'bgImage' in applied || 'bgOpacity' in applied) window.__gdTextTone?.syncFrameTextTone?.(block);   // FRAME-TEXT-AUTO-TONE ⓐ — 배경 키를 쓴 때만 그 프레임 안 글(테두리·크기 등 = 무변)
 
   window.scheduleAutoSave?.();
 

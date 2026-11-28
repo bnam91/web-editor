@@ -1175,6 +1175,7 @@ function bindBlock(block) {
           bindPlacementDrag(row, dragEl);
         }
         window.syncAutoGridWidth?.(dragEl);   // F3 후속 — 자동 폭 그리드를 새 자리에 맞춘다(떠나면 100%). 규약: grid-block.js syncAutoGridWidth — ⛔pushHistory «앞»(끝 표본에 담기게)
+        window.__gdTextTone?.syncFrameTextTone?.(dragEl);   // FRAME-TEXT-AUTO-TONE ⓑ — 프레임 밖으로 끌어 꺼낸 글(마우스 끌기 · HTML5 끌기는 canvas-contrast.js dragend) · pushHistory «앞»
 
         window.buildLayerPanel?.();
         window.pushHistory?.();   // ★끝 상태(추출 완료) — 시작 상태는 onMove 첫 틱이 찍었다

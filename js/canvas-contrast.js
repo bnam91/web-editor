@@ -346,6 +346,64 @@ export function syncAllSectionCheckerTextTone(root) {
   r.querySelectorAll('.section-block').forEach(s => { syncSectionCheckerTextTone(s); n++; });
   return n;
 }
+/* ── 0.9.13 FRAME-TEXT-AUTO-TONE-01(현빈 22:02 [8] · 대성 261126) — 프레임 칠 위 글 자동 대비 ─────────────────────────
+ * 글 블럭(옛 그리드·표·그래프 안 제외)마다: 글~섹션 사이 프레임(.frame-block) 중 «칠»(색 α>0 · 그림)이 있을 때만 backdropRgbAt 으로 판정
+ *   (섹션만 어두우면 = 섹션/테마 몫 · 프레임 그리드 칸·호스트도 프레임이라 같은 규칙 — 그리드 칸 갈래 GRID-FRAME-GAP-TEXTTONE-01 이 이 함수를 부를 수 있다).
+ * 색 = 어두운 바탕 역할색 표 grid-block.js _GRID_ROLE_COLOR_ON_DARK(= editor-layout.css tone-auto-light · window.__gdGridRoleOnDark · 사본 0).
+ * 쓰기 = 인라인 color + 표식 data-tone-auto(= 넣은 값 · label-auto-color.js 선례) → 저장·⌘Z·HTML·PNG·Figma(인라인 먼저) 실림.
+ * ⛔표식 없는 인라인 색 · 표식과 다른 인라인 색 = 사용자 색 → 안 덮음(다르면 표식만 폐기) · 표식 없는 글은 «지금 색이 어두울 때만»(이미 밝은 라벨·어두운 테마 글 = 그대로)
+ *   · 바탕이 밝아지면 표식 값 그대로인 것만 걷는다.
+ * ★부르는 곳 = «사람 손 세 문»뿐(대성 261128 · 현빈 «0.9.13» 조건 = 손 안 댄 옛 문서 무변) — 관측자 없음:
+ *   ⓐ 프레임 Fill 바꿈(패널·여럿 칠·스포이트·MCP 배경 키) → 그 프레임 · ⓑ 글을 칠 있는 프레임에 새로 넣음/끌어 옮김 → 그 글 · ⓒ resetFrameTextTone → 그 글.
+ *   열기·페이지 전환·undo/redo·붙여넣기·템플릿·⌘D·lazy·rebindAll = 안 부른다. */
+const _ROLE_RE = /\btb-(h1|h2|h3|body|caption|label|bullet)\b/;
+let _colorProbe = null;
+const _normColor = (c) => { if (typeof document === 'undefined') return c; _colorProbe = _colorProbe || document.createElement('span'); _colorProbe.style.color = ''; _colorProbe.style.color = c; return _colorProbe.style.color; };
+const _ownPaint = (e) => { const cs = _cs(e); if (!cs) return false; const c = _parseWithAlpha(cs.backgroundColor); return !!((c && c.a > 0) || (cs.backgroundImage && cs.backgroundImage !== 'none')); };
+function _paintedFrameBelow(el) {
+  for (let e = el.parentElement; e; e = e.parentElement) {
+    if (e.classList && e.classList.contains('section-block')) return false;
+    if (!e.classList || !e.classList.contains('frame-block')) continue;
+    if (!_cs(e)) return false;
+    if (_ownPaint(e)) return true;
+  }
+  return false;
+}
+/** root(프레임·섹션·글 블럭) 안 글 블럭의 프레임 칠 대비를 맞춘다. @returns 바꾼 요소 수 */
+export function syncFrameTextTone(root) {
+  const map = typeof window !== 'undefined' ? window.__gdGridRoleOnDark : null;
+  if (!root || !root.querySelectorAll || !map) return 0;
+  let n = 0;
+  const tbs = root.classList && root.classList.contains('text-block') ? [root] : root.querySelectorAll('.text-block');
+  tbs.forEach((tb) => {
+    if (tb.closest(OWN_TONE_BLOCK_SEL)) return;
+    if (tb.closest('.section-block.lazy-unloaded, [data-lazy-bg]')) return;   // 리뷰 ① — lazy 가 그림을 내린 동안 = 원래 바탕을 모름 → 그대로
+    tb.querySelectorAll(_CONTENT_SEL).forEach((el) => {
+      const cur = el.style.color || '', mark = el.dataset.toneAuto;
+      if (cur && cur !== mark) { if (mark !== undefined) delete el.dataset.toneAuto; return; }   // 사용자 색
+      let want = '';
+      if (_paintedFrameBelow(el)) {
+        const rgb = backdropRgbAt(el);
+        if (!rgb) return;   // 리뷰 ② — 그라데이션·그림 칠 = 바탕 모름 → 그대로(:141 «못 재면 null» 규칙 · 표식도 안 걷음)
+        if (textToneOver(rgb) === 'light') {
+          const now = mark !== undefined ? null : _parse(getComputedStyle(el).color);
+          if (mark !== undefined || (now && textToneOver(now) === 'light')) want = _normColor(map[(el.className.match(_ROLE_RE) || [])[1]] || map.body);
+        }
+      }
+      if (want) { if (cur !== want) { el.style.color = want; n++; } el.dataset.toneAuto = want; }
+      else if (mark !== undefined) { el.style.color = ''; delete el.dataset.toneAuto; n++; }
+    });
+  });
+  return n;
+}
+/** ⓒ 글자색 «자동»으로 되돌림 — 그 글의 인라인 글자색(사용자 색 포함)을 걷고 프레임 칠 대비를 다시 맞춘다. @returns 맞춘 글 블럭 수 */
+export function resetFrameTextTone(el) {
+  const tb = el && el.closest ? el.closest('.text-block') : null;
+  if (!tb || tb.closest(OWN_TONE_BLOCK_SEL)) return 0;
+  tb.querySelectorAll(_CONTENT_SEL).forEach((c) => { c.style.color = ''; delete c.dataset.toneAuto; });
+  syncFrameTextTone(tb);
+  return 1;
+}
 
 /* 1013t1C3 고침 — 원형 조각 안 라벨을 «재서 맞춘» 결과(폭·높이 한계 · 라벨 숨김 · 이름 숨김 · 이름 줄 수 · 고침 2: 줄인 글자 크기 --grb-pie-tag-fs). 쓰는 자 = drag-utils.js grbPieFitTags(이 이름들을 여기서 읽어 간다 — 목록은 한 벌).
    그려진 글자 크기에서 나온 값이라 저장에 굳히지 않는다(열면 아래 syncGraphTone 이 다시 재게 한다) ⇒ 파생 변수 목록에 올린다. 읽는 자 = css/editor-graph.css .grb-pie-tag / .grb-pie-name. */
@@ -552,7 +610,17 @@ if (typeof window !== 'undefined') {
     (typeof document !== 'undefined' && document.getElementById('canvas-wrap')?.style.background) || ''
   );
   /* ★G5·G6 글자 톤 — grid-block.js 는 import 대신 이 전역으로 받는다(그 파일 renderGridBlock 의 주석 참조). */
-  window.__gdTextTone = { backdropRgbAt, textToneOver, textToneAt, syncTableHeaderTone, syncGraphTone, DERIVED_AUTO_VARS, graphFieldShown, GRAPH_PIE_FIT_VARS };
+  window.__gdTextTone = { backdropRgbAt, textToneOver, textToneAt, syncTableHeaderTone, syncGraphTone, DERIVED_AUTO_VARS, graphFieldShown, GRAPH_PIE_FIT_VARS, syncFrameTextTone, resetFrameTextTone };
+  /* ⓑ 끌어 옮김 — 캔버스 HTML5 끌기(block-drag·section-drag 의 drop 이 모두 dragState.dragSrc 를 옮긴다)는 drop 다음 dragend 가 끌린 요소에 온다
+     ⇒ 놓은 뒤 «담은 프레임·섹션»이 바뀌었을 때만 그 글을 잰다(제자리 놓기·취소 = 무변). 마우스 끌기(자유배치 밖으로 꺼냄)는 block-drag.js 가 부른다. */
+  const _dragFrom = new WeakMap();
+  const _hostOf = (e) => e.parentElement && e.parentElement.closest('.frame-block, .section-block');
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('dragstart', (e) => { const t = e.target; if (t && t.nodeType === 1 && t.closest('#canvas')) _dragFrom.set(t, _hostOf(t)); }, true);
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('dragend', (e) => {
+    const t = e.target; if (!t || !_dragFrom.has(t)) return;
+    const was = _dragFrom.get(t); _dragFrom.delete(t);
+    if (t.isConnected && _hostOf(t) !== was && (t.classList.contains('text-block') || t.querySelector('.text-block'))) syncFrameTextTone(t);
+  }, true);
   /* ★한 깔때기 관찰자 — #canvas 가 생긴 뒤 한 번. 그리드는 window.renderGridBlock 으로 다시 그린다. */
   const _goTone = () => { const cv = document.getElementById('canvas');
     if (cv) installTextToneObserver(cv, { onGrid: (b) => window.renderGridBlock?.(b) }); };
