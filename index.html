@@ -1851,7 +1851,10 @@
 <script type="module" src="js/freehand-tool.js"></script>
 <script src="js/annotation-select.js"></script>
 <script src="js/sticker-select.js"></script>
+<script src="js/cell-span-grid.js"></script><!-- S1 — 표 rowspan/colspan 칸 셈 한 벌(prop-table · table-cell-select · Figma) -->
 <script src="js/table-cell-select.js"></script>
+<script src="js/table-handles.js"></script><!-- T2 — 표 캔버스 손잡이(＋ · 머리띠 · 경계 · 모서리) -->
+<script src="js/table-cell-img.js"></script><!-- 0.9.14 표 S6 — 칸 그림(td[data-cell-img] > .tbl-img-cell) -->
 <script src="js/asset-rotate.js"></script>
 <script type="module" src="js/gradient-select.js"></script>
 <script type="module" src="js/gradient-line-overlay.js"></script>
@@ -2035,6 +2038,13 @@
       <line x1="1" y1="6" x2="11" y2="6"/>
     </svg>
     병합 해제
+  </div>
+  <div class="bcm-item" id="bcm-cell-img" style="display:none;">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
+      <rect x="1" y="1" width="10" height="10" rx="1"/>
+      <path d="M2 9l3-3 2 2 1.5-1.5L10 9"/>
+    </svg>
+    칸 그림 넣기
   </div>
   <!-- ★섹션 분리(D1, 2026-10-01) — 누른 블럭이 «합쳐 넣은 상자»(.section-merged-part) 안일 때만. ⌘⇧M 과 같은 일. -->
   <div class="bcm-item" id="bcm-section-split" style="display:none;">

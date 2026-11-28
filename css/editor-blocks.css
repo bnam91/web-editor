@@ -1379,6 +1379,13 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   outline-offset: -2px;
   background-image: linear-gradient(var(--sel-color-fill, rgba(43,138,255,0.16)), var(--sel-color-fill, rgba(43,138,255,0.16)));
 }
+/* 0.9.14 표 S4 — 고른 칸 서식(js/props/prop-table-cell.js · td 인라인 css 변수) · 열 색(_applyColColors 인라인 color/background-color)보다 이긴다 */
+.table-block .tb-table td[style*="--tc-fg"] { color: var(--tc-fg) !important; }
+.table-block .tb-table td[style*="--tc-bg"] { background-color: var(--tc-bg) !important; }
+.table-block .tb-table td[style*="--tc-bd"] { border: var(--tc-bd) solid var(--tbl-line-color, #ccc) !important; }
+/* 0.9.14 표 S6 — 칸 그림(js/table-cell-img.js) · 원형 · 고른 칸에선 끌기 = 위치 */
+.table-block .tb-table td[data-cell-img] > .tbl-img-cell.tbl-img-round { border-radius: 50%; }
+.table-block.selected .tb-table td.cell-selected > .tbl-img-cell { cursor: move; }
 .tb-table {
   width: 100%;
   border-collapse: collapse;
@@ -1471,6 +1478,9 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
   vertical-align: middle;
 }
 .table-block[data-style="borderless"] .tb-table thead th { background: var(--tbl-header-bg, transparent); font-weight: 600; color: var(--tbl-header-fg, var(--tbl-text-color, var(--ui-text-dim))); }
+/* 0.9.14 표 7단계 — 블럭 세로 정렬(dataset.cellVAlign · 없으면 위 테마 규칙의 middle 그대로) · 칸 인라인(칸 패널)이 이긴다 */
+.table-block[data-cell-v-align="top"] .tb-table th, .table-block[data-cell-v-align="top"] .tb-table td { vertical-align: top; }
+.table-block[data-cell-v-align="bottom"] .tb-table th, .table-block[data-cell-v-align="bottom"] .tb-table td { vertical-align: bottom; }
 
 /* ──────────────────────────────────────────────
    라인 표시/숨김 옵션 (모든 테마 공통)

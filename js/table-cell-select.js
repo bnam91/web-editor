@@ -10,34 +10,11 @@
   // ── 논리 그리드 (rowspan/colspan 반영) ──────────────────────────
   // trs: tr 배열. 반환 grid[r][c] = { cell, ar, ac, isAnchor, phys, rs, cs }
   //   ar/ac = 앵커(좌상) 논리좌표, isAnchor = 그 셀의 좌상 슬롯인지, phys = tr 내 물리 인덱스.
-  function buildGrid(trs) {
-    const grid = [];
-    trs.forEach((tr, r) => {
-      grid[r] = grid[r] || [];
-      let c = 0, phys = 0;
-      [...tr.children].forEach(cell => {
-        const tag = cell.tagName;
-        if (tag !== 'TD' && tag !== 'TH') return;
-        while (grid[r][c] !== undefined) c++;
-        const rs = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
-        const cs = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
-        for (let dr = 0; dr < rs; dr++) {
-          for (let dc = 0; dc < cs; dc++) {
-            grid[r + dr] = grid[r + dr] || [];
-            grid[r + dr][c + dc] = { cell, ar: r, ac: c, isAnchor: dr === 0 && dc === 0, phys, rs, cs };
-          }
-        }
-        c += cs; phys++;
-      });
-    });
-    return grid;
-  }
+  const buildGrid = (trs) => window.cellSpanGrid.build(trs);   // S1 — 칸 셈 한 벌(js/cell-span-grid.js)
   window.__tableBuildGrid = buildGrid;
 
   const bodyTrs = (tbody) => [...tbody.querySelectorAll(':scope > tr')];
-  const gridColCount = (grid) => {
-    let m = 0; grid.forEach(row => { if (row) m = Math.max(m, row.length); }); return m;
-  };
+  const gridColCount = (grid) => window.cellSpanGrid.colCount(grid);
   const spanOf = (cell) => ({
     rs: Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1),
     cs: Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1),
@@ -84,11 +61,29 @@
   // block-drag click 핸들러(→ deselectAll → 셀 선택 소거)로 전파되는 것을 막는다.
   function armClickSwallow() { window.swallowNextClick({ on: document }); }   // 220 — 0ms 꼴 한 벌(js/click-swallow.js)
 
+  /* 표 리뷰 1차 ② — 걷은 뒤 class 가 비면 속성째 뗀다(옛 문서 칸 클릭·Esc·저장 = <td class=""> 바이트 변화 + ⌘Z 빈 걸음이던 것) */
+  function unmark(c) { c.classList.remove('cell-selected'); if (!c.classList.length) c.removeAttribute('class'); }
   function clearMarks() {
-    document.querySelectorAll('td.cell-selected, th.cell-selected').forEach(c => c.classList.remove('cell-selected'));
+    document.querySelectorAll('td.cell-selected, th.cell-selected').forEach(unmark);
   }
   function clearSel() { clearMarks(); window._tblSel = null; }
   window.tableClearCellSelection = clearSel;
+  window.tblClearSelection = clearSel;   // 0.9.14 표 통일 — 캔버스 손잡이(T2)가 부르는 이름
+
+  // 본문 논리 좌표 사각(거꾸로·표 밖은 맞춰 자름) → 병합 칸을 품도록 펼쳐 고른다. 펼친 사각 또는 null.
+  window.tblSelectRect = function (block, r0, c0, r1, c1) {
+    const tbody = block && block.classList && block.classList.contains('table-block') && block.querySelector('.tb-table tbody');
+    if (!tbody) return null;
+    const grid = buildGrid(bodyTrs(tbody));
+    const R = grid.length, C = gridColCount(grid);
+    if (!R || !C) return null;
+    const cl = (v, n) => Math.max(0, Math.min(n - 1, v | 0));
+    const a = grid[cl(Math.min(r0, r1), R)][cl(Math.min(c0, c1), C)];
+    const b = grid[cl(Math.max(r0, r1), R)][cl(Math.max(c0, c1), C)];
+    if (!a || !b) return null;
+    applyRect(tbody, a.cell, b.cell);
+    return window._tblSel ? { ...window._tblSel.rect } : null;
+  };
 
   // 앵커/포커스 셀로 직사각 범위 마킹
   function applyRect(tbody, aCell, fCell) {
@@ -108,6 +103,121 @@
     }
     window._tblSel = { tbody, anchorCell: aCell, rect };
   }
+
+  function toggleCell(tbody, cell) {
+    const st = window._tblSel;
+    if (!st || st.tbody !== tbody) clearMarks();
+    if (cell.classList.contains('cell-selected')) unmark(cell); else cell.classList.add('cell-selected');
+    const sel = [...tbody.querySelectorAll('td.cell-selected')];
+    if (!sel.length) { window._tblSel = null; return; }
+    const grid = buildGrid(bodyTrs(tbody));
+    let r0 = Infinity, c0 = Infinity, r1 = -1, c1 = -1, area = 0;
+    for (const td of sel) {
+      const p = findCellPos(grid, td); if (!p) continue;
+      const { rs, cs } = spanOf(td);
+      r0 = Math.min(r0, p.r); c0 = Math.min(c0, p.c); r1 = Math.max(r1, p.r + rs - 1); c1 = Math.max(c1, p.c + cs - 1); area += rs * cs;
+    }
+    const full = area === (r1 - r0 + 1) * (c1 - c0 + 1);
+    window._tblSel = { tbody, anchorCell: cell.classList.contains('cell-selected') ? cell : sel[sel.length - 1], rect: full ? { r0, c0, r1, c1 } : null };
+  }
+  // 고르기가 바뀌면 패널을 다시 그린다(칸 있으면 칸 패널 · prop-table.js 가 가른다)
+  function notify(block) { if (block.classList.contains('selected')) window.showTableProperties?.(block); }
+
+  // ── S2(0.9.14 테이블 리팩터) — 칸 범위 ⌘C → OS 글자 TSV ─────────────────
+  //   그리드 _grdRangeClipText(prop-grid.js)와 같은 자: 칸 글 innerText · 칸 안 탭/줄바꿈 → 공백 · 병합은 앵커에만 ·
+  //   placeholder · 그림 행 = 빈 글 · 모두 비면 «고디터 표 칸 w×h». 범위 없으면 false(블럭 복사 그대로 · editor.js _appCopy).
+  //   표 DOM 은 안 바꾼다 — 읽기만.
+  window.tblCopyRange = function () {
+    const st = window._tblSel;
+    const tbody = st && st.tbody;
+    if (!tbody || !tbody.isConnected || !st.rect) return false;
+    const block = tbody.closest('.table-block');
+    if (!block || !block.classList.contains('selected')) return false;
+    if (!tbody.querySelector('td.cell-selected')) return false;
+    const grid = buildGrid(bodyTrs(tbody));
+    const { r0, c0, r1, c1 } = st.rect;
+    const textOf = (slot) => {
+      if (!slot || !slot.isAnchor) return '';
+      const cell = slot.cell;
+      if (cell.dataset.isPlaceholder === 'true' || cell.closest('tr')?.dataset.rowImg === 'true') return '';
+      return (cell.innerText || '').replace(/[\t\r\n]+/g, ' ').trim();
+    };
+    const lines = [];
+    for (let r = r0; r <= r1; r++) {
+      const row = [];
+      for (let c = c0; c <= c1; c++) row.push(textOf(grid[r] && grid[r][c]));
+      lines.push(row.join('\t'));
+    }
+    const w = c1 - c0 + 1, h = r1 - r0 + 1;
+    const tsv = lines.join('\n');
+    window.claimInternalClipboard?.(tsv.replace(/[\t\n]/g, '') ? tsv : `고디터 표 칸 ${w}×${h}`);
+    window.showToast?.(`표 칸 ${w}×${h} 복사됨`);
+    return true;
+  };
+
+  // ── S3(0.9.14 테이블 리팩터) — 엑셀 TSV → 고른 칸부터 붙여넣기 ─────────────
+  //   paste 사건(OS 글은 여기에만 실린다 · ⌘V keydown 길은 _scratchJustHandledPaste 를 보고 물러난다 — vector-block.js 와 같은 꼴).
+  //   조건: 본문 칸 고름(편집 중 아님) · 그림 클립 아님 · 글에 탭 또는 줄바꿈 · 고디터 안 클립이 더 새로우면(우리 TSV 제외) 손 0.
+  //   표보다 크면 행 늘림(≤500 · 패널 «+» 와 같은 꼴) · 열은 자르고 알림 · 대상 안 병합 칸 = 거절 + 알림 · 그림 행 칸은 건너뜀.
+  //   shortcut: 엑셀 따옴표 칸(칸 안 줄바꿈 "a\nb")은 줄로 갈라 읽는다 — 그런 칸이 실제로 오면 RFC4180 식 파싱으로.
+  const TBL_ROWS_MAX = 500;   // addTableBlock 의 행 상한과 같은 값(block-factory.js)
+  function _newBodyRow(block, tbody, cols) {
+    const tr = document.createElement('tr');
+    for (let i = 0; i < cols; i++) { const td = document.createElement('td'); td.setAttribute('contenteditable', 'false'); tr.appendChild(td); }
+    const rh = parseInt(block.dataset.rowH) || 0;
+    const prevH = rh > 0 ? rh : (tbody.lastElementChild ? tbody.lastElementChild.offsetHeight : 0);
+    if (prevH > 0) tr.style.height = prevH + 'px';
+    tbody.appendChild(tr);
+  }
+  document.addEventListener('paste', (e) => {
+    const a = document.activeElement;
+    if (a && (a.isContentEditable || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+    const st = window._tblSel, tbody = st && st.tbody;
+    if (!tbody || !tbody.isConnected || !st.rect || !tbody.querySelector('td.cell-selected')) return;
+    const block = tbody.closest('.table-block');
+    if (!block || !block.classList.contains('selected')) return;
+    if ([...(e.clipboardData?.items || [])].some((it) => it.type.startsWith('image/'))) return;
+    const text = e.clipboardData?.getData('text/plain') || '';
+    if (!/[\t\n\r]/.test(text)) return;
+    if (window.clipboardPrefersInternal?.(e) && window._internalClipboardText !== text) return;
+    e.preventDefault();
+    window._scratchJustHandledPaste = true;
+    setTimeout(() => { window._scratchJustHandledPaste = false; }, 100);
+
+    const rows = text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').map((l) => l.split('\t'));
+    const h = rows.length, w = Math.max(...rows.map((r) => r.length));
+    const { r0, c0 } = st.rect;
+    let grid = buildGrid(bodyTrs(tbody));
+    const C = gridColCount(grid);
+    const wc = Math.min(w, C - c0);
+    const hc = Math.min(h, TBL_ROWS_MAX - r0);
+    if (wc <= 0 || hc <= 0) { window.showToast?.('붙일 자리가 표 밖이에요'); return; }
+    for (let r = r0; r < Math.min(r0 + hc, grid.length); r++) {
+      for (let c = c0; c < c0 + wc; c++) {
+        const s = grid[r] && grid[r][c];
+        if (s && (s.rs > 1 || s.cs > 1)) { window.showToast?.('붙일 자리에 병합된 칸이 있어요 — 병합을 풀고 붙여 주세요'); return; }
+      }
+    }
+    window.ensureHistoryCheckpoint?.();
+    while (bodyTrs(tbody).length < r0 + hc) _newBodyRow(block, tbody, C);
+    grid = buildGrid(bodyTrs(tbody));
+    for (let i = 0; i < hc; i++) {
+      for (let j = 0; j < wc; j++) {
+        const s = grid[r0 + i] && grid[r0 + i][c0 + j];
+        if (!s || !s.isAnchor || s.cell.closest('tr')?.dataset.rowImg === 'true') continue;
+        const v = rows[i][j] ?? '';
+        if (v === '' && s.cell.dataset.isPlaceholder === 'true') continue;   // 빈 글로 안내 글(placeholder)을 지우지 않는다
+        if (window.tblSetCellText) window.tblSetCellText(s.cell, v); else s.cell.textContent = v;   // S6 — 칸 그림은 남긴다
+        delete s.cell.dataset.isPlaceholder;
+      }
+    }
+    applyRect(tbody, grid[r0][c0].cell, grid[r0 + hc - 1][c0 + wc - 1].cell);
+    window.pushHistory?.('표 붙여넣기');
+    window.scheduleAutoSave?.();
+    const cut = [w > wc ? `${w - wc}열` : '', h > hc ? `${h - hc}행` : ''].filter(Boolean).join(' · ');
+    window.showToast?.(cut ? `표 칸 ${wc}×${hc} 붙임 — ${cut} 잘림(표 밖)` : `표 칸 ${wc}×${hc} 붙임`);
+    if (block.classList.contains('selected')) window.showTableProperties?.(block);
+  });
 
   // ── 병합 ──────────────────────────────────────────────────────
   window.mergeSelectedCells = function () {
@@ -153,7 +263,7 @@
     if (rspan > 1) tlCell.setAttribute('rowspan', String(rspan)); else tlCell.removeAttribute('rowspan');
     if (cspan > 1) tlCell.setAttribute('colspan', String(cspan)); else tlCell.removeAttribute('colspan');
     const merged = texts.join(' ');
-    if (merged !== (tlCell.textContent || '').trim()) tlCell.textContent = merged;
+    if (merged !== (tlCell.textContent || '').trim()) { if (window.tblSetCellText) window.tblSetCellText(tlCell, merged); else tlCell.textContent = merged; }
 
     clearMarks();
     tlCell.classList.add('cell-selected');
@@ -182,7 +292,7 @@
     const td = document.createElement('td');
     td.setAttribute('contenteditable', 'false');
     if (template) {
-      if (template.className) { td.className = template.className; td.classList.remove('cell-selected'); }
+      if (template.className) { td.className = template.className; unmark(td); }
       const ta = template.style && template.style.textAlign;
       if (ta) td.style.textAlign = ta;
     }
@@ -247,6 +357,77 @@
   //   그 시점엔 아직 undefined 다. 실제 호출(mousedown 런타임)때 window 에서 다시 읽는다.
   function suppressAncestorDrag(block) { return window.suppressAncestorDrag(block); }
 
+  // ── 6단계 — 헤더 칸 고르기(클릭 · ⇧ 가로 범위) → ⌘M/우클릭 합치기·풀기 ─────────
+  //   저장 = 옛 키 mergedHeaderCols 그대로(updateTableBlock 한 문). 고르기 표식 = th.cell-selected(본문과 같은 표식 · 한 번에 한 쪽).
+  //   ⌘클릭(띄엄띄엄) = 거절. shortcut: 헤더는 한 줄(thead 첫 tr)만 본다 — 여러 줄 헤더가 생기면 cellSpanGrid 로.
+  const headTh = (block) => [...(block.querySelector('.tb-table > thead > tr')?.children || [])].filter((c) => c.tagName === 'TH');
+  function headSpans(block) {   // [{th, c0, c1}] 논리 열
+    let c = 0;
+    return headTh(block).map((th) => { const n = Math.max(1, th.colSpan || 1); const o = { th, c0: c, c1: c + n - 1 }; c += n; return o; });
+  }
+  function markHead(block, a, b) {
+    clearMarks(); window._tblSel = null;
+    const sp = headSpans(block);
+    let lo = Math.min(a, b), hi = Math.max(a, b);
+    sp.forEach((x) => { if (x.c1 >= lo && x.c0 <= hi) { lo = Math.min(lo, x.c0); hi = Math.max(hi, x.c1); } });
+    sp.forEach((x) => { if (x.c0 >= lo && x.c1 <= hi) x.th.classList.add('cell-selected'); });
+    return { lo, hi };
+  }
+  let _hAnchor = null;   // { block, c }
+  window.tblHeaderMergeToggle = function (block) {
+    block = block || document.querySelector('.table-block.selected');
+    if (!block) return false;
+    const sp = headSpans(block).filter((x) => x.th.classList.contains('cell-selected'));
+    if (!sp.length) return false;
+    let cur = [];
+    try { cur = JSON.parse(block.dataset.mergedHeaderCols || '[]'); } catch (_) { cur = []; }
+    if (!Array.isArray(cur)) cur = [];
+    const lo = sp[0].c0, hi = sp[sp.length - 1].c1;
+    let next;
+    if (sp.length === 1 && lo !== hi) next = cur.filter(([s]) => s !== lo);          // 합친 칸 하나 = 풀기
+    else if (sp.length >= 2) next = cur.filter(([s, n]) => s + n - 1 < lo || s > hi).concat([[lo, hi - lo + 1]]).sort((x, y) => x[0] - y[0]);
+    else { window.showToast?.('헤더 칸 두 개 이상 고르고 ⌘M'); return true; }
+    // 헤더 글 무손실 — mergedHeaderCols 만 주면 updateTableBlock 이 옛 th 글을 «차례대로» 다시 깔아 합친 뒤 칸 글이 밀리고 끝 글이 잘린다.
+    //   새 칸마다 «그 논리 열 범위에 있던 옛 칸 글»을 이어붙인 headers(시각 칸 목록)를 같이 준다(본문 mergeSelectedCells 와 같은 꼴 · 풀면 첫 칸에만) — 한 번에 그려 ⌘Z 한 칸.
+    const before = headSpans(block).map((x) => ({ c0: x.c0, t: (x.th.textContent || '').trim() }));
+    const C = before.length ? headSpans(block).slice(-1)[0].c1 + 1 : 0;
+    const headers = [];
+    for (let c = 0; c < C;) {
+      const m = next.find(([s0]) => s0 === c);
+      const n = m ? m[1] : 1;
+      headers.push(before.filter((o) => o.c0 >= c && o.c0 < c + n).map((o) => o.t).filter(Boolean).join(' '));
+      c += n;
+    }
+    const r = window.updateTableBlock?.(block.id, { headers, mergedHeaderCols: next });
+    if (!r || r.ok === false) { window.showToast?.('헤더 병합 실패: ' + (r?.message || '')); return true; }
+    const tip = window.getHistoryTip?.();
+    if (sp.length === 1) markHead(block, lo, lo); else markHead(block, lo, hi);
+    // 고르기 표식을 걷은 자리에 class="" 가 남아 끝 표본과 어긋나면 ⌘Z 가 «되돌리기 전 체크포인트»를 하나 더 쌓는다 → 끝 표본을 제자리에서 다시 찍는다(새 칸 0)
+    if (tip && tip.seq != null) window.restampHistoryTop?.(tip.seq);
+    window.scheduleAutoSave?.();
+    window.showToast?.(sp.length === 1 ? '헤더 병합 풀림' : `헤더 칸 ${hi - lo + 1}칸 합침`);
+    return true;
+  };
+
+  document.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    const th = e.target.closest && e.target.closest('.table-block .tb-table > thead th');
+    if (!th) return;
+    const block = th.closest('.table-block');
+    if (!block || !block.classList.contains('selected')) return;
+    if (th.getAttribute('contenteditable') === 'true') return;
+    if (document.activeElement && document.activeElement.isContentEditable) return;
+    const me = headSpans(block).find((x) => x.th === th);
+    if (!me) return;
+    e.preventDefault();
+    e.stopPropagation();
+    armClickSwallow();
+    if (e.metaKey || e.ctrlKey) { window.showToast?.('헤더는 이어진 가로 범위만 합칠 수 있어요 — ⇧클릭으로 고르세요'); return; }
+    if (e.shiftKey && _hAnchor && _hAnchor.block === block) markHead(block, _hAnchor.c, me.c0);
+    else { markHead(block, me.c0, me.c1); _hAnchor = { block, c: me.c0 }; }
+    notify(block);
+  }, true);
+
   // ── 셀 선택 입력(mousedown: shift-click / 드래그 사각) ──────────
   document.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
@@ -261,9 +442,22 @@
     // → 실제로 드래그가 일어났을 때만 그 click 1회를 삼켜 부분선택을 보존한다.
     //   (순수 클릭=캐럿 이동은 삼키지 않아 기존 동작 그대로.)
     if (cell.getAttribute('contenteditable') === 'true') { swallowClickIfDragged(e); return; }
+    // S6 — 이미 골라진 칸의 그림 위 = 그림 편집(끌기 위치 · 아래 변 높이 · table-cell-img.js)
+    if (!e.shiftKey && !e.metaKey && !e.ctrlKey && cell.classList.contains('cell-selected') && e.target.closest('.tbl-img-cell') && cell.dataset.cellImg === 'true'
+        && window.tblCellImgGesture?.(e, cell)) return;
     if (document.activeElement && document.activeElement.isContentEditable) return;
     const tbody = cell.closest('tbody');
     if (!tbody) return;
+
+    // 3단계(시안 v3) — ⌘클릭 = 한 칸 더하기/빼기. 고른 칸이 사각을 꽉 채우면 rect 를 둔다(⌘C·⌘V 가 씀) · 아니면 null(⌘M 은 표식으로 판정).
+    if (e.metaKey || e.ctrlKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleCell(tbody, cell);
+      armClickSwallow();
+      notify(block);
+      return;
+    }
 
     if (e.shiftKey) {
       const st = window._tblSel;
@@ -273,6 +467,7 @@
       e.stopPropagation();
       applyRect(tbody, anchor, cell);
       armClickSwallow();
+      notify(block);
       return;
     }
 
@@ -297,9 +492,11 @@
       document.removeEventListener('mousemove', onMove, true);
       document.removeEventListener('mouseup', onUp, true);
       restoreAncestorDrag();
-      // 드래그로 셀을 선택한 경우 직후 click을 삼켜 block-drag click(→deselectAll)이
-      // 방금 만든 셀 선택을 지우지 못하게 한다. 순수 클릭(미시작)은 일반 흐름 유지.
-      if (started) armClickSwallow();
+      // 직후 click을 삼켜 block-drag click(→deselectAll)이 방금 만든 셀 선택을 지우지 못하게 한다.
+      // (0.9.14 3단계부터 순수 클릭도 «그 칸 하나»를 고르므로 늘 삼킨다 · 더블클릭 편집은 dblclick 사건이라 그대로)
+      if (!started) applyRect(tbody, cell, cell);   // 3단계 — 맨 클릭 = 그 칸 하나
+      armClickSwallow();
+      notify(block);
     };
     document.addEventListener('mousemove', onMove, true);
     document.addEventListener('mouseup', onUp, true);

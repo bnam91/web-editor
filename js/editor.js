@@ -2263,6 +2263,7 @@ function _copyGridImgLineAsAsset() {
 let _keyCopyAt = 0, _keyPasteAt = 0, _keyCutAt = 0;
 function _appCopy() {
   if (window.grdCopyRange?.()) return;   // ★t3-04 U2b — 칸 범위가 있을 때만 참(prop-grid.js)
+  if (window.tblCopyRange?.()) return;   // 0.9.14 표 S2 — 표 본문 칸 범위가 있을 때만 참(table-cell-select.js · TSV)
   if (window.cmpCopyRange?.()) return;   // 0.9.14 비교 M2 — 고른 비교 칸이 있을 때만 참(comparison-block.js · TSV)
   if (_copyGridImgLineAsAsset()) return;   // ★t13A-01 — 그림 줄 하나 = 에셋 클립 + 줄 클립
   if (window.grdCopySelectedLines?.()) return;
@@ -2934,6 +2935,9 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     if (document.querySelector('.gap-block.selected')) {
       mergeSelectedGaps();
+    } else if (document.querySelector('.table-block.selected .tb-table > thead th.cell-selected')) {
+      /* 0.9.14 표 6단계 — 헤더 칸 합치기/풀기(mergedHeaderCols · table-cell-select.js) */
+      window.tblHeaderMergeToggle?.(document.querySelector('.table-block.selected'));
     } else if (document.querySelector('.table-block .tb-table td.cell-selected')) {
       /* #5-b 테이블 바디셀 병합 (table-cell-select.js) */
       window.mergeSelectedCells?.();
@@ -3408,6 +3412,9 @@ document.addEventListener('keydown', e => {
       return;
     }
     if (window.grdClearRange?.()) return;   // ★t3-04 U2b — 첫 Esc 는 칸 범위만 푼다(다음 Esc 는 아래 규칙 그대로)
+    /* 0.9.14 표 S4 — 첫 Esc 는 표 칸(본문·헤더) 고르기만 풀고 블럭 패널로(그리드 칸 범위와 같은 규칙) */
+    const _tblEsc = document.querySelector('.table-block.selected .tb-table .cell-selected');
+    if (_tblEsc) { const _tb = _tblEsc.closest('.table-block'); window.tblClearSelection?.(); window.showTableProperties?.(_tb); return; }
     /* ★0918 grid «상위 선택»(피그마식): 그리드의 줄/칸이 선택돼 있으면 첫 Esc 는 줄 선택만 풀고
        블럭 선택은 유지한다(이 상태의 Backspace = 블럭 삭제). 한 번 더 Esc 면 전체 해제. */
     const _gridSelEsc = document.querySelector('.grid-block.selected');

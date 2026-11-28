@@ -486,6 +486,9 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 - `s3v-icon-text.dom.spec.js:122` ⒤⒦ — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3.
 - `ft-restore-remeasures-at-other-width.dom.spec.js:112` X0 — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3(앞 2026-11-21 dev16 줄과 같은 칸).
 
+## 2026-11-24 · ds/0914-table-unify S2 이웃 묶음(srv workers 1 · 3파일씩) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `asset-imgedit-copy-scratch-1116.dom.spec.js:88` S3 — srv 묶음 1/1 빨강(재시도 초록) · srv workers 1 단독 ×3 0/3.
+
 ## 2026-11-24 · train/0913-d 표적 438(e301ce57f) — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `text-dot-anchor-clip.dom.spec.js:118` S2 — srv 표적 1 워커 flaky 1/1 · 머리 ×6 0/6 · dev bb85e952f 제품 판 ×6 0/6 빨강.
 

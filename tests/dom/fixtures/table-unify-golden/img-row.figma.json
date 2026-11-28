@@ -1,0 +1,99 @@
+{
+ "type": "table",
+ "id": "ID5",
+ "rows": [
+  {
+   "header": true,
+   "cells": [
+    {
+     "text": "이름",
+     "align": "center",
+     "color": "#222222",
+     "weight": 600,
+     "fontSize": 28
+    },
+    {
+     "text": "값",
+     "align": "center",
+     "color": "#222222",
+     "weight": 600,
+     "fontSize": 28
+    }
+   ]
+  },
+  {
+   "header": false,
+   "cells": [
+    {
+     "text": "a",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "1",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    }
+   ]
+  },
+  {
+   "header": false,
+   "cells": [
+    {
+     "text": "×",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    }
+   ]
+  },
+  {
+   "header": false,
+   "cells": [
+    {
+     "text": "c",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "3",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    }
+   ]
+  }
+ ],
+ "colCount": 2,
+ "rowCount": 4,
+ "showHeader": true,
+ "showVLines": true,
+ "outer": {
+  "x": false,
+  "y": true,
+  "width": 1
+ },
+ "showHLines": true,
+ "lineColor": "#cccccc",
+ "headerBg": "#f0f0f0",
+ "textColor": "#222222",
+ "cellAlign": "center",
+ "fontSize": 28,
+ "rowH": 0,
+ "height": 573
+}
