@@ -521,8 +521,11 @@ test('T13 ★색 피커 둘이 Grid 절 «안»에 각자 자기 로우에 있�
     assert.ok(pi > ri && pi > 0 && ri > 0, `★${pickId} 가 ${radioId} 보다 앞에 있다 — 로우 짝이 어긋났다`);
     /* 그 사이에 «다음 로우의 시작»이 끼면 다른 로우에 붙은 것이다. */
     const between = grid.slice(ri, pi);
-    assert.ok(!between.includes('<div class="prop-row">'),
-      `★${pickId} 가 ${radioId} 의 로우가 아니라 «다음 로우»에 붙었다`);
+    /* ★기대 바뀜(307 — 색 칸 = 체크 줄 «바로 밑» 자기 표준 .prop-row(줄 틈 6) · 그 사이 다른 줄 0) */
+    assert.strictEqual((between.match(/<div class="prop-row/g) || []).length, 1,
+      `★${pickId} 와 ${radioId} 사이에 줄이 끼었다 — 색 칸은 체크 줄 바로 밑 한 줄`);
+    assert.match(between, /<div class="prop-row">\$\{colorFieldHTML\(\{ $/,
+      `★${pickId} 가 자기 .prop-row 의 첫 칸이 아니다`);
   }
 
   /* ★키 넷이 모두 다르다 — 한 키에 섞으면 토글 한 번이 색을 지운다(그 까닭이 코드 주석에 있다). */

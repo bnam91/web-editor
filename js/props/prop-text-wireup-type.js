@@ -59,6 +59,7 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
       if (cls === 'tb-label') {
         if (!contentEl.style.backgroundColor) contentEl.style.backgroundColor = getComputedStyle(document.documentElement).getPropertyValue('--preset-label-bg').trim() || '#111111';
         // textgrad-ok: 라벨 전환 — 아래에서 clearTextGradient(라벨은 그라데이션 불가)
+        if (contentEl.dataset.toneAuto && contentEl.style.color === contentEl.dataset.toneAuto) { contentEl.style.color = ''; delete contentEl.dataset.toneAuto; }   // 프레임 자동 대비 색(canvas-contrast.js syncFrameTextTone) = 사용자 색 아님 → 라벨 색이 넣는다(리뷰 2판③)
         if (!contentEl.style.color) {
           contentEl.style.color = getComputedStyle(document.documentElement).getPropertyValue('--preset-label-color').trim() || '#ffffff';
           markLabelAutoColor(contentEl);   // 0920r5 polish2: «라벨이 넣은 색» 표식 — 라벨을 벗어나면 이 색만 걷어낸다
@@ -72,6 +73,7 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
         dropLabelAutoColor(contentEl);
       }
 
+      if (contentEl.dataset.toneAuto !== undefined) window.__gdTextTone?.syncFrameTextTone?.(tb);   // FRAME-TEXT-AUTO-TONE — 자동색 글의 태그를 바꾸면 새 역할색으로(옛 h3 표식이 본문에 남지 않게 · Z1)
       // 0918r2 textgrad: 라벨·불릿은 글자 그라데이션을 못 받는다(박스 배경이 같이 잘림 / ::marker 투명).
       //   그쪽으로 바꾸면 그라데이션을 풀고(인라인 color = «마지막 단색»이 그대로 드러난다), 글자색 피커 게이트도 다시 잰다.
       if (!window.textGradientAllowed?.(contentEl)) window.clearTextGradient?.(contentEl);

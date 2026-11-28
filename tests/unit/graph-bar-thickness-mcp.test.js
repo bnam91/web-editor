@@ -97,7 +97,7 @@ test('M4 패키징 — build.files 가 js/graph-limits.js 를 «포함»하고 �
   const files = require('../../package.json').build.files;
   assert.ok(files.includes('**/*'), '전부 포함 패턴이 사라졌다 — 아래 제외 판정이 의미를 잃는다');
   const rel = 'js/graph-limits.js';
-  const hit = files.filter(f => f.startsWith('!')).map(f => f.slice(1)).filter(g => {
+  const hit = files.filter(f => typeof f === 'string' && f.startsWith('!')).map(f => f.slice(1)).filter(g => {   // { from: '.minify-stage' } 묶음(객체)은 패턴 줄이 아니다 — APP-MINIFY-DIST-JS-01
     const base = g.replace(/^\*\*\//, '').replace(/\/\*\*$/, '').replace(/\/$/, '');
     return rel === base || rel.startsWith(base + '/') || (g.startsWith('*') && rel.endsWith(g.replace(/^\*+/, '')));
   });

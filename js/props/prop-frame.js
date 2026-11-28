@@ -838,11 +838,11 @@ function _renderAutoPanel(ss) {
      ★예전엔 ★같은 일을 하는 빌더가 ★★세 벌이었고(여기 · block-factory `_syncBgVars` · save-load `rebindAll`),
      ★★그 셋이 ★전부 ★«크기»를 ★안 보냈다 ⇒ ★★현빈 ③ 의 그 증상(크기를 손댈 수단이 0).
      ⛔여기에 ★제 벌을 ★다시 짓지 ★마라 — 소비자 명부 검사가 잡는다. */
-  const _syncFrameBgVars = () => { syncFrameBgVars(ss); };
+  const _syncFrameBgVars = () => { syncFrameBgVars(ss); window.__gdTextTone?.syncFrameTextTone?.(ss); };   // FRAME-TEXT-AUTO-TONE ⓐ — 패널 Fill 쓰기(단색·그라데이션·그림·＋/−·크기)는 모두 이 문을 지난다 → 그 프레임 안 글
 
   // ── 배경 투명도(bgOpacity) 슬라이더 (I2) ──
   /* 몸통은 frame-bg.js setFrameBgOpacity 한 벌(슬라이드 칸 패널과 같이 씀 · SLIDE-CELL-PANEL-PARITY-01) · A2 숫자 슬롯 = wireLayoutSection(change = 이력 한 칸 + 저장) */
-  wireLayoutSection({ w: { numberId: 'ss-bgopa-num', max: 100, apply: (v) => setFrameBgOpacity(ss, v), read: () => { const o = parseFloat(ss.dataset.bgOpacity); return Number.isFinite(o) && o >= 0 && o <= 1 ? Math.round(o * 100) : 100; } } });
+  wireLayoutSection({ w: { numberId: 'ss-bgopa-num', max: 100, apply: (v) => { setFrameBgOpacity(ss, v); window.__gdTextTone?.syncFrameTextTone?.(ss); },   /* train 7529e8f2d — 배경 투명도 바뀌면 글자 톤 다시 맞춤(슬라이더 길에 있던 것 · 숫자 슬롯에도) */ read: () => { const o = parseFloat(ss.dataset.bgOpacity); return Number.isFinite(o) && o >= 0 && o <= 1 ? Math.round(o * 100) : 100; } } });
 
   // 배경 이미지
   const bgImgBtn   = document.getElementById('ss-bg-img-btn');
@@ -945,7 +945,7 @@ function _renderAutoPanel(ss) {
 
   /* 표준 Fill F2 — − = 'transparent'(옛 단색 쓰기 길 그대로 = 그라데이션도 걷힘 · 이미지 = 슬롯이라 그대로) · ＋ = 지난 색 · 없으면 #FFFFFF(Figma 프레임 기본) */
   wireFillSection({ prefix: 'ss-fill', adapter: {
-    hide: (on) => { setFillHiddenKey(ss, on); window.scheduleAutoSave?.(); },   // F6-2b 숨김 — 키만(그리기 = css/editor-blocks.css 규칙 한 벌)
+    hide: (on) => { setFillHiddenKey(ss, on); window.__gdTextTone?.syncFrameTextTone?.(ss); window.scheduleAutoSave?.(); },   // ⓐ — 칠 숨김도 바탕 바뀜   // F6-2b 숨김 — 키만(그리기 = css/editor-blocks.css 규칙 한 벌)
     none: () => { fillLast.set(ss.id, bgGradCss || hexBg); applyBgSolid('transparent'); if (ss.dataset.bgImg) applyFrameBgImageInline?.(ss); showFrameProperties(ss); },
     add: () => { const c = fillLast.get(ss.id, '#ffffff'); if (/gradient\s*\(/i.test(c)) { ss.style.backgroundColor = ''; ss.style.background = c; ss.dataset.bg = c; _syncFrameBgVars(); window.scheduleAutoSave?.(); } else applyBgSolid(c); showFrameProperties(ss); },
     commit: () => window.pushHistory?.() } });

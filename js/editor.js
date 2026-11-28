@@ -3261,6 +3261,7 @@ document.addEventListener('keydown', e => {
               fr.style.backgroundColor = hex;
               fr.dataset.bg = hex;
               window.syncFrameBgVars?.(fr);
+              window.__gdTextTone?.syncFrameTextTone?.(fr);   // FRAME-TEXT-AUTO-TONE ⓐ 스포이트
               changed++;
             });
             if (changed) { window.pushHistory?.('프레임 배경 추출'); window.scheduleAutoSave?.(); }
