@@ -37,11 +37,11 @@ export function showDividerProperties(block) {
       <div class="prop-align-group" id="dvd-dir-group">
         <button class="prop-align-btn${!isVertical?' active':''}" data-dir="horizontal">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="7" x2="13" y2="7"/></svg>
-          가로
+          Horizontal
         </button>
         <button class="prop-align-btn${isVertical?' active':''}" data-dir="vertical">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="7" y1="1" x2="7" y2="13"/></svg>
-          세로
+          Vertical
         </button>
       </div>`),
       // 옛 「Line Style」 한 절 → 색·스타일·굵기 = Special «Line»(선이 곧 몸 · 현빈 F5-3 «구분선 = Special(Line)» · Stroke 2-2 이사와 같게) · 너비/길이 = Size
