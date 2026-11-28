@@ -228,7 +228,7 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
     /* ★기대 바뀜(표준 Layout 크기 모드 영어 · 현빈 261125 17:36 layout-en · 탑 워커 261125) — aria 값 바뀜은 이 명부 둘뿐 · 바뀐 토막 밖 글자는 그대로여야(밖 바뀜 = 빨강 · BT2_T6_MUT=ariaval 양성대조) */
     ARIA_CHANGE: [{ sel: '#grd-width-mode', attr: 'aria-label', from: '^너비 모드$', to: '^Width sizing$' }, { sel: '#grd-ratio', attr: 'aria-label', from: '\\(자동\\)', to: '\\(Hug\\)' }],
     dataRename: { 'data-bbg-x': 'data-bbg-h', 'data-bbg-y': 'data-bbg-v', 'data-cpos-x': 'data-cpos-h', 'data-cpos-y': 'data-cpos-v' },
-    LABEL_TO: { 'data-ha': '가로 정렬 · 모든 열', 'data-va': '세로 정렬 · 블록', 'grd-cell-align': '가로 정렬 · 이 칸', 'grd-cell-valign': '세로 정렬 · 이 칸', 'grd-line-align': '가로 정렬 · 이 줄', 'data-nva': '세로 정렬 · 이 열' },
+    LABEL_TO: { 'data-ha': '가로 정렬', 'data-va': '세로 정렬',   /* ★기대 바뀜(rpqa g3#1 · 탑 261128) — «가로 정렬 · 모든 열»(80/56)·«세로 정렬 · 블록»(68/56) 라벨 칸 잘림 → 짧은 낱말 · 긴 이름 = 라벨 title */ 'grd-cell-align': '가로 정렬 · 이 칸', 'grd-cell-valign': '세로 정렬 · 이 칸', 'grd-line-align': '가로 정렬 · 이 줄', 'data-nva': '세로 정렬 · 이 열' },
     HINT_GONE: ['^가로×세로 칸 수를 고른다$', '^줄이면 잘린 칸 내용은 사라진다', '^예: 1:1:2', '^행/열 사이 간격', '^격자와 아래 블럭 사이', '^칸 하나만 바꾸려면', '^이 칸에만 적용된다', '^칸과 칸 «사이»', '^자르기 전에는', '^그림 폭이 100%', '^비우면 자동', '행을 열 \\d+개의', '^이 열에 기본값이 걸려'],   // 마지막 = 칸 꾸미기 접기 제목 「· 열 기본값 있음」으로(M4 예산)
   }; T6_SPEC.strokeStd.scope += ', [data-part="fill"]';   /* ★표준 Fill F4(현빈 GO 261124) — 그리드 글자색 줄 = 표준 Fill 부품: 더함 면제 범위에 부품 안(눈·− 막힘 단추)만 · 탑 posFlow 줄과 떨어진 자리(판정 줄 무변) */
   if (UPDATE && fs.existsSync(GOLD('grid-panel'))) {

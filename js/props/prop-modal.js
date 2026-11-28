@@ -617,7 +617,7 @@ export function showModalProperties(block) {
     rerender(); commit();
     showModalProperties(block);
   }));
-  if (wNum) wNum.disabled = wMode !== 'fixed';   // 풀폭 = W 칸 막힘(옛 그대로 · 부품 꼴엔 W 막힘 칸이 없어 배선 쪽에서)
+  if (wNum) { wNum.disabled = wMode !== 'fixed'; if (wNum.disabled) wNum.title = '너비는 줄 폭이 정해요(Fill) — Width sizing 을 Fixed 로 바꾸면 칠 수 있다'; }   // g3#15 — 막힘 까닭(높이 칸 «Hug» 와 같은 꼴)   // 풀폭 = W 칸 막힘(옛 그대로 · 부품 꼴엔 W 막힘 칸이 없어 배선 쪽에서)
   /* 표준 Layout L2 — 숫자 칸 배선 = 부품(input = 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 되돌림(옛 «기본값으로» 폴백 자리) · 라벨 끌기 · 비율 사슬) */
   wireLayoutSection({ commit,
     w: { numberId: 'mdl-w-number', min: L.width.min, max: L.width.max, apply: _mdlKey('width'), read: () => _i('width', MODAL_DEFAULTS.width) },

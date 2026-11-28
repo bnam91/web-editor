@@ -60,7 +60,7 @@ export function showInfoCardProperties(block) {
         showFont: false, showWeight: false, showStyleGroup: false,
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,   // 배선은 크기칸(#ifc-typo-size-number) 하나만 찾는다 · 옛 슬라이더 ifc-num-slider 걷음 · 저장 키 numSize 그대로
-      }) : ''),
+      }).replace('<input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number"', '<span class="prop-label" title="숫자 글자 크기(px)">크기</span><input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number" aria-label="숫자 글자 크기"') : ''),   // g3#27 — 글꼴·굵기 줄 없이 크기 칸만 남아 무슨 크기인지 모름 → 라벨(부품 손 0)
       sec('fill', `
       <div class="prop-row"><span class="prop-label">Accent</span>${colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })}</div>
       <div class="prop-row"><span class="prop-label">Text</span>${colorFieldHTML({ idPrefix: 'ifc-text', hex: text, alpha: parseAlphaFromColor(text) })}</div>
