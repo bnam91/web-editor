@@ -246,7 +246,7 @@ export function showRadialProperties(block, idx) {
         ${checkHTML({ id: 'rdl-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
       </div>`}`, { headTools: appearanceHeadToolsHTML({ prefix: 'rdl' }) }),   // A4 — 점 마커도 Opacity(절이 늘 선다 · 모서리·자르기는 칸 마커만 · 옛 그대로)
       sec('typography', st.labelPos === 'none' ? '' : `
-      ${buildTypographySectionHtml({
+      <span class="prop-field-label">라벨</span>${/* A4(지디 261128 · g4#8) — 부위 라벨(graph «라벨/숫자» · step «제목/설명» 꼴) · 부품·id·키 무변 */ ''}${buildTypographySectionHtml({
         p: 'rdl-typo', bare: true, size: st.labelSize, sizeMin: L.labelSize.min, sizeMax: L.labelSize.max,
         weight: st.labelWeight === 'normal' ? '400' : '700',   // 위험 칸 R-1 GO(현빈 02:01) — 읽기 normal↔400 · bold↔700 · 저장은 옛 글자 그대로
         showFont: false, showWeight: true, showStyleGroup: false,
