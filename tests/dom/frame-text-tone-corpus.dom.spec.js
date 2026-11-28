@@ -18,7 +18,7 @@ const OUT = process.env.TONE_CORPUS_OUT || '';
 test.describe.configure({ mode: 'serial' });
 
 /* 페이지 안 공용 부품 — boot 가 window.__corp 로 한 번 세운다 */
-function installLib() {
+function installLib(raw) {
   const CS = '.tb-h1,.tb-h2,.tb-h3,.tb-body,.tb-caption,.tb-label,.tb-bullet';
   const c = document.getElementById('canvas');
   const proj = (root) => [...root.querySelectorAll('.text-block')].map((tb) => { const e = tb.querySelector(CS); return e ? (e.style.color || '') + '|' + (e.dataset.toneAuto ?? '-') : '?'; }).sort();
@@ -28,7 +28,7 @@ function installLib() {
     same: (a, b) => a.length === b.length && a.every((x, i) => x === b[i]),
     ser: () => window.getSerializedCanvas(),
     /* 하네스 원점은 보안 맥락이 아니다(crypto.subtle 없음 · 바닥 4689b2140 실측) ⇒ FNV-1a 두 벌(64비트 꼴) — 견줌용 지문이지 보안 아님 */
-    sha: async (s) => { let a = 0x811c9dc5, b = 0x01000193 ^ s.length; for (let i = 0; i < s.length; i++) { const k = s.charCodeAt(i); a = Math.imul(a ^ k, 0x01000193) >>> 0; b = Math.imul(b ^ k, 0x5bd1e995) >>> 0; } return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0'); },
+    sha: async (s) => { if (raw) return s; let a = 0x811c9dc5, b = 0x01000193 ^ s.length; for (let i = 0; i < s.length; i++) { const k = s.charCodeAt(i); a = Math.imul(a ^ k, 0x01000193) >>> 0; b = Math.imul(b ^ k, 0x5bd1e995) >>> 0; } return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0'); },
     open: async (html) => { c.innerHTML = html; window.rebindAll?.(); await tick(); },
     parsed: (html) => { const t = document.createElement('div'); t.innerHTML = html; return proj(t); },
   };
@@ -37,7 +37,7 @@ function installLib() {
 async function boot(page) {
   await page.setViewportSize({ width: 1500, height: 1200 });
   const errs = await bootApp(page);
-  await page.evaluate(installLib);
+  await page.evaluate(installLib, !!process.env.TONE_CORPUS_RAW);   // TONE_CORPUS_RAW=1 = 지문 대신 직렬 원문(두 런 견줄 때 id 정규화해서 바이트 비교)
   /* 그리드·표 조각 = 앱 공장에서 한 번 떠 둔다(손 HTML 사본 0) · 옛 꼴 7 = 프레임 문서 하나에 옛 레시피(frame-text-tone W1~W7 openOld 와 같은 꼴) */
   const kit = await page.evaluate(async () => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove());

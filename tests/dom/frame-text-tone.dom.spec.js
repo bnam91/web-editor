@@ -40,12 +40,13 @@ const fill = (page, id, bg) => page.evaluate(([id, bg]) => window.updateFrameBlo
 /* ⓑ 끌기 — 앱의 진짜 dragstart·drop 처리(bindPlacementDrag · section-drag · _bindFrameFlowDrop)를 합성 DragEvent 로 태운다.
  *   끌 단위 = 글의 묶인 감싸개(글 프레임 · 실측 probe: text-block 은 안 묶임) · 놓을 곳 = 섹션 안 또는 «글 프레임 아닌» 프레임(글 프레임엔 놓는 자리 없음). @returns 담은 곳이 바뀌었나 */
 async function dragTo(page, id, targetSel) {
-  return page.evaluate(([id, sel]) => {
+  return page.evaluate(async ([id, sel]) => {
     const tb = document.getElementById(id); let src = tb; while (src && !src._html5DragBound) src = src.parentElement;
     const tgt = document.querySelector(sel); if (!src || !tgt) return 'no-src-or-target';
     const host = (e) => e.parentElement && e.parentElement.closest('.frame-block, .section-block'), h0 = host(src);
     const dt = new DataTransfer(), rr = tgt.getBoundingClientRect(), at = { bubbles: true, cancelable: true, dataTransfer: dt, clientX: rr.left + rr.width / 2, clientY: rr.bottom - 6 };
     src.dispatchEvent(new DragEvent('dragstart', at));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));   // 앱은 dragstart 다음 프레임에 .dragging 을 단다(block-drag.js:652) — 같은 틱에 dragend 까지 쏘면 .dragging 이 남아 다음 끌기가 막힌다(탐침 P1 실측)
     tgt.dispatchEvent(new DragEvent('dragover', at)); tgt.dispatchEvent(new DragEvent('drop', at));
     src.dispatchEvent(new DragEvent('dragend', at));
     return src.isConnected && host(src) !== h0;
@@ -199,15 +200,31 @@ test('R3 [확정③] 자동값과 같은 색을 고르면 표식 지움 → 밝�
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
-test('P1 어두운 프레임 밖으로 끌어 옮긴 글(HTML5 끌기 · 섹션에 놓음) → 자동 색 걷힘', async ({ page }) => {
+/* P1 — 놓은 프레임 R 은 자유 배치(addFrameBlock 기본 · 탐침 R.free=true)라 안에 든 글 감싸개는 absolute 가 되고, 앱은 그 감싸개의 HTML5 dragstart 를 막는다
+ *   (block-drag.js «absolute 블록은 커스텀 mousemove drag» · 탐침 defaultPrevented=true) ⇒ 꺼내기는 진짜 마우스(더블클릭으로 고름 → 끌어 R 오른쪽 밖 섹션 자리 · free-frame-child-frame-dragout-section 꼴).
+ *   이 길 = block-drag.js 자유배치 꺼냄 onUp 의 syncFrameTextTone(ⓑ) · 들이기는 그대로 합성 HTML5(canvas-contrast.js dragend). */
+const _raf2 = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+const _unitAt = (page, id) => page.evaluate((id) => { let u = document.getElementById(id); while (u && !u._html5DragBound) u = u.parentElement; const r = u.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, inSection: u.parentElement.classList.contains('section-inner') }; }, id);
+/* ⏸ P1 = fixme(지디 261128 허락 «합성 끌기 전제 · 실앱 채점으로 대신 · 머리 먼저»):
+ *   놓는 x 를 «R 오른쪽 + 120px»로 둔 판은 인텔 54/54 ×2 · 꺼냄 고리(block-drag.js) 한 줄 빼면 P1 빨강(양성) — 그런데 dom-screen-px-census(고정 화면 px 오프셋) 래칫에 걸려 유닛 빨강.
+ *   배율 무관 자리(R·섹션 오른쪽 끝 가운데)로 바꾸면 [전제] 꺼내짐이 안 선다(R 이 섹션 끝 가까이 · 인텔 ×2) → 섹션·R rect 탐침 뒤 다음 커밋에서 되살린다.
+ *   그동안 이 길(자유 프레임 밖으로 마우스 꺼냄 → 자동 색 걷힘)은 실앱 채점 칸. */
+test.fixme('P1 어두운 자유 프레임 밖으로 끌어 꺼낸 글(진짜 마우스) → 자동 색 걷힘', async ({ page }) => {
   const { errs, s } = await realFrameScene(page);
   expect(s.R && !s.tIn, '[전제] 진짜 프레임 · 글은 밖').toBe(true);
   const before = await tone(page, s.t);
   expect(await fill(page, s.R, '#111111')).toBe(true);
   expect(await dragTo(page, s.t, '#' + s.R), '[전제] 프레임 안으로 옮겨짐').toBe(true);
   expect((await tone(page, s.t)).computed, '[전제] 안에선 밝은 글').toBe(OFF);
-  await page.evaluate(async () => { await window.addSection(); });   // 놓을 곳 = 빈 둘째 섹션(첫 섹션 바닥은 프레임 R 이 덮어 drop 이 R 로 넘어간다)
-  expect(await dragTo(page, s.t, '#canvas .section-block:last-of-type > .section-inner'), '[전제] 프레임 밖으로 옮겨짐').toBe(true);
+  await page.evaluate((R) => { window.deselectAll(); window._activeFrame = null; document.getElementById(R).scrollIntoView({ block: 'center' }); }, s.R); await _raf2(page);
+  /* 놓는 x = R 오른쪽 끝과 섹션 오른쪽 끝의 가운데(화면 px 끼리 · 고정 오프셋 없음 = 배율 무관 · dom-screen-px-census ⑷) */
+  const tx = await page.evaluate((R) => { const f = document.getElementById(R); return (f.getBoundingClientRect().right + f.closest('.section-block').getBoundingClientRect().right) / 2; }, s.R);
+  const w = await _unitAt(page, s.t);
+  await page.mouse.dblclick(w.x, w.y); await _raf2(page);
+  await page.mouse.move(w.x, w.y); await page.mouse.down();
+  for (let i = 1; i <= 12; i++) { await page.mouse.move(w.x + (tx - w.x) * i / 12, w.y); await _raf2(page); }
+  await page.mouse.up(); await _raf2(page);
+  expect((await _unitAt(page, s.t)).inSection, '[전제] 프레임 밖(섹션 흐름)으로 꺼내짐').toBe(true);
   expect(await tone(page, s.t)).toEqual(before);
   expect(errs, errs.join('\n')).toEqual([]);
 });
@@ -231,11 +248,13 @@ test('P4 단독 HTML 내보내기에 data-tone-auto 없음(자동 색은 그대�
     const OrigBlob = window.Blob, origClick = HTMLAnchorElement.prototype.click; let b = null;
     HTMLAnchorElement.prototype.click = function () {};
     window.Blob = function (parts, o) { b = (parts || []).join(''); return new OrigBlob(parts, o); };
-    try { await window.exportHTMLFile(); } catch (e) { b = 'THREW:' + (e && e.message); }
+    try { window.__admin._forceState({ ok: true, isAdmin: true }); await window.exportHTMLFile(); } catch (e) { b = 'THREW:' + (e && e.message); }
+    /* HTML 내보내기 = 관리자만(100 HTML-EXPORT-ADMIN-ONLY-01 · grid-cell-selected-leak:79 꼴) — 안 켜면 Blob 이 안 생겨 body=null(탐침 P4 실측) */
     window.Blob = OrigBlob; HTMLAnchorElement.prototype.click = origClick;
     return b;
   });
   expect(String(body).slice(0, 300), '내보내기가 던짐').not.toMatch(/^THREW:/);
+  expect(typeof body === "string" && body.length > 1000, "[전제] 내보낸 본문을 잡음").toBe(true);
   expect([/data-tone-auto/.test(body), /color:\s*rgb\(255,\s*255,\s*255\)/.test(body)]).toEqual([false, true]);
   expect(errs, errs.join('\n')).toEqual([]);
 });
