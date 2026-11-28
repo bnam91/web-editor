@@ -93,12 +93,16 @@
   //   shortcut: 100% = «칸 폭에 맞춤»(cover 와 조금 다름) — 처음 휠에서 cover → 100% 로 바뀐다. 그림 실비율 셈이 필요해지면 naturalWidth 로.
   let wheelT = 0;
   document.addEventListener('wheel', (e) => {
-    const d = e.target.closest && e.target.closest('.table-block.selected .tb-table tbody td.cell-selected > .tbl-img-cell');
+    const d = e.target.closest && e.target.closest('.table-block.selected .tb-table tbody td.cell-selected[data-cell-img="true"] > .tbl-img-cell');   // 표 리뷰 1차 ③ — 칸 그림만(옛 «그림 행» 자리표시 = 손 0)
     if (!d) return;
     e.preventDefault();
     e.stopPropagation();   // ⓔ(QA 261125) — #canvas-wrap 트랙패드 팬이 같이 돌면 첫 틱에 그림이 마우스 밑을 벗어나 뒤 틱을 못 맞힌다(비교·카드 휠과 같게)
-    const cur = d.style.backgroundSize === 'cover' || !d.style.backgroundSize ? 100 : pct(d.style.backgroundSize, 100);
-    d.style.backgroundSize = `${Math.max(100, Math.min(300, cur + (e.deltaY < 0 ? 10 : -10)))}%`;
+    const was = d.style.backgroundSize || 'cover';
+    const cur = was === 'cover' ? 100 : pct(was, 100);
+    const next = Math.min(300, cur + (e.deltaY < 0 ? 10 : -10));
+    const val = next <= 100 ? 'cover' : `${next}%`;   // ③ — 100 이하 = cover(첫 축소 틱에 cover→100% 로 틈이 나던 것)
+    if (val === was) return;   // 바뀐 게 없으면 기록·자동저장도 없음
+    d.style.backgroundSize = val;
     clearTimeout(wheelT);
     wheelT = setTimeout(() => { window.pushHistory?.('칸 그림 확대'); window.scheduleAutoSave?.(); }, 250);
   }, { passive: false, capture: true });

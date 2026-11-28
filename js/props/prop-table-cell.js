@@ -87,8 +87,9 @@ export function showTableCellProperties(block, tds) {
   if (fw === null) { const w = document.getElementById(`${P}-font-weight`); if (w) { w.insertAdjacentHTML('afterbegin', '<option value="" selected>Mixed</option>'); w.value = ''; } }
 
   const live = () => [...block.querySelectorAll('.tb-table tbody td.cell-selected')];
-  const apply = (fn, { rerender = true } = {}) => {
+  const apply = (fn, { rerender = true, push = true } = {}) => {
     live().forEach(fn);
+    if (!push) return;   // 표 리뷰 1차 ④ — 색 끌기(input)는 칠만 · 기록·자동저장은 놓을 때(change) 한 번
     window.pushHistory?.('칸 서식');
     window.scheduleAutoSave?.();
     if (rerender) showTableCellProperties(block, live());
@@ -101,10 +102,12 @@ export function showTableCellProperties(block, tds) {
   const okHex = (v) => /^#?[0-9a-f]{6}$/i.test(String(v).trim());
   const norm = (v) => '#' + String(v).trim().replace('#', '').toLowerCase();
   const setVar = (name, v) => (t) => { if (v) t.style.setProperty(name, v); else t.style.removeProperty(name); };
-  $(`${P}-color`)?.addEventListener('input', (e) => apply(setVar('--tc-fg', e.target.value), { rerender: false }));
+  $(`${P}-color`)?.addEventListener('input', (e) => apply(setVar('--tc-fg', e.target.value), { rerender: false, push: false }));
+  $(`${P}-color`)?.addEventListener('change', (e) => apply(setVar('--tc-fg', e.target.value), { rerender: false }));
   $(`${P}-color`)?.addEventListener('change', () => showTableCellProperties(block, live()));
   $(`${P}-color-hex`)?.addEventListener('change', (e) => okHex(e.target.value) && apply(setVar('--tc-fg', norm(e.target.value))));
-  $('tblc-bg-color')?.addEventListener('input', (e) => apply(setVar('--tc-bg', e.target.value), { rerender: false }));
+  $('tblc-bg-color')?.addEventListener('input', (e) => apply(setVar('--tc-bg', e.target.value), { rerender: false, push: false }));
+  $('tblc-bg-color')?.addEventListener('change', (e) => apply(setVar('--tc-bg', e.target.value), { rerender: false }));
   $('tblc-bg-color')?.addEventListener('change', () => showTableCellProperties(block, live()));
   $('tblc-bg-hex')?.addEventListener('change', (e) => okHex(e.target.value) && apply(setVar('--tc-bg', norm(e.target.value))));
   $('tblc-bg-clear')?.addEventListener('click', () => apply(setVar('--tc-bg', '')));

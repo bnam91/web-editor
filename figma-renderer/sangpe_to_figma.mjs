@@ -687,6 +687,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         //   shortcut: 그림 실비율 모름 → 칸 비율과 같다고 보고 창(1/s)·자리((1−1/s)·p)만 옮긴다 · 실비율이 필요해지면 내보내기에 naturalW/H 를 싣는다
         let areaTop = 0;
         const ci0 = cell.img;
+        if (ci0 && typeof ci0.src === 'string' && !ci0.src.startsWith('data:')) console.warn(`[table] 칸 그림 ${ri}:${ci} 빠짐 — data: 아님(goya-asset 인라인 실패?) ${ci0.src.slice(0, 40)}`);   // 표 리뷰 1차 ⑥ — 조용히 빠지지 않게
         if (ci0 && typeof ci0.src === 'string' && ci0.src.startsWith('data:')) {
           const ih = Math.min(thisRowH, ci0.h > 0 ? ci0.h : cw);
           const imf = run('create_frame', { x: cx, y: 0, width: cw, height: ih, name: `tcellimg_${ri}_${ci}`, parentId: rowFrame.id });

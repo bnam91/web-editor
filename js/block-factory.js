@@ -4492,7 +4492,17 @@ function updateTableBlock(blockId, partial = {}) {
       if (visualHeaders.length > expectedVisual) visualHeaders.length = expectedVisual;
     }
     const innerHTML = _renderHeaderRowHTML(visualHeaders, _activeMerges, alignForCells);
+    const _headAt = (tr) => { let c = 0; return [...(tr?.children || [])].map((th) => { const o = { c0: c, th }; c += th.colSpan || 1; return o; }); };
+    const _oldHead = _headAt(thead.querySelector('tr'));
     thead.innerHTML = `<tr>${innerHTML}</tr>`;
+    /* 표 리뷰 1차 ⑤ — 다시 깐 헤더 칸은 같은 논리 열에서 시작하던 옛 칸의 인라인 꾸밈·class 를 물려받고, 글이 같으면 속 HTML(<br>·인라인 꾸밈)도 그대로(⌘M 합치기·풀기가 패딩·꾸밈을 날리던 것) */
+    _headAt(thead.querySelector('tr')).forEach(({ c0, th }) => {
+      const o = _oldHead.find((x) => x.c0 === c0); if (!o) return;
+      const ta = th.style.textAlign;
+      if (o.th.style.cssText) { th.style.cssText = o.th.style.cssText; if (!th.style.textAlign && ta) th.style.textAlign = ta; }
+      if (o.th.className) { th.className = o.th.className; th.classList.remove('cell-selected'); if (!th.classList.length) th.removeAttribute('class'); }
+      if ((o.th.textContent || '').trim() === (th.textContent || '').trim()) th.innerHTML = o.th.innerHTML;
+    });
     if (headersTouched) applied.headers = newHeaders;
   }
   if (rowsTouched && tbody) {

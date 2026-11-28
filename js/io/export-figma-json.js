@@ -757,7 +757,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
             };
             if (slot.cs > 1) obj.colSpan = slot.cs;   // 메타(빌더가 무시해도 무방)
             /* 0.9.14 ⓑ(QA 261125) — 칸 그림(table-cell-img.js S6): 그림 틀 인라인이 정본 · 없으면 키 없음(옛 바이트) · src 는 data: 또는 goya-asset://(저장하면 외부화된다 → inlineGoyaAssetsInJSON 이 data: 로 바꿈 · ⛔file:// 안 읽음) */
-            const _ci = cCell.querySelector(':scope > .tbl-img-cell');
+            const _ci = cCell.dataset && cCell.dataset.cellImg === 'true' ? cCell.querySelector(':scope > .tbl-img-cell') : null;   // 표 리뷰 1차 ⑥ — 칸 그림(data-cell-img)만 · 옛 «그림 행» 칸은 키 0(손 안 댄 옛 문서 Figma 출력 무변)
             const _cu = _ci && /url\(["']?((?:data:|goya-asset:\/\/)[^"')]+)["']?\)/.exec(_ci.style.backgroundImage || '');
             if (_cu) {
               const _sz = _ci.style.backgroundSize, _ps = (_ci.style.backgroundPosition || '50% 50%').split(' ').map(v => parseFloat(v));
