@@ -191,7 +191,7 @@ export function showRadialProperties(block, idx) {
         <span class="prop-count-val" id="rdl-count-val">${st.count}</span>
         <button class="prop-count-btn" id="rdl-count-plus"${isPoly ? ' disabled' : ''}>+</button>
       </div>
-      <button class="prop-btn-full" id="rdl-reset-all" style="margin-top:6px"${anyManual ? '' : ' disabled'}>전체 자동 배치로 되돌리기</button>
+      <button class="prop-btn-full" id="rdl-reset-all" style="margin-top:6px"${anyManual ? '' : ' disabled title="손으로 옮긴 항목이 없어요 — 항목을 끌어 옮기면 켜져요"'}>전체 자동 배치로 되돌리기</button>
       ${_typeRow('마커', 'rdl-marker', [['cell', '그림 칸'], ['dot', '점']], st.marker)}
       ${isDot ? '' : _typeRow('칸 모양', 'rdl-cellshape', [['circle', '원'], ['round', '둥근사각']], st.cellShape)}`),
       sec('content', selItem ? `

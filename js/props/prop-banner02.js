@@ -198,6 +198,9 @@ export function showBanner02Properties(block, activeIdxArg) {
      좌우 바꾸기 = 배치 구조 → Layout(Text Align 과 같은 절) · 패딩 제외 → Padding · 반경 → Appearance · 배경색 → Fill · 줄(칩·카드·추가)과 이미지 → Content. */
   renderPanel(block, {
     header: blockHeaderHTML({
+      icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
+            <rect x="1" y="2.5" width="10" height="7" rx="1"/><rect x="2.5" y="4" width="3" height="4"/><line x1="7" y1="5" x2="9.5" y2="5"/><line x1="7" y1="7" x2="9" y2="7"/>
+          </svg>`,   // rpqa g4 #35 — 이름표 아이콘(다른 블럭 17판 모두 있음)
       name: d.layerName,
       defaultName: 'Banner',
       crumb: window.getBlockBreadcrumb?.(block) || '',
@@ -208,7 +211,7 @@ export function showBanner02Properties(block, activeIdxArg) {
       <div class="prop-align-group" id="bn2-variant-group" style="display:flex;gap:4px;">${variantBtns}</div>`),
       sec('content', `${linesHTML}
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-btn" id="bn2-img-upload" style="flex:1;">${d.imgSrc ? '교체' : '추가'}</button>
+        <button class="prop-btn" id="bn2-img-upload" style="flex:1;">${d.imgSrc ? '이미지 교체' : '이미지 추가'}</button>
         ${d.imgSrc ? '<button class="prop-btn prop-btn-danger" id="bn2-img-clear" style="flex:1;">제거</button>' : ''}
       </div>
       <div class="prop-align-group" id="bn2-fit-group" style="display:flex;gap:4px;margin-top:4px;">
