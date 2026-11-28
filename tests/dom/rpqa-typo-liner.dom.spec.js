@@ -52,6 +52,8 @@ test('C3 HEX 칸 → strokeColor · 스와치 값 · change = ⌘Z 한 칸', asy
   const errs = await scene(page);
   const hexSel = '#liner-controls-section .prop-color-field:has(#lnr-outline-color) input.prop-color-hex';
   expect(await page.locator(hexSel).count(), 'HEX 칸').toBe(1);
+  /* strokeColor 는 두께 > 0 일 때만 저장된다(liner-transform serialize · liner-arc R5 와 같은 순서) */
+  await page.locator('#lnr-outline-width').evaluate((e) => { e.value = '3'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); });
   await page.locator(hexSel).evaluate((e) => { e.value = 'D0021B'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); });
   await raf(page);
   const r = await page.evaluate(() => ({ ds: JSON.parse(document.getElementById('lnQ').dataset.liner || '{}').strokeColor, pick: document.getElementById('lnr-outline-color').value }));
