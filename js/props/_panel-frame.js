@@ -20,7 +20,10 @@ export function sec(key, html, { title, headTools = '', id } = {}) {
   const t = title ?? SECTION_TITLE[key];
   if (key === 'special' && !title) throw new Error('[panel-frame] special 절은 title 이 필수다');
   if (!isValidSectionTitle(t)) throw new Error(`[panel-frame] 절 제목 규칙 위반(영어 Title Case/약어 1~2단어 · 한글/괄호/기호 없음): ${t}`);
-  return { key, html: html ?? '', title: t, headTools, id };
+  html = html ?? '';
+  /* 공용 S8(rpqa 0914 g4#28) — Fill 부품이 «칠 없음»인데 같은 절에 부위 색 칸이 살아 있으면 말을 «배경 칠 없음»으로 좁힌다(빈 부품엔 색 칸이 없다) */
+  if (key === 'fill' && html.includes('class="ui-fill-none">칠 없음') && html.includes('class="prop-color-field')) html = html.replace('class="ui-fill-none">칠 없음', 'class="ui-fill-none">배경 칠 없음');
+  return { key, html, title: t, headTools, id };
 }
 
 /* ── 시안 v10(현빈 GO 261120 «다 넣어 시안대로») — 머리 둘을 줄인다 ───────────────────────────────
