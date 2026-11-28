@@ -4790,13 +4790,52 @@ function hideTextBoxResizeHandles() {
   const overlay = _getOverlay();
   if (overlay) overlay.querySelectorAll('[data-tbx-dir]').forEach((h) => h.remove());
 }
+/* 215 의 몸(누를 때) = 남은 인라인 height 를 같은 값의 최소 높이(fixedH)로 옮기고 걷는다 — 111 «열 때»(liftCroppedTextFramesOnOpen)도 이 한 몸을 쓴다. */
+function _liftTextFrameInlineHeight(el) {
+  const ph = Math.round(parseFloat(el.style.height)); el.style.height = '';
+  if (ph > 0 && !el.dataset.fixedH) { el.dataset.fixedH = String(ph); el.style.minHeight = ph + 'px'; }
+}
+/* ★111 TEXT-FRAME-SHRINK-CROP-01 ⓐ(현빈 9500 · 지디 261129 (나)) — 옛 문서의 «흐름» 글 프레임에 남은 인라인 height 가 내용보다 작아 글을 잘랐다(현빈 649×104 · 내용 119).
+   열 때 «잘린 것만»(내용 > 인라인 · 내용 = 215 와 같은 잼: 인라인·최소 높이 걷은 offsetHeight) 215 의 몸으로 옮긴다. 인라인 ≥ 내용(215 장면 402>114)은 style 원문 그대로 되돌려 바이트 0.
+   ⛔떠 있는(오버레이)·absolute(자유 프레임 안·좌표 배치) 글 프레임은 손 0 · 안 깔린(그려지지 않은) 프레임은 안 잰다(0 높이 오판 금지).
+   ★글꼴 준비 뒤에 잰다 — 다 준비됐으면 열기 억제 창 안(부른 자리 = save-load 열기 길 둘 · 이력 밖)에서 바로, 아니면 fonts.ready 뒤 제 억제 창에서 잰 다음
+     그새 편집이 없으면 이력 바닥을 다시 뜬다(열기와 같은 clearHistory — ⌘Z 가 잘린 꼴로 안 돌아가게).
+   @returns 바로 옮긴 개수(글꼴 대기면 0) */
+function _liftCroppedTextFrames(root) {
+  let n = 0;
+  for (const el of root.querySelectorAll('.frame-block[data-text-frame="true"]')) {
+    if (!el.style.height || el.dataset.overlayBlock === 'true' || !el.isConnected || !el.getClientRects().length) continue;
+    const pos = getComputedStyle(el).position; if (pos === 'absolute' || pos === 'fixed') continue;
+    const ph = parseFloat(el.style.height); if (!(ph > 0)) continue;
+    const raw = el.getAttribute('style');
+    el.style.height = ''; el.style.minHeight = ''; const contentH = el.offsetHeight;
+    el.setAttribute('style', raw);
+    if (contentH > Math.round(ph)) { _liftTextFrameInlineHeight(el); n++; }
+  }
+  return n;
+}
+export function liftCroppedTextFramesOnOpen(root) {
+  if (!root || root.nodeType !== 1) return 0;
+  const fonts = document.fonts;
+  if (!fonts || fonts.status === 'loaded') return _liftCroppedTextFrames(root);
+  const pos0 = window.historyPos;
+  fonts.ready.then(() => {
+    if (!root.isConnected) return;
+    const AS = window.AutoSaveSuppress, tok = AS?.begin?.('tf-lift-on-open');
+    let n = 0;
+    try { n = _liftCroppedTextFrames(root); } finally { if (tok) AS.endNextFrame(tok); }
+    if (n && window.historyPos === pos0 && !window.state?._canvasDirty) window.clearHistory?.();   // shortcut: 글꼴 대기 중 편집했으면 바닥은 옛 꼴 — ⌘Z 끝까지 가면 잘린 꼴, 그때 다시 열면 펴짐
+  });
+  return 0;
+}
+window.liftCroppedTextFramesOnOpen = liftCroppedTextFramesOnOpen;
 function _onTextBoxResizeMouseDown(e, el, dir) {
   if (e.button !== 0) return;
   e.stopPropagation(); e.preventDefault();
   const isGap = el.classList.contains('gap-block'), floating = el.dataset.overlayBlock === 'true';   // shortcut: 갭 갈래는 지금 부르는 자 0(현빈 261123 t13G-02 ⓐ로 갭 손잡이 거둠 · showHandlesFor) — 되살리면 그 자리 한 줄
   /* ★현빈 9510 tb_svlkp_644rzz8(0.9.13 215행) — 흐름 글 프레임에 «남은 인라인 height»(높이 모델 fixedH·min-height 밖)가 있으면 바닥을 그것으로 잘못 재
      줄이기가 그 높이에서 멈췄다(실측: 내용 114 · 인라인 402 → 402 밑으로 못 줄임). 누르는 순간 같은 값의 최소 높이로 옮기고 인라인을 걷는다(보이는 높이 무변 · 한 번이면 끝). */
-  if (!isGap && !floating && el.dataset.textFrame === 'true' && el.style.height) { const ph = Math.round(parseFloat(el.style.height)); el.style.height = ''; if (ph > 0 && !el.dataset.fixedH) { el.dataset.fixedH = String(ph); el.style.minHeight = ph + 'px'; } }
+  if (!isGap && !floating && el.dataset.textFrame === 'true' && el.style.height) _liftTextFrameInlineHeight(el);
   const sx = dir.includes('e') ? 1 : dir.includes('w') ? -1 : 0, sy = dir.includes('s') ? 1 : dir.includes('n') ? -1 : 0;
   const startW = el.offsetWidth, startH = el.offsetHeight, X0 = e.clientX, Y0 = e.clientY;
   let contentH = startH;   // «최소 높이» 바닥 = 키 없을 때 높이(내용)

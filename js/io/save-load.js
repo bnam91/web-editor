@@ -815,6 +815,7 @@ async function switchPage(pageId) {
     refreshLazyObservation(); // 새 페이지의 section-block을 lazy 관찰 등록 (innerHTML 교체 후)
     applyPageSettings();
     window.fitKeylessFreeFrameGridsOnOpen?.(canvasEl);   // E129 F3 — 페이지 전환도 «열기»다
+    window.liftCroppedTextFramesOnOpen?.(canvasEl);   // ★111 — 잘린 옛 흐름 글 프레임만 펴기(overlay-handles.js · padX 적용 뒤 · 이 억제 창 안)
     window.deselectAll();
     window.showPageProperties();
     window.buildLayerPanel(); // also calls buildFilePageSection
@@ -890,6 +891,7 @@ async function deletePage(pageId) {
       rebindAll({ videoPendingSidecar: _pageVideoPendingSidecars.get(next.id) });
       applyPageSettings();
       window.fitKeylessFreeFrameGridsOnOpen?.(canvasEl);   // E129 F3 — 페이지 전환도 «열기»다
+      window.liftCroppedTextFramesOnOpen?.(canvasEl);   // ★111 — 잘린 옛 흐름 글 프레임만 펴기(overlay-handles.js · padX 적용 뒤 · 이 억제 창 안)
       window.deselectAll();
       window.showPageProperties();
       /* 빈 페이지 갈래: 남을 페이지의 이력으로 갈아탄다(switchPage 와 같은 짝) — 안 갈아타면 ⌘Z 가 지운 장의 옛 칸을 목록에 없는 id 로 띄웠다(유령) */
@@ -1065,6 +1067,7 @@ function applyProjectData(data) {
     refreshLazyObservation(); // innerHTML 교체 후 새 section-block 관찰 등록
     applyPageSettings();
     window.fitKeylessFreeFrameGridsOnOpen?.(canvasEl);   // E129 F3 — 키 없는 전폭 자유프레임 그리드(«padX 적용 뒤» — grid-block.js 머리말)
+    window.liftCroppedTextFramesOnOpen?.(canvasEl);   // ★111 — 잘린 옛 흐름 글 프레임만 펴기(overlay-handles.js · padX 적용 뒤 · 이 억제 창 안)
     healAssetsBeyondSectionEdge(canvasEl);   // B6 ㉡ — «페이지 padX 가 적용된 뒤»(computed 를 읽으므로) 열 때 정리
     window.deselectAll?.(); // DBG-10: 브랜치 전환 시 이전 선택 상태 클리어
     window._ckItems    = Array.isArray(data.checklistItems)    ? data.checklistItems    : [];
@@ -1890,7 +1893,9 @@ function rebindAll(opts = {}) {
       const _styleH = parseInt(ss.style.height);
       if (_styleH > 0 && _styleH !== 520 && /px$/.test(ss.style.height)) ss.dataset.height = String(_styleH);
     }
-    const _ssH = parseInt(ss.dataset.height) || parseInt(ss.style.minHeight) || 0;
+    /* ★111(지디 261129 (A)) — 글 프레임(data-text-frame)은 min-height 폴백을 안 탄다: 그 min-height 는 손 높이 «하한»(fixedH · t13D-10 · 215)이지 고정 높이가 아니다.
+       옛 판은 그것을 인라인 height 로 박아 다시 열기·⌘Z·페이지 전환마다 높이가 굳고 늘어난 글이 잘렸다. dataset.height 있는 글 프레임 · 글 프레임 밖은 옛 그대로. */
+    const _ssH = parseInt(ss.dataset.height) || (ss.dataset.textFrame === 'true' ? 0 : parseInt(ss.style.minHeight)) || 0;
     /* ★LEGACY-TPL-FRAME-ROWS-COLLAPSE-ON-RELOAD-01 — 옛 «바닥» 꼴(style.height 없음 · minHeight == dataset.height · 비자유)은 내용 따라 크는 프레임이다.
        height 를 박으면 그 바닥(옛 공용 템플릿 100)에 갇히고 안의 글프레임이 0 으로 줄었다. 지금 높이를 쓰는 길은 다 style.height 를 같이 쓴다 ⇒ 이 꼴만 좁게 뺀다. */
     const _legacyFloor = !ss.style.height && ss.dataset.freeLayout !== 'true' && parseInt(ss.style.minHeight) === parseInt(ss.dataset.height);
