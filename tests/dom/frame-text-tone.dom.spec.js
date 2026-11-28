@@ -205,11 +205,7 @@ test('R3 [확정③] 자동값과 같은 색을 고르면 표식 지움 → 밝�
  *   이 길 = block-drag.js 자유배치 꺼냄 onUp 의 syncFrameTextTone(ⓑ) · 들이기는 그대로 합성 HTML5(canvas-contrast.js dragend). */
 const _raf2 = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const _unitAt = (page, id) => page.evaluate((id) => { let u = document.getElementById(id); while (u && !u._html5DragBound) u = u.parentElement; const r = u.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, inSection: u.parentElement.classList.contains('section-inner') }; }, id);
-/* ⏸ P1 = fixme(지디 261128 허락 «합성 끌기 전제 · 실앱 채점으로 대신 · 머리 먼저»):
- *   놓는 x 를 «R 오른쪽 + 120px»로 둔 판은 인텔 54/54 ×2 · 꺼냄 고리(block-drag.js) 한 줄 빼면 P1 빨강(양성) — 그런데 dom-screen-px-census(고정 화면 px 오프셋) 래칫에 걸려 유닛 빨강.
- *   배율 무관 자리(R·섹션 오른쪽 끝 가운데)로 바꾸면 [전제] 꺼내짐이 안 선다(R 이 섹션 끝 가까이 · 인텔 ×2) → 섹션·R rect 탐침 뒤 다음 커밋에서 되살린다.
- *   그동안 이 길(자유 프레임 밖으로 마우스 꺼냄 → 자동 색 걷힘)은 실앱 채점 칸. */
-test.fixme('P1 어두운 자유 프레임 밖으로 끌어 꺼낸 글(진짜 마우스) → 자동 색 걷힘', async ({ page }) => {
+test('P1 어두운 자유 프레임 밖으로 끌어 꺼낸 글(진짜 마우스) → 자동 색 걷힘', async ({ page }) => {
   const { errs, s } = await realFrameScene(page);
   expect(s.R && !s.tIn, '[전제] 진짜 프레임 · 글은 밖').toBe(true);
   const before = await tone(page, s.t);
@@ -217,8 +213,9 @@ test.fixme('P1 어두운 자유 프레임 밖으로 끌어 꺼낸 글(진짜 마
   expect(await dragTo(page, s.t, '#' + s.R), '[전제] 프레임 안으로 옮겨짐').toBe(true);
   expect((await tone(page, s.t)).computed, '[전제] 안에선 밝은 글').toBe(OFF);
   await page.evaluate((R) => { window.deselectAll(); window._activeFrame = null; document.getElementById(R).scrollIntoView({ block: 'center' }); }, s.R); await _raf2(page);
-  /* 놓는 x = R 오른쪽 끝과 섹션 오른쪽 끝의 가운데(화면 px 끼리 · 고정 오프셋 없음 = 배율 무관 · dom-screen-px-census ⑷) */
-  const tx = await page.evaluate((R) => { const f = document.getElementById(R); return (f.getBoundingClientRect().right + f.closest('.section-block').getBoundingClientRect().right) / 2; }, s.R);
+  /* 놓는 x = 섹션 오른쪽 끝과 캔버스 바깥(#canvas-wrap) 오른쪽 끝의 가운데 — 화면 px 끼리 · 고정 오프셋 없음(배율 무관 · dom-screen-px-census ⑷).
+     탐침(배율 40%): R 591~909 · 섹션 578~922 = R 이 섹션을 거의 채워 «R·섹션 끝 가운데»는 섹션 안쪽 여백(꺼내지지 않음) · 섹션 밖 바탕에 놓으면 섹션 흐름으로 빠진다. */
+  const tx = await page.evaluate((R) => { const sec = document.getElementById(R).closest('.section-block'); return (sec.getBoundingClientRect().right + document.getElementById('canvas-wrap').getBoundingClientRect().right) / 2; }, s.R);
   const w = await _unitAt(page, s.t);
   await page.mouse.dblclick(w.x, w.y); await _raf2(page);
   await page.mouse.move(w.x, w.y); await page.mouse.down();
@@ -724,5 +721,71 @@ test('Z1 [그럴듯] 자동색 제목 → 본문으로 태그 바꿈 → 본문 
   await page.evaluate((id) => { window.showTextProperties(document.getElementById(id)); document.querySelector('.prop-type-btn[data-cls="tb-body"]').click(); }, s.ids[0]);
   expect(await page.evaluate((id) => !!document.getElementById(id).querySelector('.tb-body'), s.ids[0]), '[전제] 본문으로 바뀜').toBe(true);
   expect(await tone(page, s.ids[0])).toEqual({ inline: OFF, mark: OFF, computed: OFF });
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+/* ══ 지디 독립 리뷰(261128 · 208877ceb) 고침 ════════════════════════════════════════════════
+ *   O1 [리뷰①] 배경 불투명 <100(has-bg-opacity = 본체 transparent · ::before 가 칠함)인 어두운 칠 → 밝은 글
+ *   O2 [리뷰①] 패널 «배경 투명도» 슬라이더 왕복(100→95→100) — 이미 붙은 자동색·표식 그대로
+ *   O3 [리뷰①·지킴] 손 안 댄 글(표식 없음)은 불투명만 바꿔도 «칠이 어두울 때만» 규칙 그대로 — 밝은 칠 + 불투명 90 = 무변
+ *   N4 [리뷰②] 바깥 프레임 칠 바꿈(ⓐ) — 안쪽 «칠 있는» 프레임 안 옛 글은 무변(가까운 칠 프레임 ≠ 뿌리)
+ *   U1 [리뷰③] ⓐ 자동색 뒤 ⌘Z 한 번 = 칠·글자색·표식 같이 돌아옴 · redo = 같이 다시 */
+const opa = (page, id, o) => page.evaluate(([id, o]) => window.updateFrameBlock(id, { bgOpacity: o }).ok, [id, o]);
+test('O1 [리뷰①] 배경 불투명 90 어두운 칠 → 밝은 글(::before 칠을 읽음)', async ({ page }) => {
+  const { errs, s } = await scene(page);
+  expect(await page.evaluate((id) => window.updateFrameBlock(id, { bg: '#111111', bgOpacity: 0.9 }).ok, s.f)).toBe(true);
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('has-bg-opacity'), s.f), '[전제] ::before 길').toBe(true);
+  await expect.poll(async () => (await tone(page, s.ids[0])).computed).toBe(WHITE);
+  expect(await tone(page, s.ids[1])).toEqual({ inline: OFF, mark: OFF, computed: OFF });
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+test('O2 [리뷰①] 패널 배경 투명도 슬라이더 100→95→100 — 자동색·표식 그대로', async ({ page }) => {
+  const { errs, s } = await scene(page);
+  expect(await fill(page, s.f, '#111111')).toBe(true);
+  await expect.poll(async () => (await tone(page, s.ids[1])).computed).toBe(OFF);
+  const want = await tone(page, s.ids[1]);
+  await page.evaluate((id) => { const f = document.getElementById(id); window.deselectAll(); window.showFrameProperties(f); }, s.f);
+  for (const v of [95, 100]) {
+    const ok = await page.evaluate((v) => { const sl = document.getElementById('ss-bgopa-slider'); if (!sl) return false; sl.value = String(v); sl.dispatchEvent(new Event('input', { bubbles: true })); sl.dispatchEvent(new Event('change', { bubbles: true })); return true; }, v);
+    expect(ok, '[전제] 패널 슬라이더 있음').toBe(true);
+    expect(await page.evaluate(([id, v]) => document.getElementById(id).classList.contains('has-bg-opacity') === (v < 100), [s.f, v]), `[전제] ${v} 반영`).toBe(true);
+    expect(await tone(page, s.ids[1]), `불투명 ${v}`).toEqual(want);
+  }
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+test('O3 [리뷰①·지킴] 밝은 칠 + 불투명 90 → 글 무변', async ({ page }) => {
+  const { errs, s } = await scene(page);
+  const before = await tone(page, s.ids[1]);
+  expect(await page.evaluate((id) => window.updateFrameBlock(id, { bg: '#ffffff', bgOpacity: 0.9 }).ok, s.f)).toBe(true);
+  expect(await tone(page, s.ids[1])).toEqual(before);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+test('N4 [리뷰②] 바깥 프레임 칠 바꿈 — 안쪽 칠 프레임 안 옛 글 무변', async ({ page }) => {
+  const { errs, s } = await scene(page);
+  const inner = await page.evaluate(([f, t]) => {   // 옛 문서 꼴: 칠(#333) 있는 안쪽 프레임 B 안에 표식 없는 글
+    const F = document.getElementById(f), B = document.createElement('div');
+    B.className = 'frame-block'; B.id = 'frB_n4'; B.dataset.bg = '#333333'; B.style.backgroundColor = '#333333';
+    F.appendChild(B); B.appendChild(document.getElementById(t)); return B.id;
+  }, [s.f, s.ids[1]]);
+  const before = await tone(page, s.ids[1]);
+  expect(before.mark, '[전제] 옛 글 = 표식 없음').toBe(null);
+  expect(await fill(page, s.f, '#111111')).toBe(true);
+  await expect.poll(async () => (await tone(page, s.ids[0])).computed, '[전제] 바깥 프레임 직속 글은 밝아짐').toBe(WHITE);
+  expect(await tone(page, s.ids[1]), `안쪽 ${inner} 글`).toEqual(before);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+test('U1 [리뷰③] ⓐ 자동색 뒤 ⌘Z 한 번 = 칠·글자색·표식 같이 · redo 같이', async ({ page }) => {
+  const { errs, s } = await scene(page);
+  const before = await tone(page, s.ids[1]);
+  await page.evaluate(() => { window.clearHistory?.(); window.pushHistory?.(); });
+  expect(await fill(page, s.f, '#111111')).toBe(true);
+  await page.evaluate(() => window.pushHistory?.());   // 끝 표본(패널 commit 과 같은 자리)
+  const after = await tone(page, s.ids[1]);
+  expect(after.mark, '[전제] 자동색 붙음').toBe(OFF);
+  await page.evaluate(async () => { document.activeElement?.blur?.(); await window.undo(); });
+  await expect.poll(async () => (await tone(page, s.ids[1]))).toEqual(before);
+  expect(await page.evaluate((id) => document.getElementById(id).dataset.bg || '', s.f), '칠도 같이').not.toBe('#111111');
+  await page.evaluate(async () => { await window.redo(); });
+  await expect.poll(async () => (await tone(page, s.ids[1]))).toEqual(after);
   expect(errs, errs.join('\n')).toEqual([]);
 });
