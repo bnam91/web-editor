@@ -38,17 +38,17 @@
       </div>
       <div class="prop-sec-body" id="psec-content-body">
       <div class="prop-row">
-        <span class="prop-label">더미 글</span>
+        <span class="prop-label" title="더미 글">Lorem</span>
         <select class="prop-select" id="txt-lorem-unit" aria-label="더미 글 단위"><option value="word">단어</option><option value="sentence" selected>문장</option><option value="paragraph">문단</option></select>
       </div>
       <div class="prop-row">
-        <span class="prop-label">개수</span>
+        <span class="prop-label">Count</span>
         <input type="range" class="prop-slider" id="txt-lorem-count-slider" min="1" max="30" step="1" value="2">
         <input type="number" class="prop-number" id="txt-lorem-count" min="1" max="30" value="2">
       </div>
       <div class="prop-row">
         <select class="prop-select" id="txt-lorem-lang" aria-label="더미 글 언어" style="flex:1 1 auto;min-width:0;"><option value="en" selected>Lorem</option><option value="ko">한글</option></select>
-        <button class="prop-btn-sm" id="txt-lorem-run" title="이 글 칸을 더미 글로 바꿉니다(⌘Z 로 되돌림)">채우기</button>
+        <button class="prop-btn-sm" id="txt-lorem-run" title="이 글 칸을 더미 글로 바꿉니다(⌘Z 로 되돌림)">Apply</button>
       </div>
       </div>
     </div>
@@ -84,7 +84,7 @@
       </div>
       <div class="prop-section prop-sec-part" data-sec="layout" data-sec-state="layout" data-title="Layout" data-order="text" id="psec-layout">
       <div class="prop-sec-body" id="psec-layout-body">
-      <span class="prop-field-label">Alignment</span>
+      <span class="prop-field-label">Text align</span>   <!-- rpqa g1 #4 — Position «Alignment»(블럭 정렬)와 낱말 겹침 걷음 -->
       <div class="prop-align-group" id="txt-align-group">
           <button class="prop-align-btn " data-align="left">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
@@ -182,7 +182,7 @@
     </div>
     <div class="prop-section" data-sec="appearance" data-sec-state="appearance" data-order="text" id="psec-appearance">
       <div class="prop-section-title-row prop-sec-head">
-      <div class="prop-section-title" id="psec-appearance-head" role="heading" aria-level="3"><span class="prop-sec-title-text">Appearance</span></div>
+      <div class="prop-section-title" id="psec-appearance-head" role="heading" aria-level="3"><span class="prop-sec-title-text">Appearance</span></div><button type="button" class="prop-chain-btn ui-app-eye" id="txt-app-eye" data-part="end-slot" aria-disabled="true" aria-label="블럭 보이기 — 보류(7-2 · 현빈 261124 10:59) · 지금은 섹션만" title="블럭 보이기 — 보류(7-2 · 현빈 261124 10:59) · 지금은 섹션만"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M1 6s2-3.5 5-3.5S11 6 11 6 9 9.5 6 9.5 1 6 1 6z"/><circle cx="6" cy="6" r="1.4"/></svg></button>
       </div>
       <div class="prop-sec-body" id="psec-appearance-body">
       <div class="ui-appearance" data-part="appearance">

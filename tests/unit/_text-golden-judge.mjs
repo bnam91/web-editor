@@ -220,6 +220,12 @@ ID_REMOVED.push('label-bg-color', 'label-bg-hex');
 CTL_DROPPED.push(/^<input type="color" id="label-bg-color" /, /^<input type="text" class="prop-color-hex" id="label-bg-hex" /);
 ID_ADDED.push(/^label-radius-number-(?:tl|tr|bl|br)(?:-scrub)?$/);
 CTL_ADDED.push(/^<input type="number" class="prop-number" id="label-radius-number-(?:tl|tr|bl|br)" min="0" max="40" step="1" value="\d*" aria-label="(?:Top|Bottom) (?:left|right)">$/);
+/* ★기대 바뀜(rpqa typo A · 261128 out-g1): #4 글 정렬 라벨 «Alignment» → «Text align»(Position 블럭 정렬과 낱말 겹침) · #21 아이콘글 «방향/아이콘 세로» → «Direction/Icon Y»(한글 = title)
+   #16 말풍선 상하패딩 막힘 칸 title(까닭) · #12 Appearance 머리 눈(보류 표식) txt-app-eye = 표준 부품 appearanceHeadToolsHTML(태그 label-app-eye 와 같은 꼴) */
+Object.assign(LABEL_RENAME, { Alignment: 'Text align', '방향': 'Direction', '아이콘 세로': 'Icon Y' });
+RENAME.push([/(id="txt-pv-number" min="0" max="120" value="\d+" disabled)( style=)/, '$1 title="말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요"$2']);
+ID_ADDED.push(/^txt-app-eye$/);
+CTL_ADDED.push(/^<button type="button" class="prop-chain-btn ui-app-eye" id="txt-app-eye" data-part="end-slot" aria-disabled="true" aria-label="[^"]*" title="[^"]*">$/);
 /* 옮긴 컨트롤 → 있어야 할 절(손 표 · OWNERSHIP 과 «다른 길»로 적었다) */
 const MOVED = {
   'label-radius-slider': 'appearance', 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-bg-hex': 'fill', 'label-bg-none': 'fill',
@@ -237,7 +243,7 @@ const FEATURE_ADDED = [{ ticket: 'LABEL-OVAL(2749254f8)', n: 1, isCtl: (t) => /i
   { ticket: 'POSITION-STD-P2', n: 6, isCtl: (t) => /^<button disabled aria-disabled="true" title="흐름 안 블럭은[^"]*" class="prop-align-btn" type="button" data-float-align="[lcrtmb]"/.test(t), label: ['Alignment'], id: /^$/ },
   /* ★기대 바뀜(표준 Effects · 0.9.14 224 5d13ee96c · FigCraft effects.rs:38-59 효과 줄): 말풍선·태그·아이콘텍스트 Shadow 절 = 효과 줄 부품(줄 머리 txt-fx-shadow · ⚙ 열기 단추 · 몸) — 옛 칸 id 무변 · 감싸기만 */
   { ticket: 'EFFECTS-STD-224(5d13ee96c)', n: 1, isCtl: (t) => /id="txt-fx-shadow-open"/.test(t), label: null, id: /^txt-fx-shadow(?:-open|-body)?$/ },
-  { ticket: 'TEXT-LOREM-FILL-01', n: 10, isCtl: (t) => /id="txt-lorem-/.test(t) || /^<option value="(word|sentence|paragraph|en|ko)"( selected)?( in="txt-lorem-[a-z]+")?>$/.test(t), label: ['더미 글', '개수'], id: /^txt-lorem-/ }];
+  { ticket: 'TEXT-LOREM-FILL-01', n: 10, isCtl: (t) => /id="txt-lorem-/.test(t) || /^<option value="(word|sentence|paragraph|en|ko)"( selected)?( in="txt-lorem-[a-z]+")?>$/.test(t), label: ['Lorem', 'Count'], id: /^txt-lorem-/ }];   // ★기대 바뀜(rpqa g1 #1 · 261128): 라벨 «더미 글/개수» → «Lorem/Count»(같은 패널 다른 절 = 영어 · 한글 이름은 title)
 
 /* ★표준 Position P2(6-2) — 흐름 상태(새 산출에 data-float-align-row="flow")에서만: 옛 X/Y 칸(값 있음) → 같은 id 의 disabled · 값 비움 · 툴팁(숨김 아님) */
 const PS_P2_XY = (t) => t.replace(/^<input type="number" id="txt-([xy])-number" value="[^"]*" aria-label="([XY]) position">$/, '<input type="number" id="txt-$1-number" value="" aria-label="$2 position" disabled aria-disabled="true" title="흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요">');
