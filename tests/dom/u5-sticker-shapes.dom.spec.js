@@ -16,7 +16,7 @@ const SHAPES = [
   { name: 'icon',       opts: { shape: 'icon' },                                     ctl: 'stk-icon-size-num',  key: 'size',      val: '120' },
   { name: 'highlight',  opts: { shape: 'highlight', x: 40, y: 40 },                  ctl: 'stk-hl-w-num',       key: 'hlW',       val: '210' },
   { name: 'highlightB', opts: { shape: 'highlightB', x1: 60, y1: 200, x2: 220, y2: 200 }, ctl: 'stk-hlb-thick-num', key: 'thickness', val: '20' },
-  { name: 'glow',       opts: { shape: 'glow', fxKind: 'star' },                     ctl: 'stk-glow-int',       key: 'intensity', val: '33' },
+  { name: 'glow',       opts: { shape: 'glow', fxKind: 'star' },                     ctl: 'stk-glow-int-num',   key: 'intensity', val: '33' },   // ★기대 바뀜(rpqa g2#14 · 탑 261128) — 슬라이더 걷음 → 숫자 칸
   { name: 'coin',       opts: { shape: 'coin' },                                     ctl: 'stk-coin-seed',      key: 'seed',      val: '7' },
   { name: 'arrow',      opts: { shape: 'arrow', x1: 100, y1: 200, x2: 400, y2: 260 }, ctl: 'stk-arrow-thick-num', key: 'thickness', val: '9' },
 ];

@@ -441,9 +441,10 @@ test('BZ-07 개수 +/− — 흩어짐에서는 남은 것의 자리를 안 건�
 });
 
 test('BZ-08 배치 — 스택이면 DOM 순서대로 세로로 쌓고 ∓엇갈림/2 · 슬라이더 줄이 갈린다 · 흩어짐으로 돌아온다', async ({ page }) => {
+  /* ★기대 바뀜(rpqa g2#30 · 탑 261128) — 흩어짐·엇갈림 슬라이더 걷음 → 같은 줄의 숫자 칸(-number)으로 «줄이 갈린다»를 잰다 */
   const { errs } = await setup(page);
   const fid = await insertBuzz(page);
-  await expect(page.locator('#bzf-spread-slider'), '전제: 흩어짐 줄이 있다').toHaveCount(1);
+  await expect(page.locator('#bzf-spread-number'), '전제: 흩어짐 줄이 있다').toHaveCount(1);
   await page.locator('#bzf-layout [data-val="stack"]').click();
   await expect.poll(() => page.evaluate((fid) => document.getElementById(fid).dataset.buzzLayout, fid)).toBe('stack');
   const st = await stateOf(page, fid);
@@ -456,9 +457,9 @@ test('BZ-08 배치 — 스택이면 DOM 순서대로 세로로 쌓고 ∓엇갈�
     const want = st.cw / 2 + (i % 2 ? offset / 2 : -offset / 2);
     expect(Math.abs((r.ol + r.ow / 2) - want) <= 1, `#${i} 가로 중심 ${r.ol + r.ow / 2} ≈ ${want}`).toBe(true);
   });
-  await expect(page.locator('#bzf-offset-slider')).toHaveCount(1);
+  await expect(page.locator('#bzf-offset-number')).toHaveCount(1);
   await expect(page.locator('#bzf-gap-number')).toHaveCount(1);   // ★기대 바뀜(표준 Layout · 탑 워커 261125)
-  await expect(page.locator('#bzf-spread-slider'), '스택에서는 흩어짐 줄이 없다').toHaveCount(0);
+  await expect(page.locator('#bzf-spread-number'), '스택에서는 흩어짐 줄이 없다').toHaveCount(0);
   await expect(page.locator('#bzf-overlap')).toHaveCount(0);
   await expect(page.locator('#bzf-layout .active')).toHaveText('스택');
   /* 안내(판정서 L-1): 처음 높이의 카드 스택은 간격만 줄었을 뿐 상자가 안 겹친다 → 「겹쳐 놓았습니다」가 꺼져 있어야 한다 */
@@ -468,8 +469,8 @@ test('BZ-08 배치 — 스택이면 DOM 순서대로 세로로 쌓고 ∓엇갈�
   await expect(page.locator('#bzf-n-row'), '안 겹쳤으면 「겹쳐 놓았습니다」 안내는 꺼져 있다').toHaveAttribute('title', ''); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   await page.locator('#bzf-layout [data-val="scatter"]').click();
   await expect.poll(() => page.evaluate((fid) => document.getElementById(fid).dataset.buzzLayout, fid)).toBe('scatter');
-  await expect(page.locator('#bzf-spread-slider')).toHaveCount(1);
-  await expect(page.locator('#bzf-offset-slider')).toHaveCount(0);
+  await expect(page.locator('#bzf-spread-number')).toHaveCount(1);
+  await expect(page.locator('#bzf-offset-number')).toHaveCount(0);
   expect(errs).toEqual([]);
 });
 
