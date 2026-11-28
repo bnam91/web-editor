@@ -746,8 +746,8 @@ test('O2 [리뷰①] 패널 배경 투명도 슬라이더 100→95→100 — 자
   const want = await tone(page, s.ids[1]);
   await page.evaluate((id) => { const f = document.getElementById(id); window.deselectAll(); window.showFrameProperties(f); }, s.f);
   for (const v of [95, 100]) {
-    const ok = await page.evaluate((v) => { const sl = document.getElementById('ss-bgopa-slider'); if (!sl) return false; sl.value = String(v); sl.dispatchEvent(new Event('input', { bubbles: true })); sl.dispatchEvent(new Event('change', { bubbles: true })); return true; }, v);
-    expect(ok, '[전제] 패널 슬라이더 있음').toBe(true);
+    const ok = await page.evaluate((v) => { const sl = document.getElementById('ss-bgopa-num');   /* ★기대 바뀜(rpqa asks A2 · 지디 261128) — 늘 보이는 슬라이더 걷고 같은 값의 표준 숫자 칸(input·change 같은 길) */ if (!sl) return false; sl.value = String(v); sl.dispatchEvent(new Event('input', { bubbles: true })); sl.dispatchEvent(new Event('change', { bubbles: true })); return true; }, v);
+    expect(ok, '[전제] 패널 배경 투명도 칸 있음').toBe(true);
     expect(await page.evaluate(([id, v]) => document.getElementById(id).classList.contains('has-bg-opacity') === (v < 100), [s.f, v]), `[전제] ${v} 반영`).toBe(true);
     expect(await tone(page, s.ids[1]), `불투명 ${v}`).toEqual(want);
   }
