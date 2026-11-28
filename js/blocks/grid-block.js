@@ -584,7 +584,7 @@ function _gridBlockBg(block) {
     padY: pick(ds.blockBgPadY, GRID_BLOCK_BG_PAD_Y_MAX, D.padY),
     padX: pick(ds.blockBgPadX, GRID_BLOCK_BG_PAD_X_MAX, D.padX),
     radius: pick(ds.blockBgRadius, GRID_BLOCK_BG_RADIUS_MAX, D.radius),
-    corners: readCorners(ds, 'blockBgRadius')?.map((v) => pick(v, GRID_BLOCK_BG_RADIUS_MAX, 0)) || null,   // 모서리 따로(7-3) — 켰을 때만
+    corners: readCorners(ds, 'blockBgRadius')?.map((v) => pick(v, GRID_BLOCK_BG_RADIUS_MAX, 0)) || undefined,   // 모서리 따로(7-3) — 켰을 때만 · 끔이면 키 없음(undefined) — null 이면 updateGridBlock applied.blockBg 계약(여덟 하위 키)에 corners:null 이 새어 B10 빨강
   };
 }
 
