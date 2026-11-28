@@ -68,7 +68,7 @@ test('G0 전제 — 다리 · 장면 · 프레임 기본 자름(래퍼)', async 
   const errs = await setup(page);
   expect(await page.evaluate(() => ['fxShadowsOf', 'setFxShadows', 'setFxShadowRow', 'addFxShadowRow', 'removeFxShadowRow', 'watchAllFx'].map(k => typeof window[k]))).toEqual(Array(6).fill('function'));
   expect(await page.evaluate(() => ['gSh', 'gShF', 'gFr', 'gA'].map(id => !!document.getElementById(id)))).toEqual([true, true, true, true]);
-  expect(await page.evaluate(() => getComputedStyle(document.getElementById('gShF')).overflow), '[전제] 래퍼는 기본으로 자른다(아래 G2 의 visible 이 뜻을 가진다)').toBe('hidden');
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('gShF')).overflow), '[전제] 래퍼는 기본으로 자른다(아래 G2 의 visible 이 뜻을 가진다)').toBe('clip');   // 76행 t13B-03 리뷰3 ④ — 프레임 기본 자름 hidden → clip(css/editor-blocks.css · 자르기만 · 숨은 스크롤 없음) · f408c9983 기대 바뀜 꼴
   expect(errs).toEqual([]);
 });
 
