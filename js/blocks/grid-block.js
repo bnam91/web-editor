@@ -1039,6 +1039,7 @@ function _gridRoleColorCss(type, hex) {
 const _GRID_ROLE_COLOR_ON_DARK = {
   label: '#f2f2f2', h1: '#ffffff', h2: '#ffffff', h3: '#ffffff', body: '#f2f2f2', caption: '#cccccc',
 };
+if (typeof window !== 'undefined') window.__gdGridRoleOnDark = _GRID_ROLE_COLOR_ON_DARK;   // 39 TEXTTONE — 프레임 그리드 칸 글(canvas-contrast.js syncFrameGridTextTone)이 «부를 때» 읽는다(사본 0)
 const _GRID_VALIGN = { top: 'flex-start', middle: 'center', bottom: 'flex-end' };
 /* ★칸/줄의 «가로 정렬» 명부 — 지금까지 이 파일엔 «표가 없었다».
    세로(_GRID_VALIGN)는 표를 거쳐 나가는데 가로는 `line.align || colAlign || 'left'` 가
