@@ -17,7 +17,6 @@ export function showMockupProperties(block) {
   const sourceSec = block.dataset.sourceSec || '';
 
   const devices = window.MOCKUP_DEVICES || {};
-  const deviceLabel = devices[deviceKey]?.label || deviceKey;
 
   renderPanel(block, {
     header: blockHeaderHTML({
@@ -34,9 +33,10 @@ export function showMockupProperties(block) {
       // 디바이스 선택
       sec('kind', `
       <!-- std128 W1 Mockup kind(MATRIX ③ Mockup 35-40) — 라벨 자리 = 이름(«기기») · 값 = 글자 · 단추 = prop-action-btn(인라인 색·크기 걷음) · id 무변 -->
-      <div class="prop-row">
-        <span class="prop-label prop-label--auto" id="mkp-device-name" title="기기 — ${deviceLabel}">${deviceLabel}</span>   <!-- r20(미카사 20판 B) — 이름 = 라벨 칸(내용폭 · 안 줄어듦) · 옛 «기기» 라벨 + flex:1 값 span 은 단추에 밀려 «iPhone» 이 잘렸다 · «기기» 는 title 로 -->
-        <button class="prop-action-btn secondary" id="mkp-change-device-btn">변경</button>
+      <div class="prop-row">${/* A3(지디 261128 · g3#21) — 고르는 줄 = select 한 줄(Type 띠 맨 위) · 옛 «iPhone [변경]»(변경 = 새 목업 넣기 창이었다 → 이 블럭 기기를 바꾸는 길이 없었다) 걷음 · 키 dataset.device 그대로 */ ''}
+        <select class="prop-select" id="mkp-device-select" aria-label="기기" title="기기" style="flex:1;min-width:0;">
+          ${Object.entries(devices).map(([k, dv]) => `<option value="${k}"${k === deviceKey ? ' selected' : ''}>${dv.label}</option>`).join('')}
+        </select>
       </div>`),
       // 너비
       /* ★표준 Layout(현빈 261124 L-4/7 · C3) — 옛 슬라이더 걷음 · 높이 = 기기 비율이 정함 → 너비 한 칸(사슬 없음) · id·범위 무변 */
@@ -71,8 +71,11 @@ export function showMockupProperties(block) {
   });
 
   // 디바이스 변경
-  propPanel.querySelector('#mkp-change-device-btn').addEventListener('click', () => {
-    window.openMockupModal?.();
+  propPanel.querySelector('#mkp-device-select')?.addEventListener('change', (e) => {   // A3 — 이 블럭 기기 바꿈(렌더러가 dataset.device 하나로 틀·비율을 다시 그린다) · ⌘Z 한 칸
+    block.dataset.device = e.target.value;
+    window.renderMockupBlock?.(block);
+    window.pushHistory?.('목업 기기'); window.scheduleAutoSave?.();
+    showMockupProperties(block);
   });
 
   // 너비

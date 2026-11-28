@@ -1038,7 +1038,7 @@ test('C32 일괄 크기 조절 — 라벨 글자도 같이 커진다(56→112) �
      옛 순서: 라벨 치기 → 「포인트」(라벨 있는 셋째에도 countLabelSize 50 을 깔았다 = 덮기).
      새 순서: 「포인트」 먼저(라벨 없는 마킹에만 50 을 깐다 — D3 · 1013t2B5) → 그 뒤 라벨 치기. 아래 전제·단언 값(50 · 56 · 100 · 22)은 그대로. */
   // 「포인트」 프리셋 — 라벨이 아직 없으니 countLabelSize = 56 × 0.9 = 50 을 섹션 전부에 깐다
-  await page.click('#stk-count-presets [data-count-preset="point"]');
+  await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
   await expect.poll(async () => pluck(await groupLook(page, 'secA'), 'countShape'), '★전제: 포인트 꼴이 깔렸다').toEqual(['square', 'square', 'square']);
   // 셋째에 라벨을 친다(패널 Label 칸)
   await page.click('#stk-count-label');
