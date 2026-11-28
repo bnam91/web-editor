@@ -214,6 +214,12 @@ CTL_ADDED.push(/^<button type="button" class="prop-align-btn(?: active)?" id="tx
 ID_ADDED.push(/^txt-fx-(?:add-btn|menu)$/, /^txt-rot-number-scrub$/, /^txt-(?:rot-90|flip-h|flip-v)$/, /^txt-width-scrub$/, /^txt-height-number$/, /^txt-kind-group$/, /^txt-(?:ph|pl|pr)-row$/, /^txt-ph-(?:slider|number)$/);
 /* 1120b R2c(현빈 261121 «형광펜·점·글로우 최근 = 셋 합쳐 한 줄») — kind 별 최근 줄 둘(골든엔 글로우 칸 없음) → 합친 줄 하나 */
 ID_REMOVED.push('txt-hl-recent-row', 'txt-dot-recent-row'); ID_ADDED.push(/^txt-fx-recent-row$/);
+/* ★기대 바뀜(판정기 늙음 · 바닥 4ade3e83b 부터 빨강 — rpqa typo 261128): ① colorfield-opts(d1d04eb83) — 태그 배경색 줄 = colorFieldHTML(prop-text.js 가 labelBgColorHtml 로 줌 · 말풍선 bubble-bg 와 같은 길) · 템플릿 밖
+   ② corners-k15 — 태그 모서리 «따로» 네 칸(label-radius-number-tl/tr/bl/br + 끌기 손잡이) = 표준 Appearance 부품 몸(범위 = 한 값 칸과 같은 0~40) */
+ID_REMOVED.push('label-bg-color', 'label-bg-hex');
+CTL_DROPPED.push(/^<input type="color" id="label-bg-color" /, /^<input type="text" class="prop-color-hex" id="label-bg-hex" /);
+ID_ADDED.push(/^label-radius-number-(?:tl|tr|bl|br)(?:-scrub)?$/);
+CTL_ADDED.push(/^<input type="number" class="prop-number" id="label-radius-number-(?:tl|tr|bl|br)" min="0" max="40" step="1" value="\d*" aria-label="(?:Top|Bottom) (?:left|right)">$/);
 /* 옮긴 컨트롤 → 있어야 할 절(손 표 · OWNERSHIP 과 «다른 길»로 적었다) */
 const MOVED = {
   'label-radius-slider': 'appearance', 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-bg-hex': 'fill', 'label-bg-none': 'fill',
@@ -418,8 +424,8 @@ function withCheckStd(sx, cx) { return { ...sx, cLost: (sx.cLost || []).concat(c
   console.log(`양성대조 OK(LAYAPP_STD ①e) — 부품 밖 손잡이·끝 칸을 잡았다 (${planted.length}건)`); }
 /* ①f 내장 양성대조(LAYAPP_STD) — 부품 안 칸의 범위를 한 칸 바꾸면(태그 모서리 max 40 → 41) J1 이 잡아야 한다(같은 범위일 때만 허용) */
 { const nowF = load(nowFiles());
-  const bent = runAll((st) => nowF(st).replace('id="label-radius-number" min="0" max="40"', 'id="label-radius-number" min="0" max="41"')).filter((f) => f.startsWith('label '));
-  if (!bent.some((f) => f.startsWith('label J1') && f.includes('id=\\"label-radius-number\\" min=\\"0\\" max=\\"41\\"'))) { console.error('★양성대조 실패(LAYAPP_STD ①f) — 범위 바뀐 칸을 못 잡는다:\n  ' + bent.join('\n  ')); process.exit(1); }
+  const bent = runAll((st) => nowF(st).replace(/(id="label-radius-number"[^>]*? max=")40"/, '$141"')).filter((f) => f.startsWith('label '));
+  if (!bent.some((f) => f.startsWith('label J1') && /id=\\"label-radius-number\\"[^>]*max=\\"41\\"/.test(f))) { console.error('★양성대조 실패(LAYAPP_STD ①f) — 범위 바뀐 칸을 못 잡는다:\n  ' + bent.join('\n  ')); process.exit(1); }
   console.log(`양성대조 OK(LAYAPP_STD ①f) — 범위 바뀐 칸을 잡았다 (${bent.length}건)`); }
 
 /* ② 본 판정 */
