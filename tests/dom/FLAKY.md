@@ -499,3 +499,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 ## 2026-11-24 · tp/0913-ifg-edit 표적 — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `itb-photo-upload-door.dom.spec.js:165` U2 — 파일 통째 srv workers 1 ×5: tp/front(f27025897 파일) 2/5 흔들림 · 가지(c033b6ba1) 3/5 흔들림 · U2 단독 ×5 둘 다 0/5.
 - `itb-photo-upload-door.dom.spec.js:146` U3 — 표적(가지 a~g 고침 · 파일 통째 · srv workers 1) 1/1 빨강 · 같은 판 ×3 0/3. 같은 파일 `:121` U1 — 922cd91ae ×3 1/3.
+
+## 2026-11-28 · 아이맥 전수 t0913k24(train 48ed1c272) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `ft-restore-remeasures-at-other-width.dom.spec.js:112` X0 — 아이맥 전수 1/1 빨강(«폭이 같다 169 vs 169») · 앞 전수 t0913k22(4689b2140) 초록 · 인텔 workers 1 ×3 = 4689b2140 0/3 · 48ed1c272 0/3 · c30194832 0/3(앞 2026-11-21 dev16 · 2026-11-24 train/0913-c 줄과 같은 칸 · 세 번째).
