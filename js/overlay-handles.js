@@ -299,6 +299,7 @@ function _updateHandlePositions() {
   // 회전 인식: 회전된 프레임이면 실제 회전된 코너에 핸들 배치(회전 0이면 기존과 동일)
   overlay.querySelectorAll('.ss-resize-handle').forEach(h => {
     place(h, _cornerScreen(_overlayFrame, h.dataset.dir), HALF);
+    syncHandleSelVariant(h, _overlayFrame);   // 233 ⓑ 떠 있으면 보라 — 테두리와 한 색(값 같으면 안 씀 = 쓰기 0)
   });
 
   // 코너 반경 핸들 위치 (프레임 안쪽 코너에서 INSET만큼 안쪽)
@@ -306,6 +307,7 @@ function _updateHandlePositions() {
   const RADIUS_HALF = 3.5; // 7px 핸들 중앙 정렬 (= 7/2)
   overlay.querySelectorAll('.ss-radius-handle').forEach(h => {
     place(h, _cornerScreen(_overlayFrame, h.dataset.radiusDir, INSET), RADIUS_HALF);
+    syncHandleSelVariant(h, _overlayFrame);   // 233 ⓑ
   });
 
   // 회전 핫존 위치 (코너 리사이즈 핸들 바깥쪽) — U14 프레임 핸들 회전
@@ -734,6 +736,7 @@ function _updateMockupHandlePositions() {
     const c = _cornerScreen(_overlayMockup, dir); // #14b 회전 인식(회전0=rect 모서리 동일)
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _overlayMockup);   // 233 ⓑ 떠 있으면 보라
   });
 }
 
@@ -834,6 +837,7 @@ function _updateIconHandlePositions() {
     const c = _cornerScreen(_overlayIcon, dir); // #14b 회전 인식(회전0=rect 모서리 동일)
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _overlayIcon);   // 233 ⓑ 떠 있으면 보라
   });
 }
 
@@ -1206,6 +1210,7 @@ function _updateModalRadiusHandlePositions() {
     const c = _cornerScreen(_modalRadiusBlock, h.dataset.modalRadiusDir, INSET);
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _modalRadiusBlock);   // 233 ⓑ 떠 있으면 보라
   });
 }
 
@@ -1309,6 +1314,7 @@ function _updateModalResizeHandlePositions() {
     const c = _cornerScreen(_modalResizeBlock, h.dataset.modalResizeDir);
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _modalResizeBlock);   // 233 ⓑ 떠 있으면 보라
   });
 }
 
@@ -1574,6 +1580,7 @@ function _updateCertResizeHandlePositions() {
     const c = _cornerScreen(_crtResizeBlock, h.dataset.certResizeDir);
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _crtResizeBlock);   // 233 ⓑ 떠 있으면 보라
   });
 }
 
@@ -1616,6 +1623,68 @@ function _onCertResizeHandleMouseDown(e, block, dir) {
 
 window.showCertResizeHandles = showCertResizeHandles;
 window.hideCertResizeHandles = hideCertResizeHandles;
+
+/* ══ 슬라이드 블럭 모서리 손잡이 — 267 SLIDE-CORNER-HANDLES-01(현빈 «에셋처럼 모서리 손잡이») ══
+   ★Documents 꼴 그대로(바로 위) · 네 모서리 · 수직 성분만(블럭 폭 = 섹션 폭 · 높이 layout.h 하나가 진실 · 옛 오른쪽 아래 .sld-h-handle 을 이것으로 갈음)
+   ★펼친 동안(.sld-unfold = 칸 편집)엔 숨김(칸 손잡이와 안 겹침) · 띄우는 자 = slide-block _syncSlidePlus(고른 슬라이드를 늘 보는 rAF) · 생애는 아래 rAF. */
+let _sldResizeBlock = null, _sldResizeRafId = null;
+function showSlideResizeHandles(block) {
+  if (_sldResizeBlock === block) return;
+  hideSlideResizeHandles();
+  const overlay = _getOverlay();
+  if (!overlay || !block) return;
+  _sldResizeBlock = block;
+  CORNER_DIRS.forEach(dir => {
+    const h = document.createElement('div');
+    h.className = `sld-overlay-handle ${dir}`;
+    h.dataset.slideResizeDir = dir;
+    overlay.appendChild(h);
+    h.addEventListener('mousedown', e => _onSlideResizeHandleMouseDown(e, block, dir));
+  });
+  const loop = () => {
+    const b = _sldResizeBlock;
+    if (!b) return;
+    if (!b.isConnected || !b.classList.contains('selected')) { hideSlideResizeHandles(); return; }
+    const off = b.classList.contains('sld-unfold');
+    overlay.querySelectorAll('.sld-overlay-handle').forEach(h => {
+      const c = _cornerScreen(b, h.dataset.slideResizeDir);
+      h.style.display = off ? 'none' : '';
+      // 233 ⓑ 떠 있으면 보라(tp/0913-ial-outline 의 같은 파일 함수) — 그 가지 들기 전 판에선 없으니 typeof 로(?. 는 선언 없는 이름에 ReferenceError)
+      if (typeof syncHandleSelVariant === 'function') syncHandleSelVariant(h, b);
+      h.style.top = (c.y - 3.5) + 'px';
+      h.style.left = (c.x - 3.5) + 'px';
+    });
+    _sldResizeRafId = requestAnimationFrame(loop);
+  };
+  loop();
+}
+function hideSlideResizeHandles() {
+  if (_sldResizeRafId) { cancelAnimationFrame(_sldResizeRafId); _sldResizeRafId = null; }
+  _sldResizeBlock = null;
+  _getOverlay()?.querySelectorAll('.sld-overlay-handle').forEach(h => h.remove());
+}
+function _onSlideResizeHandleMouseDown(e, block, dir) {
+  if (e.button !== 0) return;
+  e.stopPropagation();
+  e.preventDefault();
+  const y0 = e.clientY, h0 = window.readSlideState(block).layout.h, sy = dir.includes('n') ? -1 : 1;
+  const _hist = window.beginDragHistory?.('슬라이드 높이');
+  const onMove = (ev) => {
+    const dy = (ev.clientY - y0) / _canvasScaleNow();
+    _hist?.arm(0, dy);   // 시작 표본 1회(js/drag-history.js 양쪽 끝 규약)
+    window.setSlideLayout(block, { h: Math.round(h0 + sy * dy) }); window.kickSlidePlus?.();
+  };
+  const onUp = () => {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    window.pushHistory?.('슬라이드 높이');   // 끝 표본 — ⌘Z 한 번 = 끌기 전
+    if (window.readSlideState(block).layout.h !== h0) { window.scheduleAutoSave?.(); window.showSlideProperties?.(block, { cell: block.querySelector('.sld-cell.selected') }); }   // 142 휴먼 QA 08(ty/0914-slide-cell-stroke) — 놓은 뒤 패널 «높이» 칸도 따라오게
+  };
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+}
+window.showSlideResizeHandles = showSlideResizeHandles;
+window.hideSlideResizeHandles = hideSlideResizeHandles;
 
 /* ═══════════════════════════════════
    ICON-CIRCLE BLOCK RESIZE HANDLE (overlay, east-only, square-constrained)
@@ -1970,7 +2039,8 @@ function showVectorResizeHandles(vb) {
   const overlay = _getOverlay();
   if (!overlay) return;
 
-  const dirs = ['nw', 'ne', 'sw', 'se'];
+  /* 0.9.13 68행 — 모서리 넷 + 변 가운데 넷(피그마 꼴 · 한 축 늘이기는 onMove 의 dir 한 글자가 이미 처리) */
+  const dirs = ['nw', 'ne', 'sw', 'se', 'n', 's', 'e', 'w'];
   dirs.forEach(dir => {
     const h = document.createElement('div');
     h.className = `vector-overlay-handle ${dir}`;
@@ -1995,9 +2065,10 @@ function _updateVectorResizeHandlePositions() {
   const HALF = 3.5;
   overlay.querySelectorAll('.vector-overlay-handle').forEach(h => {
     const dir = h.dataset.vectorResizeDir;
-    const c = _cornerScreen(_vectorResizeBlock, dir); // #14b 회전 인식(회전0=rect 모서리 동일)
+    const c = _grdHandlePoint(_vectorResizeBlock, dir); // #14b 회전 인식(모서리 = _cornerScreen · 변 = 두 모서리 가운데)
     h.style.top  = (c.y - HALF) + 'px';
     h.style.left = (c.x - HALF) + 'px';
+    syncHandleSelVariant(h, _vectorResizeBlock);   // 233 ⓑ 떠 있으면 보라
   });
 }
 
@@ -2057,6 +2128,9 @@ function _onVectorResizeHandleMouseDown(e, vb, dir) {
     vb.dataset.w = String(newW);
     vb.dataset.h = String(newH);
     window.renderVector(vb);
+    const wIn = document.getElementById('vb-w'), hIn = document.getElementById('vb-h');   // 68행 — 패널 W/H 가 끌기를 따라온다(캔버스 블럭 손잡이와 같은 꼴)
+    if (wIn) wIn.value = String(newW);
+    if (hIn) hIn.value = String(newH);
     if (_anchor0) {
       const p = anchoredLeftTop(_anchor0.L, _anchor0.T, startW, startH, newW, newH, dir, _anchor0.deg);
       _applyOverlayPos(_vpe, p.left, p.top);
@@ -2964,6 +3038,20 @@ function grdClearRange() {
   return had;
 }
 
+/** ★278행(지디 ⓐ · 구글 시트 «⇧클릭 = 앵커에서 그 칸까지 사각 범위») — 드릴 중(이 그리드만 고름 + 활성 줄 또는 범위) ⇧클릭한 «이 그리드의 바깥 칸»으로 범위를 넓힌다.
+ *  앵커 = 지금 범위의 앵커 → 없으면 활성 줄의 칸. 넓혔으면 true(부르는 쪽 block-drag 가 블럭 넣고빼기로 안 간다). 드릴 아님·칸 밖이면 false(옛 ⇧ = 블럭 넣고빼기). */
+function grdExtendRangeClick(block, target) {
+  if (!block || !window.grdIsSoleSelected?.(block)) return false;
+  const cell = target && target.closest ? target.closest('.grd-cell[data-r][data-c]') : null;
+  if (!cell || cell.parentElement?.parentElement !== block || !cell.parentElement.classList.contains('grd-inner')) return false;
+  const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+  const live = grdGetRange(block) ? _grdRange : null;
+  const al = live ? null : window.grdGetActiveLine?.(block);
+  const ar = live ? live.ar : Number(al?.r), ac = live ? live.ac : Number(al?.c);
+  if (![r, c, ar, ac].every(Number.isInteger)) return false;
+  return grdSetRange(block, { r0: ar, c0: ac, r1: r, c1: c });
+}
+
 function _updateGridRangeRect(overlay, block) {
   if (!overlay) return;
   const rng = _grdRange && _grdRange.block === block ? grdGetRange(block) : null;
@@ -3063,6 +3151,7 @@ document.addEventListener('mousedown', _onGridRangeMouseDown);   // ★버블(�
 
 window.grdGetRange = grdGetRange;
 window.grdSetRange = grdSetRange;
+window.grdExtendRangeClick = grdExtendRangeClick;
 window.grdClearRange = grdClearRange;
 
 window.showGridGutters = showGridGutters;
@@ -4705,6 +4794,9 @@ function _onTextBoxResizeMouseDown(e, el, dir) {
   if (e.button !== 0) return;
   e.stopPropagation(); e.preventDefault();
   const isGap = el.classList.contains('gap-block'), floating = el.dataset.overlayBlock === 'true';   // shortcut: 갭 갈래는 지금 부르는 자 0(현빈 261123 t13G-02 ⓐ로 갭 손잡이 거둠 · showHandlesFor) — 되살리면 그 자리 한 줄
+  /* ★현빈 9510 tb_svlkp_644rzz8(0.9.13 215행) — 흐름 글 프레임에 «남은 인라인 height»(높이 모델 fixedH·min-height 밖)가 있으면 바닥을 그것으로 잘못 재
+     줄이기가 그 높이에서 멈췄다(실측: 내용 114 · 인라인 402 → 402 밑으로 못 줄임). 누르는 순간 같은 값의 최소 높이로 옮기고 인라인을 걷는다(보이는 높이 무변 · 한 번이면 끝). */
+  if (!isGap && !floating && el.dataset.textFrame === 'true' && el.style.height) { const ph = Math.round(parseFloat(el.style.height)); el.style.height = ''; if (ph > 0 && !el.dataset.fixedH) { el.dataset.fixedH = String(ph); el.style.minHeight = ph + 'px'; } }
   const sx = dir.includes('e') ? 1 : dir.includes('w') ? -1 : 0, sy = dir.includes('s') ? 1 : dir.includes('n') ? -1 : 0;
   const startW = el.offsetWidth, startH = el.offsetHeight, X0 = e.clientX, Y0 = e.clientY;
   let contentH = startH;   // «최소 높이» 바닥 = 키 없을 때 높이(내용)

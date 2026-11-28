@@ -25,7 +25,7 @@ import '../offset-path.js';   // 0.9.13 77 Offset Path(window.applyOffsetPath)
 import { clampEllipseCount, ELLIPSE_COUNT_MIN, ELLIPSE_COUNT_MAX,
          clampEllipseGap, ELLIPSE_GAP_MIN, ELLIPSE_GAP_MAX, ELLIPSE_GAP_DEFAULT,
          ellipseFrameWidthFor, ellipseColorList, ellipseColorsAttr,
-         clampEllipseShadow, ELLIPSE_SHADOW_MIN, ELLIPSE_SHADOW_MAX, ELLIPSE_SHADOW_ON_DEFAULT } from '../shape-ellipse.js';
+         } from '../shape-ellipse.js';
 import { posElOf, wireFloatToggle, wireFloatPosition, floatPositionRowHTML } from '../overlay-float.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(Opacity 만)
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout L2·L3·L4
@@ -133,7 +133,6 @@ export function showShapeProperties(block) {
   const isEllipse   = shapeType === 'ellipse';
   const ellCount    = isEllipse ? clampEllipseCount(block.dataset.ellipseCount) : 1;   // 키 없음 = 1 = 옛 원
   const ellGap      = clampEllipseGap(block.dataset.ellipseGap);                        // 키 없음 = 기본 20
-  const ellShadow   = isEllipse ? clampEllipseShadow(block.dataset.ellipseShadow) : null; // null = 꺼짐
   const ellColors   = ellipseColorList(block.dataset.ellipseColors, ellCount) || [];
   /* 가림막은 «상자 하나»를 border-radius 50% 로 자른다 ⇒ 원이 여러 개면 모양이 안 맞는다 → 원 1개일 때만. */
   const canRedact   = shapeType === 'rectangle' || (isEllipse && ellCount === 1);
@@ -186,11 +185,7 @@ export function showShapeProperties(block) {
         <div class="prop-hint" id="shape-redact-legacy-note" style="margin-top:6px;">저장값은 <b>모자이크</b> · 지금은 블러로 보입니다.</div>
         <button type="button" class="prop-btn" id="shape-redact-to-blur" style="margin-top:6px;width:100%;">블러로 바꾸기 (저장값도 블러로)</button>
         ` : ''}
-        <div class="prop-row" style="margin-top:8px;">
-          <span class="prop-label">강도</span>
-          <input type="range" class="prop-slider" id="shape-redact-blur-slider" min="2" max="20" step="1" value="${redactBlur}">
-          <input type="number" class="prop-number" id="shape-redact-blur-num" min="2" max="20" value="${redactBlur}">
-        </div>
+        ${layoutSlotNumberHTML({ id: 'shape-redact-blur-num', label: '강도', value: redactBlur, min: 2, max: 20 })}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 걷음 · id·키·범위 무변) -->
         <!-- 힌트 ≤2: 레거시 모자이크 고지가 뜨면 블러 설명 줄은 뺀다(고지가 같은 말을 한다) -->
         ${redactMode === 'mosaic' ? `
         <button type="button" class="prop-btn" id="shape-redact-mosaic-refresh" style="margin-top:8px;width:100%;">${window.isMosaicPending?.(block) ? '캡처 중…' : '지금 스냅샷 새로고침'}</button>
@@ -211,26 +206,14 @@ export function showShapeProperties(block) {
     sections: [
       // 별 모양(꼭짓점·통통함) = Type
       sec('kind', shapeType === 'star' ? `
-      <div class="prop-row">
-        <span class="prop-label">꼭짓점</span>
-        <input type="range" class="prop-slider" id="shape-star-slider" min="${STAR_MIN}" max="${STAR_MAX}" step="1" value="${starN}">
-        <input type="number" class="prop-number" id="shape-star-num" min="${STAR_MIN}" max="${STAR_MAX}" value="${starN}">
-      </div>
+      ${layoutSlotNumberHTML({ id: 'shape-star-num', label: '꼭짓점', value: starN, min: STAR_MIN, max: STAR_MAX })}
       <!-- 별 «통통함»(현빈 2026-10-07 「별이 너무 뾰족해서 … 살짝 통통한 별로도」).
            꼴은 새로 짓지 않았다 — 위 「꼭짓점」·「갯수」와 같은 slider+number 쌍이다.
            ★미설정 = 옛 별이다(shape-star.js 머리말) ⇒ 초기 표시는 STAR_INNER_DISPLAY 지만
              ★dataset 에는 안 쓴다. 사람이 그 칸을 만진 뒤부터 비로 계산한다. -->
-      <div class="prop-row">
-        <span class="prop-label">통통함</span>
-        <input type="range" class="prop-slider" id="shape-star-inner-slider" min="${STAR_INNER_MIN}" max="${STAR_INNER_MAX}" step="1" value="${starInner ?? STAR_INNER_DISPLAY}">
-        <input type="number" class="prop-number" id="shape-star-inner-num" min="${STAR_INNER_MIN}" max="${STAR_INNER_MAX}" value="${starInner ?? STAR_INNER_DISPLAY}">
-      </div>
+      ${layoutSlotNumberHTML({ id: 'shape-star-inner-num', label: '통통함', value: starInner ?? STAR_INNER_DISPLAY, min: STAR_INNER_MIN, max: STAR_INNER_MAX })}
       <!-- 꼭짓점 둥글기(현빈 QA 261116 «star 도 꼭짓점 곡률») — 톱니 스탬프 «끝 둥글기 %»와 같은 꼴(slider+number) · 같은 깎기(roundPolyPoints) -->
-      <div class="prop-row">
-        <span class="prop-label">꼭짓점 둥글기 %</span>
-        <input type="range" class="prop-slider" id="shape-star-round-slider" min="${ROUND_MIN}" max="${ROUND_MAX}" step="1" value="${starRound}">
-        <input type="number" class="prop-number" id="shape-star-round-num" min="${ROUND_MIN}" max="${ROUND_MAX}" value="${starRound}">
-      </div>` : ''),
+      ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: '꼭짓점 둥글기 %', value: starRound, min: ROUND_MIN, max: ROUND_MAX })}` : ''),   // 표준 블럭 슬롯 숫자(std128-w7 · 별 슬라이더 셋 걷음 · id·키·범위 무변)
       // 별점(평점) 켬·수
       sec('content', shapeType === 'star' ? `
       <!-- ★별 «평점»(별점) — 현빈 2026-10-10 1010t1b3 「★별점기능이 들어가야함 ★챗블럭에 ★이미 있는 기능인데
@@ -314,15 +297,9 @@ export function showShapeProperties(block) {
       sec('stroke', strokeSectionHTML({ prefix: 'shape-stroke', pop: _shapePop(block, strokeWidth), sides: _shapeSides(block, strokeWidth), slotsBelow: _shapeEndsSlot(block), color: strokeColor, alpha: strokeColorAlpha, width: strokeWidth, maxWidth: 20,
         align: /^(rectangle|ellipse)$/.test(block.dataset.shapeType || 'rectangle') ? 'inside' : 'center', canAlign: false, alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 도형 모양대로 그려집니다', on: strokeWidth > 0 }),
         { headTools: strokeHeadToolsHTML({ prefix: 'shape-stroke', on: strokeWidth > 0 }) }),   // 머리 ＋/− — 없음 = 굵기 0(§4c 없음 열 실측)
-      // 원 이너 그림자 + 효과 목록(Effects)
-      sec('effects', `${canRedact ? SHAPE_REDACT_HTML : ''}${isEllipse && !isRedact ? `
-        <div id="shape-ellipse-shadow-wrap">${effectRowHTML({ id: 'shape-fx-inner', head: checkHTML({ id: 'shape-ellipse-shadow-toggle', label: 'Inner shadow', checked: ellShadow !== null }), body: `
-        ${ellShadow !== null ? `<div class="prop-row">
-          <span class="prop-label">세기</span>
-          <input type="range" class="prop-slider" id="shape-ellipse-shadow-slider" min="${ELLIPSE_SHADOW_MIN}" max="${ELLIPSE_SHADOW_MAX}" step="1" value="${ellShadow}">
-          <input type="number" class="prop-number" id="shape-ellipse-shadow-num" min="${ELLIPSE_SHADOW_MIN}" max="${ELLIPSE_SHADOW_MAX}" value="${ellShadow}">
-        </div>` : ''}` })}
-        </div>` : ''}${_fx?.body || ''}`, { headTools: _fx?.headTools || '', id: _fx?.id }),
+      /* 효과 목록(Effects) — ★t13B-05 W4: 원의 옛 «Inner shadow» 토글·세기는 그림자 카드(Inner 줄)로 흡수(현빈 D1) ·
+         옛 문서의 dataset.ellipseShadow 는 카드가 «읽기만» 새 꼴로 보이고 고칠 때 배열로 옮긴다(js/effects-shadow.js W4 머리말 · ⛔이 파일은 특정 효과 이름을 안 적는다 = effects-registry A0) */
+      sec('effects', `${canRedact ? SHAPE_REDACT_HTML : ''}${_fx?.body || ''}`, { headTools: _fx?.headTools || '', id: _fx?.id }),
       /* ★0.9.13 77 t13B-04 Offset Path 1차(현빈 261119 ⓑ 일러 꼴 · 지디 261125 R2·R3) — 사각·원 · 거리(±px · 음수 = 안쪽) · 모서리 Round/Miter · «만들기» = 새 도형(원본 무변 · 한 층 아래) · 몸 = js/offset-path.js */
       sec('special', (shapeType === 'rectangle' || shapeType === 'ellipse') && !isRedact ? `
         <div class="prop-row">
@@ -330,7 +307,7 @@ export function showShapeProperties(block) {
           <input type="number" class="prop-number" id="shape-offset-d" value="10" step="1" min="-500" max="500" aria-label="Offset 거리(px · 음수 = 안쪽)" title="px · 음수 = 안쪽">
           <select class="prop-select" id="shape-offset-join" aria-label="모서리"${shapeType === 'ellipse' ? ' disabled title="원은 모서리 종류가 없어요"' : ''}><option value="round">Round</option><option value="miter">Miter</option></select>
         </div>
-        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" title="원본은 그대로 두고 그 둘레(또는 안쪽)에 새 도형을 만들어요">새 도형 만들기</button></div>` : '', { title: 'Offset Path' }),
+        <div class="prop-row"><button type="button" class="prop-btn" id="shape-offset-apply" style="width:100%" title="원본은 그대로 두고 그 둘레(또는 안쪽)에 새 도형을 만들어요">새 도형 만들기</button></div>` : '', { title: 'Offset Path' }),
     ],
   });
   /* 막 생긴 «추가 줄»이 Fill 절에 떨어지면(별 하나 고름 → 「N번 별」 색 · 별점 켬 → 두 색 · 원 2개 이상 → 원마다 색) 접혀 있던 Fill 을 연다.
@@ -493,22 +470,15 @@ export function showShapeProperties(block) {
     });
   }
   function redactBlurSliderValue() {
-    const el = document.getElementById('shape-redact-blur-slider');
+    const el = document.getElementById('shape-redact-blur-num');
     return el ? el.value : redactBlur;
   }
-  const redactBlurSlider = document.getElementById('shape-redact-blur-slider');
   const redactBlurNum    = document.getElementById('shape-redact-blur-num');
-  if (redactBlurSlider && redactBlurNum) {
-    redactBlurSlider.addEventListener('input', () => {
-      redactBlurNum.value = redactBlurSlider.value;
-      applyRedact(true, redactBlurSlider.value, redactMode);
-    });
-    redactBlurSlider.addEventListener('change', () => window.pushHistory?.());
+  if (redactBlurNum) {
     redactBlurNum.addEventListener('input', () => {
       // ★최소 2px — 0(사실상 안 가려짐)인데 토글은 "켜짐"으로 남는 걸 막는다
       //   (적대적 QA 발견: 강도 0에서도 토글이 켜져 있어 사용자가 가려졌다고 착각할 위험).
       const v = Math.min(20, Math.max(2, parseInt(redactBlurNum.value) || 2));
-      redactBlurSlider.value = v;
       applyRedact(true, v, redactMode);
     });
     redactBlurNum.addEventListener('change', () => window.pushHistory?.());
@@ -724,7 +694,9 @@ export function showShapeProperties(block) {
   wireAppearanceSection({ op: { numberId: 'shape-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
   /* 갯수·간격 칸 — 옛 숫자 칸 배선 그대로(아래) + 라벨 끌기(input/change 를 그대로 쏜다) · 막힘(가림막 원 1개 · 별점 5개) = disabled(옛 마크업 자리) */
   [['shape-star-count-num', STAR_COUNT_MIN, STAR_COUNT_MAX, ratingOn], ['shape-star-gap-num', STAR_GAP_MIN, STAR_GAP_MAX, false],
-   ['shape-ellipse-count-num', ELLIPSE_COUNT_MIN, ELLIPSE_COUNT_MAX, isRedact], ['shape-ellipse-gap-num', ELLIPSE_GAP_MIN, ELLIPSE_GAP_MAX, false]].forEach(([id, min, max, off]) => {
+   ['shape-ellipse-count-num', ELLIPSE_COUNT_MIN, ELLIPSE_COUNT_MAX, isRedact], ['shape-ellipse-gap-num', ELLIPSE_GAP_MIN, ELLIPSE_GAP_MAX, false],
+   ['shape-star-num', STAR_MIN, STAR_MAX, false], ['shape-star-inner-num', STAR_INNER_MIN, STAR_INNER_MAX, false], ['shape-star-round-num', ROUND_MIN, ROUND_MAX, false],
+   ['shape-redact-blur-num', 2, 20, false]].forEach(([id, min, max, off]) => {
     const n = document.getElementById(id);
     if (!n) return;
     if (off) n.disabled = true;
@@ -735,7 +707,6 @@ export function showShapeProperties(block) {
    * ★두 값을 ★한 함수(_applyStarGeom)로 쓴다 — 명부를 둘로 만들지 않는다. 꼭짓점만 바꿔도 갯수를
    *   «지금 값»에서 읽어 같이 쓰므로, 둘이 어긋난 SVG(폴리곤 3개인데 viewBox 는 1개분 같은 꼴)가 안 생긴다.
    * ★값이 «다를 때만» DOM 에 쓴다 — 같은 값을 다시 쓰면 복원 뒤 직렬화가 갈려 ⌘Z 깊이가 깎인다(B2 규율). */
-  const starSlider = document.getElementById('shape-star-slider');
   const starNum    = document.getElementById('shape-star-num');
   const starCNum    = document.getElementById('shape-star-count-num');
 
@@ -813,17 +784,15 @@ export function showShapeProperties(block) {
     });
   };
 
-  if (starSlider && starNum) {
+  if (starNum) {
     const applyStar = (raw) => {
       const n = clampStarN(raw);
-      starSlider.value = n; starNum.value = n;
+      starNum.value = n;
       if (block.dataset.starPoints !== String(n)) block.dataset.starPoints = String(n);
       _applyStarGeom();   // ★dataset 이 정본 — 위에서 이미 썼다
       _syncShapeImageClip(block);
       window.scheduleAutoSave?.();
     };
-    starSlider.addEventListener('input',  () => applyStar(starSlider.value));
-    starSlider.addEventListener('change', () => window.pushHistory?.());
     starNum.addEventListener('input',  () => { if (starNum.value !== '') applyStar(starNum.value); });
     starNum.addEventListener('change', () => { applyStar(starNum.value); window.pushHistory?.(); });
   }
@@ -881,38 +850,32 @@ export function showShapeProperties(block) {
    * ★꼴을 새로 짓지 않았다 — 위 꼭짓점·갯수와 ★같은 배선이다.
    * ★★통통함은 ★«미설정 = 옛 별»이라 ★사람이 만지는 ★순간 dataset 에 ★처음 쓰인다
    *   ⇒ ★그 전에는 ★dataset 에 ★키가 ★없다 ⇒ ★저장본도 ★옛 바이트 그대로다. */
-  const starInSlider = document.getElementById('shape-star-inner-slider');
   const starInNum    = document.getElementById('shape-star-inner-num');
-  if (starInSlider && starInNum) {
+  if (starInNum) {
     const applyStarInner = (raw) => {
       const v = clampStarInner(raw);
       if (v === null) return;                       // 빈 칸은 「지우는 중」 — 아무것도 안 한다
-      starInSlider.value = v; starInNum.value = v;
+      starInNum.value = v;
       if (block.dataset.starInner !== String(v)) block.dataset.starInner = String(v);
       _applyStarGeom();
       _syncShapeImageClip(block);                   // 이미지 채우기 clip 도 같은 비를 탄다
       window.scheduleAutoSave?.();
     };
-    starInSlider.addEventListener('input',  () => applyStarInner(starInSlider.value));
-    starInSlider.addEventListener('change', () => window.pushHistory?.());
     starInNum.addEventListener('input',  () => { if (starInNum.value !== '') applyStarInner(starInNum.value); });
     starInNum.addEventListener('change', () => { applyStarInner(starInNum.value); window.pushHistory?.(); });
   }
 
   /* 꼭짓점 둥글기 — 통통함과 같은 배선(_applyStarGeom + 이미지 clip). 0 이면 키를 지운다(옛 바이트). */
-  const starRSlider = document.getElementById('shape-star-round-slider');
   const starRNum    = document.getElementById('shape-star-round-num');
-  if (starRSlider && starRNum) {
+  if (starRNum) {
     const applyStarRound = (raw) => {
       const v = clampRound(raw);
-      starRSlider.value = v; starRNum.value = v;
+      starRNum.value = v;
       if (v) { if (block.dataset.starRound !== String(v)) block.dataset.starRound = String(v); } else delete block.dataset.starRound;
       _applyStarGeom();
       _syncShapeImageClip(block);
       window.scheduleAutoSave?.();
     };
-    starRSlider.addEventListener('input',  () => applyStarRound(starRSlider.value));
-    starRSlider.addEventListener('change', () => window.pushHistory?.());
     starRNum.addEventListener('input',  () => { if (starRNum.value !== '') applyStarRound(starRNum.value); });
     starRNum.addEventListener('change', () => { applyStarRound(starRNum.value); window.pushHistory?.(); });
   }
@@ -1116,35 +1079,6 @@ export function showShapeProperties(block) {
       window.pushHistory?.('원 개별 색 지우기');
       showShapeProperties(block);
     });
-    /* 이너 그림자 — 토글(가림막 토글과 같은 꼴) + 세기 slider/number. 끄면 키를 지운다. */
-    const ellShToggle = document.getElementById('shape-ellipse-shadow-toggle');
-    if (ellShToggle) {
-      ellShToggle.addEventListener('change', () => {
-        if (ellShToggle.checked) block.dataset.ellipseShadow = String(ELLIPSE_SHADOW_ON_DEFAULT);
-        else delete block.dataset.ellipseShadow;
-        _ellRedraw();
-        window.pushHistory?.('Inner shadow');
-        window.scheduleAutoSave?.();
-        showShapeProperties(block);   // 세기 줄이 생기고/사라진다
-      });
-    }
-    const ellShSlider = document.getElementById('shape-ellipse-shadow-slider');
-    const ellShNum    = document.getElementById('shape-ellipse-shadow-num');
-    if (ellShSlider && ellShNum) {
-      const applyEllShadow = (raw) => {
-        const v = clampEllipseShadow(raw);
-        if (v === null) return;   // 빈 칸·0 은 「지우는 중」 — 끄기는 토글로
-        ellShSlider.value = v; ellShNum.value = v;
-        if (block.dataset.ellipseShadow === String(v)) return;
-        block.dataset.ellipseShadow = String(v);
-        _ellRedraw();
-        window.scheduleAutoSave?.();
-      };
-      ellShSlider.addEventListener('input',  () => applyEllShadow(ellShSlider.value));
-      ellShSlider.addEventListener('change', () => window.pushHistory?.());
-      ellShNum.addEventListener('input',  () => { if (ellShNum.value !== '') applyEllShadow(ellShNum.value); });
-      ellShNum.addEventListener('change', () => { applyEllShadow(ellShNum.value); window.pushHistory?.(); });
-    }
   }
 
   // ── 회전 ──
@@ -1433,7 +1367,13 @@ function _applyShapeGradient(block, svg, detail) {
     const f = el.getAttribute('fill');
     if (f === 'none') continue;
     if (el.hasAttribute('data-ell-own')) continue;   // ★1013t2A1 명시(원마다 색) > 파생(그라데이션)
-    if (f !== urlVal) el.setAttribute('fill', urlVal);
+    if (f !== urlVal) {
+      el.setAttribute('fill', urlVal);
+      /* t13B-05 둘째 리뷰 ① — 그림자(filter 속성) 뒤에 새로 붙은 fill 은 filter 앞으로: 다시 묶기(refreshShapeInnerSVG)가 늘 fill,filter 로 쓰므로
+         순서가 갈리면 열 때·⌘Z 마다 바이트가 바뀐다(그림은 같음) */
+      const fl = el.getAttribute('filter');
+      if (f === null && fl !== null) { el.removeAttribute('filter'); el.setAttribute('filter', fl); }
+    }
   }
 }
 

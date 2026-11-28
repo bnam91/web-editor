@@ -211,7 +211,7 @@ test('GR3-ex 내보내기 — PNG 클론(860·780)·HTML 에 오버레이가 실
     let captured = null; const orig = URL.createObjectURL;
     URL.createObjectURL = (b) => { captured = b; return orig.call(URL, b); };
     HTMLAnchorElement.prototype.click = function () {};
-    await window.exportHTMLFile(); URL.createObjectURL = orig;
+    await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); URL.createObjectURL = orig;
     return captured ? await captured.text() : null;
   });
   expect(html, '전제: HTML 본문을 잡았다').toBeTruthy();

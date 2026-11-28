@@ -22,7 +22,8 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-pic
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 /* ★HTML 이스케이프는 ★정본 하나다 — ⛔제 사본을 만들지 마라
    (tests/unit/name-axes-to-markup X9 가 사본 수를 센다). */
-import { blockHeaderHTML, escHtml as _esc, disclosureChevronHtml, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml as _esc, disclosureChevronHtml, checkHTML, overlayToggleBtnHTML } from './_helpers.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec } from './_panel-frame.js';
 import {
   COUPON_SLOTS, COUPON_SLOT_KEYS, COUPON_DEFAULTS, COUPON_LIMITS, clampCoupon,
@@ -174,6 +175,7 @@ export function showCouponProperties(block, slotKey) {
     }),
     /* 옛 「Coupon」 절 → Type(프리셋)·Size(폭·높이)·Appearance(모서리)·Fill(색) · 옛 「글자 칸 n」 → Content(목록 ＋ 고른 칸 하나) */
     sections: [
+      sec('position', floatPositionRowHTML({ prefix: 'cpn', posEl: block }), { headTools: overlayToggleBtnHTML({ id: 'cpn-float-toggle', active: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', couponPresetChipsHTML(block)),
       sec('content', `
       <div class="prop-hint" style="padding:2px 8px;line-height:1.5">★캔버스에서 글자를 누르면 <b>그 칸만</b> 열립니다. 지금은 ${openKey ? `<b>${_esc(openKey)}</b> 칸이 열려 있습니다.` : '아무 칸도 펼치지 않은 상태입니다.'}${couponStubHasRoom(block) ? '' : `
@@ -288,6 +290,8 @@ ${openKey ? _slotPanelHTML(block, openKey) : ''}`),
     });
     wireColor('cpn-slotcol', _dsKey(openKey, 'Color'));
   }
+  wireFloatToggle({ block, buttonId: 'cpn-float-toggle', rerender: () => { showCouponProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block, xId: 'cpn-x-number', yId: 'cpn-y-number' });
 }
 
 window.showCouponProperties = showCouponProperties;

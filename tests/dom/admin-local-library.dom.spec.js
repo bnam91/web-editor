@@ -149,3 +149,24 @@ test('L5 BRAND-03 브랜드 탭 썸네일 = 밝은 체커 바탕(앱 체커 토�
   expect(await bg(), '두들 = 바탕 없음(대조)').toEqual([false, false, false]);
   expect(errs).toEqual([]);
 });
+
+/* L4 — 지디 144 리뷰 ①(261126): 로컬 라이브러리 «글자 든» SVG 넣기. 썸네일 = 글자(allowText) · 넣은 벡터 블럭 = 기본 세척(글자 없음 · 벡터 넓힘은 현빈 결정 거리)
+ *   ⇒ 넣을 때 «빠진 요소: text» 를 같은 낱말로 말한다(옛 = console.warn 만 · 토스트 0). */
+const TXT = '<svg viewBox="0 0 40 10"><path d="M0 0H9V9Z" fill="#00aa00"/><text x="12" y="8" font-size="8">HELLO</text></svg>';
+test('L4 글자 든 로컬 SVG 넣기 — 썸네일엔 글자 · 벡터는 글자 빠짐(명시) · 토스트에 «빠진 요소: text»', async ({ page }) => {
+  const errs = await setup(page, { admin: true, dirs: { 'arrow-figma-191-2': ['Txt_1-3.svg'] } });
+  await page.evaluate((t) => { const base = window.electronAPI; window.electronAPI = new Proxy({}, { get: (_x, k) => (k === 'adminLibraryRead' ? async () => ({ ok: true, svg: t }) : base[k]) }); }, TXT);
+  await openLibrary(page);
+  await page.click('.lib-tab[data-col="arrow"]');
+  const cell = '#lib-grid .lib-item[data-loc]';
+  await expect(page.locator(`${cell}[data-loaded="1"]`)).toHaveCount(1);
+  expect(await page.locator(`${cell} svg text`).textContent(), '썸네일 = 글자(allowText)').toBe('HELLO');
+  const before = await count(page, '.vector-block');
+  await page.evaluate(() => { const t = document.getElementById('editor-toast'); if (t) t.textContent = ''; });
+  await page.click(cell);
+  await expect.poll(() => count(page, '.vector-block')).toBe(before + 1);
+  const v = await page.evaluate(() => { const b = [...window.getSelectedSection().querySelectorAll('.vector-block')].pop(); return { text: /<text/i.test(b.dataset.svg || ''), drawn: b.querySelectorAll('svg text').length, path: !!b.querySelector('svg path') }; });
+  expect(v, '[한계·명시] 벡터 블럭 = 그림은 오고 글자는 dataset·화면 둘 다 없음').toEqual({ text: false, drawn: 0, path: true });
+  expect(await page.evaluate(() => document.getElementById('editor-toast')?.textContent || ''), '★L4 넣기 토스트가 빠진 글자를 말한다').toMatch(/^넣었어요 · .+ · 빠진 요소: text$/);
+  expect(errs).toEqual([]);
+});

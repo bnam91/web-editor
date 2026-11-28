@@ -7,7 +7,9 @@ import { readRedact, redactPx, normalizeRedact, normalizeDecorBlur } from '../ef
 import { collabParams, collabSlotSrc } from '../blocks/logo-collab.js';   /* ★1013t2A2 로고 콜라보 */
 import { COLLAB_GLYPH } from '../blocks/logo-collab-model.js';
 import { sanitizeRichTextHtml } from '../util/sanitize-rich-text.js';
-import { gridNumOr } from '../blocks/grid-block.js';   /* ★197 내보내기 축 — 0 을 살리는 문 하나(빈 값만 기본 · 두 벌 금지) */
+import { gridNumOr } from '../blocks/grid-block.js';
+import { isStillPlaceholderText } from './capture-safety.js';   /* 0.9.13 미카사 14판 B 곁 — 안내(자리표시) 글은 Figma 에 안 싣는다 · PNG·HTML 과 같은 술어 한 벌 */   /* ★197 내보내기 축 — 0 을 살리는 문 하나(빈 값만 기본 · 두 벌 금지) */
+import { cmpCapOn, CMP_CELL_FMT_KEYS, CMP_ROW_KEEP } from '../blocks/comparison-block.js';   /* QA 261125 M⑴ 리뷰 ④ — 아래 글 키 정규화 한 벌 */
 /* 332 — 모달 슬롯 부분 서식 ↔ 평문 tx 의 글자 범위. 받는 쪽(figma-renderer/text-ranges.mjs)이 칠할 수 있는 굵게·색만 싣는다.
    글자가 평문과 안 맞으면 틀린 자리를 칠하느니 안 싣는다. */
 function _modalTextRanges(html, tx) {
@@ -256,160 +258,15 @@ async function exportFigmaJSON() {
   window.flushCurrentPage();
   figmaGrainNotice();   // IMG-FX-GRAIN-01 — 그레인은 Figma 로 안 나감(비차단 알림)
 
+  /* ★281행(LEGACY-EXPORTFIGMAJSON-NO-SLIDE-01) — 파일 저장도 업로드(figma-publish.js)와 «같은 해석기»를 쓴다.
+     옛 자체 해석기(text/asset/gap 만 · {source:'sangpe-wizard', pages})는 슬라이드·그리드·프레임 등을 통째 빠뜨렸다(UI 부름 0 · 콘솔 도구만). */
+  const { json: output, unresolvedAssets } = await buildFigmaExportJSONInlined(null, null);
+
+  /* QA2 ④ 반전 안내 — 실제로 내보낸 섹션만 센다(숨은 A/B 시안 · 유령 제외 · 술어 = js/variation-visibility.js) */
   const parser = new DOMParser();
-  const _flipRoots = [];   // QA2 ④ — 실제로 내보낸 섹션만 센다(숨은 A/B 시안 · 유령 제외)
-
-  function parseHeight(el) {
-    return parseFloat(el.style.height) || 0;
-  }
-
-  function parseBlock(el, ps) {
-    // gap-block
-    if (el.classList.contains('gap-block')) {
-      return { type: 'gap', height: parseHeight(el) || 50 };
-    }
-
-    // text-block
-    if (el.classList.contains('text-block')) {
-      const inner = el.querySelector('.tb-h1, .tb-h2, .tb-body, .tb-caption, .tb-label');
-      if (!inner) return null;
-      const cls = inner.className;
-      const text = inner.textContent.trim();
-
-      // letterSpacing: inline style px 문자열 → 숫자
-      let letterSpacing;
-      const lsRaw = inner.style.letterSpacing;
-      if (lsRaw && lsRaw !== 'normal') {
-        const lsVal = parseFloat(lsRaw);
-        if (!isNaN(lsVal)) letterSpacing = lsVal;
-      }
-
-      // padding (pageSettings.padX fallback) — ★197: 좌우는 «빈 값만» padX(⛔`|| padX` 는 사용자가 둔 0 을 padX 로 되살렸다 · 152·181 가족)
-      const padX = ps ? (ps.padX || 0) : 0;
-      const padding = {
-        top:    parseFloat(el.style.paddingTop)    || 0,
-        right:  gridNumOr(parseFloat(el.style.paddingRight), padX),
-        bottom: parseFloat(el.style.paddingBottom) || 0,
-        left:   gridNumOr(parseFloat(el.style.paddingLeft), padX),
-      };
-
-      const base = {
-        text,
-        padding,
-        ...(letterSpacing !== undefined ? { letterSpacing } : {}),
-      };
-
-      if (cls.includes('tb-h1')) return { type: 'heading', tag: 'h1', ...base };
-      if (cls.includes('tb-h2')) return { type: 'heading', tag: 'h2', ...base };
-      if (cls.includes('tb-body'))    return { type: 'body',    ...base };
-      if (cls.includes('tb-caption')) return { type: 'caption', ...base };
-      if (cls.includes('tb-label'))   return { type: 'label',   ...base };
-      return { type: 'body', ...base };
-    }
-
-    // asset-block
-    if (el.classList.contains('asset-block')) {
-      const h = parseHeight(el) || 400;
-      const src = el.dataset.imgSrc || null;
-      const padX = ps ? (ps.padX || 0) : 0;
-      const padding = {
-        top:    parseFloat(el.style.paddingTop)    || 0,
-        right:  gridNumOr(parseFloat(el.style.paddingRight), padX),
-        bottom: parseFloat(el.style.paddingBottom) || 0,
-        left:   gridNumOr(parseFloat(el.style.paddingLeft), padX),
-      };
-      // col width는 parseCol에서 주입
-      const redact = _imageRedactField(el);
-      if (redact) return { type: 'asset', src: null, height: h, padding, redact };   // ★블러: 원본 src 를 싣지 않는다(1012t1 C1)
-      return { type: 'asset', src: _halftoneSrc(el) || src, height: h, padding, ...(!_halftoneSrc(el) && _imageDecorBlur(el) ? { decorBlur: _imageDecorBlur(el) } : {}) };   // IMG-FX-HALFTONE-01 구운 그림 · IMG-FX-BLUR-01 흐림(하프톤 덮개가 있으면 캔버스에서 흐림이 안 보이므로 안 실음 · 열차 261121)
-    }
-
-    return null;
-  }
-
-  function parseCol(colEl, ps) {
-    const width = parseInt(colEl.dataset.width) || 100;
-    const blocks = [];
-    colEl.querySelectorAll(':scope > .text-block, :scope > .asset-block, :scope > .gap-block').forEach(b => {
-      const block = parseBlock(b, ps);
-      if (block) {
-        if (block.type === 'asset') block.width = width;
-        blocks.push(block);
-      }
-    });
-    return { width, blocks };
-  }
-
-  function parseRow(rowEl, ps) {
-    const layout = rowEl.dataset.layout || 'stack';
-    const cols = [];
-    rowEl.querySelectorAll(':scope > .col').forEach(c => cols.push(parseCol(c, ps)));
-    return { layout, cols };
-  }
-
-  function parseSection(secEl, idx, ps) {
-    const inner = secEl.querySelector('.section-inner');
-    const rows = [];
-    if (inner) {
-      // ★.section-merged-part 는 «투명하게» 통과 — 안 그러면 합친 아래 몸이 통째로 빠진다
-      const walk = (child) => {
-        if (child.classList.contains('section-merged-part')) {
-          [...child.children].forEach(walk);
-        } else if (child.classList.contains('row')) {
-          rows.push(parseRow(child, ps));
-        } else if (child.classList.contains('group-block')) {
-          child.querySelectorAll(':scope > .group-inner > .row').forEach(r => rows.push(parseRow(r, ps)));
-        } else if (child.classList.contains('gap-block')) {
-          const h = parseFloat(child.style.height) || 50;
-          rows.push({ layout: 'stack', cols: [{ width: 100, blocks: [{ type: 'gap', height: h }] }] });
-        }
-      };
-      [...inner.children].forEach(walk);
-    }
-    // 빈 blocks 배열 rows 제거
-    const filteredRows = rows.filter(r => r.cols.some(c => c.blocks.length > 0));
-
-    const name = secEl.dataset.name || secEl._name
-      || secEl.querySelector('.section-label')?.textContent?.trim()
-      || `Section ${idx + 1}`;
-    const bg = secEl.style.backgroundColor || secEl.style.background || '';
-
-    return { index: idx + 1, name, bg, rows: filteredRows };
-  }
-
-  function parsePage(page) {
-    const doc = parser.parseFromString(
-      `<div id="canvas">${page.canvas || ''}</div>`, 'text/html'
-    );
-    const canvasDiv = doc.getElementById('canvas');
-    const ps = page.pageSettings || {};
-    const sections = [];
-    /* ★안 쓰는 A/B 시안은 «배송본에 안 싣는다» — 숨은 시안까지 실어 「Section 01」이 두 번 나가던 자리
-       (2026-09-09 실측). 술어는 js/variation-visibility.js «한 곳»이다.
-     ⚠️저장 경로가 아니다 — 시안은 프로젝트 저장본에 그대로 남는다. */
-    canvasDiv.querySelectorAll(`:scope > .section-block:not([data-ghost])${NOT_HIDDEN_VARIATION}`).forEach((sec, i) => {
-      sections.push(parseSection(sec, i, ps));
-      _flipRoots.push(sec);
-    });
-    return {
-      name:     page.name  || 'Page',
-      label:    page.label || '',
-      bg:       (ps.bg)    || '#ffffff',
-      sections,
-    };
-  }
-
-  const exportPages = state.pages.map(p => parsePage(p));
-
-  const output = {
-    source:  'sangpe-wizard',
-    version: 1,
-    pages:   exportPages,
-  };
-
-  // goya-asset:// → data URI 재인라인 (앱 밖에서는 커스텀 스킴을 못 읽는다)
-  const { unresolvedAssets } = await inlineGoyaAssetsInJSON(output, makeElectronAssetReader());
-  if (unresolvedAssets) console.warn('[export-figma-json] 재인라인 실패 에셋', unresolvedAssets, '건 — 원본 URL 유지');
+  const _flipRoots = [];
+  state.pages.forEach((pg) => parser.parseFromString(`<div id="canvas">${pg.canvas || ''}</div>`, 'text/html')
+    .querySelectorAll(`#canvas > .section-block:not([data-ghost])${NOT_HIDDEN_VARIATION}`).forEach((sec) => _flipRoots.push(sec)));
 
   const blob = new Blob([JSON.stringify(output, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -447,14 +304,14 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
   // sangpe_to_figma.mjs 가 기대하는 포맷으로 빌드
   // sections[].blocks[] — gap / text / image / { columns:[{width,blocks}] }
 
-  // CSS 클래스 기본값 (editor.css 기준)
+  // CSS 클래스 기본값 (editor.css 기준) · 색 = css/editor-base.css :root --preset-<종류>-color 와 같은 값(217 — 옛: 전부 #111111)
   const TEXT_DEFAULTS = {
     'tb-h1':      { fontSize: 104, fontWeight: 700, color: '#111111', lineHeight: 1.1,  letterSpacing: -2.08 },
-    'tb-h2':      { fontSize: 72,  fontWeight: 600, color: '#111111', lineHeight: 1.15, letterSpacing: 0 },
-    'tb-h3':      { fontSize: 52,  fontWeight: 600, color: '#111111', lineHeight: 1.2,  letterSpacing: 0 },
-    'tb-body':    { fontSize: 36,  fontWeight: 400, color: '#111111', lineHeight: 1.6,  letterSpacing: 0 },
-    'tb-caption': { fontSize: 26,  fontWeight: 400, color: '#111111', lineHeight: 1.6,  letterSpacing: 0.26 },
-    'tb-label':   { fontSize: 26,  fontWeight: 700, color: '#111111', lineHeight: 1.4,  letterSpacing: 1.56 },
+    'tb-h2':      { fontSize: 72,  fontWeight: 600, color: '#1a1a1a', lineHeight: 1.15, letterSpacing: 0 },
+    'tb-h3':      { fontSize: 52,  fontWeight: 600, color: '#333333', lineHeight: 1.2,  letterSpacing: 0 },
+    'tb-body':    { fontSize: 36,  fontWeight: 400, color: '#555555', lineHeight: 1.6,  letterSpacing: 0 },
+    'tb-caption': { fontSize: 26,  fontWeight: 400, color: '#999999', lineHeight: 1.6,  letterSpacing: 0.26 },
+    'tb-label':   { fontSize: 26,  fontWeight: 700, color: '#ffffff', lineHeight: 1.4,  letterSpacing: 1.56 },
   };
 
   function _getTextStyle(inner, el) {
@@ -476,7 +333,14 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     if (!color) {
       try { color = window.getComputedStyle(inner).color; } catch {}
     }
-    if (!color || color.startsWith('var(')) color = def.color;
+    /* 217 — 순회는 «저장 문자열»(DOMParser 문서)이라 computed 가 비어 표로 떨어졌다(h2 화면 #1a1a1a → Figma #111111)
+       ⇒ 그 글의 프리셋 변수 = 섹션 인라인(_section 의 --preset-label-* 선례) → 라이브 :root → 표 · 변수 이름 = 클래스 tb-<종류> 의 <종류> */
+    if (!color || color.startsWith('var(')) {
+      const _pv = `--preset-${cls.slice(3)}-color`;
+      color = inner.closest?.('.section-block')?.style.getPropertyValue(_pv).trim()
+        || (() => { try { return getComputedStyle(document.documentElement).getPropertyValue(_pv).trim(); } catch { return ''; } })()
+        || def.color;
+    }
 
     // lineHeight
     let lineHeight = def.lineHeight;
@@ -555,7 +419,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
 
       const block = {
         type: 'text',
-        variant,
+        variant, ..._fh(el),   // 217 — 글자 칠 숨김(F7 꼴)
         id: el.id || ('tb_' + Math.random().toString(36).slice(2,8)),
         content: getTextWithLineBreaks(inner),
         height: Math.round((el.id && document.getElementById(el.id)?.offsetHeight) || el.offsetHeight || 0),  // 라이브 DOM 실측 높이
@@ -587,6 +451,14 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         const _tg = getTextGradient(inner);
         if (_tg) {
           block.style.fill = { kind: 'gradient', type: _tg.type, angle: _tg.angle, stops: _tg.stops };
+          /* 0.9.14 11 TEXT-GRAD-FIGMA-PAINT-SPAN-01 — 앱 칠 구간(text-block-color.js syncTextGradGeometry: background-size w px · position 정렬 %)이
+             내용폭보다 좁을 때만 span = { w, at } (렌더러 gradient-paint.mjs 가 구간으로 맞춘다) · 꽉 참·옛 저장본(기하 없음) = 키 없음(옛 바이트).
+             내용폭은 살아있는 DOM 에서(이 el 은 떼어진 사본 — 계산값 없음 · 라벨 :525 선례). */
+          const _sw = parseFloat(inner.style.backgroundSize);
+          const _li = el.id ? document.getElementById(el.id)?.querySelector('.tb-h1, .tb-h2, .tb-body, .tb-caption, .tb-label') : null;
+          let _cw = 0;
+          if (_li) { const _c = getComputedStyle(_li); _cw = _li.clientWidth - (parseFloat(_c.paddingLeft) || 0) - (parseFloat(_c.paddingRight) || 0); }
+          if (_sw > 0 && _cw > 0 && _sw < _cw - 0.5) block.style.fill.span = { w: Math.round(_sw * 10) / 10, at: Math.max(0, Math.min(1, (parseFloat(inner.style.backgroundPosition) || 0) / 100)) };
           const _fh = [..._tg.stops].sort((a, b) => a.offset - b.offset)[0]?.color || '';
           const _m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(_fh);
           if (_m) block.style.color = `rgb(${parseInt(_m[1], 16)}, ${parseInt(_m[2], 16)}, ${parseInt(_m[3], 16)})`;
@@ -946,10 +818,18 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       const dir = el.dataset.lineDir || 'horizontal';
       const lineLength = parseInt(el.dataset.lineLength) || 100; // 가로=% , 세로=px
       const height = dir === 'vertical' ? (padV * 2 + lineLength) : (padV * 2 + weight);
+      /* 0.9.13 277 — 가로 선은 «그려진» 폭·자리(모델 px · offset* 는 캔버스 배율 안 탐)를 싣는다: 앱 = 꽉 참(− padH) 또는 lineWidth px 가운데 · 옛 lineLength(기본 80 박힘)는 가로에 안 씀(drag-utils.js applyDividerStyle). 못 재면(0) 옛 꼴 */
+      const live = (el.id && document.getElementById(el.id)) || el;   // 내보내기는 클론을 걷는다 — 잴 땐 살아 있는 블럭(graph 절과 같은 꼴)
+      const hr = dir === 'vertical' ? null : live.querySelector('.dvd-line');
+      let drawn = {};
+      if (hr && hr.offsetWidth > 0) {   // 자리 = 블럭 왼쪽 끝부터(offsetLeft 는 offsetParent 기준이라 화면 상자 차 ÷ 배율)
+        const er = live.getBoundingClientRect(), hrr = hr.getBoundingClientRect(), k = live.offsetWidth > 0 ? er.width / live.offsetWidth : 1;
+        drawn = { drawnW: hr.offsetWidth, drawnX: Math.round((hrr.left - er.left) / (k || 1)) };
+      }
       return {
         type: 'divider', id: el.id || '',
         color: el.dataset.lineColor || '#cccccc',
-        weight, lineLength, dir, padV, height,
+        weight, lineLength, dir, padV, height, ...drawn,
       };
     }
     // ── GRAPH (graph-block) : 막대/라인 차트 ──
@@ -1040,14 +920,24 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     }
     // comparison 행: image 행은 객체로 보존(placeholder 텍스트 노출 방지), 그 외 텍스트 (회차12 z8lg3v4 fix)
     function _cmpRow(r) {
-      if (r && typeof r === 'object' && (r.type === 'image' || r.imgSrc !== undefined)) {
+      if (r && typeof r === 'object' && r.type === 'image') {   // 3회차 ② — «칸 그림 빼기»가 imgSrc 를 일부러 남긴다 → 키가 아니라 type 으로(시트 92행 닫음)
         /* ★1012t1D4 셀 이미지 블러 — 에셋(_imageRedactField)과 같은 원칙: 원본 imgSrc 를 싣지 않고 덮개 색만. */
         const rd = r.imgSrc ? normalizeRedact(r.redact) : 0;
-        if (rd > 0) return { type: 'image', imgSrc: '', imgFit: r.imgFit || 'cover', text: r.text || '',
+        const cap = cmpCapOn(r) ? { cap: 1 } : {};   // 리뷰 ④ — true·'1' 도 캔버스와 같게(정규화 한 벌)   // M⑴ — 아래 글을 그리는 칸만(렌더러가 cap 없는 글은 안 그림 · 글은 실음)
+        if (rd > 0) return { type: 'image', imgSrc: '', imgFit: r.imgFit || 'cover', text: r.text || '', ...cap,
                              redact: { intensity: rd, blurPx: redactPx(rd), cover: _REDACT_COVER } };
-        return { type: 'image', imgSrc: r.imgSrc || '', imgFit: r.imgFit || 'cover', text: r.text || '' };
+        /* 0.9.13 273 — 위치·확대(1012t1D3 편집기 · 캔버스 background-position/size) · 명부로 다시 걸러 실음 · 없으면 키 없음(옛 바이트) */
+        const pos = {};
+        for (const k of ['imgX', 'imgY', 'imgScale']) { if (r[k] == null || r[k] === '') continue; const v = CMP_ROW_KEEP[k](r[k]); if (v !== '' && v != null) pos[k] = v; }
+        return { type: 'image', imgSrc: r.imgSrc || '', imgFit: r.imgFit || 'cover', text: r.text || '', ...cap, ...pos };
       }
-      return { type: 'text', text: _cmpCell(r) };
+      const out = { type: 'text', text: _cmpCell(r) };
+      /* B3(PLAN-cmp-B 「산출」) — 칸 서식 키 11 · 글 칸만 · 명부(CMP_ROW_KEEP)로 다시 걸러 실음(손 편집·옛 문서 대비) · 기본값 = 키 없음 = 옛 바이트 */
+      if (r && typeof r === 'object') for (const k of CMP_CELL_FMT_KEYS) {
+        if (r[k] == null || r[k] === '') continue;
+        const v = CMP_ROW_KEEP[k](r[k]); if (v !== '' && v != null) out[k] = v;
+      }
+      return out;
     }
     // ── COMPARISON (comparison-block) : 2열 비교(헤더+행, featured 강조) ──
     if (el.classList.contains('comparison-block')) {
@@ -1255,6 +1145,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
            안 거르면 점을 켠 순간 글자가 한 자씩 또 실린다. ⛔줄 자신과 줄 밖(.tb-qt-body·부호)은 그대로(옛 JSON 바이트 동일). */
         if (t.parentElement && t.parentElement.closest('.tb-qt-line')) return;
         if (t.parentElement && t.parentElement.closest(_LIVE_TXT)) return;   // 칸 글·아이콘텍스트 «안»의 서식 span(tb-hl 등)은 그 줄이 이미 실었다
+        if (isStillPlaceholderText(t)) return;   // 0.9.13 — 옛 그리드 기본 칸 «내용을 입력하세요.» 등 안내 글(data-is-placeholder · 글이 안내문과 같을 때만) = 산출에 안 실음(PNG hidePlaceholderTextForCapture 와 같은 판정)
         const tx = (t.innerText || '').trim();
         if (tx) { const cs = (typeof window.getComputedStyle === 'function') ? window.getComputedStyle(t) : {};
           texts.push({ t: tx, fs: parseInt(cs.fontSize) || 24, color: cs.color || '#111111',
@@ -1575,13 +1466,21 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
        (겹침 없는 흐름이라 그림은 같다 · 흐름 프레임이 노드를 갖게 되면 노드에 싣고 곱셈을 걷는다). */
     function _processFrameBlock(fb, mul = 1) {
       const m = mul * (_opacityOf(fb) ?? 1);
-      _blockChildren(fb).forEach(b => {
-        _blockAll(b, psEx).forEach(x => {   // G19 — 그리드면 자식 블럭까지
+      /* FIGMA-FLOW-FRAME-GAP-01(0.9.13 · 대성 261126) — 펴는 흐름 프레임의 «자식 사이 간격»(flex column gap · 저장 data-gap → style.gap)을 gap 블럭으로 · 차례 = DOM 차례(앞 판: 직속 블럭 먼저 · 안 프레임 뒤)
+         간격 = 살아 있는 요소의 계산값(배율 무관 CSS px) · flex 세로일 때만(블럭 꼴이면 gap 이 안 그려짐) · 살아 있는 요소가 없으면(복제본) 인라인 값 */
+      const _live = (fb.id && typeof document !== 'undefined' && document.getElementById(fb.id)) || fb, _cs = typeof getComputedStyle === 'function' ? getComputedStyle(_live) : {};
+      const gap = _cs.display ? (/flex/.test(_cs.display) && /^column/.test(_cs.flexDirection) ? parseFloat(_cs.rowGap) || 0 : 0) : (parseFloat(fb.style.rowGap) || 0);
+      let n = 0;
+      [...fb.children].forEach(c => {
+        const at = blocks.length;
+        if (c.classList.contains('frame-block')) _processFrameBlock(c, m);
+        else if (_isContentBlock(c)) _blockAll(c, psEx).forEach(x => {   // G19 — 그리드면 자식 블럭까지
           if (m < 1 && x.type !== 'gap') x.opacity = Math.round((x.opacity ?? 1) * m * 1000) / 1000;
           blocks.push(x);
         });
+        if (blocks.length === at) return;
+        if (n++ && gap > 0) blocks.splice(at, 0, { type: 'gap', height: gap });
       });
-      fb.querySelectorAll(':scope > .frame-block').forEach(nested => _processFrameBlock(nested, m));
     }
     // free-layout 프레임: 절대배치 구조 보존(높이·배경·자식 위치) → 렌더 충실도↑.
     function _frameBlock(fb) {
@@ -1617,7 +1516,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       { const _op = _opacityOf(fb); if (_op != null) out.opacity = _op; }   // ★A4 — 프레임 노드 제 값(자식은 제 노드에 따로)
       /* 71행 FIGMA-FRAME-BG-IMAGE-MISSING-01 — 프레임 배경 그림(prop-frame 이 쓰는 dataset.bgImg = 원문 src · data: 또는 goya-asset:// · url() 안 씌움) + 맞춤(bgSize)
          그림 없음·자리표시(bgImgEmpty)면 키 0(옛 바이트) · goya-asset 은 buildFigmaExportJSONInlined 후처리가 data URI 로 · 그리드 칸(_gridHostBlock)도 같은 식(대성 몫) */
-      if (fb.dataset.bgImg && fb.dataset.bgImgEmpty !== '1') { out.bgImg = fb.dataset.bgImg; out.bgSize = fb.dataset.bgSize || 'cover'; }
+      if (fb.dataset.bgImg && fb.dataset.bgImgEmpty !== '1') { out.bgImg = fb.dataset.bgImg; out.bgSize = fb.dataset.bgSize || 'cover'; if (fb.dataset.bgPos) out.bgPos = fb.dataset.bgPos; }   // 0.9.13 288 — 끌어 옮긴 자리(배경이미지 편집 · 없으면 키 없음 = 옛 바이트)
       { const _bd = _strokeBorderOut(fb.dataset, parseInt(fb.dataset.borderWidth) || 0, fb.dataset.borderColor || '', fb.dataset.borderStyle || 'solid'); if (_bd) out.border = _bd; }   // 표준 Stroke 4-3 — 프레임 테두리(굵기 0 = 안 실음)
       // ★0919 QA: 배경 그라데이션 → 모델(렌더러가 set_gradient 로 칠함). 예전엔 렌더러가 CSS 문자열에서 «처음 나오는 rgba()»
       //   를 단색으로 칠해 가운데 스탑 색 한 가지가 됐다.
@@ -1724,6 +1623,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
           ? (tf.querySelector('.text-block') || tf.querySelector('.shape-block'))
           : tf;
         if (!tb) return;
+        /* 234 공용 ③(묶음 B qa) — 떠 있는 갈래도 «내용 아님» 제외(_TRAVERSE_SKIP 의 qa-block 등)를 지킨다 · 구조 키(frame·group·section)는 이 갈래가 직접 푸는 것이라 뺀다 */
+        if ([...tb.classList].some(c => _TRAVERSE_SKIP[c] && !['frame-block', 'group-block', 'section-block'].includes(c))) return;
         const parsed = _block(tb, psEx);
         if (!parsed) return;
         const dx = tf.dataset.offsetX, dy = tf.dataset.offsetY;
@@ -1751,7 +1652,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     let background;
     if (_liveOpaque) background = _liveBg;
     else if (bgColor && bgColor !== 'transparent' && bgColor !== 'rgba(0, 0, 0, 0)') background = bgColor;
-    else background = isGradient ? '#eeeeee' : (ps.bg || '#ffffff'); // 진짜 투명 섹션 → 페이지 회색
+    else background = isGradient ? '#eeeeee' : secEl.dataset.fillHidden === '1' ? '#ffffff' : (ps.bg || '#ffffff'); // 진짜 투명 섹션 → 페이지 회색 · 217 숨김이면 라이브가 숨김 규칙에 투명 = 클래스 흰색(색 그대로 + fillHidden)
     const name = secEl.dataset.name
       || secEl.querySelector('.section-label')?.textContent?.trim()
       || 'Section';
@@ -1761,7 +1662,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     const bgNoteSvg = _noteSpec && window.sectionNoteSvg
       ? window.sectionNoteSvg(_noteSpec, _liveEl?.offsetWidth || CANVAS_W || 860, _liveEl?.offsetHeight || parseFloat(secEl.style.minHeight) || 400)
       : '';
-    return { id: secEl.id || '', name, background, bgImage, ...(bgNoteSvg ? { bgNoteSvg } : {}), ..._sectionBox(secEl), blocks };   // ★186 — 아래 여백·바닥(min-height)
+    return { id: secEl.id || '', name, background, bgImage, ..._fh(secEl), ...(bgNoteSvg ? { bgNoteSvg } : {}), ..._sectionBox(secEl), blocks };   // ★186 — 아래 여백·바닥(min-height)
   }
 
   const parser = new DOMParser();

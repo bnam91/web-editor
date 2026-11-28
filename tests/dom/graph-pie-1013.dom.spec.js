@@ -124,7 +124,7 @@ test('D1 옛 donut 블럭의 패널 — 「원형」이 켜져 있고 · 도너�
   expect(await page.locator('#grb-type-donut').count(), '옛 도넛 버튼은 없다').toBe(0);
   await expect(page.locator('#grb-pie-donut-toggle'), '도너츠 토글이 켜져 있다').toBeChecked();
   expect(await page.evaluate(() => document.getElementById('grb-pie-donut-toggle').closest('.prop-row').querySelector('.prop-label, .ui-check-label').textContent.trim())).toBe('도너츠');
-  expect(await page.locator('#grb-pie-hole-slider').count()).toBe(1);
+  expect(await page.locator('#grb-pie-hole-number').count()).toBe(1);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   expect(await outerOf(page, id), '패널을 열기만 해서는 블럭(dataset 포함)이 안 변한다').toBe(before);
   expect(await ds(page, id, 'chartType')).toBe('donut');
   expect(errs).toEqual([]);
@@ -140,14 +140,14 @@ test('D2 도너츠 토글 왕복 — 끄면 가운데가 차고 · 켜면 옛 do
   await expect.poll(() => ds(page, id, 'chartType')).toBe('pie');
   expect(await ds(page, id, 'pieDonut'), '끄면 키가 지워진다').toBeNull();
   expect(await hit(page, id, 45, 0.02), '꺼짐: 가운데 점이 채움 안').toEqual([true, false, false]);
-  expect(await page.locator('#grb-pie-hole-slider').count(), '꺼짐: 구멍 줄 없음').toBe(0);
+  expect(await page.locator('#grb-pie-hole-number').count(), '꺼짐: 구멍 줄 없음').toBe(0);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await expect(page.locator('#grb-pie-donut-toggle')).not.toBeChecked();
   await clickToggle(page, 'grb-pie-donut-toggle');
   await expect.poll(() => ds(page, id, 'pieDonut')).toBe('1');
   expect(await ds(page, id, 'chartType'), '새로 쓰는 꼴은 pie + pieDonut').toBe('pie');
   expect(await hit(page, id, 45, 0.02), '켜짐: 가운데가 다시 빈다').toEqual([false, false, false]);
   expect(await htmlOf(page, id), "'pie' + pieDonut 의 그림 = 옛 'donut' 의 그림(바이트)").toBe(html0);
-  expect(await page.locator('#grb-pie-hole-slider').count()).toBe(1);
+  expect(await page.locator('#grb-pie-hole-number').count()).toBe(1);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   /* addGraphBlock 입구도 같은 키 */
   const made = await page.evaluate(() => { window.selectSection(document.getElementById('sG')); window.addGraphBlock({ chartType: 'pie', pieDonut: true });
     const g = [...document.querySelectorAll('#sG .graph-block')].pop(); return [g.dataset.chartType, g.dataset.pieDonut ?? null, g.querySelectorAll('.grb-pie-slice').length > 0]; });
@@ -168,7 +168,7 @@ test('D3 옛 donut → 세로 막대 → 원형 — 도넛으로 돌아온다 ·
   expect(await ds(page, id, 'pieDonut')).toBe('1');
   expect(await htmlOf(page, id), '돌아온 그림 = 처음 donut 그림').toBe(html0);
   await expect(page.locator('#grb-pie-donut-toggle')).toBeChecked();
-  expect(await page.locator('#grb-pie-hole-slider').count()).toBe(1);
+  expect(await page.locator('#grb-pie-hole-number').count()).toBe(1);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   /* 처음부터 원형 — 막대에 갔다 와도 도넛이 되지 않는다 */
   const id2 = await page.evaluate(() => { window.selectSection(document.getElementById('sG')); window.addGraphBlock({ chartType: 'pie' }); return [...document.querySelectorAll('#sG .graph-block')].pop().id; });
   expect(id2, '전제: 둘째 블럭').not.toBe(id);
@@ -216,8 +216,8 @@ test('G2 옛 꼴 블럭의 구멍 슬라이더 55 → 56 → 55 — 그림이 �
   const { errs, id } = await setup(page, { type: 'donut', items: V3 });
   const html0 = await htmlOf(page, id);
   await openPanel(page, id);
-  expect(await page.inputValue('#grb-pie-hole-slider'), '전제: 기본 구멍 55').toBe('55');
-  const slide = (v) => page.evaluate((v) => { const s = document.getElementById('grb-pie-hole-slider'); s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+  expect(await page.inputValue('#grb-pie-hole-number'), '전제: 기본 구멍 55').toBe('55');   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
+  const slide = (v) => page.evaluate((v) => { const s = document.getElementById('grb-pie-hole-number'); s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); }, v);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await slide('56');
   expect(await ds(page, id, 'pieHole')).toBe('56');
   expect(await htmlOf(page, id), '전제: 56 은 다른 그림').not.toBe(html0);
@@ -261,20 +261,20 @@ test('E2 조각 간격 칸 — 한계·기본 = GRAPH_LIMITS · 끌면 그려지
   await openPanel(page, id);
   const d0 = await dOf(page, id);
   expect(d0.length, '전제: 조각이 있다').toBeGreaterThan(0);
-  expect(await page.locator('#grb-pie-gap-slider').count(), '전제: 원형이면 조각 간격 줄이 있다').toBe(1);
-  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-gap-slider'), n = document.getElementById('grb-pie-gap-number'); return [s.min, s.max, s.value, n.min, n.max, n.value]; }),
+  expect(await page.locator('#grb-pie-gap-number').count(), '전제: 원형이면 조각 간격 줄이 있다').toBe(1);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
+  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-gap-number'), n = document.getElementById('grb-pie-gap-number'); return [s.min, s.max, s.value, n.min, n.max, n.value]; }),   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
     '칸의 한계·기본 = GRAPH_LIMITS').toEqual(await page.evaluate(() => { const L = window.GRAPH_LIMITS; const a = [String(L.PIE_GAP_MIN), String(L.PIE_GAP_MAX), String(L.PIE_GAP)]; return [...a, ...a]; }));
-  await page.evaluate(() => { const s = document.getElementById('grb-pie-gap-slider'); s.value = '25'; s.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.evaluate(() => { const s = document.getElementById('grb-pie-gap-number'); s.value = '25'; s.dispatchEvent(new Event('input', { bubbles: true })); });   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   expect(await ds(page, id, 'pieGap')).toBe('25');
   const d25 = await dOf(page, id);
   expect(d25, '간격이 바뀌면 조각 길이 바뀐다').not.toEqual(d0);
   expect(await page.inputValue('#grb-pie-gap-number')).toBe('25');
-  await page.evaluate(() => document.getElementById('grb-pie-gap-slider').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸
+  await page.evaluate(() => document.getElementById('grb-pie-gap-number').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await page.locator('#grb-pie-gap-number').fill('999');
   await page.locator('#grb-pie-gap-number').press('Enter');
   await expect.poll(() => ds(page, id, 'pieGap')).toBe('40');
   expect(await page.inputValue('#grb-pie-gap-number')).toBe('40');
-  expect(await page.inputValue('#grb-pie-gap-slider')).toBe('40');
+  expect(await page.inputValue('#grb-pie-gap-number')).toBe('40');   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate(() => document.querySelector('#sG .graph-block')?.dataset.pieGap ?? null)).toBe('25');
@@ -283,7 +283,7 @@ test('E2 조각 간격 칸 — 한계·기본 = GRAPH_LIMITS · 끌면 그려지
   await openPanel(page, await page.evaluate(() => document.querySelector('#sG .graph-block').id));
   await page.locator('#grb-type-v').click();
   await expect.poll(() => page.evaluate(() => document.querySelector('#sG .graph-block').dataset.chartType)).toBe('bar-v');
-  expect(await page.locator('#grb-pie-gap-slider').count()).toBe(0);
+  expect(await page.locator('#grb-pie-gap-number').count()).toBe(0);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   expect(errs).toEqual([]);
 });
 
@@ -312,13 +312,13 @@ test('F1 시작 각도 — pieStart 90 이면 첫 조각이 3시에서 시작한
   await setDs(page, id, { pieStart: null });
   /* 패널 칸 — 한계 = GRAPH_LIMITS · 끌면 같은 그림 · 999 → 359 */
   await openPanel(page, id);
-  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-start-slider'), n = document.getElementById('grb-pie-start-number'); return [s.min, s.max, s.value, n.min, n.max, n.value]; }))
+  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-start-number'), n = document.getElementById('grb-pie-start-number'); return [s.min, s.max, s.value, n.min, n.max, n.value]; }))   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
     .toEqual(await page.evaluate(() => { const L = window.GRAPH_LIMITS; const a = [String(L.PIE_START_MIN), String(L.PIE_START_MAX), '0']; return [...a, ...a]; }));
-  await page.evaluate(() => { const s = document.getElementById('grb-pie-start-slider'); s.value = '90'; s.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.evaluate(() => { const s = document.getElementById('grb-pie-start-number'); s.value = '90'; s.dispatchEvent(new Event('input', { bubbles: true })); });   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   expect(await ds(page, id, 'pieStart')).toBe('90');
   expect(await dOf(page, id), '칸으로 준 90 = dataset 으로 준 90').toEqual(d90);
   expect(await page.inputValue('#grb-pie-start-number')).toBe('90');
-  await page.evaluate(() => document.getElementById('grb-pie-start-slider').dispatchEvent(new Event('change', { bubbles: true })));
+  await page.evaluate(() => document.getElementById('grb-pie-start-number').dispatchEvent(new Event('change', { bubbles: true })));   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await page.locator('#grb-pie-start-number').fill('999');
   await page.locator('#grb-pie-start-number').press('Enter');
   await expect.poll(() => ds(page, id, 'pieStart')).toBe('359');
@@ -446,7 +446,7 @@ test('S9 같은 블럭을 ⌘클릭해 풀면 — 조각 표식 0 · Slice 절�
   const { errs, id } = await setup(page, { type: 'pie', items: V3 });
   await pickSlice(page, id, 1);
   expect(await sliceSection(page), '전제: Slice 절이 있다(조각 1)').toEqual({ title: 'Slice', name: '2번 · 나', idx: '1', activeBtns: ['1'] });
-  expect(await page.evaluate(() => { window.__s9 = { gs: document.getElementById('grb-pie-grow-slider'), gn: document.getElementById('grb-pie-grow-number'), pn: document.getElementById('grb-pie-pull-number'), tag: document.getElementById('grb-pie-tag-select') };
+  expect(await page.evaluate(() => { window.__s9 = { gs: document.getElementById('grb-pie-grow-number'), gn: document.getElementById('grb-pie-grow-number'), pn: document.getElementById('grb-pie-pull-number'), tag: document.getElementById('grb-pie-tag-select') };   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
     return Object.values(window.__s9).every(e => e && e.isConnected && !e.disabled); }), '전제: Slice 절의 칸 넷을 쥐었다(살아 있고 · 열려 있다)').toBe(true);
   await waitStableRect(page, `#${id}`);
   await page.locator(`#${id}`).click({ modifiers: ['Meta'] });
@@ -604,24 +604,24 @@ test('H2 조각 크기 보존 — 패널에서 라벨·값을 쳐도 · updateGr
 
 test('H3 Slice 절 「크기」 칸 — 고른 조각에만 쓰고 · 0 이면 키가 지워지고 · 999 → 30 되써지고 · ⌘Z 한 번에 돌아온다', async ({ page }) => {
   const { errs, id } = await setup(page, { type: 'pie' });
-  expect(await page.locator('#grb-pie-grow-slider').count(), '전제: 조각을 안 골랐으면 칸이 없다').toBe(0);
+  expect(await page.locator('#grb-pie-grow-number').count(), '전제: 조각을 안 골랐으면 칸이 없다').toBe(0);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await pickSlice(page, id, 1);
-  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-grow-slider'), n = document.getElementById('grb-pie-grow-number'); return [s.min, s.max, s.value, n.min, n.max, n.value]; }),
+  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-grow-number'), n = document.getElementById('grb-pie-grow-number'); return [s.min, s.max, s.value, n.min, n.max, n.value]; }),   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
     '칸의 한계 = GRAPH_LIMITS · 처음 값 0').toEqual(await page.evaluate(() => { const a = ['0', String(window.GRAPH_LIMITS.PIE_GROW_MAX), '0']; return [...a, ...a]; }));
-  expect(await page.evaluate(() => document.getElementById('grb-pie-grow-slider').closest('.prop-section').id), '칸은 Slice 절 안').toBe('grb-pie-slice-section');
+  expect(await page.evaluate(() => document.getElementById('grb-pie-grow-number').closest('.prop-section').id), '칸은 Slice 절 안').toBe('grb-pie-slice-section');   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   const grows = async () => (await itemsOf(page, id)).map(i => i.pieGrow ?? null);
   expect(await grows(), '전제: 키 없음').toEqual([null, null, null, null, null]);
-  await page.evaluate(() => { const s = document.getElementById('grb-pie-grow-slider'); s.value = '15'; s.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.evaluate(() => { const s = document.getElementById('grb-pie-grow-number'); s.value = '15'; s.dispatchEvent(new Event('input', { bubbles: true })); });   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   expect(await grows(), '고른 조각(1)에만').toEqual([null, 15, null, null, null]);
   expect(await vbOf(page, id)).toBe('-75 -75 1150 1150');
   expect(await page.inputValue('#grb-pie-grow-number')).toBe('15');
   expect((await markOf(page, id)).marks, '칸을 움직여도 조각 선택 유지').toEqual([1]);
-  await page.evaluate(() => document.getElementById('grb-pie-grow-slider').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸
+  await page.evaluate(() => document.getElementById('grb-pie-grow-number').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await page.locator('#grb-pie-grow-number').fill('999');
   await page.locator('#grb-pie-grow-number').press('Enter');
   await expect.poll(grows).toEqual([null, 30, null, null, null]);
   expect(await page.inputValue('#grb-pie-grow-number')).toBe('30');
-  expect(await page.inputValue('#grb-pie-grow-slider')).toBe('30');
+  expect(await page.inputValue('#grb-pie-grow-number')).toBe('30');   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate(() => JSON.parse(document.querySelector('#sG .graph-block').dataset.items).map(i => i.pieGrow ?? null))).toEqual([null, 15, null, null, null]);
@@ -629,44 +629,45 @@ test('H3 Slice 절 「크기」 칸 — 고른 조각에만 쓰고 · 0 이면 �
   /* 0 으로 내리면 키가 지워진다 — 안 만진 항목과 같은 꼴 · viewBox 도 옛 글자 */
   const id2 = await page.evaluate(() => document.querySelector('#sG .graph-block').id);
   await page.evaluate((id2) => { const b = document.getElementById(id2); b.classList.add('selected'); window.grbPieSelect(b, 1); window.showGraphProperties(b); }, id2);
-  await expect(page.locator('#grb-pie-grow-slider'), '전제: 되돌린 뒤 Slice 절을 다시 열었다').toHaveValue('15');
-  await page.evaluate(() => { const s = document.getElementById('grb-pie-grow-slider'); s.value = '0'; s.dispatchEvent(new Event('input', { bubbles: true })); });
+  await expect(page.locator('#grb-pie-grow-number'), '전제: 되돌린 뒤 Slice 절을 다시 열었다').toHaveValue('15');   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
+  await page.evaluate(() => { const s = document.getElementById('grb-pie-grow-number'); s.value = '0'; s.dispatchEvent(new Event('input', { bubbles: true })); });   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   expect(await page.evaluate((id2) => 'pieGrow' in JSON.parse(document.getElementById(id2).dataset.items)[1], id2)).toBe(false);
   expect(await vbOf(page, id2)).toBe('0 0 1000 1000');
   expect(errs).toEqual([]);
 });
 
 /* 1013t1C4 고침 2 — 그려지는 조각이 하나(온 원)면 「크기」·「밀어내기」는 그림에 안 먹는다(렌더가 온 원은 안 키우고 안 민다) ⇒ 두 줄의 칸을 잠그고 안내 한 줄. 「라벨」은 먹으므로 열어 둔다. */
-const soloOf = (page) => page.evaluate(() => { const g = (id) => document.getElementById(id), h = g('grb-pie-slice-hint');
-  return { sec: !!g('grb-pie-slice-section'), dis: ['grb-pie-grow-slider', 'grb-pie-grow-number', 'grb-pie-pull-slider', 'grb-pie-pull-number'].map(id => g(id)?.disabled ?? null), tag: g('grb-pie-tag-select')?.disabled ?? null,
-    hints: document.querySelectorAll('#grb-pie-slice-hint').length, hint: h ? { text: h.textContent, cls: h.className, inline: h.getAttribute('style'), afterPull: h.previousElementSibling === g('grb-pie-pull-slider').closest('.prop-row'), inSec: h.closest('.prop-section') === g('grb-pie-slice-section') } : null }; });
+/* // ★기대 바뀜(표준 128 · 탑 워커 261126) — 안내 줄(prop-hint #grb-pie-slice-hint) 걷음 · 까닭 = 잠긴 두 숫자 칸의 title · 슬라이더 걷음(칸 넷 → 둘) */
+const soloOf = (page) => page.evaluate(() => { const g = (id) => document.getElementById(id), ns = ['grb-pie-grow-number', 'grb-pie-pull-number'].map(g);
+  return { sec: !!g('grb-pie-slice-section'), dis: ns.map(n => n?.disabled ?? null), tag: g('grb-pie-tag-select')?.disabled ?? null,
+    hints: document.querySelectorAll('#grb-pie-slice-hint, #grb-pie-slice-section .prop-hint').length, titles: ns.map(n => n?.getAttribute('title') ?? null) }; });
 test('H4 조각이 하나(온 원)면 Slice 절 「크기」·「밀어내기」 칸이 잠기고 안내 줄이 선다 · 조각이 여럿이면 열려 있다 · 값을 쳐서 하나가 되면 따라 잠기고 되돌리면 풀린다', async ({ page }) => {
   const { errs, id } = await setup(page, { type: 'pie', items: [{ label: '하나', value: 5 }] });
   expect((await dOf(page, id)).length, '전제: 조각 하나').toBe(1);
   await pickSlice(page, id, 0);
   const one = await soloOf(page);
   expect(one.sec, '전제: Slice 절이 있다').toBe(true);
-  expect(one.dis, '온 원: 크기·밀어내기 칸 넷이 잠긴다').toEqual([true, true, true, true]);
+  expect(one.dis, '온 원: 크기·밀어내기 칸이 잠긴다').toEqual([true, true]);   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   expect(one.tag, '온 원: 「라벨」은 열려 있다(먹는다)').toBe(false);
-  expect([one.hints, one.hint], '안내 줄 하나 — 밀어내기 줄 바로 아래 · Slice 절 안 · 기존 prop-hint 꼴(인라인 스타일 0)')
-    .toEqual([1, { text: '조각이 하나라 적용되지 않음', cls: 'prop-hint', inline: null, afterPull: true, inSec: true }]);
+  expect([one.hints, one.titles], '안내 줄 0 — 까닭은 잠긴 두 칸의 title')   // ★기대 바뀜(표준 128 · 탑 워커 261126)
+    .toEqual([0, ['조각이 하나라 적용되지 않음', '조각이 하나라 적용되지 않음']]);
   /* 여럿 — 패널을 다시 열면 열려 있고 안내 줄이 없다 */
   await setDs(page, id, { items: V3 });
   expect((await markOf(page, id)).marks, '전제: 다시 그려도 조각 0 이 골라져 있다').toEqual([0]);
   await openPanel(page, id);
   const many = await soloOf(page);
-  expect([many.sec, many.dis, many.tag, many.hints], '조각 셋: 칸이 열려 있고 안내 줄이 없다').toEqual([true, [false, false, false, false], false, 0]);
+  expect([many.sec, many.dis, many.tag, many.hints, many.titles], '조각 셋: 칸이 열려 있고 까닭 title 이 없다').toEqual([true, [false, false], false, 0, [null, null]]);   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   /* 패널을 다시 안 그리는 길(데이터 줄에 값을 친다) — 다른 조각을 0 으로 내리면 따라 잠기고, 되돌리면 풀린다 */
   const rows = page.locator('#grb-data-list .grb-data-val-input');
   expect(await rows.count(), '전제: 값 칸 셋').toBe(3);
   await rows.nth(1).fill('0'); await rows.nth(2).fill('0');
   await expect.poll(async () => (await itemsOf(page, id)).map(i => Number(i.value)), { message: '전제: 값이 모델에 들어갔다(가 1 · 나 0 · 다 0)' }).toEqual([1, 0, 0]);
   const typed = await soloOf(page);
-  expect([typed.dis, typed.hints, typed.hint && typed.hint.text], '값을 쳐서 조각이 하나가 되면 따라 잠긴다').toEqual([[true, true, true, true], 1, '조각이 하나라 적용되지 않음']);
+  expect([typed.dis, typed.hints, typed.titles[0]], '값을 쳐서 조각이 하나가 되면 따라 잠긴다').toEqual([[true, true], 0, '조각이 하나라 적용되지 않음']);   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   await rows.nth(1).fill('3');
   await expect.poll(async () => (await itemsOf(page, id)).map(i => Number(i.value))).toEqual([1, 3, 0]);
   const back = await soloOf(page);
-  expect([back.dis, back.hints], '다시 여럿이 되면 풀리고 안내 줄이 걷힌다').toEqual([[false, false, false, false], 0]);
+  expect([back.dis, back.titles], '다시 여럿이 되면 풀리고 까닭 title 이 걷힌다').toEqual([[false, false], [null, null]]);   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   expect(errs).toEqual([]);
 });
 
@@ -745,37 +746,37 @@ test('I1 밀어내기 — piePull 20: 그 조각만 transform 으로 옮겨진�
 
 test('I2 Slice 절 「밀어내기」 칸 — 고른 조각에만 쓰고 · 999 → 30 되써지고 · ⌘Z 한 번에 돌아오고 · 0 이면 키와 transform 이 지워진다', async ({ page }) => {
   const { errs, id } = await setup(page, { type: 'pie' });
-  expect(await page.locator('#grb-pie-pull-slider').count(), '전제: 조각을 안 골랐으면 칸이 없다').toBe(0);
+  expect(await page.locator('#grb-pie-pull-number').count(), '전제: 조각을 안 골랐으면 칸이 없다').toBe(0);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await pickSlice(page, id, 2);
-  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-pull-slider'), n = document.getElementById('grb-pie-pull-number'); return [s.min, s.max, s.value, n.min, n.max, n.value]; }),
+  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-pull-number'), n = document.getElementById('grb-pie-pull-number'); return [s.min, s.max, s.value, n.min, n.max, n.value]; }),   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
     '칸의 한계 = GRAPH_LIMITS · 처음 값 0').toEqual(await page.evaluate(() => { const a = ['0', String(window.GRAPH_LIMITS.PIE_PULL_MAX), '0']; return [...a, ...a]; }));
-  expect(await page.evaluate(() => { const r = document.getElementById('grb-pie-pull-slider').closest('.prop-row'); return [r.closest('.prop-section').id, r.querySelector('.prop-label').textContent.trim()]; })).toEqual(['grb-pie-slice-section', '밀어내기']);
+  expect(await page.evaluate(() => { const r = document.getElementById('grb-pie-pull-number').closest('.prop-row'); return [r.closest('.prop-section').id, r.querySelector('.prop-label').textContent.trim()]; })).toEqual(['grb-pie-slice-section', '밀어내기']);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   const pulls = async () => (await itemsOf(page, id)).map(i => i.piePull ?? null);
   expect(await pulls(), '전제: 키 없음').toEqual([null, null, null, null, null]);
-  await page.evaluate(() => { const s = document.getElementById('grb-pie-pull-slider'); s.value = '12'; s.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.evaluate(() => { const s = document.getElementById('grb-pie-pull-number'); s.value = '12'; s.dispatchEvent(new Event('input', { bubbles: true })); });   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   expect(await pulls(), '고른 조각(2)에만').toEqual([null, null, 12, null, null]);
   expect((await tfOf(page, id)).map(t => t === null)).toEqual([true, true, false, true, true]);
   expect(await vbOf(page, id)).toBe('-60 -60 1120 1120');
   expect(await page.inputValue('#grb-pie-pull-number')).toBe('12');
   expect((await markOf(page, id)).marks, '칸을 움직여도 조각 선택 유지').toEqual([2]);
-  await page.evaluate(() => document.getElementById('grb-pie-pull-slider').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸
+  await page.evaluate(() => document.getElementById('grb-pie-pull-number').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await page.locator('#grb-pie-pull-number').fill('999');
   await page.locator('#grb-pie-pull-number').press('Enter');
   await expect.poll(pulls).toEqual([null, null, 30, null, null]);
-  expect(await page.inputValue('#grb-pie-pull-slider')).toBe('30');
+  expect(await page.inputValue('#grb-pie-pull-number')).toBe('30');   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate(() => JSON.parse(document.querySelector('#sG .graph-block').dataset.items).map(i => i.piePull ?? null))).toEqual([null, null, 12, null, null]);
   expect(await page.evaluate(() => document.querySelector('#sG .graph-block .grb-pie-svg').getAttribute('viewBox')), '되돌린 그림 = 12 때').toBe('-60 -60 1120 1120');
   const id2 = await page.evaluate(() => document.querySelector('#sG .graph-block').id);
   await page.evaluate((id2) => { const b = document.getElementById(id2); b.classList.add('selected'); window.grbPieSelect(b, 2); window.showGraphProperties(b); }, id2);
-  await expect(page.locator('#grb-pie-pull-slider'), '전제: 되돌린 뒤 Slice 절을 다시 열었다').toHaveValue('12');
-  await page.evaluate(() => { const s = document.getElementById('grb-pie-pull-slider'); s.value = '0'; s.dispatchEvent(new Event('input', { bubbles: true })); });
+  await expect(page.locator('#grb-pie-pull-number'), '전제: 되돌린 뒤 Slice 절을 다시 열었다').toHaveValue('12');   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
+  await page.evaluate(() => { const s = document.getElementById('grb-pie-pull-number'); s.value = '0'; s.dispatchEvent(new Event('input', { bubbles: true })); });   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   expect(await page.evaluate((id2) => 'piePull' in JSON.parse(document.getElementById(id2).dataset.items)[2], id2)).toBe(false);
   expect(await tfOf(page, id2)).toEqual([null, null, null, null, null]);
   expect(await vbOf(page, id2)).toBe('0 0 1000 1000');
   /* 라벨을 쳐도 piePull 이 남는다(syncItems 보존 — pieGrow 와 같은 길) */
-  await page.evaluate(() => { const s = document.getElementById('grb-pie-pull-slider'); s.value = '9'; s.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.evaluate(() => { const s = document.getElementById('grb-pie-pull-number'); s.value = '9'; s.dispatchEvent(new Event('input', { bubbles: true })); });   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await page.locator('#grb-data-list .grb-data-item:not(.grb-seg-item) .grb-data-label-input').nth(0).fill('새');
   await expect.poll(() => page.evaluate((id2) => JSON.parse(document.getElementById(id2).dataset.items)[0].label, id2)).toBe('새');
   expect(await page.evaluate((id2) => JSON.parse(document.getElementById(id2).dataset.items).map(i => i.piePull ?? null), id2)).toEqual([null, null, 9, null, null]);
@@ -1166,8 +1167,10 @@ const tagType = (page, id) => page.evaluate((id) => {
   return { base, min: L.LABEL_SIZE_MIN, maxLines: L.PIE_TAG_NAME_LINES, sizes: window.GRAPH_PIE_GEOM.pieTagFontSizes(base), layerFs: parseFloat(getComputedStyle(b.querySelector('.grb-pie-tags')).fontSize), tags,
     names: tags.filter(t => t.nameOn).map(t => t.i), hiddenByDom: tags.filter(t => t.counted && !t.nameOn).map(t => t.i), hiddenApi: window.grbPieHiddenNames(b) };
 }, id);
-const hintOf = (page) => page.evaluate(() => { const h = document.getElementById('grb-pie-name-hint'); const all = document.querySelectorAll('#grb-pie-name-hint').length;
-  return h ? { n: all, text: h.textContent, cls: h.className, afterName: h.previousElementSibling === document.getElementById('grb-pie-name-toggle').closest('.prop-row'), inline: h.getAttribute('style') } : { n: all }; });
+/* // ★기대 바뀜(표준 128 · 탑 워커 261126) — 안내 줄(prop-hint #grb-pie-name-hint) 걷음 · 「좁아서 이름 n개 숨김」 = 이름 표시 토글(label.ui-check)의 title · n = title 이 섰나(0/1) · old = 옛 안내 줄 수(늘 0) */
+const hintOf = (page) => page.evaluate(() => { const tg = document.getElementById('grb-pie-name-toggle'), el = tg?.closest('label') || tg, t = el?.getAttribute('title') || '';
+  const old = document.querySelectorAll('#grb-pie-name-hint, #panel-right .prop-hint').length;
+  return t ? { n: 1, text: t, old } : { n: 0, old }; });
 
 test('J10 기본 높이 240 · 라벨 20 · 긴 이름 5 — 도너츠·원형 모두 이름이 5/5 보인다(글자를 줄이고 줄을 바꿔서) · 전부 제 조각 안 · 저장본에 줄인 글자 변수 0', async ({ page }) => {
   const { errs, id } = await setup(page, { type: 'pie', items: LONG5, extra: { pieDonut: '1', pieRank: '1', pieName: '1' } });
@@ -1273,7 +1276,7 @@ test('J14 패널 안내 줄 「좁아서 이름 n개 숨김」 — n = 실제로
   expect(t.hiddenApi, '재는 쪽이 센 수 = 화면에서 센 수').toBe(n0);
   await openPanel(page, id);
   await expect(page.locator('#grb-pie-name-toggle'), '전제: 이름 표시 켜짐').toBeChecked();
-  expect(await hintOf(page), '안내 줄 하나 · 이름 표시 줄 바로 아래 · prop-hint 그대로(인라인 꾸밈 없음)').toEqual({ n: 1, text: `좁아서 이름 ${n0}개 숨김`, cls: 'prop-hint', afterName: true, inline: null });
+  expect(await hintOf(page), '까닭 = 이름 표시 토글의 title · 안내 줄(prop-hint) 0').toEqual({ n: 1, text: `좁아서 이름 ${n0}개 숨김`, old: 0 });   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   /* 사용자가 「숨김」으로 둔 조각 · 값 0 조각은 안 센다 */
   const off = t.hiddenByDom[0];
   await setDs(page, id, { items: [...LONG5.map((it, i) => i === off ? { ...it, pieTag: 'off' } : it), { label: '값 없는 항목', value: 0 }] });
@@ -1465,7 +1468,7 @@ test('K3 쓰레기 dropShadow 값(abc)에서 「없음」을 누르면 키가 �
 
 const exportHtml = (page) => page.evaluate(async () => { let out = null; const oc = URL.createObjectURL; URL.createObjectURL = (b) => { out = b; return 'blob:x'; };
   const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
-  try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; } return out ? await out.text() : ''; });
+  try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; } return out ? await out.text() : ''; });
 test('X1 단독 HTML 내보내기 — 조각을 고른 채 내보내도 표식(grb-pie-cell-selected)이 안 실린다 · 조각·밀어내기·라벨은 실린다', async ({ page }) => {
   const { errs, id } = await setup(page, { type: 'pie', items: V3.map((it, i) => i === 0 ? { ...it, piePull: 20 } : it), extra: { pieRank: '1' } });
   await pickSlice(page, id, 1);

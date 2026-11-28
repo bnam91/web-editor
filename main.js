@@ -30,7 +30,9 @@ function _downloadsDir(env, getPath, isAbs, mkdir) {
 //     setSavePath 는 will-download 안에서 «동기로»만 받으니(안 부르면 저장 창 → 유실), 그 자리엔 fs 를 안 쓰는
 //     userData/downloads-staging/<고유>/<이름> 을 주고(없는 폴더는 Electron 이 만든다) 이름 고르기·옮기기는 done 뒤에.
 //   ⛔옮기기 실패해도 던지지 않는다 — 파일은 staging 에 남고(유실 없음) onMoveFail 로 알린다. tests/unit/main-dl-finalize.test.mjs 가 떼어 잰다.
-function _makeWillDownload({ dirFor, stagingDir, fsp, pathMod, getCollector, onMoveFail }) {
+//   HTML-EXPORT-ADMIN-ONLY-01 — htmlGate(선택): HTML 받기(.html/.htm · text/html)는 이 판정이 true 일 때만 Downloads 로 옮긴다.
+//     아니면(거짓·예외) 취소하고 staging 을 지운다. 판정은 비동기라 done 에서 «기다린 뒤» 옮긴다(작은 blob 이 판정보다 먼저 끝나도 안 샌다).
+function _makeWillDownload({ dirFor, stagingDir, fsp, pathMod, getCollector, onMoveFail, htmlGate }) {
   let seq = 0;   // 같은 ms 에 두 내보내기가 와도 staging 칸이 안 겹치게
   return (_event, item) => {
     const collector = getCollector();
@@ -38,6 +40,9 @@ function _makeWillDownload({ dirFor, stagingDir, fsp, pathMod, getCollector, onM
     const base = item.getFilename() || 'export';
     const tmp = pathMod.join(stagingDir, `${Date.now()}-${++seq}`, base);
     item.setSavePath(tmp);
+    const isHtml = /\.html?$/i.test(base) || (typeof item.getMimeType === 'function' && item.getMimeType() === 'text/html');
+    const allowP = isHtml && htmlGate ? Promise.resolve().then(htmlGate).then((v) => v === true, () => false) : null;
+    if (allowP) allowP.then((ok) => { if (!ok) try { item.cancel(); } catch (_) {} });
     /* ★계측 — 「내보냈다」와 「어디에 떨어졌나」는 다른 사실이다.
        ⑴ 충돌 시 _dlFinalize 가 `(1)` 을 붙이는데 그 결과가 «렌더러로 안 돌아간다» → MCP 가
           도구를 만들어도 ok:true 인데 클로드가 파일을 못 찾는다. 여기가 최종 경로를 아는 «유일한» 자리다.
@@ -46,6 +51,7 @@ function _makeWillDownload({ dirFor, stagingDir, fsp, pathMod, getCollector, onM
     const rec = collector ? { filename: base, intendedPath: pathMod.join(dir, base), state: 'pending', path: null, bytes: 0 } : null;
     if (rec) collector.items.push(rec);
     item.once('done', async (_e, state) => {
+      if (state === 'completed' && allowP && !(await allowP)) state = 'cancelled';   // HTML 거절 — 아래 cancelled 길이 staging 을 지운다
       const bytes = item.getReceivedBytes() || 0;
       let out = { path: null, moved: false };
       if (state === 'completed') {
@@ -482,6 +488,7 @@ function createWindow() {
     fsp: fs.promises,
     pathMod: path,
     getCollector: () => _dlCollector,
+    htmlGate: _isAdminOrServerRole,   // HTML-EXPORT-ADMIN-ONLY-01 — 렌더러 메뉴 가드와 같은 두 판정
     onMoveFail: (p, err) => {
       console.warn('[download] 옮기기 실패 — staging 에 남김:', p, err);
       try {
@@ -840,6 +847,7 @@ function isAdminAuthorized() {
 }
 
 /* LIB-FIGMA(261118) — 관리자 로컬 라이브러리 IPC 문지기. 렌더러 가드(feature-flags animGifVisible)와 같은 두 판정: 앱 관리자 ∨ 서버 role admin · 모르면 «아님».
+   HTML-EXPORT-ADMIN-ONLY-01 — HTML 받기(will-download htmlGate)의 문지기도 이 함수(같은 몸이던 _isAppOrRoleAdmin 은 합치며 안 들임).
    ⚠️ty/autogen-06(_isAutogenAdmin)과 같은 몸 — 둘 다 머지되면 하나로 합친다. */
 async function _isAdminOrServerRole() {
   if (isAdminAuthorized()) return true;
@@ -6524,7 +6532,10 @@ async function _invokeRendererHistoryTip() {
   if (!mainWindow || mainWindow.isDestroyed() || !mainWindow.webContents) throw new Error('renderer not ready');
   const js = `(() => { try {
       if (typeof window.getHistoryTip !== 'function') return { ok: false, code: 'API_MISSING', message: 'window.getHistoryTip not found' };
-      return window.getHistoryTip();
+      const t = window.getHistoryTip();
+      /* 갭 감수 범위 판정 재료(섹션 직속 자식) — 못 읽으면 빼고 보낸다(MCP 는 옛 길 = 페이지 전체 감수) */
+      try { if (t && typeof window.readSectionKidsSig === 'function') t.kids = window.readSectionKidsSig(); } catch (_) {}
+      return t;
     } catch (e) { return { ok: false, code: 'CALL_ERROR', message: e.message }; } })()`;
   return await mainWindow.webContents.executeJavaScript(js, true);
 }

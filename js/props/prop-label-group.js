@@ -1,9 +1,10 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, escHtml } from './_helpers.js';
-import { renderPanel, sec, hintHTML } from './_panel-frame.js';
+import { blockHeaderHTML, escHtml, alignBtn } from './_helpers.js';
+import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
+import { renderPanel, sec } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 고른 태그 배경 = 겹 줄 · 태그 글자 = 부위 줄 그대로
+import { fillSectionHTML, fillKindOfCss, setFillKindName } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 고른 태그 배경 = 겹 줄 · 태그 글자 = 부위 줄 그대로
 import { panelRenderedPx } from './_panel-rendered.js';
 import {
   LABEL_BUILTIN_PRESETS, LABEL_USER_PREFIX, listLabelUserPresets, addLabelUserPreset, updateLabelUserPreset, removeLabelUserPreset,
@@ -25,6 +26,7 @@ let _lgLastPreset = 'Default';
 
 function showLabelGroupProperties(block, selectedItem) {
   const isAbsolute = block.style.position === 'absolute';
+  const floating   = isFloat(block);   // 234 IAL — 떠 있으면 X/Y 는 공용 줄(offsetX/Y 가 SSOT) · 옛 절대 꼴(IAL 아님)만 옛 lg-x 손 줄
   const currentW   = parseInt(block.style.width)  || Math.round(block.offsetWidth);
   const currentX   = parseInt(block.style.left)   || 0;
   const currentY   = parseInt(block.style.top)    || 0;
@@ -39,6 +41,7 @@ function showLabelGroupProperties(block, selectedItem) {
   const itemBg     = selectedItem?.dataset.bg     || '#111111';
   const itemColor  = selectedItem?.dataset.color  || '#ffffff';
   const itemBgAlpha    = parseAlphaFromColor(itemBg);
+  const itemBgGrad     = fillKindOfCss(itemBg) === 'solid' ? '' : itemBg;   // grad 2/5 — 칩·재오픈 시드(dataset.bg 글자 그대로)
   const itemColorAlpha = parseAlphaFromColor(itemColor);
   const itemRadius = parseInt(selectedItem?.dataset.radius ?? 40);
   const itemPadT   = Math.round(panelRenderedPx(selectedItem, 'paddingTop'));      // E112
@@ -67,8 +70,8 @@ function showLabelGroupProperties(block, selectedItem) {
     sections: [
       sec('kind', `
       <div class="prop-row">
-        <span class="prop-label">Preset</span>
-        <select class="prop-select" id="lg-style-select">
+        <span class="prop-label">프리셋</span>
+        <select class="prop-select" id="lg-style-select"${selectedItem ? '' : ' title="태그를 눌러 고르면 그 태그에 바로 입힙니다 · 색은 태그를 고른 뒤 Fill 에서"'}>
           <optgroup label="기본">${Object.keys(LABEL_BUILTIN_PRESETS).map((k) => `
             <option value="${k}">${k}</option>`).join('')}
           </optgroup>${userPresets.length ? `
@@ -90,63 +93,45 @@ function showLabelGroupProperties(block, selectedItem) {
         <input type="text" class="prop-text" id="lg-preset-name-input" maxlength="40" placeholder="프리셋 이름" aria-label="프리셋 이름">
         <button class="prop-action-btn primary" id="lg-preset-name-ok" style="flex:0 0 52px;margin-top:0">확인</button>
         <button class="prop-action-btn secondary" id="lg-preset-name-cancel" style="flex:0 0 52px;margin-top:0">취소</button>
-      </div>${selectedItem ? '' : `
-      ${hintHTML('태그를 눌러 색 바꾸기')}`}`),   /* R8ⓐ(현빈 261123) 한국어 UI 의 유일한 영어 힌트 → 한국어 · 안 골랐을 땐 Fill 절이 없다(컨트롤 0 절 금지 · 게이트 빈 머리 검사) — 안내는 여기 */
-      /* 표준 Position — absolute(서브섹션 안)일 때만 X/Y = style.left/top(부품 liveXY · id·배선 무변) · 흐름이면 절 없음(켤 IAL 단추가 없다 = 옛 그대로) · 회전 없음 */
-      sec('position', !isAbsolute ? '' : positionSectionHTML({ prefix: 'lg', posEl: null, xy: false, liveXY: { xId: 'lg-x-number', yId: 'lg-y-number', x: currentX, y: currentY } }), { headTools: isAbsolute ? positionHeadToolsHTML({ prefix: 'lg', rotCan: false }) : '' }),
+      </div>`),   /* 표준 128 — 옛 hint «태그를 눌러 색 바꾸기»(R8ⓐ) → 프리셋 고르개 title(안 골랐을 때만) · 안 골랐을 땐 Fill 절이 없다(컨트롤 0 절 금지) */
+      /* 표준 Position — 옛 absolute(서브섹션 안 · IAL 아님)일 때만 X/Y = style.left/top(부품 liveXY · id·배선 무변) · 회전 없음 */
+      sec('position', (isAbsolute && !floating) ? positionSectionHTML({ prefix: 'lg', posEl: null, xy: false, liveXY: { xId: 'lg-x-number', yId: 'lg-y-number', x: currentX, y: currentY } }) : positionSectionHTML({ prefix: 'lg', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'lg', ialId: 'lg-float-toggle', ialOn: floating, rotCan: false }) }),   // 234 IAL — 흐름에서도 절 + 머리 IAL 단추(흐름 = X/Y disabled · 떠 있음 = 공용 줄 · 옛 절대 꼴만 liveXY)
       /* ★표준 Layout(현빈 261124 L-4/7 · C3) — 옛 슬라이더 걷음 · 숫자 칸 id·범위 무변 · 높이 = 태그 상하 패딩이라 W/H 짝 아님 → 한 칸씩(사슬 없음) */
       sec('size', (!isAbsolute ? '' : layoutSizeRowHTML({ prefix: 'lg-w', one: { id: 'lg-width-number', label: 'Width', min: 40, max: 860, value: currentW } }))
         + layoutSizeRowHTML({ prefix: 'lg-all-h', one: { id: 'lg-all-height-number', label: '전체 높이', icon: 'h', min: 0, max: 120, value: allItemH } })
         + (!selectedItem ? '' : layoutSizeRowHTML({ prefix: 'lg-item-h', one: { id: 'lg-item-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: itemH } }))),
       sec('layout', `
-      <div class="prop-align-group">
-        <button class="prop-align-btn ${align==='left'?'active':''}" data-align="left">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/>
-            <line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn ${align==='center'?'active':''}" data-align="center">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="3" y1="6" x2="11" y2="6"/>
-            <line x1="2" y1="9" x2="12" y2="9"/><line x1="4" y1="12" x2="10" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn ${align==='right'?'active':''}" data-align="right">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/>
-            <line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/>
-          </svg>
-        </button>
-      </div>
+      <div class="prop-align-group">${alignBtn('text', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: align === 'left', attrs: { 'data-align': 'left' } })}${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-align': 'center' } })}${alignBtn('text', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right', attrs: { 'data-align': 'right' } })}</div>   <!-- 표준 128 — 손짠 정렬 단추 셋 → 공용 alignBtn · 그림·data-align 그대로 -->
       ${layoutGapSlotHTML({ id: 'lg-gap-number', value: gap, max: 60 })}`),
       /* B1(dev) — 고른 태그가 «모양 변수»를 쓰면 모서리·색 대신 «변수 사용 중 · 끊기 · 바꾸기»(모양 = Appearance) · 색 칸은 끊어야 생긴다 */
       /* A4 Opacity(블럭 · 계약 window.readBlockOpacity) — 태그 모서리·모양 변수는 고른 태그가 있을 때만 */
       sec('appearance', appearanceSectionHTML({ prefix: 'lg', op: { value: window.readBlockOpacity?.(block) ?? 100 } }) + (!selectedItem ? '' : boundName ? `
       <div class="prop-row" id="lg-shape-bound" data-shape="${escHtml(boundName)}">
-        <span class="prop-hint" style="flex:1;padding:0">모양: 변수 <b>${escHtml(boundName)}</b> 사용 중</span>
+        <span class="prop-label" style="flex:1" title="좌측 Design System 의 라벨 모양 변수를 쓰는 중 — 값은 거기서 고친다">모양: 변수 <b>${escHtml(boundName)}</b> 사용 중</span>   <!-- 표준 128 — prop-hint → 보통 라벨 -->
         <button class="prop-btn" id="lg-shape-unlink" style="width:auto;padding:0 8px" title="지금 모양 그대로 이 칸에 박고 변수 연결을 끊는다(끊어야 색·모서리를 따로 고칠 수 있다)">끊기</button>
       </div>
       ${_shapeNames.length > 1 ? `<div class="prop-row"><span class="prop-label">바꾸기</span><select class="prop-select" id="lg-shape-switch">${_shapeOpts(boundName)}</select></div>` : ''}` : `
       ${appearanceSectionHTML({ prefix: 'lg-item', radius: { numberId: 'lg-item-radius-number', value: itemRadius, max: 50 } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
-      ${_shapeNames.length ? `<div class="prop-row"><span class="prop-label">모양 변수</span><select class="prop-select" id="lg-shape-link"><option value="">연결 안 함</option>${_shapeOpts('')}</select></div>` : ''}`), selectedItem ? { headTools: appearanceHeadToolsHTML({ prefix: 'lg-item' }) } : {}),
+      ${_shapeNames.length ? `<div class="prop-row"><span class="prop-label">모양 변수</span><select class="prop-select" id="lg-shape-link"><option value="">연결 안 함</option>${_shapeOpts('')}</select></div>` : ''}`), { headTools: appearanceHeadToolsHTML({ prefix: selectedItem ? 'lg-item' : 'lg' }) }),   // 표준 128 — 머리 = 늘(블럭 Opacity 는 안 골라도 있다)
       sec('fill', (!selectedItem || boundName) ? '' : `
-      ${fillSectionHTML({ prefix: 'lg-item-fill', removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-item-bg', hex: itemBg, alpha: itemBgAlpha }) })}
+      ${fillSectionHTML({ prefix: 'lg-item-fill', kind: fillKindOfCss(itemBgGrad), removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-item-bg', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha, gradientCss: itemBgGrad }),
+        slotsBelow: `
       <div class="prop-color-row">
         <span class="prop-label">태그 글자</span>
         ${colorFieldHTML({ idPrefix: 'lg-item-color', hex: itemColor, alpha: itemColorAlpha })}
-      </div>`),
+      </div>` })}`),   // 표준 128 — 태그 글자 = 부품 slotsBelow
     ],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
 
   // 정렬
-  propPanel.querySelectorAll('.prop-align-btn').forEach(btn => {
+  /* [data-align] 만 — Position 절 떠 있는 정렬 6칸(data-float-align · 같은 .prop-align-btn)을 잡으면 그 단추가 태그 정렬까지 왼쪽으로 돌렸다 */
+  propPanel.querySelectorAll('.prop-align-btn[data-align]').forEach(btn => {
     btn.addEventListener('click', () => {
       const a = btn.dataset.align;
       block.style.justifyContent = a === 'center' ? 'center' : a === 'right' ? 'flex-end' : 'flex-start';
-      propPanel.querySelectorAll('.prop-align-btn').forEach(b => b.classList.remove('active'));
+      propPanel.querySelectorAll('.prop-align-btn[data-align]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
     });
   });
@@ -213,6 +198,8 @@ function showLabelGroupProperties(block, selectedItem) {
   });
 
   _wireLabelUserPresets(block, selectedItem, styleSelect);
+  wireFloatToggle({ block, buttonId: 'lg-float-toggle', rerender: () => { showLabelGroupProperties(block, null); window.showHandlesFor?.(block); } });   // 234 IAL — ⛔아래 «항목 없음 return» 앞(블럭 전체 패널에서도 단추가 산다)
+  wireFloatPosition({ block, xId: 'lg-x-number', yId: 'lg-y-number' });
 
   wireAppearanceSection({ op: { numberId: 'lg-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); } } });   // A4 — ★태그 안 골라도 블럭 칸(아래 «태그 없으면 return» 앞)
   if (!selectedItem) return;
@@ -220,7 +207,13 @@ function showLabelGroupProperties(block, selectedItem) {
   // 아이템 배경색
   wireColorField('lg-item-bg', {
     initialAlpha: itemBgAlpha,
-    onApply: (c) => { selectedItem.style.backgroundColor = c; selectedItem.dataset.bg = c; },
+    gradientValue: itemBgGrad,   // grad 2/5 — 재오픈 = 그라데이션 탭·스탑
+    onApply: (c) => { selectedItem.style.background = c; selectedItem.dataset.bg = c; setFillKindName(document.getElementById('lg-item-bg-hex'), 'solid'); },
+    onGradient: (css, commit) => {
+      selectedItem.style.background = css; selectedItem.dataset.bg = css;   // background — backgroundColor 는 그라데이션을 버린다
+      setFillKindName(document.getElementById('lg-item-bg-hex'), fillKindOfCss(css));
+      if (commit) window.pushHistory?.();
+    },
     onCommit: () => window.pushHistory?.(),
   });
 
@@ -258,8 +251,8 @@ function showLabelGroupProperties(block, selectedItem) {
   if (isAbsolute) {
     wireLayoutSection({ w: { numberId: 'lg-width-number', min: 40, max: 860, apply: (v) => { block.style.width = v + 'px'; } } });
 
-    const xNum = document.getElementById('lg-x-number');
-    const yNum = document.getElementById('lg-y-number');
+    const xNum = floating ? null : document.getElementById('lg-x-number');   // 떠 있으면 아래 wireFloatPosition 이 잡는다
+    const yNum = floating ? null : document.getElementById('lg-y-number');
     xNum?.addEventListener('input', () => { block.style.left = (parseInt(xNum.value) || 0) + 'px'; });
     xNum?.addEventListener('change', () => window.pushHistory?.());
     yNum?.addEventListener('input', () => { block.style.top  = (parseInt(yNum.value) || 0) + 'px'; });

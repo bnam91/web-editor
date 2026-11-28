@@ -1,0 +1,51 @@
+/* std128-w6 — 매트릭스 128 W6 칸(Page · Section · Row · Gap) «표준 부품 씀» 단언 (탑 261126 · MATRIX.md ③ 각주)
+ *   소스(주석 걷음)를 재는 단언 — align-btn-ssot 와 같은 손. 칸 하나 = 테스트 하나. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../');
+const { stripComments } = createRequire(import.meta.url)('./_strip-comments.js');
+const src = (f) => stripComments(fs.readFileSync(path.join(REPO, f), 'utf8'));
+const PAGE = src('js/props/prop-page.js');
+const SEC = src('js/props/prop-section.js');
+const ROW = src('js/props/prop-row.js');
+
+test('W6-P1 Page layout — Bulk Align 단추 = alignBtn · 괄호 낱말 없음', () => {
+  assert.doesNotMatch(PAGE, /<button class="prop-align-btn" id="page-align-/, '손짠 정렬 단추가 남았다');
+  for (const k of ['left', 'center', 'right']) assert.match(PAGE, new RegExp(`alignBtn\\('text', '${k}'[^)]*id: 'page-align-${k}'`), `page-align-${k} 가 alignBtn 이 아니다`);
+  assert.doesNotMatch(PAGE, /Bulk Align \(비활성\)/, '«(비활성)» 괄호 낱말(검사 2·6)');
+});
+
+test('W6-P2 Page padding — 표준 패딩 슬롯 + checkHTML · prop-hint 0', () => {
+  assert.match(PAGE, /layoutPadSlotHTML\(\{ xId: 'page-padx-number', yId: 'page-pady-number'/);
+  assert.match(PAGE, /checkHTML\(\{ id: 'page-padx-asset'/);
+  assert.doesNotMatch(PAGE, /prop-hint/, 'prop-hint 문장이 남았다');
+});
+
+test('W6-P3 Page export — 섹션 Export 와 같은 꼴(라벨 없는 select 둘 한 줄)', () => {
+  assert.doesNotMatch(PAGE, /<span class="prop-label">(형식|폭)<\/span>/, '«형식»«폭» 라벨 줄(검사 1)');
+  assert.match(PAGE, /<select class="prop-select" id="page-export-format"[^>]*>[\s\S]*?<\/select>\s*<select class="prop-select" id="page-export-width"/, '꼴·폭 select 가 한 줄이 아니다');
+});
+
+test('W6-S1 Section layout — Alignment 단추 = alignBtn', () => {
+  assert.doesNotMatch(SEC, /<button class="prop-align-btn" id="sec-align-/, '손짠 정렬 단추가 남았다');
+  for (const k of ['left', 'center', 'right']) assert.match(SEC, new RegExp(`alignBtn\\('text', '${k}'[^)]*id: 'sec-align-${k}'`), `sec-align-${k} 가 alignBtn 이 아니다`);
+});
+
+test('W6-S2 Section padding — 아래 패딩 라벨 영어(검사 2)', () => {
+  assert.match(SEC, /layoutSlotNumberHTML\(\{ id: 'sec-padb-number', label: 'Bottom'/);
+});
+
+test('W6-S3 Section fill — 노트 무늬 슬라이더 0 → 표준 슬롯 숫자(검사 4)', () => {
+  assert.doesNotMatch(SEC, /sliderRowHTML\(/, '노트 sliderRowHTML 이 남았다');
+  for (const k of ['gap', 'width', 'opacity']) assert.match(SEC, new RegExp(`layoutSlotNumberHTML\\(\\{ id: 'sec-note-${k}-number'`), `sec-note-${k}-number 가 슬롯 숫자가 아니다`);
+});
+
+test('W6-R1 Row layout — 비율 줄 한 벌 · 라벨 영어', () => {
+  assert.equal((ROW.match(/id="row-col-ratio"/g) || []).length, 1, '비율 줄 마크업이 두 벌이다');
+  assert.doesNotMatch(ROW, />비율</, '«비율» 한글 라벨(검사 2)');
+});

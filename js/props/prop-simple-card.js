@@ -278,6 +278,8 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `텍스트 <span class="cvb-c
       id: block.id,
     }),
     sections: [
+      /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — 카드 모드 canvas 의 Position 절 머리 = 공용 IAL 단추 · 떠 있으면 공용 X/Y · 공용 부품은 부르기만 */
+      sec('position', window.floatPositionRowHTML?.({ prefix: 'cvb', posEl: block }) || '', { headTools: window.overlayToggleBtnHTML?.({ id: 'cvb-float-toggle', active: block.dataset.overlayBlock === 'true' }) || '' }),
       sec('content', `
       <span class="prop-field-label">Cards ${cards.length}</span>
       <div class="prop-hint">캔버스에서 ＋ 로 줄 추가 · 더블클릭으로 수정</div>
@@ -505,6 +507,8 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
 ` : ''), { headTools: fillHeadToolsHTML({ prefix: 'cvb-textbg-fill', on: !isTextBgTransparent }) }),   // 표준 Fill F5-2c — 글 영역 배경 없음이면 머리 ＋
     ],
   });
+  window.wireFloatToggle?.({ block, buttonId: 'cvb-float-toggle', rerender: () => { showSimpleCardProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL(카드 모드 canvas)
+  window.wireFloatPosition?.({ block, xId: 'cvb-x-number', yId: 'cvb-y-number' });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
 

@@ -1,10 +1,14 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, checkHTML } from './_helpers.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 머리(시트 222) — 몸 = 부품에 칸 없음(옛 그대로 · 탑 보고)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { fillSectionHTML, wireFillSection, fillKindOfCss, setFillKindName } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
+const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
+const FILL_EYE_LATER = '칠 숨김은 다음 판';   // 지디 판정 220 — 렌더러가 숨김 키를 안 읽어 눈 = 보류 표식(0.9.14 FILL-EYE-HIDDEN-KEY-4BLOCKS)
 import { buildTypographySectionHtml } from './_typo-section.js';   // ⛔글자 크기 칸을 «손으로» 만들지 마라 — 정본은 여기 하나다(tests/unit/typo-section-ssot.test.mjs T2)
 import { CHAT_NUM_BOUNDS } from '../blocks/chat-bounds.js';
 /* ★★별점 ★채운 색의 ★임자는 ★`shape-star.js` ★한 자리다(1010t2a — ★★값이 아니라 ★«자리»를 합쳤다).
@@ -38,22 +42,7 @@ const CHB_FONT_MIN = B.fontSize.min, CHB_FONT_MAX = B.fontSize.max;
  *     (지금도 chat-block.js 에 그 인라인 쓰기가 두 줄이다 — 각자 쓰면 조용히 갈린다).
  * ⛔그리고 ★이 쪽지를 지우기 전에 ★현빈께 ★「폭을 숫자로 정하고 싶으신가」를 ★먼저 물어라. ★아직 안 여쭸다.
  * ═════════════════════════════════════════════════════════════════════════════════════════ */
-/* ★★⒝ 뒤처리(2026-10-06) — 경계 명부가 ★«셋»이었다: ㉠모델 _setInt ㉡패널 min/max 속성 ㉢★핸들러 안 리터럴.
- *   속성만 넓히고 ㉢ 을 안 봐서, 패딩 숫자칸에 400 을 넣고 Enter 하면 모델이 ★60 이 됐다(옛 상한) —
- *   ★신설 검사 chat-slider-number-bound S2 가 그 «전제 단언»에서 잡았다(S1 속성 일치는 초록이었다 ⇒ 속성만으로는 못 잰다).
- *   ⛔prop-number-commit-guard.js 머리말이 바로 이것을 경고한다: 「핸들러 안의 Math.min/Math.max 를 고치면
- *     칸이 보이는 범위와 실제 범위가 다시 갈린다」. ⇒ ㉢ 도 ★같은 표에서 «파생»시킨다.
- *   ★왜 아예 지우지 않나 — range(슬라이더) 는 type=number 가 아니라 그 가드의 회원이 아니다. 클램프를 지우면
- *     슬라이더 쪽 길이 무방비가 된다. ⇒ «지우지 말고 파생»이 이 자리의 답이다(radius·gap 은 숫자칸뿐이라 원래 클램프가 없다).
- * @param {string} key CHAT_NUM_BOUNDS 의 키 · @param {number} dflt parseInt 실패 시 기본값 */
-const chbClamp = (key, v, dflt) => {
-  const b = B[key];
-  /* ⛔`?? dflt` 금지 — parseInt('abc') = NaN 이고 `NaN ?? x` 는 ★NaN 이다(?? 는 null/undefined 만 걸러낸다).
-     ★그러면 dataset 에 문자열 "NaN" 이 저장된다 — prop-number-commit-guard.js 머리말의 `prop-sticker.js _bindTPair` 그 사고다.
-     ★`|| dflt` 는 원래 일곱 자리가 쓰던 꼴이고, 0 이 dflt 로 바뀌는 갈래도 원래 동작과 한 글자도 안 다르다
-     (profileSize 0→48 · bubbleMaxW 0→70 — 그 뒤 min 이 다시 잡는다). */
-  return Math.max(b.min, Math.min(b.max, parseInt(v) || dflt));
-};
+/* ⚰️chbClamp(⒝ 뒤처리 2026-10-06 · 슬라이더 길 클램프) — 표준 128 로 마지막 슬라이더(프로필 Y)가 걷혀 걷음 · 숫자 칸 경계 = min/max 속성 + wireLayoutSection */
 
 function _chatToken(name, fallback) {
   if (typeof getComputedStyle !== 'function') return fallback;
@@ -147,7 +136,8 @@ export function showChatProperties(block) {
         ${starsRowHtml}
         ${(Array.isArray(m.lines) && m.lines.length)
           /* ★BT2 D4 — 줄이 있는 메시지의 text 는 «줄 글자 거울»이다. 여기 글자칸을 두면 «쳐도 화면이 안 바뀐다». */
-          ? `<div class="prop-hint chb-lines-hint" data-idx="${i}" style="text-align:left;margin-top:6px;">줄 ${m.lines.length}개 — 캔버스에서 이 메시지를 한 번 더 누르면 줄 편집</div>`
+          /* 표준 128 — 옛 prop-hint → 읽기 전용 글칸(줄 수) + title(왜 글칸이 없나) · 클래스 chb-lines-hint 그대로 */
+          ? `<input type="text" class="prop-text chb-lines-hint" data-idx="${i}" readonly value="줄 ${m.lines.length}개" title="줄로 나뉜 메시지 — 캔버스에서 이 메시지를 한 번 더 누르면 줄 편집" aria-label="줄 ${m.lines.length}개 — 캔버스에서 줄 편집" style="width:100%;box-sizing:border-box;margin-top:6px">`
           : `<textarea class="prop-color-hex chb-text-input" data-idx="${i}" rows="2"
           style="width:100%;box-sizing:border-box;min-height:42px;resize:vertical;font-family:inherit;line-height:1.4;padding:6px 8px;margin-top:6px">${(m.text || '').replace(/</g, '&lt;')}</textarea>`}
       </div>`;
@@ -177,17 +167,13 @@ export function showChatProperties(block) {
       </div>
       <div id="chb-msg-list">${msgListHtml()}</div>
       <button class="prop-btn-full" id="chb-add-msg" style="margin-top:6px">+ 대화 추가하기</button>`),
-      sec('position', `
-      <div class="prop-row">
-        <span class="prop-label">프로필 Y</span>
-        <input type="range" class="prop-slider" id="chb-profile-y-range" min="${B.profileOffsetY.min}" max="${B.profileOffsetY.max}" value="${profileOffsetY}">
-        <input type="number" id="chb-profile-y-num" class="prop-number" value="${profileOffsetY}" min="${B.profileOffsetY.min}" max="${B.profileOffsetY.max}" style="width:54px">
-      </div>
-`, { headTools: positionHeadToolsHTML({ prefix: 'chb', rotCan: false }) }),
+      sec('position', `${floatPositionRowHTML({ prefix: 'chb', posEl: block })}
+`, { headTools: positionHeadToolsHTML({ prefix: 'chb', ialId: 'chb-float-toggle', ialOn: isFloat(block), rotCan: false }) }),
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 *-range 슬라이더 여섯 걷음 · 숫자 칸 id·키·범위(CHAT_NUM_BOUNDS) 무변
          최대폭·꼬리·프로필·프로필 간격·말풍선 패딩 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 패딩 = 네 면 한 값(allId) · 간격(chb-gap) = 표준 Gap 슬롯 */
-      sec('size', `${layoutSlotNumberHTML({ id: 'chb-bubble-maxw-val', label: '말풍선 최대폭', min: B.bubbleMaxW.min, max: B.bubbleMaxW.max, value: bubbleMaxW })}${layoutSlotNumberHTML({ id: 'chb-tail-val', label: '꼬리 크기', min: B.tailScale.min, max: B.tailScale.max, value: tailScale })}${layoutSlotNumberHTML({ id: 'chb-profile-size-num', label: '프로필', min: B.profileSize.min, max: B.profileSize.max, value: profileSize })}`),
-      sec('layout', `${layoutGapSlotHTML({ id: 'chb-gap', value: gap, min: B.gap.min, max: B.gap.max })}${layoutSlotNumberHTML({ id: 'chb-profile-gap-num', label: '프로필 간격', min: B.profileGap.min, max: B.profileGap.max, value: profileGap })}`),
+      /* 미카사 20판 B 곁 — «말풍선 최대폭» 이 라벨 칸에서 잘림 → 짧은 낱말 «최대폭» + title 툴팁 · 읽기 이름(aria-label)은 온 낱말 그대로 · 부품(_layout-section) 손 0 */
+      sec('size', `${layoutSlotNumberHTML({ id: 'chb-bubble-maxw-val', label: '최대폭', min: B.bubbleMaxW.min, max: B.bubbleMaxW.max, value: bubbleMaxW }).replace('<span class="prop-label">최대폭</span>', '<span class="prop-label" title="말풍선 최대폭(%)">최대폭</span>').replace('aria-label="최대폭"', 'aria-label="말풍선 최대폭"')}${layoutSlotNumberHTML({ id: 'chb-tail-val', label: '꼬리 크기', min: B.tailScale.min, max: B.tailScale.max, value: tailScale })}${layoutSlotNumberHTML({ id: 'chb-profile-size-num', label: '프로필', min: B.profileSize.min, max: B.profileSize.max, value: profileSize })}`),
+      sec('layout', `${layoutGapSlotHTML({ id: 'chb-gap', value: gap, min: B.gap.min, max: B.gap.max })}${layoutSlotNumberHTML({ id: 'chb-profile-gap-num', label: '프로필 간격', min: B.profileGap.min, max: B.profileGap.max, value: profileGap })}<div data-own="layout">${layoutSlotNumberHTML({ id: 'chb-profile-y-num', label: '프로필 위치', min: B.profileOffsetY.min, max: B.profileOffsetY.max, value: profileOffsetY })}</div>`),   /* 표준 128 — 프로필 Y(말풍선 옆 프로필 세로 어긋남)는 블럭 위치가 아니다 → Position 에서 Layout 으로 · 슬라이더 걷음 · data-own = id 의 y 단어가 Position 으로 끄는 것을 막는다 */
       sec('padding', `${layoutPadSlotHTML({ allId: 'chb-padding-val', all: padding, min: B.padding.min, max: B.padding.max })}${layoutSlotNumberHTML({ id: 'chb-bubble-padding-val', label: '말풍선 패딩', min: B.bubblePadding.min, max: B.bubblePadding.max, value: bubblePadding })}
       <div class="prop-row">
         ${checkHTML({ id: 'chb-fullbleed-toggle', label: '패딩 제외', checked: fullBleed })}
@@ -215,14 +201,13 @@ export function showChatProperties(block) {
       showLetterSpacing: false, showLineHeight: false, showHighlight: false,
       omitHidden: true,   // R15(현빈 261123) — 끈 칸을 숨겨 두지 않고 안 그림 · 챗 배선은 크기칸(#chb-typo-size-number) 하나만 찾는다(아래 :411)
     })}`)),
+      /* 미카사 18판 220 — 몸 색(좌측 배경) = 표준 칠 줄(눈·−) · 눈 막힘 = 렌더러가 fillHidden 을 안 읽는다(새 키 0) · 나머지 셋 = 부위 색 줄 그대로 */
       sec('fill', `
-      <div class="prop-row">
-        <span class="prop-label">좌측 배경</span>
-        ${colorFieldHTML({ idPrefix: 'chb-bg-left', hex: bgLeft, alpha: bgLeftAlpha })}
-      </div>
+      <span class="prop-field-label">좌측 배경</span>
+      ${fillSectionHTML({ prefix: 'chb-fill', hiddenWhy: FILL_EYE_LATER, kind: fillKindOfCss(_gradOf(bgLeft)), colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: _gradOf(bgLeft) ? '#e5e5ea' : bgLeft, alpha: bgLeftAlpha, gradientCss: _gradOf(bgLeft) }) })}
       <div class="prop-row">
         <span class="prop-label">우측 배경</span>
-        ${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: bgRight, alpha: bgRightAlpha })}
+        ${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: _gradOf(bgRight) ? '#1888fe' : bgRight, alpha: bgRightAlpha, gradientCss: _gradOf(bgRight) })}
       </div>
       <div class="prop-row">
         <span class="prop-label">좌측 글자</span>
@@ -253,20 +238,8 @@ export function showChatProperties(block) {
   const lay = (id, k, apply, label) => wireLayoutSection({ commit: () => window.pushHistory?.(label), w: { numberId: id, min: B[k].min, max: B[k].max, apply } });
   // 프로필 크기
   lay('chb-profile-size-num', 'profileSize', (n) => { block.dataset.profileSize = String(n); rerender(); });
-  // 프로필 Y 위치 — range/number 동기화
-  const yRange = propPanel.querySelector('#chb-profile-y-range');
-  const yNum   = propPanel.querySelector('#chb-profile-y-num');
-  const setY = (v) => {
-    const n = chbClamp('profileOffsetY', v, 0);
-    block.dataset.profileOffsetY = String(n);
-    if (yRange) yRange.value = String(n);
-    if (yNum)   yNum.value   = String(n);
-    rerender();
-  };
-  yRange?.addEventListener('input',  e => setY(e.target.value));
-  yRange?.addEventListener('change', () => window.pushHistory?.());
-  yNum?.addEventListener('input',    e => setY(e.target.value));
-  yNum?.addEventListener('change',   () => window.pushHistory?.());
+  // 프로필 Y 위치 — 표준 128: 슬라이더 걷음 · 숫자 칸 = 부품 배선(경계 B.profileOffsetY · 이력 이름 없음 옛 그대로)
+  lay('chb-profile-y-num', 'profileOffsetY', (n) => { block.dataset.profileOffsetY = String(n); rerender(); });
   // 프로필 ↔ 말풍선 간격
   lay('chb-profile-gap-num', 'profileGap', (n) => { block.dataset.profileGap = String(n); rerender(); });
 
@@ -307,12 +280,18 @@ export function showChatProperties(block) {
   // ─── 색상 이벤트 ─────────────────────────────────────────────
   wireColorField('chb-bg-left', {
     initialAlpha: bgLeftAlpha,
-    onApply: (c) => { block.dataset.bgLeft = c; rerender(); },
+    gradientValue: _gradOf(bgLeft),   // grad 3/5 — 꼬리까지 그린다(chat-block syncChatTailGrads)
+    onApply: (c) => { block.dataset.bgLeft = c; rerender(); setFillKindName(document.getElementById('chb-bg-left-hex'), 'solid'); },
+    onGradient: (css, commit) => { block.dataset.bgLeft = css; rerender(); setFillKindName(document.getElementById('chb-bg-left-hex'), fillKindOfCss(css)); if (commit) window.pushHistory?.(); },
     onCommit: () => window.pushHistory?.(),
   });
+  /* 미카사 19판 C 220 — − = 칠 지우기: bgLeft 키 지움(키 없음 = 렌더러 기본 색 · 새 키 0) · 이력 한 칸 · 눈 = 보류(배선이 막음) */
+  wireFillSection({ prefix: 'chb-fill', adapter: { none: () => { delete block.dataset.bgLeft; rerender(); showChatProperties(block); }, commit: () => window.pushHistory?.() } });
   wireColorField('chb-bg-right', {
     initialAlpha: bgRightAlpha,
-    onApply: (c) => { block.dataset.bgRight = c; rerender(); },
+    gradientValue: _gradOf(bgRight),
+    onApply: (c) => { block.dataset.bgRight = c; rerender(); setFillKindName(document.getElementById('chb-bg-right-hex'), 'solid'); },
+    onGradient: (css, commit) => { block.dataset.bgRight = css; rerender(); setFillKindName(document.getElementById('chb-bg-right-hex'), fillKindOfCss(css)); if (commit) window.pushHistory?.(); },
     onCommit: () => window.pushHistory?.(),
   });
   wireColorField('chb-color-left', {
@@ -475,6 +454,8 @@ export function showChatProperties(block) {
 
   // ★BT2 — 고른 메시지/줄의 줄바·줄 꾸미기·Typography (버블과 «같은» 함수, js/blocks/line-host.js)
   window.lnAugmentChatPanel?.(block);
+  wireFloatToggle({ block, buttonId: 'chb-float-toggle', rerender: () => { showChatProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block, xId: 'chb-x-number', yId: 'chb-y-number' });
 }
 
 window.showChatProperties = showChatProperties;

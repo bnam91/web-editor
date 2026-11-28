@@ -2,7 +2,7 @@ import { canvasEl, state, PAGE_LABELS } from '../globals.js';   /* ★canvasWrap
 import { syncFrameBgVars, frameBgSize, syncFrameBgRepeat } from '../frame-bg.js';   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
 import { externalizeProjectData, adoptForeignAssets, applyAdoptedAssets, stopAdoptingForQuit, recordExternalizeBaseline } from './asset-externalize.js';
 import { buildProjForSave } from './proj-merge.js';   /* ★저장 병합은 «한 벌»(T-232 ⓑ) */
-import { liftSvgTransformsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
+import { liftSvgTransformsForH2C, prepFxShadowsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
 import { clearPendingForReload, isDrainSettled } from './save-reload-seal.js';
 import { initLazySections, refreshLazyObservation } from './lazy-sections.js';
 import { _resumeDragSave } from '../section-drag.js';   // [H6] 드래그 억제는 «켠 쪽»이 닫는다
@@ -11,9 +11,10 @@ import { seedPaperTexturesOnce } from '../data/paper-textures.js';   /* 1013t2A4
 import { applyFrameTransform } from '../frame-geometry.js';
 import { checkerBg } from '../checker-tokens.js';
 import { applyCanvasBackground, syncSectionCheckerTextTone } from '../canvas-contrast.js';   /* 캔버스 배경은 «이 문 하나»로만 칠한다(검사 B1) · T6 섹션 안 글자 밝기 */
-import { neutralizeRedactForH2C, neutralizeTextGradForH2C, neutralizeObjectFitForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, withGuideOff, neutralizeBoxReflectForH2C, restRuntimeForArtifact } from './capture-safety.js';
+import { neutralizeRedactForH2C, neutralizeTextGradForH2C, neutralizeObjectFitForH2C, bakeFilterBlurForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, withGuideOff, neutralizeBoxReflectForH2C, restRuntimeForArtifact } from './capture-safety.js';
 import { prepareGoyaAssetsForClone } from './goya-asset-inline.js';   /* 썸네일 클론에서 goya-asset 을 data: 로 (T-149) */
 import { ejectShapeFrameIntruders } from '../shape-frame.js';
+import { foldEmptyReturnRow } from '../overlay-float.js';   /* 225행 — 옛 문서의 «떠 있는 블럭이 돌아갈 빈 행»을 열 때 접는다 */
 import { warnPendingVideoLossIf } from './pending-video-warn.js';   /* T-032: 미확정 영상 알림 단일 진실원 */
 // 탭 함수는 tab-system.js에서 window.* 노출 (saveTabState, renderTabBar, switchTab 등)
 
@@ -198,6 +199,8 @@ async function captureThumbnail() {
       }
       await _goya.applyAndSettle(clone);   /* ★apply 만 하면 느린 기계에서 옛 goya-asset 을 찍는다 — goya-asset-inline.js applyAndSettle 주석 (2026-10-02) */
     } catch (e) { console.warn('[thumb] goya-asset 클론 준비 실패:', e); }
+    /* 꾸밈 흐림 굽기는 goya 인라인 «뒤» — 앞이면 goya-asset:// 그림을 canvas 에 그려 오염(SecurityError) → 선명 원본(0.9.13 230b) */
+    await bakeFilterBlurForH2C(clone); // html2canvas는 CSS filter 미지원 → 꾸밈 흐림(blur)을 클론에서 미리 구워 끼운다(0.9.13 230 · 선명 원본이 찍히던 자리)
 
     const bgColor = firstSec.style.background || firstSec.style.backgroundColor || '#ffffff';
     /* ★반사(-webkit-box-reflect)를 ★클론에서 «그릴 수 있는 꼴»로 바꾼다 (C 버그 ② · 2026-10-08).
@@ -213,6 +216,7 @@ async function captureThumbnail() {
        (월계수 오른 잎 거울이 ★썸네일에서 사라지던 자리 · 현빈 2026-10-09). ★까닭·실측은 h2c-prep.js 머리말.
        ⛔클론이 ★document 에 ★붙은 «뒤»라야 한다 — detached 면 computed transform 이 ★빈 문자열이다. */
     try { liftSvgTransformsForH2C(clone); } catch (e) { console.warn('[thumb] svg transform 올리기 실패:', e); }
+    try { prepFxShadowsForH2C(clone); } catch (e) { console.warn('[thumb] 배열 그림자 손질 실패:', e); }   /* t13B-05 — Inner inset·도형 Drop 밖 */
     /* ★L1(2026-10-04) — 편집 보조(그리드 가이드·패딩 비주얼)는 «캡처 동안» 끈다 — PNG(exportSection)와 «같은 함수» withGuideOff(capture-safety.js).
        지금까지 썸네일에 안 샌 것은 html2canvas 가 반복 그라데이션을 못 그려서일 뿐이었다(tests/dom/l1-guide-align L1-X). */
     /* ⚠️바로 아래 html2canvas 호출의 글자 꼴(await · 첫 인자 clone)을 지킨다 — tests/dom/thumb-goya-asset H4 가 그 글자를 «찍는 자리» 닻으로 쓴다(goya 풀기가 그 앞인지 본다).
@@ -1054,6 +1058,9 @@ function applyProjectData(data) {
     canvasEl.innerHTML = sanitizeCanvasHtml(page.canvas || '');
     stripLoadedRuntimeState(canvasEl);
     rebindAll();
+    /* ★225행 — 옛 판이 남긴 «떠 있는 블럭이 돌아갈 자리»인 빈 행만 접는다(새 판 enterFloat 과 같은 꼴 · 아무도 안 가리키는 빈 행 = 손 0 · 멱등).
+       «프로젝트 열기»(applyProjectData = 파일·탭·가지·커밋 열기)에서만 — rebindAll 의 다른 손님(⌘Z 복원·협업 수신·페이지 전환·컴포넌트 넣기·Figma 가져오기)은 받은 DOM 그대로(리뷰 F4·3회차 ③). */
+    canvasEl.querySelectorAll('[data-overlay-block="true"][data-overlay-return-parent]').forEach(foldEmptyReturnRow);
     initLazySections();       // 멱등 — 최초 1회만 IntersectionObserver 생성
     refreshLazyObservation(); // innerHTML 교체 후 새 section-block 관찰 등록
     applyPageSettings();

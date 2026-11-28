@@ -812,7 +812,7 @@ test('M7b 살아남기(빈 길) — ⌘C⌘V · A/B 변형 · 섹션 템플릿 �
 test('M9c 모서리·라벨 굵기 — 패널에서 바꿀 수 있다(모서리 = 한 변의 % · 라벨 굵기는 마커 굵기와 따로)', async ({ page }) => {
   await three(page);
   /* U5: 원이면 「모서리」 행은 «없다»(절째 안 그린다) — 빈 Appearance 머리도 없어야 한다 */
-  const rowShown = () => page.evaluate(() => { const r = document.getElementById('stk-count-radius-row'); return r ? getComputedStyle(r).display : 'absent'; });
+  const rowShown = () => page.evaluate(() => { /* std128 W5: 모서리 = 표준 Appearance 칸(data-field=appearance-radius) */ const r = document.querySelector('#panel-right [data-sec="appearance"] [data-field="appearance-radius"]'); return r ? getComputedStyle(r).display : 'absent'; });
   expect(await rowShown(), '★전제: 원 모양일 때 「모서리」 행은 없다').toBe('absent');
   /* ★기대 바뀜(표준 Appearance A4 · C2) — Opacity 는 모든 블럭 몫이라 원에도 Appearance 절이 선다(빈 머리 아님 · Opacity 칸 하나) · 모서리 줄은 여전히 없다 */
   expect(await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="appearance"]'); return s ? [!!s.querySelector('#stk-opacity'), !!s.querySelector('[data-field="appearance-radius"], #stk-count-radius-row')] : null; }), '원: Appearance = Opacity 만(모서리 없음)').toEqual([true, false]);
@@ -830,7 +830,7 @@ test('M9c 모서리·라벨 굵기 — 패널에서 바꿀 수 있다(모서리 
     return out; });
   expect([wide.w, wide.h], '★전제: 가로로 넓은 마킹이 그려졌다').toEqual([120, 56]);
   expect([wide.tl, wide.br], '넓은 마킹: 모서리가 가로·세로 같은 반경 하나(짧은 변 56 × 30% = 17px) — 타원이 아니다').toEqual(['17px', '17px']);
-  expect(await page.evaluate(() => document.getElementById('stk-count-radius').value), '슬라이더도 같은 값').toBe('30');
+  expect(await page.evaluate(() => [document.getElementById('stk-count-radius-num').value, !!document.getElementById('stk-count-radius')]), '숫자 칸 = 30 · 슬라이더 없음(std128 W5 표준 Appearance)').toEqual(['30', false]);
 
   /* 라벨 굵기 — 마커 굵기(700)는 그대로 두고 라벨만 */
   await typeLabel(page, '포켓');

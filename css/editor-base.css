@@ -163,6 +163,8 @@
   --ui-space-0_5: 2px;  /* 반 칸(현빈 결정 ⑤ 261119) — 기존 값 그대로 토큰화만 */
   --ui-space-1_5: 6px;
   --ui-space-2_5: 10px;
+  --ui-icon-md:     var(--ui-space-4);  /* 툴바 아이콘 한 벌 크기(123 ③ 하단 플로팅 툴바) */
+  --ui-icon-stroke: 1.25;               /* 그 아이콘 선 굵기 — 화면 픽셀(non-scaling-stroke) · viewBox 가 달라도 같은 굵기 */
   --ui-sec-divider:          var(--ui-border-strong);  /* 절 사이 구분선 (--ui-border → --ui-border-strong) */
   --ui-sec-title-fs:         var(--ui-fs-base);        /* 절 제목 fs-10 → fs-base(10 → 11) */
   --ui-sec-title-color:      var(--ui-text);           /* 절 제목 = 한 규칙 · 빈 절도 흐리지 않음(패널 재설계 1차 · 현빈 261120 Q30) */

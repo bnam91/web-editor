@@ -84,3 +84,19 @@ test('O5 흐름 안 도형 = 새 도형 0 · «먼저 Ignore Auto Layout» 알�
   expect(b.toasts.some((t) => t.includes('Ignore Auto Layout')), `★알림 ${JSON.stringify(b.toasts)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+/* 미카사 19판 곁 — «새 도형 만들기» 단추가 .prop-btn(24px 아이콘 폭)이라 두 줄로 잘렸다(«형만»이 아랫줄) · 같은 꼴 단추들(prop-slide·prop-cert) = .prop-btn + width:100% */
+test('O6 «새 도형 만들기» 단추 = 한 줄(줄 높이 하나 · 글 안 넘침 · 줄 폭 그대로)', async ({ page }) => {
+  const errs = await scene(page);
+  await page.waitForSelector('#shape-offset-apply', { state: 'attached' });
+  await page.locator('#shape-offset-apply').scrollIntoViewIfNeeded();
+  const m = await page.evaluate(() => {
+    const b = document.getElementById('shape-offset-apply'), r = b.getBoundingClientRect(), row = b.parentElement.getBoundingClientRect();
+    const rg = document.createRange(); rg.selectNodeContents(b); const lines = new Set([...rg.getClientRects()].map((x) => Math.round(x.top))).size;
+    return { h: r.height, w: r.width, rowW: row.width, lines, over: b.scrollWidth > b.clientWidth + 1 };
+  });
+  expect(m.lines, `★글 한 줄 ${JSON.stringify(m)}`).toBe(1);
+  expect(m.h, `★높이 24 ${JSON.stringify(m)}`).toBeLessThanOrEqual(25);
+  expect(m.over, `★글 안 넘침 ${JSON.stringify(m)}`).toBe(false);
+  expect(m.w, `★줄 폭 그대로 ${JSON.stringify(m)}`).toBeGreaterThan(m.rowW - 2);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

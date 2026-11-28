@@ -40,7 +40,7 @@ const adopt = (page) => page.evaluate(async () => {
   return { saved: data.pages[0].canvas.includes('goya-asset://pB/h.png'), live: document.getElementById('fImg').getAttribute('src') };
 });
 const exportImgSrc = (page) => page.evaluate(async () => {
-  await window.exportHTMLFile();
+  await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile());
   const html = await window.__blobs[window.__blobs.length - 1].text();
   const m = html.match(/<img[^>]*id="fImg"[^>]*src="([^"]*)"/) || html.match(/<img[^>]*src="([^"]*)"[^>]*id="fImg"/);
   return m ? m[1] : null;

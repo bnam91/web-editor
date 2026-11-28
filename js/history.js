@@ -255,8 +255,14 @@ function _captureSelection() {
  *   ⇒ 돌아가는 칸 selection 이 «비었을 때만» 이것을 쓴다. 그 블록이 복원된 캔버스에 없으면(⌘Z 가 그 블록을 지웠다) 아래 contains 가 안 고른다.
  *   ⛔돌아가는 칸에 고름이 있으면 그것이 이긴다(0920b — 지운 블록 ⌘Z 는 «지운 그 블록»을 고른다). */
 let _leavingSelection = null;
+/* SLIDE-SCRATCH-DND-01 곁(지디 261126 «펼친 채 ⌘Z = 접힘») — 펼침(.sld-unfold)은 편집 상태라 표본에서 걷힌다(section-serialize) ⇒ 복원이 늘 접었다.
+   ⌘Z/⌘⇧Z 를 누른 순간 펼친 슬라이드 id 를 쥐고, 복원 뒤 그 블럭이 아직 프레임 칸 슬라이드면 다시 편다(고름 복원과 같은 자리 · 이력엔 안 남음). */
+let _leavingUnfold = null;
+const _unfoldedSlideId = () => (typeof document !== 'undefined' && document.querySelector?.('#canvas .slide-block.sld-unfold')?.id) || null;
 
 function _restoreSelection(snapSel) {
+  const unf = _leavingUnfold; _leavingUnfold = null;
+  try { const b = unf && document.getElementById(unf); if (b && b.closest('#canvas')) window.unfoldSlide?.(b, true); } catch (e) { console.warn('[history] 펼침 복원 실패:', e); }
   try {
     const fallback = _leavingSelection; _leavingSelection = null;
     const own = snapSel && Array.isArray(snapSel.blockIds) ? snapSel.blockIds : null;
@@ -285,6 +291,7 @@ let _lastUndoGate = null;    // ★159 자(읽기만) — 마지막 ⌘Z 의 판
 function pushHistory(action = '작업', sideEffects = null) {
   if (_historyPaused) return;
   window.settleFxReflect?.();   // 한 프레임 뒤에 쓰는 파생값을 칸에 찍기 전에 맞춘다(effects-reflect.js)
+  window.settleFxShadows?.();   // 같은 병 — 도형 그림자 filter 는 크기 따라 RO 가 한 프레임 뒤에 다시 쓴다(effects-shadow.js)
   /* ★130 싼 게이트(2026-10-26 · 지디 처방) — 아래 «무변화 차단»(_sameEdit · _videoPendingKey · settings)이 버릴 게 «확실»하면 직렬화 «앞»에서 돌아간다.
      까닭(실측 · 21943f57 · 수지 저장본): 끌기 «시작 표본»은 꼭대기와 같은 상태라 늘 버려지는데, 버리려고 프로젝트 통째 직렬화(첫 틱 2.3~2.5s).
      ★셋 다 잰다(하나라도 빠지면 거짓 통과 = 이력 사라짐): ㉠ 캔버스 세대(save-load.js 기존 감시자 한 칸 — 꼭대기를 찍은 뒤 직렬화를 바꿀 변이 0)
@@ -587,6 +594,7 @@ function undo() {
   const _liveIsTop = ensureHistoryCheckpoint('현재 상태') === 'same';   // ★159 — 아래 «캔버스 복원 건너뛰기»가 쓴다
   if (historyPos <= 0) return;
   _leavingSelection = _captureSelection();   // ★228 — 누른 순간의 고름(복원이 deselectAll 하기 전)
+  _leavingUnfold = _unfoldedSlideId();
   // ★0919 QA: 열린 색 피커는 «떨어져 나갈» 블럭 DOM 을 붙잡고 있다 — 복원 전에 닫는다.
   //   (안 닫으면 undo 뒤 탭 클릭이 떨어진 노드에 적용되고 기록만 하나 쌓여 redo 스택이 잘렸다)
   try { window.closeGoyaColorPicker?.(); } catch (_) {}
@@ -673,6 +681,7 @@ function _restampRestored() {
 function redo() {
   if (historyPos >= historyStack.length - 1) return;
   _leavingSelection = _captureSelection();   // ★228 — undo 와 대칭
+  _leavingUnfold = _unfoldedSlideId();
   try { window.closeGoyaColorPicker?.(); } catch (_) {}   // undo 와 같은 이유(0919 QA)
   const currentSnap = historyStack[historyPos];
   historyPos++;
@@ -746,6 +755,7 @@ function resetAllPageHistory() {
 function ensureHistoryCheckpoint(action = 'checkpoint') {
   if (_historyPaused) return;
   window.settleFxReflect?.();
+  window.settleFxShadows?.();
   const current = window.getSerializedCanvas?.();
   // ★T-031 3차(a1-a3 지적 — 치명): pushHistory/clearHistory와 «같은 동기 구간»에서
   //   sidecar를 같이 잡아야 한다. 이게 없으면 ensure가 선적재하는 항목엔 sidecar가

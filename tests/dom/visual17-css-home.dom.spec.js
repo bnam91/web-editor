@@ -18,6 +18,11 @@ const git = (...a) => execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8'
 /* 옛 판 = 옮기기(5133b7da8) «바로 앞» 고정 — 옮김이 dev 에 들어간 뒤 merge-base 는 옮긴 뒤라 옛 판이 규칙 0(UA 꼴)이 됐다(tpf7b 3맥 전수 빨강).
    그 뒤 세 파일 변경 = 790bf24b7(에셋 흐림 규칙 · 툴바 무관) · 0911f76ed(같은 값 토큰) 뿐 — 툴바 단추 계산 스타일엔 차이 0. */
 const BASE = process.env.VISUAL17_BASE || '5133b7da8^';
+/* ★123 ③(0dfbf3a2d 앞 5920ceaa2) — 아이콘 크기·굵기 규칙(.fp-btn > svg:not(.fp-chevron))은 «옮김»이 아니라 «새 뜻»이다: 옛 판은 이 파일이 404 라
+   그 규칙이 없어 width:auto 드롭다운 단추 폭(아이콘 14 → 토큰 16)이 갈렸다(srv 헤드리스 261127 빨강 1). 옛 판에도 «그 규칙만» 얹어 자리 비교의 뜻을 지킨다.
+   정본 = 지금 floating-toolbar.css 의 그 줄들(손으로 옮겨 적지 않음) · 이 svg 를 건드리는 다른 규칙 0(grep) ⇒ 얹는 순서 무관. */
+const ICON_SET_123 = require('fs').readFileSync(require('path').join(ROOT, 'css/floating-toolbar.css'), 'utf8')
+  .split('\n').filter((l) => l.startsWith('.fp-btn > svg:not(.fp-chevron)')).join('\n');   // ★기대 바뀜(123 ③ 툴바 아이콘 한 세트 · 탑 워커 261127)
 const MOVED = ['css/editor-toast.css', 'css/editor-layout.css', 'css/panels/_panel-tree.css'];
 const NEW = '/css/floating-toolbar.css';
 const pinned = () => {
@@ -106,6 +111,8 @@ test('V17 규칙 자리만 옮김 — 툴바 단추 계산된 스타일(가만�
   const ctxA = await browser.newContext(), ctxB = await browser.newContext();
   const now = await ctxA.newPage(), old = await ctxB.newPage();
   const eNow = await scene(now), eOld = await scene(old, pinned());
+  expect(ICON_SET_123.split('\n').length, '[전제] 123 ③ 아이콘 규칙 셋을 읽었다').toBe(3);   // ★기대 바뀜(123 ③ 툴바 아이콘 한 세트 · 탑 워커 261127)
+  await old.addStyleTag({ content: ICON_SET_123 });   // ★기대 바뀜(123 ③ 툴바 아이콘 한 세트 · 탑 워커 261127)
   expect(eNow, '지금 판 페이지 오류 0').toEqual([]);
   expect(eOld, '옛 판 페이지 오류 0').toEqual([]);
   const a = await readStable(now), b = await readStable(old);

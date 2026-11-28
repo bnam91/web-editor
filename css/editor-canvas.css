@@ -366,6 +366,10 @@ body.scratch-yield-drag .scratch-resize-sel { display: none; }
   pointer-events: none;
   z-index: 90;
 }
+/* 233(현빈QA 261126 · 지디 판정 (가)) — 떠 있는(IAL) 블럭을 고른 동안은 섹션 파랑 테두리를 안 그린다.
+   보라(떠 있음) 블럭이 섹션 가장자리에 닿으면 위 z 90 파랑 선이 그 위를 가로질러 «파랑·보라 섞임»으로 보였다.
+   FigCraft = 고른 것만 테두리(부모는 호버 때만) — 흐름 블럭 고를 때 섹션 테두리는 그대로(범위 = 떠 있을 때만). */
+.section-block.selected:has([data-overlay-block="true"].selected, [data-overlay-block="true"] .selected)::after { outline: none; }
 
 .section-label {
   font-size: var(--ui-fs-base); font-weight: var(--ui-fw-medium);

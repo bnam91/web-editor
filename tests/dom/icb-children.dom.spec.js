@@ -336,7 +336,7 @@ test('K8 HTML 내보내기 — 자식 글자가 원(.icb-circle) 안에 실린�
   await addViaPanel(page, id, 'body');
   await setKidText(page, id, 'EXPORT-KID-Q');
   await page.evaluate(() => window.deselectAll());
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), page.evaluate(() => window.exportHTMLFile())]);
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), page.evaluate(() => (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()))]);
   const fs = require('fs');
   const html = fs.readFileSync(await dl.path(), 'utf8');
   expect(html.split('EXPORT-KID-Q').length - 1, '글자 한 번').toBe(1);

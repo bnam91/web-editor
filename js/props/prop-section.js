@@ -1,12 +1,12 @@
 import { propPanel } from '../globals.js';
 import { exportFormatOptionsHTML, isAnimFormat } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { syncSectionCheckerTextTone } from '../canvas-contrast.js';   /* T6 — 섹션 안 글자 밝기 자동(판정은 그 파일 한 자리) */
-import { blockHeaderHTML, escHtml, sliderRowHTML, checkHTML, wireNumberScrub } from './_helpers.js';
+import { blockHeaderHTML, escHtml, checkHTML, wireNumberScrub, alignBtn } from './_helpers.js';
 import { renderPanel, sec as panelSec, panelRenderGen } from './_panel-frame.js';
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout 패딩(탑 워커 261125)
 import { forgetLabelAutoColor } from './label-auto-color.js';
 import { wireHexText, parseHex6, formatHex6, colorFieldHTML, wireColorField } from './color-picker.js';
-import { fillSectionHTML, setFillKindName, fillKindOfCss } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 섹션 배경 = 겹 줄(그라데이션 = 이름칸) · VAR·최근·이미지·무늬 = 그대로
+import { fillSectionHTML, setFillKindName, fillKindOfCss, fillHiddenOf, setFillHiddenKey, wireFillSection } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 섹션 배경 = 겹 줄(그라데이션 = 이름칸) · VAR·최근·이미지·무늬 = 그대로
 import { wireColorVarChips, parseColorVarName } from './color-var-chips.js';   /* 섹션 보강(현빈 261123 · d92ea91) — 배경색 VAR·최근 줄(텍스트 Fill 과 같은 벌) */
 import { pushHistory, PRESETS, _presetsReady, rgbToHex, getBlockBreadcrumb } from '../editor.js';
 import { alignFlowBlock } from './prop-multisel.js';
@@ -548,6 +548,8 @@ function _wireSecFold(toggleId, formId, openTitle, closeTitle) {
   });
 }
 
+/* ⑫ — 섹션 너비가 왜 잠겼나(페이지 폭 고정 · 섹션마다 못 바꿈) · 한 벌 */
+const SEC_W_WHY = '섹션 너비는 페이지 폭으로 고정이에요(섹션마다 못 바꿔요) — 내보낼 폭은 Export 에서 골라요';
 async function showSectionProperties(sec) {
   /* ★«기다리는 사이 선택이 옮겨갔나»를 먼저 기억한다 (2026-09-22 T-084).
      이 함수는 async 다 — 아래 await 한 줄이 패널 쓰기를 «다음 마이크로태스크»로 미룬다.
@@ -628,7 +630,7 @@ async function showSectionProperties(sec) {
     <div class="goya-cp-grad-hint">모서리마다 · 더블클릭으로 스톱 추가 · 드래그로 위치 이동 · 위 색 칸 = 고른 스톱</div>` : ''}
   `;
   /* ★t3-09 노트 배경 — 그림이 있으면 안 뜬다(메시와 같은 까닭: 그림이 주인이라 켜도 안 그려진다).
-     칸은 기존 부품만 쓴다: 켜기 = .prop-action-btn(메시 선례) · 종류 = .prop-select · 수 = sliderRowHTML · 선색 = colorFieldHTML. */
+     칸은 기존 부품만 쓴다: 켜기 = .prop-action-btn(메시 선례) · 종류 = .prop-select · 수 = layoutSlotNumberHTML(std128-w6 · 옛 sliderRowHTML) · 선색 = colorFieldHTML. */
   const noteVal = noteParse(sec.dataset.bgNote);
   const noteHTML = hasBgImg ? '' : `
     ${noteVal ? `
@@ -638,9 +640,9 @@ async function showSectionProperties(sec) {
         ${NOTE_KINDS.map((k) => `<option value="${k}" ${noteVal.kind === k ? 'selected' : ''}>${NOTE_LABEL[k]}</option>`).join('')}
       </select>
     </div>
-    ${sliderRowHTML(noteVal.kind === 'lines' ? '줄 간격' : '격자 크기', 'sec-note-gap-slider', 'sec-note-gap-number', { min: NOTE_RANGE.gap[0], max: NOTE_RANGE.gap[1], step: 1, value: noteVal.gap })}
-    ${sliderRowHTML(noteVal.kind === 'dots' ? '점 크기' : '선 두께', 'sec-note-width-slider', 'sec-note-width-number', { min: NOTE_RANGE.width[0], max: NOTE_RANGE.width[1], step: 1, value: noteVal.width })}
-    ${sliderRowHTML('투명도', 'sec-note-opacity-slider', 'sec-note-opacity-number', { min: 0, max: 100, step: 1, value: noteVal.opacity })}
+    ${layoutSlotNumberHTML({ id: 'sec-note-gap-number', label: noteVal.kind === 'lines' ? '줄 간격' : '격자 크기', value: noteVal.gap, min: NOTE_RANGE.gap[0], max: NOTE_RANGE.gap[1] })}   <!-- std128-w6 — 노트 슬라이더 셋 → 표준 슬롯 숫자(라벨 끌기 · MATRIX 검사 4) · 수 칸 id·범위·저장(dataset.bgNote) 그대로 -->
+    ${layoutSlotNumberHTML({ id: 'sec-note-width-number', label: noteVal.kind === 'dots' ? '점 크기' : '선 두께', value: noteVal.width, min: NOTE_RANGE.width[0], max: NOTE_RANGE.width[1] })}
+    ${layoutSlotNumberHTML({ id: 'sec-note-opacity-number', label: '투명도', value: noteVal.opacity, min: 0, max: 100 })}
     <div class="prop-color-row">
       <span class="prop-label">선 색</span>
       ${colorFieldHTML({ idPrefix: 'sec-note', hex: noteVal.color, alpha: 100 })}
@@ -666,13 +668,13 @@ async function showSectionProperties(sec) {
     <button class="prop-action-btn secondary" id="sec-bg-to-scratch" style="margin-top:4px;">스크래치로 보내기</button>
     <button class="prop-action-btn danger" id="sec-bg-img-remove" style="margin-top:4px;">이미지 제거</button>
   ` : `
-    <button class="prop-action-btn secondary" id="sec-bg-img-btn">이미지 선택</button>
-    <input type="file" id="sec-bg-img-input" accept="image/*" style="display:none">
-    <!-- ★체크 배경(현빈 2026-09-28 「이미지 없이 체크배경으로」 · ⛔새 무늬 0 — .asset-block 72px 정본) · PRS-04(현빈 GO 261122) — «끄기·어둡게» 대신 [라이트 | 다크] 세그먼트 둘:
-         누르면 그 톤으로 켬 · 켜진 쪽을 다시 누르면 끔. 저장 키 그대로(dataset.bgImgEmpty · checkerTone) · 내보내기엔 무늬 안 나감 -->
-    <div class="prop-row" title="이미지를 넣기 «전»에 자리만 잡아 둔다 — 라이트/다크 체크(이 섹션 배경만). 켜진 쪽을 다시 누르면 끈다. 내보내기엔 무늬가 안 나간다">
-      <span class="prop-label">체크 배경</span>
-      <div class="prop-type-group" role="group" aria-label="체크 배경" style="flex:1 1 0;min-width:0;margin-bottom:0">
+    <!-- ★16:42 ⑩(현빈 QA · 261126) — 「이미지 선택 · 체크 배경 라이트/다크」 = Background Image 라벨 아래 «한 줄»(옛 두 줄 · 옛 «체크 배경» 라벨 걷음 · 뜻은 무리 aria-label·title 에) · id·배선·저장 키 그대로 -->
+    <div class="prop-row" id="sec-bg-img-row">
+      <button class="prop-action-btn secondary" id="sec-bg-img-btn" style="flex:1 1 0;min-width:0;margin-top:0">이미지 선택</button>
+      <input type="file" id="sec-bg-img-input" accept="image/*" style="display:none">
+      <!-- ★체크 배경(현빈 2026-09-28 「이미지 없이 체크배경으로」 · ⛔새 무늬 0 — .asset-block 72px 정본) · PRS-04(현빈 GO 261122) — [라이트 | 다크] 세그먼트 둘:
+           누르면 그 톤으로 켬 · 켜진 쪽을 다시 누르면 끔. 저장 키 그대로(dataset.bgImgEmpty · checkerTone) · 내보내기엔 무늬 안 나감 -->
+      <div class="prop-type-group" role="group" aria-label="체크 배경" title="체크 배경 — 이미지를 넣기 «전»에 자리만 잡아 둔다(이 섹션 배경만). 켜진 쪽을 다시 누르면 끈다. 내보내기엔 무늬가 안 나간다" style="flex:1 1 0;min-width:0;margin-bottom:0">
         <button type="button" class="prop-type-btn${_bgEmpty && _bgTone === 'light' ? ' active' : ''}" id="sec-bg-chk-light" aria-pressed="${_bgEmpty && _bgTone === 'light'}">라이트</button>
         <button type="button" class="prop-type-btn${_bgEmpty && _bgTone === 'dark' ? ' active' : ''}" id="sec-bg-chk-dark" aria-pressed="${_bgEmpty && _bgTone === 'dark'}">다크</button>
       </div>
@@ -754,30 +756,15 @@ async function showSectionProperties(sec) {
 `),
       panelSec('layout', `
       <span class="prop-field-label">Alignment</span>
-      <div class="prop-align-group">
-        <button class="prop-align-btn" id="sec-align-left">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/>
-            <line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn" id="sec-align-center">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="3" y1="6" x2="11" y2="6"/>
-            <line x1="2" y1="9" x2="12" y2="9"/><line x1="4" y1="12" x2="10" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn" id="sec-align-right">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/>
-            <line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/>
-          </svg>
-        </button>
+      <div class="prop-align-group">   <!-- 공용 alignBtn 부품 · _helpers.js:344 · std128-w6) — 그림·id 그대로 -->
+        ${alignBtn('text', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'sec-align-left' } })}
+        ${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', attrs: { id: 'sec-align-center' } })}
+        ${alignBtn('text', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'sec-align-right' } })}
       </div>
 `),
       panelSec('padding', `
       ${layoutPadSlotHTML({ xId: 'sec-padx-number', x: secPadX, max: 100 })}   <!-- 표준 Layout 패딩 슬롯(좌우만 · 슬라이더 걷음 · id·범위·저장 무변) -->
-      ${layoutSlotNumberHTML({ id: 'sec-padb-number', label: '아래 패딩', value: secPadB, max: 200, step: 4 })}   <!-- 아래만 = 면별 패딩은 부품 보류라 슬롯 숫자 -->
+      ${layoutSlotNumberHTML({ id: 'sec-padb-number', label: 'Bottom', value: secPadB, max: 200, step: 4 })}   <!-- 아래만 = 면별 패딩은 부품 보류라 슬롯 숫자 · 라벨 Bottom(std128-w6 · FigCraft paints.rs:445 tr("Bottom") 낱말 · 검사 2) -->
       <!-- 섹션 보강(현빈 261123 · v117a) — Clip content 줄은 Layout 묶음 «맨 아래»(Padding 뒤)로 자리만 옮김 · 기본값·극성은 그대로(기본 끔은 태양 ty/0913b-clip-default 몫) -->
       <div class="prop-row" title="켜면 섹션 경계 밖으로 나간 부분을 캔버스·미리보기에서 자릅니다. 끄면 캔버스·미리보기에서 밖까지 보입니다(작업 보조). 내보내기 PNG는 항상 섹션 크기로 잘림.">
         <!-- 현빈 261123 D-3(Figma «Clip content») — Layout 절 맨 아래 · 체크 = 자름(새 섹션 기본 = 켬) · 저장 키는 옛 data-overflow-visible 그대로(켬 = !그 값 · 옛 프로젝트 열림 보존)
@@ -787,10 +774,11 @@ async function showSectionProperties(sec) {
       </div>
 `),
       panelSec('fill', `
-      ${fillSectionHTML({ prefix: 'sec-fill', kind: fillKindOfCss(bgGradCss), removeWhy: '섹션 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'sec-bg', hex: hexBg, alpha: secBgAlpha, gradientCss: bgGradCss }) })}
-      <div class="cv-chips" id="sec-bg-chips" hidden></div>
+      <!-- ★16:42 ⑪(현빈 QA · 261126) — 배경 그림을 색 칠 «위로»: 칠 목록 = 위가 위 층(FigCraft paints · Figma 칠 목록 꼴) · 그리기도 그림이 색 위(_applySectionBg) -->
       <span class="prop-field-label">Background Image</span>
       ${bgImgHTML}
+      ${fillSectionHTML({ prefix: 'sec-fill', hiddenWhy: '', hidden: fillHiddenOf(sec), kind: fillKindOfCss(bgGradCss), removeWhy: '섹션 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'sec-bg', hex: hexBg, alpha: secBgAlpha, gradientCss: bgGradCss }) })}
+      <div class="cv-chips" id="sec-bg-chips" hidden></div>
       <!-- ★무늬·효과 묶음 — 현빈 261116 «노트무늬를 파티클 켜기랑 같이 묶고 소제목을 바꿔(임시)». 소제목은 여기 한 자리
            (secParticlesHTML 은 라벨을 안 낸다). 둘 다 비면(그림 있음 + 파티클 미탑재) 라벨도 안 낸다. -->
       <!-- ★파티클 — 섹션 «배경»이라 이 절에 산다(지디 2026-10-07 Q1 판정 ⒞ · js/effects-particles.js:8~15).
@@ -908,6 +896,9 @@ async function showSectionProperties(sec) {
      ★이것은 ★새 규약이 ★아니다 — ★그라데이션도 ★「단색을 주면 걷는다」가 ★이미 규약이다
        (tests/dom/section-bg-gradient ★G10 · `block-factory.js setSectionBg` 머리말). */
   const _setSecBg = (v) => { delete sec.dataset.bgMesh; delete sec.dataset.bgMeshGeo; sec.dataset.bg = v; _applySectionBg(sec); _syncSecGradLine(sec); };
+  /* ★16:42 ⑭⑮(현빈 QA · 261126) — 공용 피커 «이미지» 탭을 섹션 배경에서 켠다(옛: cpModes 에 image 없음 → «이미지 채우기를 지원하지 않아요»로 막힘).
+     받는 길 = 아래 goya-cp:image → «이미지 선택» 단추와 «같은» 저장 키(dataset.bgImg · bgSize · bgImgEmpty) · ⛔wireColorField 보다 먼저(없을 때만 자기 값을 심는다) */
+  { const ci = document.getElementById('sec-bg-color'); if (ci) ci.dataset.cpModes = 'solid,gradient,image'; }
   wireColorField('sec-bg', {
     initialAlpha: secBgAlpha,
     gradientValue: bgGradCss,   // 재선택 뒤에도 그라데이션 탭·정지점으로 열린다(T-059 2라운드 규약)
@@ -920,7 +911,32 @@ async function showSectionProperties(sec) {
     },
     onCommit: () => pushHistory(),
   });
+  /* ⑭⑮ — src 있음(올림) = 그림 넣기(«이미지 선택»과 한 몸) · src 없음(탭만 누름) = 그림이 없을 때만 체크 배경(라이트) 자리표시 — 이미 그림/체크면 아무것도 안 함(바이트 무변) */
+  document.getElementById('sec-bg-color')?.addEventListener('goya-cp:image', (e) => {
+    const d = e.detail || {};
+    if (!d.src) {
+      if (sec.dataset.bgImg || sec.dataset.bgImgEmpty === '1') return;
+      sec.dataset.bgImgEmpty = '1'; delete sec.dataset.checkerTone;
+      _applySectionBg(sec); syncSectionCheckerTextTone(sec); pushHistory(); window.scheduleAutoSave?.();
+      /* 254(미카사 15판) — ⛔여기서 패널을 다시 그리지 마라: 피커가 잡은 대상 칸(#sec-bg-color)이 떨어져 바로 이은 업로드가
+         grdAssetSrcFor(떨어진 칸) = null 로 버려졌다(그림 0). 패널은 그대로 두고 체커 단추만 제자리에서 켠다(라이트 · 톤 걷음). */
+      for (const [id, on] of [['sec-bg-chk-light', true], ['sec-bg-chk-dark', false]]) {
+        const b = document.getElementById(id); if (!b) continue;
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+      }
+      return;
+    }
+    window.pushHistory?.('섹션 배경 이미지');
+    sec.dataset.bgImg = d.src;
+    sec.dataset.bgSize = (d.fit === 'contain' || d.fit === 'auto') ? d.fit : 'cover';
+    delete sec.dataset.bgImgEmpty;
+    _applySectionBg(sec);
+    window.pushHistory?.('섹션 배경 이미지 적용');   // 끝 표본 — «이미지 선택» 길과 같은 까닭(위 [R1-업로드])
+    window.scheduleAutoSave?.();
+    showSectionProperties(sec);
+  });
   { const h = document.getElementById('sec-bg-hex'), k = fillKindOfCss(bgGradCss); if (k !== 'solid') { setFillKindName(h, 'solid'); setFillKindName(h, k); } }   // 시드가 HEX 칸을 첫 정지점으로 덮어 이름칸이 사라진다 → 이름 다시(data-fill-hex = 첫 정지점)
+  wireFillSection({ prefix: 'sec-fill', adapter: { hide: (on) => { setFillHiddenKey(sec, on); window.scheduleAutoSave?.(); }, commit: () => pushHistory() } });   // 217 — 눈만(− 막힘) · 그리기 = css 규칙 한 벌(색·그림 키 그대로)
   wireColorVarChips({
     container: document.getElementById('sec-bg-chips'),
     getActiveName: () => parseColorVarName(sec.dataset.bg || ''),
@@ -1111,14 +1127,10 @@ async function showSectionProperties(sec) {
     pushHistory();
     showSectionProperties(sec);
   });
+  /* std128-w6 — 슬라이더 걷음 · 표준 슬롯 배선(input = 그림 · change = 잘라 그림 + pushHistory 한 번 · 라벨 끌기) */
   ['gap', 'width', 'opacity'].forEach((key) => {
-    const sl = document.getElementById(`sec-note-${key}-slider`);
-    const nu = document.getElementById(`sec-note-${key}-number`);
-    if (!sl || !nu) return;
-    const sync = () => { const v = noteParse(sec.dataset.bgNote)?.[key]; if (v != null) { sl.value = v; nu.value = v; } };   // 자른 값을 칸에 되돌려 보인다
-    sl.addEventListener('input', () => { _noteWrite({ [key]: parseInt(sl.value, 10) }); sync(); });
-    sl.addEventListener('change', () => pushHistory());
-    nu.addEventListener('change', () => { _noteWrite({ [key]: parseInt(nu.value, 10) }); sync(); pushHistory(); });
+    const [min, max] = NOTE_RANGE[key];
+    wireLayoutSection({ w: { numberId: `sec-note-${key}-number`, min, max, apply: (v) => _noteWrite({ [key]: v }) }, commit: () => pushHistory() });
   });
   wireColorField('sec-note', {
     onApply: (c) => {
@@ -1133,6 +1145,9 @@ async function showSectionProperties(sec) {
   /* ★1013t2E1 — 고르면(패널이 서면) 배경 그라데이션의 캔버스 바를 띄운다(배너02 showBanner02Properties 끝 두 줄과 같은 자리 · 같은 일) */
   _syncSecGradLine(sec);
 
+  /* ★16:42 ⑫(현빈 QA · 261126) — 섹션 너비 = 읽기 전용 꼴: 회색(css/editor-props.css aria-readonly 칸) · 누르면 까닭(토스트) · 머물면 같은 글(title). 칸은 _layout-section 부품 그대로(readonly) */
+  { const wIn = document.getElementById('sec-width-value'), box = wIn?.closest('.prop-icon-input');
+    if (box) { box.title = SEC_W_WHY; box.addEventListener('click', () => window.showToast?.(SEC_W_WHY)); } }
   // 배경 이미지 이벤트
   const bgImgBtn    = document.getElementById('sec-bg-img-btn');
   const bgImgInput  = document.getElementById('sec-bg-img-input');

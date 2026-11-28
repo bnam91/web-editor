@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* shape-shadow-wrapper-clip.dom.spec.js — t13B-01 프레임 안 원형 도형 그림자가 잘림
  *   실행: npx playwright test tests/dom/shape-shadow-wrapper-clip.dom.spec.js
  *   원인(코드): 도형은 «래퍼 frame-block > shape-block» 이고 frame-block 기본 = overflow hidden.
@@ -40,7 +41,7 @@ const shadowOn = (page, id) => page.evaluate((id) => {
 test('W1 [대조] 그림자 없는 도형 래퍼 = 옛대로 자른다', async ({ page }) => {
   const errs = await scene(page);
   expect(await page.evaluate(() => !!document.querySelector('#wAF > .shape-block.selected')), '[전제] 선택 없음').toBe(false);
-  expect(await ov(page, 'wAF')).toBe('hidden');
+  expect(await ov(page, 'wAF')).toBe('clip');
   expect(errs).toEqual([]);
 });
 
@@ -57,9 +58,9 @@ test('W3 바깥 사용자 프레임 — 자르기 기본/켬은 그대로 자르
   const errs = await scene(page);
   await shadowOn(page, 'wB');
   await expect.poll(() => ov(page, 'wBF')).toBe('visible');
-  expect(await ov(page, 'wU'), '★래퍼를 풀면서 바깥 사용자 프레임(기본 자름)까지 풀렸다').toBe('hidden');
+  expect(await ov(page, 'wU'), '★래퍼를 풀면서 바깥 사용자 프레임(기본 자름)까지 풀렸다').toBe('clip');
   await page.evaluate(() => { document.getElementById('wU').dataset.clipContent = 'true'; });
-  await expect.poll(() => ov(page, 'wU')).toBe('hidden');
+  await expect.poll(() => ov(page, 'wU')).toBe('clip');
   await page.evaluate(() => { document.getElementById('wU').dataset.clipContent = 'false'; });
   await expect.poll(() => ov(page, 'wU')).toBe('visible');
   expect(errs).toEqual([]);

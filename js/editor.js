@@ -2263,6 +2263,7 @@ function _copyGridImgLineAsAsset() {
 let _keyCopyAt = 0, _keyPasteAt = 0, _keyCutAt = 0;
 function _appCopy() {
   if (window.grdCopyRange?.()) return;   // ★t3-04 U2b — 칸 범위가 있을 때만 참(prop-grid.js)
+  if (window.cmpCopyRange?.()) return;   // 0.9.14 비교 M2 — 고른 비교 칸이 있을 때만 참(comparison-block.js · TSV)
   if (_copyGridImgLineAsAsset()) return;   // ★t13A-01 — 그림 줄 하나 = 에셋 클립 + 줄 클립
   if (window.grdCopySelectedLines?.()) return;
   copySelected();
@@ -2540,6 +2541,7 @@ function pasteClipboard() {
       // 지워서 exitOverlay의 기존 폴백(섹션 맨 앞)을 타게 한다. (t13D-06 — 프레임에 붙였으면 그 프레임 맨 앞)
       delete el.dataset.overlayReturnParent;
       delete el.dataset.overlayReturnAfter;
+      delete el.dataset.overlayReturnRow; delete el.dataset.overlayReturnSeq;   // 225행 — 원본의 행 껍데기도 물려받지 않는다
       if (box !== sec && box.id) { el.dataset.overlayReturnParent = box.id; el.dataset.overlayReturnAfter = ''; }
       deselectAll();
       // 선택 대상 = 안쪽 콘텐츠 블록(텍스트/도형) 또는 자기 자신(에셋). 이름 목록이 아니라
@@ -2578,6 +2580,8 @@ function pasteClipboard() {
 // Option 키 독립 추적 (Korean IME가 altKey를 먹어버리는 문제 대응)
 window._optionKeyHeld = false;
 document.addEventListener('keydown', e => { if (e.code === 'AltLeft' || e.code === 'AltRight') window._optionKeyHeld = true; }, true);
+/* 76행 t13B-03 리뷰3 ④ — 자르는 프레임은 스크롤되지 않는다(FigCraft: 편집 문서엔 스크롤 오프셋 없음 · crates/doc/src/node.rs:492-494 · 스크롤은 present 전용 crates/doc/src/proto.rs:828-834). CSS 는 overflow:clip(css/editor-blocks.css) · 옛 저장본·인라인 overflow:hidden 프레임은 여기서 되돌린다 */
+document.addEventListener('scroll', (e) => { const t = e.target; if (t?.classList?.contains('frame-block') && (t.scrollLeft || t.scrollTop)) { t.scrollLeft = 0; t.scrollTop = 0; } }, true);
 document.addEventListener('keyup',   e => { if (e.code === 'AltLeft' || e.code === 'AltRight') window._optionKeyHeld = false; }, true);
 // ★ stuck 방지: Option을 누른 채 창 포커스/가시성을 잃으면(앱 전환·Spotlight·Alt-tab) keyup을 못 받아
 //   _optionKeyHeld가 영구 true로 남고 → ⌘G가 ⌘⌥G(프레임 묶기)로 오라우팅돼 스크래치/블록 그룹이 안 된다.
@@ -2747,7 +2751,10 @@ function _selectFlowSibling(sel, dir) {
   const units = [...inner.children].filter(isFlow);
   if (!units.length) return false;
   const i = unit ? units.indexOf(unit) : -1;
-  const next = units[((i < 0 ? (dir > 0 ? -1 : 0) : i) + dir + units.length) % units.length];
+  return _selectLayerUnit(units[((i < 0 ? (dir > 0 ? -1 : 0) : i) + dir + units.length) % units.length]);
+}
+/* 레이어 «한 단위»를 고른다(⇧↑↓ 형제 · Enter 자식 · ⇧Enter 부모가 같이 쓴다) — 고르면 true. */
+function _selectLayerUnit(next) {
   /* ★HBQA 198(현빈 9510 QA 4-b · 0.9.13) — 이웃이 «프레임»이면 selectBlock 이 못 고른다(getBlockById 가 프레임을 블럭으로 안 봄 → 무동작).
      ⇒ 프레임은 레이어 패널 프레임 줄 누름(js/panels/layer-panel-items.js makeLayerFrameItem)과 같은 길로 고른다: 도형 래퍼 = 안 도형(selectShapeBlock) · 그 밖 = 프레임 고르기. */
   if (next.matches('.frame-block:not([data-text-frame])')) {
@@ -2774,6 +2781,44 @@ function _selectFlowSibling(sel, dir) {
   window.showHandlesFor?.(leaf);
   leaf.scrollIntoView?.({ block: 'nearest' });
   return true;
+}
+/* t13B-03 R2(현빈 261125 «Enter = 피그마식 한 겹씩 · 그룹·프레임 둘 다») — FigCraft keymap.rs:288-290(Esc = 해제 · Enter = 자식 · ⇧Enter·\ = 부모) ·
+   cmd/edit/select.rs:66-97(자식 = 고른 것의 «직계» 전부 · 부모 = 고른 것들의 부모 · 페이지는 안 고른다 ⇒ 여기선 캔버스가 페이지, 섹션은 고른다).
+   단위 = 레이어 패널 한 줄(글자 래퍼 = 글자 · 도형 래퍼 = 도형). 프레임 안 단위는 클릭 길처럼 조상 자유 프레임에 .selected(맥락)를 단다. */
+function _unitOfSel(el) {
+  return el.closest('.frame-block[data-text-frame]') || shapeFrameOf(el) || el;
+}
+function _pickLayerUnits(units) {
+  const leafOf = (u) => u.matches('.frame-block[data-text-frame]') ? (u.querySelector(':scope > .text-block') || u)
+    : isShapeFrame(u) ? (u.querySelector(':scope > .shape-block') || u) : u;
+  units.forEach((u, i) => {
+    const isFrame = u.matches('.frame-block:not([data-text-frame])') && !isShapeFrame(u);
+    if (i === 0) { if (!_selectLayerUnit(u)) return; }
+    else window.toggleBlockSelect?.(leafOf(u), u.closest('.section-block'));
+    if (u.parentElement?.closest('.frame-block')) {
+      const af = window._activeFrame;
+      _restoreFreeLayoutFrameSelected(u.parentElement);
+      if (isFrame && i === 0) window._activeFrame = af;
+    }
+  });
+  return true;
+}
+function _selectChildLayers() {
+  if (canvasEl.querySelector(SECTION_BLOCK_TYPE_SEL_SELECTED)) return false;   // 블럭(글자 등)을 골랐다 — 글자 Enter = 편집(옛 길)
+  const picked = _leafSelFrames();
+  if (!picked.length || picked.some((f) => window._innermostEntryFrame?.(f, true) !== f)) return false;   // 진짜 프레임·그룹만(도형·글자 래퍼·배너 외곽 아님)
+  /* 여럿 골랐으면 직계 자식의 합(FigCraft select.rs:66-79 — 고른 것마다 children 을 잇는다 · 리뷰3 B 연타가 겹마다 내려가게) */
+  const units = picked.flatMap((f) => [...f.children].filter((c) => c.id && c.matches('.frame-block, ' + SECTION_BLOCK_TYPE_SEL)));   // shortcut: 프레임 안 .row 는 안 센다 — 자유·스택 프레임 자식은 직속이다
+  return units.length ? _pickLayerUnits(units) : false;
+}
+function _selectParentLayer() {
+  const leaves = [...canvasEl.querySelectorAll(SECTION_BLOCK_TYPE_SEL_SELECTED)];
+  const picked = leaves.length ? leaves : _leafSelFrames();
+  if (!picked.length) return false;
+  const pars = [...new Set(picked.map((el) => _unitOfSel(el).parentElement?.closest('.frame-block:not([data-text-frame]), .section-block')).filter(Boolean))];
+  if (!pars.length) return false;
+  if (pars[0].classList.contains('section-block')) { window.selectSection?.(pars[0]); return true; }   // 섹션 = 맨 위 프레임 꼴(페이지 아님)
+  return _pickLayerUnits(pars.filter((p) => !p.classList.contains('section-block')));
 }
 /** 단일·다중선택 모두 커버. 중첩 프레임에서 «조상과 자식이 둘 다» 잡힐 때는 조상을 버린다(이중 이동 방지). */
 function _freeNudgeTargets() {
@@ -2892,9 +2937,12 @@ document.addEventListener('keydown', e => {
     } else if (document.querySelector('.table-block .tb-table td.cell-selected')) {
       /* #5-b 테이블 바디셀 병합 (table-cell-select.js) */
       window.mergeSelectedCells?.();
-    } else if (window.grdMergeAction?.(document.querySelector('#canvas .grid-block.selected'))) {
-      /* ★t2-04 그리드 셀 병합/해제 — 범위 2칸+ = 병합 · 합친 칸 = 해제(메뉴와 같은 문). 섹션보다 앞(좁은 대상이 먼저). */
-      window.grdMergeToggle?.(document.querySelector('#canvas .grid-block.selected'));
+    } else if (document.querySelector('#canvas .grid-block.selected') && !document.querySelector('#canvas .section-block.multi-selected')) {
+      /* ★t2-04 그리드 셀 병합/해제 — 범위 2칸+ = 병합 · 합친 칸 = 해제(메뉴와 같은 문). 섹션보다 앞(좁은 대상이 먼저).
+         ★278행 — 그리드 맥락이면 할 게 없어도 여기서 끝낸다(섹션 합치기로 새지 않게 · 조용한 무동작 대신 이유). */
+      const g = document.querySelector('#canvas .grid-block.selected');
+      if (window.grdMergeAction?.(g)) window.grdMergeToggle?.(g);
+      else window.showToast?.('합칠 칸 범위가 없어요 — 칸을 끌어 두 칸 이상 골라 주세요');
     } else if (_sectionOnlySelection()) {
       /* 섹션 합치기 (section-merge.js) — 「바로 위 섹션과 하나로」 */
       window.mergeSelectedSectionUp?.();
@@ -3213,6 +3261,7 @@ document.addEventListener('keydown', e => {
               fr.style.backgroundColor = hex;
               fr.dataset.bg = hex;
               window.syncFrameBgVars?.(fr);
+              window.__gdTextTone?.syncFrameTextTone?.(fr);   // FRAME-TEXT-AUTO-TONE ⓐ 스포이트
               changed++;
             });
             if (changed) { window.pushHistory?.('프레임 배경 추출'); window.scheduleAutoSave?.(); }
@@ -3413,15 +3462,30 @@ document.addEventListener('keydown', e => {
             m.dataset.offsetY = String(ny);
           });
           const _m0 = _movers[0];
-          const _xNum = document.getElementById('txt-x-number') || document.getElementById('lg-x-number');
-          const _yNum = document.getElementById('txt-y-number') || document.getElementById('lg-y-number');
-          if (_xNum) _xNum.value = Math.round(parseFloat(_m0.style.left) || 0);
-          if (_yNum) _yNum.value = Math.round(parseFloat(_m0.style.top)  || 0);
+          /* 192 ⑤(미카사 9판) — 떠 있는 것은 패널 X/Y 를 공용 한 길로(도형·에셋·아이콘·벡터·프레임·표… · 옛 판은 txt-/lg- 칸만 고쳐 다시 골라야 바뀜) */
+          if (window.OverlayFloat?.isFloat?.(_m0)) window.OverlayFloat.syncPanelXY(_m0);
+          else {
+            const _xNum = document.getElementById('txt-x-number') || document.getElementById('lg-x-number');
+            const _yNum = document.getElementById('txt-y-number') || document.getElementById('lg-y-number');
+            if (_xNum) _xNum.value = Math.round(parseFloat(_m0.style.left) || 0);
+            if (_yNum) _yNum.value = Math.round(parseFloat(_m0.style.top)  || 0);
+          }
           window.scheduleAutoSave?.();
         }
         if (!_gapFall) return;
       }
     }
+  }
+
+  /* t13B-03 R2 — Enter = 직계 자식 · ⇧Enter·\ = 부모(위 _selectChildLayers 머리말). 못 고르면(글자 하나 등) 아래 옛 Enter(글자 편집)로 흘린다. */
+  if ((e.code === 'Enter' || e.code === 'NumpadEnter' || (e.code === 'Backslash' && !e.shiftKey)) && !e.metaKey && !e.ctrlKey && !e.altKey && !e.isComposing) {
+    const _t = e.target;
+    const _typing = _t && (_t.tagName === 'INPUT' || _t.tagName === 'TEXTAREA' || _t.tagName === 'SELECT' || _t.isContentEditable);   // 글 편집 중 = 초점이 contentEditable(핸들러 첫 문장도 막는다)
+    /* ★리뷰 261126(지디 76) ⑤ — 단추·레이어 줄(role=button) 초점의 Enter 는 그 단추 몫이다(레이어 줄 Enter = 그 줄 클릭 → 여기서 한 겹 더 내려가 두 겹이 됐다) · 이미 먹힌 키도 안 본다 */
+    /* ★리뷰2(지디 76) ① — 레이어 줄(.layer-item·.layer-row-header · role=button)은 빼고 본다: 그 줄은 이미 골라진 블럭이면 Enter 를 안 먹고(layer-panel-items _rowKey) 여기로 넘긴다 */
+    const _b = _t?.closest?.('button, a[href], [role="button"], [role="menuitem"], [role="option"]');
+    const _btn = e.defaultPrevented || (!!_b && !_b.matches('.layer-item, .layer-row-header'));
+    if (!_typing && !_btn && ((e.code === 'Backslash' || e.shiftKey) ? _selectParentLayer() : _selectChildLayers())) { e.preventDefault(); return; }
   }
 
   // 블록 추가 단축키: addGap/addText/addAsset (사용자 설정 가능, 기본 G/T/A — IME 안전: e.code 사용)
@@ -5596,7 +5660,10 @@ window.applyZoom = applyZoom;
 window.getPanOffset = () => ({ x: panOffsetX, y: panOffsetY });
 window.setPanOffset = (x, y) => { panOffsetX = x; panOffsetY = y; _applyScalerTransform(); scheduleNotchUpdate(); };
 window.toggleAllSections = toggleAllSections;
-window.switchToTab = switchToTab;
+{ const early = window.switchToTab?.pending;   // 240 — index.html 의 부트 전 자리표시가 기억한 누름
+  window.switchToTab = switchToTab;
+  // 모듈이 다 돈 뒤(inspector.js 가 뒤에 실릴 수 있다 — prop-section 이 editor.js 를 먼저 끌어온다)
+  if (early) document.addEventListener('DOMContentLoaded', () => switchToTab(early), { once: true }); }
 window.initFileTabToggle = initFileTabToggle;
 window.rgbToHex = rgbToHex;
 window.bindSectionDelete  = bindSectionDelete;

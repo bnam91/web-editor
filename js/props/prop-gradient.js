@@ -12,7 +12,7 @@
 
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
-import { renderPanel, sec, hintHTML } from './_panel-frame.js';
+import { renderPanel, sec } from './_panel-frame.js';
 import { wireHexText, parseHex6, formatHex6, noticeAlphaText, colorFieldHTML, wireColorField } from './color-picker.js';
 import { fillSectionHTML, setFillKindName } from './_fill-section.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(Opacity 만)
@@ -73,8 +73,8 @@ export function showGradientProperties(block) {
       <div class="prop-row">
         <span class="prop-label">타입</span>
         <select class="prop-select" id="grad-style" style="flex:1">
-          <option value="linear" ${style==='linear'?'selected':''}>Linear (선형)</option>
-          <option value="radial" ${style==='radial'?'selected':''}>Radial (비네트)</option>
+          <option value="linear" ${style==='linear'?'selected':''}>Linear</option>
+          <option value="radial" ${style==='radial'?'selected':''}>Radial</option>   <!-- std128 W1(MATRIX ③ Gradient 76-77 괄호 낱말 걷음 · 뜻 = 값 이름 · 비네트 = 방향 줄이 숨는 것으로 보인다) -->
         </select>
       </div>
       <div class="prop-row" id="grad-dir-row" style="${style==='radial'?'display:none':''}">
@@ -87,10 +87,10 @@ export function showGradientProperties(block) {
         colorHtml: colorFieldHTML({ idPrefix: 'grad-fill', hex: _stops0[0]?.color || startColor, alpha: 100, gradientCss: _gradCss(style, direction, _stops0) })
           .replace('class="prop-color-alpha-input"', 'class="prop-color-alpha-input" readonly title="정지점마다 투명도 — 아래 목록"'),
         slotsBelow: `<div class="ui-fill-slot" data-slot="below" data-slot-kind="gradient-stops">
-      <div class="grad-stops-bar" id="grad-stops-bar"></div>
-      ${hintHTML('바를 클릭해 중간색 추가 · 핸들 드래그로 위치 · ×로 삭제(최소 2개)')}
+      <div class="grad-stops-bar" id="grad-stops-bar" title="바를 클릭해 중간색 추가 · 핸들 드래그로 위치 · ×로 삭제(최소 2개)"></div>   ${/* std128 W1 Gradient fill(MATRIX ③ :89) — hint 문장 = 바 title */ ''}
       <div id="grad-stops-list"></div>
       <button type="button" id="grad-add-stop" class="prop-btn" style="margin-top:6px;width:100%;font-size:12px;">+ 중간색 추가</button></div>` })),   // 표준 Fill F3ⓐ — 겹 줄(이름칸 Linear/Radial · 견본 = goya-cp 그라데이션 탭) + 옛 정지점 바·목록 = 슬롯(옛 id · 걷기는 따로 결정)
+      /* IAL 없음 = 일부러(0.9.13 234 · 탑 워커 fill 측정 ial-C Z0) — 그라데이션 블럭은 늘 떠 있다(섹션 직속 · position:absolute · 제 x/y) · 스티커·줌과 같은 까닭 */
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위·dataset.gradWidth/gradHeight 무변 · 비율 사슬 기본 끔 */
       sec('size', `${layoutSizeRowHTML({ prefix: 'grad', chain: { on: ratioLockOn(block, false) },
         w: { id: 'grad-width-num', value: width, min: 200, max: 1200 }, h: { id: 'grad-height-num', value: height, min: 50, max: 1500 } })}`),   // R8ⓑ(rp120 · 현빈 261119) «우측 컨트롤로 크기 조절» 힌트 걷음 — W/H 칸이 바로 이 줄이다(FigCraft 패널엔 안내 문단 없음 widgets.rs)

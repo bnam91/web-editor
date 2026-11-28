@@ -10,7 +10,7 @@
 // 경로에서만» 호출해야 한다. 네이티브 경로의 clone에 걸면 정상 블러까지 망가진다.
 import { parseGradient } from '../props/gradient-model.js';
 import { stripImageMemoForCapture } from '../image-memo.js';
-import { liftSvgTransformsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
+import { liftSvgTransformsForH2C, prepFxShadowsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
 import { REDACT_HOST_SEL } from '../effects/image-redact.js';   /* ★이미지 블러(Redact) 호스트 명부 한 자리(1012t1 C1) */
 import { NON_CONTENT_UI_SELECTOR } from './editor-ui-roster.js';   /* ★R1 261023 — ★«편집 전용 UI» 명부 ★한 집. ⛔여기에 줄을 ★베껴 쓰지 마라 */
 
@@ -30,11 +30,18 @@ export function neutralizeRedactForH2C(root) {
     el.style.background = REDACT_OPAQUE_FILL;
     el.style.backgroundColor = REDACT_OPAQUE_FILL;
   }
-  /* ★이미지 블러(Redact, 1012t1 C1) — 그림 상자의 ::after backdrop-filter 도 html2canvas 가 못 그린다
+  coverRedactImagesForCapture(root);
+}
+
+/* ★이미지 블러(Redact, 1012t1 C1) — 그림 상자의 ::after backdrop-filter 도 html2canvas 가 못 그린다
      (plan-C1 §3 M4 실측: 원본 그대로 찍힘). ⇒ 같은 원칙으로 «그림 자체를 걷고» 불투명 회색으로 채운다.
      src 까지 지우는 까닭: 단독 HTML 내보내기는 클론 HTML 을 그대로 뱉는다 — 숨기기만 하면 원본 주소가 파일에 남는다.
      canvas 포함: 색보정 굽기가 img 를 canvas 로 갈아 끼운 뒤일 수 있다.
-     호스트 자신(D4 컴패리전 셀처럼 배경그림 div)이면 box = 호스트. */
+     호스트 자신(D4 컴패리전 셀처럼 배경그림 div)이면 box = 호스트.
+   ★172 지디 리뷰 ②: 네이티브(CDP) PNG 길도 이것을 부른다(export-image.js captureCloneToCanvas) — 화면 흐림을 찍으면 원본 픽셀이 흐린 채 나간다(약한 세기면 읽힘).
+     도형 가림막(.shape-redact)은 네이티브가 backdrop-filter 를 그대로 그리므로 h2c 길에서만 칠한다(위). */
+export function coverRedactImagesForCapture(root) {
+  if (!root) return;
   const hosts = [
     ...(root.matches?.(REDACT_HOST_SEL) ? [root] : []),
     ...root.querySelectorAll(REDACT_HOST_SEL),
@@ -252,6 +259,42 @@ export async function neutralizeObjectFitForH2C(root) {
       try { await el.decode(); } catch (_) {}   // html2canvas 가 바로 읽을 수 있게
       n++;
     } catch (_) { /* 이 한 장만 «전과 같이» 둔다 */ }
+  }
+  return n;
+}
+
+/* 0.9.13 230 DECORBLUR-H2C-SHARP — html2canvas 1.4.1 은 CSS `filter`(blur 포함)를 안 그린다 ⇒ 꾸밈 흐림(data-decor-blur ·
+   writeImgFilter 가 그림 인라인 filter 에 blur(px))이 웹 PNG 폴백·목록 썸네일에 «선명 원본»으로 찍혔다(탑 실측 회색 비율 0.070/0.094).
+   ⇒ 클론에서만: blur 걸린 그림을 canvas ctx.filter(computed filter 통째 · 색보정 url(#…) 포함)로 상자 크기에 미리 구워 src 로 갈아 끼우고 filter 를 끈다.
+   neutralizeObjectFitForH2C «뒤»에 부른다(이미 상자대로 잘린 그림을 늘려 그리면 된다). 가림(redact)은 앞에서 src 를 걷어 여기 안 걸린다.
+   반환 = 바꾼 장수 · 한 장 실패(tainted·디코드) = 그 장 그대로(전과 같음).
+   shortcut: 1× 상자 크기로 굽는다(흐린 그림이라 해상도 손실 안 보임) · object-fit none/scale-down 은 늘려 그림 — 그 꼴 흐림이 생기면 위치 셈 추가. */
+export async function bakeFilterBlurForH2C(root) {
+  if (!root || typeof root.querySelectorAll !== 'function') return 0;
+  const imgs = [...(root.matches?.('img') ? [root] : []), ...root.querySelectorAll('img')];
+  let n = 0;
+  for (const el of imgs) {
+    try {
+      const cs = (typeof getComputedStyle === 'function') ? getComputedStyle(el) : null;
+      const f = (cs?.filter || '').trim();
+      if (!/blur\(/.test(f) || !el.getAttribute('src')) continue;
+      const bw = el.offsetWidth, bh = el.offsetHeight;
+      if (!(bw > 0) || !(bh > 0)) continue;
+      if (!el.complete || !el.naturalWidth) { try { await el.decode(); } catch (_) {} }
+      if (!el.naturalWidth) continue;
+      const cvs = document.createElement('canvas');
+      cvs.width = Math.max(1, Math.round(bw));
+      cvs.height = Math.max(1, Math.round(bh));
+      const ctx = cvs.getContext('2d');
+      if (!ctx || !('filter' in ctx)) continue;   // ctx.filter 모르는 엔진 = 전과 같음
+      ctx.filter = f;
+      ctx.drawImage(el, 0, 0, cvs.width, cvs.height);
+      el.src = cvs.toDataURL('image/png');   // tainted 면 여기서 던진다 ⇒ catch
+      el.removeAttribute('srcset');
+      el.style.filter = 'none';              // 이미 흐린 그림 — 두 번 흐리지 않게
+      try { await el.decode(); } catch (_) {}
+      n++;
+    } catch (_) { /* 이 한 장만 «전과 같이» */ }
   }
   return n;
 }
@@ -732,11 +775,13 @@ export async function captureSectionImage(sec) {
     neutralizeRedactForH2C(clone); // html2canvas는 backdrop-filter 미지원 → 가림막 원본노출 방지(안전실패)
     neutralizeTextGradForH2C(clone); // html2canvas는 background-clip:text 미지원 → 글자 그라데이션은 첫 스탑 단색으로(0918r2 textgrad)
     await neutralizeObjectFitForH2C(clone); // html2canvas는 object-fit 미지원 → 상자에 «늘려» 그린다. 상자 크기대로 미리 잘라 끼운다(썸네일이 화면과 다른 그림이 되던 자리)
+    await bakeFilterBlurForH2C(clone); // html2canvas는 CSS filter 미지원 → 꾸밈 흐림(blur)을 클론에서 미리 구워 끼운다(0.9.13 230 · 선명 원본이 찍히던 자리)
     if (window.finalizeMosaicForClone) { try { await window.finalizeMosaicForClone(sec, clone); } catch (_) {} }
     /* ★svg 에 닿는 CSS transform 을 «감싸는 span»으로 올린다 — html2canvas 는 svg 쪽 것을 ★안 그린다
        (월계수 오른 잎 거울이 ★썸네일에서 사라지던 자리 · 현빈 2026-10-09). ★까닭·실측은 h2c-prep.js 머리말.
        ⛔클론이 ★document 에 ★붙은 «뒤»라야 한다 — detached 면 computed transform 이 ★빈 문자열이다. */
     try { liftSvgTransformsForH2C(clone); } catch (e) { console.warn('[capture] svg transform 올리기 실패:', e); }
+    try { prepFxShadowsForH2C(clone); } catch (e) { console.warn('[capture] 배열 그림자 손질 실패:', e); }   /* t13B-05 — Inner inset·도형 Drop 밖 */
 
     const bgColor = sec.style.backgroundColor || sec.style.background || '#ffffff';
     const canvas = await html2canvas(clone, {

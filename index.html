@@ -39,6 +39,28 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@400;600;700&family=Inter:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- 289 — 인라인 on* 가 부르는 이름은 모듈(파싱 뒤에야 돈다)이 만든다 ⇒ 그 전 누름은 조용히 버리고 DOMContentLoaded 에 알림 한 번.
+     이름 명부 없음: 그 순간 속성 글에서 «아직 없는 맨 이름(」 을 읽는다. window 에 자리표시를 안 두니 진짜 함수를 가리지 않는다.
+     만들기(블록 추가 등)는 줄 세우지 않는다(부트 뒤 갑자기 생기면 놀람) · 탭만 240 자리표시가 기억한다(switchToTab 은 있으니 안 막힘). -->
+<script>(function () {
+  var KW = /^(if|for|while|switch|catch|function|return|typeof|new|void|delete|await)$/, ignored = 0, types = [];
+  function missing(el, code) {
+    var re = /(?<![\w$.?])([A-Za-z_$][\w$]*)\s*\(/g, m;
+    while ((m = re.exec(code))) if (!KW.test(m[1]) && !(m[1] in window) && !(m[1] in el) && !(m[1] in document)) return true;
+  }
+  function guard(e) {
+    var path = e.composedPath();
+    for (var i = 0; i < path.length; i++) {
+      var code = path[i].getAttribute && path[i].getAttribute('on' + e.type);
+      if (code && missing(path[i], code)) { e.stopImmediatePropagation(); if (/click|change|input|key/.test(e.type)) ignored++; return; }
+    }
+  }
+  for (var k in window) if (k.slice(0, 2) === 'on') { types.push(k.slice(2)); addEventListener(k.slice(2), guard, true); }
+  document.addEventListener('DOMContentLoaded', function () {
+    types.forEach(function (t) { removeEventListener(t, guard, true); });
+    if (ignored) window.showToast?.('앱이 준비되기 전 누른 것은 무시했어요 — 다시 눌러 주세요');
+  }, { once: true });
+})();</script>
 </head>
 <body>
 
@@ -143,6 +165,11 @@
       <div class="pub-dd-item" onclick="exportProjectJSON(); closePublishDropdown()">
         <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1v7M3 5l3 3 3-3"/><path d="M2 10h8"/></svg>
         JSON 내보내기
+      </div>
+      <!-- HTML-EXPORT-ADMIN-ONLY-01 — 관리자만 보인다(노출 = js/io/export-html.js syncHtmlExportMenu · main will-download 도 같은 문지기). -->
+      <div class="pub-dd-item" id="html-export-item" style="display:none" onclick="exportHTMLFile(); closePublishDropdown()" title="단독 HTML 파일로 내보내기 (관리자)">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 3L1 6l3 3M8 3l3 3-3 3"/></svg>
+        HTML 내보내기
       </div>
       <div class="pub-dd-divider"></div>
       <div class="pub-dd-item pub-dd-item--row" id="figma-bridge-item" onclick="toggleFigmaBridge(event)">
@@ -320,6 +347,8 @@
       </div>
       <span id="project-id-display" title="클릭하여 복사" onclick="window._copyToClipboard?.(this.textContent);window.showToast?.('✅ ID 복사됨')" style="cursor:pointer"></span>
     </div>
+    <!-- 240 — 아래 onclick 은 editor.js(모듈 · 파싱 뒤에야 돈다)보다 먼저 눌릴 수 있다 ⇒ 그 전 누름은 기억만 · editor.js 가 진짜로 갈아 끼울 때 마지막 것을 연다 -->
+    <script>window.switchToTab = function (t) { window.switchToTab.pending = t; };</script>
     <div class="panel-tabs">
       <button class="panel-tab active" data-tab="file" title="File" onclick="switchToTab('file')">
         <svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4">
@@ -618,8 +647,8 @@
     </svg>
   </button>
   <button class="fp-btn" onclick="addFrameBlock()" title="Frame 추가 (Auto/Free 모드 전환 가능)">
-    <svg width="16" height="16" viewBox="1.5 1.5 13 13" fill="none">
-      <path fill="currentColor" fill-rule="evenodd" d="M5.5 3a.5.5 0 0 1 .5.5V5h4V3.5a.5.5 0 0 1 1 0V5h1.5a.5.5 0 0 1 0 1H11v4h1.5a.5.5 0 0 1 0 1H11v1.5a.5.5 0 0 1-1 0V11H6v1.5a.5.5 0 0 1-1 0V11H3.5a.5.5 0 0 1 0-1H5V6H3.5a.5.5 0 0 1 0-1H5V3.5a.5.5 0 0 1 .5-.5m4.5 7V6H6v4z" clip-rule="evenodd"/>
+    <svg width="16" height="16" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 1v9M7.5 1v9M1 3.5h9M1 7.5h9"/>
     </svg>
   </button>
   <!-- FLOATING-PANEL-ADD-GRID-01(현빈 0.9.10 QA): 프레임 옆 같은 크기 그리드 단추. 아이콘 = 레이어 패널 grid 아이콘과 같은 모양. 컴포넌트 메뉴 Grid 항목은 지웠다. -->
@@ -629,8 +658,8 @@
   <div class="fp-divider"></div>
   <div class="fp-dropdown" id="fp-text-dropdown">
     <button class="fp-btn fp-dropdown-trigger" onclick="toggleFpDropdown('fp-text-dropdown')" title="텍스트 블록 추가 (Heading / Body / Caption / Label)" data-sc="addText">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M4.5 4 H19.5 V6 H13 V19 H15 V20 H9 V19 H11 V6 H4.5 Z"/>
+      <svg width="16" height="16" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 2h7M5.5 2v7.5M4 9.5h3"/>
       </svg>
       <svg class="fp-chevron" width="9" height="9" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M1 2.5l3 3 3-3"/></svg>
     </button>
@@ -805,17 +834,16 @@
   -->
   <div class="fp-divider"></div>
   <button class="fp-btn" id="fp-plugin-btn" onclick="toggleFpPluginPanel()" title="Plugins">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M9 13a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zm7.5 0a.5.5 0 0 1 .5.5V16h2.5a.5.5 0 0 1 0 1H17v2.5a.5.5 0 0 1-1 0V17h-2.5a.5.5 0 0 1 0-1H16v-2.5a.5.5 0 0 1 .5-.5M6 14a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1zm.87-10.275a1 1 0 0 1 1.337.068l3 3a1 1 0 0 1 0 1.414l-3 3a1 1 0 0 1-1.414 0l-3-3a1 1 0 0 1 0-1.414l3-3zM16.5 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7m-12 3.5 3 3 3-3-3-3zm12-2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5"/></svg>
+    <svg width="16" height="16" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="4" height="4" rx="0.5"/><path d="M8 6v4M6 8h4M3 1l2 2-2 2-2-2z"/><circle cx="8" cy="3" r="2"/></svg>
   </button>
   <div class="fp-divider"></div>
-  <button class="fp-btn fp-btn-ai" id="ai-btn" onclick="openAiPrompt()" title="AI 섹션 생성">✨</button>
+  <button class="fp-btn fp-btn-ai" id="ai-btn" onclick="openAiPrompt()" title="AI 섹션 생성"><svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.2 L7 4.6 L10.4 5.6 L7 6.6 L6 10 L5 6.6 L1.6 5.6 L5 4.6 Z"/><path d="M10 1.2 L10 2.8 M9.2 2 L10.8 2"/></svg></button>
   <button class="fp-btn" id="claude-pm-btn" onclick="window.onClickClaudePMBtn?.()" title="Claude PM — 프로젝트 매니저">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <!-- 라운드 사각 말풍선 + 왼쪽 아래 꼬리 -->
-      <path d="M3 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H6.5L4 13v-2.5H3A1.5 1.5 0 0 1 1.5 9V4A1.5 1.5 0 0 1 3 2.5Z"
-            fill="currentColor"/>
+      <path d="M3 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H6.5L4 13v-2.5H3A1.5 1.5 0 0 1 1.5 9V4A1.5 1.5 0 0 1 3 2.5Z"/>
       <!-- 우상단 4점 스파클 -->
-      <path d="M13 1.5 13.5 3 15 3.5 13.5 4 13 5.5 12.5 4 11 3.5 12.5 3Z" fill="#ffd66b"/>
+      <path d="M13 1.5 13.5 3 15 3.5 13.5 4 13 5.5 12.5 4 11 3.5 12.5 3Z"/>
     </svg>
   </button>
   <div class="fp-divider"></div>
@@ -1171,6 +1199,7 @@
 <script type="module" src="js/panels/layer-panel-items.js"></script>
 <script type="module" src="js/panels/layer-panel.js"></script>
 <script type="module" src="js/props/prop-number-commit-guard.js"></script>
+<script type="module" src="js/props/prop-label-tip.js"></script><!-- 123 ④ 잘린 우측 패널 라벨 = 그 순간 title -->
 <script type="module" src="js/props/color-picker.js"></script>
 <script type="module" src="js/props/text-block-color.js"></script>
 <script type="module" src="js/props/prop-page.js"></script>
@@ -1248,7 +1277,8 @@
 <script type="module" src="js/blocks/banner-block.js"></script>
 <script type="module" src="js/blocks/banner02-block.js"></script>
 <script type="module" src="js/blocks/comparison-block.js"></script>
-<script type="module" src="js/blocks/comparison-img-edit.js"></script>  <!-- ★1012t1D3 비교 이미지 칸 편집기(카드 편집기 꼴) -->
+<script type="module" src="js/blocks/comparison-img-edit.js"></script>
+<script type="module" src="js/cmp-handles.js"></script>  <!-- 0914 cmp-unify M3 비교 머리띠(칼럼·행) — overlay-handles.js 밖 -->  <!-- ★1012t1D3 비교 이미지 칸 편집기(카드 편집기 꼴) -->
 <script type="module" src="js/blocks/line-host.js"></script>  <!-- ★BT2 말풍선·챗 «줄»(그리드 줄 데이터) — 줄바·줄 꾸미기는 prop-grid 와 같은 함수 -->
 <script type="module" src="js/blocks/chat-block.js"></script>
 <script type="module" src="js/blocks/laurel-block.js"></script>
@@ -1941,7 +1971,7 @@
       <circle cx="5" cy="5.5" r="1"/>
       <path d="M12.5 9L9.5 6.5 4 11.5"/>
     </svg>
-    이미지 칸으로
+    칸 그림 넣기
   </div>
   <!-- ★1012t1D3 「이미지 교체」 — 그림이 든 칸에서만 보인다. 그림·글자 = 바로 위 bcm-grid-img 와 같은 꼴. 파일 고르기는 comparison-block.js cmpPickRowImage 한 벌. -->
   <div class="bcm-item" id="bcm-cmp-img-replace" style="display:none;">
@@ -1956,7 +1986,7 @@
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
       <path d="M2 2.5h8M6 2.5v7M4 9.5h4"/>
     </svg>
-    텍스트 칸으로
+    칸 그림 빼기
   </div>
   <div class="bcm-item" id="bcm-cmp-img-del" style="display:none;">
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
