@@ -24,7 +24,7 @@ import { buzzSectionHTML, wireBuzzSection, refitBuzzOnResize } from './prop-fram
 import { effectiveSectionPadX, applyBlockFullBleed, clearBlockFullBleed, framePadXData, isInlineAbsolute } from '../drag-utils.js';
 import { panelRenderedPx } from './_panel-rendered.js';
 import { renderPanel, sec } from './_panel-frame.js';
-import { layoutSizeRowHTML, layoutPadSlotHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout L2·L3
+import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout L2·L3
 /* Template 절 머리 ＋/− — _panel-frame.js _P8/_M8 과 같은 그림(그쪽은 안 내보냄 · 공용 손 0) */
 const _TPL_P = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
 const _TPL_M = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M2 6h8"/></svg>';
@@ -574,11 +574,7 @@ function _renderAutoPanel(ss) {
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'ss' }) }),
       sec('fill', `
       ${fillSectionHTML({ prefix: 'ss-fill', hiddenWhy: '', hidden: fillHiddenOf(ss), on: fillOn, kind: fillKindOfCss(bgGradCss), colorHtml: colorFieldHTML({ idPrefix: 'ss-bg', hex: hexBg, alpha: bgAlpha, gradientCss: bgGradCss }) })}
-      <div class="prop-row" style="margin-top:var(--ui-space-1_5);">${/* g3#12 — Fill 부품 끝 줄 margin 0(공용) 뒤라 틈 0 → 줄 틈 */ ''}
-        <span class="prop-label">배경 투명도</span>
-        <input type="range" class="prop-slider" id="ss-bgopa-slider" min="0" max="100" step="1" value="${bgOpacity}">
-        <input type="number" class="prop-number" id="ss-bgopa-num" min="0" max="100" value="${bgOpacity}">
-      </div>
+      <div style="margin-top:var(--ui-space-1_5);" title="배경 전체(색·이미지)의 투명도 — 위 색 칸 % 는 색만">${/* g3#12 — Fill 부품 끝 줄 margin 0(공용) 뒤라 틈 0 → 줄 틈 · A2(지디 261128) 늘 보이는 슬라이더 걷고 표준 숫자 슬롯 · id·dataset.bgOpacity 무변 */ ''}${layoutSlotNumberHTML({ id: 'ss-bgopa-num', label: '배경 투명도', value: bgOpacity, max: 100 })}</div>
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image"><div class="prop-row"><span class="prop-label">이미지</span><button class="prop-action-btn secondary" id="ss-bg-img-btn" style="flex:1">이미지 선택</button></div>
       <input type="file" id="ss-bg-img-input" accept="image/*" style="display:none">
       ${ss.dataset.bgImg ? '' : `<div id="ss-bg-empty-box">
@@ -846,11 +842,8 @@ function _renderAutoPanel(ss) {
   const _syncFrameBgVars = () => { syncFrameBgVars(ss); };
 
   // ── 배경 투명도(bgOpacity) 슬라이더 (I2) ──
-  const bgOpaSlider = document.getElementById('ss-bgopa-slider');
-  const bgOpaNum    = document.getElementById('ss-bgopa-num');
-  /* 몸통은 frame-bg.js setFrameBgOpacity 한 벌(슬라이드 칸 패널과 같이 씀 · SLIDE-CELL-PANEL-PARITY-01) */
-  const applyBgOpacity = (v) => setFrameBgOpacity(ss, v);
-  if (bgOpaSlider && bgOpaNum) bindSlider(bgOpaSlider, bgOpaNum, applyBgOpacity, { min: 0, max: 100 });
+  /* 몸통은 frame-bg.js setFrameBgOpacity 한 벌(슬라이드 칸 패널과 같이 씀 · SLIDE-CELL-PANEL-PARITY-01) · A2 숫자 슬롯 = wireLayoutSection(change = 이력 한 칸 + 저장) */
+  wireLayoutSection({ w: { numberId: 'ss-bgopa-num', max: 100, apply: (v) => setFrameBgOpacity(ss, v), read: () => { const o = parseFloat(ss.dataset.bgOpacity); return Number.isFinite(o) && o >= 0 && o <= 1 ? Math.round(o * 100) : 100; } } });
 
   // 배경 이미지
   const bgImgBtn   = document.getElementById('ss-bg-img-btn');
