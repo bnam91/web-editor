@@ -211,7 +211,7 @@ export function showShapeProperties(block) {
              ★dataset 에는 안 쓴다. 사람이 그 칸을 만진 뒤부터 비로 계산한다. -->
       ${layoutSlotNumberHTML({ id: 'shape-star-inner-num', label: '통통함', value: starInner ?? STAR_INNER_DISPLAY, min: STAR_INNER_MIN, max: STAR_INNER_MAX })}
       <!-- 꼭짓점 둥글기(현빈 QA 261116 «star 도 꼭짓점 곡률») — 톱니 스탬프 «끝 둥글기 %»와 같은 꼴(slider+number) · 같은 깎기(roundPolyPoints) -->
-      ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: '꼭짓점 둥글기 %', value: starRound, min: ROUND_MIN, max: ROUND_MAX })}` : ''),   // 표준 블럭 슬롯 숫자(std128-w7 · 별 슬라이더 셋 걷음 · id·키·범위 무변)
+      ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: '둥글기', value: starRound, min: ROUND_MIN, max: ROUND_MAX }).replace('<span class="prop-label">둥글기</span>', '<span class="prop-label" title="꼭짓점 둥글기(%)">둥글기</span>').replace('aria-label="둥글기"', 'aria-label="꼭짓점 둥글기 %"')}${/* g2#20 — «꼭짓점 둥글기 %» 라벨 칸 잘림 72/56 → 짧은 낱말 + title · aria 온 낱말(6a300a8b2 꼴 · 부품 손 0) */ ''}` : ''),   // 표준 블럭 슬롯 숫자(std128-w7 · 별 슬라이더 셋 걷음 · id·키·범위 무변)
       // 별점(평점) 켬·수
       sec('content', shapeType === 'star' ? `
       <!-- ★별 «평점»(별점) — 현빈 2026-10-10 1010t1b3 「★별점기능이 들어가야함 ★챗블럭에 ★이미 있는 기능인데
@@ -223,7 +223,7 @@ export function showShapeProperties(block) {
            ★끄면 ★잠금이 ★풀린다(되돌릴 수 있게 · 지디 판정 ⑤). -->
       <div class="prop-row" id="shape-star-rating-row" style="gap:6px;font-size:11px;white-space:nowrap">
         ${checkHTML({ id: 'shape-star-rating-toggle', label: '별점', checked: ratingOn, attrs: 'title="별 도형을 평점으로 — 채운 별과 빈 별을 색으로 가른다"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
-        <input type="number" class="prop-number" id="shape-star-rating-num" min="${STAR_RATING_MIN}" max="${STAR_RATING_MAX}" value="${starRating ?? STAR_RATING_MAX}" ${ratingOn ? '' : 'disabled'} style="width:48px">
+        <input type="number" class="prop-number" id="shape-star-rating-num" min="${STAR_RATING_MIN}" max="${STAR_RATING_MAX}" value="${starRating ?? STAR_RATING_MAX}" ${ratingOn ? '' : 'disabled'}${ratingOn ? '' : ' title="별점을 켜면 고칠 수 있다"'} style="width:48px">${/* g2#21 — 막힘 까닭 */ ''}
         <span id="shape-star-rating-preview" style="color:${ratingOnColor};letter-spacing:1px;${ratingOn ? '' : 'opacity:0.3'}">${starRatingPreview(starRating)}</span>
       </div>` : ''),
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1) · X/Y · 회전
@@ -236,13 +236,13 @@ export function showShapeProperties(block) {
       sec('layout', `
       ${isEllipse ? `<!-- 1013t2A1 원 «갯수»·«간격» — 별의 「갯수」·「간격」과 같은 slider+number 쌍·같은 범위(1~10).
            갯수를 늘리면 블록이 옆으로 넓어진다(원 크기 유지). 간격 줄은 갯수>1 일 때만. -->
-      ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: '갯수', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->
+      ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: '개수', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->
       ${ellCount > 1 ? layoutGapSlotHTML({ id: 'shape-ellipse-gap-num', value: ellGap, min: ELLIPSE_GAP_MIN, max: ELLIPSE_GAP_MAX }) : ''}` : ''}
       ${shapeType === 'star' ? `
       <!-- ★별 «갯수»(현빈 2026-10-06 「우측패널에 갯수추가하기하면 별 갯수가 여러개 추가되게」).
            ★꼴은 새로 짓지 않았다 — 바로 위 「꼭짓점」·「W/H」·「두께」와 «같은» slider+number 쌍이다.
            ★갯수를 늘리면 블록이 «옆으로» 넓어진다(별 크기 유지 — 현빈 판정). -->
-      ${layoutSlotNumberHTML({ id: 'shape-star-count-num', label: '갯수', value: starCount, min: STAR_COUNT_MIN, max: STAR_COUNT_MAX })}
+      ${layoutSlotNumberHTML({ id: 'shape-star-count-num', label: '개수', value: starCount, min: STAR_COUNT_MIN, max: STAR_COUNT_MAX })}
       ${starCount > 1 ? `<!-- 별 «간격»(현빈 2026-10-07 「별 간격 조절되면 좋겠고」).
            ★갯수가 1 이면 이 줄을 안 그린다 — dx=0 이라 ★조용히 아무 일도 안 일어난다
              (「조용히 아무 일 없음」을 만들지 않는다). 갯수를 2 이상으로 올리면 나타난다. -->
@@ -295,7 +295,7 @@ export function showShapeProperties(block) {
         { headTools: strokeHeadToolsHTML({ prefix: 'shape-stroke', on: strokeWidth > 0 }) }),   // 머리 ＋/− — 없음 = 굵기 0(§4c 없음 열 실측)
       /* 효과 목록(Effects) — ★t13B-05 W4: 원의 옛 «Inner shadow» 토글·세기는 그림자 카드(Inner 줄)로 흡수(현빈 D1) ·
          옛 문서의 dataset.ellipseShadow 는 카드가 «읽기만» 새 꼴로 보이고 고칠 때 배열로 옮긴다(js/effects-shadow.js W4 머리말 · ⛔이 파일은 특정 효과 이름을 안 적는다 = effects-registry A0) */
-      sec('effects', `${canRedact ? SHAPE_REDACT_HTML : ''}${_fx?.body || ''}`, { headTools: _fx?.headTools || '', id: _fx?.id }),
+      sec('effects', `${canRedact ? SHAPE_REDACT_HTML : ''}${_fx?.body || ''}`, { headTools: canRedact ? (_fx?.headTools || '') : (_fx?.headTools || '').replace('title="고른 효과가 추가된다"', `title="고른 효과가 추가된다 · 블러로 가리기는 사각형·원(1개)만"`), id: _fx?.id }),   // g2#24 — 같은 도형인데 효과 목록이 다른 까닭
       /* ★0.9.13 77 t13B-04 Offset Path 1차(현빈 261119 ⓑ 일러 꼴 · 지디 261125 R2·R3) — 사각·원 · 거리(±px · 음수 = 안쪽) · 모서리 Round/Miter · «만들기» = 새 도형(원본 무변 · 한 층 아래) · 몸 = js/offset-path.js */
       sec('special', (shapeType === 'rectangle' || shapeType === 'ellipse') && !isRedact ? `
         <div class="prop-row">

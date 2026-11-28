@@ -106,7 +106,7 @@ test('E1 원 패널에 「갯수」 칸이 있다 (1~10 · 기본 1)', async ({ 
     return { has: !!n, min: n?.min, max: n?.max, value: n?.value, labels };
   });
   expect(r.has, `갯수 칸 (라벨 전수: ${JSON.stringify(r.labels)})`).toBe(true);
-  expect(r.labels).toContain('갯수');
+  expect(r.labels).toContain('개수');   // ★기대 바뀜(rpqa g2#22 · 탑 261128) — 라벨 «갯수» → 표준어 «개수»(버즈와 같은 낱말)
   expect([r.min, r.max, r.value]).toEqual(['1', '10', '1']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

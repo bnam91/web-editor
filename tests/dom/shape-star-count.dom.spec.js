@@ -75,7 +75,7 @@ test('S1 ★별 패널에 「갯수」 칸이 있다 (1~10 · 기본 1)', async 
   expect(id, '★전제 — 도형 블록이 생겼다').toMatch(/^shp_/);
   const s = await snap(page);
   expect(s.shapeType, '★전제 — 별이다').toBe('star');
-  expect(s.labels, `패널 라벨 전수 (잰 값: ${JSON.stringify(s.labels)})`).toContain('갯수');
+  expect(s.labels, `패널 라벨 전수 (잰 값: ${JSON.stringify(s.labels)})`).toContain('개수');   // ★기대 바뀜(rpqa g2#22 · 탑 261128) — 라벨 «갯수» → 표준어 «개수»(버즈와 같은 낱말)
   const inp = await page.evaluate(() => {
     const n = document.getElementById('shape-star-count-num');
     const r = document.getElementById('shape-star-count-num-scrub');   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 슬라이더 → 라벨 끌기 손잡이(범위 = 칸 min/max · 1px = 1)
@@ -242,6 +242,6 @@ test('S7 ★지키는 검사 — 사각형 패널엔 「갯수」가 없다(별 
   await setup(page, 'rectangle');
   const s = await snap(page);
   expect(s.shapeType, '★전제').toBe('rectangle');
-  expect(s.labels, `패널 라벨 전수 (잰 값: ${JSON.stringify(s.labels)})`).not.toContain('갯수');
+  expect(s.labels, `패널 라벨 전수 (잰 값: ${JSON.stringify(s.labels)})`).not.toContain('개수');   // ★기대 바뀜(rpqa g2#22 · 탑 261128) — 라벨 «갯수» → 표준어 «개수»(버즈와 같은 낱말)
   expect(s.labels, '꼭짓점도 없다').not.toContain('꼭짓점');
 });

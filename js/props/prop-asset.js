@@ -164,7 +164,7 @@ export function showAssetProperties(ab) {
       <div class="prop-row">
         ${checkHTML({ id: 'asset-collab-toggle', label: '콜라보', checked: collabOn })}
       </div>
-      ${layoutSlotNumberHTML({ id: 'asset-collab-count-num', label: '갯수', value: cp.n, min: COLLAB_MIN, max: COLLAB_MAX })}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 셋 걷음 · id·키·범위 무변) -->
+      ${layoutSlotNumberHTML({ id: 'asset-collab-count-num', label: '개수', value: cp.n, min: COLLAB_MIN, max: COLLAB_MAX }).replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num"${collabOn ? '' : ' title="2 이상으로 올리면 콜라보가 켜진다(1 = 꺼짐)"'}`)}${/* g1#27 — 표준어 «개수» · 꺼짐일 때 이 줄이 켜는 길 */ ''}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 셋 걷음 · id·키·범위 무변) -->
       ${collabOn ? `
       ${layoutSlotNumberHTML({ id: 'asset-collab-gap-num', label: '간격', value: cp.gap, min: COLLAB_GAP_MIN, max: COLLAB_GAP_MAX })}
       ${layoutSlotNumberHTML({ id: 'asset-collab-xsize-num', label: 'X 크기', value: cp.x, min: COLLAB_X_MIN, max: COLLAB_X_MAX })}
@@ -365,6 +365,7 @@ export function showAssetProperties(ab) {
   const setWSliderDisabled = disabled => {
     wNumber.disabled = disabled;
     wNumber.style.opacity = disabled ? 'var(--ui-disabled-opacity)' : '';
+    wNumber.title = disabled ? (ab.dataset.collab ? '콜라보 폭은 로고 개수가 정한다' : '로고 프리셋은 폭을 프리셋이 정한다 — 다른 프리셋을 고르면 칠 수 있다') : '';   // g1#26 — 막힘 까닭
   };
 
   // 초기 상태: Logo 프리셋이면 width 슬라이더 비활성화

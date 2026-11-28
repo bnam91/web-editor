@@ -71,8 +71,8 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       sec('appearance', appearanceSectionHTML({ prefix: 'icn', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'icn' }) }),   // ★표준 Appearance A4(C2) — Opacity 만(모서리 없음)
       // 플로팅이면 정렬이 뜻이 없다 ⇒ 절째 안 그린다(숨긴 줄만 든 빈 머리 금지)
       sec('layout', floating || noAlign ? '' : `
+      <span class="prop-field-label">Alignment</span>${/* rpqa g1#36 — 글·에셋 Layout 과 같은 꼴(라벨 위 · 영어) */ ''}
       <div class="prop-row">
-        <span class="prop-label">정렬</span>
         <div class="prop-align-group" id="icn-align-group">
           <button class="prop-align-btn${(block.dataset.align || 'center') === 'left'   ? ' active' : ''}" data-align="left"   title="좌측 정렬">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/><line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/></svg>
@@ -114,7 +114,7 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       </div>
       <div id="icn-preset-grid" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;margin-top:6px;min-height:24px;"></div>
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-btn" id="icn-preset-save-btn" title="현재 SVG를 내 라이브러리에 저장 (현재 선택된 카테고리로)" style="flex:1;height:24px;padding:0 8px;font-size:11px;">💾 라이브러리에 저장</button>
+        <button class="prop-btn" id="icn-preset-save-btn" title="현재 SVG를 내 라이브러리에 저장 (현재 선택된 카테고리로)" style="flex:1;height:24px;padding:0 8px;font-size:11px;">라이브러리에 저장</button>
       </div>
       <div class="prop-row" id="icn-preset-save-row" style="display:none;gap:4px;margin-top:4px;">
         <input type="text" id="icn-preset-save-input" placeholder="이름 (Enter로 저장)" class="prop-color-hex" style="flex:1;">
@@ -127,8 +127,8 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
 
   /* ★아이콘 이름은 틀에 안 넣는다 (T-049) — 빈 칸 + 프로퍼티 쓰기. */
   const iconLabel = propPanel.querySelector('#icn-name-label');
-  iconLabel.title = iconName;
-  iconLabel.textContent = iconName || '(없음)';
+  iconLabel.title = iconName || '아직 고른 아이콘이 없다 — «교체»로 Iconify 에서 고른다';   // rpqa g1#35 — 새 아이콘 = 빈 자리표 그림 · «(없음)» 대신 상태 낱말
+  iconLabel.textContent = iconName || '빈 아이콘';
 
   // ── SVG 프리셋 라이브러리 ────────────────────────────────────────────
   const presetCatSelect = propPanel.querySelector('#icn-preset-cat');
@@ -215,9 +215,12 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
   };
 
   const loadPresets = async () => {
-    const res = await window.electronAPI?.svgPresets?.list?.();
+    const api = window.electronAPI?.svgPresets?.list;
+    const res = await api?.();
     if (!res?.ok) {
-      presetCatSelect.innerHTML = '<option value="">(불러오기 실패)</option>';
+      /* rpqa g1#39 — 저장소 길이 아예 없으면(브라우저·하네스) «실패»가 아니라 «앱에서만» · 길이 있는데 못 읽었을 때만 실패 */
+      presetCatSelect.innerHTML = api ? '<option value="">(불러오기 실패)</option>' : '<option value="">(앱에서만)</option>';
+      presetCatSelect.title = api ? (res?.error || '') : '내 라이브러리는 데스크톱 앱에서만 열린다';
       return;
     }
     _presetCategories = res.categories || [];

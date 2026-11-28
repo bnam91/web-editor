@@ -90,7 +90,7 @@ test('LC1 패널 — 메뉴 로고에 「Collab」 절(콜라보·갯수 1~3) ·
   });
   expect(p1.sec).toBe(true);
   expect(p1.title).toBe('Collab');
-  expect(p1.labels, '꺼짐이면 간격·X 줄 없음').toEqual(['콜라보', '갯수']);
+  expect(p1.labels, '꺼짐이면 간격·X 줄 없음').toEqual(['콜라보', '개수']);   // ★기대 바뀜(rpqa g1#27 · 탑 261128) — «갯수» → 표준어 «개수»
   expect([p1.min, p1.max, p1.val]).toEqual(['1', '3', '1']);
   expect(p1.toggle).toBe(true);
   /* 표식 없는 옛 로고(200×64 근사) — inspector 근사와 같은 판정이라 나와야 한다 */

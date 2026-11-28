@@ -56,9 +56,9 @@ export function showIconCircleProperties(block) {
     }),
     sections: [
       /* ★표준 Layout L4(현빈 261124 L-4 · 시안 #mkp-layoutstd «크기 한 칸») — 지름 = 정비율 한 칸 · 좌우패딩 = 패딩 슬롯(좌우만) · 슬라이더 걷음 · 숫자 칸 id·범위·키 무변 */
-      sec('size', layoutSizeRowHTML({ prefix: 'icb', one: { id: 'icb-size-number', label: 'Size', value: size, min: 40, max: 860 } })),
+      sec('size', layoutSizeRowHTML({ prefix: 'icb', one: { id: 'icb-size-number', label: 'Size', icon: 'px', value: size, min: 40, max: 860 } })),
       sec('padding', `
-      <div style="${_padXOff}"${_padXTitle}>${layoutPadSlotHTML({ xId: 'icb-padx-number', x: padX, min: 0, max: 200 })}</div>`),
+      <div${_padXTitle}>${_padXLive ? layoutPadSlotHTML({ xId: 'icb-padx-number', x: padX, min: 0, max: 200 }) : layoutPadSlotHTML({ xId: 'icb-padx-number', x: padX, min: 0, max: 200 }).replace('<div class="prop-icon-input"', `<div class="prop-icon-input" style="${_padXOff}"`).replace('id="icb-padx-number"', 'id="icb-padx-number" disabled')}</div>`),   /* rpqa g1#34 — 흐림·막힘은 숫자 칸만(라벨 «Padding» 은 또렷) · title 은 손 닿는 감싼 div 에(옛: 감싼 div 째 pointer-events:none 이라 title 이 안 떴다) */
       sec('appearance', appearanceSectionHTML({ prefix: 'icb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'icb' }) }),   // 표준 Appearance A4 — Opacity 만(새 절 · 원 전체 = 옛 주석의 ㉡ «원 전체 투명도» 자리)
       sec('position', positionSectionHTML({ prefix: 'icb', posEl: null, xy: false, rot: { p: 'icb', numberId: 'icb-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
         { headTools: positionHeadToolsHTML({ prefix: 'icb', ialId: 'icb-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL] · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,   // 플로팅 = Position(§2-1)
@@ -71,7 +71,7 @@ export function showIconCircleProperties(block) {
       <div class="prop-row">
         ${checkHTML({ id: 'icb-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
       </div>` : `
-      <button class="prop-action-btn primary" id="icb-upload-btn" title="또는 블록에 파일을 드래그">이미지 선택</button><!-- 옛 prop-hint → title(B9 · std128-w7) -->
+      <button class="prop-action-btn secondary" id="icb-upload-btn" title="또는 블록에 파일을 드래그">이미지 선택</button><!-- 옛 prop-hint → title(B9 · std128-w7) -->
       ${window.circleSampleRowHTML?.(block) || ''}
       <div class="prop-row">
         ${checkHTML({ id: 'icb-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
