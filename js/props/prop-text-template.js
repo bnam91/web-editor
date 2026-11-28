@@ -10,7 +10,6 @@ import { sectionOrderFor, sectionRank } from './_section-spec.js';
 import { BULLET_LIST_STYLES, bulletListStyleOf } from './text-type-class.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
 import { layoutSizeRowHTML, layoutGapSlotHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
-import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
 
 export function buildTextPanelSpec(state) {
   const {
@@ -40,10 +39,8 @@ export function buildTextPanelSpec(state) {
     showAnimGif,   /* GIF 단추를 «그릴» 판(U6 — 덧칠 글이 아니면 참 · 눌림은 prop-text.js 가 어드민 게이트로 disabled+까닭). 거짓이면 GIF 절째 없음 */
   } = state;
 
-  // Shadow defaults (prop-text-wireup-shadow.js SHADOW_DEFAULTS와 동기화)
-  const _sh = shadow || { enabled:false, x:2, y:2, blur:4, color:'#000000', alpha:50 };
-  /* ★t4-01 — 보통 텍스트의 그림자는 Effects 「효과 추가」의 «그림자» 카드로 산다(js/effects-shadow.js · 명부 effects-registry 는 앱에 늘 실린다).
-     말풍선·태그·아이콘텍스트는 fx 대상 밖 — 옛 그림자 조절칸이 그들의 Effects 절이다. ⛔명부가 없을 때의 대체 갈래를 두지 마라(앱엔 그런 판이 없다 · 단위 하네스가 명부를 싣는다). */
+  /* ★t4-01 — 텍스트 그림자는 Effects 「효과 추가」의 «그림자» 카드로 산다(js/effects-shadow.js · 명부 effects-registry 는 앱에 늘 실린다) · 말풍선·태그·아이콘텍스트도(공용 S12 — 아래 Effects).
+     ⛔명부가 없을 때의 대체 갈래를 두지 마라(앱엔 그런 판이 없다 · 단위 하네스가 명부를 싣는다). */
   const _plainText = !isSpeechBubble && !isLabel && !isIconText;
 
   /* ★1012t1E1 Stroke(외곽선) 절 — Fill 다음(피그마 순서 Fill → Stroke → Effects · 순서는 이제 틀이 정한다).
@@ -116,18 +113,10 @@ export function buildTextPanelSpec(state) {
   /* ★「최근 그라데이션」 줄도 ★텍스트 패널만 — 글자 그라데이션 배선이 wireTextEditSection 에만 있다. */
   const _fill = buildFillSectionHtml({ p: 'txt', bare: true, colorLabel: false, colorHex: currentColor, alpha: currentColorAlpha, mix: _mix, showGradRecent: true, eye: fillHiddenOf(tb) });   // 217 — 눈 = 글자 칠 숨김(css .text-block[data-fill-hidden])
 
-  /* Effects — 한 절 key. 보통 텍스트 = fx 명부(window.fxSectionParts → {headTools, body, id}) · 말풍선·태그·아이콘텍스트 = 그림자 조절칸. */
-  /* 1120b B3(현빈 261120 「버블 Effects 도 [+]」) — 켜기 토글 → 머리 «＋»(켜면 «−») · Stroke 머리와 같은 단추꼴 label · 같은 체크박스(#txt-shadow-on · change 배선 그대로) */
-  const _shadowOn = `
-        <label class="prop-chain-btn prop-sec-add" title="그림자 추가/빼기">
-          <input type="checkbox" id="txt-shadow-on" ${_sh.enabled ? 'checked' : ''} aria-label="Shadow">
-          <svg class="prop-sec-add-plus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>
-          <svg class="prop-sec-add-minus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>
-        </label>`;
-  const _fx = _plainText ? window.fxSectionParts(tb, 'txt', { plus: true }) : null;   /* 재설계 1차 ⑨ — 머리 «＋»(누르면 종류 목록) */
-  const _effects = _fx
-    ? sec('effects', _fx.body, { id: _fx.id, headTools: _fx.headTools })
-    : sec('effects', effectRowHTML({ id: 'txt-fx-shadow', label: 'Shadow', body: `\n${textShadowControlsHtml(_sh)}` }), { id: 'txt-shadow-section', headTools: _shadowOn });   // 표준 Effects 줄(0.9.14 224)
+  /* Effects — 한 절 key · 한 꼴 = fx 명부(window.fxSectionParts → {headTools, body, id} · 머리 «＋» → 종류 메뉴 → 카드).
+     공용 S12(rpqa 0914 g1 typo#11) — 말풍선·태그·아이콘텍스트도 같은 꼴(옛 Shadow 절 · 1120b B3 머리 ＋ 토글 걷음) · 그 셋이 고를 종류 = 그림자 하나(옛 절과 같은 뜻 · 저장 data-shadow-* 그대로). */
+  const _fx = window.fxSectionParts(tb, 'txt', _plainText ? { plus: true } : { plus: true, only: ['shadow'] });   /* 재설계 1차 ⑨ — 머리 «＋»(누르면 종류 목록) */
+  const _effects = sec('effects', _fx.body, { id: _fx.id, headTools: _fx.headTools });
 
   const _alignBtns = `
       <span class="prop-field-label">Text align</span>   <!-- rpqa g1 #4 — Position «Alignment»(블럭 정렬)와 낱말 겹침 걷음 -->

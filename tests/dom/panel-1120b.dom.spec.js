@@ -109,10 +109,11 @@ test('B1 Bubble — 힌트 «줄 없음 — 줄을 더하면…» · #txt-pv-bub
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('B3 Bubble — Effects 머리 = ＋(.prop-sec-add 안 #txt-shadow-on) · 옛 토글 꼴 아님', async ({ page }) => {
+/* ★기대 바뀜(rpqa 0914 공용 S12 · g1 typo#11): 말풍선 Effects 머리 ＋ = 표준 fx «효과 추가»(#txt-fx-add-btn · 종류 메뉴 = 그림자) — 옛 #txt-shadow-on 체크 ＋ 걷음(글과 한 꼴) · 옛 토글 꼴 아님은 그대로 */
+test('B3 Bubble — Effects 머리 = ＋(표준 fx 효과 추가) · 옛 토글 꼴 아님', async ({ page }) => {
   const errs = await open(page, 'bubble');
-  const r = await page.evaluate(() => { const c = document.getElementById('txt-shadow-on');
-    return { add: !!c?.closest('.prop-sec-add.prop-chain-btn'), toggle: !!c?.closest('.ui-check'), sec: c?.closest('.prop-section[data-sec]')?.dataset.sec }; });
+  const r = await page.evaluate(() => { const c = document.getElementById('txt-fx-add-btn');
+    return { add: !!c?.closest('.prop-chain-btn, .prop-fx-add-btn'), toggle: !!c?.closest('.ui-check'), sec: c?.closest('.prop-section[data-sec]')?.dataset.sec }; });
   expect(r).toEqual({ add: true, toggle: false, sec: 'effects' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });

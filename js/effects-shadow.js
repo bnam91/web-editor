@@ -584,7 +584,7 @@ function _wireShadowCard(el, P, again) {
    ★눈(t4-01b · 팀장) = shadowEnabled 만 뒤집는다(값 남김 · 반사·글로우 U8 과 같은 결) — ⛔새 키 0.
      ⇒ 옛 토글로 «꺼 둔» 저장본(값 남음)은 이제 «걸렸지만 숨긴» 카드로 뜬다. ✕ = 키 전부 지움(켜기 전 바이트).
    ⛔filter(drop-shadow)로 바꾸지 마라 — 위 머리말(글자 그라데이션이 filter 를 쓴다). */
-const _isText = (el) => !!(el && el.classList && el.classList.contains('text-block'));
+const _isText = (el) => !!(el && el.classList && (el.classList.contains('text-block') || el.classList.contains('icon-text-block')));   /* 공용 S12 — 아이콘글(.icon-text-block · 글자칸 .itb-text)도 같은 텍스트 그림자 */
 /* 글자칸 — js/effects-glow.js _contentOf · prop-text.js showTextProperties 와 같은 순서 */
 const _txtContent = (tb) => tb.querySelector('[contenteditable]')
   || tb.querySelector('.tb-h1,.tb-h2,.tb-h3,.tb-body,.tb-caption,.tb-label,.tb-bullet,.tb-liner,.itb-text');
@@ -631,7 +631,7 @@ registerFxType({
   /* ★t5-13ⓐ — 그리드 칸 «원형 이미지»(.grd-img-circle)도 받는다. 패널(js/props/prop-grid.js)이 그 줄의 키를 담은 대리를 넘긴다. */
   /* ★GRID-BG-RADIUS-SHADOW-01 — 그리드는 «블럭 배경»을 켰을 때만(그림자가 서는 상자 = 배경 층). */
   /* ★t4-01 — 텍스트(글자칸이 있는)도 — 옛 텍스트 그림자로 잇는다(위 텍스트 갈래). */
-  supports: (el) => !!(el && el.classList && ((el.classList.contains('text-block') && _txtContent(el)) || el.classList.contains('shape-block') || el.classList.contains('asset-block') || el.classList.contains('frame-block') || el.classList.contains('grd-img-circle')
+  supports: (el) => !!(el && el.classList && ((_isText(el) && _txtContent(el)) || el.classList.contains('shape-block') || el.classList.contains('asset-block') || el.classList.contains('frame-block') || el.classList.contains('grd-img-circle')
     || (el.classList.contains('grid-block') && el.dataset.blockBgOn === '1'))),
   has:  (el) => (_isText(el) ? _txtHas(el) : _multiEl(el) ? fxShadowsOf(el).length > 0 : fxShadowOf(el).state !== 'none'),
   add:  (el) => (_isText(el) ? _txtAdd(el) : setFxShadow(el, { state: 'on' })),
