@@ -11,10 +11,12 @@
 //   - 높이 슬라이더 (50~1500, 디폴트 300)
 
 import { propPanel } from '../globals.js';
-import { bindSlider, blockHeaderHTML } from './_helpers.js';
-import { renderPanel, sec, hintHTML } from './_panel-frame.js';
+import { blockHeaderHTML } from './_helpers.js';
+import { renderPanel, sec } from './_panel-frame.js';
 import { wireHexText, parseHex6, formatHex6, noticeAlphaText, colorFieldHTML, wireColorField } from './color-picker.js';
 import { fillSectionHTML, setFillKindName } from './_fill-section.js';
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(Opacity 만)
+import { layoutSizeRowHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout L2
 
 const DIRS = [
   { v: 'to bottom',       label: '↓ 위→아래' },
@@ -71,8 +73,8 @@ export function showGradientProperties(block) {
       <div class="prop-row">
         <span class="prop-label">타입</span>
         <select class="prop-select" id="grad-style" style="flex:1">
-          <option value="linear" ${style==='linear'?'selected':''}>Linear (선형)</option>
-          <option value="radial" ${style==='radial'?'selected':''}>Radial (비네트)</option>
+          <option value="linear" ${style==='linear'?'selected':''}>Linear</option>
+          <option value="radial" ${style==='radial'?'selected':''}>Radial</option>   <!-- std128 W1(MATRIX ③ Gradient 76-77 괄호 낱말 걷음 · 뜻 = 값 이름 · 비네트 = 방향 줄이 숨는 것으로 보인다) -->
         </select>
       </div>
       <div class="prop-row" id="grad-dir-row" style="${style==='radial'?'display:none':''}">
@@ -85,22 +87,14 @@ export function showGradientProperties(block) {
         colorHtml: colorFieldHTML({ idPrefix: 'grad-fill', hex: _stops0[0]?.color || startColor, alpha: 100, gradientCss: _gradCss(style, direction, _stops0) })
           .replace('class="prop-color-alpha-input"', 'class="prop-color-alpha-input" readonly title="정지점마다 투명도 — 아래 목록"'),
         slotsBelow: `<div class="ui-fill-slot" data-slot="below" data-slot-kind="gradient-stops">
-      <div class="grad-stops-bar" id="grad-stops-bar"></div>
-      ${hintHTML('바를 클릭해 중간색 추가 · 핸들 드래그로 위치 · ×로 삭제(최소 2개)')}
+      <div class="grad-stops-bar" id="grad-stops-bar" title="바를 클릭해 중간색 추가 · 핸들 드래그로 위치 · ×로 삭제(최소 2개)"></div>   ${/* std128 W1 Gradient fill(MATRIX ③ :89) — hint 문장 = 바 title */ ''}
       <div id="grad-stops-list"></div>
       <button type="button" id="grad-add-stop" class="prop-btn" style="margin-top:6px;width:100%;font-size:12px;">+ 중간색 추가</button></div>` })),   // 표준 Fill F3ⓐ — 겹 줄(이름칸 Linear/Radial · 견본 = goya-cp 그라데이션 탭) + 옛 정지점 바·목록 = 슬롯(옛 id · 걷기는 따로 결정)
-      sec('size', `
-      <div class="prop-row">
-        <span class="prop-label">너비</span>
-        <input type="range" class="prop-slider" id="grad-width-slider" min="200" max="1200" step="10" value="${width}">
-        <input type="number" class="prop-number" id="grad-width-num" min="200" max="1200" value="${width}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">높이</span>
-        <input type="range" class="prop-slider" id="grad-height-slider" min="50" max="1500" step="10" value="${height}">
-        <input type="number" class="prop-number" id="grad-height-num" min="50" max="1500" value="${height}">
-      </div>
-      ${hintHTML('캔버스에 자유 배치 (드래그로 이동, 우측 컨트롤로 크기 조절)')}`),
+      /* IAL 없음 = 일부러(0.9.13 234 · 탑 워커 fill 측정 ial-C Z0) — 그라데이션 블럭은 늘 떠 있다(섹션 직속 · position:absolute · 제 x/y) · 스티커·줌과 같은 까닭 */
+      /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위·dataset.gradWidth/gradHeight 무변 · 비율 사슬 기본 끔 */
+      sec('size', `${layoutSizeRowHTML({ prefix: 'grad', chain: { on: ratioLockOn(block, false) },
+        w: { id: 'grad-width-num', value: width, min: 200, max: 1200 }, h: { id: 'grad-height-num', value: height, min: 50, max: 1500 } })}`),   // R8ⓑ(rp120 · 현빈 261119) «우측 컨트롤로 크기 조절» 힌트 걷음 — W/H 칸이 바로 이 줄이다(FigCraft 패널엔 안내 문단 없음 widgets.rs)
+      sec('appearance', appearanceSectionHTML({ prefix: 'grad', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'grad' }) }),   // 표준 Appearance A4 — Opacity 만(새 절)
     ],
   });
 
@@ -281,13 +275,13 @@ export function showGradientProperties(block) {
       _keep = { idx: _modelIdx(_pendingFocus.idx), cls: _pendingFocus.cls, start: null, end: null };
     }
     listEl.innerHTML = stops.map((s, i) => `
-      <div class="prop-color-row grad-stop-row" data-idx="${i}" style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+      <div class="prop-color-row grad-stop-row" data-idx="${i}">
         <div class="prop-color-swatch" style="background:${s.color};position:relative;width:24px;height:24px;border-radius:4px;overflow:hidden;">
           <input type="color" class="grad-stop-color" value="${s.color}" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
         </div>
-        <input type="text" class="prop-color-hex grad-stop-hex" maxlength="7" value="${s.color.replace('#','').toUpperCase()}" style="flex:1;" aria-label="stop ${i+1} 색">
-        <input type="text" class="grad-stop-alpha" value="${Math.round(s.alpha*100)}" style="width:34px;text-align:right;" aria-label="stop ${i+1} opacity">%
-        <input type="number" class="grad-stop-offset" min="0" max="100" value="${Math.round(s.offset*100)}" style="width:48px;" aria-label="stop ${i+1} 위치">%
+        <input type="text" class="prop-color-hex grad-stop-hex" maxlength="7" value="${s.color.replace('#','').toUpperCase()}" aria-label="stop ${i+1} 색">
+        <div class="prop-icon-input"><input type="text" class="grad-stop-alpha" value="${Math.round(s.alpha*100)}" aria-label="stop ${i+1} opacity"><span class="prop-unit">%</span></div>
+        <div class="prop-icon-input"><input type="number" class="grad-stop-offset" min="0" max="100" value="${Math.round(s.offset*100)}" aria-label="stop ${i+1} 위치"><span class="prop-unit">%</span></div>
         <button type="button" class="grad-stop-del" title="삭제" ${stops.length<=2?'disabled':''} style="border:none;background:none;color:${stops.length<=2?'#555':'#c66'};cursor:${stops.length<=2?'default':'pointer'};font-size:14px;">×</button>
       </div>`).join('');
     listEl.querySelectorAll('.grad-stop-row').forEach((row) => {
@@ -421,21 +415,12 @@ export function showGradientProperties(block) {
   }
 
   // 너비/높이 — sticker 패턴: dataset만 갱신, renderGradientBlock으로 cssText 재적용
-  const widthSlider = document.getElementById('grad-width-slider');
-  const widthNum    = document.getElementById('grad-width-num');
-  const applyWidth = (v) => {
-    block.dataset.gradWidth = String(v);
-    rerender();
-  };
-  bindSlider(widthSlider, widthNum, applyWidth, { min: 200, max: 1200 });
-
-  const heightSlider = document.getElementById('grad-height-slider');
-  const heightNum    = document.getElementById('grad-height-num');
-  const applyHeight = (v) => {
-    block.dataset.gradHeight = String(v);
-    rerender();
-  };
-  bindSlider(heightSlider, heightNum, applyHeight, { min: 50, max: 1500 });
+  /* 표준 Layout L2 — 옛 bindSlider 자리(슬라이더 걷음) · 부품 배선(input = 바로 · change = 잘라 + 이력·저장 한 번 · 라벨 끌기 · 비율 사슬) */
+  wireLayoutSection({
+    w: { numberId: 'grad-width-num', min: 200, max: 1200, apply: (v) => { block.dataset.gradWidth = String(v); rerender(); }, read: () => parseInt(block.dataset.gradWidth) || width },
+    h: { numberId: 'grad-height-num', min: 50, max: 1500, apply: (v) => { block.dataset.gradHeight = String(v); rerender(); }, read: () => parseInt(block.dataset.gradHeight) || height },
+    chain: { id: 'grad-ratio', on: ratioLockOn(block, false), set: (on) => setRatioLock(block, on, false) } });
+  wireAppearanceSection({ op: { numberId: 'grad-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약(갈래 E) 없으면 그리기 0
 }
 
 // ── window 노출 ────────────────────────────────────────────────────────────

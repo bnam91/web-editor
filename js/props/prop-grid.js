@@ -1,7 +1,7 @@
 /* ── Grid(다단) 블록 프로퍼티 패널 ──
    구조(컬럼/라인 추가·삭제)는 CDP/updateGridBlock 영역 — 패널은 간격·정렬·행 높이만 다룬다(P1.5: 글자는 캔버스 인라인 편집 — js/block-drag.js). */
 import { propPanel } from '../globals.js';
-import { parseRatio, parseRatioStrict, noticeRatioRejected, buildGridPicker, alignBtn, borderBtn, bindSlider, blockHeaderHTML, disclosureChevronHtml, sliderRowHTML,
+import { parseRatio, parseRatioStrict, noticeRatioRejected, buildGridPicker, alignBtn, borderBtn, bindSlider, blockHeaderHTML, disclosureChevronHtml,
   discSecOpen as _grdSecOpen, discSecToggle as _grdSecToggle, disclosureSectionHtml as _grdDisclosureHtml, wireDisclosureSection as _grdWireDisclosure, animGifBtnHTML, wireAnimGifBtn, checkHTML } from './_helpers.js';
 /* ★상·하한은 한 곳에서만 온다 — IMG_MIN_PCT 는 캔버스 코너 드래그(resizeGridImage)가 쓰는
    «그» 하한이다. 패널의 폭(%) 칸이 같은 수를 쓰게 import 한다(손으로 5 를 적지 않는다). */
@@ -21,6 +21,7 @@ import { gridRows, getGridModel, gridPreviewLine, gridLineHasText, GRID_ROLES, G
 import { GAP_MIN, GAP_MAX } from '../blocks/gap-limits.js';
 import { showGridGutters, hideGridGutters } from '../overlay-handles.js';
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
+import { fillSectionHTML, fillHiddenOf, setFillHiddenKey, wireFillSection } from './_fill-section.js';   // 표준 Fill F5-2 — 블럭 배경 색 줄
 /* ★right-panel-unify U1 — 패널 껍데기는 틀(renderPanel·sec)이 그린다 · 스코프칩(⑥)도 틀 부품. */
 import { renderPanel, sec, scopeChipsHTML, expandSection } from './_panel-frame.js';
 import { positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 머리 엔드슬롯(그리드 «흐름 안에 있음» 줄 걷음 · 현빈 19:22)
@@ -31,6 +32,9 @@ import { wireColorVarChips, parseColorVarName } from './color-var-chips.js';
 import { parseAlphaFromColor, swatchHex, wireHexText, parseHex6, formatHex6 } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokePopover, STROKE_STYLES_CSS, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';   // 표준 Stroke 부품(color-picker 무 import — 이 파일 규율 지킴)
 import { appearanceSectionHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
+import { appearanceHeadToolsHTML } from './_appearance-section.js';   // 표준 Appearance A4(머리 눈)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout L2~L4
+import { wireNumberScrub } from './_helpers.js';   // 너비 칸 라벨 끌기(«빈 값 = 자동» 칸이라 확정 길은 옛 그대로)
 
 /* ══ 줄(line) 선택 — 「지금 우측 패널이 보고 있는 줄」 ═══════════════════════
  * ★블록별로 «주소»(r,c,li)를 기억한다. prop-banner02.js 의 _bn2ActiveLine 선례(어휘까지 빌린다).
@@ -1892,6 +1896,7 @@ function _grdImageSectionHtml(anyHit, block, host = null, coreOnly = false) {
    *   이 절의 단추를 «이미지 선택/교체» 하나로 줄였다(grid-img-crop P1 이 잠금). 바꾸기는 캔버스 우클릭
    *   (#bcm-grid-img-circle — 이미지 줄 위에선 「원형으로/사각으로 바꾸기」)에 있다. 숨긴 칸도 «줄은 남는다»(P1 의 줄 수 4). */
   const circle = !foreign && line.imgShape === 'circle';
+  const _ifgIcon = circle && !!block?.dataset?.ifgPreset && (!line.imgSrc || !!window.ifgIsIconSrc?.(line.imgSrc));   // 0.9.13 110행 — 인포그래픽 원 줄 = 아이콘(Iconify) · 사진이면 옛 길
   /* ══ ★★G20 원 «채움색» · 원 «안 글자» (현빈 2026-10-07 · 길은 지디 ⒜「작은 길」 ＋ ㉠-a) ════════════
    * ★★왜 ★패널이고 ★캔버스가 아닌가 (지디 2026-10-07 ㉠-a 판정 — ⛔되돌리기 전에 이 네 줄을 읽어라)
    *   원형 줄의 ★더블클릭은 ★이미 ★둘 다 차 있다(실측 js/block-drag.js 2306~2319 ＋ 그 위 가지):
@@ -1960,7 +1965,7 @@ function _grdImageSectionHtml(anyHit, block, host = null, coreOnly = false) {
     <div class="prop-section" id="grd-img-section" data-scope="line">
       <div class="prop-section-title">Image</div>
       <div class="prop-row">
-        <button id="grd-img-pick-btn" class="prop-btn-full">${line.imgSrc ? '이미지 교체…' : '이미지 선택…'}</button>
+        <button id="grd-img-pick-btn" class="prop-btn-full">${_ifgIcon ? (line.imgSrc ? '아이콘 교체…' : '아이콘 선택…') : (line.imgSrc ? '이미지 교체…' : '이미지 선택…')}</button>
       </div>
       <div class="prop-row"${(circle || foreign) ? ' style="display:none"' : ''}>
         <span class="prop-label" title="칸 안에서 그림이 차지하는 가로 폭(%). 100 이면 정렬이 안 보인다 — 줄일 데가 없어서다. 비우면 100.">폭(%)</span>
@@ -2026,6 +2031,11 @@ function _grdWireImageSection(block, addr, host = null) {
   const { r, c, li } = hit;
 
   document.getElementById('grd-img-pick-btn')?.addEventListener('click', () => {
+    /* 0.9.13 110행 — 인포그래픽 원 줄 = Iconify(파일 창 아님 · 현빈 1017t1i2 «인포그라피 블럭에서는 이미지 넣을 일이 없어») · 넣기 = grid-ifg-icon-pick ifgInsertIntoSelectedLine 한 문 */
+    if (!foreign && block.dataset.ifgPreset && window.ifgSelectedIconLine?.() && typeof window.openIconifyModal === 'function') {
+      window.openIconifyModal((picked) => { window.ifgInsertIntoSelectedLine?.(picked); }, { hideSize: true, prefix: window.ifgIconLook?.(block)?.set });
+      return;
+    }
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
@@ -2054,11 +2064,14 @@ function _grdWireImageSection(block, addr, host = null) {
     document.getElementById(id)?.addEventListener('change', (e) => {
       const raw = String(e.target.value).trim();
       const v = raw === '' ? undefined : Math.max(lo, Math.min(hi, parseInt(raw, 10) || 0));
+      if (foreign) { host.previewLine(r, c, li, { [field]: v }); host.mark(addr); }   // ★1013t1B2 — 남의 주인(코너 핸들은 그리드 전용)
+      else {
+        gridPreviewLine(block, r, c, li, { [field]: v }, addr.np);
+        _grdSyncLineMark(block, addr);   // 재렌더가 마커를 지웠다 — 다시 붙인다
+      }
       window.pushHistory?.();
-      if (foreign) { host.previewLine(r, c, li, { [field]: v }); host.mark(addr); window.scheduleAutoSave?.(); return; }   // ★1013t1B2 — 남의 주인(코너 핸들은 그리드 전용)
-      gridPreviewLine(block, r, c, li, { [field]: v }, addr.np);
-      _grdSyncLineMark(block, addr);   // 재렌더가 마커를 지웠다 — 다시 붙인다
       window.scheduleAutoSave?.();
+      if (foreign) return;
       window.showGridImageResizeHandle?.(block);   // ★폭/높이가 바뀌면 코너 핸들 자리도 따라가야 한다
     });
   };
@@ -2736,12 +2749,12 @@ function _rowHeightHtml(rows, block) {
   const open = _grdSecOpen(block, 'rowh');
   /* ★⑦-A(현빈 2026-11-13) — 적은 값 = 화면 높이(칸 위아래 여백 포함). 저장은 옛 뜻 그대로 — 보이기/받기만 gridRowFullH/gridRowStoredH 로 환산.
      빈 칸은 「자동 · 지금 높이」를 회색으로 보인다(재서 — 빈값 어휘 「자동」). */
-  const _nowH = (ri) => { const el = block?.querySelector?.(`:scope > .grd-inner > .grd-cell[data-r="${ri}"]`); const h = el ? Math.round(el.offsetHeight) : 0; return h > 0 ? `자동 · ${h}` : '자동'; };
+  const _nowH = (ri) => { const el = block?.querySelector?.(`:scope > .grd-inner > .grd-cell[data-r="${ri}"]`); const h = el ? Math.round(el.offsetHeight) : 0; return h > 0 ? `Hug · ${h}` : 'Hug'; };   // 행 auto = 내용이 정함(FigCraft Hug · 현빈 261125 17:36 · 지디 판정)
   const items = rows.map((r, ri) => `
       <div class="grd-rowh-item-row" style="display:flex;align-items:center;gap:6px;">
         <span class="prop-sublabel" style="width:40px;font-size:11px;color:#888;">행 ${ri + 1}</span>
         <input type="number" class="prop-number grd-row-h-item" data-ri="${ri}" min="0" max="${gridRowFullH(block, ROW_H_MAX)}"
-               placeholder="${r.height === 'auto' ? _nowH(ri) : '자동'}" value="${r.height === 'auto' ? '' : gridRowFullH(block, r.height)}" style="width:70px;">
+               placeholder="${r.height === 'auto' ? _nowH(ri) : 'Hug'}" value="${r.height === 'auto' ? '' : gridRowFullH(block, r.height)}" style="width:70px;">
       </div>`).join('');
   return `
       <div data-scope="row">
@@ -2762,24 +2775,11 @@ ${_grdDisclosureHtml('grd-rowh-toggle', `행 높이 (${rows.length}행)`, open)}
  * ★1열/1행에서는 그 축 갭이 화면에 효과가 없어 죽은 컨트롤이 된다 — cols.length>=2 /
  *   rows.length>=2 일 때만 각각 노출한다(_ratioRowHtml/_rowHeightHtml 과 같은 술어). */
 function _gapRowHtml(cols, rows, colGap, rowGap) {
-  let html = '';
-  if (cols.length >= 2) {
-    html += `
-      <div class="prop-row" data-scope="block">
-        <span class="prop-label">열 간격</span>
-        <input type="range" class="prop-slider" id="grd-col-gap-slider" min="${GRID_COL_GAP_MIN}" max="${GRID_GAP_MAX}" step="2" value="${colGap}">
-        <input type="number" class="prop-number" id="grd-col-gap-number" min="${GRID_COL_GAP_MIN}" max="${GRID_GAP_MAX}" value="${colGap}">
-      </div>`;
-  }
-  if (rows.length >= 2) {
-    html += `
-      <div class="prop-row" data-scope="block">
-        <span class="prop-label">행 간격</span>
-        <input type="range" class="prop-slider" id="grd-row-gap-slider" min="${GRID_ROW_GAP_MIN}" max="${GRID_GAP_MAX}" step="2" value="${rowGap}">
-        <input type="number" class="prop-number" id="grd-row-gap-number" min="${GRID_ROW_GAP_MIN}" max="${GRID_GAP_MAX}" value="${rowGap}">
-      </div>`;
-  }
-  return html;   // ★U1 — 「행/열 사이 간격(px)」 힌트는 라벨이 이미 말한다(prop-hint ≤2)
+  /* ★표준 Layout L3(현빈 261124 L-4 · 시안 #mkp-layoutstd 간격 슬롯) — 열 ↔ · 행 ↕ 두 칸 한 줄(슬라이더 걷음 · id·범위(음수 겹치기 포함)·키 무변) · 1열/1행이면 그 칸만 빠진다(옛 술어 그대로) */
+  const xId = cols.length >= 2 ? 'grd-col-gap-number' : undefined, yId = rows.length >= 2 ? 'grd-row-gap-number' : undefined;
+  if (!xId && !yId) return '';
+  return `
+      <div data-scope="block" title="열 간격(↔) · 행 간격(↕) px">${layoutGapSlotHTML({ xId, yId, x: colGap, y: rowGap, xMin: GRID_COL_GAP_MIN, yMin: GRID_ROW_GAP_MIN, max: GRID_GAP_MAX })}</div>`;
 }
 
 /* ── G19 「블럭 간격」 — 그리드 «밑» 자식 블럭이 하나라도 있을 때만 (죽은 조절칸은 숨긴다 — 위 _gapRowHtml 과 같은 술어) ──
@@ -2793,11 +2793,7 @@ function _childGapRowHtml(block) {
   const v = window.gridChildGap?.(block) ?? 24;
   const lo = window.GRID_CHILD_GAP_MIN ?? 0, hi = window.GRID_CHILD_GAP_MAX ?? 80, st = window.GRID_CHILD_GAP_STEP ?? 2;
   return `
-      <div class="prop-row" data-scope="block">
-        <span class="prop-label" title="격자와 아래 블럭 사이·블럭끼리 간격(px)">블럭 간격</span>
-        <input type="range" class="prop-slider" id="grd-child-gap-slider" min="${lo}" max="${hi}" step="${st}" value="${v}">
-        <input type="number" class="prop-number" id="grd-child-gap-number" min="${lo}" max="${hi}" step="${st}" value="${v}">
-      </div>`;
+      <div data-scope="block" title="격자와 아래 블럭 사이·블럭끼리 간격(px)">${layoutSlotNumberHTML({ id: 'grd-child-gap-number', label: '블럭 간격', value: v, min: lo, max: hi, step: st })}</div>`;   // 표준 Layout L4 블럭 슬롯 숫자(슬라이더 걷음 · id·키·범위·step 무변)
 }
 
 /* ── G19 「＋ 블럭 넣기 ▾」 — 그리드 «밑»에 블럭을 쌓는다(블럭 선택 + T/G/K 는 지금처럼 «뒤 형제»: insert-anchor G3).
@@ -2898,6 +2894,7 @@ function _grdWireOutlineSection(block) {
  * ⛔위치 단추에 data-align 을 붙이지 마라 — prop-text-wireup-align.js 가 .prop-align-btn[data-align] 을 전부 잡아 블럭을 정렬한다.
  * ★라벨 「배경 여백」(현빈 확정) — 패딩(안쪽)도 마진(밀어냄)도 아니다. */
 /* 위치 단추 여섯 — 이름은 객체정렬 «정본 6개» 그대로(align-btn-ssot C3: 「이름이 정확히 그 6개」). 세로 가운데 그림 키는 'middle', CSS 값은 'center'. */
+let _grdBbgCardOpen = true;   // ㉔ 카드 접힘 = 패널 안 기억만(저장 0 · 효과 카드 fxIsCardOpen 과 달리 블럭 키 없음)
 function _grdBlockBgSectionHtml(block) {
   const bg = gridBlockBg(block);
   const toggle = checkHTML({ id: 'grd-bbg-toggle', label: '켜기', checked: bg.on, attrs: 'aria-label="블럭 배경" title="그리드 블럭 전체 뒤에 배경을 깝니다 — 「배경 여백」만큼 블럭 바깥까지"' });   /* ②ⓒ 머리 홀로 켬/끔 = 체크 + «켜기» */
@@ -2933,10 +2930,7 @@ function _grdBlockBgSectionHtml(block) {
   return `
     <div class="prop-section" id="grd-bbg-section" data-scope="block">
       <div class="prop-section-title" style="display:flex;align-items:center;justify-content:space-between;">블럭 배경 ${toggle}</div>
-      <div class="prop-color-row">
-        <span class="prop-label">배경색</span>
-        ${window.colorFieldHTML({ idPrefix: 'grd-bbg', hex: swatchHex(bg.color, '#f5f5f5'), alpha: parseAlphaFromColor(bg.color) })}
-      </div>
+      ${fillSectionHTML({ prefix: 'grd-bbg-fill', hiddenWhy: '', hidden: fillHiddenOf(block), removeWhy: '블럭 배경 끄기 = 제목 옆 토글', colorHtml: window.colorFieldHTML({ idPrefix: 'grd-bbg', hex: swatchHex(bg.color, '#f5f5f5'), alpha: parseAlphaFromColor(bg.color) }) })}   <!-- 표준 Fill F5-2 — 블럭 배경 색 = 표준 줄 · 켬/끔 정본 = 옛 토글(지디 (가) · Stroke 그리드와 같게 · 키 무변) -->
       <div class="prop-row">
         <span class="prop-label">이미지</span>
         <div style="display:flex;gap:4px;flex:1;min-width:0;">
@@ -2945,14 +2939,15 @@ function _grdBlockBgSectionHtml(block) {
         </div>
         <input type="file" id="grd-bbg-img-input" accept="image/*" style="display:none">
       </div>${posRow}
-      ${sliderRowHTML('투명도', 'grd-bbg-op-slider', 'grd-bbg-op-num', { min: 0, max: 100, step: 1, value: bg.opacity })}
       <div class="prop-row" style="align-items:flex-start;">
         <span class="prop-label" style="padding-top:4px;" title="배경을 블럭 «바깥»으로 얼마나 넓힐지 — 이웃을 밀지도, 칸을 줄이지도 않습니다">배경 여백</span>
         <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;">${sub('상하', 'grd-bbg-pady', GRID_BLOCK_BG_PAD_Y_MAX, 4, bg.padY)}${sub('좌우', 'grd-bbg-padx', GRID_BLOCK_BG_PAD_X_MAX, 2, bg.padX)}
         </div>
       </div>
       ${/* ★GRID-BG-RADIUS-SHADOW-01 — 「코너」 = 프레임 Style 절과 같은 말·같은 범위(prop-frame.js ss-radius 0~80) · 같은 그리개 sliderRowHTML */
-        appearanceSectionHTML({ prefix: 'grd-bbg', radius: { numberId: 'grd-bbg-radius-num', value: bg.radius, max: GRID_BLOCK_BG_RADIUS_MAX } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 · 자리 = 블럭 배경 슬롯 안 그대로 -->
+        /* ★qa1642 ㉓㉔(현빈 261126) — 투명도·모서리 = 표준 Appearance 한 줄(Opacity | Corner radius · FigCraft Appearance) · 옛 투명도 슬라이더 걷음 · 그 줄 = 펼친 prop-cell-card(텍스트 Effects 카드 꼴 · 머리 누름 접기) · 저장 키 blockBgOpacity·blockBgRadius 무변 */
+        `<div class="prop-cell-card${_grdBbgCardOpen ? ' expanded' : ''}" id="grd-bbg-card"><div class="prop-cell-card-header" id="grd-bbg-card-head"><span class="prop-cell-card-title" style="flex:1;" title="배경 상자 전체(색·이미지) — Opacity 는 위 Fill 색의 알파와 따로 곱해진다(dataset.blockBgOpacity · 층 opacity)">Background</span></div><div class="prop-cell-card-body" id="grd-bbg-card-body"${_grdBbgCardOpen ? '' : ' hidden'}>${
+        appearanceSectionHTML({ prefix: 'grd-bbg', op: { value: bg.opacity }, radius: { numberId: 'grd-bbg-radius-num', value: bg.radius, max: GRID_BLOCK_BG_RADIUS_MAX } })}</div></div>`}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 · 자리 = 블럭 배경 슬롯 안 그대로 -->
     </div>`;   /* ★U1 — 그림자(fxSectionHtml 'grdbb')는 Effects 절로 옮겼다(showGridProperties · _grdBlockBgFxHtml) */
 }
 
@@ -2970,6 +2965,7 @@ function _grdWireBlockBgSection(block) {
   const commit = (patch, opts) => _grdToastCellFail(window.updateGridBlock?.(block.id, { blockBg: patch }, opts));
   tg.addEventListener('change', () => commit({ on: tg.checked }));
   if (!tg.checked) return;
+  wireFillSection({ prefix: 'grd-bbg-fill', adapter: { hide: (on) => { setFillHiddenKey(block, on); window.scheduleAutoSave?.(); }, commit: () => window.pushHistory?.() } });   // 217 16판 ② — 눈 산다(섹션·프레임 꼴 · − = 제목 옆 토글 그대로) · 그리기 = css 규칙 한 줄(.grd-bg 색만 · 그림 그대로)
   window.wireColorField?.('grd-bbg', {
     initialAlpha: parseAlphaFromColor(gridBlockBg(block).color),
     onApply: (c) => { block.dataset.blockBgColor = c; window.applyGridBlockBg?.(block); window.scheduleAutoSave?.(); },
@@ -2989,10 +2985,10 @@ function _grdWireBlockBgSection(block) {
   document.querySelectorAll('#grd-bbg-pos-x [data-bbg-h]').forEach(b => b.addEventListener('click', () => commit({ pos: `${b.dataset.bbgH} ${cur()[1]}` })));
   document.querySelectorAll('#grd-bbg-pos-y [data-bbg-v]').forEach(b => b.addEventListener('click', () => commit({ pos: `${cur()[0]} ${b.dataset.bbgV}` })));
   const live = (key) => (v) => { block.dataset[key] = String(v); window.applyGridBlockBg?.(block); };
-  bindSlider(document.getElementById('grd-bbg-op-slider'), document.getElementById('grd-bbg-op-num'), live('blockBgOpacity'), { min: 0, max: 100 });
   bindSlider(document.getElementById('grd-bbg-pady-slider'), document.getElementById('grd-bbg-pady-num'), live('blockBgPadY'), { min: 0, max: GRID_BLOCK_BG_PAD_Y_MAX });
   bindSlider(document.getElementById('grd-bbg-padx-slider'), document.getElementById('grd-bbg-padx-num'), live('blockBgPadX'), { min: 0, max: GRID_BLOCK_BG_PAD_X_MAX });
-  wireAppearanceSection({ radius: { numberId: 'grd-bbg-radius-num', max: GRID_BLOCK_BG_RADIUS_MAX, apply: live('blockBgRadius') } });   // 표준 Appearance A3(옛 bindSlider · 슬라이더 걷음 · change = 이력 + 저장 같음)
+  wireAppearanceSection({ op: { numberId: 'grd-bbg-opacity', apply: live('blockBgOpacity') }, radius: { numberId: 'grd-bbg-radius-num', max: GRID_BLOCK_BG_RADIUS_MAX, apply: live('blockBgRadius') } });   // ㉓ 투명도 = 옛 bindSlider 몫(input 그림 · change 이력+저장)
+  document.getElementById('grd-bbg-card-head')?.addEventListener('click', () => { const b = document.getElementById('grd-bbg-card-body'); if (!b) return; _grdBbgCardOpen = b.hidden; b.hidden = !_grdBbgCardOpen; document.getElementById('grd-bbg-card')?.classList.toggle('expanded', _grdBbgCardOpen); });   // ㉔ 효과 카드 머리와 같은 접기   // 표준 Appearance A3(옛 bindSlider · 슬라이더 걷음 · change = 이력 + 저장 같음)
   window.wireFxSection?.(block, 'grdbb', () => window.showGridProperties?.(block));   // GRID-BG-RADIUS-SHADOW-01 — 에셋과 같은 배선
 }
 
@@ -3170,7 +3166,7 @@ function _grdPadExcludeSectionHtml(block) {
     padding: `<div data-scope="block">
       ${_grdCellPadYRowHtml(block)}
       <div class="prop-row" style="align-items:center;gap:6px;${hideBleed ? 'display:none;' : ''}" title="섹션 좌우 패딩을 «넘어» 이 그리드만 전폭으로 폅니다 (에셋 블록의 「에셋블록 제외」와 같은 동작)">   <!-- ★t2-08 ⓐ 펼 것이 없으면 줄째 숨김(옛: 이름표·스위치 각각 display:none — check 이관 때 빠졌던 것 되살림) -->
-        ${checkHTML({ id: 'grd-use-padx', label: '좌우 패딩 제외 (전폭)', checked: on })}
+        ${checkHTML({ id: 'grd-use-padx', label: '패딩 제외', checked: on })}
       </div>
     </div>`,
     /* ★«흐름 안에 있음»/«섹션 위에 떠 있음» 상태 줄 걷음(현빈 261124 19:22 «없어도 될 듯» · 6-2 disabled + 툴팁과 같은 말) — IAL 단추 = 표준 Position 머리 엔드슬롯(회전 없음 → 슬라이드 막힘) · id grd-float-toggle 무변 */
@@ -3211,20 +3207,14 @@ function _grdWidthMax(block) {
   const w = Math.floor(box.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
   return w > 0 ? Math.max(GRID_WIDTH_MIN, Math.min(GRID_WIDTH_MAX, w)) : GRID_WIDTH_MAX;
 }
+/* ★표준 Layout L2·L4(현빈 261124 L-2 19:22 · 시안 #mkp-layoutstd ①-b «너비 모드(그리드)») — 옛 «너비» 슬라이더 + «100%» 단추 → W 칸 + 너비 모드 드롭다운(고정 / 100% = 이미 있는 두 모드만)
+ *  · 높이 칸 없음(높이 = 칸·줄이 정한다) ⇒ 비율 사슬 막힘(LAY_AUTO_WHY) · 숫자 칸 id·범위·키(data-grid-width) 무변
+ *  · 빈 칸 = 자동(placeholder «자동» — 부품 칸엔 placeholder 가 없어 배선에서 단다 · 떠 있으면 안 단다) · 떠 있으면 모드 막힘(옛 «100%» disabled 자리) */
 function _grdWidthRowHtml(block) {
   const w = _grdWidthNow(block);
-  const wMax = _grdWidthMax(block);
-  const sliderVal = w.val ?? Math.min(wMax, Math.max(GRID_WIDTH_MIN, Math.round(block.offsetWidth) || GRID_WIDTH_MIN));
-  const autoTitle = w.floating
-    ? '떠 있는 동안은 굳힌 폭이 정본이라 «자동»으로 못 돌린다 — Ignore Auto Layout 을 끄고 누르세요'
-    : (w.auto ? '지금 자동 — 담는 그릇 폭을 다 쓴다' : '정한 폭을 지우고 담는 그릇 폭을 다 쓰게(100%) 되돌린다');
-  return `
-      <div class="prop-row">
-        <span class="prop-label" title="그리드 블럭 자체의 너비(px, ${GRID_WIDTH_MIN}~${wMax} — 담는 그릇 폭까지). 비우면 자동(100%)">너비</span>
-        <input type="range" class="prop-slider" id="grd-width-slider" min="${GRID_WIDTH_MIN}" max="${wMax}" step="1" value="${sliderVal}">
-        <input type="number" class="prop-number" id="grd-width-number" min="${GRID_WIDTH_MIN}" max="${wMax}" value="${w.val ?? ''}"${w.floating ? '' : ' placeholder="자동"'}>
-        <button type="button" class="prop-btn-sm${w.auto ? ' active' : ''}" id="grd-width-auto" title="${autoTitle}"${w.floating ? ' disabled' : ''}>100%</button>
-      </div>`;
+  return layoutSizeRowHTML({ prefix: 'grd', chain: { on: false, blocked: LAY_AUTO_WHY },
+    w: { id: 'grd-width-number', value: w.val ?? '', min: GRID_WIDTH_MIN, max: _grdWidthMax(block) },
+    mode: { w: { id: 'grd-width-mode', value: w.auto ? 'fill' : 'fixed', options: [['fixed', ...LAY_SIZING.fixed], ['fill', ...LAY_SIZING.fill]] } } });
 }
 /* ★제4안 「위아래 여백」(2026-10-05 · lane-grid-height) — 그리드 «한 값»이 모든 칸 위·아래 여백에 더해진다(cellPadY).
  *  읽는 문 = grid-block.js getGridCellPadY · 쓰는 문 = updateGridBlock{cellPadY}(히스토리 한 칸) · 상한 = GRID_CELL_PAD_Y_MAX(한 자리).
@@ -3252,33 +3242,20 @@ function _grdWireCellPadY(block) {
   });
 }
 function _grdWireWidth(block) {
-  const slider = document.getElementById('grd-width-slider');
   const number = document.getElementById('grd-width-number');
-  const autoBtn = document.getElementById('grd-width-auto');
+  const mode = document.getElementById('grd-width-mode');
+  const floating = block.dataset.overlayBlock === 'true';
   const clamp = (v) => Math.min(_grdWidthMax(block), Math.max(GRID_WIDTH_MIN, Math.round(v)));   // ★K1 ⒝ — 패널 입력 상한 = 그릇 폭(위 _grdWidthMax 한 자리)
-  if (slider) {
-    let armed = false;
-    /* ★양쪽 끝 표본 — 시작 = 첫 input 직전(pushHistoryStartSample), 끝 = change. mousedown 에 걸면
-       키보드(화살표)로 미는 길이 시작 표본을 못 찍는다. */
-    slider.addEventListener('input', () => {
-      if (!armed) {
-        armed = true;
-        if (typeof window.pushHistoryStartSample === 'function') window.pushHistoryStartSample('그리드 너비');
-        else window.pushHistory?.('그리드 너비');
-      }
-      const v = window.applyGridOwnWidth?.(block, clamp(Number(slider.value)));
-      if (v != null && number) number.value = v;
-      autoBtn?.classList.remove('active');
-    });
-    slider.addEventListener('change', () => {
-      if (!armed) return;
-      armed = false;
-      window.pushHistory?.('그리드 너비');   // ★끝 표본
-      window.scheduleAutoSave?.();
-      showGridProperties(block);
-    });
-  }
   if (number) {
+    if (!floating) number.placeholder = 'Fill';   // ★빈 칸 = 자동(가드 셋째 축 · 비지 않은 placeholder) — 떠 있으면 안 단다(자동이 없다) · 모드 낱말 영어(현빈 261125 17:36 · Fill = 줄 폭)
+    /* ★상한은 마크업이 이미 잰 값(number.max = _grdWidthMax)을 읽는다 — 배선 때 다시 재면(getComputedStyle·clientWidth) 막 그린 패널의 스타일·레이아웃을 강제로 굳혀
+       바로 뒤 접이식 쉐브론 클릭이 0.12s 회전 전이를 탄다(grid-panel-icon-spec A3 · 탑 DOM ×3 실측 · 옛 판은 배선 때 안 쟀다) */
+    const wMax = Number(number.max) || GRID_WIDTH_MAX;
+    number.title = `그리드 블럭 자체의 너비(px, ${GRID_WIDTH_MIN}~${wMax} — 담는 그릇 폭까지). 비우면 자동(100%)`;
+    /* 라벨 끌기(옛 슬라이더 자리) — 놓을 때 change 한 번 = 아래 확정 길 한 번(이력 한 칸) · 자동(빈 칸)에서 잡으면 지금 그려진 폭에서 시작 */
+    const scrub = document.getElementById('grd-width-number-scrub');
+    scrub?.addEventListener('pointerdown', () => { if (String(number.value).trim() === '') number.value = String(clamp(block.offsetWidth || GRID_WIDTH_MIN)); });
+    wireNumberScrub(scrub, number, { min: GRID_WIDTH_MIN, max: wMax });
     /* ⛔입력 «도중»(input)엔 안 쓴다 — 「500」을 치는 길에 「5」가 40 으로 죄여 그려진다. 확정(change = Enter·포커스 이탈) 때 한 번. */
     number.addEventListener('change', () => {
       const raw = String(number.value).trim();
@@ -3294,11 +3271,17 @@ function _grdWireWidth(block) {
       if (_grdToastCellFail(window.updateGridBlock?.(block.id, { width: v }))) number.value = _grdWidthNow(block).val ?? '';
     });
   }
-  if (autoBtn) {
-    autoBtn.addEventListener('click', () => {
-      if (autoBtn.disabled || block.dataset.overlayBlock === 'true') return;
-      if (window.getGridWidth?.(block) == null && block.dataset.gridWidthAuto === undefined) return;   // 이미 자동
-      _grdToastCellFail(window.updateGridBlock?.(block.id, { width: null }));
+  if (mode) {
+    /* 너비 모드 — 100% = 옛 «100%» 단추 길(키 지움 updateGridBlock width:null) · 고정 = 지금 그려진 폭을 키로(그 뒤 W 칸으로 고친다) */
+    if (floating) { mode.disabled = true; mode.title = 'Width sizing — 떠 있는 동안은 굳힌 폭이 정본이라 «Fill»로 못 돌린다 — Ignore Auto Layout 을 끄고 고르세요'; }   // 모드 낱말 영어(현빈 261125 17:36)
+    mode.addEventListener('change', () => {
+      if (mode.disabled || block.dataset.overlayBlock === 'true') return;
+      if (mode.value === 'fill') {
+        if (window.getGridWidth?.(block) == null && block.dataset.gridWidthAuto === undefined) return;   // 이미 자동
+        _grdToastCellFail(window.updateGridBlock?.(block.id, { width: null }));
+      } else if (window.getGridWidth?.(block) == null) {
+        _grdToastCellFail(window.updateGridBlock?.(block.id, { width: clamp(block.offsetWidth || GRID_WIDTH_MIN) }));
+      }
     });
   }
 }
@@ -3806,9 +3789,9 @@ function _grdWireLineSection(block, addr, host = null) {
     const raw = String(e.target.value).trim();
     const v = raw === '' ? undefined
       : Math.max(GAP_MIN, Math.min(GAP_MAX, parseInt(raw, 10) || 0));
-    window.pushHistory?.();
     H.previewLine(r, c, li, { height: v }, addr.np);
     H.mark(addr);   // 재렌더가 마커를 지웠다 — 다시 붙인다
+    window.pushHistory?.();
     window.scheduleAutoSave?.();
   });
 
@@ -3822,9 +3805,9 @@ function _grdWireLineSection(block, addr, host = null) {
     const rawV = String(e.target.value).trim();
     const v = rawV === '' ? undefined
       : Math.max(GRID_DIVIDER_H_MIN, Math.min(GRID_DIVIDER_H_MAX, parseInt(rawV, 10) || GRID_DIVIDER_H_MIN));
-    window.pushHistory?.();
     H.previewLine(r, c, li, { height: v }, addr.np);
     H.mark(addr);   // 재렌더가 마커를 지웠다 — 다시 붙인다
+    window.pushHistory?.();
     window.scheduleAutoSave?.();
   });
   /* ★구분선 너비(%) — 1109t1A3 현빈 「너비 조절」. 굵기와 같은 길 · 이미지 폭과 같은 5~100 클램프 · 빈 칸 = 꽉 참. */
@@ -3884,8 +3867,8 @@ function _grdWireLineSection(block, addr, host = null) {
   document.getElementById('grd-line-reset')?.addEventListener('click', () => {
     const cleared = {};
     _GRD_TYPO_FIELDS.forEach(k => { cleared[k] = undefined; });
-    window.pushHistory?.();
     H.previewLine(r, c, li, cleared, addr.np);   // ★np — 중첩 안 줄도 같은 길로(T-220)
+    window.pushHistory?.();
     window.scheduleAutoSave?.();
     H.show({ r, c, li, ...(addr.np ? { np: addr.np } : {}) });   // np — 두 칸 안 줄도 그 줄로 다시 연다
   });
@@ -4147,14 +4130,14 @@ ${_flattenRowHtml(rows, cols)}
     ${_grdNestColVAlignHtml(_nestHit, block)}
     ${_anyHit ? '' : _grdKidsAddSectionHtml()}`),
       sec('padding', _pad3.padding),
-      sec('appearance', _grdImageClipOfHit(_anyHit || _nestD1, block)),
+      sec('appearance', `<div data-scope="block">${appearanceSectionHTML({ prefix: 'grd', op: { value: window.readBlockOpacity?.(block) ?? 100 } })}</div>${_grdImageClipOfHit(_anyHit || _nestD1, block)}`, { headTools: appearanceHeadToolsHTML({ prefix: 'grd' }) }),   // 표준 Appearance A4 — 블럭 Opacity(맨 앞 · 블럭 스코프) + 옛 그림 자르기 그대로
       sec('typography', _grdScopeWrap('line', _typo.typo)),
       sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_anyHit ? '' : _grdBlockBgSectionHtml(block)}`),
       sec('stroke', `${_borderSectionHtml(_cellBorder)}
     ${_grdOutlineSectionHtml(block)}
     ${_grdRuleSectionHtml(block)}`, { headTools: strokeHeadToolsHTML({ prefix: 'grd-stroke', on: _cellBorder.width > 0 }) }),   // 머리 ＋/− = «모든 칸 테두리» 켬/끔(지디 261123)
       /* ★U0b — 추가 목록은 머리(headTools)로 · 걸린 카드는 몸으로 · 절 id = #<P>-fx-section(배선·spec 이 그 id 를 본다). 몸이 비어도 머리가 있으면 절이 선다. */
-      _fx ? sec('effects', _grdScopeWrap(_fx.scope, _fx.body), { headTools: _fx.headTools, id: _fx.id }) : sec('effects', ''),
+      _fx ? sec('effects', _grdScopeWrap(_fx.scope, _fx.body), { headTools: _fx.headTools, id: _fx.id }) : sec('effects', '', { headTools: window.fxAddOffHTML?.('grd', '붙일 효과가 없다 — 블럭 배경을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과') || '', id: 'grd-fx-section' }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       /* 0.9.13 MOTION 3단계 ③ 신호등 — 블럭만 고른 상태(줄 주소 없음)에만 GIF 단추 · 틀의 Export 절(텍스트 패널 txt-anim-section 과 같은 자리) · 줄 편집 중엔 절째 없음 */
       sec('export', _curAddr ? '' : animGifBtnHTML(), { id: 'grd-anim-section' }),
     ],
@@ -4300,33 +4283,17 @@ ${_flattenRowHtml(rows, cols)}
    *   다시 그려 포커스가 든 input 이 교체되고 타이핑/드래그가 끊긴다(색 피커·비율 입력과 같은 함정).
    * ★dataset.gap(레거시 균일값)은 여기서 손대지 않는다 — 패널 슬라이더 조작은 rowGap/colGap 만
    *   갱신한다(현빈 확정 정책: API 의 gap 호출만 양축 동시 갱신, 패널은 축별). */
-  const colGapSlider = document.getElementById('grd-col-gap-slider');
-  const colGapNumber = document.getElementById('grd-col-gap-number');
-  if (colGapSlider && colGapNumber) {
-    bindSlider(colGapSlider, colGapNumber, (v) => {
-      block.dataset.colGap = String(v);
-      window.renderGridBlock?.(block);
-      window._grdSyncLineMark?.(block, grdGetActiveLine(block));
-    }, { min: GRID_COL_GAP_MIN, max: GRID_GAP_MAX });   // ★t6-02 열도 음수(겹치기) — GRID_COL_GAP_MIN 주석(grid-block.js)
-  }
-  const rowGapSlider = document.getElementById('grd-row-gap-slider');
-  const rowGapNumber = document.getElementById('grd-row-gap-number');
-  if (rowGapSlider && rowGapNumber) {
-    bindSlider(rowGapSlider, rowGapNumber, (v) => {
-      block.dataset.rowGap = String(v);
-      window.renderGridBlock?.(block);
-      window._grdSyncLineMark?.(block, grdGetActiveLine(block));
-    }, { min: GRID_ROW_GAP_MIN, max: GRID_GAP_MAX });   // ★행만 음수(겹치기) — GRID_ROW_GAP_MIN 주석(grid-block.js)
-  }
-  /* G19 「블럭 간격」 — 그릇 겉모습만 바꾼다(그리드 재렌더 불필요). 이력은 bindSlider 규약 그대로. */
-  const kidGapSlider = document.getElementById('grd-child-gap-slider');
-  const kidGapNumber = document.getElementById('grd-child-gap-number');
-  if (kidGapSlider && kidGapNumber) {
-    bindSlider(kidGapSlider, kidGapNumber, (v) => {
-      block.dataset.childGap = String(v);
-      window.applyGridChildGap?.(block);
-    }, { min: window.GRID_CHILD_GAP_MIN ?? 0, max: window.GRID_CHILD_GAP_MAX ?? 80 });
-  }
+  /* ★표준 Layout L3 — 옛 bindSlider 두 쌍 자리(슬라이더 걷음) · 같은 쓰기 · 부품 배선(input = 범위 안이면 바로 · change = 잘라 + 이력·저장 한 번 · 빈 칸 = 되돌림 · 라벨 끌기) · 축마다 제 하한(음수 겹치기) */
+  const _gapAxis = (numberId, key, min) => document.getElementById(numberId) && { numberId, min, max: GRID_GAP_MAX, apply: (v) => {
+    block.dataset[key] = String(v);
+    window.renderGridBlock?.(block);
+    window._grdSyncLineMark?.(block, grdGetActiveLine(block));
+  } };
+  wireLayoutSection({ w: _gapAxis('grd-col-gap-number', 'colGap', GRID_COL_GAP_MIN), h: _gapAxis('grd-row-gap-number', 'rowGap', GRID_ROW_GAP_MIN) });
+  /* G19 「블럭 간격」 — 그릇 겉모습만 바꾼다(그리드 재렌더 불필요) · 표준 Layout L4 블럭 슬롯 숫자(옛 bindSlider 자리) */
+  wireLayoutSection({ w: { numberId: 'grd-child-gap-number', min: window.GRID_CHILD_GAP_MIN ?? 0, max: window.GRID_CHILD_GAP_MAX ?? 80, step: window.GRID_CHILD_GAP_STEP ?? 2,
+    apply: (v) => { block.dataset.childGap = String(v); window.applyGridChildGap?.(block); } } });
+  wireAppearanceSection({ op: { numberId: 'grd-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
   /* G19 「＋ 블럭 넣기 ▾」 — 고르면 바로 넣고 머리로 되돌린다(「＋ 줄 추가 ▾」와 같은 꼴). */
   const kidAdd = document.getElementById('grd-kid-add-kind');
   kidAdd?.addEventListener('change', () => {
@@ -4488,9 +4455,9 @@ ${_flattenRowHtml(rows, cols)}
       /* ★⑦-A — 받은 값 = 보이는 높이 · 저장 = 그 값 − 2·cellPadY(0 하한 · ROW_H_MAX 상한). */
       const v = raw === '' ? 'auto' : Math.min(ROW_H_MAX, gridRowStoredH(block, parseInt(raw) || 0));
       curRows[ri] = { height: v };
-      window.pushHistory?.();
       block.dataset.rows = JSON.stringify(curRows);
       window.renderGridBlock?.(block);
+      window.pushHistory?.();
       window.scheduleAutoSave?.();
       inp.value = v === 'auto' ? '' : gridRowFullH(block, v);   // 정규화 결과(보이는 높이)로 되씀(비율 입력과 동일 패턴)
     });

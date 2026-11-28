@@ -11,6 +11,7 @@
    - window.show*Properties, window.layerDragSrc, window.layerMultiDragTargets
 ══════════════════════════════════════ */
 import { isShapeFrame as _isShapeFrameEl } from '../shape-frame.js';
+import { growGroupToFitChildren } from '../frame-geometry.js';   /* t13B-03 R1·R3 — 레이어로 넣어도 그룹 상자가 따라 늘어난다 */
 import { gridCircleIconSvg } from '../blocks/grid-circle-icon.js';
 import { isBuzzFrame, buzzIconSvg } from '../blocks/buzz-mark.js';   /* 버즈(1012t1Z5) — 판정 · 아이콘 한 벌(패널 머리와 같은 것) */
 
@@ -151,7 +152,7 @@ function addLayerRename(nameSpan, targetEl, fallbackName, datasetKey = 'layerNam
       window.pushHistory?.();
     };
     const onKeyDown = ev => {
-      if (ev.key === 'Enter')  { ev.preventDefault(); nameSpan.blur(); }
+      if (ev.key === 'Enter' && !ev.isComposing)  { ev.preventDefault(); nameSpan.blur(); }   // 한글 조합 중 Enter 는 조합 확정 몫(리뷰3 IME)
       if (ev.key === 'Escape') { nameSpan.textContent = orig; nameSpan.blur(); }
     };
     nameSpan.addEventListener('keydown', onKeyDown);
@@ -227,7 +228,7 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
        현빈이 볼 화면을 통째로 바꾸는 일이라 별도 항목으로 올린다.
      ★안전 확인: 이 문자열을 «판정»에 쓰는 코드는 0건이다. 읽는 두 자리
        (layer-panel.js:614·:749)는 aria-label 문구를 조립하는 데만 쓴다 — 기능이 안 깨진다. */
-  const typeLbls  = { dimension:'Dimension', heading:'Text',    body:'Text',  caption:'Text',   label:'Label', bullet:'Text', asset:'Image', gap:'Gap', 'icon-circle':'Image', table:'Component', 'label-group':'Tags', divider:'Divider', bridge:'Component', grid:'Grid', infocard:'Component', innercard:'Component', modal:'Component', graph:'Component', 'icon-text':'Text', joker:'Joker', canvas:'Card', banner02:'Banner', comparison:'Component', iconify:'Icon', mockup:'Mockup', vector:'Vector', step:'Component', chat:'Component', laurel:'Component', zoom:'Zoom', gradient:'Sticker', 'speech-bubble':'Text', 'shape-rectangle':'Shape', 'shape-ellipse':'Shape', 'shape-line':'Shape', 'shape-arrow':'Shape', 'shape-polygon':'Shape', 'shape-star':'Shape', qa:'Component', coupon:'Coupon', cert:'Documents', slide:'Slides', quote:'Quote', radial:'Radial', annotation:'Sticker', marking:'Sticker', sticker:'Sticker' };
+  const typeLbls  = { dimension:'Dimension', heading:'Text',    body:'Text',  caption:'Text',   label:'Label', bullet:'Text', asset:'Image', gap:'Gap', 'icon-circle':'Image', table:'Component', 'label-group':'Tags', divider:'Divider', bridge:'Component', grid:'Grid', infocard:'Component', innercard:'Component', modal:'Component', graph:'Component', 'icon-text':'Text', joker:'Joker', canvas:'Card', banner02:'Banner', comparison:'Component', iconify:'Icon', mockup:'Mockup', vector:'Vector', step:'Component', chat:'Component', laurel:'Component', zoom:'Zoom', gradient:'Gradient', 'speech-bubble':'Text', 'shape-rectangle':'Shape', 'shape-ellipse':'Shape', 'shape-line':'Shape', 'shape-arrow':'Shape', 'shape-polygon':'Shape', 'shape-star':'Shape', qa:'Component', coupon:'Coupon', cert:'Documents', slide:'Slides', quote:'Quote', radial:'Radial', annotation:'Sticker', marking:'Sticker', sticker:'Sticker' };
 
   const item = document.createElement('div');
   item.className = 'layer-item';
@@ -245,9 +246,7 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
   item.tabIndex = 0;
   item.setAttribute('role', 'button');
   item.setAttribute('aria-label', `${displayName} 레이어`);
-  item.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); item.click(); }
-  });
+  item.addEventListener('keydown', e => _rowKey(e, item, block));
   item._dragTarget = dragTarget;
   addLayerRename(item.querySelector('.layer-item-name'), block, labels[type] || type);
 
@@ -436,9 +435,7 @@ function makeLayerGroupItem(groupEl, sec, appendRowFn) {
   header.tabIndex = 0;
   header.setAttribute('role', 'button');
   header.setAttribute('aria-label', `${name} 그룹`);
-  header.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); header.click(); }
-  });
+  header.addEventListener('keydown', e => _rowKey(e, header, groupEl));
   header.querySelector('.layer-item-name').textContent = name;   // ★이름은 글자로 (T-049)
   addLayerRename(header.querySelector('.layer-item-name'), groupEl, 'Group', 'name');
 
@@ -817,6 +814,58 @@ function makeLayerGridItem(block, dragTarget, sec, depth = 1, appendRowFn) {
 }
 
 /* 레이어 Frame 아이템 생성 */
+/* 66행 LAYER-PANEL-DROP-INTO-FRAME-01 — 레이어 줄을 프레임 줄에 놓아 «안으로 넣기». 받기 몸 = 캔버스와 같은 ssEl._acceptIntoFrame(block-drag.js).
+   거절(손 0): 다중 · 섹션 줄 · 떠 있는 것(스티커·그라데이션·dataset x/y 정본·오버레이) · 자기/조상 · 이미 그 자유 프레임 자식 · 블럭/프레임/row 아닌 것 */
+function _layerIntoSrc(ssEl) {
+  if (window.layerMultiDragTargets?.length > 1 || !ssEl._acceptIntoFrame) return null;
+  const src = window.layerDragSrc?._dragTarget;
+  if (!src?.isConnected || src === ssEl || src.contains(ssEl)) return null;
+  if (src.matches('.section-block, .sticker-block, .gradient-block, .overlay-tb') || src.closest('.asset-overlay')) return null;
+  if ((src.dataset.x != null && src.dataset.y != null) || src.dataset.overlayBlock === 'true') return null;
+  if (!src.matches(`.frame-block, .row, ${window.SECTION_BLOCK_TYPE_SEL}`)) return null;
+  if (ssEl.dataset.freeLayout === 'true' && src.parentElement === ssEl) return null;
+  /* 섹션 끝 여백(섹션 층 마지막 gap) — 섹션의 «끝» 자리라 프레임에 들면 섹션 놓기 기준이 사라진다 · 프레임 안 gap 은 넣을 수 있다 */
+  if (src.classList.contains('gap-block') && src.parentElement?.matches('.section-inner, .section-merged-part')
+      && [...src.parentElement.children].filter(c => c.classList.contains('gap-block')).pop() === src) return null;
+  return src;
+}
+/* zone = 놓는 자리 · box = 자식 칸(있으면 그 안 선 자리 앞에 넣음 · 없으면 끝).
+   ★문턱 하나(머리 줄 높이 기준): 위 1/4 · 가운데 1/2 · 아래 1/4 — 가운데(25%<y<75%)만 «안으로» · 위·아래 1/4 는 손 안 대고 바깥 칸(옛 순서 바꾸기 선)으로 버블 */
+function _bindLayerInto(zone, ssEl, box, mark = zone) {
+  const free = () => ssEl.dataset.freeLayout === 'true';
+  const inMid = (e) => { const r = zone.getBoundingClientRect(); return e.clientY > r.top + r.height / 4 && e.clientY < r.bottom - r.height / 4; };
+  const inZone = (e) => window.layerDragSrc && (box || inMid(e));
+  /* 흐름 자식 칸 = 그 자리 선 · 머리 가운데 또는 자유 프레임(자리 = 바닥+16 · 순서 무시) = 머리 줄 «안으로» 테두리 */
+  const place = (e) => {
+    window.clearLayerIndicators();
+    if (!box || free()) { mark.classList.add('layer-drop-into'); return; }
+    const ind = document.createElement('div');
+    ind.className = 'layer-drop-indicator';
+    box.insertBefore(ind, window.getLayerDragAfterItem(box, e.clientY) || null);
+  };
+  zone.addEventListener('dragover', e => {
+    if (!inZone(e) || !_layerIntoSrc(ssEl)) { mark.classList.remove('layer-drop-into'); return; }   // 리뷰 ❷ 거절·띠 밖 = 막지 않고 바깥(옛 섹션 순서 바꾸기)으로
+    e.preventDefault(); e.stopPropagation();
+    place(e);
+  });
+  zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) mark.classList.remove('layer-drop-into'); });
+  zone.addEventListener('drop', e => {
+    if (!inZone(e)) return;
+    const src = _layerIntoSrc(ssEl);
+    if (!src) { mark.classList.remove('layer-drop-into'); return; }   // 리뷰 ❷ 바깥 처리기가 받는다
+    e.preventDefault(); e.stopPropagation();
+    let before = null;
+    if (box && !free()) {
+      if (!box.querySelector(':scope > .layer-drop-indicator')) place(e);
+      before = box.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null;
+      while (before && before.parentElement !== ssEl) before = before.parentElement;   // 줄은 row 안 블럭일 수 있다 → ssEl 직계까지 올림
+    }
+    window.clearLayerIndicators();
+    ssEl._acceptIntoFrame(src, before);   // 기록(넣기 전·뒤)은 받기 쪽이 한다(리뷰 ❸ · 두 길 같게)
+    window.layerDragSrc = null;
+  });
+}
+
 function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   const wrapper = document.createElement('div');
   wrapper.className = 'layer-item';
@@ -860,9 +909,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   wrapper.tabIndex = 0;
   wrapper.setAttribute('role', 'button');
   wrapper.setAttribute('aria-label', `${name} ${typeLabel}`);
-  wrapper.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wrapper.click(); }
-  });
+  wrapper.addEventListener('keydown', e => _rowKey(e, wrapper, ssEl));
   wrapper.setAttribute('draggable', 'true');
   wrapper.addEventListener('click', e => {
     if (e.target.classList.contains('editing')) return;
@@ -870,7 +917,9 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
        예전엔 프레임 줄만 ⇧/⌘ 를 «안 보고» deselectAll 로 시작해서, 레이어패널에서
        글자를 고른 뒤 그룹 줄을 ⇧클릭하면 먼저 고른 것이 풀렸다(실측).
        ⇒ 판정은 캔버스와 같은 toggleBlockSelect 가 한다(⇧ = ⌘ = 넣고 빼기 · 현빈 7042 피그마식). */
-    if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(ssEl, sec); return; }
+    /* ★175행 LAYER-MULTISELECT-COUNT-WRONG-01 — 도형 줄의 보조키는 «도형»을 넣고 뺀다(맨클릭 selectShapeBlock · 캔버스 ⇧/⌘ bindBlock 과 같은 단위 = shape-block).
+       옛: 래퍼(frame-block)만 켜져 도형 다중 패널이 그 도형을 안 셌다(셋 골라도 맨클릭한 하나만 · 탐침 88fabf442) */
+    if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.((_isShapeFrameEl(ssEl) && ssEl.querySelector(':scope > .shape-block')) || ssEl, sec); return; }
     // ★0919 QA(A안): 도형 줄 = 도형 선택 → 도형 속성. 래퍼 프레임 속성(Border·Layout…)을 열면
     //   Border 슬라이더가 도형 선과 별개로 래퍼에 테두리를 만들었다(«프레임처럼» 편집되는 마지막 경로).
     if (_isShapeFrameEl(ssEl) && typeof window.selectShapeBlock === 'function') {
@@ -940,6 +989,9 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
       group.classList.toggle('collapsed');
     });
     header.setAttribute('draggable', 'true');
+    header.tabIndex = 0;   // a11y(N8) — 자식 있는 프레임·그룹 줄도 다른 줄처럼 초점·Enter(리뷰2 ①)
+    header.setAttribute('role', 'button');
+    header.addEventListener('keydown', e => _rowKey(e, header, ssEl));
     header.addEventListener('click', e => {
       if (e.target.closest('.layer-chevron')) return;
       if (e.target.classList.contains('editing')) return;
@@ -973,12 +1025,118 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
 
     group.appendChild(header);
     group.appendChild(ssChildren);
+    if (!isGroup) { _bindLayerInto(header, ssEl, null); _bindLayerInto(ssChildren, ssEl, ssChildren, header); }
+    else bindGroupLayerDrop(ssEl, ssChildren, header);   // 174행 — 그룹 머리 가운데 1/2 = 그룹 안 끝(받기 몸 = 자식 칸과 같은 bindGroupLayerDrop)
 
     ssEl._layerItem = header;
     return group;
   }
 
+  if (!isGroup && !isShapeOnly) _bindLayerInto(wrapper, ssEl, null);   // 빈 프레임 줄 = 머리 가운데
   return wrapper;
+}
+
+/* ★리뷰2 261126(지디 76) ① — 레이어 줄 Enter: 그 줄 블럭이 이미 골라졌거나 ⇧Enter 면 줄이 손 안 대고 캔버스 Enter 길(editor.js — 자식/부모 고르기 · 글자 편집)로 넘긴다.
+   안 그러면 줄이 preventDefault + 다시 고르기를 해서 Enter 한 겹 내려가기·⇧Enter 부모가 레이어 초점에선 아예 안 됐다. Space·안 골라진 줄 Enter = 옛 그대로(그 줄 고르기). */
+function _rowKey(e, row, el) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (e.isComposing) return;
+  /* 골라짐 = 그 블럭 자신 · 옛 그룹(group-selected) · 래퍼 안 직속(글자 래퍼 = 글자 · 도형 래퍼 = 도형). 안 골라진 줄의 ⇧Enter 도 옛 그대로 «그 줄 먼저»(리뷰3 C) */
+  if (e.key === 'Enter' && el && (el.classList?.contains('selected') || el.classList?.contains('group-selected') || el.querySelector?.(':scope > .selected'))) return;
+  e.preventDefault(); row.click();
+}
+window.layerRowKey = _rowKey;   // layer-panel.js 의 «역할 없는 줄» 후처리도 같은 한 벌(리뷰3 D)
+/* t13B-03 R3(현빈 261125 «레이어 패널: 그룹 안 순서 바꾸기 · 안으로 넣기») — 그룹 자식 목록에 놓으면 그 그룹 «안» 그 자리(쌓기 순서 = DOM 순서 · 레이어 순서와 같다).
+   피그마식: 끌어서 그룹을 떠나는 길은 레이어 패널뿐이고(캔버스 끌기는 block-drag.js 가 막는다), 들어오는 것도 여기서. 화면 자리는 그대로(좌표를 그룹 안쪽 원점으로 바꾼다) · 상자는 자식을 따라 늘어난다(R1 · growGroupToFitChildren).
+   ⛔다른 섹션 것·그룹 자신·그 조상·오버레이 줄은 안 받는다(그땐 섹션 목록 처리기로 안 넘기고 그냥 무시 — 놓을 자리가 그룹 안이었으니).
+   shortcut: 회전·뒤집힌 조상 안에선 화면 자리가 어긋난다(_placeInFreeFrame 과 같은 한계) — 문제로 오면 measureLocalBasis 로. */
+function bindGroupLayerDrop(groupEl, list, head = null) {
+  let raf = null;
+  const placeLine = (y) => {
+    window.clearLayerIndicators?.();
+    const after = window.getLayerDragAfterItem?.(list, y);
+    const ind = document.createElement('div');
+    ind.className = 'layer-drop-indicator';
+    if (after) list.insertBefore(ind, after); else list.appendChild(ind);
+  };
+  const ok = (el) => el && el.id && el !== groupEl && !el.contains(groupEl) && el.closest('.section-block') === groupEl.closest('.section-block')
+    && !el.closest('.asset-overlay') && el.dataset.overlayBlock !== 'true';
+  list.addEventListener('dragover', (e) => {
+    if (!ok(window.layerDragSrc?._dragTarget)) return;   // 못 받는 것은 섹션 목록 처리기 몫(옛 길)
+    e.preventDefault(); e.stopPropagation();
+    if (raf) return;
+    const y = e.clientY;
+    raf = requestAnimationFrame(() => { raf = null; placeLine(y); });
+  });
+  list.addEventListener('drop', (e) => {
+    const src = window.layerDragSrc?._dragTarget;
+    if (!ok(src)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    if (!list.querySelector(':scope > .layer-drop-indicator')) placeLine(e.clientY);
+    accept(src, list.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null);
+  });
+  /* ★174행 LAYER-GROUP-ROW-DROP-NO-INTO-01 — Group 머리 줄도 프레임 머리 줄과 같은 문턱(66행 _bindLayerInto): 가운데 1/2 = 그룹 «안» 맨 끝(테두리 표시) · 위·아래 1/4 = 손 안 대고 바깥 칸(옛 순서 바꾸기)으로 버블.
+     옛: 그룹 머리엔 받는 처리기가 없어 놓으면 바깥(부모 프레임 R 또는 섹션)으로 갔다 */
+  if (head) {
+    const inMid = (e) => { const r = head.getBoundingClientRect(); return e.clientY > r.top + r.height / 4 && e.clientY < r.bottom - r.height / 4; };
+    head.addEventListener('dragover', (e) => {
+      if (!inMid(e) || !ok(window.layerDragSrc?._dragTarget)) { head.classList.remove('layer-drop-into'); return; }
+      e.preventDefault(); e.stopPropagation();
+      window.clearLayerIndicators?.(); head.classList.add('layer-drop-into');
+    });
+    head.addEventListener('dragleave', (e) => { if (!head.contains(e.relatedTarget)) head.classList.remove('layer-drop-into'); });
+    head.addEventListener('drop', (e) => {
+      const src = window.layerDragSrc?._dragTarget;
+      if (!inMid(e) || !ok(src)) return;
+      e.preventDefault(); e.stopPropagation();
+      accept(src, null);
+    });
+  }
+  function accept(src, ref) {
+    const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets.filter(ok) : null;
+    const els = (multi?.length ? multi : [src]).filter((el, _i, a) => !a.some((o) => o !== el && o.contains(el))).sort(   // 리뷰2 ④ — 조상이 같이 골라졌으면 자식은 조상째 간다(안 거르면 프레임 밖 형제로 빠졌다)
+      (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    const sc = parseFloat(document.getElementById('canvas-scaler')?.style.transform?.match(/scale\(([^)]+)\)/)?.[1] || 1);
+    /* ★리뷰 261126(지디 76) ② — 옮기기 «전»에 전부 잰다(앞 것을 옮기면 뒤 흐름 블럭이 그 높이만큼 올라와 어긋났다). 중심으로 잰다 — 회전 블럭은 rect 가 회전 상자다(⌘G block-factory _bleedBox 와 같은 뜻). */
+    const pre = new Map(els.map((el) => { const r = el.getBoundingClientRect(); return [el, { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: el.offsetWidth, h: el.offsetHeight, inside: el.parentElement === groupEl, abs: getComputedStyle(el).position === 'absolute' }]; }));
+    els.forEach((el) => { if (ref && ref !== el && ref.parentElement === groupEl) groupEl.insertBefore(el, ref); else if (ref !== el) groupEl.appendChild(el); });
+    const gr = groupEl.getBoundingClientRect();
+    els.forEach((el) => {
+      const m = pre.get(el);
+      if (m.inside) return;   // 안에서 순서만 — 좌표 그대로
+      const left = Math.round((m.cx - gr.left) / sc - groupEl.clientLeft - m.w / 2), top = Math.round((m.cy - gr.top) / sc - groupEl.clientTop - m.h / 2);
+      /* ① 자리 정본이 dataset.x/y 인 떠 있는 블럭(스티커·그라데이션·줌)은 정본째 민다 — style 만 바꾸면 다음 렌더·⌘Z·열기에 옛 자리로 튄다(⌘G block-factory _shiftXY 와 같은 규칙) */
+      if (el.dataset.x != null && el.dataset.y != null) {
+        const dx = left - (parseFloat(el.style.left) || 0), dy = top - (parseFloat(el.style.top) || 0);
+        if (el.classList.contains('sticker-block') && window._translateSticker) window._translateSticker(el, dx, dy);
+        else {
+          el.dataset.x = String((parseFloat(el.dataset.x) || 0) + dx); el.dataset.y = String((parseFloat(el.dataset.y) || 0) + dy);
+          el.style.left = left + 'px'; el.style.top = top + 'px';
+          if (el.classList.contains('zoom-block')) window.renderZoomBlock?.(el);
+        }
+        return;
+      }
+      el.style.position = 'absolute'; el.style.left = left + 'px'; el.style.top = top + 'px';
+      el.dataset.offsetX = String(left); el.dataset.offsetY = String(top);
+      if (m.abs) return;
+      /* ③ 흐름 → 좌표: 보이던 폭을 style·dataset 둘 다에(dataset '100%' 가 남으면 ⌘Z·열기 뒤 부푼다) · 흐름 마진(가운데 auto·패딩 제외 음수·회전 보정)은 좌표가 이미 담았으니 걷는다 · translate 도 left/top 이 담았다 */
+      if (el.offsetWidth !== m.w || el.dataset.width != null) { el.style.width = m.w + 'px'; el.style.maxWidth = 'none'; if (el.dataset.width != null) el.dataset.width = String(m.w); }   // max-width:100% 면 그룹 폭에 잘린다 — 그룹이 자식을 따라 늘어난다(R1)
+      el.style.marginLeft = '0'; el.style.marginRight = '0';   // 흐름 가로 마진(가운데 auto·패딩 제외 음수) — 좌표가 보이는 상자로 이미 담았다
+      if (el.dataset.rotMarginY == null) el.style.removeProperty('margin-top');   // 리뷰3 A — 흐름 위 마진(⌘G 흐름 그룹의 −dy 등)도 top 이 담았다 · 회전 보정분은 아래 applyFrameRotationMargin 이 걷는다 · 아래 마진(반사 rfMarginY)은 남긴다(리뷰2 ③)
+      if (el.style.transform) el.style.transform = el.style.transform.replace(/translate\([^)]*\)\s*/g, '').trim();
+      delete el.dataset.translateX; delete el.dataset.translateY;
+      window.applyFrameRotationMargin?.(el);   // absolute 면 rotMarginY 를 걷는다(frame-geometry)
+      window.rebirthFlowUnit?.(el);   // 끌기 처리기는 묶일 때의 position 으로 갈린다(section-drag.js rebirthFlowUnit 머리말) — 흐름 → 좌표도 다시 묶는다
+    });
+    els.forEach((el) => growGroupToFitChildren(document.getElementById(el.id) || el));
+    window.clearLayerIndicators?.();
+    window.buildLayerPanel?.();
+    window.pushHistory?.('레이어 그룹 안으로');
+    window.triggerAutoSave?.();
+    window.layerDragSrc = null;
+    window.layerMultiDragTargets = null;
+  }
 }
 
 export {

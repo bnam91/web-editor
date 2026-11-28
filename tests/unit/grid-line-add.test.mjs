@@ -139,7 +139,7 @@ before(async () => {
   /* ★여섯째·일곱째(right-panel-unify U1 · 2026-11-13) — prop-grid.js 가 패널 틀(_panel-frame.js · renderPanel/sec/scopeChipsHTML)을 import 한다.
      틀은 globals(스텁)·_helpers(스텁)·_section-spec.js(실물 — 순서·제목 정본)를 import 한다. ⛔안 복사하면 이 파일 전부 ERR_MODULE_NOT_FOUND. */
   fs.copyFileSync(path.join(ROOT, 'js', 'props', '_panel-frame.js'), path.join(TMP, 'props', '_panel-frame.js'));
-  fs.copyFileSync(path.join(ROOT, 'js', 'props', '_stroke-section.js'), path.join(TMP, 'props', '_stroke-section.js'));   // ★전제(하네스): 표준 Stroke 부품(현빈 261123) — prop-grid.js 가 import · 부품은 color-picker 만 import(아래 스텁에 두 이름)
+  fs.copyFileSync(path.join(ROOT, 'js', 'props', '_stroke-section.js'), path.join(TMP, 'props', '_stroke-section.js')); fs.copyFileSync(path.join(ROOT, 'js', 'props', '_fill-section.js'), path.join(TMP, 'props', '_fill-section.js'));   /* ★전제(하네스): 표준 Fill 부품 — prop-grid.js(F5-2 블럭 배경)·_typo-section.js 가 import */   // ★전제(하네스): 표준 Stroke 부품(현빈 261123) — prop-grid.js 가 import · 부품은 color-picker 만 import(아래 스텁에 두 이름)
   fs.copyFileSync(path.join(ROOT, 'js', 'props', '_section-spec.js'), path.join(TMP, 'props', '_section-spec.js'));
 
   // ★UI 전용 의존 — grdAddLine 이 안 쓰는 것들만 최소 스텁.
@@ -170,7 +170,8 @@ before(async () => {
     'export const buildTypographySectionHtml = () => "";\nexport const buildFillSectionHtml = () => "";\n');
   fs.writeFileSync(path.join(TMP, 'props', '_font-picker.js'), 'export const wireFontPicker = () => {};\n');
   fs.writeFileSync(path.join(TMP, 'props', '_position-section.js'), "export const positionHeadToolsHTML = () => '';\n");
-  fs.writeFileSync(path.join(TMP, 'props', '_appearance-section.js'), "export const appearanceSectionHTML = () => ''; export const wireAppearanceSection = () => {};\n");   // ★전제(하네스 · 표준 Appearance A3): prop-grid 블럭 배경 코너 = 부품 · grdAddLine 이 안 씀 → 스텁   // ★전제(하네스 · 261124 applayout 첫 묶음): prop-grid.js 가 표준 Position 머리 부품을 import · 그 부품은 overlay-float 를 끌어와 무겁다 → grdAddLine 이 안 쓰니 스텁
+  fs.writeFileSync(path.join(TMP, 'props', '_appearance-section.js'), "export const appearanceSectionHTML = () => ''; export const appearanceHeadToolsHTML = () => ''; export const wireAppearanceSection = () => {};\n");   // ★전제(하네스 · 표준 Appearance A4 갈래 C4): prop-grid 가 머리 눈(appearanceHeadToolsHTML)도 import
+  fs.writeFileSync(path.join(TMP, 'props', '_layout-section.js'), "export const layoutSizeRowHTML = () => ''; export const layoutGapSlotHTML = () => ''; export const layoutSlotNumberHTML = () => ''; export const wireLayoutSection = () => ({ refresh() {} }); export const LAY_AUTO_WHY = ''; export const LAY_SIZING = { fixed: [], hug: [], fill: [], minH: [] };\n");   // ★기대 바뀜(표준 Layout · 탑 워커 261125 — LAY_SIZING 스텁) ★전제(하네스 · 표준 Layout 갈래 C4): prop-grid 가 Layout 부품을 import · grdAddLine 이 안 씀 → 스텁   // ★전제(하네스 · 표준 Appearance A3): prop-grid 블럭 배경 코너 = 부품 · grdAddLine 이 안 씀 → 스텁   // ★전제(하네스 · 261124 applayout 첫 묶음): prop-grid.js 가 표준 Position 머리 부품을 import · 그 부품은 overlay-float 를 끌어와 무겁다 → grdAddLine 이 안 쓰니 스텁
   fs.writeFileSync(path.join(TMP, 'props', 'color-var-chips.js'),
     'export const wireColorVarChips = () => {};\nexport const parseColorVarName = () => "";\n');
   /* ★2026-09-21 유닛 colorhex — prop-grid.js 의 색칸 배선이 color-picker.js 의 공용

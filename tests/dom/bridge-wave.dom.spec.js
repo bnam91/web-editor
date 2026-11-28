@@ -31,9 +31,9 @@ test('B1 모양 둥근·뾰족 · 높이·방향 · ⌘Z · 저장 · V 로 되�
   const v0 = await d(page);
   await pick(page, 'brg-shape', 'round');
   await expect.poll(() => d(page).then((s) => s.startsWith('M0 0 ') && s.endsWith(' L860 90 L0 90 Z') && top(s).length > 40), '★둥근 물결 path').toBe(true);
-  await expect(page.locator('#brg-wa-slider'), '★물결 손잡이(높이)').toHaveCount(1);
-  await expect(page.locator('#brg-w-slider'), '★V 너비 손잡이 숨음').toHaveCount(0);
-  await slide(page, 'brg-wa-slider', 50);
+  await expect(page.locator('#brg-wa-number'), '★물결 손잡이(높이)').toHaveCount(1);   // ★기대 바뀜(std128-W4 Bridge.special — Tail 슬라이더 걷음 · 표준 슬롯 숫자 · 칸 id·키 무변)
+  await expect(page.locator('#brg-w-number'), '★V 너비 손잡이 숨음').toHaveCount(0);
+  await slide(page, 'brg-wa-number', 50);
   await expect.poll(() => d(page).then((s) => Math.max(...top(s).map(([, y]) => y))), '★높이 50').toBe(50);
   await pick(page, 'brg-wp', 'trough');
   await expect.poll(() => d(page).then((s) => top(s)[0][1]), '★골로 시작 = 첫 y 50').toBe(50);

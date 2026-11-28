@@ -1,11 +1,15 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, wireRotRow } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill F5-1b(탑 import 6행과 떨어진 자리)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, wireStrokeSection } from './_stroke-section.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
-import { sanitizeSvgString } from '../util/sanitize-svg.js';
+import { sanitizeSvgString, svgDroppedNote } from '../util/sanitize-svg.js';
 import { normIconStroke, isStrokeIcon, iconStrokeOf, applyIconStroke, msFillState, msNameFor, ICON_STROKE_MIN, ICON_STROKE_MAX, ICON_STROKE_STEP } from '../blocks/icon-variant.js';   /* ICON-FEATHER-MATERIAL(261121) 선 두께·채움 */
+
+import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(C2)
 
 /* ICON-FEATHER-MATERIAL — Iconify 에서 SVG 한 장(iconify-panel _doInsert 와 같은 검사: HTTP 오류·SVG 아님 = 실패) · 세척본만 돌려준다. */
 async function _fetchIconSvg(name) {
@@ -62,12 +66,8 @@ export function showIconifyProperties(block) {
       sec('position', `
       ${window.floatPositionRowHTML?.({ prefix: 'icn', posEl: block }) || ''}
       ${/* 0/90/180/270 단추 4 걷음(현빈 GO 261124 14:25 · 키 rotation 무변 · 90° 돌리기 = 회전 줄 ↻) */ ''}${positionSectionHTML({ prefix: 'icn', posEl: block, xy: false, rot: { p: 'icn', numberId: 'icn-rot-number', value: (rotation > 180 ? rotation - 360 : rotation), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'icn', ialId: 'icn-float-toggle', ialOn: floating }) }),   // 표준 Position P3(슬라이드 모드 씀 · 90° 단추 4 걷음 = 현빈 GO 261124 14:25)
-      sec('size', `
-      <div class="prop-row">
-        <span class="prop-label">크기</span>
-        <input type="range"  class="prop-slider" id="icn-size-slider" min="16" max="512" step="8"  value="${size}">
-        <input type="number" class="prop-number" id="icn-size-number" min="16" max="512" value="${size}">
-      </div>`),
+      sec('size', layoutSizeRowHTML({ prefix: 'icn', one: { id: 'icn-size-number', label: 'Size', icon: 'px', min: 16, max: 512, value: size } })),   // ★표준 Layout(C2) — 옛 슬라이더 icn-size-slider 걷음 · 숫자 칸 id·범위 무변
+      sec('appearance', appearanceSectionHTML({ prefix: 'icn', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'icn' }) }),   // ★표준 Appearance A4(C2) — Opacity 만(모서리 없음)
       // 플로팅이면 정렬이 뜻이 없다 ⇒ 절째 안 그린다(숨긴 줄만 든 빈 머리 금지)
       sec('layout', floating ? '' : `
       <div class="prop-row">
@@ -86,22 +86,18 @@ export function showIconifyProperties(block) {
       </div>`),
       /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 선 아이콘: 굵기만(색 = Fill 의 아이콘 한 색) · ＋/− · 위치 · ⫶ 없음 · 옛 id icn-stroke-w-number · 걸음·한도 = icon-variant 상수 그대로 */
       sec('stroke', strokeable ? strokeSectionHTML({ prefix: 'icn-stroke', noColor: true, noAlign: true, width: strokeW, minWidth: ICON_STROKE_MIN, maxWidth: ICON_STROKE_MAX, step: ICON_STROKE_STEP, widthId: 'icn-stroke-w-number' }) : ''),
-      sec('fill', `${fillState ? `
+      sec('fill', `${isRaster ? `
+      <div class="prop-row">
+        <span class="prop-label" style="font-size:10px;color:#888;line-height:1.4;">이미지(PNG/JPG)는 색을 바꿀 수 없어요</span>
+      </div>` : fillSectionHTML({ prefix: 'icn-fill', removeWhy: '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'icn-color', hex: color, alpha: colorAlpha }),
+        slotsBelow: fillState ? `<div class="ui-fill-slot" data-slot="below" data-slot-kind="ms-fill">
       <div class="prop-row">
         <span class="prop-label">채움</span>
         <div class="prop-align-group" id="icn-ms-fill-group">
           <button class="prop-align-btn${fillState === 'fill' ? ' active' : ''}" data-ms-fill="fill" title="채운 모양(Material Symbols)">채움</button>
           <button class="prop-align-btn${fillState === 'outline' ? ' active' : ''}" data-ms-fill="outline" title="선 모양(Material Symbols)">선</button>
         </div>
-      </div>` : ''}
-      ${isRaster ? `
-      <div class="prop-row">
-        <span class="prop-label" style="font-size:10px;color:#888;line-height:1.4;">이미지(PNG/JPG)는 색을 바꿀 수 없어요</span>
-      </div>` : `
-      <div class="prop-color-row">
-        <span class="prop-label">Color</span>
-        ${colorFieldHTML({ idPrefix: 'icn-color', hex: color, alpha: colorAlpha })}
-      </div>`}`),
+      </div></div>` : '' })}`),   // 표준 Fill F5-1b — 아이콘 색 = 표준 줄(− 막힘 = 아이콘이 안 보임 · 사실) · «채움/선»(Material Symbols) = 슬롯(ms-fill) · 이미지 아이콘 = 옛 까닭 줄 그대로(막힘)
       // 옛 「내 SVG 프리셋」 — 내 라이브러리(저장·불러오기). 블록 고유 절
       sec('special', `
       <div class="prop-row" style="gap:4px;">
@@ -140,7 +136,7 @@ export function showIconifyProperties(block) {
 
   /* VISUAL-9(261119): 피그마 SVG 는 거의 다 clip0 같은 «같은 id» — 칸·블럭마다 접두사를 붙여 서로 잘라먹지 않게(마킹 블럭 mk-<블럭id>- 선례).
      세척이 버린 태그(text 등)는 조용히 넘기지 않는다 — 미리보기 칸 툴팁 + 적용 때 토스트. 허용 목록(보안 경계)은 그대로. */
-  const _droppedNote = (d) => d.length ? ` · 빠진 요소: ${d.join(', ')}` : '';
+  const _droppedNote = svgDroppedNote;
   const renderPresetGrid = (catName) => {
     presetGrid.innerHTML = '';
     const cat = _presetCategories.find(c => c.name === catName);
@@ -158,7 +154,7 @@ export function showIconifyProperties(block) {
       window.electronAPI?.svgPresets?.read({ category: catName, file: it.file }).then(res => {
         if (res?.ok && res.svg) {
           const dropped = [];
-          cell.innerHTML = sanitizeSvgString(res.svg, { idPrefix: `icnp${idx}-`, dropped });   // ★라이브러리 파일은 사용자 폴더에 있어 손댈 수 있다 — 그릴 때 거른다(SEC · 피그마 에셋 가져오기 앞 단독 커밋)
+          cell.innerHTML = sanitizeSvgString(res.svg, { idPrefix: `icnp${idx}-`, dropped, allowText: true });   // ★라이브러리 파일은 사용자 폴더에 있어 손댈 수 있다 — 그릴 때 거른다(SEC · 피그마 에셋 가져오기 앞 단독 커밋)
           const svg = cell.querySelector('svg');
           if (svg) { svg.setAttribute('width', '28'); svg.setAttribute('height', '28'); svg.style.color = '#222'; }
           if (dropped.length) { cell.title += _droppedNote(dropped); cell.dataset.svgDropped = dropped.join(','); }
@@ -168,7 +164,8 @@ export function showIconifyProperties(block) {
         const res = await window.electronAPI?.svgPresets?.read({ category: catName, file: it.file });
         if (!res?.ok) { window.showToast?.('SVG 로드 실패: ' + (res?.error || '')); return; }
         const dropped = [], bid = String(block.id || '').replace(/[^A-Za-z0-9_-]/g, '');
-        const svg = sanitizeSvgString(res.svg, { idPrefix: bid ? `icn-${bid}-` : '', dropped });   // ★같은 까닭 — 블럭에 넣고 dataset 에 남기는 것도 세척본
+        /* 모달 아이콘 슬롯은 모달이 기본 세척(sanitizeIconMarkup)으로 다시 그린다 ⇒ 글자를 싣지 않고 토스트로 말한다(보이는 것 = 남는 것 · 지디 261126) */
+        const svg = sanitizeSvgString(res.svg, { idPrefix: bid ? `icn-${bid}-` : '', dropped, allowText: !block.closest?.('.modal-block') });   // ★같은 까닭 — 블럭에 넣고 dataset 에 남기는 것도 세척본
         if (!svg) { window.showToast?.('SVG 를 읽을 수 없습니다(안전하지 않거나 그림이 아님)'); return; }
         if (dropped.length) window.showToast?.(`SVG 에서 지원하지 않는 요소를 뺐습니다${_droppedNote(dropped)}`);
         const existingSvg = block.querySelector('svg');
@@ -314,7 +311,9 @@ export function showIconifyProperties(block) {
     if (!window.electronAPI?.svgPresets) { window.showToast?.('프리셋 라이브러리는 데스크톱 앱에서만 사용할 수 있어요'); return; }
     const res = await window.electronAPI?.svgPresets?.save({ category: cat, name, svg });
     if (res?.ok) {
-      window.showToast?.(`저장: ${res.category}/${res.file}`);
+      /* 0.9.13 144행 되돌림(휴먼QA 05) — 썸네일·적용은 세척본이라 글자(<text>) 등이 빠진다 ⇒ 저장 때 같은 세척기로 재서 같은 낱말로 말한다(파일은 원본 그대로 · 허용 목록 안 넓힘) */
+      const dropped = []; sanitizeSvgString(svg, { dropped, allowText: true });   // 썸네일과 같은 옵션(글자 살림 · 261126)
+      window.showToast?.(`저장: ${res.category}/${res.file}${_droppedNote(dropped)}`);
       hideSaveInput();
       await loadPresets();
       presetCatSelect.value = cat;
@@ -334,8 +333,6 @@ export function showIconifyProperties(block) {
   saveCancel?.addEventListener('click', hideSaveInput);
 
   // 크기
-  const sSlider = propPanel.querySelector('#icn-size-slider');
-  const sNumber = propPanel.querySelector('#icn-size-number');
   const applySize = v => {
     v = Math.min(512, Math.max(16, v));
     block.dataset.size = v;
@@ -345,14 +342,10 @@ export function showIconifyProperties(block) {
     if (svg) { svg.setAttribute('width', v); svg.setAttribute('height', v); }
     const img = block.querySelector('img');
     if (img) { img.width = v; img.height = v; }
-    sSlider.value = v; sNumber.value = v;
   };
-  sSlider.addEventListener('mousedown', () => window.pushHistory?.());
-  sSlider.addEventListener('input',  () => applySize(parseInt(sSlider.value)));
-  /* ★[2026-09-21] 순서를 뒤집었다 — prop-mockup.js 의 폭 숫자칸과 «같은 결함»이었다(실측 A).
-     이웃(:311 mousedown · :312 input · :314 change)은 맞다 — 숫자칸 하나만 뒤집혀 있었다. */
-  sNumber.addEventListener('change', () => { applySize(parseInt(sNumber.value)); window.pushHistory?.(); });
-  sSlider.addEventListener('change', () => window.pushHistory?.());
+  /* ★표준 Layout(C2) — 옛 슬라이더 걷음 · 칸 배선은 부품(input = 범위 안이면 바로 · change = 잘라 그린 «뒤» 이력 한 번 — 2026-09-21 순서 그대로 · 빈 칸 = 옛 값) */
+  wireLayoutSection({ commit: () => window.pushHistory?.(), w: { numberId: 'icn-size-number', min: 16, max: 512, apply: applySize } });
+  wireAppearanceSection({ op: { numberId: 'icn-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // ★표준 Appearance A4(C2)
 
   // ICON-FEATHER-MATERIAL — 선 두께(라이브 input · 끝 표본 change · 크기 칸과 같은 이력 규약)
   /* 표준 Stroke 2-5 — 부품 배선(어댑터 = 옛 applyStroke 그대로: normIconStroke → dataset.iconStroke → applyIconStroke · change = 이력 한 칸 + 자동저장) */

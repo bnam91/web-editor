@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* text-fx-soft-shadow — TEXT-FX-BEAUTIFUL-SHADOW-01(현빈 261121 · 피그마 «Beautiful Shadows» 결): 텍스트 Effects «부드러운 그림자» = 각도·높이·세기·색 → 여러 겹
  * 고침: js/fx/soft-shadow.js(셈) · js/effects-soft-shadow.js(명부 식구) · effects-glow.js 합성 문 맨 뒤 겹 · index.html 한 줄
  * F1 드롭다운 «부드러운 그림자» 진짜 고르기 → dataset fxSoft on · 글자칸 computed text-shadow 5겹(아래로 1·2·4·8·12px)
@@ -92,7 +93,7 @@ test('F4 PNG·HTML·Figma', async ({ page }) => {
   expect(i1 > i0 + 2000, `★PNG 그림자 잉크 ${i0} → ${i1}`).toBe(true);
   const out = await page.evaluate(async () => {
     let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click; URL.createObjectURL = function (x) { blob = x; return oc.call(URL, x); }; HTMLAnchorElement.prototype.click = function () { if (!this.download) return ok.call(this); };
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
     const html = blob ? await blob.text() : ''; const m = /text-shadow:\s*([^;"]+)/.exec(html.slice(html.indexOf('SOFT SHADOW') - 1500, html.indexOf('SOFT SHADOW')));
     const j = await window.buildFigmaExportJSON(['sS']); let tsF = null; const w = (o) => { if (!o || typeof o !== 'object' || tsF) return; if (typeof o.textShadow === 'string' && o.textShadow) { tsF = o.textShadow; return; } Object.values(o).forEach(w); }; w(j);
     return { html: m ? m[1] : '', fig: tsF || '' };
@@ -132,6 +133,6 @@ test('F6 그림자가 상자 네모에서 안 끊김 · 둥근 프레임은 계�
     return { ov, dark, w: d.length / 4, ovR, ovC, ovF };
   });
   expect([r.ov, r.dark > r.w / 8], `★프레임 안 자름 · 상자 아래 8px 줄 어두운 칸 ${r.dark}/${r.w}`).toEqual(['visible', true]);
-  expect([r.ovR, r.ovC, r.ovF], '[지킴] 둥근 프레임·내용 자르기 켬 = 계속 자름 · 끔 = 안 자름').toEqual(['hidden', 'hidden', 'visible']);
+  expect([r.ovR, r.ovC, r.ovF], '[지킴] 둥근 프레임·내용 자르기 켬 = 계속 자름 · 끔 = 안 자름').toEqual(['clip', 'clip', 'visible']);
   expect(errs).toEqual([]);
 });

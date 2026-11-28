@@ -25,16 +25,30 @@ function _mapTextVariant(fontSize, fontWeight) {
   return { cls: 'tb-caption', dataType: 'caption' };
 }
 
+/* ── 바깥 JSON 값 거르기 (FIGMA-IMPORT-STYLE-INJECTION-01 · 보안) ──
+   아래 HTML 은 insertAdjacentHTML/innerHTML 로 들어간다(CSP 'unsafe-inline') — style="…"·src="…" 에 넣는 값은 모두 여기를 지난다.
+   숫자 = 유한·범위 안 숫자(숫자뿐인 글자 포함)만 · 색 = #hex / rgb()·rgba() 만 · 정렬 = 넷 · 글꼴 = 글자·숫자·빈칸·-_ 만 · 그림 = data:image/…;base64 · https: 만. 아니면 기본값. */
+function _num(v, def, min, max) {
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(v) ? Number(v) : NaN);
+  return Number.isFinite(n) && n >= min && n <= max ? n : def;
+}
+const _cssColor = (v, def) => (typeof v === 'string' && (/^#[0-9a-f]{3,8}$/i.test(v) || /^rgba?\(\s*[\d.\s,%]+\)$/i.test(v)) ? v : def);
+const _align = (v) => (['left', 'center', 'right', 'justify'].includes(v) ? v : 'left');
+const _fontName = (v) => (typeof v === 'string' && /^[\p{L}\p{N} _-]{1,64}$/u.test(v) ? v : '');
+const _imgSrc = (v) => (typeof v === 'string' && (/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/i.test(v) || /^https:\/\/[^\s"'<>]+$/i.test(v)) ? v : '');
+
 /* ── 텍스트 블록 HTML ── */
 function _buildTextBlockHTML(child) {
   const style = child.style || {};
-  const fontSize   = style.fontSize   || 36;
-  const fontWeight = style.fontWeight || 400;
-  const color      = style.color      || '#111111';
-  const textAlign  = style.textAlign  || 'left';
-  const lineHeight = style.lineHeight || 1.6;
-  const lsPx       = style.letterSpacing ? `letter-spacing:${style.letterSpacing}px;` : '';
-  const fontFamily = style.fontFamily  ? `font-family:'${style.fontFamily}',sans-serif;` : '';
+  const fontSize   = _num(style.fontSize, 36, 1, 1000);
+  const fontWeight = _num(style.fontWeight, 400, 1, 1000);
+  const color      = _cssColor(style.color, '#111111');
+  const textAlign  = _align(style.textAlign);
+  const lineHeight = _num(style.lineHeight, 1.6, 0.1, 10);
+  const ls         = _num(style.letterSpacing, 0, -100, 100);
+  const lsPx       = ls ? `letter-spacing:${ls}px;` : '';
+  const ff         = _fontName(style.fontFamily);
+  const fontFamily = ff ? `font-family:'${ff}',sans-serif;` : '';
 
   const { cls, dataType } = _mapTextVariant(fontSize, fontWeight);
   const tbId = _genId('tb');
@@ -49,8 +63,8 @@ function _buildTextBlockHTML(child) {
 /* ── 에셋 블록 HTML ── */
 function _buildAssetBlockHTML(child) {
   const abId  = _genId('ab');
-  const h     = child.height || 780;
-  const src   = child.imageData || '';
+  const h     = _num(child.height, 780, 1, 20000);
+  const src   = _escapeHtml(_imgSrc(child.imageData));
   const imgTag = src
     ? `<img src="${src}" style="width:100%;height:100%;object-fit:cover;pointer-events:none;">`
     : '';
@@ -154,7 +168,7 @@ function _buildRowHTML(rowDef) {
 /* ── 프레임 하나 → section-block HTML ── */
 export function convertFrameToSectionHTML(frame, index) {
   const secId   = _genId('sec');
-  const bgColor = frame.background || '#ffffff';
+  const bgColor = _cssColor(frame.background, '#ffffff');
   const secName = frame.name || `Section ${index + 1}`;
   const children = frame.children || [];
 
@@ -256,7 +270,7 @@ export function openFigmaImportPreview(event) {
         <input type="checkbox" class="figma-import-cb" data-idx="${i}" checked
           style="accent-color:var(--ui-accent-primary); cursor:pointer; flex-shrink:0;">
         <span style="flex:1; font-size:11px; color:#ccc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${_escapeHtml(f.name || `Frame ${i+1}`)}</span>
-        <span style="font-size:10px; color:#555; white-space:nowrap;">${f.width || 860}×${f.height || 780}</span>
+        <span style="font-size:10px; color:#555; white-space:nowrap;">${_num(f.width, 860, 1, 100000)}×${_num(f.height, 780, 1, 100000)}</span>
       </label>`).join('');
 
     document.getElementById('figma-import-modal').style.display = 'flex';

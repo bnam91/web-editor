@@ -407,6 +407,8 @@ export function showTableProperties(block) {
       id: block.id,
     }),
     sections: [
+      /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — Position 절 머리 = 공용 IAL 단추(툴팁 = 공용 IAL_TITLE · 제 글 0) · 떠 있으면 공용 X/Y(floatPositionRowHTML) · 공용 부품은 부르기만 */
+      sec('position', window.floatPositionRowHTML?.({ prefix: 'tbl', posEl: block }) || '', { headTools: window.overlayToggleBtnHTML?.({ id: 'tbl-float-toggle', active: block.dataset.overlayBlock === 'true' }) || '' }),
       sec('kind', `
       <div class="prop-row">
         <span class="prop-label">테마</span>
@@ -536,6 +538,8 @@ export function showTableProperties(block) {
         slotsBelow: edgeSelectHTML({ prefix: 'tbl-stroke', edges: TBL_EDGES, on: _tblEdgesOn(block) }) })),   // 단계 4: 옛 선 토글 넷 → edge-select(시안 12 · 변 6 · 좌우/상하 = 키 하나라 같이 움직임)
     ],
   });
+  window.wireFloatToggle?.({ block, buttonId: 'tbl-float-toggle', rerender: () => { showTableProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL
+  window.wireFloatPosition?.({ block, xId: 'tbl-x-number', yId: 'tbl-y-number' });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
 

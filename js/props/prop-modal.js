@@ -7,7 +7,9 @@ import { propPanel } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor,
          wireHexText, parseHex6, formatHex6 } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLES_CSS, STROKE_POP_WHY } from './_stroke-section.js';
-import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast } from './_fill-section.js';
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey, fillKindOfCss, setFillKindName } from './_fill-section.js';
+const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
+
 import { hasSides, readSides, writeSides, sidesMixed } from '../stroke-look.js';
 /* ★1017a5 — ★배경 크기 칸의 ★현재값·기본값은 js/frame-bg.js 가 정본(⛔사본 금지 · 그 머리말 :22). */
 import { frameBgSize } from '../frame-bg.js';
@@ -42,6 +44,13 @@ import { applyModalVariant, _effDefault, MODAL_DEFAULTS, MODAL_LIMITS, clampModa
      «한 표에서 벌려 연다»를 재는다(실제로 발개졌다 · 2026-10-19). ⛔다시 붙이지 마라. */
 import { MODAL_PROFILE_SIDES, MODAL_PROFILE_SIZE_LIMIT,
          modalProfileSize, modalProfileSide, modalProfileKind, setModalProfile } from '../blocks/modal-block.js';
+/* ★rp119(RP-MODAL-HIGHLIGHT-SELECTION-01) — 저장 선택(패널로 가도 든다 · _text-selection RETAIN .modal-block)을 «읽는다»:
+     크기·H = 고른 글자만(span · dataset.<slot>Html) · 슬롯 전체 칸 = 선택 칠을 버린다(보이는 선택 ≠ 먹는 자리 0 · AUDIT R2) */
+import { getSavedTextSelection, withTextSelection, applyStyleToRange, clearTextSelection, discardTextSelection } from './_text-selection.js';
+import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
+import { MODAL_SLOT_KEYS, MODAL_RICH_TEXT_OPTS } from '../blocks/modal-block.js';
+import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout L2·L3·L4
+import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
 const L = MODAL_LIMITS;
 
 /* 스와치·hex 칸에 «보여 줄» 색.
@@ -69,6 +78,18 @@ const _MDL_VARIANT_LABELS = {
   'plain': '기본 박스', 'titled': '제목 + 본문', 'icon': '아이콘 + 텍스트',
   'icon-stack': '아이콘 스택', 'grid-2': '2칸 그리드', 'dashed': '점선 테두리',
 };
+
+/* rp119 — 형광펜 켜짐 = 어느 슬롯 HTML 에 span.tb-hl 이 있다(옛 dataset.highlight 는 렌더가 이관해 지운다) */
+function _mdlHlOn(block) {
+  return Object.values(MODAL_SLOT_KEYS).some((K) => /class="tb-hl"/.test(block.dataset[K.html] || '')) || block.dataset.highlight === '1';
+}
+/* rp119 — 범위를 span.tb-hl 로(텍스트블럭 _hlWrap 과 같은 꼴 · 반쯤 걸친 범위는 꺼내 다시 넣는다) */
+function _hlWrap(range) {
+  const sp = document.createElement('span');
+  sp.className = 'tb-hl';
+  try { range.surroundContents(sp); } catch (_) { sp.appendChild(range.extractContents()); range.insertNode(sp); }
+  return sp;
+}
 
 export function showModalProperties(block) {
   const v = block.dataset.variant || 'plain';
@@ -139,7 +160,7 @@ export function showModalProperties(block) {
   const _typo = unwrapSection(buildTypographySectionHtml({
       p: 'mdl-typo',
       font: fontFamily, weight: fontWeight, size: fontSize,
-      isBold: on('bold'), isItalic: on('italic'), isStrike: on('strike'), isHighlight: on('highlight'),
+      isBold: on('bold'), isItalic: on('italic'), isStrike: on('strike'), isHighlight: _mdlHlOn(block),   // rp119 — 형광펜 = 슬롯 HTML 의 span.tb-hl
       lh: lineHeight, ls: letterSpacing,
       sizeMin: 10, sizeMax: 60,
     }));
@@ -179,11 +200,7 @@ export function showModalProperties(block) {
         <span class="prop-label"></span>
         <button class="prop-btn-full" id="mdl-icon-more" style="flex:1">이미지 파일 · SVG 프리셋 …</button>
       </div>
-      <div class="prop-row">
-        <span class="prop-label">크기</span>
-        <input type="range" class="prop-slider" id="mdl-isize-slider" min="12" max="96" step="2" value="${_i('iconSize', 24)}">
-        <input type="number" class="prop-number" id="mdl-isize-number" min="12" max="96" value="${_i('iconSize', 24)}">
-      </div>
+      ${layoutSlotNumberHTML({ id: 'mdl-isize-number', label: '크기', value: _i('iconSize', 24), min: 12, max: 96, step: 2 })}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 걷음 · id·dataset.iconSize·범위 무변) -->
 ` : '') + (isPlainish ? `
     <!-- 프로필(1017t1l2 · 현빈 1018t1-l2a/b/c) — 장식 절과 같은 꼴·같은 하네스.
          버즈 낱개는 진짜 모달이라 ★여기가 «낱개마다» 고치는 자리다(묶음 전체는 프레임 패널의 Buzz 절).
@@ -199,18 +216,14 @@ export function showModalProperties(block) {
                value="${escHtml(block.dataset.profileEmoji || '')}" placeholder="예: 😊" aria-label="이모지">
       </div>
       ${pfKind ? `
-      <span class="prop-field-label">자리</span>
-      <div class="prop-align-group" id="mdl-pf-side-group" role="group" aria-label="프로필 자리">
-        ${MODAL_PROFILE_SIDES.map((sd) => `<button class="prop-align-btn${sd === pfSide ? ' active' : ''}" data-pside="${sd}">${sd === 'left' ? '왼쪽' : '오른쪽'}</button>`).join('')}
-      </div>
+      <div class="prop-row">
+        <span class="prop-label">자리</span>
+        <div class="prop-align-group" id="mdl-pf-side-group" role="group" aria-label="프로필 자리">
+          ${MODAL_PROFILE_SIDES.map((sd) => `<button class="prop-align-btn${sd === pfSide ? ' active' : ''}" data-pside="${sd}">${sd === 'left' ? '왼쪽' : '오른쪽'}</button>`).join('')}
+        </div>
+      </div><!-- 라벨 + 값 한 줄(prop-row · std128-w7 · 검사 1) -->
       <!-- data-own=content: 프로필 «사진» 크기 — 블록 크기(Size)가 아니라 프로필(Content)의 속성 -->
-      <div class="prop-row" data-own="content" title="본문 글자와 따로 움직인다(현빈 l2c 「프로필 크기만 키울 수 있도록」)">
-        <span class="prop-label">크기</span>
-        <input type="range" class="prop-slider" id="mdl-pf-size-slider"
-               min="${MODAL_PROFILE_SIZE_LIMIT.min}" max="${MODAL_PROFILE_SIZE_LIMIT.max}" step="${MODAL_PROFILE_SIZE_LIMIT.step}" value="${pfSize}">
-        <input type="number" class="prop-number" id="mdl-pf-size-number"
-               min="${MODAL_PROFILE_SIZE_LIMIT.min}" max="${MODAL_PROFILE_SIZE_LIMIT.max}" value="${pfSize}">
-      </div>
+      <div data-own="content" title="본문 글자와 따로 움직인다(현빈 l2c 「프로필 크기만 키울 수 있도록」)">${layoutSlotNumberHTML({ id: 'mdl-pf-size-number', label: '크기', value: pfSize, min: MODAL_PROFILE_SIZE_LIMIT.min, max: MODAL_PROFILE_SIZE_LIMIT.max, step: MODAL_PROFILE_SIZE_LIMIT.step })}</div>
       <div class="prop-row" title="켜면 카드 높이를 안 늘린다 — 커지면 배경 위아래로 넘쳐 걸친다(현빈 l2c)">
         ${checkHTML({ id: 'mdl-pf-overlay', label: '오버레이', checked: block.dataset.profileOverlay === '1' })}
       </div>
@@ -219,58 +232,28 @@ export function showModalProperties(block) {
       /* ★표준 Position 절(0.9.14 73행 · 현빈 261124) — 머리 [슬라이드 모드][IAL] · 흐름이면 정렬 6·X/Y disabled(6-2) · 떠 있으면 S1-4 그대로 · 회전 = 옛 rotRowHTML(+ 슬라이드 모드 슬라이더) · id·키 무변 */
       sec('position', positionSectionHTML({ prefix: 'mdl', posEl: _mdlPosEl, rot: { p: 'mdl', numberId: 'mdl-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
         { headTools: positionHeadToolsHTML({ prefix: 'mdl', ialId: 'mdl-float-toggle', ialOn: _mdlIsFloat }) }),
-      sec('size', `
-      <div class="prop-row">
-        <span class="prop-label">너비</span>
-        <div class="prop-type-group">
-          <button class="prop-type-btn ${wMode === 'full' ? 'active' : ''}" data-wm="full">풀폭</button>
-          <button class="prop-type-btn ${wMode === 'fixed' ? 'active' : ''}" data-wm="fixed">고정</button>
-        </div>
-        <input type="number" class="prop-number" id="mdl-w-number" min="${L.width.min}" max="${L.width.max}" value="${width}"${wMode === 'fixed' ? '' : ' disabled'}>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">높이</span>
-        <div class="prop-type-group">
-          <button class="prop-type-btn ${hMode === 'auto' ? 'active' : ''}" data-hm="auto">자동</button>
-          <button class="prop-type-btn ${hMode === 'fixed' ? 'active' : ''}" data-hm="fixed">최소</button>
-        </div>
-        <input type="number" class="prop-number" id="mdl-h-number" min="${L.height.min}" max="${L.height.max}" value="${height}"${hMode === 'fixed' ? '' : ' disabled'}>
-      </div>
-`),
+      /* ★표준 Layout L2·L4(현빈 261124 L-2 19:22 · 시안 #mkp-layoutstd ①-b) — W/H 줄 + 모드 드롭다운(옛 세그먼트 data-wm/data-hm 의 «이미 있는 모드»만: 너비 풀폭/고정 · 높이 자동/최소)
+         · 숫자 칸 id·범위·dataset.width/height/wMode/hMode 무변 · 풀폭 = 사슬 막힘(LAY_FULLW_WHY) · 높이 자동 = H 칸 막힘 «자동» · 비율 사슬 기본 끔 */
+      sec('size', layoutSizeRowHTML({ prefix: 'mdl', chain: { on: ratioLockOn(block, false), blocked: wMode === 'fixed' ? null : LAY_FULLW_WHY },
+        w: { id: 'mdl-w-number', value: width, min: L.width.min, max: L.width.max },
+        h: { id: 'mdl-h-number', value: height, min: L.height.min, max: L.height.max, auto: hMode !== 'fixed' },
+        mode: { w: { id: 'mdl-wm', value: wMode, options: [['full', ...LAY_SIZING.fill], ['fixed', ...LAY_SIZING.fixed]] }, h: { id: 'mdl-hm', value: hMode, options: [['auto', ...LAY_SIZING.hug], ['fixed', ...LAY_SIZING.minH]] } } })),
       sec('layout', `
-      ${isGrid ? `
-      <div class="prop-row">
-        <span class="prop-label">칸 간격</span>
-        <input type="range" class="prop-slider" id="mdl-gap-slider" min="0" max="40" step="2" value="${gap}">
-        <input type="number" class="prop-number" id="mdl-gap-number" min="0" max="40" value="${gap}">
-      </div>` : ''}
-      <div class="prop-row">
-        <span class="prop-label">정렬</span>
-        <div class="prop-align-group">
+      ${isGrid ? layoutGapSlotHTML({ id: 'mdl-gap-number', value: gap, max: 40 }) : ''}   <!-- 표준 Layout L3 간격 슬롯(«칸 간격» · 슬라이더 걷음 · id·키·범위 무변) -->
+      <span class="prop-field-label">Alignment</span>
+      <div class="prop-align-group">
           ${alignBtn('text', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: align === 'left',   attrs: { 'data-al': 'left' } })}
           ${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-al': 'center' } })}
           ${alignBtn('text', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  attrs: { 'data-al': 'right' } })}
-        </div>
-      </div>
+      </div><!-- 텍스트 Layout 꼴(.prop-field-label «Alignment» + .prop-align-group · 에셋 Position 과 같은 줄 · std128-w7) -->
 `),
-      sec('padding', `
-      <div class="prop-row">
-        <span class="prop-label">좌우패딩</span>
-        <input type="range" class="prop-slider" id="mdl-padx-slider" min="0" max="80" step="2" value="${padX}">
-        <input type="number" class="prop-number" id="mdl-padx-number" min="0" max="80" value="${padX}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">상하패딩</span>
-        <input type="range" class="prop-slider" id="mdl-pady-slider" min="0" max="80" step="2" value="${padY}">
-        <input type="number" class="prop-number" id="mdl-pady-number" min="0" max="80" value="${padY}">
-      </div>
-`),
+      sec('padding', layoutPadSlotHTML({ xId: 'mdl-padx-number', yId: 'mdl-pady-number', x: padX, y: padY, max: 80 })),   // 표준 Layout L3 패딩 슬롯(슬라이더 걷음 · id·dataset.padX/padY·범위 무변)
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'mdl', radius: { numberId: 'mdl-radius-number', value: radius, min: L.radius.min, max: L.radius.max } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
+      ${appearanceSectionHTML({ prefix: 'mdl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'mdl-radius-number', value: radius, min: L.radius.min, max: L.radius.max } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'mdl' }) }),
       sec('typography', _typo.body),
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'mdl-fill', on: bg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'mdl-bg', hex: bg, alpha: parseAlphaFromColor(bg) }) })}
+      ${fillSectionHTML({ prefix: 'mdl-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', kind: fillKindOfCss(_gradOf(bg)), colorHtml: colorFieldHTML({ idPrefix: 'mdl-bg', hex: _gradOf(bg) ? '#f6f7f9' : bg, alpha: parseAlphaFromColor(bg), gradientCss: _gradOf(bg) }) })}
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image"><div class="prop-row"><span class="prop-label">이미지</span><button class="prop-action-btn secondary" id="mdl-bg-img-btn" style="flex:1">이미지 선택</button></div>
       <input type="file" id="mdl-bg-img-input" accept="image/*" style="display:none">
       ${hasBgImg ? `
@@ -290,7 +273,7 @@ export function showModalProperties(block) {
       <div class="prop-row">
         <span class="prop-label">아이콘색</span>
         ${isRaster
-          ? `<span class="prop-label" style="opacity:.55">이미지는 색 변경 불가</span>`
+          ? `<span class="prop-label" style="opacity:.55" title="이미지는 색 변경 불가" aria-label="이미지는 색 변경 불가">—</span>`
           : colorFieldHTML({ idPrefix: 'mdl-ic', hex: iconColor, alpha: parseAlphaFromColor(iconColor) })}
       </div>
 ` : '') + `
@@ -310,18 +293,18 @@ export function showModalProperties(block) {
            «다른 그림자»가 이미 있어 가르는 말이 필요했기 때문이다. 모달에는 그 말이 없어
            (실측: modal-block.js·prop-modal.js 에 shadow/box-shadow 0건) 제목이 짧다.
          ⛔안내문 행을 두지 마라 — prop-label 은 폭 ~56px 라 문장이 잘린다(prop-zoom.js 실측 주석). -->
-      <span class="prop-field-label">Shadow</span>
+      ${effectRowHTML({ id: 'mdl-fx-shadow', label: 'Shadow', body: `
       <div class="prop-row">
         <div class="prop-align-group" id="mdl-drop-group">
           <button class="prop-align-btn${dropShadow === 'none'   ? ' active' : ''}" data-val="none">없음</button>
           <button class="prop-align-btn${dropShadow === 'soft'   ? ' active' : ''}" data-val="soft">부드럽게</button>
           <button class="prop-align-btn${dropShadow === 'strong' ? ' active' : ''}" data-val="strong">강하게</button>
         </div>
-      </div>
+      </div>` })}
     <!-- 장식(1012t1Z5) — 꼬리 · 테이프. 모달의 옵션이다(버즈 묶음 안팎 같다). 그리는 것은 renderModalBlock.
          단추 묶음은 절 «직속»이고 라벨은 윗줄(.prop-field-label) — 넷이 한 줄에 들어가야 한다.
          단추 속성은 data-tail / data-tape 다(이 파일의 data-val 은 그림자 3단의 것이다). -->
-      <span class="prop-field-label">Decoration</span>
+      ${effectRowHTML({ id: 'mdl-fx-deco', label: 'Decoration', body: `
       <span class="prop-field-label">꼬리</span>
       <div class="prop-align-group" id="mdl-deco-tail-group">
         <button class="prop-align-btn${decoTail === 'none'  ? ' active' : ''}" data-tail="none">없음</button>
@@ -334,7 +317,7 @@ export function showModalProperties(block) {
         <button class="prop-align-btn${decoTape === 'left'   ? ' active' : ''}" data-tape="left">왼쪽</button>
         <button class="prop-align-btn${decoTape === 'center' ? ' active' : ''}" data-tape="center">가운데</button>
         <button class="prop-align-btn${decoTape === 'right'  ? ' active' : ''}" data-tape="right">오른쪽</button>
-      </div>
+      </div>` })}
 `),
     ],
   });
@@ -353,9 +336,17 @@ export function showModalProperties(block) {
       onCommit: commit,
     });
   };
-  wireColor('mdl-bg', 'bg');
+  /* grad 4/5 — 배경만 그라데이션 탭(몸 background + 꼬리 data:svg 가 받는다) · 옛 wireColor 와 같은 쓰기 */
+  if (document.getElementById('mdl-bg-color')) wireColorField('mdl-bg', {
+    initialAlpha: parseAlphaFromColor(block.dataset.bg || ''),
+    gradientValue: _gradOf(bg),
+    onApply: (c) => { block.dataset.bg = c; rerender(); setFillKindName(document.getElementById('mdl-bg-hex'), 'solid'); },
+    onGradient: (css, c) => { block.dataset.bg = css; rerender(); setFillKindName(document.getElementById('mdl-bg-hex'), fillKindOfCss(css)); if (c) commit(); },
+    onCommit: commit,
+  });
   /* 표준 Fill F2 — 배경 «없음» = bg 'transparent'(렌더 = CSS 그대로 · Figma = 옛 길 a:0) · ＋ = 지난 색 · 없으면 그 변형 기본 */
   wireFillSection({ prefix: 'mdl-fill', adapter: {
+    hide: (on) => { setFillHiddenKey(block, on); rerender(); window.scheduleAutoSave?.(); },   // F6-2 숨김 — 키만 바꾸고 다시 그림(렌더러가 키를 보고 칠 안 함)
     none: () => { fillLast.set(block.id, bg); block.dataset.bg = 'transparent'; rerender(); window.scheduleAutoSave?.(); showModalProperties(block); },
     add: () => { block.dataset.bg = fillLast.get(block.id, _effDefault(v, 'bg')); rerender(); window.scheduleAutoSave?.(); showModalProperties(block); },
     commit: () => window.pushHistory?.() } });
@@ -408,25 +399,13 @@ export function showModalProperties(block) {
   });
 
   // ── 슬라이더 + 숫자 «쌍» ──
-  const wireNum = (prefix, key, min, max) => {
-    const s = document.getElementById(`mdl-${prefix}-slider`);
-    const n = document.getElementById(`mdl-${prefix}-number`);
-    if (!s || !n) return;
-    const apply = (val) => {
-      const x = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
-      block.dataset[key] = String(x);
-      rerender();
-      s.value = x; n.value = x;
-    };
-    s.addEventListener('input', () => apply(parseInt(s.value)));
-    s.addEventListener('change', commit);
-    n.addEventListener('change', () => { apply(parseInt(n.value)); commit(); });
-  };
-  wireAppearanceSection({ radius: { numberId: 'mdl-radius-number', min: L.radius.min, max: L.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit } });   // 표준 Appearance A2 — 옛 wireNum('radius') 자리(슬라이더 걷음)
-  wireNum('padx', 'padX', 0, 80);
-  wireNum('pady', 'padY', 0, 80);
-  if (isGrid) wireNum('gap', 'gap', 0, 40);
-  if (isIcon) wireNum('isize', 'iconSize', 12, 96);
+  wireAppearanceSection({ radius: { numberId: 'mdl-radius-number', min: L.radius.min, max: L.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit },
+    op: { numberId: 'mdl-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // 표준 Appearance A2 — 옛 wireNum('radius') 자리(슬라이더 걷음)
+  /* 표준 Layout L3 — 옛 wireNum('padx'·'pady'·'gap') 자리(슬라이더 걷음) · 같은 쓰기(dataset → rerender · change = commit 한 번) */
+  const _mdlKey = (key) => (v) => { block.dataset[key] = String(v); rerender(); };
+  wireLayoutSection({ commit, w: { numberId: 'mdl-padx-number', max: 80, apply: _mdlKey('padX'), read: () => _i('padX', 20) }, h: { numberId: 'mdl-pady-number', max: 80, apply: _mdlKey('padY'), read: () => _i('padY', 18) } });
+  if (isGrid) wireLayoutSection({ commit, w: { numberId: 'mdl-gap-number', max: 40, apply: _mdlKey('gap'), read: () => _i('gap', gap) } });
+  if (isIcon) wireLayoutSection({ commit, w: { numberId: 'mdl-isize-number', min: 12, max: 96, step: 2, apply: _mdlKey('iconSize'), read: () => _i('iconSize', 24) } });   // 옛 wireNum('isize') 자리(슬라이더 걷음 · std128-w7)
 
   /* ── 타이포 배선 ──────────────────────────────────────────────────────────
      ★전부 «dataset 에 쓰고 rerender()» 다. ⛔슬롯(.tb-mdl-text)에 인라인으로 박지 마라 —
@@ -435,7 +414,17 @@ export function showModalProperties(block) {
   const setDs = (key, val) => {
     if (val === null || val === '') delete block.dataset[key];
     else block.dataset[key] = String(val);
+    if (getSavedTextSelection(block)) discardTextSelection();   // rp119 — 슬롯 «전체»에 먹었다 ⇒ 고른 글자 칠을 남기지 않는다(AUDIT R2 ⓐ)
     rerender();
+  };
+  /* rp119 — 이 블럭 슬롯 안의 저장 선택 { range, host(슬롯) } · 안내문구 칸은 없음 */
+  const _sel = () => { const s = getSavedTextSelection(block); return (s && s.host.dataset?.mdlSlot && s.host.dataset.isPlaceholder !== 'true') ? s : null; };
+  /* rp119 — 슬롯 DOM(서식 span 을 두른 뒤)을 dataset.<slot>Html 로 싣는다 · 글자는 그대로(평문 무변) */
+  const _commitSlotHtml = (host) => {
+    const K = MODAL_SLOT_KEYS[host.dataset.mdlSlot];
+    if (!K) return;
+    const html = sanitizeRichTextHtml(host.innerHTML, MODAL_RICH_TEXT_OPTS);
+    window.commitModalSlot?.(block, host.dataset.mdlSlot, block.dataset[K.plain] || '', richTextHasFormatting(html, MODAL_RICH_TEXT_OPTS) ? html : '');
   };
 
   // 폰트 — 위젯은 텍스트 패널과 «같은 벌»(_font-picker.js). 우리는 «적용»만 준다.
@@ -455,15 +444,20 @@ export function showModalProperties(block) {
   const fsNum = document.getElementById('mdl-typo-size-number');
   fsNum?.addEventListener('change', () => {
     const x = Math.min(60, Math.max(10, parseInt(fsNum.value) || MODAL_DEFAULTS.fontSize));
-    fsNum.value = x; setDs('fontSize', x); commit();
+    fsNum.value = x;
+    if (_sel()) {   // rp119 — 고른 글자만(어노 라벨 _annotApplyToSelection 과 같은 길) · 슬롯 크기(dataset.fontSize) 무변 · 선택은 남는다(2회째도 같은 글자)
+      withTextSelection((range, host) => { const sp = applyStyleToRange(range, host, 'fontSize', x + 'px'); _commitSlotHtml(host); return sp; }, { within: block });
+      rerender(); commit(); return;
+    }
+    setDs('fontSize', x); commit();
   });
 
-  /* B / I / S / H — ⚠️슬롯 «전체»에만 걸린다.
-     슬롯 글자는 _esc() 평문으로 dataset 에 저장되므로 «부분 선택 서식»은 원리적으로 불가하다
-     (텍스트블록과 다른 점 — 거기선 <b> 태그가 살지만 여기선 «글자로» 보인다). */
+  /* B / I / S / H — ⚠️이 «패널 단추»는 슬롯 «전체»(dataset.bold/italic/strike/highlight)에만 걸린다.
+     부분 서식은 따로 있다 — 캔버스 편집 ⌘B 등은 dataset.<slot>Html(textHtml 꼴)로 커밋되고 렌더가 sanitizeRichTextHtml 로 그린다(modal-block.js _textHtml).
+     ⇒ 패널이 고른 글자를 안 읽는 것은 «원리» 한계가 아니라 아직 안 이은 것(AUDIT R2·R3 · 정정 rp120 O5). */
   // ★id 는 «통짜로» 적는다 — 템플릿으로 조립하면 grep 도 검사도 그 배선을 «못 본다».
   for (const [id, key] of [['mdl-typo-bold-btn', 'bold'], ['mdl-typo-italic-btn', 'italic'],
-                           ['mdl-typo-strike-btn', 'strike'], ['mdl-typo-highlight-btn', 'highlight']]) {
+                           ['mdl-typo-strike-btn', 'strike']]) {
     const btn = document.getElementById(id);
     btn?.addEventListener('click', () => {
       const next = block.dataset[key] !== '1';
@@ -471,6 +465,30 @@ export function showModalProperties(block) {
       setDs(key, next ? '1' : null); commit();
     });
   }
+
+  /* H(형광펜) — rp119: 텍스트블럭과 같은 기전(prop-text-wireup-text-edit.js 형광펜 · span.tb-hl 글자 길이).
+     고른 글자가 있으면 그 글자만 두른다 · 없으면 켜고 끄기 = 모든 슬롯 글자 전체를 두르거나 걷는다. ⛔슬롯 상자 칠(옛 dataset.highlight)로 되돌리지 마라. */
+  const hlBtn = document.getElementById('mdl-typo-highlight-btn');
+  hlBtn?.addEventListener('click', () => {
+    const s = _sel();
+    let on;
+    if (s) {
+      withTextSelection((range, host) => { _hlWrap(range); _commitSlotHtml(host); return null; }, { within: block });
+      clearTextSelection(); on = true;
+    } else {
+      on = !_mdlHlOn(block);
+      for (const host of block.querySelectorAll('[data-mdl-slot]')) {
+        if (host.dataset.isPlaceholder === 'true' || !(host.textContent || '').trim()) continue;
+        host.querySelectorAll('span.tb-hl').forEach((sp) => { sp.replaceWith(...sp.childNodes); });
+        host.normalize();
+        if (on) { const r = document.createRange(); r.selectNodeContents(host); _hlWrap(r); }
+        _commitSlotHtml(host);
+      }
+    }
+    delete block.dataset.highlight;
+    hlBtn.classList.toggle('active', on);
+    rerender(); commit();
+  });
 
   // 줄간격 / 자간
   const lhNum = document.getElementById('mdl-typo-lh-number');
@@ -549,8 +567,8 @@ export function showModalProperties(block) {
       getActiveName: () => parseColorVarName(block.dataset.textColor || ''),
       getFallbackHex: (name, hex) => hex,
       onPick: (cssRef) => {
-        window.pushHistory?.();
         setDs('textColor', cssRef);
+        window.pushHistory?.();
         const fb = (String(cssRef).match(/#[0-9a-fA-F]{6}/) || [])[0];
         if (fb && cPick) { cPick.value = fb; _mdlLastHex = fb; if (cHex) cHex.value = fb.replace('#', '').toUpperCase(); }
         // var 바인딩이면 불투명도는 100 — 칩 색이 안 보이는 일 방지(텍스트 패널과 같은 관례)
@@ -586,32 +604,21 @@ export function showModalProperties(block) {
 
   // ── 크기 모드 ──
   const wNum = document.getElementById('mdl-w-number');
-  const hNum = document.getElementById('mdl-h-number');
   /* ★dataset.wMode 를 여기서 «직접» 쓰지 않는다 — setModalSizeMode 가 단 하나의 문이다.
      「늘어나는 그 순간」 판정이 패널과 핸들 두 벌로 갈라지면 한쪽만 고쳐진다.
      돌려주는 값이 true 면 자동 가운데정렬이 채워진 것 ⇒ 정렬 버튼도 다시 그려야 한다. */
-  propPanel.querySelectorAll('[data-wm]').forEach(btn => btn.addEventListener('click', () => {
-    const filled = setModalSizeMode(block, 'w', btn.dataset.wm);
-    propPanel.querySelectorAll('[data-wm]').forEach(b => b.classList.toggle('active', b === btn));
-    if (wNum) wNum.disabled = (btn.dataset.wm !== 'fixed');
+  /* ★표준 Layout L4 — 모드 = 드롭다운(옛 세그먼트 단추 자리 · 같은 문 setModalSizeMode · 같은 rerender + commit) · 바꾸면 패널을 다시 그린다(칸 막힘·자동 표시·사슬 막힘이 모드를 따른다) */
+  [['w', 'mdl-wm'], ['h', 'mdl-hm']].forEach(([axis, id]) => document.getElementById(id)?.addEventListener('change', (e) => {
+    setModalSizeMode(block, axis, e.target.value);
     rerender(); commit();
-    if (filled) showModalProperties(block);
+    showModalProperties(block);
   }));
-  propPanel.querySelectorAll('[data-hm]').forEach(btn => btn.addEventListener('click', () => {
-    const filled = setModalSizeMode(block, 'h', btn.dataset.hm);
-    propPanel.querySelectorAll('[data-hm]').forEach(b => b.classList.toggle('active', b === btn));
-    if (hNum) hNum.disabled = (btn.dataset.hm !== 'fixed');
-    rerender(); commit();
-    if (filled) showModalProperties(block);
-  }));
-  wNum?.addEventListener('change', () => {
-    const x = Math.min(L.width.max, Math.max(L.width.min, parseInt(wNum.value) || MODAL_DEFAULTS.width));
-    block.dataset.width = String(x); wNum.value = x; rerender(); commit();
-  });
-  hNum?.addEventListener('change', () => {
-    const x = Math.min(L.height.max, Math.max(L.height.min, parseInt(hNum.value) || MODAL_DEFAULTS.height));
-    block.dataset.height = String(x); hNum.value = x; rerender(); commit();
-  });
+  if (wNum) wNum.disabled = wMode !== 'fixed';   // 풀폭 = W 칸 막힘(옛 그대로 · 부품 꼴엔 W 막힘 칸이 없어 배선 쪽에서)
+  /* 표준 Layout L2 — 숫자 칸 배선 = 부품(input = 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 되돌림(옛 «기본값으로» 폴백 자리) · 라벨 끌기 · 비율 사슬) */
+  wireLayoutSection({ commit,
+    w: { numberId: 'mdl-w-number', min: L.width.min, max: L.width.max, apply: _mdlKey('width'), read: () => _i('width', MODAL_DEFAULTS.width) },
+    h: { numberId: 'mdl-h-number', min: L.height.min, max: L.height.max, apply: _mdlKey('height'), read: () => _i('height', MODAL_DEFAULTS.height) },
+    chain: { id: 'mdl-ratio', on: ratioLockOn(block, false), set: (on) => setRatioLock(block, on, false), blocked: () => (block.dataset.wMode === 'fixed' ? null : LAY_FULLW_WHY) } });
 
   // ── 테두리 스타일 / 정렬 ──
   /* 테두리 스타일 — ⫶ 팝오버 «스타일» select(단계 3-1 · 옛 [data-bs] 단추 셋과 같은 쓰기: dataset.borderStyle · rerender · commit) */
@@ -682,10 +689,10 @@ export function showModalProperties(block) {
     block.dataset.profileSide = next;
     pfAfter(false);
   }));
-  wireNum('pf-size', 'profileSize', MODAL_PROFILE_SIZE_LIMIT.min, MODAL_PROFILE_SIZE_LIMIT.max);
+  const _pfL = MODAL_PROFILE_SIZE_LIMIT;
+  wireLayoutSection({ commit, w: { numberId: 'mdl-pf-size-number', min: _pfL.min, max: _pfL.max, step: _pfL.step, apply: _mdlKey('profileSize'), read: () => modalProfileSize(block) } });   // 옛 wireNum('pf-size') 자리(슬라이더 걷음 · std128-w7)
   /* 크기를 바꾸면 카드 폭도 바뀐다 — wireNum 은 공용이라 건드리지 않고 «끝»에만 한 줄 더한다. */
-  ['mdl-pf-size-slider', 'mdl-pf-size-number'].forEach((id) =>
-    document.getElementById(id)?.addEventListener('change', () => { window.refitBuzzRowWidth?.(block); }));
+  document.getElementById('mdl-pf-size-number')?.addEventListener('change', () => { window.refitBuzzRowWidth?.(block); });
   document.getElementById('mdl-pf-overlay')?.addEventListener('change', (e) => {
     if (e.target.checked) block.dataset.profileOverlay = '1';
     else delete block.dataset.profileOverlay;
@@ -943,10 +950,13 @@ export function showModalIconProperties(block) {
   if (_icnGrp && !_icnGrp.querySelector(':scope > .prop-section[data-sec]')) _icnGrp.remove();
 
   // 돌아가는 문 — 없으면 모달 속성으로 못 돌아온다(아이콘 패널은 모달을 모른다).
-  const back = document.createElement('div');
-  back.className = 'prop-section';
-  back.innerHTML = '<button class="prop-btn-full" id="mdl-icn-back">← 모달 속성으로</button>';
-  propPanel.insertBefore(back, propPanel.firstChild);
+  /* 이름표 상자 맨 위에 단추만 — 옛: data-sec 없는 손짠 .prop-section 을 패널 맨 앞에 꽂아 «키 없는 절»이 생겼다(0.9.13 NEW-현빈QA-MATRIX-EMPTY-SECTION) */
+  const back = document.createElement('button');
+  back.className = 'prop-btn-full';
+  back.id = 'mdl-icn-back';
+  back.textContent = '← 모달 속성으로';
+  const _head = propPanel.querySelector(':scope > .prop-section .prop-block-label')?.closest('.prop-section') || propPanel;
+  _head.insertBefore(back, _head.firstChild);
 
   /* ⭐아이콘블럭 패널의 「교체」 두 버튼을 «모달의 문»으로 돌려놓는다.
      ⛔그대로 두면 사고다 — 그 두 버튼은 콜백 없이 openIconifyModal 을 부르고

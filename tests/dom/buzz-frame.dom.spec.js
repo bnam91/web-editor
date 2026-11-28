@@ -457,7 +457,7 @@ test('BZ-08 배치 — 스택이면 DOM 순서대로 세로로 쌓고 ∓엇갈�
     expect(Math.abs((r.ol + r.ow / 2) - want) <= 1, `#${i} 가로 중심 ${r.ol + r.ow / 2} ≈ ${want}`).toBe(true);
   });
   await expect(page.locator('#bzf-offset-slider')).toHaveCount(1);
-  await expect(page.locator('#bzf-gap-slider')).toHaveCount(1);
+  await expect(page.locator('#bzf-gap-number')).toHaveCount(1);   // ★기대 바뀜(표준 Layout · 탑 워커 261125)
   await expect(page.locator('#bzf-spread-slider'), '스택에서는 흩어짐 줄이 없다').toHaveCount(0);
   await expect(page.locator('#bzf-overlap')).toHaveCount(0);
   await expect(page.locator('#bzf-layout .active')).toHaveText('스택');
@@ -716,7 +716,7 @@ test('BZ-15 내보내기 — PNG(html2canvas 길)가 돈다 · HTML 에 장식 �
     let captured = null;
     URL.createObjectURL = (b) => { captured = b; return 'blob:buzz-spec'; };
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
     return captured ? await captured.text() : null;
   });
   expect(typeof html, '전제: 내보낸 HTML 을 가로챘다').toBe('string');
@@ -980,7 +980,7 @@ test('BZ-21 내보낸 HTML 을 글꼴 없는 화면에서 열어도 말풍선 �
     let captured = null;
     URL.createObjectURL = (b) => { captured = b; return 'blob:buzz-spec'; };
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
     return captured ? await captured.text() : null;
   });
   const rename = (html) => html.replace(/Pretendard/g, NO_FONT);
@@ -1236,7 +1236,7 @@ test('BZ-25 1013t2D2⒞ Buzz 절 「배경」 묶음 — 그라데이션 프리�
     let captured = null;
     URL.createObjectURL = (b) => { captured = b; return 'blob:buzz-spec'; };
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
     return captured ? await captured.text() : null;
   });
   expect(typeof html, '전제: 내보낸 HTML 을 가로챘다').toBe('string');

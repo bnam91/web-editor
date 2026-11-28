@@ -32,11 +32,11 @@ import { isBlurIntoPanel, parkEditing } from './props/_text-selection.js';
 import { sanitizeRichTextHtml, richTextHasFormatting } from './util/sanitize-rich-text.js';
 /* ★수지② — ★슬롯 키 표는 ★modal-block.js 에서 ★파생한다.
    ⛔여기에 `{title:'titleText',…}` 를 ★되적지 마라 — 그게 ★둘째 명부였다(2026-10-08 합쳤다). */
-import { MODAL_SLOT_KEYS } from './blocks/modal-block.js';
+import { MODAL_SLOT_KEYS, MODAL_RICH_TEXT_OPTS } from './blocks/modal-block.js';
 /* ★수지⑦ — ★그리드 허용목록은 ★그리드가 들고 있다(★렌더와 ★커밋이 ★같은 한 벌을 써야 한다).
    ⛔여기 ★사본을 적지 마라 — ★갈리면 「★커밋은 됐는데 ★렌더에서 사라진다」가 된다. */
 import { GRID_RICH_TEXT_OPTS } from './blocks/grid-block.js';
-import { frameAlignOffset, frameVisibleSize, growFrameToFitChildren, clampChildIntoFrame, framePadding, innerFullWidth, frameClampsDrag, fitContentWidthPx } from './frame-geometry.js';
+import { frameAlignOffset, frameVisibleSize, growFrameToFitChildren, clampChildIntoFrame, framePadding, innerFullWidth, frameClampsDrag, fitContentWidthPx, growGroupToFitChildren } from './frame-geometry.js';
 import {
   dragState,
   _suppressDragSave,
@@ -364,8 +364,8 @@ function _modalEndEdit(block, host) {
      ★서식이 ★없으면 ★빈 문자열 ⇒ commitModalSlot 이 ★키를 ★지운다(★옛 평문 경로 유지 = ★무회귀).
      ★안내문구 상태(isPh)면 ★Html 도 ★없다 — 흐린 안내문구가 서식을 입으면 안 된다. */
   const sanitized = (!isPh && typeof sanitizeRichTextHtml === 'function')
-    ? sanitizeRichTextHtml(host.innerHTML) : '';
-  const nextHtml = (sanitized && richTextHasFormatting(sanitized)) ? sanitized : '';
+    ? sanitizeRichTextHtml(host.innerHTML, MODAL_RICH_TEXT_OPTS) : '';   // rp119 — 형광펜 span.tb-hl · 고른 글자 크기 font-size 가 다시 편집해도 산다(렌더와 같은 opts)
+  const nextHtml = (sanitized && richTextHasFormatting(sanitized, MODAL_RICH_TEXT_OPTS)) ? sanitized : '';
   const K = MODAL_SLOT_KEYS[slot];
   const curPlain = K ? (block.dataset[K.plain] || '') : '';
   const curHtml  = K ? (block.dataset[K.html]  || '') : '';
@@ -957,6 +957,7 @@ function bindBlock(block) {
        래퍼 크기(100×100)+60 으로 서서 옛 꼴 도형을 조금만 끌어도 프레임 밖으로 빠졌다(실앱 실측: (100,75) 끌기 → section-inner). */
     const _dragOutParentFrame   = dragEl.parentElement?.closest('.frame-block[data-free-layout]') || null;
     const _dragOutParentSection = dragEl.closest('.section-block');
+    const _inGroup = !!dragEl.parentElement?.closest('.frame-block[data-group="true"]');   // t13B-03(현빈 261119) — 그룹 안에선 끌어서 절대 안 빠진다(빼기는 레이어 패널만)
 
     let moved = false;
     let draggedOutside = false;    // 프레임 밖 드래그 상태 플래그
@@ -1006,7 +1007,7 @@ function bindBlock(block) {
 
       // 드래그아웃 감지 (단일 선택 + 다중선택 없을 때만)
       // 커서 화면 좌표 대신 요소 중심의 캔버스 좌표로 판단 — scale 오탐 방지
-      if (_dragOutParentFrame && _dragOutParentSection && multiPeers.length === 0) {
+      if (_dragOutParentFrame && _dragOutParentSection && multiPeers.length === 0 && !_inGroup) {
         const DRAGOUT_MARGIN = 60; // 캔버스 px — 의도치 않은 drag-out 방지
         const elW  = dragEl.offsetWidth, elH = dragEl.offsetHeight;
         const elCX = rawLeft + elW / 2;
@@ -1136,6 +1137,7 @@ function bindBlock(block) {
         clearDropIndicators();
 
         // 절대 위치 스타일 초기화
+        restoreFlowFillWidth(dragEl);   // 101 — 넣을 때 맞춘 폭 그대로면 원래 폭(100%)으로
         dragEl.style.position = '';
         dragEl.style.left = '';
         dragEl.style.top = '';
@@ -1174,6 +1176,7 @@ function bindBlock(block) {
           bindPlacementDrag(row, dragEl);
         }
         window.syncAutoGridWidth?.(dragEl);   // F3 후속 — 자동 폭 그리드를 새 자리에 맞춘다(떠나면 100%). 규약: grid-block.js syncAutoGridWidth — ⛔pushHistory «앞»(끝 표본에 담기게)
+        window.__gdTextTone?.syncFrameTextTone?.(dragEl);   // FRAME-TEXT-AUTO-TONE ⓑ — 프레임 밖으로 끌어 꺼낸 글(마우스 끌기 · HTML5 끌기는 canvas-contrast.js dragend) · pushHistory «앞»
 
         window.buildLayerPanel?.();
         window.pushHistory?.();   // ★끝 상태(추출 완료) — 시작 상태는 onMove 첫 틱이 찍었다
@@ -1205,6 +1208,7 @@ function bindBlock(block) {
         }
         _resizeFrameToFitChildren(dragEl);
         multiPeers.forEach(p => _resizeFrameToFitChildren(p.el));
+        growGroupToFitChildren(dragEl);   // t13B-03 R1 — 그룹 상자는 자식을 따라 늘어난다(피어는 같은 부모라 한 번에 잰다) · ⛔pushHistory «앞»(한 제스처 한 칸)
         window.pushHistory?.();
         if (multiPeers.length && _grabWasSel && upEv?.type === 'mouseup') {
           _afterDropClick(dragEl, upEv, multiPeers, null);
@@ -1342,19 +1346,15 @@ function bindBlock(block) {
         // 프로퍼티 패널 실시간 업데이트
         const xNum = document.getElementById('joker-x-number');
         const yNum = document.getElementById('joker-y-number');
-        const xSl  = document.getElementById('joker-x-slider');
-        const ySl  = document.getElementById('joker-y-slider');
         if (xNum) xNum.value = newLeft;
-        if (xSl)  xSl.value  = newLeft;
         if (yNum) yNum.value = newTop;
-        if (ySl)  ySl.value  = newTop;
       }
 
       function onUp() {
         document.removeEventListener('mousemove', onMove);
         document.removeEventListener('mouseup', onUp);
         document.removeEventListener('dragend', onUp);
-        if (moved) { _resizeFrameToFitChildren(block); window.pushHistory?.(); }
+        if (moved) { _resizeFrameToFitChildren(block); growGroupToFitChildren(block); window.pushHistory?.(); }   // t13B-03 R1
       }
 
       document.addEventListener('mousemove', onMove);
@@ -2367,9 +2367,17 @@ function bindBlock(block) {
         if (r && r.type === 'image') _cmpCell = a;
       }
       /* ★1012t1D2 — 같은 2단 규칙으로 «글자 칸 / 그 칸의 줄»을 고른다(챗 메시지/줄과 같은 꼴 · line-host lnClickAddr). 이미지 칸은 위 D3 몫. */
+      const _cmpSole = block.classList.contains('selected') && _isSoleSelectedBlock(block);
       const _lnAt = _cmpCell ? null
-        : window.lnClickAddr?.(block, e.target, block.classList.contains('selected') && _isSoleSelectedBlock(block));
+        : window.lnClickAddr?.(block, e.target, _cmpSole);
       const sec = block.closest('.section-block');
+      /* M1(0914 cmp-unify) — 혼자 골라진 블럭의 칸 위 ⇧/⌘ = 칸 여럿 고르기(⇧ 사각 · ⌘ 한 칸). 칸 밖·여러 블럭이면 옛 블럭 토글 그대로. */
+      const _cmpAddr = _cmpSole ? window.cmpCellAddrAt?.(e, block) : null;
+      if ((e.metaKey || e.ctrlKey || e.shiftKey) && _cmpAddr && window.cmpExtendSel) {
+        window.cmpExtendSel(block, _cmpAddr, e.shiftKey ? 'rect' : 'toggle');
+        window.showComparisonProperties?.(block);
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(block, sec); return; }
       if (_isInsideUnselectedFrame(block)) {
         const ss = _getParentFrame(block);
@@ -2389,6 +2397,7 @@ function bindBlock(block) {
       window.highlightBlock(block, block._layerItem);
       window.setBlockAnchor?.(block);
       window.cmpSetActiveCell?.(block, _cmpCell);   // ★D3 — 패널이 이 활성 칸을 읽어 「Image」 절을 띄운다
+      window.cmpSetSelCells?.(block, _cmpAddr && (_cmpCell || _lnAt) ? [_cmpAddr] : []);   // M1 — 그냥 클릭 = 한 칸(⇧ 기준 칸)
       if (_lnAt) window.grdSetActiveLine?.(block, _lnAt);   // ★D2 — 패널이 이 활성 줄/칸을 읽어 줄바(+ 줄 추가)를 띄운다
       window.showComparisonProperties?.(block);
     });
@@ -2633,6 +2642,8 @@ function bindBlock(block) {
         block.classList.remove('editing');
       }
       const sec = block.closest('.section-block');
+      /* ★278행 — 드릴한 그리드에서 ⇧클릭 = 칸 범위 넓히기(구글 시트) · 블럭 넣고빼기로 가면 그리드가 풀려 ⌘M 이 섹션 합치기가 됐다 */
+      if (showFn === 'showGridProperties' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && window.grdExtendRangeClick?.(block, e.target)) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(block, sec); return; }
       if (_isInsideUnselectedFrame(block)) {
         e.stopPropagation();
@@ -2728,6 +2739,9 @@ function bindBlock(block) {
          텍스트 블록의 dblclick 도 같은 이유로 elementFromPoint 로 대상을 고른다(이 파일 isText 분기). */
       const atPoint = document.elementFromPoint(e.clientX, e.clientY);
       const node = (atPoint && block.contains(atPoint)) ? atPoint : e.target;
+      /* ★0.9.13 201행(현빈 ⓑ «에셋블럭 방식» · 지디 (가) 두 겹) — 인포그래픽(data-ifg-preset)은 편집 모드 «밖» 더블클릭 = 인포그래픽 편집(틀 고정 · 안 내용 배율 · js/blocks/grid-ifg-edit.js).
+         편집 모드 «안» 더블클릭은 아래 옛 갈래(아이콘 고르개 · 글줄 글자 편집) 그대로 = 한 겹 더. 글자 바로 고치기는 Enter(그대로). */
+      if (block.dataset.ifgPreset && !window.isIfgEditing?.(block) && window.enterIfgEditMode?.(block)) { e.stopPropagation(); return; }
       /* ★t5-12ⓑ — 원 줄 «위» 블럭(.grd-circle-kids 안) 더블클릭은 그 블럭의 것(제 처리기가 편집을 연다) — 그리드는 손 뗀다. */
       { const _ck = node && node.closest ? node.closest('.grd-circle-kids') : null;
         if (_ck && block.contains(_ck) && node !== _ck) return; }
@@ -3148,22 +3162,11 @@ function _bindFrameFlowDrop(ss) {
     }
   });
 
-  inner.addEventListener('drop', e => {
-    if (dragState.dragSrc && _handOffDeeper(e)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
-    ss.classList.remove('ss-drag-over');
-    if (!dragState.dragSrc) return;
-    if (isShapeFrame()) return; // shape frame drop 차단
-    /* 177 과 같은 꼴 — 표시선은 rAF 로 늦게 따라온다. 낡은 자리에 넣지 않게 «놓은 좌표»로 다시 잡는다. */
-    _placeIndicator(e.clientX, e.clientY);
-    /* G19 — 그리드 «밑» 자리면 그 그리드의 자식으로 넣는다. 아니면 임시 띠만 걷고 종전 그대로(js/grid-children.js). */
-    if (window.gridChildDrop?.(e, inner, dragState.dragSrc)) { dragState.dragSrc = null; return; }
-    /* G9 — 글자 블럭을 «그리드 칸» 위에 놓았으면 칸의 한 줄로 받는다(prop-grid.js grdDropTextBlockOnCell — 거짓이면 종전 그대로). */
-    if (window.grdDropTextBlockOnCell?.(e, dragState.dragSrc) || window.grdDropAssetOnCell?.(e, dragState.dragSrc)) { clearDropIndicators(); dragState.dragSrc = null; return; }   // 203 — 에셋도 칸의 그림 줄로
+  /* 66행 — 캔버스 끌어 넣기의 «받기» 몸(아래 drop 리스너에서 글자 그대로 꺼냄 · dragState.dragSrc → src 만 바꿈).
+     표시선(.drop-indicator)은 부르는 쪽이 먼저 세운다. 레이어 패널 넣기도 이 몸을 탄다(두 길 결과가 같게). */
+  const _acceptDrop = (src) => {
     window.pushHistory();
-    const _fromKids = dragState.dragSrc.parentElement;   // G19 — 그리드 밑 그릇에서 끌어냈으면 비었을 때 걷는다(아래 끝에서)
+    const _fromKids = src.parentElement;   // G19 — 그리드 밑 그릇에서 끌어냈으면 비었을 때 걷는다(아래 끝에서)
     /* ★수지③(2026-10-08 · 지디 GO) — 「들어온 것」을 «정체»로 가린다: 넣기 «전» 프레임 자식의 참조 집합(클래스·표시 아님).
        아래 자유배치 끝 루프(「DOM 순서 변경 후 …」)가 이 집합 «밖»의 absolute 자식만 가운데·기존 바닥+16 아래로 옮기고, 이미 있던 자식은 손대지 않는다.
        수지 원문: 「기존에 프레임블럭 안에 있던 블럭들의 위치가 바뀌게 된다. 자유배치 모드인데 왜, 오브젝트 블럭이 들어옮에 따라 위치가 영향을 받는가」
@@ -3181,26 +3184,26 @@ function _bindFrameFlowDrop(ss) {
     if (!isFreeLayout) {
       // ── flow 프레임(fullWidth/stack/일반): row/블록을 flow 레이아웃 그대로 유지 (absolute 변환 금지) ──
       const indicator = inner.querySelector('.drop-indicator');
-      if (dragState.dragSrc.classList.contains('row')) {
+      if (src.classList.contains('row')) {
         // row 통째로 재배치
-        if (indicator) inner.insertBefore(dragState.dragSrc, indicator);
-        else inner.appendChild(dragState.dragSrc);
-      } else if (dragState.dragSrc.matches?.(BLOCK_SEL)) {
+        if (indicator) inner.insertBefore(src, indicator);
+        else inner.appendChild(src);
+      } else if (src.matches?.(BLOCK_SEL)) {
         // 단일 블록: row로 감싸서 삽입
-        const existingRow = dragState.dragSrc.closest('.row');
+        const existingRow = src.closest('.row');
         if (existingRow && existingRow.parentElement === inner) {
           // 이미 inner 안의 row → row째로 재배치
           if (indicator) inner.insertBefore(existingRow, indicator);
           else inner.appendChild(existingRow);
         } else {
-          if (indicator) inner.insertBefore(dragState.dragSrc, indicator);
-          else inner.appendChild(dragState.dragSrc);
+          if (indicator) inner.insertBefore(src, indicator);
+          else inner.appendChild(src);
         }
-      } else if (dragState.dragSrc.classList.contains('frame-block')) {
+      } else if (src.classList.contains('frame-block')) {
         // 프레임 블록(text-frame, 카드 등): flow 위치만 이동, 배치 변환 없음
-        if (!dragState.dragSrc.contains(inner)) {
-          if (indicator) inner.insertBefore(dragState.dragSrc, indicator);
-          else inner.appendChild(dragState.dragSrc);
+        if (!src.contains(inner)) {
+          if (indicator) inner.insertBefore(src, indicator);
+          else inner.appendChild(src);
         }
       }
     } else {
@@ -3223,8 +3226,8 @@ function _bindFrameFlowDrop(ss) {
       };
 
       // row 또는 text-frame이 드롭된 경우
-      if (dragState.dragSrc.classList.contains('row') || (dragState.dragSrc.classList.contains('frame-block') && dragState.dragSrc.dataset.textFrame === 'true')) {
-        if (dragState.dragSrc.dataset.textFrame === 'true') {
+      if (src.classList.contains('row') || (src.classList.contains('frame-block') && src.dataset.textFrame === 'true')) {
+        if (src.dataset.textFrame === 'true') {
           // text-frame: wrapper를 유지하고 text-frame 자체를 absolute로 전환
           // (text-block을 꺼내면 orphan이 되므로 금지)
           const existingAbsEls = [...inner.children].filter(b => b.style.position === 'absolute');
@@ -3232,29 +3235,31 @@ function _bindFrameFlowDrop(ss) {
             const by = parseInt(b.style.top || 0) + (b.offsetHeight || 0);
             return Math.max(maxY, by);
           }, 0);
-          dragState.dragSrc.style.position = 'absolute';
-          dragState.dragSrc.style.left     = framePadding(inner).l + 'px';   // F5
-          dragState.dragSrc.style.top      = (nextY > 0 ? nextY + 16 : 0) + 'px';
+          src.style.position = 'absolute';
+          src.style.left     = framePadding(inner).l + 'px';   // F5
+          src.style.top      = (nextY > 0 ? nextY + 16 : 0) + 'px';
           // absolute 전환 후 HTML5 drag 비활성화 — 이후 커스텀 mousemove drag 사용
           // (섹션에서 드롭 시 draggable="true"가 잔류하면 다음 드래그에서 회색이 됨)
-          dragState.dragSrc.removeAttribute('draggable');
-          dragState.dragSrc._dragBound = false; // 재바인딩 허용 플래그
-          inner.appendChild(dragState.dragSrc);
+          src.removeAttribute('draggable');
+          src._dragBound = false; // 재바인딩 허용 플래그
+          inner.appendChild(src);
           // width: asset/icon makeAbsolute와 동일하게 콘텐츠 폭으로 클램프(전폭 '100%' 비일관 제거).
           // append 후 측정해야 정확. 명시 px가 이미 있으면 보존(클램프 헬퍼 내부에서 정렬·측정 처리).
           if (window._clampTextFrameWidth) {
-            if (!dragState.dragSrc.style.width || dragState.dragSrc.style.width === '' || dragState.dragSrc.style.width === '100%') {
-              window._clampTextFrameWidth(dragState.dragSrc, inner);
+            if (!src.style.width || src.style.width === '' || src.style.width === '100%') {
+              const _s0 = src.style.width, _d0 = src.dataset.width;   // 101 — 넣기 전 폭(흐름으로 나올 때 되돌릴 값)
+              window._clampTextFrameWidth(src, inner);
+              _markFlowFill(src, _s0, _d0);
             }
-          } else if (!dragState.dragSrc.style.width || dragState.dragSrc.style.width === '') {
-            dragState.dragSrc.style.width = innerFullWidth(inner);
+          } else if (!src.style.width || src.style.width === '') {
+            src.style.width = innerFullWidth(inner);
           }
           // text-block rebind — bindBlock이 absolute 상태를 다시 평가하도록
-          const _tb = dragState.dragSrc.querySelector('.text-block');
+          const _tb = src.querySelector('.text-block');
           if (_tb) { _tb._blockBound = false; bindBlock(_tb); }
         } else {
         // row: 블록 추출 후 absolute 전환, wrapper 제거
-        const blocks = [...dragState.dragSrc.querySelectorAll(BLOCK_SEL)];
+        const blocks = [...src.querySelectorAll(BLOCK_SEL)];
         const existingBlocks = [...inner.querySelectorAll(BLOCK_SEL)];
         let nextY = existingBlocks.reduce((maxY, b) => {
           const by = parseInt(b.style.top || 0) + (b.offsetHeight || 0);
@@ -3267,14 +3272,14 @@ function _bindFrameFlowDrop(ss) {
           nextY += (block.offsetHeight || 60) + 16;
         });
         // ★365 — 옮긴 것이 없거나 명부 밖 알맹이가 남았으면 row 를 지우지 않는다(제자리). 지우면 저장본에서도 사라진다.
-        if (blocks.length && isEmptyShell(dragState.dragSrc)) dragState.dragSrc.remove();
+        if (blocks.length && isEmptyShell(src)) src.remove();
         }
       } else {
         // dragSrc가 inner의 조상인 경우 삽입 금지 (HierarchyRequestError 방지)
-        if (dragState.dragSrc.contains(inner)) { clearDropIndicators(); return; }
+        if (src.contains(inner)) { clearDropIndicators(); return; }
         const indicator = inner.querySelector('.drop-indicator');
-        if (indicator) inner.insertBefore(dragState.dragSrc, indicator);
-        else inner.appendChild(dragState.dragSrc);
+        if (indicator) inner.insertBefore(src, indicator);
+        else inner.appendChild(src);
         /* ★프레임을 자유배치 프레임에 떨구면 «좌표를 못 받던» 자리 (현빈 2026-09-28 보고).
            BLOCK_SEL 에는 .frame-block 이 «없다». 그래서 프레임만 makeAbsolute 를 안 타고
            흐름 자식으로 남았고, 두 가지가 같이 깨졌다 —
@@ -3286,21 +3291,21 @@ function _bindFrameFlowDrop(ss) {
                  「편집할 때만 보이고 포커스를 풀면 사라지는」 것으로 보였다.)
            ⛔BLOCK_SEL 상수에 넣지 «않는다» — 그 상수는 querySelectorAll 로도 쓰여서
              row 추출 경로가 «중첩된 프레임까지» 통째로 긁어낸다. 판정에만 더한다. */
-        const _isFrameDrop = dragState.dragSrc.classList.contains('frame-block');
-        if ((dragState.dragSrc.matches?.(BLOCK_SEL) || _isFrameDrop) && dragState.dragSrc.style.position !== 'absolute') {
-          const existingBlocks = [...inner.querySelectorAll(BLOCK_SEL)].filter(b => b !== dragState.dragSrc);
+        const _isFrameDrop = src.classList.contains('frame-block');
+        if ((src.matches?.(BLOCK_SEL) || _isFrameDrop) && src.style.position !== 'absolute') {
+          const existingBlocks = [...inner.querySelectorAll(BLOCK_SEL)].filter(b => b !== src);
           const nextY = existingBlocks.reduce((maxY, b) => {
             const by = parseInt(b.style.top || 0) + (b.offsetHeight || 0);
             return Math.max(maxY, by);
           }, 0);
-          makeAbsolute(dragState.dragSrc, 0, nextY > 0 ? nextY + 16 : 0);
+          makeAbsolute(src, 0, nextY > 0 ? nextY + 16 : 0);
           /* ★makeAbsolute 가 draggable="false" 를 남긴다 — 그대로 두면 다음 드래그에서
              .dragging 이 고착해 연회색이 된다(js/CLAUDE.md 「draggable 잔류 버그」, text-frame
              경로가 이미 같은 처방을 쓴다). 프레임도 «대칭»으로 걷고 재바인딩을 연다. */
           if (_isFrameDrop) {
-            dragState.dragSrc._bindAbsCellDrag?.();   // 흐름으로 묶인 프레임은 좌표 끌기가 없다 — 안 걸면 옮긴 뒤 안 끌렸다(S6 K)
-            dragState.dragSrc.removeAttribute('draggable');
-            dragState.dragSrc._dragBound = false;
+            src._bindAbsCellDrag?.();   // 흐름으로 묶인 프레임은 좌표 끌기가 없다 — 안 걸면 옮긴 뒤 안 끌렸다(S6 K)
+            src.removeAttribute('draggable');
+            src._dragBound = false;
           }
         }
       }
@@ -3344,14 +3349,52 @@ function _bindFrameFlowDrop(ss) {
       growFrameToFitChildren(inner);
     }
 
-    window.settleMovedBridge?.(dragState.dragSrc);   // inner 는 프레임이라 안 내려간다 — 끌어 넣은 브릿지는 직접
+    window.settleMovedBridge?.(src);   // inner 는 프레임이라 안 내려간다 — 끌어 넣은 브릿지는 직접
     window.syncAutoGridWidth?.(inner);   // F3 후속 — 자동 폭 그리드를 새 자리에 맞춘다(떠나면 100%). 규약: grid-block.js syncAutoGridWidth — 흐름 프레임으로 들어오면 100%, 자유 프레임이면 이 프레임 기준
     window.pruneGridKidsBox?.(_fromKids);   // G19 — 비었을 때만 걷는다
     // dragging 클래스 고착 방지
-    dragState.dragSrc?.classList.remove('dragging', 'section-dragging', 'layer-dragging');
+    src?.classList.remove('dragging', 'section-dragging', 'layer-dragging');
     clearDropIndicators();
     window.buildLayerPanel();
     dragState.dragSrc = null;
+  };
+  /* 66행 — 레이어 패널 넣기 입구: 캔버스와 같은 받기 몸. before = 그 앞에 넣을 직계 자식(없으면 끝) · 거절이면 false(DOM·기록 손 0) */
+  ss._acceptIntoFrame = (src, before) => {
+    if (!src || src === ss || src.contains(ss) || isShapeFrame()) return false;
+    clearDropIndicators();
+    if (ss.dataset.freeLayout !== 'true') {
+      const ind = document.createElement('div');
+      ind.className = 'drop-indicator';
+      ss.insertBefore(ind, before?.parentElement === ss ? before : null);
+    }
+    _acceptDrop(src);
+    /* 리뷰 ❶ — 자유 프레임에서 온 absolute 가 흐름 프레임에 들면 좌표가 남아 형제 위에 겹쳤다 ⇒ 캔버스 _moveFrameIntoFlow 와 같은 넷을 걷고 다시 태어나게 한다(push-before «뒤»라 ⌘Z 는 옛 좌표로) */
+    if (ss.dataset.freeLayout !== 'true' && src.parentElement === ss && src.style.position === 'absolute') {
+      restoreFlowFillWidth(src);   // 101
+      for (const k of ['position', 'left', 'top']) src.style[k] = '';
+      delete src.dataset.offsetX; delete src.dataset.offsetY;
+      window.rebirthFlowUnit?.(src);
+      window.buildLayerPanel?.();
+    }
+    window.pushHistory?.('프레임에 넣기');   // 리뷰 ❸ — 넣은 «뒤»도 찍는다(캔버스 drop 리스너와 같게 · 같은 상태면 게이트가 버림)
+    return true;
+  };
+  inner.addEventListener('drop', e => {
+    if (dragState.dragSrc && _handOffDeeper(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
+    ss.classList.remove('ss-drag-over');
+    if (!dragState.dragSrc) return;
+    if (isShapeFrame()) return; // shape frame drop 차단
+    /* 177 과 같은 꼴 — 표시선은 rAF 로 늦게 따라온다. 낡은 자리에 넣지 않게 «놓은 좌표»로 다시 잡는다. */
+    _placeIndicator(e.clientX, e.clientY);
+    /* G19 — 그리드 «밑» 자리면 그 그리드의 자식으로 넣는다. 아니면 임시 띠만 걷고 종전 그대로(js/grid-children.js). */
+    if (window.gridChildDrop?.(e, inner, dragState.dragSrc)) { dragState.dragSrc = null; return; }
+    /* G9 — 글자 블럭을 «그리드 칸» 위에 놓았으면 칸의 한 줄로 받는다(prop-grid.js grdDropTextBlockOnCell — 거짓이면 종전 그대로). */
+    if (window.grdDropTextBlockOnCell?.(e, dragState.dragSrc) || window.grdDropAssetOnCell?.(e, dragState.dragSrc)) { clearDropIndicators(); dragState.dragSrc = null; return; }   // 203 — 에셋도 칸의 그림 줄로
+    _acceptDrop(dragState.dragSrc);
+    window.pushHistory?.('프레임에 넣기');   // 리뷰 ❸ — 받기 몸은 push-before 라 «넣은 뒤»가 없어 다음 push-after 동작과 ⌘Z 한 번에 둘이 되돌려졌다(L3c)
   });
 }
 
@@ -3370,6 +3413,7 @@ function _frameUnderPointer(x, y, dragEl, section) {
 function _frameOutsideParentAt(ev, el, parent) {
   const section = el.closest('.section-block');
   if (!parent || !section || el.dataset.overlayBlock === 'true') return null;
+  if (parent.closest('[data-group="true"]')) return null;   // t13B-03 — 그룹 안 자식 프레임은 끌어서 그룹을 안 떠난다(_frameUnderPointer 가 그룹 안 프레임을 빼니 표적은 늘 그룹 밖이다)
   const f = _frameUnderPointer(ev.clientX, ev.clientY, el, section);
   const r = parent.getBoundingClientRect();
   if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) return f && parent.contains(f) && parent.dataset.group !== 'true' ? f : null;   // 묶음(⌘G) 안 끌기는 종전 그대로
@@ -3377,7 +3421,27 @@ function _frameOutsideParentAt(ev, el, parent) {
 }
 
 /* 좌표로 끌던 자식 프레임을 스택에 넣는다 — 처리기는 묶을 때의 position 으로 갈리니 흐름 단위로 다시 태어나게 한다(section-drag.js rebirthFlowUnit). */
+/* ★101 FREE-FRAME-TAKEOUT-TEXT-WIDTH-STUCK-01(지디 261128 승인) — 흐름 글 프레임(폭 100%)을 자유 프레임에 넣으면 내용 폭 px 로 맞춘다(_clampTextFrameWidth · 현빈 2026-10-11 통일).
+   옛: 흐름으로 다시 빼도 그 px(103) 그대로 → 섹션 가운데에서 −208 어긋남. ⇒ 넣을 때 «원래 폭·맞춘 폭»을 표식 하나(data-flow-fill = JSON {s,d,f})로 남기고,
+   흐름으로 나오는 길(캔버스 끌어내기 · 프레임→흐름 옮김 · 받기 몸 자유→흐름 · 레이어 빼기)에서 폭이 «맞춘 그대로»면 원래 폭으로 · 손으로 바꿨으면 그 폭 · 표식은 늘 지움.
+   ⛔표식은 «넣을 때만» 생긴다 — 옛 문서·이미 자유 프레임에 있던 글 프레임엔 키를 안 쓴다(열기만으론 바이트 0). 저장·⌘Z 는 DOM 그대로라 표식도 같이 간다. */
+function _markFlowFill(el, s0, d0) {
+  if (!el?.dataset || el.style.width === s0) return;   // 폭이 안 바뀌었으면 표식 0
+  el.dataset.flowFill = JSON.stringify({ s: s0 || '', d: d0 ?? null, f: el.style.width });
+}
+function restoreFlowFillWidth(el) {
+  if (!el?.dataset?.flowFill) return false;
+  let m = null; try { m = JSON.parse(el.dataset.flowFill); } catch (_) { m = null; }
+  delete el.dataset.flowFill;
+  if (!m || el.style.width !== m.f) return false;   // 손으로 폭을 바꿨으면 그대로(표식만 지움)
+  el.style.width = m.s;
+  if (m.d == null) delete el.dataset.width; else el.dataset.width = m.d;
+  return true;
+}
+window.restoreFlowFillWidth = restoreFlowFillWidth;   // 레이어 패널 빼기 길(layer-panel.js _dropFreeCoords)
+
 function _moveFrameIntoFlow(el, frame, ev) {
+  restoreFlowFillWidth(el);   // 101
   for (const k of ['position', 'left', 'top']) el.style[k] = '';
   delete el.dataset.offsetX; delete el.dataset.offsetY;
   frame.insertBefore(el, getDragAfterElement(frame, ev.clientY) || null);
@@ -3657,7 +3721,7 @@ function bindFrameDropZone(ss) {
       let moved = false;
       let _shiftAxisF = null;
       let _outF;   // 부모 밖 가이드 상태(t2-09) — undefined = 안 그림
-      const _cueOK = parentFreeFrame && !multiPeers.length && parentFreeFrame.dataset.group !== 'true' && parentSec;
+      const _cueOK = parentFreeFrame && !multiPeers.length && parentFreeFrame.dataset.group !== 'true' && !parentFreeFrame.closest('[data-group="true"]') && parentSec;   // t13B-03 — 그룹 손자도 밖 가이드 없음
       const _hist = window.beginDragHistory?.('블록 이동');
 
       const onMove = ev => {
@@ -3732,7 +3796,7 @@ function bindFrameDropZone(ss) {
           if (_into && _into.dataset.freeLayout !== 'true') { _moveFrameIntoFlow(ss, _into, upEv); window.pushHistory?.(); window.triggerAutoSave?.(); return; }
           /* ★현빈 261107 — 자유 프레임 «밖»의 빈 섹션에 놓으면 섹션 흐름으로 꺼낸다(글자 끌어내기 :1106 과 같은 동작).
              옛: 다른 프레임 위가 아니면 아무 일 없이 부모 안으로 죄어 돌아왔다(8te2eiu 가 wz11mwt 밖으로 안 빠짐). 좌표는 _moveFrameIntoFlow 가 걷는다. */
-          if (!_into && !multiPeers.length && parentFreeFrame && ss.dataset.overlayBlock !== 'true' && parentFreeFrame.dataset.group !== 'true') {
+          if (!_into && !multiPeers.length && parentFreeFrame && ss.dataset.overlayBlock !== 'true' && parentFreeFrame.dataset.group !== 'true' && !parentFreeFrame.closest('[data-group="true"]')) {   // t13B-03 — 그룹 손자도 섹션으로 안 빠진다
             const pr = parentFreeFrame.getBoundingClientRect();
             const out = upEv.clientX < pr.left || upEv.clientX > pr.right || upEv.clientY < pr.top || upEv.clientY > pr.bottom;
             const inner = out && ss.closest('.section-block')?.querySelector(':scope > .section-inner');
@@ -3752,6 +3816,7 @@ function bindFrameDropZone(ss) {
             ss.dataset.offsetX = String(c.left);
             ss.dataset.offsetY = String(c.top);
           }
+          growGroupToFitChildren(ss);   // t13B-03 R1 — 그룹 안 자식 프레임을 놓은 뒤 상자를 맞춘다 · ⛔pushHistory «앞»
           window.pushHistory?.(); window.triggerAutoSave?.();
           /* 놓은 점이 ss 밖(부모가 잘라 낸 자리 등)이면 합성 click 이 공통 조상에서 나 그 조상이 선택된다(S3 D-A: 90도 돈 부모 안 G → 맨 위 R).
              click 은 지금 ss 를 고르는 일도 하므로(눌렀을 때 부모도 selected) 삼키지 않고 ss 로 돌린다. ss 안에서 난 click 은 그대로 둔다. */
@@ -3833,6 +3898,9 @@ function bindFrameDropZone(ss) {
     if (e.button !== 0) return;
     // 빈 영역 pointerdown → dragstart 전에 selected 상태 즉시 적용
     /* gap 을 면으로 칠 때는 여기서 고르지 않는다 — 고르면 같은 클릭의 click 이 «고른 프레임의 자식»으로 읽어 한 번에 gap 까지 내려간다(뒤집기 칸이 있는 프레임 패널을 못 봤다). 프레임은 click 이 고른다. */
+    /* 76행 뒤(X4·X5 회귀 261127): 그룹 안 도형이 안 눌려(css t13B-03) 누름이 고른 그룹 상자에 닿는다 — 안에 «이미 고른» 프레임을 누른 것이면 바깥이 고름을 뺏지 않는다(FigCraft drag.rs:105-129 대상이 고름 안 = 고름 유지 · 끌기는 overlay-float 캡처 갈래) */
+    const _selInside = e.target.closest('.frame-block.selected');
+    if (_selInside && ss.contains(_selInside)) return;
     if (!ss.classList.contains('selected') && !_gapAsSurface) _pickFrameOnPress(ss);
   });
 

@@ -231,7 +231,7 @@ test('O7 내보내기 — HTML 에 오블리크 text-shadow · PNG(CDP 갈래)�
   expect(d1, '★PNG 에 롱섀도가 그려졌다(양성 ≫ 음성)').toBeGreaterThan(d0 + 2000);
 
   /* HTML — 저장되는 글자칸 인라인에 오블리크 겹이 있다(내보내기는 캔버스 DOM 을 그대로 싣는다) */
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
   const html = fs.readFileSync(await dh.path(), 'utf8');
   expect(html, '★HTML 에 끝 겹(24·cos45 = 17px)').toMatch(/17px 17px 0px/);
   expect(html).toContain('data-fx-oblique="on"');

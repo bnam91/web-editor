@@ -1,6 +1,7 @@
 /* block-convert-207.dom.spec.js — 0.9.13 207행 BLOCK-CONVERT-RECT-ASSET-FRAME-01 ⓐ(현빈 GO 261123 · 지디 Q1 = 가 · Q2 = 입구 없음).
  *   W1 우클릭 «프레임으로 감싸기 ⌥⌘G» = 새 프레임이 감쌈(사각형은 그대로 안에) · ⌘Z 한 칸
  *   A1 에셋 Fill 칠 종류 «단색» = 같은 자리 사각형 · 그림은 사각형 이미지 칠 · 크기·테두리·모서리·이름 유지 · 확인창 없음 · ⌘Z 한 칸
+ *   A2 돌린·뒤집은 에셋 → 사각형 = 회전·반전이 사각형 키(shapeRotation·flipH)로 · 래퍼에 안 겹침
  *   D1 이미지 파일을 사각형 위에 놓기 = 사각형 그대로(칠 무변) + 새 이미지 블럭
  *   (Q2 — 프레임 → 사각형/에셋 입구 없음 = 잴 것 없음.) */
 const { test, expect } = require('@playwright/test');
@@ -60,6 +61,26 @@ test('A1 에셋 Fill 칠 종류 «단색» — 같은 자리 사각형 · 그림
   expect(dialog, '확인창 없음').toBe(false);
   await undo(page);
   await expect.poll(() => page.evaluate((i) => !!document.getElementById(i), id), { message: '⌘Z 한 번 = 에셋 그대로' }).toBe(true);
+  expect(errs).toEqual([]);
+});
+
+test('A2 돌린·뒤집은 에셋 → 사각형 — 회전·반전이 사각형 키(shapeRotation·flipH)로 간다 · 래퍼엔 안 겹침', async ({ page }) => {
+  const errs = await scene(page);
+  const id = await page.evaluate(() => {
+    window.addAssetBlock('standard');
+    const ab = document.querySelector('#canvas .asset-block');
+    ab.dataset.flipH = '1'; window.writeRotation(ab, 30);   // 에셋 회전 키 = dataset.rotation · 반전 = flipH(block-flip.js)
+    return ab.id;
+  });
+  const b0 = await waitStableRect(page, '#' + id); const before = { w: b0.width, h: b0.height };   // 배율이 멎은 뒤 잰다
+  await page.evaluate((i) => window.convertAssetToRect(document.getElementById(i)), id);
+  const b1 = await waitStableRect(page, '#canvas .shape-block');
+  const r = await page.evaluate(() => { const s = document.querySelector('#canvas .shape-block'); const ss = s.closest('.frame-block');
+    return { rot: s.dataset.shapeRotation || null, flipH: s.dataset.flipH || null, ssTf: ss.style.transform || '' }; });
+  Object.assign(r, { w: b1.width, h: b1.height });
+  expect([r.rot, r.flipH], '회전 30° · 좌우 반전 = 사각형 키(패널·Figma 가 읽는 자리)').toEqual(['30', '1']);
+  expect(r.ssTf, '래퍼엔 회전·반전을 안 겹친다(두 번 돌지 않음)').not.toMatch(/rotate|scale/);
+  expect([r.w, r.h], '화면에 돈 꼴 그대로(외접 상자)').toEqual([before.w, before.h]);
   expect(errs).toEqual([]);
 });
 

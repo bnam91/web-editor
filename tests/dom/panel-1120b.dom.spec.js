@@ -86,7 +86,7 @@ test('A4 Asset — 「텍스트 막」 토글·조절 없음 · 옛 data-overlay
   const errs = await open(page, 'asset');
   const r = await page.evaluate(() => {
     const none = !document.getElementById('asset-overlay-toggle') && !document.getElementById('asset-overlay-controls');
-    window.__b.dataset.overlay = 'true'; window.showAssetProperties(window.__b);   // 옛 저장본 꼴
+    window.__b.dataset.overlay = 'true'; window.__b.dataset.bgColor = '#a0a0a0'; window.showAssetProperties(window.__b);   // 옛 저장본 꼴 · ★기대 바뀜(74행 cf680cce1): 색 키 없는 새 에셋은 «칠 없음 + ＋»라 색 칸이 없다 → 색 있는 에셋으로 «패널이 열린다»를 잰다
     return { none, reopened: !!document.getElementById('asset-bg-hex') && !document.getElementById('asset-overlay-toggle') };
   });
   expect(r).toEqual({ none: true, reopened: true });
@@ -95,6 +95,8 @@ test('A4 Asset — 「텍스트 막」 토글·조절 없음 · 옛 data-overlay
 
 test('A6 Asset — 배경 「초기화」(#asset-bg-clear) 없음 · 배경색 칸은 있음', async ({ page }) => {
   const errs = await open(page, 'asset');
+  // ★기대 바뀜(74행 cf680cce1): 색 키 없는 새 에셋 = «칠 없음 + ＋»(색 칸 없음) → 색 있는 에셋에서 «색 칸 있음 · 초기화 없음»을 잰다
+  await page.evaluate(() => { window.__b.dataset.bgColor = '#a0a0a0'; window.showAssetProperties(window.__b); });
   expect(await page.evaluate(() => ({ clear: !!document.getElementById('asset-bg-clear'), hex: !!document.getElementById('asset-bg-hex') }))).toEqual({ clear: false, hex: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -115,11 +117,12 @@ test('B3 Bubble — Effects 머리 = ＋(.prop-sec-add 안 #txt-shadow-on) · �
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('B4 Bubble — 너비·높이 = Size 절과 같은 두 칸(prop-lhls-row > .prop-icon-input > .prop-xy-label)', async ({ page }) => {
+/* ★기대 바뀜(L4b · 현빈 L-2): 너비·높이 두 칸 = 표준 Layout W/H 줄(.ui-layout[data-part=layout] > .prop-icon-input[data-field=layout-w|h]) + 모드 드롭다운 줄(layout-mode-w) — 옛 prop-lhls-row 두 칸 · 자동/고정 세그먼트 걷음 */
+test('B4 Bubble — 너비·높이 = 표준 Layout W/H 칸 + 모드 줄(L4b)', async ({ page }) => {
   const errs = await open(page, 'bubble');
-  const r = await page.evaluate(() => ['bubble-w-number', 'bubble-h-number'].map((id) => { const e = document.getElementById(id);
-    return `${!!e?.closest('.prop-lhls-row')}:${!!e?.closest('.prop-icon-input')}:${e?.parentElement.querySelector('.prop-xy-label')?.textContent}`; }));
-  expect(r).toEqual(['true:true:너비', 'true:true:높이']);
+  const r = await page.evaluate(() => ['bubble-w-number', 'bubble-h-number', 'bubble-size-mode'].map((id) => { const e = document.getElementById(id);
+    return `${!!e?.closest('.ui-layout[data-part="layout"]')}:${e?.closest('.prop-icon-input')?.dataset.field}`; }));
+  expect(r).toEqual(['true:layout-w', 'true:layout-h', 'true:layout-mode-w']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -210,17 +213,18 @@ test('B2 Bubble — 배경색 줄 = Fill 색 줄과 같은 부품(.prop-color-fi
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('B5 Text — «스타일 번호» 카드 하나(.prop-cell-card > header·body) · 접힘 시작 · Enter 로 펼침 · 줄 id 그대로', async ({ page }) => {
+/* ★기대 바뀜(표준 Typography · 탑 워커 261126) — 현빈 16:42 ⑳: «스타일 번호» 카드(.prop-cell-card) → Typography 절 머리 엔드슬롯 토글(#txt-code-fold-toggle · id 그대로) · 줄 셋은 #txt-code-fold-body 한 자리 그대로 */
+test('B5 Text — «스타일 번호» = Typography 절 머리 엔드슬롯 단추 하나 · 꺼짐 시작 · 누르면 켬 · 줄 id 그대로', async ({ page }) => {
   const pre = `try { localStorage.removeItem('goditor.textStyleCodeFold.open'); } catch (_) {}`;
   const errs = await open(page, 'text', pre);
   const r = await page.evaluate(() => {
-    const h = document.getElementById('txt-code-fold-toggle'); const card = h?.closest('.prop-cell-card'); const body = card?.querySelector(':scope > .prop-cell-card-body');
-    const rowsIn = ['hl', 'dot', 'ul'].map((k) => body?.contains(document.getElementById(`txt-${k}-code-row`)));
-    const start = { exp: h?.getAttribute('aria-expanded'), hidden: body?.hidden, title: h?.querySelector('.prop-cell-card-title')?.textContent, header: h?.classList.contains('prop-cell-card-header') };
-    h.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    return { rowsIn, start, after: { exp: h.getAttribute('aria-expanded'), hidden: body.hidden }, cards: document.querySelectorAll('#txt-code-fold-card').length };
+    const h = document.getElementById('txt-code-fold-toggle'); const body = document.getElementById('txt-code-fold-body');
+    const rowsIn = ['hl', 'dot', 'ul'].map((k) => !!body?.contains(document.getElementById(`txt-${k}-code-row`)));
+    const start = { pressed: h?.getAttribute('aria-pressed'), hidden: body?.hidden, slot: h?.dataset.part, head: !!h?.closest('.prop-sec-head'), sec: h?.closest('.prop-section')?.dataset.sec };
+    h.click();
+    return { rowsIn, start, after: { pressed: h.getAttribute('aria-pressed'), hidden: body.hidden }, n: document.querySelectorAll('#txt-code-fold-toggle').length, card: !!document.getElementById('txt-code-fold-card') };
   });
-  expect(r).toEqual({ rowsIn: [true, true, true], start: { exp: 'false', hidden: true, title: '스타일 번호 3', header: true }, after: { exp: 'true', hidden: false }, cards: 1 });
+  expect(r).toEqual({ rowsIn: [true, true, true], start: { pressed: 'false', hidden: true, slot: 'end-slot', head: true, sec: 'typography' }, after: { pressed: 'true', hidden: false }, n: 1, card: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -310,6 +314,8 @@ test('R2c 형광펜·점·글로우 최근 = 합친 한 줄 · 최근 사용순 
   for (const [k, cls] of [['dot', 'tb-dot'], ['glow', 'tb-glow'], ['hl', 'tb-hl']]) {
     await page.evaluate(() => { const sec = window.__b.closest('.section-block'); window.selectSection(sec); window.addTextBlock('body', { content: '가나' });
       const b = [...sec.querySelectorAll('.text-block')].pop(); window.deselectAll?.(); b.classList.add('selected'); window.showTextProperties(b); window.__c = b; });
+    /* ★기대 바뀜(P-2 SECTION_ORDER v1 · 탑 통합 261125) — Typography 가 패널 아래로 내려가 1000px 창에서 화면 밖(실측 y 1018) → 누르기 전 스크롤 */
+    await page.locator(`#txt-fx-recent-row .ts-chip[data-ts-k="${k}"]`).first().scrollIntoViewIfNeeded();
     const box = await page.locator(`#txt-fx-recent-row .ts-chip[data-ts-k="${k}"]`).first().boundingBox();
     expect(box, `[전제] ${k} 칩이 보인다`).toBeTruthy();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);

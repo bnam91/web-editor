@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 // t4-01 — 텍스트 외곽선(스트로크) 왼쪽 잘림 (현빈 T4 «[텍스트]» · 지디 FINDING-t4-01 · S7).
 // 장면은 앱 제 문(플로팅 패널 «새 섹션»·텍스트 메뉴 · ⌘0 · 블럭 누름 · 우측 패널 외곽선 절 · Esc/빈 곳 누름)으로 짓는다.
 //   예외(선례 text-dot-frame-clip F3·F5 와 같은 꼴): P3·P4 의 «내용 자르기»·«둥글기»는 프레임 dataset 을 직접 준다(그 패널 길은 이 버그 밖).
@@ -106,7 +107,7 @@ const scrollTo = (page, sel) => page.evaluate((s) => document.querySelector(s)?.
 // 앱 길 — 새 섹션 → Heading → ⌘0(줌 100) [→ 줌 «−» 단추로 40] → 글자 누름(우측 패널이 그 글자)
 async function scene(page, zoom = 100, ta = 'left') {
   const before = await page.evaluate(() => [...document.querySelectorAll('#canvas .section-block:not([data-ghost])')].map(s => s.id));
-  await page.click('.fp-btn.primary[title="새 섹션 추가"]');
+  await page.click('.fp-btn.primary[title^="새 섹션 추가"]');
   await pollTrue(page, (n) => document.querySelectorAll('#canvas .section-block:not([data-ghost])').length > n, before.length);
   const secId = await page.evaluate((b) => [...document.querySelectorAll('#canvas .section-block:not([data-ghost])')].map(s => s.id).find(x => !b.includes(x)) || null, before);
   expect(secId, '전제: 새 섹션').toBeTruthy();
@@ -313,7 +314,7 @@ test('T401 L0 — 외부 API 의 strokeWidth 글자(옛 꼴 · dataset 없음)�
   test.setTimeout(120000);
   const errs = await boot(page);
   const before = await page.evaluate(() => [...document.querySelectorAll('#canvas .section-block:not([data-ghost])')].map(s => s.id));
-  await page.click('.fp-btn.primary[title="새 섹션 추가"]');
+  await page.click('.fp-btn.primary[title^="새 섹션 추가"]');
   await pollTrue(page, (n) => document.querySelectorAll('#canvas .section-block:not([data-ghost])').length > n, before.length);
   await page.evaluate(() => document.querySelectorAll('#canvas .text-block').forEach(e => { e.__t401 = true; }));
   await page.evaluate(() => window.goditor._addBlock({ type: 'text', style: 'h2', content: '가나다', align: 'left', strokeWidth: 8, strokeColor: '#000000' }));
@@ -341,7 +342,7 @@ for (const g of [{ name: 'P3-clip-content', key: 'clipContent', val: 'true' }, {
     await setStroke(page, { w: 8, align: 'outside' });
     expect(await deselect(page), '전제: 선택이 다 풀렸다').toBe(true);
     await page.evaluate(([i, k, v]) => { document.getElementById(i).dataset[k] = v; }, [s.frId, g.key, g.val]);
-    expect(await pollTrue(page, (i) => getComputedStyle(document.getElementById(i)).overflow === 'hidden', s.frId), `${g.name}: 프레임 overflow 가 hidden`).toBe(true);
+    expect(await pollTrue(page, (i) => getComputedStyle(document.getElementById(i)).overflow === 'clip', s.frId), `${g.name}: 프레임 overflow 가 hidden`).toBe(true);
     const des = await measure(page, s.frId, s.tbId, `${g.name}-desel`);
     log('P', { name: g.name, R_desel: des.R, overflow: des.overflow });
     expect(errs, '페이지 에러 0').toEqual([]);
@@ -374,5 +375,5 @@ test('T401 P5 — 지키는 칸: 외곽선 없는 텍스트 프레임은 overflo
   const ov = await page.evaluate((i) => getComputedStyle(document.getElementById(i)).overflow, s.frId);
   log('P', { name: 'P5', overflow: ov });
   expect(errs, '페이지 에러 0').toEqual([]);
-  expect(ov, 'P5: 외곽선 없는 텍스트 프레임 overflow').toBe('hidden');
+  expect(ov, 'P5: 외곽선 없는 텍스트 프레임 overflow').toBe('clip');
 });

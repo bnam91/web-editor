@@ -93,7 +93,9 @@ test('T-H7 prop-quote.js 코드에 「부호만 위아래로…」가 0건이고
   assert.equal(code.split('세로 정렬').length - 1 >= 1 && code.split('스택에서 쓰지 않습니다').length - 1 >= 1, true,
     '★남기기로 한 안내(스택 전용 세로 정렬)가 사라졌다 — 너무 많이 지웠다');
   const hintCount = code.split('class="prop-hint').length - 1 + code.split('hintHTML(').length - 1;   /* ★U2 — 힌트는 틀 부품 hintHTML 로도 낸다 */
-  assert.equal(hintCount, 1, `prop-quote.js 안 살아 있는 prop-hint 가 1 이어야 한다(남은 것 하나). 잰 값 ${hintCount}`);
+  /* ★기대 바뀜(표준 128 · 탑 워커 261126) — 남긴 안내(스택 세로 정렬)는 prop-hint 가 아니라 stack 때 disabled 세로 정렬 줄의 title(V_STACK_WHY)로 산다 ⇒ prop-hint 0 */
+  assert.equal(hintCount, 0, `prop-quote.js 안 살아 있는 prop-hint 가 0 이어야 한다(남은 안내 = title). 잰 값 ${hintCount}`);
+  assert.ok(/title:\s*vOff \? V_STACK_WHY/.test(code), '★스택 세로 정렬 까닭이 disabled 단추 title 로 안 붙는다');   // ★기대 바뀜(표준 128 · 탑 워커 261126)
 });
 
 /* T-H5 — 글자색(qt-textcol)이 «Fill» 절 안, Typography 절 «뒤»에 있고, 「글」 절·「글자 색」 라벨은 0건이다.
@@ -108,7 +110,7 @@ test('T-H5 prop-quote.js 의 Fill 절이 Typography 뒤에서 qt-textcol 을 담
   assert.ok(iCol > iFill, 'qt-textcol 칸이 Fill 절 밖(앞)에 있다');
   assert.equal(code.split('prop-section-title">글<').length - 1, 0, '「글」 절이 되살아났다');
   assert.equal(code.split('>글자 색<').length - 1, 0, '라벨이 「글자 색」(띄어쓰기)로 돌아갔다 — 텍스트블럭은 「글자색」');
-  assert.ok(code.includes('<span class="prop-label">글자색</span>'), '「글자색」 라벨이 없다');
+  assert.ok(!code.includes('<span class="prop-label">글자색</span>') && code.includes("fillSectionHTML({ prefix: 'qt-fill'"), '글자색 = 표준 Fill 겹 줄(라벨 줄 없음)이 아니다');   // ★기대 바뀜(표준 Fill · 탑 워커 261125)
 });
 
 /* T-H4 — 「정렬」(qt-align-group) 아이콘이 'object-h'(세로 정렬 'object-v' 와 같은 칠 그림 사전)이고 'text' 가 아니다.

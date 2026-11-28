@@ -92,7 +92,19 @@ export function angularTransform(angleDeg, w, h) {
 }
 
 /** CSS 그라데이션 모델 + 노드 크기 → set_gradient 인자(nodeId 제외). 모델이 못 쓰면 null. */
+/** 0.9.14 11 TEXT-GRAD-FIGMA-PAINT-SPAN-01 — 칠 구간(span = { w: 앱이 잰 칠 폭 px, at: 정렬 0|0.5|1 })이 있으면 그 구간 상자로 그라데이션을 짓고
+ *  노드 좌표로 옮긴다: uw = w/노드폭 · u0 = (1−uw)·at · 노드 x → 구간 x' = (x−u0)/uw ⇒ T 각 행 [a,b,c] → [a/uw, b, c − a·u0/uw](선형·방사·원뿔 공통).
+ *  앱 = text-block-color.js syncTextGradGeometry(background-size w px · position 정렬 % · origin content-box). span 없음·꽉 참(uw ≥ 0.999) = 옛 값 그대로. */
 export function cssGradientToFigmaPaint(model, w, h) {
+  const sp = model && model.span, W = Number(w);
+  const uw = sp && Number(sp.w) > 0 && W > 0 ? Number(sp.w) / W : 1;
+  if (!(uw < 0.999)) return _boxGradientPaint(model, w, h);
+  const at = Math.max(0, Math.min(1, Number(sp.at) || 0)), u0 = (1 - uw) * at;
+  const p = _boxGradientPaint(model, W * uw, h);
+  if (p) p.gradientTransform = p.gradientTransform.map(([a, b, c]) => [a / uw, b, c - a * u0 / uw]);
+  return p;
+}
+function _boxGradientPaint(model, w, h) {
   if (!model || !Array.isArray(model.stops) || model.stops.length < 2) return null;
   if (model.type === 'conic') return { type: 'GRADIENT_ANGULAR', stops: figmaStops(model.stops), gradientTransform: angularTransform(model.angle, w, h) };   // FX-GRADIENT-GAZE-01 원뿔형
   const radial = model.type === 'radial';

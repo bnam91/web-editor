@@ -24,7 +24,7 @@ async function draw(page, end, key) {
     const begin = window.annotBeginLabelEdit;
     window.annotBeginLabelEdit = (b, l) => {
       begin(b, l);
-      queueMicrotask(() => { window.__focusBefore = document.activeElement === l; document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); });
+      queueMicrotask(() => { window.__focusBefore = document.activeElement === l; document.dispatchEvent(new KeyboardEvent('keydown', { key, code: key === 'v' ? 'KeyV' : key, bubbles: true, cancelable: true }));   /* ★기대 바뀜(판 · V-KEY-HANDLERS-UNIFY-01 · ty/0914-svg-text): 맨 V = editor.js exitToolModes 명부가 e.code === 'KeyV' 로 판정(한글 ㅍ 도) · 진짜 키는 늘 code 를 싣는다 — 합성 키에 code 가 없어 안 닿았다 · 출구 annotationPen 이 _commitOpenLabel 그대로 부름(223 고침 지킴) */ });
       window.annotBeginLabelEdit = begin;
     };
   }, key);

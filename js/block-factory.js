@@ -1,6 +1,6 @@
 import './block-flip.js';     // side-effect import — window.applyFlip/toggleFlip 를 블럭 렌더러(스티커·아이콘·모달·목업·줌)보다 먼저(Q17 반전)
 import './graph-limits.js';   // side-effect import — window.GRAPH_LIMITS 를 «이 모듈보다 먼저» 싣는다(하네스·앱 같은 길, 로드 순서 의존 없음)
-import { syncFrameBgVars, frameBgSize } from './frame-bg.js';   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
+import { syncFrameBgVars, frameBgSize, syncFrameBgRepeat } from './frame-bg.js';   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
 import { state } from './globals.js';
 import {
   genId,
@@ -268,7 +268,7 @@ function _applyLabelGroupOpts(block, opts) {
     // labels 없이 색만 지정 → 기본 3개 Tag 필 색만 갱신
     block.querySelectorAll('.label-item').forEach(item => {
       item.dataset.bg = groupBg; item.dataset.color = groupColor;
-      item.style.backgroundColor = groupBg; item.style.color = groupColor;
+      item.style.background = groupBg; item.style.color = groupColor;
     });
   }
   if (opts.shape) block.dataset.shape = opts.shape;
@@ -1398,7 +1398,7 @@ function _buildBridgeWavePath({ shape = 'round', amp, count, phase = 'crest' } =
 function renderBridgeBlock(block) {
   if (!block) return;
   if ('bridgeSharp' in block.dataset) delete block.dataset.bridgeSharp;  // 폐지된 레거시 키 정리(재직렬화 방지, 코덱스 Q5)
-  const color = block.dataset.bridgeColor || BRIDGE_DEFAULTS.color;
+  const color = block.dataset.bridgeColor || BRIDGE_DEFAULTS.color;   // F6-2b 숨김 = 아래 svg style fill-opacity:0(색 키·path fill 그대로 · 패널이 path fill 을 바로 써도 숨김 유지)
   const width = parseFloat(block.dataset.bridgeWidth) || BRIDGE_DEFAULTS.width;
   const depth = parseFloat(block.dataset.bridgeDepth) || BRIDGE_DEFAULTS.depth;
   const _ar = parseFloat(block.dataset.bridgeArc);
@@ -1410,7 +1410,7 @@ function renderBridgeBlock(block) {
   const shape = block.dataset.bridgeShape === 'round' || block.dataset.bridgeShape === 'sharp' ? block.dataset.bridgeShape : 'v';   // 모르는 값 = V(옛 꼴)
   const path = shape === 'v' ? _buildBridgePath({ width, depth, arc })
     : _buildBridgeWavePath({ shape, amp: parseFloat(block.dataset.bridgeWaveAmp), count: parseFloat(block.dataset.bridgeWaveCount), phase: block.dataset.bridgeWavePhase });
-  block.innerHTML = `<svg viewBox="0 0 860 90" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%"><path d="${path}" fill="${color}"/></svg>`;
+  block.innerHTML = `<svg viewBox="0 0 860 90" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%${block.dataset?.fillHidden === '1' ? ';fill-opacity:0' : ''}"><path d="${path}" fill="${color}"/></svg>`;
 }
 
 // 브릿지는 토글 없이 '항상' full-bleed: 섹션 좌우패딩만큼 음수마진 + calc 확장 (gradient-block 정책과 동일).
@@ -2503,6 +2503,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
       delete w.dataset.overlayBlock;
       delete w.dataset.overlayReturnParent;
       delete w.dataset.overlayReturnAfter;
+      delete w.dataset.overlayReturnRow; delete w.dataset.overlayReturnSeq;   // 225행
       // 보라 아웃라인 표식 — exitFloat 의 _selHostsOf 와 «같은 두 자리»(래퍼 + 직계 도형)
       delete w.dataset.selVariant;
       const _innerShape = w.querySelector?.(':scope > .shape-block');
@@ -2634,6 +2635,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
           delete u.dataset.overlayBlock;
           delete u.dataset.overlayReturnParent;
           delete u.dataset.overlayReturnAfter;
+          delete u.dataset.overlayReturnRow; delete u.dataset.overlayReturnSeq;   // 225행
           delete u.dataset.selVariant;
           const _innerShape = u.querySelector?.(':scope > .shape-block');
           if (_innerShape) delete _innerShape.dataset.selVariant;
@@ -2980,6 +2982,19 @@ function relinkShapeGradient(block) {
       });
     }
   }
+  /* t13B-05 리뷰 ①(지디 261127) — 배열 그림자 filter(fxsh-<id> · js/effects-shadow.js _fxshId)도 같은 병·같은 처방.
+     사본 filter 는 붙여넣기 문이 엉뚱한 id 로 바꾸고 url(#…) 은 «원본» filter 를 가리켜, 원본을 고치면 사본 겉이 바뀌었다. */
+  {
+    const fWant = `fxsh-${block.id || 'shp_anon'}`;
+    const flts = [...svg.querySelectorAll(':scope > filter[id^="fxsh-"]')];
+    if (flts.length) {
+      if (flts[0].id !== fWant) { flts[0].id = fWant; fxChanged = true; }
+      flts.slice(1).forEach(f => { f.remove(); fxChanged = true; });
+      svg.querySelectorAll('[filter^="url(#fxsh-"]').forEach(el => {
+        if (el.getAttribute('filter') !== `url(#${fWant})`) { el.setAttribute('filter', `url(#${fWant})`); fxChanged = true; }
+      });
+    }
+  }
   const defsGrads = [...svg.querySelectorAll('linearGradient, radialGradient')];
   const fills = [...svg.querySelectorAll('[fill^="url(#"]')];
   if (!defsGrads.length && !fills.length) return fxChanged;
@@ -3070,7 +3085,12 @@ function refreshShapeInnerSVG(block) {
     if (svg.getAttribute('viewBox') !== vb) svg.setAttribute('viewBox', vb);
   }
   const _next = defsHTML + _shapeInnerSVGCanon(type, sw, opts);
-  if (svg.innerHTML !== _next) svg.innerHTML = _next;
+  /* t13B-05 리뷰 V1 — 배열 그림자 filter 는 «그대로» 옮겨 둔다(지우고 다시 지으면 숨은 자리에선 폴백 크기 글이 돼 «열기만 = 문서 바뀜») */
+  const _fxKeep = block.dataset.fxShadows !== undefined ? svg.querySelector(':scope > filter[id^="fxsh-"]') : null;
+  if (svg.innerHTML !== _next) {
+    svg.innerHTML = _next;
+    if (_fxKeep) { const d = svg.querySelector(':scope > defs'); d ? d.after(_fxKeep) : svg.prepend(_fxKeep); }
+  }
   if (gradMeta) {
     const id = `grad-${block.id || 'shp_anon'}`;
     svg.querySelectorAll('rect,ellipse,circle,polygon,path').forEach(el => {
@@ -3080,6 +3100,7 @@ function refreshShapeInnerSVG(block) {
     });
   }
   relinkShapeGradient(block);   // def id 도 grad-<지금 id> 로(붙여넣기로 id 가 바뀐 사본·저장본 치유)
+  if (block.dataset.fxShadows !== undefined) window.applyFxShadow?.(block);   // t13B-05 — 위 innerHTML 이 그림자 svg 필터를 지웠다 → 다시 짓는다
 }
 window.refreshShapeInnerSVG = refreshShapeInnerSVG;
 
@@ -3231,13 +3252,18 @@ function convertAssetToRect(ab) {
   ss.style.width = Math.round(w) + 'px'; ss.style.height = Math.round(h) + 'px'; ss.style.minHeight = Math.round(h) + 'px'; ss.style.maxWidth = '100%';
   ss.style.backgroundColor = 'transparent'; ss.style.background = ''; ss.style.padding = '0'; ss.dataset.bg = '';
   /* 자리 — 떠 있으면 좌표 그대로 · 흐름이면 같은 자리(replaceWith) 같은 가로 맞춤 */
-  for (const k of ['position', 'left', 'top', 'transform', 'opacity', 'zIndex']) if (ab.style[k]) ss.style[k] = ab.style[k];
+  for (const k of ['position', 'left', 'top', 'opacity', 'zIndex']) if (ab.style[k]) ss.style[k] = ab.style[k];
+  /* 회전·반전 = 에셋 키(rotation·flipH/V) → 사각형 키(shapeRotation·flipH/V · 패널·회전 손잡이·Figma 가 읽는 자리) — 래퍼에 transform 을 베끼면 키가 0 으로 남아 패널 0°·Figma 0° 였다 */
+  const tfRest = (ab.style.transform || '').replace(/\s*rotate\([^)]*\)/g, '').replace(/\s*scale\(\s*-?1\s*,\s*-?1\s*\)/g, '').trim();
+  if (tfRest) ss.style.transform = tfRest;
+  for (const k of ['flipH', 'flipV']) if (ab.dataset[k] === '1') block.dataset[k] = '1';
   if (ab.style.position !== 'absolute') { ss.style.margin = ab.style.margin || '0 auto'; ss.style.alignSelf = ab.style.alignSelf || 'center'; }
-  for (const k of ['overlayBlock', 'x', 'y', 'rotateDeg']) if (ab.dataset[k] !== undefined) ss.dataset[k] = ab.dataset[k];
+  for (const k of ['overlayBlock', 'x', 'y']) if (ab.dataset[k] !== undefined) ss.dataset[k] = ab.dataset[k];
   const r = parseInt(ab.style.borderRadius) || 0; if (r) { ss.dataset.radius = String(r); ss.style.borderRadius = r + 'px'; ss.style.overflow = 'hidden'; }
   const sw = parseInt(ab.dataset.strokeWidth || '0'); if (sw > 0) { block.dataset.shapeStrokeWidth = String(sw); block.dataset.shapeStrokeColor = ab.dataset.strokeColor || '#000000'; }
   if (ab.dataset.bgColor) block.dataset.shapeColor = ab.dataset.bgColor;
   block.style.position = 'absolute'; block.style.left = '0'; block.style.top = '0';
+  window.writeRotation?.(block, parseFloat(ab.dataset.rotation) || 0);   // 반전 scale 도 같이 붙는다(block-flip.js)
   ss.appendChild(block);
   ab.replaceWith(ss);
   bindBlock(block);
@@ -5334,7 +5360,7 @@ function updateLabelGroupBlock(blockId, partial = {}) {
     }
     const p = LABEL_STYLE_PRESETS[partial.stylePreset];
     block.querySelectorAll('.label-item').forEach(item => {
-      item.style.backgroundColor = p.bg;
+      item.style.background      = p.bg;
       item.style.color           = p.color;
       item.style.border          = p.border;
       item.dataset.bg            = p.bg;
@@ -5346,7 +5372,7 @@ function updateLabelGroupBlock(blockId, partial = {}) {
   if (partial.itemBg !== undefined && partial.itemBg !== null) {
     const bg = String(partial.itemBg);
     block.querySelectorAll('.label-item').forEach(item => {
-      item.style.backgroundColor = bg;
+      item.style.background      = bg;   // grad 2/5 — 그라데이션도 받는다
       item.dataset.bg            = bg;
     });
     applied.itemBg = bg;
@@ -5969,8 +5995,16 @@ window.addLabelGroupBlock   = addLabelGroupBlock;
 window.makeIconTextBlock    = makeIconTextBlock;
 window.addIconTextBlock     = addIconTextBlock;
 window.makeTableBlock       = makeTableBlock;
-window.addTextBlock         = addTextBlock;
-window.addBlankTextBlock    = addBlankTextBlock;
+/* FRAME-TEXT-AUTO-TONE ⓑ — 사람이 새 글을 넣는 두 문(모든 호출자가 window 로 부른다) · 새로 생긴 글만 칠 있는 프레임 대비를 잰다
+   ⛔몸에 넣지 마라 — tests/unit/modal-frameify-gates·frame-textcenter 가 «function addTextBlock(» 몸을 읽는다 */
+const _toneNewText = (fn) => (...a) => {
+  const seen = new Set(document.querySelectorAll('#canvas .text-block'));
+  const r = fn(...a);
+  document.querySelectorAll('#canvas .text-block').forEach((tb) => { if (!seen.has(tb)) window.__gdTextTone?.syncFrameTextTone?.(tb); });
+  return r;
+};
+window.addTextBlock         = _toneNewText(addTextBlock);
+window.addBlankTextBlock    = _toneNewText(addBlankTextBlock);
 window._clampTextFrameWidth = _clampTextFrameWidth;
 window.isVisuallyBlankButHasBreaks = isVisuallyBlankButHasBreaks;
 /* ★현빈 261123 F S1-9 «⌘Z 한 번에 두 단계» — 묶기는 push-before(안의 pushHistory)라 «묶은 뒤» 표본이 없어 다음 push-after(정렬 등) 뒤 ⌘Z 가 묶기까지 걷었다.
@@ -6392,8 +6426,8 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
 
     /* ★비교 셀의 «칸 종류» (현빈 2026-10-08) — 그리드가 `_targetGridAddr` 하나로 네 항목을 가르는 ★그 꼴.
        ★판정은 `_targetCmpAddr` ★하나다. 갈래는 «누른 행이 그림이냐»로 가른다(그리드 T-168 과 같은 축):
-         · 글자 행을 눌렀다 → 「이미지 칸으로」만        (빈 슬롯으로 바꾼다 · ⛔파일창 안 열린다)
-         · 그림 행을 눌렀다 → 「텍스트 칸으로」 ＋ 그림이 ★있으면 「이미지 삭제」
+         · 글자 행을 눌렀다 → 「칸 그림 넣기」만(옛 「이미지 칸으로」 · QA 261125 M⑵)        (빈 슬롯으로 바꾼다 · ⛔파일창 안 열린다)
+         · 그림 행을 눌렀다 → 「칸 그림 빼기」(옛 「텍스트 칸으로」) ＋ 그림이 ★있으면 「이미지 삭제」
        ⛔헤더·카드 여백에선 `_cmpCellAddrAt` 이 null 이라 ★셋 다 숨는다(검사 R5·R7). */
     _targetCmpAddr = block.classList.contains('comparison-block') ? _cmpCellAddrAt(e, block) : null;
     {
@@ -6558,7 +6592,9 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     // 원본 아이콘블럭을 선택 상태로 만들어 그 섹션을 타겟으로 삼는다(복제 — 원본 유지).
     try { window.selectBlock?.(block.id); } catch (_) {}
     window.addStickerBlock?.({ shape: 'icon', iconName, svg, size, iconColor });
-    window.showToast?.('스티커로 변환됨');
+    /* 스티커는 기본 세척(sanitizeIconMarkup)으로 그린다 — 아이콘에 든 글자(라이브러리에서 적용한 것) 등은 빠진다 ⇒ 같은 낱말로 말한다(144 · 261126) */
+    const dropped = []; window._sanitizeSvgString?.(svg, { dropped });
+    window.showToast?.('스티커로 변환됨' + (window._svgDroppedNote?.(dropped) || ''));
   });
 
   // 이미지 메모 — 메뉴를 «먼저» 닫고 연다(메뉴 닫기 click 이 입력칸 blur 를 부르지 않게).
@@ -6859,7 +6895,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     closeMenu();
     if (!block || !addr) return;
     // imgSrc/imgFit 는 ⛔안 턴다 — 패널 토글과 ★같다(다시 이미지로 전환하면 그림이 돌아온다).
-    _cmpPatchRow(block, addr, row => { row.type = 'text'; });
+    _cmpPatchRow(block, addr, row => { row.type = 'text'; delete row.cap; });   // 3회차 ③ — 글 칸엔 아래 글 키 없음
   });
   document.getElementById('bcm-cmp-img-del')?.addEventListener('click', e => {
     e.stopPropagation();
@@ -7041,6 +7077,7 @@ function updateFrameBlock(blockId, partial = {}) {
       block.style.backgroundImage = `url("${src}")`;
       block.style.backgroundSize = frameBgSize(block);
       block.style.backgroundPosition = 'center';
+      syncFrameBgRepeat(block);
       block.dataset.bgImg = src;
       _syncBgVars();
       applied.bgImage = src;
@@ -7240,6 +7277,7 @@ function updateFrameBlock(blockId, partial = {}) {
         block.style.backgroundImage = `url("${block.dataset.bgImg}")`;
         block.style.backgroundSize = frameBgSize(block);
         block.style.backgroundPosition = block.dataset.bgPos || 'center';
+        syncFrameBgRepeat(block);
       } else if (bgVal) {
         block.style.backgroundColor = bgVal;
       }
@@ -7254,6 +7292,7 @@ function updateFrameBlock(blockId, partial = {}) {
   }
   // 12) 레이어 패널
   try { window.buildLayerPanel?.(); } catch (_) {}
+  if ('bg' in applied || 'bgImage' in applied || 'bgOpacity' in applied) window.__gdTextTone?.syncFrameTextTone?.(block);   // FRAME-TEXT-AUTO-TONE ⓐ — 배경 키를 쓴 때만 그 프레임 안 글(테두리·크기 등 = 무변)
 
   window.scheduleAutoSave?.();
 

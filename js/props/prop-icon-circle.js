@@ -5,10 +5,12 @@ import { renderPanel, sec } from './_panel-frame.js';
 import { gridCircleIconSvg } from '../blocks/grid-circle-icon.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLES_SVG, STROKE_POP_WHY } from './_stroke-section.js';
-import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast } from './_fill-section.js';
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 
 /* G14 「＋ 블럭 넣기 ▾」 종류·이름표 — 정본은 js/icb-children.js(ICB_CHILD_KIND_LABELS · t5-12ⓑ 그리드 원 줄 패널과 한 벌). */
 import { ICB_CHILD_KIND_LABELS as _ICB_KID_KINDS } from '../icb-children.js';
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(Opacity 만)
+import { layoutSizeRowHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout L4(한 칸) · L3(패딩 슬롯)
 
 export function showIconCircleProperties(block) {
   const circle   = block.querySelector('.icb-circle');
@@ -53,18 +55,11 @@ export function showIconCircleProperties(block) {
       id: block.id,
     }),
     sections: [
-      sec('size', `
-      <div class="prop-row">
-        <span class="prop-label">지름</span>
-        <input type="range" class="prop-slider" id="icb-size-slider" min="40" max="860" step="4" value="${size}">
-        <input type="number" class="prop-number"  id="icb-size-number" min="40" max="860" value="${size}">
-      </div>`),
+      /* ★표준 Layout L4(현빈 261124 L-4 · 시안 #mkp-layoutstd «크기 한 칸») — 지름 = 정비율 한 칸 · 좌우패딩 = 패딩 슬롯(좌우만) · 슬라이더 걷음 · 숫자 칸 id·범위·키 무변 */
+      sec('size', layoutSizeRowHTML({ prefix: 'icb', one: { id: 'icb-size-number', label: 'Size', value: size, min: 40, max: 860 } })),
       sec('padding', `
-      <div class="prop-row" style="${_padXOff}"${_padXTitle}>
-        <span class="prop-label">좌우패딩</span>
-        <input type="range" class="prop-slider" id="icb-padx-slider" min="0" max="200" step="4" value="${padX}">
-        <input type="number" class="prop-number" id="icb-padx-number" min="0" max="200" value="${padX}">
-      </div>`),
+      <div style="${_padXOff}"${_padXTitle}>${layoutPadSlotHTML({ xId: 'icb-padx-number', x: padX, min: 0, max: 200 })}</div>`),
+      sec('appearance', appearanceSectionHTML({ prefix: 'icb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'icb' }) }),   // 표준 Appearance A4 — Opacity 만(새 절 · 원 전체 = 옛 주석의 ㉡ «원 전체 투명도» 자리)
       sec('position', positionSectionHTML({ prefix: 'icb', posEl: null, xy: false, rot: { p: 'icb', numberId: 'icb-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
         { headTools: positionHeadToolsHTML({ prefix: 'icb', ialId: 'icb-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL] · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,   // 플로팅 = Position(§2-1)
       // 옛 「Image」 절 + 원 안 블럭 넣기 = Content
@@ -76,8 +71,7 @@ export function showIconCircleProperties(block) {
       <div class="prop-row">
         ${checkHTML({ id: 'icb-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
       </div>` : `
-      <button class="prop-action-btn primary" id="icb-upload-btn">이미지 선택</button>
-      <div class="prop-hint" style="margin-top:6px;">또는 블록에 파일을 드래그</div>
+      <button class="prop-action-btn primary" id="icb-upload-btn" title="또는 블록에 파일을 드래그">이미지 선택</button><!-- 옛 prop-hint → title(B9 · std128-w7) -->
       ${window.circleSampleRowHTML?.(block) || ''}
       <div class="prop-row">
         ${checkHTML({ id: 'icb-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
@@ -86,12 +80,12 @@ export function showIconCircleProperties(block) {
       <div class="prop-row" style="align-items:center;gap:6px;">
         <select class="prop-select" id="icb-kid-add-kind" style="flex:1 1 0;min-width:0;width:auto;"
                 title="원 «안»에 블럭을 넣는다 — 글자는 원 안에서 고친다">
-          <option value="">＋ 블럭 넣기 (원 안)…</option>
+          <option value="">＋ 블럭 넣기…</option>   <!-- std128 W1(:82 괄호) — «원 안» = 위 title -->
           ${_ICB_KID_KINDS.map(([k, ko]) => `<option value="${k}">+ ${ko}</option>`).join('')}
         </select>
       </div>
       </div>`),
-      sec('fill', fillSectionHTML({ prefix: 'icb-fill', on: _fillOn, colorHtml: colorFieldHTML({ idPrefix: 'icb-bg', hex: _lastFill, alpha: bgAlpha }) }),
+      sec('fill', fillSectionHTML({ prefix: 'icb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: _fillOn, colorHtml: colorFieldHTML({ idPrefix: 'icb-bg', hex: _lastFill, alpha: bgAlpha }) }),
         { headTools: fillHeadToolsHTML({ prefix: 'icb-fill', on: _fillOn }) }),   // 표준 Fill F2-3 — 옛 «채움» 토글(icb-fill-toggle) → 머리 ＋ / 줄 −(없음 = 'transparent' = 옛 끔 값 · 편집 = 체커 · Figma 투명)
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 4) — 없음 = data-border none(옛 키 · 옛 «없음» 고르기 그대로) · 머리 ＋ = 실선
          ★새 키 2(지디 261123 (가)): borderW·borderColor — 기본(3px · 편집기 토큰 --ui-border 가 지금 그리는 색)과 다를 때만 저장 → 옛 저장본 바이트 무변
@@ -124,24 +118,17 @@ export function showIconCircleProperties(block) {
     circle.style.width     = v + 'px';
     circle.style.height    = v + 'px';   // height는 항상 width와 동일 — 단일 차원 경로 방어
     circle.style.aspectRatio = '1 / 1';  // 런타임 가드 — 부모 flex stretch로 squash되는 케이스 차단
-    propPanel.querySelector('#icb-size-slider').value = v;
-    propPanel.querySelector('#icb-size-number').value = v;
   };
-  propPanel.querySelector('#icb-size-slider').addEventListener('input',  e => applySize(parseInt(e.target.value)));
-  propPanel.querySelector('#icb-size-number').addEventListener('change', e => { applySize(parseInt(e.target.value)); window.pushHistory(); });
-  propPanel.querySelector('#icb-size-slider').addEventListener('change', () => window.pushHistory());
-
   const applyPadX = v => {
     v = Math.min(200, Math.max(0, v));
     block.dataset.padX         = v;
     block.style.paddingLeft    = v + 'px';
     block.style.paddingRight   = v + 'px';
-    propPanel.querySelector('#icb-padx-slider').value = v;
-    propPanel.querySelector('#icb-padx-number').value = v;
   };
-  propPanel.querySelector('#icb-padx-slider').addEventListener('input',  e => applyPadX(parseInt(e.target.value)));
-  propPanel.querySelector('#icb-padx-number').addEventListener('change', e => { applyPadX(parseInt(e.target.value)); window.pushHistory(); });
-  propPanel.querySelector('#icb-padx-slider').addEventListener('change', () => window.pushHistory());
+  /* 표준 Layout — 부품 배선(input = 바로 · change = 잘라 + 이력 한 번 · 빈 칸 = 되돌림 · 라벨 끌기) · read = 블럭(핸들이 바꾼 지름도 따라감) */
+  wireLayoutSection({ commit: () => window.pushHistory(), w: { numberId: 'icb-size-number', min: 40, max: 860, apply: applySize, read: () => parseInt(block.dataset.size) || size } });
+  wireLayoutSection({ commit: () => window.pushHistory(), w: { numberId: 'icb-padx-number', min: 0, max: 200, apply: applyPadX, read: () => parseInt(block.dataset.padX) || 0 } });
+  wireAppearanceSection({ op: { numberId: 'icb-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit: () => { window.pushHistory(); window.scheduleAutoSave?.(); } } });   // A4 — 계약(갈래 E) 없으면 그리기 0
 
   // 회전 — 공유 헬퍼(applyRotationDeg, dataset.rotation)로 핫존(asset-rotate.js)과 동기
   const _icbRot = (v, typing) => {
@@ -172,16 +159,17 @@ export function showIconCircleProperties(block) {
   /* G14 채움 켬/끔 — 끔 = 'transparent'(기존 값) · 켬 = 마지막 색(없으면 #e8e8e8). 히스토리는 «양쪽 끝»(js/CLAUDE.md). */
   /* 표준 Fill F2-3 — 옛 토글 자리: − = 'transparent' · ＋ = 지난 색(fillLast · 없으면 옛 _lastFill = 칠했던 색 또는 #e8e8e8) · 이력 «양쪽 끝» 그대로(앞 = 여기 · 뒤 = 부품 commit) */
   wireFillSection({ prefix: 'icb-fill', adapter: {
+    hide: (on) => { setFillHiddenKey(block, on); window.scheduleAutoSave?.(); },   // F6-2b 숨김 — 키만(그리기 = css/editor-blocks.css 규칙 한 벌)
     none: () => { window.pushHistory(); fillLast.set(block.id, _lastFill); _paint('transparent'); showIconCircleProperties(block); },
     add: () => { window.pushHistory(); _paint(fillLast.get(block.id, _lastFill)); showIconCircleProperties(block); },
     commit: () => window.pushHistory() } });
   /* Q11(현빈 261112) «내용 자르기» — 에셋(prop-asset.js asset-clip-toggle)과 같은 꼴: 기본값과 같으면 키를 지운다(옛 바이트) · 그리기는 applyIcbClip 한 자리. */
   propPanel.querySelector('#icb-clip-toggle')?.addEventListener('change', e => {
-    window.pushHistory?.('서클 내용 자르기');
     const want = !!e.target.checked;
     if (want === window.CLIP_DEFAULTS?.icb) delete block.dataset.clipContent;
     else block.dataset.clipContent = want ? 'true' : 'false';
     window.applyIcbClip?.(block);
+    window.pushHistory?.('서클 내용 자르기');   // push-after(0.9.14 94행) — tests/unit/prop-push-after PA-9
     window.scheduleAutoSave?.();
   });
   /* G14 「＋ 블럭 넣기 ▾」 — 고르면 바로 넣고 머리로 되돌린다(G19 그리드 「＋ 블럭 넣기 ▾」와 같은 꼴). */

@@ -269,6 +269,9 @@
     const mv = (ev) => {
       if (done || Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 3) return;
       end();
+      const seq0 = window.getHistoryTip?.()?.seq;   // ★154 — 손짓 전 꼭대기 · 놓은 뒤(끌기 끝 표본까지) 한 칸으로 접는다
+      const fold = () => { document.removeEventListener('mouseup', fold, true); setTimeout(() => { window.pushHistory?.('⌥끌기 복제'); window.squashHistorySince?.(seq0); }, 0); };   // 끝 상태를 먼저 찍고(흐름 drop 은 push-before 라 끝 표본이 없다 · 같으면 무변화 차단) 접는다
+      document.addEventListener('mouseup', fold, true);
       const pairs = window.duplicateInPlace() || [];
       const pair = pairs.find((p) => p.from === src || p.from.contains(src));
       if (!pair) return;
@@ -293,6 +296,9 @@
   document.addEventListener('dragstart', function () {
     if (!_altFlow) return;
     _altFlow = null; _handledOnDown = false;
+    const seq0 = window.getHistoryTip?.()?.seq;   // ★154 — 흐름 = 네이티브 끌기 · 끝(dragend · drop 처리 뒤)에 한 칸으로 접는다
+    const fold = () => { document.removeEventListener('dragend', fold, true); setTimeout(() => { window.pushHistory?.('⌥끌기 복제'); window.squashHistorySince?.(seq0); }, 0); };   // 끝 상태를 먼저 찍고(흐름 drop 은 push-before 라 끝 표본이 없다 · 같으면 무변화 차단) 접는다
+    document.addEventListener('dragend', fold, true);
     window.duplicateInPlace?.({ select: 'from' });
   }, true);
 
@@ -342,6 +348,19 @@
     e.stopImmediatePropagation();
     e.preventDefault();
     _selectTarget(target, e);
+  }, true);
+
+  /* 0.9.13 128행(현빈 261126 판정 ⓪) — 형광펜은 글자 «밑»이라 맨클릭은 위 블럭을 고른다 ⇒ 밑에 형광펜이 깔린 자리를 맨클릭하면
+     세션당 한 번만 ⌥ 안내(기존 showToast 한 벌 · 새 꼴 0). */
+  const _HINT_KEY = 'goditor.altDrillHint';
+  document.addEventListener('click', function (e) {
+    if (e.altKey || e.button !== 0 || e._altLayerSelect) return;
+    try { if (sessionStorage.getItem(_HINT_KEY)) return; } catch (_) { return; }
+    const stack = _collectStack(e.clientX, e.clientY);
+    const hi = stack.findIndex(b => b.matches('.sticker-block[data-shape="highlight"], .sticker-block[data-shape="highlightB"]'));
+    if (hi <= 0) return;   // 형광펜이 없거나 맨 위(그럼 그냥 골라진다)
+    try { sessionStorage.setItem(_HINT_KEY, '1'); } catch (_) {}
+    window.showToast?.('⌥ 누른 채 클릭하면 밑에 있는 것을 고릅니다');
   }, true);
 
   // 디버그용 노출

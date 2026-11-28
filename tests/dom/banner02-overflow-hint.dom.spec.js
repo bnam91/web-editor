@@ -89,7 +89,7 @@ const hintOf = (page) => page.evaluate(() => {
 /** 첫 줄(라벨) 글자크기 슬라이더를 «진짜로» 끈다 — 사람이 끄는 것과 같은 input 이벤트 경로. */
 async function slideSize(page, idx, v) {
   await page.evaluate(({ idx, v }) => {
-    const s = document.querySelector(`[data-line-size="${idx}"]`);
+    const s = document.querySelector(`[data-line-size-num="${idx}"]`);   // ★기대 바뀜(표준 — 줄 크기 슬라이더 걷음 → 숫자 칸 · 탑 워커 W8 261126)
     if (!s) throw new Error('글자크기 슬라이더가 없다 — 검사 전제가 깨졌다');
     s.value = String(v);
     s.dispatchEvent(new Event('input', { bubbles: true }));
@@ -103,7 +103,7 @@ test('B1 ★H 고정 배너에서 글자를 키우면 «그 순간» 넘침 힌�
 
   /* ★입력이 살아 있다 — 슬라이더가 진짜 있고, 만지기 «전»엔 안 넘치고 힌트도 없다.
      이 음성대조가 없으면 아래 「떴다」가 「원래 떠 있던 것」과 구별되지 않는다. */
-  expect(await page.locator('[data-line-size="0"]').count(), '글자크기 슬라이더가 없다').toBe(1);
+  expect(await page.locator('[data-line-size-num="0"]').count(), '글자크기 칸이 없다').toBe(1);   // ★기대 바뀜(표준 — 줄 크기 슬라이더 걷음 → 숫자 칸 · 탑 워커 W8 261126)
   const before = await hintOf(page);
   expect(before.autoHeight, '전제: H 가 사람손 고정이어야 한다').toBe('false');
   expect(before.overflow, '만지기 전인데 이미 넘쳐 있다 — 전제가 깨졌다').toBe(false);

@@ -4,7 +4,7 @@
 ═══════════════════════════════════ */
 import { makeIndents, layerIcons, addLayerRename, makeLayerBlockItem, makeLayerGroupItem, makeLayerGridItem, layerHasKidsBox,
          makeLayerFrameItem, makeLayerAssetItem } from './layer-panel-items.js';
-import { posElOf, isFloat } from '../overlay-float.js';   // IAL-05 — 떠 있음 판정 정본
+import { posElOf, isFloat, placeFloatInSection } from '../overlay-float.js';   // IAL-05 — 떠 있음 판정 정본
 
 // LP-COLLAPSE-DEFAULT (2026-05): 신규 row-group은 collapsed로 시작.
 // 사용자가 chevron을 직접 펼쳐야 _expandedRowGroupIds 에 등록되고, 이후 빌드에서도 펼침 유지.
@@ -387,10 +387,23 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
         if (!wasFree || !el?.style || el.style.position !== 'absolute') return;
         if (el.parentElement?.closest?.('.frame-block[data-free-layout="true"]')) return;   // 여전히 자유 프레임 안이면 좌표가 맞다
         if ((el.dataset.x != null && el.dataset.y != null) || el.dataset.overlayBlock === 'true' || el.matches?.('.gradient-block, .sticker-block')) return;
+        window.restoreFlowFillWidth?.(el);   // 101 — 자유 프레임에 넣을 때 맞춘 폭 그대로면 원래 폭(block-drag.js 머리말)
         el.style.position = ''; el.style.left = ''; el.style.top = '';
         delete el.dataset.offsetX; delete el.dataset.offsetY;
       };
+      /* ★IAL-03 ①(188행) — 떠 있는 것은 흐름 순서 바꾸기로 .section-inner 에 넣지 않는다(그게 «흐름 줄 사이에 낀 떠 있는 상자»를 만들던 길).
+         섹션 직속 떠 있는 채 화면 자리 그대로: 다음 줄이 섹션 직속이면 그 앞 · 흐름 줄이면 떠 있는 것 중 맨 뒤 · 맨 끝이면 맨 앞. */
+      const _placeFloat = (domEl) => {
+        const pe = posElOf(domEl);
+        if (!isFloat(pe)) return false;
+        const nextT = indicator?.nextElementSibling?._dragTarget || null;
+        const before = nextT && nextT.parentElement === sec ? nextT
+          : nextT ? ([...sec.children].find(c => c !== pe && c !== sectionInner && [...c.classList].some(cn => cn.endsWith('-block'))) || null) : null;
+        placeFloatInSection(pe, sec, before);
+        return true;
+      };
       const insertIntoSec = (domEl) => {
+        if (_placeFloat(domEl)) return;
         const wasFree = _fromFree(domEl);
         _insertIntoSec(domEl);
         _dropFreeCoords(domEl, wasFree);
@@ -477,6 +490,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
           return 0;
         });
         sorted.forEach(target => {
+          if (_placeFloat(target)) return;   // IAL-03 ① — 위 한 줄 갈래와 같은 규칙
           const wasFree = _fromFree(target);
           if (refNode && sectionInner.contains(refNode)) sectionInner.insertBefore(target, refNode);
           else sectionInner.appendChild(target);
@@ -692,9 +706,7 @@ function _buildLayerPanelTail(panel, collapsedSections) {
     const nm = row.querySelector('.layer-item-name')?.textContent?.trim();
     const ty = row.querySelector('.layer-item-type')?.textContent?.trim();
     if (nm) row.setAttribute('aria-label', `${nm}${ty ? ' ' + ty : ''}`);
-    row.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); }
-    });
+    row.addEventListener('keydown', e => window.layerRowKey?.(e, row, (row.closest('.layer-row-group') || row)._dragTarget));   // 리뷰3 D — 이미 골라진 줄 Enter 는 캔버스 길로(layer-panel-items _rowKey)
   });
 
   if (window.buildFilePageSection) window.buildFilePageSection();
@@ -876,7 +888,7 @@ export function appendLayerSection(sec) {
       const nm = row.querySelector('.layer-item-name')?.textContent?.trim();
       const ty = row.querySelector('.layer-item-type')?.textContent?.trim();
       if (nm) row.setAttribute('aria-label', `${nm}${ty ? ' ' + ty : ''}`);
-      row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); } });
+      row.addEventListener('keydown', e => window.layerRowKey?.(e, row, (row.closest('.layer-row-group') || row)._dragTarget));
     });
     el.querySelectorAll('.layer-row-group').forEach(g => { if (!g.classList.contains('collapsed')) g.classList.add('collapsed'); });
   }

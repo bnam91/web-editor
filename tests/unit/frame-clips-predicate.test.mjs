@@ -129,8 +129,9 @@ test('C3 ★★CSS 의 ★기본이 ★hidden 이고 ★«푸는 자리»가 ★
        (★커밋 제목은 ★「겹침·이동 불가」, ★CSS 주석은 ★「밑변 너머로 나가면 사라진다」). */
   const base = rules.find((r) => /^(@charset[^.]*)?\.frame-block$/.test(r.sel.replace(/^@charset\s+"[^"]*";\s*/, '')));
   assert.ok(base, `★'.frame-block' 민 규칙을 ★못 찾았다 (본 것: ${rules.map((r) => r.sel).join(' | ')})`);
-  assert.equal(base.ov, 'hidden',
-    '★★`.frame-block` 의 기본이 ★hidden 이 ★아니다 — ★현빈 10-10 이 ★조용히 ★되돌아갔다');
+  /* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 현빈 261126 «피그마/FigCraft 기준»): 자르기는 그대로 · hidden → clip(숨은 스크롤 상자 없음 — 화면 = 저장 좌표). 자른다 = hidden 또는 clip. */
+  assert.ok(['hidden', 'clip'].includes(base.ov),
+    `★★\`.frame-block\` 의 기본이 ★자르기(hidden·clip)가 ★아니다(${base.ov}) — ★현빈 10-10 이 ★조용히 ★되돌아갔다`);
 
   /* ★★«푸는» 자리 전수 — ★딱 ★둘이어야 한다. ⛔셋째가 생기면 ★여기가 잡는다.
      ⚠️아래 다섯(도형선택·회전자식·그라데이션바·말풍선·텍스트선택)은 ★★이 명부 ★밖이다 —
@@ -267,7 +268,7 @@ test("D1c ★★「내용 자르기」 ★켠 프레임 — ★★«안 보이�
   assert.equal(f(el({ clipContent: 'true' }), 'drop'), false,
     '★★놓으면 ★되돌린다 — ★★현빈 1010t1c1 의 ★「제자리로 ★돌아온다」가 ★부활한다');
   const css = readSrc(ROOT, 'css/editor-blocks.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(/\.frame-block\[data-clip-content="true"\]\s*\{[^}]*overflow:\s*hidden\s*!important/.test(css),
+  assert.ok(/\.frame-block\[data-clip-content="true"\]\s*\{[^}]*overflow:\s*(hidden|clip)\s*!important/.test(css),   // 76행 리뷰3 ④ — clip 도 자르기
     '★★켠 프레임의 ★`!important` 가 ★사라졌다 — ★그러면 ★끌 때 ★풀려서 ★«켠 사람의 선택»이 ★깨진다');
 });
 
