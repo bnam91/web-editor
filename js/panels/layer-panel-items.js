@@ -917,7 +917,9 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
        예전엔 프레임 줄만 ⇧/⌘ 를 «안 보고» deselectAll 로 시작해서, 레이어패널에서
        글자를 고른 뒤 그룹 줄을 ⇧클릭하면 먼저 고른 것이 풀렸다(실측).
        ⇒ 판정은 캔버스와 같은 toggleBlockSelect 가 한다(⇧ = ⌘ = 넣고 빼기 · 현빈 7042 피그마식). */
-    if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(ssEl, sec); return; }
+    /* ★175행 LAYER-MULTISELECT-COUNT-WRONG-01 — 도형 줄의 보조키는 «도형»을 넣고 뺀다(맨클릭 selectShapeBlock · 캔버스 ⇧/⌘ bindBlock 과 같은 단위 = shape-block).
+       옛: 래퍼(frame-block)만 켜져 도형 다중 패널이 그 도형을 안 셌다(셋 골라도 맨클릭한 하나만 · 탐침 88fabf442) */
+    if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.((_isShapeFrameEl(ssEl) && ssEl.querySelector(':scope > .shape-block')) || ssEl, sec); return; }
     // ★0919 QA(A안): 도형 줄 = 도형 선택 → 도형 속성. 래퍼 프레임 속성(Border·Layout…)을 열면
     //   Border 슬라이더가 도형 선과 별개로 래퍼에 테두리를 만들었다(«프레임처럼» 편집되는 마지막 경로).
     if (_isShapeFrameEl(ssEl) && typeof window.selectShapeBlock === 'function') {
@@ -958,7 +960,6 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   ssChildren.className = 'layer-row-children';
 
   appendFlowChildrenToLayer(ssEl, ssChildren, sec, appendRowFn, depth + 1);
-  if (ssEl.dataset.group === 'true') bindGroupLayerDrop(ssEl, ssChildren);
 
   // shape-only frame이 아니고 자식이 있으면 chevron + group 구조로 반환
   // ★도형 래퍼는 «그냥 도형» — 자식 수와 무관하게 쉐브론 없는 단일 행(0918 A안, SSOT 직속 판정).
@@ -1024,7 +1025,8 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
 
     group.appendChild(header);
     group.appendChild(ssChildren);
-    if (!isGroup) { _bindLayerInto(header, ssEl, null); _bindLayerInto(ssChildren, ssEl, ssChildren, header); }   // ⓑ 그룹 = 넣기 없음
+    if (!isGroup) { _bindLayerInto(header, ssEl, null); _bindLayerInto(ssChildren, ssEl, ssChildren, header); }
+    else bindGroupLayerDrop(ssEl, ssChildren, header);   // 174행 — 그룹 머리 가운데 1/2 = 그룹 안 끝(받기 몸 = 자식 칸과 같은 bindGroupLayerDrop)
 
     ssEl._layerItem = header;
     return group;
@@ -1048,7 +1050,7 @@ window.layerRowKey = _rowKey;   // layer-panel.js 의 «역할 없는 줄» 후�
    피그마식: 끌어서 그룹을 떠나는 길은 레이어 패널뿐이고(캔버스 끌기는 block-drag.js 가 막는다), 들어오는 것도 여기서. 화면 자리는 그대로(좌표를 그룹 안쪽 원점으로 바꾼다) · 상자는 자식을 따라 늘어난다(R1 · growGroupToFitChildren).
    ⛔다른 섹션 것·그룹 자신·그 조상·오버레이 줄은 안 받는다(그땐 섹션 목록 처리기로 안 넘기고 그냥 무시 — 놓을 자리가 그룹 안이었으니).
    shortcut: 회전·뒤집힌 조상 안에선 화면 자리가 어긋난다(_placeInFreeFrame 과 같은 한계) — 문제로 오면 measureLocalBasis 로. */
-function bindGroupLayerDrop(groupEl, list) {
+function bindGroupLayerDrop(groupEl, list, head = null) {
   let raf = null;
   const placeLine = (y) => {
     window.clearLayerIndicators?.();
@@ -1072,7 +1074,26 @@ function bindGroupLayerDrop(groupEl, list) {
     e.preventDefault(); e.stopPropagation();
     if (raf) { cancelAnimationFrame(raf); raf = null; }
     if (!list.querySelector(':scope > .layer-drop-indicator')) placeLine(e.clientY);
-    const ref = list.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null;
+    accept(src, list.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null);
+  });
+  /* ★174행 LAYER-GROUP-ROW-DROP-NO-INTO-01 — Group 머리 줄도 프레임 머리 줄과 같은 문턱(66행 _bindLayerInto): 가운데 1/2 = 그룹 «안» 맨 끝(테두리 표시) · 위·아래 1/4 = 손 안 대고 바깥 칸(옛 순서 바꾸기)으로 버블.
+     옛: 그룹 머리엔 받는 처리기가 없어 놓으면 바깥(부모 프레임 R 또는 섹션)으로 갔다 */
+  if (head) {
+    const inMid = (e) => { const r = head.getBoundingClientRect(); return e.clientY > r.top + r.height / 4 && e.clientY < r.bottom - r.height / 4; };
+    head.addEventListener('dragover', (e) => {
+      if (!inMid(e) || !ok(window.layerDragSrc?._dragTarget)) { head.classList.remove('layer-drop-into'); return; }
+      e.preventDefault(); e.stopPropagation();
+      window.clearLayerIndicators?.(); head.classList.add('layer-drop-into');
+    });
+    head.addEventListener('dragleave', (e) => { if (!head.contains(e.relatedTarget)) head.classList.remove('layer-drop-into'); });
+    head.addEventListener('drop', (e) => {
+      const src = window.layerDragSrc?._dragTarget;
+      if (!inMid(e) || !ok(src)) return;
+      e.preventDefault(); e.stopPropagation();
+      accept(src, null);
+    });
+  }
+  function accept(src, ref) {
     const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets.filter(ok) : null;
     const els = (multi?.length ? multi : [src]).filter((el, _i, a) => !a.some((o) => o !== el && o.contains(el))).sort(   // 리뷰2 ④ — 조상이 같이 골라졌으면 자식은 조상째 간다(안 거르면 프레임 밖 형제로 빠졌다)
       (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
@@ -1115,7 +1136,7 @@ function bindGroupLayerDrop(groupEl, list) {
     window.triggerAutoSave?.();
     window.layerDragSrc = null;
     window.layerMultiDragTargets = null;
-  });
+  }
 }
 
 export {
