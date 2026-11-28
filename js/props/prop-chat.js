@@ -113,7 +113,7 @@ export function showChatProperties(block) {
       const starsRowHtml = `
         <div class="chb-prop-stars-row" data-idx="${i}" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;white-space:nowrap">
           ${checkHTML({ label: '별점', checked: hasStars, cls: 'chb-stars-toggle', attrs: `data-idx="${i}" title="말풍선 상단에 별점 표시"` })}
-          <input type="number" class="chb-stars-num prop-number" data-idx="${i}" min="0" max="5" value="${starsVal}" ${hasStars ? '' : 'disabled'} style="width:48px">
+          <input type="number" class="chb-stars-num prop-number" data-idx="${i}" min="0" max="5" value="${starsVal}" ${hasStars ? '' : 'disabled title="«별점» 을 켜면 점수를 고칠 수 있어요"'} style="width:48px">
           <span class="chb-stars-preview" data-idx="${i}" style="color:${STAR_FILL_ON};letter-spacing:1px;${hasStars ? '' : 'opacity:0.3'}">${starsPreview}</span>
         </div>`;
       const profileFieldsHtml = showProfileFields ? `
@@ -197,7 +197,7 @@ export function showChatProperties(block) {
             그래서 Font 피커·굵기·B/I/S/H·줄간격·자간을 «끈다» — 펴 두면 「눌리는데 아무 일도 안 난다」가 된다
             (그리드의 showHighlight:false 가 같은 까닭으로 같은 일을 한다 — prop-grid.js).
             ⇒ 그 넷을 켜려면 렌더러가 새 dataset 키를 «읽기 시작»해야 한다. 그건 별건 발주다. */
-      sec('typography', _bodyOnly(`${buildTypographySectionHtml({
+      sec('typography', _bodyOnly(`<span class="prop-field-label" title="메시지 글자 크기">Font size</span>${/* rpqa g4 #6 — 크기 칸 하나뿐이라 무엇의 크기인지 라벨 */ ''}${buildTypographySectionHtml({
       p: 'chb-typo',
       size: fontSize,
       sizeMin: CHB_FONT_MIN, sizeMax: CHB_FONT_MAX,

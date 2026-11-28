@@ -16,8 +16,8 @@ const _VARIANTS = [
 // variant별 텍스트 필드 정의 (data 키 → 라벨). countup의 stats 배열(N개 가로)은 API 영역.
 const _FIELDS = {
   countup: [['label', '라벨'], ['value', '값'], ['unit', '단위'], ['caption', '각주']],
-  price:   [['label', '라벨'], ['originalPrice', '기존가'], ['price', '할인가'], ['currency', '통화'], ['discountPct', '할인율'], ['extrasText', '뱃지(쉼표구분)']],
-  review:  [['stars', '별점(0~5)'], ['author', '작성자'], ['body', '본문'], ['date', '날짜']],
+  price:   [['label', '라벨'], ['originalPrice', '기존가'], ['price', '할인가'], ['currency', '통화'], ['discountPct', '할인율'], ['extrasText', '뱃지', '뱃지 — 쉼표로 나눠 여러 개']],
+  review:  [['stars', '별점', '별점 0~5'], ['author', '작성자'], ['body', '본문'], ['date', '날짜']],   // rpqa g4 #24·#25 — 라벨 = 짧은 낱말 · 긴 뜻 = title(3째 칸)
 };
 
 export function showInfoCardProperties(block) {
@@ -49,10 +49,10 @@ export function showInfoCardProperties(block) {
       <div class="prop-type-group">
         ${_VARIANTS.map(v => `<button class="prop-type-btn ${variant === v.id ? 'active' : ''}" data-variant="${v.id}">${v.label}</button>`).join('')}
       </div>`),
-      sec('content', (_FIELDS[variant] || []).map(([key, label]) => `
-      <div class="prop-row">
+      sec('content', (_FIELDS[variant] || []).map(([key, label, why]) => `
+      <div class="prop-row"${why ? ` title="${why}"` : ''}${key === 'body' ? ' style="align-items:flex-start"' : ''}>
         <span class="prop-label">${label}</span>
-        <input type="text" class="prop-input ifc-field" data-key="${key}" value="${_esc(fieldVal(key))}" style="flex:1;min-width:0">
+        ${key === 'body' ? `<textarea class="prop-textarea ifc-field" data-key="${key}" rows="3" style="flex:1;min-width:0">${_esc(fieldVal(key))}</textarea>` /* rpqa g4 #25 — 긴 리뷰 글 = 여러 줄 칸(change 배선 그대로) */ : `<input type="text" class="prop-input ifc-field" data-key="${key}" value="${_esc(fieldVal(key))}" style="flex:1;min-width:0">`}
       </div>`).join('')),
       // 옛 「Style」 절 — 숫자 크기는 글자 크기라 Typography, 색 셋은 Fill(위험 칸 R-2 GO 현빈 02:01 — fillSectionHTML 아님 · 이름 영어 · solid colorField · 저장 무변)
       sec('typography', variant === 'countup' ? buildTypographySectionHtml({
