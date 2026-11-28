@@ -225,6 +225,8 @@ CTL_ADDED.push(/^<input type="number" class="prop-number" id="label-radius-numbe
 Object.assign(LABEL_RENAME, { Alignment: 'Text align', '방향': 'Direction', '아이콘 세로': 'Icon Y' });
 RENAME.push([/(id="txt-pv-number" min="0" max="120" value="\d+" disabled)( style=)/, '$1 title="말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요"$2']);
 ID_ADDED.push(/^txt-app-eye$/);
+/* rpqa asks A8(지디 261128 · g1#8·#9) — 글 좌우패딩 세 줄을 감싼 그릇(태그면 hidden) · Tag Style 단추 = Appearance 로(id 그대로 · 절 옮김은 J 판정 밖) */
+ID_ADDED.push(/^txt-ph-wrap$/);
 CTL_ADDED.push(/^<button type="button" class="prop-chain-btn ui-app-eye" id="txt-app-eye" data-part="end-slot" aria-disabled="true" aria-label="[^"]*" title="[^"]*">$/);
 /* 옮긴 컨트롤 → 있어야 할 절(손 표 · OWNERSHIP 과 «다른 길»로 적었다) */
 const MOVED = {
@@ -232,6 +234,7 @@ const MOVED = {
   'label-pill-height-slider': 'size', 'label-pill-height-number': 'size', 'itb-icon-size-slider': 'size', 'itb-icon-size-number': 'size',
   'itb-dy-slider': 'layout', 'itb-dy-number': 'layout', 'itb-gap-slider': 'layout', 'itb-gap-number': 'layout',
   'txt-x-number': 'position', 'txt-rot-number': 'position', 'txt-width-number': 'size', 'txt-pv-number': 'padding', 'bubble-bg-color': 'special',
+  ...Object.fromEntries(['pill', 'box', 'outline', 'circle', 'oval', 'text'].map((k) => [`label-shape-${k}`, 'appearance'])), 'txt-label-padx-number': 'padding',   // rpqa asks A8 — Tag Style = Appearance · 태그 좌우 = Padding
 };
 const PH_OK = new Set(['', '자동', '상속', 'Mix', '없음', 'auto', 'Hug']);   // ★기대 바뀜(표준 Layout · 탑 워커 261125 — 크기 모드 낱말 영어 Hug · 현빈 17:36)   /* auto = ⑥ 텍스트 높이 칸(현빈 v9 «auto») */
 /* 옛 판(U0) 뒤에 «기능으로» 더한 컨트롤 — 티켓마다 한 줄 · 정확한 개수까지(그 밖의 생김은 그대로 빨강).
