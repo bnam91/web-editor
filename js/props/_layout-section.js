@@ -86,7 +86,7 @@ const _layOwnChain = (id, on, title, icon = LAY_CHAIN_ICON) => (id ? `<button ty
 
 /**
  * 패딩 슬롯 — 작은 라벨 «Padding». 꼴 넷(id 는 다 부르는 쪽이 준다 · 새 저장 키 0):
- *   · 좌우 ↔ + 상하 ↕ 두 칸({ xId, yId }) · 좌우만({ xId } — y 칸 없음)
+ *   · 좌우 ↔ + 상하 ↕ 두 칸({ xId, yId }) · 좌우만({ xId } — y 칸 없음) · 상하만({ yId } — ↕ 한 칸)
  *   · 네 면 한 값 한 칸({ allId, all })
  *   · 왼·오 두 칸({ lId, rId, l, r } · 라벨 L/R) + 블럭의 옛 사슬({ chainId, chainOn, chainWhy }) 그대로
  *   축마다 범위 = xMin/xMax · yMin/yMax(없으면 min/max) — 배선(wireLayoutSection)에도 축마다 그 수를 넘긴다.
@@ -96,6 +96,7 @@ export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, 
   let cells, kind;
   if (allId) { kind = 'pad-all'; cells = _layCell('Padding', 'layout-pad-all', LAY_ALL_ICON, { id: allId, value: all, min, max, mixed }) + _layEmpty + _LAY_SPACER; }
   else if (lId || rId) { kind = 'pad-lr'; cells = _layCell('L', 'layout-pad-l', LAY_PX_ICON, { id: lId, value: l, ...X }) + _layCell('R', 'layout-pad-r', LAY_PX_ICON, { id: rId, value: r, ...X }) + _layOwnChain(chainId, chainOn, chainWhy); }
+  else if (!xId) { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-y', LAY_PY_ICON, { id: yId, value: y, ...Y }) + _layEmpty + _LAY_SPACER; }   // 상하만(공용 S2 · rpqa g3#3 grid 위아래 여백)
   else { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-x', LAY_PX_ICON, { id: xId, value: x, ...X }) + (yId ? _layCell('', 'layout-pad-y', LAY_PY_ICON, { id: yId, value: y, ...Y }) : _layEmpty) + _LAY_SPACER; }
   return `
       <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="${kind}">
@@ -117,11 +118,11 @@ export function layoutGapSlotHTML({ id, value, xId, yId, x, y, label = 'Gap', mi
 }
 
 /** 블럭 슬롯 숫자 한 줄(Layout 안 · 격자 간격·치수 등) — 이름 + [중립 아이콘(끌기) 숫자] · 끝 단추 없음 · 배선 = wireLayoutSection({ w: { numberId: id, … } }) */
-export function layoutSlotNumberHTML({ id, label, value, min = 0, max, step = 1, mixed = false }) {
+export function layoutSlotNumberHTML({ id, label, value, min = 0, max, step = 1, mixed = false, unit = '' }) {   // unit = 칸 끝 단위(.prop-unit · °·px·% — 공용 S11)
   return `
       <div class="prop-row ui-lay-slot-num" data-part="layout" data-slot="number">
         <span class="prop-label">${label}</span>
-        <div class="prop-icon-input" data-part="number" data-field="layout-slot"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} — 좌우로 끌면 바뀐다">${LAY_NUM_ICON}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="${step}" value="${mixed ? '' : value}"${mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="${label}"></div>
+        <div class="prop-icon-input" data-part="number" data-field="layout-slot"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} — 좌우로 끌면 바뀐다">${LAY_NUM_ICON}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="${step}" value="${mixed ? '' : value}"${mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="${label}">${unit ? `<span class="prop-unit">${unit}</span>` : ''}</div>
       </div>`;
 }
 

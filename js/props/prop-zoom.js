@@ -28,8 +28,7 @@ function _esc(s) {
  * std128 W1 Zoom effects(MATRIX ③ Zoom :31 via :234·:239·:240) — 슬라이더 걷음 = 표준 Layout 슬롯 숫자(라벨 끌기) · 숫자 칸 id(`${id}-num`)·범위·키 무변 · 인자 여섯 그대로(zoom-panel-slim 이 잰다) */
 const _ZM_UNIT = { 'zm-spread': 'px', 'zm-maxop': '%', 'zm-curve': '%' };   // g2#28 — 단위는 라벨 말고 칸 끝(.prop-unit · 회전 «°» 꼴)
 function _pairRow(id, label, value, min, max, step) {
-  const html = layoutSlotNumberHTML({ id: `${id}-num`, label, value, min, max, step });
-  return _ZM_UNIT[id] ? html.replace(`aria-label="${label}"></div>`, `aria-label="${label}"><span class="prop-unit">${_ZM_UNIT[id]}</span></div>`) : html;
+  return layoutSlotNumberHTML({ id: `${id}-num`, label, value, min, max, step, unit: _ZM_UNIT[id] });
 }
 
 export function showZoomProperties(block) {

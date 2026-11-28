@@ -600,7 +600,7 @@ function enhanceLinerPropPanel(block) {
   const layoutSlotNumberHTML = _lnrStd.slot;
   const _curvOff = cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0);
   const html = `
-      <div title="글자크기">${layoutSlotNumberHTML({ id: 'lnr-fontsize', label: 'Size', value: curFont, min: LNR_FONT_MIN, max: LNR_FONT_MAX })}</div>
+      <div title="글자크기">${layoutSlotNumberHTML({ id: 'lnr-fontsize', label: 'Size', value: curFont, min: LNR_FONT_MIN, max: LNR_FONT_MAX, unit: 'px' })}</div>
       <div class="prop-row">
         <span class="prop-label" title="프리셋">Preset</span>
         <select class="prop-select" id="lnr-preset">
@@ -608,8 +608,8 @@ function enhanceLinerPropPanel(block) {
         </select>
       </div>
       <div title="${cfg.preset === 'circle' ? '원 크기' : '곡률'}${_curvOff ? ' — 반지름을 넣으면 곡률 대신 반지름이 휨을 정합니다' : ''}">${layoutSlotNumberHTML({ id: 'lnr-curvature', label: cfg.preset === 'circle' ? 'Circle' : 'Bend', value: cfg.curvature, min: 0, max: cfg.preset === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100 })}</div>
-      <div title="자간">${layoutSlotNumberHTML({ id: 'lnr-letterspacing', label: 'Spacing', value: cfg.letterSpacing, min: LINER_LS_MIN, max: LINER_LS_MAX, step: 0.5 })}</div>
-      <div title="시작 위치(°)">${layoutSlotNumberHTML({ id: 'lnr-startangle', label: 'Start', value: cfg.startAngle, min: 0, max: 360 })}</div>
+      <div title="자간">${layoutSlotNumberHTML({ id: 'lnr-letterspacing', label: 'Spacing', value: cfg.letterSpacing, min: LINER_LS_MIN, max: LINER_LS_MAX, step: 0.5, unit: 'px' })}</div>
+      <div title="시작 위치(°)">${layoutSlotNumberHTML({ id: 'lnr-startangle', label: 'Start', value: cfg.startAngle, min: 0, max: 360, unit: '°' })}</div>
       <div class="prop-row" data-own="special:Curve" id="lnr-radius-row"${cfg.preset === 'arc-up' || cfg.preset === 'arc-down' || cfg.preset === 'round' ? '' : ' hidden'}>
         <span class="prop-label" title="반지름">Radius</span>
         <input type="number" class="prop-number" id="lnr-radius" min="0" max="${LINER_RADIUS_MAX}" step="1" value="${cfg.radius || ''}" placeholder="자동" data-empty="auto" title="px · 비우면 블럭 폭 기준 곡률 · 넣으면 그 반지름 원 위에 글 길이만큼(반원 넘게도)">
@@ -622,7 +622,7 @@ function enhanceLinerPropPanel(block) {
         <span class="prop-label">Outline</span>${/* rpqa g1 #20 — 손짠 native color → 표준 색 칸(스와치 + HEX · id lnr-outline-color 그대로) · 투명도 칸 없음 = 키 strokeColor 가 hex 하나라(새 키 0) */ ''}
         ${window.colorFieldHTML({ idPrefix: 'lnr-outline', hex: cfg.strokeColor || '#000000', alpha: false, label: 'Outline color' })}
       </div>
-      <div data-own="special:Curve" title="곡선 글자 외곽선 두께">${layoutSlotNumberHTML({ id: 'lnr-outline-width', label: 'Width', value: cfg.strokeWidth || 0, min: 0, max: LINER_STROKE_MAX, step: 0.5 })}</div>`;
+      <div data-own="special:Curve" title="곡선 글자 외곽선 두께">${layoutSlotNumberHTML({ id: 'lnr-outline-width', label: 'Width', value: cfg.strokeWidth || 0, min: 0, max: LINER_STROKE_MAX, step: 0.5, unit: 'px' })}</div>`;
 
   window.placeTextPanelSection?.(propPanel, 'special', html, { title: 'Curve', id: 'liner-controls-section' });
   { const h = propPanel.querySelector('#lnr-radius-hint'); if (h) h._lnrBlock = block; }
