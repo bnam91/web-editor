@@ -189,9 +189,9 @@ for (const [k, src, dst, tgt, srcId, why] of [
   });
 }
 
-/* 그룹·글자 프레임 줄엔 «넣기» 처리기가 없다 — 놓으면 옛 섹션 순서 바꾸기 그대로(이번 몫 밖 ⓑ). 그래서 «안으로 안 들어감»만 본다. */
+/* 글자 프레임 줄엔 «넣기» 처리기가 없다 — 놓으면 옛 섹션 순서 바꾸기 그대로. 그래서 «안으로 안 들어감»만 본다.
+   ★기대 바뀜(174행 LAYER-GROUP-ROW-DROP-NO-INTO-01 · 지디 261128): 옛 L5c «그룹 줄 = 넣기 없음»(66행 ⓑ 이번 몫 밖)은 아래 L8 로 — 그룹 머리 가운데 1/2 = 그룹 안 */
 for (const [k, src, dst, inId, kids, why] of [
-  ['L5c', 'row-TF', 'head-G', 'G', ['G1'], '그룹 줄(프레임만 · 그룹 = 넣기 없음)'],
   ['L5e', 'row-TF2', 'row-TF', 'TF', null, '글자 프레임은 그릇 아님(TF 줄 위)'],
 ]) {
   test(`${k} 안 넣음 — ${why}`, async ({ page }) => {
@@ -232,4 +232,41 @@ test('L6 [지킴] 빼기 — 자유 프레임 자식 C1 을 섹션 자리(gEnd �
   await page.locator(L('row-C1')).dragTo(page.locator(L('row-gEnd')), { targetPosition: { x: 20, y: 2 } });
   await expect.poll(async () => (await where(page, 'C1')).parent).toBe('inA');
   expect(await where(page, 'C1')).toMatchObject({ pos: '', left: '', top: '' });
+});
+
+/* L8 — 174행 LAYER-GROUP-ROW-DROP-NO-INTO-01(지디 261128 · 76 ✅ 미카사 22판 곁): Group 머리 줄도 프레임 머리 줄과 같은 문턱(66행) —
+ *   가운데 1/2 = 그룹 «안» 맨 끝(화면 자리 그대로 · 받기 몸 = 그룹 자식 칸과 같은 bindGroupLayerDrop) · 위 1/4 = 옛 순서 바꾸기(그룹 앞 · 그룹 속 무변) · ⌘Z 한 번
+ *   옛: 그룹 머리에 받는 처리기가 없어 바깥으로 버블 — 섹션 직속 그룹이면 섹션 순서 바꾸기 · 프레임 R 안 그룹이면 R 안(탐침 88fabf442 TF<fR) */
+const center = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+for (const inFrame of [false, true]) {
+  test(`L8${inFrame ? 'c' : 'a'} 글 줄 → Group 머리 가운데 = 그룹 안 맨 끝 · 화면 자리 그대로 · ⌘Z 한 번${inFrame ? ' (그룹이 프레임 P2 안)' : ''}`, async ({ page }) => {
+    const errs = await setup(page);
+    if (inFrame) await page.evaluate(() => { document.getElementById('P2').appendChild(document.getElementById('G')); window.rebindAll(); window.buildLayerPanel(); window.clearHistory?.(); document.querySelectorAll('#layer-panel-body .collapsed').forEach((el) => el.classList.remove('collapsed')); });
+    await mark(page);
+    const c0 = await center(page, 'TF'), t0 = await tip(page);
+    const dst = page.locator(L('head-G')); const bb = await dst.boundingBox();
+    await page.locator(L('row-TF')).hover(); await page.mouse.down();
+    await dst.hover({ position: { x: Math.min(40, bb.width / 2), y: bb.height / 2 } }); await dst.hover({ position: { x: Math.min(40, bb.width / 2) + 1, y: bb.height / 2 } });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    expect(await page.evaluate(() => document.querySelector('#layer-panel-body .layer-drop-into')?.parentElement?._dragTarget?.id ?? null), '★놓기 전 표시 = Group 머리 «안으로» 테두리').toBe('G');
+    await page.mouse.up();
+    await expect.poll(async () => (await where(page, 'TF')).parent, '★그룹 안으로').toBe('G');
+    expect(await page.evaluate(() => [...document.getElementById('G').children].map((e) => e.id)), '★맨 끝').toEqual(['G1', 'TF']);
+    const c1 = await center(page, 'TF');
+    expect([Math.abs(c1[0] - c0[0]) <= 2, Math.abs(c1[1] - c0[1]) <= 2], `★화면 자리 그대로 ${c0} → ${c1}`).toEqual([true, true]);
+    expect(await page.evaluate(() => document.querySelectorAll('#layer-panel-body .layer-drop-indicator, #layer-panel-body .layer-drop-into').length), '표시 남음 0').toBe(0);
+    expect((await tip(page)).pos, '기록 한 걸음').toBe(t0.pos + 1);
+    await page.evaluate(() => window.undo());
+    await expect.poll(async () => (await where(page, 'TF')).parent, '★⌘Z 한 번 = 그룹 밖 원래 부모').not.toBe('G');
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+test('L8b 글 줄 → Group 머리 위 1/4 = 옛 순서 바꾸기(그룹 앞) · 그룹 속 무변', async ({ page }) => {
+  const errs = await setup(page); await mark(page);
+  const k0 = await page.evaluate(() => [...document.getElementById('G').children].map((e) => e.id));
+  await page.locator(L('row-TF')).dragTo(page.locator(L('head-G')), { targetPosition: { x: 30, y: 2 } });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await page.evaluate(() => [...document.getElementById('G').children].map((e) => e.id)), '★그룹 속 무변').toEqual(k0);
+  expect(await page.evaluate(() => document.getElementById('TF').nextElementSibling?.id), '★옛 순서 바꾸기 = G 바로 앞').toBe('G');
+  expect(errs, errs.join(' | ')).toEqual([]);
 });
