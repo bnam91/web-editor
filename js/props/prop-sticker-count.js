@@ -203,9 +203,8 @@ export function countSections(block) {
           ${labelWeightOptions(labelWeight)
             .map(([w, t]) => `<option value="${w}"${labelWeight === w ? ' selected' : ''}>${t}</option>`).join('')}
         </select>
-      </div>`,
-    fill: `
-      <div class="prop-color-row">
+      </div>
+      <div class="prop-color-row" data-own="typography">${/* A1(지디 261128 · g2#7) — 라벨 글자색 = Typography(라벨 크기·굵기 옆) · 옛 Fill · id·키 무변 */ ''}
         <span class="prop-label">라벨 색</span>
         ${colorFieldHTML({ idPrefix: 'stk-clabel', hex: labelColor, alpha: parseAlphaFromColor(labelColor) })}
       </div>`,
