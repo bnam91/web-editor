@@ -134,6 +134,8 @@ const ROSTER = {
   'graph-panel-defaults.dom.spec.js:24': 'loop',
   /* ★0.9.10 B안(261107) — 지디 사람 triage: ★loop. drag() 의 `i <= 12` 는 마우스 이동 «걸음 수»(문턱 아님) · rect 는 «누를·놓을 좌표»만 · 단언은 부모 id·position 값이다 */
   'free-frame-child-frame-dragout-section.dom.spec.js:24': 'loop',
+  /* 101 FREE-FRAME-TAKEOUT-TEXT-WIDTH-STUCK-01(태양 triage 261129): ★safe. ctr() 의 `Math.min(60, r.width / 2)` 는 «누를 자리»(글 위를 누르려는 오프셋 · 문턱 아님) · 단언은 부모 id·style.width·dataset·offsetWidth(레이아웃 px) · 가운데 차는 ±1 */
+  'free-frame-takeout-text-width.dom.spec.js:57': 'safe',
   /* 66행 L3c(태양 · 0.9.14 가지에 합칠 때 triage 261128): ★loop. 캔버스 끌기의 `i <= 12` 는 마우스 이동 «걸음 수»(문턱 아님) · rect 는 «누를·놓을 좌표»만 · 단언은 부모 id(P) — 위 dragout :24 와 같은 꼴 */
   'layer-drop-into-frame.dom.spec.js:128': 'loop',
   /* t2-01(태양) — 태양 triage: ★loop. 마퀴 끌기의 `i <= 10` 은 마우스 이동 «걸음 수»(문턱 아님) · rect 는 «누를·놓을 좌표»만 · 단언은 고른 블럭 집합(불린·id) — 위 dragout :24 와 같은 꼴 */
