@@ -1901,6 +1901,7 @@ function bindBlock(block) {
   }
 
   if (isTableB) {
+    window.tblBindHandles?.(block);   // T2 H1~H5 — 캔버스 손잡이(js/table-handles.js · 골라진 동안만)
     // ── 셀 placeholder 한 벌 (텍스트 블록과 «같은 방식») ─────────────────────────
     // 텍스트 블록의 실측 규율(_bindTextEditEl / dblclick, 이 파일 495~640행):
     //   ⑴ 기본문구는 «값으로 들어있고» data-is-placeholder='true' 로 표시된다.
