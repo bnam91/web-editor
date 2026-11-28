@@ -300,7 +300,7 @@ test('B6 ★스와치를 넣어도 ⛔체크가 눌리지 않고 ⛔글자가 �
     if (!lab) return { found: false };
     const r = lab.closest('.prop-row');
     const grp = r.querySelector('.prop-radio-group, .ui-check');
-    const sw = r.querySelector('.prop-color-swatch') || (r.nextElementSibling?.classList.contains('prop-color-field') ? r.nextElementSibling.querySelector('.prop-color-swatch') : null);   // ★기대 바뀜(현빈 QA 1642 ⑥) — 스와치 = 체크 줄 바로 밑 표준 colorField 줄(색 코드 + 불투명도 · 체크 줄엔 안 든다)
+    const sw = r.querySelector('.prop-color-swatch') || (r.nextElementSibling?.classList.contains('prop-color-field') ? r.nextElementSibling.querySelector('.prop-color-swatch') : r.nextElementSibling?.querySelector(':scope > .prop-color-field .prop-color-swatch') ?? null);   /* ★기대 바뀜(307) — 색 칸이 표준 .prop-row 에 담김(줄 틈 6) · 체크 줄 바로 밑 줄 그대로 */   // ★기대 바뀜(현빈 QA 1642 ⑥) — 스와치 = 체크 줄 바로 밑 표준 colorField 줄(색 코드 + 불투명도 · 체크 줄엔 안 든다)
     /* ★그룹의 «자연폭» — flex:1 을 잠깐 꺼서 내용이 요구하는 폭을 잰다. 바로 되돌린다.
        ⛔row.scrollWidth 로 재지 마라: flex:1 이 남는 폭을 흡수해 ★언제나 clientWidth 와 같다
          (2026-10-07 실측 — 그 자로는 아무것도 안 쟀다). */
