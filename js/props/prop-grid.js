@@ -3247,7 +3247,7 @@ function _grdWireWidth(block) {
     /* ★상한은 마크업이 이미 잰 값(number.max = _grdWidthMax)을 읽는다 — 배선 때 다시 재면(getComputedStyle·clientWidth) 막 그린 패널의 스타일·레이아웃을 강제로 굳혀
        바로 뒤 접이식 쉐브론 클릭이 0.12s 회전 전이를 탄다(grid-panel-icon-spec A3 · 탑 DOM ×3 실측 · 옛 판은 배선 때 안 쟀다) */
     const wMax = Number(number.max) || GRID_WIDTH_MAX;
-    number.title = `그리드 블럭 자체의 너비(px, ${GRID_WIDTH_MIN}~${wMax} — 담는 그릇 폭까지). 비우면 자동(100%)`;
+    number.title = `${mode?.value === 'fill' ? 'Fill — 담는 그릇 폭을 따라 비어 있다 · 숫자를 치면 Fixed. ' : ''}그리드 블럭 자체의 너비(px, ${GRID_WIDTH_MIN}~${wMax} — 담는 그릇 폭까지). 비우면 자동(100%)`;   // g3#7 — 회색 빈 칸의 까닭
     /* 라벨 끌기(옛 슬라이더 자리) — 놓을 때 change 한 번 = 아래 확정 길 한 번(이력 한 칸) · 자동(빈 칸)에서 잡으면 지금 그려진 폭에서 시작 */
     const scrub = document.getElementById('grd-width-number-scrub');
     scrub?.addEventListener('pointerdown', () => { if (String(number.value).trim() === '') number.value = String(clamp(block.offsetWidth || GRID_WIDTH_MIN)); });
@@ -3385,7 +3385,7 @@ function _grdIfgSectionHtml(block) {
       </div>
       <div class="prop-row">
         <span class="prop-label prop-label--auto" title="아이콘 크기(%) — 원 지름은 그대로">아이콘 크기</span>
-        <input type="number" class="prop-number" id="grd-ifg-icon-scale" min="20" max="100" step="5" value="${window.ifgIconScaleOf ? window.ifgIconScaleOf(block) : 100}">
+        <div class="prop-icon-input"><input type="number" class="prop-number" id="grd-ifg-icon-scale" min="20" max="100" step="5" value="${window.ifgIconScaleOf ? window.ifgIconScaleOf(block) : 100}" aria-label="아이콘 크기"><span class="prop-unit">%</span></div>${/* g3#8 — 단위 % */ ''}
       </div>
     </div>`;
 }
@@ -4098,7 +4098,7 @@ ${_flattenRowHtml(rows, cols)}
       ${_gapRowHtml(cols, rows, _colGap, _rowGap)}
       ${_childGapRowHtml(block)}
       <div class="prop-row" data-scope="col">
-        <span class="prop-label">가로 정렬 · 모든 열</span>
+        <span class="prop-label" title="가로 정렬 · 모든 열">가로 정렬</span>${/* g3#1 — 긴 이름이 라벨 칸에서 잘림 → 짧은 낱말 + title(채팅 최대폭 6a300a8b2 꼴) */ ''}
         <div class="prop-align-group" id="grd-halign-group">
           ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: halign === 'left', attrs: { 'data-ha': 'left' } })}
           ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: halign === 'center', attrs: { 'data-ha': 'center' } })}
@@ -4106,7 +4106,7 @@ ${_flattenRowHtml(rows, cols)}
         </div>
       </div>
       <div class="prop-row" data-scope="block">
-        <span class="prop-label">세로 정렬 · 블록</span>
+        <span class="prop-label" title="세로 정렬 · 블록">세로 정렬</span>
         <div class="prop-align-group" id="grd-valign-group">
           ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: valign === 'top', attrs: { 'data-va': 'top' } })}
           ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', active: valign === 'middle', attrs: { 'data-va': 'middle' } })}

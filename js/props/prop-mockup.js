@@ -49,7 +49,7 @@ export function showMockupProperties(block) {
         <div class="prop-row">
           <span class="prop-label">섹션</span>
           <input type="text" class="prop-input" id="mkp-sec-id-input" placeholder="sec_xxx" aria-label="섹션 ID" value="${sourceSec}" style="flex:1;min-width:0;">
-          <button class="prop-action-btn secondary" id="mkp-capture-btn">가져오기</button>
+          <button class="prop-action-btn secondary" id="mkp-capture-btn" style="width:auto;flex:0 0 auto;padding:0 var(--ui-space-2);">가져오기</button>${/* g3#20 — 단추 width:100% 가 칸을 짜부라뜨림 → 글자 폭만 */ ''}
         </div>
         ${sourceSec ? `
           <div class="prop-row">
