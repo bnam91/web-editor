@@ -4223,6 +4223,11 @@ function updateTableBlock(blockId, partial = {}) {
     rowsTouched = true;
   }
 
+  // 표 리뷰 1차 ① — 헤더만 바꿔 열 수가 본문과 어긋나면 거절(헤더 3 · 본문 4 를 받아 두면 ＋·열 손잡이가 열을 자르거나 늘렸다) · 열 수를 바꾸려면 rows 도 같이
+  if (headersTouched && !rowsTouched && tbody?.querySelector('tr') && newColCount !== beforeColCount) {
+    return { ok: false, code: 'INVALID', message: `headers cols (${newColCount}) != body cols (${beforeColCount}) — send rows too to change column count` };
+  }
+
   // ── 1-b) mergedHeaderCols 정규화/검증 ──
   // colCount 기준: headersTouched 면 newColCount, 아니면 beforeColCount.
   // headersTouched=false + mergedHeaderColsTouched=true 인 경우 = 헤더 그대로 두고 병합만 바꾸려는 의도.

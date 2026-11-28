@@ -49,7 +49,8 @@
      ★패널과 «같은 함수» — prop-table.js(T1)의 칸 수 문 window.tblResizeTo(피커도 이것). 거절·헤더 병합 풀림 알림·push-after 이력 한 칸은 그 문이 한다.
      앞 checkpoint 는 꼭대기 맞춤(⌘Z 한 번 = ＋ 한 번). */
   function addAtEnd(block, axis) {
-    const C = colCount(block), R = rowCount(block);
+    const t = table(block);   // 표 리뷰 1차 ① — 열 수 = tblResizeTo 와 같은 «논리 열»(모든 행 · cell-span-grid) · 첫 행만 세면 헤더≠본문일 때 ＋행이 열을 잘랐다
+    const C = t ? window.cellSpanGrid.colCount(window.cellSpanGrid.build([...t.querySelectorAll('tr')])) : 0, R = rowCount(block);
     if (axis === 'col' ? C >= MAX_COLS : R >= MAX_ROWS) return false;
     if (typeof window.tblResizeTo !== 'function') return false;
     window.ensureHistoryCheckpoint?.();

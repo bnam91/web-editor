@@ -61,8 +61,10 @@
   // block-drag click 핸들러(→ deselectAll → 셀 선택 소거)로 전파되는 것을 막는다.
   function armClickSwallow() { window.swallowNextClick({ on: document }); }   // 220 — 0ms 꼴 한 벌(js/click-swallow.js)
 
+  /* 표 리뷰 1차 ② — 걷은 뒤 class 가 비면 속성째 뗀다(옛 문서 칸 클릭·Esc·저장 = <td class=""> 바이트 변화 + ⌘Z 빈 걸음이던 것) */
+  function unmark(c) { c.classList.remove('cell-selected'); if (!c.classList.length) c.removeAttribute('class'); }
   function clearMarks() {
-    document.querySelectorAll('td.cell-selected, th.cell-selected').forEach(c => c.classList.remove('cell-selected'));
+    document.querySelectorAll('td.cell-selected, th.cell-selected').forEach(unmark);
   }
   function clearSel() { clearMarks(); window._tblSel = null; }
   window.tableClearCellSelection = clearSel;
@@ -105,7 +107,7 @@
   function toggleCell(tbody, cell) {
     const st = window._tblSel;
     if (!st || st.tbody !== tbody) clearMarks();
-    cell.classList.toggle('cell-selected');
+    if (cell.classList.contains('cell-selected')) unmark(cell); else cell.classList.add('cell-selected');
     const sel = [...tbody.querySelectorAll('td.cell-selected')];
     if (!sel.length) { window._tblSel = null; return; }
     const grid = buildGrid(bodyTrs(tbody));
@@ -290,7 +292,7 @@
     const td = document.createElement('td');
     td.setAttribute('contenteditable', 'false');
     if (template) {
-      if (template.className) { td.className = template.className; td.classList.remove('cell-selected'); }
+      if (template.className) { td.className = template.className; unmark(td); }
       const ta = template.style && template.style.textAlign;
       if (ta) td.style.textAlign = ta;
     }
