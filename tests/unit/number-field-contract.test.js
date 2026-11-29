@@ -131,22 +131,25 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
     }
   })(path.join(ROOT, 'js'));
 
-  let numberInputs = 0, withPropNumber = 0;
-  const outsideList = [];          // type=number 인데 .prop-number 가 «없는» 칸 = 옛 목록의 구멍
-  const propNumberNotNumber = [];  // .prop-number 인데 input[type=number] 가 «아닌» 것
-  for (const f of files) {
-    if (f.endsWith('prop-number-commit-guard.js')) continue;   // 이 파일의 주석엔 예시 마크업이 있다
-    const src = fs.readFileSync(f, 'utf8');
-    const rel = path.relative(ROOT, f);
-    for (const m of src.matchAll(/<(input|select|textarea)\b[\s\S]*?>/g)) {
-      const tag = m[0];
-      const isNum = m[1] === 'input' && /type\s*=\s*["']number["']/.test(tag);
-      const hasCls = /\bprop-number\b/.test(tag);
-      const line = src.slice(0, m.index).split('\n').length;
-      if (isNum) { numberInputs++; if (hasCls) withPropNumber++; else outsideList.push(`${rel}:${line}`); }
-      else if (hasCls) propNumberNotNumber.push(`${rel}:${line} <${m[1]}>`);
+  const census = (srcs) => {   // srcs = [{ rel, src }] — ⒠ 양성대조가 심은 표본을 같은 함수로 센다(제품 파일 손 0)
+    let numberInputs = 0, withPropNumber = 0;
+    const outsideList = [];          // type=number 인데 .prop-number 가 «없는» 칸 = 옛 목록의 구멍
+    const propNumberNotNumber = [];  // .prop-number 인데 input[type=number] 가 «아닌» 것
+    for (const { rel, src } of srcs) {
+      for (const m of src.matchAll(/<(input|select|textarea)\b[\s\S]*?>/g)) {
+        const tag = m[0];
+        const isNum = m[1] === 'input' && /type\s*=\s*["']number["']/.test(tag);
+        const hasCls = /\bprop-number\b/.test(tag);
+        const line = src.slice(0, m.index).split('\n').length;
+        if (isNum) { numberInputs++; if (hasCls) withPropNumber++; else outsideList.push(`${rel}:${line}`); }
+        else if (hasCls) propNumberNotNumber.push(`${rel}:${line} <${m[1]}>`);
+      }
     }
-  }
+    return { numberInputs, withPropNumber, outsideList, propNumberNotNumber };
+  };
+  const srcs = files.filter((f) => !f.endsWith('prop-number-commit-guard.js'))   // 이 파일의 주석엔 예시 마크업이 있다
+    .map((f) => ({ rel: path.relative(ROOT, f), src: fs.readFileSync(f, 'utf8') }));
+  const { numberInputs, withPropNumber, outsideList, propNumberNotNumber } = census(srcs);
 
   // ⒜ 양성대조 — 센서스가 실제로 세고 있다(정규식이 0건을 세고 초록나는 것 방지)
   /* ★기대 바뀜(rpqa asks S13 g2#13): 150 → 140 — 코인 두께·광택·번짐 손짠 <input type=number> 셋이 공용 슬롯 숫자(layoutSlotNumberHTML 한 줄)로 들어감(148) · 양성대조 뜻(정규식이 0건을 세는가) 그대로 */
@@ -157,6 +160,18 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
     '목록 밖 칸이 0개다 — 전제가 바뀌었으면 이 검사의 뜻(목록은 못 따라온다)부터 다시 써라');
   assert.ok(numberInputs > withPropNumber,
     `목록이 전부를 덮는다고 나왔다(${withPropNumber}/${numberInputs}) — 센서스를 의심하라`);
+
+  // ⒠ ★래칫 — 표준 밖 칸(type=number · .prop-number 없음)이 «늘지 않는다» · 늘면 빨강 · 줄면 찍기만(dom-fixed-wait W3 꼴 · 줄었으면 기준선을 내려라)
+  /* 기준선 26 = c2a861e43(열차)·4900ea97c(공용 머리)·S15 세 판 실측 26 · 탑 261130 ⒠
+     ⚠️이 칸 전: js/ 에 표준 밖 칸 하나 심어도 N5 초록 — ⒜(numberInputs > 130)·⒝(outside > 0 · number > withProp)는 «증가»를 안 본다 */
+  const OUTSIDE_BASE = 26;
+  if (outsideList.length < OUTSIDE_BASE) console.log(`[N5 ⒠] 표준 밖 칸 ${OUTSIDE_BASE} → ${outsideList.length} — 줄었다(좋다) · 기준선을 내려라`);
+  assert.ok(outsideList.length <= OUTSIDE_BASE,
+    `★표준 밖 칸이 ${OUTSIDE_BASE} → ${outsideList.length} 로 늘었다 — 새 칸은 .prop-number(공용 부품)로:\n${outsideList.join('\n')}`);
+  // ⒠ 양성대조 — 같은 센서스에 표준 밖 칸 하나를 심으면 기준선을 넘는다(래칫이 실제로 운다)
+  const planted = census([...srcs, { rel: '(심은 표본)', src: '<input type="number" id="n5-plant">' }]).outsideList.length;
+  assert.equal(planted, outsideList.length + 1, '⒠ 양성대조: 심은 표준 밖 칸을 센서스가 못 셌다');
+  if (outsideList.length === OUTSIDE_BASE) assert.ok(!(planted <= OUTSIDE_BASE), '⒠ 양성대조: 기준선에서 하나 심어도 래칫이 안 운다');
 
   // ⒞ .prop-number 를 단 것 중 input[type=number] 가 아닌 건 <select> 뿐이어야 한다
   //    (HTMLInputElement 가드가 그것들을 이미 뺀다. <input type=text class=prop-number> 가
