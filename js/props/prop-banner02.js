@@ -1,5 +1,9 @@
 // prop-banner02.js — banner02 블록 우측 프로퍼티 패널 (prop-canvas 패턴 미러링)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, alignBtn } from './_helpers.js';
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
@@ -9,6 +13,8 @@ import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, f
 import { effectiveSectionPadX, clearBlockFullBleed } from '../drag-utils.js';
 import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout L2
 import { wireNumberScrub } from './_helpers.js';   // H 칸 라벨 끌기(«빈 값 = 자동» 칸이라 부품 배선 대신 옛 bindAutoNum + 끌기)
+import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography(B7 · 0.9.14) — 줄마다 한 벌(step/graph «부위마다» 선례)
+import { wireFontPicker } from './_font-picker.js';   // 표준 글꼴 위젯(텍스트·모달·인용구와 같은 벌)
 const BN2_CHAIN_WHY = '높이 칸은 비우면 내용에 맞춰요(Hug) — 비율을 묶을 수 없어요';   // 모드 낱말만 영어(LAY_AUTO_WHY 와 같은 꼴 · 지디 판정 261125)
 
 // ⑧ 줄 선택 상태 — 배너 안 «어느 줄»을 보고 있는지. 블록별로 기억한다(패널 재생성에도 유지).
@@ -118,37 +124,8 @@ export function showBanner02Properties(block, activeIdxArg) {
   const lines = window._bn2Lines?.read?.(block) || [];
   const KIND_LABELS = { label: 'Label', title: 'Title', sub: 'Subtitle' };
   const KIND_OPTS = ['label', 'title', 'sub'];
-  // 폰트 카탈로그 — prop-text-wireup-font.js의 _FP_STATIC 미러. 시스템 폰트는 미포함(가벼운 select UI)
-  const FONT_OPTS = [
-    { value: '', label: '기본' },
-    { value: "'Pretendard', sans-serif",     label: 'Pretendard' },
-    { value: "'Noto Sans KR', sans-serif",   label: 'Noto Sans KR' },
-    { value: "'Noto Serif KR', serif",       label: 'Noto Serif KR' },
-    { value: "'Inter', sans-serif",          label: 'Inter' },
-    { value: "'Space Grotesk', sans-serif",  label: 'Space Grotesk' },
-    { value: "'Playfair Display', serif",    label: 'Playfair Display' },
-    { value: 'sans-serif', label: 'Sans-serif' },
-    { value: 'serif',      label: 'Serif' },
-    { value: 'monospace',  label: 'Monospace' },
-  ];
-  const WEIGHT_OPTS = [
-    [100, 'Thin 100'], [200, 'ExtraLight 200'], [300, 'Light 300'], [400, 'Regular 400'],
-    [500, 'Medium 500'], [600, 'SemiBold 600'], [700, 'Bold 700'], [800, 'ExtraBold 800'], [900, 'Black 900'],
-  ];
   const _escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const lineRow = (line, idx) => {
-    const curFont = line.fontFamily || '';
-    const curWeight = line.fontWeight || 400;
-    const fontOptsHtml = FONT_OPTS.map(f =>
-      `<option value="${_escAttr(f.value)}"${curFont === f.value ? ' selected' : ''}>${f.label}</option>`
-    ).join('');
-    // 카탈로그에 없는 사용자 지정 폰트(예: 시스템 설치 폰트)는 별도 option으로 노출
-    const customFontOpt = (curFont && !FONT_OPTS.some(f => f.value === curFont))
-      ? `<option value="${_escAttr(curFont)}" selected>${_escAttr(curFont.replace(/['"]/g, '').split(',')[0].trim())} (custom)</option>`
-      : '';
-    const weightOptsHtml = WEIGHT_OPTS.map(([v, lbl]) =>
-      `<option value="${v}"${curWeight === v ? ' selected' : ''}>${lbl}</option>`
-    ).join('');
     // ★캔버스에서 바로 고칠 수 있으니(더블클릭 편집) 우측 입력칸은 «두 번째 입구»다 → 기본 접힘.
     //   ⚠️단 «빈 줄»은 자동으로 펼친다 — 글자가 없으면 캔버스에서 겨냥하기 어려워
     //     우측이 사실상 유일한 복구 수단이 되는 순간이 있다(⑸의 min-height 와 한 쌍).
@@ -174,26 +151,6 @@ export function showBanner02Properties(block, activeIdxArg) {
                 style="flex:0 0 auto;padding:2px 8px;font-size:11px;${lines.length <= 1 ? 'opacity:0.4;pointer-events:none;' : ''}">×</button>
       </div>
       <div data-line-editor="${idx}" style="display:${_open ? 'block' : 'none'};">
-      <div class="prop-row">
-        <span class="prop-label">폰트</span>
-        <select class="prop-select" data-line-font="${idx}" style="flex:1;min-width:0;font-size:11px;">
-          ${customFontOpt}${fontOptsHtml}
-        </select>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">굵기</span>
-        <select class="prop-select" data-line-weight="${idx}" style="flex:1;min-width:0;font-size:11px;">
-          ${weightOptsHtml}
-        </select>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">크기</span>
-        <input type="number" class="prop-number" data-line-size-num="${idx}" min="8" max="200" value="${line.size}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">자간</span>
-        <input type="number" class="prop-number" data-line-ls="${idx}" min="-20" max="50" step="0.5" value="${line.letterSpacing || 0}">
-      </div>
       <div class="prop-row">
         <span class="prop-label">여백위</span>
         <input type="number" class="prop-number" data-line-gap="${idx}" min="0" max="400" value="${line.gapTop}">
@@ -258,6 +215,16 @@ export function showBanner02Properties(block, activeIdxArg) {
         <button class="prop-align-btn${(d.imgFit || 'cover') === 'cover' ? ' active' : ''}" data-fit="cover" style="flex:1;font-size:11px;">꽉 채우기</button>
         <button class="prop-align-btn${d.imgFit === 'contain' ? ' active' : ''}" data-fit="contain" style="flex:1;font-size:11px;">원본 비율</button>
       </div>`),
+      /* ★표준 Typography(B7) — 열린 줄(칩 scope · 위 lineRow 와 같은 규칙)마다 부품 한 벌 · 접두 bn2-line-<n>-typo.
+         줄 크기 칸은 옛 표식 data-line-size-num 을 그대로 단다(옛 spec·배선이 그것으로 찾는다) · 저장 키 fontFamily/fontWeight/size/letterSpacing 무변.
+         B/I/S·줄간격·형광펜은 끔 — 렌더러(banner02-block.js)가 줄마다 읽는 글 서식은 이 넷뿐이다. */
+      sec('typography', lines.map((l, idx) => (activeIdx === null || activeIdx === idx) ? `
+      <span class="prop-field-label">${_escAttr(KIND_LABELS[l.kind] || l.kind)} #${idx + 1}</span>${buildTypographySectionHtml({
+        p: `bn2-line-${idx}-typo`, bare: true, omitHidden: true,
+        font: l.fontFamily || '', weight: String(l.fontWeight || 400), size: l.size, ls: l.letterSpacing || 0,
+        sizeMin: 8, sizeMax: 200,
+        showStyleGroup: false, showLineHeight: false, showHighlight: false,
+      }).replace(`id="bn2-line-${idx}-typo-size-number"`, `id="bn2-line-${idx}-typo-size-number" data-line-size-num="${idx}"`)}` : '').join('')),
       sec('size', `
       ${/* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — W/H 줄(숫자 칸 id·범위·dataset.bannerW/bannerH 무변) · H «비우면 자동» = 배선에서 placeholder·data-empty="auto"(아래 _bn2HAuto) · 사슬 막힘(H 가 비우면 자동) */
         layoutSizeRowHTML({ prefix: 'bn2', chain: { on: false, blocked: BN2_CHAIN_WHY },
@@ -288,7 +255,7 @@ export function showBanner02Properties(block, activeIdxArg) {
       </div>
 ` : ''),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'bn2', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'bn2-radius-num', value: parseInt(d.radius) || 0, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { headTools: appearanceHeadToolsHTML({ prefix: 'bn2' }) }),
+      ${appearanceSectionHTML({ prefix: 'bn2', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'bn2-radius-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: parseInt(d.radius) || 0, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { headTools: appearanceHeadToolsHTML({ prefix: 'bn2' }) }),
       sec('fill', fillSectionHTML({ prefix: 'bn2-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: d.bg !== 'transparent', kind: fillKindOfCss(bgIsGrad ? d.bg : ''), colorHtml: colorFieldHTML({ idPrefix: 'bn2-bg', hex: bgIsGrad ? '#f3f4f6' : (d.bg || '#f3f4f6'), gradientCss: bgIsGrad ? d.bg : '' }) }),
         { headTools: fillHeadToolsHTML({ prefix: 'bn2-fill', on: d.bg !== 'transparent' }) }),   // 표준 Fill F2-2 — 없음 = bg 'transparent'
     ],
@@ -405,7 +372,7 @@ export function showBanner02Properties(block, activeIdxArg) {
     commit } });
 
   // Radius — 표준 Appearance A2(슬라이더 걷음 · 숫자 칸 + 라벨 끌기)
-  wireAppearanceSection({ radius: { numberId: 'bn2-radius-num', max: 60, apply: (v) => { block.dataset.radius = v; rerender(); }, commit },
+  wireAppearanceSection({ radius: { numberId: 'bn2-radius-num', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) rerender(); } }, max: 60, apply: (v) => { block.dataset.radius = v; rerender(); }, commit },
     op: { numberId: 'bn2-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
 
   // 가변 lines — 각 줄 핸들러 바인딩
@@ -444,23 +411,17 @@ export function showBanner02Properties(block, activeIdxArg) {
       commit();
     });
 
-    // 폰트 패밀리
-    const fontSel = propPanel.querySelector(`[data-line-font="${idx}"]`);
-    fontSel?.addEventListener('change', () => {
-      mutLines(arr => { if (arr[idx]) arr[idx].fontFamily = fontSel.value; });
-      commit();
-    });
-
-    // 굵기
-    const wSel = propPanel.querySelector(`[data-line-weight="${idx}"]`);
+    // 글꼴·굵기·자간 — 표준 Typography 칸(B7) · 키·범위 옛 그대로
+    const tp = `bn2-line-${idx}-typo`;   // 칩으로 안 연 줄은 칸이 없다 ⇒ 고르개는 있을 때만(위젯이 빈 칸에 걸면 던진다)
+    if (propPanel.querySelector(`#${tp}-font-trigger`)) wireFontPicker({ root: propPanel, p: tp, getCurrent: () => window._bn2Lines.read(block)[idx]?.fontFamily || '',
+      onPick: (raw) => { mutLines(arr => { if (arr[idx]) arr[idx].fontFamily = raw; }); commit(); } });
+    const wSel = propPanel.querySelector(`#${tp}-font-weight`);
     wSel?.addEventListener('change', () => {
       const v = Math.max(100, Math.min(900, parseInt(wSel.value) || 400));
       mutLines(arr => { if (arr[idx]) arr[idx].fontWeight = v; });
       commit();
     });
-
-    // 자간
-    const lsn = propPanel.querySelector(`[data-line-ls="${idx}"]`);
+    const lsn = propPanel.querySelector(`#${tp}-ls-number`);
     lsn?.addEventListener('change', () => {
       const v = Math.max(-20, Math.min(50, parseFloat(lsn.value) || 0));
       mutLines(arr => { if (arr[idx]) arr[idx].letterSpacing = v; });

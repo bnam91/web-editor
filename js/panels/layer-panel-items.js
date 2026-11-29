@@ -659,7 +659,9 @@ function makeLayerAssetItem(block, dragTarget, sec, depth = 1) {
   return wrapper;
 }
 
-function makeLayerRowGroup(rowEl, blocks, sec) {
+/* ★여러 칸 Row 머리 줄(0.9.14 ROW-SELECT-UI-01) — 302127c3e 가 부름을 빼 죽어 있던 것을 layer-panel.js appendRowToLayer 가 다시 부른다.
+   누르면 «그 층만» 고른다(FigCraft: 레이어에서 누른 층이 골라진다) — 자식 블럭에 .selected 를 안 단다(옛 판은 달았다). */
+function makeLayerRowGroup(rowEl, blocks, sec, depth = 1) {
   const ratioStr = rowEl.dataset.ratioStr || `${blocks.length}*1`;
   const group = document.createElement('div');
   group.className = 'layer-row-group';
@@ -673,19 +675,21 @@ function makeLayerRowGroup(rowEl, blocks, sec) {
       <rect x="1" y="1" width="4" height="10" rx="0.5"/><rect x="7" y="1" width="4" height="10" rx="0.5"/>
     </svg>
     <span class="layer-item-name">Grid</span>
-    <span class="layer-item-type">${ratioStr}</span>`;
-  header.prepend(makeIndents(1));
+    <span class="layer-item-type"></span>`;
+  // 문서 값(이름·비율)은 항상 글자로(X5 · name-axes-to-markup)
+  if (rowEl.dataset.layerName) header.querySelector('.layer-item-name').textContent = rowEl.dataset.layerName;
+  header.querySelector('.layer-item-type').textContent = ratioStr;
+  header.prepend(makeIndents(depth));
 
   const groupChildren = document.createElement('div');
   groupChildren.className = 'layer-row-children';
 
   header.addEventListener('click', e => {
+    e.stopPropagation();
     if (e.target.closest('.layer-chevron')) { group.classList.toggle('collapsed'); return; }
     window.deselectAll();
-    blocks.forEach(block => block.classList.add('selected'));
     rowEl.classList.add('row-active');
     window.syncSection(sec);
-    groupChildren.querySelectorAll('.layer-item').forEach(it => it.classList.add('active'));
     header.classList.add('active');
     window.showRowProperties(rowEl);
   });
@@ -1148,5 +1152,6 @@ export {
   makeLayerFrameItem,
   makeLayerAssetItem,
   makeLayerGridItem,
+  makeLayerRowGroup,
   appendFlowChildrenToLayer,
 };

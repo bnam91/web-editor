@@ -9,6 +9,10 @@ import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLE
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { hasSides, readSides, writeSides, cssSideWidths, sidesMixed } from '../stroke-look.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A1 · 첫 소비자)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const writeStyleCorners = (...a) => globalThis.cornerRadii?.writeStyleCorners(...a);
 import { bindSlider, alignBtn, blockHeaderHTML, overlayToggleBtnHTML, wireRotRow, checkHTML, wireCheck } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
 import { applyFrameTransform, frameAlignOffset, framePadding, applyFrameHAlignToChild } from '../frame-geometry.js';
@@ -21,6 +25,9 @@ import { effectiveSectionPadX, applyBlockFullBleed, clearBlockFullBleed, framePa
 import { panelRenderedPx } from './_panel-rendered.js';
 import { renderPanel, sec } from './_panel-frame.js';
 import { layoutSizeRowHTML, layoutPadSlotHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout L2·L3
+/* Template 절 머리 ＋/− — _panel-frame.js _P8/_M8 과 같은 그림(그쪽은 안 내보냄 · 공용 손 0) */
+const _TPL_P = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
+const _TPL_M = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M2 6h8"/></svg>';
 
 /* ★★2026-10-10 (현빈 ③) — ★★옛 `enterBgPosDragMode`(%-기반 ★위치만 · ★크기 축 ★없음)에서
      ★★`enterFrameBgEditMode`(대리 → 에셋 편집기 · ★위치 px ＋ ★★크기 px)로 ★갈았다.
@@ -552,16 +559,11 @@ function _renderAutoPanel(ss) {
       sec('padding', `
       ${/* ★표준 Layout L3 — 패딩 슬롯(좌우 ↔ 0~100 · 상하 ↕ 0~200) · 슬라이더 걷음 · 숫자 칸 id·dataset.padX/padY 무변 */ layoutPadSlotHTML({ xId: 'ss-padx-num', yId: 'ss-pady-num', x: padX, y: padY, xMax: 100, yMax: 200 })}${_cellParts ? '' : `
       <div class="prop-row"${canFullBleed ? '' : ' style="opacity:.55"'}>
-        ${checkHTML({ id: 'ss-fullbleed-toggle', label: '패딩 제외', checked: isFullBleed, blockedWhy: canFullBleed ? '' : String(_fbWhy || '지금은 패딩 제외를 쓸 수 없습니다') })}   <!-- 막힘 = aria-disabled + 까닭(아래 안내 줄 그대로 · 태양 §2c) -->
-      </div>
-      ${canFullBleed ? '' : `
-      <div class="prop-row" style="align-items:flex-start">
-        <span class="prop-hint" id="ss-fullbleed-why" style="font-size:10px;line-height:1.4;color:#8a8a8a">${_fbWhy}</span>
-      </div>
-      `}`}
+        ${checkHTML({ id: 'ss-fullbleed-toggle', label: '패딩 제외', checked: isFullBleed, blockedWhy: canFullBleed ? '' : String(_fbWhy || '지금은 패딩 제외를 쓸 수 없습니다') })}   <!-- 막힘 = aria-disabled + 까닭 title(태양 §2c) -->
+      </div>`}   <!-- 옛 까닭 줄(prop-hint) 걷음 — 같은 _fbWhy 가 막힌 체크 title(B10 · 0.9.14 std2) -->
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: 80 } })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
+      ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: 80, corners: readCorners(ss.dataset, 'radius', radius) } })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
       <!-- ★내용 자르기(현빈 2026-09-30 「피그마처럼 프레임마다 켬/끔, 기본은 끔」).
            ⚰️★2026-10-10 — ★이 줄은 「기본이 «안 자름»」이었고 ★★거짓이 되었다:
              ★현빈 1009t3-② 로 ★★기본이 ★★«자름»이 되었다(css/editor-blocks.css 맨 위 .frame-block).
@@ -627,6 +629,7 @@ function _renderAutoPanel(ss) {
           `<option value="${c}">${c}</option>`
         ).join('');
         return `
+        <div class="prop-tpl-form" id="ss-tpl-form" hidden>
           <select class="prop-select" id="ss-tpl-folder" style="width:100%;margin-bottom:6px;">
             ${folderOptions}
             <option value="__new__">새 폴더...</option>
@@ -637,9 +640,10 @@ function _renderAutoPanel(ss) {
           </select>
           <input type="text" id="ss-tpl-name" class="tpl-name-input" placeholder="컴포넌트 이름" style="margin-bottom:6px;">
           <button class="prop-action-btn primary" id="ss-tpl-save-btn" style="margin-top:4px;">컴포넌트로 저장</button>
-        `;
+        </div>`;
       })()}
-`),
+`, { headTools: `
+        <button type="button" class="prop-chain-btn" id="ss-tpl-toggle" title="컴포넌트로 저장 — 펼치기" aria-expanded="false">${_TPL_P}</button>` }),   // B16 — 표준 Template 절 꼴(_panel-frame blockTemplateSection 과 같은 머리 ＋ · 몸 접힘) · 단추·칸 id 그대로
     ]),
   });
 
@@ -973,7 +977,8 @@ function _renderAutoPanel(ss) {
       sides: { read: () => (hasSides(ss.dataset) ? readSides(ss.dataset, _borderW) : null), write: (o) => { writeSides(ss.dataset, o, _borderW); applyBorder(); }, std: () => _borderW } } });
 
   // 코너
-  wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: 80, apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; } },
+  wireAppearanceSection({ radius: { numberId: 'ss-radius-num', max: 80, apply: (v) => { ss.dataset.radius = v; ss.style.borderRadius = v + 'px'; },
+      corners: { read: () => readCorners(ss.dataset, 'radius', ss.dataset.radius), apply: (a) => { writeCorners(ss.dataset, 'radius', a); writeStyleCorners(ss, a, parseInt(ss.dataset.radius) || 0); } } },   // style = 넷 다를 때만 네 값(인라인 없던 프레임에 새로 안 씀)
     op: { numberId: 'ss-opacity', apply: (v) => window.setBlockOpacity?.(ss, v) } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
 
   // 높이
@@ -1132,7 +1137,13 @@ function _renderAutoPanel(ss) {
     w: { numberId: 'ss-padx-num', min: 0, max: 100, apply: applyPadX, read: () => parseInt(ss.dataset.padX) || 0 },
     h: { numberId: 'ss-pady-num', min: 0, max: 200, apply: applyPadY, read: () => parseInt(ss.dataset.padY) || 0 } });
 
-  // 컴포넌트 저장
+  // 컴포넌트 저장 — 머리 ＋/− 가 몸을 펼친다(표준 Template 절 꼴 · wireBlockTemplate 과 같은 동작)
+  const ssTplTog = document.getElementById('ss-tpl-toggle'), ssTplForm = document.getElementById('ss-tpl-form');
+  ssTplTog?.addEventListener('click', () => {
+    const open = ssTplForm.hidden; ssTplForm.hidden = !open;
+    ssTplTog.innerHTML = open ? _TPL_M : _TPL_P; ssTplTog.setAttribute('aria-expanded', String(open)); ssTplTog.title = open ? '컴포넌트 저장 접기' : '컴포넌트로 저장 — 펼치기';
+    if (open) document.getElementById('ss-tpl-name')?.focus();
+  });
   const ssTplFolderSel = document.getElementById('ss-tpl-folder');
   const ssTplFolderNew = document.getElementById('ss-tpl-folder-new');
   ssTplFolderSel?.addEventListener('change', () => {

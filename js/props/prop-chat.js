@@ -4,6 +4,10 @@ import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } fro
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 머리(시트 222) — 몸 = 부품에 칸 없음(옛 그대로 · 탑 보고)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML, wireFillSection, fillKindOfCss, setFillKindName } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
@@ -180,7 +184,7 @@ export function showChatProperties(block) {
       </div>
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'chb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
+      ${appearanceSectionHTML({ prefix: 'chb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'chb' }) }),
       /* ★⒝(2026-10-06 · 지디 GO) — 「폰트 크기」가 여기 «손으로 만든 숫자칸»이었다(min 10 · max 60).
           ⛔그게 ㉡ 복사본이었다: 절의 정본은 _typo-section.js 하나이고 텍스트·모달·그리드가 그걸 쓴다.
@@ -273,7 +277,7 @@ export function showChatProperties(block) {
   _fsEl?.addEventListener('change', () => {
     window.pushHistory?.();
   });
-  wireAppearanceSection({ radius: { numberId: 'chb-radius', min: B.radius.min, max: B.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit: () => window.pushHistory?.() },   // 표준 Appearance A2(경계 = B.radius 그대로 · 옛 change = 이력만)
+  wireAppearanceSection({ radius: { numberId: 'chb-radius', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) rerender(); } }, min: B.radius.min, max: B.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit: () => window.pushHistory?.() },   // 표준 Appearance A2(경계 = B.radius 그대로 · 옛 change = 이력만)
     op: { numberId: 'chb-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약(갈래 E) 없으면 그리기 0
   lay('chb-gap', 'gap', (n) => { block.dataset.gap = String(n); rerender(); });   // 메시지 간격 = 표준 Gap 슬롯
 

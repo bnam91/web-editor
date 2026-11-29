@@ -3,6 +3,10 @@
      prop-block-label 풀 구조, setRpIdBadge, pushHistory()+scheduleAutoSave().
    글자 편집은 캔버스에서 더블클릭(block-drag) — 여기선 구조/스타일만 만진다. */
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { propPanel } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor,
          wireHexText, parseHex6, formatHex6 } from './color-picker.js';
@@ -249,7 +253,7 @@ export function showModalProperties(block) {
 `),
       sec('padding', layoutPadSlotHTML({ xId: 'mdl-padx-number', yId: 'mdl-pady-number', x: padX, y: padY, max: 80 })),   // 표준 Layout L3 패딩 슬롯(슬라이더 걷음 · id·dataset.padX/padY·범위 무변)
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'mdl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'mdl-radius-number', value: radius, min: L.radius.min, max: L.radius.max } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
+      ${appearanceSectionHTML({ prefix: 'mdl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'mdl-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: L.radius.min, max: L.radius.max } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'mdl' }) }),
       sec('typography', _typo.body),
       sec('fill', `
@@ -399,7 +403,7 @@ export function showModalProperties(block) {
   });
 
   // ── 슬라이더 + 숫자 «쌍» ──
-  wireAppearanceSection({ radius: { numberId: 'mdl-radius-number', min: L.radius.min, max: L.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit },
+  wireAppearanceSection({ radius: { numberId: 'mdl-radius-number', min: L.radius.min, max: L.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit, corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) rerender(); } } },
     op: { numberId: 'mdl-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // 표준 Appearance A2 — 옛 wireNum('radius') 자리(슬라이더 걷음)
   /* 표준 Layout L3 — 옛 wireNum('padx'·'pady'·'gap') 자리(슬라이더 걷음) · 같은 쓰기(dataset → rerender · change = commit 한 번) */
   const _mdlKey = (key) => (v) => { block.dataset[key] = String(v); rerender(); };
@@ -934,29 +938,12 @@ export function showModalIconProperties(block) {
     return false;
   }
   _dressIconSlot(block, slot);
-  window.showIconifyProperties(slot);   // ★아이콘블럭의 패널 «그 자체»
-
-  /* ⛔아이콘블럭의 「정렬」만 걷어낸다 — 그 핸들러는 block.closest('.row') 의
-       justifyContent 를 만지는데, 슬롯의 .row 는 «모달 자신의 row» 다.
-       누르면 아이콘이 아니라 모달이 움직인다. 모달 안에서의 아이콘 위치는 모달의
-       정렬(align/vAlign)이 이미 갖고 있으므로 «없는 게» 맞다.
-     ★로직을 베껴 고치는 게 아니라 «안 맞는 칸을 뺀다» — 두 벌이 안 생긴다. */
-  const _icnRow = propPanel.querySelector('#icn-align-group')?.closest('.prop-row');
-  const _icnSec = _icnRow?.closest('.prop-section[data-sec]');
-  _icnRow?.remove();
-  /* 틀로 옮긴 아이콘 패널(U4)이면 그 줄이 Layout 절의 전부일 수 있다 — 빈 절 머리만 남기지 않게 절째로 걷는다(U4 평가 지적). */
-  const _icnGrp = _icnSec?.parentElement?.classList.contains('prop-sec-group') ? _icnSec.parentElement : null;   // ★Q1 — Layout 묶음 몸이면 묶음도 본다
-  if (_icnSec && !_icnSec.querySelector(':scope > .prop-sec-body > *')) _icnSec.remove();
-  if (_icnGrp && !_icnGrp.querySelector(':scope > .prop-section[data-sec]')) _icnGrp.remove();
-
-  // 돌아가는 문 — 없으면 모달 속성으로 못 돌아온다(아이콘 패널은 모달을 모른다).
-  /* 이름표 상자 맨 위에 단추만 — 옛: data-sec 없는 손짠 .prop-section 을 패널 맨 앞에 꽂아 «키 없는 절»이 생겼다(0.9.13 NEW-현빈QA-MATRIX-EMPTY-SECTION) */
-  const back = document.createElement('button');
-  back.className = 'prop-btn-full';
-  back.id = 'mdl-icn-back';
-  back.textContent = '← 모달 속성으로';
-  const _head = propPanel.querySelector(':scope > .prop-section .prop-block-label')?.closest('.prop-section') || propPanel;
-  _head.insertBefore(back, _head.firstChild);
+  /* ★아이콘블럭의 패널 «그 자체» — 틀(renderPanel)이 한 번에 그린다(RP-STD2-MATRIX-B15 · 옛: 그린 뒤 정렬 줄 깎기 + 단추 insertBefore).
+     noAlign = 아이콘블럭 「정렬」 안 그림: 그 핸들러는 block.closest('.row') 의 justifyContent 를 만지는데 슬롯의 .row 는 «모달 자신의 row» —
+       누르면 모달이 움직인다 · 모달 안 아이콘 위치는 모달 정렬(align/vAlign)이 갖는다.
+     headTop = 돌아가는 문(이름표 상자 맨 앞 · 0.9.13 NEW-현빈QA-MATRIX-EMPTY-SECTION — 키 없는 절 0) · 없으면 모달 속성으로 못 돌아온다. */
+  window.showIconifyProperties(slot, { noAlign: true, headTop: '<button class="prop-btn-full" id="mdl-icn-back">← 모달 속성으로</button>' });
+  const back = document.getElementById('mdl-icn-back');
 
   /* ⭐아이콘블럭 패널의 「교체」 두 버튼을 «모달의 문»으로 돌려놓는다.
      ⛔그대로 두면 사고다 — 그 두 버튼은 콜백 없이 openIconifyModal 을 부르고

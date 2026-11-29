@@ -573,7 +573,8 @@ ${_bar.fill || ''}
       </div>` : ''}${chartType === 'bar-v' ? gridColorRowHTML(block) : ''}${_shape.fill || ''}`),
       /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 꺾은선: 굵기만(색 = 계열마다 · Content) · ＋/− · 위치 · ⫶ 없음 · 옛 id grb-stroke-number · 1~12 그대로 */
       sec('appearance', appearanceSectionHTML({ prefix: 'grb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'grb' }) }),   // A4 Opacity 만(모서리 없음)
-      sec('stroke', chartType === 'line' ? strokeSectionHTML({ prefix: 'grb-stroke', noColor: true, noAlign: true, width: strokeWidth, minWidth: 1, maxWidth: 12, widthId: 'grb-stroke-number' }) : ''),
+      sec('stroke', chartType === 'line' ? strokeSectionHTML({ prefix: 'grb-stroke', noColor: true, noAlign: true, width: strokeWidth, minWidth: 1, maxWidth: 12, widthId: 'grb-stroke-number' })
+        : (_rd ? (window.graphRadialStrokeHTML?.(block) || '') : '')),   // ★0.9.14 168 방사형 연결선 = 표준 Stroke(몸·배선 = js/graph-radial.js · 새 키 radialLine* 비면 CSS 겉)
       sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: '그림자', body: pieShadowSectionHTML(block.dataset) }) : '', { headTools: _isPie ? '' : fxAddOffHTML('grb', '이 그래프 유형에 붙일 효과가 없다 — 그림자는 원(파이) 그래프만') }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       sec('special', chartType === 'line' ? `
       ${_numSlot({ id: 'grb-point-number', label: '점 크기', min: 0, max: 16, value: pointRadius })}

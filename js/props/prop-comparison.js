@@ -4,6 +4,10 @@ import { blockHeaderHTML } from './_helpers.js';
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3·L4 · C1)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { buildTypographySectionHtml } from './_typo-section.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position(std128 W5 · 회전 없음 = rotCan false · 그리드 선례)   // B2 — 칸 판 글 서식 = 표준 부품 끼움(손 0 · 탑 표준 절)
@@ -211,7 +215,7 @@ export function showComparisonProperties(block) {
       sec('layout', `${layoutSlotNumberHTML({ id: 'cmp-ovl-num', label: '겹침', min: 0, max: 80, value: _num(d.overlap, 32) })}${layoutSlotNumberHTML({ id: 'cmp-rowh-num', label: '행 높이', min: 24, max: 140, value: parseInt(d.rowH) || 64 })}${layoutGapSlotHTML({ id: 'cmp-rowgap-num', value: _num(d.rowGap, 8), min: 0, max: 40 })}`),
       sec('padding', layoutPadSlotHTML({ xId: 'cmp-padx-num', yId: 'cmp-pady-num', x: parseInt(d.padX) || 0, y: parseInt(d.padY) || 0, xMax: 160, yMax: 80 })),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'cmp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cmp-rad-num', value: _num(d.radius, 20), max: 40 } })}${redactSection}`, { headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
+      ${appearanceSectionHTML({ prefix: 'cmp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cmp-rad-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: _num(d.radius, 20), max: 40 } })}${redactSection}`, { headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
       /* std128 W5 — 표준 Typography 크기칸 둘(그래프 _typoSize 선례 · 부위 이름 = 칸 위 field-label · 옛 슬라이더 쌍 걷음 · 숫자 칸 id = <p>-size-number 부품 계약 · 키 titleFont/rowFont 그대로) */
       cellTypo ? sec('typography', cellTypo) : sec('typography', `${_typoSize('cmp-tfont', '제목', parseInt(d.titleFont) || 26, 12, 56)}${_typoSize('cmp-rfont', '내용', parseInt(d.rowFont) || 18, 10, 40)}`),
       sec('fill', cellFill || colParts.map(x => x.fill).join('')),
@@ -284,7 +288,7 @@ export function showComparisonProperties(block) {
   /* 표준 Layout 배선(부품) — input = 범위 안이면 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 옛 값 되돌림 · 라벨 끌기 */
   const lay = (id, dk, min, max) => wireLayoutSection({ commit, w: { numberId: id, min, max, apply: (v) => { block.dataset[dk] = v; rerender(); } } });
   lay('cmp-ovl-num', 'overlap', 0, 80);
-  wireAppearanceSection({ radius: { numberId: 'cmp-rad-num', max: 40, apply: (v) => { block.dataset.radius = v; rerender(); }, commit },   // 표준 Appearance A2 — 옛 pair('cmp-rad') 자리
+  wireAppearanceSection({ radius: { numberId: 'cmp-rad-num', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) rerender(); } }, max: 40, apply: (v) => { block.dataset.radius = v; rerender(); }, commit },   // 표준 Appearance A2 — 옛 pair('cmp-rad') 자리
     op: { numberId: 'cmp-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // A4 — 계약(갈래 E) 없으면 그리기 0
   lay('cmp-padx-num', 'padX', 0, 160);
   lay('cmp-pady-num', 'padY', 0, 80);

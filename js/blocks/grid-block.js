@@ -45,6 +45,9 @@ import { bindBlock } from '../drag-drop.js';
  *   ⇒ ★허용 태그·style 명부는 ★그 모듈의 ★정의 자리 ★하나뿐이고, ★다음에 꼴이 하나 늘면
  *     ★거기만 고치면 ★세 소비자가 ★같이 따라온다. */
 import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 /* ★[M41] 새 칸의 기본 내용 — «한 줄». 열 추가(prop-grid.js)·행 추가도 이 값을 쓴다. */
 export const GRID_CELL_DEFAULT_TEXT = '내용을 입력하세요.';
@@ -581,6 +584,7 @@ function _gridBlockBg(block) {
     padY: pick(ds.blockBgPadY, GRID_BLOCK_BG_PAD_Y_MAX, D.padY),
     padX: pick(ds.blockBgPadX, GRID_BLOCK_BG_PAD_X_MAX, D.padX),
     radius: pick(ds.blockBgRadius, GRID_BLOCK_BG_RADIUS_MAX, D.radius),
+    corners: readCorners(ds, 'blockBgRadius')?.map((v) => pick(v, GRID_BLOCK_BG_RADIUS_MAX, 0)) || undefined,   // 모서리 따로(7-3) — 켰을 때만 · 끔이면 키 없음(undefined) — null 이면 updateGridBlock applied.blockBg 계약(여덟 하위 키)에 corners:null 이 새어 B10 빨강
   };
 }
 
@@ -605,7 +609,7 @@ function _gridBlockBgHtml(block) {
   /* ★GRID-BG-RADIUS-SHADOW-01 — 모서리·그림자는 «그리드 전체 바깥 상자»(이 층) 하나에만 — 칸마다가 아니다.
      그림자 = 에셋 Effects 「그림자」와 같은 키 여섯(fxShadow*)·같은 식(effects-shadow.js fxShadowBoxOf) — 상자라 box-shadow
      (drop-shadow 와 같은 그림 · PNG html2canvas 폴백도 box-shadow 는 그린다). 둘 다 꺼져 있으면 한 글자도 안 붙는다(옛 바이트). */
-  if (bg.radius > 0) st += `border-radius:${bg.radius}px;`;
+  if (bg.corners) st += `border-radius:${cornersCss(bg.corners)};`; else if (bg.radius > 0) st += `border-radius:${bg.radius}px;`;
   const _sh = (typeof window !== 'undefined' && typeof window.fxShadowBoxOf === 'function') ? window.fxShadowBoxOf(block.dataset) : '';
   if (_sh) st += `box-shadow:${_sh};`;
   /* ★G17 겹침 — 안 A: 외곽선은 «배경 바깥 가장자리»에(띠가 곧 블럭의 보이는 크기). 같은 사각형 · 배경 «뒤» 형제라 그 위에 칠해진다.
@@ -615,7 +619,7 @@ function _gridBlockBgHtml(block) {
   if (GRID_OUTLINE_SIDES.some(sd => o.on[sd])) {
     const line = `${o.width}px ${o.style} ${o.color}`;
     const sides = GRID_OUTLINE_SIDES.map(sd => `border-${sd}:${o.on[sd] ? line : '0'};`).join('');
-    edge = `<div class="grd-edge" aria-hidden="true" style="position:absolute;top:${-t}px;right:${-r}px;bottom:${-b}px;left:${-l}px;z-index:-1;pointer-events:none;box-sizing:border-box;${sides}${bg.radius > 0 ? `border-radius:${bg.radius}px;` : ''}"></div>`;
+    edge = `<div class="grd-edge" aria-hidden="true" style="position:absolute;top:${-t}px;right:${-r}px;bottom:${-b}px;left:${-l}px;z-index:-1;pointer-events:none;box-sizing:border-box;${sides}${bg.corners ? `border-radius:${cornersCss(bg.corners)};` : bg.radius > 0 ? `border-radius:${bg.radius}px;` : ''}"></div>`;
   }
   return `<div class="grd-bg" aria-hidden="true" style="${st}"></div>${edge}`;
 }

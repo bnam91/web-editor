@@ -54,6 +54,9 @@ function rgbToHex(rgb) {
   return '#' + m.slice(0, 3).map(n => parseInt(n).toString(16).padStart(2, '0')).join('');
 }
 
+/* 모자이크 설명 — 캡처 뒤 라벨 되돌릴 때 쓰는 문장 · 단추 마크업의 title 글자(std2-hint-b10 S1 이 소스 글자로 잼)와 같아야 함 */
+const MOSAIC_TIP = '밑 콘텐츠를 찍어 픽셀 모자이크로 가립니다. 옮기거나 크기를 바꾸면 다시 찍습니다 — 안 맞으면 위 버튼. 채우기 색은 무시됩니다.';
+
 const SHAPE_ICONS = {
   star:      `<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><polygon points="8,2 9.8,6.2 14.5,6.2 10.8,8.9 12.2,13.5 8,10.8 3.8,13.5 5.2,8.9 1.5,6.2 6.2,6.2" fill="#888"/></svg>`,
   rectangle: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="8" rx="1" stroke="#888" stroke-width="1.4" fill="none"/></svg>`,
@@ -185,13 +188,11 @@ export function showShapeProperties(block) {
         <div class="prop-hint" id="shape-redact-legacy-note" style="margin-top:6px;">저장값은 <b>모자이크</b> · 지금은 블러로 보입니다.</div>
         <button type="button" class="prop-btn" id="shape-redact-to-blur" style="margin-top:6px;width:100%;">블러로 바꾸기 (저장값도 블러로)</button>
         ` : ''}
-        ${layoutSlotNumberHTML({ id: 'shape-redact-blur-num', label: '강도', value: redactBlur, min: 2, max: 20 })}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 걷음 · id·키·범위 무변) -->
+        ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-redact-blur-num', label: '강도', value: redactBlur, min: 2, max: 20 }); return redactMode === 'mosaic' || legacyMosaic ? row : row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="도형을 얼굴·주민번호 등 위에 올리면 밑에 깔린 콘텐츠가 실시간으로 흐려집니다. 채우기 색상은 무시됩니다."`); })()}   <!-- 블러 설명 = 강도 줄 title(옛 prop-hint · B10 · 0.9.14 std2) --><!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 걷음 · id·키·범위 무변) -->
         <!-- 힌트 ≤2: 레거시 모자이크 고지가 뜨면 블러 설명 줄은 뺀다(고지가 같은 말을 한다) -->
         ${redactMode === 'mosaic' ? `
-        <button type="button" class="prop-btn" id="shape-redact-mosaic-refresh" style="margin-top:8px;width:100%;">${window.isMosaicPending?.(block) ? '캡처 중…' : '지금 스냅샷 새로고침'}</button>
-        <div class="prop-hint" style="margin-top:4px;">밑 콘텐츠를 찍어 픽셀 모자이크로 가립니다. 옮기거나 크기를 바꾸면 다시 찍습니다 — 안 맞으면 위 버튼. 채우기 색은 무시됩니다.</div>
+        <button type="button" class="prop-btn" id="shape-redact-mosaic-refresh" title="밑 콘텐츠를 찍어 픽셀 모자이크로 가립니다. 옮기거나 크기를 바꾸면 다시 찍습니다 — 안 맞으면 위 버튼. 채우기 색은 무시됩니다." style="margin-top:8px;width:100%;">${window.isMosaicPending?.(block) ? '캡처 중…' : '지금 스냅샷 새로고침'}</button>
         ` : `
-        ${legacyMosaic ? '' : `<div class="prop-hint" style="margin-top:4px;">도형을 얼굴·주민번호 등 위에 올리면 밑에 깔린 콘텐츠가 실시간으로 흐려집니다. 채우기 색상은 무시됩니다.</div>`}
         `}
       </div>` });   // 표준 Effects 줄(0.9.14 224) — 머리 = 옛 켬/끔 체크(id·라벨 무변)
   const _fx = window.fxSectionParts?.(block, 'shape');
@@ -238,8 +239,7 @@ export function showShapeProperties(block) {
       sec('layout', `
       ${isEllipse ? `<!-- 1013t2A1 원 «갯수»·«간격» — 별의 「갯수」·「간격」과 같은 slider+number 쌍·같은 범위(1~10).
            갯수를 늘리면 블록이 옆으로 넓어진다(원 크기 유지). 간격 줄은 갯수>1 일 때만. -->
-      ${layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: '갯수', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX })}
-      ${isRedact ? `<div class="prop-hint" id="shape-ellipse-count-hint" style="margin-top:4px;">가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다.</div>` : ''}
+      ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: '갯수', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->
       ${ellCount > 1 ? layoutGapSlotHTML({ id: 'shape-ellipse-gap-num', value: ellGap, min: ELLIPSE_GAP_MIN, max: ELLIPSE_GAP_MAX }) : ''}` : ''}
       ${shapeType === 'star' ? `
       <!-- ★별 «갯수»(현빈 2026-10-06 「우측패널에 갯수추가하기하면 별 갯수가 여러개 추가되게」).
@@ -282,15 +282,14 @@ export function showShapeProperties(block) {
       ${starSel !== null ? `<!-- ★★«이 별» 색 (현빈 2026-10-10 1010t1b2 「★개별 별모양 블럭을 선택하고 ★색 지정」)
            ★★이 줄이 ★★«입구»다 — ★이 줄이 ★생기기 전까지 ★data-star-colors 를 ★쓰는 ★자가 ★0건이었다.
            ★더블클릭으로 ★모드에 들어와 ★별을 고르면 ★나타난다. ★Esc·밖 클릭이면 ★사라진다. -->
-      <div class="prop-row" id="shape-star-one-row" style="gap:6px;font-size:11px;white-space:nowrap">
+      <div class="prop-row" id="shape-star-one-row" title="${starSel + 1}번 별만 색이 바뀝니다 — 지우면 블록 색을 따릅니다. (Esc 로 끝내기)" style="gap:6px;font-size:11px;white-space:nowrap">
         <span class="prop-label" id="shape-star-one-label">${starSel + 1}번 별</span>
         ${colorFieldHTML({ idPrefix: 'shape-star-one', hex: starSelColors[starSel] || (block.dataset.shapeColor || '#cccccc') })}
       </div>
       <div class="prop-row" style="gap:6px;">
         <button type="button" class="prop-btn" id="shape-star-one-reset">이 별 색 지우기</button>
         <button type="button" class="prop-btn" id="shape-star-one-done">개별 선택 끝내기</button>
-      </div>
-      <div class="prop-hint" id="shape-star-one-hint" style="margin-top:4px;">${starSel + 1}번 별만 색이 바뀝니다 — 지우면 블록 색을 따릅니다. (Esc 로 끝내기)</div>` : ''}
+      </div>` : ''}
       ` : ''}`, { headTools: isRedact ? '' : fillHeadToolsHTML({ prefix: 'shape-fill', on: fillOn }) }),   // 표준 Fill(F1) — 칠 없음 = shapeColor 'transparent'(지디 261124 (ㄱ)) · 그땐 머리 ＋만
       /* ★표준 Stroke 절 부품(현빈 261123 GO · 8910 strokestd2 · js/props/_stroke-section.js) — 첫 소비자. 위치 = «칸만 + 막힘»(§4c ②③):
          사각형·원은 안쪽 그림(block-factory.js refreshShapeInnerSVG 가 굵기 절반 inset)이라 «안쪽» · 선·화살표·다각형·별은 가운데 — 지금 그려지는 쪽을 보여 준다. */
@@ -424,7 +423,7 @@ export function showShapeProperties(block) {
         && !window.isMosaicCaptured?.(block);
       btn.textContent = pending ? '캡처 중…' : (failed ? '캡처 실패 — 다시 시도' : '지금 스냅샷 새로고침');
       if (failed) btn.title = '밑 화면을 찍지 못해 회색으로 가려 둔 상태입니다(원본은 안 보임). 눌러서 다시 찍으세요.';
-      else btn.removeAttribute('title');
+      else btn.title = MOSAIC_TIP;   // 설명 = 이 단추 title(std2-hint B10) — 옛 removeAttribute 가 캡처마다 설명을 지우던 것
     };
     setLabel(undefined);
     if (p && typeof p.then === 'function') p.then(setLabel, () => setLabel(false));

@@ -465,7 +465,7 @@ test('BZ-08 배치 — 스택이면 DOM 순서대로 세로로 쌓고 ∓엇갈�
   const gap0 = await page.evaluate(async (fid) => (await import('/js/blocks/buzz-frame.js')).getBuzz(document.getElementById(fid), 'gap'), fid);
   const gaps = st.rows.slice(1).map((r, i) => r.ot - (st.rows[i].ot + st.rows[i].oh));
   expect(gaps.every((g) => g >= 0) && Math.max(...gaps) < gap0, `전제: 간격이 설정(${gap0})보다 줄었지만 겹치지는 않았다 ${gaps}`).toBe(true);
-  await expect(page.locator('#bzf-squeeze'), '안 겹쳤으면 「겹쳐 놓았습니다」 안내는 꺼져 있다').toBeHidden();
+  await expect(page.locator('#bzf-n-row'), '안 겹쳤으면 「겹쳐 놓았습니다」 안내는 꺼져 있다').toHaveAttribute('title', ''); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   await page.locator('#bzf-layout [data-val="scatter"]').click();
   await expect.poll(() => page.evaluate((fid) => document.getElementById(fid).dataset.buzzLayout, fid)).toBe('scatter');
   await expect(page.locator('#bzf-spread-slider')).toHaveCount(1);
@@ -488,15 +488,15 @@ test('BZ-09 ★⑵ 스택이 넘치면 간격을 고르게 줄여(겹쳐) 프레
   const last = a.rows[a.rows.length - 1];
   expect(last.ot + last.oh <= a.ch, `마지막 밑변 ${last.ot + last.oh} ≤ ${a.ch}`).toBe(true);
   expect(outsideOf(a)).toEqual([]);
-  await expect(page.locator('#bzf-squeeze'), '겹쳐 놓았다는 안내가 보인다').toBeVisible();
+  await expect(page.locator('#bzf-n-row'), '겹쳐 놓았다는 안내가 보인다').toHaveAttribute('title', /겹쳐 놓았습니다/); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   await pickFrame(page, fid);
-  await expect(page.locator('#bzf-squeeze'), '패널을 다시 열어도 안내가 보인다').toBeVisible();
+  await expect(page.locator('#bzf-n-row'), '패널을 다시 열어도 안내가 보인다').toHaveAttribute('title', /겹쳐 놓았습니다/); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   await setFrameHeight(page, fid, 1200);
   await page.locator('#bzf-redraw').click();
   const b = await stateOf(page, fid);
   const gap = await page.evaluate(async (fid) => (await import('/js/blocks/buzz-frame.js')).getBuzz(document.getElementById(fid), 'gap'), fid);
   expect(gapsOf(b).every((g) => Math.abs(g - gap) <= 1), `넉넉하면 설정 간격 ${gap} 그대로 ${gapsOf(b)}`).toBe(true);
-  await expect(page.locator('#bzf-squeeze'), '안내가 꺼진다').toBeHidden();
+  await expect(page.locator('#bzf-n-row'), '안내가 꺼진다').toHaveAttribute('title', ''); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   expect(errs).toEqual([]);
 });
 
@@ -931,7 +931,7 @@ test('BZ-20 ★⑵ 패널 높이 칸으로 줄인 «직후» 말풍선이 프레
   await page.locator('#bzf-redraw').click();
   const spread = await stateOf(page, fid);
   expect(Math.max(...spread.rows.map((r) => r.ot + r.oh)) > 300, '전제: 1000 에서는 300 아래까지 펼쳐져 있다').toBe(true);
-  await expect(page.locator('#bzf-squeeze'), '전제: 1000 에서는 안내가 꺼져 있다').toBeHidden();
+  await expect(page.locator('#bzf-n-row'), '전제: 1000 에서는 안내가 꺼져 있다').toHaveAttribute('title', ''); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   const r = await expectOneUndoStep(page, async () => {
     await setFrameHeight(page, fid, 300);
     const now = await stateOf(page, fid);
@@ -939,7 +939,7 @@ test('BZ-20 ★⑵ 패널 높이 칸으로 줄인 «직후» 말풍선이 프레
     expect(outsideOf(now), '줄인 직후 — 프레임 밖 말풍선 0(↻ 없이)').toEqual([]);
     expect(Math.max(...now.rows.map((x) => x.ot + x.oh)) <= now.ch, '줄인 직후 — 맨 아래 밑변이 프레임 안').toBe(true);
     expect(now.attrs['data-buzz-seed'], '같은 무늬번호로 다시 놓았다').toBe(spread.attrs['data-buzz-seed']);
-    await expect(page.locator('#bzf-squeeze'), '줄인 직후 — 겹쳐 놓았다는 안내가 켜진다').toBeVisible();
+    await expect(page.locator('#bzf-n-row'), '줄인 직후 — 겹쳐 놓았다는 안내가 켜진다').toHaveAttribute('title', /겹쳐 놓았습니다/); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   }, '버즈 프레임 높이 1000 → 300');
   expect(r.undoDPos, '높이 변경 + 다시 놓기 = ⌘Z 한 칸').toBe(-1);
   const back = await stateOf(page, fid);

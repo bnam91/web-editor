@@ -25,6 +25,9 @@ import { parseGradientStrict } from '../props/gradient-model.js';   // 지디 �
 import { insertAfterSelected, genId, showNoSelectionHint } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
 import { fontChain } from '../props/prop-text-utils.js';
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 const MODAL_VARIANTS = ['plain', 'titled', 'icon', 'icon-stack', 'grid-2', 'dashed'];
 
@@ -759,6 +762,7 @@ function renderModalBlock(block) {
      dataset.radius=75 → 화면 75px / 슬라이더 "60" / 숫자 "75".
      ⇒ 그리는 자리에서도 «같은 표»로 자른다. 패널·핸들도 같은 clampModal 을 쓴다. */
   const radius = clampModal(_num(block, 'radius', MODAL_DEFAULTS.radius), MODAL_LIMITS.radius);
+  const _mdlCorners = readCorners(block.dataset, 'radius', radius)?.map((v) => clampModal(v, MODAL_LIMITS.radius)) || null;
   const padX = _num(block, 'padX', MODAL_DEFAULTS.padX);
   const padY = _num(block, 'padY', MODAL_DEFAULTS.padY);
   const borderW = _num(block, 'borderW', _effDefault(v, 'borderW'));
@@ -799,7 +803,7 @@ function renderModalBlock(block) {
     + `background:${bg};color:${textColor};font-size:${fontSize}px;text-align:${align};`
     + _bgImageStyles(block, { layer: _bgLayerOn })   /* ★★background 단축 «바로 뒤» — 안 그러면 단축이 이미지를 되돌린다 */
     + _typoStyles(block)
-    + (radius > 0 ? `border-radius:${radius}px;` : '')
+    + (_mdlCorners ? `border-radius:${cornersCss(_mdlCorners)};` : radius > 0 ? `border-radius:${radius}px;` : '')   // 모서리 따로(7-3) — 켰을 때만 네 값
     + `padding:${rootPad};`
     + (borderW > 0 ? `border:${borderW}px ${borderStyle} ${borderColor};` : '')
     + (borderW > 0 ? _modalSideWidths(block, borderW) : '')   // 단계 4-2 면별 굵기(키 있을 때만 · 없으면 옛 바이트)

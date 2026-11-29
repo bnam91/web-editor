@@ -81,21 +81,21 @@ function couponPath(p){
 
 /* ★정본 생성기 ② — 설정에서 «조각들»을 뽑는다. 분할은 ★조각마다 모서리를 달리 준 것. */
 function makePieces(S,CWv,CHv){
-  var w=S.cw, h=S.ch, x=Math.round((CWv-w)/2), y=Math.round((CHv-h)/2), r=S.radius, P=[];
+  var w=S.cw, h=S.ch, x=Math.round((CWv-w)/2), y=Math.round((CHv-h)/2), r=S.radius, R=S.corners||[r,r,r,r], P=[];  /* 7-3 모서리 따로: 바깥만 네 값 · 맞닿는 안쪽 = r · S.corners 없으면 옛 그대로 */
   if(S.split==='lr'){
     var sw=Math.round(w*S.stubPct/100);
-    P.push({k:'stub', x:x,    y:y, w:sw,    h:h, rs:[r,0,0,r], fill:'stub'});
-    P.push({k:'body', x:x+sw, y:y, w:w-sw,  h:h, rs:[0,r,r,0], fill:'body'});
+    P.push({k:'stub', x:x,    y:y, w:sw,    h:h, rs:[R[0],0,0,R[3]], fill:'stub'});
+    P.push({k:'body', x:x+sw, y:y, w:w-sw,  h:h, rs:[0,R[1],R[2],0], fill:'body'});
   } else if(S.split==='tb'){
     var hh=Math.round(h*S.stubPct/100);
-    P.push({k:'stub', x:x, y:y,    w:w, h:hh,   rs:[r,r,0,0], fill:'stub'});
-    P.push({k:'body', x:x, y:y+hh, w:w, h:h-hh, rs:[0,0,r,r], fill:'body'});
+    P.push({k:'stub', x:x, y:y,    w:w, h:hh,   rs:[R[0],R[1],0,0], fill:'stub'});
+    P.push({k:'body', x:x, y:y+hh, w:w, h:h-hh, rs:[0,0,R[2],R[3]], fill:'body'});
   } else if(S.split==='two'){
     var g=S.gap, ha=Math.round((h-g)*S.stubPct/100), hb=h-g-ha;
-    P.push({k:'body',  x:x, y:y,         w:w, h:ha, rs:[r,r,r,r], fill:'body'});
-    P.push({k:'strip', x:x, y:y+ha+g,    w:w, h:hb, rs:[r,r,r,r], fill:'stub'});
+    P.push({k:'body',  x:x, y:y,         w:w, h:ha, rs:[R[0],R[1],r,r], fill:'body'});
+    P.push({k:'strip', x:x, y:y+ha+g,    w:w, h:hb, rs:[r,r,R[2],R[3]], fill:'stub'});
   } else {
-    P.push({k:'body', x:x, y:y, w:w, h:h, rs:[r,r,r,r], fill:'body'});
+    P.push({k:'body', x:x, y:y, w:w, h:h, rs:[R[0],R[1],R[2],R[3]], fill:'body'});
   }
   for(var i=0;i<P.length;i++) P[i].nts=[];
   return {P:P, box:{x:x,y:y,w:w,h:h}};

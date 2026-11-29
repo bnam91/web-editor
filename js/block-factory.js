@@ -3259,7 +3259,10 @@ function convertAssetToRect(ab) {
   for (const k of ['flipH', 'flipV']) if (ab.dataset[k] === '1') block.dataset[k] = '1';
   if (ab.style.position !== 'absolute') { ss.style.margin = ab.style.margin || '0 auto'; ss.style.alignSelf = ab.style.alignSelf || 'center'; }
   for (const k of ['overlayBlock', 'x', 'y']) if (ab.dataset[k] !== undefined) ss.dataset[k] = ab.dataset[k];
-  const r = parseInt(ab.style.borderRadius) || 0; if (r) { ss.dataset.radius = String(r); ss.style.borderRadius = r + 'px'; ss.style.overflow = 'hidden'; }
+  const _c4 = window.cornerRadii?.readStyleCorners(ab) ?? null;   // 에셋 → 프레임: 네 값이면 넷 다 옮김(7-3 · 리뷰 ❻ · 왼위만 옮기지 않음)
+  const r = _c4 ? Math.max(..._c4) : parseInt(ab.style.borderRadius) || 0;
+  if (r) { ss.dataset.radius = String(r); ss.style.borderRadius = r + 'px'; ss.style.overflow = 'hidden'; }
+  if (_c4) { window.cornerRadii.writeCorners(ss.dataset, 'radius', _c4); ss.style.borderRadius = window.cornerRadii.cornersCss(_c4); }
   const sw = parseInt(ab.dataset.strokeWidth || '0'); if (sw > 0) { block.dataset.shapeStrokeWidth = String(sw); block.dataset.shapeStrokeColor = ab.dataset.strokeColor || '#000000'; }
   if (ab.dataset.bgColor) block.dataset.shapeColor = ab.dataset.bgColor;
   block.style.position = 'absolute'; block.style.left = '0'; block.style.top = '0';
@@ -5314,10 +5317,12 @@ function updateLabelGroupBlock(blockId, partial = {}) {
       if (isCircle) {
         item.style.borderRadius = '50%';
         item.dataset.radius     = '50%';
+        window.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 원형 = 모서리 따로 끔(7-3 · 리뷰 N2)
       } else {
         const r = parseInt(item.dataset.radius);
         const rPx = Number.isFinite(r) ? r : 40;
         item.style.borderRadius = rPx + 'px';
+        window.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 한 값 쓰는 바깥 길 = 모서리 따로 끔(7-3 · 리뷰 ❻)
         item.dataset.radius     = String(rPx);
       }
     });
@@ -5397,6 +5402,7 @@ function updateLabelGroupBlock(blockId, partial = {}) {
       const r = Math.round(n);
       block.querySelectorAll('.label-item').forEach(item => {
         item.style.borderRadius = r + 'px';
+        window.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 한 값 쓰는 바깥 길 = 모서리 따로 끔(7-3 · 리뷰 ❻)
         item.dataset.radius     = String(r);
       });
       applied.itemRadius = r;
@@ -7117,6 +7123,7 @@ function updateFrameBlock(blockId, partial = {}) {
     if (_setNum('radius', partial.radius, 0, 400)) {
       const r = Number(partial.radius);
       block.style.borderRadius = r + 'px';
+      window.cornerRadii?.writeCorners(block.dataset, 'radius', null);   // 한 값 쓰는 바깥 길 = 모서리 따로 끔(7-3 · 리뷰 ❻)
       applied.radius = r;
     } else return { ok: false, code: 'INVALID', message: 'radius out of range [0, 400]' };
   }
