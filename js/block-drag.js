@@ -3449,6 +3449,7 @@ function _moveFrameIntoFlow(el, frame, ev) {
   delete el.dataset.offsetX; delete el.dataset.offsetY;
   frame.insertBefore(el, getDragAfterElement(frame, ev.clientY) || null);
   window.rebirthFlowUnit?.(el);
+  window.__gdTextTone?.syncFrameTextTone?.(el.isConnected ? el : document.getElementById(el.id));   // 0.9.14 278 ① — rebirth 가 el 을 사본으로 갈아 끼운다 → 산 쪽에 맞춤(떼인 el 에 하면 0)
   window.buildLayerPanel?.();
 }
 
@@ -3819,6 +3820,7 @@ function bindFrameDropZone(ss) {
             ss.dataset.offsetX = String(c.left);
             ss.dataset.offsetY = String(c.top);
           }
+          if (_into) window.__gdTextTone?.syncFrameTextTone?.(ss);   // 0.9.14 278 ① — 프레임 안팎을 넘나든 글 = 문 ⓑ(위 두 꺼냄 갈래와 같이 · 드래그아웃 :1178 과 같은 꼴) · pushHistory «앞»
           growGroupToFitChildren(ss);   // t13B-03 R1 — 그룹 안 자식 프레임을 놓은 뒤 상자를 맞춘다 · ⛔pushHistory «앞»
           window.pushHistory?.(); window.triggerAutoSave?.();
           /* 놓은 점이 ss 밖(부모가 잘라 낸 자리 등)이면 합성 click 이 공통 조상에서 나 그 조상이 선택된다(S3 D-A: 90도 돈 부모 안 G → 맨 위 R).
