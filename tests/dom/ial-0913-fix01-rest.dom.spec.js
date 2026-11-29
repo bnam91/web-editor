@@ -232,3 +232,79 @@ for (const n of [1, 2]) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* X5b (300행 · 0.9.13 지디 결정 261127 ㉠ 탄성 그대로 + 차례 흔들림 고침) — 프레임을 빠지는 «그 한 사건»에 섹션 가장자리까지 넘으면 옛 판은 커서 날 자리를 탄성 «출력»으로 보고
+ * _toRawStart 로 되돌려 탄성을 건너뛰었다(같은 놓은 점이 손 1·2 걸음 = 커서 따라감 · 4 걸음 = 자석에 붙음 · 인텔 탐침 16판·21판·train 같음). 윗 섹션 있음 · 프레임 맨 위. */
+for (const [n, up, st] of [[1, 60, 1], [1, 60, 2], [1, 60, 4], [2, 60, 1], [1, 30, 1]]) {
+  test(`X5b (300행 차례) 줌 40 · 프레임 위로 ${up} 화면px · 손 ${st} 걸음 그룹(도형 ${n}) — 놓은 자리 = 커서 날 자리에 섹션 탄성 출력 그대로(걸음 수와 무관)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1100 });
+    const errs = await bootApp(page);
+    await page.evaluate(async (n) => {
+      const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+      const s0 = await window.addSection(); s0.id = 'sUp'; const sec = await window.addSection(); sec.id = 'sG'; window.applyZoom?.(100);
+      const OF = window.OverlayFloat;
+      const addShape = (id) => { window.deselectAll(); window.selectSection(sec); const before = new Set(sec.querySelectorAll('.shape-block')); window.addShapeBlock('rectangle'); const b = [...sec.querySelectorAll('.shape-block')].find((x) => !before.has(x)); b.id = id; return b; };
+      const bs = ['rB', 'rD'].slice(0, n).map(addShape);
+      bs.forEach((x, i) => { OF.enterFloat(OF.posElOf(x)); const p = OF.posElOf(x); p.style.left = 60 + i * 140 + 'px'; p.style.top = '40px'; p.dataset.offsetX = 60 + i * 140; p.dataset.offsetY = 40; });
+      window.deselectAll(); bs.forEach((x) => x.classList.add('selected')); window.groupSelectedBlocks();
+      bs[0].closest('[data-group="true"]').id = 'gG';
+      window.deselectAll(); window.selectSection(sec); window.addFrameBlock();
+      const f = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].find((x) => !x.dataset.group && !x.closest('[data-group]')); f.id = 'fF';
+      f.style.width = '600px'; f.style.height = '400px'; 
+      window.deselectAll(); window.clearHistory?.();
+    }, n);
+    await waitZoomSettled(page, 100);
+    const a0 = await mid(page, 'rB'), f0 = await mid(page, 'fF');
+    await page.mouse.click(a0[0], a0[1]); await raf(page);
+    await drag(page, a0, f0);
+    await page.mouse.click(1590, 1090); await raf(page);
+    await page.keyboard.press('Meta+z'); await raf(page); await page.keyboard.press('Meta+Shift+z'); await raf(page);   // 스냅숏 복원 길(rebindAll) — 실앱 상태
+    await page.evaluate(() => window.applyZoom(40)); await waitZoomSettled(page, 40); await page.evaluate(() => document.getElementById('fF').scrollIntoView({ block: 'center' })); await raf(page);
+    const pre = await page.evaluate(() => { const g = document.getElementById('gG'); return [g?.parentElement.id, g?.dataset.overlayBlock ?? null]; });
+    expect(pre, '[전제] ⌘Z·⇧⌘Z 뒤 그룹 = F 자식 · 떠 있음').toEqual(['fF', 'true']);
+    /* 레이어로 그룹 고름 — 접힌 줄을 펴고 진짜 마우스로 그룹 줄 머리 이름을 누름 · 처리기가 안 돌면 그 처리기 몸을 부름 */
+    await page.evaluate(() => { window.buildLayerPanel(); document.querySelectorAll('#layer-panel-body .collapsed').forEach((x) => x.classList.remove('collapsed')); });
+    await raf(page);
+    const hb = await page.evaluate(() => {
+      const g = document.getElementById('gG'), all = [...document.querySelectorAll('#layer-panel-body *')];
+      const grp = all.find((i) => i._dragTarget === g && i.classList.contains('layer-row-group'));
+      const el = grp?.querySelector(':scope > .layer-row-header .layer-item-name') || all.find((i) => i._dragTarget === g && i.classList.contains('layer-item'))?.querySelector('.layer-item-name');
+      if (!el) return null; el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];
+    });
+    let how = 'none';
+    if (hb) { await page.mouse.click(hb[0], hb[1]); await raf(page); how = 'real'; }
+    if (!(await page.evaluate(() => document.getElementById('gG').classList.contains('selected')))) {
+      how += '+handler';
+      await page.evaluate(() => { const g = document.getElementById('gG'), sec = g.closest('.section-block'); window.deselectAll(); sec.classList.add('selected'); window.syncLayerActive?.(sec); g.classList.add('selected'); window._activeFrame = g; window.showFrameProperties?.(g); window.showFrameHandles?.(g); });
+      await raf(page);
+    }
+    const selState = () => page.evaluate(() => [[...document.querySelectorAll('#sG.selected, #sG .selected')].map((x) => x.id), window._activeFrame?.id ?? null, window._enteredFrame?.id ?? null]);
+    const s0 = await selState();
+    expect(s0, `[전제] 고름 = 실앱 [[sec,grp],grp,null] (레이어 ${how})`).toEqual([['sG', 'gG'], 'gG', null]);
+    const g0 = await rectOf(page, 'gG'), p = await mid(page, 'rB'), fr = await rectOf(page, 'fF');
+    const to = [p[0], fr[1] - up];   // 프레임 위로 up 화면px — 60 = 그룹 윗변이 섹션 윗변 밖 자석 구간(옛 판 손 걸음에 따라 갈림) · 30 = 섹션 안([지킴])
+    await page.mouse.move(p[0], p[1]); await page.mouse.down();
+    await page.mouse.move(p[0], p[1] + 10, { steps: 3 });
+    const sMid = await selState();
+    await page.mouse.move(to[0], to[1], { steps: st });
+    await page.mouse.up(); await raf(page);
+    const got = await page.evaluate(() => { const g = document.getElementById('gG'); return { parent: g.parentElement.id, overlay: g.dataset.overlayBlock ?? null, kids: ['rB', 'rD'].filter((id) => document.getElementById(id)).every((id) => document.getElementById(id).closest('[data-group="true"]') === g) }; });
+    /* 기대 = 커서 날 자리(누른 점 오프셋 그대로 · FigCraft drag.rs:211)를 섹션 탄성(현빈 0916 · _elasticAxis 자석 10 · 저항 40 화면px)에 건 출력 — 앱의 같은 함수(OverlayFloat.elastic.clamp)로 잰다 */
+    const wantEl = await page.evaluate(({ g0, p, to }) => {
+      const g = document.getElementById('gG'), sec = document.getElementById('sG'), sr = sec.getBoundingClientRect(), z = sr.width / sec.offsetWidth;
+      const el = window.OverlayFloat.elastic, rawL = (g0[0] + (to[0] - p[0]) - sr.left) / z, rawT = (g0[1] + (to[1] - p[1]) - sr.top) / z;
+      const [ox, oy] = el.clamp(rawL, rawT, sec, g.offsetWidth, g.offsetHeight, el.zoneScreenPx / z);
+      return [sr.left + ox * z, sr.top + oy * z];
+    }, { g0, p, to });
+    const g1 = await page.evaluate(() => { const r = document.getElementById('gG').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+    const secR = await rectOf(page, 'sG'); const upR = await rectOf(page, 'sUp');
+    /* ★300행(미카사 14판 · IAL-GROUP-DROP-OUT-FRAME-Y22-01) — 놓은 뒤 그룹 화면 자리 = 누른 점 오프셋 그대로 마우스를 따라감(FigCraft drag.rs:211 d = 커서 − 누른 점 · 상자에 묶는 자 없음) */
+    const want = [g0[0] + (to[0] - p[0]), g0[1] + (to[1] - p[1])];
+    console.log(`[P300b n${n} up${up} st${st}]`, JSON.stringify({ how, s0, sMid, g0, g1, want, dy: g1[1] - want[1], dx: g1[0] - want[0], par: got.parent, upR, secR, fr, to }));
+    expect(sMid[0].includes('gG') && sMid[1] === 'gG', `★누르는 순간 고름 = 그룹 그대로 ${JSON.stringify(sMid)}`).toBe(true);
+    
+        console.log(`[X5b ${n} up${up} st${st}]`, JSON.stringify({ g1, wantEl, want }));
+    expect([g1[0] - wantEl[0], g1[1] - wantEl[1]].map((v) => Math.abs(v) <= 1), `★놓은 자리 = 커서 날 자리의 탄성 출력(걸음 수와 무관) 그룹 ${g1} · 기대 ${wantEl}`).toEqual([true, true]);
+    if (up === 30) expect(Math.abs(g1[1] - want[1]) <= 1, `[지킴] 섹션 안 = 커서 따라감 ${g1} · ${want}`).toBe(true);
+  });
+}

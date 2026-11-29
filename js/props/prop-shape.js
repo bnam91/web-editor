@@ -54,6 +54,9 @@ function rgbToHex(rgb) {
   return '#' + m.slice(0, 3).map(n => parseInt(n).toString(16).padStart(2, '0')).join('');
 }
 
+/* 모자이크 설명 — 캡처 뒤 라벨 되돌릴 때 쓰는 문장 · 단추 마크업의 title 글자(std2-hint-b10 S1 이 소스 글자로 잼)와 같아야 함 */
+const MOSAIC_TIP = '밑 콘텐츠를 찍어 픽셀 모자이크로 가립니다. 옮기거나 크기를 바꾸면 다시 찍습니다 — 안 맞으면 위 버튼. 채우기 색은 무시됩니다.';
+
 const SHAPE_ICONS = {
   star:      `<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><polygon points="8,2 9.8,6.2 14.5,6.2 10.8,8.9 12.2,13.5 8,10.8 3.8,13.5 5.2,8.9 1.5,6.2 6.2,6.2" fill="#888"/></svg>`,
   rectangle: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="8" rx="1" stroke="#888" stroke-width="1.4" fill="none"/></svg>`,
@@ -420,7 +423,7 @@ export function showShapeProperties(block) {
         && !window.isMosaicCaptured?.(block);
       btn.textContent = pending ? '캡처 중…' : (failed ? '캡처 실패 — 다시 시도' : '지금 스냅샷 새로고침');
       if (failed) btn.title = '밑 화면을 찍지 못해 회색으로 가려 둔 상태입니다(원본은 안 보임). 눌러서 다시 찍으세요.';
-      else btn.removeAttribute('title');
+      else btn.title = MOSAIC_TIP;   // 설명 = 이 단추 title(std2-hint B10) — 옛 removeAttribute 가 캡처마다 설명을 지우던 것
     };
     setLabel(undefined);
     if (p && typeof p.then === 'function') p.then(setLabel, () => setLabel(false));

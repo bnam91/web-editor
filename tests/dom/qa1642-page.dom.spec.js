@@ -69,6 +69,7 @@ test('P6 레이아웃 가이드 색 코드 + 불투명도 — 기본 10 · 바�
 
 test('P7 칼럼 줄 [6][12][칸] 사이 간격이 같다', async ({ page }) => {
   const errs = await openPage(page);
+  await page.evaluate(() => { const e = document.getElementById('page-grid-on'); e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); });   // ★기대 바뀜(306 — 그리드 가이드 꺼짐이면 칼럼 줄 숨김 · 켜고 잰다 · 안 켜면 rect 0 이라 헛통과)
   const g = await page.evaluate(() => {
     const [b6, b12] = document.querySelectorAll('#page-grid-col-presets .prop-preset-btn');
     const n = document.getElementById('page-grid-cols');

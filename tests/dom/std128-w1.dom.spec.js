@@ -99,12 +99,12 @@ test('C7 Zoom content · C8 Gradient fill — prop-hint 0(안내 = title)', asyn
 
 test('C9 Mockup kind·content — 라벨 자리 = 이름(기기·섹션) · 손짠 인라인 색(#888·#111) 0 · 단추 = prop-action-btn', async ({ page }) => {
   const errs = await scene(page, "await window.addDeviceMockupBlock('iphone', 360); window.showMockupProperties(document.querySelector('#canvas .mockup-block'))");
-  await expect(page.locator('#mkp-change-device-btn')).toHaveCount(1);
+  await expect(page.locator('#mkp-device-select')).toHaveCount(1);   // ★기대 바뀜(rpqa A3 · 지디 261128 g3#21 — 기기 = Type 띠 select 한 줄 #mkp-device-select · 옛 «이름 + [변경]»(새 목업 넣기 창) 걷음)
   const r = await page.evaluate(() => {
     const k = document.querySelector('.prop-section[data-sec="kind"]'), c = document.querySelector('.prop-section[data-sec="content"]');
     const inl = [k, c].flatMap((s) => [...s.querySelectorAll('[style]')].filter((e) => /#888|#111|#333|#ddd/i.test(e.getAttribute('style'))).map((e) => e.id || e.tagName));
-    return { kindLabel: k.querySelector('.prop-label')?.textContent.trim(), secLabel: document.getElementById('mkp-sec-id-input')?.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? null,
-      inl, btn: ['mkp-change-device-btn', 'mkp-capture-btn'].every((id) => document.getElementById(id)?.classList.contains('prop-action-btn')) };
+    return { kindLabel: k.querySelector('#mkp-device-select option:checked')?.textContent.trim(), secLabel: document.getElementById('mkp-sec-id-input')?.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? null,
+      inl, btn: ['mkp-capture-btn'].every((id) => document.getElementById(id)?.classList.contains('prop-action-btn')) };
   });
   expect(r).toEqual({ kindLabel: 'iPhone', secLabel: '섹션', inl: [], btn: true });   // ★기대 바뀜(r20 미카사 20판 B · 탑 261127): 라벨 칸 = 기기 이름(«기기» 는 title) — 옛 «기기» + 값 span 은 이름이 잘렸다
   expect(errs, errs.join(' | ')).toEqual([]);

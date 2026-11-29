@@ -682,7 +682,8 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
   // ── TABLE (table-block) ────────────────────────────────────────
   if (block.type === 'table') {
     const rows      = block.rows || [];
-    const tblW      = availableWidth;
+    const tblW      = block.tableW > 0 ? Math.min(block.tableW, availableWidth) : availableWidth;   // 0.9.14 ⓑ — 표 폭(T2) · 없으면 옛 그대로
+    const gx = block.colGap > 0 ? block.colGap : 0, gy = block.rowGap > 0 ? block.rowGap : 0;   // 0.9.14 ⓑ — 열/행 간격(border-spacing) · 0 = 옛 선 그대로
     const tblH      = block.height || (rows.length * 60) || 200;
     const fontSize  = block.fontSize || 28;
     const lineColor = block.lineColor || '#cccccc';
@@ -703,10 +704,10 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
 
     const font  = loadFontSafe(block.fontFamily || 'Pretendard', 'Regular');
     const fontB = loadFontSafe(block.fontFamily || 'Pretendard', 'Bold');
-    const rowH  = Math.floor(tblH / rows.length);
+    const rowH  = Math.floor((tblH - gy * (rows.length - 1)) / rows.length);
 
     rows.forEach((row, ri) => {
-      const ry       = ri * rowH;
+      const ry       = ri * (rowH + gy);
       const thisRowH = (ri === rows.length - 1) ? (tblH - ry) : rowH;
       const isHeader = block.showHeader && row.header;
 
@@ -715,18 +716,37 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       run('set_fill_color', { nodeId: rowFrame.id, color: isHeader ? hex(headerBg) : { r: 1, g: 1, b: 1, a: 0 } });
 
       // 하단 수평선
-      if (block.showHLines && ri < rows.length - 1) {
+      if (block.showHLines && ri < rows.length - 1 && !gx && !gy) {
         const line = run('create_frame', { x: 0, y: thisRowH - 1, width: tblW, height: 1, name: `hline_${ri}`, parentId: rowFrame.id });
         if (line) run('set_fill_color', { nodeId: line.id, color: hex(lineColor) });
       }
 
       const cells = row.cells || [];
-      const cw = cells.length ? Math.floor(tblW / cells.length) : tblW;
+      const cw = cells.length ? Math.floor((tblW - gx * (cells.length - 1)) / cells.length) : tblW;
       cells.forEach((cell, ci) => {
-        const cx = ci * cw;
-        if (block.showVLines && ci > 0) {
+        const cx = ci * (cw + gx);
+        if (gx || gy) {   // 간격 = 칸마다 제 테두리(border-collapse: separate) — 선 대신 칸 상자
+          const box = run('create_frame', { x: cx, y: 0, width: cw, height: thisRowH, name: `tcellbox_${ri}_${ci}`, parentId: rowFrame.id });
+          if (box) { run('set_fill_color', { nodeId: box.id, color: { r: 1, g: 1, b: 1, a: 0 } }); applyBorder(box.id, { width: 1, color: lineColor }); }
+        } else if (block.showVLines && ci > 0) {
           const vline = run('create_frame', { x: cx, y: 0, width: 1, height: thisRowH, name: `vline_${ri}_${ci}`, parentId: rowFrame.id });
           if (vline) run('set_fill_color', { nodeId: vline.id, color: hex(lineColor) });
+        }
+        // 0.9.14 ⓑ — 칸 그림(S6): 칸 맨 위 그림 틀 · 글은 그 아래 · 확대/자리 = CROP 변환
+        //   shortcut: 그림 실비율 모름 → 칸 비율과 같다고 보고 창(1/s)·자리((1−1/s)·p)만 옮긴다 · 실비율이 필요해지면 내보내기에 naturalW/H 를 싣는다
+        let areaTop = 0;
+        const ci0 = cell.img;
+        if (ci0 && typeof ci0.src === 'string' && !ci0.src.startsWith('data:')) console.warn(`[table] 칸 그림 ${ri}:${ci} 빠짐 — data: 아님(goya-asset 인라인 실패?) ${ci0.src.slice(0, 40)}`);   // 표 리뷰 1차 ⑥ — 조용히 빠지지 않게
+        if (ci0 && typeof ci0.src === 'string' && ci0.src.startsWith('data:')) {
+          const ih = Math.min(thisRowH, ci0.h > 0 ? ci0.h : cw);
+          const imf = run('create_frame', { x: cx, y: 0, width: cw, height: ih, name: `tcellimg_${ri}_${ci}`, parentId: rowFrame.id });
+          if (imf) {
+            if (ci0.round) run('set_corner_radius', { nodeId: imf.id, radius: Math.round(Math.min(cw, ih) / 2) });
+            run('set_image_fill', { nodeId: imf.id, imageSource: ci0.src.split(',')[1], sourceType: 'base64', scaleMode: 'FILL' }, { timeout: 25000 });
+            const s = (ci0.size || 100) / 100, px = (ci0.pos?.[0] ?? 50) / 100, py = (ci0.pos?.[1] ?? 50) / 100;
+            if (s > 1 || px !== 0.5 || py !== 0.5) run('apply_image_transform', { nodeId: imf.id, scaleMode: 'CROP', scale: 1 / s, translateX: (1 - 1 / s) * px, translateY: (1 - 1 / s) * py });
+          }
+          areaTop = ih;
         }
         if (cell.text) {
           // 셀별 live computed 색/weight/fontSize 우선(회차12 table fix: 값 파랑·800·강조56 반영), 없으면 테이블 레벨 폴백
@@ -735,7 +755,10 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
           const cellColor  = cell.color || textColor;
           const cellFont   = loadFontSafe(block.fontFamily || 'Pretendard', toFigmaFontStyle(cellWeight));
           const tn = run('create_text', {
-            x: cx + 8, y: Math.max(0, Math.round((thisRowH - cellFs * 1.3) / 2)),
+            x: cx + 8, y: (() => {   // 0.9.14 ⓑ — 세로 정렬(cellVAlign · 없으면 옛 가운데) · 그림 있는 칸은 그림 아래 남은 자리에서
+              const aH = thisRowH - areaTop, tH = cellFs * 1.3, va = block.cellVAlign;
+              return areaTop + (va === 'top' ? 8 : va === 'bottom' ? Math.max(0, Math.round(aH - tH - 8)) : Math.max(0, Math.round((aH - tH) / 2)));
+            })(),
             width: cw - 16, text: cell.text,
             fontSize: cellFs, fontWeight: cellWeight,
             fontColor: hex(cellColor),

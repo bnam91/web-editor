@@ -183,6 +183,7 @@ export function buildTextPanelSpec(state) {
          1120b B1(현빈 261120) — 까닭 힌트 줄(#txt-pv-bubble-hint)은 걷음(막힌 칸 그대로). */ ''}
       <!-- ★표준 Layout(C3) — 패딩 슬라이더 넷 걷음(숫자 칸 · 잠금 사슬 · 줄 id 그대로 — 좌·우 따로 칸은 부품 슬롯(두 칸 고정)에 없어 옛 줄 꼴 유지) -->
       <!-- 재설계 1차 ⑤ — 잠금 = «좌우패딩» 한 줄(둘을 같이) · 풂 = 그 줄(라벨·사슬만 · 슬라이더 자리 비움) + 좌측패딩 + 우측패딩. 사슬은 늘 같은 자리(줄 끝) -->
+      <div id="txt-ph-wrap"${isLabel ? ' hidden' : ''}>${/* A8(지디 261128 · g1#8) — 태그일 땐 글 좌우패딩(블럭 여백) 숨김 · 위 «태그 좌우»가 Padding 첫 줄 · 키·id 무변 · 타입 바꿈 = prop-text-wireup-type 이 같이 */ ''}
       <div class="prop-row" id="txt-ph-row">
         <span class="prop-label">좌우패딩</span>
         <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
@@ -204,9 +205,10 @@ export function buildTextPanelSpec(state) {
         <span class="prop-label">우측패딩</span>
         <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
         <input type="number" class="prop-number" id="txt-pr-number" min="0" max="120" value="${currentPadR}">
+      </div>
       </div>`;
 
-  /* ★태그(Tag) — 모양 단추 = Typography(#label-style-section · 기존 spec 이 이 id 안의 .prop-btn-full 을 잰다) ·
+  /* ★태그(Tag) — 모양 단추 = Appearance(A8 지디 261128 · g1#9 · 옛 Typography · #label-style-section id 그대로 — 기존 spec 이 이 id 안의 .prop-btn-full 을 잰다) ·
      배경 = Fill · 모서리 = Appearance · 높이 = Size. 태그일 때만. */
   const _tagShape = !isLabel ? '' : `
       <div id="label-style-section">
@@ -317,8 +319,8 @@ export function buildTextPanelSpec(state) {
       sec('size', _sizeHtml),
       sec('layout', _alignBtns + _itbLayout),
       sec('padding', _paddingHtml),
-      sec('appearance', appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 } }) + _tagRadius, { headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
-      sec('typography', _typo + _tagShape),
+      sec('appearance', appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 } }) + _tagRadius + _tagShape, { headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
+      sec('typography', _typo),
       sec('fill', _fill + (_tagBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="tag-bg">${_tagBg}</div>`) + (_bubbleBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="bubble-bg">${_bubbleBg}</div>`)),   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
       /* ★1012t1E1/E1 — Stroke(글자 윤곽선 — §8 「Stroke 절 안 행」) · Effects. 대상 밖 = 말풍선·태그·아이콘텍스트(+liner 는 Stroke 만). */
       (!stroke || isSpeechBubble || isLabel || isIconText || isLiner) ? sec('stroke', '') : strokeSection({ p: 'txt', stroke, colorHtml: strokeColorHtml }),

@@ -275,7 +275,7 @@ test('C3-a 「번짐」 행 — 광택 다음 · 섹션 파티클의 「번짐�
     return { label: lab.textContent.trim(), kids,
       rowH: Math.round(row.getBoundingClientRect().height), numH: Math.round(num.getBoundingClientRect().height), numW: Math.round(num.getBoundingClientRect().width),
       labW: Math.round(lab.getBoundingClientRect().width), labFont: cs(lab, 'fontSize') + '/' + cs(lab, 'color'), numFont: cs(num, 'fontSize') + '/' + cs(num, 'color'),
-      range: [rng.min, rng.max, rng.step || '1'], number: [num.min, num.max] };
+      range: rng ? [rng.min, rng.max, rng.step || '1'] : null, slot: !!num.closest('[data-slot="number"]'), number: [num.min, num.max] };   /* ★기대 바뀜(rpqa asks S13 g2#13 · 탑 261128 ⓑ — 코인 두께·광택·번짐 · 파티클 번짐 = 표준 슬롯 숫자(슬라이더 걷음 · 숫자 칸 id·범위 무변)) */
   }, sel);
   /* ① 섹션 파티클의 「번짐」 행 — 섹션 패널에서 파티클을 켜고 읽는다 */
   await page.evaluate(() => { window.deselectAll?.(); const s = document.getElementById('secC'); s.classList.add('selected'); return window.showSectionProperties(s); });
@@ -283,15 +283,16 @@ test('C3-a 「번짐」 행 — 광택 다음 · 섹션 파티클의 「번짐�
   await page.click('#sec-fxpart-toggle');
   await page.waitForSelector('[data-fxpart-axis="blur"]');
   const part = await rowSig('[data-fxpart-axis="blur"]');
-  expect([part.label, part.range, part.number], '★전제: 파티클 「번짐」 행 — 0~14').toEqual(['번짐', ['0', '14', '1'], ['0', '14']]);
+  expect([part.label, part.range, part.number], '★전제: 파티클 「번짐」 행 — 0~14').toEqual(['번짐', null, ['0', '14']]);   /* ★기대 바뀜(rpqa asks S13 g2#13 · 탑 261128 ⓑ — 코인 두께·광택·번짐 · 파티클 번짐 = 표준 슬롯 숫자(슬라이더 걷음 · 숫자 칸 id·범위 무변)) */
   /* ② 코인의 「번짐」 행 */
   await pick(page, id);
   const coin = await rowSig('#stk-coin-blur-num');
-  expect(coin, '코인 「번짐」 행이 파티클 「번짐」 행과 꼴이 다르다').toEqual(part);
+  /* ★기대 바뀜(rpqa asks S13 g2#13) — 둘 다 같은 슬롯 숫자 부품 · 숫자 칸 폭은 그릇 폭을 따른다(파티클 = 카드 안 · 좁다) ⇒ 폭만 빼고 꼴을 맞댄다 */
+  { const { numW: _a, ...c } = coin, { numW: _b, ...p } = part; expect(c, '코인 「번짐」 행이 파티클 「번짐」 행과 꼴이 다르다').toEqual(p); }
   /* ★2026-11-24 기대 바뀜 — 「각도 잠금」 = 체크 부품(checkHTML · label.ui-check .ui-check-label) · 열차 train/0913-c 전수 빨강 · 순서 단언은 그대로 */
   const order = await page.evaluate(() => [...document.querySelectorAll('#stk-coin-section > .prop-row, #stk-coin-section > label.ui-check')].map((r) => r.querySelector('.prop-label, .ui-check-label')?.textContent.trim()).filter(Boolean));
   expect(order.slice(-3), '번짐은 광택 다음 · 각도 잠금 앞').toEqual(['광택', '번짐', '각도 잠금']);
-  expect([await page.inputValue('#stk-coin-blur'), await page.inputValue('#stk-coin-blur-num')], '새 코인은 번짐 0').toEqual(['0', '0']);
+  expect(await page.inputValue('#stk-coin-blur-num'), '새 코인은 번짐 0').toBe('0');   /* ★기대 바뀜(rpqa asks S13 g2#13 · 탑 261128 ⓑ — 코인 두께·광택·번짐 · 파티클 번짐 = 표준 슬롯 숫자(슬라이더 걷음 · 숫자 칸 id·범위 무변)) */
 });
 
 test('C3-b 번짐 값 → 그림 — 세로로만 번지는 필터 · 0 이면 원래 그림 · 범위 밖은 14 · ⌘Z 한 걸음', async ({ page }) => {
@@ -323,7 +324,7 @@ test('C3-b 번짐 값 → 그림 — 세로로만 번지는 필터 · 0 이면 �
   /* 값 6 · 두께 22% → stdDeviation = 6 × 144 ÷ 120 = 7.2 — 가로 0(세로로만) */
   expect([on.filterId, on.sd, on.wrap], '필터 id 는 제 블럭 id 에서 · 세로로만').toEqual([`coin-${id}b`, '0 7.2', `url(#coin-${id}b)`]);
   expect(on.resolved, '필터 참조가 실제로 풀린다(그 id 가 문서에 있다)').toContain(`coin-${id}b`);
-  expect([on.dup, on.handles, await page.inputValue('#stk-coin-blur')], 'id 안 겹침 · 손잡이 그대로 · 슬라이더가 같이 간다').toEqual([[], 4, '6']);
+  expect([on.dup, on.handles, await page.inputValue('#stk-coin-blur-num')], 'id 안 겹침 · 손잡이 그대로 · 칸 값').toEqual([[], 4, '6']);   /* ★기대 바뀜(rpqa asks S13 g2#13 · 탑 261128 ⓑ — 코인 두께·광택·번짐 · 파티클 번짐 = 표준 슬롯 숫자(슬라이더 걷음 · 숫자 칸 id·범위 무변)) */
 
   await typeInto(page, '#stk-coin-blur-num', 99);
   await expect.poll(async () => (await pic()).blurData, '범위 밖은 14 로').toBe('14');

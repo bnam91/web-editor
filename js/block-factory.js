@@ -4252,6 +4252,11 @@ function updateTableBlock(blockId, partial = {}) {
     rowsTouched = true;
   }
 
+  // 표 리뷰 1차 ① — 헤더만 바꿔 열 수가 본문과 어긋나면 거절(헤더 3 · 본문 4 를 받아 두면 ＋·열 손잡이가 열을 자르거나 늘렸다) · 열 수를 바꾸려면 rows 도 같이
+  if (headersTouched && !rowsTouched && tbody?.querySelector('tr') && newColCount !== beforeColCount) {
+    return { ok: false, code: 'INVALID', message: `headers cols (${newColCount}) != body cols (${beforeColCount}) — send rows too to change column count` };
+  }
+
   // ── 1-b) mergedHeaderCols 정규화/검증 ──
   // colCount 기준: headersTouched 면 newColCount, 아니면 beforeColCount.
   // headersTouched=false + mergedHeaderColsTouched=true 인 경우 = 헤더 그대로 두고 병합만 바꾸려는 의도.
@@ -4516,7 +4521,17 @@ function updateTableBlock(blockId, partial = {}) {
       if (visualHeaders.length > expectedVisual) visualHeaders.length = expectedVisual;
     }
     const innerHTML = _renderHeaderRowHTML(visualHeaders, _activeMerges, alignForCells);
+    const _headAt = (tr) => { let c = 0; return [...(tr?.children || [])].map((th) => { const o = { c0: c, th }; c += th.colSpan || 1; return o; }); };
+    const _oldHead = _headAt(thead.querySelector('tr'));
     thead.innerHTML = `<tr>${innerHTML}</tr>`;
+    /* 표 리뷰 1차 ⑤ — 다시 깐 헤더 칸은 같은 논리 열에서 시작하던 옛 칸의 인라인 꾸밈·class 를 물려받고, 글이 같으면 속 HTML(<br>·인라인 꾸밈)도 그대로(⌘M 합치기·풀기가 패딩·꾸밈을 날리던 것) */
+    _headAt(thead.querySelector('tr')).forEach(({ c0, th }) => {
+      const o = _oldHead.find((x) => x.c0 === c0); if (!o) return;
+      const ta = th.style.textAlign;
+      if (o.th.style.cssText) { th.style.cssText = o.th.style.cssText; if (!th.style.textAlign && ta) th.style.textAlign = ta; }
+      if (o.th.className) { th.className = o.th.className; th.classList.remove('cell-selected'); if (!th.classList.length) th.removeAttribute('class'); }
+      if ((o.th.textContent || '').trim() === (th.textContent || '').trim()) th.innerHTML = o.th.innerHTML;
+    });
     if (headersTouched) applied.headers = newHeaders;
   }
   if (rowsTouched && tbody) {
@@ -5986,8 +6001,16 @@ window.addLabelGroupBlock   = addLabelGroupBlock;
 window.makeIconTextBlock    = makeIconTextBlock;
 window.addIconTextBlock     = addIconTextBlock;
 window.makeTableBlock       = makeTableBlock;
-window.addTextBlock         = addTextBlock;
-window.addBlankTextBlock    = addBlankTextBlock;
+/* FRAME-TEXT-AUTO-TONE ⓑ — 사람이 새 글을 넣는 두 문(모든 호출자가 window 로 부른다) · 새로 생긴 글만 칠 있는 프레임 대비를 잰다
+   ⛔몸에 넣지 마라 — tests/unit/modal-frameify-gates·frame-textcenter 가 «function addTextBlock(» 몸을 읽는다 */
+const _toneNewText = (fn) => (...a) => {
+  const seen = new Set(document.querySelectorAll('#canvas .text-block'));
+  const r = fn(...a);
+  document.querySelectorAll('#canvas .text-block').forEach((tb) => { if (!seen.has(tb)) window.__gdTextTone?.syncFrameTextTone?.(tb); });
+  return r;
+};
+window.addTextBlock         = _toneNewText(addTextBlock);
+window.addBlankTextBlock    = _toneNewText(addBlankTextBlock);
 window._clampTextFrameWidth = _clampTextFrameWidth;
 window.isVisuallyBlankButHasBreaks = isVisuallyBlankButHasBreaks;
 /* ★현빈 261123 F S1-9 «⌘Z 한 번에 두 단계» — 묶기는 push-before(안의 pushHistory)라 «묶은 뒤» 표본이 없어 다음 push-after(정렬 등) 뒤 ⌘Z 가 묶기까지 걷었다.
@@ -6089,6 +6112,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
 
   let _targetBlock = null;
   let _targetCell = null; // #5-b: 우클릭한 테이블 바디셀 (병합/해제 대상)
+  let _targetHead = null; // 0.9.14 표 6단계: 고른 헤더 칸 위 우클릭이면 그 표 블럭
   let _targetGridAddr = null; // 그리드 블록: 우클릭한 셀 {r,c,li} — li는 «기존 이미지 줄»이 있을 때만 숫자
   let _targetCmpAddr = null;  // 비교 블록: 우클릭한 «행 셀» {colIdx,rowIdx} — 헤더·여백이면 null
   let _targetLnAddr = null;   // ★1020t2i1 line-host 주인(카드): 우클릭한 줄 {r,c,li|null} — 판정 = window.lnCtxAddAddr
@@ -6101,6 +6125,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     menu.style.display = 'none';
     _targetBlock = null;
     _targetCell = null;
+    _targetHead = null;
     _targetGridAddr = null;
     _targetGridBand = null;
     _targetCmpAddr = null;
@@ -6302,19 +6327,26 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       : null;
     /* ★t2-04 그리드 셀 병합 — 같은 두 항목을 그리드 갈래로도 쓴다(범위 2칸+ = 병합 · 합친 칸 위 = 해제). 판정은 ⌘M 과 같은 문(grdMergeAction). */
     _targetGridMerge = block.classList.contains('grid-block') ? (window.grdMergeAction?.(block, _gridCellAddrAt(e, block)) || null) : null;
+    // 0.9.14 표 6단계 — 고른 헤더 칸 위 우클릭 = 헤더 합치기/풀기(같은 문 tblHeaderMergeToggle)
+    const _th = block.classList.contains('table-block') ? e.target.closest?.('.tb-table > thead th.cell-selected') : null;
+    _targetHead = _th ? block : null;
+    const _hSel = _th ? block.querySelectorAll('.tb-table > thead th.cell-selected').length : 0;
     const cellMergeItem = document.getElementById('bcm-cell-merge');
     if (cellMergeItem) {
       const tb = _targetCell && _targetCell.closest('tbody');
       const selCount = tb ? tb.querySelectorAll('td.cell-selected').length : 0;
-      cellMergeItem.style.display = ((_targetCell && selCount >= 2) || _targetGridMerge?.kind === 'merge') ? 'flex' : 'none';
+      cellMergeItem.style.display = ((_targetCell && selCount >= 2) || _targetGridMerge?.kind === 'merge' || _hSel >= 2) ? 'flex' : 'none';
     }
+    // 0.9.14 표 5단계 — 고른 본문 칸 위 우클릭 = «칸 그림 넣기»(table-cell-img.js)
+    const cellImgItem = document.getElementById('bcm-cell-img');
+    if (cellImgItem) cellImgItem.style.display = (_targetCell && _targetCell.classList.contains('cell-selected') && _targetCell.closest('tr')?.dataset.rowImg !== 'true') ? 'flex' : 'none';
     const cellUnmergeItem = document.getElementById('bcm-cell-unmerge');
     if (cellUnmergeItem) {
       const merged = !!_targetCell && (
         (parseInt(_targetCell.getAttribute('rowspan') || '1', 10) || 1) > 1 ||
         (parseInt(_targetCell.getAttribute('colspan') || '1', 10) || 1) > 1
       );
-      cellUnmergeItem.style.display = (merged || _targetGridMerge?.kind === 'unmerge') ? 'flex' : 'none';
+      cellUnmergeItem.style.display = (merged || _targetGridMerge?.kind === 'unmerge' || (_hSel === 1 && _th.colSpan > 1)) ? 'flex' : 'none';
     }
 
     // 이미지 메모(2026-09-30) — 에셋 블럭에서만. 메모가 있으면 「고치기」 + 「지우기」.
@@ -6595,16 +6627,24 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
   // #5-b: 셀 병합 / 병합 해제
   document.getElementById('bcm-cell-merge')?.addEventListener('click', e => {
     e.stopPropagation();
-    const gm = _targetGridMerge, gb = _targetBlock;
+    const gm = _targetGridMerge, gb = _targetBlock, hb = _targetHead;
     closeMenu();
     if (gm && gb?.classList.contains('grid-block')) { window.grdMergeToggle?.(gb, null, gm); return; }   // ★t2-04 — 메뉴를 띄울 때 판정한 그대로
+    if (hb) { window.tblHeaderMergeToggle?.(hb); return; }   // 0.9.14 표 6단계 — 헤더 칸
     window.mergeSelectedCells?.();
+  });
+  document.getElementById('bcm-cell-img')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const b = _targetBlock;
+    closeMenu();
+    if (b) window.tblCellImgPick?.(b);
   });
   document.getElementById('bcm-cell-unmerge')?.addEventListener('click', e => {
     e.stopPropagation();
-    const cell = _targetCell, gm = _targetGridMerge, gb = _targetBlock;
+    const cell = _targetCell, gm = _targetGridMerge, gb = _targetBlock, hb = _targetHead;
     closeMenu();
     if (gm?.kind === 'unmerge' && gb?.classList.contains('grid-block')) { window.grdMergeToggle?.(gb, null, gm); return; }   // ★t2-04 — 메뉴를 띄울 때 판정한 그대로(해제)
+    if (hb) { window.tblHeaderMergeToggle?.(hb); return; }   // 0.9.14 표 6단계 — 헤더 칸 풀기
     window.unmergeCell?.(cell);
   });
 
@@ -7259,6 +7299,7 @@ function updateFrameBlock(blockId, partial = {}) {
   }
   // 12) 레이어 패널
   try { window.buildLayerPanel?.(); } catch (_) {}
+  if ('bg' in applied || 'bgImage' in applied || 'bgOpacity' in applied) window.__gdTextTone?.syncFrameTextTone?.(block);   // FRAME-TEXT-AUTO-TONE ⓐ — 배경 키를 쓴 때만 그 프레임 안 글(테두리·크기 등 = 무변)
 
   window.scheduleAutoSave?.();
 

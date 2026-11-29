@@ -31,5 +31,6 @@ test('H3 Zoom Effects — 머리 = fxAddOffHTML(붙일 효과 없음 · 비활�
 
 test('H4 Coin Position — 머리 = positionHeadToolsHTML(회전 없음 = 막힘 표식)', () => {
   const s = code('props/prop-sticker.js');
-  assert.match(s, /isCoin \? \{ headTools: positionHeadToolsHTML\(\{ prefix: 'stk-coin', rotCan: false \}\) \}/);
+  /* ★기대 바뀜(rpqa asks S13 g2#12 · 탑 261128 — 이펙트·코인도 Rotation 칸(stk-rot-num)이 생겨 머리 = 스티커 공용 'stk' 부품(슬라이드 산다)) */
+  assert.match(s, /position: \(isText \|\| isIcon \|\| basic \|\| isGlow \|\| isCoin\) \? \{ headTools: positionHeadToolsHTML\(\{ prefix: isText \? 'stk-t' : isIcon \? 'stk-icon' : 'stk' \}\) \}/);
 });

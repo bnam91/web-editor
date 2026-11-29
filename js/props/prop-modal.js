@@ -255,7 +255,8 @@ export function showModalProperties(block) {
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'mdl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'mdl-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: L.radius.min, max: L.radius.max } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'mdl' }) }),
-      sec('typography', _typo.body),
+      sec('typography', _typo.body + `
+      <div data-own="typography"><span class="prop-field-label">Color</span>${_fill.body}</div>`),   // A1(지디 261128 · g3#19) — 글자색(+VAR 칩) = Typography · Fill = 배경·아이콘색만 · id·키 무변(mdl-typo-color · textColor)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'mdl-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', kind: fillKindOfCss(_gradOf(bg)), colorHtml: colorFieldHTML({ idPrefix: 'mdl-bg', hex: _gradOf(bg) ? '#f6f7f9' : bg, alpha: parseAlphaFromColor(bg), gradientCss: _gradOf(bg) }) })}
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image"><div class="prop-row"><span class="prop-label">이미지</span><button class="prop-action-btn secondary" id="mdl-bg-img-btn" style="flex:1">이미지 선택</button></div>
@@ -280,8 +281,7 @@ export function showModalProperties(block) {
           ? `<span class="prop-label" style="opacity:.55" title="이미지는 색 변경 불가" aria-label="이미지는 색 변경 불가">—</span>`
           : colorFieldHTML({ idPrefix: 'mdl-ic', hex: iconColor, alpha: parseAlphaFromColor(iconColor) })}
       </div>
-` : '') + `
-      <span class="prop-field-label">Text</span>` + _fill.body, { headTools: fillHeadToolsHTML({ prefix: 'mdl-fill', on: bg !== 'transparent' }) }),   // 표준 Fill F2 — 배경 = 표준 줄 · 아이콘색·Text = 부위 색(그대로)
+` : ''), { headTools: fillHeadToolsHTML({ prefix: 'mdl-fill', on: bg !== 'transparent' }) }),   // 표준 Fill F2 — 배경 = 표준 줄 · 아이콘색 = 부위 색(그대로) · 글자색 = Typography(A1)
       /* ★표준 Stroke 절 부품(현빈 261123 GO · 8910 strokestd2) — 머리 ＋/−(없음 = borderW 0 명시 · 키 없는 옛 저장본은 변형 기본 그대로 · §4c 없음 열) · 옛 «스타일» 단추 묶음 = line-style 슬롯(단계 3 팝오버로)
          위치 = 칸만 막힘: 모달 테두리는 CSS border(box-sizing:border-box) = 안쪽 · 옛 id(mdl-bw-number · mdl-bc · [data-bs]) 지킴 */
       sec('stroke', strokeSectionHTML({ prefix: 'mdl-stroke', color: borderColor, alpha: parseAlphaFromColor(borderColor), width: borderW, maxWidth: 12, align: 'inside', canAlign: false,

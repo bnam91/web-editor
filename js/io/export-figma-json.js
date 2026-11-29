@@ -629,27 +629,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       // #5-b: 논리 그리드 «평면화 복원» — rowspan/colspan을 풀어 모든 행의 열수를 논리 colCount로 정합.
       //   앵커 셀에 내용, 가려진(spanned) 위치는 빈 셀로 채워 «열 밀림 0».
       //   병합 없는 표는 각 셀이 물리 위치=논리 위치 → 기존과 동일 결과(회귀 0).
-      const _buildGrid = (trs) => {
-        const g = [];
-        trs.forEach((tr, r) => {
-          g[r] = g[r] || [];
-          let c = 0, phys = 0;
-          [...tr.children].forEach(cell => {
-            if (cell.tagName !== 'TD' && cell.tagName !== 'TH') return;
-            while (g[r][c] !== undefined) c++;
-            const rs = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
-            const cs = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
-            for (let dr = 0; dr < rs; dr++) for (let dc = 0; dc < cs; dc++) {
-              g[r + dr] = g[r + dr] || [];
-              g[r + dr][c + dc] = { cell, isAnchor: dr === 0 && dc === 0, phys, rs, cs };
-            }
-            c += cs; phys++;
-          });
-        });
-        return g;
-      };
-      const _grid = _buildGrid(trEls);
-      let colCount = 0; _grid.forEach(row => { if (row) colCount = Math.max(colCount, row.length); });
+      const _grid = window.cellSpanGrid.build(trEls);   // S1 — 칸 셈 한 벌(js/cell-span-grid.js)
+      let colCount = window.cellSpanGrid.colCount(_grid);
       if (!colCount) colCount = trEls.length ? Math.max(...trEls.map(tr => tr.querySelectorAll('th,td').length)) : 2;
       const rows = trEls.map((tr, ri) => {
         const cells = [];
@@ -667,6 +648,14 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
               fontSize: (cs && Math.round(parseFloat(cs.fontSize))) || null,
             };
             if (slot.cs > 1) obj.colSpan = slot.cs;   // 메타(빌더가 무시해도 무방)
+            /* 0.9.14 ⓑ(QA 261125) — 칸 그림(table-cell-img.js S6): 그림 틀 인라인이 정본 · 없으면 키 없음(옛 바이트) · src 는 data: 또는 goya-asset://(저장하면 외부화된다 → inlineGoyaAssetsInJSON 이 data: 로 바꿈 · ⛔file:// 안 읽음) */
+            const _ci = cCell.dataset && cCell.dataset.cellImg === 'true' ? cCell.querySelector(':scope > .tbl-img-cell') : null;   // 표 리뷰 1차 ⑥ — 칸 그림(data-cell-img)만 · 옛 «그림 행» 칸은 키 0(손 안 댄 옛 문서 Figma 출력 무변)
+            const _cu = _ci && /url\(["']?((?:data:|goya-asset:\/\/)[^"')]+)["']?\)/.exec(_ci.style.backgroundImage || '');
+            if (_cu) {
+              const _sz = _ci.style.backgroundSize, _ps = (_ci.style.backgroundPosition || '50% 50%').split(' ').map(v => parseFloat(v));
+              obj.img = { src: _cu[1], size: !_sz || _sz === 'cover' ? 100 : (parseFloat(_sz) || 100), pos: [Number.isFinite(_ps[0]) ? _ps[0] : 50, Number.isFinite(_ps[1]) ? _ps[1] : 50], h: parseInt(_ci.style.height) || null };
+              if (_ci.classList.contains('tbl-img-round')) obj.img.round = true;
+            }
             if (slot.rs > 1) obj.rowSpan = slot.rs;
             cells.push(obj);
           } else {
@@ -700,6 +689,11 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         fontSize,
         rowH:       parseInt(el.dataset.rowH) || 0,
         height:     realH || (rows.length * (fontSize + 28) + 24),
+        /* 0.9.14 ⓑ — 새 키는 «쓴 표»에만(없으면 옛 바이트 · S0 골든 무변): 열/행 간격 · 세로 정렬(T1 7단계) · 표 폭(T2 H5 dataset.tableW) */
+        ...(parseInt(el.dataset.colGap) > 0 ? { colGap: parseInt(el.dataset.colGap) } : {}),
+        ...(parseInt(el.dataset.rowGap) > 0 ? { rowGap: parseInt(el.dataset.rowGap) } : {}),
+        ...(el.dataset.cellVAlign ? { cellVAlign: el.dataset.cellVAlign } : {}),
+        ...(parseInt(el.dataset.tableW) > 0 ? { tableW: parseInt(el.dataset.tableW) } : {}),
       };
     }
     if (el.classList.contains('canvas-block') && (el.dataset.cardMode || '') !== 'simple' && el.dataset.layers) {

@@ -397,6 +397,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
         if (!wasFree || !el?.style || el.style.position !== 'absolute') return;
         if (el.parentElement?.closest?.('.frame-block[data-free-layout="true"]')) return;   // 여전히 자유 프레임 안이면 좌표가 맞다
         if ((el.dataset.x != null && el.dataset.y != null) || el.dataset.overlayBlock === 'true' || el.matches?.('.gradient-block, .sticker-block')) return;
+        window.restoreFlowFillWidth?.(el);   // 101 — 자유 프레임에 넣을 때 맞춘 폭 그대로면 원래 폭(block-drag.js 머리말)
         el.style.position = ''; el.style.left = ''; el.style.top = '';
         delete el.dataset.offsetX; delete el.dataset.offsetY;
       };

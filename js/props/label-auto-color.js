@@ -23,7 +23,7 @@ export function markLabelAutoColor(el) {
 
 /** 사용자가(또는 다른 경로가) 글자색을 직접 정하면 표식을 폐기한다 — 그 색은 «라벨이 넣은 색»이 아니다. */
 export function forgetLabelAutoColor(el) {
-  if (el && el.dataset) delete el.dataset[ATTR];
+  if (el && el.dataset) { delete el.dataset[ATTR]; delete el.dataset.toneAuto; }   // 0.9.13 FRAME-TEXT-AUTO-TONE 리뷰 ③ — 사용자가 고른 색은 프레임 자동 대비 표식(data-tone-auto)도 폐기(자동값과 같은 색이어도)
 }
 
 /** 라벨을 벗어날 때: 라벨이 넣은 색 그대로면 인라인 color 를 걷어낸다(표식은 언제나 폐기).

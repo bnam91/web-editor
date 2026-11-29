@@ -1,0 +1,158 @@
+{
+ "type": "table",
+ "id": "ID5",
+ "rows": [
+  {
+   "header": true,
+   "cells": [
+    {
+     "text": "항목",
+     "align": "center",
+     "color": "#222222",
+     "weight": 600,
+     "fontSize": 28
+    },
+    {
+     "text": "내용",
+     "align": "center",
+     "color": "#222222",
+     "weight": 600,
+     "fontSize": 28
+    },
+    {
+     "text": "비고",
+     "align": "center",
+     "color": "#222222",
+     "weight": 600,
+     "fontSize": 28
+    }
+   ]
+  },
+  {
+   "header": false,
+   "cells": [
+    {
+     "text": "A",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "1 x 2 y",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28,
+     "colSpan": 2,
+     "rowSpan": 2
+    },
+    {
+     "text": "",
+     "align": "center",
+     "color": null,
+     "weight": null,
+     "fontSize": null,
+     "_spanned": true
+    }
+   ]
+  },
+  {
+   "header": false,
+   "cells": [
+    {
+     "text": "B",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "",
+     "align": "center",
+     "color": null,
+     "weight": null,
+     "fontSize": null,
+     "_spanned": true
+    },
+    {
+     "text": "",
+     "align": "center",
+     "color": null,
+     "weight": null,
+     "fontSize": null,
+     "_spanned": true
+    }
+   ]
+  },
+  {
+   "header": false,
+   "cells": [
+    {
+     "text": "C",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "3",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "z",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    }
+   ]
+  },
+  {
+   "header": false,
+   "cells": [
+    {
+     "text": "D",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "4",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    },
+    {
+     "text": "w",
+     "align": "center",
+     "color": "#222222",
+     "weight": 400,
+     "fontSize": 28
+    }
+   ]
+  }
+ ],
+ "colCount": 3,
+ "rowCount": 5,
+ "showHeader": true,
+ "showVLines": true,
+ "outer": {
+  "x": false,
+  "y": true,
+  "width": 1
+ },
+ "showHLines": true,
+ "lineColor": "#cccccc",
+ "headerBg": "#f0f0f0",
+ "textColor": "#222222",
+ "cellAlign": "center",
+ "fontSize": 28,
+ "rowH": 0,
+ "height": 292
+}

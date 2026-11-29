@@ -10,8 +10,8 @@ async function setup(page) {
   await bootApp(page);
   await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec); window.addTableBlock(); window.__t = sec.querySelector('.table-block'); });
-  const r = await page.evaluate(() => { const b = window.__t.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
-  await page.mouse.click(r[0], r[1]);
+  // 0.9.14 표 3단계부터 «골라진 표의 칸 클릭 = 그 칸 고르기(칸 패널)» → 표 고르기 클릭은 칸 밖 위 여백(표 블럭 padding 8px) · 옛 자리 = 표 한가운데(칸)
+  await page.locator(`#${await page.evaluate(() => window.__t.id)}`).click({ position: { x: 40, y: 3 } });   // 위 여백(칸 밖) · 클릭 때 다시 잼(안정 대기 = Playwright actionability)
   await expect(page.locator('#tbl-merge-headers')).toBeVisible();
   await page.evaluate(() => window.clearHistory?.());
 }

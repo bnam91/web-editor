@@ -624,6 +624,7 @@ test('E5-전제 ★구조적 공백을 소스로 먼저 확인한다 — line.bg
 });
 
 test('E5 ★뱃지(알약) — 패널의 어떤 손잡이도 줄에 bg 를 못 준다', async ({ page }) => {
+  test.setTimeout(60000);   // 무거운 전수 탐침 — 홀로 약 22s · 아이맥 전수 t0913k16 24.9s 초록 / t0913k22 30.4s «Test timeout of 30000ms» (부하 흔들림 · 제품 무관 · 인텔 자물쇠 홀로 ×3 초록)
   const errs = await boot(page);
   const probe = await PROBE(page, A_TEXT);
   expect(errs).toEqual([]);
@@ -839,6 +840,7 @@ test('E9-전제 ★「이웃은 안 변했다」를 실제로 가려낼 수 있�
 });
 
 test('E9 ★손잡이가 «있는» 칸 필드 중, «칸마다 따로» 줄 수 있는 것은 무엇인가', async ({ page }) => {
+  test.setTimeout(60000);   // 무거운 전수 탐침 — 홀로 약 22s · 아이맥 전수 t0913k16 24.9s 초록 / t0913k22 30.4s «Test timeout of 30000ms» (부하 흔들림 · 제품 무관 · 인텔 자물쇠 홀로 ×3 초록)
   const errs = await boot(page);
   const probe = await PROBE(page, A_ROW1);
   const cells = await PROBE_CELLS(page, A_ROW1);
@@ -1017,6 +1019,7 @@ for (const [where, addr] of [['글자 줄', A_TEXT], ['빈 칸', A_EMPTY]]) {
  * ════════════════════════════════════════════════════════════════════════ */
 
 test('E11-a ★«글자 줄»의 정렬을 그 줄에만 주는 손잡이가 있다', async ({ page }) => {
+  test.setTimeout(60000);   // 무거운 전수 탐침 — 홀로 약 22s · 아이맥 전수 t0913k16 24.9s 초록 / t0913k22 30.4s «Test timeout of 30000ms» (부하 흔들림 · 제품 무관 · 인텔 자물쇠 홀로 ×3 초록)
   const errs = await boot(page);
   const probe = await PROBE(page, A_TEXT);
   expect(errs).toEqual([]);

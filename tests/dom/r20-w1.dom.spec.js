@@ -77,11 +77,10 @@ test('M1 목업 패널 — 기기 이름(iPhone)이 칸 안에 다 보임(scroll
     const sec = await window.addSection(); window.deselectAll?.(); window.selectSection?.(sec);
     window.addDeviceMockupBlock('iphone', 360); window.showMockupProperties(document.querySelector('#canvas .mockup-block'));
   });
-  await expect(page.locator('#mkp-change-device-btn')).toHaveCount(1);
+  await expect(page.locator('#mkp-device-select')).toHaveCount(1);   // ★기대 바뀜(rpqa A3 · 지디 261128 g3#21 — 기기 = Type 띠 select 한 줄 #mkp-device-select · 옛 «이름 + [변경]»(새 목업 넣기 창) 걷음)
   const r = await page.evaluate(() => {
-    const k = document.querySelector('#panel-right .prop-section[data-sec="kind"]');
-    const el = [...k.querySelectorAll('span')].find((e) => e.textContent.trim() === 'iPhone');
-    return el && { sw: el.scrollWidth, cw: el.clientWidth, title: el.title || el.closest('[title]')?.title || '' };
+    const el = document.getElementById('mkp-device-select');   // select 칸 = 고른 이름이 칸 안에(select 폭 = 줄 끝까지) · title = «기기»
+    return el && { sw: el.scrollWidth, cw: el.clientWidth, title: (el.options[el.selectedIndex]?.textContent || '') + ' ' + el.title };
   });
   expect(r, '★이름 칸이 있다').toBeTruthy();
   expect(r.sw, `★안 잘림 ${JSON.stringify(r)}`).toBeLessThanOrEqual(r.cw);
