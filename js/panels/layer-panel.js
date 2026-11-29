@@ -3,7 +3,7 @@
    makeLayer* 렌더러는 layer-panel-items.js로 분리 (2025-03-31)
 ═══════════════════════════════════ */
 import { makeIndents, layerIcons, addLayerRename, makeLayerBlockItem, makeLayerGroupItem, makeLayerGridItem, layerHasKidsBox,
-         makeLayerFrameItem, makeLayerAssetItem } from './layer-panel-items.js';
+         makeLayerFrameItem, makeLayerAssetItem, makeLayerRowGroup } from './layer-panel-items.js';
 import { posElOf, isFloat, placeFloatInSection } from '../overlay-float.js';   // IAL-05 — 떠 있음 판정 정본
 
 // LP-COLLAPSE-DEFAULT (2026-05): 신규 row-group은 collapsed로 시작.
@@ -216,6 +216,16 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
       const directBlocks = [...child.querySelectorAll(':scope > *')]
         .filter(el => !el.classList.contains('drop-indicator'));
 
+      /* ★여러 칸 Row(.col 둘↑ — 옛 저장본 flex/grid · Figma 가져오기 'cols')는 Row 머리 줄 밑에 편다(0.9.14 ROW-SELECT-UI-01).
+         302127c3e 전 isMultiCol 규칙 그대로 — 한 블럭 stack Row 는 지금처럼 블럭 줄만(트리 무변). */
+      if (child.querySelectorAll(':scope > .col').length > 1) {
+        const group = makeLayerRowGroup(child, directBlocks, sec, depth);
+        const outer = container;
+        container = group.querySelector(':scope > .layer-row-children');
+        depth += 1;
+        outer.appendChild(group);
+      }
+
       const renderBlock = (block) => {
         if (block.classList.contains('col')) {
           // 멀티 카드 등 row > .col 래퍼 — 내부 블록으로 내려가 렌더 (래퍼 자체는 비표시)
@@ -387,6 +397,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
         if (!wasFree || !el?.style || el.style.position !== 'absolute') return;
         if (el.parentElement?.closest?.('.frame-block[data-free-layout="true"]')) return;   // 여전히 자유 프레임 안이면 좌표가 맞다
         if ((el.dataset.x != null && el.dataset.y != null) || el.dataset.overlayBlock === 'true' || el.matches?.('.gradient-block, .sticker-block')) return;
+        window.restoreFlowFillWidth?.(el);   // 101 — 자유 프레임에 넣을 때 맞춘 폭 그대로면 원래 폭(block-drag.js 머리말)
         el.style.position = ''; el.style.left = ''; el.style.top = '';
         delete el.dataset.offsetX; delete el.dataset.offsetY;
       };

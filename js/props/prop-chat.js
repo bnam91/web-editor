@@ -4,6 +4,10 @@ import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } fro
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 머리(시트 222) — 몸 = 부품에 칸 없음(옛 그대로 · 탑 보고)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML, wireFillSection, fillKindOfCss, setFillKindName } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
@@ -109,7 +113,7 @@ export function showChatProperties(block) {
       const starsRowHtml = `
         <div class="chb-prop-stars-row" data-idx="${i}" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;white-space:nowrap">
           ${checkHTML({ label: '별점', checked: hasStars, cls: 'chb-stars-toggle', attrs: `data-idx="${i}" title="말풍선 상단에 별점 표시"` })}
-          <input type="number" class="chb-stars-num prop-number" data-idx="${i}" min="0" max="5" value="${starsVal}" ${hasStars ? '' : 'disabled'} style="width:48px">
+          <input type="number" class="chb-stars-num prop-number" data-idx="${i}" min="0" max="5" value="${starsVal}" ${hasStars ? '' : 'disabled title="«별점» 을 켜면 점수를 고칠 수 있어요"'} style="width:48px">
           <span class="chb-stars-preview" data-idx="${i}" style="color:${STAR_FILL_ON};letter-spacing:1px;${hasStars ? '' : 'opacity:0.3'}">${starsPreview}</span>
         </div>`;
       const profileFieldsHtml = showProfileFields ? `
@@ -180,7 +184,7 @@ export function showChatProperties(block) {
       </div>
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'chb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
+      ${appearanceSectionHTML({ prefix: 'chb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'chb' }) }),
       /* ★⒝(2026-10-06 · 지디 GO) — 「폰트 크기」가 여기 «손으로 만든 숫자칸»이었다(min 10 · max 60).
           ⛔그게 ㉡ 복사본이었다: 절의 정본은 _typo-section.js 하나이고 텍스트·모달·그리드가 그걸 쓴다.
@@ -193,7 +197,7 @@ export function showChatProperties(block) {
             그래서 Font 피커·굵기·B/I/S/H·줄간격·자간을 «끈다» — 펴 두면 「눌리는데 아무 일도 안 난다」가 된다
             (그리드의 showHighlight:false 가 같은 까닭으로 같은 일을 한다 — prop-grid.js).
             ⇒ 그 넷을 켜려면 렌더러가 새 dataset 키를 «읽기 시작»해야 한다. 그건 별건 발주다. */
-      sec('typography', _bodyOnly(`${buildTypographySectionHtml({
+      sec('typography', _bodyOnly(`<span class="prop-field-label" title="메시지 글자 크기">Font size</span>${/* rpqa g4 #6 — 크기 칸 하나뿐이라 무엇의 크기인지 라벨 */ ''}${buildTypographySectionHtml({
       p: 'chb-typo',
       size: fontSize,
       sizeMin: CHB_FONT_MIN, sizeMax: CHB_FONT_MAX,
@@ -273,7 +277,7 @@ export function showChatProperties(block) {
   _fsEl?.addEventListener('change', () => {
     window.pushHistory?.();
   });
-  wireAppearanceSection({ radius: { numberId: 'chb-radius', min: B.radius.min, max: B.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit: () => window.pushHistory?.() },   // 표준 Appearance A2(경계 = B.radius 그대로 · 옛 change = 이력만)
+  wireAppearanceSection({ radius: { numberId: 'chb-radius', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) rerender(); } }, min: B.radius.min, max: B.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit: () => window.pushHistory?.() },   // 표준 Appearance A2(경계 = B.radius 그대로 · 옛 change = 이력만)
     op: { numberId: 'chb-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약(갈래 E) 없으면 그리기 0
   lay('chb-gap', 'gap', (n) => { block.dataset.gap = String(n); rerender(); });   // 메시지 간격 = 표준 Gap 슬롯
 

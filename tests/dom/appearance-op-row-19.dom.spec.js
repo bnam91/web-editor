@@ -13,12 +13,17 @@ for (const mk of ['addAssetBlock', 'addTextBlock']) {
     await page.evaluate(async (mk) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
       const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window[mk](); }, mk);
     await page.waitForSelector('#panel-right .ui-appearance', { state: 'visible' });
-    const g = await page.evaluate(() => {
-      const cells = [...document.querySelectorAll('#panel-right .ui-appearance .ui-s2-cell')];
+    /* ★기대 바뀜(night-int 7-3 모서리 따로 caffbd6bc · 탑 261129): 모서리 넷 칸(Top left…)은 «Individual corners» 켜기 전엔 hidden 줄(ui-app-corners) — 숨은 칸(폭 0)은 재지 않고(보이는 칸만) ·
+     *   단추가 산 블럭이면 켜서 넷 칸(두 줄 · 줄마다 둘)도 같은 잣대(한 줄 · 폭 ≥ 40 · 넘침 0)로 잰다 — 칸을 줄이지 않는다(현빈 «전 17곳» 판정) */
+    const measure = () => page.evaluate(() => {
+      const cells = [...document.querySelectorAll('#panel-right .ui-appearance .ui-s2-cell')].filter((c) => c.offsetParent);
       const panel = document.getElementById('panel-right').getBoundingClientRect();
       return cells.map((c) => { const l = c.querySelector(':scope > span').getBoundingClientRect(), f = c.querySelector('.prop-icon-input').getBoundingClientRect();
         return { label: c.querySelector(':scope > span').textContent.trim(), dy: Math.abs((l.top + l.height / 2) - (f.top + f.height / 2)), fw: f.width, over: f.right > panel.right + 0.5 }; });
     });
+    let g = await measure();
+    const cb = await page.evaluate(() => { const b = document.querySelector('#panel-right .ui-appearance [data-part="end-slot"][id$="-corners"]'); if (!b || b.getAttribute('aria-disabled') === 'true') return false; b.click(); return true; });
+    if (cb) { const g2 = await measure(); expect(g2.filter((c) => /^(Top|Bottom) (left|right)$/.test(c.label)).length, '[전제] 모서리 따로 켜면 넷 칸 보임').toBe(4); g = g2; }
     expect(g.length, '[전제] Appearance 칸 있음').toBeGreaterThan(0);
     for (const c of g) {
       expect(c.dy, `★${c.label} 라벨·칸 한 줄(세로 가운데 차) ${JSON.stringify(g)}`).toBeLessThanOrEqual(4);

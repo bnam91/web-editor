@@ -149,7 +149,8 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
   }
 
   // ⒜ 양성대조 — 센서스가 실제로 세고 있다(정규식이 0건을 세고 초록나는 것 방지)
-  assert.ok(numberInputs > 150, `센서스가 깨졌다: input[type=number] 를 ${numberInputs}개밖에 못 셌다`);
+  /* ★기대 바뀜(rpqa asks S13 g2#13): 150 → 140 — 코인 두께·광택·번짐 손짠 <input type=number> 셋이 공용 슬롯 숫자(layoutSlotNumberHTML 한 줄)로 들어감(148) · 양성대조 뜻(정규식이 0건을 세는가) 그대로 */
+  assert.ok(numberInputs > 140, `센서스가 깨졌다: input[type=number] 를 ${numberInputs}개밖에 못 셌다`);
 
   // ⒝ ★핵심 — 옛 «목록»(.prop-number)은 이 중 일부만 덮었다. 타입 주도는 전부 덮는다.
   assert.ok(outsideList.length > 0,
@@ -166,7 +167,9 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
 
   // ⒟ 규약의 재료(min/max)가 실제로 칸에 붙어 있다 — 「속성이 SSOT」라는 전제의 실측
   // ★150 → 130(탑 261127 std128 모음): W2·W1 이 손짠 <input class="prop-number"> 를 공용 layoutSlotNumberHTML(_layout-section · 같은 .prop-number 를 «템플릿 한 줄»에서 그림)로 옮겨 소스 글자 수가 줄었다(be110f13b 194 → 19f3b8b3b 175 줄) — 표준을 «떠난» 게 아니라 «공용 부품으로 들어간» 것 · 표준 밖 칸이 늘면 위 ⒜·⒝가 먼저 운다
-  assert.ok(withPropNumber > 130,
+  /* ★기대 바뀜(rpqa asks A2·A9 · 지디 261128): 130 → 120 — frame 배경 투명도(ss-bgopa-num)·banner02 텍스트 X/폭/Y 손짠 <input class="prop-number"> 넷이 공용 부품(layoutSlotNumberHTML · liveXY · layoutSizeRowHTML one)으로 들어갔다(같은 .prop-number · 소스 글자만 줄어듦 · 125) */
+  /* ★기대 바뀜(rpqa w8 g2#6·14·30 · 탑 261128): 130 → 120 — count 라벨 크기·glow 넷·buzz 칸이 손짠 <input class="prop-number"> 에서 공용 layoutSlotNumberHTML 로 들어갔다(같은 .prop-number · 소스 글자만 줄어듦 · d05834ab2 = 127) · asks 갈래도 같은 까닭으로 120 */
+  assert.ok(withPropNumber > 120,
     `.prop-number 표준 칸이 ${withPropNumber}개로 줄었다 — 표준을 안 쓰는 칸이 늘었다면 그쪽부터 보라`);
 });
 
@@ -259,6 +262,8 @@ test('N9 ★센서스 — «빈 값을 값으로 다루는» 패널은 모두 �
       declared.add(rel);
       declaredFields.push(`${rel}  ${id}`);
     }
+    /* runtime 선언 — 표준 부품 칸(마크업에 data-empty 를 못 다는 칸)에 배선이 단 data-empty(가드는 실행 때 속성을 읽는다 · rpqa asks A9) */
+    for (const m of codeOnly(src).matchAll(/\.dataset\.empty\s*=\s*'(auto|meaningful)'/g)) { declared.add(rel); declaredFields.push(`${rel}  (runtime ${m[1]})`); }
   }
 
   // ⒜ 양성대조 + 목록 못 박기 (2026-09-21 실측: 233칸 중 13칸이 선언돼 있다)
@@ -283,6 +288,7 @@ test('N9 ★센서스 — «빈 값을 값으로 다루는» 패널은 모두 �
        ⛔장식이 아니다 — 빈 값에 뜻이 있다(열차 train/1121-fx 단위 전수에서 잡힘). */
     'js/liner-transform.js',          // lnr-radius — 비우면 자동(옛 곡률 / 둥글게는 글 길이)
     /* ★기대 바뀜(L4b · 현빈 L-2): annot-label-w = 표준 Layout 부품 칸(빈 칸 = 옛 값 되돌림 · 자동 = 너비 모드 드롭다운 #annot-label-w-mode) ⇒ 「빈 값 = 자동」 길이 없어져 선언 빠짐 */
+    /* ★기대 바뀜(rpqa asks A9 · 지디 261128 g4#15): bn2-h/tx/tw/ty = 표준 부품 칸 — 선언 = 배선 «el.dataset.empty = 'auto'»(아래 runtime 갈래 · 가드는 실행 때 data-empty 속성을 읽는다) · 비움 = Tuned 걷힘을 DOM rpqa-asks-a9 N2 가 잰다 */
     'js/props/prop-banner02.js',     // bn2-h/tx/tw/ty — bindAutoNum: 비우면 플래그를 걷고 프리셋/자동
     'js/props/prop-comparison.js',   // .cmp-row-h    — :251 raw==='' → arr[ri]=null
     'js/props/prop-graph.js',        // grb-fillmax-number — 1012t1G3: 비우면 dataset.fillMax 를 지운다 = 기본 분모 100(placeholder 가 그 값)

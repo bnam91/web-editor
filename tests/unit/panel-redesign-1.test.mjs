@@ -128,7 +128,7 @@ test('R5a 패딩 새 이름 — 블럭 줄 «상하패딩·좌우패딩·좌측�
   }
   const src = Object.fromEntries(files);
   assert.match(src['prop-step'], /layoutPadSlotHTML\(\{ lId: 'stb-padl-number', rId: 'stb-padr-number'/, '★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C2): 좌측·우측 패딩 = 표준 패딩 슬롯 L/R(stb-padl-number · stb-padr-number)');
-  assert.match(src['prop-table'], />좌우패딩</, '★표 «좌우 여백» → «좌우패딩»(v6)');
+  assert.match(src['prop-table'], /layoutPadSlotHTML\(\{\s*xId:\s*'tbl-padx-number'/, '★표 좌우패딩 = 표준 Layout 패딩 슬롯 x(tbl-padx-number · C1 59b15b04d 를 T1 이 받음 — 옛 «좌우패딩» 라벨 줄은 걷혔다 · 지디 261125 (나))');
   /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 태그 알약 여백 = 표준 Layout 한 칸(짧은 라벨 «태그 좌우» 그대로 · 옛 줄 title «태그 좌우패딩» 은 부품 손잡이 title 로 갈음되어 뺌) */
   assert.match(src['prop-text-template'], /layoutSizeRowHTML\(\{ prefix: 'txt-label-padx', one: \{ id: 'txt-label-padx-number', label: '태그 좌우'/, '★태그 알약 여백 = 짧은 라벨 «태그 좌우»(시안 v9 · Q24)');
   /* Q27 — 뜻이 다른 줄은 그대로 */

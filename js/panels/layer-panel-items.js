@@ -660,7 +660,9 @@ function makeLayerAssetItem(block, dragTarget, sec, depth = 1) {
   return wrapper;
 }
 
-function makeLayerRowGroup(rowEl, blocks, sec) {
+/* ★여러 칸 Row 머리 줄(0.9.14 ROW-SELECT-UI-01) — 302127c3e 가 부름을 빼 죽어 있던 것을 layer-panel.js appendRowToLayer 가 다시 부른다.
+   누르면 «그 층만» 고른다(FigCraft: 레이어에서 누른 층이 골라진다) — 자식 블럭에 .selected 를 안 단다(옛 판은 달았다). */
+function makeLayerRowGroup(rowEl, blocks, sec, depth = 1) {
   const ratioStr = rowEl.dataset.ratioStr || `${blocks.length}*1`;
   const group = document.createElement('div');
   group.className = 'layer-row-group';
@@ -674,19 +676,21 @@ function makeLayerRowGroup(rowEl, blocks, sec) {
       <rect x="1" y="1" width="4" height="10" rx="0.5"/><rect x="7" y="1" width="4" height="10" rx="0.5"/>
     </svg>
     <span class="layer-item-name">Grid</span>
-    <span class="layer-item-type">${ratioStr}</span>`;
-  header.prepend(makeIndents(1));
+    <span class="layer-item-type"></span>`;
+  // 문서 값(이름·비율)은 항상 글자로(X5 · name-axes-to-markup)
+  if (rowEl.dataset.layerName) header.querySelector('.layer-item-name').textContent = rowEl.dataset.layerName;
+  header.querySelector('.layer-item-type').textContent = ratioStr;
+  header.prepend(makeIndents(depth));
 
   const groupChildren = document.createElement('div');
   groupChildren.className = 'layer-row-children';
 
   header.addEventListener('click', e => {
+    e.stopPropagation();
     if (e.target.closest('.layer-chevron')) { group.classList.toggle('collapsed'); return; }
     window.deselectAll();
-    blocks.forEach(block => block.classList.add('selected'));
     rowEl.classList.add('row-active');
     window.syncSection(sec);
-    groupChildren.querySelectorAll('.layer-item').forEach(it => it.classList.add('active'));
     header.classList.add('active');
     window.showRowProperties(rowEl);
   });
@@ -815,6 +819,58 @@ function makeLayerGridItem(block, dragTarget, sec, depth = 1, appendRowFn) {
 }
 
 /* 레이어 Frame 아이템 생성 */
+/* 66행 LAYER-PANEL-DROP-INTO-FRAME-01 — 레이어 줄을 프레임 줄에 놓아 «안으로 넣기». 받기 몸 = 캔버스와 같은 ssEl._acceptIntoFrame(block-drag.js).
+   거절(손 0): 다중 · 섹션 줄 · 떠 있는 것(스티커·그라데이션·dataset x/y 정본·오버레이) · 자기/조상 · 이미 그 자유 프레임 자식 · 블럭/프레임/row 아닌 것 */
+function _layerIntoSrc(ssEl) {
+  if (window.layerMultiDragTargets?.length > 1 || !ssEl._acceptIntoFrame) return null;
+  const src = window.layerDragSrc?._dragTarget;
+  if (!src?.isConnected || src === ssEl || src.contains(ssEl)) return null;
+  if (src.matches('.section-block, .sticker-block, .gradient-block, .overlay-tb') || src.closest('.asset-overlay')) return null;
+  if ((src.dataset.x != null && src.dataset.y != null) || src.dataset.overlayBlock === 'true') return null;
+  if (!src.matches(`.frame-block, .row, ${window.SECTION_BLOCK_TYPE_SEL}`)) return null;
+  if (ssEl.dataset.freeLayout === 'true' && src.parentElement === ssEl) return null;
+  /* 섹션 끝 여백(섹션 층 마지막 gap) — 섹션의 «끝» 자리라 프레임에 들면 섹션 놓기 기준이 사라진다 · 프레임 안 gap 은 넣을 수 있다 */
+  if (src.classList.contains('gap-block') && src.parentElement?.matches('.section-inner, .section-merged-part')
+      && [...src.parentElement.children].filter(c => c.classList.contains('gap-block')).pop() === src) return null;
+  return src;
+}
+/* zone = 놓는 자리 · box = 자식 칸(있으면 그 안 선 자리 앞에 넣음 · 없으면 끝).
+   ★문턱 하나(머리 줄 높이 기준): 위 1/4 · 가운데 1/2 · 아래 1/4 — 가운데(25%<y<75%)만 «안으로» · 위·아래 1/4 는 손 안 대고 바깥 칸(옛 순서 바꾸기 선)으로 버블 */
+function _bindLayerInto(zone, ssEl, box, mark = zone) {
+  const free = () => ssEl.dataset.freeLayout === 'true';
+  const inMid = (e) => { const r = zone.getBoundingClientRect(); return e.clientY > r.top + r.height / 4 && e.clientY < r.bottom - r.height / 4; };
+  const inZone = (e) => window.layerDragSrc && (box || inMid(e));
+  /* 흐름 자식 칸 = 그 자리 선 · 머리 가운데 또는 자유 프레임(자리 = 바닥+16 · 순서 무시) = 머리 줄 «안으로» 테두리 */
+  const place = (e) => {
+    window.clearLayerIndicators();
+    if (!box || free()) { mark.classList.add('layer-drop-into'); return; }
+    const ind = document.createElement('div');
+    ind.className = 'layer-drop-indicator';
+    box.insertBefore(ind, window.getLayerDragAfterItem(box, e.clientY) || null);
+  };
+  zone.addEventListener('dragover', e => {
+    if (!inZone(e) || !_layerIntoSrc(ssEl)) { mark.classList.remove('layer-drop-into'); return; }   // 리뷰 ❷ 거절·띠 밖 = 막지 않고 바깥(옛 섹션 순서 바꾸기)으로
+    e.preventDefault(); e.stopPropagation();
+    place(e);
+  });
+  zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) mark.classList.remove('layer-drop-into'); });
+  zone.addEventListener('drop', e => {
+    if (!inZone(e)) return;
+    const src = _layerIntoSrc(ssEl);
+    if (!src) { mark.classList.remove('layer-drop-into'); return; }   // 리뷰 ❷ 바깥 처리기가 받는다
+    e.preventDefault(); e.stopPropagation();
+    let before = null;
+    if (box && !free()) {
+      if (!box.querySelector(':scope > .layer-drop-indicator')) place(e);
+      before = box.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null;
+      while (before && before.parentElement !== ssEl) before = before.parentElement;   // 줄은 row 안 블럭일 수 있다 → ssEl 직계까지 올림
+    }
+    window.clearLayerIndicators();
+    ssEl._acceptIntoFrame(src, before);   // 기록(넣기 전·뒤)은 받기 쪽이 한다(리뷰 ❸ · 두 길 같게)
+    window.layerDragSrc = null;
+  });
+}
+
 function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   const wrapper = document.createElement('div');
   wrapper.className = 'layer-item';
@@ -866,7 +922,9 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
        예전엔 프레임 줄만 ⇧/⌘ 를 «안 보고» deselectAll 로 시작해서, 레이어패널에서
        글자를 고른 뒤 그룹 줄을 ⇧클릭하면 먼저 고른 것이 풀렸다(실측).
        ⇒ 판정은 캔버스와 같은 toggleBlockSelect 가 한다(⇧ = ⌘ = 넣고 빼기 · 현빈 7042 피그마식). */
-    if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(ssEl, sec); return; }
+    /* ★175행 LAYER-MULTISELECT-COUNT-WRONG-01 — 도형 줄의 보조키는 «도형»을 넣고 뺀다(맨클릭 selectShapeBlock · 캔버스 ⇧/⌘ bindBlock 과 같은 단위 = shape-block).
+       옛: 래퍼(frame-block)만 켜져 도형 다중 패널이 그 도형을 안 셌다(셋 골라도 맨클릭한 하나만 · 탐침 88fabf442) */
+    if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.((_isShapeFrameEl(ssEl) && ssEl.querySelector(':scope > .shape-block')) || ssEl, sec); return; }
     // ★0919 QA(A안): 도형 줄 = 도형 선택 → 도형 속성. 래퍼 프레임 속성(Border·Layout…)을 열면
     //   Border 슬라이더가 도형 선과 별개로 래퍼에 테두리를 만들었다(«프레임처럼» 편집되는 마지막 경로).
     if (_isShapeFrameEl(ssEl) && typeof window.selectShapeBlock === 'function') {
@@ -907,7 +965,6 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   ssChildren.className = 'layer-row-children';
 
   appendFlowChildrenToLayer(ssEl, ssChildren, sec, appendRowFn, depth + 1);
-  if (ssEl.dataset.group === 'true') bindGroupLayerDrop(ssEl, ssChildren);
 
   // shape-only frame이 아니고 자식이 있으면 chevron + group 구조로 반환
   // ★도형 래퍼는 «그냥 도형» — 자식 수와 무관하게 쉐브론 없는 단일 행(0918 A안, SSOT 직속 판정).
@@ -973,11 +1030,14 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
 
     group.appendChild(header);
     group.appendChild(ssChildren);
+    if (!isGroup) { _bindLayerInto(header, ssEl, null); _bindLayerInto(ssChildren, ssEl, ssChildren, header); }
+    else bindGroupLayerDrop(ssEl, ssChildren, header);   // 174행 — 그룹 머리 가운데 1/2 = 그룹 안 끝(받기 몸 = 자식 칸과 같은 bindGroupLayerDrop)
 
     ssEl._layerItem = header;
     return group;
   }
 
+  if (!isGroup && !isShapeOnly) _bindLayerInto(wrapper, ssEl, null);   // 빈 프레임 줄 = 머리 가운데
   return wrapper;
 }
 
@@ -995,7 +1055,7 @@ window.layerRowKey = _rowKey;   // layer-panel.js 의 «역할 없는 줄» 후�
    피그마식: 끌어서 그룹을 떠나는 길은 레이어 패널뿐이고(캔버스 끌기는 block-drag.js 가 막는다), 들어오는 것도 여기서. 화면 자리는 그대로(좌표를 그룹 안쪽 원점으로 바꾼다) · 상자는 자식을 따라 늘어난다(R1 · growGroupToFitChildren).
    ⛔다른 섹션 것·그룹 자신·그 조상·오버레이 줄은 안 받는다(그땐 섹션 목록 처리기로 안 넘기고 그냥 무시 — 놓을 자리가 그룹 안이었으니).
    shortcut: 회전·뒤집힌 조상 안에선 화면 자리가 어긋난다(_placeInFreeFrame 과 같은 한계) — 문제로 오면 measureLocalBasis 로. */
-function bindGroupLayerDrop(groupEl, list) {
+function bindGroupLayerDrop(groupEl, list, head = null) {
   let raf = null;
   const placeLine = (y) => {
     window.clearLayerIndicators?.();
@@ -1019,7 +1079,26 @@ function bindGroupLayerDrop(groupEl, list) {
     e.preventDefault(); e.stopPropagation();
     if (raf) { cancelAnimationFrame(raf); raf = null; }
     if (!list.querySelector(':scope > .layer-drop-indicator')) placeLine(e.clientY);
-    const ref = list.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null;
+    accept(src, list.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null);
+  });
+  /* ★174행 LAYER-GROUP-ROW-DROP-NO-INTO-01 — Group 머리 줄도 프레임 머리 줄과 같은 문턱(66행 _bindLayerInto): 가운데 1/2 = 그룹 «안» 맨 끝(테두리 표시) · 위·아래 1/4 = 손 안 대고 바깥 칸(옛 순서 바꾸기)으로 버블.
+     옛: 그룹 머리엔 받는 처리기가 없어 놓으면 바깥(부모 프레임 R 또는 섹션)으로 갔다 */
+  if (head) {
+    const inMid = (e) => { const r = head.getBoundingClientRect(); return e.clientY > r.top + r.height / 4 && e.clientY < r.bottom - r.height / 4; };
+    head.addEventListener('dragover', (e) => {
+      if (!inMid(e) || !ok(window.layerDragSrc?._dragTarget)) { head.classList.remove('layer-drop-into'); return; }
+      e.preventDefault(); e.stopPropagation();
+      window.clearLayerIndicators?.(); head.classList.add('layer-drop-into');
+    });
+    head.addEventListener('dragleave', (e) => { if (!head.contains(e.relatedTarget)) head.classList.remove('layer-drop-into'); });
+    head.addEventListener('drop', (e) => {
+      const src = window.layerDragSrc?._dragTarget;
+      if (!inMid(e) || !ok(src)) return;
+      e.preventDefault(); e.stopPropagation();
+      accept(src, null);
+    });
+  }
+  function accept(src, ref) {
     const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets.filter(ok) : null;
     const els = (multi?.length ? multi : [src]).filter((el, _i, a) => !a.some((o) => o !== el && o.contains(el))).sort(   // 리뷰2 ④ — 조상이 같이 골라졌으면 자식은 조상째 간다(안 거르면 프레임 밖 형제로 빠졌다)
       (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
@@ -1062,7 +1141,7 @@ function bindGroupLayerDrop(groupEl, list) {
     window.triggerAutoSave?.();
     window.layerDragSrc = null;
     window.layerMultiDragTargets = null;
-  });
+  }
 }
 
 export {
@@ -1074,5 +1153,6 @@ export {
   makeLayerFrameItem,
   makeLayerAssetItem,
   makeLayerGridItem,
+  makeLayerRowGroup,
   appendFlowChildrenToLayer,
 };

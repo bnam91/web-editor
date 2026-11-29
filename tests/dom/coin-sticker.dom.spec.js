@@ -370,7 +370,7 @@ test('K6 두께 · 광택 — 숫자칸이 그림에 닿는다', async ({ page }
   await expect.poll(async () => (await read(page, id)).d.coinK).toBe('40');
   const b = await read(page, id);
   expect(b.viewBox, '두께 40 → viewBox ±90').toBe('-90 -90 180 180');
-  expect(await page.inputValue('#stk-coin-k'), '슬라이더가 숫자칸을 따라온다').toBe('40');
+  expect(await page.inputValue('#stk-coin-k-num'), '칸 = 그린 값').toBe('40');   /* ★기대 바뀜(rpqa asks S13 g2#13 · 탑 261128 ⓑ — 코인 두께·광택·번짐 · 파티클 번짐 = 표준 슬롯 숫자(슬라이더 걷음 · 숫자 칸 id·범위 무변)) */
   await typeInto(page, '#stk-coin-k-num', 99);
   await expect.poll(async () => (await read(page, id)).d.coinK, '범위(8~40) 밖은 끝값으로').toBe('40');
   expect(await page.inputValue('#stk-coin-k-num'), '칸 = 저장값').toBe('40');
