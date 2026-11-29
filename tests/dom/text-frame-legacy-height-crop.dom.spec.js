@@ -11,14 +11,21 @@
  * 지디 리뷰(cbede4257): H14 [양성 ①] flex 행·grid 안(옆 300 · 짧은 글 · 인라인 104) = 열기 바이트 0 · H15 [양성 ②] 이력 있는 페이지 갔다 오기 + 글꼴 대기 = 꼭대기 = 펴진 꼴
  * H16 [양성 ③] 글꼴 대기 중 다른 페이지로 간 뒤 늦은 콜백 = 지금 문서 손 0 · H17 [음성 ⑤] «내용 자르기» 끈 글 프레임(보임 = 잘림 아님) = 손 0
  * 지디 리뷰2(08f45eec9): H18 [양성 ❶] 열기(글꼴 대기) → 안 오른 편집 → 다른 페이지 → 돌아옴(대기) → 준비 = ⌘Z 한 번에 그 편집이 지워짐(바닥에 안 접힘)
- * H19 [양성 ❷] 글꼴 대기 중 입력(이력 안 오름) → 준비 = ⌘Z 로 그 입력이 지워짐 · H20 [음성 ④] 효과(광)로 CSS visible 인 글 프레임 = 열어도 손 0 */
+ * H19 [양성 ❷] 글꼴 대기 중 입력(이력 안 오름) → 준비 = ⌘Z 로 그 입력이 지워짐 · H20 [음성 ④] 효과(광)로 CSS visible 인 글 프레임 = 열어도 손 0
+ * 지디 리뷰3(88e9e1012): (H21 뺌 — 실측: 툴바 넣기는 «도형 추가» 칸을 만들어 접힘 꼴이 아님 · ❶ 접힘 꼴은 H18·H22 가 문다) · H22 [양성 ❶] 누른 채 준비 → 놓은 손짓의 click 편집 = ⌘Z 로 지워짐(재시도가 안 접음)
+ * H23 [양성 ❸] 내용 있는 페이지 지우기 → 다음 장(잘린 옛 프레임) 펴짐 · 편집 ⌘Z 뒤에도 펴짐 · H24 [양성 ❷] 비동기 펴기 바로 뒤 편집 = 미저장으로 남음(버려지지 않음) */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, ORIGIN } = require('./_root-harness.js');
 const LONG = '고디터 꿀팁 — 프레임 폭을 줄여도 글이 잘리면 안 된다';
 
-async function scene(page, { fixedH, inlineH = 104, extra = null, open = true } = {}) {
+async function scene(page, { fixedH, inlineH = 104, extra = null, open = true, project = false } = {}) {
   await page.setViewportSize({ width: 1600, height: 1300 });
   const errs = await bootApp(page);
+  if (project) {   // 프로젝트 id 가 있어야 자동저장이 돈다(autosave-max-wait-354 꼴) — 미저장 잼(H24·H25)용
+    await page.goto(`${ORIGIN}/index.html?project=tf111-${Date.now()}`);
+    await page.waitForFunction(() => typeof window.rebindAll === 'function' && typeof window.addSection === 'function', null, { timeout: 20000 });
+    await page.waitForFunction(() => document.readyState === 'complete');
+  }
   await page.evaluate(async ({ LONG, fixedH, inlineH, extra }) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     const sec = await window.addSection(); sec.id = 'sA'; window.applyZoom?.(100);
@@ -174,7 +181,7 @@ test('H8 [지킴] 열기만으로 자동저장 예약·dirty·이력 걸음 0', 
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('H9 글꼴 대기 — 대기 중엔 안 잼 · 준비 뒤 펴짐 · 이력 바닥 = 펴진 꼴', async ({ page }) => {
+test('H9 글꼴 대기 — 대기 중엔 안 잼 · 준비 뒤 펴짐 · 이력·dirty·자동저장 0(바닥 다시 찍기 없음 · 리뷰3 뒤)', async ({ page }) => {
   const errs = await scene(page, { open: false });
   await pendFonts(page);
   await reopen(page);
@@ -186,10 +193,6 @@ test('H9 글꼴 대기 — 대기 중엔 안 잼 · 준비 뒤 펴짐 · 이력 
   expect(d.fH >= d.textH, `★준비 뒤 펴짐 ${JSON.stringify(d)}`).toBe(true);
   const st = await page.evaluate(() => ({ pos: window.historyPos, dirty: !!window.state?._canvasDirty, pending: !!window.__autoSaveDeferState?.().pending }));
   expect(st, '★이력 0 · dirty 0 · 자동저장 예약 0').toEqual({ pos: 0, dirty: false, pending: false });
-  /* 바닥 = 펴진 꼴: 편집 한 걸음 → ⌘Z → 여전히 펴짐 */
-  await page.evaluate(() => { document.getElementById('sA').dataset.probe = '1'; window.pushHistory?.('probe'); window.undo(); });
-  const d2 = await dims(page);
-  expect(d2.fH >= d2.textH, `★⌘Z 뒤에도 펴짐(바닥이 잘린 꼴 아님) ${JSON.stringify(d2)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -317,15 +320,18 @@ test('H16 [양성 ③] 글꼴 대기 중 다른 페이지로 간 뒤 늦은 콜�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('H17 [음성 ⑤] «내용 자르기» 끈 글 프레임(넘쳐도 보임 = 잘림 아님) = 열어도 손 0', async ({ page }) => {
+test('H17 [음성 ⑤] 「내용 자르기」 켬(computed clip) = 열어도 손 0 · 끔(computed visible) = 기본과 같이 올림', async ({ page }) => {
   const errs = await scene(page, { open: false });
-  const ov = await page.evaluate(() => { const tf = document.getElementById('TF'); const ov0 = getComputedStyle(tf).overflow; tf.dataset.clipContent = 'false'; return { ov0, ov1: getComputedStyle(tf).overflow }; });
-  expect(ov.ov0, '[전제] 기본 글 프레임 = 자름(computed overflow)').toBe('clip');
-  expect(ov.ov1, '[전제] 끔 = 넘쳐 보임(computed overflow)').toBe('visible');
+  const ov = await page.evaluate(() => { const tf = document.getElementById('TF'); const ov0 = getComputedStyle(tf).overflow; tf.dataset.clipContent = 'true'; return { ov0, ovOn: getComputedStyle(tf).overflow }; });
+  expect(ov, '[전제] 기본 = 안 자름(ⓑ) · 켬 = 자름(computed overflow)').toEqual({ ov0: 'visible', ovOn: 'clip' });
   const s0 = await reopen(page);
   const s1 = await page.evaluate(() => window.serializeProject());
-  expect(tfTag(s0), '[전제] 저장본 clip-content 끔').toContain('data-clip-content="false"');
-  expect(tfTag(s1), '★태그 그대로(안 잘렸으니 펼 것 없음)').toBe(tfTag(s0));
+  expect(tfTag(s1), '★켬 = 태그 그대로(자르라는 창)').toBe(tfTag(s0));
+  await page.evaluate(() => { document.getElementById('TF').dataset.clipContent = 'false'; });
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('TF')).overflow), '[전제] 끔 = visible').toBe('visible');
+  await reopen(page);
+  const d = await dims(page);
+  expect(d.fH >= d.textH, `★끔 = 기본과 같이 올림 ${JSON.stringify(d)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -363,13 +369,65 @@ test('H19 [양성 ❷] 글꼴 대기 중 입력(이력 안 오름) → 준비 = 
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('H20 [음성 ④] 효과(광 tb-glow)로 CSS visible 인 글 프레임 = 열어도 손 0', async ({ page }) => {
+test('H20 [지킴 ④] 효과(광 tb-glow) 글 프레임도 기본과 같이 올림(ⓑ 뒤 모든 글 프레임이 visible — 작은 상자 = 아래 블럭 위로 넘침)', async ({ page }) => {
   const errs = await scene(page, { open: false });
-  const ov = await page.evaluate(() => { const ce = document.querySelector('#TF [class^="tb-"]'); ce.classList.add('tb-glow'); return getComputedStyle(document.getElementById('TF')).overflow; });
-  expect(ov, '[전제] 광 = 안 자름(computed overflow)').toBe('visible');
-  const s0 = await reopen(page);
-  const s1 = await page.evaluate(() => window.serializeProject());
-  expect(tfTag(s0), '[전제] 저장본 인라인 104').toContain('height: 104px');
-  expect(tfTag(s1), '★태그 그대로(안 잘려 보이니 펼 것 없음)').toBe(tfTag(s0));
+  const ov = await page.evaluate(() => { document.querySelector('#TF [class^="tb-"]').classList.add('tb-glow'); return getComputedStyle(document.getElementById('TF')).overflow; });
+  expect(ov, '[전제] 광 = visible').toBe('visible');
+  await reopen(page);
+  const d = await dims(page);
+  expect(d.fH >= d.textH, `★올림 ${JSON.stringify(d)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+const ready = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+test('H22 [양성 ❶] 누른 채 글꼴 준비 → 놓은 손짓의 click 편집 = ⌘Z 로 지워짐', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  await pendFonts(page);
+  await reopen(page);
+  await page.evaluate(() => { const b = document.createElement('div'); b.id = 'PB'; b.style.cssText = 'position:fixed;left:4px;top:4px;width:24px;height:24px;z-index:99999;background:#f0f'; b.addEventListener('click', () => { document.getElementById('sA').dataset.clicked = '1'; }); document.body.appendChild(b); });
+  await page.mouse.move(16, 16); await page.mouse.down();
+  await page.evaluate(() => window.__relFonts()); await settle(page);
+  expect(await page.evaluate(() => document.getElementById('TF').style.height), '[전제] 펴짐(누른 채)').toBe('');
+  await page.mouse.up(); await settle(page, 200);
+  expect(await page.evaluate(() => document.getElementById('sA').dataset.clicked ?? null), '[전제] click 편집 됨').toBe('1');
+  await page.evaluate(() => window.undo()); await ready(page);
+  expect(await page.evaluate(() => document.getElementById('sA')?.dataset.clicked ?? null), '★⌘Z 로 click 편집이 지워짐(놓은 뒤 재시도가 안 접음)').toBe(null);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H23 내용 있는 페이지 지우기 → 다음 장 펴짐 · 편집 ⌘Z = 그 편집만', async ({ page }) => {
+  const errs = await scene(page, { open: false });   // A = 잘린 옛 글 프레임(라이브)
+  await toNewPage(page);
+  await page.evaluate(async () => { await window.addSection(); window.confirm = () => true; await window.deletePage(window.state.currentPageId); });
+  await ready(page);
+  expect(await page.evaluate(() => [window.state.currentPageId === window.__pA, !!document.getElementById('TF')]), '[전제] A 로 옴').toEqual([true, true]);
+  const d = await dims(page);
+  expect(d.fH >= d.textH, `[전제] 펴짐 ${JSON.stringify(d)}`).toBe(true);
+  await page.evaluate(() => { document.getElementById('sA').dataset.probe = '3'; window.pushHistory('probe'); window.undo(); });
+  expect(await page.evaluate(() => document.getElementById('sA').dataset.probe ?? null), '★⌘Z 한 번 = 그 편집만 되돌림(바닥 다시 찍기 없음 · 리뷰3 뒤)').toBe(null);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H24 [양성 ❷] 비동기 펴기 바로 뒤(다음 틱) 편집 = 미저장으로 남음(버려지지 않음)', async ({ page }) => {
+  const errs = await scene(page, { open: false, project: true });
+  await pendFonts(page);
+  await reopen(page);
+  await page.waitForFunction(() => !window.hasUnsavedChanges(), null, { timeout: 10000 });
+  await page.evaluate(() => { document.fonts.ready.then(() => setTimeout(() => { document.getElementById('sA').dataset.k = '1'; }, 0)); window.__relFonts(); });
+  await settle(page, 120);
+  const st = await page.evaluate(() => ({ lifted: !document.getElementById('TF').style.height, k: document.getElementById('sA').dataset.k ?? null, unsaved: window.hasUnsavedChanges() }));
+  expect([st.lifted, st.k], `[전제] 펴짐 · 편집 됨 ${JSON.stringify(st)}`).toEqual([true, '1']);
+  expect(st.unsaved, '★펴기 바로 뒤 편집 = 미저장(억제 창이 삼키지 않음)').toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H25 [지킴] 비동기 펴기만으론 미저장 0', async ({ page }) => {
+  const errs = await scene(page, { open: false, project: true });
+  await pendFonts(page);
+  await reopen(page);
+  await page.waitForFunction(() => !window.hasUnsavedChanges(), null, { timeout: 10000 });
+  await page.evaluate(() => window.__relFonts()); await settle(page, 400);
+  expect(await page.evaluate(() => [document.getElementById('TF').style.height, window.hasUnsavedChanges()]), '★펴짐 · 미저장 0').toEqual(['', false]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
