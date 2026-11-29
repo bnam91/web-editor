@@ -628,6 +628,7 @@ function makeLayerAssetItem(block, dragTarget, sec, depth = 1) {
         return r;
       })();
       insertIntoOverlay(container);
+      window.__gdTextTone?.syncFrameTextTone?.(container);   // 0.9.14 278 ③ — 칠 프레임에서 그림 위 글로 = 옛 자동색 표식 걷기(문 ⓑ)
       window.clearLayerIndicators();
       window.buildLayerPanel();
       window.pushHistory();
@@ -1054,7 +1055,7 @@ function bindGroupLayerDrop(groupEl, list) {
       window.applyFrameRotationMargin?.(el);   // absolute 면 rotMarginY 를 걷는다(frame-geometry)
       window.rebirthFlowUnit?.(el);   // 끌기 처리기는 묶일 때의 position 으로 갈린다(section-drag.js rebirthFlowUnit 머리말) — 흐름 → 좌표도 다시 묶는다
     });
-    els.forEach((el) => growGroupToFitChildren(document.getElementById(el.id) || el));
+    els.forEach((el) => { const live = document.getElementById(el.id) || el; growGroupToFitChildren(live); window.__gdTextTone?.syncFrameTextTone?.(live); });   // rebirth 가 el 을 사본으로 갈았다 → 산 쪽   // 0.9.14 278 ③ — 칠 그룹 안팎 = 문 ⓑ · pushHistory «앞»
     window.clearLayerIndicators?.();
     window.buildLayerPanel?.();
     window.pushHistory?.('레이어 그룹 안으로');
