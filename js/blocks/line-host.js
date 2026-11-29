@@ -667,6 +667,8 @@ function _mountLineUi(block, host, addr, { synthetic = false } = {}) {
     + (img ? grdLineUi.imageSectionHtml(anyHit, block, host) : '')
     + (hit ? grdLineUi.typoSectionsHtml(hit, block) : '');
   if (!_insertAfterHeader(html)) return;
+  const lbl = document.querySelector('#panel-right .prop-block-label');
+  if (lbl) lbl.title = anyHit ? '' : host.noHitHint || '';   // 공용 S7 — 옛 noHit 힌트 줄 → 이름줄 title(같은 문장)
   if (cur) grdLineUi.wireLineBar(block, cur, host);
   if (cur && cur.li !== null) grdLineUi.wireLineSection(block, cur, host);
   if (img) grdLineUi.wireImageSection(block, cur, host);

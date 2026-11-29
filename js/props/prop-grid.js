@@ -1681,10 +1681,7 @@ const _GRD_DUP_DEL_BTNS = `        <button id="grd-line-dup-btn" class="prop-btn
 function _grdLineBarHtml(anyHit, block, host = null) {
   const H = host || _grdGridHost(block);
   if (!anyHit) {
-    return H.noHitHint && `
-    <div class="prop-section" data-scope="line">
-      <div class="prop-hint">${H.noHitHint}</div>
-    </div>`;
+    return '';   // 공용 S7(탑 판정 · g1 typo#15) — 줄 안 고름 = 줄바 절 안 그림(t2-05 그리드 꼴) · noHitHint 문장 = 블럭 이름줄 title(line-host _mountLineUi)
   }
   const { r, c, li, line } = anyHit;
   if (li === null) {
