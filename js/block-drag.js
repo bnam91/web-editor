@@ -1022,7 +1022,10 @@ function bindBlock(block) {
         const _cursorOut = () => { const r = _dragOutParentFrame.getBoundingClientRect(); return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom; };
         const outside = (elCX < -mX || elCX > fw + mX ||
                          elCY < -mY || elCY > fh + mY) && _cursorOut();
-        if (outside) {
+        /* ★176(미카사 · 지디 261129) — 부모 «안» 형제 프레임 위도 «그 프레임으로 놓기»다(FREE-FRAME-SIBLING-DROP-A-01 · 프레임 자식 끌기 _bindAbsCellDrag 와 같은 판정 _frameOutsideParentAt).
+           옛: 이 일반 블록 길은 부모 밖일 때만 다른 프레임을 봐서 R 안 형제 B 위에 놓아도 R 그대로 · 들어감 표시 0. 그룹 안·여럿 끌기는 종전 그대로. */
+        const _sib = !outside && !_inGroup && !multiPeers.length && _frameOutsideParentAt(ev, dragEl, _dragOutParentFrame);
+        if (outside || _sib) {
           draggedOutside = true;
           hideGuides();
           _out = _trackOutFrame(_out, ev, dragEl, _dragOutParentSection);
