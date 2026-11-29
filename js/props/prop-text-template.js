@@ -10,7 +10,7 @@ import { fxSectionParts } from '../effects-registry.js';   // 전역 숨은 의�
 /* T7 — 글머리 명부·판정은 ★한 자리(text-type-class.js). 패널과 배선이 ★같은 하나를 본다. */
 import { BULLET_LIST_STYLES, bulletListStyleOf } from './text-type-class.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
-import { layoutSizeRowHTML, layoutGapSlotHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
 
 export function buildTextPanelSpec(state) {
   const {
@@ -176,37 +176,14 @@ export function buildTextPanelSpec(state) {
       <div id="txt-label-padx-wrap" style="display:${isLabel && !labelIsCircle ? 'block' : 'none'}">
       ${layoutSizeRowHTML({ prefix: 'txt-label-padx', one: { id: 'txt-label-padx-number', label: '태그 좌우', min: 0, max: 100, value: labelPadX } })}
       </div>
-      <div class="prop-row">
-        <span class="prop-label">상하패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>   <!-- C3 — 걷은 슬라이더 자리(숫자 끝 = 옵션 칼럼 앞 · 사슬 = 칼럼 끝 · P8 꼴 그대로) -->
-        <input type="number" class="prop-number" id="txt-pv-number" min="0" max="120" value="${currentPadT}"${isSpeechBubble ? ' disabled title="말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요" style="opacity:var(--ui-disabled-opacity);cursor:not-allowed"' : ''}>
-      </div>${/* ★⑷㉣ 현빈 sb_ts0he_4lus8he — 말풍선 꼬리는 블럭 기준 absolute 라 상하 여백을 주면 몸통에서 떨어진다 ⇒ 칸은 «숨기지 않고» 막는다.
-         1120b B1(현빈 261120) — 까닭 힌트 줄(#txt-pv-bubble-hint)은 걷음(막힌 칸 그대로). */ ''}
-      <!-- ★표준 Layout(C3) — 패딩 슬라이더 넷 걷음(숫자 칸 · 잠금 사슬 · 줄 id 그대로 — 좌·우 따로 칸은 부품 슬롯(두 칸 고정)에 없어 옛 줄 꼴 유지) -->
-      <!-- 재설계 1차 ⑤ — 잠금 = «좌우패딩» 한 줄(둘을 같이) · 풂 = 그 줄(라벨·사슬만 · 슬라이더 자리 비움) + 좌측패딩 + 우측패딩. 사슬은 늘 같은 자리(줄 끝) -->
+      ${/* 공용 S15(g1#24 · S2 와 같은 뿌리) — 손짠 상하·좌우·좌측·우측 줄 넷 → 표준 패딩 슬롯 세 줄(asks A8 그릇 때문에 한 줄 대신 세 줄 · id·키·배선 그대로)
+           ① ↕ 상하만(S2 yId 꼴 · 그릇 밖 = 태그도 보임) — 말풍선 = 막힌 칸 + 까닭 title(★⑷㉣ 현빈 sb_ts0he_4lus8he · 꼬리 absolute) */ ''}
+      ${layoutPadSlotHTML({ yId: 'txt-pv-number', y: currentPadT, max: 120, yWhy: isSpeechBubble ? '말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요' : '' })}
       <div id="txt-ph-wrap"${isLabel ? ' hidden' : ''}>${/* A8(지디 261128 · g1#8) — 태그일 땐 글 좌우패딩(블럭 여백) 숨김 · 위 «태그 좌우»가 Padding 첫 줄 · 키·id 무변 · 타입 바꿈 = prop-text-wireup-type 이 같이 */ ''}
-      <div class="prop-row" id="txt-ph-row">
-        <span class="prop-label">좌우패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <input type="number" class="prop-number" id="txt-ph-number" min="0" max="120" value="${currentPadL}"${phLinked ? '' : ' style="visibility:hidden"'}>
-        <button class="prop-chain-btn${phLinked ? ' active' : ''}" id="txt-ph-chain" title="좌우 잠금/풂" aria-pressed="${phLinked ? 'true' : 'false'}">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
-            <rect x="0.5" y="3.5" width="4" height="5" rx="2"/>
-            <rect x="7.5" y="3.5" width="4" height="5" rx="2"/>
-            <line ${phLinked ? 'x1="4.5" y1="6" x2="7.5" y2="6"' : 'x1="5.2" y1="4.8" x2="6.8" y2="7.2"'} stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-      <div class="prop-row" id="txt-pl-row"${phLinked ? ' hidden' : ''}>
-        <span class="prop-label">좌측패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <input type="number" class="prop-number" id="txt-pl-number" min="0" max="120" value="${currentPadL}">
-      </div>
-      <div class="prop-row" id="txt-pr-row"${phLinked ? ' hidden' : ''}>
-        <span class="prop-label">우측패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <input type="number" class="prop-number" id="txt-pr-number" min="0" max="120" value="${currentPadR}">
-      </div>
+      ${/* ② ↔ 좌우 한 칸 + 잠금 사슬(재설계 1차 ⑤ · 잠금 = 둘을 같이 · 풂 = 칸 자리만 남김) ③ 풂 = L/R 두 칸(줄 id txt-pl-row · 옛 우측 줄 id txt-pr-row = R 칸 · 배선이 hidden 토글 · id 무변) */ ''}
+      ${layoutPadSlotHTML({ xId: 'txt-ph-number', x: currentPadL, max: 120, chainId: 'txt-ph-chain', chainOn: phLinked, chainWhy: '좌우 잠금/풂', rowId: 'txt-ph-row', xHide: !phLinked,
+        chainIcon: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="0.5" y="3.5" width="4" height="5" rx="2"/><rect x="7.5" y="3.5" width="4" height="5" rx="2"/><line ${phLinked ? 'x1="4.5" y1="6" x2="7.5" y2="6"' : 'x1="5.2" y1="4.8" x2="6.8" y2="7.2"'} stroke-linecap="round"/></svg>` })}   ${/* QA 경3 — 사슬 그림 = 저장된 잠금/풂(배선 CHAIN_SVG_* 와 같은 꼴) */ ''}
+      ${layoutPadSlotHTML({ lId: 'txt-pl-number', rId: 'txt-pr-number', l: currentPadL, r: currentPadR, max: 120, rowId: 'txt-pl-row', rowHidden: phLinked, rCellId: 'txt-pr-row' })}
       </div>`;
 
   /* ★태그(Tag) — 모양 단추 = Appearance(A8 지디 261128 · g1#9 · 옛 Typography · #label-style-section id 그대로 — 기존 spec 이 이 id 안의 .prop-btn-full 을 잰다) ·
