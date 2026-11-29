@@ -16,7 +16,9 @@ async function chat(page) {
   });
   return { errs, id };
 }
-const click = async (page, sel) => { const r = await waitStableRect(page, sel); await page.mouse.click(r.cx, r.cy); await page.waitForTimeout(140); };
+const click = async (page, sel) => { const r = await waitStableRect(page, sel); await page.mouse.click(r.cx, r.cy); };   // 고정 대기 0(W3) — 누른 뒤는 부르는 쪽이 조건으로 기다림
+const TITLE = '메시지를 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집';
+const waitTitle = (page) => page.waitForFunction((t) => document.querySelector('#panel-right .prop-block-label')?.title === t, TITLE);
 const read = (page) => page.evaluate(() => ({
   bar: document.querySelectorAll('#ln-line-panel [data-scope="line"]').length,
   hint: [...document.querySelectorAll('#panel-right .prop-hint')].some((h) => /한 번 더 누르면/.test(h.textContent)),
@@ -27,18 +29,21 @@ const read = (page) => page.evaluate(() => ({
 test('S7 noHit 챗 — 줄바 절 없음 · 같은 문장 = 블럭 이름줄 title', async ({ page }) => {
   const { errs, id } = await chat(page);
   await click(page, `#${id} .chb-btext[data-msg-idx="1"]`);
+  await waitTitle(page);
   const r = await read(page);
   console.log('S7', JSON.stringify(r));
   expect(r.hint, '★힌트 줄 걷음').toBe(false);
   expect(r.bar, '★noHit 줄바 절 안 그림(t2-05 꼴)').toBe(0);
-  expect(r.title, '★같은 문장 = 블럭 이름줄 title').toBe('메시지를 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집');
+  expect(r.title, '★같은 문장 = 블럭 이름줄 title').toBe(TITLE);
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
 test('S7 [지킴] 메시지 고른 뒤 줄바 그대로(＋ 줄 추가) · title 걷힘', async ({ page }) => {
   const { errs, id } = await chat(page);
   await click(page, `#${id} .chb-btext[data-msg-idx="1"]`);
+  await waitTitle(page);
   await click(page, `#${id} .chb-btext[data-msg-idx="1"]`);
+  await page.waitForFunction(() => !!document.getElementById('grd-line-add-kind'));
   const r = await read(page);
   expect(r.add, '＋ 줄 추가').toBe(true);
   expect(r.bar).toBeGreaterThan(0);
