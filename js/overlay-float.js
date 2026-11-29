@@ -725,6 +725,7 @@ function _rehost(posEl, host, before) {
   if (before && before !== posEl && before.parentElement === host) host.insertBefore(posEl, before);
   else host.appendChild(posEl);
   _applyOverlayPos(posEl, x, y);
+  window.__gdTextTone?.syncFrameTextTone?.(posEl);   // 0.9.14 278 ② — 주인 바뀜 = 바탕 바뀜 → 자동 색 다시(끌어 놓기·레이어 섹션 놓기·여럿 끌기 모두 이 문)
   return true;
 }
 /* ★IAL-03 ①(188행 · 새는 길 = 레이어 패널 끌기) — 떠 있는 것을 레이어 섹션 목록에 놓으면 흐름(.section-inner)에 넣지 않는다:
@@ -965,6 +966,7 @@ export function bindFloatMoveDrag(posEl) {
           const pr = p.el.getBoundingClientRect();
           if (_rehost(p.el, _dropHostAt(p.el, ps, pr.left + pr.width / 2, pr.top + pr.height / 2))) _peerRehosted = true;
         }
+        if ((floatHostOf(posEl) || sec) !== host0) window.__gdTextTone?.syncFrameTextTone?.(posEl);   // 0.9.14 278 ② — 프레임 밖으로 나간 순간 onMove 가 sec.appendChild 로 이미 옮겨 _rehost 는 «같은 주인»이라 빠진다 → 시작 주인과 견줘 맞춤(인텔 탐침 FL1)
         if ((floatHostOf(posEl) || sec) !== host0 || _peerRehosted) window.buildLayerPanel?.();   // S5-2 «레이어 패널 갱신 안 됨»
         /* ★«끝 표본» — 시작 표본(_hist.arm)과 짝이다. 둘 다 있어야 앞뒤 어느 이웃
            (push-before 삽입 · push-after 패널)을 만나도 표본이 빈 칸 없이 이어진다. */
