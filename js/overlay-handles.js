@@ -4808,9 +4808,10 @@ function _liftTextFrameInlineHeight(el) {
    @returns 바로 옮긴 개수(글꼴 대기면 0) */
 function _liftCroppedTextFrames(root) {
   let n = 0;
-  for (const el of root.querySelectorAll('.frame-block[data-text-frame="true"]')) {
-    if (!el.style.height || el.dataset.overlayBlock === 'true' || clipsContent(el) === false || !el.isConnected || !el.getClientRects().length) continue;
-    const pos = getComputedStyle(el).position; if (pos === 'absolute' || pos === 'fixed') continue;
+  for (const el of [...root.querySelectorAll('.frame-block[data-text-frame="true"]')].reverse()) {   // 안쪽부터(리뷰2 ③ — 바깥이 안쪽 잘린 채로 재이지 않게)
+    if (!el.style.height || el.dataset.overlayBlock === 'true' || !el.isConnected || !el.getClientRects().length) continue;
+    const cs = getComputedStyle(el); if (cs.position === 'absolute' || cs.position === 'fixed') continue;
+    if (cs.overflowY === 'visible' || clipsContent(el) === false) continue;   // 실제로 안 자름(효과 점·광·선·모서리·부드러운 그림자·기울임 = CSS visible · 내용 자르기 끔) = 잘림 아님(리뷰2 ④) · shortcut: 골린 글 프레임도 visible 이라 글꼴 대기 중 고르면 다음 열기까지 잘린 채
     const ph = parseFloat(el.style.height); if (!(ph > 0)) continue;
     if (el.scrollHeight <= el.clientHeight + 1) continue;   // ㉠ 그려진 그대로 안 넘침
     const raw = el.getAttribute('style');
@@ -4828,14 +4829,26 @@ export function liftCroppedTextFramesOnOpen(root) {
   const fonts = document.fonts;
   if (!fonts || fonts.status === 'loaded') return _liftCroppedTextFrames(root);
   const pageId = window.state?.currentPageId, sec0 = root.querySelector('.section-block');
+  /* 열기 뒤 입력(타이핑·키)이 있었으면 꼭대기를 다시 찍지 않는다 — 아직 이력에 안 오른 입력이 열기 바닥에 접혀 ⌘Z 로 못 지운다(리뷰2 ❷) */
+  let typed = false; const onIn = () => { typed = true; };
+  document.addEventListener('input', onIn, true); document.addEventListener('keydown', onIn, true);
+  const off = () => { document.removeEventListener('input', onIn, true); document.removeEventListener('keydown', onIn, true); };
+  /* 꼭대기는 «이 열기가 이력 리셋으로 만든 바닥»일 때만 잡는다 = 칸 하나(pos 0 · len 1) ∧ 이 부름 뒤에 생긴 칸(seq ≥ 부른 때 꼭대기 seq · _seq 는 전역 오름).
+     되살린 더미(adoptHistoryFor = 다시 온 페이지)의 바닥은 옛 seq 이고, push-before 라 아직 안 오른 편집이 라이브에만 있을 수 있어 다시 찍으면 그 걸음이 바닥에 접힌다(리뷰2 ❶)
+     ⇒ 그 길은 안 찍는다. shortcut: 그 길은 ⌘Z 끝까지 가면 잘린 꼴, 다시 열면 펴짐 */
+  const seq0 = window.getHistoryTip?.()?.seq ?? -1;
   let tipSeq = null;
-  const settled = new Promise((res) => { let done = false; const go = () => { if (done) return; done = true; tipSeq = window.getHistoryTip?.()?.seq ?? null; res(); }; requestAnimationFrame(go); setTimeout(go, 250); });   // rAF 가 안 도는 가려진 창 = 타이머가 받는다
+  const settled = new Promise((res) => { let done = false; const go = () => { if (done) return; done = true; const t = window.getHistoryTip?.(); tipSeq = (t && t.pos === 0 && t.len === 1 && t.seq != null && t.seq >= seq0) ? t.seq : null; res(); }; requestAnimationFrame(go); setTimeout(go, 250); });   // rAF 가 안 도는 가려진 창 = 타이머가 받는다
   Promise.all([fonts.ready, settled]).then(() => {
+    off();
     if (gen !== _liftGen || window.state?.currentPageId !== pageId || (sec0 && !sec0.isConnected)) return;
     const AS = window.AutoSaveSuppress, tok = AS?.begin?.('tf-lift-on-open');
     let n = 0;
     try { n = _liftCroppedTextFrames(root); } finally { if (tok) AS.endNextFrame(tok); }
-    if (n && tipSeq != null) window.restampHistoryTop?.(tipSeq);   // shortcut: 그새 걸음·되돌림이 있으면 꼭대기를 안 바꾼다 — ⌘Z 끝까지 가면 잘린 꼴, 다시 열면 펴짐
+    if (!n || tipSeq == null || typed) return;
+    if (window.restampHistoryTop?.(tipSeq)) return;
+    /* 누르는 중이면 restampHistoryTop 이 조용히 건너뛴다(리뷰2 ⑤) — 놓은 뒤 한 번 더(그새 걸음이 생겼으면 seq 가 달라 거절된다) */
+    document.addEventListener('pointerup', () => setTimeout(() => { if (gen === _liftGen) window.restampHistoryTop?.(tipSeq); }, 0), { once: true, capture: true });
   });
   return 0;
 }
