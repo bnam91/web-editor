@@ -841,7 +841,7 @@ test('PM2 [0.9.14 276·지킴] 같은 어두운 프레임 안에 붙여넣기 �
 /* ══ 0.9.14 278 — HTML5 dragend·자유배치 글 꺼냄 말고 «다른 끌기 길»이 문 ⓑ 를 안 지났다(지디 261129 길 셋)
  *   LP1 [③] 레이어 패널 끌어 넣기(섹션 목록 drop · insertIntoSec) — 어두운 프레임 안 글 → 섹션 흐름 → 자동 색 걷힘
  *   FD1 [①] 자유 프레임 안 «자식 프레임»째 마우스로 끌어 섹션으로 꺼냄(block-drag onUp _moveFrameIntoFlow) → 그 안 글 자동 색 걷힘
- *   (② overlay-float _rehost = 태양 150 머지 뒤 · 열차 바닥에서) */
+ *   FL1 [②] 떠 있는 글 마우스로 프레임 밖 섹션 직속(overlay-float _rehost) — 아래 LB 앞 */
 test('LP1 [0.9.14 278 ③] 레이어 패널로 어두운 프레임 안 글을 섹션으로 → 자동 색 걷힘', async ({ page }) => {
   const { errs, s, before } = await darkWithText(page);
   const r = await page.evaluate((id) => {
@@ -894,6 +894,35 @@ test('FD1 [0.9.14 278 ①] 어두운 자유 프레임 안 자식 프레임째 �
   for (let i = 1; i <= 12; i++) { await page.mouse.move(w.x + (tp.x - w.x) * i / 12, w.y + (tp.y - w.y) * i / 12); await _raf2(page); }
   await page.mouse.up(); await _raf2(page);
   expect(await page.evaluate(([R, F]) => !document.getElementById(R).contains(document.getElementById(F)) && !!document.getElementById(F).closest('.section-inner'), [s.R, F2]), '[전제] 자식 프레임이 R 밖 섹션 흐름으로').toBe(true);
+  expect(await tone(page, s.t)).toEqual(before);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+const mouseDrag = async (page, a, b, n = 12) => {   // 한 손 끌기(n 걸음 · 걸음마다 raf2)
+  await page.mouse.move(a.x, a.y); await page.mouse.down();
+  for (let i = 1; i <= n; i++) { await page.mouse.move(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n); await _raf2(page); }
+  await page.mouse.up(); await _raf2(page);
+};
+/* FL1 [278 ②] 떠 있는(IAL) 글이 어두운 프레임 안 → 마우스로 섹션 빈 자리에 놓음(overlay-float onUp _rehost → 섹션 직속) → 자동 색 걷힘 */
+test('FL1 [0.9.14 278 ②] 어두운 프레임 안 떠 있는 글을 마우스로 섹션으로 → 자동 색 걷힘', async ({ page }) => {
+  const { errs, s, before } = await darkWithText(page);
+  const pre = await page.evaluate((id) => { const OF = window.OverlayFloat, tb = document.getElementById(id);
+    const p = OF.posElOf(tb.closest('.frame-block[data-text-frame]') || tb) || tb; OF.enterFloat(p); window.deselectAll(); window._activeFrame = null;
+    return { ov: p.dataset.overlayBlock ?? null, inDark: !!OF.floatHostOf(p)?.closest('.frame-block:not([data-text-frame])') }; }, s.t);
+  expect(pre, '[전제] 떠 있음 · 어두운 프레임 안').toEqual({ ov: 'true', inDark: true });
+  await expect.poll(async () => (await tone(page, s.t)).mark, '[전제] 떠도 자동 밝은 글').toBe(OFF);
+  await page.evaluate((R) => document.getElementById(R).scrollIntoView({ block: 'center' }), s.R); await _raf2(page);
+  const tp = await page.evaluate((R) => { const r = document.getElementById(R).getBoundingClientRect();
+    for (const [x, y] of [[r.right + 60, r.top + 40], [r.left + 40, r.bottom + 40], [r.right + 20, r.bottom - 20], [r.left - 40, r.top + 40]]) { const ch = document.elementsFromPoint(x, y); if (ch.some((e) => e.classList?.contains('section-block')) && !ch.some((e) => e.classList?.contains('frame-block'))) return { x, y }; }
+    return null; }, s.R);
+  expect(tp, '[전제] 섹션 안 프레임 밖 빈 자리').toBeTruthy();
+  const w = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, s.t);
+  const picked = () => page.evaluate((id) => { const tb = document.getElementById(id); const p = window.OverlayFloat.posElOf(tb.closest('.frame-block[data-text-frame]') || tb) || tb; return p.classList.contains('selected') || !!p.querySelector('.selected'); }, s.t);
+  // 진입 전 떠 있는 글은 pointer-events:none · 누름이 R 로 샌다(인텔 탐침) → 더블 = R 진입 + 글 고름(편집 아님 · free-sibling S7 dragCircle 과 같은 손짓)
+  for (let i = 0; i < 3 && !(await picked()); i++) { await page.mouse.dblclick(w.x, w.y); await _raf2(page); }
+  expect(await picked(), '[전제] 떠 있는 글 단위 골라짐').toBe(true);
+  await mouseDrag(page, w, tp);
+  expect(await page.evaluate((id) => { const OF = window.OverlayFloat, tb = document.getElementById(id); const p = OF.posElOf(tb.closest('.frame-block[data-text-frame]') || tb) || tb;
+    return { ov: p.dataset.overlayBlock ?? null, inFrame: !!OF.floatHostOf(p)?.closest('.frame-block:not([data-text-frame])') }; }, s.t), '[전제] 떠 있는 채 프레임 밖(섹션 직속)').toEqual({ ov: 'true', inFrame: false });
   expect(await tone(page, s.t)).toEqual(before);
   expect(errs, errs.join('\n')).toEqual([]);
 });
