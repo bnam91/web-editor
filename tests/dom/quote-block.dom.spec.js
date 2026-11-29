@@ -879,7 +879,9 @@ test('Q14 ★★⒜ 패널 «정렬» 칸 — ★서 있고(명부) ★닿고(�
     `  ⚰️핀 a3556b936f8f 실측 = ★0 (그래서 이 검사가 생겼다)\n` +
     `  잰 조종칸 명부: 라벨 ${JSON.stringify(c.labels)} · 슬라이더 ${JSON.stringify(c.sliders)}`).toBe(1);
   expect(c.alignBtns, '★단추 ★셋 = left/center/right ★그 순서').toEqual(['left', 'center', 'right']);
-  expect(c.labels.includes('정렬'), `★사람이 읽는 라벨 「정렬」이 있어야 한다. 잰 명부 ${JSON.stringify(c.labels)}`).toBe(true);
+  /* ★기대 바뀜(rpqa 0914 공용 S10 · 탑 판정): 정렬 두 줄 → 표준 정렬 슬롯(layoutAlignHTML) — 라벨 = 슬롯 칸 작은 라벨 «가로 정렬»(.prop-label 아님 · g3#1 짧은 낱말 선례) · 뜻 무변 */
+  const alignLabel = await page.evaluate(() => document.getElementById('qt-align-group')?.closest('.ui-s2-cell')?.querySelector(':scope > span')?.textContent.trim() || '');
+  expect(alignLabel, `★사람이 읽는 라벨 「가로 정렬」이 있어야 한다. 잰 명부 ${JSON.stringify(c.labels)}`).toBe('가로 정렬');
 
   /* ㉡ ★자 ㉢ «닿나» — Q6 과 ★같은 자(기하 ＋ elementFromPoint). ⛔「있다」≠「닿는다」 */
   const reach = await page.evaluate(() => {

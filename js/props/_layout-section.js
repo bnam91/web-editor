@@ -117,6 +117,16 @@ export function layoutGapSlotHTML({ id, value, xId, yId, x, y, label = 'Gap', mi
       </div>`;
 }
 
+/** 정렬 슬롯 — 가로 ↔ 세로 한 줄(FigCraft layout_panel alignment 꼴 · 공용 S10) · 단추는 부르는 쪽이 alignBtn 으로(SSOT) · id·data-* ·배선도 부르는 쪽
+ *   h/v = { id, html, label?, title? } — 하나만 줘도 됨(빈 칸 자리) */
+export function layoutAlignHTML({ h, v }) {
+  const cell = (c, label) => (c ? `<div class="ui-s2-cell"${c.title ? ` title="${c.title}"` : ''}><span>${c.label ?? label}</span><div class="prop-align-group" id="${c.id}">${c.html}</div></div>` : _layEmpty);
+  return `
+      <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="align">
+        <div class="ui-s2-main prop-row">${cell(h, '가로 정렬')}${cell(v, '세로 정렬')}${_LAY_SPACER}</div>
+      </div>`;
+}
+
 /** 블럭 슬롯 숫자 한 줄(Layout 안 · 격자 간격·치수 등) — 이름 + [중립 아이콘(끌기) 숫자] · 끝 단추 없음 · 배선 = wireLayoutSection({ w: { numberId: id, … } }) */
 export function layoutSlotNumberHTML({ id, label, value, min = 0, max, step = 1, mixed = false, unit = '' }) {   // unit = 칸 끝 단위(.prop-unit · °·px·% — 공용 S11)
   return `
