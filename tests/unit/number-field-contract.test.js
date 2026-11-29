@@ -166,7 +166,8 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
 
   // ⒟ 규약의 재료(min/max)가 실제로 칸에 붙어 있다 — 「속성이 SSOT」라는 전제의 실측
   // ★150 → 130(탑 261127 std128 모음): W2·W1 이 손짠 <input class="prop-number"> 를 공용 layoutSlotNumberHTML(_layout-section · 같은 .prop-number 를 «템플릿 한 줄»에서 그림)로 옮겨 소스 글자 수가 줄었다(be110f13b 194 → 19f3b8b3b 175 줄) — 표준을 «떠난» 게 아니라 «공용 부품으로 들어간» 것 · 표준 밖 칸이 늘면 위 ⒜·⒝가 먼저 운다
-  assert.ok(withPropNumber > 130,
+  /* ★기대 바뀜(rpqa w8 g2#6·14·30 · 탑 261128): 130 → 120 — count 라벨 크기·glow 넷·buzz 칸이 손짠 <input class="prop-number"> 에서 공용 layoutSlotNumberHTML 로 들어갔다(같은 .prop-number · 소스 글자만 줄어듦 · d05834ab2 = 127) · asks 갈래도 같은 까닭으로 120 */
+  assert.ok(withPropNumber > 120,
     `.prop-number 표준 칸이 ${withPropNumber}개로 줄었다 — 표준을 안 쓰는 칸이 늘었다면 그쪽부터 보라`);
 });
 
