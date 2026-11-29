@@ -7,7 +7,9 @@
  * H5 PNG(네이티브 CDP 길) · H6 HTML 내보내기 · H7 Figma JSON — 열기 뒤 늘어난 높이(★H5·H7 은 옛 코드도 초록 = 원래 안 잘림 · 지킴 칸)
  * H8 [지킴] 열기만으로 자동저장 예약·dirty·이력 걸음 0 · H9 글꼴 대기 = 대기 중엔 안 잼 · 준비 뒤 펴짐 + 이력 바닥 = 펴진 꼴(⌘Z 로 잘린 꼴 안 감)
  * ★뿌리(지디 (A)): rebindAll 프레임 복원이 글 프레임 min-height(손 높이 fixedH)를 인라인 height 로 박았다(save-load.js) — 글 프레임만 그 폴백을 뺀다
- * H10 [양성] 손 높이 글 프레임 → 저장·열기 → 글 늘림 = 안 잘림 · H11 같은 것 ⌘Z 길 · H12 같은 것 페이지 전환 길 · H13 [지킴] fixedH 하한(t13D-10) — 열고 글 줄여도 손 높이 밑으로 안 줄어듦 */
+ * H10 [양성] 손 높이 글 프레임 → 저장·열기 → 글 늘림 = 안 잘림 · H11 같은 것 ⌘Z 길 · H12 같은 것 페이지 전환 길 · H13 [지킴] fixedH 하한(t13D-10) — 열고 글 줄여도 손 높이 밑으로 안 줄어듦
+ * 지디 리뷰(cbede4257): H14 [양성 ①] flex 행·grid 안(옆 300 · 짧은 글 · 인라인 104) = 열기 바이트 0 · H15 [양성 ②] 이력 있는 페이지 갔다 오기 + 글꼴 대기 = 꼭대기 = 펴진 꼴
+ * H16 [양성 ③] 글꼴 대기 중 다른 페이지로 간 뒤 늦은 콜백 = 지금 문서 손 0 · H17 [음성 ⑤] «내용 자르기» 끈 글 프레임(보임 = 잘림 아님) = 손 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const LONG = '고디터 꿀팁 — 프레임 폭을 줄여도 글이 잘리면 안 된다';
@@ -36,6 +38,21 @@ async function scene(page, { fixedH, inlineH = 104, extra = null, open = true } 
   return errs;
 }
 /* 진짜 열기 — 저장 문자열을 applyProjectData 로(파일 열기와 같은 길) · 들어가기 전 저장본을 돌려준다 */
+/* 글꼴 대기 흉내 — status 'loading' + 붙든 ready · __fontsLoaded = status 만 loaded(ready 는 그대로 붙듦) · __relFonts = 둘 다 */
+const pendFonts = (page) => page.evaluate(() => {
+  let rel; const ready = new Promise((r) => { rel = r; });
+  const setStatus = (v) => Object.defineProperty(document.fonts, 'status', { configurable: true, get: () => v });
+  window.__fontsLoaded = () => setStatus('loaded');
+  window.__relFonts = () => { setStatus('loaded'); rel(document.fonts); };
+  setStatus('loading');
+  Object.defineProperty(document.fonts, 'ready', { configurable: true, get: () => ready });
+});
+const settle = (page, ms = 300) => page.evaluate((ms) => new Promise((r) => setTimeout(r, ms)), ms);
+const toNewPage = (page) => page.evaluate(async () => {   // addPage 의 async 전환이 끝날 때까지 · 돌아갈 id 를 __pA 에
+  const id = window.state.currentPageId; window.__pA = id; window.addPage();
+  for (let i = 0; i < 100 && window.state.currentPageId === id; i++) await new Promise((r) => setTimeout(r, 20));
+  await new Promise((r) => setTimeout(r, 50));
+});
 async function reopen(page) {
   const s0 = await page.evaluate(async () => { const s = window.serializeProject(); await window.applyProjectData(JSON.parse(s)); return s; });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -157,12 +174,7 @@ test('H8 [지킴] 열기만으로 자동저장 예약·dirty·이력 걸음 0', 
 
 test('H9 글꼴 대기 — 대기 중엔 안 잼 · 준비 뒤 펴짐 · 이력 바닥 = 펴진 꼴', async ({ page }) => {
   const errs = await scene(page, { open: false });
-  await page.evaluate(() => {
-    let rel; const ready = new Promise((r) => { rel = r; });
-    window.__relFonts = () => { Object.defineProperty(document.fonts, 'status', { configurable: true, get: () => 'loaded' }); rel(document.fonts); };
-    Object.defineProperty(document.fonts, 'status', { configurable: true, get: () => 'loading' });
-    Object.defineProperty(document.fonts, 'ready', { configurable: true, get: () => ready });
-  });
+  await pendFonts(page);
   await reopen(page);
   const mid = await page.evaluate(() => document.getElementById('TF').style.height);
   expect(mid, '★글꼴 대기 중엔 안 잼(인라인 그대로)').toBe('104px');
@@ -239,5 +251,79 @@ test('H13 [지킴] fixedH 하한 — 열고 글 줄여도 손 높이(300) 밑으
   const d = await dims(page);
   expect(d.textH < 300, `[전제] 줄인 글 < 300 ${JSON.stringify(d)}`).toBe(true);
   expect(d.fH, `★손 높이 하한 300 ${JSON.stringify(d)}`).toBeGreaterThanOrEqual(300);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H14 [양성 ①] flex 행·grid 안 글 프레임(인라인 104 · 짧은 글 · 옆 300 stretch) 열기 = 태그 바이트 0', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  const pre = await page.evaluate(() => {
+    const tf = document.getElementById('TF'), ce = tf.querySelector('[class^="tb-"]'); ce.style.fontSize = '20px'; ce.textContent = '짧은 글'; tf.style.width = '300px';
+    const inner = document.querySelector('#sA .section-inner');
+    const box = (id, css) => { const w = document.createElement('div'); w.id = id; w.style.cssText = css; inner.appendChild(w); return w; };
+    const pic = () => { const d = document.createElement('div'); d.style.cssText = 'width:300px;height:300px;flex:none;background:#ccc'; return d; };
+    const fx = box('FX', 'display:flex;flex-direction:row;align-items:stretch;width:700px'); fx.appendChild(tf); fx.appendChild(pic());
+    const gd = box('GD', 'display:grid;grid-template-columns:300px 300px;width:700px');
+    const tf2 = tf.cloneNode(true); tf2.id = 'TF2'; tf2.querySelector('.text-block').id = 'T2'; gd.appendChild(tf2); gd.appendChild(pic());
+    /* 옛 잼(인라인·최소 높이만 걷은 offsetHeight)이 «이웃 300»을 내용으로 읽는지 = 리뷰가 말한 장면이 서는지 */
+    const oldMeasure = (el) => { const raw = el.getAttribute('style'); el.style.height = ''; el.style.minHeight = ''; const h = el.offsetHeight; el.setAttribute('style', raw); return h; };
+    return [tf, tf2].map((el) => ({ h: el.offsetHeight, old: oldMeasure(el), text: el.querySelector('[class^="tb-"]').offsetHeight }));
+  });
+  for (const p of pre) {
+    expect(p.h, `[전제] 인라인 104 ${JSON.stringify(pre)}`).toBe(104);
+    expect(p.old > 104 && p.text < 104, `[전제] 옛 잼 = 이웃 stretch(>104) · 글은 < 104 ${JSON.stringify(pre)}`).toBe(true);
+  }
+  const s0 = await reopen(page);
+  const s1 = await page.evaluate(() => window.serializeProject());
+  expect(await page.evaluate(() => [document.getElementById('TF')?.parentElement?.id, document.getElementById('TF2')?.parentElement?.id]), '[전제] 열어도 행·grid 안').toEqual(['FX', 'GD']);
+  expect(tfTag(s0, 'TF'), '[전제] 저장본 인라인 104').toContain('height: 104px');
+  expect([tfTag(s1, 'TF'), tfTag(s1, 'TF2')], '★둘 다 태그 그대로(fixedH 0 · 인라인 104 그대로)').toEqual([tfTag(s0, 'TF'), tfTag(s0, 'TF2')]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H15 [양성 ②] 이력 있는 페이지 갔다 오기 + 글꼴 대기 = 준비 뒤 펴짐 · 꼭대기 = 펴진 꼴(⌘Z 로 잘린 꼴 안 감)', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  await page.evaluate(() => { document.getElementById('sA').dataset.step = '1'; window.pushHistory('a-step'); });
+  expect(await page.evaluate(() => window.getHistoryTip().pos), '[전제] A 에 걸음').toBeGreaterThan(0);
+  await toNewPage(page);
+  await pendFonts(page);
+  await page.evaluate(async () => { await window.switchPage(window.__pA); });
+  const mid = await page.evaluate(() => ({ h: document.getElementById('TF')?.style.height, pos: window.getHistoryTip().pos }));
+  expect(mid, '[전제] 돌아옴 · A 이력 그대로 · 대기 중엔 안 잼').toEqual({ h: '104px', pos: mid.pos });
+  expect(mid.pos, '[전제] A 이력(바닥 아님)').toBeGreaterThan(0);
+  await page.evaluate(() => window.__relFonts()); await settle(page);
+  const d = await dims(page);
+  expect(d.fH >= d.textH, `★준비 뒤 펴짐 ${JSON.stringify(d)}`).toBe(true);
+  await page.evaluate(() => { document.getElementById('sA').dataset.probe = '2'; window.pushHistory('probe'); window.undo(); });
+  const d2 = await dims(page);
+  expect(d2.fH >= d2.textH, `★⌘Z 뒤에도 펴짐(꼭대기 = 펴진 꼴) ${JSON.stringify(d2)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H16 [양성 ③] 글꼴 대기 중 다른 페이지로 간 뒤 늦은 콜백 = 지금 문서 손 0', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  await pendFonts(page);
+  await reopen(page);   // A 열기 = 늦은 콜백 하나 걸림
+  await page.evaluate(() => window.__fontsLoaded());   // status 만 loaded(ready 는 아직) → 다음 열기는 바로 잰다
+  await toNewPage(page);
+  const injected = await page.evaluate(async (LONG) => {   // B 에 옛 꼴 잘린 글 프레임을 «열기 아닌 길»로 넣는다(붙여넣기 흉내)
+    const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addTextBlock('h1', { content: LONG });
+    const tf = [...sec.querySelectorAll('.frame-block[data-text-frame]')].pop(); tf.id = 'TFB'; tf.querySelector('[class^="tb-"]').style.fontSize = '104px'; tf.style.height = '104px';
+    return tf.offsetHeight;
+  }, LONG);
+  expect(injected, '[전제] B 의 넣은 글 프레임 104').toBe(104);
+  await page.evaluate(() => window.__relFonts()); await settle(page);
+  expect(await page.evaluate(() => document.getElementById('TFB')?.style.height), '★A 열기의 늦은 콜백이 B 를 안 만짐').toBe('104px');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H17 [음성 ⑤] «내용 자르기» 끈 글 프레임(넘쳐도 보임 = 잘림 아님) = 열어도 손 0', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  const ov = await page.evaluate(() => { const tf = document.getElementById('TF'); const ov0 = getComputedStyle(tf).overflow; tf.dataset.clipContent = 'false'; return { ov0, ov1: getComputedStyle(tf).overflow }; });
+  expect(ov.ov0, '[전제] 기본 글 프레임 = 자름(computed overflow)').toBe('clip');
+  expect(ov.ov1, '[전제] 끔 = 넘쳐 보임(computed overflow)').toBe('visible');
+  const s0 = await reopen(page);
+  const s1 = await page.evaluate(() => window.serializeProject());
+  expect(tfTag(s0), '[전제] 저장본 clip-content 끔').toContain('data-clip-content="false"');
+  expect(tfTag(s1), '★태그 그대로(안 잘렸으니 펼 것 없음)').toBe(tfTag(s0));
   expect(errs, errs.join(' | ')).toEqual([]);
 });
