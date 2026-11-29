@@ -124,35 +124,20 @@
         <div class="ui-s2-main prop-row"><div class="ui-s2-cell"><span>태그 좌우</span><div class="prop-icon-input" data-part="number" data-field="layout-one"><span class="prop-xy-label ui-app-scrub" id="txt-label-padx-number-scrub" title="태그 좌우 — 좌우로 끌면 바뀐다"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h9M3 4 1.5 6 3 8M9 4l1.5 2L9 8"/></svg></span><input type="number" class="prop-number" id="txt-label-padx-number" min="0" max="100" step="1" value="0" aria-label="태그 좌우"></div></div><div class="ui-s2-cell" aria-hidden="true"></div><span class="ui-lay-spacer" aria-hidden="true"></span></div>
       </div>
       </div>
-      <div class="prop-row">
-        <span class="prop-label">상하패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>   <!-- C3 — 걷은 슬라이더 자리(숫자 끝 = 옵션 칼럼 앞 · 사슬 = 칼럼 끝 · P8 꼴 그대로) -->
-        <input type="number" class="prop-number" id="txt-pv-number" min="0" max="120" value="4">
+      
+      
+      <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="pad">
+        <div class="ui-s2-main prop-row"><div class="ui-s2-cell"><span>Padding</span><div class="prop-icon-input" data-part="number" data-field="layout-pad-y"><span class="prop-xy-label ui-app-scrub" id="txt-pv-number-scrub" title="Padding — 좌우로 끌면 바뀐다"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 1.5h8M2 10.5h8M6 4v4"/></svg></span><input type="number" class="prop-number" id="txt-pv-number" min="0" max="120" step="1" value="4" aria-label="Padding"></div></div><div class="ui-s2-cell" aria-hidden="true"></div><span class="ui-lay-spacer" aria-hidden="true"></span></div>
       </div>
-      <!-- ★표준 Layout(C3) — 패딩 슬라이더 넷 걷음(숫자 칸 · 잠금 사슬 · 줄 id 그대로 — 좌·우 따로 칸은 부품 슬롯(두 칸 고정)에 없어 옛 줄 꼴 유지) -->
-      <!-- 재설계 1차 ⑤ — 잠금 = «좌우패딩» 한 줄(둘을 같이) · 풂 = 그 줄(라벨·사슬만 · 슬라이더 자리 비움) + 좌측패딩 + 우측패딩. 사슬은 늘 같은 자리(줄 끝) -->
       <div id="txt-ph-wrap">
-      <div class="prop-row" id="txt-ph-row">
-        <span class="prop-label">좌우패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <input type="number" class="prop-number" id="txt-ph-number" min="0" max="120" value="6" style="visibility:hidden">
-        <button class="prop-chain-btn" id="txt-ph-chain" title="좌우 잠금/풂" aria-pressed="false">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
-            <rect x="0.5" y="3.5" width="4" height="5" rx="2"/>
-            <rect x="7.5" y="3.5" width="4" height="5" rx="2"/>
-            <line x1="5.2" y1="4.8" x2="6.8" y2="7.2" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-      <div class="prop-row" id="txt-pl-row">
-        <span class="prop-label">좌측패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <input type="number" class="prop-number" id="txt-pl-number" min="0" max="120" value="6">
-      </div>
-      <div class="prop-row" id="txt-pr-row">
-        <span class="prop-label">우측패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <input type="number" class="prop-number" id="txt-pr-number" min="0" max="120" value="8">
+      
+      
+      <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="pad" id="txt-ph-row">
+        <div class="ui-s2-main prop-row"><div class="ui-s2-cell" style="visibility:hidden"><span>Padding</span><div class="prop-icon-input" data-part="number" data-field="layout-pad-x"><span class="prop-xy-label ui-app-scrub" id="txt-ph-number-scrub" title="Padding — 좌우로 끌면 바뀐다"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 2v8M10.5 2v8M4 6h4"/></svg></span><input type="number" class="prop-number" id="txt-ph-number" min="0" max="120" step="1" value="6" aria-label="Padding"></div></div><div class="ui-s2-cell" aria-hidden="true"></div><button type="button" class="prop-chain-btn" id="txt-ph-chain" data-part="end-slot" aria-pressed="false" aria-label="좌우 잠금/풂" title="좌우 잠금/풂"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="0.5" y="3.5" width="4" height="5" rx="2"/><rect x="7.5" y="3.5" width="4" height="5" rx="2"/><line x1="5.2" y1="4.8" x2="6.8" y2="7.2" stroke-linecap="round"/></svg></button></div>
+      </div>   
+      
+      <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="pad-lr" id="txt-pl-row">
+        <div class="ui-s2-main prop-row"><div class="ui-s2-cell"><span>L</span><div class="prop-icon-input" data-part="number" data-field="layout-pad-l"><span class="prop-xy-label ui-app-scrub" id="txt-pl-number-scrub" title="L — 좌우로 끌면 바뀐다"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 2v8M10.5 2v8M4 6h4"/></svg></span><input type="number" class="prop-number" id="txt-pl-number" min="0" max="120" step="1" value="6" aria-label="L"></div></div><div class="ui-s2-cell" id="txt-pr-row"><span>R</span><div class="prop-icon-input" data-part="number" data-field="layout-pad-r"><span class="prop-xy-label ui-app-scrub" id="txt-pr-number-scrub" title="R — 좌우로 끌면 바뀐다"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 2v8M10.5 2v8M4 6h4"/></svg></span><input type="number" class="prop-number" id="txt-pr-number" min="0" max="120" step="1" value="8" aria-label="R"></div></div><span class="ui-lay-spacer" aria-hidden="true"></span></div>
       </div>
       </div>
       </div>
