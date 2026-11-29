@@ -19,9 +19,9 @@ export function showGapProperties(gb) {
       id: gb.id,
     }),
     /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 gap-slider 걷음 · 숫자 칸 id·범위 무변 · H 만 = 한 칸(one) · 아이콘 ↕(one.icon h) */
-    sections: [sec('size', `${layoutSizeRowHTML({ prefix: 'gap', one: { id: 'gap-number', label: 'Height', icon: 'h', min: GAP_MIN, max: GAP_MAX, value: currentH } })}
-      <div class="prop-row gap-preset-row">
-        ${[20,40,80,120,160,200,240,280].map(h => `<button class="gap-preset-btn${currentH===h?' active':''}" data-h="${h}">${h}</button>`).join('')}
+    sections: [sec('size', `${layoutSizeRowHTML({ prefix: 'gap', one: { id: 'gap-number', label: 'Height', icon: 'h', min: GAP_MIN, max: GAP_MAX, value: currentH } }).replace('aria-label="Height"></div>', 'aria-label="Height"><span class="prop-unit">px</span></div>')}
+      <div class="prop-row prop-row--wide gap-preset-row">${/* g1#31 — 단위 px(칸 끝 · 칩 title) · 칩 줄 = Height 줄 폭(끝 칼럼까지) */ ''}
+        ${[20,40,80,120,160,200,240,280].map(h => `<button class="gap-preset-btn${currentH===h?' active':''}" data-h="${h}" title="높이 ${h}px">${h}</button>`).join('')}
       </div>`),
       sec('appearance', appearanceSectionHTML({ prefix: 'gap', op: { value: window.readBlockOpacity?.(gb) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'gap' }) })],   // A4 Opacity 만(모서리 없음)
   });

@@ -56,7 +56,9 @@ export function showCertProperties(block) {
     sections: [
       sec('kind', `
       <div class="prop-row"><span class="prop-label">모드</span><select class="prop-select" id="crt-mode">
-        ${Object.entries(MODE_LABEL).map(([k, v]) => `<option value="${k}"${k === st.mode ? ' selected' : ''}>${v}</option>`).join('')}</select></div>` + (isGrid ? '' : `
+        ${Object.entries(MODE_LABEL).map(([k, v]) => `<option value="${k}"${k === st.mode ? ' selected' : ''}>${v}</option>`).join('')}</select></div>` + (isGrid ? `
+      <div class="grid-picker" id="crt-grid-picker" title="열 × 행 — 장 수 = 열 × 행"></div>${/* A3(지디 261128 · g4#21) — 격자 고르기 = Type 띠(고르는 줄 · 모드 바로 밑) · 옛 Layout 맨 위 · id 그대로 */ ''}
+      <div class="grid-picker-label" id="crt-grid-picker-label">${st.cols} × ${rows}</div>` : `
       <div class="prop-row"><span class="prop-label">배치</span><select class="prop-select" id="crt-preset">
         ${CERT_PRESET_NAMES.map((k) => `<option value="${k}"${k === st.preset ? ' selected' : ''}>${PRESET_LABEL[k] || k}</option>`).join('')}</select></div>`)),
       sec('content', (isGrid ? '' : `
@@ -67,8 +69,6 @@ export function showCertProperties(block) {
       ${layoutSlotNumberHTML({ id: 'crt-sheetw-number', label: '용지 크기', value: Math.round(st.sheetW * 100), min: 20, max: 45 })}
       ${sheetHRow}`),
       sec('layout', isGrid ? `
-      <div class="grid-picker" id="crt-grid-picker" title="열 × 행 — 장 수 = 열 × 행"></div>
-      <div class="grid-picker-label" id="crt-grid-picker-label">${st.cols} × ${rows}</div>
       ${sheetHRow}
       ${layoutGapSlotHTML({ xId: 'crt-gapx-number', yId: 'crt-gapy-number', x: st.gapX, y: st.gapY, min: -80, max: 80 })}
       <div class="prop-row" title="간격이 음수일 때 겹친 칸의 위아래"><span class="prop-label">겹침 순서</span><select class="prop-select" id="crt-overlap">
@@ -83,8 +83,8 @@ export function showCertProperties(block) {
         <option value="all"${fxTarget === 'all' ? ' selected' : ''}>모든 용지</option>
         ${st.certs.map((_, i) => `<option value="${i}"${String(i) === fxTarget ? ' selected' : ''}>용지 ${i + 1}</option>`).join('')}</select></div>
       ${effectRowHTML({ id: 'crt-fx-tf', label: '회전·기울기', body: `
-      ${layoutSlotNumberHTML({ id: 'crt-fx-rot-number', label: '회전°', value: Math.round(fx.rot), min: -30, max: 30 })}
-      ${layoutSlotNumberHTML({ id: 'crt-fx-tilt-number', label: '기울기°', value: Math.round(fx.tilt), min: -40, max: 40 })}` })}
+      ${layoutSlotNumberHTML({ id: 'crt-fx-rot-number', label: '회전', value: Math.round(fx.rot), min: -30, max: 30 })}
+      ${layoutSlotNumberHTML({ id: 'crt-fx-tilt-number', label: '기울기', value: Math.round(fx.tilt), min: -40, max: 40 })}` })}
       ${effectRowHTML({ id: 'crt-fx-sh', label: '그림자', body: `
       <div class="prop-row"><span class="prop-label">그림자</span><select class="prop-select" id="crt-fx-shadow">
         ${Object.keys(CERT_SHADOWS).map((k) => `<option value="${k}"${k === fx.shadow ? ' selected' : ''}>${SHADOW_LABEL[k]}</option>`).join('')}</select></div>` })}`, { id: 'crt-fx-section', headTools: fxAddOffHTML('crt', '효과(회전·기울기 · 그림자)는 늘 다 있다 — 더 붙일 효과가 없다') }),

@@ -131,6 +131,7 @@ export function showStepProperties(block, activeIdxArg) {
       sec('size', layoutSizeRowHTML({ prefix: 'stb', one: { id: 'stb-num-size-number', label: 'Badge', icon: 'px', min: 20, max: 80, value: numSize } })),
       sec('appearance', appearanceSectionHTML({ prefix: 'stb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'stb' }) }),   // ★표준 Appearance A4(C2) — Opacity 만
       sec('layout', `
+      <span class="prop-field-label">Alignment</span>
       <div class="prop-align-group" id="stb-align-group">
         ${alignBtn('arrow-h', 'left',   { label: '왼쪽 정렬',   active: stepAlign === 'left',   attrs: { 'data-align': 'left'   }, style: 'flex:1' })}
         ${alignBtn('arrow-h', 'center', { label: '가운데 정렬', active: stepAlign === 'center', attrs: { 'data-align': 'center' }, style: 'flex:1' })}

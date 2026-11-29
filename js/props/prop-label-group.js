@@ -105,6 +105,7 @@ function showLabelGroupProperties(block, selectedItem) {
         + layoutSizeRowHTML({ prefix: 'lg-all-h', one: { id: 'lg-all-height-number', label: '전체 높이', icon: 'h', min: 0, max: 120, value: allItemH } })
         + (!selectedItem ? '' : layoutSizeRowHTML({ prefix: 'lg-item-h', one: { id: 'lg-item-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: itemH } }))),
       sec('layout', `
+      <span class="prop-field-label">Alignment</span>
       <div class="prop-align-group">${alignBtn('text', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: align === 'left', attrs: { 'data-align': 'left' } })}${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-align': 'center' } })}${alignBtn('text', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right', attrs: { 'data-align': 'right' } })}</div>   <!-- 표준 128 — 손짠 정렬 단추 셋 → 공용 alignBtn · 그림·data-align 그대로 -->
       ${layoutGapSlotHTML({ id: 'lg-gap-number', value: gap, max: 60 })}`),
       /* B1(dev) — 고른 태그가 «모양 변수»를 쓰면 모서리·색 대신 «변수 사용 중 · 끊기 · 바꾸기»(모양 = Appearance) · 색 칸은 끊어야 생긴다 */

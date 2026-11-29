@@ -12,6 +12,7 @@ import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, f
 /* ★window.* 가 아니라 «import» 로 잡는다 — 로드 순서가 바뀌어도 토글이 조용히 사라지지 않는다. */
 import { effectiveSectionPadX, clearBlockFullBleed } from '../drag-utils.js';
 import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout L2
+import { positionSectionHTML } from './_position-section.js';   // A9 — 텍스트 X/Y = liveXY
 import { wireNumberScrub } from './_helpers.js';   // H 칸 라벨 끌기(«빈 값 = 자동» 칸이라 부품 배선 대신 옛 bindAutoNum + 끌기)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography(B7 · 0.9.14) — 줄마다 한 벌(step/graph «부위마다» 선례)
 import { wireFontPicker } from './_font-picker.js';   // 표준 글꼴 위젯(텍스트·모달·인용구와 같은 벌)
@@ -198,6 +199,9 @@ export function showBanner02Properties(block, activeIdxArg) {
      좌우 바꾸기 = 배치 구조 → Layout(Text Align 과 같은 절) · 패딩 제외 → Padding · 반경 → Appearance · 배경색 → Fill · 줄(칩·카드·추가)과 이미지 → Content. */
   renderPanel(block, {
     header: blockHeaderHTML({
+      icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
+            <rect x="1" y="2.5" width="10" height="7" rx="1"/><rect x="2.5" y="4" width="3" height="4"/><line x1="7" y1="5" x2="9.5" y2="5"/><line x1="7" y1="7" x2="9" y2="7"/>
+          </svg>`,   // rpqa g4 #35 — 이름표 아이콘(다른 블럭 17판 모두 있음)
       name: d.layerName,
       defaultName: 'Banner',
       crumb: window.getBlockBreadcrumb?.(block) || '',
@@ -208,7 +212,7 @@ export function showBanner02Properties(block, activeIdxArg) {
       <div class="prop-align-group" id="bn2-variant-group" style="display:flex;gap:4px;">${variantBtns}</div>`),
       sec('content', `${linesHTML}
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-btn" id="bn2-img-upload" style="flex:1;">${d.imgSrc ? '교체' : '추가'}</button>
+        <button class="prop-btn" id="bn2-img-upload" style="flex:1;">${d.imgSrc ? '이미지 교체' : '이미지 추가'}</button>
         ${d.imgSrc ? '<button class="prop-btn prop-btn-danger" id="bn2-img-clear" style="flex:1;">제거</button>' : ''}
       </div>
       <div class="prop-align-group" id="bn2-fit-group" style="display:flex;gap:4px;margin-top:4px;">
@@ -225,21 +229,15 @@ export function showBanner02Properties(block, activeIdxArg) {
         sizeMin: 8, sizeMax: 200,
         showStyleGroup: false, showLineHeight: false, showHighlight: false,
       }).replace(`id="bn2-line-${idx}-typo-size-number"`, `id="bn2-line-${idx}-typo-size-number" data-line-size-num="${idx}"`)}` : '').join('')),
+      sec('position', `
+      <span class="prop-field-label" title="글 상자 자리(배너 안) — 비우면 프리셋 기본값">Text</span>${positionSectionHTML({ prefix: 'bn2', posEl: null, xy: false, liveXY: { xId: 'bn2-tx', yId: 'bn2-ty', x: d.textXTuned === '1' ? (parseInt(d.textX) || 0) : '', y: d.textYTuned === '1' ? (parseInt(d.textY) || 0) : '' } })}`),   // A9 — 텍스트 X/Y = liveXY 부품(id·키 무변)
       sec('size', `
       ${/* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — W/H 줄(숫자 칸 id·범위·dataset.bannerW/bannerH 무변) · H «비우면 자동» = 배선에서 placeholder·data-empty="auto"(아래 _bn2HAuto) · 사슬 막힘(H 가 비우면 자동) */
         layoutSizeRowHTML({ prefix: 'bn2', chain: { on: false, blocked: BN2_CHAIN_WHY },
           w: { id: 'bn2-w', value: parseInt(d.bannerW) || 780, min: 100, max: 1600 },
           h: { id: 'bn2-h', value: d.autoHeight === 'false' ? (parseInt(d.bannerH) || 260) : '', min: 40, max: 1200 } })}
-      <div class="prop-row">
-        <span class="prop-label">텍스트 X</span>
-        <input type="number" class="prop-number" id="bn2-tx" value="${d.textXTuned === '1' ? (parseInt(d.textX) || 0) : ''}" placeholder="${parseInt(d.textX) || 0}" min="0" max="1600" title="비우면 프리셋 기본값">
-        <span class="prop-label" style="margin-left:8px">폭</span>
-        <input type="number" class="prop-number" id="bn2-tw" value="${d.textWTuned === '1' ? (parseInt(d.textW) || 0) : ''}" placeholder="${parseInt(d.textW) || 0}" min="20" max="1600" title="비우면 프리셋 기본값">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">텍스트 Y</span>
-        <input type="number" class="prop-number" id="bn2-ty" value="${d.textYTuned === '1' ? (parseInt(d.textY) || 0) : ''}" placeholder="${parseInt(d.textY) || 0}" min="0" max="1200" title="비우면 프리셋 기본값">
-      </div>
+      ${/* A9(지디 261128 · g4#15) — 손짠 «텍스트 X · 폭 · Y» 줄 걷음 · 폭 = 표준 한 칸 · X/Y = Position 절 · id·키 textW/textWTuned 무변 · placeholder = 배선(_bn2Preset) */
+        layoutSizeRowHTML({ one: { id: 'bn2-tw', label: 'Text W', value: d.textWTuned === '1' ? (parseInt(d.textW) || 0) : '', min: 20, max: 1600 } })}
       <div class="prop-row" id="bn2-hint-row" style="display:none">
         <span class="prop-hint" id="bn2-hint"></span>
       </div>`),
@@ -343,6 +341,12 @@ export function showBanner02Properties(block, activeIdxArg) {
   bindAutoNum('bn2-h',  'bannerH', 'autoHeight', 'false');
   // ⚠️플래그는 «필드별»이다 — 하나로 묶으면 한 칸을 비웠을 때 옆 칸까지 「자동」으로 표시되는데
   //   값은 안 돌아가서 「비웠는데 안 돌아온다」가 된다(QA BUG-5). 「빈 값=자동」은 칸마다 온전해야 한다.
+  /* A9 — 부품 칸엔 placeholder·범위가 없어 여기서 단다(H 칸 _bn2HAuto 와 같은 길) · 폭 칸 = 라벨 끌기 */
+  [['bn2-tx', 'textX', 0, 1600], ['bn2-ty', 'textY', 0, 1200], ['bn2-tw', 'textW', 20, 1600]].forEach(([id, k, min, max]) => {
+    const el = propPanel.querySelector('#' + id); if (!el) return;
+    Object.assign(el, { placeholder: String(parseInt(d[k]) || 0), title: '비우면 프리셋 기본값', min: String(min), max: String(max) }); el.dataset.empty = 'auto';
+  });
+  wireNumberScrub(document.getElementById('bn2-tw-scrub'), propPanel.querySelector('#bn2-tw'), { min: 20, max: 1600 });
   bindAutoNum('bn2-tx', 'textX',   'textXTuned', '1', 'textX');
   bindAutoNum('bn2-ty', 'textY',   'textYTuned', '1', 'textY');
   bindAutoNum('bn2-tw', 'textW',   'textWTuned', '1', 'textW');

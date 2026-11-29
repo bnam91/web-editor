@@ -315,10 +315,9 @@ test('D4 대조군 — `.prop-row > .prop-toggle`(41곳 꼴)과 `#grd-bbg-sectio
   const badPlain = plain.filter((r) => Math.abs(r.dGlyph) > TOL);
   expect(badPlain, `★대조군이 움직였다 ${badPlain.length}/${plain.length} — 잰 값: ${JSON.stringify(plain)}`).toEqual([]);
 
+  /* ★기대 바뀜(rpqa A5 · 지디 261128 g3#4) — `#grd-bbg-section` 의 flex 제목(«블럭 배경» ＋ 체크)이 걷혔다(켬/끔 = Fill 머리 ＋/−) · 앱에 그 꼴이 0곳이라 둘째 대조군은 잴 자리가 없다 → 없어진 것을 잰다 */
   await addGrid(page);
-  const flex = await settled(page, (p) => readFlexTitle(p, 'grd-bbg-section'), 'D4 #grd-bbg-section');
-  console.log('[D4 #grd-bbg-section] ' + JSON.stringify(flex));
-  expect(flex, '★전제: `#grd-bbg-section` 의 제목(텍스트 노드 ＋ 토글)을 찾았다').not.toBe(null);
-  expect(Math.abs(flex.dGlyph) <= TOL, `★제목 자체가 flex 인 자리는 padding 이 ★두 자식을 같이 감싸므로 처방 전후 ★둘 다 0.00 이어야 한다 — 잰 값 ${flex.dGlyph}`).toBe(true);
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('grd-bbg-section')), '★전제: 그리드 블럭 배경 절').toBe(true);
+  expect(await readFlexTitle(page, 'grd-bbg-section'), 'flex 제목 꼴 0').toBe(null);
   expect(errs).toEqual([]);
 });

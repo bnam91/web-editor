@@ -26,8 +26,10 @@ function _esc(s) {
 
 /* 숫자 한 칸(옛 «슬라이더 + 숫자 한 쌍»). dataset[key] 에 쓰고 재렌더.
  * std128 W1 Zoom effects(MATRIX ③ Zoom :31 via :234·:239·:240) — 슬라이더 걷음 = 표준 Layout 슬롯 숫자(라벨 끌기) · 숫자 칸 id(`${id}-num`)·범위·키 무변 · 인자 여섯 그대로(zoom-panel-slim 이 잰다) */
+const _ZM_UNIT = { 'zm-spread': 'px', 'zm-maxop': '%', 'zm-curve': '%' };   // g2#28 — 단위는 라벨 말고 칸 끝(.prop-unit · 회전 «°» 꼴)
 function _pairRow(id, label, value, min, max, step) {
-  return layoutSlotNumberHTML({ id: `${id}-num`, label, value, min, max, step });
+  const html = layoutSlotNumberHTML({ id: `${id}-num`, label, value, min, max, step });
+  return _ZM_UNIT[id] ? html.replace(`aria-label="${label}"></div>`, `aria-label="${label}"><span class="prop-unit">${_ZM_UNIT[id]}</span></div>`) : html;
 }
 
 export function showZoomProperties(block) {
@@ -48,6 +50,8 @@ export function showZoomProperties(block) {
   /* ★그림자 «끔»이면 그림자 값들은 흐리게 두되 «지우지 않는다» — 다시 켜면 그대로 돌아온다.
      (prop-laurel/prop-banner02 의 opacity:0.4;pointer-events:none 관례) */
   const dim = (on) => on ? '' : 'opacity:0.4;pointer-events:none;';
+  /* g2#26 — 흐린 묶음은 손이 안 닿아(pointer-events) 칸 title 이 안 뜬다 ⇒ 꺼졌을 때만 바깥 겹에 까닭 title(손이 닿는 첫 조상) */
+  const offOpen = (on, why) => (on ? '' : `<div title="${why}">`), offClose = (on) => (on ? '' : '</div>');
 
   /* ★★벌림은 «양(陽)만» — 현빈 2026-09-09 「벌림 음수 안 되게 양(陽) 간만」.
        슬라이더·숫자 상자의 하한을 −400 → 0 으로 올렸다(위 _pairRow 인자, 아래 bindPair 인자).
@@ -173,7 +177,7 @@ export function showZoomProperties(block) {
       <div class="prop-row" title="글은 캔버스에서 넣는다 — 도형을 더블클릭하면 글자가 열린다.">
         ${checkHTML({ id: 'zm-tx-on', label: '글자', checked: txOn })}   <!-- 현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체 -->
       </div>
-      <div id="zm-tx-fields" style="${dim(txOn)}">
+      ${offOpen(txOn, '글자 꺼짐 — Typography 절 «글자»를 켜면 고칠 수 있다')}<div id="zm-tx-fields" style="${dim(txOn)}">
         <!-- ⛔안내문을 prop-label 안에 넣으면 «폭 56px 라벨 칸»에서 잘린다(이 파일 아래 실측 주석).
              ⇒ 폭을 다 쓰는 행에 둔다 — Handles 절(옛 「손잡이」)이 쓰는 그 꼴 그대로. -->
         <!-- std128 W1 Zoom typography(MATRIX ③ :183-186) — 안내 날 span = 위 «글자» 줄 title · 정렬 손짠 글자 단추(:189-195) = 표준 정렬 단추 text 계열(모달 Text 정렬과 같은 그림) · data-txa·저장 키 txa 무변 -->
@@ -191,23 +195,23 @@ export function showZoomProperties(block) {
           showLetterSpacing: false, showLineHeight: false, showHighlight: false,
           omitHidden: true,   // 크기칸 #zm-typo-size-number(옛 zm-txs 쌍 · 부품 계약) · 저장 키 txs 그대로
         })}
-      </div>`),
+      </div>${offClose(txOn)}`),
       sec('fill', `
       ${fillSectionHTML({ prefix: 'zm-fillstd', hiddenWhy: '', hidden: fillHiddenOf(block), on: !isChecker, colorHtml: colorFieldHTML({ idPrefix: 'zm-fill', hex: fillHex, alpha: fillAlpha }) })}
-      <div style="${dim(txOn)}">
+      ${offOpen(txOn, '글자 꺼짐 — Typography 절 «글자»를 켜면 고칠 수 있다')}<div style="${dim(txOn)}">
         <div class="prop-color-row">
           <span class="prop-label">글자 색</span>
           ${colorFieldHTML({ idPrefix: 'zm-txc', hex: st.txc, alpha: txcAlpha })}
         </div>
-      </div>`, { headTools: fillHeadToolsHTML({ prefix: 'zm-fillstd', on: !isChecker }) }),   // 표준 Fill F2-3 — 옛 «배경» 체크패턴/색 라디오 → 표준 줄(없음 = fill 'checker' = 옛 기본 · 캔버스 무늬) · 글자 색 = 부위 색 그대로
+      </div>${offClose(txOn)}`, { headTools: fillHeadToolsHTML({ prefix: 'zm-fillstd', on: !isChecker }) }),   // 표준 Fill F2-3 — 옛 «배경» 체크패턴/색 라디오 → 표준 줄(없음 = fill 'checker' = 옛 기본 · 캔버스 무늬) · 글자 색 = 부위 색 그대로
       // 옛 「Border」 절. 테두리 색(zm-bdc)은 Stroke — 소유 별칭 bdc→stroke(U0c)
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 18) — ★켬/끔 정본 = 옛 «테두리» 라디오(dataset.bd · 현빈 261123 ⓐ «일단 그대로» · 지디: 머리 ＋/− 안 그림 = 두 손잡이 금지)
          없음 = bd off(두께 값 보존) · 꺼지면 표준 몸 흐림(옛 dim 그대로) · 위치 = 바깥 막힘(zoom-geometry.js:598 «한 겹 큰 판»을 도형 뒤에 깖 = 바깥 · 실측) · 옛 id(zm-bdw-num · zm-bdc) 지킴 */
       sec('stroke', `
-      <div id="zm-bd-fields" style="${dim(bdOn)}">${strokeSectionHTML({ prefix: 'zm-bd', pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, color: st.bdc, alpha: bdcAlpha, width: st.bdw, maxWidth: 80, align: 'outside', canAlign: false,
+      ${offOpen(bdOn, '테두리 꺼짐 — 아래 «테두리»를 켜면 고칠 수 있다')}<div id="zm-bd-fields" style="${dim(bdOn)}">${strokeSectionHTML({ prefix: 'zm-bd', pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, color: st.bdc, alpha: bdcAlpha, width: st.bdw, maxWidth: 80, align: 'outside', canAlign: false,
         alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 바깥', widthId: 'zm-bdw-num', colorId: 'zm-bdc' })}
 ${bdrRow}
-      </div>
+      </div>${offClose(bdOn)}
       <div class="ui-stroke-slot" data-slot="below" data-slot-kind="zoom-border">
       <div class="prop-row">
         ${checkHTML({ id: 'zm-bd-on', label: '테두리', checked: bdOn })}   <!-- 현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체 -->
@@ -221,17 +225,17 @@ ${bdrRow}
            같은 갈래 = CSS 그림자)다. 둘 다 「그림자」라 부르면 사람이 뭐가 뭔지 모른다.
            ⛔상태 키(st.shadow)와 id(zm-shadow*)는 그대로 둔다 — 바꾸면 저장된 프로젝트가 깨진다. -->
       ${effectRowHTML({ id: 'zm-fx-zoom', head: checkHTML({ id: 'zm-shadow-on', label: '줌 이펙트', checked: shadowOn }), body: `   <!-- 현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체 · 표준 Effects 줄 머리(0.9.14 224) -->
-      <div id="zm-shadow-fields" style="${dim(shadowOn)}">
+      ${offOpen(shadowOn, '줌 이펙트 꺼짐 — 위 «줌 이펙트»를 켜면 고칠 수 있다')}<div id="zm-shadow-fields" style="${dim(shadowOn)}">
 ${angleRow}${lengthRow}
       ${_pairRow('zm-spread', '벌림', spreadShown, 0, 800, 1)}
       <div class="prop-color-row">
         <span class="prop-label">색</span>
         ${colorFieldHTML({ idPrefix: 'zm-shc', hex: st.shc, alpha: shcAlpha })}
       </div>
-      ${_pairRow('zm-maxop', '최대 농도%', st.maxop, 0, 100, 1)}
+      ${_pairRow('zm-maxop', '최대 농도', st.maxop, 0, 100, 1)}
       ${_pairRow('zm-curve', '농도 곡선', st.curve, 10, 400, 1)}
 ${narrowRow}
-      </div>` })}
+      </div>${offClose(shadowOn)}` })}
     <!-- ★★도형 그림자 — 현빈 2026-09-08 「줌블럭에 쉐도우 온오프 기능도 «별도로»」.
          ★「광원」과 이것을 패널에서 가르는 법 = 세 겹으로 갈랐다:
            ① 말   — 위 줄 라벨은 「줌 이펙트」, 이 줄은 「도형 그림자」. 둘 다 '그림자'라 안 부른다.
@@ -254,16 +258,10 @@ ${narrowRow}
       <!-- ★손잡이 셋 — 현빈 승인 2026-09-09. 색은 css/editor-blocks.css 가 칠한다(빨강 L · 보라 a·b).
            ⛔안내문을 prop-label 안에 넣으면 «폭 56px 라벨 칸»에서 잘린다(이 파일 아래 실측 주석 참조).
              그래서 안내문(빛·a·b 뜻)은 폭을 다 쓰는 행에 둔다 — 절 제목은 이제 «Handles»(괄호 금지 규칙)라 어휘를 안 진다. -->
-      <div class="prop-row" style="${dim(shadowOn)}">
-        <span style="font-size:10px;color:var(--ui-text-muted);line-height:1.5;">
-          빨간 점 = 빛. 짧은 변을 통째로 옮긴다.<br>
-          보라 점 = a·b. 각자 벌린다.<br>
-          ${pinned ? '지금 — 수동(끌어서 고정됨)' : '지금 — 자동(방향·길이를 따라감)'}
-        </span>
-      </div>
-      <div class="prop-row">
+      <div class="prop-row">${/* g2#29 — 늘 보이던 설명 세 줄(빛·a·b 뜻 · 지금 자동/수동) → 단추 title(B10 hint→title 꼴) · 막힘이면 까닭 · 막힌 단추도 title 이 뜨게 pointer-events 걷음(disabled 가 누름을 막는다) */ ''}
         <button class="prop-action-btn" id="zm-ab-reset" ${pinned ? '' : 'disabled'}
-          style="width:100%;${pinned ? '' : 'opacity:0.4;pointer-events:none;'}">손잡이 자동으로 되돌리기</button>
+          title="빨간 점 = 빛(짧은 변을 통째로 옮긴다) · 보라 점 = a·b(각자 벌린다) · ${pinned ? '지금 — 수동(끌어서 고정됨) · 누르면 자동으로' : '지금 — 자동(방향·길이를 따라감)이라 되돌릴 것이 없다'}"
+          style="width:100%;${pinned ? '' : 'opacity:0.4;'}">손잡이 자동으로 되돌리기</button>
       </div>`, { title: 'Handles' }),
     ],
   });

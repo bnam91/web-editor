@@ -18,8 +18,11 @@ test('U2 다섯 칸 = layoutSlotNumberHTML(옛 id 그대로)', () => {
 
 /* U3 라벨 = 짧은 낱말(한글 3자 이하 · 56px 라벨 칸 — 글꼴이 넓은 판(srv 헤드리스)에서도 안 잘리게) · 긴 뜻은 title. 프리셋 글 ≤ 5자(select 폭) */
 test('U3 라벨 짧은 낱말 · 프리셋 글 짧게', () => {
-  const labels = [...panel.matchAll(/<span class="prop-label"[^>]*>([^<$]+)<\/span>|label: '([^']+)'/g)].map((m) => (m[1] || m[2]).trim());
-  const long = labels.filter((t) => [...t].length > 3);
+  /* ★기대 바뀜(rpqa g1 #20 · 261128): 라벨 영어(같은 패널 다른 절 = 영어 · 한글 = title) ⇒ «한글 3자» 자를 «폭 단위»로 — 한글 2 · 그 밖 1 · ≤ 7(«Spacing»·«Outline» 7 = 한글 3자 6 과 같은 칸 · 잘림 실측 = DOM liner-std L2)
+     colorFieldHTML 의 label = 색 칸 aria 이름(보이는 라벨 아님) ⇒ 뺀다 */
+  const labels = [...panel.replace(/colorFieldHTML\([^)]*\)/g, '').matchAll(/<span class="prop-label"[^>]*>([^<$]+)<\/span>|label: '([^']+)'/g)].map((m) => (m[1] || m[2]).trim());
+  const w = (t) => [...t].reduce((n, ch) => n + (/[가-힣]/.test(ch) ? 2 : 1), 0);
+  const long = labels.filter((t) => w(t) > 7);
   assert.deepEqual(long, [], `긴 라벨: ${long.join(' · ')}`);
   const presets = [...SRC.slice(SRC.indexOf('const LINER_PRESETS'), SRC.indexOf('];', SRC.indexOf('const LINER_PRESETS'))).matchAll(/label: '([^']+)'/g)].map((m) => m[1]);
   assert.equal(presets.length, 5);

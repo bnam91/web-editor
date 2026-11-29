@@ -480,8 +480,9 @@ test('U2 격자 패널 순서 — 피커 → 용지 높이 → 가로 간격 →
   const r = await page.evaluate(() => {
     /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 가로/세로 간격 = 간격 슬롯 «한 줄 두 칸»(부품 .ui-layout) ⇒ 줄 = 그 감싸개 · 세로 간격은 가로와 같은 줄 */
     const row = (sel) => { const e = document.querySelector(sel); return e?.closest('.ui-layout') || e?.closest('.prop-row, .grid-picker-label'); };
+    /* ★기대 바뀜(rpqa asks A3 · 지디 261128 g4#21) — 피커+라벨 = Type 띠(고르는 줄) · Layout 은 용지 높이부터 ⇒ 사슬 = Layout 셋(용지 높이 → 간격 → 겹침) · 피커 → 라벨 붙음은 그대로 */
     const order = ['#crt-grid-picker-label', '#crt-sheeth-number', '#crt-gapx-number', '#crt-overlap'].map(row);
-    return { allThere: order.every(Boolean) && row('#crt-gapy-number') === order[2], chain: order.every((el, i) => i === 0 || order[i - 1]?.nextElementSibling === el),
+    return { allThere: order.every(Boolean) && row('#crt-gapy-number') === order[2], chain: order.every((el, i) => i <= 1 || order[i - 1]?.nextElementSibling === el) && !order[1].previousElementSibling && document.getElementById('crt-grid-picker')?.closest('.prop-section[data-sec]')?.dataset.sec === 'kind',
       pickerFirst: document.getElementById('crt-grid-picker')?.nextElementSibling === order[0], oldGap: !!document.getElementById('crt-gap-number'),
       sample: document.getElementById('crt-samples')?.closest('.prop-row')?.textContent.trim() };
   });
