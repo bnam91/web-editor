@@ -9,7 +9,9 @@
  * ★뿌리(지디 (A)): rebindAll 프레임 복원이 글 프레임 min-height(손 높이 fixedH)를 인라인 height 로 박았다(save-load.js) — 글 프레임만 그 폴백을 뺀다
  * H10 [양성] 손 높이 글 프레임 → 저장·열기 → 글 늘림 = 안 잘림 · H11 같은 것 ⌘Z 길 · H12 같은 것 페이지 전환 길 · H13 [지킴] fixedH 하한(t13D-10) — 열고 글 줄여도 손 높이 밑으로 안 줄어듦
  * 지디 리뷰(cbede4257): H14 [양성 ①] flex 행·grid 안(옆 300 · 짧은 글 · 인라인 104) = 열기 바이트 0 · H15 [양성 ②] 이력 있는 페이지 갔다 오기 + 글꼴 대기 = 꼭대기 = 펴진 꼴
- * H16 [양성 ③] 글꼴 대기 중 다른 페이지로 간 뒤 늦은 콜백 = 지금 문서 손 0 · H17 [음성 ⑤] «내용 자르기» 끈 글 프레임(보임 = 잘림 아님) = 손 0 */
+ * H16 [양성 ③] 글꼴 대기 중 다른 페이지로 간 뒤 늦은 콜백 = 지금 문서 손 0 · H17 [음성 ⑤] «내용 자르기» 끈 글 프레임(보임 = 잘림 아님) = 손 0
+ * 지디 리뷰2(08f45eec9): H18 [양성 ❶] 열기(글꼴 대기) → 안 오른 편집 → 다른 페이지 → 돌아옴(대기) → 준비 = ⌘Z 한 번에 그 편집이 지워짐(바닥에 안 접힘)
+ * H19 [양성 ❷] 글꼴 대기 중 입력(이력 안 오름) → 준비 = ⌘Z 로 그 입력이 지워짐 · H20 [음성 ④] 효과(광)로 CSS visible 인 글 프레임 = 열어도 손 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const LONG = '고디터 꿀팁 — 프레임 폭을 줄여도 글이 잘리면 안 된다';
@@ -280,7 +282,7 @@ test('H14 [양성 ①] flex 행·grid 안 글 프레임(인라인 104 · 짧은 
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('H15 [양성 ②] 이력 있는 페이지 갔다 오기 + 글꼴 대기 = 준비 뒤 펴짐 · 꼭대기 = 펴진 꼴(⌘Z 로 잘린 꼴 안 감)', async ({ page }) => {
+test('H15 [지킴] 이력 있는 페이지 갔다 오기 + 글꼴 대기 = 준비 뒤 펴짐 · 사용자 걸음 안 잃음(되살린 더미는 다시 안 찍음 · 리뷰2 ❶)', async ({ page }) => {
   const errs = await scene(page, { open: false });
   await page.evaluate(() => { document.getElementById('sA').dataset.step = '1'; window.pushHistory('a-step'); });
   expect(await page.evaluate(() => window.getHistoryTip().pos), '[전제] A 에 걸음').toBeGreaterThan(0);
@@ -288,14 +290,13 @@ test('H15 [양성 ②] 이력 있는 페이지 갔다 오기 + 글꼴 대기 = �
   await pendFonts(page);
   await page.evaluate(async () => { await window.switchPage(window.__pA); });
   const mid = await page.evaluate(() => ({ h: document.getElementById('TF')?.style.height, pos: window.getHistoryTip().pos }));
-  expect(mid, '[전제] 돌아옴 · A 이력 그대로 · 대기 중엔 안 잼').toEqual({ h: '104px', pos: mid.pos });
+  expect(mid.h, '[전제] 돌아옴 · 대기 중엔 안 잼').toBe('104px');
   expect(mid.pos, '[전제] A 이력(바닥 아님)').toBeGreaterThan(0);
   await page.evaluate(() => window.__relFonts()); await settle(page);
   const d = await dims(page);
   expect(d.fH >= d.textH, `★준비 뒤 펴짐 ${JSON.stringify(d)}`).toBe(true);
   await page.evaluate(() => { document.getElementById('sA').dataset.probe = '2'; window.pushHistory('probe'); window.undo(); });
-  const d2 = await dims(page);
-  expect(d2.fH >= d2.textH, `★⌘Z 뒤에도 펴짐(꼭대기 = 펴진 꼴) ${JSON.stringify(d2)}`).toBe(true);
+  expect(await page.evaluate(() => [document.getElementById('sA').dataset.step ?? null, document.getElementById('sA').dataset.probe ?? null]), '★⌘Z 한 번 = 방금 걸음만 · A 걸음 그대로').toEqual(['1', null]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -325,5 +326,50 @@ test('H17 [음성 ⑤] «내용 자르기» 끈 글 프레임(넘쳐도 보임 =
   const s1 = await page.evaluate(() => window.serializeProject());
   expect(tfTag(s0), '[전제] 저장본 clip-content 끔').toContain('data-clip-content="false"');
   expect(tfTag(s1), '★태그 그대로(안 잘렸으니 펼 것 없음)').toBe(tfTag(s0));
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H18 [양성 ❶] 글꼴 대기 열기 → 안 오른 편집 → 다른 페이지 → 돌아옴(대기) → 준비 = ⌘Z 한 번에 그 편집이 지워짐', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  await pendFonts(page);
+  await reopen(page);   // A 열기 = 미룸
+  await page.evaluate(() => { window.pushHistory('e'); document.getElementById('sA').dataset.e = '1'; });   // push-before 꼴 — 바닥과 같아 칸이 안 생기고 편집은 라이브에만
+  expect(await page.evaluate(() => window.getHistoryTip()), '[전제] 바닥 하나(편집은 아직 안 오름)').toMatchObject({ pos: 0, len: 1 });
+  await toNewPage(page);
+  await page.evaluate(async () => { await window.switchPage(window.__pA); });   // 돌아옴 = 되살린 더미 · 또 미룸
+  expect(await page.evaluate(() => [document.getElementById('sA').dataset.e ?? null, document.getElementById('TF').style.height]), '[전제] 편집 살아 있음 · 대기 중').toEqual(['1', '104px']);
+  await page.evaluate(() => window.__relFonts()); await settle(page);
+  await page.evaluate(() => window.undo()); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await page.evaluate(() => document.getElementById('sA').dataset.e ?? null), '★⌘Z 한 번에 그 편집이 지워짐(바닥에 접히지 않음)').toBe(null);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H19 [양성 ❷] 글꼴 대기 중 입력(이력 안 오름) → 준비 = ⌘Z 로 그 입력이 지워짐', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  await pendFonts(page);
+  await reopen(page);
+  await page.evaluate(() => {   // 타이핑 흉내 — 키·입력 사건 + 글자 바뀜 · 이력엔 안 올림
+    const ce = document.querySelector('#TF [class^="tb-"]');
+    ce.dispatchEvent(new KeyboardEvent('keydown', { key: 'Z', bubbles: true }));
+    ce.appendChild(document.createTextNode('ZQ입력'));
+    ce.dispatchEvent(new InputEvent('input', { bubbles: true, data: 'ZQ입력', inputType: 'insertText' }));
+  });
+  expect(await page.evaluate(() => window.getHistoryTip()), '[전제] 바닥 하나').toMatchObject({ pos: 0, len: 1 });
+  await page.evaluate(() => window.__relFonts()); await settle(page);
+  const d = await dims(page);
+  expect(d.fH >= d.textH, `[전제] 펴짐 ${JSON.stringify(d)}`).toBe(true);
+  await page.evaluate(() => window.undo()); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await page.evaluate(() => document.querySelector('#TF [class^="tb-"]')?.textContent.includes('ZQ입력')), '★⌘Z 로 입력이 지워짐(열기 바닥에 안 접힘)').toBe(false);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H20 [음성 ④] 효과(광 tb-glow)로 CSS visible 인 글 프레임 = 열어도 손 0', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  const ov = await page.evaluate(() => { const ce = document.querySelector('#TF [class^="tb-"]'); ce.classList.add('tb-glow'); return getComputedStyle(document.getElementById('TF')).overflow; });
+  expect(ov, '[전제] 광 = 안 자름(computed overflow)').toBe('visible');
+  const s0 = await reopen(page);
+  const s1 = await page.evaluate(() => window.serializeProject());
+  expect(tfTag(s0), '[전제] 저장본 인라인 104').toContain('height: 104px');
+  expect(tfTag(s1), '★태그 그대로(안 잘려 보이니 펼 것 없음)').toBe(tfTag(s0));
   expect(errs, errs.join(' | ')).toEqual([]);
 });
