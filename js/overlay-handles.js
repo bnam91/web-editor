@@ -23,6 +23,7 @@ import { getGridModel, gridCols, gridRows, gridPreviewLine,
    (순환 임포트는 위 grid-block 과 «같은 모양»이고 같은 이유로 안전하다: 이 상수는
     모듈 최상위가 아니라 사용자가 드래그를 시작한 «뒤»의 핸들러 안에서만 읽힌다.) */
 import { MODAL_LIMITS, clampModal, setModalSizeMode } from './blocks/modal-block.js';
+import { clipsContent } from './clip-content.js';   /* ★111 — 글 프레임 «내용 자르기» 끔 = 잘림 아님(술어 한 자리 · clip-content-roster A3) */
 import { GAP_MIN, GAP_MAX } from './blocks/gap-limits.js';
 /* ★오버레이(플로팅)의 «위치 규약·탄성 곡선»은 거기 한 벌뿐이다 — 5번째 사본을 만들지 않는다.
    2026-09-20 통합(int/0920b): T-052 가 알맹이를 prop-text-wireup-overlay.js → overlay-float.js
@@ -4796,35 +4797,45 @@ function _liftTextFrameInlineHeight(el) {
   if (ph > 0 && !el.dataset.fixedH) { el.dataset.fixedH = String(ph); el.style.minHeight = ph + 'px'; }
 }
 /* ★111 TEXT-FRAME-SHRINK-CROP-01 ⓐ(현빈 9500 · 지디 261129 (나)) — 옛 문서의 «흐름» 글 프레임에 남은 인라인 height 가 내용보다 작아 글을 잘랐다(현빈 649×104 · 내용 119).
-   열 때 «잘린 것만»(내용 > 인라인 · 내용 = 215 와 같은 잼: 인라인·최소 높이 걷은 offsetHeight) 215 의 몸으로 옮긴다. 인라인 ≥ 내용(215 장면 402>114)은 style 원문 그대로 되돌려 바이트 0.
-   ⛔떠 있는(오버레이)·absolute(자유 프레임 안·좌표 배치) 글 프레임은 손 0 · 안 깔린(그려지지 않은) 프레임은 안 잰다(0 높이 오판 금지).
-   ★글꼴 준비 뒤에 잰다 — 다 준비됐으면 열기 억제 창 안(부른 자리 = save-load 열기 길 둘 · 이력 밖)에서 바로, 아니면 fonts.ready 뒤 제 억제 창에서 잰 다음
-     그새 편집이 없으면 이력 바닥을 다시 뜬다(열기와 같은 clearHistory — ⌘Z 가 잘린 꼴로 안 돌아가게).
+   열 때 «잘린 것만» 215 의 몸으로 옮긴다. 잘림 = 두 문 다(지디 리뷰 ①):
+     ㉠ 그려진 그대로 상자를 넘침(scrollHeight > clientHeight · DOM 손 0) — flex 행·grid 의 stretch·flex-grow 로 커진 프레임은 넘치지 않으므로 여기서 빠진다
+     ㉡ 제 높이(인라인·최소 높이 걷고 align-self flex-start = 이웃 stretch 무시)가 인라인보다 큼 — 큰 글씨 획 넘침(ⓑ · 자동 높이도 같이 넘침)은 여기서 빠진다
+   아닌 것은 style 원문 그대로 되돌려 바이트 0. ⛔떠 있는(오버레이)·absolute·안 그려진·«내용 자르기» 끈(clipsContent = false · 넘쳐도 보인다 = 잘림 아님) 글 프레임은 손 0.
+   ★글꼴 준비 뒤에 잰다(첫 강제 레이아웃 «뒤» status 를 읽는다 — 앞이면 글꼴 요청 전이라 loaded 로 읽힐 수 있다 · 리뷰 ④).
+     준비됐으면 열기 억제 창 안(부른 자리 = save-load 열기 길 셋 · 이력 밖)에서 바로. 아니면 fonts.ready 와 «열기가 이력 바닥을 다 세운 뒤»(한 프레임) 둘 다 뒤에
+     제 억제 창에서 재고, 그 사이 걸음이 없으면 꼭대기만 펴진 꼴로 다시 찍는다(restampHistoryTop · 이력은 안 지움 · 리뷰 ②).
+     늦은 콜백은 세대·페이지·첫 섹션이 그대로일 때만 돈다(그새 다른 열기 = 버림 · 리뷰 ③).
    @returns 바로 옮긴 개수(글꼴 대기면 0) */
 function _liftCroppedTextFrames(root) {
   let n = 0;
   for (const el of root.querySelectorAll('.frame-block[data-text-frame="true"]')) {
-    if (!el.style.height || el.dataset.overlayBlock === 'true' || !el.isConnected || !el.getClientRects().length) continue;
+    if (!el.style.height || el.dataset.overlayBlock === 'true' || clipsContent(el) === false || !el.isConnected || !el.getClientRects().length) continue;
     const pos = getComputedStyle(el).position; if (pos === 'absolute' || pos === 'fixed') continue;
     const ph = parseFloat(el.style.height); if (!(ph > 0)) continue;
+    if (el.scrollHeight <= el.clientHeight + 1) continue;   // ㉠ 그려진 그대로 안 넘침
     const raw = el.getAttribute('style');
-    el.style.height = ''; el.style.minHeight = ''; const contentH = el.offsetHeight;
+    el.style.height = ''; el.style.minHeight = ''; el.style.alignSelf = 'flex-start'; const contentH = el.offsetHeight;
     el.setAttribute('style', raw);
-    if (contentH > Math.round(ph)) { _liftTextFrameInlineHeight(el); n++; }
+    if (contentH > Math.round(ph)) { _liftTextFrameInlineHeight(el); n++; }   // ㉡
   }
   return n;
 }
+let _liftGen = 0;
 export function liftCroppedTextFramesOnOpen(root) {
   if (!root || root.nodeType !== 1) return 0;
+  const gen = ++_liftGen;
+  void root.offsetHeight;   // 첫 강제 레이아웃 — 이 문서의 글꼴 요청이 걸린 뒤에 status 를 읽는다
   const fonts = document.fonts;
   if (!fonts || fonts.status === 'loaded') return _liftCroppedTextFrames(root);
-  const pos0 = window.historyPos;
-  fonts.ready.then(() => {
-    if (!root.isConnected) return;
+  const pageId = window.state?.currentPageId, sec0 = root.querySelector('.section-block');
+  let tipSeq = null;
+  const settled = new Promise((res) => { let done = false; const go = () => { if (done) return; done = true; tipSeq = window.getHistoryTip?.()?.seq ?? null; res(); }; requestAnimationFrame(go); setTimeout(go, 250); });   // rAF 가 안 도는 가려진 창 = 타이머가 받는다
+  Promise.all([fonts.ready, settled]).then(() => {
+    if (gen !== _liftGen || window.state?.currentPageId !== pageId || (sec0 && !sec0.isConnected)) return;
     const AS = window.AutoSaveSuppress, tok = AS?.begin?.('tf-lift-on-open');
     let n = 0;
     try { n = _liftCroppedTextFrames(root); } finally { if (tok) AS.endNextFrame(tok); }
-    if (n && window.historyPos === pos0 && !window.state?._canvasDirty) window.clearHistory?.();   // shortcut: 글꼴 대기 중 편집했으면 바닥은 옛 꼴 — ⌘Z 끝까지 가면 잘린 꼴, 그때 다시 열면 펴짐
+    if (n && tipSeq != null) window.restampHistoryTop?.(tipSeq);   // shortcut: 그새 걸음·되돌림이 있으면 꼭대기를 안 바꾼다 — ⌘Z 끝까지 가면 잘린 꼴, 다시 열면 펴짐
   });
   return 0;
 }
