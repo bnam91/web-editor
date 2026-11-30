@@ -4001,6 +4001,29 @@ function _normalizeMergedHeaderCols(merges, colCount) {
   return { ok: true, normalized: norm, serialized: JSON.stringify(norm) };
 }
 
+// _shiftMergeSpan(s, n, at, k) — 합친 범위 하나 [s, s+n) 를 «at 자리에 k 개 끼움(k>0) / at 부터 -k 개 지움(k<0)» 에 맞춰 민다 → [새 s, 새 n](n<2 = 더는 합친 칸 아님 · 0 = 사라짐).
+//   규칙 = 구글 스프레드시트(0.9.14 jj/0914-table-merge-push · 대성 ⑵ · 현빈 17:36):
+//     끼움 — 범위 «안»(s < at < s+n) = 늘어남 · 왼끝 앞(at <= s) = 통째로 밀림 · 오른끝 뒤(at >= s+n) = 무변(바깥)
+//     지움 — 걸친 칸만큼 줄어듦 · 다 지우면 사라짐 · 앞쪽 지움 = 왼쪽으로 당겨짐
+//   근거: Sheets API InsertDimensionRequest — 끼운 열이 이어받는 것은 «dimension properties»(크기·서식)뿐이고 합치기는 mergeCells 따로 —
+//     https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request · 오른끝 뒤 끼움이 범위에 안 들어감 = 그 규칙의 바깥 자리.
+function _shiftMergeSpan(s, n, at, k) {
+  const e = s + n;
+  if (k > 0) {
+    if (at <= s) return [s + k, n];
+    if (at < e) return [s, n + k];
+    return [s, n];
+  }
+  const d = -k, de = at + d;
+  const cut = Math.max(0, Math.min(e, de) - Math.max(s, at));
+  const ns = s < at ? s : (s >= de ? s - d : at);
+  return [ns, n - cut];
+}
+// shiftMergedHeaderCols(merges, at, k) — 정규형 [[s,n],...] 전부 밀고 n<2 는 뺀다(새 배열 · 원본 손 0).
+function shiftMergedHeaderCols(merges, at, k) {
+  return (merges || []).map(([s, n]) => _shiftMergeSpan(s, n, at, k)).filter(([, n]) => n >= 2);
+}
+
 // _renderHeaderRowHTML(headers, mergedHeaderCols, alignForCells)
 //   → <tr> 내용 HTML 문자열 (예: "<th colspan=2>좌측</th><th>C</th>")
 // 'headers'는 '시각 셀 단위' 텍스트 배열 (병합 후 실제로 그릴 th 갯수). length는 colCount - sum(span-1).
@@ -4068,6 +4091,8 @@ try { if (typeof window !== 'undefined') {
   window.__parseMergedHeaderCols = _parseMergedHeaderCols;
   window.__normalizeMergedHeaderCols = _normalizeMergedHeaderCols;
   window.__renderHeaderRowHTML = _renderHeaderRowHTML;
+  window.__shiftMergeSpan = _shiftMergeSpan;   // 0.9.14 표 열·행 ± 합친 칸 밀어주기(시트 규칙)
+  window.__shiftMergedHeaderCols = shiftMergedHeaderCols;
 } } catch (_) {}
 
 // ─── updateTableBlock ─────────────────────────────────────────────────────

@@ -219,8 +219,11 @@ window.__revertTableRowToImg = _revertTableRowToImg;
 
 /* 0.9.14 표 7단계 — 칸 수 바꾸기 한 문(블럭 패널 그리드 피커 · 캔버스 손잡이도 이것을 부른다 = window.tblResizeTo).
    옛 ± 단추 넷의 몸통을 한 자리로: 행 = 끝에 더함/뺌(새 행 높이 = rowH 또는 마지막 행 실측) · 열 = 마지막 칸 꼴을 물려받아 더함/뺌(그림 행이면 그림 칸).
-   본문 병합이 있으면 열 바꿈·행 줄임 = 거절(옛 ± 와 같은 «무손실 우선»). 열이 바뀌면 헤더 병합은 풀린다(옛 그대로 · 이제 말한다).
-   ⌘Z 한 번 = 한 번 고른 것(push-after · 패널 규약). 줄인 칸의 글은 ⌘Z 로 돌아온다. */
+   ⌘Z 한 번 = 한 번 고른 것(push-after · 패널 규약). 줄인 칸의 글은 ⌘Z 로 돌아온다.
+   ★합친 칸 밀어주기(jj/0914-table-merge-push · 대성 ⑵ · 현빈 17:36) — 옛: 열이 바뀌면 헤더 병합 통째 지움 · 본문 병합이 있으면 거절.
+     이제 구글 스프레드시트 규칙(block-factory.js _shiftMergeSpan 한 벌): 이 문은 «끝»에만 더함/뺌이라
+     · 끝에 더함 = 합친 칸 오른끝 뒤(바깥) = 무변 · 끝에서 뺌 = 걸친 칸만큼 줄어듦(다 지우면 사라짐)
+     · 헤더(mergedHeaderCols · 한 줄) = 열 축 · 본문(td rowspan/colspan) = 열 축·행 축 둘 다 같은 규칙. */
 function _tblResizeTo(block, cols, rows) {
   const table = block?.querySelector('.tb-table');
   const tbody = table?.querySelector('tbody');
@@ -230,8 +233,18 @@ function _tblResizeTo(block, cols, rows) {
   const R0 = trs().length;
   cols = Math.max(1, Math.min(32, cols | 0)); rows = Math.max(1, Math.min(500, rows | 0));
   if (cols === C0 && rows === R0) return false;
-  if (_tblBodyHasMerge(table) && (cols !== C0 || rows < R0)) { window.showToast?.('셀 병합을 해제한 뒤 칸 수를 바꾸세요'); return false; }
-  while (trs().length > rows) trs().pop().remove();
+  const shift = window.__shiftMergeSpan;
+  const setSpan = (cell, k, n) => { if (n > 1) cell.setAttribute(k, String(n)); else cell.removeAttribute(k); };
+  /* 본문 합친 칸 한 축 밀기 — 앵커마다 [시작, 길이] 를 밀어 길이 0 = 칸 지움 · 그 밖 = span 고침(끝 뺌만 부른다) */
+  const shiftBody = (axis, at, k) => {
+    const seen = new Set();
+    for (const row of window.cellSpanGrid.build(trs())) for (const g of row || []) {
+      if (!g || seen.has(g.cell)) continue; seen.add(g.cell);
+      const [, n] = axis === 'col' ? shift(g.ac, g.cs, at, k) : shift(g.ar, g.rs, at, k);
+      if (n <= 0) g.cell.remove(); else setSpan(g.cell, axis === 'col' ? 'colspan' : 'rowspan', n);
+    }
+  };
+  if (rows < R0) { shiftBody('row', rows, rows - R0); while (trs().length > rows) trs().pop().remove(); }
   while (trs().length < rows) {
     const tr = document.createElement('tr');
     for (let i = 0; i < C0; i++) { const td = document.createElement('td'); td.setAttribute('contenteditable', 'false'); tr.appendChild(td); }
@@ -241,16 +254,25 @@ function _tblResizeTo(block, cols, rows) {
     tbody.appendChild(tr);
   }
   if (cols !== C0) {
-    if (block.dataset.mergedHeaderCols && block.dataset.mergedHeaderCols !== '[]') { delete block.dataset.mergedHeaderCols; window.showToast?.('열 수가 바뀌어 헤더 병합을 풀었어요 · ⌘Z 로 되돌릴 수 있어요'); }
-    block.querySelectorAll('.tb-table > thead th[colspan]').forEach(th => th.removeAttribute('colspan'));
+    /* 헤더 — 합친 th 를 논리 칸으로 펴고(채움 칸 = 빈 th) → 열 더함/뺌 → 민 범위로 다시 합침(글 = 첫 칸 그대로) */
+    const htr = table.querySelector('thead > tr');
+    const hm0 = [];   // 지금 그려진 합친 th(DOM 이 정본 — 데이터 키가 비어 있던 옛 colspan 도 잃지 않는다)
+    if (htr) { let c = 0; for (const th of htr.children) { const n = parseInt(th.getAttribute('colspan') || '1', 10) || 1; if (n > 1) hm0.push([c, n]); c += n; } }
+    const hm1 = window.__shiftMergedHeaderCols(hm0, cols > C0 ? C0 : cols, cols - C0);
+    if (htr) [...htr.children].forEach(th => {
+      const n = parseInt(th.getAttribute('colspan') || '1', 10) || 1;
+      th.removeAttribute('colspan');
+      for (let i = 1; i < n; i++) { const f = th.cloneNode(false); f.textContent = ''; th.after(f); }
+    });
+    if (cols < C0) { if (htr) while (htr.children.length > cols) htr.lastElementChild.remove(); shiftBody('col', cols, cols - C0); }
     table.querySelectorAll('tr').forEach(tr => {
       const isHead = !!tr.closest('thead');
-      while (tr.children.length > cols) tr.lastElementChild.remove();
-      while (tr.children.length < cols) {
+      const k = isHead ? cols - tr.children.length : cols - C0;   // 본문 = 행마다 논리 칸 C0 → 끝에 cols−C0 개(rowspan 으로 덮인 행도 끝 자리는 비어 있다)
+      for (let i = 0; i < k; i++) {
         const ref = tr.lastElementChild;
         const cell = document.createElement(isHead ? 'th' : 'td');
         cell.setAttribute('contenteditable', 'false');
-        if (ref) { if (ref.className) cell.className = ref.className; cell.classList.remove('cell-selected'); if (ref.style.cssText) cell.style.cssText = ref.style.cssText; }
+        if (ref) { if (ref.className) cell.className = ref.className; cell.classList.remove('cell-selected'); if (ref.style.cssText) cell.style.cssText = ref.style.cssText; cell.removeAttribute('rowspan'); cell.removeAttribute('colspan'); }
         if (isHead) cell.textContent = '항목';   // ★헤더는 일반 텍스트(2026-09-03 현빈)
         tr.appendChild(cell);
         if (!isHead && tr.dataset.rowImg === 'true') {
@@ -259,6 +281,13 @@ function _tblResizeTo(block, cols, rows) {
         }
       }
     });
+    if (htr) [...hm1].sort((a, b) => b[0] - a[0]).forEach(([s0, n]) => {
+      const th = htr.children[s0]; if (!th) return;
+      th.setAttribute('colspan', String(n));
+      for (let i = 1; i < n; i++) th.nextElementSibling?.remove();
+    });
+    if (hm1.length) block.dataset.mergedHeaderCols = JSON.stringify(hm1); else delete block.dataset.mergedHeaderCols;
+    if (JSON.stringify(hm0) !== JSON.stringify(hm1)) window.showToast?.(hm1.length ? '헤더 병합을 열 수에 맞춰 줄였어요 · ⌘Z 로 되돌릴 수 있어요' : '지운 열에 걸친 헤더 병합이 사라졌어요 · ⌘Z 로 되돌릴 수 있어요');
     if (block.dataset.colWidths) _applyColRatio(block, block.dataset.colWidths);
     if (block.dataset.style === 'colored') _applyColColors(block);
   }
@@ -552,14 +581,6 @@ export function showTableProperties(block) {
     window.pushHistory();
   });
 
-  /* 열 추가/삭제 — v1: 열 갯수가 바뀌면 header merge 정합성이 깨질 위험이 있어 자동 clear */
-  const _clearMergesIfAny = () => {
-    if (block.dataset.mergedHeaderCols && block.dataset.mergedHeaderCols !== '[]') {
-      delete block.dataset.mergedHeaderCols;
-    }
-    // thead의 colspan 속성도 제거 (시각 정합성)
-    block.querySelectorAll('.tb-table > thead th[colspan]').forEach(th => th.removeAttribute('colspan'));
-  };
   /* 헤더 병합 (mergedHeaderCols) — 입력 형식 "start:span,start:span"
      - 빈 값 / 지우기 버튼 → dataset 제거 + thead 단순 재구성
      - 정상 입력 → window.updateTableBlock(id, { mergedHeaderCols: arr }) 호출 (검증/렌더 통합) */
