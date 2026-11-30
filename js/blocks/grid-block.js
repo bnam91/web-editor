@@ -501,8 +501,9 @@ function _gridBlockOutline(block) {
   /* ★294 GRID-OUTLINE-WIDTH-KEY-01(현빈 11505 «스프레드시트 기준») — 굵기·색 키가 있으면 그것 · 없으면 옛 그대로(칸 테두리 따름 · 칸 끔이면 1px).
      own = 굵기 키가 있음 = 스프레드시트 «바깥 테두리»: 바깥 선이 그 변의 칸 가장자리를 대신한다(_gridOutlineCut). 꼴(style)은 칸 꼴 그대로. */
   const wOwn = _gridValidateBorderWidth(ds.blockOutlineWidth ?? NaN);
+  const own = wOwn !== null && wOwn > 0;   // 리뷰 M1·L1 — 0·''·' ' = 키 없음(스프레드시트: 굵기 없음 = 바깥 테두리 안 정함) · Number('')=0 이 «0px 선 + 칸 자르기»로 새지 않게
   const cRaw = typeof ds.blockOutlineColor === 'string' ? ds.blockOutlineColor.trim() : '';
-  return { on, width: wOwn !== null ? wOwn : (bd.width > 0 ? bd.width : 1), color: _GRID_COLOR_RE.test(cRaw) ? cRaw : bd.color, style: bd.style, own: wOwn !== null };
+  return { on, width: own ? wOwn : (bd.width > 0 ? bd.width : 1), color: _GRID_COLOR_RE.test(cRaw) ? cRaw : bd.color, style: bd.style, own };
 }
 
 /** 294 — 바깥 선이 칸 가장자리를 «대신» 긋는 변(스프레드시트 바깥 테두리). 굵기 키가 있고 · 배경 끔(켜면 선은 배경 바깥 .grd-edge 라 칸과 안 맞붙는다) ·
@@ -510,7 +511,10 @@ function _gridBlockOutline(block) {
 function _gridOutlineCut(block, rowGapPx, colGapPx) {
   const o = _gridBlockOutline(block);
   if (!o.own || _gridBlockBg(block).on) return null;
-  const cut = { top: o.on.top && colGapPx === 0, bottom: o.on.bottom && colGapPx === 0, left: o.on.left && rowGapPx === 0, right: o.on.right && rowGapPx === 0 };
+  /* 리뷰 M2 — 그리드 밑 자식 그릇(.grd-children · 임시 띠 .grd-child-strip 은 아님)이 있으면 블럭 바닥 선은 자식 «밑»이라 끝 줄 칸 바닥과 안 맞붙는다 → 아래는 안 자름.
+     그릇이 생기고 걷힐 때 다시 그린다(grid-children.js ensureGridKidsBox · pruneGridKidsBox). */
+  const kids = [...(block.children || [])].some((ch) => ch.classList?.contains('grd-children') && !ch.classList.contains('grd-child-strip'));
+  const cut = { top: o.on.top && colGapPx === 0, bottom: o.on.bottom && colGapPx === 0 && !kids, left: o.on.left && rowGapPx === 0, right: o.on.right && rowGapPx === 0 };
   return (cut.top || cut.bottom || cut.left || cut.right) ? cut : null;
 }
 
@@ -3793,7 +3797,7 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
   const oUnset = [];
   if (partial.blockOutlineWidth !== undefined) {
     if (partial.blockOutlineWidth === null || partial.blockOutlineWidth === '') oUnset.push('blockOutlineWidth');
-    else { const v = _gridValidateBorderWidth(partial.blockOutlineWidth); if (v === null) return { ok: false, code: 'INVALID', message: `blockOutlineWidth must be 0~${GRID_BORDER_W_MAX} (null = follow cellBorderWidth)` }; next.blockOutlineWidth = String(v); }
+    else { const v = _gridValidateBorderWidth(partial.blockOutlineWidth); if (v === null) return { ok: false, code: 'INVALID', message: `blockOutlineWidth must be 0~${GRID_BORDER_W_MAX} (0 / null = follow cellBorderWidth)` }; if (v === 0) oUnset.push('blockOutlineWidth'); else next.blockOutlineWidth = String(v); }   // 리뷰 M1 — 0 = 키 지움
     applied.blockOutlineWidth = next.blockOutlineWidth !== undefined ? Number(next.blockOutlineWidth) : null;
   }
   if (partial.blockOutlineColor !== undefined) {

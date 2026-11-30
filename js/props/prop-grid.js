@@ -2864,12 +2864,11 @@ function _grdOutlineSectionHtml(block) {
   const o = gridBlockOutline(block);
   return `
     <div class="prop-section" data-scope="block">
-      <div class="prop-section-title" title="블럭 «바깥» 네 변 — 칸 테두리·칸 사이 줄과 따로 켭니다 · 굵기·색 = 아래 칸(비워 둔 블럭은 「모든 칸 테두리」를 따름 · 지금 ${o.width}px) · 굵기를 정하면 바깥 선이 그 변의 칸 가장자리를 대신합니다(스프레드시트 바깥 테두리)">블럭 외곽선</div>
+      <div class="prop-section-title" title="블럭 «바깥» 네 변 — 칸 테두리·칸 사이 줄과 따로 켭니다 · ${o.own ? `굵기·색 = 아래 칸(지금 ${o.width}px) · 바깥 선이 그 변의 칸 가장자리를 대신합니다(스프레드시트 바깥 테두리 · 굵기를 비우면 「모든 칸 테두리」를 따름)` : `굵기·색·꼴은 「모든 칸 테두리」 값을 따릅니다(지금 ${o.width}px ${o.style})`}">블럭 외곽선</div>
       ${/* 단계 4(표준 Stroke · 시안 strokestd2 9) — 옛 단추 여섯 = edge-select 슬롯(바깥 넷 · 모두/없음) · 옛 id grd-outline-group · 옛 속성 data-outline-side/-all 지킴(시험·외부가 찾는다) */
       edgeSelectHTML({ prefix: 'grd-outline', edges: GRID_OUTLINE_SIDES, on: GRID_OUTLINE_SIDES.filter(sd => o.on[sd]), groupId: 'grd-outline-group', label: '', labels: { ..._GRD_OUTLINE_LABEL, all: '사방', none: '없음' },
-        btnAttrs: (k) => (GRID_OUTLINE_SIDES.includes(k) ? `data-outline-side="${k}"` : k === 'all' ? `data-outline-all="1"` : k === 'none' ? `data-outline-all="0"` : '') })}
-      ${/* 294 GRID-OUTLINE-WIDTH-KEY-01 — 켠 변이 있을 때만 굵기·색(표준 Stroke 부품 · 새 CSS 0 · 위치 = 안쪽 고정: 블럭 border + border-box) */
-      GRID_OUTLINE_SIDES.some(sd => o.on[sd]) ? strokeSectionHTML({ prefix: 'grd-outline-stroke', colorId: 'grd-outline-color', width: o.width, maxWidth: GRID_BORDER_W_MAX, align: 'inside', canAlign: false,
+        btnAttrs: (k) => (GRID_OUTLINE_SIDES.includes(k) ? `data-outline-side="${k}"` : k === 'all' ? `data-outline-all="1"` : k === 'none' ? `data-outline-all="0"` : '') })}${/* 294 GRID-OUTLINE-WIDTH-KEY-01 · 같은 줄에 잇는다(꺼진 판 패널 HTML 바이트 무변 · bt2-safety T6) — 켠 변이 있을 때만 굵기·색(표준 Stroke 부품 · 새 CSS 0 · 위치 = 안쪽 고정: 블럭 border + border-box) */
+      GRID_OUTLINE_SIDES.some(sd => o.on[sd]) ? '\n      ' + strokeSectionHTML({ prefix: 'grd-outline-stroke', colorId: 'grd-outline-color', width: o.width, maxWidth: GRID_BORDER_W_MAX, align: 'inside', canAlign: false,
         alignWhy: '위치 — 외곽선은 블럭 안쪽에 긋습니다', colorHtml: window.colorFieldHTML({ idPrefix: 'grd-outline-color', ids: { color: 'grd-outline-color' }, hex: swatchHex(o.color, '#d0d0d0'), alpha: false, gradientCss: o.color, label: '외곽선 색' }) }) : ''}
     </div>`;
 }
@@ -2881,7 +2880,7 @@ function _grdWireOutlineSection(block, addr) {
     write: (set) => { const was = GRID_OUTLINE_SIDES.some(k => gridBlockOutline(block).on[k]); _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutline: GRID_OUTLINE_SIDES.filter(k => set.has(k)).join(',') }));
       if (GRID_OUTLINE_SIDES.some(k => gridBlockOutline(block).on[k]) !== was) showGridProperties(block, addr); } });   // 294 — 굵기·색 줄이 나고 들어간다
   /* 294 — 굵기·색: 칸 테두리 줄과 같은 결(입력 중 = 키 쓰고 다시 그림 · change = push-after 한 칸 · 자동저장) · 키 = blockOutlineWidth/Color(grid-block.js 잣대) */
-  const live = (k, v) => { block.dataset[k] = String(v); window.renderGridBlock?.(block); };
+  const live = (k, v) => { _grdToastCellFail(window.updateGridBlockRaw?.(block.id, { [k]: v }, { noHistory: true })); window._grdSyncLineMark?.(block, grdGetActiveLine(block)); };   // 리뷰 L2·L3 — 같은 잣대(0 = 키 지움 · 색 검사)로 · 기록은 commit 한 칸 · 칸 테두리 길처럼 줄 표식 맞춤
   if (document.getElementById('grd-outline-stroke-width')) wireStrokeSection({ prefix: 'grd-outline-stroke', colorId: 'grd-outline-color', maxWidth: GRID_BORDER_W_MAX, headToggle: false,
     adapter: { width: (v) => live('blockOutlineWidth', v), color: (c) => live('blockOutlineColor', c), commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); } } });
 }
