@@ -113,6 +113,7 @@ test('O4 [양성] 밖 글 TF → B 줄 위 띠 = P 안 B 앞(자리 셈 66)', as
   const c0 = await coords(page);
   await drop(page, 'row-TF', 'row-B');
   await expect.poll(() => kids(page), '★P 안 B 앞').toEqual(['A', 'TF', 'B', 'C']);
+  expect(await rowsOrder(page), '★레이어 줄도 같은 차례(미카사 35판 F4 · 옛: 받기 몸이 그린 패널이 남아 TF 가 맨 끝)').toEqual(['A', 'TF', 'B', 'C']);
   expect(await page.evaluate(() => document.getElementById('TF').style.position), '자유 프레임 자식 = absolute').toBe('absolute');
   expect(await coords(page), '[지킴] 기존 자식 좌표 무변').toEqual(c0);
   expect(errs, errs.join(' | ')).toEqual([]);
