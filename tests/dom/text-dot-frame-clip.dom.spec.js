@@ -171,7 +171,7 @@ test('F3b 「내용 자르기」 끔(false) — 점은 그대로 보인다(4)', 
   expect(errs).toEqual([]);
 });
 
-test('F4 음성대조 — 점 없는 텍스트 프레임은 계속 자른다(hidden)', async ({ page }) => {
+test('F4 음성대조 — 점 없는 텍스트 프레임 = 글 프레임 기본(안 자름 · 111 ⓑ)', async ({ page }) => {
   const errs = await setup(page);
   await insertCopy(page);
   await deselect(page);
@@ -179,8 +179,8 @@ test('F4 음성대조 — 점 없는 텍스트 프레임은 계속 자른다(hid
   await page.evaluate((i) => {
     document.getElementById(i).querySelectorAll('span.tb-dot').forEach(s => s.classList.remove('tb-dot'));
   }, COPY_ID);
-  await page.waitForFunction(() => getComputedStyle(document.getElementById('ss_e4copy')).overflow === 'clip');
-  expect(await page.evaluate(() => getComputedStyle(document.getElementById('ss_e4copy')).overflow)).toBe('clip');
+  expect(await page.evaluate(() => document.querySelectorAll('#ss_e4copy span.tb-dot').length), '[전제] 점 걷음').toBe(0);
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('ss_e4copy')).overflow), '점 없는 글 프레임 — ★기대 바뀜 111 ⓑ(현빈 261129 16:59): 글 프레임 기본 안 자름(둥근·내용 자르기 켬·내부 외곽선만 자름)').toBe('visible');
   expect(errs).toEqual([]);
 });
 

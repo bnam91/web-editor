@@ -49,7 +49,7 @@ test('F1 밖으로 나간 자유변형 글자 — 선택을 풀어도 프레임�
   expect([forced.fH, forced.secH], '자르던 때와 높이가 같다').toEqual([a.fH, a.secH]);
 });
 
-test('F2 HTML 내보내기 — 자유변형 프레임은 visible, 안 건 글자 프레임은 그대로 hidden', async ({ page }) => {
+test('F2 HTML 내보내기 — 자유변형 프레임은 visible, 안 건 글자 프레임도 visible(111 ⓑ 기본)', async ({ page }) => {
   await bootApp(page);
   await scene(page, OUT_LEFT);
   const r = await page.evaluate(async () => {
@@ -69,10 +69,10 @@ test('F2 HTML 내보내기 — 자유변형 프레임은 visible, 안 건 글자
     fr.remove();
     return out;
   });
-  expect(r).toEqual({ ft: 'visible', plain: 'clip' });
+  expect(r, '안 건 글자 프레임 — ★기대 바뀜 111 ⓑ(현빈 261129 16:59): 글 프레임 기본 안 자름(둥근·내용 자르기 켬·내부 외곽선만 자름)').toEqual({ ft: 'visible', plain: 'visible' });
 });
 
-test('F3 음성 — 둥근 프레임·「내용 자르기」 켬·자유변형 없는 글자는 계속 자른다', async ({ page }) => {
+test('F3 음성 — 둥근 프레임·「내용 자르기」 켬은 계속 자른다 · 자유변형 없는 글자는 기본 안 자름(111 ⓑ)', async ({ page }) => {
   await bootApp(page);
   for (const data of [{ radius: '8' }, { clipContent: 'true' }]) {
     await scene(page, OUT_LEFT, data);
@@ -80,7 +80,7 @@ test('F3 음성 — 둥근 프레임·「내용 자르기」 켬·자유변형 �
   }
   await scene(page, null);
   const plain = await page.evaluate(() => { const b = document.createElement('div'); b.className = 'frame-block'; b.dataset.textFrame = 'true'; document.querySelector('#canvas .section-inner').appendChild(b); const v = getComputedStyle(b).overflow; b.remove(); return v; });
-  expect(plain).toBe('clip');
+  expect(plain, '자유변형 없는 글자 프레임 — ★기대 바뀜 111 ⓑ(현빈 261129 16:59): 글 프레임 기본 안 자름(둥근·내용 자르기 켬·내부 외곽선만 자름)').toBe('visible');
 });
 
 test('F4 「내용 자르기」 끔 — 자유변형 프레임은 그대로 안 자른다', async ({ page }) => {

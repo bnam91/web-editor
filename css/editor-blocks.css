@@ -79,6 +79,18 @@
        ★모서리 규칙은 ★225053c3 · ★2026-09-29 ⇒ ★★현빈은 ★이 끔을 ★한 번도 ★가져 본 적이 ★없다. */
   overflow: visible !important;
 }
+/* ★111 ⓑ(현빈 261129 16:59 «추천대로» · 지디) — 글 프레임은 기본 «안 자른다»(overflow visible) · 「내용 자르기」 켬(아래 !important)·둥근 모서리(아래 radius 규칙 · 명시도 높음)만 자른다.
+   까닭: 옛 문서의 작은 상자·큰 글씨 획(ⓑ)이 «안 보이게 잘림»이 됐다. 술어 = js/clip-content.js 계열 textFrame(기본 false) — 내보내기(Figma clip)도 같은 표를 본다. */
+.frame-block[data-text-frame] {
+  overflow: visible;
+}
+/* ★111 ⓑ 예외 — «내부» 외곽선 글자 프레임은 계속 자른다: 내보내기 클론은 내부(SVG 필터)를 가운데 획으로 근사해 인라인에 쓰고(js/io/capture-safety.js) 바깥 반을 프레임 자름이 가렸다
+   (안 자르면 캡처에서 프레임 왼쪽 밖 획 열 5 · t4-01 C1-inside-8 실측).
+   ★명시도 (0,2,0) — :has 안을 :where 로 0 으로 만든다(리뷰4 ❶ · 그냥 쓰면 :has 안 속성 둘 = (0,4,0) 이라 점·광·선·모서리·부드러운 그림자·기울임 (0,3,0) 을 이겨 «효과 = 보임»이 깨졌다).
+   ⇒ 위 기본(0,2,0) 뒤라 이기고 · 효과 규칙들((0,3,0))엔 진다 · 둥근 규칙도 자름이라 같은 뜻 · 끔(!important visible)이 이긴다. 술어 = clip-content.js(붙은 요소는 computed 를 읽는다). */
+.frame-block[data-text-frame]:has(:where([data-stroke-on="true"][data-stroke-align="inside"])) {
+  overflow: clip;
+}
 /* ★1012t1E4 — 점효과(tb-dot)가 든 텍스트 프레임은 비선택에도 안 자른다.
    큰 제목(줄간격 1.1)은 점이 줄 상자 위로 나가 프레임 위변 밖에 그려진다 → 선택을 풀면 사라졌다.
    ★자리 = 아래 모서리 규칙 «앞»(명시도 같음) ⇒ 둥근 프레임·「내용 자르기」 켬은 계속 자른다. */

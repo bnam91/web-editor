@@ -23,6 +23,7 @@ import { getGridModel, gridCols, gridRows, gridPreviewLine,
    (순환 임포트는 위 grid-block 과 «같은 모양»이고 같은 이유로 안전하다: 이 상수는
     모듈 최상위가 아니라 사용자가 드래그를 시작한 «뒤»의 핸들러 안에서만 읽힌다.) */
 import { MODAL_LIMITS, clampModal, setModalSizeMode } from './blocks/modal-block.js';
+import { clipsContent } from './clip-content.js';   /* ★111 — 글 프레임 «내용 자르기» 끔 = 잘림 아님(술어 한 자리 · clip-content-roster A3) */
 import { GAP_MIN, GAP_MAX } from './blocks/gap-limits.js';
 /* ★오버레이(플로팅)의 «위치 규약·탄성 곡선»은 거기 한 벌뿐이다 — 5번째 사본을 만들지 않는다.
    2026-09-20 통합(int/0920b): T-052 가 알맹이를 prop-text-wireup-overlay.js → overlay-float.js
@@ -4793,13 +4794,94 @@ function hideTextBoxResizeHandles() {
   const overlay = _getOverlay();
   if (overlay) overlay.querySelectorAll('[data-tbx-dir]').forEach((h) => h.remove());
 }
+/* 215 의 몸(누를 때) = 남은 인라인 height 를 같은 값의 최소 높이(fixedH)로 옮기고 걷는다 — 111 «열 때»(liftCroppedTextFramesOnOpen)도 이 한 몸을 쓴다. */
+function _liftTextFrameInlineHeight(el) {
+  const ph = Math.round(parseFloat(el.style.height)); el.style.height = '';
+  delete el.dataset.height;   // 리뷰4 ❷ — rebindAll(save-load.js 프레임 복원)이 dataset.height 를 인라인 height 로 다시 박는다(⌘Z·다시 열기마다) · 글 프레임 높이는 fixedH 하한이 정본
+  if (ph > 0 && !el.dataset.fixedH) { el.dataset.fixedH = String(ph); el.style.minHeight = ph + 'px'; }
+}
+/* ★111 TEXT-FRAME-SHRINK-CROP-01 ⓐ(현빈 9500 · 지디 261129 (나)) — 옛 문서의 «흐름» 글 프레임에 남은 인라인 height 가 내용보다 작았다(현빈 649×104 · 내용 119).
+   ⓑ(현빈 261129 16:59) 뒤로 글 프레임은 기본 안 자르니 그 상자는 «안 보이게 잘림»이 아니라 «글이 아래 블럭 위로 넘침»이다 ⇒ 열 때 그런 것만 215 의 몸으로 높이를 올린다.
+   대상 = 흐름 글 프레임 ∧ 그려진 그대로 넘침(scrollHeight > clientHeight · DOM 손 0 — flex 행·grid stretch·grow 로 커진 것은 안 넘침)
+        ∧ 제 높이(인라인·최소 높이 걷고 align-self flex-start)가 인라인보다 큼(큰 글씨 획 넘침은 빠짐) · 아닌 것은 style 원문 그대로(바이트 0).
+   ⛔떠 있는(오버레이)·absolute·안 그려진 것 · 정말 자르는 것(clipsContent = 켬·둥근 모서리 = 사용자가 고른 «창») 은 손 0.
+   ★이력·자동저장(지디 리뷰3 뒤 정리): 이력 꼭대기를 다시 찍지 않는다 — 올림은 사용자의 다음 걸음에 묻어 간다(⌘Z 로 열기 바닥까지 가면 작은 상자로 돌아감 · 다시 열면 올라감).
+     글꼴이 다 됐으면 열기 억제 창 안(부른 자리 = save-load 열기 길 셋)에서 바로. 아니면 fonts.ready 뒤 — 세대·페이지·첫 섹션이 그대로일 때만(그새 다른 열기 = 버림).
+     비동기 올림은 «열기만으로 자동저장 0»을 지키려 동기 펴기 동안만 억제하고 내 변이는 창 안에서 걷는다(__canvasGen = takeRecords) — 창 길이 0 이라 그 뒤 편집은 그대로 남는다.
+   @returns 바로 옮긴 개수(글꼴 대기면 0) */
+/* 한 글 프레임 — 올렸으면 true · 안 그려져 못 잰 것은 'hidden'(보일 때 다시) */
+function _liftOneTextFrame(el) {
+  if (!el.style.height || el.dataset.overlayBlock === 'true' || !el.isConnected) return false;
+  if (!el.getClientRects().length) return 'hidden';
+  const cs = getComputedStyle(el); if (cs.position === 'absolute' || cs.position === 'fixed') return false;
+  if (clipsContent(el) === true) return false;   // 켬·둥근·내부 외곽선 = 자르라는 창 — 손 0
+  const ph = parseFloat(el.style.height); if (!(ph > 0)) return false;
+  if (el.scrollHeight <= el.clientHeight + 1) return false;   // ㉠ 그려진 그대로 안 넘침
+  const raw = el.getAttribute('style');
+  el.style.height = ''; el.style.minHeight = ''; el.style.alignSelf = 'flex-start'; const contentH = el.offsetHeight;
+  el.setAttribute('style', raw);
+  if (!(contentH > Math.round(ph))) return false;   // ㉡
+  _liftTextFrameInlineHeight(el);
+  return true;
+}
+/* ★리뷰4 ❸ — 열 때 숨어 있던 글 프레임(A/B 변형의 안 보이는 쪽 · display:none 조상 등)은 못 잰다 ⇒ 처음 크기가 생길 때(보이게 될 때) 한 번 잰다.
+   관찰자 하나 · 열기마다 새로(세대) · 잰 뒤 놓음. 올림은 비동기 길과 같은 0길이 억제 창(내 변이는 걷음 — 보이기 자체가 편집이면 그 걸음에 묻는다). */
+let _liftRO = null;
+function _quietLift(fn) {
+  const AS = window.AutoSaveSuppress, tok = AS?.begin?.('tf-lift-on-open');
+  try { return fn(); } finally { window.__canvasGen?.(); if (tok) AS.end(tok); }
+}
+function _watchHidden(els) {
+  if (!els.length || typeof ResizeObserver !== 'function') return;
+  _liftRO = new ResizeObserver((entries) => {
+    for (const en of entries) {
+      if (!(en.contentRect.width > 0 || en.contentRect.height > 0)) continue;
+      _liftRO?.unobserve(en.target);
+      _quietLift(() => _liftOneTextFrame(en.target));
+    }
+  });
+  els.forEach((el) => _liftRO.observe(el));
+}
+/* ★111 리뷰5 ❶ — 되돌리기·다시하기·협업 수신 등 rebindAll 길은 캔버스를 새 노드로 세운다 ⇒ 숨은 후보만 다시 본다(재기·올림 0 = 복원 뒤 DOM 무변 · history.js 복원 멱등 규약).
+   후보 = 인라인 height 있는 흐름 글 프레임 중 지금 안 그려진 것(보이게 되면 _liftOneTextFrame 가 나머지를 가른다). */
+export function rewatchHiddenTextFrames(root) {
+  if (!root?.querySelectorAll) return;
+  _liftRO?.disconnect(); _liftRO = null;
+  _watchHidden([...root.querySelectorAll('.frame-block[data-text-frame="true"]')].filter((el) => el.style.height && el.dataset.overlayBlock !== 'true' && el.isConnected && !el.getClientRects().length));
+}
+window.rewatchHiddenTextFrames = rewatchHiddenTextFrames;
+function _liftCroppedTextFrames(root) {
+  let n = 0; const hidden = [];
+  for (const el of [...root.querySelectorAll('.frame-block[data-text-frame="true"]')].reverse()) {   // 안쪽부터
+    const r = _liftOneTextFrame(el);
+    if (r === true) n++; else if (r === 'hidden') hidden.push(el);
+  }
+  _watchHidden(hidden);
+  return n;
+}
+let _liftGen = 0;
+export function liftCroppedTextFramesOnOpen(root) {
+  if (!root || root.nodeType !== 1) return 0;
+  const gen = ++_liftGen;
+  _liftRO?.disconnect(); _liftRO = null;   // 옛 문서 관찰 놓음
+  void root.offsetHeight;   // 첫 강제 레이아웃 — 이 문서의 글꼴 요청이 걸린 뒤에 status 를 읽는다
+  const fonts = document.fonts;
+  if (!fonts || fonts.status === 'loaded') return _liftCroppedTextFrames(root);
+  const pageId = window.state?.currentPageId, sec0 = root.querySelector('.section-block');
+  fonts.ready.then(() => {
+    if (gen !== _liftGen || window.state?.currentPageId !== pageId || (sec0 && !sec0.isConnected)) return;
+    _quietLift(() => _liftCroppedTextFrames(root));
+  });
+  return 0;
+}
+window.liftCroppedTextFramesOnOpen = liftCroppedTextFramesOnOpen;
 function _onTextBoxResizeMouseDown(e, el, dir) {
   if (e.button !== 0) return;
   e.stopPropagation(); e.preventDefault();
   const isGap = el.classList.contains('gap-block'), floating = el.dataset.overlayBlock === 'true';   // shortcut: 갭 갈래는 지금 부르는 자 0(현빈 261123 t13G-02 ⓐ로 갭 손잡이 거둠 · showHandlesFor) — 되살리면 그 자리 한 줄
   /* ★현빈 9510 tb_svlkp_644rzz8(0.9.13 215행) — 흐름 글 프레임에 «남은 인라인 height»(높이 모델 fixedH·min-height 밖)가 있으면 바닥을 그것으로 잘못 재
      줄이기가 그 높이에서 멈췄다(실측: 내용 114 · 인라인 402 → 402 밑으로 못 줄임). 누르는 순간 같은 값의 최소 높이로 옮기고 인라인을 걷는다(보이는 높이 무변 · 한 번이면 끝). */
-  if (!isGap && !floating && el.dataset.textFrame === 'true' && el.style.height) { const ph = Math.round(parseFloat(el.style.height)); el.style.height = ''; if (ph > 0 && !el.dataset.fixedH) { el.dataset.fixedH = String(ph); el.style.minHeight = ph + 'px'; } }
+  if (!isGap && !floating && el.dataset.textFrame === 'true' && el.style.height) _liftTextFrameInlineHeight(el);
   const sx = dir.includes('e') ? 1 : dir.includes('w') ? -1 : 0, sy = dir.includes('s') ? 1 : dir.includes('n') ? -1 : 0;
   const startW = el.offsetWidth, startH = el.offsetHeight, X0 = e.clientX, Y0 = e.clientY;
   let contentH = startH;   // «최소 높이» 바닥 = 키 없을 때 높이(내용)
