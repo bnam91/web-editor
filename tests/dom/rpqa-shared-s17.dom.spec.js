@@ -27,3 +27,25 @@ test('S17 코인 기호 칩 줄 = 라벨 + 칩 다섯 한 줄', async ({ page })
   expect(r.rowH, '줄 높이 = 재질 줄').toBe(r.metalH);
   expect(errs, errs.join('\n')).toEqual([]);
 });
+
+/* S17 [지킴] 공용 칩 줄 규칙은 «칩 크기를 묶음에 맡긴» 줄에만 — 칩이 스스로 flex 를 정한 줄(쿠폰 프리셋 = 칩마다 한 줄 flex:1 0 100%)은 옛 그대로 줄 바꿈
+ *   (탑 bi8n01c6d: panel-section-gate G3 «coupon-block: kind›프리셋 sw831>cw211» · coupon-presets C-P4b·C-P5 «covered by» — 바닥 c2a861e43 초록) */
+test('S17 [지킴] 쿠폰 프리셋 칩 = 한 줄에 하나씩 · 줄 안 넘침 · 칩 가운데가 칩', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection();
+    const sec = c.querySelector('.section-block'); window.deselectAll?.(); window.selectSection(sec); window.addCouponBlock();
+    const b = sec.querySelector('.coupon-block'); window.deselectAll?.(); window.selectBlock?.(b.id);
+  });
+  await page.waitForSelector('#cpn-presets [data-cpn-preset]');
+  const r = await page.evaluate(() => { const g = document.getElementById('cpn-presets'); const chips = [...g.querySelectorAll('[data-cpn-preset]')]; const row = g.closest('.prop-row');
+    const hit = chips.filter((b) => { const q = b.getBoundingClientRect(); const e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return e === b || b.contains(e); }).length;
+    return { n: chips.length, tops: new Set(chips.map((b) => Math.round(b.getBoundingClientRect().top))).size, sw: row.scrollWidth, cw: row.clientWidth, hit }; });
+  console.log('S17 cpn', JSON.stringify(r));
+  expect(r.n, '[전제] 프리셋 칩 둘 이상').toBeGreaterThan(1);
+  expect(r.tops, '★칩마다 한 줄').toBe(r.n);
+  expect(r.sw, '★줄 안 넘침').toBeLessThanOrEqual(r.cw);
+  expect(r.hit, '★칩 가운데 = 그 칩').toBe(r.n);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
