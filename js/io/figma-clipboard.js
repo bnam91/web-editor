@@ -199,6 +199,35 @@ const _solid = (n) => {
   return p ? '#' + _hex2(p.color.r) + _hex2(p.color.g) + _hex2(p.color.b) : null;
 };
 const _hasImage = (n) => (n.fillPaints || []).some((f) => f.type === 'IMAGE' && f.visible !== false);
+/* 313 — 도형 칠: 첫 보이는 SOLID/GRADIENT_* 칠 → { fill(#rrggbb), alpha } | { fill(첫 정지점), gradient } | { fill, approx }(고디터에 없는 원뿔·다이아 = 첫 색)
+   shortcut: 칠 여러 겹은 첫 것만(_solid 와 같은 «첫 칠») — 겹 칠이 필요하면 fills 배열을 그대로 옮기기 */
+const _KIND = { RECTANGLE: 'rectangle', ROUNDED_RECTANGLE: 'rectangle', ELLIPSE: 'ellipse', STAR: 'star', REGULAR_POLYGON: 'polygon' };
+const _GRAD = { GRADIENT_LINEAR: 'linear', GRADIENT_RADIAL: 'radial' };
+export const STOP_MAX = 16;
+const _01 = (v, def) => Math.max(0, Math.min(1, _fin(v, def, 1e6)));
+const _r3 = (v) => Math.round(v * 1000) / 1000;
+const _hexOf = (c) => '#' + _hex2(_fin(c?.r, 0, 1e6)) + _hex2(_fin(c?.g, 0, 1e6)) + _hex2(_fin(c?.b, 0, 1e6));
+/** Figma 칠 변환(노드 0~1 → 그라데이션 공간 · 선 = (0,.5)→(1,.5)) 을 거꾸로 풀어 CSS 각도(0 = 위로 · 90 = 오른쪽) */
+function _gradAngle(t, size) {
+  const a = _fin(t?.m00, 1, 1e6), b = _fin(t?.m01, 0, 1e6), c = _fin(t?.m02, 0, 1e6), d = _fin(t?.m10, 0, 1e6), e = _fin(t?.m11, 1, 1e6), f = _fin(t?.m12, 0, 1e6);
+  const det = a * e - b * d;
+  if (!det) return 180;
+  const inv = (gx, gy) => { const x = gx - c, y = gy - f; return [(e * x - b * y) / det, (-d * x + a * y) / det]; };
+  const [u0, v0] = inv(0, 0.5), [u1, v1] = inv(1, 0.5);
+  const W = _fin(size?.x, 1, 100000) || 1, H = _fin(size?.y, 1, 100000) || 1;
+  const deg = Math.atan2((v1 - v0) * H, (u1 - u0) * W) * 180 / Math.PI + 90;
+  return Math.round(((deg % 360) + 360) % 360);
+}
+function _shapePaint(n) {
+  const p = (n.fillPaints || []).find((f) => f.visible !== false && (f.type === 'SOLID' ? !!f.color : /^GRADIENT_/.test(f.type) && Array.isArray(f.stops) && f.stops.length > 0));
+  if (!p) return null;
+  const po = _01(p.opacity, 1);
+  if (p.type === 'SOLID') return { fill: _hexOf(p.color), alpha: _r3(_01(p.color.a, 1) * po) };
+  const stops = p.stops.slice(0, STOP_MAX).map((st) => ({ color: _hexOf(st?.color), offset: _r3(_01(st?.position, 0)), opacity: _r3(_01(st?.color?.a, 1) * po) }));
+  const type = Object.hasOwn(_GRAD, p.type) ? _GRAD[p.type] : null;
+  if (!type) return { fill: stops[0].color, alpha: 1, approx: true };
+  return { fill: stops[0].color, alpha: 1, gradient: { type, angle: type === 'linear' ? _gradAngle(p.transform, n.size) : 0, stops } };
+}
 /* 141 보안 ① — 노드 값은 남이 만든 바이트다: 숫자 = 유한·범위 · 글꼴 = 허용 문자만(따옴표·<>;() 0) */
 const _fin = (v, def, lim = 100000) => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= lim ? v : def);
 const _fontName = (v) => (typeof v === 'string' && /^[\p{L}\p{N} _-]{1,64}$/u.test(v) ? v : '');
@@ -229,10 +258,20 @@ function _leaf(n, x, y, acc) {
     if (n.letterSpacing?.units === 'PIXELS' && ls) style.letterSpacing = ls;
     acc.children.push({ ...base, type: 'TEXT', text: n.textData?.characters || '', style });
   } else if (_SHAPES.has(n.type)) {
-    const fill = /RECTANGLE$/.test(n.type) && _solid(n);   // 141 ◑ — 사각형 칠 SOLID = 칠 색·모서리를 실어 가져오기가 고디터 사각형으로(키 없으면 옛 빈 칸 · 원·별 등은 옛 길)
+    /* 141 ◑ 사각형 칠 SOLID = fill·radius · 313 원·별·다각형 = shape 키 + 칠 alpha·노드 opacity·그라데이션 — 가져오기가 고디터 도형으로(키 없으면 옛 빈 칸) */
+    const kind = Object.hasOwn(_KIND, n.type) ? _KIND[n.type] : null, pt = kind && _shapePaint(n);
     if (_hasImage(n)) { acc.missingImages++; acc.children.push({ ...base, type: 'IMAGE' }); }
-    else if (fill) acc.children.push({ ...base, type: 'RECTANGLE', fill, radius: _fin(n.cornerRadius, 0, 10000) });
-    else acc.children.push({ ...base, type: 'RECTANGLE' });
+    else if (pt) {
+      const o = { ...base, type: 'RECTANGLE', fill: pt.fill };
+      if (kind === 'rectangle') o.radius = _fin(n.cornerRadius, 0, 10000); else o.shape = kind;
+      if (kind === 'star') { o.starPoints = Math.min(12, Math.max(3, Math.round(_fin(n.count, 5, 1e6)))); o.starInner = Math.min(95, Math.max(15, Math.round(_fin(n.starInnerScale, 0.382, 1e6) * 100))); }
+      if (kind === 'polygon') { o.sides = Math.min(1000, Math.max(3, Math.round(_fin(n.count, 3, 1e6)))); if (o.sides !== 3) acc.approxShapes++; }
+      if (pt.alpha < 1) o.fillOpacity = Math.round(pt.alpha * 100) / 100;
+      const op = _01(n.opacity, 1); if (op < 1) o.opacity = Math.round(op * 100) / 100;
+      if (pt.gradient) o.gradient = pt.gradient;
+      if (pt.approx) acc.approxPaints++;
+      acc.children.push(o);
+    } else acc.children.push({ ...base, type: 'RECTANGLE' });
   } else acc.skipped++;   // shortcut: VECTOR·LINE·BOOLEAN 은 클립보드에 SVG 가 없어 건너뜀 — 벡터 길이 필요하면 vectorData blobs 풀기
 }
 function _walk(n, ox, oy, kids, acc) {
@@ -260,7 +299,7 @@ export function figmaClipToFrames(message) {
   if (!roots.length) { const page = all.find((n) => n.type === 'CANVAS'); roots = page ? kids(page) : []; }
   roots = [...new Set(roots)];   // 141 셋째 리뷰 ① — 같은 뿌리 여러 번 = 한 번
 
-  const out = { frames: [], missingImages: 0, skipped: 0, framesDropped: 0, blocksDropped: 0 };
+  const out = { frames: [], missingImages: 0, skipped: 0, framesDropped: 0, blocksDropped: 0, approxPaints: 0, approxShapes: 0 };
   const budget = { left: BLOCK_MAX, dropped: 0 };
   const loose = [];
   const seen = new Set();   // 뿌리 전체가 같이 쓴다 — 한 노드는 문서 전체에서 한 번만 걸음
@@ -270,18 +309,18 @@ export function figmaClipToFrames(message) {
     if (r.visible === false) continue;
     if (!_CONTAINERS.has(r.type)) { loose.push(r); continue; }
     if (++frameRoots + looseSlot > FRAME_MAX) { out.framesDropped++; continue; }   // 섹션 수 상한 — 넘친 프레임은 걷지도 않음
-    const acc = { children: [], missingImages: 0, skipped: 0, seen, budget };
+    const acc = { children: [], missingImages: 0, skipped: 0, approxPaints: 0, approxShapes: 0, seen, budget };
     for (const c of kids(r)) _walk(c, 0, 0, kids, acc);
     out.frames.push({ name: r.name || 'Figma', width: Math.round(_fin(r.size?.x, 0)) || 860, background: _solid(r) || '#ffffff', children: acc.children });
-    out.missingImages += acc.missingImages; out.skipped += acc.skipped;
+    out.missingImages += acc.missingImages; out.skipped += acc.skipped; out.approxPaints += acc.approxPaints; out.approxShapes += acc.approxShapes;
   }
   if (loose.length) {
     const x0 = loose.reduce((m, n) => Math.min(m, _pos(n).x), Infinity), y0 = loose.reduce((m, n) => Math.min(m, _pos(n).y), Infinity);
     const x1 = loose.reduce((m, n) => Math.max(m, _pos(n).x + _fin(n.size?.x, 0)), -Infinity);
-    const acc = { children: [], missingImages: 0, skipped: 0, seen, budget };
+    const acc = { children: [], missingImages: 0, skipped: 0, approxPaints: 0, approxShapes: 0, seen, budget };
     for (const n of loose) _walk(n, -x0, -y0, kids, acc);
     out.frames.unshift({ name: loose.length === 1 ? (loose[0].name || 'Figma') : 'Figma', width: Math.round(x1 - x0) || 860, background: '#ffffff', children: acc.children });
-    out.missingImages += acc.missingImages; out.skipped += acc.skipped;
+    out.missingImages += acc.missingImages; out.skipped += acc.skipped; out.approxPaints += acc.approxPaints; out.approxShapes += acc.approxShapes;
   }
   out.blocksDropped = budget.dropped;
   return out;

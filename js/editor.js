@@ -2349,6 +2349,8 @@ document.addEventListener('paste', (e) => {
     if (out.framesDropped) notes.push(`프레임 ${out.frames.length + out.framesDropped}개 중 앞 ${out.frames.length}개만 넣었어요`);
     if (out.blocksDropped) notes.push(`블럭 ${out.blocksDropped}개는 너무 많아 뺐어요`);
     if (out.missingImages) notes.push(`그림 ${out.missingImages}개는 클립보드에 안 실렸어요 — Figma 에서 내보내 넣어 주세요`);
+    if (out.approxPaints) notes.push(`칠 ${out.approxPaints}개는 고디터에 없는 그라데이션(원뿔·다이아몬드)이라 첫 색으로 바꿨어요`);   // 313
+    if (out.approxShapes) notes.push(`다각형 ${out.approxShapes}개는 고디터 다각형(삼각형)으로 넣었어요`);   // 313 — 변 수 키 없음
     if (notes.length) window.showToast?.(notes.join(' · '));
   }).catch((err) => { console.warn('[figma-paste]', err); window.showToast?.('Figma 데이터를 못 읽었어요'); });
 });
