@@ -3396,7 +3396,9 @@ function _bindFrameFlowDrop(ss) {
     if (window.gridChildDrop?.(e, inner, dragState.dragSrc)) { dragState.dragSrc = null; return; }
     /* G9 — 글자 블럭을 «그리드 칸» 위에 놓았으면 칸의 한 줄로 받는다(prop-grid.js grdDropTextBlockOnCell — 거짓이면 종전 그대로). */
     if (window.grdDropTextBlockOnCell?.(e, dragState.dragSrc) || window.grdDropAssetOnCell?.(e, dragState.dragSrc)) { clearDropIndicators(); dragState.dragSrc = null; return; }   // 203 — 에셋도 칸의 그림 줄로
-    _acceptDrop(dragState.dragSrc);
+    const _dropped = dragState.dragSrc;   // _acceptDrop 이 dragState.dragSrc 를 비운다
+    _acceptDrop(_dropped);
+    window.__gdTextTone?.syncFrameTextTone?.(_dropped?.isConnected ? _dropped : document.getElementById(_dropped?.id));   // 0.9.14 303 곁 — 자동색을 기록 «앞»에(옛: dragend 훅이 기록 뒤에 붙여 ⌘Z 두 칸) · 278 레이어 길과 같은 자리
     window.pushHistory?.('프레임에 넣기');   // 리뷰 ❸ — 받기 몸은 push-before 라 «넣은 뒤»가 없어 다음 push-after 동작과 ⌘Z 한 번에 둘이 되돌려졌다(L3c)
   });
 }

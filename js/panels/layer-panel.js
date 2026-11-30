@@ -414,6 +414,10 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
         window.restoreFlowFillWidth?.(el);   // 101 — 자유 프레임에 넣을 때 맞춘 폭 그대로면 원래 폭(block-drag.js 머리말)
         el.style.position = ''; el.style.left = ''; el.style.top = '';
         delete el.dataset.offsetX; delete el.dataset.offsetY;
+        /* 0.9.14 303 ① — 끌기 처리기·draggable 은 바인드 때 position 으로 갈린다(bindPlacementDrag: absolute = draggable 없음).
+           좌표만 걷으면 흐름에 나와도 HTML5 끌기가 안 선다 → 캔버스 _acceptIntoFrame·그룹 풀기와 같은 rebirthFlowUnit 으로 다시 묶는다(새 노드). */
+        window.rebirthFlowUnit?.(el);
+        return el.isConnected ? el : document.getElementById(el.id);
       };
       /* ★IAL-03 ①(188행) — 떠 있는 것은 흐름 순서 바꾸기로 .section-inner 에 넣지 않는다(그게 «흐름 줄 사이에 낀 떠 있는 상자»를 만들던 길).
          섹션 직속 떠 있는 채 화면 자리 그대로: 다음 줄이 섹션 직속이면 그 앞 · 흐름 줄이면 떠 있는 것 중 맨 뒤 · 맨 끝이면 맨 앞. */
@@ -431,8 +435,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
         if (_placeFloat(domEl)) { _tone(domEl); return; }
         const wasFree = _fromFree(domEl);
         _insertIntoSec(domEl);
-        _dropFreeCoords(domEl, wasFree);
-        _tone(domEl);
+        _tone(_dropFreeCoords(domEl, wasFree) || domEl);   // 303 — 다시 태어났으면 산 쪽
       };
       const _insertIntoSec = (domEl) => {
         if (!indicator) { sectionInner.appendChild(domEl); window.syncAutoGridWidth?.(domEl); return; }   // ⛔이 return 이 아래 sync 를 건너뛰었다(D2)
@@ -520,9 +523,9 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
           const wasFree = _fromFree(target);
           if (refNode && sectionInner.contains(refNode)) sectionInner.insertBefore(target, refNode);
           else sectionInner.appendChild(target);
-          _dropFreeCoords(target, wasFree);   // FRAME-ABSOLUTE-COORDS-IN-STACK-SECTION-01 — 위 한 줄 갈래와 같은 규칙
-          window.syncAutoGridWidth?.(target);   // F3 후속 — 자동 폭 그리드를 새 자리에 맞춘다(떠나면 100%). 규약: grid-block.js syncAutoGridWidth
-          _tone(target);
+          const live = _dropFreeCoords(target, wasFree) || target;   // FRAME-ABSOLUTE-COORDS-IN-STACK-SECTION-01 — 위 한 줄 갈래와 같은 규칙 · 303 다시 태어났으면 산 쪽
+          window.syncAutoGridWidth?.(live);   // F3 후속 — 자동 폭 그리드를 새 자리에 맞춘다(떠나면 100%). 규약: grid-block.js syncAutoGridWidth
+          _tone(live);
         });
         clearLayerIndicators();
         buildLayerPanel();
