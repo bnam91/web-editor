@@ -483,3 +483,28 @@ test('H26b [양성 ❷] fixedH 80(글보다 낮음) · data-height 104 → 열�
   expect([d2.fH >= d2.textH, d2.styleH], `★⌘Z(rebindAll) 뒤 화면 = 올림 그대로(옛 = data-height 104 를 다시 박아 잘림/넘침) ${JSON.stringify(d2)}`).toEqual([true, '']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+test('H29 [양성 · 미카사 27판] 숨은 B안(잘린 옛 글 프레임) «B안으로 전환» → ⌘Z = 보이는 잘림 0 · ⌘⇧Z = B 올림', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  await page.evaluate(() => { window.createVariation(document.getElementById('sA')); });
+  await reopen(page);
+  const visCrop = () => page.evaluate(() => [...document.querySelectorAll('.frame-block[data-text-frame="true"]')].filter((tf) => tf.getClientRects().length).map((tf) => { const c = tf.querySelector('[class^="tb-"]'); return { fH: tf.offsetHeight, textH: c?.offsetHeight || 0 }; }).filter((d) => d.fH < d.textH));
+  const bTf = () => page.evaluate(() => {   // B안의 «TF 사본» = A(sA)에서 TF 가 몇째 글 프레임인지와 같은 자리(사본은 id 를 새로 받는다 · 섹션엔 기본 글 프레임이 먼저 있다)
+    const tfs = (sec) => [...sec.querySelectorAll('.frame-block[data-text-frame="true"]')];
+    const idx = tfs(document.getElementById('sA')).indexOf(document.getElementById('TF'));
+    const b = document.querySelector('.section-block[data-variation="B"]'); const tf = b && tfs(b)[idx]; const c = tf?.querySelector('[class^="tb-"]');
+    return b ? { active: b.dataset.variationActive, fH: tf?.offsetHeight, textH: c?.offsetHeight, styleH: tf?.style.height } : null;
+  });
+  expect(await bTf(), '[전제] B안 숨음 · 잘린 옛 꼴').toMatchObject({ active: '0', styleH: '104px' });
+  await page.evaluate(() => window.toggleVariation(document.getElementById('sA')));
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const b1 = await bTf();
+  expect(b1.active === '1' && b1.fH >= b1.textH, `[전제] B 보임 · 올림 ${JSON.stringify(b1)}`).toBe(true);
+  await page.evaluate(() => window.undo()); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await visCrop(), '★⌘Z 뒤 보이는 글 프레임 잘림 0').toEqual([]);
+  await page.evaluate(() => window.redo()); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const b2 = await bTf();
+  expect(b2.active === '1' && b2.fH >= b2.textH, `★⌘⇧Z = B 보임 · 올림 ${JSON.stringify(b2)}`).toBe(true);
+  expect(await visCrop(), '★⌘⇧Z 뒤도 잘림 0').toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

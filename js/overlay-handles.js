@@ -4850,6 +4850,16 @@ export function rewatchHiddenTextFrames(root) {
   _watchHidden([...root.querySelectorAll('.frame-block[data-text-frame="true"]')].filter((el) => el.style.height && el.dataset.overlayBlock !== 'true' && el.isConnected && !el.getClientRects().length));
 }
 window.rewatchHiddenTextFrames = rewatchHiddenTextFrames;
+/* ★111 미카사 27판(지디 261130) — «보이게 하는» 동작이 이력을 찍기 «전»에 그 안의 잘린 글 프레임을 바로 올린다(동기 · 레이아웃은 display 바꾼 뒤 바로 잴 수 있다).
+   옛: 보일 때 올림은 ResizeObserver(다음 프레임)라 toggleVariation 의 pushHistory 가 «보인 채 잘린» 꼴을 찍었다 → ⌘Z 한 번 = 그 칸 = 보이는 채 잘림.
+   이제 올림이 그 걸음 칸에 같이 들어간다(⌘Z = 바꾸기 전 · ⌘⇧Z = 올린 꼴). 관찰자는 손 0(숨은 것 관찰은 rebindAll 이 다시 건다). @returns 올린 개수 */
+export function liftTextFramesIn(root) {
+  if (!root?.querySelectorAll) return 0;
+  let n = 0;
+  for (const el of [...root.querySelectorAll('.frame-block[data-text-frame="true"]')].reverse()) if (_liftOneTextFrame(el) === true) n++;
+  return n;
+}
+window.liftTextFramesIn = liftTextFramesIn;
 function _liftCroppedTextFrames(root) {
   let n = 0; const hidden = [];
   for (const el of [...root.querySelectorAll('.frame-block[data-text-frame="true"]')].reverse()) {   // 안쪽부터
