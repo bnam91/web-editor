@@ -2,7 +2,8 @@
  *   13 행 자식(여럿 · 규칙③ 모서리마다 Mixed) · 14 그리드 블럭 바탕 · 15 라벨그룹 태그 · 16 방사 둥근 칸 · 17 치수선 라벨
  *   잣대 = corners-individual 과 같다(K0 켬→끔 바이트 · K1 네 칸/저장/Mixed/그림 · K2 PNG·HTML·Figma · K3 끔 = max · 키 0).
  *   부위는 Figma 에서 래스터/svg 인 것이 많아 Figma JSON 은 실리는 것(15 라벨그룹 태그)만 단언 · 나머지 기록.
- * 빨강 기대: 7aa04d368(몸 12 까지) = 부위 단추가 보류 표식(aria-disabled) ⇒ K0 부터 빨강. */
+ * 빨강 기대: 7aa04d368(몸 12 까지) = 부위 단추가 보류 표식(aria-disabled) ⇒ K0 부터 빨강.
+ *   ★재현(열차 ba68d5a8a · 탑 261130): grid-bg 다시 빨강 — c21ec4145(B10) 가 모델 «모서리 끔 = undefined» 로 바꿔 Appearance 부품이 «모서리 없는 자리»로 읽고 단추 보류(K0) → 네 칸 없음(K4). A5(Fill ＋/−) 탓 아님(이 장면은 blockBgOn=1 로 칠 켬). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
