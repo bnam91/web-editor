@@ -165,6 +165,9 @@
   },
   "dependencies": {
     "electron-updater": "^6.8.3",
+    "fflate": "0.8.3",
+    "fzstd": "0.1.1",
+    "kiwi-schema": "0.5.0",
     "node-pty": "^1.1.0",
     "ws": "^8.20.0",
     "yauzl": "^3.4.0",

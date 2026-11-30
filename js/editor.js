@@ -2323,6 +2323,35 @@ document.addEventListener('cut', (e) => {   // ★157 — 메뉴 «편집›오�
   e.preventDefault();
   _appCut();
 });
+/* 141 FIGMA-CLIPBOARD-PASTE-01 ③ — Figma ⌘C(text/html 의 (figma) 덩어리)를 새 섹션으로. 클립보드 «내용»은 paste 사건에만 오므로 여기서 가른다.
+   겹침 잣대 = 스크래치 그림과 같음(clipboardPrefersInternal — OS 글이 내가 쓴 그대로면 고디터 안 복사가 이김) · (figma) 없으면 손 0.
+   가로채면 keydown 쪽 _appPaste 의 pasteClipboard 를 _scratchJustHandledPaste 로 막는다(scratch-pad 와 같은 깃발). */
+/* 141 — 사건을 잡는 건 «(figma)…(/figma) 꼴» + 고디터 안 복사가 최신 아님일 때(꼴만 동기로 본다 · indexOf).
+   해독은 Worker(시간 제한 · 141 셋째 리뷰) — 실패·시간 넘음 = «못 읽었어요» 알림만(붙여넣기 0 · 지디 «preventDefault 뒤 실패 = 토스트만» 받아들임).
+   섹션 수 상한(FRAME_MAX) 을 넘으면 앞에서부터만 넣고 알림 — 저장(triggerAutoSave)되기 «전»에 거른다. */
+let _figClip = null;
+let _figBusy = false;   // 넷째 리뷰 P2 — 붙여넣기 한 번에 Worker 하나(돌고 있으면 새 ⌘V 는 삼키고 무시 · 각 Worker 가 64MB 까지 잡을 수 있음)
+import('./io/figma-clipboard.js').then((m) => { _figClip = m; }).catch((err) => console.warn('[figma-paste] 모듈', err));
+document.addEventListener('paste', (e) => {
+  if (e.defaultPrevented || _nativeClipSkip() || !_figClip) return;
+  const html = e.clipboardData?.getData?.('text/html') || '';
+  if (!_figClip.hasFigmaBlock(html) || clipboardPrefersInternal(e)) return;
+  e.preventDefault();
+  window._scratchJustHandledPaste = true;
+  setTimeout(() => { window._scratchJustHandledPaste = false; }, 100);
+  if (_figBusy) return;
+  _figBusy = true;
+  const after = getSelectedSection();
+  Promise.all([_figClip.decodeFigmaInWorker(html), import('./io/import-figma-json.js')]).finally(() => { _figBusy = false; }).then(([out, ij]) => {
+    window.ensureHistoryCheckpoint?.('붙여넣기 전');
+    ij.importFigmaFrames(out.frames, null, { after, preserveHistory: true });
+    const notes = [];
+    if (out.framesDropped) notes.push(`프레임 ${out.frames.length + out.framesDropped}개 중 앞 ${out.frames.length}개만 넣었어요`);
+    if (out.blocksDropped) notes.push(`블럭 ${out.blocksDropped}개는 너무 많아 뺐어요`);
+    if (out.missingImages) notes.push(`그림 ${out.missingImages}개는 클립보드에 안 실렸어요 — Figma 에서 내보내 넣어 주세요`);
+    if (notes.length) window.showToast?.(notes.join(' · '));
+  }).catch((err) => { console.warn('[figma-paste]', err); window.showToast?.('Figma 데이터를 못 읽었어요'); });
+});
 document.addEventListener('paste', (e) => {
   if (Date.now() - _keyPasteAt < 500 || _nativeClipSkip()) return;
   /* 다른 처리기(벡터 SVG 글 · 스크래치 이미지 등)가 이 사건을 «먹었으면» 고디터 붙여넣기를 덧붙이지 않는다 — 한 틱 뒤에 본다(듣는 순서 무관) */
