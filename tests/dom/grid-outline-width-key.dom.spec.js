@@ -100,3 +100,29 @@ test('K5 [M1] 패널 굵기 칸에 0 → 키 지움 = 칸 테두리 따름(블�
   await expect.poll(() => cs(page)).toEqual({ w: '1px', c: 'rgb(179, 177, 174)', cellTop: '1px', key: null });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── 적대 리뷰 2회차(38303dbd0) [양성] — H1 · M2' ── */
+test('K6 [H1] 굵기 칸에 두 글자 «12» 진짜 타자 — 첫 글자 뒤에도 초점 그대로 · 12px', async ({ page }) => {
+  const errs = await setup(page);
+  await page.evaluate(() => window.updateGridBlock('gG', { blockOutline: 'all' }));
+  await selectGrid(page);
+  const box = await page.evaluate(() => { const e = document.getElementById('grd-outline-stroke-width'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await page.mouse.click(box[0], box[1], { clickCount: 3 });
+  await page.evaluate(() => { document.getElementById('grd-outline-stroke-width').__k6 = 1; });   // 같은 노드인지 — 패널을 갈아 끼우면 새 노드(id 가 같아도 표식 없음)
+  await page.keyboard.type('1');
+  expect(await page.evaluate(() => ({ same: document.getElementById('grd-outline-stroke-width')?.__k6 === 1, focus: document.activeElement?.id })), '첫 글자 뒤 = 같은 굵기 칸 노드에 초점(패널 안 갈아 끼움)').toEqual({ same: true, focus: 'grd-outline-stroke-width' });
+  await page.keyboard.type('2'); await page.keyboard.press('Tab');
+  await expect.poll(() => cs(page)).toEqual({ w: '12px', c: 'rgb(179, 177, 174)', cellTop: '0px', key: '12' });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test("K7 [M2'] 그리드 밑 자식을 그릇 걷기 없이 지우고 다시 그리면 — 끝 줄 칸 아래 0(바깥 선 한 겹) · 빈 그릇 걷힘", async ({ page }) => {
+  const errs = await setup(page);
+  await page.evaluate(() => window.updateGridBlock('gG', { blockOutline: 'all', blockOutlineWidth: 3 }));
+  await page.evaluate(() => { const g = document.getElementById('gG'); const box = window.ensureGridKidsBox(g); const d = document.createElement('div'); d.className = 'gap-block'; d.dataset.type = 'gap'; d.style.height = '40px'; box.appendChild(d); });
+  const bottom = () => page.evaluate(() => ({ cell: getComputedStyle(document.querySelector('#gG .grd-cell[data-r="1"][data-c="0"]')).borderBottomWidth, box: !!window.gridKidsBox(document.getElementById('gG')) }));
+  await expect.poll(bottom, { message: '[전제] 자식 있음 = 칸 아래 1px' }).toEqual({ cell: '1px', box: true });
+  await page.evaluate(() => { window.gridKids(document.getElementById('gG'))[0].remove(); window.renderGridBlock(document.getElementById('gG')); });   // Delete 길 = pruneGridKidsBox 안 지남
+  await expect.poll(bottom, { message: '빈 그릇 = 자식 없음 → 칸 아래 0 · 그릇 걷힘' }).toEqual({ cell: '0px', box: false });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

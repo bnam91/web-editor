@@ -124,6 +124,6 @@ test('R4 [L2·L3] 패널 굵기·색 입력 = updateGridBlockRaw(검사 · noHis
   const { sliceBlock } = require('./_slice-block.js');
   const body = sliceBlock(src, 'function _grdWireOutlineSection(', '외곽선 배선 함수');
   assert.doesNotMatch(body, /block\.dataset\[k\] = String\(v\)/, '검사를 건너 dataset 에 바로 쓴다');
-  assert.match(body, /updateGridBlockRaw\?\.\(block\.id, \{ \[k\]: v \}, \{ noHistory: true \}\)/);
+  assert.match(body, /updateGridBlockRaw\?\.\(block\.id, \{ \[k\]: v \}, \{ noHistory: true, keepPanel: true \}\)/);   // 리뷰 2회차 H1 — keepPanel(입력 중 패널 갈이 금지)
   assert.match(body, /_grdSyncLineMark/);
 });
