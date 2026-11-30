@@ -285,12 +285,12 @@ test('T5 표 칸 글자색 두 번 연달아(hex 칸) — 둘 다 BBB 에만', a
   await editAndSelectBBB(page, host, { type: true, preClick: true });
   await assertPremise(page, host);
   const base = await split(page, host, 'color');
-  await clickField(page, '#tbl-text-hex');
-  expect(await act(page)).toBe('tbl-text-hex');
+  await clickField(page, '#tblc-color-hex');   // ★칸 바뀜(0.9.14 표 S4 42c3cc49a): 본문 칸을 고르면 «칸 패널»(prop-table-cell.js)이 옛 표 패널을 갈아 끼움 → 글자색 hex 칸 = #tblc-color-hex(뜻 그대로 · BBB 에만)
+  expect(await act(page)).toBe('tblc-color-hex');
   await page.keyboard.press('ControlOrMeta+a'); await typeEnter(page, 'CC2929');
   let r = await split(page, host, 'color');
   expect(r.inB).toEqual(['rgb(204, 41, 41)']); expect(r.out).toEqual(base.out);
-  await clickField(page, '#tbl-text-hex');
+  await clickField(page, '#tblc-color-hex');
   await page.keyboard.press('ControlOrMeta+a'); await typeEnter(page, '2929CC');
   r = await split(page, host, 'color');
   expect(r.inB, '★2회: 같은 BBB (옛 판 = 표 기본색으로 빠짐)').toEqual(['rgb(41, 41, 204)']);
