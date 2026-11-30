@@ -101,6 +101,31 @@ function _buildVectorBlockHTML(child) {
     ` data-layer-name="${_escapeHtml(child.name || 'Vector')}"><div class="vb-inner"></div></div>`;
 }
 
+/* ── 칠 있는 사각형 → 고디터 사각형(141 ◑ · 지디 261130 «가져오기 = Figma 기준») ──
+   틀 = convertAssetToRect·addShapeBlock 과 같은 래퍼(makeFrameBlock) + makeShapeBlock('rectangle') — 새 꼴·손 HTML 을 안 만든다(앱 공장의 outerHTML).
+   칠 = dataset.shapeColor + svg color(prop-shape 단색 칠과 같은 두 자리) · 모서리 = 래퍼 radius(convertAssetToRect 와 같은 자리).
+   ★fill 키가 #rrggbb 로 실려 올 때만(클립보드 141) — 키 없는 옛 JSON·146 파일 가져오기는 옛 빈 칸 바이트 그대로 · 공장 없음(node)도 옛 칸. */
+function _buildShapeRectHTML(child) {
+  const fill = typeof child.fill === 'string' && /^#[0-9a-f]{6}$/i.test(child.fill) ? child.fill : '';
+  const W = globalThis.window;
+  if (!fill || typeof W?.makeShapeBlock !== 'function' || typeof W?.makeFrameBlock !== 'function') return '';
+  const w = Math.round(_num(child.width, 100, 1, 20000)), h = Math.round(_num(child.height, 100, 1, 20000)), r = _num(child.radius, 0, 0, 10000);
+  const { block } = W.makeShapeBlock('rectangle');
+  block.dataset.shapeColor = fill;
+  const svg = block.querySelector('svg'); if (svg) svg.style.color = fill;
+  block.style.position = 'absolute'; block.style.left = '0'; block.style.top = '0';
+  const ss = W.makeFrameBlock();
+  const name = child.name || 'rectangle';
+  ss.dataset.layerName = name; ss.setAttribute('data-layer-name', name);
+  ss.dataset.width = String(w); ss.dataset.height = String(h);
+  ss.style.width = w + 'px'; ss.style.height = h + 'px'; ss.style.minHeight = h + 'px'; ss.style.maxWidth = '100%';
+  ss.style.backgroundColor = 'transparent'; ss.style.background = ''; ss.style.padding = '0'; ss.dataset.bg = '';
+  ss.style.margin = '0 auto'; ss.style.alignSelf = 'center';
+  if (r) { ss.dataset.radius = String(r); ss.style.borderRadius = r + 'px'; ss.style.overflow = 'hidden'; }
+  ss.appendChild(block);
+  return ss.outerHTML;
+}
+
 /* ── Gap 블록 HTML ── */
 function _buildGapHTML(h) {
   return `<div class="gap-block" data-type="gap" id="${_genId('gb')}" style="height:${h}px"></div>`;
@@ -116,7 +141,7 @@ function _buildBlockHTML(child) {
       // 텍스트 자식이 있는 사각형 → 텍스트로 대표
       return _buildTextBlockHTML(child.children[0]);
     }
-    return _buildAssetBlockHTML(child);
+    return _buildShapeRectHTML(child) || _buildAssetBlockHTML(child);
   }
   return '';
 }

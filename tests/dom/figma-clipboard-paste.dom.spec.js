@@ -3,7 +3,7 @@
  *   풀기 = js/io/figma-clipboard.js · 넣기 = importFigmaFrames(frames, null, 고른 섹션) = 고른 섹션 바로 뒤(없으면 끝 · 대성 261126).
  *   픽스처 = tests/unit/fixtures/figma-paste/clip-*.html(미카사 실측 사본 · 서명 주소 0).
  * 칸:
- *   FP1 섹션 셋 · 첫째 고름 → Figma 프레임(clip-4) 붙여넣기 = 첫째 «바로 뒤»에 새 섹션 · 사각 = 그림 칸 하나 · 사건 가로챔 · 고디터 안 클립 안 붙음
+ *   FP1 섹션 셋 · 첫째 고름 → Figma 프레임(clip-4) 붙여넣기 = 첫째 «바로 뒤»에 새 섹션 · 사각 = 고디터 사각형 하나(141 ◑ · 옛 «그림 칸» 기대 바꿈) · 사건 가로챔 · 고디터 안 클립 안 붙음
  *   FP2 고른 섹션 없음 → 맨 끝
  *   FP3 낱 글(clip-1) → 새 섹션에 글 블럭(글 그대로)
  *   FP4 그림(clip-3) → «그림 1개» 안내
@@ -59,7 +59,8 @@ test('FP1 고른 섹션 바로 뒤 · 프레임 → 새 섹션 · 가로챔', as
   expect(now[0]).toBe(ids[0]);
   expect(ids).not.toContain(now[1]);
   expect(now.slice(2)).toEqual(ids.slice(1));
-  expect(await page.evaluate((id) => document.getElementById(id).querySelectorAll('.asset-block').length, now[1])).toBe(1);
+  /* 141 ◑(지디 261130) — 사각형(칠 SOLID) = 고디터 사각형(shape) · 옛 기대 «그림 칸 하나» 는 결함을 잠근 것이었다(칠 색·모서리는 figma-paste-rect PR2) */
+  expect(await page.evaluate((id) => [document.getElementById(id).querySelectorAll('.shape-block').length, document.getElementById(id).querySelectorAll('.asset-block').length], now[1])).toEqual([1, 0]);
   expect(await page.evaluate((id) => document.getElementById(id).dataset.name, now[1])).toBe('Frame 1');
   expect(errs).toEqual([]);
 });
