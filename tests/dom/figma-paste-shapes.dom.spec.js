@@ -37,7 +37,7 @@ async function clipWith(mut) {
   const out = Buffer.concat([buf.subarray(0, 12), u32(c0.length), c0, u32(m.length), Buffer.from(m)]);
   return { html: `<span data-buffer="<!--(figma)${out.toString('base64')}(/figma)-->"></span>`, node };
 }
-const ch = (v) => Math.round(v * 255);
+const ch = (v) => Math.round(Math.fround(v) * 255);   // kiwi 색 = float32(0.9 → 0.89999997 → 229) — 앱이 푸는 값과 같은 자
 const hex = (c) => '#' + [c.r, c.g, c.b].map((v) => ch(v).toString(16).padStart(2, '0')).join('');
 const rgb = (c, a = 1) => (a < 1 ? `rgba(${ch(c.r)}, ${ch(c.g)}, ${ch(c.b)}, ${a})` : `rgb(${ch(c.r)}, ${ch(c.g)}, ${ch(c.b)})`);
 const SOLID = (r, g, b, a = 1, opacity = 1) => ({ type: 'SOLID', color: { r, g, b, a }, opacity, visible: true, blendMode: 'NORMAL' });
