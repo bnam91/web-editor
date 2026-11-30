@@ -81,7 +81,7 @@ test('A6 S3 칸 사이 줄 하위 머리 ＋/− — 꺼짐 = 몸 없음 · ＋ 
   await expect(page.locator('#grd-rule-body'), '켬 = 몸').toBeVisible();
   await click(page, '#grd-rule-on');
   const k2 = await keys(page);
-  expect([k2.col, k2.row]).toEqual(['0', '0']);
+  expect([k2.col, k2.row].some((v) => /1/.test(v || '')), '− = 경계 모두 끔(모두 끈 목록은 빈 값으로 접힌다)').toBe(false);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
