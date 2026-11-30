@@ -2,7 +2,7 @@
 // prop-canvas.js에서 분리: 심플 카드 블록 프로퍼티 패널 (showSimpleCardProperties + _escHtml)
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck } from './_helpers.js';
-import { renderPanel, sec, expandSection } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, selectionColorsSectionHTML } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
@@ -478,20 +478,6 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       <div id="cvb-text-area-controls" style="${_taDim}">
       <span class="prop-label" title="모든 카드의 글 영역 배경">배경색 (일괄)</span>
       ${fillSectionHTML({ prefix: 'cvb-textbg-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: !isTextBgTransparent, colorHtml: `<div class="prop-color-field"><div class="prop-color-swatch" style="background:${textBg}"><input type="color" id="cvb-textbg-pick" value="${textBg}"></div><input type="text" class="prop-color-hex" id="cvb-textbg-hex" value="${_hexBox(textBg)}" maxlength="11" aria-label="Color"></div>` })}   <!-- 표준 Fill F5-2c — 글 영역 배경(일괄) = 표준 줄 · 옛 «투명» 단추 = −/＋(같은 몸 setTextBgNone · 밝은 글자 자동 어둡게 그대로) · 이름표 «(일괄)» 지킴(카드별 색과 범위 가름) -->
-      <div class="prop-color-row">
-        <span class="prop-label">제목 색</span>
-        <div class="prop-color-swatch" style="background:${titleColor}">
-          <input type="color" id="cvb-title-color-pick" value="${titleColor.startsWith('rgba') ? '#ffffff' : titleColor}">
-        </div>
-        <input type="text" class="prop-color-hex" id="cvb-title-color-hex" value="${_hexBox(titleColor)}" maxlength="7" aria-label="Color">
-      </div>
-      <div class="prop-color-row">
-        <span class="prop-label">설명 색</span>
-        <div class="prop-color-swatch" style="background:${descColor}">
-          <input type="color" id="cvb-desc-color-pick" value="${descColor}">
-        </div>
-        <input type="text" class="prop-color-hex" id="cvb-desc-color-hex" value="${_hexBox(descColor)}" maxlength="7" aria-label="Color">
-      </div>
       </div>` + (iconMode ? `
       <div class="prop-color-row">
         <span class="prop-label">아이콘 색</span>
@@ -509,6 +495,17 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <button class="prop-align-btn prop-align-btn--aux${isIconBgTransparent ? ' active' : ''}" id="cvb-iconbg-transparent-btn">투명</button>
       </div>
 ` : ''), { headTools: fillHeadToolsHTML({ prefix: 'cvb-textbg-fill', on: !isTextBgTransparent }) }),   // 표준 Fill F5-2c — 글 영역 배경 없음이면 머리 ＋
+      /* 공용 S14(RPQA-G1-BUBBLE-01) — 제목/설명 색 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸 꼴·id·배선 그대로 · 숨김 모드 흐림 = 옛 글 영역 묶음과 같은 _taDim) */
+      sec('selection', selectionColorsSectionHTML([
+        { label: '제목 색', html: `<div class="prop-color-swatch" style="background:${titleColor}">
+          <input type="color" id="cvb-title-color-pick" value="${titleColor.startsWith('rgba') ? '#ffffff' : titleColor}">
+        </div>
+        <input type="text" class="prop-color-hex" id="cvb-title-color-hex" value="${_hexBox(titleColor)}" maxlength="7" aria-label="Color">` },
+        { label: '설명 색', html: `<div class="prop-color-swatch" style="background:${descColor}">
+          <input type="color" id="cvb-desc-color-pick" value="${descColor}">
+        </div>
+        <input type="text" class="prop-color-hex" id="cvb-desc-color-hex" value="${_hexBox(descColor)}" maxlength="7" aria-label="Color">` },
+      ], { wrapStyle: _taDim })),
     ],
   });
   window.wireFloatToggle?.({ block, buttonId: 'cvb-float-toggle', rerender: () => { showSimpleCardProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL(카드 모드 canvas)
