@@ -70,7 +70,7 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
         contentEl.style.borderRadius = '';
         // 0920r5 polish2(T-059): 라벨이 넣은 흰 글자색이 남아 흰 섹션에서 글자가 안 보였다.
         //   표식이 달린 색(= 라벨이 넣은 그 색)일 때만 걷어낸다 — 사용자가 고른 색은 그대로 둔다.
-        dropLabelAutoColor(contentEl);
+        if (dropLabelAutoColor(contentEl)) window.__gdTextTone?.syncFrameTextTone?.(tb);   // 0.9.14 FRAME-TONE-LABEL-TO-BODY-01 — 라벨 색을 걷어 낸 글은 표식이 없어도 프레임 칠 대비를 다시 잰다(어두운 칠 위 어두운 글 방지)
       }
 
       if (contentEl.dataset.toneAuto !== undefined) window.__gdTextTone?.syncFrameTextTone?.(tb);   // FRAME-TEXT-AUTO-TONE — 자동색 글의 태그를 바꾸면 새 역할색으로(옛 h3 표식이 본문에 남지 않게 · Z1)

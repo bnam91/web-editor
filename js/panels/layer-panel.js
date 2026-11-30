@@ -412,11 +412,13 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
         placeFloatInSection(pe, sec, before);
         return true;
       };
+      const _tone = (el) => window.__gdTextTone?.syncFrameTextTone?.(el);   // 0.9.14 278 ③ — 레이어 끌어 넣기로 칠 프레임 안팎을 넘나든 글 = 문 ⓑ(캔버스 끌기와 같은 함수) · 각 갈래 pushHistory «앞»
       const insertIntoSec = (domEl) => {
-        if (_placeFloat(domEl)) return;
+        if (_placeFloat(domEl)) { _tone(domEl); return; }
         const wasFree = _fromFree(domEl);
         _insertIntoSec(domEl);
         _dropFreeCoords(domEl, wasFree);
+        _tone(domEl);
       };
       const _insertIntoSec = (domEl) => {
         if (!indicator) { sectionInner.appendChild(domEl); window.syncAutoGridWidth?.(domEl); return; }   // ⛔이 return 이 아래 sync 를 건너뛰었다(D2)
@@ -500,12 +502,13 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
           return 0;
         });
         sorted.forEach(target => {
-          if (_placeFloat(target)) return;   // IAL-03 ① — 위 한 줄 갈래와 같은 규칙
+          if (_placeFloat(target)) { _tone(target); return; }   // IAL-03 ① — 위 한 줄 갈래와 같은 규칙
           const wasFree = _fromFree(target);
           if (refNode && sectionInner.contains(refNode)) sectionInner.insertBefore(target, refNode);
           else sectionInner.appendChild(target);
           _dropFreeCoords(target, wasFree);   // FRAME-ABSOLUTE-COORDS-IN-STACK-SECTION-01 — 위 한 줄 갈래와 같은 규칙
           window.syncAutoGridWidth?.(target);   // F3 후속 — 자동 폭 그리드를 새 자리에 맞춘다(떠나면 100%). 규약: grid-block.js syncAutoGridWidth
+          _tone(target);
         });
         clearLayerIndicators();
         buildLayerPanel();

@@ -789,3 +789,160 @@ test('U1 [리뷰③] ⓐ 자동색 뒤 ⌘Z 한 번 = 칠·글자색·표식 같
   await expect.poll(async () => (await tone(page, s.ids[1]))).toEqual(after);
   expect(errs, errs.join('\n')).toEqual([]);
 });
+
+/* ══ 0.9.14 294 후속(지디 리뷰 261128 · 빠뜨림 쪽) ════════════════════════════════════════════
+ *   PM1 [276] 자동색 글 복사 → 칠 없는 둘째 섹션에 붙여넣기 → 옛 표식·밝은 색 걷힘(표식 든 글만 새 바탕에서 다시 잼) · 자 = 진짜 프레임 R + 제 글 프레임
+ *   PM2 [276·지킴] 같은 어두운 프레임 안에 붙여넣기 → 자동색·표식 그대로
+ *   LB1 [277] 자동색 본문 → 라벨 → 본문 되돌림 → 어두운 칠 위 다시 밝은 본문(라벨 색 걷힌 뒤 다시 잼)
+ *   LB2 [277·지킴] 사용자 색 글 → 라벨 → 본문 → 사용자 색 그대로 */
+/* 276 자 = 진짜 꼴(칠한 «진짜» 프레임 R 안 · 제 글 프레임에 든 글 하나) — scene() 의 f 는 «글 프레임 하나에 글 둘»이라
+ *   복사가 글 프레임째(editor.js copySelected _flowTf · 칠까지) 담겨 둘이 붙었다(인텔 탐침 261129 · 시험 꼴 탓 · 앱 결함 아님). */
+async function darkWithText(page) {
+  const { errs, s } = await realFrameScene(page);
+  expect(s.R && !s.tIn, '[전제] 진짜 프레임 · 글은 밖').toBe(true);
+  const before = await tone(page, s.t);
+  expect(await fill(page, s.R, '#111111')).toBe(true);
+  expect(await dragTo(page, s.t, '#' + s.R), '[전제] 프레임 안으로 옮겨짐').toBe(true);
+  await expect.poll(async () => (await tone(page, s.t)).mark, '[전제] 안에선 자동 밝은 글').toBe(OFF);
+  return { errs, s, before };
+}
+async function pasteTextInto(page, srcId, where) {
+  return page.evaluate(async ([id, where]) => {
+    const c = document.getElementById('canvas'), tb = document.getElementById(id);
+    let host;
+    if (where === 'new-section') { const s0 = new Set(c.querySelectorAll('.section-block')); await window.addSection(); host = [...c.querySelectorAll('.section-block')].find((x) => !s0.has(x)); }
+    else host = tb.closest('.frame-block:not([data-text-frame])');
+    window.deselectAll(); tb.classList.add('selected'); window.copySelected();
+    const seen = new Set(c.querySelectorAll('.text-block'));
+    window.deselectAll(); window._activeFrame = null;
+    if (where === 'new-section') window.selectSection(host); else tb.classList.add('selected');
+    await window.pasteClipboard();
+    const nu = [...c.querySelectorAll('.text-block')].filter((x) => !seen.has(x));
+    return { n: nu.length, inHost: nu.map((x) => !!host && host.contains(x)), id: nu[0] && nu[0].id };
+  }, [srcId, where]);
+}
+test('PM1 [0.9.14 276] 자동색 글 → 칠 없는 섹션에 붙여넣기 → 옛 표식·밝은 색 걷힘', async ({ page }) => {
+  const { errs, s, before } = await darkWithText(page);
+  const r = await pasteTextInto(page, s.t, 'new-section');
+  await wait(page);
+  expect([r.n, r.inHost], '[전제] 둘째 섹션에 하나 붙음').toEqual([1, [true]]);
+  expect(await tone(page, r.id)).toEqual(before);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+test('PM2 [0.9.14 276·지킴] 같은 어두운 프레임 안에 붙여넣기 → 자동색·표식 그대로', async ({ page }) => {
+  const { errs, s } = await darkWithText(page);
+  const r = await pasteTextInto(page, s.t, 'same-frame');
+  await wait(page);
+  expect([r.n, r.inHost], '[전제] 같은 프레임에 하나 붙음').toEqual([1, [true]]);
+  expect(await tone(page, r.id)).toEqual({ inline: OFF, mark: OFF, computed: OFF });
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+/* ══ 0.9.14 278 — HTML5 dragend·자유배치 글 꺼냄 말고 «다른 끌기 길»이 문 ⓑ 를 안 지났다(지디 261129 길 셋)
+ *   LP1 [③] 레이어 패널 끌어 넣기(섹션 목록 drop · insertIntoSec) — 어두운 프레임 안 글 → 섹션 흐름 → 자동 색 걷힘
+ *   FD1 [①] 자유 프레임 안 «자식 프레임»째 마우스로 끌어 섹션으로 꺼냄(block-drag onUp _moveFrameIntoFlow) → 그 안 글 자동 색 걷힘
+ *   FL1 [②] 떠 있는 글 마우스로 프레임 밖 섹션 직속(overlay-float _rehost) — 아래 LB 앞 */
+test('LP1 [0.9.14 278 ③] 레이어 패널로 어두운 프레임 안 글을 섹션으로 → 자동 색 걷힘', async ({ page }) => {
+  const { errs, s, before } = await darkWithText(page);
+  const r = await page.evaluate((id) => {
+    window.buildLayerPanel?.();
+    const tb = document.getElementById(id), sec = tb.closest('.section-block');
+    const kids = sec._layerEl?.querySelector('.layer-children');
+    if (!kids) return { ok: false };
+    const unit = tb.closest('.frame-block[data-text-frame]') || tb;
+    window.layerDragSrc = { _dragTarget: unit }; window.layerMultiDragTargets = null;
+    const ind = document.createElement('div'); ind.className = 'layer-drop-indicator'; kids.appendChild(ind);
+    kids.dispatchEvent(new Event('drop', { bubbles: true, cancelable: true }));
+    return { ok: true, out: !tb.closest('.frame-block:not([data-text-frame])') };
+  }, s.t);
+  expect(r, '[전제] 레이어 drop 으로 프레임 밖(섹션 흐름)').toEqual({ ok: true, out: true });
+  expect(await tone(page, s.t)).toEqual(before);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+test('FD1 [0.9.14 278 ①] 어두운 자유 프레임 안 자식 프레임째 마우스로 꺼냄 → 그 안 글 자동 색 걷힘', async ({ page }) => {
+  const { errs, s } = await realFrameScene(page);
+  expect(s.R && !s.tIn, '[전제] 진짜 프레임 · 글은 밖').toBe(true);
+  const before = await tone(page, s.t);
+  expect(await fill(page, s.R, '#111111')).toBe(true);
+  const F2 = await page.evaluate((R) => {
+    const c = document.getElementById('canvas'), r = document.getElementById(R);
+    const f0 = new Set(c.querySelectorAll('.frame-block'));
+    window.deselectAll(); r.classList.add('selected'); window._activeFrame = r; window.addFrameBlock();
+    const f = [...c.querySelectorAll('.frame-block')].find((x) => !f0.has(x) && !x.dataset.textFrame);
+    window._activeFrame = null; window.deselectAll();
+    if (!f) return null;
+    if (!r.contains(f)) { r.appendChild(f); }
+    f.style.position = 'absolute'; f.style.left = '20px'; f.style.top = '20px'; f.style.width = '160px'; f.style.height = '120px';
+    f.dataset.offsetX = '20'; f.dataset.offsetY = '20'; delete f.dataset.freeLayout;
+    f.style.background = 'transparent'; f.dataset.bg = 'transparent';   // 새 프레임 기본 칠 = 흰(block-factory makeFrameBlock) → 비춰야 R 의 어두운 칠 위
+    return f.id;
+  }, s.R);
+  expect(F2, '[전제] R 안 자식 프레임').toBeTruthy();
+  await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); }); await _raf2(page);   // free-frame-dragout-into-frame scene 과 같이 다시 열어 바인딩
+  expect(await dragTo(page, s.t, '#' + F2), '[전제] 글이 자식 프레임 안').toBe(true);
+  await expect.poll(async () => (await tone(page, s.t)).mark, '[전제] 어두운 R 위 = 자동 밝은 글').toBe(OFF);
+  await page.evaluate((R) => { window.deselectAll(); window._activeFrame = null; document.getElementById(R).scrollIntoView({ block: 'center' }); }, s.R); await _raf2(page);
+  const tp = await page.evaluate((R) => { const r = document.getElementById(R).getBoundingClientRect();   // 섹션 안·프레임 밖 빈 자리(free-frame-dragout-into-frame «음성» 은 R 오른쪽 60)
+    for (const [x, y] of [[r.right + 60, r.top + 40], [r.left + 40, r.bottom + 40], [r.right + 20, r.bottom - 20], [r.left - 40, r.top + 40]]) { const ch = document.elementsFromPoint(x, y); if (ch.some((e) => e.classList?.contains('section-block')) && !ch.some((e) => e.classList?.contains('frame-block'))) return { x, y }; }
+    return null; }, s.R);
+  expect(tp, '[전제] 섹션 안 프레임 밖 빈 자리').toBeTruthy();
+  // F2 가운데(글은 위 23px) — 진입 전 자식 프레임은 pointer-events:none(실측) → 첫 더블클릭이 R 진입, 다음이 F2 고름
+  const w = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, F2);
+  for (let i = 0; i < 6 && !(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), F2)); i++) { await page.mouse.dblclick(w.x, w.y); await _raf2(page); }   // B안(현빈 261107): 자식은 더블클릭으로 진입(free-frame-dragout-into-frame pick 과 같은 꼴)
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), F2), '[전제] F2 골라짐').toBe(true);
+  await page.mouse.move(w.x, w.y); await page.mouse.down();
+  for (let i = 1; i <= 12; i++) { await page.mouse.move(w.x + (tp.x - w.x) * i / 12, w.y + (tp.y - w.y) * i / 12); await _raf2(page); }
+  await page.mouse.up(); await _raf2(page);
+  expect(await page.evaluate(([R, F]) => !document.getElementById(R).contains(document.getElementById(F)) && !!document.getElementById(F).closest('.section-inner'), [s.R, F2]), '[전제] 자식 프레임이 R 밖 섹션 흐름으로').toBe(true);
+  expect(await tone(page, s.t)).toEqual(before);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+const mouseDrag = async (page, a, b, n = 12) => {   // 한 손 끌기(n 걸음 · 걸음마다 raf2)
+  await page.mouse.move(a.x, a.y); await page.mouse.down();
+  for (let i = 1; i <= n; i++) { await page.mouse.move(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n); await _raf2(page); }
+  await page.mouse.up(); await _raf2(page);
+};
+/* FL1 [278 ②] 떠 있는(IAL) 글이 어두운 프레임 안 → 마우스로 섹션 빈 자리에 놓음(overlay-float onUp _rehost → 섹션 직속) → 자동 색 걷힘 */
+test('FL1 [0.9.14 278 ②] 어두운 프레임 안 떠 있는 글을 마우스로 섹션으로 → 자동 색 걷힘', async ({ page }) => {
+  const { errs, s, before } = await darkWithText(page);
+  const pre = await page.evaluate((id) => { const OF = window.OverlayFloat, tb = document.getElementById(id);
+    const p = OF.posElOf(tb.closest('.frame-block[data-text-frame]') || tb) || tb; OF.enterFloat(p); window.deselectAll(); window._activeFrame = null;
+    return { ov: p.dataset.overlayBlock ?? null, inDark: !!OF.floatHostOf(p)?.closest('.frame-block:not([data-text-frame])') }; }, s.t);
+  expect(pre, '[전제] 떠 있음 · 어두운 프레임 안').toEqual({ ov: 'true', inDark: true });
+  await expect.poll(async () => (await tone(page, s.t)).mark, '[전제] 떠도 자동 밝은 글').toBe(OFF);
+  await page.evaluate((R) => document.getElementById(R).scrollIntoView({ block: 'center' }), s.R); await _raf2(page);
+  const tp = await page.evaluate((R) => { const r = document.getElementById(R).getBoundingClientRect();
+    for (const [x, y] of [[r.right + 60, r.top + 40], [r.left + 40, r.bottom + 40], [r.right + 20, r.bottom - 20], [r.left - 40, r.top + 40]]) { const ch = document.elementsFromPoint(x, y); if (ch.some((e) => e.classList?.contains('section-block')) && !ch.some((e) => e.classList?.contains('frame-block'))) return { x, y }; }
+    return null; }, s.R);
+  expect(tp, '[전제] 섹션 안 프레임 밖 빈 자리').toBeTruthy();
+  const w = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, s.t);
+  const picked = () => page.evaluate((id) => { const tb = document.getElementById(id); const p = window.OverlayFloat.posElOf(tb.closest('.frame-block[data-text-frame]') || tb) || tb; return p.classList.contains('selected') || !!p.querySelector('.selected'); }, s.t);
+  // 진입 전 떠 있는 글은 pointer-events:none · 누름이 R 로 샌다(인텔 탐침) → 더블 = R 진입 + 글 고름(편집 아님 · free-sibling S7 dragCircle 과 같은 손짓)
+  for (let i = 0; i < 3 && !(await picked()); i++) { await page.mouse.dblclick(w.x, w.y); await _raf2(page); }
+  expect(await picked(), '[전제] 떠 있는 글 단위 골라짐').toBe(true);
+  await mouseDrag(page, w, tp);
+  expect(await page.evaluate((id) => { const OF = window.OverlayFloat, tb = document.getElementById(id); const p = OF.posElOf(tb.closest('.frame-block[data-text-frame]') || tb) || tb;
+    return { ov: p.dataset.overlayBlock ?? null, inFrame: !!OF.floatHostOf(p)?.closest('.frame-block:not([data-text-frame])') }; }, s.t), '[전제] 떠 있는 채 프레임 밖(섹션 직속)').toEqual({ ov: 'true', inFrame: false });
+  expect(await tone(page, s.t)).toEqual(before);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+const setType = (page, id, cls) => page.evaluate(([id, cls]) => { const tb = document.getElementById(id); window.deselectAll(); tb.classList.add('selected'); window.showTextProperties(tb); document.querySelector(`.prop-type-btn[data-cls="${cls}"]`).click(); return !!tb.querySelector('.' + cls); }, [id, cls]);
+test('LB1 [0.9.14 277] 자동색 본문 → 라벨 → 본문 → 어두운 칠 위 다시 밝은 본문', async ({ page }) => {
+  const { errs, s } = await scene(page);
+  expect(await fill(page, s.f, '#111111')).toBe(true);
+  await expect.poll(async () => (await tone(page, s.ids[1])).mark).toBe(OFF);
+  expect(await setType(page, s.ids[1], 'tb-label'), '[전제] 라벨').toBe(true);
+  expect(await setType(page, s.ids[1], 'tb-body'), '[전제] 본문으로 되돌림').toBe(true);
+  expect(await tone(page, s.ids[1])).toEqual({ inline: OFF, mark: OFF, computed: OFF });
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+test('LB2 [0.9.14 277·지킴] 사용자 색 글 → 라벨 → 본문 → 사용자 색 그대로', async ({ page }) => {
+  const { errs, s } = await scene(page);
+  expect(await fill(page, s.f, '#111111')).toBe(true);
+  await page.evaluate((id) => { const e = document.getElementById(id).querySelector('.tb-body'); e.style.color = 'rgb(200, 0, 0)'; delete e.dataset.toneAuto; }, s.ids[1]);
+  expect(await setType(page, s.ids[1], 'tb-label')).toBe(true);
+  expect(await setType(page, s.ids[1], 'tb-body')).toBe(true);
+  const t = await tone(page, s.ids[1]);
+  expect([t.inline, t.mark]).toEqual(['rgb(200, 0, 0)', null]);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
