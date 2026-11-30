@@ -2880,7 +2880,7 @@ function _grdWireOutlineSection(block, addr) {
     write: (set) => { const was = GRID_OUTLINE_SIDES.some(k => gridBlockOutline(block).on[k]); _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutline: GRID_OUTLINE_SIDES.filter(k => set.has(k)).join(',') }));
       if (GRID_OUTLINE_SIDES.some(k => gridBlockOutline(block).on[k]) !== was) showGridProperties(block, addr); } });   // 294 — 굵기·색 줄이 나고 들어간다
   /* 294 — 굵기·색: 칸 테두리 줄과 같은 결(입력 중 = 키 쓰고 다시 그림 · change = push-after 한 칸 · 자동저장) · 키 = blockOutlineWidth/Color(grid-block.js 잣대) */
-  const live = (k, v) => { _grdToastCellFail(window.updateGridBlockRaw?.(block.id, { [k]: v }, { noHistory: true })); window._grdSyncLineMark?.(block, grdGetActiveLine(block)); };   // 리뷰 L2·L3 — 같은 잣대(0 = 키 지움 · 색 검사)로 · 기록은 commit 한 칸 · 칸 테두리 길처럼 줄 표식 맞춤
+  const live = (k, v) => { _grdToastCellFail(window.updateGridBlockRaw?.(block.id, { [k]: v }, { noHistory: true, keepPanel: true })); window._grdSyncLineMark?.(block, grdGetActiveLine(block)); };   // 리뷰 L2·L3 — 같은 잣대(0 = 키 지움 · 색 검사)로 · 기록은 commit 한 칸 · 칸 테두리 길처럼 줄 표식 맞춤 · 리뷰 2회차 H1 — keepPanel(입력 중 패널을 갈아 끼우면 초점·다음 글자를 잃는다)
   if (document.getElementById('grd-outline-stroke-width')) wireStrokeSection({ prefix: 'grd-outline-stroke', colorId: 'grd-outline-color', maxWidth: GRID_BORDER_W_MAX, headToggle: false,
     adapter: { width: (v) => live('blockOutlineWidth', v), color: (c) => live('blockOutlineColor', c), commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); } } });
 }

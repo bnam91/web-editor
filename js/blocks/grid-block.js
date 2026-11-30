@@ -513,7 +513,7 @@ function _gridOutlineCut(block, rowGapPx, colGapPx) {
   if (!o.own || _gridBlockBg(block).on) return null;
   /* 리뷰 M2 — 그리드 밑 자식 그릇(.grd-children · 임시 띠 .grd-child-strip 은 아님)이 있으면 블럭 바닥 선은 자식 «밑»이라 끝 줄 칸 바닥과 안 맞붙는다 → 아래는 안 자름.
      그릇이 생기고 걷힐 때 다시 그린다(grid-children.js ensureGridKidsBox · pruneGridKidsBox). */
-  const kids = [...(block.children || [])].some((ch) => ch.classList?.contains('grd-children') && !ch.classList.contains('grd-child-strip'));
+  const kids = [...(block.children || [])].some((ch) => ch.classList?.contains('grd-children') && !ch.classList.contains('grd-child-strip') && ch.childElementCount > 0);   // 리뷰 2회차 M2' — 빈 그릇은 같은 그리기의 셸 갈이가 걷는다 = 자식 없음
   const cut = { top: o.on.top && colGapPx === 0, bottom: o.on.bottom && colGapPx === 0 && !kids, left: o.on.left && rowGapPx === 0, right: o.on.right && rowGapPx === 0 };
   return (cut.top || cut.bottom || cut.left || cut.right) ? cut : null;
 }
