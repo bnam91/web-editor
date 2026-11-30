@@ -97,3 +97,33 @@ test('W8 되돌림 명부 — RENDER_ERROR 롤백 스냅샷(before)에 새 두 �
   assert.match(before, /blockOutlineWidth: block\.dataset\.blockOutlineWidth/);
   assert.match(before, /blockOutlineColor: block\.dataset\.blockOutlineColor/);
 });
+
+/* ── 적대 리뷰 1회차(929ac586c) 고침 [양성] — M1 · L1 · M2 · L2/L3 ── */
+test('R1 [M1] 굵기 0 = 키 지움(옛 그대로) — 바깥 변이 사라지지 않고 칸도 안 잘림', async () => {
+  const { G, block } = await grid({ blockOutline: 'all', blockOutlineWidth: 3 });
+  const r = G.updateGridBlock(block.id, { blockOutlineWidth: 0 });
+  assert.equal(r.ok, true);
+  assert.equal(block.dataset.blockOutlineWidth, undefined, '0 = 키 없음');
+  assert.equal(block.style.borderTop, L1, '칸 따름으로');
+  assert.deepEqual(sides(cellStyle(block, 0, 0)), { top: L1, left: L1, right: L1, bottom: L1 });
+});
+
+test('R2 [L1] 저장값 \'\' · \' \' · \'0\' = 키 없음으로 읽음(굵기 0 선·칸 자르기 없음)', async () => {
+  const { G, block } = await grid({ blockOutline: 'all' });
+  for (const v of ['', ' ', '0']) {
+    block.dataset.blockOutlineWidth = v; G.renderGridBlock(block);
+    assert.equal(block.style.borderTop, L1, `값 ${JSON.stringify(v)}`);
+    assert.deepEqual(sides(cellStyle(block, 0, 0)), { top: L1, left: L1, right: L1, bottom: L1 }, `값 ${JSON.stringify(v)} — 칸 안 잘림`);
+  }
+});
+
+/* R3 [M2] 자식 그릇 = DOM K4(가짜 DOM 은 childNodes·셸 갈이를 못 흉내) */
+test('R4 [L2·L3] 패널 굵기·색 입력 = updateGridBlockRaw(검사 · noHistory) + _grdSyncLineMark — dataset 직접 쓰기 없음', async () => {
+  const fs = require('fs'); const path = require('path');
+  const src = fs.readFileSync(path.join(__dirname, '../../js/props/prop-grid.js'), 'utf8');
+  const { sliceBlock } = require('./_slice-block.js');
+  const body = sliceBlock(src, 'function _grdWireOutlineSection(', '외곽선 배선 함수');
+  assert.doesNotMatch(body, /block\.dataset\[k\] = String\(v\)/, '검사를 건너 dataset 에 바로 쓴다');
+  assert.match(body, /updateGridBlockRaw\?\.\(block\.id, \{ \[k\]: v \}, \{ noHistory: true \}\)/);
+  assert.match(body, /_grdSyncLineMark/);
+});

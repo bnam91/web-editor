@@ -77,3 +77,26 @@ test('K3 [지킴] 켠 변 없음 = 굵기·색 칸 없음 · 변 켜면 나타�
   await expect.poll(() => page.evaluate(() => !!document.getElementById('grd-outline-stroke-width')), { message: '위 변 켜면 굵기 칸' }).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+test('K4 [M2] 그리드 밑 자식 블럭을 넣으면 끝 줄 칸 아래 선이 돌아오고 · 걷으면 다시 바깥 선이 대신', async ({ page }) => {
+  const errs = await setup(page);
+  await page.evaluate(() => window.updateGridBlock('gG', { blockOutline: 'all', blockOutlineWidth: 3 }));
+  const bottom = () => page.evaluate(() => getComputedStyle(document.querySelector('#gG .grd-cell[data-r="1"][data-c="0"]')).borderBottomWidth);
+  expect(await bottom(), '[전제] 자식 없음 = 끝 줄 칸 아래 0(바깥 선이 대신)').toBe('0px');
+  await page.evaluate(() => { const g = document.getElementById('gG'); const box = window.ensureGridKidsBox(g); const d = document.createElement('div'); d.className = 'gap-block'; d.dataset.type = 'gap'; d.style.height = '40px'; box.appendChild(d); });
+  await expect.poll(bottom, { message: '자식 있음 = 끝 줄 칸 아래 선 1px' }).toBe('1px');
+  await page.evaluate(() => { const box = window.gridKidsBox(document.getElementById('gG')); box.firstElementChild.remove(); window.pruneGridKidsBox(box); });
+  await expect.poll(bottom, { message: '그릇 걷힘 = 다시 0' }).toBe('0px');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('K5 [M1] 패널 굵기 칸에 0 → 키 지움 = 칸 테두리 따름(블럭 1px · 칸 안 잘림) · 빈 칸은 숫자 칸 계약이 옛 값으로 되돌림(실측)', async ({ page }) => {
+  const errs = await setup(page);
+  await page.evaluate(() => window.updateGridBlock('gG', { blockOutline: 'all', blockOutlineWidth: 4 }));
+  await selectGrid(page);
+  expect(await cs(page), '[전제] 4px · 칸 잘림').toEqual({ w: '4px', c: 'rgb(179, 177, 174)', cellTop: '0px', key: '4' });
+  const box = await page.evaluate(() => { const e = document.getElementById('grd-outline-stroke-width'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await page.mouse.click(box[0], box[1], { clickCount: 3 }); await page.keyboard.type('0'); await page.keyboard.press('Tab');
+  await expect.poll(() => cs(page)).toEqual({ w: '1px', c: 'rgb(179, 177, 174)', cellTop: '1px', key: null });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
