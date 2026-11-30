@@ -64,7 +64,8 @@ for (const kind of ['stack', 'nested', 'free', 'section']) {
     const { errs, a, b, frame, outer } = await scene(page, kind);
     expect(a && b, '[전제] 글 든 형제 둘').toBeTruthy();
     expect(await bFirst(page, a, b), '[전제] 첫째가 앞').toBe(false);
-    expect(await layerBFirst(page, a, b), '[전제] 레이어 패널도 첫째가 앞').toBe(false);
+    const rev = kind === 'free';   // ★기대 바뀜(306 · 현빈 11505 Figma 레이어 꼴): 자유 층 목록 = 위 줄이 DOM 뒤 ⇒ 레이어 줄 차례 = DOM 차례의 거꾸로
+    expect(await layerBFirst(page, a, b), '[전제] 레이어 패널: 흐름 = 첫째가 위 · 자유 = 둘째(DOM 뒤)가 위').toBe(rev);
     const f0 = await framePlace(page, frame), o0 = await framePlace(page, outer);
     await pick(page, b);
     await page.keyboard.press('Meta+BracketLeft');
@@ -72,7 +73,7 @@ for (const kind of ['stack', 'nested', 'free', 'section']) {
     expect(await framePlace(page, frame), '프레임은 제자리(통째로 안 옮겨짐)').toEqual(f0);
     expect(await framePlace(page, outer), '바깥 프레임도 제자리').toEqual(o0);
     expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), b), '선택 유지').toBe(true);
-    expect(await layerBFirst(page, a, b), '레이어 패널 순서도 뒤집힘').toBe(true);
+    expect(await layerBFirst(page, a, b), '레이어 패널 순서도 뒤집힘').toBe(!rev);
     await page.keyboard.press('Meta+z');
     await expect.poll(() => bFirst(page, a, b), '⌘Z 한 번에 원래 순서').toBe(false);
     await page.keyboard.press('Meta+Shift+z');

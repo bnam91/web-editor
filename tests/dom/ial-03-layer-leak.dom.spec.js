@@ -3,7 +3,8 @@
  *        «흐름 순서 바꾸기»로 .section-inner 에 넣었다(떠 있음·absolute 는 그대로) ⇒ gepsa 꼴(ss_ 가 흐름 줄 사이) · ⌘[ ⌘] 가 지나침.
  *   레이어 HTML5 끌기는 하네스에서 dragover rAF 가 안 선다 → 지시선을 세우고 실제 drop 핸들러를 합성 이벤트로 태운다(free-frame-grid-width-exits ⑤ 와 같은 꼴).
  *   L1 떠 있는 글을 흐름 줄 사이에 놓음 → 섹션 직속 그대로 · 떠 있음 · 화면 자리 그대로 · 흐름 순서 무변 · 떠 있는 것 중 맨 뒤 · ⌘] 가 먹음 · ⌘Z 한 번
- *   L2 맨 끝에 놓음 → 떠 있는 것 중 맨 앞 · L3 둘 골라(다중) 흐름 사이 → 둘 다 섹션 직속 */
+ *   ★306: 토막 목록 = 위 줄이 DOM 뒤 ⇒ L1 흐름 사이 = 토막 맨 위(DOM 맨 뒤) · L2 맨 끝 = 토막 맨 아래(DOM 맨 앞)
+ *   L2 맨 끝에 놓음 → 떠 있는 것 중 맨 아래 · L3 둘 골라(다중) 흐름 사이 → 둘 다 섹션 직속 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const raf = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -51,11 +52,12 @@ test('L1 떠 있는 줄을 흐름 줄 사이에 놓음 → 섹션 직속 · 떠 
   const errs = await scene(page);
   const s0 = await st(page);
   expect(s0, '[전제] 흐름 A B · 섹션 직속 T S').toEqual({ flow: ['A', 'B'], floats: ['T', 'S'], ov: ['true', 'true'] });
-  const r0 = await rectOf(page, 'S');
-  await layerDrop(page, ['S'], 'B'); await raf(page);
-  const s1 = await st(page), r1 = await rectOf(page, 'S');
+  // ★기대 바뀜(306 · 현빈 11505 Figma 레이어 꼴): 떠 있는 토막 목록 = 위 줄이 DOM 뒤 · 토막은 흐름 줄 «아래»에 그려진다 ⇒ 흐름 줄 사이에 놓음 = 토막 맨 위(DOM 맨 뒤) — 맨 아래였던 T 를 끈다
+  const r0 = await rectOf(page, 'T');
+  await layerDrop(page, ['T'], 'B'); await raf(page);
+  const s1 = await st(page), r1 = await rectOf(page, 'T');
   console.log('[L1 실측]', JSON.stringify({ s1, r0, r1 }));
-  expect(s1, '★S 는 흐름(.section-inner)에 안 들어감 · 섹션 직속 떠 있는 것 중 맨 뒤(S T) · 흐름 A B 무변').toEqual({ flow: ['A', 'B'], floats: ['S', 'T'], ov: ['true', 'true'] });
+  expect(s1, '★T 는 흐름(.section-inner)에 안 들어감 · 섹션 직속 떠 있는 것 중 맨 위(DOM 맨 뒤 · S T) · 흐름 A B 무변').toEqual({ flow: ['A', 'B'], floats: ['S', 'T'], ov: ['true', 'true'] });
   expect(r1, '★화면 자리·폭 그대로').toEqual(r0);
   await page.evaluate(() => { window.deselectAll(); window.selectShapeBlock(document.querySelector('#sL [data-probe="S"] .shape-block') || document.querySelector('#sL [data-probe="S"]')); });
   await page.keyboard.press('Meta+BracketRight'); await raf(page);
@@ -66,12 +68,13 @@ test('L1 떠 있는 줄을 흐름 줄 사이에 놓음 → 섹션 직속 · 떠 
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('L2 떠 있는 줄을 맨 끝에 놓음 → 떠 있는 것 중 맨 앞 · 섹션 직속', async ({ page }) => {
+test('L2 떠 있는 줄을 맨 끝에 놓음 → 떠 있는 것 중 맨 아래(DOM 맨 앞) · 섹션 직속', async ({ page }) => {
   const errs = await scene(page);
-  const r0 = await rectOf(page, 'T');
-  await layerDrop(page, ['T'], null); await raf(page);
-  expect(await st(page), '★T 맨 앞(S T) · 흐름 무변').toEqual({ flow: ['A', 'B'], floats: ['S', 'T'], ov: ['true', 'true'] });
-  expect(await rectOf(page, 'T'), '★화면 자리 그대로').toEqual(r0);
+  // ★기대 바뀜(306): 맨 끝(목록 맨 아래) = 토막 맨 아래(DOM 맨 앞) — 맨 위였던 S 를 끈다
+  const r0 = await rectOf(page, 'S');
+  await layerDrop(page, ['S'], null); await raf(page);
+  expect(await st(page), '★S 맨 아래(DOM 맨 앞 · S T) · 흐름 무변').toEqual({ flow: ['A', 'B'], floats: ['S', 'T'], ov: ['true', 'true'] });
+  expect(await rectOf(page, 'S'), '★화면 자리 그대로').toEqual(r0);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

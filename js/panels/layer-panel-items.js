@@ -716,8 +716,26 @@ function makeLayerRowGroup(rowEl, blocks, sec, depth = 1) {
 /* ★그릇(프레임 · G19 그리드 .grd-children)의 «직계 자식»을 레이어 줄로 — 프레임과 그리드가 «한 벌»을 쓴다.
    ★text-frame 투명 규칙(js-structure.md 「전 레벨 적용」)이 여기 한 곳에 산다 — 두 벌로 베끼면 한쪽만 「Frame + Text」 두 겹이 된다.
    (makeLayerFrameItem 안에 있던 루프를 그대로 옮겼다 — 동작 무변경. 그리드 블럭만 makeLayerGridItem 으로 보낸다.) */
+/* ★306 LAYER-FREE-LIST-TOP-IS-FRONT-01(현빈 11505 Figma 레이어 꼴 · 지디 261201) — 자유 층(자유 프레임·그룹 = data-free-layout · 섹션 직속 떠 있는 토막) 목록은
+   «위 줄 = 위에 그려짐 = DOM 뒤»로 뒤집어 그린다. 흐름 프레임·섹션 흐름·그리드 칸·asset-overlay 는 DOM 차례 그대로(손 0).
+   놓기 셈 한 벌: 선 «바로 아래 줄»의 대상(rowTarget) → DOM insertBefore 기준. 뒤집힌 목록에선 아래 줄 = DOM 앞 ⇒ 그 «뒤»에 넣는다 · 맨 아래(아래 줄 없음) = DOM 맨 앞. */
+export const isFreeLayerBox = (el) => !!el && el.nodeType === 1 && el.classList.contains('frame-block') && el.dataset.freeLayout === 'true' && el.dataset.textFrame !== 'true';
+export function freeDomRef(container, rowTarget) {
+  if (!isFreeLayerBox(container)) return rowTarget;
+  if (!rowTarget) return container.firstElementChild;
+  return rowTarget.nextElementSibling;
+}
+/* 여럿 끌기 — 보이던 줄 차례를 지킨다: 놓을 그릇이 뒤집힌 목록이면 아래 줄부터 넣어야 위 줄이 DOM 뒤(위)에 선다 */
+export function orderForInsert(els, container) {
+  const rowTop = (el) => { const r = el._layerItem || [...document.querySelectorAll('#layer-panel-body *')].find((x) => x._dragTarget === el); return r ? r.getBoundingClientRect().top : NaN; };
+  const tops = new Map(els.map((el) => [el, rowTop(el)]));
+  const byRow = els.every((el) => Number.isFinite(tops.get(el)));
+  const sorted = [...els].sort((a, b) => byRow ? tops.get(a) - tops.get(b) : (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  return isFreeLayerBox(container) ? sorted.reverse() : sorted;
+}
 function appendFlowChildrenToLayer(containerEl, out, sec, appendRowFn, depth) {
-  [...containerEl.children].forEach(child => {
+  const kids = [...containerEl.children];
+  (isFreeLayerBox(containerEl) ? kids.reverse() : kids).forEach(child => {
     if (child.classList.contains('frame-block')) {
       if (child.dataset.textFrame === 'true') {
         // text-frame 투명: 내부 text-block을 직접 렌더링 (drag target은 text-frame)
@@ -863,6 +881,7 @@ function _bindLayerInto(zone, ssEl, box, mark = zone) {
       if (!box.querySelector(':scope > .layer-drop-indicator')) place(e);
       before = box.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null;
       while (before && before.parentElement !== ssEl) before = before.parentElement;   // 줄은 row 안 블럭일 수 있다 → ssEl 직계까지 올림
+      if (free()) before = freeDomRef(ssEl, before);   // 306 — 뒤집힌 목록: 아래 줄 «뒤» · 맨 아래 = DOM 맨 앞
     }
     window.clearLayerIndicators();
     window.layerDragSrc = null;
@@ -1114,7 +1133,9 @@ function bindGroupLayerDrop(groupEl, list, head = null) {
     e.preventDefault(); e.stopPropagation();
     if (raf) { cancelAnimationFrame(raf); raf = null; }
     if (!list.querySelector(':scope > .layer-drop-indicator')) placeLine(e.clientY);
-    accept(src, list.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null);
+    let rowT = list.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null;
+    while (rowT && rowT.parentElement && rowT.parentElement !== groupEl) rowT = rowT.parentElement;
+    accept(src, freeDomRef(groupEl, rowT));   // 306 — 그룹 = 자유 층 · 뒤집힌 목록
   });
   /* ★174행 LAYER-GROUP-ROW-DROP-NO-INTO-01 — Group 머리 줄도 프레임 머리 줄과 같은 문턱(66행 _bindLayerInto): 가운데 1/2 = 그룹 «안» 맨 끝(테두리 표시) · 위·아래 1/4 = 손 안 대고 바깥 칸(옛 순서 바꾸기)으로 버블.
      옛: 그룹 머리엔 받는 처리기가 없어 놓으면 바깥(부모 프레임 R 또는 섹션)으로 갔다 */
@@ -1135,8 +1156,7 @@ function bindGroupLayerDrop(groupEl, list, head = null) {
   }
   function accept(src, ref) {
     const multi = window.layerMultiDragTargets?.length > 1 ? window.layerMultiDragTargets.filter(ok) : null;
-    const els = (multi?.length ? multi : [src]).filter((el, _i, a) => !a.some((o) => o !== el && o.contains(el))).sort(   // 리뷰2 ④ — 조상이 같이 골라졌으면 자식은 조상째 간다(안 거르면 프레임 밖 형제로 빠졌다)
-      (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    const els = orderForInsert((multi?.length ? multi : [src]).filter((el, _i, a) => !a.some((o) => o !== el && o.contains(el))), groupEl);   // 리뷰2 ④ 조상째 · 306 보이던 줄 차례 지킴
     const sc = parseFloat(document.getElementById('canvas-scaler')?.style.transform?.match(/scale\(([^)]+)\)/)?.[1] || 1);
     /* ★리뷰 261126(지디 76) ② — 옮기기 «전»에 전부 잰다(앞 것을 옮기면 뒤 흐름 블럭이 그 높이만큼 올라와 어긋났다). 중심으로 잰다 — 회전 블럭은 rect 가 회전 상자다(⌘G block-factory _bleedBox 와 같은 뜻). */
     const pre = new Map(els.map((el) => { const r = el.getBoundingClientRect(); return [el, { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: el.offsetWidth, h: el.offsetHeight, inside: el.parentElement === groupEl, abs: getComputedStyle(el).position === 'absolute' }]; }));

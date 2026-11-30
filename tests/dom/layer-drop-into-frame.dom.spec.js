@@ -151,13 +151,14 @@ test('L7 자유 → 흐름: C1 을 FF 머리 가운데 = 좌표 넷 걷힘 · �
 });
 
 /* 리뷰 ❷: 자유 프레임 «자식 칸» 위에 놓아도 순서 자리가 아니라 «안에 넣기»(바닥+16) */
-test('L2b 자유 프레임 자식 칸(C1 줄 위)에 놓기 = P 안 · 바닥+16 · ★C1 앞 차례(300)', async ({ page }) => {
+test('L2b 자유 프레임 자식 칸(C1 줄 위)에 놓기 = P 안 · 바닥+16 · ★보이는 C1 위 = DOM C1 뒤(306)', async ({ page }) => {
   await setup(page); await mark(page);
   await page.locator(L('row-TF')).dragTo(page.locator(L('row-C1')), { targetPosition: { x: 30, y: 2 } });
   await expect.poll(async () => (await where(page, 'TF')).parent).toBe('P');
   expect((await where(page, 'TF')).top).toBe('136px');
   // ★기대 바뀜(300 · 현빈 11505 Figma 레이어 꼴 · 지디 (가)): 자유 프레임 자식 칸도 줄 사이 선 = 그 자리 차례(옛 «순서 무시» = 맨 끝) · 자리 셈(바닥+16)은 66 그대로
-  expect(await page.evaluate(() => [...document.getElementById('P').children].map((e) => e.id).filter(Boolean))).toEqual(['TF', 'C1']);
+  // ★기대 바뀜(306): 자유 층 목록 = 위 줄이 DOM 뒤 ⇒ C1 줄 위 띠 = 보이는 C1 위 = DOM C1 «뒤»
+  expect(await page.evaluate(() => [...document.getElementById('P').children].map((e) => e.id).filter(Boolean))).toEqual(['C1', 'TF']);
 });
 
 /* 내보내기는 흐름 프레임을 펴고(노드 없음) 자유 프레임만 frame 노드로 낸다(export-figma-json.js _section · 실측 탐침) ⇒ 계층은 자유 프레임 P 로 잰다 */

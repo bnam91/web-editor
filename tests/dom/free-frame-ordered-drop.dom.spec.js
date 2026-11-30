@@ -1,5 +1,6 @@
 /* free-frame-ordered-drop.dom.spec.js — 0.9.14 300 LAYER-FREE-FRAME-ORDERED-DROP-01(173 곁 · 현빈 11505 Figma 레이어 꼴 · 지디 (가) 261130)
- * 레이어 패널 «자유» 프레임 자식 줄 사이에 놓기 = 사이 표시선 + 그 줄 자리대로 DOM 차례(= 그리는 차례) + 좌표 무변. 목록 = DOM 차례 그대로(아래 줄이 위에 그려짐).
+ * ★기대 바뀜(306 · 현빈 11505 · 지디 261201): 자유 층 목록 = 위 줄이 DOM 뒤(위에 그려짐) ⇒ 놓기 = 선 바로 아래 줄의 «뒤» · O1~O4 다시 셈.
+ * 레이어 패널 «자유» 프레임 자식 줄 사이에 놓기 = 사이 표시선 + 그 줄 자리대로 DOM 차례(= 그리는 차례) + 좌표 무변. 목록 = (300 당시) DOM 차례 · 306 부터 뒤집힘.
  * 옛(66): 자유 프레임 자식 칸 = «안으로 · 순서 무시» — 표시선 없이 머리 테두리 · 자기 자식은 받지 않아 바깥(섹션) 처리기로 빠졌다.
  * 장면: 섹션 › 자유 프레임 P(자식 A·B·C 겹침 · 색 다름) · 섹션 흐름 글 TF
  * O1 [양성] C 줄 → B 줄 위 띠 = 놓기 전 사이 선(P 머리 테두리 아님) · P 자식 [A,C,B] · 좌표 셋 무변 · 레이어 줄 차례 = DOM · 겹친 칸 실측 = 뒤 DOM(B)이 위
@@ -67,15 +68,16 @@ async function holdMarks(page, src, dst, y = 2) {
   return m;
 }
 
-test('O1 [양성] C 줄 → B 줄 위 띠 = [A,C,B] · 좌표 무변 · 줄 차례 = DOM · 겹친 칸 B 가 위', async ({ page }) => {
+test('O1 [양성] A 줄 → B 줄 위 띠 = 보이는 [C,A,B] · DOM [B,A,C] · 좌표 무변 · 겹친 칸 A 가 B 위', async ({ page }) => {
   const errs = await setup(page);
-  expect(await topAt(page, 'C', 'B'), '[전제] 처음 = 뒤 DOM C 가 B 위').toBe('C');
+  expect(await rowsOrder(page), '[전제] 306 — 목록 = 위 줄이 DOM 뒤').toEqual(['C', 'B', 'A']);
+  expect(await topAt(page, 'A', 'B'), '[전제] 처음 = 뒤 DOM B 가 A 위').toBe('B');
   const c0 = await coords(page);
-  await drop(page, 'row-C', 'row-B');
-  await expect.poll(() => kids(page), '★DOM 차례 = 놓은 자리').toEqual(['A', 'C', 'B']);
+  await drop(page, 'row-A', 'row-B');
+  await expect.poll(() => kids(page), '★DOM 차례 = 놓은 자리(B 줄 «뒤»)').toEqual(['B', 'A', 'C']);
   expect(await coords(page), '★좌표 무변').toEqual(c0);
-  expect(await rowsOrder(page), '★레이어 줄 차례 = DOM 차례').toEqual(['A', 'C', 'B']);
-  expect(await topAt(page, 'C', 'B'), '★실측: 이제 뒤 DOM B 가 C 위(아래 줄이 위에 그려짐)').toBe('B');
+  expect(await rowsOrder(page), '★레이어 줄 = 놓은 자리').toEqual(['C', 'A', 'B']);
+  expect(await topAt(page, 'A', 'B'), '★실측: 이제 A 가 B 위(위 줄이 위에 그려짐)').toBe('A');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -90,30 +92,30 @@ test('O1L [양성] 놓기 전 표시 — C 줄을 B 줄 위 띠로 끄는 동안
 test('O2 ⌘Z 한 칸 = [A,B,C]', async ({ page }) => {
   await setup(page);
   const t0 = await page.evaluate(() => window.getHistoryTip());
-  await drop(page, 'row-C', 'row-B');
-  await expect.poll(() => kids(page)).toEqual(['A', 'C', 'B']);
+  await drop(page, 'row-A', 'row-B');
+  await expect.poll(() => kids(page)).toEqual(['B', 'A', 'C']);
   expect((await page.evaluate(() => window.getHistoryTip())).pos, '기록 한 걸음').toBe(t0.pos + 1);
   await page.evaluate(() => window.undo());
   await expect.poll(() => kids(page), '★⌘Z 한 번 = 옛 차례').toEqual(['A', 'B', 'C']);
 });
 
-test('O3 저장·다시 열기 = [A,C,B] · 좌표 그대로', async ({ page }) => {
+test('O3 저장·다시 열기 = [B,A,C] · 좌표 그대로', async ({ page }) => {
   await setup(page);
   const c0 = await coords(page);
-  await drop(page, 'row-C', 'row-B');
-  await expect.poll(() => kids(page)).toEqual(['A', 'C', 'B']);
+  await drop(page, 'row-A', 'row-B');
+  await expect.poll(() => kids(page)).toEqual(['B', 'A', 'C']);
   await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); });
   await raf(page);
-  expect(await kids(page), '★다시 연 차례').toEqual(['A', 'C', 'B']);
+  expect(await kids(page), '★다시 연 차례').toEqual(['B', 'A', 'C']);
   expect(await coords(page), '★다시 연 좌표').toEqual(c0);
 });
 
-test('O4 [양성] 밖 글 TF → B 줄 위 띠 = P 안 B 앞(자리 셈 66)', async ({ page }) => {
+test('O4 [양성] 밖 글 TF → B 줄 위 띠 = 보이는 B 위 · DOM B 뒤(자리 셈 66)', async ({ page }) => {
   const errs = await setup(page);
   const c0 = await coords(page);
   await drop(page, 'row-TF', 'row-B');
-  await expect.poll(() => kids(page), '★P 안 B 앞').toEqual(['A', 'TF', 'B', 'C']);
-  expect(await rowsOrder(page), '★레이어 줄도 같은 차례(미카사 35판 F4 · 옛: 받기 몸이 그린 패널이 남아 TF 가 맨 끝)').toEqual(['A', 'TF', 'B', 'C']);
+  await expect.poll(() => kids(page), '★P 안 B 줄 «뒤»(306)').toEqual(['A', 'B', 'TF', 'C']);
+  expect(await rowsOrder(page), '★레이어 줄도 놓은 자리(미카사 35판 F4)').toEqual(['C', 'TF', 'B', 'A']);
   expect(await page.evaluate(() => document.getElementById('TF').style.position), '자유 프레임 자식 = absolute').toBe('absolute');
   expect(await coords(page), '[지킴] 기존 자식 좌표 무변').toEqual(c0);
   expect(errs, errs.join(' | ')).toEqual([]);
