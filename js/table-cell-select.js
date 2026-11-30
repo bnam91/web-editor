@@ -498,6 +498,9 @@
     // dragstart 는 threshold(3px)보다 «먼저» 뜰 수 있으므로 mousedown 시점에 미리 끈다.
     // 312 — 고른 표의 칸 누름은 칸 고름 몫이다(지디 124 판정 · 표 통째 옮기기 = 표 테두리) → 블럭 mousedown(자유 프레임 자식 끌기 block-drag.js)까지 안 보낸다(헤더 TH 와 같게).
     e.stopPropagation();
+    /* 310◑(미카사 45판 A2) — 브라우저 글 고름도 끈다(헤더 TH 와 같게). 안 끄면 끄는 동안 칸 글이 파랗게 골라지고 진짜 마우스는 그 글 고름 끌기가 mousemove 를 가져가
+       범위가 시작 칸에 멈춘다(흐름 표 · 표 밖 놓기 4/4). 칸 글 편집은 더블클릭(dblclick 사건)이라 그대로 · 편집 중 칸은 위에서 이미 돌아갔다. */
+    e.preventDefault();
     const restoreAncestorDrag = suppressAncestorDrag(block);
     let started = false;
     const sx = e.clientX, sy = e.clientY;
