@@ -1046,15 +1046,21 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
    ⌘/Ctrl = 하나씩 넣고 빼기 · ⇧ = 기준(마지막 홑클릭 줄)부터 그 줄까지 «보이는» 줄 전부(접힌 줄 속은 안 보이니 안 든다 · 섹션 넘어도 화면 차례대로).
    새 ⇧ 는 앞 ⇧ 범위를 걷고 다시 잡는다(줄이기) · ⌘ 로 넣은 것은 둔다(스프레드시트 꼴). 범위 안 부모와 그 자식이 같이 보이면 부모만.
    캔버스 ⇧ 는 무변(toggleBlockSelect = 넣고 빼기). 줄은 다시 그려지니 기준은 줄이 아니라 단위(블럭)로 쥔다. */
-let _rowAnchor = null, _rowRange = [];
+let _rowRange = [], _rowRangeOf = null;
 function _rowPick(e, unit, sec) {
   const tog = (u) => window.toggleBlockSelect?.(u, u.closest('.section-block') || sec);
-  if (!(e.metaKey || e.ctrlKey || e.shiftKey)) { _rowAnchor = unit; _rowRange = []; return false; }
+  if (!(e.metaKey || e.ctrlKey || e.shiftKey)) { window.setBlockAnchor?.(unit); _rowRange = []; return false; }
   if (e.metaKey || e.ctrlKey) { tog(unit); return true; }
+  /* ★295 곁 8(미카사 31판 · 지디 261130) — 기준 = 마지막 홑 고름(캔버스든 레이어든 · setBlockAnchor → window._selAnchor). 캔버스 고름은 줄 단위와 다를 수 있다
+     (글 ↔ 글 프레임 · 도형 ↔ 래퍼) ⇒ 같은 단위 줄 → 그걸 품은 가장 깊은 줄 → 그 안의 첫 줄 차례로 찾는다. 기준이 바뀌면 앞 ⇧ 범위는 잊는다. */
+  const anchor = window._selAnchor?.isConnected ? window._selAnchor : null;
+  if (anchor !== _rowRangeOf) { _rowRange = []; _rowRangeOf = anchor; }
   const rows = [...document.querySelectorAll('#layer-panel-body *')].filter((r) => r._selUnit?.isConnected && r.getClientRects().length);
-  const ia = _rowAnchor?.isConnected ? rows.findIndex((r) => r._selUnit === _rowAnchor) : -1;
+  let ia = anchor ? rows.findIndex((r) => r._selUnit === anchor) : -1;
+  if (ia < 0 && anchor) ia = rows.map((r) => r._selUnit.contains(anchor)).lastIndexOf(true);
+  if (ia < 0 && anchor) ia = rows.findIndex((r) => anchor.contains(r._selUnit));
   const ib = rows.findIndex((r) => r._selUnit === unit);
-  if (ia < 0 || ib < 0) { tog(unit); _rowAnchor = unit; _rowRange = []; return true; }   // 기준 없음 = 그 줄 하나(Figma)
+  if (ia < 0 || ib < 0) { tog(unit); window.setBlockAnchor?.(unit); _rowRange = []; _rowRangeOf = unit; return true; }   // 기준 없음 = 그 줄 하나(Figma)
   const span = [...new Set(rows.slice(Math.min(ia, ib), Math.max(ia, ib) + 1).map((r) => r._selUnit))];
   const keep = span.filter((u) => !span.some((o) => o !== u && o.contains(u)));
   keep.forEach((u) => { if (!u.classList.contains('selected')) tog(u); });   // 넣기 먼저 — 빼기 먼저면 선택 0 을 지나 패널이 닫힌다
