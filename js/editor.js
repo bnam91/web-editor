@@ -1225,6 +1225,12 @@ function toggleBlockSelect(block, sec) {
   const layerItem = _getBlockLayerItem(block);
   if (block.classList.contains('selected')) {
     block.classList.remove('selected');
+    /* ★295 미카사 31판 2·3(지디 261130) — 도형을 빼면 그 래퍼(frame-block)도 푼다. 넣을 때 _restoreFreeLayoutFrameSelected 가 래퍼(data-free-layout)에 .selected 를 붙여
+       빼고 나도 래퍼가 남아 테두리·«N개 선택됨»이 그대로 · Delete 가 뺀 도형까지 지웠다(옛 ⌘ 빼기도 같음). 래퍼째 들어온 단위면 안의 도형도 같이. */
+    const _sf = block.classList.contains('shape-block') ? block.parentElement : block;   // isShapeFrame 과 같은 잣대를 셀렉터로(이 몸을 떼어 돌리는 spec 이 있어 바깥 이름을 안 늘린다)
+    if (_sf?.matches?.('.frame-block:not([data-text-frame]):not([data-group]):not([data-banner-preset])') && _sf.querySelector(':scope > .shape-block')) {
+      _sf.classList.remove('selected'); _sf.querySelector(':scope > .shape-block').classList.remove('selected');
+    }
     if (layerItem) { layerItem.classList.remove('active'); layerItem.style.background = ''; }
   } else {
     block.classList.add('selected');
@@ -1233,7 +1239,8 @@ function toggleBlockSelect(block, sec) {
   if (sec) window.syncSection?.(sec);
   _lastClickedBlock = block;
   // freeLayout 내 블록이면 부모 프레임 selected 복원 — 패널 «선택»은 _updateMultiSelPanel 한 자리에서
-  if (_isInFreeLayout(block)) _restoreFreeLayoutFrameSelected(block);
+  // ★295 31판 — 넣을 때만(뺀 뒤 부르면 방금 푼 도형 래퍼에 .selected 를 도로 붙인다 · 도형 래퍼도 data-free-layout)
+  if (block.classList.contains('selected') && _isInFreeLayout(block)) _restoreFreeLayoutFrameSelected(block);
   setTimeout(() => _updateMultiSelPanel(block), 0);
 }
 
@@ -1241,8 +1248,8 @@ function toggleBlockSelect(block, sec) {
    (옛 ⇧클릭 범위선택 rangeSelectBlocks 가 쓰던 명부 — 현빈 7042 「피그마식」으로 ⇧ = ⌘ 넣고 빼기가 되어 그 함수는 없앴다.) */
 const SIBLING_MULTI_SEL = SECTION_BLOCK_TYPE_SEL + ', .frame-block';
 
-/* 일반 클릭 시 앵커 업데이트 — ⇧ 범위선택이 없어진 뒤 앵커를 읽는 자는 없다(호출부가 많아 남겨 둠) */
-function setBlockAnchor(block) { _lastClickedBlock = block; }
+/* 일반 클릭 시 앵커 업데이트 — 읽는 자 = 레이어 ⇧ 범위(layer-panel-items.js _rowPick · window._selAnchor) */
+function setBlockAnchor(block) { _lastClickedBlock = block; window._selAnchor = block; }   // ★295 곁 8 — 캔버스·레이어 홑 고름 = 레이어 ⇧ 기준(Figma = 마지막으로 고른 것 · ⌘ 넣고 빼기는 기준 안 바꿈)
 window.toggleBlockSelect  = toggleBlockSelect;
 window.setBlockAnchor     = setBlockAnchor;
 window._restoreFreeLayoutFrameSelected = _restoreFreeLayoutFrameSelected; // QA/디버그용
