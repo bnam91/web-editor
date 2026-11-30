@@ -10,6 +10,7 @@ import { sanitizeRichTextHtml } from '../util/sanitize-rich-text.js';
 import { gridNumOr } from '../blocks/grid-block.js';
 import { isStillPlaceholderText } from './capture-safety.js';   /* 0.9.13 미카사 14판 B 곁 — 안내(자리표시) 글은 Figma 에 안 싣는다 · PNG·HTML 과 같은 술어 한 벌 */   /* ★197 내보내기 축 — 0 을 살리는 문 하나(빈 값만 기본 · 두 벌 금지) */
 import { cmpCapOn, CMP_CELL_FMT_KEYS, CMP_ROW_KEEP } from '../blocks/comparison-block.js';   /* QA 261125 M⑴ 리뷰 ④ — 아래 글 키 정규화 한 벌 */
+import '../cell-span-grid.js';   // side-effect import — window.cellSpanGrid(표 칸 셈 한 벌 · :631)를 이 모듈이 직접 싣는다 · index.html 만 싣던 때 ESM 만 부르는 판(figma-export-coverage FX-1)에서 undefined.build 로 터졌다 · drag-utils 의 graph-limits 와 같은 길
 /* 332 — 모달 슬롯 부분 서식 ↔ 평문 tx 의 글자 범위. 받는 쪽(figma-renderer/text-ranges.mjs)이 칠할 수 있는 굵게·색만 싣는다.
    글자가 평문과 안 맞으면 틀린 자리를 칠하느니 안 싣는다. */
 function _modalTextRanges(html, tx) {
