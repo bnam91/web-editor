@@ -1349,6 +1349,12 @@ export function wireColorField(idPrefix, { initialAlpha = 100, onApply, onCommit
     picker.dataset.cpSolidAlpha = '0';
   }
 
+  // 302 COLOR-PICKER-ALPHA-RESET-01: 고르개는 열 때 % 를 cpAlpha 로만 읽는다 → 단색 칸의 지금 % 를 심는다(없으면 100 으로 열려 색띠 한 번에 패널 % 가 100 으로 튐).
+  //   0 은 안 심는다 — 투명은 위 cpSolidAlpha·_bumpAlphaIfHidden 길(색을 고르면 불투명)이 맡는다.
+  if (_seedAlpha == null && initialAlpha > 0 && (picker.dataset.cpAlpha == null || picker.dataset.cpAlpha === '')) {
+    picker.dataset.cpAlpha = String(initialAlpha);
+  }
+
   // 탭 능력 선언 — 호출측이 이미 정했으면 존중, 아니면 onGradient 유무로 자동(color-picker 게이트가 읽음)
   if (!picker.dataset.cpModes) picker.dataset.cpModes = onGradient ? 'solid,gradient' : 'solid';
 
@@ -1434,6 +1440,7 @@ export function wireColorField(idPrefix, { initialAlpha = 100, onApply, onCommit
     const p = alphaFromText(alpha.value);
     if (p === null) return;
     _a = p;
+    picker.dataset.cpAlpha = String(p);   // 302: 칸에 친 % = 다음에 여는 고르개 %
     apply();
   });
   /* ★Enter = 확정하고 포커스를 뺀다 (현빈 2026-09-30 「투명으로 했는데 ⌘Z 가 안 된다」).

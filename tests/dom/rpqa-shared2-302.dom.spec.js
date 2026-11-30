@@ -20,6 +20,7 @@ async function boot(page, add, cls, key, color) {
 const put = async (page, sel, v) => { const i = page.locator(sel); await i.click(); await i.press('ControlOrMeta+a'); await page.keyboard.type(v); await page.keyboard.press('Enter'); await page.evaluate(() => document.activeElement?.blur?.()); };
 const openCp = async (page, prefix) => {
   const sw = page.locator(`#${prefix}-color`).locator('xpath=ancestor::*[contains(@class,"prop-color-swatch")][1]');
+  await sw.scrollIntoViewIfNeeded();   // S14 뒤 채팅 글자색 = Selection Colors 절(패널 아래쪽) — 같은 스와치 · 보이게만
   const r = await sw.boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
   await expect(page.locator('.goya-cp-alpha-input')).toBeVisible();
 };
