@@ -248,16 +248,13 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
   item.setAttribute('aria-label', `${displayName} 레이어`);
   item.addEventListener('keydown', e => _rowKey(e, item, block));
   item._dragTarget = dragTarget;
+  item._selUnit = block;
   addLayerRename(item.querySelector('.layer-item-name'), block, labels[type] || type);
 
   item.addEventListener('click', e => {
     e.stopPropagation();
     if (e.target.classList.contains('editing')) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey) {
-      // Cmd/Shift+클릭: 개별 토글(피그마식 — 현빈 7042, Shift 범위 선택 없앰)
-      window.toggleBlockSelect?.(block, sec);
-      return;
-    }
+    if (_rowPick(e, block, sec)) return;   // ⌘ = 넣고 빼기 · ⇧ = 범위(레이어 = Figma 레이어 꼴 · 현빈 11505)
     window.deselectAll();
     // fix(frame-p0#5): 캔버스 클릭 경로(block-drag.js)는 프레임 안 블록 선택 시
     // 부모 free-layout 프레임 selected/`_activeFrame`을 복원하는데, 레이어패널 클릭은
@@ -875,6 +872,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   const wrapper = document.createElement('div');
   wrapper.className = 'layer-item';
   wrapper._dragTarget = ssEl;
+  wrapper._selUnit = (_isShapeFrameEl(ssEl) && ssEl.querySelector(':scope > .shape-block')) || ssEl;
 
   // 직접 자식에 shape-block이 있으면 Shape 타입으로 표시 (하위 트리 전체 탐색 금지)
   const innerShapeBlock = ssEl.querySelector(':scope > .shape-block');
@@ -924,7 +922,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
        ⇒ 판정은 캔버스와 같은 toggleBlockSelect 가 한다(⇧ = ⌘ = 넣고 빼기 · 현빈 7042 피그마식). */
     /* ★175행 LAYER-MULTISELECT-COUNT-WRONG-01 — 도형 줄의 보조키는 «도형»을 넣고 뺀다(맨클릭 selectShapeBlock · 캔버스 ⇧/⌘ bindBlock 과 같은 단위 = shape-block).
        옛: 래퍼(frame-block)만 켜져 도형 다중 패널이 그 도형을 안 셌다(셋 골라도 맨클릭한 하나만 · 탐침 88fabf442) */
-    if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.((_isShapeFrameEl(ssEl) && ssEl.querySelector(':scope > .shape-block')) || ssEl, sec); return; }
+    if (_rowPick(e, (_isShapeFrameEl(ssEl) && ssEl.querySelector(':scope > .shape-block')) || ssEl, sec)) return;
     // ★0919 QA(A안): 도형 줄 = 도형 선택 → 도형 속성. 래퍼 프레임 속성(Border·Layout…)을 열면
     //   Border 슬라이더가 도형 선과 별개로 래퍼에 테두리를 만들었다(«프레임처럼» 편집되는 마지막 경로).
     if (_isShapeFrameEl(ssEl) && typeof window.selectShapeBlock === 'function') {
@@ -997,12 +995,13 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
     header.tabIndex = 0;   // a11y(N8) — 자식 있는 프레임·그룹 줄도 다른 줄처럼 초점·Enter(리뷰2 ①)
     header.setAttribute('role', 'button');
     header.addEventListener('keydown', e => _rowKey(e, header, ssEl));
+    header._selUnit = ssEl;
     header.addEventListener('click', e => {
       if (e.target.closest('.layer-chevron')) return;
       if (e.target.classList.contains('editing')) return;
       /* ★보조키 = 다중선택 (2026-09-21 T-091) — 위 wrapper 갈래와 같은 이유·같은 자리.
          자식이 있는 프레임은 이 header 가 그 프레임의 줄이다(ssEl._layerItem = header). */
-      if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(ssEl, sec); return; }
+      if (_rowPick(e, ssEl, sec)) return;
       window.deselectAll?.();
       const parentSec = ssEl.closest('.section-block');
       if (parentSec) { parentSec.classList.add('selected'); window.syncLayerActive?.(parentSec); }
@@ -1043,6 +1042,27 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
 
 /* ★리뷰2 261126(지디 76) ① — 레이어 줄 Enter: 그 줄 블럭이 이미 골라졌거나 ⇧Enter 면 줄이 손 안 대고 캔버스 Enter 길(editor.js — 자식/부모 고르기 · 글자 편집)로 넘긴다.
    안 그러면 줄이 preventDefault + 다시 고르기를 해서 Enter 한 겹 내려가기·⇧Enter 부모가 레이어 초점에선 아예 안 됐다. Space·안 골라진 줄 Enter = 옛 그대로(그 줄 고르기). */
+/* ★295 LAYER-SHIFT-RANGE(현빈 11505 «Figma·스프레드시트 기준» · 지디 261130) — 레이어 = Figma 레이어 꼴:
+   ⌘/Ctrl = 하나씩 넣고 빼기 · ⇧ = 기준(마지막 홑클릭 줄)부터 그 줄까지 «보이는» 줄 전부(접힌 줄 속은 안 보이니 안 든다 · 섹션 넘어도 화면 차례대로).
+   새 ⇧ 는 앞 ⇧ 범위를 걷고 다시 잡는다(줄이기) · ⌘ 로 넣은 것은 둔다(스프레드시트 꼴). 범위 안 부모와 그 자식이 같이 보이면 부모만.
+   캔버스 ⇧ 는 무변(toggleBlockSelect = 넣고 빼기). 줄은 다시 그려지니 기준은 줄이 아니라 단위(블럭)로 쥔다. */
+let _rowAnchor = null, _rowRange = [];
+function _rowPick(e, unit, sec) {
+  const tog = (u) => window.toggleBlockSelect?.(u, u.closest('.section-block') || sec);
+  if (!(e.metaKey || e.ctrlKey || e.shiftKey)) { _rowAnchor = unit; _rowRange = []; return false; }
+  if (e.metaKey || e.ctrlKey) { tog(unit); return true; }
+  const rows = [...document.querySelectorAll('#layer-panel-body *')].filter((r) => r._selUnit?.isConnected && r.getClientRects().length);
+  const ia = _rowAnchor?.isConnected ? rows.findIndex((r) => r._selUnit === _rowAnchor) : -1;
+  const ib = rows.findIndex((r) => r._selUnit === unit);
+  if (ia < 0 || ib < 0) { tog(unit); _rowAnchor = unit; _rowRange = []; return true; }   // 기준 없음 = 그 줄 하나(Figma)
+  const span = [...new Set(rows.slice(Math.min(ia, ib), Math.max(ia, ib) + 1).map((r) => r._selUnit))];
+  const keep = span.filter((u) => !span.some((o) => o !== u && o.contains(u)));
+  keep.forEach((u) => { if (!u.classList.contains('selected')) tog(u); });   // 넣기 먼저 — 빼기 먼저면 선택 0 을 지나 패널이 닫힌다
+  _rowRange.forEach((u) => { if (!keep.includes(u) && u.isConnected && u.classList.contains('selected')) tog(u); });
+  _rowRange = keep;
+  return true;
+}
+
 function _rowKey(e, row, el) {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   if (e.isComposing) return;

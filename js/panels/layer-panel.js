@@ -17,6 +17,22 @@ function _rowGroupKey(wrapper) {
   return wrapper && wrapper._dragTarget && wrapper._dragTarget.id ? wrapper._dragTarget.id : null;
 }
 
+/* ★295 — 섹션 줄 ⇧ 범위(블럭 줄 _rowPick 과 같은 뜻 · layer-panel-items.js). 기준 = 마지막 홑클릭 섹션 · 새 ⇧ 는 앞 범위를 걷고 다시 · ⌘ 로 넣은 것은 둔다. */
+let _secAnchor = null, _secRange = [];
+function _secPick(e, sec) {
+  const tog = (s) => window.selectSectionWithModifier?.(s, { metaKey: true });
+  if (!(e.shiftKey || e.metaKey || e.ctrlKey)) { _secAnchor = sec; _secRange = []; return false; }
+  const secs = [...document.querySelectorAll('#canvas .section-block')];
+  const ia = e.shiftKey && !e.metaKey && !e.ctrlKey && _secAnchor?.isConnected ? secs.indexOf(_secAnchor) : -1;
+  if (ia < 0) { tog(sec); if (e.shiftKey && !e.metaKey && !e.ctrlKey) { _secAnchor = sec; _secRange = []; } return true; }
+  const ib = secs.indexOf(sec);
+  const keep = secs.slice(Math.min(ia, ib), Math.max(ia, ib) + 1);
+  keep.forEach((s) => { if (!s.classList.contains('selected')) tog(s); });
+  _secRange.forEach((s) => { if (!keep.includes(s) && s.isConnected && s.classList.contains('selected')) tog(s); });
+  _secRange = keep;
+  return true;
+}
+
 export function buildLayerPanel() {
   const panel = document.getElementById('layer-panel-body');
 
@@ -108,11 +124,9 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
     });
 
     header.addEventListener('click', (e) => {
-      if (e.shiftKey || e.metaKey || e.ctrlKey) {
-        /* ★MARK-MULTISELECT-PICKS-UNSELECTED-MIDDLE-01(현빈 0.9.10) — ⇧클릭 = 피그마식 토글(하나씩 더하기·빼기). 옛 «범위 선택»은 없앴다
-             (블럭 쪽 7042 와 맞춤). 쓰기 = editor.js selectSectionWithModifier 의 ⌘ 갈래 «한 곳»(multiSel · 여러 섹션 패널).
-             ⌘/Ctrl 도 같은 토글(옛: 머리 ⌘ = 그냥 고르기 — 문서 표 「Cmd+click = 개별 토글」과 어긋났다). 이름 글자 click 도 아래에서 같은 길. */
-        window.selectSectionWithModifier?.(sec, { metaKey: true });
+      if (_secPick(e, sec)) {
+        /* ★레이어 = Figma 레이어 꼴 · 현빈 11505(295) — ⌘/Ctrl = 하나씩 넣고 빼기 · ⇧ = 기준 섹션(마지막 홑클릭)부터 그 섹션까지 범위.
+             쓰기 = editor.js selectSectionWithModifier 의 ⌘ 갈래 «한 곳»(multiSel · 여러 섹션 패널). 캔버스 ⇧ 는 무변(넣고 빼기). 이름 글자 click 도 아래에서 같은 길. */
       } else {
         // 비활성 variant 클릭 시 해당 variant를 활성화한 뒤 이동 (nameEl 외 header 영역 클릭 포함)
         if (sec.dataset.variationActive === '0' && sec.dataset.variationGroup) {
@@ -137,7 +151,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
     nameEl.addEventListener('click', e => {
       e.stopPropagation();
       /* ★이름 글자 위 ⇧/⌘ 도 머리와 같은 토글 — 옛날엔 여기서 수식키를 무시해 «이름 위 ⇧클릭»이 단일 선택이 됐다(사람은 대개 이름을 누른다). */
-      if (e.shiftKey || e.metaKey || e.ctrlKey) { window.selectSectionWithModifier?.(sec, { metaKey: true }); return; }
+      if (_secPick(e, sec)) return;
       // 비활성 variant 클릭 시 해당 variant를 활성화한 뒤 이동
       if (sec.dataset.variationActive === '0' && sec.dataset.variationGroup) {
         const gid = sec.dataset.variationGroup;
