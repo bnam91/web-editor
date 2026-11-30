@@ -1,16 +1,16 @@
 // HTML template extracted from prop-text.js (Phase 2 refactor)
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
 import { fillHiddenOf } from './_fill-section.js';
-import { blockHeaderHTML, sliderRowHTML, floatAlignRowHTML, flowAlignDisabledHTML, POS_FLOW_WHY, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, sliderRowHTML, checkHTML } from './_helpers.js';
 import { sec, buildPanelHTML } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { strokeSectionHTML, strokeHeadToolsHTML, STROKE_POP_WHY } from './_stroke-section.js';
 import { sectionOrderFor, sectionRank } from './_section-spec.js';
+import { fxSectionParts } from '../effects-registry.js';   // 전역 숨은 의존 0 — S12 뒤 태그·라벨도 늘 부름(하네스가 registry 안 실어도)
 /* T7 — 글머리 명부·판정은 ★한 자리(text-type-class.js). 패널과 배선이 ★같은 하나를 본다. */
 import { BULLET_LIST_STYLES, bulletListStyleOf } from './text-type-class.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
-import { layoutSizeRowHTML, layoutGapSlotHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
-import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
 
 export function buildTextPanelSpec(state) {
   const {
@@ -18,9 +18,9 @@ export function buildTextPanelSpec(state) {
     currentX, currentY, currentRotation = 0, currentW, currentFont, currentWeight, currentSize,
     currentLH, currentLS, currentColor, currentColorAlpha,
     currentPadT, currentPadL, currentPadR, phLinked,
-    isLabel, currentBgColor, currentRadius, labelPillH, labelPadX = 0, labelIsCircle = false, labelShape = null,
+    isLabel, currentBgColor, currentRadius, labelCorners = null, labelPillH, labelPadX = 0, labelIsCircle = false, labelShape = null,
     isSpeechBubble, currentBubbleStyle, currentTail,
-    bubbleBgHex, bubbleBgColorHtml, showSender, bubbleSizeFixed, bubbleW, bubbleH,
+    bubbleBgHex, bubbleBgColorHtml, labelBgColorHtml, showSender, bubbleSizeFixed, bubbleW, bubbleH,
     isIconText, currentItbGap, itbVertical,
     mix,
     shadow,
@@ -40,10 +40,8 @@ export function buildTextPanelSpec(state) {
     showAnimGif,   /* GIF 단추를 «그릴» 판(U6 — 덧칠 글이 아니면 참 · 눌림은 prop-text.js 가 어드민 게이트로 disabled+까닭). 거짓이면 GIF 절째 없음 */
   } = state;
 
-  // Shadow defaults (prop-text-wireup-shadow.js SHADOW_DEFAULTS와 동기화)
-  const _sh = shadow || { enabled:false, x:2, y:2, blur:4, color:'#000000', alpha:50 };
-  /* ★t4-01 — 보통 텍스트의 그림자는 Effects 「효과 추가」의 «그림자» 카드로 산다(js/effects-shadow.js · 명부 effects-registry 는 앱에 늘 실린다).
-     말풍선·태그·아이콘텍스트는 fx 대상 밖 — 옛 그림자 조절칸이 그들의 Effects 절이다. ⛔명부가 없을 때의 대체 갈래를 두지 마라(앱엔 그런 판이 없다 · 단위 하네스가 명부를 싣는다). */
+  /* ★t4-01 — 텍스트 그림자는 Effects 「효과 추가」의 «그림자» 카드로 산다(js/effects-shadow.js · 명부 effects-registry 는 앱에 늘 실린다) · 말풍선·태그·아이콘텍스트도(공용 S12 — 아래 Effects).
+     ⛔명부가 없을 때의 대체 갈래를 두지 마라(앱엔 그런 판이 없다 · 단위 하네스가 명부를 싣는다). */
   const _plainText = !isSpeechBubble && !isLabel && !isIconText;
 
   /* ★1012t1E1 Stroke(외곽선) 절 — Fill 다음(피그마 순서 Fill → Stroke → Effects · 순서는 이제 틀이 정한다).
@@ -66,23 +64,22 @@ export function buildTextPanelSpec(state) {
     const _ul = tb?.querySelector?.('ul.tb-bullet');
     const _cur = _ul ? bulletListStyleOf(_ul) : '';
     return `
-      <div class="prop-type-group prop-preset-group">
+      <div class="prop-type-group prop-preset-group" title="크기는 Typography 의 글자 크기를 따릅니다">   <!-- 옛 prop-hint → title(B10 · 0.9.14 std2) -->
         ${BULLET_LIST_STYLES.map(x => `<button class="prop-preset-btn${(_cur || 'disc') === x.v ? ' active' : ''}" data-lst="${x.v}" title="${x.title}">${x.label}</button>`).join('\n        ')}
-      </div>
-      <div class="prop-hint">크기는 Typography 의 글자 크기를 따릅니다</div>`;
+      </div>`;
   })();
 
   /* ★TEXT-LOREM-FILL-01(현빈 261121) — Content 절 «더미 글» 세 줄: 단위 / 개수 슬라이더+숫자(t13E-08 2차 현빈 261123 · 공용 sliderRowHTML · 범위·값은 배선이 상자 높이로 맞춤) / 글·채우기. 배선 = prop-text-wireup-lorem.js · 생성 = js/text-lorem.js.
    * 줄 모드 말풍선(data-lines)은 글 자리가 아니라(ai-text-slots findTextSlot 이 건너뜀) 줄을 안 낸다. 새 클래스 0(prop-row·prop-select·prop-number·prop-btn-sm). */
   const _loremSec = (isSpeechBubble && tb?.dataset?.lines !== undefined) ? '' : `
       <div class="prop-row">
-        <span class="prop-label">더미 글</span>
+        <span class="prop-label" title="더미 글">Lorem</span>
         <select class="prop-select" id="txt-lorem-unit" aria-label="더미 글 단위"><option value="word">단어</option><option value="sentence" selected>문장</option><option value="paragraph">문단</option></select>
       </div>
-      ${sliderRowHTML('개수', 'txt-lorem-count-slider', 'txt-lorem-count', { min: 1, max: 30, step: 1, value: 2 })}
+      ${sliderRowHTML('Count', 'txt-lorem-count-slider', 'txt-lorem-count', { min: 1, max: 30, step: 1, value: 2 })}
       <div class="prop-row">
         <select class="prop-select" id="txt-lorem-lang" aria-label="더미 글 언어" style="flex:1 1 auto;min-width:0;"><option value="en" selected>Lorem</option><option value="ko">한글</option></select>
-        <button class="prop-btn-sm" id="txt-lorem-run" title="이 글 칸을 더미 글로 바꿉니다(⌘Z 로 되돌림)">채우기</button>
+        <button class="prop-btn-sm" id="txt-lorem-run" title="이 글 칸을 더미 글로 바꿉니다(⌘Z 로 되돌림)">Apply</button>
       </div>`;
 
   /* ═══ right-panel-unify U2(2026-11-13) — 절은 틀(_panel-frame.js)이 그린다 ═══
@@ -117,21 +114,13 @@ export function buildTextPanelSpec(state) {
   /* ★「최근 그라데이션」 줄도 ★텍스트 패널만 — 글자 그라데이션 배선이 wireTextEditSection 에만 있다. */
   const _fill = buildFillSectionHtml({ p: 'txt', bare: true, colorLabel: false, colorHex: currentColor, alpha: currentColorAlpha, mix: _mix, showGradRecent: true, eye: fillHiddenOf(tb) });   // 217 — 눈 = 글자 칠 숨김(css .text-block[data-fill-hidden])
 
-  /* Effects — 한 절 key. 보통 텍스트 = fx 명부(window.fxSectionParts → {headTools, body, id}) · 말풍선·태그·아이콘텍스트 = 그림자 조절칸. */
-  /* 1120b B3(현빈 261120 「버블 Effects 도 [+]」) — 켜기 토글 → 머리 «＋»(켜면 «−») · Stroke 머리와 같은 단추꼴 label · 같은 체크박스(#txt-shadow-on · change 배선 그대로) */
-  const _shadowOn = `
-        <label class="prop-chain-btn prop-sec-add" title="그림자 추가/빼기">
-          <input type="checkbox" id="txt-shadow-on" ${_sh.enabled ? 'checked' : ''} aria-label="Shadow">
-          <svg class="prop-sec-add-plus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>
-          <svg class="prop-sec-add-minus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>
-        </label>`;
-  const _fx = _plainText ? window.fxSectionParts(tb, 'txt', { plus: true }) : null;   /* 재설계 1차 ⑨ — 머리 «＋»(누르면 종류 목록) */
-  const _effects = _fx
-    ? sec('effects', _fx.body, { id: _fx.id, headTools: _fx.headTools })
-    : sec('effects', effectRowHTML({ id: 'txt-fx-shadow', label: 'Shadow', body: `\n${textShadowControlsHtml(_sh)}` }), { id: 'txt-shadow-section', headTools: _shadowOn });   // 표준 Effects 줄(0.9.14 224)
+  /* Effects — 한 절 key · 한 꼴 = fx 명부(fxSectionParts → {headTools, body, id} · 머리 «＋» → 종류 메뉴 → 카드).
+     공용 S12(rpqa 0914 g1 typo#11) — 말풍선·태그·아이콘텍스트도 같은 꼴(옛 Shadow 절 · 1120b B3 머리 ＋ 토글 걷음) · 그 셋이 고를 종류 = 그림자 하나(옛 절과 같은 뜻 · 저장 data-shadow-* 그대로). */
+  const _fx = fxSectionParts(tb, 'txt', _plainText ? { plus: true } : { plus: true, only: ['shadow'] });   /* 재설계 1차 ⑨ — 머리 «＋»(누르면 종류 목록) */
+  const _effects = sec('effects', _fx.body, { id: _fx.id, headTools: _fx.headTools });
 
   const _alignBtns = `
-      <span class="prop-field-label">Alignment</span>
+      <span class="prop-field-label">Text align</span>   <!-- rpqa g1 #4 — Position «Alignment»(블럭 정렬)와 낱말 겹침 걷음 -->
       <div class="prop-align-group" id="txt-align-group">
           <button class="prop-align-btn ${currentAlign==='left'||currentAlign===''?'active':''}" data-align="left">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
@@ -156,7 +145,7 @@ export function buildTextPanelSpec(state) {
   /* ★Icon Text — 방향·아이콘 세로·간격 = Layout · 아이콘 크기 = Size (OWNERSHIP: size). 아이콘텍스트일 때만. */
   const _itbLayout = !isIconText ? '' : `
       <div class="prop-row">
-        <span class="prop-label">방향</span>
+        <span class="prop-label" title="방향">Direction</span>
         <div class="prop-align-group" id="itb-dir-group">
           <button class="prop-align-btn${!itbVertical?' active':''}" data-dir="horizontal" title="가로 — 아이콘 왼쪽 · 글 오른쪽">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="7" x2="13" y2="7"/></svg>
@@ -169,7 +158,7 @@ export function buildTextPanelSpec(state) {
         </div>
       </div>${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세로 = 슬라이더+숫자칸. 가로 방향에서만(세로 방향엔 뜻이 없다). */ `
       <div class="prop-row">
-        <span class="prop-label" title="글 기준 아이콘 세로 자리 — 가운데 0 · 왼쪽 끝 = 글 위쪽 · 오른쪽 끝 = 글 아래쪽">아이콘 세로</span>
+        <span class="prop-label" title="아이콘 세로 — 글 기준 아이콘 세로 자리 · 가운데 0 · 왼쪽 끝 = 글 위쪽 · 오른쪽 끝 = 글 아래쪽">Icon Y</span>
         <input type="range" class="prop-slider" id="itb-dy-slider" min="${window.iconTextDyRange?.(tb).min ?? -60}" max="${window.iconTextDyRange?.(tb).max ?? 60}" step="0.1" value="${window.iconTextDyOf?.(tb) ?? 0}">
         <input type="number" class="prop-number" id="itb-dy-number" min="${window.iconTextDyRange?.(tb).min ?? -60}" max="${window.iconTextDyRange?.(tb).max ?? 60}" step="0.1" value="${window.iconTextDyOf?.(tb) ?? 0}">
       </div>`}
@@ -187,38 +176,17 @@ export function buildTextPanelSpec(state) {
       <div id="txt-label-padx-wrap" style="display:${isLabel && !labelIsCircle ? 'block' : 'none'}">
       ${layoutSizeRowHTML({ prefix: 'txt-label-padx', one: { id: 'txt-label-padx-number', label: '태그 좌우', min: 0, max: 100, value: labelPadX } })}
       </div>
-      <div class="prop-row">
-        <span class="prop-label">상하패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>   <!-- C3 — 걷은 슬라이더 자리(숫자 끝 = 옵션 칼럼 앞 · 사슬 = 칼럼 끝 · P8 꼴 그대로) -->
-        <input type="number" class="prop-number" id="txt-pv-number" min="0" max="120" value="${currentPadT}"${isSpeechBubble ? ' disabled style="opacity:var(--ui-disabled-opacity);cursor:not-allowed"' : ''}>
-      </div>${/* ★⑷㉣ 현빈 sb_ts0he_4lus8he — 말풍선 꼬리는 블럭 기준 absolute 라 상하 여백을 주면 몸통에서 떨어진다 ⇒ 칸은 «숨기지 않고» 막는다.
-         1120b B1(현빈 261120) — 까닭 힌트 줄(#txt-pv-bubble-hint)은 걷음(막힌 칸 그대로). */ ''}
-      <!-- ★표준 Layout(C3) — 패딩 슬라이더 넷 걷음(숫자 칸 · 잠금 사슬 · 줄 id 그대로 — 좌·우 따로 칸은 부품 슬롯(두 칸 고정)에 없어 옛 줄 꼴 유지) -->
-      <!-- 재설계 1차 ⑤ — 잠금 = «좌우패딩» 한 줄(둘을 같이) · 풂 = 그 줄(라벨·사슬만 · 슬라이더 자리 비움) + 좌측패딩 + 우측패딩. 사슬은 늘 같은 자리(줄 끝) -->
-      <div class="prop-row" id="txt-ph-row">
-        <span class="prop-label">좌우패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <input type="number" class="prop-number" id="txt-ph-number" min="0" max="120" value="${currentPadL}"${phLinked ? '' : ' style="visibility:hidden"'}>
-        <button class="prop-chain-btn${phLinked ? ' active' : ''}" id="txt-ph-chain" title="좌우 잠금/풂" aria-pressed="${phLinked ? 'true' : 'false'}">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
-            <rect x="0.5" y="3.5" width="4" height="5" rx="2"/>
-            <rect x="7.5" y="3.5" width="4" height="5" rx="2"/>
-            <line ${phLinked ? 'x1="4.5" y1="6" x2="7.5" y2="6"' : 'x1="5.2" y1="4.8" x2="6.8" y2="7.2"'} stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-      <div class="prop-row" id="txt-pl-row"${phLinked ? ' hidden' : ''}>
-        <span class="prop-label">좌측패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <input type="number" class="prop-number" id="txt-pl-number" min="0" max="120" value="${currentPadL}">
-      </div>
-      <div class="prop-row" id="txt-pr-row"${phLinked ? ' hidden' : ''}>
-        <span class="prop-label">우측패딩</span>
-        <span class="prop-row-fill" style="flex:1" aria-hidden="true"></span>
-        <input type="number" class="prop-number" id="txt-pr-number" min="0" max="120" value="${currentPadR}">
+      ${/* 공용 S15(g1#24 · S2 와 같은 뿌리) — 손짠 상하·좌우·좌측·우측 줄 넷 → 표준 패딩 슬롯 세 줄(asks A8 그릇 때문에 한 줄 대신 세 줄 · id·키·배선 그대로)
+           ① ↕ 상하만(S2 yId 꼴 · 그릇 밖 = 태그도 보임) — 말풍선 = 막힌 칸 + 까닭 title(★⑷㉣ 현빈 sb_ts0he_4lus8he · 꼬리 absolute) */ ''}
+      ${layoutPadSlotHTML({ yId: 'txt-pv-number', y: currentPadT, max: 120, yWhy: isSpeechBubble ? '말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요' : '' })}
+      <div id="txt-ph-wrap"${isLabel ? ' hidden' : ''}>${/* A8(지디 261128 · g1#8) — 태그일 땐 글 좌우패딩(블럭 여백) 숨김 · 위 «태그 좌우»가 Padding 첫 줄 · 키·id 무변 · 타입 바꿈 = prop-text-wireup-type 이 같이 */ ''}
+      ${/* ② ↔ 좌우 한 칸 + 잠금 사슬(재설계 1차 ⑤ · 잠금 = 둘을 같이 · 풂 = 칸 자리만 남김) ③ 풂 = L/R 두 칸(줄 id txt-pl-row · 옛 우측 줄 id txt-pr-row = R 칸 · 배선이 hidden 토글 · id 무변) */ ''}
+      ${layoutPadSlotHTML({ xId: 'txt-ph-number', x: currentPadL, max: 120, chainId: 'txt-ph-chain', chainOn: phLinked, chainWhy: '좌우 잠금/풂', rowId: 'txt-ph-row', xHide: !phLinked,
+        chainIcon: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="0.5" y="3.5" width="4" height="5" rx="2"/><rect x="7.5" y="3.5" width="4" height="5" rx="2"/><line ${phLinked ? 'x1="4.5" y1="6" x2="7.5" y2="6"' : 'x1="5.2" y1="4.8" x2="6.8" y2="7.2"'} stroke-linecap="round"/></svg>` })}   ${/* QA 경3 — 사슬 그림 = 저장된 잠금/풂(배선 CHAIN_SVG_* 와 같은 꼴) */ ''}
+      ${layoutPadSlotHTML({ lId: 'txt-pl-number', rId: 'txt-pr-number', l: currentPadL, r: currentPadR, max: 120, rowId: 'txt-pl-row', rowHidden: phLinked, rCellId: 'txt-pr-row' })}
       </div>`;
 
-  /* ★태그(Tag) — 모양 단추 = Typography(#label-style-section · 기존 spec 이 이 id 안의 .prop-btn-full 을 잰다) ·
+  /* ★태그(Tag) — 모양 단추 = Appearance(A8 지디 261128 · g1#9 · 옛 Typography · #label-style-section id 그대로 — 기존 spec 이 이 id 안의 .prop-btn-full 을 잰다) ·
      배경 = Fill · 모서리 = Appearance · 높이 = Size. 태그일 때만. */
   const _tagShape = !isLabel ? '' : `
       <div id="label-style-section">
@@ -235,17 +203,20 @@ export function buildTextPanelSpec(state) {
   const _tagBg = !isLabel ? '' : `
       <div class="prop-color-row">
         <span class="prop-label">배경색</span>
-        <div class="prop-color-swatch${currentBgColor==='transparent'?' swatch-none':''}" style="background:${currentBgColor==='transparent'?'transparent':currentBgColor}">
-          <input type="color" id="label-bg-color" value="${currentBgColor==='transparent'?'#111111':currentBgColor}">
-        </div>
-        <input type="text" class="prop-color-hex" id="label-bg-hex" value="${currentBgColor==='transparent'?'':currentBgColor.replace('#','').toUpperCase()}" maxlength="7" aria-label="Color">
+        ${labelBgColorHtml || ''}
         ${checkHTML({ id: 'label-bg-none', label: '없음', checked: currentBgColor === 'transparent' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>`;
   const _tagRadius = !isLabel ? '' : `
-      ${appearanceSectionHTML({ prefix: 'label', radius: { numberId: 'label-radius-number', value: currentRadius, max: 40 } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->`;
+      ${appearanceSectionHTML({ prefix: 'label', radius: { numberId: 'label-radius-number', value: currentRadius, max: 40, corners: labelCorners } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->`;
 
-  /* ★말풍선 — special 「Bubble」 한 절(위 머리말: 줄 모드가 Typography/Fill 절을 통째로 숨긴다).
-     ★배경색(bubble-bg-*)은 소유표상 fill 이라 그 줄에 data-own="special:Bubble"(U0c 명시 덮어쓰기 · 블록 고유 절은 제목까지). */
+  /* ★말풍선 — special 「Bubble」 한 절(스타일·말꼬리·크기 · 줄 모드에도 보인다).
+     ★공용 S14(rpqa 0914 g1 typo#17 · asks A1 «Fill = 배경») — 배경색(bubble-bg-*)은 소유표 그대로 Fill 슬롯(below · bubble-bg · 태그 배경 tag-bg 와 같은 꼴) ·
+       줄 모드(line-host _hideBlockTypo)는 Fill 절에서 «글자색 칸만» 숨긴다 · id·값(--bubble-bg) 그대로. */
+  const _bubbleBg = !isSpeechBubble ? '' : `
+      <div class="prop-color-row">
+        <span class="prop-label">배경색</span>
+        ${bubbleBgColorHtml || ''}
+      </div>`;
   const _bubble = !isSpeechBubble ? '' : `
       <div id="bubble-style-section">
         <div class="prop-row">
@@ -263,12 +234,6 @@ export function buildTextPanelSpec(state) {
             <button class="prop-align-btn ${currentTail==='center'?'active':''}" id="bubble-tail-center" title="말꼬리 없음 / 중앙">—</button>
             <button class="prop-align-btn ${currentTail==='right'?'active':''}" id="bubble-tail-right" title="오른쪽 말꼬리">→</button>
           </div>
-        </div>
-        <!-- data-own="special:Bubble": 말풍선 배경은 Bubble 절에 둔다 — 줄 모드(line-host _hideBlockTypo)가 Fill 절을 통째 숨겨 같이 사라지지 않게 -->
-        <!-- 1120b B2(현빈 261120) — 값은 Fill(글자색)과 «따로»(--bubble-bg) · 줄 꼴은 Fill 색 줄과 같은 부품(colorFieldHTML: 스와치 + HEX + % · prop-color-field). 마크업은 prop-text.js 가 만든다(템플릿은 color-picker 를 import 하지 않는다) -->
-        <div class="prop-color-row" data-own="special:Bubble">
-          <span class="prop-label">배경색</span>
-          ${bubbleBgColorHtml || ''}
         </div>
         <!-- ★1017t1m3 크기 — 「자동」= 글 길이 따라 · 「고정」= 너비 고정 + 높이 최소 · ★L4b(현빈 L-2) 옛 자동/고정 세그먼트 → 표준 W/H 줄 + 모드 드롭다운(이미 있는 두 모드만 · 한 키 bubbleSize 라 칸 하나) · id·범위 무변 -->
         <div data-own="special:Bubble">${layoutSizeRowHTML({ prefix: 'bubble', chain: { on: false, blocked: '말풍선 높이는 «최소» 높이라 비율을 묶을 수 없어요' },
@@ -298,7 +263,7 @@ export function buildTextPanelSpec(state) {
             <line x1="1" y1="3" x2="11" y2="3"/><line x1="1" y1="6" x2="11" y2="6"/><line x1="1" y1="9" x2="7" y2="9"/>
           </svg>`,
       name: tb.dataset.layerName,
-      defaultName: (isOverlayTb ? 'Overlay Text' : 'Text Block'),
+      defaultName: (isOverlayTb ? 'Overlay Text' : isIconText ? 'Icon Text' : isSpeechBubble ? 'Bubble' : isLiner ? 'Liner' : 'Text Block'),   // rpqa g1 #14 — 레이어 패널 낱말(layer-panel-items labels)
       crumb: window.getBlockBreadcrumb(tb),
       id: tb.id,
     }),
@@ -327,28 +292,14 @@ export function buildTextPanelSpec(state) {
       </div>`, { id: 'type-section' }),
       sec('content', _bulletSec + _loremSec, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
       /* ★2026-09-16g(T-001) — Ignore Auto Layout 토글은 Position «절 머리» 오른쪽 끝(Figma). id·배선 그대로 — 자리 = headTools. */
-      sec('position', `${isOverlayBlock ? floatAlignRowHTML() : flowAlignDisabledHTML()}${/* ★현빈 261123 S1-4② — 떠 있는 글자도 같은 6칸(같은 부품 · 시안 8910 floatalign) · 배선 = prop-text-wireup-position.js → overlay-float wireFloatAlign */ ''}
-      <div class="prop-lhls-row">
-        <div class="prop-lhls-col">
-          <div class="prop-icon-input">
-            <span class="prop-xy-label">X</span>
-            <input type="number" id="txt-x-number" value="${isOverlayBlock ? currentX : ''}" aria-label="X position"${isOverlayBlock ? '' : ` disabled aria-disabled="true" title="${POS_FLOW_WHY}"`}>
-          </div>
-        </div>
-        <div class="prop-lhls-col">
-          <div class="prop-icon-input">
-            <span class="prop-xy-label">Y</span>
-            <input type="number" id="txt-y-number" value="${isOverlayBlock ? currentY : ''}" aria-label="Y position"${isOverlayBlock ? '' : ` disabled aria-disabled="true" title="${POS_FLOW_WHY}"`}>
-          </div>
-        </div>
-      </div>${/* Q17 · Q20(시안 v10) — 각도 칸 + 90° · 좌우 · 상하 반전 한 줄(반전 키 = 회전 host dataset.flipH/V) · 표준 Position = 부품 rot(+ 슬라이드 모드 슬라이더) · 정렬·X/Y 는 위 옛 줄 그대로(텍스트는 currentX 를 넘겨받아 posEl 이 없다) */
-      positionSectionHTML({ prefix: 'txt', posEl: null, xy: false, rot: { p: 'txt', numberId: 'txt-rot-number', value: currentRotation, flipH: _rotHost?.dataset?.flipH === '1', flipV: _rotHost?.dataset?.flipV === '1' } })}`, { headTools: isOverlayTb ? positionHeadToolsHTML({ prefix: 'txt', rotCan: false }) : positionHeadToolsHTML({ prefix: 'txt', ialId: 'txt-overlay-toggle', ialOn: isOverlayBlock }) }),   // overlay-tb = IAL·회전 배선 없음(옛 그대로) → 슬라이드 disabled
+      sec('position', `${/* 0.9.14 B11 — 정렬 6·X/Y = 부품 몸(overlay-float floatPositionRowHTML · 떠 있음/흐름 disabled 같은 길) · posEl 자리에 값만 넘김(currentX/Y = style.left 우선 · 옛 칸 값 그대로) · 배선 = prop-text-wireup-position.js 그대로 */ ''}
+      ${positionSectionHTML({ prefix: 'txt', posEl: { dataset: { overlayBlock: isOverlayBlock ? 'true' : '', offsetX: currentX, offsetY: currentY } }, rot: { p: 'txt', numberId: 'txt-rot-number', value: currentRotation, flipH: _rotHost?.dataset?.flipH === '1', flipV: _rotHost?.dataset?.flipV === '1' } })}`, { headTools: isOverlayTb ? positionHeadToolsHTML({ prefix: 'txt', rotCan: false }) : positionHeadToolsHTML({ prefix: 'txt', ialId: 'txt-overlay-toggle', ialOn: isOverlayBlock }) }),   // overlay-tb = IAL·회전 배선 없음(옛 그대로) → 슬라이드 disabled
       sec('size', _sizeHtml),
       sec('layout', _alignBtns + _itbLayout),
       sec('padding', _paddingHtml),
-      sec('appearance', appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 } }) + _tagRadius, _tagRadius ? { headTools: appearanceHeadToolsHTML({ prefix: 'label' }) } : {}),   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
-      sec('typography', _typo + _tagShape),
-      sec('fill', _fill + (_tagBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="tag-bg">${_tagBg}</div>`)),   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
+      sec('appearance', appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 } }) + _tagRadius + _tagShape, { headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
+      sec('typography', _typo),
+      sec('fill', _fill + (_tagBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="tag-bg">${_tagBg}</div>`) + (_bubbleBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="bubble-bg">${_bubbleBg}</div>`)),   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
       /* ★1012t1E1/E1 — Stroke(글자 윤곽선 — §8 「Stroke 절 안 행」) · Effects. 대상 밖 = 말풍선·태그·아이콘텍스트(+liner 는 Stroke 만). */
       (!stroke || isSpeechBubble || isLabel || isIconText || isLiner) ? sec('stroke', '') : strokeSection({ p: 'txt', stroke, colorHtml: strokeColorHtml }),
       _effects,

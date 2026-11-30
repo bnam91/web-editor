@@ -80,7 +80,8 @@ for (const shape of ['round', 'v']) {
 test('Q1 QA 안내 문장(<p>) 걷음 — hint 걷기 규칙 · 까닭(캔버스에서 입력 · 내보내기 제외)은 title 툴팁 · Template 절 그대로(탑 판정 의도 유지)', async ({ page }) => {
   const errs = await blockScene(page, 'window.addQABlock()', 'qa-block', 'showQAProperties');
   const r = await page.evaluate(() => {
-    const t = document.querySelector('#panel-right .prop-section[data-sec="template"]');
+    /* ★기대 바뀜(night-int B16 fa7b20637 · 탑 261129): 티켓·제목·판정 = special «Ticket» 절(template 키 오용 걷음 · Templates = 표준 블록 템플릿 절) — 걷은 <p> 0 · 까닭 title 은 그 절에서 잰다(값·단언 그대로 · u5-variants-combo V-Q 와 같은 까닭) */
+    const t = document.querySelector('#panel-right .prop-section[data-sec-state="special:Ticket"]');
     return { tmpl: !!t, p: t ? [...t.querySelectorAll('p')].map((e) => e.textContent.trim()).filter((x) => /캔버스에서 직접|내보내기/.test(x)) : null,
       tip: t ? [...t.querySelectorAll('[title]')].map((e) => e.getAttribute('title')).some((x) => /캔버스에서/.test(x) && /내보내기/.test(x)) : false };
   });

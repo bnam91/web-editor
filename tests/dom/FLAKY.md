@@ -486,6 +486,9 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 - `s3v-icon-text.dom.spec.js:122` ⒤⒦ — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3.
 - `ft-restore-remeasures-at-other-width.dom.spec.js:112` X0 — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3(앞 2026-11-21 dev16 줄과 같은 칸).
 
+## 2026-11-24 · ds/0914-table-unify S2 이웃 묶음(srv workers 1 · 3파일씩) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `asset-imgedit-copy-scratch-1116.dom.spec.js:88` S3 — srv 묶음 1/1 빨강(재시도 초록) · srv workers 1 단독 ×3 0/3.
+
 ## 2026-11-24 · train/0913-d 표적 438(e301ce57f) — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `text-dot-anchor-clip.dom.spec.js:118` S2 — srv 표적 1 워커 flaky 1/1 · 머리 ×6 0/6 · dev bb85e952f 제품 판 ×6 0/6 빨강.
 
@@ -499,3 +502,9 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 ## 2026-11-24 · tp/0913-ifg-edit 표적 — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `itb-photo-upload-door.dom.spec.js:165` U2 — 파일 통째 srv workers 1 ×5: tp/front(f27025897 파일) 2/5 흔들림 · 가지(c033b6ba1) 3/5 흔들림 · U2 단독 ×5 둘 다 0/5.
 - `itb-photo-upload-door.dom.spec.js:146` U3 — 표적(가지 a~g 고침 · 파일 통째 · srv workers 1) 1/1 빨강 · 같은 판 ×3 0/3. 같은 파일 `:121` U1 — 922cd91ae ×3 1/3.
+
+## 2026-11-28 · 아이맥 전수 t0913k24(train 48ed1c272) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `ft-restore-remeasures-at-other-width.dom.spec.js:112` X0 — 아이맥 전수 1/1 빨강(«폭이 같다 169 vs 169») · 앞 전수 t0913k22(4689b2140) 초록 · 인텔 workers 1 ×3 = 4689b2140 0/3 · 48ed1c272 0/3 · c30194832 0/3(앞 2026-11-21 dev16 · 2026-11-24 train/0913-c 줄과 같은 칸 · 세 번째).
+
+## 2026-11-28 · 유닛 tests/unit/minify-dist.test.mjs M6(ty/bgremove-free 판 · 인텔 esbuild) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `minify-dist.test.mjs` M6 «asar 검증 — 스테이징 asar 통과…» — 인텔 유닛 전수(판 dd593a376 + 29행 패치) 1/1 빨강(«스테이징 사본과 다름: js/io/c.js · main.js · 고지 사라짐 main.js») · 같은 패치 앞 전수 0/1 · 그 파일 단독 ×5 0/5 · 다시 전수 0/1. ★DOM 이 아니라 유닛 칸 — 이 명부(DOM)에 «유닛 흔들림»도 같이 적음(유닛 명부 없음).

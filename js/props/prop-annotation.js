@@ -6,7 +6,7 @@ import { renderPanel, sec } from './_panel-frame.js';
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = 표준(std128 W8b R1)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML, fillKindOfCss, setFillKindName } from './_fill-section.js';
+import { fillSectionHTML, wireFillSection, fillKindOfCss, setFillKindName } from './_fill-section.js';
 const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
 const FILL_EYE_LATER = '칠 숨김은 다음 판';   // 지디 판정 220 — 주석은 숨김 키가 새 저장 키(닫힌 명부 ANNOT_DATA_KEYS)라 눈 = 보류 표식(0.9.14 FILL-EYE-HIDDEN-KEY-4BLOCKS · 채팅·그래프와 같은 꼴)
 
@@ -14,6 +14,10 @@ import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLE
 /* ★1017t1h3 — 「고른 글자만」 한 벌. ⛔선택을 여기서 따로 저장하지 않는다(_text-selection.js 머리말 ⛔). */
 import { getSavedTextSelection, withTextSelection, applyStyleToRange } from './_text-selection.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, appearanceSlotNumberHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3 · annotation)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { layoutPadSlotHTML, layoutSizeRowHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout 패딩 슬롯(C3)
 
 // ── 프리셋 ───────────────────────────────────────────────────────────────
@@ -442,7 +446,7 @@ export function showAnnotationProperties(block) {
       sec('padding', layoutPadSlotHTML({ allId: 'annot-label-pad-num', all: st.labelPad ?? 8, max: 24 })),
       // 모서리(radius)는 어디서나 Appearance(§8 Q2) — 라벨 이미지 라운드 · 치수선 라벨 모서리
       /* ★표준 Appearance A3(지디 261124 (가)) — 표준 R = 치수선 라벨 모서리(부품 · 치수선만) · 라벨 그림 라운드 = 아래 슬롯 «숫자 + 라벨 끌기» 한 줄(부위 R · 끝 단추 없음) · 옛 슬라이더 둘 걷음 · id·키·0~50 무변 */
-      sec('appearance', `${appearanceSectionHTML({ prefix: 'annot-label', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: st.annotKind === 'dim' ? { numberId: 'annot-label-radius-num', value: st.labelRadius ?? 4, max: 50 } : null })}${st.labelMode === 'text' ? '' : appearanceSlotNumberHTML({ id: 'annot-img-radius-num', label: '그림 라운드', value: st.labelImageRadius, max: 50, kind: 'image-radius' })}`, { headTools: appearanceHeadToolsHTML({ prefix: 'annot' }) }),
+      sec('appearance', `${appearanceSectionHTML({ prefix: 'annot-label', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: st.annotKind === 'dim' ? { numberId: 'annot-label-radius-num', value: st.labelRadius ?? 4, max: 50, corners: readCorners(block.dataset, 'labelRadius', st.labelRadius ?? 4) } : null })}${st.labelMode === 'text' ? '' : appearanceSlotNumberHTML({ id: 'annot-img-radius-num', label: '그림 라운드', value: st.labelImageRadius, max: 50, kind: 'image-radius' })}`, { headTools: appearanceHeadToolsHTML({ prefix: 'annot' }) }),
       sec('typography', st.labelMode === 'text' ? buildTypographySectionHtml({
         p: 'annot-typo', bare: true, size: st.labelFontSize, sizeMin: 8, sizeMax: 48,
         showFont: false, showWeight: false, showStyleGroup: false,
@@ -450,7 +454,7 @@ export function showAnnotationProperties(block) {
         omitHidden: true,   // 배선은 크기칸(#annot-typo-size-number) 하나만 찾는다 · 옛 슬라이더 annot-font-size 걷음 · 저장 키 labelFontSize 그대로
       }) : ''),
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'annot-fill', hiddenWhy: FILL_EYE_LATER, kind: fillKindOfCss(_gradOf(st.labelBg)), removeWhy: '라벨 배경은 투명도 0 으로 없애요', colorHtml: colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _gradOf(st.labelBg) ? '#ffffff' : _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음', gradientCss: _gradOf(st.labelBg) }),
+      ${fillSectionHTML({ prefix: 'annot-fill', hiddenWhy: FILL_EYE_LATER, kind: fillKindOfCss(_gradOf(st.labelBg)), colorHtml: colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _gradOf(st.labelBg) ? '#ffffff' : _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음', gradientCss: _gradOf(st.labelBg) }),
         slotsBelow: st.labelMode === 'text' ? `
       <div class="prop-color-row">
         <span class="prop-label">글자색</span>
@@ -709,6 +713,8 @@ export function showAnnotationProperties(block) {
   const borderSwatch = propPanel.querySelector('#annot-label-border-color')?.closest('.prop-color-swatch');
   borderSwatch?.classList.toggle('swatch-none', labelBorderAlpha === 0);
 
+  /* 미카사 19판 C 220 — − = 칠 지우기: labelBg 'transparent'(옛 «투명도 0» 값 · 키를 안 지움 = 닫힌 명부 ANNOT_DATA_KEYS 순서 지킴) · 이력 한 칸 · 눈 = 보류 */
+  wireFillSection({ prefix: 'annot-fill', adapter: { none: () => { _writeProps(block, { labelBg: 'transparent' }); showAnnotationProperties(block); }, commit: () => window.pushHistory?.('라벨 배경') } });
   wireColorField('annot-label-bg', {
     initialAlpha: labelBgAlpha,
     gradientValue: _gradOf(st.labelBg),   // grad — 재오픈 = 그라데이션 탭(그리기는 이미 background:)
@@ -745,7 +751,8 @@ export function showAnnotationProperties(block) {
   });
   // ★택일5 — 모서리(치수선만 · 칸이 없으면 무동작). 건드려야만 CSS 기본(4px)을 이긴다 — 여백(labelPad)과 같은 꼴.
   wireAppearanceSection({ op: { numberId: 'annot-label-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 Opacity(블럭)
-  wireAppearanceSection({ radius: { numberId: 'annot-label-radius-num', max: 50, apply: (v) => _writeProps(block, { labelRadius: v }), commit: () => window.pushHistory?.('라벨 모서리') } });   // 표준 R(치수선만 · 칸 없으면 무동작) · 범위 = ANNOT_LIMITS.labelRadius 0~50 과 같음
+  wireAppearanceSection({ radius: { numberId: 'annot-label-radius-num', max: 50, apply: (v) => _writeProps(block, { labelRadius: v }), commit: () => window.pushHistory?.('라벨 모서리'),
+    corners: { read: () => readCorners(block.dataset, 'labelRadius', block.dataset.labelRadius ?? 4), apply: (a) => { const w = readCorners(block.dataset, 'labelRadius'); writeCorners(block.dataset, 'labelRadius', a); if (cornersRedraw(w, a)) _writeProps(block, {}); } } } });   // 모서리 따로(7-3) — 치수선만(칸 없으면 무동작)   // 표준 R(치수선만 · 칸 없으면 무동작) · 범위 = ANNOT_LIMITS.labelRadius 0~50 과 같음
 
   // ★1013t1A3 라벨 위치 — 쓰고 → 다시 그리고(패널 포함) → 찍는다(push-after · tests/unit/prop-push-after)
   const dxIn = propPanel.querySelector('#annot-label-dx');

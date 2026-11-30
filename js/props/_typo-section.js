@@ -201,7 +201,7 @@ export function buildTypographySectionHtml({
       </div>`)}
 
       <div class="prop-row">
-        ${O(showWeight, `<select class="prop-select" id="${p}-font-weight" style="flex:1${showWeight ? '' : ';display:none'}">
+        ${O(showWeight, `<select class="prop-select" id="${p}-font-weight" style="flex:2 1 0;min-width:0${showWeight ? '' : ';display:none'}">
           ${_weightMixed ? '<option value="" selected disabled>Mix</option>' : ''}
           <option value="100" ${!_weightMixed && weight==='100'?'selected':''}>Thin 100</option>
           <option value="200" ${!_weightMixed && weight==='200'?'selected':''}>ExtraLight 200</option>
@@ -213,7 +213,7 @@ export function buildTypographySectionHtml({
           <option value="800" ${!_weightMixed && weight==='800'?'selected':''}>ExtraBold 800</option>
           <option value="900" ${!_weightMixed && weight==='900'?'selected':''}>Black 900</option>
         </select>`)}
-        <input type="number" class="prop-number prop-number-select" id="${p}-size-number" min="${sizeMin}" max="${sizeMax}" value="${_sizeVal}" placeholder="${_sizePh}"${_sizeEmptyAttr} style="flex:1;min-width:0;display:${showSize?'block':'none'}">
+        <input type="number" class="prop-number prop-number-select" id="${p}-size-number" min="${sizeMin}" max="${sizeMax}" value="${_sizeVal}" placeholder="${_sizePh}"${_sizeEmptyAttr} style="flex:1 1 0;min-width:0;display:${showSize?'block':'none'}">
       </div>
 ${O(showStyleGroup, `
       <div class="prop-style-group" id="${p}-style-group" style="margin-top:6px;display:${showStyleGroup?'flex':'none'}">

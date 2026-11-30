@@ -47,7 +47,7 @@ const SITES = [
   ['icb-clip-toggle',        'icb',    '#icb-clip-toggle',        clickCheck('icb-clip-toggle')],
   ['bn2-fullbleed-toggle',   'bn2',    '#bn2-fullbleed-toggle',   clickCheck('bn2-fullbleed-toggle')],
   ['bubble-show-sender',     'bubble', '#bubble-show-sender',     clickCheck('bubble-show-sender')],
-  ['txt-shadow-on',          'bubble', '#txt-shadow-on',          clickCheck('txt-shadow-on')],
+  /* ★기대 바뀜(rpqa 0914 공용 S12): 말풍선 #txt-shadow-on(Effects 머리 체크 ＋) 걷음 — 그림자는 글과 같은 fx 카드(txt-fx-shadow-t401 몫) */
   ['ss-fullbleed-toggle',    'frame',  '#ss-fullbleed-toggle',    clickCheck('ss-fullbleed-toggle')],
   ['zm-shape-group',         'zoom',   '#zm-shape-group',         clickOther('#zm-shape-group')],
   ['zm-drop-group',          'zoom',   '#zm-drop-group',          clickOther('#zm-drop-group')],

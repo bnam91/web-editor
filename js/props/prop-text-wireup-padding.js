@@ -19,7 +19,8 @@ export function wirePaddingSection({ tb, phLinked: phLinkedArg }) {
   const phNumber = document.getElementById('txt-ph-number');
   /* 잠금 = «좌우패딩» 한 줄만 · 풂 = 그 줄의 슬라이더 자리는 비우고(사슬 자리 그대로) 좌측·우측 줄 */
   const showLinked = () => {
-    for (const el of [phNumber]) if (el) el.style.visibility = phLinked ? '' : 'hidden';
+    const phCell = phNumber?.closest('.ui-s2-cell') || phNumber;   // 공용 S15 — 표준 슬롯 칸째(라벨·끌기 손잡이 같이) · 자리는 남김
+    if (phCell) phCell.style.visibility = phLinked ? '' : 'hidden';
     for (const id of ['txt-pl-row', 'txt-pr-row']) { const r = document.getElementById(id); if (r) r.hidden = phLinked; }
     chainBtn?.setAttribute('aria-pressed', String(phLinked));
   };

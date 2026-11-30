@@ -61,9 +61,11 @@ function _cardHtml(el, P) {
   const eye = (window.EYE_ICONS || {})[fx.state === 'off' ? 'hidden' : 'shown'] || '';
   const max = fx.hide ? REDACT_MAX_PX : DECOR_BLUR_MAX;
   /* ★(라)+ⓒ 현빈 261127: 체크 0 — 옛 가림(data-redact) 문서만 한 줄 + 단추. 누를 때만 흐림으로 옮긴다(열기·자동 저장은 손 0)
+     ★0.9.14 REDACT-STRENGTH-01: 옛 세기를 있는 그대로 보인다 — 바꾸기는 화면 값을 옮겨 겉을 지키고 세기 숫자는 사라지므로(FigCraft «보이는 대로 = 칸 값»)
      ★지디 리뷰 ①: 눈 끔 = data-redact-off — 덮개 선택자(REDACT_HOST_SEL) 밖이라 원본이 나간다 ⇒ 글은 켬일 때만 «원본 빠짐» */
   const legacy = fx.hide
-    ? `<div class="prop-row"><span class="prop-hint" id="${P}-fxlb-legacy" style="flex:1;min-width:0;">${fx.state === 'on' ? '옛 가림 — 내보낼 때 원본 빠짐' : '꺼짐 — 내보낼 때 원본 나감'}</span><button class="prop-btn-sm" id="${P}-fxlb-to-decor" title="원본 + 흐림으로(Figma Layer blur 꼴) · 내보낼 때 원본이 실린다">흐림으로 바꾸기</button></div>`
+    ? `<div class="prop-row"><span class="prop-hint" id="${P}-fxlb-legacy" style="flex:1;min-width:0;">${fx.state === 'on' ? '옛 가림 — 내보낼 때 원본 빠짐' : '꺼짐 — 내보낼 때 원본 나감'}</span><button class="prop-btn-sm" id="${P}-fxlb-to-decor" title="원본 + 흐림으로(Figma Layer blur 꼴) · 내보낼 때 원본이 실린다">흐림으로 바꾸기</button></div>
+       <div class="prop-row"><span class="prop-hint" id="${P}-fxlb-legacy-v">옛 가림 세기 ${fxBlurOf(el).v} · 화면 흐림 ${fx.px}</span></div>`
     : '';
   return `
       <div class="prop-cell-card${open ? ' expanded' : ''}" id="${P}-fxlb-card" data-fx-type="layerblur">

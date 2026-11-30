@@ -619,7 +619,8 @@ async function insertTemplate(tpl, opts = {}) {
       ss.style.backgroundSize = 'cover';
       ss.style.backgroundPosition = ss.dataset.bgPos || 'center';
     }
-    if (ss.dataset.radius) ss.style.borderRadius = ss.dataset.radius + 'px';
+    { const _c4 = window.cornerRadii?.readCorners(ss.dataset, 'radius', ss.dataset.radius);   // 모서리 따로(7-3 · 리뷰 ❶) — 켰으면 네 값 · 아니면 옛 한 값
+      if (_c4) ss.style.borderRadius = window.cornerRadii.cornersCss(_c4); else if (ss.dataset.radius) ss.style.borderRadius = ss.dataset.radius + 'px'; }
     const bw = parseInt(ss.dataset.borderWidth) || 0;
     if (bw > 0) ss.style.border = `${bw}px ${ss.dataset.borderStyle || 'solid'} ${ss.dataset.borderColor || '#888'}`;
     { const _sw = bw > 0 ? window.__strokeSideWidthsCss?.(ss.dataset, bw) : ''; if (_sw) ss.style.borderWidth = _sw; }   // 표준 Stroke 4-2 면별 굵기(키 있을 때만 · 없으면 옛 바이트)

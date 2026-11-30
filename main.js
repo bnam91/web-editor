@@ -2962,6 +2962,9 @@ function _outsideRefusal(project) {
       /* 프로젝트로 안 읽히는 밖의 판(깨짐·다른 꼴·쓰는 중 잘림) — 사용자가 «내 것»을 골랐다: 그 바이트를 프로젝트 폴더 옆에 먼저 둔다 · 못 두거나 못 읽으면 안 덮는다(적대 리뷰 1-4 · 2-1·2·10) */
       if (!asideRaw()) return { ok: false, reason: 'changed_outside', kept: false, theirsNotKept: true };
     }
+    /* ★FILE-OUTSIDE-KEEPMINE-NAME-01(지디 261130 11505 기준 ⓐ) — «내 것으로 저장» = 내 판을 통째로 지킴 → 이름도 화면(내) 이름. 밖의 이름은 위 핀(outside-theirs)에 남았다.
+       표식 = 340 A 의 그 Symbol(이 저장 물건에만 · IPC·파일에 안 감) — 밖에서 안 바뀐 «내 것» 저장(위 return null)은 표식 없음 = 340 A 그대로. */
+    project[Symbol.for('goditor.renameIntent')] = true;
     _projStamps.set(p, { ino: st0.ino, mtimeMs: st0.mtimeMs, size: st0.size, sha: _projSha(raw) });   // 바탕 = 방금 남긴 그 바이트(다시 읽지 않는다 — 그사이 든 밖의 쓰기를 바탕으로 잡으면 핀 없이 덮는다 · 적대 리뷰 3-2 · 지우면 감지가 꺼진다 1-6)
     return null;
   }

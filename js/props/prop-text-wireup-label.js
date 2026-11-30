@@ -10,6 +10,9 @@ import { markLabelAutoColor, forgetLabelAutoColor } from './label-auto-color.js'
 import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';
 import { labelShapeFromRendered } from './_panel-rendered.js';
 import { wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readStyleCorners = (...a) => globalThis.cornerRadii?.readStyleCorners(...a) ?? null;
+const writeStyleCorners = (...a) => globalThis.cornerRadii?.writeStyleCorners(...a);
 
 export function wireLabelSection({ ctx }) {
   /* 태그 배경색 */
@@ -79,7 +82,8 @@ export function wireLabelSection({ ctx }) {
     });
   }
   /* 태그 모서리 */
-  wireAppearanceSection({ radius: { numberId: 'label-radius-number', max: 40, apply: (v) => { ctx.contentEl.style.borderRadius = v + 'px'; }, commit: () => window.pushHistory?.() } });   // 표준 Appearance A3(슬라이더 걷음 · 칸 없으면 무동작)
+  wireAppearanceSection({ radius: { numberId: 'label-radius-number', max: 40, apply: (v) => { ctx.contentEl.style.borderRadius = v + 'px'; }, commit: () => window.pushHistory?.(),
+    corners: { read: () => readStyleCorners(ctx.contentEl), apply: (a) => writeStyleCorners(ctx.contentEl, a, parseInt(ctx.contentEl.style.borderRadius) || 0) } } });   // 모서리 따로(7-3) — 인라인 style 네 값   // 표준 Appearance A3(슬라이더 걷음 · 칸 없으면 무동작)
 
   /* 태그 pill 높이 (상하 패딩으로 조절) — label-style-section 의 label-pill-height-slider (Tag Style 안) «한 곳».
    * ★U22(2026-10-05 · 지디 ①): Padding 절에 같은 값을 쥔 「박스 높이」(txt-label-h-*)가 하나 더 있었고

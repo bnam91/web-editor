@@ -1,0 +1,44 @@
+/* rpqa-shared-s8.dom.spec.js — 0.9.14 우측패널 검수 공용 S8(탑 asks.md · 공용 갈래)
+ *   S8 Fill 부품 «칠 없음» 문장 — 같은 절에 부위 색 칸(칸 채움·가운데·라벨 색…)이 살아 있으면 «배경 칠 없음» · 부위 색 없는 절(도형)은 «칠 없음» 그대로 · g4#28 radial
+ * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-shared-s8.dom.spec.js */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+async function insert(page, entry, arg) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async ({ entry, arg }) => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection();
+    const sec = c.querySelector('.section-block'); window.deselectAll?.(); window.selectSection(sec);
+    await (arg === undefined ? window[entry]() : window[entry](arg));
+  }, { entry, arg });
+  await page.waitForFunction(() => !!document.querySelector('#panel-right .prop-block-name'), null, { timeout: 5000 });
+  return errs;
+}
+
+const noneText = (page) => page.evaluate(() => {
+  const s = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
+  return { none: s?.querySelector('.ui-fill-none')?.textContent.trim() || '', colors: s ? s.querySelectorAll('.prop-color-field').length : -1 };
+});
+
+test('S8 radial 칠 없음 = «배경 칠 없음»(부위 색 줄 있음)', async ({ page }) => {
+  const errs = await insert(page, 'addRadialBlock');
+  if (await page.$('#rdl-fill-remove')) await page.click('#rdl-fill-remove');   // 새 radial = bg '' = 이미 칠 없음(radial-block.js:57)
+  await page.waitForSelector('#panel-right .ui-fill-none');
+  const r = await noneText(page);
+  console.log('S8 radial', JSON.stringify(r));
+  expect(r.colors, '[전제] 부위 색 칸 살아 있음').toBeGreaterThan(0);
+  expect(r.none).toMatch(/^배경 칠 없음/);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+test('S8 [지킴] 도형 칠 없음 = «칠 없음» 그대로', async ({ page }) => {
+  const errs = await insert(page, 'addShapeBlock', 'rect');
+  await page.click('#shape-fill-remove');
+  await page.waitForSelector('#panel-right .ui-fill-none');
+  const r = await noneText(page);
+  console.log('S8 shape', JSON.stringify(r));
+  expect(r.colors).toBe(0);
+  expect(r.none).toMatch(/^칠 없음/);
+  expect(errs, errs.join('\n')).toEqual([]);
+});

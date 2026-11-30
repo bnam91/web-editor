@@ -125,7 +125,8 @@ test('P3 ★메시지가 둘 이상이면 기본 주소를 «안 준다» — �
   await page.evaluate(() => window.deselectAll?.());
   await clickOnce(page, `#${ch} .chb-btext[data-msg-idx="1"]`);
   const shown = await addSelVisible(page);
-  const hint = await page.locator('#ln-line-panel .prop-hint').first().textContent().catch(() => null);
+  /* ★기대 바뀜(rpqa 0914 공용 S7 · 탑 판정): t2-05 꼴 — 줄 안 고른 상태엔 줄바 절(힌트 줄)을 안 그리고 같은 문장을 블럭 이름줄 title 로 · 문장 무변 */
+  const hint = await page.locator('#panel-right .prop-block-label').first().getAttribute('title').catch(() => null);
   expect(`손잡이=${shown} · 안내=${(hint || '').includes('메시지를 한 번 더 누르면')}`)
     .toBe('손잡이=false · 안내=true');
   /* ★그리고 «한 번 더» 누르면 그 메시지가 선다 — 길이 막힌 게 아니라 «고르게» 한 것이다. */

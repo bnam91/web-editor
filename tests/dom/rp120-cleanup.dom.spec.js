@@ -42,9 +42,10 @@ test('C3 도형 가림막 모자이크 힌트 — 개발 말(mouseup) 없음', a
     const b = window.addShapeBlock('rectangle'); const el = (b && b.id && document.getElementById(b.id)) || [...document.querySelectorAll('#canvas .shape-block')].pop();
     el.dataset.shapeRedact = 'true'; el.dataset.shapeRedactMode = 'mosaic'; window.showShapeProperties(el); });
   await page.waitForSelector('#shape-redact-mosaic-refresh', { state: 'attached' });
-  const h = await hints(page);
+  /* ★기대 바뀜(night-int std2-hint B10 cc57eb0fe · 탑 261129): 늘 보이는 prop-hint 안내 → 그 칸 title(문자열 같음) — 모자이크 설명 = 새로고침 단추 title 에서 잰다(개발 말 단언 그대로) */
+  const h = await page.evaluate(() => [document.getElementById('shape-redact-mosaic-refresh')?.title || '']);
   const m = h.find((x) => /모자이크/.test(x));
-  expect(m, `[전제] 모자이크 힌트 ${JSON.stringify(h)}`).toBeTruthy();
+  expect(m, `[전제] 모자이크 설명(단추 title) ${JSON.stringify(h)}`).toBeTruthy();
   expect(m, '★C3 개발 말').not.toMatch(/mouseup|실시간 추적이 아니라/);
   await page.evaluate(() => { window.REDACT_MOSAIC_ENABLED = false; });
   expect(errs.filter((e) => !/mosaic|h2c|html2canvas/i.test(e)), errs.join(' | ')).toEqual([]);

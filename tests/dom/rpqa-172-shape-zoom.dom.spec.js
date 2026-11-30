@@ -1,0 +1,106 @@
+/* rpqa-172-shape-zoom.dom.spec.js — 0.9.14 우측패널 검수 g2 «0.9.13 감» 줄 · 도형·줌(탑 out-g2.md · 갈래 172)
+ *   A20 g2#20 별 «꼭짓점 둥글기 %» 라벨 잘림 0 · 긴 이름 = 라벨 title · aria-label 온 낱말
+ *   A21 g2#21 별점 숫자 칸 막힘(별점 꺼짐) → 까닭 title
+ *   A22 g2#22 별·원 «갯수» → «개수»(표준어 · 버즈와 같은 낱말)
+ *   A24 g2#24 별·다각형·선·화살표 Effects — «블러로 가리기» 없는 까닭이 «효과 추가» 머리 title 에
+ *   A26 g2#26 줌 글자·테두리·줌 이펙트 꺼짐 → 흐린 칸에 손을 대면 까닭 title(손이 닿는 첫 조상 = title)
+ *   A28 g2#28 줌 «최대 농도%» → 라벨 «최대 농도» + 단위 칸(%) · 벌림 px · 농도 곡선 %
+ *   A29 g2#29 줌 Handles 늘 보이는 설명 문장 0(되돌리기 단추 title 로) · 막힌 되돌리기 = 까닭 title · 손 닿음
+ * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-172-shape-zoom.dom.spec.js */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+async function open(page, add, cls, openFn, prep = '') {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async ({ add, cls, openFn, prep }) => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); window.deselectAll?.(); const sec = c.querySelector('.section-block'); window.selectSection(sec);
+    const before = new Set(sec.querySelectorAll('.' + cls)); (0, eval)(add);
+    const b = [...sec.querySelectorAll('.' + cls)].find((x) => !before.has(x)); if (!b) throw new Error('새 ' + cls + ' 없음');
+    window.__b = b; if (prep) (0, eval)(prep); window[openFn](b);
+  }, { add, cls, openFn, prep });
+  return errs;
+}
+const shape = (page, kind) => open(page, `window.addShapeBlock('${kind}')`, 'shape-block', 'showShapeProperties');
+const labels = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-label')].filter((l) => l.offsetParent).map((l) => l.textContent.trim()));
+
+test('A20 별 꼭짓점 둥글기 라벨 잘림 0 · title', async ({ page }) => {
+  const errs = await shape(page, 'star');
+  const r = await page.evaluate(() => { const n = document.getElementById('shape-star-round-num'); const l = n.closest('.prop-row').querySelector('.prop-label');
+    return { text: l.textContent.trim(), title: l.getAttribute('title') || '', sw: l.scrollWidth, cw: l.clientWidth, aria: n.getAttribute('aria-label') }; });
+  console.log('A20', JSON.stringify(r));
+  expect(r.sw, `라벨 잘림 ${r.sw}/${r.cw}`).toBeLessThanOrEqual(r.cw + 1);
+  expect(r.title).toContain('꼭짓점 둥글기');
+  expect(r.aria).toContain('꼭짓점 둥글기');
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+test('A21 별점 숫자 칸 막힘 까닭', async ({ page }) => {
+  const errs = await shape(page, 'star');
+  const r = await page.evaluate(() => { const n = document.getElementById('shape-star-rating-num'); return { dis: n.disabled, title: n.title }; });
+  console.log('A21', JSON.stringify(r));
+  expect(r.dis).toBe(true);
+  expect(r.title, '막힌 별점 칸 까닭').toMatch(/별점/);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+for (const kind of ['star', 'ellipse']) {
+  test(`A22 ${kind} 개수 낱말`, async ({ page }) => {
+    const errs = await shape(page, kind);
+    const l = await labels(page);
+    console.log('A22', kind, JSON.stringify(l));
+    expect(l).toContain('개수');
+    expect(l).not.toContain('갯수');
+    expect(errs, errs.join('\n')).toEqual([]);
+  });
+}
+
+for (const kind of ['star', 'polygon', 'line', 'arrow']) {
+  test(`A24 ${kind} Effects — 블러로 가리기 없는 까닭`, async ({ page }) => {
+    const errs = await shape(page, kind);
+    const r = await page.evaluate(() => { const s = document.querySelector('.prop-section[data-sec="effects"]'); return { redact: !!document.getElementById('shape-redact-toggle'), head: s?.querySelector('.prop-sec-head select, .prop-sec-head button')?.title || '' }; });
+    console.log('A24', kind, JSON.stringify(r));
+    expect(r.redact).toBe(false);
+    expect(r.head, '머리 title 에 까닭').toMatch(/블러로 가리기/);
+    expect(errs, errs.join('\n')).toEqual([]);
+  });
+}
+
+const zoomOff = (page) => open(page, 'window.addZoomBlock()', 'zoom-block', 'showZoomProperties',
+  "Object.assign(window.__b.dataset, { tx: 'off', bd: 'off', shadow: 'off' }); window.renderZoomBlock?.(window.__b);");
+
+test('A26 줌 꺼진 칸 — 손 닿는 첫 조상에 까닭 title', async ({ page }) => {
+  const errs = await zoomOff(page);
+  const r = await page.evaluate(() => {
+    const sels = ['#zm-typo-size-number', '[id^="zm-txc"]', '#zm-bdw-num', '[id^="zm-bdc"]', '#zm-spread-num', '[id^="zm-shc"]', '#zm-maxop-num', '#zm-curve-num'];
+    return sels.map((s) => { const el = document.querySelector(s); if (!el) return [s, 'none']; let a = el; while (a && getComputedStyle(a).pointerEvents === 'none') a = a.parentElement;
+      return [s, (a === el ? '(손 닿음)' : a?.getAttribute('title')) || '']; });
+  });
+  console.log('A26', JSON.stringify(r));
+  for (const [s, t] of r) expect(t, `${s} 까닭`).not.toBe('');
+  for (const [s, t] of r) expect(t, `${s} 칸 자체가 손 닿으면 안 됨(꺼짐)`).not.toBe('(손 닿음)');
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+test('A28 줌 Effects 단위 칸', async ({ page }) => {
+  const errs = await open(page, 'window.addZoomBlock()', 'zoom-block', 'showZoomProperties');
+  const r = await page.evaluate(() => Object.fromEntries(['zm-spread-num', 'zm-maxop-num', 'zm-curve-num'].map((id) => { const n = document.getElementById(id);
+    return [id, [n.closest('.prop-row').querySelector('.prop-label').textContent.trim(), n.parentElement.querySelector('.prop-unit')?.textContent.trim() || '']]; })));
+  console.log('A28', JSON.stringify(r));
+  expect(r).toEqual({ 'zm-spread-num': ['벌림', 'px'], 'zm-maxop-num': ['최대 농도', '%'], 'zm-curve-num': ['농도 곡선', '%'] });
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+test('A29 줌 Handles 설명 문장 → title · 막힌 되돌리기 까닭', async ({ page }) => {
+  const errs = await open(page, 'window.addZoomBlock()', 'zoom-block', 'showZoomProperties');
+  const r = await page.evaluate(() => { const s = document.querySelector('.prop-section[data-sec="special"]'); const b = document.getElementById('zm-ab-reset');
+    return { text: s.innerText.includes('빨간 점'), dis: b.disabled, title: b.title, pe: getComputedStyle(b).pointerEvents }; });
+  console.log('A29', JSON.stringify(r));
+  expect(r.text, '늘 보이는 설명 문장').toBe(false);
+  expect(r.dis).toBe(true);
+  expect(r.title).toMatch(/빨간 점/);
+  expect(r.title).toMatch(/자동/);
+  expect(r.pe, '막힌 단추도 title 이 뜨게 손 닿음').not.toBe('none');
+  expect(errs, errs.join('\n')).toEqual([]);
+});

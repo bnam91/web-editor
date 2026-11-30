@@ -70,7 +70,7 @@ test('H1 배경 끔 → 0 · 켬 + 고르기 → 넷이 .grd-bg 모서리 안쪽
   await expect.poll(() => dots(page)).toEqual([]);
   await pick(page);
   await expect.poll(async () => (await dots(page)).length).toBe(4);
-  await page.locator('#grd-bbg-toggle').evaluate(e => e.click());   // 숨은 체크박스 — 패널 change 경로 그대로
+  await page.locator('#grd-bbg-fill-remove').evaluate(e => e.click());   // ★기대 바뀜(rpqa A5 · 지디 261128 g3#4 — 켬/끔 = Fill 머리 ＋/− · 옛 «켜기» 체크 걷음 · 키 blockBgOn 그대로)
   await expect.poll(() => page.evaluate(() => document.getElementById('rG').dataset.blockBgOn ?? null), { message: '[전제] 패널에서 꺼짐' }).not.toBe('1');
   await expect.poll(() => dots(page)).toEqual([]);
   expect(errs).toEqual([]);

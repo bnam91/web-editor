@@ -599,32 +599,39 @@ function enhanceLinerPropPanel(block) {
      라벨 = 짧은 낱말(56px 라벨 칸 · 글꼴 넓은 판에서도 안 잘림) · 긴 뜻 = 줄 title */
   const layoutSlotNumberHTML = _lnrStd.slot;
   const _curvOff = cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0);
+  /* A4(지디 261128 · g1#19) — 글자 크기·자간 = Typography 절(텍스트 Typography 는 라이너면 이 둘을 끈다 · showSize/showLetterSpacing) · 칸 id·배선·키 무변 — 그릇만 옮김 */
+  const typoHtml = `
+      <div id="lnr-typo-slots" data-own="typography">
+      <div title="글자크기">${layoutSlotNumberHTML({ id: 'lnr-fontsize', label: 'Size', value: curFont, min: LNR_FONT_MIN, max: LNR_FONT_MAX, unit: 'px' })}</div>
+      <div title="자간">${layoutSlotNumberHTML({ id: 'lnr-letterspacing', label: 'Spacing', value: cfg.letterSpacing, min: LINER_LS_MIN, max: LINER_LS_MAX, step: 0.5, unit: 'px' })}</div>
+      </div>`;
   const html = `
-      <div title="글자크기">${layoutSlotNumberHTML({ id: 'lnr-fontsize', label: '크기', value: curFont, min: LNR_FONT_MIN, max: LNR_FONT_MAX })}</div>
       <div class="prop-row">
-        <span class="prop-label">프리셋</span>
+        <span class="prop-label" title="프리셋">Preset</span>
         <select class="prop-select" id="lnr-preset">
           ${presetOpts}
         </select>
       </div>
-      <div${_curvOff ? ' title="반지름을 넣으면 곡률 대신 반지름이 휨을 정합니다"' : ''}>${layoutSlotNumberHTML({ id: 'lnr-curvature', label: cfg.preset === 'circle' ? '원 크기' : '곡률', value: cfg.curvature, min: 0, max: cfg.preset === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100 })}</div>
-      ${layoutSlotNumberHTML({ id: 'lnr-letterspacing', label: '자간', value: cfg.letterSpacing, min: LINER_LS_MIN, max: LINER_LS_MAX, step: 0.5 })}
-      <div title="시작 위치(°)">${layoutSlotNumberHTML({ id: 'lnr-startangle', label: '시작', value: cfg.startAngle, min: 0, max: 360 })}</div>
+      <div title="${cfg.preset === 'circle' ? '원 크기' : '곡률'}${_curvOff ? ' — 반지름을 넣으면 곡률 대신 반지름이 휨을 정합니다' : ''}">${layoutSlotNumberHTML({ id: 'lnr-curvature', label: cfg.preset === 'circle' ? 'Circle' : 'Bend', value: cfg.curvature, min: 0, max: cfg.preset === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100 })}</div>
+      <div title="시작 위치(°)">${layoutSlotNumberHTML({ id: 'lnr-startangle', label: 'Start', value: cfg.startAngle, min: 0, max: 360, unit: '°' })}</div>
       <div class="prop-row" data-own="special:Curve" id="lnr-radius-row"${cfg.preset === 'arc-up' || cfg.preset === 'arc-down' || cfg.preset === 'round' ? '' : ' hidden'}>
-        <span class="prop-label">반지름</span>
+        <span class="prop-label" title="반지름">Radius</span>
         <input type="number" class="prop-number" id="lnr-radius" min="0" max="${LINER_RADIUS_MAX}" step="1" value="${cfg.radius || ''}" placeholder="자동" data-empty="auto" title="px · 비우면 블럭 폭 기준 곡률 · 넣으면 그 반지름 원 위에 글 길이만큼(반원 넘게도)">
       </div>
       <div class="prop-hint" id="lnr-radius-hint"${cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}><span class="lnr-hint-nums">${linerRadiusHintNums(block)}</span><span class="lnr-hint-auto"${cfg.preset === 'round' ? '' : ' hidden'}> · 반지름을 비우면 글 길이 기준으로 자동(글을 고치면 따라감)</span></div>
       <div class="prop-row" id="lnr-flip-row" title="안쪽 뒤집기"${cfg.preset === 'circle' || cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}>
-        ${window.checkHTML({ id: 'lnr-flip', label: '뒤집기', checked: !!cfg.flip })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${window.checkHTML({ id: 'lnr-flip', label: 'Flip', checked: !!cfg.flip })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>
-      <div class="prop-row" data-own="special:Curve">   <!-- 절 정체 = special:<제목>(게이트 explicitOwnOf · prop-annotation 꼴) — 옛 «special» 은 없는 절이라 빨강(V6 · Electron 전수 261122) -->
-        <span class="prop-label">외곽선</span>
-        <input type="color" id="lnr-outline-color" value="${cfg.strokeColor || '#000000'}" aria-label="곡선 글자 외곽선 색">
+      <div class="prop-color-row" data-own="special:Curve" title="곡선 글자 외곽선 색">   <!-- 절 정체 = special:<제목>(게이트 explicitOwnOf · prop-annotation 꼴) — 옛 «special» 은 없는 절이라 빨강(V6 · Electron 전수 261122) -->
+        <span class="prop-label">Outline</span>${/* rpqa g1 #20 — 손짠 native color → 표준 색 칸(스와치 + HEX · id lnr-outline-color 그대로) · 투명도 칸 없음 = 키 strokeColor 가 hex 하나라(새 키 0) */ ''}
+        ${window.colorFieldHTML({ idPrefix: 'lnr-outline', hex: cfg.strokeColor || '#000000', alpha: false, label: 'Outline color' })}
       </div>
-      <div data-own="special:Curve" title="곡선 글자 외곽선 두께">${layoutSlotNumberHTML({ id: 'lnr-outline-width', label: '두께', value: cfg.strokeWidth || 0, min: 0, max: LINER_STROKE_MAX, step: 0.5 })}</div>`;
+      <div data-own="special:Curve" title="곡선 글자 외곽선 두께">${layoutSlotNumberHTML({ id: 'lnr-outline-width', label: 'Width', value: cfg.strokeWidth || 0, min: 0, max: LINER_STROKE_MAX, step: 0.5, unit: 'px' })}</div>`;
 
   window.placeTextPanelSection?.(propPanel, 'special', html, { title: 'Curve', id: 'liner-controls-section' });
+  { propPanel.querySelector('#lnr-typo-slots')?.remove();   // 다시 부를 때 두 벌 안 되게
+    const tb = propPanel.querySelector('.prop-section[data-sec="typography"] .prop-sec-body');
+    (tb || propPanel.querySelector('#liner-controls-section .prop-sec-body'))?.insertAdjacentHTML('afterbegin', typoHtml); }   // Typography 절이 없는 판(하네스)이면 Curve 맨 위(옛 자리)
   { const h = propPanel.querySelector('#lnr-radius-hint'); if (h) h._lnrBlock = block; }
   { const cv = propPanel.querySelector('#lnr-curvature');   // 옛 마크업이 칸에 달던 것 — 라벨 id(프리셋 바뀔 때 글을 고친다) · 막힘
     const cl = cv?.closest('.ui-lay-slot-num')?.querySelector('.prop-label'); if (cl) cl.id = 'lnr-curvature-label';
@@ -680,7 +687,7 @@ function enhanceLinerPropPanel(block) {
       if (n > 0) rIn.value = String(linerAutoRadius(n));
     }
     const lbl = propPanel.querySelector('#lnr-curvature-label');
-    if (lbl) lbl.textContent = (propPanel.querySelector('#lnr-preset').value === 'circle') ? '원 크기' : '곡률';
+    if (lbl) lbl.textContent = (propPanel.querySelector('#lnr-preset').value === 'circle') ? 'Circle' : 'Bend';
     read(); window.pushHistory?.('곡선 텍스트 프리셋'); window.scheduleAutoSave?.();
   });
   propPanel.querySelector('#lnr-curvature')?.addEventListener('input', e => { if (e.target.value !== '') read(); });
@@ -699,7 +706,16 @@ function enhanceLinerPropPanel(block) {
   // LINETEXT-ARC — 반지름(px) · 안쪽 뒤집기 · 외곽선: 적용 뒤 기록(push-after · 이웃 칸과 같은 규약)
   propPanel.querySelector('#lnr-radius')?.addEventListener('change', () => { read(); window.pushHistory?.('곡선 텍스트 반지름'); window.scheduleAutoSave?.(); });
   propPanel.querySelector('#lnr-flip')?.addEventListener('change', () => { read(); window.pushHistory?.('곡선 텍스트 뒤집기'); window.scheduleAutoSave?.(); });
-  propPanel.querySelector('#lnr-outline-color')?.addEventListener('input', () => read());
+  const _olHex = propPanel.querySelector('#lnr-outline-hex'), _olPick = propPanel.querySelector('#lnr-outline-color');
+  const _olShow = (h) => { if (_olHex) _olHex.value = h.replace('#', '').toUpperCase(); const sw = _olPick?.closest('.prop-color-swatch'); if (sw) sw.style.background = h; };
+  _olPick?.addEventListener('input', () => { _olShow(_olPick.value); read(); });
+  /* HEX 칸 = 색 코드 칸 배선 한 자리(color-picker wireHexText · color-hex-wiring-ssot A) — input = 바로 그림 · change/Enter = 이력 한 칸 · 틀린 글 = 옛 값 되돌림 */
+  window.wireHexText?.(_olHex, {
+    parse: window.parseHex6, format: window.formatHex6,
+    getCurrent: () => _olPick?.value,
+    onApply: (v) => { _olPick.value = v; _olShow(v); read(); },
+    onCommit: () => { window.pushHistory?.('곡선 텍스트 외곽선'); window.scheduleAutoSave?.(); },
+  });
   propPanel.querySelector('#lnr-outline-color')?.addEventListener('change', () => { window.pushHistory?.('곡선 텍스트 외곽선'); window.scheduleAutoSave?.(); });
   propPanel.querySelector('#lnr-outline-width')?.addEventListener('input', (e) => { if (e.target.value !== '') read(); });
   /* change = 칸 값 바로잡기(빈 칸·범위 밖 → read 가 고친 값) — 이력 배선(아래·위 change)보다 먼저 단다 */

@@ -1,12 +1,16 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, checkHTML } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
-import { renderPanel, sec, expandSection } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, selectionColorsSectionHTML } from './_panel-frame.js';
 import { positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 머리(시트 222) — 몸 = 부품에 칸 없음(옛 그대로 · 탑 보고)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML, fillKindOfCss, setFillKindName } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
+import { fillSectionHTML, wireFillSection, fillKindOfCss, setFillKindName } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
 const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
 const FILL_EYE_LATER = '칠 숨김은 다음 판';   // 지디 판정 220 — 렌더러가 숨김 키를 안 읽어 눈 = 보류 표식(0.9.14 FILL-EYE-HIDDEN-KEY-4BLOCKS)
 import { buildTypographySectionHtml } from './_typo-section.js';   // ⛔글자 크기 칸을 «손으로» 만들지 마라 — 정본은 여기 하나다(tests/unit/typo-section-ssot.test.mjs T2)
@@ -109,7 +113,7 @@ export function showChatProperties(block) {
       const starsRowHtml = `
         <div class="chb-prop-stars-row" data-idx="${i}" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;white-space:nowrap">
           ${checkHTML({ label: '별점', checked: hasStars, cls: 'chb-stars-toggle', attrs: `data-idx="${i}" title="말풍선 상단에 별점 표시"` })}
-          <input type="number" class="chb-stars-num prop-number" data-idx="${i}" min="0" max="5" value="${starsVal}" ${hasStars ? '' : 'disabled'} style="width:48px">
+          <input type="number" class="chb-stars-num prop-number" data-idx="${i}" min="0" max="5" value="${starsVal}" ${hasStars ? '' : 'disabled title="«별점» 을 켜면 점수를 고칠 수 있어요"'} style="width:48px">
           <span class="chb-stars-preview" data-idx="${i}" style="color:${STAR_FILL_ON};letter-spacing:1px;${hasStars ? '' : 'opacity:0.3'}">${starsPreview}</span>
         </div>`;
       const profileFieldsHtml = showProfileFields ? `
@@ -171,7 +175,8 @@ export function showChatProperties(block) {
 `, { headTools: positionHeadToolsHTML({ prefix: 'chb', ialId: 'chb-float-toggle', ialOn: isFloat(block), rotCan: false }) }),
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 *-range 슬라이더 여섯 걷음 · 숫자 칸 id·키·범위(CHAT_NUM_BOUNDS) 무변
          최대폭·꼬리·프로필·프로필 간격·말풍선 패딩 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 패딩 = 네 면 한 값(allId) · 간격(chb-gap) = 표준 Gap 슬롯 */
-      sec('size', `${layoutSlotNumberHTML({ id: 'chb-bubble-maxw-val', label: '말풍선 최대폭', min: B.bubbleMaxW.min, max: B.bubbleMaxW.max, value: bubbleMaxW })}${layoutSlotNumberHTML({ id: 'chb-tail-val', label: '꼬리 크기', min: B.tailScale.min, max: B.tailScale.max, value: tailScale })}${layoutSlotNumberHTML({ id: 'chb-profile-size-num', label: '프로필', min: B.profileSize.min, max: B.profileSize.max, value: profileSize })}`),
+      /* 미카사 20판 B 곁 — «말풍선 최대폭» 이 라벨 칸에서 잘림 → 짧은 낱말 «최대폭» + title 툴팁 · 읽기 이름(aria-label)은 온 낱말 그대로 · 부품(_layout-section) 손 0 */
+      sec('size', `${layoutSlotNumberHTML({ id: 'chb-bubble-maxw-val', label: '최대폭', min: B.bubbleMaxW.min, max: B.bubbleMaxW.max, value: bubbleMaxW }).replace('<span class="prop-label">최대폭</span>', '<span class="prop-label" title="말풍선 최대폭(%)">최대폭</span>').replace('aria-label="최대폭"', 'aria-label="말풍선 최대폭"')}${layoutSlotNumberHTML({ id: 'chb-tail-val', label: '꼬리 크기', min: B.tailScale.min, max: B.tailScale.max, value: tailScale })}${layoutSlotNumberHTML({ id: 'chb-profile-size-num', label: '프로필', min: B.profileSize.min, max: B.profileSize.max, value: profileSize })}`),
       sec('layout', `${layoutGapSlotHTML({ id: 'chb-gap', value: gap, min: B.gap.min, max: B.gap.max })}${layoutSlotNumberHTML({ id: 'chb-profile-gap-num', label: '프로필 간격', min: B.profileGap.min, max: B.profileGap.max, value: profileGap })}<div data-own="layout">${layoutSlotNumberHTML({ id: 'chb-profile-y-num', label: '프로필 위치', min: B.profileOffsetY.min, max: B.profileOffsetY.max, value: profileOffsetY })}</div>`),   /* 표준 128 — 프로필 Y(말풍선 옆 프로필 세로 어긋남)는 블럭 위치가 아니다 → Position 에서 Layout 으로 · 슬라이더 걷음 · data-own = id 의 y 단어가 Position 으로 끄는 것을 막는다 */
       sec('padding', `${layoutPadSlotHTML({ allId: 'chb-padding-val', all: padding, min: B.padding.min, max: B.padding.max })}${layoutSlotNumberHTML({ id: 'chb-bubble-padding-val', label: '말풍선 패딩', min: B.bubblePadding.min, max: B.bubblePadding.max, value: bubblePadding })}
       <div class="prop-row">
@@ -179,7 +184,7 @@ export function showChatProperties(block) {
       </div>
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'chb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
+      ${appearanceSectionHTML({ prefix: 'chb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'chb' }) }),
       /* ★⒝(2026-10-06 · 지디 GO) — 「폰트 크기」가 여기 «손으로 만든 숫자칸»이었다(min 10 · max 60).
           ⛔그게 ㉡ 복사본이었다: 절의 정본은 _typo-section.js 하나이고 텍스트·모달·그리드가 그걸 쓴다.
@@ -192,7 +197,7 @@ export function showChatProperties(block) {
             그래서 Font 피커·굵기·B/I/S/H·줄간격·자간을 «끈다» — 펴 두면 「눌리는데 아무 일도 안 난다」가 된다
             (그리드의 showHighlight:false 가 같은 까닭으로 같은 일을 한다 — prop-grid.js).
             ⇒ 그 넷을 켜려면 렌더러가 새 dataset 키를 «읽기 시작»해야 한다. 그건 별건 발주다. */
-      sec('typography', _bodyOnly(`${buildTypographySectionHtml({
+      sec('typography', _bodyOnly(`<span class="prop-field-label" title="메시지 글자 크기">Font size</span>${/* rpqa g4 #6 — 크기 칸 하나뿐이라 무엇의 크기인지 라벨 */ ''}${buildTypographySectionHtml({
       p: 'chb-typo',
       size: fontSize,
       sizeMin: CHB_FONT_MIN, sizeMax: CHB_FONT_MAX,
@@ -203,19 +208,16 @@ export function showChatProperties(block) {
       /* 미카사 18판 220 — 몸 색(좌측 배경) = 표준 칠 줄(눈·−) · 눈 막힘 = 렌더러가 fillHidden 을 안 읽는다(새 키 0) · 나머지 셋 = 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label">좌측 배경</span>
-      ${fillSectionHTML({ prefix: 'chb-fill', hiddenWhy: FILL_EYE_LATER, kind: fillKindOfCss(_gradOf(bgLeft)), removeWhy: '말풍선이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: _gradOf(bgLeft) ? '#e5e5ea' : bgLeft, alpha: bgLeftAlpha, gradientCss: _gradOf(bgLeft) }) })}
+      ${fillSectionHTML({ prefix: 'chb-fill', hiddenWhy: FILL_EYE_LATER, kind: fillKindOfCss(_gradOf(bgLeft)), colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: _gradOf(bgLeft) ? '#e5e5ea' : bgLeft, alpha: bgLeftAlpha, gradientCss: _gradOf(bgLeft) }) })}
       <div class="prop-row">
         <span class="prop-label">우측 배경</span>
         ${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: _gradOf(bgRight) ? '#1888fe' : bgRight, alpha: bgRightAlpha, gradientCss: _gradOf(bgRight) })}
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">좌측 글자</span>
-        ${colorFieldHTML({ idPrefix: 'chb-color-left', hex: colorLeft, alpha: parseAlphaFromColor(colorLeft) })}
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">우측 글자</span>
-        ${colorFieldHTML({ idPrefix: 'chb-color-right', hex: colorRight, alpha: parseAlphaFromColor(colorRight) })}
       </div>`),
+      /* 공용 S14(RPQA-G1-BUBBLE-01) — 좌측/우측 글자 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸·id·배선 그대로) */
+      sec('selection', selectionColorsSectionHTML([
+        { label: '좌측 글자', html: colorFieldHTML({ idPrefix: 'chb-color-left', hex: colorLeft, alpha: parseAlphaFromColor(colorLeft) }) },
+        { label: '우측 글자', html: colorFieldHTML({ idPrefix: 'chb-color-right', hex: colorRight, alpha: parseAlphaFromColor(colorRight) }) },
+      ])),
     ],
   });
   fillProfileNames(propPanel);
@@ -272,7 +274,7 @@ export function showChatProperties(block) {
   _fsEl?.addEventListener('change', () => {
     window.pushHistory?.();
   });
-  wireAppearanceSection({ radius: { numberId: 'chb-radius', min: B.radius.min, max: B.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit: () => window.pushHistory?.() },   // 표준 Appearance A2(경계 = B.radius 그대로 · 옛 change = 이력만)
+  wireAppearanceSection({ radius: { numberId: 'chb-radius', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) rerender(); } }, min: B.radius.min, max: B.radius.max, apply: (v) => { block.dataset.radius = String(v); rerender(); }, commit: () => window.pushHistory?.() },   // 표준 Appearance A2(경계 = B.radius 그대로 · 옛 change = 이력만)
     op: { numberId: 'chb-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약(갈래 E) 없으면 그리기 0
   lay('chb-gap', 'gap', (n) => { block.dataset.gap = String(n); rerender(); });   // 메시지 간격 = 표준 Gap 슬롯
 
@@ -284,6 +286,8 @@ export function showChatProperties(block) {
     onGradient: (css, commit) => { block.dataset.bgLeft = css; rerender(); setFillKindName(document.getElementById('chb-bg-left-hex'), fillKindOfCss(css)); if (commit) window.pushHistory?.(); },
     onCommit: () => window.pushHistory?.(),
   });
+  /* 미카사 19판 C 220 — − = 칠 지우기: bgLeft 키 지움(키 없음 = 렌더러 기본 색 · 새 키 0) · 이력 한 칸 · 눈 = 보류(배선이 막음) */
+  wireFillSection({ prefix: 'chb-fill', adapter: { none: () => { delete block.dataset.bgLeft; rerender(); showChatProperties(block); }, commit: () => window.pushHistory?.() } });
   wireColorField('chb-bg-right', {
     initialAlpha: bgRightAlpha,
     gradientValue: _gradOf(bgRight),

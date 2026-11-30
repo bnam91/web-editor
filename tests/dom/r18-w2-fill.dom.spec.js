@@ -30,25 +30,25 @@ const fillUi = (page, colorId, prefix, parts) => page.evaluate(([colorId, prefix
   };
 }, [colorId, prefix, parts]);
 
-test('F1 채팅 Fill — 좌측 배경 = 표준 칠 줄 · 눈 막힘 · − 막힘+까닭 · 나머지 셋 그대로 Fill 안', async ({ page }) => {
+test('F1 채팅 Fill — 좌측 배경 = 표준 칠 줄 · 눈 막힘 · − 막힘+까닭 · 우측 배경 그대로 Fill 안', async ({ page }) => {
   const errs = await boot(page, 'addChatBlock', 'chat-block');
-  expect(await fillUi(page, 'chb-bg-left', 'chb-fill', ['chb-bg-right', 'chb-color-left', 'chb-color-right']))
-    .toEqual({ std: 1, inLayer: true, eye: 'true', rm: 'true', rmWhy: true, parts: true });
+  expect(await fillUi(page, 'chb-bg-left', 'chb-fill', ['chb-bg-right']))   // ★기대 바뀜(S14 RPQA-G1-BUBBLE-01 · 탑 판정 — 좌측/우측 글자 = Fill 밖 Selection Colors 절 · rpqa-shared2-s14 가 잼)
+    .toEqual({ std: 1, inLayer: true, eye: 'true', rm: null, rmWhy: true, parts: true });   // ★기대 바뀜(미카사 19판 C 220 · − = 칠 지우기 산다 · 탑 워커 261127)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
 test('F2 그래프 Fill — 라벨 색상 = 표준 칠 줄 · 눈 막힘 · − 막힘+까닭 · 카테고리 색 그대로 Fill 안', async ({ page }) => {
   const errs = await boot(page, 'addGraphBlock', 'graph-block');
   expect(await fillUi(page, 'grb-label', 'grb-fillsec', ['grb-xlabel']))
-    .toEqual({ std: 1, inLayer: true, eye: 'true', rm: 'true', rmWhy: true, parts: true });
+    .toEqual({ std: 1, inLayer: true, eye: 'true', rm: null, rmWhy: true, parts: true });   // ★기대 바뀜(미카사 19판 C 220 · − = 칠 지우기 산다 · 탑 워커 261127)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('F3 왕복 — 채팅 좌측 배경 hex 입력 = dataset.bgLeft(옛 키) · 눈·− 눌러도 키 0', async ({ page }) => {
+test('F3 왕복 — 채팅 좌측 배경 hex 입력 = dataset.bgLeft(옛 키) · 눈 눌러도 키 0', async ({ page }) => {
   const errs = await boot(page, 'addChatBlock', 'chat-block');
   await page.fill('#chb-bg-left-hex', '#ff0000'); await page.press('#chb-bg-left-hex', 'Enter');
   await expect.poll(() => page.evaluate(() => document.getElementById('rB').dataset.bgLeft)).toBe('#ff0000');
-  for (const id of ['chb-fill-eye', 'chb-fill-remove']) await page.evaluate((id) => document.getElementById(id)?.click(), id);
+  await page.evaluate(() => document.getElementById('chb-fill-eye')?.click());   // ★기대 바뀜(미카사 19판 C 220 · − 는 이제 칠 지우기 = r19-minus M · 탑 워커 261127) — 눈만 누름
   expect(await page.evaluate(() => { const d = document.getElementById('rB').dataset; return [d.bgLeft, d.fillHidden ?? null]; })).toEqual(['#ff0000', null]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

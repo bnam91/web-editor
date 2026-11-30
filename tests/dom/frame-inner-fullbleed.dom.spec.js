@@ -59,7 +59,7 @@ const PROBE = (sel) => `(() => {
     frBoxR: fr ? Math.round(fr.getBoundingClientRect().right) : null,
     toggle: !!document.getElementById('ss-fullbleed-toggle'),
     toggleDisabled: (() => { const t = document.getElementById('ss-fullbleed-toggle'); return t ? (t.disabled || t.getAttribute('aria-disabled') === 'true') : null; })(),   /* ★기대 바뀜(check 부품) — 막힘 = aria-disabled(옛 disabled) · 뜻(못 누름)은 같다 */
-    why: document.getElementById('ss-fullbleed-why')?.textContent?.trim() || null,
+    why: document.getElementById('ss-fullbleed-toggle')?.getAttribute('title')?.trim() || null, // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
     clipToggle: !!document.getElementById('ss-clip-toggle'),
     pagePadX: window.state?.pageSettings?.padX ?? null,
   };

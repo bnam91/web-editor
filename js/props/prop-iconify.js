@@ -23,7 +23,8 @@ async function _fetchIconSvg(name) {
   } catch (_) { return null; }
 }
 
-export function showIconifyProperties(block) {
+/** @param {object} [o] 모달 아이콘 슬롯(prop-modal showModalIconProperties)이 쓴다 — noAlign = 정렬 절 안 그림(슬롯의 .row = 모달 row) · headTop = 이름표 상자 맨 앞 HTML(돌아가는 단추) · RP-STD2-MATRIX-B15 그린 뒤 깎기 0 */
+export function showIconifyProperties(block, { noAlign = false, headTop = '' } = {}) {
   const iconName = block.dataset.iconName || '';
   const size     = parseInt(block.dataset.size)     || 64;
   const rotation = parseInt(block.dataset.rotation) || 0;
@@ -41,7 +42,7 @@ export function showIconifyProperties(block) {
   const fillState = isRaster ? null : msFillState(iconName);
 
   renderPanel(block, {
-    header: blockHeaderHTML({
+    header: headTop + blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5">
             <rect x="3" y="3" width="18" height="18" rx="2"/>
             <circle cx="8.5" cy="8.5" r="1.5"/>
@@ -69,9 +70,9 @@ export function showIconifyProperties(block) {
       sec('size', layoutSizeRowHTML({ prefix: 'icn', one: { id: 'icn-size-number', label: 'Size', icon: 'px', min: 16, max: 512, value: size } })),   // ★표준 Layout(C2) — 옛 슬라이더 icn-size-slider 걷음 · 숫자 칸 id·범위 무변
       sec('appearance', appearanceSectionHTML({ prefix: 'icn', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'icn' }) }),   // ★표준 Appearance A4(C2) — Opacity 만(모서리 없음)
       // 플로팅이면 정렬이 뜻이 없다 ⇒ 절째 안 그린다(숨긴 줄만 든 빈 머리 금지)
-      sec('layout', floating ? '' : `
+      sec('layout', floating || noAlign ? '' : `
+      <span class="prop-field-label">Alignment</span>${/* rpqa g1#36 — 글·에셋 Layout 과 같은 꼴(라벨 위 · 영어) */ ''}
       <div class="prop-row">
-        <span class="prop-label">정렬</span>
         <div class="prop-align-group" id="icn-align-group">
           <button class="prop-align-btn${(block.dataset.align || 'center') === 'left'   ? ' active' : ''}" data-align="left"   title="좌측 정렬">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/><line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/></svg>
@@ -113,7 +114,7 @@ export function showIconifyProperties(block) {
       </div>
       <div id="icn-preset-grid" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;margin-top:6px;min-height:24px;"></div>
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-btn" id="icn-preset-save-btn" title="현재 SVG를 내 라이브러리에 저장 (현재 선택된 카테고리로)" style="flex:1;height:24px;padding:0 8px;font-size:11px;">💾 라이브러리에 저장</button>
+        <button class="prop-btn" id="icn-preset-save-btn" title="현재 SVG를 내 라이브러리에 저장 (현재 선택된 카테고리로)" style="flex:1;height:24px;padding:0 8px;font-size:11px;">라이브러리에 저장</button>
       </div>
       <div class="prop-row" id="icn-preset-save-row" style="display:none;gap:4px;margin-top:4px;">
         <input type="text" id="icn-preset-save-input" placeholder="이름 (Enter로 저장)" class="prop-color-hex" style="flex:1;">
@@ -126,8 +127,8 @@ export function showIconifyProperties(block) {
 
   /* ★아이콘 이름은 틀에 안 넣는다 (T-049) — 빈 칸 + 프로퍼티 쓰기. */
   const iconLabel = propPanel.querySelector('#icn-name-label');
-  iconLabel.title = iconName;
-  iconLabel.textContent = iconName || '(없음)';
+  iconLabel.title = iconName || '아직 고른 아이콘이 없다 — «교체»로 Iconify 에서 고른다';   // rpqa g1#35 — 새 아이콘 = 빈 자리표 그림 · «(없음)» 대신 상태 낱말
+  iconLabel.textContent = iconName || '빈 아이콘';
 
   // ── SVG 프리셋 라이브러리 ────────────────────────────────────────────
   const presetCatSelect = propPanel.querySelector('#icn-preset-cat');
@@ -214,22 +215,27 @@ export function showIconifyProperties(block) {
   };
 
   const loadPresets = async () => {
-    const res = await window.electronAPI?.svgPresets?.list?.();
+    const api = window.electronAPI?.svgPresets?.list;
+    const res = await api?.();
     if (!res?.ok) {
-      presetCatSelect.innerHTML = '<option value="">(불러오기 실패)</option>';
+      /* rpqa g1#39 — 저장소 길이 아예 없으면(브라우저·하네스) «실패»가 아니라 «앱에서만» · 길이 있는데 못 읽었을 때만 실패 */
+      presetCatSelect.innerHTML = api ? '<option value="">(불러오기 실패)</option>' : '<option value="">(앱에서만)</option>';
+      presetCatSelect.title = api ? (res?.error || '') : '내 라이브러리는 데스크톱 앱에서만 열린다';
       return;
     }
     _presetCategories = res.categories || [];
     /* ★카테고리 이름도 틀에 안 넣는다 (T-049) — option 을 노드로 만들고 value·글자는 프로퍼티로. */
     presetCatSelect.innerHTML = '';
+    presetCatSelect.title = '';   // 카테고리가 생기면 빈 안내 title 을 걷는다
     if (!_presetCategories.length) {
       /* U21(2026-10-05) — 안내 전문을 <option> 에 넣으면 칸 폭에서 잘린다(「(폴더 비어있음 — Application S…」).
-         칸엔 짧은 상태만, 안내는 그 아래 그리드 자리에 줄바꿈되는 힌트로.
+         칸엔 짧은 상태만, 안내는 그 칸 title 로(B10 · 0.9.14 — 옛: 그리드 자리 prop-hint).
          ⛔폴더 경로를 글로 적지 않는다 — 실제 자리는 app.getPath('userData')/svg-presets(main.js:1714 · 이름은 :33 app.name)라
            맥만 「Application Support/GODITOR」이고 윈도우는 %APPDATA%\GODITOR 다(옛 문구는 윈도우에서 틀린 길이었다).
            앱 «안»의 길(+ · 라이브러리에 저장)만 가리킨다. */
       presetCatSelect.innerHTML = '<option value="">(비어 있음)</option>';
-      presetGrid.innerHTML = '<div class="prop-hint" style="grid-column:1/-1;overflow-wrap:anywhere;">카테고리가 없습니다. + 로 만든 뒤 「라이브러리에 저장」으로 SVG 를 넣으세요.</div>';
+      presetCatSelect.title = '카테고리가 없습니다. + 로 만든 뒤 「라이브러리에 저장」으로 SVG 를 넣으세요.';   // 옛 prop-hint(그리드 자리) → title(B10 · 0.9.14 std2)
+      presetGrid.innerHTML = '';
     } else {
       for (const c of _presetCategories) {
         const o = document.createElement('option');

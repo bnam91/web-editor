@@ -370,31 +370,13 @@ export function showPageProperties() {
       sec('special', `
       <!-- data-own=special:Layout Guide: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
       <div data-own="special:Layout Guide">   <!-- data-own: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
-      <div class="prop-row">
+      <div class="prop-row">   <!-- ★305 ⓑ 현빈 11-30 — 체크 줄 + 색 줄 → 한 줄 [체크 + 라벨] … [색 칸](오른쪽 끝 · hex 숨김 = css [data-own="special:Layout Guide"]) · id 무변 -->
         ${checkHTML({ id: 'page-grid-on', label: '그리드 가이드' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${colorFieldHTML({ idPrefix: 'page-grid', hex: gridColorHex, alpha: readGridAlpha() })}
       </div>
-      ${colorFieldHTML({ idPrefix: 'page-grid', hex: gridColorHex, alpha: readGridAlpha() })}   <!-- 현빈 QA 1642 ⑥ — 색 코드 + 불투명도(표준 colorField · Fill 줄 꼴) · 옛 스와치 줄 대신(체크 줄엔 hex·% 칸이 안 든다 211px) · id page-grid-color 그대로 -->
-      </div>
-      <!-- ★패딩 비주얼 — 그리드 가이드 «바로 아래». 둘 다 「편집 보조」라 같은 절이 맞다.
-           ⚠️어휘를 «섞지» 않는다: 이 절은 이미 체크박스를 쓴다. 옆에 라디오를 놓으면 한 절에 두 어휘가 된다.
-             (줌 패널은 라디오가 강제된 자리지만 — zoom-block.test.js ⓑ-14 — 그건 prop-zoom.js 전용이고
-              이 패널엔 그런 제약이 없다. 실제로 바로 위 줄이 체크박스다.) -->
-      <!-- data-own=special:Layout Guide: 패딩 «보기 보조» 켬/끔·색 — 패딩 값(Padding)이 아니다(현빈 ② Grid 한 절) -->
-      <div data-own="special:Layout Guide">   <!-- data-own: 패딩 «보기 보조» 켬/끔·색 — 패딩 값(Padding)이 아니다 -->
-      <div class="prop-row">
-        ${checkHTML({ id: 'page-pad-hint-on', label: '패딩 비주얼' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
-      </div>
-      ${colorFieldHTML({ idPrefix: 'page-pad-hint', hex: padHintColorHex, alpha: readPadHintAlpha() })}   <!-- 현빈 QA 1642 ⑥ — 위와 같은 꼴 · id page-pad-hint-color 그대로 -->
-      </div>
-      <!-- ★칼럼·거터를 «한 줄»에 둔다 (2026-09-08 현빈: "칼럼과 거터 하나의 로우에 둬도 될듯해").
-           ⚠️그냥 합치면 안 들어간다 — 240px 패널의 가용 폭은 211px 인데
-             라벨 56×2 + 숫자칸 44×2 + gap 16 = 216px 로 «라벨만으로» 이미 넘친다(실측).
-           ⇒ ⑴ 라벨을 «이 줄에서만» 28px 로 좁히고(.prop-label--narrow — 전역 .prop-label 은 안 건드린다)
-             ⑵ 거터 «슬라이더»를 버렸다. 숫자칸이 같은 값을 받으므로 기능은 그대로고,
-                프리셋 [6][12] 는 현빈 스케치에 남아 있어 지키는 쪽을 골랐다.
-             ⇒ 실측 결과 넘침 0 · 잘린 요소 0 · 여유 +12px.
-           ⛔라벨을 34px 로 되돌리지 마라 — 여유가 0 이라 윈도우 폰트에서 잘린다(실측). -->
-      <div class="prop-row prop-row--wide" id="page-grid-opts">
+      <!-- (옛 색 줄 자리 · 305 에서 위 줄로) 307 — 표준 줄에 담아 아래 틈 6(색 칸만 따로면 0) -->   <!-- 현빈 QA 1642 ⑥ — 색 코드 + 불투명도(표준 colorField · Fill 줄 꼴) · 옛 스와치 줄 대신(체크 줄엔 hex·% 칸이 안 든다 211px) · id page-grid-color 그대로 -->
+      <!-- ★칼럼·거터 «한 줄»(2026-09-08 현빈) · 거터 슬라이더 버림(숫자칸이 같은 값) · 프리셋 [6][12] 는 현빈 스케치. 307 뒤 = 절 몸 폭 안에서 라벨 내용폭 + 숫자칸 둘이 남는 폭 나눔(넘침 0 · 옛 끝 칼럼 쓰기 걷음) -->
+      <div class="prop-row" id="page-grid-opts">   <!-- 306 그리드 가이드 «바로 밑»(패딩 비주얼 밑이면 패딩 것처럼 보였다) · 꺼짐이면 숨김(syncGridDisabled) · 307 절 몸 폭(183) — 라벨 내용폭 · 숫자칸이 남는 폭 나눔(css #page-grid-opts) -->
         <span class="prop-label prop-label--narrow">칼럼</span>
         <div class="prop-type-group" id="page-grid-col-presets">
           <button class="prop-preset-btn prop-type-btn" data-cols="6">6</button>
@@ -403,6 +385,19 @@ export function showPageProperties() {
         <input type="number" class="prop-number" id="page-grid-cols" min="2" max="24" value="12" title="칼럼 수 (2~24, 직접 입력)">
         <span class="prop-label prop-label--narrow">거터</span>
         <input type="number" class="prop-number" id="page-grid-gut" min="0" max="80" value="10" title="칼럼 사이 간격(px)">
+      </div>
+      </div>
+      <!-- ★패딩 비주얼 — 그리드 가이드 «바로 아래». 둘 다 「편집 보조」라 같은 절이 맞다.
+           ⚠️어휘를 «섞지» 않는다: 이 절은 이미 체크박스를 쓴다. 옆에 라디오를 놓으면 한 절에 두 어휘가 된다.
+             (줌 패널은 라디오가 강제된 자리지만 — zoom-block.test.js ⓑ-14 — 그건 prop-zoom.js 전용이고
+              이 패널엔 그런 제약이 없다. 실제로 바로 위 줄이 체크박스다.) -->
+      <!-- data-own=special:Layout Guide: 패딩 «보기 보조» 켬/끔·색 — 패딩 값(Padding)이 아니다(현빈 ② Grid 한 절) -->
+      <div data-own="special:Layout Guide">   <!-- data-own: 패딩 «보기 보조» 켬/끔·색 — 패딩 값(Padding)이 아니다 -->
+      <div class="prop-row">   <!-- ★305 ⓑ — 위와 같은 한 줄 -->
+        ${checkHTML({ id: 'page-pad-hint-on', label: '패딩 비주얼' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${colorFieldHTML({ idPrefix: 'page-pad-hint', hex: padHintColorHex, alpha: readPadHintAlpha() })}
+      </div>
+      <!-- (옛 색 줄 자리 · 305 에서 위 줄로) 현빈 QA 1642 ⑥ — 위와 같은 꼴 · id page-pad-hint-color 그대로 -->
       </div>
 `, { title: 'Layout Guide' }),   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
       sec('export', `
@@ -530,6 +525,8 @@ export function showPageProperties() {
     const on = !!(gridOn && gridOn.checked);
     [gridCols, gridGut].forEach(el => { if (el) el.disabled = !on; });
     if (gridColPresets) gridColPresets.querySelectorAll('button').forEach(b => { b.disabled = !on; });
+    const opts = document.getElementById('page-grid-opts');
+    if (opts) opts.hidden = !on;   // 306 — 잠김만이면 까닭이 안 보였다(현빈 11388) · 값은 그대로 기억
   }
 
   function refreshGrid() {

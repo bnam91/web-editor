@@ -539,12 +539,12 @@ test('M9 프리셋 「포인트」 — 한 번에 주황 둥근 네모·짙은 �
   const a0 = await shapeLook(page, 'secA');
   expect(a0.map((m) => [m.radius, m.bg, m.num]), '★전제: 기본 꼴(원 · 검정 · 번호)').toEqual([['50%', 'rgb(0, 0, 0)', '1'], ['50%', 'rgb(0, 0, 0)', '2'], ['50%', 'rgb(0, 0, 0)', '3']]);
   expect([a0[2].label, a0[2].labelColor], '★전제: 셋째의 라벨은 마커 배경색(검정)').toEqual(['메쉬포켓', 'rgb(0, 0, 0)']);
-  expect(await page.evaluate(() => document.querySelectorAll('#stk-count-presets [data-count-preset]').length), '★전제: 프리셋 단추 둘').toBe(2);
+  expect(await page.evaluate(() => document.querySelectorAll('#stk-count-presets [data-count-preset]').length), '★전제: 프리셋 둘(select 옵션 · rpqa A3)').toBe(2);
 
   /* ★1017t1j2(현빈) — 주황·짙은 꺾쇠(2차 D2 의 그림 꼴)를 검정 배경·흰 글자로. 모서리 = 한 변의 25%(안 바뀜). */
   const point = { radius: '14px', bg: BLACK, points: CHEVRON, stroke: WHITE, num: null };   // 14px = 짧은 변 56 × 25%(3차 N3 — % 가 아니라 px 로 굽는다)
   const h = await expectOneUndoStep(page, async () => {
-    await page.click('#stk-count-presets [data-count-preset="point"]');
+    await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
     /* ★bg 는 이제 ★전제(검정)와 같아 변화 신호가 못 된다(1017t1j2) — 모양(radius 50%→14px)으로 「바뀌었다」를 잰다. */
     await expect.poll(async () => pluck(await shapeLook(page, 'secA'), 'radius'), '★전제: 셋 다 모양이 바뀌었다(둥근 네모)').toEqual(['14px', '14px', '14px']);
     const a = await shapeLook(page, 'secA');
@@ -575,9 +575,9 @@ test('M9 프리셋 「포인트」 — 한 번에 주황 둥근 네모·짙은 �
      「번호」와 같아져도(둘 다 검정·흰) 모양(원 50% vs 네모 14px)·표기(num vs icon)로 ★여전히 갈려야 한다.
      두 프리셋이 구분 불가가 되면 이 되돌리기(아래 a0 로의 복귀)가 먼저 빨개진다. */
   await pickMark(page, 2);
-  await page.click('#stk-count-presets [data-count-preset="point"]');
+  await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
   await expect.poll(async () => pluck(await shapeLook(page, 'secA'), 'radius'), '★전제: 다시 둥근 네모').toEqual(['14px', '14px', '14px']);
-  await page.click('#stk-count-presets [data-count-preset="number"]');
+  await page.selectOption('#stk-count-presets', 'number'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
   await expect.poll(() => shapeLook(page, 'secA'), '번호: 원 · 검정 · 번호 글자 · 라벨은 마커 색(검정)으로').toEqual(a0);
   expect(errs).toEqual([]);
 });
@@ -600,7 +600,7 @@ test('M9d 프리셋은 앞만 바꾸고 라벨은 유지(D2 굳힘 · D3 라벨 
   expect([a0[2].labelColor, a0[2].labelFs, a0[2].labelFw, a0[2].radius], '★전제: 셋째 라벨은 폴백(마커 배경 빨강 · 마커 폰트 26) · 원').toEqual(['rgb(255, 0, 0)', '26px', '700', '50%']);
   expect(d0[2].slice(1), '★전제: 셋째 라벨 꾸밈 키 0(폴백 갈래가 돈다)').toEqual([null, null, null, null]);
   const h = await expectOneUndoStep(page, async () => {
-    await page.click('#stk-count-presets [data-count-preset="point"]');
+    await page.selectOption('#stk-count-presets', 'point'); /* ★기대 바뀜(rpqa A3 · 지디 261128 g2#4 — 프리셋 = Type 띠 select 한 줄 · 옛 단추 click → selectOption 같은 길) */
     await expect.poll(async () => pluck(await shapeLook(page, 'secA'), 'radius'), '마커는 바뀌었다(둥근 네모)').toEqual(['14px', '14px', '14px']);
     const a = await shapeLook(page, 'secA');
     expect([a[2].bg, a[2].points, a[2].num], '마커는 바뀌었다(배경 검정 · 꺾쇠 · 번호 글자 없음)').toEqual([BLACK, CHEVRON, null]);

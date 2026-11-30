@@ -3271,7 +3271,10 @@ function convertAssetToRect(ab) {
   for (const k of ['flipH', 'flipV']) if (ab.dataset[k] === '1') block.dataset[k] = '1';
   if (ab.style.position !== 'absolute') { ss.style.margin = ab.style.margin || '0 auto'; ss.style.alignSelf = ab.style.alignSelf || 'center'; }
   for (const k of ['overlayBlock', 'x', 'y']) if (ab.dataset[k] !== undefined) ss.dataset[k] = ab.dataset[k];
-  const r = parseInt(ab.style.borderRadius) || 0; if (r) { ss.dataset.radius = String(r); ss.style.borderRadius = r + 'px'; ss.style.overflow = 'hidden'; }
+  const _c4 = window.cornerRadii?.readStyleCorners(ab) ?? null;   // 에셋 → 프레임: 네 값이면 넷 다 옮김(7-3 · 리뷰 ❻ · 왼위만 옮기지 않음)
+  const r = _c4 ? Math.max(..._c4) : parseInt(ab.style.borderRadius) || 0;
+  if (r) { ss.dataset.radius = String(r); ss.style.borderRadius = r + 'px'; ss.style.overflow = 'hidden'; }
+  if (_c4) { window.cornerRadii.writeCorners(ss.dataset, 'radius', _c4); ss.style.borderRadius = window.cornerRadii.cornersCss(_c4); }
   const sw = parseInt(ab.dataset.strokeWidth || '0'); if (sw > 0) { block.dataset.shapeStrokeWidth = String(sw); block.dataset.shapeStrokeColor = ab.dataset.strokeColor || '#000000'; }
   if (ab.dataset.bgColor) block.dataset.shapeColor = ab.dataset.bgColor;
   block.style.position = 'absolute'; block.style.left = '0'; block.style.top = '0';
@@ -4010,6 +4013,29 @@ function _normalizeMergedHeaderCols(merges, colCount) {
   return { ok: true, normalized: norm, serialized: JSON.stringify(norm) };
 }
 
+// _shiftMergeSpan(s, n, at, k) — 합친 범위 하나 [s, s+n) 를 «at 자리에 k 개 끼움(k>0) / at 부터 -k 개 지움(k<0)» 에 맞춰 민다 → [새 s, 새 n](n<2 = 더는 합친 칸 아님 · 0 = 사라짐).
+//   규칙 = 구글 스프레드시트(0.9.14 jj/0914-table-merge-push · 대성 ⑵ · 현빈 17:36):
+//     끼움 — 범위 «안»(s < at < s+n) = 늘어남 · 왼끝 앞(at <= s) = 통째로 밀림 · 오른끝 뒤(at >= s+n) = 무변(바깥)
+//     지움 — 걸친 칸만큼 줄어듦 · 다 지우면 사라짐 · 앞쪽 지움 = 왼쪽으로 당겨짐
+//   근거: Sheets API InsertDimensionRequest — 끼운 열이 이어받는 것은 «dimension properties»(크기·서식)뿐이고 합치기는 mergeCells 따로 —
+//     https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request · 오른끝 뒤 끼움이 범위에 안 들어감 = 그 규칙의 바깥 자리.
+function _shiftMergeSpan(s, n, at, k) {
+  const e = s + n;
+  if (k > 0) {
+    if (at <= s) return [s + k, n];
+    if (at < e) return [s, n + k];
+    return [s, n];
+  }
+  const d = -k, de = at + d;
+  const cut = Math.max(0, Math.min(e, de) - Math.max(s, at));
+  const ns = s < at ? s : (s >= de ? s - d : at);
+  return [ns, n - cut];
+}
+// shiftMergedHeaderCols(merges, at, k) — 정규형 [[s,n],...] 전부 밀고 n<2 는 뺀다(새 배열 · 원본 손 0).
+function shiftMergedHeaderCols(merges, at, k) {
+  return (merges || []).map(([s, n]) => _shiftMergeSpan(s, n, at, k)).filter(([, n]) => n >= 2);
+}
+
 // _renderHeaderRowHTML(headers, mergedHeaderCols, alignForCells)
 //   → <tr> 내용 HTML 문자열 (예: "<th colspan=2>좌측</th><th>C</th>")
 // 'headers'는 '시각 셀 단위' 텍스트 배열 (병합 후 실제로 그릴 th 갯수). length는 colCount - sum(span-1).
@@ -4077,6 +4103,8 @@ try { if (typeof window !== 'undefined') {
   window.__parseMergedHeaderCols = _parseMergedHeaderCols;
   window.__normalizeMergedHeaderCols = _normalizeMergedHeaderCols;
   window.__renderHeaderRowHTML = _renderHeaderRowHTML;
+  window.__shiftMergeSpan = _shiftMergeSpan;   // 0.9.14 표 열·행 ± 합친 칸 밀어주기(시트 규칙)
+  window.__shiftMergedHeaderCols = shiftMergedHeaderCols;
 } } catch (_) {}
 
 // ─── updateTableBlock ─────────────────────────────────────────────────────
@@ -4259,6 +4287,11 @@ function updateTableBlock(blockId, partial = {}) {
     }
     newRows = partial.rows.map(r => r.slice());
     rowsTouched = true;
+  }
+
+  // 표 리뷰 1차 ① — 헤더만 바꿔 열 수가 본문과 어긋나면 거절(헤더 3 · 본문 4 를 받아 두면 ＋·열 손잡이가 열을 자르거나 늘렸다) · 열 수를 바꾸려면 rows 도 같이
+  if (headersTouched && !rowsTouched && tbody?.querySelector('tr') && newColCount !== beforeColCount) {
+    return { ok: false, code: 'INVALID', message: `headers cols (${newColCount}) != body cols (${beforeColCount}) — send rows too to change column count` };
   }
 
   // ── 1-b) mergedHeaderCols 정규화/검증 ──
@@ -4525,7 +4558,17 @@ function updateTableBlock(blockId, partial = {}) {
       if (visualHeaders.length > expectedVisual) visualHeaders.length = expectedVisual;
     }
     const innerHTML = _renderHeaderRowHTML(visualHeaders, _activeMerges, alignForCells);
+    const _headAt = (tr) => { let c = 0; return [...(tr?.children || [])].map((th) => { const o = { c0: c, th }; c += th.colSpan || 1; return o; }); };
+    const _oldHead = _headAt(thead.querySelector('tr'));
     thead.innerHTML = `<tr>${innerHTML}</tr>`;
+    /* 표 리뷰 1차 ⑤ — 다시 깐 헤더 칸은 같은 논리 열에서 시작하던 옛 칸의 인라인 꾸밈·class 를 물려받고, 글이 같으면 속 HTML(<br>·인라인 꾸밈)도 그대로(⌘M 합치기·풀기가 패딩·꾸밈을 날리던 것) */
+    _headAt(thead.querySelector('tr')).forEach(({ c0, th }) => {
+      const o = _oldHead.find((x) => x.c0 === c0); if (!o) return;
+      const ta = th.style.textAlign;
+      if (o.th.style.cssText) { th.style.cssText = o.th.style.cssText; if (!th.style.textAlign && ta) th.style.textAlign = ta; }
+      if (o.th.className) { th.className = o.th.className; th.classList.remove('cell-selected'); if (!th.classList.length) th.removeAttribute('class'); }
+      if ((o.th.textContent || '').trim() === (th.textContent || '').trim()) th.innerHTML = o.th.innerHTML;
+    });
     if (headersTouched) applied.headers = newHeaders;
   }
   if (rowsTouched && tbody) {
@@ -5311,10 +5354,12 @@ function updateLabelGroupBlock(blockId, partial = {}) {
       if (isCircle) {
         item.style.borderRadius = '50%';
         item.dataset.radius     = '50%';
+        window.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 원형 = 모서리 따로 끔(7-3 · 리뷰 N2)
       } else {
         const r = parseInt(item.dataset.radius);
         const rPx = Number.isFinite(r) ? r : 40;
         item.style.borderRadius = rPx + 'px';
+        window.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 한 값 쓰는 바깥 길 = 모서리 따로 끔(7-3 · 리뷰 ❻)
         item.dataset.radius     = String(rPx);
       }
     });
@@ -5394,6 +5439,7 @@ function updateLabelGroupBlock(blockId, partial = {}) {
       const r = Math.round(n);
       block.querySelectorAll('.label-item').forEach(item => {
         item.style.borderRadius = r + 'px';
+        window.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 한 값 쓰는 바깥 길 = 모서리 따로 끔(7-3 · 리뷰 ❻)
         item.dataset.radius     = String(r);
       });
       applied.itemRadius = r;
@@ -5992,8 +6038,16 @@ window.addLabelGroupBlock   = addLabelGroupBlock;
 window.makeIconTextBlock    = makeIconTextBlock;
 window.addIconTextBlock     = addIconTextBlock;
 window.makeTableBlock       = makeTableBlock;
-window.addTextBlock         = addTextBlock;
-window.addBlankTextBlock    = addBlankTextBlock;
+/* FRAME-TEXT-AUTO-TONE ⓑ — 사람이 새 글을 넣는 두 문(모든 호출자가 window 로 부른다) · 새로 생긴 글만 칠 있는 프레임 대비를 잰다
+   ⛔몸에 넣지 마라 — tests/unit/modal-frameify-gates·frame-textcenter 가 «function addTextBlock(» 몸을 읽는다 */
+const _toneNewText = (fn) => (...a) => {
+  const seen = new Set(document.querySelectorAll('#canvas .text-block'));
+  const r = fn(...a);
+  document.querySelectorAll('#canvas .text-block').forEach((tb) => { if (!seen.has(tb)) window.__gdTextTone?.syncFrameTextTone?.(tb); });
+  return r;
+};
+window.addTextBlock         = _toneNewText(addTextBlock);
+window.addBlankTextBlock    = _toneNewText(addBlankTextBlock);
 window._clampTextFrameWidth = _clampTextFrameWidth;
 window.isVisuallyBlankButHasBreaks = isVisuallyBlankButHasBreaks;
 /* ★현빈 261123 F S1-9 «⌘Z 한 번에 두 단계» — 묶기는 push-before(안의 pushHistory)라 «묶은 뒤» 표본이 없어 다음 push-after(정렬 등) 뒤 ⌘Z 가 묶기까지 걷었다.
@@ -6095,6 +6149,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
 
   let _targetBlock = null;
   let _targetCell = null; // #5-b: 우클릭한 테이블 바디셀 (병합/해제 대상)
+  let _targetHead = null; // 0.9.14 표 6단계: 고른 헤더 칸 위 우클릭이면 그 표 블럭
   let _targetGridAddr = null; // 그리드 블록: 우클릭한 셀 {r,c,li} — li는 «기존 이미지 줄»이 있을 때만 숫자
   let _targetCmpAddr = null;  // 비교 블록: 우클릭한 «행 셀» {colIdx,rowIdx} — 헤더·여백이면 null
   let _targetLnAddr = null;   // ★1020t2i1 line-host 주인(카드): 우클릭한 줄 {r,c,li|null} — 판정 = window.lnCtxAddAddr
@@ -6107,6 +6162,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     menu.style.display = 'none';
     _targetBlock = null;
     _targetCell = null;
+    _targetHead = null;
     _targetGridAddr = null;
     _targetGridBand = null;
     _targetCmpAddr = null;
@@ -6308,19 +6364,26 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
       : null;
     /* ★t2-04 그리드 셀 병합 — 같은 두 항목을 그리드 갈래로도 쓴다(범위 2칸+ = 병합 · 합친 칸 위 = 해제). 판정은 ⌘M 과 같은 문(grdMergeAction). */
     _targetGridMerge = block.classList.contains('grid-block') ? (window.grdMergeAction?.(block, _gridCellAddrAt(e, block)) || null) : null;
+    // 0.9.14 표 6단계 — 고른 헤더 칸 위 우클릭 = 헤더 합치기/풀기(같은 문 tblHeaderMergeToggle)
+    const _th = block.classList.contains('table-block') ? e.target.closest?.('.tb-table > thead th.cell-selected') : null;
+    _targetHead = _th ? block : null;
+    const _hSel = _th ? block.querySelectorAll('.tb-table > thead th.cell-selected').length : 0;
     const cellMergeItem = document.getElementById('bcm-cell-merge');
     if (cellMergeItem) {
       const tb = _targetCell && _targetCell.closest('tbody');
       const selCount = tb ? tb.querySelectorAll('td.cell-selected').length : 0;
-      cellMergeItem.style.display = ((_targetCell && selCount >= 2) || _targetGridMerge?.kind === 'merge') ? 'flex' : 'none';
+      cellMergeItem.style.display = ((_targetCell && selCount >= 2) || _targetGridMerge?.kind === 'merge' || _hSel >= 2) ? 'flex' : 'none';
     }
+    // 0.9.14 표 5단계 — 고른 본문 칸 위 우클릭 = «칸 그림 넣기»(table-cell-img.js)
+    const cellImgItem = document.getElementById('bcm-cell-img');
+    if (cellImgItem) cellImgItem.style.display = (_targetCell && _targetCell.classList.contains('cell-selected') && _targetCell.closest('tr')?.dataset.rowImg !== 'true') ? 'flex' : 'none';
     const cellUnmergeItem = document.getElementById('bcm-cell-unmerge');
     if (cellUnmergeItem) {
       const merged = !!_targetCell && (
         (parseInt(_targetCell.getAttribute('rowspan') || '1', 10) || 1) > 1 ||
         (parseInt(_targetCell.getAttribute('colspan') || '1', 10) || 1) > 1
       );
-      cellUnmergeItem.style.display = (merged || _targetGridMerge?.kind === 'unmerge') ? 'flex' : 'none';
+      cellUnmergeItem.style.display = (merged || _targetGridMerge?.kind === 'unmerge' || (_hSel === 1 && _th.colSpan > 1)) ? 'flex' : 'none';
     }
 
     // 이미지 메모(2026-09-30) — 에셋 블럭에서만. 메모가 있으면 「고치기」 + 「지우기」.
@@ -6601,16 +6664,24 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
   // #5-b: 셀 병합 / 병합 해제
   document.getElementById('bcm-cell-merge')?.addEventListener('click', e => {
     e.stopPropagation();
-    const gm = _targetGridMerge, gb = _targetBlock;
+    const gm = _targetGridMerge, gb = _targetBlock, hb = _targetHead;
     closeMenu();
     if (gm && gb?.classList.contains('grid-block')) { window.grdMergeToggle?.(gb, null, gm); return; }   // ★t2-04 — 메뉴를 띄울 때 판정한 그대로
+    if (hb) { window.tblHeaderMergeToggle?.(hb); return; }   // 0.9.14 표 6단계 — 헤더 칸
     window.mergeSelectedCells?.();
+  });
+  document.getElementById('bcm-cell-img')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const b = _targetBlock;
+    closeMenu();
+    if (b) window.tblCellImgPick?.(b);
   });
   document.getElementById('bcm-cell-unmerge')?.addEventListener('click', e => {
     e.stopPropagation();
-    const cell = _targetCell, gm = _targetGridMerge, gb = _targetBlock;
+    const cell = _targetCell, gm = _targetGridMerge, gb = _targetBlock, hb = _targetHead;
     closeMenu();
     if (gm?.kind === 'unmerge' && gb?.classList.contains('grid-block')) { window.grdMergeToggle?.(gb, null, gm); return; }   // ★t2-04 — 메뉴를 띄울 때 판정한 그대로(해제)
+    if (hb) { window.tblHeaderMergeToggle?.(hb); return; }   // 0.9.14 표 6단계 — 헤더 칸 풀기
     window.unmergeCell?.(cell);
   });
 
@@ -7089,6 +7160,7 @@ function updateFrameBlock(blockId, partial = {}) {
     if (_setNum('radius', partial.radius, 0, 400)) {
       const r = Number(partial.radius);
       block.style.borderRadius = r + 'px';
+      window.cornerRadii?.writeCorners(block.dataset, 'radius', null);   // 한 값 쓰는 바깥 길 = 모서리 따로 끔(7-3 · 리뷰 ❻)
       applied.radius = r;
     } else return { ok: false, code: 'INVALID', message: 'radius out of range [0, 400]' };
   }
@@ -7264,6 +7336,7 @@ function updateFrameBlock(blockId, partial = {}) {
   }
   // 12) 레이어 패널
   try { window.buildLayerPanel?.(); } catch (_) {}
+  if ('bg' in applied || 'bgImage' in applied || 'bgOpacity' in applied) window.__gdTextTone?.syncFrameTextTone?.(block);   // FRAME-TEXT-AUTO-TONE ⓐ — 배경 키를 쓴 때만 그 프레임 안 글(테두리·크기 등 = 무변)
 
   window.scheduleAutoSave?.();
 

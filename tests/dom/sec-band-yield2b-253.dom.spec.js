@@ -92,3 +92,37 @@ for (const zoom of [40, 100, 200]) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* 253 다시 열림(미카사 21판 · mk21f) — 페이지 «섹션 간격» 50 · 줌 40: 간격 = 화면 20 < 아래 섹션 hitzone 화면 26(css/editor-extra.css .section-hitzone
+ *   height 26×--inv-zoom · z 8 > 띠 z 5) → hitzone 이 위 섹션 경계 위 6 까지 덮어 띠 ±4 를 통째로 먹음 → 아래 섹션이 골라짐. 간격 100(화면 40)·줌 100(화면 50)은 안 겹침.
+ *   G4 띠 ±4 안(안 2 · 밖 2)은 위 섹션 띠 · G5 [지킴] 띠 밖 간격 한가운데(경계 밖 12)는 여전히 아래 섹션 hitzone(골라짐). */
+async function sceneGap(page, zoom, gap) {
+  const errs = await scene(page, zoom, false);
+  await page.evaluate((g) => { document.getElementById('canvas').style.gap = g + 'px'; }, gap);
+  await page.evaluate(() => document.getElementById('bS0').scrollIntoView({ block: 'center' }));
+  await waitStableRect(page, '#bS0');
+  await page.mouse.move(5, 1090); await raf2(page);
+  return errs;
+}
+for (const zoom of [40, 100, 200]) for (const d of [-2, 2]) for (const [dir, go] of [['위', approach], ['아래', approachUp]]) {
+  test(`G4 섹션 간격 50 · 배율 ${zoom}% — 경계 ${d < 0 ? '안' : '밖'} 2px · ${dir}에서 와 끌기 = 섹션 바닥이 는다`, async ({ page }) => {
+    const errs = await sceneGap(page, zoom, 50);
+    const b = await secBox(page), y = b.bottom + d;
+    await go(page, b.x, y);
+    const owner = await who(page, b.x, y);
+    await dragFrom(page, b.x, y, 40, go);
+    const a = await secBox(page);
+    expect(a.h - b.h, `★간격 50 · 배율 ${zoom} · 경계 ${d} = 띠 · 임자 ${owner}`).toBeGreaterThan(40 / b.k - 3);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+test('G5 [지킴] 섹션 간격 50 · 배율 40% — 띠 밖 간격 한가운데(경계 밖 12) 누름 = 아래 섹션 골라짐(hitzone 그대로)', async ({ page }) => {
+  const errs = await sceneGap(page, 40, 50);
+  const b = await secBox(page), y = b.bottom + 12;
+  await approachUp(page, b.x, y);
+  const owner = await who(page, b.x, y);
+  await page.mouse.down(); await page.mouse.up(); await raf2(page);
+  const sel = await page.evaluate(() => document.getElementById('bS1').classList.contains('selected'));
+  expect(sel, `간격 가운데 = 아래 섹션 · 임자 ${owner}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

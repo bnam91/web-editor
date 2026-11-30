@@ -188,6 +188,7 @@ function toggleVariation(sec) {
   all.forEach(s => bindVariationToolbarBtn(s));
   if (window.buildLayerPanel) window.buildLayerPanel();
   window.selectSection(all[nextIdx]);
+  window.liftTextFramesIn?.(all[nextIdx]);   // ★111 미카사 27판 — 새로 보인 안의 잘린 옛 글 프레임을 이 걸음 칸에 같이(옛: 다음 프레임 관찰자 올림이 이력 밖 → ⌘Z = 보이는 채 잘림)
   window.pushHistory('베리에이션 전환');
 }
 

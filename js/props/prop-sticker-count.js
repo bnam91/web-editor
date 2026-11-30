@@ -7,7 +7,7 @@
  *     글리프 표·그 svg 는 js/count-sticker-tool.js(CountSticker.GLYPHS · glyphSvg) 한 자리 — 여기서 path 를 다시 적지 않는다.
  *     아이콘일 때 「시작 번호」「번호 다시 매기기」 행은 숨긴다(뜻이 없다 — 순번은 그대로 세고 있어 1/A 로 돌아오면 산다).
  *     「아이콘 고르기…」 = 레포의 기존 고르개(openIconifyModal · 인터넷 필요)를 그대로 부른다 — 받은 svg 는 쓸 때·그릴 때 거른다.
- *   ★프리셋(번호 · 포인트) — 절 맨 아래. 값은 도구의 표(CountSticker.PRESETS) 한 자리 · 누르면 이 섹션의 마킹 전부에(스위치와 무관) · 히스토리 한 칸.
+ *   ★프리셋(번호 · 포인트) — Type 띠 맨 위 select(A3 261128). 값은 도구의 표(CountSticker.PRESETS) 한 자리 · 누르면 이 섹션의 마킹 전부에(스위치와 무관) · 히스토리 한 칸.
  *   ★Label 절(1013t2B5) — 마커 옆 텍스트 라벨: 글자(블럭마다 · 일괄 안 함) · 위치 · 크기 · 굵기 · 글자색(이 넷은 「섹션 전체」 스위치를 따른다).
  *   ★「모서리」 행(2차) — 사각 모양일 때만. 값 = 한 변의 %(data-count-radius). 키가 없는 옛 블럭은 고정 8px 그대로 그려진다.
  *     그리기는 js/blocks/sticker-block.js(_countLabelHTML) — 라벨은 마커 블럭 «안»의 자식이고 상자(선택·손잡이)는 마커 그대로다.
@@ -21,7 +21,7 @@
  */
 
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { layoutSizeRowHTML } from './_layout-section.js';   // 표준 Layout(std128 W5 · 마킹 크기)
+import { layoutSizeRowHTML, layoutSlotNumberHTML } from './_layout-section.js';   // 표준 Layout(std128 W5 · 마킹 크기)
 import { checkHTML, wireNumberScrub } from './_helpers.js';   // check 부품(현빈 261123 · 태양 §2c)
 
 const SIZE_MIN = 10, SIZE_MAX = 600;
@@ -129,6 +129,13 @@ export function countSections(block) {
      갈리게 「라벨 ~」 으로 부른다. */
   return {
     kind: `
+      <div class="prop-row">${/* A3(지디 261128 · g2#4) — 프리셋 = Type 띠 맨 위 select 한 줄(어노테이션·스티커 #stk-preset-select 꼴) · 옛 절 맨 아래 큰 단추 둘 걷음 · 값 = CountSticker.PRESETS 그대로 · title = 옵션(G5 가 맞댄다) */ ''}
+        <select class="prop-select" id="stk-count-presets" aria-label="프리셋" style="flex:1;min-width:0;">
+          <option value="">프리셋 선택...</option>
+          <option value="number" data-count-preset="number" title="번호 — 원 · 검정 배경 · 흰 숫자 (기본 꼴로 되돌린다 · 이 섹션의 마킹 전부)">번호</option>
+          <option value="point" data-count-preset="point" title="포인트 — 둥근 네모(모서리 25%) · 검정 배경 · 흰 꺾쇠 아이콘 + 흰 라벨 글자(라벨이 없을 때) (이 섹션의 마킹 전부)">포인트</option>
+        </select>
+      </div>
       <div class="prop-row"><span class="prop-label">표기</span>
         <div class="prop-align-group" id="stk-count-style">
           <button class="prop-align-btn${on(style === 'num')}" data-count-style="num" title="숫자 (1 · 2 · 3)">1</button>
@@ -162,31 +169,24 @@ export function countSections(block) {
       <!-- ★프리셋 title 은 ★값의 둘째 명부다(1013t2 D2 이후 한 번 썩었다 — 코드는 고치고 title 은 안 고쳤다).
            ★값은 js/count-sticker-tool.js COUNT_STK_PRESETS 가 정본 — 여기 title 은 그 값을 «말로」 베낀 것뿐이니
            프리셋 값을 고치면 이 title 도 같이 고쳐라(tests/unit/marking-glyph.test.mjs G5 가 둘을 맞댄다). -->
-      <div class="prop-type-group prop-preset-group" id="stk-count-presets">
-        <button class="prop-preset-btn" data-count-preset="number" title="번호 — 원 · 검정 배경 · 흰 숫자 (기본 꼴로 되돌린다 · 이 섹션의 마킹 전부)">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><line x1="8" y1="5.5" x2="8" y2="10.5"/></svg><span>번호</span>
-        </button>
-        <button class="prop-preset-btn" data-count-preset="point" title="포인트 — 둥근 네모(모서리 25%) · 검정 배경 · 흰 꺾쇠 아이콘 + 흰 라벨 글자(라벨이 없을 때) (이 섹션의 마킹 전부)">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><polyline points="7 5.5 9.5 8 7 10.5"/></svg><span>포인트</span>
-        </button>
-      </div>`,
+`,
     content: `
     <div id="stk-count-label-section">
       <div class="prop-row">
         <textarea class="prop-textarea" id="stk-count-label" rows="2" placeholder="마커 옆에 붙는 글자 (비우면 라벨 없음)" aria-label="라벨 글자"></textarea>
       </div>
       <div class="prop-row"><span class="prop-label">위치</span>
-        <div class="prop-align-group" id="stk-count-label-pos">
-          <button class="prop-align-btn${on(labelPos === 'left')}" data-label-pos="left" title="마커 왼쪽">
+        <div class="prop-align-group" id="stk-count-label-pos">${/* rpqa g2#5 — 단추 넷이 라벨 옆 폭(≈119)에 28 넷+틈(124)이 안 들어가 넷째가 둘째 줄로 → 넷이 폭을 나눠 한 줄 */ ''}
+          <button class="prop-align-btn${on(labelPos === 'left')}" data-label-pos="left" style="flex:1 1 0;min-width:0" title="마커 왼쪽">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="8" r="2"/><line x1="2.5" y1="8" x2="7.5" y2="8"/></svg>
           </button>
-          <button class="prop-align-btn${on(labelPos === 'right')}" data-label-pos="right" title="마커 오른쪽">
+          <button class="prop-align-btn${on(labelPos === 'right')}" data-label-pos="right" style="flex:1 1 0;min-width:0" title="마커 오른쪽">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="4" cy="8" r="2"/><line x1="8.5" y1="8" x2="13.5" y2="8"/></svg>
           </button>
-          <button class="prop-align-btn${on(labelPos === 'top')}" data-label-pos="top" title="마커 위">
+          <button class="prop-align-btn${on(labelPos === 'top')}" data-label-pos="top" style="flex:1 1 0;min-width:0" title="마커 위">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="12" r="2"/><line x1="5" y1="5" x2="11" y2="5"/></svg>
           </button>
-          <button class="prop-align-btn${on(labelPos === 'bottom')}" data-label-pos="bottom" title="마커 아래">
+          <button class="prop-align-btn${on(labelPos === 'bottom')}" data-label-pos="bottom" style="flex:1 1 0;min-width:0" title="마커 아래">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="4" r="2"/><line x1="5" y1="11" x2="11" y2="11"/></svg>
           </button>
         </div>
@@ -197,18 +197,14 @@ export function countSections(block) {
     /* std128 W5 — 모서리는 사각에만 · 표준 Appearance 의 radius 칸으로(절 html 이 아니라 값 — prop-sticker.js 가 Opacity 와 «한 부품»에 넣는다 · 옛 슬라이더 stk-count-radius 걷음 · 값 = 한 변의 % · 키 countRadius) */
     appearanceRadius: shape !== 'square' ? null : { numberId: 'stk-count-radius-num', value: radiusPct, min: RADIUS_MIN, max: RADIUS_MAX },
     typography: `
-      <div class="prop-row"><span class="prop-label">라벨 크기</span>
-        <input type="range" class="prop-slider" id="stk-count-label-size" min="${FS_MIN}" max="${FS_MAX}" step="1" value="${labelSize}">
-        <input type="number" class="prop-number" id="stk-count-label-size-num" min="${FS_MIN}" max="${FS_MAX}" value="${labelSize}">
-      </div>
+      ${layoutSlotNumberHTML({ id: 'stk-count-label-size-num', label: '라벨 크기', min: FS_MIN, max: FS_MAX, value: labelSize })}${/* rpqa g2#6 — 늘 보이는 슬라이더 stk-count-label-size 걷음(std128 W5 꼴 · 숫자 칸 id·범위·키 무변) */ ''}
       <div class="prop-row"><span class="prop-label">라벨 굵기</span>
         <select class="prop-select" id="stk-count-label-weight" aria-label="라벨 굵기">
           ${labelWeightOptions(labelWeight)
             .map(([w, t]) => `<option value="${w}"${labelWeight === w ? ' selected' : ''}>${t}</option>`).join('')}
         </select>
-      </div>`,
-    fill: `
-      <div class="prop-color-row">
+      </div>
+      <div class="prop-color-row" data-own="typography">${/* A1(지디 261128 · g2#7) — 라벨 글자색 = Typography(라벨 크기·굵기 옆) · 옛 Fill · id·키 무변 */ ''}
         <span class="prop-label">라벨 색</span>
         ${colorFieldHTML({ idPrefix: 'stk-clabel', hex: labelColor, alpha: parseAlphaFromColor(labelColor) })}
       </div>`,
@@ -372,13 +368,12 @@ export function wireCountSection(panel, block, rerender) {
   });
 
   /* 프리셋 — 이 섹션의 마킹 전부에 한 벌을 깐다(스위치와 무관). 색·모양·표기 칸이 다 바뀌므로 패널을 다시 그린다. */
-  panel.querySelectorAll('#stk-count-presets [data-count-preset]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (!CS?.applyPreset) return;
-      if (!CS.applyPreset(sec(), btn.dataset.countPreset)) return;
-      commit('마킹 프리셋');
-      window.showStickerProperties?.(block);
-    });
+  panel.querySelector('#stk-count-presets')?.addEventListener('change', (e) => {   // A3 — select 한 줄(옛 단추 click 과 같은 길)
+    const k = e.target.value; e.target.value = '';
+    if (!k || !CS?.applyPreset) return;
+    if (!CS.applyPreset(sec(), k)) return;
+    commit('마킹 프리셋');
+    window.showStickerProperties?.(block);
   });
 
   /* ── Label 절(옆 라벨 · 1013t2B5) ─────────────────────────────────────────────── */
@@ -410,8 +405,8 @@ export function wireCountSection(panel, block, rerender) {
   });
 
   /* 크기 — 스위치를 따른다. 마커 크기와는 따로다(자기 칸). */
-  const lsS = $('stk-count-label-size'), lsN = $('stk-count-label-size-num');
-  if (lsS && lsN) {
+  const lsN = $('stk-count-label-size-num');
+  if (lsN) {
     const applyLabelSize = (raw) => {
       const v = parseInt(raw, 10);
       if (!Number.isFinite(v)) return;
@@ -422,14 +417,13 @@ export function wireCountSection(panel, block, rerender) {
       const w = int(block.dataset.sizeW, int(block.dataset.size, 56));
       const kept = _fsRatio.get(block) || {};
       _fsRatio.set(block, { ...kept, w: String(w), ls: String(next), lsRatio: w > 0 ? next / w : 1 });
-      lsS.value = String(next); lsN.value = String(next);
+      lsN.value = String(next);
       redraw();
       syncCountGroup(block, ['countLabelSize']);
     };
     const doneLs = () => commit('마킹 라벨 크기');
-    lsS.addEventListener('input', () => applyLabelSize(lsS.value));
     lsN.addEventListener('input', () => applyLabelSize(lsN.value));
-    lsS.addEventListener('change', doneLs);
+    wireNumberScrub($('stk-count-label-size-num-scrub'), lsN, { min: FS_MIN, max: FS_MAX });
     lsN.addEventListener('change', doneLs);
   }
 

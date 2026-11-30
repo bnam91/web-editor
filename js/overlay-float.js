@@ -725,6 +725,7 @@ function _rehost(posEl, host, before) {
   if (before && before !== posEl && before.parentElement === host) host.insertBefore(posEl, before);
   else host.appendChild(posEl);
   _applyOverlayPos(posEl, x, y);
+  window.__gdTextTone?.syncFrameTextTone?.(posEl);   // 0.9.14 278 ② — 주인 바뀜 = 바탕 바뀜 → 자동 색 다시(끌어 놓기·레이어 섹션 놓기·여럿 끌기 모두 이 문)
   return true;
 }
 /* ★IAL-03 ①(188행 · 새는 길 = 레이어 패널 끌기) — 떠 있는 것을 레이어 섹션 목록에 놓으면 흐름(.section-inner)에 넣지 않는다:
@@ -776,6 +777,22 @@ export function bindFloatMoveDrag(posEl) {
     let startLeft = parseFloat(posEl.style.left) || 0;
     let startTop = parseFloat(posEl.style.top) || 0;
     let moved = false;
+    /* ★150 MULTISEL-DRAG-ONLY-GRABBED-01(미카사 7판 · 지디 261128 승인) — 고른 떠 있는 단위가 여럿이면 «같이» 끈다(FigCraft·Figma: 고른 것 전부 같은 델타).
+       자석·탄성은 잡은 것 기준 한 번 · 나머지는 잡은 것의 «캔버스 이동»(화면 rect 차 ÷ 줌 · 캔버스 원점 기준이라 끄는 중 스크롤에도 맞음)만큼 · 놓을 때 각자 제 섹션 안 주인 다시(_rehost).
+       잡은 것이 안 골라졌으면(고르지 않은 블럭을 바로 끔) 그것만 — 옛 그대로. ⌥끌기 복제도 이 길(사본들이 골라진 채 잡은 사본에 mousedown 이 넘어옴 · alt-click-layer-select.js). */
+    const _isSel = posEl.classList.contains('selected') || !!posEl.querySelector('.selected');
+    const peers = !_isSel ? [] : [...new Set([...document.querySelectorAll('#canvas .selected')].map((el) => el.closest?.('[data-overlay-block="true"]')).filter(Boolean))]
+      .filter((u) => u !== posEl && !u.contains(posEl) && !posEl.contains(u))
+      .filter((u, _i, a) => !a.some((o) => o !== u && o.contains(u)))
+      .map((u) => ({ el: u, l: parseFloat(u.style.left) || 0, t: parseFloat(u.style.top) || 0 }));
+    const _canvasEl = document.getElementById('canvas');
+    const _g0 = posEl.getBoundingClientRect(), _c0 = _canvasEl?.getBoundingClientRect();
+    const _movePeers = () => {
+      if (!peers.length || !_c0) return;
+      const r = posEl.getBoundingClientRect(), c = _canvasEl.getBoundingClientRect();
+      const dx = ((r.left - c.left) - (_g0.left - _c0.left)) / zoom, dy = ((r.top - c.top) - (_g0.top - _c0.top)) / zoom;
+      for (const p of peers) if (p.el.isConnected) _applyOverlayPos(p.el, p.l + dx, p.t + dy);
+    };
     /* ★히스토리는 «양쪽 끝»을 찍는다(js/drag-history.js). 옛 판은 시작만 찍어서
        ⑴뒤에 우측패널(push-after)이 오면 ⌘Z 한 번이 둘을 같이 먹고 ⑵undo→redo 로
        이동이 영영 사라졌다. 형제 제스처(T-068 리사이즈)는 이미 이 규약이다. */
@@ -878,7 +895,9 @@ export function bindFloatMoveDrag(posEl) {
           const nx = startLeft + (ev.clientX - startClientX) / zoom + dx, ny = startTop + (ev.clientY - startClientY) / zoom + dy;
           sec.appendChild(posEl); box = sec; inFrame = false;
           _applyOverlayPos(posEl, nx, ny);
-          [startLeft, startTop] = freeSpace ? [nx, ny] : _toRawStart(nx, ny); startClientX = ev.clientX; startClientY = ev.clientY;
+          /* ★300행 차례(261127 · 지디 결정 ㉠) — nx/ny 는 이미 «커서 날 자리»(탄성 전)다. 옛 판은 이걸 탄성 «출력»으로 보고 _toRawStart 로 되돌려
+             이 한 사건에 섹션 가장자리를 넘으면 탄성(자석·저항)을 건너뛰었다(손 1·2 걸음 = 커서 따라감 · 4 걸음 = 자석에 붙음). 날 자리 그대로 시작점 → 아래 탄성이 한 번 건다. */
+          [startLeft, startTop] = [nx, ny]; startClientX = ev.clientX; startClientY = ev.clientY;
         }
       }
       const hover = (!trulyFree && !inFrame && window._findSectionAt) ? window._findSectionAt(ev.clientX, ev.clientY) : null;   // t13D-06 — 프레임 안 오버레이는 섹션을 안 넘나든다
@@ -927,6 +946,7 @@ export function bindFloatMoveDrag(posEl) {
         cy = clVisTop + clampH / 2 - posEl.offsetHeight / 2;
       }
       _applyOverlayPos(posEl, cx, cy);
+      _movePeers();   // 150 — 잡은 것이 간 만큼 나머지 고른 떠 있는 단위
       if (_guide) SG.showGuides(posEl, box, zoom); else SG?.hideGuides();
       lastClientX = ev.clientX; lastClientY = ev.clientY;
       window.scheduleAutoSave?.();
@@ -938,7 +958,16 @@ export function bindFloatMoveDrag(posEl) {
       window.SmartGuides?.hideGuides();   // t13D-04
       if (moved) {
         if (!freeSpace) _rehost(posEl, _dropHostAt(posEl, sec, lastClientX, lastClientY));   // S5-2 · S1-5 — ⌘ = «이 좌표계 그대로»(재부모 안 함 · 끌기 중 섹션 넘나들기와 같은 어휘)
-        if ((floatHostOf(posEl) || sec) !== host0) window.buildLayerPanel?.();   // S5-2 «레이어 패널 갱신 안 됨»
+        /* 150 — 같이 끈 단위도 «각자» 제 섹션 안에서 놓인 자리(가운데) 아래 주인으로(섹션은 안 갈아탐 · ⌘ 면 그대로) */
+        let _peerRehosted = false;
+        if (!freeSpace) for (const p of peers) {
+          const ps = p.el.isConnected && p.el.closest('.section-block');
+          if (!ps) continue;
+          const pr = p.el.getBoundingClientRect();
+          if (_rehost(p.el, _dropHostAt(p.el, ps, pr.left + pr.width / 2, pr.top + pr.height / 2))) _peerRehosted = true;
+        }
+        if ((floatHostOf(posEl) || sec) !== host0) window.__gdTextTone?.syncFrameTextTone?.(posEl);   // 0.9.14 278 ② — 프레임 밖으로 나간 순간 onMove 가 sec.appendChild 로 이미 옮겨 _rehost 는 «같은 주인»이라 빠진다 → 시작 주인과 견줘 맞춤(인텔 탐침 FL1)
+        if ((floatHostOf(posEl) || sec) !== host0 || _peerRehosted) window.buildLayerPanel?.();   // S5-2 «레이어 패널 갱신 안 됨»
         /* ★«끝 표본» — 시작 표본(_hist.arm)과 짝이다. 둘 다 있어야 앞뒤 어느 이웃
            (push-before 삽입 · push-after 패널)을 만나도 표본이 빈 칸 없이 이어진다. */
         window.pushHistory?.('Ignore Auto Layout 이동');

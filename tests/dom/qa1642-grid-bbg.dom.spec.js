@@ -17,7 +17,7 @@ async function scene(page) {
     window.updateGridBlock(g.id, { blockBg: { on: true, color: '#ff0000' } }); window.showGridProperties(g);
     return g.id;
   });
-  await expect(page.locator('#grd-bbg-toggle')).toBeChecked();
+  await expect(page.locator('#grd-bbg-fill-remove')).toBeAttached();   // ★기대 바뀜(rpqa A5 · 지디 261128 g3#4 — 켬/끔 = Fill 머리 ＋/− · 옛 «켜기» 체크 걷음 · 키 blockBgOn 그대로)
   return { errs, id };
 }
 

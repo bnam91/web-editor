@@ -131,31 +131,48 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
     }
   })(path.join(ROOT, 'js'));
 
-  let numberInputs = 0, withPropNumber = 0;
-  const outsideList = [];          // type=number 인데 .prop-number 가 «없는» 칸 = 옛 목록의 구멍
-  const propNumberNotNumber = [];  // .prop-number 인데 input[type=number] 가 «아닌» 것
-  for (const f of files) {
-    if (f.endsWith('prop-number-commit-guard.js')) continue;   // 이 파일의 주석엔 예시 마크업이 있다
-    const src = fs.readFileSync(f, 'utf8');
-    const rel = path.relative(ROOT, f);
-    for (const m of src.matchAll(/<(input|select|textarea)\b[\s\S]*?>/g)) {
-      const tag = m[0];
-      const isNum = m[1] === 'input' && /type\s*=\s*["']number["']/.test(tag);
-      const hasCls = /\bprop-number\b/.test(tag);
-      const line = src.slice(0, m.index).split('\n').length;
-      if (isNum) { numberInputs++; if (hasCls) withPropNumber++; else outsideList.push(`${rel}:${line}`); }
-      else if (hasCls) propNumberNotNumber.push(`${rel}:${line} <${m[1]}>`);
+  const census = (srcs) => {   // srcs = [{ rel, src }] — ⒠ 양성대조가 심은 표본을 같은 함수로 센다(제품 파일 손 0)
+    let numberInputs = 0, withPropNumber = 0;
+    const outsideList = [];          // type=number 인데 .prop-number 가 «없는» 칸 = 옛 목록의 구멍
+    const propNumberNotNumber = [];  // .prop-number 인데 input[type=number] 가 «아닌» 것
+    for (const { rel, src } of srcs) {
+      for (const m of src.matchAll(/<(input|select|textarea)\b[\s\S]*?>/g)) {
+        const tag = m[0];
+        const isNum = m[1] === 'input' && /type\s*=\s*["']number["']/.test(tag);
+        const hasCls = /\bprop-number\b/.test(tag);
+        const line = src.slice(0, m.index).split('\n').length;
+        if (isNum) { numberInputs++; if (hasCls) withPropNumber++; else outsideList.push(`${rel}:${line}`); }
+        else if (hasCls) propNumberNotNumber.push(`${rel}:${line} <${m[1]}>`);
+      }
     }
-  }
+    return { numberInputs, withPropNumber, outsideList, propNumberNotNumber };
+  };
+  const srcs = files.filter((f) => !f.endsWith('prop-number-commit-guard.js'))   // 이 파일의 주석엔 예시 마크업이 있다
+    .map((f) => ({ rel: path.relative(ROOT, f), src: fs.readFileSync(f, 'utf8') }));
+  const { numberInputs, withPropNumber, outsideList, propNumberNotNumber } = census(srcs);
 
   // ⒜ 양성대조 — 센서스가 실제로 세고 있다(정규식이 0건을 세고 초록나는 것 방지)
-  assert.ok(numberInputs > 150, `센서스가 깨졌다: input[type=number] 를 ${numberInputs}개밖에 못 셌다`);
+  /* ★기대 바뀜(rpqa asks S13 g2#13): 150 → 140 — 코인 두께·광택·번짐 손짠 <input type=number> 셋이 공용 슬롯 숫자(layoutSlotNumberHTML 한 줄)로 들어감(148) · 양성대조 뜻(정규식이 0건을 세는가) 그대로 */
+  /* ★기대 바뀜(rpqa 0914 공용 S15 · g1#24): 140 → 130 — 글 패딩 손짠 <input type=number> 넷(상하·좌우·좌측·우측)이 공용 패딩 슬롯(layoutPadSlotHTML · _layCell 한 줄)으로 들어감 = 144 → 140(−4 · S15 손짠 줄 → 슬롯) · 양성대조 뜻 그대로 */
+  assert.ok(numberInputs > 130, `센서스가 깨졌다: input[type=number] 를 ${numberInputs}개밖에 못 셌다`);
 
   // ⒝ ★핵심 — 옛 «목록»(.prop-number)은 이 중 일부만 덮었다. 타입 주도는 전부 덮는다.
   assert.ok(outsideList.length > 0,
     '목록 밖 칸이 0개다 — 전제가 바뀌었으면 이 검사의 뜻(목록은 못 따라온다)부터 다시 써라');
   assert.ok(numberInputs > withPropNumber,
     `목록이 전부를 덮는다고 나왔다(${withPropNumber}/${numberInputs}) — 센서스를 의심하라`);
+
+  // ⒠ ★래칫 — 표준 밖 칸(type=number · .prop-number 없음)이 «늘지 않는다» · 늘면 빨강 · 줄면 찍기만(dom-fixed-wait W3 꼴 · 줄었으면 기준선을 내려라)
+  /* 기준선 26 = c2a861e43(열차)·4900ea97c(공용 머리)·S15 세 판 실측 26 · 탑 261130 ⒠
+     ⚠️이 칸 전: js/ 에 표준 밖 칸 하나 심어도 N5 초록 — ⒜(numberInputs > 130)·⒝(outside > 0 · number > withProp)는 «증가»를 안 본다 */
+  const OUTSIDE_BASE = 26;
+  if (outsideList.length < OUTSIDE_BASE) console.log(`[N5 ⒠] 표준 밖 칸 ${OUTSIDE_BASE} → ${outsideList.length} — 줄었다(좋다) · 기준선을 내려라`);
+  assert.ok(outsideList.length <= OUTSIDE_BASE,
+    `★표준 밖 칸이 ${OUTSIDE_BASE} → ${outsideList.length} 로 늘었다 — 새 칸은 .prop-number(공용 부품)로:\n${outsideList.join('\n')}`);
+  // ⒠ 양성대조 — 같은 센서스에 표준 밖 칸 하나를 심으면 기준선을 넘는다(래칫이 실제로 운다)
+  const planted = census([...srcs, { rel: '(심은 표본)', src: '<input type="number" id="n5-plant">' }]).outsideList.length;
+  assert.equal(planted, outsideList.length + 1, '⒠ 양성대조: 심은 표준 밖 칸을 센서스가 못 셌다');
+  if (outsideList.length === OUTSIDE_BASE) assert.ok(!(planted <= OUTSIDE_BASE), '⒠ 양성대조: 기준선에서 하나 심어도 래칫이 안 운다');
 
   // ⒞ .prop-number 를 단 것 중 input[type=number] 가 아닌 건 <select> 뿐이어야 한다
   //    (HTMLInputElement 가드가 그것들을 이미 뺀다. <input type=text class=prop-number> 가
@@ -166,7 +183,12 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
 
   // ⒟ 규약의 재료(min/max)가 실제로 칸에 붙어 있다 — 「속성이 SSOT」라는 전제의 실측
   // ★150 → 130(탑 261127 std128 모음): W2·W1 이 손짠 <input class="prop-number"> 를 공용 layoutSlotNumberHTML(_layout-section · 같은 .prop-number 를 «템플릿 한 줄»에서 그림)로 옮겨 소스 글자 수가 줄었다(be110f13b 194 → 19f3b8b3b 175 줄) — 표준을 «떠난» 게 아니라 «공용 부품으로 들어간» 것 · 표준 밖 칸이 늘면 위 ⒜·⒝가 먼저 운다
-  assert.ok(withPropNumber > 130,
+  // ★기대 바뀜 130 → 120(rpqa 0914 공용 S2): 바닥 945095b34 에서 이미 129(갈래 합침 — 손짠 칸이 공용 슬롯으로) · S2 가 grid «위아래 여백» 손짠 칸을 layoutPadSlotHTML 로 옮겨 128 — 위와 같은 까닭(공용 부품으로 들어감)
+  /* ★기대 바뀜(rpqa asks A2·A9 · 지디 261128): 130 → 120 — frame 배경 투명도(ss-bgopa-num)·banner02 텍스트 X/폭/Y 손짠 <input class="prop-number"> 넷이 공용 부품(layoutSlotNumberHTML · liveXY · layoutSizeRowHTML one)으로 들어갔다(같은 .prop-number · 소스 글자만 줄어듦 · 125) */
+  /* ★기대 바뀜(rpqa w8 g2#6·14·30 · 탑 261128): 130 → 120 — count 라벨 크기·glow 넷·buzz 칸이 손짠 <input class="prop-number"> 에서 공용 layoutSlotNumberHTML 로 들어갔다(같은 .prop-number · 소스 글자만 줄어듦 · d05834ab2 = 127) · asks 갈래도 같은 까닭으로 120 */
+  /* ★기대 바뀜(rpqa 0914 공용 · train b5a4a7701 merge 261129): 120 → 110 — 공용 S2·S11 과 asks A2·A9·w8 가 «서로 다른» 손짠 칸을 공용 부품으로 옮겨 합친 판 = 118(양쪽 다 위와 같은 까닭 · 표준 밖 칸은 ⒜·⒝ 가 먼저 운다) */
+  /* ★기대 바뀜 잼(탑 261130): w8+asks 얹은 열차 c2a861e43 = 119 · 공용 머리 = 118 · S15(글 패딩 손짠 칸 넷 → layoutPadSlotHTML) = 114 — 하한 110 그대로 · ⚠️양성대조(표준 밖 칸 하나 심음 → N5 초록) = ⒜·⒝ 는 표준 밖 칸 «증가»를 못 잡는다(outside 26 은 열차·머리·S15 모두 같음) */
+  assert.ok(withPropNumber > 110,
     `.prop-number 표준 칸이 ${withPropNumber}개로 줄었다 — 표준을 안 쓰는 칸이 늘었다면 그쪽부터 보라`);
 });
 
@@ -259,6 +281,8 @@ test('N9 ★센서스 — «빈 값을 값으로 다루는» 패널은 모두 �
       declared.add(rel);
       declaredFields.push(`${rel}  ${id}`);
     }
+    /* runtime 선언 — 표준 부품 칸(마크업에 data-empty 를 못 다는 칸)에 배선이 단 data-empty(가드는 실행 때 속성을 읽는다 · rpqa asks A9) */
+    for (const m of codeOnly(src).matchAll(/\.dataset\.empty\s*=\s*'(auto|meaningful)'/g)) { declared.add(rel); declaredFields.push(`${rel}  (runtime ${m[1]})`); }
   }
 
   // ⒜ 양성대조 + 목록 못 박기 (2026-09-21 실측: 233칸 중 13칸이 선언돼 있다)
@@ -283,6 +307,7 @@ test('N9 ★센서스 — «빈 값을 값으로 다루는» 패널은 모두 �
        ⛔장식이 아니다 — 빈 값에 뜻이 있다(열차 train/1121-fx 단위 전수에서 잡힘). */
     'js/liner-transform.js',          // lnr-radius — 비우면 자동(옛 곡률 / 둥글게는 글 길이)
     /* ★기대 바뀜(L4b · 현빈 L-2): annot-label-w = 표준 Layout 부품 칸(빈 칸 = 옛 값 되돌림 · 자동 = 너비 모드 드롭다운 #annot-label-w-mode) ⇒ 「빈 값 = 자동」 길이 없어져 선언 빠짐 */
+    /* ★기대 바뀜(rpqa asks A9 · 지디 261128 g4#15): bn2-h/tx/tw/ty = 표준 부품 칸 — 선언 = 배선 «el.dataset.empty = 'auto'»(아래 runtime 갈래 · 가드는 실행 때 data-empty 속성을 읽는다) · 비움 = Tuned 걷힘을 DOM rpqa-asks-a9 N2 가 잰다 */
     'js/props/prop-banner02.js',     // bn2-h/tx/tw/ty — bindAutoNum: 비우면 플래그를 걷고 프리셋/자동
     'js/props/prop-comparison.js',   // .cmp-row-h    — :251 raw==='' → arr[ri]=null
     'js/props/prop-graph.js',        // grb-fillmax-number — 1012t1G3: 비우면 dataset.fillMax 를 지운다 = 기본 분모 100(placeholder 가 그 값)

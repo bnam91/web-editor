@@ -163,7 +163,7 @@ test('O4 눈 끄면 0겹(값 보존) · ✕ → 키 전부 지움 · outerHTML �
   await page.click('#txt-fxob-del');
   await page.waitForFunction(() => !document.getElementById('txt-fxob-card'));
   expect(await ds(page, 'eT')).toEqual({});
-  expect(await page.evaluate(() => { window.deselectAll?.(); return getComputedStyle(document.getElementById('eTF')).overflow; }), '✕ 뒤 프레임은 다시 자른다(옛 동작)').not.toBe('visible');
+  expect(await page.evaluate(() => { window.deselectAll?.(); return getComputedStyle(document.getElementById('eTF')).overflow; }), '✕ 뒤 프레임 = 글 프레임 기본(안 자름) — ★기대 바뀜 111 ⓑ(현빈 261129 16:59): 글 프레임 기본 안 자름(둥근·내용 자르기 켬·내부 외곽선만 자름)').toBe('visible');
   expect(await page.evaluate(() => document.getElementById('eT').outerHTML.replace(/ selected\b/g, '')), '★바이트 동일').toBe(before);
   expect(errs).toEqual([]);
 });

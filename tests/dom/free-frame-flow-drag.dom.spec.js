@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* free-frame-flow-drag.dom.spec.js — B2 (현빈 2026-10-01 「프레임 안 그리드블럭이 자유 드래그로 좌표이동이 안 된다」)
  * 원인: 패널 삽입 공용 경로(insertAfterSelected)가 자유배치 프레임에 «absolute 아닌 .row» 째 넣었고,
  *       드래그 문(block-drag.js)은 position!=='absolute' 이면 빠졌다. 그리드만이 아니라 같은 경로의 컴포넌트 전부.
@@ -148,7 +149,7 @@ test('F6 ★폭 100% 그리드(실물 렌더)도 처음 끌 때 좌우로 움직
         ★`free` 쪽은 ★아래 ★`F6f` 가 ★돌린다. */
   expect(box.attr, '★전제: 이 칸은 ★★«속성 없음»을 잰다 — ★속성이 ★붙어 있다').toBe(null);
   expect(box.radius, '★전제: `data-radius` 가 붙어 있다 — ★radius 규칙(0,3,0)이 ★축을 ★먹는다').toBe(null);
-  expect(box.ov, '★★전제: ★속성이 ★없는데 ★안 자른다 — ★2026-10-10 의 ★«기본 = 자름»이 ★죽었다').toBe('hidden');
+  expect(box.ov, '★★전제: ★속성이 ★없는데 ★안 자른다 — ★2026-10-10 의 ★«기본 = 자름»이 ★죽었다').toBe('clip');
   /* ⚰️★2026-10-10 2차: 「★기본(자르는) 프레임인데 ★밖으로 나갔다」 ⇒ `<= fw` 였다(★죔이 ★가뒀다).
      ★★★현빈 1010t1c1 로 ★뒤집혔다 — ★나간 채 ★남고 ★나간 부분은 ★CSS 가 ★가린다. */
   expect(box.l + box.w, `★★놓으니 ★★제자리로 ★돌아갔다 (오른끝 ${box.l + box.w} · fw ${box.fw})`
@@ -166,7 +167,7 @@ test('F6c ★★「내용 자르기」 ★켬(`true`) — ★★기본과 ★같
     const g = document.getElementById('grdOld'); window.renderGridBlock(g); window.bindBlock(g); g.classList.add('selected');
   });
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('fr1')).overflow),
-    '★전제: 토글을 켰는데 computed overflow 가 ★hidden 이 아니다 — CSS 가 바뀌었다').toBe('hidden');
+    '★전제: 토글을 켰는데 computed overflow 가 ★hidden 이 아니다 — CSS 가 바뀌었다').toBe('clip');
   await dragBy(page, 'grdOld', 100, 50);
   await dragBy(page, 'grdOld', 400, 0);
   const box = await page.evaluate(() => { const r = document.getElementById('rowOld'); return { l: parseInt(r.style.left, 10), w: r.offsetWidth, fw: document.getElementById('fr1').offsetWidth, p: r.parentElement.id }; });

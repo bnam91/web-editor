@@ -71,7 +71,8 @@
      단추      `.prop-action-btn`                          (★선례 sec-bg-img-empty)
    ═══════════════════════════════════════════════════════════════════════════ */
 /* ★★글자 이스케이프는 ★정본 하나다 — ⛔사본 금지(★게이트 tests/unit/name-axes-to-markup ★X9 가 잡는다). */
-import { escHtml, checkHTML } from './_helpers.js';
+import { escHtml, checkHTML, wireNumberScrub } from './_helpers.js';
+import { layoutSlotNumberHTML } from './_layout-section.js';   // S13 — 번짐 = 표준 슬롯 숫자(코인과 같은 꼴)
 
 /* ★★축의 ★사람 글 — ★★시안 `:264~318` 의 ★글자 ★그대로다. ⛔내가 지어낸 말이 ★하나도 없다.
    ★`RANGES` 는 ★키만 준다(수는 거기서 읽고 ★글은 여기서). ★선례 = prop-sticker-glow.js:9 `KIND_LABEL`.
@@ -169,6 +170,9 @@ function _rows(P) {
 function _sliderRow(key, cfg, R) {
   const r = R[key] || {};
   const v = Number.isFinite(cfg[key]) ? cfg[key] : (r.min ?? 0);
+  /* S13 g2#13(탑 261128 ⓑ) — 「번짐」 = 코인 번짐과 같은 꼴(일부러 맞춤 · coin-sticker-1013t2 C3 가 둘을 맞댄다) ⇒ 둘 다 표준 슬롯 숫자 · 수 칸 표식 data-fxpart-axis 그대로(배선 = 슬라이더 없어도 같은 길 · rng?.) */
+  if (key === 'blur') return layoutSlotNumberHTML({ id: 'sec-fxpart-blur-num', label: _lbl(key), value: v, min: r.min, max: r.max })
+    .replace('id="sec-fxpart-blur-num"', `id="sec-fxpart-blur-num" data-fxpart-axis="${escHtml(key)}"`);
   return `
       <div class="prop-row">
         <span class="prop-label">${escHtml(_lbl(key))}</span>
@@ -472,6 +476,7 @@ export function wireSecParticles(sec, rerender) {
       const got = cur()[key];
       if (Number.isFinite(got)) { num.value = got; if (rng) rng.value = got; }
     };
+    if (!rng) wireNumberScrub(document.getElementById(num.id + '-scrub'), num, { min: +num.min, max: +num.max });   // 슬롯 숫자(번짐) = 라벨 끌기 손잡이
     num.addEventListener('input',  () => apply(num.value));
     num.addEventListener('change', () => { apply(num.value); commit('섹션 파티클 ' + _lbl(key)); });
     rng?.addEventListener('input',  () => apply(rng.value));

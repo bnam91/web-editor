@@ -8,6 +8,7 @@
  * D6 [적대 리뷰 2] 글 상자에서 치던 중 상자가 뜨면 — 글·⌘Z·지우기가 캔버스에 안 닿는다(대조 실측: 키 캡처 줄을 걷으면 ⌘Z 가 상자 뒤 편집을 되돌려 빨강)
  * D7 [적대 리뷰 1·3] 상자 뜬 채 새로고침·창 닫기(beforeunload) — main 이 남긴 본(changed_outside·kept)은 LS 에 다시 안 쓰고 남은 LS 본도 걷는다(두면 다음 열기가 밖의 판을 덮는다) · 실패 아님(닫기 보류 0)
  * D8 [적대 리뷰 2-4] 핀 없음(비상 사본) → «다시 불러오기» 없음 · «나중에»로 닫힘(갇히지 않음) · 키 캡처도 풀림
+ * D9 [FILE-OUTSIDE-KEEPMINE-NAME-01 · 적대 리뷰 1 H1] 밖에서 이름도 바뀐 판 → «내 것으로 저장» 이 렌더러 병합(buildProjForSave · 이름 = 디스크)을 지나도 보내는 이름 = 탭(화면) 이름 · 디스크 이름 = 내 것
  * 양성대조: _patches/file-changed-outside-dom-CTL.patch(save-load 의 changed_outside 갈래 걷음) → D1 빨강.
  * 셀렉터·전역 대조(제품 소스 grep): #outside-change-overlay · .outside-change-reload · .outside-change-mine · .outside-change-msg(js/tab-system.js) · saveProjectToFile · serializeProject · switchTab · waitSavesFor(save-load.js)
  */
@@ -25,7 +26,7 @@ async function setup(page, { kept = 'history', pinListed = true } = {}) {
     window.__disk = B; window.__outside = false; window.__sent = [];
     const real = window.electronAPI;
     window.electronAPI = new Proxy(real || {}, { get: (t, k) => k === 'saveProject' ? async (x) => {
-        window.__sent.push({ id: x.id, over: !!x._overOutside });
+        window.__sent.push({ id: x.id, over: !!x._overOutside, name: x.name });
         if (x.id !== 'proj_b') return { ok: true };
         if (window.__outside && !x._overOutside) return { ok: false, reason: 'changed_outside', kept, ts: kept === 'history' ? 4242 : null };
         const { _overOutside, ...rest } = x; window.__disk = rest; window.__outside = false; return { ok: true };
@@ -142,5 +143,24 @@ test('D8 핀 없음(비상 사본) → «나중에»로 닫힘 · 키 캡처 풀
   await page.evaluate(() => { const p = document.querySelector('#canvas .text-block p'); const tb = p.closest('.text-block'); tb.setAttribute('contenteditable', 'true'); tb.focus(); });
   await page.keyboard.type('QQ');
   expect(await page.evaluate(() => document.getElementById('canvas').textContent.includes('QQ')), '★닫은 뒤에도 키가 막혔다').toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('D9 [KEEPMINE-NAME] 밖에서 이름도 바뀜 → «내 것으로 저장» 보내는 이름 = 탭 이름(렌더러 병합 길)', async ({ page }) => {
+  const errs = await setup(page);
+  await page.evaluate((O) => { window.__disk = { ...O, name: '밖이름' }; window.__outside = true; }, doc('proj_b', '밖'));
+  await page.evaluate(async () => {
+    document.querySelector('#canvas .text-block p').textContent = '내편집 머리';
+    await window.saveProjectToFile(window.serializeProject(), { projectId: 'proj_b', skipThumbnail: true });
+    await window.waitSavesFor('proj_b', 15000);
+  });
+  await page.waitForSelector('#outside-change-overlay', { timeout: 10000 });
+  await page.click('.outside-change-mine');
+  await page.waitForFunction(() => !document.getElementById('outside-change-overlay'), null, { timeout: 10000 });
+  const over = await page.evaluate(() => window.__sent.filter((s) => s.id === 'proj_b' && s.over));
+  expect(over.length, '[전제] «내 것» 저장 갔다').toBeGreaterThan(0);
+  expect(over[over.length - 1].name, '★보내는 이름이 밖의 이름(디스크)이다 — main 표식이 덮을 게 없다').toBe('proj_b이름');
+  expect(await page.evaluate(() => window.__disk.name), '★디스크 이름 = 탭 이름').toBe('proj_b이름');
+  expect(await diskHas(page, '내편집 머리'), '[전제] 본문 = 내 판').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

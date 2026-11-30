@@ -64,13 +64,14 @@ test('B-2 ⌘X → 안쪽 프레임을 오브젝트로 고름 → ⌘V 는 그 �
   expect(await unitOf(nid), '좌표째 · 원본+20 (G1 안으로 클램프)').toEqual(['absolute', Math.min(o[1] + 20, mx[0]), Math.min(o[2] + 20, mx[1])]);
 });
 
-test('B-6 값: 패널에서 프레임 행에 놓으면 지금은 섹션 직속으로 간다, ⌘Z 한 번에 돌아온다', async ({ page }) => {
+/* ★기대 바뀜(66행 LAYER-PANEL-DROP-INTO-FRAME-01 · 지디 GO 261125): 옛 «지금은 섹션 직속» → 프레임 줄 가운데 1/2 = 그 프레임 «안»(캔버스 끌어 넣기와 같은 받기 몸) */
+test('B-6 값: 패널에서 프레임 행 가운데에 놓으면 그 프레임(GS) 안으로 간다, ⌘Z 한 번에 돌아온다', async ({ page }) => {
   const { ids } = await scene(page); await addBlock(page, 'addTableBlock', '.table-block', ids.sec, ids.GG); await J.settle(page);
   const src = await page.evaluate(() => document.querySelector('[data-j294l]').id);
   const a = await layerRowCenter(page, src); const b = await layerRowCenter(page, ids.GS);
   const a2 = await layerRowCenter(page, src); await drag(page, a2, b);
   const m = await marked(page); test.info().annotations.push({ type: 'V', description: 'par=' + m.par + ' start=' + a });
-  expect(m.par).toBe(null);
+  expect(m.par).toBe(ids.GS);
   await page.keyboard.press('Meta+z'); await J.settle(page);
   expect((await marked(page)).par).toBe(ids.GG);
 });
@@ -141,12 +142,16 @@ test('B-6 패널 맨 끝에 놓으면 안내선과 같은 자리(끝 여백 앞)
   expect(line, '안내선 다음 = 끝 여백').toBe(g.id);
   expect(await nextOfMarked(page)).toBe(g.id);
 });
-test('B-6 음성: 프레임 행 위에서는 안내선이 섹션 층 맨 위 프레임 앞이고 정말 거기 놓인다', async ({ page }) => {
+/* ★기대 바뀜(66행): 문턱 = 머리 줄 위 1/4 · 가운데 1/2 · 아래 1/4 — 가운데(25%<y<75%)만 «안으로»(선 대신 줄 테두리).
+   (옛 뜻 한 줄: 옛 B-6 음성은 «중첩 프레임 G1 줄 가운데 → 섹션 층 맨 위 R 앞»이었다 — 이제 그 자리는 G1 «안으로»(B-6 값과 같은 규칙)라 옛 뜻은 R 머리 위 1/4 로만 남는다)
+   ⇒ 선 ↔ 놓임 두 B-6 은 맨 위 프레임 R 머리 «위 1/4 띠» 안의 한 점(높이 15% 지점)에 놓아 옛 뜻(섹션 층 R 앞)을 그대로 잰다. 15% 는 문턱이 아니라 띠 안에서 고른 점이다 */
+const headTopBand = (page, id) => page.evaluate((id) => { const it = document.getElementById(id)._layerItem; const h = it.querySelector(':scope > .layer-row-header, :scope > .layer-row') || it; h.scrollIntoView({ block: 'center' }); const r = h.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * 0.15]; }, id);
+test('B-6 음성: 프레임 행 윗 띠에서는 안내선이 섹션 층 맨 위 프레임 앞이고 정말 거기 놓인다', async ({ page }) => {
   const { ids } = await scene(page); await addBlock(page, 'addTableBlock', '.table-block', ids.sec, ids.GG); await J.settle(page);
   const src = await page.evaluate(() => document.querySelector('[data-j294l]').id);
   const a = await layerRowCenter(page, src); await page.mouse.click(a[0], a[1]); await J.settle(page);
   const from = await layerRowCenter(page, src);
-  const to = await page.evaluate((id) => { const it = document.getElementById(id)._layerItem; const h = it.querySelector(':scope > .layer-row-header, :scope > .layer-row') || it; const r = h.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, ids.G1);
+  const to = await headTopBand(page, ids.R);
   const line = await panelDrop(page, from, to);
   expect(line, '안내선 다음 = 맨 위 프레임').toBe(ids.R);
   expect(await nextOfMarked(page)).toBe(ids.R);
@@ -161,12 +166,12 @@ async function panelDropBeforeLine(page, from, to) {
   await page.mouse.up();
   await page.evaluate(() => { window.requestAnimationFrame = window.__raf; }); await J.settle(page);
 }
-test('B-6 안내선이 서기 전에 프레임 행 위에 놓아도 끝 여백 뒤로 안 가고 그 자리에 놓인다', async ({ page }) => {
+test('B-6 안내선이 서기 전에 프레임 행 윗 띠에 놓아도 끝 여백 뒤로 안 가고 그 자리에 놓인다', async ({ page }) => {
   const { ids } = await scene(page); await addBlock(page, 'addTableBlock', '.table-block', ids.sec, ids.GG); await J.settle(page);
   const src = await page.evaluate(() => document.querySelector('[data-j294l]').id);
   const a = await layerRowCenter(page, src); await page.mouse.click(a[0], a[1]); await J.settle(page);
   const from = await layerRowCenter(page, src);
-  const to = await page.evaluate((id) => { const it = document.getElementById(id)._layerItem; const h = it.querySelector(':scope > .layer-row-header, :scope > .layer-row') || it; const r = h.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, ids.R);
+  const to = await headTopBand(page, ids.R);
   await panelDropBeforeLine(page, from, to);
   expect(await nextOfMarked(page)).toBe(ids.R);
   expect(await page.evaluate(() => document.querySelectorAll('.layer-drop-indicator').length), '안내선이 남지 않는다').toBe(0);

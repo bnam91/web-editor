@@ -10,6 +10,7 @@ import { sanitizeRichTextHtml } from '../util/sanitize-rich-text.js';
 import { gridNumOr } from '../blocks/grid-block.js';
 import { isStillPlaceholderText } from './capture-safety.js';   /* 0.9.13 미카사 14판 B 곁 — 안내(자리표시) 글은 Figma 에 안 싣는다 · PNG·HTML 과 같은 술어 한 벌 */   /* ★197 내보내기 축 — 0 을 살리는 문 하나(빈 값만 기본 · 두 벌 금지) */
 import { cmpCapOn, CMP_CELL_FMT_KEYS, CMP_ROW_KEEP } from '../blocks/comparison-block.js';   /* QA 261125 M⑴ 리뷰 ④ — 아래 글 키 정규화 한 벌 */
+import '../cell-span-grid.js';   // side-effect import — window.cellSpanGrid(표 칸 셈 한 벌 · :631)를 이 모듈이 직접 싣는다 · index.html 만 싣던 때 ESM 만 부르는 판(figma-export-coverage FX-1)에서 undefined.build 로 터졌다 · drag-utils 의 graph-limits 와 같은 길
 /* 332 — 모달 슬롯 부분 서식 ↔ 평문 tx 의 글자 범위. 받는 쪽(figma-renderer/text-ranges.mjs)이 칠할 수 있는 굵게·색만 싣는다.
    글자가 평문과 안 맞으면 틀린 자리를 칠하느니 안 싣는다. */
 function _modalTextRanges(html, tx) {
@@ -478,6 +479,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
           radius:   !isNaN(inlineRadius) ? inlineRadius : (ps?.labelRadius || 8),
           paddingH: !isNaN(_padH) ? _padH : 36,
           paddingV: !isNaN(_padV) ? _padV : 11,
+          ...(globalThis.cornerRadii?.readStyleCorners(inner) ? { corners: globalThis.cornerRadii?.readStyleCorners(inner) } : {}),   // 모서리 따로(7-3) — 넷이 다를 때만
         };
       }
 
@@ -491,7 +493,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
           text:   span?.textContent.trim() || 'Label',
           bg:     item.dataset.bg    || '#111111',
           color:  item.dataset.color || '#ffffff',
-          radius: parseInt(item.dataset.radius) || 40,
+          radius: parseInt(item.dataset.radius) || 40, ...(globalThis.cornerRadii?.readCorners(item.dataset, 'radius') ? { corners: globalThis.cornerRadii?.readCorners(item.dataset, 'radius', item.dataset.radius) } : {}),   /* 모서리 따로(7-3) */
         });
       });
       const gap   = parseInt(el.style.gap) || 10;
@@ -534,7 +536,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         height: parseFloat(el.style.height) || 780,
         sizePct,
         padX,
-        style: { borderRadius: parseFloat(el.style.borderRadius) || 0 },
+        style: { borderRadius: parseFloat(el.style.borderRadius) || 0, ...(globalThis.cornerRadii?.readStyleCorners(el) ? { corners: globalThis.cornerRadii?.readStyleCorners(el) } : {}) },   // 모서리 따로(7-3) — 넷이 다를 때만
         src: el.dataset.imgSrc || null,
         ...(_halftoneSrc(el) ? { src: _halftoneSrc(el), halftone: true } : {}),   // IMG-FX-HALFTONE-01 — 덮개 = 화면에 보이는 그 상자 그대로 구운 그림(아래 clip·crop 안 씀)
         ...(!_halftoneSrc(el) && _imageDecorBlur(el) ? { decorBlur: _imageDecorBlur(el) } : {}),   // IMG-FX-BLUR-01 흐림 — 원본 + LAYER_BLUR(하프톤 덮개 있으면 안 실음 · 열차 261121)
@@ -628,27 +630,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       // #5-b: 논리 그리드 «평면화 복원» — rowspan/colspan을 풀어 모든 행의 열수를 논리 colCount로 정합.
       //   앵커 셀에 내용, 가려진(spanned) 위치는 빈 셀로 채워 «열 밀림 0».
       //   병합 없는 표는 각 셀이 물리 위치=논리 위치 → 기존과 동일 결과(회귀 0).
-      const _buildGrid = (trs) => {
-        const g = [];
-        trs.forEach((tr, r) => {
-          g[r] = g[r] || [];
-          let c = 0, phys = 0;
-          [...tr.children].forEach(cell => {
-            if (cell.tagName !== 'TD' && cell.tagName !== 'TH') return;
-            while (g[r][c] !== undefined) c++;
-            const rs = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
-            const cs = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
-            for (let dr = 0; dr < rs; dr++) for (let dc = 0; dc < cs; dc++) {
-              g[r + dr] = g[r + dr] || [];
-              g[r + dr][c + dc] = { cell, isAnchor: dr === 0 && dc === 0, phys, rs, cs };
-            }
-            c += cs; phys++;
-          });
-        });
-        return g;
-      };
-      const _grid = _buildGrid(trEls);
-      let colCount = 0; _grid.forEach(row => { if (row) colCount = Math.max(colCount, row.length); });
+      const _grid = window.cellSpanGrid.build(trEls);   // S1 — 칸 셈 한 벌(js/cell-span-grid.js)
+      let colCount = window.cellSpanGrid.colCount(_grid);
       if (!colCount) colCount = trEls.length ? Math.max(...trEls.map(tr => tr.querySelectorAll('th,td').length)) : 2;
       const rows = trEls.map((tr, ri) => {
         const cells = [];
@@ -666,6 +649,14 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
               fontSize: (cs && Math.round(parseFloat(cs.fontSize))) || null,
             };
             if (slot.cs > 1) obj.colSpan = slot.cs;   // 메타(빌더가 무시해도 무방)
+            /* 0.9.14 ⓑ(QA 261125) — 칸 그림(table-cell-img.js S6): 그림 틀 인라인이 정본 · 없으면 키 없음(옛 바이트) · src 는 data: 또는 goya-asset://(저장하면 외부화된다 → inlineGoyaAssetsInJSON 이 data: 로 바꿈 · ⛔file:// 안 읽음) */
+            const _ci = cCell.dataset && cCell.dataset.cellImg === 'true' ? cCell.querySelector(':scope > .tbl-img-cell') : null;   // 표 리뷰 1차 ⑥ — 칸 그림(data-cell-img)만 · 옛 «그림 행» 칸은 키 0(손 안 댄 옛 문서 Figma 출력 무변)
+            const _cu = _ci && /url\(["']?((?:data:|goya-asset:\/\/)[^"')]+)["']?\)/.exec(_ci.style.backgroundImage || '');
+            if (_cu) {
+              const _sz = _ci.style.backgroundSize, _ps = (_ci.style.backgroundPosition || '50% 50%').split(' ').map(v => parseFloat(v));
+              obj.img = { src: _cu[1], size: !_sz || _sz === 'cover' ? 100 : (parseFloat(_sz) || 100), pos: [Number.isFinite(_ps[0]) ? _ps[0] : 50, Number.isFinite(_ps[1]) ? _ps[1] : 50], h: parseInt(_ci.style.height) || null };
+              if (_ci.classList.contains('tbl-img-round')) obj.img.round = true;
+            }
             if (slot.rs > 1) obj.rowSpan = slot.rs;
             cells.push(obj);
           } else {
@@ -699,6 +690,11 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         fontSize,
         rowH:       parseInt(el.dataset.rowH) || 0,
         height:     realH || (rows.length * (fontSize + 28) + 24),
+        /* 0.9.14 ⓑ — 새 키는 «쓴 표»에만(없으면 옛 바이트 · S0 골든 무변): 열/행 간격 · 세로 정렬(T1 7단계) · 표 폭(T2 H5 dataset.tableW) */
+        ...(parseInt(el.dataset.colGap) > 0 ? { colGap: parseInt(el.dataset.colGap) } : {}),
+        ...(parseInt(el.dataset.rowGap) > 0 ? { rowGap: parseInt(el.dataset.rowGap) } : {}),
+        ...(el.dataset.cellVAlign ? { cellVAlign: el.dataset.cellVAlign } : {}),
+        ...(parseInt(el.dataset.tableW) > 0 ? { tableW: parseInt(el.dataset.tableW) } : {}),
       };
     }
     if (el.classList.contains('canvas-block') && (el.dataset.cardMode || '') !== 'simple' && el.dataset.layers) {
@@ -737,7 +733,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         cardGap:   parseInt(el.dataset.cardGap)   || 10,
         canvasW:   parseInt(el.dataset.canvasW)   || 440,
         canvasH:   parseInt(el.dataset.canvasH)   || 400,
-        radius:    parseInt(el.dataset.radius)    || 16,
+        radius:    parseInt(el.dataset.radius)    || 16, ...(globalThis.cornerRadii?.readCorners(el.dataset, 'radius') ? { corners: globalThis.cornerRadii?.readCorners(el.dataset, 'radius', el.dataset.radius) } : {}),   /* 모서리 따로(7-3) */
         imgRatio:  parseInt(el.dataset.imgRatio)  || 75,
         cardMode:  el.dataset.cardMode || 'simple', ...((el.dataset.cardMode || 'simple') === 'simple' ? _fh(el) : {}),   // F7 — 숨김 키는 카드 하나(레이어 모드 배경과 같은 키) · Figma 로 가는 칠은 심플 글 배경뿐이라 심플일 때만
         textBg:    el.dataset.textBg   || '#cccccc',
@@ -784,7 +780,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         bgRight:    _bg(_rb, el.dataset.bgRight   || '#1888fe'),
         colorLeft:  _fg(_lb, el.dataset.colorLeft || '#111111'),
         colorRight: _fg(_rb, el.dataset.colorRight|| '#ffffff'),
-        radius:     parseInt(el.dataset.radius)  || 16,
+        radius:     parseInt(el.dataset.radius)  || 16, ...(globalThis.cornerRadii?.readCorners(el.dataset, 'radius') ? { corners: globalThis.cornerRadii?.readCorners(el.dataset, 'radius', el.dataset.radius) } : {}),   /* 모서리 따로(7-3) */
         gap:        _gap,
         topPad:     _topPad,
         padding:    parseInt(el.dataset.padding) || 16,
@@ -895,7 +891,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         type: 'banner02', id: el.id || '', ..._fh(el),
         bannerW: parseInt(el.dataset.bannerW) || 780,
         bannerH: parseInt(el.dataset.bannerH) || 260,
-        radius: parseInt(el.dataset.radius) || 20,
+        radius: parseInt(el.dataset.radius) || 20, ...(globalThis.cornerRadii?.readCorners(el.dataset, 'radius') ? { corners: globalThis.cornerRadii?.readCorners(el.dataset, 'radius', el.dataset.radius) } : {}),   /* 모서리 따로(7-3) */
         bg: el.dataset.bg || '#1a1f3d',
         textX: parseInt(el.dataset.textX) || 36,
         textY: parseInt(el.dataset.textY) || 35,
@@ -957,7 +953,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         headerH: parseInt(el.dataset.headerH) || 72,
         rowH: parseInt(el.dataset.rowH) || 74,
         rowGap: parseInt(el.dataset.rowGap) || 12,
-        radius: parseInt(el.dataset.radius) || 20,
+        radius: parseInt(el.dataset.radius) || 20, ...(globalThis.cornerRadii?.readCorners(el.dataset, 'radius') ? { corners: globalThis.cornerRadii?.readCorners(el.dataset, 'radius', el.dataset.radius) } : {}),   /* 모서리 따로(7-3) */
         featScale: parseFloat(el.dataset.featScale) || 1.2,
         height: Math.round((el.id && document.getElementById(el.id)?.offsetHeight) || el.offsetHeight || 400),
       };
@@ -1062,7 +1058,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         /* ★#88 — hMode='fixed' 의 H 는 «최소 높이»(renderModalBlock min-height · frameify minHeight) ⇒ max(H, 실측) */
         height: Math.max((ds.hMode === 'fixed' && parseInt(ds.height)) || 0,
                 Math.round((el.id && document.getElementById(el.id)?.offsetHeight) || el.offsetHeight || 0)),
-        bg: ds.bg || '', radius: parseInt(ds.radius) || 0,
+        bg: ds.bg || '', radius: parseInt(ds.radius) || 0, ...(globalThis.cornerRadii?.readCorners(ds, 'radius') ? { corners: globalThis.cornerRadii?.readCorners(ds, 'radius', ds.radius) } : {}),   /* 모서리 따로(7-3) */
         padX: parseInt(ds.padX) || 0, padY: parseInt(ds.padY) || 0,
         border: _strokeBorderOut(ds, bw, ds.borderColor || '', ds.borderStyle || 'solid'),   // 표준 Stroke 4-3 — 옛 {width,style,color} 같은 글자 순서 · 면별 키 있으면 sides 덧붙음
         gap: ds.variant === 'grid-2' ? (parseInt(ds.gap) || 0) : 0,
@@ -1165,7 +1161,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       }
       const out = {
         type: 'generic', id: el.id || '', kind: ds.type || '', ..._fh(el),
-        width: w, height: h || 0, bg: (ds.type === 'sticker' && ds.shape === 'text' ? ds.bgColor : _stkBadge ? _stkBg : ds.bg) || '', radius: _stkBadge ? _stkR : (parseInt(ds.radius) || 0),   // F8 ④ 글 스티커 배경 = bgColor(ds.bg 아님 · 예전엔 늘 빈 값 → Figma 칠 0) · 'transparent' 면 렌더러가 투명
+        width: w, height: h || 0, bg: (ds.type === 'sticker' && ds.shape === 'text' ? ds.bgColor : _stkBadge ? _stkBg : ds.bg) || '', radius: _stkBadge ? _stkR : (parseInt(ds.radius) || 0), ...(globalThis.cornerRadii?.readCorners(ds, 'radius') ? { corners: globalThis.cornerRadii?.readCorners(ds, 'radius', ds.radius) } : {}),   /* 모서리 따로(7-3) */   // F8 ④ 글 스티커 배경 = bgColor(ds.bg 아님 · 예전엔 늘 빈 값 → Figma 칠 0) · 'transparent' 면 렌더러가 투명
         svg: ds.type === 'sticker' ? ([...el.querySelectorAll('svg.stk-burst')].find(s => _notKid(s))?.outerHTML || '')   // F8b — 스티커는 별(톱니) 몸 svg 만(렌더러가 그림) · 둘레 글자·동전·화살표 등 다른 svg 는 안 실음(실화면 확인 전 · 예전에도 Figma 엔 안 그려짐)
           : ([...el.querySelectorAll('svg')].find(s => _notKid(s) && !s.closest('.itb-icon'))?.outerHTML || ''), texts,   /* ICONTEXT-EMPTY-ICON-PLACEHOLDER-IN-EXPORT-01 — .itb-icon 안 svg 는 편집 자리표시뿐(고른 아이콘·사진은 img) */
       };
@@ -1513,6 +1509,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       const _bg = fb.dataset.bg || '';
       const out = { type: 'frame', id: fb.id || '', width: w, height: h,
                bg: _bg, radius: parseInt(fb.dataset.radius) || 0, free, children, ..._fh(fb) };
+      { const _cr = globalThis.cornerRadii?.readCorners(fb.dataset, 'radius', fb.dataset.radius); if (_cr) out.corners = _cr; }   // 모서리 따로(7-3) — 켰을 때만 실음(꺼짐 = 옛 JSON 그대로)
       { const _op = _opacityOf(fb); if (_op != null) out.opacity = _op; }   // ★A4 — 프레임 노드 제 값(자식은 제 노드에 따로)
       /* 71행 FIGMA-FRAME-BG-IMAGE-MISSING-01 — 프레임 배경 그림(prop-frame 이 쓰는 dataset.bgImg = 원문 src · data: 또는 goya-asset:// · url() 안 씌움) + 맞춤(bgSize)
          그림 없음·자리표시(bgImgEmpty)면 키 0(옛 바이트) · goya-asset 은 buildFigmaExportJSONInlined 후처리가 data URI 로 · 그리드 칸(_gridHostBlock)도 같은 식(대성 몫) */

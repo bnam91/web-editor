@@ -1,0 +1,450 @@
+// table-handles.js — 0.9.14 블럭 통일 T2 «표 캔버스 손잡이»(BRIEF-T2 · 시안 block-unify-mocks/table · 동작 정본 table.tpl.html).
+//   H1 ＋(열·행 끝 추가) · H2 머리띠(고르기 · ⌫ 지우기) · H3 머리띠 끌어 순서 · H4 칸 경계 끌기 · H5 모서리·변 손잡이.
+//   층 = 블럭 «밖» — ＋ 는 #grd-plus-layer(#canvas-scaler 안 · #canvas 밖) · 나머지는 #ss-handles-overlay(고정층).
+//     ⇒ 저장·PNG·MCP 에 안 샌다(grid-block.js E65 머리말). 꼴 = 그리드 실클래스(.ln-add-btn · .grd-headband · .grd-overlay-handle).
+//   ★표가 «골라졌을 때»만 붙이고 풀리면 걷는다 — 블럭 class 관찰(grid-block.js _bindGridPlusHover · comparison-block.js cmpBindPlus 꼴).
+//     남이 고정층을 비워도(hideGridGutters 의 .grd-headband 일괄 remove 등) rAF 가 다음 프레임에 다시 세운다.
+//   ★배선 = block-drag.js isTableB 갈래 한 줄(window.tblBindHandles). ⛔overlay-handles.js 손 0(탑 C4 임자).
+(function () {
+  'use strict';
+  const MAX_COLS = 32, MAX_ROWS = 500;
+  const PLUS_EDGE_CLEAR = 6;   // grid-block.js GRID_PLUS_EDGE_CLEAR 와 같은 값(변 손잡이 반 3.5 + 틈 2.5)
+  const BAND_T = 16, BAND_GAP = 4, DROP_T = 2, GUT = 8, HALF = 3.5, DRAG_PX = 3;   // overlay-handles.js GRD_BAND_* · 거터 8 · 손잡이 7/2 · 끌기 임계와 같은 값
+  const MIN_PX = 24;           // 열 폭·행 높이 바닥(모델 px · 시안 값)
+  const live = new Map();      // block → 상태(골라진 표만)
+  const shown = (b) => !!(b && b.isConnected && b.classList.contains('selected') && !b.classList.contains('editing'));
+  const table = (b) => b.querySelector('.tb-table');
+  const bodyRows = (b) => [...(table(b)?.tBodies[0]?.rows || [])];
+  // 논리 열 수 = 첫 행 colspan 합(첫 행엔 위에서 내려오는 rowspan 이 없다) — 매 프레임 부르니 칸 셈 전체를 돌리지 않는다
+  const colCount = (b) => { const tr = table(b)?.rows[0]; return tr ? [...tr.cells].reduce((a, c) => a + (c.colSpan || 1), 0) : 0; };
+  const rowCount = (b) => table(b)?.tBodies[0]?.rows.length || 0;
+  const scaleNow = () => (window.currentZoom || 40) / 100;
+  const overlay = () => document.getElementById('ss-handles-overlay');
+  const colLabel = (i) => (i >= 26 ? String.fromCharCode(64 + Math.floor(i / 26)) : '') + String.fromCharCode(65 + (i % 26));
+  const toast = (m) => window.showToast?.(m);
+
+  /* ＋ 층 — grid-block.js _gridPlusLayer 와 같은 자리(#canvas-scaler 끝). 없으면 만든다. */
+  function plusLayer() {
+    let L = document.getElementById('grd-plus-layer');
+    if (L) return L;
+    const scaler = document.getElementById('canvas-scaler');
+    if (!scaler) return null;
+    L = document.createElement('div'); L.id = 'grd-plus-layer'; scaler.appendChild(L);
+    return L;
+  }
+
+  /* ── 공통: 이력 한 칸 + 뒷정리 ── */
+  function commit(block, fn) {
+    window.ensureHistoryCheckpoint?.();
+    if (fn() === false) return false;
+    window.tblClearSelection?.();
+    window.pushHistory?.();
+    window.scheduleAutoSave?.();
+    const st = live.get(block); if (st) { st.band = null; st.dirty = true; }
+    if (block.classList.contains('selected')) window.showTableProperties?.(block);
+    return true;
+  }
+
+  /* ══ H1 ＋ ═════════════════════════════════════════════════════════════════════════════════
+     ★패널과 «같은 함수» — prop-table.js(T1)의 칸 수 문 window.tblResizeTo(피커도 이것). 거절·헤더 병합 풀림 알림·push-after 이력 한 칸은 그 문이 한다.
+     앞 checkpoint 는 꼭대기 맞춤(⌘Z 한 번 = ＋ 한 번). */
+  function addAtEnd(block, axis) {
+    const t = table(block);   // 표 리뷰 1차 ① — 열 수 = tblResizeTo 와 같은 «논리 열»(모든 행 · cell-span-grid) · 첫 행만 세면 헤더≠본문일 때 ＋행이 열을 잘랐다
+    const C = t ? window.cellSpanGrid.colCount(window.cellSpanGrid.build([...t.querySelectorAll('tr')])) : 0, R = rowCount(block);
+    if (axis === 'col' ? C >= MAX_COLS : R >= MAX_ROWS) return false;
+    if (typeof window.tblResizeTo !== 'function') return false;
+    window.ensureHistoryCheckpoint?.();
+    const ok = window.tblResizeTo(block, axis === 'col' ? C + 1 : C, axis === 'row' ? R + 1 : R);
+    const st = live.get(block); if (st) st.dirty = true;
+    if (ok && block.classList.contains('selected')) window.showTableProperties?.(block);
+    return ok;
+  }
+  function makePlus(block, axis) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ln-add-btn';   // ⛔.grd-add-btn 아님 — 문서 전체 개수를 세는 시험(comparison-block.js t13C-10 머리말)
+    b.dataset.grdAdd = axis;      // css 자리 규칙(col = 가운데 · row = 위 끝) 빌림
+    b.dataset.tblAdd = axis;
+    if (block.id) b.dataset.tblFor = block.id;
+    b.title = axis === 'col' ? '열 추가' : '행 추가';
+    b.setAttribute('aria-label', b.title);
+    b.addEventListener('mousedown', (e) => { e.stopPropagation(); e.preventDefault(); });
+    b.addEventListener('dblclick', (e) => { e.stopPropagation(); e.preventDefault(); });
+    b.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); if (!b.disabled) addAtEnd(block, axis); });
+    return b;
+  }
+  /* 자리 — grid-block.js _placeGridAddBtns 와 같은 식(스케일러 로컬 = 화면 / (currentZoom/100)). */
+  function placePlus(block, st) {
+    const L = plusLayer();
+    if (!L) return;
+    if (!st.col.isConnected) L.appendChild(st.col);
+    if (!st.row.isConnected) L.appendChild(st.row);
+    const sr = L.parentElement.getBoundingClientRect();
+    const scale = scaleNow();
+    const br = block.getBoundingClientRect();
+    const put = (b, x, y) => { const l = (x - sr.left) / scale + 'px', t = (y - sr.top) / scale + 'px'; if (b.style.left !== l) b.style.left = l; if (b.style.top !== t) b.style.top = t; };
+    put(st.col, br.right + PLUS_EDGE_CLEAR + (st.col.offsetWidth * scale) / 2, (br.top + br.bottom) / 2);
+    put(st.row, (br.left + br.right) / 2, br.bottom);
+    const fc = colCount(block) >= MAX_COLS, fr = rowCount(block) >= MAX_ROWS;
+    if (st.col.disabled !== fc) st.col.disabled = fc;
+    if (st.row.disabled !== fr) st.row.disabled = fr;
+  }
+
+  /* ══ 칸 셈 · 화면 상자 ═══════════════════════════════════════════════════════════════════════
+     논리 열 c 의 화면 상자 = 그 열«만» 덮는 칸(colspan 1)의 상자 — 본문 먼저, 보이는 헤더 다음. 다 합친 칸이면 그 칸을 등분. */
+  function rebuildCache(block, st) {
+    const t = table(block);
+    const all = [...t.rows];
+    const grid = window.cellSpanGrid.build(all);
+    const n = colCount(block);
+    const headN = t.tHead ? t.tHead.rows.length : 0;
+    const headShown = t.tHead && getComputedStyle(t.tHead).display !== 'none';
+    const order = [...all.keys()].slice(headN).concat(headShown ? [...Array(headN).keys()] : []);
+    st.colRep = [];
+    for (let c = 0; c < n; c++) {
+      let rep = null;
+      for (const r of order) { const e = grid[r] && grid[r][c]; if (e && e.cs === 1) { rep = { cell: e.cell, k: 0, n: 1 }; break; } }
+      if (!rep) for (const r of order) { const e = grid[r] && grid[r][c]; if (e) { rep = { cell: e.cell, k: c - e.ac, n: e.cs }; break; } }
+      st.colRep.push(rep);
+    }
+    st.dirty = false;
+  }
+  function colRect(st, c) {
+    const rep = st.colRep[c];
+    if (!rep) return null;
+    const R = rep.cell.getBoundingClientRect();
+    if (rep.n === 1) return R;
+    const w = R.width / rep.n, left = R.left + w * rep.k;
+    return { left, right: left + w, top: R.top, bottom: R.bottom, width: w, height: R.height };
+  }
+  /* 보이는 본문 행 [a, b] — 500행이면 보이는 행만 손잡이(H4). 행은 위→아래로 늘어서니 이분 탐색. */
+  function visibleRows(rows, vTop, vBot) {
+    const firstBelow = (y) => { let lo = 0, hi = rows.length; while (lo < hi) { const m = (lo + hi) >> 1; if (rows[m].getBoundingClientRect().bottom < y) lo = m + 1; else hi = m; } return lo; };
+    const a = firstBelow(vTop);
+    let b = a; while (b < rows.length && rows[b].getBoundingClientRect().top <= vBot) b++;
+    return [a, b - 1];
+  }
+  function viewport() {
+    const a = document.getElementById('canvas-area');
+    return a ? a.getBoundingClientRect() : { top: 0, bottom: innerHeight, left: 0, right: innerWidth };
+  }
+
+  /* ══ 병합 걸침 — «무손실 우선»(prop-table.js 행/열 삭제 거절과 같은 결) ═══════════════════════
+     열 범위 [lo,hi] 에 colspan>1 칸이 걸치면 거절 · 행 범위 [lo,hi] 에 본문 rowspan>1 칸이 걸치면 거절. 반환 = 'header' | 'body' | null. */
+  function colBlocked(block, lo, hi) {
+    const grid = window.cellSpanGrid.build([...table(block).rows]);
+    for (const row of grid) for (let c = lo; c <= hi; c++) { const e = row && row[c]; if (e && e.cs > 1) return e.cell.tagName === 'TH' ? 'header' : 'body'; }
+    return null;
+  }
+  function rowBlocked(block, lo, hi) {
+    const grid = window.cellSpanGrid.build(bodyRows(block));
+    for (let r = lo; r <= hi; r++) for (const e of grid[r] || []) if (e && e.rs > 1) return 'body';
+    return null;
+  }
+  const refuse = (kind, axis, verb) => toast(kind === 'header'
+    ? `헤더 합친 칸에 걸친 열은 ${verb}지 못해요 — 헤더 병합을 풀고 ${verb}어 주세요`
+    : `병합이 걸친 ${axis === 'row' ? '행' : '열'}은 ${verb}지 못해요 — 병합을 풀고 ${verb}어 주세요`);
+
+  /* ══ 열 순서 바꾸기 한 벌(H2 지우기 · H3 옮기기) — order = 새 차례의 «옛 논리 열 번호» 목록(빠진 번호 = 지움) ══
+     모든 tr 의 앵커 칸을 새 차례로 다시 꽂는다 + 열 번호로 읽는 저장 키를 같은 차례로:
+       colWidths(비율 · colgroup) · colBgs/colFgs(열 색 · colored) · highlightCol(강조 열) · mergedHeaderCols(헤더 병합 시작 자리). */
+  function permuteCols(block, order) {
+    const t = table(block);
+    const all = [...t.rows];
+    const grid = window.cellSpanGrid.build(all);
+    const n = window.cellSpanGrid.colCount(grid);
+    all.forEach((tr, r) => {
+      const byC = new Map();
+      (grid[r] || []).forEach((e) => { if (e && e.isAnchor && e.ar === r) byC.set(e.ac, e.cell); });
+      const keep = new Set();
+      order.forEach((c) => { const cell = byC.get(c); if (cell) { tr.appendChild(cell); keep.add(cell); } });
+      byC.forEach((cell) => { if (!keep.has(cell)) cell.remove(); });
+    });
+    const ds = block.dataset;
+    const re = (arr) => order.map((c) => arr[c]);
+    if (ds.colWidths) {
+      const parts = ds.colWidths.split(/[:,\s]+/).filter(Boolean).map(Number);
+      while (parts.length < n) parts.push(1);
+      window.__applyTableColRatio?.(block, re(parts).join(':'));
+    }
+    if (ds.style === 'colored' && (ds.colBgs || ds.colFgs)) {
+      window.__applyTableColColors?.(block, re((ds.colBgs || '').split(',')), re((ds.colFgs || '').split(',')));
+    }
+    if (ds.mergedHeaderCols && ds.mergedHeaderCols !== '[]') {
+      try { ds.mergedHeaderCols = JSON.stringify(JSON.parse(ds.mergedHeaderCols).map(([s, k]) => [order.indexOf(s), k]).filter(([s]) => s >= 0)); } catch (_) { /* 옛 꼴이 틀리면 손 0 */ }
+    }
+    if (ds.highlightCol !== undefined) {
+      const k = order.indexOf(parseInt(ds.highlightCol, 10));
+      if (k >= 0) ds.highlightCol = String(k); else delete ds.highlightCol;
+      window.applyTableColHighlight?.(block);
+    }
+  }
+
+  /* ══ H2 지우기 ══ */
+  function deleteAxis(block, axis, i) {
+    if (axis === 'col') {
+      const n = colCount(block);
+      if (n <= 1) { toast('마지막 열은 지우지 않아요'); return false; }
+      const k = colBlocked(block, i, i); if (k) { refuse(k, 'col', '지우'); return false; }
+      return commit(block, () => permuteCols(block, [...Array(n).keys()].filter((c) => c !== i)));
+    }
+    const rows = bodyRows(block);
+    if (rows.length <= 1) { toast('마지막 행은 지우지 않아요'); return false; }
+    if (rowBlocked(block, i, i)) { refuse('body', 'row', '지우'); return false; }
+    return commit(block, () => { rows[i].remove(); });
+  }
+  /* ══ H3 옮기기 — to = 옮긴 «뒤» 자리(0..n-1) ══ */
+  function moveAxis(block, axis, from, to) {
+    if (from === to) return false;
+    const lo = Math.min(from, to), hi = Math.max(from, to);
+    if (axis === 'col') {
+      const k = colBlocked(block, lo, hi); if (k) { refuse(k, 'col', '옮기'); return false; }
+      const order = [...Array(colCount(block)).keys()]; order.splice(from, 1); order.splice(to, 0, from);
+      return commit(block, () => permuteCols(block, order));
+    }
+    if (rowBlocked(block, lo, hi)) { refuse('body', 'row', '옮기'); return false; }
+    return commit(block, () => {
+      const rows = bodyRows(block), tr = rows[from];
+      rows.splice(from, 1); rows.splice(to, 0, tr);
+      tr.parentElement.insertBefore(tr, rows[to + 1] || null);   // 행별 높이(tr 인라인 height)·그림 행 표식은 tr 과 같이 간다
+    });
+  }
+
+  /* 머리띠 고르기 — 칸 고르기 문 = table-cell-select.js(T1) window.tblSelectRect(block, r0,c0,r1,c1)(본문 논리 0-base · 병합 펼침).
+     ⛔td.cell-selected · window._tblSel 을 여기서 직접 만지지 않는다. 띠 «골림»은 내 상태(st.band · 선택색 테두리). */
+  function selectBand(block, axis, i) {
+    const st = live.get(block); if (!st) return;
+    window.tblSelectRect?.(block, axis === 'col' ? 0 : i, axis === 'col' ? i : 0, axis === 'col' ? rowCount(block) - 1 : i, axis === 'col' ? i : colCount(block) - 1);
+    st.band = { axis, i };   // 고르기 문이 고름을 바꿔도(패널 갈이 등) 띠는 그 뒤에 선다
+  }
+
+  /* ══ 고정층 요소 ══ */
+  function el(block, cls, data, css) {
+    const d = document.createElement('div');
+    d.className = cls;
+    Object.entries(data).forEach(([k, v]) => { d.dataset[k] = v; });
+    d.dataset.tblFor = block.id || '';
+    d.style.cssText = 'position:absolute;pointer-events:auto;z-index:97;' + (css || '');
+    return d;
+  }
+  /* 끌기 한 벌 — 임계(3px) 못 넘고 끝나면 tap(). 끄는 동안 Esc = 취소(쓰기 0). */
+  function drag(e, block, { move, up, tap }) {
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const restore = window.suppressAncestorDrag ? window.suppressAncestorDrag(block) : () => {};
+    const x0 = e.clientX, y0 = e.clientY;
+    let armed = false, done = false;
+    const end = () => { if (done) return; done = true; document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', onUp); window.removeEventListener('keydown', key, true); restore(); };
+    const mv = (ev) => { if (!armed && Math.abs(ev.clientX - x0) < DRAG_PX && Math.abs(ev.clientY - y0) < DRAG_PX) return; armed = true; move(ev, ev.clientX - x0, ev.clientY - y0); };
+    const onUp = () => { end(); if (!shown(block)) { up?.(false); return; } if (armed) up?.(true); else { up?.(false); tap?.(); } };
+    const key = (ev) => { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopImmediatePropagation(); end(); up?.(false); };
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', onUp); window.addEventListener('keydown', key, true);
+  }
+
+  function onBandDown(e, block, axis, i) {
+    const st = live.get(block);
+    const rects = () => axis === 'col' ? st.colRep.map((_, c) => colRect(st, c)) : bodyRows(block).map((tr) => tr.getBoundingClientRect());
+    let line = null, insertAt = null;
+    const band = e.currentTarget;
+    drag(e, block, {
+      move: (ev) => {
+        band.classList.add('is-dragging');
+        const rs = rects(), p = axis === 'col' ? ev.clientX : ev.clientY;
+        insertAt = 0;
+        rs.forEach((r, j) => { if (r && p > (axis === 'col' ? r.left + r.width / 2 : r.top + r.height / 2)) insertAt = j + 1; });
+        const a = rs[insertAt - 1], b = rs[insertAt];
+        const edge = axis === 'col' ? (a && b ? (a.right + b.left) / 2 : b ? b.left : a.right) : (a && b ? (a.bottom + b.top) / 2 : b ? b.top : a.bottom);
+        const tb = table(block).getBoundingClientRect();
+        if (!line) { line = el(block, 'grd-headband-drop', { axis }, 'pointer-events:none;'); overlay()?.appendChild(line); }
+        line.dataset.at = String(insertAt);
+        Object.assign(line.style, axis === 'col'
+          ? { left: edge - DROP_T / 2 + 'px', width: DROP_T + 'px', top: tb.top + 'px', height: tb.height + 'px' }
+          : { top: edge - DROP_T / 2 + 'px', height: DROP_T + 'px', left: tb.left + 'px', width: tb.width + 'px' });
+      },
+      up: (armed) => {
+        band.classList.remove('is-dragging'); line?.remove();
+        if (!armed || insertAt === null) return;
+        moveAxis(block, axis, i, insertAt > i ? insertAt - 1 : insertAt);
+      },
+      tap: () => selectBand(block, axis, i),
+    });
+  }
+
+  /* H4 — 열 사이 = 열 폭(«비율» 키 colWidths 에 그대로) · 행 아래 = 그 행 높이(«행별 높이» = tr 인라인 height 에 그대로). */
+  function onGutterDown(e, block, axis, i) {
+    const st = live.get(block), scale = scaleNow();
+    let changed = false;
+    window.ensureHistoryCheckpoint?.();
+    if (axis === 'col') {
+      const w0 = st.colRep.map((_, c) => colRect(st, c).width / scale);   // 모델 px
+      drag(e, block, {
+        move: (ev, dx) => {
+          const d = Math.max(MIN_PX - w0[i], Math.min(w0[i + 1] - MIN_PX, dx / scale));
+          const w = w0.slice(); w[i] += d; w[i + 1] -= d;
+          window.__applyTableColRatio?.(block, w.map((x) => Math.round(x * 10) / 10).join(':'));
+          changed = true;
+        },
+        up: () => { if (changed) commitAfterDrag(block); },
+      });
+      return;
+    }
+    const tr = bodyRows(block)[i], h0 = tr.getBoundingClientRect().height / scale;
+    drag(e, block, {
+      move: (ev, dx, dy) => { tr.style.height = Math.round(Math.max(MIN_PX, h0 + dy / scale)) + 'px'; changed = true; },
+      up: () => { if (changed) { settleRowHeights([tr]); commitAfterDrag(block); } },
+    });
+  }
+  function commitAfterDrag(block) {
+    window.pushHistory?.();
+    window.scheduleAutoSave?.();
+    const st = live.get(block); if (st) st.dirty = true;
+    if (block.classList.contains('selected')) window.showTableProperties?.(block);
+  }
+
+  /* H5 — 좌우 = 블럭 폭(새 키 data-table-w · 모델 px · 없으면 100% = 옛 그대로 · 부모 폭 이상이면 키를 걷는다) · 아래 = 행 높이 고르게. */
+  function applyWidth(block, w) {
+    const full = block.parentElement ? block.parentElement.clientWidth : Infinity;
+    if (!(w > 0) || w >= full) { delete block.dataset.tableW; block.style.removeProperty('width'); return; }
+    block.dataset.tableW = String(w);
+    block.style.width = w + 'px';
+  }
+  function onResizeDown(e, block, dir) {
+    const scale = scaleNow();
+    const w0 = block.getBoundingClientRect().width / scale;
+    const rows = bodyRows(block), hs0 = rows.map((tr) => tr.getBoundingClientRect().height / scale);
+    let changed = false;
+    window.ensureHistoryCheckpoint?.();
+    drag(e, block, {
+      move: (ev, dx, dy) => {
+        if (/[ew]/.test(dir)) applyWidth(block, Math.round(Math.max(120, w0 + (dir.includes('w') ? -dx : dx) / scale)));
+        if (/[ns]/.test(dir)) { const d = (dir.includes('n') ? -dy : dy) / scale / rows.length; rows.forEach((tr, k) => { tr.style.height = Math.round(Math.max(MIN_PX, hs0[k] + d)) + 'px'; }); }
+        changed = true;
+      },
+      up: () => { if (changed) { if (/[ns]/.test(dir)) settleRowHeights(rows); commitAfterDrag(block); } },
+    });
+  }
+  /* 304 TABLE-ROW-MIN-HEIGHT-VALUE-MISMATCH-01 — 행은 글+안쪽 여백보다 작게 안 그려진다(표 칸 최소). 놓은 뒤 인라인 = 그려진 높이(모델 px)로 맞춘다
+     — 아니면 저장·Figma·다음 끌기 기준이 화면에 없는 값(예: 45 vs 55)을 든다. 끄는 동안은 그대로(손 따라감). */
+  function settleRowHeights(trs) {
+    const scale = scaleNow();
+    trs.forEach((tr) => { if (tr.isConnected && tr.style.height) tr.style.height = Math.round(tr.getBoundingClientRect().height / scale) + 'px'; });
+  }
+
+  /* ══ 고정층 세우기·자리 ══ */
+  function clearOv(st) { st.ov.forEach((d) => d.remove()); st.ov = []; }
+  function buildOv(block, st, ra, rb) {
+    clearOv(st);
+    const O = overlay(); if (!O) return;
+    const add = (d) => { O.appendChild(d); st.ov.push(d); return d; };
+    const n = st.colRep.length;
+    for (let c = 0; c < n; c++) {
+      const b = add(el(block, 'grd-headband', { axis: 'col', i: String(c) }));
+      b.textContent = colLabel(c);
+      b.title = '끌어서 열 순서 바꾸기 · 눌러 고르고 Delete 로 지우기';
+      b.addEventListener('mousedown', (e) => onBandDown(e, block, 'col', c));
+    }
+    for (let r = ra; r <= rb; r++) {
+      const b = add(el(block, 'grd-headband', { axis: 'row', i: String(r) }));
+      b.textContent = String(r + 1);
+      b.title = '끌어서 행 순서 바꾸기 · 눌러 고르고 Delete 로 지우기';
+      b.addEventListener('mousedown', (e) => onBandDown(e, block, 'row', r));
+    }
+    for (let c = 0; c < n - 1; c++) add(el(block, 'tbl-gutter', { axis: 'col', i: String(c) }, `width:${GUT}px;cursor:col-resize;`)).addEventListener('mousedown', (e) => onGutterDown(e, block, 'col', c));
+    // 마지막 행 아래는 거터 대신 아래 변 손잡이(H5 · 행 고르게)와 ＋ 가 쓴다
+    for (let r = ra; r <= Math.min(rb, rowCount(block) - 2); r++) add(el(block, 'tbl-gutter', { axis: 'row', i: String(r) }, `height:${GUT}px;cursor:row-resize;`)).addEventListener('mousedown', (e) => onGutterDown(e, block, 'row', r));
+    for (const d of ['nw', 'ne', 'sw', 'se', 'e', 'w', 's']) {
+      const h = add(el(block, 'grd-overlay-handle ' + d, { tblResizeDir: d }, 'z-index:98;'));
+      h.addEventListener('mousedown', (e) => onResizeDown(e, block, d));
+    }
+    st.range = [ra, rb];
+    st.nCols = n;
+  }
+  function placeOv(block, st) {
+    if (st.dirty || !st.colRep) rebuildCache(block, st);
+    const rows = bodyRows(block), v = viewport();
+    const [ra, rb] = visibleRows(rows, v.top, v.bottom);
+    if (!st.range || st.range[0] !== ra || st.range[1] !== rb || st.nCols !== st.colRep.length || st.ov.some((d) => !d.isConnected)) buildOv(block, st, ra, rb);
+    const br = block.getBoundingClientRect(), tb = table(block).getBoundingClientRect();
+    const set = (d, l, t, w, h) => { const s = d.style; s.left = l + 'px'; s.top = t + 'px'; if (w != null) s.width = w + 'px'; if (h != null) s.height = h + 'px'; };
+    for (const d of st.ov) {
+      const i = +d.dataset.i, ax = d.dataset.axis;
+      if (d.classList.contains('grd-headband')) {
+        const r = ax === 'col' ? colRect(st, i) : rows[i]?.getBoundingClientRect();
+        if (!r) { d.style.display = 'none'; continue; }
+        d.style.display = '';
+        if (ax === 'col') set(d, r.left, br.top - BAND_GAP - BAND_T, r.width, BAND_T);
+        else set(d, br.left - BAND_GAP - BAND_T, r.top, BAND_T, r.height);
+        const on = !!(st.band && st.band.axis === ax && st.band.i === i);
+        d.style.borderColor = on ? 'var(--sel-color)' : '';
+        d.classList.toggle('is-picked', on);
+      } else if (d.classList.contains('tbl-gutter')) {
+        if (ax === 'col') { const r = colRect(st, i); if (r) set(d, r.right - GUT / 2, tb.top, null, tb.height); }
+        else if (rows[i]) set(d, tb.left, rows[i].getBoundingClientRect().bottom - GUT / 2, tb.width, null);
+      } else if (d.dataset.tblResizeDir) {
+        const dir = d.dataset.tblResizeDir;
+        const x = dir.includes('w') ? br.left : dir.includes('e') ? br.right : (br.left + br.right) / 2;
+        const y = dir.includes('n') ? br.top : dir.includes('s') ? br.bottom : (br.top + br.bottom) / 2;
+        set(d, x - HALF, y - HALF);
+      }
+    }
+  }
+
+  /* ══ 생애 ══ */
+  function drop(block) {
+    const st = live.get(block);
+    if (st) { st.col.remove(); st.row.remove(); clearOv(st); st.mo?.disconnect(); }
+    live.delete(block);
+  }
+  let raf = 0;
+  function loop() {
+    raf = 0;
+    for (const [blk, st] of [...live]) {
+      if (!shown(blk)) { drop(blk); continue; }   // 풀림·삭제·⌘Z 교체·편집
+      placePlus(blk, st);
+      placeOv(blk, st);
+    }
+    if (live.size) raf = requestAnimationFrame(loop);
+  }
+  function sync(block) {
+    if (!shown(block)) { drop(block); return; }
+    if (!live.has(block)) {
+      const st = { col: makePlus(block, 'col'), row: makePlus(block, 'row'), ov: [], band: null, dirty: true, range: null, colRep: null, nCols: 0 };
+      // 칸 수·병합·헤더 표시가 바뀌면 칸 셈을 다시(⌘Z·패널·MCP 어느 길이든)
+      st.mo = new MutationObserver(() => { st.dirty = true; });
+      st.mo.observe(table(block), { childList: true, subtree: true, attributes: true, attributeFilter: ['colspan', 'rowspan'] });
+      if (table(block).tHead) st.mo.observe(table(block).tHead, { attributes: true, attributeFilter: ['style'] });
+      live.set(block, st);
+    }
+    const st = live.get(block);
+    placePlus(block, st);
+    placeOv(block, st);
+    if (!raf && typeof requestAnimationFrame === 'function') raf = requestAnimationFrame(loop);
+  }
+  function bind(block) {
+    if (!block || block._tblHandlesBound || typeof MutationObserver !== 'function') return;
+    block._tblHandlesBound = true;
+    new MutationObserver(() => sync(block)).observe(block, { attributes: true, attributeFilter: ['class'] });
+    sync(block);
+  }
+
+  /* 고른 띠: ⌫/Delete = 그 열/행 지우기 · Esc = 띠 풀기. 띠 밖을 누르면 띠가 풀린다.
+     ★window capture — editor.js 의 ⌫(블럭 지우기)보다 먼저 먹는다. 글 편집 중이면 손 0. */
+  window.addEventListener('keydown', (e) => {
+    const ae = document.activeElement;
+    if (ae && (ae.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) return;
+    for (const [blk, st] of live) {
+      if (!st.band || !shown(blk)) continue;
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); deleteAxis(blk, st.band.axis, st.band.i); return; }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); st.band = null; return; }
+    }
+  }, true);
+  document.addEventListener('mousedown', (e) => {
+    if (e.target.closest?.('.grd-headband[data-tbl-for]')) return;
+    for (const st of live.values()) st.band = null;
+  }, true);
+
+  window.tblBindHandles = bind;
+  window.tblAddAtEnd = addAtEnd;
+  window.tblDeleteAxis = deleteAxis;
+  window.tblMoveAxis = moveAxis;
+})();

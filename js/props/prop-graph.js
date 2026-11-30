@@ -8,7 +8,7 @@ import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumb
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from './color-picker.js';
 import { strokeSectionHTML, wireStrokeSection } from './_stroke-section.js';
-import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
+import { fillSectionHTML, wireFillSection } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
 const FILL_EYE_LATER = '칠 숨김은 다음 판';   // 지디 판정 220 — 렌더러가 숨김 키를 안 읽어 눈 = 보류 표식(0.9.14 FILL-EYE-HIDDEN-KEY-4BLOCKS)
 import { isBlurIntoPanel, parkEditing } from './_text-selection.js';
 import { graphFieldShown } from '../canvas-contrast.js';   // E149 — 색 칸 «보일 값»의 한 자리
@@ -168,14 +168,16 @@ const _pieDropOf = (ds) => (ds.dropShadow === 'soft' || ds.dropShadow === 'stron
    색상은 colorFieldHTML/wireColorField(알파 내장 — 새 「불투명도」 글자 0) 로 배선한다 — 키가 없을 때 보일 기본값은 지금 켠 세기의 틴트
    (soft 0.25 · strong 0.55 · css/editor-graph.css:310-311 과 같은 수)라 오버레이를 처음 켜도 그림이 안 튄다. */
 const PIE_SH_PRESET_ALPHA = { soft: 0.25, strong: 0.55 };
+const _pieShR = () => window.__grbPieShRange || FX_SHADOW_RANGES;   // r20 넓힘 — 원형 칸·클램프 범위 = 렌더(drag-utils.js _PIE_SH_RANGE)와 같은 사본 · 없으면 공용 범위
 const _pieShOf = (ds) => {
   const preset = _pieDropOf(ds);
   const a0 = PIE_SH_PRESET_ALPHA[preset] ?? 0.25;
   const curColor = ds.pieShadowColor || `rgba(0,0,0,${a0})`;
+  const P = window.__grbPieShPreset?.[preset] || FX_SHADOW_DEFAULTS;   // r20(미카사 20판 B) — 키 없는 칸 = 화면에 «보이는» 프리셋 수(drag-utils.js _PIE_SH_PRESET = editor-graph.css:328-329) · 옛 = 2·2·4(안 보이는 수)
   return {
-    x: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.x[1], Math.max(FX_SHADOW_RANGES.x[0], n)) : FX_SHADOW_DEFAULTS.x)(parseInt(ds.pieShadowX)),
-    y: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.y[1], Math.max(FX_SHADOW_RANGES.y[0], n)) : FX_SHADOW_DEFAULTS.y)(parseInt(ds.pieShadowY)),
-    blur: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.blur[1], Math.max(FX_SHADOW_RANGES.blur[0], n)) : FX_SHADOW_DEFAULTS.blur)(parseInt(ds.pieShadowBlur)),
+    x: (n => Number.isFinite(n) ? Math.min(_pieShR().x[1], Math.max(_pieShR().x[0], n)) : P.x)(parseInt(ds.pieShadowX)),
+    y: (n => Number.isFinite(n) ? Math.min(_pieShR().y[1], Math.max(_pieShR().y[0], n)) : P.y)(parseInt(ds.pieShadowY)),
+    blur: (n => Number.isFinite(n) ? Math.min(_pieShR().blur[1], Math.max(_pieShR().blur[0], n)) : P.blur)(parseInt(ds.pieShadowBlur)),
     color: swatchHex(curColor, FX_SHADOW_DEFAULTS.color),
     alpha: ds.pieShadowColor ? parseAlphaFromColor(curColor) : Math.round(a0 * 100),
   };
@@ -190,9 +192,9 @@ function pieShadowSectionHTML(ds) {
           ${PIE_DROP_OPTS.map(([v, label]) => `<button class="prop-align-btn${cur === v ? ' active' : ''}" data-val="${v}">${label}</button>`).join('\n          ')}
         </div>
       </div>${cur !== 'none' ? `
-      ${_numSlot({ id: 'grb-pie-sh-x-number', label: 'X', min: FX_SHADOW_RANGES.x[0], max: FX_SHADOW_RANGES.x[1], value: sh.x })}
-      ${_numSlot({ id: 'grb-pie-sh-y-number', label: 'Y', min: FX_SHADOW_RANGES.y[0], max: FX_SHADOW_RANGES.y[1], value: sh.y })}
-      ${_numSlot({ id: 'grb-pie-sh-blur-number', label: 'Blur', min: FX_SHADOW_RANGES.blur[0], max: FX_SHADOW_RANGES.blur[1], value: sh.blur })}
+      ${_numSlot({ id: 'grb-pie-sh-x-number', label: 'X', min: _pieShR().x[0], max: _pieShR().x[1], value: sh.x })}
+      ${_numSlot({ id: 'grb-pie-sh-y-number', label: 'Y', min: _pieShR().y[0], max: _pieShR().y[1], value: sh.y })}
+      ${_numSlot({ id: 'grb-pie-sh-blur-number', label: 'Blur', min: _pieShR().blur[0], max: _pieShR().blur[1], value: sh.blur })}
       <div class="prop-row">
         <span class="prop-label">색상</span>
         ${colorFieldHTML({ idPrefix: 'grb-pie-sh', hex: sh.color, alpha: sh.alpha })}
@@ -535,7 +537,7 @@ ${_bar.size || ''}`),
       /* 미카사 18판 220 — 라벨 색상 = 표준 칠 줄(눈·−) · 눈 막힘 = 렌더러가 fillHidden 을 안 읽는다(새 키 0) · 아래 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label" title="값 라벨(숫자) + 카테고리 라벨 둘 다 일괄 적용. 아래 항목별로 따로 설정 가능">라벨 색상</span>
-      ${fillSectionHTML({ prefix: 'grb-fillsec', hiddenWhy: FILL_EYE_LATER, removeWhy: '라벨이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha }) })}
+      ${fillSectionHTML({ prefix: 'grb-fillsec', hiddenWhy: FILL_EYE_LATER, colorHtml: colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha }) })}
 ${_rd ? '' : `      <div class="prop-row" title="값 라벨(숫자)만 별도 색상">
         <span class="prop-label">값 색상</span>
         ${colorFieldHTML({ idPrefix: 'grb-vlabel', hex: _vlabelShown, alpha: parseAlphaFromColor(_vlabelShown) })}
@@ -571,7 +573,8 @@ ${_bar.fill || ''}
       </div>` : ''}${chartType === 'bar-v' ? gridColorRowHTML(block) : ''}${_shape.fill || ''}`),
       /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 꺾은선: 굵기만(색 = 계열마다 · Content) · ＋/− · 위치 · ⫶ 없음 · 옛 id grb-stroke-number · 1~12 그대로 */
       sec('appearance', appearanceSectionHTML({ prefix: 'grb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'grb' }) }),   // A4 Opacity 만(모서리 없음)
-      sec('stroke', chartType === 'line' ? strokeSectionHTML({ prefix: 'grb-stroke', noColor: true, noAlign: true, width: strokeWidth, minWidth: 1, maxWidth: 12, widthId: 'grb-stroke-number' }) : ''),
+      sec('stroke', chartType === 'line' ? strokeSectionHTML({ prefix: 'grb-stroke', noColor: true, noAlign: true, width: strokeWidth, minWidth: 1, maxWidth: 12, widthId: 'grb-stroke-number' })
+        : (_rd ? (window.graphRadialStrokeHTML?.(block) || '') : '')),   // ★0.9.14 168 방사형 연결선 = 표준 Stroke(몸·배선 = js/graph-radial.js · 새 키 radialLine* 비면 CSS 겉)
       sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: '그림자', body: pieShadowSectionHTML(block.dataset) }) : '', { headTools: _isPie ? '' : fxAddOffHTML('grb', '이 그래프 유형에 붙일 효과가 없다 — 그림자는 원(파이) 그래프만') }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
       sec('special', chartType === 'line' ? `
       ${_numSlot({ id: 'grb-point-number', label: '점 크기', min: 0, max: 16, value: pointRadius })}
@@ -1038,9 +1041,9 @@ ${pieTagTypoRowsHTML(block)}
   }));
   // 1017t1f4 — 그림자 x/y/blur(세기가 켜진 때만 패널에 보인다) — 표준 숫자 슬롯 배선(★표준 128 · 위 _num)
   for (const [pre, key, R] of [
-    ['grb-pie-sh-x', 'pieShadowX', FX_SHADOW_RANGES.x],
-    ['grb-pie-sh-y', 'pieShadowY', FX_SHADOW_RANGES.y],
-    ['grb-pie-sh-blur', 'pieShadowBlur', FX_SHADOW_RANGES.blur],
+    ['grb-pie-sh-x', 'pieShadowX', _pieShR().x],
+    ['grb-pie-sh-y', 'pieShadowY', _pieShR().y],
+    ['grb-pie-sh-blur', 'pieShadowBlur', _pieShR().blur],
   ]) _num(pre + '-number', R[0], R[1], (v) => { block.dataset[key] = v; window.renderGraph(block); });
   if (_isPie && _pieDropOf(block.dataset) !== 'none') {
     wireColorField('grb-pie-sh', {
@@ -1136,6 +1139,9 @@ ${pieTagTypoRowsHTML(block)}
       onCommit: () => window.pushHistory(),
     });
   }
+
+  /* 미카사 19판 C 220 — − = 칠 지우기: labelColor 키 지움(키 없음 = 렌더러 기본 · 새 키 0) · 이력 한 칸 · 눈 = 보류 */
+  wireFillSection({ prefix: 'grb-fillsec', adapter: { none: () => { delete block.dataset.labelColor; window.renderGraph(block); showGraphProperties(block); }, commit: () => window.pushHistory() } });
 
   // 값 라벨 표시 toggle
   const showVL = document.getElementById('grb-show-vlabel');

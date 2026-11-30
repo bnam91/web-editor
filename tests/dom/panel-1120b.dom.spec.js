@@ -109,10 +109,11 @@ test('B1 Bubble — 힌트 «줄 없음 — 줄을 더하면…» · #txt-pv-bub
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('B3 Bubble — Effects 머리 = ＋(.prop-sec-add 안 #txt-shadow-on) · 옛 토글 꼴 아님', async ({ page }) => {
+/* ★기대 바뀜(rpqa 0914 공용 S12 · g1 typo#11): 말풍선 Effects 머리 ＋ = 표준 fx «효과 추가»(#txt-fx-add-btn · 종류 메뉴 = 그림자) — 옛 #txt-shadow-on 체크 ＋ 걷음(글과 한 꼴) · 옛 토글 꼴 아님은 그대로 */
+test('B3 Bubble — Effects 머리 = ＋(표준 fx 효과 추가) · 옛 토글 꼴 아님', async ({ page }) => {
   const errs = await open(page, 'bubble');
-  const r = await page.evaluate(() => { const c = document.getElementById('txt-shadow-on');
-    return { add: !!c?.closest('.prop-sec-add.prop-chain-btn'), toggle: !!c?.closest('.ui-check'), sec: c?.closest('.prop-section[data-sec]')?.dataset.sec }; });
+  const r = await page.evaluate(() => { const c = document.getElementById('txt-fx-add-btn');
+    return { add: !!c?.closest('.prop-chain-btn, .prop-fx-add-btn'), toggle: !!c?.closest('.ui-check'), sec: c?.closest('.prop-section[data-sec]')?.dataset.sec }; });
   expect(r).toEqual({ add: true, toggle: false, sec: 'effects' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -209,7 +210,7 @@ test('B2 Bubble — 배경색 줄 = Fill 색 줄과 같은 부품(.prop-color-fi
     return { same: cls('bubble-bg-hex') === cls('txt-color-hex'), alpha: !!document.getElementById('bubble-bg-alpha'), sec,
              bg: window.__b.style.getPropertyValue('--bubble-bg').trim().toLowerCase() };
   });
-  expect(r).toEqual({ same: true, alpha: true, sec: 'special:Bubble', bg: '#ff0000' });
+  expect(r).toEqual({ same: true, alpha: true, sec: 'fill', bg: '#ff0000' });   /* ★기대 바뀜(rpqa 공용 S14 · asks A1 «Fill = 배경» · 탑 261129) — 배경색 줄 = Fill 절 below 슬롯(bubble-bg) · 줄 모드도 «글자색 칸만» 숨겨 배경이 남는다 · 부품·값(--bubble-bg) 그대로 */
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

@@ -451,7 +451,7 @@ test('G5 그리드 피커 3×3 — 9장', async ({ page }) => {
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('U1 패널 — 안내문·위 제목 없음 · 지시선 글 = 패널 맨 아래(⑰ⓓ · 켜면 바로 아래 Callouts 줄)', async ({ page }) => {
+test('U1 패널 — 안내문·위 제목 없음 · 지시선 글 = [Special] 절 끝 · 뒤엔 Templates·Export 만(⑰ⓓ · 켜면 바로 아래 Callouts 줄)', async ({ page }) => {
   const errs = await boot(page);
   const id = await addViaMenu(page);
   const where = () => page.evaluate(() => {
@@ -461,15 +461,16 @@ test('U1 패널 — 안내문·위 제목 없음 · 지시선 글 = 패널 맨 �
     const sec = document.getElementById('crt-callouts')?.closest('.prop-section');
     const rows = sec ? [...sec.querySelectorAll(':scope > .prop-row, :scope > .prop-sec-body > .prop-row')] : [];   // ★rp-on-dev ⓐ — 틀 절은 줄이 .prop-sec-body 한 겹 안(재는 뜻 같음: 그 절의 첫 줄)
     return { hint: /끌어다 놓거나/.test(P.textContent), head: P.querySelectorAll('#crt-headline, #crt-sub').length,
-      lastSec: !!sec && secs[secs.length - 1] === sec, firstRow: !!rows[0]?.querySelector('#crt-callouts'), sizeAfter: !!sec?.querySelector('#crt-titlesize-number') };
+      /* ★기대 바뀜(S5 v1.1 · 지디 261130 ⓐ — ⑰ⓓ 맨 아래 → [Special] 끝·뒤엔 Templates·Export) — Callouts 절 뒤 = 공용 꼬리(template·export)만 · 다른 절이 끼면 빨강 */
+      tailOnly: !!sec && secs.slice(secs.indexOf(sec) + 1).every((n) => ['template', 'export'].includes(n.dataset.sec)), firstRow: !!rows[0]?.querySelector('#crt-callouts'), sizeAfter: !!sec?.querySelector('#crt-titlesize-number') };
   });
   await openPanel(page, id);   // 기본 격자
-  expect(await where()).toEqual({ hint: false, head: 0, lastSec: true, firstRow: true, sizeAfter: false });
+  expect(await where()).toEqual({ hint: false, head: 0, tailOnly: true, firstRow: true, sizeAfter: false });
   await stackMode(page, id);
-  expect(await where(), '스택도 같은 자리').toEqual({ hint: false, head: 0, lastSec: true, firstRow: true, sizeAfter: false });
+  expect(await where(), '스택도 같은 자리').toEqual({ hint: false, head: 0, tailOnly: true, firstRow: true, sizeAfter: false });
   await toggle(page, 'crt-callouts');
   await page.waitForSelector('#crt-titlesize-number');
-  expect(await where(), '켜면 크기·색이 «그 바로 아래»(같은 맨 아래 절)').toEqual({ hint: false, head: 0, lastSec: true, firstRow: true, sizeAfter: true });
+  expect(await where(), '켜면 크기·색이 «그 바로 아래»(같은 Callouts 절 · 뒤엔 Templates·Export 만)').toEqual({ hint: false, head: 0, tailOnly: true, firstRow: true, sizeAfter: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -480,8 +481,9 @@ test('U2 격자 패널 순서 — 피커 → 용지 높이 → 가로 간격 →
   const r = await page.evaluate(() => {
     /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 가로/세로 간격 = 간격 슬롯 «한 줄 두 칸»(부품 .ui-layout) ⇒ 줄 = 그 감싸개 · 세로 간격은 가로와 같은 줄 */
     const row = (sel) => { const e = document.querySelector(sel); return e?.closest('.ui-layout') || e?.closest('.prop-row, .grid-picker-label'); };
+    /* ★기대 바뀜(rpqa asks A3 · 지디 261128 g4#21) — 피커+라벨 = Type 띠(고르는 줄) · Layout 은 용지 높이부터 ⇒ 사슬 = Layout 셋(용지 높이 → 간격 → 겹침) · 피커 → 라벨 붙음은 그대로 */
     const order = ['#crt-grid-picker-label', '#crt-sheeth-number', '#crt-gapx-number', '#crt-overlap'].map(row);
-    return { allThere: order.every(Boolean) && row('#crt-gapy-number') === order[2], chain: order.every((el, i) => i === 0 || order[i - 1]?.nextElementSibling === el),
+    return { allThere: order.every(Boolean) && row('#crt-gapy-number') === order[2], chain: order.every((el, i) => i <= 1 || order[i - 1]?.nextElementSibling === el) && !order[1].previousElementSibling && document.getElementById('crt-grid-picker')?.closest('.prop-section[data-sec]')?.dataset.sec === 'kind',
       pickerFirst: document.getElementById('crt-grid-picker')?.nextElementSibling === order[0], oldGap: !!document.getElementById('crt-gap-number'),
       sample: document.getElementById('crt-samples')?.closest('.prop-row')?.textContent.trim() };
   });
