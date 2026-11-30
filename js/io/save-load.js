@@ -2031,6 +2031,7 @@ function rebindAll(opts = {}) {
      ⛔import 하지 않는다(★이 파일은 ★io 층) — ★`window.X?.()` 관용구.
      ★재는 자 = `tests/dom/text-ft-handles-u3.dom.spec.js` ★H7 */
   window.watchAllFx?.(canvasEl || document);
+  window.rewatchHiddenTextFrames?.(canvasEl || document);   // ★111 리뷰5 ❶ — ⌘Z/⌘⇧Z 가 캔버스를 새 노드로 세우면 «숨은 글 프레임 보일 때 올림» 관찰이 옛 노드를 쥔다 ⇒ 같은 정본 자리에서 다시 건다(관찰만 · DOM 손 0 = 복원 멱등)
 }
 
 const LAST_COMMIT_KEY = 'goya-last-commit';

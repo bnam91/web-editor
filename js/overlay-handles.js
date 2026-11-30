@@ -4839,6 +4839,14 @@ function _watchHidden(els) {
   });
   els.forEach((el) => _liftRO.observe(el));
 }
+/* ★111 리뷰5 ❶ — 되돌리기·다시하기·협업 수신 등 rebindAll 길은 캔버스를 새 노드로 세운다 ⇒ 숨은 후보만 다시 본다(재기·올림 0 = 복원 뒤 DOM 무변 · history.js 복원 멱등 규약).
+   후보 = 인라인 height 있는 흐름 글 프레임 중 지금 안 그려진 것(보이게 되면 _liftOneTextFrame 가 나머지를 가른다). */
+export function rewatchHiddenTextFrames(root) {
+  if (!root?.querySelectorAll) return;
+  _liftRO?.disconnect(); _liftRO = null;
+  _watchHidden([...root.querySelectorAll('.frame-block[data-text-frame="true"]')].filter((el) => el.style.height && el.dataset.overlayBlock !== 'true' && el.isConnected && !el.getClientRects().length));
+}
+window.rewatchHiddenTextFrames = rewatchHiddenTextFrames;
 function _liftCroppedTextFrames(root) {
   let n = 0; const hidden = [];
   for (const el of [...root.querySelectorAll('.frame-block[data-text-frame="true"]')].reverse()) {   // 안쪽부터
