@@ -434,12 +434,13 @@ function _gridCellBorder(block) {
  *  ⛔`cell.`/`pick('…')` 를 쓰지 않는다 — 이 값은 «칸»이 아니라 «블록»의 것이고,
  *    grid-patchcell-reject.test.js P7 이 renderGridBlock 본문의 그 두 꼴을 파싱해
  *    GRID_CELL_FIELDS 와 대조한다. 여기서 그 꼴을 쓰면 남의 명부를 오염시킨다. */
-function _gridCellBorderCss(bd, r, c, rowGapPx, colGapPx) {
+function _gridCellBorderCss(bd, r, c, rowGapPx, colGapPx, cut = null) {   // cut = 바깥 선이 «대신» 긋는 이 칸의 변(294 · _gridOutlineCut · 없으면 옛 식 그대로)
   if (!bd || !(bd.width > 0)) return '';
   const line = `${bd.width}px ${bd.style} ${bd.color}`;
-  if (bd.edges) return _gridCellEdgesCss(bd, line, r, c);   // ★1013t2F 구분선 모드 — 키가 없으면(null) 아래 옛 식 그대로(바이트 무변)
+  if (bd.edges) return _gridCellEdgesCss(bd, line, r, c);   // ★1013t2F 구분선 모드 — 키가 없으면(null) 아래 옛 식 그대로(바이트 무변) · 바깥 변은 처음부터 안 긋는다
   const top  = (rowGapPx > 0 || r === 0) ? line : '0';
   const left = (colGapPx > 0 || c === 0) ? line : '0';
+  if (cut) return `border-top:${cut.top ? '0' : top};border-left:${cut.left ? '0' : left};border-right:${cut.right ? '0' : line};border-bottom:${cut.bottom ? '0' : line};`;
   return `border-top:${top};border-left:${left};border-right:${line};border-bottom:${line};`;
 }
 
@@ -497,7 +498,20 @@ function _gridBlockOutline(block) {
   const on = {};
   for (const sd of GRID_OUTLINE_SIDES) on[sd] = list.includes(sd);
   const bd = _gridCellBorder(block);
-  return { on, width: bd.width > 0 ? bd.width : 1, color: bd.color, style: bd.style };
+  /* ★294 GRID-OUTLINE-WIDTH-KEY-01(현빈 11505 «스프레드시트 기준») — 굵기·색 키가 있으면 그것 · 없으면 옛 그대로(칸 테두리 따름 · 칸 끔이면 1px).
+     own = 굵기 키가 있음 = 스프레드시트 «바깥 테두리»: 바깥 선이 그 변의 칸 가장자리를 대신한다(_gridOutlineCut). 꼴(style)은 칸 꼴 그대로. */
+  const wOwn = _gridValidateBorderWidth(ds.blockOutlineWidth ?? NaN);
+  const cRaw = typeof ds.blockOutlineColor === 'string' ? ds.blockOutlineColor.trim() : '';
+  return { on, width: wOwn !== null ? wOwn : (bd.width > 0 ? bd.width : 1), color: _GRID_COLOR_RE.test(cRaw) ? cRaw : bd.color, style: bd.style, own: wOwn !== null };
+}
+
+/** 294 — 바깥 선이 칸 가장자리를 «대신» 긋는 변(스프레드시트 바깥 테두리). 굵기 키가 있고 · 배경 끔(켜면 선은 배경 바깥 .grd-edge 라 칸과 안 맞붙는다) ·
+ *  그 변을 따라 칸이 이어져 있을 때(위·아래 = 열 간격 0 · 왼·오른 = 행 간격 0 — 간격이 있으면 칸은 따로 상자다). */
+function _gridOutlineCut(block, rowGapPx, colGapPx) {
+  const o = _gridBlockOutline(block);
+  if (!o.own || _gridBlockBg(block).on) return null;
+  const cut = { top: o.on.top && colGapPx === 0, bottom: o.on.bottom && colGapPx === 0, left: o.on.left && rowGapPx === 0, right: o.on.right && rowGapPx === 0 };
+  return (cut.top || cut.bottom || cut.left || cut.right) ? cut : null;
 }
 
 /** 블럭 style 에 외곽선을 건다. ★켠 변이 없고 블럭에 border-* 흔적도 없으면 «아무것도 안 만진다»
@@ -2906,6 +2920,7 @@ function renderGridBlock(block) {
   const { row: rowGapPx, col: colGapPx } = _gridGaps(block);
   const blockValign = _gridEnum(_GRID_VALIGN, block.dataset.valign) || 'flex-start';
   const cellBorder = _gridCellBorder(block);   // ★T-172 — «블록» 축. 칸 축(pick)과 섞지 않는다.
+  const outlineCut = _gridOutlineCut(block, rowGapPx, colGapPx);   // 294 — 없으면 null(칸 style 바이트 그대로)
   /* ⛔폐기(1017t1i3 · e0e32dd4) — 「블럭 외곽선 위 변 ×첫 행 칸 위 변」 겹침 가드(cellBorder.topShared)가 여기 있었다.
    * 까닭: _gridCellEdgesCss 가 이제 r===0 칸 위 변을 처음부터 안 긋는다(그 자리는 「블럭 외곽선」의 일로
    * 옮겼다) — 겹칠 수가 없어져 가드가 구조적으로 불필요해졌다. 재는 자 = tests/unit/grid-cell-border-edges.test.js N9
@@ -3083,7 +3098,7 @@ function renderGridBlock(block) {
       const ruleHtml = _gridCellRuleHtml(rules, r, c, cols.length, rows.length, Math.max(0, rowGapPx), Math.max(0, colGapPx), re, ce, cut);
       const pullUp = rowGapPx < 0 && r > 0 ? `margin-top:${rowGapPx}px;` : '';   // 음수 행 간격 = 위 줄로 당긴다(GRID_ROW_GAP_MIN 주석)
       const pullLeft = colGapPx < 0 && c > 0 ? `margin-left:${colGapPx}px;` : '';   // ★t6-02 음수 열 간격 = 왼 칸으로 당긴다(GRID_COL_GAP_MIN 주석)
-      cellsHtml.push(`<div class="grd-cell${emptyCls}" data-r="${r}" data-c="${c}"${spanAttr} style="${place}min-width:0;min-height:${cellMinH};display:flex;flex-direction:column;justify-content:${cv};${ruleHtml ? 'position:relative;' : ''}${bg ? `background:${bg};` : ''}${imgCss}${padSides ? `padding:${padSides[0] + cellPadY}px ${padSides[1]}px ${padSides[2] + cellPadY}px ${padSides[3]}px;` : cellPadY > 0 ? `padding:${pad + cellPadY}px ${pad}px;` : (pad > 0 ? `padding:${pad}px;` : '')}${rad > 0 ? `border-radius:${rad}px;` : ''}${_gridCellBorderCss(cellBorder, r, c, rowGapPx, colGapPx)}${pullUp}${pullLeft}">
+      cellsHtml.push(`<div class="grd-cell${emptyCls}" data-r="${r}" data-c="${c}"${spanAttr} style="${place}min-width:0;min-height:${cellMinH};display:flex;flex-direction:column;justify-content:${cv};${ruleHtml ? 'position:relative;' : ''}${bg ? `background:${bg};` : ''}${imgCss}${padSides ? `padding:${padSides[0] + cellPadY}px ${padSides[1]}px ${padSides[2] + cellPadY}px ${padSides[3]}px;` : cellPadY > 0 ? `padding:${pad + cellPadY}px ${pad}px;` : (pad > 0 ? `padding:${pad}px;` : '')}${rad > 0 ? `border-radius:${rad}px;` : ''}${_gridCellBorderCss(cellBorder, r, c, rowGapPx, colGapPx, outlineCut && { top: outlineCut.top && r === 0, left: outlineCut.left && c === 0, bottom: outlineCut.bottom && re === rows.length - 1, right: outlineCut.right && ce === cols.length - 1 })}${pullUp}${pullLeft}">
         ${ruleHtml}${lines.map((l, li) => _gridLineHtml(l, align, 0, { r, c, li }, cellImg ? 'hex' : _cellTone(bg))).join('')}
       </div>`);
     }
@@ -3774,6 +3789,20 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
     if (v === '') outlineUnset = true; else next.blockOutline = v;
     applied.blockOutline = v;
   }
+  /* ★294 외곽선 굵기·색 — null/'' = 키 지움(옛 뜻: 칸 테두리 따름) · 굵기 0~${GRID_BORDER_W_MAX} · 색 = 칸 색과 같은 잣대 */
+  const oUnset = [];
+  if (partial.blockOutlineWidth !== undefined) {
+    if (partial.blockOutlineWidth === null || partial.blockOutlineWidth === '') oUnset.push('blockOutlineWidth');
+    else { const v = _gridValidateBorderWidth(partial.blockOutlineWidth); if (v === null) return { ok: false, code: 'INVALID', message: `blockOutlineWidth must be 0~${GRID_BORDER_W_MAX} (null = follow cellBorderWidth)` }; next.blockOutlineWidth = String(v); }
+    applied.blockOutlineWidth = next.blockOutlineWidth !== undefined ? Number(next.blockOutlineWidth) : null;
+  }
+  if (partial.blockOutlineColor !== undefined) {
+    const raw = String(partial.blockOutlineColor ?? '').trim();
+    if (raw === '') oUnset.push('blockOutlineColor');
+    else if (!_GRID_COLOR_RE.test(raw)) return { ok: false, code: 'INVALID', message: "blockOutlineColor must be a CSS color literal like cellBorderColor (null = follow cellBorderColor)" };
+    else next.blockOutlineColor = raw;
+    applied.blockOutlineColor = next.blockOutlineColor ?? null;
+  }
   /* ★G12 블럭 배경 — 하위 키 일곱을 «한 값»으로 받는다. null = 전부 지움 · 하위 null = 그 키만(기본값). 모르는 하위 키는 거절. */
   let bgDel = [];
   if (partial.blockBg !== undefined) {
@@ -3782,8 +3811,8 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
     Object.assign(next, plan.set);
     bgDel = plan.del.filter(k => !(k in plan.set));
   }
-  if (Object.keys(next).length === 0 && !widthUnset && !outlineUnset && !bgDel.length && !cellPadYUnset && !edgesUnset && !ifgUnset && !mergesUnset) {
-    return { ok: false, code: 'INVALID', message: 'no recognized fields — expected one of cols/patchCol/rows/cells/patchCell/gap/rowGap/colGap/valign/width/cellBorderWidth/cellBorderColor/cellBorderStyle/cellBorderEdges/{col,row}Rule{On,Width,Color,Inset,Span}/blockOutline/blockBg/ifgPreset/merges' };
+  if (Object.keys(next).length === 0 && !widthUnset && !outlineUnset && !oUnset.length && !bgDel.length && !cellPadYUnset && !edgesUnset && !ifgUnset && !mergesUnset) {
+    return { ok: false, code: 'INVALID', message: 'no recognized fields — expected one of cols/patchCol/rows/cells/patchCell/gap/rowGap/colGap/valign/width/cellBorderWidth/cellBorderColor/cellBorderStyle/cellBorderEdges/{col,row}Rule{On,Width,Color,Inset,Span}/blockOutline/blockOutlineWidth/blockOutlineColor/blockBg/ifgPreset/merges' };
   }
 
   /* ⛔되돌림 명부에 «새 키»를 같이 넣어라 — 빠지면 RENDER_ERROR 롤백이 테두리만 남겨
@@ -3813,6 +3842,7 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
     cellPadY: block.dataset.cellPadY,     // 제4안 — 칸 위아래 여백
     gridWidthAuto: block.dataset.gridWidthAuto,   // F3 후속 — 출처 표시도 같이 되돌린다
     blockOutline: block.dataset.blockOutline,     // G17 — 블럭 외곽선
+    blockOutlineWidth: block.dataset.blockOutlineWidth, blockOutlineColor: block.dataset.blockOutlineColor,   // 294 — 외곽선 굵기·색
     /* G12 — 블럭 배경 여덟 키(GRID_BLOCK_BG_KEYS 와 같은 줄 · GRID-BG-RADIUS-SHADOW-01 radius 더함) */
     blockBgOn: block.dataset.blockBgOn, blockBgColor: block.dataset.blockBgColor, blockBgImg: block.dataset.blockBgImg,
     blockBgPos: block.dataset.blockBgPos, blockBgOpacity: block.dataset.blockBgOpacity,
@@ -3855,6 +3885,7 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
   if (widthUnset) delete block.dataset.gridWidth;
   if (cellPadYUnset) delete block.dataset.cellPadY;
   if (outlineUnset) delete block.dataset.blockOutline;
+  oUnset.forEach((k) => { delete block.dataset[k]; });
   if (edgesUnset) delete block.dataset.cellBorderEdges;
   if (ifgUnset) delete block.dataset.ifgPreset;
   if (mergesUnset) delete block.dataset.merges;

@@ -30,7 +30,7 @@ import { wireFontPicker } from './_font-picker.js';
 import { fontChain } from './prop-text-utils.js';
 import { wireColorVarChips, parseColorVarName } from './color-var-chips.js';
 import { parseAlphaFromColor, swatchHex, wireHexText, parseHex6, formatHex6 } from './color-picker.js';
-import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokePopover, STROKE_STYLES_CSS, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';   // 표준 Stroke 부품(color-picker 무 import — 이 파일 규율 지킴)
+import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokePopover, wireStrokeSection, STROKE_STYLES_CSS, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';   // 표준 Stroke 부품(color-picker 무 import — 이 파일 규율 지킴)
 import { appearanceSectionHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
@@ -2864,18 +2864,26 @@ function _grdOutlineSectionHtml(block) {
   const o = gridBlockOutline(block);
   return `
     <div class="prop-section" data-scope="block">
-      <div class="prop-section-title" title="블럭 «바깥» 네 변 — 칸 테두리·칸 사이 줄과 따로 켭니다 · 굵기·색·꼴은 「모든 칸 테두리」 값을 따릅니다(지금 ${o.width}px ${o.style})">블럭 외곽선</div>
+      <div class="prop-section-title" title="블럭 «바깥» 네 변 — 칸 테두리·칸 사이 줄과 따로 켭니다 · 굵기·색 = 아래 칸(비워 둔 블럭은 「모든 칸 테두리」를 따름 · 지금 ${o.width}px) · 굵기를 정하면 바깥 선이 그 변의 칸 가장자리를 대신합니다(스프레드시트 바깥 테두리)">블럭 외곽선</div>
       ${/* 단계 4(표준 Stroke · 시안 strokestd2 9) — 옛 단추 여섯 = edge-select 슬롯(바깥 넷 · 모두/없음) · 옛 id grd-outline-group · 옛 속성 data-outline-side/-all 지킴(시험·외부가 찾는다) */
       edgeSelectHTML({ prefix: 'grd-outline', edges: GRID_OUTLINE_SIDES, on: GRID_OUTLINE_SIDES.filter(sd => o.on[sd]), groupId: 'grd-outline-group', label: '', labels: { ..._GRD_OUTLINE_LABEL, all: '사방', none: '없음' },
         btnAttrs: (k) => (GRID_OUTLINE_SIDES.includes(k) ? `data-outline-side="${k}"` : k === 'all' ? `data-outline-all="1"` : k === 'none' ? `data-outline-all="0"` : '') })}
+      ${/* 294 GRID-OUTLINE-WIDTH-KEY-01 — 켠 변이 있을 때만 굵기·색(표준 Stroke 부품 · 새 CSS 0 · 위치 = 안쪽 고정: 블럭 border + border-box) */
+      GRID_OUTLINE_SIDES.some(sd => o.on[sd]) ? strokeSectionHTML({ prefix: 'grd-outline-stroke', colorId: 'grd-outline-color', width: o.width, maxWidth: GRID_BORDER_W_MAX, align: 'inside', canAlign: false,
+        alignWhy: '위치 — 외곽선은 블럭 안쪽에 긋습니다', colorHtml: window.colorFieldHTML({ idPrefix: 'grd-outline-color', ids: { color: 'grd-outline-color' }, hex: swatchHex(o.color, '#d0d0d0'), alpha: false, gradientCss: o.color, label: '외곽선 색' }) }) : ''}
     </div>`;
 }
 
 /** 배선 — 목록을 만들어 updateGridBlock «한 문»으로 보낸다(⌘Z: 그 문이 앞 표본, 끝 표본 래퍼가 뒤 표본을 찍는다). */
-function _grdWireOutlineSection(block) {
+function _grdWireOutlineSection(block, addr) {
   /* 단계 4 — edge-select 배선(부품) · 쓰기 = 옛 그대로 updateGridBlock «한 문»(⌘Z 앞 표본 · 끝 표본 래퍼) → commit 따로 없음 */
   wireEdgeSelect({ groupId: 'grd-outline-group', edges: GRID_OUTLINE_SIDES, read: () => new Set(GRID_OUTLINE_SIDES.filter(k => gridBlockOutline(block).on[k])),
-    write: (set) => _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutline: GRID_OUTLINE_SIDES.filter(k => set.has(k)).join(',') })) });
+    write: (set) => { const was = GRID_OUTLINE_SIDES.some(k => gridBlockOutline(block).on[k]); _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutline: GRID_OUTLINE_SIDES.filter(k => set.has(k)).join(',') }));
+      if (GRID_OUTLINE_SIDES.some(k => gridBlockOutline(block).on[k]) !== was) showGridProperties(block, addr); } });   // 294 — 굵기·색 줄이 나고 들어간다
+  /* 294 — 굵기·색: 칸 테두리 줄과 같은 결(입력 중 = 키 쓰고 다시 그림 · change = push-after 한 칸 · 자동저장) · 키 = blockOutlineWidth/Color(grid-block.js 잣대) */
+  const live = (k, v) => { block.dataset[k] = String(v); window.renderGridBlock?.(block); };
+  if (document.getElementById('grd-outline-stroke-width')) wireStrokeSection({ prefix: 'grd-outline-stroke', colorId: 'grd-outline-color', maxWidth: GRID_BORDER_W_MAX, headToggle: false,
+    adapter: { width: (v) => live('blockOutlineWidth', v), color: (c) => live('blockOutlineColor', c), commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); } } });
 }
 
 /* ══ 블럭 배경 (G12 · 2026-10-04) — 토글 + 켜면 «동적으로 생기는» 줄들 ══════════════════════════════
@@ -4450,7 +4458,7 @@ ${_flattenRowHtml(rows, cols)}
   _grdWireLineBar(block, _curAddr);
   _grdWireAllCellsSection(block, _anyHit);   // ★⑦ 일괄 — 블럭만 고른 상태에서만 배선된다
   _grdWireRuleSection(block);
-  _grdWireOutlineSection(block);
+  _grdWireOutlineSection(block, _curAddr);
   _grdWireBlockBgSection(block);             // ★G12 — 블럭만 고른 상태에서만 절이 그려진다(없으면 아무것도 안 한다)
   _grdWirePadExclude(block);                 // ★⑥ 좌우 패딩 제외(전폭) — 섹션 직속일 때만 절이 그려진다
   _grdWireCellSection(block, _curAddr);
