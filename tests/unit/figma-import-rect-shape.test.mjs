@@ -19,7 +19,7 @@ fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
 fs.mkdirSync(path.join(tmp, 'js/io'), { recursive: true });
 fs.mkdirSync(path.join(tmp, 'js/util'), { recursive: true });
 fs.writeFileSync(path.join(tmp, 'js/globals.js'), 'export const canvasEl = null; export const state = {};');
-for (const f of ['js/io/import-figma-json.js', 'js/util/sanitize-svg.js', 'js/util/svg-import-size.js']) fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
+for (const f of ['js/io/import-figma-json.js', 'js/util/sanitize-svg.js', 'js/util/svg-import-size.js', 'js/shape-star.js']) fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
 globalThis.window = globalThis.window || {};
 const { convertFrameToSectionHTML } = await import(pathToFileURL(path.join(tmp, 'js/io/import-figma-json.js')).href);
 

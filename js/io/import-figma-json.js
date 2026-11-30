@@ -6,6 +6,7 @@
 import { canvasEl, state } from '../globals.js';
 import { sanitizeSvgString, SVG_MAX_LEN_CEIL } from '../util/sanitize-svg.js';
 import { svgImportSize } from '../util/svg-import-size.js';
+import { starPointsList, starViewBox } from '../shape-star.js';   // 313 — 별 꼭짓점·통통함 그리기(패널 _applyStarGeom 과 같은 자 · import 0 순수 모듈)
 
 /* ── ID 생성 (drag-utils.genId와 동일 형식) ── */
 function _genId(prefix) {
@@ -101,21 +102,51 @@ function _buildVectorBlockHTML(child) {
     ` data-layer-name="${_escapeHtml(child.name || 'Vector')}"><div class="vb-inner"></div></div>`;
 }
 
-/* ── 칠 있는 사각형 → 고디터 사각형(141 ◑ · 지디 261130 «가져오기 = Figma 기준») ──
-   틀 = convertAssetToRect·addShapeBlock 과 같은 래퍼(makeFrameBlock) + makeShapeBlock('rectangle') — 새 꼴·손 HTML 을 안 만든다(앱 공장의 outerHTML).
-   칠 = dataset.shapeColor + svg color(prop-shape 단색 칠과 같은 두 자리) · 모서리 = 래퍼 radius(convertAssetToRect 와 같은 자리).
-   ★fill 키가 #rrggbb 로 실려 올 때만(클립보드 141) — 키 없는 옛 JSON·146 파일 가져오기는 옛 빈 칸 바이트 그대로 · 공장 없음(node)도 옛 칸. */
-function _buildShapeRectHTML(child) {
-  const fill = typeof child.fill === 'string' && /^#[0-9a-f]{6}$/i.test(child.fill) ? child.fill : '';
+/* ── 칠 있는 도형 → 고디터 도형(141 ◑ 사각형 · 313 원·별·다각형 · 지디 «가져오기 = Figma 기준») ──
+   틀 = convertAssetToRect·addShapeBlock 과 같은 래퍼(makeFrameBlock) + makeShapeBlock(종류) — 새 꼴·손 HTML 을 안 만든다(앱 공장의 outerHTML).
+   칠 = dataset.shapeColor + svg color(prop-shape 단색 칠과 같은 두 자리 · alpha = rgba() — parseAlphaFromColor 가 읽는 꼴) · 모서리 = 래퍼 radius(사각형만).
+   별 = dataset.starPoints·starInner(패널 키) + 그 자(shape-star starPointsList)로 그린 points · 그라데이션 = window._applyShapeGradient + dataset.shapeGradient(패널·피커와 같은 길) ·
+   노드 opacity = window.setBlockOpacity(A4 · 패널 Opacity 와 같은 키 data-opacity).
+   ★fill 키가 #rrggbb 로 실려 올 때만(클립보드 141·313) — 키 없는 옛 JSON·146 파일 가져오기는 옛 빈 칸 바이트 그대로 · 공장 없음(node)도 옛 칸. */
+const _SHAPE_KINDS = ['rectangle', 'ellipse', 'star', 'polygon'];
+const _HEX6 = /^#[0-9a-f]{6}$/i;
+const _rgba = (hex, a) => (a < 1 ? `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})` : hex);
+function _gradientDetail(g) {
+  if (!g || (g.type !== 'linear' && g.type !== 'radial') || !Array.isArray(g.stops) || g.stops.length < 2) return null;
+  const stops = g.stops.slice(0, 16).map((st) => ({ color: _HEX6.test(st?.color) ? st.color : '', offset: _num(st?.offset, 0, 0, 1), opacity: _num(st?.opacity, 1, 0, 1) }));
+  if (stops.some((st) => !st.color)) return null;
+  const angle = g.type === 'linear' ? _num(g.angle, 180, 0, 360) : 0;
+  const css = `${g.type}-gradient(${g.type === 'linear' ? angle + 'deg' : 'circle'}, ${stops.map((st) => `${_rgba(st.color, st.opacity)} ${Math.round(st.offset * 100)}%`).join(', ')})`;
+  return { css, type: g.type, angle, stops };
+}
+function _buildShapeHTML(child) {
+  const fill = typeof child.fill === 'string' && _HEX6.test(child.fill) ? child.fill : '';
+  const kind = child.shape == null ? 'rectangle' : (_SHAPE_KINDS.includes(child.shape) ? child.shape : '');
   const W = globalThis.window;
-  if (!fill || typeof W?.makeShapeBlock !== 'function' || typeof W?.makeFrameBlock !== 'function') return '';
-  const w = Math.round(_num(child.width, 100, 1, 20000)), h = Math.round(_num(child.height, 100, 1, 20000)), r = _num(child.radius, 0, 0, 10000);
-  const { block } = W.makeShapeBlock('rectangle');
-  block.dataset.shapeColor = fill;
-  const svg = block.querySelector('svg'); if (svg) svg.style.color = fill;
+  if (!fill || !kind || typeof W?.makeShapeBlock !== 'function' || typeof W?.makeFrameBlock !== 'function') return '';
+  const w = Math.round(_num(child.width, 100, 1, 20000)), h = Math.round(_num(child.height, 100, 1, 20000)), r = kind === 'rectangle' ? _num(child.radius, 0, 0, 10000) : 0;
+  const { block } = W.makeShapeBlock(kind);   // shortcut: 다각형은 고디터 삼각형 하나뿐(변 수 키 없음) — Figma 변 수(sides)가 3 이 아니면 삼각형 근사 + 붙여넣기 알림 · 변 수 키가 생기면 그 키로
+  const svg = block.querySelector('svg');
+  const color = _rgba(fill, _num(child.fillOpacity, 1, 0, 1));
+  block.dataset.shapeColor = color;
+  if (svg) svg.style.color = color;
+  if (kind === 'star' && svg) {
+    const n = Math.round(_num(child.starPoints, 5, 3, 12)), inner = Math.round(_num(child.starInner, 40, 15, 95));
+    block.dataset.starPoints = String(n); block.dataset.starInner = String(inner);
+    svg.setAttribute('viewBox', starViewBox(1));
+    svg.querySelector('polygon')?.setAttribute('points', starPointsList(n, 1, undefined, inner)[0]);
+  }
+  const gd = _gradientDetail(child.gradient);
+  if (gd && svg && typeof W._applyShapeGradient === 'function') {
+    W._applyShapeGradient(block, svg, gd);
+    block.dataset.shapeColor = gd.css;
+    block.dataset.shapeGradient = JSON.stringify({ type: gd.type, angle: gd.angle, stops: gd.stops });
+  }
+  const op = _num(child.opacity, 1, 0, 1);
+  if (op < 1) W.setBlockOpacity?.(block, Math.round(op * 100));
   block.style.position = 'absolute'; block.style.left = '0'; block.style.top = '0';
   const ss = W.makeFrameBlock();
-  const name = child.name || 'rectangle';
+  const name = child.name || kind;
   ss.dataset.layerName = name; ss.setAttribute('data-layer-name', name);
   ss.dataset.width = String(w); ss.dataset.height = String(h);
   ss.style.width = w + 'px'; ss.style.height = h + 'px'; ss.style.minHeight = h + 'px'; ss.style.maxWidth = '100%';
@@ -141,7 +172,7 @@ function _buildBlockHTML(child) {
       // 텍스트 자식이 있는 사각형 → 텍스트로 대표
       return _buildTextBlockHTML(child.children[0]);
     }
-    return _buildShapeRectHTML(child) || _buildAssetBlockHTML(child);
+    return _buildShapeHTML(child) || _buildAssetBlockHTML(child);
   }
   return '';
 }
