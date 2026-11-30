@@ -4794,6 +4794,7 @@ function hideTextBoxResizeHandles() {
 /* 215 의 몸(누를 때) = 남은 인라인 height 를 같은 값의 최소 높이(fixedH)로 옮기고 걷는다 — 111 «열 때»(liftCroppedTextFramesOnOpen)도 이 한 몸을 쓴다. */
 function _liftTextFrameInlineHeight(el) {
   const ph = Math.round(parseFloat(el.style.height)); el.style.height = '';
+  delete el.dataset.height;   // 리뷰4 ❷ — rebindAll(save-load.js 프레임 복원)이 dataset.height 를 인라인 height 로 다시 박는다(⌘Z·다시 열기마다) · 글 프레임 높이는 fixedH 하한이 정본
   if (ph > 0 && !el.dataset.fixedH) { el.dataset.fixedH = String(ph); el.style.minHeight = ph + 'px'; }
 }
 /* ★111 TEXT-FRAME-SHRINK-CROP-01 ⓐ(현빈 9500 · 지디 261129 (나)) — 옛 문서의 «흐름» 글 프레임에 남은 인라인 height 가 내용보다 작았다(현빈 649×104 · 내용 119).
@@ -4805,33 +4806,60 @@ function _liftTextFrameInlineHeight(el) {
      글꼴이 다 됐으면 열기 억제 창 안(부른 자리 = save-load 열기 길 셋)에서 바로. 아니면 fonts.ready 뒤 — 세대·페이지·첫 섹션이 그대로일 때만(그새 다른 열기 = 버림).
      비동기 올림은 «열기만으로 자동저장 0»을 지키려 동기 펴기 동안만 억제하고 내 변이는 창 안에서 걷는다(__canvasGen = takeRecords) — 창 길이 0 이라 그 뒤 편집은 그대로 남는다.
    @returns 바로 옮긴 개수(글꼴 대기면 0) */
+/* 한 글 프레임 — 올렸으면 true · 안 그려져 못 잰 것은 'hidden'(보일 때 다시) */
+function _liftOneTextFrame(el) {
+  if (!el.style.height || el.dataset.overlayBlock === 'true' || !el.isConnected) return false;
+  if (!el.getClientRects().length) return 'hidden';
+  const cs = getComputedStyle(el); if (cs.position === 'absolute' || cs.position === 'fixed') return false;
+  if (clipsContent(el) === true) return false;   // 켬·둥근·내부 외곽선 = 자르라는 창 — 손 0
+  const ph = parseFloat(el.style.height); if (!(ph > 0)) return false;
+  if (el.scrollHeight <= el.clientHeight + 1) return false;   // ㉠ 그려진 그대로 안 넘침
+  const raw = el.getAttribute('style');
+  el.style.height = ''; el.style.minHeight = ''; el.style.alignSelf = 'flex-start'; const contentH = el.offsetHeight;
+  el.setAttribute('style', raw);
+  if (!(contentH > Math.round(ph))) return false;   // ㉡
+  _liftTextFrameInlineHeight(el);
+  return true;
+}
+/* ★리뷰4 ❸ — 열 때 숨어 있던 글 프레임(A/B 변형의 안 보이는 쪽 · display:none 조상 등)은 못 잰다 ⇒ 처음 크기가 생길 때(보이게 될 때) 한 번 잰다.
+   관찰자 하나 · 열기마다 새로(세대) · 잰 뒤 놓음. 올림은 비동기 길과 같은 0길이 억제 창(내 변이는 걷음 — 보이기 자체가 편집이면 그 걸음에 묻는다). */
+let _liftRO = null;
+function _quietLift(fn) {
+  const AS = window.AutoSaveSuppress, tok = AS?.begin?.('tf-lift-on-open');
+  try { return fn(); } finally { window.__canvasGen?.(); if (tok) AS.end(tok); }
+}
+function _watchHidden(els) {
+  if (!els.length || typeof ResizeObserver !== 'function') return;
+  _liftRO = new ResizeObserver((entries) => {
+    for (const en of entries) {
+      if (!(en.contentRect.width > 0 || en.contentRect.height > 0)) continue;
+      _liftRO?.unobserve(en.target);
+      _quietLift(() => _liftOneTextFrame(en.target));
+    }
+  });
+  els.forEach((el) => _liftRO.observe(el));
+}
 function _liftCroppedTextFrames(root) {
-  let n = 0;
+  let n = 0; const hidden = [];
   for (const el of [...root.querySelectorAll('.frame-block[data-text-frame="true"]')].reverse()) {   // 안쪽부터
-    if (!el.style.height || el.dataset.overlayBlock === 'true' || !el.isConnected || !el.getClientRects().length) continue;
-    const cs = getComputedStyle(el); if (cs.position === 'absolute' || cs.position === 'fixed') continue;
-    if (clipsContent(el) === true) continue;   // 켬·둥근 모서리 = 자르라는 창 — 손 0
-    const ph = parseFloat(el.style.height); if (!(ph > 0)) continue;
-    if (el.scrollHeight <= el.clientHeight + 1) continue;   // ㉠ 그려진 그대로 안 넘침
-    const raw = el.getAttribute('style');
-    el.style.height = ''; el.style.minHeight = ''; el.style.alignSelf = 'flex-start'; const contentH = el.offsetHeight;
-    el.setAttribute('style', raw);
-    if (contentH > Math.round(ph)) { _liftTextFrameInlineHeight(el); n++; }   // ㉡
+    const r = _liftOneTextFrame(el);
+    if (r === true) n++; else if (r === 'hidden') hidden.push(el);
   }
+  _watchHidden(hidden);
   return n;
 }
 let _liftGen = 0;
 export function liftCroppedTextFramesOnOpen(root) {
   if (!root || root.nodeType !== 1) return 0;
   const gen = ++_liftGen;
+  _liftRO?.disconnect(); _liftRO = null;   // 옛 문서 관찰 놓음
   void root.offsetHeight;   // 첫 강제 레이아웃 — 이 문서의 글꼴 요청이 걸린 뒤에 status 를 읽는다
   const fonts = document.fonts;
   if (!fonts || fonts.status === 'loaded') return _liftCroppedTextFrames(root);
   const pageId = window.state?.currentPageId, sec0 = root.querySelector('.section-block');
   fonts.ready.then(() => {
     if (gen !== _liftGen || window.state?.currentPageId !== pageId || (sec0 && !sec0.isConnected)) return;
-    const AS = window.AutoSaveSuppress, tok = AS?.begin?.('tf-lift-on-open');
-    try { _liftCroppedTextFrames(root); window.__canvasGen?.(); } finally { if (tok) AS.end(tok); }
+    _quietLift(() => _liftCroppedTextFrames(root));
   });
   return 0;
 }

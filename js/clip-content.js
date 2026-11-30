@@ -110,8 +110,13 @@ export function clipFamily(el) {
   const c = el.classList;
   if (c.contains('frame-block')) {
     const ds = el.dataset || {};
-    const clipsAnyway = (ds.radius && ds.radius !== '0') || !!el.querySelector?.('[data-stroke-on="true"][data-stroke-align="inside"]');   // 둥근 모서리 · 내부 외곽선 = CSS 가 계속 자른다(editor-blocks.css 111 ⓑ 예외)
-    return (ds.textFrame === 'true' && !clipsAnyway) ? 'textFrame' : 'frame';
+    if (ds.textFrame !== 'true') return 'frame';
+    /* 111 ⓑ — 글 프레임이 «지금 자르나»는 CSS 규칙 여럿(둥근 · 내부 외곽선 · 효과 = 보임 · 켬/끔)이 명시도로 정한다 ⇒ 붙은 요소는 그려진 값(computed)을 읽어 표 = CSS 를 한 자리로 둔다
+       (리뷰4 ❶ — JS 로 규칙을 베끼면 명시도가 어긋날 때 술어만 틀린다 · ⑤ data-radius="" 도 CSS 와 같이 읽힌다). 안 붙은 요소(시험·클론 전)는 옛 표식 판정. */
+    const cs = (el.isConnected && typeof getComputedStyle === 'function') ? getComputedStyle(el) : null;
+    if (cs) return cs.overflowY === 'visible' ? 'textFrame' : 'frame';
+    const clipsAnyway = (ds.radius != null && ds.radius !== '0') || !!el.querySelector?.('[data-stroke-on="true"][data-stroke-align="inside"]');   // 둥근 모서리 · 내부 외곽선 = CSS 가 계속 자른다
+    return clipsAnyway ? 'frame' : 'textFrame';
   }
   if (c.contains('asset-block')) return 'asset';
   if (c.contains('icon-circle-block')) return 'icb';
