@@ -2868,7 +2868,7 @@ function _grdOutlineSectionHtml(block) {
       ${/* 단계 4(표준 Stroke · 시안 strokestd2 9) — 옛 단추 여섯 = edge-select 슬롯(바깥 넷 · 모두/없음) · 옛 id grd-outline-group · 옛 속성 data-outline-side/-all 지킴(시험·외부가 찾는다) */
       edgeSelectHTML({ prefix: 'grd-outline', edges: GRID_OUTLINE_SIDES, on: GRID_OUTLINE_SIDES.filter(sd => o.on[sd]), groupId: 'grd-outline-group', label: '', labels: { ..._GRD_OUTLINE_LABEL, all: '사방', none: '없음' },
         btnAttrs: (k) => (GRID_OUTLINE_SIDES.includes(k) ? `data-outline-side="${k}"` : k === 'all' ? `data-outline-all="1"` : k === 'none' ? `data-outline-all="0"` : '') })}${/* 294 GRID-OUTLINE-WIDTH-KEY-01 · 같은 줄에 잇는다(꺼진 판 패널 HTML 바이트 무변 · bt2-safety T6) — 켠 변이 있을 때만 굵기·색(표준 Stroke 부품 · 새 CSS 0 · 위치 = 안쪽 고정: 블럭 border + border-box) */
-      GRID_OUTLINE_SIDES.some(sd => o.on[sd]) ? '\n      ' + strokeSectionHTML({ prefix: 'grd-outline-stroke', colorId: 'grd-outline-color', width: o.width, maxWidth: GRID_BORDER_W_MAX, align: 'inside', canAlign: false,
+      GRID_OUTLINE_SIDES.some(sd => o.on[sd]) ? '\n      ' + strokeSectionHTML({ prefix: 'grd-outline-stroke', width: o.width, maxWidth: GRID_BORDER_W_MAX, align: 'inside', canAlign: false,
         alignWhy: '위치 — 외곽선은 블럭 안쪽에 긋습니다', colorHtml: window.colorFieldHTML({ idPrefix: 'grd-outline-color', ids: { color: 'grd-outline-color' }, hex: swatchHex(o.color, '#d0d0d0'), alpha: false, gradientCss: o.color, label: '외곽선 색' }) }) : ''}
     </div>`;
 }
@@ -2881,8 +2881,26 @@ function _grdWireOutlineSection(block, addr) {
       if (GRID_OUTLINE_SIDES.some(k => gridBlockOutline(block).on[k]) !== was) showGridProperties(block, addr); } });   // 294 — 굵기·색 줄이 나고 들어간다
   /* 294 — 굵기·색: 칸 테두리 줄과 같은 결(입력 중 = 키 쓰고 다시 그림 · change = push-after 한 칸 · 자동저장) · 키 = blockOutlineWidth/Color(grid-block.js 잣대) */
   const live = (k, v) => { _grdToastCellFail(window.updateGridBlockRaw?.(block.id, { [k]: v }, { noHistory: true, keepPanel: true })); window._grdSyncLineMark?.(block, grdGetActiveLine(block)); };   // 리뷰 L2·L3 — 같은 잣대(0 = 키 지움 · 색 검사)로 · 기록은 commit 한 칸 · 칸 테두리 길처럼 줄 표식 맞춤 · 리뷰 2회차 H1 — keepPanel(입력 중 패널을 갈아 끼우면 초점·다음 글자를 잃는다)
-  if (document.getElementById('grd-outline-stroke-width')) wireStrokeSection({ prefix: 'grd-outline-stroke', colorId: 'grd-outline-color', maxWidth: GRID_BORDER_W_MAX, headToggle: false,
-    adapter: { width: (v) => live('blockOutlineWidth', v), color: (c) => live('blockOutlineColor', c), commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); } } });
+  if (!document.getElementById('grd-outline-stroke-width')) return;
+  /* 굵기 = 표준 부품 배선(noColor — 색은 아래 손 배선) · 미카사 32판 곁: 0(= 키 지움) 뒤 칸에 «0» 이 남아 실제 1px 와 달랐다 → commit 때 지금 그려지는 굵기로 */
+  wireStrokeSection({ prefix: 'grd-outline-stroke', maxWidth: GRID_BORDER_W_MAX, headToggle: false, noColor: true,
+    adapter: { width: (v) => live('blockOutlineWidth', v), commit: () => {
+      const w = document.getElementById('grd-outline-stroke-width'); if (w && !block.dataset.blockOutlineWidth) w.value = String(gridBlockOutline(block).width);
+      window.pushHistory?.(); window.scheduleAutoSave?.(); } } });
+  /* 미카사 32판 ✘2 — 색 칸: wireColorField 는 «-color·-hex·-alpha» 셋이 다 있어야 묶는다(alpha:false 면 null = 배선 0).
+     ⇒ 바로 위 「모든 칸 테두리」 색과 같은 손 배선(견본 = 그 안 input[type=color] · hex = wireHexText) · 쓰기 = updateGridBlock 한 문(⌘Z 한 칸) */
+  const oPick = document.getElementById('grd-outline-color');
+  const oHex  = document.getElementById('grd-outline-color-hex');
+  const oSw   = oPick?.closest('.prop-color-swatch');
+  const oPaint = (hex) => { if (oSw) { oSw.classList.toggle('swatch-none', !hex); oSw.style.background = hex || ''; } };
+  oPick?.addEventListener('input', () => oPaint(oPick.value));
+  oPick?.addEventListener('change', () => { if (oHex) oHex.value = oPick.value.replace('#', '').toUpperCase(); _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutlineColor: oPick.value })); });
+  wireHexText(oHex, {
+    parse: (raw) => parseHex6(raw), format: (v) => formatHex6(v),
+    getCurrent: () => swatchHex(gridBlockOutline(block).color, '#d0d0d0'),
+    onApply: (v) => { oPaint(v || ''); if (v && oPick) oPick.value = v; },
+    onCommit: (v) => { if (v) _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutlineColor: v })); },
+  });
 }
 
 /* ══ 블럭 배경 (G12 · 2026-10-04) — 토글 + 켜면 «동적으로 생기는» 줄들 ══════════════════════════════
