@@ -426,9 +426,8 @@ export function showTableProperties(block) {
         ${checkHTML({ id: 'tbl-show-header', label: '헤더', checked: curShowHeader })}
       </div>
       <div class="prop-row"><span class="prop-label prop-label--auto" id="tbl-grid-picker-title">Table (${colCount}×${rowCount})</span></div>
-      <div class="grid-picker" id="tbl-grid-picker"></div>
+      <div class="grid-picker" id="tbl-grid-picker" title="8×8 넘는 표는 캔버스 ＋ 로 한 줄씩 · 줄이면 잘린 칸 글은 사라진다(⌘Z 복원)"></div>
       <div class="grid-picker-label" id="tbl-grid-picker-label">—</div>
-      <div class="prop-hint">8×8 넘는 표는 캔버스 ＋ 로 한 줄씩 · 줄이면 잘린 칸 글은 사라진다(⌘Z 복원)</div>
       <div class="prop-hint">셀을 더블클릭하면 텍스트를 편집할 수 있습니다.</div>`),
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 tbl-img-h/rowh/pad/padx 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
          이미지 행·행 높이·셀 패딩(상하) = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 좌우패딩 = 패딩 슬롯 x 만 */
