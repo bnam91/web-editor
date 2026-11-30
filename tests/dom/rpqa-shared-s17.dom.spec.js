@@ -49,3 +49,52 @@ test('S17 [지킴] 쿠폰 프리셋 칩 = 한 줄에 하나씩 · 줄 안 넘침
   expect(r.hit, '★칩 가운데 = 그 칩').toBe(r.n);
   expect(errs, errs.join('\n')).toEqual([]);
 });
+
+/* S17-2(미카사 29판 ◑2/3 · RPQA-S17-CHIP-ROW-ONE-LINE-01) — ① 코인 «없음» 칩(폭 21)이 글자를 «없/음» 두 줄로 꺾음 · ② [곁] 카드 «그라데이션» 칩 4 줄 끝이 다른 줄보다 28 넘침
+ *   잼 = 칩 글자 줄 수(Range rects · 꺾임 0) · 칩 글자 안 잘림(scrollWidth ≤ clientWidth) · 줄 넘침 0(줄 오른쪽 ≤ 같은 절 다른 줄 오른쪽) — 누름 점 무변 */
+const chipText = (page, sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((b) => { const r = document.createRange(); r.selectNodeContents(b);
+  const lines = new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size;
+  return { t: b.textContent.trim(), w: Math.round(b.getBoundingClientRect().width), lines, cut: b.scrollWidth > b.clientWidth + 1 }; }), sel);
+
+test('S17-2 코인 기호 칩 — 글자 꺾임 0 · 안 잘림 · 한 줄', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection();
+    const sec = c.querySelector('.section-block'); window.deselectAll?.(); window.selectSection(sec);
+    const b = window.makeStickerBlock({ shape: 'coin', seed: 201, x: 120, y: 80 }); (sec.querySelector('.section-inner') || sec).appendChild(b); window.bindStickerSelect?.(b);
+    window.deselectAll?.(); window.selectBlock?.(b.id) ?? b.click();
+  });
+  await page.waitForSelector('#stk-coin-glyphs [data-coin-glyph]');
+  const chips = await chipText(page, '#stk-coin-glyphs [data-coin-glyph]');
+  const row = await page.evaluate(() => { const g = document.getElementById('stk-coin-glyphs'); const r = g.closest('.prop-row'); return { sw: r.scrollWidth, cw: r.clientWidth, tops: new Set([...g.children].map((b) => Math.round(b.getBoundingClientRect().top))).size }; });
+  console.log('S17-2 coin', JSON.stringify({ chips, row }));
+  expect(chips.filter((c) => c.lines > 1).map((c) => c.t), '★칩 글자 꺾임 0').toEqual([]);
+  expect(chips.filter((c) => c.cut).map((c) => c.t), '★칩 글자 안 잘림').toEqual([]);
+  expect(row.tops, '칩 한 줄').toBe(1);
+  expect(row.sw, '줄 안 넘침').toBeLessThanOrEqual(row.cw);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+
+test('S17-2 카드 그라데이션 칩 줄 — 줄 끝 = 같은 절 다른 줄 끝 · 글자 꺾임 0', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection();
+    const sec = c.querySelector('.section-block'); window.deselectAll?.(); window.selectSection(sec);
+    const made = window.makeCanvasBlock({ cardMode: 'simple' }); (sec.querySelector('.section-inner') || sec).appendChild(made.row); window.rebindAll?.(); window.deselectAll?.(); window.selectBlock?.(made.block.id);
+  });
+  await page.waitForSelector('.cvb-grad-preset');
+  const r = await page.evaluate(() => { const row = document.querySelector('.cvb-grad-preset').closest('.prop-row'); const s = row.closest('.prop-section[data-sec]');
+    const vis = (e) => !!(e.offsetWidth || e.offsetHeight);
+    const others = [...s.querySelectorAll('.prop-row, .prop-color-row')].filter((e) => e !== row && vis(e) && !e.contains(row) && !row.contains(e)).map((e) => Math.round(e.getBoundingClientRect().right));
+    return { right: Math.round(row.getBoundingClientRect().right), othersMax: Math.max(...others), n: others.length, sw: row.scrollWidth, cw: row.clientWidth, tops: new Set([...row.querySelectorAll('.cvb-grad-preset')].map((b) => Math.round(b.getBoundingClientRect().top))).size }; });
+  const chips = await chipText(page, '.cvb-grad-preset');
+  console.log('S17-2 card', JSON.stringify({ r, chips }));
+  expect(r.n, '[전제] 같은 절 다른 줄').toBeGreaterThan(0);
+  expect(r.right, '★줄 끝 ≤ 다른 줄 끝(넘침 0)').toBeLessThanOrEqual(r.othersMax);
+  expect(r.sw, '줄 안 넘침').toBeLessThanOrEqual(r.cw);
+  expect(r.tops, '칩 넷 한 줄').toBe(1);
+  expect(chips.filter((c) => c.lines > 1 || c.cut).map((c) => c.t), '칩 글자 꺾임·잘림 0').toEqual([]);
+  expect(errs, errs.join('\n')).toEqual([]);
+});

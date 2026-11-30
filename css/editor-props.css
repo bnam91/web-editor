@@ -482,7 +482,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 /* 공용 S17(rpqa g2#13) — 라벨 + 칩 다섯 이하 줄 = 한 줄(칩이 줄어든다 · 안쪽 여백 0 — 글자는 칩 안) · 여섯 이상 묶음은 옛 그대로(줄 바꿈)
    칩이 스스로 flex 를 정한 줄(쿠폰 프리셋 = 칩마다 한 줄 등)은 규칙 밖 — 그 줄 주인 꼴 그대로 */
 .prop-row > .prop-label + .prop-align-group:not(:has(> :nth-child(6))):not(:has(> [style*="flex"])) { flex-wrap: nowrap; }
-.prop-row > .prop-label + .prop-align-group:not(:has(> :nth-child(6))):not(:has(> [style*="flex"])) > .prop-align-btn { flex-shrink: 1; min-width: 0; padding-inline: 0; }
+.prop-row > .prop-label + .prop-align-group:not(:has(> :nth-child(6))):not(:has(> [style*="flex"])) > .prop-align-btn { flex-shrink: 1; min-width: min-content; padding-inline: 0; white-space: nowrap; }   /* S17-2: 줄어드는 한계 = 글자 폭(«없/음» 꺾임 0) */
 .prop-align-btn:hover { border-color: var(--ui-divider); color: var(--ui-text-sub); background: var(--ui-bg-elevated); }
 .prop-align-btn.active { background: var(--ui-sel-neutral-on-bg); border-color: var(--ui-sel-neutral-on-border); color: var(--ui-sel-neutral-on-text); }   /* 현빈 261123 — 정렬·고르기 묶음 켜짐 = 회색 한 단 밝게(Figma 식 · 11-20 텍스트 패널만 이던 것을 공용으로) */
 .prop-align-btn[data-outline-side].active, .prop-rot-row .prop-align-btn.active { background: var(--ui-accent-primary); border-color: var(--ui-accent-primary); color: #fff; }   /* 진짜 켬/끔(그리드 외곽선 변 · 좌우/상하 반전)은 파랑 유지(현빈 261123 «진짜 켜짐은 파랑») */

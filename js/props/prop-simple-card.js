@@ -457,12 +457,14 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <button class="prop-align-btn prop-align-btn--aux" id="cvb-text-bg-top-clear" title="해제(상속)">✕</button>
       </div>
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="card-overlay">   <!-- 표준 Fill F5-2c — 어둠 그라데이션(프리셋·강도·시작 위치) = 슬롯 -->
-      <div class="prop-row prop-row--wide">
+      <div class="prop-row">   <!-- S17-2: --wide 걷음(끝 칸까지 28 넘침) · 칩 = 공용 칩 묶음(S17 줄어듦) -->
         <span class="prop-label">그라데이션</span>
+        <div class="prop-align-group">
         <button class="prop-align-btn cvb-grad-preset" data-graddir="180" title="아래로 어두워짐" style="background:linear-gradient(180deg, transparent, rgba(0,0,0,0.85));">↓</button>
         <button class="prop-align-btn cvb-grad-preset" data-graddir="0" title="위로 어두워짐" style="background:linear-gradient(0deg, transparent, rgba(0,0,0,0.85));">↑</button>
         <button class="prop-align-btn cvb-grad-preset" data-graddir="180" data-grad-strong="1" title="아래 강조" style="background:linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.95));">⇊</button>
         <button class="prop-align-btn cvb-grad-preset" data-graddir="" title="반투명 검정(방향 없음)" style="background:rgba(0,0,0,0.5);">半</button>
+        </div>
       </div>
       <div class="prop-row" id="cvb-grad-op-row" style="display:${isGradient ? 'flex' : 'none'}">
         <span class="prop-label">어둠 강도</span>
