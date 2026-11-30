@@ -3379,7 +3379,7 @@ function _bindFrameFlowDrop(ss) {
       window.rebirthFlowUnit?.(src);
       window.buildLayerPanel?.();
     }
-    window.pushHistory?.('프레임에 넣기');   // 리뷰 ❸ — 넣은 «뒤»도 찍는다(캔버스 drop 리스너와 같게 · 같은 상태면 게이트가 버림)
+    window.__gdTextTone?.syncFrameTextTone?.(src.isConnected ? src : document.getElementById(src.id)); window.pushHistory?.('프레임에 넣기');   // 0.9.14 278 ③ — 레이어 «프레임» 줄로 넣은 글 = 문 ⓑ(rebirth 뒤 산 쪽 · push «앞») · 리뷰 ❸ — 넣은 «뒤»도 찍는다(캔버스 drop 리스너와 같게 · 같은 상태면 게이트가 버림)
     return true;
   };
   inner.addEventListener('drop', e => {

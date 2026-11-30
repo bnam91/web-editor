@@ -927,6 +927,38 @@ test('FL1 [0.9.14 278 ②] 어두운 프레임 안 떠 있는 글을 마우스�
   expect(errs, errs.join('\n')).toEqual([]);
 });
 const setType = (page, id, cls) => page.evaluate(([id, cls]) => { const tb = document.getElementById(id); window.deselectAll(); tb.classList.add('selected'); window.showTextProperties(tb); document.querySelector(`.prop-type-btn[data-cls="${cls}"]`).click(); return !!tb.querySelector('.' + cls); }, [id, cls]);
+/* 278 ③ 프레임 줄 — 레이어 줄을 «프레임» 줄 가운데에 놓음(layer-panel-items _bindLayerInto → ss._acceptIntoFrame) · 미카사 27판 D278-3a·3f */
+const layerDropOnFrameRow = (page, unitOf, frameId) => page.evaluate(([id, F]) => {
+  window.buildLayerPanel?.();
+  const tb = document.getElementById(id), fr = document.getElementById(F);
+  const unit = tb.closest('.frame-block[data-text-frame]') || tb;
+  const row = fr._layerItem || [...document.querySelectorAll('.layer-item')].find((w) => w._dragTarget === fr);
+  if (!row) return { ok: false, why: 'row' };
+  const r = row.getBoundingClientRect();
+  window.layerDragSrc = { _dragTarget: unit }; window.layerMultiDragTargets = null;
+  const ev = { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+  row.dispatchEvent(new DragEvent('dragover', ev));
+  const into = row.classList.contains('layer-drop-into');
+  row.dispatchEvent(new DragEvent('drop', ev));
+  return { ok: true, into, inF: fr.contains(tb) };
+}, [unitOf, frameId]);
+test('LR1 [0.9.14 278 ③] 섹션 글을 레이어 «어두운 프레임» 줄 가운데에 놓음 → 밝은 글', async ({ page }) => {
+  const { errs, s } = await realFrameScene(page);
+  expect(s.R && !s.tIn, '[전제] 진짜 프레임 · 글은 밖').toBe(true);
+  expect(await fill(page, s.R, '#111111')).toBe(true);
+  expect(await layerDropOnFrameRow(page, s.t, s.R), '[전제] 프레임 줄 안으로 표시 · 들어감').toEqual({ ok: true, into: true, inF: true });
+  await expect.poll(async () => (await tone(page, s.t)).mark, '어두운 프레임 안 = 자동 밝은 글').toBe(OFF);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+test('LR2 [0.9.14 278 ③] 어두운 프레임 안 자동색 글을 레이어 «흰 프레임» 줄 가운데에 놓음 → 자동 색 걷힘', async ({ page }) => {
+  const { errs, s, before } = await darkWithText(page);
+  const W = await page.evaluate(() => { const c = document.getElementById('canvas'), sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const fs0 = new Set(c.querySelectorAll('.frame-block')); window.addFrameBlock(); window.deselectAll(); return [...c.querySelectorAll('.frame-block')].find((x) => !fs0.has(x) && !x.dataset.textFrame)?.id; });
+  expect(W, '[전제] 흰 프레임').toBeTruthy();
+  expect(await layerDropOnFrameRow(page, s.t, W), '[전제] 흰 프레임 줄 안으로 표시 · 들어감').toEqual({ ok: true, into: true, inF: true });
+  await expect.poll(async () => tone(page, s.t), '흰 프레임 안 = 섹션에 있던 때 색').toEqual(before);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
 test('LB1 [0.9.14 277] 자동색 본문 → 라벨 → 본문 → 어두운 칠 위 다시 밝은 본문', async ({ page }) => {
   const { errs, s } = await scene(page);
   expect(await fill(page, s.f, '#111111')).toBe(true);
