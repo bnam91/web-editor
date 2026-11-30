@@ -4,6 +4,7 @@
 ═══════════════════════════════════ */
 import { makeIndents, layerIcons, addLayerRename, makeLayerBlockItem, makeLayerGroupItem, makeLayerGridItem, layerHasKidsBox,
          makeLayerFrameItem, makeLayerAssetItem, makeLayerRowGroup } from './layer-panel-items.js';
+import { isFreeLayerBox } from './layer-panel-items.js';   // 306 — 자유 층 목록 판정 한 벌
 import { posElOf, isFloat, placeFloatInSection } from '../overlay-float.js';   // IAL-05 — 떠 있음 판정 정본
 
 // LP-COLLAPSE-DEFAULT (2026-05): 신규 row-group은 collapsed로 시작.
@@ -331,6 +332,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
     [...sec.children]
       .filter(c => c !== sectionInner && c.nodeType === 1 && c.classList
         && [...c.classList].some(cn => cn.endsWith('-block')))
+      .reverse()   // ★306 — 섹션 직속 떠 있는 토막 = 자유 층 · 위 줄 = 위에 그려짐(DOM 뒤)
       .forEach(fc => {
         if (fc.classList.contains('frame-block') && fc.dataset.textFrame === 'true') {
           // 오버레이 텍스트 — text-frame 래퍼는 투명, 내부 text-block을 직접 렌더 (drag target은 래퍼)
@@ -425,8 +427,11 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
         const pe = posElOf(domEl);
         if (!isFloat(pe)) return false;
         const nextT = indicator?.nextElementSibling?._dragTarget || null;
-        const before = nextT && nextT.parentElement === sec ? nextT
-          : nextT ? ([...sec.children].find(c => c !== pe && c !== sectionInner && [...c.classList].some(cn => cn.endsWith('-block'))) || null) : null;
+        /* ★306 — 떠 있는 토막은 뒤집힌 목록(위 줄 = 위에 그려짐): 아래 줄이 떠 있는 것 = 그 «뒤»(위) · 아래 줄이 흐름(토막 위 = 맨 위) = 맨 뒤에 붙임(null) · 맨 아래 = 떠 있는 것 맨 앞(맨 아래 그림) */
+        const firstFloat = () => [...sec.children].find(c => c !== pe && c !== sectionInner && [...c.classList].some(cn => cn.endsWith('-block'))) || null;
+        let before;
+        if (nextT && nextT.parentElement === sec) { before = nextT.nextElementSibling; if (before === pe) before = pe.nextElementSibling; }
+        else before = nextT ? null : firstFloat();
         placeFloatInSection(pe, sec, before);
         return true;
       };
