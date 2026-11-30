@@ -2529,7 +2529,17 @@ function pasteClipboard() {
       /* ★t13D-06 — «들어간» 프레임(_pasteTarget into)에 붙이면 = 그 프레임 안 오버레이(주인 = overlay-float.js floatHostOf) ·
          자리 = 그 프레임 기준 화면 가운데 → 프레임 상자 안(_placePastedOverlay 가 그릇 clientWidth/Height 로 죈다 · 섹션 갈래와 같은 산식) ·
          해제 자리 = 이 프레임 맨 앞. 들어간 프레임이 없으면 옛 그대로 섹션. */
-      const box = _t?.into || sec;
+      /* ★165 PASTE-WITH-CHILD-SELECTED-GOES-TO-SECTION-01(미카사 21판 · 지디 261130) — 안 들어갔어도 «고른 것의 부모 프레임» 안에 붙인다(1109t1C1 ㉠ «다음 자리 = 같은 프레임»과 같은 뜻 · Figma 꼴).
+         옛: 떠 있는 것만 들어간 프레임(_t.into)이 없으면 섹션으로 갔다 — 흐름 블럭 갈래는 이미 고른 것의 프레임을 따른다(frame-paste-target-c1).
+         부모 = 가장 깊은 고른 것에서 위로 첫 일반 프레임(글 프레임·도형 래퍼·그룹 틀은 주인 아님 · floatHostOf 와 같은 잣대) · 섹션만 골랐으면 _t.sec 라 옛 그대로 섹션. */
+      const _selHost = (!_t && (() => {
+        const sels = [...document.querySelectorAll('#canvas .selected')].filter((e) => !e.classList.contains('section-block') && !e.querySelector('.selected'));
+        const leaf = sels.pop(); if (!leaf || !sec.contains(leaf)) return null;
+        let f = leaf.parentElement?.closest('.frame-block');
+        while (f && (f.dataset.textFrame === 'true' || isShapeFrame(f) || f.dataset.group === 'true')) f = f.parentElement?.closest('.frame-block');
+        return f && sec.contains(f) ? f : null;
+      })()) || null;
+      const box = _t?.into || _selHost || sec;
       const curX = parseInt(el.style.left) || 0;
       const curY = parseInt(el.style.top) || 0;
       const vp = _viewportCenterInContainerLocal(box);
