@@ -13,6 +13,7 @@
  * 지디 리뷰2(08f45eec9): H18 [양성 ❶] 열기(글꼴 대기) → 안 오른 편집 → 다른 페이지 → 돌아옴(대기) → 준비 = ⌘Z 한 번에 그 편집이 지워짐(바닥에 안 접힘)
  * H19 [양성 ❷] 글꼴 대기 중 입력(이력 안 오름) → 준비 = ⌘Z 로 그 입력이 지워짐 · H20 [음성 ④] 효과(광)로 CSS visible 인 글 프레임 = 열어도 손 0
  * 지디 리뷰3(88e9e1012): (H21 뺌 — 실측: 툴바 넣기는 «도형 추가» 칸을 만들어 접힘 꼴이 아님 · ❶ 접힘 꼴은 H18·H22 가 문다) · H22 [양성 ❶] 누른 채 준비 → 놓은 손짓의 click 편집 = ⌘Z 로 지워짐(재시도가 안 접음)
+ * 지디 리뷰5(3f20c4930): H28 [양성 ❶] 숨은 글 프레임 → 편집 → ⌘Z → 보이기 = 올림(되돌리기 뒤 관찰 다시 걸림) · H26b [양성 ❷] fixedH 80(글보다 낮음) · data-height 104 → 열기 · 편집 ⌘Z 뒤 화면 = 올림 그대로(옛 = rebindAll 이 104 다시 박음)
  * 지디 리뷰4(f1bddeaa6): H26 [지킴 ❷ · 정리] 옛 data-height 글 프레임 ⌘Z 뒤 올림 그대로(★실측: 옛 판도 화면은 안 굳음 — 열 때 rebindAll 이 data-height 를 인라인으로 박고 올림이 그 값을 min-height 로 옮겨 ⌘Z 때 «옛 바닥»(minHeight == data-height) 갈래가 건너뜀 · 이 칸은 data-height 걷힘만 빨강) · H27 [양성 ❸] 열 때 숨은(display:none) 글 프레임 = 보이게 되면 올림
  * H23 [양성 ❸] 내용 있는 페이지 지우기 → 다음 장(잘린 옛 프레임) 펴짐 · 편집 ⌘Z 뒤에도 펴짐 · H24 [양성 ❷] 비동기 펴기 바로 뒤 편집 = 미저장으로 남음(버려지지 않음) */
 const { test, expect } = require('@playwright/test');
@@ -455,5 +456,30 @@ test('H27 [양성 ❸] 열 때 숨은(display:none) 글 프레임 = 보이게 �
   await page.waitForFunction(() => !document.getElementById('TF').style.height, null, { timeout: 3000 }).catch(() => {});
   const d = await dims(page);
   expect(d.fH >= d.textH, `★보이게 되면 올림 ${JSON.stringify(d)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H28 [양성 ❶] 숨은 글 프레임 → 편집 → ⌘Z → 보이기 = 올림(되돌리기 뒤 관찰 다시 걸림)', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  await page.evaluate(() => { const tf = document.getElementById('TF'); const w = document.createElement('div'); w.id = 'HIDW'; w.style.display = 'none'; tf.parentElement.insertBefore(w, tf); w.appendChild(tf); });
+  await reopen(page);
+  await page.evaluate(() => { document.getElementById('sA').dataset.probe = '7'; window.pushHistory('probe'); window.undo(); });
+  expect(await page.evaluate(() => [document.getElementById('sA').dataset.probe ?? null, document.getElementById('TF')?.parentElement?.id, document.getElementById('TF')?.style.height]), '[전제] ⌘Z 됨 · 숨은 채 · 잘린 꼴').toEqual([null, 'HIDW', '104px']);
+  await page.evaluate(() => { document.getElementById('HIDW').style.display = ''; });
+  await page.waitForFunction(() => !document.getElementById('TF').style.height, null, { timeout: 3000 }).catch(() => {});
+  const d = await dims(page);
+  expect(d.fH >= d.textH, `★⌘Z 뒤 보이게 되면 올림 ${JSON.stringify(d)}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H26b [양성 ❷] fixedH 80(글보다 낮음) · data-height 104 → 열기 · 편집 ⌘Z 뒤 화면 = 올림 그대로', async ({ page }) => {
+  const errs = await scene(page, { open: false, fixedH: 80 });
+  await page.evaluate(() => { document.getElementById('TF').dataset.height = '104'; });
+  await reopen(page);
+  const d = await dims(page);
+  expect(d.fH >= d.textH, `[전제] 열면 올림 ${JSON.stringify(d)}`).toBe(true);
+  await page.evaluate(() => { document.getElementById('sA').dataset.probe = '8'; window.pushHistory('probe'); window.undo(); });
+  const d2 = await dims(page);
+  expect([d2.fH >= d2.textH, d2.styleH], `★⌘Z(rebindAll) 뒤 화면 = 올림 그대로(옛 = data-height 104 를 다시 박아 잘림/넘침) ${JSON.stringify(d2)}`).toEqual([true, '']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
