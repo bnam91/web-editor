@@ -160,6 +160,31 @@ test('M7 소스 글자를 실행하는 런타임 — minify 한 report-buffer.js
   assert.notEqual(f('/Users/probe/x/y.txt'), '/Users/probe/x/y.txt');
 });
 
+/* M10 — 272행 MINIFY-SOURCEMAP-CI-ARTIFACT-01: 소스맵은 앱 «밖»(출력 폴더/sourcemaps) · 실릴 JS 마다 하나 · 원문 담음 · 압축본에 sourceMappingURL 0 · 지난 맵 지움 */
+test('M10 소스맵 — 출력 폴더/sourcemaps 에 실릴 JS 마다 하나 · sources·sourcesContent = 원문 · 압축본·스테이징에 맵 흔적 0 · 다시 돌리면 지난 맵 지움', NEED, () => {
+  const dir = fakeApp();
+  const maps = MD.mapsDirOf(dir, undefined);
+  assert.equal(maps, path.join(dir, 'dist', 'sourcemaps'), '기본 출력 폴더 dist(directories.output 없음)');
+  fs.mkdirSync(maps, { recursive: true }); fs.writeFileSync(path.join(maps, 'old.js.map'), '{}');
+  const r = MD.stage(dir, ['**/*', '!tests']);
+  assert.equal(r.maps, maps);
+  const got = [];
+  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else got.push(path.relative(maps, p).split(path.sep).join('/')); } })(maps);
+  assert.deepEqual(got.sort(), r.files.map((f) => `${f}.map`).sort(), '★실릴 JS 마다 맵 하나 · 지난 맵(old.js.map) 지움');
+  for (const rel of r.files) {
+    const m = JSON.parse(fs.readFileSync(path.join(maps, `${rel}.map`), 'utf8'));
+    assert.equal(m.version, 3);
+    assert.deepEqual(m.sources, [rel], `${rel} sources`);
+    assert.equal(m.sourcesContent[0], fs.readFileSync(path.join(dir, rel), 'utf8'), `${rel} ★원문 담음`);
+    assert.ok(m.mappings.length > 0, `${rel} mappings`);
+    assert.ok(!fs.readFileSync(path.join(dir, MD.STAGE, rel), 'utf8').includes('sourceMappingURL'), `${rel} ★압축본에 맵 주소 0(앱이 맵을 안 가리킴)`);
+  }
+  const staged = [];
+  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else staged.push(p); } })(path.join(dir, MD.STAGE));
+  assert.equal(staged.filter((p) => p.endsWith('.map')).length, 0, '★스테이징(= asar 에 들 묶음)에 맵 0');
+  assert.ok(!MD.listAppJs(dir, ['**/*', '!tests']).some((f) => f.startsWith('dist/')), '★출력 폴더는 실릴 JS 고르기 밖');
+});
+
 test('M8 배선 — 훅 · 스테이징 묶음 · esbuild 고정 판 · .gitignore', () => {
   const b = PKG.build;
   assert.equal(b.beforePack, './scripts/minify-dist.cjs');
@@ -171,4 +196,13 @@ test('M8 배선 — 훅 · 스테이징 묶음 · esbuild 고정 판 · .gitigno
   assert.ok(b.files.some((f) => f && f.from === MD.STAGE && f.to === '.'), '스테이징 묶음');
   assert.match(PKG.devDependencies.esbuild, /^\d+\.\d+\.\d+$/, '고정 판');
   assert.match(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8'), /^\.minify-stage\/$/m);
+  /* 272행 — 두 배포 일이 dist/sourcemaps 를 판 sha 이름 산출물로 올린다(없으면 실패 · 오래 둠) · 맵 폴더는 git 밖(dist/) */
+  for (const os of ['mac', 'win']) {
+    const y = fs.readFileSync(path.join(ROOT, `.github/workflows/release-${os}.yml`), 'utf8');
+    const step = y.split(/\n(?=      - name: )/).find((b) => b.includes('path: dist/sourcemaps/')) || '';
+    assert.match(step, new RegExp(`name: ${os}-sourcemaps-\\$\\{\\{ github\\.sha \\}\\}`), `${os} 소스맵 산출물 = 판 sha 이름`);
+    assert.match(step, /if-no-files-found: error/, `${os} 맵 없으면 실패`);
+    assert.match(step, /retention-days: (\d+)/); assert.ok(Number(step.match(/retention-days: (\d+)/)[1]) >= 30, `${os} 오래 둠`);
+  }
+  assert.match(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8'), /^dist\/$/m, '맵 폴더(dist/sourcemaps)는 git 밖');
 });
