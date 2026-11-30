@@ -195,7 +195,7 @@ test('S6a grid — 머리 ＋ = 굵기 1 · 색·꼴 줄 나옴 · 알파 칸 �
   await page.click('#panel-right label:has(#grd-stroke-on)');
   await page.waitForSelector('#grd-stroke-more', { state: 'visible' });   // ★전제 바뀜(단계 3-1): «선 꼴» = ⫶ 팝오버 안 · 켜짐 = ⫶ 단추가 보인다
   const kOn = await k();
-  const p1 = await page.evaluate(() => ({ hex: !!document.getElementById('grd-border-color-hex'), alpha: !!document.querySelector('#panel-right [data-part="stroke"] [id$="-alpha"]'), align: [document.getElementById('grd-stroke-align').value, document.getElementById('grd-stroke-align').getAttribute('aria-disabled')], outline: !!document.getElementById('grd-outline-group') }));
+  const p1 = await page.evaluate(() => ({ hex: !!document.getElementById('grd-border-color-hex'), alpha: !!document.querySelector('#panel-right [data-part="stroke"] [id$="-alpha"]'), align: [document.getElementById('grd-stroke-align').value, document.getElementById('grd-stroke-align').getAttribute('aria-disabled')], outline: !!document.getElementById('grd-outline-on') }));   // ★기대 바뀜(A6 · 판정서) — 외곽선 슬롯 = 하위 머리 ＋/−(늘 섬) · 변 고르개는 켤 때만
   await page.click('#panel-right label:has(#grd-stroke-on)');
   await page.waitForFunction(() => document.querySelector('#panel-right [data-part="stroke"]')?.hidden === true);
   const kOff = await k();
@@ -523,6 +523,7 @@ test('S10b 그리드 블럭 외곽선 — edge-select(바깥 넷 + 모두/없음
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addGridBlock()', '.grid-block', 'showGridProperties');
+  await page.click('#panel-right label:has(#grd-outline-on)');   // ★기대 바뀜(A6 · 판정서) — 변 고르개 = 하위 머리 ＋ 뒤에만(꺼짐 = 몸 없음 g3#5) · ＋ = 네 변
   await page.waitForSelector('#grd-outline-group');
   const r0 = await page.evaluate(() => { const g = document.getElementById('grd-outline-group'); return { n: g.querySelectorAll('.ui-edge-btn').length, sides: [...g.querySelectorAll('[data-outline-side]')].map((b) => b.dataset.outlineSide), all: [...g.querySelectorAll('[data-outline-all]')].map((b) => b.dataset.outlineAll), field: g.dataset.field }; });
   await page.click('#grd-outline-group [data-outline-side="top"]');
@@ -531,7 +532,7 @@ test('S10b 그리드 블럭 외곽선 — edge-select(바깥 넷 + 모두/없음
   const o2 = await page.evaluate((id) => document.getElementById(id).dataset.blockOutline ?? null, id);
   console.log('[S10b 실측]', JSON.stringify({ r0, o1, o2 }));
   expect(r0, '★단추 6 · 옛 속성').toEqual({ n: 6, sides: ['top', 'right', 'bottom', 'left'], all: ['1', '0'], field: 'stroke-edges' });
-  expect(o1, '★위 켬').toBe('top');
+  expect(o1, '★위 끔(＋ = 네 변 뒤 · '+'★기대 바뀜(A6 · 판정서)'+')').toBe('right,bottom,left');
   expect(o2 === '' || o2 === 'none' || o2 === null, `★없음 = 빈 목록(${o2})`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

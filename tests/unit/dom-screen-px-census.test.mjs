@@ -96,7 +96,7 @@ const ROSTER_HOW = [
 const ROSTER = {
   /* ★표준 Stroke 4-2b S12(태양 triage 261124 · 지디 재판정 가능): ★safe — 화면 px 를 «숫자»와 견주지 않는다: PNG 의 칸 = (화면 좌표 − 섹션 왼위) × k(= PNG 폭 / 섹션 화면 폭 · 두 측정의 비) 이고,
      재는 자리 = 도형 상자의 «비율»(가운데 · 변에서 1.5/100) · 판정 = 그 PNG 픽셀의 어둡/밝음(색 < 80) — 배율이 바뀌어도 같은 자리를 잰다(S8c 와 같은 손). */
-  'stroke-std.dom.spec.js:620': 'safe',
+  'stroke-std.dom.spec.js:621': 'safe',   // ★줄만 옮김(A6 99b0c5919 — S10b 에 하위 머리 ＋ 한 줄 더해 아래가 한 줄 밀림 · 같은 PNG 픽셀 표본 줄 · 판정 그대로)
   /* ★C4 422ebb2b1(표준 Layout 끝 단추 = 옵션 칼럼 · 탑 triage 261125 · 지디 재판정 가능): ★safe — «32» 는 scrollWidth − clientWidth(레이아웃 px)와의 비교 ·
      화면 px(getBoundingClientRect)는 끝 단추 right ↔ 패널 몸 right «두 측정끼리»만(+0.5) — 배율이 바뀌어도 둘이 같이 바뀐다(처방 «두 측정을 서로 견주어라» 그대로) */
   'redact-toggle-label-clip.dom.spec.js:99': 'safe',

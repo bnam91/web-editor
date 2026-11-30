@@ -2853,6 +2853,44 @@ ${_borderRowHtml(bd)}
     </div>`;
 }
 
+/* ══ ★A6 Stroke 미리셋 한 줄 + 하위 머리 ＋/− (지디 판정 261129 · 현빈 위임 · ~/tp-briefs/rpqa-0914-a6a7a11-decision.md) ══
+ * 미리셋 = 스프레드시트 테두리 고르개 꼴 [모두 · 안쪽 · 바깥 · 가로 · 세로 · 없음] — «있는 키만»(cellBorderWidth · cellBorderEdges · blockOutline) · 한 번 = updateGridBlock 한 문(⌘Z 한 걸음).
+ *   모두 = 칸 네 변 · 안쪽 = 구분선 행 사이+칸 사이 · 가로 = 행 사이 · 세로 = 칸 사이 · 바깥 = 칸 끔(굵기 0) + 외곽선 네 변(외곽선은 굵기 0 이면 1 로 그린다) · 없음 = 칸 끔 + 외곽선 끔.
+ *   «칸 사이 줄»(괘선)은 축이 달라 안 건드린다. 켜는 굵기 = 지금 굵기(0 이면 1).
+ * 하위 머리 = 절 머리와 같은 ＋/− 부품 꼴(prop-sec-add) · 꺼지면 몸 없음(g3#5 «＋인데 몸에 컨트롤이 보임»). */
+const _GRD_STROKE_PRESETS = [['all', '모두', '칸마다 네 변'], ['inner', '안쪽', '안쪽 줄만 — 행 사이 + 칸 사이'], ['outer', '바깥', '블럭 바깥 네 변만'],
+  ['h', '가로', '행 사이 가로 줄만'], ['v', '세로', '칸 사이 세로 줄만'], ['none', '없음', '칸 테두리·외곽선 끔']];
+function _grdStrokePresetOf(bd, o) {
+  const out = GRID_OUTLINE_SIDES.filter((sd) => o.on[sd]), e = bd.edges ? [...bd.edges].sort().join(',') : null;
+  if (!(bd.width > 0)) return out.length === 0 ? 'none' : out.length === 4 ? 'outer' : '';
+  if (out.length) return '';
+  return e === null ? 'all' : e === 'top,vsep' ? 'inner' : e === 'top' ? 'h' : e === 'vsep' ? 'v' : '';
+}
+function _grdStrokePresetFields(k, bd) {
+  const w = bd.width > 0 ? bd.width : 1;
+  return { all: { cellBorderWidth: w, cellBorderEdges: null, blockOutline: '' }, inner: { cellBorderWidth: w, cellBorderEdges: 'top,vsep', blockOutline: '' },
+    h: { cellBorderWidth: w, cellBorderEdges: 'top', blockOutline: '' }, v: { cellBorderWidth: w, cellBorderEdges: 'vsep', blockOutline: '' },
+    outer: { cellBorderWidth: 0, blockOutline: 'all' }, none: { cellBorderWidth: 0, blockOutline: '' } }[k];
+}
+function _grdStrokePresetHtml(bd, block) {
+  const cur = _grdStrokePresetOf(bd, gridBlockOutline(block)), noV = !(Number(bd.nCols) > 1);
+  const btn = ([k, ko, tip]) => `<button type="button" class="prop-type-btn${cur === k ? ' active' : ''}" data-stroke-preset="${k}" aria-pressed="${cur === k}"${k === 'v' && noV ? ' disabled' : ''} title="${k === 'v' && noV ? '1열이라 칸 사이가 없습니다' : tip}">${ko}</button>`;
+  return `
+    <div class="prop-row" id="grd-stroke-preset">
+      <div class="prop-type-group" role="group" aria-label="테두리 미리셋" style="flex:1;min-width:0;margin-bottom:0;">
+        ${_GRD_STROKE_PRESETS.map(btn).join('')}
+      </div>
+    </div>`;
+}
+/** 하위 머리 — 제목 + ＋/−(strokeHeadToolsHTML 과 같은 prop-sec-add 꼴 · id 만 다름) */
+function _grdSubHeadHtml(id, title, on, tip) {
+  return `<div class="prop-section-title-row"><div class="prop-section-title" title="${tip}">${title}</div>
+        <label class="prop-chain-btn prop-sec-add" title="${title} ${on ? '끄기' : '켜기'}"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} aria-label="${title}">
+          <svg class="prop-sec-add-plus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>
+          <svg class="prop-sec-add-minus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>
+        </label></div>`;
+}
+
 /* ══ 블럭 외곽선 (G17 · 2026-10-03) — 네 변 각각 + 「사방」·「없음」 ══════════════════════
  * ★모델·읽는 문은 grid-block.js(gridBlockOutline · dataset.blockOutline) 하나다 — 여기선 목록을 만들어 «한 문»으로 보낸다.
  * ★이름 「블럭 외곽선」 — 바로 위 「모든 칸 테두리」(칸의 네 변)·「칸 사이 줄」(간격 가운데)과 «다른 축»임을 이름이 말한다.
@@ -2861,11 +2899,11 @@ ${_borderRowHtml(bd)}
  * ★굵기·색·꼴은 위 「모든 칸 테두리」 값을 따른다(새 손잡이 0) — 그 사실을 title 로 말한다. */
 const _GRD_OUTLINE_LABEL = { top: '위 외곽선', right: '오른쪽 외곽선', bottom: '아래 외곽선', left: '왼쪽 외곽선' };
 function _grdOutlineSectionHtml(block) {
-  const o = gridBlockOutline(block);
+  const o = gridBlockOutline(block), anyOn = GRID_OUTLINE_SIDES.some((sd) => o.on[sd]);
   return `
     <div class="prop-section" data-scope="block">
-      <div class="prop-section-title" title="블럭 «바깥» 네 변 — 칸 테두리·칸 사이 줄과 따로 켭니다 · ${o.own ? `굵기·색 = 아래 칸(지금 ${o.width}px) · 바깥 선이 그 변의 칸 가장자리를 대신합니다(스프레드시트 바깥 테두리 · 굵기를 비우면 「모든 칸 테두리」를 따름)` : `굵기·색·꼴은 「모든 칸 테두리」 값을 따릅니다(지금 ${o.width}px ${o.style})`}">블럭 외곽선</div>
-      ${/* 단계 4(표준 Stroke · 시안 strokestd2 9) — 옛 단추 여섯 = edge-select 슬롯(바깥 넷 · 모두/없음) · 옛 id grd-outline-group · 옛 속성 data-outline-side/-all 지킴(시험·외부가 찾는다) */
+      ${_grdSubHeadHtml('grd-outline-on', '블럭 외곽선', anyOn, `블럭 «바깥» 네 변 — 칸 테두리·칸 사이 줄과 따로 켭니다 · ${o.own ? `굵기·색 = 아래 칸(지금 ${o.width}px) · 바깥 선이 그 변의 칸 가장자리를 대신합니다(스프레드시트 바깥 테두리 · 굵기를 비우면 「모든 칸 테두리」를 따름)` : `굵기·색·꼴은 「모든 칸 테두리」 값을 따릅니다(지금 ${o.width}px ${o.style})`}`)}
+      ${!anyOn ? '' : /* ★A6 — 꺼지면 몸 없음 */ /* 단계 4(표준 Stroke · 시안 strokestd2 9) — 옛 단추 여섯 = edge-select 슬롯(바깥 넷 · 모두/없음) · 옛 id grd-outline-group · 옛 속성 data-outline-side/-all 지킴(시험·외부가 찾는다) */
       edgeSelectHTML({ prefix: 'grd-outline', edges: GRID_OUTLINE_SIDES, on: GRID_OUTLINE_SIDES.filter(sd => o.on[sd]), groupId: 'grd-outline-group', label: '', labels: { ..._GRD_OUTLINE_LABEL, all: '사방', none: '없음' },
         btnAttrs: (k) => (GRID_OUTLINE_SIDES.includes(k) ? `data-outline-side="${k}"` : k === 'all' ? `data-outline-all="1"` : k === 'none' ? `data-outline-all="0"` : '') })}${/* 294 GRID-OUTLINE-WIDTH-KEY-01 · 같은 줄에 잇는다(꺼진 판 패널 HTML 바이트 무변 · bt2-safety T6) — 켠 변이 있을 때만 굵기·색(표준 Stroke 부품 · 새 CSS 0 · 위치 = 안쪽 고정: 블럭 border + border-box) */
       GRID_OUTLINE_SIDES.some(sd => o.on[sd]) ? '\n      ' + strokeSectionHTML({ prefix: 'grd-outline-stroke', width: o.width, maxWidth: GRID_BORDER_W_MAX, align: 'inside', canAlign: false,
@@ -2875,6 +2913,8 @@ function _grdOutlineSectionHtml(block) {
 
 /** 배선 — 목록을 만들어 updateGridBlock «한 문»으로 보낸다(⌘Z: 그 문이 앞 표본, 끝 표본 래퍼가 뒤 표본을 찍는다). */
 function _grdWireOutlineSection(block, addr) {
+  /* ★A6 하위 머리 ＋/− — ＋ = 네 변 · − = 끔(updateGridBlock 한 문) */
+  document.getElementById('grd-outline-on')?.addEventListener('change', (e) => _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutline: e.target.checked ? 'all' : '' })));
   /* 단계 4 — edge-select 배선(부품) · 쓰기 = 옛 그대로 updateGridBlock «한 문»(⌘Z 앞 표본 · 끝 표본 래퍼) → commit 따로 없음 */
   wireEdgeSelect({ groupId: 'grd-outline-group', edges: GRID_OUTLINE_SIDES, read: () => new Set(GRID_OUTLINE_SIDES.filter(k => gridBlockOutline(block).on[k])),
     write: (set) => { const was = GRID_OUTLINE_SIDES.some(k => gridBlockOutline(block).on[k]); _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutline: GRID_OUTLINE_SIDES.filter(k => set.has(k)).join(',') }));
@@ -3078,13 +3118,14 @@ function _grdRuleSectionHtml(block) {
    *   뜻으로 읽었다 — 그래서 ⑴줄을 다섯에서 넷으로 줄이고 ⑵이 패널이 «이미 쓰는» 접이식으로 냈다.
    *   근거: 옆의 두 「꾸미기」 절이 더 자주 쓰는 손잡이인데도 접혀 있다 ⇒ 위계가 어긋나지 않는다.
    *   ⛔그래도 숨긴 것은 사실이다. 다르게 보면 되돌리고 기준점을 다시 찍어라(그 절차는 G2 머리말). */
-  const open = _grdSecOpen(block, 'rule');
+  /* ★A6(지디 261129) — 접이식 → 하위 머리 ＋/−: 켜짐(경계 하나라도) = 몸 · 꺼짐 = 몸 없음(접힘 기억 _grdSecOpen 'rule' 은 안 씀) */
+  const on = GRID_RULE_AXES.some((ax) => ru[ax].on.some(Boolean));
   return `
-    <div class="prop-section" data-scope="block"${open ? '' : ' style="padding-bottom:0;"'}>
-${_grdDisclosureHtml('grd-rule-toggle', '칸 사이 줄', open)}
-      <div id="grd-rule-body" style="display:${open ? 'block' : 'none'};">
+    <div class="prop-section" data-scope="block">
+      ${_grdSubHeadHtml('grd-rule-on', '칸 사이 줄', on, '칸 «간격» 가운데 괘선 — ＋ = 경계 모두 켬 · − = 모두 끔')}${on ? `
+      <div id="grd-rule-body">
 ${parts.join('\n        <div class="prop-row" style="margin:4px 0 6px;height:1px;background:var(--ui-border,#333);"></div>')}
-      </div>
+      </div>` : ''}
     </div>`;
 }
 
@@ -3092,7 +3133,6 @@ ${parts.join('\n        <div class="prop-row" style="margin:4px 0 6px;height:1px
 function _grdWireRuleSection(block) {
   const ru = gridRules(block);
   if (ru.col.on.length === 0 && ru.row.on.length === 0) return;   // 절 자체가 안 그려졌다
-  _grdWireDisclosure(block, 'rule', 'grd-rule-toggle', 'grd-rule-body');
   const commit = (partial, label) => {
     window.pushHistory?.(label || '칸 사이 줄');     // ★적용 «전»에 한 번(구조 값 = push-before)
     const res = window.updateGridBlock?.(block.id, partial);
@@ -3100,6 +3140,12 @@ function _grdWireRuleSection(block) {
     window.scheduleAutoSave?.();
     return true;
   };
+  /* ★A6 하위 머리 ＋/− — ＋ = 두 축 경계 모두 켬 · − = 모두 끔(목록 한 문 · ⌘Z 한 걸음) */
+  document.getElementById('grd-rule-on')?.addEventListener('change', (e) => {
+    const all = (ax) => ru[ax].on.map(() => (e.target.checked ? '1' : '0')).join(',');
+    commit(Object.fromEntries(GRID_RULE_AXES.filter((ax) => ru[ax].on.length).map((ax) => [ax + 'RuleOn', all(ax)])));
+  });
+  if (!document.getElementById('grd-rule-body')) return;   // 꺼짐 = 몸 없음
   /* 경계 칩 · 「모두」 — 목록을 만들어 한 문으로 보낸다(칩마다 따로 보내면 ⌘Z 가 N 번이 된다). */
   document.querySelectorAll('[data-rule-i]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -4139,7 +4185,7 @@ ${_flattenRowHtml(rows, cols)}
       sec('appearance', `<div data-scope="block">${appearanceSectionHTML({ prefix: 'grd', op: { value: window.readBlockOpacity?.(block) ?? 100 } })}</div>${_grdImageClipOfHit(_anyHit || _nestD1, block)}`, { headTools: appearanceHeadToolsHTML({ prefix: 'grd' }) }),   // 표준 Appearance A4 — 블럭 Opacity(맨 앞 · 블럭 스코프) + 옛 그림 자르기 그대로
       sec('typography', _grdScopeWrap('line', _typo.typo)),
       sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_anyHit ? '' : _grdBlockBgSectionHtml(block)}`, _anyHit ? {} : { headTools: fillHeadToolsHTML({ prefix: 'grd-bbg-fill', on: gridBlockBg(block).on }) }),   // A5 — 블럭 배경 켬/끔 = 머리 ＋/−
-      sec('stroke', `${_borderSectionHtml(_cellBorder)}
+      sec('stroke', `${_grdStrokePresetHtml(_cellBorder, block)}${_borderSectionHtml(_cellBorder)}
     ${_grdOutlineSectionHtml(block)}
     ${_grdRuleSectionHtml(block)}`, { headTools: strokeHeadToolsHTML({ prefix: 'grd-stroke', on: _cellBorder.width > 0 }) }),   // 머리 ＋/− = «모든 칸 테두리» 켬/끔(지디 261123)
       /* ★U0b — 추가 목록은 머리(headTools)로 · 걸린 카드는 몸으로 · 절 id = #<P>-fx-section(배선·spec 이 그 id 를 본다). 몸이 비어도 머리가 있으면 절이 선다. */
@@ -4379,6 +4425,11 @@ ${_flattenRowHtml(rows, cols)}
     _bdCommit({ cellBorderStyle: bdStyleSel.value });
   });
 
+  /* ── ★A6 미리셋 한 줄 — 있는 키 셋을 «한 문»으로(⌘Z 한 걸음) · 이미 그 꼴이면 이력 안 쌓음 ── */
+  propPanel.querySelectorAll('[data-stroke-preset]').forEach(btn => btn.addEventListener('click', () => {
+    if (btn.disabled || btn.getAttribute('aria-pressed') === 'true') return;
+    _bdCommit(_grdStrokePresetFields(btn.dataset.strokePreset, gridCellBorder(block)));
+  }));
   /* ── ★1013t2F 선 자리 — 「네 변 | 구분선」 + 구분선의 [행 사이(데이터 키는 'top')][칸 사이]. 목록을 만들어 «한 문»으로(⌘Z 1회). ── */
   propPanel.querySelectorAll('[data-edges-mode]').forEach(btn => btn.addEventListener('click', () => {
     const toLines = btn.dataset.edgesMode === 'lines';
