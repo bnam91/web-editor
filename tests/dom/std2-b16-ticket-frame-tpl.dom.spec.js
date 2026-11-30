@@ -23,7 +23,7 @@ test('Q1·Q2 QA 티켓 = special Ticket · Templates = 표준 블록 절', async
     b.dataset.ticket = 'B16-T'; b.dataset.title = 'B16 제목'; delete b.dataset.feedback;
     window.selectBlock(b.id); window.showQAProperties(b);
   });
-  expect(await titles(page)).toEqual(['Position', 'Templates', 'Ticket', 'Checklist']);
+  expect(await titles(page)).toEqual(['Position', 'Ticket', 'Checklist', 'Templates']);   // ★기대 바뀜(S5 · 정본 v1.1 꼬리 = effects→special→template→export · 블럭 고유 절이 Templates 앞 · QA g1#18 · 지디 판정서 11-29)
   const r = await page.evaluate(() => {
     const t = [...document.querySelectorAll('#panel-right .prop-section')].find((s) => s.querySelector('.prop-sec-title-text')?.textContent.trim() === 'Ticket');
     return { txt: t?.textContent || '', key: t?.dataset.sec, std: !!document.getElementById('blk-tpl-toggle') };

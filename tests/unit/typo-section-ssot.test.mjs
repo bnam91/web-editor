@@ -300,7 +300,7 @@ test('T2-d ★끈 칸이 «정말» 꺼진다 — 챗이 쓰는 조합에서 ㉠
   const OFF = [
     ['Font 라벨',   /class="prop-field-label" style="display:none">Font</],
     ['Font 피커',   /id="chb-typo-font-picker" style="display:none"/],
-    ['굵기 select', /id="chb-typo-font-weight" style="flex:1;display:none"/],
+    ['굵기 select', /id="chb-typo-font-weight" style="flex:2 1 0;min-width:0;display:none"/],   // ★기대 바뀜(rpqa 공용 S4 · 탑 261128 — 굵기 : 크기 = 2 : 1 · 반반이면 «ExtraBold 800» 잘림)
     ['B\/I\/S 그룹', /id="chb-typo-style-group"[^>]*display:none/],
     ['줄간격 열',   /class="prop-lhls-col" style="display:none"/],
     ['자간 열',     /id="chb-typo-ls-col"[^>]*display:none/],
@@ -318,7 +318,7 @@ test('T2-d ★끈 칸이 «정말» 꺼진다 — 챗이 쓰는 조합에서 ㉠
   const D = buildSection('buildTypographySectionHtml', { p: 'txt', size: 32 });
   assert.equal(/style="display:none">Font</.test(D), false, '기본 호출에서 Font 가 숨었다 — 세 패널이 망가진다');
   assert.equal(/id="txt-font-picker" style="display:none"/.test(D), false, '기본 호출에서 Font 피커가 숨었다');
-  assert.match(D, /id="txt-font-weight" style="flex:1">/, '기본 호출의 굵기 select 가 예전과 달라졌다');
+  assert.match(D, /id="txt-font-weight" style="flex:2 1 0;min-width:0">/, '기본 호출의 굵기 select 가 예전과 달라졌다');   // ★기대 바뀜(rpqa 공용 S4 · 굵기 2 : 크기 1)
   assert.match(D, /<div class="prop-lhls-col">\s*\n\s*<span class="prop-field-label">Line Height<\/span>/,
     '기본 호출의 줄간격 열이 예전과 달라졌다');
   assert.equal(/underline-btn/.test(D), false,

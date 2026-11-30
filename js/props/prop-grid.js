@@ -37,7 +37,7 @@ const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { appearanceHeadToolsHTML } from './_appearance-section.js';   // 표준 Appearance A4(머리 눈)
-import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout L2~L4
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout L2~L4
 import { wireNumberScrub } from './_helpers.js';   // 너비 칸 라벨 끌기(«빈 값 = 자동» 칸이라 확정 길은 옛 그대로)
 
 /* ══ 줄(line) 선택 — 「지금 우측 패널이 보고 있는 줄」 ═══════════════════════
@@ -1681,10 +1681,7 @@ const _GRD_DUP_DEL_BTNS = `        <button id="grd-line-dup-btn" class="prop-btn
 function _grdLineBarHtml(anyHit, block, host = null) {
   const H = host || _grdGridHost(block);
   if (!anyHit) {
-    return H.noHitHint && `
-    <div class="prop-section" data-scope="line">
-      <div class="prop-hint">${H.noHitHint}</div>
-    </div>`;
+    return '';   // 공용 S7(탑 판정 · g1 typo#15) — 줄 안 고름 = 줄바 절 안 그림(t2-05 그리드 꼴) · noHitHint 문장 = 블럭 이름줄 title(line-host _mountLineUi)
   }
   const { r, c, li, line } = anyHit;
   if (li === null) {
@@ -3218,15 +3215,13 @@ function _grdWidthRowHtml(block) {
 function _grdCellPadYRowHtml(block) {
   const v = window.getGridCellPadY?.(block) ?? 0;
   const max = window.GRID_CELL_PAD_Y_MAX ?? 70;
-  return `
-      <div class="prop-row">
-        <span class="prop-label" title="모든 칸의 위·아래 여백(px, 0~${max}). 높이 손잡이(위·아래 변)와 같은 값 — 글자·그림 크기는 안 바뀐다">위아래 여백</span>
-        <input type="number" class="prop-number" id="grd-cellpady-number" min="0" max="${max}" step="1" value="${v}">
-      </div>`;
+  /* 공용 S2(rpqa 0914 g3#3) — 손짠 줄 → 표준 패딩 슬롯 상하만 꼴(id·배선 그대로 · 긴 뜻 «위아래 여백» = 감싼 div title) */
+  return `<div title="위아래 여백 — 모든 칸의 위·아래 여백(px, 0~${max}). 높이 손잡이(위·아래 변)와 같은 값 — 글자·그림 크기는 안 바뀐다">${layoutPadSlotHTML({ yId: 'grd-cellpady-number', y: v, min: 0, max })}</div>`;
 }
 function _grdWireCellPadY(block) {
   const number = document.getElementById('grd-cellpady-number');
   if (!number) return;
+  wireNumberScrub(document.getElementById('grd-cellpady-number-scrub'), number, { min: 0, max: window.GRID_CELL_PAD_Y_MAX ?? 70 });   // ↕ 끌기 — 놓을 때 change 한 번(아래 길)
   number.addEventListener('change', () => {
     const max = window.GRID_CELL_PAD_Y_MAX ?? 70;
     const raw = String(number.value).trim();

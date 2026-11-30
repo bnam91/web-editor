@@ -141,7 +141,7 @@ test('S1 텍스트 블럭에 Stroke 절이 뜨고 위치 = 내부/가운데/외�
   });
   expect(order, 'Stroke 절이 Effects 절 앞').toBe(true);
   await select(page, 'tbLab');
-  await expect(page.locator('#txt-shadow-section'), '전제: 라벨 패널이 그려졌다').toHaveCount(1);
+  await expect(page.locator('#txt-fx-section'), '전제: 라벨 패널이 그려졌다').toHaveCount(1);   // ★기대 바뀜(rpqa 0914 공용 S12): 라벨 Effects = 표준 fx 절(#txt-fx-section · 옛 #txt-shadow-section)
   await expect(page.locator('#txt-stroke-section')).toHaveCount(0);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

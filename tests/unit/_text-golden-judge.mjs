@@ -156,6 +156,8 @@ function stripOldHidden(root, st) {
 }
 const tagNorm = (t) => t.replace(/\s+/g, ' ').replace(/ data-own="[^"]*"/g, '');   // data-own = 새 판 소유 표식(판정 재료 · J5 가 잰다)
 const RENAME = [[/placeholder="auto"( aria-label="밑줄 (?:두께|위치)")/, 'placeholder="자동"$1'], [/ placeholder="없음"( aria-label="Color")/, '$1'],
+  /* ★기대 바뀜(rpqa 공용 S4 · 탑 261128) — 굵기 select : 크기 칸 = 2 : 1(반반이면 «ExtraBold 800» 이 글 자리를 넘어 잘렸다 · g1 typo#5 · g3#16) */
+  [/(id="txt-font-weight" style=")flex:1(;display:none)?"/, '$1flex:2 1 0;min-width:0$2"'], [/(id="txt-size-number" [^>]*style=")flex:1;min-width:0;/, '$1flex:1 1 0;min-width:0;'],
   /* 재설계 1차 ⑩ — «Font»·«글자색» 라벨 글을 걷고 이름을 칸의 aria-label 로 옮겼다 */
   [/(id="txt-font-trigger" type="button")>/, '$1 aria-label="Font" title="Font">'], [/(<input type="color" id="txt-color" value="[^"]*")>/, '$1 aria-label="글자색">'],
   /* ⑨ 머리 «＋» — Effects 추가 select 꼴 · Stroke 켜기 체크박스(단추꼴 label 안 · 이름 aria-label) */
@@ -228,6 +230,11 @@ ID_ADDED.push(/^txt-app-eye$/);
 /* rpqa asks A8(지디 261128 · g1#8·#9) — 글 좌우패딩 세 줄을 감싼 그릇(태그면 hidden) · Tag Style 단추 = Appearance 로(id 그대로 · 절 옮김은 J 판정 밖) */
 ID_ADDED.push(/^txt-ph-wrap$/);
 CTL_ADDED.push(/^<button type="button" class="prop-chain-btn ui-app-eye" id="txt-app-eye" data-part="end-slot" aria-disabled="true" aria-label="[^"]*" title="[^"]*">$/);
+/* ★기대 바뀜(rpqa 0914 공용 S15 · g1#24 · 탑 판정): 글 패딩 손짠 줄 넷 → 표준 패딩 슬롯 세 줄(asks A8 그릇 때문에 한 줄 대신 세 줄) —
+   ↔ 칸 = 슬롯 칸(풂이면 칸째 visibility · 옛 칸 style 숨김 → 칸 보통 산출) · 끌기 손잡이 id 하나 · 옛 사슬 = 부품 끝 칸(data-part=end-slot · id 그대로 — 판정은 부품 속으로 셈) · 줄 라벨 «좌우패딩» → 슬롯 작은 라벨(J2 아래 concat 조건) */
+CTL_DROPPED.push(/^<button class="prop-chain-btn(?: active)?" id="txt-ph-chain" title="좌우 잠금\/풂" aria-pressed="(?:true|false)">$/);
+CTL_ADDED.push(/^<input type="number" class="prop-number" id="txt-ph-number" min="0" max="120" step="1" value="\d*" aria-label="Padding">$/);
+ID_ADDED.push(/^txt-ph-number-scrub$/); ID_REMOVED.push('txt-ph-chain');
 /* 옮긴 컨트롤 → 있어야 할 절(손 표 · OWNERSHIP 과 «다른 길»로 적었다) */
 const MOVED = {
   'label-radius-slider': 'appearance', 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-bg-hex': 'fill', 'label-bg-none': 'fill',
@@ -330,7 +337,12 @@ function layAppStdAllow(o, n) {
 }
 function withLayAppStd(sx, lx) { return { ...sx, cLost: sx.cLost.concat(lx.cLost), cAdd: sx.cAdd.concat(lx.cAdd), lLost: sx.lLost.concat(lx.lLost), lAdd: (sx.lAdd || []).concat(lx.lAdd), iLost: sx.iLost.concat(lx.iLost), iAdd: sx.iAdd.concat(lx.iAdd) }; }
 
+/* ★기대 바뀜(rpqa 0914 공용 S12 · g1 typo#11): 말풍선·태그·아이콘텍스트 Effects = 표준 fx 명부(머리 ＋ → 그림자 카드) — 옛 Shadow 절(#txt-shadow-on 머리 ＋ · 조절칸)은 걷고
+   조절칸(txt-shadow-* · X/Y/Blur/색상)은 그림자 카드 몸(effects-shadow _txtCardHtml = textShadowControlsHtml · 같은 id)으로 옮김 — 하네스 FX_STUB 은 카드가 빈 글이라 «잃음»으로 보인다(앱에선 카드 안에 그대로) */
+const S12_FX_STATES = ['label', 'label+circle', 'bubble', 'iconText-h', 'iconText-v'];
+const S12_FX_LABELS = ['X', 'Y', 'Blur', '색상'];
 function judge(name, st, oldHtml, newHtml) {
+  const s12 = S12_FX_STATES.includes(name);
   const bad = [];
   const flowNow = /data-float-align-row="flow"/.test(newHtml);
   const o = stripOldHidden(parse(oldHtml), st), nm = panelModel(newHtml), n = nm.root;
@@ -346,16 +358,17 @@ function judge(name, st, oldHtml, newHtml) {
   const drift = DRIFT_PRE.states.includes(name);
   const sx = withLayAppStd(withCheckStd(strokeStdAllow(o, n), checkStdAllow(o, n)), layAppStdAllow(o, n));   // ★+ 온/오프 → 체크 부품(CHECK_STD · 탑 261124) · ★+ 표준 Layout/Appearance(LAYAPP_STD)
   nc = minus(nc, sx.cAdd);
-  const l1 = minus(minus(oc, sx.cLost), nc), e1 = minus(nc, minus(oc, sx.cLost)).filter((t) => !CTL_ADDED.some((r) => r.test(t)) && !(drift && DRIFT_PRE.ctl.test(t)));
+  const ocS = s12 ? oc.filter((t) => !/ id="txt-(?:shadow|fx-shadow)-/.test(t)) : oc;   // S12 위
+  const l1 = minus(minus(ocS, sx.cLost), nc), e1 = minus(nc, minus(ocS, sx.cLost)).filter((t) => !CTL_ADDED.some((r) => r.test(t)) && !(drift && DRIFT_PRE.ctl.test(t)));
   if (l1.length || e1.length) bad.push(`J1 컨트롤: 잃음 ${JSON.stringify(l1)} · 생김 ${JSON.stringify(e1)}`);
   /* 옛 가짜 절 제목 → 새 field-label: L/R(패딩 연동 머리) · Tag Style(태그 모양 묶음) */
   /* 1120b B5 후속(지디 261121) — 스타일 번호 세 줄 라벨 «번호»×3 → «형광펜»·«점»·«밑줄»(한 말이 셋으로 갈려 LABEL_RENAME 표로는 못 적는다 · 옛 수만큼만) */
   const codeN = labels(o).filter((t) => t === '번호').length;
   const ol = minus(labels(o).map((t) => LABEL_RENAME[t] ?? t), ['Position', ...LABEL_DROPPED, ...Array(codeN).fill('번호'), ...(name === 'bubble' ? ['너비', '높이', '크기'] : [])])   /* 1120b B4 — 말풍선 너비·높이 라벨 글 → 칸 안 라벨(.prop-xy-label) · ★기대 바뀜(L4b · 현빈 L-2) «크기» = 옛 자동/고정 세그먼트 줄 라벨(→ 모드 드롭다운) */.concat(['형광펜', '점', '밑줄'].slice(0, codeN))
-    .concat(ids(n).includes('txt-ph-chain') ? ['좌우패딩'] : [], ids(n).includes('label-style-section') ? ['Tag Style'] : []);   // ⑤ 옛 «L/R» 머리 → «좌우패딩» 줄
-  const nl = minus(minus(labels(n), featLabels), sx.lAdd), ol2 = minus(ol, sx.lLost), l2 = minus(ol2, nl), e2 = minus(nl, ol2);
+    .concat(ids(n).includes('txt-ph-chain') && !ids(n).includes('txt-ph-number-scrub') ? ['좌우패딩'] : [],   /* ★기대 바뀜(공용 S15) — 슬롯 판(끌기 손잡이 있음) = «좌우패딩» 줄 라벨 없음(슬롯 작은 라벨) */ ids(n).includes('label-style-section') ? ['Tag Style'] : []);   // ⑤ 옛 «L/R» 머리 → «좌우패딩» 줄
+  const nl = minus(minus(labels(n), featLabels), sx.lAdd), ol2 = minus(minus(ol, sx.lLost), s12 ? S12_FX_LABELS : []), l2 = minus(ol2, nl), e2 = minus(nl, ol2);
   if (l2.length || e2.length) bad.push(`J2 라벨: 잃음 ${JSON.stringify(l2)} · 생김 ${JSON.stringify(e2)}`);
-  const oi = minus(ids(o).filter((i) => !ID_REMOVED.includes(i)), sx.iLost), ni = minus(ids(n), sx.iAdd).filter((i) => !ID_ADDED.some((r) => r.test(i)) && !(drift && DRIFT_PRE.id.test(i)) && !featHit.some((f) => f.id.test(i)));
+  const oi = minus(ids(o).filter((i) => !ID_REMOVED.includes(i) && !(s12 && /^txt-(?:shadow|fx-shadow)(?:-|$)/.test(i))), sx.iLost), ni = minus(ids(n), sx.iAdd).filter((i) => !(s12 && i === 'txt-fx-section') && !ID_ADDED.some((r) => r.test(i)) && !(drift && DRIFT_PRE.id.test(i)) && !featHit.some((f) => f.id.test(i)));
   const l4 = minus(oi, ni), e4 = minus(ni, oi);
   if (l4.length || e4.length) bad.push(`J4 id: 잃음 ${JSON.stringify(l4)} · 생김 ${JSON.stringify(e4)}`);
   for (const v of judgePanel(nm, SPEC)) bad.push(`J5 게이트: ${v}`);

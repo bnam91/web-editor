@@ -65,7 +65,7 @@ export function coinLookHTML(idp, value) {
       <div class="prop-row"><span class="prop-label">각인</span>
         <input type="text" class="prop-input" id="${idp}-glyph" value="${escHtml(v.glyph)}" placeholder="직접 입력 (1~${n}자)" aria-label="각인 글자 직접 입력" title="각인 글자 직접 입력 (1~${n}자) · 비우면 각인 없음">
       </div>
-      <div class="prop-row">${/* S13 — 라벨 0 그대로: 라벨 칸을 주면 칩 다섯(공용 .prop-align-btn 최소 폭)이 두 줄로 떨어진다(K2 chipTops) · 공용 필요 */ ''}
+      <div class="prop-row"><span class="prop-label">기호</span>${/* 공용 S17(g2#13) — 라벨 되살림: 공용 칩 줄(라벨 + 칩 다섯 이하 = 한 줄 · editor-props.css)이 버팀 */ ''}
         <div class="prop-align-group" id="${idp}-glyphs">
           ${GLYPHS.map(([g, t]) => `<button class="prop-align-btn${on(g === v.glyph)}" data-coin-glyph="${escHtml(g)}" title="${g ? `각인 ${escHtml(g)}` : '각인 없음'}">${escHtml(t)}</button>`).join('')}
         </div>

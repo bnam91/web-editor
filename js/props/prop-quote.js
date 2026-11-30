@@ -53,7 +53,7 @@ import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.
 import { buildTypographySectionHtml } from './_typo-section.js';
 import { strokeSection } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
 import { renderPanel, sec } from './_panel-frame.js';
-import { layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
+import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 import { wireFontPicker } from './_font-picker.js';
 /* ★1012t1H5 — Fill VAR·최근 줄 / Stroke 절은 텍스트·모달 패널과 «같은 벌»을 부른다(⛔제 사본 0). */
@@ -222,23 +222,17 @@ export function showQuoteProperties(block) {
           <button class="prop-type-btn${layout === 'stack' ? ' active' : ''}" data-qt-layout="stack">스택</button>
         </div>
       </div>
-      <!-- 1012t1H4 — 「정렬」 아이콘은 바로 밑 「세로 정렬」과 같은 꼴('object-h' ↔ 'object-v'). -->
-      <div class="prop-row">
-        <span class="prop-label">정렬</span>
-        <div class="prop-align-group" id="qt-align-group">
+      <!-- 1012t1H4 — 「정렬」 아이콘은 바로 옆 「세로 정렬」과 같은 꼴('object-h' ↔ 'object-v'). 공용 S10 — 두 줄 → 표준 정렬 슬롯 한 줄(layoutAlignHTML · id·data-al·data-qv 그대로) -->
+      ${layoutAlignHTML({
+        h: { id: 'qt-align-group', html: `
           ${alignBtn('object-h', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: align === 'left',   attrs: { 'data-al': 'left' } })}
           ${alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-al': 'center' } })}
-          ${alignBtn('object-h', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  attrs: { 'data-al': 'right' } })}
-        </div>
-      </div>
-      <div class="prop-row"${vOff ? ` title="${V_STACK_WHY}"` : ''}>
-        <span class="prop-label">세로 정렬</span>
-        <div class="prop-align-group" id="qt-valign-group">
+          ${alignBtn('object-h', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  attrs: { 'data-al': 'right' } })}` },
+        v: { id: 'qt-valign-group', title: vOff ? V_STACK_WHY : '', html: `
           ${alignBtn('object-v', 'top',    { label: '위쪽 정렬',          title: vOff ? V_STACK_WHY : '위쪽 정렬',          active: !vOff && vAlign === 'top',    attrs: { 'data-qv': 'top', ...vDis } })}
           ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: vOff ? V_STACK_WHY : '가운데 정렬 (수직)', active: !vOff && vAlign === 'middle', attrs: { 'data-qv': 'middle', ...vDis } })}
-          ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: vOff ? V_STACK_WHY : '아래쪽 정렬',        active: !vOff && vAlign === 'bottom', attrs: { 'data-qv': 'bottom', ...vDis } })}
-        </div>
-      </div>`),
+          ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: vOff ? V_STACK_WHY : '아래쪽 정렬',        active: !vOff && vAlign === 'bottom', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
+      })}`),
       sec('appearance', appearanceSectionHTML({ prefix: 'qt', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'qt' }) }),   // A4 Opacity 만(모서리 없음)
       sec('typography', buildTypographySectionHtml({
         p: 'qt-typo', bare: true,

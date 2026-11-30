@@ -667,6 +667,8 @@ function _mountLineUi(block, host, addr, { synthetic = false } = {}) {
     + (img ? grdLineUi.imageSectionHtml(anyHit, block, host) : '')
     + (hit ? grdLineUi.typoSectionsHtml(hit, block) : '');
   if (!_insertAfterHeader(html)) return;
+  const lbl = document.querySelector('#panel-right .prop-block-label');
+  if (lbl) lbl.title = anyHit ? '' : host.noHitHint || '';   // 공용 S7 — 옛 noHit 힌트 줄 → 이름줄 title(같은 문장)
   if (cur) grdLineUi.wireLineBar(block, cur, host);
   if (cur && cur.li !== null) grdLineUi.wireLineSection(block, cur, host);
   if (img) grdLineUi.wireImageSection(block, cur, host);
@@ -688,7 +690,10 @@ function _hideBlockTypo() {
   const hide = (el) => { if (el) el.style.display = 'none'; };
   hide(panel.querySelector('#type-section'));
   hide(panel.querySelector('#txt-font-picker')?.closest('.prop-section'));
-  hide(panel.querySelector('#txt-color')?.closest('.prop-section'));
+  /* 공용 S14(rpqa 0914 g1 typo#17) — Fill 절은 «글자색 칸만» 숨긴다(말풍선 배경 = 같은 절 below 슬롯 · 줄 모드에도 산다) · 슬롯이 없으면 옛 그대로 절째 */
+  const fill = panel.querySelector('#txt-color')?.closest('.prop-section');
+  hide(fill?.querySelector('#txt-color')?.closest('[data-part="fill"]'));
+  if (fill && !fill.querySelector('.ui-fill-slot[data-slot="below"]')) hide(fill);
   /* ★U2(right-panel-unify) — 블럭 정렬은 Position 이 아니라 Layout 절의 #txt-align-group 이다(틀 이관). 라벨째 숨기고,
      그 절에 보일 것이 안 남으면(말풍선 Layout = 정렬뿐) 절 머리도 숨긴다 — 빈 「Layout」 머리만 떠 있지 않게. */
   const grp = panel.querySelector('#txt-align-group');

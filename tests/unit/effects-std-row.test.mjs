@@ -45,7 +45,7 @@ const PANELS = {
   mockup: ['mkp-shadow-group'],
   modal: ['mdl-drop-group', 'mdl-deco-tail-group', 'mdl-deco-tape-group'],
   shape: ['shape-redact-toggle'],   // ★기대 바뀜(t13B-05 W4): 옛 shape-ellipse-shadow-toggle 은 효과 카드로 흡수돼 걷힘
-  'text-template': ['txt-shadow-controls'],
+  /* ★기대 바뀜(rpqa 0914 공용 S12 · g1 typo#11): text-template 빠짐 — 말풍선·태그·아이콘텍스트 Effects 도 fx 명부(그림자 카드 = effects-shadow _txtCardHtml · txt-shadow-controls 그대로)라 효과 줄 부품을 안 부른다 */
   zoom: ['zm-shadow-on', 'zm-drop-group'],
 };
 for (const [p, ids] of Object.entries(PANELS)) {

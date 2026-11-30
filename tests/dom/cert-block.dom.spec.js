@@ -461,15 +461,16 @@ test('U1 패널 — 안내문·위 제목 없음 · 지시선 글 = 패널 맨 �
     const sec = document.getElementById('crt-callouts')?.closest('.prop-section');
     const rows = sec ? [...sec.querySelectorAll(':scope > .prop-row, :scope > .prop-sec-body > .prop-row')] : [];   // ★rp-on-dev ⓐ — 틀 절은 줄이 .prop-sec-body 한 겹 안(재는 뜻 같음: 그 절의 첫 줄)
     return { hint: /끌어다 놓거나/.test(P.textContent), head: P.querySelectorAll('#crt-headline, #crt-sub').length,
-      lastSec: !!sec && secs[secs.length - 1] === sec, firstRow: !!rows[0]?.querySelector('#crt-callouts'), sizeAfter: !!sec?.querySelector('#crt-titlesize-number') };
+      /* ★기대 바뀜(S5 v1.1 · 지디 261130 ⓐ — ⑰ⓓ 맨 아래 → [Special] 끝·뒤엔 Templates·Export) — Callouts 절 뒤 = 공용 꼬리(template·export)만 · 다른 절이 끼면 빨강 */
+      tailOnly: !!sec && secs.slice(secs.indexOf(sec) + 1).every((n) => ['template', 'export'].includes(n.dataset.sec)), firstRow: !!rows[0]?.querySelector('#crt-callouts'), sizeAfter: !!sec?.querySelector('#crt-titlesize-number') };
   });
   await openPanel(page, id);   // 기본 격자
-  expect(await where()).toEqual({ hint: false, head: 0, lastSec: true, firstRow: true, sizeAfter: false });
+  expect(await where()).toEqual({ hint: false, head: 0, tailOnly: true, firstRow: true, sizeAfter: false });
   await stackMode(page, id);
-  expect(await where(), '스택도 같은 자리').toEqual({ hint: false, head: 0, lastSec: true, firstRow: true, sizeAfter: false });
+  expect(await where(), '스택도 같은 자리').toEqual({ hint: false, head: 0, tailOnly: true, firstRow: true, sizeAfter: false });
   await toggle(page, 'crt-callouts');
   await page.waitForSelector('#crt-titlesize-number');
-  expect(await where(), '켜면 크기·색이 «그 바로 아래»(같은 맨 아래 절)').toEqual({ hint: false, head: 0, lastSec: true, firstRow: true, sizeAfter: true });
+  expect(await where(), '켜면 크기·색이 «그 바로 아래»(같은 Callouts 절 · 뒤엔 Templates·Export 만)').toEqual({ hint: false, head: 0, tailOnly: true, firstRow: true, sizeAfter: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
