@@ -26,7 +26,7 @@ for (const [kind, add] of [['chat', 'addChatBlock'], ['coupon', 'addCouponBlock'
     const { errs, F } = await scene(page, add);
     expect(await pick(page, sel), '[전제] 진짜 클릭으로 골라진다').toBe(true);
     const a = await rect(page, sel); const f0 = await rect(page, '#' + F);
-    await drag(page, a.x, a.y, 60, 45);
+    const g = kind.startsWith('table') ? await rect(page, sel + ' tbody td') : a; await drag(page, g.x, g.y, 60, 45);   /* 표: 가운데·1/4 = 열 경계 tbl-gutter(177 열 너비 손잡이 · 골라진 동안 · 42c3cc49a) → 첫 본문 칸 가운데(DU 와 같은 까닭) */
     expect(await page.evaluate(() => window.__ds), 'HTML5 끌기 없음').toEqual([]);
     const b = await rect(page, sel); const f1 = await rect(page, '#' + F);
     expect(Math.abs((b.x - a.x) - 60), `x ${b.x - a.x}`).toBeLessThan(12);

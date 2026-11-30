@@ -5,7 +5,8 @@
  *   ⛔update 는 «바꾸지 않는 판»(dev 기준 또는 S0 커밋)에서만. 일부러 표 꼴을 바꾸는 단계가 생기면 머리말에 날짜·사유를 적고 간다.
  * 양성대조: TBL_GOLDEN_MUT=1 → 표 하나의 칸 글 한 글자를 바꾼 뒤 잰다 = 셋 다 빨강이어야 이 자가 «본다».
  * id 는 genId 무작위라 «처음 나온 차례»로 ID0.. 에 바꿔 견준다(HTML · JSON 같은 표).
- * ⚠️픽셀 골든은 뜬 기계(srv)의 글꼴 그림이다 — 다른 기계에서 빨강이면 먼저 그 기계에서 dev 판으로 update 해 견줄 것. */
+ * ⚠️픽셀 골든은 뜬 기계(srv)의 글꼴 그림이다 — 다른 기계에서 빨강이면 먼저 그 기계에서 dev 판으로 update 해 견줄 것.
+ * 261130 다시 뜸(인텔 · train ba68d5a8a): HTML = 섹션 툴바 🔓·A/B → 선 SVG(26be43d52 123②) + 합친 칸 class="" 속성 차례만 · JSON 무변 · 픽셀 = 인텔 dev bb85e952f 판과 0 차(srv → 인텔 글꼴 · DOM 은 인텔에서 돈다). */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
