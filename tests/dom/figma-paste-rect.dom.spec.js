@@ -56,7 +56,7 @@ const look = (page) => page.evaluate(() => {
     type: s?.dataset.shapeType || null, wrapFrame: !!w?.classList.contains('frame-block'),
     rgb: svg ? getComputedStyle(svg).color : null,
     radius: w ? parseFloat(getComputedStyle(w).borderTopLeftRadius) || 0 : null,
-    w: w ? Math.round(w.getBoundingClientRect().width) : null, h: w ? Math.round(w.getBoundingClientRect().height) : null,
+    w: w ? w.offsetWidth : null, h: w ? w.offsetHeight : null,   // CSS px(화면 배율 무관 · getBoundingClientRect 는 캔버스 배율 0.4 를 곱한 화면 px)
     name: w?.dataset.layerName || null,
   };
 });
@@ -84,5 +84,15 @@ test('PR3 [지킴] 그림 칠(clip-3-image) = 빈 그림 칸 그대로 · 사각
   await expect.poll(() => page.evaluate(() => document.querySelectorAll('#canvas .section-block').length)).toBe(2);
   const got = await look(page);
   expect({ shapes: got.shapes, assets: got.assets }).toEqual({ shapes: 0, assets: 1 });
+  expect(errs).toEqual([]);
+});
+
+/* PR4 모서리 ≠ 0 — 픽스처 둘은 cornerRadius 0(필드 없음)이라 모서리 길을 못 잰다 → 클립보드가 싣는 꼴(fill·radius)을 importFigmaFrames 에 바로 */
+test('PR4 모서리 12 · 칠 #3366cc → 래퍼 radius 12px · overflow hidden · 칠 rgb(51, 102, 204)', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(async () => (await import('/js/io/import-figma-json.js')).importFigmaFrames([{ name: 'F', width: 860, background: '#ffffff', children: [{ type: 'RECTANGLE', name: 'R12', x: 0, y: 0, width: 200, height: 80, fill: '#3366cc', radius: 12 }] }], null, { preserveHistory: true }));
+  const got = await look(page);
+  const ov = await page.evaluate(() => getComputedStyle([...document.querySelectorAll('#canvas .section-block')].pop().querySelector('.shape-block').parentElement).overflow);
+  expect({ shapes: got.shapes, rgb: got.rgb, radius: got.radius, w: got.w, h: got.h, ov }).toEqual({ shapes: 1, rgb: 'rgb(51, 102, 204)', radius: 12, w: 200, h: 80, ov: 'hidden' });
   expect(errs).toEqual([]);
 });
