@@ -357,6 +357,14 @@
   //   그 시점엔 아직 undefined 다. 실제 호출(mousedown 런타임)때 window 에서 다시 읽는다.
   function suppressAncestorDrag(block) { return window.suppressAncestorDrag(block); }
 
+  /* 310 — 끄는 점을 그 줄 상자 안으로 죄어 그 자리 칸을 찾는다(시트 꼴: 표 밖에서 놓아도 범위는 가장자리 칸까지로 잘려 남음).
+     elementsFromPoint = 위에 덮인 손잡이 층(.tbl-gutter 등)을 지나 칸을 찾는다. */
+  function cellAtClamped(ev, box, sel, within) {
+    const x = Math.min(Math.max(ev.clientX, box.left + 1), box.right - 1), y = Math.min(Math.max(ev.clientY, box.top + 1), box.bottom - 1);
+    for (const n of document.elementsFromPoint(x, y)) { const c = n.closest?.(sel); if (c && within(c)) return c; }
+    return null;
+  }
+
   // ── 6단계 — 헤더 칸 고르기(클릭 · ⇧ 가로 범위) → ⌘M/우클릭 합치기·풀기 ─────────
   //   저장 = 옛 키 mergedHeaderCols 그대로(updateTableBlock 한 문). 고르기 표식 = th.cell-selected(본문과 같은 표식 · 한 번에 한 쪽).
   //   ⌘클릭(띄엄띄엄) = 거절. shortcut: 헤더는 한 줄(thead 첫 tr)만 본다 — 여러 줄 헤더가 생기면 cellSpanGrid 로.
@@ -423,9 +431,24 @@
     e.stopPropagation();
     armClickSwallow();
     if (e.metaKey || e.ctrlKey) { window.showToast?.('헤더는 이어진 가로 범위만 합칠 수 있어요 — ⇧클릭으로 고르세요'); return; }
-    if (e.shiftKey && _hAnchor && _hAnchor.block === block) markHead(block, _hAnchor.c, me.c0);
-    else { markHead(block, me.c0, me.c1); _hAnchor = { block, c: me.c0 }; }
+    if (e.shiftKey && _hAnchor && _hAnchor.block === block) { markHead(block, _hAnchor.c, me.c0); notify(block); return; }
+    markHead(block, me.c0, me.c1); _hAnchor = { block, c: me.c0 };
     notify(block);
+    /* 310 — 헤더 칸 끌기 = 가로 범위(본문 사각 끌기와 같은 결) · 표 밖에서 놓아도 가장자리 칸까지 남음 · 놓을 때 click 을 삼켜(누를 때 건 것은 다음 틱에 걷힘) 표 고름이 안 풀린다 */
+    const htr = th.parentElement, restore = suppressAncestorDrag(block);
+    const onMove = (ev) => {
+      ev.preventDefault();
+      const over = cellAtClamped(ev, htr.getBoundingClientRect(), 'th', (c) => c.parentElement === htr);
+      const o = over && headSpans(block).find((x) => x.th === over);
+      if (o) markHead(block, me.c0, o.c0 < me.c0 ? o.c0 : o.c1);
+    };
+    const onUp = () => {
+      document.removeEventListener('mousemove', onMove, true);
+      document.removeEventListener('mouseup', onUp, true);
+      restore(); armClickSwallow(); notify(block);
+    };
+    document.addEventListener('mousemove', onMove, true);
+    document.addEventListener('mouseup', onUp, true);
   }, true);
 
   // ── 셀 선택 입력(mousedown: shift-click / 드래그 사각) ──────────
@@ -473,6 +496,8 @@
 
     // 드래그 사각 선택 — threshold 넘으면 시작(순수 클릭은 일반 흐름 유지)
     // dragstart 는 threshold(3px)보다 «먼저» 뜰 수 있으므로 mousedown 시점에 미리 끈다.
+    // 312 — 고른 표의 칸 누름은 칸 고름 몫이다(지디 124 판정 · 표 통째 옮기기 = 표 테두리) → 블럭 mousedown(자유 프레임 자식 끌기 block-drag.js)까지 안 보낸다(헤더 TH 와 같게).
+    e.stopPropagation();
     const restoreAncestorDrag = suppressAncestorDrag(block);
     let started = false;
     const sx = e.clientX, sy = e.clientY;
@@ -482,9 +507,8 @@
         started = true;
       }
       ev.preventDefault();
-      const overCell = (document.elementFromPoint(ev.clientX, ev.clientY) || document.body)
-        .closest?.('.table-block .tb-table tbody td');
-      if (overCell && overCell.closest('tbody') === tbody) {
+      const overCell = cellAtClamped(ev, tbody.getBoundingClientRect(), 'td', (c) => c.closest('tbody') === tbody);   // 310 — 표 밖이면 가장자리 칸
+      if (overCell) {
         applyRect(tbody, cell, overCell);
       }
     };

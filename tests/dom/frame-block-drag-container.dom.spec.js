@@ -26,7 +26,11 @@ for (const [kind, add] of [['chat', 'addChatBlock'], ['coupon', 'addCouponBlock'
     const { errs, F } = await scene(page, add);
     expect(await pick(page, sel), '[전제] 진짜 클릭으로 골라진다').toBe(true);
     const a = await rect(page, sel); const f0 = await rect(page, '#' + F);
-    const g = kind.startsWith('table') ? await rect(page, sel + ' tbody td') : a; await drag(page, g.x, g.y, 60, 45);   /* 표: 가운데·1/4 = 열 경계 tbl-gutter(177 열 너비 손잡이 · 골라진 동안 · 42c3cc49a) → 첫 본문 칸 가운데(DU 와 같은 까닭) */
+    /* 표: ★312(지디 124 판정 · 시트 꼴) — 고른 표의 칸 안 끌기 = 칸 범위 고르기(표 안 옮김) · 표 통째 옮기기 = 표 테두리(블럭과 <table> 사이 고리) → 누름 점 = 테두리 위 변 가운데(frame-cd-294l 124 와 같은 길).
+       옛 점(첫 본문 칸 가운데 · 그 전엔 가운데·1/4 = 열 경계 tbl-gutter)은 칸 끌기가 표를 옮기던 312 결함을 잠근 기대였다. */
+    const g = kind.startsWith('table') ? await page.evaluate((s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(), tb = e.querySelector('table').getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + (tb.top - r.top) / 2;
+      if (!(tb.top - r.top >= 2)) throw new Error('[전제] 표 테두리 위 변 2px 이상'); const hit = document.elementFromPoint(x, y); if (hit !== e) throw new Error('[전제] 누름 점 = 표 블럭 테두리 · 맞은 것 ' + (hit?.className || hit?.tagName)); return { x, y }; }, sel) : a;
+    await drag(page, g.x, g.y, 60, 45);
     expect(await page.evaluate(() => window.__ds), 'HTML5 끌기 없음').toEqual([]);
     const b = await rect(page, sel); const f1 = await rect(page, '#' + F);
     expect(Math.abs((b.x - a.x) - 60), `x ${b.x - a.x}`).toBeLessThan(12);
