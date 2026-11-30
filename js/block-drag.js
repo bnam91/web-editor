@@ -3402,9 +3402,12 @@ function _bindFrameFlowDrop(ss) {
 }
 
 /* 좌표 끌기로 프레임 밖에 놓는 자리의 다른 프레임 — 없으면 null(섹션으로 빠진다). 안 고른 프레임의 자식은 pointer-events:none 이라 사각형으로 잰다. 뒤에 그려진(안쪽) 것부터. */
-function _frameUnderPointer(x, y, dragEl, section) {
+function _frameUnderPointer(x, y, dragEl, section, keepAncestors = false) {
+  /* keepAncestors — 부모 «밖»에서 놓을 자리를 찾을 때만: 지금 부모 프레임은 빼되 그 위 조상(할아버지 R 등)은 받는 자리로 둔다.
+     ★296(미카사 26판 · 지디) — 옛: 조상을 통째로 빼서 R › B › 원 의 원을 R 빈 자리에 놓으면 받는 자리 0 → 섹션 흐름 맨 위로 빠지고 R 이 밀렸다. */
+  const own = keepAncestors ? dragEl.parentElement?.closest('.frame-block') : null;
   return [...section.querySelectorAll('.frame-block:not([data-text-frame])')].reverse().find((f) => {
-    if (f.contains(dragEl) || dragEl.contains(f) || f.dataset.overlayBlock === 'true' || f.closest('[data-group="true"]') || _isShapeFrameEl(f)) return false;
+    if ((f.contains(dragEl) && (!keepAncestors || f === own)) || dragEl.contains(f) || f.dataset.overlayBlock === 'true' || f.closest('[data-group="true"]') || _isShapeFrameEl(f)) return false;
     const r = f.getBoundingClientRect();
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   }) || null;
@@ -3417,10 +3420,12 @@ function _frameOutsideParentAt(ev, el, parent) {
   const section = el.closest('.section-block');
   if (!parent || !section || el.dataset.overlayBlock === 'true') return null;
   if (parent.closest('[data-group="true"]')) return null;   // t13B-03 — 그룹 안 자식 프레임은 끌어서 그룹을 안 떠난다(_frameUnderPointer 가 그룹 안 프레임을 빼니 표적은 늘 그룹 밖이다)
-  const f = _frameUnderPointer(ev.clientX, ev.clientY, el, section);
   const r = parent.getBoundingClientRect();
-  if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) return f && parent.contains(f) && parent.dataset.group !== 'true' ? f : null;   // 묶음(⌘G) 안 끌기는 종전 그대로
-  return f;
+  if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+    const f = _frameUnderPointer(ev.clientX, ev.clientY, el, section);
+    return f && parent.contains(f) && parent.dataset.group !== 'true' ? f : null;   // 묶음(⌘G) 안 끌기는 종전 그대로
+  }
+  return _frameUnderPointer(ev.clientX, ev.clientY, el, section, true);   // 부모 밖 = 조상(할아버지)도 받는 자리(296)
 }
 
 /* 좌표로 끌던 자식 프레임을 스택에 넣는다 — 처리기는 묶을 때의 position 으로 갈리니 흐름 단위로 다시 태어나게 한다(section-drag.js rebirthFlowUnit). */
@@ -3457,7 +3462,7 @@ function _moveFrameIntoFlow(el, frame, ev) {
 function _trackOutFrame(prev, ev, dragEl, section) {
   prev?.frame.classList.remove('ss-drag-over');
   if (ev) clearDropIndicators();   // 지우기 «먼저» — 붙인 뒤 지우면 테두리까지 사라져 자유 프레임 위 가이드가 없었다(t2-09)
-  const frame = ev ? _frameUnderPointer(ev.clientX, ev.clientY, dragEl, section) : null;
+  const frame = ev ? _frameUnderPointer(ev.clientX, ev.clientY, dragEl, section, true) : null;   // 부모 밖 끌기 길 — 조상(할아버지)도 받는 자리(296)
   if (!frame) return null;
   frame.classList.add('ss-drag-over');
   return { frame, free: frame.dataset.freeLayout === 'true', x: ev.clientX, y: ev.clientY };
