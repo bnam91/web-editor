@@ -4270,6 +4270,7 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
       ssRowsToRemove.forEach(r => r.remove());
       // 일반 블록 삭제
       const rowsToRemove = new Set();
+      const _kidBoxes = new Set();   // 0.9.14 294 미카사 32판 ◑7 — 자식을 지워 비워진 그릇은 아래에서 걷는다(그리드 외곽선 바닥 두 겹 · margin 남음)
       allSelBlocks.forEach(block => {
         // mockup 블록: 연결된 숨김 섹션 복원
         if (block.classList.contains('mockup-block')) {
@@ -4304,10 +4305,12 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
             let _unit = block;
             if (!(_fb && _kidsBox.contains(_fb))) { while (_unit.parentElement && _unit.parentElement !== _kidsBox) _unit = _unit.parentElement; }
             rowsToRemove.add(_unit);   // 줄과 같은 «지울 단위» 묶음으로 — 새 삭제문을 안 늘린다(scratch-section-delete D14 래칫)
+            _kidBoxes.add(_kidsBox);
           } else if (row && !(_frameBetween && row.contains(_frameBetween))) rowsToRemove.add(row); else block.remove();
         }
       });
       rowsToRemove.forEach(r => r.remove());
+      _kidBoxes.forEach(b => window.pruneGridKidsBox?.(b));   // 비었을 때만 걷음(grid-children.js · 그리드 외곽선 키가 있으면 다시 그림) · pushHistory «앞»
       /* 비워진 그릇 걷기 — 위에서 잡아 둔 후보 중 «이제 알맹이가 하나도 없는» 것만.
          ★중첩도 한 번에 닫힌다: 바깥 자유배치 프레임도 후보에 있고, 그 안에 남은 것이
            빈 텍스트래퍼뿐이면 SECTION_BLOCK_TYPE_SEL 이 아무것도 못 찾아 줄째 사라진다.

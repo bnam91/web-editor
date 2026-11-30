@@ -126,3 +126,31 @@ test("K7 [M2'] 그리드 밑 자식을 그릇 걷기 없이 지우고 다시 그
   await expect.poll(bottom, { message: '빈 그릇 = 자식 없음 → 칸 아래 0 · 그릇 걷힘' }).toEqual({ cell: '0px', box: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── 미카사 32판 A(✘2 · ◑7) [양성] ── */
+test('K8 [32판 ✘2] 패널 외곽선 색 hex 칸에 E53935 진짜 타자 + Enter → 블럭 바깥 선 색 · 키', async ({ page }) => {
+  const errs = await setup(page);
+  await page.evaluate(() => window.updateGridBlock('gG', { blockOutline: 'all', blockOutlineWidth: 3 }));
+  await selectGrid(page);
+  const box = await page.evaluate(() => { const e = document.getElementById('grd-outline-color-hex'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  expect(box, '[전제] 외곽선 색 hex 칸').not.toBeNull();
+  await page.mouse.click(box[0], box[1], { clickCount: 3 }); await page.keyboard.type('E53935'); await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => { const g = document.getElementById('gG'); return { c: getComputedStyle(g).borderTopColor, key: g.dataset.blockOutlineColor ?? null }; }))
+    .toEqual({ c: 'rgb(229, 57, 53)', key: '#e53935' });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('K9 [32판 ◑7] 그리드 밑 글자 자식을 골라 Delete — 빈 그릇 걷힘 · 끝 줄 칸 아래 0(한 겹) · 블럭 높이 자식 넣기 전과 같음', async ({ page }) => {
+  const errs = await setup(page);
+  await page.evaluate(() => window.updateGridBlock('gG', { blockOutline: 'all', blockOutlineWidth: 3 }));
+  const h0 = await page.evaluate(() => Math.round(document.getElementById('gG').getBoundingClientRect().height));
+  await page.evaluate(() => { const t = window.addGridChild('gG', 'body').block; t.id = 'tK9'; window.deselectAll?.(); });
+  const st = () => page.evaluate(() => { const g = document.getElementById('gG'); return { box: !!g.querySelector(':scope > .grd-children'), cell: getComputedStyle(g.querySelector('.grd-cell[data-r="1"][data-c="0"]')).borderBottomWidth, h: Math.round(g.getBoundingClientRect().height) }; });
+  await expect.poll(async () => (await st()).box, '[전제] 자식 그릇').toBe(true);
+  const t = await page.evaluate(() => { const r = document.getElementById('tK9').getBoundingClientRect(); return { x: r.left + r.width * 0.2, y: r.top + r.height / 2 }; });
+  await page.mouse.click(t.x, t.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await page.evaluate(() => document.getElementById('tK9')?.classList.contains('selected')), '[전제] 자식 골라짐').toBe(true);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Delete');
+  await expect.poll(st, { message: 'Delete 직후' }).toEqual({ box: false, cell: '0px', h: h0 });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
