@@ -24,7 +24,7 @@ async function setup(page) {
 }
 async function selectGrid(page) {
   const [x, y] = await page.evaluate(() => { const r = document.getElementById('gG').getBoundingClientRect(); return [r.left + 8, r.top + 8]; });
-  const ready = () => page.evaluate(() => document.getElementById('gG').classList.contains('selected') && !!document.getElementById('grd-outline-group'));
+  const ready = () => page.evaluate(() => document.getElementById('gG').classList.contains('selected') && !!document.getElementById('grd-outline-on'));   // ★기대 바뀜(A6 · 판정서) — 패널 섬 = 늘 서는 외곽선 하위 머리(변 고르개는 켤 때만 · g3#5)
   await expect.poll(async () => { if (await ready()) return true; await page.mouse.click(x, y); return ready(); }, { message: '전제 — 그리드 골라짐 · 패널 섬', timeout: 10000 }).toBe(true);
 }
 const cs = (page) => page.evaluate(() => { const g = document.getElementById('gG'), cell = g.querySelector('.grd-cell[data-r="0"][data-c="0"]');
@@ -72,9 +72,10 @@ test('K3 [지킴] 켠 변 없음 = 굵기·색 칸 없음 · 변 켜면 나타�
   const errs = await setup(page);
   await selectGrid(page);
   expect(await page.evaluate(() => !!document.getElementById('grd-outline-stroke-width')), '변 없음 = 굵기 칸 없음').toBe(false);
-  const p = await page.evaluate(() => { const e = document.querySelector('#grd-outline-group [data-outline-side="top"]'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
-  await page.mouse.click(p[0], p[1]);
-  await expect.poll(() => page.evaluate(() => !!document.getElementById('grd-outline-stroke-width')), { message: '위 변 켜면 굵기 칸' }).toBe(true);
+  expect(await page.evaluate(() => !!document.getElementById('grd-outline-group')), '★기대 바뀜(A6 · 판정서) 꺼짐 = 변 고르개 없음').toBe(false);
+  const p = await page.evaluate(() => { const e = document.querySelector('label:has(> #grd-outline-on)'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await page.mouse.click(p[0], p[1]);   // ★기대 바뀜(A6 · 판정서) — «변 켜기» = 하위 머리 ＋(네 변) · 없음에서 변 하나 켜는 길은 없다
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('grd-outline-stroke-width')), { message: '＋(변 켬) 뒤 굵기 칸' }).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -133,6 +134,8 @@ test('K8 [32판 ✘2] 패널 외곽선 색 hex 칸에 E53935 진짜 타자 + Ent
   await page.evaluate(() => window.updateGridBlock('gG', { blockOutline: 'all', blockOutlineWidth: 3 }));
   await selectGrid(page);
   const box = await page.evaluate(() => { const e = document.getElementById('grd-outline-color-hex'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  expect(await page.evaluate(() => document.getElementById('grd-outline-on')?.checked ?? null), '[전제 · A6] 외곽선 하위 머리 켬 — 색 칸이 그 몸 안').toBe(true);
+  expect(await page.evaluate(() => !!document.getElementById('grd-outline-color-hex')?.closest('.prop-section')?.querySelector('#grd-outline-on')), '[A6] 색 칸 = 하위 머리와 같은 절').toBe(true);
   expect(box, '[전제] 외곽선 색 hex 칸').not.toBeNull();
   await page.mouse.click(box[0], box[1], { clickCount: 3 }); await page.keyboard.type('E53935'); await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => { const g = document.getElementById('gG'); return { c: getComputedStyle(g).borderTopColor, key: g.dataset.blockOutlineColor ?? null }; }))
