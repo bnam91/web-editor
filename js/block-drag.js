@@ -3374,7 +3374,7 @@ function _bindFrameFlowDrop(ss) {
       ss.insertBefore(ind, before?.parentElement === ss ? before : null);
     }
     _acceptDrop(src);
-    if (ss.dataset.freeLayout === 'true' && before?.parentElement === ss && src.parentElement === ss && before !== src) ss.insertBefore(src, before);   // 300 — 레이어 줄 사이로 왔으면 그 차례(자리 셈은 66 그대로 · 기록 «앞»)
+    if (ss.dataset.freeLayout === 'true' && before?.parentElement === ss && src.parentElement === ss && before !== src) { ss.insertBefore(src, before); window.buildLayerPanel?.(); }   // 300 — 레이어 줄 사이로 왔으면 그 차례(자리 셈은 66 그대로 · 기록 «앞» · ★미카사 35판 F4: 받기 몸이 이미 패널을 그린 «뒤»라 차례 바꾼 뒤 다시 그림)
     /* 리뷰 ❶ — 자유 프레임에서 온 absolute 가 흐름 프레임에 들면 좌표가 남아 형제 위에 겹쳤다 ⇒ 캔버스 _moveFrameIntoFlow 와 같은 넷을 걷고 다시 태어나게 한다(push-before «뒤»라 ⌘Z 는 옛 좌표로) */
     if (ss.dataset.freeLayout !== 'true' && src.parentElement === ss && src.style.position === 'absolute') {
       restoreFlowFillWidth(src);   // 101
