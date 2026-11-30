@@ -291,7 +291,7 @@
     const tr = bodyRows(block)[i], h0 = tr.getBoundingClientRect().height / scale;
     drag(e, block, {
       move: (ev, dx, dy) => { tr.style.height = Math.round(Math.max(MIN_PX, h0 + dy / scale)) + 'px'; changed = true; },
-      up: () => { if (changed) commitAfterDrag(block); },
+      up: () => { if (changed) { settleRowHeights([tr]); commitAfterDrag(block); } },
     });
   }
   function commitAfterDrag(block) {
@@ -320,8 +320,14 @@
         if (/[ns]/.test(dir)) { const d = (dir.includes('n') ? -dy : dy) / scale / rows.length; rows.forEach((tr, k) => { tr.style.height = Math.round(Math.max(MIN_PX, hs0[k] + d)) + 'px'; }); }
         changed = true;
       },
-      up: () => { if (changed) commitAfterDrag(block); },
+      up: () => { if (changed) { if (/[ns]/.test(dir)) settleRowHeights(rows); commitAfterDrag(block); } },
     });
+  }
+  /* 304 TABLE-ROW-MIN-HEIGHT-VALUE-MISMATCH-01 — 행은 글+안쪽 여백보다 작게 안 그려진다(표 칸 최소). 놓은 뒤 인라인 = 그려진 높이(모델 px)로 맞춘다
+     — 아니면 저장·Figma·다음 끌기 기준이 화면에 없는 값(예: 45 vs 55)을 든다. 끄는 동안은 그대로(손 따라감). */
+  function settleRowHeights(trs) {
+    const scale = scaleNow();
+    trs.forEach((tr) => { if (tr.isConnected && tr.style.height) tr.style.height = Math.round(tr.getBoundingClientRect().height / scale) + 'px'; });
   }
 
   /* ══ 고정층 세우기·자리 ══ */

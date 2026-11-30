@@ -2,7 +2,7 @@
 // prop-canvas.js에서 분리: 심플 카드 블록 프로퍼티 패널 (showSimpleCardProperties + _escHtml)
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck } from './_helpers.js';
-import { renderPanel, sec, expandSection } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, selectionColorsSectionHTML } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
@@ -457,12 +457,14 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <button class="prop-align-btn prop-align-btn--aux" id="cvb-text-bg-top-clear" title="해제(상속)">✕</button>
       </div>
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="card-overlay">   <!-- 표준 Fill F5-2c — 어둠 그라데이션(프리셋·강도·시작 위치) = 슬롯 -->
-      <div class="prop-row prop-row--wide">
+      <div class="prop-row">   <!-- S17-2: --wide 걷음(끝 칸까지 28 넘침) · 칩 = 공용 칩 묶음(S17 줄어듦) -->
         <span class="prop-label">그라데이션</span>
+        <div class="prop-align-group">
         <button class="prop-align-btn cvb-grad-preset" data-graddir="180" title="아래로 어두워짐" style="background:linear-gradient(180deg, transparent, rgba(0,0,0,0.85));">↓</button>
         <button class="prop-align-btn cvb-grad-preset" data-graddir="0" title="위로 어두워짐" style="background:linear-gradient(0deg, transparent, rgba(0,0,0,0.85));">↑</button>
         <button class="prop-align-btn cvb-grad-preset" data-graddir="180" data-grad-strong="1" title="아래 강조" style="background:linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.95));">⇊</button>
         <button class="prop-align-btn cvb-grad-preset" data-graddir="" title="반투명 검정(방향 없음)" style="background:rgba(0,0,0,0.5);">半</button>
+        </div>
       </div>
       <div class="prop-row" id="cvb-grad-op-row" style="display:${isGradient ? 'flex' : 'none'}">
         <span class="prop-label">어둠 강도</span>
@@ -478,20 +480,6 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       <div id="cvb-text-area-controls" style="${_taDim}">
       <span class="prop-label" title="모든 카드의 글 영역 배경">배경색 (일괄)</span>
       ${fillSectionHTML({ prefix: 'cvb-textbg-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: !isTextBgTransparent, colorHtml: `<div class="prop-color-field"><div class="prop-color-swatch" style="background:${textBg}"><input type="color" id="cvb-textbg-pick" value="${textBg}"></div><input type="text" class="prop-color-hex" id="cvb-textbg-hex" value="${_hexBox(textBg)}" maxlength="11" aria-label="Color"></div>` })}   <!-- 표준 Fill F5-2c — 글 영역 배경(일괄) = 표준 줄 · 옛 «투명» 단추 = −/＋(같은 몸 setTextBgNone · 밝은 글자 자동 어둡게 그대로) · 이름표 «(일괄)» 지킴(카드별 색과 범위 가름) -->
-      <div class="prop-color-row">
-        <span class="prop-label">제목 색</span>
-        <div class="prop-color-swatch" style="background:${titleColor}">
-          <input type="color" id="cvb-title-color-pick" value="${titleColor.startsWith('rgba') ? '#ffffff' : titleColor}">
-        </div>
-        <input type="text" class="prop-color-hex" id="cvb-title-color-hex" value="${_hexBox(titleColor)}" maxlength="7" aria-label="Color">
-      </div>
-      <div class="prop-color-row">
-        <span class="prop-label">설명 색</span>
-        <div class="prop-color-swatch" style="background:${descColor}">
-          <input type="color" id="cvb-desc-color-pick" value="${descColor}">
-        </div>
-        <input type="text" class="prop-color-hex" id="cvb-desc-color-hex" value="${_hexBox(descColor)}" maxlength="7" aria-label="Color">
-      </div>
       </div>` + (iconMode ? `
       <div class="prop-color-row">
         <span class="prop-label">아이콘 색</span>
@@ -509,6 +497,17 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <button class="prop-align-btn prop-align-btn--aux${isIconBgTransparent ? ' active' : ''}" id="cvb-iconbg-transparent-btn">투명</button>
       </div>
 ` : ''), { headTools: fillHeadToolsHTML({ prefix: 'cvb-textbg-fill', on: !isTextBgTransparent }) }),   // 표준 Fill F5-2c — 글 영역 배경 없음이면 머리 ＋
+      /* 공용 S14(RPQA-G1-BUBBLE-01) — 제목/설명 색 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸 꼴·id·배선 그대로 · 숨김 모드 흐림 = 옛 글 영역 묶음과 같은 _taDim) */
+      sec('selection', selectionColorsSectionHTML([
+        { label: '제목 색', html: `<div class="prop-color-swatch" style="background:${titleColor}">
+          <input type="color" id="cvb-title-color-pick" value="${titleColor.startsWith('rgba') ? '#ffffff' : titleColor}">
+        </div>
+        <input type="text" class="prop-color-hex" id="cvb-title-color-hex" value="${_hexBox(titleColor)}" maxlength="7" aria-label="Color">` },
+        { label: '설명 색', html: `<div class="prop-color-swatch" style="background:${descColor}">
+          <input type="color" id="cvb-desc-color-pick" value="${descColor}">
+        </div>
+        <input type="text" class="prop-color-hex" id="cvb-desc-color-hex" value="${_hexBox(descColor)}" maxlength="7" aria-label="Color">` },
+      ], { wrapStyle: _taDim })),
     ],
   });
   window.wireFloatToggle?.({ block, buttonId: 'cvb-float-toggle', rerender: () => { showSimpleCardProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL(카드 모드 canvas)

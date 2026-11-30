@@ -65,3 +65,25 @@ test('H5-3 아래 변을 아래로 40px — 본문 행 둘이 20px 씩', async (
   await expect.poll(() => h().then((x) => x.map((v, k) => Math.abs(v - h0[k] - 20) <= 2))).toEqual([true, true]);
   expect(errs).toEqual([]);
 });
+
+/* 0.9.14 304 TABLE-ROW-MIN-HEIGHT-VALUE-MISMATCH-01(대성 297③ 곁) — 행 최소 높이(글+안쪽 여백)보다 줄이면 tr 인라인은 작은 값, 화면은 최소 그대로였다(값 ≠ 화면 · 저장·Figma 가 거짓 값을 든다).
+   기대: 놓은 뒤 tr 인라인 height = 그려진 높이(±1). 위 = 아래 변 손잡이(고르게) · 아래 = 행 사이 거터(그 행 하나). */
+const rowsInlineVsDrawn = (page) => page.evaluate(() => [...document.querySelectorAll(`#${window.__id} tbody tr`)].map((t) => ({ inl: t.style.height ? parseFloat(t.style.height) : null, drawn: Math.round(t.getBoundingClientRect().height) })));
+test('H5-4 [304] 아래 변을 위로 80px(최소보다 작게) — 놓은 뒤 행 인라인 높이 = 그려진 높이', async ({ page }) => {
+  const errs = await setup(page, DATA);
+  const r0 = await dragBy(page, H('s'), 0, -80, () => rowsInlineVsDrawn(page));
+  await expect.poll(async () => (await rowsInlineVsDrawn(page)).every((x) => x.inl !== null), { message: '[전제] 손잡이가 행 높이를 썼다' }).toBe(true);
+  const r1 = await rowsInlineVsDrawn(page);
+  expect(r1.map((x) => x.drawn), '[전제] 최소에 막혀 화면은 안 줄었다(이 장면이 그 판)').toEqual(r0.map((x) => x.drawn));
+  expect(r1.map((x) => Math.abs(x.inl - x.drawn) <= 1), `값 = 화면 ${JSON.stringify(r1)}`).toEqual(r1.map(() => true));
+  expect(errs).toEqual([]);
+});
+test('H4-r [304] 행 사이 거터를 위로 80px(최소보다 작게) — 그 행 인라인 = 그려진 높이', async ({ page }) => {
+  const errs = await setup(page, DATA);
+  const G = '#ss-handles-overlay > .tbl-gutter[data-axis="row"][data-i="0"]';
+  await dragBy(page, G, 0, -80);
+  await expect.poll(async () => (await rowsInlineVsDrawn(page))[0].inl !== null, { message: '[전제] 거터가 첫 행 높이를 썼다' }).toBe(true);
+  const r = (await rowsInlineVsDrawn(page))[0];
+  expect(Math.abs(r.inl - r.drawn) <= 1, `값 = 화면 ${JSON.stringify(r)}`).toBe(true);
+  expect(errs).toEqual([]);
+});

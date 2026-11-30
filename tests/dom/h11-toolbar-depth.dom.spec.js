@@ -59,7 +59,8 @@ async function drillIn(page) {
   await expect.poll(() => page.evaluate(() => document.getElementById('FR').classList.contains('selected') && !!document.querySelector('#FR .text-block.selected')), { message: '[전제] 들어간 상태(프레임 + 자식 골라짐)' }).toBe(true);
 }
 async function toolbar(page, p) {
-  const b = await page.evaluate((t) => { const e = [...document.querySelectorAll('button[title]')].find(x => x.title.includes(t) && x.getBoundingClientRect().width > 0); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, p.title);
+  /* ★기대 바뀜(red25 ⑴ · 6542abadc 뒤 프레임 패널 표준 Template 절 머리 #ss-tpl-toggle title «컴포넌트로 저장 — 펼치기» = #panel-right 가 툴바보다 DOM 앞 → 옛 찾개 «title 에 '컴포넌트'» 가 패널 단추를 먼저 맞힘) — 찾개 = 툴바(#floating-panel) 안만 · 누르는 단추 무변 */
+  const b = await page.evaluate((t) => { const e = [...document.querySelectorAll('#floating-panel button[title]')].find(x => x.title.includes(t) && x.getBoundingClientRect().width > 0); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, p.title);
   await clickAt(page, b[0], b[1], { sel: 'button[title]' }, { label: `툴바 ${p.title}` }); await page.waitForTimeout(250);
   const it = await page.evaluate((t) => { const e = [...document.querySelectorAll('.fp-menu-item')].find(x => x.textContent.trim() === t && x.getBoundingClientRect().width > 0); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, p.item);
   await clickAt(page, it[0], it[1], { sel: '.fp-menu-item' }, { label: `항목 ${p.item}` }); await page.waitForTimeout(400);

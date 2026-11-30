@@ -1225,6 +1225,12 @@ function toggleBlockSelect(block, sec) {
   const layerItem = _getBlockLayerItem(block);
   if (block.classList.contains('selected')) {
     block.classList.remove('selected');
+    /* ★295 미카사 31판 2·3(지디 261130) — 도형을 빼면 그 래퍼(frame-block)도 푼다. 넣을 때 _restoreFreeLayoutFrameSelected 가 래퍼(data-free-layout)에 .selected 를 붙여
+       빼고 나도 래퍼가 남아 테두리·«N개 선택됨»이 그대로 · Delete 가 뺀 도형까지 지웠다(옛 ⌘ 빼기도 같음). 래퍼째 들어온 단위면 안의 도형도 같이. */
+    const _sf = block.classList.contains('shape-block') ? block.parentElement : block;   // isShapeFrame 과 같은 잣대를 셀렉터로(이 몸을 떼어 돌리는 spec 이 있어 바깥 이름을 안 늘린다)
+    if (_sf?.matches?.('.frame-block:not([data-text-frame]):not([data-group]):not([data-banner-preset])') && _sf.querySelector(':scope > .shape-block')) {
+      _sf.classList.remove('selected'); _sf.querySelector(':scope > .shape-block').classList.remove('selected');
+    }
     if (layerItem) { layerItem.classList.remove('active'); layerItem.style.background = ''; }
   } else {
     block.classList.add('selected');
@@ -1233,7 +1239,8 @@ function toggleBlockSelect(block, sec) {
   if (sec) window.syncSection?.(sec);
   _lastClickedBlock = block;
   // freeLayout 내 블록이면 부모 프레임 selected 복원 — 패널 «선택»은 _updateMultiSelPanel 한 자리에서
-  if (_isInFreeLayout(block)) _restoreFreeLayoutFrameSelected(block);
+  // ★295 31판 — 넣을 때만(뺀 뒤 부르면 방금 푼 도형 래퍼에 .selected 를 도로 붙인다 · 도형 래퍼도 data-free-layout)
+  if (block.classList.contains('selected') && _isInFreeLayout(block)) _restoreFreeLayoutFrameSelected(block);
   setTimeout(() => _updateMultiSelPanel(block), 0);
 }
 
@@ -1241,8 +1248,8 @@ function toggleBlockSelect(block, sec) {
    (옛 ⇧클릭 범위선택 rangeSelectBlocks 가 쓰던 명부 — 현빈 7042 「피그마식」으로 ⇧ = ⌘ 넣고 빼기가 되어 그 함수는 없앴다.) */
 const SIBLING_MULTI_SEL = SECTION_BLOCK_TYPE_SEL + ', .frame-block';
 
-/* 일반 클릭 시 앵커 업데이트 — ⇧ 범위선택이 없어진 뒤 앵커를 읽는 자는 없다(호출부가 많아 남겨 둠) */
-function setBlockAnchor(block) { _lastClickedBlock = block; }
+/* 일반 클릭 시 앵커 업데이트 — 읽는 자 = 레이어 ⇧ 범위(layer-panel-items.js _rowPick · window._selAnchor) */
+function setBlockAnchor(block) { _lastClickedBlock = block; window._selAnchor = block; }   // ★295 곁 8 — 캔버스·레이어 홑 고름 = 레이어 ⇧ 기준(Figma = 마지막으로 고른 것 · ⌘ 넣고 빼기는 기준 안 바꿈)
 window.toggleBlockSelect  = toggleBlockSelect;
 window.setBlockAnchor     = setBlockAnchor;
 window._restoreFreeLayoutFrameSelected = _restoreFreeLayoutFrameSelected; // QA/디버그용
@@ -1518,8 +1525,12 @@ function _isRowFullySelected(row, allTypesSel) {
    ⚠️렌더러의 navigator.clipboard 는 main.js 권한 처리기가 거절한다 — 기존 다리(electronAPI.clipboardWriteText)를 쓴다.
      쓰기에 실패하면 _internalClipboardOnOS=false 로 두고 «옛 규칙(시각 비교)»으로 떨어진다(더 나빠지지 않는다). */
 function _internalClipboardTextOf() {
-  const sel = [...document.querySelectorAll('#canvas .selected')];
-  const tops = sel.filter(el => !sel.some(o => o !== el && o.contains(el)));
+  const all = [...document.querySelectorAll('#canvas .selected')];
+  /* ★305 APP-COPY-SYSCLIP-WHOLE-SECTION-TEXT-01(미카사 30판 · 지디 261130) — 블럭을 고르면 그 섹션·부모 프레임도 .selected 가 붙는다(syncSection · restoreFrameSelectionFor)
+     ⇒ 옛 «맨 바깥»만 읽어 블럭 하나 ⌘C 에 섹션 글 전부가 OS 평문으로 갔다. 고른 것의 글만 = 블럭이 있으면 섹션은 빼고 «가장 깊은» 것들(Figma 꼴) · 섹션만 골랐으면 옛 그대로 섹션. */
+  const blocks = all.filter(el => !el.classList.contains('section-block'));
+  const sel = blocks.length ? blocks : all;
+  const tops = sel.filter(el => !sel.some(o => o !== el && el.contains(o)));
   /* ★E148(2026-10-06) — 편집 UI 글자가 OS 클립보드로 새던 것(실측 기록: 섹션이 골라진 채 ⌘C → 「✕ 드래그: 위치 · 모서리: 크기 · Esc: 완료」).
      사본에서 UI 를 걷고 읽는다 — 목록은 저장이 쓰는 그것(save-load.js NON_CONTENT_UI_SELECTOR) + 섹션 껍데기(라벨·툴바·히트존·A/B 배지).
      ★194 R1 = 195(2026-10-29 지디 18:3x) — 옛 글은 «export-css-collect.js:37 과 같은 셋»이라 적고 셋만 베꼈다. 그 판의 그 줄은 ★넷
@@ -2312,6 +2323,35 @@ document.addEventListener('cut', (e) => {   // ★157 — 메뉴 «편집›오�
   e.preventDefault();
   _appCut();
 });
+/* 141 FIGMA-CLIPBOARD-PASTE-01 ③ — Figma ⌘C(text/html 의 (figma) 덩어리)를 새 섹션으로. 클립보드 «내용»은 paste 사건에만 오므로 여기서 가른다.
+   겹침 잣대 = 스크래치 그림과 같음(clipboardPrefersInternal — OS 글이 내가 쓴 그대로면 고디터 안 복사가 이김) · (figma) 없으면 손 0.
+   가로채면 keydown 쪽 _appPaste 의 pasteClipboard 를 _scratchJustHandledPaste 로 막는다(scratch-pad 와 같은 깃발). */
+/* 141 — 사건을 잡는 건 «(figma)…(/figma) 꼴» + 고디터 안 복사가 최신 아님일 때(꼴만 동기로 본다 · indexOf).
+   해독은 Worker(시간 제한 · 141 셋째 리뷰) — 실패·시간 넘음 = «못 읽었어요» 알림만(붙여넣기 0 · 지디 «preventDefault 뒤 실패 = 토스트만» 받아들임).
+   섹션 수 상한(FRAME_MAX) 을 넘으면 앞에서부터만 넣고 알림 — 저장(triggerAutoSave)되기 «전»에 거른다. */
+let _figClip = null;
+let _figBusy = false;   // 넷째 리뷰 P2 — 붙여넣기 한 번에 Worker 하나(돌고 있으면 새 ⌘V 는 삼키고 무시 · 각 Worker 가 64MB 까지 잡을 수 있음)
+import('./io/figma-clipboard.js').then((m) => { _figClip = m; }).catch((err) => console.warn('[figma-paste] 모듈', err));
+document.addEventListener('paste', (e) => {
+  if (e.defaultPrevented || _nativeClipSkip() || !_figClip) return;
+  const html = e.clipboardData?.getData?.('text/html') || '';
+  if (!_figClip.hasFigmaBlock(html) || clipboardPrefersInternal(e)) return;
+  e.preventDefault();
+  window._scratchJustHandledPaste = true;
+  setTimeout(() => { window._scratchJustHandledPaste = false; }, 100);
+  if (_figBusy) return;
+  _figBusy = true;
+  const after = getSelectedSection();
+  Promise.all([_figClip.decodeFigmaInWorker(html), import('./io/import-figma-json.js')]).finally(() => { _figBusy = false; }).then(([out, ij]) => {
+    window.ensureHistoryCheckpoint?.('붙여넣기 전');
+    ij.importFigmaFrames(out.frames, null, { after, preserveHistory: true });
+    const notes = [];
+    if (out.framesDropped) notes.push(`프레임 ${out.frames.length + out.framesDropped}개 중 앞 ${out.frames.length}개만 넣었어요`);
+    if (out.blocksDropped) notes.push(`블럭 ${out.blocksDropped}개는 너무 많아 뺐어요`);
+    if (out.missingImages) notes.push(`그림 ${out.missingImages}개는 클립보드에 안 실렸어요 — Figma 에서 내보내 넣어 주세요`);
+    if (notes.length) window.showToast?.(notes.join(' · '));
+  }).catch((err) => { console.warn('[figma-paste]', err); window.showToast?.('Figma 데이터를 못 읽었어요'); });
+});
 document.addEventListener('paste', (e) => {
   if (Date.now() - _keyPasteAt < 500 || _nativeClipSkip()) return;
   /* 다른 처리기(벡터 SVG 글 · 스크래치 이미지 등)가 이 사건을 «먹었으면» 고디터 붙여넣기를 덧붙이지 않는다 — 한 틱 뒤에 본다(듣는 순서 무관) */
@@ -2529,7 +2569,17 @@ function pasteClipboard() {
       /* ★t13D-06 — «들어간» 프레임(_pasteTarget into)에 붙이면 = 그 프레임 안 오버레이(주인 = overlay-float.js floatHostOf) ·
          자리 = 그 프레임 기준 화면 가운데 → 프레임 상자 안(_placePastedOverlay 가 그릇 clientWidth/Height 로 죈다 · 섹션 갈래와 같은 산식) ·
          해제 자리 = 이 프레임 맨 앞. 들어간 프레임이 없으면 옛 그대로 섹션. */
-      const box = _t?.into || sec;
+      /* ★165 PASTE-WITH-CHILD-SELECTED-GOES-TO-SECTION-01(미카사 21판 · 지디 261130) — 안 들어갔어도 «고른 것의 부모 프레임» 안에 붙인다(1109t1C1 ㉠ «다음 자리 = 같은 프레임»과 같은 뜻 · Figma 꼴).
+         옛: 떠 있는 것만 들어간 프레임(_t.into)이 없으면 섹션으로 갔다 — 흐름 블럭 갈래는 이미 고른 것의 프레임을 따른다(frame-paste-target-c1).
+         부모 = 가장 깊은 고른 것에서 위로 첫 일반 프레임(글 프레임·도형 래퍼·그룹 틀은 주인 아님 · floatHostOf 와 같은 잣대) · 섹션만 골랐으면 _t.sec 라 옛 그대로 섹션. */
+      const _selHost = (!_t && (() => {
+        const sels = [...document.querySelectorAll('#canvas .selected')].filter((e) => !e.classList.contains('section-block') && !e.querySelector('.selected'));
+        const leaf = sels.pop(); if (!leaf || !sec.contains(leaf)) return null;
+        let f = leaf.parentElement?.closest('.frame-block');
+        while (f && (f.dataset.textFrame === 'true' || isShapeFrame(f) || f.dataset.group === 'true')) f = f.parentElement?.closest('.frame-block');
+        return f && sec.contains(f) ? f : null;
+      })()) || null;
+      const box = _t?.into || _selHost || sec;
       const curX = parseInt(el.style.left) || 0;
       const curY = parseInt(el.style.top) || 0;
       const vp = _viewportCenterInContainerLocal(box);
@@ -4256,6 +4306,7 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
       ssRowsToRemove.forEach(r => r.remove());
       // 일반 블록 삭제
       const rowsToRemove = new Set();
+      const _kidBoxes = new Set();   // 0.9.14 294 미카사 32판 ◑7 — 자식을 지워 비워진 그릇은 아래에서 걷는다(그리드 외곽선 바닥 두 겹 · margin 남음)
       allSelBlocks.forEach(block => {
         // mockup 블록: 연결된 숨김 섹션 복원
         if (block.classList.contains('mockup-block')) {
@@ -4290,10 +4341,12 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
             let _unit = block;
             if (!(_fb && _kidsBox.contains(_fb))) { while (_unit.parentElement && _unit.parentElement !== _kidsBox) _unit = _unit.parentElement; }
             rowsToRemove.add(_unit);   // 줄과 같은 «지울 단위» 묶음으로 — 새 삭제문을 안 늘린다(scratch-section-delete D14 래칫)
+            _kidBoxes.add(_kidsBox);
           } else if (row && !(_frameBetween && row.contains(_frameBetween))) rowsToRemove.add(row); else block.remove();
         }
       });
       rowsToRemove.forEach(r => r.remove());
+      _kidBoxes.forEach(b => window.pruneGridKidsBox?.(b));   // 비었을 때만 걷음(grid-children.js · 그리드 외곽선 키가 있으면 다시 그림) · pushHistory «앞»
       /* 비워진 그릇 걷기 — 위에서 잡아 둔 후보 중 «이제 알맹이가 하나도 없는» 것만.
          ★중첩도 한 번에 닫힌다: 바깥 자유배치 프레임도 후보에 있고, 그 안에 남은 것이
            빈 텍스트래퍼뿐이면 SECTION_BLOCK_TYPE_SEL 이 아무것도 못 찾아 줄째 사라진다.

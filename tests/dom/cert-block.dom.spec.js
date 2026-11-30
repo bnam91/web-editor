@@ -451,7 +451,7 @@ test('G5 그리드 피커 3×3 — 9장', async ({ page }) => {
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('U1 패널 — 안내문·위 제목 없음 · 지시선 글 = 패널 맨 아래(⑰ⓓ · 켜면 바로 아래 Callouts 줄)', async ({ page }) => {
+test('U1 패널 — 안내문·위 제목 없음 · 지시선 글 = [Special] 절 끝 · 뒤엔 Templates·Export 만(⑰ⓓ · 켜면 바로 아래 Callouts 줄)', async ({ page }) => {
   const errs = await boot(page);
   const id = await addViaMenu(page);
   const where = () => page.evaluate(() => {

@@ -1181,7 +1181,9 @@ async function _exportSlideGif() {
     const repeatRaw = document.getElementById('anim-repeat')?.value;
     const repeat = (repeatRaw != null && repeatRaw !== '') ? parseInt(repeatRaw) : 1;
     const bW = Math.max(tb.offsetWidth, 1), bH = Math.max(tb.offsetHeight, 1);
-    const W = Math.max(320, Math.round(bW * 2)), H = Math.max(40, Math.round(bH * (W / bW)));
+    /* GIF-COLOR-REVEAL-SIZE-01(현빈 B 261125) — 컬러 리빌만 ×1: 사진 통째 프레임이라 ×2 = 56MB · 슬라이드·단계는 ×2 그대로 */
+    const k = mk === _MK.reveal ? 1 : 2;
+    const W = Math.max(320, Math.round(bW * k)), H = Math.max(40, Math.round(bH * (W / bW)));
     /* SLIDE-CELL-SHADOW-GIF-01 — 판을 위아래로 칸 그림자만큼 키움(캔버스 clip-path 134 와 같은 셈 · 그림자 0 = 옛 크기 그대로) · 키운 자리도 바탕색 */
     const pad = Math.round((window.slideShadowPad?.(tb) || 0) * (W / bW)), GH = H + 2 * pad;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = GH;

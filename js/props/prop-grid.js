@@ -30,7 +30,7 @@ import { wireFontPicker } from './_font-picker.js';
 import { fontChain } from './prop-text-utils.js';
 import { wireColorVarChips, parseColorVarName } from './color-var-chips.js';
 import { parseAlphaFromColor, swatchHex, wireHexText, parseHex6, formatHex6 } from './color-picker.js';
-import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokePopover, STROKE_STYLES_CSS, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';   // 표준 Stroke 부품(color-picker 무 import — 이 파일 규율 지킴)
+import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokePopover, wireStrokeSection, STROKE_STYLES_CSS, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';   // 표준 Stroke 부품(color-picker 무 import — 이 파일 규율 지킴)
 import { appearanceSectionHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
@@ -2902,20 +2902,45 @@ function _grdOutlineSectionHtml(block) {
   const o = gridBlockOutline(block), anyOn = GRID_OUTLINE_SIDES.some((sd) => o.on[sd]);
   return `
     <div class="prop-section" data-scope="block">
-      ${_grdSubHeadHtml('grd-outline-on', '블럭 외곽선', anyOn, `블럭 «바깥» 네 변 — 칸 테두리·칸 사이 줄과 따로 켭니다 · 굵기·색·꼴은 「모든 칸 테두리」 값을 따릅니다(지금 ${o.width}px ${o.style})`)}
+      ${_grdSubHeadHtml('grd-outline-on', '블럭 외곽선', anyOn, `블럭 «바깥» 네 변 — 칸 테두리·칸 사이 줄과 따로 켭니다 · ${o.own ? `굵기·색 = 아래 칸(지금 ${o.width}px) · 바깥 선이 그 변의 칸 가장자리를 대신합니다(스프레드시트 바깥 테두리 · 굵기를 비우면 「모든 칸 테두리」를 따름)` : `굵기·색·꼴은 「모든 칸 테두리」 값을 따릅니다(지금 ${o.width}px ${o.style})`}`)}
       ${!anyOn ? '' : /* ★A6 — 꺼지면 몸 없음 */ /* 단계 4(표준 Stroke · 시안 strokestd2 9) — 옛 단추 여섯 = edge-select 슬롯(바깥 넷 · 모두/없음) · 옛 id grd-outline-group · 옛 속성 data-outline-side/-all 지킴(시험·외부가 찾는다) */
       edgeSelectHTML({ prefix: 'grd-outline', edges: GRID_OUTLINE_SIDES, on: GRID_OUTLINE_SIDES.filter(sd => o.on[sd]), groupId: 'grd-outline-group', label: '', labels: { ..._GRD_OUTLINE_LABEL, all: '사방', none: '없음' },
-        btnAttrs: (k) => (GRID_OUTLINE_SIDES.includes(k) ? `data-outline-side="${k}"` : k === 'all' ? `data-outline-all="1"` : k === 'none' ? `data-outline-all="0"` : '') })}
+        btnAttrs: (k) => (GRID_OUTLINE_SIDES.includes(k) ? `data-outline-side="${k}"` : k === 'all' ? `data-outline-all="1"` : k === 'none' ? `data-outline-all="0"` : '') })}${/* 294 GRID-OUTLINE-WIDTH-KEY-01 · 같은 줄에 잇는다(꺼진 판 패널 HTML 바이트 무변 · bt2-safety T6) — 켠 변이 있을 때만 굵기·색(표준 Stroke 부품 · 새 CSS 0 · 위치 = 안쪽 고정: 블럭 border + border-box) */
+      GRID_OUTLINE_SIDES.some(sd => o.on[sd]) ? '\n      ' + strokeSectionHTML({ prefix: 'grd-outline-stroke', width: o.width, maxWidth: GRID_BORDER_W_MAX, align: 'inside', canAlign: false,
+        alignWhy: '위치 — 외곽선은 블럭 안쪽에 긋습니다', colorHtml: window.colorFieldHTML({ idPrefix: 'grd-outline-color', ids: { color: 'grd-outline-color' }, hex: swatchHex(o.color, '#d0d0d0'), alpha: false, gradientCss: o.color, label: '외곽선 색' }) }) : ''}
     </div>`;
 }
 
 /** 배선 — 목록을 만들어 updateGridBlock «한 문»으로 보낸다(⌘Z: 그 문이 앞 표본, 끝 표본 래퍼가 뒤 표본을 찍는다). */
-function _grdWireOutlineSection(block) {
+function _grdWireOutlineSection(block, addr) {
   /* ★A6 하위 머리 ＋/− — ＋ = 네 변 · − = 끔(updateGridBlock 한 문) */
   document.getElementById('grd-outline-on')?.addEventListener('change', (e) => _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutline: e.target.checked ? 'all' : '' })));
   /* 단계 4 — edge-select 배선(부품) · 쓰기 = 옛 그대로 updateGridBlock «한 문»(⌘Z 앞 표본 · 끝 표본 래퍼) → commit 따로 없음 */
   wireEdgeSelect({ groupId: 'grd-outline-group', edges: GRID_OUTLINE_SIDES, read: () => new Set(GRID_OUTLINE_SIDES.filter(k => gridBlockOutline(block).on[k])),
-    write: (set) => _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutline: GRID_OUTLINE_SIDES.filter(k => set.has(k)).join(',') })) });
+    write: (set) => { const was = GRID_OUTLINE_SIDES.some(k => gridBlockOutline(block).on[k]); _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutline: GRID_OUTLINE_SIDES.filter(k => set.has(k)).join(',') }));
+      if (GRID_OUTLINE_SIDES.some(k => gridBlockOutline(block).on[k]) !== was) showGridProperties(block, addr); } });   // 294 — 굵기·색 줄이 나고 들어간다
+  /* 294 — 굵기·색: 칸 테두리 줄과 같은 결(입력 중 = 키 쓰고 다시 그림 · change = push-after 한 칸 · 자동저장) · 키 = blockOutlineWidth/Color(grid-block.js 잣대) */
+  const live = (k, v) => { _grdToastCellFail(window.updateGridBlockRaw?.(block.id, { [k]: v }, { noHistory: true, keepPanel: true })); window._grdSyncLineMark?.(block, grdGetActiveLine(block)); };   // 리뷰 L2·L3 — 같은 잣대(0 = 키 지움 · 색 검사)로 · 기록은 commit 한 칸 · 칸 테두리 길처럼 줄 표식 맞춤 · 리뷰 2회차 H1 — keepPanel(입력 중 패널을 갈아 끼우면 초점·다음 글자를 잃는다)
+  if (!document.getElementById('grd-outline-stroke-width')) return;
+  /* 굵기 = 표준 부품 배선(noColor — 색은 아래 손 배선) · 미카사 32판 곁: 0(= 키 지움) 뒤 칸에 «0» 이 남아 실제 1px 와 달랐다 → commit 때 지금 그려지는 굵기로 */
+  wireStrokeSection({ prefix: 'grd-outline-stroke', maxWidth: GRID_BORDER_W_MAX, headToggle: false, noColor: true,
+    adapter: { width: (v) => live('blockOutlineWidth', v), commit: () => {
+      const w = document.getElementById('grd-outline-stroke-width'); if (w && !block.dataset.blockOutlineWidth) w.value = String(gridBlockOutline(block).width);
+      window.pushHistory?.(); window.scheduleAutoSave?.(); } } });
+  /* 미카사 32판 ✘2 — 색 칸: wireColorField 는 «-color·-hex·-alpha» 셋이 다 있어야 묶는다(alpha:false 면 null = 배선 0).
+     ⇒ 바로 위 「모든 칸 테두리」 색과 같은 손 배선(견본 = 그 안 input[type=color] · hex = wireHexText) · 쓰기 = updateGridBlock 한 문(⌘Z 한 칸) */
+  const oPick = document.getElementById('grd-outline-color');
+  const oHex  = document.getElementById('grd-outline-color-hex');
+  const oSw   = oPick?.closest('.prop-color-swatch');
+  const oPaint = (hex) => { if (oSw) { oSw.classList.toggle('swatch-none', !hex); oSw.style.background = hex || ''; } };
+  oPick?.addEventListener('input', () => oPaint(oPick.value));
+  oPick?.addEventListener('change', () => { if (oHex) oHex.value = oPick.value.replace('#', '').toUpperCase(); _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutlineColor: oPick.value })); });
+  wireHexText(oHex, {
+    parse: (raw) => parseHex6(raw), format: (v) => formatHex6(v),
+    getCurrent: () => swatchHex(gridBlockOutline(block).color, '#d0d0d0'),
+    onApply: (v) => { oPaint(v || ''); if (v && oPick) oPick.value = v; },
+    onCommit: (v) => { if (v) _grdToastCellFail(window.updateGridBlock?.(block.id, { blockOutlineColor: v })); },
+  });
 }
 
 /* ══ 블럭 배경 (G12 · 2026-10-04) — 토글 + 켜면 «동적으로 생기는» 줄들 ══════════════════════════════
@@ -2981,7 +3006,7 @@ function _grdBlockBgSectionHtml(block) {
       ${/* ★GRID-BG-RADIUS-SHADOW-01 — 「코너」 = 프레임 Style 절과 같은 말·같은 범위(prop-frame.js ss-radius 0~80) · 같은 그리개 sliderRowHTML */
         /* ★qa1642 ㉓㉔(현빈 261126) — 투명도·모서리 = 표준 Appearance 한 줄(Opacity | Corner radius · FigCraft Appearance) · 옛 투명도 슬라이더 걷음 · 그 줄 = 펼친 prop-cell-card(텍스트 Effects 카드 꼴 · 머리 누름 접기) · 저장 키 blockBgOpacity·blockBgRadius 무변 */
         `<div class="prop-cell-card${_grdBbgCardOpen ? ' expanded' : ''}" id="grd-bbg-card"><div class="prop-cell-card-header" id="grd-bbg-card-head"><span class="prop-cell-card-title" style="flex:1;" title="배경 상자 전체(색·이미지) — Opacity 는 위 Fill 색의 알파와 따로 곱해진다(dataset.blockBgOpacity · 층 opacity)">Background</span></div><div class="prop-cell-card-body" id="grd-bbg-card-body"${_grdBbgCardOpen ? '' : ' hidden'}>${
-        appearanceSectionHTML({ prefix: 'grd-bbg', op: { value: bg.opacity }, radius: { numberId: 'grd-bbg-radius-num', value: bg.radius, max: GRID_BLOCK_BG_RADIUS_MAX, corners: bg.corners } })}</div></div>`}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 · 자리 = 블럭 배경 슬롯 안 그대로 -->
+        appearanceSectionHTML({ prefix: 'grd-bbg', op: { value: bg.opacity }, radius: { numberId: 'grd-bbg-radius-num', value: bg.radius, max: GRID_BLOCK_BG_RADIUS_MAX, corners: bg.corners ?? null /* 모델 «끔 = undefined»(c21ec4145 B10 계약) ↔ 부품 «undefined = 모서리 없는 자리(단추 보류)» → 패널에서만 null(끔·살아 있음) */ } })}</div></div>`}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 · 자리 = 블럭 배경 슬롯 안 그대로 -->
     </div>`;   /* ★U1 — 그림자(fxSectionHtml 'grdbb')는 Effects 절로 옮겼다(showGridProperties · _grdBlockBgFxHtml) */
 }
 
@@ -4501,7 +4526,7 @@ ${_flattenRowHtml(rows, cols)}
   _grdWireLineBar(block, _curAddr);
   _grdWireAllCellsSection(block, _anyHit);   // ★⑦ 일괄 — 블럭만 고른 상태에서만 배선된다
   _grdWireRuleSection(block);
-  _grdWireOutlineSection(block);
+  _grdWireOutlineSection(block, _curAddr);
   _grdWireBlockBgSection(block);             // ★G12 — 블럭만 고른 상태에서만 절이 그려진다(없으면 아무것도 안 한다)
   _grdWirePadExclude(block);                 // ★⑥ 좌우 패딩 제외(전폭) — 섹션 직속일 때만 절이 그려진다
   _grdWireCellSection(block, _curAddr);

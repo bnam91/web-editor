@@ -248,16 +248,13 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
   item.setAttribute('aria-label', `${displayName} 레이어`);
   item.addEventListener('keydown', e => _rowKey(e, item, block));
   item._dragTarget = dragTarget;
+  item._selUnit = block;
   addLayerRename(item.querySelector('.layer-item-name'), block, labels[type] || type);
 
   item.addEventListener('click', e => {
     e.stopPropagation();
     if (e.target.classList.contains('editing')) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey) {
-      // Cmd/Shift+클릭: 개별 토글(피그마식 — 현빈 7042, Shift 범위 선택 없앰)
-      window.toggleBlockSelect?.(block, sec);
-      return;
-    }
+    if (_rowPick(e, block, sec)) return;   // ⌘ = 넣고 빼기 · ⇧ = 범위(레이어 = Figma 레이어 꼴 · 현빈 11505)
     window.deselectAll();
     // fix(frame-p0#5): 캔버스 클릭 경로(block-drag.js)는 프레임 안 블록 선택 시
     // 부모 free-layout 프레임 selected/`_activeFrame`을 복원하는데, 레이어패널 클릭은
@@ -821,53 +818,62 @@ function makeLayerGridItem(block, dragTarget, sec, depth = 1, appendRowFn) {
 /* 레이어 Frame 아이템 생성 */
 /* 66행 LAYER-PANEL-DROP-INTO-FRAME-01 — 레이어 줄을 프레임 줄에 놓아 «안으로 넣기». 받기 몸 = 캔버스와 같은 ssEl._acceptIntoFrame(block-drag.js).
    거절(손 0): 다중 · 섹션 줄 · 떠 있는 것(스티커·그라데이션·dataset x/y 정본·오버레이) · 자기/조상 · 이미 그 자유 프레임 자식 · 블럭/프레임/row 아닌 것 */
-function _layerIntoSrc(ssEl) {
+function _layerIntoSrc(ssEl, kidsBox = false) {
   if (window.layerMultiDragTargets?.length > 1 || !ssEl._acceptIntoFrame) return null;
   const src = window.layerDragSrc?._dragTarget;
   if (!src?.isConnected || src === ssEl || src.contains(ssEl)) return null;
   if (src.matches('.section-block, .sticker-block, .gradient-block, .overlay-tb') || src.closest('.asset-overlay')) return null;
   if ((src.dataset.x != null && src.dataset.y != null) || src.dataset.overlayBlock === 'true') return null;
   if (!src.matches(`.frame-block, .row, ${window.SECTION_BLOCK_TYPE_SEL}`)) return null;
-  if (ssEl.dataset.freeLayout === 'true' && src.parentElement === ssEl) return null;
+  if (ssEl.dataset.freeLayout === 'true' && src.parentElement === ssEl && !kidsBox) return null;   // 300 — 자식 칸(줄 사이)이면 «차례 바꾸기»로 받는다 · 머리 가운데는 옛 그대로 거절
   /* 섹션 끝 여백(섹션 층 마지막 gap) — 섹션의 «끝» 자리라 프레임에 들면 섹션 놓기 기준이 사라진다 · 프레임 안 gap 은 넣을 수 있다 */
   if (src.classList.contains('gap-block') && src.parentElement?.matches('.section-inner, .section-merged-part')
       && [...src.parentElement.children].filter(c => c.classList.contains('gap-block')).pop() === src) return null;
   return src;
 }
 /* zone = 놓는 자리 · box = 자식 칸(있으면 그 안 선 자리 앞에 넣음 · 없으면 끝).
-   ★문턱 하나(머리 줄 높이 기준): 위 1/4 · 가운데 1/2 · 아래 1/4 — 가운데(25%<y<75%)만 «안으로» · 위·아래 1/4 는 손 안 대고 바깥 칸(옛 순서 바꾸기 선)으로 버블 */
+   ★문턱 하나(머리 줄 높이 기준): 위 1/4 · 가운데 1/2 · 아래 1/4 — 가운데(25%<y<75%)만 «안으로» · 위·아래 1/4 는 손 안 대고 바깥 칸(옛 순서 바꾸기 선)으로 버블
+   ★300 LAYER-FREE-FRAME-ORDERED-DROP-01(현빈 11505 Figma 레이어 꼴 · 지디 (가) 261130) — 자유 프레임 «자식 칸»(줄 사이)도 흐름처럼 사이 표시선 · 놓으면 그 줄 자리대로 DOM 차례(= 그리는 차례 · 목록 = DOM 차례 그대로)
+     이미 그 프레임 자식이면 차례만 바꿈(좌표 무변 · 같은 부모라 left/top 그대로) · 밖에서 오면 옛 받기 몸(66 자리 셈) + 그 차례. 머리 가운데 = 옛 그대로 «안으로»(끝). */
 function _bindLayerInto(zone, ssEl, box, mark = zone) {
   const free = () => ssEl.dataset.freeLayout === 'true';
   const inMid = (e) => { const r = zone.getBoundingClientRect(); return e.clientY > r.top + r.height / 4 && e.clientY < r.bottom - r.height / 4; };
   const inZone = (e) => window.layerDragSrc && (box || inMid(e));
-  /* 흐름 자식 칸 = 그 자리 선 · 머리 가운데 또는 자유 프레임(자리 = 바닥+16 · 순서 무시) = 머리 줄 «안으로» 테두리 */
+  /* 자식 칸 = 그 자리 선(흐름·자유 둘 다) · 머리 가운데 = 머리 줄 «안으로» 테두리 */
   const place = (e) => {
     window.clearLayerIndicators();
-    if (!box || free()) { mark.classList.add('layer-drop-into'); return; }
+    if (!box) { mark.classList.add('layer-drop-into'); return; }
     const ind = document.createElement('div');
     ind.className = 'layer-drop-indicator';
     box.insertBefore(ind, window.getLayerDragAfterItem(box, e.clientY) || null);
   };
   zone.addEventListener('dragover', e => {
-    if (!inZone(e) || !_layerIntoSrc(ssEl)) { mark.classList.remove('layer-drop-into'); return; }   // 리뷰 ❷ 거절·띠 밖 = 막지 않고 바깥(옛 섹션 순서 바꾸기)으로
+    if (!inZone(e) || !_layerIntoSrc(ssEl, !!box)) { mark.classList.remove('layer-drop-into'); return; }   // 리뷰 ❷ 거절·띠 밖 = 막지 않고 바깥(옛 섹션 순서 바꾸기)으로
     e.preventDefault(); e.stopPropagation();
     place(e);
   });
   zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) mark.classList.remove('layer-drop-into'); });
   zone.addEventListener('drop', e => {
     if (!inZone(e)) return;
-    const src = _layerIntoSrc(ssEl);
+    const src = _layerIntoSrc(ssEl, !!box);
     if (!src) { mark.classList.remove('layer-drop-into'); return; }   // 리뷰 ❷ 바깥 처리기가 받는다
     e.preventDefault(); e.stopPropagation();
     let before = null;
-    if (box && !free()) {
+    if (box) {
       if (!box.querySelector(':scope > .layer-drop-indicator')) place(e);
       before = box.querySelector(':scope > .layer-drop-indicator')?.nextElementSibling?._dragTarget || null;
       while (before && before.parentElement !== ssEl) before = before.parentElement;   // 줄은 row 안 블럭일 수 있다 → ssEl 직계까지 올림
     }
     window.clearLayerIndicators();
-    ssEl._acceptIntoFrame(src, before);   // 기록(넣기 전·뒤)은 받기 쪽이 한다(리뷰 ❸ · 두 길 같게)
     window.layerDragSrc = null;
+    if (free() && src.parentElement === ssEl) {   // 300 — 차례만(좌표 무변)
+      if (before === src || src.nextElementSibling === before) return;   // 제자리
+      ssEl.insertBefore(src, before);
+      window.buildLayerPanel?.();
+      window.pushHistory?.('레이어 차례 바꾸기');   // 레이어 놓기 갈래들과 같은 꼴(바꾼 «뒤» 한 번 = ⌘Z 한 칸)
+      return;
+    }
+    ssEl._acceptIntoFrame(src, before);   // 기록(넣기 전·뒤)은 받기 쪽이 한다(리뷰 ❸ · 두 길 같게) · 자유면 받기 몸이 before 차례로(300)
   });
 }
 
@@ -875,6 +881,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   const wrapper = document.createElement('div');
   wrapper.className = 'layer-item';
   wrapper._dragTarget = ssEl;
+  wrapper._selUnit = (_isShapeFrameEl(ssEl) && ssEl.querySelector(':scope > .shape-block')) || ssEl;
 
   // 직접 자식에 shape-block이 있으면 Shape 타입으로 표시 (하위 트리 전체 탐색 금지)
   const innerShapeBlock = ssEl.querySelector(':scope > .shape-block');
@@ -924,7 +931,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
        ⇒ 판정은 캔버스와 같은 toggleBlockSelect 가 한다(⇧ = ⌘ = 넣고 빼기 · 현빈 7042 피그마식). */
     /* ★175행 LAYER-MULTISELECT-COUNT-WRONG-01 — 도형 줄의 보조키는 «도형»을 넣고 뺀다(맨클릭 selectShapeBlock · 캔버스 ⇧/⌘ bindBlock 과 같은 단위 = shape-block).
        옛: 래퍼(frame-block)만 켜져 도형 다중 패널이 그 도형을 안 셌다(셋 골라도 맨클릭한 하나만 · 탐침 88fabf442) */
-    if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.((_isShapeFrameEl(ssEl) && ssEl.querySelector(':scope > .shape-block')) || ssEl, sec); return; }
+    if (_rowPick(e, (_isShapeFrameEl(ssEl) && ssEl.querySelector(':scope > .shape-block')) || ssEl, sec)) return;
     // ★0919 QA(A안): 도형 줄 = 도형 선택 → 도형 속성. 래퍼 프레임 속성(Border·Layout…)을 열면
     //   Border 슬라이더가 도형 선과 별개로 래퍼에 테두리를 만들었다(«프레임처럼» 편집되는 마지막 경로).
     if (_isShapeFrameEl(ssEl) && typeof window.selectShapeBlock === 'function') {
@@ -997,12 +1004,13 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
     header.tabIndex = 0;   // a11y(N8) — 자식 있는 프레임·그룹 줄도 다른 줄처럼 초점·Enter(리뷰2 ①)
     header.setAttribute('role', 'button');
     header.addEventListener('keydown', e => _rowKey(e, header, ssEl));
+    header._selUnit = ssEl;
     header.addEventListener('click', e => {
       if (e.target.closest('.layer-chevron')) return;
       if (e.target.classList.contains('editing')) return;
       /* ★보조키 = 다중선택 (2026-09-21 T-091) — 위 wrapper 갈래와 같은 이유·같은 자리.
          자식이 있는 프레임은 이 header 가 그 프레임의 줄이다(ssEl._layerItem = header). */
-      if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(ssEl, sec); return; }
+      if (_rowPick(e, ssEl, sec)) return;
       window.deselectAll?.();
       const parentSec = ssEl.closest('.section-block');
       if (parentSec) { parentSec.classList.add('selected'); window.syncLayerActive?.(parentSec); }
@@ -1043,6 +1051,33 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
 
 /* ★리뷰2 261126(지디 76) ① — 레이어 줄 Enter: 그 줄 블럭이 이미 골라졌거나 ⇧Enter 면 줄이 손 안 대고 캔버스 Enter 길(editor.js — 자식/부모 고르기 · 글자 편집)로 넘긴다.
    안 그러면 줄이 preventDefault + 다시 고르기를 해서 Enter 한 겹 내려가기·⇧Enter 부모가 레이어 초점에선 아예 안 됐다. Space·안 골라진 줄 Enter = 옛 그대로(그 줄 고르기). */
+/* ★295 LAYER-SHIFT-RANGE(현빈 11505 «Figma·스프레드시트 기준» · 지디 261130) — 레이어 = Figma 레이어 꼴:
+   ⌘/Ctrl = 하나씩 넣고 빼기 · ⇧ = 기준(마지막 홑클릭 줄)부터 그 줄까지 «보이는» 줄 전부(접힌 줄 속은 안 보이니 안 든다 · 섹션 넘어도 화면 차례대로).
+   새 ⇧ 는 앞 ⇧ 범위를 걷고 다시 잡는다(줄이기) · ⌘ 로 넣은 것은 둔다(스프레드시트 꼴). 범위 안 부모와 그 자식이 같이 보이면 부모만.
+   캔버스 ⇧ 는 무변(toggleBlockSelect = 넣고 빼기). 줄은 다시 그려지니 기준은 줄이 아니라 단위(블럭)로 쥔다. */
+let _rowRange = [], _rowRangeOf = null;
+function _rowPick(e, unit, sec) {
+  const tog = (u) => window.toggleBlockSelect?.(u, u.closest('.section-block') || sec);
+  if (!(e.metaKey || e.ctrlKey || e.shiftKey)) { window.setBlockAnchor?.(unit); _rowRange = []; return false; }
+  if (e.metaKey || e.ctrlKey) { tog(unit); return true; }
+  /* ★295 곁 8(미카사 31판 · 지디 261130) — 기준 = 마지막 홑 고름(캔버스든 레이어든 · setBlockAnchor → window._selAnchor). 캔버스 고름은 줄 단위와 다를 수 있다
+     (글 ↔ 글 프레임 · 도형 ↔ 래퍼) ⇒ 같은 단위 줄 → 그걸 품은 가장 깊은 줄 → 그 안의 첫 줄 차례로 찾는다. 기준이 바뀌면 앞 ⇧ 범위는 잊는다. */
+  const anchor = window._selAnchor?.isConnected ? window._selAnchor : null;
+  if (anchor !== _rowRangeOf) { _rowRange = []; _rowRangeOf = anchor; }
+  const rows = [...document.querySelectorAll('#layer-panel-body *')].filter((r) => r._selUnit?.isConnected && r.getClientRects().length);
+  let ia = anchor ? rows.findIndex((r) => r._selUnit === anchor) : -1;
+  if (ia < 0 && anchor) ia = rows.map((r) => r._selUnit.contains(anchor)).lastIndexOf(true);
+  if (ia < 0 && anchor) ia = rows.findIndex((r) => anchor.contains(r._selUnit));
+  const ib = rows.findIndex((r) => r._selUnit === unit);
+  if (ia < 0 || ib < 0) { tog(unit); window.setBlockAnchor?.(unit); _rowRange = []; _rowRangeOf = unit; return true; }   // 기준 없음 = 그 줄 하나(Figma)
+  const span = [...new Set(rows.slice(Math.min(ia, ib), Math.max(ia, ib) + 1).map((r) => r._selUnit))];
+  const keep = span.filter((u) => !span.some((o) => o !== u && o.contains(u)));
+  keep.forEach((u) => { if (!u.classList.contains('selected')) tog(u); });   // 넣기 먼저 — 빼기 먼저면 선택 0 을 지나 패널이 닫힌다
+  _rowRange.forEach((u) => { if (!keep.includes(u) && u.isConnected && u.classList.contains('selected')) tog(u); });
+  _rowRange = keep;
+  return true;
+}
+
 function _rowKey(e, row, el) {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   if (e.isComposing) return;

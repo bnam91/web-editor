@@ -1024,7 +1024,10 @@ function bindBlock(block) {
                          elCY < -mY || elCY > fh + mY) && _cursorOut();
         /* ★176(미카사 · 지디 261129) — 부모 «안» 형제 프레임 위도 «그 프레임으로 놓기»다(FREE-FRAME-SIBLING-DROP-A-01 · 프레임 자식 끌기 _bindAbsCellDrag 와 같은 판정 _frameOutsideParentAt).
            옛: 이 일반 블록 길은 부모 밖일 때만 다른 프레임을 봐서 R 안 형제 B 위에 놓아도 R 그대로 · 들어감 표시 0. 그룹 안·여럿 끌기는 종전 그대로. */
-        const _sib = !outside && !_inGroup && !multiPeers.length && _frameOutsideParentAt(ev, dragEl, _dragOutParentFrame);
+        /* ★열차 예비 판 전수 ⑸⑹(대성 bisect · 지디 261130) — 296 이 연 «부모 밖 = 조상도 받는 자리»가 이 «문턱 안»(!outside) 갈래까지 들어와,
+           끌어내기 문턱(DRAGOUT_MARGIN) 안 끌기를 조상(할아버지)이 받아 갔다(group-box-grow BN · nested-text-drag 중첩 에셋 음성) ⇒ 여기선 조상 뺌(296 전 그대로) ·
+           문턱을 넘은 끌기(outside → _trackOutFrame)와 프레임 자식 끌기의 놓기(_bindAbsCellDrag)는 296 그대로 조상도 받는다. */
+        const _sib = !outside && !_inGroup && !multiPeers.length && _frameOutsideParentAt(ev, dragEl, _dragOutParentFrame, false);
         if (outside || _sib) {
           draggedOutside = true;
           hideGuides();
@@ -3371,6 +3374,7 @@ function _bindFrameFlowDrop(ss) {
       ss.insertBefore(ind, before?.parentElement === ss ? before : null);
     }
     _acceptDrop(src);
+    if (ss.dataset.freeLayout === 'true' && before?.parentElement === ss && src.parentElement === ss && before !== src) { ss.insertBefore(src, before); window.buildLayerPanel?.(); }   // 300 — 레이어 줄 사이로 왔으면 그 차례(자리 셈은 66 그대로 · 기록 «앞» · ★미카사 35판 F4: 받기 몸이 이미 패널을 그린 «뒤»라 차례 바꾼 뒤 다시 그림)
     /* 리뷰 ❶ — 자유 프레임에서 온 absolute 가 흐름 프레임에 들면 좌표가 남아 형제 위에 겹쳤다 ⇒ 캔버스 _moveFrameIntoFlow 와 같은 넷을 걷고 다시 태어나게 한다(push-before «뒤»라 ⌘Z 는 옛 좌표로) */
     if (ss.dataset.freeLayout !== 'true' && src.parentElement === ss && src.style.position === 'absolute') {
       restoreFlowFillWidth(src);   // 101
@@ -3396,7 +3400,9 @@ function _bindFrameFlowDrop(ss) {
     if (window.gridChildDrop?.(e, inner, dragState.dragSrc)) { dragState.dragSrc = null; return; }
     /* G9 — 글자 블럭을 «그리드 칸» 위에 놓았으면 칸의 한 줄로 받는다(prop-grid.js grdDropTextBlockOnCell — 거짓이면 종전 그대로). */
     if (window.grdDropTextBlockOnCell?.(e, dragState.dragSrc) || window.grdDropAssetOnCell?.(e, dragState.dragSrc)) { clearDropIndicators(); dragState.dragSrc = null; return; }   // 203 — 에셋도 칸의 그림 줄로
-    _acceptDrop(dragState.dragSrc);
+    const _dropped = dragState.dragSrc;   // _acceptDrop 이 dragState.dragSrc 를 비운다
+    _acceptDrop(_dropped);
+    window.__gdTextTone?.syncFrameTextTone?.(_dropped?.isConnected ? _dropped : document.getElementById(_dropped?.id));   // 0.9.14 303 곁 — 자동색을 기록 «앞»에(옛: dragend 훅이 기록 뒤에 붙여 ⌘Z 두 칸) · 278 레이어 길과 같은 자리
     window.pushHistory?.('프레임에 넣기');   // 리뷰 ❸ — 받기 몸은 push-before 라 «넣은 뒤»가 없어 다음 push-after 동작과 ⌘Z 한 번에 둘이 되돌려졌다(L3c)
   });
 }
@@ -3416,7 +3422,7 @@ function _frameUnderPointer(x, y, dragEl, section, keepAncestors = false) {
 /* 커서 아래 «놓을» 다른 프레임 — 부모 밖이면 어느 프레임이든, 부모 «안»이면 그 부모 안의 프레임(형제·형제의 자손)만. 없으면 null = 제자리.
    ★FREE-FRAME-SIBLING-DROP-A-01(현빈 ⓐ 피그마식) — 옛: 부모 안이면 늘 null 이라 같은 부모의 형제 프레임 위에 놓아도 겹쳐 놓일 뿐 안 들어갔다.
    자기 자신·자기 자손·조상은 _frameUnderPointer 가 이미 뺀다(순환 없음). */
-function _frameOutsideParentAt(ev, el, parent) {
+function _frameOutsideParentAt(ev, el, parent, ancestorsOk = true) {
   const section = el.closest('.section-block');
   if (!parent || !section || el.dataset.overlayBlock === 'true') return null;
   if (parent.closest('[data-group="true"]')) return null;   // t13B-03 — 그룹 안 자식 프레임은 끌어서 그룹을 안 떠난다(_frameUnderPointer 가 그룹 안 프레임을 빼니 표적은 늘 그룹 밖이다)
@@ -3425,7 +3431,7 @@ function _frameOutsideParentAt(ev, el, parent) {
     const f = _frameUnderPointer(ev.clientX, ev.clientY, el, section);
     return f && parent.contains(f) && parent.dataset.group !== 'true' ? f : null;   // 묶음(⌘G) 안 끌기는 종전 그대로
   }
-  return _frameUnderPointer(ev.clientX, ev.clientY, el, section, true);   // 부모 밖 = 조상(할아버지)도 받는 자리(296)
+  return _frameUnderPointer(ev.clientX, ev.clientY, el, section, ancestorsOk);   // 부모 밖 = 조상(할아버지)도 받는 자리(296) · ancestorsOk=false = 296 전 그대로(조상 뺌)
 }
 
 /* 좌표로 끌던 자식 프레임을 스택에 넣는다 — 처리기는 묶을 때의 position 으로 갈리니 흐름 단위로 다시 태어나게 한다(section-drag.js rebirthFlowUnit). */

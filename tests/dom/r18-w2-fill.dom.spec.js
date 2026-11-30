@@ -30,9 +30,9 @@ const fillUi = (page, colorId, prefix, parts) => page.evaluate(([colorId, prefix
   };
 }, [colorId, prefix, parts]);
 
-test('F1 채팅 Fill — 좌측 배경 = 표준 칠 줄 · 눈 막힘 · − 막힘+까닭 · 나머지 셋 그대로 Fill 안', async ({ page }) => {
+test('F1 채팅 Fill — 좌측 배경 = 표준 칠 줄 · 눈 막힘 · − 막힘+까닭 · 우측 배경 그대로 Fill 안', async ({ page }) => {
   const errs = await boot(page, 'addChatBlock', 'chat-block');
-  expect(await fillUi(page, 'chb-bg-left', 'chb-fill', ['chb-bg-right', 'chb-color-left', 'chb-color-right']))
+  expect(await fillUi(page, 'chb-bg-left', 'chb-fill', ['chb-bg-right']))   // ★기대 바뀜(S14 RPQA-G1-BUBBLE-01 · 탑 판정 — 좌측/우측 글자 = Fill 밖 Selection Colors 절 · rpqa-shared2-s14 가 잼)
     .toEqual({ std: 1, inLayer: true, eye: 'true', rm: null, rmWhy: true, parts: true });   // ★기대 바뀜(미카사 19판 C 220 · − = 칠 지우기 산다 · 탑 워커 261127)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
