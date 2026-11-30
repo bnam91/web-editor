@@ -89,3 +89,16 @@ test('C6 [음성] 노드·선택 0 → frames 0', () => {
   assert.deepEqual(M.figmaClipToFrames({ nodeChanges: [] }).frames, []);
   assert.deepEqual(M.figmaClipToFrames({}).frames, []);
 });
+
+/* C7 141 ◑(지디 261130) — 사각형(칠 SOLID)은 칠 색·모서리를 싣는다(가져오기가 고디터 사각형으로 짓게) · 기대 = clip 의 그 노드 fillPaints·cornerRadius(손 hex 아님) */
+test('C7 사각형 자식 = fill(fillPaints SOLID 의 #rrggbb) · radius(cornerRadius · 없으면 0)', () => {
+  for (const c of ['clip-2-rect', 'clip-4-frame']) {
+    const m = M.decodeFigmaClipboard(fs.readFileSync(path.join(FX, c + '.html'), 'utf8')).message;
+    const n = m.nodeChanges.find((x) => /RECTANGLE$/.test(x.type));
+    const p = n.fillPaints.find((f) => f.type === 'SOLID' && f.visible !== false);
+    const hx = (v) => Math.round(v * 255).toString(16).padStart(2, '0');
+    const kid = M.figmaClipToFrames(m).frames[0].children[0];
+    assert.deepEqual({ type: kid.type, fill: kid.fill, radius: kid.radius },
+      { type: 'RECTANGLE', fill: '#' + hx(p.color.r) + hx(p.color.g) + hx(p.color.b), radius: n.cornerRadius || 0 }, c);
+  }
+});
