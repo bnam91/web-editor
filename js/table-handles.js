@@ -129,8 +129,8 @@
     return a ? a.getBoundingClientRect() : { top: 0, bottom: innerHeight, left: 0, right: innerWidth };
   }
 
-  /* ══ 병합 걸침 — «무손실 우선»(prop-table.js 행/열 삭제 거절과 같은 결) ═══════════════════════
-     열 범위 [lo,hi] 에 colspan>1 칸이 걸치면 거절 · 행 범위 [lo,hi] 에 본문 rowspan>1 칸이 걸치면 거절. 반환 = 'header' | 'body' | null. */
+  /* ══ 병합 걸침 — «무손실 우선» ═══════════════════════
+     열 범위 [lo,hi] 에 colspan>1 칸이 걸치면 거절(옮기기만 — 열 지우기는 193 회송으로 시트 꼴 deleteCols) · 행 범위 [lo,hi] 에 본문 rowspan>1 칸이 걸치면 거절. 반환 = 'header' | 'body' | null. */
   function colBlocked(block, lo, hi) {
     const grid = window.cellSpanGrid.build([...table(block).rows]);
     for (const row of grid) for (let c = lo; c <= hi; c++) { const e = row && row[c]; if (e && e.cs > 1) return e.cell.tagName === 'TH' ? 'header' : 'body'; }
@@ -141,9 +141,10 @@
     for (let r = lo; r <= hi; r++) for (const e of grid[r] || []) if (e && e.rs > 1) return 'body';
     return null;
   }
+  const _EO = { 지우: '지워', 옮기: '옮겨' };   // 맞춤법(옛 «지우어 주세요»)
   const refuse = (kind, axis, verb) => toast(kind === 'header'
-    ? `헤더 합친 칸에 걸친 열은 ${verb}지 못해요 — 헤더 병합을 풀고 ${verb}어 주세요`
-    : `병합이 걸친 ${axis === 'row' ? '행' : '열'}은 ${verb}지 못해요 — 병합을 풀고 ${verb}어 주세요`);
+    ? `헤더 합친 칸에 걸친 열은 ${verb}지 못해요 — 헤더 병합을 풀고 ${_EO[verb] || verb + '어'} 주세요`
+    : `병합이 걸친 ${axis === 'row' ? '행' : '열'}은 ${verb}지 못해요 — 병합을 풀고 ${_EO[verb] || verb + '어'} 주세요`);
 
   /* ══ 열 순서 바꾸기 한 벌(H2 지우기 · H3 옮기기) — order = 새 차례의 «옛 논리 열 번호» 목록(빠진 번호 = 지움) ══
      모든 tr 의 앵커 칸을 새 차례로 다시 꽂는다 + 열 번호로 읽는 저장 키를 같은 차례로:
@@ -160,6 +161,14 @@
       order.forEach((c) => { const cell = byC.get(c); if (cell) { tr.appendChild(cell); keep.add(cell); } });
       byC.forEach((cell) => { if (!keep.has(cell)) cell.remove(); });
     });
+    permuteKeys(block, order, n);
+    const ds = block.dataset;
+    if (ds.mergedHeaderCols && ds.mergedHeaderCols !== '[]') {
+      try { ds.mergedHeaderCols = JSON.stringify(JSON.parse(ds.mergedHeaderCols).map(([s, k]) => [order.indexOf(s), k]).filter(([s]) => s >= 0)); } catch (_) { /* 옛 꼴이 틀리면 손 0 */ }
+    }
+  }
+  /* 열 번호로 읽는 저장 키(colWidths · colBgs/colFgs · highlightCol)를 새 차례로 — permuteCols·deleteCols 한 벌 */
+  function permuteKeys(block, order, n) {
     const ds = block.dataset;
     const re = (arr) => order.map((c) => arr[c]);
     if (ds.colWidths) {
@@ -170,9 +179,6 @@
     if (ds.style === 'colored' && (ds.colBgs || ds.colFgs)) {
       window.__applyTableColColors?.(block, re((ds.colBgs || '').split(',')), re((ds.colFgs || '').split(',')));
     }
-    if (ds.mergedHeaderCols && ds.mergedHeaderCols !== '[]') {
-      try { ds.mergedHeaderCols = JSON.stringify(JSON.parse(ds.mergedHeaderCols).map(([s, k]) => [order.indexOf(s), k]).filter(([s]) => s >= 0)); } catch (_) { /* 옛 꼴이 틀리면 손 0 */ }
-    }
     if (ds.highlightCol !== undefined) {
       const k = order.indexOf(parseInt(ds.highlightCol, 10));
       if (k >= 0) ds.highlightCol = String(k); else delete ds.highlightCol;
@@ -180,13 +186,35 @@
     }
   }
 
-  /* ══ H2 지우기 ══ */
-  function deleteAxis(block, axis, i) {
+  /* ══ 열 지우기 = 시트 꼴(193 회송 · 미카사 36판 B ✘5 · 현빈 10980 B · 대성) — 옛 «무손실 우선» 거절을 걷었다(열 지우기는 원래 그 열 칸 글을 지우는 동작 · 되돌림 = ⌘Z).
+     합친 칸(헤더 th · 본문 td colspan)은 걸친 열만큼 줄고 글·꾸밈 남음(앵커 열을 지워도 — 다음 열이 새 첫 열) · 한 칸 남으면 풀림 · 다 덮이면 같이 사라짐.
+     셈 = block-factory _shiftMergeSpan 한 벌(피커 깎기 prop-table _tblResizeTo 와 같은 셈) · 헤더 키 = 그려진 합친 th 에서(피커와 같게) · 알림 낱말도 피커와 같다. */
+  function deleteCols(block, lo, d) {
+    const t = table(block);
+    const grid = window.cellSpanGrid.build([...t.rows]);
+    const n = window.cellSpanGrid.colCount(grid);
+    const htr = t.tHead && t.tHead.rows[0];
+    const hm0 = [];
+    if (htr) { let c = 0; for (const th of htr.children) { const k = parseInt(th.getAttribute('colspan') || '1', 10) || 1; if (k > 1) hm0.push([c, k]); c += k; } }
+    const seen = new Set();
+    for (const row of grid) for (const g of row || []) {
+      if (!g || seen.has(g.cell)) continue; seen.add(g.cell);
+      const [, k] = window.__shiftMergeSpan(g.ac, g.cs, lo, -d);
+      if (k <= 0) g.cell.remove();
+      else if (k !== g.cs) { if (k > 1) g.cell.setAttribute('colspan', String(k)); else g.cell.removeAttribute('colspan'); }
+    }
+    permuteKeys(block, [...Array(n).keys()].filter((c) => c < lo || c >= lo + d), n);
+    const hm1 = window.__shiftMergedHeaderCols(hm0, lo, -d);
+    if (hm1.length) block.dataset.mergedHeaderCols = JSON.stringify(hm1); else delete block.dataset.mergedHeaderCols;
+    if (JSON.stringify(hm0) !== JSON.stringify(hm1)) toast(hm1.length ? '헤더 병합을 열 수에 맞춰 줄였어요 · ⌘Z 로 되돌릴 수 있어요' : '지운 열에 걸친 헤더 병합이 사라졌어요 · ⌘Z 로 되돌릴 수 있어요');
+  }
+
+  /* ══ H2 지우기 — 열은 [i, j] 범위(기본 한 열 · 띠 여러 개 고르는 입구는 아직 없다) ══ */
+  function deleteAxis(block, axis, i, j = i) {
     if (axis === 'col') {
-      const n = colCount(block);
-      if (n <= 1) { toast('마지막 열은 지우지 않아요'); return false; }
-      const k = colBlocked(block, i, i); if (k) { refuse(k, 'col', '지우'); return false; }
-      return commit(block, () => permuteCols(block, [...Array(n).keys()].filter((c) => c !== i)));
+      const n = colCount(block), lo = Math.min(i, j), d = Math.abs(j - i) + 1;
+      if (n - d < 1) { toast('마지막 열은 지우지 않아요'); return false; }
+      return commit(block, () => deleteCols(block, lo, d));
     }
     const rows = bodyRows(block);
     if (rows.length <= 1) { toast('마지막 행은 지우지 않아요'); return false; }
