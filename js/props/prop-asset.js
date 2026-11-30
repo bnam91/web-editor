@@ -112,13 +112,14 @@ export function showAssetProperties(ab) {
      선례: prop-icon-circle.js 의 Color/배경 절도 hasImage 삼항 밖에 있다. */
   const bgSection = `
       <!-- ★207행 BLOCK-CONVERT ⓐ(지디 Q1 = 가) — 칠 종류: 이미지(지금 = 에셋) · 단색 = 사각형으로 바꿈(그림은 사각형 이미지 칠로 · 확인창 없이 · ⌘Z 한 칸) -->
+      ${fillOn || hasImage ? `<!-- A7(지디 261129 · g1#25) — 칠 있을 때만(«칠 없음»과 같이 서지 않게 · 화면만) · 그림이 있으면 그림이 곧 칠(이미지 → 단색 바꿈 207 길 유지) -->
       <div class="prop-row"${hasImage && currentFit === 'cover' ? ' title="꽉 채우기에서는 배경이 이미지 뒤에 가려집니다 — 원본 비율에서 보입니다."' : ''}><!-- 옛 prop-hint → title(B9 · std128-w7) -->
         <span class="prop-label">칠 종류</span>
         <select class="prop-select" id="asset-fill-kind" aria-label="칠 종류">
           <option value="image" selected>이미지</option>
           <option value="solid">단색 — 사각형으로</option>
         </select>
-      </div>
+      </div>` : ''}
       ${fillSectionHTML({ prefix: 'asset-fill', hiddenWhy: '', hidden: fillHiddenOf(ab), on: fillOn, kind: fillKindOfCss(assetBgGrad), colorHtml: colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad ? '#a0a0a0' : currentBgColor, alpha: currentBgAlpha, gradientCss: assetBgGrad }) })}
       <!-- 1120b A6(현빈 261120) — 「초기화」(#asset-bg-clear) 단추 걷음 -->
       ${hasImage ? '' : `<!-- ★t4-15 체커 톤(현빈 ④) — 꼴·어휘는 섹션 라디오 그대로(새 클래스 0).
