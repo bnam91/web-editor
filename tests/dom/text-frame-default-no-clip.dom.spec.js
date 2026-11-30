@@ -6,7 +6,9 @@
  * N3 [양성] HTML 내보내기 — 받는 화면 글 프레임 computed overflow visible
  * N4 [지킴] Figma JSON — 글 프레임은 프레임 노드로 안 나가고 글 노드만(자를 상자 0 · ★옛 판도 같음 — 실측: TF 노드 없음)
  * N5 [음성] 「내용 자르기」 켬 = 화면 clip · HTML clip
- * N6 [음성] 둥근 모서리(data-radius 12) = 화면 자름(radius 규칙) · N7 끔(clipContent='false') = visible */
+ * N6 [음성] 둥근 모서리(data-radius 12) = 화면 자름(radius 규칙) · N7 끔(clipContent='false') = visible
+ * 지디 리뷰4(f1bddeaa6): N8 [양성 ❶] 내부 외곽선 × 효과 다섯(점·광·부드러운 그림자·기울임·자유변형 모서리) = visible · 술어 false(옛: 내부 외곽선 규칙 (0,4,0) 이 효과 (0,3,0) 을 이겨 잘림)
+ * N9 [지킴] 내부 외곽선만 = 자름 · 술어 true */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const LONG = '고디터 꿀팁 — 프레임 폭을 줄여도 글이 잘리면 안 된다';
@@ -117,5 +119,37 @@ test('N6 [음성] 둥근 모서리 글 프레임 = 자름(radius 규칙) · N7 �
   expect(await ov(page), '★둥근 = 자름').not.toBe('visible');
   await page.evaluate(() => { const tf = document.getElementById('TF'); delete tf.dataset.radius; tf.style.borderRadius = ''; tf.dataset.clipContent = 'false'; });
   expect(await ov(page), '★끔 = 안 자름').toBe('visible');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+const FX = { dot: 1, glow: 1, soft: 1, oblique: 1, corners: 1 };
+test('N8 [양성 ❶] 내부 외곽선 × 효과 다섯 = 안 자름(computed visible) · 술어 false', async ({ page }) => {
+  const errs = await scene(page);
+  const got = {};
+  for (const k of Object.keys(FX)) {
+    got[k] = await page.evaluate((k) => {
+      const tf = document.getElementById('TF'), tb = document.getElementById('T'), ce = tb.querySelector('[class^="tb-"]');
+      const keep = [tb.getAttribute('data-fx-soft'), tb.getAttribute('data-fx-oblique'), tb.getAttribute('data-tf-corners')];
+      ce.dataset.strokeOn = 'true'; ce.dataset.strokeAlign = 'inside';
+      const FXs = {
+        dot: () => { const sp = document.createElement('span'); sp.className = 'tb-dot'; sp.id = 'FXS'; sp.textContent = '점'; ce.appendChild(sp); },
+        glow: () => { const sp = document.createElement('span'); sp.className = 'tb-glow'; sp.id = 'FXS'; sp.textContent = '광'; ce.appendChild(sp); },
+        soft: () => { tb.dataset.fxSoft = 'on'; }, oblique: () => { tb.dataset.fxOblique = 'on'; }, corners: () => { tb.dataset.tfCorners = '1'; },
+      };
+      FXs[k]();
+      const r = [getComputedStyle(tf).overflow, window.clipsContent?.(tf) ?? null];
+      document.getElementById('FXS')?.remove(); delete tb.dataset.fxSoft; delete tb.dataset.fxOblique; delete tb.dataset.tfCorners;
+      return r;
+    }, k);
+  }
+  console.log('[N8]', JSON.stringify(got));
+  for (const k of Object.keys(FX)) expect(got[k], `★내부 외곽선 + ${k} = 보임 · 술어 false`).toEqual(['visible', false]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('N9 [지킴] 내부 외곽선만 = 자름 · 술어 true', async ({ page }) => {
+  const errs = await scene(page);
+  const r = await page.evaluate(() => { const tf = document.getElementById('TF'), ce = tf.querySelector('[class^="tb-"]'); ce.dataset.strokeOn = 'true'; ce.dataset.strokeAlign = 'inside'; return [getComputedStyle(tf).overflow, window.clipsContent?.(tf) ?? null]; });
+  expect(r, '★내부 외곽선만 = 자름').toEqual(['clip', true]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

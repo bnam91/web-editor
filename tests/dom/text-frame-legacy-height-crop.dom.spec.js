@@ -13,6 +13,7 @@
  * 지디 리뷰2(08f45eec9): H18 [양성 ❶] 열기(글꼴 대기) → 안 오른 편집 → 다른 페이지 → 돌아옴(대기) → 준비 = ⌘Z 한 번에 그 편집이 지워짐(바닥에 안 접힘)
  * H19 [양성 ❷] 글꼴 대기 중 입력(이력 안 오름) → 준비 = ⌘Z 로 그 입력이 지워짐 · H20 [음성 ④] 효과(광)로 CSS visible 인 글 프레임 = 열어도 손 0
  * 지디 리뷰3(88e9e1012): (H21 뺌 — 실측: 툴바 넣기는 «도형 추가» 칸을 만들어 접힘 꼴이 아님 · ❶ 접힘 꼴은 H18·H22 가 문다) · H22 [양성 ❶] 누른 채 준비 → 놓은 손짓의 click 편집 = ⌘Z 로 지워짐(재시도가 안 접음)
+ * 지디 리뷰4(f1bddeaa6): H26 [지킴 ❷ · 정리] 옛 data-height 글 프레임 ⌘Z 뒤 올림 그대로(★실측: 옛 판도 화면은 안 굳음 — 열 때 rebindAll 이 data-height 를 인라인으로 박고 올림이 그 값을 min-height 로 옮겨 ⌘Z 때 «옛 바닥»(minHeight == data-height) 갈래가 건너뜀 · 이 칸은 data-height 걷힘만 빨강) · H27 [양성 ❸] 열 때 숨은(display:none) 글 프레임 = 보이게 되면 올림
  * H23 [양성 ❸] 내용 있는 페이지 지우기 → 다음 장(잘린 옛 프레임) 펴짐 · 편집 ⌘Z 뒤에도 펴짐 · H24 [양성 ❷] 비동기 펴기 바로 뒤 편집 = 미저장으로 남음(버려지지 않음) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled, ORIGIN } = require('./_root-harness.js');
@@ -429,5 +430,30 @@ test('H25 [지킴] 비동기 펴기만으론 미저장 0', async ({ page }) => {
   await page.waitForFunction(() => !window.hasUnsavedChanges(), null, { timeout: 10000 });
   await page.evaluate(() => window.__relFonts()); await settle(page, 400);
   expect(await page.evaluate(() => [document.getElementById('TF').style.height, window.hasUnsavedChanges()]), '★펴짐 · 미저장 0').toEqual(['', false]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H26 [지킴 ❷ · 정리] 옛 data-height(120 · 인라인 104) 글 프레임 열기 → 편집 ⌘Z 뒤에도 올림 그대로 · data-height 걷힘', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  await page.evaluate(() => { document.getElementById('TF').dataset.height = '120'; });   // 인라인(104)과 다른 옛 data-height — 같으면 rebindAll 의 «옛 바닥»(minHeight == data-height) 갈래가 우연히 건너뛴다
+  await reopen(page);
+  const d = await dims(page);
+  expect(d.fH >= d.textH, `[전제] 열면 올림 ${JSON.stringify(d)}`).toBe(true);
+  await page.evaluate(() => { document.getElementById('sA').dataset.probe = '6'; window.pushHistory('probe'); window.undo(); });
+  const d2 = await dims(page);
+  const dh = await page.evaluate(() => document.getElementById('TF').dataset.height ?? null);
+  expect([d2.fH >= d2.textH, d2.styleH, dh], `★⌘Z(rebindAll) 뒤에도 올림 · 인라인 height 0 · data-height 0 ${JSON.stringify(d2)}`).toEqual([true, '', null]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('H27 [양성 ❸] 열 때 숨은(display:none) 글 프레임 = 보이게 되면 올림', async ({ page }) => {
+  const errs = await scene(page, { open: false });
+  await page.evaluate(() => { const tf = document.getElementById('TF'); const w = document.createElement('div'); w.id = 'HIDW'; w.style.display = 'none'; tf.parentElement.insertBefore(w, tf); w.appendChild(tf); });
+  await reopen(page);
+  expect(await page.evaluate(() => [document.getElementById('TF')?.parentElement?.id, document.getElementById('TF')?.style.height]), '[전제] 숨은 채 열림 · 못 잼(그대로)').toEqual(['HIDW', '104px']);
+  await page.evaluate(() => { document.getElementById('HIDW').style.display = ''; });
+  await page.waitForFunction(() => !document.getElementById('TF').style.height, null, { timeout: 3000 }).catch(() => {});
+  const d = await dims(page);
+  expect(d.fH >= d.textH, `★보이게 되면 올림 ${JSON.stringify(d)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
