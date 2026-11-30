@@ -1518,8 +1518,12 @@ function _isRowFullySelected(row, allTypesSel) {
    ⚠️렌더러의 navigator.clipboard 는 main.js 권한 처리기가 거절한다 — 기존 다리(electronAPI.clipboardWriteText)를 쓴다.
      쓰기에 실패하면 _internalClipboardOnOS=false 로 두고 «옛 규칙(시각 비교)»으로 떨어진다(더 나빠지지 않는다). */
 function _internalClipboardTextOf() {
-  const sel = [...document.querySelectorAll('#canvas .selected')];
-  const tops = sel.filter(el => !sel.some(o => o !== el && o.contains(el)));
+  const all = [...document.querySelectorAll('#canvas .selected')];
+  /* ★305 APP-COPY-SYSCLIP-WHOLE-SECTION-TEXT-01(미카사 30판 · 지디 261130) — 블럭을 고르면 그 섹션·부모 프레임도 .selected 가 붙는다(syncSection · restoreFrameSelectionFor)
+     ⇒ 옛 «맨 바깥»만 읽어 블럭 하나 ⌘C 에 섹션 글 전부가 OS 평문으로 갔다. 고른 것의 글만 = 블럭이 있으면 섹션은 빼고 «가장 깊은» 것들(Figma 꼴) · 섹션만 골랐으면 옛 그대로 섹션. */
+  const blocks = all.filter(el => !el.classList.contains('section-block'));
+  const sel = blocks.length ? blocks : all;
+  const tops = sel.filter(el => !sel.some(o => o !== el && el.contains(o)));
   /* ★E148(2026-10-06) — 편집 UI 글자가 OS 클립보드로 새던 것(실측 기록: 섹션이 골라진 채 ⌘C → 「✕ 드래그: 위치 · 모서리: 크기 · Esc: 완료」).
      사본에서 UI 를 걷고 읽는다 — 목록은 저장이 쓰는 그것(save-load.js NON_CONTENT_UI_SELECTOR) + 섹션 껍데기(라벨·툴바·히트존·A/B 배지).
      ★194 R1 = 195(2026-10-29 지디 18:3x) — 옛 글은 «export-css-collect.js:37 과 같은 셋»이라 적고 셋만 베꼈다. 그 판의 그 줄은 ★넷
