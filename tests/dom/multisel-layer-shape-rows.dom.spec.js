@@ -44,8 +44,9 @@ for (const mod of ['Meta', 'Shift']) {
     await expect.poll(async () => (await state(page)).head, '★패널 = 셋을 센다').toBe('3개 선택됨');
     expect((await state(page)).shapes, '★도형 셋 다 골라짐').toEqual(['rA', 'rB', 'rC']);
     await page.locator('#layer-panel-body [data-lt="wrB"]').click({ modifiers: [mod], position: { x: 30, y: 6 } }); await raf(page);
-    await expect.poll(async () => (await state(page)).head, '★다시 누르면 빠짐').toBe('2개 선택됨');
-    expect((await state(page)).shapes).toEqual(['rA', 'rC']);
+    await expect.poll(async () => (await state(page)).head, '★다시 누르면 빠짐(⌘) · 기준 A 부터 줄이기(⇧)').toBe('2개 선택됨');
+    // ★기대 바뀜(295 · 현빈 11505 레이어 = Figma 레이어 꼴): 레이어 ⇧ = 기준(맨클릭 A)부터 범위 → 다시 ⇧B = A~B 로 줄임 · ⌘ 는 옛 그대로 넣고 빼기
+    expect((await state(page)).shapes).toEqual(mod === 'Meta' ? ['rA', 'rC'] : ['rA', 'rB']);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
