@@ -3,7 +3,7 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-pic
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { alignBtn, blockHeaderHTML, checkHTML, overlayToggleBtnHTML } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
-import { renderPanel, sec, expandSection } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, selectionColorsSectionHTML } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸 둘(제목·설명)
 
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
@@ -167,18 +167,13 @@ export function showStepProperties(block, activeIdxArg) {
         <span class="prop-label">배지 배경</span>
         ${colorFieldHTML({ idPrefix: 'stb-num-bg', hex: numBg, alpha: parseAlphaFromColor(numBg) })}
       </div>
-      <div class="prop-row">
-        <span class="prop-label">배지 글자</span>
-        ${colorFieldHTML({ idPrefix: 'stb-num-color', hex: numColor, alpha: parseAlphaFromColor(numColor) })}
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">제목 색</span>
-        ${colorFieldHTML({ idPrefix: 'stb-title-color', hex: titleColor, alpha: parseAlphaFromColor(titleColor) })}
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">설명 색</span>
-        ${colorFieldHTML({ idPrefix: 'stb-desc-color', hex: descColor, alpha: parseAlphaFromColor(descColor) })}
-      </div>`, { headTools: stepStyle === 'card' ? fillHeadToolsHTML({ prefix: 'stb-fill', on: stepCardBg !== 'transparent' }) : '' }),   // 표준 Fill F5-1 — 카드 배경 = 표준 줄(카드 꼴일 때만 · 없음 = 'transparent') · 배지·제목·설명 = 부위 색 줄 그대로
+      `, { headTools: stepStyle === 'card' ? fillHeadToolsHTML({ prefix: 'stb-fill', on: stepCardBg !== 'transparent' }) : '' }),   // 표준 Fill F5-1 — 카드 배경 = 표준 줄(카드 꼴일 때만 · 없음 = 'transparent') · 배지 배경 = 부위 색 줄 그대로
+      /* 309(지디 판정 · S14 규칙) — 글 부위 색 여럿(배지 글자·제목·설명) = Fill 밖 Selection Colors · 칸·id·배선 그대로 */
+      sec('selection', selectionColorsSectionHTML([
+        { label: '배지 글자', html: colorFieldHTML({ idPrefix: 'stb-num-color', hex: numColor, alpha: parseAlphaFromColor(numColor) }) },
+        { label: '제목 색', html: colorFieldHTML({ idPrefix: 'stb-title-color', hex: titleColor, alpha: parseAlphaFromColor(titleColor) }) },
+        { label: '설명 색', html: colorFieldHTML({ idPrefix: 'stb-desc-color', hex: descColor, alpha: parseAlphaFromColor(descColor) }) },
+      ])),
       sec('special', `
       <div class="prop-row" title="시작: 이 step-block의 첫 번호 (다른 step-block과 01/02/03 순차 표시) · 형식: 배지 표기 방식">
         <span class="prop-label" style="width:auto;flex:0 0 auto">시작</span>

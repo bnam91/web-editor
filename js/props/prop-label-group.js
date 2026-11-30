@@ -1,7 +1,7 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, escHtml, alignBtn } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, selectionColorsSectionHTML } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML, fillKindOfCss, setFillKindName } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 고른 태그 배경 = 겹 줄 · 태그 글자 = 부위 줄 그대로
@@ -119,12 +119,11 @@ function showLabelGroupProperties(block, selectedItem) {
       ${appearanceSectionHTML({ prefix: 'lg-item', radius: { numberId: 'lg-item-radius-number', value: itemRadius, max: 50, corners: readCorners(selectedItem.dataset, 'radius', selectedItem.dataset.radius) } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
       ${_shapeNames.length ? `<div class="prop-row"><span class="prop-label">모양 변수</span><select class="prop-select" id="lg-shape-link"><option value="">연결 안 함</option>${_shapeOpts('')}</select></div>` : ''}`), { headTools: appearanceHeadToolsHTML({ prefix: selectedItem ? 'lg-item' : 'lg' }) }),   // 표준 128 — 머리 = 늘(블럭 Opacity 는 안 골라도 있다)
       sec('fill', (!selectedItem || boundName) ? '' : `
-      ${fillSectionHTML({ prefix: 'lg-item-fill', kind: fillKindOfCss(itemBgGrad), removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-item-bg', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha, gradientCss: itemBgGrad }),
-        slotsBelow: `
-      <div class="prop-color-row">
-        <span class="prop-label">태그 글자</span>
-        ${colorFieldHTML({ idPrefix: 'lg-item-color', hex: itemColor, alpha: itemColorAlpha })}
-      </div>` })}`),   // 표준 128 — 태그 글자 = 부품 slotsBelow
+      ${fillSectionHTML({ prefix: 'lg-item-fill', kind: fillKindOfCss(itemBgGrad), removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-item-bg', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha, gradientCss: itemBgGrad }) })}`),
+      /* 309 LABELGROUP-TAG-TEXT-COLOR-IN-FILL-01 — 태그 글자 = Fill 밖 Selection Colors(S14 공용 부품 · 칸·id·배선 그대로) */
+      sec('selection', (!selectedItem || boundName) ? '' : selectionColorsSectionHTML([
+        { label: '태그 글자', html: colorFieldHTML({ idPrefix: 'lg-item-color', hex: itemColor, alpha: itemColorAlpha }) },
+      ])),
     ],
   });
 

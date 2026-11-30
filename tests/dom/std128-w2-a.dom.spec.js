@@ -86,9 +86,9 @@ test('L2 label-group Layout — 정렬 = alignBtn(aria-label) 셋 · 누름 → 
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('L3 label-group Fill — 태그 글자 = 부품 안(slotsBelow)', async ({ page }) => {
+test('L3 label-group — 태그 글자 = Selection Colors 절(Fill 밖)', async ({ page }) => {   // ★기대 바뀜(309 LABELGROUP-TAG-TEXT-COLOR-IN-FILL-01 · 지디 판정 · S14 규칙 — 옛 «Fill 부품 slotsBelow 안» → Selection Colors 절)
   const errs = await tags(page, true);
-  const inPart = await page.evaluate((P) => !!document.querySelector(`${P} .prop-section[data-sec="fill"] .ui-fill[data-part="fill"] #lg-item-color-hex`), P);
+  const inPart = await page.evaluate((P) => !!document.querySelector(`${P} .prop-section[data-sec="selection"] [data-own="selection"] #lg-item-color-hex`) && !document.querySelector(`${P} .prop-section[data-sec="fill"] #lg-item-color-hex`), P);
   expect(inPart).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
