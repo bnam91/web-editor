@@ -105,6 +105,9 @@ export const OWNERSHIP_EXEMPT = Object.freeze({
 /** 꼴로는 못 가르는 id 줄기 → { 줄기: [절 key, 까닭] }. id 가 「줄기」 이거나 「줄기-」로 시작하면 이 절. ⛔드물게 — 규칙이 먼저다. */
 export const OWNERSHIP_ID_STEM = Object.freeze({
   'tbl-size': ['typography', '표 글자 크기(prop-table applySize → table.style.fontSize) — 접두 바로 뒤 size 라 «블록 크기»와 꼴이 같다'],
+  'ifc-accent': ['selection', '인포카드 부위 색(A11 지디 261129 — Fill 은 카드 배경 bg · 색 칸이라 꼴로는 fill 로 읽힌다)'],
+  'ifc-text': ['selection', '인포카드 부위 색(A11 — 위와 같음)'],
+  'ifc-sub': ['selection', '인포카드 부위 색(A11 — 위와 같음)'],
   'sec-txt': ['selection', '섹션 «Selection Colors» 글자 색(sec-txt-<타입>) — 색 칸이라 꼴로는 fill 로 읽힌다(섹션 보강 · 현빈 261123)'],
   'cmp-tfont-size': ['typography', '비교표 제목 글자 크기(std128 W5 dd689d78f · 공용 Typography 빌더 · 키 titleFont) — 부위 단어 tfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
   'cmp-rfont-size': ['typography', '비교표 행 글자 크기(std128 W5 dd689d78f · 공용 Typography 빌더 · 키 rowFont) — 부위 단어 rfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
