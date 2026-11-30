@@ -4,7 +4,7 @@
  * ⛔page.waitForTimeout 0곳.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 const ROWS = [{ type: 'drop', x: 4, y: 4, blur: 6, spread: 2, color: '#000000', op: 40 }, { type: 'inner', x: 0, y: 3, blur: 4, spread: 1, color: '#000000', op: 30 }];
 async function scene(page, kind) {
@@ -27,7 +27,7 @@ async function scene(page, kind) {
     window.setFxShadows(t, ROWS, { history: false });
   }, [kind, ROWS]);
   await waitZoomSettled(page, 100);
-  const p = await page.evaluate(() => { const e = document.getElementById('sT'); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + 10, q.top + 10]; });
+  const p = await settledRect(page, '#sT').then((q) => [q.left + 10, q.top + 10]);
   await page.mouse.click(p[0], p[1]);
   return errs;
 }

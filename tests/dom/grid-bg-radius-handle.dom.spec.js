@@ -6,7 +6,7 @@
  *   H5 모양 = .asset-radius-handle 과 같다(크기·색·테두리·모양·z·커서)
  * ★양성대조: 만드는 루프를 빼면 H1 빨강 · onMove 의 applyGridBlockBg 를 빼면 H2 계산 반경 빨강. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
 async function setup(page, { zoom = 100, lines = 4 } = {}) {
@@ -136,7 +136,7 @@ test('H4 40% · 여백 0 → ＋ 와 겹친 점만 숨김 · 칸 더블클릭 �
   await expect.poll(async () => (await dots(page)).map(d => d.dir)).toEqual(['ne', 'nw', 'sw']);
   await page.evaluate(() => clearInterval(window.__pinPlus));
   /* 칸 글자 더블클릭 = 편집(점이 가로채지 않는다) */
-  const ln = await page.evaluate(() => { const r = document.querySelector('#rG .grd-line').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });   // 글자 가운데 — 여백 0 이면 nw 점(7px)이 줄 첫머리를 덮는다(에셋 점과 같은 성질)
+  const ln = await waitStableRect(page, '#rG .grd-line').then((r) => [r.left + r.width / 2, r.top + r.height / 2]);   // 글자 가운데 — 여백 0 이면 nw 점(7px)이 줄 첫머리를 덮는다(에셋 점과 같은 성질)
   await page.mouse.dblclick(ln[0], ln[1]);
   await expect.poll(() => page.evaluate(() => !!document.querySelector('#rG [contenteditable="true"]'))).toBe(true);
   await expect.poll(() => dots(page)).toEqual([]);   // 편집 중엔 숨김

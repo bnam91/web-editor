@@ -11,7 +11,7 @@
  * 양성대조: _patches/text-height2-CTL.patch(손잡이의 loremRefit 줄 걷음) ⇒ H4 빨강 · _patches/text-height2-CTL-full.patch(높이 정한 상자 기본 = 최대 → 2) ⇒ H1 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect, waitStableRectOrNull } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page, fixedH) {
@@ -42,7 +42,7 @@ const st = (page) => page.evaluate(() => {
 });
 async function dragS(page, dy) {
   await page.evaluate(() => { window.selectBlock('tbH'); window.showHandlesFor?.(document.getElementById('tbH')); document.activeElement?.blur?.(); }); await raf(page);
-  const p = await page.evaluate(() => { const h = document.querySelector('#ss-handles-overlay [data-tbx-dir="s"]'); if (!h) return null; const r = h.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const p = await waitStableRectOrNull(page, '#ss-handles-overlay [data-tbx-dir="s"]').then((r) => r && [r.left + r.width / 2, r.top + r.height / 2]);
   expect(p, '[전제] 아래 변 손잡이').toBeTruthy();
   await page.mouse.move(p[0], p[1]); await page.mouse.down(); await page.mouse.move(p[0], p[1] + dy, { steps: 6 }); await page.mouse.up(); await raf(page);
 }
@@ -181,7 +181,7 @@ test('H8 (174 마감) auto 상자 — 채우기 ×4 = 높이 그대로(채우기
 });
 test('H9 (174 마감) IAL 켬 + 아래 변 +100 → 채우기 ×3 = 끈 높이 그대로 · 글 상자 안', async ({ page }) => {
   const { errs } = await scene(page, 0);
-  const tg = await page.evaluate(() => { const e = document.getElementById('txt-overlay-toggle'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });   // t13d-06 toggleTxt 와 같은 손
+  const tg = await settledRect(page, '#txt-overlay-toggle', { orNull: true }).then((q) => q && [q.left + q.width / 2, q.top + q.height / 2]);   // t13d-06 toggleTxt 와 같은 손
   expect(tg, '[전제] 글자 패널 IAL 단추').toBeTruthy(); await page.mouse.click(tg[0], tg[1]); await raf(page);
   expect(await page.evaluate(() => document.getElementById('tbH').closest('.frame-block[data-text-frame]').dataset.overlayBlock), '[전제] IAL 켬').toBe('true');
   await run(page);   // 그레이드 E08-2 순서: 더미가 들어 있는 상자를 끌었다

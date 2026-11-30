@@ -3087,18 +3087,30 @@ function refreshShapeInnerSVG(block) {
   const _next = defsHTML + _shapeInnerSVGCanon(type, sw, opts);
   /* t13B-05 리뷰 V1 — 배열 그림자 filter 는 «그대로» 옮겨 둔다(지우고 다시 지으면 숨은 자리에선 폴백 크기 글이 돼 «열기만 = 문서 바뀜») */
   const _fxKeep = block.dataset.fxShadows !== undefined ? svg.querySelector(':scope > filter[id^="fxsh-"]') : null;
-  if (svg.innerHTML !== _next) {
+  const _gradUrl = gradMeta ? `url(#grad-${block.id || 'shp_anon'})` : null;
+  const _paintGrad = (root) => root.querySelectorAll('rect,ellipse,circle,polygon,path').forEach(el => {
+    if (el.getAttribute('fill') === 'none') return;
+    if (el.hasAttribute('data-ell-own')) return;   // ★명시(원마다 색) > 파생(그라데이션)
+    if (el.getAttribute('fill') !== _gradUrl) el.setAttribute('fill', _gradUrl);
+  });
+  const _placeKeep = (root, f) => { const d = root.querySelector(':scope > defs'); d ? d.after(f) : root.prepend(f); };
+  /* 161 — 기대 = 다시 쓴 «뒤» 모습(그라데이션 칠 → 보존 filter · 그림자 url · 실제 길과 같은 순서). 같으면 안 쓴다(그림자·그라데이션 도형을 열기·⌘Z 마다 헛되이 다시 쓰던 것) */
+  let _want = _next;
+  if (_fxKeep || _gradUrl) {
+    const p = svg.cloneNode(false); p.innerHTML = _next;
+    if (_gradUrl) _paintGrad(p);
+    if (_fxKeep) {
+      _placeKeep(p, _fxKeep.cloneNode(true));
+      const u = `url(#fxsh-${block.id || 'shp_anon'})`;   /* effects-shadow.js _fxshId · _FILL_SEL 과 같은 꼴 */
+      p.querySelectorAll(':scope > rect, :scope > ellipse, :scope > circle, :scope > polygon, :scope > polyline, :scope > path, :scope > line').forEach(n => n.setAttribute('filter', u));
+    }
+    _want = p.innerHTML;
+  }
+  if (svg.innerHTML !== _want) {
     svg.innerHTML = _next;
-    if (_fxKeep) { const d = svg.querySelector(':scope > defs'); d ? d.after(_fxKeep) : svg.prepend(_fxKeep); }
+    if (_fxKeep) _placeKeep(svg, _fxKeep);
   }
-  if (gradMeta) {
-    const id = `grad-${block.id || 'shp_anon'}`;
-    svg.querySelectorAll('rect,ellipse,circle,polygon,path').forEach(el => {
-      if (el.getAttribute('fill') === 'none') return;
-      if (el.hasAttribute('data-ell-own')) return;   // ★명시(원마다 색) > 파생(그라데이션)
-      el.setAttribute('fill', `url(#${id})`);
-    });
-  }
+  if (_gradUrl) _paintGrad(svg);
   relinkShapeGradient(block);   // def id 도 grad-<지금 id> 로(붙여넣기로 id 가 바뀐 사본·저장본 치유)
   if (block.dataset.fxShadows !== undefined) window.applyFxShadow?.(block);   // t13B-05 — 위 innerHTML 이 그림자 svg 필터를 지웠다 → 다시 짓는다
 }

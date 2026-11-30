@@ -1,7 +1,7 @@
 /* frame-child-drag-all-kinds — 자유 프레임 안 블럭이 asset 처럼 끌린다(365 뒤 · 부모 프레임 HTML5 끌기가 끼면 자기 좌표 끌기가 첫 틱에 끊긴다).
  * 놓은 뒤 좌표·부모·부모의 HTML5 끌기 없음을 잰다. 음성: 프레임 빈 자리 끌기는 여태처럼 HTML5. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const KINDS = [['asset-block', 'addAssetBlock'], ['chat-block', 'addChatBlock'], ['radial-block', 'addRadialBlock'], ['laurel-block', 'addLaurelBlock'], ['qa-block', 'addQABlock'], ['coupon-block', 'addCouponBlock'], ['quote-block', 'addQuoteBlock']];
 const STEPS = 8;
@@ -12,7 +12,7 @@ const scene = (page, cls, entry) => page.evaluate(async ({ cls, entry }) => {
   window.deselectAll(); window.selectSection(sec); window._activeFrame = null; await window[entry](); const k = sec.querySelector('.' + cls); if (!k.id) k.id = 'k_' + Math.random().toString(36).slice(2, 8);
   window.deselectAll(); window.clearHistory?.(); F.scrollIntoView({ block: 'start' }); return { id: k.id, f: F.id };
 }, { cls, entry });
-const mid = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+const mid = (page, id) => waitStableRect(page, '#' + id).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
 const corner = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.right - 6, r.bottom - 6]; }, id);
 const drag = async (page, from, to) => { await page.mouse.move(from[0], from[1]); await page.mouse.down(); for (let i = 1; i <= STEPS; i++) { await page.mouse.move(from[0] + (to[0] - from[0]) * i / STEPS, from[1] + (to[1] - from[1]) * i / STEPS); await raf(page); } await page.mouse.up(); await raf(page); };
 const at = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); return { l: parseInt(e.style.left), t: parseInt(e.style.top), par: e.parentElement.id }; }, id);

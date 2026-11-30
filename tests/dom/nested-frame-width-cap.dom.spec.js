@@ -4,7 +4,7 @@
  *   뿌리 둘: ① js/overlay-handles.js _onHandleMouseDown maxW(섹션 안쪽 폭) ② 프레임 max-width:100%(인라인 + .frame-block CSS) = 부모 폭.
  * ★양성대조: overlay-handles.js 를 바탕(8531420ec)으로 되돌리면 W1 빨강(자식이 부모 폭에 물린다). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 
 const f2 = (p) => p.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -39,7 +39,7 @@ async function pick(page, id) {
   await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await f2(page);
   const pc = await page.evaluate(() => { const r = document.getElementById('P').getBoundingClientRect(); return [r.right - 6, r.bottom - 6]; });
   await page.mouse.click(pc[0], pc[1]); await f2(page);
-  if (id === 'K') { const kc = await page.evaluate(() => { const r = document.getElementById('K').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await page.mouse.dblclick(kc[0], kc[1]); await f2(page); }
+  if (id === 'K') { const kc = await waitStableRect(page, '#K').then((r) => [r.left + r.width / 2, r.top + r.height / 2]); await page.mouse.dblclick(kc[0], kc[1]); await f2(page); }
   await page.waitForFunction((id) => document.getElementById(id).classList.contains('selected') && !!document.querySelector('#ss-handles-overlay .ss-resize-handle.se'), id);
 }
 async function dragEast(page, id, dx) {

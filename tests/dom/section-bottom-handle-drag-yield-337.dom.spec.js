@@ -3,14 +3,14 @@
  * 변이: js/section-bottom-handle.js 의 dragstart 줄을 빼면 D1·P1 빨강 · 끝 신호 목록에서 하나를 빼면 그 칸 빨강 · H1·O1 은 늘 초록.
  * ⚠️놓는 점 임자는 끌기 전 전제로 잰다(띠에 닿는 장면인가). 끌기 중 evaluate 는 D1 에 없다. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const SEC = (extra = '') => `<div class="section-block" id="sG" data-section="1" data-name="G"><div class="section-hitzone"></div><div class="section-inner">
 <div class="gap-block" data-type="gap" style="height:40px"></div>
 <div class="row" id="A"><div class="text-block" data-type="heading" id="tA"><div class="tb-h2">끌 글</div></div></div>
 <div class="frame-block" id="B" data-type="frame" style="min-height:150px"></div>
 <div class="gap-block" id="g1" data-type="gap" style="height:80px"></div>${extra}</div></div>`;
 const raf2 = (p) => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-const R = (p, q) => p.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.left + r.width * 0.45, y: r.top + r.height / 2, top: r.top, bottom: r.bottom }; }, q);
+const R = (p, q) => waitStableRect(p, q).then((r) => ({ x: r.left + r.width * 0.45, y: r.cy, top: r.top, bottom: r.top + r.height }));
 const owner = (p, x, y) => p.evaluate(([x, y]) => String(document.elementFromPoint(x, y)?.className).split(' ')[0], [x, y]);
 const yielded = (p) => p.evaluate(() => getComputedStyle(document.querySelector('#sG > .section-bottom-handle')).pointerEvents === 'none');
 async function setup(page, extra) {

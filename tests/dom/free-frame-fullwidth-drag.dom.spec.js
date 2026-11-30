@@ -8,7 +8,7 @@
  * 하네스 = _root-harness bootApp(앱 통째 헤드리스). ★배율 100% 를 첫 전제로 단언한다(모델 px = 화면 px).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const FW = 764;   // 현빈 실기 프레임 ss_ts0he_rwpnswe 와 같은 폭
 const SEC = `<div class="section-block" id="sF" data-section="1" data-name="sF"><div class="section-hitzone"></div><div class="section-inner" id="innerF">
@@ -47,7 +47,7 @@ const geo = (page, id) => page.evaluate((id) => {
 async function dragBy(page, id, dx, dy) {
   await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock?.(id); }, id);
   await page.waitForTimeout(80);
-  const b = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + Math.min(40, r.width / 4), r.top + r.height / 2]; }, id);
+  const b = await waitStableRect(page, '#' + id).then((r) => [r.left + Math.min(40, r.width / 4), r.top + r.height / 2]);
   await page.mouse.move(b[0], b[1]);
   await page.mouse.down();
   for (let i = 1; i <= 12; i++) await page.mouse.move(b[0] + dx * i / 12, b[1] + dy * i / 12);
@@ -185,8 +185,8 @@ test('E2 ★드롭 — 섹션 흐름 그리드를 진짜 마우스로 프레임�
   await page.waitForTimeout(200);
   expect((await geo(page, id)).inFrame, '전제 — 처음엔 프레임 밖(섹션 흐름)').toBe(false);
   await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock?.(id); }, id);
-  const src = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + 60, r.top + r.height / 2]; }, id);
-  const dst = await page.evaluate(() => { const r = document.getElementById('frF').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height - 40]; });
+  const src = await waitStableRect(page, '#' + id).then((r) => [r.left + 60, r.top + r.height / 2]);
+  const dst = await waitStableRect(page, '#frF').then((r) => [r.left + r.width / 2, r.top + r.height - 40]);
   await page.mouse.move(src[0], src[1]); await page.mouse.down();
   for (let i = 1; i <= 16; i++) await page.mouse.move(src[0] + (dst[0] - src[0]) * i / 16, src[1] + (dst[1] - src[1]) * i / 16);
   await page.waitForTimeout(100); await page.mouse.up(); await page.waitForTimeout(400);
