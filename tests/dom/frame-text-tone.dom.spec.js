@@ -959,6 +959,47 @@ test('LR2 [0.9.14 278 ③] 어두운 프레임 안 자동색 글을 레이어 «
   await expect.poll(async () => tone(page, s.t), '흰 프레임 안 = 섹션에 있던 때 색').toEqual(before);
   expect(errs, errs.join('\n')).toEqual([]);
 });
+/* 303 FLOW-TEXT-CANVAS-DROP-INTO-DARK-FRAME-01(미카사 29·31판) — 레이어로 자유 프레임에 넣었다 섹션으로 뺀 글은 draggable 이 안 돌아와 캔버스 HTML5 끌기가 안 선다(뺀 길 = layer-panel _dropFreeCoords 가 좌표만 걷음).
+   캔버스 끌기로 넣은 글은 자동색이 dragend(기록 «뒤»)에 붙어 ⌘Z 가 두 칸. */
+async function chainOut(page, s) {   // 레이어 Body → Frame 줄 가운데(받기 몸 _acceptIntoFrame) → 레이어 섹션 층 drop
+  await page.evaluate(([t, R]) => { const tb = document.getElementById(t); const u = tb.closest('.frame-block[data-text-frame]') || tb; document.getElementById(R)._acceptIntoFrame(u, null); }, [s.t, s.R]);
+  await page.evaluate((t) => { window.buildLayerPanel?.(); const tb = document.getElementById(t); const kids = tb.closest('.section-block')._layerEl?.querySelector('.layer-children');
+    const u = tb.closest('.frame-block[data-text-frame]') || tb; window.layerDragSrc = { _dragTarget: u }; window.layerMultiDragTargets = null;
+    const ind = document.createElement('div'); ind.className = 'layer-drop-indicator'; kids.insertBefore(ind, kids.children[1] || null); kids.dispatchEvent(new Event('drop', { bubbles: true, cancelable: true })); }, s.t);
+}
+const unitSel = (page, t) => page.evaluate((t) => '#' + ((document.getElementById(t).closest('.frame-block[data-text-frame]') || document.getElementById(t)).id), t);
+async function mouseDragInto(page, usel, R) {   // 고르기 한 번 → 다시 잰 자리에서 진짜 마우스로 끌어 프레임 가운데
+  const ctr = (sel) => page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+  let a = await ctr(usel); await page.mouse.click(a.x, a.y); await wait(page); a = await ctr(usel); const b = await ctr('#' + R);
+  await page.mouse.move(a.x, a.y); await page.mouse.down();
+  for (let i = 1; i <= 16; i++) { await page.mouse.move(a.x + (b.x - a.x) * i / 16, a.y + (b.y - a.y) * i / 16); await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); }
+  await page.mouse.up(); await wait(page);
+}
+test('LC1 [0.9.14 303 ①] 레이어로 어두운 자유 프레임에 넣었다 섹션으로 뺀 글 — 끌 수 있고(draggable) · 캔버스로 다시 넣으면 밝은 글', async ({ page }) => {
+  const { errs, s } = await realFrameScene(page);
+  expect(await fill(page, s.R, '#222222')).toBe(true);
+  await page.evaluate((R) => { document.getElementById(R).dataset.freeLayout = 'true'; }, s.R);
+  await chainOut(page, s);
+  const usel = await unitSel(page, s.t);
+  expect(await page.evaluate(([t, R]) => ({ out: !document.getElementById(R).contains(document.getElementById(t)), mark: document.getElementById(t).querySelector('[class^="tb-"]').dataset.toneAuto ?? null }), [s.t, s.R]), '[전제] 사슬 끝 = 섹션 · 표식 걷힘').toEqual({ out: true, mark: null });
+  expect(await page.evaluate((sel) => document.querySelector(sel).getAttribute('draggable'), usel), '뺀 글 단위 = 흐름 HTML5 끌기 다시 섬').toBe('true');
+  await mouseDragInto(page, usel, s.R);
+  expect(await page.evaluate(([t, R]) => document.getElementById(R).contains(document.getElementById(t)), [s.t, s.R]), '캔버스 끌기로 들어감').toBe(true);
+  await expect.poll(async () => (await tone(page, s.t)).mark, '들어간 뒤 자동 밝은 글').toBe(OFF);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
+test('LC2 [0.9.14 303 곁] 섹션 흐름 글을 캔버스로 어두운 프레임에 넣고 ⌘Z 한 번 = 섹션으로 · 85(옮김과 자동색이 한 칸)', async ({ page }) => {
+  const { errs, s } = await realFrameScene(page);
+  const before = await tone(page, s.t);
+  expect(await fill(page, s.R, '#222222')).toBe(true);
+  await page.evaluate(() => window.clearHistory?.());
+  await mouseDragInto(page, await unitSel(page, s.t), s.R);
+  await expect.poll(async () => (await tone(page, s.t)).mark, '[전제] 들어가 밝은 글').toBe(OFF);
+  await page.mouse.click(5, 600); await page.keyboard.press('Meta+z'); await wait(page);
+  expect(await page.evaluate(([t, R]) => !document.getElementById(R).contains(document.getElementById(t)), [s.t, s.R]), '⌘Z 한 번 = 섹션으로').toBe(true);
+  expect(await tone(page, s.t)).toEqual(before);
+  expect(errs, errs.join('\n')).toEqual([]);
+});
 test('LB1 [0.9.14 277] 자동색 본문 → 라벨 → 본문 → 어두운 칠 위 다시 밝은 본문', async ({ page }) => {
   const { errs, s } = await scene(page);
   expect(await fill(page, s.f, '#111111')).toBe(true);
