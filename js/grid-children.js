@@ -65,6 +65,7 @@ export function ensureGridKidsBox(grid) {
     box = document.createElement('div');
     box.className = KIDS;
     grid.appendChild(box);
+    if (grid.dataset?.blockOutlineWidth) queueMicrotask(() => window.renderGridBlock?.(grid));   // 294 리뷰 M2 — 그릇이 생기면 외곽선 아래 변의 «칸 대신»을 다시 정한다(grid-block.js _gridOutlineCut) · 부르는 쪽이 자식을 넣은 «뒤»에(빈 그릇이면 셸 갈이가 그릇을 걷는다)
   }
   applyGridChildGap(grid);
   return box;
@@ -127,7 +128,9 @@ if (typeof document !== 'undefined') {
 /** 빈 그릇을 걷는다(요소 자식 0개일 때만). 걷었으면 true. */
 export function pruneGridKidsBox(box) {
   if (!box || !box.classList?.contains(KIDS) || box.childElementCount > 0) return false;
+  const grid = box.parentElement;
   box.remove();
+  if (grid?.dataset?.blockOutlineWidth) window.renderGridBlock?.(grid);   // 294 리뷰 M2 — 그릇이 걷히면 다시 아래 변을 바깥 선이 대신
   return true;
 }
 
