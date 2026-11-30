@@ -9,7 +9,7 @@
  * 양성대조: _patches/text-height-CTL.patch(옛 overlay-handles.js) ⇒ T1·T3 빨강 · T2 초록
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { bootApp, waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page, kind, stale) {
@@ -27,7 +27,7 @@ const pick = async (page, id) => {
 };
 const meas = (page, id) => page.evaluate((id) => { const tb = document.getElementById(id); const tf = tb.closest('.frame-block'); return { frameH: tf.offsetHeight, contentH: tb.offsetHeight, styleH: tf.style.height, fixedH: tf.dataset.fixedH ?? null }; }, id);
 const dragS = async (page, dy, dir = 's') => {
-  const p = await page.evaluate((dir) => { const h = document.querySelector(`[data-tbx-dir="${dir}"]`); if (!h) return null; const x = h.getBoundingClientRect(); return [x.left + x.width / 2, x.top + x.height / 2]; }, dir);
+  const p = await waitStableRectOrNull(page, `[data-tbx-dir="${dir}"]`).then((x) => x && [x.left + x.width / 2, x.top + x.height / 2]);
   if (!p) return false;
   await page.mouse.move(p[0], p[1]); await page.mouse.down(); for (let i = 1; i <= 8; i++) await page.mouse.move(p[0], p[1] + dy * i / 8); await page.mouse.up(); await raf(page);
   return true;

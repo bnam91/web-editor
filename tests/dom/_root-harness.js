@@ -106,11 +106,13 @@ module.exports.bootApp = bootApp;
  *   ★까닭: ★별 블록이 ★둘인 칸(★`shape-star-b1b3` E4)이 ★둘째 블록의 ★좌표를 ★재야 했다.
  *   ⛔★새 자를 ★따로 ★짓지 ★않았다 — ★그러면 ★«재는 자»가 ★둘이 된다.
  *   ★기본값 0 이라 ★기존 호출(★선택자 ★하나)은 ★★한 글자도 ★안 바뀐다. */
-async function waitStableRect(page, selector, { interval = 150, tries = 40, index = 0 } = {}) {
+/* 98 셋째 — orNull = 잴 때 요소가 없으면 그 자리에서 null(«없으면 null» 분기 자리용). 멈춤 판정은 한 정의(아래 고리)를 같이 쓴다. */
+async function _stableRect(page, selector, { interval = 150, tries = 40, index = 0 } = {}, orNull) {
   let prev = null;
   for (let i = 0; i < tries; i++) {
     const r = await page.evaluate(([sel, idx]) => { const e = document.querySelectorAll(sel)[idx]; if (!e) return null; const b = e.getBoundingClientRect();
       return { left: Math.round(b.left), top: Math.round(b.top), width: Math.round(b.width), height: Math.round(b.height) }; }, [selector, index]);
+    if (!r && orNull) return null;
     if (r && prev && r.left === prev.left && r.top === prev.top && r.width === prev.width && r.height === prev.height) {
       return { ...r, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
     }
@@ -119,12 +121,17 @@ async function waitStableRect(page, selector, { interval = 150, tries = 40, inde
   }
   throw new Error(`waitStableRect: ${selector}[${index}] 가 ${tries * interval}ms 안에 멈추지 않았다(또는 없다) — 옛 좌표로 누르지 않는다`);
 }
+const waitStableRect = (page, selector, opts) => _stableRect(page, selector, opts, false);
+const waitStableRectOrNull = (page, selector, opts) => _stableRect(page, selector, opts, true);
 module.exports.waitStableRect = waitStableRect;
+module.exports.waitStableRectOrNull = waitStableRectOrNull;
 /* 98 — 누름 자리 = 늦은 배치가 멈춘 뒤 · 다시 가운데로 · 다시 멈춘 사각형(c49f1261c 의 settledRect 를 공용으로 · rect 만 다시 잡으면 가운데가 화면 밖일 수 있다 — ce7e28fe3) */
+/* opts.orNull = 없으면 null(waitStableRectOrNull) — scrollIntoView 뒤 «없으면 null» 자리용 */
 async function settledRect(page, selector, opts = {}) {
-  await waitStableRect(page, selector, opts);
-  await page.evaluate(([s, i]) => document.querySelectorAll(s)[i].scrollIntoView({ block: 'center' }), [selector, opts.index || 0]);
-  return waitStableRect(page, selector, opts);
+  const w = opts.orNull ? waitStableRectOrNull : waitStableRect;
+  if (!(await w(page, selector, opts))) return null;
+  await page.evaluate(([s, i]) => document.querySelectorAll(s)[i]?.scrollIntoView({ block: 'center' }), [selector, opts.index || 0]);
+  return w(page, selector, opts);
 }
 module.exports.settledRect = settledRect;
 

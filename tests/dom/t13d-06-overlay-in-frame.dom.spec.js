@@ -11,7 +11,7 @@
  * 양성대조: _patches/t13d-06-CTL.patch(overlay-float.js 주인 = 늘 섹션 · floatHostOf 없음) → G1~G6 전부 빨강 · _patches/t13d-06-CTL-paste.patch(editor.js 붙이기 오버레이 갈래·방향키 주인 되돌림) → G4 만 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const rect = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left, q.top, q.width, q.height].map(Math.round); }, sel);
@@ -56,7 +56,7 @@ async function pickKid(page) {
   expect(await page.evaluate(() => !!document.querySelector('#tfK .text-block.selected')), '[전제] 프레임 자식 글자를 골랐다').toBe(true);
 }
 async function toggleTxt(page) {
-  const b = await page.evaluate(() => { const e = document.getElementById('txt-overlay-toggle'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+  const b = await settledRect(page, '#txt-overlay-toggle', { orNull: true }).then((q) => q && [q.left + q.width / 2, q.top + q.height / 2]);
   expect(b, '[전제] 글자 패널 오버레이 단추').toBeTruthy(); await page.mouse.click(b[0], b[1]); await raf(page);
 }
 async function drag(page, sel, dx, dy, at = 'mid') {

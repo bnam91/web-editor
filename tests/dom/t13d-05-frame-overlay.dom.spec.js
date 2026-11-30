@@ -8,7 +8,7 @@
  *          _patches/t13d-05-CTL-drag.patch(overlay-float.js 떠 있는 동안 draggable 끄기 걷음) → F2 빨강(첫 걸음 뒤 네이티브 dragstart 가 가로챔).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const rect = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.left, q.top, q.width, q.height].map(Math.round); }, sel);
@@ -49,7 +49,7 @@ async function pickFrame(page) {
   await page.evaluate(() => { const f = document.getElementById('frO'); if (!f.classList.contains('selected')) { window.selectBlock?.('frO'); } window.showFrameProperties?.(f); window.showHandlesFor?.(f); });
   await raf(page);
 }
-const toggle = async (page) => { const b = await page.evaluate(() => { const e = document.getElementById('ss-float-toggle'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+const toggle = async (page) => { const b = await settledRect(page, '#ss-float-toggle', { orNull: true }).then((q) => q && [q.left + q.width / 2, q.top + q.height / 2]);
   expect(b, '★프레임 패널에 오버레이 단추').toBeTruthy(); await page.mouse.click(b[0], b[1]); await raf(page); };
 const state = (page) => page.evaluate(() => { const f = document.getElementById('frO'), k = document.getElementById('tfK'), fr = f.getBoundingClientRect(), kr = k.getBoundingClientRect();
   return { ov: f.dataset.overlayBlock || null, abs: getComputedStyle(f).position === 'absolute', par: f.parentElement.classList.contains('section-block') ? 'section' : f.parentElement.className.slice(0, 20),
