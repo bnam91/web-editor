@@ -29,8 +29,9 @@ test('L1 306 칼럼·거터 줄 = 그리드 가이드 색 줄 바로 밑(패딩 
   const ids = r.map((x) => x.id);
   const iOn = ids.indexOf('page-grid-on');
   expect(iOn, `[전제] 그리드 가이드 체크 줄 · 줄 ${ids.join(' · ')}`).toBeGreaterThanOrEqual(0);
-  expect(ids[iOn + 1], `[전제] 체크 줄 다음 = 그리드 가이드 색 줄 · 줄 ${ids.join(' · ')}`).toMatch(/^page-grid-(?!opts)/);
-  expect(ids[iOn + 2], `★306 그리드 가이드 색 줄 다음 = 칼럼 줄 · 줄 ${ids.join(' · ')}`).toBe('page-grid-opts');
+  /* ★기대 바뀜(305 ⓑ 현빈 11-30) — 색 칸이 체크 줄 안으로(따로 색 줄 없음) → 체크 줄 바로 다음 = 칼럼 줄 */
+  expect(await page.evaluate(() => !!document.getElementById('page-grid-on').closest('.prop-row').querySelector('#page-grid-color')), `[전제] 그리드 가이드 색 칸 = 체크 줄 안 · 줄 ${ids.join(' · ')}`).toBe(true);
+  expect(ids[iOn + 1], `★306 그리드 가이드 줄 다음 = 칼럼 줄 · 줄 ${ids.join(' · ')}`).toBe('page-grid-opts');
   expect(ids.indexOf('page-grid-opts'), '★306 칼럼 줄이 패딩 비주얼보다 위').toBeLessThan(ids.findIndex((id) => id === 'page-pad-hint-on'));
   expect(errs, errs.join(' | ')).toEqual([]);
 });

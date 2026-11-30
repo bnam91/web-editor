@@ -887,6 +887,12 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 #page-grid-opts > .prop-type-group + .prop-number { margin-left: 0; }   /* 현빈 QA 1642 ⑦ «6·12·12 간격 다름» — 칼럼·거터 두 묶음이 한 줄이라 끝 칼럼 밀기를 끈다(사이 간격 = 줄 gap 하나 · 남는 폭은 줄 끝) */
 #page-grid-opts > .prop-label--narrow { width: auto; flex: 0 0 auto; }   /* 307 — 칼럼 줄도 절 몸 폭(옛 .prop-row--wide 끝 칼럼까지 걷음) · 라벨 = 내용폭 */
 #page-grid-opts > .prop-number { flex: 1 1 0; width: auto; min-width: 0; }   /* 307 — 숫자칸 둘이 남는 폭 나눔(글꼴이 넓어도 넘치지 않고 칸이 준다) */
+/* ★305 ⓑ(현빈 11-30 · PAGE-LAYOUT-GUIDE-ONE-ROW-01) — Layout Guide 두 줄(그리드 가이드·패딩 비주얼)만: [체크 + 라벨] … [색 칸] 한 줄 · 색 칸 = 스와치 + % 두 칸.
+   ⛔공용 .prop-color-field 규칙 손 0 — 이 절(data-own) 범위로만. hex 칸 = DOM 그대로(배선 무변) · 안 보임만.
+   새 px 0: 공용 3칸 격자(auto · 1fr · % 칸) 그대로 두고 % 를 셋째 칸에 놓은 뒤 폭 = max-content ⇒ 빈 1fr 칸이 0 으로 접혀 폭 = 스와치 칸 + 54(시안 80). */
+.prop-sec-body [data-own="special:Layout Guide"] > .prop-row > .prop-color-field { flex: 0 0 auto; width: max-content; min-width: 0; margin-left: auto; }
+.prop-sec-body [data-own="special:Layout Guide"] > .prop-row > .prop-color-field .prop-color-hex { display: none; }
+.prop-sec-body [data-own="special:Layout Guide"] > .prop-row > .prop-color-field > .prop-color-alpha { grid-column: 3; }
 .prop-btn-sm {
   height: 24px; padding: 0 8px;
   background: var(--ui-bg-app); border: 1px solid var(--ui-border-strong);
