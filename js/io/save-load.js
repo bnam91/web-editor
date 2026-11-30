@@ -509,7 +509,13 @@ async function _doSaveProjectToFile(snapshot, opts = {}) {
       try { await window.externalizeScratchpad?.(proj, targetId); }
       catch (e) { console.warn('[save-load] 스크래치 외부화 건너뜀:', e && e.message); }
       if (_savingSuperseded && targetId === _savingOwnerId) return { ok: true, skipped: true, reason: 'flushed' };
-      if (opts._overOutside) proj._overOutside = true;   // FILE-CHANGED-OUTSIDE «내 것으로 저장» — main 이 밖의 판을 핀으로 남긴 뒤에만 덮는다
+      if (opts._overOutside) {   // FILE-CHANGED-OUTSIDE «내 것으로 저장» — main 이 밖의 판을 핀으로 남긴 뒤에만 덮는다
+        proj._overOutside = true;
+        /* ★FILE-OUTSIDE-KEEPMINE-NAME-01(적대 리뷰 1 H1) — buildProjForSave 는 이름을 디스크(= 밖의 판)에서 받는다(스냅샷엔 이름 없음) ⇒ 그대로면 main 표식이 덮을 «내 이름»이 없다.
+           «내 것» = 내 판 통째 ⇒ 이름도 탭(화면) 이름. 탭 이름은 앱 안 이름 바꾸기가 IPC «앞»에 갈고 실패하면 되돌린다(tab-system 이름 칸 · setProjectName) = 최신. */
+        const _tn = openTabs.find(t => t.id === targetId)?.name;
+        if (_tn) proj.name = _tn;
+      }
       const saveResult = await window.electronAPI.saveProject(_markGoneBase(proj, targetId, opts._goneBase));
       if (saveResult?.reason === 'changed_outside') {   // ★FILE-CHANGED-OUTSIDE — 밖에서 바뀐 파일을 안 덮었다(내 본 = 버전 기록 핀 · 못 남겼으면 kept:false) — 고르게 한다
         _setAutosaveIndicator('error');
