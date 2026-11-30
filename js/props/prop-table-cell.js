@@ -9,6 +9,7 @@ import { renderPanel, sec } from './_panel-frame.js';
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
 import { wireFontPicker } from './_font-picker.js';
 import { colorFieldHTML } from './color-picker.js';
+import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
 
 const P = 'tblc';
 const same = (arr) => (arr.length && arr.every((v) => v === arr[0]) ? arr[0] : null);
@@ -102,10 +103,17 @@ export function showTableCellProperties(block, tds) {
   const okHex = (v) => /^#?[0-9a-f]{6}$/i.test(String(v).trim());
   const norm = (v) => '#' + String(v).trim().replace('#', '').toLowerCase();
   const setVar = (name, v) => (t) => { if (v) t.style.setProperty(name, v); else t.style.removeProperty(name); };
-  $(`${P}-color`)?.addEventListener('input', (e) => apply(setVar('--tc-fg', e.target.value), { rerender: false, push: false }));
-  $(`${P}-color`)?.addEventListener('change', (e) => apply(setVar('--tc-fg', e.target.value), { rerender: false }));
+  /* 칸 편집 중 글 일부를 골랐으면 그 선택만 <span style="color">(옛 표 패널 tbl-text 와 같은 갈래 · 텍스트 블럭과 같은 applyColorToSelection) · 아니면 고른 칸 전체 --tc-fg
+     — S4 칸 패널이 옛 패널을 갈아 끼우며 이 갈래를 잃었다(text-selection T5 · 열차 바닥 빨강) */
+  const selFg = (c) => withTextSelection((range, host) => {
+    if (!range || !host.matches('td, th')) return null;
+    return window.applyColorToSelection?.(c, host, range, spanExactlyCovering(range))?.span || null;
+  }, { within: block });
+  const setFg = (c, opt) => { if (selFg(c)) { if (opt?.push !== false) { window.pushHistory?.('칸 서식'); window.scheduleAutoSave?.(); } return; } apply(setVar('--tc-fg', c), opt); };
+  $(`${P}-color`)?.addEventListener('input', (e) => setFg(e.target.value, { rerender: false, push: false }));
+  $(`${P}-color`)?.addEventListener('change', (e) => setFg(e.target.value, { rerender: false }));
   $(`${P}-color`)?.addEventListener('change', () => showTableCellProperties(block, live()));
-  $(`${P}-color-hex`)?.addEventListener('change', (e) => okHex(e.target.value) && apply(setVar('--tc-fg', norm(e.target.value))));
+  $(`${P}-color-hex`)?.addEventListener('change', (e) => okHex(e.target.value) && setFg(norm(e.target.value)));
   $('tblc-bg-color')?.addEventListener('input', (e) => apply(setVar('--tc-bg', e.target.value), { rerender: false, push: false }));
   $('tblc-bg-color')?.addEventListener('change', (e) => apply(setVar('--tc-bg', e.target.value), { rerender: false }));
   $('tblc-bg-color')?.addEventListener('change', () => showTableCellProperties(block, live()));
