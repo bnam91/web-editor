@@ -451,7 +451,15 @@ test('D21 구분선 — 색 = Special «Line» 첫 줄 · Fill 절 없음 · 색
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 /* ★기대 바뀜(미카사 18판 220 · 탑 워커 261127) — 채팅·그래프는 D22 에서 빠져 FR1(표준 칠 줄 · 눈 막힘)로 간다 · 인포카드·비교표 = D22 그대로 */
-for (const [add, cls, part] of [['addInfoCardBlock', 'infocard-block', 'ifc-accent-hex'], ['addComparisonBlock', 'comparison-block', 'cmp-c0HdBg-hex']]) {
+/* ★기대 바뀜(A11 · 판정서) — 인포카드는 D22 를 떠났다(지디 261129 A11): Fill = 카드 배경 표준 겹(bg 키 · 빈 = 칠 없음 ＋) · 부위 색 셋 = Selection Colors · 아래 D22-ifc 가 잰다 */
+test('D22-ifc infocard-block — Fill = 표준 겹(빈 = ＋) · 부위 색 = Selection Colors · 옛 id', async ({ page }) => {
+  const errs = await bootBlk(page, 'addInfoCardBlock', 'infocard-block');
+  const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
+    return { fill: !!f, std: !!f?.querySelector('[data-part="fill"]'), add: !!document.getElementById('ifc-fill-add'), part: document.getElementById('ifc-accent-hex')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null }; });
+  expect(ui, '★기대 바뀜(A11 · 판정서)').toEqual({ fill: true, std: true, add: true, part: 'selection' });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+for (const [add, cls, part] of [['addComparisonBlock', 'comparison-block', 'cmp-c0HdBg-hex']]) {
   test(`D22 ${cls} — Fill = 부위 색만 · 표준 부품 0 · ＋ 0 · 옛 id`, async ({ page }) => {
     const errs = await bootBlk(page, add, cls);
     const ui = await page.evaluate((part) => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');

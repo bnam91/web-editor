@@ -6,6 +6,7 @@ import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typ
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast } from './_fill-section.js';   // A11 — 카드 배경 = 표준 Fill 겹(기존 bg 키)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity · std128-W4 모 칸)
 
 const _VARIANTS = [
@@ -28,6 +29,7 @@ export function showInfoCardProperties(block) {
   const accent = block.dataset.accentColor || '#2d6fe8';
   const text = block.dataset.textColor || '#222222';
   const sub = block.dataset.subColor || '#888888';
+  const bgc = block.dataset.bg && block.dataset.bg !== 'transparent' ? block.dataset.bg : '';
   const numSize = parseInt(block.dataset.numSize) || 96;
 
   const fieldVal = (key) => key === 'extrasText'
@@ -61,7 +63,9 @@ export function showInfoCardProperties(block) {
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,   // 배선은 크기칸(#ifc-typo-size-number) 하나만 찾는다 · 옛 슬라이더 ifc-num-slider 걷음 · 저장 키 numSize 그대로
       }).replace('<input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number"', '<span class="prop-label" title="숫자 글자 크기(px)">크기</span><input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number" aria-label="숫자 글자 크기"') : ''),   // g3#27 — 글꼴·굵기 줄 없이 크기 칸만 남아 무슨 크기인지 모름 → 라벨(부품 손 0)
-      sec('fill', `
+      /* A11(지디 261129) — 카드 배경 = 표준 Fill 겹 on 기존 bg 키(빈 = 칠 없음 = 옛 모습) · 부위 색 셋 = Selection Colors(R-2 «Fill 아래» 자리 바꿈 · 되돌리기 = 아래 sec('selection' → sec('fill' 한 줄) */
+      sec('fill', fillSectionHTML({ prefix: 'ifc-fill', on: !!bgc, colorHtml: colorFieldHTML({ idPrefix: 'ifc-bg', hex: bgc || '#ffffff', alpha: parseAlphaFromColor(bgc) }) }), { headTools: fillHeadToolsHTML({ prefix: 'ifc-fill', on: !!bgc }) }),
+      sec('selection', `
       <div class="prop-row"><span class="prop-label">Accent</span>${colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })}</div>
       <div class="prop-row"><span class="prop-label">Text</span>${colorFieldHTML({ idPrefix: 'ifc-text', hex: text, alpha: parseAlphaFromColor(text) })}</div>
       <div class="prop-row"><span class="prop-label">Sub</span>${colorFieldHTML({ idPrefix: 'ifc-sub', hex: sub, alpha: parseAlphaFromColor(sub) })}</div>`),
@@ -115,6 +119,11 @@ export function showInfoCardProperties(block) {
   wireC('ifc-accent', 'accentColor');
   wireC('ifc-text', 'textColor');
   wireC('ifc-sub', 'subColor');
+  wireC('ifc-bg', 'bg');
+  wireFillSection({ prefix: 'ifc-fill', adapter: {
+    none: () => { fillLast.set(block.id, block.dataset.bg); block.dataset.bg = ''; window.renderInfoCardBlock?.(block); window.scheduleAutoSave?.(); showInfoCardProperties(block); },
+    add: () => { block.dataset.bg = fillLast.get(block.id, '#ffffff'); window.renderInfoCardBlock?.(block); window.scheduleAutoSave?.(); showInfoCardProperties(block); },
+    commit: () => window.pushHistory?.() } });
   wireAppearanceSection({ op: { numberId: 'ifc-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약 없으면 그리기 0
 }
 
