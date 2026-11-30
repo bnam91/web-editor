@@ -229,7 +229,9 @@ function _leaf(n, x, y, acc) {
     if (n.letterSpacing?.units === 'PIXELS' && ls) style.letterSpacing = ls;
     acc.children.push({ ...base, type: 'TEXT', text: n.textData?.characters || '', style });
   } else if (_SHAPES.has(n.type)) {
+    const fill = /RECTANGLE$/.test(n.type) && _solid(n);   // 141 ◑ — 사각형 칠 SOLID = 칠 색·모서리를 실어 가져오기가 고디터 사각형으로(키 없으면 옛 빈 칸 · 원·별 등은 옛 길)
     if (_hasImage(n)) { acc.missingImages++; acc.children.push({ ...base, type: 'IMAGE' }); }
+    else if (fill) acc.children.push({ ...base, type: 'RECTANGLE', fill, radius: _fin(n.cornerRadius, 0, 10000) });
     else acc.children.push({ ...base, type: 'RECTANGLE' });
   } else acc.skipped++;   // shortcut: VECTOR·LINE·BOOLEAN 은 클립보드에 SVG 가 없어 건너뜀 — 벡터 길이 필요하면 vectorData blobs 풀기
 }
