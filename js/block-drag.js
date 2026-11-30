@@ -1024,7 +1024,10 @@ function bindBlock(block) {
                          elCY < -mY || elCY > fh + mY) && _cursorOut();
         /* ★176(미카사 · 지디 261129) — 부모 «안» 형제 프레임 위도 «그 프레임으로 놓기»다(FREE-FRAME-SIBLING-DROP-A-01 · 프레임 자식 끌기 _bindAbsCellDrag 와 같은 판정 _frameOutsideParentAt).
            옛: 이 일반 블록 길은 부모 밖일 때만 다른 프레임을 봐서 R 안 형제 B 위에 놓아도 R 그대로 · 들어감 표시 0. 그룹 안·여럿 끌기는 종전 그대로. */
-        const _sib = !outside && !_inGroup && !multiPeers.length && _frameOutsideParentAt(ev, dragEl, _dragOutParentFrame);
+        /* ★열차 예비 판 전수 ⑸⑹(대성 bisect · 지디 261130) — 296 이 연 «부모 밖 = 조상도 받는 자리»가 이 «문턱 안»(!outside) 갈래까지 들어와,
+           끌어내기 문턱(DRAGOUT_MARGIN) 안 끌기를 조상(할아버지)이 받아 갔다(group-box-grow BN · nested-text-drag 중첩 에셋 음성) ⇒ 여기선 조상 뺌(296 전 그대로) ·
+           문턱을 넘은 끌기(outside → _trackOutFrame)와 프레임 자식 끌기의 놓기(_bindAbsCellDrag)는 296 그대로 조상도 받는다. */
+        const _sib = !outside && !_inGroup && !multiPeers.length && _frameOutsideParentAt(ev, dragEl, _dragOutParentFrame, false);
         if (outside || _sib) {
           draggedOutside = true;
           hideGuides();
@@ -3419,7 +3422,7 @@ function _frameUnderPointer(x, y, dragEl, section, keepAncestors = false) {
 /* 커서 아래 «놓을» 다른 프레임 — 부모 밖이면 어느 프레임이든, 부모 «안»이면 그 부모 안의 프레임(형제·형제의 자손)만. 없으면 null = 제자리.
    ★FREE-FRAME-SIBLING-DROP-A-01(현빈 ⓐ 피그마식) — 옛: 부모 안이면 늘 null 이라 같은 부모의 형제 프레임 위에 놓아도 겹쳐 놓일 뿐 안 들어갔다.
    자기 자신·자기 자손·조상은 _frameUnderPointer 가 이미 뺀다(순환 없음). */
-function _frameOutsideParentAt(ev, el, parent) {
+function _frameOutsideParentAt(ev, el, parent, ancestorsOk = true) {
   const section = el.closest('.section-block');
   if (!parent || !section || el.dataset.overlayBlock === 'true') return null;
   if (parent.closest('[data-group="true"]')) return null;   // t13B-03 — 그룹 안 자식 프레임은 끌어서 그룹을 안 떠난다(_frameUnderPointer 가 그룹 안 프레임을 빼니 표적은 늘 그룹 밖이다)
@@ -3428,7 +3431,7 @@ function _frameOutsideParentAt(ev, el, parent) {
     const f = _frameUnderPointer(ev.clientX, ev.clientY, el, section);
     return f && parent.contains(f) && parent.dataset.group !== 'true' ? f : null;   // 묶음(⌘G) 안 끌기는 종전 그대로
   }
-  return _frameUnderPointer(ev.clientX, ev.clientY, el, section, true);   // 부모 밖 = 조상(할아버지)도 받는 자리(296)
+  return _frameUnderPointer(ev.clientX, ev.clientY, el, section, ancestorsOk);   // 부모 밖 = 조상(할아버지)도 받는 자리(296) · ancestorsOk=false = 296 전 그대로(조상 뺌)
 }
 
 /* 좌표로 끌던 자식 프레임을 스택에 넣는다 — 처리기는 묶을 때의 position 으로 갈리니 흐름 단위로 다시 태어나게 한다(section-drag.js rebirthFlowUnit). */
