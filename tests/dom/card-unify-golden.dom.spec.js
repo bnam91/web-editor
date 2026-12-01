@@ -12,6 +12,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const { bootApp } = require('./_root-harness.js');
+const { cardPart } = require('./_card-part.js');
 
 const GOLD = path.join(__dirname, 'fixtures', 'card-unify-golden');
 const UPDATE = process.env.CARD_GOLDEN === 'update';
@@ -102,7 +103,7 @@ test('C0 카드 5장 — 저장 HTML · Figma JSON · 픽셀이 기준판과 같
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const png = await page.locator(`#${id}`).screenshot();
     if (UPDATE) { fs.writeFileSync(fh, html); fs.writeFileSync(fj, figma); fs.writeFileSync(fp, png); continue; }
-    if (html !== fs.readFileSync(fh, 'utf8')) bad.push(`${n}: 저장 HTML`);
+    if (cardPart(html) !== cardPart(fs.readFileSync(fh, 'utf8')) || !cardPart(html)) bad.push(`${n}: 저장 HTML`);   // 지디 261202 ② — .canvas-block 아래만(섹션 껍데기 = 열차 몫 · 골든 다시 뜨기 0)
     if (figma !== fs.readFileSync(fj, 'utf8')) bad.push(`${n}: Figma JSON`);
     const d = await pixelDiff(page, png.toString('base64'), fs.readFileSync(fp).toString('base64'));
     if (d.n !== 0) bad.push(`${n}: 픽셀 ${JSON.stringify(d)}`);

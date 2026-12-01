@@ -13,18 +13,11 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const { bootApp } = require('./_root-harness.js');
+const { cardPart } = require('./_card-part.js');   // 범위 한 곳(C0 golden 과 같이 씀)
 
 const GOLD = path.join(__dirname, 'fixtures', 'card-unify-golden');
 const NAMES = ['default-1x1', 'img-text-3x2', 'label-both', 'overlay-grad', 'lines'];
 const norm = (s, ids) => { let o = s; ids.forEach((id, i) => { o = o.split(id).join(`ID${i}`); }); return o; };
-/* 저장 문자열에서 첫 .canvas-block div 를 날것 그대로(여는 div ~ 짝 닫는 div · div 만 셈 — 안의 span/svg 는 짝 셈에 안 듦) */
-function cardPart(html) {
-  const m = /<div class="canvas-block[" ]/.exec(html);
-  if (!m) return null;
-  const re = /<div\b|<\/div>/g; re.lastIndex = m.index; let d = 0, x;
-  while ((x = re.exec(html))) { d += x[0] === '</div>' ? -1 : 1; if (d === 0) { const part = html.slice(m.index, re.lastIndex); const seen = []; for (const t of part.match(/\bID\d+\b/g) || []) if (!seen.includes(t)) seen.push(t); return part.replace(/\bID\d+\b/g, (t) => `C${seen.indexOf(t)}`); } }
-  return null;
-}
 const CTX = 40;   // 회신용 «보이기» 앞뒤 글자 수 — 단언 창이 아님(단언은 통째 === · fixed-window-census 가 보는 소스 게이트 창과 다른 것)
 const around = (v, i) => (v == null ? 'null' : JSON.stringify(v.slice(Math.max(0, i - CTX), i + CTX)));
 const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i >= a.length && i >= b.length ? '' : `@${i}: ${around(a, i)} → ${around(b, i)}`; };
