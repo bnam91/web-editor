@@ -6,7 +6,7 @@
  * ⛔waitForTimeout 없음 — waitForFunction 로만 기다린다.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js card-unify-select --workers=1 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" id="sK" data-section="1" data-name="sK"><div class="section-hitzone"></div><div class="section-inner" id="innerK">
   <div id="slotK"></div></div></div>`;
@@ -28,6 +28,7 @@ async function setup(page) {
     return made.block.id;
   }, [SEC, CARDS]);
   await page.waitForFunction((x) => document.querySelectorAll(`#${x} [data-cvb-card-idx]`).length === 6, id);
+  await waitStableRect(page, `#${id} [data-cvb-card-idx="0"]`);   // 79 res1 ❶ — 맞춤 뒤 ~130ms 카드 폭이 자란다(수지 D3) · 멈춘 뒤에 누름 점을 잰다
   return { id, errs };
 }
 /* 카드 i 의 글자 띠 쪽(아래 1/8) — 그림 칸(채운 그림이면 그림 편집 모드 입구)을 피한다 */

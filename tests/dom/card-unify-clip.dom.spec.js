@@ -5,7 +5,7 @@
  *   붙여넣기 = 앱이 받는 그 사건(ClipboardEvent paste + DataTransfer)을 document 에 쏜다(표 S3 시험과 같은 꼴).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js card-unify-clip --workers=1 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" id="sC" data-section="1" data-name="sC"><div class="section-hitzone"></div><div class="section-inner" id="innerC">
   <div id="slotC"></div></div></div>`;
@@ -27,6 +27,7 @@ async function setup(page) {
     return made.block.id;
   }, [SEC, CARDS]);
   await page.waitForFunction((x) => document.querySelectorAll(`#${x} [data-cvb-card-idx]`).length === 6, id);
+  await waitStableRect(page, `#${id} [data-cvb-card-idx="0"]`);   // 79 res1 ❶ — 맞춤 뒤 ~130ms 카드 폭이 자란다(수지 D3) · 멈춘 뒤에 누름 점을 잰다
   return { id, errs };
 }
 async function clickCard(page, id, i, mods = []) {
