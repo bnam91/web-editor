@@ -85,7 +85,19 @@ test('M4 고르기 — build.files 그대로(실음/안 실음)', () => {
   assert.deepEqual(MD.listAppJs(ROOT, normalized), files, '정리본도 같은 집합');
 });
 
-const packAsar = (asar, src, out) => asar.createPackage(src, out);
+/* ★314: @electron/asar 3.4.1 createPackage 는 out.end() 만 돌려주고 쓰기 끝을 안 기다린다(lib/disk.js writeFileListToStream)
+   → 헤더(이건 쓰기 끝을 기다린 뒤 다음으로 감)가 적은 마지막 바이트까지 파일이 찰 때까지 기다린다(쓰기는 차례대로 덧붙음). */
+async function packAsar(asar, src, out) {
+  await asar.createPackage(src, out);
+  const { header, headerSize } = asar.getRawHeader(out);
+  let end = 0;
+  (function walk(n) { for (const f of Object.values(n.files || {})) { if (f.files) walk(f); else if (!f.unpacked && f.offset != null) end = Math.max(end, Number(f.offset) + f.size); } })(header);
+  const want = 8 + headerSize + end;   // 8 = 헤더 크기 pickle
+  for (const t0 = Date.now(); fs.statSync(out).size < want;) {
+    if (Date.now() - t0 > 10000) throw new Error(`asar 덜 써짐 ${fs.statSync(out).size}/${want}: ${out}`);
+    await new Promise((r) => setImmediate(r));   // 고정 잠 아님 — 조건(크기)을 한 바퀴마다 다시 잰다
+  }
+}
 
 function fakeApp() {
   const dir = mkTmpRoot('gd-minify-');
