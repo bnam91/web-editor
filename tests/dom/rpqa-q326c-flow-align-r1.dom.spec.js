@@ -42,14 +42,16 @@ const flowUi = (page) => page.evaluate(() => {
   return { n: bs.length, dis: bs.filter((b) => b.disabled).length, active: bs.filter((b) => b.classList.contains('active')).map((b) => b.dataset.floatAlign).join() };
 });
 
-test('R1a ① Position 오른 → Typography 글 정렬 왼 = 상자·키·눌린 칸 셋 다 왼', async ({ page }) => {
+/* ★기대 바뀜(까닭 = 지디 판정 (a) · 326-r2 · Figma 글 정렬은 상자를 안 움직인다) — Typography 글 정렬 = «글만» · 상자·키·눌린 칸은 Position 이 둔 오른쪽 그대로(옛 기대: 셋 다 왼) */
+test('R1a ① Position 오른 → Typography 글 정렬 왼 = 글만 왼 · 상자·키·눌린 칸 오른 그대로', async ({ page }) => {
   const errs = await scene(page);
   await btn(page, 'r').click({ timeout: 3000 });
   expect(side(await place(page)), '전제: 오른쪽').toBe('right');
   await page.locator('#panel-right .prop-align-btn[data-align="left"]').first().click({ timeout: 3000 });
   await reopen(page);
   const p = await place(page);
-  expect({ key: p.key, side: side(p), active: (await flowUi(page)).active }).toEqual({ key: 'left', side: 'left', active: 'l' });
+  const ta = await page.evaluate(() => document.getElementById('rTb').querySelector('[class^="tb-"]').style.textAlign);
+  expect({ key: p.key, side: side(p), active: (await flowUi(page)).active, ta }).toEqual({ key: 'right', side: 'right', active: 'r', ta: 'left' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -124,7 +126,7 @@ test('R5 ⑤ 옛 여러 칸 줄 안 맨 글(.row > .col > 글) — 막힘 단추
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('R6 ⑥ 키 있던 글 프레임(폭 300 · right) — 프레임 free→stack 뒤 = 키 없음 · ⌘Z 한 번에 키 돌아옴', async ({ page }) => {
+test('R6 ⑥ 키 있던 글 프레임(폭 300 · right) — 프레임 stack→free 뒤 = 키 없음 · ⌘Z 한 번에 키 돌아옴', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1200 });
   const errs = await bootApp(page);
   const ids = await page.evaluate(async () => {
@@ -141,11 +143,10 @@ test('R6 ⑥ 키 있던 글 프레임(폭 300 · right) — 프레임 free→sta
   await page.mouse.click(L[0], L[1]);
   await page.locator('#ss-to-free-btn').click(); await expect(page.locator('#ss-to-stack-btn'), '패널이 free 로').toBeVisible();
   const key = () => page.evaluate((id) => document.getElementById(id).dataset.align ?? null, ids.tf);
-  expect(await key(), '전제: free 로 가도 키 그대로').toBe('right');
-  await page.locator('#ss-to-stack-btn').click(); await expect(page.locator('#ss-to-free-btn'), '패널이 stack 으로').toBeVisible();
-  const afterStack = await key();
+  /* ★기대 바뀜(까닭 = 지디 리뷰 2회차 ③ · 326-r2) — stack→free 가 alignSelf 지울 때 키도 걷는다(옛 기대: free 로 가도 키 그대로 · free→stack 에서 걷힘) */
+  const afterFree = await key();
   await page.keyboard.press('Meta+z');
-  await expect.poll(() => page.evaluate((id) => document.getElementById(id).dataset.freeLayout || 'stack', ids.root), '⌘Z = free 로').toBe('true');
-  expect({ afterStack, undo: await key() }).toEqual({ afterStack: null, undo: 'right' });
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id).dataset.freeLayout || 'stack', ids.root), '⌘Z = stack 으로').toBe('stack');
+  expect({ afterFree, undo: await key() }).toEqual({ afterFree: null, undo: 'right' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
