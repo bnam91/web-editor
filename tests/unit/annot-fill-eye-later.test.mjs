@@ -10,11 +10,14 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ANN = fs.readFileSync(path.join(ROOT, 'js', 'props', 'prop-annotation.js'), 'utf8');
 
-test('E1 주석 Fill 눈 툴팁 = «칠 숨김은 다음 판»(기본 «곧 지원» 아님)', () => {
-  assert.match(ANN, /const FILL_EYE_LATER = '칠 숨김은 다음 판';/);
-  assert.match(ANN, /fillSectionHTML\(\{ prefix: 'annot-fill', hiddenWhy: FILL_EYE_LATER,/);
+/* ★기대 바뀜(157 FILL-EYE-HIDDEN-KEY-4BLOCKS · 탑 queue13) — 보류 표식은 진짜 눈으로 바뀜: 키 = 블럭 속성 data-fill-hidden(명부 밖 ·
+ *   rebindAll 은 ANNOT_DATA_KEYS 만 덮어쓰고 블럭 속성을 안 지움 → 리로드·⌘Z 에 남음 = rpqa-q157-fill-eye Q1 왕복) · 그리기 = css 한 줄 */
+const CSS = fs.readFileSync(path.join(ROOT, 'css', 'editor-blocks.css'), 'utf8');
+test('E1 주석 Fill 눈 = 산다(보류 낱말 0 · hiddenWhy \'\' · hidden = fillHiddenOf)', () => {
+  assert.doesNotMatch(ANN, /칠 숨김은 다음 판/);
+  assert.match(ANN, /fillSectionHTML\(\{ prefix: 'annot-fill', hiddenWhy: '', hidden: fillHiddenOf\(block\),/);
 });
-test('E2 [지킴] 눈은 막힘 그대로 — 숨김 키 0 · hide 어댑터 0', () => {
-  assert.doesNotMatch(ANN, /hiddenWhy: ''/);
-  assert.doesNotMatch(ANN, /setFillHiddenKey|fillHiddenOf/);
+test('E2 숨김 = setFillHiddenKey 한 곳 · 그리기 = 라벨 상자 배경만 투명(labelBg 키 그대로)', () => {
+  assert.match(ANN, /hide: \(on\) => setFillHiddenKey\(block, on\)/);
+  assert.match(CSS, /\.annotation-block\[data-fill-hidden="1"\] \.annot-label \{ background: transparent !important; \}/);
 });

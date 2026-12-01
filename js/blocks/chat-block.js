@@ -115,7 +115,7 @@ function renderChatBlock(block) {
 
   block.innerHTML = messages.map((msg, idx) => {
     const isLeft = msg.align !== 'right';
-    const bg     = isLeft ? bgLeft  : bgRight;
+    const bg     = isLeft ? (block.dataset.fillHidden === '1' ? 'transparent' : bgLeft) : bgRight;   // 157 Fill 눈 — 숨김 키(setFillHiddenKey)면 좌측 몸·꼬리 칠만 안 함 · 색 키 그대로
     const color  = isLeft ? colorLeft : colorRight;
     const dir    = isLeft ? 'left' : 'right';
     const tailTransform = isLeft ? 'transform="scale(-1,1) translate(-19,0)"' : '';

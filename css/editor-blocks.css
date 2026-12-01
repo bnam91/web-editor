@@ -5030,6 +5030,8 @@ html.tgs-selecting .tgs:focus-within {
 .text-block[data-fill-hidden="1"] [style*="background-clip"] { background-image: none !important; }
 .text-block[data-fill-hidden="1"] svg.lnr-svg text { fill-opacity: 0 !important; }
 .section-block[data-fill-hidden="1"] { background-color: transparent !important; }
+/* 157 주석 Fill 눈 — 라벨 상자 배경만(labelBg 키 그대로 · 그리는 길이 셋이라 인라인을 이기는 한 줄) */
+.annotation-block[data-fill-hidden="1"] .annot-label { background: transparent !important; }
 .grid-block[data-fill-hidden="1"] > .grd-bg { background-color: transparent !important; }   /* 217 16판 ② 그리드 블럭 배경 = 색 칠만(그림·그림자·외곽선 .grd-edge = 다른 칠 그대로 · FigCraft draw.rs:156 칠마다 따로) */
 .section-block[data-fill-hidden="1"]:not([data-bg-img]):not([data-bg-note]):not([data-bg-mesh]):not(.sec-bg-empty) { background-image: none !important; }
 
