@@ -14,7 +14,7 @@ import { wireLabelSection }    from './prop-text-wireup-label.js';
 import { wireAlignSection }    from './prop-text-wireup-align.js';
 import { wireTextEditSection, isHighlightOn, isDotOn, isGlowOn } from './prop-text-wireup-text-edit.js';
 import { wireSpacingSection }  from './prop-text-wireup-spacing.js';
-import { wirePositionSection } from './prop-text-wireup-position.js';
+import { wirePositionSection, textFlowBoxOf } from './prop-text-wireup-position.js';
 import { wirePaddingSection }  from './prop-text-wireup-padding.js';
 import { wireShadowSection, readShadowState } from './prop-text-wireup-shadow.js';
 import { wireStrokeSection, readStrokeState } from './prop-text-wireup-stroke.js';   /* ★1012t1E1 Stroke(외곽선 · 내부/가운데/외부) */
@@ -335,6 +335,7 @@ export function showTextProperties(tb) {
     showGlow: true, isGlow, glowK,
     glowColorHtml: colorFieldHTML({ idPrefix: 'txt-glow-color', hex: glowColor, alpha: parseAlphaFromColor(glowColor) || 100 }),
     isOverlayBlock,
+    flowAlignKey: textFlowBoxOf(tb).dataset.align || '',   /* 326 덧 */
     showAnimGif: !isOverlayTb,   /* U6 — 보이되 안 눌림(현빈 08-28 「보이되 안 눌린다」 · 261021 「어드민용으로만 공개」) · U2 의 «안 보이면 절째 없음»을 되돌림 */
   }));
 
