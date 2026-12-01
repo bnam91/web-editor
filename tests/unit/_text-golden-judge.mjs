@@ -101,7 +101,7 @@ function panelModel(html) {
       sec,
       isHeader,
       title,
-      labels: all(e).filter((k) => (has(k, 'prop-label') || has(k, 'prop-field-label')) && !has(k, 'prop-sec-sub') && !inBand(k, band)).map((k) => text(k).trim()),
+      labels: all(e).filter((k) => (has(k, 'prop-label') || has(k, 'prop-field-label')) && !has(k, 'prop-sec-sub') && !inBand(k, band) && k.attrs['data-pos-xy'] == null).map((k) => text(k).trim()),   // readPanel 과 같은 예외 한 줄(323 · 현빈 11577 — Position 절 X/Y 줄 윗라벨 «Position» 표식 data-pos-xy)
       controls: all(e).filter((k) => ['input', 'select', 'button', 'textarea'].includes(k.tag) && !inBand(k, band)).map((c) => {
         const type = c.tag === 'input' ? (c.attrs.type || 'text') : c.tag;
         const prev = prevEl(c);
@@ -329,9 +329,10 @@ function layAppStdAllow(o, n) {
   /* ③c 표준 Position 머리 슬라이드 모드(ui-pos-slide · 부품 _position-section · 시트 222 · 탑 워커 pos 261125) — Position 절 «머리» 안에서만 */
   for (const sec of all(n).filter((k) => has(k, 'prop-section') && k.attrs['data-sec'] === 'position')) {
     for (const head of els(sec).filter((k) => has(k, 'prop-sec-head'))) for (const b of all(head).filter((k) => k.tag === 'button' && has(k, 'ui-pos-slide') && k.attrs['data-part'] === 'end-slot')) { out.cAdd.push(ctlStr(b)); out.iAdd.push(b.attrs.id); }
-    /* ③d 0.9.14 B11 — 텍스트 X/Y = 부품 몸(overlay-float floatPositionRowHTML): 그 줄 머리 라벨 «X / Y» 생김 허용 — Position 절 몸 안 · 바로 뒤 형제가 txt X 칸 든 줄일 때만 */
+    /* ③d 0.9.14 B11 — 텍스트 X/Y = 부품 몸(overlay-float floatPositionRowHTML): 그 줄 머리 라벨 생김 허용 — Position 절 몸 안 · 바로 뒤 형제가 txt X 칸 든 줄일 때만
+       ★기대 바뀜(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577): 낱말 «X / Y» → «Position»(표식 data-pos-xy) */
     for (const body of els(sec).filter((k) => !has(k, 'prop-sec-head'))) { const kids = els(body);
-      kids.forEach((k, i) => { if (has(k, 'prop-field-label') && text(k).trim() === 'X / Y' && kids[i + 1] && all(kids[i + 1]).some((x) => x.attrs.id === 'txt-x-number')) out.lAdd.push('X / Y'); }); }
+      kids.forEach((k, i) => { if (has(k, 'prop-field-label') && k.attrs['data-pos-xy'] != null && text(k).trim() === 'Position' && kids[i + 1] && all(kids[i + 1]).some((x) => x.attrs.id === 'txt-x-number')) out.lAdd.push('Position'); }); }
   }
   return out;
 }
