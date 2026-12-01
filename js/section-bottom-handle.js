@@ -104,8 +104,8 @@
         if (!wrote) return;
         next = pinned ? ht0 : mh0;
       } else {
-        const v = Math.round(h0 + dy);
-        /* ★블럭 높이까지만 줄인다 · 끝까지 줄이면 바닥을 없앤다(현빈 「없앤다」) · 상한 없음 / ⑦ 핀이면 height · 하한 pinMin */
+        const v = Math.min(window.sectionPin?.MAX_H ?? Infinity, Math.round(h0 + dy));   // 325 덧(지디 판정 · 현빈 «5000까지») — 상한 = 입력칸과 같은 수(section-pin MAX_H 하나) · 옛 문서 5000 넘는 값은 끌 때만 깎임
+        /* ★블럭 높이까지만 줄인다 · 끝까지 줄이면 바닥을 없앤다(현빈 「없앤다」) · 상한 = 위 MAX_H / ⑦ 핀이면 height · 하한 pinMin */
         next = pinned ? Math.max(pinMin, v) + 'px' : (v > nat ? v + 'px' : '');
       }
       if (next === (pinned ? sec.style.height : sec.style.minHeight)) return;   // 값이 안 바뀌면 쓰지도 기록하지도 않는다
