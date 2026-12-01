@@ -560,16 +560,13 @@ function _renderAutoPanel(ss) {
       <div class="prop-row"${canFullBleed ? '' : ' style="opacity:.55"'}>
         ${checkHTML({ id: 'ss-fullbleed-toggle', label: '패딩 제외', checked: isFullBleed, blockedWhy: canFullBleed ? '' : String(_fbWhy || '지금은 패딩 제외를 쓸 수 없습니다') })}   <!-- 막힘 = aria-disabled + 까닭 title(태양 §2c) -->
       </div>`}   <!-- 옛 까닭 줄(prop-hint) 걷음 — 같은 _fbWhy 가 막힌 체크 title(B10 · 0.9.14 std2) -->
+      ${_cellParts ? '' : `<div class="prop-row">
+        ${checkHTML({ id: 'ss-clip-toggle', label: 'Clip content', checked: clipsContent(ss) })}
+      </div>`}   <!-- ★327(지디·탑 261201) — 내용 자르기 = Padding 절 맨 아래 «Clip content»(Figma 꼴 · 키 data-clip-content 그대로 · 옛 자리 Appearance) -->
 `),
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: 80, corners: readCorners(ss.dataset, 'radius', radius) } })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
-      <!-- ★내용 자르기(현빈 2026-09-30 「피그마처럼 프레임마다 켬/끔, 기본은 끔」).
-           ⚰️★2026-10-10 — ★이 줄은 「기본이 «안 자름»」이었고 ★★거짓이 되었다:
-             ★현빈 1009t3-② 로 ★★기본이 ★★«자름»이 되었다(css/editor-blocks.css 맨 위 .frame-block).
-           ⇒ ★★켬 판정의 ★참값은 ★★js/clip-content.js 의 ★술어 ★하나다(2026-10-10 c2 에서 ★한 자리로 모았다). -->
-      ${_cellParts ? '' : `<div class="prop-row">
-        ${checkHTML({ id: 'ss-clip-toggle', label: '내용 자르기', checked: clipsContent(ss) })}
-      </div>`}
+      <!-- ★327 — 내용 자르기 줄은 Padding 절 맨 아래로(켬 판정 참값 = js/clip-content.js 술어 하나 · 기본 = 자름 · 현빈 1009t3-②) -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'ss' }) }),
       sec('fill', `
       ${fillSectionHTML({ prefix: 'ss-fill', hiddenWhy: '', hidden: fillHiddenOf(ss), on: fillOn, kind: fillKindOfCss(bgGradCss), colorHtml: colorFieldHTML({ idPrefix: 'ss-bg', hex: hexBg, alpha: bgAlpha, gradientCss: bgGradCss }) })}
@@ -577,9 +574,9 @@ function _renderAutoPanel(ss) {
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image"><div class="prop-row"><span class="prop-label">이미지</span><button class="prop-action-btn secondary" id="ss-bg-img-btn" style="flex:1">이미지 선택</button></div>
       <input type="file" id="ss-bg-img-input" accept="image/*" style="display:none">
       ${ss.dataset.bgImg ? '' : `<div id="ss-bg-empty-box">
-      <button class="prop-action-btn ${_bgEmpty ? 'primary' : 'secondary'}" id="ss-bg-img-empty" style="margin:0 0 var(--ui-space-1_5);"
+      <div class="prop-row"><span class="prop-label">체커</span><button class="prop-action-btn ${_bgEmpty ? 'primary' : 'secondary'}" id="ss-bg-img-empty" style="flex:1"
         title="이미지를 넣기 «전»에 자리만 잡아 둔다. 내보내기엔 무늬가 안 나간다">
-        ${_bgEmpty ? '체크 배경 끄기' : '체크 배경으로 두기'}</button>
+        ${_bgEmpty ? '체크 배경 끄기' : '체크 배경으로 두기'}</button></div>${/* rpqa g4#4 — 맨 단추 줄 → 위 «이미지» 줄과 같은 «라벨 + 단추» 줄(id·글·배선 무변) */ ''}
       ${_bgEmpty ? `<div class="prop-row" style="margin-top:4px;" title="이 프레임의 체크 배경만 어둡게 합니다 — 흰 글자가 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.">
         <span class="prop-label prop-label--auto">체커 어둡게</span>
         <div class="prop-radio-group">

@@ -77,12 +77,12 @@ test('R1 ★Body → Tag → Body — 태그 칸이 제 절(Appearance·Fill·Si
   const errs = await scene(page);
   await openText(page);
   /* ★기대 바뀜(표준 Appearance A3 · 현빈 261124 L-4/7) — 태그 모서리 = 숫자 칸 label-radius-number 하나(슬라이더 걷음) */
-  const where = () => page.evaluate(() => Object.fromEntries(['label-radius-number', 'label-bg-color', 'label-pill-height-number', 'label-shape-pill']
+  const where = () => page.evaluate(() => Object.fromEntries(['label-radius-number', 'label-bg-color', 'label-pill-height-number', 'label-shape-select']
     .map((id) => [id, document.getElementById(id)?.closest('.prop-section[data-sec]')?.dataset.sec ?? null])));
   expect(Object.values(await where()), '[전제] Body 엔 태그 칸 0').toEqual([null, null, null, null]);
   await page.click('#type-section [data-cls="tb-label"]');
   await expect(page.locator('#label-radius-number')).toBeAttached();
-  expect(await where()).toEqual({ 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-pill-height-number': 'size', 'label-shape-pill': 'appearance' });   // ★기대 바뀜(rpqa asks A8 · 지디 261128 «Tag Style = Appearance» — Tag 꼴 고르기 칩이 Typography 에서 Appearance 로)
+  expect(await where()).toEqual({ 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-pill-height-number': 'size', 'label-shape-select': 'kind' });   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style = Kind 절 «Style» 드롭다운 ·   // ★기대 바뀜(rpqa asks A8 · 지디 261128 «Tag Style = Appearance» — Tag 꼴 고르기 칩이 Typography 에서 Appearance 로)
   await expect(page.locator('#type-section [data-cls="tb-label"]'), '다시 그린 패널도 Tag 가 active').toHaveClass(/active/);
   /* a11y — 다시 그린 뒤 포커스가 누른 타입 단추에 있다. 양성대조: wireTypeSection 의 `…[data-cls=…]?.focus()` 를 지우면 빨강(포커스가 body) */
   expect(await page.evaluate(() => document.activeElement?.matches?.('#type-section [data-cls="tb-label"]') ?? false), '포커스가 Tag 단추로 돌아왔다').toBe(true);

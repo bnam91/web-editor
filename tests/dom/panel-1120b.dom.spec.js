@@ -51,7 +51,7 @@ test('A1 Asset — 정렬 줄이 Position 절 · 라벨 «Alignment»(.prop-fiel
   const errs = await open(page, 'asset');
   expect(await secOf(page, '#asset-align-group')).toBe('position');
   const r = await page.evaluate(() => {
-    const g = document.getElementById('asset-align-group');
+    const g = document.getElementById('asset-align-group').closest('.prop-row') || document.getElementById('asset-align-group');   // ★기대 바뀜(334 — 정렬 무리가 공통 꼴 .prop-row 안 · 라벨은 그 줄 앞 형제)
     return { label: g.previousElementSibling?.classList.contains('prop-field-label') ? g.previousElementSibling.textContent.trim() : null,
              kor: [...document.querySelectorAll('#panel-right .prop-label, #panel-right .prop-field-label')].some((e) => e.textContent.trim() === '정렬'),
              layout: !!document.querySelector('#panel-right .prop-section[data-sec="layout"]') };

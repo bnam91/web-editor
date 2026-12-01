@@ -42,7 +42,7 @@ async function enterEdit(page, id) {
 }
 /* 줄이 «보이는가» = 줄 rect 가 스크롤 조상(패널)의 보이는 rect 안 · elementFromPoint(줄 가운데) 가 그 줄 안 */
 const rowVisible = (page, inputId) => page.evaluate((inputId) => {
-  const row = document.getElementById(inputId)?.closest('.prop-row'); if (!row) return { ok: false, why: 'no row' };
+  const row = document.getElementById(inputId)?.closest('.prop-row, .prop-color-row'); if (!row) return { ok: false, why: 'no row' };   // ★기대 바뀜(rpqa g4 #9 — 카테고리 색상 줄 = Selection Colors 의 .prop-color-row)
   let s = row.parentElement; while (s && !(s.scrollHeight > s.clientHeight && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
   const r = row.getBoundingClientRect(), v = s ? s.getBoundingClientRect() : { top: 0, bottom: innerHeight };
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

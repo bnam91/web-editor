@@ -166,7 +166,7 @@ test('L5 라벨 → 형태 «텍스트» → Body: 프리셋이 넣은 검은색
   const errs = await bootTall(page);
   await select(page, 'tb1');
   await typeBtn(page, 'tb-label').click();
-  await page.click('#label-shape-text');
+  await page.selectOption('#label-shape-select', 'text');   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로)
   const pre = await look(page, 'tb1');
   expect(pre.inline, '★양성대조: 텍스트 프리셋이 인라인 색을 애초에 안 넣었다 — 이 검사는 아무것도 못 잰다').toBe('rgb(17, 17, 17)');
   expect(pre.mark, '프리셋이 넣은 색에 표식이 없다').toBe('rgb(17, 17, 17)');
@@ -196,15 +196,15 @@ test('L6 프리셋 초기화는 옛 표식을 버리고, 사용자가 고른 색
   await select(page, 'tb1');
   await typeBtn(page, 'tb-label').click();
   expect((await look(page, 'tb1')).mark, '라벨 전환 표식이 없다 — 검사 전제가 깨짐').toBe('rgb(255, 255, 255)');
-  await page.click('#label-shape-text');
-  await page.click('#label-shape-pill');               // 공통 초기화 → 인라인 색 없음 + 표식 폐기
+  await page.selectOption('#label-shape-select', 'text');
+  await page.selectOption('#label-shape-select', 'pill');               // 공통 초기화 → 인라인 색 없음 + 표식 폐기
   const pill = await look(page, 'tb1');
   expect(pill.inline, 'pill 프리셋이 인라인 색을 남겼다 — 검사 전제가 깨짐').toBe('');
   // ★음성대조: 고치기 전엔 초기화가 색만 비우고 표식(rgb(255,255,255))을 남겼다 → 색과 안 맞는 표식이 떠돈다
   expect(pill.mark, '프리셋 초기화가 옛 표식을 안 버렸다').toBe('');
 
   // 사용자가 텍스트 프리셋 뒤 직접 고른 색은 타입을 바꿔도 보존(표식 폐기 = text-block-color 경로)
-  await page.click('#label-shape-text');
+  await page.selectOption('#label-shape-select', 'text');
   await page.fill('#txt-color-hex', '3366ff');
   expect((await look(page, 'tb1')).mark, '사용자가 색을 고른 뒤에도 프리셋 표식이 남았다').toBe('');
   await typeBtn(page, 'tb-h2').click();

@@ -2,7 +2,7 @@ import '../graph-limits.js';   // side-effect import — window.GRAPH_LIMITS 를
 import { propPanel, state } from '../globals.js';
 import { blockHeaderHTML, escHtml, checkHTML, overlayToggleBtnHTML } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
-import { renderPanel, sec, expandSection } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, selectionColorsSectionHTML } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸 둘(라벨·숫자)
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
@@ -493,7 +493,7 @@ export function showGraphProperties(block) {
       sec('kind', `
       <div class="prop-type-group">
         ${GRAPH_TYPES.map(t => `<button class="prop-preset-btn prop-type-btn ${(chartType === t.type || (t.type === 'pie' && chartType === 'donut')) ? 'active' : ''}" id="${t.id}">${t.label}</button>`).join('\n        ')}
-      </div>${_shape.kind || ''}`),
+      </div>`),
       sec('content', `
 ${_rd ? '' : `      <div class="prop-row">
         ${checkHTML({ id: 'grb-show-vlabel', label: '값 표시', checked: showVLabel })}
@@ -533,19 +533,16 @@ ${_bar.size || ''}`),
       ${layoutPadSlotHTML({ xId: 'grb-padx-number', x: padX, max: 80 })}
 ` : ''}`),
       sec('typography', `${_typoSize('grb-label', '라벨', labelSize, LABEL_SIZE_MIN, 28)}${_bar.typography || ''}`),   // 라벨 숫자칸 = grb-label-size-number(옛 grb-label-number · 부품 계약) · 저장 키 labelSize 그대로
+      /* rpqa g4 #9(탑 판정 0.9.14) — 값·카테고리 라벨 색 = 글 부위 색 → Fill 밖 Selection Colors(S14 · 채팅 본보기 · 칸·id·배선 그대로) · 글 아닌 부위 색(바·선·면·격자·트랙)은 지디 판정대로 Fill 부위 줄 그대로
+         ★«카테고리 색상» 라벨 = .prop-label--auto(E103 U27 — 56px 에서 잘림) */
+      sec('selection', selectionColorsSectionHTML([
+        ...(_rd ? [] : [{ label: '값 색상', title: '값 라벨(숫자)만 별도 색상', html: colorFieldHTML({ idPrefix: 'grb-vlabel', hex: _vlabelShown, alpha: parseAlphaFromColor(_vlabelShown) }) }]),
+        { label: '카테고리 색상', title: '카테고리 라벨(7차 입고 등)만 별도 색상', html: colorFieldHTML({ idPrefix: 'grb-xlabel', hex: _xlabelShown, alpha: parseAlphaFromColor(_xlabelShown) }) },
+      ]).replace('<span class="prop-label">카테고리 색상', '<span class="prop-label prop-label--auto">카테고리 색상')),
       /* 미카사 18판 220 — 라벨 색상 = 표준 칠 줄(눈·−) · 눈 = 숨김 키 data-fill-hidden(157 · 숨길 때만) · 아래 부위 색 줄 그대로 */
       sec('fill', `
       <span class="prop-field-label" title="값 라벨(숫자) + 카테고리 라벨 둘 다 일괄 적용. 아래 항목별로 따로 설정 가능">라벨 색상</span>
       ${fillSectionHTML({ prefix: 'grb-fillsec', hiddenWhy: '', hidden: fillHiddenOf(block), colorHtml: colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha }) })}
-${_rd ? '' : `      <div class="prop-row" title="값 라벨(숫자)만 별도 색상">
-        <span class="prop-label">값 색상</span>
-        ${colorFieldHTML({ idPrefix: 'grb-vlabel', hex: _vlabelShown, alpha: parseAlphaFromColor(_vlabelShown) })}
-      </div>`}
-      <!-- ★E103 U27(2026-10-05): 「카테고리 색상」·「카테고리 표시」는 56px 고정 라벨에서 잘렸다(sw60/cw56 실측) — 기존 변형 .prop-label--auto(css/editor-props.css, 「그리드 가이드」 선례)를 쓴다. 전역 56px 은 안 건드린다. -->
-      <div class="prop-row prop-row--wide" title="카테고리 라벨(7차 입고 등)만 별도 색상">
-        <span class="prop-label prop-label--auto">카테고리 색상</span>
-        ${colorFieldHTML({ idPrefix: 'grb-xlabel', hex: _xlabelShown, alpha: parseAlphaFromColor(_xlabelShown) })}
-      </div>
 ${_bar.fill || ''}
     ${chartType === 'bar-pair' ? `
       <div class="prop-row">
@@ -575,6 +572,8 @@ ${_bar.fill || ''}
       sec('stroke', chartType === 'line' ? strokeSectionHTML({ prefix: 'grb-stroke', noColor: true, noAlign: true, width: strokeWidth, minWidth: 1, maxWidth: 12, widthId: 'grb-stroke-number' })
         : (_rd ? (window.graphRadialStrokeHTML?.(block) || '') : '')),   // ★0.9.14 168 방사형 연결선 = 표준 Stroke(몸·배선 = js/graph-radial.js · 새 키 radialLine* 비면 CSS 겉)
       sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: '그림자', body: pieShadowSectionHTML(block.dataset) }) : '', { headTools: _isPie ? '' : fxAddOffHTML('grb', '이 그래프 유형에 붙일 효과가 없다 — 그림자는 원(파이) 그래프만') }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
+      /* rpqa g4 #39(탑 판정 0.9.14) — 실루엣 고르기·파일·최대값 = 막대 고유 설정 → Type 띠에서 빼 special «Shape»(원형 «Pie»·꺾은선 «Line» 과 같은 자리 · Type 띠 높이 변형마다 같음) · id·배선 그대로 */
+      sec('special', _shape.kind || '', { title: 'Shape' }),
       sec('special', chartType === 'line' ? `
       ${_numSlot({ id: 'grb-point-number', label: '점 크기', min: 0, max: 16, value: pointRadius })}
       <div class="prop-row">
@@ -1190,7 +1189,7 @@ window.grbPieDropSlicePanel = dropPieSlicePanel;   // 1013t1C4 고침 2 — 조�
  *   새 절 0 · 새 키 0 · 옮김 0. 강조 = 섹션 검색 «깜빡임»(ss-flash-pulse 0.7s ×3)과 같은 박자 · 선택 채움 토큰 --sel-color-fill.
  *   park = 패널로 가는 blur 면 편집을 세운다(drag-utils 는 _text-selection 을 직접 import 하지 않는다 — 모듈 하네스가 drag-utils 의 named import 를 404 로 준다). */
 function _revealGraphLabelRows() {
-  const rows = ['grb-label-size-number', 'grb-xlabel-color'].map(id => document.getElementById(id)?.closest('.prop-row')).filter(Boolean);
+  const rows = ['grb-label-size-number', 'grb-xlabel-color'].map(id => document.getElementById(id)?.closest('.prop-row, .prop-color-row')).filter(Boolean);   // #9 — 카테고리 색상 줄 = Selection Colors 의 .prop-color-row
   if (!rows.length) return;
   rows[rows.length - 1].scrollIntoView({ block: 'nearest' }); rows[0].scrollIntoView({ block: 'nearest' });   // 두 줄 다 — 첫 줄만 데려가면 둘째 줄은 패널 길이에 따라 화면 밖(234 Position 절이 패널을 늘려 R3 가 맞음)
   const fill = getComputedStyle(document.documentElement).getPropertyValue('--sel-color-fill').trim() || 'rgba(74, 158, 255, 0.12)';

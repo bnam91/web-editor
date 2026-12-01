@@ -211,11 +211,11 @@ export function showAssetProperties(ab) {
       /* 1120b A1(현빈 261120) — 정렬 줄 = Position 절 · 라벨은 텍스트 블럭 Layout 과 같은 꼴(.prop-field-label «Alignment» + .prop-align-group) */
       sec('position', `${isFloatOverlay ? '' : `
       <span class="prop-field-label">Alignment</span>${/* 현빈 261123 S1-4 — 떠 있으면 흐름용 가로 정렬은 뜻이 없어 걷고 위 부모 기준 6칸이 그 자리(시안 8910 floatalign) · S13 g1#23 — 순서 = Alignment → X/Y(글·디바이더·iconify 와 같게 · 옛 X/Y 먼저) */ ''}
-      <div class="prop-align-group" id="asset-align-group">
-          ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: currentAlign==='left', attrs: { 'data-align': 'left' } })}
-          ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: currentAlign==='center', attrs: { 'data-align': 'center' } })}
-          ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: currentAlign==='right', attrs: { 'data-align': 'right' } })}
-      </div>`}
+      <div class="prop-row" style="gap:var(--ui-space-1_5)">${/* 334 POSITION-ASSET-LABEL-SPACING-01(현빈 11585) — 줄 꼴·간격 = 공통 부품 floatAlignRowHTML(.prop-row 틈 · 무리 늘림 · 단추 고르게) · id·data-align·배선 무변 */ ''}<div class="prop-align-group" id="asset-align-group" role="group" aria-label="가로 정렬" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
+          ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: currentAlign==='left', attrs: { 'data-align': 'left' }, style: 'flex:1 1 0;min-width:0;padding:0' })}
+          ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: currentAlign==='center', attrs: { 'data-align': 'center' }, style: 'flex:1 1 0;min-width:0;padding:0' })}
+          ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: currentAlign==='right', attrs: { 'data-align': 'right' }, style: 'flex:1 1 0;min-width:0;padding:0' })}
+      </div></div>`}
       ${positionSectionHTML({ prefix: 'asset', posEl: floatPosEl, flowAlign: false })}`, { headTools: positionHeadToolsHTML({ prefix: 'asset', ialId: 'asset-float-toggle', ialOn: isFloatOverlay, rotCan: false }) }),
       /* ★표준 Layout L1(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 슬라이더 걷음 · 숫자 칸 id·범위 무변 · 비율 사슬 기본 켬(에셋 · 키 = dataset.ratioLock 다를 때만) */
       sec('size', layoutSizeRowHTML({ prefix: 'asset', chain: { on: ratioLockOn(ab, ASSET_RATIO_DEFAULT), blocked: currentW >= 860 ? LAY_FULLW_WHY : null },   // 꽉참(줄 폭) = 사슬 막힘(지디 261125 ⒜ · 저장 키 무변)
@@ -224,7 +224,10 @@ export function showAssetProperties(ab) {
       sec('padding', `
       <div class="prop-row">
         ${checkHTML({ id: 'asset-padx-toggle', label: '패딩 제외', checked: usePadX })}
-      </div>`),
+      </div>
+      <div class="prop-row">
+        ${checkHTML({ id: 'asset-clip-toggle', label: 'Clip content', checked: clipsContent(ab) })}
+      </div>`),   // ★327(지디·탑 261201) — 내용 자르기 = Padding 절 맨 아래 «Clip content»(Figma 꼴 · 키 data-clip-content 그대로 · 옛 자리 Appearance)
       // 모서리(radius)는 어디서나 Appearance(§8 Q2) · 내용 자르기 · 옛 「그레인」
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'asset', op: { value: window.readBlockOpacity?.(ab) ?? 100 }, radius: { numberId: 'asset-r-number', value: currentR, max: R_MAX, corners: readStyleCorners(ab) } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
@@ -233,9 +236,7 @@ export function showAssetProperties(ab) {
            ★★켬 판정은 ★js/clip-content.js 의 ★★술어 ★하나가 한다 — ⛔여기서 ★다시 세지 ★않는다.
            ⛔★★이 주석에 ★★백틱을 ★쓰지 ★마라 — ★★여기는 ★★템플릿 리터럴 ★안이고 ★백틱이 ★리터럴을 ★끊는다
              (★2026-10-10 에 ★실제로 ★끊었다 · ★내 명부의 ★「in-template 주석이 ★JS 를 깨뜨렸다」 그 자리) -->
-      <div class="prop-row">
-        ${checkHTML({ id: 'asset-clip-toggle', label: '내용 자르기', checked: clipsContent(ab) })}
-      </div>`, { headTools: appearanceHeadToolsHTML({ prefix: 'asset' }) }),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) · 머리 눈 = 표준 Appearance A3 */
+`, { headTools: appearanceHeadToolsHTML({ prefix: 'asset' }) }),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) · 머리 눈 = 표준 Appearance A3 */
       // 옛 「Background」
       sec('fill', bgSection, { headTools: fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn }) }),   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커)이면 머리 ＋
       // 옛 「Border」

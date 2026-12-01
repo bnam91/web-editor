@@ -217,6 +217,22 @@ window.__revertTableRowToImg = _revertTableRowToImg;
 // ③ 「행별 높이」 절 접힘 상태 — 기본 «접힘». 공용 discSec*(js/props/_helpers.js · 키 'tbl-rowh' · 블록 id 별 ⇒ ⌘Z 교체에도 유지).
 //    ⚠️dataset 에 두지 않는 이유: UI 상태가 사용자 문서(저장 HTML)에 새어 들어가면 안 된다.
 
+/* 새 칸 하나(열 끝 더함 · 308 가운데 끼우기 한 벌 = window.__tblNewCell) — ref 칸의 class·인라인 꼴을 물려받고 span 은 뺌 · 헤더 = «항목» ·
+   place(cell) 로 제자리에 꽂은 «뒤» 그림 행이면 그림 칸(꽂힌 뒤라야 _bindTableRowImg 가 그 칸을 본다). */
+function _tblNewCell(ref, isHead, tr, place) {
+  const cell = document.createElement(isHead ? 'th' : 'td');
+  cell.setAttribute('contenteditable', 'false');
+  if (ref) { if (ref.className) cell.className = ref.className; cell.classList.remove('cell-selected'); if (ref.style.cssText) cell.style.cssText = ref.style.cssText; cell.removeAttribute('rowspan'); cell.removeAttribute('colspan'); }
+  if (isHead) cell.textContent = '항목';   // ★헤더는 일반 텍스트(2026-09-03 현빈)
+  place(cell);
+  if (!isHead && tr.dataset.rowImg === 'true') {
+    cell.style.padding = '0'; cell.style.position = 'relative';
+    cell.appendChild(_makeImgCellPlaceholder(tr)); _bindTableRowImg(tr);
+  }
+  return cell;
+}
+window.__tblNewCell = _tblNewCell;
+
 /* 0.9.14 표 7단계 — 칸 수 바꾸기 한 문(블럭 패널 그리드 피커 · 캔버스 손잡이도 이것을 부른다 = window.tblResizeTo).
    옛 ± 단추 넷의 몸통을 한 자리로: 행 = 끝에 더함/뺌(새 행 높이 = rowH 또는 마지막 행 실측) · 열 = 마지막 칸 꼴을 물려받아 더함/뺌(그림 행이면 그림 칸).
    ⌘Z 한 번 = 한 번 고른 것(push-after · 패널 규약). 줄인 칸의 글은 ⌘Z 로 돌아온다.
@@ -268,18 +284,7 @@ function _tblResizeTo(block, cols, rows) {
     table.querySelectorAll('tr').forEach(tr => {
       const isHead = !!tr.closest('thead');
       const k = isHead ? cols - tr.children.length : cols - C0;   // 본문 = 행마다 논리 칸 C0 → 끝에 cols−C0 개(rowspan 으로 덮인 행도 끝 자리는 비어 있다)
-      for (let i = 0; i < k; i++) {
-        const ref = tr.lastElementChild;
-        const cell = document.createElement(isHead ? 'th' : 'td');
-        cell.setAttribute('contenteditable', 'false');
-        if (ref) { if (ref.className) cell.className = ref.className; cell.classList.remove('cell-selected'); if (ref.style.cssText) cell.style.cssText = ref.style.cssText; cell.removeAttribute('rowspan'); cell.removeAttribute('colspan'); }
-        if (isHead) cell.textContent = '항목';   // ★헤더는 일반 텍스트(2026-09-03 현빈)
-        tr.appendChild(cell);
-        if (!isHead && tr.dataset.rowImg === 'true') {
-          cell.style.padding = '0'; cell.style.position = 'relative';
-          cell.appendChild(_makeImgCellPlaceholder(tr)); _bindTableRowImg(tr);
-        }
-      }
+      for (let i = 0; i < k; i++) _tblNewCell(tr.lastElementChild, isHead, tr, (cell) => tr.appendChild(cell));
     });
     if (htr) [...hm1].sort((a, b) => b[0] - a[0]).forEach(([s0, n]) => {
       const th = htr.children[s0]; if (!th) return;

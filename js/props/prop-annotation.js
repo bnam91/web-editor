@@ -713,7 +713,7 @@ export function showAnnotationProperties(block) {
   borderSwatch?.classList.toggle('swatch-none', labelBorderAlpha === 0);
 
   /* 미카사 19판 C 220 — − = 칠 지우기: labelBg 'transparent'(옛 «투명도 0» 값 · 키를 안 지움 = 닫힌 명부 ANNOT_DATA_KEYS 순서 지킴) · 이력 한 칸 · 눈 = 157 숨김 키(블럭 속성 · 명부 밖 — rebindAll 은 명부 키만 덮어쓰고 블럭 속성을 안 지움 · 그리기 = css editor-blocks F6-2b) */
-  wireFillSection({ prefix: 'annot-fill', adapter: { hide: (on) => setFillHiddenKey(block, on), none: () => { fillLast.set(block.id, st.labelBg); _writeProps(block, { labelBg: 'transparent' }); showAnnotationProperties(block); },
+  wireFillSection({ prefix: 'annot-fill', adapter: { hide: (on) => setFillHiddenKey(block, on), none: () => { fillLast.set(block.id, _readState(block).labelBg);   /* 331 덧 2(미카사 54판 A2) — 누르는 «그 순간» 값(옛: 패널 열 때 st 를 기억 → HEX 바꾼 뒤 − ＋ 가 옛 색) */ _writeProps(block, { labelBg: 'transparent' }); showAnnotationProperties(block); },
     add: () => { _writeProps(block, { labelBg: fillLast.get(block.id, window.ANNOT_DEFAULTS?.labelBg || st.labelBg) }); showAnnotationProperties(block); },   /* 331 덧 ＋ = 지우기 전 색 · 없으면 기존 기본 색(ANNOT_DEFAULTS · 새 hex 0) */
     commit: () => window.pushHistory?.('라벨 배경') } });
   wireColorField('annot-label-bg', {

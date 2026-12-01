@@ -99,6 +99,7 @@ async function scene(page, kind) {
 }
 const ev = (fn, arg) => (page) => page.evaluate(fn, arg);
 const click = (sel) => ev((s) => document.querySelector(s).click(), sel);
+const pickVal = (sel, v) => ev(([s, v]) => { const n = document.querySelector(s); n.value = v; n.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로)
 /* 단추 무리에서 «지금 아닌» 단추 하나 누름 */
 const clickOther = (group) => ev((g) => [...document.querySelectorAll(`${g} .prop-align-btn`)].find((b) => !b.classList.contains('active')).click(), group);
 /* 선택칸을 «지금 아닌» 첫 값으로 바꿈 */
@@ -145,12 +146,12 @@ const SITES = [
   ['bubble:29 tail',                 'bubble',    '#bubble-tail-right',      click('#bubble-tail-right')],
   ['bubble:76 size-mode',            'bubble',    '#bubble-size-mode',       ev(() => { const n = document.getElementById('bubble-size-mode'); n.value = 'fixed'; n.dispatchEvent(new Event('change', { bubbles: true })); })],
   ['bubble:100 w-number',            'bubbleFixed', '#bubble-w-number',      fill('#bubble-w-number', '420')],
-  ['label:151 shape-pill',           'label',     '#label-shape-pill',       click('#label-shape-pill')],
-  ['label:160 shape-box',            'label',     '#label-shape-box',        click('#label-shape-box')],
-  ['label:169 shape-outline',        'label',     '#label-shape-outline',    click('#label-shape-outline')],
-  ['label:180 shape-circle',         'label',     '#label-shape-circle',     click('#label-shape-circle')],
-  ['label:203 shape-oval',           'label',     '#label-shape-oval',       click('#label-shape-oval')],
-  ['label:213 shape-text',           'label',     '#label-shape-text',       click('#label-shape-text')],
+  ['label:151 shape-pill',           'label',     '#label-shape-select',       pickVal('#label-shape-select', 'pill')],
+  ['label:160 shape-box',            'label',     '#label-shape-select',        pickVal('#label-shape-select', 'box')],
+  ['label:169 shape-outline',        'label',     '#label-shape-select',    pickVal('#label-shape-select', 'outline')],
+  ['label:180 shape-circle',         'label',     '#label-shape-select',     pickVal('#label-shape-select', 'circle')],
+  ['label:203 shape-oval',           'label',     '#label-shape-select',       pickVal('#label-shape-select', 'oval')],
+  ['label:213 shape-text',           'label',     '#label-shape-select',       pickVal('#label-shape-select', 'text')],
   ['text-edit:1215 color-chip',      'text',      '#txt-color-chips .cv-chip[data-cv-name="accent"]', click('#txt-color-chips .cv-chip[data-cv-name="accent"]')],
   ['zoom:477 img-clear',             'zoom',      '#zm-img-clear',           click('#zm-img-clear')],
   ['zoom:486 ab-reset',              'zoom',      '#zm-ab-reset',            click('#zm-ab-reset')],

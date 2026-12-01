@@ -105,11 +105,11 @@ test('L4 형태 버튼(Box)을 누르면 값이 36 으로 돌아가고 줄도 �
   await boot(page, HARNESS);
   await open(page, 'tb2');
   expect(await page.locator('#txt-label-padx-number').inputValue()).toBe('20');   // 인라인 20px 를 읽는다
-  await page.locator('#label-shape-box').evaluate((e) => e.click());
+  await page.selectOption('#label-shape-select', 'box');   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로)
   expect(await page.locator('#txt-label-padx-number').inputValue()).toBe('36');
-  await page.locator('#label-shape-circle').evaluate((e) => e.click());
+  await page.selectOption('#label-shape-select', 'circle');   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로)
   await expect(page.locator('#txt-label-padx-wrap')).toBeHidden();
-  await page.locator('#label-shape-pill').evaluate((e) => e.click());
+  await page.selectOption('#label-shape-select', 'pill');   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로)
   await expect(page.locator('#txt-label-padx-wrap')).toBeVisible();
   await open(page, 'tb3');
   await expect(page.locator('#txt-label-padx-wrap')).toBeHidden();
