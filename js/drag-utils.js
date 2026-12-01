@@ -20,6 +20,8 @@ function _safeGraphColor(c) {
   if (/^linear-gradient\(/i.test(s)) return (!/url\(|[;"'<>\\]/i.test(s) && _isCssBg(s)) ? s : '';
   return (/^#[0-9a-fA-F]{3,8}$/.test(s) || /^rgba?\(\s*[\d.,\s%]+\)$/i.test(s) || /^hsla?\(\s*[\d.,\s%]+\)$/i.test(s) || /^[a-zA-Z]+$/.test(s)) ? s : '';
 }
+/* 157 Fill 눈 — 숨김 키(data-fill-hidden)면 «라벨 색상» 칠만 투명(색 키 그대로) · 따로 정한 값·카테고리 색은 그대로 이긴다 */
+function _graphLabelInk(d) { return d.fillHidden === '1' ? 'transparent' : (d.labelColor || ''); }
 /* ★E152(2026-10-06) — 사용자 글자는 이 한 자리로: 카테고리 라벨 셋(E150 포함) · 값 라벨(세로 · 꺾은선 · 비교) · 비교 범례 A/B · 가로 % (innerHTML 에 날것 0). */
 function _escGraphHtml(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1526,7 +1528,7 @@ function _renderPie(block, { items, chartH, labelSize }) {
   const { geo, _vals, _m } = _pieGeoOf(block, items);
   const viewBox = _m ? `${-_m} ${-_m} ${1000 + 2 * _m} ${1000 + 2 * _m}` : '0 0 1000 1000';
   const pcts = window.GRAPH_PIE_GEOM.piePercents(_vals);                // 합이 정확히 100(최대 잔여법)
-  const _lc = d.labelColor || '';
+  const _lc = _graphLabelInk(d);
   const _vCss = (d.showVLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(d.vlabelColor || _lc)));
   const _xCss = (d.showXLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(d.xlabelColor || _lc)));
   const _solid = (c) => { const s = _safeGraphColor(c); return (s && !/gradient\(/i.test(s)) ? s : ''; };
@@ -1593,7 +1595,7 @@ function _renderPie(block, { items, chartH, labelSize }) {
  * 칸 안(실루엣 마스크 · 채움 층 · 마디)은 graph-shape.js shapeColsHTML 이 만든다. 사용자 글자는 _escGraphHtml · 색은 _safeGraphColor 만 지난다(E152). */
 function _renderGraphShape(block, { items, chartH, labelSize, valSize }) {
   const d = block.dataset, GS = window.GRAPH_SHAPE;
-  const _lc = d.labelColor || '';
+  const _lc = _graphLabelInk(d);
   const _vCss = (d.showVLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(d.vlabelColor || _lc)));
   const _xInk = (_c => _c ? `color:${_c};` : '')(_safeGraphColor(d.xlabelColor || _lc));   // 카테고리 라벨 색(소독 뒤) — 사각 쌓기 마디 라벨도 같은 값을 탄다
   const _xCss = (d.showXLabel !== '0' ? '' : 'display:none;') + _xInk;
@@ -1632,7 +1634,7 @@ function _renderGraphBody(block) {
   if (chartType === 'bar-v') {
     if (window.GRAPH_SHAPE.usesShape(block.dataset, items)) return _renderGraphShape(block, { items, chartH, labelSize, valSize });   // 1012t1G2·G3·G4 — 키가 없으면 아래 옛 분기 그대로(바이트 무변)
     // 값/카테고리 라벨 표시·색 — line 차트와 동일 시맨틱 (이전엔 bar에서 미반영되던 버그)
-    const _lc = block.dataset.labelColor || '';
+    const _lc = _graphLabelInk(block.dataset);
     const _vCss = (block.dataset.showVLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.vlabelColor || _lc)));
     const _xCss = (block.dataset.showXLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.xlabelColor || _lc)));
     const _bs = _barVSettings(block, items.length);
@@ -1755,7 +1757,7 @@ function _renderGraphBody(block) {
       `<div class="grb-line-point-dot" style="left:${o.leftPct.toFixed(2)}%;top:${o.topPct.toFixed(2)}%;width:${pointRadius * 2}px;height:${pointRadius * 2}px;${pointInlineStyle}"></div>`
     ).join('');
     // 라벨 색상 + 표시 옵션 (vlabel = 값, xlabel = 카테고리)
-    const labelColor = block.dataset.labelColor || '';
+    const labelColor = _graphLabelInk(block.dataset);
     // vlabel(값)/xlabel(카테고리) 별도 색상 — 개별 set 안 됐으면 labelColor fallback
     const vlabelColor = block.dataset.vlabelColor || labelColor;
     const xlabelColor = block.dataset.xlabelColor || labelColor;
@@ -1794,7 +1796,7 @@ function _renderGraphBody(block) {
     if (_vSelIdx >= 0) grbVLabelPick(block, _vSelIdx);   // 다시 그린 뒤 같은 색인에 되붙인다(항목 수가 줄었으면 자동으로 안 붙는다 — querySelectorAll 범위 밖)
   } else if (chartType === 'bar-pair') {
     // ── U9(BL-BOL-03): 2시리즈 비교 세로 막대 (자사 vs 경쟁) — items: [{label, value, value2}]
-    const _lc = block.dataset.labelColor || '';
+    const _lc = _graphLabelInk(block.dataset);
     const _vCss = (block.dataset.showVLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.vlabelColor || _lc)));
     const _xCss = (block.dataset.showXLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.xlabelColor || _lc)));
     const barColor  = _safeGraphColor(block.dataset.barColor  || '');   // E152 — 범례 점 · 막대 채움 모두 이 값
@@ -1839,7 +1841,7 @@ function _renderGraphBody(block) {
     const trackStyle   = `height:${trackH}px;border-radius:${trackR}px;`;
     const fillStyle    = `width:__PCT__;border-radius:${trackR}px;${barColor ? `background:${barColor};` : ''}`;
     // 값/카테고리 라벨 표시·색 — line 차트와 동일 시맨틱 (이전엔 bar-h에서 미반영되던 버그)
-    const _lc = block.dataset.labelColor || '';
+    const _lc = _graphLabelInk(block.dataset);
     const _vCss = (block.dataset.showVLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.vlabelColor || _lc)));
     const _xCss = (block.dataset.showXLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.xlabelColor || _lc)));
 

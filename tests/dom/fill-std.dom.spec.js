@@ -490,7 +490,8 @@ for (const [name, add, cls, colorId, prefix] of [
       return { parts: f.querySelectorAll('.ui-fill[data-part="fill"]').length, inLayer: !!hex?.closest('.ui-fill[data-part="fill"] > .ui-fill-layer[data-fill-index="0"]') && f.contains(hex),
         eye: document.getElementById(`${prefix}-eye`)?.getAttribute('aria-disabled') ?? null, add: !!document.getElementById(`${prefix}-add`) }; }, [colorId, prefix]);
     /* ★기대 바뀜(0.9.13 217): 섹션 눈 산다(막힘 속성 0 · 동작 = D26·D27 section 칸) · 나머지 다섯 = 눈 막힘 그대로 */
-    expect(o, '★몸 색 = 겹 줄 · 부품 하나 · 눈 막힘(섹션 = 산다) · ＋ 0').toEqual({ parts: 1, inLayer: true, eye: name === 'section' ? null : 'true', add: false });
+    /* ★기대 바뀜(0.9.14 157 FILL-EYE-HIDDEN-KEY-4BLOCKS · 탑 queue13): 주석·채팅·그래프 눈도 산다(숨김 키 + 렌더 · rpqa-q157-fill-eye Q1 이 잼) */
+    expect(o, '★몸 색 = 겹 줄 · 부품 하나 · 눈 막힘(섹션·주석·채팅·그래프 = 산다) · ＋ 0').toEqual({ parts: 1, inLayer: true, eye: ['section', 'annotation', 'chat', 'graph'].includes(name) ? null : 'true', add: false });
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }

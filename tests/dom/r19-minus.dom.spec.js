@@ -33,7 +33,7 @@ for (const C of CASES) {
 
     const rm = page.locator(`#${C.prefix}-remove`);
     await expect(rm, '− 산다(막힘 속성 0)').not.toHaveAttribute('aria-disabled', 'true');
-    await expect(page.locator(`#${C.prefix}-eye`), '눈 = 보류 그대로').toHaveAttribute('aria-disabled', 'true');
+    await expect(page.locator(`#${C.prefix}-eye`), '눈 산다').not.toHaveAttribute('aria-disabled', 'true');   // ★기대 바뀜(157 FILL-EYE-HIDDEN-KEY-4BLOCKS — 셋 다 진짜 눈 · rpqa-q157-fill-eye)
     await rm.click();
     await expect.poll(key, '− 누름 = 칠 키 지움').toBe(C.gone);
     expect(await page.evaluate(() => document.getElementById('rM').getAttribute('data-fill-hidden')), '새 키 0').toBe(null);

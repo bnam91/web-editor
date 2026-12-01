@@ -70,7 +70,7 @@ window.renderGraphRadial = function renderGraphRadial(block, ctx) {
   const geo = { cx: C, cy: C, r: R, pts };
   const pct = (n) => (n / 10).toFixed(2) + '%';
 
-  const xInk = safeColor(d.xlabelColor || d.labelColor || '');
+  const xInk = safeColor(d.xlabelColor || (d.fillHidden === '1' ? 'transparent' : d.labelColor) || '');   // 157 Fill 눈 = 라벨 색상 칠만 숨김(drag-utils _graphLabelInk 와 같은 뜻)
   const labelCss = (d.showXLabel !== '0' ? '' : 'display:none;') + (xInk ? `color:${xInk};` : '');
 
   if (block.style.position !== 'absolute') block.style.height = 'auto';   // 원형·도넛과 같은 꼴 — 흐름 안에서는 높이를 내용이 정한다
