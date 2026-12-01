@@ -224,7 +224,10 @@ export function showAssetProperties(ab) {
       sec('padding', `
       <div class="prop-row">
         ${checkHTML({ id: 'asset-padx-toggle', label: '패딩 제외', checked: usePadX })}
-      </div>`),
+      </div>
+      <div class="prop-row">
+        ${checkHTML({ id: 'asset-clip-toggle', label: 'Clip content', checked: clipsContent(ab) })}
+      </div>`),   // ★327(지디·탑 261201) — 내용 자르기 = Padding 절 맨 아래 «Clip content»(Figma 꼴 · 키 data-clip-content 그대로 · 옛 자리 Appearance)
       // 모서리(radius)는 어디서나 Appearance(§8 Q2) · 내용 자르기 · 옛 「그레인」
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'asset', op: { value: window.readBlockOpacity?.(ab) ?? 100 }, radius: { numberId: 'asset-r-number', value: currentR, max: R_MAX, corners: readStyleCorners(ab) } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
@@ -233,9 +236,7 @@ export function showAssetProperties(ab) {
            ★★켬 판정은 ★js/clip-content.js 의 ★★술어 ★하나가 한다 — ⛔여기서 ★다시 세지 ★않는다.
            ⛔★★이 주석에 ★★백틱을 ★쓰지 ★마라 — ★★여기는 ★★템플릿 리터럴 ★안이고 ★백틱이 ★리터럴을 ★끊는다
              (★2026-10-10 에 ★실제로 ★끊었다 · ★내 명부의 ★「in-template 주석이 ★JS 를 깨뜨렸다」 그 자리) -->
-      <div class="prop-row">
-        ${checkHTML({ id: 'asset-clip-toggle', label: '내용 자르기', checked: clipsContent(ab) })}
-      </div>`, { headTools: appearanceHeadToolsHTML({ prefix: 'asset' }) }),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) · 머리 눈 = 표준 Appearance A3 */
+`, { headTools: appearanceHeadToolsHTML({ prefix: 'asset' }) }),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) · 머리 눈 = 표준 Appearance A3 */
       // 옛 「Background」
       sec('fill', bgSection, { headTools: fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn }) }),   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커)이면 머리 ＋
       // 옛 「Border」
