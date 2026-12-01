@@ -413,6 +413,9 @@ test('T7x 모달 BBB 고른 뒤 «슬롯 전체» 칸(굵기) — 선택 칠이 
 /* ══ 예외 칸 · Mixed · 폴백 · 곁가지 ═══════════════════════════════ */
 test('E1 예외 칸은 그대로 일한다 — 슬라이더(range)는 끌린다 · 숫자칸은 타이핑된다(편집 중에)', async ({ page }) => {
   const errs = await setup(page);
+  /* ★슬라이더 = Position 회전 슬라이더(goditor.rotSlideMode — 사용자 설정 · 켜면 늘 보임). 옛 전제의 Content «더미 글» 개수 슬라이더는 189 더미 켬/끔(da408cad8 · 현빈 11577)이 걷었다 —
+     텍스트 패널엔 늘 보이는 다른 range 가 없다(그림자·강조 슬라이더는 켤 때만) ⇒ 설정 하나만 켜고 같은 «예외 칸 = range» 를 잰다(앱 코드 무변). */
+  await page.evaluate(() => localStorage.setItem('goditor.rotSlideMode', '1'));
   const id = await insert(page, 'text');
   const host = `#${id} [class^="tb-"]`;
   await editAndSelectBBB(page, host, { preClick: true });
