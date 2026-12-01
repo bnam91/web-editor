@@ -72,16 +72,14 @@
   }
   window._deselectAllAnnotations = _deselectAllAnnotations;
 
-  function _selectAnnotation(block) {
+  function _selectAnnotation(block, e) {
     if (!block) return;
     if (document.body.classList.contains('pen-mode')) return;
     if (block.classList.contains('selected')) return;
+    /* 320 ANNOT-SELECT-KEEPS-PREV-SELECTED-01 — 다른 블럭처럼 하나만(⇧ 없을 때): 앞 블럭 .selected·손잡이·레이어 강조를 정본 deselectAll 로 걷는다.
+       옛: «패널이 page 로 바뀐다»며 안 불러 앞 블럭(그래프 등) 파란 테·레이어 줄이 남았다 — 패널은 바로 아래 showAnnotationProperties 가 다시 그린다(같은 틱) */
+    if (!e?.shiftKey) window.deselectAll?.();
     _deselectAllAnnotations();
-    // 다른 블록 선택도 해제
-    if (typeof window.deselectAll === 'function') {
-      // deselectAll은 우측 패널을 page로 바꾸므로 우리는 직접 다른 선택만 해제
-      // → 호출하지 않고 selected 토글만 처리
-    }
     block.classList.add('selected');
     _ensureHandles(block);
     window.showAnnotationProperties?.(block);
@@ -548,7 +546,7 @@
       e.stopPropagation();
       e.stopImmediatePropagation();
       if (!block.classList.contains('selected')) {
-        _selectAnnotation(block);
+        _selectAnnotation(block, e);
       }
       // 선택 상태 + 다시 클릭 → 편집 진입은 dblclick으로 분리
     }, true);
@@ -580,7 +578,7 @@
 
       // 선택되지 않았다면 선택만 하고 드래그는 다음 mousedown부터
       if (!wasSelected) {
-        _selectAnnotation(block);
+        _selectAnnotation(block, e);
       }
 
       e.stopPropagation();

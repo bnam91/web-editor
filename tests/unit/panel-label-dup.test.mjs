@@ -23,7 +23,8 @@ function sectionTitles() {
 }
 const TITLES = sectionTitles();
 /** 마크업 → 윗줄 라벨·.prop-label 글 중 절 제목과 같은 것 */
-const dupLabels = (html) => [...html.matchAll(/class="prop-(?:field-)?label[^"]*"[^>]*>([^<]*)</g)].map((m) => m[1].trim()).filter((t) => TITLES.includes(t));
+/* 예외 한 줄(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577): Position 절 X/Y 줄 윗라벨 «Position»(표식 data-pos-xy) — 그 밖 라벨의 제목 되풀이는 그대로 빨강 */
+const dupLabels = (html) => [...html.matchAll(/class="prop-(?:field-)?label[^"]*"(?![^>]*data-pos-xy)[^>]*>([^<]*)</g)].map((m) => m[1].trim()).filter((t) => TITLES.includes(t));
 
 function floatRow(src = readSrc(ROOT, 'js/overlay-float.js')) {
   const m = /export function floatPositionRowHTML\([\s\S]*?\n\}/.exec(src);
@@ -35,15 +36,17 @@ function floatRow(src = readSrc(ROOT, 'js/overlay-float.js')) {
 test('L1 floatPositionRowHTML — 라벨이 절 제목을 되풀이하지 않고 X/Y 칸은 그대로', () => {
   const html = floatRow();
   assert.deepEqual(dupLabels(html), [], '★라벨이 절 제목을 되풀이한다');
-  assert.match(html, /<span class="prop-field-label">[^<]+<\/span>\s*<div class="prop-lhls-row">/, '★윗줄 라벨 자리가 사라졌다(grid-xy-position P1 의 앞 형제 꼴)');
+  assert.match(html, /<span class="prop-field-label"[^>]*>[^<]+<\/span>\s*<div class="prop-lhls-row">/, '★윗줄 라벨 자리가 사라졌다(grid-xy-position P1 의 앞 형제 꼴)');   // ★기대 바뀜(323 — 라벨에 예외 표식 data-pos-xy 속성)
   assert.match(html, /id="asset-x-number" value="12" aria-label="X position"/);
   assert.match(html, /id="asset-y-number" value="34" aria-label="Y position"/);
 });
 
-test('N1 ★양성대조 — 라벨을 옛 「Position」 으로 되돌리면 빨강', () => {
+/* ★기대 바뀜(323 · 현빈 11577): 라벨 = «Position»(표식 data-pos-xy 예외) ⇒ 양성대조를 «다른 절 제목»(Layout)으로 옮겨 계측 유지 + 표식 없는 «Position» 도 잡는지 */
+test('N1 ★양성대조 — X/Y 윗라벨을 다른 절 제목(Layout)으로 · 또는 표식 없이 «Position» 이면 빨강', () => {
   const src = readSrc(ROOT, 'js/overlay-float.js');
-  const ANCHOR = '<span class="prop-field-label">X / Y</span>';
+  const ANCHOR = '<span class="prop-field-label" data-pos-xy="1">Position</span>';
   assert.ok(src.includes(ANCHOR), '★변이 닻을 못 찾았다');
+  assert.deepEqual(dupLabels(floatRow(src.replace(ANCHOR, '<span class="prop-field-label" data-pos-xy="1">Layout</span>'.replace(' data-pos-xy="1"', '')))), ['Layout']);
   assert.deepEqual(dupLabels(floatRow(src.replace(ANCHOR, '<span class="prop-field-label">Position</span>'))), ['Position']);
 });
 

@@ -1,6 +1,7 @@
 /* text-lorem-fit-height — 0.9.13 t13E-08·09 2차(현빈 확정 261123 · handoff/SPEC-text-height-lorem-vs-typed-261123.md «2차 확정») · 태양
  *   더미 글 = «높이가 주인» · 사용자 글 = «내용이 주인». 상자 높이 = 하한(data-fixed-h) · 실제 = max(정한 높이, 사용자 글).
  *   고침: js/props/prop-text-wireup-lorem.js applyLorem·loremRefit·loremMark(표식 data-lorem = 단위·글·씨앗·개수·최대·넣은 글 해시) · 패널 개수 = 슬라이더+숫자 · js/overlay-handles.js 아래 변 끌기가 loremRefit 먼저.
+ * ★기대 바뀜(189 · 현빈 11577): «채우기»(#txt-lorem-run) → Typography 머리 «더미» 켬/끔(#txt-lorem-toggle · 낱말) · 단위·개수 슬라이더 칸 없음 ⇒ 슬라이더 단언 걷음 · H2·H2b(문단 단위)·H6(슬라이더 줄이기) 걷음 · «다시 채우기» = 끄고 켬
  * H1 높이 정한 상자(200) + 채우기 → 높이 200 그대로 · 글이 상자 안 · 꽉(한 조각 더면 넘침) · 슬라이더 0~최대 · 값 = 최대 · 표식 있음
  * H2 한 줄 상자(100) + 문단 → 낱말로 채움 · 높이 그대로
  * H3 auto 상자 · 채우기 = 그 순간 높이를 굳힘 · 꽉 · 슬라이더 0~최대(★기대 바뀜 174 · 현빈 261125 ⓐ — 옛: 개수 3 · 상자가 글을 따름)
@@ -29,10 +30,13 @@ async function scene(page, fixedH) {
     return { tf: tf.id, tb: tb.id };
   }, fixedH);
   await waitZoomSettled(page, 100);
-  await page.waitForFunction(() => !!document.getElementById('txt-lorem-run'), null, { polling: 100, timeout: 5000 });
+  await page.waitForFunction(() => !!document.getElementById('txt-lorem-toggle'), null, { polling: 100, timeout: 5000 });
   return { errs, ids };
 }
-const run = async (page) => { await page.click('#txt-lorem-run'); await raf(page); };
+const run = async (page) => {   // 채우기 = 켬 · 이미 켬이면 끄고 켬(껐다 켜면 새 낱말)
+  if (await page.getAttribute('#txt-lorem-toggle', 'aria-pressed') === 'true') { await page.click('#txt-lorem-toggle'); await raf(page); }
+  await page.click('#txt-lorem-toggle'); await raf(page);
+};
 const st = (page) => page.evaluate(() => {
   const b = document.getElementById('tbH'), f = b.closest('.frame-block[data-text-frame]'),   // tbH 자기 프레임(IAL 이 프레임 자리를 옮겨도 같은 것)
     mh = f.style.minHeight; f.style.minHeight = ''; const content = f.offsetHeight; f.style.minHeight = mh;
@@ -47,7 +51,7 @@ async function dragS(page, dy) {
   await page.mouse.move(p[0], p[1]); await page.mouse.down(); await page.mouse.move(p[0], p[1] + dy, { steps: 6 }); await page.mouse.up(); await raf(page);
 }
 
-test('H1 높이 정한 상자 — 채우기 = 꽉 · 높이 그대로 · 슬라이더 0~최대 = 최대', async ({ page }) => {
+test('H1 높이 정한 상자 — 켬 = 꽉 · 높이 그대로', async ({ page }) => {
   const { errs } = await scene(page, 240);
   await run(page);
   const a = await st(page);
@@ -55,36 +59,12 @@ test('H1 높이 정한 상자 — 채우기 = 꽉 · 높이 그대로 · 슬라�
   const b2 = await st(page);
   console.log('[H1 실측]', JSON.stringify({ a, b2 }));
   expect([a.h, a.content <= 240, a.valid], '★높이 그대로 · 글 상자 안 · 표식').toEqual([240, true, true]);
-  expect(a.sl, '★슬라이더 0~최대 · 값 = 최대(꽉)').toEqual({ min: '0', max: String(a.mk.m), v: String(a.mk.m) });
   expect(a.mk.n === a.mk.m && a.mk.m >= 1, `★기본 = 최대 ${JSON.stringify(a.mk)}`).toBe(true);
   expect(b2.mk.n, '★최대 위로는 안 넣음(n+1 을 청해도 최대)').toBe(a.mk.m);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('H2 한 줄 상자 + 문단 → 낱말로 · 높이 그대로', async ({ page }) => {
-  const { errs } = await scene(page, 100);
-  await page.selectOption('#txt-lorem-unit', 'paragraph');
-  await run(page);
-  const a = await st(page);
-  console.log('[H2 실측]', JSON.stringify(a));
-  expect([a.h, a.content <= 100, a.words > 0], '★높이 그대로 · 넘침 0 · 글 있음').toEqual([100, true, true]);
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
-
-test('H2b (174 곁 · 미카사 7판) 한 줄 높이 상자 + 문단 = 낱말 갈래 → 표식·패널 = 실제 낱말 수(옛 0/0) · 단위 칸 낱말', async ({ page }) => {
-  /* 옛: 한 단위도 안 들어가 낱말로 채우면 표식 n·m 0 → 패널 «0/0»인데 글은 있음(채울 때마다 씨앗 따라 1/1 ↔ 0/0 번갈음 · GRADE-0913close-7 E08 곁) */
-  const { errs } = await scene(page, 24);
-  await page.selectOption('#txt-lorem-unit', 'paragraph');
-  await run(page);
-  const a = await st(page);
-  const unitNow = await page.evaluate(() => document.getElementById('txt-lorem-unit')?.value);
-  console.log('[H2b 실측]', JSON.stringify({ mk: a.mk, sl: a.sl, words: a.words, unitNow, h: a.h }));
-  expect([a.h, a.words > 0], '[전제] 높이 그대로 · 글 있음').toEqual([24, true]);
-  expect([a.mk.u, a.mk.n, a.mk.m, a.sl.max, a.sl.v, unitNow], `★표식·패널 = 낱말 ${a.words} 개(0/0 아님)`).toEqual(['word', a.words, a.words, String(a.words), String(a.words), 'word']);
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
-
-test('H3 auto 상자 — 채우기 = 그 순간 높이를 굳힘 · 높이 그대로 · 꽉 · 슬라이더 0~최대 = 최대', async ({ page }) => {
+test('H3 auto 상자 — 켬 = 그 순간 높이를 굳힘 · 높이 그대로 · 꽉', async ({ page }) => {
   /* ★기대 바뀜(174 t13E-08 · 현빈 결정 261125 21:27 «ⓐ 높이 지키기 우선»): 옛 = «개수 3 · 높이 키 없음 · 상자가 글을 따라 커짐»(지디 안전 기본값) → 채우기 순간 높이를 정한 높이로 굳히고 그 높이에 꽉 */
   const { errs } = await scene(page, 0);
   await page.evaluate(() => { const e = document.querySelector('#tbH [class^="tb-"]'); e.innerHTML = '가<br>나<br>다<br>라'; delete e.dataset.isPlaceholder; });   // 사용자 글 네 줄 = auto 상자 몇 줄 높이
@@ -95,7 +75,6 @@ test('H3 auto 상자 — 채우기 = 그 순간 높이를 굳힘 · 높이 그�
   console.log('[H3 실측]', JSON.stringify({ a0: a0.h, a: { h: a.h, fh: a.fh, mk: a.mk, sl: a.sl } }));
   expect([a.h, a.fh], `★높이 그대로 · 정한 높이 = 채우기 전 ${a0.h}`).toEqual([a0.h, String(a0.h)]);
   expect(a.content <= a0.h + 1 && a.valid, '★글이 상자 안 · 더미 표식').toBe(true);
-  expect(a.sl, '★슬라이더 0~최대 · 값 = 최대(꽉)').toEqual({ min: '0', max: String(a.mk.m), v: String(a.mk.m) });
   expect(a.mk.m >= 1, `★최대 ≥ 1 ${JSON.stringify(a.mk)}`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -111,7 +90,6 @@ test('H4 더미 그대로 + 높이 바꿈 → 다시 꽉(줄이면 덜 · 늘리
   console.log('[H4 실측]', JSON.stringify({ a: [a.h, a.mk.n], b: [b.h, b.mk?.n, b.content], c: [c.h, c.mk?.n, c.content], sl: [b.sl, c.sl] }));
   expect([b.h < a.h, b.content <= b.h, b.mk?.n < a.mk.n, b.valid], `★줄임 = 정한 높이 줄고 더미 덜 · 표식 그대로 ${a.h}/${a.mk.n} → ${b.h}/${b.mk?.n}`).toEqual([true, true, true, true]);
   expect([c.h > b.h, c.content <= c.h, c.mk?.n > b.mk?.n], `★늘림 = 더 · ${c.h}/${c.mk?.n}`).toEqual([true, true, true]);
-  expect([b.sl.max, b.sl.v, c.sl.max, c.sl.v], '★슬라이더 최대·값 = 새 최대').toEqual([String(b.mk.m), String(b.mk.m), String(c.mk.m), String(c.mk.m)]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -128,17 +106,6 @@ test('H5 사용자 글 — 한 글자 고치면 표식 버림 · 글 아래로 �
   expect(a.valid, '★고친 글 = 표식 버림(사용자 글)').toBe(false);
   expect(a.h >= a.content, '★사용자 글 = 상자가 늘어남(자름 0)').toBe(true);
   expect([t1 === t0, b.h >= b.content], '★다시 채우기 0 · 글 높이 아래로 안 줄어듦').toEqual([true, true]);
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
-
-test('H6 슬라이더로 줄이기 — 더미 그대로면 끄는 대로 · 높이 그대로', async ({ page }) => {
-  const { errs } = await scene(page, 300);
-  await run(page);
-  const a = await st(page);
-  await page.fill('#txt-lorem-count', '2'); await page.press('#txt-lorem-count', 'Enter'); await raf(page);
-  const b = await st(page);
-  console.log('[H6 실측]', JSON.stringify({ a: [a.h, a.mk.n], b: [b.h, b.mk?.n, b.valid] }));
-  expect([b.mk?.n, b.h, b.valid], '★개수 2 · 높이 그대로 · 더미 그대로').toEqual([Math.min(2, a.mk.m), 300, true]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -188,7 +155,7 @@ test('H9 (174 마감) IAL 켬 + 아래 변 +100 → 채우기 ×3 = 끈 높이 �
   await dragS(page, 100);
   const after = await st(page);
   await page.evaluate(() => { window.selectBlock('tbH'); window.showTextProperties?.(document.getElementById('tbH')); });
-  await page.waitForFunction(() => !!document.getElementById('txt-lorem-run'), null, { polling: 100, timeout: 5000 });
+  await page.waitForFunction(() => !!document.getElementById('txt-lorem-toggle'), null, { polling: 100, timeout: 5000 });
   const hs = await fillN(page, 3);
   console.log('[H9 실측]', JSON.stringify({ after: [after.h, after.fh], hs: hs.map((h) => [h.h, h.content, h.fh]) }));
   expect(hs.map((h) => h.h), `★채울 때마다 높이 = 끈 높이 ${after.h}`).toEqual([after.h, after.h, after.h]);

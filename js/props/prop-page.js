@@ -587,6 +587,11 @@ export function showPageProperties() {
     state.pageSettings.padX = v;
     applyPagePadX(v);
     window.__gdtRefreshGrid?.();   /* ★그리드는 «패딩 안쪽»에 그려진다 — 같이 다시 재야 한다 */
+    /* ★321(현빈 11577): 패딩 비주얼 켠 채 페이지 패딩을 만지는 «동안» 띠가 안 보였다 — 섹션·프레임 슬라이더만 _showPadXHint 를 불렀다.
+       ⇒ 이 값을 받은 섹션마다 같은 띠 한 벌(켬/끔 게이트·400ms 거두기는 그 함수 안). 열기 때 부르는 applyPagePadX 는 그대로(띠 0). */
+    document.querySelectorAll('.section-block > .section-inner').forEach((inner) => {
+      if (inner.dataset.paddingX === '' || inner.dataset.paddingX === undefined) window._showPadXHint?.(inner, v);
+    });
   };
 
   wireLayoutSection({ w: { numberId: 'page-padx-number', max: 200, apply: applyPadX } });
