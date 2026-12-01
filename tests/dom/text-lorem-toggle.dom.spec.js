@@ -152,3 +152,29 @@ test('D8 한 줄 auto 높이 불릿 — 켬 = li 마다 문장 하나 이상(낱
   expect([a.content <= Number(a.fh) + 1, a.pressed], '★글이 상자 안 · 눌림').toEqual([true, 'true']);
   expect(errs).toEqual([]);
 });
+
+/* ★지디 261201(189 덧 c2a2991be 뒤) — 켤 때 auto(Hug) 상자를 «잰 높이로 굳힘»(fixedH) = 높이 모드가 고정으로 바뀐다.
+   D9 끄면 auto 로 돌아온다(원래 Hug 가 끈 뒤 고정으로 남으면 안 됨) · D10 ⌘Z 한 번이면 글·높이 모드 둘 다 돌아온다. */
+test('D9 auto 상자 켬 → 끔 = 높이 모드 auto(Hug) 로 · 높이 = 켜기 전', async ({ page }) => {
+  const errs = await scene(page, 0);
+  const a0 = await st(page);
+  expect(a0.fh, '[전제] 높이 auto').toBeNull();
+  await click(page);
+  expect((await st(page)).fh, '[전제] 켬 = 굳힘').not.toBeNull();
+  await click(page);
+  const b = await st(page);
+  const mh = await page.evaluate(() => document.getElementById('tfL').style.minHeight);
+  expect({ fh: b.fh, mh, h: b.h, pressed: b.pressed }, '★끔 = auto(fixedH 없음 · min-height 없음) · 높이 = 켜기 전').toEqual({ fh: null, mh: '', h: a0.h, pressed: 'false' });
+  expect(errs).toEqual([]);
+});
+test('D10 auto 상자 켬 → ⌘Z 한 번 = 글 · 높이 모드 auto 둘 다', async ({ page }) => {
+  const errs = await scene(page, 0);
+  await page.evaluate(() => { window.clearHistory?.(); window.pushHistory?.(); });   // 켜기 전 = 이력 바닥
+  const a0 = await st(page);
+  await click(page);
+  expect((await st(page)).fh, '[전제] 켬 = 굳힘').not.toBeNull();
+  await page.evaluate(() => window.undo()); await raf(page);
+  const u = await page.evaluate(() => { const f = document.getElementById('tfL'), e = document.querySelector('#tbL [class^="tb-"]'); return { fh: f.dataset.fixedH ?? null, mh: f.style.minHeight, html: e.innerHTML, lorem: document.getElementById('tbL').dataset.lorem ?? null }; });
+  expect(u, '★⌘Z 한 번 = 높이 auto · 글 그대로 · 표식 0').toEqual({ fh: null, mh: '', html: a0.html, lorem: null });
+  expect(errs).toEqual([]);
+});
