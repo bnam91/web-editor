@@ -210,9 +210,10 @@ async function hlInsert(page, upd, band, item) {
   await expect.poll(() => head(page)).toEqual([['A', 1], ['B', 1], ['C', 1], ['항목', 1], ['D', 1], ['E', 1]]);
   const l1 = await look(page), hl = col(l1, 2)[1];
   expect(col(l1, 2).every((x) => x[0] === '1' && x[3] === '700'), '강조 열 C 그대로').toBe(true);
-  // 새 열(3) = 강조 아닌 열(D = 4)과 같은 꼴: 표식 없음 · 인라인 굵기 없음 · 계산 굵기 = D · 배경·글자색 ≠ 강조 칸
+  // 새 열(3) = 강조 아닌 열(D = 4)과 같은 꼴: 표식 없음 · 인라인 굵기 없음 · 계산 굵기·배경·글자색 = D · 배경 ≠ 강조 칸
+  //   (대성 261202: 컬럼별 컬러는 강조 글자색도 보통 글자색(34,34,34)과 같아 «글자색 ≠ 강조» 는 고쳐도 못 지난다 → «= D» 로 더 세게)
   const nw = col(l1, 3), dd = col(l1, 4);
-  expect(nw.map((x, r) => [x[0], x[3], x[4] === dd[r][4], x[1] === hl[1] && !!hl[1], x[2] === hl[2] && !!hl[2]]), '새 열 꼴 ' + JSON.stringify({ nw, dd, hl })).toEqual(nw.map(() => [null, '', true, false, false]));
+  expect(nw.map((x, r) => [x[0], x[3], x[4] === dd[r][4], x[1] === dd[r][1], x[2] === dd[r][2], x[1] === hl[1] && !!hl[1]]), '새 열 꼴 ' + JSON.stringify({ nw, dd, hl })).toEqual(nw.map(() => [null, '', true, true, true, false]));
   await undo(page);
   await expect.poll(() => tblHash(page)).toBe(before);
   expect(errs).toEqual([]);
