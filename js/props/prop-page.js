@@ -351,7 +351,7 @@ export function showPageProperties() {
 `,
     sections: [
       sec('layout', `
-      ${layoutGapSlotHTML({ id: 'section-gap-number', value: gap, max: 200 })}   <!-- ★표준 Layout(현빈 261124 L-4/7 · C3) — 섹션 간격 · 옛 슬라이더 걷음 · id·범위 무변 -->
+      ${layoutGapSlotHTML({ id: 'section-gap-number', value: gap, max: 200, label: 'Section gap', tip: 'Gap between sections', vertical: true })}   <!-- ★표준 Layout(현빈 261124 L-4/7 · C3) — 섹션 간격 · 옛 슬라이더 걷음 · id·범위 무변 · 335 라벨 «Section gap»(블럭 «Gap» = 항목 사이와 가름 · title 전문 = FigCraft 문장 꼴) · 336 그림 = 세로 간격(섹션은 위아래로 쌓임) -->
       <!-- 「Background」 안내 절은 제거했다(현빈 2026-09-05) — 캔버스 바탕색은 왼쪽 Design System 패널. -->
       <div style="opacity:var(--ui-disabled-opacity);pointer-events:none;" title="잘못 누르는 사고 방지로 일시 비활성 — 필요 시 prop-page.js에서 복구">
       <span class="prop-field-label">Bulk Align</span>   <!-- 옛 «(비활성)» 괄호 걷음 — 까닭은 위 title 툴팁(std128-w6 · 검사 2·6) -->
