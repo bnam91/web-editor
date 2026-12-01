@@ -224,8 +224,9 @@ test('K2 패널 구성 — 행 순서 · 기본 절과 Shape 는 숨고 · 크�
       head: document.querySelector('#stk-coin-section')?.closest('#prop-panel, .prop-panel, body').querySelector('.prop-block-name')?.textContent.trim() };
   });
   expect(r.title).toBe('Coin');
-  expect(r.rows, '보이는 행(금 코인 — 색 행은 숨는다)').toEqual(['다시뽑기', '무늬번호', '재질', '각인', '(각인 칩)', '두께', '광택', '번짐', '각도 잠금']);
-  expect(r.all, '전체 행 — 색 둘은 재질 바로 아래').toEqual(['다시뽑기', '무늬번호', '재질', '앞면 색', '옆면 색', '각인', '(각인 칩)', '두께', '광택', '번짐', '각도 잠금']);
+  /* ★기대 바뀜(rpqa 공용 S17 · 칩 줄 «기호» 라벨 되살림 — 공용 칩 줄이 라벨+칩 다섯 한 줄을 버팀) — '(각인 칩)' → '기호' · 칩 한 줄·높이·글자 단언 그대로 */
+  expect(r.rows, '보이는 행(금 코인 — 색 행은 숨는다)').toEqual(['다시뽑기', '무늬번호', '재질', '각인', '기호', '두께', '광택', '번짐', '각도 잠금']);
+  expect(r.all, '전체 행 — 색 둘은 재질 바로 아래').toEqual(['다시뽑기', '무늬번호', '재질', '앞면 색', '옆면 색', '각인', '기호', '두께', '광택', '번짐', '각도 잠금']);
   expect(r.glyphRowHasInput, '직접 입력 칸은 「각인」 행에 있다').toBe('각인');
   expect(r.chipTops, '각인 칩 다섯이 한 줄이다(「없음」이 혼자 둘째 줄로 안 떨어진다)').toBe(1);
   expect(r.chipRowH, '칩 행의 높이가 이웃(재질) 행과 같다').toBe(r.metalRowH);
@@ -370,7 +371,7 @@ test('K6 두께 · 광택 — 숫자칸이 그림에 닿는다', async ({ page }
   await expect.poll(async () => (await read(page, id)).d.coinK).toBe('40');
   const b = await read(page, id);
   expect(b.viewBox, '두께 40 → viewBox ±90').toBe('-90 -90 180 180');
-  expect(await page.inputValue('#stk-coin-k'), '슬라이더가 숫자칸을 따라온다').toBe('40');
+  expect(await page.inputValue('#stk-coin-k-num'), '칸 = 그린 값').toBe('40');   /* ★기대 바뀜(rpqa asks S13 g2#13 · 탑 261128 ⓑ — 코인 두께·광택·번짐 · 파티클 번짐 = 표준 슬롯 숫자(슬라이더 걷음 · 숫자 칸 id·범위 무변)) */
   await typeInto(page, '#stk-coin-k-num', 99);
   await expect.poll(async () => (await read(page, id)).d.coinK, '범위(8~40) 밖은 끝값으로').toBe('40');
   expect(await page.inputValue('#stk-coin-k-num'), '칸 = 저장값').toBe('40');
@@ -753,7 +754,7 @@ test('K14 ★내보내기 HTML — 배송본에 코인 SVG 가 그대로 실리�
     URL.createObjectURL = (b) => { blob = b; return 'blob:__stub__'; };
     URL.revokeObjectURL = () => {};
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
     return blob ? blob.text() : null;
   });
   expect(typeof html === 'string' && html.length > 1000, '★전제: 배송본 HTML 을 받았다').toBe(true);

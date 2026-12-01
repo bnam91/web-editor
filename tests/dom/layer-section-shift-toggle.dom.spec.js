@@ -1,10 +1,9 @@
-/* layer-section-shift-toggle.dom.spec.js — MARK-MULTISELECT-PICKS-UNSELECTED-MIDDLE-01 (레이어 쪽 · 현빈 0.9.10 QA)
- *   왼쪽 레이어 목록 섹션 줄 ⇧클릭 = 피그마식 토글(하나씩 더하기·빼기). 옛 «범위 선택»(사이 섹션까지)은 없앴다. 블럭 쪽은 shift-click-toggle-7042.
- *   L1 s1 클릭 → s3 ⇧클릭 ⇒ s1·s3 만(사이 s2 안 골라짐)
- *   L2 다시 s3 ⇧클릭 ⇒ s3 빠짐(s1 만) · s2 ⇧클릭 ⇒ s1·s2
- *   L3 음성대조 — 같은 순서를 ⌘ 로 하면 결과가 같다(⌘ 는 옛날엔 머리에서 그냥 고르기였다 — 문서 표대로 토글로 맞춤)
- *   L4 이름이 아닌 머리 빈 자리 ⇧클릭도 같다
- * ★양성대조: layer-panel.js 섹션 머리 click 의 ⇧ 갈래를 옛 범위 코드로 되돌리면 L1·L2 빨강. 진짜 마우스(레이어 줄 실클릭). */
+/* layer-section-shift-toggle.dom.spec.js — 레이어 섹션 줄 수식키
+ *   ★기대 바뀜(295 · 현빈 11505 «Figma·스프레드시트 기준» · 지디 261130): 레이어 = Figma 레이어 꼴 — ⇧ = 기준(마지막 홑클릭)부터 범위 · ⌘ = 하나씩 넣고 빼기.
+ *     옛(0.9.10 MARK-MULTISELECT-PICKS-UNSELECTED-MIDDLE-01 · 7042) ⇧ = 토글은 레이어에서 걷힘 · 캔버스 ⇧ 는 그대로(shift-click-toggle-7042 · canvas-shift-toggle).
+ *   L1 ⌘: s1 클릭 → s3 ⌘ ⇒ s1·s3 · 다시 ⌘ ⇒ s1 · s2 ⌘ ⇒ s1·s2 (⌘ 는 옛 그대로 토글)
+ *   L2 ⇧: s1 클릭 → s3 ⇧ ⇒ s1·s2·s3 · s2 ⇧ ⇒ s1·s2(줄이기) · L4 머리 빈 자리 ⇧ 도 같다 · L5 ⌘ 뒤 ⇧ = s4 ⌘ 로 넣은 것 둠
+ * 진짜 마우스(레이어 줄 실클릭). 블럭 줄 쪽은 layer-shift-range. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
@@ -28,26 +27,42 @@ async function clickHead(page, i, mod) {
   if (mod) await page.keyboard.up(mod);
 }
 
-for (const mod of ['Shift', 'Meta']) {
-  test(`L1·L2 섹션 줄 ${mod}클릭 = 토글(사이 섹션 안 골라짐 · 다시 누르면 빠짐)`, async ({ page }) => {
-    await boot(page);
-    await clickHead(page, 0);
-    await expect.poll(() => picked(page)).toEqual(['s1']);
-    await clickHead(page, 2, mod);
-    await expect.poll(() => picked(page), 's1·s3 만 — 사이 s2 는 안 골라진다').toEqual(['s1', 's3']);
-    await clickHead(page, 2, mod);
-    await expect.poll(() => picked(page), '고른 s3 를 다시 누르면 빠진다').toEqual(['s1']);
-    await clickHead(page, 1, mod);
-    await expect.poll(() => picked(page)).toEqual(['s1', 's2']);
-  });
-}
+test('L1 섹션 줄 ⌘클릭 = 토글(사이 섹션 안 골라짐 · 다시 누르면 빠짐)', async ({ page }) => {
+  await boot(page);
+  await clickHead(page, 0);
+  await expect.poll(() => picked(page)).toEqual(['s1']);
+  await clickHead(page, 2, 'Meta');
+  await expect.poll(() => picked(page), 's1·s3 만 — 사이 s2 는 안 골라진다').toEqual(['s1', 's3']);
+  await clickHead(page, 2, 'Meta');
+  await expect.poll(() => picked(page), '고른 s3 를 다시 누르면 빠진다').toEqual(['s1']);
+  await clickHead(page, 1, 'Meta');
+  await expect.poll(() => picked(page)).toEqual(['s1', 's2']);
+});
 
-test('L4 머리 빈 자리(이름 밖) ⇧클릭도 토글', async ({ page }) => {
+test('L2 섹션 줄 ⇧클릭 = 기준부터 범위 · 다시 ⇧ = 줄이기', async ({ page }) => {
+  await boot(page);
+  await clickHead(page, 0);
+  await expect.poll(() => picked(page)).toEqual(['s1']);
+  await clickHead(page, 2, 'Shift');
+  await expect.poll(() => picked(page), '★s1~s3 범위').toEqual(['s1', 's2', 's3']);
+  await clickHead(page, 1, 'Shift');
+  await expect.poll(() => picked(page), '★기준 s1 부터 다시 = 줄이기').toEqual(['s1', 's2']);
+});
+
+test('L5 ⌘ 뒤 ⇧ — s1 클릭 · s4 ⌘ · s2 ⇧ = s1·s2·s4', async ({ page }) => {
+  await boot(page);
+  await clickHead(page, 0); await clickHead(page, 3, 'Meta');
+  await expect.poll(() => picked(page)).toEqual(['s1', 's4']);
+  await clickHead(page, 1, 'Shift');
+  await expect.poll(() => picked(page), '★범위 + ⌘ 로 넣은 것 둠').toEqual(['s1', 's2', 's4']);
+});
+
+test('L4 머리 빈 자리(이름 밖) ⇧클릭도 범위', async ({ page }) => {
   await boot(page);
   await clickHead(page, 0);
   const box = await head(page, 2).boundingBox();
   const nm = await head(page, 2).locator('.layer-section-name').boundingBox();
   const x = Math.max(box.x + 2, nm.x - 4), y = box.y + box.height / 2;   // 이름 «앞»(chevron 과 이름 사이 또는 들여쓰기)
   await page.keyboard.down('Shift'); await page.mouse.click(x, y); await page.keyboard.up('Shift');
-  await expect.poll(() => picked(page)).toEqual(['s1', 's3']);
+  await expect.poll(() => picked(page)).toEqual(['s1', 's2', 's3']);
 });

@@ -46,7 +46,7 @@ function load(files, { mutate } = {}) {
   return ctx.__T.buildTextPropsHtml;
 }
 const SHARED = ['js/props/text-type-class.js', 'js/effects-registry.js'];
-const NOW = ['js/props/prop-text-utils.js', 'js/props/_helpers.js', 'js/props/_section-spec.js', 'js/props/_panel-frame.js', 'js/props/_fill-section.js', 'js/props/_typo-section.js', 'js/props/_stroke-section.js', ...SHARED, 'js/props/prop-text-template.js'];   // 표준 Stroke(태양 261123~) — 텍스트 Stroke 절 = 부품 strokeSectionHTML(탑 261124 P2 실측 «not defined»)
+const NOW = ['js/props/prop-text-utils.js', 'js/props/_helpers.js', 'js/props/_section-spec.js', 'js/props/_panel-frame.js', 'js/props/_fill-section.js', 'js/props/_typo-section.js', 'js/props/_stroke-section.js', 'js/props/_appearance-section.js', 'js/props/_layout-section.js', 'js/overlay-float.js', 'js/props/_position-section.js', 'js/props/_effects-section.js', ...SHARED, 'js/props/prop-text-template.js'];   // 표준 Stroke(태양 261123~) — 텍스트 Stroke 절 = 부품 strokeSectionHTML(탑 261124 P2 실측 «not defined»)
 const OLD = ['js/props/prop-text-utils.js', 'js/props/_helpers.js', 'js/props/_typo-section.js', ...SHARED, 'js/props/prop-text-template.js'];
 const OLD_FROM_BASE = new Set(['js/props/prop-text-utils.js', 'js/props/_helpers.js', 'js/props/_typo-section.js', 'js/props/prop-text-template.js']);
 const nowFiles = () => NOW.map((r) => [r, readNow(r)]);
@@ -101,7 +101,7 @@ function panelModel(html) {
       sec,
       isHeader,
       title,
-      labels: all(e).filter((k) => (has(k, 'prop-label') || has(k, 'prop-field-label')) && !has(k, 'prop-sec-sub') && !inBand(k, band)).map((k) => text(k).trim()),
+      labels: all(e).filter((k) => (has(k, 'prop-label') || has(k, 'prop-field-label')) && !has(k, 'prop-sec-sub') && !inBand(k, band) && k.attrs['data-pos-xy'] == null).map((k) => text(k).trim()),   // readPanel 과 같은 예외 한 줄(323 · 현빈 11577 — Position 절 X/Y 줄 윗라벨 «Position» 표식 data-pos-xy)
       controls: all(e).filter((k) => ['input', 'select', 'button', 'textarea'].includes(k.tag) && !inBand(k, band)).map((c) => {
         const type = c.tag === 'input' ? (c.attrs.type || 'text') : c.tag;
         const prev = prevEl(c);
@@ -156,6 +156,8 @@ function stripOldHidden(root, st) {
 }
 const tagNorm = (t) => t.replace(/\s+/g, ' ').replace(/ data-own="[^"]*"/g, '');   // data-own = 새 판 소유 표식(판정 재료 · J5 가 잰다)
 const RENAME = [[/placeholder="auto"( aria-label="밑줄 (?:두께|위치)")/, 'placeholder="자동"$1'], [/ placeholder="없음"( aria-label="Color")/, '$1'],
+  /* ★기대 바뀜(rpqa 공용 S4 · 탑 261128) — 굵기 select : 크기 칸 = 2 : 1(반반이면 «ExtraBold 800» 이 글 자리를 넘어 잘렸다 · g1 typo#5 · g3#16) */
+  [/(id="txt-font-weight" style=")flex:1(;display:none)?"/, '$1flex:2 1 0;min-width:0$2"'], [/(id="txt-size-number" [^>]*style=")flex:1;min-width:0;/, '$1flex:1 1 0;min-width:0;'],
   /* 재설계 1차 ⑩ — «Font»·«글자색» 라벨 글을 걷고 이름을 칸의 aria-label 로 옮겼다 */
   [/(id="txt-font-trigger" type="button")>/, '$1 aria-label="Font" title="Font">'], [/(<input type="color" id="txt-color" value="[^"]*")>/, '$1 aria-label="글자색">'],
   /* ⑨ 머리 «＋» — Effects 추가 select 꼴 · Stroke 켜기 체크박스(단추꼴 label 안 · 이름 aria-label) */
@@ -172,8 +174,8 @@ const RENAME = [[/placeholder="auto"( aria-label="밑줄 (?:두께|위치)")/, '
   [/^(<button type="button" class="prop-chain-btn prop-chain-btn--overlay(?: active)?" id="txt-overlay-toggle" aria-pressed="(?:true|false)")( title=")[^"]*(">)$/, '$1 aria-label="Ignore Auto Layout"$2Ignore Auto Layout — 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.$3'],
   /* ★1120b 기준으로 다시 세움(지디 261121 · 판정기 빨강 9줄 = 1120b 앞 커밋들의 의도된 변화 · 항목마다 한 줄) */
   [/^(<input type="checkbox" id="txt-shadow-on"(?: checked)?)>$/, '$1 aria-label="Shadow">'],   /* B3 b338d175c — Effects 머리 토글 → «＋»(이름 = aria-label) */
-  [/^(<input type="number" class="prop-number" id="bubble-w-number" [^>]*")>$/, '$1 aria-label="말풍선 너비">'],   /* B4 0e362728a — Size 절 두 칸(칸 안 라벨 · 이름 aria-label) */
-  [/^(<input type="number" class="prop-number" id="bubble-h-number" [^>]*")>$/, '$1 aria-label="말풍선 최소 높이">'],   /* B4 */
+  [/^(<input type="number" class="prop-number" id="bubble-w-number" (?![^>]*aria-label)[^>]*")>$/, '$1 aria-label="말풍선 너비">'],   /* B4 0e362728a — Size 절 두 칸(칸 안 라벨 · 이름 aria-label) */
+  [/^(<input type="number" class="prop-number" id="bubble-h-number" (?![^>]*aria-label)[^>]*")>$/, '$1 aria-label="말풍선 최소 높이">'],   /* B4 · ★L4b — (?!aria-label) = 옛 판 칸만 고친다(새 판은 Layout 부품 칸이라 이미 aria-label · LAYAPP_STD ② 가 받는다) */
   [/^<button class="prop-anim-btn" id="open-anim-btn">$/, '<button type="button" class="prop-chain-btn" id="open-anim-btn" title="애니메이션 GIF 만들기" aria-label="애니메이션 GIF 만들기">']];   /* F1 83e0afbf1 — GIF 절 머리 ＋ = 이 단추 */
 const ctl = (root) => all(root).flatMap((k) => (['input', 'select', 'button', 'textarea'].includes(k.tag) ? [tagNorm(k.raw)]
   : k.tag === 'option' ? [`<option value="${k.attrs.value ?? ''}"${'selected' in k.attrs ? ' selected' : ''}${(() => { const sel = closest(k, (x) => x.tag === 'select'); return sel?.attrs.id ? ` in="${sel.attrs.id}"` : ''; })()}>`] : []));   // QA2 — 옵션에 «어느 고르개»를 붙여 허용을 그 고르개로 묶는다
@@ -204,28 +206,54 @@ const CTL_DROPPED = [/^<input type="range" class="prop-slider" id="txt-width-sli
   /^<select class="prop-select" id="txt-fx-add" /, /^<option value="(?:|shadow|reflect)" in="txt-fx-add">$/,   /* ⑨ · 시안 v10 — Effects 고르개 → ＋ 단추 + 종류 메뉴(옵션 = 메뉴 항목) */
   /^<input type="range" class="prop-slider" id="txt-rot-slider" /,
   /^<input type="color" id="bubble-bg-color" /, /^<input type="text" class="prop-color-hex" id="bubble-bg-hex" /];   /* 1120b B2 — 위 ID_REMOVED 와 짝 */   /* Q20 회전 슬라이더 걷음(각도 칸만 · 시안 v10) */
+/* ★기대 바뀜(L4b · 현빈 L-2) — 말풍선 크기 «자동/고정» 세그먼트(#bubble-size-group [data-bsz] 둘 · 줄 라벨 «크기») → 표준 W/H 줄의 모드 드롭다운(#bubble-size-mode · 고정/자동 두 옵션 = 이미 있는 두 모드만). W/H 숫자 칸은 LAYAPP_STD ②가 잰다(같은 id·범위). */
+CTL_DROPPED.push(/^<button class="prop-type-btn (?:active)?" data-bsz="(?:auto|fixed)">$/);
+CTL_ADDED.push(/^<select class="prop-select" id="bubble-size-mode" aria-label="(?:너비 모드|Width sizing)">$/, /^<option value="(?:fixed|auto)"(?: selected)? in="bubble-size-mode">$/);   // ★기대 바뀜(표준 Layout · 탑 워커 261125 — aria Width sizing)
+ID_REMOVED.push('bubble-size-group'); ID_ADDED.push(/^bubble-size-mode$/);
 /* Q17 회전 줄 단추 셋(시안 v10 · 현빈 GO 261120) */
 CTL_ADDED.push(/^<button type="button" class="prop-align-btn(?: active)?" id="txt-(?:rot-90|flip-h|flip-v)" title="[^"]*" aria-label="[^"]*"(?: aria-pressed="(?:true|false)")?>$/,
   /^<button type="button" class="prop-chain-btn prop-fx-add-btn" id="txt-fx-add-btn" [^>]*>$/, /^<button type="button" class="fp-menu-item" role="menuitem" data-fx="(?:shadow|reflect)">$/);
 ID_ADDED.push(/^txt-fx-(?:add-btn|menu)$/, /^txt-rot-number-scrub$/, /^txt-(?:rot-90|flip-h|flip-v)$/, /^txt-width-scrub$/, /^txt-height-number$/, /^txt-kind-group$/, /^txt-(?:ph|pl|pr)-row$/, /^txt-ph-(?:slider|number)$/);
 /* 1120b R2c(현빈 261121 «형광펜·점·글로우 최근 = 셋 합쳐 한 줄») — kind 별 최근 줄 둘(골든엔 글로우 칸 없음) → 합친 줄 하나 */
 ID_REMOVED.push('txt-hl-recent-row', 'txt-dot-recent-row'); ID_ADDED.push(/^txt-fx-recent-row$/);
+/* ★기대 바뀜(판정기 늙음 · 바닥 4ade3e83b 부터 빨강 — rpqa typo 261128): ① colorfield-opts(d1d04eb83) — 태그 배경색 줄 = colorFieldHTML(prop-text.js 가 labelBgColorHtml 로 줌 · 말풍선 bubble-bg 와 같은 길) · 템플릿 밖
+   ② corners-k15 — 태그 모서리 «따로» 네 칸(label-radius-number-tl/tr/bl/br + 끌기 손잡이) = 표준 Appearance 부품 몸(범위 = 한 값 칸과 같은 0~40) */
+ID_REMOVED.push('label-bg-color', 'label-bg-hex');
+CTL_DROPPED.push(/^<input type="color" id="label-bg-color" /, /^<input type="text" class="prop-color-hex" id="label-bg-hex" /);
+ID_ADDED.push(/^label-radius-number-(?:tl|tr|bl|br)(?:-scrub)?$/);
+CTL_ADDED.push(/^<input type="number" class="prop-number" id="label-radius-number-(?:tl|tr|bl|br)" min="0" max="40" step="1" value="\d*" aria-label="(?:Top|Bottom) (?:left|right)">$/);
+/* ★기대 바뀜(rpqa typo A · 261128 out-g1): #4 글 정렬 라벨 «Alignment» → «Text align»(Position 블럭 정렬과 낱말 겹침) · #21 아이콘글 «방향/아이콘 세로» → «Direction/Icon Y»(한글 = title)
+   #16 말풍선 상하패딩 막힘 칸 title(까닭) · #12 Appearance 머리 눈(보류 표식) txt-app-eye = 표준 부품 appearanceHeadToolsHTML(태그 label-app-eye 와 같은 꼴) */
+Object.assign(LABEL_RENAME, { Alignment: 'Text align', '방향': 'Direction', '아이콘 세로': 'Icon Y' });
+RENAME.push([/(id="txt-pv-number" min="0" max="120" value="\d+" disabled)( style=)/, '$1 title="말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요"$2']);
+ID_ADDED.push(/^txt-app-eye$/);
+/* rpqa asks A8(지디 261128 · g1#8·#9) — 글 좌우패딩 세 줄을 감싼 그릇(태그면 hidden) · Tag Style 단추 = Appearance 로(id 그대로 · 절 옮김은 J 판정 밖) */
+ID_ADDED.push(/^txt-ph-wrap$/);
+CTL_ADDED.push(/^<button type="button" class="prop-chain-btn ui-app-eye" id="txt-app-eye" data-part="end-slot" aria-disabled="true" aria-label="[^"]*" title="[^"]*">$/);
+/* ★기대 바뀜(rpqa 0914 공용 S15 · g1#24 · 탑 판정): 글 패딩 손짠 줄 넷 → 표준 패딩 슬롯 세 줄(asks A8 그릇 때문에 한 줄 대신 세 줄) —
+   ↔ 칸 = 슬롯 칸(풂이면 칸째 visibility · 옛 칸 style 숨김 → 칸 보통 산출) · 끌기 손잡이 id 하나 · 옛 사슬 = 부품 끝 칸(data-part=end-slot · id 그대로 — 판정은 부품 속으로 셈) · 줄 라벨 «좌우패딩» → 슬롯 작은 라벨(J2 아래 concat 조건) */
+CTL_DROPPED.push(/^<button class="prop-chain-btn(?: active)?" id="txt-ph-chain" title="좌우 잠금\/풂" aria-pressed="(?:true|false)">$/);
+CTL_ADDED.push(/^<input type="number" class="prop-number" id="txt-ph-number" min="0" max="120" step="1" value="\d*" aria-label="Padding">$/);
+ID_ADDED.push(/^txt-ph-number-scrub$/); ID_REMOVED.push('txt-ph-chain');
 /* 옮긴 컨트롤 → 있어야 할 절(손 표 · OWNERSHIP 과 «다른 길»로 적었다) */
 const MOVED = {
   'label-radius-slider': 'appearance', 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-bg-hex': 'fill', 'label-bg-none': 'fill',
   'label-pill-height-slider': 'size', 'label-pill-height-number': 'size', 'itb-icon-size-slider': 'size', 'itb-icon-size-number': 'size',
   'itb-dy-slider': 'layout', 'itb-dy-number': 'layout', 'itb-gap-slider': 'layout', 'itb-gap-number': 'layout',
   'txt-x-number': 'position', 'txt-rot-number': 'position', 'txt-width-number': 'size', 'txt-pv-number': 'padding', 'bubble-bg-color': 'special',
+  ...Object.fromEntries(['pill', 'box', 'outline', 'circle', 'oval', 'text'].map((k) => [`label-shape-${k}`, 'appearance'])), 'txt-label-padx-number': 'padding',   // rpqa asks A8 — Tag Style = Appearance · 태그 좌우 = Padding
 };
-const PH_OK = new Set(['', '자동', '상속', 'Mix', '없음', 'auto']);   /* auto = ⑥ 텍스트 높이 칸(현빈 v9 «auto») */
+const PH_OK = new Set(['', '자동', '상속', 'Mix', '없음', 'auto', 'Hug']);   // ★기대 바뀜(표준 Layout · 탑 워커 261125 — 크기 모드 낱말 영어 Hug · 현빈 17:36)   /* auto = ⑥ 텍스트 높이 칸(현빈 v9 «auto») */
 /* 옛 판(U0) 뒤에 «기능으로» 더한 컨트롤 — 티켓마다 한 줄 · 정확한 개수까지(그 밖의 생김은 그대로 빨강).
    TEXT-LOREM-FILL-01(261121): Content 절 «더미 글» = select 2(+option 3·2) · number 1 · button 1 = 9 · 라벨 1 · id 4 (줄 모드 말풍선이면 0). */
 /* 2749254f8 Tag Style «Oval» 단추(label·label+circle 상태) — origin/dev 9a724fb78 에서 이 판정이 이미 빨강이었다(태양 261121 실측 · 골든 2벌은 plain·liner 라 그 단추 0) · 같은 꼴로 한 줄. */
 const FEATURE_ADDED = [{ ticket: 'LABEL-OVAL(2749254f8)', n: 1, isCtl: (t) => /id="label-shape-oval"/.test(t), label: null, id: /^label-shape-oval$/ },
   /* ★기대 바뀜(t13E-08·09 2차 · 현빈 확정 261123): 개수 = 슬라이더+숫자(공용 sliderRowHTML) ⇒ range 1 더해 10 · 줄 라벨 «개수» 하나 더 · id txt-lorem-count-slider 하나 더(같은 txt-lorem- 꼴) · option 정규식 = 통일판(dev)의 in="txt-lorem-…" 꼴 그대로(train/0913-a 충돌 풂) */
   /* ★기대 바뀜(표준 Position P2 · 0.9.14 73행 · 현빈 6-2 확정 261124): 흐름 안 글 = 부모 기준 정렬 6칸을 disabled 로 보인다(숨김 아님) + 윗줄 «Alignment» — 흐름 상태에서만 6(떠 있으면 0 = S1-4 그대로 · 아래 PS_P2_XY 와 짝) */
-  { ticket: 'POSITION-STD-P2', n: 6, isCtl: (t) => /^<button disabled aria-disabled="true" title="흐름 안 블럭은[^"]*" class="prop-align-btn" type="button" data-float-align="[lcrtmb]"/.test(t), label: ['Alignment'], id: /^$/ },
-  { ticket: 'TEXT-LOREM-FILL-01', n: 10, isCtl: (t) => /id="txt-lorem-/.test(t) || /^<option value="(word|sentence|paragraph|en|ko)"( selected)?( in="txt-lorem-[a-z]+")?>$/.test(t), label: ['더미 글', '개수'], id: /^txt-lorem-/ }];
+  { ticket: 'POSITION-STD-P2', n: 3, isCtl: (t) => /^<button disabled aria-disabled="true" title="흐름 안 블럭은[^"]*" class="prop-align-btn" type="button" data-float-align="[lcr]"/.test(t),   /* ★기대 바뀜(326 POSITION-ALIGN-6-CONSISTENT-01 · 현빈 11577): 흐름 안 = 가로 셋(옛 여섯) · IAL 켜면 여섯 */ label: ['Alignment'], id: /^$/ },
+  /* ★기대 바뀜(표준 Effects · 0.9.14 224 5d13ee96c · FigCraft effects.rs:38-59 효과 줄): 말풍선·태그·아이콘텍스트 Shadow 절 = 효과 줄 부품(줄 머리 txt-fx-shadow · ⚙ 열기 단추 · 몸) — 옛 칸 id 무변 · 감싸기만 */
+  { ticket: 'EFFECTS-STD-224(5d13ee96c)', n: 1, isCtl: (t) => /id="txt-fx-shadow-open"/.test(t), label: null, id: /^txt-fx-shadow(?:-open|-body)?$/ },
+  /* ★기대 바뀜(189 · 현빈 11577): TEXT-LOREM-FILL-01 Content 절 «더미 글» 칸 10 을 걷음(템플릿 0) — 단추는 패널을 그린 뒤 Typography 머리에 끼움(wireLoremToggle · 템플릿 밖) ⇒ 이 줄 뺌 */];
 
 /* ★표준 Position P2(6-2) — 흐름 상태(새 산출에 data-float-align-row="flow")에서만: 옛 X/Y 칸(값 있음) → 같은 id 의 disabled · 값 비움 · 툴팁(숨김 아님) */
 const PS_P2_XY = (t) => t.replace(/^<input type="number" id="txt-([xy])-number" value="[^"]*" aria-label="([XY]) position">$/, '<input type="number" id="txt-$1-number" value="" aria-label="$2 position" disabled aria-disabled="true" title="흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요">');
@@ -264,7 +292,58 @@ function fillStdAllow(n) {
   return { ...none, cAdd: ctl(sc).filter((t) => FILL_STD.ctlAdded.some((r) => r.test(t))), iAdd: ids(sc).filter((i) => FILL_STD.idAdded.some((r) => r.test(i))) };
 }
 
+/* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3) — LAYAPP_STD:
+ *   ① 옛 슬라이더 «X-slider» 잃음 = 새 판에 «X-number» 숫자 칸이 «같은 min/max» 로 있을 때만(범위 바뀌면 빨강 · 내장 양성대조 ①f).
+ *   ② 부품(data-part=layout|appearance) «안» 숫자 칸 = 옛 같은 id 숫자 칸의 바꿈(같은 min/max 일 때만 · step·aria-label 덧붙음 허용) — 그 옛 줄 라벨은 부품 칸 이름으로 옮겨가 잃음 허용.
+ *      옛 짝 없는 새 칸은 둘만: Appearance 부품 안 «*-opacity»(0~100) · 꺼진 텍스트 높이 칸(⑥ · 옛 CTL_ADDED «auto» 꼴의 부품판).
+ *   ③ 그렇게 받아준 칸의 끌기 손잡이 «{id}-scrub» · 부품 안 끝 칸 단추(data-part=end-slot · 사슬/눈/모서리 막힘) 생김 허용.
+ *   부품 «밖»에 같은 꼴(손잡이·끝 칸 단추)이 생기면 그대로 빨강 — 내장 양성대조 ①e. */
+const ctlStr = (k) => RENAME.reduce((x, [a, b]) => x.replace(a, b), tagNorm(k.raw));
+const rangeOf = (k) => `${k.attrs.min}|${k.attrs.max}`;
+function layAppStdAllow(o, n) {
+  const out = { cLost: [], cAdd: [], lLost: [], lAdd: [], iLost: [], iAdd: [] };
+  const inputs = (root, type) => all(root).filter((k) => k.tag === 'input' && k.attrs.type === type && k.attrs.id);
+  const nNum = new Map(inputs(n, 'number').map((k) => [k.attrs.id, k])), oNum = new Map(inputs(o, 'number').map((k) => [k.attrs.id, k]));
+  const nIds = new Set(ids(n));
+  for (const sl of inputs(o, 'range')) {   // ①
+    const num = /-slider$/.test(sl.attrs.id) && nNum.get(sl.attrs.id.replace(/-slider$/, '-number'));
+    if (!nIds.has(sl.attrs.id) && num && rangeOf(num) === rangeOf(sl)) { out.cLost.push(ctlStr(sl)); out.iLost.push(sl.attrs.id); }
+  }
+  for (const p of all(n).filter((k) => ['layout', 'appearance'].includes(k.attrs['data-part']))) {
+    for (const k of all(p)) {
+      if (k.tag === 'input' && k.attrs.type === 'number') {   // ②
+        const was = oNum.get(k.attrs.id);
+        const ok = was ? rangeOf(was) === rangeOf(k)
+          : (p.attrs['data-part'] === 'appearance' && /-opacity$/.test(k.attrs.id) && rangeOf(k) === '0|100') || (k.attrs.id === 'txt-height-number' && 'disabled' in k.attrs);
+        if (!ok) continue;
+        out.cAdd.push(ctlStr(k)); if (nIds.has(`${k.attrs.id}-scrub`)) out.iAdd.push(`${k.attrs.id}-scrub`);   // ③ 손잡이
+        if (!was) out.iAdd.push(k.attrs.id);
+        if (was) { out.cLost.push(ctlStr(was)); const row = closest(was, (x) => has(x, 'prop-row')); if (row) out.lLost.push(...labels(row).map((t) => LABEL_RENAME[t] ?? t)); }
+      } else if (k.tag === 'button' && k.attrs['data-part'] === 'end-slot') { out.cAdd.push(ctlStr(k)); if (k.attrs.id) out.iAdd.push(k.attrs.id); }   // ③ 끝 칸
+    }
+  }
+  /* ③b Appearance 절 머리 눈(ui-app-eye · 보류 막힘) — 그 절 몸에 Appearance 부품이 있을 때만 */
+  for (const sec of all(n).filter((k) => has(k, 'prop-section') && all(k).some((x) => x.attrs['data-part'] === 'appearance'))) {
+    for (const head of els(sec).filter((k) => has(k, 'prop-sec-head'))) for (const b of all(head).filter((k) => k.tag === 'button' && has(k, 'ui-app-eye') && k.attrs['data-part'] === 'end-slot')) { out.cAdd.push(ctlStr(b)); out.iAdd.push(b.attrs.id); }
+  }
+  /* ③c 표준 Position 머리 슬라이드 모드(ui-pos-slide · 부품 _position-section · 시트 222 · 탑 워커 pos 261125) — Position 절 «머리» 안에서만 */
+  for (const sec of all(n).filter((k) => has(k, 'prop-section') && k.attrs['data-sec'] === 'position')) {
+    for (const head of els(sec).filter((k) => has(k, 'prop-sec-head'))) for (const b of all(head).filter((k) => k.tag === 'button' && has(k, 'ui-pos-slide') && k.attrs['data-part'] === 'end-slot')) { out.cAdd.push(ctlStr(b)); out.iAdd.push(b.attrs.id); }
+    /* ③d 0.9.14 B11 — 텍스트 X/Y = 부품 몸(overlay-float floatPositionRowHTML): 그 줄 머리 라벨 생김 허용 — Position 절 몸 안 · 바로 뒤 형제가 txt X 칸 든 줄일 때만
+       ★기대 바뀜(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577): 낱말 «X / Y» → «Position»(표식 data-pos-xy) */
+    for (const body of els(sec).filter((k) => !has(k, 'prop-sec-head'))) { const kids = els(body);
+      kids.forEach((k, i) => { if (has(k, 'prop-field-label') && k.attrs['data-pos-xy'] != null && text(k).trim() === 'Position' && kids[i + 1] && all(kids[i + 1]).some((x) => x.attrs.id === 'txt-x-number')) out.lAdd.push('Position'); }); }
+  }
+  return out;
+}
+function withLayAppStd(sx, lx) { return { ...sx, cLost: sx.cLost.concat(lx.cLost), cAdd: sx.cAdd.concat(lx.cAdd), lLost: sx.lLost.concat(lx.lLost), lAdd: (sx.lAdd || []).concat(lx.lAdd), iLost: sx.iLost.concat(lx.iLost), iAdd: sx.iAdd.concat(lx.iAdd) }; }
+
+/* ★기대 바뀜(rpqa 0914 공용 S12 · g1 typo#11): 말풍선·태그·아이콘텍스트 Effects = 표준 fx 명부(머리 ＋ → 그림자 카드) — 옛 Shadow 절(#txt-shadow-on 머리 ＋ · 조절칸)은 걷고
+   조절칸(txt-shadow-* · X/Y/Blur/색상)은 그림자 카드 몸(effects-shadow _txtCardHtml = textShadowControlsHtml · 같은 id)으로 옮김 — 하네스 FX_STUB 은 카드가 빈 글이라 «잃음»으로 보인다(앱에선 카드 안에 그대로) */
+const S12_FX_STATES = ['label', 'label+circle', 'bubble', 'iconText-h', 'iconText-v'];
+const S12_FX_LABELS = ['X', 'Y', 'Blur', '색상'];
 function judge(name, st, oldHtml, newHtml) {
+  const s12 = S12_FX_STATES.includes(name);
   const bad = [];
   const flowNow = /data-float-align-row="flow"/.test(newHtml);
   const o = stripOldHidden(parse(oldHtml), st), nm = panelModel(newHtml), n = nm.root;
@@ -278,18 +357,19 @@ function judge(name, st, oldHtml, newHtml) {
     if (hit.length === f.n) { nc = nc.filter((t) => !f.isCtl(t)); featHit.push(f); if (f.label) featLabels.push(...[].concat(f.label)); }
   }
   const drift = DRIFT_PRE.states.includes(name);
-  const sx = withCheckStd(strokeStdAllow(o, n), checkStdAllow(o, n));   // ★+ 온/오프 → 체크 부품(CHECK_STD · 탑 261124)
+  const sx = withLayAppStd(withCheckStd(strokeStdAllow(o, n), checkStdAllow(o, n)), layAppStdAllow(o, n));   // ★+ 온/오프 → 체크 부품(CHECK_STD · 탑 261124) · ★+ 표준 Layout/Appearance(LAYAPP_STD)
   nc = minus(nc, sx.cAdd);
-  const l1 = minus(minus(oc, sx.cLost), nc), e1 = minus(nc, minus(oc, sx.cLost)).filter((t) => !CTL_ADDED.some((r) => r.test(t)) && !(drift && DRIFT_PRE.ctl.test(t)));
+  const ocS = s12 ? oc.filter((t) => !/ id="txt-(?:shadow|fx-shadow)-/.test(t)) : oc;   // S12 위
+  const l1 = minus(minus(ocS, sx.cLost), nc), e1 = minus(nc, minus(ocS, sx.cLost)).filter((t) => !CTL_ADDED.some((r) => r.test(t)) && !(drift && DRIFT_PRE.ctl.test(t)));
   if (l1.length || e1.length) bad.push(`J1 컨트롤: 잃음 ${JSON.stringify(l1)} · 생김 ${JSON.stringify(e1)}`);
   /* 옛 가짜 절 제목 → 새 field-label: L/R(패딩 연동 머리) · Tag Style(태그 모양 묶음) */
   /* 1120b B5 후속(지디 261121) — 스타일 번호 세 줄 라벨 «번호»×3 → «형광펜»·«점»·«밑줄»(한 말이 셋으로 갈려 LABEL_RENAME 표로는 못 적는다 · 옛 수만큼만) */
   const codeN = labels(o).filter((t) => t === '번호').length;
-  const ol = minus(labels(o).map((t) => LABEL_RENAME[t] ?? t), ['Position', ...LABEL_DROPPED, ...Array(codeN).fill('번호'), ...(name === 'bubble' ? ['너비', '높이'] : [])])   /* 1120b B4 — 말풍선 너비·높이 라벨 글 → 칸 안 라벨(.prop-xy-label) */.concat(['형광펜', '점', '밑줄'].slice(0, codeN))
-    .concat(ids(n).includes('txt-ph-chain') ? ['좌우패딩'] : [], ids(n).includes('label-style-section') ? ['Tag Style'] : []);   // ⑤ 옛 «L/R» 머리 → «좌우패딩» 줄
-  const nl = minus(minus(labels(n), featLabels), sx.lAdd), ol2 = minus(ol, sx.lLost), l2 = minus(ol2, nl), e2 = minus(nl, ol2);
+  const ol = minus(labels(o).map((t) => LABEL_RENAME[t] ?? t), ['Position', ...LABEL_DROPPED, ...Array(codeN).fill('번호'), ...(name === 'bubble' ? ['너비', '높이', '크기'] : [])])   /* 1120b B4 — 말풍선 너비·높이 라벨 글 → 칸 안 라벨(.prop-xy-label) · ★기대 바뀜(L4b · 현빈 L-2) «크기» = 옛 자동/고정 세그먼트 줄 라벨(→ 모드 드롭다운) */.concat(['형광펜', '점', '밑줄'].slice(0, codeN))
+    .concat(ids(n).includes('txt-ph-chain') && !ids(n).includes('txt-ph-number-scrub') ? ['좌우패딩'] : [],   /* ★기대 바뀜(공용 S15) — 슬롯 판(끌기 손잡이 있음) = «좌우패딩» 줄 라벨 없음(슬롯 작은 라벨) */ ids(n).includes('label-style-section') ? ['Tag Style'] : []);   // ⑤ 옛 «L/R» 머리 → «좌우패딩» 줄
+  const nl = minus(minus(labels(n), featLabels), sx.lAdd), ol2 = minus(minus(ol, sx.lLost), s12 ? S12_FX_LABELS : []), l2 = minus(ol2, nl), e2 = minus(nl, ol2);
   if (l2.length || e2.length) bad.push(`J2 라벨: 잃음 ${JSON.stringify(l2)} · 생김 ${JSON.stringify(e2)}`);
-  const oi = minus(ids(o).filter((i) => !ID_REMOVED.includes(i)), sx.iLost), ni = minus(ids(n), sx.iAdd).filter((i) => !ID_ADDED.some((r) => r.test(i)) && !(drift && DRIFT_PRE.id.test(i)) && !featHit.some((f) => f.id.test(i)));
+  const oi = minus(ids(o).filter((i) => !ID_REMOVED.includes(i) && !(s12 && /^txt-(?:shadow|fx-shadow)(?:-|$)/.test(i))), sx.iLost), ni = minus(ids(n), sx.iAdd).filter((i) => !(s12 && i === 'txt-fx-section') && !ID_ADDED.some((r) => r.test(i)) && !(drift && DRIFT_PRE.id.test(i)) && !featHit.some((f) => f.id.test(i)));
   const l4 = minus(oi, ni), e4 = minus(ni, oi);
   if (l4.length || e4.length) bad.push(`J4 id: 잃음 ${JSON.stringify(l4)} · 생김 ${JSON.stringify(e4)}`);
   for (const v of judgePanel(nm, SPEC)) bad.push(`J5 게이트: ${v}`);
@@ -314,7 +394,7 @@ function runAll(buildNew) {
 }
 
 /* ① 내장 양성대조 — 새 템플릿의 id 하나를 바꾸면 판정이 실패해야 한다 */
-const blind = runAll(load(nowFiles(), { mutate: (s) => s.replace('id="txt-x-number"', 'id="txt-x-numbr"') }));
+const blind = runAll(load(nowFiles(), { mutate: (s) => s.replaceAll('-x-number"', '-x-numbr"') }));   // 0.9.14 B11: txt X 칸 id 는 이제 부품(overlay-float \${prefix}-x-number)이 그린다 — 떠 있음·흐름 두 갈래 다
 if (!blind.some((f) => f.includes('txt-x-numbr'))) { console.error('★양성대조 실패 — id 를 바꿔도 판정이 못 잡는다(자가 눈멀었다)'); process.exit(1); }
 console.log(`양성대조 OK — 바꾼 id 를 잡았다 (${blind.length}건)`);
 /* ★온/오프 → 체크 부품 이관(현빈 261123 «온/오프 = 체크» · 태양 §2c · 탑 tp/0913-check → dev) — 옛 맨 체크박스(+ 옆 .prop-label)가
@@ -357,6 +437,19 @@ function withCheckStd(sx, cx) { return { ...sx, cLost: (sx.cLost || []).concat(c
   const caught = ['J1', 'J4'].every((j) => planted.some((f) => f.startsWith(`plain ${j}`) && /txt-fill-eye/.test(f)));
   if (!caught) { console.error('★양성대조 실패(FILL_STD) — Fill 부품 밖에 심은 것을 못 잡는다:\n  ' + planted.join('\n  ')); process.exit(1); }
   console.log(`양성대조 OK(FILL_STD) — 부품 밖에 심은 눈 단추를 잡았다 (${planted.length}건)`); }
+
+/* ①e 내장 양성대조(LAYAPP_STD) — 부품 «밖»(Position 절 X 칸 뒤)에 끌기 손잡이 + 끝 칸 단추를 심으면 J1·J4 가 잡아야 한다(부품 안만 허용) */
+{ const PLANT = '<span class="prop-xy-label ui-app-scrub" id="txt-x-number-scrub"></span><button type="button" class="prop-chain-btn" id="txt-fake-end" data-part="end-slot"></button>';
+  const nowE = load(nowFiles());
+  const planted = runAll((st) => nowE(st).replace(/(<input[^>]*id="txt-x-number"[^>]*>)/, `$1${PLANT}`)).filter((f) => f.startsWith('plain '));
+  const caught = planted.some((f) => f.startsWith('plain J1') && /txt-fake-end/.test(f)) && planted.some((f) => f.startsWith('plain J4') && /txt-x-number-scrub/.test(f));
+  if (!caught) { console.error('★양성대조 실패(LAYAPP_STD ①e) — 부품 밖에 심은 손잡이·끝 칸을 못 잡는다:\n  ' + planted.join('\n  ')); process.exit(1); }
+  console.log(`양성대조 OK(LAYAPP_STD ①e) — 부품 밖 손잡이·끝 칸을 잡았다 (${planted.length}건)`); }
+/* ①f 내장 양성대조(LAYAPP_STD) — 부품 안 칸의 범위를 한 칸 바꾸면(태그 모서리 max 40 → 41) J1 이 잡아야 한다(같은 범위일 때만 허용) */
+{ const nowF = load(nowFiles());
+  const bent = runAll((st) => nowF(st).replace(/(id="label-radius-number"[^>]*? max=")40"/, '$141"')).filter((f) => f.startsWith('label '));
+  if (!bent.some((f) => f.startsWith('label J1') && /id=\\"label-radius-number\\"[^>]*max=\\"41\\"/.test(f))) { console.error('★양성대조 실패(LAYAPP_STD ①f) — 범위 바뀐 칸을 못 잡는다:\n  ' + bent.join('\n  ')); process.exit(1); }
+  console.log(`양성대조 OK(LAYAPP_STD ①f) — 범위 바뀐 칸을 잡았다 (${bent.length}건)`); }
 
 /* ② 본 판정 */
 const buildNew = load(nowFiles());

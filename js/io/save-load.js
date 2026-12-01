@@ -1,8 +1,8 @@
 import { canvasEl, state, PAGE_LABELS } from '../globals.js';   /* ★canvasWrap 은 뺐다 — 깔때기만 쓴다(직접 대입 재유입 방지) */
-import { syncFrameBgVars, frameBgSize } from '../frame-bg.js';   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
+import { syncFrameBgVars, frameBgSize, syncFrameBgRepeat } from '../frame-bg.js';   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
 import { externalizeProjectData, adoptForeignAssets, applyAdoptedAssets, stopAdoptingForQuit, recordExternalizeBaseline } from './asset-externalize.js';
 import { buildProjForSave } from './proj-merge.js';   /* ★저장 병합은 «한 벌»(T-232 ⓑ) */
-import { liftSvgTransformsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
+import { liftSvgTransformsForH2C, prepFxShadowsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
 import { clearPendingForReload, isDrainSettled } from './save-reload-seal.js';
 import { initLazySections, refreshLazyObservation } from './lazy-sections.js';
 import { _resumeDragSave } from '../section-drag.js';   // [H6] 드래그 억제는 «켠 쪽»이 닫는다
@@ -11,9 +11,10 @@ import { seedPaperTexturesOnce } from '../data/paper-textures.js';   /* 1013t2A4
 import { applyFrameTransform } from '../frame-geometry.js';
 import { checkerBg } from '../checker-tokens.js';
 import { applyCanvasBackground, syncSectionCheckerTextTone } from '../canvas-contrast.js';   /* 캔버스 배경은 «이 문 하나»로만 칠한다(검사 B1) · T6 섹션 안 글자 밝기 */
-import { neutralizeRedactForH2C, neutralizeTextGradForH2C, neutralizeObjectFitForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, withGuideOff, neutralizeBoxReflectForH2C, restRuntimeForArtifact } from './capture-safety.js';
+import { neutralizeRedactForH2C, neutralizeTextGradForH2C, neutralizeObjectFitForH2C, bakeFilterBlurForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, withGuideOff, neutralizeBoxReflectForH2C, restRuntimeForArtifact } from './capture-safety.js';
 import { prepareGoyaAssetsForClone } from './goya-asset-inline.js';   /* 썸네일 클론에서 goya-asset 을 data: 로 (T-149) */
 import { ejectShapeFrameIntruders } from '../shape-frame.js';
+import { foldEmptyReturnRow } from '../overlay-float.js';   /* 225행 — 옛 문서의 «떠 있는 블럭이 돌아갈 빈 행»을 열 때 접는다 */
 import { warnPendingVideoLossIf } from './pending-video-warn.js';   /* T-032: 미확정 영상 알림 단일 진실원 */
 // 탭 함수는 tab-system.js에서 window.* 노출 (saveTabState, renderTabBar, switchTab 등)
 
@@ -198,6 +199,8 @@ async function captureThumbnail() {
       }
       await _goya.applyAndSettle(clone);   /* ★apply 만 하면 느린 기계에서 옛 goya-asset 을 찍는다 — goya-asset-inline.js applyAndSettle 주석 (2026-10-02) */
     } catch (e) { console.warn('[thumb] goya-asset 클론 준비 실패:', e); }
+    /* 꾸밈 흐림 굽기는 goya 인라인 «뒤» — 앞이면 goya-asset:// 그림을 canvas 에 그려 오염(SecurityError) → 선명 원본(0.9.13 230b) */
+    await bakeFilterBlurForH2C(clone); // html2canvas는 CSS filter 미지원 → 꾸밈 흐림(blur)을 클론에서 미리 구워 끼운다(0.9.13 230 · 선명 원본이 찍히던 자리)
 
     const bgColor = firstSec.style.background || firstSec.style.backgroundColor || '#ffffff';
     /* ★반사(-webkit-box-reflect)를 ★클론에서 «그릴 수 있는 꼴»로 바꾼다 (C 버그 ② · 2026-10-08).
@@ -213,6 +216,7 @@ async function captureThumbnail() {
        (월계수 오른 잎 거울이 ★썸네일에서 사라지던 자리 · 현빈 2026-10-09). ★까닭·실측은 h2c-prep.js 머리말.
        ⛔클론이 ★document 에 ★붙은 «뒤»라야 한다 — detached 면 computed transform 이 ★빈 문자열이다. */
     try { liftSvgTransformsForH2C(clone); } catch (e) { console.warn('[thumb] svg transform 올리기 실패:', e); }
+    try { prepFxShadowsForH2C(clone); } catch (e) { console.warn('[thumb] 배열 그림자 손질 실패:', e); }   /* t13B-05 — Inner inset·도형 Drop 밖 */
     /* ★L1(2026-10-04) — 편집 보조(그리드 가이드·패딩 비주얼)는 «캡처 동안» 끈다 — PNG(exportSection)와 «같은 함수» withGuideOff(capture-safety.js).
        지금까지 썸네일에 안 샌 것은 html2canvas 가 반복 그라데이션을 못 그려서일 뿐이었다(tests/dom/l1-guide-align L1-X). */
     /* ⚠️바로 아래 html2canvas 호출의 글자 꼴(await · 첫 인자 clone)을 지킨다 — tests/dom/thumb-goya-asset H4 가 그 글자를 «찍는 자리» 닻으로 쓴다(goya 풀기가 그 앞인지 본다).
@@ -505,7 +509,13 @@ async function _doSaveProjectToFile(snapshot, opts = {}) {
       try { await window.externalizeScratchpad?.(proj, targetId); }
       catch (e) { console.warn('[save-load] 스크래치 외부화 건너뜀:', e && e.message); }
       if (_savingSuperseded && targetId === _savingOwnerId) return { ok: true, skipped: true, reason: 'flushed' };
-      if (opts._overOutside) proj._overOutside = true;   // FILE-CHANGED-OUTSIDE «내 것으로 저장» — main 이 밖의 판을 핀으로 남긴 뒤에만 덮는다
+      if (opts._overOutside) {   // FILE-CHANGED-OUTSIDE «내 것으로 저장» — main 이 밖의 판을 핀으로 남긴 뒤에만 덮는다
+        proj._overOutside = true;
+        /* ★FILE-OUTSIDE-KEEPMINE-NAME-01(적대 리뷰 1 H1) — buildProjForSave 는 이름을 디스크(= 밖의 판)에서 받는다(스냅샷엔 이름 없음) ⇒ 그대로면 main 표식이 덮을 «내 이름»이 없다.
+           «내 것» = 내 판 통째 ⇒ 이름도 탭(화면) 이름. 탭 이름은 앱 안 이름 바꾸기가 IPC «앞»에 갈고 실패하면 되돌린다(tab-system 이름 칸 · setProjectName) = 최신. */
+        const _tn = openTabs.find(t => t.id === targetId)?.name;
+        if (_tn) proj.name = _tn;
+      }
       const saveResult = await window.electronAPI.saveProject(_markGoneBase(proj, targetId, opts._goneBase));
       if (saveResult?.reason === 'changed_outside') {   // ★FILE-CHANGED-OUTSIDE — 밖에서 바뀐 파일을 안 덮었다(내 본 = 버전 기록 핀 · 못 남겼으면 kept:false) — 고르게 한다
         _setAutosaveIndicator('error');
@@ -811,6 +821,7 @@ async function switchPage(pageId) {
     refreshLazyObservation(); // 새 페이지의 section-block을 lazy 관찰 등록 (innerHTML 교체 후)
     applyPageSettings();
     window.fitKeylessFreeFrameGridsOnOpen?.(canvasEl);   // E129 F3 — 페이지 전환도 «열기»다
+    window.liftCroppedTextFramesOnOpen?.(canvasEl);   // ★111 — 잘린 옛 흐름 글 프레임만 펴기(overlay-handles.js · padX 적용 뒤 · 이 억제 창 안)
     window.deselectAll();
     window.showPageProperties();
     window.buildLayerPanel(); // also calls buildFilePageSection
@@ -886,6 +897,7 @@ async function deletePage(pageId) {
       rebindAll({ videoPendingSidecar: _pageVideoPendingSidecars.get(next.id) });
       applyPageSettings();
       window.fitKeylessFreeFrameGridsOnOpen?.(canvasEl);   // E129 F3 — 페이지 전환도 «열기»다
+      window.liftCroppedTextFramesOnOpen?.(canvasEl);   // ★111 — 잘린 옛 흐름 글 프레임만 펴기(overlay-handles.js · padX 적용 뒤 · 이 억제 창 안)
       window.deselectAll();
       window.showPageProperties();
       /* 빈 페이지 갈래: 남을 페이지의 이력으로 갈아탄다(switchPage 와 같은 짝) — 안 갈아타면 ⌘Z 가 지운 장의 옛 칸을 목록에 없는 id 로 띄웠다(유령) */
@@ -1054,10 +1066,14 @@ function applyProjectData(data) {
     canvasEl.innerHTML = sanitizeCanvasHtml(page.canvas || '');
     stripLoadedRuntimeState(canvasEl);
     rebindAll();
+    /* ★225행 — 옛 판이 남긴 «떠 있는 블럭이 돌아갈 자리»인 빈 행만 접는다(새 판 enterFloat 과 같은 꼴 · 아무도 안 가리키는 빈 행 = 손 0 · 멱등).
+       «프로젝트 열기»(applyProjectData = 파일·탭·가지·커밋 열기)에서만 — rebindAll 의 다른 손님(⌘Z 복원·협업 수신·페이지 전환·컴포넌트 넣기·Figma 가져오기)은 받은 DOM 그대로(리뷰 F4·3회차 ③). */
+    canvasEl.querySelectorAll('[data-overlay-block="true"][data-overlay-return-parent]').forEach(foldEmptyReturnRow);
     initLazySections();       // 멱등 — 최초 1회만 IntersectionObserver 생성
     refreshLazyObservation(); // innerHTML 교체 후 새 section-block 관찰 등록
     applyPageSettings();
     window.fitKeylessFreeFrameGridsOnOpen?.(canvasEl);   // E129 F3 — 키 없는 전폭 자유프레임 그리드(«padX 적용 뒤» — grid-block.js 머리말)
+    window.liftCroppedTextFramesOnOpen?.(canvasEl);   // ★111 — 잘린 옛 흐름 글 프레임만 펴기(overlay-handles.js · padX 적용 뒤 · 이 억제 창 안)
     healAssetsBeyondSectionEdge(canvasEl);   // B6 ㉡ — «페이지 padX 가 적용된 뒤»(computed 를 읽으므로) 열 때 정리
     window.deselectAll?.(); // DBG-10: 브랜치 전환 시 이전 선택 상태 클리어
     window._ckItems    = Array.isArray(data.checklistItems)    ? data.checklistItems    : [];
@@ -1846,6 +1862,7 @@ function rebindAll(opts = {}) {
       ss.style.backgroundImage = `url(${ss.dataset.bgImg})`;
       ss.style.backgroundSize = frameBgSize(ss);   /* ★2026-10-10 ③ — ★:1161(섹션)은 dataset 을 읽는데 ★여기만 상수였다 */
       ss.style.backgroundPosition = ss.dataset.bgPos || 'center';
+      syncFrameBgRepeat(ss);
     } else if (ss.dataset.bgPos && ss.style.backgroundImage) {
       ss.style.backgroundPosition = ss.dataset.bgPos;
     }
@@ -1873,7 +1890,8 @@ function rebindAll(opts = {}) {
       if (active) syncFrameBgVars(ss);
     }
     // 코너 반경 복원
-    if (ss.dataset.radius) ss.style.borderRadius = ss.dataset.radius + 'px';
+    { const _c4 = window.cornerRadii?.readCorners(ss.dataset, 'radius', ss.dataset.radius);   // 모서리 따로(7-3 · 리뷰 ❶) — 켰으면 네 값 · 아니면 옛 한 값
+      if (_c4) ss.style.borderRadius = window.cornerRadii.cornersCss(_c4); else if (ss.dataset.radius) ss.style.borderRadius = ss.dataset.radius + 'px'; }
     // explicit height 복원 — justify-content 정렬 작동을 위해 필요
     // dataset.height 없으면 minHeight 폴백 (레거시 요소 대응)
     // ★0919 QA: ⌘G(wrapSelectedBlocksInFrame)가 style 높이만 쓰고 makeFrameBlock 기본값 dataset.height='520' 을
@@ -1882,7 +1900,9 @@ function rebindAll(opts = {}) {
       const _styleH = parseInt(ss.style.height);
       if (_styleH > 0 && _styleH !== 520 && /px$/.test(ss.style.height)) ss.dataset.height = String(_styleH);
     }
-    const _ssH = parseInt(ss.dataset.height) || parseInt(ss.style.minHeight) || 0;
+    /* ★111(지디 261129 (A)) — 글 프레임(data-text-frame)은 min-height 폴백을 안 탄다: 그 min-height 는 손 높이 «하한»(fixedH · t13D-10 · 215)이지 고정 높이가 아니다.
+       옛 판은 그것을 인라인 height 로 박아 다시 열기·⌘Z·페이지 전환마다 높이가 굳고 늘어난 글이 잘렸다. dataset.height 있는 글 프레임 · 글 프레임 밖은 옛 그대로. */
+    const _ssH = parseInt(ss.dataset.height) || (ss.dataset.textFrame === 'true' ? 0 : parseInt(ss.style.minHeight)) || 0;
     /* ★LEGACY-TPL-FRAME-ROWS-COLLAPSE-ON-RELOAD-01 — 옛 «바닥» 꼴(style.height 없음 · minHeight == dataset.height · 비자유)은 내용 따라 크는 프레임이다.
        height 를 박으면 그 바닥(옛 공용 템플릿 100)에 갇히고 안의 글프레임이 0 으로 줄었다. 지금 높이를 쓰는 길은 다 style.height 를 같이 쓴다 ⇒ 이 꼴만 좁게 뺀다. */
     const _legacyFloor = !ss.style.height && ss.dataset.freeLayout !== 'true' && parseInt(ss.style.minHeight) === parseInt(ss.dataset.height);
@@ -2018,6 +2038,7 @@ function rebindAll(opts = {}) {
      ⛔import 하지 않는다(★이 파일은 ★io 층) — ★`window.X?.()` 관용구.
      ★재는 자 = `tests/dom/text-ft-handles-u3.dom.spec.js` ★H7 */
   window.watchAllFx?.(canvasEl || document);
+  window.rewatchHiddenTextFrames?.(canvasEl || document);   // ★111 리뷰5 ❶ — ⌘Z/⌘⇧Z 가 캔버스를 새 노드로 세우면 «숨은 글 프레임 보일 때 올림» 관찰이 옛 노드를 쥔다 ⇒ 같은 정본 자리에서 다시 건다(관찰만 · DOM 손 0 = 복원 멱등)
 }
 
 const LAST_COMMIT_KEY = 'goya-last-commit';

@@ -4,6 +4,7 @@ import { rgbToHex } from './prop-text-utils.js';
 import { parseAlphaFromColor, colorFieldHTML } from './color-picker.js';   /* ★형광펜 색 칸 — 스티커 형광펜이 쓰는 그 부품 그대로(새로 만들지 않는다) */
 import { panelRenderedPx, labelShapeFromRendered, panelRenderedWeight } from './_panel-rendered.js';
 import { buildTextPanelSpec } from './prop-text-template.js';
+import { wireFillSection, setFillHiddenKey } from './_fill-section.js';
 import { renderPanel } from './_panel-frame.js';
 import { detectMix, mixKeyOf, paintMixFields } from './prop-text-mix-detect.js';
 import { wireBubbleSection }   from './prop-text-wireup-bubble.js';
@@ -18,7 +19,7 @@ import { wirePaddingSection }  from './prop-text-wireup-padding.js';
 import { wireShadowSection, readShadowState } from './prop-text-wireup-shadow.js';
 import { wireStrokeSection, readStrokeState } from './prop-text-wireup-stroke.js';   /* ★1012t1E1 Stroke(외곽선 · 내부/가운데/외부) */
 import { wireOverlaySection }  from './prop-text-wireup-overlay.js';
-import { wireLoremSection }    from './prop-text-wireup-lorem.js';   /* TEXT-LOREM-FILL-01 Content 절 «더미 글» */
+import { wireLoremToggle }     from './prop-text-wireup-lorem.js';   /* 189 Typography 머리 «더미» 켬/끔(현빈 11577) */
 import './text-style-copy.js';   /* ★1020t2d2 스타일 복사/붙여넣기(⌥⌘C/⌥⌘V) — window 다리만 건다(editor.js 단축키 · block-factory.js 우클릭이 부른다) */
 
 /* ★1020t2d3 — mix «범위»의 입력 = 이 글자칸 안에서 편집 중일 때의 선택(아니면 null = 블럭 전체). */
@@ -90,7 +91,8 @@ export function showTextProperties(tb) {
   const currentClass = ['tb-h1','tb-h2','tb-h3','tb-body','tb-caption','tb-label','tb-bullet','tb-liner'].find(c => contentEl.classList.contains(c)) || (isSpeechBubble ? 'tb-bubble' : isLiner ? 'tb-liner' : 'tb-body');
   const rawBg = window.getComputedStyle(contentEl).backgroundColor;
   const currentBgColor = (!rawBg || rawBg === 'rgba(0, 0, 0, 0)' || rawBg === 'transparent') ? '#111111' : (rgbToHex(rawBg) || '#111111');
-  const currentRadius = Math.round(panelRenderedPx(contentEl, 'borderTopLeftRadius'));   // 묶음 B E113 — 그려진 모서리(CSS var(--preset-label-radius)=8). 옛 `|| 4` 는 빈 값·0 둘 다 4
+  const _lc4 = window.cornerRadii?.readStyleCorners(contentEl) ?? null;   // 모서리 따로 켬 = 한 값 = max(왼위만 읽지 않음 · 7-3 리뷰 2회차)
+  const currentRadius = _lc4 ? Math.max(..._lc4) : Math.round(panelRenderedPx(contentEl, 'borderTopLeftRadius'));   // 묶음 B E113 — 그려진 모서리(CSS var(--preset-label-radius)=8). 옛 `|| 4` 는 빈 값·0 둘 다 4
   const isLabel = currentClass === 'tb-label';
   const currentTail = tb.dataset.tail || 'left';
   /* BT3 — dataset 이 없으면 «기본»(템플릿의 selected 판정·makeSpeechBubbleBlock 기본값과 같은 값). 옛 'imessage' 폴백은 드롭다운엔 iMessage 를 띄우고 모습은 기본이라 어긋났다. */
@@ -297,10 +299,12 @@ export function showTextProperties(tb) {
     currentX, currentY, currentRotation, currentW, currentFont, currentWeight: _panelWeight, currentSize: _panelSize,
     currentLH, currentLS, currentColor: _panelColor, currentColorAlpha,
     currentPadT, currentPadL, currentPadR, phLinked,
-    isLabel, currentBgColor, currentRadius, labelPillH, labelPadX, labelIsCircle: _isCircleLabel, labelShape,
+    isLabel, currentBgColor, currentRadius, labelCorners: window.cornerRadii?.readStyleCorners(contentEl) ?? null, labelPillH, labelPadX, labelIsCircle: _isCircleLabel, labelShape,
     isSpeechBubble, currentBubbleStyle, currentTail,
     bubbleBgHex, showSender, bubbleSizeFixed, bubbleW, bubbleH,
     /* 1120b B2 — 말풍선 배경 색 칸 = Fill 과 같은 부품(스와치 + HEX + %) · 투명도는 --bubble-bg 값(rgba) 안에 산다(100% 면 옛 hex 그대로) */
+    /* SHARED-PARTS ① — 태그 배경 색 칸 = 부품(투명도 칸 없음 · 없음 = 빈 HEX + swatch-none · id label-bg-color/-hex 그대로) */
+    labelBgColorHtml: isLabel ? colorFieldHTML({ idPrefix: 'label-bg', hex: currentBgColor === 'transparent' ? '#111111' : currentBgColor, alpha: false, empty: currentBgColor === 'transparent' }) : '',
     bubbleBgColorHtml: isSpeechBubble ? colorFieldHTML({ idPrefix: 'bubble-bg', hex: bubbleBgHex, alpha: parseAlphaFromColor(_blockBubbleVar || bubbleBgHex) || 100 }) : '',
     isIconText, currentItbGap, itbVertical,
     mix,
@@ -346,16 +350,17 @@ export function showTextProperties(tb) {
   if (!isLiner) wireTypeSection({ tb, propPanel, ctx, rerender: () => showTextProperties(tb) });   // U2 — 타입을 바꾸면 다시 그린다(태그 절이 서고 걷힌다)
   if (!isLiner) wireTextToQuote({ tb, propPanel, ctx });   // 1017t1m1 — #type-section 안, 라이너면 그 절 자체가 없다
   wireBulletStyleSection({ propPanel, ctx });   // T7 — 절이 없으면(불릿 아니면) 아무것도 안 한다
-  wireLoremSection({ tb, propPanel });   // TEXT-LOREM-FILL-01 — 줄이 없으면(줄 모드 말풍선) 아무것도 안 한다
 
   wireLabelSection({ ctx });
   wireAlignSection({ tb, ctx, propPanel, isIconText });
   wireTextEditSection({ tb, ctx, currentColorAlpha });   // tb: 0920b textgrad-bar — 캔버스 그라데이션 바 대상 블럭
+  wireFillSection({ prefix: 'txt-fill', adapter: { hide: (on) => { setFillHiddenKey(tb, on); window.scheduleAutoSave?.(); }, commit: () => window.pushHistory?.() } });   // 217 — 눈만(− 막힘 · ＋ 없음) · 그리기 = css 규칙 한 벌
   wireSpacingSection({ ctx, isLiner }); // M6b: 라이너는 자간 바인딩 스킵(우리 슬라이더 단일소스)
   wireShadowSection({ ctx, initial: shadow });
   wireStrokeSection({ ctx, initial: stroke });   // ★1012t1E1 — 절이 없으면(라벨·말풍선·아이콘텍스트·liner) 아무것도 안 한다
   window.wireFxSection?.(tb, 'txt', () => showTextProperties(tb));
   wireStyleCodeFold(propPanel, 'txt');   // 1020t2d1 — 형광펜·점·밑줄 «번호» 줄을 한 머리로 접기(줄이 없으면 아무것도 안 한다)   // ★E1 Effects — 절이 없으면 아무것도 안 한다
+  wireLoremToggle({ tb, propPanel });   // 189(현빈 11577) — Typography 머리 # 옆 «더미» 켬/끔 · 글 자리가 없으면(줄 모드 말풍선) 아무것도 안 한다
   if (!isOverlayTb) wirePositionSection({ tb });
   if (!isOverlayTb) wirePaddingSection({ tb, phLinked });
   if (!isOverlayTb) wireOverlaySection({ tb });

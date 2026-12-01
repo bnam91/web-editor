@@ -1,10 +1,14 @@
 import { propPanel } from '../globals.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { CVB_H_MIN, CVB_H_MAX } from '../blocks/card-limits.js';   // #cvb-h min/max = updateCanvasBlock 의 자
 import { blockHeaderHTML, escHtml } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
 import { wireHexText, parseHex6OrTransparent, formatHex6OrTransparent } from './color-picker.js';
-import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast } from './_fill-section.js';   /* 색 코드 칸 배선은 «한 자리»(유닛 colorhex) */
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   /* 색 코드 칸 배선은 «한 자리»(유닛 colorhex) */
 
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout(C2)
 
@@ -77,13 +81,14 @@ export function showCanvasProperties(block) {
       <span class="prop-field-label">Layers ${layers.length}</span>
       <div id="cvb-layer-list">${layerRows || '<div style="color:var(--ui-text-muted);font-size:11px;padding:6px 0">레이어 없음</div>'}</div>
 `),
-      sec('position', `
+      /* 0.9.13 234 IAL — 머리 = 공용 IAL 단추 · 떠 있으면 공용 X/Y 를 회전 줄 위에(공용 부품 부르기만) */
+      sec('position', `${window.floatPositionRowHTML?.({ prefix: 'cvb', posEl: block }) || ''}
       <div class="prop-row">
         <span class="prop-label">회전°</span>
         <input type="range" class="prop-slider" id="cvb-rot-slider" min="-180" max="180" step="1" value="${parseInt(block.dataset.rotation || '0')}">
         <input type="number" class="prop-number" id="cvb-rot-number" min="-180" max="180" value="${parseInt(block.dataset.rotation || '0')}">
       </div>
-`),
+`, { headTools: window.overlayToggleBtnHTML?.({ id: 'cvb-float-toggle', active: block.dataset.overlayBlock === 'true' }) || '' }),
       /* ★표준 Layout(C2) — W/H = 부품 한 줄(+비율 사슬 기본 끔) · 옛 슬라이더 cvb-img-ratio/gap/padx 걷음 → 블럭 슬롯·간격·패딩(좌우만) · 숫자 칸 id·범위·저장 키 무변 */
       sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },
         w: { id: 'cvb-w', min: 100, max: 1200, value: w },
@@ -97,9 +102,9 @@ export function showCanvasProperties(block) {
 `),
       sec('padding', layoutPadSlotHTML({ xId: 'cvb-padx-number', x: parseInt(block.dataset.padX ?? 0), max: 80 })),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'cvb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cvb-radius-number', value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
+      ${appearanceSectionHTML({ prefix: 'cvb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'cvb' }) }),
-      sec('fill', fillSectionHTML({ prefix: 'cvb-fill', on: bg !== 'transparent', colorHtml: `<div class="prop-color-field">
+      sec('fill', fillSectionHTML({ prefix: 'cvb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', colorHtml: `<div class="prop-color-field">
         <div class="prop-color-swatch" style="background:${bg === 'transparent' ? '#fff' : bg}">
           <input type="color" id="cvb-bg-pick" value="${bg === 'transparent' ? '#ffffff' : bg}">
         </div>
@@ -107,6 +112,8 @@ export function showCanvasProperties(block) {
       </div>` }), { headTools: fillHeadToolsHTML({ prefix: 'cvb-fill', on: bg !== 'transparent' }) }),   // 표준 Fill F2-2 — 옛 칸(cvb-bg-pick·hex · % 없음 = 옛 그대로) · 없음 = 'transparent'(옛 기본값 = 새 카드는 «칠 없음»)
     ],
   });
+  window.wireFloatToggle?.({ block, buttonId: 'cvb-float-toggle', rerender: () => { showCanvasProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL
+  window.wireFloatPosition?.({ block, xId: 'cvb-x-number', yId: 'cvb-y-number' });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
 
@@ -188,6 +195,7 @@ export function showCanvasProperties(block) {
   bgPick?.addEventListener('change', () => window.pushHistory?.());
   /* 표준 Fill F2-2 — − = 'transparent'(옛 hex 칸에 transparent 쓰던 길과 같은 값) · ＋ = 지난 색 · 없으면 #FFFFFF */
   wireFillSection({ prefix: 'cvb-fill', adapter: {
+    hide: (on) => { setFillHiddenKey(block, on); window.renderCanvas(block); window.scheduleAutoSave?.(); },   // F6-2 숨김 — 키만 바꾸고 다시 그림(렌더러가 키를 보고 칠 안 함)
     none: () => { fillLast.set(block.id, bg); block.dataset.bg = 'transparent'; window.renderCanvas(block); window.scheduleAutoSave?.(); showCanvasProperties(block); },
     add: () => { block.dataset.bg = fillLast.get(block.id, '#ffffff'); window.renderCanvas(block); window.scheduleAutoSave?.(); showCanvasProperties(block); },
     commit: () => window.pushHistory?.() } });
@@ -205,7 +213,8 @@ export function showCanvasProperties(block) {
   });
 
   // ── 반경 ──────────────────────────────────────────────────────────────────
-  wireAppearanceSection({ op: { numberId: 'cvb-opacity', apply: (v) => window.setBlockOpacity?.(block, v) }, radius: { numberId: 'cvb-radius-number', max: 60, apply: (v) => { block.dataset.radius = v; window.renderCanvas(block); } } });   // 표준 Appearance A2(슬라이더 걷음)
+  wireAppearanceSection({ radius: { numberId: 'cvb-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) window.renderCanvas(block); } }, max: 60, apply: (v) => { block.dataset.radius = v; window.renderCanvas(block); } },
+    op: { numberId: 'cvb-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit: () => window.pushHistory?.() } });   // 126 B3 — Opacity 칸(comparison A4 와 같은 계약 · 키 data-opacity · 100 = 키 없음)   // 표준 Appearance A2(슬라이더 걷음)
 
   // ── 카드 간격 ─────────────────────────────────────────────────────────────
   wireLayoutSection({ commit: cvbCommit, w: { numberId: 'cvb-gap-number', max: 48, apply: cvbSet('cardGap') } });

@@ -233,12 +233,29 @@ function _openSlideModal(tb) {
   _applyEmptyGate(document.querySelector('.anim-export-btn'));
 }
 let _slidePrevToken = 0;
+/* 227(GIF-BTN-FREEZE-SLIDEFX-LAG-01) — 효과 이름을 빠르게 누르면 누를 때마다 칸 찍기(H2C ≈450ms 메인 스레드)가 돌아 화면이 밀렸다(실측 6번 = 찍기 3번 1.9초).
+   ⇒ 같은 미리보기 안에서 다시 그리기는 SLIDE_PV_DEBOUNCE 만큼 모아 «마지막 것만» · 찍는 중이면 그 찍기가 끝난 뒤 마지막 것만(겹친 찍기 0).
+   첫 그림(패널 열기)은 바로 — 미리보기가 160ms 늦게 바뀌는 것 = 되돌릴 수 있는 기본값(0 이면 옛 동작). */
+const SLIDE_PV_DEBOUNCE = 160;
+let _slidePvTimer = null, _slidePvBusy = null, _slidePvTb = null;
 /** 슬라이드 미리보기 — 그림 준비(IPC data URL) 뒤 끊김 없이 돈다(끝 멈춤 0 · GIF 와 같은 계획). */
 function _startSlidePreview() {
   const canvas = document.getElementById('anim-preview-canvas'), tb = _animTb, token = ++_slidePrevToken;
   const mk = _MK[_animKind];
   if (!canvas || !tb || !mk) return;
-  Promise.resolve(mk.prepare(tb, { preview: true })).then(() => {   // 199 — 미리보기 = 비네이티브(번쩍 없음)
+  clearTimeout(_slidePvTimer);
+  const prep = () => {   // 찍는 중이면 끝난 뒤 · 그사이 더 새 요청이 오면(토큰) 안 찍는다
+    if (token !== _slidePrevToken) return null;
+    const run = () => (token === _slidePrevToken ? Promise.resolve(mk.prepare(tb, { preview: true })) : null);   // 199 — 미리보기 = 비네이티브(번쩍 없음)
+    const p = (_slidePvBusy || Promise.resolve()).then(run, run);
+    const q = _slidePvBusy = p.catch(() => null);
+    q.then(() => { if (_slidePvBusy === q) _slidePvBusy = null; });
+    return p;
+  };
+  const first = _slidePvTb !== tb; _slidePvTb = tb;
+  const go = () => { const p = prep(); if (p) p.then(draw); };
+  if (first || !SLIDE_PV_DEBOUNCE) go(); else _slidePvTimer = setTimeout(go, SLIDE_PV_DEBOUNCE);
+  function draw() {
     if (token !== _slidePrevToken || _animTb !== tb) return;
     const bW = Math.max(tb.offsetWidth, 1), bH = Math.max(tb.offsetHeight, 1);
     canvas.width = 480; canvas.height = Math.max(40, Math.round(480 * bH / bW));
@@ -256,7 +273,7 @@ function _startSlidePreview() {
       _animRafId = requestAnimationFrame(tick);
     };
     _animRafId = requestAnimationFrame(tick);
-  });
+  }
 }
 
 /* ══ F3 줄마다 따로(현빈 GO 261114 · P076 = 질문 «타이핑» · 답 «도장») ══
@@ -424,6 +441,7 @@ function closeAnimModal() {
   _saveAnimGif();   // F3 — 속도·반복을 바꾼 채 닫으면 그 값도(안 바뀌었으면 무동작)
   document.getElementById('anim-gif-modal').style.display = 'none';
   _stopAnimPreview();
+  clearTimeout(_slidePvTimer); _slidePvTb = null;   // 227 — 다음에 열면 첫 그림은 바로
 }
 
 /* ══ PLAY-ON-CANVAS-01 캔버스에서 보기(현빈: «gif 효과가 섹션에서 어울리는지 보기 위해서») ══
@@ -1163,7 +1181,9 @@ async function _exportSlideGif() {
     const repeatRaw = document.getElementById('anim-repeat')?.value;
     const repeat = (repeatRaw != null && repeatRaw !== '') ? parseInt(repeatRaw) : 1;
     const bW = Math.max(tb.offsetWidth, 1), bH = Math.max(tb.offsetHeight, 1);
-    const W = Math.max(320, Math.round(bW * 2)), H = Math.max(40, Math.round(bH * (W / bW)));
+    /* GIF-COLOR-REVEAL-SIZE-01(현빈 B 261125) — 컬러 리빌만 ×1: 사진 통째 프레임이라 ×2 = 56MB · 슬라이드·단계는 ×2 그대로 */
+    const k = mk === _MK.reveal ? 1 : 2;
+    const W = Math.max(320, Math.round(bW * k)), H = Math.max(40, Math.round(bH * (W / bW)));
     /* SLIDE-CELL-SHADOW-GIF-01 — 판을 위아래로 칸 그림자만큼 키움(캔버스 clip-path 134 와 같은 셈 · 그림자 0 = 옛 크기 그대로) · 키운 자리도 바탕색 */
     const pad = Math.round((window.slideShadowPad?.(tb) || 0) * (W / bW)), GH = H + 2 * pad;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = GH;

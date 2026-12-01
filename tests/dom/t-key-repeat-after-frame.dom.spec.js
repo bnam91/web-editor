@@ -23,7 +23,7 @@ const order = (page, host) => page.evaluate((host) => { const box = host ? docum
   return [...box.children].map((e) => e.id); }, host);
 const inF = (page, F) => page.evaluate((F) => document.getElementById(F).children.length, F);
 const newUnit = (page) => page.evaluate(() => { const s = document.querySelector('.selected'); return (s?.closest('.frame-block[data-text-frame]') || s?.closest('.row') || s)?.id; });
-async function clickFrameEdge(page, F) { const r = await page.evaluate((F) => { const e = document.getElementById(F).getBoundingClientRect(); return [e.left + 6, e.top + 6]; }, F); await page.mouse.click(...r); await raf(page); }
+async function clickFrameEdge(page, F) { const r = await waitStableRect(page, '#' + F).then((e) => [e.left + 6, e.top + 6]); await page.mouse.click(...r); await raf(page); }
 
 for (const nested of [false, true]) for (const keys of [['t', 't', 't'], ['t', 'g', 't'], ['t', 'A', 't'], ['g', 't', 'g']]) {
   test(`${nested ? '프레임 안 프레임' : '섹션의 프레임'} 한 번 클릭 → ${keys.join(' ')} = 매번 방금 넣은 것 바로 다음`, async ({ page }) => {

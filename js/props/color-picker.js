@@ -485,12 +485,8 @@ function _wireEvents(pop) {
 
   /* Image upload */
   const imgZone = pop.querySelector('[data-el="imgZone"]');
-  imgZone.addEventListener('click', () => {
-    const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = 'image/*';
-    inp.onchange = () => {
-      const file = inp.files?.[0];
-      if (!file) return;
+  /* 254 — 고름(click)·끌어놓기(drop) 한 길: 같은 읽기 → 같은 goya-cp:image(commit 1회 = ⌘Z 한 걸음) */
+  const readImgFile = (file) => {
       const reader = new FileReader();
       const target = _targetInput;
       reader.onload = async e => {
@@ -508,8 +504,18 @@ function _wireEvents(pop) {
         }));
       };
       reader.readAsDataURL(file);
-    };
+  };
+  imgZone.addEventListener('click', () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => { const file = inp.files?.[0]; if (file) readImgFile(file); };
     inp.click();
+  });
+  imgZone.addEventListener('dragover', (e) => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; });
+  imgZone.addEventListener('drop', (e) => {
+    e.preventDefault(); e.stopPropagation();   // 캔버스·스크래치 drop 처리기가 같은 파일을 또 넣지 않게
+    const file = [...(e.dataTransfer?.files || [])].find((f) => /^image\//.test(f.type));
+    if (file) readImgFile(file);
   });
 
   /* Gradient — N-stop bar(드래그 이동·더블클릭 추가) + 각도 다이얼 → CSS gradient + 메타 emit.
@@ -1269,7 +1275,9 @@ export function noticeAlphaText(raw, value) {
   else if (n !== value) window.showToast?.(`⚠️ 0~100 값만 쓸 수 있어요 — 입력 ${t} → 적용 ${value}`);
 }
 
-export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', gradientCss = '' }) {
+/* SHARED-PARTS ①(0.9.14 142 · 탑 261127) — 더하기만 · 옵션 안 주면 산출 바이트 같음(tests/unit/colorfield-opts G0 골든)
+ *   alpha:false = 투명도 칸 안 냄 · empty:true = HEX 빈 값 + 스와치 swatch-none(배경 없음) · ids:{color,hex} = 옛 id 지킴 · label = HEX aria-label */
+export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', gradientCss = '', empty = false, ids = null, label = 'Color' }) {
   // gradientCss가 있으면 swatch 배경을 그라데이션으로, picker/hex는 첫 stop 색
   const h = _hex6(hex);
   const hexUp = h.replace('#','').toUpperCase();
@@ -1279,16 +1287,18 @@ export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', g
      표시가 한 글자도 안 바뀐다(속성 값은 파서가 엔티티를 되돌린다). ⛔이스케이프를 빼지 마라 — tests/dom/section-bg-gradient X2.
      h 는 _hex6 를 거친 #rrggbb 라 안전하다. placeholder 는 호출측 상수지만 같은 자리라 같이 감싼다. */
   const swatchBg = escHtml(gradientCss || h);
-  return `
-    <div class="prop-color-field">
-      <div class="prop-color-swatch" style="background:${swatchBg}">
-        <input type="color" id="${idPrefix}-color" value="${h}">
-      </div>
-      <input type="text" class="prop-color-hex" id="${idPrefix}-hex" value="${hexUp}" maxlength="7" aria-label="Color"${placeholder ? ` placeholder="${escHtml(placeholder)}"` : ''}>
+  const swatch = empty ? '<div class="prop-color-swatch swatch-none">' : `<div class="prop-color-swatch" style="background:${swatchBg}">`;
+  const alphaHtml = alpha === false ? '' : `
       <label class="prop-color-alpha" title="Opacity">
         <input type="text" class="prop-color-alpha-input" id="${idPrefix}-alpha" value="${alpha}" aria-label="Opacity">
         <span class="prop-color-alpha-suffix">%</span>
-      </label>
+      </label>`;
+  return `
+    <div class="prop-color-field">
+      ${swatch}
+        <input type="color" id="${ids?.color || `${idPrefix}-color`}" value="${h}">
+      </div>
+      <input type="text" class="prop-color-hex" id="${ids?.hex || `${idPrefix}-hex`}" value="${empty ? '' : hexUp}" maxlength="7" aria-label="${escHtml(label)}"${placeholder ? ` placeholder="${escHtml(placeholder)}"` : ''}>${alphaHtml}
     </div>
   `;
 }
@@ -1337,6 +1347,12 @@ export function wireColorField(idPrefix, { initialAlpha = 100, onApply, onCommit
   //   cpAlpha 로 심지 않는 이유: cpAlpha 는 «사용자가 명시한 알파»로 읽혀 단색을 새로 골라도 투명에 갇힌다(_bumpAlphaIfHidden 무력화).
   if (_seedAlpha == null && initialAlpha === 0 && (picker.dataset.cpAlpha == null || picker.dataset.cpAlpha === '')) {
     picker.dataset.cpSolidAlpha = '0';
+  }
+
+  // 302 COLOR-PICKER-ALPHA-RESET-01: 고르개는 열 때 % 를 cpAlpha 로만 읽는다 → 단색 칸의 지금 % 를 심는다(없으면 100 으로 열려 색띠 한 번에 패널 % 가 100 으로 튐).
+  //   0 은 안 심는다 — 투명은 위 cpSolidAlpha·_bumpAlphaIfHidden 길(색을 고르면 불투명)이 맡는다.
+  if (_seedAlpha == null && initialAlpha > 0 && (picker.dataset.cpAlpha == null || picker.dataset.cpAlpha === '')) {
+    picker.dataset.cpAlpha = String(initialAlpha);
   }
 
   // 탭 능력 선언 — 호출측이 이미 정했으면 존중, 아니면 onGradient 유무로 자동(color-picker 게이트가 읽음)
@@ -1424,6 +1440,7 @@ export function wireColorField(idPrefix, { initialAlpha = 100, onApply, onCommit
     const p = alphaFromText(alpha.value);
     if (p === null) return;
     _a = p;
+    picker.dataset.cpAlpha = String(p);   // 302: 칸에 친 % = 다음에 여는 고르개 %
     apply();
   });
   /* ★Enter = 확정하고 포커스를 뺀다 (현빈 2026-09-30 「투명으로 했는데 ⌘Z 가 안 된다」).

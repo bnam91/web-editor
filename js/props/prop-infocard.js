@@ -2,7 +2,12 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
+import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast } from './_fill-section.js';   // A11 — 카드 배경 = 표준 Fill 겹(기존 bg 키)
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity · std128-W4 모 칸)
 
 const _VARIANTS = [
   { id: 'countup', label: '스탯' },
@@ -12,8 +17,8 @@ const _VARIANTS = [
 // variant별 텍스트 필드 정의 (data 키 → 라벨). countup의 stats 배열(N개 가로)은 API 영역.
 const _FIELDS = {
   countup: [['label', '라벨'], ['value', '값'], ['unit', '단위'], ['caption', '각주']],
-  price:   [['label', '라벨'], ['originalPrice', '기존가'], ['price', '할인가'], ['currency', '통화'], ['discountPct', '할인율'], ['extrasText', '뱃지(쉼표구분)']],
-  review:  [['stars', '별점(0~5)'], ['author', '작성자'], ['body', '본문'], ['date', '날짜']],
+  price:   [['label', '라벨'], ['originalPrice', '기존가'], ['price', '할인가'], ['currency', '통화'], ['discountPct', '할인율'], ['extrasText', '뱃지', '뱃지 — 쉼표로 나눠 여러 개']],
+  review:  [['stars', '별점', '별점 0~5'], ['author', '작성자'], ['body', '본문'], ['date', '날짜']],   // rpqa g4 #24·#25 — 라벨 = 짧은 낱말 · 긴 뜻 = title(3째 칸)
 };
 
 export function showInfoCardProperties(block) {
@@ -24,6 +29,7 @@ export function showInfoCardProperties(block) {
   const accent = block.dataset.accentColor || '#2d6fe8';
   const text = block.dataset.textColor || '#222222';
   const sub = block.dataset.subColor || '#888888';
+  const bgc = block.dataset.bg && block.dataset.bg !== 'transparent' ? block.dataset.bg : '';
   const numSize = parseInt(block.dataset.numSize) || 96;
 
   const fieldVal = (key) => key === 'extrasText'
@@ -45,26 +51,32 @@ export function showInfoCardProperties(block) {
       <div class="prop-type-group">
         ${_VARIANTS.map(v => `<button class="prop-type-btn ${variant === v.id ? 'active' : ''}" data-variant="${v.id}">${v.label}</button>`).join('')}
       </div>`),
-      sec('content', (_FIELDS[variant] || []).map(([key, label]) => `
-      <div class="prop-row">
+      sec('content', (_FIELDS[variant] || []).map(([key, label, why]) => `
+      <div class="prop-row"${why ? ` title="${why}"` : ''}${key === 'body' ? ' style="align-items:flex-start"' : ''}>
         <span class="prop-label">${label}</span>
-        <input type="text" class="prop-input ifc-field" data-key="${key}" value="${_esc(fieldVal(key))}" style="flex:1;min-width:0">
+        ${key === 'body' ? `<textarea class="prop-textarea ifc-field" data-key="${key}" rows="3" style="flex:1;min-width:0">${_esc(fieldVal(key))}</textarea>` /* rpqa g4 #25 — 긴 리뷰 글 = 여러 줄 칸(change 배선 그대로) */ : `<input type="text" class="prop-input ifc-field" data-key="${key}" value="${_esc(fieldVal(key))}" style="flex:1;min-width:0">`}
       </div>`).join('')),
-      // 옛 「Style」 절 — 숫자 크기는 글자 크기라 Typography, 색 셋은 Fill
-      sec('typography', variant === 'countup' ? `
-      <div class="prop-row">
-        <span class="prop-label">숫자 크기</span>
-        <input type="range" class="prop-slider" id="ifc-num-slider" min="40" max="200" step="4" value="${numSize}">
-        <input type="number" class="prop-number" id="ifc-num-number" min="40" max="200" value="${numSize}">
-      </div>` : ''),
-      sec('fill', `
-      <div class="prop-row"><span class="prop-label">강조색</span>${colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })}</div>
-      <div class="prop-row"><span class="prop-label">본문색</span>${colorFieldHTML({ idPrefix: 'ifc-text', hex: text, alpha: parseAlphaFromColor(text) })}</div>
-      <div class="prop-row"><span class="prop-label">보조색</span>${colorFieldHTML({ idPrefix: 'ifc-sub', hex: sub, alpha: parseAlphaFromColor(sub) })}</div>`),
+      // 옛 「Style」 절 — 숫자 크기는 글자 크기라 Typography, 색 셋은 Fill(위험 칸 R-2 GO 현빈 02:01 — fillSectionHTML 아님 · 이름 영어 · solid colorField · 저장 무변)
+      sec('typography', variant === 'countup' ? buildTypographySectionHtml({
+        p: 'ifc-typo', bare: true, size: numSize, sizeMin: 40, sizeMax: 200,
+        showFont: false, showWeight: false, showStyleGroup: false,
+        showLetterSpacing: false, showLineHeight: false, showHighlight: false,
+        omitHidden: true,   // 배선은 크기칸(#ifc-typo-size-number) 하나만 찾는다 · 옛 슬라이더 ifc-num-slider 걷음 · 저장 키 numSize 그대로
+      }).replace('<input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number"', '<span class="prop-label" title="숫자 글자 크기(px)">크기</span><input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number" aria-label="숫자 글자 크기"') : ''),   // g3#27 — 글꼴·굵기 줄 없이 크기 칸만 남아 무슨 크기인지 모름 → 라벨(부품 손 0)
+      /* A11(지디 261129) — 카드 배경 = 표준 Fill 겹 on 기존 bg 키(빈 = 칠 없음 = 옛 모습) · 부위 색 셋 = Selection Colors(R-2 «Fill 아래» 자리 바꿈 · 되돌리기 = 아래 sec('selection' → sec('fill' 한 줄) */
+      sec('fill', fillSectionHTML({ prefix: 'ifc-fill', on: !!bgc, colorHtml: colorFieldHTML({ idPrefix: 'ifc-bg', hex: bgc || '#ffffff', alpha: parseAlphaFromColor(bgc) }) }), { headTools: fillHeadToolsHTML({ prefix: 'ifc-fill', on: !!bgc }) }),
+      sec('selection', `
+      <div class="prop-row"><span class="prop-label">Accent</span>${colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })}</div>
+      <div class="prop-row"><span class="prop-label">Text</span>${colorFieldHTML({ idPrefix: 'ifc-text', hex: text, alpha: parseAlphaFromColor(text) })}</div>
+      <div class="prop-row"><span class="prop-label">Sub</span>${colorFieldHTML({ idPrefix: 'ifc-sub', hex: sub, alpha: parseAlphaFromColor(sub) })}</div>`),
+      sec('appearance', appearanceSectionHTML({ prefix: 'ifc', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'ifc' }) }),   // std128-W4 모 칸 — 다른 블럭 A4 와 같은 Opacity 만(모서리 없음 · 공용 readBlockOpacity/setBlockOpacity · 새 키 0)
+      sec('position', positionSectionHTML({ prefix: 'ifc', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'ifc', ialId: 'ifc-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
+  wireFloatToggle({ block: block, buttonId: 'ifc-float-toggle', rerender: () => { showInfoCardProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block: block, xId: 'ifc-x-number', yId: 'ifc-y-number' });
 
   propPanel.querySelectorAll('[data-variant]').forEach(btn => btn.addEventListener('click', () => {
     window.updateInfoCardBlock?.(block.id, { variant: btn.dataset.variant });
@@ -83,17 +95,16 @@ export function showInfoCardProperties(block) {
     });
   });
 
-  const nS = document.getElementById('ifc-num-slider');
-  const nN = document.getElementById('ifc-num-number');
-  if (nS) {
+  const nN = document.getElementById('ifc-typo-size-number');
+  if (nN) {
     const applyNum = (v) => {
       v = Math.min(200, Math.max(40, v || 96));
       block.dataset.numSize = String(v);
       window.renderInfoCardBlock?.(block);
-      nS.value = v; nN.value = v;
     };
-    nS.addEventListener('input', () => applyNum(parseInt(nS.value)));
-    nS.addEventListener('change', () => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
+    /* input = 바로 그림(화살표 스텝·Enter 합성 input — prop-number-commit-guard.js) · change = 적용 «뒤» 이력(push-after ·
+       ⛔이 꼴을 바꾸면 tests/unit/prop-push-after.test.mjs PA-2 음성대조 표본이 사라진다) */
+    nN.addEventListener('input', () => applyNum(parseInt(nN.value)));
     nN.addEventListener('change', () => { applyNum(parseInt(nN.value)); window.pushHistory?.(); window.scheduleAutoSave?.(); });
   }
 
@@ -108,6 +119,12 @@ export function showInfoCardProperties(block) {
   wireC('ifc-accent', 'accentColor');
   wireC('ifc-text', 'textColor');
   wireC('ifc-sub', 'subColor');
+  wireC('ifc-bg', 'bg');
+  wireFillSection({ prefix: 'ifc-fill', adapter: {
+    none: () => { fillLast.set(block.id, block.dataset.bg); block.dataset.bg = ''; window.renderInfoCardBlock?.(block); window.scheduleAutoSave?.(); showInfoCardProperties(block); },
+    add: () => { block.dataset.bg = fillLast.get(block.id, '#ffffff'); window.renderInfoCardBlock?.(block); window.scheduleAutoSave?.(); showInfoCardProperties(block); },
+    commit: () => window.pushHistory?.() } });
+  wireAppearanceSection({ op: { numberId: 'ifc-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약 없으면 그리기 0
 }
 
 window.showInfoCardProperties = showInfoCardProperties;

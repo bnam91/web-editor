@@ -1,7 +1,8 @@
 /* prop-sticker-arrow.js — 화살표 스티커(shape:'arrow' · 1013t2C4)의 우측 패널 절 「Arrow Line」.
  *   prop-sticker.js 가 shape==='arrow' 일 때 이 절만 보이고 원·사각 기본 절·Shape 고르기는 숨긴다(glow·coin 과 같은 길).
- *   행(이 순서): 종류(직선·곡선·꺾은·손그림) · 머리(한쪽·양쪽·없음) · 머리 꼴(채운 삼각·열린 V) · 선(실선·파선·점선) · 두께 ·
- *               휨(곡선일 때만 — 선 형광펜 「주기」 행이 물결에서만 보이는 꼴) · 색상 · [다시 섞기](손그림일 때만 · seed 만 새로).
+ *   행(이 순서): 종류(직선·곡선·꺾은·손그림) · 머리(한쪽·양쪽·없음) · 머리 꼴(채운 삼각·열린 V) ·
+ *               휨(곡선일 때만 — 선 형광펜 「주기」 행이 물결에서만 보이는 꼴) · [다시 섞기](손그림일 때만 · seed 만 새로).
+ *   두께·선(실선·파선·점선) = 표준 Stroke 절(B14) · 색 = Fill 절.
  *   이동·길이·방향은 패널에 없다 — 캔버스의 끝점 손잡이(.hlb-handle · js/sticker-select.js)가 한다(각도는 두 끝점이 정한다).
  *   칩 아이콘은 이웃 「Highlight Line」 절(#stk-hlb-style-group)과 같은 꼴: 18×14 · viewBox 0 0 18 14 · currentColor.
  *   값 이름·기본값·범위는 그리개 한 자리(js/fx/arrow-render.js ArrowFx.KINDS/HEADS/TIPS/DASHES/DEFAULTS/LIMITS).
@@ -9,6 +10,8 @@
  *   히스토리 = push-after(쓰고 그린 뒤 pushHistory) — glow·coin 절과 같은 규약. 조작 한 번 = 한 칸.
  */
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 화살표 색 = 겹 줄
+import { strokeSectionHTML, wireStrokeSection } from './_stroke-section.js';   // 표준 Stroke(RP-STD2-MATRIX-B14) — 선 두께·선 꼴
 
 const SVG = (inner) => `<svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 
@@ -40,7 +43,7 @@ const LIM = () => (fx() && fx().LIMITS) || { thickness: [1, 40], bend: [-100, 10
 
 function chipGroup(id, attr, list, ui, cur) {
   return `<div class="prop-align-group" id="${id}" style="flex:1;">
-          ${list.map(k => `<button class="prop-align-btn${k === cur ? ' active' : ''}" data-${attr}="${k}" title="${ui[k]?.title || k}">${SVG(ui[k]?.icon || '')}</button>`).join('')}
+          ${list.map(k => `<button class="prop-align-btn${k === cur ? ' active' : ''}" data-${attr}="${k}" style="flex:1 1 0;min-width:0" title="${ui[k]?.title || k}">${SVG(ui[k]?.icon || '')}</button>`).join('')}
         </div>`;
 }
 
@@ -63,13 +66,6 @@ export function arrowSections(block) {
       <div class="prop-row"><span class="prop-label">머리 꼴</span>
         ${chipGroup('stk-arrow-tip', 'arrow-tip', listOf('TIPS', ['fill', 'open']), TIP_UI, d.arrowTip || def.tip)}
       </div>
-      <div class="prop-row"><span class="prop-label">선</span>
-        ${chipGroup('stk-arrow-dash', 'arrow-dash', listOf('DASHES', ['solid', 'dashed', 'dotted']), DASH_UI, d.arrowDash || def.dash)}
-      </div>
-      <div class="prop-row"><span class="prop-label">두께</span>
-        <input type="range" class="prop-slider" id="stk-arrow-thick" min="${lim.thickness[0]}" max="${lim.thickness[1]}" step="1" value="${t}">
-        <input type="number" class="prop-number" id="stk-arrow-thick-num" min="${lim.thickness[0]}" max="${lim.thickness[1]}" value="${t}">
-      </div>
       <div class="prop-row" id="stk-arrow-bend-row" style="display:${kind === 'curve' ? 'flex' : 'none'};"><span class="prop-label">휨</span>
         <input type="range" class="prop-slider" id="stk-arrow-bend" min="${lim.bend[0]}" max="${lim.bend[1]}" step="1" value="${b}">
         <input type="number" class="prop-number" id="stk-arrow-bend-num" min="${lim.bend[0]}" max="${lim.bend[1]}" value="${b}">
@@ -79,11 +75,15 @@ export function arrowSections(block) {
       </div>
     </div>`;
   const fill = `
-      <div class="prop-color-row">
-        <span class="prop-label">색상</span>
-        ${colorFieldHTML({ idPrefix: 'stk-arrow-color', hex: color, alpha: parseAlphaFromColor(color) })}
-      </div>`;
-  return { special: [['Arrow Line', special]], fill };
+      ${fillSectionHTML({ prefix: 'stk-arrow-fill', removeWhy: '화살표 색은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'stk-arrow-color', hex: color, alpha: parseAlphaFromColor(color) }) })}`;
+  /* B14 — 선 = 표준 Stroke 절(굵기 = 옛 숫자 칸 id · 색 = Fill · 위치 없음(선 = 가운데) · 머리 ＋/− 없음(화살표는 선이 곧 몸 · 굵기 하한 1) · 선 꼴 칩 = 아래 슬롯 · 옛 슬라이더 걷음) */
+  const stroke = strokeSectionHTML({ prefix: 'stk-arrow-stroke', noColor: true, noAlign: true, width: t, minWidth: lim.thickness[0], maxWidth: lim.thickness[1], widthId: 'stk-arrow-thick-num',
+    slotsBelow: `<div class="ui-stroke-slot" data-slot="below" data-slot-kind="arrow-dash">
+        <div class="prop-row"><span class="prop-label">선</span>
+          ${chipGroup('stk-arrow-dash', 'arrow-dash', listOf('DASHES', ['solid', 'dashed', 'dotted']), DASH_UI, d.arrowDash || def.dash)}
+        </div>
+      </div>` });
+  return { special: [['Arrow Line', special]], fill, stroke };
 }
 
 /** @param {HTMLElement} panel  propPanel · @param {Function} rerender  renderStickerBlock + rememberStickerStyle */
@@ -125,7 +125,6 @@ export function wireArrowSection(panel, block, rerender) {
     const apply = (v) => {
       v = Math.min(+s.max, Math.max(+s.min, Math.round(+v || 0)));
       block.dataset[key] = String(v); s.value = v; n.value = v;
-      if (key === 'thickness') window._syncLineStickerPos?.(block);   // ★W2D-06d — 머리 높이 보정
       redraw();
     };
     s.addEventListener('input', () => apply(s.value));
@@ -133,7 +132,10 @@ export function wireArrowSection(panel, block, rerender) {
     s.addEventListener('change', () => commit(label));
     n.addEventListener('change', () => commit(label));
   };
-  pair('stk-arrow-thick', 'stk-arrow-thick-num', 'thickness', '화살표 두께');
+  wireStrokeSection({ prefix: 'stk-arrow-stroke', widthId: 'stk-arrow-thick-num', minWidth: LIM().thickness[0], maxWidth: LIM().thickness[1], noColor: true, headToggle: false, adapter: {
+    width: (v) => { block.dataset.thickness = String(v); window._syncLineStickerPos?.(block); redraw(); },   // ★W2D-06d — 머리 높이 보정
+    commit: () => commit('화살표 두께'),
+  } });
   pair('stk-arrow-bend', 'stk-arrow-bend-num', 'arrowBend', '화살표 휨');
 
   wireColorField('stk-arrow-color', {

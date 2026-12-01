@@ -85,9 +85,9 @@ export const FX_ADD_HEAD_LABEL = '효과 추가…';
 /** 「Effects」 절의 «조각» — 틀(_panel-frame.js)로 옮긴 패널은 sec('effects', body, { headTools, id }) 로 쓴다.
  *  ★id 는 옛 절 id(#<P>-fx-section) 그대로 — 그 id 로 찾는 시험·배선이 안 깨진다. body 가 빈 문자열이어도
  *    headTools(추가 목록)가 있으면 절은 그려진다(효과 0개 = 머리 한 줄 · U3). */
-export function fxSectionParts(el, prefix, { plus = false } = {}) {   // plus = 머리 «＋» 꼴(텍스트 패널 · 재설계 1차 ⑨) — 같은 select(종류 목록 = 메뉴) · 기본 = 바이트 동일
+export function fxSectionParts(el, prefix, { plus = false, only = null } = {}) {   // plus = 머리 «＋» 꼴(텍스트 패널 · 재설계 1차 ⑨) — 같은 select(종류 목록 = 메뉴) · 기본 = 바이트 동일 · only = 이 패널이 고를 종류 key 목록(공용 S12 — 태그·아이콘글·말풍선 = 그림자만)
   const P = prefix;
-  const types = fxTypesFor(el);
+  const types = fxTypesFor(el).filter(t => !only || only.includes(t.key));
   const present = types.filter(t => t.has(el));
   const missing = types.filter(t => !t.has(el) && typeof t.add === 'function');   /* ★E13 — 붙일 길 없는 종류는 안 보인다 */
   /* plus(텍스트 · 시안 v8/v10) = 머리 ＋ 단추(22 · 끝 칼럼) → 종류 메뉴(앱 .fp-menu-item 꼴) → 고르면 카드. 메뉴 항목 = 같은 «아직 없는» 종류 · 같은 붙이기(wireFxSection) */
@@ -108,6 +108,15 @@ export function fxSectionParts(el, prefix, { plus = false } = {}) {   // plus = 
       <div id="${P}-fx-list">${present.map(t => t.card(el, P)).join('')}
       </div>` : '';
   return { headTools, body, id: `${P}-fx-section` };
+}
+
+/** 붙일 효과가 없는 블럭의 Effects 머리 — 같은 «효과 추가…» 목록 꼴 · 비활성 + 까닭(title).
+ *  ★224(탑 261127) — 몸·머리 둘 다 비면 틀이 절을 버려 패널에 Effects 가 안 뜬다 ⇒ 절은 늘 서고, 못 붙임은 비활성으로 말한다. */
+export function fxAddOffHTML(prefix, why) {
+  return `
+        <select class="prop-select" id="${prefix}-fx-add" style="flex:0 1 104px;min-width:0;width:auto;" disabled aria-disabled="true" title="${why}" aria-label="효과 추가">
+          <option value="">${FX_ADD_HEAD_LABEL}</option>
+        </select>`;
 }
 
 /** 옛 꼴 그대로의 절 한 벌 — 아직 틀로 안 옮긴 패널용. ⛔산출 바이트 불변(tests/unit/fx-section-parts.test.mjs 골든). */
@@ -163,7 +172,7 @@ export function watchAllFx(root = document) {
 if (typeof window !== 'undefined') {
   Object.assign(window, {
     registerFxType, unregisterFxType, fxTypeKeys, fxTypesFor,
-    fxSectionHtml, fxSectionParts, wireFxSection, watchAllFx, FX_ADD_HEAD_LABEL, fxReplaces,
+    fxSectionHtml, fxSectionParts, fxAddOffHTML, wireFxSection, watchAllFx, FX_ADD_HEAD_LABEL, fxReplaces,
     fxIsCardOpen, fxSetCardOpen,
   });
   /* 문서가 열린 뒤 걸린 블럭을 감시에 올린다(로드는 캔버스를 통째로 갈아 끼운다 — 그 뒤 rebindAll 이 돈다).

@@ -10,8 +10,10 @@
 import { genId, insertAfterSelected } from '../drag-utils.js';
 import { prepareCloneForCapture, renderComponentsInClone, captureCloneToCanvas, isNativeCapture, sectionBgColor } from '../io/export-image.js';   // 프레임 칸 찍기 = grid-step stepPrepare 와 같은 길(③ 새 엔진 0)
 import { withGuideOff } from '../io/capture-safety.js';
+import { prepareGoyaAssetsForClone } from '../io/goya-asset-inline.js';   // 236 — 미리보기(H2C) 칸 찍기도 goya-asset 을 IPC data URL 로(썸네일 T-149 · GIF 와 같은 문)
 import { gridPlusLayer } from './grid-block.js';   // SLIDE-CANVAS-PLUS-ADD-CELL-01 — 캔버스 ＋ 는 그리드 ＋ 층(#grd-plus-layer)을 빌린다(line-host 선례 · 블럭 DOM·저장·PNG 에 안 샘)
 import { bindBlock } from '../drag-drop.js';
+import { showLineGuide, hideGuides } from '../smart-guides.js';   // 266 가운데 안내선 = 블럭 끌기 스마트 가이드 선(새 꼴 0)
 import {
   SLIDE_FX, SLIDE_MAX, SLIDE_LAYOUT_DEFAULT, SLIDE_ANIM_DEFAULT, normLayout, normAnim, diffFromDefault,
   slideGeom, loopSec, slideOffset, gifPlan, slideInfoText, drawSlides, slideAxis, normCardW, normCardH, normRadius, CELL_SHADOWS, cellShadowPad, slideInPlace, inPlaceState, drawInPlace, slideCentered, centerState, centerTrackShift, slideWipe, wipePos, drawWipe, WIPE_LINE, WIPE_KNOB, WIPE_LINE_W, WIPE_KNOB_R, trailGhosts, slideGridZoom, gridZoomFrame, drawGridZoom,
@@ -159,7 +161,8 @@ export function appendSlideCellImage(cell, src) {
 }
 
 /** SLIDE-CANVAS-PLUS-ADD-CELL-01 — 칸 하나를 «내용째» 복사해 바로 뒤에(고른 칸 · 없으면 마지막 칸) · 새 칸·안쪽 id 전부 새로 · 이력은 부르는 쪽(한 칸).
- *  ⚠️안쪽 svg 의 url(#id) 같은 참조는 따라 바꾸지 않는다(id 만 새로) — shortcut: 칸 안 그라데이션 svg 가 원본 정의를 가리킬 수 있음, 보이면 그때 참조도 다시 매김. */
+ *  안쪽 다시 그릴 블럭(RERENDER_KINDS)은 rerenderTree 로 새 id 기준 정의를 다시 짓는다(채팅 꼬리·월계 잎 그라데이션).
+ *  shortcut: 다시 그리지 않는 종류 안의 손 svg url(#id) 참조는 따라 바꾸지 않는다, 보이면 그때 참조도 다시 매김. */
 export function duplicateSlideCell(block, src) {
   const cells = slideCells(block);
   if (cells.length >= SLIDE_MAX) return null;
@@ -169,6 +172,7 @@ export function duplicateSlideCell(block, src) {
   [c, ...c.querySelectorAll('[id]')].forEach((el) => { el.id = genId(String(el.id).split('_')[0] || 'el'); });
   [c, ...c.querySelectorAll('.selected')].forEach((el) => el.classList.remove('selected'));
   from.after(c);
+  window.rerenderTree?.(c);   // 지디 리뷰 ① — 사본 안 블럭을 새 id 로 다시 그린다(채팅 꼬리·월계 잎 그라데이션 정의가 원본을 가리키지 않게)
   renderSlideBlock(block);
   [c, ...c.querySelectorAll('.frame-block')].forEach((f) => window.bindFrameDropZone?.(f));
   if (typeof window.SECTION_BLOCK_TYPE_SEL === 'string') c.querySelectorAll(window.SECTION_BLOCK_TYPE_SEL).forEach((b) => bindBlock(b));
@@ -213,17 +217,24 @@ function _syncHScrollDots(block) {
   dots.children[k]?.classList.add('sld-dot-hs-on');
 }
 let _sldS = null;
+const SLIDE_SNAP_PX = 4.5;   // 화면 px — FigCraft crates/engine/src/canvas/tools/handles.rs:76 SNAP_PX(Figma 실측 4.4 붙음 · 4.6 안 붙음 · 배율 무관)
 function _makeScrollBar(block) {
   const r = document.createElement('input');
   r.type = 'range'; r.className = 'sld-hscroll'; r.min = '0'; r.step = '1'; r.title = '가로로 밀어 보기(임시 · «스크롤 고정» 켜면 그 자리로 내보냄)';
   r.style.cssText = 'position:absolute;pointer-events:auto;transform:translate(0,-50%);accent-color:var(--ui-accent-primary);';
   r.addEventListener('mousedown', (e) => e.stopPropagation());
   r.addEventListener('input', () => {
-    const v = +r.value;
+    /* 266 SLIDE-CENTER-GUIDE-01 — 칸 가운데가 블럭 가운데에 화면 SNAP_PX 안이면 자석(그 자리로) + 가운데 세로 안내선(smart-guides 선 · 블럭 끌기와 같은 꼴) */
+    let v = +r.value;
+    const z = (window.currentZoom || 40) / 100, br = block.getBoundingClientRect(), bc = (br.left + br.right) / 2, x0 = _fixedX(block) || _hsX(block);
+    const near = [...(block.querySelector(':scope > .sld-track')?.children || [])].map((c) => { const cr = c.getBoundingClientRect(); return Math.round(x0 + ((cr.left + cr.right) / 2 - bc) / z); })
+      .filter((t) => t >= 0 && t <= +r.max).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
+    if (near !== undefined && Math.abs(near - v) * z <= SLIDE_SNAP_PX) { v = near; r.value = String(v); showLineGuide('vertical', bc, br.top, br.height); }
+    else hideGuides();
     if (_fixedX(block)) { block.dataset.scrollX = String(v); renderSlideBlock(block); }   // 고정 중 = 고정 값을 옮김
     else _setHScroll(block, v);   // 임시(저장 흔적 0 — 134 부터 scrollLeft 대신 값+translate)
   });
-  r.addEventListener('change', () => { if (_fixedX(block)) { window.pushHistory?.('슬라이드 스크롤 고정'); window.scheduleAutoSave?.(); } });
+  r.addEventListener('change', () => { hideGuides(); if (_fixedX(block)) { window.pushHistory?.('슬라이드 스크롤 고정'); window.scheduleAutoSave?.(); } });
   return r;
 }
 
@@ -301,25 +312,6 @@ function _makeSlidePlus(block) {
   });
   return btn;
 }
-/* SLIDE-HEIGHT-HANDLE-01 — 고른 슬라이드(사진·프레임 둘 다) 오른쪽 아래 모서리 손잡이 = 블럭 높이(layout.h) 끌기 · 칸은 트랙을 따라감 · 놓으면 이력 한 칸.
-   손잡이도 ＋ 와 같은 층(#grd-plus-layer · 블럭 DOM·저장·PNG 에 안 샘) · 꼴은 인라인(새 CSS 0). */
-let _sldH = null;
-function _makeSlideHHandle(block) {
-  const h = document.createElement('div');
-  h.className = 'sld-h-handle';
-  h.dataset.sldFor = block.id || '';
-  h.title = '높이';
-  h.style.cssText = 'position:absolute;width:12px;height:12px;box-sizing:border-box;border:1.5px solid var(--ui-accent-primary);background:var(--ui-bg-elevated);border-radius:2px;cursor:ns-resize;pointer-events:auto;transform:translate(-50%,-50%);';
-  h.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
-    e.stopPropagation(); e.preventDefault();
-    const y0 = e.clientY, h0 = readSlideState(block).layout.h, z = (window.currentZoom || 40) / 100;
-    const mv = (ev) => { setSlideLayout(block, { h: Math.round(h0 + (ev.clientY - y0) / z) }); kickSlidePlus(); };
-    const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); if (readSlideState(block).layout.h !== h0) { window.pushHistory?.('슬라이드 높이'); window.scheduleAutoSave?.(); } };
-    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
-  });
-  return h;
-}
 /* SLIDE-CELL-FRAME-HANDLES-RADIUS-SHADOW-01 — 고른 칸의 오른쪽 아래 손잡이(현빈 요구로 «칸 px 손잡이 막기»를 되돌림 — 단 값은 칸 폭 %·높이 %(data-w·data-h)로 들어가 트랙 셈과 맞다).
    끌기 = 칸 폭(가로 몫 · 블럭 폭 기준) + 높이(트랙 높이 기준 · 가로 효과) 실시간 · 놓으면 이력 한 칸 · 같은 층·같은 꼴. */
 let _sldCH = null;
@@ -333,17 +325,43 @@ function _makeCellHandle(cell, block) {
     e.stopPropagation(); e.preventDefault();
     const L = readSlideState(block).layout, bw = Math.max(1, block.offsetWidth), th = Math.max(1, block.querySelector(':scope > .sld-track')?.clientHeight || block.clientHeight);
     const x0 = e.clientX, y0 = e.clientY, w0 = normCardW(cell.dataset.w) ?? L.cardW, h0 = normCardH(cell.dataset.h) ?? 100, z = (window.currentZoom || 40) / 100;
-    const vert = slideAxis(readSlideState(block).fx) === 'y';
+    const vert = slideAxis(readSlideState(block).fx) === 'y', oh = slideCells(block).map((c) => normCardH(c.dataset.h));
     const mv = (ev) => {
       const w = Math.round(Math.max(20, Math.min(100, w0 + ((vert ? ev.clientY - y0 : ev.clientX - x0) / z / (vert ? th : bw)) * 100)));
       cell.dataset.w = String(w);
-      if (!vert) { const hh = Math.round(Math.max(20, Math.min(100, h0 + ((ev.clientY - y0) / z / th) * 100))); if (hh === 100) delete cell.dataset.h; else cell.dataset.h = String(hh); }
+      if (!vert) {
+        /* 268 SLIDE-CELL-GROW-01 — 칸 높이가 트랙(100%)을 넘으면 블럭 높이(layout.h)를 키운다(옛 판 = 100 에 막혀 «늘리기 안 됨») · 다른 칸은 px 그대로(% 다시 셈) */
+        const want = (h0 / 100) * th + (ev.clientY - y0) / z, nh = want > th ? Math.min(1200, Math.round(L.h + want - th)) : L.h, nth = th + nh - L.h;
+        const hh = nh > L.h ? 100 : Math.round(Math.max(20, Math.min(100, (want / th) * 100)));
+        if (hh === 100) delete cell.dataset.h; else cell.dataset.h = String(hh);
+        slideCells(block).forEach((c, i) => { if (c === cell) return; const p = Math.round(Math.max(20, Math.min(100, ((oh[i] ?? 100) * th) / nth))); if (p === 100) delete c.dataset.h; else c.dataset.h = String(p); });
+        if (readSlideState(block).layout.h !== nh) setSlideLayout(block, { h: nh });
+      }
       renderSlideBlock(block); kickSlidePlus();
     };
     const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); window.pushHistory?.('칸 크기'); window.scheduleAutoSave?.(); window.showSlideProperties?.(block, { cell }); };
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
   });
   return h;
+}
+/* 269 ⓑ SLIDE-OUT-CELL-OUTLINE(현빈 22:02 · 지디) — 고른(접힌) 슬라이드의 «블럭 밖으로 나간 칸» = 옅은 테두리(FigCraft 꼴 = 자르는 프레임 밖 자식은 고른 동안 옅은 테두리 · 밀면 따라감).
+   층 = #grd-plus-layer(블럭 DOM·저장·PNG 에 안 샘) · 꼴 = .img-boundary 와 같은 1px sel-color 선(인라인 · 새 CSS 0 · 그 클래스는 그림 편집 걷기가 쓸어 가서 안 빌림) + 옅음. */
+let _sldOut = [];
+function _syncOutCells(block, L) {
+  const want = [];
+  if (block && L) {
+    const br = block.getBoundingClientRect();
+    for (const c of block.querySelector(':scope > .sld-track')?.children || []) { const r = c.getBoundingClientRect(); if (r.width && (r.left < br.left - 0.5 || r.right > br.right + 0.5 || r.top < br.top - 0.5 || r.bottom > br.bottom + 0.5)) want.push(r); }
+  }
+  while (_sldOut.length > want.length) _sldOut.pop().remove();
+  if (!want.length) return;
+  const sr = L.parentElement.getBoundingClientRect(), z = (window.currentZoom || 40) / 100;
+  want.forEach((r, i) => {
+    let d = _sldOut[i];
+    if (!d) { d = _sldOut[i] = document.createElement('div'); d.className = 'sld-out-cell'; d.style.cssText = 'position:absolute;box-sizing:border-box;outline:1px solid var(--sel-color);outline-offset:-1px;opacity:.45;pointer-events:none;'; }
+    if (!d.isConnected) L.appendChild(d);
+    Object.assign(d.style, { left: `${(r.left - sr.left) / z}px`, top: `${(r.top - sr.top) / z}px`, width: `${r.width / z}px`, height: `${r.height / z}px` });
+  });
 }
 function _syncSlidePlus() {
   _sldRaf = 0;
@@ -356,12 +374,8 @@ function _syncSlidePlus() {
     Object.assign(_sldCH.el.style, { left: `${(r.right - sr.left) / z}px`, top: `${(r.bottom - sr.top) / z}px` });
   }
   const sel = document.querySelector('#canvas .slide-block.selected');
-  if (!sel || !L) { if (_sldH) { _sldH.el.remove(); _sldH = null; } }
-  else {
-    if (!_sldH || _sldH.block !== sel || !_sldH.el.isConnected) { _sldH?.el.remove(); _sldH = { block: sel, el: _makeSlideHHandle(sel) }; L.appendChild(_sldH.el); }
-    const r = sel.getBoundingClientRect(), sr = L.parentElement.getBoundingClientRect(), z = (window.currentZoom || 40) / 100;
-    Object.assign(_sldH.el.style, { left: `${(r.right - sr.left) / z}px`, top: `${(r.bottom - sr.top) / z}px` });
-  }
+  if (sel) window.showSlideResizeHandles?.(sel);
+  _syncOutCells(sel && !sel.classList.contains('sld-unfold') ? sel : null, L);   // 269 ⓑ — 펼친 동안은 칸이 다 보이니 0   // 267 — 블럭 높이 = 공용 모서리 손잡이 넷(overlay-handles · 옛 .sld-h-handle 갈음 · 숨김은 그쪽 rAF)
   /* 임시 가로 막대 — 고른 슬라이드(접힘)이고 트랙이 블럭보다 넓을 때 · 블럭 바로 아래 */
   const sb = sel && !sel.classList.contains('sld-unfold') && _scrollMax(sel) > 0 && !slideCentered(readSlideState(sel).fx) ? sel : null;
   if (!sb || !L) { if (_sldS) { _sldS.el.remove(); _sldS = null; } }
@@ -530,6 +544,10 @@ function _hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^
 /* ★HBQA 199(현빈 9510 QA ☐9 · 0.9.13) — GIF 단추·효과 고르기 직후 «흰 한 장» 번쩍: 미리보기도 내보내기와 같은 native(CDP Page.captureScreenshot · captureBeyondViewport — 창 보기를 잠깐 키워 찍음 = 번쩍)를 탔다.
    ⇒ 미리보기(opts.preview)는 비네이티브(H2C · isNativeCapture forceH2C)로 찍고 가이드 끄기(withGuideOff · 가이드 깜빡)도 건너뜀 · 캐시 키는 «P» 를 앞에 붙여 내보내기(native) 그림과 안 섞임.
    내보내기(_exportSlideGif → prepare 옵션 없음)는 옛 native 그대로(품질 무변). shortcut: 미리보기 그림은 H2C 라 내보낸 GIF 와 글꼴·그림자 같은 잔결이 다를 수 있다 — 같게 하려면 미리보기 전에 native 를 한 번 미리 찍어(선캡처) 그 캐시를 쓰게. */
+/* 227(GIF-BTN-FREEZE-SLIDEFX-LAG-01 · 9판 되돌림) — 찍은 칸 그림 캐시 = 꼴 전부. 옛 2칸이면 가로·세로·꽉 셋을 오갈 때 다시 찍어(아이맥 ≈1~1.9초 멈춤) 효과를 바꿀 때마다 멈췄다.
+   칸 = 꼴 3(가로 · 세로 · 꽉) × 미리보기/내보내기 2 = 6 (되돌리기 = 2). 메모리: 한 칸 그림 = 칸 px × 찍는 배율² × 4B · 최악(꽉 꼴 = 칸마다 블럭 크기 860×600 · 배율 1 · 칸 10)
+   ≈ 20MB/꼴 → 6칸 ≈ 124MB ⇒ 상한 SLIDE_SHOT_MB 96 — 넘으면 오래된 것부터 버림(지금 것 하나는 늘 남김 · 칸 6 이하면 ≈74MB 로 안 닿음). */
+const SLIDE_SHOT_CACHE = 6, SLIDE_SHOT_MB = 96;
 async function _frameCellImgs(block, opts = {}) {
   const pv = !!opts.preview;
   const cells = slideCells(block), sec = block.closest('.section-block');
@@ -541,10 +559,13 @@ async function _frameCellImgs(block, opts = {}) {
   const ST = readSlideState(block), L = ST.layout, vert = slideAxis(ST.fx) === 'y', bw = Math.max(1, block.offsetWidth), th = Math.max(1, block.clientHeight - (L.dots === 'top' || L.dots === 'bottom' ? dotBand(L) : 0));
   const full = slideInPlace(ST.fx) || slideWipe(ST.fx);   // 꽉 채우는 효과(제자리·전후 비교)는 첫 장면 칸이 블럭 꽉 ⇒ 그 크기로 찍어야 GIF = 첫 장면(두 «꼴»만 키에 · 효과마다 다시 찍지 않음)
   const wsPct = cells.map((c) => (full ? 100 : (normCardW(c.dataset.w) ?? L.cardW)));
-  const key = `${pv ? 'P' : ''}F|${vert ? 'y' : 'x'}${full ? 'F' : ''}|${bw}|${th}|${wsPct.join(',')}|${cells.map((c) => c.dataset.h ?? '').join(',')}|${cells.map((c) => c.dataset.bg ?? '').join(',')}|${_hash(cells.map((c) => c.innerHTML).join('\u0001'))}`;
+  const content = `${bw}|${th}|${L.cardW}|${Math.round(sec?.offsetWidth || 0)}|${cells.map((c) => `${c.dataset.w ?? ''}/${c.dataset.h ?? ''}/${c.dataset.bg ?? ''}`).join(',')}|${_hash(cells.map((c) => c.innerHTML).join('\u0001'))}`;   // 칸 내용·크기·찍는 배율(섹션 폭) — 꼴 밖 전부
+  const key = `${pv ? 'P' : ''}F|${vert ? 'y' : 'x'}${full ? 'F' : ''}|${content}`;
   if (block._sldImgs && block._sldImgs.key === key) return block._sldImgs.imgs;
-  const hit = block._sldCache?.get(key);   // 두 «꼴»(카드 폭 · 꽉)을 오가도 다시 안 찍게 최근 둘을 쥔다
-  if (hit) { block._sldImgs = hit; return hit.imgs; }
+  if (block._sldCache && block._sldCacheC !== content) block._sldCache.clear();   // 227 — 칸 내용이 바뀌면 그 블럭 옛 그림 전부 버림(옛 그림이 보이면 안 됨 · 메모리도)
+  block._sldCacheC = content;
+  const hit = block._sldCache?.get(key);   // 꼴(가로·세로·꽉)을 오가도 다시 안 찍는다 — 쓴 것은 맨 뒤로(오래된 것부터 버림)
+  if (hit) { block._sldCache.delete(key); block._sldCache.set(key, hit); block._sldImgs = hit; return hit.imgs; }
   const hsPct = cells.map((c) => (vert || full ? 100 : (normCardH(c.dataset.h) ?? 100)));
   const sizes = wsPct.map((w, i) => (vert ? [bw, Math.max(1, Math.round((th * w) / 100))] : [Math.max(1, Math.round((bw * w) / 100)), Math.max(1, Math.round((th * hsPct[i]) / 100))]));   // 효과 무관 «기본 꼴» 칸 크기(숨긴 칸도 제 크기 · 세로 효과는 % = 높이 몫 — 축만 키에)
   let imgs = cells.map(() => null), err = null;
@@ -565,8 +586,15 @@ async function _frameCellImgs(block, opts = {}) {
           const cc = [...track.querySelectorAll(':scope > .sld-cell')];
           cc.forEach((c, i) => Object.assign(c.style, { flex: `0 0 ${sizes[i][0]}px`, width: `${sizes[i][0]}px`, height: `${sizes[i][1]}px`, position: 'relative', inset: 'auto', clipPath: 'none', display: '', margin: '0', borderRadius: '0', boxShadow: 'none' }));   // 둥글기·그림자는 GIF 가 그린다(찍을 땐 네모 칸 그대로)   // 전후 비교 겹침·clip·숨김도 찍을 땐 걷음(칸 전부 · 제 모양)
           cb.querySelector(':scope > .sld-wipe')?.remove();
+          /* 236(SLIDE-PREVIEW-FX-WHITE-CELL-01 · 미카사 Q-236) — 미리보기는 H2C(199 forceH2C)라 칸 안 외부화 사진(goya-asset://)을 H2C 가 못 읽어 «흰 칸»이 됐다(GIF 저장 = native 라 정상).
+             ⇒ 썸네일(save-load captureThumbnail · T-149)과 같은 문: 클론의 goya-asset 을 assets:readAsDataUri IPC data URL 로 갈아 끼우고 들어설 때까지 기다린다 · crossOrigin/corsEnabled 로 안 푼다(지디). */
+          if (!native) {
+            const g = await prepareGoyaAssetsForClone(cb);
+            if (g.unresolved.length) console.warn('[slide] 칸 찍기 실패 — goya-asset 을 못 읽어 미리보기 칸에서 빠진다:', g.unresolved);
+            await g.applyAndSettle(cb);
+          }
           const cr = clone.getBoundingClientRect(), rects = cc.map((c) => c.getBoundingClientRect());
-          const cap = await captureCloneToCanvas(clone, w, sectionBgColor(sec), native, sec);
+          const cap = await captureCloneToCanvas(clone, w, sectionBgColor(sec), native, sec, pv ? { skipOutside: true } : undefined);   // 227 — 미리보기만 «클론 밖» 복제 건너뜀(첫 찍기 ≈1.9 → 0.25초) · 내보내기 무변
           const s = cap.canvas.width / cr.width;
           return rects.map((r) => {
             const cv = document.createElement('canvas');
@@ -582,7 +610,11 @@ async function _frameCellImgs(block, opts = {}) {
     }
   }
   block._sldImgs = { key, imgs, err, native };
-  if (!err) { if (!block._sldCache) block._sldCache = new Map(); block._sldCache.set(key, block._sldImgs); while (block._sldCache.size > 2) block._sldCache.delete(block._sldCache.keys().next().value); }
+  if (!err) {
+    const C = block._sldCache ||= new Map(); C.set(key, block._sldImgs);
+    const mb = () => [...C.values()].reduce((a, e) => a + e.imgs.reduce((b, cv) => b + (cv ? cv.width * cv.height * 4 : 0), 0), 0) / 1048576;
+    while (C.size > 1 && (C.size > SLIDE_SHOT_CACHE || mb() > SLIDE_SHOT_MB)) C.delete(C.keys().next().value);
+  }
   return imgs;
 }
 

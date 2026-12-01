@@ -61,6 +61,8 @@ test('O0 전제 — 새 그리드엔 외곽선이 없다(네 변 0px · 키 없�
   expect(await ds(page)).toBeNull();
   expect(await borders(page)).toEqual({ Top: OFF, Right: OFF, Bottom: OFF, Left: OFF });
   await selectGrid(page);
+  expect(await page.evaluate(() => !!document.getElementById('grd-outline-group')), '★기대 바뀜(A6 · 판정서) 꺼짐 = 변 고르개 없음(g3#5)').toBe(false);
+  await outlineOn(page);   // ★기대 바뀜(A6 · 판정서) — ＋ 뒤에 단추 여섯을 잰다
   const lay = await page.evaluate(() => {
     const g = document.getElementById('grd-outline-group'); if (!g) return null;
     const bs = [...g.querySelectorAll('button')].map(b => b.getBoundingClientRect());
@@ -82,31 +84,45 @@ test('O0 전제 — 새 그리드엔 외곽선이 없다(네 변 0px · 키 없�
   expect(errs).toEqual([]);
 });
 
-test('O1 ★변 하나씩 — 누르면 그 변만 켜지고 다시 누르면 꺼진다(계산된 border · dataset)', async ({ page }) => {
+/* ★기대 바뀜(A6 · 판정서) — 「블럭 외곽선」 = 하위 머리 ＋/−(지디 261129 · g3#5 «＋인데 몸에 컨트롤이 보임») · 꺼지면 변 고르개 없음 · ＋ = 네 변.
+ *   ⇒ «없음에서 변 하나 켜기» 길은 없다 — ＋(네 변) 뒤 같은 단추로 변을 끈다/켠다. 단추·누름 점(진짜 마우스 가운데)은 그대로. */
+const ALL = 'top,right,bottom,left';
+const SIDE = (k) => `#grd-outline-group [data-outline-side="${k}"]`;
+const outlineOn = (page) => clickBtn(page, 'label:has(> #grd-outline-on)');
+
+test('O1 ★변 하나씩 — ＋ = 네 변 · 누르면 그 변만 꺼지고 다시 누르면 켜진다 · − = 키 지움(계산된 border · dataset)', async ({ page }) => {
   await setup(page); await selectGrid(page);
+  await outlineOn(page);
+  expect(await ds(page), '＋ = 네 변').toBe(ALL);
   for (const s of SIDES) {
     const k = s.toLowerCase();
-    await clickBtn(page, `#grd-outline-group [data-outline-side="${k}"]`);
+    await clickBtn(page, SIDE(k));
     const b = await borders(page);
-    for (const t of SIDES) expect(b[t], `${s} 를 켰을 때 ${t}`).toBe(t === s ? '1px solid' : OFF);
-    expect(await ds(page)).toBe(k);
-    expect(await page.evaluate((k) => document.querySelector(`#grd-outline-group [data-outline-side="${k}"]`).classList.contains('active'), k), '켠 변 단추가 active').toBe(true);
-    await clickBtn(page, `#grd-outline-group [data-outline-side="${k}"]`);
-    expect(await borders(page)).toEqual({ Top: OFF, Right: OFF, Bottom: OFF, Left: OFF });
-    expect(await ds(page), '다 끄면 키가 «지워진다»').toBeNull();
+    for (const t of SIDES) expect(b[t], `${s} 를 껐을 때 ${t}`).toBe(t === s ? OFF : '1px solid');
+    expect(await ds(page)).toBe(SIDES.filter(t => t !== s).map(t => t.toLowerCase()).join(','));
+    expect(await page.evaluate((k) => document.querySelector(`#grd-outline-group [data-outline-side="${k}"]`).classList.contains('active'), k), '끈 변 단추는 active 아님').toBe(false);
+    await clickBtn(page, SIDE(k));
+    expect(await ds(page)).toBe(ALL);
   }
-  // 둘을 겹쳐 켜면 둘 다
-  await clickBtn(page, '#grd-outline-group [data-outline-side="top"]');
-  await clickBtn(page, '#grd-outline-group [data-outline-side="left"]');
+  await outlineOn(page);   // − (같은 머리)
+  expect(await borders(page)).toEqual({ Top: OFF, Right: OFF, Bottom: OFF, Left: OFF });
+  expect(await ds(page), '− = 키가 «지워진다»').toBeNull();
+  // 둘만 남기면 둘 다
+  await outlineOn(page);
+  await clickBtn(page, SIDE('right'));
+  await clickBtn(page, SIDE('bottom'));
   expect(await ds(page)).toBe('top,left');
   expect(await borders(page)).toEqual({ Top: '1px solid', Right: OFF, Bottom: OFF, Left: '1px solid' });
 });
 
 test('O2 ★「사방」은 네 변 · 「없음」은 전부 끄고 style 에 border 흔적을 안 남긴다', async ({ page }) => {
   await setup(page); await selectGrid(page);
+  await outlineOn(page);
+  await clickBtn(page, SIDE('top'));
+  expect(await ds(page)).toBe('right,bottom,left');
   await clickBtn(page, '#grd-outline-group [data-outline-all="1"]');
   expect(await borders(page)).toEqual({ Top: '1px solid', Right: '1px solid', Bottom: '1px solid', Left: '1px solid' });
-  expect(await ds(page)).toBe('top,right,bottom,left');
+  expect(await ds(page)).toBe(ALL);
   await clickBtn(page, '#grd-outline-group [data-outline-all="0"]');
   expect(await borders(page)).toEqual({ Top: OFF, Right: OFF, Bottom: OFF, Left: OFF });
   expect(await ds(page)).toBeNull();
@@ -119,33 +135,31 @@ test('O3 굵기·색·꼴은 «모든 칸 테두리» 값을 따른다(새 손�
   await setup(page);
   await page.evaluate(() => window.updateGridBlock('gG', { cellBorderWidth: 3, cellBorderColor: '#7b2ff7', cellBorderStyle: 'dashed' }));
   await selectGrid(page);
-  await clickBtn(page, '#grd-outline-group [data-outline-side="bottom"]');
+  await outlineOn(page);
   const cs = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('gG')); return `${c.borderBottomWidth} ${c.borderBottomStyle} ${c.borderBottomColor}`; });
   expect(cs).toBe('3px dashed rgb(123, 47, 247)');
 });
 
 test('O4 ★⌘Z 한 번이 마지막 한 번만 되돌린다 · ⇧⌘Z 로 다시', async ({ page }) => {
   await setup(page); await selectGrid(page);
-  await clickBtn(page, '#grd-outline-group [data-outline-side="top"]');
-  await clickBtn(page, '#grd-outline-group [data-outline-side="right"]');
-  expect(await ds(page)).toBe('top,right');
+  await outlineOn(page);
+  await clickBtn(page, SIDE('top'));
+  expect(await ds(page)).toBe('right,bottom,left');
   await page.evaluate(() => document.activeElement?.blur?.());
   await pressChanged(page, 'Meta+z');
-  expect(await ds(page), '⌘Z 1번 = 오른쪽만 꺼진다').toBe('top');
-  expect((await borders(page)).Right).toBe(OFF);
+  expect(await ds(page), '⌘Z 1번 = 위만 다시 켜진다(＋ 뒤 네 변)').toBe(ALL);
   expect((await borders(page)).Top).toBe('1px solid');
   await pressChanged(page, 'Meta+z');
   expect(await ds(page), '⌘Z 2번 = 처음(없음)').toBeNull();
   expect(await borders(page)).toEqual({ Top: OFF, Right: OFF, Bottom: OFF, Left: OFF });
   await pressChanged(page, 'Meta+Shift+z');
-  expect(await ds(page)).toBe('top');
+  expect(await ds(page)).toBe(ALL);
   expect((await borders(page)).Top).toBe('1px solid');
 });
 
 test('O5 ★저장 왕복 — serializeProject → 새로 띄운 앱에 applyProjectData 해도 같은 변이 그어져 있고, 다시 그려도 그대로다', async ({ page }) => {
   await setup(page); await selectGrid(page);
-  await clickBtn(page, '#grd-outline-group [data-outline-side="top"]');
-  await clickBtn(page, '#grd-outline-group [data-outline-side="left"]');
+  await outlineOn(page); await clickBtn(page, SIDE('right')); await clickBtn(page, SIDE('bottom'));   // ★기대 바뀜(A6 · 판정서) — ＋ 뒤 오·아래 끔 = 위·왼(같은 끝 상태)
   const before = await borders(page);
   const snap = await page.evaluate(() => window.serializeProject());
   await bootApp(page);
@@ -161,7 +175,7 @@ test('O6 ★내보내기 — PNG 클론에 위 변 선이 «픽셀로» 찍히�
   await setup(page);
   await page.evaluate(() => window.updateGridBlock('gG', { cellBorderColor: '#ff0000', cellBorderWidth: 0 }));
   await selectGrid(page);
-  await clickBtn(page, '#grd-outline-group [data-outline-side="top"]');
+  await outlineOn(page); for (const k of ['right', 'bottom', 'left']) await clickBtn(page, SIDE(k));   // ★기대 바뀜(A6 · 판정서) — ＋ 뒤 셋 끔 = 위만(같은 끝 상태)
   await page.evaluate(() => window.deselectAll?.());
   const p = await page.evaluate(async () => {
     const ex = await import('/js/io/export-image.js');
@@ -189,7 +203,7 @@ test('O6 ★내보내기 — PNG 클론에 위 변 선이 «픽셀로» 찍히�
     let out = null;
     const oc = URL.createObjectURL; URL.createObjectURL = (b) => { out = b; return 'blob:none'; };
     const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
     return out ? await out.text() : null;
   });
   expect(html, 'HTML 산출물을 못 받았다').toBeTruthy();
@@ -210,8 +224,7 @@ test('O7 피그마 JSON — 켠 변만 border 에 실린다 · 끈 그리드는 
   expect(off, '그리드가 피그마 JSON 에 있다').not.toBeNull();
   expect('border' in off, '끈 그리드엔 border 키가 없다').toBe(false);
   await selectGrid(page);
-  await clickBtn(page, '#grd-outline-group [data-outline-side="top"]');
-  await clickBtn(page, '#grd-outline-group [data-outline-side="right"]');
+  await outlineOn(page); await clickBtn(page, SIDE('bottom')); await clickBtn(page, SIDE('left'));   // ★기대 바뀜(A6 · 판정서) — ＋ 뒤 아래·왼 끔 = 위·오(같은 끝 상태)
   const on = find(await page.evaluate(() => (window.flushCurrentPage(), window.buildFigmaExportJSON(null))));
   expect(on.border.top).toEqual({ width: 1, style: 'solid', color: 'rgb(208, 208, 208)' });
   expect(on.border.right).toEqual({ width: 1, style: 'solid', color: 'rgb(208, 208, 208)' });

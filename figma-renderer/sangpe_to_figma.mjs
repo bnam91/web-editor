@@ -16,6 +16,8 @@ import path from 'path';
 import os from 'os';
 import { cssGradientToFigmaPaint } from './gradient-paint.mjs';
 import { applyTextRanges } from './text-ranges.mjs';
+import { cornerRadiusCalls } from './corner-calls.mjs';   // 모서리 따로(7-3)
+import { applyFrameBgCrop } from './frame-bg-crop.mjs';   // 0.9.13 288
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -55,10 +57,13 @@ function run(command, params, opts = {}) {
   if (tmpFile) { try { unlinkSync(tmpFile); } catch {} }
 
   if (result.error) throw result.error;
+  if (command === 'delete_node') _noteTopNode(command, params, null);
   // delete_node 등 반환값 없는 커맨드는 파싱 경고 생략
   if (!result.stdout?.trim()) return null;
   try {
-    return JSON.parse(result.stdout);
+    const out = JSON.parse(result.stdout);
+    if (command !== 'delete_node') _noteTopNode(command, params, out);
+    return out;
   } catch {
     console.error(`  ⚠️  [${command}] 파싱 실패:`, result.stdout?.slice(0, 80));
     return null;
@@ -88,6 +93,18 @@ function applyBorder(nodeId, border) {
   /* ★점(dotted · 미카사 261124 실측: [w,w] + 끝 NONE = Figma 에서 «네모 토막» · 앱은 둥근 점) → [0, 2w] + strokeCap ROUND(Figma 둥근 점 관례) · 대시는 그대로 · 옛 플러그인 = 둘 다 무시 = 실선(지금 꼴) */
   const w = st.weight, dash = st.style === 'dashed' ? [3 * w, 2 * w] : st.style === 'dotted' ? [0, 2 * w] : null;
   run('set_stroke_color', { nodeId, color: hex(st.color || '#000000'), strokeWeight: st.weight, ...(st.sides ? { sides: st.sides } : {}), align: 'INSIDE', ...(dash ? { dashPattern: dash } : {}), ...(st.style === 'dotted' ? { strokeCap: 'ROUND' } : {}) });
+}
+
+/* F7 표준 Fill 숨김(지디 261124 · 시트 0.9.14 82행 FIGMA-PLUGIN-REIMPORT-F7-01) — 내보내기 fillHidden 이면 그 칠 페인트만 visible:false(색·종류 그대로 = Figma 에서 칠 눈을 다시 켜면 돌아옴)
+   플러그인 set_node_properties fillsVisible(691fc4c83) · ⛔옛 플러그인은 인자를 조용히 버리고 돌려준 값에 fillsVisible 이 없다 → 한 번만 경고(안내 문구 = FILL_HIDDEN_OLD_PLUGIN_MSG) */
+export const FILL_HIDDEN_OLD_PLUGIN_MSG = '⚠️ 숨긴 칠(Fill 눈 끔)이 Figma 에서 보여요 — Figma 플러그인이 옛 판이에요. 플러그인을 다시 불러온(import) 뒤 내보내면 숨긴 칠이 «칠 눈 꺼짐»으로 들어가요.';
+let _fillHiddenOldWarned = false;
+/* generic 중 «svg 가 곧 몸»인 종류 — 렌더러가 svg 를 그린다(F8 · 옛: vector 만) */
+const _SVG_BODY_KINDS = ['vector', 'bridge', 'coupon', 'zoom', 'sticker'];   // sticker = F8b 별(톱니) 몸 — 내보내기가 스티커 svg 는 stk-burst 만 싣는다(둘레 글자 등은 빈 값)
+function _hideFills(nodeId) {
+  if (!nodeId) return;
+  const r = run('set_node_properties', { nodeId, fillsVisible: false });
+  if (r && !('fillsVisible' in r) && !_fillHiddenOldWarned) { _fillHiddenOldWarned = true; console.log(`  ${FILL_HIDDEN_OLD_PLUGIN_MSG}`); }
 }
 
 function hex(h) {
@@ -206,8 +223,28 @@ function checkerSvg(w, h, ellipse) {
     + `</pattern>${clip}</defs><rect width="${W}" height="${H}" fill="url(#ckp)"${ca}/></svg>`;
 }
 
-// 반환값: 실제 점유 높이(px)
+/* ★A4 블럭 불투명도(지디 261124) — block.opacity(0~1)를 그 블럭이 parentId 바로 밑에 만든 노드(들)에 건다
+   (플러그인 set_node_properties — 옛 플러그인에도 있다 ⇒ 플러그인 갱신 불필요). 안쪽 블럭(자식 renderBlock)은 제 몫을 따로 건다.
+   shortcut: 한 블럭이 parentId 밑에 노드를 여럿 만들면 각자에 걸린다(겹친 자리는 그룹 불투명도와 다르다) — 그런 갈래가 문제되면 감싸는 프레임으로. */
+const _opCapture = [];
+function _noteTopNode(command, params, out) {
+  const cap = _opCapture[_opCapture.length - 1];
+  if (!cap) return;
+  if (command === 'delete_node') { cap.ids.delete(params?.nodeId); return; }
+  if (/^create_/.test(command) && out?.id && params?.parentId === cap.parentId) cap.ids.add(out.id);
+}
 function renderBlock(block, parentId, x, y, availableWidth) {
+  if (!(block?.opacity >= 0 && block.opacity < 1)) return renderBlockInner(block, parentId, x, y, availableWidth);
+  const cap = { parentId, ids: new Set() };
+  _opCapture.push(cap);
+  let h;
+  try { h = renderBlockInner(block, parentId, x, y, availableWidth); } finally { _opCapture.pop(); }
+  for (const nodeId of cap.ids) run('set_node_properties', { nodeId, opacity: block.opacity });
+  return h;
+}
+
+// 반환값: 실제 점유 높이(px)
+function renderBlockInner(block, parentId, x, y, availableWidth) {
 
   // ── GAP (빈 프레임 스페이서) ─────────────────────────────────
   if (block.type === 'gap') {
@@ -275,7 +312,17 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       const _gr = run('set_gradient', { nodeId: frame.id, ..._gPaint });
       if (!_gr) console.log(`      ⚠️ frame gradient 실패 → 투명 폴백 ${block.id}`);
     }
-    if (block.radius) run('set_corner_radius', { nodeId: frame.id, radius: block.radius });
+    if (block.fillHidden) _hideFills(frame.id);   // F7
+    /* 71행 FIGMA-FRAME-BG-IMAGE-MISSING-01 — 프레임 배경 그림(내보내기 bgImg · data: 만) · 색 없으면 프레임 자기 칠 = 그림 · 색 있으면 자식 bgimg_(맨 아래 · 같은 둥글기 · set_image_fill 이 칠을 갈아 끼우니 한 노드에 둘 못 둠)
+       맞춤 contain = FIT · 그 밖 FILL · 숨김(F7)은 색만 — 캔버스도 그림 있는 프레임은 색만 끔(css :not([data-bg-img])) */
+    if (typeof block.bgImg === 'string' && block.bgImg.startsWith('data:')) {
+      const _hasColor = !!_gPaint || !!(_fc && (_fc.a ?? 1) > 0);
+      let _imgNode = frame.id;
+      if (_hasColor) { const _bi = run('create_frame', { x: 0, y: 0, width: fw, height: fh, name: `bgimg_${block.id || ''}`, parentId: frame.id, clipsContent: true }); if (_bi) { _imgNode = _bi.id; for (const c of cornerRadiusCalls(_bi.id, block.radius, block.corners)) run('set_corner_radius', c); } }
+      run('set_image_fill', { nodeId: _imgNode, imageSource: block.bgImg.split(',')[1], sourceType: 'base64', scaleMode: block.bgSize === 'contain' ? 'FIT' : 'FILL' }, { timeout: 25000 });
+      applyFrameBgCrop(_imgNode, block, fw, fh, run);   // 0.9.13 288 FIGMA-FRAME-BG-IMAGE-POS-01 — 배경이미지 편집 위치·크기 → CROP(frame-bg-crop.mjs · 편집 안 함 = 명령 0)
+    }
+    for (const c of cornerRadiusCalls(frame.id, block.radius, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3) = 같은 값끼리 corners 가림막 · 없으면 옛 한 값
     if (block.free) {
       for (const ch of (block.children || [])) {
         renderBlock(ch.block, frame.id, ch.x || 0, ch.y || 0, ch.w || fw);
@@ -368,7 +415,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       if (!frame) continue;
 
       run('set_fill_color', { nodeId: frame.id, color: hex(item.bg || '#111111') });
-      if ((item.radius || 0) > 0) run('set_corner_radius', { nodeId: frame.id, radius: item.radius });
+      for (const c of cornerRadiusCalls(frame.id, item.radius, item.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3)
       // 태그 내부 오토레이아웃 — hug content, 텍스트 수정 시 태그 박스 자동 확장
       run('set_auto_layout', {
         nodeId: frame.id,
@@ -444,6 +491,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       x, y, width: availableWidth, height: totalH,
       name: `label_${block.id}`,
       parentId,
+      clipsContent: false,   // 68 — label 겉 상자도 글 상자(안 칩 label_box_ 는 자동 크기라 손 0)
     });
     if (!wrapper) return totalH;
     run('set_fill_color', { nodeId: wrapper.id, color: { r: 0, g: 0, b: 0, a: 0 } });
@@ -470,7 +518,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
     });
     if (labelFrame) {
       run('set_fill_color', { nodeId: labelFrame.id, color: hex(lb.bg) });
-      if (lb.radius > 0) run('set_corner_radius', { nodeId: labelFrame.id, radius: lb.radius });
+      for (const c of cornerRadiusCalls(labelFrame.id, lb.radius, lb.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3)
 
       // 오토레이아웃 적용 (Shift+A) — 텍스트 수정 시 박스 자동 크기 조절
       run('set_auto_layout', {
@@ -499,6 +547,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       });
       if (textNode) {
         run('set_font_name', { nodeId: textNode.id, family: resolvedFont.family, style: resolvedFont.style });
+        if (block.fillHidden) _hideFills(textNode.id);   // 217 F7 — 라벨 글자 칠만(배경 프레임 = 태그 배경 = 다른 칠)
       }
     }
 
@@ -537,6 +586,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       height: totalH,
       name: `${block.variant || 'text'}_${block.id}`,
       parentId,
+      clipsContent: false,   // 68 FIGMA-TEXT-BOX-CLIP-DEFAULT-01 — 꼭 맞는 글 상자가 Figma 에서 글을 늘릴 때 자르지 않게 · 늘 명시(Figma 기본값 true 에 기대지 않는다 · :792 image_ 꼴)
     });
     if (!frame) return totalH;
     run('set_fill_color', { nodeId: frame.id, color: { r: 0, g: 0, b: 0, a: 0 } });
@@ -584,6 +634,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         }
       }
 
+      if (block.fillHidden) _hideFills(node.id);   // 217 F7 — 글자 칠만(그라데이션 칠 «뒤» · 노드·선 그대로)
       // text-effect(네온 등) 글로우 — CSS text-shadow를 Figma DROP_SHADOW effect로 적용(회차12 chart 크림글로우 fix)
       const _fx = parseTextShadowToEffects(s.textShadow);
       if (_fx.length) run('set_effects', { nodeId: node.id, effects: _fx });
@@ -602,10 +653,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
     const hasBg   = block.bgColor && block.bgColor !== 'transparent';
 
     // hex → figma RGB
-    const hexToRgb = h => {
-      const v = h.replace('#','');
-      return { r: parseInt(v.slice(0,2),16)/255, g: parseInt(v.slice(2,4),16)/255, b: parseInt(v.slice(4,6),16)/255, a: 1 };
-    };
+    const hexToRgb = (h) => hex(h);   // 아이콘원 보임 색은 내보내기가 계산 style 로 읽어 «rgb(…)» 로 온다(9c5baa666 · 2026-06) — HEX 만 읽던 로컬 파서는 r:null → Figma 흰 원(미카사 F7 실기 261125) · 공용 hex() 가 rgb()/rgba()/#hex 다 받는다
     const TRANSPARENT = { r: 1, g: 1, b: 1, a: 0 };
 
     const node = run('create_frame', { x: circleX, y, width: size, height: size, name: `circle_${block.id}`, parentId });
@@ -619,6 +667,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         console.log(`      · circle ${size}×${size} → ${node.id}${fillResult ? ' ✓ 이미지' : (hasBg ? ' (배경색)' : ' (빈 원 투명)')}`);
       } else if (hasBg) {
         run('set_fill_color', { nodeId: node.id, color: hexToRgb(block.bgColor) });
+        if (block.fillHidden) _hideFills(node.id);   // F7
         console.log(`      · circle ${size}×${size} → ${node.id} (배경색: ${block.bgColor})`);
       } else {
         run('set_fill_color', { nodeId: node.id, color: TRANSPARENT });
@@ -633,7 +682,8 @@ function renderBlock(block, parentId, x, y, availableWidth) {
   // ── TABLE (table-block) ────────────────────────────────────────
   if (block.type === 'table') {
     const rows      = block.rows || [];
-    const tblW      = availableWidth;
+    const tblW      = block.tableW > 0 ? Math.min(block.tableW, availableWidth) : availableWidth;   // 0.9.14 ⓑ — 표 폭(T2) · 없으면 옛 그대로
+    const gx = block.colGap > 0 ? block.colGap : 0, gy = block.rowGap > 0 ? block.rowGap : 0;   // 0.9.14 ⓑ — 열/행 간격(border-spacing) · 0 = 옛 선 그대로
     const tblH      = block.height || (rows.length * 60) || 200;
     const fontSize  = block.fontSize || 28;
     const lineColor = block.lineColor || '#cccccc';
@@ -654,10 +704,10 @@ function renderBlock(block, parentId, x, y, availableWidth) {
 
     const font  = loadFontSafe(block.fontFamily || 'Pretendard', 'Regular');
     const fontB = loadFontSafe(block.fontFamily || 'Pretendard', 'Bold');
-    const rowH  = Math.floor(tblH / rows.length);
+    const rowH  = Math.floor((tblH - gy * (rows.length - 1)) / rows.length);
 
     rows.forEach((row, ri) => {
-      const ry       = ri * rowH;
+      const ry       = ri * (rowH + gy);
       const thisRowH = (ri === rows.length - 1) ? (tblH - ry) : rowH;
       const isHeader = block.showHeader && row.header;
 
@@ -666,18 +716,37 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       run('set_fill_color', { nodeId: rowFrame.id, color: isHeader ? hex(headerBg) : { r: 1, g: 1, b: 1, a: 0 } });
 
       // 하단 수평선
-      if (block.showHLines && ri < rows.length - 1) {
+      if (block.showHLines && ri < rows.length - 1 && !gx && !gy) {
         const line = run('create_frame', { x: 0, y: thisRowH - 1, width: tblW, height: 1, name: `hline_${ri}`, parentId: rowFrame.id });
         if (line) run('set_fill_color', { nodeId: line.id, color: hex(lineColor) });
       }
 
       const cells = row.cells || [];
-      const cw = cells.length ? Math.floor(tblW / cells.length) : tblW;
+      const cw = cells.length ? Math.floor((tblW - gx * (cells.length - 1)) / cells.length) : tblW;
       cells.forEach((cell, ci) => {
-        const cx = ci * cw;
-        if (block.showVLines && ci > 0) {
+        const cx = ci * (cw + gx);
+        if (gx || gy) {   // 간격 = 칸마다 제 테두리(border-collapse: separate) — 선 대신 칸 상자
+          const box = run('create_frame', { x: cx, y: 0, width: cw, height: thisRowH, name: `tcellbox_${ri}_${ci}`, parentId: rowFrame.id });
+          if (box) { run('set_fill_color', { nodeId: box.id, color: { r: 1, g: 1, b: 1, a: 0 } }); applyBorder(box.id, { width: 1, color: lineColor }); }
+        } else if (block.showVLines && ci > 0) {
           const vline = run('create_frame', { x: cx, y: 0, width: 1, height: thisRowH, name: `vline_${ri}_${ci}`, parentId: rowFrame.id });
           if (vline) run('set_fill_color', { nodeId: vline.id, color: hex(lineColor) });
+        }
+        // 0.9.14 ⓑ — 칸 그림(S6): 칸 맨 위 그림 틀 · 글은 그 아래 · 확대/자리 = CROP 변환
+        //   shortcut: 그림 실비율 모름 → 칸 비율과 같다고 보고 창(1/s)·자리((1−1/s)·p)만 옮긴다 · 실비율이 필요해지면 내보내기에 naturalW/H 를 싣는다
+        let areaTop = 0;
+        const ci0 = cell.img;
+        if (ci0 && typeof ci0.src === 'string' && !ci0.src.startsWith('data:')) console.warn(`[table] 칸 그림 ${ri}:${ci} 빠짐 — data: 아님(goya-asset 인라인 실패?) ${ci0.src.slice(0, 40)}`);   // 표 리뷰 1차 ⑥ — 조용히 빠지지 않게
+        if (ci0 && typeof ci0.src === 'string' && ci0.src.startsWith('data:')) {
+          const ih = Math.min(thisRowH, ci0.h > 0 ? ci0.h : cw);
+          const imf = run('create_frame', { x: cx, y: 0, width: cw, height: ih, name: `tcellimg_${ri}_${ci}`, parentId: rowFrame.id });
+          if (imf) {
+            if (ci0.round) run('set_corner_radius', { nodeId: imf.id, radius: Math.round(Math.min(cw, ih) / 2) });
+            run('set_image_fill', { nodeId: imf.id, imageSource: ci0.src.split(',')[1], sourceType: 'base64', scaleMode: 'FILL' }, { timeout: 25000 });
+            const s = (ci0.size || 100) / 100, px = (ci0.pos?.[0] ?? 50) / 100, py = (ci0.pos?.[1] ?? 50) / 100;
+            if (s > 1 || px !== 0.5 || py !== 0.5) run('apply_image_transform', { nodeId: imf.id, scaleMode: 'CROP', scale: 1 / s, translateX: (1 - 1 / s) * px, translateY: (1 - 1 / s) * py });
+          }
+          areaTop = ih;
         }
         if (cell.text) {
           // 셀별 live computed 색/weight/fontSize 우선(회차12 table fix: 값 파랑·800·강조56 반영), 없으면 테이블 레벨 폴백
@@ -686,7 +755,10 @@ function renderBlock(block, parentId, x, y, availableWidth) {
           const cellColor  = cell.color || textColor;
           const cellFont   = loadFontSafe(block.fontFamily || 'Pretendard', toFigmaFontStyle(cellWeight));
           const tn = run('create_text', {
-            x: cx + 8, y: Math.max(0, Math.round((thisRowH - cellFs * 1.3) / 2)),
+            x: cx + 8, y: (() => {   // 0.9.14 ⓑ — 세로 정렬(cellVAlign · 없으면 옛 가운데) · 그림 있는 칸은 그림 아래 남은 자리에서
+              const aH = thisRowH - areaTop, tH = cellFs * 1.3, va = block.cellVAlign;
+              return areaTop + (va === 'top' ? 8 : va === 'bottom' ? Math.max(0, Math.round(aH - tH - 8)) : Math.max(0, Math.round((aH - tH) / 2)));
+            })(),
             width: cw - 16, text: cell.text,
             fontSize: cellFs, fontWeight: cellWeight,
             fontColor: hex(cellColor),
@@ -739,7 +811,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       const bubble = run('create_frame', { x: bx, y: cy, width: bubbleW, height: bubbleH, name: `bubble_${mi}`, parentId: wrap.id });
       if (bubble) {
         run('set_fill_color', { nodeId: bubble.id, color: hex(bg) });
-        run('set_corner_radius', { nodeId: bubble.id, radius });
+        for (const c of cornerRadiusCalls(bubble.id, radius, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3) — 앱과 같이 말풍선마다 같은 네 값
         const tn = run('create_text', {
           x: padH, y: padV, width: bubbleW - padH * 2,
           text: m.text || '', fontSize, fontWeight: 400, fontColor: hex(color),
@@ -773,6 +845,14 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       clipsContent: block.clip !== false,   // ★FIGMA-ASSET-CLIP-OFF-AND-CROP-MISMATCH-01 — «내용 자르기» 끔 = false · 늘 명시(Figma 기본값 true 에 기대지 않는다)
     });
     if (node) applyBorder(node.id, block.border);   // 표준 Stroke 4-3 — 에셋 테두리
+    /* F8 ①(시트 81행 · 지디 261125) — 에셋 배경색 = 프레임 자기 칠(빈 칸·투명 PNG 사이로 보이는 그 색 · D33) · 숨김 = 이 칠만 눈 끔
+       bg 없으면(키 없음·transparent) 이 갈래 0 = 옛 명령 그대로 */
+    const _abg = node && !block.redact && (block.bg || '').trim();
+    const _paintAssetBg = () => {
+      if (block.bgGradient) { run('set_fill_color', { nodeId: node.id, color: { r: 1, g: 1, b: 1, a: 0 } }); const _gp = cssGradientToFigmaPaint(block.bgGradient, imgW, imgH); if (_gp) run('set_gradient', { nodeId: node.id, ..._gp }); }
+      else run('set_fill_color', { nodeId: node.id, color: hex(_abg) });
+      if (block.fillHidden) _hideFills(node.id);
+    };
     if (node) {
       if (block.redact) {
         // ★블러(Redact, 1012t1 C1) — 에디터가 원본 src 를 안 싣는다. 불투명 덮개 색으로만 칠한다(도형 가림막과 같은 원칙).
@@ -794,10 +874,16 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         const _cr = block.crop;
         let _fillId = node.id;
         if (_cr && ['x', 'y', 'w', 'h'].every((k) => Number.isFinite(_cr[k])) && _cr.w > 0 && _cr.h > 0) {
-          run('set_fill_color', { nodeId: node.id, color: { r: 1, g: 1, b: 1, a: 0 } });
+          if (_abg) _paintAssetBg(); else run('set_fill_color', { nodeId: node.id, color: { r: 1, g: 1, b: 1, a: 0 } });   // F8 ① 크롭 자식이 이미 있으면 부모 칠 = 배경(자식 하나 더 안 만듦)
           const _cf = run('create_frame', { x: Math.round(_cr.x * imgW), y: Math.round(_cr.y * imgH), width: Math.max(1, Math.round(_cr.w * imgW)), height: Math.max(1, Math.round(_cr.h * imgH)),
             name: `imgcrop_${block.id}`, parentId: node.id, clipsContent: true });
           if (_cf) _fillId = _cf.id;
+        } else if (_abg) {
+          /* F8 ① — set_image_fill 은 칠을 갈아 끼워 한 노드에 배경·그림 둘을 못 둔다 → 그림 = 자식 프레임(크롭 갈래와 같은 꼴 · 지디 OK)
+             자식도 같은 둥글기 = «내용 자르기 끔»(clipsContent false)이어도 부모 모양 밖으로 그림 모서리가 안 나간다 */
+          _paintAssetBg();
+          const _if = run('create_frame', { x: 0, y: 0, width: imgW, height: imgH, name: `imgfill_${block.id}`, parentId: node.id, clipsContent: true });
+          if (_if) { _fillId = _if.id; if ((s.borderRadius || 0) > 0) run('set_corner_radius', { nodeId: _if.id, radius: s.borderRadius }); }
         }
         const fillResult = run('set_image_fill', {
           nodeId: _fillId,
@@ -815,13 +901,17 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         }
       } else {
         // 빈 슬롯 = goditor 체커보드 placeholder를 Figma에도 체커로(회차12 현빈 B결정)
+        if (_abg) {   // F8 ① 빈 칸 + 배경색 = 캔버스는 체커 없이 그 색(D33 b) · 숨겨도 체커 없음(css .asset-block[data-fill-hidden] background-image none)
+          _paintAssetBg();
+          console.log(`      · image ${availableWidth}×${imgH} → ${node.id} (빈 슬롯 배경색)`);
+        } else {
         run('set_fill_color', { nodeId: node.id, color: { r: 1, g: 1, b: 1, a: 0 } });
         const _ck = run('create_node_from_svg', { svg: checkerSvg(availableWidth, imgH, false), parentId: node.id, x: 0, y: 0 }, { timeout: 12000 });
         if (_ck) run('resize_node', { nodeId: _ck.id, width: Math.round(availableWidth), height: Math.round(imgH) });
         console.log(`      · image ${availableWidth}×${imgH} → ${node.id} (빈 슬롯 체커)`);
+        }
       }
-      if ((s.borderRadius || 0) > 0)
-        run('set_corner_radius', { nodeId: node.id, radius: s.borderRadius });
+      for (const c of cornerRadiusCalls(node.id, s.borderRadius, s.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3)
 
       // ── 오버레이 렌더링 ──
       if (block.overlayOn && node) {
@@ -837,11 +927,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         }
 
         if (block.overlayText) {
-          const hexToRgb = hex => {
-            const m = (hex || '#ffffff').replace('#','').match(/.{2}/g);
-            return m ? { r: parseInt(m[0],16)/255, g: parseInt(m[1],16)/255, b: parseInt(m[2],16)/255, a: 1 } : { r:1, g:1, b:1, a:1 };
-          };
-          const textColor = hexToRgb(block.overlayColor);
+          const textColor = hex(block.overlayColor || '#ffffff');   // 오버레이 글 색 = ovEl.style.color(브라우저가 «rgb(…)» 로 돌려줌) — 같은 공용 파서
           run('create_text', {
             x: imgX + 24, y: y + Math.round(imgH / 2) - 24,
             width: imgW - 48,
@@ -859,6 +945,47 @@ function renderBlock(block, parentId, x, y, availableWidth) {
   }
 
   // ── CARD-GRID ─────────────────────────────────────────────────────
+  /* 86행 FIGMA-CANVAS-LAYERS-CONTENT-NOT-EXPORTED-01(+81행 ② 칸마다 배경) — 캔버스 레이어 모드 = 칸 그리드 × 칸마다 되풀이되는 레이어(도형·글·그림)
+     앱과 같은 셈: 블럭 폭 안 .cvb-inner(왼쪽 grid.padX) 를 scale 로 줄여 칸 (cellW+gap)·(cellH+gap) 간격 · 칸 = 배경·둥글기·내용 자르기 · 숨김 = 칸 칠만 눈 끔 */
+  if (block.type === 'canvas-layers') {
+    const g = block.grid || {}, sc = block.scale > 0 ? block.scale : 1;
+    const cols = g.cols || 1, rows = g.rows || 1, gap = Number.isFinite(g.gap) ? g.gap : 12, cw = g.cellW || 360, ch = g.cellH || 400, ip = g.padX || 0;
+    const totalW = cols * cw + (cols - 1) * gap, totalH = rows * ch + (rows - 1) * gap;
+    const bw = block.width > 0 ? Math.min(block.width, availableWidth) : Math.round(totalW * sc + 2 * ip);
+    const bh = block.height > 0 ? block.height : Math.round(totalH * sc);
+    const outer = run('create_frame', { x: x + Math.max(0, Math.round((availableWidth - bw) / 2)), y, width: Math.max(1, bw), height: Math.max(1, bh), name: `canvas_${block.id}`, parentId });
+    if (!outer) return bh;
+    run('set_fill_color', { nodeId: outer.id, color: { r: 1, g: 1, b: 1, a: 0 } });
+    const S = (v) => Math.round((v || 0) * sc * 100) / 100;
+    const font400 = loadFontSafe('Pretendard', 'Regular');
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const cell = run('create_frame', { x: Math.round(ip + S(c * (cw + gap))), y: Math.round(S(r * (ch + gap))), width: Math.max(1, S(cw)), height: Math.max(1, S(ch)), name: `cell_${r}_${c}`, parentId: outer.id, clipsContent: true });
+      if (!cell) continue;
+      if (g.bgGradient) { run('set_fill_color', { nodeId: cell.id, color: { r: 1, g: 1, b: 1, a: 0 } }); const gp = cssGradientToFigmaPaint(g.bgGradient, S(cw), S(ch)); if (gp) run('set_gradient', { nodeId: cell.id, ...gp }); }
+      else run('set_fill_color', { nodeId: cell.id, color: g.bg ? hex(g.bg) : { r: 1, g: 1, b: 1, a: 0 } });
+      if (g.bg && g.bgHidden) _hideFills(cell.id);
+      if (g.radius) run('set_corner_radius', { nodeId: cell.id, radius: S(g.radius) });
+      (block.layers || []).forEach((L, i) => {
+        const lx = S(L.x), ly = S(L.y), lw = Math.max(1, S(L.w || 0)), lh = Math.max(1, S(L.h || 0)), nm = `layer_${i}_${L.type}`;
+        if (L.type === 'shape' || L.type === 'image') {
+          const n = run('create_frame', { x: lx, y: ly, width: lw, height: lh, name: nm, parentId: cell.id, clipsContent: true });
+          if (!n) return;
+          if (L.type === 'shape') run('set_fill_color', { nodeId: n.id, color: hex(L.color || '#cccccc') });
+          else if (typeof L.src === 'string' && L.src.startsWith('data:')) { run('set_fill_color', { nodeId: n.id, color: { r: 1, g: 1, b: 1, a: 0 } }); run('set_image_fill', { nodeId: n.id, imageSource: L.src.split(',')[1], sourceType: 'base64', scaleMode: 'FILL' }, { timeout: 25000 }); }
+          else run('set_fill_color', { nodeId: n.id, color: { r: 0.84, g: 0.84, b: 0.84, a: 1 } });   // 그림 없음/못 읽음 = 회색 자리(앱 빈 칸 체커 대신)
+          if (L.radius) run('set_corner_radius', { nodeId: n.id, radius: S(L.radius) });
+        } else if (L.type === 'text') {
+          const fw = parseInt(L.fontWeight) || (L.fontWeight === 'bold' ? 700 : 400), f = fw === 400 ? font400 : loadFontSafe('Pretendard', toFigmaFontStyle(fw));
+          const al = L.align === 'center' ? 'CENTER' : L.align === 'right' ? 'RIGHT' : 'LEFT';
+          const tn = run('create_text', { x: lx, y: ly, ...(L.w ? { width: lw } : {}), text: String(L.content || ''), fontSize: Math.max(1, Math.round((L.fontSize || 16) * sc)), fontWeight: fw, fontColor: hex(L.color || '#000000'), textAlignHorizontal: al, textAutoResize: L.w ? 'HEIGHT' : 'WIDTH_AND_HEIGHT', name: nm, parentId: cell.id });
+          if (tn) run('set_font_name', { nodeId: tn.id, family: f.family, style: f.style });
+        }
+      });
+    }
+    console.log(`      · canvas-layers ${cols}×${rows} · 레이어 ${(block.layers || []).length} · scale ${sc}`);
+    return bh;
+  }
+
   if (block.type === 'card-grid') {
     const { cards = [], gridCols = 2, cardGap = 10, canvasH = 400,
             radius = 16, textBg = '#cccccc', titleSize = 32, descSize = 20,
@@ -899,7 +1026,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       const cardFrame = run('create_frame', { x: cardX, y: cardY, width: cardW, height: thisH, name: `card_${i}`, parentId: wrapper.id });
       if (!cardFrame) return;
       run('set_fill_color', { nodeId: cardFrame.id, color: { r: 1, g: 1, b: 1, a: 0 } });
-      if (radius > 0) run('set_corner_radius', { nodeId: cardFrame.id, radius });
+      for (const c of cornerRadiusCalls(cardFrame.id, radius, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3)
 
       // 상단 영역: 이미지(있으면) / 아이콘(SVG) / 둘 다 없으면 생략
       const isIconCard = !card.imgSrc && card.icon && card.icon.svg;
@@ -953,7 +1080,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         const labelBg = card.cellBg || (isIconCard ? '' : textBg);
         labelFrame = run('create_frame', { x: 0, y: thisImgH, width: cardW, height: thisLabelH, name: `card_label_${i}`, parentId: cardFrame.id });
         if (labelFrame) {
-          if (labelBg) run('set_fill_color', { nodeId: labelFrame.id, color: hex(labelBg) });
+          if (labelBg) { run('set_fill_color', { nodeId: labelFrame.id, color: hex(labelBg) }); if (block.fillHidden && !card.cellBg) _hideFills(labelFrame.id); }   // F7 — 칸별 cellBg 는 숨김 Fill 이 아니다(캔버스도 그대로)
           else run('set_fill_color', { nodeId: labelFrame.id, color: { r: 1, g: 1, b: 1, a: 0 } });
         }
       }
@@ -1043,8 +1170,9 @@ function renderBlock(block, parentId, x, y, availableWidth) {
     const padV = block.padV || 0;
     let lineW, lineH;
     if (block.dir === 'vertical') { lineW = weight; lineH = block.lineLength || 100; }
-    else { lineW = Math.round(availableWidth * (block.lineLength || 100) / 100); lineH = weight; }
-    const lx = x + Math.round((availableWidth - lineW) / 2);
+    else if (block.drawnW > 0) { lineW = Math.min(Math.round(block.drawnW), availableWidth); lineH = weight; }   // 0.9.13 277 — 앱에 그려진 폭(내보내기가 잼)
+    else { lineW = Math.round(availableWidth * (block.lineLength || 100) / 100); lineH = weight; }   // 옛 JSON(drawnW 없음) = 옛 식
+    const lx = x + (block.dir !== 'vertical' && block.drawnW > 0 ? Math.max(0, Math.min(Math.round(block.drawnX || 0), availableWidth - lineW)) : Math.round((availableWidth - lineW) / 2));
     const ly = y + padV;
     const line = run('create_frame', { x: lx, y: ly, width: Math.max(1, lineW), height: Math.max(1, lineH), name: `divider_${block.id || ''}`, parentId });
     if (line) run('set_fill_color', { nodeId: line.id, color: hex(block.color || '#cccccc') });
@@ -1119,6 +1247,12 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         const walk = (n) => { if (!n) return; if (/^(VECTOR|ELLIPSE|RECTANGLE|POLYGON|STAR|BOOLEAN_OPERATION)$/.test(n.type) && Array.isArray(n.fills) && n.fills.length) run('set_gradient', { nodeId: n.id, ...paint }); (n.children || []).forEach(walk); };
         walk(info?.document || info);
       }
+      /* F7 숨김 — 칠이 SVG 글 안이라 «칠 있는 벡터 자식»마다 칠 visible:false(선은 stroke 라 그대로 · 원뿔 갈래와 같은 걸음 · 지디 (가)) */
+      if (node && def.fill && block.fillHidden) {
+        const info = run('get_node_info', { nodeId: node.id });
+        const walk = (n) => { if (!n) return; if (/^(VECTOR|ELLIPSE|RECTANGLE|POLYGON|STAR|BOOLEAN_OPERATION)$/.test(n.type) && Array.isArray(n.fills) && n.fills.length) _hideFills(n.id); (n.children || []).forEach(walk); };
+        walk(info?.document || info);
+      }
     }
     return h;
   }
@@ -1190,6 +1324,7 @@ function renderBlock(block, parentId, x, y, availableWidth) {
     const card = run('create_frame', { x, y, width: availableWidth, height: h, name: `step_${block.id || ''}`, parentId });
     if (!card) return h;
     run('set_fill_color', { nodeId: card.id, color: hex(block.cardBg || '#ffffff') });
+    if (block.fillHidden) _hideFills(card.id);   // F7
     run('set_corner_radius', { nodeId: card.id, radius: 16 });
     const fontB = loadFontSafe('Pretendard', 'Bold');
     const font = loadFontSafe('Pretendard', 'Regular');
@@ -1230,7 +1365,8 @@ function renderBlock(block, parentId, x, y, availableWidth) {
     const frame = run('create_frame', { x: bx, y, width: bw, height: bh, name: `banner02_${block.id || ''}`, parentId });
     if (!frame) return block.height || bh;
     run('set_fill_color', { nodeId: frame.id, color: /^transparent$/i.test(block.bg || '') ? { r: 1, g: 1, b: 1, a: 0 } : hex(block.bg || '#1a1f3d') });   // 표준 Fill F2-2 — 칠 없음 = 투명(hex() 는 # 아닌 글자를 흰색으로 읽는다 · 공용 함수는 안 고침)
-    if (block.radius) run('set_corner_radius', { nodeId: frame.id, radius: block.radius });
+    if (block.fillHidden) _hideFills(frame.id);   // F7
+    for (const c of cornerRadiusCalls(frame.id, block.radius, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3) = 같은 값끼리 corners 가림막 · 없으면 옛 한 값
     // 우측 이미지(또는 플레이스홀더)
     if (block.imgW > 0) {
       const imgF = run('create_frame', { x: block.imgX || 0, y: block.imgY || 0, width: block.imgW, height: block.imgH, name: 'banner_img', parentId: frame.id });
@@ -1309,9 +1445,11 @@ function renderBlock(block, parentId, x, y, availableWidth) {
       const card = run('create_frame', { x: colX, y: colY, width: cw, height: ch, name: `cmp_col_${i}`, parentId: wrap.id });
       if (card) {
         run('set_fill_color', { nodeId: card.id, color: hex(col.bg || (isFeat ? '#ffffff' : '#e9ebef')) });
-        run('set_corner_radius', { nodeId: card.id, radius: block.radius || 20 });
+        for (const c of cornerRadiusCalls(card.id, block.radius || 20, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3) — 옛 줄처럼 강조 칸 배율 없이
         const titleColor = isFeat ? '#111111' : '#999999';
         const rowColor = isFeat ? '#222222' : '#aaaaaa';
+        /* 0.9.13 272 — 칸 글 굵기 = 캔버스(comparison-block.js:584-591 강조 600 · 보통 400) · 글꼴 스타일도 같은 굵기(전엔 늘 Bold) */
+        const rowW = isFeat ? 600 : 400, fontRow = loadFontSafe('Pretendard', toFigmaFontStyle(rowW));
         const ht = run('create_text', { x: 0, y: Math.round((hH - tFont) / 2) + 8, width: cw, text: col.title || '', fontSize: tFont, fontWeight: 700, fontColor: hex(titleColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_h_${i}`, parentId: card.id });
         if (ht) run('set_font_name', { nodeId: ht.id, family: fontB.family, style: fontB.style });
         let ryAcc = hH;
@@ -1325,26 +1463,69 @@ function renderBlock(block, parentId, x, y, availableWidth) {
           ryAcc += effRowH + gap;
           if (rType === 'image') {
             const src = isObj ? (r.imgSrc || '') : '';
+            // 0914 cmp-unify M5 — 그림 위 + 글 아래: 글이 있으면 아래 띠(에디터 comparison-block.js cmpImgCapH 와 같은 식) · 없으면 옛 명령 그대로
+            const capOn = isObj && (r.cap === 1 || r.cap === true || r.cap === '1');   // 3회차 ⑥ — 에디터 CMP_ROW_KEEP.cap 과 같은 정규화(렌더러는 에디터 모듈을 못 읽어 같은 식을 적는다)
+            const capH = (capOn && rText.trim()) ? Math.round(rFont * 1.5) + 12 : 0;   // QA 261125 M⑴ — cap 없는 글(옛 문서 남은 글) = 옛 명령
+            const imgH = effRowH - capH;
             const rRedact = isObj ? r.redact : null;   // ★1012t1D4 셀 블러 — 에디터가 원본 대신 덮개 색만 싣는다
             if (rRedact) {
-              const imf = run('create_frame', { x: 0, y: ryTop, width: cw, height: effRowH, name: `cmp_img_${i}_${ri}`, parentId: card.id });
+              const imf = run('create_frame', { x: 0, y: ryTop, width: cw, height: imgH, name: `cmp_img_${i}_${ri}`, parentId: card.id });
               if (imf) run('set_fill_color', { nodeId: imf.id, color: hex(rRedact.cover) });
             } else if (src) {
-              const imf = run('create_frame', { x: 0, y: ryTop, width: cw, height: effRowH, name: `cmp_img_${i}_${ri}`, parentId: card.id });
+              const imf = run('create_frame', { x: 0, y: ryTop, width: cw, height: imgH, name: `cmp_img_${i}_${ri}`, parentId: card.id });
               if (imf) {
                 let b64 = '';
                 try {
                   if (src.startsWith('data:')) b64 = src.split(',')[1];   // ★SEC ④ file:// 는 안 읽는다 — main(figma-upload-sanitize)이 허용된 것만 data: 로 바꿔 준다
                 } catch (e) {}
-                if (b64) run('set_image_fill', { nodeId: imf.id, imageSource: b64, sourceType: 'base64', scaleMode: (isObj && r.imgFit === 'contain') ? 'FIT' : 'FILL' }, { timeout: 25000 });
-                else run('set_fill_color', { nodeId: imf.id, color: { r: 1, g: 1, b: 1, a: 0 } });
+                if (b64) {
+                  const fit = (isObj && r.imgFit === 'contain') ? 'FIT' : 'FILL';
+                  run('set_image_fill', { nodeId: imf.id, imageSource: b64, sourceType: 'base64', scaleMode: fit }, { timeout: 25000 });
+                  /* 0.9.13 273 — 위치·확대 = CROP 변환(표 칸 그림과 같은 식)
+                     shortcut: 그림 실비율 모름 → 칸 비율과 같다고 보고 창(1/s)·자리((1−1/s)·p)만 · contain(FIT) 칸은 변환 안 함 — 맞지 않으면 내보내기에 naturalW/H 를 싣는다 */
+                  const s = (Number(r.imgScale) || 100) / 100, px = (r.imgX ?? 50) / 100, py = (r.imgY ?? 50) / 100;
+                  if (fit === 'FILL' && (s > 1 || px !== 0.5 || py !== 0.5)) run('apply_image_transform', { nodeId: imf.id, scaleMode: 'CROP', scale: 1 / s, translateX: (1 - 1 / s) * px, translateY: (1 - 1 / s) * py });
+                } else run('set_fill_color', { nodeId: imf.id, color: { r: 1, g: 1, b: 1, a: 0 } });
               }
             }
             // src 없으면 placeholder 빈슬롯 → goditor처럼 아무것도 안 그림(텍스트 노출 방지)
+            if (capH) {
+              const ct = run('create_text', { x: 0, y: ryTop + imgH + Math.round((capH - rFont) / 2), width: cw, text: rText, fontSize: rFont, fontWeight: rowW, fontColor: hex(rowColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_rc_${i}_${ri}`, parentId: card.id });
+              if (ct) run('set_font_name', { nodeId: ct.id, family: fontRow.family, style: fontRow.style });
+            }
           } else {
-            const ry = ryTop + Math.round((effRowH - rFont) / 2);
-            const rt = run('create_text', { x: 0, y: ry, width: cw, text: rText, fontSize: rFont, fontWeight: isFeat ? 700 : 400, fontColor: hex(rowColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_r_${i}_${ri}`, parentId: card.id });
-            if (rt) run('set_font_name', { nodeId: rt.id, family: fontB.family, style: fontB.style });
+            /* B3(PLAN-cmp-B 「산출」) — 칸 서식 키 11(내보내기가 CMP_ROW_KEEP 로 거른 값 · 렌더러는 에디터 모듈을 못 읽어 이름을 적는다) · 칸 키 > 칼럼 기본
+               ⛔키가 하나도 없으면 옛 명령 그대로(F0 바이트 자) */
+            const F = isObj ? r : {};
+            const hasFmt = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'textDecoration', 'lineHeight', 'letterSpacing', 'textAlign', 'cellVAlign', 'textColor', 'cellBg'].some((k) => F[k] != null && F[k] !== '');
+            if (!hasFmt) {
+              const ry = ryTop + Math.round((effRowH - rFont) / 2);
+              const rt = run('create_text', { x: 0, y: ry, width: cw, text: rText, fontSize: rFont, fontWeight: rowW, fontColor: hex(rowColor), textAlignHorizontal: 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_r_${i}_${ri}`, parentId: card.id });
+              if (rt) run('set_font_name', { nodeId: rt.id, family: fontRow.family, style: fontRow.style });
+            } else {
+              const fs = F.fontSize || rFont, fw = F.fontWeight || rowW, tH = Math.round(fs * (F.lineHeight || 1));
+              const ry = ryTop + (F.cellVAlign === 'top' ? 0 : F.cellVAlign === 'bottom' ? effRowH - tH : Math.round((effRowH - tH) / 2));   // 캔버스 = flex align-items(세로 여백 0)
+              if (F.cellBg) {   // 칸 바탕 = 칸 크기 사각 · 글보다 먼저(뒤에 깔림)
+                const bg = run('create_frame', { x: 0, y: ryTop, width: cw, height: effRowH, name: `cmp_rbg_${i}_${ri}`, parentId: card.id });
+                if (bg) run('set_fill_color', { nodeId: bg.id, color: hex(F.cellBg) });
+              }
+              const side = F.textAlign === 'left' || F.textAlign === 'right';   // 캔버스 글 칸 좌우 여백 12(comparison-block.js 글 칸 padding)
+              // shortcut: 그림 인셋(insetL/R)은 JSON 에 없어 여백 12 만 · 인셋 있는 칸의 좌/우 정렬이 어긋나면 내보내기에 인셋을 싣는다
+              const rt = run('create_text', { x: side ? 12 : 0, y: ry, width: side ? cw - 24 : cw, text: rText, fontSize: fs, fontWeight: fw, fontColor: hex(F.textColor || rowColor), textAlignHorizontal: side ? toFigmaAlign(F.textAlign) : 'CENTER', textAutoResize: 'HEIGHT', name: `cmp_r_${i}_${ri}`, parentId: card.id });
+              if (rt) {
+                let font = fontRow;   // 글꼴·굵기·기울임 키가 없으면 칼럼 기본 굵기 글꼴
+                if (F.fontFamily || F.fontWeight || F.fontStyle) {
+                  const fam = (F.fontFamily ? String(F.fontFamily).split(',')[0].replace(/['"]/g, '').trim() : '') || 'Pretendard';
+                  const st = toFigmaFontStyle(fw);
+                  const it = F.fontStyle === 'italic' ? loadFontSafe(fam, st === 'Regular' ? 'Italic' : `${st} Italic`) : null;
+                  font = (it && it.family === fam && /Italic/.test(it.style)) ? it : loadFontSafe(fam, st);   // 기울임 글꼴 없으면(Pretendard) 같은 굵기 바로 선 글꼴 — Noto 폴백으로 새지 않게
+                }
+                run('set_font_name', { nodeId: rt.id, family: font.family, style: font.style });
+                if (F.textDecoration) run('set_text_decoration', { nodeId: rt.id, textDecoration: /underline/.test(F.textDecoration) ? 'UNDERLINE' : 'STRIKETHROUGH' });   // Figma 는 하나만 — 둘 다면 밑줄
+                if (F.lineHeight) run('set_line_height', { nodeId: rt.id, lineHeight: F.lineHeight * fs, unit: 'PIXELS' });   // 글 블럭과 같은 꼴(배 × 크기 px)
+                if (F.letterSpacing) run('set_letter_spacing', { nodeId: rt.id, letterSpacing: F.letterSpacing, unit: 'PIXELS' });
+              }
+            }
           }
         });
       }
@@ -1461,9 +1642,9 @@ function renderBlock(block, parentId, x, y, availableWidth) {
     const frame = run('create_frame', { x: fx, y, width: Math.max(1, w), height: Math.max(1, h || 1), name: `${block.kind || 'block'}_${block.id || ''}`, parentId });
     if (frame) {
       const bgc = (block.bg || '').trim();
-      if (bgc.startsWith('#') || bgc.startsWith('rgb')) run('set_fill_color', { nodeId: frame.id, color: hex(bgc) });
+      if (bgc.startsWith('#') || bgc.startsWith('rgb')) { run('set_fill_color', { nodeId: frame.id, color: hex(bgc) }); if (block.fillHidden) _hideFills(frame.id); }   // F7
       else run('set_fill_color', { nodeId: frame.id, color: { r: 1, g: 1, b: 1, a: 0 } });
-      if (block.radius) run('set_corner_radius', { nodeId: frame.id, radius: block.radius });
+      for (const c of cornerRadiusCalls(frame.id, block.radius, block.corners)) run('set_corner_radius', c);   // 모서리 따로(7-3) = 같은 값끼리 corners 가림막 · 없으면 옛 한 값
       applyBorder(frame.id, block.border);   // 표준 Stroke 4-3 — 모달 테두리 · 그리드 블럭 외곽선(G17 면별)
       /* FIGMA-EXPORT-GRID-IMAGES-MISSING-01 — 그리드 칸 그림(보내는 쪽 block.images · 블럭 왼위 기준 레이아웃 px)을 글 «아래» 층에 채운다 */
       (block.images || []).forEach((im, i) => {
@@ -1475,20 +1656,54 @@ function renderBlock(block, parentId, x, y, availableWidth) {
         if (im.circle) run('set_corner_radius', { nodeId: n.id, radius: Math.round(Math.min(iw, ih) / 2) });
       });
       /* VECTOR-FIGMA-EXPORT-DROPS-SVG-01 — 벡터 블럭(kind 'vector')은 svg 가 몸이다 → 프레임 안에 그린다(옛: 빈 프레임).
-         보내는 쪽 svg 는 화면 렌더(뿌리 width/height 100%) — 블럭 크기 숫자로 바꿔 넣는다. 그 밖 generic 의 svg(어노 등)는 종전대로 안 그림(겹쳐 그릴 위험 · 별건). */
-      if (block.kind === 'vector' && typeof block.svg === 'string' && /^\s*<svg\b/i.test(block.svg)) {
+         보내는 쪽 svg 는 화면 렌더(뿌리 width/height 100%) — 블럭 크기 숫자로 바꿔 넣는다. 그 밖 generic 의 svg 는 종전대로 안 그림(겹쳐 그릴 위험 · 별건).
+         FIGMA-ANNOTATION-LINE-ANCHOR-MISSING-01 — 주석(kind 'annotation')도 svg 가 선·앵커 점이다(라벨은 texts) → 같이 그린다 · 고른 동안만 사는 손잡이(.annot-handle)는 뺀다. */
+      /* F8 ③⑤⑥(시트 83행 FIGMA-EXPORT-EMPTY-FRAME-COUPON-ZOOM-BRIDGE-01 · 실측: 이 조건 하나 때문에 쿠폰·줌·브리지가 Figma 에 «투명 빈 프레임») — 몸이 svg 인 셋도 그린다
+         쿠폰 svg 의 <text> 는 generic 글 모음(tb-* 등)에 안 잡혀 겹쳐 그리지 않는다 · 그 밖 generic svg(어노 등)는 종전대로 안 그림 */
+      if ((_SVG_BODY_KINDS.includes(block.kind) || block.kind === 'annotation') && typeof block.svg === 'string' && /^\s*<svg\b/i.test(block.svg)) {   // 어노 = 0.9.14 row 70(svg 선·앵커 · 손잡이 뺌) · 나머지 = F8 _SVG_BODY_KINDS
         const vw = Math.max(1, w), vh = Math.max(1, h || 1);
-        const vsvg = block.svg.replace(/^\s*<svg\b([^>]*)>/i, (m, at) => `<svg${at.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi, '')} width="${vw}" height="${vh}">`);
+        let vsvg = block.svg.replace(/<(\w+)\b[^>]*\bclass="[^"]*\bannot-handle\b[^"]*"[^>]*?(\/>|>\s*<\/\1>)/g, '')
+          .replace(/^\s*<svg\b([^>]*)>/i, (m, at) => `<svg${at.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi, '')} width="${vw}" height="${vh}">`);
+        /* 85행 — vector-effect="non-scaling-stroke"(별 스티커 안쪽 고리 등) 는 Figma SVG 가져오기가 선을 버린다(미카사 2차: 고리 벡터 strokes 0 · 보낸 svg 엔 stroke 있음 = 가설: 이 속성)
+           ⇒ 속성을 빼고 선 굵기를 화면과 같은 px 로 viewBox 단위로 바꿔 넣는다(viewBox 100 · 그린 크기 60 → 1.2px = 2 단위) · 이 속성 없는 svg 는 손 0 */
+        const _vb = /viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(vsvg);
+        if (_vb && /vector-effect\s*=\s*["']non-scaling-stroke["']/i.test(vsvg)) {
+          const _k = Math.max(parseFloat(_vb[1]) / vw, parseFloat(_vb[2]) / vh) || 1;   // 화면 1px = viewBox _k 단위(늘림 없음 기준 · 비균등이면 굵은 쪽)
+          vsvg = vsvg.replace(/<([a-z]+)\b([^>]*?)\svector-effect\s*=\s*["']non-scaling-stroke["']([^>]*)>/gi, (m, tag, a1, a2) => {
+            const at = a1 + a2; const sw = /\sstroke-width\s*=\s*["']([\d.]+)["']/i.exec(at);
+            const nsw = +(((sw ? parseFloat(sw[1]) : 1) * _k).toFixed(3));
+            const body = sw ? at.replace(sw[0], ` stroke-width="${nsw}"`) : at.replace(/\s*\/?\s*$/, (e) => ` stroke-width="${nsw}"${e.includes('/') ? ' /' : ''}`);
+            return `<${tag}${body}>`;
+          });
+        }
         const vn = run('create_node_from_svg', { svg: vsvg, parentId: frame.id, x: 0, y: 0 }, { timeout: 15000 });
         if (vn) run('resize_node', { nodeId: vn.id, width: vw, height: vh });
+        /* F7 숨김 — 브리지 = 칠 있는 벡터(몸 path)마다 칠 눈 끔(도형과 같은 걸음) · 쿠폰·줌은 보낸 svg 가 «캔버스가 숨김으로 그린 그림»(몸 칠 이미 투명)이라 걷지 않음
+           ⛔걸으면 쿠폰 스텁(다른 부위 색) 칠까지 끈다 · 한계: 쿠폰·줌 숨김은 Figma 에서 «칠 눈 꺼짐»이 아니라 «칠 없음»으로 보임(색을 svg 가 안 실음) */
+        if (vn && block.fillHidden && block.kind === 'bridge') {
+          const info = run('get_node_info', { nodeId: vn.id });
+          const walk = (n) => { if (!n) return; if (/^(VECTOR|ELLIPSE|RECTANGLE|POLYGON|STAR|BOOLEAN_OPERATION)$/.test(n.type) && Array.isArray(n.fills) && n.fills.length) _hideFills(n.id); (n.children || []).forEach(walk); };
+          walk(info?.document || info);
+        }
       }
       const font = loadFontSafe('Pretendard', 'Regular');
       (block.texts || []).forEach((t, i) => {
         /* FIGMA-GRID-CELL-TEXT-NOT-EXPORTED-01 — 보내는 쪽이 화면에서 잰 폭(t.w)을 실었으면 그 자리·폭·정렬 그대로(y 0 도 참값). 없으면 옛 셈. */
         const sized = typeof t.w === 'number' && t.w > 0;
         const tx = Math.max(0, t.x || 0), ty = Math.max(0, sized ? (t.y || 0) : (typeof t.y === 'number' && t.y) ? t.y : i * 44);
-        const tn = run('create_text', { x: tx, y: ty, width: sized ? t.w : Math.max(20, w - tx), text: t.t, fontSize: t.fs || 24, fontWeight: 400, fontColor: hex(t.color || '#111111'), textAlignHorizontal: sized && ['CENTER', 'RIGHT'].includes(t.align) ? t.align : 'LEFT', textAutoResize: 'HEIGHT', name: `gtext_${i}`, parentId: frame.id });
-        if (tn) { run('set_font_name', { nodeId: tn.id, family: font.family, style: font.style }); applyTextRanges(tn.id, t.ranges, font.family, { run, loadFontSafe, hex }); }
+        const tw = parseInt(t.fw) || 400, tf = tw === 400 ? font : loadFontSafe('Pretendard', toFigmaFontStyle(tw));   // 85행 — 보낸 굵기(fw · 쿠폰 «12만원»·스티커 «NEW» 굵게) · 안 보냈으면 옛 그대로 Regular
+        /* 85행 미카사 3차 T1 — 한 줄 글(잰 폭 있고 줄바꿈 없음)을 앱 DOM 폭으로 고정하면 Figma 글꼴 폭이 조금만 넓어도 «12»→«1/2» 로 꺾임
+           ⇒ 한 줄 글 = 폭 고정 안 함(WIDTH_AND_HEIGHT) · 가운데·오른쪽이면 잰 상자 기준으로 자리 맞춤(get_node_info 폭 → move_node) · 여러 줄·폭 안 잰 글 = 옛 그대로 */
+        const oneLine = sized && !/[\r\n]/.test(String(t.t || ''));
+        const al = sized && ['CENTER', 'RIGHT'].includes(t.align) ? t.align : 'LEFT';
+        const tn = run('create_text', { x: tx, y: ty, ...(oneLine ? {} : { width: sized ? t.w : Math.max(20, w - tx) }), text: t.t, fontSize: t.fs || 24, fontWeight: tw, fontColor: hex(t.color || '#111111'), textAlignHorizontal: al, textAutoResize: oneLine ? 'WIDTH_AND_HEIGHT' : 'HEIGHT', name: `gtext_${i}`, parentId: frame.id });
+        if (tn) {
+          run('set_font_name', { nodeId: tn.id, family: tf.family, style: tf.style }); applyTextRanges(tn.id, t.ranges, tf.family, { run, loadFontSafe, hex });
+          if (oneLine && al !== 'LEFT') {
+            const nw = run('get_node_info', { nodeId: tn.id })?.absoluteBoundingBox?.width;
+            if (nw > 0) run('move_node', { nodeId: tn.id, x: Math.round(al === 'CENTER' ? tx + (t.w - nw) / 2 : tx + t.w - nw), y: ty });
+          }
+        }
       });
     }
     return h;
@@ -1588,6 +1803,7 @@ for (let si = 0; si < sections.length; si++) {
     const src = section.bgImage.startsWith('data:') ? section.bgImage.split(',')[1] : section.bgImage;
     run('set_image_fill', { nodeId: secFrame.id, imageSource: src, sourceType: st, scaleMode: 'FILL' }, { timeout: 20000 });
   }
+  else if (section.fillHidden) _hideFills(secFrame.id);   // 217 F7 — 섹션 색만(그림 칠이 색을 갈아 끼운 섹션은 손 0 = 그림 지킴)
   // t3-09 노트 무늬(줄눈·모눈·점모눈) — 블록보다 «먼저» 만들어 맨 아래 층이 된다 · 섹션 프레임이 넘친 부분을 자른다.
   if (section.bgNoteSvg) {
     run('create_node_from_svg', { svg: section.bgNoteSvg, parentId: secFrame.id, x: 0, y: 0 }, { timeout: 15000 });

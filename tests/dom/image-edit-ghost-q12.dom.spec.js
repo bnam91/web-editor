@@ -118,7 +118,7 @@ test('G5 편집 중 저장·내보내기에 고스트 0', async ({ page }) => {
   const saved = await page.evaluate(() => { window.flushCurrentPage?.(); return /sec-bg-ghost|img-edit-ghost/.test(JSON.stringify(window.getCurrentPage?.() || {})); });
   expect(saved, '페이지 저장 꼴에 고스트가 실렸다').toBe(false);
   const body = await page.evaluate(async () => { const OB = window.Blob, oc = HTMLAnchorElement.prototype.click; let b = null; HTMLAnchorElement.prototype.click = function () {};
-    window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); }; try { await window.exportHTMLFile(); } catch (e) { b = 'THREW:' + (e && e.message); } window.Blob = OB; HTMLAnchorElement.prototype.click = oc; return b; });
+    window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); }; try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } catch (e) { b = 'THREW:' + (e && e.message); } window.Blob = OB; HTMLAnchorElement.prototype.click = oc; return b; });
   expect(String(body).startsWith('THREW'), '내보내기가 던졌다').toBe(false);
   expect(/sec-bg-ghost|img-edit-ghost/.test(String(body)), '단독 HTML 에 고스트가 실렸다').toBe(false);
   await page.evaluate((id) => window.exitImageEditMode(document.getElementById(id)), ids.a1);

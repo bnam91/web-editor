@@ -13,7 +13,7 @@
  * ⛔고정 대기 0(expect.poll · 조건 대기).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -61,7 +61,7 @@ async function dragToSection(page, id) {
   let prev = '', a = null;
   await expect.poll(async () => { a = await page.evaluate((id) => { const el = document.querySelector(`.scratch-item[data-scratch-id="${id}"]`); const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; return { x, y, own: document.elementFromPoint(x, y)?.closest('.scratch-item') === el }; }, id); const k = `${a.x},${a.y}`, s = k === prev; prev = k; return a.own && s; },
     { message: '[전제] 장 가운데 = 그 장 · 멎음', intervals: [50] }).toBe(true);
-  const b = await page.evaluate(() => { const r = document.querySelector('#canvas .section-block').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const b = await waitStableRect(page, '#canvas .section-block').then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
   await page.mouse.move(a.x, a.y); await page.mouse.down();
   for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
   await expect.poll(() => page.evaluate(() => !!document.querySelector('.sp2c-section-target, .sp2c-insert-indicator, .sp2c-replace-target')), '[전제] 놓을 자리 안내(아밍)').toBe(true);
@@ -139,7 +139,7 @@ test('S6 아밍 없이 스친 놓기 — 장 src 그대로(실패한 놓기가 �
   let prev = '', a = null;
   await expect.poll(async () => { a = await page.evaluate((id) => { const el = document.querySelector(`.scratch-item[data-scratch-id="${id}"]`); const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; return { x, y, own: document.elementFromPoint(x, y)?.closest('.scratch-item') === el }; }, id); const k = `${a.x},${a.y}`, st = k === prev; prev = k; return a.own && st; },
     { message: '[전제] 장 가운데 = 그 장 · 멎음', intervals: [50] }).toBe(true);
-  const b = await page.evaluate(() => { const r = document.querySelector('#canvas .section-block').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const b = await waitStableRect(page, '#canvas .section-block').then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
   await page.mouse.move(a.x, a.y); await page.mouse.down();
   await page.mouse.move(b.x, b.y);   // 한 번에 — 아밍(안내) 기다리지 않음
   await page.mouse.up();

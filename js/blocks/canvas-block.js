@@ -16,6 +16,9 @@ import { effSectionPadX as _effSectionPadX } from './outer-pad.js';   // ⛔사�
 /* ★1017t1d1 — 심플카드가 line-host 의 «다섯 번째 주인». comparison-block.js·laurel-block.js·chat-block.js 가
  *   이미 쓰는 같은 ESM import(사본 아님) — 순환 없음(line-host.js 는 grid-block.js 만 import 한다). */
 import { lnHasLines, lnLinesHtml, lnValidateLines, lnRemark, LN_KINDS } from './line-host.js';
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 // slot: null | 'top' | 'bottom' — labelPos='both'일 때 상/하단 라벨이 서로 다른 내용·색을 갖도록 분리.
 //   - slot==='top'    → card.titleTop/descTop (없으면 card.title/desc fallback), 색은 titleColorTop/descColorTop (없으면 블록색)
@@ -1104,8 +1107,10 @@ function renderCanvas(block) {
   const layers   = JSON.parse(block.dataset.layers || '[]');
   const designW  = parseInt(block.dataset.canvasW) || 360;
   const designH  = parseInt(block.dataset.canvasH) || 400;
-  const bg       = block.dataset.bg || 'transparent';
+  const bg       = block.dataset?.fillHidden === '1' ? 'transparent' : (block.dataset.bg || 'transparent');   // F6-2 숨김(키 = props/_fill-section setFillHiddenKey · import 0 = 하네스 단독 적재) — 칠만 안 함 · 색 키 그대로
   const radius   = parseInt(block.dataset.radius) || 0;
+  const _cvbR4 = readCorners(block.dataset, 'radius', radius) || [radius, radius, radius, radius];   // 모서리 따로(7-3) — 꺼짐 = 넷 다 한 값(옛 그림 그대로)
+  const _cvbRad = cornersCss(readCorners(block.dataset, 'radius', radius), radius);
   const gridCols = parseInt(block.dataset.gridCols) || 1;
   const gridRows = parseInt(block.dataset.gridRows) || 1;
   const GAP      = parseInt(block.dataset.cardGap ?? '12'); // 카드 사이 간격
@@ -1116,7 +1121,7 @@ function renderCanvas(block) {
     const imgShape   = block.dataset.imgShape || 'rect'; // 'rect' | 'circle'
     const labelPos   = block.dataset.labelPos || 'bottom'; // 'top' | 'bottom' | 'both'
     const textHide   = block.dataset.textHide === 'true';
-    const textBg     = block.dataset.textBg    || '#f5f5f5';
+    const textBg     = block.dataset?.fillHidden === '1' ? 'transparent' : (block.dataset.textBg    || '#f5f5f5');   // F6-2b 숨김(키 = props/_fill-section setFillHiddenKey · import 0) — 칠만 안 함 · 색 키 그대로 · 글자 자동 색(_textBg 휘도)은 숨김과 무관하게 원래 색으로 잼
     const titleSize  = parseInt(block.dataset.titleSize) || 20;
     const descSize   = parseInt(block.dataset.descSize)  || 14;
     const textAlign  = block.dataset.textAlign || 'left';
@@ -1145,7 +1150,17 @@ function renderCanvas(block) {
     // 에셋과 달리 카드는 renderCanvas가 매 렌더 width를 덮으므로 여기서 통합 처리.
     const _fb    = block.dataset.fullBleed === 'true';
     const _secPX = _fb ? _effSectionPadX(block) : 0;
-    if (_fb && _secPX > 0) {
+    /* 0.9.13 234(지디·탑 판정 261126) — 떠 있으면(IAL) 폭 = 띄울 때 굳힌 px · 띄울 때 넣은 여백 0 유지 · 풀블리드 음수 여백 안 씀(comparison-block.js 굳힌 폭 꼴).
+       안 그러면 다른 블럭 IAL 한 걸음 ⌘Z 의 재렌더가 이 카드의 margin 0px 를 '' 로 걷고 폭을 다시 짓는다(I8 canvas 빨강). */
+    const _float = block.dataset.overlayBlock === 'true';
+    if (_float) {
+      if (block.dataset.overlayFrozenWidth) block.style.width = block.dataset.overlayFrozenWidth;
+      else if (gridCols === 1) block.style.width = designW + 'px';
+      block.style.maxWidth = '';
+      block.style.minWidth = gridCols === 1 ? '' : '0';
+      const _m = block.dataset.overlayIntroducedMargin === 'true' ? '0px' : '';
+      block.style.marginLeft = _m; block.style.marginRight = _m;
+    } else if (_fb && _secPX > 0) {
       block.style.width      = `calc(100% + ${_secPX * 2}px)`;
       block.style.maxWidth   = '';
       block.style.minWidth   = '0';
@@ -1218,7 +1233,7 @@ function renderCanvas(block) {
 
         const cell = document.createElement('div');
         const borderW = card.borderWidth > 0 ? parseInt(card.borderWidth) : 0;
-        cell.style.cssText = `position:absolute;left:${cellX}px;top:${cellY}px;width:${designW}px;height:${designH}px;border-radius:${radius}px;overflow:hidden;`;
+        cell.style.cssText = `position:absolute;left:${cellX}px;top:${cellY}px;width:${designW}px;height:${designH}px;border-radius:${_cvbRad};overflow:hidden;`;
         // 스크래치 드롭 타깃 식별용 — canvas-scratch-drop의 'cvbcard' 분류가 이 인덱스로 카드 특정
         cell.dataset.cvbCardIdx = String(idx);
 
@@ -1289,10 +1304,10 @@ function renderCanvas(block) {
           const makeTextDiv = (h, position, slot) => {
             // position: 'top' | 'bottom' | 'middle' — 모서리 radius 적용 결정
             const div = document.createElement('div');
-            const rTop    = (position === 'top'    || position === 'middle') ? `${radius}px ${radius}px 0 0` : '0';
-            const rBottom = (position === 'bottom' || position === 'middle') ? `0 0 ${radius}px ${radius}px` : '0';
-            const br = position === 'top'    ? `${radius}px ${radius}px 0 0`
-                     : position === 'bottom' ? `0 0 ${radius}px ${radius}px`
+            const rTop    = (position === 'top'    || position === 'middle') ? `${_cvbR4[0]}px ${_cvbR4[1]}px 0 0` : '0';
+            const rBottom = (position === 'bottom' || position === 'middle') ? `0 0 ${_cvbR4[2]}px ${_cvbR4[3]}px` : '0';
+            const br = position === 'top'    ? `${_cvbR4[0]}px ${_cvbR4[1]}px 0 0`
+                     : position === 'bottom' ? `0 0 ${_cvbR4[2]}px ${_cvbR4[3]}px`
                      : '0';
             // 상단 라벨 배경 오버라이드: dataset.textBgTop 있으면 top 슬롯만 그 색 사용(없으면 기존 cardBg)
             const _topBg = block.dataset.textBgTop;
@@ -1353,7 +1368,7 @@ function renderCanvas(block) {
         // 테두리 오버레이: 자식 위에 inset box-shadow 표시 (자식들이 cell 전체를 덮으므로 overlay 필요)
         if (borderW > 0 && card.borderColor) {
           const borderOverlay = document.createElement('div');
-          borderOverlay.style.cssText = `position:absolute;inset:0;box-shadow:inset 0 0 0 ${borderW}px ${card.borderColor};border-radius:${radius}px;pointer-events:none;z-index:10;`;
+          borderOverlay.style.cssText = `position:absolute;inset:0;box-shadow:inset 0 0 0 ${borderW}px ${card.borderColor};border-radius:${_cvbRad};pointer-events:none;z-index:10;`;
           cell.appendChild(borderOverlay);
         }
 
@@ -1434,7 +1449,7 @@ function renderCanvas(block) {
         const cellX = c * (designW + GAP);
         const cellY = r * (designH + GAP);
         const ph = document.createElement('div');
-        ph.style.cssText = `position:absolute;left:${cellX}px;top:${cellY}px;width:${designW}px;height:${designH}px;display:flex;align-items:center;justify-content:center;border:2px dashed #ccc;border-radius:${radius}px;color:#bbb;font-size:13px;font-family:sans-serif;`;
+        ph.style.cssText = `position:absolute;left:${cellX}px;top:${cellY}px;width:${designW}px;height:${designH}px;display:flex;align-items:center;justify-content:center;border:2px dashed #ccc;border-radius:${_cvbRad};color:#bbb;font-size:13px;font-family:sans-serif;`;
         ph.textContent = 'Card Block';
         inner.appendChild(ph);
       }
@@ -1450,7 +1465,7 @@ function renderCanvas(block) {
 
       // 셀 컨테이너 (배경, 반경)
       const cell = document.createElement('div');
-      cell.style.cssText = `position:absolute;left:${cellX}px;top:${cellY}px;width:${designW}px;height:${designH}px;background:${bg};border-radius:${radius}px;overflow:hidden;`;
+      cell.style.cssText = `position:absolute;left:${cellX}px;top:${cellY}px;width:${designW}px;height:${designH}px;background:${bg};border-radius:${_cvbRad};overflow:hidden;`;
       inner.appendChild(cell);
 
       // 레이어 렌더링

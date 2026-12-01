@@ -106,7 +106,7 @@ test('E1 원 패널에 「갯수」 칸이 있다 (1~10 · 기본 1)', async ({ 
     return { has: !!n, min: n?.min, max: n?.max, value: n?.value, labels };
   });
   expect(r.has, `갯수 칸 (라벨 전수: ${JSON.stringify(r.labels)})`).toBe(true);
-  expect(r.labels).toContain('갯수');
+  expect(r.labels).toContain('개수');   // ★기대 바뀜(rpqa g2#22 · 탑 261128) — 라벨 «갯수» → 표준어 «개수»(버즈와 같은 낱말)
   expect([r.min, r.max, r.value]).toEqual(['1', '10', '1']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -147,12 +147,15 @@ test('E3 원마다 색 — hex 칸 6개에 친 색이 원 6개의 fill · datase
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('E4 이너 그림자 — 켜기(35) · 세기 80 ⇒ 0.48 · 끄기 ⇒ 흔적 0', async ({ page }) => {
+/* ★기대 바뀜(t13B-05 W4 · 현빈 D1 흡수 · 대성 261127): 패널의 옛 «Inner shadow» 토글은 효과 카드로 흡수돼 걷혔다.
+   옛 키(dataset.ellipseShadow)는 옛 문서에 남고 옛 그리개(refreshShapeInnerSVG)가 그대로 그린다 — 이 시험은 그 «옛 문서 그리기»를 잰다(키를 직접 넣음). */
+const oldShadow = (page, v) => page.evaluate((v) => { const b = document.querySelector('#canvas .shape-block'); if (v === null) delete b.dataset.ellipseShadow; else b.dataset.ellipseShadow = String(v); window.refreshShapeInnerSVG(b); }, v);
+test('E4 이너 그림자(옛 키) — 35 · 세기 80 ⇒ 0.48 · 지우면 흔적 0', async ({ page }) => {
   const errs = await setup(page);
   await toCount(page, 3);
   const pre = await look(page);
   expect(pre.nFilter, '전제 — 처음엔 필터가 없다').toBe(0);
-  await setToggle(page, 'shape-ellipse-shadow-toggle', true);
+  await oldShadow(page, 35);
   await page.waitForFunction(() => !!document.querySelector('#canvas .shape-block svg filter'));
   let s = await look(page);
   expect(s.shadow).toBe('35');
@@ -160,10 +163,9 @@ test('E4 이너 그림자 — 켜기(35) · 세기 80 ⇒ 0.48 · 끄기 ⇒ 흔
   expect(s.nBlur).toBe(1);
   expect(s.filterIds).toEqual([`eish-${s.id}`]);
   expect(s.filters).toEqual(Array(3).fill(`url(#eish-${s.id})`));
-  await page.waitForFunction(() => !!document.getElementById('shape-ellipse-shadow-num'));
-  await setNum(page, 'shape-ellipse-shadow-num', 80);
+  await oldShadow(page, 80);
   await expect.poll(async () => (await look(page)).flood).toBe('0.48');
-  await setToggle(page, 'shape-ellipse-shadow-toggle', false);
+  await oldShadow(page, null);
   await page.waitForFunction(() => !document.querySelector('#canvas .shape-block svg filter'));
   s = await look(page);
   expect(s.shadow).toBe(null);
@@ -176,7 +178,7 @@ test('E5 저장 왕복 — 원 6개 · 색 · 그림자가 dataset 에서 «다�
   const errs = await setup(page);
   await toCount(page, 6);
   for (let i = 0; i < 6; i++) await typeHex(page, `shape-ellipse-c${i}`, PINS[i]);
-  await setToggle(page, 'shape-ellipse-shadow-toggle', true);
+  await oldShadow(page, 35);
   await page.waitForFunction(() => !!document.querySelector('#canvas .shape-block svg filter'));
   const before = await look(page);
   expect(before.fills, '전제 — 저장 전 칠').toEqual(PINS);
@@ -256,10 +258,10 @@ test('E7 막기 — 갯수 3 이면 가림막 절 0 · 이미지 탭 없음 · �
   await page.waitForFunction(() => !!document.getElementById('shape-redact-toggle'));
   await setToggle(page, 'shape-redact-toggle', true);
   await page.evaluate(() => window.showShapeProperties?.(document.querySelector('#canvas .shape-block')));
-  await page.waitForFunction(() => !!document.getElementById('shape-ellipse-count-hint'));
+  await page.waitForFunction(() => /원은 1개만/.test(document.getElementById('shape-ellipse-count-num')?.closest('.prop-row')?.title || '')); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   const dis = await page.evaluate(() => [document.getElementById('shape-ellipse-count-num')?.disabled,
-    document.getElementById('shape-ellipse-count-slider')?.disabled]);
-  expect(dis).toEqual([true, true]);
+    !!document.getElementById('shape-ellipse-count-slider')]);   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 갯수 = 숫자 칸 하나(막힘 = 그 칸)
+  expect(dis).toEqual([true, false]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -314,7 +316,7 @@ test('E9 PNG(html2canvas) — 이너 그림자 ON 이면 흰 원의 위쪽 안 �
 test('E10 붙여넣기 id — block.id 가 바뀌면 relink 가 필터 id·url 을 새 id 로 잇는다', async ({ page }) => {
   const errs = await setup(page);
   await toCount(page, 2);
-  await setToggle(page, 'shape-ellipse-shadow-toggle', true);
+  await oldShadow(page, 35);
   await page.waitForFunction(() => !!document.querySelector('#canvas .shape-block svg filter'));
   const r = await page.evaluate(() => {
     const b = document.querySelector('#canvas .shape-block');

@@ -8,6 +8,10 @@ import { checkerBgBigColors } from '../checker-tokens.js';
    ★1017t1h3 — ＋라벨 «부분 서식»(고른 글자만 색·크기·⌘B/I/U/S). ⛔새 거르개를 ★만들지 않았다 —
      스티커·그리드 줄·line-host 가 쓰는 ★그 모듈 ★한 벌을 그대로 들인다(그 파일 머리말 소비자 명부 ⑸). */
 import { stripCtlChars, sanitizeRichTextHtml, richTextHasFormatting, richTextBlocksToBreaks } from '../util/sanitize-rich-text.js';
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 // ★«부를 때» 찾는다 — 모듈 로드 시점에 잡아두면 drag-utils 가 아직 window.genId 를
 //   안 심었을 때 폴백에 고정돼, 여기서 만든 블록만 actorId 조각이 빠진다(협업에서 출처 불명).
@@ -33,6 +37,7 @@ const ANNOT_DEFAULTS = {
   labelImageRadius: 0,           // image 모드 border-radius (0~50, %)
   labelBorderStyle: 'solid',     // 'solid' | 'dashed' | 'dotted'
   labelBorderWidth: 1,           // border 두께 (px)
+  lineStyle:       'solid',      // ★STROKE-LINE-BLOCKS-STD-01(0.9.13 209 마감 ◑) 주석 선 꼴 'solid'|'dashed'|'dotted' — ⫶ «Stroke 설정» · 실선이면 키 없음(옛 바이트)
   labelPad:        null,         // ★1017t1h5 — 라벨 여백(px, 0..24, 사방 동일). null = CSS 기본(4px 8px) 유지 — 안 건드리면 키를 안 단다.
   /* ★1013t2C6 「라벨 너비도 조절이 되면 좋겠다 · 라벨박스에도 핸들 · 첨에는 모서리 라운드를 주지말 것」 — labelPad 와 같은 꼴.
      labelWidth  = 라벨 상자 너비(px · 테두리 포함 · ANNOT_LIMITS.labelWidth). null = 글 길이만큼(옛 동작 · 키 없음).
@@ -186,7 +191,8 @@ function annotApplyLabelBox(block) {
     label.style.boxSizing = 'border-box';
     label.style.whiteSpace = 'pre-wrap';
   }
-  if (r != null) label.style.borderRadius = r + 'px';
+  const _lc = readCorners(block.dataset, 'labelRadius')?.map((v) => annotClampLabelBox(v, 'labelRadius') ?? 0) || null;   // 모서리 따로(7-3) — 치수선 라벨 · 한 값 키 없어도(CSS 기본 4) 켬이면 네 값
+  if (_lc) label.style.borderRadius = cornersCss(_lc); else if (r != null) label.style.borderRadius = r + 'px';
   annotApplyLabelOffset(block);   // translate 는 «맨 끝»(위 머리말)
 }
 Object.assign(window, { annotClampLabelBox, annotApplyLabelBox });
@@ -436,6 +442,7 @@ function makeAnnotationBlock(opts = {}) {
 
   const strokeColor      = opts.strokeColor      ?? ANNOT_DEFAULTS.strokeColor;
   const strokeWidth      = opts.strokeWidth      ?? ANNOT_DEFAULTS.strokeWidth;
+  const lineStyle        = opts.lineStyle        ?? ANNOT_DEFAULTS.lineStyle;
   const anchorShape      = opts.anchorShape      ?? ANNOT_DEFAULTS.anchorShape;
   const anchorSize       = opts.anchorSize       ?? ANNOT_DEFAULTS.anchorSize;
   /* ★★261021 현빈: 「수치입력 ★텍스트 라벨이 좀 ★부자연스러워 보여 ★굳이 텍스트 라벨박스 안에 없어도 될것 같고
@@ -461,6 +468,7 @@ function makeAnnotationBlock(opts = {}) {
   const labelPad         = opts.labelPad         ?? ANNOT_DEFAULTS.labelPad;   // ★1017t1h5
   const labelWidth       = annotClampLabelBox(opts.labelWidth  ?? ANNOT_DEFAULTS.labelWidth,  'labelWidth');    // ★1013t2C6
   const labelRadius      = annotClampLabelBox(opts.labelRadius ?? ANNOT_DEFAULTS.labelRadius, 'labelRadius');
+  const labelCorners     = Array.isArray(opts.labelCorners) && opts.labelCorners.length === 4 ? opts.labelCorners.map((v) => annotClampLabelBox(v, 'labelRadius') ?? 0) : null;   // 모서리 따로(7-3 · 리뷰 ❷) — 재생성(리로드·⌘Z·점 끌기)도 네 값
   const labelDx          = _annClampOff(opts.labelDx ?? 0, 'labelDx');   // ★1013t1A3
   const labelDy          = _annClampOff(opts.labelDy ?? 0, 'labelDy');
   const anchorRot        = _annWrapRot(opts.anchorRot ?? 0);           // ★1013t2C7
@@ -512,6 +520,7 @@ function makeAnnotationBlock(opts = {}) {
   if (labelPad != null) block.dataset.labelPad = String(labelPad);   // ★1017t1h5 — null 이면 키 없음(= CSS 기본 4px 8px 유지)
   if (labelMode !== 'image' && labelWidth != null) block.dataset.labelWidth = String(labelWidth);     // ★1013t2C6 — null 이면 키 없음(= 글 길이)
   if (labelMode !== 'image' && labelRadius != null) block.dataset.labelRadius = String(labelRadius);  // ★1013t2C6 — null 이면 키 없음(= CSS 4px)
+  if (labelMode !== 'image' && labelCorners) writeCorners(block.dataset, 'labelRadius', labelCorners);   // 모서리 따로(7-3 · 리뷰 ❷)
   /* ★1017t1h3 — 서식이 ★없으면 키를 ★안 단다(= 옛 저장본과 ★같은 바이트). 이미지 모드엔 ★글이 없다.
      ⛔순서는 ANNOT_DATA_KEYS 의 ★마지막과 ★같아야 한다(위 F2 주석 — 직렬화 문자열이 갈리면 ⌘Z 유령 칸이 난다). */
   /* ★★t3-01 — ★표식이 ★있을 때만 ★다른 그림을 낸다. ⛔없으면 ★아래가 ★예전 그대로다(회귀 0 · 검사가 그 축을 잰다). */
@@ -559,6 +568,7 @@ function makeAnnotationBlock(opts = {}) {
     if (dimB) block.dataset.dimB = JSON.stringify(dimB); else delete block.dataset.dimB;
   }
 
+  if (lineStyle === 'dashed' || lineStyle === 'dotted') block.dataset.lineStyle = lineStyle;   // 실선 = 키 없음(옛 바이트) · 순서 = labelHtml 바로 앞(ANNOT_DATA_KEYS 와 같은 순서 · labelHtml 은 맨 끝 그대로 — 1017t1h3 H5)
   if (labelMode !== 'image' && labelHtml) block.dataset.labelHtml = labelHtml;
 
   const ptsAttr = points.map(p => `${p[0]},${p[1]}`).join(' ');
@@ -592,7 +602,8 @@ function makeAnnotationBlock(opts = {}) {
   }
   /* ★1013t2C6 — 너비·모서리. 순서 = annotApplyLabelBox 가 쓰는 순서(width · box-sizing · white-space · border-radius) */
   if (labelMode !== 'image' && labelWidth != null) labelStyle += `width:${labelWidth}px;box-sizing:border-box;white-space:pre-wrap;`;
-  if (labelMode !== 'image' && labelRadius != null) labelStyle += `border-radius:${labelRadius}px;`;
+  if (labelMode !== 'image' && labelCorners) labelStyle += `border-radius:${cornersCss(labelCorners)};`;
+  else if (labelMode !== 'image' && labelRadius != null) labelStyle += `border-radius:${labelRadius}px;`;
   // ★1013t1A3 — 개별 위치는 «맨 끝»(annotApplyLabelOffset 과 같은 자리)
   if (labelDx !== 0 || labelDy !== 0) labelStyle += `translate:${labelDx}px ${labelDy}px;`;
   const labelInner = _renderAnnotLabelInner(labelMode, { text, labelImageSrc, labelImageSize, labelImageRadius });
@@ -602,7 +613,7 @@ function makeAnnotationBlock(opts = {}) {
   const dimSvg = dimGeo ? _renderDimSVG(dimGeo, { strokeColor, strokeWidth, anchorShape, anchorSize, dimShowExt, dimExtStyle }) : '';
   block.innerHTML = `
     <svg class="annot-svg" xmlns="http://www.w3.org/2000/svg">
-      ${dimGeo ? dimSvg : `<polyline class="annot-line" points="${ptsAttr}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dimGeo ? dimSvg : `<polyline class="annot-line" points="${ptsAttr}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}"${_annotDashAttr(lineStyle, strokeWidth)} stroke-linejoin="round" stroke-linecap="round"/>
       ${anchorSvg}`}
     </svg>
     <div class="annot-label${labelExtraClass}" contenteditable="false" style="${labelStyle}">${labelInner}</div>`;
@@ -669,6 +680,7 @@ function annotPropsFromDataset(block) {
     labelPad:         (ds.labelPad != null && ds.labelPad !== '') ? _annNum(ds.labelPad, D.labelPad) : D.labelPad,   // ★1017t1h5 — 키 없으면 null(CSS 기본)
     labelWidth:       annotClampLabelBox(ds.labelWidth, 'labelWidth'),     // ★1013t2C6 — 키 없으면 null(글 길이)
     labelRadius:      annotClampLabelBox(ds.labelRadius, 'labelRadius'),   // ★1013t2C6 — 키 없으면 null(CSS 4px · 옛 저장본)
+    labelCorners:     readCorners(ds, 'labelRadius')?.map((v) => annotClampLabelBox(v, 'labelRadius') ?? 0) || null,   // 모서리 따로(7-3 · 리뷰 ❷)
     labelDx:          annotLabelOffsetOf(block).dx,   // ★1013t1A3 — 안 읽으면 리로드·⌘Z 복원 때 오프셋이 화면에서 사라진다
     labelDy:          annotLabelOffsetOf(block).dy,
     anchorRot:        annotAnchorRotOf(block),        // ★1013t2C7 — 안 읽으면 리로드·⌘Z 복원 때 회전이 사라진다
@@ -686,9 +698,17 @@ function annotPropsFromDataset(block) {
     dimUnit:          ds.dimUnit || D.dimUnit,
     dimA:             _annPt(ds.dimA),
     dimB:             _annPt(ds.dimB),
+    lineStyle:        (ds.lineStyle === 'dashed' || ds.lineStyle === 'dotted') ? ds.lineStyle : D.lineStyle,
   };
 }
 window.annotPropsFromDataset = annotPropsFromDataset;
+/* 주석 선 꼴 → stroke-dasharray(굵기에 비례 · 치수 보조선 _renderDimSVG 와 같은 비 · 끝 round 라 점선은 둥근 점) · 실선 = '' */
+function annotLineDash(style, sw) {
+  const w = Number(sw) || 1;
+  return style === 'dashed' ? `${(w * 4).toFixed(1)} ${(w * 3).toFixed(1)}` : style === 'dotted' ? `${(w * 0.1).toFixed(2)} ${(w * 2.4).toFixed(1)}` : '';
+}
+function _annotDashAttr(style, sw) { const d = annotLineDash(style, sw); return d ? ` stroke-dasharray="${d}"` : ''; }
+window.annotLineDash = annotLineDash;
 /* rebindAll 이 fresh 블럭에서 «되돌려 쓰는» dataset 키 — 팩토리가 쓰는 키 전부(순서 = 팩토리 순서). */
 /* ★★t3-01 — 치수선 칸 일곱('annotKind'~'dimShowExt')을 ★labelHtml ★앞에 넣었다.
    ★순서 = 팩토리가 dataset 에 쓰는 순서여야 한다(:379 까닭 — 직렬화 문자열이 갈리면 ⌘Z 유령 칸).
@@ -697,9 +717,9 @@ window.annotPropsFromDataset = annotPropsFromDataset;
      ★JSON.parse 로 읽는다(2026-10-21 에 ★그 함정을 밟아 ★두 벌이 SyntaxError 로 빨개졌다). */
 const ANNOT_DATA_KEYS = ['points', 'anchorX', 'anchorY', 'labelX', 'labelY', 'text', 'strokeColor', 'strokeWidth',
   'anchorShape', 'anchorSize', 'labelFontSize', 'labelColor', 'labelBg', 'labelBorderColor', 'labelMode',
-  'labelBorderStyle', 'labelBorderWidth', 'labelImageSrc', 'labelImageSize', 'labelImageRadius', 'labelDx', 'labelDy', 'anchorRot', 'labelPad', 'labelWidth', 'labelRadius',
+  'labelBorderStyle', 'labelBorderWidth', 'labelImageSrc', 'labelImageSize', 'labelImageRadius', 'labelDx', 'labelDy', 'anchorRot', 'labelPad', 'labelWidth', 'labelRadius', 'labelRadiusTl', 'labelRadiusTr', 'labelRadiusBr', 'labelRadiusBl',
   'annotKind', 'dimAxis', 'dimOffset', 'dimSlide', 'dimGap', 'dimOver', 'dimShowExt', 'dimLabelLift', 'dimUnit', 'dimExtStyle', 'dimA', 'dimB',
-  'labelHtml'];   // ★1017t1h3 — 팩토리가 «맨 끝»에 쓴다(순서 = 팩토리 순서)
+  'lineStyle', 'labelHtml'];   // ★1017t1h3 — 팩토리가 «맨 끝»에 쓴다(순서 = 팩토리 순서)
 window.ANNOT_DATA_KEYS = ANNOT_DATA_KEYS;
 
 // 라벨박스 내부 컨텐츠 — text 모드 = 텍스트, image 모드 = <img> 또는 체크패턴 placeholder

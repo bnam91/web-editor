@@ -15,6 +15,8 @@ import { sanitizeIconMarkup } from '../util/sanitize-svg.js';
    ★읽는 자만 빌린다(frameBgSize/frameBgPos/FRAME_BG_SIZE_DEFAULT) — 그리는 자는 이 파일(cssText)이다. */
 import { frameBgSize, frameBgPos, FRAME_BG_SIZE_DEFAULT } from '../frame-bg.js';
 import { needsBgLayer, ensureBgLayer, removeBgLayer } from '../bg-layer.js';
+import { cssFillToSvg } from '../util/css-grad-svg.js';
+import { parseGradientStrict } from '../props/gradient-model.js';   // 지디 리뷰 ② — bg 그라데이션 = 피커 문법 허용 목록   // grad 4/5 — 꼬리 data:svg 그라데이션(Chat·Laurel 과 한 길)
 
 // ★텍스트 요소 클래스가 `tb-mdl-*` 인 이유 = «내보내기 보험».
 //   export-figma-json 의 generic 폴백이 [class^="tb-"] 만 텍스트로 수집한다.
@@ -23,6 +25,9 @@ import { needsBgLayer, ensureBgLayer, removeBgLayer } from '../bg-layer.js';
 import { insertAfterSelected, genId, showNoSelectionHint } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
 import { fontChain } from '../props/prop-text-utils.js';
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 const MODAL_VARIANTS = ['plain', 'titled', 'icon', 'icon-stack', 'grid-2', 'dashed'];
 
@@ -230,8 +235,17 @@ function _decoHtml(block, bg) {
       /* ★svg 를 «img 의 data URL»로 싣는다 — 인라인 <svg> 는 html2canvas(PNG 폴백 · 썸네일)가 이 자리에서 안 그렸다
          (2026-10-13 실측: 인라인 svg 변형 다섯 전부 빠짐 · img(data:svg) 는 그려짐. reports/S5-buzz/gen-1-h2c.png).
          색(fill)과 좌우 뒤집기는 svg 글자 안에 굳힌다 — 재렌더마다 dataset 에서 다시 짓는다. */
+      /* grad 4/5 — 그라데이션 배경이면 꼬리도 «상자 박스 위 같은 선»(userSpaceOnUse · px → viewBox 는 gradientTransform 의 scale).
+         꼬리 자리 = 아래 img 의 left/right·top 과 같은 수 · data: 그림은 제 문서라 id 고정이어도 안 겹친다.
+         잴 수 없으면(배치 전) 꼬리 자신 박스. 단색 = 옛 바이트. shortcut: 재렌더 없이 상자 높이만 바뀌면 선이 낡는다, 그 길이 보이면 거기서 다시 그린다. */
+      const _bw = block.clientWidth || 0, _bh = block.clientHeight || 0;
+      const _tf = (_bw && _bh)
+        ? cssFillToSvg(bg, 'mdl-tg', { box: { x: -(tail === 'left' ? 52 : _bw - 52 - 40), y: -(_bh - 13), w: _bw, h: _bh },
+                                       transform: `${tail === 'left' ? 'translate(19 0) scale(-1 1) ' : ''}scale(${19 / 40} ${16 / 34})` })
+        : cssFillToSvg(bg, 'mdl-tg');
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 16" width="40" height="34" preserveAspectRatio="none">`
-                + `<path d="${d}" fill="${_esc(bg)}"${tail === 'left' ? ' transform="translate(19 0) scale(-1 1)"' : ''}/></svg>`;
+                + (_tf.def ? `<defs>${_tf.def}</defs>` : '')
+                + `<path d="${d}" fill="${_esc(_tf.fill)}"${tail === 'left' ? ' transform="translate(19 0) scale(-1 1)"' : ''}/></svg>`;
       out += `<span class="mdl-deco-tailwrap" aria-hidden="true" style="position:absolute;left:0;right:0;top:100%;height:200px;overflow:hidden;pointer-events:none;">`
            + `<img class="mdl-deco-tail" data-side="${tail}" alt="" draggable="false" width="40" height="34" src="data:image/svg+xml,${encodeURIComponent(svg)}"`
            + ` style="position:absolute;top:-13px;${tail === 'left' ? 'left' : 'right'}:52px;display:block;max-width:none;${sh ? `filter:drop-shadow(${sh});` : ''}">`
@@ -518,6 +532,10 @@ const MODAL_PH = {
    ⛔여는/닫는 괄호와 허용 글자를 좁게 유지한다 — cssText 에 그대로 들어가는 값이라
      세미콜론·중괄호가 새면 선언을 깨고 그 뒤를 밀어낸다. */
 const _MDL_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|transparent)$|^(rgb|rgba|hsl|hsla)\(\s*[\d.,\s%/]+\)$|^var\(\s*--[\w-]+\s*(?:,\s*[^;{}()]*)?\)$/;
+/* grad 4/5 — 배경(bg)만 선형·원형 그라데이션도 받는다(테두리·글자·아이콘 색은 위 단색 검사 그대로).
+   ⛔cssText 에 그대로 들어간다 ⇒ 막는 글자 목록이 아니라 허용 목록: parseGradientStrict(각도 deg · circle · 스탑 = #rrggbb|rgb/rgba 숫자 · %).
+   따옴표·; { } url( 는 그 문법에 없어 거절(지디 리뷰 ② — 옛 정규식은 따옴표를 통과시켜 뒤 선언을 먹었다). conic 은 꼬리 SVG 가 못 그려 거절(옛 그대로). */
+const _mdlBgOk = (s) => _MDL_COLOR_RE.test(s) || (/^(linear|radial)-gradient\(/.test(s) && !!parseGradientStrict(s));
 const _esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -563,10 +581,26 @@ function _titleWeightCss(ds) {
   return w ? `font-weight:${w};` : '';
 }
 
-/* 형광펜 — 슬롯 «글자 뒤»에 칠한다. 루트에 칠하면 배경색(bg)과 싸운다.
-   ⚠️이 형광펜은 슬롯 전체를 칠한다. 부분 서식은 따로 있다 — 슬롯 마크업은 _textHtml 이 sanitizeRichTextHtml 로 그린다. */
-function _highlightCss(ds) {
-  return ds.highlight === '1' ? 'background-color:#fff2a8;' : '';
+/* ★형광펜 = 텍스트블럭과 같은 기전 — 글자 «길이»의 span.tb-hl(css/editor-layout.css .tb-hl · 색 --tb-hl-color = 토큰 --ui-highlight).
+   ⛔옛 판은 슬롯 «상자» 배경을 #fff2a8 로 칠했다(_highlightCss · dataset.highlight='1' — AUDIT-right-panel-261119 R1).
+   ⇒ 패널 H 는 고른 글자(없으면 글자 전체)를 span.tb-hl 로 두르고 dataset.<slot>Html 에 싣는다(prop-modal.js · RP-MODAL-HIGHLIGHT-SELECTION-01).
+   ★슬롯 HTML 이 살리는 것 = 기본 명부 + class tb-hl + font-size(px) — 패널 «고른 글자만» 크기·형광펜이 저장·로드를 건너게. */
+export const MODAL_RICH_TEXT_OPTS = Object.freeze({ classes: Object.freeze(['tb-hl']), styleProps: Object.freeze(['font-size']) });
+if (typeof window !== 'undefined') window.MODAL_RICH_TEXT_OPTS = MODAL_RICH_TEXT_OPTS;
+
+/* ★옛 저장본 이관 — dataset.highlight='1'(슬롯 상자 칠)을 «글자 전체 span.tb-hl» 로 바꾸고 옛 키를 지운다.
+   렌더(로드·⌘Z·MCP opts.highlight)마다 먼저 부른다 — 키가 없으면 아무것도 안 한다(한 번만 돈다). 돌려주는 값 = 이관했으면 true. */
+export function migrateModalHighlight(block) {
+  const ds = block?.dataset;
+  if (!ds || ds.highlight !== '1') return false;
+  for (const K of Object.values(MODAL_SLOT_KEYS)) {
+    const plain = ds[K.plain];
+    if (String(plain ?? '').trim() === '') continue;
+    const inner = ds[K.html] ? sanitizeRichTextHtml(ds[K.html], MODAL_RICH_TEXT_OPTS) : _esc(plain);
+    ds[K.html] = `<span class="tb-hl">${inner}</span>`;
+  }
+  delete ds.highlight;
+  return true;
 }
 
 function _num(block, key, def) {
@@ -711,7 +745,7 @@ function _setSlotPlain(block, slot, value) {
 function _textHtml(cls, slot, value, ph, extraCss = '', htmlValue = '') {
   const empty = String(value ?? '').trim() === '';
   const shown = empty ? ph : value;
-  const inner = (!empty && htmlValue) ? sanitizeRichTextHtml(htmlValue) : _esc(shown);
+  const inner = (!empty && htmlValue) ? sanitizeRichTextHtml(htmlValue, MODAL_RICH_TEXT_OPTS) : _esc(shown);
   return `<div class="${cls}" data-mdl-slot="${slot}" contenteditable="false"`
        + ` data-placeholder="${_esc(ph)}"${empty ? ' data-is-placeholder="true"' : ''}`
        + (extraCss ? ` style="${extraCss}"` : '')
@@ -720,13 +754,15 @@ function _textHtml(cls, slot, value, ph, extraCss = '', htmlValue = '') {
 
 function renderModalBlock(block) {
   if (!block) return;
+  migrateModalHighlight(block);   // rp119 옛 저장본 상자 형광펜 → span.tb-hl(키 없으면 0)
   const v = MODAL_VARIANTS.includes(block.dataset.variant) ? block.dataset.variant : MODAL_DEFAULTS.variant;
   // 테두리·배경은 «변형의 유효 기본값»으로 폴백한다 — dataset 이 비어 있어도 변형의 정체가 보인다.
-  const bg = block.dataset.bg || _effDefault(v, 'bg');
+  const bg = block.dataset?.fillHidden === '1' ? 'transparent' : (block.dataset.bg || _effDefault(v, 'bg'));   // F6-2 숨김(키 = props/_fill-section setFillHiddenKey · import 0 = 하네스 단독 적재) — 칠만 안 함 · 색 키 그대로
   /* ★모서리의 진실은 dataset.radius «하나»다. 실측으로 셋이 갈라져 있었다:
      dataset.radius=75 → 화면 75px / 슬라이더 "60" / 숫자 "75".
      ⇒ 그리는 자리에서도 «같은 표»로 자른다. 패널·핸들도 같은 clampModal 을 쓴다. */
   const radius = clampModal(_num(block, 'radius', MODAL_DEFAULTS.radius), MODAL_LIMITS.radius);
+  const _mdlCorners = readCorners(block.dataset, 'radius', radius)?.map((v) => clampModal(v, MODAL_LIMITS.radius)) || null;
   const padX = _num(block, 'padX', MODAL_DEFAULTS.padX);
   const padY = _num(block, 'padY', MODAL_DEFAULTS.padY);
   const borderW = _num(block, 'borderW', _effDefault(v, 'borderW'));
@@ -767,7 +803,7 @@ function renderModalBlock(block) {
     + `background:${bg};color:${textColor};font-size:${fontSize}px;text-align:${align};`
     + _bgImageStyles(block, { layer: _bgLayerOn })   /* ★★background 단축 «바로 뒤» — 안 그러면 단축이 이미지를 되돌린다 */
     + _typoStyles(block)
-    + (radius > 0 ? `border-radius:${radius}px;` : '')
+    + (_mdlCorners ? `border-radius:${cornersCss(_mdlCorners)};` : radius > 0 ? `border-radius:${radius}px;` : '')   // 모서리 따로(7-3) — 켰을 때만 네 값
     + `padding:${rootPad};`
     + (borderW > 0 ? `border:${borderW}px ${borderStyle} ${borderColor};` : '')
     + (borderW > 0 ? _modalSideWidths(block, borderW) : '')   // 단계 4-2 면별 굵기(키 있을 때만 · 없으면 옛 바이트)
@@ -833,26 +869,19 @@ function renderModalBlock(block) {
   let html = '';
 
   if (v === 'titled') {
-    html = `<div class="tb-mdl-title" data-mdl-slot="title" contenteditable="false"`
-         + ` data-placeholder="${_esc(MODAL_PH.title)}"`
-         + `${String(title ?? '').trim() === '' ? ' data-is-placeholder="true"' : ''}`
-         + ` style="padding:${Math.round(padY * 0.6)}px ${padX}px;${_titleWeightCss(block.dataset)}${_highlightCss(block.dataset)}">`
-         + `${_esc(String(title ?? '').trim() === '' ? MODAL_PH.title : title)}</div>`
-         + `<div class="tb-mdl-text" data-mdl-slot="text" contenteditable="false"`
-         + ` data-placeholder="${_esc(MODAL_PH.text)}"`
-         + `${String(text ?? '').trim() === '' ? ' data-is-placeholder="true"' : ''}`
-         + ` style="padding:${padY}px ${padX}px;${_highlightCss(block.dataset)}">`
-         + `${_esc(String(text ?? '').trim() === '' ? MODAL_PH.text : text)}</div>`;
+    /* ★rp119 — 제목·본문도 _textHtml 한 길로(서식 HTML 이 없으면 옛 바이트 그대로 · 있으면 그린다 — 옛 판은 titled 만 Html 을 안 읽어 이관한 형광펜이 사라질 자리였다) */
+    html = _textHtml('tb-mdl-title', 'title', title, MODAL_PH.title, `padding:${Math.round(padY * 0.6)}px ${padX}px;${_titleWeightCss(block.dataset)}`, block.dataset.titleHtml)
+         + _textHtml('tb-mdl-text', 'text', text, MODAL_PH.text, `padding:${padY}px ${padX}px;`, block.dataset.textHtml);
   } else if (v === 'grid-2') {
     // ★현빈 조정⑴ — 칼럼은 «투명 배경». 위치만 잡는 용도라 배경/테두리를 주지 않는다.
     //   셀은 «텍스트 전용»이다(드롭존 미등록) → 모달 안 모달이 안 생긴다.
     html = `<div class="mdl-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:${gap}px;">`
-         + _textHtml('tb-mdl-cell', 'cell1', block.dataset.cell1, MODAL_PH.cell, _highlightCss(block.dataset), block.dataset.cell1Html)
-         + _textHtml('tb-mdl-cell', 'cell2', block.dataset.cell2, MODAL_PH.cell, _highlightCss(block.dataset), block.dataset.cell2Html)
+         + _textHtml('tb-mdl-cell', 'cell1', block.dataset.cell1, MODAL_PH.cell, '', block.dataset.cell1Html)
+         + _textHtml('tb-mdl-cell', 'cell2', block.dataset.cell2, MODAL_PH.cell, '', block.dataset.cell2Html)
          + `</div>`;
   } else if (v === 'icon' || v === 'icon-stack') {
     /* ★display/flex-direction/align-items/gap/text-align 은 _alignStyles 가 cssText «안»에서 준다(핸들 단위).
-         형광펜은 슬롯 인라인이 아니라 _highlightCss 로 준다(타이포 단위).
+         형광펜은 슬롯 HTML 의 span.tb-hl 이다(rp119 — 옛 _highlightCss 상자 칠 걷음).
        ⇒ 두 단위가 «같은 줄»에서 만난다. 한쪽만 살리면 정렬이 죽거나 형광펜이 죽는다 — 둘 다 살렸다. */
     /* ★아이콘이 줄상자보다 «크면» 글자 쪽을 내린다(반대 갈래는 _modalIconAttrs 가 아이콘을 내린다).
          둘 중 하나만 0 이 아니다 — 같은 표(_mdlLineBox)에서 나오므로 두 벌이 될 수 없다.
@@ -862,7 +891,7 @@ function renderModalBlock(block) {
       : 0;
     const _inner = _modalIconHtml(block, v)
                  + _textHtml('tb-mdl-text', 'text', text, MODAL_PH.text,
-                     _highlightCss(block.dataset) + (_tlo > 0 ? `margin-top:${_tlo}px;` : ''),
+                     (_tlo > 0 ? `margin-top:${_tlo}px;` : ''),
                      block.dataset.textHtml);
     /* ★icon 변형만 «가로 한 줄»을 래퍼로 만든다 (2026-09-20)
          루트는 _alignStyles 가 세로쌓기로 돌려놨다 ⇒ vAlign 은 「상자 안 세로 위치」,
@@ -887,7 +916,7 @@ function renderModalBlock(block) {
        ⛔그렇다고 지우지 마라 — 옆 래퍼(아이콘 행)와 ★같은 꼴이고, 글 칸의 flex 가 언제든
        빠지면 그때 «정렬»을 받을 자리가 거기다. 지금 보이는 정렬은 뿌리의 text-align 이 맡는다. */
     const _ptxt = _textHtml('tb-mdl-text', 'text', text, MODAL_PH.text,
-      _highlightCss(block.dataset) + (_pf ? 'flex:1 1 auto;min-width:0;' : ''), block.dataset.textHtml);
+      (_pf ? 'flex:1 1 auto;min-width:0;' : ''), block.dataset.textHtml);
     html = _pf
       ? `<div class="mdl-profilerow" style="display:flex;flex-direction:row;align-items:center;`
         + `justify-content:${_MDL_JUSTIFY_H[align] || _MDL_JUSTIFY_H.left};gap:${_profileGap(block.dataset)}px;">`   // ★t5-03ⓐ 프로필 행만
@@ -969,7 +998,7 @@ function makeModalBlock(opts = {}) {
   block.dataset.variant = variant;
   // ⚠️의도한 변경: opts.bg 가 «주어졌지만 형식이 틀린» 경우, 전에는 #f6f7f9 로 굳었다.
   //   이제는 그 변형의 유효 기본값으로 간다(dashed 면 transparent). 「잘못된 입력은 유효 기본값으로」.
-  block.dataset.bg = (typeof opts.bg === 'string' && _MDL_COLOR_RE.test(opts.bg.trim())) ? opts.bg.trim() : _effDefault(variant, 'bg');
+  block.dataset.bg = (typeof opts.bg === 'string' && _mdlBgOk(opts.bg.trim())) ? opts.bg.trim() : _effDefault(variant, 'bg');
   block.dataset.radius = String(Number.isFinite(Number(opts.radius)) ? Number(opts.radius) : MODAL_DEFAULTS.radius);
   block.dataset.padX = String(Number.isFinite(Number(opts.padX)) ? Number(opts.padX) : MODAL_DEFAULTS.padX);
   block.dataset.padY = String(Number.isFinite(Number(opts.padY)) ? Number(opts.padY) : MODAL_DEFAULTS.padY);

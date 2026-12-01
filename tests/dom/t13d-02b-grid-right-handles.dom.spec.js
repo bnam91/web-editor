@@ -7,7 +7,7 @@
  * 양성대조: _patches/t13d-02b-CTL-plus-out.patch(grid-block.js 옛 자리) → Q1·Q2 빨강 · Q3 초록.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -60,7 +60,7 @@ for (const rows of [1, 2]) {
 
   test(`Q3 ${rows}행 — 오른쪽 ＋ 진짜 클릭 → 열 +1(그대로)`, async ({ page }) => {
     const errs = await scene(page, rows);
-    const p = await page.evaluate(() => { const q = document.querySelector('#grd-plus-layer > .grd-add-btn[data-grd-add="col"][data-grd-for="grdQ"]').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+    const p = await waitStableRect(page, '#grd-plus-layer > .grd-add-btn[data-grd-add="col"][data-grd-for="grdQ"]').then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
     const a = await model(page);
     await page.mouse.click(p[0], p[1]); await raf(page);
     expect((await model(page)).cols, '★열 +1').toBe(a.cols + 1);

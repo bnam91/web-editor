@@ -271,8 +271,7 @@
   function stripRuntimeMarkers(el) {
     if (!el || !el.getAttribute || !el.classList) return el;
     const hits = String(el.getAttribute('class') || '').split(/\s+/).filter(isRuntimeMarker);
-    if (hits.length) el.classList.remove(...hits);
-    if (hits.length && !String(el.getAttribute('class') || '').trim()) el.removeAttribute('class');   // 0.9.14 카드 C1 — 표식만 있던 요소(카드 칸 · 표 td 등)에 빈 class="" 를 남기지 않는다(골라도 표본 무변)
+    if (hits.length) { el.classList.remove(...hits); if (!String(el.getAttribute('class') || '').trim()) el.removeAttribute('class'); }   // 마커만 있던 요소 = class 속성째(빈 class="" 를 남기면 옛 문서 바이트가 바뀐다 · 표 리뷰 1차 ②)
     return el;
   }
 

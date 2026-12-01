@@ -54,6 +54,7 @@ const { PANEL, WIRING } = await (async () => {
   fs.copyFileSync(path.join(REPO, 'js/effects-registry.js'), path.join(tmp, 'effects-registry.js'));
   fs.copyFileSync(path.join(REPO, 'js/effects-particles.js'), path.join(tmp, 'effects-particles.js'));
   fs.copyFileSync(path.join(REPO, 'js/props/_helpers.js'), path.join(tmp, '_helpers.js'));
+  fs.copyFileSync(path.join(REPO, 'js/props/_layout-section.js'), path.join(tmp, '_layout-section.js'));   // ★기대 바뀜(rpqa asks S13 g2#13) — 「번짐」 = 표준 슬롯 숫자(layoutSlotNumberHTML) import 하나 더 · 그 파일의 import 는 _helpers.js 뿐
   fs.copyFileSync(path.join(REPO, 'js/props/prop-section-particles.js'), path.join(tmp, 'panel.js'));
   const wiring = await import(pathToFileURL(path.join(tmp, 'effects-particles.js')).href);
   const panel  = await import(pathToFileURL(path.join(tmp, 'panel.js')).href);

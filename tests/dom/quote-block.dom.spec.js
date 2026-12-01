@@ -828,6 +828,8 @@ const panelCensus = (page) => page.evaluate(() => {
     alignBtns: [...p.querySelectorAll('#qt-align-group [data-al]')].map(e => e.getAttribute('data-al')),
     valignGroup: p.querySelectorAll('#qt-valign-group').length,
     valignBtns: [...p.querySelectorAll('#qt-valign-group [data-qv]')].map(e => e.getAttribute('data-qv')),
+    valignLive: p.querySelectorAll('#qt-valign-group [data-qv]:not([disabled])').length,   // ★기대 바뀜(표준 128 · 탑 워커 261126) — stack 은 줄째 없음 → disabled 줄
+    valignWhy: p.querySelector('#qt-valign-group [data-qv]')?.title || '',
     markDySlider: p.querySelectorAll('#qt-markdy-slider').length,
     markDyNumber: p.querySelectorAll('#qt-markdy-number').length,
     labels: [...p.querySelectorAll('.prop-label')].map(e => e.textContent.trim()),
@@ -877,7 +879,9 @@ test('Q14 ★★⒜ 패널 «정렬» 칸 — ★서 있고(명부) ★닿고(�
     `  ⚰️핀 a3556b936f8f 실측 = ★0 (그래서 이 검사가 생겼다)\n` +
     `  잰 조종칸 명부: 라벨 ${JSON.stringify(c.labels)} · 슬라이더 ${JSON.stringify(c.sliders)}`).toBe(1);
   expect(c.alignBtns, '★단추 ★셋 = left/center/right ★그 순서').toEqual(['left', 'center', 'right']);
-  expect(c.labels.includes('정렬'), `★사람이 읽는 라벨 「정렬」이 있어야 한다. 잰 명부 ${JSON.stringify(c.labels)}`).toBe(true);
+  /* ★기대 바뀜(rpqa 0914 공용 S10 · 탑 판정): 정렬 두 줄 → 표준 정렬 슬롯(layoutAlignHTML) — 라벨 = 슬롯 칸 작은 라벨 «가로 정렬»(.prop-label 아님 · g3#1 짧은 낱말 선례) · 뜻 무변 */
+  const alignLabel = await page.evaluate(() => document.getElementById('qt-align-group')?.closest('.ui-s2-cell')?.querySelector(':scope > span')?.textContent.trim() || '');
+  expect(alignLabel, `★사람이 읽는 라벨 「가로 정렬」이 있어야 한다. 잰 명부 ${JSON.stringify(c.labels)}`).toBe('가로 정렬');
 
   /* ㉡ ★자 ㉢ «닿나» — Q6 과 ★같은 자(기하 ＋ elementFromPoint). ⛔「있다」≠「닿는다」 */
   const reach = await page.evaluate(() => {
@@ -966,10 +970,9 @@ test('Q15 ★★⒝ 부호 ★y 슬라이더(두 꼴 ★모두) ＋ ★세로 �
 
   /* ㉠ ★명부 — ★y 슬라이더가 ★«쌍»으로 서 있나(`_pairRow` 꼴). */
   const c = await panelCensus(page);
-  expect(c.markDySlider, `★★부호 ★y 슬라이더(#qt-markdy-slider)가 ★있어야 한다.\n` +
-    `  ⚰️핀 a3556b936f8f 실측 = ★0 · 그때 슬라이더 전수 = [qt-marksize · qt-gap · qt-fontsize]\n` +
-    `  지금 잰 슬라이더 명부: ${JSON.stringify(c.sliders)}`).toBe(1);
-  expect(c.markDyNumber, '★숫자칸도 ★같이 있어야 한다(이 패널의 ★슬라이더＋숫자 «쌍» 관례)').toBe(1);
+  // ★기대 바뀜(표준 128 · 탑 워커 261126) — 부호 위치 = 표준 슬롯 숫자 칸 하나(슬라이더 걷음 · 숫자 칸 id 무변)
+  expect(c.markDySlider, `★부호 위치 슬라이더(#qt-markdy-slider)는 걷었다. 지금 잰 슬라이더 명부: ${JSON.stringify(c.sliders)}`).toBe(0);
+  expect(c.markDyNumber, '★숫자칸(#qt-markdy-number)은 있어야 한다').toBe(1);
 
   /* ㉡ ★★슬라이더를 ★움직이면 ★부호가 ★내려간다 — ★inline·stack ★둘 다(P4 실측대로). */
   for (const layout of ['inline', 'stack']) {
@@ -978,13 +981,14 @@ test('Q15 ★★⒝ 부호 ★y 슬라이더(두 꼴 ★모두) ＋ ★세로 �
     const got = {};
     for (const val of [-30, 0, 30]) {
       got[val] = await page.evaluate((v) => {
-        const s = document.getElementById('qt-markdy-slider');
-        s.value = String(v);
-        s.dispatchEvent(new Event('input', { bubbles: true }));   /* ★슬라이더의 ★진짜 경로 */
+        const n = document.getElementById('qt-markdy-number');   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 대신 숫자 칸(표준 슬롯 · input = 범위 안 즉시)
+        n.value = String(v);
+        n.dispatchEvent(new Event('input', { bubbles: true }));
+        n.dispatchEvent(new Event('change', { bubbles: true }));
         return null;
       }, val).then(() => vOf(page));
       const n = await page.evaluate(() => document.getElementById('qt-markdy-number').value);
-      expect(Number(n), `★[${layout}] ★숫자칸이 ★슬라이더를 ★따라와야 한다(«쌍»). 잰 값 ${n}`).toBe(val);
+      expect(Number(n), `★[${layout}] ★숫자칸 값. 잰 값 ${n}`).toBe(val);
     }
     for (const val of [-30, 0, 30]) {
       expect(got[val].markDy, `★[${layout}] ★모델(dataset.markDy)에 ★안 써졌다. 잰 값 ${got[val].markDy}`).toBe(String(val));
@@ -1044,10 +1048,10 @@ test('Q15 ★★⒝ 부호 ★y 슬라이더(두 꼴 ★모두) ＋ ★세로 �
   await setup(page, { layout: 'stack', text: '안녕' });
   await openPanel(page);
   const cs2 = await panelCensus(page);
-  expect(cs2.valignGroup, `★★stack 에서는 ★«세로 정렬» 줄이 ★없어야 한다 — ★눌러도 ★안 움직이는 칸을 ★내지 않는다(P4 실측). 잰 값 ${cs2.valignGroup}`).toBe(0);
-  expect(cs2.markDySlider, '★★그런데 ★y 슬라이더는 ★stack 에도 ★있어야 한다(P4: translateY 는 ★두 꼴 모두 먹는다)').toBe(1);
-  const hint = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-hint')].map(e => e.textContent).join(' '));
-  expect(/세로/.test(hint), `★★그 자리에 ★까닭이 ★글로 적혀 있어야 한다(⛔없는 칸을 ★말 없이 ★지우지 않는다). 잰 안내문 「${hint.slice(0, 200)}」`).toBe(true);
+  // ★기대 바뀜(표준 128 · 탑 워커 261126) — stack = 줄째 없음 → «disabled + 까닭 title» 줄(옛 prop-hint 문장 자리 · 흐름 X/Y 6-2 꼴). 눌러도 안 움직이는 «산» 단추는 여전히 0.
+  expect(cs2.valignLive, `★★stack 에서는 ★눌리는 «세로 정렬» 단추가 ★없어야 한다(P4 실측). 잰 값 ${cs2.valignLive}`).toBe(0);
+  expect(cs2.markDyNumber, '★★그런데 ★부호 위치 칸은 ★stack 에도 ★있어야 한다(P4: translateY 는 ★두 꼴 모두 먹는다)').toBe(1);
+  expect(/세로/.test(cs2.valignWhy), `★★까닭이 disabled 단추 title 로 적혀 있어야 한다(⛔말 없이 막지 않는다). 잰 값 「${cs2.valignWhy.slice(0, 200)}」`).toBe(true);
 
   /* ㉤ ★왕복 — ★두 칸이 ★저장 왕복(rebindAll 재렌더)을 ★산다. */
   const rt = await page.evaluate(() => {
@@ -1169,20 +1173,23 @@ test('Q16 ★★간격 슬라이더가 ★그림을 바꾼다 — ★inline ＋ 
     window.__qt.dataset.gap = '0'; window.renderQuoteBlock(window.__qt); window.showQuoteProperties(window.__qt);
     return eval(code);
   }, QT_GEO);
+  /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 슬라이더 대신 간격 칸의 라벨 끌기(#qt-gap-number-scrub · 1px = 1) · 두 번 끌어 상한 너머 → 상한 */
   const sld = await page.evaluate(() => {
-    const s = document.getElementById('qt-gap-slider');
-    if (!s) return null;
+    const s = document.getElementById('qt-gap-number-scrub'), n = document.getElementById('qt-gap-number');
+    if (!s || !n) return null;
     const r = s.getBoundingClientRect();
-    return { x: r.left + 6, y: r.top + r.height / 2, right: r.right - 4, min: s.min, max: s.max, value: s.value, gmax: window.QUOTE_LIMITS.gap.max };   /* 1012t1H3: 한도는 표에서 읽는다(리터럴 금지) */
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, value: n.value, gmax: window.QUOTE_LIMITS.gap.max };   /* 1012t1H3: 한도는 표에서 읽는다(리터럴 금지) */
   });
-  expect(sld, '★전제 — `#qt-gap-slider` 가 패널에 ★있다').not.toBe(null);
-  expect(sld.value, '★전제 — 끌기 ★전 슬라이더 값 = 0').toBe('0');
-  await page.mouse.move(sld.x, sld.y);
-  await page.mouse.down();
-  await page.mouse.move(sld.right, sld.y, { steps: 12 });
-  await page.mouse.up();
-  await page.waitForFunction((mx) => document.getElementById('qt-gap-slider')?.value === String(mx), sld.gmax, { timeout: 3000 })
-    .catch(() => { throw new Error('★끌었는데 ★슬라이더 값이 ★최대(QUOTE_LIMITS.gap.max)로 ★안 갔다 — ★① 닿는가 갈래가 ★깨졌다'); });
+  expect(sld, '★전제 — `#qt-gap-number-scrub` 가 패널에 ★있다').not.toBe(null);
+  expect(sld.value, '★전제 — 끌기 ★전 간격 값 = 0').toBe('0');
+  for (let k = 0; k < 2; k++) {
+    await page.mouse.move(sld.x, sld.y);
+    await page.mouse.down();
+    await page.mouse.move(sld.x + Math.ceil(sld.gmax * 0.6), sld.y, { steps: 12 });
+    await page.mouse.up();
+  }
+  await page.waitForFunction((mx) => document.getElementById('qt-gap-number')?.value === String(mx), sld.gmax, { timeout: 3000 })
+    .catch(() => { throw new Error('★끌었는데 ★간격 값이 ★최대(QUOTE_LIMITS.gap.max)로 ★안 갔다 — ★① 닿는가 갈래가 ★깨졌다'); });
   const s1 = await page.evaluate((code) => eval(code), QT_GEO);
   const sd = s1.dPre - s0.dPre;
   expect(Math.abs(sd - sld.gmax) <= 3,
@@ -1833,7 +1840,7 @@ test('Q21 ★1012t1H 패널 꼴 — 인용구 패널 (H6: 블럭 넣기 select 0
         }));
         return { h: g('qt-align-group'), v: g('qt-valign-group') };
       })(),
-      gap: { sMax: document.getElementById('qt-gap-slider')?.max, nMax: document.getElementById('qt-gap-number')?.max },
+      gap: { nMax: document.getElementById('qt-gap-number')?.max },   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음)
       hints: [...p.querySelectorAll('.prop-hint')].map(e => e.textContent),
       linesHint: p.querySelectorAll('#qt-lines-hint').length,
     };
@@ -1860,10 +1867,12 @@ test('Q21 ★1012t1H 패널 꼴 — 인용구 패널 (H6: 블럭 넣기 select 0
   const pnStack = await page.evaluate(() => ({
     layout: window.__qt.dataset.layout,
     hints: [...document.getElementById('panel-right').querySelectorAll('.prop-hint')].map(e => e.textContent),
+    why: document.querySelector('#panel-right #qt-valign-group [data-qv][disabled]')?.title || '',   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   }));
   expect(pnStack.layout, '★전제 — stack 꼴로 바뀌었다').toBe('stack');
-  expect(pnStack.hints.length, `★1017t1a1 음성 — stack 패널엔 남긴 안내 1건이 있어야 한다. 잰 값 ${JSON.stringify(pnStack.hints)}`).toBe(1);
-  expect(/세로 정렬/.test(pnStack.hints[0]), `★1017t1a1 음성 — 남은 안내가 「세로 정렬」 문구가 아니다. 잰 값 ${JSON.stringify(pnStack.hints)}`).toBe(true);
+  // ★기대 바뀜(표준 128 · 탑 워커 261126) — 남긴 안내는 prop-hint 가 아니라 stack 의 disabled 세로 정렬 줄 title 로 산다 ⇒ hint 0 · title 에 「세로 정렬」
+  expect(pnStack.hints.length, `★stack 패널 prop-hint 0. 잰 값 ${JSON.stringify(pnStack.hints)}`).toBe(0);
+  expect(/세로 정렬/.test(pnStack.why), `★1017t1a1 음성 — 남은 안내(title)가 「세로 정렬」 문구가 아니다. 잰 값 ${JSON.stringify(pnStack.why)}`).toBe(true);
   /* ★★원복 — 아래 H3(⑷)가 ★`window.__qt` 를 ★★다시 ★live 로 읽는다(`dist()`). stack 으로 바꿔 둔 채
      두면 그 칸이 ★엉뚱한 블럭(stack)을 재게 된다 ⇒ inline 으로 ★되돌린다(패널은 안 열어도 된다 — dist() 는
      패널 DOM 이 아니라 block 자체와 renderQuoteBlock 만 쓴다). */
@@ -1871,10 +1880,11 @@ test('Q21 ★1012t1H 패널 꼴 — 인용구 패널 (H6: 블럭 넣기 select 0
   /* ⑵ H5 — 글자색 = Typography 바로 다음의 Fill 절(텍스트블럭과 같은 자리 · 같은 라벨) */
   const iq = pn.secs.indexOf('typography');
   expect(iq, `★전제 — Typography 절이 있다. 잰 절 ${JSON.stringify(pn.secs)}`).toBeGreaterThanOrEqual(0);
-  expect(pn.secs[iq + 1], `★H5 — Fill 이 Typography 바로 다음이다. 잰 절 ${JSON.stringify(pn.secs)}`).toBe('fill');
+  /* ★기대 바뀜(P-2 SECTION_ORDER v1 · 탑 통합 261125): Fill 은 Stroke·Appearance 앞 → Typography «앞» (텍스트블럭과 같은 자리 그대로) */
+  expect(pn.secs.slice(pn.secs.indexOf('fill'), iq + 1), `★H5 — Fill → Stroke → Appearance → Typography(v1). 잰 절 ${JSON.stringify(pn.secs)}`).toEqual(['fill', 'stroke', 'appearance', 'typography']);
   /* ★U2(right-panel-unify) 의도 갱신 — 「부호 색」이 옛 「인용구(쉼표)」 절에서 Fill 로 왔다(OWNERSHIP: 색 = fill). 글자색이 «먼저». */
   expect(pn.fill, `★H5 — Fill 절 안 라벨은 「글자색」·「부호 색」, 글자색 칸과 .prop-color-row 가 있다. 잰 값 ${JSON.stringify(pn.fill)}`)
-    .toEqual({ labels: ['글자색', '부호 색'], hasColor: true, colorRow: true });
+    .toEqual({ labels: ['부호 색'], hasColor: true, colorRow: true });   // ★기대 바뀜(표준 Fill · 탑 워커 261126) — 글자색 = 겹 줄(라벨 없음 · 텍스트 F4 와 같은 꼴) · 부호 색 = 부위 줄 그대로 · 색 칸 #qt-textcol-color 는 그대로 Fill 안
   expect(pn.titles.includes('글'), `★H5 — 「글」 절은 0 이다. 잰 제목 ${JSON.stringify(pn.titles)}`).toBe(false);
   /* 기준이 살아 있다 — 텍스트블럭 패널도 같은 술어(Fill 절 안 라벨 = 인용구와 같은 「글자색」 하나 · .prop-color-row)를 만족한다.
      ★173(261027 · 지디) — 텍스트블럭 쪽 «위치» 단언(Fill 이 Typography 바로 다음)을 «내용»으로 좁혔다.
@@ -1907,7 +1917,7 @@ test('Q21 ★1012t1H 패널 꼴 — 인용구 패널 (H6: 블럭 넣기 select 0
     && pn.al.v.every(a => a.lines === 0 && a.fill >= 1),
     `★H4 — 정렬 아이콘이 세로 정렬과 같은 viewBox/크기이고 선(line) 0 · 칠 path 가 있다. 잰 값 ${JSON.stringify(pn.al)}`).toBe(true);
   /* ⑷ H3 — 간격 한도 200: 슬라이더·숫자 칸 max 와 렌더 클램프(dataset.gap=200 이 80 일 때보다 ≈120 더 벌린다) */
-  expect(pn.gap, `★H3 — 간격 슬라이더·숫자 max 가 200. 잰 값 ${JSON.stringify(pn.gap)}`).toEqual({ sMax: '200', nMax: '200' });
+  expect(pn.gap, `★H3 — 간격 슬라이더·숫자 max 가 200. 잰 값 ${JSON.stringify(pn.gap)}`).toEqual({ nMax: '200' });
   const dist = (g) => page.evaluate((g) => {
     const b = window.__qt; b.dataset.gap = String(g); window.renderQuoteBlock(b);
     const pre = b.querySelector('[data-qt-mark="pre"]').getBoundingClientRect();

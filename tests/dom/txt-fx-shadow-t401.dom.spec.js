@@ -12,7 +12,7 @@
  *   E5 숨긴 채 저장 왕복 · E6 숨김 뒤 ✕ = 키 0·목록 복귀
  * ⛔고정 대기 0 — waitForFunction / expect.poll (dom-fixed-wait-census). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect, settledRect } = require('./_root-harness.js');
 
 /* 장면: effects-glow.dom.spec.js setup 꼴 — [텍스트 eT 80px 파랑] [도형 eSh] */
 /* pageerror(bootApp) ＋ console.error 둘 다 모은다 */
@@ -49,7 +49,7 @@ const PANEL_OF = { eT: 'txt', eSh: 'shape' };
 const pick = async (page, id) => {
   await expect(async () => {
     await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id);
-    const p = await page.evaluate((id) => { const q = document.getElementById(id).getBoundingClientRect(); return [q.left + 6, q.top + q.height / 2]; }, id);
+    const p = await waitStableRect(page, '#' + id).then((q) => [q.left + 6, q.top + q.height / 2]);
     await page.evaluate(() => { window.deselectAll?.(); ['txt', 'shape'].forEach(P => document.getElementById(`${P}-fx-section`)?.remove()); });
     await page.mouse.click(p[0], p[1]);
     await page.waitForFunction(([id, P]) => document.getElementById(id).classList.contains('selected') && !!document.getElementById(`${P}-fx-section`), [id, PANEL_OF[id]], { timeout: 3000 });
@@ -66,7 +66,7 @@ const choose = async (page, P, key) => {
 };
 /** 진짜 마우스로 누른다(가운데). */
 const clickMid = async (page, css) => {
-  const p = await page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, css);
+  const p = await settledRect(page, css, { orNull: true }).then((q) => q && [q.left + q.width / 2, q.top + q.height / 2]);
   expect(p, `패널에 ${css}`).not.toBeNull();
   await page.mouse.click(p[0], p[1]);
 };

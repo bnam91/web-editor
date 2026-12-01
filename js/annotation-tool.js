@@ -396,6 +396,14 @@ function _commitAndExitPenMode() {
   if (hadLine) window.showToast?.('✏️ 어노테이션 확정 — 펜 모드 종료');
 }
 
+// 맨 V 출구(js/tool-modes.js 명부) — 라벨 편집 중이면 blur 로 글(IME 한글 포함) 먼저 커밋 후 펜 종료 · ESC 와 같은 출구
+window.registerToolModeExit?.('annotationPen', () => {
+  if (!_penMode) return false;
+  _commitOpenLabel();
+  _commitAndExitPenMode();
+  return true;
+});
+
 // ── 전역 keydown ─────────────────────────────────────────────────────────
 function _onKeydown(e) {
   if (!_penMode) return;
@@ -426,21 +434,8 @@ function _onKeydown(e) {
     return;
   }
 
-  // V — 일반 포인터(선택 도구) 복귀. 일러스트 컨벤션 (highlight-line-tool과 동일)
-  if ((e.key === 'v' || e.key === 'V') && !e.metaKey && !e.ctrlKey && !e.altKey) {
-    // 어노테이션 라벨(펜 플로우 자동 포커스)은 V로 "커밋 + 펜 종료" — ESC와 동일 출구.
-    // 그 외 실제 입력필드/contenteditable(다른 패널 등)에서는 글자 입력으로 통과.
-    const typingElsewhere = active && !editingLabel && (
-      active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable
-    );
-    if (typingElsewhere) return;
-    e.stopPropagation();
-    e.preventDefault();           // 라벨에 'v'가 끼어드는 것 방지
-    // 라벨 편집 중이면 먼저 blur로 텍스트 커밋(IME로 입력된 한글 포함) 후 펜 종료
-    _commitOpenLabel();
-    _commitAndExitPenMode();
-    return;
-  }
+  /* V — ★V-KEY-HANDLERS-UNIFY-01: 맨 V 는 editor.js → exitToolModes 명부(위 'annotationPen' 출구 · 판정 e.code = 한글 ㅍ 도)가 끈다.
+     라벨 편집 중 V 는 글자(0.9.13 52행 재채점 · FigCraft keymap.rs:81·180 tool.move V = Canvas 문맥만) — editor.js 맨 위 contenteditable 가드가 흘려보낸다. */
 
   if (e.key === 'Backspace' || e.key === 'Delete') {
     if (editingLabel) return;            // 라벨 편집 중엔 텍스트 삭제로 위임

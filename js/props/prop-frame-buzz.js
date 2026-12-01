@@ -8,13 +8,14 @@
      개수 +/−  = 흩어짐에서는 새 것만 놓는다(남은 것 불변) · 스택에서는 다시 쌓는다
      깊이      = 표식만 바꾼다(자리 불변)
      배경      = 알약 스타일일 때만 뜨는 묶음(솔리드 · 그라데이션) — 프레임 배경만 바꾼다(자리 · 낱개 불변 · 1013t2 D2)
-   어느 것도 프레임 높이를 안 바꾼다 — 넘치면 그 안에서 겹쳐 놓고 절 끝의 안내 한 줄(#bzf-squeeze)을 켠다.
+   어느 것도 프레임 높이를 안 바꾼다 — 넘치면 그 안에서 겹쳐 놓고 개수 줄(#bzf-n-row) title 에 안내를 싣는다.
 
    히스토리: 단추 · 선택 · 토글 = 값 쓰기 → 다시 놓기 → pushHistory(push-after) → scheduleAutoSave.
              슬라이더 = bindSlider(_helpers.js)가 mousedown 에 앞 표본 · 숫자 칸 change 에 뒤 표본.
    ⌘Z 는 캔버스를 통째로 갈므로 배선은 노드가 아니라 id 로 프레임을 다시 잡는다(F()). */
 import { propPanel } from '../globals.js';
-import { escHtml, bindSlider, sliderRowHTML, checkHTML } from './_helpers.js';
+import { escHtml, bindSlider, checkHTML } from './_helpers.js';
+import { layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout 간격·너비 슬롯(탑 261125)
 import { isBuzzFrame } from '../blocks/buzz-mark.js';
 import { BUZZ_STYLES, BUZZ_STYLE_KEYS, BUZZ_COUNT, BUZZ_LIMITS, getBuzz, setBuzz, buzzRows,
          relayoutBuzzFrame, applyBuzzStyle, setBuzzFrameBg, setBuzzCount, refitBuzzFrame, buzzCrowded,
@@ -26,9 +27,10 @@ import { MODAL_PROFILE_SIDES, MODAL_PROFILE_SIZE_LIMIT, modalProfileSize, modalP
 
 /* ── 조각 — 이웃 패널과 같은 마크업 ───────────────────────────── */
 /* title 은 줄(.prop-row) 자체에 단다 — 클래스 없는 감싸는 div 를 만들지 않는다. */
+/* rpqa g2#30 — 늘 보이는 슬라이더 걷음 → 표준 슬롯 숫자 한 칸(간격·너비와 같은 꼴 · 숫자 칸 id·범위·키 무변 · 배선 = 아래 lay) */
 const _slider = (label, id, key, value, title = '') => {
-  const row = sliderRowHTML(label, `${id}-slider`, `${id}-number`, { ...BUZZ_LIMITS[key], value });
-  return title ? row.replace('<div class="prop-row">', `<div class="prop-row" title="${escHtml(title)}">`) : row;
+  const row = layoutSlotNumberHTML({ id: `${id}-number`, label, value, ...BUZZ_LIMITS[key] });
+  return title ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="${escHtml(title)}"`) : row;
 };
 
 /* 글자 단추 묶음 — .prop-align-group 은 절 «직속»에 둔다(라벨은 윗줄 .prop-field-label). opts = [[값, 라벨], …] */
@@ -122,7 +124,7 @@ export function buzzSectionHTML(frame) {
         </select>
       </div>
       ${_bgGroup(frame)}
-      <div class="prop-row">
+      <div class="prop-row" id="bzf-n-row" title="${squeezed ? SQUEEZE_TEXT : ''}">   <!-- 겹침 안내 = 개수 줄 title(옛 prop-hint #bzf-squeeze · B10 · 0.9.14 std2) -->
         <span class="prop-label">개수</span>
         <button class="prop-count-btn" id="bzf-n-minus" aria-label="개수 줄이기"${n <= BUZZ_COUNT[0] ? ' disabled' : ''}>−</button>
         <span class="prop-count-val" id="bzf-n-count">${n}</span>
@@ -141,30 +143,29 @@ export function buzzSectionHTML(frame) {
                 title="같은 번호로 다시 그리기" aria-label="다시 그리기">↻</button>
       </div>
       ${layout === 'stack'
-        ? _slider('엇갈림', 'bzf-offset', 'offset', getBuzz(frame, 'offset')) + _slider('간격', 'bzf-gap', 'gap', getBuzz(frame, 'gap'))
+        ? _slider('엇갈림', 'bzf-offset', 'offset', getBuzz(frame, 'offset')) + layoutGapSlotHTML({ id: 'bzf-gap-number', label: '간격', value: getBuzz(frame, 'gap'), min: BUZZ_LIMITS.gap.min, max: BUZZ_LIMITS.gap.max })   /* 표준 Layout 간격 슬롯(탑 261125 · 슬라이더 걷음 · id·키·범위 무변) */
         : _slider('흩어짐', 'bzf-spread', 'spread', getBuzz(frame, 'spread')) + `<div class="prop-row">
         ${checkHTML({ id: 'bzf-overlap', label: '겹침', checked: getBuzz(frame, 'overlap') === 1 })}
       </div>`}
-      ${_slider('너비', 'bzf-width', 'width', getBuzz(frame, 'width'), '0 = 글 길이에 맞춤')}
+      ${layoutSlotNumberHTML({ id: 'bzf-width-number', label: '너비', value: getBuzz(frame, 'width'), ...BUZZ_LIMITS.width }).replace('<div class="prop-row ui-lay-slot-num"', '<div class="prop-row ui-lay-slot-num" title="0 = 글 길이에 맞춤"')}   <!-- 표준 Layout 슬롯 숫자(탑 261125 · 모드 드롭다운 0 · 0 = 글에 맞춤 그대로) -->
       ${_slider('각도', 'bzf-angle', 'angle', getBuzz(frame, 'angle'))}
       ${_slider('범위', 'bzf-range', 'range', getBuzz(frame, 'range'), '각도에 더하는 무작위 흔들림(±)')}
       ${_group('bzf-dir', '방향', [['alt', '번갈아'], ['one', '한 방향'], ['rand', '무작위']], getBuzz(frame, 'dir'))}
       ${_group('bzf-depth', '깊이', [['none', '없음'], ['weak', '약하게'], ['strong', '강하게']], getBuzz(frame, 'depth'))}
       ${_profileRows(frame)}
-      <div class="prop-hint" id="bzf-squeeze"${squeezed ? '' : ' hidden'}>${SQUEEZE_TEXT}</div>
     </div>`;
 }
 
 /**
  * 사용자가 프레임 크기를 바꾼 직후(패널 높이 칸 · 크기 손잡이를 놓았을 때) — 밖으로 나간 말풍선이 있으면 같은 무늬번호로 안에 다시 놓고,
- * 패널이 그 프레임의 Buzz 절을 보이고 있으면 안내 줄도 맞춘다. 히스토리는 안 찍는다 — 부른 쪽의 「크기 변경」 한 칸에 같이 들어간다.
+ * 패널이 그 프레임의 Buzz 절을 보이고 있으면 개수 줄 title 안내도 맞춘다. 히스토리는 안 찍는다 — 부른 쪽의 「크기 변경」 한 칸에 같이 들어간다.
  * 창구를 window 로도 낸다: js/overlay-handles.js(크기 손잡이)가 패널 모듈을 수입하지 않고 부른다.
  */
 export function refitBuzzOnResize(frame) {
   if (!isBuzzFrame(frame)) return false;
   const done = refitBuzzFrame(frame);
-  const el = propPanel?.querySelector('#bzf-squeeze');
-  if (el) el.hidden = !buzzCrowded(frame);
+  const el = propPanel?.querySelector('#bzf-n-row');
+  if (el) el.title = buzzCrowded(frame) ? SQUEEZE_TEXT : '';
   return done;
 }
 if (typeof window !== 'undefined') window.refitBuzzOnResize = refitBuzzOnResize;
@@ -176,7 +177,7 @@ export function wireBuzzSection(frame) {
   const $ = (id) => propPanel.querySelector('#' + id);
   const F = () => { const f = document.getElementById(frameId); return isBuzzFrame(f) ? f : null; };
   const save = (label) => { window.pushHistory?.(label); window.scheduleAutoSave?.(); };
-  const hint = (squeezed) => { const el = $('bzf-squeeze'); if (el) el.hidden = !squeezed; };
+  const hint = (squeezed) => { const el = $('bzf-n-row'); if (el) el.title = squeezed ? SQUEEZE_TEXT : ''; };
   /* 다시 놓고 → 안내 갱신 → 선택 손잡이를 새 상자에 맞춘다 */
   const again = (f) => { relayoutBuzzFrame(f); hint(buzzCrowded(f)); window.showFrameHandles?.(f); };
   /* 절만 다시 그린다(배치를 바꾸면 슬라이더 줄이 갈린다) */
@@ -259,12 +260,13 @@ export function wireBuzzSection(frame) {
   seedInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') seedInput.blur(); });
   $('bzf-redraw')?.addEventListener('click', () => { const f = F(); if (f) reseed(getBuzz(f, 'seed'), '버즈 다시 그리기'); });
 
-  const slide = (id, key) => bindSlider($(`${id}-slider`), $(`${id}-number`),
-    (v) => { const f = F(); if (!f) return; setBuzz(f, key, v); again(f); }, BUZZ_LIMITS[key]);
   /* ★1017t1l1 — «카드 크기」는 다른 슬라이더와 달리 ratio(prev→next)가 필요하다. prev 는 덮어쓰기
      «전»에 읽어야 한다(순서를 바꾸면 ratio 가 항상 1이 된다). 다시 놓기(again)는 안 부른다 —
      자리는 그대로, 치수칸만 바뀐다(relayoutBuzzFrame 을 또 돌리면 흩어짐이 다시 뿌려진다). */
-  bindSlider($('bzf-scale-slider'), $('bzf-scale-number'), (v) => {
+  /* 표준 Layout 배선(탑 261125) — input = 그림 · change = 히스토리 한 칸(이 절 단추와 같은 push-after) · 라벨 끌기 */
+  const lay = (id, key, label, apply) => wireLayoutSection({ commit: () => save(label), w: { numberId: id, ...BUZZ_LIMITS[key],
+    apply: apply || ((v) => { const f = F(); if (!f) return; setBuzz(f, key, v); again(f); }), read: () => { const f = F(); return f ? getBuzz(f, key) : NaN; } } });
+  lay('bzf-scale-number', 'scale', '버즈 카드 크기', (v) => {
     const f = F();
     if (!f) return;
     const prev = getBuzz(f, 'scale');
@@ -272,13 +274,13 @@ export function wireBuzzSection(frame) {
     rescaleBuzzCards(f, prev, v);
     setBuzz(f, 'scale', v);
     hint(buzzCrowded(f));
-  }, BUZZ_LIMITS.scale);
-  slide('bzf-spread', 'spread');
-  slide('bzf-offset', 'offset');
-  slide('bzf-gap', 'gap');
-  slide('bzf-width', 'width');
-  slide('bzf-angle', 'angle');
-  slide('bzf-range', 'range');
+  });
+  lay('bzf-spread-number', 'spread', '버즈 흩어짐');
+  lay('bzf-offset-number', 'offset', '버즈 엇갈림');
+  lay('bzf-gap-number', 'gap', '버즈 간격');
+  lay('bzf-width-number', 'width', '버즈 너비');
+  lay('bzf-angle-number', 'angle', '버즈 각도');
+  lay('bzf-range-number', 'range', '버즈 범위');
   $('bzf-overlap')?.addEventListener('change', (e) => {
     const f = F();
     if (!f) return;

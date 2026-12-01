@@ -5,8 +5,12 @@
  *   ⛔그림 주소는 escHtml 로 속성에(남이 준 프로젝트에서 올 수 있다).
  */
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, sliderRowHTML, escHtml, animGifBtnHTML, wireAnimGifBtn, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml, animGifBtnHTML, wireAnimGifBtn, checkHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity(C3)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2·L3 · C3)
+import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { grdPickImageFile } from './prop-grid.js';
 import { syncFrameBgVars } from '../frame-bg.js';
@@ -20,28 +24,29 @@ const _ICON = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" strok
 /* SLIDE-CELL-FRAME-BG-01 — 칸 배경 = 프레임 배경 키 그대로(data-bg · 인라인 background-color) ⇒ 캔버스·PNG·HTML(DOM)·Figma(프레임 bg · 'transparent' = 칠 없음)·GIF(칸 찍기) 같은 길. 끔 = 'transparent'. */
 const _cellBg = (c) => c.dataset.bg || c.style.backgroundColor || '#ffffff';
 const _cellBgOn = (c) => !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(_cellBg(c));
-function _setCellBg(c, v) { c.style.backgroundImage = ''; c.style.backgroundColor = v; c.dataset.bg = v; syncFrameBgVars(c); }
+function _setCellBg(c, v) { c.style.backgroundImage = ''; c.style.backgroundColor = v; c.dataset.bg = v; syncFrameBgVars(c); window.__gdTextTone?.syncFrameTextTone?.(c); }   // FRAME-TEXT-AUTO-TONE ⓐ 칸 = 프레임
 function _cellRowsHTML(block, st, selCell) {
   const cells = slideCells(block), n = cells.length;
   const rows = cells.map((c, i) => `<div class="prop-row prop-row--wide sld-cell-row${c === selCell ? ' active' : ''}" data-idx="${i}">
         <span class="prop-label">칸 ${i + 1}</span>
-        <input type="number" class="prop-number sld-cw" min="20" max="100" step="1" value="${c.dataset.w ?? st.layout.cardW}" aria-label="칸 ${i + 1} ${slideAxis(st.fx) === 'y' ? '높이' : '폭'} %">${slideAxis(st.fx) === 'y' ? '' : `
-        <input type="number" class="prop-number sld-ch" min="20" max="100" step="1" value="${c.dataset.h ?? 100}" aria-label="칸 ${i + 1} 높이 %">`}
-        <button class="prop-btn sld-cell-up" title="앞으로"${i === 0 ? ' disabled' : ''}>↑</button>
-        <button class="prop-btn sld-cell-down" title="뒤로"${i === n - 1 ? ' disabled' : ''}>↓</button>
-        <button class="prop-btn sld-cell-del" title="칸 빼기"${n <= 1 ? ' disabled' : ''}>✕</button>
+        <input type="number" class="prop-number sld-cw" min="20" max="100" step="1" value="${c.dataset.w ?? st.layout.cardW}" aria-label="칸 ${i + 1} ${slideAxis(st.fx) === 'y' ? '높이' : '폭'} %" title="이 칸 ${slideAxis(st.fx) === 'y' ? '높이' : '폭'}(%, 20~100)">${slideAxis(st.fx) === 'y' ? '' : `
+        <input type="number" class="prop-number sld-ch" min="20" max="100" step="1" value="${c.dataset.h ?? 100}" aria-label="칸 ${i + 1} 높이 %" title="이 칸 높이(%, 20~100)">`}
+        <button class="prop-btn sld-cell-up" title="${i === 0 ? '맨 앞 칸이라 더 앞으로 못 간다' : '앞으로'}"${i === 0 ? ' disabled' : ''}>↑</button>
+        <button class="prop-btn sld-cell-down" title="${i === n - 1 ? '맨 뒤 칸이라 더 뒤로 못 간다' : '뒤로'}"${i === n - 1 ? ' disabled' : ''}>↓</button>
+        <button class="prop-btn sld-cell-del" title="${n <= 1 ? '칸이 하나뿐이라 못 뺀다' : '칸 빼기'}"${n <= 1 ? ' disabled' : ''}>✕</button>
       </div>`).join('');
   const k = selCell ? cells.indexOf(selCell) : -1;
   return `${rows}
-      <div class="prop-row"><button class="prop-btn" id="sld-add-cell" style="width:100%"${n >= SLIDE_MAX ? ' disabled' : ''}>+ 프레임 추가하기 (${n}/${SLIDE_MAX})</button></div>
+      <div class="prop-row prop-row--wide"><button class="prop-btn" id="sld-add-cell" style="width:100%"${n >= SLIDE_MAX ? ' disabled' : ''}>+ 프레임 추가하기 (${n}/${SLIDE_MAX})</button></div>
       ${k >= 0 ? _cellPartsHTML(selCell, k, st) : ''}`;
 }
 /* SLIDE-CELL-PANEL-PARITY-01(135)→02(142) — 고른 칸 부품(대조표 handoff/TABLE-slide-cell-vs-frame-panel-261119.md) · 142 부터 코너·배경색·투명도는 칸의 프레임 패널 몫. */
 function _cellPartsHTML(c, k, st) {
   /* 142(ⓐ) — 코너·배경색·투명도·이미지·테두리·정렬·간격·패딩은 «칸의 프레임 패널»이 일반 프레임 부품 그대로 맡는다 ⇒ 여기는 칸만의 넷: 폭%·높이%(트랙 몫) · 배경 켜기(102 원문) · 슬라이드로 */
   const vert = slideAxis(st.fx) === 'y';
-  return `${sliderRowHTML(vert ? '높이 %' : '폭 %', 'sld-cell-w-slider', 'sld-cell-w-number', { min: 20, max: 100, step: 1, value: c.dataset.w ?? st.layout.cardW })}${vert ? '' : `
-      ${sliderRowHTML('높이 %', 'sld-cell-h-slider', 'sld-cell-h-number', { min: 20, max: 100, step: 1, value: c.dataset.h ?? 100 })}`}
+  /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 칸 폭%·높이% 슬라이더 걷음 → 한 칸씩(% 축이라 사슬 없음) · id·키·범위 무변 */
+  return `${layoutSizeRowHTML({ prefix: 'sld-cell-w', one: { id: 'sld-cell-w-number', label: vert ? '높이 %' : '폭 %', icon: vert ? 'h' : 'w', min: 20, max: 100, value: c.dataset.w ?? st.layout.cardW } })}${vert ? '' : `
+      ${layoutSizeRowHTML({ prefix: 'sld-cell-h', one: { id: 'sld-cell-h-number', label: '높이 %', icon: 'h', min: 20, max: 100, value: c.dataset.h ?? 100 } })}`}
       <div class="prop-row">${checkHTML({ id: 'sld-cell-bg-on', label: '배경', checked: _cellBgOn(c), attrs: `aria-label="칸 ${k + 1} 배경"` })}</div>
       <div class="prop-row"><button class="prop-btn" id="sld-cell-back" style="width:100%">슬라이드 전체 설정</button></div>`;
 }
@@ -90,12 +95,7 @@ function _wireCellSection(block, st, selCell) {
   const cellNum = (v, lo, hi, dflt) => Math.max(lo, Math.min(hi, Math.round(+v || dflt)));
   const setCellW = (v) => { const c = selCell; if (!c) return; c.dataset.w = String(cellNum(v, 20, 100, st.layout.cardW)); renderSlideBlock(block); };
   const setCellH = (v) => { const c = selCell; if (!c) return; const h = cellNum(v, 20, 100, 100); if (h === 100) delete c.dataset.h; else c.dataset.h = String(h); renderSlideBlock(block); };
-  for (const [sid, nid, fn] of [['sld-cell-w-slider', 'sld-cell-w-number', setCellW], ['sld-cell-h-slider', 'sld-cell-h-number', setCellH]]) {
-    const sl = $(sid), nu = $(nid);
-    sl?.addEventListener('input', () => { if (nu) nu.value = sl.value; fn(sl.value); });
-    sl?.addEventListener('change', commit);
-    nu?.addEventListener('change', () => { if (sl) sl.value = nu.value; fn(nu.value); commit(); });
-  }
+  for (const [nid, fn] of [['sld-cell-w-number', setCellW], ['sld-cell-h-number', setCellH]]) wireLayoutSection({ commit, w: { numberId: nid, min: 20, max: 100, apply: fn } });   // C3 — 슬라이더 걷음
   $('sld-cell-bg-on')?.addEventListener('change', (e) => { const c = selCell; if (!c) return; _setCellBg(c, e.target.checked ? '#ffffff' : 'transparent'); commit(); reopen(); });
   $('sld-cell-shadow')?.addEventListener('change', (e) => { const c = selCell; if (!c) return; if (e.target.value) c.dataset.shadow = e.target.value; else delete c.dataset.shadow; renderSlideBlock(block); commit(); });
   $('sld-cell-back')?.addEventListener('click', () => { window.deselectAll?.(); window.selectBlock?.(block.id); showSlideProperties(block); });   // 142 칸 패널 → 슬라이드 전체 설정
@@ -115,8 +115,8 @@ export function showSlideProperties(block, opts = {}) {
         <span class="prop-label">사진 ${i + 1}</span>
         <img class="sld-thumb" src="${escHtml(s.src)}" alt="">
         <input type="number" class="prop-number sld-w" min="20" max="100" step="1" value="${s.w ?? st.layout.cardW}" aria-label="사진 ${i + 1} ${slideAxis(st.fx) === 'y' ? '높이' : '폭'} %">
-        <button class="prop-btn sld-up" title="앞으로"${i === 0 ? ' disabled' : ''}>↑</button>
-        <button class="prop-btn sld-down" title="뒤로"${i === st.slides.length - 1 ? ' disabled' : ''}>↓</button>
+        <button class="prop-btn sld-up" title="${i === 0 ? '맨 앞 사진이라 더 앞으로 못 간다' : '앞으로'}"${i === 0 ? ' disabled' : ''}>↑</button>
+        <button class="prop-btn sld-down" title="${i === st.slides.length - 1 ? '맨 뒤 사진이라 더 뒤로 못 간다' : '뒤로'}"${i === st.slides.length - 1 ? ' disabled' : ''}>↓</button>
         <button class="prop-btn sld-del" title="빼기">✕</button>
       </div>`).join('');
   /* ★우측패널 틀(_panel-frame) — cand3 panel-section-gate(prop-cert.js ⓐ 선례 · id·배선 무변): 옛 「Slides」 한 절을 소유대로 갈랐다.
@@ -130,13 +130,13 @@ export function showSlideProperties(block, opts = {}) {
       <div class="prop-row"><button class="prop-btn" id="sld-to-frame" style="width:100%">프레임으로 바꾸기</button></div>
       `),
       sec('size', `
-      ${sliderRowHTML(slideAxis(st.fx) === 'y' ? '카드 높이 %' : '카드 폭 %', 'sld-cardw-slider', 'sld-cardw-number', { min: 20, max: 100, step: 1, value: st.layout.cardW })}
-      ${sliderRowHTML('높이', 'sld-h-slider', 'sld-h-number', { min: 120, max: 1200, step: 10, value: st.layout.h })}`),
+      ${layoutSizeRowHTML({ prefix: 'sld-cardw', one: { id: 'sld-cardw-number', label: slideAxis(st.fx) === 'y' ? 'Card height' : 'Card width', icon: slideAxis(st.fx) === 'y' ? 'h' : 'w', min: 20, max: 100, value: st.layout.cardW } })}
+      ${layoutSizeRowHTML({ prefix: 'sld-h', one: { id: 'sld-h-number', label: 'Height', icon: 'h', min: 120, max: 1200, value: st.layout.h } })}`),   /* ★표준 Layout(C3) — 슬라이더 둘 걷음 · 카드 %는 블럭 높이와 짝이 아니라 한 칸씩 */
       sec('layout', `
       <div class="prop-row"><span class="prop-label">레이아웃</span><select class="prop-select" id="sld-mode">
         ${[['row', '기본'], ['center', '가운데 캐러셀'], ['single', '단일 컷']].map(([v, t]) => `<option value="${v}"${st.layout.mode === v ? ' selected' : ''}>${t}</option>`).join('')}
       </select></div>
-      ${sliderRowHTML('간격', 'sld-gap-slider', 'sld-gap-number', { min: -80, max: 80, step: 1, value: st.layout.gap })}${slideAxis(st.fx) === 'y' ? '' : `
+      ${layoutGapSlotHTML({ id: 'sld-gap-number', value: st.layout.gap, min: -80, max: 80 })}${slideAxis(st.fx) === 'y' ? '' : `
       ${_dotsRowsHTML(st.layout)}
       <div class="prop-row">
         ${checkHTML({ id: 'sld-scroll-fix', label: '스크롤 고정', checked: block.dataset.scrollX })}
@@ -146,11 +146,15 @@ export function showSlideProperties(block, opts = {}) {
       <div class="prop-row">
         ${checkHTML({ id: 'sld-fullbleed', label: '패딩 제외', checked: block.dataset.fullBleed === 'true' })}
       </div>` : ''),
+      sec('appearance', appearanceSectionHTML({ prefix: 'sld', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'sld' }) }),   // A4 Opacity(블럭) · B13 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)
       sec('export', animGifBtnHTML(), { id: 'sld-anim-section' }),
+      sec('position', positionSectionHTML({ prefix: 'sld', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'sld', ialId: 'sld-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
+  wireFloatToggle({ block: block, buttonId: 'sld-float-toggle', rerender: () => { showSlideProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block: block, xId: 'sld-x-number', yId: 'sld-y-number' });
   window.kickSlidePlus?.();   // 캔버스 ＋ 깨우기(패널이 열림 = 슬라이드·칸이 골라짐)
   const commit = () => { window.pushHistory?.(); window.scheduleAutoSave?.(); };
   const reopen = (cell = selCell) => showSlideProperties(block, { cell });
@@ -179,12 +183,10 @@ export function showSlideProperties(block, opts = {}) {
   $('sld-to-frame')?.addEventListener('click', () => { if (convertSlideToFrames(block)) { commit(); reopen(null); } });
   /* 프레임 모드 칸 줄 — 순서·빼기 = 칸 요소째 옮김/뺌(자식 통째 · ⌘Z 가 DOM 표본으로 되돌림) · 폭 = 칸 data-w(%) */
   if (frame) _wireCellSection(block, st, selCell);
-  for (const [id, key] of [['sld-cardw', 'cardW'], ['sld-gap', 'gap'], ['sld-h', 'h']]) {
-    const sl = $(`${id}-slider`), nu = $(`${id}-number`);
-    sl?.addEventListener('input', () => { nu.value = sl.value; setSlideLayout(block, { [key]: +sl.value }); });
-    sl?.addEventListener('change', commit);
-    nu?.addEventListener('change', () => { sl.value = nu.value; setSlideLayout(block, { [key]: +nu.value }); commit(); });
+  for (const [id, key, min, max] of [['sld-cardw', 'cardW', 20, 100], ['sld-gap', 'gap', -80, 80], ['sld-h', 'h', 120, 1200]]) {
+    wireLayoutSection({ commit, w: { numberId: `${id}-number`, min, max, apply: (v) => setSlideLayout(block, { [key]: v }) } });   // C3 — 슬라이더 걷음
   }
+  wireAppearanceSection({ op: { numberId: 'sld-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });
 
   /* 패딩 제외 — 켜기는 renderSlideBlock 의 applyBlockFullBleed 가 매 렌더 씌운다 · 끄기는 흔적 지우기 먼저(인증서·월계수와 같은 순서) */
   $('sld-fullbleed')?.addEventListener('change', (e) => {
@@ -202,11 +204,8 @@ export function showSlideProperties(block, opts = {}) {
   $('sld-dots-kind')?.addEventListener('change', (e) => { const v = e.target.value, L0 = readSlideState(block).layout; setSlideLayout(block, v === 'none' ? { dots: 'none' } : { dots: L0.dots === 'none' ? 'bottom' : L0.dots, dotShape: v }); commit(); reopen(); });
   $('sld-dots-pos')?.addEventListener('click', () => { const L0 = readSlideState(block).layout; setSlideLayout(block, { dots: L0.dots === 'top' ? 'bottom' : 'top' }); commit(); reopen(); });
   /* SLIDE-DOTS-SPACING-01 — 칸↔점 갭 · 점↔점 간격 · 켜진/꺼진 점 색(첫 장면·GIF 같은 값) */
-  for (const [id, key] of [['sld-dotgap', 'dotGap'], ['sld-dotspace', 'dotSpace'], ['sld-bargap', 'dotGap'], ['sld-barh', 'barThick']]) {
-    const sl = $(`${id}-slider`), nu = $(`${id}-number`);
-    sl?.addEventListener('input', () => { nu.value = sl.value; setSlideLayout(block, { [key]: +sl.value }); });
-    sl?.addEventListener('change', commit);
-    nu?.addEventListener('change', () => { sl.value = nu.value; setSlideLayout(block, { [key]: +nu.value }); commit(); });
+  for (const [id, key, min, max] of [['sld-dotgap', 'dotGap', 0, 40], ['sld-dotspace', 'dotSpace', 2, 40], ['sld-bargap', 'dotGap', 0, 40], ['sld-barh', 'barThick', 1, 12]]) {
+    wireLayoutSection({ commit, w: { numberId: `${id}-number`, min, max, apply: (v) => setSlideLayout(block, { [key]: v }) } });   // std128-W4 — 표준 슬롯 숫자(옛 슬라이더 걷음 · 키·범위 무변)
   }
   for (const [pre, key] of [['sld-don', 'dotOn'], ['sld-doff', 'dotOff'], ['sld-bon', 'dotOn'], ['sld-boff', 'dotOff']]) {
     wireColorField(pre, { onApply: (c) => { setSlideLayout(block, { [key]: String(c) }); }, onCommit: commit });   // 소독은 normLayout(#rrggbb[aa] 만 · 그 밖은 기본색)
@@ -229,13 +228,13 @@ function _dotsRowsHTML(L) {
       </select>${kind === 'none' ? '' : `<button type="button" class="prop-chain-btn" id="sld-dots-pos" data-pos="${top ? 'top' : 'bottom'}" aria-label="${posT}" title="${posT}">${top ? _SB_UP : _SB_DN}</button>`}</div>`;
   if (kind === 'none') return head;
   if (kind === 'bar') return head + `
-      ${sliderRowHTML('칸↔바 갭', 'sld-bargap-slider', 'sld-bargap-number', { min: 0, max: 40, step: 1, value: L.dotGap })}
-      ${sliderRowHTML('바 두께', 'sld-barh-slider', 'sld-barh-number', { min: 1, max: 12, step: 1, value: L.barThick })}
+      ${layoutSlotNumberHTML({ id: 'sld-bargap-number', label: '칸↔바 갭', value: L.dotGap, min: 0, max: 40 })}
+      ${layoutSlotNumberHTML({ id: 'sld-barh-number', label: '바 두께', value: L.barThick, min: 1, max: 12 })}
       <div class="prop-row"><span class="prop-label">채운 색</span>${colorFieldHTML({ idPrefix: 'sld-bon', hex: L.dotOn })}</div>
       <div class="prop-row"><span class="prop-label">빈 색</span>${colorFieldHTML({ idPrefix: 'sld-boff', hex: L.dotOff })}</div>`;
   return head + `
-      ${sliderRowHTML('칸↔점 갭', 'sld-dotgap-slider', 'sld-dotgap-number', { min: 0, max: 40, step: 1, value: L.dotGap })}
-      ${sliderRowHTML('점 간격', 'sld-dotspace-slider', 'sld-dotspace-number', { min: 2, max: 40, step: 1, value: L.dotSpace })}
+      ${layoutSlotNumberHTML({ id: 'sld-dotgap-number', label: '칸↔점 갭', value: L.dotGap, min: 0, max: 40 })}
+      ${layoutSlotNumberHTML({ id: 'sld-dotspace-number', label: '점 간격', value: L.dotSpace, min: 2, max: 40 })}
       <div class="prop-row"><span class="prop-label">켜진 점</span>${colorFieldHTML({ idPrefix: 'sld-don', hex: L.dotOn })}</div>
       <div class="prop-row"><span class="prop-label">꺼진 점</span>${colorFieldHTML({ idPrefix: 'sld-doff', hex: L.dotOff })}</div>`;
 }

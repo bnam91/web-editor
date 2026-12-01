@@ -13,7 +13,7 @@
  * 양성대조: _patches/gaze-preset-CTL.patch(프리셋 클릭·세기 배선 걷음) → G1~G4 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 const { addFx, fxAddKeys } = require('./_fx-add.js');   // ★기대 바뀜(시안 v10): 텍스트 효과 추가 = ＋ 메뉴 · 도형·에셋 = 고르개(공용 꼴)
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
@@ -51,7 +51,7 @@ async function scene(page, kind) {
   }, kind);
   await waitZoomSettled(page, 100);
   const id = kind === 'shape' ? 'shG' : 'tbG';
-  const xy = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + Math.min(30, r.width / 2), r.top + r.height / 2]; }, id);
+  const xy = await settledRect(page, '#' + id).then((r) => [r.left + Math.min(30, r.width / 2), r.top + r.height / 2]);
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(({ id, kind }) => { const el = document.getElementById(id); if (kind === 'shape' ? !document.getElementById('shape-color-color') : !document.getElementById('txt-color')) (kind === 'shape' ? window.showShapeProperties : window.showTextProperties)?.(el); }, { id, kind });
   const P = kind === 'shape' ? 'shape' : 'txt';
@@ -115,7 +115,7 @@ test('G4 PNG 무지갯빛 · HTML 정지 색', async ({ page }) => {
   await holo(page, 'shape', 'rose');
   const h1 = await hues();
   expect(h1 > h0 + 8, `★PNG 색 가짓수 ${h0} → ${h1}`).toBe(true);
-  const html = await page.evaluate(async () => { let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click; URL.createObjectURL = function (x) { blob = x; return oc.call(URL, x); }; HTMLAnchorElement.prototype.click = function () { if (!this.download) return ok.call(this); }; try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; } return blob ? (await blob.text()).toLowerCase() : ''; });
+  const html = await page.evaluate(async () => { let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click; URL.createObjectURL = function (x) { blob = x; return oc.call(URL, x); }; HTMLAnchorElement.prototype.click = function () { if (!this.download) return ok.call(this); }; try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; } return blob ? (await blob.text()).toLowerCase() : ''; });
   expect(['#50e6c1', '#985be7', '#f057a2'].every((c) => html.includes(c) || html.includes(hexOf(c))), '★HTML 에 rose 정지 색').toBe(true);
   expect(errs).toEqual([]);
 });

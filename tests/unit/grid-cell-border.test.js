@@ -105,7 +105,7 @@ async function loadModule(mutate) {
 
 /* ── 변이 셋. ⛔이름이 아니라 «그 한 줄»을 겨눈다(주입 성공을 loadModule 이 그 자리에서 본다). ── */
 const M_DROP_RENDER = (src) => {
-  const out = src.replace("${_gridCellBorderCss(cellBorder, r, c, rowGapPx, colGapPx)}", '');
+  const out = src.replace(/\$\{_gridCellBorderCss\(cellBorder, r, c, rowGapPx, colGapPx, outlineCut && \{[^}]*\}\)\}/, '');   // 294 — 호출에 바깥 선 cut 인자가 붙음(그 자리 통째로 뺀다)
   assert.notEqual(out, src, '★닻이 빗나갔다 — 렌더러의 테두리 CSS 호출을 못 찾았다');
   return out;
 };

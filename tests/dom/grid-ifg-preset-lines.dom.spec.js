@@ -213,7 +213,7 @@ test('P3 ★패널 [칸 사이] — 누르면 칸 사이 세로가 사라지고 
 test('P4 ★「블럭 외곽선」과 독립 — 바깥 변은 블럭 자기 border · 1017t1i3: 위를 켜도 칸 표는 «무변»(가드가 필요 없어졌다)', async ({ page }) => {
   const errs = await boot(page);
   await page.evaluate(() => { window.__lines(); });
-  for (const sd of ['bottom', 'left', 'right']) await page.click(`#grd-outline-group [data-outline-side="${sd}"]`);
+  await page.click('label:has(> #grd-outline-on)'); await page.click('#grd-outline-group [data-outline-side="top"]');   // ★기대 바뀜(A6 · 판정서) — ＋ = 네 변 → 위 끔 = 아래·왼·오(같은 끝 상태 · 변 고르개는 ＋ 뒤에만)
   const a = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
   expect(a, '★외곽선 아래·왼·오를 켰더니 칸 표가 바뀌었거나 블럭 변이 안 생겼다')
     .toEqual(with_(P1_TABLE, { 'B.B': LINE, 'B.L': LINE, 'B.R': LINE }));
@@ -235,7 +235,7 @@ test('Y2(P12) ★손잡이는 「뺀」게 아니라 「옮겼다」 — 「블�
   const errs = await boot(page);
   await page.evaluate(() => { window.__lines(); });
   const before = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
-  await page.click('#grd-outline-group [data-outline-side="top"]');
+  await page.click('label:has(> #grd-outline-on)');   // ★기대 바뀜(A6 · 판정서) — 외곽선 ＋ = 네 변(위 포함) · 변 고르개는 ＋ 뒤에만 · 아래는 «칸 표 무변»만 잰다
   const after = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
   expect(after['B.T'], '★블럭 외곽선 위 변을 켰는데 안 섰다 — 맨 위 선을 되찾을 길이 없다').toBe(LINE);
   const cellKeys = Object.keys(P1_TABLE).filter(k => !k.startsWith('B.'));

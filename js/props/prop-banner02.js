@@ -1,12 +1,22 @@
 // prop-banner02.js — banner02 블록 우측 프로퍼티 패널 (prop-canvas 패턴 미러링)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, alignBtn } from './_helpers.js';
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { colorFieldHTML, wireColorField } from './color-picker.js';
-import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss } from './_fill-section.js';
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 /* ★window.* 가 아니라 «import» 로 잡는다 — 로드 순서가 바뀌어도 토글이 조용히 사라지지 않는다. */
 import { effectiveSectionPadX, clearBlockFullBleed } from '../drag-utils.js';
+import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout L2
+import { positionSectionHTML } from './_position-section.js';   // A9 — 텍스트 X/Y = liveXY
+import { wireNumberScrub } from './_helpers.js';   // H 칸 라벨 끌기(«빈 값 = 자동» 칸이라 부품 배선 대신 옛 bindAutoNum + 끌기)
+import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography(B7 · 0.9.14) — 줄마다 한 벌(step/graph «부위마다» 선례)
+import { wireFontPicker } from './_font-picker.js';   // 표준 글꼴 위젯(텍스트·모달·인용구와 같은 벌)
+const BN2_CHAIN_WHY = '높이 칸은 비우면 내용에 맞춰요(Hug) — 비율을 묶을 수 없어요';   // 모드 낱말만 영어(LAY_AUTO_WHY 와 같은 꼴 · 지디 판정 261125)
 
 // ⑧ 줄 선택 상태 — 배너 안 «어느 줄»을 보고 있는지. 블록별로 기억한다(패널 재생성에도 유지).
 //   activeIdx = null 이면 «전체 보기»(옛 동작: 모든 줄을 한꺼번에 펼침).
@@ -115,37 +125,8 @@ export function showBanner02Properties(block, activeIdxArg) {
   const lines = window._bn2Lines?.read?.(block) || [];
   const KIND_LABELS = { label: 'Label', title: 'Title', sub: 'Subtitle' };
   const KIND_OPTS = ['label', 'title', 'sub'];
-  // 폰트 카탈로그 — prop-text-wireup-font.js의 _FP_STATIC 미러. 시스템 폰트는 미포함(가벼운 select UI)
-  const FONT_OPTS = [
-    { value: '', label: '기본 (상속)' },
-    { value: "'Pretendard', sans-serif",     label: 'Pretendard' },
-    { value: "'Noto Sans KR', sans-serif",   label: 'Noto Sans KR' },
-    { value: "'Noto Serif KR', serif",       label: 'Noto Serif KR' },
-    { value: "'Inter', sans-serif",          label: 'Inter' },
-    { value: "'Space Grotesk', sans-serif",  label: 'Space Grotesk' },
-    { value: "'Playfair Display', serif",    label: 'Playfair Display' },
-    { value: 'sans-serif', label: 'Sans-serif' },
-    { value: 'serif',      label: 'Serif' },
-    { value: 'monospace',  label: 'Monospace' },
-  ];
-  const WEIGHT_OPTS = [
-    [100, 'Thin 100'], [200, 'ExtraLight 200'], [300, 'Light 300'], [400, 'Regular 400'],
-    [500, 'Medium 500'], [600, 'SemiBold 600'], [700, 'Bold 700'], [800, 'ExtraBold 800'], [900, 'Black 900'],
-  ];
   const _escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const lineRow = (line, idx) => {
-    const curFont = line.fontFamily || '';
-    const curWeight = line.fontWeight || 400;
-    const fontOptsHtml = FONT_OPTS.map(f =>
-      `<option value="${_escAttr(f.value)}"${curFont === f.value ? ' selected' : ''}>${f.label}</option>`
-    ).join('');
-    // 카탈로그에 없는 사용자 지정 폰트(예: 시스템 설치 폰트)는 별도 option으로 노출
-    const customFontOpt = (curFont && !FONT_OPTS.some(f => f.value === curFont))
-      ? `<option value="${_escAttr(curFont)}" selected>${_escAttr(curFont.replace(/['"]/g, '').split(',')[0].trim())} (custom)</option>`
-      : '';
-    const weightOptsHtml = WEIGHT_OPTS.map(([v, lbl]) =>
-      `<option value="${v}"${curWeight === v ? ' selected' : ''}>${lbl}</option>`
-    ).join('');
     // ★캔버스에서 바로 고칠 수 있으니(더블클릭 편집) 우측 입력칸은 «두 번째 입구»다 → 기본 접힘.
     //   ⚠️단 «빈 줄»은 자동으로 펼친다 — 글자가 없으면 캔버스에서 겨냥하기 어려워
     //     우측이 사실상 유일한 복구 수단이 되는 순간이 있다(⑸의 min-height 와 한 쌍).
@@ -171,30 +152,6 @@ export function showBanner02Properties(block, activeIdxArg) {
                 style="flex:0 0 auto;padding:2px 8px;font-size:11px;${lines.length <= 1 ? 'opacity:0.4;pointer-events:none;' : ''}">×</button>
       </div>
       <div data-line-editor="${idx}" style="display:${_open ? 'block' : 'none'};">
-      <span class="prop-field-label">Font</span>
-      <div class="prop-row">
-        <span class="prop-label">폰트</span>
-        <select class="prop-select" data-line-font="${idx}" style="flex:1;min-width:0;font-size:11px;">
-          ${customFontOpt}${fontOptsHtml}
-        </select>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">굵기</span>
-        <select class="prop-select" data-line-weight="${idx}" style="flex:1;min-width:0;font-size:11px;">
-          ${weightOptsHtml}
-        </select>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">크기</span>
-        <input type="range" class="prop-slider" data-line-size="${idx}" min="8" max="120" step="1" value="${Math.min(120, line.size)}">
-        <input type="number" class="prop-number" data-line-size-num="${idx}" min="8" max="200" value="${line.size}">
-      </div>
-      <span class="prop-field-label">Letter Spacing</span>
-      <div class="prop-row">
-        <span class="prop-label">자간</span>
-        <input type="number" class="prop-number" data-line-ls="${idx}" min="-20" max="50" step="0.5" value="${line.letterSpacing || 0}">
-      </div>
-      <span class="prop-field-label">Line Spacing</span>
       <div class="prop-row">
         <span class="prop-label">여백위</span>
         <input type="number" class="prop-number" data-line-gap="${idx}" min="0" max="400" value="${line.gapTop}">
@@ -242,6 +199,9 @@ export function showBanner02Properties(block, activeIdxArg) {
      좌우 바꾸기 = 배치 구조 → Layout(Text Align 과 같은 절) · 패딩 제외 → Padding · 반경 → Appearance · 배경색 → Fill · 줄(칩·카드·추가)과 이미지 → Content. */
   renderPanel(block, {
     header: blockHeaderHTML({
+      icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
+            <rect x="1" y="2.5" width="10" height="7" rx="1"/><rect x="2.5" y="4" width="3" height="4"/><line x1="7" y1="5" x2="9.5" y2="5"/><line x1="7" y1="7" x2="9" y2="7"/>
+          </svg>`,   // rpqa g4 #35 — 이름표 아이콘(다른 블럭 17판 모두 있음)
       name: d.layerName,
       defaultName: 'Banner',
       crumb: window.getBlockBreadcrumb?.(block) || '',
@@ -252,54 +212,40 @@ export function showBanner02Properties(block, activeIdxArg) {
       <div class="prop-align-group" id="bn2-variant-group" style="display:flex;gap:4px;">${variantBtns}</div>`),
       sec('content', `${linesHTML}
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-btn" id="bn2-img-upload" style="flex:1;">${d.imgSrc ? '교체' : '추가'}</button>
+        <button class="prop-btn" id="bn2-img-upload" style="flex:1;">${d.imgSrc ? '이미지 교체' : '이미지 추가'}</button>
         ${d.imgSrc ? '<button class="prop-btn prop-btn-danger" id="bn2-img-clear" style="flex:1;">제거</button>' : ''}
       </div>
       <div class="prop-align-group" id="bn2-fit-group" style="display:flex;gap:4px;margin-top:4px;">
         <button class="prop-align-btn${(d.imgFit || 'cover') === 'cover' ? ' active' : ''}" data-fit="cover" style="flex:1;font-size:11px;">꽉 채우기</button>
         <button class="prop-align-btn${d.imgFit === 'contain' ? ' active' : ''}" data-fit="contain" style="flex:1;font-size:11px;">원본 비율</button>
       </div>`),
+      /* ★표준 Typography(B7) — 열린 줄(칩 scope · 위 lineRow 와 같은 규칙)마다 부품 한 벌 · 접두 bn2-line-<n>-typo.
+         줄 크기 칸은 옛 표식 data-line-size-num 을 그대로 단다(옛 spec·배선이 그것으로 찾는다) · 저장 키 fontFamily/fontWeight/size/letterSpacing 무변.
+         B/I/S·줄간격·형광펜은 끔 — 렌더러(banner02-block.js)가 줄마다 읽는 글 서식은 이 넷뿐이다. */
+      sec('typography', lines.map((l, idx) => (activeIdx === null || activeIdx === idx) ? `
+      <span class="prop-field-label">${_escAttr(KIND_LABELS[l.kind] || l.kind)} #${idx + 1}</span>${buildTypographySectionHtml({
+        p: `bn2-line-${idx}-typo`, bare: true, omitHidden: true,
+        font: l.fontFamily || '', weight: String(l.fontWeight || 400), size: l.size, ls: l.letterSpacing || 0,
+        sizeMin: 8, sizeMax: 200,
+        showStyleGroup: false, showLineHeight: false, showHighlight: false,
+      }).replace(`id="bn2-line-${idx}-typo-size-number"`, `id="bn2-line-${idx}-typo-size-number" data-line-size-num="${idx}"`)}` : '').join('')),
+      sec('position', `
+      <span class="prop-field-label" title="글 상자 자리(배너 안) — 비우면 프리셋 기본값">Text</span>${positionSectionHTML({ prefix: 'bn2', posEl: null, xy: false, liveXY: { xId: 'bn2-tx', yId: 'bn2-ty', x: d.textXTuned === '1' ? (parseInt(d.textX) || 0) : '', y: d.textYTuned === '1' ? (parseInt(d.textY) || 0) : '' } })}`),   // A9 — 텍스트 X/Y = liveXY 부품(id·키 무변)
       sec('size', `
-      <div class="prop-row">
-        <span class="prop-label">W</span>
-        <input type="number" class="prop-number" id="bn2-w" value="${parseInt(d.bannerW) || 780}" min="100" max="1600">
-        <span class="prop-label" style="margin-left:8px">H</span>
-        <input type="number" class="prop-number" id="bn2-h" value="${d.autoHeight === 'false' ? (parseInt(d.bannerH) || 260) : ''}" placeholder="${parseInt(d.bannerH) || 260}" min="40" max="1200" title="비우면 내용에 맞춰 자동">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">텍스트 X</span>
-        <input type="number" class="prop-number" id="bn2-tx" value="${d.textXTuned === '1' ? (parseInt(d.textX) || 0) : ''}" placeholder="${parseInt(d.textX) || 0}" min="0" max="1600" title="비우면 프리셋 기본값">
-        <span class="prop-label" style="margin-left:8px">폭</span>
-        <input type="number" class="prop-number" id="bn2-tw" value="${d.textWTuned === '1' ? (parseInt(d.textW) || 0) : ''}" placeholder="${parseInt(d.textW) || 0}" min="20" max="1600" title="비우면 프리셋 기본값">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">텍스트 Y</span>
-        <input type="number" class="prop-number" id="bn2-ty" value="${d.textYTuned === '1' ? (parseInt(d.textY) || 0) : ''}" placeholder="${parseInt(d.textY) || 0}" min="0" max="1200" title="비우면 프리셋 기본값">
-      </div>
+      ${/* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — W/H 줄(숫자 칸 id·범위·dataset.bannerW/bannerH 무변) · H «비우면 자동» = 배선에서 placeholder·data-empty="auto"(아래 _bn2HAuto) · 사슬 막힘(H 가 비우면 자동) */
+        layoutSizeRowHTML({ prefix: 'bn2', chain: { on: false, blocked: BN2_CHAIN_WHY },
+          w: { id: 'bn2-w', value: parseInt(d.bannerW) || 780, min: 100, max: 1600 },
+          h: { id: 'bn2-h', value: d.autoHeight === 'false' ? (parseInt(d.bannerH) || 260) : '', min: 40, max: 1200 } })}
+      ${/* A9(지디 261128 · g4#15) — 손짠 «텍스트 X · 폭 · Y» 줄 걷음 · 폭 = 표준 한 칸 · X/Y = Position 절 · id·키 textW/textWTuned 무변 · placeholder = 배선(_bn2Preset) */
+        layoutSizeRowHTML({ one: { id: 'bn2-tw', label: 'Text W', value: d.textWTuned === '1' ? (parseInt(d.textW) || 0) : '', min: 20, max: 1600 } })}
       <div class="prop-row" id="bn2-hint-row" style="display:none">
         <span class="prop-hint" id="bn2-hint"></span>
       </div>`),
       sec('layout', `
       <div class="prop-row"><button class="prop-btn" id="bn2-swap" style="width:100%;">↔ 이미지·텍스트 좌우 바꾸기</button></div>
       <div class="prop-align-group" id="bn2-align-group">
-        <button class="prop-align-btn${(d.align || 'left') === 'left' ? ' active' : ''}" data-align="left" title="왼쪽 정렬">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/>
-              <line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn${d.align === 'center' ? ' active' : ''}" data-align="center" title="가운데 정렬">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="3" y1="6" x2="11" y2="6"/>
-              <line x1="2" y1="9" x2="12" y2="9"/><line x1="4" y1="12" x2="10" y2="12"/>
-          </svg>
-        </button>
-        <button class="prop-align-btn${d.align === 'right' ? ' active' : ''}" data-align="right" title="오른쪽 정렬">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
-            <line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/>
-              <line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/>
-          </svg>
-        </button>
+        ${/* std128 W8 — 손짠 svg 단추 → 공용 alignBtn(text · _helpers.js:344) · data-align 값 그대로 */
+          [['left', '왼쪽 정렬'], ['center', '가운데 정렬'], ['right', '오른쪽 정렬']].map(([k, lab]) => alignBtn('text', k, { label: lab, title: lab, active: (d.align || 'left') === k, attrs: { 'data-align': k } })).join('')}
       </div>`),
       sec('padding', _bn2CanFullBleed ? `
       <div class="prop-row">
@@ -307,8 +253,8 @@ export function showBanner02Properties(block, activeIdxArg) {
       </div>
 ` : ''),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'bn2', radius: { numberId: 'bn2-radius-num', value: parseInt(d.radius) || 0, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { headTools: appearanceHeadToolsHTML({ prefix: 'bn2' }) }),
-      sec('fill', fillSectionHTML({ prefix: 'bn2-fill', on: d.bg !== 'transparent', kind: fillKindOfCss(bgIsGrad ? d.bg : ''), colorHtml: colorFieldHTML({ idPrefix: 'bn2-bg', hex: bgIsGrad ? '#f3f4f6' : (d.bg || '#f3f4f6'), gradientCss: bgIsGrad ? d.bg : '' }) }),
+      ${appearanceSectionHTML({ prefix: 'bn2', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'bn2-radius-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: parseInt(d.radius) || 0, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { headTools: appearanceHeadToolsHTML({ prefix: 'bn2' }) }),
+      sec('fill', fillSectionHTML({ prefix: 'bn2-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: d.bg !== 'transparent', kind: fillKindOfCss(bgIsGrad ? d.bg : ''), colorHtml: colorFieldHTML({ idPrefix: 'bn2-bg', hex: bgIsGrad ? '#f3f4f6' : (d.bg || '#f3f4f6'), gradientCss: bgIsGrad ? d.bg : '' }) }),
         { headTools: fillHeadToolsHTML({ prefix: 'bn2-fill', on: d.bg !== 'transparent' }) }),   // 표준 Fill F2-2 — 없음 = bg 'transparent'
     ],
   });
@@ -325,10 +271,10 @@ export function showBanner02Properties(block, activeIdxArg) {
        (프레임에서 실제로 났던 회귀. 검사 F4 가 그 왕복을 문다). 자연 폭 복원은 rerender 몫. */
   const fbToggle = propPanel.querySelector('#bn2-fullbleed-toggle');
   fbToggle?.addEventListener('change', e => {
-    window.pushHistory?.('배너2 패딩 제외');
     if (e.target.checked) block.dataset.fullBleed = 'true';
     else { delete block.dataset.fullBleed; clearBlockFullBleed(block); }
     rerender();
+    window.pushHistory?.('배너2 패딩 제외');   // push-after(0.9.14 94행) — tests/unit/prop-push-after PA-9
     window.scheduleAutoSave?.();
   });
 
@@ -357,11 +303,14 @@ export function showBanner02Properties(block, activeIdxArg) {
   // Size
   // ⚠️힌트 갱신을 여기 따로 부르지 않는다 — rerender → renderBanner02 끝에서 «항상» 지나간다.
   //   (render:false 로 바인딩하는 칸이 생기면 그 칸은 렌더를 안 지나므로 그때 따로 봐야 한다.)
-  const bindNum = (id, dk, render = true) => {
-    const el = propPanel.querySelector('#' + id);
-    el?.addEventListener('change', () => { block.dataset[dk] = el.value; if (render) rerender(); commit(); });
-  };
-  bindNum('bn2-w', 'bannerW');
+  /* 표준 Layout L2 — W = 부품 배선(input = 바로 · change = 잘라 100~1600 + commit 한 번 · 빈 칸 = 되돌림 · 라벨 끌기 · 옛 bindNum 자리) */
+  wireLayoutSection({ commit, w: { numberId: 'bn2-w', min: 100, max: 1600, apply: (v) => { block.dataset.bannerW = String(v); rerender(); }, read: () => parseInt(block.dataset.bannerW) || 780 } });
+  /* H «빈 값 = 자동»(옛 그대로 · 배선 = 아래 bindAutoNum) — 부품 칸엔 placeholder 가 없어 여기서 단다(가드: 비지 않은 placeholder = 빈 값 커밋 · N9 선언 data-empty="auto") + 라벨 끌기 */
+  const _bn2HAuto = propPanel.querySelector('#bn2-h');
+  if (_bn2HAuto) {
+    _bn2HAuto.placeholder = String(parseInt(d.bannerH) || 260); _bn2HAuto.dataset.empty = 'auto'; _bn2HAuto.title = '비우면 내용에 맞춰 자동';
+    wireNumberScrub(document.getElementById('bn2-h-scrub'), _bn2HAuto, { min: 40, max: 1200 });
+  }
 
   /* ★「빈 값 = 자동」 — prop-table 의 «행별 높이»(placeholder="auto" · 비우면 자동복귀)와 같은 관용구.
      값을 넣으면 «사람이 만졌다» 플래그를 세우고, 비우면 플래그를 걷어 프리셋/자동값으로 돌아간다.
@@ -392,6 +341,12 @@ export function showBanner02Properties(block, activeIdxArg) {
   bindAutoNum('bn2-h',  'bannerH', 'autoHeight', 'false');
   // ⚠️플래그는 «필드별»이다 — 하나로 묶으면 한 칸을 비웠을 때 옆 칸까지 「자동」으로 표시되는데
   //   값은 안 돌아가서 「비웠는데 안 돌아온다」가 된다(QA BUG-5). 「빈 값=자동」은 칸마다 온전해야 한다.
+  /* A9 — 부품 칸엔 placeholder·범위가 없어 여기서 단다(H 칸 _bn2HAuto 와 같은 길) · 폭 칸 = 라벨 끌기 */
+  [['bn2-tx', 'textX', 0, 1600], ['bn2-ty', 'textY', 0, 1200], ['bn2-tw', 'textW', 20, 1600]].forEach(([id, k, min, max]) => {
+    const el = propPanel.querySelector('#' + id); if (!el) return;
+    Object.assign(el, { placeholder: String(parseInt(d[k]) || 0), title: '비우면 프리셋 기본값', min: String(min), max: String(max) }); el.dataset.empty = 'auto';
+  });
+  wireNumberScrub(document.getElementById('bn2-tw-scrub'), propPanel.querySelector('#bn2-tw'), { min: 20, max: 1600 });
   bindAutoNum('bn2-tx', 'textX',   'textXTuned', '1', 'textX');
   bindAutoNum('bn2-ty', 'textY',   'textYTuned', '1', 'textY');
   bindAutoNum('bn2-tw', 'textW',   'textWTuned', '1', 'textW');
@@ -415,12 +370,14 @@ export function showBanner02Properties(block, activeIdxArg) {
 
   /* 표준 Fill F2-2 — − = 'transparent' · ＋ = 지난 색 · 없으면 #F3F4F6(블럭 기본) */
   wireFillSection({ prefix: 'bn2-fill', adapter: {
+    hide: (on) => { setFillHiddenKey(block, on); rerender(); window.scheduleAutoSave?.(); },   // F6-2 숨김 — 키만 바꾸고 다시 그림(렌더러가 키를 보고 칠 안 함)
     none: () => { fillLast.set(block.id, block.dataset.bg); block.dataset.bg = 'transparent'; window.hideGradientLine?.(block); rerender(); window.scheduleAutoSave?.(); showBanner02Properties(block, activeIdx); },
     add: () => { block.dataset.bg = fillLast.get(block.id, '#f3f4f6'); rerender(); window.scheduleAutoSave?.(); showBanner02Properties(block, activeIdx); },
     commit } });
 
   // Radius — 표준 Appearance A2(슬라이더 걷음 · 숫자 칸 + 라벨 끌기)
-  wireAppearanceSection({ radius: { numberId: 'bn2-radius-num', max: 60, apply: (v) => { block.dataset.radius = v; rerender(); }, commit } });
+  wireAppearanceSection({ radius: { numberId: 'bn2-radius-num', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) rerender(); } }, max: 60, apply: (v) => { block.dataset.radius = v; rerender(); }, commit },
+    op: { numberId: 'bn2-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
 
   // 가변 lines — 각 줄 핸들러 바인딩
   const mutLines = (mutator) => {
@@ -442,17 +399,14 @@ export function showBanner02Properties(block, activeIdxArg) {
      *   전수 확인: data-line-text 를 쓰는 다른 경로 0건(laurel 의 .lrl-line-text 는 별개 클래스).
      *   ※laurel 도 같은 길을 먼저 갔다 — laurel-block.js:234 「우측 입력으로만 수정은 다른 컴포넌트와 불일치」 */
 
-    const sl = propPanel.querySelector(`[data-line-size="${idx}"]`);
     const sn = propPanel.querySelector(`[data-line-size-num="${idx}"]`);
     const setSize = v => {
       v = Math.max(8, Math.min(200, parseInt(v) || 16));
       mutLines(arr => { if (arr[idx]) arr[idx].size = v; });
-      if (sl) sl.value = Math.min(120, v);
       if (sn) sn.value = v;
     };
-    sl?.addEventListener('input',  () => setSize(sl.value));
     sn?.addEventListener('input',  () => setSize(sn.value));
-    sl?.addEventListener('change', commit); sn?.addEventListener('change', commit);
+    sn?.addEventListener('change', commit);   // std128 W8 — 줄 크기 슬라이더 걷음(숫자 칸 data-line-size-num 그대로)
 
     const gn = propPanel.querySelector(`[data-line-gap="${idx}"]`);
     gn?.addEventListener('change', () => {
@@ -461,23 +415,17 @@ export function showBanner02Properties(block, activeIdxArg) {
       commit();
     });
 
-    // 폰트 패밀리
-    const fontSel = propPanel.querySelector(`[data-line-font="${idx}"]`);
-    fontSel?.addEventListener('change', () => {
-      mutLines(arr => { if (arr[idx]) arr[idx].fontFamily = fontSel.value; });
-      commit();
-    });
-
-    // 굵기
-    const wSel = propPanel.querySelector(`[data-line-weight="${idx}"]`);
+    // 글꼴·굵기·자간 — 표준 Typography 칸(B7) · 키·범위 옛 그대로
+    const tp = `bn2-line-${idx}-typo`;   // 칩으로 안 연 줄은 칸이 없다 ⇒ 고르개는 있을 때만(위젯이 빈 칸에 걸면 던진다)
+    if (propPanel.querySelector(`#${tp}-font-trigger`)) wireFontPicker({ root: propPanel, p: tp, getCurrent: () => window._bn2Lines.read(block)[idx]?.fontFamily || '',
+      onPick: (raw) => { mutLines(arr => { if (arr[idx]) arr[idx].fontFamily = raw; }); commit(); } });
+    const wSel = propPanel.querySelector(`#${tp}-font-weight`);
     wSel?.addEventListener('change', () => {
       const v = Math.max(100, Math.min(900, parseInt(wSel.value) || 400));
       mutLines(arr => { if (arr[idx]) arr[idx].fontWeight = v; });
       commit();
     });
-
-    // 자간
-    const lsn = propPanel.querySelector(`[data-line-ls="${idx}"]`);
+    const lsn = propPanel.querySelector(`#${tp}-ls-number`);
     lsn?.addEventListener('change', () => {
       const v = Math.max(-20, Math.min(50, parseFloat(lsn.value) || 0));
       mutLines(arr => { if (arr[idx]) arr[idx].letterSpacing = v; });

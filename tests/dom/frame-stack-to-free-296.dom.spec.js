@@ -3,7 +3,7 @@
  *     F5 끌기가 좌표로 된다 F6 free→stack→free 왕복 — 옛 free 좌표 안 되살림 · 자리 유지 F7 다시 묶어도(rebindAll) 유지 N1 [음성] 이웃·버즈 Layout 무접촉 N2 패딩 0 N3 옛 저장본 꼴 N4 free 에서 바꾼 폭 N5 정말 겹친 자식
  * 양성대조: _convertStackToFree 를 걷으면(free 단추 없음) F1~F7 빨강 · N1 초록. F8 은 그리드 폭 줄을, F9·F10 은 transform 푸는 줄을 걷으면 빨강. 장면 준비만 evaluate — 고르기·단추·끌기·키는 진짜. 자리는 offset(레이아웃 px)으로 재 줌을 안 탄다. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page, { zoom = 100, depth = 2, grid = false } = {}) {
   await page.setViewportSize({ width: 1500, height: 1400 }); const errs = await bootApp(page);
@@ -75,7 +75,7 @@ test('F4 줌 40 — 좌표가 줌을 안 먹는다', async ({ page }) => {
 test('F5 전환 뒤 자식 끌기가 좌표로 된다', async ({ page }) => {
   const { errs, root, text } = await scene(page); await pickRoot(page, root); await toFree(page);
   const before = await page.evaluate((id) => document.getElementById(id).style.left, text);
-  const q = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, text);
+  const q = await waitStableRect(page, '#' + text).then((r) => [r.left, r.top, r.width, r.height]);
   const cx = q[0] + q[2] / 2, cy = q[1] + q[3] / 2;
   await page.mouse.dblclick(cx, cy); await raf(page);  // B안(현빈 261107): 고른 프레임의 자식은 더블클릭 진입으로 잡는다(한 번 클릭은 프레임)
   await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + q[2] * 0.1, cy, { steps: 6 }); await page.mouse.up(); await raf(page);
@@ -209,7 +209,7 @@ test('N5 [음성] 정말 겹친 자식(2px 이상)은 여전히 나란함 — al
 });
 /* 자식 프레임 끌기 — 진짜 마우스. 전환한 같은 세션에서. */
 const STEPS = 12;
-const centerOf = (page, id) => page.evaluate((id) => { const q = document.getElementById(id).getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, q.height]; }, id);
+const centerOf = (page, id) => waitStableRect(page, '#' + id).then((q) => [q.left + q.width / 2, q.top + q.height / 2, q.height]);
 const dragKid = async (page, id, to) => { const c = await centerOf(page, id); await page.mouse.click(c[0], c[1]); await raf(page); await page.mouse.click(c[0], c[1]); await raf(page); await page.mouse.move(c[0], c[1]); await page.mouse.down(); for (let i = 1; i <= STEPS; i++) { await page.mouse.move(c[0] + (to[0] - c[0]) * i / STEPS, c[1] + (to[1] - c[1]) * i / STEPS); await raf(page); } await page.mouse.up(); await raf(page); };
 test('F15 free 로 바꾼 뒤 자식 프레임이 좌표로 끌린다', async ({ page }) => {
   const { errs, root, k } = await adjScene(page); await toFree(page); const a = await page.evaluate((id) => document.getElementById(id).style.top, k);

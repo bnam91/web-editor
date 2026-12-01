@@ -155,3 +155,19 @@ test('R5 그림 없는 에셋 = GIF 저장 막힘 · 글자 블럭 GIF 목록은
   await expect(page.locator('#anim-reveal-row'), '방향 칸 숨김').toBeHidden();
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* GIF-COLOR-REVEAL-SIZE-01(0.9.14 40행 · 현빈 결정 B 261125 13:47) — 컬러 리빌 GIF 만 배율 ×1(블럭 폭 그대로 · 프레임 ≤60 · 품질·디더 손 0).
+ *   음성대조 = 슬라이드 GIF 는 ×2 그대로(slide-cell-shadow-gif S·폭 셈). */
+test('R6 ★GIF 크기 = 블럭 ×1(860×780 → 860×780 · 옛 1720×1560) · 프레임 ≤60', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => { const ab = document.querySelector('#canvas .asset-block'); ab.style.width = '860px'; ab.style.height = '780px'; });
+  await openReveal(page);
+  const g = await captureGif(page);
+  const o = await page.evaluate(() => { const ab = document.querySelector('#canvas .asset-block'); return { bw: ab.offsetWidth, bh: ab.offsetHeight }; });
+  console.log(`[R6] 블럭 ${o.bw}×${o.bh} → GIF ${g.w}×${g.h} · 프레임 ${g.n}`);
+  expect(o, '[전제] 블럭 860×780').toEqual({ bw: 860, bh: 780 });
+  expect([g.w, g.h], '★GIF = 블럭 ×1').toEqual([860, 780]);
+  expect(g.n).toBeLessThanOrEqual(60);
+  expect(g.err).toBeNull();
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

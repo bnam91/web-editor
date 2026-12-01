@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* effects-registry.dom.spec.js — 효과 «명부»와 ★「고르는 목록」 (현빈 2026-10-06 발주 · 지디 승인)
  *
  * ★발주 원문 — 「텍스트 블럭 등 이펙트 섹션에 지금은 ＋만 눌리면 바로 리플렉션이 적용되는데,
@@ -220,7 +221,7 @@ test('A6 그림자 카드 — 값(X·Y·Blur·불투명도·색상)이 텍스트
   await pick(page, 'eA');
   await page.selectOption('#asset-fx-add', 'shadow'); await page.waitForTimeout(250);
   const rows = await page.evaluate(() => [...document.querySelectorAll('#asset-fxsh-body .prop-label')].map(e => e.textContent.trim()));
-  expect(rows, '칸 = 그 절과 같은 말').toEqual(['X', 'Y', 'Blur', '불투명도', '색상']);
+  expect(rows, '칸 = 그 절과 같은 말 + Spread(★기대 바뀜 t13B-05 W1·W3 · 피그마 Effects 꼴 · 에셋 = 대성 261127 ⓐ)').toEqual(['X', 'Y', 'Blur', 'Spread', '불투명도', '색상']);
   /* ⚠️브라우저가 색을 «앞»으로 돌려 적는다(drop-shadow(rgba(...) 2px 2px 4px)) — 순서를 박지 않고 조각으로 잰다 */
   const f0 = await page.evaluate(() => document.getElementById('eA').style.filter);
   expect(f0, '기본값이 그대로 그려졌다').toContain('2px 2px 4px');
@@ -256,7 +257,7 @@ test('A7b ★전제 — ★★속성 ★없는 프레임은 ★`hidden` 이다(�
   expect(await page.evaluate(() => document.getElementById('eShF').dataset.clipContent ?? '(없음)'),
     '★전제 — 그 프레임엔 속성이 없다').toBe('(없음)');
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('eShF')).overflow),
-    '★전제 — 속성 없는 프레임의 computed overflow').toBe('hidden');
+    '★전제 — 속성 없는 프레임의 computed overflow').toBe('clip');
   expect(errs).toEqual([]);
 });
 

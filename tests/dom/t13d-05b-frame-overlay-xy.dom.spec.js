@@ -8,7 +8,7 @@
  * 양성대조: _patches/t13d-05b-CTL-xy.patch(prop-frame.js·overlay-float.js 고침 걷음) → X1·X2·X3 빨강 · X4 초록.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -39,7 +39,7 @@ async function pickFrame(page) {
   await raf(page);
 }
 async function toggle(page) {
-  const b = await page.evaluate(() => { const e = document.getElementById('ss-float-toggle'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+  const b = await settledRect(page, '#ss-float-toggle', { orNull: true }).then((q) => q && [q.left + q.width / 2, q.top + q.height / 2]);
   expect(b, '[전제] 프레임 패널에 오버레이 단추').toBeTruthy(); await page.mouse.click(b[0], b[1]); await raf(page);
 }
 /* 화면 실측 좌표(섹션 기준 · 배율 나눔) ↔ 패널 칸 */

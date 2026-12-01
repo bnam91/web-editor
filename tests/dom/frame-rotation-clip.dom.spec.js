@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* frame-rotation-clip — ★★«회전 ★0 인 아이콘이 ★프레임의 ★자르기를 ★끄지 않는다» (2026-10-12)
  *
  * ★★왜 이 벌이 있나 — ★`css/editor-blocks.css` 의 ★`.frame-block:has([data-rotation])` 는
@@ -50,7 +51,7 @@ test('R1 ★★회전 0 인 아이콘이 프레임 안에 있어도 ★★프레
   expect(s.iconFound, '★전제: 아이콘이 만들어졌다').toBe(true);
   expect(s.rots, `★전제: data-rotation 이 "0" 으로 달렸다. 잰 값 ${JSON.stringify(s.rots)}`).toEqual(['0']);
   expect(s.inline, `★전제: 프레임에 인라인 overflow 가 없다(있으면 CSS 를 못 잰다). 잰 값 ${s.inline}`).toBe('-');
-  expect(s.ov, `★★프레임이 자르기를 멈췄다 — 회전 0 짜리가 :has([data-rotation]) 를 켰다. 잰 값 ${s.ov}`).toBe('hidden');
+  expect(s.ov, `★★프레임이 자르기를 멈췄다 — 회전 0 짜리가 :has([data-rotation]) 를 켰다. 잰 값 ${s.ov}`).toBe('clip');
 });
 
 test('R2 ★★비영 회전(15도) 아이콘은 ★여전히 ★프레임 자르기를 ★푼다 (★★원래 기능 — 고침이 과하지 않다)', async ({ page }) => {
@@ -66,5 +67,5 @@ test('R3 ★음성대조 — ★아이콘이 ★없으면 ★당연히 ★hidden
   const s = await build(page, null);
   expect(errs, errs.join(' | ')).toEqual([]);
   expect(s.rots, '★전제: data-rotation 자손이 0개').toEqual([]);
-  expect(s.ov, `★아이콘도 없는데 안 자른다. 잰 값 ${s.ov}`).toBe('hidden');
+  expect(s.ov, `★아이콘도 없는데 안 자른다. 잰 값 ${s.ov}`).toBe('clip');
 });

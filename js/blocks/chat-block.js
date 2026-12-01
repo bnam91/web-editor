@@ -10,7 +10,11 @@ import { bindBlock } from '../drag-drop.js';
 /* ★BT2(2026-10-04) — 메시지별 «줄»(그리드 줄 데이터). 없으면 지금 그대로(아래 렌더 갈래는 «있을 때만» 갈린다). */
 import { lnHasLines, lnLinesHtml, lnValidateLines, lnTextMirrorHtml, lnRemark } from './line-host.js';
 import { CHAT_NUM_BOUNDS } from './chat-bounds.js';   // ⛔표를 여기 되적지 마라 — 그 파일 머리말의 까닭
-import { effSectionPadX as _effSectionPadX } from './outer-pad.js';   // ⛔사본을 되만들지 마라 — 그 파일 머리말의 까닭(두 벌이었다)
+import { effSectionPadX as _effSectionPadX } from './outer-pad.js';
+import { cssFillToSvg, isCssGradient } from '../util/css-grad-svg.js';   // grad 3/5 — 꼬리 SVG 그라데이션(Modal·Laurel 과 한 길)   // ⛔사본을 되만들지 마라 — 그 파일 머리말의 까닭(두 벌이었다)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 const CHAT_DEFAULT_MESSAGES = [
   { text: '안녕하세요! 반갑습니다 😊', align: 'left' },
@@ -56,6 +60,23 @@ function _chatNum(raw, dflt) {
   return Number.isFinite(n) ? n : dflt;
 }
 
+/* grad 3/5 — 꼬리 그라데이션을 «말풍선 몸 박스» 위 같은 선으로(userSpaceOnUse) → 꼬리가 몸에 이어 보인다.
+ *   박스 = 화면 사각형 비율로 꼬리 viewBox(19×16) 좌표에 옮김(줌 무관) · 왼쪽 꼬리는 path 가 뒤집혀 있어 gradientTransform 도 같은 뒤집기.
+ *   잴 수 없으면(배치 전 · 크기 0) 첫 칠(꼬리 자신 박스) 그대로. 단색 문서 = 손 0.
+ *   shortcut: 블럭 폭만 바뀌고 다시 안 그리는 길(재렌더 없는 리사이즈)이면 선이 낡는다, 그 길이 생기면 거기서도 부른다. */
+function syncChatTailGrads(block) {
+  block.querySelectorAll('.chb-msg').forEach((msg, idx) => {
+    const tail = msg.querySelector('.chb-tail'), bub = msg.querySelector('.chb-bubble'), defs = tail?.querySelector('defs');
+    if (!defs || !bub || !isCssGradient(bub.style.background)) return;
+    const T = tail.getBoundingClientRect(), B = bub.getBoundingClientRect();
+    if (!T.width || !T.height || !B.width || !B.height) return;
+    const kx = 19 / T.width, ky = 16 / T.height;
+    const box = { x: (B.left - T.left) * kx, y: (B.top - T.top) * ky, w: B.width * kx, h: B.height * ky };
+    const left = msg.classList.contains('chb-left');
+    defs.innerHTML = cssFillToSvg(bub.style.background, `${block.id || 'chb'}-tg${idx}`, { box, transform: left ? 'scale(-1,1) translate(-19,0)' : '' }).def;
+  });
+}
+
 function renderChatBlock(block) {
   const messages    = JSON.parse(block.dataset.messages || '[]');
   const gap         = _chatNum(block.dataset.gap, 8);
@@ -65,6 +86,7 @@ function renderChatBlock(block) {
   const colorLeft   = block.dataset.colorLeft  || _chatToken('--preset-chat-text-left', '#111111');
   const colorRight  = block.dataset.colorRight || _chatToken('--preset-chat-text-right', '#ffffff');
   const radius      = _chatNum(block.dataset.radius, 16);
+  const _chbCorners = readCorners(block.dataset, 'radius', radius);   // 모서리 따로(7-3) — 말풍선마다 같은 네 값(오른쪽 말풍선도 뒤집지 않음)
   const padding     = _chatNum(block.dataset.padding, 16);
   // 말풍선 "내부" 패딩(텍스트↔버블 경계). block.dataset.padding은 블록 "바깥" 패딩이라 별개.
   // 하위호환: 명시적으로 설정된 경우에만 인라인 주입 → 미설정 시 CSS 기본(.chb-bubble {padding:10px 14px}) 보존.
@@ -93,12 +115,15 @@ function renderChatBlock(block) {
 
   block.innerHTML = messages.map((msg, idx) => {
     const isLeft = msg.align !== 'right';
-    const bg     = isLeft ? bgLeft  : bgRight;
+    const bg     = isLeft ? (block.dataset.fillHidden === '1' ? 'transparent' : bgLeft) : bgRight;   // 157 Fill 눈 — 숨김 키(setFillHiddenKey)면 좌측 몸·꼬리 칠만 안 함 · 색 키 그대로
     const color  = isLeft ? colorLeft : colorRight;
     const dir    = isLeft ? 'left' : 'right';
     const tailTransform = isLeft ? 'transform="scale(-1,1) translate(-19,0)"' : '';
     // width/height는 인라인 style로 — CSS(.chb-tail{width:19px;height:16px})가 presentation 속성을 덮으므로 style로만 적용돼야 시각 반영됨.
-    const tail = `<svg class="chb-tail" viewBox="0 0 19 16" xmlns="http://www.w3.org/2000/svg" style="fill:${bg};width:${tailW}px;height:${tailH}px;bottom:${tailBottom}px"><path d="${CHAT_TAIL_PATH}" ${tailTransform}/></svg>`;
+    // grad 3/5 — css 그라데이션은 SVG fill 에 못 들어간다 → <defs> 정의(첫 칠 = 꼬리 자신 박스 · 렌더 끝 syncChatTailGrads 가 몸 박스로 맞춤)
+    const tailFill = cssFillToSvg(bg, `${block.id || 'chb'}-tg${idx}`);
+    const tailDefs = tailFill.def ? `<defs>${tailFill.def}</defs>` : '';
+    const tail = `<svg class="chb-tail" viewBox="0 0 19 16" xmlns="http://www.w3.org/2000/svg" style="fill:${tailFill.fill};width:${tailW}px;height:${tailH}px;bottom:${tailBottom}px">${tailDefs}<path d="${CHAT_TAIL_PATH}" ${tailTransform}/></svg>`;
 
     // 프로필 영역(이미지만) + 이름은 말풍선 위에 별도 위치
     let profileHtml = '';
@@ -139,7 +164,7 @@ function renderChatBlock(block) {
     // bubblePadding 미설정(null) 시엔 인라인 padding 미주입 → CSS 10px 14px 기본 보존(무회귀).
     // 텍스트는 .chb-btext로 분리(편집 대상). data-msg-idx는 편집 타깃인 .chb-btext에 둔다.
     const padCss = (bubblePadding != null) ? `;padding:${bubblePadding}px` : '';
-    const wrapHtml = `<div class="chb-wrap" style="padding-bottom:${tailPadB}px;max-width:${bubbleMaxW}%">${nameHtml}<div class="chb-bubble" style="background:${bg};color:${color};font-size:${fontSize}px;border-radius:${radius}px${padCss}">${starsHtml}${lnHasLines(msg.lines) ? lnLinesHtml(msg.lines, idx) : `<div class="chb-btext" data-msg-idx="${idx}">${msg.text}</div>`}</div>${tail}</div>`;
+    const wrapHtml = `<div class="chb-wrap" style="padding-bottom:${tailPadB}px;max-width:${bubbleMaxW}%">${nameHtml}<div class="chb-bubble" style="background:${bg};color:${color};font-size:${fontSize}px;border-radius:${_chbCorners ? cornersCss(_chbCorners) : radius + 'px'}${padCss}">${starsHtml}${lnHasLines(msg.lines) ? lnLinesHtml(msg.lines, idx) : `<div class="chb-btext" data-msg-idx="${idx}">${msg.text}</div>`}</div>${tail}</div>`;
     const inner = isLeft ? `${profileHtml}${wrapHtml}` : `${wrapHtml}${profileHtml}`;
     return `<div class="chb-msg chb-${dir}" style="margin-bottom:${gap}px;gap:${profileGap}px">${inner}</div>`;
   }).join('');
@@ -147,6 +172,7 @@ function renderChatBlock(block) {
   block.querySelectorAll('.chb-profile-name[data-name-idx]').forEach(el => {
     el.textContent = messages[parseInt(el.dataset.nameIdx)]?.profileName || '';
   });
+  syncChatTailGrads(block);
 
   // 패딩 제외(full-bleed): 섹션 좌우패딩 무시 — 음수마진 + calc 확장폭으로 섹션 가장자리까지 확장.
   // 에셋블럭 패턴 미러. 매 렌더 재적용(idempotent), off면 인라인 스타일 클리어(무회귀).
@@ -179,6 +205,7 @@ function renderChatBlock(block) {
         if (msgs[idx].text !== newText) {
           msgs[idx].text = newText;
           block.dataset.messages = JSON.stringify(msgs);
+          syncChatTailGrads(block);   // 말풍선 크기가 바뀌었다 → 꼬리 그라데이션 선 다시 맞춤
           window.pushHistory?.('채팅 메시지 편집');
           window.scheduleAutoSave?.();
           // 우측 prop-chat 패널이 열려있다면 textarea sync

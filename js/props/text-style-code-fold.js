@@ -9,7 +9,6 @@
  * ★기본 = 접힘(원문 「너무 복잡해 보여」) · 펼친 상태는 이 세션 동안 그리고 이 사람 브라우저에 기억(편의 · 실패해도 동작).
  * ★«숨김»은 style.display — hidden 속성은 display 클래스에 진다(이 레포 메모).
  * 검사: tests/dom/text-style-code-fold.dom.spec.js */
-import { disclosureChevronHtml } from './_helpers.js';
 import { tsCodeRowId } from './text-style-code-field.js';   /* 줄 id 정본 — ⛔여기서 다시 짓지 않는다 */
 
 const LS_KEY = 'goditor.textStyleCodeFold.open';
@@ -24,43 +23,43 @@ function _writeOpen(v) {
   try { localStorage.setItem(LS_KEY, _open ? '1' : '0'); } catch (_) { /* 저장 못 해도 이 세션은 기억한다 */ }
 }
 
-/** 패널 안 «번호» 줄(prefix-hl/dot/ul-code-row)을 «스타일 번호 N» 카드 하나에 모아 접는다. 줄이 없으면 아무것도 안 한다. 돌려주는 값 = 머리 요소|null.
- *  1120b B5(현빈 261120 · 시안 v11.3 «스타일 번호» 카드) — 꼴 = Effects 효과 카드 부품 그대로(.prop-cell-card > .prop-cell-card-header(쉐브론 + .prop-cell-card-title) + .prop-cell-card-body).
- *  줄은 «옮길» 뿐이다(요소째 이동 — id·복사/붙여넣기 배선 그대로). 위 10px(--ui-space-2_5) · 머리 왼쪽 정렬은 시안 mk113-card 값(새 CSS 0 · 인라인 토큰). */
+/** 패널 안 «번호» 줄(prefix-hl/dot/ul-code-row)을 한 자리(맨 div · #<p>-code-fold-body)에 모으고, 그 줄이 든 절 머리 «엔드슬롯» 단추(#<p>-code-fold-toggle)로 보이기/숨기기. 줄이 없으면 아무것도 안 한다. 돌려주는 값 = 단추|null.
+ *  ★16:42 ⑳(현빈 QA · 261126) — 옛 «스타일 번호 N» 카드(1120b B5 · .prop-cell-card) → 절 머리 엔드슬롯 토글(Position «슬라이드 모드» txt-rot-slide 꼴 · .prop-chain-btn[data-part=end-slot]).
+ *   근거: 현빈 1020 원문 「일괄로 토글로 접어둘수 있게」(머리말) — 토글 «하나»는 그대로 · 자리만 카드 머리 → 절 머리 끝 칼럼.
+ *  줄은 «옮길» 뿐이다(요소째 이동 — id·복사/붙여넣기 배선 그대로). 기본 = 꺼짐(숨김) · 켬/끔 기억 키 그대로(LS_KEY). */
+const _CODE_ICON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M5.5 2 4.5 12M9.5 2l-1 10M2.5 5h9.5M2 9h9.5"/></svg>';   // «#» = 번호
 export function wireStyleCodeFold(propPanel, p = 'txt') {
   if (!propPanel) return null;
   const rows = ['hl', 'dot', 'ul'].map((k) => propPanel.querySelector('#' + tsCodeRowId(p, k))).filter(Boolean);
   if (!rows.length) return null;
   const was = propPanel.querySelector(`#${p}-code-fold-toggle`);
-  if (was) return was;   // 같은 패널에 두 번 불려도 카드는 하나
-  const card = document.createElement('div');
-  card.className = 'prop-cell-card';
-  card.id = `${p}-code-fold-card`;
-  card.style.marginTop = 'var(--ui-space-1_5)';   // 줄 사이 6(QA dev37 묶음 2 · 10 이던 것)
-  const head = document.createElement('div');
-  head.className = 'prop-cell-card-header';
-  head.id = `${p}-code-fold-toggle`;
-  head.setAttribute('role', 'button');
-  head.tabIndex = 0;
-  head.style.cssText = 'justify-content:flex-start;gap:var(--ui-space-1);';
+  if (was) return was;   // 같은 패널에 두 번 불려도 단추는 하나
   const body = document.createElement('div');
-  body.className = 'prop-cell-card-body';
   body.id = `${p}-code-fold-body`;
-  head.setAttribute('aria-controls', body.id);
-  rows[0].parentNode.insertBefore(card, rows[0]);
-  card.append(head, body);
+  rows[0].parentNode.insertBefore(body, rows[0]);
   rows.forEach((r) => { r.style.display = ''; body.appendChild(r); });
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'prop-chain-btn';
+  btn.id = `${p}-code-fold-toggle`;
+  btn.dataset.part = 'end-slot';
+  btn.setAttribute('aria-controls', body.id);
+  btn.innerHTML = _CODE_ICON;
+  /* 자리 = 줄이 든 절의 머리(묶음 안 몸이면 묶음 머리) · 머리가 없으면(옛 꼴) 줄 묶음 바로 위 */
+  const sect = body.closest('.prop-section[data-sec]');
+  const head = sect?.querySelector(':scope > .prop-sec-head') || sect?.closest('.prop-sec-group')?.querySelector(':scope > .prop-sec-head');
+  if (head) head.appendChild(btn); else body.parentNode.insertBefore(btn, body);
   const paint = () => {
     const open = _readOpen();
-    head.setAttribute('aria-expanded', open ? 'true' : 'false');
-    head.title = open ? '스타일 번호 칸 접기' : '스타일 번호 칸 펼치기';
-    head.innerHTML = `${disclosureChevronHtml(open)}<span class="prop-cell-card-title" style="flex:1 1 auto;">스타일 번호 ${rows.length}</span>`;
-    card.classList.toggle('expanded', open);
+    btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.classList.toggle('active', open);
+    btn.title = open ? `스타일 번호 ${rows.length}줄 숨기기` : `스타일 번호 ${rows.length}줄 보이기`;
+    btn.setAttribute('aria-label', `스타일 번호 ${rows.length}`);
     body.hidden = !open;
+    body.style.display = open ? '' : 'none';   // hidden 속성은 display 클래스에 진다(머리말)
   };
-  const toggle = () => { _writeOpen(!_readOpen()); paint(); };
-  head.addEventListener('click', toggle);
-  head.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  btn.addEventListener('click', () => { _writeOpen(!_readOpen()); paint(); });
   paint();
-  return head;
+  return btn;
 }

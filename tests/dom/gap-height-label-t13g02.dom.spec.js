@@ -1,12 +1,13 @@
 /* t13G-02 갭 높이 라벨(관리자만 · js/gap-height-label.js · 현빈 261122 시안 승인).
- *   G1 일반 계정 = 갭을 골라도 라벨 0(★양성대조 짝 = G2 — 같은 장면에서 관리자만 다르다)
+ *   ★기대 바뀜(319 GAP-HEIGHT-LABEL-ALL-USERS-01 · 현빈 11573 «H 숫자 뱃지는 일반계정에 들어가도 될듯»): 관리자 게이트 걷음
+ *   G1 일반 계정 = 갭 하나 고르면 «H N»(옛 기대 = 라벨 0 · 관리자만) · G1b 미리보기 모드 = 라벨 0(숨김은 그대로)
  *   G2 관리자 = 갭 하나 고르면 «H N»(N = offsetHeight) · 자리 = 블럭 오른쪽 · 세로 가운데 · #canvas 밖(#ss-handles-overlay) · 리사이즈 손잡이 0
  *   G3 라벨 누름 → 입력(값 전체 선택) → 120 Enter = 높이 120 · 우측 패널 #gap-number 120 · 라벨 120 · ⌘Z 한 번 = 원래 높이
  *   G4 Esc = 취소(높이·이력 무변) · 입력 중 Backspace 가 블럭을 안 지운다
  *   G5 저장본(serializeProject)에 라벨 0 · 고름 풀면 라벨 사라짐
  *   G6~G8 상한 2000(현빈 261122 · GAP_MAX 하나) — 라벨 2000 들어감 · 2001 → 2000 / 패널 숫자칸 2001 → 높이·칸 2000 / 슬라이더 끝 = 2000 · 슬라이더·숫자칸 max = GAP_MAX
  *   G9 옛 저장본에 상한 넘는 갭(2500) — 저장 → 다시 열기 · 라벨 열고 Enter(값 안 바꿈) 해도 그대로(조용히 안 깎임) · 실측값을 적는다
- *   변이(실측 261122): _isAdmin 을 true 로 박으면 G1 빨강 · 입력 key 의 stopPropagation 을 빼면 G3 빨강(Enter 가 에디터로 샌다).
+ *   변이(실측 261122): 입력 key 의 stopPropagation 을 빼면 G3 빨강 — (옛 줄: _isAdmin 을 true 로 박으면 G1 빨강 · 319 로 게이트가 없어짐) · 입력 key 의 stopPropagation 을 빼면 G3 빨강(Enter 가 에디터로 샌다).
  *     ※ _apply 의 pushHistory 를 빼도 G3 ⌘Z 는 초록 — 이력이 이 높이 바뀜을 따로 잡는다. pushHistory 는 패널(prop-gap.js)과 같은 길이라 둔다(⌘Z 한 번 = 원래 값은 G3 이 잰다). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -28,10 +29,23 @@ async function scene(page, admin) {
 }
 const H = (page, gid) => page.evaluate((id) => Math.round(document.getElementById(id).offsetHeight), gid);
 
-test('G1 일반 계정 — 갭을 골라도 라벨 0', async ({ page }) => {
+test('G1 일반 계정 — 갭 하나 고르면 «H N»(319 · 관리자 게이트 없음)', async ({ page }) => {
   const { errs, gid } = await scene(page, false);
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), gid), '[전제] 갭 고름').toBe(true);
-  expect(await page.evaluate(() => document.querySelectorAll('.gap-h-label').length)).toBe(0);
+  expect(await page.evaluate(() => window.animGifVisible?.(true, window.__admin?.state?.() ?? null)), '[전제] 일반 계정(관리자 판정 false)').toBe(false);
+  await expect.poll(() => page.evaluate(() => document.querySelectorAll('.gap-h-label').length), { message: '일반 계정도 라벨 하나' }).toBe(1);
+  const r = await page.evaluate((id) => ({ h: document.querySelector('.gap-h-label').dataset.h, oh: String(Math.round(document.getElementById(id).offsetHeight)) }), gid);
+  expect(r.h, '라벨 값 = 갭 높이').toBe(r.oh);
+  expect(errs).toEqual([]);
+});
+
+test('G1b 미리보기 모드 — 일반 계정이어도 라벨 0(숨김 그대로)', async ({ page }) => {
+  const { errs } = await scene(page, false);
+  await page.evaluate(() => window.enterPreview());
+  expect(await page.evaluate(() => document.body.classList.contains('preview-mode')), '[전제] 미리보기').toBe(true);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const vis = await page.evaluate(() => [...document.querySelectorAll('.gap-h-label')].filter((l) => l.isConnected && getComputedStyle(l).display !== 'none' && l.getBoundingClientRect().width > 0).length);
+  expect(vis, '미리보기에선 보이는 라벨 0').toBe(0);
   expect(errs).toEqual([]);
 });
 
@@ -112,13 +126,14 @@ test('G7 상한 2000 — 패널 숫자칸 2001 = 높이·칸 2000 · 2000 = 들�
   expect(errs).toEqual([]);
 });
 
-test('G8 상한 2000 — 슬라이더 끝 = 2000 · 슬라이더·숫자칸 max = GAP_MAX', async ({ page }) => {
+/* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 슬라이더 끝 대신 숫자 칸 change 가 상한으로 자른다 */
+test('G8 상한 2000 — 숫자칸 max = GAP_MAX · 2001 change = 2000', async ({ page }) => {
   const { errs, gid } = await scene(page, true);
-  await page.waitForSelector('#gap-slider');
-  expect(await page.evaluate(() => [document.getElementById('gap-slider').max, document.getElementById('gap-number').max])).toEqual(['2000', '2000']);
-  await page.evaluate(() => { const s = document.getElementById('gap-slider'); s.value = '2001'; s.dispatchEvent(new Event('input', { bubbles: true })); });   // 브라우저가 max 로 죈다
+  await page.waitForSelector('#gap-number');
+  expect(await page.evaluate(() => document.getElementById('gap-number').max)).toBe('2000');
+  await page.evaluate(() => { const s = document.getElementById('gap-number'); s.value = '2001'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); });
   await expect.poll(() => H(page, gid)).toBe(2000);
-  expect(await page.evaluate(() => document.getElementById('gap-slider').value)).toBe('2000');
+  expect(await page.evaluate(() => document.getElementById('gap-number').value)).toBe('2000');
   expect(errs).toEqual([]);
 });
 
@@ -139,7 +154,7 @@ test('G9 옛 저장본의 상한 넘는 갭(2500) — 다시 열어도 · 라벨
   await page.click('.gap-h-label'); await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => document.querySelector('.gap-h-label').classList.contains('is-editing'))).toBe(false);
   expect(await H(page, gid), '★값 안 바꾸고 Enter = 그대로(조용히 안 깎임)').toBe(2500);
-  expect(await page.evaluate(() => [document.getElementById('gap-number').value, document.getElementById('gap-slider').value]), '패널 = 숫자 2500 그대로 · 슬라이더는 끝(2000)에 선다').toEqual(['2500', '2000']);
+  expect(await page.evaluate(() => document.getElementById('gap-number').value), '패널 = 숫자 2500 그대로(★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 슬라이더 칸 걷힘)').toBe('2500');
   expect(errs2).toEqual([]);
 });
 

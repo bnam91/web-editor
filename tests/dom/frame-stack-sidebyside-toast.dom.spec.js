@@ -7,7 +7,7 @@
  *   SB2 가 짝(자식이 있으면 토스트 없이 바뀐다 — 토스트가 아무 때나 뜨는 것이 아니다).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page, sideBySide, nKids = 3) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -38,7 +38,7 @@ async function scene(page, sideBySide, nKids = 3) {
 async function pressStack(page, fr) {
   const dialogs = [];
   page.on('dialog', d => { dialogs.push(d.message()); d.dismiss().catch(() => {}); });
-  const r = await page.evaluate((id) => { const e = document.getElementById(id).getBoundingClientRect(); return { x: e.left + e.width * 0.9, y: e.top + e.height * 0.9 }; }, fr);
+  const r = await waitStableRect(page, '#' + fr).then((e) => ({ x: e.left + e.width * 0.9, y: e.top + e.height * 0.9 }));
   await page.mouse.click(r.x, r.y);
   await page.waitForSelector('#ss-to-stack-btn', { timeout: 5000 });
   await page.click('#ss-to-stack-btn');

@@ -1,0 +1,50 @@
+/* rpqa-q326-pos-align.dom.spec.js — 0.9.14_t1 326 POSITION-ALIGN-6-CONSISTENT-01 (현빈 11577 · 탑 t1 ③)
+ *   Position 절 정렬 단추 — 흐름 안 = 가로 셋(에셋처럼 3 · 공통 부품 flowAlignDisabledHTML · disabled + 까닭) → IAL 켜면 여섯(부모 기준 · 씀).
+ *   텍스트는 흐름 정렬 키가 없어 셋은 disabled(새 저장 키 0) · 에셋 = 제 흐름 3칸(살아 있음) 그대로.
+ *   ★빨강 기대(바탕 f4c02dff5): A1(흐름 텍스트 = 여섯 disabled). A2 = 지킴(에셋 3 → 6 · 바탕도 초록). */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+async function scene(page) {
+  await page.setViewportSize({ width: 1700, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(() => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    c.insertAdjacentHTML('beforeend', '<div class="section-block" data-section="1" id="sec1" style="position:relative;height:420px"><div class="section-hitzone"></div><div class="section-inner" id="inner1"></div></div>');
+    window.rebindAll?.();
+  });
+  return errs;
+}
+const align = (page) => page.evaluate(() => {
+  const sec = document.querySelector('#panel-right .prop-section[data-sec="position"]');
+  const fl = [...(sec?.querySelectorAll('[data-float-align]') || [])];
+  return { n: fl.length, dis: fl.filter((b) => b.disabled).length, own: sec?.querySelectorAll('#asset-align-group [data-align]').length || 0 };
+});
+
+test('A1 흐름 텍스트 = 정렬 가로 셋(disabled) → IAL 켜면 여섯(씀)', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => {
+    document.getElementById('sec1').classList.add('selected');
+    window.addTextBlock('body'); const tb = [...document.querySelectorAll('.frame-block[data-text-frame] .text-block')].pop();
+    window.deselectAll?.(); window.selectBlock?.(tb.id || tb.closest('.frame-block').id); window.showTextProperties(tb);
+  });
+  await page.waitForSelector('#txt-overlay-toggle');
+  expect(await align(page), '흐름 = 가로 셋 · 전부 disabled').toEqual({ n: 3, dis: 3, own: 0 });
+  await page.locator('#txt-overlay-toggle').click();
+  await expect.poll(() => align(page), 'IAL 켬 = 여섯 · 씀').toEqual({ n: 6, dis: 0, own: 0 });
+  expect(errs).toEqual([]);
+});
+
+test('A2 [지킴] 에셋 — 흐름 = 제 3칸(살아 있음 · 공통 셋 없음) → IAL 켜면 여섯', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => {
+    document.getElementById('sec1').classList.add('selected');
+    window.addAssetBlock(); const ab = [...document.querySelectorAll('#sec1 .asset-block')].pop(); ab.id = 'aQ';
+    window.selectBlock('aQ'); document.activeElement?.blur?.();
+  });
+  await page.waitForSelector('#asset-float-toggle');
+  expect(await align(page)).toEqual({ n: 0, dis: 0, own: 3 });
+  await page.locator('#asset-float-toggle').click();
+  await expect.poll(() => align(page)).toEqual({ n: 6, dis: 0, own: 0 });
+  expect(errs).toEqual([]);
+});

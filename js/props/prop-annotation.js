@@ -3,11 +3,21 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, escHtml, checkHTML, wireNumberScrub } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = 표준(std128 W8b R1)
+import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillKindOfCss, setFillKindName, fillHiddenOf, setFillHiddenKey, fillLast } from './_fill-section.js';
+const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
+
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLES_CSS, STROKE_POP_WHY } from './_stroke-section.js';
 /* ★1017t1h3 — 「고른 글자만」 한 벌. ⛔선택을 여기서 따로 저장하지 않는다(_text-selection.js 머리말 ⛔). */
 import { getSavedTextSelection, withTextSelection, applyStyleToRange } from './_text-selection.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, appearanceSlotNumberHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3 · annotation)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
+import { layoutPadSlotHTML, layoutSizeRowHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout 패딩 슬롯(C3)
 
 // ── 프리셋 ───────────────────────────────────────────────────────────────
 /* ★1013t1A2 — 프리셋은 «색·선·시작점»만 바꾼다. 글자 크기(옛 16)는 뺐다: 기본이 24 가 됐는데
@@ -123,6 +133,7 @@ function _writeProps(block, partial) {
   if ('labelImageSize'   in partial) block.dataset.labelImageSize   = String(partial.labelImageSize);
   if ('labelImageRadius' in partial) block.dataset.labelImageRadius = String(partial.labelImageRadius);
   if ('labelBorderStyle' in partial) block.dataset.labelBorderStyle = String(partial.labelBorderStyle);
+  if ('lineStyle' in partial) { if (partial.lineStyle === 'dashed' || partial.lineStyle === 'dotted') block.dataset.lineStyle = partial.lineStyle; else delete block.dataset.lineStyle; }   // 실선 = 키 없음(옛 바이트)
   if ('labelBorderWidth' in partial) block.dataset.labelBorderWidth = String(partial.labelBorderWidth);
   if ('labelPad' in partial) {   // ★1017t1h5 — null = CSS 기본으로 되돌림(키 삭제)
     if (partial.labelPad == null) delete block.dataset.labelPad;
@@ -260,6 +271,7 @@ function _rerenderAnnotation(block) {
   if (line) {
     line.setAttribute('stroke', st.strokeColor);
     line.setAttribute('stroke-width', String(st.strokeWidth));
+    { const d = window.annotLineDash?.(st.lineStyle, st.strokeWidth) || ''; if (d) line.setAttribute('stroke-dasharray', d); else line.removeAttribute('stroke-dasharray'); }   // 선 꼴(⫶) · 굵기 바뀌면 같이 다시 잰다
   }
 
   // anchor 노드 교체 — ★1013t2C7-pre 한 벌(js/blocks/annotation-block.js annotRedrawAnchor)
@@ -362,7 +374,7 @@ export function showAnnotationProperties(block) {
       sec('content', `
       <div class="prop-row">
         <div class="prop-align-group" id="annot-label-mode-group">
-          <button class="prop-align-btn ${st.labelMode === 'text' ? 'active' : ''}" data-mode="text" title="텍스트">
+          <button class="prop-align-btn ${st.labelMode === 'text' ? 'active' : ''}" data-mode="text" title="텍스트 — 캔버스에서 라벨을 더블클릭해 글을 고칩니다 · Enter 줄바꿈 · ⌘Enter/Esc 마침">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="system-ui">Aa</text></svg>
           </button>
           <button class="prop-align-btn ${st.labelMode === 'image' ? 'active' : ''}" data-mode="image" title="이미지">
@@ -370,8 +382,7 @@ export function showAnnotationProperties(block) {
           </button>
         </div>
       </div>
-      ${st.labelMode === 'text' ? `
-      <div class="prop-hint">캔버스에서 라벨을 더블클릭해 글을 고칩니다 · Enter 줄바꿈 · ⌘Enter/Esc 마침</div>` : `
+      ${st.labelMode === 'text' ? '' /* std128 W8 — 옛 prop-hint(글 고치는 길) → 위 «텍스트» 단추 title */ : `
       <div class="prop-row">
         <button class="prop-btn" id="annot-label-img-upload" style="width:100%;padding:8px 12px;">
           ${st.labelImageSrc ? '이미지 변경' : '이미지 업로드'}
@@ -385,13 +396,9 @@ export function showAnnotationProperties(block) {
         <button class="prop-btn" id="annot-label-img-remove" style="width:100%;padding:6px 12px;font-size:12px;color:var(--ui-text-muted);">이미지 제거</button>
       </div>
       ` : ''}`}`),
-      // 옛 「라벨 위치」 — id 보존(annot-label-pos-section)
-      sec('position', `
-      <div class="prop-row">
-        <input type="number" class="prop-number" id="annot-label-dx" min="${LIM.labelDx.min}" max="${LIM.labelDx.max}" step="1" value="${st.labelDx}" title="가로(dx)">
-        <input type="number" class="prop-number" id="annot-label-dy" min="${LIM.labelDy.min}" max="${LIM.labelDy.max}" step="1" value="${st.labelDy}" title="세로(dy)">
-      </div>
-      <button class="prop-btn-full" id="annot-label-reset"${manual ? '' : ' disabled'}>자동 배치로 되돌리기</button>`, { id: 'annot-label-pos-section' }),
+      /* std128 W8b R1(현빈 261127 02:01 GO) — Position = 표준 몸(블럭 자리 · 주석은 흐름 밖 떠 있기 없음 ⇒ 정렬·X/Y disabled + 까닭 툴팁 · 회전 없음)
+         옛 dx/dy(라벨만 덧 이동 · 키 labelDx/Dy)는 뜻이 달라 아래 special «Label Offset» 으로 옮김 — 키·id 무변 */
+      sec('position', positionSectionHTML({ prefix: 'annot', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'annot', rotCan: false }) }),
       // 옛 「치수선」(치수선만) + 라벨 이미지 크기 / 라벨 너비
       sec('size', `${st.annotKind === 'dim' ? `
     <!-- ★★t3-01 사이즈 스티커(치수선) — ★이 절은 ★annotKind==='dim' 일 때만 그린다.
@@ -401,7 +408,7 @@ export function showAnnotationProperties(block) {
         <span class="prop-label">크기</span>
         <input type="text" class="prop-text" id="annot-dim-val" placeholder="수치입력" value="${_dimValOf(st)}" style="flex:1;min-width:0">
         <select class="prop-select" id="annot-dim-unit">
-          ${['mm', 'cm', 'm', 'inch', 'px', ''].map((u) => `<option value="${u}"${st.dimUnit === u ? ' selected' : ''}>${u || '(없음)'}</option>`).join('')}
+          ${['mm', 'cm', 'm', 'inch', 'px', ''].map((u) => `<option value="${u}"${st.dimUnit === u ? ' selected' : ''}>${u || '없음'}</option>`).join('')}
         </select>
       </div>
       <div class="prop-row">
@@ -413,80 +420,51 @@ export function showAnnotationProperties(block) {
           ${['auto', 'h', 'v'].map((a) => `<button class="prop-align-btn${st.dimAxis === a ? ' active' : ''}" data-axis="${a}" title="${a === 'auto' ? '두 점을 잇는 방향 그대로' : a === 'h' ? '가로로만 잰다' : '세로로만 잰다'}">${a === 'auto' ? '자동' : a === 'h' ? '가로' : '세로'}</button>`).join('')}
         </div>
       </div>
+      <!-- ★표준 Layout(C3 · 현빈 261124 L-4/7) — «자세히» 다섯 줄 슬라이더 걷음 → 숫자 + 라벨 끌기(끝 단추 없음) · id·키·범위 무변 -->
       <details class="prop-details" id="annot-dim-more">
         <summary class="prop-label" style="cursor:pointer;padding:4px 0">자세히</summary>
-        <div class="prop-row">
-          <span class="prop-label">치우침</span>
-          <input type="range" class="prop-slider" id="annot-dim-off" min="-200" max="200" step="1" value="${st.dimOffset}">
-          <input type="number" class="prop-number" id="annot-dim-off-num" min="-200" max="200" step="1" value="${st.dimOffset}">
-        </div>
-        <div class="prop-row">
-          <span class="prop-label">좌우</span>
-          <input type="range" class="prop-slider" id="annot-dim-slide" min="-200" max="200" step="1" value="${st.dimSlide}">
-          <input type="number" class="prop-number" id="annot-dim-slide-num" min="-200" max="200" step="1" value="${st.dimSlide}">
-        </div>
+        ${layoutSlotNumberHTML({ id: 'annot-dim-off-num', label: '치우침', value: st.dimOffset, min: -200, max: 200 })}
+        ${layoutSlotNumberHTML({ id: 'annot-dim-slide-num', label: '좌우', value: st.dimSlide, min: -200, max: 200 })}
         <div class="prop-row">
           ${checkHTML({ id: 'annot-dim-ext', label: '보조선', checked: st.dimShowExt })}   <!-- 현빈 261123 «온/오프 = 체크» -->
           <select class="prop-select" id="annot-dim-extstyle">
             ${[['solid', '실선'], ['dashed', '대시'], ['dotted', '점선']].map(([v, n]) => `<option value="${v}"${st.dimExtStyle === v ? ' selected' : ''}>${n}</option>`).join('')}
           </select>
         </div>
-        <div class="prop-row">
-          <span class="prop-label">간격</span>
-          <input type="range" class="prop-slider" id="annot-dim-gap" min="0" max="40" step="1" value="${st.dimGap}">
-          <input type="number" class="prop-number" id="annot-dim-gap-num" min="0" max="40" step="1" value="${st.dimGap}">
-        </div>
-        <div class="prop-row">
-          <span class="prop-label">넘침</span>
-          <input type="range" class="prop-slider" id="annot-dim-over" min="0" max="40" step="1" value="${st.dimOver}">
-          <input type="number" class="prop-number" id="annot-dim-over-num" min="0" max="40" step="1" value="${st.dimOver}">
-        </div>
-        <div class="prop-row">
-          <span class="prop-label">글 띄움</span>
-          <input type="range" class="prop-slider" id="annot-dim-lift" min="0" max="40" step="1" value="${st.dimLabelLift}">
-          <input type="number" class="prop-number" id="annot-dim-lift-num" min="0" max="40" step="1" value="${st.dimLabelLift}">
-        </div>
+        ${layoutSlotNumberHTML({ id: 'annot-dim-gap-num', label: '간격', value: st.dimGap, min: 0, max: 40 })}
+        ${layoutSlotNumberHTML({ id: 'annot-dim-over-num', label: '넘침', value: st.dimOver, min: 0, max: 40 })}
+        ${layoutSlotNumberHTML({ id: 'annot-dim-lift-num', label: '글 띄움', value: st.dimLabelLift, min: 0, max: 40 })}
       </details>` : ''}${st.labelMode === 'text' ? '' : `
-      <div class="prop-row">
-        <span class="prop-label">크기(정사각)</span>
-        <input type="range" class="prop-slider" id="annot-img-size" min="40" max="400" step="4" value="${st.labelImageSize}">
-        <input type="number" class="prop-number" id="annot-img-size-num" min="20" max="800" step="1" value="${st.labelImageSize}">
-      </div>`}
+      ${layoutSizeRowHTML({ prefix: 'annot-img-size', one: { id: 'annot-img-size-num', label: '크기', icon: 'px', min: 20, max: 800, value: st.labelImageSize } })}`}   <!-- C3 — 슬라이더 걷음(숫자 칸 범위 20~800 그대로) -->
       ${st.labelMode !== 'image' ? `
-      <div class="prop-row">
-        <span class="prop-label">너비</span>
-        <input type="number" class="prop-number" id="annot-label-w" min="${LIM.labelWidth.min}" max="${LIM.labelWidth.max}" step="1" value="${st.labelWidth ?? ''}" placeholder="자동" title="라벨 너비(px) — 비우면 글 길이만큼">
-        <button class="prop-btn" id="annot-label-w-auto" type="button"${st.labelWidth == null ? ' disabled' : ''} title="글 길이만큼">자동</button>
-      </div>
+      ${layoutSizeRowHTML({ prefix: 'annot-label', chain: { on: false, blocked: LAY_AUTO_WHY },   /* ★L4b(현빈 L-2) — 옛 «자동» 단추 → 너비 모드 드롭다운(고정/자동 · 이미 있는 두 모드만) · 높이 = 글(칸 없음) · id·키(labelWidth)·범위 무변 */
+        w: { id: 'annot-label-w', min: LIM.labelWidth.min, max: LIM.labelWidth.max, value: st.labelWidth ?? '', auto: st.labelWidth == null },
+        mode: { w: { id: 'annot-label-w-mode', value: st.labelWidth == null ? 'auto' : 'fixed', options: [['fixed', ...LAY_SIZING.fixed], ['auto', ...LAY_SIZING.hug]] } } })}
       ` : ''}`),
-      sec('padding', `
-      <div class="prop-row">
-        <span class="prop-label">여백</span>
-        <input type="range" class="prop-slider" id="annot-label-pad" min="0" max="24" step="1" value="${st.labelPad ?? 8}">
-        <input type="number" class="prop-number" id="annot-label-pad-num" min="0" max="24" step="1" value="${st.labelPad ?? 8}">
-      </div>`),
+      /* ★표준 Layout 패딩 슬롯(C3 · 현빈 261124 L-4/7) — 사방 한 값 한 칸 · 옛 슬라이더 걷음 · id·키·0~24 무변 */
+      sec('padding', layoutPadSlotHTML({ allId: 'annot-label-pad-num', all: st.labelPad ?? 8, max: 24 })),
       // 모서리(radius)는 어디서나 Appearance(§8 Q2) — 라벨 이미지 라운드 · 치수선 라벨 모서리
       /* ★표준 Appearance A3(지디 261124 (가)) — 표준 R = 치수선 라벨 모서리(부품 · 치수선만) · 라벨 그림 라운드 = 아래 슬롯 «숫자 + 라벨 끌기» 한 줄(부위 R · 끝 단추 없음) · 옛 슬라이더 둘 걷음 · id·키·0~50 무변 */
-      sec('appearance', `${st.annotKind === 'dim' ? appearanceSectionHTML({ prefix: 'annot-label', radius: { numberId: 'annot-label-radius-num', value: st.labelRadius ?? 4, max: 50 } }) : ''}${st.labelMode === 'text' ? '' : appearanceSlotNumberHTML({ id: 'annot-img-radius-num', label: '그림 라운드', value: st.labelImageRadius, max: 50, kind: 'image-radius' })}`, (st.annotKind === 'dim' || st.labelMode !== 'text') ? { headTools: appearanceHeadToolsHTML({ prefix: 'annot' }) } : {}),
-      sec('typography', st.labelMode === 'text' ? `
-      <div class="prop-row">
-        <span class="prop-label">크기</span>
-        <input type="range" class="prop-slider" id="annot-font-size" min="8" max="48" step="1" value="${st.labelFontSize}">
-        <input type="number" class="prop-number" id="annot-font-size-num" min="8" max="48" step="1" value="${st.labelFontSize}">
-      </div>` : ''),
-      sec('fill', `${st.labelMode === 'text' ? `
+      sec('appearance', `${appearanceSectionHTML({ prefix: 'annot-label', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: st.annotKind === 'dim' ? { numberId: 'annot-label-radius-num', value: st.labelRadius ?? 4, max: 50, corners: readCorners(block.dataset, 'labelRadius', st.labelRadius ?? 4) } : null })}${st.labelMode === 'text' ? '' : appearanceSlotNumberHTML({ id: 'annot-img-radius-num', label: '그림 라운드', value: st.labelImageRadius, max: 50, kind: 'image-radius' })}`, { headTools: appearanceHeadToolsHTML({ prefix: 'annot' }) }),
+      sec('typography', st.labelMode === 'text' ? buildTypographySectionHtml({
+        p: 'annot-typo', bare: true, size: st.labelFontSize, sizeMin: 8, sizeMax: 48,
+        showFont: false, showWeight: false, showStyleGroup: false,
+        showLetterSpacing: false, showLineHeight: false, showHighlight: false,
+        omitHidden: true,   // 배선은 크기칸(#annot-typo-size-number) 하나만 찾는다 · 옛 슬라이더 annot-font-size 걷음 · 저장 키 labelFontSize 그대로
+      }) : ''),
+      sec('fill', `
+      ${fillSectionHTML({ prefix: 'annot-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: st.labelBg !== 'transparent', kind: fillKindOfCss(_gradOf(st.labelBg)), colorHtml: colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _gradOf(st.labelBg) ? '#ffffff' : _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음', gradientCss: _gradOf(st.labelBg) }),
+        slotsBelow: st.labelMode === 'text' ? `
       <div class="prop-color-row">
         <span class="prop-label">글자색</span>
         ${colorFieldHTML({ idPrefix: 'annot-label-color', hex: _hex(st.labelColor), alpha: labelColorAlpha })}
-      </div>` : ''}
-      <div class="prop-color-row">
-        <span class="prop-label">배경</span>
-        ${colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음' })}
-      </div>`),
+      </div>` : '' })}`, { headTools: fillHeadToolsHTML({ prefix: 'annot-fill', on: st.labelBg !== 'transparent' }) }),   /* 331 덧(미카사 52판 B1) — labelBg 'transparent'(− 의 값 · 치수선 기본) = 빈 칠: 칠 줄 0 · 머리 ＋ */   // std128 W8 — 글자색 = 부품 slotsBelow   // 표준 Fill(DS-FILL-STD-REST-01) — 라벨 배경(늘 섬) = 겹 줄 · 글자색(글 모드) = 부위 줄 · 없음 = 옛 그대로 알파 0(체커 견본)
       // 옛 「선」 + 라벨 테두리
-      /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 주석 선: 색 + 굵기 · ＋/− · 위치 · ⫶ 없음(선 = 가운데 고정) · 옛 id annot-stroke(색) · annot-stroke-w-num
+      /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 주석 선: 색 + 굵기 · ＋/− · 위치 없음(선 = 가운데 고정) · ⫶ = 선 꼴(209 마감 ◑ 261125) · 옛 id annot-stroke(색) · annot-stroke-w-num
          «Label border» = 표준 ＋/− 있는 절(없음 = 굵기 0 · 색 알파 0 은 색의 일 — 지디에 갈림 줄 올림) · 선 꼴 = ⫶ 팝오버(실선·대시·점 · 옛 값) · 옛 id annot-label-border(색 · placeholder 없음) · annot-border-w-num */
-      sec('stroke', strokeSectionHTML({ prefix: 'annot-line', noAlign: true, colorId: 'annot-stroke', color: _hex(st.strokeColor), alpha: strokeAlpha, width: st.strokeWidth, minWidth: 0.5, maxWidth: 8, step: 0.5, widthId: 'annot-stroke-w-num' })),
+      sec('stroke', strokeSectionHTML({ prefix: 'annot-line', noAlign: true, colorId: 'annot-stroke', color: _hex(st.strokeColor), alpha: strokeAlpha, width: st.strokeWidth, minWidth: 0.5, maxWidth: 8, step: 0.5, widthId: 'annot-stroke-w-num',
+        /* ★0.9.13 209 마감 ◑(지디 261125 · 현빈 ⓑ «끝 모양/선 꼴 = ⫶ 설정») — 주석 선 ⫶ = 선 꼴 셋(실선·대시·점 · 키 lineStyle · 실선 = 키 없음) · 끝 모양은 «Endpoints» 절이 맡는다 · 점선 수치·꼭짓점 = 곧 지원 */
+        pop: { styles: [['solid', '— 실선'], ['dashed', '- - 대시'], ['dotted', '· · 점']], style: st.lineStyle || 'solid', styleId: 'annot-line-style' } })),
       sec('special', `<div data-own="special:Label Border">${strokeSectionHTML({ prefix: 'annot-lb',   /* 패널 틀 규칙 = stroke 절은 한 번만 → 블럭 고유 «Label Border» = special(제목 붙은 절 · 머리 ＋/− 그대로) · data-own = 칸 소유를 이 절로(Endpoints 선례) */ noAlign: true, colorId: 'annot-label-border', colorHtml: colorFieldHTML({ idPrefix: 'annot-label-border', hex: _hex(st.labelBorderColor), alpha: labelBorderAlpha, placeholder: '없음' }),
         width: st.labelBorderWidth, minWidth: 0, maxWidth: 8, step: 0.5, widthId: 'annot-border-w-num', on: st.labelBorderWidth > 0,
         pop: { styles: STROKE_STYLES_CSS.map(([v, t]) => [v, v === 'dashed' ? '- - 대시' : t]), style: st.labelBorderStyle || 'solid', styleId: 'annot-border-style', why: STROKE_POP_WHY.css } })}</div>`,
@@ -498,19 +476,17 @@ export function showAnnotationProperties(block) {
         <div class="prop-align-group" id="annot-shape-group">${shapeBtns}</div>
       </div>
       <!-- data-own: 끝 모양의 크기는 그 모양 고르개 바로 아래가 집(Endpoints) — size 단어가 Size 절로 끌어도 여기 둔다 -->
-      <div class="prop-row" data-own="special:Endpoints">
-        <span class="prop-label">${st.annotKind === 'dim' ? '길이' : '크기'}</span>
-        <input type="range" class="prop-slider" id="annot-anchor-size" min="2" max="24" step="1" value="${st.anchorSize}">
-        <input type="number" class="prop-number" id="annot-anchor-size-num" min="2" max="24" step="1" value="${st.anchorSize}">
-      </div>
+      <!-- std128 W8 — 끝 크기·회전 슬라이더 걷음 → 숫자 + 라벨 끌기(layoutSlotNumberHTML) · 숫자 id·범위·키 무변 -->
+      <div data-own="special:Endpoints">${layoutSlotNumberHTML({ id: 'annot-anchor-size-num', label: st.annotKind === 'dim' ? '길이' : '크기', value: st.anchorSize, min: 2, max: 24 })}</div>
       ${rotatable ? `
-      <div class="prop-row">
-        <span class="prop-label">회전°</span>
-        <input type="range" class="prop-slider" id="annot-anchor-rot" min="${LIM.anchorRot.min}" max="${LIM.anchorRot.max}" step="1" value="${st.anchorRot}">
-        <input type="number" class="prop-number" id="annot-anchor-rot-num" min="${LIM.anchorRot.min}" max="${LIM.anchorRot.max}" step="1" value="${st.anchorRot}">
-      </div>
+      ${layoutSlotNumberHTML({ id: 'annot-anchor-rot-num', label: '회전°', value: st.anchorRot, min: LIM.anchorRot.min, max: LIM.anchorRot.max })}
       <button class="prop-btn-full" id="annot-anchor-rot-reset"${st.anchorRot !== 0 ? '' : ' disabled'}>자동 방향으로 되돌리기</button>
       ` : ''}`, { title: 'Endpoints' }),
+      // std128 W8b R1 — 라벨 덧 이동(옛 「라벨 위치」 · id annot-label-pos-section 이 절로) = 표준 숫자 슬롯 둘 + 라벨 끌기 · id annot-label-dx/dy · 키 labelDx/Dy 무변
+      sec('special', `
+      ${layoutSlotNumberHTML({ id: 'annot-label-dx', label: 'X', value: st.labelDx, min: LIM.labelDx.min, max: LIM.labelDx.max })}
+      ${layoutSlotNumberHTML({ id: 'annot-label-dy', label: 'Y', value: st.labelDy, min: LIM.labelDy.min, max: LIM.labelDy.max })}
+      <button class="prop-btn-full" id="annot-label-reset"${manual ? '' : ' disabled'}>자동 배치로 되돌리기</button>`, { id: 'annot-label-pos-section', title: 'Label Offset' }),
     ],
   });
 
@@ -562,15 +538,8 @@ export function showAnnotationProperties(block) {
       });
     });
     /* ★슬라이더 ＋ 숫자 ★한 쌍 — 위 「선 두께」와 ★같은 관용구를 ★돌려 쓴다(⛔복붙 다섯 벌 금지) */
-    const pair = (id, prop, lo, hi, label) => {
-      const r = propPanel.querySelector('#' + id), n = propPanel.querySelector('#' + id + '-num');
-      if (!r || !n) return;
-      const put = (v) => { const c = Math.min(hi, Math.max(lo, v)); r.value = c; n.value = c; _writeProps(block, { [prop]: c }); };
-      r.addEventListener('input',  () => put(parseFloat(r.value)));
-      n.addEventListener('input',  () => put(parseFloat(n.value) || 0));
-      r.addEventListener('change', () => window.pushHistory?.(label));
-      n.addEventListener('change', () => window.pushHistory?.(label));
-    };
+    const pair = (id, prop, lo, hi, label) =>   // C3 — 슬라이더 걷음 · 숫자 칸 = 부품 배선(범위 안 즉시 · change 잘라 + 이력 한 번)
+      wireLayoutSection({ commit: () => window.pushHistory?.(label), w: { numberId: id + '-num', min: lo, max: hi, apply: (v) => _writeProps(block, { [prop]: v }) } });
     pair('annot-dim-off',   'dimOffset',    -200, 200, '치수선 치우침');
     pair('annot-dim-slide', 'dimSlide',     -200, 200, '치수선 좌우');
     pair('annot-dim-gap',   'dimGap',          0,  40, '보조선 간격');
@@ -613,8 +582,9 @@ export function showAnnotationProperties(block) {
 
   // 선 두께
   /* 표준 Stroke 2-5 — 선 굵기 = 부품(어댑터 = 옛 _writeProps strokeWidth · change = 이력 «선 두께») · 색은 위 옛 wireColorField('annot-stroke') 그대로(부품 색 배선 안 함) */
+  let _lineLbl = '선 두께';   // 마지막으로 바꾼 칸의 이력 이름(굵기 = 선 두께 · ⫶ 선 꼴 = 선 꼴)
   wireStrokeSection({ prefix: 'annot-line', widthId: 'annot-stroke-w-num', minWidth: 0.5, maxWidth: 8, step: 0.5, noColor: true,
-    adapter: { width: (v) => _writeProps(block, { strokeWidth: v }), commit: () => window.pushHistory?.('선 두께') } });
+    adapter: { width: (v) => { _lineLbl = '선 두께'; _writeProps(block, { strokeWidth: v }); }, look: (part) => { if (part.style) { _lineLbl = '선 꼴'; _writeProps(block, { lineStyle: part.style }); } }, commit: () => window.pushHistory?.(_lineLbl) } });   // 미카사 7판 곁(209): 선 꼴 바꿈 이력 이름 = «선 꼴»(옛: 굵기와 같은 commit 이라 «선 두께»)
 
   // 시작점 모양 (공용 .prop-align-btn)
   propPanel.querySelectorAll('#annot-shape-group .prop-align-btn').forEach(btn => {
@@ -630,19 +600,16 @@ export function showAnnotationProperties(block) {
     });
   });
 
-  // 시작점 크기
-  const asz = propPanel.querySelector('#annot-anchor-size');
+  // 시작점 크기 — std128 W8: 슬라이더 걷음 · 옛 숫자 칸 배선 그대로(input 잘라 씀 · change 이력) + 라벨 끌기
   const aszN = propPanel.querySelector('#annot-anchor-size-num');
-  asz.addEventListener('input',  () => { aszN.value = asz.value; _writeProps(block, { anchorSize: parseFloat(asz.value) }); });
-  asz.addEventListener('change', () => window.pushHistory?.('시작점 크기'));
   aszN.addEventListener('input', () => {
     const v = Math.min(24, Math.max(2, parseFloat(aszN.value) || 2));
-    asz.value = v; _writeProps(block, { anchorSize: v });
+    _writeProps(block, { anchorSize: v });
   });
   aszN.addEventListener('change', () => window.pushHistory?.('시작점 크기'));
+  wireNumberScrub(propPanel.querySelector('#annot-anchor-size-num-scrub'), aszN, { min: 2, max: 24 });
 
   // ★1013t2C7 시작점 회전 — input 에서 쓰고(그림·손잡이 같이) change 에서 찍는다(push-after · prop-shape 「회전°」 꼴)
-  const rotS = propPanel.querySelector('#annot-anchor-rot');
   const rotN = propPanel.querySelector('#annot-anchor-rot-num');
   const rotReset = propPanel.querySelector('#annot-anchor-rot-reset');
   const applyRot = (v) => {
@@ -651,12 +618,11 @@ export function showAnnotationProperties(block) {
     if (rotReset) rotReset.disabled = r === 0;
     return r;
   };
-  if (rotS && rotN) {
-    rotS.addEventListener('input',  () => { rotN.value = applyRot(rotS.value); });
-    rotS.addEventListener('change', () => window.pushHistory?.('시작점 회전'));
-    rotN.addEventListener('input',  () => { rotS.value = applyRot(rotN.value); });
+  if (rotN) {   // std128 W8 — 슬라이더 걷음 · 감기(wrap) 배선은 옛 숫자 칸 그대로 + 라벨 끌기
+    rotN.addEventListener('input',  () => { applyRot(rotN.value); });
     // 확정(change) 때는 숫자칸에도 «감긴» 값을 되쓴다(200 → −160 · 이벨 D2). input 중엔 안 쓴다 — 치는 도중 '-' 등을 덮지 않게.
-    rotN.addEventListener('change', () => { const r = applyRot(rotN.value); rotS.value = r; rotN.value = r; window.pushHistory?.('시작점 회전'); });
+    rotN.addEventListener('change', () => { const r = applyRot(rotN.value); rotN.value = r; window.pushHistory?.('시작점 회전'); });
+    wireNumberScrub(propPanel.querySelector('#annot-anchor-rot-num-scrub'), rotN, { min: LIM.anchorRot.min, max: LIM.anchorRot.max });
   }
   rotReset?.addEventListener('click', () => {
     if (!window.annotResetAnchorRot?.(block)) return;
@@ -669,8 +635,8 @@ export function showAnnotationProperties(block) {
     btn.addEventListener('click', () => {
       const mode = btn.dataset.mode;
       if (mode === st.labelMode) return;
-      window.pushHistory?.('라벨 모드');
       _writeProps(block, { labelMode: mode });
+      window.pushHistory?.('라벨 모드');
       showAnnotationProperties(block); // UI 재빌드
     });
   });
@@ -678,20 +644,11 @@ export function showAnnotationProperties(block) {
   /* ★1013t1A2 — 글 입력칸(#annot-text)은 걷었다(현빈 「우측패널에 굳이 텍스트 입력할 플레이스홀더는 필요없음」).
      글은 캔버스에서 쓴다: 만든 직후 자동 편집(annotation-tool.js) · 라벨 더블클릭 — 둘 다 annotation-select.js annotBeginLabelEdit 한 벌(1013t2C6). */
   // ── 텍스트 모드 wireup (텍스트 모드일 때만 DOM 존재) ──
-  const fs  = propPanel.querySelector('#annot-font-size');
-  const fsN = propPanel.querySelector('#annot-font-size-num');
-  if (fs && fsN) {
+  const fsN = propPanel.querySelector('#annot-typo-size-number');
+  if (fsN) {
     /* ★1017t1h3 — 고른 글자가 있으면 ★그 글자만, 없으면 ★예전 그대로 라벨 전체(_annotApplyToSelection 머리말). */
-    fs.addEventListener('input',  () => {
-      fsN.value = fs.value;
-      const v = parseFloat(fs.value);
-      if (_annotApplyToSelection(block, 'fontSize', v + 'px')) return;
-      _writeProps(block, { labelFontSize: v });
-    });
-    fs.addEventListener('change', () => window.pushHistory?.('라벨 크기'));
     fsN.addEventListener('input', () => {
       const v = Math.min(48, Math.max(8, parseFloat(fsN.value) || 8));
-      fs.value = v;
       if (_annotApplyToSelection(block, 'fontSize', v + 'px')) return;
       _writeProps(block, { labelFontSize: v });
     });
@@ -720,8 +677,8 @@ export function showAnnotationProperties(block) {
         if (file.size > 10 * 1024 * 1024) { alert('이미지 파일은 10MB 이하만 업로드할 수 있습니다.'); return; }
         const reader = new FileReader();
         reader.onload = ev => {
-          window.pushHistory?.('라벨 이미지');
           _writeProps(block, { labelImageSrc: ev.target.result });
+          window.pushHistory?.('라벨 이미지');
           showAnnotationProperties(block); // 미리보기 갱신
         };
         reader.readAsDataURL(file);
@@ -732,23 +689,12 @@ export function showAnnotationProperties(block) {
   const removeBtn = propPanel.querySelector('#annot-label-img-remove');
   if (removeBtn) {
     removeBtn.addEventListener('click', () => {
-      window.pushHistory?.('라벨 이미지 제거');
       _writeProps(block, { labelImageSrc: '' });
+      window.pushHistory?.('라벨 이미지 제거');
       showAnnotationProperties(block);
     });
   }
-  const imgSz  = propPanel.querySelector('#annot-img-size');
-  const imgSzN = propPanel.querySelector('#annot-img-size-num');
-  if (imgSz && imgSzN) {
-    imgSz.addEventListener('input',  () => { imgSzN.value = imgSz.value; _writeProps(block, { labelImageSize: parseInt(imgSz.value) }); });
-    imgSz.addEventListener('change', () => window.pushHistory?.('라벨 이미지 크기'));
-    imgSzN.addEventListener('input', () => {
-      const v = Math.min(800, Math.max(20, parseInt(imgSzN.value) || 20));
-      imgSz.value = Math.min(parseInt(imgSz.max), v);
-      _writeProps(block, { labelImageSize: v });
-    });
-    imgSzN.addEventListener('change', () => window.pushHistory?.('라벨 이미지 크기'));
-  }
+  wireLayoutSection({ commit: () => window.pushHistory?.('라벨 이미지 크기'), w: { numberId: 'annot-img-size-num', min: 20, max: 800, apply: (v) => _writeProps(block, { labelImageSize: v }) } });   // C3 — 슬라이더 걷음
 
   const imgRN = propPanel.querySelector('#annot-img-radius-num');   // 부위 R 슬롯(표준 Appearance A3 · 슬라이더 걷음) — 옛 숫자 칸 배선 그대로 + 라벨 끌기
   if (imgRN) {
@@ -766,9 +712,15 @@ export function showAnnotationProperties(block) {
   const borderSwatch = propPanel.querySelector('#annot-label-border-color')?.closest('.prop-color-swatch');
   borderSwatch?.classList.toggle('swatch-none', labelBorderAlpha === 0);
 
+  /* 미카사 19판 C 220 — − = 칠 지우기: labelBg 'transparent'(옛 «투명도 0» 값 · 키를 안 지움 = 닫힌 명부 ANNOT_DATA_KEYS 순서 지킴) · 이력 한 칸 · 눈 = 157 숨김 키(블럭 속성 · 명부 밖 — rebindAll 은 명부 키만 덮어쓰고 블럭 속성을 안 지움 · 그리기 = css editor-blocks F6-2b) */
+  wireFillSection({ prefix: 'annot-fill', adapter: { hide: (on) => setFillHiddenKey(block, on), none: () => { fillLast.set(block.id, _readState(block).labelBg);   /* 331 덧 2(미카사 54판 A2) — 누르는 «그 순간» 값(옛: 패널 열 때 st 를 기억 → HEX 바꾼 뒤 − ＋ 가 옛 색) */ _writeProps(block, { labelBg: 'transparent' }); showAnnotationProperties(block); },
+    add: () => { _writeProps(block, { labelBg: fillLast.get(block.id, window.ANNOT_DEFAULTS?.labelBg || st.labelBg) }); showAnnotationProperties(block); },   /* 331 덧 ＋ = 지우기 전 색 · 없으면 기존 기본 색(ANNOT_DEFAULTS · 새 hex 0) */
+    commit: () => window.pushHistory?.('라벨 배경') } });
   wireColorField('annot-label-bg', {
     initialAlpha: labelBgAlpha,
-    onApply: (c) => { _writeProps(block, { labelBg: c }); bgSwatch?.classList.toggle('swatch-none', parseAlphaFromColor(c) === 0); },
+    gradientValue: _gradOf(st.labelBg),   // grad — 재오픈 = 그라데이션 탭(그리기는 이미 background:)
+    onApply: (c) => { _writeProps(block, { labelBg: c }); bgSwatch?.classList.toggle('swatch-none', parseAlphaFromColor(c) === 0); setFillKindName(document.getElementById('annot-label-bg-hex'), 'solid'); },
+    onGradient: (css, commit) => { _writeProps(block, { labelBg: css }); bgSwatch?.classList.remove('swatch-none'); setFillKindName(document.getElementById('annot-label-bg-hex'), fillKindOfCss(css)); if (commit) window.pushHistory?.('라벨 배경'); },
     onCommit: () => window.pushHistory?.('라벨 배경'),
   });
   wireColorField('annot-label-border', {
@@ -785,36 +737,23 @@ export function showAnnotationProperties(block) {
     adapter: { width: (v) => _writeProps(block, { labelBorderWidth: v }), look: (part) => { if (part.style) _writeProps(block, { labelBorderStyle: part.style }); }, commit: () => window.pushHistory?.('선 두께') } });
 
   // ★1017t1h5 — 여백(패딩). 건드려야만 CSS 기본(4px 8px)을 사방 동일 값으로 이긴다.
-  const pad = propPanel.querySelector('#annot-label-pad');
-  const padN = propPanel.querySelector('#annot-label-pad-num');
-  if (pad && padN) {
-    pad.addEventListener('input',  () => { padN.value = pad.value; _writeProps(block, { labelPad: parseFloat(pad.value) }); });
-    pad.addEventListener('change', () => window.pushHistory?.('라벨 여백'));
-    padN.addEventListener('change', () => {
-      const v = Math.min(24, Math.max(0, parseFloat(padN.value) || 0));
-      pad.value = v; _writeProps(block, { labelPad: v });
-      window.pushHistory?.('라벨 여백');
-    });
-  }
+  wireLayoutSection({ commit: () => window.pushHistory?.('라벨 여백'), w: { numberId: 'annot-label-pad-num', max: 24, apply: (v) => _writeProps(block, { labelPad: v }) } });   // C3 — 슬라이더 걷음
 
-  /* ★1013t2C6 — 라벨 너비(비우면 자동 = 글 길이) · 모서리. 여백과 같은 길(쓰고 → 다시 그리고 → 찍는다). */
-  const lw = propPanel.querySelector('#annot-label-w');
-  if (lw) {
-    lw.addEventListener('change', () => {
-      const v = lw.value.trim() === '' ? null : window.annotClampLabelBox?.(lw.value, 'labelWidth');
-      _writeProps(block, { labelWidth: v ?? null });
-      showAnnotationProperties(block);
-      window.pushHistory?.('라벨 너비');
-    });
-  }
-  propPanel.querySelector('#annot-label-w-auto')?.addEventListener('click', () => {
-    if (block.dataset.labelWidth == null) return;
-    _writeProps(block, { labelWidth: null });
+  /* ★1013t2C6 — 라벨 너비. ★L4b(현빈 L-2) — 칸 = 표준 Layout 부품 배선(input = 바로 · change = 잘라 + 이력 한 번 · 빈 칸 = 옛 값 · 라벨 끌기) · 자동은 아래 모드 드롭다운으로(옛 «빈 칸 = 자동» 길 걷음) */
+  wireLayoutSection({ commit: () => window.pushHistory?.('라벨 너비'),
+    w: { numberId: 'annot-label-w', min: LIM.labelWidth.min, max: LIM.labelWidth.max, read: () => parseFloat(block.dataset.labelWidth), apply: (v) => _writeProps(block, { labelWidth: v }) } });
+  /* ★L4b 너비 모드 — 자동 = 옛 «자동» 단추 길(키 지움) · 고정 = 지금 그려진 라벨 폭(라벨 손잡이 끌기와 같은 자 offsetWidth)을 키로 */
+  propPanel.querySelector('#annot-label-w-mode')?.addEventListener('change', (e) => {
+    const auto = e.target.value === 'auto';
+    if (auto === (block.dataset.labelWidth == null)) return;
+    _writeProps(block, { labelWidth: auto ? null : Math.round(block.querySelector('.annot-label')?.offsetWidth || LIM.labelWidth.min) });
     showAnnotationProperties(block);
-    window.pushHistory?.('라벨 너비 자동');
+    window.pushHistory?.(auto ? '라벨 너비 자동' : '라벨 너비');
   });
   // ★택일5 — 모서리(치수선만 · 칸이 없으면 무동작). 건드려야만 CSS 기본(4px)을 이긴다 — 여백(labelPad)과 같은 꼴.
-  wireAppearanceSection({ radius: { numberId: 'annot-label-radius-num', max: 50, apply: (v) => _writeProps(block, { labelRadius: v }), commit: () => window.pushHistory?.('라벨 모서리') } });   // 표준 R(치수선만 · 칸 없으면 무동작) · 범위 = ANNOT_LIMITS.labelRadius 0~50 과 같음
+  wireAppearanceSection({ op: { numberId: 'annot-label-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 Opacity(블럭)
+  wireAppearanceSection({ radius: { numberId: 'annot-label-radius-num', max: 50, apply: (v) => _writeProps(block, { labelRadius: v }), commit: () => window.pushHistory?.('라벨 모서리'),
+    corners: { read: () => readCorners(block.dataset, 'labelRadius', block.dataset.labelRadius ?? 4), apply: (a) => { const w = readCorners(block.dataset, 'labelRadius'); writeCorners(block.dataset, 'labelRadius', a); if (cornersRedraw(w, a)) _writeProps(block, {}); } } } });   // 모서리 따로(7-3) — 치수선만(칸 없으면 무동작)   // 표준 R(치수선만 · 칸 없으면 무동작) · 범위 = ANNOT_LIMITS.labelRadius 0~50 과 같음
 
   // ★1013t1A3 라벨 위치 — 쓰고 → 다시 그리고(패널 포함) → 찍는다(push-after · tests/unit/prop-push-after)
   const dxIn = propPanel.querySelector('#annot-label-dx');
@@ -826,6 +765,8 @@ export function showAnnotationProperties(block) {
   };
   dxIn?.addEventListener('change', onOffset);
   dyIn?.addEventListener('change', onOffset);
+  wireNumberScrub(propPanel.querySelector('#annot-label-dx-scrub'), dxIn, { min: LIM.labelDx.min, max: LIM.labelDx.max });   // 라벨 끌기 = 놓을 때 change 한 번(위 onOffset)
+  wireNumberScrub(propPanel.querySelector('#annot-label-dy-scrub'), dyIn, { min: LIM.labelDy.min, max: LIM.labelDy.max });
   propPanel.querySelector('#annot-label-reset')?.addEventListener('click', () => {
     if (!window.annotResetLabelOffset?.(block)) return;
     showAnnotationProperties(block);

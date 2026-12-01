@@ -2,14 +2,30 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
-import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
+import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3·L4 · C1)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { colorFieldHTML, wireColorField } from './color-picker.js';
-import { _num, getComparisonCols, getComparisonFeaturedIdx, setComparisonCols, cmpEmptyRow, cmpEmptyRows, CMP_HD_HINT, cmpGetActiveCell, cmpPickRowImage, cmpRowHeights } from '../blocks/comparison-block.js';
+import { buildTypographySectionHtml } from './_typo-section.js';
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position(std128 W5 · 회전 없음 = rotCan false · 그리드 선례)   // B2 — 칸 판 글 서식 = 표준 부품 끼움(손 0 · 탑 표준 절)
+import { wireFontPicker } from './_font-picker.js';
+import { _num, getComparisonCols, getComparisonFeaturedIdx, setComparisonCols, cmpEmptyRow, cmpEmptyRows, CMP_HD_HINT, cmpGetActiveCell, cmpPickRowImage, cmpRowHeights, cmpCapShown } from '../blocks/comparison-block.js';
 /* ★1017t1c4 — 행 높이의 바닥·천장과 «쓰는 한 벌». 캔버스 행 경계 드래그(overlay-handles.js)와 ★같은 함수·같은 수를 쓴다.
    ⛔여기 16·400 을 다시 적지 마라(그 둘이 갈리면 「패널에서는 되는데 끌면 다른 값」이 된다). */
 import { CMP_ROW_H_MIN, CMP_ROW_H_MAX, setCmpRowHeight } from '../grid-cell-resize.js';
 import { panelRenderedColor } from './_panel-rendered.js';
 import { redactSectionHTML, wireRedactSection, normalizeRedact } from '../effects/image-redact.js';   /* ★1012t1D4 셀 이미지 「블러 (Redact)」 — 에셋과 같은 공용 절(C1) */
+/* 표준 Typography 크기칸 하나(그래프 prop-graph.js _typoSize 선례) — 부위 이름은 칸 위 field-label · 숫자칸 id = <p>-size-number */
+const _typoSize = (p, label, size, sizeMin, sizeMax) => `
+      <span class="prop-field-label">${label}</span>${buildTypographySectionHtml({
+        p, bare: true, size, sizeMin, sizeMax,
+        showFont: false, showWeight: false, showStyleGroup: false,
+        showLetterSpacing: false, showLineHeight: false, showHighlight: false,
+        omitHidden: true,
+      })}`;
 
 /* ★1017t1c4 — 사본을 지웠다. 읽는 자는 comparison-block.js cmpRowHeights ★한 벌(렌더러가 쓰는 바로 그 함수)이다. */
 const _rowHeights = cmpRowHeights;
@@ -113,9 +129,7 @@ export function showComparisonProperties(block) {
         <button class="prop-align-btn${fit === 'cover' ? ' active' : ''}" data-fit="cover">꽉 채우기</button>
         <button class="prop-align-btn${fit === 'contain' ? ' active' : ''}" data-fit="contain">원본 비율</button>
       </div>
-      <div class="prop-row"><span class="prop-label">확대(%)</span>
-        <input type="range" class="prop-slider" id="cmp-img-scale" min="100" max="400" step="5" value="${sc}">
-        <input type="number" class="prop-number" id="cmp-img-scale-num" min="100" max="400" step="5" value="${sc}"></div>
+      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-img-scale 걷음 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-img-scale-num', label: '확대 %', min: 100, max: 400, step: 5, value: sc })}
       <div class="prop-row">
         <button id="cmp-img-pos-reset" class="prop-btn-full" title="위치·확대를 처음(가운데 · 100%)으로">위치 초기화</button>
       </div>
@@ -140,6 +154,41 @@ export function showComparisonProperties(block) {
   //    .prop-section 을 빠뜨려 16px 넓게 재는 바람에 임계값이 한 칸 늦었다 — 독립 QA 가 잡았다.)
   //   N=6 에서는 1줄→2줄이 되어 섹션 높이가 146→174px 로 늘어난다: «잘림 대신 줄바꿈»이라는
   //   의도된 맞바꿈이다(가로 넘침 0).
+  /* M5(0914 cmp-unify) — 고른 칸이 있으면 Special 절 머리에 «Cell»(그림 넣기/빼기 · 아래 글 쓰기). 절 순서는 전역 SECTION_ORDER 그대로(M6 접음). */
+  const _cells = window.cmpGetSelCells?.(block) || [];
+  const _cellRows = _cells.map(a => cols[a.colIdx]?.rows?.[a.rowIdx]).filter(Boolean);
+  const _allImg = _cellRows.length && _cellRows.every(r => r.type === 'image'), _anyImg = _cellRows.some(r => r.type === 'image');
+  const _capOk = _cellRows.length === 1 && _allImg && !cmpCapShown(_cellRows[0]);   // 리뷰 ① — 숨은 옛 글 칸에도 단추(보이는 아래 글이 없을 때)
+  const cellSection = _cellRows.length ? `
+      <div id="cmp-cell-section">
+        <div class="prop-row"><span class="prop-label">Cell · ${_cellRows.length}칸</span></div>
+        <div class="prop-row"><button id="cmp-cell-img-add" class="prop-btn-full">${_allImg && _cellRows.length === 1 ? '그림 바꾸기…' : _cellRows.length === 1 ? '그림 넣기…' : '그림 칸으로'}</button></div>
+        <div class="prop-row"><button id="cmp-cell-img-del" class="prop-btn-full"${_anyImg ? '' : ' disabled'}>그림 빼기</button></div>
+        ${_capOk ? '<div class="prop-row"><button id="cmp-cell-cap" class="prop-btn-full">그림 아래 글 쓰기</button></div>' : ''}
+      </div>` : '';
+  /* ══ B안 B2 — 칸 판(고른 칸 1개 이상): Typography·Fill 절 «내용»을 칸 판으로(절 순서·이름 무변 · 블럭만 고름 = 지금 패널 그대로).
+     값 섞임 = 표준 부품의 «Mix»(FigCraft «Mixed» a11y.rs:907) · 글 서식은 글 칸만 · 섞이면(글+그림) 공통 = Fill(칸 바탕) + 종류 한 줄. */
+  const _fmt = _cells.length ? window.cmpCellFmtSummary?.(block) : null;
+  const _fk = _fmt?.keys || {};
+  const _fv = (k) => (_fk[k] && !_fk[k].mixed ? _fk[k].value : '');
+  const _allHas = (k, tok) => !!_fmt?.rows.length && _fmt.rows.every(r => String(r[k] || '').split(' ').includes(tok));
+  const _cellOnlyText = _fmt && _fmt.nText > 0 && _fmt.nImg === 0;
+  const cellTypo = _cellOnlyText ? `${buildTypographySectionHtml({
+      p: 'cmpc', bare: true, omitHidden: true,
+      font: _fv('fontFamily'), weight: String(_fv('fontWeight') || ''), size: _fv('fontSize'),
+      isBold: !_fk.fontWeight?.mixed && Number(_fv('fontWeight')) >= 700, isItalic: _allHas('fontStyle', 'italic'),
+      isUnderline: _allHas('textDecoration', 'underline'), isStrike: _allHas('textDecoration', 'line-through'),
+      lh: _fv('lineHeight'), ls: _fv('letterSpacing'),
+      sizeMin: 8, sizeMax: 96, showHighlight: false, showUnderline: true, showDots: false,
+      sizePh: _fk.fontSize?.eff || String(parseInt(d.rowFont) || 18),   /* 같으면 보이는 크기(강조 칼럼 22 등)를 흐리게 · 섞이면 위 mix 가 «Mix» */ lhPh: _fk.lineHeight?.mixed ? 'Mix' : '', lsPh: _fk.letterSpacing?.mixed ? 'Mix' : '',
+      mix: { fontSize: { mixed: !!_fk.fontSize?.mixed }, fontWeight: { mixed: !!_fk.fontWeight?.mixed }, color: { mixed: !!_fk.textColor?.mixed } },
+    })}
+      <div class="prop-row"><span class="prop-label">가로</span><div class="prop-align-group" id="cmpc-halign">${[['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']].map(([v, t]) => `<button class="prop-align-btn${!_fk.textAlign?.mixed && (_fv('textAlign') || 'center') === v ? ' active' : ''}" data-ha="${v}">${t}</button>`).join('')}</div></div>
+      <div class="prop-row"><span class="prop-label">세로</span><div class="prop-align-group" id="cmpc-valign">${[['top', '위'], ['middle', '가운데'], ['bottom', '아래']].map(([v, t]) => `<button class="prop-align-btn${!_fk.cellVAlign?.mixed && (_fv('cellVAlign') || 'middle') === v ? ' active' : ''}" data-va="${v}">${t}</button>`).join('')}</div></div>
+      <div class="prop-color-row"><span class="prop-label">글자색</span>${colorFieldHTML({ idPrefix: 'cmpc-text', hex: _fv('textColor') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'color') || '#1a1a1a' })}</div>` : '';
+  const cellFill = _fmt && _fmt.nText > 0 ? `
+      ${_fmt.nImg ? `<div class="prop-row"><span class="prop-label" id="cmpc-kinds">글 칸 ${_fmt.nText} · 그림 칸 ${_fmt.nImg} — 바탕은 글 칸만</span></div>` : ''}
+      <div class="prop-color-row"><span class="prop-label">칸 바탕</span>${colorFieldHTML({ idPrefix: 'cmpc-bg', hex: _fv('cellBg') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'backgroundColor') || '#ffffff' })}</div>` : '';
   const featBtns = cols.map((c, i) =>
     `<button class="prop-align-btn${i === featuredIdx ? ' active' : ''}" data-feat="${i}" style="flex:1 0 auto;">칼럼 ${i + 1}</button>`).join('');
 
@@ -157,42 +206,23 @@ export function showComparisonProperties(block) {
       <button class="prop-btn" id="cmp-col-add" style="width:100%;margin-bottom:6px;">+ 칼럼 추가</button>
       ${colParts.map(x => x.content).join('')}`),
       // 띄우기 토글 = Position 절 머리 손잡이(안 띄웠으면 머리만 남는다) · 공용 X/Y 줄 라벨은 U0b 가 「X / Y」로 고쳤다(걷기 불필요)
-      sec('position', window.floatPositionRowHTML?.({ prefix: 'cmp', posEl: block }) || '', {
-        headTools: window.overlayToggleBtnHTML?.({ id: 'cmp-float-toggle', active: floating, title: '오토레이아웃에서 빼서 섹션 위에 절대위치로 띄웁니다(Figma의 Ignore Auto Layout과 같은 개념). 다시 누르면 원래 있던 자리로 돌아갑니다.' }) || '',
+      // std128 W5 — 표준 Position(몸 = positionSectionHTML · 머리 = [슬라이드 막힘][IAL] positionHeadToolsHTML · IAL id cmp-float-toggle 그대로 · 회전 없음)
+      sec('position', positionSectionHTML({ prefix: 'cmp', posEl: block }), {
+        headTools: positionHeadToolsHTML({ prefix: 'cmp', ialId: 'cmp-float-toggle', ialOn: floating, rotCan: false }),
       }),
-      sec('layout', `
-      <div class="prop-row"><span class="prop-label">겹침</span>
-        <input type="range" class="prop-slider" id="cmp-ovl" min="0" max="80" step="2" value="${_num(d.overlap, 32)}">
-        <input type="number" class="prop-number" id="cmp-ovl-num" min="0" max="80" value="${_num(d.overlap, 32)}"></div>
-      <div class="prop-row"><span class="prop-label">행 높이</span>
-        <input type="range" class="prop-slider" id="cmp-rowh" min="24" max="140" step="2" value="${parseInt(d.rowH) || 64}">
-        <input type="number" class="prop-number" id="cmp-rowh-num" min="24" max="140" value="${parseInt(d.rowH) || 64}"></div>
-      <div class="prop-row"><span class="prop-label">행 간격</span>
-        <input type="range" class="prop-slider" id="cmp-rowgap" min="0" max="40" step="1" value="${_num(d.rowGap, 8)}">
-        <input type="number" class="prop-number" id="cmp-rowgap-num" min="0" max="40" value="${_num(d.rowGap, 8)}"></div>`),
-      sec('padding', `
-      <div class="prop-row"><span class="prop-label">좌우패딩</span>
-        <input type="range" class="prop-slider" id="cmp-padx" min="0" max="160" step="2" value="${parseInt(d.padX) || 0}">
-        <input type="number" class="prop-number" id="cmp-padx-num" min="0" max="160" value="${parseInt(d.padX) || 0}"></div>
-      <div class="prop-row"><span class="prop-label">상하패딩</span>
-        <input type="range" class="prop-slider" id="cmp-pady" min="0" max="80" step="2" value="${parseInt(d.padY) || 0}">
-        <input type="number" class="prop-number" id="cmp-pady-num" min="0" max="80" value="${parseInt(d.padY) || 0}"></div>`),
+      /* ★표준 Layout L3·L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 cmp-ovl/rowh/rowgap/padx/pady 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
+         겹침·행 높이 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 행 간격 = Gap 슬롯 · 패딩 = 축마다 제 상한(좌우 160 · 상하 80) */
+      sec('layout', `${layoutSlotNumberHTML({ id: 'cmp-ovl-num', label: '겹침', min: 0, max: 80, value: _num(d.overlap, 32) })}${layoutSlotNumberHTML({ id: 'cmp-rowh-num', label: '행 높이', min: 24, max: 140, value: parseInt(d.rowH) || 64 })}${layoutGapSlotHTML({ id: 'cmp-rowgap-num', value: _num(d.rowGap, 8), min: 0, max: 40 })}`),
+      sec('padding', layoutPadSlotHTML({ xId: 'cmp-padx-num', yId: 'cmp-pady-num', x: parseInt(d.padX) || 0, y: parseInt(d.padY) || 0, xMax: 160, yMax: 80 })),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'cmp', radius: { numberId: 'cmp-rad-num', value: _num(d.radius, 20), max: 40 } })}${redactSection}`, { headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
-      sec('typography', `
-      <div class="prop-row"><span class="prop-label">제목 크기</span>
-        <input type="range" class="prop-slider" id="cmp-tfont" min="12" max="56" step="1" value="${parseInt(d.titleFont) || 26}">
-        <input type="number" class="prop-number" id="cmp-tfont-num" min="12" max="56" value="${parseInt(d.titleFont) || 26}"></div>
-      <div class="prop-row"><span class="prop-label">내용 크기</span>
-        <input type="range" class="prop-slider" id="cmp-rfont" min="10" max="40" step="1" value="${parseInt(d.rowFont) || 18}">
-        <input type="number" class="prop-number" id="cmp-rfont-num" min="10" max="40" value="${parseInt(d.rowFont) || 18}"></div>`),
-      sec('fill', colParts.map(x => x.fill).join('')),
+      ${appearanceSectionHTML({ prefix: 'cmp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cmp-rad-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: _num(d.radius, 20), max: 40 } })}${redactSection}`, { headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
+      /* std128 W5 — 표준 Typography 크기칸 둘(그래프 _typoSize 선례 · 부위 이름 = 칸 위 field-label · 옛 슬라이더 쌍 걷음 · 숫자 칸 id = <p>-size-number 부품 계약 · 키 titleFont/rowFont 그대로) */
+      cellTypo ? sec('typography', cellTypo) : sec('typography', `${_typoSize('cmp-tfont', '제목', parseInt(d.titleFont) || 26, 12, 56)}${_typoSize('cmp-rfont', '내용', parseInt(d.rowFont) || 18, 10, 40)}`),
+      sec('fill', cellFill || colParts.map(x => x.fill).join('')),
       // 옛 「강조 칼럼 (떠보이는 쪽)」 — 어느 칼럼을 띄울지 ＋ 얼마나
-      sec('special', `
+      sec('special', `${cellSection}
       <div class="prop-align-group" id="cmp-feat-group" style="display:flex;gap:4px;flex-wrap:wrap;">${featBtns}</div>
-      <div class="prop-row"><span class="prop-label">강조 크기</span>
-        <input type="range" class="prop-slider" id="cmp-scale" min="1" max="1.5" step="0.05" value="${parseFloat(d.featScale) || 1.2}">
-        <input type="number" class="prop-number" id="cmp-scale-num" min="1" max="1.5" step="0.05" value="${parseFloat(d.featScale) || 1.2}"></div>`, { title: 'Featured' }),
+      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-scale 걷음 · 소수 눈금 0.05 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-scale-num', label: '강조 크기', min: 1, max: 1.5, step: 0.05, value: parseFloat(d.featScale) || 1.2 })}`, { title: 'Featured' }),
     ],
   });
 
@@ -202,6 +232,29 @@ export function showComparisonProperties(block) {
   const getCols = () => getComparisonCols(block.dataset);
   const saveCols = c => setComparisonCols(block, c);
 
+  // M5 — Special «Cell»
+  propPanel.querySelector('#cmp-cell-img-add')?.addEventListener('click', () => window.cmpCellsSetImage?.(block, true));
+  propPanel.querySelector('#cmp-cell-img-del')?.addEventListener('click', () => window.cmpCellsSetImage?.(block, false));
+  propPanel.querySelector('#cmp-cell-cap')?.addEventListener('click', () => { const a = _cells[0]; window.cmpOpenImgCaption?.(block, a.colIdx, a.rowIdx); });
+  /* B2 — 칸 판 배선: 고치면 고른 글 칸 전부(cmpApplyCellFmt) · 한 번 = pushHistory 한 번 뒤 · 끝나면 패널 다시(섞임·켜짐 다시 셈) */
+  if (_fmt) {
+    const apply = (patch, opt) => { window.cmpApplyCellFmt?.(block, patch, opt); if (!opt || opt.commit !== false) showComparisonProperties(block); };
+    const num = (id, key) => { const el = propPanel.querySelector('#' + id); el?.addEventListener('change', () => { if (el.value === '') return; apply({ [key]: Number(el.value) }); }); };
+    num('cmpc-size-number', 'fontSize'); num('cmpc-lh-number', 'lineHeight'); num('cmpc-ls-number', 'letterSpacing');
+    propPanel.querySelector('#cmpc-font-weight')?.addEventListener('change', (e) => { if (e.target.value) apply({ fontWeight: Number(e.target.value) === 400 ? '' : Number(e.target.value) }); });
+    if (propPanel.querySelector('#cmpc-font-trigger')) wireFontPicker({ root: propPanel, p: 'cmpc', getCurrent: () => _fv('fontFamily'), onPick: (v) => apply({ fontFamily: v || '' }) });
+    const allBold = !_fk.fontWeight?.mixed && Number(_fv('fontWeight')) >= 700;
+    propPanel.querySelector('#cmpc-bold-btn')?.addEventListener('click', () => apply({ fontWeight: allBold ? '' : 700 }));
+    propPanel.querySelector('#cmpc-italic-btn')?.addEventListener('click', () => apply({ fontStyle: _allHas('fontStyle', 'italic') ? '' : 'italic' }));
+    const deco = (tok) => { const on = _allHas('textDecoration', tok); apply((row) => { const t = new Set(String(row.textDecoration || '').split(' ').filter(Boolean)); if (on) t.delete(tok); else t.add(tok); return { textDecoration: [...t].join(' ') }; }); };
+    propPanel.querySelector('#cmpc-underline-btn')?.addEventListener('click', () => deco('underline'));
+    propPanel.querySelector('#cmpc-strike-btn')?.addEventListener('click', () => deco('line-through'));
+    propPanel.querySelectorAll('#cmpc-halign [data-ha]').forEach(b => b.addEventListener('click', () => apply({ textAlign: b.dataset.ha === 'center' ? '' : b.dataset.ha })));
+    propPanel.querySelectorAll('#cmpc-valign [data-va]').forEach(b => b.addEventListener('click', () => apply({ cellVAlign: b.dataset.va === 'middle' ? '' : b.dataset.va })));
+    const cellCommit = () => { window.pushHistory?.('비교 칸 서식'); window.scheduleAutoSave?.(); showComparisonProperties(block); };
+    if (propPanel.querySelector('#cmpc-text-hex')) wireColorField('cmpc-text', { onApply: v => window.cmpApplyCellFmt?.(block, { textColor: v }, { commit: false }), onCommit: cellCommit });
+    if (propPanel.querySelector('#cmpc-bg-hex')) wireColorField('cmpc-bg', { onApply: v => window.cmpApplyCellFmt?.(block, { cellBg: v }, { commit: false }), onCommit: cellCommit });
+  }
   // 강조 칼럼 선택
   propPanel.querySelectorAll('#cmp-feat-group [data-feat]').forEach(b =>
     b.addEventListener('click', () => { block.dataset.featured = b.dataset.feat; rerender(); commit(); showComparisonProperties(block); }));
@@ -229,27 +282,20 @@ export function showComparisonProperties(block) {
       rerender(); commit(); showComparisonProperties(block);
     }));
 
-  const pair = (sl, nm, dk, min, max) => {
-    const s = propPanel.querySelector('#' + sl), n = propPanel.querySelector('#' + nm);
-    const set = v => { v = Math.max(min, Math.min(max, parseInt(v) || 0)); block.dataset[dk] = v; s.value = v; n.value = v; rerender(); };
-    s?.addEventListener('input', () => set(s.value)); n?.addEventListener('input', () => set(n.value));
-    s?.addEventListener('change', commit); n?.addEventListener('change', commit);
-  };
-  // featScale은 소수(1.0~1.5) → 별도 핸들러
-  const sScale = propPanel.querySelector('#cmp-scale'), nScale = propPanel.querySelector('#cmp-scale-num');
-  const setScale = v => { v = Math.max(1, Math.min(1.5, parseFloat(v) || 1.2)); block.dataset.featScale = v; sScale.value = v; nScale.value = v; rerender(); };
-  sScale?.addEventListener('input', () => setScale(sScale.value));
-  nScale?.addEventListener('input', () => setScale(nScale.value));
-  sScale?.addEventListener('change', commit); nScale?.addEventListener('change', commit);
+  // featScale은 소수(1.0~1.5) — 표준 슬롯 숫자(std128 W5 · wireLayoutSection 이 step 0.05 를 소수로 읽는다)
+  wireLayoutSection({ commit, w: { numberId: 'cmp-scale-num', min: 1, max: 1.5, step: 0.05, apply: (v) => { block.dataset.featScale = v; rerender(); } } });
 
-  pair('cmp-ovl', 'cmp-ovl-num', 'overlap', 0, 80);
-  wireAppearanceSection({ radius: { numberId: 'cmp-rad-num', max: 40, apply: (v) => { block.dataset.radius = v; rerender(); }, commit } });   // 표준 Appearance A2 — 옛 pair('cmp-rad') 자리
-  pair('cmp-padx', 'cmp-padx-num', 'padX', 0, 160);
-  pair('cmp-pady', 'cmp-pady-num', 'padY', 0, 80);
-  pair('cmp-tfont', 'cmp-tfont-num', 'titleFont', 12, 56);
-  pair('cmp-rfont', 'cmp-rfont-num', 'rowFont', 10, 40);
-  pair('cmp-rowh', 'cmp-rowh-num', 'rowH', 24, 140);
-  pair('cmp-rowgap', 'cmp-rowgap-num', 'rowGap', 0, 40);
+  /* 표준 Layout 배선(부품) — input = 범위 안이면 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 옛 값 되돌림 · 라벨 끌기 */
+  const lay = (id, dk, min, max) => wireLayoutSection({ commit, w: { numberId: id, min, max, apply: (v) => { block.dataset[dk] = v; rerender(); } } });
+  lay('cmp-ovl-num', 'overlap', 0, 80);
+  wireAppearanceSection({ radius: { numberId: 'cmp-rad-num', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) rerender(); } }, max: 40, apply: (v) => { block.dataset.radius = v; rerender(); }, commit },   // 표준 Appearance A2 — 옛 pair('cmp-rad') 자리
+    op: { numberId: 'cmp-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // A4 — 계약(갈래 E) 없으면 그리기 0
+  lay('cmp-padx-num', 'padX', 0, 160);
+  lay('cmp-pady-num', 'padY', 0, 80);
+  lay('cmp-tfont-size-number', 'titleFont', 12, 56);   // std128 W5 — 표준 Typography 크기칸(옛 pair 슬라이더 쌍 자리 · 키 그대로)
+  lay('cmp-rfont-size-number', 'rowFont', 10, 40);
+  lay('cmp-rowh-num', 'rowH', 24, 140);
+  lay('cmp-rowgap-num', 'rowGap', 0, 40);
 
   // 칼럼별: 배경 / 텍스트 (★1017t1c1 — 제목 입력칸은 뺐다. 캔버스 헤더 더블클릭 _editableTitle 이 대체 수단)
   cols.forEach((col, idx) => {
@@ -293,7 +339,7 @@ export function showComparisonProperties(block) {
       const newType = btn.dataset.type;
       if (row.type === newType) return;
       if (newType === 'image') { row.type = 'image'; row.imgSrc = row.imgSrc || ''; row.imgFit = row.imgFit || 'cover'; }
-      else { row.type = 'text'; } // imgSrc/imgFit는 보존(다시 이미지로 전환 시 복원)
+      else { row.type = 'text'; delete row.cap; } // imgSrc/imgFit는 보존(다시 이미지로 전환 시 복원) · 아래 글 키는 걷음(3회차 ③)
       saveCols(c); rerender(); commit(); showComparisonProperties(block);
     }));
   // 행 이미지 업로드/교체 — ★1012t1D3: 파일 고르기 한 벌(comparison-block.js cmpPickRowImage)을 부른다(우클릭·더블클릭·Image 절과 같은 함수 · 사본 금지)
@@ -309,14 +355,8 @@ export function showComparisonProperties(block) {
       b.addEventListener('click', () => {
         if (withRow(row => { row.imgFit = b.dataset.fit === 'contain' ? 'contain' : 'cover'; })) { commit(); showComparisonProperties(block); }
       }));
-    const sS = propPanel.querySelector('#cmp-img-scale'), sN = propPanel.querySelector('#cmp-img-scale-num');
-    const setSc = v => {
-      v = Math.max(100, Math.min(400, parseInt(v) || 100));
-      if (sS) sS.value = v; if (sN) sN.value = v;
-      withRow(row => { if (v === 100) delete row.imgScale; else row.imgScale = v; });
-    };
-    sS?.addEventListener('input', () => setSc(sS.value)); sN?.addEventListener('input', () => setSc(sN.value));
-    sS?.addEventListener('change', commit); sN?.addEventListener('change', commit);
+    // std128 W5 — 표준 슬롯 숫자(옛 슬라이더 쌍 자리 · 100 = 키 지움 그대로)
+    wireLayoutSection({ commit, w: { numberId: 'cmp-img-scale-num', min: 100, max: 400, step: 5, apply: (v) => { withRow(row => { if (v === 100) delete row.imgScale; else row.imgScale = v; }); } } });
     propPanel.querySelector('#cmp-img-pos-reset')?.addEventListener('click', () => {
       if (withRow(row => { delete row.imgX; delete row.imgY; delete row.imgScale; })) { commit(); showComparisonProperties(block); }
     });
@@ -382,6 +422,7 @@ export function showComparisonProperties(block) {
   /* ★1012t1D2 — 캔버스에서 «글자 칸»이나 «줄»을 골랐으면 블럭 헤더 바로 아래에 줄 절(줄바 「+ 줄 추가」·줄 꾸미기·Typography).
      ★그리드·버블·챗과 «같은 함수»(js/blocks/line-host.js → prop-grid.js grdLineUi) — 이름·순서 그대로 · 사본 0. 블럭만 고른 상태 = 0. */
   window.lnAugmentCmpPanel?.(block);
+  window.cmpPaintSel?.(block);   // M1 — 고른 칸 여럿 표식(위 줄이 활성 줄 하나로 걷는다)
 
   // 선택 시 활성 칼럼 배경이 그라데이션이면 캔버스 위 그라데이션 라인 표시 (아니면 overlay가 no-op)
   window.showGradientLine?.(block);

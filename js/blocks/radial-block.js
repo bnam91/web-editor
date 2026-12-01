@@ -27,6 +27,9 @@ import { escHtml } from '../props/_helpers.js';
 import '../radial-geom.js';
 import '../radial-samples.js';
 import '../radial-arc-geom.js';
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 /* t4-03(2026-10-21 · 현빈 «Data로 디폴트로 들어가있는거 플레이스 홀더로, 내용을 입력하세요로 해줘»):
  *   새 블럭 항목 글은 저장값 '' — 비어 있으면 그릴 때 안내문구(RADIAL_LABEL_PH)를 흐리게 그린다(가운데 글 · 인용구 블럭과 같은 표식).
@@ -845,7 +848,7 @@ function renderRadialBlock(block) {
       if (g2.R !== g.R || g2.H !== g.H || g2.cx !== g.cx || g2.cy !== g.cy) { g = g2; _paintRadial(block, st, g); }
     }
   }
-  block.style.background = st.bg || '';
+  block.style.background = block.dataset?.fillHidden === '1' ? '' : (st.bg || '');   // F6-2 숨김(키 = props/_fill-section setFillHiddenKey · import 0 = 하네스 단독 적재) — 칠만 안 함 · 색 키 그대로 · 상태 읽기(radialStateOf)는 패널도 읽어 손 안 댐
   block._rdlGeom = { g, st };
   block._rdlW = g.arc ? block.clientWidth : undefined;   // 이 그림을 맞춘 폭(문서에 안 붙었으면 0 ⇒ 붙은 뒤 관찰자가 다시 맞춘다)
   _watchArcWidth(block, g.arc);
@@ -857,7 +860,7 @@ function _paintRadial(block, st, g) {
   const d = _linePath(st, g);
   const half = g.m / 2;
   const isDot = st.marker === 'dot';
-  const cellRadius = st.cellShape === 'round' ? `${st.cellRadius}px` : '50%';
+  const cellRadius = st.cellShape === 'round' ? cornersCss(readCorners(block.dataset, 'cellRadius', st.cellRadius), st.cellRadius) : '50%';   // 모서리 따로(7-3) — 둥근 칸만
   const sel = Number.isInteger(block._rdlSel) ? block._rdlSel : -1;
   /* ★표준 Stroke 단계 3-2(§4c ②b) — «Stroke 설정» 키(기본과 다를 때만 · prop-radial.js 가 씀): 사용자 길이 = lineStyle dashed + strokeDashLen/GapLen ·
      끝 strokeCap(none→butt) · 꼭짓점 strokeJoin · Miter°(strokeMiter → miterlimit) — 키 없으면 옛 속성 그대로(옛 바이트) */

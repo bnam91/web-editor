@@ -15,6 +15,7 @@
  */
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { escHtml } from './_helpers.js';
+import { layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // S13 — 표준 슬롯 숫자
 
 const METALS = [['gold', '금'], ['silver', '은'], ['custom', '커스텀']];
 const GLYPHS = [['$', '$'], ['₩', '₩'], ['P', 'P'], ['%', '%'], ['', '없음']];
@@ -64,37 +65,14 @@ export function coinLookHTML(idp, value) {
       <div class="prop-row"><span class="prop-label">각인</span>
         <input type="text" class="prop-input" id="${idp}-glyph" value="${escHtml(v.glyph)}" placeholder="직접 입력 (1~${n}자)" aria-label="각인 글자 직접 입력" title="각인 글자 직접 입력 (1~${n}자) · 비우면 각인 없음">
       </div>
-      <div class="prop-row">
+      <div class="prop-row"><span class="prop-label">기호</span>${/* 공용 S17(g2#13) — 라벨 되살림: 공용 칩 줄(라벨 + 칩 다섯 이하 = 한 줄 · editor-props.css)이 버팀 */ ''}
         <div class="prop-align-group" id="${idp}-glyphs">
           ${GLYPHS.map(([g, t]) => `<button class="prop-align-btn${on(g === v.glyph)}" data-coin-glyph="${escHtml(g)}" title="${g ? `각인 ${escHtml(g)}` : '각인 없음'}">${escHtml(t)}</button>`).join('')}
         </div>
       </div>
-      <div class="prop-row"><span class="prop-label">두께</span>
-        <input type="range" class="prop-slider" id="${idp}-k" min="${K_MIN}" max="${K_MAX}" step="1" value="${v.k}">
-        <input type="number" class="prop-number" id="${idp}-k-num" min="${K_MIN}" max="${K_MAX}" value="${v.k}">
-      </div>
-      <div class="prop-row"><span class="prop-label">광택</span>
-        <input type="range" class="prop-slider" id="${idp}-gloss" min="${GLOSS_MIN}" max="${GLOSS_MAX}" step="1" value="${v.gloss}">
-        <input type="number" class="prop-number" id="${idp}-gloss-num" min="${GLOSS_MIN}" max="${GLOSS_MAX}" value="${v.gloss}">
-      </div>
-      <div class="prop-row"><span class="prop-label">번짐</span>
-        <input type="range" class="prop-slider" id="${idp}-blur" min="${BLUR_MIN}" max="${BLUR_MAX}" step="1" value="${v.blur}">
-        <input type="number" class="prop-number" id="${idp}-blur-num" min="${BLUR_MIN}" max="${BLUR_MAX}" value="${v.blur}" aria-label="번짐">
-      </div>`;
-}
-
-/** 슬라이더 + 숫자칸 한 쌍. @param {(v:number)=>void} write  값 쓰기 + 다시 그리기 · @param {()=>void} done  히스토리 한 칸 */
-function wireCoinPair(panel, sliderId, numberId, write, done) {
-  const s = panel.querySelector('#' + sliderId), n = panel.querySelector('#' + numberId);
-  if (!s || !n) return;
-  const apply = (raw) => {
-    const v = clamp(Math.round(+raw || 0), +s.min, +s.max);
-    s.value = v; n.value = v; write(v);
-  };
-  s.addEventListener('input', () => apply(s.value));
-  n.addEventListener('input', () => apply(n.value));
-  s.addEventListener('change', () => done());
-  n.addEventListener('change', () => done());
+      ${/* S13 g2#13(탑 261128 ⓑ) — 늘 보이는 슬라이더 셋 걷고 표준 슬롯 숫자(std128 W5 꼴) · 번짐 = 섹션 파티클 번짐과 같이 숫자 슬롯 · 숫자 칸 id·범위·키 무변 */ ''}${layoutSlotNumberHTML({ id: `${idp}-k-num`, label: '두께', value: v.k, min: K_MIN, max: K_MAX })}
+      ${layoutSlotNumberHTML({ id: `${idp}-gloss-num`, label: '광택', value: v.gloss, min: GLOSS_MIN, max: GLOSS_MAX })}
+      ${layoutSlotNumberHTML({ id: `${idp}-blur-num`, label: '번짐', value: v.blur, min: BLUR_MIN, max: BLUR_MAX })}`;
 }
 
 export function wireCoinLook(panel, idp, { get, set, commit }) {
@@ -166,7 +144,9 @@ export function wireCoinLook(panel, idp, { get, set, commit }) {
     gIn.addEventListener('change', () => { gIn.value = cur().glyph; commit('코인 각인'); });
   }
 
-  wireCoinPair(panel, `${idp}-k`, `${idp}-k-num`, (v) => set({ k: v }), () => commit('코인 두께'));
-  wireCoinPair(panel, `${idp}-gloss`, `${idp}-gloss-num`, (v) => set({ gloss: v }), () => commit('코인 광택'));
-  wireCoinPair(panel, `${idp}-blur`, `${idp}-blur-num`, (v) => set({ blur: v }), () => commit('코인 번짐'));
+  /* 표준 슬롯 숫자 배선(input = 범위 안 바로 · change = 잘라 + 이력 한 칸 · 빈 칸 = 되돌림 · 라벨 끌기) — 옛 wireCoinPair 자리 */
+  const [K_MIN, K_MAX] = limits('k'), [GLOSS_MIN, GLOSS_MAX] = limits('gloss'), [BLUR_MIN, BLUR_MAX] = limits('blur');   // 칸과 같은 범위표(그리개 CoinFx.LIMITS)
+  for (const [k, lo, hi, what] of [['k', K_MIN, K_MAX, '두께'], ['gloss', GLOSS_MIN, GLOSS_MAX, '광택'], ['blur', BLUR_MIN, BLUR_MAX, '번짐']]) {
+    wireLayoutSection({ commit: () => commit('코인 ' + what), w: { numberId: `${idp}-${k}-num`, min: lo, max: hi, apply: (v) => set({ [k]: v }), read: () => +cur()[k] || 0 } });
+  }
 }

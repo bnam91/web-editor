@@ -11,7 +11,7 @@
  * ⛔못 보는 꼴: 그리드(수지 「그리드 블럭을 드래그해서 삽입」) — 문장 뜻이 둘(그리드를 넣기 / 그리드에 넣기)이라 답을 받은 뒤 칸을 더한다.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page, kind = 'asset') {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -36,7 +36,7 @@ async function scene(page, kind = 'asset') {
       labIn: lab.parentElement === fr && lab.style.position === 'absolute', tuIn: tu.parentElement === fr && tu.style.position === 'absolute', extOut: !fr.contains(ext) };
   }, kind);
 }
-const box = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, l: r.left, t: r.top, w: r.width, h: r.height }; }, id);
+const box = (page, id) => waitStableRect(page, '#' + id).then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2, l: r.left, t: r.top, w: r.width, h: r.height }));
 const pos = (page, ids) => page.evaluate((ids) => ({ lab: [document.getElementById(ids.lab).style.left, document.getElementById(ids.lab).style.top],
   tu: [document.getElementById(ids.tu).style.left, document.getElementById(ids.tu).style.top] }), ids);
 

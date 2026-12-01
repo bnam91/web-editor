@@ -319,8 +319,9 @@ test('D13 ★번짐(1013t2C3) — 0 은 그림 그대로 · 켜면 세로 필터
   assert.deepEqual([...C.LIMITS.blur], [R.min, R.max], '코인 번짐의 범위가 파티클 「번짐」과 갈렸다');
   /* 배선 — 패널 칸 · 저장 키 · 그리기 인자 · 스타일 기억 (글자로 잇는 자리라 소스에서 본다) */
   const look = readSrc(REPO, 'js/props/_coin-look.js'), pan = readSrc(REPO, 'js/props/prop-sticker-coin.js'), blk = readSrc(REPO, 'js/blocks/sticker-block.js');
-  assert.ok(/<span class="prop-label">번짐<\/span>\s*<input type="range" class="prop-slider" id="\$\{idp\}-blur"/.test(look), '패널에 번짐 행(라벨 + 슬라이더)이 없다');
-  assert.ok(look.includes("limits('blur')") && look.includes("set({ blur: v })"), '번짐 칸이 범위 표·쓰기에 안 이어졌다');
+  /* ★기대 바뀜(rpqa asks S13 g2#13 · 탑 261128 ⓑ) — 번짐 = 표준 슬롯 숫자(라벨 + 숫자 칸 · 슬라이더 걷음 · 파티클 「번짐」도 같은 슬롯) */
+  assert.ok(/layoutSlotNumberHTML\(\{ id: `\$\{idp\}-blur-num`, label: '번짐'/.test(look), '패널에 번짐 행(라벨 + 숫자 슬롯)이 없다');
+  assert.ok(look.includes("limits('blur')") && look.includes("['blur', BLUR_MIN, BLUR_MAX, '번짐']") && look.includes('set({ [k]: v })'), '번짐 칸이 범위 표·쓰기에 안 이어졌다');   // ★기대 바뀜(S13) — 슬롯 숫자 셋을 한 줄 표로 배선(키 blur → set)
   assert.ok(/blur: 'coinBlur'/.test(pan) && /blur: d\.coinBlur/.test(pan), '패널이 data-coin-blur 를 읽고 쓰지 않는다');
   assert.ok(/blur: n\(d\.coinBlur, 0\)/.test(blk), '그리기가 data-coin-blur 를 안 넘긴다');
   assert.ok(/'coinGloss', 'coinBlur'\]\.forEach/.test(blk), '스타일 기억에 번짐이 빠졌다');

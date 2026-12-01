@@ -15,12 +15,26 @@ import { escHtml } from './_helpers.js';
 import { SECTION_ORDER, SECTION_TITLE, isValidSectionTitle, sectionOrderFor, sectionRank } from './_section-spec.js';
 
 /** 절 하나 등록. title 은 special 에 필수, 그 밖엔 SECTION_TITLE 기본(주면 같은 영어 Title Case 규칙으로 검사). */
+/* 표준 «Selection Colors» 절 몸(공용 S14 · RPQA-G1-BUBBLE-01 · 탑 판정) — 블럭 고유 글 부위 색(여럿) = Fill 밖 이 절
+ *   (지디 A11 선례 = Figma Selection colors · A1 «글자색은 Fill 아님» · Typography 는 글 하나의 색) · 칸 = 부르는 쪽이 쓰던 색 칸 그대로(id·배선·저장 무변)
+ *   data-own = 판정기가 색 칸을 fill 로 읽지 않게(_section-spec.js 명시 덮어쓰기) · 쓰는 곳: prop-chat · prop-simple-card · 다음 = asks A11 인포카드 */
+/** rows = [{ label, html, title? }] → 절 몸 HTML. 부르는 쪽이 sec('selection', …) 로 감싼다 · 빈 rows = '' (절 안 그림). */
+export function selectionColorsSectionHTML(rows, { wrapStyle = '' } = {}) {
+  if (!rows.length) return '';
+  return `<div data-own="selection"${wrapStyle ? ` style="${wrapStyle}"` : ''}>${rows.map(({ label, html, title }) => `
+      <div class="prop-color-row"${title ? ` title="${escHtml(title)}"` : ''}>
+        <span class="prop-label">${escHtml(label)}</span>
+        ${html}
+      </div>`).join('')}</div>`;
+}
+
 export function sec(key, html, { title, headTools = '', id } = {}) {
   if (!SECTION_ORDER.includes(key)) throw new Error(`[panel-frame] 모르는 절 key: ${key}`);
   const t = title ?? SECTION_TITLE[key];
   if (key === 'special' && !title) throw new Error('[panel-frame] special 절은 title 이 필수다');
   if (!isValidSectionTitle(t)) throw new Error(`[panel-frame] 절 제목 규칙 위반(영어 Title Case/약어 1~2단어 · 한글/괄호/기호 없음): ${t}`);
-  return { key, html: html ?? '', title: t, headTools, id };
+  html = html ?? '';
+  return { key, html, title: t, headTools, id };
 }
 
 /* ── 시안 v10(현빈 GO 261120 «다 넣어 시안대로») — 머리 둘을 줄인다 ───────────────────────────────
@@ -36,6 +50,7 @@ const _ownsLabels = (html) => String(html).includes('data-part="layout"');
 
 /** 절 목록 → 패널 HTML(순수 함수 — 유닛 시험이 이걸 본다). */
 export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) {   // panel = _section-spec SECTION_ORDER_EXCEPT 의 이름(없으면 전역 순서)
+  sections = sections.filter((s) => s && typeof s === 'object');   // 0.9.13 현빈QA ⑰ — `조건 ? panelSec(…) : ''` 의 빈 칸('' · null)은 절이 아니다(옛: String(undefined) 가 거름을 지나 «undefined» 절을 그림)
   const order = sectionOrderFor(panel);
   const seen = new Set();
   for (const s of sections) {

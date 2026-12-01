@@ -279,25 +279,25 @@ async function clickEl(page, sel) {
   expect(p, `패널에 ${sel} 가 있다`).not.toBeNull();
   await page.mouse.click(p[0], p[1]); await page.waitForTimeout(300);
 }
-const rowsShown = (page) => page.evaluate(() => ['grd-bbg-color', 'grd-bbg-img-btn', 'grd-bbg-op-slider', 'grd-bbg-pady-slider', 'grd-bbg-padx-slider'].filter(id => document.getElementById(id)));
+const rowsShown = (page) => page.evaluate(() => ['grd-bbg-color', 'grd-bbg-img-btn', 'grd-bbg-opacity', 'grd-bbg-pady-slider', 'grd-bbg-padx-slider'].filter(id => document.getElementById(id)));   // ★기대 바뀜(qa1642 ㉓ · 현빈 261126 — 투명도 = 표준 Appearance 칸 grd-bbg-opacity · 옛 슬라이더 걷음)
 
 test('B1 ★토글(진짜 마우스) — 끄면 제목 한 줄뿐 · 켜면 줄이 «생긴다» · 다시 끄면 사라지고 블럭 바이트가 처음과 같다 · 라벨 「배경 여백」 안 잘림', async ({ page }) => {
   const errs = await setup(page);
   const snap = () => page.evaluate(() => { const g = document.getElementById('gG'); return { st: g.getAttribute('style'), html: g.innerHTML }; });
   await selectGrid(page);
   const a = await snap();
-  const t0 = await page.evaluate(() => { const s = document.getElementById('grd-bbg-section'); return s && { title: [...s.querySelector('.prop-section-title').childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(),   /* ★기대 바뀜(check 이관 ②ⓒ) — 머리 체크 옆 «켜기» 글은 제목이 아니다 */ n: s.querySelectorAll('.prop-row, .prop-color-row').length,
-    sec: s.closest('.prop-section[data-sec]')?.dataset.sec ?? null, outlineSec: document.getElementById('grd-outline-group')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null }; });
+  const t0 = await page.evaluate(() => { const s = document.getElementById('grd-bbg-section'); return s && { add: !!document.getElementById('grd-bbg-fill-add'),   /* ★기대 바뀜(rpqa A5 · 지디 261128 g3#4 — 켬/끔 = Fill 머리 ＋/− · 옛 «켜기» 체크 걷음 · 키 blockBgOn 그대로) — 옛 «블럭 배경» 제목 줄 대신 Fill 머리 ＋ */ n: s.querySelectorAll('.prop-row, .prop-color-row').length,
+    sec: s.closest('.prop-section[data-sec]')?.dataset.sec ?? null, outlineSec: document.getElementById('grd-outline-on')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null }; });
   expect(t0, '「블럭 배경」 절이 있다').not.toBeNull();
-  expect(t0.title).toBe('블럭 배경');
+  expect(t0.add, 'Fill 머리 ＋').toBe(true);
   expect(t0.n, '끄면 아래 줄 0').toBe(0);
   /* U6 · 계획 §2-1(Background → Fill · 외곽선 → Stroke): 옛 = 「블럭 외곽선」 바로 아래 형제 → 새 = 블럭 배경은 Fill 절(prop-grid.js sec('fill' … _grdBlockBgSectionHtml) · 외곽선은 Stroke 절.
      되돌리면 빨강: _grdBlockBgSectionHtml 을 sec('stroke' 로 되돌리면 sec 'stroke' · 외곽선을 Fill 로 옮기면 outlineSec 'fill'. */
-  expect([t0.sec, t0.outlineSec], '자리 = 블럭 배경 Fill 절 · 블럭 외곽선 Stroke 절').toEqual(['fill', 'stroke']);
+  expect([t0.sec, t0.outlineSec], '자리 = 블럭 배경 Fill 절 · 블럭 외곽선 Stroke 절').toEqual(['fill', 'stroke']);   // ★기대 바뀜(A6 · 판정서) — 외곽선 변 고르개는 꺼지면 없다(g3#5) → 늘 서는 하위 머리 ＋/−(grd-outline-on)로 자리를 잰다
   expect(await rowsShown(page)).toEqual([]);
-  await clickEl(page, '#grd-bbg-section .ui-check');
+  await clickEl(page, '#grd-bbg-fill-add');   // ★기대 바뀜(rpqa A5 · 지디 261128 g3#4 — 켬/끔 = Fill 머리 ＋/− · 옛 «켜기» 체크 걷음 · 키 blockBgOn 그대로)
   expect(await page.evaluate(() => document.getElementById('gG').dataset.blockBgOn)).toBe('1');
-  expect(await rowsShown(page), '켜면 줄들이 생긴다').toEqual(['grd-bbg-color', 'grd-bbg-img-btn', 'grd-bbg-op-slider', 'grd-bbg-pady-slider', 'grd-bbg-padx-slider']);
+  expect(await rowsShown(page), '켜면 줄들이 생긴다').toEqual(['grd-bbg-color', 'grd-bbg-img-btn', 'grd-bbg-opacity', 'grd-bbg-pady-slider', 'grd-bbg-padx-slider']);
   expect(await page.evaluate(() => !!document.querySelector('#gG > .grd-bg'))).toBe(true);
   const lbl = await page.evaluate(() => { const l = [...document.querySelectorAll('#grd-bbg-section .prop-label')].find(e => e.textContent.trim() === '배경 여백'); return l && { sw: l.scrollWidth, cw: l.clientWidth }; });
   expect(lbl, '라벨 「배경 여백」').not.toBeNull();
@@ -305,7 +305,7 @@ test('B1 ★토글(진짜 마우스) — 끄면 제목 한 줄뿐 · 켜면 줄�
   const over = await page.evaluate(() => { const s = document.getElementById('grd-bbg-section'); const body = s.closest('#panel-right') || document.body; const br = body.getBoundingClientRect();
     return [...s.querySelectorAll('input,button')].filter(e => e.offsetParent && e.getBoundingClientRect().right > br.right + 0.5).map(e => e.id); });
   expect(over, '패널 오른쪽 밖으로 나가는 칸이 없다').toEqual([]);
-  await clickEl(page, '#grd-bbg-section .ui-check');
+  await clickEl(page, '#grd-bbg-fill-remove');
   expect(await rowsShown(page), '끄면 줄이 사라진다').toEqual([]);
   expect(await snap(), '끄면 블럭 바이트가 켜기 전과 같다').toEqual(a);
   expect(errs).toEqual([]);
@@ -342,7 +342,7 @@ test('B5 위치 단추 — ALIGN_ICONS(object-h/object-v) 그림 그대로 · da
 test('B7 ★⌘Z 한 걸음 — 토글 · 위치 단추 · 여백 슬라이더 끌기 각각 하나씩 되돌린다', async ({ page }) => {
   await setup(page); await selectGrid(page);
   const ds = () => page.evaluate(() => { const d = document.getElementById('gG').dataset; return { on: d.blockBgOn ?? null, padX: d.blockBgPadX ?? null }; });
-  await clickEl(page, '#grd-bbg-section .ui-check');
+  await clickEl(page, '#grd-bbg-fill-add');   // ★기대 바뀜(rpqa A5 · 지디 261128 g3#4 — 켬/끔 = Fill 머리 ＋/− · 옛 «켜기» 체크 걷음 · 키 blockBgOn 그대로)
   expect(await ds()).toEqual({ on: '1', padX: null });
   // 좌우 슬라이더를 진짜 마우스로 끈다
   const s = await page.evaluate(() => { const e = document.getElementById('grd-bbg-padx-slider'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, y: r.top + r.height / 2 }; });
@@ -392,7 +392,7 @@ test('B9 ★내보내기 — PNG 클론에 띠가 «픽셀로» 찍힌다 · 단
     let out = null;
     const oc = URL.createObjectURL; URL.createObjectURL = (b) => { out = b; return 'blob:none'; };
     const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
     return out ? await out.text() : null;
   });
   expect(html, 'HTML 산출물을 못 받았다').toBeTruthy();

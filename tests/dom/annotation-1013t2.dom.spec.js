@@ -344,13 +344,13 @@ test('AR1 패널 「회전°」 — 삼각형·화살촉일 때만 · 30 → anc
   expect(await page.evaluate((id) => document.getElementById(id).dataset.anchorShape, id), '★전제: 기본 모양 circle').toBe('circle');
   expect(await rotRow(page), 'circle 이면 회전 줄 0').toEqual({ slider: false, num: false, reset: null });
   await setShape(page, id, 'triangle');
-  await expect.poll(() => rotRow(page), 'triangle 이면 회전 줄이 선다(되돌리기는 꺼짐)').toEqual({ slider: true, num: true, reset: true });
+  await expect.poll(() => rotRow(page), 'triangle 이면 회전 줄이 선다(되돌리기는 꺼짐)').toEqual({ slider: false, num: true, reset: true });   // ★기대 바뀜(표준 Endpoints 숫자 슬롯 · 슬라이더 걷음 · 탑 워커 W8 261126)
   await typeRot(page, 30);
   await expect.poll(async () => (await anchorState(page, id)).rotKey, '숫자칸 30 → dataset').toBe('30');
   const s = await anchorState(page, id);
   expect(s.tf, '그려진 방향 = 자동각 + 30 + 180').toBe(s.want);
   await setShape(page, id, 'arrowhead');
-  await expect.poll(() => rotRow(page), 'arrowhead 도 회전 줄').toEqual({ slider: true, num: true, reset: false });
+  await expect.poll(() => rotRow(page), 'arrowhead 도 회전 줄').toEqual({ slider: false, num: true, reset: false });   // ★기대 바뀜(표준 Endpoints 숫자 슬롯 · 슬라이더 걷음 · 탑 워커 W8 261126)
   expect((await anchorState(page, id)).tf, '화살촉도 같은 방향 산식').toBe((await anchorState(page, id)).want);
   await setShape(page, id, 'circle');
   await expect.poll(() => rotRow(page), 'circle 로 가면 줄이 사라진다').toEqual({ slider: false, num: false, reset: null });
@@ -473,9 +473,9 @@ test('AR8 숫자칸 200 — 프로그램 커밋은 셋 다 −160 · 사람 타�
   const id = await makeAnnotation(page);
   await selectByLabel(page, id);
   await setShape(page, id, 'triangle');
-  expect(await rotRow(page), '★전제: 회전 줄이 섰다').toEqual({ slider: true, num: true, reset: true });
+  expect(await rotRow(page), '★전제: 회전 줄이 섰다').toEqual({ slider: false, num: true, reset: true });   // ★기대 바뀜(표준 Endpoints 숫자 슬롯 · 슬라이더 걷음 · 탑 워커 W8 261126)
   const three = () => page.evaluate((id) => [document.getElementById(id).dataset.anchorRot ?? null,
-    document.getElementById('annot-anchor-rot').value, document.getElementById('annot-anchor-rot-num').value], id);
+    document.getElementById('annot-anchor-rot-num').value, document.getElementById('annot-anchor-rot-num').value], id);   // ★기대 바뀜(표준 Endpoints 숫자 슬롯 · 슬라이더 걷음 · 탑 워커 W8 261126)
   // ① 프로그램 커밋
   await page.evaluate(() => { const n = document.getElementById('annot-anchor-rot-num'); n.value = '200';
     n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); });

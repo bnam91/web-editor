@@ -1638,7 +1638,7 @@ test('ⓑ-ROT-3 ★[함정3] 패널 동기는 «전용» — _syncNumSlider 는 
      zm-rot / zm-rot-num 이다. 둘이 «어긋난다»는 것이 함정의 실체다. */
   assert.ok(/function _syncNumSlider[\s\S]{0,300}?\$\{prefix\}-slider[\s\S]{0,120}?\$\{prefix\}-number/.test(rot),
     '양성대조 실패: _syncNumSlider 가 -slider/-number 를 안 찾으면 이 대조는 뜻이 없다');
-  assert.ok(/id="\$\{id\}-num"/.test(SRC.prop),
+  assert.ok(/id: `\$\{id\}-num`/.test(SRC.prop),   // ★기대 바뀜(std128 W1 · _pairRow = layoutSlotNumberHTML({ id: `${id}-num` }) · 만드는 id 같음)
     '양성대조 실패: _pairRow 가 -num 을 안 만들면 어긋남이 성립하지 않는다');
   assert.equal(/id="zm-rot-slider"|id="zm-rot-number"/.test(SRC.prop), false,
     '★어긋남이 사라졌다 — prop-zoom 이 -slider/-number 를 만들기 시작했다면 이 검사를 다시 써라');

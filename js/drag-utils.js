@@ -20,6 +20,8 @@ function _safeGraphColor(c) {
   if (/^linear-gradient\(/i.test(s)) return (!/url\(|[;"'<>\\]/i.test(s) && _isCssBg(s)) ? s : '';
   return (/^#[0-9a-fA-F]{3,8}$/.test(s) || /^rgba?\(\s*[\d.,\s%]+\)$/i.test(s) || /^hsla?\(\s*[\d.,\s%]+\)$/i.test(s) || /^[a-zA-Z]+$/.test(s)) ? s : '';
 }
+/* 157 Fill 눈 — 숨김 키(data-fill-hidden)면 «라벨 색상» 칠만 투명(색 키 그대로) · 따로 정한 값·카테고리 색은 그대로 이긴다 */
+function _graphLabelInk(d) { return d.fillHidden === '1' ? 'transparent' : (d.labelColor || ''); }
 /* ★E152(2026-10-06) — 사용자 글자는 이 한 자리로: 카테고리 라벨 셋(E150 포함) · 값 라벨(세로 · 꺾은선 · 비교) · 비교 범례 A/B · 가로 % (innerHTML 에 날것 0). */
 function _escGraphHtml(v) {
   return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -80,7 +82,10 @@ function keepFreePos(block) {
   const { left, top, width } = block.style;
   return () => {
     block.style.position = 'absolute'; block.style.left = left; block.style.top = top;
-    if (!block.style.width) block.style.width = width;
+    /* 234 공용(미카사 Q-234 · train/0913-i f0e9b5a32): 떠 있는(IAL) 블럭은 «굳힌 폭»이 이긴다 — 렌더러가 cssText 로 흐름 폭(width:100%)을 박으면
+       다른 블럭 IAL ⌘Z(스냅숏 복원 → 다시 렌더) 때 이미 떠 있던 이너카드가 716 → 860 으로 펴졌다(comparison-block.js:363 · grid-block.js:2924 와 같은 뜻 · 렌더러마다 말고 이 한 곳). */
+    if (block.dataset.overlayBlock === 'true' && (block.dataset.overlayFrozenWidth || width)) block.style.width = block.dataset.overlayFrozenWidth || width;
+    else if (!block.style.width) block.style.width = width;
   };
 }
 
@@ -95,6 +100,7 @@ function clearDropIndicators() {
 
 function clearLayerIndicators() {
   document.querySelectorAll('.layer-drop-indicator').forEach(d => d.remove());
+  document.querySelectorAll('.layer-drop-into').forEach(el => el.classList.remove('layer-drop-into'));   // 66행 머리 줄 «안으로» 표시
 }
 
 function clearSectionIndicators() {
@@ -113,7 +119,7 @@ function makeLabelItem(text = 'Label', bg = '#e8e8e8', color = '#333333', radius
   item.dataset.color  = color;
   item.dataset.radius = isCircle ? '50%' : radius;
   item.dataset.shape  = shape;
-  item.style.backgroundColor = bg;
+  item.style.background = bg;   // grad 2/5 — 그라데이션도 칠한다(단색은 같은 결과)
   item.style.color            = color;
   item.style.borderRadius     = isCircle ? '50%' : radius + 'px';
 
@@ -1466,8 +1472,14 @@ function _pieGeoOf(block, items) {
    tests/unit/graph-shadow-xy-derived.test.mjs 가 빨개진다. ⛔여기서 손으로 다른 수를 적지 마라.
    불투명도 조절칸은 없다 — 지금 켠 프리셋(soft 0.25 · strong 0.55)의 값을 그대로 쓴다(css/editor-graph.css 두 줄과
    같은 수 · K2 가 그 두 수가 확대블럭과 같은지 잠근다 — 이 오버레이는 K2 가 재는 가치를 안 바꾼다). */
-const _PIE_SH_RANGE = { x: [-20, 20], y: [-20, 20], blur: [0, 40] };
+/* ★r20 넓힘(탑 20:1x · FigCraft «숫자 칸은 보이는 값을 그대로 담는다») — y·blur 상한만 임자 범위에서 아래 프리셋 최댓값까지 늘림(원형 전용 · 공용 FX_SHADOW_RANGES 무변) ·
+   graph-shadow-xy-derived A2 가 «임자 범위 ∪ 프리셋 최댓값»과 같은지 잰다 */
+const _PIE_SH_RANGE = { x: [-20, 20], y: [-20, 30], blur: [0, 80] };
 const _PIE_SH_DEFAULT = { x: 2, y: 2, blur: 4 };
+/* r20(미카사 20판 B · 탑 261127) — 프리셋이 «보이는» 그림자 세 수 = css/editor-graph.css:328-329 의 사본(⛔임자는 CSS · tests/unit/graph-pie-shadow-preset.test.mjs 가 같은 수인지 잰다).
+   덮어쓰기 키가 «일부만» 있을 때 빈 칸은 이 수로 채운다(옛 = 2·2·4 로 떨어져 X 하나만 바꿔도 Y·Blur 가 튀었다) · 패널도 이 수를 «보이는 값»으로 읽는다(window.__grbPieShPreset) */
+const _PIE_SH_PRESET = { soft: { x: 0, y: 20, blur: 60 }, strong: { x: 0, y: 30, blur: 80 } };
+if (typeof window !== 'undefined') { window.__grbPieShPreset = _PIE_SH_PRESET; window.__grbPieShRange = _PIE_SH_RANGE; }   // r20 — 패널(prop-graph.js _pieShOf)이 «보이는 값»을 같은 사본에서 읽는다 · 선언 바로 뒤(앞이면 TDZ)
 const _pieShInt = (raw, [lo, hi], dflt) => { const n = parseInt(raw); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
 /* 색상은 패널의 colorFieldHTML/wireColorField(js/props/color-picker.js — 색 코드 칸 배선의 «한 자리» · tests/unit/color-hex-wiring-ssot.test.mjs
    가 손사본을 막는다)를 지나 hex 또는 rgba(…) 문자열로 저장된다 — 그 안에 이미 불투명도가 있다. 여기선 그 문법만 검증한다(저장본이 손으로
@@ -1483,9 +1495,10 @@ function _pieShadowFilterStyle(d) {
   const preset = (d.dropShadow === 'soft' || d.dropShadow === 'strong') ? d.dropShadow : 'none';
   const hasOverride = d.pieShadowX !== undefined || d.pieShadowY !== undefined || d.pieShadowBlur !== undefined || d.pieShadowColor !== undefined;
   if (preset === 'none' || !hasOverride) return '';   // 키 없음 = CSS 프리셋 그대로(그림 무변 · K1·K2·K3 유지)
-  const x = _pieShInt(d.pieShadowX, _PIE_SH_RANGE.x, _PIE_SH_DEFAULT.x);
-  const y = _pieShInt(d.pieShadowY, _PIE_SH_RANGE.y, _PIE_SH_DEFAULT.y);
-  const blur = _pieShInt(d.pieShadowBlur, _PIE_SH_RANGE.blur, _PIE_SH_DEFAULT.blur);
+  const P = _PIE_SH_PRESET[preset] || _PIE_SH_DEFAULT;   // 빈 칸 = 그 프리셋이 보이던 수(r20)
+  const x = _pieShInt(d.pieShadowX, _PIE_SH_RANGE.x, P.x);
+  const y = _pieShInt(d.pieShadowY, _PIE_SH_RANGE.y, P.y);
+  const blur = _pieShInt(d.pieShadowBlur, _PIE_SH_RANGE.blur, P.blur);
   const col = _pieShColor(d.pieShadowColor) || `rgba(0,0,0,${preset === 'strong' ? 0.55 : 0.25})`;   // css/editor-graph.css:310-311 과 같은 틴트(기본값)
   return ` style="filter:drop-shadow(${x}px ${y}px ${blur}px ${col})"`;
 }
@@ -1515,7 +1528,7 @@ function _renderPie(block, { items, chartH, labelSize }) {
   const { geo, _vals, _m } = _pieGeoOf(block, items);
   const viewBox = _m ? `${-_m} ${-_m} ${1000 + 2 * _m} ${1000 + 2 * _m}` : '0 0 1000 1000';
   const pcts = window.GRAPH_PIE_GEOM.piePercents(_vals);                // 합이 정확히 100(최대 잔여법)
-  const _lc = d.labelColor || '';
+  const _lc = _graphLabelInk(d);
   const _vCss = (d.showVLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(d.vlabelColor || _lc)));
   const _xCss = (d.showXLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(d.xlabelColor || _lc)));
   const _solid = (c) => { const s = _safeGraphColor(c); return (s && !/gradient\(/i.test(s)) ? s : ''; };
@@ -1582,7 +1595,7 @@ function _renderPie(block, { items, chartH, labelSize }) {
  * 칸 안(실루엣 마스크 · 채움 층 · 마디)은 graph-shape.js shapeColsHTML 이 만든다. 사용자 글자는 _escGraphHtml · 색은 _safeGraphColor 만 지난다(E152). */
 function _renderGraphShape(block, { items, chartH, labelSize, valSize }) {
   const d = block.dataset, GS = window.GRAPH_SHAPE;
-  const _lc = d.labelColor || '';
+  const _lc = _graphLabelInk(d);
   const _vCss = (d.showVLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(d.vlabelColor || _lc)));
   const _xInk = (_c => _c ? `color:${_c};` : '')(_safeGraphColor(d.xlabelColor || _lc));   // 카테고리 라벨 색(소독 뒤) — 사각 쌓기 마디 라벨도 같은 값을 탄다
   const _xCss = (d.showXLabel !== '0' ? '' : 'display:none;') + _xInk;
@@ -1621,7 +1634,7 @@ function _renderGraphBody(block) {
   if (chartType === 'bar-v') {
     if (window.GRAPH_SHAPE.usesShape(block.dataset, items)) return _renderGraphShape(block, { items, chartH, labelSize, valSize });   // 1012t1G2·G3·G4 — 키가 없으면 아래 옛 분기 그대로(바이트 무변)
     // 값/카테고리 라벨 표시·색 — line 차트와 동일 시맨틱 (이전엔 bar에서 미반영되던 버그)
-    const _lc = block.dataset.labelColor || '';
+    const _lc = _graphLabelInk(block.dataset);
     const _vCss = (block.dataset.showVLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.vlabelColor || _lc)));
     const _xCss = (block.dataset.showXLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.xlabelColor || _lc)));
     const _bs = _barVSettings(block, items.length);
@@ -1744,7 +1757,7 @@ function _renderGraphBody(block) {
       `<div class="grb-line-point-dot" style="left:${o.leftPct.toFixed(2)}%;top:${o.topPct.toFixed(2)}%;width:${pointRadius * 2}px;height:${pointRadius * 2}px;${pointInlineStyle}"></div>`
     ).join('');
     // 라벨 색상 + 표시 옵션 (vlabel = 값, xlabel = 카테고리)
-    const labelColor = block.dataset.labelColor || '';
+    const labelColor = _graphLabelInk(block.dataset);
     // vlabel(값)/xlabel(카테고리) 별도 색상 — 개별 set 안 됐으면 labelColor fallback
     const vlabelColor = block.dataset.vlabelColor || labelColor;
     const xlabelColor = block.dataset.xlabelColor || labelColor;
@@ -1783,7 +1796,7 @@ function _renderGraphBody(block) {
     if (_vSelIdx >= 0) grbVLabelPick(block, _vSelIdx);   // 다시 그린 뒤 같은 색인에 되붙인다(항목 수가 줄었으면 자동으로 안 붙는다 — querySelectorAll 범위 밖)
   } else if (chartType === 'bar-pair') {
     // ── U9(BL-BOL-03): 2시리즈 비교 세로 막대 (자사 vs 경쟁) — items: [{label, value, value2}]
-    const _lc = block.dataset.labelColor || '';
+    const _lc = _graphLabelInk(block.dataset);
     const _vCss = (block.dataset.showVLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.vlabelColor || _lc)));
     const _xCss = (block.dataset.showXLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.xlabelColor || _lc)));
     const barColor  = _safeGraphColor(block.dataset.barColor  || '');   // E152 — 범례 점 · 막대 채움 모두 이 값
@@ -1828,7 +1841,7 @@ function _renderGraphBody(block) {
     const trackStyle   = `height:${trackH}px;border-radius:${trackR}px;`;
     const fillStyle    = `width:__PCT__;border-radius:${trackR}px;${barColor ? `background:${barColor};` : ''}`;
     // 값/카테고리 라벨 표시·색 — line 차트와 동일 시맨틱 (이전엔 bar-h에서 미반영되던 버그)
-    const _lc = block.dataset.labelColor || '';
+    const _lc = _graphLabelInk(block.dataset);
     const _vCss = (block.dataset.showVLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.vlabelColor || _lc)));
     const _xCss = (block.dataset.showXLabel !== '0' ? '' : 'display:none;') + ((_c => _c ? `color:${_c};` : '')(_safeGraphColor(block.dataset.xlabelColor || _lc)));
 
