@@ -222,7 +222,7 @@ export function showComparisonProperties(block) {
       // 옛 「강조 칼럼 (떠보이는 쪽)」 — 어느 칼럼을 띄울지 ＋ 얼마나
       sec('special', `${cellSection}
       <div class="prop-align-group" id="cmp-feat-group" style="display:flex;gap:4px;flex-wrap:wrap;">${featBtns}</div>
-      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-scale 걷음 · 소수 눈금 0.05 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-scale-num', label: '강조 크기', min: 1, max: 1.5, step: 0.05, value: parseFloat(d.featScale) || 1.2 })}`, { title: 'Featured' }),
+      ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-scale 걷음 · 소수 눈금 0.05 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-scale-num', label: '강조 크기', min: 1, max: 1.5, step: 0.05, value: parseFloat(d.featScale) || 1.2, unit: '×' })}`, { title: 'Featured' }),
     ],
   });
 

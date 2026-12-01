@@ -5,6 +5,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js card-unify-panel --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { clickCard } = require('./_card-click.js');   // 79 덧 — 카드 누르기 한 곳(창 가운데 → 멈춤 → 점 → 그 카드 단언 → 누름)
 
 const SEC = `<div class="section-block" id="sP" data-section="1" data-name="sP"><div class="section-hitzone"></div><div class="section-inner" id="innerP">
   <div id="slotP"></div></div></div>`;
@@ -28,19 +29,6 @@ async function setup(page, opts = {}) {
   await page.waitForFunction((x) => document.querySelectorAll(`#${x} [data-cvb-card-idx]`).length === 4, id);
   await waitStableRect(page, `#${id} [data-cvb-card-idx="0"]`);   // 79 res1 ❶ — 맞춤 뒤 ~130ms 카드 폭이 자란다(수지 D3) · 멈춘 뒤에 누름 점을 잰다
   return { id, errs };
-}
-/* 79 D4(수지 261202) — 안정 기다림 뒤 2×2 카드는 420×524 라 아래 줄 누름 점이 창 밑(y 1206~1412 > innerHeight 1200)으로 나가 html 에 떨어졌다.
-   누름 점(카드 가운데 x · 아래 1/8 y)은 그대로 · 누르기 전 그 카드를 창 가운데로(nearest 면 아래 줄 점이 #floating-panel 띠에 걸림) · 멈춘 뒤 재고 · 그 점이 그 카드인지 단언. */
-async function clickCard(page, id, i, mods = []) {
-  const sel = `#${id} [data-cvb-card-idx="${i}"]`;
-  await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center', inline: 'nearest' }), sel);
-  await waitStableRect(page, sel);
-  const p = await page.evaluate(([x, k]) => { const r = document.querySelector(`#${x} [data-cvb-card-idx="${k}"]`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - r.height / 8 }; }, [id, i]);
-  const on = await page.evaluate(([s, P]) => { const e = document.elementFromPoint(P.x, P.y); return !!e && document.querySelector(s).contains(e); }, [sel, p]);
-  expect(on, `누를 점 (${Math.round(p.x)},${Math.round(p.y)}) 이 카드 ${i} 위가 아니다(창 밖·가림)`).toBe(true);
-  for (const m of mods) await page.keyboard.down(m);
-  await page.mouse.click(p.x, p.y);
-  for (const m of mods) await page.keyboard.up(m);
 }
 async function pickCards(page, id, idxs) {
   await clickCard(page, id, (idxs[0] + 1) % 4);   // 블럭 고르기 — 다른 카드(같은 자리 두 번 = 더블클릭 글 고침을 피함)

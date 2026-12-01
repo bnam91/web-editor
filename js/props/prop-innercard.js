@@ -8,10 +8,13 @@ const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? t
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224 · RPQA-G3 245 #31)
+import { fxAddOffHTML } from '../effects-registry.js';   // RPQA-G3 245 — Effects 머리 = 막힌 «효과 추가»(까닭 title · zoom·cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 
 import { layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
+import { positionHeadToolsHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
 
 export function showInnerCardProperties(block) {
   let lines = [];
@@ -35,7 +38,7 @@ export function showInnerCardProperties(block) {
     // 옛 「Card」 절 하나 → 소유 절로 나눔(배경=Fill · 모서리=Appearance · 패딩=Padding · 그림자=Effects)
     sections: [
       /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — Position 절 머리 = 공용 IAL 단추(툴팁 = 공용 IAL_TITLE · 제 글 0) · 떠 있으면 공용 X/Y(floatPositionRowHTML) · 공용 부품은 부르기만 */
-      sec('position', window.floatPositionRowHTML?.({ prefix: 'icd', posEl: block }) || '', { headTools: window.overlayToggleBtnHTML?.({ id: 'icd-float-toggle', active: block.dataset.overlayBlock === 'true' }) || '' }),
+      sec('position', window.floatPositionRowHTML?.({ prefix: 'icd', posEl: block }) || '', { headTools: positionHeadToolsHTML({ prefix: 'icd', ialId: 'icd-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('content', `${lines.map((l, li) => (l.type === 'image' || l.type === 'gap') ? '' : `
       <div class="prop-row">
         <span class="prop-label">${_esc(({ h1: 'H1', h2: 'H2', h3: 'H3', body: 'Body', caption: 'Cap', label: 'Label', bullet: 'Bullet' })[l.type || 'body'] || l.type)}</span>
@@ -47,15 +50,12 @@ export function showInnerCardProperties(block) {
       ${appearanceSectionHTML({ prefix: 'icd', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'icd-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { headTools: appearanceHeadToolsHTML({ prefix: 'icd' }) }),
       sec('fill', fillSectionHTML({ prefix: 'icd-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'icd-bg', hex: bg, alpha: parseAlphaFromColor(bg) }) }),
         { headTools: fillHeadToolsHTML({ prefix: 'icd-fill', on: bg !== 'transparent' }) }),   // 표준 Fill F2 — 없음 = bg 'transparent'(블럭 색 검사가 이미 받는 값)
-      sec('effects', `
-      <div class="prop-row">
-        <span class="prop-label">그림자</span>
-        <div class="prop-type-group">
-          <button class="prop-type-btn ${shadow === 'none' ? 'active' : ''}" data-sh="none">없음</button>
-          <button class="prop-type-btn ${shadow === 'soft' ? 'active' : ''}" data-sh="soft">소프트</button>
-          <button class="prop-type-btn ${shadow === 'strong' ? 'active' : ''}" data-sh="strong">강하게</button>
-        </div>
-      </div>`),
+      sec('effects', effectRowHTML({ id: 'icd-fx-shadow', label: '그림자', body: `
+      <div class="prop-align-group">
+        <button class="prop-align-btn${shadow === 'none' ? ' active' : ''}" data-sh="none">없음</button>
+        <button class="prop-align-btn${shadow === 'soft' ? ' active' : ''}" data-sh="soft">소프트</button>
+        <button class="prop-align-btn${shadow === 'strong' ? ' active' : ''}" data-sh="strong">강하게</button>
+      </div>` }), { headTools: fxAddOffHTML('icd', '효과(그림자)는 늘 있다 — 단계는 줄에서') }),   // RPQA-G3 245 #31 — 손짠 세그먼트(틈 0) → 효과 줄 + mockup 과 같은 단추 묶음 · data-sh 배선·저장 키 그대로
     ],
   });
   window.wireFloatToggle?.({ block, buttonId: 'icd-float-toggle', rerender: () => { showInnerCardProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL

@@ -140,6 +140,10 @@ before(async () => {
       [/import \{([^}]*)\} from '\.\/_layout-section\.js';/,
        (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
          .map(n => `const ${n} = () => "";`).join(' ')],
+      /* RPQA-G3 254 #32(쟝 261202) — Position 머리가 부품(_position-section.js positionHeadToolsHTML)으로 그려진다 · 패널 마크업을 안 잰다 → 같은 꼴 '' 더블 · ⛔없으면 이 파일 25개 통째 빨강(실측 17ca9ec80). */
+      [/import \{([^}]*)\} from '\.\/_position-section\.js';/,
+       (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
+         .map(n => `const ${n} = () => "";`).join(' ')],
       [/import \{([^}]*)\} from '\.\/_panel-rendered\.js';/,
        (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
          .map(n => `const ${n} = () => "";`).join(' ')],

@@ -7,6 +7,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js card-unify-select --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { clickCard } = require('./_card-click.js');   // 79 덧 — 카드 누르기 한 곳(창 가운데 → 멈춤 → 점 → 그 카드 단언 → 누름)
 
 const SEC = `<div class="section-block" id="sK" data-section="1" data-name="sK"><div class="section-hitzone"></div><div class="section-inner" id="innerK">
   <div id="slotK"></div></div></div>`;
@@ -31,18 +32,7 @@ async function setup(page) {
   await waitStableRect(page, `#${id} [data-cvb-card-idx="0"]`);   // 79 res1 ❶ — 맞춤 뒤 ~130ms 카드 폭이 자란다(수지 D3) · 멈춘 뒤에 누름 점을 잰다
   return { id, errs };
 }
-/* 카드 i 의 글자 띠 쪽(아래 1/8) — 그림 칸(채운 그림이면 그림 편집 모드 입구)을 피한다 */
-const cardPt = (page, id, i) => page.evaluate(([x, k]) => {
-  const r = document.querySelector(`#${x} [data-cvb-card-idx="${k}"]`).getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.bottom - r.height / 8 };
-}, [id, i]);
 const marks = (page, id) => page.evaluate((x) => [...document.querySelectorAll(`#${x} .cvb-cell-selected`)].map((e) => +e.dataset.cvbCardIdx).sort((a, b) => a - b), id);
-async function clickCard(page, id, i, modifiers) {
-  const p = await cardPt(page, id, i);
-  if (modifiers) { for (const m of modifiers) await page.keyboard.down(m); }
-  await page.mouse.click(p.x, p.y);
-  if (modifiers) { for (const m of modifiers) await page.keyboard.up(m); }
-}
 /* 블럭 고르기 = 마지막 카드(5)를 누른다 — 다음 카드 클릭과 «같은 자리 두 번»(= 더블클릭 → 글 고침)이 안 되게 */
 async function selectBlock(page, id) {
   await clickCard(page, id, 5);
