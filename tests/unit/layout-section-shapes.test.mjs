@@ -58,6 +58,16 @@ test('P5 간격 — label · 두 칸(가로 ↔ / 세로 ↕) · 한 칸 기본 
   assert.deepEqual([attr(two, 'crt-gapx', 'max'), attr(two, 'crt-gapy', 'max')], ['100', '40']);
 });
 
+test('P5b 335·336 — tip = 라벨 title · vertical = 세로 간격 그림 · 안 주면 옛 마크업 바이트 그대로', () => {
+  const old = L.layoutGapSlotHTML({ id: 'g', value: 8, max: 50 });
+  assert.equal(L.layoutGapSlotHTML({ id: 'g', value: 8, max: 50, tip: '', vertical: false }), old);
+  assert.match(old, /M1\.5 2h3v8h-3M10\.5 2h-3v8h3/);
+  const pg = L.layoutGapSlotHTML({ id: 'section-gap-number', value: 8, max: 200, label: 'Section gap', tip: 'Gap between sections', vertical: true });
+  assert.match(pg, /<span title="Gap between sections">Section gap<\/span>/);
+  assert.match(pg, /M2 1\.5v3h8v-3M2 10\.5v-3h8v3/);
+  assert.doesNotMatch(pg, /M1\.5 2h3v8h-3/);
+});
+
 test('P6 블럭 슬롯 숫자 — 이름 + [중립 아이콘 숫자] · 끝 단추 없음 · step 그대로', () => {
   const h = L.layoutSlotNumberHTML({ id: 'annot-dim', label: '치수', value: 1.5, min: 0, max: 10, step: 0.1 });
   assert.deepEqual(ids(h), ['annot-dim-scrub', 'annot-dim']);
