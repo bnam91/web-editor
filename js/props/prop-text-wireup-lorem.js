@@ -116,14 +116,24 @@ export function wireLoremToggle({ tb, propPanel }) {
   btn.addEventListener('click', () => {
     const slot = findTextSlot(tb);
     if (!slot) return;
-    if (loremMark(tb)) {   // 끄기
+    const mk = loremMark(tb);   // ⛔글을 되돌리기 «전»에 읽는다 — 뒤엔 해시가 안 맞아 표식이 버려진다
+    if (mk) {   // 끄기
       const prev = _before.get(tb);
       if (prev != null) { slot.el.innerHTML = prev.html; if (prev.ph != null) slot.el.dataset.isPlaceholder = prev.ph; } else writeTextSlot(slot, '');
+      if (mk.a) { const box = _boxOf(tb); delete box.dataset.fixedH; box.style.minHeight = ''; }   // ★켤 때 굳힌 auto(Hug) 상자 = 끄면 auto 로(지디 261201) · 아래 변을 끌어 높이를 정했으면 표식이 다시 써져 a 가 없다 = 고정 그대로
       delete tb.dataset.lorem;
     } else {   // 켜기
       _before.set(tb, { html: slot.el.innerHTML, ph: slot.el.dataset.isPlaceholder ?? null });
-      if (!_cap(tb)) { const box = _boxOf(tb), h = Math.max(20, Math.round(box.offsetHeight)); box.dataset.fixedH = String(h); box.style.minHeight = h + 'px'; }
-      if (!applyLorem(tb, { unit: slot.kind === 'bullet' ? 'sentence' : 'word', lang: 'en', n: null })) return;   // 불릿 = 줄마다 낱말 한 줄(낱말 단위면 li 하나에 낱말 하나)
+      const seed = Math.floor(Math.random() * 2 ** 31);   // 껐다 켬 = 새 낱말(D4) · 한 번 켤 때는 재 보기와 채우기가 같은 글
+      const wasAuto = !_cap(tb);
+      if (wasAuto) {   // auto 상자 = 그 순간 높이를 굳힘 · ★189 미카사 49판(지디 261201): 한 줄 auto 불릿이 «Sint» 낱말 하나 → 최소 «문장 하나»는 들어갈 높이로(불릿 = li 하나 = 문장 하나)
+        const box = _boxOf(tb), h0 = Math.round(box.offsetHeight);
+        applyLorem(tb, { unit: 'sentence', lang: 'en', n: 1, seed });   // 문장 하나를 넣어 본 높이(상자가 글을 따름) · ⛔씨앗을 아래와 같게 — 다르면 짧은 문장으로 잰 높이에 긴 문장이 와 다시 낱말(Intel ty-lm2c 2회 중 1)
+        const h = Math.max(20, h0, _contentH(box));
+        box.dataset.fixedH = String(h); box.style.minHeight = h + 'px';
+      }
+      if (!applyLorem(tb, { unit: slot.kind === 'bullet' ? 'sentence' : 'word', lang: 'en', n: null, seed })) return;   // 불릿 = 줄마다 낱말 한 줄(낱말 단위면 li 하나에 낱말 하나)
+      if (wasAuto) { const m = JSON.parse(tb.dataset.lorem); m.a = 1; tb.dataset.lorem = JSON.stringify(m); }   // 표식에 «원래 Hug» — 저장본에도 실려 다시 연 뒤 꺼도 auto 로
     }
     paint();
     window.triggerAutoSave?.();
