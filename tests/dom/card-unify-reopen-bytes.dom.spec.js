@@ -25,7 +25,9 @@ function cardPart(html) {
   while ((x = re.exec(html))) { d += x[0] === '</div>' ? -1 : 1; if (d === 0) { const part = html.slice(m.index, re.lastIndex); const seen = []; for (const t of part.match(/\bID\d+\b/g) || []) if (!seen.includes(t)) seen.push(t); return part.replace(/\bID\d+\b/g, (t) => `C${seen.indexOf(t)}`); } }
   return null;
 }
-const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i >= a.length && i >= b.length ? '' : `@${i}: ${JSON.stringify(a.slice(Math.max(0, i - 40), i + 40))} → ${JSON.stringify(b.slice(Math.max(0, i - 40), i + 40))}`; };
+const CTX = 40;   // 회신용 «보이기» 앞뒤 글자 수 — 단언 창이 아님(단언은 통째 === · fixed-window-census 가 보는 소스 게이트 창과 다른 것)
+const around = (v, i) => (v == null ? 'null' : JSON.stringify(v.slice(Math.max(0, i - CTX), i + CTX)));
+const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i >= a.length && i >= b.length ? '' : `@${i}: ${around(a, i)} → ${around(b, i)}`; };
 
 async function reopen(page, html, probe) {
   return page.evaluate(async ([h, p]) => {
@@ -46,7 +48,8 @@ async function reopen(page, html, probe) {
 
 /* 다른 자리를 «요소 차례 + 속성 이름» 으로 적는다(저장 키·class·속성 순서 바뀜을 한 줄씩 회신하려고) */
 async function attrDiff(page, a, b) {
-  return page.evaluate(([x, y]) => {
+  return page.evaluate(([x, y, ctx]) => {
+    const cut = (v, i) => (v == null ? 'null' : JSON.stringify(v.slice(Math.max(0, i - ctx), i + ctx)));
     const P = (s) => { const t = document.createElement('template'); t.innerHTML = s; return [...t.content.querySelectorAll('*')]; };
     const A = P(x), B = P(y), out = [];
     if (A.length !== B.length) out.push(`요소 수 ${A.length} → ${B.length}`);
@@ -59,13 +62,12 @@ async function attrDiff(page, a, b) {
         const va = ea.getAttribute(n), vb = eb.getAttribute(n);
         if (va === vb) continue;
         let k = 0; if (va != null && vb != null) while (k < va.length && va[k] === vb[k]) k++;   // 다른 자리 ±40(긴 style 도 보이게)
-        const cut = (v) => (v == null ? 'null' : JSON.stringify(v.slice(Math.max(0, k - 40), k + 40)));
-        out.push(`${tag} [${n}]@${k}: ${cut(va)} → ${cut(vb)}`);
+        out.push(`${tag} [${n}]@${k}: ${cut(va, k)} → ${cut(vb, k)}`);
       }
     }
     if (!out.length) out.push('속성 같음 — 글/공백 차이');
     return out;
-  }, [a, b]);
+  }, [a, b, CTX]);
 }
 
 test('R0 ★양성대조 — 연 뒤 카드에 속성 하나 더하면 같은 자가 다르다고 한다', async ({ page }) => {
