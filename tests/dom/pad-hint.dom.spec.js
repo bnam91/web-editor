@@ -782,3 +782,28 @@ test('D13b ★패딩 비주얼 끔이면 페이지 패딩을 만져도 띠 0(321
   expect([a.padL, a.on, a.left], '★끔 = 패딩만 먹고 띠 0').toEqual(['36px', false, '0px']);
   expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
 });
+
+/* ★322 PAGE-BULK-PADDING-SKIPS-FIRST-SECTION-01(현빈 11577 · 지디 261201 Figma 기준 «일괄이 덮고 override 지움»):
+   섹션 패딩을 먼저 만진 섹션(inner data-padding-x)은 페이지 일괄 좌우 패딩에서 빠졌다(재현 사본 proj_1796105305117 1번 섹션 = 74).
+   D14 섹션 1 override 74 → 페이지 좌우 30 = 두 섹션 30 · override 지움 · D14b 열기 길(applyPagePadX 직접) = override 존중 그대로 */
+test('D14 ★페이지 일괄 좌우 패딩 = 섹션 override 덮고 지움(322)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => { const i = document.querySelector('#sec_1 .section-inner'); i.dataset.paddingX = '74'; i.style.paddingLeft = '74px'; i.style.paddingRight = '74px'; });
+  await openPagePanel(page);
+  await page.waitForSelector('#page-padx-number', { state: 'attached' });
+  await slidePage(page, 30);
+  const r = await page.evaluate(() => ['sec_1', 'sec_2'].map((id) => { const i = document.querySelector('#' + id + ' .section-inner'); return { pl: getComputedStyle(i).paddingLeft, ov: i.dataset.paddingX ?? null }; }));
+  expect(r, '★두 섹션 = 30 · 섹션 1 override 지움').toEqual([{ pl: '30px', ov: null }, { pl: '30px', ov: null }]);
+  const b1 = await bandOf(page, 'sec_1'), b2 = await bandOf(page, 'sec_2');
+  expect([b1.left, b1.right, b2.left, b2.right], '★띠도 모든 섹션에(옛 override 섹션 포함 · 지디 261201)').toEqual(['30px', '30px', '30px', '30px']);
+  expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
+});
+test('D14b ★열기 길(applyPagePadX) 은 섹션 override 를 그대로 존중(322 범위 밖)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => { const i = document.querySelector('#sec_1 .section-inner'); i.dataset.paddingX = '74'; i.style.paddingLeft = '74px'; i.style.paddingRight = '74px'; });
+  await openPagePanel(page);
+  await page.evaluate(() => window.applyPagePadX(20));
+  const r = await page.evaluate(() => ['sec_1', 'sec_2'].map((id) => { const i = document.querySelector('#' + id + ' .section-inner'); return { pl: getComputedStyle(i).paddingLeft, ov: i.dataset.paddingX ?? null }; }));
+  expect(r, '★열기 길 = 섹션 1 은 74 그대로').toEqual([{ pl: '74px', ov: '74' }, { pl: '20px', ov: null }]);
+  expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
+});
