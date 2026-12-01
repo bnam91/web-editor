@@ -6155,6 +6155,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
   let _targetLnAddr = null;   // ★1020t2i1 line-host 주인(카드): 우클릭한 줄 {r,c,li|null} — 판정 = window.lnCtxAddAddr
   let _targetGridMerge = null; // ★t2-04 그리드: 우클릭 때 판정한 병합/해제 {kind,…}
   let _targetGridBand = null; // ★GRID-RIGHTCLICK-DELETE-ROW-COL-01 ⓐ 그리드: 우클릭한 행/열 머리띠 {axis, i}
+  let _targetTblBand = null;  // 308 표: 우클릭한(또는 고른) 머리띠 {axis, i} — 넣기 두 항목
   let _targetGridNest = null; // ★t6-04㉡ 그리드: 우클릭한 자리를 품은 «나란히 두 칸» 줄 {r,c,li} — 칸의 바깥 줄만(중첩 안 중첩은 null)
 
   // 메뉴 닫기
@@ -6165,6 +6166,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     _targetHead = null;
     _targetGridAddr = null;
     _targetGridBand = null;
+    _targetTblBand = null;
     _targetCmpAddr = null;
     _targetLnAddr = null;
     _targetGridNest = null;
@@ -6422,6 +6424,20 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
           it.style.cursor = last ? 'default' : '';
         }
       }
+    }
+    /* 308 TABLE-INSERT-COL-MIDDLE-01 — 표 머리띠 우클릭(table-handles 가 그 띠를 고르고 이 메뉴를 연다) 또는 띠 고른 채 블럭 우클릭 → 넣기 두 항목.
+         자리·이력·상한 거절 = window.tblInsertAxis 한 문(table-handles.js). */
+    {
+      const tb = block.classList.contains('table-block') ? e.target?.closest?.('.grd-headband[data-tbl-for]') : null;
+      _targetTblBand = tb ? { axis: tb.dataset.axis, i: Number(tb.dataset.i) } : (block.classList.contains('table-block') ? (window.tblPickedBand?.(block) || null) : null);
+      const col = _targetTblBand?.axis === 'col';
+      [['bcm-tbl-ins-before', col ? '왼쪽에 열 넣기' : '위에 행 넣기'], ['bcm-tbl-ins-after', col ? '오른쪽에 열 넣기' : '아래에 행 넣기']].forEach(([id, t]) => {
+        const it = document.getElementById(id);
+        if (!it) return;
+        it.style.display = _targetTblBand ? 'flex' : 'none';
+        const lbl = document.getElementById(id + '-label');
+        if (lbl && _targetTblBand) lbl.textContent = t;
+      });
     }
     // 그리드 블록 셀 우클릭 → "이미지 추가/교체" (현빈 2026-09-15 요청: 그리드 셀 이미지 지원)
     const gridImgItem = document.getElementById('bcm-grid-img');
@@ -6881,6 +6897,12 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
     if (!block || !band) return;
     window.grdDeleteBand?.(block, band.axis, band.i);   // 마지막 하나 막기·이유 문구·⌘Z 한 번 = 그 문 하나(prop-grid.js)
   });
+  [['bcm-tbl-ins-before', 0], ['bcm-tbl-ins-after', 1]].forEach(([id, off]) => document.getElementById(id)?.addEventListener('click', e => {
+    e.stopPropagation();
+    const block = _targetBlock, band = _targetTblBand;
+    closeMenu();
+    if (block && band) window.tblInsertAxis?.(block, band.axis, band.i + off);   // 308 — 앞 = 그 자리 · 뒤 = 다음 자리
+  }));
   document.getElementById('bcm-grid-img-del')?.addEventListener('click', e => {
     e.stopPropagation();
     const block = _targetBlock;

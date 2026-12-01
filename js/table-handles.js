@@ -141,10 +141,10 @@
     for (let r = lo; r <= hi; r++) for (const e of grid[r] || []) if (e && e.rs > 1) return 'body';
     return null;
   }
-  const _EO = { 지우: '지워', 옮기: '옮겨' };   // 맞춤법(옛 «지우어 주세요»)
+  const _EO = { 지우: '지워', 옮기: '옮겨' };   // 맞춤법(옛 «지우어 주세요») · 새 동사는 여기에 활용형을 적는다(어간+«어» 덧붙이기 없음 — table-insert-mid S1)
   const refuse = (kind, axis, verb) => toast(kind === 'header'
-    ? `헤더 합친 칸에 걸친 열은 ${verb}지 못해요 — 헤더 병합을 풀고 ${_EO[verb] || verb + '어'} 주세요`
-    : `병합이 걸친 ${axis === 'row' ? '행' : '열'}은 ${verb}지 못해요 — 병합을 풀고 ${_EO[verb] || verb + '어'} 주세요`);
+    ? `헤더 합친 칸에 걸친 열은 ${verb}지 못해요 — 헤더 병합을 풀고 ${_EO[verb]} 주세요`
+    : `병합이 걸친 ${axis === 'row' ? '행' : '열'}은 ${verb}지 못해요 — 병합을 풀고 ${_EO[verb]} 주세요`);
 
   /* ══ 열 순서 바꾸기 한 벌(H2 지우기 · H3 옮기기) — order = 새 차례의 «옛 논리 열 번호» 목록(빠진 번호 = 지움) ══
      모든 tr 의 앵커 칸을 새 차례로 다시 꽂는다 + 열 번호로 읽는 저장 키를 같은 차례로:
@@ -189,24 +189,95 @@
   /* ══ 열 지우기 = 시트 꼴(193 회송 · 미카사 36판 B ✘5 · 현빈 10980 B · 대성) — 옛 «무손실 우선» 거절을 걷었다(열 지우기는 원래 그 열 칸 글을 지우는 동작 · 되돌림 = ⌘Z).
      합친 칸(헤더 th · 본문 td colspan)은 걸친 열만큼 줄고 글·꾸밈 남음(앵커 열을 지워도 — 다음 열이 새 첫 열) · 한 칸 남으면 풀림 · 다 덮이면 같이 사라짐.
      셈 = block-factory _shiftMergeSpan 한 벌(피커 깎기 prop-table _tblResizeTo 와 같은 셈) · 헤더 키 = 그려진 합친 th 에서(피커와 같게) · 알림 낱말도 피커와 같다. */
+  /* 그려진 헤더 합친 th → [[시작, 길이], …](DOM 이 정본 — 키가 비어 있던 옛 colspan 도 · 피커 _tblResizeTo 와 같은 셈) */
+  function headMerges(t) {
+    const htr = t.querySelector('thead > tr'), hm = [];
+    if (htr) { let c = 0; for (const th of htr.children) { const k = parseInt(th.getAttribute('colspan') || '1', 10) || 1; if (k > 1) hm.push([c, k]); c += k; } }
+    return hm;
+  }
   function deleteCols(block, lo, d) {
     const t = table(block);
-    const grid = window.cellSpanGrid.build([...t.rows]);
+    const grid = window.cellSpanGrid.build([...t.querySelectorAll('tr')]);
     const n = window.cellSpanGrid.colCount(grid);
-    const htr = t.tHead && t.tHead.rows[0];
-    const hm0 = [];
-    if (htr) { let c = 0; for (const th of htr.children) { const k = parseInt(th.getAttribute('colspan') || '1', 10) || 1; if (k > 1) hm0.push([c, k]); c += k; } }
+    const hm0 = headMerges(t);
     const seen = new Set();
+    let bodyShrunk = false, bodyGone = false;   // 193 곁 ② — 본문 합친 칸도 피커 낱말로 알린다(«헤더 » 뺌 · 미카사 41판 4·5)
     for (const row of grid) for (const g of row || []) {
       if (!g || seen.has(g.cell)) continue; seen.add(g.cell);
       const [, k] = window.__shiftMergeSpan(g.ac, g.cs, lo, -d);
+      if (g.cs > 1 && g.cell.tagName !== 'TH' && k !== g.cs) { if (k >= 2) bodyShrunk = true; else bodyGone = true; }
       if (k <= 0) g.cell.remove();
       else if (k !== g.cs) { if (k > 1) g.cell.setAttribute('colspan', String(k)); else g.cell.removeAttribute('colspan'); }
     }
     permuteKeys(block, [...Array(n).keys()].filter((c) => c < lo || c >= lo + d), n);
     const hm1 = window.__shiftMergedHeaderCols(hm0, lo, -d);
     if (hm1.length) block.dataset.mergedHeaderCols = JSON.stringify(hm1); else delete block.dataset.mergedHeaderCols;
+    // 알림 한 줄 — 헤더가 바뀌었으면 헤더 문장(옛 그대로) · 아니면 본문 문장(사라짐이 줄임보다 먼저)
     if (JSON.stringify(hm0) !== JSON.stringify(hm1)) toast(hm1.length ? '헤더 병합을 열 수에 맞춰 줄였어요 · ⌘Z 로 되돌릴 수 있어요' : '지운 열에 걸친 헤더 병합이 사라졌어요 · ⌘Z 로 되돌릴 수 있어요');
+    else if (bodyGone) toast('지운 열에 걸친 병합이 사라졌어요 · ⌘Z 로 되돌릴 수 있어요');
+    else if (bodyShrunk) toast('병합을 열 수에 맞춰 줄였어요 · ⌘Z 로 되돌릴 수 있어요');
+  }
+
+  /* ══ 308 가운데 끼우기 = 시트 꼴(현빈 11505) — at = 새 칸이 설 논리 자리(열 0..n · 본문 행 0..R) · d = 몇 개.
+     합친 칸(헤더 th · 본문 colspan/rowspan) «안» = 늘어남(글은 앵커 그대로) · 왼끝 앞 = 밀림 · 오른끝 뒤 = 무변 — 셈 = _shiftMergeSpan 한 벌(지우기·피커와 같은 셈).
+     새 칸 = window.__tblNewCell(끝 더함과 한 벌 · 헤더 «항목» · 옆 칸 꼴 물려받음).
+     열 키: 먼저 끝 더함과 같은 패딩(비율 1 · 열 색 기본 토큰 = tblResizeTo 가 새 끝 열에 주는 값)을 붙이고 → permuteKeys 로 그 «끝 값»을 at 자리로 옮긴다. */
+  function insertCols(block, at, d) {
+    const t = table(block);
+    const all = [...t.querySelectorAll('tr')];
+    const grid = window.cellSpanGrid.build(all);
+    const n = window.cellSpanGrid.colCount(grid);
+    const hm0 = headMerges(t);
+    const grown = new Set(), seen = new Set();   // 합친 칸이 늘어난 행 = 새 칸 없음
+    for (const row of grid) for (const g of row || []) {
+      if (!g || seen.has(g.cell)) continue; seen.add(g.cell);
+      const [, k] = window.__shiftMergeSpan(g.ac, g.cs, at, d);
+      if (k !== g.cs) { g.cell.setAttribute('colspan', String(k)); for (let r = g.ar; r < g.ar + g.rs; r++) grown.add(r); }
+    }
+    all.forEach((tr, r) => {
+      if (grown.has(r)) return;
+      const row = grid[r] || [];
+      const next = row.find((e, c) => e && e.ar === r && e.ac === c && c >= at);   // 이 행에서 at 오른쪽 첫 «제 칸»
+      const ref = (row[at - 1] || row[at] || {}).cell || null;
+      const isHead = !!tr.closest('thead');
+      for (let i = 0; i < d; i++) window.__tblNewCell(ref, isHead, tr, (cell) => tr.insertBefore(cell, next ? next.cell : null));
+    });
+    const ds = block.dataset, N = n + d;
+    if (ds.colWidths) window.__applyTableColRatio?.(block, ds.colWidths);
+    if (ds.style === 'colored') window.__applyTableColColors?.(block);
+    permuteKeys(block, [...Array(N).keys()].map((c) => (c < at ? c : c < at + d ? n + c - at : c - d)), N);
+    const hm1 = window.__shiftMergedHeaderCols(hm0, at, d);
+    if (hm1.length) ds.mergedHeaderCols = JSON.stringify(hm1); else delete ds.mergedHeaderCols;
+  }
+  /* 행 — 본문만(헤더 행은 하나) · 새 행 = 끝 더함 꼴(빈 td · 높이 = rowH 또는 옆 행 실측) · rowspan «안» = 늘어남(그 열엔 새 칸 없음). */
+  function insertRows(block, at, d) {
+    const t = table(block), rows = bodyRows(block);
+    const grid = window.cellSpanGrid.build(rows);
+    const C = window.cellSpanGrid.colCount(window.cellSpanGrid.build([...t.querySelectorAll('tr')]));
+    const covered = new Set(), seen = new Set();
+    for (const row of grid) for (const g of row || []) {
+      if (!g || seen.has(g.cell)) continue; seen.add(g.cell);
+      const [, k] = window.__shiftMergeSpan(g.ar, g.rs, at, d);
+      if (k !== g.rs) { g.cell.setAttribute('rowspan', String(k)); for (let c = g.ac; c < g.ac + g.cs; c++) covered.add(c); }
+    }
+    const tbody = t.querySelector('tbody'), before = rows[at] || null, near = rows[at - 1] || rows[at];
+    const rh = parseInt(block.dataset.rowH) || 0, h = rh > 0 ? rh : (near ? near.offsetHeight : 0);
+    for (let i = 0; i < d; i++) {
+      const tr = document.createElement('tr');
+      for (let c = 0; c < C; c++) if (!covered.has(c)) window.__tblNewCell(null, false, tr, (cell) => tr.appendChild(cell));
+      if (h > 0) tr.style.height = h + 'px';
+      tbody.insertBefore(tr, before);
+    }
+  }
+  /* 문 하나(메뉴 · MCP · 시험 = window.tblInsertAxis) — 상한이면 알림만(무변) · ⌘Z 한 번 = commit 한 칸. */
+  function insertAxis(block, axis, at, d = 1) {
+    const t = block && table(block);
+    if (!t) return false;
+    const n = axis === 'col' ? window.cellSpanGrid.colCount(window.cellSpanGrid.build([...t.querySelectorAll('tr')])) : bodyRows(block).length;
+    const max = axis === 'col' ? MAX_COLS : MAX_ROWS;
+    if (n + d > max) { toast(`${axis === 'col' ? '열' : '행'}은 ${max}개까지예요 — 더 넣지 않았어요`); return false; }
+    at = Math.max(0, Math.min(n, at | 0));
+    return commit(block, () => (axis === 'col' ? insertCols(block, at, d) : insertRows(block, at, d)));
   }
 
   /* ══ H2 지우기 — 열은 [i, j] 범위(기본 한 열 · 띠 여러 개 고르는 입구는 아직 없다) ══ */
@@ -370,12 +441,14 @@
       b.textContent = colLabel(c);
       b.title = '끌어서 열 순서 바꾸기 · 눌러 고르고 Delete 로 지우기';
       b.addEventListener('mousedown', (e) => onBandDown(e, block, 'col', c));
+      b.addEventListener('contextmenu', (e) => { selectBand(block, 'col', c); window._openBlockContextMenu?.(e, block); });
     }
     for (let r = ra; r <= rb; r++) {
       const b = add(el(block, 'grd-headband', { axis: 'row', i: String(r) }));
       b.textContent = String(r + 1);
       b.title = '끌어서 행 순서 바꾸기 · 눌러 고르고 Delete 로 지우기';
       b.addEventListener('mousedown', (e) => onBandDown(e, block, 'row', r));
+      b.addEventListener('contextmenu', (e) => { selectBand(block, 'row', r); window._openBlockContextMenu?.(e, block); });
     }
     for (let c = 0; c < n - 1; c++) add(el(block, 'tbl-gutter', { axis: 'col', i: String(c) }, `width:${GUT}px;cursor:col-resize;`)).addEventListener('mousedown', (e) => onGutterDown(e, block, 'col', c));
     // 마지막 행 아래는 거터 대신 아래 변 손잡이(H5 · 행 고르게)와 ＋ 가 쓴다
@@ -467,7 +540,7 @@
     }
   }, true);
   document.addEventListener('mousedown', (e) => {
-    if (e.target.closest?.('.grd-headband[data-tbl-for]')) return;
+    if (e.button === 2 || e.target.closest?.('.grd-headband[data-tbl-for]')) return;   // 우클릭 = 띠 그대로(블럭 메뉴가 «고른 띠»에 넣기 항목을 띄운다 · 308)
     for (const st of live.values()) st.band = null;
   }, true);
 
@@ -475,4 +548,6 @@
   window.tblAddAtEnd = addAtEnd;
   window.tblDeleteAxis = deleteAxis;
   window.tblMoveAxis = moveAxis;
+  window.tblInsertAxis = insertAxis;
+  window.tblPickedBand = (b) => (live.get(b) && live.get(b).band) || null;   // 블럭 메뉴(block-factory openMenu)가 읽음
 })();

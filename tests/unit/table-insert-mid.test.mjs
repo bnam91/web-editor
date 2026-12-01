@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { sliceBlock } from './_slice-block.js';
+import { stripComments } from './_strip-comments.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -177,7 +178,7 @@ test('S1 193① 맞춤법 — «…우어/…기어 주세요» 0건 · refuse �
     if (e.isDirectory()) { if (!/vendor|node_modules/.test(e.name)) walk(path.join(d, e.name)); } else if (e.name.endsWith('.js')) files.push(path.join(d, e.name));
   });
   walk('js');
-  for (const f of files) assert.doesNotMatch(read(f), /(우어|기어) 주세요/, f);
+  for (const f of files) assert.doesNotMatch(stripComments(read(f)), /(우어|기어) 주세요/, f);   // 주석의 «옛 …» 기록은 빼고 쓰이는 글만
   const eo = sliceBlock(TH, 'const _EO = {');
   const verbs = [...TH.matchAll(/refuse\([^)]*'([가-힣]+)'\)/g)].map((m) => m[1]);
   assert.ok(verbs.length >= 2);
