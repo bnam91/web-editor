@@ -36,7 +36,7 @@ test('L1 옛 호출 — 산출 바이트 그대로(덧붙임 전 골든 tests/fi
 });
 
 test('L2 읽기전용 칸(w.readonly) — readonly · aria-readonly · 끌기 손잡이 없음 · 값은 보인다', () => {
-  const h = L.layoutSizeRowHTML({ prefix: 's', w: { id: 'sec-width-value', value: 860, max: 860, readonly: true }, h: { id: 'sec-height-value', value: 400, min: 1, max: 20000 } });
+  const h = L.layoutSizeRowHTML({ prefix: 's', w: { id: 'sec-width-value', value: 860, max: 860, readonly: true }, h: { id: 'sec-height-value', value: 400, min: 1, max: 5000 } });   // 325 상한 5000(현빈 11577 · 부품 판정은 수와 무관)
   assert.match(h, /<input type="number" class="prop-number" id="sec-width-value"[^>]* value="860"[^>]* readonly tabindex="-1" aria-readonly="true"/);
   assert.ok(!h.includes('sec-width-value-scrub'), '읽기전용인데 끌기 손잡이가 있다');
   assert.ok(h.includes('id="sec-height-value-scrub"'), '옆 칸은 그대로 끌기');
