@@ -280,7 +280,7 @@ test('G2-2 패널 — 「모양」을 고르면 실루엣이 되고 두께 줄�
   /* U6: querySelectorAll 은 «문서 순»으로 돌려준다 — §2-1 순서로 절이 정렬되자 배열이 kind·kind·content·size·padding 로 섞였다(r0913rp).
      id → 절을 «id 순»으로 잰다(기대 배열 그대로 · 각 id 의 절 단언). 없는 id 는 null 로 남아 빨강. */
   expect(await page.evaluate(() => ['grb-h-number', 'grb-type-v', 'grb-shape-select', 'grb-padx-number', 'grb-data-list'].map(i => document.getElementById(i)?.closest('.prop-section[data-sec]')?.dataset.sec ?? null)))
-    .toEqual(['size', 'kind', 'kind', 'padding', 'content']);
+    .toEqual(['size', 'kind', 'special', 'padding', 'content']);   // ★기대 바뀜(rpqa g4 #39 — 실루엣 = Type 띠 밖 special «Shape» · rpqa-g4-graph #39 가 잼)
   /* ★래칫 — 절이 ★되돌아오면 ★빨강. ⛔이 줄이 없으면 절이 돌아와도 ★초록이다(위 배열은 ★없는 id 를 그냥 건너뛴다).
      ★핀 a42d76d59f45a70eb3ee0e1f68a8ed37650f7565 에서는 ★4개였다(default·dark·minimal·colorful). */
   expect(await page.locator('[id^="grb-preset-"]').count(), '★Preset 절이 되돌아왔다 — 핀에서는 4개였다').toBe(0);
