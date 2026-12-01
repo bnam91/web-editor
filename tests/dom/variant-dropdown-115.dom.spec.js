@@ -1,0 +1,89 @@
+/* variant-dropdown-115.dom.spec.js — 115 RP-VARIANT-DROPDOWN-01 + 116 RP-VARIANT-NOT-IN-HEADER-01(시안 20·21 · FigCraft component_panel.rs:730-745)
+ *   V1 Kind 절의 변형 고르기 = «라벨 + 드롭다운» 한 줄(select.prop-select · 세그먼트 단추 묶음 0) · 지금 값이 골라져 있다
+ *   V2 드롭다운을 바꾸면 옛 단추와 같은 저장 키에 쓴다(키 무변)
+ *   V3(116) 변형 고르기는 머리 줄(.prop-block-label)로 안 올라간다 — Kind 절(머리 바로 아래 띠)에 남는다
+ *   패널 = step(방향·스타일) · zoom(모양) · banner02(변형) · infocard(변형) · radial(모양 = 원·호·3~8각 · 마커 · 칸 모양) · grid 인포그래픽(프리셋)
+ *   ⛔text-template 의 종류 단추(Text/Quote …) = «종류 바꾸기» → 117(머리 이름 메뉴) 몫 · 여기서 안 잰다
+ * 빨강 기대: 바닥 463b8b3f2 = V1·V2 6 패널 빨강(select 없음) · V3 초록(이미 머리 밖). */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+async function scene(page, make, sel) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async ({ make, sel }) => {
+    window.confirm = () => true;
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec);
+    await (0, eval)(make);
+    const b = [...sec.querySelectorAll(sel)].pop(); b.id = 'v115B';
+    window.deselectAll(); window.selectBlock(b.id);
+  }, { make, sel });
+  return errs;
+}
+const ds = (page) => page.evaluate(() => ({ ...document.getElementById('v115B').dataset }));
+
+/* [이름, 만들기, 블럭 셀렉터, [[select id, 라벨, 바꿀 값, (ds) => 저장된 값]…]] */
+const PANELS = [
+  ['step', 'window.addStepBlock()', '.step-block', [
+    ['stb-orient', '방향', 'horizontal', (d) => d.stepOrient],
+    ['stb-style', '스타일', 'card', (d) => d.stepStyle]]],
+  ['zoom', 'window.addZoomBlock()', '.zoom-block', [
+    ['zm-shape', '모양', 'circle', (d) => d.shape]]],
+  ['banner02', 'window.addBanner02Block()', '.banner02-block', [
+    ['bn2-variant', '변형', '@other', (d) => d.variant]]],
+  ['infocard', 'window.addInfoCardBlock()', '.infocard-block', [
+    ['ifc-variant', '변형', 'price', (d) => d.variant]]],
+  ['radial', 'window.addRadialBlock()', '.radial-block', [
+    ['rdl-shape', '모양', 'arc', (d) => d.shape],
+    ['rdl-marker', '마커', 'dot', (d) => d.marker]]],
+  ['grid-ifg', 'window.addInfographicBlock()', '.grid-block', [
+    ['grd-ifg-preset', '프리셋', 'lines', (d) => d.ifgPreset]]],
+];
+
+for (const [name, make, sel, picks] of PANELS) {
+  test(`115 V1 ${name} — Kind 절 = 라벨 + 드롭다운 · 세그먼트 0`, async ({ page }) => {
+    const errs = await scene(page, make, sel);
+    const kind = page.locator('#panel-right .prop-section[data-sec="kind"]');
+    await expect(kind, '★Kind 절 있음').toHaveCount(1);
+    await expect(kind.locator('.prop-type-group, .prop-align-group'), '★Kind 절 세그먼트 단추 묶음 0').toHaveCount(0);
+    for (const [id, label] of picks) {
+      const s = kind.locator(`select.prop-select#${id}`);
+      await expect(s, `★${id} = Kind 절 안 select`).toHaveCount(1);
+      await expect(page.locator(`#panel-right .prop-row:has(> #${id}) > .prop-label`), `★${id} 라벨`).toHaveText(label);
+      expect(await s.evaluate((el) => el.selectedIndex >= 0 && !!el.value), `★${id} 지금 값 골라짐`).toBe(true);
+    }
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+
+  test(`115 V2 ${name} — 드롭다운 바꾸면 옛 저장 키에 씀`, async ({ page }) => {
+    const errs = await scene(page, make, sel);
+    for (const [id, , to0, read] of picks) {
+      const s = page.locator(`#panel-right select#${id}`);
+      await expect(s, `★${id} 있음`).toHaveCount(1);
+      const to = to0 !== '@other' ? to0 : await s.evaluate((el) => [...el.options].find((o) => !o.selected).value);
+      await s.selectOption(to);
+      expect(read(await ds(page)), `★${id} → 저장 키`).toBe(to);
+      await expect(page.locator(`#panel-right select#${id}`), `★${id} 다시 그린 패널도 그 값`).toHaveValue(to);
+    }
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+
+  test(`116 V3 ${name} — 변형 고르기는 머리 줄로 안 올라감`, async ({ page }) => {
+    const errs = await scene(page, make, sel);
+    const head = page.locator('#panel-right .prop-block-label');
+    await expect(head, '★머리 줄 있음').toHaveCount(1);
+    await expect(head.locator('select, .prop-type-group, .prop-align-group, [data-variant], [data-shape], [data-orient], [data-ifg-pick]'), '★머리 줄 안 변형 고르기 0').toHaveCount(0);
+    await expect(page.locator('#panel-right .prop-section[data-sec="kind"]')).toHaveCount(1);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+test('115 V2b radial — 모양 드롭다운 «5각» = 다각형 · 꼭짓점 5(옛 단추 data-shape="5" 와 같은 키)', async ({ page }) => {
+  const errs = await scene(page, 'window.addRadialBlock()', '.radial-block');
+  await page.locator('#panel-right select#rdl-shape').selectOption('5');
+  const d = await ds(page);
+  expect([d.shape, d.count]).toEqual(['poly', '5']);
+  await expect(page.locator('#panel-right select#rdl-shape')).toHaveValue('5');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
