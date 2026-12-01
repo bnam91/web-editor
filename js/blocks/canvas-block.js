@@ -771,19 +771,23 @@ function _triggerCvbCardImage(block, idx) {
     const reader = new FileReader();
     reader.onload = async ev => {
       const src = await window.grdAssetSrcFor(block, ev.target.result); if (!src) return; /* BIG-IMAGE-INSERT-RENDERER-OOM-01 — data URL 이면 표본마다 그림이 실린다. 칸 입구와 같은 몸통 · 저장 실패면 data URL. */
-      const cards = JSON.parse(block.dataset.cards || '[]');
-      if (!cards[idx]) cards[idx] = {};
-      cards[idx].imgSrc = src;
-      if (!cards[idx].imgFit) cards[idx].imgFit = 'cover';
-      block.dataset.cards = JSON.stringify(cards);
-      window.renderCanvas?.(block);
-      window.pushHistory?.('카드 이미지');
-      window.scheduleAutoSave?.();
+      cvbSetCardImages(block, [idx], src);
       if (block.classList.contains('selected') && window.showSimpleCardProperties) window.showSimpleCardProperties(block);
     };
     reader.readAsDataURL(file);
   };
   input.click();
+}
+
+/* 카드 그림 쓰기 한 몸 — 옛 카드별 그림 길(_triggerCvbCardImage)과 고른 카드 패널 «그림 넣기»(79 리뷰1 ③)가 같이 쓴다.
+   dataset 을 바로 쓴다(updateCanvasBlock 검사 밖 — grdAssetSrcFor 가 저장소 못 쓸 때 큰 data URL 로 떨어져도 옛 길처럼 들어감) · 맞춤 없으면 cover · 다시 그림·이력·자동저장 한 번. */
+function cvbSetCardImages(block, idxs, src) {
+  const cards = JSON.parse(block.dataset.cards || '[]');
+  idxs.forEach(i => { if (!cards[i]) cards[i] = {}; cards[i].imgSrc = src; if (!cards[i].imgFit) cards[i].imgFit = 'cover'; });
+  block.dataset.cards = JSON.stringify(cards);
+  window.renderCanvas?.(block);
+  window.pushHistory?.('카드 이미지');
+  window.scheduleAutoSave?.();
 }
 
 // 이미지 없는 placeholder 영역에도 더블클릭=이미지 추가 배선
@@ -1885,7 +1889,9 @@ function updateCanvasBlock(blockId, partial = {}) {
     if (partial.cards.length < 1 || partial.cards.length > 64) {
       return { ok: false, code: 'INVALID', message: `cards length ${partial.cards.length} out of range [1,64]` };
     }
+    let _oldCards = []; try { _oldCards = JSON.parse(block.dataset.cards || '[]'); } catch (_) {}
     for (let i = 0; i < partial.cards.length; i++) {
+      if (_oldCards[i] !== undefined && JSON.stringify(partial.cards[i]) === JSON.stringify(_oldCards[i])) continue;   // 79 리뷰1 ③ — 이번에 안 바뀐 카드(옛 값 글자 그대로)는 검사 밖 · 바뀐/새 카드만 검사(옛 값 고치기·지우기 0)
       const r = _validateCard(partial.cards[i], `cards[${i}]`);
       if (!r.ok) return r;
     }
@@ -2076,7 +2082,7 @@ function updateCanvasBlock(blockId, partial = {}) {
 
 // ── window 노출 ────────────────────────────────────────────────────────────
 window.makeCanvasBlock  = makeCanvasBlock;
-Object.assign(window, { cvbCardIndexAt, cvbSelectedCards, cvbCardSelect, cvbCardPick, cvbClearCardSel, cvbCopyCards });   // C1 카드 고르기
+Object.assign(window, { cvbCardIndexAt, cvbSelectedCards, cvbCardSelect, cvbCardPick, cvbClearCardSel, cvbCopyCards, cvbSetCardImages });   // C1 카드 고르기
 window.addCanvasBlock   = addCanvasBlock;
 window.renderCanvas     = renderCanvas;
 // window 노출 — banner02 패턴 미러
@@ -2095,3 +2101,4 @@ export { makeCanvasBlock, addCanvasBlock, updateCanvasBlock, renderCanvas, CARD_
 export { _cvbEditable, _cvbReadText, _appendCardTexts, _CVB_EDIT_SEL, _CVB_EDIT_FIELDS };
 /* ★1020t1c — 글자색 자동의 한 자리. 짝 검사(tests/unit/cvb-card-auto-text-color.test.mjs)가 ★실물을 불러 잰다. */
 export { cvbAutoTextColor, CVB_TEXT_LUM_DARK };
+export { cvbSetCardImages };   // 79 리뷰1 ③ — 단위 하네스

@@ -186,7 +186,7 @@ function _showCvbCardSel(block, ix) {
       const reader = new FileReader();
       reader.onload = async (ev) => {
         const src = await window.grdAssetSrcFor(block, ev.target.result); if (!src) return;
-        apply(m => { m.imgSrc = src; if (!m.imgFit) m.imgFit = 'cover'; });
+        window.cvbSetCardImages(block, ix, src); window.showSimpleCardProperties?.(block);   // 79 리뷰1 ③ — 옛 카드별 그림 길과 같은 몸(큰 data URL 도 들어감)
       };
       reader.readAsDataURL(file);
     };
