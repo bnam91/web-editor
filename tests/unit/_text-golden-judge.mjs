@@ -253,7 +253,7 @@ const FEATURE_ADDED = [{ ticket: 'LABEL-OVAL(2749254f8)', n: 1, isCtl: (t) => /i
   { ticket: 'POSITION-STD-P2', n: 3, isCtl: (t) => /^<button disabled aria-disabled="true" title="흐름 안 블럭은[^"]*" class="prop-align-btn" type="button" data-float-align="[lcr]"/.test(t),   /* ★기대 바뀜(326 POSITION-ALIGN-6-CONSISTENT-01 · 현빈 11577): 흐름 안 = 가로 셋(옛 여섯) · IAL 켜면 여섯 */ label: ['Alignment'], id: /^$/ },
   /* ★기대 바뀜(표준 Effects · 0.9.14 224 5d13ee96c · FigCraft effects.rs:38-59 효과 줄): 말풍선·태그·아이콘텍스트 Shadow 절 = 효과 줄 부품(줄 머리 txt-fx-shadow · ⚙ 열기 단추 · 몸) — 옛 칸 id 무변 · 감싸기만 */
   { ticket: 'EFFECTS-STD-224(5d13ee96c)', n: 1, isCtl: (t) => /id="txt-fx-shadow-open"/.test(t), label: null, id: /^txt-fx-shadow(?:-open|-body)?$/ },
-  { ticket: 'TEXT-LOREM-FILL-01', n: 10, isCtl: (t) => /id="txt-lorem-/.test(t) || /^<option value="(word|sentence|paragraph|en|ko)"( selected)?( in="txt-lorem-[a-z]+")?>$/.test(t), label: ['Lorem', 'Count'], id: /^txt-lorem-/ }];   // ★기대 바뀜(rpqa g1 #1 · 261128): 라벨 «더미 글/개수» → «Lorem/Count»(같은 패널 다른 절 = 영어 · 한글 이름은 title)
+  /* ★기대 바뀜(189 · 현빈 11577): TEXT-LOREM-FILL-01 Content 절 «더미 글» 칸 10 을 걷음(템플릿 0) — 단추는 패널을 그린 뒤 Typography 머리에 끼움(wireLoremToggle · 템플릿 밖) ⇒ 이 줄 뺌 */];
 
 /* ★표준 Position P2(6-2) — 흐름 상태(새 산출에 data-float-align-row="flow")에서만: 옛 X/Y 칸(값 있음) → 같은 id 의 disabled · 값 비움 · 툴팁(숨김 아님) */
 const PS_P2_XY = (t) => t.replace(/^<input type="number" id="txt-([xy])-number" value="[^"]*" aria-label="([XY]) position">$/, '<input type="number" id="txt-$1-number" value="" aria-label="$2 position" disabled aria-disabled="true" title="흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요">');

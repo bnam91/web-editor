@@ -1531,7 +1531,7 @@ details.insp-prep[open] > summary::before { transform: rotate(90deg); }
 .section-hitzone {
   position: absolute;
   bottom: 100%; left: 0; right: 0;
-  height: calc(26px * var(--inv-zoom, 1));
+  height: calc(36px * var(--inv-zoom, 1));   /* 324(현빈 11577 «더 넉넉히») — 26 → 36 화면px · 폭은 섹션 전폭 그대로 · 아래 띠와 닿으면 비킴(section-bottom-handle c735f191e) */
   z-index: 8;
   display: flex;
   /* 라벨은 섹션 경계(hitzone 하단)에 붙어야 분리감이 없음 */

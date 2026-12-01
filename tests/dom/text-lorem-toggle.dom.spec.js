@@ -1,0 +1,138 @@
+/* text-lorem-toggle — 189 AUDIT1128-DUMMY-SLIDER-01(현빈 11577 · 0.9.14_t1 «일단 고쳐줘» · 11556 두 줄 안을 대체)
+ *   더미 = Typography 절 머리 엔드슬롯 «더미» 켬/끔 단추 하나(# 스타일 번호 옆) · 켜면 높이만큼 영어(lorem) 낱말로 꽉 · 껐다 켜면 새 낱말로 바로
+ *   한글/로렘·문장/문단·슬라이더·개수 칸 없음.
+ * D1 단추 자리 = Typography 절 머리(엔드슬롯 꼴 .prop-chain-btn[data-part=end-slot]) · # 단추가 있으면 그 바로 뒤 · Content 절에 옛 더미 칸 0
+ * D2 진짜 클릭 켬 → 눌림 · 글 = 라틴 낱말만(마침표 0 · 한글 0) · 높이 그대로 · 글이 상자 안 · 꽉(낱말 하나 더 = 넘침)
+ * D3 끔 → 켜기 전 글·안내문구 표식 그대로 · 눌림 풀림 · ⌘Z = 켠 꼴 · ⌘Z 한 번 더 = 처음
+ * D4 껐다 켬 → 다른 낱말(새 씨앗) · 높이 그대로
+ * D5 auto 상자 — 켬 = 그 순간 높이를 굳힘(높이 그대로) · 글 상자 안
+ * D7 진짜 글(굵게·줄바꿈 섞임)이 든 블럭에서 켬 → ⌘Z 한 번 = 원래 글 바이트 그대로 · 켬 = 이력 1칸(지디 261201)
+ * D6 사용자 글로 고치면(한 글자) 패널 다시 그릴 때 단추 = 꺼짐
+ * 양성대조: 옛 판(f4c02dff5) = #txt-lorem-toggle 없음 → D1~D6 빨강(첫 단언).
+ */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
+
+const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+async function scene(page, fixedH) {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection(); c.querySelector('.section-block').id = 'sL'; window.applyZoom?.(100); });
+  await waitZoomSettled(page, 100);
+  await page.evaluate((fixedH) => {
+    const sec = document.getElementById('sL'); document.getElementById('canvas-wrap').scrollTop = 0; sec.scrollIntoView({ block: 'start' });
+    const before = new Set(sec.querySelectorAll('.text-block')); window.deselectAll(); window.selectSection(sec); window.addTextBlock('body');
+    const tb = [...sec.querySelectorAll('.text-block')].find((x) => !before.has(x)); tb.id = 'tbL';
+    const ed = tb.querySelector('[class^="tb-"]'); if (ed) ed.style.fontSize = '18px';
+    const f = tb.closest('.frame-block[data-text-frame]') || tb; f.id = 'tfL';
+    if (fixedH) { f.dataset.fixedH = String(fixedH); f.style.minHeight = fixedH + 'px'; }
+    window.clearHistory?.();
+  }, fixedH);
+  const xy = await settledRect(page, '#tbL [class^="tb-"]').then((r) => [r.left + Math.min(20, r.width / 2), r.top + r.height / 2]);
+  await page.mouse.click(xy[0], xy[1]); await raf(page);
+  await page.evaluate(() => { if (!document.getElementById('txt-lorem-toggle')) window.showTextProperties?.(document.getElementById('tbL')); });
+  await page.waitForFunction(() => !!document.getElementById('txt-lorem-toggle'), null, { timeout: 5000 });
+  await page.evaluate(() => document.activeElement?.blur?.());   // 글 편집 칸에서 빠짐(⌘Z 가 글 편집 되돌리기로 안 가게)
+  return errs;
+}
+const st = (page) => page.evaluate(() => {
+  const b = document.getElementById('tbL'), f = document.getElementById('tfL'), e = b.querySelector('[class^="tb-"]');
+  const mh = f.style.minHeight; f.style.minHeight = ''; const content = f.offsetHeight; f.style.minHeight = mh;
+  return { h: f.offsetHeight, content, fh: f.dataset.fixedH ?? null, text: e.textContent, html: e.innerHTML, ph: e.dataset.isPlaceholder ?? null,
+    pressed: document.getElementById('txt-lorem-toggle')?.getAttribute('aria-pressed') ?? null, mark: !!window.loremMark?.(b) };
+});
+const click = async (page) => { await page.click('#txt-lorem-toggle'); await raf(page); };
+
+test('D1 단추 = Typography 머리 엔드슬롯(# 옆) · Content 옛 더미 칸 0', async ({ page }) => {
+  const errs = await scene(page, 600);
+  const r = await page.evaluate(() => {
+    const b = document.getElementById('txt-lorem-toggle'), head = b?.closest('.prop-sec-head'), sec = head?.closest('.prop-section');
+    const code = document.getElementById('txt-code-fold-toggle');
+    return { sec: sec?.dataset.sec ?? null, inHead: head?.parentElement === sec, part: b?.dataset.part ?? null, cls: b?.classList.contains('prop-chain-btn') ?? null,
+      afterCode: code ? (code.parentElement === head && code.nextElementSibling === b) : 'no-code',
+      oldCtl: document.querySelectorAll('#txt-lorem-unit, #txt-lorem-count, #txt-lorem-count-slider, #txt-lorem-lang, #txt-lorem-run').length,
+      label: b?.getAttribute('aria-label') ?? null, pressed: b?.getAttribute('aria-pressed') ?? null };
+  });
+  expect(r.afterCode === true || r.afterCode === 'no-code', `# 단추가 있으면 그 바로 뒤 ${r.afterCode}`).toBe(true);
+  expect({ ...r, afterCode: undefined }).toEqual({ sec: 'typography', inHead: true, part: 'end-slot', cls: true, afterCode: undefined, oldCtl: 0, label: '더미', pressed: 'false' });
+  expect(errs).toEqual([]);
+});
+
+test('D2 켬 = 라틴 낱말로 꽉 · 높이 그대로 · 상자 안', async ({ page }) => {
+  const errs = await scene(page, 600);
+  await click(page);
+  const a = await st(page);
+  const more = await page.evaluate(() => { const b = document.getElementById('tbL'), m = window.loremMark(b); window.applyLorem(b, { unit: m.u, lang: m.l, seed: m.s, n: m.n + 1 }); const f = document.getElementById('tfL'), mh = f.style.minHeight; f.style.minHeight = ''; const c = f.offsetHeight; f.style.minHeight = mh; return { c, n: window.loremMark(b).n, m: m.m }; });
+  console.log('[D2 실측]', JSON.stringify({ h: a.h, content: a.content, words: a.text.trim().split(/\s+/).length, more }));
+  expect([a.pressed, a.mark, a.h, a.content <= 600], '★눌림 · 표식 · 높이 600 그대로 · 글 상자 안').toEqual(['true', true, 600, true]);
+  expect([/^[A-Za-z]+( [A-Za-z]+)+$/.test(a.text.trim()), /[가-힣.]/.test(a.text)], `★라틴 낱말만(문장 마침표·한글 0) ${a.text.slice(0, 80)}`).toEqual([true, false]);
+  expect(more.n, '★꽉 = 최대(한 낱말 더 청해도 최대)').toBe(more.m);
+  expect(a.text.trim().split(/\s+/).length > 50, '★높이만큼(600px = 낱말 수십 개 이상)').toBe(true);
+  expect(errs).toEqual([]);
+});
+
+test('D3 끔 = 켜기 전 글 · ⌘Z 두 번 = 켬 → 처음', async ({ page }) => {
+  const errs = await scene(page, 600);
+  const a0 = await st(page);
+  await click(page);
+  const on = await st(page);
+  await click(page);
+  const off = await st(page);
+  expect([off.pressed, off.mark, off.html, off.ph, off.h], '★끔 = 켜기 전 글·표식 · 높이 그대로').toEqual(['false', false, a0.html, a0.ph, 600]);
+  await page.evaluate(() => window.undo()); await raf(page);
+  const u1 = await page.evaluate(() => document.querySelector('#tbL [class^="tb-"]').textContent);
+  expect(u1, '★⌘Z 1 = 켠 꼴').toBe(on.text);
+  await page.evaluate(() => window.undo()); await raf(page);
+  const u2 = await page.evaluate(() => document.querySelector('#tbL [class^="tb-"]').textContent);
+  expect(u2, '★⌘Z 2 = 처음').toBe(a0.text);
+  expect(errs).toEqual([]);
+});
+
+test('D4 껐다 켬 = 새 낱말 · 높이 그대로', async ({ page }) => {
+  const errs = await scene(page, 600);
+  await click(page); const a = await st(page);
+  await click(page); await click(page); const b = await st(page);
+  expect([b.pressed, b.h, b.content <= 600], '★다시 켬 · 높이 그대로 · 상자 안').toEqual(['true', 600, true]);
+  expect(b.text !== a.text, '★껐다 켜면 다른 낱말').toBe(true);
+  expect(errs).toEqual([]);
+});
+
+test('D5 auto 상자 — 켬 = 그 순간 높이를 굳힘', async ({ page }) => {
+  const errs = await scene(page, 0);
+  const a0 = await st(page);
+  expect(a0.fh, '[전제] 높이 auto').toBeNull();
+  await click(page);
+  const a = await st(page);
+  expect([a.h, a.fh, a.content <= a0.h + 1, a.pressed], `★높이 그대로(${a0.h}) · 굳힘 · 상자 안 · 눌림`).toEqual([a0.h, String(a0.h), true, 'true']);
+  expect(errs).toEqual([]);
+});
+
+test('D6 사용자 글로 고치면 단추 = 꺼짐', async ({ page }) => {
+  const errs = await scene(page, 600);
+  await click(page);
+  await page.evaluate(() => { const e = document.querySelector('#tbL [class^="tb-"]'); e.appendChild(document.createTextNode(' x')); window.showTextProperties?.(document.getElementById('tbL')); });
+  await page.waitForFunction(() => !!document.getElementById('txt-lorem-toggle'));
+  expect(await page.getAttribute('#txt-lorem-toggle', 'aria-pressed'), '★고친 글 = 사용자 글 = 꺼짐').toBe('false');
+  expect(errs).toEqual([]);
+});
+
+test('D7 진짜 글 위에 켬 → ⌘Z 한 번 = 원래 글 바이트 그대로 · 켬 = 이력 1칸', async ({ page }) => {
+  const errs = await scene(page, 600);
+  await page.evaluate(() => {
+    const e = document.querySelector('#tbL [class^="tb-"]');
+    e.innerHTML = '진짜 <b>글</b> 첫 줄<br>둘째 줄 &amp; 끝'; delete e.dataset.isPlaceholder;
+    window.clearHistory?.(); window.pushHistory?.();   // 사용자가 쓴 상태 = 이력 바닥(실앱은 글 편집 끝에 찍힘)
+  });
+  const a0 = await st(page);
+  await click(page);
+  const on = await st(page);
+  expect([on.pressed, on.text !== a0.text], '[전제] 켬 = 글이 덮임').toEqual(['true', true]);
+  await page.evaluate(() => window.undo()); await raf(page);
+  const u = await page.evaluate(() => { const e = document.querySelector('#tbL [class^="tb-"]'); return { html: e.innerHTML, ph: e.dataset.isPlaceholder ?? null, lorem: document.getElementById('tbL').dataset.lorem ?? null }; });
+  expect(u, '★⌘Z 한 번 = 원래 글 바이트 그대로 · 표식 0').toEqual({ html: a0.html, ph: a0.ph, lorem: null });
+  await page.evaluate(() => window.redo()); await raf(page);
+  const r = await page.evaluate(() => document.querySelector('#tbL [class^="tb-"]').textContent);
+  expect(r, '★켬 = 이력 1칸(⌘Z 한 번에 원래 · ⌘⇧Z 한 번에 켠 글)').toBe(on.text);
+  expect(errs).toEqual([]);
+});
