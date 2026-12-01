@@ -2931,12 +2931,32 @@ const SHAPE_DEFS = {
    opts 가 없으면 옛 글자 그대로다(makeShapeBlock · updateShapeBlock swap 이 이 길을 탄다).
    ⚠️서명 글자 `(type, strokeWidth)` 는 그대로 둔다 — tests/unit/shape-frame-wiring.test.mjs 가 이 머리로 잘라
      «혼자» 실행한다(그 자리엔 ellipseInnerSVG 가 없다) ⇒ opts 는 arguments[2] 로 받고 없는 길은 옛 리터럴. */
+/** 둥근 사각형 path(뷰박스 0~100) — o = inset · s = 변 길이(뷰박스) · r = [왼위,오른위,오른아래,왼아래] px · pw·ph = 그려진 px 크기
+ *  모서리마다 짧은 변 절반을 넘지 않게(Figma 와 같은 자름) · 반지름 0 = 각진 모서리(호 없음) */
+function _roundRectPath(o, s, r, pw, ph) {
+  const lim = Math.min(pw, ph) / 2, f = (v) => +v.toFixed(3);
+  const [tl, tr, br, bl] = r.map((v) => Math.min(lim, Math.max(0, Number(v) || 0)));
+  const ax = (v) => v * 100 / pw, ay = (v) => v * 100 / ph, x0 = o, y0 = o, x1 = o + s, y1 = o + s;
+  const arc = (v, x, y) => (v > 0 ? ` A${f(ax(v))} ${f(ay(v))} 0 0 1 ${f(x)} ${f(y)}` : ` L${f(x)} ${f(y)}`);
+  return `<path d="M${f(x0 + ax(tl))} ${f(y0)} H${f(x1 - ax(tr))}${arc(tr, x1, y0 + ay(tr))} V${f(y1 - ay(br))}${arc(br, x1 - ax(br), y1)} H${f(x0 + ax(bl))}${arc(bl, x0, y1 - ay(bl))} V${f(y0 + ay(tl))}${arc(tl, x0 + ax(tl), y0)} Z"/>`;
+}
+/** 둥근 사각형만 크기 바뀌면 다시 그린다 — 크기는 부모 프레임 style 이 바꾸고 SVG 는 CSS 로 따라만 간다(shape-conic.js 와 같은 까닭 · 같은 꼴) */
+let _rrRO = null;
+function _watchRoundRect(svg) {
+  if (typeof ResizeObserver === 'undefined' || svg._rrWatched) return;
+  _rrRO = _rrRO || new ResizeObserver((es) => es.forEach((e) => { const b = e.target.closest?.('.shape-block'); if (b?.isConnected) refreshShapeInnerSVG(b); }));
+  svg._rrWatched = true; _rrRO.observe(svg);
+}
 function _shapeInnerSVG(type, strokeWidth) {
   const opts = arguments[2];
   const sw = Math.max(0, Number(strokeWidth) || 0);
   // stroke=0일 때 미세한 inset도 없음 (풀폭 100%)
   const half = sw / 2;
   if (type === 'rectangle') {
+    /* ★327⑤(지디 261201 · 새 키 data-radius + data-radius-tl/tr/br/bl) — 둥근 사각형 = path 하나. 늘임 viewBox(0~100 · preserveAspectRatio none)라
+       px 반지름을 축마다 환산(rx = r·100/폭 · ry = r·100/높이) ⇒ 화면에선 원형 모서리 · 크기 바뀌면 다시(ResizeObserver · _watchRoundRect).
+       shortcut: 면별 굵기(sides)와 같이 오면 둥근 모서리가 이긴다(굵기 = 한 값) — 면별+둥긂이 같이 필요해지면 변마다 호 붙은 선으로 */
+    if (opts && Array.isArray(opts.radii)) return _roundRectPath(half, Math.max(0, 100 - sw), opts.radii, opts.pw, opts.ph);
     /* ★표준 Stroke 4-2b 면별 굵기(opts.sides = [위, 오른쪽, 아래, 왼쪽] · 키 strokeWidthTop/Right/Bottom/Left 있을 때만) — 면(선 없음) + 변마다 선 하나(제 굵기 · 변 «안쪽»에 = 옛 사각형과 같은 안쪽 그림)
        키 없으면 아래 옛 rect 한 줄 그대로(옛 바이트 · refreshShapeInnerSVG 멱등) */
     if (opts && Array.isArray(opts.sides)) {
@@ -3074,7 +3094,16 @@ function refreshShapeInnerSVG(block) {
   /* ★1013t2A1 — 원 N개·개별 색·이너 그림자는 dataset 이 정본이고 «여기서» 그린다(유일한 그리개).
      ⛔패널에만 그리개를 두면 로드·⌘Z 가 이 함수를 지나며 원 1개로 주저앉는다. */
   let opts;
-  if (type === 'rectangle') {   // ★표준 Stroke 4-2b — 면별 키(stroke-look.js 와 같은 이름 · import 0 — 이 파일을 단독으로 올리는 하네스) 있을 때만 변마다 선
+  if (type === 'rectangle') {   // ★327⑤ 둥근 모서리(키 있을 때만 · 없으면 아래 옛 길 그대로 = 옛 바이트)
+    const d = block.dataset, r0 = parseFloat(d.radius) || 0, rc = window.cornerRadii?.readCorners(d, 'radius', r0) || [r0, r0, r0, r0];
+    if (rc.some((v) => v > 0)) {
+      const pw = svg.clientWidth, ph = svg.clientHeight;
+      if (!(pw > 0 && ph > 0)) return;   // 안 보이는 자리(숨은 쪽 · 떼어 낸 노드) = 지금 그림 그대로(열기만 = 문서 바뀜 0) · 보이면 ResizeObserver 가 부른다
+      opts = { radii: rc, pw, ph };
+      _watchRoundRect(svg);
+    }
+  }
+  if (type === 'rectangle' && !opts) {   // ★표준 Stroke 4-2b — 면별 키(stroke-look.js 와 같은 이름 · import 0 — 이 파일을 단독으로 올리는 하네스) 있을 때만 변마다 선
     const d = block.dataset, K = ['strokeWidthTop', 'strokeWidthRight', 'strokeWidthBottom', 'strokeWidthLeft'];
     if (sw > 0 && K.some((k) => d[k] != null)) opts = { sides: K.map((k) => (d[k] != null ? Number(d[k]) || 0 : sw)) };
   }
@@ -5530,6 +5559,7 @@ function updateShapeBlock(blockId, partial = {}) {
     shapeRotation:    block.dataset.shapeRotation,
     shapeRedact:      block.dataset.shapeRedact === 'true',
     shapeRedactBlur:  block.dataset.shapeRedactBlur,
+    shapeRadius:      block.dataset.radius,   // ★327⑤
     width:  frame ? (frame.dataset.width  || (parseInt(frame.style.width)  || null)) : null,
     height: frame ? (frame.dataset.height || (parseInt(frame.style.height) || null)) : null,
   };
@@ -5761,6 +5791,16 @@ function updateShapeBlock(blockId, partial = {}) {
     applied.shapeRedactBlur = bp;
   }
 
+  /* ★327⑤ 사각형 Corner radius(px · 0 = 키 지움 = 옛 바이트) — 패널과 같은 키 data-radius · 모서리 따로(data-radius-tl…)는 한 값으로 끄고 지움 */
+  if (partial.shapeRadius !== undefined && partial.shapeRadius !== null) {
+    if ((block.dataset.shapeType || 'rectangle') !== 'rectangle') return { ok: false, code: 'INVALID', message: 'shapeRadius is for rectangle only' };
+    const r = _setInt('shapeRadius', partial.shapeRadius, 0, 430);
+    if (r === null) return { ok: false, code: 'INVALID', message: 'shapeRadius must be finite number in [0,430]' };
+    window.cornerRadii?.writeCorners(block.dataset, 'radius', null);
+    if (r > 0) block.dataset.radius = String(r); else delete block.dataset.radius;
+    refreshShapeInnerSVG(block);
+    applied.shapeRadius = r;
+  }
   if (partial.width !== undefined && partial.width !== null) {
     if (!frame) return { ok: false, code: 'NOT_FOUND', message: 'parent .frame-block not found — cannot resize' };
     const w = _setInt('width', partial.width, 10, 860);

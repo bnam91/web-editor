@@ -64,6 +64,15 @@ test('B7 도형 사각형 strokeSides = SVG 에 선 둘(위 6 · 아래 3) · �
   assert.deepEqual([...c.params.svg.matchAll(/<line [^>]*y1="([\d.]+)"[^>]*stroke-width="([\d.]+)"/g)].map((m) => `${m[1]}:${m[2]}`), ['3:6', '98.5:3']);
 });
 
+test('B7r ★327⑤ 둥근 사각형 = 보내는 쪽 path 그대로 · 꼴 틀린 글(주입)은 옛 rect · 키 없음 = 옛 rect', () => {
+  const svgOf = (o) => render([{ type: 'shape', id: 'r2', shapeType: 'rectangle', color: '#ffffff', strokeWidth: 0, rotation: 0, width: 300, height: 160, ...o }]).find((x) => x.cmd === 'create_node_from_svg')?.params.svg || '';
+  const P = '<path d="M8 0 H92 A8 15 0 0 1 100 15 V85 A8 15 0 0 1 92 100 H8 A8 15 0 0 1 0 85 V15 A8 15 0 0 1 8 0 Z"></path>';
+  assert.ok(svgOf({ radius: 24, shapeInner: P }).includes(P), '★path 그대로');
+  const bad = svgOf({ radius: 24, shapeInner: '<path d="M0 0" onload="x()"></path>' });
+  assert.ok(!bad.includes('onload') && /<rect /.test(bad), '★꼴 틀림 = 옛 rect');
+  assert.ok(/<rect /.test(svgOf({})) && !svgOf({}).includes('<path'), '★키 없음 = 옛 rect');
+});
+
 function plugin() {
   const nodes = {};
   const figma = { showUI() {}, ui: { postMessage() {}, onmessage: null }, on() {}, notify() {}, clientStorage: { getAsync: async () => null, setAsync: async () => {} }, currentPage: { appendChild() {} },
