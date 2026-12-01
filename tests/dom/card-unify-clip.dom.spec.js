@@ -6,6 +6,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js card-unify-clip --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { clickCard } = require('./_card-click.js');   // 79 덧 — 카드 누르기 한 곳(창 가운데 → 멈춤 → 점 → 그 카드 단언 → 누름)
 
 const SEC = `<div class="section-block" id="sC" data-section="1" data-name="sC"><div class="section-hitzone"></div><div class="section-inner" id="innerC">
   <div id="slotC"></div></div></div>`;
@@ -29,12 +30,6 @@ async function setup(page) {
   await page.waitForFunction((x) => document.querySelectorAll(`#${x} [data-cvb-card-idx]`).length === 6, id);
   await waitStableRect(page, `#${id} [data-cvb-card-idx="0"]`);   // 79 res1 ❶ — 맞춤 뒤 ~130ms 카드 폭이 자란다(수지 D3) · 멈춘 뒤에 누름 점을 잰다
   return { id, errs };
-}
-async function clickCard(page, id, i, mods = []) {
-  const p = await page.evaluate(([x, k]) => { const r = document.querySelector(`#${x} [data-cvb-card-idx="${k}"]`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - r.height / 8 }; }, [id, i]);
-  for (const m of mods) await page.keyboard.down(m);
-  await page.mouse.click(p.x, p.y);
-  for (const m of mods) await page.keyboard.up(m);
 }
 async function pickRange(page, id, a, b) {
   await clickCard(page, id, (a + 1) % 6);   // 블럭 고르기 — 다른 카드(같은 자리 두 번 = 더블클릭 글 고침을 피함)
