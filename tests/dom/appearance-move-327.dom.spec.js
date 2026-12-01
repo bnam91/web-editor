@@ -7,30 +7,33 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
-async function scene(page, make, cls) {
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM4YWODFTEMLQkAZZlQAVIPr1MAAAAASUVORK5CYII=';   // 8×8 빨강(만든 것)
+async function scene(page, make, cls, after = '') {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
-  await page.evaluate(async ({ make, cls }) => {
+  await page.evaluate(async ({ make, cls, after }) => {
     window.confirm = () => true;
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec);
     await (0, eval)('window.' + make);
     const b = [...sec.querySelectorAll('.' + cls)].pop(); b.id = 'm327B';
     window.deselectAll(); window.selectBlock(b.id);
-  }, { make, cls });
+    if (after) await (0, eval)(after);   // 패널을 그 블럭 것으로(프레임 = showFrameProperties · 에셋 = 그림 넣고 다시 — 자르는 래퍼는 그림 있을 때만)
+  }, { make, cls, after });
   await page.waitForSelector('#panel-right .prop-section[data-sec]');
   return errs;
 }
 const secOf = (page, sel) => page.evaluate((sel) => document.querySelector(sel)?.closest('#panel-right .prop-section[data-sec]')?.dataset.sec || null, sel);
 
 /* 자르는 자리(computed overflow 를 재는 요소) — asset-clip-toggle · frame-clip-toggle · circle-clip-q11 와 같은 자리 */
-for (const [name, make, cls, id, ovSel] of [
-  ['asset', "addAssetBlock('standard')", 'asset-block', 'asset-clip-toggle', '#m327B .asset-img-clip'],
-  ['radial', 'addRadialBlock()', 'radial-block', 'rdl-clip-toggle', '#m327B .rdl-cell'],
-  ['frame', 'addFrameBlock()', 'frame-block', 'ss-clip-toggle', '#m327B'],
+for (const [name, make, cls, id, ovSel, after] of [
+  ['asset', "addAssetBlock('standard')", 'asset-block', 'asset-clip-toggle', '#m327B .asset-img-clip', `window.setAssetImageFromSrc(document.getElementById('m327B'), '${PNG}'); window.showAssetProperties(document.getElementById('m327B'));`],
+  ['radial', 'addRadialBlock()', 'radial-block', 'rdl-clip-toggle', '#m327B .rdl-cell', ''],
+  ['frame', 'addFrameBlock()', 'frame-block', 'ss-clip-toggle', '#m327B', "window.showFrameProperties(document.getElementById('m327B'));"],
 ]) {
   test(`327 M1 ${name} — «Clip content» = Padding 절 맨 아래 · 키 clipContent · ⌘Z 한 번`, async ({ page }) => {
-    const errs = await scene(page, make, cls);
+    const errs = await scene(page, make, cls, after);
+    await expect(page.locator('#' + id), '[전제] 패널에 그 체크').toHaveCount(1);
     expect(await secOf(page, '#' + id), '★Padding 든 절').toBe('padding');
     const r = await page.evaluate((id) => {
       const c = document.getElementById(id), row = c.closest('.prop-row');
