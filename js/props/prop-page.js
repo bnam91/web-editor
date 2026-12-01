@@ -585,6 +585,9 @@ export function showPageProperties() {
 
   const applyPadX = (v) => {
     state.pageSettings.padX = v;
+    /* ★322(현빈 11577 · 지디 261201 Figma 기준 «일괄이 덮고 override 지움»): 섹션 패딩을 먼저 만진 섹션(inner data-padding-x)은 applyPagePadX 가 건너뛰어
+       페이지 일괄이 그 섹션만 안 바뀌었다 ⇒ 페이지 패널에서 바꿀 때만 섹션 override 를 지우고 다 덮음. 열기 때 applyPagePadX(override 존중)는 그대로. */
+    document.querySelectorAll('.section-block > .section-inner[data-padding-x]').forEach((inner) => { delete inner.dataset.paddingX; });
     applyPagePadX(v);
     window.__gdtRefreshGrid?.();   /* ★그리드는 «패딩 안쪽»에 그려진다 — 같이 다시 재야 한다 */
     /* ★321(현빈 11577): 패딩 비주얼 켠 채 페이지 패딩을 만지는 «동안» 띠가 안 보였다 — 섹션·프레임 슬라이더만 _showPadXHint 를 불렀다.
