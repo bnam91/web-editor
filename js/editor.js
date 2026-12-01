@@ -1222,6 +1222,7 @@ function toggleBlockSelect(block, sec) {
   const _pieMarks = canvasEl.querySelectorAll('.grb-pie-cell-selected');
   _pieMarks.forEach(el => el.classList.remove('grb-pie-cell-selected'));
   if (_pieMarks.length) window.grbPieDropSlicePanel?.();
+  canvasEl.querySelectorAll('.cvb-cell-selected').forEach(el => { el.classList.remove('cvb-cell-selected'); if (!el.classList.length) el.removeAttribute('class'); });   // 79 리뷰1 ① — 카드 표식도 같은 까닭(clearSelectionMarks 와 같은 꼴)
   const layerItem = _getBlockLayerItem(block);
   if (block.classList.contains('selected')) {
     block.classList.remove('selected');

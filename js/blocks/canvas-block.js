@@ -1022,7 +1022,7 @@ function cvbClearCardSel() {
   const block = marked[0].closest('.canvas-block');
   marked.forEach(c => { c.classList.remove('cvb-cell-selected'); if (!c.classList.length) c.removeAttribute('class'); });
   window.lnEscLine?.();   // 카드 줄 숙주의 «카드 선택»(li:null — 같은 두 번째 클릭이 세운다)도 같은 Esc 한 번에
-  if (block && block.classList.contains('selected')) window.showSimpleCardProperties?.(block);
+  if (block && block.classList.contains('selected') && window.grdIsSoleSelected?.(block)) window.showSimpleCardProperties?.(block);   // 79 리뷰1 ① — 여럿 고름이면 여럿 패널 그대로
   return true;
 }
 
