@@ -117,23 +117,8 @@ export function showZoomProperties(block) {
       // 옛 「Shape」 절 → 모양 단추=Type · 크기=Size · 회전=Position · 배경/색=Fill · 이미지=Content
       sec('kind', `
       <div class="prop-row">
-        <div class="prop-align-group" id="zm-shape-group">
-          <button class="prop-align-btn${st.shape === 'rect' ? ' active' : ''}" data-shape="rect" title="사각형 (기본)">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="4.5" width="13" height="7" rx="1"/></svg>
-          </button>
-          <button class="prop-align-btn${st.shape === 'circle' ? ' active' : ''}" data-shape="circle" title="원">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg>
-          </button>
-          <button class="prop-align-btn${st.shape === 'square' ? ' active' : ''}" data-shape="square" title="정사각형">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
-          </button>
-          <!-- ★A4 세로형 — 현빈 2026-09-09 「프리셋의 A4 사진 사각형도 1개 추가」+ 확답 「세로형」.
-               ⛔가로형은 «안 넣는다» — 시키지 않은 것을 넣지 않는다.
-               ★버튼이 넷이어도 한 줄에 들어간다(실측: 폭 66 → 49px). -->
-          <button class="prop-align-btn${st.shape === 'a4' ? ' active' : ''}" data-shape="a4" title="A4 (세로)">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.75" y="2" width="8.5" height="12" rx="1"/></svg>
-          </button>
-        </div>
+        <span class="prop-label">모양</span>
+        <select class="prop-select" id="zm-shape">${[['rect', '사각형'], ['circle', '원'], ['square', '정사각형'], ['a4', 'A4 (세로)']].map(([v, t]) => `<option value="${v}"${st.shape === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>`),
       sec('content', `
       <div id="zm-img-drop" title="${hasImg ? '이미지 — 도형 «안»에 담긴다(모양·기하는 안 바뀐다)' : '이미지를 넣으면 도형 안을 채운다'}" style="border:2px dashed var(--ui-border-mid, #444);border-radius:6px;padding:18px 10px;text-align:center;color:var(--ui-text-muted);font-size:11px;cursor:pointer;background:var(--ui-bg-input);">
@@ -270,23 +255,19 @@ ${narrowRow}
   const rerender = () => window.renderZoomBlock?.(block);
 
   // Shape 프리셋 토글
-  propPanel.querySelectorAll('#zm-shape-group .prop-align-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const next = btn.dataset.shape;
-      if (block.dataset.shape === next) return;
-      propPanel.querySelectorAll('#zm-shape-group .prop-align-btn')
-        .forEach(b => b.classList.toggle('active', b === btn));
-      block.dataset.shape = next;
-      // ★모양이 바뀌면 실루엣이 통째로 달라진다 — 사람이 끈 a·b 는 «그 모양의» 값이라 뜻이 없다.
-      //   자동으로 되돌린다(고정을 남기면 광원과 그림자가 따로 논다).
-      window.clearPinnedZoomShortEdge?.(block);
-      // ★프리셋이 바뀌면 «비율»이 달라진다 — 핸들로 끈 w/h 를 남기면 프리셋이 구실을 못 한다.
-      window.clearZoomSizeOverride?.(block);
-      rerender();
-      window.pushHistory?.('확대블럭 모양');   // push-after(0.9.14 94행) — tests/unit/prop-push-after PA-9
-      showZoomProperties(block);
-      window.triggerAutoSave?.();
-    });
+  propPanel.querySelector('#zm-shape')?.addEventListener('change', (e) => {   // 115 — 변형 = 라벨 + 드롭다운(키 shape 무변)
+    const next = e.target.value;
+    if (block.dataset.shape === next) return;
+    block.dataset.shape = next;
+    // ★모양이 바뀌면 실루엣이 통째로 달라진다 — 사람이 끈 a·b 는 «그 모양의» 값이라 뜻이 없다.
+    //   자동으로 되돌린다(고정을 남기면 광원과 그림자가 따로 논다).
+    window.clearPinnedZoomShortEdge?.(block);
+    // ★프리셋이 바뀌면 «비율»이 달라진다 — 핸들로 끈 w/h 를 남기면 프리셋이 구실을 못 한다.
+    window.clearZoomSizeOverride?.(block);
+    rerender();
+    window.pushHistory?.('확대블럭 모양');   // push-after(0.9.14 94행) — tests/unit/prop-push-after PA-9
+    showZoomProperties(block);
+    window.triggerAutoSave?.();
   });
 
   /* 도형 그림자 3단 — Shape 프리셋 토글과 «같은 하네스»다(새 관용구를 안 만든다).

@@ -48,8 +48,9 @@ export function showInfoCardProperties(block) {
     }),
     sections: [
       sec('kind', `
-      <div class="prop-type-group">
-        ${_VARIANTS.map(v => `<button class="prop-type-btn ${variant === v.id ? 'active' : ''}" data-variant="${v.id}">${v.label}</button>`).join('')}
+      <div class="prop-row">
+        <span class="prop-label">변형</span>
+        <select class="prop-select" id="ifc-variant">${_VARIANTS.map(v => `<option value="${v.id}"${variant === v.id ? ' selected' : ''}>${v.label}</option>`).join('')}</select>
       </div>`),
       sec('content', (_FIELDS[variant] || []).map(([key, label, why]) => `
       <div class="prop-row"${why ? ` title="${why}"` : ''}${key === 'body' ? ' style="align-items:flex-start"' : ''}>
@@ -78,10 +79,10 @@ export function showInfoCardProperties(block) {
   wireFloatToggle({ block: block, buttonId: 'ifc-float-toggle', rerender: () => { showInfoCardProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
   wireFloatPosition({ block: block, xId: 'ifc-x-number', yId: 'ifc-y-number' });
 
-  propPanel.querySelectorAll('[data-variant]').forEach(btn => btn.addEventListener('click', () => {
-    window.updateInfoCardBlock?.(block.id, { variant: btn.dataset.variant });
+  propPanel.querySelector('#ifc-variant')?.addEventListener('change', (e) => {   // 115 — 변형 = 라벨 + 드롭다운(키 variant 무변)
+    window.updateInfoCardBlock?.(block.id, { variant: e.target.value });
     showInfoCardProperties(block);
-  }));
+  });
 
   propPanel.querySelectorAll('.ifc-field').forEach(inp => {
     inp.addEventListener('change', () => {

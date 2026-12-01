@@ -315,7 +315,7 @@ const CHECK_SITES_2 = [
   ['js/props/prop-frame.js',             "'ss-fullbleed-toggle')",          "addEventListener('change'"],
   ['js/props/prop-text-wireup-shadow.js', 'onChk.addEventListener',         "addEventListener('change'"],
   ['js/props/prop-page.js',              'padxAsset.addEventListener',      "addEventListener('change'"],
-  ['js/props/prop-zoom.js',              "'#zm-shape-group .prop-align-btn').forEach", "addEventListener('click'"],
+  ['js/props/prop-zoom.js',              "'#zm-shape')?.addEventListener", "addEventListener('change'"],   // ★기대 바뀜(115 · 모양 단추 → 드롭다운 · 같은 몸통)
   ['js/props/prop-zoom.js',              "'#zm-drop-group .prop-align-btn').forEach",  "addEventListener('click'"],
   ['js/props/prop-zoom.js',              "'#zm-txa-group .prop-align-btn').forEach",   "addEventListener('click'"],
 ];

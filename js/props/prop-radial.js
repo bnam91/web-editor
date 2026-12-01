@@ -109,6 +109,14 @@ function _typeRow(label, idPrefix, opts, cur) {
         </div>
       </div>`;
 }
+/** 115 — Kind 절 변형 고르기 = 라벨 + 드롭다운(시안 20 · FigCraft) · 배선은 wireType 가 select 면 change 로 받는다 */
+function _selRow(label, id, opts, cur) {
+  return `
+      <div class="prop-row">
+        <span class="prop-label">${_esc(label)}</span>
+        <select class="prop-select" id="${id}">${opts.map(([v, t]) => `<option value="${v}"${cur === v ? ' selected' : ''}>${_esc(t)}</option>`).join('')}</select>
+      </div>`;
+}
 /** 샘플 그림 스와치 줄 — withClear 면 맨 앞에 「비우기」(data-sample=""). */
 function _samplesHTML(id, cur, withClear) {
   const S = window.RADIAL_SAMPLES;
@@ -170,20 +178,9 @@ export function showRadialProperties(block, idx) {
     }),
     sections: [
       sec('kind', `
-      <div id="rdl-shape-group">
       <div class="prop-row">
         <span class="prop-label">모양</span>
-        <div class="prop-type-group" style="flex:1;margin-bottom:0">
-          <button class="prop-type-btn${st.shape === 'circle' ? ' active' : ''}" id="rdl-shape-circle" data-shape="circle">원</button>
-          <button class="prop-type-btn${isArc ? ' active' : ''}" id="rdl-shape-arc" data-shape="arc">호</button>
-        </div>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">다각형</span>
-        <div class="prop-type-group" style="flex:1;margin-bottom:0">
-          ${[3, 4, 5, 6, 7, 8].map((n) => `<button class="prop-type-btn${isPoly && st.count === n ? ' active' : ''}" id="rdl-shape-${n}" data-shape="${n}" title="${n}각형" style="min-width:0">${n}각</button>`).join('')}
-        </div>
-      </div>
+        <select class="prop-select" id="rdl-shape">${[['circle', '원'], ['arc', '호'], ...[3, 4, 5, 6, 7, 8].map((n) => [String(n), `${n}각`])].map(([v, t]) => `<option value="${v}"${(isPoly ? String(st.count) : st.shape) === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>
       <div class="prop-row"${isPoly ? ' title="다각형은 항목 수가 꼭짓점 수로 고정됩니다 — 위에서 각 수를 고르세요."' : ''}>
         <span class="prop-label">항목 수</span>
@@ -192,8 +189,8 @@ export function showRadialProperties(block, idx) {
         <button class="prop-count-btn" id="rdl-count-plus"${isPoly ? ' disabled' : ''}>+</button>
       </div>
       <button class="prop-btn-full" id="rdl-reset-all" style="margin-top:6px"${anyManual ? '' : ' disabled title="손으로 옮긴 항목이 없어요 — 항목을 끌어 옮기면 켜져요"'}>전체 자동 배치로 되돌리기</button>
-      ${_typeRow('마커', 'rdl-marker', [['cell', '그림 칸'], ['dot', '점']], st.marker)}
-      ${isDot ? '' : _typeRow('칸 모양', 'rdl-cellshape', [['circle', '원'], ['round', '둥근사각']], st.cellShape)}`),
+      ${_selRow('마커', 'rdl-marker', [['cell', '그림 칸'], ['dot', '점']], st.marker)}
+      ${isDot ? '' : _selRow('칸 모양', 'rdl-cellshape', [['circle', '원'], ['round', '둥근사각']], st.cellShape)}`),
       sec('content', selItem ? `
     <div id="rdl-item-section">
       <div class="prop-row" id="rdl-item-which" title="캔버스에서 끌면 호(원)를 따라 움직입니다. 라벨만 옮기려면 Alt+끌기 또는 라벨 옆 파란 손잡이를 끄세요.">
@@ -349,6 +346,15 @@ export function showRadialProperties(block, idx) {
     });
   };
   const wireType = (idPrefix, opts, key) => {
+    const sel = $(idPrefix);
+    if (sel?.tagName === 'SELECT') {
+      sel.addEventListener('change', () => {
+        if (block.dataset[key] === sel.value) return;
+        block.dataset[key] = sel.value;
+        rerender(); reopen(); commit();
+      });
+      return;
+    }
     opts.forEach(([v]) => {
       $(`${idPrefix}-${v}`)?.addEventListener('click', () => {
         if (block.dataset[key] === v) return;
@@ -359,10 +365,8 @@ export function showRadialProperties(block, idx) {
   };
 
   // ── Shape ──
-  $('rdl-shape-group')?.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-shape]');
-    if (!btn) return;
-    const v = btn.dataset.shape;
+  $('rdl-shape')?.addEventListener('change', (e) => {   // 115 — 원·호·3~8각 = 드롭다운 하나(키 shape·count 무변)
+    const v = e.target.value;
     const d = block.dataset;
     const was = radialStateOf(block).shape;
     if (v === 'circle' || v === 'arc') {
