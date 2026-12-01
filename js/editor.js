@@ -2058,6 +2058,7 @@ function _keepOnlyPastedSelected(roots) {
   const list = (roots || []).filter(r => r && r.isConnected);
   if (!list.length) return;
   const inPasted = (el) => list.some(r => r === el || r.contains(el));
+  canvasEl.querySelectorAll('.cvb-cell-selected').forEach(el => { el.classList.remove('cvb-cell-selected'); if (!el.classList.length) el.removeAttribute('class'); });   // 79 리뷰1 ② — 붙인 사본(raw HTML 로 실려 옴)·원본 둘 다 카드 표식 걷음 · 고름 = 블럭 단위
   canvasEl.querySelectorAll('.selected').forEach(el => {
     if (el.classList.contains('section-block')) return;
     if (!inPasted(el)) el.classList.remove('selected');
