@@ -85,6 +85,8 @@ test('M4 고르기 — build.files 그대로(실음/안 실음)', () => {
   assert.deepEqual(MD.listAppJs(ROOT, normalized), files, '정리본도 같은 집합');
 });
 
+const packAsar = (asar, src, out) => asar.createPackage(src, out);
+
 function fakeApp() {
   const dir = mkTmpRoot('gd-minify-');
   fs.mkdirSync(path.join(dir, 'js'), { recursive: true });
@@ -121,7 +123,7 @@ test('M6 asar 검증 — 스테이징 asar 통과 · 원본 asar «다름» · �
     fs.mkdirSync(path.join(src, 'js/io'), { recursive: true });
     fill(src);
     const out = path.join(dir, `${name}.asar`);
-    await asar.createPackage(src, out);
+    await packAsar(asar, src, out);
     return out;
   };
   const copyStaged = (src) => { for (const f of ['main.js', 'js/a.js', 'js/io/c.js']) fs.copyFileSync(path.join(dir, MD.STAGE, f), path.join(src, f)); };
@@ -141,6 +143,30 @@ test('M6 asar 검증 — 스테이징 asar 통과 · 원본 asar «다름» · �
   fs.mkdirSync(path.join(dir, 'good.asar.unpacked/node_modules/node-pty'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'good.asar.unpacked/node_modules/node-pty/x.js.map'), '{}');
   assert.ok(MD.verifyAsar(good, dir).includes('.map 실림(unpacked): node_modules/node-pty/x.js.map'), 'unpacked .map');
+});
+
+/* 314 MINIFY-DIST-M6-PARALLEL-FLAKY-01 — 전수(DOM 같이)에서만 M6 빨강 «스테이징 사본과 다름: js/io/c.js · main.js · 고지 사라짐»(앞 파일 a.js 는 통과).
+   뿌리: @electron/asar 3.4.1 createPackage 는 마지막에 out.end() 만 돌려주고 쓰기 끝을 안 기다린다(lib/disk.js writeFileListToStream)
+   → 디스크가 바쁘면 await 뒤에도 꼬리(뒤 파일)가 아직 없다. 여기선 쓰기마다 늦춰 «바쁜 디스크»를 늘 만든다. */
+test('M6b 느린 디스크 — createPackage 가 쓰기 끝을 안 기다려도 스테이징 asar 검증 = 문제 0', NEED, async () => {
+  const asar = require('@electron/asar');
+  const dir = fakeApp();
+  MD.stage(dir, ['**/*', '!tests']);
+  const src = path.join(dir, '_pack-slow');
+  fs.mkdirSync(path.join(src, 'js/io'), { recursive: true });
+  for (const f of ['main.js', 'js/a.js', 'js/io/c.js']) fs.copyFileSync(path.join(dir, MD.STAGE, f), path.join(src, f));
+  /* «바쁜 디스크»를 시간 없이(고정 잠 0 · unit-fixed-sleep S1): 헤더 두 조각(크기·헤더 — createPackage 가 그 끝을 기다린다)은 그대로 보내고,
+     그 뒤 쓰기는 out.end() 가 불린 «다음 바퀴»까지 잡아 둔다 → await createPackage 가 돌아온 순간 꼬리가 아직 디스크에 없다(전수 부하 때와 같은 꼴). */
+  const P = fs.WriteStream.prototype, w = P._write, wv = P._writev, e = P.end;
+  let release, passed = 0; const gate = new Promise((r) => { release = r; });
+  P._write = function (c, enc, cb) { if (passed < 2) { passed++; return w.call(this, c, enc, cb); } gate.then(() => w.call(this, c, enc, cb)); };
+  P._writev = function (chunks, cb) { if (passed < 2) { passed += chunks.length; return wv.call(this, chunks, cb); } gate.then(() => wv.call(this, chunks, cb)); };
+  P.end = function (...a) { setImmediate(release); return e.apply(this, a); };
+  try {
+    const out = path.join(dir, 'slow.asar');
+    await packAsar(asar, src, out);
+    assert.deepEqual(MD.verifyAsar(out, dir), []);
+  } finally { P._write = w; P._writev = wv; P.end = e; release(); }
 });
 
 test('M9 고르기 — electron-builder 기본 제외(._* · .yarn — electron-builder.{yaml…ts}·.editorconfig 는 JS 가 아니라 목록 밖)와 출력 폴더(directories.output)를 따른다', () => {
