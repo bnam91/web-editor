@@ -22,7 +22,7 @@ const { bootApp } = require('./_root-harness.js');
 
 const TEXT = '가로로 아주 긴 타원 라벨 텍스트';
 const raf2 = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-const lit = (page) => page.evaluate(() => [...document.querySelectorAll('#label-style-section .prop-btn-full.active')].map(b => b.id));
+const lit = (page) => page.evaluate(() => { const s = document.getElementById('label-shape-select'); return s && s.value ? ['label-shape-' + s.value] : []; });   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로) — 켜짐 = 드롭다운 값
 
 async function setup(page) {
   await page.setViewportSize({ width: 1600, height: 1400 });
@@ -40,10 +40,10 @@ async function setup(page) {
 }
 async function openPanel(page, id) {
   await page.evaluate((i) => window.selectBlock(i), id);
-  await expect(page.locator('#label-shape-oval'), '[전제] Oval 단추가 떴다').toBeVisible();
+  await expect(page.locator('#label-shape-select option[value="oval"]'), '[전제] Oval 꼴이 떴다').toHaveCount(1);   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로)
 }
 async function press(page, k) {
-  await page.locator('#label-shape-' + k).click();
+  await page.selectOption('#label-shape-select', k);
   await raf2(page);
 }
 const geom = (page, id) => page.evaluate((i) => {

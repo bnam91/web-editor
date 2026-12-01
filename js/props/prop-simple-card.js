@@ -288,6 +288,17 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `텍스트 <span class="cvb-c
       <span class="prop-field-label">Cards ${cards.length}</span>
       <div class="prop-hint">캔버스에서 ＋ 로 줄 추가 · 더블클릭으로 수정</div>
       <div id="cvb-card-items">${cardItemsHtml}</div>
+      <div class="prop-row">
+        <span class="prop-label">이미지 모양</span>
+        <div class="prop-align-group" id="cvb-img-shape-group">
+          <button class="prop-align-btn${imgShape === 'rect' ? ' active' : ''}" data-shape="rect" title="사각">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
+          </button>
+          <button class="prop-align-btn${imgShape === 'circle' ? ' active' : ''}" data-shape="circle" title="원형">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg>
+          </button>
+        </div>
+      </div>   <!-- ★327(지디·탑 261201) — 이미지 모양 = Content 절(카드 목록 아래 · 옛 자리 Appearance 슬롯) · data-img-shape·id 무변 -->
 `),
       sec('size', `
       <div class="prop-row">
@@ -415,17 +426,6 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
 `),
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'cvb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
-      <div class="prop-row">
-        <span class="prop-label">이미지 모양</span>
-        <div class="prop-align-group" id="cvb-img-shape-group">
-          <button class="prop-align-btn${imgShape === 'rect' ? ' active' : ''}" data-shape="rect" title="사각">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
-          </button>
-          <button class="prop-align-btn${imgShape === 'circle' ? ' active' : ''}" data-shape="circle" title="원형">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg>
-          </button>
-        </div>
-      </div>   <!-- ★슬롯 image-shape = 표준 줄 «아래»(시안 슬롯 정본 data-slot below · 지디 261124 (가) · 마크업 순서만 · id 무변) -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'cvb' }) }),
       sec('typography', `
       <div class="cvb-text-area-dim" style="${_taDim}">
