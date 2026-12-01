@@ -7,6 +7,8 @@
  *   IM5 본문 rowspan 안 행 끼움 = rowspan+1           IM6 저장 → 다시 열기 = 그대로
  *   IM7 Figma JSON — 6열 · 새 헤더 «항목» · colSpan  IM8 PNG(exportSection) — 열 하나 더 그려짐(끼우기 전과 다름)
  *   IM9 [음성] 32열 = 거절 알림 · 무변                 IM10 193② 머리띠 ⌫ 본문 colspan 줄임/사라짐 알림
+ *   IM11~13 308 덧(미카사 56판 A1 · 지디 판정 «새 열은 강조를 안 물려받는다»): 강조 열 옆에 넣은 새 열 = data-tbl-hl 없음 · 강조 꼴(배경·글자색·굵기) 없음 ·
+ *     강조 열은 그대로 · ⌘Z 한 번 = 넣기 전 표. IM11 강조 C 오른쪽 · 기본 테마  IM12 같음 · 컬럼별 컬러  IM13 강조 C 오른쪽 열 D 띠의 «왼쪽에 넣기»
  * ⛔고정 대기 0 · ⌘Z 를 재는 사이에 스샷 0 · 실 ⌘C/⌘V 0. ⛔아이맥에서 돌리지 않음(대성 인텔). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -29,6 +31,7 @@ async function setup(page, o) {
         else for (let i = 1; i < n; i++) trs[r + i].children[c].remove();
       }
     }
+    if (o.upd) window.updateTableBlock(window.__id, o.upd);   // IM11~13 강조 열·컬럼별 컬러
     document.getElementById(window.__id).scrollIntoView({ block: 'center' });
     window.selectBlock(window.__id);
   }, o);
@@ -192,4 +195,34 @@ test('IM10 193② 머리띠 ⌫ — 본문 colspan 3 안 열 = «병합을 열 �
   await del(2);
   await expect.poll(() => toast(page), { timeout: 2500 }).toContain('지운 열에 걸친 병합이 사라졌어요 · ⌘Z 로 되돌릴 수 있어요');
   expect(errs).toEqual([]);
+});
+
+/* ── IM11~13 308 덧 — 강조 열 옆 새 열(미카사 56판 A1) ── */
+const look = (page) => page.evaluate(() => [...document.getElementById(window.__id).querySelectorAll('.tb-table tr')].map((tr) => [...tr.children].map((c) => [c.getAttribute('data-tbl-hl'), c.style.backgroundColor, c.style.color, c.style.fontWeight, getComputedStyle(c).fontWeight])));
+const col = (rows, c) => rows.map((r) => r[c]);
+const tblHash = (page) => page.evaluate(() => { const t = document.getElementById(window.__id).querySelector('.tb-table').cloneNode(true); t.querySelectorAll('.cell-selected').forEach((e) => e.classList.remove('cell-selected')); const d = { ...document.getElementById(window.__id).dataset }; return JSON.stringify([t.outerHTML, d]); });
+async function hlInsert(page, upd, band, item) {
+  const errs = await setup(page, { ...FIVE, upd });
+  const before = await tblHash(page), l0 = await look(page);
+  expect(col(l0, 2).every((x) => x[0] === '1' && x[3] === '700'), '[전제] 강조 열 C ' + JSON.stringify(col(l0, 2))).toBe(true);
+  await bandMenu(page, 'col', band);
+  await page.locator(item).click();
+  await expect.poll(() => head(page)).toEqual([['A', 1], ['B', 1], ['C', 1], ['항목', 1], ['D', 1], ['E', 1]]);
+  const l1 = await look(page), hl = col(l1, 2)[1];
+  expect(col(l1, 2).every((x) => x[0] === '1' && x[3] === '700'), '강조 열 C 그대로').toBe(true);
+  // 새 열(3) = 강조 아닌 열(D = 4)과 같은 꼴: 표식 없음 · 인라인 굵기 없음 · 계산 굵기 = D · 배경·글자색 ≠ 강조 칸
+  const nw = col(l1, 3), dd = col(l1, 4);
+  expect(nw.map((x, r) => [x[0], x[3], x[4] === dd[r][4], x[1] === hl[1] && !!hl[1], x[2] === hl[2] && !!hl[2]]), '새 열 꼴 ' + JSON.stringify({ nw, dd, hl })).toEqual(nw.map(() => [null, '', true, false, false]));
+  await undo(page);
+  await expect.poll(() => tblHash(page)).toBe(before);
+  expect(errs).toEqual([]);
+}
+test('IM11 강조 열 C 띠 «오른쪽에 열 넣기» · 기본 테마 — 새 열은 강조 안 물려받음 · ⌘Z = 전', async ({ page }) => {
+  await hlInsert(page, { highlightCol: 2 }, 2, '#bcm-tbl-ins-after');
+});
+test('IM12 강조 열 C 띠 «오른쪽에 열 넣기» · 컬럼별 컬러 — 새 열은 강조 안 물려받음 · ⌘Z = 전', async ({ page }) => {
+  await hlInsert(page, { style: 'colored', highlightCol: 2 }, 2, '#bcm-tbl-ins-after');
+});
+test('IM13 강조 열 C 오른쪽 열 D 띠 «왼쪽에 열 넣기» — 새 열은 강조 안 물려받음 · ⌘Z = 전', async ({ page }) => {
+  await hlInsert(page, { highlightCol: 2 }, 3, '#bcm-tbl-ins-before');
 });
