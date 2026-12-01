@@ -10,6 +10,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
 async function wireCdp(page) {
@@ -40,8 +41,8 @@ async function scene(page) {
 async function openPanel(page) {
   const xy = await page.evaluate(() => { const e = document.getElementById('abD'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(xy[0], xy[1]); await raf(page);
-  await page.evaluate(() => { if (!document.getElementById('asset-fx-add')) { window.selectBlock?.('abD'); window.showAssetProperties?.(document.getElementById('abD')); } });
-  await page.waitForFunction(() => !!document.getElementById('asset-fx-add'), null, { timeout: 5000 });
+  await page.evaluate(() => { if (!document.getElementById('asset-fx-add-btn')) { window.selectBlock?.('abD'); window.showAssetProperties?.(document.getElementById('abD')); } });
+  await page.waitForFunction(() => !!document.getElementById('asset-fx-add-btn'), null, { timeout: 5000 });
 }
 const st = (page) => page.evaluate(() => { const ab = document.getElementById('abD'), img = ab.querySelector('.asset-img');
   return { on: ab.dataset.decorBlur || null, off: ab.dataset.decorBlurOff || null, redact: ab.dataset.redact || null, filter: getComputedStyle(img).filter }; });
@@ -61,9 +62,9 @@ test('D1 드롭다운 «Layer blur» · 고르기 → blur(8px) · 픽셀 흐려
   const errs = await scene(page);
   const s0 = await sharpPng(page);
   await openPanel(page);
-  const opts = await page.evaluate(() => [...document.getElementById('asset-fx-add').options].map((o) => [o.value, o.textContent.trim()]));
+  const opts = await page.evaluate(() => [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => [o.dataset.fx, o.textContent.trim()]));
   expect(opts.filter(([v]) => v === 'blur' || v === 'decorblur' || v === 'layerblur'), '★한 항목 «Layer blur»(흐림 = 원본 숨김 끔)').toEqual([['layerblur', 'Layer blur']]); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
-  await page.selectOption('#asset-fx-add', 'layerblur'); await raf(page);
+  await addFx(page, 'asset', 'layerblur'); await raf(page);
   const a = await st(page);
   expect([a.on, a.filter], `★data-decor-blur 8 · blur(8px) ${JSON.stringify(a)}`).toEqual(['8', 'blur(8px)']);
   const s1 = await sharpPng(page); console.log(`[D1 실측] ${JSON.stringify([s0, s1])}`);
@@ -74,7 +75,7 @@ test('D1 드롭다운 «Layer blur» · 고르기 → blur(8px) · 픽셀 흐려
 
 test('D2 숫자 20 → blur(20px) · 눈 끔 = filter 없음 · 값 보존', async ({ page }) => {
   const errs = await scene(page);
-  await openPanel(page); await page.selectOption('#asset-fx-add', 'layerblur'); await raf(page); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
+  await openPanel(page); await addFx(page, 'asset', 'layerblur'); await raf(page); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
   await page.evaluate(() => { const b = document.getElementById('asset-fxlb-body'); if (b?.hidden) document.getElementById('asset-fxlb-head').click(); });
   await page.fill('#asset-fxlb-num', '20'); await page.press('#asset-fxlb-num', 'Enter'); await raf(page);
   expect((await st(page)).filter, '★20px').toBe('blur(20px)'); expect(await page.evaluate(() => document.querySelector('#asset-fxlb-body .prop-label')?.textContent.trim() ?? null), '★값 라벨 = «Blur»(FigCraft effects.rs:231 · 가림/흐림 갈림은 «원본 숨김» 체크)').toBe('Blur'); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)

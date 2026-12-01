@@ -11,6 +11,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 
 async function wireCdp(page) {   // img-fx-decor-blur 와 같은 배선(captureTruth = native CDP 길)
   const cdp = await page.context().newCDPSession(page);
@@ -71,9 +72,9 @@ const png = (page) => page.evaluate(async () => {
 test('L1 ＋ 목록 = «Layer blur» 하나 · 고르면 흐림 8px · 체크 끔', async ({ page }) => {
   const errs = await scene(page);
   await openPanel(page);
-  const opts = await page.evaluate(() => [...document.getElementById('asset-fx-add').options].map((o) => [o.value, o.textContent.trim()]));
+  const opts = await page.evaluate(() => [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => [o.dataset.fx, o.textContent.trim()]));
   expect(opts.filter(([v]) => ['blur', 'decorblur', 'layerblur'].includes(v)), '★목록 한 항목 «Layer blur»(옛 가림·흐림 0)').toEqual([['layerblur', 'Layer blur']]);
-  await page.selectOption('#asset-fx-add', 'layerblur'); await raf(page);
+  await addFx(page, 'asset', 'layerblur'); await raf(page);
   expect(await st(page)).toEqual({ redact: null, redactOff: null, decor: '8', decorOff: null, filter: 'blur(8px)' });
   expect(await card(page)).toEqual({ cards: ['layerblur'], title: 'Layer blur', hide: false, num: '8', type: 'uniform' });
   expect(errs).toEqual([]);
@@ -117,7 +118,7 @@ test('L3 [흐림으로 바꾸기] = 값 옮겨 씀 · ⌘Z 한 번 · 20px 그�
 
 test('L4 내보내기 — 원본 숨김 켬 = 원본 0 · 끔 = 원본 그대로', async ({ page }) => {
   const errs = await scene(page);
-  await openPanel(page); await page.selectOption('#asset-fx-add', 'layerblur'); await raf(page);
+  await openPanel(page); await addFx(page, 'asset', 'layerblur'); await raf(page);
   const offP = await png(page), offH = await htmlOut(page), offF = await figNode(page);
   await page.evaluate(() => { const ab = document.getElementById('abL'); window.setFxLayerBlur(ab, { hide: true }); window.showAssetProperties(ab); }); await raf(page); // ★기대 바뀜(172 (라)+ⓒ 체크 걷음 · 탑 워커 261127): 켬 = 옛 가림 문서 꼴(API)
   const onP = await png(page), onH = await htmlOut(page), onF = await figNode(page);

@@ -35,6 +35,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { boot, bootApp } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 
 /* ── 공용: 앱(bootApp)에 그림 든 에셋 하나 ─────────────────────────────────── */
 async function setupAsset(page) {
@@ -70,8 +71,8 @@ async function setupAsset(page) {
    ⇒ 이 헬퍼 «뒤»의 상태는 «끔»이 아니라 «기본값 켬»이다 — 끔 전제를 재던 R2·R5 는 전제를 헬퍼 «앞»에서 잰다. */
 const openPanel = async (page) => {
   await page.evaluate(() => window.showAssetProperties(document.getElementById(window.__AB)));
-  await page.waitForFunction(() => !!document.getElementById('asset-fx-add'), null, { timeout: 5000 });
-  await page.selectOption('#asset-fx-add', 'layerblur'); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125): 가림 = Layer blur + ☑원본 숨김(세기 40 = 8px 그대로)
+  await page.waitForFunction(() => !!document.getElementById('asset-fx-add-btn'), null, { timeout: 5000 });
+  await addFx(page, 'asset', 'layerblur'); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125): 가림 = Layer blur + ☑원본 숨김(세기 40 = 8px 그대로)
   await page.waitForFunction(() => !!document.getElementById('asset-fxlb-slider'), null, { timeout: 5000 });
   await page.evaluate(() => { const ab = document.getElementById(window.__AB); window.setFxLayerBlur(ab, { hide: true }); window.showAssetProperties(ab); }); // ★기대 바뀜(172 (라)+ⓒ 체크 걷음 · 옛 가림 = API(옛 문서 꼴) · 탑 워커 261127)
   await page.waitForFunction(() => !!document.getElementById('asset-fxlb-legacy') && !!document.getElementById('asset-fxlb-slider'), null, { timeout: 5000 });
@@ -102,8 +103,8 @@ test('R1 패널 — Effects 드롭다운에 「블러」 · 고르면 Effects �
   const errs = await setupAsset(page);
   await page.evaluate(() => window.showAssetProperties(document.getElementById(window.__AB)));
   const pre = await page.evaluate(() => {
-    const sel = document.getElementById('asset-fx-add');
-    return { opts: sel ? [...sel.options].map(o => [o.value, o.textContent.trim()]) : null,
+    const sel = document.getElementById('asset-fx-menu');   // ★기대 바뀜(332 · 탑 261201): 옛 «효과 추가…» select → 머리 ＋ 종류 메뉴
+    return { opts: sel ? [...sel.querySelectorAll('[data-fx]')].map(o => [o.dataset.fx, o.textContent.trim()]) : null,
              oldSec: !!document.getElementById('asset-redact-section'), slider: !!document.getElementById('asset-redact-slider'),
              titles: [...document.querySelectorAll('#prop-panel .prop-section-title, .prop-section-title')].map(t => t.textContent.trim()) };
   });
@@ -124,7 +125,7 @@ test('R1 패널 — Effects 드롭다운에 「블러」 · 고르면 Effects �
       grainNextIsFx: !document.getElementById('asset-grain-slider') && document.getElementById('asset-fx-section')?.dataset.sec === 'effects',   // ★기대 바뀜(현빈 261123): 옛 Appearance «그레인» 줄 없음 · 효과 목록 = Effects 절
       inFx: !!rs?.closest('#asset-fx-section'), cardType: card?.dataset.fxType || null,
       cardTitle: card?.querySelector('.prop-cell-card-title')?.textContent.trim() || null,
-      optsAfter: [...(document.getElementById('asset-fx-add')?.options || [])].map(o => o.value),
+      optsAfter: [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => o.dataset.fx),
       rsType: rs?.type, rsMin: rs?.min, rsMax: rs?.max, rnType: rn?.type, rnMin: rn?.min, rnMax: rn?.max,
       sameSliderCls: rs?.className === gs?.className, sameNumberCls: rn?.className === gn?.className,
       sameRowCls: rs?.parentElement?.className === gs?.parentElement?.className,
@@ -150,10 +151,10 @@ test('R1 패널 — Effects 드롭다운에 「블러」 · 고르면 Effects �
     document.querySelector('.section-block .section-inner').appendChild(row);
     window.bindBlock?.(block);
     window.showAssetProperties(block);
-    const sel = document.getElementById('asset-fx-add');
+    const sel = document.getElementById('asset-fx-menu');   // ★기대 바뀜(332 · 탑 261201): 옛 «효과 추가…» select → 머리 ＋ 종류 메뉴
     return { panelOpen: !!(document.getElementById('asset-bg-hex') || document.getElementById('asset-fill-add')),   /* 74행 cf680cce1 키 없는 새 에셋 = «칠 없음 + ＋» (통합 × 172 만남 · 탑 261126) */
              redact: !!document.getElementById('asset-fxlb-slider'),   // ★기대 바뀜(표준 Effects «Layer blur» · 172)
-             blurOpt: !!sel?.querySelector('option[value="layerblur"]'), hasImage: block.classList.contains('has-image') };
+             blurOpt: !!sel?.querySelector('[data-fx="layerblur"]'), hasImage: block.classList.contains('has-image') };
   });
   expect(none.hasImage, '전제: 빈 에셋인데 has-image').toBe(false);
   expect(none.panelOpen, '전제: 빈 에셋 패널이 안 열렸다').toBe(true);

@@ -26,6 +26,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 
 const RATIO_MAX = 0.1, MIN_OFF_SD = 30;
 
@@ -58,19 +59,19 @@ async function setupAsset(page) {
 }
 const openPanel = async (page) => {
   await page.evaluate(() => window.showAssetProperties(document.getElementById(window.__AB)));
-  await page.waitForFunction(() => !!document.getElementById('asset-fx-add') || !!document.getElementById('asset-fx-section'), null, { timeout: 5000 });
+  await page.waitForFunction(() => !!document.getElementById('asset-fx-add-btn') || !!document.getElementById('asset-fx-section'), null, { timeout: 5000 });
 };
 /** 드롭다운 항목 [값, 글] — 없으면 null */
 const fxOpts = (page) => page.evaluate(() => {
-  const s = document.getElementById('asset-fx-add');
-  return s ? [...s.options].map((o) => [o.value, o.textContent.trim()]) : null;
+  const s = document.getElementById('asset-fx-menu');   // ★기대 바뀜(332 · 탑 261201): 옛 «효과 추가…» select → 머리 ＋ 종류 메뉴
+  return s ? [...s.querySelectorAll('[data-fx]')].map((o) => [o.dataset.fx, o.textContent.trim()]) : null;
 });
 /** 사람 길: 드롭다운에서 「블러」를 고른다. ★없으면 «바로» 빨강(선택을 기다리며 시간을 버리지 않는다). */
 async function pickBlur(page) {
   const opts = await fxOpts(page);
   expect(opts, 'Effects 드롭다운이 없다').not.toBe(null);
   expect(opts, 'Effects 드롭다운에 「Layer blur」 가 없다').toContainEqual(['layerblur', 'Layer blur']); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125): 가림·흐림 = 한 항목 · 가림 = ☑원본 숨김
-  await page.selectOption('#asset-fx-add', 'layerblur');
+  await addFx(page, 'asset', 'layerblur');
   await page.waitForFunction(() => !!document.getElementById('asset-fxlb-slider'), null, { timeout: 5000 });
   await page.evaluate(() => { const ab = document.getElementById(window.__AB); window.setFxLayerBlur(ab, { hide: true }); window.showAssetProperties(ab); });   // 흐림 8px → 옛 가림 = data-redact 40(옛 기본 그대로) // ★기대 바뀜(172 (라)+ⓒ 체크 걷음 · 옛 가림 = API(옛 문서 꼴) · 탑 워커 261127)
   await page.waitForFunction(() => !!document.getElementById('asset-fxlb-legacy'), null, { timeout: 5000 });
@@ -126,7 +127,7 @@ test('B1 드롭다운에 「블러」 · 옛 따로 절 0 · 그림 없는 에�
   const opts = await fxOpts(page);
   console.log('B1 opts', JSON.stringify(opts));
   expect(opts, 'Effects 드롭다운이 없다').not.toBe(null);
-  expect(opts[0][0], '머리 항목(값 없음)이 첫째가 아니다').toBe('');
+  expect(await page.locator('#asset-fx-add-btn').count(), '머리 ＋ 단추(★기대 바뀜(332 · 탑 261201): 옛 «효과 추가…» select → 머리 ＋ 종류 메뉴 · 옛 «값 없는 머리 option» 걷음)').toBe(1);
   expect(opts, 'Effects 드롭다운에 「Layer blur」 가 없다').toContainEqual(['layerblur', 'Layer blur']); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
   expect(opts.map((o) => o[0]), '반사·그림자가 사라졌다').toEqual(expect.arrayContaining(['reflect', 'shadow']));
   const old = await page.evaluate(() => ({
@@ -140,9 +141,9 @@ test('B1 드롭다운에 「블러」 · 옛 따로 절 0 · 그림 없는 에�
     document.querySelector('.section-block .section-inner').appendChild(row);
     window.bindBlock?.(block);
     window.showAssetProperties(block);
-    const sel = document.getElementById('asset-fx-add');
+    const sel = document.getElementById('asset-fx-menu');   // ★기대 바뀜(332 · 탑 261201): 옛 «효과 추가…» select → 머리 ＋ 종류 메뉴
     return { hasImage: block.classList.contains('has-image'), fx: !!document.getElementById('asset-fx-section'),
-             blur: !!sel?.querySelector('option[value="layerblur"]') }; // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
+             blur: !!sel?.querySelector('[data-fx="layerblur"]') }; // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
   });
   expect(none.hasImage, '전제: 빈 에셋인데 has-image').toBe(false);
   expect(none.fx, '전제: 빈 에셋 패널에 Effects 절이 없다').toBe(true);

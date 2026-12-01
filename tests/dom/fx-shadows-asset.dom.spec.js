@@ -11,6 +11,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 
 async function setup(page) {
   await page.setViewportSize({ width: 1400, height: 1000 });
@@ -83,8 +84,8 @@ test('A4 카드 — 에셋에도 종류·Spread', async ({ page }) => {
   await setup(page);
   const p = await settledRect(page, '#aA').then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
   await page.mouse.click(p[0], p[1]);
-  await expect.poll(() => page.evaluate(() => !!document.getElementById('asset-fx-add'))).toBe(true);
-  await page.selectOption('#asset-fx-add', 'shadow');
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('asset-fx-add-btn'))).toBe(true);
+  await addFx(page, 'asset', 'shadow');
   await expect.poll(() => page.evaluate(() => !!document.getElementById('asset-fxsh-card'))).toBe(true);
   expect(await page.evaluate(() => !!document.getElementById('asset-fxsh-type') && !!document.getElementById('asset-fxsh-spread-num'))).toBe(true);
 });
