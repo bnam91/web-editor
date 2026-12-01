@@ -208,10 +208,8 @@ export function showChatProperties(block) {
       sec('fill', `
       <span class="prop-field-label">좌측 배경</span>
       ${fillSectionHTML({ prefix: 'chb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), kind: fillKindOfCss(_gradOf(bgLeft)), colorHtml: colorFieldHTML({ idPrefix: 'chb-bg-left', hex: _gradOf(bgLeft) ? '#e5e5ea' : bgLeft, alpha: bgLeftAlpha, gradientCss: _gradOf(bgLeft) }) })}
-      <div class="prop-row">
-        <span class="prop-label">우측 배경</span>
-        ${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: _gradOf(bgRight) ? '#1888fe' : bgRight, alpha: bgRightAlpha, gradientCss: _gradOf(bgRight) })}
-      </div>`),
+      <span class="prop-field-label">우측 배경</span>${/* rpqa g4 #10 — 부위 색 줄(키·id·자리 그대로 · 지디 판정) · 라벨 자리만 첫 겹과 같은 «위» 꼴 · 눈·− 없음(숨김 키 없음) */ ''}
+      <div class="prop-color-row">${colorFieldHTML({ idPrefix: 'chb-bg-right', hex: _gradOf(bgRight) ? '#1888fe' : bgRight, alpha: bgRightAlpha, gradientCss: _gradOf(bgRight) })}</div>`),
       /* 공용 S14(RPQA-G1-BUBBLE-01) — 좌측/우측 글자 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸·id·배선 그대로) */
       sec('selection', selectionColorsSectionHTML([
         { label: '좌측 글자', html: colorFieldHTML({ idPrefix: 'chb-color-left', hex: colorLeft, alpha: parseAlphaFromColor(colorLeft) }) },
