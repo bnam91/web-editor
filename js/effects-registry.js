@@ -77,6 +77,7 @@ export const fxSetCardOpen = (el, k, v) => _openCards.set(el, { ...(_openCards.g
    ★승인됨(지디 2026-10-06) — 후보 셋(⒜「효과 추가…」 ⒝「＋ 효과 추가…」 ⒞「+ 효과 추가…」)을 올렸고 ★⒜ 로 정해졌다.
      까닭(지디) = 「★목록 ★안의 머리글이다 — ＋ 는 단추가 이미 말한다. 또 붙이면 ★겹친다」. */
 export const FX_ADD_HEAD_LABEL = '효과 추가…';
+const FX_PLUS_SVG = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
 
 /* ── 절 그리기 ───────────────────────────────────────────────────── */
 /** 「Effects」 절 — 걸린 효과는 카드로, 아직 없는 효과는 «고르는 목록»으로.
@@ -85,14 +86,14 @@ export const FX_ADD_HEAD_LABEL = '효과 추가…';
 /** 「Effects」 절의 «조각» — 틀(_panel-frame.js)로 옮긴 패널은 sec('effects', body, { headTools, id }) 로 쓴다.
  *  ★id 는 옛 절 id(#<P>-fx-section) 그대로 — 그 id 로 찾는 시험·배선이 안 깨진다. body 가 빈 문자열이어도
  *    headTools(추가 목록)가 있으면 절은 그려진다(효과 0개 = 머리 한 줄 · U3). */
-export function fxSectionParts(el, prefix, { plus = false, only = null } = {}) {   // plus = 머리 «＋» 꼴(텍스트 패널 · 재설계 1차 ⑨) — 같은 select(종류 목록 = 메뉴) · 기본 = 바이트 동일 · only = 이 패널이 고를 종류 key 목록(공용 S12 — 태그·아이콘글·말풍선 = 그림자만)
+export function fxSectionParts(el, prefix, { plus = true, only = null } = {}) {   // plus = 머리 «＋» → 종류 메뉴 · ★332(탑 261201) 기본 = ＋(29 패널 한 꼴 · 고른 순간 그것만 붙음 = 현빈 10-06) · plus:false = 옛 select · only = 이 패널이 고를 종류 key 목록(공용 S12 — 태그·아이콘글·말풍선 = 그림자만)
   const P = prefix;
   const types = fxTypesFor(el).filter(t => !only || only.includes(t.key));
   const present = types.filter(t => t.has(el));
   const missing = types.filter(t => !t.has(el) && typeof t.add === 'function');   /* ★E13 — 붙일 길 없는 종류는 안 보인다 */
   /* plus(텍스트 · 시안 v8/v10) = 머리 ＋ 단추(22 · 끝 칼럼) → 종류 메뉴(앱 .fp-menu-item 꼴) → 고르면 카드. 메뉴 항목 = 같은 «아직 없는» 종류 · 같은 붙이기(wireFxSection) */
   if (plus) return { headTools: missing.length ? `
-        <button type="button" class="prop-chain-btn prop-fx-add-btn" id="${P}-fx-add-btn" title="효과 추가" aria-label="효과 추가" aria-haspopup="menu" aria-expanded="false"><svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg></button>
+        <button type="button" class="prop-chain-btn prop-fx-add-btn" id="${P}-fx-add-btn" title="효과 추가" aria-label="효과 추가" aria-haspopup="menu" aria-expanded="false">${FX_PLUS_SVG}</button>
         <div class="prop-fx-menu" id="${P}-fx-menu" role="menu" hidden>${missing.map(t => `<button type="button" class="fp-menu-item" role="menuitem" data-fx="${t.key}">${t.label}</button>`).join('')}</div>` : '',
     body: present.length ? `
       <div id="${P}-fx-list">${present.map(t => t.card(el, P)).join('')}
@@ -112,16 +113,14 @@ export function fxSectionParts(el, prefix, { plus = false, only = null } = {}) {
 
 /** 붙일 효과가 없는 블럭의 Effects 머리 — 같은 «효과 추가…» 목록 꼴 · 비활성 + 까닭(title).
  *  ★224(탑 261127) — 몸·머리 둘 다 비면 틀이 절을 버려 패널에 Effects 가 안 뜬다 ⇒ 절은 늘 서고, 못 붙임은 비활성으로 말한다. */
-export function fxAddOffHTML(prefix, why) {
+export function fxAddOffHTML(prefix, why) {   // ★332 — 막힌 ＋(머리 ＋ 꼴과 같은 자리 · 까닭 = title)
   return `
-        <select class="prop-select" id="${prefix}-fx-add" style="flex:0 1 104px;min-width:0;width:auto;" disabled aria-disabled="true" title="${why}" aria-label="효과 추가">
-          <option value="">${FX_ADD_HEAD_LABEL}</option>
-        </select>`;
+        <button type="button" class="prop-chain-btn prop-fx-add-btn" id="${prefix}-fx-add-btn" disabled aria-disabled="true" title="${why}" aria-label="효과 추가">${FX_PLUS_SVG}</button>`;
 }
 
 /** 옛 꼴 그대로의 절 한 벌 — 아직 틀로 안 옮긴 패널용. ⛔산출 바이트 불변(tests/unit/fx-section-parts.test.mjs 골든). */
-export function fxSectionHtml(el, prefix) {
-  const { headTools, body, id } = fxSectionParts(el, prefix);
+export function fxSectionHtml(el, prefix, opts = { plus: false }) {   // ★332 — 기본 = 옛 select 바이트 그대로(fx-section-parts P1 골든) · 새 꼴은 { plus: true }
+  const { headTools, body, id } = fxSectionParts(el, prefix, opts);
   return `
     <div class="prop-section" id="${id}">
       <div class="prop-section-title-row">

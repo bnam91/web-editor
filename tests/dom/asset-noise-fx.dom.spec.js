@@ -8,6 +8,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC';
 
 async function scene(page, { image = true, grain = null } = {}) {
@@ -25,14 +26,14 @@ async function scene(page, { image = true, grain = null } = {}) {
   await page.evaluate(() => { window.selectBlock?.('abN'); window.showAssetProperties(document.getElementById('abN')); });
   return errs;
 }
-const opts = (page) => page.evaluate(() => [...(document.getElementById('asset-fx-add')?.options || [])].map((o) => o.value).filter(Boolean));
+const opts = (page) => page.evaluate(() => [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => o.dataset.fx).filter(Boolean));
 const layer = (page) => page.evaluate(() => { const g = document.querySelector('#abN > .asset-grain'); return g ? { v: g.dataset.grainIntensity ?? null, off: g.dataset.grainOff ?? null, op: g.style.opacity } : null; });
 
 test('N1 그림 든 에셋 — 그림자 다음 Noise · 옛 줄 없음 · 카드 세기 30', async ({ page }) => {
   const errs = await scene(page);
   const o = await opts(page);
   const oldRow = await page.evaluate(() => !!document.getElementById('asset-grain-slider'));
-  await page.selectOption('#asset-fx-add', 'noise');
+  await addFx(page, 'asset', 'noise');
   await page.waitForFunction(() => !!document.getElementById('asset-fxns-card'), null, { polling: 100, timeout: 5000 });
   const card = await page.evaluate(() => ({ title: document.querySelector('#asset-fxns-card .prop-cell-card-title')?.textContent.trim(), n: document.getElementById('asset-fxns-num')?.value, label: document.querySelector('#asset-fxns-body .prop-label')?.textContent }));
   const l = await layer(page);
@@ -47,7 +48,7 @@ test('N1 그림 든 에셋 — 그림자 다음 Noise · 옛 줄 없음 · 카�
 
 test('N2 눈 끔 = 값 보존 · 켬 = 되돌림 · ✕ = 걷음', async ({ page }) => {
   const errs = await scene(page);
-  await page.selectOption('#asset-fx-add', 'noise');
+  await addFx(page, 'asset', 'noise');
   await page.waitForFunction(() => !!document.getElementById('asset-fxns-eye'), null, { polling: 100, timeout: 5000 });
   await page.click('#asset-fxns-eye'); const off = await layer(page);
   await page.click('#asset-fxns-eye'); const on = await layer(page);

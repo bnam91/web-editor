@@ -25,6 +25,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 
 async function setup(page) {
   await page.setViewportSize({ width: 1500, height: 1200 });
@@ -57,9 +58,9 @@ async function setup(page) {
 
 /** 그 패널의 «추가 목록» — 머리 option 과 고를 수 있는 효과들. */
 const addList = (page, P) => page.evaluate((P) => {
-  const a = document.getElementById(`${P}-fx-add`);
+  const a = document.getElementById(`${P}-fx-menu`);   // ★기대 바뀜(332 · 탑 261201): 옛 «효과 추가…» select → 머리 ＋ 종류 메뉴
   if (!a) return null;
-  return { opts: [...a.options].slice(1).map((o) => o.value) };
+  return { opts: [...a.querySelectorAll('[data-fx]')].map((o) => o.dataset.fx) };
 }, P);
 const cards = (page, P) => page.evaluate((P) => [...document.querySelectorAll(`#${P}-fx-list .prop-cell-card`)].map((e) => e.dataset.fxType), P);
 
@@ -92,7 +93,7 @@ test('㉢ 패널에 #ss-fx-add 가 있고, shadow 를 고르면 카드가 생긴
   expect(before.opts, '★shadow 가 목록에 있다(아직 안 걸렸으니 목록 쪽)').toContain('shadow');
   expect(await cards(page, 'ss'), '★전제 — 아직 카드 0개').toEqual([]);
 
-  await page.selectOption('#ss-fx-add', 'shadow');
+  await addFx(page, 'ss', 'shadow');
   await page.waitForFunction(() => {
     const f = document.getElementById('fFr');
     return !!(f && f.style.filter && f.style.filter.includes('drop-shadow'));
@@ -108,7 +109,7 @@ test('㉢ 패널에 #ss-fx-add 가 있고, shadow 를 고르면 카드가 생긴
 
 test('음성 — 끄면(✕) filter 가 비고, 프레임이 그림자를 가진 ★유일한 컨테이너가 아니다(도형·에셋과 같은 한 자리를 공유)', async ({ page }) => {
   await setup(page);
-  await page.selectOption('#ss-fx-add', 'shadow');
+  await addFx(page, 'ss', 'shadow');
   await page.waitForFunction(() => !!document.getElementById('fFr').style.filter, null, { timeout: 5000 });
   await page.evaluate(() => window.setFxShadow(document.getElementById('fFr'), { state: 'none' }));
   await page.waitForFunction(() => document.getElementById('fFr').style.filter === '', null, { timeout: 5000 });
