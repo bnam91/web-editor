@@ -122,8 +122,14 @@ export function wireLoremToggle({ tb, propPanel }) {
       delete tb.dataset.lorem;
     } else {   // 켜기
       _before.set(tb, { html: slot.el.innerHTML, ph: slot.el.dataset.isPlaceholder ?? null });
-      if (!_cap(tb)) { const box = _boxOf(tb), h = Math.max(20, Math.round(box.offsetHeight)); box.dataset.fixedH = String(h); box.style.minHeight = h + 'px'; }
-      if (!applyLorem(tb, { unit: slot.kind === 'bullet' ? 'sentence' : 'word', lang: 'en', n: null })) return;   // 불릿 = 줄마다 낱말 한 줄(낱말 단위면 li 하나에 낱말 하나)
+      const seed = Math.floor(Math.random() * 2 ** 31);   // 껐다 켬 = 새 낱말(D4) · 한 번 켤 때는 재 보기와 채우기가 같은 글
+      if (!_cap(tb)) {   // auto 상자 = 그 순간 높이를 굳힘 · ★189 미카사 49판(지디 261201): 한 줄 auto 불릿이 «Sint» 낱말 하나 → 최소 «문장 하나»는 들어갈 높이로(불릿 = li 하나 = 문장 하나)
+        const box = _boxOf(tb), h0 = Math.round(box.offsetHeight);
+        applyLorem(tb, { unit: 'sentence', lang: 'en', n: 1, seed });   // 문장 하나를 넣어 본 높이(상자가 글을 따름) · ⛔씨앗을 아래와 같게 — 다르면 짧은 문장으로 잰 높이에 긴 문장이 와 다시 낱말(Intel ty-lm2c 2회 중 1)
+        const h = Math.max(20, h0, _contentH(box));
+        box.dataset.fixedH = String(h); box.style.minHeight = h + 'px';
+      }
+      if (!applyLorem(tb, { unit: slot.kind === 'bullet' ? 'sentence' : 'word', lang: 'en', n: null, seed })) return;   // 불릿 = 줄마다 낱말 한 줄(낱말 단위면 li 하나에 낱말 하나)
     }
     paint();
     window.triggerAutoSave?.();
