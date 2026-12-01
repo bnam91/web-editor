@@ -132,8 +132,23 @@ test('IM7 Figma JSON — 가운데 끼운 표 = colCount 6 · 새 헤더 «항�
   expect(errs).toEqual([]);
 });
 
+/* IM8 하네스 — electronAPI.captureSectionCdp 가 없으면 exportSection 이 base64 null 을 디코드하다 던짐(앱 결함 아님).
+   checker-asset-tone.dom.spec.js:223 installCdpCapture 와 같은 꼴(진짜 Page.captureScreenshot). */
+async function installCdpCapture(page) {
+  const cdp = await page.context().newCDPSession(page);
+  await page.exposeFunction('__cdpShot', async ({ x = 0, y = 0, width, height }) => {
+    const r = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: Math.round(x), y: Math.round(y), width: Math.ceil(width), height: Math.ceil(height), scale: 1 }, captureBeyondViewport: true, fromSurface: true });
+    return r.data;
+  });
+  await page.evaluate(() => {
+    const old = window.electronAPI;
+    window.electronAPI = new Proxy({}, { get: (t, k) => (k === 'captureSectionCdp' ? (o) => window.__cdpShot(o) : old[k]) });
+  });
+}
+
 test('IM8 PNG(exportSection) — 끼운 뒤 그림이 끼우기 전과 다르고 폭은 그대로', async ({ page }) => {
   const errs = await setup(page, FIVE);
+  await installCdpCapture(page);
   const png = () => page.evaluate(async () => {
     window.deselectAll?.();
     const sec = document.getElementById(window.__id).closest('.section-block');
