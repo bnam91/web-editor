@@ -99,7 +99,8 @@ export function loremRefit(posEl, want) {
  *   옛 Content 절 칸(단위·언어·개수 슬라이더·Apply)은 걷음 — 엔진(applyLorem·loremRefit·표식)은 그대로(옛 저장본 표식 · 아래 변 끌기 다시 꽉).
  *   켬 상태 = 표식(loremMark) 그대로인지 — 한 글자라도 고치면 표식이 버려져 꺼짐으로 보인다(사용자 글).
  *   shortcut: 켜기 전 글은 이 세션 메모리(WeakMap)에만 — 다시 연 뒤 끄면 빈 글(안내문구)로, 옛 글을 저장본에 싣게 하려면 그때 표식에. */
-const _before = new WeakMap();
+const _before = new Map();   // ★미카사 52판 ①: 키 = 블럭 id — ⌘Z/⇧⌘Z 는 DOM 을 다시 세워 «다른 요소»가 된다(WeakMap 요소 키면 다시 하기 뒤 끄기가 빈 글) · 같은 세션 메모리만(다시 연 뒤 = 빈 글은 그대로)
+const _bk = (tb) => tb.id || tb;
 function _syncPanel() {}
 const _LOREM_ICON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h9M2.5 6h9M2.5 8.5h9M2.5 11h5.5"/></svg>';   // 줄 넷 = 채운 글
 export function wireLoremToggle({ tb, propPanel }) {
@@ -114,19 +115,21 @@ export function wireLoremToggle({ tb, propPanel }) {
   head.appendChild(btn);
   const paint = () => { const on = !!loremMark(tb); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); btn.title = on ? '더미 끄기 — 켜기 전 글로' : '더미 켜기 — 높이만큼 영어 낱말로 채움'; };
   btn.addEventListener('click', () => {
+    if (!tb.isConnected && tb.id) tb = document.getElementById(tb.id) || tb;   // ★⌘Z/⇧⌘Z 가 DOM 을 다시 세웠는데 패널이 그대로면 옛(떨어진) 요소를 만진다 — 살아 있는 같은 id 로
     const slot = findTextSlot(tb);
     if (!slot) return;
     const mk = loremMark(tb);   // ⛔글을 되돌리기 «전»에 읽는다 — 뒤엔 해시가 안 맞아 표식이 버려진다
     if (mk) {   // 끄기
-      const prev = _before.get(tb);
+      const prev = _before.get(_bk(tb));
       if (prev != null) { slot.el.innerHTML = prev.html; if (prev.ph != null) slot.el.dataset.isPlaceholder = prev.ph; } else writeTextSlot(slot, '');
       if (mk.a) { const box = _boxOf(tb); delete box.dataset.fixedH; box.style.minHeight = ''; }   // ★켤 때 굳힌 auto(Hug) 상자 = 끄면 auto 로(지디 261201) · 아래 변을 끌어 높이를 정했으면 표식이 다시 써져 a 가 없다 = 고정 그대로
       delete tb.dataset.lorem;
     } else {   // 켜기
-      _before.set(tb, { html: slot.el.innerHTML, ph: slot.el.dataset.isPlaceholder ?? null });
+      _before.set(_bk(tb), { html: slot.el.innerHTML, ph: slot.el.dataset.isPlaceholder ?? null });
       const seed = Math.floor(Math.random() * 2 ** 31);   // 껐다 켬 = 새 낱말(D4) · 한 번 켤 때는 재 보기와 채우기가 같은 글
       const wasAuto = !_cap(tb);
-      if (wasAuto) {   // auto 상자 = 그 순간 높이를 굳힘 · ★189 미카사 49판(지디 261201): 한 줄 auto 불릿이 «Sint» 낱말 하나 → 최소 «문장 하나»는 들어갈 높이로(불릿 = li 하나 = 문장 하나)
+      if (wasAuto && slot.kind !== 'bullet') { const box = _boxOf(tb), h = Math.max(20, Math.round(box.offsetHeight)); box.dataset.fixedH = String(h); box.style.minHeight = h + 'px'; }   // ★미카사 52판 ②: 본문 auto = 지금 높이 그대로 채움(현빈 «높이만큼») — «문장 하나 높이»는 불릿만
+      else if (wasAuto) {   // auto 상자 = 그 순간 높이를 굳힘 · ★189 미카사 49판(지디 261201): 한 줄 auto 불릿이 «Sint» 낱말 하나 → 최소 «문장 하나»는 들어갈 높이로(불릿 = li 하나 = 문장 하나)
         const box = _boxOf(tb), h0 = Math.round(box.offsetHeight);
         applyLorem(tb, { unit: 'sentence', lang: 'en', n: 1, seed });   // 문장 하나를 넣어 본 높이(상자가 글을 따름) · ⛔씨앗을 아래와 같게 — 다르면 짧은 문장으로 잰 높이에 긴 문장이 와 다시 낱말(Intel ty-lm2c 2회 중 1)
         const h = Math.max(20, h0, _contentH(box));
