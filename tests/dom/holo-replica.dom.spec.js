@@ -7,6 +7,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const OLD_PRISM = [['#ff9ec4', 0], ['#ffd59e', 0.2], ['#f8ff9e', 0.38], ['#9effc8', 0.55], ['#9ed8ff', 0.72], ['#c99eff', 0.88], ['#ff9ec4', 1]];   // origin/dev 0669f5253 holo-palette.js «prism» 그대로
 
@@ -24,8 +25,8 @@ async function scene(page) {
 }
 const card = async (page) => {
   await page.evaluate(() => { window.selectBlock?.('shR'); window.showShapeProperties?.(document.getElementById('shR')); });
-  await page.waitForFunction(() => !!(document.getElementById('shape-fxholo-card') || document.getElementById('shape-fx-add')), null, { polling: 100, timeout: 5000 });
-  if (!(await page.$('#shape-fxholo-card'))) { await page.selectOption('#shape-fx-add', 'holo'); await raf(page); }
+  await page.waitForFunction(() => !!(document.getElementById('shape-fxholo-card') || document.getElementById('shape-fx-add-btn')), null, { polling: 100, timeout: 5000 });
+  if (!(await page.$('#shape-fxholo-card'))) { await addFx(page, 'shape', 'holo'); await raf(page); }
   await page.evaluate(() => { const b = document.getElementById('shape-fxholo-body'); if (b && b.hidden) document.getElementById('shape-fxholo-head').click(); });
 };
 

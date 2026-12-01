@@ -7,6 +7,7 @@
  * ★양성대조: grid-block.js _gridBlockBgHtml 의 radius·box-shadow 두 줄을 빼면 S2·S3·S4 빨강 · effects-shadow supports 의 grid 가지를 빼면 S1 빨강. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 
 const BG = '#2f3d57';
 async function setup(page) {
@@ -57,10 +58,10 @@ test('S1 패널 — 배경 켜면 「코너」 + Effects(그림자 하나) · �
   const p = await page.evaluate(() => ({
     slider: !!document.getElementById('grd-bbg-radius-slider'), num: document.getElementById('grd-bbg-radius-num')?.className,
     max: document.getElementById('grd-bbg-radius-num')?.max, part: !!document.getElementById('grd-bbg-radius-num')?.closest('[data-part="appearance"]'),
-    opts: [...(document.querySelectorAll('#grdbb-fx-add option') || [])].map(o => o.value).filter(Boolean),
+    opts: [...document.querySelectorAll('#grdbb-fx-menu [data-fx]')].map((o) => o.dataset.fx).filter(Boolean),
   }));
   expect(p).toEqual({ slider: false, num: 'prop-number', max: '80', part: true, opts: ['shadow'] });   /* ★기대 바뀜(표준 Appearance A3 · 현빈 261124 L-4/7 슬라이더 걷음) — 모서리 = 숫자 칸 하나(같은 id·키·상한)  · 옛 «투명도 슬라이더와 폭 같음» 은 슬라이더가 없어 걷음 */
-  await page.selectOption('#grdbb-fx-add', 'shadow');
+  await addFx(page, 'grdbb', 'shadow');
   await expect.poll(() => page.evaluate(() => !!document.getElementById('grdbb-fxsh-card'))).toBe(true);
   expect((await styles(page)).shadow).not.toBe('none');
 });

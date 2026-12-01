@@ -73,9 +73,12 @@ test('P2 조각 — headTools · body · id', () => {
   assert.deepEqual({ ...empty }, { headTools: '', body: '', id: 'asset-fx-section' });
   register(R, true, false);
   const p = R.fxSectionParts({}, 'asset');
-  assert.match(p.headTools, /<select class="prop-select" id="asset-fx-add"/);
-  assert.match(p.headTools, /<option value="b">나<\/option>/);
-  assert.doesNotMatch(p.headTools, /value="a"/, '★걸린 식구가 추가 목록에도 떴다');
+  /* ★기대 바뀜(332 · 탑 261201) — 조각 기본 = 머리 ＋ 단추 → 종류 메뉴(29 패널 한 꼴 · 고른 순간 붙음 = 현빈 10-06) · 옛 select 는 { plus:false }(fxSectionHtml 골든) */
+  assert.match(p.headTools, /<button type="button" class="prop-chain-btn prop-fx-add-btn" id="asset-fx-add-btn"/);
+  assert.doesNotMatch(p.headTools, /<select/);
+  assert.match(p.headTools, /<button type="button" class="fp-menu-item" role="menuitem" data-fx="b">나<\/button>/);
+  assert.doesNotMatch(p.headTools, /data-fx="a"/, '★걸린 식구가 추가 메뉴에도 떴다');
+  assert.match(R.fxSectionParts({}, 'asset', { plus: false }).headTools, /<select class="prop-select" id="asset-fx-add"/);
   assert.match(p.body, /^\s*<div id="asset-fx-list"><div class="fx-card" data-p="asset">A<\/div>\s*<\/div>$/);
   assert.equal(p.id, 'asset-fx-section');
 });

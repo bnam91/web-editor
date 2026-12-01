@@ -231,7 +231,9 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
     /* ★기대 바뀜(표준 Layout 크기 모드 영어 · 현빈 261125 17:36 layout-en · 탑 워커 261125) — aria 값 바뀜은 이 명부 둘뿐 · 바뀐 토막 밖 글자는 그대로여야(밖 바뀜 = 빨강 · BT2_T6_MUT=ariaval 양성대조) */
     ARIA_CHANGE: [{ sel: '#grd-width-mode', attr: 'aria-label', from: '^너비 모드$', to: '^Width sizing$' }, { sel: '#grd-ratio', attr: 'aria-label', from: '\\(자동\\)', to: '\\(Hug\\)' }],
     /* ★기대 바뀜(rpqa asks A5 · 지디 261128 g3#4) — 블럭 배경 켬/끔 = 옛 머리 체크(grd-bbg-toggle) → 표준 Fill 머리 ＋(grd-bbg-fill-add · fillHeadToolsHTML) · 키 blockBgOn 무변 · 이 한 쌍만(옛 것이 없고 새 것이 선 때만) · 그 밖의 지움/더함은 그대로 거절(del 양성대조) */
-    SWAP: [{ from: 'grd-bbg-toggle', to: 'grd-bbg-fill-add', title: '블럭 배경', why: 'rpqa asks A5 b168e6ba9 — 체크 줄 하위 제목 «블럭 배경»도 같이 감(이름 = Fill 절 머리 · 절 title)' }],
+    SWAP: [{ from: 'grd-bbg-toggle', to: 'grd-bbg-fill-add', title: '블럭 배경', why: 'rpqa asks A5 b168e6ba9 — 체크 줄 하위 제목 «블럭 배경»도 같이 감(이름 = Fill 절 머리 · 절 title)' },
+      /* ★기대 바뀜(332 · 탑 261201) — Effects 머리 비활성 «효과 추가…» select → 막힌 ＋ 단추(fxAddOffHTML · 같은 자리 · 같은 까닭 title·aria-label) · 이 한 쌍만 */
+      { from: 'grd-fx-add', to: 'grd-fx-add-btn', title: null, why: '332 EFFECTS-ADD-CONSISTENT-01 — 29 패널 한 꼴(머리 ＋)' }],
     /* ★기대 바뀜(A6 · 판정서 · 지디 261129 g3#5) — 「블럭 외곽선」·「칸 사이 줄」 = 하위 머리 ＋/−(grd-outline-on · grd-rule-on) · 꺼지면 몸 없음 → 이 판(둘 다 끔)에선 변 고르개(#grd-outline-group)·괘선 몸(#grd-rule-body) 안 컨트롤·라벨이 «통째로» 빠진다(새 판에 그 그릇이 없을 때만) ·
        더함 = Stroke 몸 맨 위 미리셋 한 줄(#grd-stroke-preset) + 하위 머리 체크 둘만 · 그 밖의 지움/더함은 그대로 거절(del·plant 양성대조) */
     a6: { goneIn: ['#grd-outline-group', '#grd-rule-body'], scope: '#grd-stroke-preset, label:has(> #grd-outline-on), label:has(> #grd-rule-on)' },

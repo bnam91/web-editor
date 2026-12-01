@@ -1,11 +1,11 @@
 /* _fx-add.js — 패널 «효과 추가»를 두 꼴 다 다룬다(기준판 통일 261122 · 탑).
  *   텍스트 패널(시안 v10 · 현빈 GO 261120) = 머리 ＋ 단추 #<P>-fx-add-btn → 종류 메뉴 #<P>-fx-menu [data-fx]
- *   도형·에셋 등 = 옛 고르개 <select id="<P>-fx-add">(option value = 종류)
+ *   ★332(탑 261201) — 도형·에셋 등 29 패널도 같은 ＋ 꼴 · 옛 고르개 <select id="<P>-fx-add"> = fxSectionHtml 기본(골든)만
  * ⛔spec 마다 따로 짓지 않는다 — dev 쪽 spec 들이 옛 고르개만 알아 텍스트에서 selectOption 시간초과로 무더기 빨강이 났다(tpf42 · 058e3e7d0). */
 async function addFx(page, P, key) {
   if (await page.locator(`#${P}-fx-add-btn`).count()) {
     await page.locator(`#${P}-fx-add-btn`).scrollIntoViewIfNeeded();
-    await page.click(`#${P}-fx-add-btn`);
+    if (await page.locator(`#${P}-fx-menu`).isHidden()) await page.click(`#${P}-fx-add-btn`);   // 열린 메뉴에 ＋ 를 또 누르면 닫힌다
     await page.click(`#${P}-fx-menu [data-fx="${key}"]`);
     return;
   }

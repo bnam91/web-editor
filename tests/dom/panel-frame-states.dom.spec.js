@@ -11,6 +11,7 @@
  * ⛔화면 px 를 상수와 견주지 않는다(dom-screen-px-census) — 사각형끼리만 비교한다. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 const { addKind } = require('./_block-roster-294.js');
 
 const GAP = { cls: 'gap-block', entry: 'addGapBlock' };
@@ -198,11 +199,11 @@ test('S8 옛 접기 기억이 있어도 Effects 에 효과 추가 → 새 카드
       renderPanel(ab, { sections: [sec('size', '<div class="prop-row"><input type="number" id="__sz"></div>'), sec('effects', p.body, { headTools: p.headTools, id: p.id })] });
       window.wireFxSection(ab, 'asset', draw); };
     draw();
-    return [...document.querySelectorAll('#asset-fx-add option')].map((o) => o.value).filter(Boolean);
+    return [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => o.dataset.fx).filter(Boolean);
   }, r.id);
   expect(opts.length, '[전제] 더할 효과가 있다').toBeGreaterThanOrEqual(1);
   await expect(page.locator('#psec-size-body'), '[전제] 옛 접기 기억이 절을 숨기지 않는다').toBeVisible();
-  await page.selectOption('#asset-fx-add', opts[0]);
+  await addFx(page, 'asset', opts[0]);
   await expect(page.locator('#asset-fx-section-body'), '★효과를 더했는데 Effects 몸이 안 보인다').toBeVisible();
   await expect(page.locator('#asset-fx-list > *').last(), '★새 카드가 안 보인다').toBeVisible();
   expect(errs, errs.join(' | ')).toEqual([]);
