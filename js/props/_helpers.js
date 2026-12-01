@@ -360,14 +360,14 @@ export function alignBtn(family, key, o = {}) {
  * ⛔data-align 금지(prop-text-wireup-align.js 가 data-align 단추를 «글자 정렬»로 잡는다) → data-float-align(l·c·r·t·m·b). 배선 = overlay-float.js wireFloatAlign.
  * 부르는 자: overlay-float.js floatPositionRowHTML(window 로 — 그 파일은 순수 모듈만 import) · prop-text-template.js(떠 있는 글자 Position 줄).
  */
-export function floatAlignRowHTML() {
+export function floatAlignRowHTML({ vertical = true } = {}) {   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML)
   const st = 'flex:1 1 0;min-width:0;padding:0';
   const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — 섹션 기준`, title: `${lab} — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때`, attrs: { type: 'button', 'data-float-align': k }, style: st });
   const grp = (lab, inner) => `<div class="prop-align-group" role="group" aria-label="${lab}" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">${inner}</div>`;
   return `<span class="prop-field-label" title="하나만 골랐을 때 = 섹션(부모) 기준 · 여럿 고르면 고른 것끼리">Alignment</span>`
     + `<div class="prop-row" data-float-align-row="parent" style="gap:var(--ui-space-1_5)">`
     + grp('가로 정렬(섹션 기준)', b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'))
-    + grp('세로 정렬(섹션 기준)', b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래'))
+    + (vertical ? grp('세로 정렬(섹션 기준)', b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래')) : '')
     + `</div>`;
 }
 if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;   // overlay-float.js floatPositionRowHTML 이 window 로 부른다
@@ -376,7 +376,8 @@ if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;
 export const POS_FLOW_WHY = '흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요';
 export function flowAlignDisabledHTML() {
   const dis = ` disabled aria-disabled="true" title="${POS_FLOW_WHY}"`;
-  return floatAlignRowHTML().replace(/<button /g, `<button${dis} `).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${POS_FLOW_WHY}"`);
+  /* 326 POSITION-ALIGN-6-CONSISTENT-01(현빈 11577) — 흐름 안 = 가로 셋(에셋 흐름 정렬 3칸과 같은 수 · disabled + 까닭) · IAL 켜면 floatPositionRowHTML 이 여섯(부모 기준) */
+  return floatAlignRowHTML({ vertical: false }).replace(/<button /g, `<button${dis} `).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${POS_FLOW_WHY}"`);
 }
 if (typeof window !== 'undefined') { window.flowAlignDisabledHTML = flowAlignDisabledHTML; window.POS_FLOW_WHY = POS_FLOW_WHY; }
 

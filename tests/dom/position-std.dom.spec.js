@@ -37,7 +37,7 @@ test('PS1 흐름 안 모달 — 머리 [슬라이드][IAL] · 정렬 6·X/Y = di
   const r = await posSec(page);
   expect(r, '[전제] Position 절').not.toBeNull();
   expect(r.head.filter((h) => h === 'mdl-rot-slide' || h === 'mdl-float-toggle'), '★머리 엔드슬롯 = 슬라이드 → IAL 순').toEqual(['mdl-rot-slide', 'mdl-float-toggle']);
-  expect([r.align, r.alignDisabled], '★정렬 6 = 있음 · 전부 disabled(옛: 없음)').toEqual([6, 6]);
+  expect([r.align, r.alignDisabled], '★정렬 3(가로) = 있음 · 전부 disabled(옛: 없음)').toEqual([3, 3]);   // ★기대 바뀜(326 · 현빈 11577 — 흐름 안 = 가로 셋 · 옛 여섯 · IAL 켜면 여섯)
   expect([r.xy, r.xyDisabled], '★X/Y = 있음 · disabled').toEqual([[true, true], [true, true]]);
   expect(r.xTip, '★툴팁 = 흐름이라 못 씀 · IAL 켜면 씀').toMatch(/흐름/);
   expect(r.rot, '회전 칸은 씀').toBe(true);
@@ -107,7 +107,7 @@ const flowRead = (page, pfx) => page.evaluate((pfx) => {
 for (const [name, add, , pfx] of KINDS) {
   test(`PS5 흐름 안 ${name} — X/Y·정렬 6 = 있음 + disabled + 툴팁(6-2)`, async ({ page }) => {
     const errs = await flowScene(page, add);
-    await expect.poll(() => flowRead(page, pfx), `★${name} 흐름 = X/Y disabled · 정렬 6 disabled(옛: 없음 또는 씀)`).toEqual({ xy: [true, true], tip: true, align: [6, 6] });
+    await expect.poll(() => flowRead(page, pfx), `★${name} 흐름 = X/Y disabled · 정렬 3 disabled(옛: 없음 또는 씀)`).toEqual({ xy: [true, true], tip: true, align: [3, 3] });   // ★기대 바뀜(326 — 흐름 안 = 가로 셋)
     expect(errs).toEqual([]);
   });
 }
