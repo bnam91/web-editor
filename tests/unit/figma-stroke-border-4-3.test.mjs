@@ -73,6 +73,16 @@ test('B7r ★327⑤ 둥근 사각형 = 보내는 쪽 path 그대로 · 꼴 틀�
   assert.ok(/<rect /.test(svgOf({})) && !svgOf({}).includes('<path'), '★키 없음 = 옛 rect');
 });
 
+test('B7r2 ★327⑤ 리뷰 ③ — 그라데이션·그림자 둥근 사각형 path(fill="url(#grad-…)" · filter="url(#fxsh-…)")도 그대로 · 다른 속성·따옴표 끼움은 옛 rect', () => {
+  const svgOf = (o) => render([{ type: 'shape', id: 'r3', shapeType: 'rectangle', color: '#ffffff', strokeWidth: 0, rotation: 0, width: 300, height: 160, radius: 24, ...o }]).find((x) => x.cmd === 'create_node_from_svg')?.params.svg || '';
+  const P = '<path d="M8 0 H92 A8 15 0 0 1 100 15 V85 A8 15 0 0 1 92 100 H8 A8 15 0 0 1 0 85 V15 A8 15 0 0 1 8 0 Z" fill="url(#grad-shp_a1)" filter="url(#fxsh-shp_a1)"></path>';
+  assert.ok(svgOf({ shapeInner: P }).includes(P), '★fill·filter url 있는 path 그대로');
+  for (const bad of ['<path d="M0 0 Z" onload="x()"></path>', '<path d="M0 0 Z" fill="url(#a)" x="1"></path>', '<path d="M0 0 Z" fill="url(#a\")"></path>']) {
+    const s = svgOf({ shapeInner: bad });
+    assert.ok(!s.includes('onload') && !s.includes('x="1"') && /<rect /.test(s), '★꼴 틀림 = 옛 rect: ' + bad);
+  }
+});
+
 function plugin() {
   const nodes = {};
   const figma = { showUI() {}, ui: { postMessage() {}, onmessage: null }, on() {}, notify() {}, clientStorage: { getAsync: async () => null, setAsync: async () => {} }, currentPage: { appendChild() {} },

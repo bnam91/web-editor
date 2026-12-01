@@ -1,4 +1,4 @@
-/* shape-rect-radius-327.dom.spec.js — 327 ⑤ 도형 사각형 Corner radius(지디 261201 OK · 새 키 data-radius + data-radius-tl/tr/br/bl)
+/* shape-rect-radius-327.dom.spec.js — 327 ⑤ 도형 사각형 Corner radius(지디 261201 OK · 새 키 data-shape-radius + data-shape-radius-tl/tr/br/bl · ★기대 바뀜 리뷰 1회차 ①: 옛 data-radius = Offset Path 것)
  *   키 없음 = 옛 바이트(<rect … rx="0"/>) · 산출물 길마다 한 칸(탑 261201): 캔버스 · 크기 바꿈 · 모서리 따로 · ⌘Z · 저장 왕복 · 복제 · 붙여넣기 · MCP · Figma JSON · PNG
  *   모서리 판정 = 그려진 SVG 의 isPointInFill(px → viewBox 환산 · 늘임 viewBox 라 축마다) — «원형 모서리»면 대각선 안쪽 점은 칠 안 · 모서리 꼭짓점은 칠 밖
  *   ⚠️한계(근거에 적음): 줌 빛줄기 실루엣은 둥근 모서리를 모른다(overlay-handles.js:4150 결함 주석 · 이 칸 밖)
@@ -32,7 +32,7 @@ const inFill = (page, pts, id) => page.evaluate(({ pts, id }) => {
 /* 모서리 r 의 꼭짓점 밖(2,2) · 원호 안쪽 대각선(r(1-1/√2)+3) · 윗변 가운데 · 한가운데 */
 const probe = (r, w = W, h = H) => [[2, 2], [r * (1 - Math.SQRT1_2) + 3, r * (1 - Math.SQRT1_2) + 3], [w / 2, 1], [w / 2, h / 2], [w - 2, 2]];
 const setNum = async (page, id, v) => { await page.fill('#' + id, String(v)); await page.dispatchEvent('#' + id, 'change'); await raf2(page); };
-const ds = (page, id) => page.evaluate((id) => { const d = { ...document.getElementById(id || window.__rr).dataset }; return Object.fromEntries(Object.entries(d).filter(([k]) => /^radius/.test(k))); }, id);
+const ds = (page, id) => page.evaluate((id) => { const d = { ...document.getElementById(id || window.__rr).dataset }; return Object.fromEntries(Object.entries(d).filter(([k]) => /^shapeRadius/.test(k))); }, id);
 const inner = (page, id) => page.evaluate((id) => document.getElementById(id || window.__rr).querySelector('svg.shape-svg').innerHTML, id);
 
 test('327⑤ Q0 키 없음 = 옛 바이트(rect rx=0 · radius 키 0)', async ({ page }) => {
@@ -57,7 +57,7 @@ test('327⑤ Q2 캔버스 — 24 = 원형 모서리(꼭짓점 밖·원호 안) �
   const base = await inner(page);
   expect(await inFill(page, probe(24)), '[전제] 모서리 없음 = 꼭짓점도 칠').toEqual([true, true, true, true, true]);
   await setNum(page, 'shape-radius-number', 24);
-  expect(await ds(page), '★키 data-radius').toEqual({ radius: '24' });
+  expect(await ds(page), '★키 data-shape-radius').toEqual({ shapeRadius: '24' });
   expect(await inFill(page, probe(24)), '★꼭짓점 밖 · 원호 안 · 변 · 가운데 · 오른위 밖').toEqual([false, true, true, true, false]);
   await page.evaluate(() => window.undo()); await raf2(page);
   expect(await ds(page), '★⌘Z 한 번 = 키 없음').toEqual({});
@@ -82,7 +82,7 @@ test('327⑤ Q4 모서리 따로 — 왼위 0 · 나머지 24 = 키 넷 · 왼�
   await setNum(page, 'shape-radius-number', 24);
   await page.click('#shape-corners');
   await setNum(page, 'shape-radius-number-tl', 0);
-  expect(await ds(page), '★한 값 + 네 키').toEqual({ radius: '24', radiusTl: '0', radiusTr: '24', radiusBr: '24', radiusBl: '24' });
+  expect(await ds(page), '★한 값 + 네 키').toEqual({ shapeRadius: '24', shapeRadiusTl: '0', shapeRadiusTr: '24', shapeRadiusBr: '24', shapeRadiusBl: '24' });
   const [tl, , , , tr] = await inFill(page, probe(24));
   expect([tl, tr], '★왼위 = 칠(각짐) · 오른위 = 밖(둥긂)').toEqual([true, false]);
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -92,7 +92,7 @@ test('327⑤ Q5 저장 왕복 — 다시 열면 같은 모서리 · 연 뒤 크�
   const errs = await scene(page);
   await setNum(page, 'shape-radius-number', 24);
   const saved = await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); const o = window.serializeSectionClone ? window.serializeSectionClone(sec) : sec.outerHTML; return typeof o === 'string' ? o : o.outerHTML; });
-  expect(saved, '[전제] 저장본에 키').toContain('data-radius="24"');
+  expect(saved, '[전제] 저장본에 키').toContain('data-shape-radius="24"');
   await page.evaluate((html) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); c.insertAdjacentHTML('beforeend', html); window.rebindAll?.(); }, saved);
   await raf2(page);
   expect(await inFill(page, probe(24)), '★다시 연 뒤').toEqual([false, true, true, true, false]);
@@ -115,7 +115,7 @@ test('327⑤ Q6 복제·붙여넣기 — 사본도 같은 키·모서리 · 사�
   expect(ids.dup, '[전제] 복제됨').toBeTruthy();
   expect(ids.paste, '[전제] 붙여넣어짐').toBeTruthy();
   for (const id of [ids.dup, ids.paste]) {
-    expect(await ds(page, id), `★${id} 키`).toEqual({ radius: '24' });
+    expect(await ds(page, id), `★${id} 키`).toEqual({ shapeRadius: '24' });
     await page.evaluate((id) => window.updateShapeBlock(id, { width: 420, height: 140 }), id); await raf2(page); await raf2(page);
     expect(await inFill(page, probe(24, 420, 140), id), `★${id} 크기 바꿈 뒤 원형`).toEqual([false, true, true, true, false]);
   }
@@ -126,7 +126,7 @@ test('327⑤ Q7 MCP updateShapeBlock({ shapeRadius }) = 같은 키 · 0 = 지움
   const errs = await scene(page);
   const r = await page.evaluate(() => window.updateShapeBlock(window.__rr, { shapeRadius: 16 }));
   expect(r?.ok, JSON.stringify(r)).toBe(true);
-  expect(await ds(page), '★같은 키').toEqual({ radius: '16' });
+  expect(await ds(page), '★같은 키').toEqual({ shapeRadius: '16' });
   await raf2(page);
   expect(await inFill(page, probe(16)), '★그림').toEqual([false, true, true, true, false]);
   await page.evaluate(() => window.updateShapeBlock(window.__rr, { shapeRadius: 0 }));
@@ -172,7 +172,7 @@ test('327⑤ Q10 단독 HTML(exportHTMLFile) — 내보낸 HTML 에 키 + 캔버
   const d = await inner(page);
   const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.__admin?._forceState?.({ ok: true, isAdmin: true }); window.exportHTMLFile(); return null; })]);
   const html = require('fs').readFileSync(await dh.path(), 'utf8');
-  expect(html, '★키').toContain('data-radius="24"');
+  expect(html, '★키').toContain('data-shape-radius="24"');
   expect(html.includes(d.replace(/"/g, '"')), '★캔버스 path 그대로').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
