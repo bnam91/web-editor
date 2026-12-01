@@ -202,6 +202,7 @@ test('M8 배선 — 훅 · 스테이징 묶음 · esbuild 고정 판 · .gitigno
     const step = y.split(/\n(?=      - name: )/).find((b) => b.includes('path: dist/sourcemaps/')) || '';
     assert.match(step, new RegExp(`name: ${os}-sourcemaps-\\$\\{\\{ github\\.sha \\}\\}`), `${os} 소스맵 산출물 = 판 sha 이름`);
     assert.match(step, /if-no-files-found: error/, `${os} 맵 없으면 실패`);
+    assert.doesNotMatch(step, /if: always\(\)/, `${os} 빌드 실패 뒤엔 안 돈다(272 후속 · 군소리 빨강 0)`);
     assert.match(step, /retention-days: (\d+)/); assert.ok(Number(step.match(/retention-days: (\d+)/)[1]) >= 30, `${os} 오래 둠`);
   }
   assert.match(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8'), /^dist\/$/m, '맵 폴더(dist/sourcemaps)는 git 밖');
