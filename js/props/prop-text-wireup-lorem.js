@@ -94,42 +94,42 @@ export function loremRefit(posEl, want) {
   _syncPanel(tb, r);
   return true;
 }
-let _panelTb = null, _panelSync = null;
-function _syncPanel(tb, r) { if (tb === _panelTb && _panelSync && r) _panelSync(r); }
-
-export function wireLoremSection({ tb, propPanel }) {
-  const btn = propPanel.querySelector('#txt-lorem-run');
-  if (!btn) return;
-  const unit = propPanel.querySelector('#txt-lorem-unit'), count = propPanel.querySelector('#txt-lorem-count'), slider = propPanel.querySelector('#txt-lorem-count-slider'), lang = propPanel.querySelector('#txt-lorem-lang');
-  const set = (min, max, v) => { for (const e of [slider, count]) { if (!e) continue; e.min = String(min); e.max = String(max); e.value = String(v); } };
-  /* 칸 범위 — 표식 있으면 그 값(높이 정한 상자 = 0~m · auto = 1~상한) · 없으면 정한 높이 = 0~상한(아직 모름 · 처음 넣을 때 잰다) · auto = 1~상한 · 기본 2 */
-  const mk = loremMark(tb), cap = _cap(tb);
-  if (mk) { if (unit) unit.value = mk.u; if (lang) lang.value = mk.l; }
-  const U = () => unit?.value || 'sentence', MAX = () => LOREM_MAX[U()] || 30;
-  if (mk && mk.m != null && cap) set(0, mk.m, mk.n); else if (mk) set(1, MAX(), mk.n); else if (cap) set(0, MAX(), MAX()); else set(1, MAX(), 2);
-  _panelTb = tb; _panelSync = (r) => { if (r.u && unit && unit.value !== r.u) unit.value = r.u; if (r.m != null) set(0, r.m, r.n); else set(1, MAX(), r.n); };   // 단위 칸도 실제로 넣은 단위로(낱말 갈래)
-  const live = (n) => {   // 끄는 동안 바로 — 더미 그대로일 때만(사용자 글·안내문구를 덮지 않는다 · 처음 넣기는 «채우기»)
-    const m2 = loremMark(tb); if (!m2) return null;
-    const r = applyLorem(tb, { unit: U(), lang: lang?.value, seed: m2.s, n }); _panelSync(r); window.triggerAutoSave?.(); return r;
-  };
-  slider?.addEventListener('input', () => { if (count) count.value = slider.value; live(Number(slider.value)); });
-  slider?.addEventListener('change', () => { if (loremMark(tb)) window.pushHistory?.(); });   // 끄기 끝 = 한 번(push-after)
-  count?.addEventListener('change', () => { if (slider) slider.value = count.value; if (live(Number(count.value))) window.pushHistory?.(); });
-  unit?.addEventListener('change', () => {
-    if (live(null)) { window.pushHistory?.(); return; }   // 더미면 새 단위로 다시(정한 높이 = 꽉 · auto = 지금 개수)
-    if (_cap(tb)) set(0, MAX(), MAX()); else set(1, MAX(), Math.min(MAX(), Number(count?.value) || 2));
-  });
-  btn.addEventListener('click', () => {   // 처음 넣기 · 다시 섞기(새 씨앗) — 늘 «지금 높이에 꽉»
-    /* ★174 t13E-08 마감 ❌(지디 261125 · 아이맥 E08 «채우기 ×4 = 230/173/173/230») — 현빈 원문 «높이에 맞춰 양만 채우고 블럭 높이는 고정».
-       옛 2차(지디 안전 기본값 · SPEC-text-height-lorem-vs-typed-261123 «현빈이 정하지 않은 곳») = auto 상자는 개수만큼 넣고 상자가 글을 따름 → 넣을 때마다 높이가 바뀜.
-       ⇒ 높이 auto 상자면 «채우기» 순간의 상자 높이를 정한 높이로 굳힌 뒤(손잡이와 같은 두 키 data-fixed-h + min-height) 그 높이에 꽉(SPEC 시안B «먼저 높이를 정한 뒤 채운다»).
-       개수 칸·슬라이더는 정한 높이 상자 규칙(0~최대)으로 넘어간다. applyLorem(API)은 그대로(부르는 쪽이 정한다). */
-    if (!_cap(tb)) { const box = _boxOf(tb), h = Math.max(20, Math.round(box.offsetHeight)); box.dataset.fixedH = String(h); box.style.minHeight = h + 'px'; }
-    const r = applyLorem(tb, { unit: U(), lang: lang?.value, n: null });
-    if (!r) return;
-    _panelSync(r);
+/* ★189 AUDIT1128-DUMMY-SLIDER-01(현빈 11577 · 0.9.14_t1 «일단 고쳐줘» — 11556 두 줄 안을 대체): 더미 = Typography 절 머리 엔드슬롯 단추 «하나»(# 스타일 번호 옆).
+ *   켜기 = 지금 높이만큼 영어 낱말로 꽉(auto 상자는 그 순간 높이를 굳힘 · 174 «높이 지키기» 그대로) · 끄기 = 켜기 전 글로 · 껐다 켜면 새 낱말로 바로.
+ *   옛 Content 절 칸(단위·언어·개수 슬라이더·Apply)은 걷음 — 엔진(applyLorem·loremRefit·표식)은 그대로(옛 저장본 표식 · 아래 변 끌기 다시 꽉).
+ *   켬 상태 = 표식(loremMark) 그대로인지 — 한 글자라도 고치면 표식이 버려져 꺼짐으로 보인다(사용자 글).
+ *   shortcut: 켜기 전 글은 이 세션 메모리(WeakMap)에만 — 다시 연 뒤 끄면 빈 글(안내문구)로, 옛 글을 저장본에 싣게 하려면 그때 표식에. */
+const _before = new WeakMap();
+function _syncPanel() {}
+const _LOREM_ICON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h9M2.5 6h9M2.5 8.5h9M2.5 11h5.5"/></svg>';   // 줄 넷 = 채운 글
+export function wireLoremToggle({ tb, propPanel }) {
+  if (!propPanel || !findTextSlot(tb) || (tb.classList?.contains('speech-bubble-block') && tb.dataset?.lines !== undefined)) return null;   // 줄 모드 말풍선 = 글 자리 아님(옛 _loremSec 와 같은 거름)
+  const head = propPanel.querySelector('.prop-section[data-sec="typography"] > .prop-sec-head');
+  if (!head) return null;
+  const was = head.querySelector('#txt-lorem-toggle');
+  if (was) return was;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'prop-chain-btn'; btn.id = 'txt-lorem-toggle'; btn.dataset.part = 'end-slot';
+  btn.setAttribute('aria-label', '더미'); btn.innerHTML = _LOREM_ICON;
+  head.appendChild(btn);
+  const paint = () => { const on = !!loremMark(tb); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); btn.title = on ? '더미 끄기 — 켜기 전 글로' : '더미 켜기 — 높이만큼 영어 낱말로 채움'; };
+  btn.addEventListener('click', () => {
+    const slot = findTextSlot(tb);
+    if (!slot) return;
+    if (loremMark(tb)) {   // 끄기
+      const prev = _before.get(tb);
+      if (prev != null) { slot.el.innerHTML = prev.html; if (prev.ph != null) slot.el.dataset.isPlaceholder = prev.ph; } else writeTextSlot(slot, '');
+      delete tb.dataset.lorem;
+    } else {   // 켜기
+      _before.set(tb, { html: slot.el.innerHTML, ph: slot.el.dataset.isPlaceholder ?? null });
+      if (!_cap(tb)) { const box = _boxOf(tb), h = Math.max(20, Math.round(box.offsetHeight)); box.dataset.fixedH = String(h); box.style.minHeight = h + 'px'; }
+      if (!applyLorem(tb, { unit: slot.kind === 'bullet' ? 'sentence' : 'word', lang: 'en', n: null })) return;   // 불릿 = 줄마다 낱말 한 줄(낱말 단위면 li 하나에 낱말 하나)
+    }
+    paint();
     window.triggerAutoSave?.();
     window.pushHistory?.();   // ★적용 뒤 찍기(push-after)
   });
+  paint();
+  return btn;
 }
 if (typeof window !== 'undefined') Object.assign(window, { loremRefit, loremMark, applyLorem });

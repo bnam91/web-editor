@@ -2,6 +2,7 @@
  *   «래퍼 161 고정 · 더미 문장 30 채우기 3번 → 글 블럭이 3378/3477/3246px 로 커져 섹션 밖으로» = «높이에 맞춰 양만 채우기» 안 됨(원문 «블럭 높이는 고정»).
  * R1 글 프레임 높이가 style.height 로 고정(161 · data-fixed-h 없음)인 상자 + 채우기 3번 → 글이 161 안 · 프레임 161 그대로
  * R1b data-fixed-h(손잡이 길) + style.height 둘 다 161 + 채우기 3번 → 글이 161 안
+ * ★기대 바뀜(189 · 현빈 11577): 채우기(문장 30) → Typography 머리 «더미» 켬/끔(낱말 · 높이에 꽉) — 3번 = 끄고 켜기 3번 · 높이 셈은 그대로
  * R2 data-fixed-h(손잡이 길)로 161 인 글 프레임이 «흐름 프레임 안»에 있을 때 + 채우기 3번 → 글이 161 안
  */
 const { test, expect } = require('@playwright/test');
@@ -29,11 +30,11 @@ async function scene(page, mode) {
 }
 const meas = (page) => page.evaluate(() => { const tf = document.getElementById('tfR'), tb = document.getElementById('tbR'); return { tf: tf.offsetHeight, tb: tb.offsetHeight, fr: document.getElementById('frR')?.offsetHeight ?? null, inFrame: tf.parentElement?.id === 'frR' || !!tf.closest('#frR'), mark: !!tb.dataset.lorem }; });
 async function fill3(page) {
-  await page.waitForSelector('#txt-lorem-run');
+  await page.waitForSelector('#txt-lorem-toggle');
   const hs = [];
   for (let i = 0; i < 3; i++) {
-    await page.evaluate(() => { const u = document.getElementById('txt-lorem-unit'); if (u) { u.value = 'sentence'; u.dispatchEvent(new Event('change', { bubbles: true })); } const c = document.getElementById('txt-lorem-count'); if (c) c.value = '30'; });   // 미카사 손짓 = 문장 · 개수 30
-    await page.click('#txt-lorem-run'); await raf(page); hs.push(await meas(page));
+    if (await page.getAttribute('#txt-lorem-toggle', 'aria-pressed') === 'true') { await page.click('#txt-lorem-toggle'); await raf(page); }   // 껐다
+    await page.click('#txt-lorem-toggle'); await raf(page); hs.push(await meas(page));   // 켬 = 새 낱말로 꽉
   }
   return hs;
 }
