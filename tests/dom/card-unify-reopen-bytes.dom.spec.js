@@ -29,10 +29,15 @@ const CTX = 40;   // 회신용 «보이기» 앞뒤 글자 수 — 단언 창이
 const around = (v, i) => (v == null ? 'null' : JSON.stringify(v.slice(Math.max(0, i - CTX), i + CTX)));
 const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i >= a.length && i >= b.length ? '' : `@${i}: ${around(a, i)} → ${around(b, i)}`; };
 
+/* ★res1(수지 261202) — 카드 높이·cvb-inner scale 은 «렌더 때 블럭 폭»으로 셈한 맞춤 값이다. 골든은 페이지 padX 32(section-inner 좌우 32px)에서 떴는데
+   옛 판은 padX 0 으로 열어 쓸 폭이 796 → 860(×1.0804)이 되어 4장이 다르다고 나왔다(7698121ce·머리 글자 같음 = 합치기 탓 아님 · 자 탓).
+   ⇒ 표본이 뜬 페이지 padX 를 표본의 section-inner padding-left 에서 읽어 «같은 페이지»로 연다(값 맞춰 덮기 아님 · 맞춤 값은 그대로 바이트 비교). */
+const padXOf = (html) => { const m = /class="section-inner" style="padding-left: (\d+)px/.exec(html); return m ? Number(m[1]) : 0; };
+
 async function reopen(page, html, probe) {
-  return page.evaluate(async ([h, p]) => {
+  return page.evaluate(async ([h, p, padX]) => {
     window.applyProjectData({ version: 2, currentPageId: 'page_1',
-      pages: [{ id: 'page_1', name: 'Page 1', label: '', pageSettings: { bg: '#ffffff', padX: 0 }, canvas: h }] });
+      pages: [{ id: 'page_1', name: 'Page 1', label: '', pageSettings: { bg: '#ffffff', padX }, canvas: h }] });
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     window.deselectAll?.();
     const sec = document.querySelector('#canvas .section-block');
@@ -43,7 +48,7 @@ async function reopen(page, html, probe) {
     let layers = null; try { layers = JSON.parse(cvb.dataset.layers || '[]').map((l) => l.type); } catch (_) {}
     return { html: window.serializeSectionClone(sec), ids, cells: cvb.querySelectorAll('[data-cvb-card-idx]').length,
       cardMode: cvb.dataset.cardMode ?? null, layers };
-  }, [html, probe]);
+  }, [html, probe, padXOf(html)]);
 }
 
 /* 다른 자리를 «요소 차례 + 속성 이름» 으로 적는다(저장 키·class·속성 순서 바뀜을 한 줄씩 회신하려고) */
