@@ -57,3 +57,19 @@ test('E3 [지킴] 옛 문서 labelBg transparent — 패널 열어도 블럭 바
   expect(await attrs()).toBe(before);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* 331 덧 2(미카사 54판 ◑ A2 · 탑 261201) — 같은 패널에서 HEX 바꾼 뒤 바로 − → ＋ = 패널 «열 때» 색이 돌아왔다(2/2) · 기억할 색 = − 누르는 그 순간의 labelBg
+ *   ★빨강 기대(바탕 96a42eed0 = cf4a91dfe 받은 판): E4(＋ 뒤 = 패널 열 때 색 #ffffff). */
+test('E4 HEX 33aa66 확정 → − → ＋ = 33aa66(누르는 순간 색 · 패널 열 때 색 아님)', async ({ page }) => {
+  const errs = await scene(page);
+  await clickLabel(page);
+  await page.waitForSelector('#annot-label-bg-hex');
+  await page.locator('#annot-label-bg-hex').fill('33aa66');
+  await page.locator('#annot-label-bg-hex').press('Enter');
+  await expect.poll(() => page.evaluate(() => document.getElementById('rN').dataset.labelBg)).toMatch(/^#33aa66/i);
+  await page.locator('#annot-fill-remove').click();
+  await expect.poll(() => page.evaluate(() => document.getElementById('rN').dataset.labelBg)).toBe('transparent');
+  await page.locator('#annot-fill-add').click();
+  await expect.poll(() => page.evaluate(() => document.getElementById('rN').dataset.labelBg)).toMatch(/^#33aa66/i);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
