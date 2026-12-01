@@ -374,10 +374,10 @@ if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;
 /* ★표준 Position 6-2(현빈 확정 261124 · 0.9.14 73행 P2) — 흐름 안 블럭 = 같은 정렬 6칸을 disabled + 툴팁(숨김 아님) · 까닭 글 한 벌.
    여기(순수 모듈)에 두는 까닭: overlay-float.js 는 window 로 부르고 · 텍스트 패널·골든 하네스(vm)는 이 파일을 직접 싣는다. */
 export const POS_FLOW_WHY = '흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요';
-export function flowAlignDisabledHTML() {
-  const dis = ` disabled aria-disabled="true" title="${POS_FLOW_WHY}"`;
+export function flowAlignDisabledHTML(why = POS_FLOW_WHY) {   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
+  const dis = ` disabled aria-disabled="true" title="${why}"`;
   /* 326 POSITION-ALIGN-6-CONSISTENT-01(현빈 11577) — 흐름 안 = 가로 셋(에셋 흐름 정렬 3칸과 같은 수 · disabled + 까닭) · IAL 켜면 floatPositionRowHTML 이 여섯(부모 기준) */
-  return floatAlignRowHTML({ vertical: false }).replace(/<button /g, `<button${dis} `).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${POS_FLOW_WHY}"`);
+  return floatAlignRowHTML({ vertical: false }).replace(/<button /g, `<button${dis} `).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${why}"`);
 }
 /* 326 덧((가) 살림 · 지디 · 현빈 11505) — 텍스트 흐름 안 = 같은 가로 셋을 «산 단추»로 · 키 = 자리 요소 dataset.align(left·center·right · 에셋과 같은 키) · 키 없음 = 아무 칸도 안 눌림(자리 손 0)
    ⛔data-align 금지(prop-text-wireup-align 이 글 정렬로 잡는다) → data-float-align l·c·r 그대로 · 떠 있지 않으면 wireFloatAlign 무동작 · 배선 = prop-text-wireup-position.js */

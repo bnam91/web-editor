@@ -5,22 +5,12 @@ import { wirePositionSection as wirePositionPart } from './_position-section.js'
  * width / X / Y (overlay-tb는 호출하지 않음)
  */
 
-/* 326 덧 — 흐름 안 글의 «자리 상자»(폭을 쥔 요소 = applyW 와 같은 판정: row 래퍼 > 텍스트프레임 > 글 블럭) · 정렬 키 dataset.align 도 이 상자에 */
-export function textFlowBoxOf(tb) {
-  return tb.closest('.row') || tb.closest('.frame-block[data-text-frame="true"]') || tb;
-}
-const FLOW_SELF = { left: 'flex-start', center: 'center', right: 'flex-end' };   // 에셋 applyAlign 과 같은 짝(prop-asset.js · block-factory updateAssetBlock)
-export function applyTextFlowAlign(tb, a) {
-  const box = textFlowBoxOf(tb);
-  if (!FLOW_SELF[a]) return;
-  box.dataset.align = a;
-  box.style.alignSelf = FLOW_SELF[a];
-  if (box.classList.contains('row')) box.style.margin = '0';   // row 래퍼 옛 문서 — margin auto 가 align-self 를 이긴다
-}
+import { textFlowBoxOf, applyTextFlowAlign } from './prop-text-wireup-align.js';   // 326 덧 — 키 쓰는 문 하나(지디 리뷰 1회차)
+export { textFlowBoxOf };
 
 export function wirePositionSection({ tb }) {
   document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((btn) => btn.addEventListener('click', () => {
-    applyTextFlowAlign(tb, { l: 'left', c: 'center', r: 'right' }[btn.dataset.floatAlign]);
+    if (!applyTextFlowAlign(tb, { l: 'left', c: 'center', r: 'right' }[btn.dataset.floatAlign])) return;   // 자리 상자 없음·절대 = 아무 일 0(이력도 0)
     btn.parentElement.querySelectorAll('[data-float-align]').forEach((b) => b.classList.toggle('active', b === btn));
     window.pushHistory?.();   // 한 클릭 = ⌘Z 한 칸(에셋 단추와 같은 push-after)
     window.scheduleAutoSave?.();
@@ -33,9 +23,9 @@ export function wirePositionSection({ tb }) {
       if (row) {
         row.style.width     = v + 'px';
         row.style.maxWidth  = '100%';
+        row.style.margin    = '0 auto';
+        row.style.alignSelf = 'center';
         row.dataset.width   = v;
-        if (row.dataset.align) applyTextFlowAlign(tb, row.dataset.align);   // 326 덧 — 키 있으면 가운데로 덮지 않음
-        else { row.style.margin = '0 auto'; row.style.alignSelf = 'center'; }
       } else if (tf) {
         // text-frame이 래퍼인 경우 — text-frame에 width 적용
         tf.style.width    = v + 'px';

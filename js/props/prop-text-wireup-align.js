@@ -11,6 +11,24 @@ import { wireAppearanceSection } from './_appearance-section.js';   // A4 Opacit
  *    (셋이 같은 답인지는 tests/unit/align-self-map-ssot.test.mjs 가 잰다). */
 export const ALIGN_SELF_OF = Object.freeze({ left: 'flex-start', center: 'center', right: 'flex-end' });
 
+/* 326 덧(지디 리뷰 1회차 ④⑤) — 흐름 안 글의 «자리 상자» = 가장 가까운 글 프레임 > 글 블럭 · 줄(.row) 안 맨 글 = 상자 없음(null · 줄은 손 0) */
+export function textFlowBoxOf(tb) {
+  const tf = tb.closest('.frame-block[data-text-frame="true"]');
+  if (tf) return tf;
+  return tb.closest('.row') ? null : tb;
+}
+/** 326 덧 — 흐름 정렬 키(dataset.align · 에셋과 같은 키)와 alignSelf 를 «같이» 쓰는 유일한 문(지디 리뷰 ①②③).
+ *  부르는 자: Position 산 단추 · 글 정렬 단추(커스텀 폭) · ⌥A/S/D · 자리 상자 없음·절대 요소 = false(아무 것도 안 씀 · 부르는 쪽이 옛 길). 이력은 부르는 쪽. */
+export function applyTextFlowAlign(tb, a) {
+  const box = textFlowBoxOf(tb);
+  if (!box || !ALIGN_SELF_OF[a] || getComputedStyle(box).position === 'absolute') return false;
+  box.dataset.align = a;
+  box.style.alignSelf = ALIGN_SELF_OF[a];
+  if (tb.dataset?.tfCorners) window.applyFxFreeTransform?.(tb);   // ★141 ㉮ — 프레임 translate 가 정렬을 먹는다 ⇒ 다시 그림
+  return true;
+}
+if (typeof window !== 'undefined') window.applyTextFlowAlign = applyTextFlowAlign;
+
 /** ★★말풍선의 ★★발신자 이름표에 ★가로 정렬을 ★★같이 ★건다 — ★★★이 규칙의 ★유일한 자리.
  *
  * ★★왜 ★따로 ★걸어야 ★하나 (★실측 2026-10-10 · `tests/dom/bubble-sender-align.dom.spec.js`):
@@ -67,7 +85,8 @@ export function applyTextAlignToBlock(tb, contentEl, align) {
   const w = layoutEl.style.width;
   const isCustomWidth = !!w && w !== '100%' && w !== 'auto';
   if (isCustomWidth) {
-    layoutEl.style.alignSelf = ALIGN_SELF_OF[align] || 'flex-start';   // 사상표 = 이 파일 위 ALIGN_SELF_OF 한 자리(t7-03)
+    /* 326 덧 ① — 흐름 자리 상자면 키도 같이(한 문) · 아니면(줄 안·절대) 옛 길 그대로 */
+    if (!applyTextFlowAlign(tb, ALIGN_SELF_OF[align] ? align : 'left')) layoutEl.style.alignSelf = ALIGN_SELF_OF[align] || 'flex-start';   // 사상표 = 이 파일 위 ALIGN_SELF_OF 한 자리(t7-03)
     window.scheduleAutoSave?.();
   }
   /* ★141 ㉮ — 자유변형 보정(글 프레임 translate)은 정렬 기준을 먹는다 ⇒ 정렬이 바뀌면 그리기 문 하나로 다시 그린다 */

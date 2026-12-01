@@ -1091,7 +1091,7 @@ export function wireFloatPosition({ block, xId, yId }) {
 const _flowWhy = () => (typeof window !== 'undefined' && window.POS_FLOW_WHY) || '';   // 글 한 벌 = _helpers.js POS_FLOW_WHY(이 파일은 순수 모듈만 import → window)
 export function floatPositionRowHTML({ prefix, posEl, flowAlign = true }) {
   if (!posEl) return '';
-  if (posEl.dataset.overlayBlock !== 'true') return (flowAlign && typeof flowAlign === 'object' ? ((typeof window !== 'undefined' && window.flowAlignLiveHTML?.(flowAlign.key)) || '')   // 326 덧 — { key } = 흐름 산 단추(텍스트)
+  if (posEl.dataset.overlayBlock !== 'true') return (flowAlign && typeof flowAlign === 'object' ? ((typeof window !== 'undefined' && (flowAlign.why ? window.flowAlignDisabledHTML?.(flowAlign.why) : window.flowAlignLiveHTML?.(flowAlign.key))) || '')   // 326 덧 — { key } = 흐름 산 단추(텍스트)
     : flowAlign ? ((typeof window !== 'undefined' && window.flowAlignDisabledHTML?.()) || '') : '') + _flowXYHTML(prefix);
   const x = parseInt(posEl.dataset.offsetX) || 0;
   const y = parseInt(posEl.dataset.offsetY) || 0;
