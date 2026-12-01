@@ -55,6 +55,7 @@ import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-ri
 import { MODAL_SLOT_KEYS, MODAL_RICH_TEXT_OPTS } from '../blocks/modal-block.js';
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout L2·L3·L4
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
+import { fxAddOffHTML } from '../effects-registry.js';   // RPQA-G3 245 — Effects 머리 = 막힌 «효과 추가»(까닭 title · zoom·cert 꼴)
 const L = MODAL_LIMITS;
 
 /* 스와치·hex 칸에 «보여 줄» 색.
@@ -322,7 +323,7 @@ export function showModalProperties(block) {
         <button class="prop-align-btn${decoTape === 'center' ? ' active' : ''}" data-tape="center">가운데</button>
         <button class="prop-align-btn${decoTape === 'right'  ? ' active' : ''}" data-tape="right">오른쪽</button>
       </div>` })}
-`),
+`, { headTools: fxAddOffHTML('mdl', '효과(그림자 · 장식)는 늘 다 있다 — 고르기는 각 줄에서') }),
     ],
   });
 
