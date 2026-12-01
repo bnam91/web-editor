@@ -33,7 +33,7 @@ test('P1 ⌘D 뒤 _keepOnlyPastedSelected — 원본·사본 카드 표식 둘 �
   const orig = el(['canvas-block', 'selected'], [origCard]), copy = el(['canvas-block', 'selected'], [copyCard]);
   const canvas = el([], [orig, copy]);
   const win = {};
-  const fn = new Function('canvasEl', 'window', `${sliceBlock(ED, 'function _keepOnlyPastedSelected(roots)')}; return _keepOnlyPastedSelected;`)(byClass(canvas), win);
+  const fn = new Function('canvasEl', 'window', `${sliceBlock(ED, 'function _keepOnlyPastedSelected(')}; return _keepOnlyPastedSelected;`)(byClass(canvas), win);
   fn([copy]);
   assert.deepEqual([orig.classList.contains('selected'), copy.classList.contains('selected')], [false, true], '[전제] 고름이 사본으로 옮겨감');
   assert.equal(copyCard.classList.contains('cvb-cell-selected'), false, '★사본에 카드 표식이 따라갔다 — 사본 패널이 카드 패널');

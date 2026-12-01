@@ -31,7 +31,7 @@ test('T1 toggleBlockSelect — 다른 블럭 ⌘ 클릭 = 카드 표식 걷힘(�
   const canvasEl = marksIn([card]);
   const win = { grdDropLineSelection() {}, syncSection() {} };
   const fn = new Function('canvasEl', 'window', '_getBlockLayerItem', '_isInFreeLayout', '_restoreFreeLayoutFrameSelected', '_updateMultiSelPanel', 'setTimeout',
-    `let _lastClickedBlock = null; ${sliceBlock(ED, 'function toggleBlockSelect(block, sec)')}; return toggleBlockSelect;`)(
+    `let _lastClickedBlock = null; ${sliceBlock(ED, 'function toggleBlockSelect(')}; return toggleBlockSelect;`)(
     canvasEl, win, () => null, () => false, () => {}, () => {}, () => {});
   fn(other, null);
   assert.equal(other.classList.contains('selected'), true, '[전제] ⌘ 클릭한 블럭이 고름에 들어감');
