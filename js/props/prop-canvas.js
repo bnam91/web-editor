@@ -118,7 +118,7 @@ export function showCanvasProperties(block) {
       </div>
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'cvb', radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
+      ${appearanceSectionHTML({ prefix: 'cvb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'cvb' }) }),
       sec('fill', fillSectionHTML({ prefix: 'cvb-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', colorHtml: `<div class="prop-color-field">
         <div class="prop-color-swatch" style="background:${bg === 'transparent' ? '#fff' : bg}">
@@ -246,7 +246,8 @@ export function showCanvasProperties(block) {
   });
 
   // ── 반경 ──────────────────────────────────────────────────────────────────
-  wireAppearanceSection({ radius: { numberId: 'cvb-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) window.renderCanvas(block); } }, max: 60, apply: (v) => { block.dataset.radius = v; window.renderCanvas(block); } } });   // 표준 Appearance A2(슬라이더 걷음)
+  wireAppearanceSection({ radius: { numberId: 'cvb-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) window.renderCanvas(block); } }, max: 60, apply: (v) => { block.dataset.radius = v; window.renderCanvas(block); } },
+    op: { numberId: 'cvb-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit: () => window.pushHistory?.() } });   // 126 B3 — Opacity 칸(comparison A4 와 같은 계약 · 키 data-opacity · 100 = 키 없음)   // 표준 Appearance A2(슬라이더 걷음)
 
   // ── 카드 간격 ─────────────────────────────────────────────────────────────
   const gapSlider = document.getElementById('cvb-gap-slider');
