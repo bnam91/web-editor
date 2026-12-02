@@ -44,7 +44,7 @@ import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill(DS-FILL-S
    ★`attrs` 는 ★`data-al` 이다 — ⛔`data-align` 을 ★쓰지 마라: prop-text-wireup-align.js:8 이
      `.prop-align-btn` 을 ★전부 잡아 `dataset.align` ★유무로만 거른다 ⇒ ★엉뚱한 블럭이
      ★조용히 정렬된다. ★prop-modal.js:263~265 가 ★같은 까닭으로 `data-al` 을 쓴다(그 선례를 베꼈다). */
-import { blockHeaderHTML, escHtml as _esc, alignBtn, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml as _esc, alignBtn, checkHTML, wireKindMenu } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position(prop-cert 와 같은 꼴 · 회전 없음 = 슬라이드 disabled)
 /* ★★Typography 절은 ★정본 ★하나에서 온다 — ⛔글꼴·굵기·크기·줄간격·자간 칸을 ★손으로 만들지 마라
@@ -208,12 +208,11 @@ export function showQuoteProperties(block) {
       defaultName: 'Quote',
       crumb: window.getBlockBreadcrumb ? window.getBlockBreadcrumb(block) : '',
       id: block.id,
+      kinds: [{ k: 'text', label: 'Text' }, { k: 'quote', label: 'Quote', on: true }],   // ★117 — 종류 바꾸기 = 머리 이름 메뉴(옛 Type 절 #qt-to-text 단추 · 시안 22)
     }),
     sections: [
       sec('position', positionSectionHTML({ prefix: 'qt', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'qt', ialId: 'qt-float-toggle', ialOn: isFloat(block), rotCan: false }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
-      /* ★1017t1m1ⓑ — 텍스트 블럭 Type 절의 「Quote」(#txt-to-quote)의 «되돌림». */
-      sec('kind', `
-      <button class="prop-type-btn" id="qt-to-text" title="텍스트 블럭으로 되돌리기 — 인용 부호·꾸밈은 사라집니다">Text</button>`, { id: 'qt-type-section' }),
+      /* ★117 — 옛 Type 절(#qt-type-section · 「Text」 되돌림 단추 하나뿐) 걷음 → 머리 이름 메뉴 «Text» */
       sec('layout', `${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
       <div class="prop-row">
         <span class="prop-label">꼴</span>
@@ -286,7 +285,7 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
      ★이력 = push-before(그쪽과 같은 규약 · 블럭을 갈아끼우는 구조 전환).
      ★글은 dataset.text 그대로(줄바꿈 유지) · 비었으면(안내문구 중) 새 텍스트 블럭도 안내문구로 둔다.
      ★잃는 것 — 부호·부호 색·간격·글자 꾸밈(인용구 전용 dataset) ⇒ 토스트로 알린다(⌘Z 로 복구). */
-  document.getElementById('qt-to-text')?.addEventListener('click', () => {
+  wireKindMenu(propPanel, (k) => { if (k !== 'text') return;   // ★117 — 누르는 자리 = 머리 이름 메뉴 «Text»(몸 그대로)
     const raw = String(block.dataset.text ?? '');
     const text = raw.trim() === '' ? '' : raw.replace(/\r\n?/g, '\n');   /* 비었으면 = 안내문구 중(quote-block.js 의 같은 판정) */
     if (typeof window.makeTextBlock !== 'function' || typeof window._makeTextFrame !== 'function') return;

@@ -243,6 +243,10 @@ CTL_ADDED.push(/^<select class="prop-select" id="label-shape-select" aria-label=
 ID_REMOVED.push(...['pill', 'box', 'outline', 'circle', 'text'].map((k) => `label-shape-${k}`)); ID_ADDED.push(/^label-shape-select$/);
 CTL_DROPPED.push(/^<button type="button" class="prop-chain-btn" id="open-anim-btn" title="애니메이션 GIF 만들기" aria-label="애니메이션 GIF 만들기">$/);
 CTL_ADDED.push(/^<button class="prop-anim-btn" id="open-anim-btn">$/);
+/* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 · FigCraft right.rs:426-434): 띠 «Quote»(#txt-to-quote) → 머리 이름 메뉴(이름 = 메뉴 단추 · 종류 체크 항목 Text|Bubble ✓ · Quote) · 띠 disabled 넷(Tags·Icon·Bubble·Liner)은 «생김» 허용 목록(⑫)에서 그냥 안 나옴 */
+CTL_DROPPED.push(/^<button class="prop-type-btn" id="txt-to-quote" title="[^"]*">$/); ID_REMOVED.push('txt-to-quote');
+CTL_ADDED.push(/^<button type="button" class="prop-block-name prop-kind-trigger" aria-haspopup="menu" aria-expanded="false" title="종류 바꾸기">$/,
+  /^<button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="(?:true|false)" data-kind="(?:text|bubble|quote)">$/);
 /* 옮긴 컨트롤 → 있어야 할 절(손 표 · OWNERSHIP 과 «다른 길»로 적었다) */
 const MOVED = {
   'label-radius-slider': 'appearance', 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-bg-hex': 'fill', 'label-bg-none': 'fill',

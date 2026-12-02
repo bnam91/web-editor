@@ -61,6 +61,7 @@
  *   slide-frame-CTL3-group-cell.patch(⌘G 칸 거르기 줄 삭제) → F2 빨강(칸이 묶음으로 빠짐) — 예측
  */
 const { test, expect } = require('@playwright/test');
+const kindPick = async (page, k) => { await page.click('.prop-kind-trigger'); await page.click(`.prop-kind-item[data-kind="${k}"]`); };   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
 const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 async function scene(page, opts) {
@@ -328,7 +329,7 @@ test('F4 옛 사진 모드 — 다시 열어도 글자 그대로 · «프레임�
   expect(await saved(), '★다시 열어도 저장본의 슬라이드 블럭 글자 그대로(옛 사진 블럭 변환 0)').toBe(bytes0);
   expect(await page.evaluate((id) => document.getElementById(id).querySelectorAll('.sld-card').length, id), '첫 장면 = 옛 사진 카드').toBe(2);
   await page.evaluate((id) => window.selectBlock(id), id);
-  await page.click('#sld-to-frame');
+  await kindPick(page, 'frame');
   const f = await page.evaluate((id) => {
     const b = document.getElementById(id), cells = [...b.querySelectorAll(':scope > .sld-track > .sld-cell')];
     return { mode: b.dataset.cellMode || null, slides: b.dataset.slides ?? null, cards: b.querySelectorAll('.sld-card').length, n: cells.length, w0: cells[0]?.dataset.w ?? null,

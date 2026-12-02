@@ -351,6 +351,18 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-block-icon svg { width: 16px; height: 16px; }
 .prop-block-name { font-size: var(--ui-fs-12); font-weight: var(--ui-fw-semibold); color: var(--ui-text-sub); }
 .prop-breadcrumb { display: none; }
+/* ★117 RP-KIND-CONVERT-MENU-01 — 머리 이름 = 종류 메뉴 단추(⌄ = 앱 select 화살표 토큰) · 메뉴 = 종류 체크 항목(FigCraft menu_check) · 토큰만 */
+.prop-kind-host { position: relative; }
+.prop-kind-trigger { align-self: flex-start; background: var(--ui-select-caret) no-repeat right center; border: 0; margin: 0; padding: 0 calc(var(--ui-space-2) + var(--ui-space-1)) 0 0; font-family: inherit; text-align: left; cursor: pointer; border-radius: var(--ui-radius-sm); }
+.prop-kind-trigger:hover, .prop-kind-trigger[aria-expanded="true"] { color: var(--ui-text); }
+.prop-kind-trigger:focus-visible { outline: thin solid var(--ui-accent-text); }
+.prop-kind-menu { position: absolute; top: 100%; left: 0; z-index: 10; min-width: 100%; margin-top: var(--ui-space-1); padding: var(--ui-space-1); display: flex; flex-direction: column;
+  background: var(--ui-bg-card); border: thin solid var(--ui-border); border-radius: var(--ui-radius-md); }
+.prop-kind-menu[hidden] { display: none; }
+.prop-kind-item { display: flex; align-items: center; gap: var(--ui-space-1); padding: var(--ui-space-1) var(--ui-space-2); background: none; border: 0; border-radius: var(--ui-radius-sm);
+  color: var(--ui-text); font-family: inherit; font-size: var(--ui-fs-base); text-align: left; cursor: pointer; white-space: nowrap; }
+.prop-kind-item:hover, .prop-kind-item:focus-visible { background: var(--ui-bg-hover); outline: none; }
+.prop-kind-check { display: inline-block; width: var(--ui-space-3); color: var(--ui-text-sub); }
 .prop-block-id { font-size: var(--ui-fs-9); font-weight: 400; color: var(--ui-text-dim); margin-left: auto; cursor: pointer; letter-spacing: 0.02em; }
 .prop-block-id:hover { color: var(--ui-text-muted); }
 

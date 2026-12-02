@@ -521,19 +521,41 @@ function _wireBlockIdCopy() {
   });
 }
 
-export function blockHeaderHTML({ icon, name, defaultName = '', crumb, id, labelStyle } = {}) {
+/* ★117 RP-KIND-CONVERT-MENU-01(시안 22 · FigCraft right.rs:426-434 kind_items menu_check · :556 쓸 수 없는 것은 뺀다)
+   kinds = [{ k, label, on }] — 둘 이상이면 머리 이름(.prop-block-name · 글 그대로)이 메뉴 단추(⌄)가 되고 아래 role=menu 에 종류 체크 항목(지금 것 aria-checked=true)
+   kinds 없거나 하나면 옛 바이트 그대로(span) · 배선 = wireKindMenu(propPanel, onPick) */
+function _kindMenuHTML(shown, kinds) {
+  return `<button type="button" class="prop-block-name prop-kind-trigger" aria-haspopup="menu" aria-expanded="false" title="종류 바꾸기">${escHtml(shown)}</button>
+          <div class="prop-kind-menu" role="menu" hidden>${kinds.map(({ k, label, on }) =>
+    `<button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="${on ? 'true' : 'false'}" data-kind="${escHtml(k)}"><span class="prop-kind-check" aria-hidden="true">${on ? '✓' : ''}</span>${escHtml(label)}</button>`).join('')}</div>`;
+}
+export function blockHeaderHTML({ icon, name, defaultName = '', crumb, id, labelStyle, kinds } = {}) {
   const shown = (name === undefined || name === null || name === '') ? defaultName : name;
   if (id) _wireBlockIdCopy();
+  const menu = Array.isArray(kinds) && kinds.length > 1;
   return `      <div class="prop-block-label"${labelStyle ? ` style="${labelStyle}"` : ''}>
 ${icon ? `        <div class="prop-block-icon">
 ${icon}
         </div>
-` : ''}        <div class="prop-block-info">
-          <span class="prop-block-name">${escHtml(shown)}</span>${crumb === undefined ? '' : `
+` : ''}        <div class="prop-block-info${menu ? ' prop-kind-host' : ''}">
+          ${menu ? _kindMenuHTML(shown, kinds) : `<span class="prop-block-name">${escHtml(shown)}</span>`}${crumb === undefined ? '' : `
           <span class="prop-breadcrumb">${crumb}</span>`}
         </div>
         ${id ? `<span class="prop-block-id" title="클릭하여 복사" data-copy-id="${escHtml(id)}">${escHtml(id)}</span>` : ''}
       </div>`;
+}
+
+/** 117 — 머리 종류 메뉴 배선(그린 뒤 한 번). 이름 단추 누름 = 열고 닫기 · Esc·바깥 누름 = 닫기 · 지금 아닌 항목 누름 = 닫고 onPick(k)(옛 바꾸기 단추와 같은 함수 · 이력은 그 함수 몫) */
+export function wireKindMenu(propPanel, onPick) {
+  const trig = propPanel?.querySelector('.prop-block-label .prop-kind-trigger'), menu = trig && trig.parentElement.querySelector('.prop-kind-menu');
+  if (!trig || !menu) return;
+  const onDoc = (e) => { if (!menu.contains(e.target) && e.target !== trig) close(); };
+  const onKey = (e) => { if (e.key === 'Escape') { close(); trig.focus(); } };
+  function close() { menu.hidden = true; trig.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', onDoc, true); document.removeEventListener('keydown', onKey, true); }
+  function open() { menu.hidden = false; trig.setAttribute('aria-expanded', 'true'); document.addEventListener('mousedown', onDoc, true); document.addEventListener('keydown', onKey, true); }
+  trig.addEventListener('click', () => (menu.hidden ? open() : close()));
+  menu.addEventListener('click', (e) => { const it = e.target.closest('.prop-kind-item'); if (!it) return;
+    close(); if (it.getAttribute('aria-checked') !== 'true') onPick(it.dataset.kind); });
 }
 
 /* ★window 로도 낸다 — prop-grid.js(그리드 오버레이)가 정적 import 없이 부른다(unit 하네스 대역에 이 이름이 없다). */

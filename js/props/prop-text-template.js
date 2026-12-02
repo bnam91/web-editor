@@ -252,6 +252,8 @@ export function buildTextPanelSpec(state) {
       defaultName: (isOverlayTb ? 'Overlay Text' : isIconText ? 'Icon Text' : isSpeechBubble ? 'Bubble' : isLiner ? 'Liner' : 'Text Block'),   // rpqa g1 #14 — 레이어 패널 낱말(layer-panel-items labels)
       crumb: window.getBlockBreadcrumb(tb),
       id: tb.id,
+      /* ★117 — 종류 바꾸기 = 머리 이름 메뉴(옛 띠 «Quote» 단추 자리 · 곡선·아이콘텍스트는 띠가 없던 그대로 메뉴도 없음) · 배선 = prop-text-wireup-type.js wireTextToQuote */
+      kinds: (isLiner || isIconText) ? undefined : [{ k: isSpeechBubble ? 'bubble' : 'text', label: isSpeechBubble ? 'Bubble' : 'Text', on: true }, { k: 'quote', label: 'Quote' }],
     }),
     sections: [
       /* 재설계 1차 ⑫ — 타입 12칸 두 줄(시안 v9 덧 = 7·5: H1·H2·H3·Body·Cap·Bullet·Label / Tags·Icon·Bubble·Quote·Liner ·
@@ -269,12 +271,7 @@ export function buildTextPanelSpec(state) {
         ${_kb('tb-caption', 'Cap')}
         ${_kb('tb-bullet', 'Bullet')}
         ${_kb('tb-label', 'Label')}
-        <button class="prop-type-btn" disabled title="Tags(태그 블럭) — 바꾸기는 아직 없다(상단 텍스트 메뉴에서 새로 만든다)">Tags</button>
-        <button class="prop-type-btn${_kind === 'icon' ? ' active' : ''}" disabled title="Icon Text — 바꾸기는 아직 없다(상단 텍스트 메뉴에서 새로 만든다)">Icon</button>
-        <button class="prop-type-btn${_kind === 'bubble' ? ' active' : ''}" disabled title="Bubble — 바꾸기는 아직 없다(상단 텍스트 메뉴에서 새로 만든다)">Bubble</button>
-        <!-- ★1017t1m1 — 「Quote」는 data-cls 를 ★안 준다(블럭 교체라 클래스 교체 루프에 물리면 반쪽 동작). 배선 = wireTextToQuote. -->
-        <button class="prop-type-btn" id="txt-to-quote" title="인용구 블럭으로 바꾸기 — 서식 일부가 사라집니다">Quote</button>
-        <button class="prop-type-btn${_kind === 'liner' ? ' active' : ''}" disabled title="Liner — 바꾸기는 아직 없다(상단 텍스트 메뉴에서 새로 만든다)">Liner</button>
+        <!-- ★117 — 바꿀 수 없는 종류 disabled 넷(Tags·Icon·Bubble·Liner) 걷음(FigCraft :556) · «Quote» = 머리 이름 메뉴로(시안 22) · 띠 = 글 타입만 -->
       </div>${_tagShape}`, { id: 'type-section' }),
       sec('content', _bulletSec + _loremSec, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
       /* ★2026-09-16g(T-001) — Ignore Auto Layout 토글은 Position «절 머리» 오른쪽 끝(Figma). id·배선 그대로 — 자리 = headTools. */

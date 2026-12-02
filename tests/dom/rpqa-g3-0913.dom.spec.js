@@ -11,6 +11,7 @@
  *   R27 g3#27 infocard(countup) Typography 크기 칸에 라벨
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-g3-0913.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const kindPick = async (page, k) => { await page.click('.prop-kind-trigger'); await page.click(`.prop-kind-item[data-kind="${k}"]`); };   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
 const { bootApp } = require('./_root-harness.js');
 
 /* 새 섹션에 블럭 하나 넣고 그 패널을 연다 — fn = window 함수 이름 · cls = 새 블럭 클래스 · open = 패널 함수 */
@@ -99,7 +100,7 @@ test('R20 mockup 섹션 칸 폭', async ({ page }) => {
 
 async function slideFrame(page) {
   const errs = await open(page, 'window.addSlideBlock()', 'slide-block', 'showSlideProperties');
-  await page.evaluate(() => document.getElementById('sld-to-frame')?.click());   // 기본 슬라이드가 이미 프레임이면 단추 없음
+  if (await page.locator('.prop-kind-item[data-kind="frame"]').count()) await kindPick(page, 'frame');   // 기본 슬라이드가 이미 프레임이면 항목 없음 · ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
   await page.waitForSelector('.sld-cell-row');
   return errs;
 }
