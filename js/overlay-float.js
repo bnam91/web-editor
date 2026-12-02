@@ -841,6 +841,9 @@ export function bindFloatMoveDrag(posEl) {
        그때 기준 커서를 «이번» 이벤트로 잡으면 직전 이벤트→이번 이벤트 사이의 이동량이
        통째로 삼켜진다(실측 20px 증발). 직전 자리를 기억해 그 델타를 살린다. */
     let lastClientX = e.clientX, lastClientY = e.clientY;
+    /* 180(AUDIT1128-OVERLAY-DROP-LAG-01 · 지디 261202 = Figma): 끄는 «동안» 탄성(자석·저항)은 손맛으로 두고 «놓는 순간»만 커서 자리(자석 가이드 붙임은 남김 = 탄성 앞 좌표).
+       없으면 저항 구간에서 놓을 때 커서보다 최대 29.5 화면px 뒤에 굳었다(실측 20·28·23 · tests/dom/overlay-drop-at-cursor). 섹션 기준 끌기만 — 프레임 안 끌기·⌘ 는 그대로. */
+    let _dropAt = null;
 
     /* ★VECTOR-DUP-ID-AFTER-OVERLAY-UNDO-01(0.9.13 125 · 지디 261123 실측) — 끄는 «도중» 캔버스가 통째로 갈리면(⌘Z·⌘⇧Z = restoreSnapshot 의 innerHTML 교체)
        이 세션은 «떨어져 나간» 옛 posEl·옛 섹션을 쥔 채 남는다 → 다음 움직임에 «커서 아래 라이브 섹션 ≠ 옛 섹션» 이라 아래 hover.appendChild(옛 posEl)
@@ -933,6 +936,7 @@ export function bindFloatMoveDrag(posEl) {
          shortcut: 회전한 것은 건너뛴다(가이드가 회전 «전» 상자로 잰다) — 회전 상자 기준선이 필요해지면 rotatedAABB 로 엣지를 바꿔 넘긴다. */
       const SG = window.SmartGuides, _guide = !!SG && !trulyFree && !(rotDeg % 360);
       if (_guide) { const sn = SG.snapPosition(cx, cy, posEl, box, zoom); cx = sn.left; cy = sn.top; }
+      _dropAt = (!trulyFree && !inFrame) ? [cx, cy] : null;
       if (!trulyFree) {
         // ★회전 보정 — 탄성 클램프도 «화면에 실제로 보이는» 축정렬 박스(clampW×clampH)
         //   기준으로 해야 한다. 프레임 중심(회전 원점, transform-origin:center center)은
@@ -957,6 +961,7 @@ export function bindFloatMoveDrag(posEl) {
       document.removeEventListener('mouseup', onUp);
       window.SmartGuides?.hideGuides();   // t13D-04
       if (moved) {
+        if (_dropAt && !freeSpace) { _applyOverlayPos(posEl, _dropAt[0], _dropAt[1]); _movePeers(); }   // 180 — 위 _dropAt 머리말
         if (!freeSpace) _rehost(posEl, _dropHostAt(posEl, sec, lastClientX, lastClientY));   // S5-2 · S1-5 — ⌘ = «이 좌표계 그대로»(재부모 안 함 · 끌기 중 섹션 넘나들기와 같은 어휘)
         /* 150 — 같이 끈 단위도 «각자» 제 섹션 안에서 놓인 자리(가운데) 아래 주인으로(섹션은 안 갈아탐 · ⌘ 면 그대로) */
         let _peerRehosted = false;
