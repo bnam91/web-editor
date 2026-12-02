@@ -848,6 +848,13 @@ function _gridDropFullBleedForManualWidth(block) {
   window.clearBlockFullBleed?.(block);
   delete block.dataset.fbW;   // ★리뷰 330-r1 ④ 끄면 Fixed 키도(찌꺼기면 섹션에서 다시 켤 때 옛 Fixed 폭이 나온다)
   block.dataset.fullBleed = 'false';
+  /* 330-r6 ①·r7 ⌘G 가 적어 둔 흐름 자리(flowBack)도 «끈» 그리드로 — 모든 끄기 길(넘김·손잡이·패널 W)이 여기를 지난다.
+     안 고치면 ⌘⇧G 가 min() 폭·calc 음수 여백·fbMaxW 를 되살린다. 폭 = 묶을 때 px 상자(gw · 풀기는 지금 폭이 gw 일 때만 되돌린다) */
+  if (block.dataset.flowBack) try {
+    const fb = JSON.parse(block.dataset.flowBack);
+    Object.assign(fb, { w: fb.gw, ml: '', mr: '', mw: fb.fm ?? fb.mw }); delete fb.fm;
+    block.dataset.flowBack = JSON.stringify(fb);
+  } catch (_) { /* 깨진 표식 = 풀기가 옛 길 */ }
   /* 패널이 «이 블럭»을 보여주는 중이면 체크도 같이 내린다.
      ⛔안 내리면 「DOM 은 껐는데 패널만 켜진」 ★새 거짓말이 생긴다(둘을 같이 재는 단언이 그걸 잡는다). */
   try {
@@ -2960,12 +2967,6 @@ function renderGridBlock(block) {
     _gridDropFullBleedForManualWidth(block);   // 흔적·data-fb-w·표식·패널 체크를 한 문으로
     block.dataset.gridWidth = String(Math.round(w));
     delete block.dataset.gridWidthAuto;   // 사람 px 상자 — 자유 프레임 입구의 «자동 폭» 표식이면 나갈 때 syncAutoGridWidth 가 폭을 지운다(330-r6 ②)
-    /* 330-r6 ① ⌘G 가 적어 둔 흐름 자리(flowBack)도 «끈» 그리드로 — 안 고치면 ⌘⇧G 가 min() 폭·calc 음수 여백·fbMaxW 를 되살린다 */
-    if (block.dataset.flowBack) try {
-      const fb = JSON.parse(block.dataset.flowBack);
-      Object.assign(fb, { w: Math.round(w) + 'px', ml: '', mr: '', mw: fb.fm ?? fb.mw }); delete fb.fm;
-      block.dataset.flowBack = JSON.stringify(fb);
-    } catch (_) { /* 깨진 표식 = 풀기가 옛 길 */ }
   }
   /* ★G2-a 자체 너비 — 우선순위: 떠 있음(굳힌 폭) > data-grid-width > 100%.
      키가 있으면 「좌우 패딩 제외」(calc(100%+2·pad))와 «같이 설 수 없다» — 명시 폭이 이긴다.
