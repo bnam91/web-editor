@@ -533,6 +533,7 @@
   window.addEventListener('keydown', (e) => {
     const ae = document.activeElement;
     if (ae && (ae.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) return;
+    const onCanvas = !ae || ae === document.body || !!ae.closest?.('#canvas');
     for (const [blk, st] of live) {
       if (!st.band || !shown(blk)) continue;
       if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -541,18 +542,25 @@
            그 밖(⌘⌫·⌥⌫·단추 포커스·모달 포커스)은 지움 0 — 키는 여기서 멈춘다(흘리면 editor.js ⌫ 가 고른 표 블럭 «통째»를 지운다).
            «열린 role=dialog 아무거나»로 재지 않는다 — 템플릿 브라우저·Claude PM 패널처럼 늘 열어 두는 판이 그 이름을 달고 있다. */
         const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
-        const onCanvas = !ae || ae === document.body || !!ae.closest?.('#canvas');
         if (!plain || !onCanvas) return;
         const n = st.band.axis === 'col' ? colCount(blk) : bodyRows(blk).length;
         if (!(st.band.i >= 0 && st.band.i < n)) { st.band = null; return; }   // 낡은 띠(그 행/열이 이미 없음 · ⌘Z 뒤 등) = 풀고 지움 0(옛: rows[i] undefined throw)
         if (deleteAxis(blk, st.band.axis, st.band.i)) window.deselectAll?.();   // 지디 261202(Figma 기준) — 지운 뒤 표 고름도 풀어 고른 것 0(옛 Esc 꼴) · 두 번째 ⌫ = 무동작 · commit() 은 다른 조작도 써서 손 0
         return;
       }
-      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); st.band = null; return; }
+      if (e.key === 'Escape') {
+        /* 지디 261202(Figma: Esc 는 맨 위 팝오버부터) — 캔버스 포커스 ∧ 열린 팝오버 없음 일 때만 먹는다 · 아니면 흘려 팝오버(document capture Esc)가 닫히게.
+           shortcut: 색·선 팝오버 둘만 봄, 세 번째 팝오버 생기면 공용 표식(ⓒ)으로 */
+        if (!onCanvas || document.querySelector('.goya-cp-popover:not([hidden]), .ui-stroke-pop[id$="-pop"]:not([hidden])')) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        st.band = null; placeOv(blk, st);   // 속(st.band)과 표시(is-picked)를 같은 틱에 — 표시를 다음 rAF 에 맡기면 그 사이 «풀렸는데 켜진» 띠가 보인다
+        return;
+      }
     }
   }, true);
   document.addEventListener('mousedown', (e) => {
     if (e.button === 2 || e.target.closest?.('.grd-headband[data-tbl-for]')) return;   // 우클릭 = 띠 그대로(블럭 메뉴가 «고른 띠»에 넣기 항목을 띄운다 · 308)
+    if (!e.target.closest?.('#canvas-area')) return;   // C4(미카사 65판) — 캔버스 밖(패널·툴바) 누름은 띠 그대로: 풀면 ⌫ 가 손 0 으로 흘러 editor.js 가 표 통째를 지운다
     for (const st of live.values()) st.band = null;
   }, true);
 

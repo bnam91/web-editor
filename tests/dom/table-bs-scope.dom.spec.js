@@ -140,3 +140,111 @@ test('[음성] 칸 글 편집 중 ⌫ = 글자만(행 그대로)', async ({ page
   expect(await page.evaluate(() => document.querySelector(`#${window.__id} tbody tr:nth-child(2) td:nth-child(2)`).textContent)).toBe('');
   expect(errs).toEqual([]);
 });
+
+/* C4(미카사 65판 회송 · 대성 261202 브리프 ~/JJ-BS-C4-261202.md) — 띠 고른 채 패널 단추를 «진짜» 누르면(포커스 BUTTON) ⌫ 가 표 블럭 통째를 지웠다.
+   까닭(쟀다): 띠 keydown 은 window capture 로 맨 먼저 받지만, 그 전에 document mousedown capture(«띠 밖 누름 = 띠 풀림»)가 패널 누름에도 띠를 풀어
+   ⌫ 때엔 띠가 없다 → 손 0 으로 흘러 editor.js ⌫(deleteSelectedFromCanvas)가 고른 표를 지운다.
+   기대(지디): 띠가 골라져 있으면 어떤 포커스든 ⌫ = 표 통째 지움 0(행·열도 0 · 키 멈춤) · 띠 없이 표만 = 표 통째 지움 그대로. */
+const VA_MID = '#tbl-valign-group [data-va="middle"]';   // 패널 Layout «세로 정렬 가운데» — 처음부터 눌린(active) 단추
+async function clickPanelBtn(page) {
+  await page.locator(VA_MID).scrollIntoViewIfNeeded();
+  const rc = await waitStableRect(page, VA_MID);
+  await page.mouse.click(rc.cx, rc.cy);
+  expect(await page.evaluate((s) => document.activeElement === document.querySelector(s) && document.activeElement.tagName, VA_MID), '[전제] 포커스 = 그 BUTTON').toBe('BUTTON');
+}
+const alive = (page) => page.evaluate(() => !!document.getElementById(window.__id));
+
+for (const [axis, i] of [['row', 1], ['col', 1]]) {
+  test(`C4${axis === 'col' ? '′' : ''} ${axis === 'row' ? '행' : '열'} 띠 고른 채 패널 단추 진짜 누름(포커스 BUTTON) → ⌫ = 표 블럭 남음 · ${axis === 'row' ? '행' : '열'} 그대로`, async ({ page }) => {
+    const errs = await setup(page);
+    const colsBefore = await cols(page);
+    await tapBand(page, axis, i);
+    await clickPanelBtn(page);
+    expect(await picked(page, axis, i), '패널 누름 뒤에도 띠 골라짐').toBe(true);
+    await page.keyboard.press('Backspace');
+    expect(await alive(page), '표 블럭 남음').toBe(true);
+    expect(await rows(page)).toEqual(ALL);
+    expect(await cols(page)).toEqual(colsBefore);
+    expect(errs).toEqual([]);
+  });
+}
+
+test('C4 [대조] 띠 없이 표만 고른 채 같은 손 → ⌫ = 표 통째 지움 그대로', async ({ page }) => {
+  const errs = await setup(page);
+  await clickPanelBtn(page);
+  await page.keyboard.press('Backspace');
+  await page.waitForFunction(() => !document.getElementById(window.__id), null, { timeout: 3000 });
+  expect(errs).toEqual([]);
+});
+
+/* E1(대성 261202 · C4 뒤 덧 재기) — C4 고침으로 패널 누름 뒤에도 띠가 남는다 ⇒ 띠 keydown(window capture)의 Esc 가지가
+   패널 팝오버의 Esc(색 고르기 = color-picker.js document capture keydown)보다 «먼저» 받아 preventDefault+stopImmediatePropagation 하면
+   Esc 한 번에 띠만 풀리고 팝오버는 안 닫힌다(짐작). 단언 = 팝오버 닫힘. 대조 = 띠 없이 같은 손 → 닫힘(옛 그대로). */
+/* 팝오버 둘(지디 261202 ⓑ) — 색 고르기(color-picker.js document capture Esc) · 선 ⫶(_stroke-section.js:108 document capture Esc). 둘 다 패널에서 진짜 클릭으로 연다. */
+const POPS = {
+  color: { open: '#panel-right .prop-color-swatch:has(#tbl-text-color)', isOpen: () => { const p = document.querySelector('.goya-cp-popover'); return !!p && !p.hidden; } },
+  stroke: { open: '#tbl-stroke-more', isOpen: () => { const p = document.getElementById('tbl-stroke-pop'); return !!p && !p.hidden; } },
+};
+/* 속 상태 = st.band(window.tblPickedBand · 동기) · 표시 = is-picked 클래스 */
+const bandOf = (page) => page.evaluate(() => window.tblPickedBand(document.getElementById(window.__id)));
+const focusOf = (page) => page.evaluate(() => document.activeElement?.tagName + '#' + (document.activeElement?.id || '') + '.' + (document.activeElement?.className || ''));
+async function openPop(page, kind) {
+  const sel = POPS[kind].open;
+  await page.locator(sel).scrollIntoViewIfNeeded();
+  const rc = await waitStableRect(page, sel);
+  await page.mouse.click(rc.cx, rc.cy);
+  await page.waitForFunction(POPS[kind].isOpen, null, { timeout: 3000 });
+}
+const popOpen = (page, kind) => page.evaluate(POPS[kind].isOpen);
+
+for (const kind of ['color', 'stroke']) {
+  test(`E1① 행 띠 고른 채 패널 ${kind === 'color' ? '색 고르기' : '선 ⫶'} 팝오버 열기 → Esc = 팝오버 닫힘 · 띠 그대로 (③ 한 번 더 Esc = 기록만)`, async ({ page }) => {
+    const errs = await setup(page);
+    await tapBand(page, 'row', 1);
+    await openPop(page, kind);
+    expect(await bandOf(page), '[전제] 팝오버 연 뒤에도 띠 골라짐(C4 고침)').toEqual({ axis: 'row', i: 1 });
+    const ae = await focusOf(page);
+    await page.keyboard.press('Escape');
+    expect(await popOpen(page, kind), `Esc 한 번에 팝오버 닫힘 (Esc 때 포커스 ${ae})`).toBe(false);
+    expect(await bandOf(page), '띠 그대로 — 속(st.band)').toEqual({ axis: 'row', i: 1 });
+    expect(await picked(page, 'row', 1), '띠 그대로 — 표시(is-picked)').toBe(true);
+    /* ③ 기록만(판정 안 함 · 단언 0) */
+    const ae2 = await focusOf(page);
+    await page.keyboard.press('Escape');
+    const d = `팝오버 닫은 뒤 Esc 한 번 더 → 띠 속 ${JSON.stringify(await bandOf(page))} · 표시 ${await picked(page, 'row', 1) ? '켜짐' : '꺼짐'} · 표 고름 ${await page.evaluate(() => document.getElementById(window.__id)?.classList.contains('selected'))} · 그때 포커스 ${ae2}`;
+    test.info().annotations.push({ type: `E1③ ${kind}`, description: d });
+    console.log(`[E1③ ${kind}]`, d);
+    expect(await rows(page), '행 그대로').toEqual(ALL);
+    expect(errs).toEqual([]);
+  });
+}
+
+/* ② 지디 261202 — Esc 로 띠가 풀리면 속(st.band)과 표시(is-picked)가 «같이»(같은 틱에) 풀린다. 29c2f00dd 에선 표시가 다음 rAF 까지 남아 바닥 46f608b19 에서도 빨강.
+   전제 = 표시 0 ∧ 다음 ⌫ 가 «그 행만» 지우지 않음. 그때 표가 아직 골라져 있으면 ⌫ = 표 통째 지움(«띠 없이 표만» 규칙) — 단언 말고 기록(E1② ⌫). */
+test('E1② 캔버스 포커스(body) Esc = 띠 풀림 — 속·표시 같이 · 다음 ⌫ 는 그 행만 안 지움(꼴 기록)', async ({ page }) => {
+  const errs = await setup(page);
+  await tapBand(page, 'row', 1);
+  await page.evaluate(() => { document.activeElement?.blur?.(); });
+  expect(await page.evaluate(() => document.activeElement === document.body), '[전제] 포커스 body').toBe(true);
+  await page.keyboard.press('Escape');
+  const now = await page.evaluate(() => ({ band: window.tblPickedBand(document.getElementById(window.__id)),
+    shown: !!document.querySelector(`#ss-handles-overlay > .grd-headband.is-picked[data-tbl-for="${window.__id}"]`) }));   // 한 evaluate = 같은 틱
+  expect(now, 'Esc 직후 같은 틱: 속 null ∧ 표시 0').toEqual({ band: null, shown: false });
+  await page.keyboard.press('Backspace');
+  const after = await rows(page);
+  expect(after, '다음 ⌫ 가 그 행(B)만 지우지 않음').not.toEqual(['A', 'C']);
+  const d = `Esc 뒤 ⌫ → 표 ${after ? '남음 · 행 ' + JSON.stringify(after) : '통째 지워짐(«띠 없이 표만» 규칙)'}`;
+  test.info().annotations.push({ type: 'E1② ⌫', description: d });
+  console.log('[E1② ⌫]', d);
+  expect(errs).toEqual([]);
+});
+
+for (const kind of ['color', 'stroke']) {
+  test(`E1 [대조] 띠 없이 표만 고른 채 ${kind === 'color' ? '색 고르기' : '선 ⫶'} 팝오버 → Esc = 팝오버 닫힘(옛 그대로)`, async ({ page }) => {
+    const errs = await setup(page);
+    await openPop(page, kind);
+    await page.keyboard.press('Escape');
+    expect(await popOpen(page, kind), '팝오버 닫힘').toBe(false);
+    expect(errs).toEqual([]);
+  });
+}
