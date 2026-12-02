@@ -149,17 +149,32 @@ test('N2 [음성] 패딩 0 왕복 — 폭 그대로 · stackW 안 남긴다', as
   await page.locator('#ss-to-stack-btn').click(); await expect(page.locator('#ss-to-free-btn')).toBeVisible(); expect(await widthOf(page, text)).toBe(w0);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
-test('N3 [음성] 옛 stack 저장본 꼴(stackW 300 · 패딩 40) — 폭 220 · 뜻 300 이 왕복에도 그대로', async ({ page }) => {
-  const { errs, text } = await padScene(page, 40, 300); const read = () => page.evaluate((id) => { const e = document.getElementById(id); return [e.offsetWidth, e.dataset.stackW]; }, text);
-  expect(await read(), '[전제] 저장본 값').toEqual([220, '300']);
-  await trip(page); expect(await read(), '왕복').toEqual([220, '300']);
+/* 62 IAL-FRAME-SIZE-PAD-01 — 옛 기대 «stackW − 2·pad»(현빈 10-11)를 지디 11505(Figma · Fixed 자식은 패딩에 안 깎임)로. N3 은 둘로 나눈다:
+   N3a 옛 저장본(인라인 220 · 뜻 300 · 패딩 40)은 «열기만»으론 220 그대로 · 저장 바이트 무변 / N3b 패딩을 만지면 300 · 왕복에도 300. */
+const oldSaved = async (page) => { const r = await padScene(page, 40); await page.evaluate(({ text }) => { const t = document.getElementById(text); t.dataset.stackW = '300'; t.style.width = '220px'; t.style.alignSelf = 'center'; window.clearHistory?.(); }, r); return r; };
+const reopen296 = (page) => page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); });
+const bytesOf = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); return [e.offsetWidth, e.getAttribute('style'), e.dataset.stackW]; }, id);
+test('N3a [음성] 옛 stack 저장본 꼴(인라인 220 · stackW 300 · 패딩 40) — 열기만으론 220 그대로 · 저장 바이트 무변', async ({ page }) => {
+  const { errs, text } = await oldSaved(page);
+  const b0 = await bytesOf(page, text); expect([b0[0], b0[2]], '[전제] 저장본 값').toEqual([220, '300']);
+  const ser0 = await page.evaluate(() => window.serializeProject()); expect(ser0, '[전제] 저장 바이트에 옛 인라인 220').toContain('width: 220px');
+  await reopen296(page);
+  expect(await bytesOf(page, text), '다시 열기 — 폭·인라인 style·뜻 그대로').toEqual(b0);
+  expect(await page.evaluate(() => window.serializeProject()), '다시 저장 — 옛 인라인 220 그대로(열기가 다시 파생 안 함)').toContain('width: 220px');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
-test('N4 [음성] free 에서 폭을 바꾸면 그 폭이 새 뜻 — 기존 규약(500 − 2·40)', async ({ page }) => {
+test('N3b 옛 저장본 꼴 — 패딩을 만지면 Fixed 뜻 300 으로(안 깎임) · 왕복에도 300', async ({ page }) => {
+  const { errs, text } = await oldSaved(page); const read = () => page.evaluate((id) => { const e = document.getElementById(id); return [e.offsetWidth, e.dataset.stackW]; }, text);
+  expect(await read(), '[전제] 저장본 값').toEqual([220, '300']);
+  await padTo(page, 30); await expect.poll(read, '패딩 만짐 → 300').toEqual([300, '300']);
+  await trip(page); expect(await read(), '왕복').toEqual([300, '300']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('N4 [음성] free 에서 폭을 바꾸면 그 폭이 새 뜻 — Fixed 500 그대로(패딩 40 에 안 깎임 · 62 지디 11505)', async ({ page }) => {
   const { errs, text } = await padScene(page, 40); await toFree(page);
   await page.evaluate((id) => { document.getElementById(id).style.width = '500px'; }, text);
   await page.locator('#ss-to-stack-btn').click(); await expect(page.locator('#ss-to-free-btn')).toBeVisible();
-  expect(await page.evaluate((id) => { const e = document.getElementById(id); return [e.offsetWidth, e.dataset.stackW]; }, text)).toEqual([420, '500']);
+  expect(await page.evaluate((id) => { const e = document.getElementById(id); return [e.offsetWidth, e.dataset.stackW]; }, text)).toEqual([500, '500']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 /* ⌘G 틀(style.width 100%) — 도형 둘을 묶고 stack. 묶기까지 장면, stack 단추·패딩 칸은 진짜. */
@@ -176,11 +191,11 @@ test('F12 ⌘G 틀 100% — 도형 폭 150 이 stack 에서 안 늘어난다', a
   expect([await widthOf(page, a), await widthOf(page, b)]).toEqual([150, 150]); expect(await page.evaluate((id) => document.getElementById(id).style.width, f)).toBe('100%');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
-test('F13 ⌘G 틀 100% — 도형 80 · 패딩 50 에서 폭이 안 풀린다(하한 20)', async ({ page }) => {
+test('F13 ⌘G 틀 100% — 도형 80 · 패딩 40·50 에서 Fixed 80 그대로(안 풀리고 안 깎임 · 62 지디 11505)', async ({ page }) => {
   const { errs, a } = await shapeWrap(page, 80);
   await page.locator('#ss-to-stack-btn').click(); await expect(page.locator('#ss-to-free-btn')).toBeVisible();
-  await padTo(page, 40); await expect.poll(() => widthOf(page, a), '패딩 40').toBe(20);
-  await padTo(page, 50); await expect.poll(() => widthOf(page, a), '패딩 50').toBe(20);
+  await padTo(page, 40); await expect.poll(() => widthOf(page, a), '패딩 40').toBe(80);
+  await padTo(page, 50); await expect.poll(() => widthOf(page, a), '패딩 50').toBe(80);
   await padTo(page, 0); await expect.poll(() => widthOf(page, a), '패딩 0').toBe(80);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
