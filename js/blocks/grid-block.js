@@ -822,6 +822,9 @@ function _gridSetFrozenWidth(block, v) {
   if (block.dataset.overlayFrozenWidth) block.dataset.overlayFrozenWidth = v + 'px';
 }
 /* ══ ★T5-⒜ — 「패딩제외를 했는데 모서리 핸들 조작했더니 풀려버린다」 (현빈 2026-10-07 · 지디 판정 ⒜) ══
+ *  ★★뒤집음(현빈 11585 · 330 Fixed · 329) — 켜진 채 폭을 바꾸면(손잡이·W칸·updateGridBlock{width}) 끄지 «않고»
+ *    data-fb-w 에 적는다(_gridFbOn · drag-utils setFullBleedWidth). 아래 「명시 폭이 이긴다 ⇒ 끈다」는 그 전 결정이다.
+ *    이 함수가 남은 자리 = 켬이 Fixed 를 못 받는 곳(자유 프레임 자식 · fitGridWidthToFreeFrame want) 뿐.
  *  ⛔설계는 ★안 바꾼다 — :2488 의 「명시 폭이 이긴다 · 둘은 같이 설 수 없다」는 그대로다.
  *    그 배타는 까닭이 ★살아 있다: 그걸 느슨하게 하면 현빈 2026-10-01 사고(grd_ts0he_lvy913j ·
  *    「왼쪽은 붙고 오른쪽만 패딩」)가 돌아온다. 그래서 «공존»으로 풀지 않는다.
@@ -843,6 +846,7 @@ function _gridDropFullBleedForManualWidth(block) {
      ★그 줄이 ★안 돌아 ★음수마진이 ★그대로 남는다(= 폭은 명시 500px 인데 마진은 -32px 인 ★반쪽 세트).
      ★실측 2026-10-07: 먼저 껐더니 F1 의 마진 단언이 ★빨강이었다 — ★내가 더한 것이 ★이미 있던 것을 껐다. */
   window.clearBlockFullBleed?.(block);
+  delete block.dataset.fbW;   // ★리뷰 330-r1 ④ 끄면 Fixed 키도(찌꺼기면 섹션에서 다시 켤 때 옛 Fixed 폭이 나온다)
   block.dataset.fullBleed = 'false';
   /* 패널이 «이 블럭»을 보여주는 중이면 체크도 같이 내린다.
      ⛔안 내리면 「DOM 은 껐는데 패널만 켜진」 ★새 거짓말이 생긴다(둘을 같이 재는 단언이 그걸 잡는다). */
@@ -858,6 +862,12 @@ function _gridDropFullBleedForManualWidth(block) {
     if (cb && badge && block.id && badge.getAttribute('data-copy-id') === block.id) cb.checked = false;
   } catch (_) { /* 패널이 없는 판(단독 렌더·내보내기)에서는 할 일이 없다 */ }
   return true;
+}
+
+/** ★330 — 켜짐이 Fixed 폭(data-fb-w)을 받는 그리드인가(흐름 · 안 떠 있음 · 자유 프레임 자식 아님 — 그 자식은 켜면 프레임 끝까지가 정의다). */
+function _gridFbOn(block) {
+  return block.dataset.fullBleed === 'true' && block.dataset.overlayBlock !== 'true' && !gridFreeFrameChild(block)
+    && (window.effectiveSectionPadX?.(block) || 0) > 0;   // ★리뷰 330-r1 ③ 뚫을 패딩 0 = Fixed 자리 없음(프레임·에셋·cert·배너02·심플카드와 같은 자) — 옛 길(키 폭 · T5-⒜)
 }
 
 function applyGridOwnWidth(block, px) {
@@ -878,9 +888,14 @@ function applyGridOwnWidth(block, px) {
       return Math.round(avail);
     }
   }
+  if (_gridFbOn(block) && window.setFullBleedWidth) {     // ★330 켜진 채 폭 = data-fb-w(온 폭으로 죔) · 켬 유지(T5-⒜ 뒤집음)
+    const w = window.setFullBleedWidth(block, v);
+    renderGridBlock(block);
+    return w;
+  }
   block.dataset.gridWidth = String(v);
   delete block.dataset.gridWidthAuto;                      // 사람이 정한 폭 — 자동 출처 표시를 뗀다(updateGridBlock 과 같은 규칙)
-  _gridDropFullBleedForManualWidth(block);                 // ★T5-⒜ 사람이 정한 폭 ⇒ 패딩제외 표식도 같이 끈다
+  _gridDropFullBleedForManualWidth(block);                 // ★T5-⒜ 사람이 정한 폭 ⇒ 패딩제외 표식도 같이 끈다(켬이 Fixed 를 못 받는 자리만 여기 온다)
   if (block.dataset.overlayBlock === 'true') _gridSetFrozenWidth(block, v);
   renderGridBlock(block);
   return v;
@@ -2940,7 +2955,8 @@ function renderGridBlock(block) {
      키가 있으면 「좌우 패딩 제외」(calc(100%+2·pad))와 «같이 설 수 없다» — 명시 폭이 이긴다.
      그래서 패딩제외의 흔적(음수 마진·calc 폭)을 걷고 그 함수는 «안» 부른다. ⛔dataset.fullBleed 는 안 지운다
      (켬/끔 상태는 사용자 것이다 — 키를 지우면 다시 패딩제외로 돌아간다). */
-  const ownW = floating ? null : getGridWidth(block);
+  /* ★330 두 키 규칙: 켬 ⇒ data-fb-w 가 이긴다(키 폭 안 봄 · applyBlockFullBleed 가 그린다) · 끔 ⇒ data-grid-width 가 이긴다. 켜기는 여전히 data-grid-width 를 지운다. */
+  const ownW = floating || (_gridFbOn(block) && block.dataset.fbW) ? null : getGridWidth(block);   // ★리뷰 330-r2 ③ 패딩 0 = 켬 아님(prop-grid 칸·updateGridBlock 과 같은 판정)
   if (ownW !== null) {
     if (block.dataset.fullBleed === 'true') window.clearBlockFullBleed?.(block);
     block.style.width = ownW + 'px';
@@ -3843,6 +3859,7 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
     rowRuleInset: block.dataset.rowRuleInset,
     rowRuleSpan: block.dataset.rowRuleSpan,
     gridWidth: block.dataset.gridWidth,   // G2-a
+    fbW: block.dataset.fbW,               // ★330 — 켜진 채 W 는 여기 쓴다(롤백도 같이)
     cellPadY: block.dataset.cellPadY,     // 제4안 — 칸 위아래 여백
     gridWidthAuto: block.dataset.gridWidthAuto,   // F3 후속 — 출처 표시도 같이 되돌린다
     blockOutline: block.dataset.blockOutline,     // G17 — 블럭 외곽선
@@ -3914,7 +3931,12 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
   if (partial.width !== undefined) delete block.dataset.gridWidthAuto;   // 사람이 정한 폭 — 자동 출처 표시를 뗀다
   /* ★T5-⒜ — 폭을 «세울» 때만. ⛔widthUnset(width:null = 자동으로 되돌리기)은 제외한다 —
      그때는 ownW===null 로 가 패딩제외가 되살아나야 맞다(그 되살림이 :2508 의 일이다). */
-  if (partial.width !== undefined && !widthUnset) _gridDropFullBleedForManualWidth(block);
+  if (partial.width !== undefined && _gridFbOn(block) && window.setFullBleedWidth) {
+    /* ★330 — 켜진 채 W = data-fb-w(켬 유지 · T5-⒜ 뒤집음) · width:null = 온 폭으로(키 지움). data-grid-width 는 옛 값 그대로(끄면 그 폭). */
+    if (widthUnset) delete block.dataset.fbW; else applied.width = window.setFullBleedWidth(block, Number(next.gridWidth));   // 응답 = 죈 값
+    if (before.gridWidth === undefined) delete block.dataset.gridWidth; else block.dataset.gridWidth = before.gridWidth;
+  } else if (partial.width !== undefined && !widthUnset) _gridDropFullBleedForManualWidth(block);
+  else if (widthUnset) delete block.dataset.fbW;   // ★리뷰 330-r2 ① 패딩 0 자리의 width:null 도 옛 Fixed 키 지움
   try {
     renderGridBlock(block);
   } catch (e) {

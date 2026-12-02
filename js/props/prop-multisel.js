@@ -610,7 +610,7 @@ export function alignFlowBlock(b, dir) {
 }
 
 function _applyFlowAlign(blocks, dir) {
-  blocks.forEach(b => alignFlowBlock(b, dir));
+  blocks.forEach(b => { alignFlowBlock(b, dir); window.reapplyFixedFullBleed?.(b); });   // ★리뷰 330-r3 ② Fixed 자리는 정렬에서 읽는다(editor.js 부모 기준 정렬과 같은 줄)
   window.pushHistory?.('블록 정렬');
   showFlowMultiSelPanel();
 }

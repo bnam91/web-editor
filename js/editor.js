@@ -2671,7 +2671,10 @@ function alignSelectedToParent(dir) {
   const ALIGN_SEL = FLOW_BLOCK_SEL_SELECTED + ', .shape-block.selected';
   const blocks = [...document.querySelectorAll(ALIGN_SEL)].filter(b => b.closest('.section-block'));
   if (!blocks.length) return; // 섹션만 선택/무선택 등 대상 없으면 no-op
-  blocks.forEach(b => { b.style.alignSelf = val; }); // 선택 상태(.selected)는 그대로 유지
+  blocks.forEach(b => {
+    b.style.alignSelf = val;
+    window.reapplyFixedFullBleed?.(b);   // ★330 그리드 Fixed 폭(data-fb-w)은 자리를 정렬에서 읽는다 — 정렬이 바뀌면 다시(키 없으면 무동작)
+  }); // 선택 상태(.selected)는 그대로 유지
   window.pushHistory?.('부모 기준 정렬');
   window.scheduleAutoSave?.();
 }

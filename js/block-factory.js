@@ -2740,7 +2740,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
   rows.forEach(row => {
     const units = shells.has(row) ? topLevelBlocksOf(row).filter(x => !_insideShapeFrame(x, row)) : [row];
     units.forEach(b => {
-      if (isShapeFrame(b) || _bleedBox.has(b) || !/^[\d.]+px$/.test(b.style.width) || b.offsetWidth >= ss.clientWidth) return;
+      if (isShapeFrame(b) || _bleedBox.has(b) || !(/^[\d.]+px$/.test(b.style.width) || b.dataset.fbW) || b.offsetWidth >= ss.clientWidth) return;   // fbW = 330 Fixed(min(px, …)) 도 px 폭과 같다
       const r = b.getBoundingClientRect();
       _bleedBox.set(b, { left: Math.round((r.left + r.width / 2 - _originX) / _scale - b.offsetWidth / 2), width: b.offsetWidth });
     });

@@ -295,14 +295,30 @@ function effectiveSectionPadX(el) {
   return sectionPadX(el);
 }
 
-/** dataset.fullBleed 가 'true' 일 때만 폭·마진 세트를 «덮어쓴다». 적용한 padX 를 돌려준다(껐으면 0). */
-function applyBlockFullBleed(el) {
-  if (!el?.style || el.dataset?.fullBleed !== 'true') return 0;   // 기본 «끔» — 무접촉
+/** dataset.fullBleed 가 'true' 일 때만 폭·마진 세트를 «덮어쓴다». 적용한 padX 를 돌려준다(껐으면 0).
+ *  on — 켬 판정을 부르는 쪽이 줄 때(에셋 = usePadx · 페이지 기본값). 안 주면 dataset.fullBleed.
+ *  ★330(현빈 11585 · Figma «W Fixed») — data-fb-w 가 있으면 폭 = min(fbW, 온 폭) · 자리 = 제 가로 정렬(align-self)대로
+ *    온 폭 «안»에서 왼(바깥 끝) / 가운데 / 오른(바깥 끝). 정렬 없음 = 가운데. 키 없음 = 옛 온 폭(옛 문서 바이트 그대로).
+ *    마진 둘의 합 + 폭 = 100% 로 맞춰 둔다 — 그래서 flex 열·row·블록 어디서든 같은 자리다(align-self 가 안 움직인다). */
+function applyBlockFullBleed(el, on = el?.dataset?.fullBleed === 'true') {
+  if (!el?.style || !on) return 0;   // 기본 «끔» — 무접촉
   const padX = effectiveSectionPadX(el);
-  if (padX <= 0) return 0;
-  el.style.marginLeft  = -padX + 'px';
-  el.style.marginRight = -padX + 'px';
-  el.style.width       = `calc(100% + ${padX * 2}px)`;
+  if (padX <= 0) return 0;   // shortcut: 뚫을 패딩 0 이면 fbW 도 안 건다(그때 온 폭 = 내용 폭) — 패딩 0 에서 Fixed 가 필요해지면 여기
+  const fbW = parseFloat(el.dataset.fbW);
+  if (fbW > 0) {
+    const W = `min(${fbW}px, 100% + ${padX * 2}px)`;   // ⛔안에 calc( 를 겹치지 않는다 — 크롬이 직렬화에서 벗겨 내 저장 바이트·«calc 면 지운다» 판정이 갈린다
+    const p = el.parentElement;
+    const as = el.style.alignSelf || (p?.classList?.contains('row') ? p.style?.alignSelf : '') || '';
+    const side = /start|left/.test(as) ? 'l' : /end|right/.test(as) ? 'r' : 'c';
+    const rest = `calc(100% + ${padX}px - ${W})`, half = `calc((100% - ${W}) / 2)`;
+    el.style.marginLeft  = side === 'l' ? -padX + 'px' : side === 'r' ? rest : half;
+    el.style.marginRight = side === 'r' ? -padX + 'px' : side === 'l' ? rest : half;
+    el.style.width       = W;
+  } else {
+    el.style.marginLeft  = -padX + 'px';
+    el.style.marginRight = -padX + 'px';
+    el.style.width       = `calc(100% + ${padX * 2}px)`;
+  }
   /* ⚠️maxWidth 가 남아 있으면 폭이 «안 넓어진다» — 프레임은 inline `max-width:100%` 를 달고 태어난다.
      ★그래서 «원래 값을 적어 두고» 푼다. 실측(2026-09-10, 프레임): 적어 두지 않으면 끌 때
        max-width:none 이 남아 860px 가 안 잘리고 «섹션 밖으로 삐져나간 채» 굳었다.
@@ -312,12 +328,38 @@ function applyBlockFullBleed(el) {
   return padX;
 }
 
+/** ★330 — 켜진 블럭의 «온 폭»(부모 내용 폭 + 2×뚫는 패딩) = data-fb-w 의 상한. 잴 수 없으면 0. */
+function fullBleedSpan(el) {
+  const p = el?.parentElement;
+  if (!p || typeof getComputedStyle !== 'function') return 0;
+  const cs = getComputedStyle(p);
+  const inner = p.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  return inner > 0 ? Math.round(inner + 2 * effectiveSectionPadX(el)) : 0;
+}
+/** ★330 — 켜진 블럭에 사람이 정한 폭을 적는 «문 하나»(W칸·손잡이). 온 폭으로 죄어 data-fb-w 에만 적는다 — 그리기는 부르는 쪽(제 렌더 · applyBlockFullBleed).
+ *  온 폭 이상 = 키를 «지운다»(키 없음 = 온 폭 · 그리드 t13D-09 «그릇 폭 이상 = 키 없음»과 같은 꼴 — 세로만 끈 모서리 틱이 키를 안 만든다).
+ *  @returns 그려질 px */
+function setFullBleedWidth(el, px) {
+  const span = fullBleedSpan(el), n = Number(px);
+  if (!Number.isFinite(n) || n <= 0) return Number(el.dataset.fbW) || span;   // ★리뷰 330-r1 ⑦ 문 하나의 가드 — 숫자 아님·0 이하는 안 쓴다(지금 그려진 폭을 돌려준다)
+  if (span > 0 && n >= span - 0.5) { delete el.dataset.fbW; return span; }
+  const v = Math.max(1, Math.round(n));
+  el.dataset.fbW = String(v);
+  return v;
+}
+
+/** ★330(그리드 Fixed · 리뷰 330-r3 ②) 정렬을 바꾼 뒤 Fixed(data-fb-w) 블럭의 자리(마진)를 다시 — 키 없으면·떠 있으면 무동작(0.9.14 = 그리드만 키를 쓴다) */
+function reapplyFixedFullBleed(el) {
+  if (!el?.dataset?.fbW || el.dataset.overlayBlock === 'true') return;
+  applyBlockFullBleed(el);
+}
+
 /** 패딩제외를 끌 때 «그 흔적만» 지운다. 자연 폭 복원은 호출부 몫(제 규약을 아는 건 호출부다). */
 function clearBlockFullBleed(el) {
   if (!el?.style) return;
   el.style.marginLeft  = '';
   el.style.marginRight = '';
-  if (!el.style.width || el.style.width.includes('calc')) el.style.width = '';
+  if (!el.style.width || /calc|min\(/.test(el.style.width)) el.style.width = '';   // min( = 330 Fixed 폭
   if (el.dataset?.fbMaxW !== undefined) {         // 켤 때 적어 둔 «원래» maxWidth 로 되돌린다
     el.style.maxWidth = el.dataset.fbMaxW;
     delete el.dataset.fbMaxW;
@@ -2110,6 +2152,8 @@ export {
   sectionPadX,
   applyBlockFullBleed,
   clearBlockFullBleed,
+  fullBleedSpan,
+  setFullBleedWidth,
   isFlowAnchorBlock,
   findFlowAnchorSelected,
   showNoSelectionHint,
@@ -2146,6 +2190,9 @@ window.isInlineAbsolute           = isInlineAbsolute;
 window.sectionPadX               = sectionPadX;        /* ★«조회» 물음 — ★template-system 이 쓴다 */
 window.applyBlockFullBleed        = applyBlockFullBleed;
 window.clearBlockFullBleed        = clearBlockFullBleed;
+window.fullBleedSpan              = fullBleedSpan;
+window.setFullBleedWidth          = setFullBleedWidth;
+window.reapplyFixedFullBleed      = reapplyFixedFullBleed;
 window.isFlowAnchorBlock          = isFlowAnchorBlock;
 window.findFlowAnchorSelected     = findFlowAnchorSelected;
 window.showNoSelectionHint        = showNoSelectionHint;
