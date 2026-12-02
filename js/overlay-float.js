@@ -836,7 +836,11 @@ export function bindFloatMoveDrag(posEl) {
        ⇒ 두 공간을 이름으로 구분한다 — freeSpace=true 면 startLeft/Top 은 «출력(보이는 자리)»
          공간, false 면 «raw» 공간. 정방향을 걸 쪽만 raw 로 되돌린다. */
     let freeSpace = e.metaKey;
-    if (!freeSpace) [startLeft, startTop] = _toRawStart(startLeft, startTop);
+    /* 180 회송(G3 · qa0920b A4) — 탄성 «밖»(섹션 밖)에서 시작하면 역함수가 raw 시작을 보이는 자리보다 바깥에 둔다(최대 저항 몫 29.5).
+       놓는 자리 = 보이는 시작 + 커서 이동 ⇒ raw 에서 이 차를 뺀다. 역함수 다시 걸 때(⌘ 뗌) 새로 · 프레임 밖 갈아타기(날 자리 시작) = 0 · 섹션 넘나들기 = 그대로. */
+    let _rawOff = [0, 0];
+    const _toRawStartOff = (l, t) => { const r = _toRawStart(l, t); _rawOff = [r[0] - l, r[1] - t]; return r; };
+    if (!freeSpace) [startLeft, startTop] = _toRawStartOff(startLeft, startTop);
     /* ★직전 이벤트의 커서 자리 — 드래그 «도중» ⌘를 누르거나 떼면 기준점을 다시 잡아야 하는데,
        그때 기준 커서를 «이번» 이벤트로 잡으면 직전 이벤트→이번 이벤트 사이의 이동량이
        통째로 삼켜진다(실측 20px 증발). 직전 자리를 기억해 그 델타를 살린다. */
@@ -881,7 +885,7 @@ export function bindFloatMoveDrag(posEl) {
       if (trulyFree !== freeSpace) {
         const curL = parseFloat(posEl.style.left) || 0;
         const curT = parseFloat(posEl.style.top) || 0;
-        [startLeft, startTop] = trulyFree ? [curL, curT] : _toRawStart(curL, curT);
+        [startLeft, startTop] = trulyFree ? [curL, curT] : _toRawStartOff(curL, curT);
         startClientX = lastClientX; startClientY = lastClientY;
         freeSpace = trulyFree;
       }
@@ -900,7 +904,7 @@ export function bindFloatMoveDrag(posEl) {
           _applyOverlayPos(posEl, nx, ny);
           /* ★300행 차례(261127 · 지디 결정 ㉠) — nx/ny 는 이미 «커서 날 자리»(탄성 전)다. 옛 판은 이걸 탄성 «출력»으로 보고 _toRawStart 로 되돌려
              이 한 사건에 섹션 가장자리를 넘으면 탄성(자석·저항)을 건너뛰었다(손 1·2 걸음 = 커서 따라감 · 4 걸음 = 자석에 붙음). 날 자리 그대로 시작점 → 아래 탄성이 한 번 건다. */
-          [startLeft, startTop] = [nx, ny]; startClientX = ev.clientX; startClientY = ev.clientY;
+          [startLeft, startTop] = [nx, ny]; startClientX = ev.clientX; startClientY = ev.clientY; _rawOff = [0, 0];
         }
       }
       const hover = (!trulyFree && !inFrame && window._findSectionAt) ? window._findSectionAt(ev.clientX, ev.clientY) : null;   // t13D-06 — 프레임 안 오버레이는 섹션을 안 넘나든다
@@ -936,7 +940,7 @@ export function bindFloatMoveDrag(posEl) {
          shortcut: 회전한 것은 건너뛴다(가이드가 회전 «전» 상자로 잰다) — 회전 상자 기준선이 필요해지면 rotatedAABB 로 엣지를 바꿔 넘긴다. */
       const SG = window.SmartGuides, _guide = !!SG && !trulyFree && !(rotDeg % 360);
       if (_guide) { const sn = SG.snapPosition(cx, cy, posEl, box, zoom); cx = sn.left; cy = sn.top; }
-      _dropAt = (!trulyFree && !inFrame) ? [cx, cy] : null;
+      _dropAt = (!trulyFree && !inFrame) ? [cx - _rawOff[0], cy - _rawOff[1]] : null;
       if (!trulyFree) {
         // ★회전 보정 — 탄성 클램프도 «화면에 실제로 보이는» 축정렬 박스(clampW×clampH)
         //   기준으로 해야 한다. 프레임 중심(회전 원점, transform-origin:center center)은
