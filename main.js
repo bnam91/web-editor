@@ -2720,7 +2720,12 @@ const DIFF_PAYLOAD_MAX = 8 * 1024 * 1024;
 /* ★FILE-OUTSIDE-NOTIFY-TIMING-01(현빈 11556 «(나)» · 지디 261201) — 앱으로 돌아올 때 렌더러가 묻는다: 열린 프로젝트 파일이 밖에서 바뀌었나. 읽기만(쓰기 0 · 도장 안 바꿈 —
    같은 내용 다시 쓰기의 새 ino·시각만 갈아 둔다 = 저장 직전 비교와 같은 자). unknown = false — 잠깐 못 읽음(EBUSY)으로 상자를 띄우지 않는다(저장 직전 비교는 그대로 안전 쪽). */
 ipcMain.handle('projects:outside-check', (_e, { projectId } = {}) => {
-  try { const p = projectId ? _resolveProjectJsonPath(String(projectId)) : null; return { ok: true, changed: !!(p && _projOutsideChanged(p, false)) }; }
+  try {
+    const p = projectId ? _resolveProjectJsonPath(String(projectId)) : null;
+    if (!(p && _projOutsideChanged(p, false))) return { ok: true, changed: false };
+    const st = fs.statSync(p);   // 리뷰 53-r1 ① 지금 파일 도장 — 렌더러 «나중에» 가 같은 판이면 다시 안 묻는다(또 바뀌면 다르다)
+    return { ok: true, changed: true, stamp: `${st.ino}:${st.mtimeMs}:${st.size}` };
+  }
   catch (e) { return { ok: false, reason: 'exception', message: e.message }; }
 });
 ipcMain.handle('projects:history-list', (_e, { projectId } = {}) => {
