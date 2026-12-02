@@ -27,7 +27,11 @@ const look = (page) => page.evaluate(() => {
   const s = document.getElementById('txt-anim-section'), b = document.getElementById('open-anim-btn');
   return { sec: s?.dataset.sec ?? null, btnTag: b?.tagName ?? null, btnCls: b?.className ?? '', btnText: (b?.textContent || '').trim(), inSec: !!(s && b && s.contains(b)),
     gifTitled: secs.filter((x) => (x.querySelector('.prop-sec-title-text, .prop-section-title')?.textContent || '').trim() === 'GIF').length,
-    last: secs[secs.length - 1]?.dataset.sec ?? null };
+    last: secs[secs.length - 1]?.dataset.sec ?? null,
+    /* 120 FULLWIDTH 지킴(탑 261202 · 지디 실측 꼴): 안 칸 폭 = 절 폭 − 왼 패딩 − 오른 패딩(= space-2 + --ui-opt-col-w 엔드슬롯 칸) · 같은 판에서 잰 값끼리 */
+    btnW: b ? b.getBoundingClientRect().width : null,
+    bsec: b?.closest('.prop-section[data-sec]')?.dataset.sec ?? null,
+    colW: ((x) => (x ? (() => { const c = getComputedStyle(x); return x.getBoundingClientRect().width - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - parseFloat(c.borderLeftWidth) - parseFloat(c.borderRightWidth); })() : null))(b?.closest('.prop-section[data-sec]')) };
 });
 
 for (const [name, make] of [['h1', "addTextBlock('h1')"], ['body', "addTextBlock('body')"], ['label', "addTextBlock('label')"], ['bullet', "addTextBlock('bullet')"], ['blank', 'addBlankTextBlock()'], ['bubble', "addSpeechBubbleBlock('left')"], ['liner', "addLinerBlock('arc-up')"]]) {
@@ -37,6 +41,21 @@ for (const [name, make] of [['h1', "addTextBlock('h1')"], ['body', "addTextBlock
     expect(r.btnTag, '[전제] GIF 단추 있음').toBe('BUTTON');
     expect(r, '★Export 절 · 전폭 단추(prop-anim-btn) · 글 · 제목 GIF 절 0 · 맨 끝 = export').toEqual(expect.objectContaining({ sec: 'export', inSec: true, gifTitled: 0, last: 'export', btnText: '애니메이션 GIF 만들기' }));
     expect(r.btnCls).toMatch(/\bprop-anim-btn\b/);
+    console.log('GIFW', name, r.btnW, r.colW);
+    expect(Math.abs(r.btnW - r.colW), `★전폭(120 지킴): 단추 ${r.btnW} = 절 안 칸 ${r.colW} (±1)`).toBeLessThanOrEqual(1);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+/* X1b 에셋·그리드·슬라이드 — 같은 단추 · 같은 «전폭» 지킴(120 줄 FULLWIDTH · 탑 261202) */
+for (const [name, make, cls] of [['asset', "addAssetBlock('standard')", 'asset-block'], ['grid', 'addGridBlock()', 'grid-block'], ['slide', 'addSlideBlock()', 'slide-block']]) {
+  test(`120 X1b ${name} — GIF 단추 = Export 절 안 칸 전폭`, async ({ page }) => {
+    const errs = await scene(page, make, cls);
+    await page.waitForSelector('#open-anim-btn', { state: 'attached' });
+    const r = await look(page);
+    expect(r.bsec, '[전제] 단추가 Export 절 안').toBe('export');
+    console.log('GIFW', name, r.btnW, r.colW);
+    expect(Math.abs(r.btnW - r.colW), `★전폭(120 지킴): 단추 ${r.btnW} = 절 안 칸 ${r.colW} (±1)`).toBeLessThanOrEqual(1);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
