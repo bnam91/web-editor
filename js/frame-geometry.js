@@ -681,7 +681,7 @@ export function applyFrameHAlignToChild(child, alignItems) {
     if (el.classList.contains('gap-block') || el.classList.contains('frame-resize-handle')) return;
     if (getComputedStyle(el).position === 'absolute') return;
     el.style.alignSelf = selfOf[alignItems] || '';
-    if (el.classList.contains('asset-block') && el.dataset.align) el.dataset.align = alignKey[alignItems] || el.dataset.align;
+    if ((el.classList.contains('asset-block') || el.dataset.textFrame === 'true') && el.dataset.align) el.dataset.align = alignKey[alignItems] || el.dataset.align;
     /* ★E133 — 자기 CSS 가 `margin: 0 auto` 인 블럭(아이콘 .icon-block · 심플카드 .canvas-block 등)은 auto 마진이 align-self 를 이긴다
        (실측: 왼/오 눌러도 Icon 326/326 · Card 178/178). ⇒ «인라인 마진이 없고 계산 좌우가 같고 > 0» 이면 정렬을 인라인 마진으로 싣는다.
        이미 이 갈래가 쓴 짝(0/auto · auto/0)이면 다시 눌러도 바꾼다 · 가운데 = 비움(CSS auto 로 돌아감). 그 밖(풀블리드 음수 마진 등)은 안 건드린다. */

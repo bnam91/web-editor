@@ -186,6 +186,12 @@ function _shapeFigmaBlock(el) {
   };
   if (gradientDef && !redact) out.gradientDef = gradientDef;
   if (el.dataset.shapeStrokeColor && !redact) out.strokeColor = el.dataset.shapeStrokeColor;   // ★도형 선 색(지디 261124 · 실측: 렌더러가 선을 «면 색»으로 칠해 Figma 선 = 회색) · 키 없는 도형은 안 실음 = 옛 JSON 바이트 · 화살촉은 캔버스처럼 면 색(color) 그대로
+  /* ★327⑤ 사각형 Corner radius — 키 있을 때만(없으면 옛 JSON 바이트) · radius(+corners) + 캔버스가 «이미 그린» path 그대로(받는 쪽 식 두 벌 금지 · 선·화살표 shapeInner 와 같은 길) */
+  if (out.shapeType === 'rectangle' && svg) {
+    const r0 = parseFloat(el.dataset.shapeRadius) || 0, rc = globalThis.cornerRadii?.readCorners(el.dataset, 'shapeRadius', r0) ?? null, p = svg.querySelector(':scope > path');   // 키 data-shape-radius(리뷰 ①)
+    /* 리뷰 2회차 ① — 캔버스 id(fill="url(#grad-…)" · filter="url(#fxsh-…)")는 내보내기에 없다(정의 = id g · 그림자 필터 0) ⇒ 걷어 svg 칠(url(#g) · 원뿔 단계 칠)을 물려받게 */
+    if ((r0 > 0 || rc?.some((v) => v > 0)) && p) { const q = p.cloneNode(false); q.removeAttribute('fill'); q.removeAttribute('filter'); out.radius = r0; if (rc) out.corners = rc; out.shapeInner = q.outerHTML; }
+  }
   { const K = ['strokeWidthTop', 'strokeWidthRight', 'strokeWidthBottom', 'strokeWidthLeft'], sw0 = Number(el.dataset.shapeStrokeWidth) || 0;   // 표준 Stroke 4-2b/4-3 — 사각형 면별(캔버스 _shapeInnerSVG 와 같은 [위,오른쪽,아래,왼쪽])
     if (out.shapeType === 'rectangle' && sw0 > 0 && K.some((k) => el.dataset[k] != null)) out.strokeSides = K.map((k) => (el.dataset[k] != null ? Math.max(0, Number(el.dataset[k]) || 0) : sw0)); }
   /* ★표준 Stroke 단계 3-2(§4c ②b) — 점선·점선 끝·꼭짓점·Miter = 캔버스가 «이미 그린» svg 값 그대로(prop-shape paintShapeLook) · 키 없는 도형은 안 싣는다 = 옛 JSON 바이트 */

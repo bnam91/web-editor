@@ -17,7 +17,7 @@ function fnBody(src, head) {
   for (; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) return src.slice(i, j + 1); }
   assert.fail('★몸통이 안 닫힌다');
 }
-const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/dom/card-unify-panel.dom.spec.js'), 'utf8'));
+const src = stripComments(fs.readFileSync(path.join(ROOT, 'tests/dom/_card-click.js'), 'utf8'));   // 79 덧 — panel 의 clickCard 가 공용 _card-click.js 로 옮김(셋이 같이 씀 · 단언 무변)
 const body = fnBody(src, 'async function clickCard(');
 
 test('V0 ★전제 — 누름 점 = 카드 가운데 x · 아래 1/8 y 그대로(점 옮기기 0)', () => {

@@ -1,7 +1,10 @@
 /* stack-padx-works.dom.spec.js — ①-가 ★스택 프레임의 ★좌우 패딩이 ★«먹는다» (현빈 2026-10-11)
  * ★현빈: 「프레임 안에서 ★스택모드 일때 프레임블럭 안에서 ★좌우패딩이 ★먹히게 바란거였거든?」
  *
- * ★★식 = ★★클램프 — `w = min( max(stackW − 2·pad, 하한), ★안쪽폭 )` · ★하한 = `minVisibleWidth`(prop-frame.js)
+ * ★★62 IAL-FRAME-SIZE-PAD-01(지디 11505 = Figma) — 아래 클램프는 ★걷혔다: Fixed 자식(stackW)은 ★패딩·프레임 폭에 ★안 깎인다(w = stackW).
+ *   «패딩이 먹는다»(현빈 10-11)는 ★Fill 자식(stackW 없음)에서 그대로다 — P1 무회귀 칸(틈 == pad)이 그것을 잠근다.
+ *   P1·P3·P5·P6·P8·P9 의 «깎임» 기대를 «Fixed 안 깎임»으로 바꿨다(옛 기대 = git log). 넘친 부분은 부모 clip 몫.
+ * (옛) ★★식 = ★★클램프 — `w = min( max(stackW − 2·pad, 하한), ★안쪽폭 )` · ★하한 = `minVisibleWidth`(prop-frame.js)
  *   ★그 식을 ★고른 ★까닭과 ★버린 둘(★계수 1 · ★비율)의 ★수는 ★그 함수 ★머리말에 있다. ⛔여기 베껴 두지 않는다(두 명부).
  *
  * ★★자 — ⛔`offsetLeft` 아님. ★`offsetParent`(=row) 기준이라 ★프레임 패딩이 ★영영 안 보인다(첫 회차에 그걸로 틀렸다).
@@ -170,7 +173,9 @@ test('P1 ⒜pad0 무변 ＋ ⒝폭 단조감소(늘어난 칸 0) ＋ ⒞틈 단�
     return { cls: r.cls, d: last.gapL - r.gapL };
   });
   console.log(`[P1] pad 0→100 에서 ★틈이 움직인 양(덮는 ${keptN}칸): ${moved.map(m => `${m.cls} ＋${m.d}`).join(' · ')}`);
-  for (const m of moved) expect(m.d, `${m.cls}: pad 100 에서 틈이 늘어야 한다(움직인 양 ${m.d})`).toBeGreaterThan(0);
+  /* 62(지디 11505) — Fixed 자식은 안 깎인다: 모든 pad 에서 폭 == stackW · 가운데라 틈도 그대로(움직인 양 0) */
+  for (const s of seen) for (const r of s.rows.filter(x => x.stackW !== null)) expect(r.w, `pad ${s.pad}: ${r.cls} Fixed 폭 == stackW`).toBe(Number(r.stackW));
+  for (const m of moved) expect(m.d, `${m.cls}: Fixed 는 pad 0→100 에서 틈이 안 움직인다(${m.d})`).toBe(0);
   expect(moved.length, '움직임을 잰 칸이 덮는 칸 수와 같다').toBe(keptN);
   /* ★음성대조 — 정렬 판정 · 대칭 · ★«stackW 가 안 박히는» 자식의 ★무회귀(틈 == pad) */
   for (const s of seen) {
@@ -220,7 +225,7 @@ test('P2 ★경계 — ★«안쪽 폭 ≤ 0»은 ★★사람 경로로 ★닿�
   }
 });
 
-test('P3 ★★하한 ★명부 — ★닿는 명부 ⊇ {글자틀, 캔버스} ＋ ★명부 밖 0건 (⛔등호 금지)', async ({ page }) => {
+test('P3 ★★Fixed 자식 전수 — pad 0~100 어디서도 폭 == stackW(하한에 닿는 칸 0 · 62 지디 11505)', async ({ page }) => {
   const { pre } = await scene(page);
   const rows = [];
   for (let pad = 0; pad <= 100; pad += 2) { await setPad(page, pad); rows.push(await page.evaluate(eval(READ))); }
@@ -258,22 +263,11 @@ test('P3 ★★하한 ★명부 — ★닿는 명부 ⊇ {글자틀, 캔버스} 
   console.log(`[P3 ★전수] 덮는 ${tbl.length}칸 · ★닿는 칸 ${닿음.length}: ${닿음.map(t => `${t.cls}/${t.sw}@pad${t.hit}`).join(' · ')}`
     + ` | ★안 닿는 칸 ${음성.length}: ${음성.map(t => `${t.cls}(sw${t.sw})`).join(' · ') || '없다'}`);
   console.log(`[P3 ★넘침] 안쪽보다 넓어진 칸이 있는 자식 ${tbl.filter(t => t.over.length).length}개`);
-  /* ⑴ ★★명부 ⊇ {도형, 글자틀, 캔버스} — ★«그 셋이 ★닿는다»를 ★이름으로 */
-  for (const want of [100, 339, 360]) {
-    const t = tbl.find(x => x.sw === want);
-    expect(t, `전제: sw=${want} 자식이 장면에 있다`).toBeTruthy();
-    expect(t.hit, `sw=${want}(${t && t.cls}) 는 사람 범위 안에서 하한에 닿는다`).not.toBeNull();
-  }
-  /* ⑵ ★★음성 칸 — ★grid(688)는 ★안 닿는다(★하한 200 보다 ★한참 넓다) */
-  const g = tbl.find(x => x.sw === 688);
-  expect(g && g.hit, 'grid(sw688)는 사람 범위에서 하한에 안 닿는다(음성 칸)').toBeNull();
-  /* ⑶ ★★★명부 ⊇ 닿음 ＋ ★★명부 밖 ★0건 — ⛔수(`== 3`)로 ★닫지 ★않는다(★흔들린다) */
-  const 명부밖닿음 = 닿음.filter(t => !예측.includes(t));
-  expect(명부밖닿음.map(t => `${t.cls}(sw${t.sw})@pad${t.hit}`), '예측 명부 밖에서 하한에 닿은 자식이 있다 — 식과 명부가 갈렸다').toEqual([]);
-  const 예측밖음성 = 예측.filter(t => t.hit === null);
-  expect(예측밖음성.map(t => `${t.cls}(sw${t.sw})`), '예측은 닿는다 했는데 안 닿은 자식이 있다 — 식과 명부가 갈렸다').toEqual([]);
-  /* ⑷ ★넘침 ★0건 */
-  expect(tbl.filter(t => t.over.length).map(t => t.cls), '안쪽 폭보다 넓어진 자식이 있다').toEqual([]);
+  /* 62(지디 11505) — 옛 «하한 명부»는 깎임이 있어야 선다. Fixed 는 안 깎이므로 ★닿는 칸 0 · ★전 pad 에서 폭 == stackW.
+     넘침(안쪽보다 넓은 Fixed · 예 grid 688 @ pad 100)은 Figma 처럼 허용 — 부모 clip 몫. */
+  for (const want of [100, 339, 360, 688]) expect(tbl.find(x => x.sw === want), `전제: sw=${want} 자식이 장면에 있다`).toBeTruthy();
+  for (const t of tbl) for (const s of rows) expect(s.rows.find(x => x.id === t.id).w, `pad ${s.pad}: ${t.cls} 폭 == stackW ${t.sw}`).toBe(t.sw);
+  void 예측; void 음성; void 닿음;   // «hit»(폭이 안 바뀐 첫 pad)는 안 깎이면 pad 2 에서 서므로 명부로 못 쓴다
 });
 
 test('P4 ★★하한이 ★«수지④»를 ★막는다 — ★글자틀 ★줄 수가 ★하한 위에서 ★불변', async ({ page }) => {
@@ -339,12 +333,12 @@ test('P5 ★★합친 것을 ★재는 자 — ★부르는 둘이 ★같은 하
     return el ? el.offsetWidth : null;
   });
   console.log(`[P5] pad 상한에서 ★도형이 멈춘 폭 ${stopped} · ★술어가 준 하한 ${got.predShape}`);
-  expect(stopped, '파생이 쓴 하한이 술어의 답과 같다').toBe(got.predShape);
+  expect(stopped, '62(지디 11505): pad 상한에서도 도형 Fixed 폭 == stackW(안 깎임)').toBe(got.shapeSw);
   /* ⑶ ★★술어가 ★두 갈래를 ★실제로 ★가른다 — ★안 가르면 ⑴⑵ 가 ★같아도 ★아무것도 ★안 잠근다 */
   expect(got.predShape, '도형과 비도형의 하한이 다르다(술어가 가른다)').not.toBe(got.predFrame);
 });
 
-test('P6 ★프레임을 ★좁혀도 — ★넘침 0 ＋ ★너비를 만지면 ★파생이 ★다시 돈다(⛔썩지 않는다)', async ({ page }) => {
+test('P6 ★프레임을 ★좁혀도 — Fixed 폭 그대로(넘침은 부모 clip) ＋ ★너비를 만져도 ★폭이 ★stackW 그대로(62 지디 11505)', async ({ page }) => {
   const { pre } = await scene(page);
   for (const [w, p] of [[200, 100], [200, 90], [200, 70], [400, 100]]) {
     await setW(page, w); await setPad(page, p);
@@ -352,10 +346,10 @@ test('P6 ★프레임을 ★좁혀도 — ★넘침 0 ＋ ★너비를 만지면
     const kept = s.rows.filter(r => r.stackW !== null);
     console.log(`[P6] 너비 ${String(s.frameW).padStart(3)} ＋ pad ${String(s.pad).padStart(3)} ⇒ 안쪽 ${String(s.inner).padStart(3)} | `
       + kept.map(r => `${r.cls} w${r.w} 넘침 L${r.outL}/R${r.outR}`).join(' | '));
-    for (const r of kept) {
-      expect(r.outL, `너비 ${w}＋pad ${p}: ${r.cls} 가 프레임을 왼쪽으로 넘쳤다(${r.outL})`).toBeLessThanOrEqual(0);
-      expect(r.outR, `너비 ${w}＋pad ${p}: ${r.cls} 가 프레임을 오른쪽으로 넘쳤다(${r.outR})`).toBeLessThanOrEqual(0);
-    }
+    expect(['hidden', 'clip'], `전제: 프레임이 넘친 부분을 자른다(부모 clip) · 잰 값 ${s.ovf}`).toContain(s.ovf);
+    /* 안쪽 ≤ 0 = 보존 포기 길(P2 몫). 재는 것 = 파생이 박은 인라인 폭 — 그려진 폭은 frame-block 이면 css/editor-blocks.css:8 max-width:100% 가
+       안쪽으로 깎는다(실측 글자틀 339 → 20 @ 너비 200＋pad 90) = 62 ①(현빈 결정 대기) 몫이라 여기서 안 잰다 */
+    if (s.inner > 0) for (const r of kept) expect(r.inlineW, `너비 ${w}＋pad ${p}: ${r.cls} Fixed 인라인 폭 == stackW`).toBe(r.stackW + 'px');
   }
   /* ★★썩음 칸 — ★pad 를 ★고정하고 ★너비만 ★바꾼다. ★파생이 ★다시 안 불리면 ★값이 ★머문다.
      ★★증명하는 칸은 ★«하한에 ★안 닿는» 자식이다(★하한에 닿은 것은 ★값이 ★같은 게 ★정답이라 ★아무것도 안 가른다). */
@@ -368,10 +362,7 @@ test('P6 ★프레임을 ★좁혀도 — ★넘침 0 ＋ ★너비를 만지면
   console.log('[P6 ★썩음 ★범위] ★재파생을 ★증명하는 칸은 ★grid ★하나다 — ★나머지 셋은 ★하한에 닿아 ★frameW 와 ★무관하므로'
     + ' ★«값이 같은 것»이 ★정답이다(⇒ ★그 셋의 ★«머물렀다»는 ★아무것도 ★안 가른다)');
   expect(pick(s1), '전제: grid(sw688)가 있다').toBeTruthy();
-  expect(pick(s2).w, `너비를 바꾸면 파생이 다시 돈다(머물면 ${pick(s1).w})`).not.toBe(pick(s1).w);
-  /* ★그리고 ★그 값이 ★식과 ★맞다 */
-  const want = Math.min(Math.max(688 - 2 * s2.pad, 200), s2.inner);
-  expect(pick(s2).w, `다시 돈 값이 식과 맞다(${want})`).toBe(want);
+  expect([pick(s1).w, pick(s2).w], '62: 너비 400·860 둘 다 grid Fixed 폭 688').toEqual([688, 688]);
   expect(pre.frameW, '전제: 시작 프레임 폭').toBe(860);
 });
 
@@ -464,8 +455,7 @@ test('P8 ★★뚜껑이 ★깎아도 ★«뜻»은 ★안 덮인다 — ★프�
   /* ⑴ ★뚜껑이 ★실제로 ★깎았다 — ★한 칸이라도 ★안쪽폭으로 ★눌렸나(⛔안 깎였으면 ★이 칸이 ★아무것도 안 잠근다) */
   const 깎인 = cutRows.filter(r => r.w < Number(r.stackW));
   console.log(`[P8] 깎인 칸 ${깎인.length}: ${깎인.map(r => `${r.cls} ${r.stackW}→${r.w}`).join(' · ') || '없다'}`);
-  expect(깎인.length, '전제: 뚜껑이 적어도 한 칸을 깎았다').toBeGreaterThan(0);
-  for (const r of cutRows) expect(r.w, `${r.cls}: 깎인 폭이 안쪽폭을 안 넘는다`).toBeLessThanOrEqual(cut.inner);
+  expect(깎인.map(r => `${r.cls} ${r.stackW}→${r.w}`), '62(지디 11505): 프레임을 줄여도 Fixed 자식은 안 깎인다').toEqual([]);
   /* ⑵ ★★«뜻»이 ★그대로다 — `dataset.stackW` 가 ★안 덮였다 */
   for (const r of cutRows) {
     const b = base.find(x => x.id === r.id);
@@ -534,9 +524,9 @@ test('P9 ★★«패딩 먼저 → 변환 나중» — ★변환 ★끝의 ★�
     const el = document.getElementById('g1');
     return Math.min(sw, window.__minVisibleWidth(el, sw));
   }, sw);
-  const want = Math.min(Math.max(sw - 2 * s.pad, floor), s.inner);
-  console.log(`[P9] 식: min(max(${sw} − 2×${s.pad}, 하한 ${floor}), 안쪽 ${s.inner}) = ${want}`);
-  expect(g.w, `변환 끝에서 파생이 돌아 폭이 식과 맞다(${want})`).toBe(want);
+  const want = sw;   // 62(지디 11505): Fixed 는 패딩에 안 깎인다(옛 식 min(max(sw − 2·pad, 하한), 안쪽))
+  console.log(`[P9] Fixed 폭 = stackW ${sw} (하한 ${floor} · 안 씀)`);
+  expect(g.w, `변환 끝 폭 == stackW(${want})`).toBe(want);
   /* ★그리고 ★틈도 ★식과 맞다 — ★«패딩이 먹었다»를 ★그림으로 */
   const wantGap = s.pad + (s.inner - g.w) / 2;
   expect(Math.abs(g.gapL - wantGap), `틈이 식과 맞다(${wantGap})`).toBeLessThanOrEqual(1);

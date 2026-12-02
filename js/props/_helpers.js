@@ -360,9 +360,9 @@ export function alignBtn(family, key, o = {}) {
  * ⛔data-align 금지(prop-text-wireup-align.js 가 data-align 단추를 «글자 정렬»로 잡는다) → data-float-align(l·c·r·t·m·b). 배선 = overlay-float.js wireFloatAlign.
  * 부르는 자: overlay-float.js floatPositionRowHTML(window 로 — 그 파일은 순수 모듈만 import) · prop-text-template.js(떠 있는 글자 Position 줄).
  */
-export function floatAlignRowHTML({ vertical = true } = {}) {   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML)
+export function floatAlignRowHTML({ vertical = true, active = '' } = {}) {   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML) · active = 눌린 칸(l·c·r · 326 덧 흐름 산 단추)
   const st = 'flex:1 1 0;min-width:0;padding:0';
-  const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — 섹션 기준`, title: `${lab} — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때`, attrs: { type: 'button', 'data-float-align': k }, style: st });
+  const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — 섹션 기준`, title: `${lab} — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때`, attrs: { type: 'button', 'data-float-align': k }, style: st, active: active === k });
   const grp = (lab, inner) => `<div class="prop-align-group" role="group" aria-label="${lab}" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">${inner}</div>`;
   return `<span class="prop-field-label" title="하나만 골랐을 때 = 섹션(부모) 기준 · 여럿 고르면 고른 것끼리">Alignment</span>`
     + `<div class="prop-row" data-float-align-row="parent" style="gap:var(--ui-space-1_5)">`
@@ -374,12 +374,19 @@ if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;
 /* ★표준 Position 6-2(현빈 확정 261124 · 0.9.14 73행 P2) — 흐름 안 블럭 = 같은 정렬 6칸을 disabled + 툴팁(숨김 아님) · 까닭 글 한 벌.
    여기(순수 모듈)에 두는 까닭: overlay-float.js 는 window 로 부르고 · 텍스트 패널·골든 하네스(vm)는 이 파일을 직접 싣는다. */
 export const POS_FLOW_WHY = '흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요';
-export function flowAlignDisabledHTML() {
-  const dis = ` disabled aria-disabled="true" title="${POS_FLOW_WHY}"`;
+export function flowAlignDisabledHTML(why = POS_FLOW_WHY) {   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
+  const dis = ` disabled aria-disabled="true" title="${why}"`;
   /* 326 POSITION-ALIGN-6-CONSISTENT-01(현빈 11577) — 흐름 안 = 가로 셋(에셋 흐름 정렬 3칸과 같은 수 · disabled + 까닭) · IAL 켜면 floatPositionRowHTML 이 여섯(부모 기준) */
-  return floatAlignRowHTML({ vertical: false }).replace(/<button /g, `<button${dis} `).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${POS_FLOW_WHY}"`);
+  return floatAlignRowHTML({ vertical: false }).replace(/<button /g, `<button${dis} `).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${why}"`);
 }
-if (typeof window !== 'undefined') { window.flowAlignDisabledHTML = flowAlignDisabledHTML; window.POS_FLOW_WHY = POS_FLOW_WHY; }
+/* 326 덧((가) 살림 · 지디 · 현빈 11505) — 텍스트 흐름 안 = 같은 가로 셋을 «산 단추»로 · 키 = 자리 요소 dataset.align(left·center·right · 에셋과 같은 키) · 키 없음 = 아무 칸도 안 눌림(자리 손 0)
+   ⛔data-align 금지(prop-text-wireup-align 이 글 정렬로 잡는다) → data-float-align l·c·r 그대로 · 떠 있지 않으면 wireFloatAlign 무동작 · 배선 = prop-text-wireup-position.js */
+export const FLOW_ALIGN_KEY = { l: 'left', c: 'center', r: 'right' };
+export function flowAlignLiveHTML(key) {
+  const k = Object.keys(FLOW_ALIGN_KEY).find((x) => FLOW_ALIGN_KEY[x] === key) || '';
+  return floatAlignRowHTML({ vertical: false, active: k }).replace('data-float-align-row="parent"', 'data-float-align-row="flow-live"');
+}
+if (typeof window !== 'undefined') { window.flowAlignDisabledHTML = flowAlignDisabledHTML; window.flowAlignLiveHTML = flowAlignLiveHTML; window.POS_FLOW_WHY = POS_FLOW_WHY; }
 
 /* ★문자열 조립은 «한 벌» — alignBtn 과 borderBtn 이 같이 쓴다(G17 에서 뽑아냄, 산출 바이트 불변).
  *   ⛔두 헬퍼에 조립을 따로 적지 마라 — 위 「하지 않는 것」 넷이 한쪽에서만 지켜지게 된다. */
