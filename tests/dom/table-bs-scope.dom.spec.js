@@ -176,3 +176,28 @@ test('C4 [대조] 띠 없이 표만 고른 채 같은 손 → ⌫ = 표 통째 �
   await page.waitForFunction(() => !document.getElementById(window.__id), null, { timeout: 3000 });
   expect(errs).toEqual([]);
 });
+
+/* E1(대성 261202 · C4 뒤 덧 재기) — C4 고침으로 패널 누름 뒤에도 띠가 남는다 ⇒ 띠 keydown(window capture)의 Esc 가지가
+   패널 팝오버의 Esc(색 고르기 = color-picker.js document capture keydown)보다 «먼저» 받아 preventDefault+stopImmediatePropagation 하면
+   Esc 한 번에 띠만 풀리고 팝오버는 안 닫힌다(짐작). 단언 = 팝오버 닫힘. 대조 = 띠 없이 같은 손 → 닫힘(옛 그대로). */
+const CP_SWATCH = '#panel-right .prop-color-swatch:has(#tbl-text-color)';   // 표 패널 글자 색 칸
+const popOpen = (page) => page.evaluate(() => { const p = document.querySelector('.goya-cp-popover'); return !!p && !p.hidden; });
+async function openPicker(page) {
+  await page.locator(CP_SWATCH).scrollIntoViewIfNeeded();
+  const rc = await waitStableRect(page, CP_SWATCH);
+  await page.mouse.click(rc.cx, rc.cy);
+  await page.waitForFunction(() => { const p = document.querySelector('.goya-cp-popover'); return !!p && !p.hidden; }, null, { timeout: 3000 });
+}
+for (const band of [true, false]) {
+  test(`E1${band ? '' : ' [대조]'} ${band ? '행 띠 고른 채' : '띠 없이 표만 고른 채'} 패널 색 고르기 팝오버 열기 → Esc = 팝오버 닫힘`, async ({ page }) => {
+    const errs = await setup(page);
+    if (band) await tapBand(page, 'row', 1);
+    await openPicker(page);
+    if (band) expect(await picked(page, 'row', 1), '[전제] 팝오버 연 뒤에도 띠 골라짐(C4 고침)').toBe(true);
+    const ae = await page.evaluate(() => document.activeElement?.tagName + '.' + (document.activeElement?.className || ''));
+    await page.keyboard.press('Escape');
+    expect(await popOpen(page), `Esc 한 번에 팝오버 닫힘 (Esc 때 포커스 ${ae})`).toBe(false);
+    expect(await rows(page), '행 그대로').toEqual(ALL);
+    expect(errs).toEqual([]);
+  });
+}
