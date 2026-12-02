@@ -73,7 +73,8 @@ test('327⑤r3 W3 ③ 24 → 0 = 블럭 바이트 처음 그대로(빈 style 0)'
   expect(await bytes(page), '★바이트 같음').toBe(b0);
   await reopen(page);
   await setNum(page, 'shape-radius-number', 24);
-  await page.evaluate(() => window.updateShapeBlock(window.__rr, { shapeType: 'ellipse' }));   // 종류 바꿈 = 같은 길(빈 style 치움) await page.evaluate(() => window.updateShapeBlock(window.__rr, { shapeType: 'rectangle' })); await raf2(page);
+  await page.evaluate(() => window.updateShapeBlock(window.__rr, { shapeType: 'ellipse' }));
+  await page.evaluate(() => window.updateShapeBlock(window.__rr, { shapeType: 'rectangle' })); await raf2(page);   // 종류 바꿈 = 같은 길(빈 style 치움)
   expect(await bytes(page), '★종류 바꿈 되돌림도 빈 style 0').not.toMatch(/ style=""/);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
