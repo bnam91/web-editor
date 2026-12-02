@@ -5,15 +5,22 @@
  *   ⛔update 는 «바꾸지 않는 판»(dev 기준 또는 S0 커밋)에서만. 일부러 표 꼴을 바꾸는 단계가 생기면 머리말에 날짜·사유를 적고 간다.
  * 양성대조: TBL_GOLDEN_MUT=1 → 표 하나의 칸 글 한 글자를 바꾼 뒤 잰다 = 셋 다 빨강이어야 이 자가 «본다».
  * id 는 genId 무작위라 «처음 나온 차례»로 ID0.. 에 바꿔 견준다(HTML · JSON 같은 표).
- * ⚠️픽셀 골든은 뜬 기계(srv)의 글꼴 그림이다 — 다른 기계에서 빨강이면 먼저 그 기계에서 dev 판으로 update 해 견줄 것.
+ * ⚠️픽셀 골든은 뜬 기계의 글꼴 그림이다 — 픽셀 단언은 _machine.json 기계(지금 인텔)에서만 · 다른 기계는 n·colors 적기만(지디 261202 ⓒ).
  * 261130 다시 뜸(인텔 · train ba68d5a8a): HTML = 섹션 툴바 🔓·A/B → 선 SVG(26be43d52 123②) + 합친 칸 class="" 속성 차례만 · JSON 무변 · 픽셀 = 인텔 dev bb85e952f 판과 0 차(srv → 인텔 글꼴 · DOM 은 인텔에서 돈다). */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { bootApp } = require('./_root-harness.js');
 
 const GOLD = path.join(__dirname, 'fixtures', 'table-unify-golden');
 const UPDATE = process.env.TBL_GOLDEN === 'update';
+/* 지디 261202 ⓒ(카드 C0 와 같은 병 · 쟝 79 card-unify-golden 꼴 그대로) — 픽셀 기준판 = 뜬 기계의 글꼴 그림 ⇒ 픽셀 단언은 그 기계에서만(다른 기계 = n·colors 적기만 · 문턱 0 그대로).
+   기계 가름 한 곳 = 기준판 메타 _machine.json 의 machine ↔ os.hostname()(.local·대소문자 무시) · UPDATE 가 메타도 다시 쓴다. 저장 HTML·Figma 는 어느 기계든 단언. */
+const META = path.join(GOLD, '_machine.json');
+const hostKey = (h) => String(h || '').toLowerCase().replace(/\.local$/, '');
+const GOLDEN_HOST = fs.existsSync(META) ? JSON.parse(fs.readFileSync(META, 'utf8')).machine : '';
+const ON_GOLDEN_HOST = hostKey(os.hostname()) === hostKey(GOLDEN_HOST);
 const MUT = process.env.TBL_GOLDEN_MUT === '1';
 const NAMES = ['default', 'body-merge', 'header-merge', 'img-row', 'cols-32', 'rows-500'];
 
@@ -107,14 +114,15 @@ test('S0 표 6장 — 저장 HTML · Figma JSON · 픽셀이 기준판과 같다
       png = await page.locator(`#${await page.evaluate((k) => window.__tbl[k].id, i)}`).screenshot();
     }
     if (UPDATE) {
-      fs.writeFileSync(fh, html); fs.writeFileSync(fj, figma); if (png) fs.writeFileSync(fp, png);
+      fs.writeFileSync(fh, html); fs.writeFileSync(fj, figma); if (png) fs.writeFileSync(fp, png); fs.writeFileSync(META, JSON.stringify({ ...(fs.existsSync(META) ? JSON.parse(fs.readFileSync(META, 'utf8')) : {}), machine: os.hostname() }, null, 2) + '\n');
       continue;
     }
     if (html !== fs.readFileSync(fh, 'utf8')) bad.push(`${n}: 저장 HTML`);
     if (figma !== fs.readFileSync(fj, 'utf8')) bad.push(`${n}: Figma JSON`);
     if (png) {
       const d = await pixelDiff(page, png.toString('base64'), fs.readFileSync(fp).toString('base64'));
-      if (d.n !== 0) bad.push(`${n}: 픽셀 ${JSON.stringify(d)}`);
+      if (d.n !== 0 && ON_GOLDEN_HOST) bad.push(`${n}: 픽셀 ${JSON.stringify(d)}`);
+      else if (d.n !== 0) { const t = `${n}: n ${d.n} · colors ${d.colors} · 이 기계 ${os.hostname()} ≠ 기준판 ${GOLDEN_HOST} = 적기만`; console.log(`S0 픽셀(다른 기계) ${t}`); test.info().annotations.push({ type: 'pixel-other-host', description: t }); }
       else expect(d.colors, `[전제] ${n} 그림에 색이 둘 이상`).toBeGreaterThan(1);
     }
   }

@@ -240,7 +240,9 @@
       const next = row.find((e, c) => e && e.ar === r && e.ac === c && c >= at);   // 이 행에서 at 오른쪽 첫 «제 칸»
       const ref = (row[at - 1] || row[at] || {}).cell || null;
       const isHead = !!tr.closest('thead');
-      for (let i = 0; i < d; i++) window.__tblNewCell(ref, isHead, tr, (cell) => tr.insertBefore(cell, next ? next.cell : null));
+      // 308 덧(지디 261202): 새 열은 강조를 안 물려받는다 — ref 가 강조 칸이면 물려받은 강조 꼴을 applyTableColHighlight 가 걷는 셋 그대로 걷는다(끝 더함 길은 무접촉)
+      const hl = !!ref && ref.getAttribute('data-tbl-hl') !== null;
+      for (let i = 0; i < d; i++) window.__tblNewCell(ref, isHead, tr, (cell) => { if (hl) { cell.style.backgroundColor = ''; cell.style.color = ''; cell.style.fontWeight = ''; } tr.insertBefore(cell, next ? next.cell : null); });
     });
     const ds = block.dataset, N = n + d;
     if (ds.colWidths) window.__applyTableColRatio?.(block, ds.colWidths);
