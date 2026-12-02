@@ -5144,7 +5144,7 @@ _canvasWrapEl.addEventListener('click', e => {
   if (!wrap) return;
   const zoomAcc = { notches: 0, pinch: 0 };   // [M67] 마우스 노치 «개수» / 트랙패드 «연속량» 따로
   let timer = null;
-  wrap.addEventListener('wheel', (e) => {
+  function onWheel(e) {
     if (!e.cancelable) window.__wheelNonCancelable = (window.__wheelNonCancelable || 0) + 1;   // 191 진단(조용 · 관리자 콘솔에서 읽음): 막을 수 없는 휠(관성) 수
     if (document.body.classList.contains('preview-mode')) return;
     if (e.ctrlKey) {
@@ -5180,7 +5180,10 @@ _canvasWrapEl.addEventListener('click', e => {
          ⛔여기서 «직접» 부르지 않는다: 휠은 프레임마다 오고 updateNotchPosition 은 gBCR 을 읽는다. */
       scheduleNotchUpdate();
     }
-  }, { passive: false });
+  }
+  wrap.addEventListener('wheel', onWheel, { passive: false });
+  /* 375 덤 — 손잡이 고정층(#ss-handles-overlay · canvas-wrap 밖)에 떨어진 휠도 같은 팬·줌(안 그러면 손잡이 위 스크롤 = 아무 일 0) · 층은 pointer-events:none 이라 손잡이 위만 온다 */
+  document.getElementById('ss-handles-overlay')?.addEventListener('wheel', onWheel, { passive: false });
 })();
 
 
