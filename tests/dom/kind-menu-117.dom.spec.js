@@ -109,3 +109,25 @@ test('117 K6 바꿀 것 없는 블럭(사각형) = 머리 메뉴 단추 없음 �
   expect(await page.locator('#panel-right .prop-block-name').count(), '이름 그대로').toBe(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ★미카사 69판 C [곁] 🟥(지디 261203 회송): 메뉴 열린 채 Esc(진짜 키) 한 번 = 메뉴 닫힘 + 블럭 고름까지 풀림(패널 Page) — wireKindMenu 의 Esc(document capture)가 전파를 안 막아 에디터 Esc(document bubble · editor.js T-102 «메뉴가 열려 있으면 메뉴만»)도 돎 → 그때 메뉴는 이미 닫혀 고름을 풂
+ *   K7 = 메뉴 열고 Esc → 메뉴 닫힘 · 고름 그대로 · 머리 메뉴 단추 그대로 / K8 양성대조 = 메뉴 닫힌 채 Esc → 고름 풀림(«고름 그대로» 단언이 실제로 빨강이 될 수 있음) */
+const selectedKm = (page) => page.evaluate(() => !!document.getElementById('km')?.classList.contains('selected'));
+test('117 K7 메뉴 열린 채 Esc = 메뉴만 닫힘 · 블럭 고름 그대로(미카사 69판 회송)', async ({ page }) => {
+  const errs = await scene(page, "addTextBlock('body')", 'text-block');
+  expect(await selectedKm(page), '[전제] 고름').toBe(true);
+  expect(await menu(page), '[전제] 메뉴').not.toBeNull();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#panel-right .prop-kind-menu'), '★메뉴 닫힘').toBeHidden();
+  expect(await selectedKm(page), '★Esc 한 번 = 메뉴만 · 고름 그대로').toBe(true);
+  expect(await page.locator(TRIG).count(), '★패널 = 그 블럭(머리 메뉴 단추 그대로)').toBe(1);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('117 K8 양성대조 — 메뉴 닫힌 채 Esc = 블럭 고름 풀림(에디터 Esc 그대로)', async ({ page }) => {
+  const errs = await scene(page, "addTextBlock('body')", 'text-block');
+  expect(await selectedKm(page), '[전제] 고름').toBe(true);
+  await page.evaluate(() => document.activeElement?.blur?.());
+  await page.keyboard.press('Escape');
+  await expect.poll(() => selectedKm(page), { message: '★메뉴 없으면 Esc = 고름 풀림' }).toBe(false);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
