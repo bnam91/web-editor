@@ -63,27 +63,35 @@ test('④ 모달(role=dialog · aria-modal) 안 포커스 ⌫ = 행·표 지움 
   expect(errs).toEqual([]);
 });
 
-test('⑤ 낡은 띠 — 마지막 행 띠 ⌫ 로 지운 뒤 다시 ⌫ = throw 0 · 더 안 지움', async ({ page }) => {
+/* ⑤·⑤′ 낡은 띠 — 띠 ⌫ 자신은 commit()(table-handles.js:43)이 st.band=null 로 풀어 낡은 띠가 안 생긴다(대성 srv 261202: 옛 판 ⑤ = 잣대 탓).
+   낡은 띠는 commit «밖» 길로만 생긴다: ＋ 로 끝에 더함 → 그 새 마지막 띠 고름 → ⌘Z(더한 것 빠짐 · 띠 i 그대로) → ⌫ = 옛 throw. */
+const PLUS = (axis) => `#grd-plus-layer > .ln-add-btn[data-tbl-add="${axis}"]`;
+async function clickPlus(page, axis) { const rc = await waitStableRect(page, PLUS(axis)); await page.mouse.click(rc.cx, rc.cy); }
+const cols = (page) => page.evaluate(() => { const b = document.getElementById(window.__id); return b ? [...b.querySelectorAll('thead th')].map((c) => c.textContent) : null; });
+
+test('⑤ 낡은 행 띠 — ＋행 → 새 마지막 행 띠 → ⌘Z → ⌫ = throw 0 · 행 지움 0', async ({ page }) => {
   const errs = await setup(page);
-  await tapBand(page, 'row', 2);
-  await page.keyboard.press('Backspace');
-  await expect.poll(() => rows(page)).toEqual(['A', 'B']);
-  await page.keyboard.press('Backspace');   // 띠 i=2 = 이제 없는 행
-  expect(await rows(page)).toEqual(['A', 'B']);
+  await clickPlus(page, 'row');
+  await expect.poll(async () => (await rows(page)).length).toBe(4);
+  await tapBand(page, 'row', 3);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => rows(page)).toEqual(ALL);
+  await page.keyboard.press('Backspace');   // 띠 i=3 = 이제 없는 행
+  expect(await rows(page), '행 그대로(표도 남음)').toEqual(ALL);
   expect(errs, '낡은 행 번호로 throw').toEqual([]);
 });
 
-test('⑤′ 낡은 띠 — 행 지움 ⌘Z 뒤(띠 i 그대로) ⌫ = 그 자리 행 지움 또는 지움 0 · throw 0', async ({ page }) => {
+test('⑤′ 낡은 열 띠 — ＋열 → 새 마지막 열 띠 → ⌘Z → ⌫ = throw 0 · 열 지움 0', async ({ page }) => {
   const errs = await setup(page);
-  await tapBand(page, 'row', 2);
-  await page.keyboard.press('Backspace');
-  await expect.poll(() => rows(page)).toEqual(['A', 'B']);
-  await page.evaluate(() => document.activeElement?.blur?.());
+  const c0 = await cols(page);
+  await clickPlus(page, 'col');
+  await expect.poll(async () => (await cols(page)).length).toBe(c0.length + 1);
+  await tapBand(page, 'col', c0.length);
   await page.keyboard.press('ControlOrMeta+z');
-  await expect.poll(() => rows(page)).toEqual(ALL);
+  await expect.poll(() => cols(page)).toEqual(c0);
   await page.keyboard.press('Backspace');
-  const r = await rows(page);
-  expect([JSON.stringify(ALL), JSON.stringify(['A', 'B'])], `⌘Z 뒤 ⌫ = ${JSON.stringify(r)}`).toContain(JSON.stringify(r));
+  expect(await cols(page), '열 그대로(표도 남음)').toEqual(c0);
+  expect(await rows(page)).toEqual(ALL);
   expect(errs, 'throw 0').toEqual([]);
 });
 
