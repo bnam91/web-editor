@@ -2951,6 +2951,15 @@ function renderGridBlock(block) {
      그리고 떠 있는 동안엔 「좌우 패딩 제외」를 안 건다 — 띄울 때 음수 마진을 걷어 두는데(_freezeMargins) 다시 걸면
      자리가 패딩만큼 밀린다. ⇒ 이 줄의 조건은 «둘»이다(떠 있음 · 패딩 제외). 둘 다 참일 때 = 떠 있음이 이긴다. */
   const floating = block.dataset.overlayBlock === 'true';
+  /* ★리뷰 330-r5 ② 프레임 자식엔 패딩 제외가 없다(Figma 도 그렇다 · 지디 261202) — Fixed(data-fb-w) 그리드가 자유 프레임·그룹에 들어와 있으면
+     들어올 때 놓인 px 상자(⌘G·끌어 넣기·고정 크기 프레임 놓기가 놓은 left·width)를 정본(offsetX·data-grid-width)으로 넘기고 끈다.
+     안 넘기면 아래 t2-08 ⓐ 줄이 left 0·폭 100% 로 펴 다음 그리기에 튄다. 섹션으로 다시 나와도 켜지지 않는다(끈 그리드와 같다). */
+  if (block.dataset.fbW && block.dataset.fullBleed === 'true' && gridFreeFrameChild(block)) {
+    const w = /px$/.test(block.style.width) ? parseFloat(block.style.width) : Number(block.dataset.fbW);
+    block.dataset.offsetX = String(Math.round(parseFloat(block.style.left) || 0));
+    _gridDropFullBleedForManualWidth(block);   // 흔적·data-fb-w·표식·패널 체크를 한 문으로
+    block.dataset.gridWidth = String(Math.round(w));
+  }
   /* ★G2-a 자체 너비 — 우선순위: 떠 있음(굳힌 폭) > data-grid-width > 100%.
      키가 있으면 「좌우 패딩 제외」(calc(100%+2·pad))와 «같이 설 수 없다» — 명시 폭이 이긴다.
      그래서 패딩제외의 흔적(음수 마진·calc 폭)을 걷고 그 함수는 «안» 부른다. ⛔dataset.fullBleed 는 안 지운다
