@@ -60,7 +60,11 @@ async function editAndSelect(page, id, skip, n) {
   await page.waitForFunction((id) => document.getElementById(id)?.classList.contains('selected') && !!document.getElementById('qt-typo-highlight-btn'), id);
   await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2);
   await page.waitForFunction((h) => document.querySelector(h)?.getAttribute('contenteditable') === 'true', host);
-  await page.keyboard.press('End');
+  /* 글 끝에 caret — ⛔'End' 는 «보이는 줄» 끝이라 현빈 꼴(36px 두 줄로 꺾임)에서 첫 줄 끝으로 갔다(빨강 1회 실측 «내용을») */
+  await page.evaluate((h) => { const el = document.querySelector(h); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let last = null; for (let n = w.nextNode(); n; n = w.nextNode()) last = n;
+    const r = document.createRange(); r.setStart(last, last.nodeValue.length); r.collapse(true);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); }, host);
   for (let i = 0; i < skip; i++) await page.keyboard.press('ArrowLeft');
   for (let i = 0; i < n; i++) await page.keyboard.press('Shift+ArrowLeft');
   await page.waitForFunction((k) => getSelection().toString().length === k, n);
