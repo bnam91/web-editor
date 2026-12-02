@@ -134,6 +134,15 @@ function _sectionBox(secEl) {
            heightPin: secEl.dataset.heightPin === 'true' ? (parseFloat(secEl.style.height) || 0) : 0 };   // ⑦ 핀 높이(0 = 핀 아님)
 }
 
+/* 0.9.14 122 SECTION-MESH-FIGMA — 섹션 배경 메시 → { base, layers[{x,y,rx,ry,stops[{color,offset,opacity}]}×4 TL·TR·BR·BL] }(렌더러 meshPaints 가 칠 5겹으로).
+ *   그림이 있으면 null — 앱 _applySectionBg 와 같은 규칙(그림이 주인 · data-bg-img 도 본다). 꼴은 prop-section 한 자리(sectionMeshCss·meshGeoOf)가 읽는다.
+ *   메시가 없으면 null = 섹션 JSON 에 키 0(바이트 무변). */
+function _sectionMeshOut(secEl, bgImage) {
+  if (bgImage || secEl.dataset.bgImg || !secEl.dataset.bgMesh) return null;
+  const geo = window.meshGeoOf?.(secEl), m = geo && window.sectionMeshCss?.(secEl.dataset.bgMesh, geo);
+  if (!m) return null;
+  return { base: m.base, layers: m.corners.map((stops, i) => ({ ...geo[i], stops: stops.map((st) => ({ color: st.color, offset: st.pct / 100, opacity: st.opacity })) })) };
+}
 /* ★FIGMA-ASSET-CLIP-OFF-AND-CROP-MISMATCH-01(현빈 0.9.12 134) — 단일 에셋 그림의 «내용 자르기»와 크롭을 싣는다.
    clip  : 끔일 때만 false(켬 = 키 없음 = 옛 바이트). 렌더러가 Figma clipsContent 를 이 값으로 «늘 명시»한다.
    crop  : 그림 편집(dataset.imgW)이 있을 때만 — 그림 상자를 블럭 상자에 대한 비(0~1 밖도 된다)로. 높이 = imgW × 원본 세로/가로(applyImageTransform 의 height:auto 와 같은 식).
@@ -1665,7 +1674,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     const bgNoteSvg = _noteSpec && window.sectionNoteSvg
       ? window.sectionNoteSvg(_noteSpec, _liveEl?.offsetWidth || CANVAS_W || 860, _liveEl?.offsetHeight || parseFloat(secEl.style.minHeight) || 400)
       : '';
-    return { id: secEl.id || '', name, background, bgImage, ..._fh(secEl), ...(bgNoteSvg ? { bgNoteSvg } : {}), ..._sectionBox(secEl), blocks };   // ★186 — 아래 여백·바닥(min-height)
+    const bgMesh = _sectionMeshOut(secEl, bgImage);   // 122
+    return { id: secEl.id || '', name, background, bgImage, ..._fh(secEl), ...(bgNoteSvg ? { bgNoteSvg } : {}), ...(bgMesh ? { bgMesh } : {}), ..._sectionBox(secEl), blocks };   // ★186 — 아래 여백·바닥(min-height)
   }
 
   const parser = new DOMParser();
