@@ -99,3 +99,36 @@ test('W5 덤 — 손잡이 위 휠 → 캔버스 팬(scrollTop 바뀜)', async (
   expect(s1, `★손잡이 위 휠 = 팬(${s0.top}→${s1})`).toBeGreaterThan(s0.top);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ── ③(지디 덧 · 375 안 «끌면 숫자·화면 일치») 아이콘 텍스트 패널 Width = 블럭 폭(행 폭 아님) ──
+ * W6 ★행보다 좁게 끈 블럭 → 패널 Width == 블럭 offsetWidth
+ * W7 ★패널 Width 300 → 블럭 폭 300 · 행 폭 그대로 · 860(행보다 큼) → 블럭 = 행 상한 · 쓴 폭 = 그리는 폭 = 패널 */
+const rowW = (page, id) => page.evaluate((id) => document.getElementById(id).parentElement.offsetWidth, id);
+async function setPanelW(page, v) {
+  await page.locator('#txt-width-number').fill(String(v));
+  await page.locator('#txt-width-number').press('Enter'); await raf(page);
+}
+
+test('W6 ③ 행보다 좁게 끈 아이콘 텍스트 → 패널 Width = 블럭 폭', async ({ page }) => {
+  const { errs, ids } = await scene(page);
+  await pick(page, ids.itb);
+  await drag(page, 'e', -200, 0);
+  const b = await widths(page, ids.itb);
+  expect(b.drawn, '[전제] 행보다 좁아짐').toBeLessThan(b.row);
+  expect(b.panel, `★패널 Width(${b.panel}) = 블럭 폭(${b.drawn})`).toBe(b.drawn);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('W7 ③ 패널 Width → 블럭 폭(행 폭 그대로 · 행 상한)', async ({ page }) => {
+  const { errs, ids } = await scene(page);
+  await pick(page, ids.itb);
+  const r0 = await rowW(page, ids.itb);
+  await setPanelW(page, 300);
+  const a = await widths(page, ids.itb);
+  expect({ drawn: a.drawn, ds: a.ds, row: await rowW(page, ids.itb) }, '★블럭 폭 300 · 행 폭 그대로').toEqual({ drawn: 300, ds: '300', row: r0 });
+  await setPanelW(page, 860);
+  const b = await widths(page, ids.itb);
+  expect(b.drawn, '[전제] 행 상한(max-width:100%)').toBe(b.row);
+  expect({ ...same(b), row: await rowW(page, ids.itb) }, `★쓴 폭 = 그리는 폭(${b.drawn}) = 패널 · 행 그대로`).toEqual({ ...want(b), row: r0 });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
