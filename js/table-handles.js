@@ -545,7 +545,8 @@
         if (!plain || !onCanvas) return;
         const n = st.band.axis === 'col' ? colCount(blk) : bodyRows(blk).length;
         if (!(st.band.i >= 0 && st.band.i < n)) { st.band = null; return; }   // 낡은 띠(그 행/열이 이미 없음 · ⌘Z 뒤 등) = 풀고 지움 0(옛: rows[i] undefined throw)
-        deleteAxis(blk, st.band.axis, st.band.i); return;
+        if (deleteAxis(blk, st.band.axis, st.band.i)) window.deselectAll?.();   // 지디 261202(Figma 기준) — 지운 뒤 표 고름도 풀어 고른 것 0(옛 Esc 꼴) · 두 번째 ⌫ = 무동작 · commit() 은 다른 조작도 써서 손 0
+        return;
       }
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); st.band = null; return; }
     }
