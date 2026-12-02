@@ -86,6 +86,18 @@ test('A2 ① 너비 800 → 700 → 600 — 800 은 716 에서 멈춤 · 700·60
     { w: 600, F: 600, field: '600', dataW: '600', F1: 100, F2: 100 }]);
 });
 
+test('A3 ① 오른쪽 손잡이(se)로 섹션 밖까지 끌어도 716 에서 멈춤 · 칸 = 저장 = 716 · 자식 100(지디 확정 · 현빈 11762 (나))', async ({ page }) => {
+  await scene(page);
+  const f2 = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay .ss-resize-handle.se'));
+  const h = await page.evaluate(() => { const r = document.querySelector('#ss-handles-overlay .ss-resize-handle.se').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  await page.mouse.move(h[0], h[1]); await page.mouse.down();
+  await page.mouse.move(h[0] + 200, h[1], { steps: 10 }); await page.mouse.up(); await f2();
+  const r = await read(page);
+  console.log('[A3 끌기 +200]', JSON.stringify(r));
+  expect(pick(r)).toEqual(SEC);
+});
+
 test('B1 ② 패딩 60 → F1·F2 100 그대로 · 내용 칸만 600 − 120 = 480 · 다시 열기 뒤도 하나', async ({ page }) => {
   await scene(page);
   await setPad(page, 60);
