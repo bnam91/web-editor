@@ -1,6 +1,7 @@
 /* overlay-drop-at-cursor.dom.spec.js — 0.9.14 180행 AUDIT1128-OVERLAY-DROP-LAG-01 (현빈 11375 ② · 지디 판정 261202)
  * 증상: 오버레이를 섹션 밖으로 끌다 가장자리 자석·저항 구간에서 놓으면 커서보다 18~28px 뒤에 놓임.
  * 판정(Figma): 끄는 «동안» 손맛(자석·저항)·가장자리 붙이기는 그대로 · «놓는 순간»만 커서 자리.
+ * 지디 판정 ⓑ(261202): «붙임»(자석 구간 · 스마트 가이드)은 놓을 때도 붙은 자리 · «저항»(손맛으로 뒤처짐)만 놓는 순간 커서 자리.
  * 자: style.left(로컬 px · 줌 100) · 놓기 전 = 탄성 곡선(손맛 무변 단언) · 놓은 뒤 = 커서 날 자리(raw) ±2px.
  * ⛔앱 안 띄움 — js/overlay-float.js 를 ES 모듈로 그대로 · 진짜 page.mouse (overlay-drag-elastic-resist 와 같은 판).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js overlay-drop-at-cursor --workers=2 */
@@ -51,14 +52,15 @@ async function dragTo(page, dx) {
 }
 const L0 = 200, MAX = 800 - 300;   // 시작 left · 오른쪽 경계(boundMax)
 
-for (const [name, dx] of [['왼쪽 저항 구간(경계 밖 25)', -225], ['왼쪽 저항 끝(경계 밖 38)', -238], ['오른쪽 저항 구간(경계 밖 30)', MAX - L0 + 30], ['왼쪽 자석 구간(경계 밖 8)', -208]]) {
-  test(`D ${name} — 끄는 중 = 탄성 곡선 그대로 · 놓으면 커서 자리(±2)`, async ({ page }) => {
+for (const [name, dx, glued] of [['왼쪽 저항 구간(경계 밖 25)', -225], ['왼쪽 저항 끝(경계 밖 38)', -238], ['오른쪽 저항 구간(경계 밖 30)', MAX - L0 + 30], ['왼쪽 자석 구간(경계 밖 8)', -208, true]]) {
+  test(`D ${name} — 끄는 중 = 탄성 곡선 그대로 · 놓으면 ${glued ? '가장자리 붙은 자리(지디 ⓑ)' : '커서 자리(±2)'}`, async ({ page }) => {
     const errs = await boot(page);
     const raw = L0 + dx;
     const r = await dragTo(page, dx);
     console.log(`[D ${name}] raw ${raw} · 끄는 중 ${r.mid}(곡선 ${elastic(raw, MAX).toFixed(1)}) · 놓은 뒤 ${r.end} · 뒤처짐 ${(raw - r.end).toFixed(1)}`);
     expect(Math.abs(r.mid - elastic(raw, MAX)), '끄는 중 손맛(자석·저항) 그대로').toBeLessThanOrEqual(1);
-    expect(Math.abs(r.end - raw), `놓은 자리 − 커서 자리 ≤ 2px (지금 ${r.end} vs ${raw})`).toBeLessThanOrEqual(2);
+    if (glued) expect(r.end, `자석 구간 = 놓아도 가장자리 붙은 자리(지디 ⓑ · 커서 ${raw})`).toBe(elastic(raw, MAX));
+    else expect(Math.abs(r.end - raw), `놓은 자리 − 커서 자리 ≤ 2px (지금 ${r.end} vs ${raw})`).toBeLessThanOrEqual(2);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
