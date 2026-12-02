@@ -544,3 +544,32 @@ for (const [k, setW] of [['own', (id, v) => window.applyGridOwnWidth(document.ge
     expect(errs).toEqual([]);
   });
 }
+
+/* ══ 리뷰 330-r8 (지디 261203 · ~/.gd-work/reviews/330-r8-261203.md) ═══════════════════
+ *   패널 «패딩 제외» 체크 끄기 길은 끄기 한 문(_gridDropFullBleedForManualWidth)을 안 지난다
+ *   R24 ⌘G → 체크 끔 → W 300→400 → ⌘⇧G = 흔적 0 · fbMaxW 0 · 가운데 정렬 먹음
+ *   R25 ⌘G → 체크 끔만 → ⌘⇧G = 흔적 0 (남은 data-grid-width 가 gw 와 같아도)
+ * 양성대조: 0249f1d3b → R24·R25 빨강. */
+const padxOff = (page, id) => page.evaluate((id) => {
+  const b = document.getElementById(id); window.showGridProperties(b, null);
+  const cb = document.getElementById('grd-use-padx'); if (!cb) return 'no-cb';
+  cb.checked = false; cb.dispatchEvent(new Event('change', { bubbles: true })); return b.dataset.fullBleed;
+}, id);
+for (const [n, widen] of [['R24', true], ['R25', false]]) {
+  test(`${n} ⌘G → 패딩 제외 체크 끔${widen ? ' → W 300→400' : ''} → ⌘⇧G = 흔적 0 · 가운데 정렬 먹음`, async ({ page }) => {
+    const errs = await scene(page);
+    const id = n.toLowerCase();
+    await page.evaluate((id) => { window.__mk('grid', id); window.__on(id); window.updateGridBlock(id, { width: 400 }); }, id);
+    await group(page, id);
+    expect(await padxOff(page, id), '[전제] 체크 끔').toBe('false');
+    if (widen) await page.evaluate((id) => { window.updateGridBlock(id, { width: 300 }); window.updateGridBlock(id, { width: 400 }); }, id);
+    await ungroup(page, id);
+    const a = await page.evaluate((id) => { const b = document.getElementById(id); return { w: b.style.width, ml: b.style.marginLeft, mr: b.style.marginRight, fm: b.dataset.fbMaxW ?? null, fb: b.dataset.fullBleed ?? null }; }, id);
+    expect([/calc|min\(/.test(a.w + a.ml + a.mr), /^-/.test(a.ml), a.fm, a.fb === 'true'], `★풀기 = 흔적 0 ${JSON.stringify(a)}`).toEqual([false, false, null, false]);
+    await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('pS')); });
+    await page.waitForSelector('#sec-align-center', { timeout: 5000 });
+    await page.click('#sec-align-center');
+    expect((await m(page, id)).left, '★가운데 정렬 먹음').toBe(Math.round((SPAN - 400) / 2));
+    expect(errs).toEqual([]);
+  });
+}
