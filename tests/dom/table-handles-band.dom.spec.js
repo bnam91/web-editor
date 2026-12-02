@@ -82,6 +82,8 @@ test('H2-4 병합 걸침 — 열 = 시트 꼴(합친 칸이 한 열 줄고 글 �
   expect(await page.evaluate(() => document.querySelector(`#${window.__id} tbody tr:first-child td:nth-child(2)`).colSpan)).toBe(1);
   await page.evaluate(() => { const r = document.querySelectorAll(`#${window.__id} tbody tr`); const a = r[0].children[0]; a.rowSpan = 2; r[1].children[0].remove(); });
   before = await tbl(page);
+  await page.evaluate(() => window.selectBlock(window.__id));   // ★기대 바뀜(0.9.15 표 ⌫ 범위 · 지디 261202 Figma 기준) — 띠 ⌫ 로 열을 지우면 표 고름도 풀린다 → 다음 띠를 누르려면 표를 다시 고름
+  await page.waitForFunction(() => document.querySelectorAll(`#ss-handles-overlay > .grd-headband[data-tbl-for="${window.__id}"]`).length > 0, null, { timeout: 5000 });
   await tapBand(page, 'row', 1);
   await page.keyboard.press('Backspace');
   await expect.poll(() => tbl(page)).toEqual(before);
