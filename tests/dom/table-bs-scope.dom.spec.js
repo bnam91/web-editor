@@ -248,3 +248,43 @@ for (const kind of ['color', 'stroke']) {
     expect(errs).toEqual([]);
   });
 }
+
+/* C8·C7·C6(미카사 66판 회송 · 대성 261202 브리프 ~/JJ-BS-C8-261202.md) — 띠 손잡이 표시(is-picked)와 그 행 칸 표시(.cell-selected)는 한 상태(st.band)를 따라 같은 틱에 같이 켜지고 꺼진다.
+   쟀다(4fa0b48ca): 칸 표시를 걷는 자 = editor.js Esc(:3474 tblClearSelection) · table-handles commit(:40) 둘뿐.
+     C8·C6 — 캔버스 포커스 Esc 는 띠 Esc 가 먹어(stopImmediatePropagation) editor 가 못 봄 ⇒ 띠만 풀리고 칸 표시 남음.
+     C7 — ⫶ 단추 포커스 Esc 는 띠 Esc 가 흘림 ⇒ editor 가 칸 표시를 걷지만 띠는 그대로. */
+const markState = (page, i) => page.evaluate((r) => {
+  const b = document.getElementById(window.__id);
+  return { handle: document.querySelectorAll(`#ss-handles-overlay > .grd-headband.is-picked[data-tbl-for="${window.__id}"]`).length,
+    cells: b ? b.querySelectorAll('tbody > tr')[r].querySelectorAll('.cell-selected').length : -1,
+    band: window.tblPickedBand(b), tableSel: !!b?.classList.contains('selected') };
+}, i);
+
+test('C8 캔버스 포커스(body) 행 띠 Esc = 같은 틱에 손잡이·칸 표시 둘 다 꺼짐 · 표 고름만 남음', async ({ page }) => {
+  const errs = await setup(page);
+  await tapBand(page, 'row', 2);
+  const before = await markState(page, 2);
+  expect([before.handle, before.cells > 0], '[전제] 손잡이·칸 표시 켜짐').toEqual([1, true]);
+  await page.evaluate(() => { document.activeElement?.blur?.(); });
+  await page.keyboard.press('Escape');
+  const s = await markState(page, 2);   // 한 evaluate = 같은 틱
+  expect(s, 'Esc 직후 같은 틱').toEqual({ handle: 0, cells: 0, band: null, tableSel: true });
+  expect(errs).toEqual([]);
+});
+
+for (const kind of ['stroke', 'color']) {
+  test(`${kind === 'stroke' ? 'C7 선 ⫶' : 'C6 색'} 팝오버 닫은 뒤 두 번째 Esc — 손잡이·칸 표시가 같은 쪽(둘 다 켜짐 또는 둘 다 꺼짐)`, async ({ page }) => {
+    const errs = await setup(page);
+    await tapBand(page, 'row', 1);
+    await openPop(page, kind);
+    await page.keyboard.press('Escape');
+    expect(await popOpen(page, kind), '[전제] 첫 Esc = 팝오버 닫힘').toBe(false);
+    const ae = await focusOf(page);
+    await page.keyboard.press('Escape');
+    const s = await markState(page, 1);
+    console.log(`[${kind === 'stroke' ? 'C7' : 'C6'}] 두 번째 Esc 뒤`, JSON.stringify(s), '포커스', ae);
+    expect(s.handle > 0, `손잡이 ${s.handle} · 칸 표시 ${s.cells} · 속 ${JSON.stringify(s.band)} (두 번째 Esc 때 포커스 ${ae})`).toBe(s.cells > 0);
+    expect(s.handle > 0, '손잡이 표시 = 속 st.band').toBe(!!s.band);
+    expect(errs).toEqual([]);
+  });
+}
