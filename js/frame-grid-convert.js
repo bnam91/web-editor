@@ -432,6 +432,7 @@
     const made = wrap || host;
     const slot = !wrap && row && row.classList.contains('row') && row.children.length === 1 ? row : block;
     const oldId = block.id;
+    const prevSel = [...document.querySelectorAll('#canvas .selected')].map((e) => e.id).filter(Boolean);   // ① 에셋을 지으면 setAssetImageFromSrc 끝 showAssetProperties 가 패널을 바꿈(image-handling.js:770 · 공용 손 0) — 끝에 고른 것으로 되돌림
     try {   // 리뷰 1 ④ — 바꿔치기 뒤 하나라도 던지면 옛 블럭을 그 자리에 되돌린다(문서가 반쪽으로 남지 않게)
       slot.replaceWith(made);
       if (wrap) wrap.append(host, ...kidEls);
@@ -447,6 +448,10 @@
     }
     _restampSoon();
     root.buildLayerPanel?.();
+    if (host.querySelector('.asset-block')) {   // 고른 것 없음 = 쪽 패널(deselectAll) · 옛 그리드 = 같은 id 의 호스트 → 레이어 줄 누름과 같은 길(layer-panel-items.js:867 · 프레임은 selectBlock 표에 없음 panel-dispatch.js:126)
+      root.deselectAll?.();
+      prevSel.forEach((id) => { if (!root.selectBlock?.(id)) document.getElementById(id)?._layerItem?.click(); });
+    }
     root.scheduleAutoSave?.();
     return { ok: true, host };
   }

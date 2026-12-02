@@ -9,7 +9,7 @@
  *   L5 [거절 남김] 빈 자리 · 자른 줄 · 원형 — 거절 · DOM 무변
  *   L6 바꾼 뒤 사람이 에셋 그림·높이를 바꾸면 — 되돌림 거절 «꼴을 바꾼 줄»(조용히 옛 그림으로 안 돌아감)
  *   L7 패널(대성 261128 ①) — 바꾸기 전 고른 것(옛 그리드 · 아무것도 안 고름)의 패널이 바꾼 뒤에도 그대로 · 에셋 속성 패널이 안 뜸(setAssetImageFromSrc 끝 showAssetProperties)
- *   L8 폭 따라 높이(대성 261128 ②) — 바꾼 뒤 열 비율 1:1 → 2:1 · 호스트 폭 좁힘 → 새 에셋 상자 = 되돌린 옛 틀 상자(±1 · 옛 = 그림 비율로 높이가 따라감)
+ *   L8 [알려진 차이 · 대성 261203 ㉮] 바꾼 뒤 열 비율 1:1 → 2:1 · 호스트 폭 좁힘 → 새 에셋 = 폭만 따라가고 높이는 px 그대로(앱 에셋 규약 — rebindAll 이 인라인 aspect-ratio 를 px 높이로 잠금 save-load.js:1429-1440 · 옛 틀은 그림 비율로 높이가 따라감) · 되돌림 = 옛 줄 그대로
  *   L9 고정 높이 행 안 이미지 줄(대성 261128) — 바꿈 · PNG 옛 = 새
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/gf-convert-imgline.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
@@ -148,7 +148,9 @@ for (const [name, pre] of [['옛 그리드를 고른 채', 'gX'], ['아무것도
     expect(r).toBe('ok');
     const p1 = await panel();
     expect(p1.asset, `바꾼 뒤 패널 ${JSON.stringify(p1)} · 앞 ${JSON.stringify(p0)}`).toBe(false);
-    expect(p1.sel, '고른 것 그대로(옛 그리드 id = 호스트 id gX)').toEqual(p0.sel);
+    // 고른 것 그대로(옛 그리드 id = 호스트 id gX) · 덧붙는 것 = 호스트를 품은 섹션뿐(프레임 고름 = 섹션도 고름 · 앱 길 layer-panel-items.js:881-882)
+    const secId = await page.evaluate(() => document.getElementById('gX').closest('.section-block').id);
+    expect(p1.sel.filter((id) => !(p0.sel.length && id === secId)), '고른 것 그대로').toEqual(p0.sel);
     expect(errs).toEqual([]);
   });
 }
@@ -157,8 +159,9 @@ for (const [name, change] of [
   ['열 비율 1:1 → 2:1', () => window.frameGridSetColRatio(document.getElementById('gX'), '2:1')],
   ['호스트 폭 좁힘(섹션 안쪽 왼 여백 300)', () => { document.querySelector('#canvas .section-block .section-inner').style.paddingLeft = '300px'; }],
 ]) {
-  test(`L8 바꾼 뒤 ${name} — 새 에셋 상자 = 되돌린 옛 틀 상자(그림 비율로 높이)`, async ({ page }) => {
+  test(`L8 [알려진 차이] 바꾼 뒤 ${name} — 새 에셋 폭만 따라감 · 높이 px 그대로 · 되돌림 옛 줄 그대로`, async ({ page }) => {
     const errs = await scene(page, { imgSrc: 'GEN', widthPct: 80 });
+    const l0 = await modelLine(page);
     expect(await convert(page)).toBe('ok');
     const box = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); const r = e.getBoundingClientRect(), z = r.width / e.offsetWidth; return [r.width / z, r.height / z].map(Math.round); }, sel);
     const b0 = await box('#gX .asset-block');
@@ -166,11 +169,9 @@ for (const [name, change] of [
     await raf(page);
     const bn = await box('#gX .asset-block');
     expect(bn[0], `폭이 바뀌어야 잼이 산다 ${b0} → ${bn}`).not.toBe(b0[0]);
+    expect(bn[1], `높이 px 그대로 ${b0} → ${bn}`).toBe(b0[1]);
     expect(await back(page)).toBe('ok');
-    await page.evaluate(() => Promise.all([...document.querySelectorAll('#gX img')].map((i) => i.decode().catch(() => {}))));
-    await raf(page);
-    const bo = await box('#gX .grd-img-frame');
-    bn.forEach((v, i) => expect(Math.abs(v - bo[i]), `새 ${bn} vs 옛 ${bo}(바꾼 직후 ${b0})`).toBeLessThanOrEqual(1));
+    expect(await modelLine(page), '되돌린 옛 줄').toEqual(l0);
     expect(errs).toEqual([]);
   });
 }
