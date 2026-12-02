@@ -112,15 +112,13 @@ export function showStepProperties(block, activeIdxArg) {
     sections: [
       sec('position', floatPositionRowHTML({ prefix: 'stb', posEl: block }), { headTools: overlayToggleBtnHTML({ id: 'stb-float-toggle', active: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', `
-      <div class="prop-align-group" id="stb-orient-group">
-        <button class="prop-align-btn${stepOrient === 'vertical'   ? ' active' : ''}" data-orient="vertical"   style="flex:1">세로</button>
-        <button class="prop-align-btn${stepOrient === 'horizontal' ? ' active' : ''}" data-orient="horizontal" style="flex:1">가로</button>
+      <div class="prop-row">
+        <span class="prop-label">방향</span>
+        <select class="prop-select" id="stb-orient">${[['vertical', '세로'], ['horizontal', '가로']].map(([v, t]) => `<option value="${v}"${stepOrient === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>
-      <div class="prop-align-group" id="stb-style-group">
-        <button class="prop-align-btn${stepStyle === 'default' ? ' active' : ''}" data-style="default" style="flex:1">기본</button>
-        <button class="prop-align-btn${stepStyle === 'card'    ? ' active' : ''}" data-style="card"    style="flex:1">카드</button>
-        <button class="prop-align-btn${stepStyle === 'circle'  ? ' active' : ''}" data-style="circle"  style="flex:1">원형</button>
-        <button class="prop-align-btn${stepStyle === 'number'  ? ' active' : ''}" data-style="number"  style="flex:1">번호</button>
+      <div class="prop-row">
+        <span class="prop-label">스타일</span>
+        <select class="prop-select" id="stb-style">${[['default', '기본'], ['card', '카드'], ['circle', '원형'], ['number', '번호']].map(([v, t]) => `<option value="${v}"${stepStyle === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>`),
       sec('content', `
       ${chipStrip}
@@ -198,24 +196,18 @@ export function showStepProperties(block, activeIdxArg) {
   }
 
   // ── 방향 토글 ──
-  propPanel.querySelector('#stb-orient-group').addEventListener('click', e => {
-    const btn = e.target.closest('[data-orient]');
-    if (!btn) return;
-    block.dataset.stepOrient = btn.dataset.orient;
+  propPanel.querySelector('#stb-orient').addEventListener('change', e => {   // 115 — 변형 = 라벨 + 드롭다운(키 stepOrient 무변)
+    block.dataset.stepOrient = e.target.value;
     rerender();
-    propPanel.querySelectorAll('#stb-orient-group [data-orient]').forEach(b => b.classList.toggle('active', b === btn));
     window.pushHistory?.();
   });
 
-  // ── 스타일 토글 ──
-  propPanel.querySelector('#stb-style-group').addEventListener('click', e => {
-    const btn = e.target.closest('[data-style]');
-    if (!btn) return;
-    block.dataset.stepStyle = btn.dataset.style;
+  // ── 스타일 ──
+  propPanel.querySelector('#stb-style').addEventListener('change', e => {
+    block.dataset.stepStyle = e.target.value;
     const cardBgRow = propPanel.querySelector('#stb-card-bg-row');
-    if (cardBgRow) cardBgRow.style.display = btn.dataset.style === 'card' ? 'block' : 'none';   // 표준 Fill F5-1 — 그릇 = 표준 줄 감싼 div(flex 면 줄이 옆으로 눌림)
+    if (cardBgRow) cardBgRow.style.display = e.target.value === 'card' ? 'block' : 'none';   // 표준 Fill F5-1 — 그릇 = 표준 줄 감싼 div(flex 면 줄이 옆으로 눌림)
     rerender();
-    propPanel.querySelectorAll('#stb-style-group [data-style]').forEach(b => b.classList.toggle('active', b === btn));
     window.pushHistory?.();
   });
 

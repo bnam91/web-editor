@@ -40,6 +40,8 @@ const clickCheck = (id) => (page) => page.evaluate((id) => document.getElementBy
 /* 단추 무리에서 «지금 아닌» 단추 하나 누름 */
 const clickOther = (group) => (page) => page.evaluate((g) => [...document.querySelectorAll(`${g} .prop-align-btn`)].find((b) => !b.classList.contains('active')).click(), group);
 
+/* 드롭다운에서 «지금 아닌» 값 하나 고름 — ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변) */
+const selectOther = (sel) => async (page) => { const v = await page.evaluate((s) => { const e = document.querySelector(s); return [...e.options].find((o) => o.value !== e.value).value; }, sel); await page.selectOption(sel, v); };
 /* [이름, 장면, 누를 자리(대기용 셀렉터), 누르기] */
 const SITES = [
   ['asset-clip-toggle',      'asset',  '#asset-clip-toggle',      clickCheck('asset-clip-toggle')],
@@ -49,7 +51,7 @@ const SITES = [
   ['bubble-show-sender',     'bubble', '#bubble-show-sender',     clickCheck('bubble-show-sender')],
   /* ★기대 바뀜(rpqa 0914 공용 S12): 말풍선 #txt-shadow-on(Effects 머리 체크 ＋) 걷음 — 그림자는 글과 같은 fx 카드(txt-fx-shadow-t401 몫) */
   ['ss-fullbleed-toggle',    'frame',  '#ss-fullbleed-toggle',    clickCheck('ss-fullbleed-toggle')],
-  ['zm-shape-group',         'zoom',   '#zm-shape-group',         clickOther('#zm-shape-group')],
+  ['zm-shape',               'zoom',   '#zm-shape',               selectOther('#zm-shape')],   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
   ['zm-drop-group',          'zoom',   '#zm-drop-group',          clickOther('#zm-drop-group')],
   ['zm-txa-group',           'zoom',   '#zm-txa-group',           clickOther('#zm-txa-group')],
 ];

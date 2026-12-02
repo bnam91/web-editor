@@ -3439,15 +3439,13 @@ function _grdIfgSectionHtml(block) {
   const cur = block && block.dataset ? block.dataset.ifgPreset : '';
   if (!GRID_IFG_PRESET_KEYS.includes(cur)) return '';
   const label = (k) => (window.GRID_IFG_PRESETS && window.GRID_IFG_PRESETS[k] && window.GRID_IFG_PRESETS[k].label) || k;
-  const btn = (k) => `<button type="button" class="prop-type-btn${cur === k ? ' active' : ''}" data-ifg-pick="${k}" aria-pressed="${cur === k ? 'true' : 'false'}">${label(k)}</button>`;
+  const opt = (k) => `<option value="${k}"${cur === k ? ' selected' : ''}>${label(k)}</option>`;
   return `
     <div class="prop-section" data-scope="block">
       <div class="prop-section-title" title="인포그래픽 — 배치·글자·간격·칸 테두리를 한 번에 바꿉니다(글·아이콘은 그대로 · ⌘Z 한 번). 바꾼 뒤 선은 「모든 칸 테두리」에서 고칩니다">인포그래픽</div>
       <div class="prop-row">
         <span class="prop-label">프리셋</span>
-        <div class="prop-type-group" id="grd-ifg-preset-group" role="group" aria-label="레이아웃 프리셋" style="flex:1;min-width:0;margin-bottom:0;">
-          ${GRID_IFG_PRESET_KEYS.map(btn).join('\n          ')}
-        </div>
+        <select class="prop-select" id="grd-ifg-preset" aria-label="레이아웃 프리셋">${GRID_IFG_PRESET_KEYS.map(opt).join('')}</select>
       </div>
       <div class="prop-row">
         <span class="prop-label prop-label--auto" title="아이콘 크기(%) — 원 지름은 그대로">아이콘 크기</span>
@@ -4444,10 +4442,11 @@ ${_flattenRowHtml(rows, cols)}
     _bdCommit({ cellBorderEdges: list.length ? list.join(',') : 'none' });
   }));
   /* ── ★1013t2F 인포그래픽 레이아웃 프리셋 — window.applyIfgPreset(그 모듈이 updateGridBlock 한 문으로 보낸다). ── */
-  propPanel.querySelectorAll('[data-ifg-pick]').forEach(btn => btn.addEventListener('click', () => {
-    if (btn.dataset.ifgPick === block.dataset.ifgPreset) return;
-    _grdToastCellFail(window.applyIfgPreset?.(block, btn.dataset.ifgPick));
-  }));
+  propPanel.querySelector('#grd-ifg-preset')?.addEventListener('change', (ev) => {   // 115 — 프리셋 = 라벨 + 드롭다운(키 ifgPreset 무변)
+    if (ev.target.value === block.dataset.ifgPreset) return;
+    _grdToastCellFail(window.applyIfgPreset?.(block, ev.target.value));
+    if (ev.target.isConnected && block.dataset.ifgPreset) ev.target.value = block.dataset.ifgPreset;   // 거절되면 지금 값으로 되돌림
+  });
   /* t13C-07 「아이콘 크기」 — 원 안 그림 배율(%) · 원 지름은 그대로. 확정(change) 한 번 = ⌘Z 한 번(updateGridBlock 한 문). */
   propPanel.querySelector('#grd-ifg-icon-scale')?.addEventListener('change', (ev) => {
     _grdToastCellFail(window.applyIfgIconScale?.(block, ev.target.value));

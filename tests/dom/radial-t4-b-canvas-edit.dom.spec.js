@@ -310,9 +310,9 @@ test.describe('S6 t4 ⒝ radial 캔버스 편집 · 가운데 지우기 · 체�
 
   test('B3 패널에 Data 절이 없다 · 전체 되돌리기는 모양(Type) 절로', async ({ page }) => {
     const { errs, id } = await makeRadial(page);
-    await scene('패널 머리 id = 블럭 · #rdl-shape-group 있음', async () => {
+    await scene('패널 머리 id = 블럭 · #rdl-shape 있음', async () => {   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변)
       expect(await page.evaluate(() => document.querySelector('#panel-right .prop-block-id')?.dataset.copyId), '패널 머리 id').toBe(id);
-      await expect(page.locator('#rdl-shape-group')).toHaveCount(1);
+      await expect(page.locator('#rdl-shape')).toHaveCount(1);
     });
     await assertStep('Data 0 · 목록 0 · 추가 단추 0 · reset-all 1개가 Shape 절 안 · Data 힌트 0', async () => {
       const m = await page.evaluate((hint) => {
@@ -363,7 +363,7 @@ test.describe('S6 t4 ⒝ radial 캔버스 편집 · 가운데 지우기 · 체�
   test('B4b 라벨 더블클릭 → 바로 입력 (호 · 옆 라벨 · 넘침 0)', async ({ page }) => {
     const { errs, id } = await makeRadial(page);
     await scene('패널 「호」 → .rdl-stage--arc · 옆 라벨', async () => {
-      await clickPanel(page, '#rdl-shape-arc', '패널 「호」');
+      await page.selectOption('#rdl-shape', 'arc');   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변)
       await page.waitForFunction((bid) => !!document.querySelector(`[id="${bid}"] > .rdl-stage--arc .rdl-label--side`), id, { timeout: 15000 });
       expect((await stateOf(page, id)).labelPos, '옆 라벨').toBe('outside');
     });

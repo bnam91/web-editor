@@ -40,9 +40,10 @@ async function arcPanel(page) {
   });
   if (made.fail) return made;
   /* ★★호 버튼을 ★실마우스로 누른다 — ⛔`selectBlock`·직접 호출로는 ★패널이 안 그려질 수 있다(L2 교훈) */
-  const btn = page.locator('#rdl-shape-arc');
-  if (await btn.count() === 0) return { fail: '#rdl-shape-arc 버튼이 패널에 없다 — 패널이 안 열렸다', made };
-  await btn.click();
+  /* ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변) — 실사용 고르기(selectOption) */
+  const btn = page.locator('#rdl-shape');
+  if (await btn.count() === 0) return { fail: '#rdl-shape 드롭다운이 패널에 없다 — 패널이 안 열렸다', made };
+  await btn.selectOption('arc');
   const after = await page.evaluate(() => {
     const b = document.querySelector('.radial-block');
     /* ★★★261025 ★자가정정 : ★`#rdl-end` 는 ★★내가 ★지어낸 앵커였다(★실측 `hasEndRow: false`).

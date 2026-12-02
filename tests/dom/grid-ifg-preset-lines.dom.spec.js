@@ -129,7 +129,7 @@ const INSTALL = () => {
     return {
       modeLines: ap(q('[data-edges-mode="lines"]')), modeBox: ap(q('[data-edges-mode="box"]')),
       top: ap(q('[data-edge="top"]')), vsep: ap(q('[data-edge="vsep"]')),
-      ifgActive: [...document.querySelectorAll('#grd-ifg-preset-group [data-ifg-pick]')].filter(b => b.classList.contains('active')).map(b => b.dataset.ifgPick),
+      ifgActive: (s => (s ? [s.value] : []))(document.querySelector('#grd-ifg-preset')),   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변) — 고른 값 = 드롭다운 값
       outlineTitle: (q('#grd-outline-group') || {}).getAttribute?.('aria-label') || null,
     };
   };
@@ -339,7 +339,7 @@ test('P8 ★기본 프리셋 — 패널 [기본] 클릭 → 칸 선 0 · 선 자
   const errs = await boot(page);
   await page.evaluate(() => { window.__lines(); });
   expect(await page.evaluate(() => window.__panel().ifgActive), '★전제: 인포그래픽 절이 구분선을 안 말한다').toEqual(['lines']);
-  await page.click('#grd-ifg-preset-group [data-ifg-pick="basic"]');
+  await page.selectOption('#grd-ifg-preset', 'basic');   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
   const r = await page.evaluate(() => {
     const b = document.querySelector('#host .grid-block');
     return { s: window.__screen(b), ds: { ...b.dataset }, p: window.__panel(), hist: window.__hist.length };

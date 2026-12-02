@@ -117,8 +117,8 @@ export function showBanner02Properties(block, activeIdxArg) {
   const _bn2IsFullBleed  = d.fullBleed === 'true';
   const _bn2CanFullBleed = _bn2IsFullBleed || effectiveSectionPadX(block) > 0;
   const variants = window.BANNER02_VARIANTS || { frame_8: {}, wide_4x1: {} };
-  const variantBtns = Object.keys(variants).map(k =>
-    `<button class="prop-align-btn${d.variant === k ? ' active' : ''}" data-variant="${k}" style="flex:1;font-size:11px;">${variants[k].label || k}</button>`
+  const variantOpts = Object.keys(variants).map(k =>
+    `<option value="${k}"${d.variant === k ? ' selected' : ''}>${variants[k].label || k}</option>`
   ).join('');
 
   // 가변 텍스트 lines
@@ -209,7 +209,7 @@ export function showBanner02Properties(block, activeIdxArg) {
     }),
     sections: [
       sec('kind', `
-      <div class="prop-align-group" id="bn2-variant-group" style="display:flex;gap:4px;">${variantBtns}</div>`),
+      <div class="prop-row"><span class="prop-label">변형</span><select class="prop-select" id="bn2-variant">${variantOpts}</select></div>`),
       sec('content', `${linesHTML}
       <div class="prop-row" style="gap:4px;">
         <button class="prop-btn" id="bn2-img-upload" style="flex:1;">${d.imgSrc ? '이미지 교체' : '이미지 추가'}</button>
@@ -279,25 +279,23 @@ export function showBanner02Properties(block, activeIdxArg) {
   });
 
   // Variant
-  propPanel.querySelectorAll('#bn2-variant-group [data-variant]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const v = window.BANNER02_VARIANTS?.[btn.dataset.variant];
-      if (!v) return;
-      block.dataset.variant = btn.dataset.variant;
-      // 기하/크기만 variant로 갱신 (텍스트·이미지 내용 보존)
-      // ★사람이 텍스트 박스를 손으로 맞췄으면(textTuned) variant 전환이 그걸 덮지 않는다.
-      //   ⑸의 autoHeight 와 같은 규약 — 「사람이 만진 값은 안 덮는다」가 이 패널에서 하나로 유지된다.
-      //   되돌리려면 그 입력칸을 «비우면» 된다(빈 값 = 프리셋 복귀).
-      const _keep = { textX: block.dataset.textXTuned === '1', textY: block.dataset.textYTuned === '1', textW: block.dataset.textWTuned === '1' };
-      ['width:bannerW', 'height:bannerH', 'radius:radius', 'textX:textX', 'textY:textY', 'textW:textW',
-       'labelSize:labelSize', 'titleSize:titleSize', 'subSize:subSize', 'gap1:gap1', 'gap2:gap2',
-       'imgX:imgX', 'imgY:imgY', 'imgW:imgW', 'imgH:imgH'].forEach(m => {
-        const [vk, dk] = m.split(':');
-        if (_keep[dk]) return;   // 사람이 «그 칸»을 만졌으면 그 칸만 보존
-        if (v[vk] !== undefined) block.dataset[dk] = v[vk];
-      });
-      rerender(); commit(); showBanner02Properties(block);
+  propPanel.querySelector('#bn2-variant')?.addEventListener('change', (e) => {   // 115 — 변형 = 라벨 + 드롭다운(키 variant 무변)
+    const v = window.BANNER02_VARIANTS?.[e.target.value];
+    if (!v) return;
+    block.dataset.variant = e.target.value;
+    // 기하/크기만 variant로 갱신 (텍스트·이미지 내용 보존)
+    // ★사람이 텍스트 박스를 손으로 맞췄으면(textTuned) variant 전환이 그걸 덮지 않는다.
+    //   ⑸의 autoHeight 와 같은 규약 — 「사람이 만진 값은 안 덮는다」가 이 패널에서 하나로 유지된다.
+    //   되돌리려면 그 입력칸을 «비우면» 된다(빈 값 = 프리셋 복귀).
+    const _keep = { textX: block.dataset.textXTuned === '1', textY: block.dataset.textYTuned === '1', textW: block.dataset.textWTuned === '1' };
+    ['width:bannerW', 'height:bannerH', 'radius:radius', 'textX:textX', 'textY:textY', 'textW:textW',
+     'labelSize:labelSize', 'titleSize:titleSize', 'subSize:subSize', 'gap1:gap1', 'gap2:gap2',
+     'imgX:imgX', 'imgY:imgY', 'imgW:imgW', 'imgH:imgH'].forEach(m => {
+      const [vk, dk] = m.split(':');
+      if (_keep[dk]) return;   // 사람이 «그 칸»을 만졌으면 그 칸만 보존
+      if (v[vk] !== undefined) block.dataset[dk] = v[vk];
     });
+    rerender(); commit(); showBanner02Properties(block);
   });
 
   // Size
