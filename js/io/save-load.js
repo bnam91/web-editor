@@ -39,17 +39,25 @@ function sanitizeCanvasHtml(html) {
     tpl.innerHTML = html;
   } catch (_) { return html; }
   const root = tpl.content;
-  // 1) <script> 제거
-  root.querySelectorAll('script').forEach(el => el.remove());
-  // 2) on* 이벤트 핸들러 속성 + javascript: URL 제거
   let stripped = 0;
+  // 1) 앱 마크업이 안 만드는 «실행·이동 그릇» 통째 제거(SEC-SANITIZE-CANVAS-SRCDOC-01 · 앱 코드에 만드는 곳 0 — 블럭 마크업 손 0)
+  root.querySelectorAll('script,iframe,frame,frameset,object,embed,portal,meta,base,form,link[rel~="import" i]').forEach(el => { el.remove(); stripped++; });
+  // 2) svg 애니메이션이 href 를 겨누면 제거(누를 때 바뀐 주소로 감) · use 의 바깥 href(# 아닌 것) 제거
+  root.querySelectorAll('animate,set,animateMotion,animateTransform,animatemotion,animatetransform').forEach(el => {
+    if (/^(xlink:)?href$/i.test((el.getAttribute('attributeName') || el.getAttribute('attributename') || '').trim())) { el.remove(); stripped++; }
+  });
+  root.querySelectorAll('use').forEach(el => {
+    for (const n of ['href', 'xlink:href']) { const v = (el.getAttribute(n) || '').trim(); if (v && !v.startsWith('#')) { el.removeAttribute(n); stripped++; } }
+  });
+  // 3) 속성: on* · srcdoc · formaction 제거 · 값(data-* 밖)에 javascript:/vbscript:/data:text/html 이면 제거 · style 은 url(javascript:)·expression( 선언이 있으면 속성째
+  const BAD_URL = /^(javascript|vbscript):|^data:text\/html/;
   root.querySelectorAll('*').forEach(el => {
     for (const attr of Array.from(el.attributes)) {
       const name = attr.name.toLowerCase();
-      const val = (attr.value || '').replace(/\s+/g, '').toLowerCase();
-      if (name.startsWith('on')) { el.removeAttribute(attr.name); stripped++; continue; }
-      if ((name === 'href' || name === 'src' || name === 'xlink:href' || name === 'formaction' || name === 'action')
-          && val.startsWith('javascript:')) { el.removeAttribute(attr.name); stripped++; }
+      const val = (attr.value || '').replace(/[\s\u0000-\u001f]+/g, '').toLowerCase();
+      if (name.startsWith('on') || name === 'srcdoc' || name === 'formaction') { el.removeAttribute(attr.name); stripped++; continue; }
+      if (name.startsWith('data-')) continue;   // data-* 값은 그리는 자리(블럭)가 제 소독기로 다룬다
+      if (name === 'style' ? /url\((['"]?)(javascript|vbscript):|expression\(|-moz-binding|behavior:/.test(val) : BAD_URL.test(val)) { el.removeAttribute(attr.name); stripped++; }
     }
   });
   if (stripped) console.warn(`[sanitize] 비신뢰 canvas에서 위험 속성/요소 ${stripped}건 제거`);
