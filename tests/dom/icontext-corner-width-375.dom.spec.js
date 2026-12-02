@@ -91,9 +91,9 @@ test('W5 덤 — 손잡이 위 휠 → 캔버스 팬(scrollTop 바뀜)', async (
   await page.evaluate((id) => { document.getElementById(id).style.minHeight = '4000px'; }, ids.sec);
   await pick(page, ids.itb);
   const p = await hp(page, 'se'); expect(p, '[전제] se 손잡이').toBeTruthy();
-  expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.dataset?.tbxDir || null, p), '[전제] 휠 떨어질 점 임자 = se 손잡이').toBe('se');
   const s0 = await page.evaluate(() => { const w = document.getElementById('canvas-wrap'); return { top: w.scrollTop, room: w.scrollHeight - w.clientHeight - w.scrollTop }; });
-  expect(s0.room, '[전제] 아래로 스크롤 여지').toBeGreaterThan(200);
+  expect(s0.room, '[전제] 아래로 스크롤 여지(레이아웃 px)').toBeGreaterThan(200);
+  expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.dataset?.tbxDir || null, p), '[전제] 휠 떨어질 점 임자 = se 손잡이').toBe('se');
   await page.mouse.move(p[0], p[1]); await page.mouse.wheel(0, 120); await raf(page);
   const s1 = await page.evaluate(() => document.getElementById('canvas-wrap').scrollTop);
   expect(s1, `★손잡이 위 휠 = 팬(${s0.top}→${s1})`).toBeGreaterThan(s0.top);
