@@ -140,3 +140,39 @@ test('[음성] 칸 글 편집 중 ⌫ = 글자만(행 그대로)', async ({ page
   expect(await page.evaluate(() => document.querySelector(`#${window.__id} tbody tr:nth-child(2) td:nth-child(2)`).textContent)).toBe('');
   expect(errs).toEqual([]);
 });
+
+/* C4(미카사 65판 회송 · 대성 261202 브리프 ~/JJ-BS-C4-261202.md) — 띠 고른 채 패널 단추를 «진짜» 누르면(포커스 BUTTON) ⌫ 가 표 블럭 통째를 지웠다.
+   까닭(쟀다): 띠 keydown 은 window capture 로 맨 먼저 받지만, 그 전에 document mousedown capture(«띠 밖 누름 = 띠 풀림»)가 패널 누름에도 띠를 풀어
+   ⌫ 때엔 띠가 없다 → 손 0 으로 흘러 editor.js ⌫(deleteSelectedFromCanvas)가 고른 표를 지운다.
+   기대(지디): 띠가 골라져 있으면 어떤 포커스든 ⌫ = 표 통째 지움 0(행·열도 0 · 키 멈춤) · 띠 없이 표만 = 표 통째 지움 그대로. */
+const VA_MID = '#tbl-valign-group [data-va="middle"]';   // 패널 Layout «세로 정렬 가운데» — 처음부터 눌린(active) 단추
+async function clickPanelBtn(page) {
+  await page.locator(VA_MID).scrollIntoViewIfNeeded();
+  const rc = await waitStableRect(page, VA_MID);
+  await page.mouse.click(rc.cx, rc.cy);
+  expect(await page.evaluate((s) => document.activeElement === document.querySelector(s) && document.activeElement.tagName, VA_MID), '[전제] 포커스 = 그 BUTTON').toBe('BUTTON');
+}
+const alive = (page) => page.evaluate(() => !!document.getElementById(window.__id));
+
+for (const [axis, i] of [['row', 1], ['col', 1]]) {
+  test(`C4${axis === 'col' ? '′' : ''} ${axis === 'row' ? '행' : '열'} 띠 고른 채 패널 단추 진짜 누름(포커스 BUTTON) → ⌫ = 표 블럭 남음 · ${axis === 'row' ? '행' : '열'} 그대로`, async ({ page }) => {
+    const errs = await setup(page);
+    const colsBefore = await cols(page);
+    await tapBand(page, axis, i);
+    await clickPanelBtn(page);
+    expect(await picked(page, axis, i), '패널 누름 뒤에도 띠 골라짐').toBe(true);
+    await page.keyboard.press('Backspace');
+    expect(await alive(page), '표 블럭 남음').toBe(true);
+    expect(await rows(page)).toEqual(ALL);
+    expect(await cols(page)).toEqual(colsBefore);
+    expect(errs).toEqual([]);
+  });
+}
+
+test('C4 [대조] 띠 없이 표만 고른 채 같은 손 → ⌫ = 표 통째 지움 그대로', async ({ page }) => {
+  const errs = await setup(page);
+  await clickPanelBtn(page);
+  await page.keyboard.press('Backspace');
+  await page.waitForFunction(() => !document.getElementById(window.__id), null, { timeout: 3000 });
+  expect(errs).toEqual([]);
+});
