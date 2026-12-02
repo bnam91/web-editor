@@ -522,3 +522,25 @@ test('R22 ③ px 아닌 폭이면 offsetX 그대로', async ({ page }) => {
   expect(ox, '★offsetX 37 그대로').toBe('37');
   expect(errs).toEqual([]);
 });
+
+/* ══ 리뷰 330-r7 (지디 261203 · ~/.gd-work/reviews/330-r7-261203.md) ═══════════════════
+ *   R23 ① 의 다른 길 — 그룹 안에서 «폭 바꾸기»로 끄면(손잡이·슬라이더 applyGridOwnWidth · 패널 W updateGridBlock) 그리기 넘김을 안 거친다
+ *       ⌘G → 그룹 안 W 300 → 400(묶을 때 폭) → ⌘⇧G = min()/calc 여백·fbMaxW 안 되살아남 · 가운데 정렬 먹음
+ * 양성대조: d0449ce3a → R23 빨강. */
+for (const [k, setW] of [['own', (id, v) => window.applyGridOwnWidth(document.getElementById(id), v)], ['upd', (id, v) => window.updateGridBlock(id, { width: v })]]) {
+  test(`R23 ① 그룹 안 W 300→400(${k}) → ⌘⇧G = 패딩 제외 흔적 0 · 가운데 정렬 먹음`, async ({ page }) => {
+    const errs = await scene(page);
+    const id = 'r23' + k;
+    await page.evaluate((id) => { window.__mk('grid', id); window.__on(id); window.updateGridBlock(id, { width: 400 }); }, id);
+    await group(page, id);
+    await page.evaluate(([id, f]) => { const setW = eval(f); setW(id, 300); setW(id, 400); }, [id, setW.toString()]);
+    await ungroup(page, id);
+    const a = await page.evaluate((id) => { const b = document.getElementById(id); return { w: b.style.width, ml: b.style.marginLeft, mr: b.style.marginRight, fm: b.dataset.fbMaxW ?? null, fb: b.dataset.fullBleed ?? null }; }, id);
+    expect([/calc|min\(/.test(a.w + a.ml + a.mr), /^-/.test(a.ml), a.fm, a.fb === 'true'], `★풀기 = 흔적 0 ${JSON.stringify(a)}`).toEqual([false, false, null, false]);
+    await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('pS')); });
+    await page.waitForSelector('#sec-align-center', { timeout: 5000 });
+    await page.click('#sec-align-center');
+    expect((await m(page, id)).left, '★가운데 정렬 먹음').toBe(Math.round((SPAN - 400) / 2));
+    expect(errs).toEqual([]);
+  });
+}
