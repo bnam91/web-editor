@@ -105,7 +105,7 @@ test('G3 프레임을 띄워 끌면 프레임 안 오버레이 글도 같이(상
   const b = await st(page, 'tfK');
   expect([b.par, b.ov], '[전제] 프레임 안 오버레이 그대로').toEqual(['frV', 'true']);
   expect(b.rel, '★프레임 안 상대 자리 그대로').toEqual(a.rel);
-  expect([Math.abs(b.x - a.x - 150) <= 10, Math.abs(b.y - a.y - 80) <= 10], `★화면에선 프레임과 같이 옮음 ${JSON.stringify([a, b])}`).toEqual([true, true]);
+  expect([Math.abs(b.x - a.x - 150) <= 2, Math.abs(b.y - a.y - 80) <= 2], `★화면에선 프레임과 같이 옮음 = 커서 이동만큼 ±2(180 ⓑ 지디 261202 · 옛 ±10 = 자석 몫) ${JSON.stringify([a, b])}`).toEqual([true, true]);
   expect(errs).toEqual([]);
 });
 

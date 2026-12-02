@@ -135,6 +135,7 @@ async function dragBy(page, dx, dy, { from = 'ss1' } = {}) {
   await page.mouse.down();
   await page.mouse.move(c.x + dx / 2, c.y + dy / 2);
   await page.mouse.move(c.x + dx, c.y + dy);
+  await page.evaluate((id) => { window.__mid = parseFloat(document.getElementById(id).style.left) || 0; }, from);   // 180 ⓑ — 놓기 직전(끄는 중) 자리 = 손맛
   await page.mouse.up();
 }
 const leftOf = (page, id = 'ss1') => page.evaluate((i) => parseFloat(document.getElementById(i).style.left) || 0, id);
@@ -142,11 +143,14 @@ const leftOf = (page, id = 'ss1') => page.evaluate((i) => parseFloat(document.ge
 test('D1 ★도형 오버레이가 «텍스트와 같은» 탄성 저항 곡선을 탄다(회전 0)', async ({ page }) => {
   const errs = await boot(page);
   await dragBy(page, 700, 0);
+  const mid = await page.evaluate(() => window.__mid);
   const left = await leftOf(page);
   const exp = expectedLeft(700, BOX_W);
   expect(errs, `페이지 에러: ${errs.join(' | ')}`).toEqual([]);
-  expect(Math.abs(left - exp), `탄성 클램프 값이 다르다: left=${left}, expected=${exp}`).toBeLessThanOrEqual(1.5);
-  expect(left, '섹션 경계에서 «하드»하게 멈췄다 — 탄성이 아니라 옛 하드클램프').toBeGreaterThan(SEC_W - BOX_W);
+  // ★기대 바뀜(180 ⓑ 판정 · 지디 261202): 저항 구간은 놓는 순간 커서 자리 · 손맛(탄성 곡선)은 놓기 직전(끄는 중)에서 잼
+  expect(Math.abs(mid - exp), `끄는 중 탄성 클램프 값이 다르다: mid=${mid}, expected=${exp}`).toBeLessThanOrEqual(1.5);
+  expect(mid, '끄는 중 섹션 경계에서 «하드»하게 멈췄다 — 탄성이 아니라 옛 하드클램프').toBeGreaterThan(SEC_W - BOX_W);
+  expect(Math.abs(left - 700), `놓은 뒤 = 커서 자리(시작 0 + 700): left=${left}`).toBeLessThanOrEqual(1.5);
 });
 
 test('D2 ★회전 45° 도형 — 클램프 경계가 «회전 후 AABB» 기준이다(dataset.shapeRotation 을 읽는다)', async ({ page }) => {
