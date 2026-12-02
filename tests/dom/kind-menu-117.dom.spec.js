@@ -68,14 +68,21 @@ test('117 K3 인용 → 메뉴 «Text» = 텍스트 블럭 · #qt-to-text 단추
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('117 K4 슬라이드 → 메뉴 «Frame» = 프레임 · #sld-to-frame 단추 걷음', async ({ page }) => {
-  const errs = await scene(page, 'addSlideBlock()', 'slide-block');
+/* ★전제 고침(인텔 고침 판 261202): 새 슬라이드 기본 = 프레임 칸 모드(cellMode frame) — 옛 «프레임으로 바꾸기»도 사진 모드에서만 있었다 → 바꾸기는 사진 모드에서 잼 · 프레임 모드 = 메뉴 없음(옛 단추 없음과 같음) */
+test('117 K4 슬라이드(사진 모드) → 메뉴 «Frame» = 프레임 · #sld-to-frame 단추 걷음 · 프레임 칸 모드 = 메뉴 없음', async ({ page }) => {
+  const errs0 = await scene(page, 'addSlideBlock()', 'slide-block');
+  expect(await page.evaluate(() => document.getElementById('km').dataset.cellMode), '[전제] 기본 = 프레임 칸 모드').toBe('frame');
+  expect(await page.locator(TRIG).count(), '★프레임 칸 모드 = 바꿀 것 없음 · 메뉴 없음').toBe(0);
+  const errs = errs0.concat(await scene(page, "addSlideBlock({ cellMode: 'photo' })", 'slide-block'));
   expect(await page.locator('#sld-to-frame').count(), '★옛 단추 없음').toBe(0);
   expect(await menu(page), '★메뉴').toEqual([{ k: 'slide', label: 'Slide', on: true }, { k: 'frame', label: 'Frame', on: false }]);
   const n0 = await page.evaluate(() => document.querySelectorAll('#canvas .frame-block').length);
   await pick(page, 'frame');
-  await expect.poll(() => page.evaluate(() => !document.querySelector('#canvas .slide-block')), { message: '★슬라이드가 프레임으로' }).toBe(true);
-  expect(await page.evaluate(() => document.querySelectorAll('#canvas .frame-block').length), '★프레임 늘어남').toBeGreaterThan(n0);
+  /* ★전제 고침 2(인텔 k117b 고침 판 261203 · K4 만 빨강 «슬라이드가 프레임으로»): «Frame» = convertSlideToFrames(js/blocks/slide-block.js) = 사진 모드 → 프레임 «칸» 모드 — 블럭은 슬라이드 그대로(옛 «프레임으로 바꾸기» 단추도 같은 함수) · 칸 = frame-block(makeSlideCell) ⇒ 잴 것 = 칸 모드 · 사진 카드 0 · 프레임 늘어남 · 메뉴 사라짐(칸 모드 = 바꿀 것 없음) */
+  await expect.poll(() => page.evaluate(() => document.getElementById('km')?.dataset.cellMode), { message: '★슬라이드가 프레임 칸 모드로' }).toBe('frame');
+  expect(await page.evaluate(() => document.getElementById('km').querySelectorAll('.sld-card').length), '★사진 카드 0').toBe(0);
+  expect(await page.evaluate(() => document.querySelectorAll('#canvas .frame-block').length), '★프레임(칸) 늘어남').toBeGreaterThan(n0);
+  await expect.poll(() => page.locator(TRIG).count(), { message: '★칸 모드 = 메뉴 없음' }).toBe(0);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
