@@ -17,7 +17,18 @@ async function scene(page, opts) {
   }, opts || {});
   return errs;
 }
-async function clickLabel(page) { const b = await page.locator('#rN .annot-label').boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
+/* ★관문 4 깜빡임(탑 261202 · 인텔 q331p 계측 ae4fdbccd): 장면을 막 만든 뒤 라벨이 화면에서 ~2초 동안 위로 움직인다(배율 40 · scaler 애니 0 · rect y 119.8 → 94.8 → 79.8)
+   → rect 를 한 번 잰 점이 누를 땐 섹션 제목(tb-h2) 위 = 글 블럭이 골라짐(E1 3/3·E2 2/3·E4 1/3 · 이벤트 대상 tb-h2). 누름 점은 그대로(라벨 가운데) · 멎은 뒤 다시 재고 · 고름 확인 */
+async function settled(page, sel) {   // 같은 rect 가 30 rAF(~0.5초) 이어질 때까지
+  await page.evaluate(() => { window.__stK = null; window.__stN = 0; });
+  await page.waitForFunction((sel) => { const r = document.querySelector(sel).getBoundingClientRect(), k = [r.x, r.y, r.width, r.height].join();
+    if (window.__stK !== k) { window.__stK = k; window.__stN = 0; return false; } return ++window.__stN >= 30; }, sel, { polling: 'raf', timeout: 15000 });
+}
+async function clickLabel(page) {
+  await settled(page, '#rN .annot-label');
+  const b = await page.locator('#rN .annot-label').boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect.poll(() => page.evaluate(() => document.getElementById('rN').classList.contains('selected')), { message: '라벨 눌렀는데 rN 이 안 골라짐' }).toBe(true);
+}
 async function clickEmpty(page) { const b = await page.locator('#canvas .section-block').first().boundingBox(); await page.mouse.click(b.x + b.width - 20, b.y + b.height - 20); }
 const fillUi = (page) => page.evaluate(() => {
   const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
