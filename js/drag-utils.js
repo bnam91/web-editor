@@ -855,6 +855,7 @@ function bindGraphEdits(block) {
   _bindGraphLabelEdit(block);
   _bindGraphAxisTickEdit(block);   // ★1017t1f6㉠
   _bindGraphVLabelDrag(block);   // ★1017t1f5 — 꺾은선 값 라벨 개별 드래그(아래)
+  _bindGraphPointDrag(block);    // 78 — 꺾은선 점 끌어 값 바꾸기(값 라벨 끌기 바로 아래)
 }
 /* K8⒤ — 카테고리 라벨 캔버스 직접 편집(더블클릭). 저장 자리 = dataset.items[i].label 한 곳(패널 .grb-data-label-input 과 같은 키).
  *   라벨은 렌더마다 새로 만들어진다 ⇒ 블럭에 «위임» 한 번만 건다(요소 속성이라 복제·로드된 블럭은 bindBlock 이 bindGraphEdits 로 새로 건다 · t4-17).
@@ -1291,6 +1292,100 @@ function _bindGraphVLabelDrag(block) {
   }, true);
 }
 
+/* ── 78 꺾은선 점 «끌어 값 바꾸기»(GRAPH-LINE-POINT-DRAG-01 · 현빈 11747 «추천대로» · 쟝 ~/JJ-78-REC.md ⓐ) ──────────────
+ * 몸 = 바로 위 값 라벨 개별 드래그(1017t1f5)와 같은 꼴: 블럭 고름 → 점 한 번 눌러 고름 → 고른 점 위아래 끌기 = items[i].value(새 저장 키 0).
+ * 고르기 상태 = 블럭 JS 속성 _grbPointPick(색인) + 점 표식 .grb-point-cell-selected(-cell-selected 꼴 = 저장·복사에서 벗겨짐 · 다시 그리면 되붙임).
+ *   ★값 라벨과 달리 고르기를 block-drag.js 클릭 처리기에 안 둔다 — 이 표식은 editor.js clearSelectionMarks 명부 «밖»이라 그 클릭의 deselectAll 이 안 지운다.
+ *   걷기 = 그 블럭 밖·점 밖 누름(아래 document mousedown 한 벌) · 블럭이 안 골라졌으면 CSS 가 안 보인다(css/editor-graph.css).
+ * 끌기: 정수 맞춤 · ⇧ = 자유(소수 둘째 자리) · 0 밑 막음 · 끄는 동안 축 눈금 고정(_grbFreezeMax → renderGraph maxVal) · 놓으면 다시 맞춤.
+ *   이력 = beginDragHistory 무장(첫 움직임) → 놓을 때 pushHistory 한 번 = ⌘Z 한 칸 · 끌기 끝 click 삼킴. 꺾은선만(막대 등 손 0).
+ * 누름 판정 = 점 가운데에서 max(점 반지름, 8px) 안(점 크기 0 이어도 잡힘 · 보이는 크기 무변) · 값 라벨 위 누름은 그 라벨 몫. */
+const _GRB_PT_MARK = 'grb-point-cell-selected';
+const _GRB_PT_HIT_MIN = 8;
+function _grbPointAt(block, x, y) {
+  let best = -1, bd = Infinity;
+  block.querySelectorAll('.grb-line-point-dot').forEach((d, i) => {
+    const r = d.getBoundingClientRect(), dd = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+    if (dd <= Math.max(r.width / 2, _GRB_PT_HIT_MIN) && dd < bd) { bd = dd; best = i; }
+  });
+  return best;
+}
+function _grbPointMark(block) {
+  const k = block._grbPointPick;
+  block.querySelectorAll('.grb-line-point-dot').forEach((d, i) => d.classList.toggle(_GRB_PT_MARK, i === k));
+}
+/** idx 번 점을 고른다. null·범위 밖 = 해제. */
+function grbPointPick(block, idx) {
+  if (!block) return;
+  block._grbPointPick = Number.isInteger(idx) && idx >= 0 ? idx : null;
+  _grbPointMark(block);
+}
+function _grbSyncPanelValue(idx, v) {   // 끄는 동안 패널 그 줄 값 칸만 보이게 바꿈(쓰기는 놓을 때 모델 한 번)
+  const row = [...document.querySelectorAll('#grb-data-list .grb-data-item:not(.grb-seg-item)')][idx];
+  const inp = row && row.querySelector('.grb-data-val-input:not(.grb-data-val2-input)');
+  if (inp) inp.value = String(v);
+}
+function _startPointValueDrag(block, idx, e) {
+  e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault();
+  const g = block._grbLineGeom, ov = block.querySelector('.grb-line-overlay');
+  let items; try { items = JSON.parse(block.dataset.items || '[]'); } catch (_) { return; }
+  if (!g || !ov || !items[idx] || !(g.maxVal > 0) || !(g.plotH > 0)) return;
+  const upx = ov.getBoundingClientRect().height * (g.plotH / g.innerH) / g.maxVal;   // 1값 = 화면 px(끌기 시작 축 · 놓을 때까지 고정)
+  if (!(upx > 0)) return;
+  const startX = e.clientX, startY = e.clientY, v0 = Number(items[idx].value) || 0, freeze = g.maxVal;
+  let moved = false, cur = v0;
+  const _hist = window.beginDragHistory?.('그래프 점 값');
+  const write = (v) => {
+    const its = JSON.parse(block.dataset.items || '[]'); if (!its[idx]) return;
+    its[idx].value = v; block.dataset.items = JSON.stringify(its); renderGraph(block);
+  };
+  const onMove = (ev) => {
+    if (!moved) {
+      if (Math.abs(ev.clientX - startX) < 3 && Math.abs(ev.clientY - startY) < 3) return;
+      moved = true; block._grbFreezeMax = freeze;
+      _hist?.arm(ev.clientX - startX, ev.clientY - startY);
+    }
+    const raw = v0 + (startY - ev.clientY) / upx;
+    const v = Math.max(0, ev.shiftKey ? Math.round(raw * 100) / 100 : Math.round(raw));
+    if (v !== cur) { cur = v; write(v); _grbSyncPanelValue(idx, v); }
+    ev.preventDefault();
+  };
+  const onUp = () => {
+    document.removeEventListener('mousemove', onMove, true);
+    document.removeEventListener('mouseup', onUp, true);
+    delete block._grbFreezeMax;
+    if (!moved) return;
+    window.swallowNextClick?.();   // 끌기 끝의 click 이 고르기를 풀지 않게(값 라벨 끌기와 같은 처방)
+    write(cur);   // 축 고정을 풀고 다시 맞춤(새 최대면 눈금이 그에 맞춰짐)
+    grbPointPick(block, idx);
+    window.pushHistory?.('그래프 점 값');
+    window.scheduleAutoSave?.();
+    if (block.classList.contains('selected')) window.showGraphProperties?.(block);
+  };
+  document.addEventListener('mousemove', onMove, true);
+  document.addEventListener('mouseup', onUp, true);
+}
+/** 블럭당 위임 1회(점은 렌더마다 새로 만들어진다 — _bindGraphVLabelDrag 와 같은 가드 꼴). capture = 블럭의 일반 mousedown 보다 먼저. */
+function _bindGraphPointDrag(block) {
+  if (block._grbPointDragBound) return;
+  block._grbPointDragBound = true;
+  block.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || (block.dataset.chartType || '') !== 'line') return;
+    if (e.target?.closest?.('.grb-line-vlabel')) return;   // 값 라벨 위 = 그 라벨 몫(1017t1f5)
+    const idx = _grbPointAt(block, e.clientX, e.clientY);
+    const sole = block.classList.contains('selected') && (typeof window.grdIsSoleSelected === 'function' ? !!window.grdIsSoleSelected(block) : true);
+    if (idx < 0 || !sole || e.metaKey || e.ctrlKey) { if (block._grbPointPick != null) grbPointPick(block, null); return; }
+    if (idx === block._grbPointPick) { _startPointValueDrag(block, idx, e); return; }
+    grbPointPick(block, idx);   // 고르기만 — 전파는 그대로(블럭 클릭 처리기가 블럭 고름을 유지)
+  }, true);
+}
+if (typeof document !== 'undefined' && !window.__grbPointClearBound) {   // 블럭 밖 누름 = 그 블럭의 고른 점 풀기(한 벌)
+  window.__grbPointClearBound = true;
+  document.addEventListener('mousedown', (e) => {
+    document.querySelectorAll('#canvas .graph-block').forEach((b) => { if (b._grbPointPick != null && !b.contains(e.target)) grbPointPick(b, null); });
+  }, true);
+}
+
 /* ── 1012t1G1 원형(pie) · 도넛(donut) ─────────────────────────────────────
  * 조각 = 인라인 SVG path(기하는 graph-pie-geom.js piePaths 한 자리) · 도넛 구멍은 고리 path 로 실제로 뚫는다(바탕색 원으로 덮지 않는다).
  * 조각 요소는 «항목마다 정확히 하나»(값 0 이면 d 가 빈 글자) ⇒ 형제 순번 = 항목 순서 — CSS 색 사다리와 범례가 같은 순번을 쓴다.
@@ -1624,7 +1719,7 @@ function _renderGraphBody(block) {
   const items      = JSON.parse(block.dataset.items || '[]');
   const chartType  = block.dataset.chartType  || 'bar-v';
   // bar-pair(2시리즈)의 value2까지 포함해 스케일 산출 — 타 차트는 value2 없음(0)이라 영향 없음
-  const maxVal     = Math.max(...items.flatMap(i => [i.value || 0, i.value2 || 0]), 1);
+  const maxVal     = block._grbFreezeMax || Math.max(...items.flatMap(i => [i.value || 0, i.value2 || 0]), 1);   // 78 — 점 끄는 동안만 축 눈금 고정(런타임 JS 속성 · 저장 0)
   const chartH     = parseInt(block.dataset.chartHeight) || 240;
   const labelSize  = parseInt(block.dataset.labelSize)   || window.GRAPH_LIMITS.LABEL_SIZE_DEFAULT;   // 패널과 같은 한 자리(graph-limits.js · 값 20 그대로)
   const valSize    = Math.round(labelSize * 1.07);
@@ -1794,6 +1889,8 @@ function _renderGraphBody(block) {
         <div class="grb-line-overlay">${pointDots}${labelsHTML}</div>
       </div>`;
     if (_vSelIdx >= 0) grbVLabelPick(block, _vSelIdx);   // 다시 그린 뒤 같은 색인에 되붙인다(항목 수가 줄었으면 자동으로 안 붙는다 — querySelectorAll 범위 밖)
+    block._grbLineGeom = { innerH, plotH, maxVal };   // 78 — 점 끌기가 1값 화면 px 를 잰다(런타임 JS 속성 · 직렬화 0)
+    if (block._grbPointPick != null) _grbPointMark(block);   // 78 — 다시 그린 뒤 고른 점 표식 되붙임(값 라벨 고르기와 같은 길)
   } else if (chartType === 'bar-pair') {
     // ── U9(BL-BOL-03): 2시리즈 비교 세로 막대 (자사 vs 경쟁) — items: [{label, value, value2}]
     const _lc = _graphLabelInk(block.dataset);
