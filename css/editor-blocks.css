@@ -2621,6 +2621,9 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .shape-block.shape-redact[data-shape-type="ellipse"] {
   border-radius: 50%;
 }
+/* ★327⑤ 리뷰 ④ — 둥근 사각형(키 data-shape-radius)도 블러·이미지 채움이 그 둥긂을 따른다 · 값 = 그리개가 블럭에 둔 --shape-r(px 네 값 · refreshShapeInnerSVG) · 새 px 0 */
+.shape-block.shape-redact[data-shape-type="rectangle"][data-shape-radius] { border-radius: var(--shape-r); }
+.shape-block[data-shape-type="rectangle"][data-shape-radius] > .shape-img-fill { clip-path: inset(0 round var(--shape-r)); }
 .shape-block.shape-redact .shape-svg,
 .shape-block.shape-redact .shape-svg * {
   fill: none !important;

@@ -3094,14 +3094,17 @@ function refreshShapeInnerSVG(block) {
   /* ★1013t2A1 — 원 N개·개별 색·이너 그림자는 dataset 이 정본이고 «여기서» 그린다(유일한 그리개).
      ⛔패널에만 그리개를 두면 로드·⌘Z 가 이 함수를 지나며 원 1개로 주저앉는다. */
   let opts;
-  if (type === 'rectangle') {   // ★327⑤ 둥근 모서리(키 있을 때만 · 없으면 아래 옛 길 그대로 = 옛 바이트)
-    const d = block.dataset, r0 = parseFloat(d.radius) || 0, rc = window.cornerRadii?.readCorners(d, 'radius', r0) || [r0, r0, r0, r0];
+  let _keepInner = false;   // ★327⑤ 리뷰 ⑤ — 크기를 끝내 모르면 «둥근 그림만» 그대로 두고 그 밖(그라데이션·그림자 다시)은 아래 그대로
+  if (type === 'rectangle') {   // ★327⑤ 둥근 모서리(키 data-shape-radius 있을 때만 · 없으면 아래 옛 길 그대로 = 옛 바이트 · ⛔옛 data-radius = Offset Path 것 · 리뷰 ①)
+    const d = block.dataset, r0 = parseFloat(d.shapeRadius) || 0, rc = window.cornerRadii?.readCorners(d, 'shapeRadius', r0) || [r0, r0, r0, r0];
     if (rc.some((v) => v > 0)) {
-      const pw = svg.clientWidth, ph = svg.clientHeight;
-      if (!(pw > 0 && ph > 0)) return;   // 안 보이는 자리(숨은 쪽 · 떼어 낸 노드) = 지금 그림 그대로(열기만 = 문서 바뀜 0) · 보이면 ResizeObserver 가 부른다
-      opts = { radii: rc, pw, ph };
+      /* 크기 = 그려진 px · 숨은 자리(clientWidth 0)면 그릇 프레임 style px(프레임이 크기 주인 · 리뷰 ⑤) */
+      const fr = block.closest('.frame-block'), px = (v) => (/px$/.test(v || '') ? parseFloat(v) : 0);
+      const pw = svg.clientWidth || px(fr?.style.width), ph = svg.clientHeight || px(fr?.style.height);
+      if (pw > 0 && ph > 0) opts = { radii: rc, pw, ph }; else _keepInner = true;
+      block.style.setProperty('--shape-r', rc.map((v) => v + 'px').join(' '));   // 리뷰 ④ — 이미지 자름·블러 둥긂(editor-blocks.css «--shape-r»)
       _watchRoundRect(svg);
-    }
+    } else if (block.style.getPropertyValue('--shape-r')) block.style.removeProperty('--shape-r');
   }
   if (type === 'rectangle' && !opts) {   // ★표준 Stroke 4-2b — 면별 키(stroke-look.js 와 같은 이름 · import 0 — 이 파일을 단독으로 올리는 하네스) 있을 때만 변마다 선
     const d = block.dataset, K = ['strokeWidthTop', 'strokeWidthRight', 'strokeWidthBottom', 'strokeWidthLeft'];
@@ -3135,7 +3138,7 @@ function refreshShapeInnerSVG(block) {
     }
     _want = p.innerHTML;
   }
-  if (svg.innerHTML !== _want) {
+  if (!_keepInner && svg.innerHTML !== _want) {
     svg.innerHTML = _next;
     if (_fxKeep) _placeKeep(svg, _fxKeep);
   }
@@ -5559,7 +5562,7 @@ function updateShapeBlock(blockId, partial = {}) {
     shapeRotation:    block.dataset.shapeRotation,
     shapeRedact:      block.dataset.shapeRedact === 'true',
     shapeRedactBlur:  block.dataset.shapeRedactBlur,
-    shapeRadius:      block.dataset.radius,   // ★327⑤
+    shapeRadius:      block.dataset.shapeRadius,   // ★327⑤
     width:  frame ? (frame.dataset.width  || (parseInt(frame.style.width)  || null)) : null,
     height: frame ? (frame.dataset.height || (parseInt(frame.style.height) || null)) : null,
   };
@@ -5642,6 +5645,8 @@ function updateShapeBlock(blockId, partial = {}) {
     delete block.dataset.ellipseGap;
     delete block.dataset.ellipseColors;
     delete block.dataset.ellipseShadow;
+    /* ★327⑤ 리뷰 ② — 사각형 Corner radius 도 같은 까닭(swap 은 각진 기본 그림) · 모서리 따로 키·자름 변수까지 */
+    delete block.dataset.shapeRadius; window.cornerRadii?.writeCorners(block.dataset, 'shapeRadius', null); block.style.removeProperty('--shape-r');
     applied.shapeType = partial.shapeType;
     // 이미지(에셋) 채우기 모드(0918 picker) — 면 없는 타입(선·화살표)이면 해제, 면 있으면 모양 clip 을 새 타입으로
     if (block.dataset.shapeFill) {
@@ -5791,13 +5796,13 @@ function updateShapeBlock(blockId, partial = {}) {
     applied.shapeRedactBlur = bp;
   }
 
-  /* ★327⑤ 사각형 Corner radius(px · 0 = 키 지움 = 옛 바이트) — 패널과 같은 키 data-radius · 모서리 따로(data-radius-tl…)는 한 값으로 끄고 지움 */
+  /* ★327⑤ 사각형 Corner radius(px · 0 = 키 지움 = 옛 바이트) — 패널과 같은 키 data-shape-radius · 모서리 따로(data-radius-tl…)는 한 값으로 끄고 지움 */
   if (partial.shapeRadius !== undefined && partial.shapeRadius !== null) {
     if ((block.dataset.shapeType || 'rectangle') !== 'rectangle') return { ok: false, code: 'INVALID', message: 'shapeRadius is for rectangle only' };
     const r = _setInt('shapeRadius', partial.shapeRadius, 0, 430);
     if (r === null) return { ok: false, code: 'INVALID', message: 'shapeRadius must be finite number in [0,430]' };
-    window.cornerRadii?.writeCorners(block.dataset, 'radius', null);
-    if (r > 0) block.dataset.radius = String(r); else delete block.dataset.radius;
+    window.cornerRadii?.writeCorners(block.dataset, 'shapeRadius', null);
+    if (r > 0) block.dataset.shapeRadius = String(r); else delete block.dataset.shapeRadius;
     refreshShapeInnerSVG(block);
     applied.shapeRadius = r;
   }

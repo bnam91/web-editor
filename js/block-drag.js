@@ -1231,7 +1231,7 @@ function bindBlock(block) {
     // 붙여넣기·⌘D·재로드로 id 가 바뀐 사본의 그라데이션 짝을 다시 잇는다(0919 QA)
     try { window.relinkShapeGradient?.(block); } catch (_) {}
     /* ★327⑤ 둥근 사각형 — 사본·다시 연 것의 svg 는 새 요소라 크기 감시가 없다 ⇒ 붙은 뒤(레이아웃 뒤) 한 번 다시 그려 감시를 붙인다 · 다른 도형은 손 0 */
-    if (block.dataset.radius != null || block.dataset.radiusTl != null) requestAnimationFrame(() => { if (block.isConnected) window.refreshShapeInnerSVG?.(block); });
+    if (block.dataset.shapeRadius != null || block.dataset.shapeRadiusTl != null) requestAnimationFrame(() => { if (block.isConnected) window.refreshShapeInnerSVG?.(block); });
     /* ★207행 BLOCK-CONVERT ⓐ ③(현빈 GO 261123 · Figma 실측 07) — 이미지 파일을 도형 위에 놓으면 «도형 그대로 + 새 이미지(에셋) 블럭»(칠을 바꾸지 않는다).
        새 블럭 자리 = 도형을 고른 채 addAssetBlock(고른 것 바로 뒤 · 같은 부모) · 그림 = loadImageToAsset(에셋 위 놓기와 같은 길). shortcut: 놓은 «점» 좌표엔 안 둔다 — 필요하면 그때. */
     if (!block._shapeFileDropBound) {

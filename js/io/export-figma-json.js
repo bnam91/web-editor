@@ -188,7 +188,7 @@ function _shapeFigmaBlock(el) {
   if (el.dataset.shapeStrokeColor && !redact) out.strokeColor = el.dataset.shapeStrokeColor;   // ★도형 선 색(지디 261124 · 실측: 렌더러가 선을 «면 색»으로 칠해 Figma 선 = 회색) · 키 없는 도형은 안 실음 = 옛 JSON 바이트 · 화살촉은 캔버스처럼 면 색(color) 그대로
   /* ★327⑤ 사각형 Corner radius — 키 있을 때만(없으면 옛 JSON 바이트) · radius(+corners) + 캔버스가 «이미 그린» path 그대로(받는 쪽 식 두 벌 금지 · 선·화살표 shapeInner 와 같은 길) */
   if (out.shapeType === 'rectangle' && svg) {
-    const r0 = parseFloat(el.dataset.radius) || 0, rc = globalThis.cornerRadii?.readCorners(el.dataset, 'radius', r0) ?? null, p = svg.querySelector(':scope > path');
+    const r0 = parseFloat(el.dataset.shapeRadius) || 0, rc = globalThis.cornerRadii?.readCorners(el.dataset, 'shapeRadius', r0) ?? null, p = svg.querySelector(':scope > path');   // 키 data-shape-radius(리뷰 ①)
     if ((r0 > 0 || rc?.some((v) => v > 0)) && p) { out.radius = r0; if (rc) out.corners = rc; out.shapeInner = p.outerHTML; }
   }
   { const K = ['strokeWidthTop', 'strokeWidthRight', 'strokeWidthBottom', 'strokeWidthLeft'], sw0 = Number(el.dataset.shapeStrokeWidth) || 0;   // 표준 Stroke 4-2b/4-3 — 사각형 면별(캔버스 _shapeInnerSVG 와 같은 [위,오른쪽,아래,왼쪽])

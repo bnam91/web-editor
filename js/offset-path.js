@@ -22,10 +22,10 @@ export function applyOffsetPath(block, d, join = 'round') {
   if (type !== 'rectangle' && type !== 'ellipse') return { ok: false, why: 'Offset Path 1차는 사각·원만 돼요' };
   const unit = posElOf(block) || _wrapOf(block);
   if (!_isPositioned(unit)) return { ok: false, why: '흐름 안 도형이에요 — 먼저 Ignore Auto Layout 으로 띄운 뒤 다시 해 주세요' };
-  /* ★327⑤ 도형 제 Corner radius(data-radius · 사각형)가 있으면 그것 · 없으면 옛 바깥 그릇 radius 그대로
+  /* ★327⑤ 도형 제 Corner radius(data-shape-radius · 사각형)가 있으면 그것 · 없으면 옛 바깥 그릇 radius 그대로
      shortcut: 모서리 따로(네 값)는 한 값(data-radius)으로 잰다 — 네 값 오프셋이 필요해지면 offsetBox 를 모서리마다 */
-  const own = type === 'rectangle' && block.dataset.radius != null;
-  const w = unit.offsetWidth, h = unit.offsetHeight, r = parseFloat(own ? block.dataset.radius : unit.dataset.radius) || 0;
+  const own = type === 'rectangle' && block.dataset.shapeRadius != null;   // 키 data-shape-radius(리뷰 ① · 옛 data-radius = 이 파일이 써 온 그릇 꼴 · 손 0)
+  const w = unit.offsetWidth, h = unit.offsetHeight, r = parseFloat(own ? block.dataset.shapeRadius : unit.dataset.radius) || 0;
   const box = offsetBox({ type, w, h, r, d: Number(d), join });
   if (!box) return { ok: false, why: '안쪽으로 그만큼 줄이면 도형이 없어져요' };
   const x0 = Number(unit.dataset.offsetX ?? parseFloat(unit.style.left)) || 0, y0 = Number(unit.dataset.offsetY ?? parseFloat(unit.style.top)) || 0;
@@ -35,8 +35,8 @@ export function applyOffsetPath(block, d, join = 'round') {
   if (c.dataset.width != null || c.dataset.height != null) { c.dataset.width = String(box.w); c.dataset.height = String(box.h); }
   if (own) {   // ★327⑤ 새 도형 제 키로(그릇 자르기 0) — 그리기 = 아래 refreshShapeInnerSVG
     const nsb = c.querySelector(':scope > .shape-block') || c;
-    if (box.r > 0) nsb.dataset.radius = String(box.r); else delete nsb.dataset.radius;
-    window.cornerRadii?.writeCorners(nsb.dataset, 'radius', null);
+    if (box.r > 0) nsb.dataset.shapeRadius = String(box.r); else delete nsb.dataset.shapeRadius;
+    window.cornerRadii?.writeCorners(nsb.dataset, 'shapeRadius', null);
   } else if (type === 'rectangle') {
     if (box.r > 0) { c.dataset.radius = String(box.r); c.style.borderRadius = box.r + 'px'; c.style.overflow = 'hidden'; }
     else { delete c.dataset.radius; c.style.borderRadius = ''; }
