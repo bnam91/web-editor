@@ -63,32 +63,31 @@ test('④ 모달(role=dialog · aria-modal) 안 포커스 ⌫ = 행·표 지움 
   expect(errs).toEqual([]);
 });
 
-/* ⑤·⑤′ 낡은 띠 — 띠 ⌫ 자신은 commit()(table-handles.js:43)이 st.band=null 로 풀어 낡은 띠가 안 생긴다(대성 srv 261202: 옛 판 ⑤ = 잣대 탓).
-   낡은 띠는 commit «밖» 길로만 생긴다: ＋ 로 끝에 더함 → 그 새 마지막 띠 고름 → ⌘Z(더한 것 빠짐 · 띠 i 그대로) → ⌫ = 옛 throw. */
-const PLUS = (axis) => `#grd-plus-layer > .ln-add-btn[data-tbl-add="${axis}"]`;
-async function clickPlus(page, axis) { const rc = await waitStableRect(page, PLUS(axis)); await page.mouse.click(rc.cx, rc.cy); }
+/* ⑤·⑤′ 낡은 띠 — 재현 길(대성 srv 261202 두 번 회송 뒤):
+   · 띠 ⌫ 자신은 commit()(table-handles.js:43)이 st.band=null → 낡은 띠 안 생김
+   · ⌘Z 는 canvasEl.innerHTML 로 표를 «새 노드»로 갈아 끼움(history.js:418) → live 의 옛 블럭 = shown 거짓 → 띠 고리를 안 탐 → 낡은 띠 안 생김
+     (⌘Z 뒤 ⌫ = editor.js 가 다시 골라진 표를 지우는 «옛 그대로» — 지디 범위 밖 · 여기서 단언 안 함)
+   · ★같은 노드에서 commit 밖으로 행/열만 주는 길 = window.tblResizeTo(prop-table _tblResizeTo · MCP·자동화가 부름 · 누르기 없이 → 띠 그대로) */
 const cols = (page) => page.evaluate(() => { const b = document.getElementById(window.__id); return b ? [...b.querySelectorAll('thead th')].map((c) => c.textContent) : null; });
 
-test('⑤ 낡은 행 띠 — ＋행 → 새 마지막 행 띠 → ⌘Z → ⌫ = throw 0 · 행 지움 0', async ({ page }) => {
+test('⑤ 낡은 행 띠 — 마지막 행 띠 고른 채 tblResizeTo 로 행 줄임 → ⌫ = throw 0 · 지움 0', async ({ page }) => {
   const errs = await setup(page);
-  await clickPlus(page, 'row');
-  await expect.poll(async () => (await rows(page)).length).toBe(4);
-  await tapBand(page, 'row', 3);
-  await page.keyboard.press('ControlOrMeta+z');
-  await expect.poll(() => rows(page)).toEqual(ALL);
-  await page.keyboard.press('Backspace');   // 띠 i=3 = 이제 없는 행
-  expect(await rows(page), '행 그대로(표도 남음)').toEqual(ALL);
+  await tapBand(page, 'row', 2);
+  await page.evaluate(() => window.tblResizeTo(document.getElementById(window.__id), 3, 2));
+  await expect.poll(() => rows(page)).toEqual(['A', 'B']);
+  expect(await picked(page, 'row', 2) || await page.evaluate(() => !!window.tblPickedBand?.(document.getElementById(window.__id))), '[전제] 띠가 아직 골린 채(낡음)').toBe(true);
+  await page.keyboard.press('Backspace');
+  expect(await rows(page), '행 그대로(표도 남음)').toEqual(['A', 'B']);
   expect(errs, '낡은 행 번호로 throw').toEqual([]);
 });
 
-test('⑤′ 낡은 열 띠 — ＋열 → 새 마지막 열 띠 → ⌘Z → ⌫ = throw 0 · 열 지움 0', async ({ page }) => {
+test('⑤′ 낡은 열 띠 — 마지막 열 띠 고른 채 tblResizeTo 로 열 줄임 → ⌫ = throw 0 · 지움 0', async ({ page }) => {
   const errs = await setup(page);
+  await tapBand(page, 'col', 2);
+  await page.evaluate(() => window.tblResizeTo(document.getElementById(window.__id), 2, 3));
+  await expect.poll(async () => (await cols(page)).length).toBe(2);
   const c0 = await cols(page);
-  await clickPlus(page, 'col');
-  await expect.poll(async () => (await cols(page)).length).toBe(c0.length + 1);
-  await tapBand(page, 'col', c0.length);
-  await page.keyboard.press('ControlOrMeta+z');
-  await expect.poll(() => cols(page)).toEqual(c0);
+  expect(await page.evaluate(() => !!window.tblPickedBand?.(document.getElementById(window.__id))), '[전제] 띠가 아직 골린 채(낡음)').toBe(true);
   await page.keyboard.press('Backspace');
   expect(await cols(page), '열 그대로(표도 남음)').toEqual(c0);
   expect(await rows(page)).toEqual(ALL);
