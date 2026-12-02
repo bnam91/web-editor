@@ -535,7 +535,18 @@
     if (ae && (ae.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) return;
     for (const [blk, st] of live) {
       if (!st.band || !shown(blk)) continue;
-      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); deleteAxis(blk, st.band.axis, st.band.i); return; }
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        /* 0.9.15 ⌫ 범위(지디 표 리뷰 1차 ⑩) — 띠 지우기 = 맨 키 ∧ 포커스가 캔버스 쪽(body 또는 #canvas 안 — 단추·모달 안 포커스는 여기서 빠짐)일 때만.
+           그 밖(⌘⌫·⌥⌫·단추 포커스·모달 포커스)은 지움 0 — 키는 여기서 멈춘다(흘리면 editor.js ⌫ 가 고른 표 블럭 «통째»를 지운다).
+           «열린 role=dialog 아무거나»로 재지 않는다 — 템플릿 브라우저·Claude PM 패널처럼 늘 열어 두는 판이 그 이름을 달고 있다. */
+        const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
+        const onCanvas = !ae || ae === document.body || !!ae.closest?.('#canvas');
+        if (!plain || !onCanvas) return;
+        const n = st.band.axis === 'col' ? colCount(blk) : bodyRows(blk).length;
+        if (!(st.band.i >= 0 && st.band.i < n)) { st.band = null; return; }   // 낡은 띠(그 행/열이 이미 없음 · ⌘Z 뒤 등) = 풀고 지움 0(옛: rows[i] undefined throw)
+        deleteAxis(blk, st.band.axis, st.band.i); return;
+      }
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); st.band = null; return; }
     }
   }, true);
