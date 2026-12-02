@@ -32,6 +32,10 @@ async function tapBand(page, axis, i) {
   await page.waitForFunction((s) => document.querySelector(s)?.classList.contains('is-picked'), BAND(axis, i), { timeout: 3000 });
 }
 const ALL = ['A', 'B', 'C'];
+async function reselect(page) {
+  await page.evaluate(() => window.selectBlock(window.__id));
+  await page.waitForFunction(() => document.querySelectorAll(`#ss-handles-overlay > .grd-headband[data-tbl-for="${window.__id}"]`).length > 0, null, { timeout: 5000 });
+}
 
 for (const [name, key] of [['①⌘⌫', 'ControlOrMeta+Backspace'], ['②⌥⌫', 'Alt+Backspace'], ['①′⌘Delete', 'ControlOrMeta+Delete']]) {
   test(`${name} — 고른 행 띠에서 보조키 ⌫ = 행·표 지움 0`, async ({ page }) => {
@@ -111,11 +115,13 @@ test('[음성] 맨 ⌫ · Delete = 그 행 지움 그대로 · Esc = 띠 풀림 
   await tapBand(page, 'row', 0);
   await page.keyboard.press('Backspace');
   await expect.poll(() => rows(page)).toEqual(['B', 'C']);
+  await reselect(page);   // ★기대 바뀜(지디 261202) — 띠 ⌫ 로 지운 뒤 표 고름이 풀림 → 다음 띠 전에 표 다시 고름(H2-4 꼴)
   await tapBand(page, 'row', 0);
   await page.keyboard.press('Delete');
   await expect.poll(() => rows(page)).toEqual(['C']);
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(() => rows(page)).toEqual(['B', 'C']);
+  await reselect(page);   // ★기대 바뀜(지디 261202) — 띠 ⌫ 로 지운 뒤 표 고름이 풀림 → 다음 띠 전에 표 다시 고름(H2-4 꼴)
   await tapBand(page, 'row', 1);
   await page.keyboard.press('Escape');
   await expect.poll(() => picked(page, 'row', 1), 'Esc = 띠 풀림').toBe(false);
