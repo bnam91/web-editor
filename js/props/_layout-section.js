@@ -40,7 +40,7 @@ const _layCell = (label, field, icon, c) => {
   const blank = c.mixed || c.auto;
   const ph = c.mixed ? ' placeholder="Mixed" data-empty="invalid"' : c.auto ? ` placeholder="Hug" data-empty="invalid" disabled title="${LAY_AUTO_WHY}"` : '';
   const grip = c.readonly ? `<span class="prop-xy-label">${icon}</span>` : `<span class="prop-xy-label ui-app-scrub" id="${c.id}-scrub" title="${label || field} — 좌우로 끌면 바뀐다">${icon}</span>`;   // 읽기전용 = 끌기 없음
-  return `<div class="ui-s2-cell"${c.cellId ? ` id="${c.cellId}"${c.cellHidden ? ' hidden' : ''}` : ''}${c.hide ? ' style="visibility:hidden"' : ''}><span>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}">${grip}<input type="number" class="prop-number" id="${c.id}" min="${c.min ?? 0}" max="${c.max}" step="${c.step ?? 1}" value="${blank ? '' : c.value}"${ph}${c.readonly ? ' readonly tabindex="-1" aria-readonly="true"' : ''}${c.why ? ` disabled title="${c.why}"` : ''} aria-label="${label || field}"></div></div>`;   // why = 막힌 칸 까닭(공용 S15 · 말풍선 상하)
+  return `<div class="ui-s2-cell"${c.cellId ? ` id="${c.cellId}"${c.cellHidden ? ' hidden' : ''}` : ''}${c.hide ? ' style="visibility:hidden"' : ''}><span${c.tip ? ` title="${c.tip}"` : ''}>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}">${grip}<input type="number" class="prop-number" id="${c.id}" min="${c.min ?? 0}" max="${c.max}" step="${c.step ?? 1}" value="${blank ? '' : c.value}"${ph}${c.readonly ? ' readonly tabindex="-1" aria-readonly="true"' : ''}${c.why ? ` disabled title="${c.why}"` : ''} aria-label="${label || field}"></div></div>`;   // why = 막힌 칸 까닭(공용 S15 · 말풍선 상하)
 };
 /* 끝 칸 자리 맞춤(사슬 없는 줄도 숫자 칸 끝이 같은 자리) */
 const _LAY_SPACER = '<span class="ui-lay-spacer" aria-hidden="true"></span>';
@@ -108,12 +108,13 @@ export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, 
 }
 
 /** 간격 슬롯 — 한 칸({ id, value }) 또는 가로 ↔ / 세로 ↕ 두 칸({ xId, yId, x, y } — 열·줄 간격) · 작은 라벨 = label(기본 «Gap») */
-export function layoutGapSlotHTML({ id, value, xId, yId, x, y, label = 'Gap', min = 0, max, xMin, xMax, yMin, yMax, mixed = false }) {
+/* tip = 라벨 title(전문) · vertical = 한 칸 그림을 세로 간격(LAY_GAPY_ICON · 90°)으로 — 페이지 «Section gap»(335·336) · 둘 다 안 주면 옛 마크업 그대로 */
+export function layoutGapSlotHTML({ id, value, xId, yId, x, y, label = 'Gap', min = 0, max, xMin, xMax, yMin, yMax, mixed = false, tip = '', vertical = false }) {
   const two = !!(xId || yId);
   const cells = two
     ? (xId ? _layCell(label, 'layout-gap-x', LAY_GAP_ICON, { id: xId, value: x, min: xMin ?? min, max: xMax ?? max, mixed }) : _layEmpty)
       + (yId ? _layCell(xId ? '' : label, 'layout-gap-y', LAY_GAPY_ICON, { id: yId, value: y, min: yMin ?? min, max: yMax ?? max, mixed }) : _layEmpty)
-    : _layCell(label, 'layout-gap', LAY_GAP_ICON, { id, value, min, max, mixed }) + _layEmpty;
+    : _layCell(label, 'layout-gap', vertical ? LAY_GAPY_ICON : LAY_GAP_ICON, { id, value, min, max, mixed, tip }) + _layEmpty;
   return `
       <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="${two ? 'gap-xy' : 'gap'}">
         <div class="ui-s2-main prop-row">${cells}${_LAY_SPACER}</div>

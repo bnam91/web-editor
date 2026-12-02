@@ -18,7 +18,7 @@ async function scene(page, add) {
 }
 const fxSec = (page) => page.evaluate(() => {
   const s = document.querySelector('#panel-right .prop-section[data-sec="effects"]');
-  const add = s?.querySelector('select[id$="-fx-add"]');
+  const add = s?.querySelector('button[id$="-fx-add-btn"]');   // ★기대 바뀜(332 · 탑 261201): 비활성 «효과 추가…» select → 막힌 ＋ 단추(같은 뜻 · 까닭 title)
   return s && { add: !!add, disabled: !!add?.disabled, why: !!add?.title };
 });
 

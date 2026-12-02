@@ -1,11 +1,11 @@
 /* rpqa-asks-a8 — 판정 A8(지디 261128 · g1#8·#9) 태그 — 패널을 다시 그리지 않는 «타입 바꿈» 길(prop-text-wireup-type)
- *   T1 Body → Label: 글 좌우패딩(#txt-ph-wrap) 숨김 · 태그 좌우 보임 · Tag Style = Appearance 절 · Label → Body: 좌우패딩 다시 보임
+ *   T1 Body → Label: 글 좌우패딩(#txt-ph-wrap) 숨김 · 태그 좌우 보임 · Tag Style = Kind 절(★327 · 옛 Appearance) · Label → Body: 좌우패딩 다시 보임
  *   (템플릿 꼴 = tests/unit/rpqa-asks-a8.test.mjs)
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
-test('A8 T1 타입 바꿈 — 태그 = 글 좌우패딩 숨김 · Tag Style = Appearance', async ({ page }) => {
+test('A8 T1 타입 바꿈 — 태그 = 글 좌우패딩 숨김 · Tag Style = Kind', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   await page.evaluate(async () => {
@@ -16,7 +16,7 @@ test('A8 T1 타입 바꿈 — 태그 = 글 좌우패딩 숨김 · Tag Style = Ap
   const read = () => page.evaluate(() => ({ ph: document.getElementById('txt-ph-wrap')?.hidden ?? null, padx: getComputedStyle(document.getElementById('txt-label-padx-wrap')).display !== 'none',
     style: document.getElementById('label-style-section')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null }));
   await page.click('#type-section [data-cls="tb-label"]');
-  expect(await read(), 'Label').toEqual({ ph: true, padx: true, style: 'appearance' });
+  expect(await read(), 'Label').toEqual({ ph: true, padx: true, style: 'kind' });   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style = Kind 절 «Style» 드롭다운
   await page.click('#type-section [data-cls="tb-body"]');
   expect((await read()).ph, 'Body = 좌우패딩 보임').toBe(false);
   expect(errs, errs.join(' | ')).toEqual([]);

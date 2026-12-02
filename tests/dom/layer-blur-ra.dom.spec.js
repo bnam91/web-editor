@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 
 const FIX = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'legacy-redact-asset.html'), 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').trim();
 
@@ -84,9 +85,9 @@ const png = (page) => page.evaluate(async () => {
 test('R1 ＋ 목록 = «Layer blur» 하나 · 고르면 흐림 · 체크 칸 0 · 옛 가림 줄 0', async ({ page }) => {
   const errs = await scene(page, { legacy: false });
   await openPanel(page);
-  const opts = await page.evaluate(() => [...document.getElementById('asset-fx-add').options].map((o) => [o.value, o.textContent.trim()]));
+  const opts = await page.evaluate(() => [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => [o.dataset.fx, o.textContent.trim()]));
   expect(opts.filter(([v]) => ['blur', 'decorblur', 'layerblur', 'redact'].includes(v)), '★목록 한 항목 «Layer blur»(옛 가림 따로 0)').toEqual([['layerblur', 'Layer blur']]);
-  await page.selectOption('#asset-fx-add', 'layerblur'); await raf(page);
+  await addFx(page, 'asset', 'layerblur'); await raf(page);
   expect(await st(page), '★새로 거는 Layer blur = 늘 data-decor-blur').toEqual({ redact: null, redactOff: null, decor: '8', decorOff: null });
   expect(await card(page), '★새 카드 = 체크 0 · 옛 가림 줄 0').toEqual({ cards: ['layerblur'], checkbox: false, legacy: null, button: null, num: '8' });
   expect(errs).toEqual([]);
@@ -150,7 +151,7 @@ test('R5 지디 ① 옛 가림 눈 끔 = 글이 사실대로 «꺼짐 — 내보
 
 test('R4 새 문서 왕복 — Layer blur 15 → 다시 열기 = 값 그대로 · 체크 0', async ({ page }) => {
   const errs = await scene(page, { legacy: false });
-  await openPanel(page); await page.selectOption('#asset-fx-add', 'layerblur'); await raf(page);
+  await openPanel(page); await addFx(page, 'asset', 'layerblur'); await raf(page);
   await page.fill('#asset-fxlb-num', '15'); await page.dispatchEvent('#asset-fxlb-num', 'change'); await raf(page);
   expect(await st(page)).toEqual({ redact: null, redactOff: null, decor: '15', decorOff: null });
   const h = await page.evaluate(() => window.getSerializedCanvas());

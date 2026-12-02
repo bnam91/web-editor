@@ -27,7 +27,7 @@ test('A11 I1 색 셋 = Selection Colors 절 · 이름·id 무변', async ({ page
   const errs = await scene(page);
   const r = await page.evaluate(() => ['ifc-accent', 'ifc-text', 'ifc-sub'].map((p) => { const c = document.getElementById(p + '-color');
     return [c?.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? null, c?.closest('.prop-section[data-sec]')?.dataset.sec || null]; }));
-  expect(r, '★Selection Colors 절').toEqual([['Accent', 'selection'], ['Text', 'selection'], ['Sub', 'selection']]);
+  expect(r, '★Selection Colors 절').toEqual([['강조', 'selection'], ['글자', 'selection'], ['보조', 'selection']]);   // ★기대 바뀜(rpqa g4#40 · 탑 261202 «보이는 라벨 글만 한글» · id·키 무변)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

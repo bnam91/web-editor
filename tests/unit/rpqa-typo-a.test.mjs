@@ -47,11 +47,9 @@ test('A#16 말풍선 상하패딩 막힘 칸에 title 까닭', () => {
   assert.match(tag, / title="[^"]+"/);
 });
 
-test('A#1 Content 더미 글 라벨·단추 영어 · 슬라이더·id 그대로', () => {
-  const c = secBody(build(), 'content');
-  assert.deepEqual(labels(c).filter((t) => HANGUL.test(t)), []);
-  assert.doesNotMatch(c.match(/<button[^>]*id="txt-lorem-run"[^>]*>([^<]*)</)[1], HANGUL);
-  for (const id of ['txt-lorem-unit', 'txt-lorem-count-slider', 'txt-lorem-count', 'txt-lorem-lang', 'txt-lorem-run']) assert.match(c, new RegExp(`id="${id}"`));
+test('A#1 Content 더미 글 칸 없음(★기대 바뀜 189 · 현빈 11577 — Typography 머리 «더미» 켬/끔 단추로 옮김)', () => {
+  const html = build();
+  assert.doesNotMatch(html, /id="txt-lorem-(unit|count|count-slider|lang|run)"/, '옛 Content 칸(단위·개수·언어·Apply) 0');
 });
 
 test('A#21 아이콘글 Layout 라벨 영어 · 방향/세로 id 그대로', () => {

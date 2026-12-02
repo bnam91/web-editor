@@ -20,7 +20,7 @@ async function scene(page) {
 const type = (page, sel, v) => page.evaluate(([sel, v]) => { const i = document.querySelector(sel); i.value = String(v); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
 const posBody = (page, xId) => page.evaluate((xId) => {
   const sec = document.querySelector('#panel-right .prop-section[data-sec="position"]'), x = document.getElementById(xId);
-  return { inPos: !!(sec && x && sec.contains(x)), xyLabel: [...(sec?.querySelectorAll('.prop-field-label') || [])].some((l) => l.textContent.trim() === 'X / Y'),
+  return { inPos: !!(sec && x && sec.contains(x)), xyLabel: [...(sec?.querySelectorAll('.prop-field-label[data-pos-xy]') || [])].some((l) => l.textContent.trim() === 'Position'),   // ★기대 바뀜(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577 — 옛 «X / Y»)
     flowRow: !!x?.closest('[data-pos-flow="1"]'), disabled: !!x?.disabled, tip: x?.title || '', value: x?.value ?? null };
 }, xId);
 

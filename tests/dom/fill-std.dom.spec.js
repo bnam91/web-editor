@@ -490,7 +490,8 @@ for (const [name, add, cls, colorId, prefix] of [
       return { parts: f.querySelectorAll('.ui-fill[data-part="fill"]').length, inLayer: !!hex?.closest('.ui-fill[data-part="fill"] > .ui-fill-layer[data-fill-index="0"]') && f.contains(hex),
         eye: document.getElementById(`${prefix}-eye`)?.getAttribute('aria-disabled') ?? null, add: !!document.getElementById(`${prefix}-add`) }; }, [colorId, prefix]);
     /* ★기대 바뀜(0.9.13 217): 섹션 눈 산다(막힘 속성 0 · 동작 = D26·D27 section 칸) · 나머지 다섯 = 눈 막힘 그대로 */
-    expect(o, '★몸 색 = 겹 줄 · 부품 하나 · 눈 막힘(섹션 = 산다) · ＋ 0').toEqual({ parts: 1, inLayer: true, eye: name === 'section' ? null : 'true', add: false });
+    /* ★기대 바뀜(0.9.14 157 FILL-EYE-HIDDEN-KEY-4BLOCKS · 탑 queue13): 주석·채팅·그래프 눈도 산다(숨김 키 + 렌더 · rpqa-q157-fill-eye Q1 이 잼) */
+    expect(o, '★몸 색 = 겹 줄 · 부품 하나 · 눈 막힘(섹션·주석·채팅·그래프 = 산다) · ＋ 0').toEqual({ parts: 1, inLayer: true, eye: ['section', 'annotation', 'chat', 'graph'].includes(name) ? null : 'true', add: false });
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
@@ -977,7 +978,7 @@ test('D39 새 에셋(키 없음) 패널 = 칠 없음 · ＋ 로 더하면 켬 ·
     const m = await import('/js/props/_fill-section.js'); const it = m.fillKindOf(document.getElementById(out[1])); it.k.paint(it.block, '#12ab34'); return out; });
   const a0 = await st(ids[0]);
   expect([a0.key, a0.checker], '[전제] 새 에셋 = 키 없음 · 캔버스 체커').toEqual([null, true]);
-  expect([a0.empty, a0.none, a0.add], `★키 없음인데 패널이 «켬»(거짓 표시) ${JSON.stringify(a0)}`).toEqual([true, true, true]);
+  expect([a0.empty, a0.none, a0.add], `★키 없음인데 패널이 «켬»(거짓 표시) ${JSON.stringify(a0)}`).toEqual([true, false, true]);   // ★기대 바뀜(331 FILL-STD-NO-DIVIDER-NO-HINT-01 · 현빈 11585 — «칠 없음» 문장 걷음 · 칠 없음 = data-empty + 머리 ＋)
   await page.evaluate(() => document.getElementById('asset-fill-add').click());
   const a1 = await st(ids[0]);
   expect([a1.key !== null && a1.key !== 'transparent', a1.empty, a1.add, a1.checker], `＋ 뒤 = 칠 생김 · 패널 켬 · 체커 없음 ${JSON.stringify(a1)}`).toEqual([true, false, false, false]);

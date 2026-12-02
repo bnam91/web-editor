@@ -9,6 +9,7 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 import { checkerBg } from '../checker-tokens.js';
 import { captureSectionImage } from '../io/capture-safety.js';
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
+import { fxAddOffHTML } from '../effects-registry.js';   // RPQA-G3 245 — Effects 머리 = 막힌 «효과 추가»(까닭 title · zoom·cert 꼴)
 
 export function showMockupProperties(block) {
   const deviceKey = block.dataset.device || 'iphone';
@@ -66,7 +67,7 @@ export function showMockupProperties(block) {
         <button class="prop-align-btn${shadow === 'none'  ? ' active' : ''}" data-val="none">없음</button>
         <button class="prop-align-btn${shadow === 'soft'  ? ' active' : ''}" data-val="soft">부드럽게</button>
         <button class="prop-align-btn${shadow === 'strong'? ' active' : ''}" data-val="strong">강하게</button>
-      </div>` })),
+      </div>` }), { headTools: fxAddOffHTML('mkp', '효과(그림자)는 늘 있다 — 단계는 줄에서') }),
     ],
   });
 

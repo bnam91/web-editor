@@ -5,7 +5,16 @@ import { wirePositionSection as wirePositionPart } from './_position-section.js'
  * width / X / Y (overlay-tb는 호출하지 않음)
  */
 
+import { textFlowBoxOf, applyTextFlowAlign } from './prop-text-wireup-align.js';   // 326 덧 — 키 쓰는 문 하나(지디 리뷰 1회차)
+export { textFlowBoxOf };
+
 export function wirePositionSection({ tb }) {
+  document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((btn) => btn.addEventListener('click', () => {
+    if (!applyTextFlowAlign(tb, { l: 'left', c: 'center', r: 'right' }[btn.dataset.floatAlign])) return;   // 자리 상자 없음·절대 = 아무 일 0(이력도 0)
+    btn.parentElement.querySelectorAll('[data-float-align]').forEach((b) => b.classList.toggle('active', b === btn));
+    window.pushHistory?.();   // 한 클릭 = ⌘Z 한 칸(에셋 단추와 같은 push-after)
+    window.scheduleAutoSave?.();
+  }));
   const wNumber = document.getElementById('txt-width-number');
   if (wNumber) {
     const applyW = v => {

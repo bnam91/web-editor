@@ -31,6 +31,10 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout L2·L3·L4
 import { wireNumberScrub } from './_helpers.js';   // 갯수·간격 칸 라벨 끌기(옛 숫자 칸 배선 그대로)
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 쿠폰과 같은 늦은 부름 */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const SHAPE_R_MAX = 430;   // ★327⑤ — 860 폭 절반(그리기는 짧은 변 절반에서 또 자름 · block-factory _roundRectPath)
 
 // 캔버스에서 온캔버스 그라데이션 라인을 드래그하면(gradient-line-overlay.js, source==='canvas')
 // 모달이 열려 있을 때 스와치 미리보기만 동기화한다. bg 쓰기/재렌더는 이미
@@ -251,8 +255,9 @@ export function showShapeProperties(block) {
            ★갯수가 1 이면 이 줄을 안 그린다 — dx=0 이라 ★조용히 아무 일도 안 일어난다
              (「조용히 아무 일 없음」을 만들지 않는다). 갯수를 2 이상으로 올리면 나타난다. -->
       ${layoutGapSlotHTML({ id: 'shape-star-gap-num', value: starGap, min: STAR_GAP_MIN, max: STAR_GAP_MAX })}` : ''}` : ''}`),   // ★표준 Layout L3·L4 — 갯수 = 블럭 슬롯 숫자 · 간격 = 간격 슬롯(슬라이더 걷음 · id·키·범위 무변 · 막힘(가림막·별점)은 배선에서 disabled)
-      /* ★표준 Appearance A4 — Opacity 만 · 옛 «가림막» 줄은 Effects 로(A5 · 현빈 261124 7-4 · id·키·배선 무변) */
-      sec('appearance', appearanceSectionHTML({ prefix: 'shape', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'shape' }) }),
+      /* ★표준 Appearance A4 — Opacity · 옛 «가림막» 줄은 Effects 로(A5 · 현빈 261124 7-4 · id·키·배선 무변) · ★327⑤(지디 261201) 사각형 = + Corner radius(새 키 data-shape-radius · 모서리 따로 data-shape-radius-tl… · ⛔옛 data-radius = Offset Path 것 · 리뷰 ①) */
+      sec('appearance', appearanceSectionHTML({ prefix: 'shape', op: { value: window.readBlockOpacity?.(block) ?? 100 },
+        radius: shapeType === 'rectangle' ? { numberId: 'shape-radius-number', value: parseFloat(block.dataset.shapeRadius) || 0, max: SHAPE_R_MAX, corners: readCorners(block.dataset, 'shapeRadius', block.dataset.shapeRadius) } : null }), { headTools: appearanceHeadToolsHTML({ prefix: 'shape' }) }),
       // 가림막이 켜지면 채우기 색은 무시된다 ⇒ 절을 «안 그린다»(숨긴 줄만 든 빈 머리 금지 · 토글은 패널을 다시 그린다)
       sec('fill', isRedact || isLineish ? '' : `
       <div id="shape-fill-row">${fillSectionHTML({ prefix: 'shape-fill', on: fillOn, kind: fillKind, hiddenWhy: '', hidden: fillHiddenOf(block), colorHtml: colorFieldHTML({ idPrefix: 'shape-color', hex: color, alpha: colorAlpha, gradientCss }) })}</div>
@@ -299,7 +304,7 @@ export function showShapeProperties(block) {
         { headTools: strokeHeadToolsHTML({ prefix: 'shape-stroke', on: strokeWidth > 0 }) }),   // 머리 ＋/− — 없음 = 굵기 0(§4c 없음 열 실측)
       /* 효과 목록(Effects) — ★t13B-05 W4: 원의 옛 «Inner shadow» 토글·세기는 그림자 카드(Inner 줄)로 흡수(현빈 D1) ·
          옛 문서의 dataset.ellipseShadow 는 카드가 «읽기만» 새 꼴로 보이고 고칠 때 배열로 옮긴다(js/effects-shadow.js W4 머리말 · ⛔이 파일은 특정 효과 이름을 안 적는다 = effects-registry A0) */
-      sec('effects', `${canRedact ? SHAPE_REDACT_HTML : ''}${_fx?.body || ''}`, { headTools: canRedact ? (_fx?.headTools || '') : (_fx?.headTools || '').replace('title="고른 효과가 추가된다"', `title="고른 효과가 추가된다 · 블러로 가리기는 사각형·원(1개)만"`), id: _fx?.id }),   // g2#24 — 같은 도형인데 효과 목록이 다른 까닭
+      sec('effects', `${canRedact ? SHAPE_REDACT_HTML : ''}${_fx?.body || ''}`, { headTools: canRedact ? (_fx?.headTools || '') : (_fx?.headTools || '').replace('title="효과 추가"', `title="효과 추가 · 블러로 가리기는 사각형·원(1개)만"`), id: _fx?.id }),   // g2#24 — 같은 도형인데 효과 목록이 다른 까닭 · ★332 ＋ 단추 title
       /* ★0.9.13 77 t13B-04 Offset Path 1차(현빈 261119 ⓑ 일러 꼴 · 지디 261125 R2·R3) — 사각·원 · 거리(±px · 음수 = 안쪽) · 모서리 Round/Miter · «만들기» = 새 도형(원본 무변 · 한 층 아래) · 몸 = js/offset-path.js */
       sec('special', (shapeType === 'rectangle' || shapeType === 'ellipse') && !isRedact ? `
         <div class="prop-row">
@@ -692,7 +697,14 @@ export function showShapeProperties(block) {
     w: { numberId: 'shape-w-num', min: 10, max: 860, apply: (v) => applySize(v, null), read: () => _shapeFrameSize(ss || block, 'w') },
     h: { numberId: 'shape-h-num', min: 10, max: 860, apply: (v) => applySize(null, v), read: () => _shapeFrameSize(ss || block, 'h') },
     chain: { id: 'shape-ratio', on: ratioLockOn(block, false), set: (on) => setRatioLock(block, on, false) } });
-  wireAppearanceSection({ op: { numberId: 'shape-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
+  wireAppearanceSection({ op: { numberId: 'shape-opacity', apply: (v) => window.setBlockOpacity?.(block, v) },   // A4 Opacity — 계약(갈래 E) 없으면 그리기 0
+    /* ★327⑤ 사각형 Corner radius — 0 = 키 지움(옛 바이트) · 그리기 = refreshShapeInnerSVG 하나 */
+    radius: shapeType === 'rectangle' ? { numberId: 'shape-radius-number', min: 0, max: SHAPE_R_MAX,
+      apply: (v) => { if (v > 0) block.dataset.shapeRadius = String(v); else delete block.dataset.shapeRadius; window.refreshShapeInnerSVG?.(block); },
+      corners: { read: () => readCorners(block.dataset, 'shapeRadius', block.dataset.shapeRadius), apply: (a) => {   /* 리뷰 2회차 ② — 모서리 따로만 고쳐도 대표 한 값(data-shape-radius = 최대)을 같이 · 넷 다 0 = 키 지움(옛 바이트) */
+        const m = a ? Math.max(0, ...a.map((v) => Number(v) || 0)) : 0;
+        if (a && m > 0) { writeCorners(block.dataset, 'shapeRadius', a); block.dataset.shapeRadius = String(m); } else if (a) { writeCorners(block.dataset, 'shapeRadius', null); delete block.dataset.shapeRadius; } else writeCorners(block.dataset, 'shapeRadius', null);
+        window.refreshShapeInnerSVG?.(block); } } } : undefined });
   /* 갯수·간격 칸 — 옛 숫자 칸 배선 그대로(아래) + 라벨 끌기(input/change 를 그대로 쏜다) · 막힘(가림막 원 1개 · 별점 5개) = disabled(옛 마크업 자리) */
   [['shape-star-count-num', STAR_COUNT_MIN, STAR_COUNT_MAX, ratingOn], ['shape-star-gap-num', STAR_GAP_MIN, STAR_GAP_MAX, false],
    ['shape-ellipse-count-num', ELLIPSE_COUNT_MIN, ELLIPSE_COUNT_MAX, isRedact], ['shape-ellipse-gap-num', ELLIPSE_GAP_MIN, ELLIPSE_GAP_MAX, false],

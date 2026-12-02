@@ -1230,6 +1230,8 @@ function bindBlock(block) {
   if (isShape) {
     // 붙여넣기·⌘D·재로드로 id 가 바뀐 사본의 그라데이션 짝을 다시 잇는다(0919 QA)
     try { window.relinkShapeGradient?.(block); } catch (_) {}
+    /* ★327⑤ 둥근 사각형 — 사본·다시 연 것의 svg 는 새 요소라 크기 감시가 없다 ⇒ 붙은 뒤(레이아웃 뒤) 한 번 다시 그려 감시를 붙인다 · 다른 도형은 손 0 */
+    if (block.dataset.shapeRadius != null || block.dataset.shapeRadiusTl != null) requestAnimationFrame(() => { if (block.isConnected) window.refreshShapeInnerSVG?.(block); });
     /* ★207행 BLOCK-CONVERT ⓐ ③(현빈 GO 261123 · Figma 실측 07) — 이미지 파일을 도형 위에 놓으면 «도형 그대로 + 새 이미지(에셋) 블럭»(칠을 바꾸지 않는다).
        새 블럭 자리 = 도형을 고른 채 addAssetBlock(고른 것 바로 뒤 · 같은 부모) · 그림 = loadImageToAsset(에셋 위 놓기와 같은 길). shortcut: 놓은 «점» 좌표엔 안 둔다 — 필요하면 그때. */
     if (!block._shapeFileDropBound) {
@@ -2299,7 +2301,10 @@ function bindBlock(block) {
       /* ★1017t1d1 — 그리드 2단 선택과 같은 규칙(laurel·비교·챗 꼴): 이미 «이것 하나»가 선택돼 있었으면 카드/줄을 고른다.
          deselectAll «전»에 잰다(그 전에 .selected 가 걷히면 wasSole 판정이 어긋난다). */
       const _lnAt = window.lnClickAddr?.(block, e.target, block.classList.contains('selected') && _isSoleSelectedBlock(block));
+      /* 0.9.14 C1 — 카드 고르기(두 번째 클릭 규약). 이미 «이것 하나»가 골라졌으면 누른 자리의 카드. deselectAll «전»에 잰다. */
+      const _cvbIdx = (block.classList.contains('selected') && _isSoleSelectedBlock(block)) ? (window.cvbCardIndexAt?.(block, e.clientX, e.clientY) ?? -1) : -1;
       const sec = block.closest('.section-block');
+      if ((e.metaKey || e.ctrlKey || e.shiftKey) && _cvbIdx >= 0) { window.cvbCardPick(block, _cvbIdx, e); window.showSimpleCardProperties?.(block); return; }   // ⇧ 사각 · ⌘ 한 장 — 블럭 다중선택으로 안 샘
       if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(block, sec); return; }
       if (_isInsideUnselectedFrame(block)) {
         const ss = _getParentFrame(block);
@@ -2318,6 +2323,7 @@ function bindBlock(block) {
       window.syncSection(sec);
       window.highlightBlock(block, block._layerItem);
       window.setBlockAnchor?.(block);
+      if (_cvbIdx >= 0) window.cvbCardPick?.(block, _cvbIdx, e);   // 0.9.14 C1 — 패널을 열기 «전»(패널이 표식을 읽는다)
       if (_lnAt) window.grdSetActiveLine?.(block, _lnAt);   // ★1017t1d1 — 패널이 이 활성 줄/카드를 읽어 줄바(+ 줄 추가)를 띄운다
       // simple card mode면 전용 prop 패널, 아니면 일반 canvas prop 패널
       if (block.dataset.cardMode === 'simple' && typeof window.showSimpleCardProperties === 'function') {

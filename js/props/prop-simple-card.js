@@ -2,7 +2,7 @@
 // prop-canvas.js에서 분리: 심플 카드 블록 프로퍼티 패널 (showSimpleCardProperties + _escHtml)
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck } from './_helpers.js';
-import { renderPanel, sec, expandSection, selectionColorsSectionHTML } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, scopeChipsHTML, hintHTML, selectionColorsSectionHTML } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
@@ -14,6 +14,9 @@ import { wireHexText, parseHex6, formatHex6, parseHex6OrTransparent, formatHex6O
 import { panelRenderedColor } from './_panel-rendered.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill F5-2c
 import { CVB_H_MIN, CVB_H_MAX } from '../blocks/card-limits.js';   // #cvb-h min/max = updateCanvasBlock 의 자
+
+import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout(C2)
+import { positionHeadToolsHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
 
 // ② 카드 텍스트 입력칸 펼침 상태 — 블록별 «펼친 카드 인덱스» 집합.
 //   ★캔버스에서 더블클릭으로 바로 고칠 수 있게 됐으니(canvas-block.js _bindCvbDblEdit) 우측
@@ -95,9 +98,110 @@ function _applyCvbLabelMode(block, newMode) {
 //   정수  = 그 카드를 펼친 채로 그린다(기억에도 남는다)
 //   null  = 전부 접는다
 //   생략  = 기억값 그대로 (updateCanvasBlock 의 패널 갱신이 이 경로다 → 펼침이 유지된다)
+/* ── 0.9.14 C2 «고른 카드» 패널(PLAN-0914-card-unify · 시안 card.tpl.html) ─────────────────────────────────────
+ * 절 = 표준 v1 순서(Content 범위 칩 → Typography(블럭 절 · 흐림) → Fill 글자색 → Stroke 테두리 → Card 배경·그림).
+ * 쓰기 = 장 키 옛 이름만(cellBg · titleColor* · descColor* · borderWidth/borderColor · imgFit · imgSrc) · 새 키 0.
+ * 여럿 = 한꺼번에 · 다른 값 = Mixed · 한 번 바꿈 = updateCanvasBlock({cards}) 한 번 = 이력 한 칸(⌘Z 한 번).
+ * 글자색 장 키는 슬롯이 있는 라벨 위치(top → *Top · both → *Top+*Bottom)에서만 렌더가 읽는다 — 그 밖(아래·오버레이·가로)은
+ *   새 키를 안 만들려고 칸을 막고 까닭을 단다(블럭 절 Fill 의 제목 색/설명 색이 그 자리). */
+let _cvbSelScope = 'title';
+function _cvbSelSlots(block) {
+  if ((block.dataset.cardOrient || 'portrait') === 'landscape') return [];
+  const lp = block.dataset.labelPos || 'bottom';
+  return lp === 'top' ? ['Top'] : lp === 'both' ? ['Top', 'Bottom'] : [];
+}
+function _cvbSelSame(arr) { return arr.every(v => v === arr[0]) ? arr[0] : null; }   // null = Mixed
+function _cvbSelApply(block, ix, fn) {
+  const n = Math.max(1, parseInt(block.dataset.gridCols) || 1) * Math.max(1, parseInt(block.dataset.gridRows) || 1);
+  const cards = JSON.parse(block.dataset.cards || '[]');
+  while (cards.length < n) cards.push({ title: '', desc: '', imgSrc: '', cellBg: '' });
+  ix.forEach(i => { cards[i] = { ...cards[i] }; fn(cards[i]); });
+  const r = window.updateCanvasBlock(block.id, { cards });
+  if (r && r.ok === false) window.showToast?.(`카드 바꾸기 실패: ${r.message}`);
+}
+function _cvbSelColorRow(id, label, val, { disabled = false, why = '' } = {}) {
+  const hex = val ? formatHex6(val) : '';
+  return `<div class="prop-color-row"${why ? ` title="${_escHtml(why)}"` : ''}>
+        <span class="prop-label">${label}</span>
+        <div class="prop-color-swatch" style="background:${val || 'transparent'}"><input type="color" id="${id}-pick" value="${parseHex6(val) || '#ffffff'}" aria-label="${label}"${disabled ? ' disabled' : ''}></div>
+        <input type="text" class="prop-color-hex" id="${id}-hex" value="${hex}" maxlength="7" aria-label="${label}"${val === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}${disabled ? ' disabled' : ''}>
+      </div>`;
+}
+function _showCvbCardSel(block, ix) {
+  const cards = JSON.parse(block.dataset.cards || '[]');
+  const ms = ix.map(i => cards[i] || {});
+  const slots = _cvbSelSlots(block);
+  const scope = _cvbSelScope;
+  const ck = scope === 'title' ? 'titleColor' : 'descColor';
+  const txtCol = slots.length ? _cvbSelSame(ms.flatMap(m => slots.map(s => m[ck + s] || ''))) : '';
+  const bg = _cvbSelSame(ms.map(m => m.cellBg || ''));
+  const bw = _cvbSelSame(ms.map(m => String(parseInt(m.borderWidth) || 0)));
+  const bc = _cvbSelSame(ms.map(m => m.borderColor || ''));
+  const fit = _cvbSelSame(ms.map(m => m.imgFit || 'cover'));
+  const anyImg = ms.some(m => m.imgSrc), allImg = ms.every(m => m.imgSrc);
+  const noSlotWhy = '이 라벨 위치에선 카드마다 글자색 키가 없어요 — 블럭 Fill 의 제목 색/설명 색을 쓰세요(라벨 위치 위·위아래에서 카드별)';
+  renderPanel(block, {
+    header: blockHeaderHTML({
+      icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="1" width="10" height="10" rx="1"/><rect x="4" y="4" width="4" height="4"/></svg>`,
+      name: `카드 ${ix.length}장`,
+      crumb: ix.map(i => `카드 ${i + 1}`).join(' · '),
+      id: block.id,
+    }),
+    sections: [
+      sec('content', `<div id="cvbsel-scope">${scopeChipsHTML([{ scope: 'title', label: '제목' }, { scope: 'desc', label: '설명' }], scope)}</div>
+      ${hintHTML('Esc = 블럭 · ⇧ 사각 · ⌘ 한 장 · 더블클릭 = 글')}`),
+      sec('typography', `<div class="cvb-text-area-dim" style="opacity:0.35;pointer-events:none;" title="글꼴·크기는 블럭 절 그대로(카드마다 안 쪼갬)">
+      <div class="prop-row"><span class="prop-label">${scope === 'title' ? '제목 크기' : '설명 크기'}</span><input type="number" class="prop-number" id="cvbsel-size" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" disabled></div>
+      </div>`),
+      sec('fill', _cvbSelColorRow('cvbsel-text', scope === 'title' ? '제목 색' : '설명 색', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy })),
+      sec('stroke', `<div class="prop-row"><span class="prop-label">테두리</span><input type="number" class="prop-number" id="cvbsel-border-w" min="0" max="20" step="1" value="${bw ?? ''}"${bw === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}></div>
+      ${_cvbSelColorRow('cvbsel-border', '테두리 색', bc)}`),
+      sec('special', `${_cvbSelColorRow('cvbsel-bg', '카드 배경', bg)}
+      <button class="prop-btn-full" id="cvbsel-img-add">${allImg ? '그림 바꾸기…' : '그림 넣기…'}</button>
+      <div class="prop-row"><span class="prop-label">맞춤</span><div class="prop-align-group" id="cvbsel-fit">
+        <button class="prop-align-btn${fit === 'cover' ? ' active' : ''}" data-fit="cover">채우기</button><button class="prop-align-btn${fit === 'contain' ? ' active' : ''}" data-fit="contain">맞추기</button></div></div>
+      <button class="prop-btn-full" id="cvbsel-img-del"${anyImg ? '' : ' disabled'}>그림 빼기</button>`, { title: 'Card' }),
+    ],
+  });
+  const $ = (id) => document.getElementById(id);
+  const apply = (fn) => _cvbSelApply(block, ix, fn);
+  const wireColor = (id, set) => {
+    const go = (v) => { const h = parseHex6(v); if (h) apply(m => set(m, h)); };
+    $(id + '-pick')?.addEventListener('change', e => go(e.target.value));
+    $(id + '-hex')?.addEventListener('change', e => go(e.target.value));
+  };
+  document.querySelectorAll('#cvbsel-scope [data-scope]').forEach(b => b.addEventListener('click', () => { _cvbSelScope = b.dataset.scope; _showCvbCardSel(block, ix); }));
+  if (slots.length) wireColor('cvbsel-text', (m, h) => slots.forEach(s => { m[ck + s] = h; }));
+  wireColor('cvbsel-border', (m, h) => { m.borderColor = h; if (!(parseInt(m.borderWidth) > 0)) m.borderWidth = 1; });
+  wireColor('cvbsel-bg', (m, h) => { m.cellBg = h; });
+  $('cvbsel-border-w')?.addEventListener('change', e => { const v = parseInt(e.target.value); if (Number.isInteger(v) && v >= 0 && v <= 20) apply(m => { m.borderWidth = v; if (v > 0 && !m.borderColor) m.borderColor = '#ffffff'; }); });
+  document.querySelectorAll('#cvbsel-fit [data-fit]').forEach(b => b.addEventListener('click', () => apply(m => { m.imgFit = b.dataset.fit; })));
+  $('cvbsel-img-del')?.addEventListener('click', () => apply(m => { m.imgSrc = ''; }));
+  $('cvbsel-img-add')?.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*';
+    input.onchange = (e) => {   // 몸통 = canvas-block.js _triggerCvbCardImage 와 같은 문(10MB · grdAssetSrcFor) — 여러 장에 한 번에
+      const file = e.target.files && e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      if (file.size > 10 * 1024 * 1024) { alert('이미지 파일은 10MB 이하만 업로드할 수 있습니다.'); return; }
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const src = await window.grdAssetSrcFor(block, ev.target.result); if (!src) return;
+        window.cvbSetCardImages(block, ix, src); window.showSimpleCardProperties?.(block);   // 79 리뷰1 ③ — 옛 카드별 그림 길과 같은 몸(큰 data URL 도 들어감)
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  });
+  window.lnAugmentCardPanel?.(block);   // 옛 패널 꼬리와 같은 두 줄 — 고른 카드/줄의 줄바(+ 줄 추가)·손잡이 · 행 경계 거터
+  window.showCvbGutters?.(block);
+}
+
 function showSimpleCardProperties(block, expandCardArg) {
   if (expandCardArg === null) JSON.parse(block.dataset.cards || '[]').forEach((_, i) => _cvbSetExpanded(block, i, false));
   else if (Number.isInteger(expandCardArg)) _cvbSetExpanded(block, expandCardArg, true);
+  const _selIdx = window.cvbSelectedCards?.(block) || [];
+  if (_selIdx.length) { _showCvbCardSel(block, _selIdx); return; }   // 0.9.14 C2 — 카드를 고르면 «고른 카드» 패널(고르지 않으면 아래 옛 패널 그대로)
   const w         = parseInt(block.dataset.canvasW)  || 360;
   const h         = parseInt(block.dataset.canvasH)  || 480;
   const radius    = parseInt(block.dataset.radius)   || 12;
@@ -283,31 +387,29 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `텍스트 <span class="cvb-c
     }),
     sections: [
       /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — 카드 모드 canvas 의 Position 절 머리 = 공용 IAL 단추 · 떠 있으면 공용 X/Y · 공용 부품은 부르기만 */
-      sec('position', window.floatPositionRowHTML?.({ prefix: 'cvb', posEl: block }) || '', { headTools: window.overlayToggleBtnHTML?.({ id: 'cvb-float-toggle', active: block.dataset.overlayBlock === 'true' }) || '' }),
+      sec('position', window.floatPositionRowHTML?.({ prefix: 'cvb', posEl: block }) || '', { headTools: positionHeadToolsHTML({ prefix: 'cvb', ialId: 'cvb-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('content', `
       <span class="prop-field-label">Cards ${cards.length}</span>
       <div class="prop-hint">캔버스에서 ＋ 로 줄 추가 · 더블클릭으로 수정</div>
       <div id="cvb-card-items">${cardItemsHtml}</div>
+      <div class="prop-row">
+        <span class="prop-label">이미지 모양</span>
+        <div class="prop-align-group" id="cvb-img-shape-group">
+          <button class="prop-align-btn${imgShape === 'rect' ? ' active' : ''}" data-shape="rect" title="사각">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
+          </button>
+          <button class="prop-align-btn${imgShape === 'circle' ? ' active' : ''}" data-shape="circle" title="원형">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg>
+          </button>
+        </div>
+      </div>   <!-- ★327(지디·탑 261201) — 이미지 모양 = Content 절(카드 목록 아래 · 옛 자리 Appearance 슬롯) · data-img-shape·id 무변 -->
 `),
-      sec('size', `
-      <div class="prop-row">
-        <span class="prop-label">W</span>
-        <input type="number" class="prop-number" id="cvb-w" value="${w}" min="100" max="1200">
-        <span class="prop-label" style="margin-left:8px">H</span>
-        <input type="number" class="prop-number" id="cvb-h" value="${h}" min="${CVB_H_MIN}" max="${CVB_H_MAX}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">이미지 비율</span>
-        <input type="range" class="prop-slider" id="cvb-img-ratio-slider" min="20" max="90" step="1" value="${imgRatio}">
-        <input type="number" class="prop-number" id="cvb-img-ratio-number" min="20" max="90" value="${imgRatio}">
-      </div>
-` + (iconMode ? `
-      <div class="prop-row">
-        <span class="prop-label">아이콘 크기</span>
-        <input type="range" class="prop-slider" id="cvb-icon-size-slider" min="10" max="90" step="1" value="${iconScale}">
-        <input type="number" class="prop-number" id="cvb-icon-size-number" min="10" max="90" value="${iconScale}">
-      </div>
-` : '')),
+      /* ★표준 Layout(C2) — W/H = 부품 한 줄(+비율 사슬 기본 끔) · 옛 슬라이더(이미지 비율·아이콘 크기·오버레이 높이/너비·세로 위치·Gap·좌우패딩) 걷음 → 블럭 슬롯·간격·패딩(좌우만) · 숫자 칸 id·범위·저장 키 무변 */
+      sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },
+        w: { id: 'cvb-w', min: 100, max: 1200, value: w },
+        h: { id: 'cvb-h', min: CVB_H_MIN, max: CVB_H_MAX, value: h } })}
+      ${layoutSlotNumberHTML({ id: 'cvb-img-ratio-number', label: '이미지 비율', value: imgRatio, min: 20, max: 90 })}` + (iconMode ? `
+      ${layoutSlotNumberHTML({ id: 'cvb-icon-size-number', label: '아이콘 크기', value: iconScale, min: 10, max: 90 })}` : '')),
       sec('layout', `
     <!-- ★1017t1d2 — 「Card Grid」 절을 블럭머리 바로 뒤로(그리드블럭 Grid(N×M) 절과 같은 자리) +
          접이식(그리드와 같은 부품 — js/props/_helpers.js disclosureSectionHtml/wireDisclosureSection,
@@ -359,22 +461,14 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
           `}
         </div>
       </div>
-      <div class="prop-row" id="cvb-overlay-h-row" style="display:${isOverlay ? 'flex' : 'none'}">
-        <span class="prop-label">오버레이 높이</span>
-        <input type="range" class="prop-slider" id="cvb-overlay-h-slider" min="40" max="400" step="4" value="${overlayHeight}">
-        <input type="number" class="prop-number" id="cvb-overlay-h-number" min="40" max="400" value="${overlayHeight}">
+      <div id="cvb-overlay-h-row" style="display:${isOverlay ? 'block' : 'none'}">
+        ${layoutSlotNumberHTML({ id: 'cvb-overlay-h-number', label: '오버레이 높이', value: overlayHeight, min: 40, max: 400 })}
       </div>
-      <div class="prop-row" id="cvb-overlay-w-row" style="display:${isOverlay ? 'flex' : 'none'}">
-        <span class="prop-label">오버레이 너비</span>
-        <input type="range" class="prop-slider" id="cvb-overlay-w-slider" min="10" max="100" step="1" value="${overlayWidth}">
-        <input type="number" class="prop-number" id="cvb-overlay-w-number" min="10" max="100" value="${overlayWidth}">
+      <div id="cvb-overlay-w-row" style="display:${isOverlay ? 'block' : 'none'}">
+        ${layoutSlotNumberHTML({ id: 'cvb-overlay-w-number', label: '오버레이 너비', value: overlayWidth, min: 10, max: 100 })}
       </div>
       <div class="cvb-text-area-dim" style="${_taDim}">
-      <div class="prop-row">
-        <span class="prop-label">세로 위치</span>
-        <input type="range" class="prop-slider" id="cvb-tvoffset-slider" min="0" max="100" step="2" value="${textVOffset}">
-        <input type="number" class="prop-number" id="cvb-tvoffset-number" min="0" max="100" value="${textVOffset}">
-      </div>
+      ${layoutSlotNumberHTML({ id: 'cvb-tvoffset-number', label: '세로 위치', value: textVOffset, min: 0, max: 100 })}
       <span class="prop-field-label">Text Align</span>
       <div class="prop-align-group" id="cvb-align-group">
         <button class="prop-align-btn${textAlign==='left'?' active':''}"   data-align="left">
@@ -397,35 +491,16 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         </button>
       </div>
       </div>
-      <div class="prop-row">
-        <span class="prop-label">Gap</span>
-        <input type="range" class="prop-slider" id="cvb-gap-slider" min="0" max="48" step="2" value="${cardGap}">
-        <input type="number" class="prop-number" id="cvb-gap-number" min="0" max="48" value="${cardGap}">
-      </div>
+      ${layoutGapSlotHTML({ id: 'cvb-gap-number', value: cardGap, max: 48 })}
 `),
       sec('padding', `
-      <div class="prop-row">
-        <span class="prop-label">좌우패딩</span>
-        <input type="range" class="prop-slider" id="cvb-padx-slider" min="0" max="80" step="4" value="${padX}">
-        <input type="number" class="prop-number" id="cvb-padx-number" min="0" max="80" value="${padX}">
-      </div>
+      ${layoutPadSlotHTML({ xId: 'cvb-padx-number', x: padX, max: 80 })}
       <div class="prop-row" title="켜면 카드가 섹션 좌우 패딩을 무시하고 가장자리까지 확장됩니다">
         ${checkHTML({ id: 'cvb-fullbleed-toggle', label: '패딩 제외', checked: block.dataset.fullBleed === 'true' })}
       </div>
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'cvb', radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
-      <div class="prop-row">
-        <span class="prop-label">이미지 모양</span>
-        <div class="prop-align-group" id="cvb-img-shape-group">
-          <button class="prop-align-btn${imgShape === 'rect' ? ' active' : ''}" data-shape="rect" title="사각">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
-          </button>
-          <button class="prop-align-btn${imgShape === 'circle' ? ' active' : ''}" data-shape="circle" title="원형">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg>
-          </button>
-        </div>
-      </div>   <!-- ★슬롯 image-shape = 표준 줄 «아래»(시안 슬롯 정본 data-slot below · 지디 261124 (가) · 마크업 순서만 · id 무변) -->
+      ${appearanceSectionHTML({ prefix: 'cvb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'cvb' }) }),
       sec('typography', `
       <div class="cvb-text-area-dim" style="${_taDim}">
@@ -572,10 +647,14 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   };
 
   // ── 카드 크기 ────────────────────────────────────────────────────────────────
-  const wInput = document.getElementById('cvb-w');
-  const hInput = document.getElementById('cvb-h');
-  wInput.addEventListener('change', () => { block.dataset.canvasW = wInput.value;  window.renderCanvas(block); window.pushHistory?.(); });
-  hInput.addEventListener('change', () => { block.dataset.canvasH = hInput.value;  window.renderCanvas(block); window.pushHistory?.(); });
+  /* ★표준 Layout(C2) — 칸 배선은 부품(input = 범위 안이면 바로 · change = 잘라 그린 «뒤» 이력 한 번 · 빈 칸 = 옛 값 · 라벨 끌기 · 사슬) · 저장 키·범위 무변
+     이력 규약은 옛 칸마다 그대로: pushHistory 만(크기·이미지 비율·아이콘 크기) / pushHistory + scheduleAutoSave(오버레이·세로 위치·Gap·좌우패딩 = 부품 기본) */
+  const cvbHist = () => window.pushHistory?.();
+  const cvbSet = (key) => (v) => { block.dataset[key] = v; window.renderCanvas(block); };
+  wireLayoutSection({ commit: cvbHist,
+    w: { numberId: 'cvb-w', min: 100, max: 1200, apply: cvbSet('canvasW'), read: () => parseInt(block.dataset.canvasW) || 360 },
+    h: { numberId: 'cvb-h', min: CVB_H_MIN, max: CVB_H_MAX, apply: cvbSet('canvasH'), read: () => parseInt(block.dataset.canvasH) || 480 },
+    chain: { id: 'cvb-ratio', on: ratioLockOn(block, false), set: (on) => setRatioLock(block, on, false) } });
 
   // ── 이미지 모양 (사각/원형) ──────────────────────────────────────────────────
   const shapeGroup = document.getElementById('cvb-img-shape-group');
@@ -613,9 +692,9 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       posGroup.querySelectorAll('.prop-align-btn').forEach(b => b.classList.toggle('active', b === btn));
       block.dataset.labelPos = pos;
       const overlayOn = pos.startsWith('overlay-');
-      if (overlayHRow) overlayHRow.style.display = overlayOn ? 'flex' : 'none';
+      if (overlayHRow) overlayHRow.style.display = overlayOn ? 'block' : 'none';   // 슬롯(부품 prop-row)을 감싸는 줄 — block
       const owRow = document.getElementById('cvb-overlay-w-row');
-      if (owRow) owRow.style.display = overlayOn ? 'flex' : 'none';
+      if (owRow) owRow.style.display = overlayOn ? 'block' : 'none';
       window.renderCanvas(block);
       window.pushHistory?.('라벨 위치');
       window.scheduleAutoSave?.();
@@ -623,33 +702,9 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   });
 
   // ── 오버레이 높이 ────────────────────────────────────────────────
-  const ohSlider = document.getElementById('cvb-overlay-h-slider');
-  const ohNumber = document.getElementById('cvb-overlay-h-number');
-  if (ohSlider) {
-    const applyOH = v => {
-      v = Math.min(400, Math.max(40, v));
-      block.dataset.overlayHeight = v;
-      window.renderCanvas(block);
-      ohSlider.value = v; ohNumber.value = v;
-    };
-    ohSlider.addEventListener('input',  () => applyOH(parseInt(ohSlider.value)));
-    ohNumber.addEventListener('change', () => { applyOH(parseInt(ohNumber.value)); window.pushHistory?.(); window.scheduleAutoSave?.(); });
-    ohSlider.addEventListener('change', () => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
-  }
+  wireLayoutSection({ w: { numberId: 'cvb-overlay-h-number', min: 40, max: 400, apply: cvbSet('overlayHeight') } });
   // ── 오버레이 너비(%) ────────────────────────────────────────────────
-  const owSlider = document.getElementById('cvb-overlay-w-slider');
-  const owNumber = document.getElementById('cvb-overlay-w-number');
-  if (owSlider) {
-    const applyOW = v => {
-      v = Math.min(100, Math.max(10, v));
-      block.dataset.overlayWidth = v;
-      window.renderCanvas(block);
-      owSlider.value = v; owNumber.value = v;
-    };
-    owSlider.addEventListener('input',  () => applyOW(parseInt(owSlider.value)));
-    owNumber.addEventListener('change', () => { applyOW(parseInt(owNumber.value)); window.pushHistory?.(); window.scheduleAutoSave?.(); });
-    owSlider.addEventListener('change', () => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
-  }
+  wireLayoutSection({ w: { numberId: 'cvb-overlay-w-number', min: 10, max: 100, apply: cvbSet('overlayWidth') } });
 
   // ── 라벨 배경 raw CSS (그라데이션/rgba 등 임의 입력) ────────────────────────
   // sanitize: <>"' 문자, javascript:/data:image/svg+xml inline, expression() 등 XSS 벡터 차단
@@ -881,34 +936,15 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   }
 
   // ── 이미지 비율 ──────────────────────────────────────────────────────────────
-  const ratioSlider = document.getElementById('cvb-img-ratio-slider');
-  const ratioNumber = document.getElementById('cvb-img-ratio-number');
-  const applyRatio = v => {
-    v = Math.min(90, Math.max(20, v));
-    block.dataset.imgRatio = v;
-    window.renderCanvas(block);
-    ratioSlider.value = v; ratioNumber.value = v;
-  };
-  ratioSlider.addEventListener('input',  () => applyRatio(parseInt(ratioSlider.value)));
-  ratioNumber.addEventListener('change', () => { applyRatio(parseInt(ratioNumber.value)); window.pushHistory?.(); });
-  ratioSlider.addEventListener('change', () => window.pushHistory?.());
+  wireLayoutSection({ commit: cvbHist, w: { numberId: 'cvb-img-ratio-number', min: 20, max: 90, apply: cvbSet('imgRatio') } });
 
   // ── 모서리 ───────────────────────────────────────────────────────────────────
-  wireAppearanceSection({ radius: { numberId: 'cvb-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) window.renderCanvas(block); } }, max: 60, apply: (v) => { block.dataset.radius = v; window.renderCanvas(block); } } });   // 표준 Appearance A2(슬라이더 걷음 · 이미지 모양 줄은 위 슬롯 그대로)
+  wireAppearanceSection({ radius: { numberId: 'cvb-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) window.renderCanvas(block); } }, max: 60, apply: (v) => { block.dataset.radius = v; window.renderCanvas(block); } },
+    op: { numberId: 'cvb-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit: () => window.pushHistory?.() } });   // 126 B3 — Opacity 칸(comparison A4 와 같은 계약 · 키 data-opacity · 100 = 키 없음)   // 표준 Appearance A2(슬라이더 걷음 · 이미지 모양 줄은 위 슬롯 그대로)
 
   // ── 아이콘 컨트롤 (이스터에그, iconMode일 때만 존재) ──────────────────────────
-  const iconSizeSlider = document.getElementById('cvb-icon-size-slider');
-  if (iconSizeSlider) {
-    const iconSizeNumber = document.getElementById('cvb-icon-size-number');
-    const applyIconSize = v => {
-      v = Math.min(90, Math.max(10, v));
-      block.dataset.iconScale = v;
-      window.renderCanvas(block);
-      iconSizeSlider.value = v; iconSizeNumber.value = v;
-    };
-    iconSizeSlider.addEventListener('input',  () => applyIconSize(parseInt(iconSizeSlider.value)));
-    iconSizeNumber.addEventListener('change', () => { applyIconSize(parseInt(iconSizeNumber.value)); window.pushHistory?.(); });
-    iconSizeSlider.addEventListener('change', () => window.pushHistory?.());
+  if (document.getElementById('cvb-icon-size-number')) {
+    wireLayoutSection({ commit: cvbHist, w: { numberId: 'cvb-icon-size-number', min: 10, max: 90, apply: cvbSet('iconScale') } });
 
     const icPick = document.getElementById('cvb-icon-color-pick');
     const icHex  = document.getElementById('cvb-icon-color-hex');
@@ -1137,19 +1173,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   descSlider.addEventListener('change', () => window.pushHistory?.());
 
   // ── 텍스트 세로위치 (px, 기존 padding 위에 가산) ─────────────────────────────
-  const tvSlider = document.getElementById('cvb-tvoffset-slider');
-  const tvNumber = document.getElementById('cvb-tvoffset-number');
-  if (tvSlider) {
-    const applyTV = v => {
-      v = Math.min(100, Math.max(0, v));
-      block.dataset.textVOffset = v;
-      window.renderCanvas(block);
-      tvSlider.value = v; tvNumber.value = v;
-    };
-    tvSlider.addEventListener('input',  () => applyTV(parseInt(tvSlider.value)));
-    tvNumber.addEventListener('change', () => { applyTV(parseInt(tvNumber.value)); window.pushHistory?.(); window.scheduleAutoSave?.(); });
-    tvSlider.addEventListener('change', () => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
-  }
+  wireLayoutSection({ w: { numberId: 'cvb-tvoffset-number', max: 100, apply: cvbSet('textVOffset') } });
 
   // ── 텍스트 정렬 ──────────────────────────────────────────────────────────────
   propPanel.querySelectorAll('#cvb-align-group .prop-align-btn').forEach(btn => {
@@ -1163,29 +1187,8 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   });
 
   // ── Gap / PadX ───────────────────────────────────────────────────────────────
-  const gapSlider = document.getElementById('cvb-gap-slider');
-  const gapNumber = document.getElementById('cvb-gap-number');
-  const applyGap = v => {
-    v = Math.min(48, Math.max(0, v));
-    block.dataset.cardGap = v;
-    window.renderCanvas(block);
-    gapSlider.value = v; gapNumber.value = v;
-  };
-  gapSlider.addEventListener('input',  () => applyGap(parseInt(gapSlider.value)));
-  gapNumber.addEventListener('change', () => { applyGap(parseInt(gapNumber.value)); window.pushHistory?.(); window.scheduleAutoSave?.(); });
-  gapSlider.addEventListener('change', () => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
-
-  const padxSlider = document.getElementById('cvb-padx-slider');
-  const padxNumber = document.getElementById('cvb-padx-number');
-  const applyPadX = v => {
-    v = Math.min(80, Math.max(0, v));
-    block.dataset.padX = v;
-    window.renderCanvas(block);
-    padxSlider.value = v; padxNumber.value = v;
-  };
-  padxSlider.addEventListener('input',  () => applyPadX(parseInt(padxSlider.value)));
-  padxNumber.addEventListener('change', () => { applyPadX(parseInt(padxNumber.value)); window.pushHistory?.(); window.scheduleAutoSave?.(); });
-  padxSlider.addEventListener('change', () => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
+  wireLayoutSection({ w: { numberId: 'cvb-gap-number', max: 48, apply: cvbSet('cardGap') } });
+  wireLayoutSection({ w: { numberId: 'cvb-padx-number', max: 80, apply: cvbSet('padX') } });
 
   // full-bleed: 섹션 좌우패딩 무시 토글. 에셋 패턴과 달리 카드는 renderCanvas가 width를 통합 처리.
   const fullBleedToggle = document.getElementById('cvb-fullbleed-toggle');

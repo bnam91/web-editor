@@ -236,12 +236,13 @@ export function showRadialProperties(block, idx) {
       <div class="prop-row">
         ${checkHTML({ id: 'rdl-fullbleed-toggle', label: '패딩 제외', checked: block.dataset.fullBleed === 'true' })}
       </div>` : ''}
-      ${layoutPadSlotHTML({ xId: 'rdl-padx-number', x: st.padX, min: L.padX.min, max: L.padX.max })}`),   // 표준 Layout L3 패딩 슬롯(좌우만 · 슬라이더 걷음 · id·키·범위 무변 · step = 배선 snap)
+      ${layoutPadSlotHTML({ xId: 'rdl-padx-number', x: st.padX, min: L.padX.min, max: L.padX.max })}
+      ${isDot ? '' : `<div class="prop-row">
+        ${checkHTML({ id: 'rdl-clip-toggle', label: 'Clip content', checked: window.clipsContent?.(block) !== false })}
+      </div>`}`),   // ★327(지디·탑 261201) — 내용 자르기 = Padding 절 맨 아래 «Clip content» · 키 clipContent 그대로 · 칸 마커만(옛 그대로)   // 표준 Layout L3 패딩 슬롯(좌우만 · 슬라이더 걷음 · id·키·범위 무변 · step = 배선 snap)
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'rdl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: !isDot && st.cellShape === 'round' ? { numberId: 'rdl-cellradius-number', value: st.cellRadius, min: L.cellRadius.min, max: L.cellRadius.max, corners: readCorners(block.dataset, 'cellRadius', st.cellRadius) } : null })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
-      ${isDot ? '' : `<div class="prop-row">
-        ${checkHTML({ id: 'rdl-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
-      </div>`}`, { headTools: appearanceHeadToolsHTML({ prefix: 'rdl' }) }),   // A4 — 점 마커도 Opacity(절이 늘 선다 · 모서리·자르기는 칸 마커만 · 옛 그대로)
+`, { headTools: appearanceHeadToolsHTML({ prefix: 'rdl' }) }),   // A4 — 점 마커도 Opacity(절이 늘 선다 · 모서리·자르기는 칸 마커만 · 옛 그대로)
       sec('typography', st.labelPos === 'none' ? '' : `
       <span class="prop-field-label">라벨</span>${/* A4(지디 261128 · g4#8) — 부위 라벨(graph «라벨/숫자» · step «제목/설명» 꼴) · 부품·id·키 무변 */ ''}${buildTypographySectionHtml({
         p: 'rdl-typo', bare: true, size: st.labelSize, sizeMin: L.labelSize.min, sizeMax: L.labelSize.max,

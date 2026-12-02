@@ -101,7 +101,7 @@ function panelModel(html) {
       sec,
       isHeader,
       title,
-      labels: all(e).filter((k) => (has(k, 'prop-label') || has(k, 'prop-field-label')) && !has(k, 'prop-sec-sub') && !inBand(k, band)).map((k) => text(k).trim()),
+      labels: all(e).filter((k) => (has(k, 'prop-label') || has(k, 'prop-field-label')) && !has(k, 'prop-sec-sub') && !inBand(k, band) && k.attrs['data-pos-xy'] == null).map((k) => text(k).trim()),   // readPanel 과 같은 예외 한 줄(323 · 현빈 11577 — Position 절 X/Y 줄 윗라벨 «Position» 표식 data-pos-xy)
       controls: all(e).filter((k) => ['input', 'select', 'button', 'textarea'].includes(k.tag) && !inBand(k, band)).map((c) => {
         const type = c.tag === 'input' ? (c.attrs.type || 'text') : c.tag;
         const prev = prevEl(c);
@@ -250,10 +250,10 @@ const PH_OK = new Set(['', '자동', '상속', 'Mix', '없음', 'auto', 'Hug']);
 const FEATURE_ADDED = [{ ticket: 'LABEL-OVAL(2749254f8)', n: 1, isCtl: (t) => /id="label-shape-oval"/.test(t), label: null, id: /^label-shape-oval$/ },
   /* ★기대 바뀜(t13E-08·09 2차 · 현빈 확정 261123): 개수 = 슬라이더+숫자(공용 sliderRowHTML) ⇒ range 1 더해 10 · 줄 라벨 «개수» 하나 더 · id txt-lorem-count-slider 하나 더(같은 txt-lorem- 꼴) · option 정규식 = 통일판(dev)의 in="txt-lorem-…" 꼴 그대로(train/0913-a 충돌 풂) */
   /* ★기대 바뀜(표준 Position P2 · 0.9.14 73행 · 현빈 6-2 확정 261124): 흐름 안 글 = 부모 기준 정렬 6칸을 disabled 로 보인다(숨김 아님) + 윗줄 «Alignment» — 흐름 상태에서만 6(떠 있으면 0 = S1-4 그대로 · 아래 PS_P2_XY 와 짝) */
-  { ticket: 'POSITION-STD-P2', n: 6, isCtl: (t) => /^<button disabled aria-disabled="true" title="흐름 안 블럭은[^"]*" class="prop-align-btn" type="button" data-float-align="[lcrtmb]"/.test(t), label: ['Alignment'], id: /^$/ },
+  { ticket: 'POSITION-STD-P2', n: 3, isCtl: (t) => /^<button disabled aria-disabled="true" title="흐름 안 블럭은[^"]*" class="prop-align-btn" type="button" data-float-align="[lcr]"/.test(t) || /^<button class="prop-align-btn(?: active)?" type="button" data-float-align="[lcr]"/.test(t),   /* ★기대 바뀜(326 덧 · (가) 살림 · 현빈 11505): 흐름 안 글 셋 = 산 단추(disabled 걷음 · 키 = 자리 상자 dataset.align) */   /* ★기대 바뀜(326 POSITION-ALIGN-6-CONSISTENT-01 · 현빈 11577): 흐름 안 = 가로 셋(옛 여섯) · IAL 켜면 여섯 */ label: ['Alignment'], id: /^$/ },
   /* ★기대 바뀜(표준 Effects · 0.9.14 224 5d13ee96c · FigCraft effects.rs:38-59 효과 줄): 말풍선·태그·아이콘텍스트 Shadow 절 = 효과 줄 부품(줄 머리 txt-fx-shadow · ⚙ 열기 단추 · 몸) — 옛 칸 id 무변 · 감싸기만 */
   { ticket: 'EFFECTS-STD-224(5d13ee96c)', n: 1, isCtl: (t) => /id="txt-fx-shadow-open"/.test(t), label: null, id: /^txt-fx-shadow(?:-open|-body)?$/ },
-  { ticket: 'TEXT-LOREM-FILL-01', n: 10, isCtl: (t) => /id="txt-lorem-/.test(t) || /^<option value="(word|sentence|paragraph|en|ko)"( selected)?( in="txt-lorem-[a-z]+")?>$/.test(t), label: ['Lorem', 'Count'], id: /^txt-lorem-/ }];   // ★기대 바뀜(rpqa g1 #1 · 261128): 라벨 «더미 글/개수» → «Lorem/Count»(같은 패널 다른 절 = 영어 · 한글 이름은 title)
+  /* ★기대 바뀜(189 · 현빈 11577): TEXT-LOREM-FILL-01 Content 절 «더미 글» 칸 10 을 걷음(템플릿 0) — 단추는 패널을 그린 뒤 Typography 머리에 끼움(wireLoremToggle · 템플릿 밖) ⇒ 이 줄 뺌 */];
 
 /* ★표준 Position P2(6-2) — 흐름 상태(새 산출에 data-float-align-row="flow")에서만: 옛 X/Y 칸(값 있음) → 같은 id 의 disabled · 값 비움 · 툴팁(숨김 아님) */
 const PS_P2_XY = (t) => t.replace(/^<input type="number" id="txt-([xy])-number" value="[^"]*" aria-label="([XY]) position">$/, '<input type="number" id="txt-$1-number" value="" aria-label="$2 position" disabled aria-disabled="true" title="흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요">');
@@ -329,9 +329,10 @@ function layAppStdAllow(o, n) {
   /* ③c 표준 Position 머리 슬라이드 모드(ui-pos-slide · 부품 _position-section · 시트 222 · 탑 워커 pos 261125) — Position 절 «머리» 안에서만 */
   for (const sec of all(n).filter((k) => has(k, 'prop-section') && k.attrs['data-sec'] === 'position')) {
     for (const head of els(sec).filter((k) => has(k, 'prop-sec-head'))) for (const b of all(head).filter((k) => k.tag === 'button' && has(k, 'ui-pos-slide') && k.attrs['data-part'] === 'end-slot')) { out.cAdd.push(ctlStr(b)); out.iAdd.push(b.attrs.id); }
-    /* ③d 0.9.14 B11 — 텍스트 X/Y = 부품 몸(overlay-float floatPositionRowHTML): 그 줄 머리 라벨 «X / Y» 생김 허용 — Position 절 몸 안 · 바로 뒤 형제가 txt X 칸 든 줄일 때만 */
+    /* ③d 0.9.14 B11 — 텍스트 X/Y = 부품 몸(overlay-float floatPositionRowHTML): 그 줄 머리 라벨 생김 허용 — Position 절 몸 안 · 바로 뒤 형제가 txt X 칸 든 줄일 때만
+       ★기대 바뀜(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577): 낱말 «X / Y» → «Position»(표식 data-pos-xy) */
     for (const body of els(sec).filter((k) => !has(k, 'prop-sec-head'))) { const kids = els(body);
-      kids.forEach((k, i) => { if (has(k, 'prop-field-label') && text(k).trim() === 'X / Y' && kids[i + 1] && all(kids[i + 1]).some((x) => x.attrs.id === 'txt-x-number')) out.lAdd.push('X / Y'); }); }
+      kids.forEach((k, i) => { if (has(k, 'prop-field-label') && k.attrs['data-pos-xy'] != null && text(k).trim() === 'Position' && kids[i + 1] && all(kids[i + 1]).some((x) => x.attrs.id === 'txt-x-number')) out.lAdd.push('Position'); }); }
   }
   return out;
 }
@@ -344,7 +345,7 @@ const S12_FX_LABELS = ['X', 'Y', 'Blur', '색상'];
 function judge(name, st, oldHtml, newHtml) {
   const s12 = S12_FX_STATES.includes(name);
   const bad = [];
-  const flowNow = /data-float-align-row="flow"/.test(newHtml);
+  const flowNow = /data-float-align-row="flow(?:-live)?"/.test(newHtml);   // 326 덧 — 글 흐름 = flow-live
   const o = stripOldHidden(parse(oldHtml), st), nm = panelModel(newHtml), n = nm.root;
   /* ⑫ 매핑 교정 — 말풍선이면 Bubble 만 켜짐: 옛 판이 함께 켜던 Body(내용 칸 클래스 기준)는 꺼진 것이 맞다 */
   const oc = ctl(o).map((t) => RENAME.reduce((s, [a, b]) => s.replace(a, b), t)).map((t) => (flowNow ? PS_P2_XY(t) : t)).map((t) => (name === 'bubble' ? t.replace(/^<button class="prop-type-btn active" (data-cls="tb-[a-z0-9]+")>$/, '<button class="prop-type-btn " $1>') : t)).filter((t) => !CTL_DROPPED.some((r) => r.test(t))), nc0 = ctl(n);

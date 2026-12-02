@@ -151,7 +151,8 @@ export function wireLabelSection({ ctx }) {
     ctx.contentEl.style.justifyContent = '';
     delete ctx.contentEl.dataset.shape; // 원형 가드 마커 제거(타shape에 aspect-ratio 가드 미적용)
   };
-  document.getElementById('label-shape-pill')?.addEventListener('click', () => {
+  const _shapeFns = {};   // ★327 — Tag Style 꼴 몸(옛 단추 6 의 click 몸 그대로) · 부르는 곳 = Kind 절 #label-shape-select
+  _shapeFns.pill = () => {
     _resetLabelInline();
     ctx.contentEl.style.borderRadius = '999px';
     ctx.contentEl.style.padding       = '11px 36px';
@@ -159,8 +160,8 @@ export function wireLabelSection({ ctx }) {
     if (rNumber2) rNumber2.value = 999;
     window.pushHistory?.();
     window.scheduleAutoSave?.();
-  });
-  document.getElementById('label-shape-box')?.addEventListener('click', () => {
+  };
+  _shapeFns.box = () => {
     _resetLabelInline();
     ctx.contentEl.style.borderRadius = '8px';
     ctx.contentEl.style.padding       = '11px 36px';
@@ -168,8 +169,8 @@ export function wireLabelSection({ ctx }) {
     if (rNumber2) rNumber2.value = 8;
     window.pushHistory?.();
     window.scheduleAutoSave?.();
-  });
-  document.getElementById('label-shape-outline')?.addEventListener('click', () => {
+  };
+  _shapeFns.outline = () => {
     _resetLabelInline();
     ctx.contentEl.style.backgroundColor = 'transparent';
     ctx.contentEl.style.border = '1.5px solid currentColor'; // 텍스트 색 따라가는 외곽선
@@ -179,8 +180,8 @@ export function wireLabelSection({ ctx }) {
     if (rNumber2) rNumber2.value = 8;
     window.pushHistory?.();
     window.scheduleAutoSave?.();
-  });
-  document.getElementById('label-shape-circle')?.addEventListener('click', () => {
+  };
+  _shapeFns.circle = () => {
     _resetLabelInline();
     // CSS 가드(.tb-label[data-shape="circle"])가 정원/padding:0을 강제 → 저장된 블록도 회복
     ctx.contentEl.dataset.shape = 'circle';
@@ -200,10 +201,10 @@ export function wireLabelSection({ ctx }) {
     if (rNumber2) rNumber2.value = 999;
     window.pushHistory?.();
     window.scheduleAutoSave?.();
-  });
+  };
   /* Oval(타원) — 폭은 글자대로 두고 border-radius:50% = 가로로 긴 타원(Circle 은 64×64 정원 · Pill 은 999px 반원 끝).
      ⚠️B1 «라벨 모양 변수»(q/cert-* · label-group · LABEL_SHAPE_KINDS.ellipse)와 별개의 텍스트 라벨 기본 프리셋이다. */
-  document.getElementById('label-shape-oval')?.addEventListener('click', () => {
+  _shapeFns.oval = () => {
     _resetLabelInline();
     ctx.contentEl.dataset.shape = 'oval';   // 마커 = 레거시 원형 안전망(css/editor-layout.css «:not([data-shape])»)에서 빠지는 표
     ctx.contentEl.style.borderRadius = '50%';
@@ -212,8 +213,8 @@ export function wireLabelSection({ ctx }) {
     if (rNumber2) rNumber2.value = 999;
     window.pushHistory?.();
     window.scheduleAutoSave?.();
-  });
-  document.getElementById('label-shape-text')?.addEventListener('click', () => {
+  };
+  _shapeFns.text = () => {
     _resetLabelInline();
     ctx.contentEl.style.backgroundColor = 'transparent';
     // textgrad-ok: 바로 위 _resetLabelInline 이 clearTextGradient 를 불렀다
@@ -225,19 +226,16 @@ export function wireLabelSection({ ctx }) {
     if (rNumber2) rNumber2.value = 0;
     window.pushHistory?.();
     window.scheduleAutoSave?.();
-  });
+  };
 
   /* ★U7(E121 · 2026-10-05): Tag Style 켜짐 표시 — 형태 단추가 인라인을 쓴 «뒤» 그려진 모양으로 다시 판정한다
      (위 핸들러들 뒤에 등록 = 같은 요소의 리스너는 등록 순서대로 돈다). 판정 한 자리 = _panel-rendered.js. */
   const _SHAPES = ['pill', 'box', 'outline', 'circle', 'oval', 'text'];
-  const _markShape = () => {
-    const cur = labelShapeFromRendered(ctx.contentEl);
-    _SHAPES.forEach(k => document.getElementById('label-shape-' + k)?.classList.toggle('active', k === cur));
-  };
-  _SHAPES.forEach(k => document.getElementById('label-shape-' + k)?.addEventListener('click', _markShape));
+  const _shapeSel = document.getElementById('label-shape-select');
+  const _markShape = () => { const cur = labelShapeFromRendered(ctx.contentEl); if (_shapeSel) _shapeSel.value = _SHAPES.includes(cur) ? cur : ''; };
 
   /* 「좌우 패딩」 줄 동기화 — ★위 형태 버튼 핸들러들 «뒤에» 등록한다(같은 요소의 리스너는 등록 순서대로 돈다.
      앞에 두면 버튼이 padding 을 쓰기 «전»에 값을 읽어 옛 값에 머문다). */
-  document.querySelectorAll('[id^="label-shape-"]').forEach(b => b.addEventListener('click', syncPadX));
+  _shapeSel?.addEventListener('change', () => { _shapeFns[_shapeSel.value]?.(); _markShape(); syncPadX(); });   // ★327 — 옛 단추 순서 그대로(꼴 몸 → 켜짐 표시 → 좌우 패딩 줄)
   document.getElementById('label-bg-none')?.addEventListener('change', syncPadX);
 }

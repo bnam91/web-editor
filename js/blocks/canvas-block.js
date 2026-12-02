@@ -771,19 +771,23 @@ function _triggerCvbCardImage(block, idx) {
     const reader = new FileReader();
     reader.onload = async ev => {
       const src = await window.grdAssetSrcFor(block, ev.target.result); if (!src) return; /* BIG-IMAGE-INSERT-RENDERER-OOM-01 — data URL 이면 표본마다 그림이 실린다. 칸 입구와 같은 몸통 · 저장 실패면 data URL. */
-      const cards = JSON.parse(block.dataset.cards || '[]');
-      if (!cards[idx]) cards[idx] = {};
-      cards[idx].imgSrc = src;
-      if (!cards[idx].imgFit) cards[idx].imgFit = 'cover';
-      block.dataset.cards = JSON.stringify(cards);
-      window.renderCanvas?.(block);
-      window.pushHistory?.('카드 이미지');
-      window.scheduleAutoSave?.();
+      cvbSetCardImages(block, [idx], src);
       if (block.classList.contains('selected') && window.showSimpleCardProperties) window.showSimpleCardProperties(block);
     };
     reader.readAsDataURL(file);
   };
   input.click();
+}
+
+/* 카드 그림 쓰기 한 몸 — 옛 카드별 그림 길(_triggerCvbCardImage)과 고른 카드 패널 «그림 넣기»(79 리뷰1 ③)가 같이 쓴다.
+   dataset 을 바로 쓴다(updateCanvasBlock 검사 밖 — grdAssetSrcFor 가 저장소 못 쓸 때 큰 data URL 로 떨어져도 옛 길처럼 들어감) · 맞춤 없으면 cover · 다시 그림·이력·자동저장 한 번. */
+function cvbSetCardImages(block, idxs, src) {
+  const cards = JSON.parse(block.dataset.cards || '[]');
+  idxs.forEach(i => { if (!cards[i]) cards[i] = {}; cards[i].imgSrc = src; if (!cards[i].imgFit) cards[i].imgFit = 'cover'; });
+  block.dataset.cards = JSON.stringify(cards);
+  window.renderCanvas?.(block);
+  window.pushHistory?.('카드 이미지');
+  window.scheduleAutoSave?.();
 }
 
 // 이미지 없는 placeholder 영역에도 더블클릭=이미지 추가 배선
@@ -972,6 +976,137 @@ function _enterCvbImgEditMode(imgDiv, block, idx) {
 //   - section-inner 없거나(프레임 free-layout 등) full-bleed 무의미하면 0
 // 에셋블럭 패턴(prop-asset.js:217-221) 미러. free-layout 프레임 내부 카드는 절대좌표라 제외.
 
+/* ── 0.9.14 C1 카드 고르기(PLAN-0914-card-unify) — 표 칸 · 원형 조각과 같은 «두 번째 클릭» 규약 ──────────────
+ * 상태 = DOM 표식 하나뿐: 카드 요소([data-cvb-card-idx]).cvb-cell-selected — 이름이 -cell-selected 로 끝나
+ *   section-serialize RUNTIME_MARKER_RE 가 저장·복사에서 벗긴다(새 저장 0). ⇧ 기준 카드만 JS 속성(block._cvbAnchor · DOM·저장 0).
+ * 세우는 자: block-drag.js 카드 클릭(블럭이 이미 «이것 하나»로 골라졌을 때). 걷는 자: editor.js clearSelectionMarks · 첫 Esc(cvbClearCardSel).
+ * .cvb-inner 는 pointer-events:none 이라 «누른 자리 → 카드»(좌표)로 판정한다. */
+function _cvbMarkedIdx(block) {
+  return [...block.querySelectorAll('[data-cvb-card-idx].cvb-cell-selected')].map(c => +c.dataset.cvbCardIdx).sort((a, b) => a - b);
+}
+function cvbCardIndexAt(block, x, y) {
+  if (!block || block.dataset.cardMode !== 'simple') return -1;
+  for (const c of block.querySelectorAll('[data-cvb-card-idx]')) {
+    const r = c.getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return +c.dataset.cvbCardIdx;
+  }
+  return -1;
+}
+/** 고른 카드 색인(오름차순) — 블럭이 골라져 있을 때만. */
+function cvbSelectedCards(block) {
+  return block && block.classList.contains('selected') ? _cvbMarkedIdx(block) : [];
+}
+function cvbCardSelect(block, idxs) {
+  const s = new Set(idxs || []);
+  block.querySelectorAll('[data-cvb-card-idx]').forEach(c => { c.classList.toggle('cvb-cell-selected', s.has(+c.dataset.cvbCardIdx)); if (!c.classList.length) c.removeAttribute('class'); });
+}
+/** 카드 클릭 — 맨 클릭 = 그 카드 하나 · ⇧ = 기준부터 사각 · ⌘/Ctrl = 한 장 더하기/빼기. */
+function cvbCardPick(block, idx, e = {}) {
+  const cols = Math.max(1, parseInt(block.dataset.gridCols) || 1);
+  let next;
+  if (e.shiftKey && Number.isInteger(block._cvbAnchor)) {
+    const a = block._cvbAnchor, r0 = Math.min(Math.floor(a / cols), Math.floor(idx / cols)), r1 = Math.max(Math.floor(a / cols), Math.floor(idx / cols));
+    const c0 = Math.min(a % cols, idx % cols), c1 = Math.max(a % cols, idx % cols);
+    next = [];
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) next.push(r * cols + c);
+  } else if (e.metaKey || e.ctrlKey) {
+    const cur = new Set(_cvbMarkedIdx(block));
+    cur.has(idx) ? cur.delete(idx) : cur.add(idx);
+    next = [...cur]; block._cvbAnchor = idx;
+  } else {
+    next = [idx]; block._cvbAnchor = idx;
+  }
+  cvbCardSelect(block, next);
+  return next;
+}
+/** 첫 Esc — 고른 카드가 있으면 풀고(블럭은 남음) 블럭 패널로. 풀었으면 true. */
+function cvbClearCardSel() {
+  const marked = document.querySelectorAll('#canvas [data-cvb-card-idx].cvb-cell-selected');
+  if (!marked.length) return false;
+  const block = marked[0].closest('.canvas-block');
+  marked.forEach(c => { c.classList.remove('cvb-cell-selected'); if (!c.classList.length) c.removeAttribute('class'); });
+  window.lnEscLine?.();   // 카드 줄 숙주의 «카드 선택»(li:null — 같은 두 번째 클릭이 세운다)도 같은 Esc 한 번에
+  if (block && block.classList.contains('selected') && window.grdIsSoleSelected?.(block)) window.showSimpleCardProperties?.(block);   // 79 리뷰1 ① — 여럿 고름이면 여럿 패널 그대로
+  return true;
+}
+
+/* ── 0.9.14 C3 카드 복붙(PLAN-0914-card-unify · 표 S2/S3 와 같은 자) ─────────────────────────────────────────
+ * ⌘C(고른 카드) = OS 글자 TSV(카드 = 칸 · 제목+설명 공백 · 고른 범위의 사각 · 안 고른 칸 = 빈 글 · 모두 비면 «고디터 카드 w×h»)
+ *   + 안 클립(장 깊은 사본 · 안 고른 칸 = null). 부르는 자 = editor.js _appCopy 첫 줄. 고른 카드 없으면 false(블럭 복사 옛 그대로).
+ * ⌘V = paste 사건(OS 글은 여기에만 실린다 · 표 S3 와 같은 꼴). 고른 카드 왼위부터:
+ *   안 클립이 최신(clipboardPrefersInternal + 내 복사 시각) → 장 덮어씀 · OS 가 더 새로우면 → 칸 글 = 카드 제목(설명 손 0).
+ *   격자 밖 = 잘림 + 알림(격자를 안 키움 · 4×4 한도) · 쓰기 = updateCanvasBlock({cards}) 한 번 = ⌘Z 한 번.
+ *   다른 고디터 복사(블럭 등)가 더 새로우면 손 0(옛 붙여넣기). */
+let _cvbClip = null, _cvbClipAt = 0;
+function _cvbSoleSelBlock() {
+  const b = document.querySelector('#canvas .canvas-block.selected');
+  return b && b.dataset.cardMode === 'simple' && window.grdIsSoleSelected?.(b) && cvbSelectedCards(b).length ? b : null;
+}
+function _cvbSelRect(block, ix) {
+  const cols = Math.max(1, parseInt(block.dataset.gridCols) || 1);
+  const rs = ix.map(i => Math.floor(i / cols)), cs = ix.map(i => i % cols);
+  return { cols, rows: Math.max(1, parseInt(block.dataset.gridRows) || 1), r0: Math.min(...rs), r1: Math.max(...rs), c0: Math.min(...cs), c1: Math.max(...cs) };
+}
+function cvbCopyCards() {
+  const block = _cvbSoleSelBlock();
+  if (!block) return false;
+  const ix = cvbSelectedCards(block), sel = new Set(ix), R = _cvbSelRect(block, ix);
+  const cards = JSON.parse(block.dataset.cards || '[]');
+  const one = (t) => String(t || '').replace(/[\t\r\n]+/g, ' ').trim();
+  const deep = [], lines = [];
+  for (let r = R.r0; r <= R.r1; r++) {
+    const drow = [], trow = [];
+    for (let c = R.c0; c <= R.c1; c++) {
+      const i = r * R.cols + c, k = sel.has(i) ? (cards[i] || {}) : null;
+      drow.push(k ? JSON.parse(JSON.stringify(k)) : null);
+      trow.push(k ? [one(k.title), one(k.desc)].filter(Boolean).join(' ') : '');
+    }
+    deep.push(drow); lines.push(trow.join('\t'));
+  }
+  const w = R.c1 - R.c0 + 1, h = R.r1 - R.r0 + 1, tsv = lines.join('\n');
+  _cvbClip = deep;
+  window.claimInternalClipboard?.(tsv.replace(/[\t\n]/g, '') ? tsv : `고디터 카드 ${w}×${h}`);
+  _cvbClipAt = window._internalClipboardTime || 0;
+  window.showToast?.(`카드 ${w}×${h} 복사됨 — 붙일 카드를 고르고 ⌘V`);
+  return true;
+}
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('paste', (e) => {   // 가드 = 유닛 하네스(cvb-card-inline)가 이 파일을 Node 에서 싣는다
+  const a = document.activeElement;
+  if (a && (a.isContentEditable || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+  const block = _cvbSoleSelBlock();
+  if (!block) return;
+  if ([...(e.clipboardData?.items || [])].some(it => it.type.startsWith('image/'))) return;
+  const internal = window.clipboardPrefersInternal?.(e);
+  const mine = internal && _cvbClip && _cvbClipAt === (window._internalClipboardTime || 0);
+  const text = e.clipboardData?.getData('text/plain') || '';
+  if (internal ? !mine : !text) return;   // 블럭 등 다른 고디터 클립이 최신 = 옛 붙여넣기
+  e.preventDefault();
+  window._scratchJustHandledPaste = true;   // ⌘V keydown 길(editor.js _appPaste)의 옛 붙여넣기가 물러난다
+  setTimeout(() => { window._scratchJustHandledPaste = false; }, 100);
+  const src = mine ? _cvbClip
+    : text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
+  const R = _cvbSelRect(block, cvbSelectedCards(block));
+  const n = R.cols * R.rows;
+  const cards = JSON.parse(block.dataset.cards || '[]');
+  while (cards.length < n) cards.push({ title: '', desc: '', imgSrc: '', cellBg: '' });
+  let put = 0, cut = 0; const now = [];
+  src.forEach((row, i) => row.forEach((v, j) => {
+    if (mine && !v) return;
+    const r = R.r0 + i, c = R.c0 + j;
+    if (r >= R.rows || c >= R.cols) { cut++; return; }
+    const t = r * R.cols + c;
+    cards[t] = mine ? JSON.parse(JSON.stringify(v)) : { ...cards[t], title: String(v).slice(0, 500) };
+    now.push(t); put++;
+  }));
+  if (!put) { window.showToast?.('붙일 자리가 카드 격자 밖이에요'); return; }
+  const res = updateCanvasBlock(block.id, { cards });
+  if (res && res.ok === false) { window.showToast?.(`카드 붙여넣기 실패: ${res.message}`); return; }
+  cvbCardSelect(block, now);
+  if (block.classList.contains('selected')) window.showSimpleCardProperties?.(block);
+  const what = mine ? '카드' : '카드 제목';
+  window.showToast?.(cut ? `⚠️ ${what} ${put}장 붙임 · ${cut}장은 격자 밖이라 잘림(격자는 안 키움)` : `${what} ${put}장 붙임`);
+});
+
 function renderCanvas(block) {
   const layers   = JSON.parse(block.dataset.layers || '[]');
   const designW  = parseInt(block.dataset.canvasW) || 360;
@@ -1062,6 +1197,7 @@ function renderCanvas(block) {
 
     let inner = block.querySelector('.cvb-inner');
     if (!inner) { inner = document.createElement('div'); inner.className = 'cvb-inner'; block.appendChild(inner); }
+    const _cvbSelKeep = _cvbMarkedIdx(block);   // C1 — 다시 그리면 카드 요소가 새로 난다 → 고른 카드 표식을 색인으로 옮겨 붙인다(원형 조각과 같은 길)
     inner.innerHTML = '';
     // right/bottom:auto to override CSS class inset:0
     inner.style.cssText = `position:absolute;top:0;left:${padX}px;right:auto;bottom:auto;width:${totalW}px;height:${totalH}px;transform-origin:top left;pointer-events:none;overflow:visible;`;
@@ -1243,6 +1379,7 @@ function renderCanvas(block) {
         inner.appendChild(cell);
       }
     }
+    if (_cvbSelKeep.length) cvbCardSelect(block, _cvbSelKeep);
     _bindCvbDblEdit(block);
     _syncCvbAddBtns(block);   // ★[1012t1K1] 캔버스 ＋ (블럭 밖 층 — 블럭 DOM 은 안 건드린다)
     _syncCvbGridAddBtns(block);   // ★[1017t1d3] 열·행 성장 ＋ — 재렌더마다 gridCols/gridRows 를 다시 읽어 disabled·자리를 맞춘다
@@ -1752,7 +1889,9 @@ function updateCanvasBlock(blockId, partial = {}) {
     if (partial.cards.length < 1 || partial.cards.length > 64) {
       return { ok: false, code: 'INVALID', message: `cards length ${partial.cards.length} out of range [1,64]` };
     }
+    let _oldCards = []; try { _oldCards = JSON.parse(block.dataset.cards || '[]'); } catch (_) {}
     for (let i = 0; i < partial.cards.length; i++) {
+      if (_oldCards[i] !== undefined && JSON.stringify(partial.cards[i]) === JSON.stringify(_oldCards[i])) continue;   // 79 리뷰1 ③ — 이번에 안 바뀐 카드(옛 값 글자 그대로)는 검사 밖 · 바뀐/새 카드만 검사(옛 값 고치기·지우기 0)
       const r = _validateCard(partial.cards[i], `cards[${i}]`);
       if (!r.ok) return r;
     }
@@ -1943,6 +2082,7 @@ function updateCanvasBlock(blockId, partial = {}) {
 
 // ── window 노출 ────────────────────────────────────────────────────────────
 window.makeCanvasBlock  = makeCanvasBlock;
+Object.assign(window, { cvbCardIndexAt, cvbSelectedCards, cvbCardSelect, cvbCardPick, cvbClearCardSel, cvbCopyCards, cvbSetCardImages });   // C1 카드 고르기
 window.addCanvasBlock   = addCanvasBlock;
 window.renderCanvas     = renderCanvas;
 // window 노출 — banner02 패턴 미러
@@ -1961,3 +2101,4 @@ export { makeCanvasBlock, addCanvasBlock, updateCanvasBlock, renderCanvas, CARD_
 export { _cvbEditable, _cvbReadText, _appendCardTexts, _CVB_EDIT_SEL, _CVB_EDIT_FIELDS };
 /* ★1020t1c — 글자색 자동의 한 자리. 짝 검사(tests/unit/cvb-card-auto-text-color.test.mjs)가 ★실물을 불러 잰다. */
 export { cvbAutoTextColor, CVB_TEXT_LUM_DARK };
+export { cvbSetCardImages };   // 79 리뷰1 ③ — 단위 하네스

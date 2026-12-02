@@ -8,6 +8,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 
 async function scene(page, grain) {
   await page.setViewportSize({ width: 1600, height: 1100 });
@@ -26,9 +27,9 @@ async function scene(page, grain) {
   /* 사람 길: 그림 고르고 Effects ＋ «Noise» → 카드 «세기» 숫자칸(★전제 바뀜 현빈 261123 — 옛 Appearance «그레인» 줄이 Noise 카드로 · 저장 .asset-grain 그대로) */
   const xy = await page.evaluate(() => { const e = document.getElementById('abG'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(xy[0], xy[1]);
-  await page.evaluate(() => { if (!document.getElementById('asset-fx-add')) { window.selectBlock?.('abG'); window.showAssetProperties?.(document.getElementById('abG')); } });
-  await page.waitForFunction(() => !!document.querySelector('#asset-fx-add option[value="noise"]'), null, { timeout: 5000 });
-  await page.selectOption('#asset-fx-add', 'noise');
+  await page.evaluate(() => { if (!document.getElementById('asset-fx-add-btn')) { window.selectBlock?.('abG'); window.showAssetProperties?.(document.getElementById('abG')); } });
+  await page.waitForFunction(() => !!document.querySelector('#asset-fx-menu [data-fx=\"noise\"]'), null, { timeout: 5000 });
+  await addFx(page, 'asset', 'noise');
   await page.waitForFunction(() => !!document.getElementById('asset-fxns-num'), null, { timeout: 5000 });
   if (!(await page.isVisible('#asset-fxns-num'))) await page.click('#asset-fxns-head');   // 카드 접혀 있으면 펼침
   await page.fill('#asset-fxns-num', String(grain)); await page.press('#asset-fxns-num', 'Enter');

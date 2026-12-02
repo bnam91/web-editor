@@ -752,3 +752,58 @@ test('D12 ★내보내기가 «도는 동안» gdt-pad-on 이 꺼져 있다 (그
 
   expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
 });
+
+/* ★321 PAGE-PADDING-VISUAL-HIDDEN-ON-SLIDER-01(현빈 11577 · 0.9.14_t1): 패딩 비주얼 켠 채 «페이지» 패널 좌우 패딩을 만지면 띠가 안 보였다
+   — 섹션·프레임 패딩만 _showPadXHint 를 불렀다. ⇒ 페이지 패딩도 받은 섹션마다 같은 띠(켬/끔 게이트 · 400ms 거두기 그대로).
+   D13 켬 → 페이지 좌우 36 = 두 섹션 띠 36px · D13b 끔 → 페이지 좌우를 만져도 띠 0(게이트 같은 문) */
+async function slidePage(page, v) {
+  await page.evaluate((v) => { const s = document.getElementById('page-padx-number'); s.value = String(v); s.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+}
+test('D13 ★페이지 좌우 패딩을 만지는 «동안» 모든 섹션에 띠(321)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => localStorage.clear());
+  await openPagePanel(page);
+  await page.waitForSelector('#page-padx-number', { state: 'attached' });
+  const before = await bandOf(page, 'sec_1');
+  expect([before.on, before.left], '[음성] 만지기 전 띠 0').toEqual([false, '0px']);
+  await slidePage(page, 36);
+  const a = await bandOf(page, 'sec_1'), b = await bandOf(page, 'sec_2');
+  expect([a.padL, b.padL], '[전제] 페이지 패딩이 두 섹션에 먹음').toEqual(['36px', '36px']);
+  expect([a.on, a.left, a.right, b.left, b.right], '★페이지 패딩 = 섹션마다 띠 36px').toEqual([true, '36px', '36px', '36px', '36px']);
+  expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
+});
+test('D13b ★패딩 비주얼 끔이면 페이지 패딩을 만져도 띠 0(321 · 같은 게이트)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => window.savePadHintOn?.(false));
+  await openPagePanel(page);
+  await page.waitForSelector('#page-padx-number', { state: 'attached' });
+  await slidePage(page, 36);
+  const a = await bandOf(page, 'sec_1');
+  expect([a.padL, a.on, a.left], '★끔 = 패딩만 먹고 띠 0').toEqual(['36px', false, '0px']);
+  expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
+});
+
+/* ★322 PAGE-BULK-PADDING-SKIPS-FIRST-SECTION-01(현빈 11577 · 지디 261201 Figma 기준 «일괄이 덮고 override 지움»):
+   섹션 패딩을 먼저 만진 섹션(inner data-padding-x)은 페이지 일괄 좌우 패딩에서 빠졌다(재현 사본 proj_1796105305117 1번 섹션 = 74).
+   D14 섹션 1 override 74 → 페이지 좌우 30 = 두 섹션 30 · override 지움 · D14b 열기 길(applyPagePadX 직접) = override 존중 그대로 */
+test('D14 ★페이지 일괄 좌우 패딩 = 섹션 override 덮고 지움(322)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => { const i = document.querySelector('#sec_1 .section-inner'); i.dataset.paddingX = '74'; i.style.paddingLeft = '74px'; i.style.paddingRight = '74px'; });
+  await openPagePanel(page);
+  await page.waitForSelector('#page-padx-number', { state: 'attached' });
+  await slidePage(page, 30);
+  const r = await page.evaluate(() => ['sec_1', 'sec_2'].map((id) => { const i = document.querySelector('#' + id + ' .section-inner'); return { pl: getComputedStyle(i).paddingLeft, ov: i.dataset.paddingX ?? null }; }));
+  expect(r, '★두 섹션 = 30 · 섹션 1 override 지움').toEqual([{ pl: '30px', ov: null }, { pl: '30px', ov: null }]);
+  const b1 = await bandOf(page, 'sec_1'), b2 = await bandOf(page, 'sec_2');
+  expect([b1.left, b1.right, b2.left, b2.right], '★띠도 모든 섹션에(옛 override 섹션 포함 · 지디 261201)').toEqual(['30px', '30px', '30px', '30px']);
+  expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
+});
+test('D14b ★열기 길(applyPagePadX) 은 섹션 override 를 그대로 존중(322 범위 밖)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => { const i = document.querySelector('#sec_1 .section-inner'); i.dataset.paddingX = '74'; i.style.paddingLeft = '74px'; i.style.paddingRight = '74px'; });
+  await openPagePanel(page);
+  await page.evaluate(() => window.applyPagePadX(20));
+  const r = await page.evaluate(() => ['sec_1', 'sec_2'].map((id) => { const i = document.querySelector('#' + id + ' .section-inner'); return { pl: getComputedStyle(i).paddingLeft, ov: i.dataset.paddingX ?? null }; }));
+  expect(r, '★열기 길 = 섹션 1 은 74 그대로').toEqual([{ pl: '74px', ov: '74' }, { pl: '20px', ov: null }]);
+  expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
+});

@@ -19,6 +19,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1500, height: 1000 });
@@ -53,10 +54,10 @@ test('P·E1~E5 ★그리드 원형이미지 — 에셋과 같은 Effects 로 그
   const { errs, sel } = await setup(page);
   const s0 = await st(page, sel);
   expect(s0.filter, 'P 처음엔 filter 없음').toBe('none');
-  const addSel = await page.evaluate(() => { const s = document.querySelector('#panel-right select[id$="-fx-add"]'); return s ? { id: s.id, opts: [...s.options].map(o => o.textContent.trim()) } : null; });
+  const addSel = await page.evaluate(() => { const s = document.querySelector('#panel-right [id$="-fx-menu"]'); return s ? { P: s.id.replace(/-fx-menu$/, ''), opts: [...s.querySelectorAll('[data-fx]')].map(o => o.textContent.trim()) } : null; });   // ★기대 바뀜(332 · 탑 261201): select → 머리 ＋ 종류 메뉴
   expect(addSel, 'E1 원 줄 패널에 Effects 추가 목록').not.toBeNull();
   expect(addSel.opts, 'E1 「그림자」').toContain('그림자');
-  await page.selectOption('#' + addSel.id, 'shadow');
+  await addFx(page, addSel.P, 'shadow');
   await page.waitForFunction((sel) => /drop-shadow/.test(getComputedStyle(document.querySelector(sel)).filter), sel, { timeout: 3000 });
   const s1 = await st(page, sel);
   expect(s1.keys.fxShadow, 'E2 모델 fxShadow').toBe('on');

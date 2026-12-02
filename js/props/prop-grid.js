@@ -1992,7 +1992,7 @@ function _grdImageSectionHtml(anyHit, block, host = null, coreOnly = false) {
 /** 원 그림 줄의 효과(그림자 등 — effects-registry fxSectionHtml 'grdc'). 원이 아니거나 남의 주인이면 빈 문자열. */
 function _grdCircleFxHtml(anyHit, block, host = null) {
   if (!_grdIsImgHit(anyHit) || (host && host.kind !== 'grid') || anyHit.line.imgShape !== 'circle') return '';
-  return window.fxSectionHtml?.(_grdFxProxyOf(block, anyHit.r, anyHit.c, anyHit.li, anyHit.np, anyHit.line), 'grdc') || '';
+  return window.fxSectionHtml?.(_grdFxProxyOf(block, anyHit.r, anyHit.c, anyHit.li, anyHit.np, anyHit.line), 'grdc', { plus: true }) || '';   // ★332 — 머리 ＋ → 종류 메뉴(한 꼴)
 }
 /** 그림 줄의 「이미지 표시 · 내용 자르기」 — 그림 줄일 때만. */
 function _grdImageClipOfHit(anyHit, block) {

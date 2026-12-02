@@ -12,6 +12,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 
 async function setup(page) {
   await page.setViewportSize({ width: 1400, height: 1100 });
@@ -34,10 +35,10 @@ async function setup(page) {
 const pick = async (page, id, P) => {
   const p = await settledRect(page, '#' + id).then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
   await page.evaluate(() => window.deselectAll?.()); await page.mouse.click(p[0], p[1]);
-  await expect.poll(() => page.evaluate((P) => !!document.getElementById(`${P}-fx-add`), P)).toBe(true);
+  await expect.poll(() => page.evaluate((P) => !!document.getElementById(`${P}-fx-add-btn`), P)).toBe(true);
 };
 const addShadow = async (page, P) => {
-  await page.selectOption(`#${P}-fx-add`, 'shadow');
+  await addFx(page, P, 'shadow');
   await expect.poll(() => page.evaluate((P) => !!document.getElementById(`${P}-fxsh-card`), P)).toBe(true);
   await page.evaluate((P) => { const b = document.getElementById(`${P}-fxsh-body`); if (b && b.hidden) document.getElementById(`${P}-fxsh-head`).click(); }, P);
 };

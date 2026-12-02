@@ -1091,15 +1091,17 @@ export function wireFloatPosition({ block, xId, yId }) {
 const _flowWhy = () => (typeof window !== 'undefined' && window.POS_FLOW_WHY) || '';   // 글 한 벌 = _helpers.js POS_FLOW_WHY(이 파일은 순수 모듈만 import → window)
 export function floatPositionRowHTML({ prefix, posEl, flowAlign = true }) {
   if (!posEl) return '';
-  if (posEl.dataset.overlayBlock !== 'true') return (flowAlign ? ((typeof window !== 'undefined' && window.flowAlignDisabledHTML?.()) || '') : '') + _flowXYHTML(prefix);
+  if (posEl.dataset.overlayBlock !== 'true') return (flowAlign && typeof flowAlign === 'object' ? ((typeof window !== 'undefined' && (flowAlign.why ? window.flowAlignDisabledHTML?.(flowAlign.why) : window.flowAlignLiveHTML?.(flowAlign.key))) || '')   // 326 덧 — { key } = 흐름 산 단추(텍스트)
+    : flowAlign ? ((typeof window !== 'undefined' && window.flowAlignDisabledHTML?.()) || '') : '') + _flowXYHTML(prefix);
   const x = parseInt(posEl.dataset.offsetX) || 0;
   const y = parseInt(posEl.dataset.offsetY) || 0;
-  /* 윗줄 라벨 = 「X / Y」 — ⛔「Position」 이면 틀의 Position 절 제목을 되풀이한다(panel-section-gate 라벨=제목 0).
+  /* 윗줄 라벨 = 「Position」(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577 · 옛 「X / Y」) — 절 제목과 같은 낱말이라 게이트(라벨=제목 0)의 예외 «이 줄 하나»:
+     표식 data-pos-xy 가 있는 라벨만 빠진다(panel-section-gate _panel-sections · panel-label-dup L1 — 다른 라벨의 «제목 되풀이»는 그대로 빨강).
      라벨 «자리»는 남긴다 — 패널마다 X/Y 줄 앞 형제가 같아야 grid-xy-position P1(에셋 꼴 == 그리드 꼴)이 선다. */
   /* ★현빈 261123 S1-4 — 떠 있으면 «Alignment» 6칸(부모 기준)을 X/Y 위에(시안 8910 floatalign) · 그림 조립은 _helpers.js floatAlignRowHTML(이 파일은 순수 모듈만 import → window) */
   const _align = (typeof window !== 'undefined' && window.floatAlignRowHTML?.()) || '';
   return `${_align}
-      <span class="prop-field-label">X / Y</span>
+      <span class="prop-field-label" data-pos-xy="1">Position</span>
       <div class="prop-lhls-row">
         <div class="prop-lhls-col">
           <div class="prop-icon-input">
@@ -1116,11 +1118,11 @@ export function floatPositionRowHTML({ prefix, posEl, flowAlign = true }) {
       </div>`;
 }
 
-/* 흐름 안 X/Y(disabled) — floatPositionRowHTML «아래»에 둔다: panel-label-dup N1 변이(첫 «X / Y» 라벨 → «Position»)가 떠 있는 줄을 집게(함수 선언은 끌어올려진다) */
+/* 흐름 안 X/Y(disabled) — floatPositionRowHTML «아래»에 둔다: panel-label-dup N1 변이(첫 «Position» 라벨 표식 걷기)가 떠 있는 줄을 집게(함수 선언은 끌어올려진다) */
 function _flowXYHTML(prefix) {
   const why = _flowWhy(), dis = ` disabled aria-disabled="true" title="${why}"`;
   return `
-      <span class="prop-field-label">X / Y</span>
+      <span class="prop-field-label" data-pos-xy="1">Position</span>
       <div class="prop-lhls-row" data-pos-flow="1" title="${why}">
         <div class="prop-lhls-col"><div class="prop-icon-input"><span class="prop-xy-label">X</span><input type="number" id="${prefix}-x-number" value="" aria-label="X position"${dis}></div></div>
         <div class="prop-lhls-col"><div class="prop-icon-input"><span class="prop-xy-label">Y</span><input type="number" id="${prefix}-y-number" value="" aria-label="Y position"${dis}></div></div>

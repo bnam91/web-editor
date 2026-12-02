@@ -403,12 +403,12 @@ const PICK_SITES = [
   ['js/props/prop-text-wireup-bubble.js', 'const _setTail = (dir) =>',         '=>',                         'replaceWith('],
   ['js/props/prop-text-wireup-bubble.js', 'const _setSize = (mode) =>',        '=>',                         'applyBubbleSize(tb)'],
   ['js/props/prop-text-wireup-bubble.js', 'const _wireDim = (input, key, min, max) =>', "addEventListener('change'", 'applyBubbleSize(tb)'],
-  ['js/props/prop-text-wireup-label.js', "'label-shape-pill')",                "addEventListener('click'",   'if (rNumber2)'],
-  ['js/props/prop-text-wireup-label.js', "'label-shape-box')",                 "addEventListener('click'",   'if (rNumber2)'],
-  ['js/props/prop-text-wireup-label.js', "'label-shape-outline')",             "addEventListener('click'",   'if (rNumber2)'],
-  ['js/props/prop-text-wireup-label.js', "'label-shape-circle')",              "addEventListener('click'",   'if (rNumber2)'],
-  ['js/props/prop-text-wireup-label.js', "'label-shape-oval')",                "addEventListener('click'",   'if (rNumber2)'],
-  ['js/props/prop-text-wireup-label.js', "'label-shape-text')",                "addEventListener('click'",   'if (rNumber2)'],
+  ['js/props/prop-text-wireup-label.js', '_shapeFns.pill =', '=>', 'if (rNumber2)'],   // ★기대 바뀜(327 · Tag Style 단추 → 드롭다운 · 몸 그대로)
+  ['js/props/prop-text-wireup-label.js', '_shapeFns.box =', '=>', 'if (rNumber2)'],   // ★기대 바뀜(327 · Tag Style 단추 → 드롭다운 · 몸 그대로)
+  ['js/props/prop-text-wireup-label.js', '_shapeFns.outline =', '=>', 'if (rNumber2)'],   // ★기대 바뀜(327 · Tag Style 단추 → 드롭다운 · 몸 그대로)
+  ['js/props/prop-text-wireup-label.js', '_shapeFns.circle =', '=>', 'if (rNumber2)'],   // ★기대 바뀜(327 · Tag Style 단추 → 드롭다운 · 몸 그대로)
+  ['js/props/prop-text-wireup-label.js', '_shapeFns.oval =', '=>', 'if (rNumber2)'],   // ★기대 바뀜(327 · Tag Style 단추 → 드롭다운 · 몸 그대로)
+  ['js/props/prop-text-wireup-label.js', '_shapeFns.text =', '=>', 'if (rNumber2)'],   // ★기대 바뀜(327 · Tag Style 단추 → 드롭다운 · 몸 그대로)
   ['js/props/prop-text-wireup-text-edit.js', 'container: chipContainer',       'onPick:',                    'applyColorToSel(cssRef)'],
   ['js/props/prop-zoom.js',       "'#zm-img-clear')",                          "addEventListener('click'",   'rerender('],
   ['js/props/prop-zoom.js',       "'#zm-ab-reset')",                           "addEventListener('click'",   'clearPinnedZoomShortEdge'],

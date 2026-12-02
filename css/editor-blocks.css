@@ -2371,7 +2371,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 /* ★빈 칸 «선택» 표시 — .grd-line-selected(:1171)와 같은 기법(inset box-shadow, 줌 불변).
  * ⛔.selected 재활용 금지(editor.js 의 범용 조회가 깨진다, 위 .grd-line-selected 주석과 같은 이유).
  * ⛔outline 금지 — [M51] 이 같은 자리에서 물렸다(그리드 안쪽 여백 0 이라 바깥 offset 이 블록 밖으로 샌다). */
-#canvas .grid-block .grd-cell-selected {
+#canvas .grid-block .grd-cell-selected,
+#canvas .canvas-block [data-cvb-card-idx].cvb-cell-selected::after {   /* 0.9.14 C1 카드 표식도 이 테 한 벌(위 cvb 규칙 = 덧층·틴트) */
   box-shadow: inset 0 0 0 calc(2px * var(--inv-zoom, 1)) var(--sel-color);
 }
 
@@ -2621,6 +2622,9 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .shape-block.shape-redact[data-shape-type="ellipse"] {
   border-radius: 50%;
 }
+/* ★327⑤ 리뷰 ④ — 둥근 사각형(키 data-shape-radius)도 블러·이미지 채움이 그 둥긂을 따른다 · 값 = 그리개가 블럭에 둔 --shape-r(px 네 값 · refreshShapeInnerSVG) · 새 px 0 */
+.shape-block.shape-redact[data-shape-type="rectangle"][data-shape-radius] { border-radius: var(--shape-r); }
+.shape-block[data-shape-type="rectangle"][data-shape-radius] > .shape-img-fill { clip-path: inset(0 round var(--shape-r)); }
 .shape-block.shape-redact .shape-svg,
 .shape-block.shape-redact .shape-svg * {
   fill: none !important;
@@ -5016,6 +5020,14 @@ html.tgs-selecting .tgs:focus-within {
 .tfh-handle.edge:hover { background: #b48cff; }
 .tfh-handle:focus-visible { outline: 2px solid var(--ui-sel-overlay, #9966ff); outline-offset: 2px; }
 
+/* 0.9.14 C1 — 카드 «고른 카드» 표식(canvas-block.js cvbCardPick). 그리드 칸(.grd-cell-selected)과 같은 테 + 선택색 틴트 — 테 줄은 그리드 규칙과 한 벌.
+ * 클래스가 -cell-selected 로 끝나 저장 직렬화가 벗긴다(section-serialize RUNTIME_MARKER_RE) · #canvas 스코프 = 내보내기 클론에 안 샌다.
+ * outline 대신 inset 덧층 — 카드 칸이 overflow:hidden 이라 바깥 offset 이 잘린다.
+ * shortcut: 테 두께는 카드 디자인 공간(.cvb-inner scale) 안이라 배율 따라 조금 굵거나 가늘다 — 거슬리면 scale 역수 변수(저장에서 걷히는 자리)로. */
+#canvas .canvas-block [data-cvb-card-idx].cvb-cell-selected::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 11; border-radius: inherit;
+  background: var(--sel-color-fill);
+}
 /* F6-2b 표준 Fill 숨김(눈 · 키 data-fill-hidden="1" = props/_fill-section setFillHiddenKey) — 패널이 «직접» 칠하는 블럭 셋(프레임·에셋·아이콘원).
    그 배경 style 을 쓰는 자리가 여럿(패널·block-factory·save-load·template-system·buzz-frame · 전수 = 지디 보고 261124)이라 자리마다 막지 않고
    규칙 한 벌이 !important 로 덮는다 — 색 키·인라인 style 은 그대로(눈 다시 = 그대로 돌아옴) · PNG(html2canvas 계산 style)·HTML 내보내기(앱 CSS 실음) 같이 따라옴 · Figma = F7
@@ -5030,6 +5042,8 @@ html.tgs-selecting .tgs:focus-within {
 .text-block[data-fill-hidden="1"] [style*="background-clip"] { background-image: none !important; }
 .text-block[data-fill-hidden="1"] svg.lnr-svg text { fill-opacity: 0 !important; }
 .section-block[data-fill-hidden="1"] { background-color: transparent !important; }
+/* 157 주석 Fill 눈 — 라벨 상자 배경만(labelBg 키 그대로 · 그리는 길이 셋이라 인라인을 이기는 한 줄) */
+.annotation-block[data-fill-hidden="1"] .annot-label { background: transparent !important; }
 .grid-block[data-fill-hidden="1"] > .grd-bg { background-color: transparent !important; }   /* 217 16판 ② 그리드 블럭 배경 = 색 칠만(그림·그림자·외곽선 .grd-edge = 다른 칠 그대로 · FigCraft draw.rs:156 칠마다 따로) */
 .section-block[data-fill-hidden="1"]:not([data-bg-img]):not([data-bg-note]):not([data-bg-mesh]):not(.sec-bg-empty) { background-image: none !important; }
 
