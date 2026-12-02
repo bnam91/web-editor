@@ -290,6 +290,7 @@ function _convertFreeLayoutToStack(ss) {
       const kept = parseFloat(c.dataset.stackW), pad = parseFloat(getComputedStyle(ss).paddingLeft) || 0;
       if (!(Number.isFinite(kept) && Math.round(_stackDrawnW(c, kept, parentW, pad)) === it.width)) c.dataset.stackW = String(it.width);
       c.style.alignSelf = 'center';
+      if (c.dataset.textFrame === 'true') delete c.dataset.align;   // 326 덧 ③ — 글 흐름 정렬 키 = alignSelf 짝 · 여기서 다시 쓰면 키는 걷는다(낡은 키 0)
     } else {
       /* ★보존 «안 함» 갈래 — ★`stackW` 를 ★떼고 ★폭도 ★여기서 ★비운다.
          ⛔이것이 ★«둘째 명부»가 ★아니다: ★`_applyStackChildWidths` 는 ★`stackW` 가 ★없는 자식을
@@ -298,6 +299,7 @@ function _convertFreeLayoutToStack(ss) {
       delete c.dataset.stackW;
       c.style.width = '';
       c.style.alignSelf = '';
+      if (c.dataset.textFrame === 'true') delete c.dataset.align;   // 326 덧 ③ — 위와 같음
     }
   }
 
@@ -373,6 +375,7 @@ function _convertStackToFree(ss) {
     if (!padX) delete c.dataset.stackW;
     grids.forEach(([g, gw]) => window.fitGridWidthToFreeFrame?.(g, ss, gw));   // 지금 폭을 키에 — 안 적으면 settleRowInFreeFrame 이 프레임의 80% 로 줄인다(716→573)
     c.style.alignSelf = ''; c.style.flexShrink = ''; c.style.margin = '0';
+    if (c.dataset.textFrame === 'true') delete c.dataset.align;   // 326-r2 ③ — 글 흐름 정렬 키 = alignSelf 짝 · 같이 걷음(⌘Z 한 번에 돌아옴)
     if (!window.settleRowInFreeFrame?.(ss, c, 'inplace') && !/px$/.test(c.style.width)) c.style.width = w;   // 줄·패널 블럭의 폭은 그 문이 정한다
     c.style.position = 'absolute'; c.style.left = x + 'px'; c.style.top = y + 'px';
     c.dataset.offsetX = String(Math.round(x)); c.dataset.offsetY = String(Math.round(y));

@@ -7154,7 +7154,9 @@ function updateFrameBlock(blockId, partial = {}) {
     if (_setNum('width', partial.width, 20, 4000)) {
       const w = Number(partial.width);
       block.style.width = w + 'px';
-      block.style.margin = '0 auto'; block.style.alignSelf = 'center';
+      /* 326-r2 ② — 흐름 정렬 키 있는 글 프레임 = 그 키 그대로(같은 문 · margin 손 0) · 그 밖 = 옛 길 */
+      const _ftb = block.dataset.textFrame === 'true' && block.dataset.align ? block.querySelector('.text-block') : null;
+      if (!(_ftb && window.applyTextFlowAlign?.(_ftb, block.dataset.align))) { block.style.margin = '0 auto'; block.style.alignSelf = 'center'; }
       applied.width = w;
     } else return { ok: false, code: 'INVALID', message: 'width out of range [20, 4000]' };
   }
