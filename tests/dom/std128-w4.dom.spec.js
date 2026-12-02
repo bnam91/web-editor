@@ -106,7 +106,7 @@ test('F1 InfoCard.fill 색 셋 — 이름 영어 Accent/Text/Sub · solid colorF
   const errs = await blockScene(page, 'window.addInfoCardBlock()', 'infocard-block', 'showInfoCardProperties');
   const r = await page.evaluate(() => ['ifc-accent', 'ifc-text', 'ifc-sub'].map((p) => { const c = document.getElementById(p + '-color');
     return [c?.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? null, c?.closest('.prop-section[data-sec]')?.dataset.sec || null]; }));
-  expect(r, '★이름 영어 · ★기대 바뀜(A11 · 판정서) Selection Colors 절(R-2 «Fill 아래» → 지디 261129)').toEqual([['Accent', 'selection'], ['Text', 'selection'], ['Sub', 'selection']]);
+  expect(r, '★이름 영어 · ★기대 바뀜(A11 · 판정서) Selection Colors 절(R-2 «Fill 아래» → 지디 261129)').toEqual([['강조', 'selection'], ['글자', 'selection'], ['보조', 'selection']]);   // ★기대 바뀜(rpqa g4#40 · 탑 261202 «보이는 라벨 글만 한글» · id·키 무변)
   expect(await page.evaluate(() => [...document.querySelectorAll('#panel-right [data-part="fill"]')].filter((f) => f.querySelector('#ifc-accent-color, #ifc-text-color, #ifc-sub-color')).length), '★부위 색 셋은 fillSectionHTML 밖(그라데이션 길 0) · ★기대 바뀜(A11 · 판정서) Fill 겹은 카드 배경(bg)만').toBe(0);
   await page.evaluate(() => { const h = document.getElementById('ifc-text-hex'); h.value = '112233'; h.dispatchEvent(new Event('input', { bubbles: true })); h.dispatchEvent(new Event('change', { bubbles: true })); h.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
   expect(await page.evaluate(() => [...document.querySelectorAll('#canvas .infocard-block')].pop().dataset.textColor), '★키 textColor 그대로').toMatch(/^#112233$/i);

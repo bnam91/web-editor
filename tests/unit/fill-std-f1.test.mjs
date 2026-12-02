@@ -33,11 +33,11 @@ test('M1 켬 = 겹 줄 하나 · 옛 id · 눈 막힘 · − · 머리 ＋ 없�
   assert.match(h, /value="FF0000"/);
   assert.equal(fillHeadToolsHTML({ prefix: 'shape-fill', on: true }), '');
 });
-test('M2 칠 없음 = 겹 줄 0 · «칠 없음» · 머리 ＋', () => {
+test('M2 칠 없음 = 겹 줄 0 · 문장 0 · 머리 ＋', () => {
   const h = fillSectionHTML({ prefix: 'shape-fill', colorHtml: FIELD, on: false });
   assert.doesNotMatch(h, /ui-fill-layer|shape-color-hex|shape-fill-remove/);
   assert.match(h, /data-empty="1"/);
-  assert.match(h, /칠 없음/);
+  assert.doesNotMatch(h, /칠 없음|ui-fill-none/);   // ★기대 바뀜(331 FILL-STD-NO-DIVIDER-NO-HINT-01 · 현빈 11585): «칠 없음 — ＋ 로 더하기» 줄 걷음 = 머리 ＋ 만(Figma)
   assert.match(fillHeadToolsHTML({ prefix: 'shape-fill', on: false }), /id="shape-fill-add"/);
 });
 test('M3 이름칸 — 그라데이션·이미지 = 읽기 전용 이름 · 단색 = HEX', () => {

@@ -341,10 +341,10 @@ export function showBanner02Properties(block, activeIdxArg) {
   bindAutoNum('bn2-h',  'bannerH', 'autoHeight', 'false');
   // ⚠️플래그는 «필드별»이다 — 하나로 묶으면 한 칸을 비웠을 때 옆 칸까지 「자동」으로 표시되는데
   //   값은 안 돌아가서 「비웠는데 안 돌아온다」가 된다(QA BUG-5). 「빈 값=자동」은 칸마다 온전해야 한다.
-  /* A9 — 부품 칸엔 placeholder·범위가 없어 여기서 단다(H 칸 _bn2HAuto 와 같은 길) · 폭 칸 = 라벨 끌기 */
+  /* A9 — 부품 칸엔 placeholder·범위가 없어 여기서 단다(H 칸 _bn2HAuto 와 같은 길) · 폭 칸 = 라벨 끌기 · rpqa g4#34 title 첫머리 = 흐린 까닭(g3#7 «Fill — » 꼴) */
   [['bn2-tx', 'textX', 0, 1600], ['bn2-ty', 'textY', 0, 1200], ['bn2-tw', 'textW', 20, 1600]].forEach(([id, k, min, max]) => {
     const el = propPanel.querySelector('#' + id); if (!el) return;
-    Object.assign(el, { placeholder: String(parseInt(d[k]) || 0), title: '비우면 프리셋 기본값', min: String(min), max: String(max) }); el.dataset.empty = 'auto';
+    Object.assign(el, { placeholder: String(parseInt(d[k]) || 0), title: '프리셋 기본값 — 흐린 숫자 = 아직 안 고친 값 · 넣으면 고정 · 비우면 다시 프리셋', min: String(min), max: String(max) }); el.dataset.empty = 'auto';
   });
   wireNumberScrub(document.getElementById('bn2-tw-scrub'), propPanel.querySelector('#bn2-tw'), { min: 20, max: 1600 });
   bindAutoNum('bn2-tx', 'textX',   'textXTuned', '1', 'textX');

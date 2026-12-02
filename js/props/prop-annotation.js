@@ -6,7 +6,7 @@ import { renderPanel, sec } from './_panel-frame.js';
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = 표준(std128 W8b R1)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML, wireFillSection, fillKindOfCss, setFillKindName, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillKindOfCss, setFillKindName, fillHiddenOf, setFillHiddenKey, fillLast } from './_fill-section.js';
 const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
 
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLES_CSS, STROKE_POP_WHY } from './_stroke-section.js';
@@ -453,12 +453,12 @@ export function showAnnotationProperties(block) {
         omitHidden: true,   // 배선은 크기칸(#annot-typo-size-number) 하나만 찾는다 · 옛 슬라이더 annot-font-size 걷음 · 저장 키 labelFontSize 그대로
       }) : ''),
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'annot-fill', hiddenWhy: '', hidden: fillHiddenOf(block), kind: fillKindOfCss(_gradOf(st.labelBg)), colorHtml: colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _gradOf(st.labelBg) ? '#ffffff' : _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음', gradientCss: _gradOf(st.labelBg) }),
+      ${fillSectionHTML({ prefix: 'annot-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: st.labelBg !== 'transparent', kind: fillKindOfCss(_gradOf(st.labelBg)), colorHtml: colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _gradOf(st.labelBg) ? '#ffffff' : _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음', gradientCss: _gradOf(st.labelBg) }),
         slotsBelow: st.labelMode === 'text' ? `
       <div class="prop-color-row">
         <span class="prop-label">글자색</span>
         ${colorFieldHTML({ idPrefix: 'annot-label-color', hex: _hex(st.labelColor), alpha: labelColorAlpha })}
-      </div>` : '' })}`),   // std128 W8 — 글자색 = 부품 slotsBelow   // 표준 Fill(DS-FILL-STD-REST-01) — 라벨 배경(늘 섬) = 겹 줄 · 글자색(글 모드) = 부위 줄 · 없음 = 옛 그대로 알파 0(체커 견본)
+      </div>` : '' })}`, { headTools: fillHeadToolsHTML({ prefix: 'annot-fill', on: st.labelBg !== 'transparent' }) }),   /* 331 덧(미카사 52판 B1) — labelBg 'transparent'(− 의 값 · 치수선 기본) = 빈 칠: 칠 줄 0 · 머리 ＋ */   // std128 W8 — 글자색 = 부품 slotsBelow   // 표준 Fill(DS-FILL-STD-REST-01) — 라벨 배경(늘 섬) = 겹 줄 · 글자색(글 모드) = 부위 줄 · 없음 = 옛 그대로 알파 0(체커 견본)
       // 옛 「선」 + 라벨 테두리
       /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 주석 선: 색 + 굵기 · ＋/− · 위치 없음(선 = 가운데 고정) · ⫶ = 선 꼴(209 마감 ◑ 261125) · 옛 id annot-stroke(색) · annot-stroke-w-num
          «Label border» = 표준 ＋/− 있는 절(없음 = 굵기 0 · 색 알파 0 은 색의 일 — 지디에 갈림 줄 올림) · 선 꼴 = ⫶ 팝오버(실선·대시·점 · 옛 값) · 옛 id annot-label-border(색 · placeholder 없음) · annot-border-w-num */
@@ -713,7 +713,9 @@ export function showAnnotationProperties(block) {
   borderSwatch?.classList.toggle('swatch-none', labelBorderAlpha === 0);
 
   /* 미카사 19판 C 220 — − = 칠 지우기: labelBg 'transparent'(옛 «투명도 0» 값 · 키를 안 지움 = 닫힌 명부 ANNOT_DATA_KEYS 순서 지킴) · 이력 한 칸 · 눈 = 157 숨김 키(블럭 속성 · 명부 밖 — rebindAll 은 명부 키만 덮어쓰고 블럭 속성을 안 지움 · 그리기 = css editor-blocks F6-2b) */
-  wireFillSection({ prefix: 'annot-fill', adapter: { hide: (on) => setFillHiddenKey(block, on), none: () => { _writeProps(block, { labelBg: 'transparent' }); showAnnotationProperties(block); }, commit: () => window.pushHistory?.('라벨 배경') } });
+  wireFillSection({ prefix: 'annot-fill', adapter: { hide: (on) => setFillHiddenKey(block, on), none: () => { fillLast.set(block.id, _readState(block).labelBg);   /* 331 덧 2(미카사 54판 A2) — 누르는 «그 순간» 값(옛: 패널 열 때 st 를 기억 → HEX 바꾼 뒤 − ＋ 가 옛 색) */ _writeProps(block, { labelBg: 'transparent' }); showAnnotationProperties(block); },
+    add: () => { _writeProps(block, { labelBg: fillLast.get(block.id, window.ANNOT_DEFAULTS?.labelBg || st.labelBg) }); showAnnotationProperties(block); },   /* 331 덧 ＋ = 지우기 전 색 · 없으면 기존 기본 색(ANNOT_DEFAULTS · 새 hex 0) */
+    commit: () => window.pushHistory?.('라벨 배경') } });
   wireColorField('annot-label-bg', {
     initialAlpha: labelBgAlpha,
     gradientValue: _gradOf(st.labelBg),   // grad — 재오픈 = 그라데이션 탭(그리기는 이미 background:)

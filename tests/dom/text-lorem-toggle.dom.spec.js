@@ -7,6 +7,7 @@
  * D4 껐다 켬 → 다른 낱말(새 씨앗) · 높이 그대로
  * D5 auto 상자 — 켬 = 그 순간 높이를 굳힘(높이 그대로) · 글 상자 안
  * D7 진짜 글(굵게·줄바꿈 섞임)이 든 블럭에서 켬 → ⌘Z 한 번 = 원래 글 바이트 그대로 · 켬 = 이력 1칸(지디 261201)
+ * D8 한 줄 auto 높이 불릿 켬 → li 마다 문장 하나 이상(마침표로 끝 · 낱말 하나 «Sint» 아님 · 189 미카사 49판) · 글이 상자 안
  * D6 사용자 글로 고치면(한 글자) 패널 다시 그릴 때 단추 = 꺼짐
  * 양성대조: 옛 판(f4c02dff5) = #txt-lorem-toggle 없음 → D1~D6 빨강(첫 단언).
  */
@@ -15,20 +16,20 @@ const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-async function scene(page, fixedH) {
+async function scene(page, fixedH, kind = 'body') {
   await page.setViewportSize({ width: 1600, height: 1100 });
   const errs = await bootApp(page);
   await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection(); c.querySelector('.section-block').id = 'sL'; window.applyZoom?.(100); });
   await waitZoomSettled(page, 100);
-  await page.evaluate((fixedH) => {
+  await page.evaluate(([fixedH, kind]) => {
     const sec = document.getElementById('sL'); document.getElementById('canvas-wrap').scrollTop = 0; sec.scrollIntoView({ block: 'start' });
-    const before = new Set(sec.querySelectorAll('.text-block')); window.deselectAll(); window.selectSection(sec); window.addTextBlock('body');
+    const before = new Set(sec.querySelectorAll('.text-block')); window.deselectAll(); window.selectSection(sec); window.addTextBlock(kind);
     const tb = [...sec.querySelectorAll('.text-block')].find((x) => !before.has(x)); tb.id = 'tbL';
     const ed = tb.querySelector('[class^="tb-"]'); if (ed) ed.style.fontSize = '18px';
     const f = tb.closest('.frame-block[data-text-frame]') || tb; f.id = 'tfL';
     if (fixedH) { f.dataset.fixedH = String(fixedH); f.style.minHeight = fixedH + 'px'; }
     window.clearHistory?.();
-  }, fixedH);
+  }, [fixedH, kind]);
   const xy = await settledRect(page, '#tbL [class^="tb-"]').then((r) => [r.left + Math.min(20, r.width / 2), r.top + r.height / 2]);
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(() => { if (!document.getElementById('txt-lorem-toggle')) window.showTextProperties?.(document.getElementById('tbL')); });
@@ -134,5 +135,79 @@ test('D7 진짜 글 위에 켬 → ⌘Z 한 번 = 원래 글 바이트 그대로
   await page.evaluate(() => window.redo()); await raf(page);
   const r = await page.evaluate(() => document.querySelector('#tbL [class^="tb-"]').textContent);
   expect(r, '★켬 = 이력 1칸(⌘Z 한 번에 원래 · ⌘⇧Z 한 번에 켠 글)').toBe(on.text);
+  expect(errs).toEqual([]);
+});
+
+test('D8 한 줄 auto 높이 불릿 — 켬 = li 마다 문장 하나 이상(낱말 하나 아님)', async ({ page }) => {
+  const errs = await scene(page, 0, 'bullet');
+  await page.evaluate(() => { const ul = document.querySelector('#tbL ul, #tbL ol'); if (ul) { while (ul.children.length > 1) ul.lastElementChild.remove(); ul.firstElementChild.textContent = 'a'; } const e = document.querySelector('#tbL [class^="tb-"]'); if (e) e.style.fontSize = '36px'; });   // 한 줄 불릿 · 36px(미카사 49판 D4-bullet-on: 폭 716 · 36 이면 문장 하나가 두 줄 = «한 문장도 안 들어가는 높이» → 낱말 «Sint»)
+  const a0 = await st(page);
+  expect(a0.fh, '[전제] 높이 auto').toBeNull();
+  await click(page);
+  const r = await page.evaluate(() => [...document.querySelectorAll('#tbL li')].map((l) => l.textContent.trim()));
+  const a = await st(page);
+  console.log('[D8 실측]', JSON.stringify({ h0: a0.h, h: a.h, fh: a.fh, li: r }));
+  expect(r.length >= 1, '[전제] li 있음').toBe(true);
+  expect(r.every((t) => /\.$/.test(t) && t.split(/\s+/).length >= 4), `★li 마다 문장(마침표 · 낱말 여럿) ${JSON.stringify(r)}`).toBe(true);
+  expect([a.content <= Number(a.fh) + 1, a.pressed], '★글이 상자 안 · 눌림').toEqual([true, 'true']);
+  expect(errs).toEqual([]);
+});
+
+/* ★지디 261201(189 덧 c2a2991be 뒤) — 켤 때 auto(Hug) 상자를 «잰 높이로 굳힘»(fixedH) = 높이 모드가 고정으로 바뀐다.
+   D9 끄면 auto 로 돌아온다(원래 Hug 가 끈 뒤 고정으로 남으면 안 됨) · D10 ⌘Z 한 번이면 글·높이 모드 둘 다 돌아온다. */
+test('D9 auto 상자 켬 → 끔 = 높이 모드 auto(Hug) 로 · 높이 = 켜기 전', async ({ page }) => {
+  const errs = await scene(page, 0);
+  const a0 = await st(page);
+  expect(a0.fh, '[전제] 높이 auto').toBeNull();
+  await click(page);
+  expect((await st(page)).fh, '[전제] 켬 = 굳힘').not.toBeNull();
+  await click(page);
+  const b = await st(page);
+  const mh = await page.evaluate(() => document.getElementById('tfL').style.minHeight);
+  expect({ fh: b.fh, mh, h: b.h, pressed: b.pressed }, '★끔 = auto(fixedH 없음 · min-height 없음) · 높이 = 켜기 전').toEqual({ fh: null, mh: '', h: a0.h, pressed: 'false' });
+  expect(errs).toEqual([]);
+});
+test('D10 auto 상자 켬 → ⌘Z 한 번 = 글 · 높이 모드 auto 둘 다', async ({ page }) => {
+  const errs = await scene(page, 0);
+  await page.evaluate(() => { window.clearHistory?.(); window.pushHistory?.(); });   // 켜기 전 = 이력 바닥
+  const a0 = await st(page);
+  await click(page);
+  expect((await st(page)).fh, '[전제] 켬 = 굳힘').not.toBeNull();
+  await page.evaluate(() => window.undo()); await raf(page);
+  const u = await page.evaluate(() => { const f = document.getElementById('tfL'), e = document.querySelector('#tbL [class^="tb-"]'); return { fh: f.dataset.fixedH ?? null, mh: f.style.minHeight, html: e.innerHTML, lorem: document.getElementById('tbL').dataset.lorem ?? null }; });
+  expect(u, '★⌘Z 한 번 = 높이 auto · 글 그대로 · 표식 0').toEqual({ fh: null, mh: '', html: a0.html, lorem: null });
+  expect(errs).toEqual([]);
+});
+
+/* ★미카사 52판(871170b10 · 지디 261201) — confirmed-0914-53
+   D11 auto «본문»(불릿 아님) 36px = 켜도 지금 높이 그대로 채움(«문장 하나 높이»는 불릿만 · 49판 58 그대로)
+   D12 진짜 글 → 켬 → ⌘Z → ⇧⌘Z → 끔 = 원래 글 그대로(옛: 빈칸 — 켜기 전 글을 요소 키 메모리에만 둬 다시 하기 뒤 못 찾음) */
+test('D11 auto 본문 36px — 켬 = 높이 그대로(58 · 문장 높이로 안 늘림)', async ({ page }) => {
+  const errs = await scene(page, 0);
+  await page.evaluate(() => { const e = document.querySelector('#tbL [class^="tb-"]'); e.style.fontSize = '36px'; e.textContent = 'a'; document.getElementById('tfL').style.width = '240px'; });   // 좁은 폭 = 어떤 문장도 두 줄 이상(옛 길의 «문장 높이로 늘림»이 씨앗과 무관하게 빨강)
+  const a0 = await st(page);
+  expect(a0.fh, '[전제] 높이 auto').toBeNull();
+  await click(page);
+  const a = await st(page);
+  expect([a.h, a.fh, a.pressed], `★높이 그대로(${a0.h})`).toEqual([a0.h, String(a0.h), 'true']);
+  expect(errs).toEqual([]);
+});
+test('D12 진짜 글 → 켬 → ⌘Z → ⇧⌘Z → 끔 = 원래 글 바이트 그대로(빈칸 아님)', async ({ page }) => {
+  const errs = await scene(page, 600);
+  await page.evaluate(() => {
+    const e = document.querySelector('#tbL [class^="tb-"]');
+    e.innerHTML = '진짜 <b>글</b> 첫 줄<br>둘째 줄'; delete e.dataset.isPlaceholder;
+    window.clearHistory?.(); window.pushHistory?.();
+  });
+  const a0 = await st(page);
+  await click(page);
+  await page.evaluate(() => window.undo()); await raf(page);
+  await page.evaluate(() => window.redo()); await raf(page);
+  await page.evaluate(() => { if (!document.getElementById('txt-lorem-toggle')?.isConnected) window.showTextProperties?.(document.getElementById('tbL')); });
+  const on = await st(page);
+  expect(on.pressed, '[전제] ⇧⌘Z 뒤 = 켬').toBe('true');
+  await click(page);
+  const u = await page.evaluate(() => document.querySelector('#tbL [class^="tb-"]').innerHTML);
+  expect(u, '★끔 = 원래 글 그대로').toBe(a0.html);
   expect(errs).toEqual([]);
 });

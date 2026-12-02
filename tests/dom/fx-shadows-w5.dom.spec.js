@@ -17,6 +17,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 
 const NEW_DOC = fs.readFileSync(path.join(__dirname, 'fixtures', 'fx-shadows-new-doc-2d39081af.html'), 'utf8');
 const frame2 = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -95,8 +96,8 @@ async function cardScene(page) {
   await waitZoomSettled(page, 100);
   const p = await settledRect(page, '#uSh').then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
   await page.mouse.click(p[0], p[1]);
-  await expect.poll(() => page.evaluate(() => !!document.getElementById('shape-fx-add'))).toBe(true);
-  await page.selectOption('#shape-fx-add', 'shadow');
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('shape-fx-add-btn'))).toBe(true);
+  await addFx(page, 'shape', 'shadow');
   await expect.poll(() => page.evaluate(() => !!document.getElementById('shape-fxsh-card'))).toBe(true);
   await page.evaluate(() => { const b = document.getElementById('shape-fxsh-body'); if (b && b.hidden) document.getElementById('shape-fxsh-head').click(); });
   return errs;

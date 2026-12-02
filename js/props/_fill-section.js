@@ -4,8 +4,7 @@
  *   겹 줄 = 옛 색 칸(colorFieldHTML · 견본 · 이름칸 · %) + 눈(숨김 · 어댑터 hide · 블럭이 hiddenWhy:'' 로 켤 때만 · 아니면 막힘) + −(칠 지우기 = 어댑터 none)
  *   숨김(F6): 키 = 블럭 data-fill-hidden="1" «숨길 때만»(보이면 키 없음 = 옛 바이트 · setFillHiddenKey 한 곳) · 색 값은 안 지움 · 그리는 법은 어댑터(블럭마다 칠이 사는 자리가 다름)
  *   이름칸: 단색 = HEX · 그라데이션 = «Linear»/«Radial» · 이미지 = «Image» — ⛔읽기 전용 아님: 누르면(포커스) 옛 HEX 가 들어와 «HEX 쳐서 단색으로» 옛 길이 산다(text-gradient G6 · 261124) · 안 바꾸고 나가면 이름으로 돌아감
- *   칠 없음 = «칠 없음 — ＋ 로 더하기» 한 줄 + 머리 ＋(fillHeadToolsHTML · 어댑터 add)
- *   ⛔그 줄은 .prop-hint 가 아니다(.ui-fill-none) — 힌트면 패널 힌트 수(≤2)·힌트 명부 spec 에 잡힌다(radial-t4-b H0 · 지혜맥 261124)
+ *   칠 없음 = 머리 ＋ 만(fillHeadToolsHTML · 어댑터 add · Figma 꼴) — 331 FILL-STD-NO-DIVIDER-NO-HINT-01(현빈 11585): 옛 «칠 없음 — ＋ 로 더하기» 줄(.ui-fill-none) 걷음
  * 견본 클릭 = 앱 color-picker(goya-cp · 단색/그라데이션/이미지 탭) 그대로 — 계획의 «종류 팝오버»를 새로 짓지 않는다(실측 261124).
  * ⛔color-picker 를 부품이 부르지 않는다: 색 칸 마크업은 부르는 쪽이 colorFieldHTML 로 만들어 colorHtml 로 준다(옛 id·배선 그대로 · 블럭마다 그라데이션/이미지 길이 다름).
  * 데이터 = 어댑터 { add(), none(), commit() } — 부품은 블럭을 모른다.
@@ -39,7 +38,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
  * @param {object} o
  * @param {string} o.prefix       부품 id 접두(예: 'shape-fill') — 눈 `${prefix}-eye` · − `${prefix}-remove` · ＋ `${prefix}-add`
  * @param {string} o.colorHtml    옛 색 칸 마크업(colorFieldHTML · 옛 id 그대로)
- * @param {boolean} [o.on]        false = 칠 없음(겹 줄 대신 «칠 없음» 줄 · 머리 ＋)
+ * @param {boolean} [o.on]        false = 칠 없음(겹 줄 없음 · 머리 ＋ 만)
  * @param {string} [o.kind]       'solid' | 'linear' | 'radial' | 'image' — 이름칸(단색이면 옛 HEX 그대로)
  * @param {string} [o.hiddenWhy]  눈 막힘 까닭(기본 «곧 지원») · '' 면 산다(F6 · 어댑터 hide 필요)
  * @param {boolean|'mixed'} [o.hidden] 숨김 중(눈 눌림 · 줄 흐림 · fillHiddenOf(block)) · 'mixed' = 여러 고름에서 일부만(눈 aria-pressed=mixed · 누르면 전부 숨김)
@@ -57,7 +56,7 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
         </div>`;
   return `
       <div class="ui-fill" data-part="fill"${on ? '' : ' data-empty="1"'}>
-        ${on ? layer : '<div class="ui-fill-none">칠 없음 — ＋ 로 더하기</div>'}${slotsBelow}
+        ${on ? layer : ''}${slotsBelow}
       </div>`;
 }
 

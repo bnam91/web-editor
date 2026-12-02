@@ -181,16 +181,14 @@ export function buildTextPanelSpec(state) {
      배경 = Fill · 모서리 = Appearance · 높이 = Size. 태그일 때만. */
   const _tagShape = !isLabel ? '' : `
       <div id="label-style-section">
-        <span class="prop-field-label">Tag Style</span>
         <div class="prop-row">
-          <button class="prop-btn-full${labelShape==='pill'?' active':''}" id="label-shape-pill">Pill</button>
-          <button class="prop-btn-full${labelShape==='box'?' active':''}" id="label-shape-box">Box</button>
-          <button class="prop-btn-full${labelShape==='outline'?' active':''}" id="label-shape-outline">Outline</button>
-          <button class="prop-btn-full${labelShape==='circle'?' active':''}" id="label-shape-circle">Circle</button>
-          <button class="prop-btn-full${labelShape==='oval'?' active':''}" id="label-shape-oval">Oval</button>
-          <button class="prop-btn-full${labelShape==='text'?' active':''}" id="label-shape-text">Text</button>
+          <span class="prop-label">Style</span>
+          <select class="prop-select" id="label-shape-select" aria-label="Tag style">${labelShape ? '' : `
+            <option value="" selected disabled hidden>—</option>`}${[['pill', 'Pill'], ['box', 'Box'], ['outline', 'Outline'], ['circle', 'Circle'], ['oval', 'Oval'], ['text', 'Text']].map(([v, t]) => `
+            <option value="${v}"${labelShape === v ? ' selected' : ''}>${t}</option>`).join('')}
+          </select>
         </div>
-      </div>`;
+      </div>`;   // ★327(지디·탑 261201) — Tag Style 단추 6 → Kind 절 «Style» 드롭다운(115 꼴) · 고른 꼴 = 옛 단추 몸 그대로(prop-text-wireup-label.js _shapeFns) · 키 = 그려진 인라인(무변) · #label-style-section id 그대로(wireup-type 표시 토글)
   const _tagBg = !isLabel ? '' : `
       <div class="prop-color-row">
         <span class="prop-label">배경색</span>
@@ -280,7 +278,7 @@ export function buildTextPanelSpec(state) {
         <!-- ★1017t1m1 — 「Quote」는 data-cls 를 ★안 준다(블럭 교체라 클래스 교체 루프에 물리면 반쪽 동작). 배선 = wireTextToQuote. -->
         <button class="prop-type-btn" id="txt-to-quote" title="인용구 블럭으로 바꾸기 — 서식 일부가 사라집니다">Quote</button>
         <button class="prop-type-btn${_kind === 'liner' ? ' active' : ''}" disabled title="Liner — 바꾸기는 아직 없다(상단 텍스트 메뉴에서 새로 만든다)">Liner</button>
-      </div>`, { id: 'type-section' }),
+      </div>${_tagShape}`, { id: 'type-section' }),
       sec('content', _bulletSec + _loremSec, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
       /* ★2026-09-16g(T-001) — Ignore Auto Layout 토글은 Position «절 머리» 오른쪽 끝(Figma). id·배선 그대로 — 자리 = headTools. */
       sec('position', `${/* 0.9.14 B11 — 정렬 6·X/Y = 부품 몸(overlay-float floatPositionRowHTML · 떠 있음/흐름 disabled 같은 길) · posEl 자리에 값만 넘김(currentX/Y = style.left 우선 · 옛 칸 값 그대로) · 배선 = prop-text-wireup-position.js 그대로 */ ''}
@@ -288,7 +286,7 @@ export function buildTextPanelSpec(state) {
       sec('size', _sizeHtml),
       sec('layout', _alignBtns + _itbLayout),
       sec('padding', _paddingHtml),
-      sec('appearance', appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 } }) + _tagRadius + _tagShape, { headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
+      sec('appearance', appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 } }) + _tagRadius, { headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
       sec('typography', _typo),
       sec('fill', _fill + (_tagBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="tag-bg">${_tagBg}</div>`) + (_bubbleBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="bubble-bg">${_bubbleBg}</div>`)),   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
       /* ★1012t1E1/E1 — Stroke(글자 윤곽선 — §8 「Stroke 절 안 행」) · Effects. 대상 밖 = 말풍선·태그·아이콘텍스트(+liner 는 Stroke 만). */

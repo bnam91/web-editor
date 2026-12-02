@@ -142,11 +142,11 @@ for (const [name, add, cls, numId] of [
   });
 }
 
-test('AS6 simple-card «이미지 모양» 슬롯 = 표준 줄 «아래»(시안 슬롯 정본 data-slot below · 지디 261124 (가))', async ({ page }) => {
+test('AS6 simple-card «이미지 모양» = Content 절(★기대 바뀜 327 · 지디·탑 261201 — 옛 = Appearance 표준 줄 «아래» 슬롯 · 지디 261124 (가))', async ({ page }) => {
   const errs = await blockScene(page, 'window.addCanvasBlock()', 'cvb-radius-number');
-  const o = await page.evaluate(() => { const part = document.getElementById('cvb-radius-number').closest('[data-part="appearance"]'), shape = document.getElementById('cvb-img-shape-group');
-    return { both: !!(part && shape), below: !!(part && shape) && !!(part.compareDocumentPosition(shape) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
-  expect(o).toEqual({ both: true, below: true });
+  const o = await page.evaluate(() => { const shape = document.getElementById('cvb-img-shape-group');
+    return { sec: shape?.closest('.prop-section[data-sec]')?.dataset.sec ?? null, inApp: !!shape?.closest('[data-sec="appearance"]') }; });
+  expect(o).toEqual({ sec: 'content', inApp: false });
   expect(errs).toEqual([]);
 });
 

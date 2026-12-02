@@ -21,24 +21,23 @@ const noneText = (page) => page.evaluate(() => {
   return { none: s?.querySelector('.ui-fill-none')?.textContent.trim() || '', colors: s ? s.querySelectorAll('.prop-color-field').length : -1 };
 });
 
-test('S8 radial 칠 없음 = «배경 칠 없음»(부위 색 줄 있음)', async ({ page }) => {
+/* ★기대 바뀜(331 FILL-STD-NO-DIVIDER-NO-HINT-01 · 현빈 11585): «칠 없음» 문장 자체를 걷음(칠 0개 = 머리 ＋ 만) ⇒ S8 «배경 칠 없음» 좁힘도 뜻 없음 — 문장 0 을 잰다 */
+test('S8 radial 칠 없음 = 문장 0(부위 색 줄 그대로)', async ({ page }) => {
   const errs = await insert(page, 'addRadialBlock');
   if (await page.$('#rdl-fill-remove')) await page.click('#rdl-fill-remove');   // 새 radial = bg '' = 이미 칠 없음(radial-block.js:57)
-  await page.waitForSelector('#panel-right .ui-fill-none');
+  await page.waitForSelector('#rdl-fill-add');
   const r = await noneText(page);
-  console.log('S8 radial', JSON.stringify(r));
   expect(r.colors, '[전제] 부위 색 칸 살아 있음').toBeGreaterThan(0);
-  expect(r.none).toMatch(/^배경 칠 없음/);
+  expect(r.none).toBe('');
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
-test('S8 [지킴] 도형 칠 없음 = «칠 없음» 그대로', async ({ page }) => {
+test('S8 도형 칠 없음 = 문장 0 · 머리 ＋', async ({ page }) => {   // ★기대 바뀜(331 — 위와 같음)
   const errs = await insert(page, 'addShapeBlock', 'rect');
   await page.click('#shape-fill-remove');
-  await page.waitForSelector('#panel-right .ui-fill-none');
+  await page.waitForSelector('#shape-fill-add');
   const r = await noneText(page);
-  console.log('S8 shape', JSON.stringify(r));
   expect(r.colors).toBe(0);
-  expect(r.none).toMatch(/^칠 없음/);
+  expect(r.none).toBe('');
   expect(errs, errs.join('\n')).toEqual([]);
 });

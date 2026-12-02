@@ -65,7 +65,7 @@ function resizer() {
   const P = pure();
   win.__shiftMergeSpan = P._shiftMergeSpan; win.__shiftMergedHeaderCols = P.shiftMergedHeaderCols;
   const doc = { createElement: (t) => new El(t) };
-  const src = `${sliceBlock(PT, 'function _tblGrid(')}\n${sliceBlock(PT, 'function _tblLogicalColCount(')}\n${sliceBlock(PT, 'function _tblBodyHasMerge(')}\n${sliceBlock(PT, 'function _tblResizeTo(')}\nreturn _tblResizeTo;`;
+  const src = `${sliceBlock(PT, 'function _tblGrid(')}\n${sliceBlock(PT, 'function _tblLogicalColCount(')}\n${sliceBlock(PT, 'function _tblBodyHasMerge(')}\n${sliceBlock(PT, 'function _tblNewCell(')}\n${sliceBlock(PT, 'function _tblResizeTo(')}\nreturn _tblResizeTo;`;
   const fn = new Function('window', 'document', '_makeImgCellPlaceholder', '_bindTableRowImg', '_applyColRatio', '_applyColColors', src)(win, doc, () => new El('div'), () => {}, () => {}, () => {});
   return { win, fn };
 }

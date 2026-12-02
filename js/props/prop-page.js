@@ -351,7 +351,7 @@ export function showPageProperties() {
 `,
     sections: [
       sec('layout', `
-      ${layoutGapSlotHTML({ id: 'section-gap-number', value: gap, max: 200 })}   <!-- ★표준 Layout(현빈 261124 L-4/7 · C3) — 섹션 간격 · 옛 슬라이더 걷음 · id·범위 무변 -->
+      ${layoutGapSlotHTML({ id: 'section-gap-number', value: gap, max: 200, label: 'Section gap', tip: 'Gap between sections', vertical: true })}   <!-- ★표준 Layout(현빈 261124 L-4/7 · C3) — 섹션 간격 · 옛 슬라이더 걷음 · id·범위 무변 · 335 라벨 «Section gap»(블럭 «Gap» = 항목 사이와 가름 · title 전문 = FigCraft 문장 꼴) · 336 그림 = 세로 간격(섹션은 위아래로 쌓임) -->
       <!-- 「Background」 안내 절은 제거했다(현빈 2026-09-05) — 캔버스 바탕색은 왼쪽 Design System 패널. -->
       <div style="opacity:var(--ui-disabled-opacity);pointer-events:none;" title="잘못 누르는 사고 방지로 일시 비활성 — 필요 시 prop-page.js에서 복구">
       <span class="prop-field-label">Bulk Align</span>   <!-- 옛 «(비활성)» 괄호 걷음 — 까닭은 위 title 툴팁(std128-w6 · 검사 2·6) -->
@@ -585,6 +585,9 @@ export function showPageProperties() {
 
   const applyPadX = (v) => {
     state.pageSettings.padX = v;
+    /* ★322(현빈 11577 · 지디 261201 Figma 기준 «일괄이 덮고 override 지움»): 섹션 패딩을 먼저 만진 섹션(inner data-padding-x)은 applyPagePadX 가 건너뛰어
+       페이지 일괄이 그 섹션만 안 바뀌었다 ⇒ 페이지 패널에서 바꿀 때만 섹션 override 를 지우고 다 덮음. 열기 때 applyPagePadX(override 존중)는 그대로. */
+    document.querySelectorAll('.section-block > .section-inner[data-padding-x]').forEach((inner) => { delete inner.dataset.paddingX; });
     applyPagePadX(v);
     window.__gdtRefreshGrid?.();   /* ★그리드는 «패딩 안쪽»에 그려진다 — 같이 다시 재야 한다 */
     /* ★321(현빈 11577): 패딩 비주얼 켠 채 페이지 패딩을 만지는 «동안» 띠가 안 보였다 — 섹션·프레임 슬라이더만 _showPadXHint 를 불렀다.

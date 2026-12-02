@@ -10,6 +10,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
 async function wireCdp(page) {
@@ -43,14 +44,14 @@ async function scene(page) {
 async function openPanel(page) {
   const xy = await page.evaluate(() => { const e = document.getElementById('abH'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(xy[0], xy[1]); await raf(page);
-  await page.evaluate(() => { const ab = document.getElementById('abH'); if (!document.getElementById('asset-fx-add')) { window.selectBlock?.('abH'); window.showAssetProperties?.(ab); } });
-  await page.waitForFunction(() => !!document.getElementById('asset-fx-add'), null, { timeout: 5000 });
+  await page.evaluate(() => { const ab = document.getElementById('abH'); if (!document.getElementById('asset-fx-add-btn')) { window.selectBlock?.('abH'); window.showAssetProperties?.(ab); } });
+  await page.waitForFunction(() => !!document.getElementById('asset-fx-add-btn'), null, { timeout: 5000 });
 }
 async function addHalftone(page) {
   await openPanel(page);
-  const opts = await page.evaluate(() => [...document.getElementById('asset-fx-add').options].map((o) => o.value));
+  const opts = await page.evaluate(() => [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => o.dataset.fx));
   expect(opts, '[전제] 드롭다운에 «하프톤»').toContain('halftone');
-  await page.selectOption('#asset-fx-add', 'halftone'); await raf(page);
+  await addFx(page, 'asset', 'halftone'); await raf(page);
   await page.waitForFunction(() => document.querySelector('#abH .asset-img-clip > img.asset-halftone')?.complete, null, { timeout: 5000 }).catch(() => {});
 }
 /* 그림 한 장(data URL 또는 img)에서 «거의 흰 칸»·«어두운 칸» 비율 — 위 절반만(그라데이션 자리) */

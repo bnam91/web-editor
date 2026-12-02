@@ -125,24 +125,11 @@ test('R1 ★패널(진짜 마우스) — 텍스트·도형·에셋 셋 다 「Ef
     expect(sec, `${id}: Effects 절`).not.toBeNull();
     expect(sec.title).toBe('Effects');
     expect(sec.prevOk, '텍스트 = Stroke 절 뒤 · Shadow 절 없음(t4-01 — Shadow 절은 Effects 카드로 · v1 순서)').toBe(true);
-    if (P === 'txt') {   /* ★기대 바뀜(시안 v10 · 현빈 GO 261120): 텍스트 = 머리 ＋ 단추 → 종류 메뉴 — «고르는 목록»의 뜻(열어도 안 붙고 고른 것만)은 그대로 잰다 */
-      expect(await fxAddKeys(page, 'txt'), '목록 = 아직 안 걸린 효과 — 반사가 들어 있다').toContain('reflect');
-      await click('#txt-fx-add-btn');
-      expect(await ds(page, id), '★열기만 = 아무 키도 안 붙는다').toEqual({});
-      await page.click('#txt-fx-menu [data-fx="reflect"]');
-    } else {
-          /* ★2026-10-06 현빈 — 「바로 적용되는 것이 아니라」. 더하는 자리는 «고르는 목록»이다(선례 = prop-grid 「＋ 줄 추가」). */
-      expect(sec.addTag, '추가 손잡이 = 고르는 목록').toBe('SELECT');
-      expect(sec.addCls, '선례와 같은 옷(.prop-select)').toContain('prop-select');
-      expect(sec.headVal, '머리 = 값 없는 option(고른 것 아님)').toBe('');
-      expect(sec.headSel, '열었을 때 머리가 골라져 있다').toBe(0);
-      expect(sec.opts, '목록 = 아직 안 걸린 효과 — 반사가 들어 있다').toContain('reflect');
-      expect(sec.addText, '⛔글자 + 를 쓰지 않는다(E65)').not.toContain('+');
-      /* ★목록을 «열기만» 해서는 아무것도 안 붙는다 — 이것이 이 발주의 한 줄이다 */
-      await click(`#${P}-fx-add`);
-      expect(await ds(page, id), '★고르기 전 = 아무 키도 안 붙는다').toEqual({});
-      await page.selectOption(`#${P}-fx-add`, 'reflect');
-    }
+    /* ★기대 바뀜(시안 v10 · 현빈 GO 261120 · ★332 탑 261201 = 도형·에셋도): 머리 ＋ 단추 → 종류 메뉴 — «고르는 목록»의 뜻(열어도 안 붙고 고른 것만)은 그대로 잰다 */
+    expect(await fxAddKeys(page, P), '목록 = 아직 안 걸린 효과 — 반사가 들어 있다').toContain('reflect');
+    await click(`#${P}-fx-add-btn`);
+    expect(await ds(page, id), '★열기만 = 아무 키도 안 붙는다').toEqual({});
+    await page.click(`#${P}-fx-menu [data-fx="reflect"]`);
     await page.waitForTimeout(250);
     expect(await ds(page, id), '★고른 것만 붙는다').toEqual({ fxReflect: 'on' });
     const card = await page.evaluate((P) => ({ rows: [...document.querySelectorAll(`#${P}-fx-body .prop-label`)].map(e => e.textContent.trim()),
@@ -333,7 +320,7 @@ test('R8 ★E64 — 도형 회전 여백과 «합» · 말풍선 Effects 절 없
     try { window.showTextProperties(bb); out.bubble = !!document.getElementById('txt-fx-section'); } catch (e) { out.bubble = 'err:' + e.message; }
     const { block: g } = window.makeGridBlock({}); document.getElementById('eR4').appendChild(g); window.renderGridBlock(g);
     try { window.showGridProperties(g); const fs = document.querySelector('#panel-right [id$="-fx-section"]');
-      out.grid = { sec: !!fs, reflect: [...document.querySelectorAll('#panel-right select[id$="-fx-add"] option')].some((o) => o.value === 'reflect'), addOff: !!document.getElementById('grd-fx-add')?.disabled }; } catch (e) { out.grid = 'err:' + e.message; }
+      out.grid = { sec: !!fs, reflect: !!document.querySelector('#panel-right [id$="-fx-menu"] [data-fx="reflect"]'), addOff: !!document.getElementById('grd-fx-add-btn')?.disabled /* ★기대 바뀜(332 · 탑 261201): select → ＋ 단추·메뉴 */ }; } catch (e) { out.grid = 'err:' + e.message; }
     return out;
   });
   /* ★기대 바뀜(224 · 미카사 18판 A · 지디 판정 «그래프·그리드 Effects 절 있어야» · 탑 261127) — E64 뜻 = «반사는 그리드 대상 밖»(effects-reflect.js supports) 은 그대로.

@@ -37,9 +37,9 @@ test('F1 채팅 Fill — 좌측 배경 = 표준 칠 줄 · 눈 막힘 · − 막
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('F2 그래프 Fill — 라벨 색상 = 표준 칠 줄 · 눈 막힘 · − 막힘+까닭 · 카테고리 색 그대로 Fill 안', async ({ page }) => {
+test('F2 그래프 Fill — 라벨 색상 = 표준 칠 줄 · 눈 막힘 · − 막힘+까닭 · 바 색 그대로 Fill 안', async ({ page }) => {
   const errs = await boot(page, 'addGraphBlock', 'graph-block');
-  expect(await fillUi(page, 'grb-label', 'grb-fillsec', ['grb-xlabel']))
+  expect(await fillUi(page, 'grb-label', 'grb-fillsec', ['grb-bar']))   // ★기대 바뀜(rpqa g4 #9 — 카테고리·값 색 = 글 부위 색 → Fill 밖 Selection Colors · rpqa-g4-graph #9 가 잼 · 글 아닌 바 색은 Fill 그대로)
     .toEqual({ std: 1, inLayer: true, eye: null, rm: null, rmWhy: true, parts: true });   // ★기대 바뀜(미카사 19판 C 220 · − = 칠 지우기 산다 · 탑 워커 261127) · ★기대 바뀜(157 FILL-EYE-HIDDEN-KEY-4BLOCKS — 눈 산다 = 막힘 속성 0 · rpqa-q157-fill-eye 가 잼)
   expect(errs, errs.join(' | ')).toEqual([]);
 });

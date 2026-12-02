@@ -160,10 +160,10 @@ test('V-Q1/Q2 qa — 피드백 없음/있음: 절이 맞게 뜬다(읽기 전용
   const titles = () => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-sec-title-text')].map((e) => e.textContent.trim()));
   await page.evaluate((id) => { delete document.getElementById(id).dataset.feedback; }, id);
   await open(page, 'showQAProperties', id);
-  expect(await titles()).toEqual(['Position', 'Ticket', 'Checklist', 'Templates']);   // ★기대 바뀜(S5 · 정본 v1.1 꼬리 = effects→special→template→export · 블럭 고유 절이 Templates 앞 · QA g1#18 · 지디 판정서 11-29) · ★기대 바뀜(B16 · 티켓 = special «Ticket» · Templates = 표준 블록 절) · 9c2e19fcd ⑶ⓑ 꼬리 = Templates → Export → [Special] · ★기대 바뀜(234 IAL 모든 블럭 · 현빈 00:57 · prop-qa.js sec('position') + IAL 단추 = 0fcfcf4bf · 절 순서 SECTION_ORDER position < template)
+  expect(await titles()).toEqual(['Position', 'Ticket', 'Templates']);   // ★기대 바뀜(S5 · 정본 v1.1 꼬리 = effects→special→template→export · 블럭 고유 절이 Templates 앞 · QA g1#18 · 지디 판정서 11-29) · ★기대 바뀜(B16 · 티켓 = special «Ticket» · Templates = 표준 블록 절) · 9c2e19fcd ⑶ⓑ 꼬리 = Templates → Export → [Special] · ★기대 바뀜(234 IAL 모든 블럭 · 현빈 00:57 · prop-qa.js sec('position') + IAL 단추 = 0fcfcf4bf · 절 순서 SECTION_ORDER position < template) · ★기대 바뀜(rpqa g4 #13 — 항목 없는 QA = Checklist 절째 없음 · rpqa-g4-chatqa 가 잼)
   await page.evaluate((id) => { document.getElementById(id).dataset.feedback = 'u5 피드백'; }, id);
   await open(page, 'showQAProperties', id);
-  expect(await titles()).toEqual(['Position', 'Ticket', 'Checklist', 'Feedback', 'Templates']);   // ★기대 바뀜(위와 같음 · S5 · B16)
+  expect(await titles()).toEqual(['Position', 'Ticket', 'Feedback', 'Templates']);   // ★기대 바뀜(위와 같음 · S5 · B16) · ★기대 바뀜(rpqa g4 #13 — 항목 없는 QA = Checklist 절째 없음 · rpqa-g4-chatqa 가 잼)
   expect(await page.locator('#panel-right').textContent()).toContain('u5 피드백');
   expect(errs).toEqual([]);
 });

@@ -978,7 +978,7 @@ test('D39 새 에셋(키 없음) 패널 = 칠 없음 · ＋ 로 더하면 켬 ·
     const m = await import('/js/props/_fill-section.js'); const it = m.fillKindOf(document.getElementById(out[1])); it.k.paint(it.block, '#12ab34'); return out; });
   const a0 = await st(ids[0]);
   expect([a0.key, a0.checker], '[전제] 새 에셋 = 키 없음 · 캔버스 체커').toEqual([null, true]);
-  expect([a0.empty, a0.none, a0.add], `★키 없음인데 패널이 «켬»(거짓 표시) ${JSON.stringify(a0)}`).toEqual([true, true, true]);
+  expect([a0.empty, a0.none, a0.add], `★키 없음인데 패널이 «켬»(거짓 표시) ${JSON.stringify(a0)}`).toEqual([true, false, true]);   // ★기대 바뀜(331 FILL-STD-NO-DIVIDER-NO-HINT-01 · 현빈 11585 — «칠 없음» 문장 걷음 · 칠 없음 = data-empty + 머리 ＋)
   await page.evaluate(() => document.getElementById('asset-fill-add').click());
   const a1 = await st(ids[0]);
   expect([a1.key !== null && a1.key !== 'transparent', a1.empty, a1.add, a1.checker], `＋ 뒤 = 칠 생김 · 패널 켬 · 체커 없음 ${JSON.stringify(a1)}`).toEqual([true, false, false, false]);

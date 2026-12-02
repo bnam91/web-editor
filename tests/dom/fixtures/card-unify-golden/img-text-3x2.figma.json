@@ -1,0 +1,64 @@
+{
+ "type": "card-grid",
+ "id": "ID5",
+ "cards": [
+  {
+   "title": "제목1",
+   "desc": "설명1",
+   "imgSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjMmU4NmRlIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iOSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==",
+   "cellBg": ""
+  },
+  {
+   "title": "제목2",
+   "desc": "설명2",
+   "imgSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjYzAzOTJiIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iOSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==",
+   "cellBg": ""
+  },
+  {
+   "title": "제목3",
+   "desc": "설명3",
+   "imgSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjMmU4NmRlIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iOSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==",
+   "cellBg": ""
+  },
+  {
+   "title": "제목4",
+   "desc": "설명4",
+   "imgSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjYzAzOTJiIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iOSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==",
+   "cellBg": ""
+  },
+  {
+   "title": "제목5",
+   "desc": "설명5",
+   "imgSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjMmU4NmRlIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iOSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==",
+   "cellBg": "#223344"
+  },
+  {
+   "title": "제목6",
+   "desc": "설명6",
+   "imgSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjYzAzOTJiIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iOSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==",
+   "cellBg": ""
+  }
+ ],
+ "gridCols": 3,
+ "gridRows": 2,
+ "cardGap": 12,
+ "canvasW": 240,
+ "canvasH": 300,
+ "radius": 12,
+ "imgRatio": 60,
+ "cardMode": "simple",
+ "textBg": "#a2abb8",
+ "labelPos": "below",
+ "overlayHeight": 180,
+ "overlayWidth": 100,
+ "gradientBg": "",
+ "imgShape": "rect",
+ "titleSize": 30,
+ "descSize": 17,
+ "titleColor": "",
+ "descColor": "",
+ "iconColor": "",
+ "textAlign": "center",
+ "padX": 0,
+ "height": 655
+}
