@@ -95,6 +95,18 @@ test('⑤′ 낡은 열 띠 — ＋열 → 새 마지막 열 띠 → ⌘Z → �
   expect(errs, 'throw 0').toEqual([]);
 });
 
+test('⑥ 띠 ⌫ 로 행 지운 뒤 = 표 고름도 풀림(고른 것 0) · 두 번째 ⌫ = 무동작(표·행 그대로) — 지디 261202 Figma 기준', async ({ page }) => {
+  const errs = await setup(page);
+  await tapBand(page, 'row', 1);
+  await page.keyboard.press('Backspace');
+  await expect.poll(() => rows(page)).toEqual(['A', 'C']);
+  await expect.poll(() => page.evaluate(() => document.querySelectorAll('#canvas .selected').length), '고른 것 0').toBe(0);
+  expect(await page.evaluate(() => document.getElementById(window.__id)?.classList.contains('selected')), '표 고름 풀림').toBe(false);
+  await page.keyboard.press('Backspace');
+  expect(await rows(page), '두 번째 ⌫ = 표·행 그대로').toEqual(['A', 'C']);
+  expect(errs).toEqual([]);
+});
+
 test('[음성] 맨 ⌫ · Delete = 그 행 지움 그대로 · Esc = 띠 풀림 그대로', async ({ page }) => {
   const errs = await setup(page);
   await tapBand(page, 'row', 0);
