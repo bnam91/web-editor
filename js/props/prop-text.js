@@ -235,7 +235,9 @@ export function showTextProperties(tb) {
   const currentY    = parseInt(_posEl.style.top   || _posEl.dataset.offsetY || '0');
   const currentRotation = parseFloat(_posEl.dataset.rotation || '0') || 0;
   const _tbRow      = tb.closest('.row');
-  const currentW    = parseInt(_tf?.dataset.width || _tbRow?.dataset.width) || Math.round(_tf?.offsetWidth || _tbRow?.offsetWidth || tb.offsetWidth);
+  /* 375 ③(지디) — 아이콘 텍스트 = 블럭이 손잡이·패널 폭의 주인(래퍼 없음) → 그리는 폭(행 폭 아님 · 넘친 옛 저장값도 화면 그대로) */
+  const currentW    = tb.classList.contains('icon-text-block') ? Math.round(tb.offsetWidth)
+    : parseInt(_tf?.dataset.width || _tbRow?.dataset.width) || Math.round(_tf?.offsetWidth || _tbRow?.offsetWidth || tb.offsetWidth);
 
   // Mix 감지 (Figma 패턴): contentEl 내부 자식들이 서로 다른 color/fontSize/fontWeight 를 가지면 "Mix" 표시
   /* ★1020t2d3 — 편집 중 «이 글자칸 안»의 선택이 있으면 그 범위로 잰다(커서 = 그 노드 · 선택 = 그 영역). 없으면 옛 «블럭 전체». */

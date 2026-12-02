@@ -17,10 +17,15 @@ export function wirePositionSection({ tb }) {
   }));
   const wNumber = document.getElementById('txt-width-number');
   if (wNumber) {
+    const isItb = tb.classList.contains('icon-text-block');
     const applyW = v => {
       const row = tb.closest('.row');
       const tf  = tb.closest('.frame-block[data-text-frame="true"]');
-      if (row) {
+      if (isItb) {
+        /* 375 ③ — 블럭 폭만(행 폭 그대로) · 흐름이면 행 상한(.icon-text-block max-width:100%)에서 멈춰 쓴 폭 = 그리는 폭 */
+        tb.style.width = v + 'px'; tb.dataset.width = v;
+        const d = tb.offsetWidth; if (d < v) { tb.style.width = d + 'px'; tb.dataset.width = d; }
+      } else if (row) {
         row.style.width     = v + 'px';
         row.style.maxWidth  = '100%';
         row.style.margin    = '0 auto';
@@ -41,8 +46,9 @@ export function wirePositionSection({ tb }) {
     /* 326-r4 ② — 폭을 확정한 뒤 «꽉 참» 이 뒤집혔으면 패널을 다시 그린다(막힘 ↔ 산 단추 · 끄는 동안엔 안 그림) */
     const refreshFlowRow = () => { const box = textFlowBoxOf(tb), live = !!document.querySelector('#panel-right [data-float-align-row="flow-live"]');
       if (box && getComputedStyle(box).position !== 'absolute' && live === flowBoxFull(box)) window.showTextProperties?.(tb); };
-    wireLayoutSection({ commit: () => window.pushHistory?.(), w: { numberId: 'txt-width-number', min: 80, max: 860, apply: applyW } });
-    wNumber.addEventListener('change', refreshFlowRow);   // 부품 change(적용·이력) «뒤» 에 건다 — 문서는 안 바꾸고 패널만 다시 그림
+    wireLayoutSection({ commit: () => window.pushHistory?.(), w: { numberId: 'txt-width-number', min: 80, max: 860, apply: applyW, read: isItb ? () => Math.round(tb.offsetWidth) : undefined } });   // 375 ③ 아이콘 텍스트 «전 값» = 그리는 폭
+    wNumber.addEventListener('change', refreshFlowRow);
+    if (isItb) wNumber.addEventListener('change', () => { wNumber.value = Math.round(tb.offsetWidth); });   // 375 ③ — 행 상한에 깎였으면 칸 = 그리는 폭(부품이 친 값을 그대로 둔 뒤)   // 부품 change(적용·이력) «뒤» 에 건다 — 문서는 안 바꾸고 패널만 다시 그림
   }
 
   window.OverlayFloat?.wireFloatAlign?.({ block: tb });   // 현빈 261123 S1-4② — 떠 있는 글자 정렬 6칸(떠 있지 않으면 무동작)
