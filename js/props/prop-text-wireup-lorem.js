@@ -45,7 +45,7 @@ const _textOf = (tb) => (findTextSlot(tb)?.el?.textContent ?? '');
 export function loremMark(tb) {
   if (!tb?.dataset?.lorem) return null;
   let m = null; try { m = JSON.parse(tb.dataset.lorem); } catch (_) { m = null; }
-  if (!m || m.h !== _hash(_textOf(tb))) { delete tb.dataset.lorem; return null; }
+  if (!m || m.h !== _hash(_textOf(tb))) { delete tb.dataset.lorem; delete tb.dataset.loremBefore; return null; }   // 사용자 글 = 켜기 전 글 사본도 버림(DUMMY-TEXT-RESTORE-PERSIST-01)
   return m;
 }
 function _write(tb, o, seed, n) {
@@ -98,7 +98,8 @@ export function loremRefit(posEl, want) {
  *   켜기 = 지금 높이만큼 영어 낱말로 꽉(auto 상자는 그 순간 높이를 굳힘 · 174 «높이 지키기» 그대로) · 끄기 = 켜기 전 글로 · 껐다 켜면 새 낱말로 바로.
  *   옛 Content 절 칸(단위·언어·개수 슬라이더·Apply)은 걷음 — 엔진(applyLorem·loremRefit·표식)은 그대로(옛 저장본 표식 · 아래 변 끌기 다시 꽉).
  *   켬 상태 = 표식(loremMark) 그대로인지 — 한 글자라도 고치면 표식이 버려져 꺼짐으로 보인다(사용자 글).
- *   shortcut: 켜기 전 글은 이 세션 메모리(WeakMap)에만 — 다시 연 뒤 끄면 빈 글(안내문구)로, 옛 글을 저장본에 싣게 하려면 그때 표식에. */
+ *   켜기 전 글 = 세션 메모리(_before) + 블럭 dataset data-lorem-before(JSON {html, ph} · DUMMY-TEXT-RESTORE-PERSIST-01 현빈 11752) — 켤 때만 씀 · 끄면 지움 · 표식이 버려지면 같이 버림.
+ *     다시 연 뒤(메모리 0) 끄면 새 키로 · 옛 저장본(키 없음)은 옛 꼴 그대로 빈 글(안내문구). */
 const _before = new Map();   // ★미카사 52판 ①: 키 = 블럭 id — ⌘Z/⇧⌘Z 는 DOM 을 다시 세워 «다른 요소»가 된다(WeakMap 요소 키면 다시 하기 뒤 끄기가 빈 글) · 같은 세션 메모리만(다시 연 뒤 = 빈 글은 그대로)
 const _bk = (tb) => tb.id || tb;
 function _syncPanel() {}
@@ -120,12 +121,14 @@ export function wireLoremToggle({ tb, propPanel }) {
     if (!slot) return;
     const mk = loremMark(tb);   // ⛔글을 되돌리기 «전»에 읽는다 — 뒤엔 해시가 안 맞아 표식이 버려진다
     if (mk) {   // 끄기
-      const prev = _before.get(_bk(tb));
+      let prev = _before.get(_bk(tb));
+      if (prev == null && tb.dataset.loremBefore) try { prev = JSON.parse(tb.dataset.loremBefore); } catch (_) { prev = null; }   // 다시 연 뒤 = 저장본의 사본
       if (prev != null) { slot.el.innerHTML = prev.html; if (prev.ph != null) slot.el.dataset.isPlaceholder = prev.ph; } else writeTextSlot(slot, '');
       if (mk.a) { const box = _boxOf(tb); delete box.dataset.fixedH; box.style.minHeight = ''; }   // ★켤 때 굳힌 auto(Hug) 상자 = 끄면 auto 로(지디 261201) · 아래 변을 끌어 높이를 정했으면 표식이 다시 써져 a 가 없다 = 고정 그대로
-      delete tb.dataset.lorem;
+      delete tb.dataset.lorem; delete tb.dataset.loremBefore;
     } else {   // 켜기
-      _before.set(_bk(tb), { html: slot.el.innerHTML, ph: slot.el.dataset.isPlaceholder ?? null });
+      const prev = { html: slot.el.innerHTML, ph: slot.el.dataset.isPlaceholder ?? null };
+      _before.set(_bk(tb), prev); tb.dataset.loremBefore = JSON.stringify(prev);
       const seed = Math.floor(Math.random() * 2 ** 31);   // 껐다 켬 = 새 낱말(D4) · 한 번 켤 때는 재 보기와 채우기가 같은 글
       const wasAuto = !_cap(tb);
       if (wasAuto && slot.kind !== 'bullet') { const box = _boxOf(tb), h = Math.max(20, Math.round(box.offsetHeight)); box.dataset.fixedH = String(h); box.style.minHeight = h + 'px'; }   // ★미카사 52판 ②: 본문 auto = 지금 높이 그대로 채움(현빈 «높이만큼») — «문장 하나 높이»는 불릿만
