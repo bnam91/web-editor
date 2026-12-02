@@ -1,7 +1,7 @@
 /* gf-convert-imgline.dom.spec.js — 그리드=프레임모드 변환기 이미지 2조각 ㉠: 옛 «이미지 줄»(사각 · 그림 든 줄 · grid-block.js:2460-2590) → 칸 프레임 안 에셋 블럭(대성 261127)
  *   새 = .asset-block(dataset.imgSrc 원본 그대로 · block-factory.js:150 makeAssetBlock + image-handling.js:770 setAssetImageFromSrc)
  *        폭 = 옛 widthPct% · 높이 = 옛 틀 높이(그림 비율 그대로 · 사각 줄은 width 100%·height auto) · 모서리 · 위 여백 · 줄 정렬(widthPct<100 일 때 좌우 auto)
- *   범위 밖 = 거절 남김: 빈 이미지 자리(체커 · 그림 없음) · 자른 줄(height + imgSizePct/PosX/PosY) · 원형(imgShape circle · 원형 조각)
+ *   범위 밖 = 거절 남김: 자른 줄(height + imgSizePct/PosX/PosY) · 원형(imgShape circle · 원형 조각) — 빈 이미지 자리(체커) = E 줄(대성 261203)
  *   L1 꽉 폭 그림 줄 + 앞뒤 글 — PNG 860·780 옛 = 새 다른 픽셀 0(EXPORT-01 자) · 에셋 imgSrc = 원본
  *   L2 widthPct 50 · 정렬 가운데/오른 · 모서리 12 · 위 여백 20 — 같음
  *   L3 저장 다시 열기 — 에셋 값·PNG 무변 · 되돌리면 옛 줄 그대로
@@ -11,6 +11,8 @@
  *   L7 패널(대성 261128 ①) — 바꾸기 전 고른 것(옛 그리드 · 아무것도 안 고름)의 패널이 바꾼 뒤에도 그대로 · 에셋 속성 패널이 안 뜸(setAssetImageFromSrc 끝 showAssetProperties) · 보이는 패널 머리 id = 호스트(섹션 패널 아님) · 덧붙는 고름 = 품은 섹션만(레이어 줄 길 layer-panel-items.js:881-882)
  *   L8 [알려진 차이 · 대성 261203 ㉮] 바꾼 뒤 열 비율 1:1 → 2:1 · 호스트 폭 좁힘 → 새 에셋 = 폭만 따라가고 높이는 px 그대로(앱 에셋 규약 — rebindAll 이 인라인 aspect-ratio 를 px 높이로 잠금 save-load.js:1429-1440 · 옛 틀은 그림 비율로 높이가 따라감) · 되돌림 = 옛 줄 그대로
  *   L9 고정 높이 행 안 이미지 줄(대성 261128) — 바꿈 · PNG 옛 = 새
+ *   E1·E2 빈 이미지 자리 줄(체커 · grid-block.js:2469-2496) → 칸 안 빈 에셋(그림 없음) — PNG 860·780 옛 = 새(체커는 편집용 무늬 · 배송본엔 상자만) · 되돌리면 옛 줄 그대로
+ *   E3 다시 열기 뒤 되돌림 · E4 바꾼 뒤 빈 에셋에 그림을 넣으면 되돌림 거절 «꼴을 바꾼 줄»(조용히 빈 자리로 0)
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/gf-convert-imgline.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -105,7 +107,6 @@ test('L4 goya-asset:// 원본 — 바꿈·다시 열기·되돌림 뒤 글자 �
 });
 
 for (const [name, img, want] of [
-  ['빈 이미지 자리', {}, '빈 이미지 자리'],
   ['자른 줄(height + imgSizePct)', { imgSrc: 'GEN', height: 120, imgSizePct: 150, imgPosX: -10 }, '자른 이미지'],
   ['원형', { imgSrc: 'GEN', imgShape: 'circle', height: 120 }, '원형 이미지'],
 ]) {
@@ -185,5 +186,48 @@ test('L9 고정 높이 행 안 이미지 줄 — 바꿈 · PNG 옛 = 새', async
   expect(await convert(page)).toBe('ok');
   const p1 = await pngOf(page);
   for (const w of [860, 780]) { const d = await diff(page, p0[w], p1[w]); expect(d.px, `${w} ${d.size}`).toBe(0); }
+  expect(errs).toEqual([]);
+});
+
+/* ── E 빈 이미지 자리 줄(체커) — 대성 261203 GO · 빨강 먼저 ── */
+const emptyOf = (page) => page.evaluate(() => { const h = document.getElementById('gX'); const fc = h && [...h.children].find((e) => e.dataset.gr === '0' && e.dataset.gc === '0');
+  return fc ? { n: fc.querySelectorAll('.asset-block').length, img: fc.querySelectorAll('.asset-block.has-image, .asset-block img').length, slot: fc.querySelectorAll('.grd-img-empty').length } : null; });
+for (const [name, img] of [
+  ['E1 빈 자리 · 칸 채움(높이 없음)', {}],
+  ['E2 빈 자리 · 높이 160 · widthPct 50 · 가운데 · 모서리 12 · 위 여백 20', { height: 160, widthPct: 50, align: 'center', radius: 12, marginTop: 20 }],
+]) {
+  test(`${name} — 칸 안 빈 에셋 · PNG 옛 = 새 · 되돌리면 옛 줄 그대로`, async ({ page }) => {
+    const errs = await scene(page, img);
+    const l0 = await modelLine(page), p0 = await pngOf(page);
+    expect(await convert(page)).toBe('ok');
+    expect(await emptyOf(page)).toEqual({ n: 1, img: 0, slot: 0 });
+    const p1 = await pngOf(page);
+    for (const w of [860, 780]) { const d = await diff(page, p0[w], p1[w]); expect(d.px, `${w} ${d.size}`).toBe(0); }
+    expect(await back(page)).toBe('ok');
+    expect(await modelLine(page), '되돌린 옛 줄').toEqual(l0);
+    expect(errs).toEqual([]);
+  });
+}
+
+test('E3 빈 자리 — 저장 다시 열기 뒤 되돌림 = 옛 줄 그대로', async ({ page }) => {
+  const errs = await scene(page, { widthPct: 60, align: 'right', radius: 8 });
+  const l0 = await modelLine(page);
+  expect(await convert(page)).toBe('ok');
+  await reopen(page);
+  expect(await emptyOf(page)).toEqual({ n: 1, img: 0, slot: 0 });
+  expect(await back(page)).toBe('ok');
+  expect(await modelLine(page), '되돌린 옛 줄').toEqual(l0);
+  expect(errs).toEqual([]);
+});
+
+test('E4 빈 자리 바꾼 뒤 그림을 넣으면 — 되돌림 거절 «꼴을 바꾼 줄» · DOM 무변', async ({ page }) => {
+  const errs = await scene(page, {});
+  expect(await convert(page)).toBe('ok');
+  const r = await page.evaluate(() => { const h = document.getElementById('gX'), ab = h.querySelector('.asset-block');
+    const cv = document.createElement('canvas'); cv.width = 20; cv.height = 20; cv.getContext('2d').fillRect(0, 0, 20, 20);
+    window.setAssetImageFromSrc(ab, cv.toDataURL('image/png')); window.deselectAll();
+    const html = h.outerHTML, b = window.gfConvertFrameToGrid(h); return { ok: b.ok, why: (b.why || []).join(' | '), same: h.isConnected && h.outerHTML === html }; });
+  expect([r.ok, r.same]).toEqual([false, true]);
+  expect(r.why).toContain('꼴을 바꾼 줄');
   expect(errs).toEqual([]);
 });

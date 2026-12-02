@@ -64,9 +64,9 @@ test('F3 cellPadY — 행 px track 에 2배를 더한다(옛 gridTrackMin 한 �
 
 test('F4 거절 — 이유 목록(조용한 근사 0)', () => {
   const bad = JSON.parse(JSON.stringify(M1));
-  bad.cols[0].lines.push({ type: 'graph', items: [] }, { type: 'duo', cols: [] }, { type: 'image' }, txt('body', '배지', { bg: '#000000' }), { type: 'divider', marginTop: 'auto' });
+  bad.cols[0].lines.push({ type: 'graph', items: [] }, { type: 'duo', cols: [] }, { type: 'image', imgSrc: 'data:image/png;base64,iVBORw0KGgo', height: 120, imgSizePct: 150 }, txt('body', '배지', { bg: '#000000' }), { type: 'divider', marginTop: 'auto' });
   const why = planFromLegacy(gm(bad), { ...DS1, rowGap: '-10' }, { childCount: 2 }).why.join(' | ');
-  for (const w of ['막대 그래프', '나란히 두 칸', '빈 이미지 자리', '배지', '위 여백 auto 구분선', '음수 간격']) assert.ok(why.includes(w), `${w} — ${why}`);   // 칸 사이 줄·외곽선 거절은 F8·F9(옛 «[true]»·«{}» 꼴은 렌더러가 안 그리는 값이라 거절감이 아니었다)
+  for (const w of ['막대 그래프', '나란히 두 칸', '자른 이미지', '배지', '위 여백 auto 구분선', '음수 간격']) assert.ok(why.includes(w), `${w} — ${why}`);   // 칸 사이 줄·외곽선 거절은 F8·F9(옛 «[true]»·«{}» 꼴은 렌더러가 안 그리는 값이라 거절감이 아니었다)
 });
 
 test('F18 그리드 밑 블럭(G19) — 거절 아님(감싸기는 DOM 판 · 대성 261126)', () => {
@@ -97,7 +97,7 @@ test('F20 칸 배경 그림(이미지 1조각 · 대성 261127) — auto 행이�
   assert.ok(why.includes('배경 그림') && why.includes('고정 높이'), why);
 });
 
-test('F21 이미지 줄(이미지 2조각 ㉠ · 대성 261127) — 그림 든 사각 줄 = 거절 아님 · 줄 그대로 접어 돌림 · 빈 자리·자른 줄·원 = 거절 남김', () => {
+test('F21 이미지 줄(이미지 2조각 ㉠ · 대성 261127) — 그림 든 사각 줄 = 거절 아님 · 줄 그대로 접어 돌림 · 자른 줄·원 = 거절 남김(빈 자리 = F21b)', () => {
   const SRC = 'data:image/png;base64,iVBORw0KGgo';
   const m = JSON.parse(JSON.stringify(M1));
   const L = { type: 'image', imgSrc: SRC, widthPct: 50, align: 'right', radius: 12, marginTop: 20 };
@@ -106,11 +106,22 @@ test('F21 이미지 줄(이미지 2조각 ㉠ · 대성 261127) — 그림 든 �
   assert.ok(p.plan, p.why.join(' | '));
   const back = foldPlan(p.plan).cols[0].lines.slice(-1)[0];
   assert.deepStrictEqual(back, L);
-  for (const [bad, want] of [[{ type: 'image' }, '빈 이미지 자리'], [{ type: 'image', imgSrc: SRC, height: 120, imgSizePct: 150 }, '자른 이미지'], [{ type: 'image', imgSrc: SRC, imgShape: 'circle' }, '원형 이미지']]) {
+  for (const [bad, want] of [[{ type: 'image', imgSrc: SRC, height: 120, imgSizePct: 150 }, '자른 이미지'], [{ type: 'image', imgSrc: SRC, imgShape: 'circle' }, '원형 이미지']]) {
     const f = JSON.parse(JSON.stringify(M1)); f.cols[0].lines.push(bad);
     const why = planFromLegacy(gm(f), DS1, {}).why.join(' | ');
     assert.ok(why.includes(want), `${JSON.stringify(bad)} → ${why}`);
   }
+});
+
+test('F21b 빈 이미지 자리 줄(이미지 조각 · 대성 261203) — 거절 아님 · 줄 그대로 접어 돌림(높이·폭·정렬·모서리·위 여백) · 빈 원 = 원형 거절 남김', () => {
+  for (const L of [{ type: 'image' }, { type: 'image', height: 160, widthPct: 50, align: 'center', radius: 12, marginTop: 20 }]) {
+    const m = JSON.parse(JSON.stringify(M1)); m.cols[0].lines.push(L);
+    const p = planFromLegacy(gm(m), DS1, {});
+    assert.ok(p.plan, `${JSON.stringify(L)} → ${p.why.join(' | ')}`);
+    assert.deepStrictEqual(foldPlan(p.plan).cols[0].lines.slice(-1)[0], L);
+  }
+  const f = JSON.parse(JSON.stringify(M1)); f.cols[0].lines.push({ type: 'image', imgShape: 'circle' });
+  assert.ok(planFromLegacy(gm(f), DS1, {}).why.join(' | ').includes('원형 이미지'));
 });
 
 test('F5 구분선 줄 — 거절 아님 · 굵기·색·%너비·정렬·marginTop 그대로 왕복', () => {
