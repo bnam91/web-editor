@@ -401,3 +401,71 @@ test('R14 ② 여럿 고름 정렬(왼) — Fixed 그리드 둘 = 바로 섹션 
   expect([a.left, b.left], `★둘 다 왼끝 ${JSON.stringify([a, b])}`).toEqual([0, 0]);
   expect(errs).toEqual([]);
 });
+
+/* ══ 리뷰 330-r5 (지디 261202) ═══════════════════════════════════════
+ *   R17 ① 섹션 일괄 정렬(#sec-align-left → collectBulkAlignTargets → alignFlowBlock)도 Fixed 그리드를 바로 다시 놓는다
+ *   R18 ② ⌘G 로 묶인 Fixed 그리드 → 다음 그리기(renderGridBlock) = 보이는 상자 그대로 · 패딩 제외 꺼짐 · 폭 = data-grid-width
+ *        (프레임 자식엔 패딩 제외 개념 없음 — Figma · 지디 판단 «들어갈 때 끄고 px 상자로»)
+ *   R19 ② 자유 프레임에 진짜 마우스로 끌어 넣은 Fixed 그리드 → 다음 그리기 = 상자 그대로 · 꺼짐(0.9.15 48행 빈자리 당김) */
+test('R17 ① 섹션 일괄 정렬(왼) — Fixed 그리드 = 바로 섹션 바깥 왼끝', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => { window.__mk('grid', 'r17'); window.__on('r17'); window.updateGridBlock('r17', { width: 400 }); });
+  expect((await m(page, 'r17')).left, '[전제] 가운데').toBe(Math.round((SPAN - 400) / 2));
+  await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('pS')); });
+  await page.waitForSelector('#sec-align-left', { timeout: 5000 });   // showSectionProperties 는 async(_presetsReady) — 패널은 다음 틱
+  const ok = await page.evaluate(() => { const b = document.getElementById('sec-align-left'); b?.click(); return !!b; });
+  expect(ok, '[전제] 섹션 일괄 정렬 단추').toBe(true);
+  const a = await m(page, 'r17');
+  expect([a.left, a.ow, a.fbW], `★섹션 바깥 왼끝 ${JSON.stringify(a)}`).toEqual([0, 400, '400']);
+  expect(errs).toEqual([]);
+});
+
+test('R18 ② ⌘G 묶인 Fixed 그리드 → 다음 그리기 = 상자 그대로 · 패딩 제외 꺼짐 · data-grid-width', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => { window.__mk('grid', 'r18'); window.__on('r18'); window.updateGridBlock('r18', { width: 500 }); });
+  const a = await m(page, 'r18');
+  await page.evaluate(() => { window.deselectAll(); document.getElementById('r18').classList.add('selected'); window.groupSelectedBlocks(); });
+  await page.waitForFunction(() => !!document.getElementById('r18')?.closest('.frame-block[data-group="true"]'), null, { timeout: 5000 });
+  await page.evaluate(() => window.renderGridBlock(document.getElementById('r18')));   // 칸·열 편집이 부르는 그 그리기
+  const b = await m(page, 'r18');
+  const d = { left: Math.abs(b.left - a.left) <= 1, ow: Math.abs(b.ow - a.ow) <= 1, fb: b.fb === 'true', fbW: b.fbW, gridW: b.gridW };
+  expect(d, `★튐 ${JSON.stringify({ a, b })}`).toEqual({ left: true, ow: true, fb: false, fbW: null, gridW: '500' });
+  expect(errs).toEqual([]);
+});
+
+test('R19 ② 자유 프레임에 끌어 넣은 Fixed 그리드 → 다음 그리기 = 상자 그대로 · 패딩 제외 꺼짐', async ({ page }) => {
+  const errs = await scene(page);
+  const fr = await page.evaluate(() => {
+    const before = new Set([...document.querySelectorAll('#canvas .frame-block')].map((e) => e.id));
+    window.deselectAll(); window._activeFrame = null; window.selectSection(document.getElementById('pS'));
+    window.addFrameBlock();
+    const f = [...document.querySelectorAll('#canvas .frame-block:not([data-text-frame])')].find((e) => !before.has(e.id));
+    f.style.height = '400px';
+    window.__mk('grid', 'r19'); window.__on('r19'); window.updateGridBlock('r19', { width: 400 });
+    window.deselectAll(); window._activeFrame = null;
+    return { id: f.id, free: f.dataset.freeLayout, out: !f.contains(document.getElementById('r19')) };
+  });
+  expect([fr.free, fr.out], '[전제] 자유 프레임 · 그리드는 밖').toEqual(['true', true]);
+  let g = await waitStableRect(page, '#r19');
+  await page.mouse.click(g.left + g.width * 0.25, g.top + g.height / 2);
+  await page.waitForFunction(() => document.getElementById('r19').classList.contains('selected'), null, { timeout: 5000 });
+  g = await waitStableRect(page, '#r19');
+  const sx = g.left + g.width * 0.25, sy = g.top + g.height / 2;
+  expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('#r19'), { x: sx, y: sy }), '[전제] 그리드 칸 안을 잡았다').toBe(true);
+  const f = await waitStableRect(page, '#' + fr.id);
+  const tx = f.left + f.width * 0.5, ty = f.top + f.height * 0.5;
+  await page.mouse.move(sx, sy); await page.mouse.down();
+  for (let i = 1; i <= 20; i++) await page.mouse.move(sx + (tx - sx) * i / 20, sy + (ty - sy) * i / 20);
+  await page.mouse.up();
+  await page.waitForFunction((id) => document.getElementById(id).contains(document.getElementById('r19')) && document.getElementById('r19').closest('[style*="absolute"]'), fr.id, { timeout: 5000 });
+  const unitOf = () => page.evaluate((fid) => {
+    const g = document.getElementById('r19'); const u = g.parentElement.id === fid ? g : g.closest('.row');
+    const r = u.getBoundingClientRect(); return { l: Math.round(r.left), w: g.offsetWidth, fb: g.dataset.fullBleed, fbW: g.dataset.fbW ?? null, gridW: g.dataset.gridWidth ?? null };
+  }, fr.id);
+  const a = await unitOf();
+  await page.evaluate(() => window.renderGridBlock(document.getElementById('r19')));
+  const b = await unitOf();
+  expect({ l: Math.abs(b.l - a.l) <= 1, w: Math.abs(b.w - a.w) <= 1, on: b.fb === 'true', fbW: b.fbW, gridW: b.gridW }, `★튐 ${JSON.stringify({ a, b })}`)
+    .toEqual({ l: true, w: true, on: false, fbW: null, gridW: String(a.w) });
+  expect(errs).toEqual([]);
+});
