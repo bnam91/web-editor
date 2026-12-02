@@ -961,7 +961,10 @@ export function bindFloatMoveDrag(posEl) {
       document.removeEventListener('mouseup', onUp);
       window.SmartGuides?.hideGuides();   // t13D-04
       if (moved) {
-        if (_dropAt && !freeSpace) { _applyOverlayPos(posEl, _dropAt[0], _dropAt[1]); _movePeers(); }   // 180 — 위 _dropAt 머리말
+        if (_dropAt && !freeSpace) {   // 180 — 위 _dropAt 머리말 · 지디 ⓑ: 축마다 «붙임»(자석 구간 = 탄성 앞뒤 차 ≤ 자석 폭)은 붙은 자리 그대로 · 저항(차 > 자석 폭)만 커서 자리
+          const m = OVERLAY_MAGNET_ZONE_SCREEN_PX / zoom, l = parseFloat(posEl.style.left) || 0, t = parseFloat(posEl.style.top) || 0;
+          _applyOverlayPos(posEl, Math.abs(_dropAt[0] - l) <= m ? l : _dropAt[0], Math.abs(_dropAt[1] - t) <= m ? t : _dropAt[1]); _movePeers();
+        }
         if (!freeSpace) _rehost(posEl, _dropHostAt(posEl, sec, lastClientX, lastClientY));   // S5-2 · S1-5 — ⌘ = «이 좌표계 그대로»(재부모 안 함 · 끌기 중 섹션 넘나들기와 같은 어휘)
         /* 150 — 같이 끈 단위도 «각자» 제 섹션 안에서 놓인 자리(가운데) 아래 주인으로(섹션은 안 갈아탐 · ⌘ 면 그대로) */
         let _peerRehosted = false;
