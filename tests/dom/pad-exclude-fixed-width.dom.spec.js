@@ -573,3 +573,21 @@ for (const [n, widen] of [['R24', true], ['R25', false]]) {
     expect(errs).toEqual([]);
   });
 }
+
+/* ══ 리뷰 330-r9 (지디 261203 · ~/.gd-work/reviews/330-r9-261203.md) ═══════════════════
+ *   R26 이미지(에셋)는 fullBleed 깃발을 안 쓰고 패딩 제외가 기본(제 손으로 calc 폭·음수 여백) — ⌘G → ⌘⇧G 에 그 폭·여백이 돌아온다.
+ *   ⌘⇧G 의 «꺼진 패딩 제외» 가드가 깃발 빈 블럭을 «꺼짐»으로 읽으면 px 고정 · 여백 0 · padX 만큼 밀림.
+ * 양성대조: cb3926b64 → R26 빨강 · 0249f1d3b → 초록. */
+test('R26 이미지(패딩 제외 기본 · 깃발 없음) ⌘G → ⌘⇧G = calc 폭·음수 여백·자리 되돌아옴', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => window.__mk('asset', 'r26'));
+  const st = (id) => page.evaluate((id) => { const b = document.getElementById(id); return { w: b.style.width, ml: b.style.marginLeft, mr: b.style.marginRight, fb: b.dataset.fullBleed ?? null }; }, id);
+  const s0 = await st('r26'), b0 = await m(page, 'r26');
+  expect([/calc/.test(s0.w), /^-|calc\(-/.test(s0.ml), s0.fb], `[전제] 이미지 = 패딩 제외 기본 · 깃발 없음 ${JSON.stringify(s0)}`).toEqual([true, true, null]);
+  await group(page, 'r26');
+  await ungroup(page, 'r26');
+  const s1 = await st('r26'), b1 = await m(page, 'r26');
+  expect(s1, '★풀기 = 폭·여백 처음 그대로').toEqual(s0);
+  expect([b1.left, b1.ow], '★자리·폭 처음 그대로').toEqual([b0.left, b0.ow]);
+  expect(errs).toEqual([]);
+});
