@@ -2955,10 +2955,17 @@ function renderGridBlock(block) {
      들어올 때 놓인 px 상자(⌘G·끌어 넣기·고정 크기 프레임 놓기가 놓은 left·width)를 정본(offsetX·data-grid-width)으로 넘기고 끈다.
      안 넘기면 아래 t2-08 ⓐ 줄이 left 0·폭 100% 로 펴 다음 그리기에 튄다. 섹션으로 다시 나와도 켜지지 않는다(끈 그리드와 같다). */
   if (block.dataset.fbW && block.dataset.fullBleed === 'true' && gridFreeFrameChild(block)) {
-    const w = /px$/.test(block.style.width) ? parseFloat(block.style.width) : Number(block.dataset.fbW);
-    block.dataset.offsetX = String(Math.round(parseFloat(block.style.left) || 0));
+    const px = /px$/.test(block.style.width), w = px ? parseFloat(block.style.width) : Number(block.dataset.fbW);
+    if (px) block.dataset.offsetX = String(Math.round(parseFloat(block.style.left) || 0));   // px 아니면(늘인 옛 꼴) 있던 offsetX 그대로(리뷰 330-r6 ③)
     _gridDropFullBleedForManualWidth(block);   // 흔적·data-fb-w·표식·패널 체크를 한 문으로
     block.dataset.gridWidth = String(Math.round(w));
+    delete block.dataset.gridWidthAuto;   // 사람 px 상자 — 자유 프레임 입구의 «자동 폭» 표식이면 나갈 때 syncAutoGridWidth 가 폭을 지운다(330-r6 ②)
+    /* 330-r6 ① ⌘G 가 적어 둔 흐름 자리(flowBack)도 «끈» 그리드로 — 안 고치면 ⌘⇧G 가 min() 폭·calc 음수 여백·fbMaxW 를 되살린다 */
+    if (block.dataset.flowBack) try {
+      const fb = JSON.parse(block.dataset.flowBack);
+      Object.assign(fb, { w: Math.round(w) + 'px', ml: '', mr: '', mw: fb.fm ?? fb.mw }); delete fb.fm;
+      block.dataset.flowBack = JSON.stringify(fb);
+    } catch (_) { /* 깨진 표식 = 풀기가 옛 길 */ }
   }
   /* ★G2-a 자체 너비 — 우선순위: 떠 있음(굳힌 폭) > data-grid-width > 100%.
      키가 있으면 「좌우 패딩 제외」(calc(100%+2·pad))와 «같이 설 수 없다» — 명시 폭이 이긴다.
