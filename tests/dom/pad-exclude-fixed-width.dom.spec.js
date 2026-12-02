@@ -469,3 +469,56 @@ test('R19 ② 자유 프레임에 끌어 넣은 Fixed 그리드 → 다음 그�
     .toEqual({ l: true, w: true, on: false, fbW: null, gridW: String(a.w) });
   expect(errs).toEqual([]);
 });
+
+/* ══ 리뷰 330-r6 (지디 261202 · ~/.gd-work/reviews/330-r6-261202.md) ═══════════════════
+ *   R20 ① 왼쪽 Fixed 400 → ⌘G → 칸 그리기(넘김) → ⌘⇧G = 패딩 제외 흔적(calc·음수 여백·min) 안 되살아남 · 가운데 정렬 먹음
+ *   R21 ② 자유 프레임 입구가 단 data-grid-width-auto 는 넘김에서 걷힘 → 섹션으로 나와 syncAutoGridWidth 가 폭 안 지움
+ *   R22 ③ px 아닌 폭(옛 r5 저장본 늘임)이면 offsetX 그대로 */
+const group = (page, id) => page.evaluate(async (id) => {
+  window.deselectAll(); document.getElementById(id).classList.add('selected'); window.groupSelectedBlocks();
+}, id).then(() => page.waitForFunction((id) => !!document.getElementById(id)?.closest('.frame-block[data-group="true"]'), id, { timeout: 5000 }));
+const ungroup = (page, id) => page.evaluate((id) => window.ungroupBlock(document.getElementById(id).closest('.frame-block[data-group="true"]')), id);
+
+test('R20 ① ⌘G → 그리기 → ⌘⇧G = 패딩 제외 흔적 0 · 가운데 정렬 먹음', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => { window.__mk('grid', 'r20'); window.__on('r20'); window.updateGridBlock('r20', { width: 400 }); });
+  await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('pS')); });
+  await page.waitForSelector('#sec-align-left', { timeout: 5000 });
+  await page.click('#sec-align-left');
+  expect((await m(page, 'r20')).left, '[전제] Fixed 왼쪽 = 섹션 바깥 왼끝').toBe(0);
+  await group(page, 'r20');
+  await page.evaluate(() => window.renderGridBlock(document.getElementById('r20')));
+  await ungroup(page, 'r20');
+  const a = await page.evaluate(() => { const b = document.getElementById('r20'); return { w: b.style.width, ml: b.style.marginLeft, mr: b.style.marginRight, fm: b.dataset.fbMaxW ?? null, fb: b.dataset.fullBleed ?? null }; });
+  expect([/calc|min\(/.test(a.w + a.ml + a.mr), /^-/.test(a.ml), a.fm, a.fb === 'true'], `★풀기 = 흔적 0 ${JSON.stringify(a)}`).toEqual([false, false, null, false]);
+  await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('pS')); });
+  await page.waitForSelector('#sec-align-center', { timeout: 5000 });
+  await page.click('#sec-align-center');
+  expect((await m(page, 'r20')).left, '★가운데 정렬 먹음').toBe(Math.round((SPAN - 400) / 2));
+  expect(errs).toEqual([]);
+});
+
+test('R21 ② 넘김이 data-grid-width-auto 걷음 → 섹션으로 나와도 폭 그대로', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => { window.__mk('grid', 'r21'); window.__on('r21'); window.updateGridBlock('r21', { width: 500 }); });
+  await group(page, 'r21');
+  await page.evaluate(() => { const b = document.getElementById('r21'); b.dataset.gridWidthAuto = '1'; window.renderGridBlock(b); });   // 자유 프레임 입구(fitGridWidthToFreeFrame)가 다는 표식
+  const k = await page.evaluate(() => document.getElementById('r21').dataset.gridWidthAuto ?? null);
+  await ungroup(page, 'r21');
+  await page.evaluate(() => { const b = document.getElementById('r21'); window.syncAutoGridWidth(b.closest('.row') || b); window.renderGridBlock(b); });
+  const b = await m(page, 'r21');
+  expect([k, b.gridW, b.ow], `★auto 걷힘 · 폭 500 그대로 ${JSON.stringify(b)}`).toEqual([null, '500', 500]);
+  expect(errs).toEqual([]);
+});
+
+test('R22 ③ px 아닌 폭이면 offsetX 그대로', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => { window.__mk('grid', 'r22'); window.__on('r22'); window.updateGridBlock('r22', { width: 400 }); });
+  await group(page, 'r22');
+  const ox = await page.evaluate(() => {
+    const b = document.getElementById('r22'); b.dataset.fullBleed = 'true'; b.dataset.fbW = '400'; b.style.width = '100%'; b.style.left = '0px'; b.dataset.offsetX = '37';   // 옛 r5 판 저장본 꼴(t2-08 늘임)
+    window.renderGridBlock(b); return b.dataset.offsetX;
+  });
+  expect(ox, '★offsetX 37 그대로').toBe('37');
+  expect(errs).toEqual([]);
+});
