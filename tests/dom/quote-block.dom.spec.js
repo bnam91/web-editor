@@ -1451,7 +1451,11 @@ test('Q18 ★★타이포그래피 절 — ★정본에서 나오고(명부) ★
   /* ⚰️1012t1H5 현빈 「[B I S] 이것도 왜이리 적니?」 — 옛 단언 «10개 · U·H·점 0개»를 뒤집었다.
      이제 단추는 텍스트블럭과 같은 7(B I U S H 점 글로우) ⇒ 조종칸 10 ＋ 4(U·H·점·글로우) = 14.
      «누르면 인용구 글자에 먹는다»는 tests/dom/fix5-quote-panel.dom.spec.js F4 가 잰다. */
-  expect(cen.ids.length, `★조종칸 ★14개(옛 10 ＋ U·H·점·글로우). 잰 값 ${cen.ids.length} · ${JSON.stringify(cen.ids)}`).toBe(14);
+  /* 372(현빈 12173③ «일반 타이포그라피절에서 처럼 … 바높이나 획위치 조절») — 형광펜 칸 7(색 견본·hex·% · 바 높이 슬라이더·숫자 · 획 위치 슬라이더·숫자)이
+     텍스트블럭과 같은 _typo-section 칸으로 더해졌다 ⇒ 14 ＋ 7 = 21. 그 7 은 이름으로 잠근다(수만 올리지 않음). */
+  const HL7 = ['qt-typo-hl-color-color', 'qt-typo-hl-color-hex', 'qt-typo-hl-color-alpha', 'qt-typo-hl-h', 'qt-typo-hl-h-num', 'qt-typo-hl-y', 'qt-typo-hl-y-num'];
+  for (const id of HL7) expect(cen.ids.includes(id), `★372 형광펜 칸 ${id} 가 있어야 한다. 잰 전수 ${JSON.stringify(cen.ids)}`).toBe(true);
+  expect(cen.ids.length, `★조종칸 ★21개(옛 10 ＋ U·H·점·글로우 4 ＋ 372 형광펜 칸 7). 잰 값 ${cen.ids.length} · ${JSON.stringify(cen.ids)}`).toBe(21);
   expect(cen.hlBtn, '★형광펜(H) 단추 1 (1012t1H5)').toBe(1);
   expect(cen.ulBtn, '★밑줄(U) 단추 1 (1012t1H5)').toBe(1);
   expect(cen.dotBtn, '★점 단추 1 (1012t1H5)').toBe(1);
