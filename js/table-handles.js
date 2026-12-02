@@ -553,11 +553,20 @@
            shortcut: 색·선 팝오버 둘만 봄, 세 번째 팝오버 생기면 공용 표식(ⓒ)으로 */
         if (!onCanvas || document.querySelector('.goya-cp-popover:not([hidden]), .ui-stroke-pop[id$="-pop"]:not([hidden])')) return;
         e.preventDefault(); e.stopImmediatePropagation();
-        st.band = null; placeOv(blk, st);   // 속(st.band)과 표시(is-picked)를 같은 틱에 — 표시를 다음 rAF 에 맡기면 그 사이 «풀렸는데 켜진» 띠가 보인다
+        /* 속(st.band)·손잡이(is-picked)·칸 표시(.cell-selected)를 같은 틱에 — C8(미카사 66판): 칸 표시를 걷는 editor.js Esc(:3474)는 여기서 먹혀 못 본다 ⇒ 같은 문(tblClearSelection)·같은 패널 갈이를 여기서 */
+        st.band = null; window.tblClearSelection?.(); placeOv(blk, st); window.showTableProperties?.(blk);
         return;
       }
     }
   }, true);
+  /* C7(미카사 66판) — 흘린 Esc(⫶ 단추 포커스 등)는 editor.js Esc 가 칸 표시를 걷는다(:3474) ⇒ 같은 디스패치 끝(window 거품)에서 띠를 칸 표시에 맞춘다.
+     팝오버가 먹은 Esc(stopPropagation)는 여기 안 온다 = 띠·칸 표시 둘 다 그대로 · editor 가 앞 갈래(메뉴·그리드 범위 등)에서 끝나 칸이 남으면 띠도 남음. */
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const [blk, st] of live) {
+      if (st.band && shown(blk) && !table(blk).querySelector('.cell-selected')) { st.band = null; placeOv(blk, st); }
+    }
+  });
   document.addEventListener('mousedown', (e) => {
     if (e.button === 2 || e.target.closest?.('.grd-headband[data-tbl-for]')) return;   // 우클릭 = 띠 그대로(블럭 메뉴가 «고른 띠»에 넣기 항목을 띄운다 · 308)
     if (!e.target.closest?.('#canvas-area')) return;   // C4(미카사 65판) — 캔버스 밖(패널·툴바) 누름은 띠 그대로: 풀면 ⌫ 가 손 0 으로 흘러 editor.js 가 표 통째를 지운다
