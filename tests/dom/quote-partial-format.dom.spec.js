@@ -30,7 +30,7 @@ async function setup(page, extra = '') {
     window.rebindAll?.(); window.deselectAll?.(); window.applyZoom?.(100);
     document.getElementById('sA').classList.add('selected');
   }, [SEC, extra]);
-  await page.waitForTimeout(250);
+  await page.waitForFunction(() => document.getElementById('sA')?.classList.contains('selected'));
   return errs;
 }
 
@@ -51,18 +51,19 @@ async function box(page, sel) {
 async function clickField(page, sel) {
   const b = await box(page, sel);
   await page.mouse.click(b.x + Math.min(12, b.width / 3), b.y + b.height / 2);
-  await page.waitForTimeout(150);
 }
 /* 블럭 고르고(한 번 누름) → 글 더블클릭 편집 → End 에서 왼쪽 skip 칸 → ⇧← n 칸 */
 async function editAndSelect(page, id, skip, n) {
   const host = `#${id} .tb-qt-body`;
   const b = await box(page, host);
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(250);
-  await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(300);
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.waitForFunction((id) => document.getElementById(id)?.classList.contains('selected') && !!document.getElementById('qt-typo-highlight-btn'), id);
+  await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2);
+  await page.waitForFunction((h) => document.querySelector(h)?.getAttribute('contenteditable') === 'true', host);
   await page.keyboard.press('End');
   for (let i = 0; i < skip; i++) await page.keyboard.press('ArrowLeft');
   for (let i = 0; i < n; i++) await page.keyboard.press('Shift+ArrowLeft');
-  await page.waitForTimeout(150);
+  await page.waitForFunction((k) => getSelection().toString().length === k, n);
   return host;
 }
 async function premise(page, host, want) {
@@ -84,7 +85,7 @@ test('Q1 깨끗한 꼴 — BBB 고르고 H ⇒ BBB 만 형광펜 · textHtml 저
   const host = await editAndSelect(page, id, 4, 3);
   await premise(page, host, 'BBB');
   await clickField(page, '#qt-typo-highlight-btn');
-  await page.waitForTimeout(300);
+  await expect.poll(() => qtHl(page, id).then(x => x.spans.length), { timeout: 3000 }).toBeGreaterThan(0).catch(() => {});
   expect(await qtHl(page, id), '★고른 글자만').toEqual({ text: 'AAA BBB CCC', spans: ['BBB'], whole: false, html: true });
   await page.evaluate((id) => window.renderQuoteBlock(document.getElementById(id)), id);
   expect(await qtHl(page, id), '★다시 그린 뒤에도').toEqual({ text: 'AAA BBB CCC', spans: ['BBB'], whole: false, html: true });
@@ -97,7 +98,7 @@ test('Q1h 현빈 데이터 꼴 — «하세요» 고르고 H ⇒ 그 글자만',
   const host = await editAndSelect(page, id, 1, 3);
   await premise(page, host, '하세요');
   await clickField(page, '#qt-typo-highlight-btn');
-  await page.waitForTimeout(300);
+  await expect.poll(() => qtHl(page, id).then(x => x.spans.length), { timeout: 3000 }).toBeGreaterThan(0).catch(() => {});
   expect(await qtHl(page, id), '★고른 글자만').toEqual({ text: '본문 내용을 입력하세요.', spans: ['하세요'], whole: false, html: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -106,14 +107,15 @@ test('Q2 H 켠 인용구 — 바 높이·획 위치 칸이 서고 획에 먹는�
   const errs = await setup(page);
   const id = await addQuote(page, 'AAA BBB CCC');
   await page.evaluate((id) => { window.deselectAll(); window.selectBlock(id); }, id);
-  await page.waitForTimeout(200);
+  await page.waitForFunction(() => !!document.getElementById('qt-typo-highlight-btn'));
   await clickField(page, '#qt-typo-highlight-btn');
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => document.getElementById('qt-typo-highlight-btn')?.classList.contains('active'));
   const rows = await page.evaluate(() => ['qt-typo-hl-h-row', 'qt-typo-hl-y-row'].map(k => { const e = document.getElementById(k); return e ? getComputedStyle(e).display : null; }));
   expect(rows, '★바 높이·획 위치 칸이 보인다').toEqual(['flex', 'flex']);
   for (const [k, v] of [['#qt-typo-hl-h-num', '40'], ['#qt-typo-hl-y-num', '5']]) {
-    await page.locator(k).fill(v); await page.locator(k).press('Enter'); await page.waitForTimeout(250);
+    await page.locator(k).fill(v); await page.locator(k).press('Enter');
   }
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id).dataset.hlY ?? null, id), { timeout: 3000 }).toBe('5');
   const got = await page.evaluate((id) => { const b = document.getElementById(id); const sp = b.querySelector('span.tb-hl');
     const cs = sp && getComputedStyle(sp);
     return { h: cs && cs.getPropertyValue('--tb-hl-h').trim(), y: cs && cs.getPropertyValue('--tb-hl-y').trim(), dh: b.dataset.hlH, dy: b.dataset.hlY }; }, id);
