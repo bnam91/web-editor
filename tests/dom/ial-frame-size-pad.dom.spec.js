@@ -98,6 +98,19 @@ test('A3 ① 오른쪽 손잡이(se)로 섹션 밖까지 끌어도 716 에서 �
   expect(pick(r)).toEqual(SEC);
 });
 
+test('A4 ① 섹션 좌우 패딩 200 으로 바꾼 뒤 다시 고름 → 칸 상한 = 새 안쪽 460 · 800 쳐도 460 에서 멈춤(칸 = data-width = style.width = 화면 · 지디 덧 · 현빈 11762 (나))', async ({ page }) => {
+  await scene(page);
+  await page.evaluate(() => { window.state.pageSettings.padX = 200; window.applyPageSettings(); });   // 판 바꿈(섹션 패딩) — 재는 축(폭)은 손으로
+  await pickFrame(page);
+  const inner = await page.evaluate(() => { const si = document.querySelector('#sS .section-inner'); const cs = getComputedStyle(si); return Math.round(si.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)); });
+  expect(inner, '전제: 섹션 안쪽 = 860 − 2·200').toBe(460);
+  expect(await page.evaluate(() => document.getElementById('ss-width-num')?.max), '칸 상한 = 새 안쪽 폭').toBe('460');
+  await setW(page, 800);
+  const r = await read(page);
+  console.log('[A4 pad200 · w800]', JSON.stringify(r));
+  expect(pick(r)).toEqual({ F: 460, field: '460', dataW: '460', styleW: '460px', F1: 100, F2: 100 });
+});
+
 test('B1 ② 패딩 60 → F1·F2 100 그대로 · 내용 칸만 600 − 120 = 480 · 다시 열기 뒤도 하나', async ({ page }) => {
   await scene(page);
   await setPad(page, 60);
