@@ -674,6 +674,21 @@ async function _outsidePinVerified(id, ts) {
   try { const r = await window.electronAPI?.historyList?.({ projectId: id }); return !!(r?.ok && (r.entries || []).some((e) => e.ts === ts && e.reason === 'outside-mine')); }
   catch (_) { return false; }
 }
+/* ★FILE-OUTSIDE-NOTIFY-TIMING-01(현빈 11556 «(나)» · 지디 261201) — 앱으로 돌아올 때(창 focus) 열린 탭 파일이 밖에서 바뀌었으면 «지금» 알린다(옛: 다음 저장 때만).
+   알림 길 = 평소 저장 한 번(main 이 안 덮고 내 본을 핀으로 남긴 뒤 changed_outside → 아래 상자) — 상자·핀·다시 불러오기 규칙을 한 벌로. 안 바뀌었으면 아무것도 안 쓴다.
+   한 번에 하나(돌던 확인이 있거나 상자가 떠 있으면 건너뜀) · 여는 중(loading)엔 안 묻는다(화면이 아직 그 탭 판이 아니다). */
+let _focusCheck = null;
+window.__focusCheckDone = () => _focusCheck || Promise.resolve();
+window.addEventListener('focus', () => {
+  const id = _getActId();
+  if (!id || _focusCheck || document.getElementById('outside-change-overlay') || window.gdtProjectReady?.get?.()?.phase === 'loading') return;
+  _focusCheck = (async () => {
+    const r = await window.electronAPI?.projectOutsideCheck?.({ projectId: id });
+    if (!r?.changed || _getActId() !== id || document.getElementById('outside-change-overlay')) return;
+    const snap = window.serializeProject?.();
+    if (snap) await window.saveInLine?.(snap, id, {});
+  })().catch((e) => console.warn('[tab-system] 돌아올 때 바깥 바뀜 확인 실패:', e && e.message)).finally(() => { _focusCheck = null; });
+});
 window.noteOutsideChanged = (id, res) => {
   const t = _getTabs().find(x => x.id === id);
   if (!t) { window.showStatusToast?.(`⚠️ 닫은 프로젝트 파일이 밖에서 바뀌어 덮지 않았습니다 — 편집은 ${_outsideKeptText(res?.kept)}`); return false; }
