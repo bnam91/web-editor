@@ -940,7 +940,7 @@ export function bindFloatMoveDrag(posEl) {
          shortcut: 회전한 것은 건너뛴다(가이드가 회전 «전» 상자로 잰다) — 회전 상자 기준선이 필요해지면 rotatedAABB 로 엣지를 바꿔 넘긴다. */
       const SG = window.SmartGuides, _guide = !!SG && !trulyFree && !(rotDeg % 360);
       if (_guide) { const sn = SG.snapPosition(cx, cy, posEl, box, zoom); cx = sn.left; cy = sn.top; }
-      _dropAt = (!trulyFree && !inFrame) ? [cx - _rawOff[0], cy - _rawOff[1]] : null;
+      _dropAt = (!trulyFree && !inFrame) ? [cx, cy] : null;   // raw(가이드 붙임 포함) — 자석 판정은 raw 끼리 · 놓는 자리만 아래 onUp 에서 raw − _rawOff
       if (!trulyFree) {
         // ★회전 보정 — 탄성 클램프도 «화면에 실제로 보이는» 축정렬 박스(clampW×clampH)
         //   기준으로 해야 한다. 프레임 중심(회전 원점, transform-origin:center center)은
@@ -967,7 +967,7 @@ export function bindFloatMoveDrag(posEl) {
       if (moved) {
         if (_dropAt && !freeSpace) {   // 180 — 위 _dropAt 머리말 · 지디 ⓑ: 축마다 «붙임»(자석 구간 = 탄성 앞뒤 차 ≤ 자석 폭)은 붙은 자리 그대로 · 저항(차 > 자석 폭)만 커서 자리
           const m = OVERLAY_MAGNET_ZONE_SCREEN_PX / zoom, l = parseFloat(posEl.style.left) || 0, t = parseFloat(posEl.style.top) || 0;
-          _applyOverlayPos(posEl, Math.abs(_dropAt[0] - l) <= m ? l : _dropAt[0], Math.abs(_dropAt[1] - t) <= m ? t : _dropAt[1]); _movePeers();
+          _applyOverlayPos(posEl, Math.abs(_dropAt[0] - l) <= m ? l : _dropAt[0] - _rawOff[0], Math.abs(_dropAt[1] - t) <= m ? t : _dropAt[1] - _rawOff[1]); _movePeers();   // f7a8cb5bc D2 — 차를 미리 빼면 «보이는 자리 vs 탄성 뒤»로 견줘 섹션 밖 시작(회전 AABB) 도형이 자석 안인데도 커서로 감
         }
         if (!freeSpace) _rehost(posEl, _dropHostAt(posEl, sec, lastClientX, lastClientY));   // S5-2 · S1-5 — ⌘ = «이 좌표계 그대로»(재부모 안 함 · 끌기 중 섹션 넘나들기와 같은 어휘)
         /* 150 — 같이 끈 단위도 «각자» 제 섹션 안에서 놓인 자리(가운데) 아래 주인으로(섹션은 안 갈아탐 · ⌘ 면 그대로) */
