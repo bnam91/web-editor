@@ -1,6 +1,6 @@
 /* ial-frame-size-pad.dom.spec.js — 0.9.14 62행 IAL-FRAME-SIZE-PAD-01 (미카사 IAL 1회차 S2-2 · S2-5 · 지디 배정 · 기준 = Figma 11505)
  * 판: 섹션 860(좌우 패딩 72) 안 Frame F = Stack · 600×300 · 좌우 패딩 20 · 안 F1·F2 = 100×100 사각(도형 프레임) 흐름 자식.
- *  ① 너비 800 → F 화면 폭 800 · 자식은 안 줄어듦(넘침/잘림은 부모 clip 규칙 몫)
+ *  ① 너비 800 → ★현빈 11762 «(나)»: 섹션 바로 아래 프레임은 섹션 안쪽 폭(716)에서 멈춤 · 숫자 칸 = 저장 폭 = 보이는 폭 = 716(숨은 800 없음) · 자식은 안 줄어듦
  *  ② 패딩은 «내용 칸»만 줄인다 · 고정 폭 자식 = 그대로 · 채움(Fill) 자식만 남은 칸에 맞춤
  * 손 = 패널 칸(#ss-width-num · #ss-height-num · #ss-padx-num · #ss-to-stack-btn) — page.fill / page.click.
  * 판 깔기(섹션·프레임·사각 둘의 첫 자리)만 evaluate — 재는 축(폭·패딩)은 손으로만.
@@ -18,7 +18,7 @@ const READ = () => {
   const cs = getComputedStyle(F);
   const kid = (id) => { const k = document.getElementById(id); return k ? Math.round(k.getBoundingClientRect().width / z) : null; };
   return {
-    F: Math.round(fr.width / z), field: document.getElementById('ss-width-num')?.value ?? null,
+    F: Math.round(fr.width / z), field: document.getElementById('ss-width-num')?.value ?? null, dataW: F.dataset.width ?? null, styleW: F.style.width,
     content: Math.round(F.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
     F1: kid('F1'), F2: kid('F2'),
     fill: [...F.children].filter((k) => k.dataset.stackW == null).map((k) => Math.round(k.getBoundingClientRect().width / z)),
@@ -63,25 +63,27 @@ async function scene(page) {
   return pre;
 }
 
-test('A1 ① 너비 800 → F 화면 폭 800 · F1·F2 100 그대로 · 저장→다시 열기 뒤도 하나', async ({ page }) => {
+const SEC = { F: 716, field: '716', dataW: '716', styleW: '716px', F1: 100, F2: 100 };   // 섹션 860 − 2·72 · 현빈 11762 (나)
+const pick = (r) => ({ F: r.F, field: r.field, dataW: r.dataW, styleW: r.styleW, F1: r.F1, F2: r.F2 });
+test('A1 ① 너비 800 → 섹션 폭 716 에서 멈춤 · 칸 = 저장 = 화면 = 716 · F1·F2 100 그대로 · 저장→다시 열기 뒤도 하나(현빈 11762 (나))', async ({ page }) => {
   await scene(page);
   await setW(page, 800);
   const r = await read(page);
   console.log('[A1 w800]', JSON.stringify(r));
-  expect(r.field, '전제: 칸 800').toBe('800');
-  expect({ F: r.F, F1: r.F1, F2: r.F2 }).toEqual({ F: 800, F1: 100, F2: 100 });
+  expect(pick(r)).toEqual(SEC);
   await reopen(page); await pickFrame(page);
   const o = await read(page);
   console.log('[A1 다시 열기]', JSON.stringify(o));
-  expect({ F: o.F, F1: o.F1, F2: o.F2, field: o.field }).toEqual({ F: 800, F1: 100, F2: 100, field: '800' });
+  expect(pick(o)).toEqual(SEC);
 });
 
-test('A2 ① 너비 800 → 700 → 600 — 자식 100 그대로(누적 줄어듦 없음)', async ({ page }) => {
+test('A2 ① 너비 800 → 700 → 600 — 800 은 716 에서 멈춤 · 700·600 은 그대로 · 자식 100 그대로(누적 줄어듦 없음 · 현빈 11762 (나))', async ({ page }) => {
   await scene(page);
   const seen = [];
-  for (const w of [800, 700, 600]) { await setW(page, w); const r = await read(page); seen.push({ w, F: r.F, F1: r.F1, F2: r.F2 }); }
+  for (const w of [800, 700, 600]) { await setW(page, w); const r = await read(page); seen.push({ w, F: r.F, field: r.field, dataW: r.dataW, F1: r.F1, F2: r.F2 }); }
   console.log('[A2]', JSON.stringify(seen));
-  expect(seen).toEqual([{ w: 800, F: 800, F1: 100, F2: 100 }, { w: 700, F: 700, F1: 100, F2: 100 }, { w: 600, F: 600, F1: 100, F2: 100 }]);
+  expect(seen).toEqual([{ w: 800, F: 716, field: '716', dataW: '716', F1: 100, F2: 100 }, { w: 700, F: 700, field: '700', dataW: '700', F1: 100, F2: 100 },
+    { w: 600, F: 600, field: '600', dataW: '600', F1: 100, F2: 100 }]);
 });
 
 test('B1 ② 패딩 60 → F1·F2 100 그대로 · 내용 칸만 600 − 120 = 480 · 다시 열기 뒤도 하나', async ({ page }) => {
