@@ -54,7 +54,7 @@ test('G#24·#25 price·review — 괄호 라벨 0 · 잘림 0 · 본문 = 여러
   const read = () => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec="content"] .prop-label')]
     .map((l) => ({ t: l.textContent.trim(), cut: l.scrollWidth > l.clientWidth + 0.5 })));
   for (const v of ['price', 'review']) {
-    await page.evaluate((v) => document.querySelector(`#panel-right [data-variant="${v}"]`).click(), v);
+    await page.selectOption('#panel-right #ifc-variant', v);   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
     await page.waitForSelector(`#panel-right .ifc-field[data-key="${v === 'price' ? 'extrasText' : 'body'}"]`);
     const ls = await read();
     expect(ls.filter((l) => /[()]/.test(l.t) || l.cut).map((l) => l.t), `${v} 괄호·잘린 라벨`).toEqual([]);

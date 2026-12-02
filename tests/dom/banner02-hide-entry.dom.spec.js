@@ -35,5 +35,5 @@ test('T1 기존 배너2 — 저장→다시 열기 뒤 보이고 편집 패널�
   await el.scrollIntoViewIfNeeded();
   await el.click();
   await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.classList.contains('selected'), id), { timeout: 4000 }).toBe(true);
-  await expect.poll(() => page.evaluate(() => !!document.getElementById('bn2-variant-group')), { timeout: 4000 }).toBe(true);
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('bn2-variant')), { timeout: 4000 }).toBe(true);   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
 });

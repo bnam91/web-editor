@@ -47,9 +47,10 @@ async function arcPanel(page) {
     return { id: b.id };
   });
   if (made.fail) return made;
-  const btn = page.locator('#rdl-shape-arc');
-  if (await btn.count() === 0) return { fail: '#rdl-shape-arc 가 없다 — 패널이 안 열렸다' };
-  await btn.click();
+  /* ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변) */
+  const btn = page.locator('#rdl-shape');
+  if (await btn.count() === 0) return { fail: '#rdl-shape 가 없다 — 패널이 안 열렸다' };
+  await btn.selectOption('arc');
   const st = await page.evaluate(() => {
     const b = document.querySelector('.radial-block');
     return {

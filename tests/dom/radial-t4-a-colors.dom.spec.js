@@ -182,8 +182,9 @@ test.describe('S6 t4 ⒜ radial 기본 색 · 가운데', () => {
     expect(c0.shape, '전제: 「호」 누르기 전 = 원').toBe('circle');
     expect(c0.n, '전제: 원 모드 선이 있다').toBeGreaterThan(0);
     expect(c0.strokes, `원 모드 선의 계산 stroke = ${DOT_RGB}`).toEqual([DOT_RGB]);
-    const r = await stableTwice(page, '#rdl-shape-arc');
-    await clickAt(page, r.cx, r.cy, { sel: '#rdl-shape-arc' }, { label: '패널 「호」' });
+    /* ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변) */
+    await stableTwice(page, '#rdl-shape');
+    await page.selectOption('#rdl-shape', 'arc');
     await page.waitForFunction((bid) => !!document.querySelector(`[id="${bid}"] > .rdl-stage--arc .rdl-cell--dot`), id, { timeout: 15000 });
     const m = await page.evaluate((bid) => {
       const b = document.getElementById(bid);
