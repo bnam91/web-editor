@@ -55,6 +55,9 @@ test('327⑤ Q1 패널 — 사각형 Appearance = Opacity | Corner radius + 모�
 test('327⑤ Q2 캔버스 — 24 = 원형 모서리(꼭짓점 밖·원호 안) · 0 = 키 지움 + 옛 바이트 · ⌘Z 한 번', async ({ page }) => {
   const errs = await scene(page);
   const base = await inner(page);
+  /* ★기대 바뀜(리뷰 2회차 ③ · 탑): 0 되돌림 = svg 속만이 아니라 블럭 바이트 전체(고름 풂 · 손잡이 0) — 빈 style="" 도 잡는다 */
+  const blockBytes = () => page.evaluate(() => { window.deselectAll?.(); const h = document.getElementById(window.__rr).outerHTML; window.selectBlock(window.__rr); window.showShapeProperties(document.getElementById(window.__rr)); return h; });
+  const b0 = await blockBytes();
   expect(await inFill(page, probe(24)), '[전제] 모서리 없음 = 꼭짓점도 칠').toEqual([true, true, true, true, true]);
   await setNum(page, 'shape-radius-number', 24);
   expect(await ds(page), '★키 data-shape-radius').toEqual({ shapeRadius: '24' });
@@ -65,6 +68,7 @@ test('327⑤ Q2 캔버스 — 24 = 원형 모서리(꼭짓점 밖·원호 안) �
   await setNum(page, 'shape-radius-number', 24); await setNum(page, 'shape-radius-number', 0);
   expect(await ds(page), '★0 = 키 지움').toEqual({});
   expect(await inner(page), '★0 = 옛 바이트').toBe(base);
+  expect(await blockBytes(), '★0 = 블럭 바이트 처음 그대로(빈 style 0)').toBe(b0);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
