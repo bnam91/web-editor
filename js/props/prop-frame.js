@@ -290,6 +290,7 @@ function _convertFreeLayoutToStack(ss) {
       const kept = parseFloat(c.dataset.stackW), pad = parseFloat(getComputedStyle(ss).paddingLeft) || 0;
       if (!(Number.isFinite(kept) && Math.round(_stackDrawnW(c, kept, parentW, pad)) === it.width)) c.dataset.stackW = String(it.width);
       c.style.alignSelf = 'center';
+      if (c.dataset.textFrame === 'true') delete c.dataset.align;   // 326 덧 ③ — 글 흐름 정렬 키 = alignSelf 짝 · 여기서 다시 쓰면 키는 걷는다(낡은 키 0)
     } else {
       /* ★보존 «안 함» 갈래 — ★`stackW` 를 ★떼고 ★폭도 ★여기서 ★비운다.
          ⛔이것이 ★«둘째 명부»가 ★아니다: ★`_applyStackChildWidths` 는 ★`stackW` 가 ★없는 자식을
@@ -298,6 +299,7 @@ function _convertFreeLayoutToStack(ss) {
       delete c.dataset.stackW;
       c.style.width = '';
       c.style.alignSelf = '';
+      if (c.dataset.textFrame === 'true') delete c.dataset.align;   // 326 덧 ③ — 위와 같음
     }
   }
 
@@ -373,6 +375,7 @@ function _convertStackToFree(ss) {
     if (!padX) delete c.dataset.stackW;
     grids.forEach(([g, gw]) => window.fitGridWidthToFreeFrame?.(g, ss, gw));   // 지금 폭을 키에 — 안 적으면 settleRowInFreeFrame 이 프레임의 80% 로 줄인다(716→573)
     c.style.alignSelf = ''; c.style.flexShrink = ''; c.style.margin = '0';
+    if (c.dataset.textFrame === 'true') delete c.dataset.align;   // 326-r2 ③ — 글 흐름 정렬 키 = alignSelf 짝 · 같이 걷음(⌘Z 한 번에 돌아옴)
     if (!window.settleRowInFreeFrame?.(ss, c, 'inplace') && !/px$/.test(c.style.width)) c.style.width = w;   // 줄·패널 블럭의 폭은 그 문이 정한다
     c.style.position = 'absolute'; c.style.left = x + 'px'; c.style.top = y + 'px';
     c.dataset.offsetX = String(Math.round(x)); c.dataset.offsetY = String(Math.round(y));
@@ -574,9 +577,9 @@ function _renderAutoPanel(ss) {
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image"><div class="prop-row"><span class="prop-label">이미지</span><button class="prop-action-btn secondary" id="ss-bg-img-btn" style="flex:1">이미지 선택</button></div>
       <input type="file" id="ss-bg-img-input" accept="image/*" style="display:none">
       ${ss.dataset.bgImg ? '' : `<div id="ss-bg-empty-box">
-      <button class="prop-action-btn ${_bgEmpty ? 'primary' : 'secondary'}" id="ss-bg-img-empty" style="margin:0 0 var(--ui-space-1_5);"
+      <div class="prop-row"><span class="prop-label">체커</span><button class="prop-action-btn ${_bgEmpty ? 'primary' : 'secondary'}" id="ss-bg-img-empty" style="flex:1"
         title="이미지를 넣기 «전»에 자리만 잡아 둔다. 내보내기엔 무늬가 안 나간다">
-        ${_bgEmpty ? '체크 배경 끄기' : '체크 배경으로 두기'}</button>
+        ${_bgEmpty ? '체크 배경 끄기' : '체크 배경으로 두기'}</button></div>${/* rpqa g4#4 — 맨 단추 줄 → 위 «이미지» 줄과 같은 «라벨 + 단추» 줄(id·글·배선 무변) */ ''}
       ${_bgEmpty ? `<div class="prop-row" style="margin-top:4px;" title="이 프레임의 체크 배경만 어둡게 합니다 — 흰 글자가 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.">
         <span class="prop-label prop-label--auto">체커 어둡게</span>
         <div class="prop-radio-group">

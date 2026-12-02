@@ -39,7 +39,7 @@ export function showQAProperties(block) {
       <span class="prop-value-text" style="white-space:normal; word-break:break-word; ${it.done ? 'text-decoration:line-through; opacity:.6;' : ''}">${_esc(it.text)}</span>
     </div>
     ${it.comment.trim() ? `<div style="margin:0 0 6px 22px; font-size:11px; color:var(--ui-text-dim); white-space:normal; word-break:break-word;">💬 ${_esc(it.comment)}</div>` : ''}
-  `).join('') : '<p class="prop-value-text" style="opacity:.6;">체크리스트 항목 없음</p>';
+  `).join('') : '';   // rpqa g4 #13 — 항목 없으면 빈 문자열 = 틀이 절째 숨김(빈 «Checklist» 머리 0 · Feedback 과 같은 꼴)
 
   const TICKET = `
       <div class="prop-row"><span class="prop-label">티켓</span><span class="prop-value-text">${_esc(ticket) || '—'}</span></div>

@@ -1,7 +1,7 @@
 // HTML template extracted from prop-text.js (Phase 2 refactor)
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
 import { fillHiddenOf } from './_fill-section.js';
-import { blockHeaderHTML, sliderRowHTML, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, sliderRowHTML, checkHTML, animGifBtnHTML } from './_helpers.js';
 import { sec, buildPanelHTML } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { strokeSectionHTML, strokeHeadToolsHTML, STROKE_POP_WHY } from './_stroke-section.js';
@@ -37,6 +37,7 @@ export function buildTextPanelSpec(state) {
     dotColorHtml, dotSize, dotGap, dotX, dotY,   /* ★점 찍기 «색 칸 마크업»·네 수 (⑥ · 2026-10-08). 같은 까닭으로 prop-text.js 가 만든다 */
     showGlow, isGlow, glowColorHtml, glowK,      /* ★1012t1E2 범위 글로우 — prop-text.js 가 showGlow:true 로 켠다. 없으면 단추·칸 0 ⇒ 골든 바이트 동일 */
     isOverlayBlock,
+    flowAlignKey = '', flowAlignWhy = '',   /* 326 덧 — 흐름 정렬 키(자리 요소 dataset.align · prop-text.js textFlowBoxOf) · 없음 = 안 눌림 */
     showAnimGif,   /* GIF 단추를 «그릴» 판(U6 — 덧칠 글이 아니면 참 · 눌림은 prop-text.js 가 어드민 게이트로 disabled+까닭). 거짓이면 GIF 절째 없음 */
   } = state;
 
@@ -238,12 +239,9 @@ export function buildTextPanelSpec(state) {
   const _kind = isSpeechBubble ? 'bubble' : isLiner ? 'liner' : isIconText ? 'icon' : currentClass;
   const _kb = (cls, label) => `<button class="prop-type-btn ${_kind === cls ? 'active' : ''}" data-cls="${cls}">${label}</button>`;
 
-  /* 1120b F1(현빈 261120 「GIF 절을 별도로 · [+] 누르면 바로 gif 기능」) — 절 머리 «＋» 가 곧 GIF 단추(#open-anim-btn · 어드민 게이트·배선은 prop-text.js 그대로).
-     꼴 = 절 머리 손잡이(.prop-chain-btn · 블록 Template ＋ 와 같은 클래스) · 몸 없음. */
-  const _anim = (isOverlayTb || !showAnimGif) ? '' : `
-        <button type="button" class="prop-chain-btn" id="open-anim-btn" title="애니메이션 GIF 만들기" aria-label="애니메이션 GIF 만들기">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>
-        </button>`;
+  /* ★120+333(지디 판정 ⓐ 261201 · 탑) — GIF = Export 절 안 전폭 단추(FigCraft export_panel.rs wide_button · 에셋·그리드·슬라이드와 같은 animGifBtnHTML · 같은 id #open-anim-btn)
+     옛 1120b F1(Special «GIF» 절 머리 ＋)을 걷음 · 어드민 게이트·배선은 prop-text.js _applyAnimGate 그대로(같은 창 openAnimModal) */
+  const _anim = (isOverlayTb || !showAnimGif) ? '' : animGifBtnHTML();
 
   return {
     header: blockHeaderHTML({
@@ -281,7 +279,7 @@ export function buildTextPanelSpec(state) {
       sec('content', _bulletSec + _loremSec, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
       /* ★2026-09-16g(T-001) — Ignore Auto Layout 토글은 Position «절 머리» 오른쪽 끝(Figma). id·배선 그대로 — 자리 = headTools. */
       sec('position', `${/* 0.9.14 B11 — 정렬 6·X/Y = 부품 몸(overlay-float floatPositionRowHTML · 떠 있음/흐름 disabled 같은 길) · posEl 자리에 값만 넘김(currentX/Y = style.left 우선 · 옛 칸 값 그대로) · 배선 = prop-text-wireup-position.js 그대로 */ ''}
-      ${positionSectionHTML({ prefix: 'txt', posEl: { dataset: { overlayBlock: isOverlayBlock ? 'true' : '', offsetX: currentX, offsetY: currentY } }, rot: { p: 'txt', numberId: 'txt-rot-number', value: currentRotation, flipH: _rotHost?.dataset?.flipH === '1', flipV: _rotHost?.dataset?.flipV === '1' } })}`, { headTools: isOverlayTb ? positionHeadToolsHTML({ prefix: 'txt', rotCan: false }) : positionHeadToolsHTML({ prefix: 'txt', ialId: 'txt-overlay-toggle', ialOn: isOverlayBlock }) }),   // overlay-tb = IAL·회전 배선 없음(옛 그대로) → 슬라이드 disabled
+      ${positionSectionHTML({ prefix: 'txt', posEl: { dataset: { overlayBlock: isOverlayBlock ? 'true' : '', offsetX: currentX, offsetY: currentY } }, ...(isOverlayTb ? {} : { flowAlign: flowAlignWhy ? { why: flowAlignWhy } : { key: flowAlignKey } }), rot: { p: 'txt', numberId: 'txt-rot-number', value: currentRotation, flipH: _rotHost?.dataset?.flipH === '1', flipV: _rotHost?.dataset?.flipV === '1' } })}`, { headTools: isOverlayTb ? positionHeadToolsHTML({ prefix: 'txt', rotCan: false }) : positionHeadToolsHTML({ prefix: 'txt', ialId: 'txt-overlay-toggle', ialOn: isOverlayBlock }) }),   // overlay-tb = IAL·회전 배선 없음(옛 그대로) → 슬라이드 disabled
       sec('size', _sizeHtml),
       sec('layout', _alignBtns + _itbLayout),
       sec('padding', _paddingHtml),
@@ -292,7 +290,7 @@ export function buildTextPanelSpec(state) {
       (!stroke || isSpeechBubble || isLabel || isIconText || isLiner) ? sec('stroke', '') : strokeSection({ p: 'txt', stroke, colorHtml: strokeColorHtml }),
       _effects,
       sec('special', _bubble, { title: 'Bubble', id: 'txt-bubble-section' }),
-      sec('special', '', { id: 'txt-anim-section', title: 'GIF', headTools: _anim }),   /* 1120b F1 — «GIF» 전용 절(머리 ＋ = GIF 단추) · 글 블럭 고유 절 = special(정본 export 는 제목 「Export」 고정 — 슬라이드·그리드 GIF 는 그대로 Export) */
+      sec('export', _anim, { id: 'txt-anim-section' }),   /* ★120+333 — Export 절(id 그대로) · 몸 = 전폭 GIF 단추 · 절 순서 정본 v1.2 맨 끝 */
     ],
     panel: 'text',   /* _section-spec SECTION_ORDER_EXCEPT.text — Layout(가로 정렬)이 Size 위(재설계 1차 ④) */
   };

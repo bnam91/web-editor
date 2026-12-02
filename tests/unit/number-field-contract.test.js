@@ -154,7 +154,8 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
   // ⒜ 양성대조 — 센서스가 실제로 세고 있다(정규식이 0건을 세고 초록나는 것 방지)
   /* ★기대 바뀜(rpqa asks S13 g2#13): 150 → 140 — 코인 두께·광택·번짐 손짠 <input type=number> 셋이 공용 슬롯 숫자(layoutSlotNumberHTML 한 줄)로 들어감(148) · 양성대조 뜻(정규식이 0건을 세는가) 그대로 */
   /* ★기대 바뀜(rpqa 0914 공용 S15 · g1#24): 140 → 130 — 글 패딩 손짠 <input type=number> 넷(상하·좌우·좌측·우측)이 공용 패딩 슬롯(layoutPadSlotHTML · _layCell 한 줄)으로 들어감 = 144 → 140(−4 · S15 손짠 줄 → 슬롯) · 양성대조 뜻 그대로 */
-  assert.ok(numberInputs > 130, `센서스가 깨졌다: input[type=number] 를 ${numberInputs}개밖에 못 셌다`);
+  /* ★기대 바뀜(79 카드 통일 · train-5369 merge 496e03c07): 130 → 120 — C2 94d3f9206 표준 Layout 이 카드(canvas·simple-card) 손짠 <input type=number>(W·H·사진 영역·간격·좌우 패딩)를 공용 슬롯(layoutSizeRowHTML·layoutSlotNumberHTML·layoutGapSlotHTML·layoutPadSlotHTML)으로 옮김 → 128 · 양성대조 뜻(정규식이 0건 세고 초록 방지) 그대로 */
+  assert.ok(numberInputs > 120, `센서스가 깨졌다: input[type=number] 를 ${numberInputs}개밖에 못 셌다`);
 
   // ⒝ ★핵심 — 옛 «목록»(.prop-number)은 이 중 일부만 덮었다. 타입 주도는 전부 덮는다.
   assert.ok(outsideList.length > 0,
@@ -188,7 +189,8 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
   /* ★기대 바뀜(rpqa w8 g2#6·14·30 · 탑 261128): 130 → 120 — count 라벨 크기·glow 넷·buzz 칸이 손짠 <input class="prop-number"> 에서 공용 layoutSlotNumberHTML 로 들어갔다(같은 .prop-number · 소스 글자만 줄어듦 · d05834ab2 = 127) · asks 갈래도 같은 까닭으로 120 */
   /* ★기대 바뀜(rpqa 0914 공용 · train b5a4a7701 merge 261129): 120 → 110 — 공용 S2·S11 과 asks A2·A9·w8 가 «서로 다른» 손짠 칸을 공용 부품으로 옮겨 합친 판 = 118(양쪽 다 위와 같은 까닭 · 표준 밖 칸은 ⒜·⒝ 가 먼저 운다) */
   /* ★기대 바뀜 잼(탑 261130): w8+asks 얹은 열차 c2a861e43 = 119 · 공용 머리 = 118 · S15(글 패딩 손짠 칸 넷 → layoutPadSlotHTML) = 114 — 하한 110 그대로 · ⚠️양성대조(표준 밖 칸 하나 심음 → N5 초록) = ⒜·⒝ 는 표준 밖 칸 «증가»를 못 잡는다(outside 26 은 열차·머리·S15 모두 같음) */
-  assert.ok(withPropNumber > 110,
+  /* ★기대 바뀜(79 카드 통일 · train-5369 merge 496e03c07): 110 → 100 — 위 ⒜ 와 같은 까닭(C2 94d3f9206 카드 W·H·사진 영역·간격·좌우 패딩 손짠 .prop-number 칸 → 공용 layout 슬롯 · 같은 .prop-number · 소스 글자만 줄어듦) = 102 · ⒠ 표준 밖 칸 래칫(≤ 26) 초록 그대로 = 새 표준 밖 칸 0 */
+  assert.ok(withPropNumber > 100,
     `.prop-number 표준 칸이 ${withPropNumber}개로 줄었다 — 표준을 안 쓰는 칸이 늘었다면 그쪽부터 보라`);
 });
 

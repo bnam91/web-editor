@@ -4,7 +4,7 @@ import { isShapeFrame, shapeFrameOf, resolveInsertFrame, anchorUnitOf } from './
 import { fitScale } from './fit-scale.js';
 import { clampChildIntoFrame } from './frame-geometry.js';   /* F2 — 붙여넣기 자리를 프레임 안으로(드래그 클램프와 «같은 함수») */
 import { setTextTypeClass, afterTextTypeChange } from './props/text-type-class.js';
-import { ALIGN_SELF_OF } from './props/prop-text-wireup-align.js';   /* t7-03 — 가로 정렬 → align-self 사상표 한 자리 */
+import { ALIGN_SELF_OF, applyTextFlowAlign } from './props/prop-text-wireup-align.js';   /* t7-03 — 가로 정렬 → align-self 사상표 한 자리 */
 import { warnPendingVideoLossIf } from './io/pending-video-warn.js';   /* T-032: 미확정 영상 알림 단일 진실원(「한 번만」 래치 포함) */
 
 /* ═══════════════════════════════════
@@ -1222,6 +1222,7 @@ function toggleBlockSelect(block, sec) {
   const _pieMarks = canvasEl.querySelectorAll('.grb-pie-cell-selected');
   _pieMarks.forEach(el => el.classList.remove('grb-pie-cell-selected'));
   if (_pieMarks.length) window.grbPieDropSlicePanel?.();
+  canvasEl.querySelectorAll('.cvb-cell-selected').forEach(el => { el.classList.remove('cvb-cell-selected'); if (!el.classList.length) el.removeAttribute('class'); });   // 79 리뷰1 ① — 카드 표식도 같은 까닭(clearSelectionMarks 와 같은 꼴)
   const layerItem = _getBlockLayerItem(block);
   if (block.classList.contains('selected')) {
     block.classList.remove('selected');
@@ -2057,6 +2058,7 @@ function _keepOnlyPastedSelected(roots) {
   const list = (roots || []).filter(r => r && r.isConnected);
   if (!list.length) return;
   const inPasted = (el) => list.some(r => r === el || r.contains(el));
+  canvasEl.querySelectorAll('.cvb-cell-selected').forEach(el => { el.classList.remove('cvb-cell-selected'); if (!el.classList.length) el.removeAttribute('class'); });   // 79 리뷰1 ② — 붙인 사본(raw HTML 로 실려 옴)·원본 둘 다 카드 표식 걷음 · 고름 = 블럭 단위
   canvasEl.querySelectorAll('.selected').forEach(el => {
     if (el.classList.contains('section-block')) return;
     if (!inPasted(el)) el.classList.remove('selected');
@@ -2276,6 +2278,7 @@ function _copyGridImgLineAsAsset() {
    글 고침·입력칸·글 선택(네이티브 글 복사)은 손 안 댐. */
 let _keyCopyAt = 0, _keyPasteAt = 0, _keyCutAt = 0;
 function _appCopy() {
+  if (window.cvbCopyCards?.()) return;   // 0.9.14 카드 C3 — 고른 카드가 있을 때만 참(canvas-block.js · TSV + 장 사본)
   if (window.grdCopyRange?.()) return;   // ★t3-04 U2b — 칸 범위가 있을 때만 참(prop-grid.js)
   if (window.tblCopyRange?.()) return;   // 0.9.14 표 S2 — 표 본문 칸 범위가 있을 때만 참(table-cell-select.js · TSV)
   if (window.cmpCopyRange?.()) return;   // 0.9.14 비교 M2 — 고른 비교 칸이 있을 때만 참(comparison-block.js · TSV)
@@ -2668,7 +2671,12 @@ function alignSelectedToParent(dir) {
   const ALIGN_SEL = FLOW_BLOCK_SEL_SELECTED + ', .shape-block.selected';
   const blocks = [...document.querySelectorAll(ALIGN_SEL)].filter(b => b.closest('.section-block'));
   if (!blocks.length) return; // 섹션만 선택/무선택 등 대상 없으면 no-op
-  blocks.forEach(b => { b.style.alignSelf = val; }); // 선택 상태(.selected)는 그대로 유지
+  blocks.forEach(b => {   // 선택 상태(.selected)는 그대로 유지
+    /* 326 덧 ①(지디 리뷰 1회차) — 글(글 블럭·글 프레임)은 흐름 정렬 문 하나로(키+자리+자유 변형 다시 그림) · 상자 없음·절대면 옛 길 */
+    const tb = b.classList.contains('text-block') ? b : b.dataset.textFrame === 'true' ? b.querySelector('.text-block') : null;
+    if (tb && applyTextFlowAlign(tb, dir)) return;
+    b.style.alignSelf = val;
+  });
   window.pushHistory?.('부모 기준 정렬');
   window.scheduleAutoSave?.();
 }
@@ -3478,6 +3486,7 @@ document.addEventListener('keydown', e => {
       window.showGridProperties?.(_gridSelEsc, null);
       return;
     }
+    if (window.cvbClearCardSel?.()) return;   // 0.9.14 C1 — 첫 Esc 는 고른 카드만 푼다(블럭은 남음)
     if (window.lnEscLine?.()) return;   // ★BT2 D10 — 말풍선·챗도 «줄 선택만» 먼저 푼다(그리드와 같은 규칙)
     deselectAll();
   }
@@ -4721,6 +4730,7 @@ function clearSelectionMarks(root) {
   canvas.querySelectorAll('.grb-pie-cell-selected').forEach(el => el.classList.remove('grb-pie-cell-selected'));
   // ★1017t1f5 — 꺾은선 «값 라벨 선택» 마커도 같은 자리에서 해제 (drag-utils.js grbVLabelPick 와 짝 · 같은 까닭)
   canvas.querySelectorAll('.grb-vlabel-cell-selected').forEach(el => el.classList.remove('grb-vlabel-cell-selected'));
+  canvas.querySelectorAll('.cvb-cell-selected').forEach(el => { el.classList.remove('cvb-cell-selected'); if (!el.classList.length) el.removeAttribute('class'); });   // 0.9.14 C1 — 카드 «고른 카드» 표식(canvas-block.js cvbCardPick 과 짝 · 상태는 이 표식 하나뿐)
   // ★0918 grid: 마커만 지우고 «모델»(활성줄 WeakMap)을 두면, 블럭으로 다시 골랐을 때 옛 줄이 살아나
   //   Backspace 가 줄 삭제 분기로 새서 블럭이 안 지워졌다. 블럭을 떠나면 줄 선택도 해제한다.
   window.grdClearAllActiveLines?.(canvas);

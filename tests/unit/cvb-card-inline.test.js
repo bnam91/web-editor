@@ -136,6 +136,14 @@ before(async () => {
       [/import \{([^}]*)\} from '\.\/_appearance-section\.js';/,
        (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
          .map(n => `const ${n} = () => "";`).join(' ')],
+      /* 표준 Layout C2(49c2c5857 · 261125) — 크기·슬롯 줄이 부품(_layout-section.js)으로 그려진다. 패널 마크업을 안 잰다 → 같은 꼴 '' 더블 · ⛔없으면 이 파일 21개 통째 빨강(실측 K 261125). */
+      [/import \{([^}]*)\} from '\.\/_layout-section\.js';/,
+       (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
+         .map(n => `const ${n} = () => "";`).join(' ')],
+      /* RPQA-G3 254 #32(쟝 261202) — Position 머리가 부품(_position-section.js positionHeadToolsHTML)으로 그려진다 · 패널 마크업을 안 잰다 → 같은 꼴 '' 더블 · ⛔없으면 이 파일 25개 통째 빨강(실측 17ca9ec80). */
+      [/import \{([^}]*)\} from '\.\/_position-section\.js';/,
+       (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
+         .map(n => `const ${n} = () => "";`).join(' ')],
       [/import \{([^}]*)\} from '\.\/_panel-rendered\.js';/,
        (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
          .map(n => `const ${n} = () => "";`).join(' ')],
@@ -376,4 +384,52 @@ test('④-5 both 모드에서 슬롯이 전부 비고 폴백도 비면 «빈 카
 test('④-6 미리보기는 길어도 «한 줄»로 잘린다 (칩이 두 줄로 무너지지 않게)', () => {
   const f = PROP.cvbCardFold({ title: '가'.repeat(100), desc: '나'.repeat(100) }, 0, false, new Set());
   assert.equal(f.preview.length, 28);
+});
+
+/* ═══ 79 독립 리뷰 1회차 ③(PLAUSIBLE → 지디 판정 = 고침 · 261202) ═══════════════════════════════════
+ * updateCanvasBlock({cards}) 가 쓰기 전에 카드 «전부»를 검사해서, 손 안 댄 옛 카드 값(200,000자 넘는 그림 · 이름 색 등)
+ * 하나 때문에 고른 카드 패널의 어떤 바꾸기도 «실패 토스트 · 아무것도 안 함»이었다.
+ * 판정: 검사는 «이번에 바뀌는 카드만» — 옛 카드 값은 손 안 대면 그대로 통과(값 고치기·지우기 0) · 새로 쓰는 값은 지금처럼 검사.
+ * 패널 «그림 넣기»는 옛 카드별 그림 길(_triggerCvbCardImage)과 같은 몸(cvbSetCardImages)으로 — 그 길은 dataset 을 바로 쓴다. */
+const BIG = 'data:image/png;base64,' + 'A'.repeat(200001);
+
+test('⑤-1 ★손 안 댄 옛 카드가 검사에 걸릴 값이어도, 다른 카드만 바꾸면 통과 · 옛 값 그대로', () => {
+  const old0 = { title: 'A', imgSrc: BIG, cellBg: 'red', imgScale: 50 };
+  const block = makeCardBlock([old0, { title: 'B', cellBg: '' }]);
+  globalThis.window.renderCanvas = () => {}; globalThis.window.pushHistory = () => {};
+  const r = CVB.updateCanvasBlock(block.id, { cards: [{ ...old0 }, { title: 'B', cellBg: '#ff0000' }] });
+  assert.equal(r.ok, true, `옛 카드 하나 때문에 바꾸기 전체가 막혔다: ${r.message}`);
+  const out = JSON.parse(block.dataset.cards);
+  assert.deepEqual(out[0], old0, '옛 카드 값이 바뀌었다(고치기·지우기 0 이어야)');
+  assert.equal(out[1].cellBg, '#ff0000');
+});
+
+test('⑤-2 [음성] 바뀌는 카드의 새 값은 지금처럼 검사 — 이름 색·200,000자 넘는 그림·imgScale 범위 밖 = 거절 · 무변', () => {
+  for (const bad of [{ cellBg: 'red' }, { imgSrc: BIG }, { imgScale: 50 }, { borderColor: 'linear-gradient(red, blue)' }]) {
+    const block = makeCardBlock([{ title: 'A' }, { title: 'B' }]);
+    const before = block.dataset.cards;
+    const r = CVB.updateCanvasBlock(block.id, { cards: [{ title: 'A' }, { title: 'B', ...bad }] });
+    assert.equal(r.ok, false, `새 값 ${JSON.stringify(bad).slice(0, 40)} 가 통과했다 — 검사가 느슨해졌다`);
+    assert.equal(block.dataset.cards, before, '거절인데 썼다');
+  }
+});
+
+test('⑤-3 패널 «그림 넣기» 몸 = cvbSetCardImages — 고른 카드들에 그림(큰 data URL 도) · 맞춤 기본 cover · 다시 그림 1 · 이력 1 · 다른 카드 무변', () => {
+  assert.equal(typeof CVB.cvbSetCardImages, 'function', '★옛 카드별 그림 길과 같은 몸이 없다 — 패널이 updateCanvasBlock 검사로 큰 그림을 못 넣는다');
+  const block = makeCardBlock([{ title: 'A' }, { title: 'B', imgFit: 'contain' }, { title: 'C' }]);
+  let rendered = 0, pushes = 0;
+  globalThis.window.renderCanvas = () => { rendered++; }; globalThis.window.pushHistory = () => { pushes++; }; globalThis.window.scheduleAutoSave = () => {};
+  CVB.cvbSetCardImages(block, [0, 1], BIG);
+  const out = JSON.parse(block.dataset.cards);
+  assert.deepEqual([out[0].imgSrc === BIG, out[1].imgSrc === BIG, out[2].imgSrc], [true, true, undefined]);
+  assert.deepEqual([out[0].imgFit, out[1].imgFit], ['cover', 'contain'], '맞춤: 없으면 cover · 있으면 그대로');
+  assert.deepEqual([rendered, pushes], [1, 1]);
+});
+
+test('⑤-4 패널 «그림 넣기»가 cvbSetCardImages 를 부른다(updateCanvasBlock 길 아님)', () => {
+  const src = require('./_strip-comments.js').stripComments(fs.readFileSync(path.join(__dirname, '../../js/props/prop-simple-card.js'), 'utf8'));
+  const i = src.indexOf("$('cvbsel-img-add')");
+  assert.notEqual(i, -1, '[전제] 그림 넣기 단추 배선');
+  const body = require('./_slice-block.js').sliceBlock(src.slice(i), "$('cvbsel-img-add')?.addEventListener('click', () => {");
+  assert.match(body, /cvbSetCardImages\(/, '★패널 그림 넣기가 아직 apply(→ updateCanvasBlock 전부 검사) 길');
 });

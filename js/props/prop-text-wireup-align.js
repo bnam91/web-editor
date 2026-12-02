@@ -11,6 +11,26 @@ import { wireAppearanceSection } from './_appearance-section.js';   // A4 Opacit
  *    (셋이 같은 답인지는 tests/unit/align-self-map-ssot.test.mjs 가 잰다). */
 export const ALIGN_SELF_OF = Object.freeze({ left: 'flex-start', center: 'center', right: 'flex-end' });
 
+/* 326 덧(지디 리뷰 1회차 ④⑤) — 흐름 안 글의 «자리 상자» = 가장 가까운 글 프레임 > 글 블럭 · 줄(.row) 안 맨 글 = 상자 없음(null · 줄은 손 0) */
+export function textFlowBoxOf(tb) {
+  const tf = tb.closest('.frame-block[data-text-frame="true"]');
+  if (tf) return tf;
+  return tb.closest('.row') ? null : tb;
+}
+/** 326 덧 — 흐름 정렬 키(dataset.align · 에셋과 같은 키)와 alignSelf 를 «같이» 쓰는 유일한 문(지디 리뷰 ①②③).
+ *  부르는 자: Position 산 단추 · ⌥A/S/D · MCP updateFrameBlock(키 있는 글 프레임 폭) · 자리 상자 없음·절대 요소 = false(아무 것도 안 씀 · 부르는 쪽이 옛 길). 이력은 부르는 쪽.
+ *  ⛔글 정렬 단추(Typography)는 이 문을 안 부른다 — 글만 정렬 · 상자 안 옮김(지디 판정 (a) · 326-r2 · Figma 글 정렬과 같음). */
+export function applyTextFlowAlign(tb, a) {
+  const box = textFlowBoxOf(tb);
+  if (!box || !ALIGN_SELF_OF[a] || getComputedStyle(box).position === 'absolute') return false;
+  box.dataset.align = a;
+  box.style.alignSelf = ALIGN_SELF_OF[a];
+  const ft = window.ftStateOf?.(tb); if (ft) delete ft.alignSetByFt;   // 326-r2 ① — 이제 이 alignSelf 의 임자는 키 · 자유 변형 끌 때 «제 것»이라 지우지 않게
+  if (tb.dataset?.tfCorners) window.applyFxFreeTransform?.(tb);   // ★141 ㉮ — 프레임 translate 가 정렬을 먹는다 ⇒ 다시 그림
+  return true;
+}
+if (typeof window !== 'undefined') window.applyTextFlowAlign = applyTextFlowAlign;
+
 /** ★★말풍선의 ★★발신자 이름표에 ★가로 정렬을 ★★같이 ★건다 — ★★★이 규칙의 ★유일한 자리.
  *
  * ★★왜 ★따로 ★걸어야 ★하나 (★실측 2026-10-10 · `tests/dom/bubble-sender-align.dom.spec.js`):
@@ -58,18 +78,8 @@ export function applyTextAlignToBlock(tb, contentEl, align) {
   window.syncTextGradGeometry?.(contentEl);   // t4-02: 글자 그라데이션 칠 구간이 글자를 따라간다(이력 «전»에 — 스냅샷에 실린다)
   /* ★말풍선 — ★이름표는 ★형제라 ★못 물려받는다 ⇒ ★★한 자리(위 함수)로 ★같이 ★건다 */
   applyBubbleSenderAlign(tb, align);
-  // U10: 커스텀 폭(width≠100%) 블록은 contentEl text-align만으론 박스가 좌측 고정
-  //  → section-inner{flex-direction:column}이라 자식 가로위치는 align-self가 지배.
-  //    박스 자체(폭을 보유한 flex 자식 = text-frame 래퍼 또는 tb)를 정렬한다.
-  //    규약은 #13 alignSelectedToParent(editor.js)와 동일: left→flex-start / center→center / right→flex-end.
-  //    기본폭(100%) 블록은 alignSelf 미설정 유지 → 기존 저장본(align-self 없이 text-align만) 회귀 방어.
-  const layoutEl = tb.closest('.frame-block[data-text-frame="true"]') || tb;
-  const w = layoutEl.style.width;
-  const isCustomWidth = !!w && w !== '100%' && w !== 'auto';
-  if (isCustomWidth) {
-    layoutEl.style.alignSelf = ALIGN_SELF_OF[align] || 'flex-start';   // 사상표 = 이 파일 위 ALIGN_SELF_OF 한 자리(t7-03)
-    window.scheduleAutoSave?.();
-  }
+  /* 326-r2 (a)(지디 판정 · Figma 기준) — 글 정렬 = 글만 · 상자(글 프레임·tb)는 안 옮긴다. 옛 U10(커스텀 폭이면 alignSelf 로 상자째) 걷음 ·
+     상자 가로 자리는 Position 정렬 셋·⌥A/S/D(applyTextFlowAlign 한 문)만 쓴다. */
   /* ★141 ㉮ — 자유변형 보정(글 프레임 translate)은 정렬 기준을 먹는다 ⇒ 정렬이 바뀌면 그리기 문 하나로 다시 그린다 */
   if (tb.dataset?.tfCorners) window.applyFxFreeTransform?.(tb);
 }

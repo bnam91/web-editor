@@ -2301,7 +2301,10 @@ function bindBlock(block) {
       /* ★1017t1d1 — 그리드 2단 선택과 같은 규칙(laurel·비교·챗 꼴): 이미 «이것 하나»가 선택돼 있었으면 카드/줄을 고른다.
          deselectAll «전»에 잰다(그 전에 .selected 가 걷히면 wasSole 판정이 어긋난다). */
       const _lnAt = window.lnClickAddr?.(block, e.target, block.classList.contains('selected') && _isSoleSelectedBlock(block));
+      /* 0.9.14 C1 — 카드 고르기(두 번째 클릭 규약). 이미 «이것 하나»가 골라졌으면 누른 자리의 카드. deselectAll «전»에 잰다. */
+      const _cvbIdx = (block.classList.contains('selected') && _isSoleSelectedBlock(block)) ? (window.cvbCardIndexAt?.(block, e.clientX, e.clientY) ?? -1) : -1;
       const sec = block.closest('.section-block');
+      if ((e.metaKey || e.ctrlKey || e.shiftKey) && _cvbIdx >= 0) { window.cvbCardPick(block, _cvbIdx, e); window.showSimpleCardProperties?.(block); return; }   // ⇧ 사각 · ⌘ 한 장 — 블럭 다중선택으로 안 샘
       if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(block, sec); return; }
       if (_isInsideUnselectedFrame(block)) {
         const ss = _getParentFrame(block);
@@ -2320,6 +2323,7 @@ function bindBlock(block) {
       window.syncSection(sec);
       window.highlightBlock(block, block._layerItem);
       window.setBlockAnchor?.(block);
+      if (_cvbIdx >= 0) window.cvbCardPick?.(block, _cvbIdx, e);   // 0.9.14 C1 — 패널을 열기 «전»(패널이 표식을 읽는다)
       if (_lnAt) window.grdSetActiveLine?.(block, _lnAt);   // ★1017t1d1 — 패널이 이 활성 줄/카드를 읽어 줄바(+ 줄 추가)를 띄운다
       // simple card mode면 전용 prop 패널, 아니면 일반 canvas prop 패널
       if (block.dataset.cardMode === 'simple' && typeof window.showSimpleCardProperties === 'function') {
