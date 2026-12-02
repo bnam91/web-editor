@@ -17,7 +17,7 @@ const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널
 import { hasSides, readSides, writeSides, sidesMixed } from '../stroke-look.js';
 /* ★1017a5 — ★배경 크기 칸의 ★현재값·기본값은 js/frame-bg.js 가 정본(⛔사본 금지 · 그 머리말 :22). */
 import { frameBgSize } from '../frame-bg.js';
-import { alignBtn, blockHeaderHTML, escHtml, wireRotRow, checkHTML } from './_helpers.js';
+import { alignBtn, blockHeaderHTML, escHtml, wireRotRow, checkHTML, wireKindMenu } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P1 · 첫 소비자)
 import { renderPanel, sec, unwrapSection, expandSection } from './_panel-frame.js';   /* unwrapSection — _typo-section 빌더가 «절 통째»를 주므로 몸통만(U0c) */
 /* ★오버레이(플로팅) — T3(현빈 섹션메모 `sec_3e0suk0` 「모달 오버레이 기능이 안 보인다」 · 2026-10-07).
@@ -154,12 +154,8 @@ export function showModalProperties(block) {
   const pfSide = modalProfileSide(block);
   const pfSize = modalProfileSize(block);
 
-  /* ★M1 「프레임화 하기」(2026-10-04) — 「형태」 드롭다운 안에, optgroup 「구조」로 가른다(설계 M1-DESIGN §3).
-       · optgroup 머리는 고를 수 없는 줄 ⇒ 「점선 테두리」에서 미끄러져도 «동작»에 바로 닿지 않는다
-       · 확인창 없음 — ⌘Z 한 번으로 돌아온다(js/blocks/modal-frameify.js 「양쪽 끝」). 토스트가 ⌘Z 를 알려 준다
-       · 가로 형태(icon·grid-2)는 흐리게 + «까닭» 툴팁(option·select 둘 다 — 맥 네이티브 팝업은 option 툴팁을 안 띄울 수 있다) */
+  /* ★M1 「프레임화 하기」(2026-10-04) → ★117(시안 22): 형태 드롭다운 «구조» 칸에서 머리 이름 메뉴 «Frame» 으로 옮김 · 확인창 없음 — ⌘Z 한 번(js/blocks/modal-frameify.js) · 가로 형태(icon·grid-2)면 항목 없음 */
   const _fz = window.canFrameifyModal?.(block) || { ok: false, reason: '' };
-  const _fzTip = String(_fz.reason || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   /* ★U3(right-panel-unify) — 절은 틀(_panel-frame.js)에 등록. 플로팅 토글·회전 = Position · 모서리 = Appearance(Q2) ·
      배경·배경이미지·아이콘색·글자색 = Fill 한 절 · 그림자·장식 = Effects 한 절 · 아이콘·프로필 = Content. 절 «안» 마크업·id 는 옛 그대로. */
   const _typo = unwrapSection(buildTypographySectionHtml({
@@ -179,19 +175,16 @@ export function showModalProperties(block) {
       defaultName: 'Modal',
       crumb: window.getBlockBreadcrumb ? window.getBlockBreadcrumb(block) : '',
       id: block.id,
+      /* ★117 — 「프레임화 하기」 = 머리 이름 메뉴 «Frame»(옛 형태 드롭다운 「구조」 칸 · 시안 22) · 못 하는 형태(가로 icon·grid-2)면 항목 없음(FigCraft :556 · 까닭 툴팁도 같이 걷힘) */
+      kinds: _fz.ok ? [{ k: 'modal', label: 'Modal', on: true }, { k: 'frame', label: 'Frame' }] : undefined,
     }),
     sections: [
       sec('kind', `
       <div class="prop-row">
         <span class="prop-label">형태</span>
-        <select class="prop-select" id="mdl-variant"${_fz.ok ? '' : ` title="${_fzTip}"`}>
-          <optgroup label="형태">
+        <select class="prop-select" id="mdl-variant">
           ${Object.entries(_MDL_VARIANT_LABELS).map(([k, l]) =>
             `<option value="${k}"${k === v ? ' selected' : ''}>${l}</option>`).join('')}
-          </optgroup>
-          <optgroup label="구조">
-            <option value="__frameify"${_fz.ok ? '' : ` disabled title="${_fzTip}"`}>프레임화 하기</option>
-          </optgroup>
         </select>
       </div>
 `),
@@ -585,15 +578,10 @@ export function showModalProperties(block) {
   }
 
   // ── 변형 ──
+  /* ★117 — 「프레임화 하기」 누르는 자리 = 머리 이름 메뉴 «Frame»(몸 = frameifyModal 그대로 · 이력·토스트·거절 갈래는 그쪽 몫) */
+  wireKindMenu(propPanel, (k) => { if (k === 'frame') window.frameifyModal?.(block); });
   const sel = document.getElementById('mdl-variant');
   sel?.addEventListener('change', () => {
-    // ★M1 — 「프레임화 하기」는 «변형»이 아니다. applyModalVariant·commit(push-after) «앞»에서 빠져나간다
-    //   (뒤에 두면 「변형 바꿈」이라는 가짜 히스토리 칸이 하나 더 생긴다 — tests/unit/modal-frameify-gates G5).
-    if (sel.value === '__frameify') {
-      sel.value = v;                       // 모달이 남는 갈래(거절)에서도 select 가 «구조»를 가리킨 채로 남지 않게
-      window.frameifyModal?.(block);
-      return;
-    }
     // ★순서 고정 — applyModalVariant 가 «채우기 먼저, dataset.variant 갱신 나중»을 한 번에 한다.
     //   (dataset.variant 를 먼저 쓰면 「이전 변형의 기본값」 판정이 무너진다.)
     //   변형의 정체(테두리/배경)는 여기서 dataset 에 «박혀야» 한다 —

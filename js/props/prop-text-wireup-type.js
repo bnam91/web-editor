@@ -4,6 +4,7 @@
  */
 import { setTextTypeClass, afterTextTypeChange, BULLET_LIST_STYLE_VALUES } from './text-type-class.js';
 import { markLabelAutoColor, dropLabelAutoColor } from './label-auto-color.js';
+import { wireKindMenu } from './_helpers.js';
 
 export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
   const typeMap2 = { 'tb-h1':'heading','tb-h2':'heading','tb-h3':'heading','tb-body':'body','tb-caption':'caption','tb-label':'label','tb-bullet':'bullet' };
@@ -116,9 +117,8 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
  *   (isLiner||isIconText 로 display:none, 게다가 isLiner 는 wireTypeSection 자체가 안 불린다 — prop-text.js:275).
  */
 export function wireTextToQuote({ tb, propPanel, ctx }) {
-  const btn = propPanel.querySelector('#txt-to-quote');
-  if (!btn) return;
-  btn.addEventListener('click', () => {
+  /* ★117 — 누르는 자리 = 머리 이름 메뉴 «Quote»(옛 띠 #txt-to-quote 단추 · 시안 22) · 바꾸기 몸은 그대로 */
+  wireKindMenu(propPanel, (k) => { if (k !== 'quote') return;
     const contentEl = ctx.contentEl;
     if (!contentEl || !tb) return;
 

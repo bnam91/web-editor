@@ -33,12 +33,14 @@ test('A#12 Appearance 머리 눈 — 글 전부(label 은 옛 id 그대로)', ()
 });
 
 test('A#14 머리 이름 — Icon Text · Bubble · Liner(이름 없을 때) · 보통 글 = Text Block', () => {
-  const name = (over) => build({ ...NONAME, ...over }).match(/class="prop-block-name">([^<]*)</)[1];
+  /* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 · 띠 disabled 넷·Quote 걷음): 이름 = span 또는 메뉴 단추(class 덧) — 글은 그대로 */
+  const NM = /class="prop-block-name[^"]*"[^>]*>([^<]*)</;
+  const name = (over) => build({ ...NONAME, ...over }).match(NM)[1];
   assert.equal(name({}), 'Text Block');
   assert.equal(name({ isIconText: true }), 'Icon Text');
   assert.equal(name({ isSpeechBubble: true }), 'Bubble');
   assert.equal(name({ isLiner: true }), 'Liner');
-  assert.equal(build({ isLiner: true }).match(/class="prop-block-name">([^<]*)</)[1], 'Golden Text', '사용자 이름이 먼저');
+  assert.equal(build({ isLiner: true }).match(NM)[1], 'Golden Text', '사용자 이름이 먼저');
 });
 
 test('A#16 말풍선 상하패딩 막힘 칸에 title 까닭', () => {

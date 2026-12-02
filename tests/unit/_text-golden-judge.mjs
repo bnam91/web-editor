@@ -235,6 +235,18 @@ CTL_ADDED.push(/^<button type="button" class="prop-chain-btn ui-app-eye" id="txt
 CTL_DROPPED.push(/^<button class="prop-chain-btn(?: active)?" id="txt-ph-chain" title="좌우 잠금\/풂" aria-pressed="(?:true|false)">$/);
 CTL_ADDED.push(/^<input type="number" class="prop-number" id="txt-ph-number" min="0" max="120" step="1" value="\d*" aria-label="Padding">$/);
 ID_ADDED.push(/^txt-ph-number-scrub$/); ID_REMOVED.push('txt-ph-chain');
+/* ★기대 바뀜(판정기 늙음 · 이 판정기는 테스트 글롭 밖이라 아무도 안 돌렸다 — 117 때 typo 실측 261202): 아래 둘은 «앞서 얹힌» 의도 바뀜을 이제야 적는다
+   ① 327 APPEARANCE-FIGCRAFT-CLEANUP-01(1eae55b00): Tag Style 단추 여섯(label-shape-*) → Kind 절 드롭다운 #label-shape-select(옵션 = 같은 여섯 · 저장 키 무변) · 줄 라벨 «Tag Style» → «Style»(J2 = 아래 옛 절 제목 concat 자리)
+   ② 120+333 RP-EXPORT-GIF-FULLWIDTH-01(a8a572679): 글 GIF = 머리 ＋(prop-chain-btn) → Export 절 몸 전폭 단추(prop-anim-btn · id open-anim-btn 그대로) */
+CTL_DROPPED.push(/^<button class="prop-btn-full(?: active)?" id="label-shape-(?:pill|box|outline|circle|oval|text)">$/);
+CTL_ADDED.push(/^<select class="prop-select" id="label-shape-select" aria-label="Tag style">$/, /^<option value="(?:pill|box|outline|circle|oval|text)"(?: selected)? in="label-shape-select">$/);
+ID_REMOVED.push(...['pill', 'box', 'outline', 'circle', 'text'].map((k) => `label-shape-${k}`)); ID_ADDED.push(/^label-shape-select$/);
+CTL_DROPPED.push(/^<button type="button" class="prop-chain-btn" id="open-anim-btn" title="애니메이션 GIF 만들기" aria-label="애니메이션 GIF 만들기">$/);
+CTL_ADDED.push(/^<button class="prop-anim-btn" id="open-anim-btn">$/);
+/* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 · FigCraft right.rs:426-434): 띠 «Quote»(#txt-to-quote) → 머리 이름 메뉴(이름 = 메뉴 단추 · 종류 체크 항목 Text|Bubble ✓ · Quote) · 띠 disabled 넷(Tags·Icon·Bubble·Liner)은 «생김» 허용 목록(⑫)에서 그냥 안 나옴 */
+CTL_DROPPED.push(/^<button class="prop-type-btn" id="txt-to-quote" title="[^"]*">$/); ID_REMOVED.push('txt-to-quote');
+CTL_ADDED.push(/^<button type="button" class="prop-block-name prop-kind-trigger" aria-haspopup="menu" aria-expanded="false" title="종류 바꾸기">$/,
+  /^<button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="(?:true|false)" data-kind="(?:text|bubble|quote)">$/);
 /* 옮긴 컨트롤 → 있어야 할 절(손 표 · OWNERSHIP 과 «다른 길»로 적었다) */
 const MOVED = {
   'label-radius-slider': 'appearance', 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-bg-hex': 'fill', 'label-bg-none': 'fill',
@@ -366,7 +378,7 @@ function judge(name, st, oldHtml, newHtml) {
   /* 1120b B5 후속(지디 261121) — 스타일 번호 세 줄 라벨 «번호»×3 → «형광펜»·«점»·«밑줄»(한 말이 셋으로 갈려 LABEL_RENAME 표로는 못 적는다 · 옛 수만큼만) */
   const codeN = labels(o).filter((t) => t === '번호').length;
   const ol = minus(labels(o).map((t) => LABEL_RENAME[t] ?? t), ['Position', ...LABEL_DROPPED, ...Array(codeN).fill('번호'), ...(name === 'bubble' ? ['너비', '높이', '크기'] : [])])   /* 1120b B4 — 말풍선 너비·높이 라벨 글 → 칸 안 라벨(.prop-xy-label) · ★기대 바뀜(L4b · 현빈 L-2) «크기» = 옛 자동/고정 세그먼트 줄 라벨(→ 모드 드롭다운) */.concat(['형광펜', '점', '밑줄'].slice(0, codeN))
-    .concat(ids(n).includes('txt-ph-chain') && !ids(n).includes('txt-ph-number-scrub') ? ['좌우패딩'] : [],   /* ★기대 바뀜(공용 S15) — 슬롯 판(끌기 손잡이 있음) = «좌우패딩» 줄 라벨 없음(슬롯 작은 라벨) */ ids(n).includes('label-style-section') ? ['Tag Style'] : []);   // ⑤ 옛 «L/R» 머리 → «좌우패딩» 줄
+    .concat(ids(n).includes('txt-ph-chain') && !ids(n).includes('txt-ph-number-scrub') ? ['좌우패딩'] : [],   /* ★기대 바뀜(공용 S15) — 슬롯 판(끌기 손잡이 있음) = «좌우패딩» 줄 라벨 없음(슬롯 작은 라벨) */ ids(n).includes('label-style-section') ? ['Style'] : []);   /* ★기대 바뀜(327 ① 1eae55b00 — 옛 절 제목 «Tag Style» → field-label «Style» · 위 판정기 늙음 ① 과 짝) */   // ⑤ 옛 «L/R» 머리 → «좌우패딩» 줄
   const nl = minus(minus(labels(n), featLabels), sx.lAdd), ol2 = minus(minus(ol, sx.lLost), s12 ? S12_FX_LABELS : []), l2 = minus(ol2, nl), e2 = minus(nl, ol2);
   if (l2.length || e2.length) bad.push(`J2 라벨: 잃음 ${JSON.stringify(l2)} · 생김 ${JSON.stringify(e2)}`);
   const oi = minus(ids(o).filter((i) => !ID_REMOVED.includes(i) && !(s12 && /^txt-(?:shadow|fx-shadow)(?:-|$)/.test(i))), sx.iLost), ni = minus(ids(n), sx.iAdd).filter((i) => !(s12 && i === 'txt-fx-section') && !ID_ADDED.some((r) => r.test(i)) && !(drift && DRIFT_PRE.id.test(i)) && !featHit.some((f) => f.id.test(i)));

@@ -108,10 +108,12 @@ test('R12 타입 12칸 순서·글 · 바꾸기 없는 넷 disabled · 줄바꿈
   const html = loadTextTemplate().buildTextPropsHtml(GOLDEN_STATE);
   const g = /<div class="prop-type-group" id="txt-kind-group">([\s\S]*?)\n {6}<\/div>/.exec(html)?.[1] || '';
   const btns = [...g.matchAll(/<button ([^>]*)>([^<]*)<\/button>/g)].map((m) => ({ a: m[1], t: m[2] }));
-  assert.deepEqual(btns.map((b) => b.t), ['H1', 'H2', 'H3', 'Body', 'Cap', 'Bullet', 'Label', 'Tags', 'Icon', 'Bubble', 'Quote', 'Liner']);
-  assert.deepEqual(btns.filter((b) => / disabled/.test(b.a)).map((b) => b.t), ['Tags', 'Icon', 'Bubble', 'Liner']);
+  /* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 · 띠 disabled 넷·Quote 걷음) */
+  assert.deepEqual(btns.map((b) => b.t), ['H1', 'H2', 'H3', 'Body', 'Cap', 'Bullet', 'Label']);
+  assert.deepEqual(btns.filter((b) => / disabled/.test(b.a)).map((b) => b.t), []);
   assert.deepEqual(btns.filter((b) => /data-cls=/.test(b.a)).map((b) => b.t), ['H1', 'H2', 'H3', 'Body', 'Cap', 'Bullet', 'Label'], '★바꾸기 배선(data-cls) 칸이 바뀌었다');
-  assert.match(g, /id="txt-to-quote"[^>]*>Quote</, '★Quote 가 묶음 밖이다');
+  assert.doesNotMatch(html, /id="txt-to-quote"/, '★띠에 Quote 단추가 남았다');
+  assert.match(html, /class="prop-block-name prop-kind-trigger"[\s\S]*?data-kind="text"><span[^>]*>✓<\/span>Text<\/button>[\s\S]*?data-kind="quote"><span[^>]*><\/span>Quote</, '★머리 메뉴 = Text · Quote');
   const props = css('css/editor-props.css');
   /* ★기대 바뀜(시안 v10 ① — 6 × 2 격자 · 가로 2 · 세로 4 · 칸 안 좌우 0. QA 경6 «세로도 2px» 를 시안이 덮었다) */
   assert.match(props, /#txt-kind-group\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(6, auto\);\s*column-gap:\s*var\(--ui-space-0_5\);\s*row-gap:\s*var\(--ui-space-1\)/);
@@ -196,7 +198,9 @@ test('R12b 켜짐 = 정확히 한 칸 — H1·Label·Bubble · 곡선/아이콘�
   assert.deepEqual(on({ currentClass: 'tb-h1' }), ['H1']);
   assert.deepEqual(on({ currentClass: 'tb-label', isLabel: true }), ['Label']);
   /* Bullet 상태는 이 하네스가 글머리 명부(text-type-class)를 안 실어 못 그린다 — DOM P12b 가 잰다 */
-  assert.deepEqual(on({ currentClass: 'tb-body', isSpeechBubble: true }), ['Bubble'], '★말풍선에 Body 가 같이 켜진다');
+  /* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 · 띠 disabled 넷·Quote 걷음): 말풍선 = 띠엔 켜진 칸 0(Body 안 켜짐 그대로) · 지금 종류 = 머리 메뉴 «Bubble ✓» */
+  assert.deepEqual(on({ currentClass: 'tb-body', isSpeechBubble: true }), [], '★말풍선에 Body 가 같이 켜진다');
+  assert.match(html({ currentClass: 'tb-body', isSpeechBubble: true }), /aria-checked="true" data-kind="bubble"/, '★머리 메뉴 Bubble ✓');
   assert.doesNotMatch(html({ currentClass: 'tb-liner', isLiner: true }), /id="txt-kind-group"|data-sec="kind"/, '★곡선에 타입 절이 생겼다(시안 v10 = 칸 0)');
   assert.doesNotMatch(html({ isIconText: true }), /id="txt-kind-group"|data-sec="kind"/, '★아이콘텍스트에 타입 절이 생겼다(시안 v10 = 칸 0)');
 });
