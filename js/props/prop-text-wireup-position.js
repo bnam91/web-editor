@@ -5,7 +5,7 @@ import { wirePositionSection as wirePositionPart } from './_position-section.js'
  * width / X / Y (overlay-tb는 호출하지 않음)
  */
 
-import { textFlowBoxOf, applyTextFlowAlign } from './prop-text-wireup-align.js';   // 326 덧 — 키 쓰는 문 하나(지디 리뷰 1회차)
+import { textFlowBoxOf, applyTextFlowAlign, flowBoxFull } from './prop-text-wireup-align.js';   // 326 덧 — 키 쓰는 문 하나(지디 리뷰 1회차)
 export { textFlowBoxOf };
 
 export function wirePositionSection({ tb }) {
@@ -38,7 +38,11 @@ export function wirePositionSection({ tb }) {
       window.scheduleAutoSave?.();
     };
     /* ★표준 Layout(C3) — 칸·라벨 끌기(#txt-width-number-scrub) = 부품 한 벌(범위 안 즉시 · change 잘라 + 이력 한 번 · 빈 칸 되돌림) · 높이 = 자동이라 사슬 없음 */
+    /* 326-r4 ② — 폭을 확정한 뒤 «꽉 참» 이 뒤집혔으면 패널을 다시 그린다(막힘 ↔ 산 단추 · 끄는 동안엔 안 그림) */
+    const refreshFlowRow = () => { const box = textFlowBoxOf(tb), live = !!document.querySelector('#panel-right [data-float-align-row="flow-live"]');
+      if (box && getComputedStyle(box).position !== 'absolute' && live === flowBoxFull(box)) window.showTextProperties?.(tb); };
     wireLayoutSection({ commit: () => window.pushHistory?.(), w: { numberId: 'txt-width-number', min: 80, max: 860, apply: applyW } });
+    wNumber.addEventListener('change', refreshFlowRow);   // 부품 change(적용·이력) «뒤» 에 건다 — 문서는 안 바꾸고 패널만 다시 그림
   }
 
   window.OverlayFloat?.wireFloatAlign?.({ block: tb });   // 현빈 261123 S1-4② — 떠 있는 글자 정렬 6칸(떠 있지 않으면 무동작)
