@@ -187,6 +187,8 @@
   border: 1.5px solid #ffffff;
   box-sizing: border-box;
 }
+/* 78 꺾은선 점 끌기 — 고른 점 표식(런타임 · 저장에서 벗겨짐) · 블럭이 골라졌을 때만 보임 · 토큰 한 벌(새 px·색 0) */
+.graph-block.selected .grb-line-point-dot.grb-point-cell-selected { outline: var(--ui-focus-ring); }
 .grb-line-vlabel,
 .grb-line-xlabel {
   position: absolute;
