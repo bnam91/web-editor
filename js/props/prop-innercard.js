@@ -53,9 +53,9 @@ export function showInnerCardProperties(block) {
       sec('effects', effectRowHTML({ id: 'icd-fx-shadow', label: '그림자', body: `
       <div class="prop-align-group">
         <button class="prop-align-btn${shadow === 'none' ? ' active' : ''}" data-sh="none">없음</button>
-        <button class="prop-align-btn${shadow === 'soft' ? ' active' : ''}" data-sh="soft">소프트</button>
+        <button class="prop-align-btn${shadow === 'soft' ? ' active' : ''}" data-sh="soft">부드럽게</button>
         <button class="prop-align-btn${shadow === 'strong' ? ' active' : ''}" data-sh="strong">강하게</button>
-      </div>` }), { headTools: fxAddOffHTML('icd', '효과(그림자)는 늘 있다 — 단계는 줄에서') }),   // RPQA-G3 245 #31 — 손짠 세그먼트(틈 0) → 효과 줄 + mockup 과 같은 단추 묶음 · data-sh 배선·저장 키 그대로
+      </div>` }), { headTools: fxAddOffHTML('icd', '효과(그림자)는 늘 있다 — 단계는 줄에서') }),   // RPQA-G3 245 #31 — 손짠 세그먼트(틈 0) → 효과 줄 + mockup 과 같은 단추 묶음 · data-sh 배선·저장 키 그대로 · 354 «소프트» → «부드럽게»(목업·모달·줌·그래프·cert 와 한 이름 · 보이는 글만)
     ],
   });
   window.wireFloatToggle?.({ block, buttonId: 'icd-float-toggle', rerender: () => { showInnerCardProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL
