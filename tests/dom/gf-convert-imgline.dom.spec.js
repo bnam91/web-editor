@@ -8,7 +8,7 @@
  *   L4 goya-asset:// 원본 — 바꿈·다시 열기·되돌림 뒤 글자 그대로(손실 0)
  *   L5 [거절 남김] 빈 자리 · 자른 줄 · 원형 — 거절 · DOM 무변
  *   L6 바꾼 뒤 사람이 에셋 그림·높이를 바꾸면 — 되돌림 거절 «꼴을 바꾼 줄»(조용히 옛 그림으로 안 돌아감)
- *   L7 패널(대성 261128 ①) — 바꾸기 전 고른 것(옛 그리드 · 아무것도 안 고름)의 패널이 바꾼 뒤에도 그대로 · 에셋 속성 패널이 안 뜸(setAssetImageFromSrc 끝 showAssetProperties)
+ *   L7 패널(대성 261128 ①) — 바꾸기 전 고른 것(옛 그리드 · 아무것도 안 고름)의 패널이 바꾼 뒤에도 그대로 · 에셋 속성 패널이 안 뜸(setAssetImageFromSrc 끝 showAssetProperties) · 보이는 패널 머리 id = 호스트(섹션 패널 아님) · 덧붙는 고름 = 품은 섹션만(레이어 줄 길 layer-panel-items.js:881-882)
  *   L8 [알려진 차이 · 대성 261203 ㉮] 바꾼 뒤 열 비율 1:1 → 2:1 · 호스트 폭 좁힘 → 새 에셋 = 폭만 따라가고 높이는 px 그대로(앱 에셋 규약 — rebindAll 이 인라인 aspect-ratio 를 px 높이로 잠금 save-load.js:1429-1440 · 옛 틀은 그림 비율로 높이가 따라감) · 되돌림 = 옛 줄 그대로
  *   L9 고정 높이 행 안 이미지 줄(대성 261128) — 바꿈 · PNG 옛 = 새
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/gf-convert-imgline.dom.spec.js --workers=1 */
@@ -151,6 +151,9 @@ for (const [name, pre] of [['옛 그리드를 고른 채', 'gX'], ['아무것도
     // 고른 것 그대로(옛 그리드 id = 호스트 id gX) · 덧붙는 것 = 호스트를 품은 섹션뿐(프레임 고름 = 섹션도 고름 · 앱 길 layer-panel-items.js:881-882)
     const secId = await page.evaluate(() => document.getElementById('gX').closest('.section-block').id);
     expect(p1.sel.filter((id) => !(p0.sel.length && id === secId)), '고른 것 그대로').toEqual(p0.sel);
+    // 패널 = 바꾼 블럭(호스트) 패널 · 섹션 패널 아님(대성 261203) — 보이는 패널 머리 id 표(blockHeaderHTML · _helpers.js:498)
+    const ids = await page.evaluate(() => [...document.querySelectorAll('.prop-block-id')].filter((e) => e.offsetParent).map((e) => e.dataset.copyId));
+    expect(ids, '보이는 패널 머리 id').toEqual(pre ? [pre] : []);
     expect(errs).toEqual([]);
   });
 }
