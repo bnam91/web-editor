@@ -3369,6 +3369,8 @@ function _grdWirePadExclude(block) {
     /* ★표식도 적용도 «공용 한 벌»을 쓴다 — drag-utils 의 fullBleed 규약(에셋·카드·채팅·배너2·프레임).
        ⛔0928 초판은 dataset.usePadx ＋ 자체 계산이었다. 같은 일을 하는 것이 둘이면 계산 규칙이
          바뀔 때 한쪽만 고쳐진다 — 그래서 0929 에 이 한 벌로 합쳤다. */
+    /* 330-r8 프레임 자식 끄기 = 그리기의 넘김(330-r5 ②) 한 문으로 먼저 — 놓인 px 폭·x 를 정본으로 · flowBack 고쳐 씀(안 하면 키 없는 100% 가 ⌘⇧G 뒤 섹션 전폭) */
+    if (!cb.checked && block.dataset.fbW && block.dataset.fullBleed === 'true' && window.gridFreeFrameChild?.(block)) window.renderGridBlock?.(block);
     block.dataset.fullBleed = cb.checked ? 'true' : 'false';
     /* ★t2-08 A — 너비 키(gridWidth)가 있으면 렌더러가 그 폭을 이기고 전폭 흔적을 걷는다 ⇒ 켠 효과가 다음 다시 그리기(편집·⌘Z·다시 열기)에 사라졌다.
          폭을 정하면 전폭을 끄는 규칙(grid-block.js _gridDropFullBleedForManualWidth)의 «반대 방향» — 전폭을 켜면 정한 폭을 뗀다. */
@@ -3377,7 +3379,7 @@ function _grdWirePadExclude(block) {
          판정은 applyBlockFullBleed 가 쓰는 같은 자(effectiveSectionPadX). */
     /* ★t2-08 ⓐ — 자유 프레임 자식은 키(너비·x)를 안 지우고 다시 그리기만 — 렌더러가 켜면 프레임 끝까지, 끄면 원래 x·너비(grid-block.js gridFreeFrameChild) */
     const _hadFb = block.dataset.fbW !== undefined;
-    if (!cb.checked) delete block.dataset.fbW;   // ★330 끄면 Fixed 키도 — 자유 프레임 갈래 포함(리뷰 330-r1 ④)
+    if (!cb.checked) { delete block.dataset.fbW; if (window.gridFreeFrameChild?.(block)) delete block.dataset.fbMaxW; }   // ★330 끄면 Fixed 키도 — 자유 프레임 갈래 포함(리뷰 330-r1 ④) · 그 갈래는 clearBlockFullBleed 를 안 거치니 fbMaxW 도(330-r8)
     const _free = !!window.gridFreeFrameChild?.(block);
     const _hadW = !_free && cb.checked && block.dataset.gridWidth !== undefined && (window.effectiveSectionPadX?.(block) || 0) > 0;
     if (_free) window.renderGridBlock?.(block);
