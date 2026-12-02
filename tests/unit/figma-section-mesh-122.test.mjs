@@ -103,7 +103,10 @@ test('M6 렌더러 — 섹션 프레임 set_fill_color 뒤 · 블럭 순회 앞�
   const R = stripComments(read('figma-renderer/sangpe_to_figma.mjs'));
   assert.match(R, /import\s*\{[^}]*\bmeshPaints\b[^}]*\}\s*from\s*'\.\/gradient-paint\.mjs'/);
   const iFill = R.indexOf("run('set_fill_color', { nodeId: secFrame.id");
-  const iMesh = R.search(/run\('set_fills',\s*\{\s*nodeId:\s*secFrame\.id,\s*paints:\s*meshPaints\(section\.bgMesh\)/);
+  /* ★기대 바뀜(지디 diff 덧 261202) — meshPaints 결과를 먼저 받아 null 이면 set_fills 를 안 부른다(M9) ⇒ 부르는 꼴 = paints: _mp */
+  const iMp = R.search(/const\s+_mp\s*=\s*section\.bgMesh\s*\?\s*meshPaints\(section\.bgMesh\)\s*:\s*null/);
+  const iMesh = R.search(/if\s*\(_mp\s*&&\s*!run\('set_fills',\s*\{\s*nodeId:\s*secFrame\.id,\s*paints:\s*_mp\s*\}\)\)/);
+  assert.ok(iMp > 0 && iMesh > iMp, `meshPaints 를 먼저 받고(${iMp}) 있을 때만 set_fills(${iMesh})`);
   const iBlocks = R.indexOf('for (const block of section.blocks)');
   assert.ok(iFill > 0 && iMesh > iFill && iBlocks > iMesh, `차례 set_fill_color(${iFill}) < set_fills(${iMesh}) < 블럭(${iBlocks})`);
 });
@@ -149,4 +152,28 @@ test('M8 옛 플러그인(set_fills 없음) — 평균색 SOLID 한 장이 남�
   assert.equal(f.length, 1); assert.equal(f[0].type, 'SOLID');
   near(f[0].color.r, BASE.r, '평균색 그대로');
   assert.ok(src.length - OLD.length > 0, '[전제] 새 플러그인엔 set_fills 갈래가 있다(이걸 빼야 «옛» 이 된다)');
+});
+
+/* M9(지디 diff 덧 261202) — 꼴 틀린 bgMesh 면 set_fills 를 «아예» 안 부른다(null 을 넘기면 플러그인이 던지고 «옛 플러그인?» 로그가 까닭을 틀리게 말한다).
+   자: 렌더러 섹션 칠 구간(섹션 프레임 set_fill_color 줄 ~ `let blockY = 0;` 앞)을 떠서 가짜 run·hex·_hideFills 로 «실행»(모양 말고 행동). */
+test('M9 꼴 틀린 bgMesh → set_fills 호출 0 · 평균색 단색 그대로 · 좋은 bgMesh → set_fills 한 번(칠 5)', async () => {
+  const { meshPaints } = await gp();
+  const go = (bgMesh) => {
+    const R = read('figma-renderer/sangpe_to_figma.mjs');
+    const i = R.indexOf("  run('set_fill_color', { nodeId: secFrame.id"), j = R.indexOf('  let blockY = 0;', i);
+    const calls = [], logs = [];
+    const run = (cmd, p) => { calls.push([cmd, p]); return cmd === 'set_fills' && !p.paints ? null : { id: 'x' }; };
+    new Function('run', 'hex', '_hideFills', 'meshPaints', 'section', 'secFrame', 'console', R.slice(i, j))(
+      run, (c) => c, () => calls.push(['_hideFills']), meshPaints, { background: 'rgb(215, 215, 215)', bgMesh, blocks: [] }, { id: '1:1' }, { log: (m) => logs.push(String(m)) });
+    return { cmds: calls.map((c) => c[0]), calls, logs };
+  };
+  const bad = go({ base: 'rgb(215, 215, 215)', layers: MESH.layers.slice(0, 3) });
+  assert.deepEqual(bad.cmds, ['set_fill_color'], `꼴 틀림 = set_fills 0 (부른 것 ${JSON.stringify(bad.cmds)})`);
+  assert.equal(bad.calls[0][1].color, 'rgb(215, 215, 215)', '평균색 단색');
+  assert.ok(!bad.logs.some((m) => /옛 플러그인/.test(m)), `«옛 플러그인?» 로그 0 (${JSON.stringify(bad.logs)})`);
+  const good = go(MESH);
+  assert.deepEqual(good.cmds, ['set_fill_color', 'set_fills']);
+  assert.equal(good.calls[1][1].paints.length, 5);
+  const none = go(undefined);
+  assert.deepEqual(none.cmds, ['set_fill_color'], '메시 없는 섹션 = 옛 그대로');
 });
