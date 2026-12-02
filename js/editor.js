@@ -4,7 +4,7 @@ import { isShapeFrame, shapeFrameOf, resolveInsertFrame, anchorUnitOf } from './
 import { fitScale } from './fit-scale.js';
 import { clampChildIntoFrame } from './frame-geometry.js';   /* F2 — 붙여넣기 자리를 프레임 안으로(드래그 클램프와 «같은 함수») */
 import { setTextTypeClass, afterTextTypeChange } from './props/text-type-class.js';
-import { ALIGN_SELF_OF, applyTextFlowAlign } from './props/prop-text-wireup-align.js';   /* t7-03 — 가로 정렬 → align-self 사상표 한 자리 */
+import { ALIGN_SELF_OF, applyTextFlowAlign, textFlowBoxOf, flowBoxFull } from './props/prop-text-wireup-align.js';   /* t7-03 — 가로 정렬 → align-self 사상표 한 자리 */
 import { warnPendingVideoLossIf } from './io/pending-video-warn.js';   /* T-032: 미확정 영상 알림 단일 진실원(「한 번만」 래치 포함) */
 
 /* ═══════════════════════════════════
@@ -2674,9 +2674,10 @@ function alignSelectedToParent(dir) {
   blocks.forEach(b => {   // 선택 상태(.selected)는 그대로 유지
     /* 326 덧 ①(지디 리뷰 1회차) — 글(글 블럭·글 프레임)은 흐름 정렬 문 하나로(키+자리+자유 변형 다시 그림) · 상자 없음·절대면 옛 길 */
     const tb = b.classList.contains('text-block') ? b : b.dataset.textFrame === 'true' ? b.querySelector('.text-block') : null;
-    if (tb && applyTextFlowAlign(tb, dir)) return;
+    if (tb && (applyTextFlowAlign(tb, dir) || flowBoxFull(textFlowBoxOf(tb)))) return;   // 326-r4 ② 폭 꽉 참 = 아무것도 안 씀
     b.style.alignSelf = val;
   });
+  document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((x) => x.classList.toggle('active', x.dataset.floatAlign === dir[0]));   // 326-r4 ① Position 단추 클릭 길과 같은 갱신
   window.pushHistory?.('부모 기준 정렬');
   window.scheduleAutoSave?.();
 }

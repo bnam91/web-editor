@@ -17,12 +17,18 @@ export function textFlowBoxOf(tb) {
   if (tf) return tf;
   return tb.closest('.row') ? null : tb;
 }
+/* 326-r4 ② — 잰 폭이 부모 안쪽 폭을 다 차면 정렬해도 자리가 안 바뀐다(어림 % 문자열 비교 ⛔) */
+export function flowBoxFull(box) {
+  const p = box?.parentElement; if (!p) return false;
+  const cs = getComputedStyle(p);
+  return box.offsetWidth >= p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 1;
+}
 /** 326 덧 — 흐름 정렬 키(dataset.align · 에셋과 같은 키)와 alignSelf 를 «같이» 쓰는 유일한 문(지디 리뷰 ①②③).
  *  부르는 자: Position 산 단추 · ⌥A/S/D · MCP updateFrameBlock(키 있는 글 프레임 폭) · 자리 상자 없음·절대 요소 = false(아무 것도 안 씀 · 부르는 쪽이 옛 길). 이력은 부르는 쪽.
  *  ⛔글 정렬 단추(Typography)는 이 문을 안 부른다 — 글만 정렬 · 상자 안 옮김(지디 판정 (a) · 326-r2 · Figma 글 정렬과 같음). */
 export function applyTextFlowAlign(tb, a) {
   const box = textFlowBoxOf(tb);
-  if (!box || !ALIGN_SELF_OF[a] || getComputedStyle(box).position === 'absolute') return false;
+  if (!box || !ALIGN_SELF_OF[a] || getComputedStyle(box).position === 'absolute' || flowBoxFull(box)) return false;
   box.dataset.align = a;
   box.style.alignSelf = ALIGN_SELF_OF[a];
   const ft = window.ftStateOf?.(tb); if (ft) delete ft.alignSetByFt;   // 326-r2 ① — 이제 이 alignSelf 의 임자는 키 · 자유 변형 끌 때 «제 것»이라 지우지 않게

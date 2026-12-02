@@ -344,7 +344,8 @@ test('D5 ★모자이크 버튼은 «남아 있되» disabled, 블러가 active 
   expect(st.mosaicActive).toBe(false);
   expect(st.blurActive).toBe(true);
   expect(st.blurDisabled).toBe(false);
-  expect(st.mosaicCursor, '비활성 표시 CSS(.prop-align-btn:disabled)가 안 걸렸다').toBe('not-allowed');
+  // ★기대 바뀜(326-r4 ③ · 지디 ③ «막힌 칸 = 332·353 공용 막힘 줄 한 꼴(cursor default)»): 모자이크 = disabled + aria-disabled + 까닭 title(prop-shape.js:185) 막힌 칸이라 같은 꼴 · 옛 not-allowed
+  expect(st.mosaicCursor, '비활성 표시 CSS(공용 막힘 줄 .prop-align-btn[aria-disabled="true"])가 안 걸렸다').toBe('default');
   expect(st.refreshBtn).toBe(false);
   expect(st.dataMode, '★패널을 여는 것만으로 데이터가 바뀌면 안 된다').toBe('mosaic');
   expect(errs).toEqual([]);
