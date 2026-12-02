@@ -414,6 +414,12 @@ function _renderAutoPanel(ss) {
   const width  = _shownW();
   const height = ss.offsetHeight || parseInt(ss.dataset.height) || (isShapeFrame ? 100 : 520);
   const minWidth = minVisibleWidth(ss, width);   /* ★그 술어 하나에서 — ⛔여기 수를 적지 않는다 */
+  /* 62 ① 현빈 11762 «(나)» — 섹션 바로 아래 프레임은 섹션 안쪽 폭에서 멈춘다(칸 = 저장 = 화면 · 숨은 큰 값 0). 손잡이 상한(overlay-handles.js maxW)과 같은 자. 프레임 안 프레임은 옛 860 그대로(부모 clip). */
+  const maxWidth = (() => {
+    const si = ss.parentElement?.closest('.frame-block:not([data-text-frame])') ? null : ss.closest('.section-inner');
+    const cs = si && getComputedStyle(si), inner = si ? Math.round(si.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) : 0;
+    return inner > 0 ? Math.min(860, inner) : 860;
+  })();
   const hasBgImg = ss.style.backgroundImage && ss.style.backgroundImage !== 'none';
   /* FRAME-BG-CHECKER-OPTIONS-01 — 섹션 배경 절의 «체크 배경»·«체커 어둡게»를 그대로(prop-section.js · 같은 키·문구·어휘 · id 만 ss-*). */
   const _bgEmpty = ss.dataset.bgImgEmpty === '1';
@@ -542,7 +548,7 @@ function _renderAutoPanel(ss) {
       }),
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위·dataset.width/height 무변 · 비율 사슬 기본 끔 · 패딩 제외(꽉참) = 사슬 막힘 */
       sec('size', layoutSizeRowHTML({ prefix: 'ss', chain: { on: ratioLockOn(ss, false), blocked: ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null },
-        w: { id: 'ss-width-num', value: width, min: minWidth, max: 860 }, h: { id: 'ss-height-num', value: height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200 } })),
+        w: { id: 'ss-width-num', value: width, min: minWidth, max: maxWidth }, h: { id: 'ss-height-num', value: height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200 } })),
       sec('layout', `
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;">
         ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'ss-align-left' } })}
@@ -1071,7 +1077,7 @@ function _renderAutoPanel(ss) {
   /* ★표준 Layout L2 — 옛 bindSlider 두 쌍 자리(슬라이더 걷음) · 부품 배선(input = 바로 · change = 잘라 + 이력·저장 한 번 · 빈 칸 = 되돌림 · 라벨 끌기)
      비율 사슬(기본 끔 · dataset.ratioLock 다를 때만) · 막힘 = 패딩 제외 켬(꽉참 — 너비가 줄 폭) */
   const _ssLay = wireLayoutSection({
-    w: { numberId: 'ss-width-num', min: minWidth, max: 860, apply: (v) => applyWidth(v), read: () => parseInt(ss.dataset.width) || ss.offsetWidth },
+    w: { numberId: 'ss-width-num', min: minWidth, max: maxWidth, apply: (v) => applyWidth(v), read: () => parseInt(ss.dataset.width) || ss.offsetWidth },
     h: { numberId: 'ss-height-num', min: minHeight, max: 1200, apply: applyHeight, read: () => parseInt(ss.dataset.height) || ss.offsetHeight },
     chain: { id: 'ss-ratio', on: ratioLockOn(ss, false), set: (on) => setRatioLock(ss, on, false), blocked: () => (ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null) } });
 
