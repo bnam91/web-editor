@@ -51,6 +51,8 @@ import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.
    (`js/props/_typo-section.js` 머리말 · `tests/unit/typo-section-ssot.test.mjs` 가 그 정본을 잠근다).
    ★폰트 ★위젯도 ★같은 벌이다(`_font-picker.js` `wireFontPicker`) — 우리는 ★«적용»만 준다. */
 import { buildTypographySectionHtml } from './_typo-section.js';
+import { getSavedTextSelection, withTextSelection, clearTextSelection } from './_text-selection.js';   // 372 — 고른 글자 H(모달 rp119 와 같은 길)
+import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
 import { strokeSection } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
 import { renderPanel, sec } from './_panel-frame.js';
 import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
@@ -62,6 +64,7 @@ import { wireStrokeSection } from './prop-text-wireup-stroke.js';
 import {
   QUOTE_SHAPES, QUOTE_SHAPE_KEYS, QUOTE_DEFAULTS, QUOTE_LIMITS, clampQuote,
   quoteShapeOf, quoteShapesAll, quoteStrokeOf,
+  quoteIsPlaceholder,   // 372 — 안내문구 글엔 고른 글자 H 안 함
 } from '../blocks/quote-block.js';
 
 const L = QUOTE_LIMITS;
@@ -135,6 +138,9 @@ export function showQuoteProperties(block) {
   /* ★1012t1H5 — 텍스트블럭과 같은 단추 7 의 나머지 넷. 키 이름 = 단추 이름(dataset 이 진실 · quote-block.js _qtState 가 읽는다) */
   const underline = block.dataset.underline === '1';
   const highlight = block.dataset.highlight === '1';
+  /* 372(현빈 12173③) — 형광펜 켜짐 = 블럭 전체(dataset.highlight) «또는» 고른 글자(textHtml 의 span.tb-hl) */
+  const hlOn = highlight || /class="tb-hl"/.test(block.dataset.textHtml || '');
+  const hlColor = block.dataset.hlColor || getComputedStyle(block).getPropertyValue('--tb-hl-color').trim();
   const dot = block.dataset.dot === '1';
   const glow = block.dataset.glow === '1';
   const stroke = quoteStrokeOf(block);
@@ -241,7 +247,10 @@ export function showQuoteProperties(block) {
            ★단추만 켠다 — 색·높이·크기·세기 «옵션 칸»(show*Opts)은 안 켠다: 그 칸의 배선은 텍스트 글자칸(부분 span) 전제라
              인용구 dataset 모델로 옮기는 일은 따로다(⛔칸만 떠서 「눌리는데 안 먹는」 것을 만들지 않는다). 그리는 값 = CSS 기본값. */
         isUnderline: underline, showUnderline: true,
-        isHighlight: highlight, showHighlight: true,
+        isHighlight: hlOn, showHighlight: true,
+        /* 372 — 형광펜 색·바 높이·획 위치 칸(텍스트블럭과 같은 칸 · 값 = dataset hlColor·hlH·hlY → quote-block.js 가 --tb-hl-* 로 그림) */
+        showHighlightOpts: true, hlH: block.dataset.hlH ?? 100, hlY: block.dataset.hlY ?? 0,
+        hlColorHtml: colorFieldHTML({ idPrefix: 'qt-typo-hl-color', hex: _swatchHex(hlColor, hlColor), alpha: parseAlphaFromColor(hlColor) || 100 }),
         isDot: dot, showDots: true,
         isGlow: glow, showGlow: true,
         lh: lineHeight, ls: letterSpacing,
@@ -353,7 +362,7 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
      (B/I/S 와 같은 한계 그대로 — 글 전체에 걸린다). 그리는 자 = quote-block.js _qtTypoCss(밑줄) · _lineFx(H·점·글로우). */
   for (const [id, key] of [['qt-typo-bold-btn', 'bold'], ['qt-typo-italic-btn', 'italic'],
                            ['qt-typo-underline-btn', 'underline'], ['qt-typo-strike-btn', 'strike'],
-                           ['qt-typo-highlight-btn', 'highlight'], ['qt-typo-dot-btn', 'dot'],
+                           ['qt-typo-dot-btn', 'dot'],
                            ['qt-typo-glow-btn', 'glow']]) {
     const btn = document.getElementById(id);
     btn?.addEventListener('click', () => {
@@ -362,6 +371,54 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
       btn.setAttribute('aria-pressed', next ? 'true' : 'false');
       setDs(key, next ? '1' : null); commit();
     });
+  }
+
+  /* ── 372(현빈 12173③ «부분 선택영역만 안먹네 … 바높이나 획위치 조절») — H = 모달 rp119 와 같은 길 ──
+     고른 글자(인용구 글 편집 중 저장 선택)가 있으면 그 글자만 span.tb-hl 로 두르고 textHtml 로 커밋 ·
+     없으면 켜고 끄기 = 블럭 전체(dataset.highlight) · 끌 때는 고른 글자 획도 같이 걷는다(단추 하나가 «형광펜 있음»을 보이므로). */
+  const _qtSel = () => { const x = getSavedTextSelection(block); return (x && x.host.classList.contains('tb-qt-body') && !quoteIsPlaceholder(block)) ? x : null; };
+  const _qtCommitHtml = (host) => {
+    const html = sanitizeRichTextHtml(host.innerHTML, window.QUOTE_RICH_TEXT_OPTS);
+    window.commitQuoteText?.(block, block.dataset.text || '', richTextHasFormatting(html, window.QUOTE_RICH_TEXT_OPTS) ? html : '');
+  };
+  const HL_OPT_ROWS = ['qt-typo-hl-color-row', 'qt-typo-hl-h-row', 'qt-typo-hl-y-row'];
+  const _hlRows = (on) => { for (const k of HL_OPT_ROWS) { const e = document.getElementById(k); if (e) e.style.display = on ? 'flex' : 'none'; } };
+  document.getElementById('qt-typo-hl-code-row')?.remove();   // 372 — 스타일 번호 줄은 텍스트블럭 배선(인용구엔 없음) ⇒ 안 눌리는 칸을 세우지 않는다
+  const hlBtn = document.getElementById('qt-typo-highlight-btn');
+  hlBtn?.addEventListener('click', () => {
+    const x = _qtSel();
+    let on;
+    if (x) {
+      withTextSelection((range, host) => {
+        const sp = document.createElement('span'); sp.className = 'tb-hl';
+        try { range.surroundContents(sp); } catch (_) { sp.appendChild(range.extractContents()); range.insertNode(sp); }
+        _qtCommitHtml(host); return null;
+      }, { within: block });
+      clearTextSelection(); on = true;
+    } else {
+      on = !(block.dataset.highlight === '1' || /class="tb-hl"/.test(block.dataset.textHtml || ''));
+      if (on) block.dataset.highlight = '1';
+      else {
+        delete block.dataset.highlight;
+        const t = document.createElement('div'); t.innerHTML = block.dataset.textHtml || '';
+        t.querySelectorAll('span.tb-hl').forEach((sp) => sp.replaceWith(...sp.childNodes));
+        const h = sanitizeRichTextHtml(t.innerHTML, window.QUOTE_RICH_TEXT_OPTS);
+        window.commitQuoteText?.(block, block.dataset.text || '', richTextHasFormatting(h, window.QUOTE_RICH_TEXT_OPTS) ? h : '');
+      }
+    }
+    hlBtn.classList.toggle('active', on);
+    hlBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    _hlRows(on);
+    rerender(); commit();
+  });
+  /* 형광펜 색 · 바 높이(%) · 획 위치(px) — 슬라이더·숫자칸이 같은 값 · input = 그림만 · change = 저장 한 번 */
+  wireColorField('qt-typo-hl-color', { initialAlpha: 100, onApply: (c) => { block.dataset.hlColor = c; rerender(); }, onCommit: commit });
+  for (const [rid, nid, key, lim] of [['qt-typo-hl-h', 'qt-typo-hl-h-num', 'hlH', QUOTE_LIMITS.hlH], ['qt-typo-hl-y', 'qt-typo-hl-y-num', 'hlY', QUOTE_LIMITS.hlY]]) {
+    const r = document.getElementById(rid), n = document.getElementById(nid);
+    if (!r || !n) continue;
+    const sync = (v, save) => { const x = clampQuote(parseInt(v, 10), lim); r.value = n.value = String(x); block.dataset[key] = String(x); rerender(); if (save) commit(); };
+    r.addEventListener('input', () => sync(r.value, false)); r.addEventListener('change', () => sync(r.value, true));
+    n.addEventListener('input', () => { if (n.value !== '' && n.value !== '-') sync(n.value, false); }); n.addEventListener('change', () => sync(n.value, true));
   }
 
   // 줄간격 / 자간 — ★범위는 ★칸의 min/max 그대로(_typo-section 이 낸 그 수)
