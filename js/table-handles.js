@@ -553,6 +553,7 @@
   }, true);
   document.addEventListener('mousedown', (e) => {
     if (e.button === 2 || e.target.closest?.('.grd-headband[data-tbl-for]')) return;   // 우클릭 = 띠 그대로(블럭 메뉴가 «고른 띠»에 넣기 항목을 띄운다 · 308)
+    if (!e.target.closest?.('#canvas-area')) return;   // C4(미카사 65판) — 캔버스 밖(패널·툴바) 누름은 띠 그대로: 풀면 ⌫ 가 손 0 으로 흘러 editor.js 가 표 통째를 지운다
     for (const st of live.values()) st.band = null;
   }, true);
 
