@@ -28,14 +28,15 @@ async function open(page, kind, pre = '') {
 const P = '#panel-right';
 const secOf = (page, sel) => page.evaluate((sel) => document.querySelector(sel)?.closest('.prop-section[data-sec]')?.dataset.sec ?? null, sel);
 
-test('F1 Text — «GIF» 절이 따로 있고 머리 ＋ 가 곧 GIF 단추(#open-anim-btn)', async ({ page }) => {
+/* ★기대 바뀜(120+333 · 지디 판정 ⓐ 261201 · a8a572679 — GIF = 제 절·머리 ＋ 가 아니라 Export 절 몸 «애니메이션 GIF 만들기» 전폭 단추 · 에셋·그리드·슬라이드와 한 꼴 · gif-export-120-333 X1 이 잼) */
+test('F1 Text — GIF 단추(#open-anim-btn) = Export 절 몸 전폭 단추(머리 ＋ 아님 · 제 «GIF» 절 없음)', async ({ page }) => {
   const errs = await open(page, 'text');
   const r = await page.evaluate(() => {
     const b = document.getElementById('open-anim-btn'); const s = b?.closest('.prop-section[data-sec]');
-    return { inHead: !!b?.closest('.prop-sec-head'), title: s?.querySelector('.prop-sec-title-text')?.textContent, chain: b?.classList.contains('prop-chain-btn'),
-             bodyEmpty: (s?.querySelector('.prop-sec-body')?.textContent || '').trim() === '', visible: (b?.getClientRects().length || 0) > 0 };
+    return { inHead: !!b?.closest('.prop-sec-head'), sec: s?.dataset.sec, title: s?.querySelector('.prop-sec-title-text')?.textContent, chain: b?.classList.contains('prop-chain-btn'), anim: b?.classList.contains('prop-anim-btn'),
+             gifSec: [...document.querySelectorAll('#panel-right .prop-sec-title-text')].filter((t) => t.textContent.trim() === 'GIF').length, visible: (b?.getClientRects().length || 0) > 0 };
   });
-  expect(r).toEqual({ inHead: true, title: 'GIF', chain: true, bodyEmpty: true, visible: true });
+  expect(r).toEqual({ inHead: false, sec: 'export', title: 'Export', chain: false, anim: true, gifSec: 0, visible: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
