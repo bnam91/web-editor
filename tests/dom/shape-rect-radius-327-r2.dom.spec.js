@@ -32,10 +32,14 @@ const rkeys = (page) => page.evaluate(() => Object.fromEntries(Object.entries({ 
 test('327⑤r2 V1 ① 옛 Offset Path 문서 — 열기만 = 바이트 같음 · 패널 Corner radius 0', async ({ page }) => {
   const errs = await scene(page);
   /* 옛 offset-path.js(bf09978d9 :39)가 섹션에 바로 뜬 도형(posElOf = 블럭 자신)에 써 온 꼴 그대로 */
-  const before = await page.evaluate(() => { const b = document.getElementById(window.__rr); b.dataset.radius = '12'; b.style.borderRadius = '12px'; b.style.overflow = 'hidden';
-    const sec = b.closest('.section-block'); const html = sec.outerHTML; sec.remove(); document.getElementById('canvas').insertAdjacentHTML('beforeend', html); window.rebindAll?.(); return document.getElementById(window.__rr).outerHTML; });
+  /* 잣대 = 저장 바이트(serializeSectionClone — 고름 손잡이 같은 편집 전용 UI 는 안 담김) · 연 뒤 두 rAF(감시·bindBlock 다시 그림 지난 뒤) */
+  const ser = () => page.evaluate(() => { const sec = document.getElementById(window.__rr).closest('.section-block'); window.deselectAll?.(); const o = window.serializeSectionClone ? window.serializeSectionClone(sec) : sec.outerHTML; return typeof o === 'string' ? o : o.outerHTML; });
+  await page.evaluate(() => { const b = document.getElementById(window.__rr); b.dataset.radius = '12'; b.style.borderRadius = '12px'; b.style.overflow = 'hidden'; });
+  const saved = await ser();
+  expect(saved, '[전제] 저장본 = 옛 Offset Path 꼴').toContain('data-radius="12"');
+  await page.evaluate((html) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); c.insertAdjacentHTML('beforeend', html); window.rebindAll?.(); }, saved);
   await raf2(page); await raf2(page);
-  expect(await page.evaluate(() => document.getElementById(window.__rr).outerHTML), '★열기만 = 바이트 같음(옛 문서 뜻 보존)').toBe(before);
+  expect(await ser(), '★열기만 = 저장 바이트 같음(옛 문서 뜻 보존)').toBe(saved);
   await page.evaluate(() => { window.selectBlock(window.__rr); window.showShapeProperties(document.getElementById(window.__rr)); });
   expect(await page.locator('#shape-radius-number').inputValue(), '★옛 Offset Path 값을 새 Corner radius 로 안 읽음').toBe('0');
   expect(errs, errs.join(' | ')).toEqual([]);
