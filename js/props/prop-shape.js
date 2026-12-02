@@ -701,7 +701,10 @@ export function showShapeProperties(block) {
     /* ★327⑤ 사각형 Corner radius — 0 = 키 지움(옛 바이트) · 그리기 = refreshShapeInnerSVG 하나 */
     radius: shapeType === 'rectangle' ? { numberId: 'shape-radius-number', min: 0, max: SHAPE_R_MAX,
       apply: (v) => { if (v > 0) block.dataset.shapeRadius = String(v); else delete block.dataset.shapeRadius; window.refreshShapeInnerSVG?.(block); },
-      corners: { read: () => readCorners(block.dataset, 'shapeRadius', block.dataset.shapeRadius), apply: (a) => { writeCorners(block.dataset, 'shapeRadius', a); window.refreshShapeInnerSVG?.(block); } } } : undefined });
+      corners: { read: () => readCorners(block.dataset, 'shapeRadius', block.dataset.shapeRadius), apply: (a) => {   /* 리뷰 2회차 ② — 모서리 따로만 고쳐도 대표 한 값(data-shape-radius = 최대)을 같이 · 넷 다 0 = 키 지움(옛 바이트) */
+        const m = a ? Math.max(0, ...a.map((v) => Number(v) || 0)) : 0;
+        if (a && m > 0) { writeCorners(block.dataset, 'shapeRadius', a); block.dataset.shapeRadius = String(m); } else if (a) { writeCorners(block.dataset, 'shapeRadius', null); delete block.dataset.shapeRadius; } else writeCorners(block.dataset, 'shapeRadius', null);
+        window.refreshShapeInnerSVG?.(block); } } } : undefined });
   /* 갯수·간격 칸 — 옛 숫자 칸 배선 그대로(아래) + 라벨 끌기(input/change 를 그대로 쏜다) · 막힘(가림막 원 1개 · 별점 5개) = disabled(옛 마크업 자리) */
   [['shape-star-count-num', STAR_COUNT_MIN, STAR_COUNT_MAX, ratingOn], ['shape-star-gap-num', STAR_GAP_MIN, STAR_GAP_MAX, false],
    ['shape-ellipse-count-num', ELLIPSE_COUNT_MIN, ELLIPSE_COUNT_MAX, isRedact], ['shape-ellipse-gap-num', ELLIPSE_GAP_MIN, ELLIPSE_GAP_MAX, false],

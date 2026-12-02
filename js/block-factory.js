@@ -3099,12 +3099,15 @@ function refreshShapeInnerSVG(block) {
     const d = block.dataset, r0 = parseFloat(d.shapeRadius) || 0, rc = window.cornerRadii?.readCorners(d, 'shapeRadius', r0) || [r0, r0, r0, r0];
     if (rc.some((v) => v > 0)) {
       /* 크기 = 그려진 px · 숨은 자리(clientWidth 0)면 그릇 프레임 style px(프레임이 크기 주인 · 리뷰 ⑤) */
-      const fr = block.closest('.frame-block'), px = (v) => (/px$/.test(v || '') ? parseFloat(v) : 0);
-      const pw = svg.clientWidth || px(fr?.style.width), ph = svg.clientHeight || px(fr?.style.height);
+      /* 리뷰 2회차 ⑤ — 자기 상자 먼저(제 style px · 감싸개 없이 free 프레임에 절대 배치된 도형) → 바로 위 감싸개 → 가장 가까운 프레임 마지막 */
+      const px = (v) => (/px$/.test(v || '') ? parseFloat(v) : 0), boxes = [block, block.parentElement?.classList?.contains('frame-block') ? block.parentElement : null, block.closest('.frame-block')];
+      const size = (k) => boxes.reduce((n, el) => n || px(el?.style[k]), 0);
+      const pw = svg.clientWidth || size('width'), ph = svg.clientHeight || size('height');
       if (pw > 0 && ph > 0) opts = { radii: rc, pw, ph }; else _keepInner = true;
-      block.style.setProperty('--shape-r', rc.map((v) => v + 'px').join(' '));   // 리뷰 ④ — 이미지 자름·블러 둥긂(editor-blocks.css «--shape-r»)
+      const lim = pw > 0 && ph > 0 ? Math.min(pw, ph) / 2 : Infinity;   // 리뷰 2회차 ④ — path 와 같은 깎은 값(모서리마다 짧은 변 절반 · _roundRectPath)
+      block.style.setProperty('--shape-r', rc.map((v) => Math.min(lim, Math.max(0, v)) + 'px').join(' '));   // 리뷰 ④ — 이미지 자름·블러 둥긂(editor-blocks.css «--shape-r»)
       _watchRoundRect(svg);
-    } else if (block.style.getPropertyValue('--shape-r')) block.style.removeProperty('--shape-r');
+    } else if (block.style.getPropertyValue('--shape-r')) { block.style.removeProperty('--shape-r'); if (block.getAttribute('style') === '') block.removeAttribute('style'); }   // 리뷰 2회차 ③ — 빈 style="" 안 남김(안 만진 사각형과 같은 바이트)
   }
   if (type === 'rectangle' && !opts) {   // ★표준 Stroke 4-2b — 면별 키(stroke-look.js 와 같은 이름 · import 0 — 이 파일을 단독으로 올리는 하네스) 있을 때만 변마다 선
     const d = block.dataset, K = ['strokeWidthTop', 'strokeWidthRight', 'strokeWidthBottom', 'strokeWidthLeft'];
@@ -3305,8 +3308,9 @@ function convertAssetToRect(ab) {
   for (const k of ['overlayBlock', 'x', 'y']) if (ab.dataset[k] !== undefined) ss.dataset[k] = ab.dataset[k];
   const _c4 = window.cornerRadii?.readStyleCorners(ab) ?? null;   // 에셋 → 프레임: 네 값이면 넷 다 옮김(7-3 · 리뷰 ❻ · 왼위만 옮기지 않음)
   const r = _c4 ? Math.max(..._c4) : parseInt(ab.style.borderRadius) || 0;
-  if (r) { ss.dataset.radius = String(r); ss.style.borderRadius = r + 'px'; ss.style.overflow = 'hidden'; }
-  if (_c4) { window.cornerRadii.writeCorners(ss.dataset, 'radius', _c4); ss.style.borderRadius = window.cornerRadii.cornersCss(_c4); }
+  /* ★327⑤ 리뷰 2회차 ⑥ — 둥글기 = 사각형 제 키(data-shape-radius · 모서리 따로 네 값)로 · 감싸개 옛 data-radius·border-radius 자름 안 씀(둥글기 둘·패널 0 표시 막음 · Figma 도 바꿀 때 cornerRadius 지킴) */
+  if (r) block.dataset.shapeRadius = String(r);
+  if (_c4) window.cornerRadii.writeCorners(block.dataset, 'shapeRadius', _c4);
   const sw = parseInt(ab.dataset.strokeWidth || '0'); if (sw > 0) { block.dataset.shapeStrokeWidth = String(sw); block.dataset.shapeStrokeColor = ab.dataset.strokeColor || '#000000'; }
   if (ab.dataset.bgColor) block.dataset.shapeColor = ab.dataset.bgColor;
   block.style.position = 'absolute'; block.style.left = '0'; block.style.top = '0';
@@ -5646,7 +5650,7 @@ function updateShapeBlock(blockId, partial = {}) {
     delete block.dataset.ellipseColors;
     delete block.dataset.ellipseShadow;
     /* ★327⑤ 리뷰 ② — 사각형 Corner radius 도 같은 까닭(swap 은 각진 기본 그림) · 모서리 따로 키·자름 변수까지 */
-    delete block.dataset.shapeRadius; window.cornerRadii?.writeCorners(block.dataset, 'shapeRadius', null); block.style.removeProperty('--shape-r');
+    delete block.dataset.shapeRadius; window.cornerRadii?.writeCorners(block.dataset, 'shapeRadius', null); block.style.removeProperty('--shape-r'); if (block.getAttribute('style') === '') block.removeAttribute('style');
     applied.shapeType = partial.shapeType;
     // 이미지(에셋) 채우기 모드(0918 picker) — 면 없는 타입(선·화살표)이면 해제, 면 있으면 모양 clip 을 새 타입으로
     if (block.dataset.shapeFill) {
