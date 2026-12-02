@@ -604,6 +604,8 @@ export function alignFlowBlock(b, dir) {
     b.dataset.align = dir;                           // prop-asset.js:322
     b.style.alignSelf = selfMap[dir];
   } else {
+    const tfTb = b.dataset.textFrame === 'true' ? b.querySelector('.text-block') : null;
+    if (tfTb) window.applyTextFlowAlign?.(tfTb, dir);   // 326-r3 ② 글 프레임 = 키+자리 한 문(아래 alignSelf 는 같은 값 · 함수 끝까지 그대로 흐름)
     if (_alignFreeLayoutContents(b, dir)) return;    // 꽉 찬 자유배치 래퍼(그룹) — 안쪽 묶음을 민다
     b.style.alignSelf = selfMap[dir];                // 범용 fallback (무해)
   }
