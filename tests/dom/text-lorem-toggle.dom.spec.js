@@ -211,3 +211,64 @@ test('D12 진짜 글 → 켬 → ⌘Z → ⇧⌘Z → 끔 = 원래 글 바이트
   expect(u, '★끔 = 원래 글 그대로').toBe(a0.html);
   expect(errs).toEqual([]);
 });
+
+/* ══ DUMMY-TEXT-RESTORE-PERSIST-01(현빈 11752 «(나)» · 지디 261202 · 189 곁) — 켜기 전 글을 «파일에도»
+ *   새 키 data-lorem-before(JSON {html, ph}) · 켤 때만 씀 · 끄면 지움 · 표식이 버려지면(사용자 글) 같이 버림.
+ * D13 진짜 글 → 켬 → 저장본(섹션 HTML) → 새 창(메모리 0)에서 다시 열기 → 끔 = 원래 글 바이트 그대로 · 끈 뒤 새 키 0
+ * D14 바이트: 안 켠 블럭 = 새 키 0 · 옛 저장본(표식만 · 새 키 없음) 다시 열고 끔 = 옛 꼴(빈 글) · 새 키 0 · 오류 0
+ * D15 켬 → 한 글자 고침(사용자 글) → 표식과 같이 새 키도 버림(지킴 — 옛 판엔 키가 없어 초록)
+ * 양성대조: 46f608b19 → D13 빨강(다시 연 뒤 끔 = 빈 글). */
+async function reopen(page, html) {
+  const p2 = await page.context().newPage();
+  await p2.setViewportSize({ width: 1600, height: 1100 });
+  const errs = await bootApp(p2);
+  await p2.evaluate((html) => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    c.insertAdjacentHTML('beforeend', html); window.rebindAll?.(); window.applyZoom?.(100);
+    window.deselectAll(); window.showTextProperties?.(document.getElementById('tbL'));
+  }, html);
+  await p2.waitForFunction(() => !!document.getElementById('txt-lorem-toggle'), null, { timeout: 5000 });
+  return { p2, errs };
+}
+const saved = (page) => page.evaluate(() => document.getElementById('sL').outerHTML);
+
+test('D13 진짜 글 → 켬 → 저장 → 다시 열기 → 끔 = 원래 글 바이트 그대로', async ({ page }) => {
+  const errs = await scene(page, 600);
+  await page.evaluate(() => { const e = document.querySelector('#tbL [class^="tb-"]'); e.innerHTML = '진짜 <b>글</b> 첫 줄<br>둘째 줄 &amp; 끝'; delete e.dataset.isPlaceholder; });
+  const a0 = await st(page);
+  await click(page);
+  expect((await st(page)).pressed, '[전제] 켬').toBe('true');
+  const { p2, errs: e2 } = await reopen(page, await saved(page));
+  expect(await p2.getAttribute('#txt-lorem-toggle', 'aria-pressed'), '[전제] 다시 연 뒤 = 켬(표식)').toBe('true');
+  await p2.click('#txt-lorem-toggle'); await raf(p2);
+  const u = await p2.evaluate(() => { const b = document.getElementById('tbL'), e = b.querySelector('[class^="tb-"]'); return { html: e.innerHTML, ph: e.dataset.isPlaceholder ?? null, lorem: b.dataset.lorem ?? null, before: b.dataset.loremBefore ?? null }; });
+  expect(u, '★다시 연 뒤 끔 = 원래 글 바이트 그대로 · 표식·새 키 0').toEqual({ html: a0.html, ph: a0.ph, lorem: null, before: null });
+  expect([errs, e2]).toEqual([[], []]);
+});
+
+test('D14 안 켠 블럭·옛 저장본 = 새 키 0 · 옛 저장본 끔 = 옛 꼴', async ({ page }) => {
+  const errs = await scene(page, 600);
+  expect(await saved(page), '★안 켠 블럭 = 새 키 0').not.toContain('data-lorem-before');
+  await click(page);
+  await click(page);
+  expect(await saved(page), '★켬 → 끔 = 새 키 0').not.toContain('data-lorem-before');
+  await click(page);
+  const old = await page.evaluate(() => { const s = document.getElementById('sL').cloneNode(true); delete s.querySelector('#tbL').dataset.loremBefore; return s.outerHTML; });   // 옛 판이 저장한 꼴(표식만)
+  const { p2, errs: e2 } = await reopen(page, old);
+  await p2.click('#txt-lorem-toggle'); await raf(p2);
+  const on = await st(page);
+  const u = await p2.evaluate(() => { const b = document.getElementById('tbL'); return { text: b.querySelector('[class^="tb-"]').textContent, lorem: b.dataset.lorem ?? null, before: b.dataset.loremBefore ?? null }; });
+  expect([u.text !== on.text, u.lorem, u.before], `★옛 저장본 끔 = 더미 걷힘(빈 글·안내 = 옛 꼴) · 키 0 «${u.text.slice(0, 40)}»`).toEqual([true, null, null]);
+  expect([errs, e2]).toEqual([[], []]);
+});
+
+test('D15 켬 → 사용자 글로 고침 = 표식과 같이 새 키 버림', async ({ page }) => {
+  const errs = await scene(page, 600);
+  await click(page);
+  const k = await page.evaluate(() => {
+    const b = document.getElementById('tbL'); b.querySelector('[class^="tb-"]').appendChild(document.createTextNode(' x'));
+    window.loremMark(b); return { lorem: b.dataset.lorem ?? null, before: b.dataset.loremBefore ?? null };
+  });
+  expect(k, '★사용자 글 = 표식·새 키 둘 다 0').toEqual({ lorem: null, before: null });
+  expect(errs).toEqual([]);
+});
