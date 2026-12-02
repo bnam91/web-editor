@@ -4,6 +4,7 @@
  * Q2 밖에서 바뀜 → changed true · 묻기는 쓰기 0(파일 = 밖의 판 그대로) · 묻기 뒤 저장도 여전히 거절(도장을 «새 바탕»으로 안 바꿈)
  * Q3 같은 내용을 밖이 다시 씀(iCloud 꼴) → changed false(거짓 경보 0 · 저장 직전 비교와 같은 자)
  * Q4 이번 실행에 안 읽은(도장 없는) 프로젝트 · 없는 id → changed false
+ * Q5 (리뷰 53-r1 ①) 바뀜이면 파일 도장(stamp)을 준다 — 밖이 «또» 쓰면 도장이 다르다(렌더러 «나중에» 가 같은 판을 다시 안 묻는 자)
  * 양성대조: 핸들러가 없는 판(train 바닥) → Q1~Q4 빨강(invoke 거절).
  */
 'use strict';
@@ -35,8 +36,9 @@ test('Q2 밖에서 바뀜 → changed true · 쓰기 0 · 뒤 저장도 거절',
   const id = await saved();
   outside(id, JSON.stringify(proj(id, '밖')));
   const before = fs.readFileSync(P(id), 'utf8');
-  assert.deepEqual(await check(id), { ok: true, changed: true });
-  assert.deepEqual(await check(id), { ok: true, changed: true }, '두 번 물어도 같다(묻기가 도장을 안 바꾼다)');
+  const r1 = await check(id), r2 = await check(id);
+  assert.deepEqual([r1.ok, r1.changed, typeof r1.stamp], [true, true, 'string']);
+  assert.deepEqual(r2, r1, '두 번 물어도 같다(묻기가 도장을 안 바꾼다 · 파일 도장도 같다)');
   assert.equal(fs.readFileSync(P(id), 'utf8'), before, '★묻기가 파일을 썼다');
   const r = await H.invoke('projects:save', proj(id, '내편집'));
   assert.deepEqual([r.ok, r.reason], [false, 'changed_outside'], '★묻기 뒤 저장이 밖의 판을 덮었다');
@@ -52,4 +54,13 @@ test('Q4 도장 없는 프로젝트 · 없는 id → changed false', async () =>
   outside(id, JSON.stringify(proj(id, '밖')));
   assert.deepEqual(await check(id), { ok: true, changed: false });
   assert.deepEqual(await check('proj_none_9999'), { ok: true, changed: false });
+});
+test('Q5 바뀜 = 도장 · 밖이 또 쓰면 다른 도장', async () => {
+  const id = await saved();
+  outside(id, JSON.stringify(proj(id, '밖')));
+  const a = await check(id);
+  outside(id, JSON.stringify(proj(id, '밖이 또 · 길이도 다름')));
+  const b = await check(id);
+  assert.deepEqual([a.changed, b.changed], [true, true]);
+  assert.ok(a.stamp && b.stamp && a.stamp !== b.stamp, `★도장이 같다 ${a.stamp} ${b.stamp}`);
 });
