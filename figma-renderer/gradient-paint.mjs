@@ -120,3 +120,19 @@ function _boxGradientPaint(model, w, h) {
   }
   return { type: 'GRADIENT_LINEAR', stops: figmaStops(model.stops, range), gradientTransform: T };
 }
+
+/** 0.9.14 122 SECTION-MESH-FIGMA — 섹션 배경 메시(앱 js/props/prop-section.js sectionMeshCss) → 칠 5겹 [SOLID 바탕, BL, BR, TR, TL].
+ *  입력 = 내보내기 bgMesh { base:'rgb(…)', layers:[{x,y,rx,ry(단위 % · 100 = 상자 폭·높이), stops:[{color,offset,opacity}]}×4 TL·TR·BR·BL] }.
+ *  CSS `ellipse rx% ry% at x% y%` 는 정규좌표 타원이라 변환이 크기와 무관: 그라데이션 공간 (0.5,0.5)에서 거리 0.5 = t 1(radialTransform 과 같은 규약).
+ *  차례: CSS 는 첫 겹(TL)이 맨 위 · Figma fills 는 끝이 맨 위 ⇒ 뒤집음 · 섞기 NORMAL(앱 MESH_BLEND normal). 꼴이 틀리면 null(렌더러는 바탕 단색 그대로). */
+export function meshPaints(mesh) {
+  const L = mesh && Array.isArray(mesh.layers) ? mesh.layers : null;
+  if (!L || L.length !== 4) return null;
+  const ok = (l) => l && [l.x, l.y, l.rx, l.ry].every(Number.isFinite) && l.rx > 0 && l.ry > 0 && Array.isArray(l.stops) && l.stops.length >= 2;
+  if (!L.every(ok)) return null;
+  const radial = (l) => {
+    const a = 50 / l.rx, d = 50 / l.ry;
+    return { type: 'GRADIENT_RADIAL', stops: figmaStops(l.stops), gradientTransform: [[a, 0, 0.5 - a * l.x / 100], [0, d, 0.5 - d * l.y / 100]] };
+  };
+  return [{ type: 'SOLID', color: _colorOf(mesh.base) }, ...L.slice().reverse().map(radial)];
+}

@@ -14,7 +14,7 @@ import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import os from 'os';
-import { cssGradientToFigmaPaint } from './gradient-paint.mjs';
+import { cssGradientToFigmaPaint, meshPaints } from './gradient-paint.mjs';
 import { applyTextRanges } from './text-ranges.mjs';
 import { cornerRadiusCalls } from './corner-calls.mjs';   // 모서리 따로(7-3)
 import { applyFrameBgCrop } from './frame-bg-crop.mjs';   // 0.9.13 288
@@ -1827,6 +1827,8 @@ for (let si = 0; si < sections.length; si++) {
     continue;
   }
   run('set_fill_color', { nodeId: secFrame.id, color: hex(section.background || '#ffffff') });
+  // 122 섹션 배경 메시 — 칠 5겹(SOLID 평균 + RADIAL 4)으로 갈아 끼움 · 옛 플러그인(set_fills 없음)·꼴 틀림이면 run 이 null → 위 평균색 단색 그대로
+  if (section.bgMesh && !run('set_fills', { nodeId: secFrame.id, paints: meshPaints(section.bgMesh) })) console.log('   ⚠️ 메시 칠 실패(옛 플러그인?) → 평균색 단색');
   // 섹션 배경 이미지(텍스처 등) 있으면 image fill 적용
   if (section.bgImage) {
     const st = section.bgImage.startsWith('data:') ? 'base64' : 'url';
