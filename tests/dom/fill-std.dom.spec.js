@@ -897,8 +897,12 @@ test('D35 원·네모·별 스티커 — Figma JSON bg·둥글기·글·별 svg 
   expect(String(t.bg).toLowerCase(), '[지킴] 글 스티커 bg = bgColor').toBe('#12ab34');
   expect('fillHidden' in t, '[지킴] 안 숨기면 키 0(옛 D31)').toBe(false);
   // 옛 D36(85행) — 원 스티커·쿠폰 글 꼴 = 화면
-  const res = await page.evaluate((ids) => { const j = window.buildFigmaExportJSON(null); const find = (id) => { let hit = null; (function walk(o) { if (!o || typeof o !== 'object' || hit) return; if (o.id === id && o.type) { hit = o; return; } Object.values(o).forEach(walk); })(j); return hit; };
-    return ids.map((id) => { const e = find(id); const live = [...document.getElementById(id).querySelectorAll('.sticker-text, .tb-cpn-line')].filter((x) => (x.innerText || '').trim());
+  /* 규칙 충돌 정리(지디 GO ㉮ 261203): 69ccb27bd(0.9.13 · 11-26) «안내 글은 Figma JSON 에 안 실음»(isStillPlaceholderText · PNG 와 같은 판정)이
+     옛 D36(0ccaa12a0·1d31057c5 · 11-25)보다 뒤 — 화면 글 목록에서 안내문구 줄을 빼고 견준다. 새 쿠폰은 다섯 칸이 다 안내문구라 윗줄에 사용자 글을 넣어 양성 대조. */
+  const CPN_USER = '회원 특가 쿠폰';
+  await page.evaluate(({ id, txt }) => { const b = document.getElementById(id); window.commitCouponSlot(b, 'top', txt); window.renderCouponBlock(b); }, { id: ids[4], txt: CPN_USER });
+  const res = await page.evaluate(async (ids) => { const { isStillPlaceholderText } = await import('/js/io/capture-safety.js'); const j = window.buildFigmaExportJSON(null); const find = (id) => { let hit = null; (function walk(o) { if (!o || typeof o !== 'object' || hit) return; if (o.id === id && o.type) { hit = o; return; } Object.values(o).forEach(walk); })(j); return hit; };
+    return ids.map((id) => { const e = find(id); const live = [...document.getElementById(id).querySelectorAll('.sticker-text, .tb-cpn-line')].filter((x) => (x.innerText || '').trim() && !isStillPlaceholderText(x));
       return { kind: e?.kind, texts: (e?.texts || []).map((t) => ({ t: t.t, fs: t.fs, color: t.color, fw: t.fw, w: t.w, align: t.align })),
         live: live.map((x) => { const cs = getComputedStyle(x); return { t: x.innerText.trim(), fs: parseInt(cs.fontSize), color: cs.color, fw: parseInt(cs.fontWeight) }; }) }; }); }, [ids[0], ids[4]]);
   for (const r of res) {
@@ -911,6 +915,7 @@ test('D35 원·네모·별 스티커 — Figma JSON bg·둥글기·글·별 svg 
     }
   }
   expect(res[0].texts[0].align, '★스티커 글 가운데').toBe('CENTER');
+  expect(res[1].texts.map((x) => x.t), `★쿠폰 윗줄 사용자 글 «${CPN_USER}» 이 JSON 에 있다(양성 대조)`).toContain(CPN_USER);
   // 옛 D31 — 글 스티커 숨김 = fillHidden · 색 그대로
   await page.evaluate(async (id) => { const m = await import('/js/props/_fill-section.js'); const it = m.fillKindOf(document.getElementById(id)); m.fillSetHidden(it.block, it.k, true); }, ids[3]);
   const t1 = await entry(ids[3]);
