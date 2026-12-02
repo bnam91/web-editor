@@ -233,13 +233,11 @@ if (typeof window !== 'undefined') window.__minVisibleWidth = minVisibleWidth;
    ★★부르는 자 ★셋: ★변환 끝 · ★`applyPadX` · ★`applyWidth`. ⛔셋 중 하나라도 빠지면 ★값이 ★조용히 ★머문다
      (★실측: ★`applyWidth` 가 빠진 판에서 ★pad 100 고정 · 너비 400→860 일 때 ★그리드가 ★344 에 ★머물렀다). */
 function _stackDrawnW(c, base, frameW, pad) {
-  /* ★하한 — ★`minVisibleWidth` 하나에서. ★★`base` 로 ★한 번 더 ★가둔다:
-     ★자식이 ★하한보다 ★이미 ★좁으면(비도형 180px 등) ★하한을 그대로 쓰면 ★★pad 0 에서 ★넓어진다 */
-  const floor = Math.min(base, minVisibleWidth(c, base));
-  /* ★★그리고 ★«자기 상자»보다 ★넓을 수 ★없다 — ⛔이건 ★수 선택이 ★아니라 ★상자에서 ★나온다.
-     ★없으면: ★프레임을 ★400 으로 줄이고 pad 100 이면 ★그리드가 ★488px 로 남아 ★패딩 상자를 ★144px/쪽 ★침범하고
-     ★프레임 자체를 ★44px/쪽 ★벗어난다(★`overflow:hidden` 이라 ★잘려 ★보이기만 ★한다 · ★실측). */
-  return Math.min(Math.max(base - 2 * pad, floor), frameW - 2 * pad);
+  /* ★62 IAL-FRAME-SIZE-PAD-01(지디 11505 = Figma) — 위 클램프(현빈 10-11)를 걷었다: ★Fixed 자식(stackW = 사용자가 정한 폭)은
+     ★패딩·프레임 폭에 안 깎인다(실측: 사각 100 이 pad 20 → 60 · pad 60 → 20). 패딩은 «내용 칸»만 줄이고, 그 칸에 맞추는 건
+     ★Fill 자식(stackW 없음 · 폭 빈칸)이다 — CSS 가 하므로 이 함수에 안 온다(10-11 «패딩이 먹는다»는 Fill 에서 그대로).
+     넘친 부분은 부모 clip 규칙 몫. 부르는 자·서명은 그대로(변환 왕복 비교 :297 도 이 답을 쓴다). */
+  return base;
 }
 function _applyStackChildWidths(ss) {
   if (!ss || ss.dataset.freeLayout === 'true') return 0;
