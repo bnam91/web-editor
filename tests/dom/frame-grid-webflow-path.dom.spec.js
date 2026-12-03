@@ -27,6 +27,11 @@ async function scene(page, { colGap = 40, cellPad = 24 } = {}) {
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.();
     return { sec: sec.id, host: id, c0: h.children[0].id };
   }, { colGap, cellPad });
+  /* 줌 넘김이 끝날 때까지(지디 판정 261204 W5 뿌리 · 실측 ×20 중 1: 잰 때 칸 74px → 누른 때 185px = 40%→100%)
+     #canvas-scaler 는 transition: transform .15s(editor-canvas.css:325) · applyZoom(100) 은 그것을 안 끈다(editor.js:296 은 keepViewportCenter 때만)
+     ⇒ 넘김이 늦게 시작하면 waitStableRect 가 40% 자리에서 «멈췄다»고 보고 누름이 기본 제목(addSection 의 .tb-h2)에 맞는다. 고정 대기 0 — 넘김의 finished 를 기다린다 */
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
+    Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
   return { errs, ...ids };
 }
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));

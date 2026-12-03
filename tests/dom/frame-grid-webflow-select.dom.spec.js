@@ -28,6 +28,11 @@ async function scene(page) {
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.();
     return { host: id, c0: h.children[0].id, c1: h.children[1].id, nf: !!nf && h.children[1].contains(document.getElementById('nF')) };
   });
+  /* 줌 넘김이 끝날 때까지(지디 판정 261204 W5 뿌리 · 실측 ×20 중 1: 잰 때 칸 74px → 누른 때 185px = 40%→100%)
+     #canvas-scaler 는 transition: transform .15s(editor-canvas.css:325) · applyZoom(100) 은 그것을 안 끈다(editor.js:296 은 keepViewportCenter 때만)
+     ⇒ 넘김이 늦게 시작하면 waitStableRect 가 40% 자리에서 «멈췄다»고 보고 누름이 기본 제목(addSection 의 .tb-h2)에 맞는다. 고정 대기 0 — 넘김의 finished 를 기다린다 */
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
+    Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
   return { errs, ...ids };
 }
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
@@ -79,8 +84,19 @@ test('W4 #4 칸 안 글 더블클릭(아무것도 안 고른 채) = 바로 편�
 
 test('W5 #5 칸 빈 곳 더블클릭 = 칸 그대로 · 편집 아님', async ({ page }) => {
   const s = await scene(page); const p = await pt.cellCorner(page, s.c0);
+  // 지디 판정 261204 — 흔들림 뿌리 찾기: 누르기 직전 그 점의 elementFromPoint · 이벤트마다 e.target · 끝난 뒤 고른 것 · 글 블럭 목록(실패 때만 DBG 한 줄)
+  const pre = await page.evaluate(({ x, y }) => { const d = (e) => (e ? `${e.id || '-'}.${(e.className || '').toString().split(' ').slice(0, 2).join('.')}` : 'null');
+    window.__w5 = []; for (const t of ['pointerdown', 'mousedown', 'click', 'dblclick']) window.addEventListener(t, (e) => window.__w5.push(`${t}:${d(e.target)}`), true);
+    window.__w5d = d; window.__w5r = () => { const r = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b ? [Math.round(b.top), Math.round(b.bottom)] : null; };
+      return { fonts: document.fonts.status, c0: r(`#${window.__c0}`), h2: r('#canvas .tb-h2'), scroll: document.getElementById('canvas-area')?.scrollTop }; };
+    return d(document.elementFromPoint(x, y)); }, p);
+  const preR = await page.evaluate((c0) => { window.__c0 = c0; return window.__w5r(); }, s.c0);
   await page.mouse.dblclick(p.x, p.y); await frames2(page);
-  expect(await picked(page, s)).toEqual(['cell:0']);
+  const got = await picked(page, s);
+  if (JSON.stringify(got) !== JSON.stringify(['cell:0'])) console.log('DBG W5', JSON.stringify({ p, pre, preR, postR: await page.evaluate(() => window.__w5r()), got, ev: await page.evaluate(() => window.__w5),
+    after: await page.evaluate(({ x, y }) => window.__w5d(document.elementFromPoint(x, y)), p),
+    texts: await page.evaluate(() => [...document.querySelectorAll('#canvas .text-block')].map((t) => `${t.id}@${t.parentElement?.id}:${t.textContent.slice(0, 12)}`)) }));
+  expect(got).toEqual(['cell:0']);
   expect(await editing(page)).toBe(false);
   expect(s.errs).toEqual([]);
 });
