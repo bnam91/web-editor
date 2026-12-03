@@ -275,9 +275,9 @@ test('N4c 탭 전환 — 열 탭 정리 실패 = 못 읽은 판으로 쥠 · 두
     let threw = false;
     try { await window.switchTab(B); } catch (_) { threw = true; } finally { window.__disarm(); }
     const sv = await window.saveProjectToFile(window.serializeProject(), { projectId: B });
-    return { held: !!window.isTabFirstLoading?.(B), refused: sv?.reason === 'tab-not-loaded', fileA: JSON.stringify(files.get(A)) === orig.A, fileB: JSON.stringify(files.get(B)) === orig.B, savesB: saves.filter((x) => x === B).length, told: window.__told(), threw };
+    return { held: !!window.isTabFirstLoading?.(B), refused: sv?.reason === 'tab-not-loaded', fileA: JSON.stringify(files.get(A)) === orig.A, fileB: JSON.stringify(files.get(B)) === orig.B, savesB: saves.filter((x) => x === B).length, told: window.__told(), tabTold: window.__toasts.some((m) => m.includes('이 탭을 열지 않았')), threw };
   });
-  expect({ ...r, threw: undefined }, `★탭 전환 ${JSON.stringify(r)}`).toEqual({ held: true, refused: true, fileA: true, fileB: true, savesB: 0, told: true, threw: undefined });
+  expect({ ...r, threw: undefined }, `★탭 전환 ${JSON.stringify(r)}`).toEqual({ held: true, refused: true, fileA: true, fileB: true, savesB: 0, told: true, tabTold: true, threw: undefined });   // tabTold = r3 R3-6 — 탭 길은 화면이 «그대로» 아님 ⇒ 사실대로
 });
 
 test('N4d 협업 받은 섹션 — 정리 실패 = 안 붙임 · 화면·저장 바이트 그대로 · 알림', async ({ page }) => {
@@ -296,7 +296,8 @@ test('N4d 협업 받은 섹션 — 정리 실패 = 안 붙임 · 화면·저장 
   expect(r, `★협업 받은 섹션 ${JSON.stringify(r)}`).toEqual({ res: false, sameCanvas: true, sameSave: true, told: true });
 });
 
-/* undo 는 정리기 길에 안 넣는다(지디 r155) — 전제: 라이브 DOM 으로 들어오는 길이 «전부» 고정점일 때만 안전.
+/* (r155 «undo 는 정리기 길에 안 넣는다»는 리뷰 3회차에서 전제가 깨져 거둠 — 지금은 U2·U3 가 «되살림도 정리기를 지난다»를 잰다)
+ *   전제: 라이브 DOM 으로 들어오는 길이 «전부» 고정점일 때만 안전.
  *   U1 = 그 전제의 지킴: 열기 고정점으로 지은 라이브 → 편집 몇 번 → 스냅샷 문자열(getSerializedCanvas = pushHistory 가 쓰는 것)
  *   ① 다시 파싱해도 바이트 같음 ② 정리기 = 앱이 붙이는 섹션 툴바 단추 on 속성(로드 때 다시 붙임)만 빼고 바이트 같음 ③ 무해 표식 0 */
 test('U1 열기 고정점 → 편집 몇 번 → 스냅샷 문자열 = 다시 파싱·다시 정리해도 같음(툴바 단추 on 속성 빼고)', async ({ page }) => {
@@ -318,4 +319,232 @@ test('U1 열기 고정점 → 편집 몇 번 → 스냅샷 문자열 = 다시 �
   });
   expect(r.sections, '[양성대조] 편집이 섹션을 늘렸다').toBeGreaterThanOrEqual(3);
   expect({ reparse: r.reparse, sanSame: r.sanSame, nonToolbar: r.nonToolbar, marker: r.marker }, `★스냅샷 고정점 ${JSON.stringify(r)}`).toEqual({ reparse: true, sanSame: true, nonToolbar: [], marker: false });
+});
+
+/* ═══ SEC r4 — 리뷰 3회차 R3-1·R3-2·R3-4·R3-5·R3-6 · undo 정리(빨강: 544f1676e) · 무해 표식만(onsecmark · SECN4THROW) ═══ */
+
+/* R3-1 — 정리기 작업 문서(스크립트 꺼짐)와 편집 창(켜짐)이 «같게» 읽어야 고정점이 참이다 ⇒ 잣대 = 정리 결과를 «편집 창의» div 에 넣어도 on 속성 0 */
+const LIVE_CASES = [
+  ['noscript 속 주석 꼴', '<div>a<noscript><!-- </noscript><i onsecmark="1">m</i> --></noscript></div>'],
+  ['noscript 그릇', '<div>a<noscript><i onsecmark="1">m</i></noscript></div>'],
+  ['noembed·noframes·xmp 그릇', '<div>a<noembed>x</noembed><noframes>y</noframes><xmp>z</xmp></div>'],
+];
+for (const [name, html] of LIVE_CASES) {
+  test(`R3-1 ${name} — 정리 결과를 편집 창 div 에 넣어도 on 속성 0 · 그릇 0`, async ({ page }) => {
+    await boot(page);
+    const r = await page.evaluate((html) => {
+      const out = window.sanitizeCanvasHtml(html);
+      const live = document.createElement('div'); live.innerHTML = out;   // 편집 창 = 스크립트 켜짐 파싱
+      const on = [...live.querySelectorAll('*')].filter((e) => [...e.attributes].some((a) => a.name.startsWith('on'))).length;
+      return { on, box: live.querySelectorAll('noscript,noembed,noframes,xmp').length, out };
+    }, html);
+    expect({ on: r.on, box: r.box }, `★편집 창 파싱 ${r.out}`).toEqual({ on: 0, box: 0 });
+  });
+}
+
+/* R3-2 — 문자열 아닌 canvas(배열)는 받는 쪽 innerHTML 이 날 글로 바꾼다 ⇒ 정리기·열기·협업 모두 거부(N4 와 같은 «열지 않음 + 알림») */
+test('R3-2 열기 — 배열 canvas = 열기 거부 · state·화면 손 0 · 표식 0 · 알림', async ({ page }) => {
+  await boot(page); await arm(page);
+  const r = await page.evaluate(() => {
+    const c = document.getElementById('canvas');
+    const d = JSON.parse(window.serializeProject());
+    const b = { pages: window.state.pages, canvas: c.innerHTML };
+    d.pages = [{ ...d.pages[0], canvas: ['<section class="section-block" id="sec_r32"><div class="section-inner"><i onsecmark="1">m</i></div></section>'] }];
+    let threw = false; try { window.applyProjectData(d); } catch (_) { threw = true; }
+    let direct = 'ret'; try { window.sanitizeCanvasHtml(['<i onsecmark="1">m</i>']); } catch (_) { direct = 'threw'; }
+    return { threw, direct, samePages: window.state.pages === b.pages, sameCanvas: c.innerHTML === b.canvas, mark: !!c.querySelector('[onsecmark]'), told: window.__told() };
+  });
+  expect(r, `★배열 canvas ${JSON.stringify(r)}`).toEqual({ threw: true, direct: 'threw', samePages: true, sameCanvas: true, mark: false, told: true });
+});
+
+test('R3-2 협업 — 받은 섹션 html 이 배열 = 안 붙임 · 표식 0 · 알림', async ({ page }) => {
+  await boot(page); await arm(page);
+  const r = await page.evaluate(async () => {
+    const c = document.getElementById('canvas');
+    if (!c.querySelector('.section-block')) await window.addSection();
+    const sec = c.querySelector('.section-block');
+    const b = { canvas: c.innerHTML };
+    let res;
+    try { res = window.collabSync._internals.applyPatch({ pageId: window.state.currentPageId, sectionId: sec.id, hash: 'h_r32', seq: 1, html: [`<section class="section-block" id="${sec.id}"><div class="section-inner"><i onsecmark="1">m</i></div></section>`] }); }
+    catch (e) { res = 'threw'; }
+    return { res, sameCanvas: c.innerHTML === b.canvas, mark: !!c.querySelector('[onsecmark]'), told: window.__toasts.some((m) => m.includes('안전하게 읽지 못')) };
+  });
+  expect(r, `★협업 배열 ${JSON.stringify(r)}`).toEqual({ res: false, sameCanvas: true, mark: false, told: true });
+});
+
+/* R3-4 — 표 data-cell-align 은 편집 때 다시 그리는 thead/tbody 의 style 속성에 들어간다 ⇒ left/center/right 만 */
+test('R3-4 표 data-cell-align 에 표식 — 열고 머리·줄 고쳐 다시 그려도 표식 속성 0 · 가운데', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate(async () => {
+    const c = document.getElementById('canvas');
+    if (!c.querySelector('.section-block')) await window.addSection();
+    window.selectSection?.(c.querySelector('.section-block'));
+    const before = new Set(c.querySelectorAll('.table-block'));
+    await window.addTableBlock?.({ headers: ['a', 'b'], rows: [['1', '2']] });
+    const t0 = [...c.querySelectorAll('.table-block')].find((x) => !before.has(x));
+    if (!t0) return { err: '표 없음' };
+    const id = t0.id;
+    const d = JSON.parse(window.serializeProject()); const pg = d.pages.find((p) => p.id === d.currentPageId);
+    const doc = document.implementation.createHTMLDocument(''); const box = doc.createElement('div'); box.innerHTML = pg.canvas;
+    box.querySelector('#' + CSS.escape(id)).setAttribute('data-cell-align', 'center" onsecmark="1');
+    pg.canvas = box.innerHTML;
+    window.applyProjectData(d);
+    const res = window.updateTableBlock(id, { headers: ['h1', 'h2'], rows: [['x', 'y']] });
+    const t = document.getElementById(id);
+    return { ok: !!res?.ok, mark: t ? t.querySelectorAll('[onsecmark]').length : -1, align: t?.querySelector('tbody td')?.style.textAlign || '' };
+  });
+  expect(r.err, '[양성대조] 표를 지었다').toBeUndefined();
+  expect(r, `★표 정렬 ${JSON.stringify(r)}`).toEqual({ ok: true, mark: 0, align: 'center' });
+});
+
+/* R3-5 — await(스크래치 층 바꾸기) 사이에 갈 장 글이 바뀌어 정리가 실패하면: 안 옮김 · 화면·저장 바이트 그대로 · 알림
+ *   손 = 스크래치 층 바꾸기를 가짜로(기다리는 동안 갈 장 글에 SECN4THROW 를 넣는다 · 첫 부름만) */
+const armRace = (page) => page.evaluate(() => {
+  window.__twoClean = () => {
+    const d = JSON.parse(window.serializeProject()); const p0 = d.pages[0];
+    if (!p0.canvas.includes('section-block')) p0.canvas = '<section class="section-block" id="sec_r35a"><div class="section-inner"><div class="text-block" id="tb_r35a"><div class="tb-body">첫 쪽</div></div></div></section>';
+    d.pages = [p0, { ...p0, id: 'page_r35b', name: 'Page 2', canvas: '<section class="section-block" id="sec_r35b"><div class="section-inner">둘째 쪽</div></section>' }];
+    d.currentPageId = p0.id; return d;
+  };
+  window.__raceScratch = () => {
+    const orig = window.switchScratchPage; let n = 0;
+    window.switchScratchPage = async (...a) => {
+      if (n++ === 0) { const pg = window.state.pages.find((p) => p.id === 'page_r35b'); pg.canvas = '<section class="section-block" id="sec_r35b"><div class="section-inner">SECN4THROW</div></section>'; }
+      return orig?.(...a);
+    };
+    return () => { window.switchScratchPage = orig; };
+  };
+});
+
+test('R3-5 페이지 전환 — 기다리는 사이 갈 장이 바뀌어 정리 실패 = 안 옮김 · 화면·저장 그대로 · 알림', async ({ page }) => {
+  await boot(page); await arm(page); await armRace(page);
+  const r = await page.evaluate(async () => {
+    window.applyProjectData(window.__twoClean());
+    await window.__settle();
+    const c = document.getElementById('canvas');
+    const b = { pid: window.state.currentPageId, canvas: c.innerHTML };
+    const undoRace = window.__raceScratch();
+    window.__armThrow();
+    try { await window.switchPage('page_r35b'); } catch (_) {} finally { window.__disarm(); undoRace(); }
+    await window.__settle();
+    return { res: { samePid: window.state.currentPageId === b.pid, sameCanvas: c.innerHTML === b.canvas, told: window.__told() }, diff: window.__diffAt(b.canvas, c.innerHTML) };
+  });
+  expect(r.res, `★경합 페이지 전환 ${JSON.stringify(r)}`).toEqual({ samePid: true, sameCanvas: true, told: true });
+});
+
+test('R3-5 보던 쪽 지우기 — 기다리는 사이 옮겨 갈 장이 바뀌어 정리 실패 = 안 지움 · 화면 그대로 · 알림', async ({ page }) => {
+  await boot(page); await arm(page); await armRace(page);
+  const r = await page.evaluate(async () => {
+    window.applyProjectData(window.__twoClean());
+    await window.__settle();
+    const c = document.getElementById('canvas');
+    const b = { pid: window.state.currentPageId, n: window.state.pages.length, canvas: c.innerHTML };
+    const cf = window.confirm; window.confirm = () => true;
+    const undoRace = window.__raceScratch();
+    window.__armThrow();
+    try { await window.deletePage(b.pid); } catch (_) {} finally { window.__disarm(); undoRace(); window.confirm = cf; }
+    await window.__settle();
+    return { res: { samePid: window.state.currentPageId === b.pid, sameN: window.state.pages.length === b.n, sameCanvas: c.innerHTML === b.canvas, told: window.__told() }, diff: window.__diffAt(b.canvas, c.innerHTML) };
+  });
+  expect(r.res, `★경합 쪽 지우기 ${JSON.stringify(r)}`).toEqual({ samePid: true, sameN: true, sameCanvas: true, told: true });
+});
+
+/* R3-6 — 가지 전환이 거부되면 가게 이름도 옛 가지(안 되돌리면 옛 가지 편집이 새 이름 칸에 들어간다) */
+test('R3-6 가지 전환 거부 = 지금 가지 이름 그대로 · 화면 그대로', async ({ page }) => {
+  await boot(page); await arm(page);
+  const r = await page.evaluate(() => {
+    const c = document.getElementById('canvas');
+    const key = window.activeProjectId ? `web-editor-branches-${window.activeProjectId}` : 'web-editor-branches';   // branch-system.js getBranchKey 와 같은 꼴(모듈이라 전역 아님)
+    const d = JSON.parse(window.serializeProject());
+    const bad = { ...d, pages: [{ ...d.pages[0], canvas: '<section class="section-block" id="sec_r36"><div class="section-inner">SECN4THROW</div></section>' }] };
+    localStorage.setItem(key, JSON.stringify({ current: 'main', branches: { main: { snapshot: JSON.stringify(d), updatedAt: 1 }, dev: { snapshot: JSON.stringify(bad), updatedAt: 1 } } }));
+    const b = { canvas: c.innerHTML };
+    window.__armThrow();
+    try { window.switchBranch('dev'); } catch (_) {} finally { window.__disarm(); }
+    const cur = JSON.parse(localStorage.getItem(key) || '{}').current;
+    localStorage.removeItem(key);
+    return { cur, sameCanvas: c.innerHTML === b.canvas, told: window.__told() };
+  });
+  expect(r, `★가지 전환 거부 ${JSON.stringify(r)}`).toEqual({ cur: 'main', sameCanvas: true, told: true });
+});
+
+test('R3-6 도형 SVG 정리 거부 = 던지지 않고 {ok:false}', async ({ page }) => {
+  await boot(page); await arm(page);
+  const r = await page.evaluate(() => {
+    window.__armThrow();
+    let out; try { out = window.GRAPH_SHAPE.sanitizeShapeSvg('<svg viewBox="0 0 10 10"><text>SECN4THROW</text></svg>'); } catch (_) { out = 'threw'; } finally { window.__disarm(); }
+    return out === 'threw' ? 'threw' : { ok: out.ok };
+  });
+  expect(r, `★도형 SVG ${JSON.stringify(r)}`).toEqual({ ok: false });
+});
+
+/* undo — 리뷰 3회차가 «들어오는 길 전부 고정점» 전제를 깸 ⇒ 되살리는 칸도 정리기를 지난다
+ *   U2: 정리기 밖 입구(시험에선 직접 넣기)로 라이브에 든 표식 → 칸에 찍힘 → 지움 → ⌘Z = 블럭은 돌아오고 표식 속성 0
+ *   U3: 되살릴 칸 정리 실패 = 안 되살림 · 칸 자리(pos)·화면 그대로 · 알림 */
+const armUndo = (page, inner) => page.evaluate(async (inner) => {
+  const c = document.getElementById('canvas');
+  if (!c.querySelector('.section-block')) await window.addSection();
+  const si = c.querySelector('.section-block .section-inner');
+  window.pushHistory?.('U 전');
+  si.insertAdjacentHTML('beforeend', `<div class="text-block" id="tb_undo">${inner}</div>`);
+  window.pushHistory?.('U 넣음');
+  document.getElementById('tb_undo').remove();
+  window.pushHistory?.('U 지움');
+}, inner);
+
+test('U2 ⌘Z 되살림 = 정리기를 지남 — 정리기 밖 입구로 든 표식이 되살려도 속성 0 · 블럭은 돌아옴', async ({ page }) => {
+  await boot(page);
+  await armUndo(page, '<div class="tb-body"><i onsecmark="1">m</i></div>');
+  const r = await page.evaluate(() => {
+    window.undo();
+    const t = document.getElementById('tb_undo');
+    return { back: !!t, mark: document.querySelectorAll('#canvas [onsecmark]').length };
+  });
+  expect(r, `★⌘Z 되살림 ${JSON.stringify(r)}`).toEqual({ back: true, mark: 0 });
+});
+
+test('U3 ⌘Z 되살릴 칸 정리 실패 = 안 되살림 · 칸 자리·화면 그대로 · 알림', async ({ page }) => {
+  await boot(page); await arm(page);
+  await armUndo(page, '<div class="tb-body">SECN4THROW</div>');
+  const r = await page.evaluate(() => {
+    const c = document.getElementById('canvas');
+    const b = { pos: window.getHistoryTip().pos, canvas: c.innerHTML };
+    window.__armThrow();
+    let threw = false; try { window.undo(); } catch (_) { threw = true; } finally { window.__disarm(); }
+    return { threw, samePos: window.getHistoryTip().pos === b.pos, sameCanvas: c.innerHTML === b.canvas, back: !!document.getElementById('tb_undo'), told: window.__toasts.some((m) => m.includes('안전하게 읽지 못')) };
+  });
+  expect(r, `★⌘Z 거부 ${JSON.stringify(r)}`).toEqual({ threw: false, samePos: true, sameCanvas: true, back: false, told: true });
+});
+
+
+/* U4(지킴 · 지디 r167 덧) — ⌘Z 되살림이 정리기를 지나며 툴바 단추 onclick 을 걷어도, 열 때처럼 다시 붙어 «눌린다»
+ *   잣대: 되살린 뒤 모든 섹션의 📝·🔒·✨ 단추를 눌러(btn.click) 앱 함수가 불린 수 = 있는 단추 수 · 양성대조 = 📝·✨ 단추가 있다 */
+test('U4 ⌘Z 뒤 섹션 툴바 단추(📝·🔒·✨)가 눌린다 — 정리기가 걷은 onclick 을 다시 붙임', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate(async () => {
+    const c = document.getElementById('canvas');
+    if (!c.querySelector('.section-block')) await window.addSection();
+    window.pushHistory?.('U4 전');
+    await window.addSection();
+    window.pushHistory?.('U4 더함');
+    window.undo();
+    await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 300))));
+    const calls = { memo: 0, protect: 0, ai: 0 };
+    const keep = { m: window.toggleSectionMemoPopover, p: window.toggleSectionProtectionPopover, a: window.openAIFillUI };
+    window.toggleSectionMemoPopover = () => { calls.memo++; };
+    window.toggleSectionProtectionPopover = () => { calls.protect++; };
+    window.openAIFillUI = () => { calls.ai++; };
+    const has = { memo: 0, protect: 0, ai: 0 };
+    try {
+      for (const sec of c.querySelectorAll('.section-block')) {
+        const tb = sec.querySelector(':scope > .section-toolbar'); if (!tb) continue;
+        for (const [k, sel] of [['memo', '.st-memo-btn'], ['protect', '.st-protected-btn'], ['ai', '.st-ai-fill-btn']]) {
+          const b = tb.querySelector(sel); if (b) { has[k]++; b.click(); }
+        }
+      }
+    } finally { window.toggleSectionMemoPopover = keep.m; window.toggleSectionProtectionPopover = keep.p; window.openAIFillUI = keep.a; }
+    return { has, calls, rawOn: c.querySelectorAll('.st-btn[onclick]').length };
+  });
+  expect(r.has.memo > 0 && r.has.ai > 0, `[양성대조] 📝·✨ 단추가 있다 ${JSON.stringify(r)}`).toBe(true);
+  expect(r.calls, `★⌘Z 뒤 단추 눌림 ${JSON.stringify(r)}`).toEqual(r.has);
 });
