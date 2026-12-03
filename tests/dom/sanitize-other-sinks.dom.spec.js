@@ -2,9 +2,13 @@
  *   표식 = 무해 속성 onsecmark(이름만 on… · 실행 0) · 재현 문자열 0.
  *   O1 canvas <style>(편집기 문서 전체에 먹는 CSS · 리뷰 2회차 N3) = 걷음 · style 속성은 그대로(양성)
  *   O2 템플릿 넣기(_loadCanvas 한 곳) · O3 컴포넌트 선반 · O4 붙여넣기(내부 클립보드) · O5 마켓 스크래치 그림 겹 · O6 온라인/MCP 아이콘 svg
- *   G1·G2(지킴) — 정리기가 툴바 단추 onclick 속성을 걷어도 템플릿 넣기·붙여넣기 뒤 📝·🔒 단추가 «눌린다»(rebindAll 안 지나는 두 문) */
+ *   G1·G2(지킴) — 정리기가 툴바 단추 onclick 속성을 걷어도 템플릿 넣기·붙여넣기 뒤 📝·🔒 단추가 «눌린다»(rebindAll 안 지나는 두 문)
+ *   리뷰 7회차: O7-1 떼어낸 템플릿 창 미리보기 · O7-2 아이콘 고르개 격자·미리보기 · O7-3 <link> · O7-4 단일 붙여넣기 거부 = 손 0
+ *     O7-5 Figma 가져오기 거부 프레임 안 들어옴 · 템플릿 거부 알림 1 · 가리키기 API 거부 표시 */
+const fs = require('fs');
+const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, ROOT, ORIGIN } = require('./_root-harness.js');
 
 const MARK = '<i onsecmark="1">m</i>';
 const SEC = (id, inner) => `<div class="section-block" id="${id}"><div class="section-inner">${inner}</div></div>`;
@@ -132,4 +136,106 @@ test('G2(지킴) 섹션 붙여넣은 뒤 사본의 📝·🔒 단추가 눌린�
   const r = await clickToolbar(page, secId);
   expect(r.has.memo, `[양성대조] 📝 단추가 있다 ${JSON.stringify(r)}`).toBeGreaterThan(0);
   expect(r.calls, `★붙여넣기 뒤 단추 ${JSON.stringify(r)}`).toEqual(r.has);
+});
+
+test('O7-1 떼어낸 템플릿 창 미리보기 — 템플릿 글의 표식 0 · 섹션은 보임', async ({ page }) => {
+  await page.route(`${ORIGIN}/**`, (r) => {
+    const f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname));
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
+    const ext = path.extname(f);
+    return r.fulfill({ contentType: ext === '.js' ? 'application/javascript' : ext === '.html' ? 'text/html' : ext === '.css' ? 'text/css' : 'text/plain', body: fs.readFileSync(f) });
+  });
+  await page.addInitScript((html) => {
+    const api = { loadTemplateIndex: async () => [{ id: 'tpl_o71', name: 'O71', type: 'section', folder: '', createdAt: 1 }], loadTemplateCanvas: async () => html };
+    window.electronAPI = new Proxy(api, { get: (t, k) => (k in t ? t[k] : async () => null) });
+  }, SEC('sec_o71', MARK));
+  await page.goto(`${ORIGIN}/pages/template-browser.html`);
+  await page.waitForFunction(() => window.loadTemplates?.().length > 0 && typeof _selectBrowserTemplate === 'function', null, { timeout: 10000 });
+  await page.waitForLoadState('load');   // module(정리기) 실린 뒤
+  const r = await page.evaluate(async () => {
+    await _selectBrowserTemplate('tpl_o71');
+    const pv = document.getElementById('tpl-browser-preview-canvas');
+    return { sec: !!pv?.querySelector('#sec_o71'), mark: document.querySelectorAll('[onsecmark]').length };
+  });
+  expect(r, `★별창 미리보기 ${JSON.stringify(r)}`).toEqual({ sec: true, mark: 0 });
+});
+
+test('O7-2 아이콘 고르개(검색만) — 격자·고른 미리보기 표식 0 · 그림은 남음', async ({ page }) => {
+  await page.route('https://api.iconify.design/**', (r) => {
+    const u = new URL(r.request().url()), p = u.pathname;
+    const json = (o) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
+    if (p === '/search') return json({ icons: ['mdi:o72'], total: 1 });
+    if (p === '/mdi.json') return json({ prefix: 'mdi', width: 24, height: 24, icons: { o72: { body: '<g onsecmark="1"><path fill="currentColor" d="M0 0h24v24H0z"/></g>' } } });
+    return r.fulfill({ status: 404, body: '' });
+  });
+  await bootApp(page);
+  await page.evaluate(() => window.openIconifyModal());
+  await page.fill('#iconify-search-input', 'o72');
+  await page.waitForFunction(() => !!document.querySelector('#iconify-grid .iconify-icon-cell[data-icon-name="mdi:o72"] svg'), null, { polling: 100, timeout: 8000 });
+  const grid = await page.evaluate(() => ({ mark: document.querySelectorAll('#iconify-grid [onsecmark]').length, path: !!document.querySelector('#iconify-grid svg path') }));
+  await page.click('#iconify-grid .iconify-icon-cell[data-icon-name="mdi:o72"]');
+  const pv = await page.evaluate(() => ({ mark: document.querySelectorAll('#iconify-selected-preview [onsecmark]').length, path: !!document.querySelector('#iconify-selected-preview svg path') }));
+  expect({ grid, pv }, `★고르개 ${JSON.stringify({ grid, pv })}`).toEqual({ grid: { mark: 0, path: true }, pv: { mark: 0, path: true } });
+});
+
+test('O7-3 canvas <link> = 열 때 걷음(rel 무엇이든)', async ({ page }) => {
+  await bootApp(page);
+  const r = await page.evaluate((html) => {
+    const d = JSON.parse(window.serializeProject());
+    d.pages = [{ ...d.pages[0], canvas: html }];
+    window.applyProjectData(d);
+    return { link: document.querySelectorAll('#canvas link').length, sec: !!document.getElementById('sec_o73') };
+  }, SEC('sec_o73', '<link rel="stylesheet" href="o73.css"><link rel="preload" href="o73b.css" as="style"><div>x</div>'));
+  expect(r, `★link ${JSON.stringify(r)}`).toEqual({ link: 0, sec: true });
+});
+
+test('O7-4 섹션 하나 붙여넣기 — 조각 정리 거부 = 손 0(안 던짐 · 섹션 수·글 그대로)', async ({ page }) => {
+  await bootApp(page);
+  const r = await page.evaluate(async () => {
+    const c = document.getElementById('canvas');
+    if (!c.querySelector('.section-block')) await window.addSection();
+    const sec = c.querySelector(':scope > .section-block');
+    window.selectSectionWithModifier(sec, { shiftKey: false, metaKey: false, ctrlKey: false });
+    window.copySelected();
+    const n0 = c.querySelectorAll(':scope > .section-block').length, t0 = c.textContent;
+    const keep = window.sanitizeCanvasHtml;
+    window.sanitizeCanvasHtml = () => { throw new Error('O74 거부'); };
+    let threw = null;
+    try { window.pasteClipboard(); } catch (e) { threw = String(e).slice(0, 120); } finally { window.sanitizeCanvasHtml = keep; }
+    await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+    return { threw, added: c.querySelectorAll(':scope > .section-block').length - n0, sameText: c.textContent === t0 };
+  });
+  expect(r, `★붙여넣기 거부 ${JSON.stringify(r)}`).toEqual({ threw: null, added: 0, sameText: true });
+});
+
+test('O7-5a Figma 가져오기 — 정리 거부한 프레임은 안 들어옴 · 나머지는 들어옴', async ({ page }) => {
+  await bootApp(page);
+  const r = await page.evaluate(async () => {
+    const ij = await import('/js/io/import-figma-json.js');
+    const c = document.getElementById('canvas');
+    const keep = window.sanitizeCanvasHtml;
+    window.sanitizeCanvasHtml = (h) => { if (String(h).includes('O75REFUSE')) throw new Error('O75 거부'); return keep(h); };
+    let threw = null;
+    try { ij.importFigmaFrames([{ name: 'O75OK', width: 860, height: 100, children: [] }, { name: 'O75REFUSE', width: 860, height: 100, children: [] }], null, { preserveHistory: true }); }
+    catch (e) { threw = String(e).slice(0, 120); } finally { window.sanitizeCanvasHtml = keep; }
+    const names = [...c.querySelectorAll(':scope > .section-block')].map((s) => s.dataset.name);
+    return { threw, ok: names.includes('O75OK'), refused: names.includes('O75REFUSE') };
+  });
+  expect(r, `★Figma 거부 ${JSON.stringify(r)}`).toEqual({ threw: null, ok: true, refused: false });
+});
+
+test('O7-5b 템플릿 거부 — 알림 1 · 가리키기 API = 빈 목록과 다른 거부 표시', async ({ page }) => {
+  await bootApp(page); await armToasts(page);
+  const r = await page.evaluate(async (html) => {
+    window.electronAPI = Object.assign({}, window.electronAPI, { loadTemplateCanvas: async () => html });
+    const keep = window.sanitizeCanvasHtml;
+    window.sanitizeCanvasHtml = (h) => { if (String(h).includes('sec_o75b')) throw new Error('O75b 거부'); return keep(h); };
+    try {
+      await window.insertTemplate({ id: 'tpl_o75b', type: 'section', name: 'O75b' });
+      const toasts = window.__toasts.length;
+      const nodes = await window.listTemplateNodes('tpl_o75b');
+      return { toasts, isArr: Array.isArray(nodes), len: nodes.length, refused: nodes.refused === true };
+    } finally { window.sanitizeCanvasHtml = keep; }
+  }, SEC('sec_o75b', '<div>x</div>'));
+  expect(r, `★템플릿 거부 ${JSON.stringify(r)}`).toEqual({ toasts: 1, isArr: true, len: 0, refused: true });
 });

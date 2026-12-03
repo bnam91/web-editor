@@ -556,6 +556,7 @@ const R4_NEST = (id) => `<svg width="1" height="1"><g id="${id}" class="section-
 const R4_NEST_BARE = (id) => `<svg width="1" height="1"><g id="${id}"></g></svg>`;
 /* .section-inner 는 style «뒤»(div 는 svg 밖으로 빠져나오는 꼴이라 앞에 두면 style 이 HTML 쪽에서 읽힘) · 없으면 앱 다시 묶기(bindSectionDropZone)가 던진다 */
 /* OTHER-SINKS-01 뒤: 정리기가 style 을 걷어 이 꼴의 «나르는 그릇»이 없어짐(날 글로 직렬화되는 그릇 전부 걷힘) ⇒ R4-1 칸은 «찾기·넣기 결과» 지킴으로 남는다 · 들어온 짐 = data-r4box */
+/* 리뷰 7회차 INFO — 표식(mark 0) 쪽은 style 걷기로 «구조로» 닫혀 이제 늘 0(빈 단언) · R4-1 구멍(찾기·맥락)을 재는 것은 자리 단언(top·nestG)이다 */
 const R4_BOX = (id) => `<section class="section-block" id="${id}"><style><i onsecmark="1">m</i></style><div class="section-inner" data-r4box="1"></div></section>`;
 const r4Scoped = (page) => page.evaluate(() => { const real = window.collabSync; window.collabSync = Object.assign({}, real, { isActive: () => true }); });
 
