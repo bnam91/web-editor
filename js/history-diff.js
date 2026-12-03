@@ -31,8 +31,10 @@
     const root = doc.getElementById('c');
     const out = [];
     let i = 0;
+    const seen = new Set();   // r6 R5-2 — 직계 id 중복이면 «첫 것»만(라이브 _topSec·snapshotSectionHash·findSectionEl 과 같은 자)
     root.querySelectorAll(':scope > .section-block').forEach(sec => {   // r5 R4-1 — 섹션 = 캔버스 직계만(svg 안 가짜 섹션 조각을 따로 넣지 않게)
       const id = sec.id || '';
+      if (id) { if (seen.has(id)) return; seen.add(id); }
       out.push({ key: id || ('noid_' + i), id, noid: !id, html: sec.outerHTML, idx: i });
       i++;
     });

@@ -590,7 +590,8 @@
       const parser = new DOMParser();
       const doc = parser.parseFromString(`<div id="c">${page.canvas || ''}</div>`, 'text/html');
       const root = doc.getElementById('c');
-      const target = root.querySelector('#' + CSS.escape(p.sectionId));
+      /* r6 R5-1 ㉡ — 메인 길(findSectionEl)과 같은 자: 직계 섹션만(첫 것) · svg 안 같은 id 를 잡아 그 자리에서 다시 읽지 않게 */
+      const target = [...root.children].find(x => x.id === p.sectionId && x.classList.contains('section-block')) || null;
       /* 지금 페이지 갈래의 SIX ⓐ 와 같은 판정 — 내가 더 새 판을 올렸으면 묵은 패치는 안 붙이고 충돌로 남긴다 */
       const pkey = p.pageId + '::' + p.sectionId, pmine = _lastPushedSeq[pkey], ppseq = Number.isFinite(+p.seq) ? +p.seq : null;
       if (target && pmine != null && ppseq != null && ppseq <= pmine) {
@@ -599,7 +600,8 @@
         emit({ type: 'conflict_kept', key: pkey, sectionId: p.sectionId, theirsSeq: ppseq, mineSeq: pmine });
         return 'kept';
       }
-      if (target) target.outerHTML = p.html; else root.insertAdjacentHTML('beforeend', p.html);
+      if (target) { const d = doc.createElement('div'); d.innerHTML = p.html; target.replaceWith(...d.childNodes); }   // r6 R5-1 ㉡ — div 맥락에서 파싱한 노드(창 없는 문서 안)
+      else root.insertAdjacentHTML('beforeend', p.html);
       page.canvas = root.innerHTML;
       // ★B1: 다른 페이지 섹션은 DOM(→MutationObserver→scheduleAutoSave) 경로를 타지 않는다.
       //   여기서 자동저장을 «명시적으로» 예약하지 않으면 이 수신 변경이 디스크에 안 남아
@@ -1005,7 +1007,11 @@
     if (!el) { _conflicts.delete(key); emit({ type: 'conflict_resolved', key, which, missing: true }); return false; }
     const html = which === 'theirs' ? c.theirsHtml : c.mineHtml;
     if (el.outerHTML !== html) {
-      el.replaceWith(window.canvasFragment(html));   // r5 R4-1 ㉡ — theirs 는 applyPatch 에서 정리된 글 · 자리에서 다시 읽지 않음
+      /* r6 R5-1 ㉠ — «내 것»은 정리기를 안 지난 글일 수 있다(다른 페이지 글에서 뜬 판) ⇒ 넣기 전 정리 · 거부면 손 0 + 알림 · 충돌은 남김 */
+      let safe;
+      try { safe = window.sanitizeCanvasHtml(html); }
+      catch (e) { console.warn('[collab] 고른 판 정리 실패 — 안 넣음', e); window.showToast?.('⚠️ 고른 판을 안전하게 읽지 못해 넣지 않았습니다 — 화면은 그대로입니다'); return false; }
+      el.replaceWith(window.canvasFragment(safe));   // r5 R4-1 ㉡ — 자리에서 다시 읽지 않음
       window.rebindAll && window.rebindAll({ preserveHistory: true });
       window.pushHistory && window.pushHistory('공동작업 판 고르기');
       window.scheduleAutoSave && window.scheduleAutoSave();
