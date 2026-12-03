@@ -429,7 +429,7 @@ function _lineFx(st, text, html = '') {
     if (st.dot) {
       const spans = [], tn = [];
       const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-      for (let n = w.nextNode(); n; n = w.nextNode()) tn.push(n);
+      for (let n = w.nextNode(); n; n = w.nextNode()) if (!n.parentElement?.closest('.tb-dot')) tn.push(n);   // 372② 고른 글자 점은 이미 한 글자 한 span
       for (const n of tn) {
         const f = document.createDocumentFragment();
         for (const ch of n.nodeValue) {
@@ -438,6 +438,7 @@ function _lineFx(st, text, html = '') {
         }
         n.replaceWith(f);
       }
+      spans.splice(0, spans.length, ...node.querySelectorAll('span.tb-dot'));
       const k = spans.length;
       spans.forEach((sp, i) => sp.style.setProperty('--tb-dot-i', String(i - (k - 1) / 2)));
     }
@@ -705,7 +706,9 @@ function commitQuoteText(block, text, html = '') {
 
 /* 372(현빈 12173③) — 부분 서식 줄 나눔: dataset.textHtml 을 렌더마다 다시 sanitize(변조 대비 · 모달 _textHtml 과 같은 규약) →
    맨 위 <br> 로 줄을 나눔 → quoteLines 와 같은 규약(zwsp·앞뒤 공백 걷어 빈 줄은 건너뜀). 키가 없거나 안내문구면 null(평문 길). */
-const QUOTE_RICH_TEXT_OPTS = Object.freeze({ classes: Object.freeze(['tb-hl']), styleProps: Object.freeze([]) });
+/* 372② — 텍스트블럭 부분 서식과 같은 꼴: 점(span.tb-dot + --tb-dot-i) · 글로우(span.tb-glow) · 크기(font-size px · 좁히는 표). B/I/U/S·색·굵기 = 기본 명부.
+   ⛔글꼴(font-family)은 안 열었다 — 공용 sanitizer 에 그 값을 재는 자가 없다(명부 = tests/unit/annot-label-rich-text-1017t1h3 가 잠금) ⇒ 지디 판단 몫. */
+const QUOTE_RICH_TEXT_OPTS = Object.freeze({ classes: Object.freeze(['tb-hl', 'tb-dot', 'tb-glow']), styleProps: Object.freeze(['--tb-dot-i', 'font-size']) });
 function quoteHtmlLines(block) {
   const raw = block?.dataset?.textHtml;
   if (!raw || quoteIsPlaceholder(block)) return null;

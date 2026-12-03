@@ -51,7 +51,8 @@ import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.
    (`js/props/_typo-section.js` 머리말 · `tests/unit/typo-section-ssot.test.mjs` 가 그 정본을 잠근다).
    ★폰트 ★위젯도 ★같은 벌이다(`_font-picker.js` `wireFontPicker`) — 우리는 ★«적용»만 준다. */
 import { buildTypographySectionHtml } from './_typo-section.js';
-import { getSavedTextSelection, withTextSelection, clearTextSelection } from './_text-selection.js';   // 372 — 고른 글자 H(모달 rp119 와 같은 길)
+import { getSavedTextSelection, withTextSelection, clearTextSelection, applyStyleToRange } from './_text-selection.js';
+import { normalizeDotSpans } from './prop-text-wireup-text-edit.js';   // 372② 점 = 글자마다 span 불변식 한 자(텍스트·모달과 같은 것)   // 372 — 고른 글자 H(모달 rp119 와 같은 길)
 import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
 import { strokeSection } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
 import { renderPanel, sec } from './_panel-frame.js';
@@ -342,6 +343,7 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
 
   /* 굵기 select — ★`weight` ★그 키에 쓴다(⛔`fontWeight` 라는 둘째 키를 만들지 않는다) */
   document.getElementById('qt-typo-font-weight')?.addEventListener('change', (e) => {
+    if (_qtPartial((r, h) => applyStyleToRange(r, h, 'fontWeight', e.target.value))) { commit(); return; }   // 372② 고른 글자만
     setDs('weight', e.target.value); commit();
   });
 
@@ -352,7 +354,9 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
   const _fsNum = document.getElementById('qt-typo-size-number');
   _fsNum?.addEventListener('change', () => {
     const x = clampQuote(parseInt(_fsNum.value, 10), L.fontSize);
-    _fsNum.value = x; setDs('fontSize', x); commit();
+    _fsNum.value = x;
+    if (_qtPartial((r, h) => applyStyleToRange(r, h, 'fontSize', x + 'px'))) { commit(); return; }   // 372② 고른 글자만(모달 rp119 크기와 같은 길)
+    setDs('fontSize', x); commit();
   });
 
   /* B / I / S — ⚠️★블럭 ★«전체»에만 걸린다. ★글은 `textContent` 평문으로 dataset 에 사니
@@ -366,6 +370,7 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
                            ['qt-typo-glow-btn', 'glow']]) {
     const btn = document.getElementById(id);
     btn?.addEventListener('click', () => {
+      if (_qtPartialFx(key)) { commit(); return; }   // 372② 고른 글자가 있으면 그 글자만(텍스트블럭 부분 갈래와 같은 기전) · 블럭 전체 dataset 무변
       const next = block.dataset[key] !== '1';
       btn.classList.toggle('active', next);
       btn.setAttribute('aria-pressed', next ? 'true' : 'false');
@@ -381,6 +386,37 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
     const html = sanitizeRichTextHtml(host.innerHTML, window.QUOTE_RICH_TEXT_OPTS);
     window.commitQuoteText?.(block, block.dataset.text || '', richTextHasFormatting(html, window.QUOTE_RICH_TEXT_OPTS) ? html : '');
   };
+  /* 372②(탑 «다른 서식도 … 다른 칸만») — 고른 글자가 있으면 fn(range, host) 로 그 글자만 → textHtml 커밋 → 다시 그림 · 없으면 false(블럭 전체 갈래) */
+  const _qtPartial = (fn) => {
+    if (!_qtSel()) return false;
+    withTextSelection((range, host) => {
+      const out = fn(range, host);
+      /* 다시 그린 뒤 되찾은 범위는 앞 글자 노드 «끝»에서 시작해 옛 span 을 반만 걸친다 ⇒ extractContents 가 빈 껍데기 span 을 남긴다(글자색 hex 2회째 실측) · 글자 없는 span 은 그림이 없으니 걷음 */
+      host.querySelectorAll("span").forEach((sp) => { if (!sp.textContent) sp.remove(); });
+      _qtCommitHtml(host); return out;
+    }, { within: block });
+    rerender(); return true;
+  };
+  /* B/I/U/S = execCommand(텍스트블럭 applyExecCmd 와 같은 꼴) · 점 = 글자 노드마다 두르고 normalizeDotSpans 가 한 글자 한 span·자리번호 · 글로우 = span 하나(옛 tb-glow 걷고) */
+  const QT_EXEC = { bold: 'bold', italic: 'italic', underline: 'underline', strike: 'strikeThrough' };
+  const _qtPartialFx = (key) => _qtPartial((range, host) => {
+    if (QT_EXEC[key]) {
+      const was = host.contentEditable; host.contentEditable = 'true'; host.focus();
+      const s = getSelection(); s.removeAllRanges(); s.addRange(range);
+      document.execCommand(QT_EXEC[key], false, null);
+      host.contentEditable = was; return null;
+    }
+    const cls = key === 'dot' ? 'tb-dot' : 'tb-glow';
+    const frag = range.extractContents();
+    frag.querySelectorAll('span.' + cls).forEach((sp) => sp.replaceWith(...sp.childNodes));
+    if (key === 'dot') {
+      const tn = []; const w = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) tn.push(n);
+      for (const n of tn) { const sp = document.createElement('span'); sp.className = cls; n.replaceWith(sp); sp.appendChild(n); }
+      range.insertNode(frag); normalizeDotSpans(host);
+    } else { const sp = document.createElement('span'); sp.className = cls; sp.appendChild(frag); range.insertNode(sp); }
+    clearTextSelection(); return null;
+  });
   const HL_OPT_ROWS = ['qt-typo-hl-color-row', 'qt-typo-hl-h-row', 'qt-typo-hl-y-row'];
   const _hlRows = (on) => { for (const k of HL_OPT_ROWS) { const e = document.getElementById(k); if (e) e.style.display = on ? 'flex' : 'none'; } };
   document.getElementById('qt-typo-hl-code-row')?.remove();   // 372 — 스타일 번호 줄은 텍스트블럭 배선(인용구엔 없음) ⇒ 안 눌리는 칸을 세우지 않는다
@@ -438,7 +474,10 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
     if (!document.getElementById(`${prefix}-color`)) return;
     wireColorField(prefix, {
       initialAlpha: parseAlphaFromColor(block.dataset[key] || ''),
-      onApply: (c) => { block.dataset[key] = c; rerender(); },
+      onApply: (c) => {
+        if (key === 'textColor' && _qtPartial((r, h) => applyStyleToRange(r, h, 'color', c))) return;   // 372② 글자색 = 고른 글자만(같은 span 을 다시 씀 · 커밋은 onCommit)
+        block.dataset[key] = c; rerender();
+      },
       onCommit: commit,
     });
   };
