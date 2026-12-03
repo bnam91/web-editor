@@ -4,16 +4,17 @@
  *   U2 양성대조 — inner 있음 → dragover·dragleave·drop 셋 붙음(고치기 전·뒤 초록) */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { readSrc } from './_srcread.js';
+const { sliceBlock } = createRequire(import.meta.url)('./_slice-block.js');
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const src = fs.readFileSync(path.join(ROOT, 'js/section-drag.js'), 'utf8').replace(/\r\n/g, '\n');
-const a = src.indexOf('function bindSectionDropZone(sec) {'), b = src.indexOf('\n}\n', a);
-assert.ok(a >= 0 && b > a, 'bindSectionDropZone 못 찾음');
+/* 읽기 = readSrc(CRLF 정규화 · win-portability ①-3) · 자르기 = 공용 sliceBlock(짝 괄호 · slice-block-shared SB-16) */
+const FN = sliceBlock(readSrc(ROOT, 'js/section-drag.js'), 'function bindSectionDropZone(');
 const load = (warns) => new Function('console', 'dragState', 'clearDropIndicators', 'getDragAfterElement',
-  src.slice(a, b + 2) + '\nreturn bindSectionDropZone;')({ warn: (...m) => warns.push(m.join(' ')) }, {}, () => {}, () => null);
+  FN + '\nreturn bindSectionDropZone;')({ warn: (...m) => warns.push(m.join(' ')) }, {}, () => {}, () => null);
 
 test('U1 .section-inner 없는 섹션 → 던지지 않고 경고 한 줄', () => {
   const warns = [], fn = load(warns);
