@@ -19,6 +19,10 @@ export function wirePositionSection({ tb }) {
   if (wNumber) {
     const isItb = tb.classList.contains('icon-text-block');
     const drawnBox = isItb ? tb : (tb.closest('.frame-block[data-text-frame="true"]') || tb.closest('.row') || tb);   // 376 — 패널 «전 값» = 그리는 폭(prop-text.js currentW 와 같은 상자)
+    /* 376 S4(지디) — 일반 텍스트 «바뀐 것 없음» 비교 기준 = 저장값 data-width(가진 첫 상자: 행 → 글 프레임 → 글) · 없으면 그리는 폭.
+       넘친 옛 870 위에 화면 폭 570 을 치면 건너뛰지 않고 씀 · 아이콘 텍스트 갈래는 손 0(지디 판정 대기). */
+    const savedW = () => parseInt([tb.closest('.row'), tb.closest('.frame-block[data-text-frame="true"]'), tb].find((e) => e?.dataset.width)?.dataset.width);
+    const readW = isItb ? () => Math.round(tb.offsetWidth) : () => savedW() || Math.round(drawnBox.offsetWidth);
     const applyW = v => {
       const row = tb.closest('.row');
       const tf  = tb.closest('.frame-block[data-text-frame="true"]');
@@ -47,9 +51,9 @@ export function wirePositionSection({ tb }) {
     /* 326-r4 ② — 폭을 확정한 뒤 «꽉 참» 이 뒤집혔으면 패널을 다시 그린다(막힘 ↔ 산 단추 · 끄는 동안엔 안 그림) */
     const refreshFlowRow = () => { const box = textFlowBoxOf(tb), live = !!document.querySelector('#panel-right [data-float-align-row="flow-live"]');
       if (box && getComputedStyle(box).position !== 'absolute' && live === flowBoxFull(box)) window.showTextProperties?.(tb); };
-    wireLayoutSection({ commit: () => window.pushHistory?.(), w: { numberId: 'txt-width-number', min: 80, max: 860, apply: applyW, read: () => Math.round(drawnBox.offsetWidth) } });   // 375 ③ · 376 «전 값» = 그리는 폭
+    wireLayoutSection({ commit: () => window.pushHistory?.(), w: { numberId: 'txt-width-number', min: 80, max: 860, apply: applyW, read: readW } });   // 375 ③ · 376 «전 값»(아이콘 텍스트 = 그리는 폭 · 일반 = 저장값)
     wNumber.addEventListener('change', refreshFlowRow);
-    if (isItb) wNumber.addEventListener('change', () => { wNumber.value = Math.round(tb.offsetWidth); });   // 375 ③ — 행 상한에 깎였으면 칸 = 그리는 폭(부품이 친 값을 그대로 둔 뒤)   // 부품 change(적용·이력) «뒤» 에 건다 — 문서는 안 바꾸고 패널만 다시 그림
+    wNumber.addEventListener('change', () => { wNumber.value = Math.round(drawnBox.offsetWidth); });   // 375 ③ · 376 — 칸 = 그리는 폭(행 상한에 깎였거나 되돌림 갈래가 저장값을 칸에 써도) · 부품 change «뒤»
   }
 
   window.OverlayFloat?.wireFloatAlign?.({ block: tb });   // 현빈 261123 S1-4② — 떠 있는 글자 정렬 6칸(떠 있지 않으면 무동작)
