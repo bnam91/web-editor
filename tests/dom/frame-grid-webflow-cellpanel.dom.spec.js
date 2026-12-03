@@ -35,13 +35,14 @@ async function pickCell(page, id) {
   await page.mouse.click(p.x, p.y); await frames2(page);
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected') && window._activeFrame?.id === id, id), `[전제] ${id} 고름`).toBe(true);
 }
-/* 칸 절 = 칸 머리를 품은 패널 절 · 맨 앞 절 · 패널 몸 기준 세로 자리 */
+/* 칸 절 = 칸 머리를 품은 패널 절 · 맨 위 = «이름표 상자» 안(패널 몸 첫 .prop-section = 머리 + Type 띠 · js/props/_panel-frame.js buildPanelHTML 끝) — 어느 절 제목 아래도 아님 · 패널 몸 기준 세로 자리
+   (자 고침 · 첫 판은 «첫 .prop-section 이 칸 절 자체»로 재서 이름표 상자를 절로 셈 — 빨강 때 잰 절 = layout 묶음의 몸(.prop-sec-part)이라 이 자로도 빨강) */
 const cellSec = (page) => page.evaluate(() => {
   const at = document.getElementById('ss-gcell-at'); if (!at) return null;
   const body = document.querySelector('#panel-right .panel-body');
   const secs = [...body.querySelectorAll('.prop-section')];
   const own = at.closest('.prop-section');
-  return { first: secs[0] === own, sec: own?.dataset.sec || null, top: Math.round(at.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop),
+  return { first: !!secs[0]?.contains(at), sec: own?.dataset.sec || null, top: Math.round(at.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop),
     nums: own ? own.querySelectorAll('input[type="number"]').length : -1,
     btns: ['ss-gcell-merge-right', 'ss-gcell-merge-down', 'ss-gcell-unmerge'].map((i) => { const b = document.getElementById(i); return b && own?.contains(b) ? b.textContent.trim() : null; }) };
 });
@@ -50,7 +51,7 @@ test('C1 칸 1·1 고름 → 칸 절이 패널 맨 앞 절', async ({ page }) =>
   const s = await scene(page); await pickCell(page, s.c[0]);
   const a = await cellSec(page);
   expect(a, '[전제] 칸 머리 있음').not.toBeNull();
-  expect(a.first, `칸 절 = 맨 앞(지금 절 ${a.sec})`).toBe(true);
+  expect(a.first, `칸 절 = 맨 위 이름표 상자 안(지금 절 ${a.sec})`).toBe(true);
   expect(s.errs).toEqual([]);
 });
 
