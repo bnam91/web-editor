@@ -20,7 +20,7 @@ async function scene(page, { overlap = true } = {}) {
     const inner = sec.querySelector('.section-inner'); [...inner.children].forEach((x) => { if (!x.classList.contains('drop-indicator')) x.remove(); });
     const add = (fn, tag) => { const before = new Set(inner.children); window.deselectAll(); window.selectSection(sec); fn(); const u = [...inner.children].find((x) => !before.has(x)); u.dataset.probe = tag; return u; };
     ['A', 'T', 'C'].forEach((t) => add(() => window.addTextBlock('body'), t));
-    const T = inner.querySelector('[data-probe="T"]'); T.style.height = '200px'; T.querySelector('.text-block').style.background = 'rgb(255, 0, 0)';
+    const T = inner.querySelector('[data-probe="T"]'); T.style.height = '200px'; T.style.background = 'rgb(255, 0, 0)';   // 단위 상자 전체를 빨강(글 줄만 칠하면 Q 점은 투명이라 PNG 가 아래 S1 을 보인다)
     const m = await import(new URL('js/overlay-float.js', document.baseURI).href);
     const s = sec.getBoundingClientRect(), t = T.getBoundingClientRect(), k = s.width / sec.offsetWidth;
     const tx = Math.round((t.left - s.left) / k), ty = Math.round((t.top - s.top) / k);
@@ -99,7 +99,7 @@ test('Z6 ★저장 → 다시 열기 — 층이 남는다(data-z-layer 저장)',
   await scene(page); await selT(page);
   await page.keyboard.press('Meta+BracketRight'); await raf(page);
   await page.evaluate(async () => { const s = window.serializeProject(); await window.applyProjectData(JSON.parse(s)); });
-  await page.waitForTimeout(600); await raf(page);
+  await page.waitForFunction(() => !!document.querySelector('#sZ [data-probe="T"][data-z-layer]')); await raf(page);
   expect(await topAt(page), '★다시 연 뒤에도 S1 위 · S2 아래').toEqual({ P: 'S2', Q: 'T' });
 });
 

@@ -98,6 +98,56 @@ function _secClip(posEl) {
 if (typeof window !== 'undefined') window._overlaySecClip = _secClip;   // section-height.js 섹션 크기 바뀜 때(스티커 식 아님 — 섹션 사각형으로 자름)
 const _secClipRO = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => es.forEach((e) => _secClip(e.target))) : null;
 
+/* ★371 ZORDER-BRACKET-IN-SECTION-01(지디 판정 ㉮ 261203 · Figma 기준) — 흐름 블럭의 «그리는 층». 흐름 자리는 그대로다.
+   저장 키 data-z-layer = 흐름 단위(.section-inner 직속)가 섹션 직속 떠 있는 것([data-overlay-block]) 중 DOM 앞에서 «몇 개 위»에 그려지나. 없음·0 = 옛과 같음(떠 있는 것 전부 아래).
+   그리기: 떠 있는 것은 CSS z 80(editor-blocks.css) — 층 올린 흐름이 있을 때만 그 아래 칸 떠 있는 것에 --ovz(80 미만)를, 흐름 단위에 --flz 를 적는다. 맨 위 칸은 80 그대로(값 안 씀) ⇒ 키 없는 문서는 바이트 무변.
+   shortcut: 떠 있는 것을 Delete 로 지우면 칸 값은 다음 applySectionLayers(⌘[ ] · 띄우기/풀기) 때 다시 맞춘다 · 지우기 직후 한동안 층이 한 칸 어긋날 수 있다 — 문제 되면 삭제 경로에서도 부른다.
+   «겹침 있음» = 흐름 단위 상자와 떠 있는 것 상자가 섹션 좌표로 가로·세로 둘 다 ≥1px(tests/dom/zorder-flow-over-float-371). */
+const _ovsOf = (sec) => [...(sec?.children || [])].filter((c) => c.dataset?.overlayBlock === 'true');
+export function flowLayerUnitOf(el) {
+  const inner = el?.closest?.('.section-block > .section-inner');
+  if (!inner) return null;
+  let u = el; while (u && u.parentElement !== inner) u = u.parentElement;
+  return u && !u.classList.contains('drop-indicator') ? u : null;
+}
+const _kOf = (u, n) => Math.max(0, Math.min(parseInt(u.dataset.zLayer, 10) || 0, n));
+/** 흐름 단위와 겹친 떠 있는 것의 DOM 순번(1부터) */
+export function flowOverlaps(unit) {
+  const sec = unit?.closest?.('.section-block'); if (!sec) return [];
+  const s = sec.getBoundingClientRect(), k = (s.width / (sec.offsetWidth || 1)) || 1, r = unit.getBoundingClientRect();
+  return _ovsOf(sec).map((o, i) => { const q = o.getBoundingClientRect();
+    const w = (Math.min(r.right, q.right) - Math.max(r.left, q.left)) / k, h = (Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top)) / k;
+    return (w >= 1 && h >= 1) ? i + 1 : 0; }).filter(Boolean);
+}
+/** ⌘] = dir 'down'(앞으로) · ⌘[ = 'up' · toEnd = ⌘⌥(섹션 안 맨 앞/맨 뒤). 돌려줌: null = 겹침 없음(흐름 갈래로) · 'end' = 더 갈 곳 없음 · 수 = 새 층 */
+export function planFlowLayer(unit, dir, toEnd) {
+  const ov = flowOverlaps(unit); if (!ov.length) return null;
+  const n = _ovsOf(unit.closest('.section-block')).length, k = _kOf(unit, n);
+  let nk;
+  if (dir === 'down') nk = toEnd ? n : ov.find((i) => i > k);
+  else if (toEnd) nk = 0;
+  else { const j = [...ov].reverse().find((i) => i <= k); nk = j == null ? undefined : j - 1; }
+  return (nk == null || nk === k) ? 'end' : nk;
+}
+export function setFlowLayer(unit, nk) {
+  if (nk > 0) unit.dataset.zLayer = String(nk);
+  else { delete unit.dataset.zLayer; unit.style.removeProperty('--flz'); }
+  applySectionLayers(unit.closest('.section-block'));
+}
+/** 섹션의 층 값(--ovz · --flz)을 data-z-layer 에서 다시 낸다 — 층 올린 흐름이 없으면 아무것도 안 남긴다 */
+export function applySectionLayers(sec) {
+  if (!sec?.classList?.contains('section-block')) return;
+  const ovs = _ovsOf(sec), inner = sec.querySelector(':scope > .section-inner');
+  const lifted = inner ? [...inner.querySelectorAll(':scope > [data-z-layer]')] : [];
+  lifted.forEach((u) => { if (!_kOf(u, ovs.length)) { delete u.dataset.zLayer; u.style.removeProperty('--flz'); } });
+  const live = lifted.filter((u) => u.dataset.zLayer != null);
+  const ks = [...new Set(live.map((u) => _kOf(u, ovs.length)))].sort((a, b) => a - b), base = 80 - 2 * ks.length;
+  const band = (i) => ks.filter((k) => k < i).length;   // 떠 있는 것 i 아래에 낀 흐름 층 수
+  ovs.forEach((o, ix) => { const z = base + 2 * band(ix + 1);
+    if (z === 80) o.style.removeProperty('--ovz'); else if (o.style.getPropertyValue('--ovz') !== String(z)) o.style.setProperty('--ovz', String(z)); });
+  live.forEach((u) => { const z = String(base + 2 * band(_kOf(u, ovs.length)) + 1); if (u.style.getPropertyValue('--flz') !== z) u.style.setProperty('--flz', z); });   // 떠 있는 것 k(같은 칸) 바로 위 · k+1 아래
+}
+
 /* 드래그로 움직인 좌표를 열려 있는 패널의 X/Y 칸에 되비친다 — block-drag.js:561 과 «같은 꼴»
    (거기도 열려 있는 패널의 첫 칸을 그냥 잡는다. 다른 블록 패널이 열려 있을 때 어긋날 수 있는
    약점까지 같다 — 고치려면 두 자리를 함께 고쳐야 하므로 여기서 혼자 갈라놓지 않는다).
@@ -689,6 +739,7 @@ export function exitFloat(posEl) {
      다시 그려지지 않아 키가 안 깨어나고, 화면은 100% · 키는 px 인 «두 명부»가 된다(다음 렌더 때 갑자기 폭이 튄다).
      ⇒ 키가 있는 그리드만 한 번 다시 그린다. 키가 없으면(한 번도 폭을 안 정했다) 아무것도 안 한다 = 옛 동작 그대로. */
   if (posEl.classList?.contains('grid-block') && window.getGridWidth?.(posEl) != null) window.renderGridBlock?.(posEl);
+  posEl.style.removeProperty('--ovz'); if (currentSec) applySectionLayers(currentSec);   // 371 — 떠 있는 것 순번이 줄었다 · 흐름 층 칸을 다시 맞춘다
   return true;
 }
 
@@ -1143,7 +1194,7 @@ function _flowXYHTML(prefix) {
 /* classic script / 타 모듈용 전역 — 이름은 «옛 이름 그대로» 유지한다(block-drag.js 가 부른다). */
 if (typeof window !== 'undefined') {
   window._bindOverlayMoveDrag = bindFloatMoveDrag;
-  window.OverlayFloat = { posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
+  window.OverlayFloat = { flowLayerUnitOf, flowOverlaps, planFlowLayer, setFlowLayer, applySectionLayers, posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
   /* ★1020t2f3 — 스티커 끌기(classic script js/sticker-select.js)가 오버레이와 «같은 탄성 곡선»을 쓰게 낸다.
      ⛔사본을 만들지 않는다 — 곡선이 둘이면 손맛이 조용히 갈라진다(T-068 이 이동·크기조절을 한 벌로 묶은 까닭과 같다). */
   window.OverlayFloat.elastic = { clamp: _elasticClampToSection, axisInverse: _elasticAxisInverse, zoneScreenPx: OVERLAY_RESIST_ZONE_SCREEN_PX };

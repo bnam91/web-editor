@@ -1570,7 +1570,19 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         _blockAll(child, psEx).forEach(x => blocks.push(x));
       }
     };
-    [...inner.children].forEach(_walkSectionChild);
+    /* ★371 — 층 올린 흐름 단위(data-z-layer)는 Figma 에서 흐름 자리에 같은 높이 빈칸을 두고, 블럭은 «떠 있는 것» 사이 제 층 자리에 떠서 실린다(그리는 순서 = 배열 순서).
+       shortcut: 좌표는 라이브 화면 상자에서 잰다 — 다른 페이지(화면에 없는 섹션)를 내보내면 0,0 으로 간다 · 그 길이 쓰이면 offset 합으로 바꾼다. */
+    const _lifted = [];
+    [...inner.children].forEach(ch => {
+      const b0 = blocks.length;
+      _walkSectionChild(ch);
+      if (!ch.dataset?.zLayer || blocks.length === b0) return;
+      const live = (ch.id && document.getElementById(ch.id)) || ch, ls = live.closest('.section-block');
+      const s0 = ls?.getBoundingClientRect(), r = live.getBoundingClientRect(), kk = (s0 && ls.offsetWidth) ? s0.width / ls.offsetWidth : 1;
+      const x = s0 ? Math.round((r.left - s0.left) / kk) : 0, y = s0 ? Math.round((r.top - s0.top) / kk) : 0;
+      const moved = blocks.splice(b0, blocks.length - b0, { type: 'gap', height: Math.round(r.height / kk) || 0 });
+      _lifted.push([parseInt(ch.dataset.zLayer, 10) || 0, moved.map(b => ({ ...b, floating: true, x, y }))]);
+    });
 
     /* ═══ ★순회의 «뿌리»는 .section-inner 하나가 아니다 ═══════════════════════
        ⛔2026-09-09 까지 이 순회는 `[...inner.children]` «만» 돌았다. 그런데 플로팅 블록
@@ -1618,6 +1630,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
        ★위치 출처는 dataset.x/y 가 아니라 dataset.offsetX/offsetY 다(다른 키 — _enterOverlay
        가 이 키에 쓴다, prop-text-wireup-overlay.js:73-74). style.left/top 은 항상 최신이므로
        폴백으로 쓴다. */
+    const _ovStarts = [];
     [...secEl.children]
       /* ★2026-09-20(0920b-overlay-extend) — 판정을 «타입 비의존»으로 넓혔다. 도형 오버레이의
          posEl 은 자유배치 «래퍼 프레임»이라 _TRAVERSE_SKIP['frame-block'] 에 걸려 위 순회에서도
@@ -1630,6 +1643,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         c.dataset?.overlayBlock === 'true'
         || (c.classList.contains('frame-block') && c.dataset.textFrame === 'true')))
       .forEach(tf => {
+        if (tf.dataset?.overlayBlock === 'true') _ovStarts.push(blocks.length);   // 371 — 떠 있는 것 k 번째가 시작하는 자리
         // 래퍼면 안쪽 콘텐츠 블록, 아니면(에셋 등) 자기 자신. 이름 목록이 아니라 구조로 집는다.
         const tb = tf.classList.contains('frame-block')
           ? (tf.querySelector('.text-block') || tf.querySelector('.shape-block'))
@@ -1646,6 +1660,9 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         blocks.push(parsed);
         _pushFloatingGridKids(tb, parsed);
       });
+
+    // 371 — 층 k = 떠 있는 것 k 개 위 ⇒ k+1 번째 떠 있는 것 앞(없으면 맨 끝). 뒤 자리부터 넣어 앞 순번이 안 밀린다.
+    _lifted.sort((a, b) => b[0] - a[0]).forEach(([k, bl]) => blocks.splice(k < _ovStarts.length ? _ovStarts[k] : blocks.length, 0, ...bl));
 
     const bgColor = secEl.style.backgroundColor || '';
     const bgImgRaw = _sectionBgImgRaw(secEl);   // ★245 — 레이어 → style → data-bg-img(정본) 한 자리
