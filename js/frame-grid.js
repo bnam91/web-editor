@@ -725,6 +725,56 @@ if (typeof window !== 'undefined') {
   for (const t of ['pointerdown', 'mousedown', 'click']) window.addEventListener(t, _onCellPickPress, true);
   for (const t of ['input', 'change', 'click']) { document.addEventListener(t, _onPanelCapture, true); document.addEventListener(t, _onPanelBubble, false); }
 }
+/* 12248 ⓑ(현빈 12248 · 지디 261203) — 경로 «섹션 › 그리드 › 칸 r·c › 블럭»(#gf-path · 오른쪽 패널 맨 위) · 마디 누름 = 그 단계 고름(한 단계씩 올라감)
+   다시 그리는 때 = 패널 몸(.panel-body)이 갈릴 때 = 고르기가 바뀔 때(모든 패널 길이 propPanel.innerHTML 을 간다) · Esc 손 0(editor.js:3276)
+   잎 = 고른 것 중 다른 고른 것을 품지 않은 것 하나(블럭을 고르면 그 칸에도 .selected — block-drag.js:188-199) · 여럿이면 경로 없음 */
+export const frameGridCellLabel = (k) => `칸 ${(+k.dataset.gr || 0) + 1}·${(+k.dataset.gc || 0) + 1}`;
+function _pathSegs() {
+  const sel = [...document.querySelectorAll('#canvas .selected:not(.section-block)')];
+  const leaves = sel.filter((e) => !sel.some((o) => o !== e && e.contains(o)));
+  const leaf = leaves.length === 1 ? leaves[0] : null;
+  const host = leaf && (isFrameGridHost(leaf) ? leaf : leaf.parentElement?.closest('.frame-block[data-layout="grid"]'));
+  const sec = host?.closest('.section-block');
+  if (!sec) return [];
+  const cell = leaf === host ? null : _cellOf(host, leaf);
+  const segs = [['section', sec, '섹션'], ['grid', host, '그리드']];
+  if (cell) segs.push(['cell', cell, frameGridCellLabel(cell)]);
+  if (leaf !== host && leaf !== cell) segs.push(['block', leaf, leaf.dataset.layerName || '블럭']);
+  return segs;
+}
+let _pathEls = [];
+function _renderPath() {
+  const bar = document.getElementById('gf-path'); if (!bar) return;
+  const segs = _pathSegs(); _pathEls = segs.map((s) => s[1]);
+  bar.replaceChildren(...segs.flatMap(([lv, , t], i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'gf-path-seg'; b.dataset.gfPath = lv; b.dataset.i = i; b.textContent = t;
+    if (!i) return [b];
+    const sep = document.createElement('span'); sep.className = 'gf-path-sep'; sep.textContent = '›';
+    return [sep, b];
+  }));
+}
+/* 프레임(그리드·칸) 고르기 = 레이어 줄 클릭과 같은 길(layer-panel-items.js:867-890) · 줄이 없으면(접힌 그리드) 그 길의 몸만 */
+function _pickFrame(f) {
+  if (f._layerItem?.isConnected) { f._layerItem.click(); return; }
+  window.deselectAll?.();
+  f.closest('.section-block')?.classList.add('selected');
+  f.classList.add('selected'); window._activeFrame = f;
+  window.showFrameProperties?.(f);
+}
+function _onPathClick(e) {
+  const b = e.target?.closest?.('.gf-path-seg'); if (!b) return;
+  const el = _pathEls[+b.dataset.i]; if (!el?.isConnected || b.dataset.gfPath === 'block') return;
+  if (b.dataset.gfPath === 'section') window.selectSection?.(el); else _pickFrame(el);
+  _renderPath();
+}
+if (typeof document !== 'undefined') {
+  const _armPath = () => {
+    const pb = document.querySelector('#panel-right .panel-body');
+    if (pb) new MutationObserver(_renderPath).observe(pb, { childList: true });
+    document.getElementById('gf-path')?.addEventListener('click', _onPathClick);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _armPath, { once: true }); else _armPath();
+}
 if (typeof window !== 'undefined') { window.addEventListener('keydown', _onCellOrderKey, true); window.addEventListener('keydown', _onBandKey, true); window.addEventListener('mousedown', _onAnyDown, true); }
 
 /* 경계 끌기 — 열: 이웃 두 열의 합을 지키며 나눔(모든 열을 «지금 px 비율»의 fr 로 다시 적어 다른 열은 안 움직인다)
