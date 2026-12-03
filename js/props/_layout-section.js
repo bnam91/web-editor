@@ -154,6 +154,7 @@ export function wireLayoutSection({ w, h, chain = null, commit } = {}) {
   const axes = [w, h].filter(Boolean).map((a) => ({ ...a, min: a.min ?? 0, n: document.getElementById(a.numberId) })).filter((a) => a.n);
   /* 편집 전 값 = read()(블럭이 진실) · read 없는 축은 «마지막으로 먹은 값»(last) — 첫 input 때 칸은 이미 새 값(빈 칸이면 '')이라 칸에서 재면 틀린다(C1 261125) */
   for (const a of axes) { a.last = parseFloat(a.n.value); a.dirty = false; }
+  for (const a of axes) if (a.read) a.n.setAttribute('data-pn-commit-same', '');   // 376 — 칸(그리는 폭) ≠ read()(저장값)일 수 있어 같은 글 + Enter 도 커밋(prop-number-commit-guard focusout)
   let on = !!chain?.on, start = null, stopped = false;
   const val = (a) => (a.read ? a.read() : a.last);
   const put = (a, v) => { a.apply(v); a.dirty = true; };

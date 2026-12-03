@@ -30,20 +30,25 @@ export function wirePositionSection({ tb }) {
         /* 375 ③ — 블럭 폭만(행 폭 그대로) · 흐름이면 행 상한(.icon-text-block max-width:100%)에서 멈춰 쓴 폭 = 그리는 폭 */
         tb.style.width = v + 'px'; tb.dataset.width = v;
         const d = tb.offsetWidth; if (d < v) { tb.style.width = d + 'px'; tb.dataset.width = d; }
-      } else if (row) {
-        row.style.width     = v + 'px';
-        row.style.maxWidth  = '100%';
-        row.style.margin    = '0 auto';
-        row.style.alignSelf = 'center';
-        row.dataset.width   = v;
-      } else if (tf) {
-        // text-frame이 래퍼인 경우 — text-frame에 width 적용
-        tf.style.width    = v + 'px';
-        tf.style.maxWidth = '100%';
-        tf.dataset.width  = v;
       } else {
-        tb.style.width = v + 'px';
-        tb.dataset.width = v;
+        const box = row || tf || tb;
+        if (row) {
+          row.style.width     = v + 'px';
+          row.style.maxWidth  = '100%';
+          row.style.margin    = '0 auto';
+          row.style.alignSelf = 'center';
+          row.dataset.width   = v;
+        } else if (tf) {
+          // text-frame이 래퍼인 경우 — text-frame에 width 적용
+          tf.style.width    = v + 'px';
+          tf.style.maxWidth = '100%';
+          tf.dataset.width  = v;
+        } else {
+          tb.style.width = v + 'px';
+          tb.dataset.width = v;
+        }
+        /* 376 ㉯(지디) — 375 ③ 아이콘 텍스트와 같은 꼴: 행 상한(max-width:100%)에 깎였으면 쓴 폭 = 그리는 폭(넘친 저장값 0) */
+        const d = box.offsetWidth; if (d < v) { box.style.width = d + 'px'; box.dataset.width = d; }
       }
       window.scheduleAutoSave?.();
     };
