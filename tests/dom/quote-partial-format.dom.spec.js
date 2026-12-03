@@ -10,6 +10,8 @@
  *   Q1h 현빈 데이터 꼴(proj_1796105305117 qt_hutg1_h5ok5ji 마크업 그대로) — «하세요» 고르고 H ⇒ 그 글자만
  *   Q2  H 켠 인용구 — 바 높이·획 위치 칸이 서고, 값이 획(--tb-hl-h · --tb-hl-y)에 먹고 저장된다
  *   Q3  무회귀 — textHtml 없는 옛 인용구는 옛 DOM 그대로(줄 = 텍스트 노드 하나)
+ *   Q4  ②(탑 «다른 서식도 … 다른 칸만 고침») — B·I·U·S·점·글로우·글자색·크기·굵기·글꼴 각각:
+ *       BBB 고르고 그 칸 ⇒ BBB 만 서식 · 블럭 전체 dataset 무변 · textHtml 저장 · 다시 그려도 산다
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js quote-partial-format
  */
 const { test, expect } = require('@playwright/test');
@@ -134,3 +136,42 @@ test('Q3 무회귀 — textHtml 없는 옛 인용구는 옛 DOM 그대로', asyn
   expect(line).toEqual({ html: '본문 내용을 입력하세요.', kids: 1, key: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* Q4 — 칸마다 { 누르는 법, 서식 요소 셀렉터, 그 요소들의 글자 } · 블럭 전체 키(DS)는 그대로여야 한다 */
+const DS = ['bold', 'italic', 'underline', 'strike', 'dot', 'glow', 'textColor', 'fontSize', 'weight', 'fontFamily'];
+const btn = (id) => async (page) => { await clickField(page, id); };
+const num = (id, v) => async (page) => { await clickField(page, id); await page.locator(id).fill(v); await page.locator(id).press('Enter'); };
+const FMT = [
+  ['B', btn('#qt-typo-bold-btn'), 'b, strong', ['BBB']],
+  ['I', btn('#qt-typo-italic-btn'), 'i, em', ['BBB']],
+  ['U', btn('#qt-typo-underline-btn'), 'u', ['BBB']],
+  ['S', btn('#qt-typo-strike-btn'), 's, strike', ['BBB']],
+  ['점', btn('#qt-typo-dot-btn'), 'span.tb-dot', ['B', 'B', 'B']],
+  ['글로우', btn('#qt-typo-glow-btn'), 'span.tb-glow', ['BBB']],
+  ['글자색', num('#qt-textcol-hex', 'FF0000'), 'span[style*="color"]', ['BBB']],
+  ['크기', num('#qt-typo-size-number', '50'), 'span[style*="font-size"]', ['BBB']],
+  ['굵기', async (page) => { await page.locator('#qt-typo-font-weight').dispatchEvent('pointerdown'); await page.locator('#qt-typo-font-weight').selectOption('700'); }, 'span[style*="font-weight"]', ['BBB']],
+  ['글꼴', async (page) => { await clickField(page, '#qt-typo-font-trigger');
+    const it = page.locator('#qt-typo-font-list .font-item[data-value]:not([data-value=""])').first();
+    await it.waitFor(); await it.click(); }, 'span[style*="font-family"]', ['BBB']],
+];
+const fmtOf = (page, id, sel) => page.evaluate(([id, sel, DS]) => {
+  const b = document.getElementById(id); const body = b.querySelector('.tb-qt-body');
+  return { text: body.textContent, got: [...body.querySelectorAll(sel)].map(e => e.textContent),
+    ds: Object.fromEntries(DS.map(k => [k, b.dataset[k] ?? null])), html: !!b.dataset.textHtml };
+}, [id, sel, DS]);
+for (const [name, act, sel, want] of FMT) {
+  test(`Q4 ${name} — BBB 고르고 ⇒ BBB 만 · 블럭 전체 무변 · 다시 그려도 산다`, async ({ page }) => {
+    const errs = await setup(page);
+    const id = await addQuote(page, 'AAA BBB CCC'); expect(id).toBeTruthy();
+    const host = await editAndSelect(page, id, 4, 3);
+    await premise(page, host, 'BBB');
+    const ds0 = (await fmtOf(page, id, sel)).ds;
+    await act(page);
+    await expect.poll(() => fmtOf(page, id, sel).then(x => x.got.length), { timeout: 3000 }).toBeGreaterThan(0).catch(() => {});
+    expect(await fmtOf(page, id, sel), `★${name}: 고른 글자만`).toEqual({ text: 'AAA BBB CCC', got: want, ds: ds0, html: true });
+    await page.evaluate((id) => window.renderQuoteBlock(document.getElementById(id)), id);
+    expect(await fmtOf(page, id, sel), `★${name}: 다시 그린 뒤에도`).toEqual({ text: 'AAA BBB CCC', got: want, ds: ds0, html: true });
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
