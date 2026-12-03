@@ -2448,6 +2448,7 @@ function pasteClipboard() {
   const temp = document.createElement('div');
   temp.innerHTML = _clipSan(clipboard.html);   // OTHER-SINKS-01 · ★multi-section 은 html 이 없다(items 로 온다)
   const el = temp.firstElementChild;
+  if (!el && clipboard.type !== 'multi-section') return;   // 거부·빈 조각 = 손 0(리뷰 7회차 O7-4) · multi-section 만 html 없이 아래로 간다
 
   /* [#16-DUP] 섹션 붙여넣기가 만든 «스크래치 사본» 결과 — 꼬리의 pushHistory 에 sideEffects 로 싣는다.
      복제가 0건이면 null 이고 그 경우 이 경로는 오늘과 동작이 «같다». */
