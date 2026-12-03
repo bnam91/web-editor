@@ -8,6 +8,12 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+/* 지디 규칙 261204(×20 · 12248 G1 교훈) — 빨강 난 그 판에 남길 뿌리 로그: 누름마다 e.target · elementFromPoint · 고른 id · 포커스 */
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { window.__clkLog = []; const id = (e) => (e && (e.id || (e.className && String(e.className).split(' ')[0]) || e.tagName)) || null;
+  ['pointerdown', 'click'].forEach((t) => document.addEventListener(t, (e) => { window.__clkLog.push({ t, x: e.clientX, y: e.clientY, target: id(e.target), efp: id(document.elementFromPoint(e.clientX, e.clientY)),
+    picked: [...document.querySelectorAll('#canvas .selected')].map((s) => s.id), focus: id(document.activeElement) }); }, true)); }); });
+test.afterEach(async ({ page }, ti) => { if (ti.status === ti.expectedStatus) return; const log = await page.evaluate(() => window.__clkLog || null).catch((e) => 'page gone ' + e.message);
+  console.log('CLKLOG', ti.title, 'repeat', ti.repeatEachIndex, JSON.stringify(log)); await ti.attach('clk-log', { body: JSON.stringify(log, null, 1), contentType: 'application/json' }); });
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 /* 장면 = 흐름 본문 글 하나 · 프레임에 저장값(extra = 부모 내용 폭 + extra · 또는 abs 고정 px)을 박고 «문서 열기» 꼴(innerHTML 왕복 + rebindAll)로 다시 그린다 */
