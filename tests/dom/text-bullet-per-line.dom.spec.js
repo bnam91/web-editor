@@ -64,8 +64,9 @@ test('P3 pre-wrap 글 속 줄바꿈(\\n · 가운데 빈 줄 포함) → 줄마�
   await fillAndOpen(page, { text });
   await toType(page, 'tb-bullet');
   expect(await items(page), '★\\n 줄이 불릿으로 안 나뉜다(가운데 빈 줄도 한 줄)').toEqual(['하나', '', '셋']);
-  expect(await page.evaluate(() => document.querySelector('#bS ul.tb-bullet > li:nth-child(2)').getBoundingClientRect().height),
-    '★빈 줄 항목이 높이 0 으로 접혔다').toBeGreaterThan(10);
+  /* 빈 줄 항목 높이 = 옆 항목(글 있는 줄)과 견줌 · 레이아웃 px(offsetHeight) — 화면 px 를 상수와 견주면 배율에 흔들린다(dom-screen-px-census Z3) */
+  expect(await page.evaluate(() => { const li = document.querySelectorAll('#bS ul.tb-bullet > li'); return li[1].offsetHeight / li[0].offsetHeight; }),
+    '★빈 줄 항목이 높이 0 으로 접혔다(옆 줄 대비)').toBeGreaterThan(0.5);
   await toType(page, 'tb-body');
   expect(await page.evaluate(() => document.querySelector('#bS .text-block .tb-body').textContent), '★끄니 원래 글이 아니다').toBe(text);
 });
