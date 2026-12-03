@@ -235,7 +235,7 @@ function cutFn(src, name) {
 
 test('P6 ★전제 — 저장 소독기가 🔓 의 onclick 을 «실제로» 걷어낸다', async ({ page }) => {
   /* 이 전제가 바뀌면 ㉢ 의 «까닭»이 달라진다. 말로 두지 않고 그 함수를 꺼내 돌린다. */
-  const SRC = fs.readFileSync(path.join(REPO, 'js', 'io', 'save-load.js'), 'utf8');
+  const SRC = fs.readFileSync(path.join(REPO, 'js', 'util', 'sanitize-canvas.js'), 'utf8');   // 정리기 한 벌(OTHER-SINKS O7-1 에서 옮김)
   const fn = cutFn(SRC, 'sanitizeCanvasHtml');
   expect(fn, '★sanitizeCanvasHtml 을 못 꺼냈다 — 이 검사가 «안 돈» 것이지 통과가 아니다').toBeTruthy();
 

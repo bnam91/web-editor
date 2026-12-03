@@ -1173,6 +1173,7 @@
 <!-- Section Search (⌘F 팔레트) — editor.js(module) 이전에 window.openSectionSearch 정의 -->
 <script src="js/section-search.js"></script>
 <script type="module" src="js/globals.js"></script>
+<script type="module" src="js/util/sanitize-canvas.js"></script><!-- ★SEC 캔버스 정리기 한 벌 — save-load.js 도 import(같은 모듈 1벌) · 별창(template-browser.html)도 이 파일을 싣는다(O7-1) -->
 <script type="module" src="js/effects-registry.js"></script><!-- ★Effects 명부 — 그리개·＋·로드 감시(효과 1개 = 파일 1개 + 이 아래 한 줄) -->
 <script type="module" src="js/effects-reflect.js"></script><!-- ★Effects 식구① 바닥 반사(window 다리 — 패널 세 곳이 부른다) -->
 <script type="module" src="js/effects-shadow.js"></script><!-- ★Effects 식구② 그림자(도형·에셋·프레임 filter · 텍스트는 옛 text-shadow 갈래 t4-01) -->

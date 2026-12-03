@@ -159,7 +159,8 @@ test('R4-1 theirs 고르기 — svg 안 같은 id 요소가 앞에 있어도 직
     document.querySelector('#tbX .tb-body').textContent = 'MINE';
     window.__save(); await new Promise(r => setTimeout(r, 150));
     const mine = window.__pushes.find(p => p.text === 'MINE');
-    const t = '<section class="section-block" id="secX"><style><i onsecmark="1">m</i></style><div class="section-inner"></div></section>';   // .section-inner 는 style 뒤(앞이면 svg 밖으로 빠져 style 이 HTML 쪽)
+    /* 리뷰 7회차 INFO — 표식(mark 0) 쪽은 style 걷기로 «구조로» 닫혀 이제 늘 0(빈 단언) · R4-1 구멍(찾기·맥락)을 재는 것은 자리 단언(topTheirs·nestG)이다 */
+    const t = '<section class="section-block" id="secX"><style><i onsecmark="1">m</i></style><div class="section-inner" data-r4box="1"></div></section>';   // .section-inner 는 style 뒤(앞이면 svg 밖으로 빠져 style 이 HTML 쪽)
     window.__queue = [{ pageId: window.state.currentPageId, sectionId: 'secX', html: t, hash: window.__hash(t), actorId: 'aaaa', seq: mine.seq, baseSeq: mine.seq - 1 }];
     await window.collabSync.tick();
     const conflicts = window.collabSync.conflicts().map(c => c.mode);
@@ -168,7 +169,7 @@ test('R4-1 theirs 고르기 — svg 안 같은 id 요소가 앞에 있어도 직
     let err = null;   // 앱이 svg 안 .section-block 을 섹션으로 보고 던질 수 있다 — 던짐은 적고 넣기 결과로 판정
     try { window.collabSync.resolveConflict(window.collabSync.conflicts()[0].key, 'theirs'); } catch (e) { err = String(e && e.stack).slice(0, 300); }
     const top = [...canvas.children].find(x => x.id === 'secX');
-    return { err, conflicts, mark: document.querySelectorAll('[onsecmark]').length, topTheirs: !!(top && top.querySelector('style')), nestG: !!canvas.querySelector('svg g#secX') };
+    return { err, conflicts, mark: document.querySelectorAll('[onsecmark]').length, topTheirs: !!(top && top.querySelector('[data-r4box]')), nestG: !!canvas.querySelector('svg g#secX') };
   });
   expect(r.conflicts, '★전제: 묵은 상대 판 = kept 충돌').toEqual(['kept']);
   expect({ err: r.err, mark: r.mark, topTheirs: r.topTheirs, nestG: r.nestG }, `★theirs ${JSON.stringify(r)}`).toEqual({ err: null, mark: 0, topTheirs: true, nestG: true });
