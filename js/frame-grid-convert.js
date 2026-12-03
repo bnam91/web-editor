@@ -40,9 +40,8 @@
     const t = (l && l.type) || 'body';
     if (t === 'graph') return '막대 그래프 줄(graph-block 과 모양이 달라 바꾸지 않아요)';
     if (Array.isArray(l.cols)) return '나란히 두 칸 줄(중첩 그리드 · 다음 조각)';   // 중첩 줄 = 제 cols 를 품은 줄(이름 토큰은 grid-block 정본 상수 · S1)
-    if (t === 'image') {   // 이미지 2조각 ㉠ — 그림 든 사각 줄만 받는다(칸 안 에셋 · 대성 261127)
+    if (t === 'image') {   // 이미지 2조각 ㉠ — 사각 줄을 받는다(칸 안 에셋 · 대성 261127) · 빈 자리(체커) = 칸 안 빈 에셋(대성 261203)
       if (l.imgShape === 'circle') return '원형 이미지 줄(다음 조각)';
-      if (!l.imgSrc) return '빈 이미지 자리 줄(체커 · 다음 조각)';
       const set = (v) => v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v));   // 옛 렌더 cropped 판정과 같은 꼴(grid-block.js:2563 · h > 0 + 크롭 셋 중 하나)
       if (Number(l.height) > 0 && (set(l.imgSizePct) || set(l.imgPosX) || set(l.imgPosY))) return '자른 이미지 줄(크롭 · 다음 조각)';
       return null;
@@ -300,8 +299,9 @@
       if (line.type === 'image') {   // 이미지 2조각 ㉠ — 옛 틀(grd-img-frame · 폭 % · 높이 = 그림 비율 계산값) → 칸 안 에셋(같은 상자 · 그림 cover = 같은 비율이라 안 잘림)
         const { block: ab } = root.makeAssetBlock(), es = el.style, al = _gridImgAlign(es);
         fc.appendChild(ab);
-        root.setAssetImageFromSrc(ab, line.imgSrc);   // dataset.imgSrc = 원본 그대로(data:/goya-asset://)
-        Object.assign(ab.style, { width: es.width || '100%', height: getComputedStyle(el).height, borderRadius: es.borderRadius, marginTop: es.marginTop, alignSelf: al === 'right' ? 'flex-end' : al === 'center' ? 'center' : 'flex-start' });
+        if (line.imgSrc) root.setAssetImageFromSrc(ab, line.imgSrc);   // dataset.imgSrc = 원본 그대로(data:/goya-asset://) · 빈 자리 = 빈 에셋(체커는 편집용 무늬 · 상자만 옮김 grid-block.js:2469-2496)
+        Object.assign(ab.style, { width: es.width || '100%', height: /%$/.test(es.height) ? es.height : getComputedStyle(el).height, minHeight: es.minHeight, borderRadius: es.borderRadius, marginTop: es.marginTop, alignSelf: al === 'right' ? 'flex-end' : al === 'center' ? 'center' : 'flex-start' });
+        // 높이 없는 빈 자리 = 칸 채움(height 100% + 최소 · grid-block.js:2494) — px 로 굳히면 780 처럼 글이 더 접혀 칸이 커질 때 18px 모자람(인텔 실측 E1) ⇒ % 그대로
         ab.dataset.align = al;   // 칸 안 에셋은 좌우 margin 이 0 !important(editor-blocks.css:262) — 정렬은 alignSelf 로
         ab.dataset.gfLine = JSON.stringify(line);
         ab.dataset.gfCss = _assetCss(ab);
