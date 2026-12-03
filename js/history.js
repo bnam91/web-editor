@@ -507,38 +507,42 @@ function _useScoped(fromSnap, toSnap) {
  * 결정 로직은 historyDiff.planScopedUndo(순수함수·단위테스트 대상). 여기선 DOM 수술만 한다.
  * laterSnap = from/to 중 «나중» 항목(undo: leaving=S[n], redo: new=S[n+1]) — 그 항목의
  *   remoteKeys 에 «그 스텝에 낀 원격 기여분»이 기록돼 있다([redo★] 대칭). */
-function _applyScopedDiff(fromSnap, toSnap, laterSnap) {
+/* r5 R4-1 — 섹션은 늘 #canvas 직계 · 중복 id 여도 직계 것만(svg 안 요소 자리에서 넣으면 해석이 달라진다) */
+function _topSec(canvasEl, id) { if (!id) return null; for (const c of canvasEl.children) if (c.id === id) return c; return null; }
+
+function _applyScopedDiff(fromSnap, toSnap, laterSnap, pre) {
   const HD = window.historyDiff;
   const pageId = toSnap.pageId;
   const canvasEl = document.getElementById('canvas');
   const remoteSet = (laterSnap && laterSnap.remoteKeys instanceof Set) ? laterSnap.remoteKeys : new Set();
-  const inCanvas = (id) => { const el = document.getElementById(id); return !!(el && canvasEl.contains(el)); };
+  const inCanvas = (id) => !!_topSec(canvasEl, id);
 
   const plan = HD.planScopedUndo(fromSnap.canvas, toSnap.canvas, {
     remoteHas:  (id) => remoteSet.has(pageId + '::' + id),
     // ★같은 재료 비교(R1): 라이브는 serializeSectionClone 세척 후 정규화(sectionGuardHash).
-    liveHashOf: (id) => { const el = document.getElementById(id); return (el && canvasEl.contains(el)) ? HD.sectionGuardHash(el) : null; },
+    liveHashOf: (id) => { const el = _topSec(canvasEl, id); return el ? HD.sectionGuardHash(el) : null; },
     liveExists: inCanvas,
   });
 
+  const frag = (h) => window.canvasFragment(pre.has(h) ? pre.get(h) : _sanSnap(h));   // r5 R4-2 — 미리 정리한 글 · ㉡ div 맥락 노드로
   for (const op of plan.ops) {
     if (op.op === 'remove') {
-      const el = document.getElementById(op.id);
-      if (el && canvasEl.contains(el)) el.remove();
+      const el = _topSec(canvasEl, op.id);
+      if (el) el.remove();
     } else if (op.op === 'replace') {
-      const el = document.getElementById(op.id);
-      if (el && canvasEl.contains(el)) el.outerHTML = _sanSnap(op.html);
+      const el = _topSec(canvasEl, op.id);
+      if (el) el.replaceWith(frag(op.html));
     } else if (op.op === 'insert') {
-      const anchor = op.anchorAfterId ? document.getElementById(op.anchorAfterId) : null;
-      if (anchor && canvasEl.contains(anchor)) anchor.insertAdjacentHTML('afterend', _sanSnap(op.html));
-      else canvasEl.insertAdjacentHTML('afterbegin', _sanSnap(op.html));   // ⛔전체 재구성 아님 — 맨앞 삽입만
+      const anchor = op.anchorAfterId ? _topSec(canvasEl, op.anchorAfterId) : null;
+      if (anchor) anchor.after(frag(op.html));
+      else canvasEl.prepend(frag(op.html));   // ⛔전체 재구성 아님 — 맨앞 삽입만
     } else if (op.op === 'reorder') {
       // P5 순서 정밀화: 첫 공통 섹션은 제자리 앵커, 나머지를 그 뒤로 체인 이동(요소 재사용 —
       // outerHTML 재파싱 안 함 → 리스너/상태 보존). ⛔전체 재구성 아님.
       let prev = null;
       for (const id of op.ids) {
-        const el = document.getElementById(id);
-        if (!el || !canvasEl.contains(el)) continue;
+        const el = _topSec(canvasEl, id);
+        if (!el) continue;
         if (prev) prev.insertAdjacentElement('afterend', el);
         prev = el;
       }
@@ -554,14 +558,18 @@ function _applyScopedDiff(fromSnap, toSnap, laterSnap) {
  * _suppressAutoSave, rebindAll 은 _historyPaused=true 라 clearHistory 자동 스킵=C7 별경로).
  * 다만 캔버스 전체가 아니라 diff 섹션만 수술한다. */
 function restoreSnapshotScoped(fromSnap, toSnap, laterSnap) {
-  _sanSnap(toSnap.canvas);   // ★맨 앞 미리 정리(던지면 손 0) — 아래 섹션 넣기도 각자 정리기를 지난다
+  _sanSnap(toSnap.canvas);   // ★맨 앞 미리 정리(던지면 손 0)
+  /* r5 R4-2 — 실제로 넣는 건 섹션 조각(op.html)이다 · 조각 정리가 손댄 뒤 던지면 반쯤 바뀐 채 저장된다 ⇒ 바뀐·생긴 섹션 조각을 «손대기 전» 전부 정리 */
+  const pre = new Map();
+  { const d = window.historyDiff.diffSnapshots(fromSnap.canvas, toSnap.canvas);
+    for (const k of [...d.changed, ...d.added]) { const s = d.to.get(k).html; if (!pre.has(s)) pre.set(s, _sanSnap(s)); } }
   _historyPaused = true;
   state._suppressAutoSave = true;
   let skipped = 0;
   try {
     Object.assign(state.pageSettings, toSnap.settings || {});
     _closeTransientEditModesBeforeRestore();   // ★274 — 갈기 «전»(restoreSnapshot 과 대칭)
-    skipped = _applyScopedDiff(fromSnap, toSnap, laterSnap);
+    skipped = _applyScopedDiff(fromSnap, toSnap, laterSnap, pre);
     // ★T-031: toSnap 자신의 videoPendingSidecar만 쓴다 — 스코프 diff가 손 안 댄 다른 섹션의
     //   블록은 sidecar에 없어(그 블록은 toSnap 생성 시 video-pending이 아니었을 것이므로)
     //   자연히 안 건드려진다.

@@ -31,7 +31,7 @@
     const root = doc.getElementById('c');
     const out = [];
     let i = 0;
-    root.querySelectorAll('.section-block').forEach(sec => {
+    root.querySelectorAll(':scope > .section-block').forEach(sec => {   // r5 R4-1 — 섹션 = 캔버스 직계만(svg 안 가짜 섹션 조각을 따로 넣지 않게)
       const id = sec.id || '';
       out.push({ key: id || ('noid_' + i), id, noid: !id, html: sec.outerHTML, idx: i });
       i++;
@@ -92,9 +92,8 @@
     if (!root) return null;
     // ★root 스코프 querySelector 는 descendant 만 본다 → 래퍼 id 와의 충돌 불가.
     //   (getElementById(sectionId) 는 섹션 id 가 래퍼와 겹치면 래퍼를 반환하는 버그가 있었다.)
-    let sec = null;
-    try { sec = root.querySelector('#' + CSS.escape(sectionId)); } catch (_) {}
-    if (!sec) sec = [...root.querySelectorAll('.section-block')].find(s => s.id === sectionId) || null;
+    /* r5 R4-1 — 중복 id 면 querySelector 는 첫 것(안쪽일 수 있음)을 준다 ⇒ 직계 섹션에서만 찾는다(라이브 _topSec 과 같은 자) */
+    const sec = [...root.children].find(s => s.id === sectionId) || null;
     if (!sec || !sec.classList.contains('section-block')) return null;
     return M.hash(M.normSection(sec));
   }

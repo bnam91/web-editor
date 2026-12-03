@@ -90,6 +90,9 @@ function sanitizeCanvasHtml(html) {
   throw new Error('[sanitize] canvas 정리가 고정점에 안 닿음 — 열기·적용 거부');
 }
 if (typeof window !== 'undefined') window.sanitizeCanvasHtml = sanitizeCanvasHtml;
+/* r5 R4-1 ㉡ — 정리한 문자열을 «정리기가 검사한 div 맥락» 그대로 파싱한 노드. 넣을 자리(부모)에서 다시 읽으면 해석이 달라질 수 있다 */
+export function canvasFragment(html) { const d = document.createElement('div'); d.innerHTML = html; const f = document.createDocumentFragment(); f.append(...d.childNodes); return f; }
+if (typeof window !== 'undefined') window.canvasFragment = canvasFragment;
 
 /* ★C③(2026-10-09) «열 때»도 런타임 UI 상태를 벗긴다. 세 가지가 이 한 자리로 모인다.
    ⑴ ★이미 샌 저장물은 ★열어도 안 나았다. serializeCleanRoot 는 «클론»에만 도는 계약이라
@@ -1100,14 +1103,14 @@ function applyProjectData(data) {
       /* N5 — 부른 쪽 객체(커밋 스냅샷·탭 캐시 등 복구용 사본)는 손 0 · 정리한 사본을 넣는다. 한 쪽이라도 던지면 state 손 0(N4) */
       let _pages;
       try { _pages = data.pages.map((p) => ((p && p.canvas != null) ? { ...p, canvas: sanitizeCanvasHtml(p.canvas) } : p)); }   // R3-2 — 문자열 아닌 canvas 도 정리기로(= 거부)
-      catch (e) { window.showToast?.(SAN_REFUSED); throw e; }
+      catch (e) { window.showToast?.(SAN_REFUSED); e.sanRefused = true; throw e; }   // r5 nit — 부른 쪽(탭)이 «정리 거부»만 골라 알리게
       state.pages = _pages;
       state.currentPageId = data.currentPageId || data.pages[0]?.id;
     } else {
       // v1 backward compat
       const id = 'page_1';
       let _c;
-      try { _c = sanitizeCanvasHtml(data.canvas || ''); } catch (e) { window.showToast?.(SAN_REFUSED); throw e; }
+      try { _c = sanitizeCanvasHtml(data.canvas || ''); } catch (e) { window.showToast?.(SAN_REFUSED); e.sanRefused = true; throw e; }
       state.pages = [{ id, name: 'Page 1', label: '', pageSettings: data.pageSettings || { ...state.pageSettings }, canvas: _c }];
       state.currentPageId = id;
     }
@@ -1547,7 +1550,8 @@ function rebindAll(opts = {}) {
    *   아는 호출자만 자기 스냅샷/페이지의 sidecar를 opts로 넘겨 명시적으로 되살린다. */
   window.reattachVideoPendingBlocks?.(canvasEl, opts.videoPendingSidecar);
 
-  canvasEl.querySelectorAll('.section-block').forEach(sec => {
+  /* r5 R4-1 — 섹션 = #canvas 직계만. svg 안 .section-block(파일·협업이 심을 수 있음)을 섹션으로 묶으면 bindSectionDropZone 이 .section-inner 없음으로 던져 다시 묶기가 반쯤에서 멈췄다 */
+  canvasEl.querySelectorAll(':scope > .section-block').forEach(sec => {
     if (!sec.id) sec.id = 'sec_' + Math.random().toString(36).slice(2, 9);
     if (sec.dataset.name) sec._name = sec.dataset.name;
     // 템플릿 프리뷰 잔여 인라인 스타일 무조건 초기화 (scale/transform-origin/position/left/pointer-events 등)

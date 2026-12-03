@@ -562,8 +562,9 @@
     const canvas = document.getElementById('canvas');
     if (!canvas || !sectionId) return null;
     // id 에 CSS 특수문자가 들어갈 수 있다 — querySelector 대신 getElementById 로 찾고 캔버스 안인지 본다.
-    const el = document.getElementById(sectionId);
-    return (el && canvas.contains(el) && el.classList.contains('section-block')) ? el : null;
+    /* r5 R4-1 — 섹션은 늘 #canvas 직계 · getElementById 는 중복 id 의 «첫 것»(svg 안일 수 있음)을 준다 ⇒ 직계에서만 찾는다 */
+    for (const c of canvas.children) if (c.id === sectionId && c.classList.contains('section-block')) return c;
+    return null;
   }
 
   /** 한 패치를 지금 붙일 수 있으면 붙이고, 사용자가 만지는 중이면 보류함에 넣는다. */
@@ -664,11 +665,11 @@
     st._suppressAutoSave = true;
     try {
       if (el) {
-        el.outerHTML = p.html;
+        el.replaceWith(window.canvasFragment(p.html));   // r5 R4-1 ㉡ — 자리에서 다시 읽지 않음
       } else {
         const canvas = document.getElementById('canvas');
         if (!canvas) return false;
-        canvas.insertAdjacentHTML('beforeend', p.html);   // 상대가 «새로 만든» 섹션
+        canvas.append(window.canvasFragment(p.html));   // 상대가 «새로 만든» 섹션 (r5 ㉡ 같은 파싱 길)
       }
       // restoreSnapshot 과 같은 순서 — 다만 캔버스 전체가 아니라 이 섹션만 바뀐 상태에서.
       // ★C7: 원격 수신은 로컬 undo 이력을 보존해야 한다 — rebindAll 이 clearHistory 를 부르지 않도록
@@ -1004,7 +1005,7 @@
     if (!el) { _conflicts.delete(key); emit({ type: 'conflict_resolved', key, which, missing: true }); return false; }
     const html = which === 'theirs' ? c.theirsHtml : c.mineHtml;
     if (el.outerHTML !== html) {
-      el.outerHTML = html;
+      el.replaceWith(window.canvasFragment(html));   // r5 R4-1 ㉡ — theirs 는 applyPatch 에서 정리된 글 · 자리에서 다시 읽지 않음
       window.rebindAll && window.rebindAll({ preserveHistory: true });
       window.pushHistory && window.pushHistory('공동작업 판 고르기');
       window.scheduleAutoSave && window.scheduleAutoSave();
