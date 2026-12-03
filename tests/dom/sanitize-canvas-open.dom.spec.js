@@ -659,7 +659,40 @@ test('R4 nit 탭 — 정리기 아닌 오류로 열기 실패 = «이 탭을 열
     window.applyProjectData = (d) => { if (d && d.id === B) throw new Error('시험 — 정리기 아닌 오류'); return keep(d); };
     let threw = false;
     try { await window.switchTab(B); } catch (_) { threw = true; } finally { window.applyProjectData = keep; }
-    return { held: !!window.isTabFirstLoading?.(B), tabTold: window.__toasts.some((m) => m.includes('이 탭을 열지 않았')), threw };
+    return { held: !!window.isTabFirstLoading?.(B), tabTold: window.__toasts.some((m) => m.includes('이 탭을 열지 않았')), genTold: window.__toasts.some((m) => m.includes('이 탭을 열지 못했습니다')), threw };
   });
-  expect({ held: r.held, tabTold: r.tabTold }, `★탭 다른 오류(held = 열기 실패가 실제로 났다) ${JSON.stringify(r)}`).toEqual({ held: true, tabTold: false });
+  /* r6 R5-3 — 정리 거부가 아닌 실패도 «열지 못했습니다 — 파일은 그대로» 한 줄(조용히 쥐지 않음) */
+  expect({ held: r.held, tabTold: r.tabTold, genTold: r.genTold }, `★탭 다른 오류(held = 열기 실패가 실제로 났다) ${JSON.stringify(r)}`).toEqual({ held: true, tabTold: false, genTold: true });
+});
+
+/* r6 R5-1 ㉡ — 안 보고 있는 다른 페이지로 온 협업 패치도 메인 길과 같은 자: 직계 섹션만 찾고 div 맥락 노드로 넣기
+ *   잣대 = 저장될 그 페이지 글(state.pages[].canvas)을 div 로 다시 읽어도 표식 속성 0 · 직계로 들어감 · svg 안 요소 그대로 */
+test('R5-1 다른 페이지 협업 패치 — 받은 섹션 id 가 svg 안 요소와 겹쳐도 그 자리에 안 넣음 · 페이지 글 표식 0', async ({ page }) => {
+  await boot(page); await arm(page);
+  const r = await page.evaluate(({ host, box }) => {
+    window.state.pages.push({ id: 'page_r51', name: 'R51', label: '', pageSettings: {}, canvas: host });
+    let res, err = null;
+    try { res = window.collabSync._internals.applyPatch({ pageId: 'page_r51', sectionId: 'sec_r51z', hash: 'h_r51', seq: 1, html: box }); } catch (e) { err = String(e && e.stack).slice(0, 300); }
+    const pg = window.state.pages.find((x) => x.id === 'page_r51');
+    const d = new DOMParser().parseFromString(`<div id="c">${pg.canvas}</div>`, 'text/html');
+    const root = d.getElementById('c');
+    return { res, err, mark: d.querySelectorAll('[onsecmark]').length, top: [...root.children].some((x) => x.id === 'sec_r51z'), nestG: !!root.querySelector('svg g#sec_r51z') };
+  }, { host: R4_SEC('sec_r51h', R4_NEST('sec_r51z')), box: R4_BOX('sec_r51z') });
+  expect(r, `★다른 페이지 패치 ${JSON.stringify(r)}`).toEqual({ res: true, err: null, mark: 0, top: true, nestG: true });
+});
+
+/* r6 R5-2 — 직계 섹션 id 가 겹치면 diff 는 «마지막», 찾기는 «첫 것»이었다 ⇒ 둘 다 첫 것. 첫 섹션 편집을 ⌘Z 하면 첫 섹션이 돌아온다 */
+test('R5-2 범위 ⌘Z — 직계 id 중복이면 diff·찾기 둘 다 첫 것 · 첫 섹션만 되돌아옴', async ({ page }) => {
+  await boot(page); await arm(page); await r4Scoped(page);
+  const r = await page.evaluate(({ html }) => {
+    const c = document.getElementById('canvas');
+    c.innerHTML = html; window.clearHistory();
+    window.pushHistory('R52 전');
+    c.children[0].querySelector('.section-inner').textContent = 'ONE'; window.pushHistory('R52 고침');
+    const b = { ...window._collabScopedUndoStats };
+    let err = null; try { window.undo(); } catch (e) { err = String(e && e.stack).slice(0, 300); }
+    const t = (i) => c.children[i]?.querySelector('.section-inner')?.textContent;
+    return { err, scoped: window._collabScopedUndoStats.scopedCalls - b.scopedCalls, a: t(0), b: t(1) };
+  }, { html: R4_SEC('sec_r52d', 'one') + R4_SEC('sec_r52d', 'two') });
+  expect(r, `★중복 id ⌘Z ${JSON.stringify(r)}`).toEqual({ err: null, scoped: 1, a: 'one', b: 'two' });
 });
