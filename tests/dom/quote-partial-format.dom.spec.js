@@ -10,7 +10,7 @@
  *   Q1h 현빈 데이터 꼴(proj_1796105305117 qt_hutg1_h5ok5ji 마크업 그대로) — «하세요» 고르고 H ⇒ 그 글자만
  *   Q2  H 켠 인용구 — 바 높이·획 위치 칸이 서고, 값이 획(--tb-hl-h · --tb-hl-y)에 먹고 저장된다
  *   Q3  무회귀 — textHtml 없는 옛 인용구는 옛 DOM 그대로(줄 = 텍스트 노드 하나)
- *   Q4  ②(탑 «다른 서식도 … 다른 칸만 고침») — B·I·U·S·점·글로우·글자색·크기·굵기·글꼴 각각:
+ *   Q4  ②(탑 «다른 서식도 … 다른 칸만 고침») — B·I·U·S·점·글로우·글자색·크기·굵기 각각(글꼴 = 블럭 전체 그대로 · 지디 판정 · 따로 줄 QUOTE-PARTIAL-FONT-FAMILY-01):
  *       BBB 고르고 그 칸 ⇒ BBB 만 서식 · 블럭 전체 dataset 무변 · textHtml 저장 · 다시 그려도 산다
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js quote-partial-format
  */
@@ -151,9 +151,7 @@ const FMT = [
   ['글자색', num('#qt-textcol-hex', 'FF0000'), 'span[style*="color"]', ['BBB']],
   ['크기', num('#qt-typo-size-number', '50'), 'span[style*="font-size"]', ['BBB']],
   ['굵기', async (page) => { await page.locator('#qt-typo-font-weight').dispatchEvent('pointerdown'); await page.locator('#qt-typo-font-weight').selectOption('700'); }, 'span[style*="font-weight"]', ['BBB']],
-  ['글꼴', async (page) => { await clickField(page, '#qt-typo-font-trigger');
-    const it = page.locator('#qt-typo-font-list .font-item[data-value]:not([data-value=""])').first();
-    await it.waitFor(); await it.click(); }, 'span[style*="font-family"]', ['BBB']],
+  /* 글꼴 뺌 — 공용 정리기 font-family 잠금(annot-label-rich-text-1017t1h3) · 따로 줄 QUOTE-PARTIAL-FONT-FAMILY-01 */
 ];
 const fmtOf = (page, id, sel) => page.evaluate(([id, sel, DS]) => {
   const b = document.getElementById(id); const body = b.querySelector('.tb-qt-body');
