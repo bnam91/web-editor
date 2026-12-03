@@ -3,6 +3,12 @@
  * 앱 통째(bootApp) · 헤드리스 · CDP·라이브 인스턴스 무접촉.
  */
 const { test, expect } = require('@playwright/test');
+/* 지디 규칙 261204(×20 · 12248 G1 교훈) — 빨강 난 그 판에 남길 뿌리 로그: 누름마다 e.target · elementFromPoint · 고른 id · 포커스 */
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { window.__clkLog = []; const id = (e) => (e && (e.id || (e.className && String(e.className).split(' ')[0]) || e.tagName)) || null;
+  ['pointerdown', 'click'].forEach((t) => document.addEventListener(t, (e) => { window.__clkLog.push({ t, x: e.clientX, y: e.clientY, target: id(e.target), efp: id(document.elementFromPoint(e.clientX, e.clientY)),
+    picked: [...document.querySelectorAll('#canvas .selected')].map((s) => s.id), focus: id(document.activeElement) }); }, true)); }); });
+test.afterEach(async ({ page }, ti) => { if (ti.status === ti.expectedStatus) return; const log = await page.evaluate(() => window.__clkLog || null).catch((e) => 'page gone ' + e.message);
+  console.log('CLKLOG', ti.title, 'repeat', ti.repeatEachIndex, JSON.stringify(log)); await ti.attach('clk-log', { body: JSON.stringify(log, null, 1), contentType: 'application/json' }); });
 const { bootApp } = require('./_root-harness.js');
 const { addKind } = require('./_block-roster-294.js');
 
@@ -133,9 +139,14 @@ test('P6 텍스트 Size — 너비 라벨을 오른쪽으로 끌면 너비가 �
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 20, box.y + box.height / 2, { steps: 4 });
   await page.mouse.up();
-  await expect.poll(async () => Number(await page.locator('#txt-width-number').inputValue()), '★라벨을 끌어도 너비가 안 바뀐다').toBe(Math.min(860, w0 + 20));
+  /* ★기대 바뀜(376 · 지디 ㉯ — 375 ㈀·376 규칙: 칸·저장 = 그리는 폭 · 일반 텍스트 applyW 도 행 폭에서 깎음) · 옛 816 = 행(796)보다 넓은 «넘친 저장값»이라 화면과 달랐음.
+     새 글은 행을 꽉 채워(w0 = 행 폭) +20 끌기 = 행 상한 → 칸 = 쓴 폭 = 그리는 폭 = min(행, w0+20) · 양성대조 = 이 기대가 42cbe9e0a(쓴 폭 816px)에서 빨강 */
+  const cap = await page.evaluate((id) => { const b = document.getElementById(id), box = b.closest('.row') || b.closest('.frame-block[data-text-frame="true"]') || b, p = box.parentElement, cs = getComputedStyle(p); return Math.round(p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)); }, id);
+  const want = Math.min(860, cap, w0 + 20);
+  await expect.poll(async () => Number(await page.locator('#txt-width-number').inputValue()), '★라벨을 끌어도 너비가 안 바뀐다(칸 = 그리는 폭)').toBe(want);
   const after = await page.evaluate((id) => { const b = document.getElementById(id); return b.closest('.row')?.style.width || b.closest('.frame-block[data-text-frame="true"]')?.style.width || b.style.width; }, id);   // ★쓰는 자리 = prop-text-wireup-position.js 와 같은 차례(줄 → 글 프레임 → 글)
-  expect(after, '★끈 값이 블럭에 안 썼다').toBe(Math.min(860, w0 + 20) + 'px');
+  expect(after, '★끈 값이 블럭에 안 썼다 · 쓴 폭 = 그리는 폭(행 상한 · 376 ㉯)').toBe(want + 'px');
+  expect(await page.evaluate((id) => { const b = document.getElementById(id); return (b.closest('.row') || b.closest('.frame-block[data-text-frame="true"]') || b).offsetWidth; }, id), '★쓴 폭 ≠ 그리는 폭').toBe(want);
   await page.evaluate(() => window.undo());
   await expect.poll(() => page.evaluate((id) => { const b = document.getElementById(id); return b.closest('.row')?.style.width || b.closest('.frame-block[data-text-frame="true"]')?.style.width || b.style.width; }, id), '★⌘Z 한 번에 안 돌아간다').not.toBe(after);
   /* QA 경1 — 너비 칸을 누르면 값 전체가 골라져 친 글이 덮어쓴다(.prop-number · editor.js _AUTO_SELECT_SEL) */

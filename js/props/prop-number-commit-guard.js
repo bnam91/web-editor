@@ -283,6 +283,9 @@ document.addEventListener('change', (e) => {
 document.addEventListener('focusout', (e) => {
   const el = e.target;
   if (isPn(el) && el._pnTyping && isBadInput(el)) restorePrev(el);
+  /* ★376 — 친 글이 포커스 때 값과 같으면 브라우저가 change 를 안 낸다 ⇒ 유예한 타이핑이 «커밋 0»으로 사라진다(칸 = 화면 폭 796 · 블럭 저장값 1096 일 때 796 + Enter = 무변 · 이력 0).
+     칸이 «보이는 값 ≠ 블럭 값일 수 있다»고 선언했을 때만(data-pn-commit-same · _layout-section read 축) 합성 change 로 커밋 — 핸들러가 블럭 값과 견줘 같으면 스스로 건너뛴다 · 선언 없는 칸은 옛 그대로 */
+  else if (isPn(el) && el._pnTyping && el.value === el._pnPrev && el.hasAttribute('data-pn-commit-same')) { el._pnTyping = false; el.dispatchEvent(new Event('change', { bubbles: true })); }
 }, true);
 
 // ── 스피너 마우스클릭: 미커밋 타이핑 값에서 스텝하지 않도록 선커밋 ──
