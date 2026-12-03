@@ -147,3 +147,29 @@ test('X5 ★「상대가 편집 중」 — 그 섹션 둘레에 표시 · 상단
   expect(r.on.secAttrs, '섹션 DOM 에 표시를 넣었다(저장본에 섞인다)').toEqual(['class', 'id']);
   expect(r.off.has, '상대가 떠났는데 표시가 남았다').toBe(false);
 });
+
+/* SEC r5 R4-1(지디 r171 덧) — 충돌 «theirs» 고르기는 따로 넣는 줄이다(sync.js resolveConflict) ⇒ 찾기가 같은 함수여도 칸 하나.
+ *   장면: 내 판 MINE push → 묵은 상대 판(seq ≤ 내 seq) = kept 충돌 · 상대 판 = 무해 표식을 style 글로 담은 section
+ *         → 앞에 svg 안 같은 id(secX) 요소를 둔 섹션을 넣음 → theirs 고름
+ *   잣대: 표식 속성 0 · 직계 secX 만 상대 판으로 · svg 안 요소는 그대로 */
+test('R4-1 theirs 고르기 — svg 안 같은 id 요소가 앞에 있어도 직계 섹션만 바뀜 · 표식 0', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate(async () => {
+    await window.collabSync.start('proj_x');
+    document.querySelector('#tbX .tb-body').textContent = 'MINE';
+    window.__save(); await new Promise(r => setTimeout(r, 150));
+    const mine = window.__pushes.find(p => p.text === 'MINE');
+    const t = '<section class="section-block" id="secX"><style><i onsecmark="1">m</i></style><div class="section-inner"></div></section>';   // .section-inner 는 style 뒤(앞이면 svg 밖으로 빠져 style 이 HTML 쪽)
+    window.__queue = [{ pageId: window.state.currentPageId, sectionId: 'secX', html: t, hash: window.__hash(t), actorId: 'aaaa', seq: mine.seq, baseSeq: mine.seq - 1 }];
+    await window.collabSync.tick();
+    const conflicts = window.collabSync.conflicts().map(c => c.mode);
+    const canvas = document.getElementById('canvas');
+    canvas.insertAdjacentHTML('afterbegin', '<div class="section-block" id="secH"><div class="section-inner"><svg width="1" height="1"><g id="secX" class="section-block"></g></svg></div></div>');
+    let err = null;   // 앱이 svg 안 .section-block 을 섹션으로 보고 던질 수 있다 — 던짐은 적고 넣기 결과로 판정
+    try { window.collabSync.resolveConflict(window.collabSync.conflicts()[0].key, 'theirs'); } catch (e) { err = String(e && e.stack).slice(0, 300); }
+    const top = [...canvas.children].find(x => x.id === 'secX');
+    return { err, conflicts, mark: document.querySelectorAll('[onsecmark]').length, topTheirs: !!(top && top.querySelector('style')), nestG: !!canvas.querySelector('svg g#secX') };
+  });
+  expect(r.conflicts, '★전제: 묵은 상대 판 = kept 충돌').toEqual(['kept']);
+  expect({ err: r.err, mark: r.mark, topTheirs: r.topTheirs, nestG: r.nestG }, `★theirs ${JSON.stringify(r)}`).toEqual({ err: null, mark: 0, topTheirs: true, nestG: true });
+});

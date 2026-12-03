@@ -548,3 +548,118 @@ test('U4 ⌘Z 뒤 섹션 툴바 단추(📝·🔒·✨)가 눌린다 — 정리�
   expect(r.has.memo > 0 && r.has.ai > 0, `[양성대조] 📝·✨ 단추가 있다 ${JSON.stringify(r)}`).toBe(true);
   expect(r.calls, `★⌘Z 뒤 단추 눌림 ${JSON.stringify(r)}`).toEqual(r.has);
 });
+
+/* r5 R4-1 — 정리기는 div 맥락에서 본다 · id 로 찾은 요소 «자리에서» 다시 읽는 넣기(협업 패치·범위 undo)는 그 요소가 svg 안이면 해석이 달라진다
+ *   ⇒ 섹션은 #canvas 직계에서만 찾고(㉠) · 넣을 노드는 div 맥락에서 파싱해 넣는다(㉡). 표식 = 무해 속성 onsecmark */
+const R4_SEC = (id, inner) => `<div class="section-block" id="${id}"><div class="section-inner">${inner}</div></div>`;
+const R4_NEST = (id) => `<svg width="1" height="1"><g id="${id}" class="section-block"></g></svg>`;
+const R4_NEST_BARE = (id) => `<svg width="1" height="1"><g id="${id}"></g></svg>`;
+/* .section-inner 는 style «뒤»(div 는 svg 밖으로 빠져나오는 꼴이라 앞에 두면 style 이 HTML 쪽에서 읽힘) · 없으면 앱 다시 묶기(bindSectionDropZone)가 던진다 */
+const R4_BOX = (id) => `<section class="section-block" id="${id}"><style><i onsecmark="1">m</i></style><div class="section-inner"></div></section>`;
+const r4Scoped = (page) => page.evaluate(() => { const real = window.collabSync; window.collabSync = Object.assign({}, real, { isActive: () => true }); });
+
+test('R4-1 협업 패치 — 받은 섹션 id 가 svg 안 요소와 겹쳐도 그 자리에 안 넣음 · 표식 0', async ({ page }) => {
+  await boot(page); await arm(page);
+  const r = await page.evaluate(({ host, box }) => {
+    const c = document.getElementById('canvas');
+    c.insertAdjacentHTML('beforeend', host);
+    let res, err = null;   // 앱이 svg 안 .section-block 을 섹션으로 보고 던질 수 있다 — 던짐은 적고(근거) 넣기 결과로 판정
+    try { res = window.collabSync._internals.applyPatch({ pageId: window.state.currentPageId, sectionId: 'sec_r41z', hash: 'h_r41', seq: 1, html: box }); } catch (e) { err = String(e && e.stack).slice(0, 300); }
+    return { res, err, mark: document.querySelectorAll('[onsecmark]').length, top: [...c.children].some((x) => x.id === 'sec_r41z') };
+  }, { host: R4_SEC('sec_r41h', R4_NEST('sec_r41z')), box: R4_BOX('sec_r41z') });
+  expect({ err: r.err, mark: r.mark, top: r.top }, `★협업 svg 안 id ${JSON.stringify(r)}`).toEqual({ err: null, mark: 0, top: true });
+});
+
+test('R4-1 범위 ⌘Z 넣기 — 앞 섹션 id 가 svg 안 요소와 겹쳐도 그 자리 뒤에 안 넣음 · 표식 0 · 섹션 돌아옴', async ({ page }) => {
+  await boot(page); await arm(page); await r4Scoped(page);
+  const r = await page.evaluate(({ html }) => {
+    const c = document.getElementById('canvas');
+    let step = 'set', err = null, b = { ...window._collabScopedUndoStats };
+    try {
+      c.innerHTML = html; step = 'clear'; window.clearHistory();
+      step = 'push1'; window.pushHistory('R41 전');
+      step = 'push2'; document.getElementById('sec_r41x').remove(); window.pushHistory('R41 지움');
+      b = { ...window._collabScopedUndoStats };
+      step = 'undo'; window.undo(); step = 'done';
+    } catch (e) { err = step + ' ' + String(e && e.stack).slice(0, 300); }
+    return { step, err, scoped: window._collabScopedUndoStats.scopedCalls - b.scopedCalls, mark: document.querySelectorAll('[onsecmark]').length, back: [...c.children].some((x) => x.id === 'sec_r41x') };
+  }, { html: R4_SEC('sec_r41a', R4_NEST('sec_r41p')) + R4_SEC('sec_r41p', 'p') + R4_BOX('sec_r41x') });
+  expect({ err: r.err, scoped: r.scoped, mark: r.mark, back: r.back }, `★범위 넣기 ${JSON.stringify(r)}`).toEqual({ err: null, scoped: 1, mark: 0, back: true });
+});
+
+/* 지디 r173 ㉡ — 앱이 «svg 안 .section-block» 을 섹션으로 묶다 던지는 장면을 피한 같은 재기(id 만 같음 · class 없음) */
+test('R4-1 범위 ⌘Z 넣기(class 없는 svg 요소 · 앱 다시 묶기 안 던짐) — 앞 섹션 id 가 svg 안 요소와 겹쳐도 그 자리 뒤에 안 넣음 · 표식 0 · 섹션 돌아옴', async ({ page }) => {
+  await boot(page); await arm(page); await r4Scoped(page);
+  const r = await page.evaluate(({ html }) => {
+    const c = document.getElementById('canvas');
+    let step = 'set', err = null, b = { ...window._collabScopedUndoStats };
+    try {
+      c.innerHTML = html; step = 'clear'; window.clearHistory();
+      step = 'push1'; window.pushHistory('R41 전');
+      step = 'push2'; document.getElementById('sec_r41x').remove(); window.pushHistory('R41 지움');
+      b = { ...window._collabScopedUndoStats };
+      step = 'undo'; window.undo(); step = 'done';
+    } catch (e) { err = step + ' ' + String(e && e.stack).slice(0, 300); }
+    return { step, err, scoped: window._collabScopedUndoStats.scopedCalls - b.scopedCalls, mark: document.querySelectorAll('[onsecmark]').length, back: [...c.children].some((x) => x.id === 'sec_r41x') };
+  }, { html: R4_SEC('sec_r41a', R4_NEST_BARE('sec_r41p')) + R4_SEC('sec_r41p', 'p') + R4_BOX('sec_r41x') });
+  expect({ err: r.err, scoped: r.scoped, mark: r.mark, back: r.back }, `★범위 넣기 ${JSON.stringify(r)}`).toEqual({ err: null, scoped: 1, mark: 0, back: true });
+});
+
+test('R4-1 범위 ⌘Z 바꾸기 — 중복 id(svg 안)로 해시 검사가 안 속음 · 직계 섹션만 바뀜 · 표식 0', async ({ page }) => {
+  await boot(page); await arm(page); await r4Scoped(page);
+  const r = await page.evaluate(({ head, box, plain }) => {
+    const c = document.getElementById('canvas');
+    let step = 'set', err = null, b = { ...window._collabScopedUndoStats };
+    try {
+      c.innerHTML = head + box; step = 'clear'; window.clearHistory();
+      step = 'push1'; window.pushHistory('R41 전');
+      step = 'push2'; const top = [...c.children].find((x) => x.id === 'sec_r41b'); top.outerHTML = plain; window.pushHistory('R41 바꿈');
+      b = { ...window._collabScopedUndoStats };
+      step = 'undo'; window.undo(); step = 'done';
+    } catch (e) { err = step + ' ' + String(e && e.stack).slice(0, 300); }
+    const t = [...c.children].find((x) => x.id === 'sec_r41b');
+    return { step, err, scoped: window._collabScopedUndoStats.scopedCalls - b.scopedCalls, mark: document.querySelectorAll('[onsecmark]').length, topBack: !!(t && t.querySelector('style')), nestG: !!c.querySelector('svg g#sec_r41b') };
+  }, { head: R4_SEC('sec_r41a', R4_NEST('sec_r41b')), box: R4_BOX('sec_r41b'), plain: R4_SEC('sec_r41b', 'b') });
+  expect({ err: r.err, scoped: r.scoped, mark: r.mark, topBack: r.topBack, nestG: r.nestG }, `★범위 바꾸기 ${JSON.stringify(r)}`).toEqual({ err: null, scoped: 1, mark: 0, topBack: true, nestG: true });
+});
+
+/* r5 R4-2 — 범위 ⌘Z 는 섹션 조각을 하나씩 정리하며 넣었다 ⇒ 중간 조각 정리가 던지면 반쯤 바뀐 채 저장 · «그대로» 알림은 거짓
+ *   시험 던짐 = 조각 글(SECN4THROW 있고 R42WHOLE 없음)에서만 · 캔버스 전체 정리는 지남 */
+test('R4-2 범위 ⌘Z 조각 정리 실패 = 손 0 — 다른 섹션도 안 바뀜 · 칸 자리 그대로 · 알림', async ({ page }) => {
+  await boot(page); await arm(page); await r4Scoped(page);
+  const r = await page.evaluate(({ w, p0, p1, n }) => {
+    const c = document.getElementById('canvas');
+    c.innerHTML = w + p0; window.clearHistory();
+    window.pushHistory('R42 전');
+    [...c.children].find((x) => x.id === 'sec_r42p').outerHTML = p1; c.insertAdjacentHTML('afterbegin', n); window.pushHistory('R42 후');
+    const b = { pos: window.getHistoryTip().pos, canvas: c.innerHTML };
+    const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, get: d.get, set(v) { if (typeof v === 'string' && v.includes('SECN4THROW') && !v.includes('R42WHOLE')) throw new RangeError('시험 — 조각 정리 실패'); return d.set.call(this, v); } });
+    let threw = false; try { window.undo(); } catch (_) { threw = true; } finally { Object.defineProperty(Element.prototype, 'innerHTML', d); }
+    return { threw, samePos: window.getHistoryTip().pos === b.pos, sameCanvas: c.innerHTML === b.canvas, told: window.__told() };
+  }, { w: R4_SEC('sec_r42w', 'R42WHOLE'), p0: R4_SEC('sec_r42p', 'SECN4THROW'), p1: R4_SEC('sec_r42p', 'q'), n: R4_SEC('sec_r42n', 'n') });
+  expect(r, `★범위 조각 거부 ${JSON.stringify(r)}`).toEqual({ threw: false, samePos: true, sameCanvas: true, told: true });
+});
+
+/* 덤 nit — 탭 «이 탭을 열지 않았습니다» 알림은 정리기 거부일 때만(다른 오류에 붙으면 거짓) · 양성대조 = N4c(정리 실패 → 알림) */
+test('R4 nit 탭 — 정리기 아닌 오류로 열기 실패 = «이 탭을 열지 않았» 알림 없음', async ({ page }) => {
+  await boot(page); await arm(page);
+  const r = await page.evaluate(async () => {
+    const [A, B] = ['proj_r4na', 'proj_r4nb'];
+    const project = (id) => ({ ...window.buildEmptyProject(id, id), id, name: id, version: 2, currentPageId: 'page_1',
+      pages: [{ id: 'page_1', name: 'P', pageSettings: {}, canvas: `<div class="section-block" id="sec_${id}"><div class="section-inner"><div class="tb">${id}</div></div></div>` }] });
+    const files = new Map([[A, project(A)], [B, project(B)]]);
+    const fake = { loadProject: async (id) => JSON.parse(JSON.stringify(files.get(id) || null)), saveProject: async () => ({ ok: true }), saveProjectSync: () => ({ ok: true }) };
+    window.electronAPI = new Proxy(fake, { get: (t, k) => (k in t ? t[k] : () => Promise.resolve(null)) });
+    window.loadProjectForOpen = async (id) => JSON.parse(JSON.stringify(files.get(id)));
+    window.openTabs = [{ id: A, name: A, _cache: JSON.stringify(files.get(A)) }, { id: B, name: B }];
+    window.activeProjectId = A; history.replaceState(null, '', '?project=' + A);
+    window.applyProjectData(JSON.parse(JSON.stringify(files.get(A))));
+    const keep = window.applyProjectData;
+    window.applyProjectData = (d) => { if (d && d.id === B) throw new Error('시험 — 정리기 아닌 오류'); return keep(d); };
+    let threw = false;
+    try { await window.switchTab(B); } catch (_) { threw = true; } finally { window.applyProjectData = keep; }
+    return { held: !!window.isTabFirstLoading?.(B), tabTold: window.__toasts.some((m) => m.includes('이 탭을 열지 않았')), threw };
+  });
+  expect({ held: r.held, tabTold: r.tabTold }, `★탭 다른 오류(held = 열기 실패가 실제로 났다) ${JSON.stringify(r)}`).toEqual({ held: true, tabTold: false });
+});
