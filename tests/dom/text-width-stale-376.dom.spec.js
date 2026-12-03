@@ -79,3 +79,29 @@ test('S4 넘친 옛 저장값 위에 화면 폭을 침 → data-width = 화면 �
   expect({ ds: b.ds, style: b.style, panel: b.panel, drawn: b.drawn }, `★저장값 = 친 수 = 화면(${a.drawn})`).toEqual({ ds: String(a.drawn), style: a.drawn + 'px', panel: a.drawn, drawn: a.drawn });
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });
+
+/* S5(지디 판정 · 376 안) — 아이콘 텍스트도 같은 꼴: 넘친 옛 저장값(행+300) 위에 화면 폭을 치면 씀(비교 기준 = 블럭 data-width) */
+test('S5 아이콘 텍스트 넘친 옛 저장값 위에 화면 폭을 침 → data-width = 화면 폭', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const s = await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove()); await window.addSection();
+    const sec = c.querySelector('.section-block'); window.applyZoom?.(100);
+    const inner = sec.querySelector('.section-inner'); [...inner.children].forEach((x) => { if (!x.classList.contains('drop-indicator')) x.remove(); });
+    window.deselectAll(); window.selectSection(sec); window.addIconTextBlock();
+    const itb = inner.querySelector('.icon-text-block'), par = itb.parentElement, cs = getComputedStyle(par);
+    const w = Math.round(par.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) + 300;
+    itb.style.width = w + 'px'; itb.dataset.width = String(w); const id = itb.id;
+    window.deselectAll(); c.innerHTML = c.innerHTML; window.rebindAll?.(); window.clearHistory?.();   // 문서 열기 꼴
+    return { id, w };
+  });
+  await waitZoomSettled(page, 100);
+  await clickBlock(page, s.id);
+  const a = await read(page, s.id);
+  expect({ ds: a.ds, panel: a.panel }, '[전제] 저장값 넘침 · 패널 = 화면(375 ③)').toEqual({ ds: String(s.w), panel: a.drawn });
+  await page.locator('#txt-width-number').fill(String(a.drawn));
+  await page.locator('#txt-width-number').press('Enter'); await raf(page);
+  const b = await read(page, s.id);
+  expect({ ds: b.ds, style: b.style, panel: b.panel, drawn: b.drawn }, `★저장값 = 친 수 = 화면(${a.drawn})`).toEqual({ ds: String(a.drawn), style: a.drawn + 'px', panel: a.drawn, drawn: a.drawn });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
