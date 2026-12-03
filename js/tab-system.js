@@ -363,7 +363,8 @@ async function switchTab(id) {
    *   ⛔finally 는 «안전망»이다. 정상 경로의 해제 «시점»은 아래 두 자리 그대로 둔다 —
    *     applyProjectData 가 rAF 로 푸는 자기 창과 겹치는 타이밍이라 앞당기면 안 된다. */
   /* N4 — 열기가 던지면(정리 실패 등) 캔버스는 이미 비웠다 ⇒ 이 탭을 «못 읽은 판»으로 쥔다: 저장 거절(saveProjectToFile 'tab-not-loaded')·입력 막음 · 알림은 applyProjectData 가 */
-  const _applyOrHold = (d) => { try { window.applyProjectData(d); } catch (e) { window.holdTabFirstLoading?.(id); throw e; } };
+  /* r3 R3-6 — 이 길은 캔버스를 이미 비운 뒤라 «화면 그대로»가 아니다 ⇒ 사실대로 덮어 알린다(같은 토스트 자리 · 마지막 글이 남음) */
+  const _applyOrHold = (d) => { try { window.applyProjectData(d); } catch (e) { window.holdTabFirstLoading?.(id); window.showToast?.('⚠️ 안전하게 읽지 못한 내용이 있어 이 탭을 열지 않았습니다 — 파일은 그대로 · 탭은 읽지 않은 상태로 둡니다(저장 안 함)'); throw e; } };
   const _asTok = window.AutoSaveSuppress.begin('tab-switch');
   try {
     if (canvasEl) canvasEl.innerHTML = '';

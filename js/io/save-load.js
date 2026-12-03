@@ -48,7 +48,8 @@ function sanitizeCanvasHtml(html) {
     // 1) 앱 마크업이 안 만드는 «실행·이동 그릇» 통째 제거(SEC-SANITIZE-CANVAS-SRCDOC-01 · 앱 코드에 만드는 곳 0 — 블럭 마크업 손 0)
     //    template = 속(content)을 querySelectorAll 이 안 본다 — 편집기에선 잠자도 내보낸 HTML 에서 살아날 수 있다(앱은 파서로만 쓰고 캔버스에 안 넣음)
     //    math = 이름공간 뒤바뀜(N1)의 문 · 앱이 안 만듦(grep 0)
-    root.querySelectorAll('script,template,iframe,frame,frameset,object,embed,portal,meta,base,form,math,link[rel~="import" i]').forEach(el => { el.remove(); stripped++; });
+    //    noscript = 이 작업 문서(스크립트 꺼짐)는 속을 마크업으로, 편집 창(켜짐)은 날 글로 읽는다 — 두 파싱이 갈려 고정점이 거짓이 된다(r3 R3-1) · noembed·noframes·xmp 도 앱이 안 만듦
+    root.querySelectorAll('script,template,iframe,frame,frameset,object,embed,portal,meta,base,form,math,noscript,noembed,noframes,xmp,link[rel~="import" i]').forEach(el => { el.remove(); stripped++; });
     // 2) svg 애니메이션이 href 를 겨누면 제거(누를 때 바뀐 주소로 감) · use 의 바깥 href(# 아닌 것) 제거
     root.querySelectorAll('animate,set,animateMotion,animateTransform,animatemotion,animatetransform').forEach(el => {
       if (/^(xlink:)?href$/i.test((el.getAttribute('attributeName') || el.getAttribute('attributename') || '').trim())) { el.remove(); stripped++; }
@@ -71,7 +72,9 @@ function sanitizeCanvasHtml(html) {
     });
     return { out: root.innerHTML, stripped };
   }
-  if (!html || typeof html !== 'string') return html || '';
+  if (html == null || html === '') return '';
+  /* r3 R3-2 — 문자열 아닌 canvas(배열 등)는 받는 쪽 innerHTML 이 날 글로 바꿔 넣는다 ⇒ 그냥 돌려주지 않고 거부(N4 와 같은 «열지 않음») */
+  if (typeof html !== 'string') throw new TypeError('[sanitize] canvas 가 문자열이 아님 — 열기·적용 거부');
   const memo = sanitizeCanvasHtml._memo;
   if (memo && memo[0] === html) return memo[1];
   let s = html, total = 0;
@@ -826,6 +829,10 @@ async function switchPage(pageId) {
   const _asTok = window.AutoSaveSuppress.begin('page-switch');
   try {
     await window.switchScratchPage?.(pageId);
+    /* r3 R3-5 — await 사이 그 장 글이 바뀌었을 수 있다(협업 다른 장 패치) ⇒ «바꾸기 바로 전»(여기부터 넣기까지 await 0)에 한 번 더 ·
+       같은 글이면 캐시 · 실패면 스크래치 층만 되돌리고 페이지·화면 손 0 */
+    try { sanitizeCanvasHtml((state.pages.find(p => p.id === pageId) || {}).canvas || ''); }
+    catch (e) { console.warn('[switchPage] 정리 실패(기다린 뒤) — 안 옮김', e); try { await window.switchScratchPage?.(state.currentPageId, { quiet: true }); } catch (_) {} window.showToast?.(SAN_REFUSED); return; }
     flushCurrentPage();
     // D1: 떠나는 페이지(아직 currentPageId가 이전 페이지)의 라이브 히스토리 스택을 보관
     window.stashHistoryFor?.(state.currentPageId);
@@ -910,6 +917,9 @@ async function deletePage(pageId) {
     } finally { _pageDeleteBusy = false; window.AutoSaveSuppress.end(_scratchTok); }
     idx = state.pages.findIndex(p => p.id === pageId);   // 기다리는 사이 프로젝트가 바뀌었으면 그 페이지는 없다
     if (idx === -1 || state.pages[idx] !== page) return;   // 같은 id 의 «다른» 페이지(다른 프로젝트의 page_1 등)를 지우지 않는다 · ⌘Z 가 옛 프로젝트 장을 넣지 않게(리뷰 1-2)
+    /* r3 R3-5 — 옮겨 갈 장을 «바꾸기 바로 전»(여기부터 넣기까지 await 0)에 한 번 더 · 실패면 스크래치 층만 되돌리고 손 0 */
+    try { sanitizeCanvasHtml((state.pages[idx + 1] || state.pages[idx - 1] || {}).canvas || ''); }
+    catch (e) { console.warn('[deletePage] 정리 실패(기다린 뒤) — 안 지움', e); try { await window.switchScratchPage?.(pageId, { quiet: true }); } catch (_) {} window.showToast?.(SAN_REFUSED); return; }
   }
   const wasActive = pageId === state.currentPageId;
   /* ★EMPTY-PAGE-DELETE-NO-CONFIRM-NO-UNDO-01 — 확인 없이 지우는 빈 페이지는 ⌘Z 한 번으로 돌아오게 한다(확인창은 안 더한다 · 내용 페이지 갈래는 무변).
@@ -1089,7 +1099,7 @@ function applyProjectData(data) {
       /* SEC r1 F1 — «모든» 페이지를 넣기 전에 한 번 정리(보이는 페이지만 정리하면 미리보기·페이지 전환·다음 저장이 날 HTML 을 쓴다) */
       /* N5 — 부른 쪽 객체(커밋 스냅샷·탭 캐시 등 복구용 사본)는 손 0 · 정리한 사본을 넣는다. 한 쪽이라도 던지면 state 손 0(N4) */
       let _pages;
-      try { _pages = data.pages.map((p) => ((p && typeof p.canvas === 'string') ? { ...p, canvas: sanitizeCanvasHtml(p.canvas) } : p)); }
+      try { _pages = data.pages.map((p) => ((p && p.canvas != null) ? { ...p, canvas: sanitizeCanvasHtml(p.canvas) } : p)); }   // R3-2 — 문자열 아닌 canvas 도 정리기로(= 거부)
       catch (e) { window.showToast?.(SAN_REFUSED); throw e; }
       state.pages = _pages;
       state.currentPageId = data.currentPageId || data.pages[0]?.id;

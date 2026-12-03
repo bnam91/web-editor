@@ -393,7 +393,17 @@ function _closeTransientEditModesBeforeRestore() {
 /* 남이 토큰으로 쥔 억제 창(되돌리기 봉인·끌기)이 있나. 있으면 복원이 그 창을 풀지 않는다 — 예약은 scheduleAutoSave 가 창 이유에 따라 가른다(봉인 = 안 쓴다 · 끌기 = 창이 닫히면 쓴다). */
 const _suppressHeldByToken = () => !!window.AutoSaveSuppress?.inspect?.().holders?.length;
 
+/* SEC r3 — undo 전제(«라이브에 들어오는 길이 다 고정점») 가 리뷰 3회차에서 깨졌다(문자열 아닌 canvas · 온라인 아이콘 · 템플릿 · 선반 · Figma 가져오기)
+ *   ⇒ 되살리는 칸도 열기와 같은 정리기를 지난다. 정리는 «가드·상태를 바꾸기 전» 맨 앞에서 — 거부면 아무것도 안 바뀐 채 던진다(sanRefused) ·
+ *   undo/redo 가 받아 칸 자리를 되돌리고 한 줄 알린다. */
+function _sanSnap(c) {
+  try { return (typeof window.sanitizeCanvasHtml === 'function') ? window.sanitizeCanvasHtml(c || '') : (c || ''); }
+  catch (e) { const r = new Error('[history] 되돌릴 칸 정리 실패 — 안 되살림'); r.sanRefused = true; r.cause = e; throw r; }
+}
+const SAN_UNDO_REFUSED = '⚠️ 되돌릴 칸을 안전하게 읽지 못해 되돌리지 않았습니다 — 화면·파일은 그대로입니다';
+
 function restoreSnapshot(snap) {
+  const _html = _sanSnap(snap.canvas);   // ★맨 앞 — 던지면 가드·페이지·설정 손 0
   _historyPaused = true;
   // innerHTML 교체가 autoSaveObserver(MutationObserver→scheduleAutoSave)를 발화시켜
   // 복원 도중(rebindAll/applyPageSettings 중간 DOM)에 부분 상태가 저장되는 레이스를 봉쇄.
@@ -415,7 +425,7 @@ function restoreSnapshot(snap) {
     Object.assign(state.pageSettings, snap.settings);
     const canvasEl = document.getElementById('canvas');
     _closeTransientEditModesBeforeRestore();   // ★274 — 갈기 «전»
-    canvasEl.innerHTML = snap.canvas;
+    canvasEl.innerHTML = _html;
     // ★T-031: video-pending(트림 확정 전 영상)은 스냅샷에 "빈 업로드대기"로 찍힌다
     //   (js/io/section-serialize.js T-012 안전장치) — rebindAll 이 «이 snap 자신의»
     //   videoPendingSidecar(pushHistory 가 이 스냅샷을 만들 때 같이 붙여둔 것, 2차수정
@@ -517,11 +527,11 @@ function _applyScopedDiff(fromSnap, toSnap, laterSnap) {
       if (el && canvasEl.contains(el)) el.remove();
     } else if (op.op === 'replace') {
       const el = document.getElementById(op.id);
-      if (el && canvasEl.contains(el)) el.outerHTML = op.html;
+      if (el && canvasEl.contains(el)) el.outerHTML = _sanSnap(op.html);
     } else if (op.op === 'insert') {
       const anchor = op.anchorAfterId ? document.getElementById(op.anchorAfterId) : null;
-      if (anchor && canvasEl.contains(anchor)) anchor.insertAdjacentHTML('afterend', op.html);
-      else canvasEl.insertAdjacentHTML('afterbegin', op.html);   // ⛔전체 재구성 아님 — 맨앞 삽입만
+      if (anchor && canvasEl.contains(anchor)) anchor.insertAdjacentHTML('afterend', _sanSnap(op.html));
+      else canvasEl.insertAdjacentHTML('afterbegin', _sanSnap(op.html));   // ⛔전체 재구성 아님 — 맨앞 삽입만
     } else if (op.op === 'reorder') {
       // P5 순서 정밀화: 첫 공통 섹션은 제자리 앵커, 나머지를 그 뒤로 체인 이동(요소 재사용 —
       // outerHTML 재파싱 안 함 → 리스너/상태 보존). ⛔전체 재구성 아님.
@@ -544,6 +554,7 @@ function _applyScopedDiff(fromSnap, toSnap, laterSnap) {
  * _suppressAutoSave, rebindAll 은 _historyPaused=true 라 clearHistory 자동 스킵=C7 별경로).
  * 다만 캔버스 전체가 아니라 diff 섹션만 수술한다. */
 function restoreSnapshotScoped(fromSnap, toSnap, laterSnap) {
+  _sanSnap(toSnap.canvas);   // ★맨 앞 미리 정리(던지면 손 0) — 아래 섹션 넣기도 각자 정리기를 지난다
   _historyPaused = true;
   state._suppressAutoSave = true;
   let skipped = 0;
@@ -574,6 +585,8 @@ function restoreSnapshotScoped(fromSnap, toSnap, laterSnap) {
     }
   }
 }
+
+function _undoRefused(e) { console.warn(e?.message, e?.cause); window.showToast?.(SAN_UNDO_REFUSED); _updateUndoRedoBtns(); }
 
 function undo() {
   /* 라이브 상태(tip)가 스택에 없으면 먼저 적재 — 없으면 첫 undo 가 마지막 액션 이후
@@ -612,7 +625,8 @@ function undo() {
   //   =leavingSnap(S[n]) 에서 읽는다([redo★] 대칭 — 그 스텝에 낀 원격분이 도착항목에 기록됨).
   if (_useScoped(leavingSnap, targetSnap)) {
     _collabScopedUndoStats.scopedCalls++;
-    restoreSnapshotScoped(leavingSnap, targetSnap, leavingSnap);
+    try { restoreSnapshotScoped(leavingSnap, targetSnap, leavingSnap); }
+    catch (e) { if (!e?.sanRefused) throw e; historyPos++; _undoRefused(e); return; }
   } else {
     _collabScopedUndoStats.fullCalls++;
     /* ★⌘Z 는 캔버스 글자의 «저장 선택»(js/props/_text-selection.js)을 버린다 — 지디 판정 B2(2026-10-03): 되살아난 저장 선택 때문에
@@ -649,7 +663,8 @@ function undo() {
         _updateUndoRedoBtns();
       }
     } else {
-      restoreSnapshot(targetSnap);
+      try { restoreSnapshot(targetSnap); }
+      catch (e) { if (!e?.sanRefused) throw e; historyPos++; _undoRefused(e); return; }
       _restampRestored();   // ★R1(2026-10-03) — 위 _restampRestored 주석
     }
   }
@@ -696,13 +711,15 @@ function redo() {
   //   =newSnap(S[n+1]) 에서 읽는다(redo 방향의 도착항목).
   if (_useScoped(currentSnap, newSnap)) {
     _collabScopedUndoStats.scopedCalls++;
-    restoreSnapshotScoped(currentSnap, newSnap, newSnap);
+    try { restoreSnapshotScoped(currentSnap, newSnap, newSnap); }
+    catch (e) { if (!e?.sanRefused) throw e; historyPos--; _undoRefused(e); return; }
     try { newSnap?.sideEffects?.onRedo?.(); } catch (e) { console.warn('[history] onRedo err:', e); }
     return;
   }
   _collabScopedUndoStats.fullCalls++;
   try { window.__textSelection?.discardTextSelection?.(); } catch (_) {}   // ⌘⇧Z — 위 undo 의 B2 주석과 같은 까닭
-  restoreSnapshot(newSnap);
+  try { restoreSnapshot(newSnap); }
+  catch (e) { if (!e?.sanRefused) throw e; historyPos--; _undoRefused(e); return; }
   _restampRestored();   // ★R1(2026-10-03) — undo 와 같은 까닭
   try { newSnap?.sideEffects?.onRedo?.(); } catch (e) { console.warn('[history] onRedo err:', e); }
 }
