@@ -3227,6 +3227,7 @@ function _bindFrameFlowDrop(ss) {
            프레임 폭(764)이 되거나, 섹션 폭(860)이 그대로 들어와 프레임보다 넓었다 → T-088 클램프 x 범위 [0,0].
            규칙은 grid-block.js fitGridWidthToFreeFrame 한 곳. 모델이 폭을 주면 style.width 가 px 라 아래 줄은 안 탄다. */
         window.fitGridWidthToFreeFrame?.(block, inner);
+        if (block.dataset?.fbW) { block.style.width = block.dataset.fbW + 'px'; block.style.marginLeft = ''; block.style.marginRight = ''; }   // ★330 — _placeInFreeFrame 과 같은 한 줄(Fixed 폭 px 그대로 · 온 폭 마진 걷기 · FD1)
         const w = block.offsetWidth || Math.round(SS_W * 0.5);
         block.style.position = 'absolute';
         block.style.left = (left + _mp.l) + 'px';
@@ -3504,6 +3505,9 @@ function _placeInFreeFrame(el, { frame, x, y }, keep) {
   const kl = op ? (parseFloat(el.style.left) || 0) + (opr.left - r.left) / sc + op.clientLeft - frame.clientLeft : 0;
   const kt = op ? (parseFloat(el.style.top) || 0) + (opr.top - r.top) / sc + op.clientTop - frame.clientTop : 0;
   frame.appendChild(el);
+  /* ★330 — 패딩 제외 Fixed 폭(data-fb-w)을 단 블럭은 자유 프레임(뚫을 패딩 0) 안에선 그 px 폭 그대로 · 온 폭용 마진(calc 반반·-padX)은 걷는다.
+     키는 남긴다(섹션으로 다시 나오면 Fixed 로). 안 걷으면 absolute 안에서 마진 280 이 남아 가운데가 어긋난다(free-frame-drop FD1 · Intel ty-fd1p). */
+  if (el.dataset?.fbW) { el.style.width = el.dataset.fbW + 'px'; el.style.marginLeft = ''; el.style.marginRight = ''; }
   const left = op ? Math.round(kl) : Math.max(0, Math.round((x - r.left) / sc - el.offsetWidth / 2)), top = op ? Math.round(kt) : Math.max(0, Math.round((y - r.top) / sc - el.offsetHeight / 2));
   el.style.position = 'absolute';
   el.style.left = `${left}px`;

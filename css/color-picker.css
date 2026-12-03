@@ -434,7 +434,7 @@
 .goya-cp-angle-num-field input[type="number"]:hover,
 .goya-cp-angle-num-field input[type="number"]:focus { border-color: var(--ui-border-mid, #555); }
 .goya-cp-angle-num-field .goya-cp-suffix { font-size: var(--ui-fs-10); color: rgba(255,255,255,0.4); }
-.goya-cp-grad-type-select {
+.goya-cp-grad-type-select, .goya-cp-swatch-src {
   flex: 1;
   background: var(--ui-bg-input, #1a1a1a);
   border: 1px solid transparent;
@@ -446,7 +446,7 @@
   outline: none;
   cursor: pointer;
 }
-.goya-cp-grad-type-select:hover { border-color: var(--ui-border-mid, #555); }
+.goya-cp-grad-type-select:hover, .goya-cp-swatch-src:hover { border-color: var(--ui-border-mid, #555); }
 /* radial엔 각도가 없다 — 다이얼/숫자만 숨기고 타입 select는 유지 */
 .goya-cp-grad-controls-row.is-radial .goya-cp-angle-dial,
 .goya-cp-grad-controls-row.is-radial .goya-cp-angle-num-field { display: none; }
@@ -555,3 +555,11 @@
   outline: 1px solid var(--ui-accent-primary, #2d6fe8);
   outline-offset: -1px;
 }
+
+/* ── 373 견본 줄(현빈 12173④·12175 · Figma «On this page») — 단색 판 맨 아래 [출처 ▾] + 견본 한 줄 ──
+   한 줄 = 안쪽 폭 184 에 견본 16(--ui-icon-md) + 사이 8(--ui-space-2) → 8개(js SW_PAGE_MAX) — 둘 중 하나 바꾸면 그 수도 다시 재라. */
+.goya-cp-swatches { padding: var(--ui-space-2) var(--ui-space-4) 0; display: flex; flex-direction: column; gap: var(--ui-space-2); }
+.goya-cp-swatches .goya-cp-swatch-src { flex: none; width: 100%; }
+.goya-cp-swatch-row { display: flex; gap: var(--ui-space-2); min-height: var(--ui-icon-md); overflow: hidden; }
+.goya-cp-swatch { flex: 0 0 var(--ui-icon-md); height: var(--ui-icon-md); padding: 0; border: thin solid var(--ui-text-dim); border-radius: var(--ui-radius-sm); cursor: pointer; }   /* 어두운 색도 보이게 밝은 테두리(옛 최근 칩 H9 와 같은 뜻) */
+.goya-cp-swatch:hover { border-color: var(--ui-text); }

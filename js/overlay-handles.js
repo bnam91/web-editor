@@ -4909,6 +4909,15 @@ function _onTextBoxResizeMouseDown(e, el, dir) {
     minW = Math.min(startW, Math.max(TBX_MIN_W, Math.ceil(glyph + Math.max(0, pad))));
   }
   const px0 = Number(el.dataset.offsetX ?? parseFloat(el.style.left)) || 0, py0 = Number(el.dataset.offsetY ?? parseFloat(el.style.top)) || 0;
+  /* 375(현빈 12173 · 지디 ㈀) — 흐름이면 폭 상한 = «그리는 상한»(.icon-text-block·.frame-block 의 max-width:100%) · 안 그러면 쓴 폭(870)만 늘고 화면·패널은 행 폭(570)에 멈춘다.
+     넘친 옛 저장값은 누를 때 그리는 폭으로 맞춘다(보이는 변화 0 · 위 _liftTextFrameInlineHeight 와 같은 꼴) · 열기(로드)만으로는 안 씀. */
+  let maxW = Infinity;
+  if (!isGap && !floating) {
+    const mw = getComputedStyle(el).maxWidth, par = el.parentElement;
+    if (mw.endsWith('%') && par) { const pcs = getComputedStyle(par); maxW = Math.round((par.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight)) * parseFloat(mw) / 100); }
+    else if (mw.endsWith('px')) maxW = Math.round(parseFloat(mw));
+    if (parseFloat(el.style.width) > startW) { el.style.width = startW + 'px'; el.dataset.width = String(startW); }
+  }
   const label = isGap ? '갭 높이' : '텍스트 상자 크기';
   const hist = window.beginDragHistory?.((isGap ? '갭 높이' : '텍스트 상자 크기'));   // 겹괄호 = drag-history 로스터 꼴('(' 로 시작하는 식)
   let moved = false;
@@ -4928,7 +4937,7 @@ function _onTextBoxResizeMouseDown(e, el, dir) {
     }
     let newW = startW;
     if (sx) {
-      newW = Math.max(minW, Math.round(startW + dw));
+      newW = Math.min(maxW, Math.max(minW, Math.round(startW + dw)));
       el.style.width = newW + 'px'; el.dataset.width = String(newW);
       if (floating) { el.style.maxWidth = 'none'; el.dataset.overlayFreeWidth = 'true'; delete el.dataset.overlayIntroducedWidth; }   // 오버레이 폭 주인 = 사용자(옆 모서리 갈래와 같은 도장)
     }

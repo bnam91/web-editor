@@ -424,7 +424,8 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       if (file.size > 3000000) { window.showToast?.('⚠️ SVG가 너무 큽니다(3MB 초과)'); return; }
       let text = await file.text();
       // 보안 소독(script·on*·javascript: 제거) — 아이콘 블록은 raw SVG를 innerHTML로 렌더하므로 필수
-      text = window.sanitizeCanvasHtml ? window.sanitizeCanvasHtml(text) : text;
+      try { text = window.sanitizeCanvasHtml ? window.sanitizeCanvasHtml(text) : text; }
+      catch (_) { window.showToast?.('⚠️ SVG 를 안전하게 읽지 못했습니다'); return; }   // SEC r3 N4 — 정리 실패 = 안 넣음
       if (!/<svg[\s>]/i.test(text)) { window.showToast?.('⚠️ 유효한 SVG가 아닙니다'); return; }
       const nm = 'local:' + file.name.replace(/\.svg$/i, '').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 100);
       const r = window.updateIconifyBlock?.(block.id, { iconName: nm, svg: text });

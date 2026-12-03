@@ -1108,7 +1108,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         return Number.isFinite(n) ? n : null;
       };
       const _liveEl = el.id ? document.getElementById(el.id) : null;
-      const w = parseInt(el.dataset.bannerW || el.dataset.compW || el.dataset.width) || _pxOnly(el.style.width)
+      const w = (el.dataset.fullBleed === 'true' && el.dataset.fbW && (Math.round(_liveEl?.offsetWidth || 0) || Number(el.dataset.fbW)))   // 라이브 없음 = 키 px(리뷰 330-r1 ①)   // ★330 패딩 제외 Fixed 폭 = 그려진 px(data-width 는 «끄면 돌아갈» 폭이라 안 본다)
+                || parseInt(el.dataset.bannerW || el.dataset.compW || el.dataset.width) || _pxOnly(el.style.width)
                 || Math.round((_liveEl && _liveEl.offsetWidth) || el.offsetWidth || 0) || null;
       /* ★자식이 있는 그리드의 «껍데기 높이» = 격자(.grd-inner) 높이 — 그리드 상자 높이엔 자식이 들어 있어 그대로 쓰면
          Figma 에서 격자 프레임이 자식 높이만큼 길어지고 그 밑에 자식이 «또» 쌓인다. */

@@ -108,25 +108,23 @@ test('F1 Fill VAR 칩을 누르면 인용구 글자색이 var(--color-*) 로 묶
   expect(errs, `페이지 오류 ${errs.join(' | ')}`).toEqual([]);
 });
 
-/* F2 — Fill 최근 줄: 색 히스토리가 있으면 보이고, 누르면 그 hex 가 고정으로 들어간다 */
-test('F2 Fill 「최근」 줄을 누르면 인용구 글자색이 그 색으로 고정된다', async ({ page }) => {
+/* F2 — Fill 최근 색: 색 히스토리가 있으면 보이고, 누르면 그 hex 가 고정으로 들어간다
+   ★기대 바뀜(373 · 현빈 12173④·12175) — 옛: Fill 절 본체 «최근» 줄(.cv-recent-row · 라벨 «최근») → 새: 패널 줄 0 · Fill 색 고르개 맨 아래 견본 줄(▾ «최근 사용색»)에서 누른다 */
+test('F2 Fill 색 고르개 «최근 사용색» 견본을 누르면 인용구 글자색이 그 색으로 고정된다', async ({ page }) => {
   const errs = await setup(page, { text: '안녕' }, { before: 'recent' });
   await openPanel(page);
   const cen = await page.evaluate(() => {
-    const row = document.querySelector('#panel-right .cv-recent-row');
-    return {
-      row: !!row, hidden: row ? row.hidden : null,
-      inFill: row ? (row.closest('.prop-section')?.dataset.sec ?? null) : null,   /* ★U2 — data-sec */
-      label: row?.querySelector('.cv-recent-label')?.textContent.trim() || null,
-      has: !!row?.querySelector('.cv-chip.recent[data-cv-recent="#12ab34"]'),
-    };
+    const sw = document.querySelector('#qt-textcol-chips')?.closest('.prop-section')?.querySelector('.prop-color-swatch');
+    if (sw) sw.setAttribute('data-f2-sw', '');
+    return { panelRows: document.querySelectorAll('#panel-right .cv-recent-row').length, sw: !!sw, inFill: sw ? (sw.closest('.prop-section')?.dataset.sec ?? null) : null };
   });
-  expect(cen.row, '최근 줄이 있어야 한다').toBe(true);
-  expect(cen.inFill).toBe('fill');
-  expect(cen.hidden).toBe(false);
-  expect(cen.label).toBe('최근');
-  expect(cen.has, '쌓아 둔 #12ab34 칩').toBe(true);
-  await clickSel(page, '#panel-right .cv-recent-row .cv-chip.recent[data-cv-recent="#12ab34"]', '최근 칩');
+  expect(cen, '패널 «최근» 줄 0 · Fill 절 색 스와치').toEqual({ panelRows: 0, sw: true, inFill: 'fill' });
+  await clickSel(page, '[data-f2-sw]', 'Fill 색 스와치');
+  await page.waitForSelector('.goya-cp-popover:not([hidden])', { timeout: 5000 });
+  await page.selectOption('.goya-cp-popover [data-el="swSrc"]', 'recent');
+  expect(await page.evaluate(() => [...document.querySelectorAll('.goya-cp-popover .goya-cp-swatch')].map((b) => b.dataset.hex)), '쌓아 둔 #12ab34 견본').toContain('#12ab34');
+  await clickSel(page, '.goya-cp-popover .goya-cp-swatch[data-hex="#12ab34"]', '최근 견본');
+  await page.keyboard.press('Escape');
   expect(await page.evaluate(() => window.__qt.dataset.textColor)).toBe('#12ab34');
   expect((await lineInfo(page)).color).toBe('rgb(18, 171, 52)');
   expect(errs, `페이지 오류 ${errs.join(' | ')}`).toEqual([]);

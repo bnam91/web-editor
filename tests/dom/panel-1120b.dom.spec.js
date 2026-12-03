@@ -128,15 +128,14 @@ test('B4 Bubble — 너비·높이 = 표준 Layout W/H 칸 + 모드 줄(L4b)', a
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('R1 최근 색 7개가 한 줄(모든 칩 top 같음 · nowrap)', async ({ page }) => {
+/* ★기대 바뀜(373 · 현빈 12173④·12175) — 옛: 패널 «최근» 줄 7칩 한 줄 → 새: 패널 줄 0 · 최근은 색 고르개 견본 줄(▾ 최근 사용색 · 6 · rpqa-373 P3 가 한 줄을 잰다) */
+test('R1 최근 색이 쌓여도 패널 본체 «최근» 줄은 없다(고르개 견본 줄로 옮김)', async ({ page }) => {
   const pre = `localStorage.removeItem('we_color_history_v1');`;
   const errs = await open(page, 'text', pre);
   await page.evaluate(() => { ['#111111', '#222222', '#333333', '#444444', '#555555', '#666666', '#777777'].forEach((h) => window.DesignSystem.pushColorHistory(h));
     document.dispatchEvent(new CustomEvent('colorhistory-changed')); window.showTextProperties(window.__b); });
-  const r = await page.evaluate(() => { const row = document.querySelector('#panel-right .cv-recent-row');
-    const tops = [...row.querySelectorAll('.cv-chip.recent')].map((c) => Math.round(c.getBoundingClientRect().top));
-    return { n: tops.length, lines: new Set(tops).size, wrap: getComputedStyle(row).flexWrap }; });
-  expect(r).toEqual({ n: 7, lines: 1, wrap: 'nowrap' });
+  const r = await page.evaluate(() => ({ rows: document.querySelectorAll('#panel-right .cv-recent-row').length, hist: window.DesignSystem.getColorHistory().length }));
+  expect(r).toEqual({ rows: 0, hist: 7 });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -244,7 +243,8 @@ test('R2b 최근 효과 줄(형광펜·점·글로우) «최근» 라벨 = 색 �
   });
   const r = await page.evaluate(() => {
     const lab = (row) => row?.querySelector(':scope > .cv-chips-label')?.offsetHeight ?? null;
-    const out = { color: lab(document.querySelector('#panel-right .cv-recent-row')) };
+    /* ★기대 바뀜(373) — 잣대 라벨 = 색 «최근» 줄 라벨(줄 걷음) → 같은 공용 .cv-chips-label 인 VAR 줄 라벨(#txt-color-chips) */
+    const out = { color: lab(document.querySelector('#panel-right #txt-color-chips')) };
     /* ★기대 바뀜 1120b R2c(현빈 261121) — 세 줄 → 합친 «최근 효과» 한 줄 · 칩 수 = TEXT_STYLE_FX_RECENT_MAX(그 줄 폭에서 잰 수) */
     const row = document.getElementById('txt-fx-recent-row'); const n = row?.querySelectorAll('.ts-chip').length ?? 0;
     out.fx = { h: lab(row), n, fits: !!row && row.scrollWidth <= row.clientWidth };   // 줄은 overflow:hidden — 넘치면 scrollWidth 가 커진다

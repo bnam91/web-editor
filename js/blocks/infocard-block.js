@@ -46,7 +46,7 @@ function renderInfoCardBlock(block) {
   const d = _ifcData(block);
 
   const align   = block.dataset.align === 'left' ? 'left' : 'center';
-  const accent  = block.dataset.accentColor || '#2d6fe8';
+  const accent  = _esc(block.dataset.accentColor || '#2d6fe8');   // 색 셋 = 저장본 값 → style 속성(따옴표·꺾쇠 이스케이프)
   const bg      = block.dataset.bg          || '';
   // 테마어웨어 (2026-07-04 제니 발주): 배경 컨텍스트(자체 bg > 섹션 bg)가 다크인데 텍스트색이
   // 라이트 기본값 그대로면 라이트 팔레트로 — 다크온다크(#222 on dark, bench S04) 방지.
@@ -57,6 +57,7 @@ function renderInfoCardBlock(block) {
   let sub  = block.dataset.subColor  || '#888888';
   if (_ctxDark && text.toLowerCase() === '#222222') text = '#f2f2f2';
   if (_ctxDark && sub.toLowerCase() === '#888888')  sub  = '#a8a8a8';
+  text = _esc(text); sub = _esc(sub);
   const radius  = parseInt(block.dataset.radius)    || 0;
   const padding = parseInt(block.dataset.padding)   || 0;
   const numSize = parseInt(block.dataset.numSize)   || 96;

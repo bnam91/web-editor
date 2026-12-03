@@ -414,6 +414,13 @@ function _unfreezeWidth(posEl) {
   /* 풀블리드(calc) 는 SSOT 로 «다시 계산»한다 — 그 사이 padX 가 바뀌었을 수 있다.
      ⚠️호출 시점이 중요하다: exitFloat 이 흐름으로 되돌려 놓은 «뒤»라야 assetFullBleedWidth 가
        올바른 row/section-inner 를 읽는다(그 함수는 부모를 보고 padX 출처를 고른다). */
+  /* ★330(그리드 Fixed) — data-fb-w(min( 폭)는 SSOT 로 다시 — 떠 있는 동안 키는 잠자고(굳힌 px 가 정본) 풀 때 깨어난다(그 사이 패딩이 바뀌어도 새 패딩 마진 · 리뷰 330-r3 ①) */
+  if (posEl.dataset.fbW && posEl.dataset.fullBleed === 'true' && typeof window !== 'undefined' && window.applyBlockFullBleed) {
+    posEl.style.width = prevW;
+    window.applyBlockFullBleed(posEl);
+    _dropMarginMemo(posEl);
+    return true;
+  }
   if (/^calc\(/i.test(prevW)
       && posEl.classList.contains('asset-block')
       && typeof window !== 'undefined' && typeof window.applyAssetFullBleed === 'function') {

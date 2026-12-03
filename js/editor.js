@@ -2676,6 +2676,7 @@ function alignSelectedToParent(dir) {
     const tb = b.classList.contains('text-block') ? b : b.dataset.textFrame === 'true' ? b.querySelector('.text-block') : null;
     if (tb && (applyTextFlowAlign(tb, dir) || flowBoxFull(textFlowBoxOf(tb)))) return;   // 326-r4 ② 폭 꽉 참 = 아무것도 안 씀
     b.style.alignSelf = val;
+    window.reapplyFixedFullBleed?.(b);   // ★330 그리드 Fixed 폭(data-fb-w)은 자리를 정렬에서 읽는다 — 정렬이 바뀌면 다시(키 없으면 무동작)
   });
   document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((x) => x.classList.toggle('active', x.dataset.floatAlign === dir[0]));   // 326-r4 ① Position 단추 클릭 길과 같은 갱신
   window.pushHistory?.('부모 기준 정렬');
@@ -5170,7 +5171,7 @@ _canvasWrapEl.addEventListener('click', e => {
   if (!wrap) return;
   const zoomAcc = { notches: 0, pinch: 0 };   // [M67] 마우스 노치 «개수» / 트랙패드 «연속량» 따로
   let timer = null;
-  wrap.addEventListener('wheel', (e) => {
+  function onWheel(e) {
     if (!e.cancelable) window.__wheelNonCancelable = (window.__wheelNonCancelable || 0) + 1;   // 191 진단(조용 · 관리자 콘솔에서 읽음): 막을 수 없는 휠(관성) 수
     if (document.body.classList.contains('preview-mode')) return;
     if (e.ctrlKey) {
@@ -5206,7 +5207,10 @@ _canvasWrapEl.addEventListener('click', e => {
          ⛔여기서 «직접» 부르지 않는다: 휠은 프레임마다 오고 updateNotchPosition 은 gBCR 을 읽는다. */
       scheduleNotchUpdate();
     }
-  }, { passive: false });
+  }
+  wrap.addEventListener('wheel', onWheel, { passive: false });
+  /* 375 덤 — 손잡이 고정층(#ss-handles-overlay · canvas-wrap 밖)에 떨어진 휠도 같은 팬·줌(안 그러면 손잡이 위 스크롤 = 아무 일 0) · 층은 pointer-events:none 이라 손잡이 위만 온다 */
+  document.getElementById('ss-handles-overlay')?.addEventListener('wheel', onWheel, { passive: false });
 })();
 
 

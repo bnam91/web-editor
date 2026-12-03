@@ -550,7 +550,7 @@ export function wireKindMenu(propPanel, onPick) {
   const trig = propPanel?.querySelector('.prop-block-label .prop-kind-trigger'), menu = trig && trig.parentElement.querySelector('.prop-kind-menu');
   if (!trig || !menu) return;
   const onDoc = (e) => { if (!menu.contains(e.target) && e.target !== trig) close(); };
-  const onKey = (e) => { if (e.key === 'Escape') { close(); trig.focus(); } };
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); trig.focus(); } };   // ★미카사 69판(지디 261203): 메뉴 Esc = 메뉴만 — 전파를 막아야 에디터 Esc(document bubble · 고름 풂)가 안 돎(_stroke-section.js onKey 와 같은 꼴)
   function close() { menu.hidden = true; trig.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', onDoc, true); document.removeEventListener('keydown', onKey, true); }
   function open() { menu.hidden = false; trig.setAttribute('aria-expanded', 'true'); document.addEventListener('mousedown', onDoc, true); document.addEventListener('keydown', onKey, true); }
   trig.addEventListener('click', () => (menu.hidden ? open() : close()));

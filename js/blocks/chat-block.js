@@ -11,6 +11,9 @@ import { bindBlock } from '../drag-drop.js';
 import { lnHasLines, lnLinesHtml, lnValidateLines, lnTextMirrorHtml, lnRemark } from './line-host.js';
 import { CHAT_NUM_BOUNDS } from './chat-bounds.js';   // ⛔표를 여기 되적지 마라 — 그 파일 머리말의 까닭
 import { effSectionPadX as _effSectionPadX } from './outer-pad.js';
+import { escHtml } from '../props/_helpers.js';   // 저장본 색 → style 속성(따옴표·꺾쇠 이스케이프 · 정본 한 벌)
+import { safeImgSrc } from './zoom-geometry.js';   // 저장본 src → 마크업(모르는 값은 빈 값)
+import { sanitizeRichTextHtml } from '../util/sanitize-rich-text.js';   // msg.text = 평문 또는 줄 거울 HTML(lnTextMirrorHtml) → 공용 세척기
 import { cssFillToSvg, isCssGradient } from '../util/css-grad-svg.js';   // grad 3/5 — 꼬리 SVG 그라데이션(Modal·Laurel 과 한 길)   // ⛔사본을 되만들지 마라 — 그 파일 머리말의 까닭(두 벌이었다)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
@@ -123,7 +126,7 @@ function renderChatBlock(block) {
     // grad 3/5 — css 그라데이션은 SVG fill 에 못 들어간다 → <defs> 정의(첫 칠 = 꼬리 자신 박스 · 렌더 끝 syncChatTailGrads 가 몸 박스로 맞춤)
     const tailFill = cssFillToSvg(bg, `${block.id || 'chb'}-tg${idx}`);
     const tailDefs = tailFill.def ? `<defs>${tailFill.def}</defs>` : '';
-    const tail = `<svg class="chb-tail" viewBox="0 0 19 16" xmlns="http://www.w3.org/2000/svg" style="fill:${tailFill.fill};width:${tailW}px;height:${tailH}px;bottom:${tailBottom}px">${tailDefs}<path d="${CHAT_TAIL_PATH}" ${tailTransform}/></svg>`;
+    const tail = `<svg class="chb-tail" viewBox="0 0 19 16" xmlns="http://www.w3.org/2000/svg" style="fill:${escHtml(tailFill.fill)};width:${tailW}px;height:${tailH}px;bottom:${tailBottom}px">${tailDefs}<path d="${CHAT_TAIL_PATH}" ${tailTransform}/></svg>`;
 
     // 프로필 영역(이미지만) + 이름은 말풍선 위에 별도 위치
     let profileHtml = '';
@@ -137,7 +140,7 @@ function renderChatBlock(block) {
         <path d="M 18 92 Q 18 62 50 62 Q 82 62 82 92 Z" fill="#f0f0f0"/>
       </svg>`;
       const imgHtml = img
-        ? `<img class="chb-profile-img" src="${img}" alt="" draggable="false">`
+        ? `<img class="chb-profile-img" src="${safeImgSrc(img)}" alt="" draggable="false">`
         : `<div class="chb-profile-img chb-profile-placeholder">${placeholderSvg}</div>`;
       profileHtml = `<div class="chb-profile chb-profile-${dir}" data-msg-idx="${idx}" style="width:${profileSize}px;flex-shrink:0;margin-top:${profileOffsetY}px;${hidden ? 'visibility:hidden;' : ''}">${imgHtml}</div>`;
     }
@@ -146,7 +149,7 @@ function renderChatBlock(block) {
       const hidden = msg.hideProfile === true;
       const nameColor = isLeft ? colorLeft : colorRight;
       /* ★이름은 틀에 안 넣는다 (T-049) — 빈 칸을 내고 아래에서 textContent 로 채운다. */
-      nameHtml = `<div class="chb-profile-name" data-name-idx="${idx}" style="font-size:${Math.max(11, Math.round(fontSize * 0.55))}px;color:${nameColor};text-align:${isLeft ? 'left' : 'right'};${hidden ? 'visibility:hidden;' : ''}"></div>`;
+      nameHtml = `<div class="chb-profile-name" data-name-idx="${idx}" style="font-size:${Math.max(11, Math.round(fontSize * 0.55))}px;color:${escHtml(nameColor)};text-align:${isLeft ? 'left' : 'right'};${hidden ? 'visibility:hidden;' : ''}"></div>`;
     }
 
     // 별점(★) — msg.stars(0~5) 설정 시에만 말풍선 상단에 표시. 채운 별=주황, 빈 별=회색.
@@ -164,7 +167,7 @@ function renderChatBlock(block) {
     // bubblePadding 미설정(null) 시엔 인라인 padding 미주입 → CSS 10px 14px 기본 보존(무회귀).
     // 텍스트는 .chb-btext로 분리(편집 대상). data-msg-idx는 편집 타깃인 .chb-btext에 둔다.
     const padCss = (bubblePadding != null) ? `;padding:${bubblePadding}px` : '';
-    const wrapHtml = `<div class="chb-wrap" style="padding-bottom:${tailPadB}px;max-width:${bubbleMaxW}%">${nameHtml}<div class="chb-bubble" style="background:${bg};color:${color};font-size:${fontSize}px;border-radius:${_chbCorners ? cornersCss(_chbCorners) : radius + 'px'}${padCss}">${starsHtml}${lnHasLines(msg.lines) ? lnLinesHtml(msg.lines, idx) : `<div class="chb-btext" data-msg-idx="${idx}">${msg.text}</div>`}</div>${tail}</div>`;
+    const wrapHtml = `<div class="chb-wrap" style="padding-bottom:${tailPadB}px;max-width:${bubbleMaxW}%">${nameHtml}<div class="chb-bubble" style="background:${escHtml(bg)};color:${escHtml(color)};font-size:${fontSize}px;border-radius:${_chbCorners ? cornersCss(_chbCorners) : radius + 'px'}${padCss}">${starsHtml}${lnHasLines(msg.lines) ? lnLinesHtml(msg.lines, idx) : `<div class="chb-btext" data-msg-idx="${idx}">${sanitizeRichTextHtml(msg.text)}</div>`}</div>${tail}</div>`;
     const inner = isLeft ? `${profileHtml}${wrapHtml}` : `${wrapHtml}${profileHtml}`;
     return `<div class="chb-msg chb-${dir}" style="margin-bottom:${gap}px;gap:${profileGap}px">${inner}</div>`;
   }).join('');

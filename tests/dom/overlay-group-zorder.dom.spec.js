@@ -263,10 +263,11 @@ test('O9 ★자유배치 프레임 안 — 왼 변 밖에 걸친 둘을 ⌘G · 
     window.__wrap({ asGroup: true });
     const g = document.querySelector('#ff > .frame-block[data-group="true"]');
     const hit = document.elementFromPoint(f.left + 380, f.top + 100);
-    return { before, after: { L: rect('wL'), R: rect('wR') }, gRect: g && rect(g.id), gW: g && g.style.width, hit: hit?.closest('[id]')?.id || null };
+    return { before, after: { L: rect('wL'), R: rect('wR') }, gRect: g && rect(g.id), gW: g && g.style.width, stamp: g && g.dataset.overlayFreeWidth, hit: hit?.closest('[id]')?.id || null };
   });
   expect(errs).toEqual([]);
   expect(r.gW).toBe('550px');
+  expect(r.stamp, '★370 처럼 overlayFreeWidth 도장 — 그룹을 나중에 띄워도 enterFloat 이 폭을 다시 깎지 않는다').toBe('true');
   expect(r.gRect, '★그룹이 부모 프레임 폭(400)에 깎였다').toEqual([-100, 550]);
   expect(r.after).toEqual(r.before);
   expect(r.hit, '★오른쪽 블럭이 그룹 자르기에 잘렸다(부모 안 x=380 이 비었다)').toBe('shR');
