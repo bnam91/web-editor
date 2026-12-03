@@ -6,6 +6,7 @@
 //   - bindBlock (drag-drop.js)
 
 import { insertAfterSelected } from '../drag-utils.js';
+import { escHtml } from '../props/_helpers.js';   // 저장본 잎 색 → style 속성(따옴표·꺾쇠 이스케이프 · 정본 한 벌)
 import { bindBlock } from '../drag-drop.js';
 import { lnLinesHtml, lnValidateLines, lnRemark, LAUREL_LN_KINDS, LAUREL_IMG_DEFAULT_H } from './line-host.js';   // ★1013t1B2 — 줄은 그리드 줄 렌더 «한 길» · 네 번째 주인(comparison-block.js 와 같은 import · 사본 금지)
 import { GRID_ROLES, gridPlusLayer, gridNumOr } from './grid-block.js';
@@ -276,7 +277,7 @@ function _renderLaurelCellHtml(cell, idx, fx, blockId = 'lrl') {
   const gridLines = _lrlGridLines(cell);
   const linesHtml = _lrlDecorateLinesHtml(lnLinesHtml(gridLines, idx, null, 'center'), fxClass, fxStyle, gridLines);
   return `
-    <div class="laurel-cell" data-cell-idx="${idx}" style="${isCssGradient(leafColor) ? '' : `color:${leafColor};`}">
+    <div class="laurel-cell" data-cell-idx="${idx}" style="${isCssGradient(leafColor) ? '' : `color:${escHtml(leafColor)};`}">
       <div class="laurel-inner" style="position:relative;width:100%;display:flex;align-items:center;justify-content:center;min-height:${height}px;">
         <span class="laurel-leaf-left" style="position:absolute;left:${gap}px;top:50%;transform:translateY(-50%);display:flex;align-items:center;">${_laurelLeafSvg(width, height, false, leafFill, leafColor, `${blockId}-lf${idx}l`)}</span>
         <span class="laurel-text-stack" style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:${LAUREL_DEFAULTS.textColor};">${linesHtml}</span>

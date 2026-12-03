@@ -1410,7 +1410,7 @@ function renderBridgeBlock(block) {
   const shape = block.dataset.bridgeShape === 'round' || block.dataset.bridgeShape === 'sharp' ? block.dataset.bridgeShape : 'v';   // 모르는 값 = V(옛 꼴)
   const path = shape === 'v' ? _buildBridgePath({ width, depth, arc })
     : _buildBridgeWavePath({ shape, amp: parseFloat(block.dataset.bridgeWaveAmp), count: parseFloat(block.dataset.bridgeWaveCount), phase: block.dataset.bridgeWavePhase });
-  block.innerHTML = `<svg viewBox="0 0 860 90" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%${block.dataset?.fillHidden === '1' ? ';fill-opacity:0' : ''}"><path d="${path}" fill="${color}"/></svg>`;
+  block.innerHTML = `<svg viewBox="0 0 860 90" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%${block.dataset?.fillHidden === '1' ? ';fill-opacity:0' : ''}"><path d="${path}" fill="${_escHtml(color)}"/></svg>`;   // 저장본 data-bridge-color → fill 속성(이스케이프)
 }
 
 // 브릿지는 토글 없이 '항상' full-bleed: 섹션 좌우패딩만큼 음수마진 + calc 확장 (gradient-block 정책과 동일).

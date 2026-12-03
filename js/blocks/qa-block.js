@@ -143,7 +143,7 @@ function renderQABlock(block) {
         <textarea class="qa-feedback-input" placeholder="이상 있으면 적어주세요...">${_escHtml(feedback)}</textarea>
       </div>
       <div class="qa-footer">
-        <span class="qa-id-chip" title="클릭하여 복사">${block.id || ''}</span>
+        <span class="qa-id-chip" title="클릭하여 복사">${_escHtml(block.id || '')}</span>
       </div>
     </div>`;
 

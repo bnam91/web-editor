@@ -34,5 +34,5 @@ export function cssFillToSvg(css, id, { box = null, transform = '' } = {}) {
     const seg = svgStopRemap({ x1: ln.p0.x, y1: ln.p0.y, x2: ln.p1.x, y2: ln.p1.y }, m.stops.map((st) => st.offset));
     def = `<linearGradient id="${_cgsEsc(id)}"${units}${gt} x1="${_cgsN(X + seg.x1 * W)}" y1="${_cgsN(Y + seg.y1 * H)}" x2="${_cgsN(X + seg.x2 * W)}" y2="${_cgsN(Y + seg.y2 * H)}">${stops(seg.offsets)}</linearGradient>`;
   }
-  return { fill: `url(#${id})`, def };
+  return { fill: `url(#${_cgsEsc(id)})`, def };   // id 는 블럭 id(저장본)에서 온다 — def 의 id="…" 와 같은 이스케이프
 }

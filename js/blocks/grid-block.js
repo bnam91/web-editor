@@ -1092,7 +1092,7 @@ const GRID_ALIGN_VALUES  = Object.keys(_GRID_ALIGN);
    (modal-block.js:166 이 2026-09-08 «정확히 같은 것»에 물려 고친 자국 — 같은 대안절을 쓴다).
    ⛔여는/닫는 괄호와 허용 글자를 좁게 유지한다 — 세미콜론·중괄호가 새면 선언을 깨고 뒤를 밀어낸다.
    지키는 검사: tests/unit/grid-color-re.test.mjs (U5). */
-const _GRID_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|transparent)$|^(rgb|rgba|hsl|hsla)\(\s*[\d.,\s%/]+\)$|^var\(\s*--[\w-]+\s*(?:,\s*[^;{}()]*)?\)$/;
+const _GRID_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|transparent)$|^(rgb|rgba|hsl|hsla)\(\s*[\d.,\s%/]+\)$|^var\(\s*--[\w-]+\s*(?:,\s*[^;{}()"'<>]*)?\)$/;   // var() 대체값에 따옴표·꺾쇠 거절 — style 속성 밖으로 못 나가게(_gridBgColorOk 와 같은 줄)
 /* 폰트 패밀리는 style 속성에 «그대로» 들어간다 — 세미콜론·중괄호가 새면 선언을 깨고
    그 뒤를 통째로 밀어낸다. modal-block.js 의 _MDL_FONT_RE 와 «같은 글자표»다.
    ⚠️_esc 는 & < > " 만 막는다 — «;» 와 «:» 는 «안» 막는다. 그래서 그 둘을 여기서 막아야 한다.
@@ -2666,15 +2666,15 @@ function _gridLineHtml(line, colAlign, depth = 0, addr = null, useRoleColor = fa
   if (line.type === 'graph') {
     const items = Array.isArray(line.items) ? line.items.slice(0, 10) : [];
     if (!items.length) return '';
-    const barColor   = (typeof line.barColor === 'string' && line.barColor) ? line.barColor : '#2d6fe8';
-    const trackColor = (typeof line.trackColor === 'string' && line.trackColor) ? line.trackColor : '#e8e8e8';
-    const valueColor = (typeof line.valueColor === 'string' && line.valueColor) ? line.valueColor : '#171717';
-    const labelColor = (typeof line.labelColor === 'string' && line.labelColor) ? line.labelColor : '#555555';
+    const barColor   = (typeof line.barColor === 'string' && line.barColor) ? _esc(line.barColor) : '#2d6fe8';   // 색 넷·bc = 저장본 값 → style 속성(따옴표·꺾쇠 이스케이프)
+    const trackColor = (typeof line.trackColor === 'string' && line.trackColor) ? _esc(line.trackColor) : '#e8e8e8';
+    const valueColor = (typeof line.valueColor === 'string' && line.valueColor) ? _esc(line.valueColor) : '#171717';
+    const labelColor = (typeof line.labelColor === 'string' && line.labelColor) ? _esc(line.labelColor) : '#555555';
     const labelSize  = Number(line.labelSize) || 20;
     const valueSize  = Number(line.valueSize) || Math.round(labelSize * 1.6);
     const rows = items.map(it => {
       const v = Math.max(0, Math.min(100, Number(it.value) || 0));
-      const bc = (typeof it.barColor === 'string' && it.barColor) ? it.barColor : barColor;
+      const bc = (typeof it.barColor === 'string' && it.barColor) ? _esc(it.barColor) : barColor;
       return `<div class="grd-graph-item" style="margin-top:18px;">` +
         `<div style="display:flex;align-items:baseline;gap:12px;">` +
           `<span style="font-size:${valueSize}px;font-weight:800;color:${valueColor};line-height:1;">${v}%</span>` +
@@ -2688,7 +2688,7 @@ function _gridLineHtml(line, colAlign, depth = 0, addr = null, useRoleColor = fa
   }
   const role = _GRID_ROLES[line.type] || _GRID_ROLES.body;
   const size = Number(line.fontSize) || role.size;
-  const weight = line.weight !== undefined ? String(line.weight) : String(role.weight);
+  const weight = line.weight !== undefined ? _esc(String(line.weight)) : String(role.weight);   // 저장본 값 → style 속성(따옴표·꺾쇠 이스케이프)
   const color = (typeof line.color === 'string' && _GRID_COLOR_RE.test(line.color.trim())) ? line.color.trim() : '';
   const align = _gridAlign(line.align, colAlign);   // ★명부 밖 값이 style 속성으로 새던 자리(T-170 ㈑)
   /* ★줄별 타이포 — 값이 «있을 때만» 역할값을 가린다(§0-⑷ 가 「role.* 만 먹는다」로 세어 둔 자리).
