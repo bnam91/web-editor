@@ -66,22 +66,32 @@ test('S3 양성대조 — 행 안에 맞는 저장값(400) → 패널 = 400 = �
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });
 
-/* S4(지디 판정 · 376 안 «숫자·저장 = 화면») — 넘친 옛 저장값 위에 화면과 같은 수(그리는 폭)를 치면 «바뀐 것 없음»으로 건너뛰지 말고 씀
- *   비교 기준 = 저장값 data-width(화면 폭 아님) */
-test('S4 넘친 옛 저장값 위에 화면 폭을 침 → data-width = 화면 폭', async ({ page }) => {
+/* S4·S5(지디 261203 · 인텔 r376diag 실측) — 넘친 옛 저장값(행+300) 문서에서 «진짜 키»로 화면 폭을 치고 Enter → 씀 · ⌘Z 한 칸
+ *   옛 S4·S5(fill → Enter)는 진짜 키 길을 안 탔다(fill 은 키 없이 값만 넣어 타이핑 유예 가드를 안 거침) → 고치기 전에도 초록 = 무효.
+ *   실측(9905530b1 · a1e5093d2 · 42cbe9e0a): 칸 누름 → 7·9·6 키 → Enter = data-width 1096 그대로 · pushHistory 0 · undo 무변.
+ *   걸음 = 블럭 누름 → 칸 누름(전체 선택) → keyboard.type(화면 폭) → Enter → 저장·칸·그림 = 화면 폭 · 이력 1 · undo 한 번 = 옛 저장값 */
+const keyWidth = async (page, s, boxId, hitId) => {
+  await clickBlock(page, hitId);
+  const a = await read(page, boxId);
+  expect({ ds: a.ds, panel: a.panel }, '[전제] 저장값 넘침 · 패널 = 화면(375 ③·376)').toEqual({ ds: String(s.w), panel: a.drawn });
+  await page.evaluate(() => { window.__pH = 0; const f = window.pushHistory; window.pushHistory = function () { window.__pH++; return f.apply(this, arguments); }; });
+  await page.locator('#txt-width-number').click(); await raf(page);
+  await page.keyboard.type(String(a.drawn)); await page.keyboard.press('Enter'); await raf(page);
+  const b = await read(page, boxId);
+  expect({ ds: b.ds, style: b.style, panel: b.panel, drawn: b.drawn }, `★진짜 키 ${a.drawn} + Enter → 저장값 = 친 수 = 화면`).toEqual({ ds: String(a.drawn), style: a.drawn + 'px', panel: a.drawn, drawn: a.drawn });
+  expect(await page.evaluate(() => window.__pH), '★Enter 한 번 = 이력 한 칸').toBe(1);
+  await page.evaluate(() => window.undo()); await raf(page);
+  const c = await read(page, boxId);
+  expect({ ds: c.ds, style: c.style }, `★⌘Z 한 번 = 옛 저장값 ${s.w}`).toEqual({ ds: String(s.w), style: s.w + 'px' });
+};
+
+test('S4 넘친 옛 저장값 위에 진짜 키로 화면 폭 + Enter → data-width = 화면 폭 · ⌘Z 한 칸', async ({ page }) => {
   const s = await scene(page, { extra: 300 });
-  await clickBlock(page, s.tb);
-  const a = await read(page, s.tf);
-  expect(a.ds, '[전제] 저장값 넘침').toBe(String(s.w));
-  await page.locator('#txt-width-number').fill(String(a.drawn));
-  await page.locator('#txt-width-number').press('Enter'); await raf(page);
-  const b = await read(page, s.tf);
-  expect({ ds: b.ds, style: b.style, panel: b.panel, drawn: b.drawn }, `★저장값 = 친 수 = 화면(${a.drawn})`).toEqual({ ds: String(a.drawn), style: a.drawn + 'px', panel: a.drawn, drawn: a.drawn });
+  await keyWidth(page, s, s.tf, s.tb);
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });
 
-/* S5(지디 판정 · 376 안) — 아이콘 텍스트도 같은 꼴: 넘친 옛 저장값(행+300) 위에 화면 폭을 치면 씀(비교 기준 = 블럭 data-width) */
-test('S5 아이콘 텍스트 넘친 옛 저장값 위에 화면 폭을 침 → data-width = 화면 폭', async ({ page }) => {
+test('S5 아이콘 텍스트 넘친 옛 저장값 위에 진짜 키로 화면 폭 + Enter → data-width = 화면 폭 · ⌘Z 한 칸', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const s = await page.evaluate(async () => {
@@ -96,12 +106,6 @@ test('S5 아이콘 텍스트 넘친 옛 저장값 위에 화면 폭을 침 → d
     return { id, w };
   });
   await waitZoomSettled(page, 100);
-  await clickBlock(page, s.id);
-  const a = await read(page, s.id);
-  expect({ ds: a.ds, panel: a.panel }, '[전제] 저장값 넘침 · 패널 = 화면(375 ③)').toEqual({ ds: String(s.w), panel: a.drawn });
-  await page.locator('#txt-width-number').fill(String(a.drawn));
-  await page.locator('#txt-width-number').press('Enter'); await raf(page);
-  const b = await read(page, s.id);
-  expect({ ds: b.ds, style: b.style, panel: b.panel, drawn: b.drawn }, `★저장값 = 친 수 = 화면(${a.drawn})`).toEqual({ ds: String(a.drawn), style: a.drawn + 'px', panel: a.drawn, drawn: a.drawn });
+  await keyWidth(page, s, s.id, s.id);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
