@@ -555,7 +555,8 @@ const R4_SEC = (id, inner) => `<div class="section-block" id="${id}"><div class=
 const R4_NEST = (id) => `<svg width="1" height="1"><g id="${id}" class="section-block"></g></svg>`;
 const R4_NEST_BARE = (id) => `<svg width="1" height="1"><g id="${id}"></g></svg>`;
 /* .section-inner 는 style «뒤»(div 는 svg 밖으로 빠져나오는 꼴이라 앞에 두면 style 이 HTML 쪽에서 읽힘) · 없으면 앱 다시 묶기(bindSectionDropZone)가 던진다 */
-const R4_BOX = (id) => `<section class="section-block" id="${id}"><style><i onsecmark="1">m</i></style><div class="section-inner"></div></section>`;
+/* OTHER-SINKS-01 뒤: 정리기가 style 을 걷어 이 꼴의 «나르는 그릇»이 없어짐(날 글로 직렬화되는 그릇 전부 걷힘) ⇒ R4-1 칸은 «찾기·넣기 결과» 지킴으로 남는다 · 들어온 짐 = data-r4box */
+const R4_BOX = (id) => `<section class="section-block" id="${id}"><style><i onsecmark="1">m</i></style><div class="section-inner" data-r4box="1"></div></section>`;
 const r4Scoped = (page) => page.evaluate(() => { const real = window.collabSync; window.collabSync = Object.assign({}, real, { isActive: () => true }); });
 
 test('R4-1 협업 패치 — 받은 섹션 id 가 svg 안 요소와 겹쳐도 그 자리에 안 넣음 · 표식 0', async ({ page }) => {
@@ -618,7 +619,7 @@ test('R4-1 범위 ⌘Z 바꾸기 — 중복 id(svg 안)로 해시 검사가 안 
       step = 'undo'; window.undo(); step = 'done';
     } catch (e) { err = step + ' ' + String(e && e.stack).slice(0, 300); }
     const t = [...c.children].find((x) => x.id === 'sec_r41b');
-    return { step, err, scoped: window._collabScopedUndoStats.scopedCalls - b.scopedCalls, mark: document.querySelectorAll('[onsecmark]').length, topBack: !!(t && t.querySelector('style')), nestG: !!c.querySelector('svg g#sec_r41b') };
+    return { step, err, scoped: window._collabScopedUndoStats.scopedCalls - b.scopedCalls, mark: document.querySelectorAll('[onsecmark]').length, topBack: !!(t && t.querySelector('[data-r4box]')), nestG: !!c.querySelector('svg g#sec_r41b') };
   }, { head: R4_SEC('sec_r41a', R4_NEST('sec_r41b')), box: R4_BOX('sec_r41b'), plain: R4_SEC('sec_r41b', 'b') });
   expect({ err: r.err, scoped: r.scoped, mark: r.mark, topBack: r.topBack, nestG: r.nestG }, `★범위 바꾸기 ${JSON.stringify(r)}`).toEqual({ err: null, scoped: 1, mark: 0, topBack: true, nestG: true });
 });
