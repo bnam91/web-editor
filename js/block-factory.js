@@ -2459,8 +2459,9 @@ function wrapSelectedBlocksInFrame(opts = {}) {
     ss.setAttribute('data-free-layout', 'true');
     ss.style.cssText =
       `position:absolute;left:${minX}px;top:${minY}px;` +
-      `width:${frameW}px;height:${frameH}px;` +
+      `width:${frameW}px;height:${frameH}px;max-width:none;` +   // 370 — 그룹 = 자식 테두리 상자 · .frame-block max-width:100%(섹션 폭)에 깎이면 자르는 그룹이 자식을 잘랐다(frame-geometry.js growFrameToFitChildren 와 같은 풂)
       `background:transparent;padding:0;`;
+    ss.dataset.overlayFreeWidth = 'true';   // 오버레이를 껐다 켜도 폭 유지(overlay-float.js enterFloat 이 이 도장으로 max-width 를 다시 푼다)
     ss.dataset.bg = 'transparent';
     // ★makeFrameBlock 기본값(860×520)이 dataset 에 남으면 재로드 때 그 값으로 부푼다(위 갈래와 같은 까닭)
     ss.dataset.width = String(frameW);

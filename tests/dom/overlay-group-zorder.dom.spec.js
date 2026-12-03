@@ -217,6 +217,35 @@ test('O1 ★겹쳐 띄운 둘을 ⌘G — «화면 자리»가 한 픽셀도 안
   expect(r.toasts.join('|')).toContain('그룹으로 묶었어요');
 });
 
+/* 370 IAL-GROUP-OUTLINE-CROP-01(현빈 · proj_1796105305117 복사본 재현 261203) — 섹션 밖으로 걸친 둘을 ⌘G 하면 그룹이 CSS max-width:100%(=섹션 폭)에 깎여
+ * style 폭 1517 인데 그려진 폭 860 → 자르는 그룹(overflow:clip)이 오른쪽 블럭을 43px 만 남기고 잘랐다 · 아웃라인도 860 짜리. */
+test('O8 ★섹션 밖으로 걸친 둘을 ⌘G — 그룹 폭 = 자식 테두리 상자(섹션 폭에 안 깎임) · 오른쪽 블럭이 안 잘린다', async ({ page }) => {
+  const errs = await boot(page);
+  await page.addStyleTag({ content: '.frame-block { overflow: clip; }' });   // 앱 규약(editor-blocks.css .frame-block overflow:clip)
+  const r = await page.evaluate(() => {
+    const sec = document.getElementById('sec1');
+    const mk = (id, x) => { const f = document.createElement('div'); f.className = 'frame-block'; f.id = id;
+      f.dataset.overlayBlock = 'true'; f.dataset.selVariant = 'sticker'; f.dataset.offsetX = String(x); f.dataset.offsetY = '0';
+      f.style.cssText = `position:absolute;left:${x}px;top:0px;width:500px;height:200px;max-width:none;`;
+      f.innerHTML = `<div class="shape-block" id="${id}_s"></div>`; sec.appendChild(f); return f; };
+    document.getElementById('ov_shape').remove(); document.getElementById('ov_text').remove();
+    mk('ovL', -300); mk('ovR', 600);   // 섹션 800 · 왼쪽은 왼 변 밖 · 오른쪽은 오른 변 밖
+    const s = sec.getBoundingClientRect();
+    const rect = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left - s.left), Math.round(b.width)]; };
+    const before = { L: rect('ovL'), R: rect('ovR') };
+    document.getElementById('ovL_s').classList.add('selected'); document.getElementById('ovR_s').classList.add('selected');
+    window.__wrap({ asGroup: true });
+    const g = document.querySelector('.frame-block[data-group="true"]');
+    const hit = document.elementFromPoint(s.left + 780, s.top + 100);
+    return { before, after: { L: rect('ovL'), R: rect('ovR') }, gRect: rect(g.id), gW: g.style.width, hit: hit?.closest('[id]')?.id || null };
+  });
+  expect(errs).toEqual([]);
+  expect(r.gW).toBe('1400px');
+  expect(r.gRect, '★그룹이 섹션 폭(800)에 깎였다 — 아웃라인·자르기가 이 상자로 된다').toEqual([-300, 1400]);
+  expect(r.after).toEqual(r.before);
+  expect(r.hit, '★오른쪽 블럭이 그룹 자르기에 잘렸다(섹션 안 x=780 이 비었다)').toBe('ovR_s');
+});
+
 test('O2 ★그룹을 풀면 «다시 섹션 직속 오버레이»가 된다 — 표식과 좌표가 같이 돌아온다', async ({ page }) => {
   const errs = await boot(page);
   const r = await page.evaluate(() => {
