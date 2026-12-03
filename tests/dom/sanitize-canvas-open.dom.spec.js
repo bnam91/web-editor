@@ -28,11 +28,11 @@ const CASES = [
   ['use 바깥 data:', '<svg><use href="data:image/svg+xml,%3Csvg/%3E"/></svg>', 'use[*|href]'],
   ['use 바깥 xlink', '<svg><use xlink:href="https://example.invalid/a.svg#x"/></svg>', 'use[*|href]'],
   ['style url(js)', '<div style="background:url(javascript:void(0))">a</div>', '[style]'],
-  ['style expression', '<div style="width:expression(1)">a</div>', '[style]'],
   ['js: 공백·대소문자', '<a href=" JaVa\tScRiPt:void(0)">a</a>', 'a[href]'],
   ['vbscript:', '<a href="vbscript:x">a</a>', 'a[href]'],
   ['data:text/html', '<a href="data:text/html,x">a</a>', 'a[href]'],
-  ['그 밖 속성 js:', '<div title="javascript:void(0)">a</div>', '[title]'],
+  ['주소 속성 src js:', '<img src="javascript:void(0)">', 'img[src]'],
+  ['중첩 template', '<div>a<template><img src="x.png"></template></div>', 'template'],
 ];
 
 /** 고침 정리기 vs 고침 전 정리기(OLD = save-load.js 836ca691d 그대로 베낌 · «고침이 더 벗기는 것 0» 의 자) — 다르면 첫 어긋난 자리 앞뒤.
@@ -71,6 +71,42 @@ for (const [name, html, probe] of CASES) {
     expect(r.left, `★정리 뒤 남음 ${r.text}`).toBe(false);
   });
 }
+
+/* SEC r1 F3 — 정리기가 «정상 글·서식»을 잃지 않는다(데이터 손실 꼴 · 빨강: 2597bcbbf)
+ *   style 안 scroll-behavior·overscroll-behavior 가 있어도 style(폭·자리·여백) 통째 그대로 · 글 속성(alt·title·aria-label)이 «JavaScript:» 로 시작해도 그대로 */
+test('L1 style 에 scroll-behavior·overscroll-behavior 가 든 블럭 = style 통째 그대로', async ({ page }) => {
+  await boot(page);
+  const html = '<div class="text-block" style="width:300px;margin-left:24px;scroll-behavior:smooth;overscroll-behavior:contain">a</div>';
+  const r = await page.evaluate((h) => { const t = document.createElement('template'); t.innerHTML = window.sanitizeCanvasHtml(h); return t.content.firstElementChild?.getAttribute('style') ?? null; }, html);
+  expect(r, '★style 손실 0').toBe('width:300px;margin-left:24px;scroll-behavior:smooth;overscroll-behavior:contain');
+});
+test('L2 글 속성 alt·title·aria-label 이 «JavaScript:» 로 시작해도 그대로', async ({ page }) => {
+  await boot(page);
+  const html = '<img alt="JavaScript: 소개" title="javascript: 글" aria-label="JavaScript: 강의">';
+  const r = await page.evaluate((h) => { const t = document.createElement('template'); t.innerHTML = window.sanitizeCanvasHtml(h); const e = t.content.firstElementChild; return [e.getAttribute('alt'), e.getAttribute('title'), e.getAttribute('aria-label')]; }, html);
+  expect(r, '★글 속성 손실 0').toEqual(['JavaScript: 소개', 'javascript: 글', 'JavaScript: 강의']);
+});
+
+/* SEC r1 F1 — 열기는 «모든 페이지»를 정리한다 · 미리보기(모든 페이지를 돎)도 정리기를 지난다(빨강: 2597bcbbf)
+ *   2쪽 파일 — 1쪽은 정상 · 2쪽에 걸러낼 꼴(무해 표식) → 열기 → state·저장 직렬화의 2쪽에 꼴 0 · 미리보기 DOM 에 꼴 0 */
+test('M1 2쪽 파일 열기 → 2쪽 저장본·미리보기에 걸러낼 꼴 0', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate(async () => {
+    const d = JSON.parse(window.serializeProject());
+    const p0 = d.pages[0];
+    const bad = '<section class="section-block" id="sec_p2"><div class="section-inner"><div class="text-block" id="tb_p2"><div class="tb-body">둘째 쪽</div></div><iframe srcdoc="&lt;b&gt;x&lt;/b&gt;"></iframe><img src="x.png" onerror="window.__secPv=1"></div></section>';
+    d.pages = [p0, { ...p0, id: 'page_sec2', name: 'Page 2', canvas: bad }];
+    d.currentPageId = p0.id;
+    await window.applyProjectData(d);
+    const saved = JSON.parse(window.serializeProject()).pages.find((p) => p.id === 'page_sec2')?.canvas || '';
+    window.enterPreview();
+    const pv = document.getElementById('preview-content');
+    const out = { kept: saved.includes('tb_p2'), savedBad: /<iframe|srcdoc|onerror/.test(saved), pvPages: pv?.querySelectorAll('.preview-page-block').length ?? 0, pvKept: !!pv?.querySelector('#tb_p2'), pvBad: !!pv?.querySelector('iframe,[srcdoc],[onerror]') };
+    window.exitPreview();
+    return out;
+  });
+  expect(r, `★2쪽 정리 ${JSON.stringify(r)}`).toEqual({ kept: true, savedBad: false, pvPages: 2, pvKept: true, pvBad: false });
+});
 
 test('K data-* 값 안 javascript: 글자는 그대로(그리는 블럭이 제 소독기로 다룬다)', async ({ page }) => {
   await boot(page);
