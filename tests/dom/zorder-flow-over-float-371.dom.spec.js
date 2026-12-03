@@ -164,12 +164,13 @@ test('Z10 ★내보내기 HTML — 같은 겹침(Q 점 = T)', async ({ page, con
  *   ⇒ 올린 흐름 단위를 떠 있는 것으로 옮겨 내보내면 빈 틈 + 아래 다시 그림 · 여러 블럭 한 점 · 다른 페이지 0,0. 그래서 Figma JSON 은 371 전과 «같게»(회귀 0). */
 test('Z11 ★내보내기 Figma JSON — 층을 올려도 371 전과 같다(회귀 0 · 렌더러가 떠 있는 비벡터를 못 읽는 동안)', async ({ page }) => {
   await scene(page);
-  const before = await page.evaluate(() => { window.deselectAll(); return JSON.stringify(window.buildFigmaExportJSON(null)); });
+  const before = await page.evaluate(() => { window.deselectAll(); return JSON.stringify(window.buildFigmaExportJSON(null)).replace(/"exportedAt":"[^"]*"/, '"exportedAt":"-"'); });   // 내보낸 시각만 뺀다
   await selT(page); await page.keyboard.press('Meta+BracketRight'); await raf(page);
   expect(await page.evaluate(() => !!document.querySelector('#sZ [data-z-layer]')), '[전제] 층이 올라갔다').toBe(true);
-  const after = await page.evaluate(() => { window.deselectAll(); return JSON.stringify(window.buildFigmaExportJSON(null)); });
+  const after = await page.evaluate(() => { window.deselectAll(); return JSON.stringify(window.buildFigmaExportJSON(null)).replace(/"exportedAt":"[^"]*"/, '"exportedAt":"-"'); });   // 내보낸 시각만 뺀다
   expect(after.length, '★Figma JSON 길이가 바뀌었다').toBe(before.length);
-  expect(after === before, '★Figma JSON 이 바뀌었다(371 전과 같아야 한다)').toBe(true);
+  const at = [...before].findIndex((ch, i) => ch !== after[i]);
+  expect(after === before, `★Figma JSON 이 바뀌었다(371 전과 같아야 한다) · ${at}: ${before.slice(at - 80).slice(0, 120)} ⇢ ${after.slice(at - 80).slice(0, 120)}`).toBe(true);
 });
 
 /* ── 리뷰 r1(~/.gd-work/371-zlayer-r1-261203.md · 대성 261203) 빨강 ── */

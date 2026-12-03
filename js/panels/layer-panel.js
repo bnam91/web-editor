@@ -324,7 +324,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
     [...(sectionInner ? sectionInner.children : [])].forEach(ch => {
       const n0 = children.childElementCount;
       walkInnerChild(ch);
-      if (ch.dataset?.zLayer) _liftRows.push([parseInt(ch.dataset.zLayer, 10) || 0, [...children.children].slice(n0)]);
+      if (ch.dataset?.zLayer) _liftRows.push([window.OverlayFloat?.flowLayerK?.(ch) || 0, [...children.children].slice(n0)]);
     });
 
     /* ★섹션 직속 플로팅 블록(확대·스티커·그라데이션·오버레이 텍스트…) — section-inner 의

@@ -230,7 +230,7 @@
      transform-조상 규칙까지 같이 올려야 해서 사정거리가 다르다(0920b 보고서에 별건으로 올렸다). */
 .section-block > .shape-block.shape-redact[data-overlay-block="true"],
 .section-block > [data-overlay-block="true"]:has(.shape-block.shape-redact) {
-  z-index: calc(var(--ovz, 80) + 1) !important;   /* 371 — 같은 칸 안에서 한 층 위(옛 81) */
+  z-index: 81 !important;   /* 371 리뷰 r1 H1 — 흐름 층(--flz ≤ 79)·떠 있는 것(--ovz ≤ 80)과 무관하게 고정 · 가림막은 늘 맨 위 */
 }
 /* ★프라이버시(2026-09-15, a1-a3 지적 — e0ba9c7 의 export-only 수정을 «라이브 화면»까지
  * 넓힌다): .shape-block.shape-redact 는 선택 여부와 무관하게 z-index:3 을 받지만(위쪽
