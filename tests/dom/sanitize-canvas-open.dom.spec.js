@@ -33,6 +33,7 @@ const CASES = [
   ['data:text/html', '<a href="data:text/html,x">a</a>', 'a[href]'],
   ['주소 속성 src js:', '<img src="javascript:void(0)">', 'img[src]'],
   ['중첩 template', '<div>a<template><img src="x.png"></template></div>', 'template'],
+  ['math 그릇', '<div>a<math><mi>x</mi></math></div>', 'math'],
 ];
 
 /** 고침 정리기 vs 고침 전 정리기(OLD = save-load.js 836ca691d 그대로 베낌 · «고침이 더 벗기는 것 0» 의 자) — 다르면 첫 어긋난 자리 앞뒤.
@@ -141,4 +142,180 @@ test('P2 표적 없는 실기 픽스처 캔버스 = 고침 정리기 = 옛 정�
     const r = await cmp(page, html);
     expect([f, r.len > 500, r.same], `★픽스처 지킴 ${f}\nfix ${r.fix}\nold ${r.old}`).toEqual([f, true, true]);
   }
+});
+
+/* SEC r3 N1 — 정리한 «문자열»을 받는 쪽이 다시 파싱한다. 이름공간이 뒤바뀌는 꼴은 정리기가 본 DOM 엔 글(raw text)이었다가
+ *   받는 쪽 파싱에서 요소·속성으로 살아난다(무해 표식 = 실행 안 되는 on 이름 속성 · 빨강: 351df623a).
+ *   ★잣대 = 정리 결과를 «받는 쪽과 같은 div 맥락»으로 한 번 더 파싱했을 때 on 속성 0 · 정리 = 고정점(S(S(x)) === S(x)) */
+const FLIP = '<div>a<math><mtext><table><mglyph><style><i onsecmark="1">m</i></style></mglyph></table></mtext></math></div>';
+test('N1 이름공간 뒤바뀜 꼴 — 정리 한 번 뒤 받는 쪽 파싱에 on 속성 0 · 정리 = 고정점', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate((x) => {
+    const doc = document.implementation.createHTMLDocument('');
+    const ons = (h) => { const d = doc.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('*')].filter((e) => [...e.attributes].some((a) => a.name.startsWith('on'))).length; };
+    const s1 = window.sanitizeCanvasHtml(x);
+    return { raw: ons(x), sink: ons(s1), fixed: window.sanitizeCanvasHtml(s1) === s1, s1 };
+  }, FLIP);
+  expect(r.raw, '[양성대조] 첫 파싱엔 표식이 글이라 on 속성 0(정리기가 못 보는 꼴)').toBe(0);
+  expect({ sink: r.sink, fixed: r.fixed }, `★받는 쪽 파싱 ${r.s1}`).toEqual({ sink: 0, fixed: true });
+});
+
+/* SEC r3 N4 — 한 쪽이라도 정리가 실패하면 열기를 거부한다('' 로 바꿔 조용히 넣지 않는다) · state·캔버스·부른 쪽 객체 손 0(빨강: 351df623a)
+ *   실패를 만드는 손 = innerHTML 설정이 표식 글을 받으면 던지게(시험 안에서만 · 끝나면 되돌림) */
+test('N4 정리 실패 = 열기 거부 · state·캔버스·파일 객체 손 0', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate(async () => {
+    const d = JSON.parse(window.serializeProject());
+    const p0 = d.pages[0];
+    const bad = '<section class="section-block" id="sec_n4"><div class="section-inner">SECN4THROW</div></section>';
+    d.pages = [p0, { ...p0, id: 'page_n4', name: 'Page 2', canvas: bad }];
+    d.currentPageId = p0.id;
+    const pagesRef = window.state.pages, canvasBefore = document.getElementById('canvas').innerHTML;
+    const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, get: desc.get, set(v) { if (typeof v === 'string' && v.includes('SECN4THROW')) throw new RangeError('시험 — 정리 실패'); return desc.set.call(this, v); } });
+    let threw = false;
+    try { await window.applyProjectData(d); } catch (_) { threw = true; } finally { Object.defineProperty(Element.prototype, 'innerHTML', desc); }
+    return { threw, samePages: window.state.pages === pagesRef, sameCanvas: document.getElementById('canvas').innerHTML === canvasBefore, fileKept: d.pages[1].canvas === bad };
+  });
+  expect(r, `★열기 거부 ${JSON.stringify(r)}`).toEqual({ threw: true, samePages: true, sameCanvas: true, fileKept: true });
+});
+
+/* SEC r3 N5 — 열기는 부른 쪽 객체(커밋 스냅샷·탭 캐시 등 복구용 사본)를 고쳐 쓰지 않는다 · 정리한 사본만 state 로(빨강: 351df623a) */
+test('N5 열기 = 부른 쪽 pages 손 0 · state 는 정리한 사본', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate(async () => {
+    const d = JSON.parse(window.serializeProject());
+    const raw = '<section class="section-block" id="sec_n5"><div class="section-inner"><i onsecmark="1">n5</i></div></section>';
+    d.pages = [{ ...d.pages[0], canvas: raw }];
+    await window.applyProjectData(d);
+    return { callerKept: d.pages[0].canvas === raw, copy: window.state.pages[0] !== d.pages[0], cleaned: !window.state.pages[0].canvas.includes('onsecmark') };
+  });
+  expect(r, `★부른 쪽 손 0 ${JSON.stringify(r)}`).toEqual({ callerKept: true, copy: true, cleaned: true });
+});
+
+/* SEC r3 N4 — 길마다: 정리가 실패하면 그 길을 «안 탄다» · 화면 그대로 · 저장 바이트 무변 · 빈/반쪽 판 저장 0 · 알림 한 줄(빨강: 351df623a)
+ *   실패를 만드는 손 = innerHTML 설정이 표식 글(SECN4THROW)을 받으면 던지게(시험 안에서만 · 끝나면 되돌림) · 알림 = window.showToast 받아 적기 */
+const arm = (page) => page.evaluate(() => {
+  window.__toasts = [];
+  const t = window.showToast; window.showToast = (m, ...a) => { window.__toasts.push(String(m)); return t?.(m, ...a); };
+  const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  window.__armThrow = () => Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, get: d.get, set(v) { if (typeof v === 'string' && v.includes('SECN4THROW')) throw new RangeError('시험 — 정리 실패'); return d.set.call(this, v); } });
+  window.__disarm = () => Object.defineProperty(Element.prototype, 'innerHTML', d);
+  window.__told = () => window.__toasts.some((m) => m.includes('안전하게 읽지 못'));
+  /* 열기 뒤 미룬 일(rAF·타이머)이 캔버스를 만지는 걸 «전»과 «후» 둘 다 같은 자리에서 기다려 비교한다 · 다르면 첫 어긋난 자리를 알려 줌 */
+  window.__settle = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+  /* 로그 발췌 폭(단언 창 아님 — 판정은 위 «전체 ===» · fixed-window-census 가 세는 소스 게이트 창과 다른 일) */
+  const LOG_W = 40;
+  window.__diffAt = (a, b) => { if (a === b) return null; let i = 0; while (i < a.length && a[i] === b[i]) i++; return { i, was: a.slice(Math.max(0, i - LOG_W), i + LOG_W), now: b.slice(Math.max(0, i - LOG_W), i + LOG_W) }; };
+});
+/* 2쪽 판(2쪽 글에 표식) 짓는 손 — 페이지 CSP 에 unsafe-eval 이 없어 함수를 넘기지 못한다 ⇒ arm 이 window 에 심는다 */
+const armTwo = (page) => page.evaluate(() => {
+  window.__twoPage = () => {
+    const d = JSON.parse(window.serializeProject()); const p0 = d.pages[0];
+    if (!p0.canvas.includes('section-block')) p0.canvas = '<section class="section-block" id="sec_n4a"><div class="section-inner"><div class="text-block" id="tb_n4a"><div class="tb-body">첫 쪽</div></div></div></section>';
+    d.pages = [p0, { ...p0, id: 'page_n4b', name: 'Page 2', canvas: '<section class="section-block" id="sec_n4b"><div class="section-inner">SECN4THROW</div></section>' }];
+    d.currentPageId = p0.id; return d;
+  };
+});
+const snap = () => ({ pid: window.state.currentPageId, n: window.state.pages.length, canvas: document.getElementById('canvas').innerHTML, ser: window.serializeProject() });
+
+test('N4a 페이지 전환 — 갈 쪽 정리 실패 = 안 옮김 · 화면·저장 바이트 그대로 · 알림', async ({ page }) => {
+  await boot(page); await arm(page); await armTwo(page);
+  const r = await page.evaluate(async () => {
+    window.applyProjectData(window.__twoPage());   // 열기 땐 표식 = 정상 글(던지기 전)
+    await window.__settle();
+    const c = document.getElementById('canvas');
+    const b = { pid: window.state.currentPageId, canvas: c.innerHTML, ser: window.serializeProject() };
+    window.__armThrow();
+    try { await window.switchPage('page_n4b'); } catch (_) {} finally { window.__disarm(); }
+    await window.__settle();
+    return { res: { samePid: window.state.currentPageId === b.pid, sameCanvas: c.innerHTML === b.canvas, sameSave: window.serializeProject() === b.ser, told: window.__told() }, diff: window.__diffAt(b.canvas, c.innerHTML) };
+  });
+  expect(r.res, `★페이지 전환 ${JSON.stringify(r)}`).toEqual({ samePid: true, sameCanvas: true, sameSave: true, told: true });
+});
+
+test('N4b 보던 쪽 지우기 — 옮겨 갈 쪽 정리 실패 = 안 지움 · 화면·저장 바이트 그대로 · 알림', async ({ page }) => {
+  await boot(page); await arm(page); await armTwo(page);
+  const r = await page.evaluate(async () => {
+    window.applyProjectData(window.__twoPage());
+    await window.__settle();
+    const c = document.getElementById('canvas');
+    const b = { pid: window.state.currentPageId, n: window.state.pages.length, canvas: c.innerHTML, ser: window.serializeProject() };
+    const cf = window.confirm; window.confirm = () => true;
+    window.__armThrow();
+    try { await window.deletePage(b.pid); } catch (_) {} finally { window.__disarm(); window.confirm = cf; }
+    await window.__settle();
+    return { res: { samePid: window.state.currentPageId === b.pid, sameN: window.state.pages.length === b.n, sameCanvas: c.innerHTML === b.canvas, sameSave: window.serializeProject() === b.ser, told: window.__told() }, diff: window.__diffAt(b.canvas, c.innerHTML) };
+  });
+  expect(r.res, `★쪽 지우기 ${JSON.stringify(r)}`).toEqual({ samePid: true, sameN: true, sameCanvas: true, sameSave: true, told: true });
+});
+
+/* 탭 전환 — 하니스 = collab-tab-attach 꼴(가짜 electronAPI · 파일 = Map). 캔버스는 이미 비운 뒤라 «화면 그대로»가 아니라
+ *   «그 탭 = 못 읽은 판으로 쥠»: 저장 거절(tab-not-loaded) · 두 파일 바이트 무변 · 알림 */
+test('N4c 탭 전환 — 열 탭 정리 실패 = 못 읽은 판으로 쥠 · 두 파일 바이트 무변 · 저장 거절 · 알림', async ({ page }) => {
+  await boot(page); await arm(page);
+  const r = await page.evaluate(async () => {
+    const [A, B] = ['proj_n4a', 'proj_n4b'];
+    const project = (id, body) => ({ ...window.buildEmptyProject(id, id), id, name: id, version: 2, currentPageId: 'page_1',
+      pages: [{ id: 'page_1', name: 'P', pageSettings: {}, canvas: `<div class="section-block" id="sec_${id}"><div class="section-inner"><div class="tb">${body}</div></div></div>` }] });
+    const files = new Map([[A, project(A, 'a')], [B, project(B, 'SECN4THROW')]]);
+    const orig = { A: JSON.stringify(files.get(A)), B: JSON.stringify(files.get(B)) };
+    const saves = [];
+    const fake = {
+      loadProject: async (id) => JSON.parse(JSON.stringify(files.get(id) || null)),
+      saveProject: async (p) => { saves.push(p.id); files.set(p.id, JSON.parse(JSON.stringify(p))); return { ok: true }; },
+      saveProjectSync: () => ({ ok: true }),
+    };
+    window.electronAPI = new Proxy(fake, { get: (t, k) => (k in t ? t[k] : () => Promise.resolve(null)) });
+    window.loadProjectForOpen = async (id) => JSON.parse(JSON.stringify(files.get(id)));
+    window.openTabs = [{ id: A, name: A, _cache: JSON.stringify(files.get(A)) }, { id: B, name: B }];
+    window.activeProjectId = A; history.replaceState(null, '', '?project=' + A);
+    window.applyProjectData(JSON.parse(orig.A));
+    window.__armThrow();
+    let threw = false;
+    try { await window.switchTab(B); } catch (_) { threw = true; } finally { window.__disarm(); }
+    const sv = await window.saveProjectToFile(window.serializeProject(), { projectId: B });
+    return { held: !!window.isTabFirstLoading?.(B), refused: sv?.reason === 'tab-not-loaded', fileA: JSON.stringify(files.get(A)) === orig.A, fileB: JSON.stringify(files.get(B)) === orig.B, savesB: saves.filter((x) => x === B).length, told: window.__told(), threw };
+  });
+  expect({ ...r, threw: undefined }, `★탭 전환 ${JSON.stringify(r)}`).toEqual({ held: true, refused: true, fileA: true, fileB: true, savesB: 0, told: true, threw: undefined });
+});
+
+test('N4d 협업 받은 섹션 — 정리 실패 = 안 붙임 · 화면·저장 바이트 그대로 · 알림', async ({ page }) => {
+  await boot(page); await arm(page);
+  const r = await page.evaluate(async () => {
+    const c = document.getElementById('canvas');
+    if (!c.querySelector('.section-block')) await window.addSection();
+    const sec = c.querySelector('.section-block');
+    const b = { canvas: c.innerHTML, ser: window.serializeProject() };
+    window.__armThrow();
+    let res;
+    try { res = window.collabSync._internals.applyPatch({ pageId: window.state.currentPageId, sectionId: sec.id, hash: 'h_n4d', seq: 1, html: `<section class="section-block" id="${sec.id}"><div class="section-inner">SECN4THROW</div></section>` }); }
+    catch (e) { res = 'threw'; } finally { window.__disarm(); }
+    return { res, sameCanvas: c.innerHTML === b.canvas, sameSave: window.serializeProject() === b.ser, told: window.__toasts.some((m) => m.includes('안전하게 읽지 못')) };
+  });
+  expect(r, `★협업 받은 섹션 ${JSON.stringify(r)}`).toEqual({ res: false, sameCanvas: true, sameSave: true, told: true });
+});
+
+/* undo 는 정리기 길에 안 넣는다(지디 r155) — 전제: 라이브 DOM 으로 들어오는 길이 «전부» 고정점일 때만 안전.
+ *   U1 = 그 전제의 지킴: 열기 고정점으로 지은 라이브 → 편집 몇 번 → 스냅샷 문자열(getSerializedCanvas = pushHistory 가 쓰는 것)
+ *   ① 다시 파싱해도 바이트 같음 ② 정리기 = 앱이 붙이는 섹션 툴바 단추 on 속성(로드 때 다시 붙임)만 빼고 바이트 같음 ③ 무해 표식 0 */
+test('U1 열기 고정점 → 편집 몇 번 → 스냅샷 문자열 = 다시 파싱·다시 정리해도 같음(툴바 단추 on 속성 빼고)', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate(async () => {
+    const d = JSON.parse(window.serializeProject());
+    d.pages = [{ ...d.pages[0], canvas: '<section class="section-block" id="sec_u1"><div class="section-inner"><div class="text-block" id="tb_u1"><div class="tb-body">u1</div></div><i onsecmark="1">m</i></div></section>' }];
+    window.applyProjectData(d);
+    await window.addSection(); await window.addSection();
+    window.pushHistory?.('U1 편집');
+    const s = window.getSerializedCanvas();
+    const doc = document.implementation.createHTMLDocument('');
+    const dv = doc.createElement('div'); dv.innerHTML = s;
+    const reparse = dv.innerHTML === s;
+    const holders = [...dv.querySelectorAll('*')].filter((e) => [...e.attributes].some((a) => a.name.startsWith('on')));
+    const nonToolbar = holders.filter((e) => !e.closest('.section-toolbar') && !e.classList.contains('st-btn')).map((e) => e.outerHTML.slice(0, 80));
+    holders.forEach((e) => [...e.attributes].forEach((a) => { if (a.name.startsWith('on')) e.removeAttribute(a.name); }));
+    return { reparse, sanSame: window.sanitizeCanvasHtml(s) === dv.innerHTML, nonToolbar, marker: s.includes('onsecmark'), sections: dv.querySelectorAll('.section-block').length };
+  });
+  expect(r.sections, '[양성대조] 편집이 섹션을 늘렸다').toBeGreaterThanOrEqual(3);
+  expect({ reparse: r.reparse, sanSame: r.sanSame, nonToolbar: r.nonToolbar, marker: r.marker }, `★스냅샷 고정점 ${JSON.stringify(r)}`).toEqual({ reparse: true, sanSame: true, nonToolbar: [], marker: false });
 });
