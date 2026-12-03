@@ -49,7 +49,8 @@ function sanitizeCanvasHtml(html) {
     //    template = 속(content)을 querySelectorAll 이 안 본다 — 편집기에선 잠자도 내보낸 HTML 에서 살아날 수 있다(앱은 파서로만 쓰고 캔버스에 안 넣음)
     //    math = 이름공간 뒤바뀜(N1)의 문 · 앱이 안 만듦(grep 0)
     //    noscript = 이 작업 문서(스크립트 꺼짐)는 속을 마크업으로, 편집 창(켜짐)은 날 글로 읽는다 — 두 파싱이 갈려 고정점이 거짓이 된다(r3 R3-1) · noembed·noframes·xmp 도 앱이 안 만듦
-    root.querySelectorAll('script,template,iframe,frame,frameset,object,embed,portal,meta,base,form,math,noscript,noembed,noframes,xmp,link[rel~="import" i]').forEach(el => { el.remove(); stripped++; });
+    //    style = 캔버스 안 <style> 은 편집기 문서 «전체»에 먹는 CSS(속성값 새기·화면 덮기 · 리뷰 2회차 N3) · 앱이 캔버스에 안 만듦(실 9 판·내장 템플릿·선반·Figma 출력 0 · OTHER-SINKS-01)
+    root.querySelectorAll('script,template,iframe,frame,frameset,object,embed,portal,meta,base,form,math,noscript,noembed,noframes,xmp,style,link[rel~="import" i]').forEach(el => { el.remove(); stripped++; });
     // 2) svg 애니메이션이 href 를 겨누면 제거(누를 때 바뀐 주소로 감) · use 의 바깥 href(# 아닌 것) 제거
     root.querySelectorAll('animate,set,animateMotion,animateTransform,animatemotion,animatetransform').forEach(el => {
       if (/^(xlink:)?href$/i.test((el.getAttribute('attributeName') || el.getAttribute('attributename') || '').trim())) { el.remove(); stripped++; }

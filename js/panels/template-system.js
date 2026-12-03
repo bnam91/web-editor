@@ -308,7 +308,15 @@ function deleteTemplateFolder(name) {
 }
 
 // canvas HTML 로드 (파일 or localStorage fallback)
+/* OTHER-SINKS-01 — 템플릿 글(사용자 폴더·공유 풀 · 남이 만든 HTML)은 «여기 한 곳»에서 정리기를 지난다:
+   섹션·블럭·컴포넌트 넣기 · 가리키기 API · 곁창 미리보기가 다 이 글을 쓴다. 거부 = null(부른 쪽의 «불러오기 실패» 알림 길) */
 async function _loadCanvas(id) {
+  const raw = await _loadCanvasRaw(id);
+  if (raw == null || raw === '') return raw;
+  try { return window.sanitizeCanvasHtml(raw); }
+  catch (e) { console.warn('[template] 정리 실패 — 안 넣음', id, e); window.showToast?.('⚠️ 템플릿을 안전하게 읽지 못해 넣지 않았습니다'); return null; }
+}
+async function _loadCanvasRaw(id) {
   if (window.electronAPI?.loadTemplateCanvas) {
     try {
       return await window.electronAPI.loadTemplateCanvas(id);
@@ -762,6 +770,8 @@ async function insertTemplate(tpl, opts = {}) {
   renderSectionTags(sec);   // 태그 칩 렌더 (bindSectionHitzone 래퍼가 로드 시 재생성하나, 삽입 즉시 표시 보장)
   bindSectionDrag(sec);
   bindSectionDropZone(sec);
+  /* OTHER-SINKS-01 — 정리기가 툴바 단추 onclick 속성을 걷는다 ⇒ rebindAll 처럼 다시 건다(📝·🔒) */
+  window._ensureMemoButton?.(sec); window._ensureProtectionButton?.(sec);
   // ★rebindAll 비경유 문 — 승격을 직접 한다(2026-09-05 개명).
   window.migrateGridIdentity?.(sec);
   /* ★R7b(2026-10-05 lane-drag · 지디 ⒜) — 손 명부(15 종 · 도형·스텝·챗·목업·확대 등 14 종 빠짐) 대신 정본 명부(js/block-bind-kinds.js).

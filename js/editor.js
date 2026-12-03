@@ -2102,6 +2102,8 @@ function _panelFollowsPasted(roots) {
  *   ★같은 코드를 돈다. 두 갈래가 각자 id 재발급·바인딩 목록을 적으면 그게 둘째 명부가 되고,
  *   «단건은 되는데 여러 개는 반쪽만 살아있는» 꼴로 갈린다(C④ 를 고치며 구조로 합쳤다).
  *   refSection 뒤에 넣고, 없으면 캔버스 끝에 붙인다. 넣은 el 과 SPLink 결과를 돌려준다. */
+/* OTHER-SINKS-01 — 내부 클립보드 글도 정리기를 지난다(라이브에서 떠 온 글이라 위험 낮음 = 값싼 덧) · 거부 = '' (그 조각 건너뜀) + 알림 */
+function _clipSan(h) { try { return window.sanitizeCanvasHtml(h || ''); } catch (e) { console.warn('[paste] 정리 실패 — 건너뜀', e); window.showToast?.('⚠️ 안전하게 읽지 못한 조각은 붙이지 않았습니다'); return ''; } }
 function _insertPastedSection(el, refSection) {
   const genIdFn = window.genId || ((p) => p + '_' + Math.random().toString(36).slice(2, 9));
   el.id = genIdFn('sec');
@@ -2126,6 +2128,7 @@ function _insertPastedSection(el, refSection) {
   bindSectionOrder(el);
   bindSectionDrag(el);
   bindSectionDropZone(el);
+  window._ensureMemoButton?.(el); window._ensureProtectionButton?.(el);   // OTHER-SINKS-01 — 정리기가 걷은 툴바 onclick 다시 걸기(rebindAll 처럼)
   _bindPastedEl(el);
   el.addEventListener('click', e2 => { e2.stopPropagation(); selectSectionWithModifier(el, e2); });
   return { el, spl: _spl };
@@ -2166,7 +2169,7 @@ function _pastePickedFrames(t) {
   let first = null, firstItem = null;
   items.forEach(item => {
     const temp = document.createElement('div');
-    temp.innerHTML = item.html;
+    temp.innerHTML = _clipSan(item.html);   // OTHER-SINKS-01
     const el = temp.firstElementChild;
     if (!el) return;
     const home = into || (targetSec ? null : homeOf(item));
@@ -2405,7 +2408,7 @@ function pasteClipboard() {
     const _pastedRoots = [];
     clipboard.items.forEach(item => {
       const temp = document.createElement('div');
-      temp.innerHTML = item.html;
+      temp.innerHTML = _clipSan(item.html);   // OTHER-SINKS-01
       const el = temp.firstElementChild;
       if (!el) return;
       // banner 내부 출처면 같은 banner 안에 복제
@@ -2443,7 +2446,7 @@ function pasteClipboard() {
   }
 
   const temp = document.createElement('div');
-  temp.innerHTML = clipboard.html || '';   // ★multi-section 은 html 이 없다(items 로 온다)
+  temp.innerHTML = _clipSan(clipboard.html);   // OTHER-SINKS-01 · ★multi-section 은 html 이 없다(items 로 온다)
   const el = temp.firstElementChild;
 
   /* [#16-DUP] 섹션 붙여넣기가 만든 «스크래치 사본» 결과 — 꼬리의 pushHistory 에 sideEffects 로 싣는다.
@@ -2466,7 +2469,7 @@ function pasteClipboard() {
     const _fx = [];
     clipboard.items.forEach(item => {
       const t = document.createElement('div');
-      t.innerHTML = item.html;
+      t.innerHTML = _clipSan(item.html);   // OTHER-SINKS-01
       const secEl = t.firstElementChild;
       if (!secEl) return;
       const r = _insertPastedSection(secEl, anchor);
