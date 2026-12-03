@@ -72,9 +72,34 @@ function _flushColorHistory() {
   }
 }
 
+/* 373 견본 줄 — On this page = 캔버스 섹션 안 인라인 색(글·배경·테두리·SVG fill/stroke) 많이 쓴 순 · 최근 = DesignSystem 컬러 히스토리 맨 앞부터.
+   개수: 한 줄 = 고르개 안쪽 폭(184)에 견본(--ui-icon-md 16) + 사이(--ui-space-2 8) → 8 · 최근은 현빈 12173④ «최대 6».
+   shortcut: 인라인 style·fill/stroke 속성만 센다(클래스·CSS 로 칠한 색은 안 셈) — 빠진 색이 보고되면 계산된 색으로 넓힌다. */
+const SW_PAGE_MAX = 8, SW_RECENT_MAX = 6;
+function _pageColors() {
+  const cnt = new Map();
+  document.querySelectorAll('#canvas .section-block, #canvas .section-block [style], #canvas .section-block [fill], #canvas .section-block [stroke]').forEach((el) => {
+    const st = el.style;
+    [st && st.color, st && st.backgroundColor, st && st.borderColor, el.getAttribute('fill'), el.getAttribute('stroke')].forEach((v) => {
+      if (!v || /transparent|none|rgba\([^)]*,\s*0\s*\)/i.test(v)) return;
+      const h = swatchHex(v, null);
+      if (h) cnt.set(h, (cnt.get(h) || 0) + 1);
+    });
+  });
+  return [...cnt].sort((x, y) => y[1] - x[1]).map((e) => e[0]);
+}
+function _renderSwatches() {
+  if (!_els || !_els.swRow) return;
+  let list = [];
+  if (_els.swSrc.value === 'recent') { try { list = (window.DesignSystem?.getColorHistory?.() || []).slice(0, SW_RECENT_MAX); } catch (_) { list = []; } }
+  else list = _pageColors().slice(0, SW_PAGE_MAX);
+  _els.swRow.innerHTML = list.map((h) => `<button type="button" class="goya-cp-swatch" data-hex="${escHtml(h)}" title="${escHtml(h)}" aria-label="${escHtml(h)}" style="background:${escHtml(h)}"></button>`).join('');
+}
+
 function _closePicker() {
   if (!_pop) return;
   _flushColorHistory();
+  _pop.querySelector('#cv-recent-var-form')?.remove();   // 373 — 견본 우클릭 이름 폼은 고르개 안에 선다 · 닫을 때 같이 걷음
   _pop.hidden = true;
   if (_outsideHandler) {
     document.removeEventListener('mousedown', _outsideHandler, true);
@@ -174,6 +199,14 @@ function _ensurePopover() {
             <span class="goya-cp-suffix">%</span>
           </label>
         </div>
+      </div>
+      <!-- 373(현빈 12173④·12175) — Figma «On this page» 꼴: 맨 아래 [출처 ▾] + 견본 한 줄 · ▾ = On this page(지금 페이지에 쓰인 색) / 최근 사용색(최대 6) -->
+      <div class="goya-cp-swatches">
+        <select class="goya-cp-swatch-src" data-el="swSrc" aria-label="견본 출처">
+          <option value="page">On this page</option>
+          <option value="recent">최근 사용색</option>
+        </select>
+        <div class="goya-cp-swatch-row" data-el="swRow"></div>
       </div>
     </div>
 
@@ -429,6 +462,35 @@ function _wireEvents(pop) {
     if (_state) _state.transparentHidden = false;   // 알파를 직접 만지면 그 값이 정본
     _state.a = x;
     _applySolidAndEmit(commit ? { commit: true } : undefined);
+  });
+
+  /* 373 견본 줄 — 출처 고르개 바꾸면 다시 그림 · 견본 누름 = 그 색 «고정 hex» 확정(hex 칸 Enter 와 같은 길) */
+  _els.swSrc.addEventListener('change', _renderSwatches);
+  _els.swRow.addEventListener('click', (e) => {
+    const b = e.target.closest('.goya-cp-swatch');
+    if (!b || !_state) return;
+    const { r, g, b: bl } = hexToRgb(b.dataset.hex);
+    const { h, s, v } = rgbToHsv(r, g, bl);
+    _unhideTransparentOnColorPick();
+    _state.h = h; _state.s = s; _state.v = v;
+    _applySolidAndEmit({ commit: true });
+  });
+  /* 우클릭 «변수로 만들기» — 옛 패널 «최근» 줄(color-var-chips.js · 2026-10-02 B안)에 있던 길을 견본 줄로 옮김(같은 인라인 이름 폼) */
+  _els.swRow.addEventListener('contextmenu', (e) => {
+    const b = e.target.closest('.goya-cp-swatch');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const hex = b.dataset.hex;
+    window.DesignSystem?.openInlineNameForm?.(_els.swRow, {
+      id: 'cv-recent-var', placeholder: `변수 이름 (${hex})`, submitLabel: '변수로',
+      onSubmit: (raw) => {
+        const name = (raw || '').trim();
+        if (!name) { window.showToast?.('변수명을 입력하세요'); return false; }
+        if (Object.prototype.hasOwnProperty.call(window.DesignSystem?.getColorVars?.() || {}, name)) { window.showToast?.(`'${name}' 변수가 이미 있어요`); return false; }
+        window.DesignSystem?.setColorVar?.(name, hex);
+        return true;
+      },
+    });
   });
 
   /* Hex input (# 있어도 없어도 허용) — 배선은 wireHexText 한 자리에서 온다.
@@ -988,6 +1050,7 @@ function openPicker(swatch) {
     imgZone.innerHTML = '이미지를 클릭하거나<br>드래그해서 업로드';
   }
 
+  _renderSwatches();   // 373 — 열 때마다 지금 페이지·최근 색으로(자리 잡기 «전» — 높이가 바뀐다)
   _pop.hidden = false;
   _position(swatch);
   _syncSolidUI();

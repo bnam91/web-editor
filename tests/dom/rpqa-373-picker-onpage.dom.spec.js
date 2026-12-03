@@ -69,11 +69,12 @@ test('P4 ★견본 누르면 그 색이 «고정 hex»로 들고 고르개 hex �
   await page.selectOption('.goya-cp-popover [data-el="swSrc"]', { label: '최근 사용색' });
   const b = await page.evaluate(() => { const e = document.querySelector('.goya-cp-popover .goya-cp-swatch[data-hex="#a30003"]'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   expect(b, '#a30003 견본').not.toBeNull();
-  await page.mouse.click(b[0], b[1]); await page.waitForTimeout(150);
+  await page.mouse.click(b[0], b[1]);
+  await expect.poll(() => page.evaluate(() => document.querySelector('.goya-cp-popover [data-el="hex"]').value.toUpperCase())).toBe('A30003');
   const c = await blockColor(page);
   expect(c, '고정 hex(var 아님)').not.toMatch(/var\(/);
   expect(String(c).toLowerCase()).toMatch(/#a30003|rgb\(163,\s*0,\s*3\)/);
   expect(await page.evaluate(() => document.querySelector('.goya-cp-popover [data-el="hex"]').value.toUpperCase())).toBe('A30003');
-  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
-  expect((await page.evaluate(() => window.DesignSystem.getColorHistory()))[0]).toBe('#a30003');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => window.DesignSystem.getColorHistory()[0])).toBe('#a30003');
 });
