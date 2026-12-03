@@ -559,7 +559,7 @@ function _renderAutoPanel(ss) {
         ${bannerOptionsHTML}
       </select>
       <button class="prop-action-btn secondary" id="ss-banner-swap-btn" style="margin-top:6px;">좌우 바꾸기</button>
-` : ''),
+` : _gcell ? _gcellHtml : ''),   /* 12248 ⓒ(현빈 12248 · 지디 261203) — 칸 머리(칸 r·c · 합치기/풀기)는 머리 없는 Type 띠(이름표 바로 아래 · _panel-frame.js Q2) = 어느 칸이든 맨 위 같은 자리 · 마크업·id·배선 그대로 */
       sec('position', (isBannerInner ? `
       <div class="prop-row">
         <span class="prop-label">X</span>
@@ -600,7 +600,7 @@ function _renderAutoPanel(ss) {
         <input type="number" class="prop-number" id="ss-height-num" min="100" max="1200" value="${height}">
       </div>
 `),
-      sec('layout', (isBuzzFrame(ss) ? '' : _gm ? _gridHostHtml : _gcell ? _gcellHtml : `
+      sec('layout', (isBuzzFrame(ss) ? '' : _gm ? _gridHostHtml : _gcell ? '' : `
       <div class="prop-row" style="gap:4px;">
         <span style="font-size:11px;color:${isFreeLayout ? '#9ca3af' : '#5fb4d8'};font-weight:500;flex:1;">${isFreeLayout ? 'free' : 'stack'}</span>
         <button class="prop-action-btn secondary" id="${isFreeLayout ? 'ss-to-stack-btn' : 'ss-to-free-btn'}" style="height:24px;padding:0 10px;font-size:11px;width:auto;flex:0 0 auto;">${isFreeLayout ? 'stack' : 'free'}</button>
