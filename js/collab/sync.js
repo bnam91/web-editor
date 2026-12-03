@@ -562,8 +562,9 @@
     const canvas = document.getElementById('canvas');
     if (!canvas || !sectionId) return null;
     // id 에 CSS 특수문자가 들어갈 수 있다 — querySelector 대신 getElementById 로 찾고 캔버스 안인지 본다.
-    const el = document.getElementById(sectionId);
-    return (el && canvas.contains(el) && el.classList.contains('section-block')) ? el : null;
+    /* r5 R4-1 — 섹션은 늘 #canvas 직계 · getElementById 는 중복 id 의 «첫 것»(svg 안일 수 있음)을 준다 ⇒ 직계에서만 찾는다 */
+    for (const c of canvas.children) if (c.id === sectionId && c.classList.contains('section-block')) return c;
+    return null;
   }
 
   /** 한 패치를 지금 붙일 수 있으면 붙이고, 사용자가 만지는 중이면 보류함에 넣는다. */
@@ -571,8 +572,13 @@
     const st = window.state;
     if (!st || !p || !p.html) return false;
     /* 상대가 보낸 글이다 — 열 때와 같은 세척을 붙이기 전에 한다(img onerror 가 내 화면에서 실행됐다). 해시는 상대 글 그대로 둔다. */
-    if (typeof window.sanitizeCanvasHtml === 'function') p = { ...p, html: window.sanitizeCanvasHtml(p.html) };
+    /* SEC r3 N1 — 되살리기(재파싱)를 «먼저», 정리를 «마지막»에: 정리한 문자열을 다시 파싱·직렬화하면 정리기가 본 DOM 과 달라진다 · 되살린 src 도 정리기를 지난다 */
+    if (typeof p.html !== 'string') { console.warn('[collab] 받은 섹션이 문자열 아님 — 안 붙인다'); window.showToast?.('⚠️ 공동작업자가 보낸 섹션을 안전하게 읽지 못해 붙이지 않았습니다'); return false; }   // r3 R3-2
     p = { ...p, html: restoreSlim(p.html) };   // BIG-IMAGE — 사본 1개로 온 그림의 img src 를 되살린다(해시는 받은 꼴)
+    if (typeof window.sanitizeCanvasHtml === 'function') {
+      try { p = { ...p, html: window.sanitizeCanvasHtml(p.html) }; }
+      catch (e) { console.warn('[collab] 받은 섹션 정리 실패 — 안 붙인다', e); window.showToast?.('⚠️ 공동작업자가 보낸 섹션을 안전하게 읽지 못해 붙이지 않았습니다'); return false; }
+    }
 
     // 다른 페이지의 섹션이면 DOM 이 아니라 state.pages[].canvas 문자열을 고친다.
     if (p.pageId && p.pageId !== st.currentPageId) {
@@ -584,7 +590,8 @@
       const parser = new DOMParser();
       const doc = parser.parseFromString(`<div id="c">${page.canvas || ''}</div>`, 'text/html');
       const root = doc.getElementById('c');
-      const target = root.querySelector('#' + CSS.escape(p.sectionId));
+      /* r6 R5-1 ㉡ — 메인 길(findSectionEl)과 같은 자: 직계 섹션만(첫 것) · svg 안 같은 id 를 잡아 그 자리에서 다시 읽지 않게 */
+      const target = [...root.children].find(x => x.id === p.sectionId && x.classList.contains('section-block')) || null;
       /* 지금 페이지 갈래의 SIX ⓐ 와 같은 판정 — 내가 더 새 판을 올렸으면 묵은 패치는 안 붙이고 충돌로 남긴다 */
       const pkey = p.pageId + '::' + p.sectionId, pmine = _lastPushedSeq[pkey], ppseq = Number.isFinite(+p.seq) ? +p.seq : null;
       if (target && pmine != null && ppseq != null && ppseq <= pmine) {
@@ -593,7 +600,8 @@
         emit({ type: 'conflict_kept', key: pkey, sectionId: p.sectionId, theirsSeq: ppseq, mineSeq: pmine });
         return 'kept';
       }
-      if (target) target.outerHTML = p.html; else root.insertAdjacentHTML('beforeend', p.html);
+      if (target) { const d = doc.createElement('div'); d.innerHTML = p.html; target.replaceWith(...d.childNodes); }   // r6 R5-1 ㉡ — div 맥락에서 파싱한 노드(창 없는 문서 안)
+      else root.insertAdjacentHTML('beforeend', p.html);
       page.canvas = root.innerHTML;
       // ★B1: 다른 페이지 섹션은 DOM(→MutationObserver→scheduleAutoSave) 경로를 타지 않는다.
       //   여기서 자동저장을 «명시적으로» 예약하지 않으면 이 수신 변경이 디스크에 안 남아
@@ -659,11 +667,11 @@
     st._suppressAutoSave = true;
     try {
       if (el) {
-        el.outerHTML = p.html;
+        el.replaceWith(window.canvasFragment(p.html));   // r5 R4-1 ㉡ — 자리에서 다시 읽지 않음
       } else {
         const canvas = document.getElementById('canvas');
         if (!canvas) return false;
-        canvas.insertAdjacentHTML('beforeend', p.html);   // 상대가 «새로 만든» 섹션
+        canvas.append(window.canvasFragment(p.html));   // 상대가 «새로 만든» 섹션 (r5 ㉡ 같은 파싱 길)
       }
       // restoreSnapshot 과 같은 순서 — 다만 캔버스 전체가 아니라 이 섹션만 바뀐 상태에서.
       // ★C7: 원격 수신은 로컬 undo 이력을 보존해야 한다 — rebindAll 이 clearHistory 를 부르지 않도록
@@ -999,7 +1007,11 @@
     if (!el) { _conflicts.delete(key); emit({ type: 'conflict_resolved', key, which, missing: true }); return false; }
     const html = which === 'theirs' ? c.theirsHtml : c.mineHtml;
     if (el.outerHTML !== html) {
-      el.outerHTML = html;
+      /* r6 R5-1 ㉠ — «내 것»은 정리기를 안 지난 글일 수 있다(다른 페이지 글에서 뜬 판) ⇒ 넣기 전 정리 · 거부면 손 0 + 알림 · 충돌은 남김 */
+      let safe;
+      try { safe = window.sanitizeCanvasHtml(html); }
+      catch (e) { console.warn('[collab] 고른 판 정리 실패 — 안 넣음', e); window.showToast?.('⚠️ 고른 판을 안전하게 읽지 못해 넣지 않았습니다 — 화면은 그대로입니다'); return false; }
+      el.replaceWith(window.canvasFragment(safe));   // r5 R4-1 ㉡ — 자리에서 다시 읽지 않음
       window.rebindAll && window.rebindAll({ preserveHistory: true });
       window.pushHistory && window.pushHistory('공동작업 판 고르기');
       window.scheduleAutoSave && window.scheduleAutoSave();

@@ -37,6 +37,7 @@ window._stickerHtmlHasFormatting = richTextHasFormatting;
 import { sanitizeSvgString, sanitizeIconMarkup, svgDroppedNote } from '../util/sanitize-svg.js';
 import { burstPoints, burstRingR, BURST_DEFAULTS } from './burst-geometry.js';   // B2 톱니 스탬프(261114) — 자체 제작 도형
 import { escHtml } from '../props/_helpers.js';   // HTML 이스케이프 정본 한 벌(사본 금지 — name-axes-to-markup X9)
+import { safeImgSrc } from './zoom-geometry.js';   // 저장본 src → 마크업 (따옴표·꺾쇠·모르는 scheme 은 빈 값)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
@@ -285,7 +286,7 @@ function _renderStickerBlockInner(block) {
     // fill에 덮여 실제 보이는 외곽선 두께 ≈ w/2. asset(border)/shape(SVG stroke)의 "값 N = 보이는 N px"
     // 시맨틱과 맞추기 위해 2배로 렌더 (dataset.strokeWidth 수치 자체는 불변).
     const strokeCss = tStrokeWidth > 0
-      ? `-webkit-text-stroke:${tStrokeWidth * 2}px ${tStrokeColor};paint-order:stroke fill;`
+      ? `-webkit-text-stroke:${tStrokeWidth * 2}px ${escHtml(tStrokeColor)};paint-order:stroke fill;`
       : '';
     const rotCss = tRotation !== 0 ? `transform:rotate(${tRotation}deg);transform-origin:center center;` : '';
     const safeText = stripCtlChars(tText).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -334,7 +335,7 @@ function _renderStickerBlockInner(block) {
       + `user-select:none;cursor:move;z-index:55;pointer-events:auto;`;
     if (iconSvg && /^https?:\/\//.test(iconSvg)) {
       // URL인 경우 img로 (fetch 실패 fallback 등)
-      block.innerHTML = `<img class="sticker-icon-img" src="${iconSvg}" style="width:100%;height:100%;object-fit:contain;pointer-events:none;" draggable="false">`;
+      block.innerHTML = `<img class="sticker-icon-img" src="${safeImgSrc(iconSvg)}" style="width:100%;height:100%;object-fit:contain;pointer-events:none;" draggable="false">`;
     } else if (iconSvg) {
       /* VISUAL-9(261119): id 든 아이콘(clip0 등)은 블럭 id 접두사 — 같은 아이콘 스티커·다른 아이콘끼리 url(#…) 가 남의 틀을 안 잡게(마킹 mk- 선례) */
       const _sbid = /\bid\s*=/i.test(iconSvg) ? String(block.id || '').replace(/[^A-Za-z0-9_-]/g, '') : '';
@@ -440,7 +441,7 @@ function _renderStickerBlockInner(block) {
     }
 
     // 마커 전용 filter (feTurbulence + displacement) — block id 기반 고유 id
-    const filterId = `hlb-rough-${block.id || 'tmp'}`;
+    const filterId = `hlb-rough-${String(block.id || 'tmp').replace(/[^A-Za-z0-9_-]/g, '')}`;   // id 는 저장본에서 온다 — 속성·url(#) 안에 들어가니 글자 거름
     const filterDef = (lineStyle === 'marker') ? `
       <defs>
         <filter id="${filterId}" x="-10%" y="-30%" width="120%" height="160%">
@@ -461,7 +462,7 @@ function _renderStickerBlockInner(block) {
       strokes = [{ d: pathD, width: thickness, opacity: 1 }];
     }
     const pathsHTML = strokes.map(st => `<path class="sticker-hlb-line" d="${st.d}" `
-      + `fill="none" stroke="${hlColor}" stroke-width="${st.width}"${st.opacity !== 1 ? ` stroke-opacity="${st.opacity}"` : ''} `
+      + `fill="none" stroke="${escHtml(hlColor)}" stroke-width="${st.width}"${st.opacity !== 1 ? ` stroke-opacity="${st.opacity}"` : ''} `
       + `stroke-linecap="round" stroke-linejoin="round"${filterAttr}/>`).join('');
 
     const svgNS = 'http://www.w3.org/2000/svg';
@@ -493,7 +494,7 @@ function _renderStickerBlockInner(block) {
       + `display:flex;align-items:center;justify-content:center;`
       + `${_stkRotCss}`
       + `user-select:none;cursor:move;z-index:55;pointer-events:auto;`;
-    block.innerHTML = `<img class="sticker-img" src="${imgSrc}" style="width:100%;height:100%;object-fit:cover;pointer-events:none;" draggable="false">`;
+    block.innerHTML = `<img class="sticker-img" src="${safeImgSrc(imgSrc)}" style="width:100%;height:100%;object-fit:cover;pointer-events:none;" draggable="false">`;
   } else {
     // 텍스트 모드 (기본)
     // 폰트 스타일(이탤릭)/장식(밑줄·취소선) — text shape 브랜치(:85-87)와 동일 파싱 규칙
@@ -516,7 +517,7 @@ function _renderStickerBlockInner(block) {
     // text-decoration은 span에 직접 — flex 자식이라 부모 장식 전파에 의존하지 않음.
     // U6b: circle/square 뱃지도 편집 시 부분 서식이 붙을 수 있어 동일 분기(silent loss 방지).
     //   textHtml 있으면 재-sanitize, 없으면 기존 평문 text 그대로(무회귀).
-    const bInner = block.dataset.textHtml ? _sanitizeStickerHtml(block.dataset.textHtml) : text;
+    const bInner = _sanitizeStickerHtml(block.dataset.textHtml || text);   // data-text 도 마크업에 들어가므로 같은 세척기(평문은 그대로 · 처리기·스크립트만 빠짐)
     /* 마킹 블럭의 아이콘 표기(1013t2B5) — 번호 글자 대신 아이콘. 못 그리면(null) 아래 옛 글자 길 그대로. */
     const _cntIconHTML = (block.dataset.count && block.dataset.countStyle === 'icon') ? _countIconHTML(block, fontSize, _bCol) : null;
     const _burstSvg = _isBurst

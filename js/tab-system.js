@@ -362,6 +362,9 @@ async function switchTab(id) {
    *   예전엔 그 둘 중 하나만 터져도 억제가 true 로 남아 자동저장이 조용히 멎었다(고착).
    *   ⛔finally 는 «안전망»이다. 정상 경로의 해제 «시점»은 아래 두 자리 그대로 둔다 —
    *     applyProjectData 가 rAF 로 푸는 자기 창과 겹치는 타이밍이라 앞당기면 안 된다. */
+  /* N4 — 열기가 던지면(정리 실패 등) 캔버스는 이미 비웠다 ⇒ 이 탭을 «못 읽은 판»으로 쥔다: 저장 거절(saveProjectToFile 'tab-not-loaded')·입력 막음 · 알림은 applyProjectData 가 */
+  /* r3 R3-6 — 이 길은 캔버스를 이미 비운 뒤라 «화면 그대로»가 아니다 ⇒ 사실대로 덮어 알린다(같은 토스트 자리 · 마지막 글이 남음) */
+  const _applyOrHold = (d) => { try { window.applyProjectData(d); } catch (e) { window.holdTabFirstLoading?.(id); window.showToast?.(e?.sanRefused ? '⚠️ 안전하게 읽지 못한 내용이 있어 이 탭을 열지 않았습니다 — 파일은 그대로 · 탭은 읽지 않은 상태로 둡니다(저장 안 함)' : '⚠️ 이 탭을 열지 못했습니다 — 파일은 그대로입니다'); /* r6 R5-3 — 정리 거부가 아닌 실패도 한 줄 */ throw e; } };
   const _asTok = window.AutoSaveSuppress.begin('tab-switch');
   try {
     if (canvasEl) canvasEl.innerHTML = '';
@@ -389,7 +392,7 @@ async function switchTab(id) {
     }
     // 메모리 캐시 있으면 즉각 복원 (파일 I/O 없음)
     if (targetTab?._cache) {
-      window.applyProjectData(JSON.parse(targetTab._cache));
+      _applyOrHold(JSON.parse(targetTab._cache));
       window.AutoSaveSuppress.end(_asTok);   // 캐시 분기: 예전 `= false` 와 «같은 자리»
       Promise.resolve(window.electronAPI?.projectFolderState?.(id)).then((s) => {   // 파일을 안 읽는 분기라 폴더가 없어도 모른다 — 탭을 막지 않고 묻는다
         /* ★-02(미카사 int-3 R19 1:1) — 캐시로 연 탭도 폴더가 없으면 «남은 본»이다. 옛 판은 안내만 띄우고 표시를 안 달아,
@@ -437,7 +440,7 @@ async function switchTab(id) {
     if (_gen !== _switchGen) return;
     if (_gone?.data) {
       if (targetTab) { targetTab._cache = JSON.stringify(_gone.data); targetTab._goneCopy = true; }
-      window.applyProjectData(_gone.data);
+      _applyOrHold(_gone.data);
       _restoreViewState(targetTab);
       window.showStatusToast?.(window.missingFolderNotice?.(targetTab?.name));
     } else if (proj) {
@@ -448,7 +451,7 @@ async function switchTab(id) {
       if (targetTab) targetTab._afterLs = _afterLs;
       const data = _lsData || (proj.version === 2 && proj.pages ? proj : proj.snapshot ? JSON.parse(proj.snapshot) : proj);
       if (targetTab) targetTab._cache = JSON.stringify(data);
-      window.applyProjectData(data);
+      _applyOrHold(data);
       _restoreViewState(targetTab);
     } else {
       // 프로젝트 없으면 캔버스 초기화

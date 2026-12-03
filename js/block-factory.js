@@ -1137,8 +1137,9 @@ function addTableBlock(opts = {}) {
       block.dataset.showHeader = 'false';
       const thead = block.querySelector('thead'); if (thead) thead.style.display = 'none';
     }
-    const align = opts.cellAlign || block.dataset.cellAlign || 'center';
-    if (opts.cellAlign) { block.dataset.cellAlign = opts.cellAlign; }
+    const _ac = opts.cellAlign || block.dataset.cellAlign;
+    const align = ['left', 'center', 'right'].includes(_ac) ? _ac : 'center';   // r3 R3-4 — 명부 밖 값은 가운데
+    if (opts.cellAlign) { block.dataset.cellAlign = align; }
     // 열/행 수 지정(데이터 없이 빈 그리드). headers/rows가 있으면 그쪽이 열 수를 결정.
     const nCols = Number.isFinite(+opts.cols) && +opts.cols >= 1 ? Math.min(32, Math.floor(+opts.cols)) : 0;
     const nRows = Number.isFinite(+opts.rowCount) && +opts.rowCount >= 1 ? Math.min(500, Math.floor(+opts.rowCount)) : 0;
@@ -1410,7 +1411,7 @@ function renderBridgeBlock(block) {
   const shape = block.dataset.bridgeShape === 'round' || block.dataset.bridgeShape === 'sharp' ? block.dataset.bridgeShape : 'v';   // 모르는 값 = V(옛 꼴)
   const path = shape === 'v' ? _buildBridgePath({ width, depth, arc })
     : _buildBridgeWavePath({ shape, amp: parseFloat(block.dataset.bridgeWaveAmp), count: parseFloat(block.dataset.bridgeWaveCount), phase: block.dataset.bridgeWavePhase });
-  block.innerHTML = `<svg viewBox="0 0 860 90" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%${block.dataset?.fillHidden === '1' ? ';fill-opacity:0' : ''}"><path d="${path}" fill="${color}"/></svg>`;
+  block.innerHTML = `<svg viewBox="0 0 860 90" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%${block.dataset?.fillHidden === '1' ? ';fill-opacity:0' : ''}"><path d="${path}" fill="${_escHtml(color)}"/></svg>`;   // 저장본 data-bridge-color → fill 속성(이스케이프)
 }
 
 // 브릿지는 토글 없이 '항상' full-bleed: 섹션 좌우패딩만큼 음수마진 + calc 확장 (gradient-block 정책과 동일).
@@ -4563,7 +4564,8 @@ function updateTableBlock(blockId, partial = {}) {
   }
 
   // ── 3) 데이터 모델 (thead/tbody) 통째 재생성 ──
-  const alignForCells = applied.cellAlign || block.dataset.cellAlign || 'center';
+  const _ac = applied.cellAlign || block.dataset.cellAlign;
+  const alignForCells = ['left', 'center', 'right'].includes(_ac) ? _ac : 'center';   // r3 R3-4 — 저장본 값이 style 속성에 들어간다 ⇒ 명부 밖 값은 가운데
 
   // mergedHeaderCols dataset 먼저 commit (render에서 읽음)
   if (mergedHeaderColsTouched) {
