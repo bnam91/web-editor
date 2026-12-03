@@ -397,6 +397,8 @@ function bindSectionDropZone(sec) {
   // 빈 row를 다른 섹션으로 이동하려면 row에 직접 draggable+dragstart 바인딩 필요.
   // 현재는 실용적 빈도 낮으므로 미수정; 빈 row 생성 시 row.setAttribute('draggable','true') 추가 필요.
   const inner = sec.querySelector('.section-inner');
+  /* 390 — inner 없는 섹션(파일·협업이 심은 꼴)에서 던지면 rebindAll 섹션 고리가 멈춰 뒤 섹션이 안 묶인다 · 부르는 곳 7 곳 공용이라 여기 한 곳에서 건너뜀 */
+  if (!inner) { console.warn('[bindSectionDropZone] .section-inner 없는 섹션 — 놓기 자리 건너뜀', sec.id); return; }
   // rAF throttle: getBoundingClientRect()를 dragover 매 이벤트마다 호출하지 않도록 (DBG-11)
   let _innerDragRafId = null;
   const _placeIndicator = (clientX, clientY) => {
