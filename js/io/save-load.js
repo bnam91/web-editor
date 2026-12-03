@@ -37,11 +37,12 @@ function sanitizeCanvasHtml(html) {
   try {
     tpl = document.createElement('template');
     tpl.innerHTML = html;
-  } catch (_) { return html; }
+  } catch (_) { return ''; }   // 못 파싱하면 날 HTML 을 돌려주지 않는다(SEC r1 덧)
   const root = tpl.content;
   let stripped = 0;
   // 1) 앱 마크업이 안 만드는 «실행·이동 그릇» 통째 제거(SEC-SANITIZE-CANVAS-SRCDOC-01 · 앱 코드에 만드는 곳 0 — 블럭 마크업 손 0)
-  root.querySelectorAll('script,iframe,frame,frameset,object,embed,portal,meta,base,form,link[rel~="import" i]').forEach(el => { el.remove(); stripped++; });
+  //    template = 속(content)을 querySelectorAll 이 안 본다 — 편집기에선 잠자도 내보낸 HTML 에서 살아날 수 있다(앱은 파서로만 쓰고 캔버스에 안 넣음)
+  root.querySelectorAll('script,template,iframe,frame,frameset,object,embed,portal,meta,base,form,link[rel~="import" i]').forEach(el => { el.remove(); stripped++; });
   // 2) svg 애니메이션이 href 를 겨누면 제거(누를 때 바뀐 주소로 감) · use 의 바깥 href(# 아닌 것) 제거
   root.querySelectorAll('animate,set,animateMotion,animateTransform,animatemotion,animatetransform').forEach(el => {
     if (/^(xlink:)?href$/i.test((el.getAttribute('attributeName') || el.getAttribute('attributename') || '').trim())) { el.remove(); stripped++; }
@@ -49,15 +50,17 @@ function sanitizeCanvasHtml(html) {
   root.querySelectorAll('use').forEach(el => {
     for (const n of ['href', 'xlink:href']) { const v = (el.getAttribute(n) || '').trim(); if (v && !v.startsWith('#')) { el.removeAttribute(n); stripped++; } }
   });
-  // 3) 속성: on* · srcdoc · formaction 제거 · 값(data-* 밖)에 javascript:/vbscript:/data:text/html 이면 제거 · style 은 url(javascript:)·expression( 선언이 있으면 속성째
+  // 3) 속성: on* · srcdoc · formaction 제거 · «주소를 받는 속성»(URL_ATTRS) 값이 javascript:/vbscript:/data:text/html 이면 제거
+  //    · style 은 url(javascript:|vbscript:) 이 있을 때만 속성째(expression·behavior·-moz-binding 은 Chromium 에서 효과 0 — 걸면 scroll-behavior 같은 정상 선언까지 날아감 · SEC r1 F3)
+  //    alt·title·aria-label 같은 글 속성은 값이 «javascript:» 로 시작해도 그대로(실행 0 · 글 손실 0)
   const BAD_URL = /^(javascript|vbscript):|^data:text\/html/;
+  const URL_ATTRS = new Set(['href', 'xlink:href', 'src', 'srcset', 'action', 'formaction', 'poster', 'background', 'cite', 'ping', 'data', 'codebase', 'lowsrc', 'dynsrc']);
   root.querySelectorAll('*').forEach(el => {
     for (const attr of Array.from(el.attributes)) {
       const name = attr.name.toLowerCase();
       const val = (attr.value || '').replace(/[\s\u0000-\u001f]+/g, '').toLowerCase();
       if (name.startsWith('on') || name === 'srcdoc' || name === 'formaction') { el.removeAttribute(attr.name); stripped++; continue; }
-      if (name.startsWith('data-')) continue;   // data-* 값은 그리는 자리(블럭)가 제 소독기로 다룬다
-      if (name === 'style' ? /url\((['"]?)(javascript|vbscript):|expression\(|-moz-binding|behavior:/.test(val) : BAD_URL.test(val)) { el.removeAttribute(attr.name); stripped++; }
+      if (name === 'style' ? /url\((['"]?)(javascript|vbscript):/.test(val) : (URL_ATTRS.has(name) && BAD_URL.test(val))) { el.removeAttribute(attr.name); stripped++; }
     }
   });
   if (stripped) console.warn(`[sanitize] 비신뢰 canvas에서 위험 속성/요소 ${stripped}건 제거`);
@@ -1056,12 +1059,14 @@ function applyProjectData(data) {
       if (data.pages.length === 0) {
         data.pages = [{ id: 'page_1', name: 'Page 1', label: '', pageSettings: { ...state.pageSettings }, canvas: '' }];
       }
+      /* SEC r1 F1 — «모든» 페이지를 넣기 전에 한 번 정리(보이는 페이지만 정리하면 미리보기·페이지 전환·다음 저장이 날 HTML 을 쓴다) */
+      data.pages.forEach((p) => { if (p && typeof p.canvas === 'string') p.canvas = sanitizeCanvasHtml(p.canvas); });
       state.pages = data.pages;
       state.currentPageId = data.currentPageId || data.pages[0]?.id;
     } else {
       // v1 backward compat
       const id = 'page_1';
-      state.pages = [{ id, name: 'Page 1', label: '', pageSettings: data.pageSettings || { ...state.pageSettings }, canvas: data.canvas || '' }];
+      state.pages = [{ id, name: 'Page 1', label: '', pageSettings: data.pageSettings || { ...state.pageSettings }, canvas: sanitizeCanvasHtml(data.canvas || '') }];
       state.currentPageId = id;
     }
     // 정책 게이팅: 로드 시점 base64 베이스라인 기록(비파괴, 읽기만). 저장 시 new-only 모드가
