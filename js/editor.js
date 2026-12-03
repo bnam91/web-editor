@@ -2676,6 +2676,7 @@ function alignSelectedToParent(dir) {
     const tb = b.classList.contains('text-block') ? b : b.dataset.textFrame === 'true' ? b.querySelector('.text-block') : null;
     if (tb && (applyTextFlowAlign(tb, dir) || flowBoxFull(textFlowBoxOf(tb)))) return;   // 326-r4 ② 폭 꽉 참 = 아무것도 안 씀
     b.style.alignSelf = val;
+    window.reapplyFixedFullBleed?.(b);   // ★330 그리드 Fixed 폭(data-fb-w)은 자리를 정렬에서 읽는다 — 정렬이 바뀌면 다시(키 없으면 무동작)
   });
   document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((x) => x.classList.toggle('active', x.dataset.floatAlign === dir[0]));   // 326-r4 ① Position 단추 클릭 길과 같은 갱신
   window.pushHistory?.('부모 기준 정렬');
