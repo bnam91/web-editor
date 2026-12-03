@@ -2358,9 +2358,10 @@ function wrapSelectedBlocksInFrame(opts = {}) {
     ss.setAttribute('data-free-layout', 'true');
     ss.style.cssText =
       `position:absolute;left:${minX}px;top:${minY}px;` +
-      `width:${frameW}px;height:${frameH}px;` +
+      `width:${frameW}px;height:${frameH}px;max-width:none;` +   // GROUP-IN-FREE-FRAME-CROP-01 — 그룹 = 자식 테두리 상자 · 부모 프레임 폭(max-width:100%)에 깎이면 자르는 그룹이 자식을 잘랐다(370 떠 있는 갈래와 같은 풂)
       `background:transparent;padding:0;`;
     ss.dataset.bg = 'transparent';
+    ss.dataset.overlayFreeWidth = 'true';   // 나중에 띄워도 enterFloat 이 이 도장으로 max-width 를 다시 푼다(370 과 같게)
     // ★makeFrameBlock 기본값(860×520)이 dataset 에 남으면 undo/redo·재로드 때 dataset 기준으로 복원돼 부푼다
     ss.dataset.width = String(frameW);
     ss.dataset.height = String(frameH);
