@@ -40,16 +40,15 @@ test('U0 ★moveSelectedBlocks(㈎ 오버레이 · ㈏ 자유배치 프레임 ·
   // ★2026-11-12 t2-06 — 흐름 갈래 getUnit 이 row·글상자 중 «가까운 쪽»을 집게 했다(템플릿 프레임 row > 프레임) ⇒ 다시 잼. ㈎㈏ 무변.
   // ★2026-11-24 기대 바뀜 — IAL-02(0.9.13 187행 · 현빈 승인 261122) — ⇧⌘[ ] = 맨 뒤/맨 앞(toEnd) · 도달 불가 옛 ⇧ 핸들러 걷음 ⇒ 다시 잼(스크래치 갈래는 여전히 밖 · ㈎㈏ 판정 무변 · 끝 자리만 toEnd)
   // ★2026-11-24 기대 바뀜 — IAL-03(0.9.13 188행 · 지디 승인 261124) — ① 흐름 사이에 낀 떠 있는 상자를 ⌘[ ] 전에 섹션 직속으로(rehomeStrayFloat) · ③ 무변일 때 알림 ⇒ 다시 잼(㈎㈏ 판정 무변 · 스크래치 갈래 여전히 밖)
-  // ★2026-12-03 기대 바뀜 — 371 ZORDER-BRACKET-IN-SECTION-01(지디 판정 ㉮ 261203) — 흐름 블럭이 떠 있는 것과 겹칠 때의 «그리는 층» 갈래(흐름 갈래 앞)와 ⌥(sectionEnd) 인자를 더했다 ⇒ 다시 잼. 스크래치 갈래는 여전히 밖 · ㈎㈏ 판정 무변(⌥ 만 toEnd 로).
-  assert.equal(MOVE.length, 11791, '★moveSelectedBlocks 길이가 바뀌었다 — 스크래치 갈래를 그 안에 넣지 마라');
-  assert.equal(sha(MOVE), '44ecfa5901ef4c0380e50f75516ec0fb2e8e25ea02fb5da944ffae7547795f1c',
+  assert.equal(MOVE.length, 10180, '★moveSelectedBlocks 길이가 바뀌었다 — 스크래치 갈래를 그 안에 넣지 마라');
+  assert.equal(sha(MOVE), '07b3c57eea39c4c51fe506bb0b08b7a3df6978c0e9d264e84f9e0a07d5a49d10',
     '★moveSelectedBlocks 가 바뀌었다 — ㈎㈏ 는 손대지 않는 약속이다');
 });
 
 test('U0b ★옛 «Cmd/Ctrl + [ / ]» 핸들러(도달 불가)는 걷혔고 비석만 남는다 — IAL-02(0.9.13 187행 · 현빈 승인 261122) — ⇧⌘[ ] = 맨 뒤/맨 앞(toEnd) · 도달 불가 옛 ⇧ 핸들러 걷음', () => {
   assert.equal(ED.indexOf("if ((e.metaKey || e.ctrlKey) && (e.key === '[' || e.key === ']'))"), -1, '★도달 불가 핸들러가 되살아났다(⇧ 뜻은 moveSelectedBlocks toEnd 로 옮김)');
   assert.match(ED, /⚰️옛 «Cmd\/Ctrl \+ \[ \/ \]» 핸들러/, '★걷은 자리 비석이 없다');
-  assert.match(sliceBlock(ED, 'function moveSelectedBlocks('), /function moveSelectedBlocks\(direction, toEnd = false(, sectionEnd = false)?\)/, '★toEnd 인자가 없다');
+  assert.match(sliceBlock(ED, 'function moveSelectedBlocks('), /function moveSelectedBlocks\(direction, toEnd = false\)/, '★toEnd 인자가 없다');
 });
 
 test('U1 ★⌘[ / ⌘] 갈래가 가드 뒤 · moveSelectedBlocks 앞에서 window.scratchLayerOrder 에 먼저 묻는다', () => {

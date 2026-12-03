@@ -50,8 +50,8 @@ test('B0 ★IAL-02 뒤 — 손 열거 명부 ⌘[] 핸들러가 없다 · 무덤
   const code = src('js/editor.js');
   expect(code.indexOf("(e.key === '[' || e.key === ']')"), '★옛 key 핸들러가 되살아났다 — 명부 둘(손 열거 vs moveSelectedBlocks)이 다시 생긴다').toBe(-1);
   expect(/⚰️옛 «Cmd\/Ctrl \+ \[ \/ \]» 핸들러/.test(code), '★무덤 주석(걷은 까닭)이 사라졌다').toBe(true);
-  expect(/if \(e\.code === 'BracketLeft'\) \{[\s\S]{0,400}moveSelectedBlocks\('up', e\.shiftKey(, e\.altKey)?\)/.test(code), '★산 길 ⌘[ = moveSelectedBlocks(up, ⇧)').toBe(true);
-  expect(/if \(e\.code === 'BracketRight'\) \{[\s\S]{0,400}moveSelectedBlocks\('down', e\.shiftKey(, e\.altKey)?\)/.test(code), '★산 길 ⌘] = moveSelectedBlocks(down, ⇧)').toBe(true);
+  expect(/if \(e\.code === 'BracketLeft'\) \{[\s\S]{0,400}moveSelectedBlocks\('up', e\.shiftKey\)/.test(code), '★산 길 ⌘[ = moveSelectedBlocks(up, ⇧)').toBe(true);
+  expect(/if \(e\.code === 'BracketRight'\) \{[\s\S]{0,400}moveSelectedBlocks\('down', e\.shiftKey\)/.test(code), '★산 길 ⌘] = moveSelectedBlocks(down, ⇧)').toBe(true);
 });
 
 test('B1 ★둘째 까닭(freeFrame 전용 return)도 함께 없다 · 화살표키 절 «성질로 고른다» 주석은 그대로', () => {

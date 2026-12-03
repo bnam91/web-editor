@@ -160,17 +160,108 @@ test('Z10 ★내보내기 HTML — 같은 겹침(Q 점 = T)', async ({ page, con
   expect(hit, '★HTML Q 점 = T').toBe('T');
 });
 
-test('Z11 ★내보내기 Figma JSON — T 가 S1 «뒤»(위에 그려짐) · S2 «앞» · T 의 화면 자리 그대로', async ({ page }) => {
+/* Z11 — 리뷰 r1 M3(대성 261203): 저장소 렌더러(sangpe_to_figma.mjs)는 floating 을 vector 만 x/y 로 놓는다(FIGMA-GENERIC-FLOATING-NOT-READ-01)
+ *   ⇒ 올린 흐름 단위를 떠 있는 것으로 옮겨 내보내면 빈 틈 + 아래 다시 그림 · 여러 블럭 한 점 · 다른 페이지 0,0. 그래서 Figma JSON 은 371 전과 «같게»(회귀 0). */
+test('Z11 ★내보내기 Figma JSON — 층을 올려도 371 전과 같다(회귀 0 · 렌더러가 떠 있는 비벡터를 못 읽는 동안)', async ({ page }) => {
+  await scene(page);
+  const before = await page.evaluate(() => { window.deselectAll(); return JSON.stringify(window.buildFigmaExportJSON(null)); });
+  await selT(page); await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  expect(await page.evaluate(() => !!document.querySelector('#sZ [data-z-layer]')), '[전제] 층이 올라갔다').toBe(true);
+  const after = await page.evaluate(() => { window.deselectAll(); return JSON.stringify(window.buildFigmaExportJSON(null)); });
+  expect(after.length, '★Figma JSON 길이가 바뀌었다').toBe(before.length);
+  expect(after === before, '★Figma JSON 이 바뀌었다(371 전과 같아야 한다)').toBe(true);
+});
+
+/* ── 리뷰 r1(~/.gd-work/371-zlayer-r1-261203.md · 대성 261203) 빨강 ── */
+const selFloat = (page, tag) => page.evaluate((tag) => { const u = document.querySelector(`#sZ [data-probe="${tag}"]`); window.deselectAll(); (u.querySelector('.shape-block') || u).classList.add('selected'); }, tag);
+const probeAt = (page, dx) => page.evaluate((dx) => {
+  const t = document.querySelector('#sZ [data-probe="T"]').getBoundingClientRect(), k = document.getElementById('sZ').getBoundingClientRect().width / document.getElementById('sZ').offsetWidth;
+  const e = document.elementFromPoint(t.left + dx * k, t.top + 100 * k); return e?.closest('[data-probe]')?.dataset.probe || null; }, dx);
+
+test('Z12 ★H1 가림막(S1 = shape-redact)은 층을 올려도 늘 맨 위 — 나중 띄운 S2·올린 T 가 못 덮는다(z 81 고정)', async ({ page }) => {
+  await scene(page);
+  await page.evaluate(() => document.querySelector('#sZ [data-probe="S1"] .shape-block').classList.add('shape-redact'));
+  expect(await topAt(page), '[전제] 가림막 S1 이 S2 위').toEqual({ P: 'S1', Q: 'S1' });
+  await selT(page); await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  await page.keyboard.press('Meta+Alt+BracketRight'); await raf(page);
+  expect(await topAt(page), '★가림막이 S2·T 에 덮였다(개인정보가 보인다)').toEqual({ P: 'S1', Q: 'S1' });
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#sZ [data-probe="S1"]')).zIndex), '★가림막 z = 81 고정').toBe('81');
+});
+
+test('Z13 ★H2 흐름 프레임 «안» 자식을 ⌘] — 그 프레임이 떠 있는 것과 겹쳐도 자식이 프레임 안에서 한 칸(프레임 층 안 올림)', async ({ page }) => {
+  await scene(page);
+  const r0 = await page.evaluate(() => {
+    const inner = document.querySelector('#sZ .section-inner'); window.deselectAll();
+    // 흐름(스택) 프레임 F 안에 A T C — ⌘⌥G 묶기는 글상자를 풀어 글만 옮겨 probe 가 사라진다(실측) ⇒ 단위를 그대로 옮겨 담는다
+    const F = document.createElement('div'); F.className = 'frame-block'; F.id = 'fZ'; F.dataset.probeF = '1';
+    inner.querySelector('[data-probe="A"]').before(F);
+    ['A', 'T', 'C'].forEach((p) => F.appendChild(inner.querySelector(`[data-probe="${p}"]`)));
+    return [...F.querySelectorAll('[data-probe]')].map((x) => x.dataset.probe);
+  });
+  expect(r0, '[전제] A T C 가 흐름 프레임 안').toEqual(['A', 'T', 'C']);
+  await selT(page); await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  const r = await page.evaluate(() => ({ order: [...document.querySelectorAll('#sZ [data-probe-f] [data-probe]')].map((x) => x.dataset.probe), z: document.querySelectorAll('#sZ [data-z-layer]').length }));
+  expect(r.z, '★바깥 프레임이 층을 받았다(고른 T 는 안 움직임)').toBe(0);
+  expect(r.order, '★T 가 프레임 안에서 한 칸 아래로').toEqual(['A', 'C', 'T']);
+});
+
+test('Z14 ★M1 S1 S2 T — T 를 S1 위로 올린 뒤 S1 을 ⌘] 해도 손 안 댄 S2 는 T 위 그대로', async ({ page }) => {
   await scene(page); await selT(page);
   await page.keyboard.press('Meta+BracketRight'); await raf(page);
-  const r = await page.evaluate(() => {
-    const sec = document.getElementById('sZ'); window.deselectAll();
-    const idOf = (p) => { const u = sec.querySelector(`[data-probe="${p}"]`); return [u.id, u.querySelector('.text-block, .shape-block')?.id].filter(Boolean); };
-    const j = window.buildFigmaExportJSON(null);
-    const flat = []; (function walk(v) { if (Array.isArray(v)) return v.forEach(walk); if (v && typeof v === 'object') { flat.push(v); Object.values(v).forEach(walk); } })(j);
-    const ix = (p) => flat.findIndex((n) => n && idOf(p).includes(n.id));
-    return { T: ix('T'), S1: ix('S1'), S2: ix('S2') };
+  expect(await probeAt(page, 250), '[전제] T∩S2 = S2').toBe('S2');
+  await selFloat(page, 'S1'); await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  expect(await probeAt(page, 250), '★손 안 댄 S2 가 T 밑으로 떨어졌다').toBe('S2');
+  expect(await probeAt(page, 150), '★옮긴 S1 = 맨 위').toBe('S1');
+});
+
+test('Z15 ★M1 T 를 S1 위로 올린 뒤 S1 을 지우면 — T 는 S2 아래 그대로 · ⌘] 한 번에 S2 위로(어긋난 «이미 맨 앞» 아님)', async ({ page }) => {
+  await scene(page); await selT(page);
+  await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  await selFloat(page, 'S1'); await page.keyboard.press('Delete'); await raf(page);
+  expect(await page.evaluate(() => !document.querySelector('#sZ [data-probe="S1"]')), '[전제] S1 지워짐').toBe(true);
+  expect(await probeAt(page, 250), '★지운 뒤 T∩S2 = S2').toBe('S2');
+  await selT(page); await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  expect(await probeAt(page, 250), '★⌘] 한 번 = S2 위').toBe('T');
+});
+
+test('Z16 ★M2 층 올린 T 를 ⌘G 로 묶으면 층 속성이 지워진다 · 다른 섹션으로 옮기면 층 0 · 옛 섹션 칸 값도 0', async ({ page }) => {
+  await scene(page); await selT(page);
+  await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  const g = await page.evaluate(() => {
+    window.deselectAll(); document.querySelector('#sZ [data-probe="T"] .text-block').classList.add('selected');
+    window.wrapSelectedBlocksInFrame({ asGroup: true });
+    return { z: document.querySelectorAll('#sZ [data-z-layer]').length, flz: /--flz/.test(document.getElementById('sZ').innerHTML) };
   });
-  expect(r.T > -1 && r.S1 > -1 && r.S2 > -1, `[전제] 셋 다 실림 ${JSON.stringify(r)}`).toBe(true);
-  expect(r.S1 < r.T && r.T < r.S2, `★Figma 그리는 순서 S1 < T < S2 · ${JSON.stringify(r)}`).toBe(true);
+  expect(g, '★⌘G 뒤 묶음 속 T 에 층이 남았다(풀면 되살아난다)').toEqual({ z: 0, flz: false });
+  await page.evaluate(() => window.undo?.()); await raf(page);
+  expect(await page.evaluate(() => !!document.querySelector('#sZ [data-probe="T"][data-z-layer]')), '[전제] ⌘Z 로 층 올린 T 로 돌아옴').toBe(true);
+  const m = await page.evaluate(async () => {
+    const s2 = await window.addSection(); s2.id = 'sZ2';
+    const T = document.querySelector('#sZ [data-probe="T"]'); s2.querySelector('.section-inner').appendChild(T);
+    window.pushHistory?.('섹션 옮김');
+    return { z: document.querySelectorAll('[data-z-layer]').length, flz: T.style.getPropertyValue('--flz'), ovz: [...document.querySelectorAll('#sZ [data-overlay-block]')].map((o) => o.style.getPropertyValue('--ovz')).join('|') };
+  });
+  expect(m, '★다른 섹션으로 옮긴 T 가 옛 층을 들고 갔다 · 옛 섹션 칸 값이 남았다').toEqual({ z: 0, flz: '', ovz: '|' });
+});
+
+test('Z17 ★L3 올린 T 가 더는 안 겹치면 ⌘[ = 층을 내린다(흐름 자리 그대로)', async ({ page }) => {
+  await scene(page); await selT(page);
+  await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  await page.evaluate(async () => { const m = await import(new URL('js/overlay-float.js', document.baseURI).href);
+    ['S1', 'S2'].forEach((p, i) => m._applyOverlayPos(document.querySelector(`#sZ [data-probe="${p}"]`), i * 250, 900)); });
+  await selT(page); await page.keyboard.press('Meta+BracketLeft'); await raf(page);
+  expect(await page.evaluate(() => document.querySelectorAll('#sZ [data-z-layer]').length), '★안 겹친 T 의 층이 안 내려간다').toBe(0);
+  expect(await flowOrder(page), '★흐름 자리 그대로').toEqual(['A', 'T', 'C']);
+});
+
+test('Z18 ★L7 떠 있는 것의 ⌘⌥] = 371 전처럼 한 칸(요청 밖 «맨 끝» 되돌림)', async ({ page }) => {
+  await scene(page);
+  await page.evaluate(async () => { const m = await import(new URL('js/overlay-float.js', document.baseURI).href);
+    const sec = document.getElementById('sZ'), inner = sec.querySelector('.section-inner'); const before = new Set(inner.children);
+    window.deselectAll(); window.selectSection(sec); window.addShapeBlock('rectangle'); const u = [...inner.children].find((x) => !before.has(x)); u.dataset.probe = 'S3';
+    m.enterFloat(u); m._applyOverlayPos(u, 0, 900); window.deselectAll(); });
+  const ord = () => page.evaluate(() => [...document.getElementById('sZ').children].map((x) => x.dataset?.probe).filter(Boolean));
+  expect(await ord(), '[전제]').toEqual(['S1', 'S2', 'S3']);
+  await selFloat(page, 'S1'); await page.keyboard.press('Meta+Alt+BracketRight'); await raf(page);
+  expect(await ord(), '★⌘⌥] 가 맨 끝으로 보냈다').toEqual(['S2', 'S1', 'S3']);
 });
