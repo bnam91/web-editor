@@ -246,7 +246,9 @@ test('G8 클릭 깊이(12248 ⓐ #1·#4 · 지디 261203) — 누름 = 칸 안 �
   const picked = () => page.evaluate((hid) => { const s = [...document.querySelectorAll('#canvas .selected')].filter(e => !e.classList.contains('section-block')); /* 섹션 표식은 «고른 블럭»이 아니다 */ return s.map(e => e.id === hid ? 'host' : e.dataset.gridCell === 'true' ? 'cell' : e.classList.contains('text-block') ? 'text' : (e.className || '').split(' ')[0]); }, id);
   await page.mouse.click(pt.x, pt.y);
   await page.waitForFunction(() => !!document.querySelector('#canvas .selected:not(.section-block)'));
-  expect(await picked(), '첫 누름 = 칸 안 글자(12248 ⓐ #1 · 옛 기대 = 호스트)').toEqual(['text']);
+  const first = await picked();   // 블럭 고름 = 부모 칸에도 표식(block-drag.js:188-199 앱 공용) ⇒ 글자 있음 · 호스트 없음
+  expect(first, '첫 누름 = 칸 안 글자(12248 ⓐ #1 · 옛 기대 = 호스트)').toContain('text');
+  expect(first, '첫 누름 ≠ 호스트').not.toContain('host');
   pt = await at();
   await page.mouse.dblclick(pt.x, pt.y);
   await page.waitForFunction(() => !!document.querySelector('#canvas .editing') || !!document.activeElement?.isContentEditable).catch(() => {});

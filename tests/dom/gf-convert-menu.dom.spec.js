@@ -53,7 +53,9 @@ test('M1 관리자 — 옛 그리드 우클릭 = «프레임 그리드로»만 �
 test('M2 관리자 — 골라진 새 호스트 우클릭 = «옛 그리드로»만 · 누르면 옛 블럭(정규화 모델 같음) · ⌘Z 한 번에 호스트', async ({ page }) => {
   const { errs, id } = await scene(page, true);
   const before = await page.evaluate(([id, src]) => (0, eval)(src)(document.getElementById(id)), [id, NORM_SRC]);
-  const hid = await page.evaluate((id) => { const r = window.gfConvertGridToFrame(document.getElementById(id)); window.selectBlock(r.host.id); return r.host.id; }, id);
+  // 12248 ⓐ 판정 ③(대성 261203): 전제 = 호스트를 «진짜» 고름(레이어 줄) — selectBlock 은 프레임에 무동작(panel-dispatch.js:126) · 옛 덮개가 우클릭을 호스트로 돌려 가려졌던 것
+  const hid = await page.evaluate((id) => { const r = window.gfConvertGridToFrame(document.getElementById(id)); r.host._layerItem.click(); return r.host.id; }, id);
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), hid), '[전제] 호스트 골라짐').toBe(true);
   await rclick(page, `#${hid}`);
   await expect.poll(() => shown(page)).toEqual([false, true]);
   await page.click('#bcm-gf-to-grid');

@@ -13,6 +13,11 @@ const SC = require('../measure/frame-grid-perf/_scene.js');
 const { waitStableRect } = require('./_root-harness.js');
 // 누름 자리 = 늦은 배치가 멈춘 뒤 · 다시 가운데로 · 다시 멈춘 사각형(rect 만 다시 잡으면 가운데가 화면 밖일 수 있다 — ce7e28fe3)
 async function settledRect(page, id) { await waitStableRect(page, '#' + id); await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id); return waitStableRect(page, '#' + id); }
+/* 12248 ⓐ 판정 ②(대성 261203): 칸 안 클릭 = 칸 고름이 된 뒤 «호스트 고르기» 자리 = 칸 사이 틈(첫 줄 칸 1·2 사이 colGap 16 가운데) — 시험 뜻(호스트 고름 재계산)은 그대로 · 기대를 칸으로 바꾸지 않음 */
+async function gapPt(page, id) { await settledRect(page, id); return page.evaluate((id) => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => {
+  const h = document.getElementById(id), a = h.children[0].getBoundingClientRect(), b = h.children[1].getBoundingClientRect();
+  r({ x: (a.right + b.left) / 2, y: a.top + a.height / 2, id }); }))), id); }
+const hitHost = (page, p) => page.evaluate(({ x, y, id }) => document.elementFromPoint(x, y) === document.getElementById(id), p);
 
 test('H1 큰 호스트 캔버스 클릭 고르기 = 요소 1000 넘는 강제 재계산 ≤1 · H2 [지킴] 고른 뒤 상태', async ({ page }) => {
   const errs = await SC.boot(page);
@@ -56,7 +61,8 @@ test('G1 [데이터] 다른 글 편집 중 호스트 가장자리 클릭 = 편�
   await page.keyboard.press('End'); await page.keyboard.type(' 추가됨');
   const typed = await page.evaluate((id) => document.getElementById(id).textContent, ids.tb);
   expect(typed, '[전제] 글자가 들어갔다').toContain('추가됨');
-  const hb = await settledRect(page, ids.host).then((q) => ({ x: q.left + 2, y: q.cy }));
+  const hb = await gapPt(page, ids.host);
+  expect(await hitHost(page, hb), '[전제] 누를 자리 = 칸 사이 틈(호스트 제 자리)').toBe(true);
   const tip0 = await page.evaluate(() => window.getHistoryTip());
   await page.mouse.click(hb.x, hb.y);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -89,10 +95,9 @@ for (const [key, inject] of [['R0', 'none'], ['R1', 'multi'], ['R2', 'third'], [
         if (inject === 'third') other.classList.add('selected');
         if (inject === 'editing') other.classList.add('editing'); }, { capture: true, once: true });
       return h.id; }, inject);
-    /* 스크롤 뒤 두 프레임 + 강제 읽기로 자리를 굳힌 «뒤» 좌표를 잰다(첫 판은 굳기 전 좌표로 눌러 호스트를 못 맞힌 판이 섞였다) */
-    const pt = await page.evaluate((id) => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.getElementById(id).getBoundingClientRect(); r({ x: b.left + 2, y: b.top + b.height / 2, id }); }))), hb);
-    const hit = await page.evaluate(([x, y, id]) => document.elementFromPoint(x, y)?.closest('.frame-block')?.id === id, [pt.x, pt.y, pt.id]);
-    expect(hit, '[전제] 누를 자리가 호스트').toBe(true);
+    /* 스크롤 뒤 두 프레임 + 강제 읽기로 자리를 굳힌 «뒤» 좌표를 잰다(첫 판은 굳기 전 좌표로 눌러 호스트를 못 맞힌 판이 섞였다) · 자리 = 칸 사이 틈(12248 ⓐ 판정 ②) */
+    const pt = await gapPt(page, hb);
+    expect(await hitHost(page, pt), '[전제] 누를 자리가 호스트(칸 사이 틈)').toBe(true);
     await page.mouse.click(pt.x, pt.y);
     const r = await page.evaluate((id) => ({ calls: window.__dsCalls, hostSel: document.getElementById(id).classList.contains('selected') }), pt.id);
     console.log(`[${key}]`, JSON.stringify(r));

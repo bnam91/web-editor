@@ -47,7 +47,10 @@ const pickOnly = (page, id) => page.evaluate((id) => { window.deselectAll(); con
 test('W1 #1 칸 안 블럭 한 번 클릭 = 그 블럭(호스트 아님)', async ({ page }) => {
   const s = await scene(page); const p = await pt.text(page, 'tA');
   await page.mouse.click(p.x, p.y); await frames2(page);
-  expect(await picked(page, s)).toEqual(['tA']);
+  // 블럭을 고르면 그 부모 프레임(여기선 칸)에도 .selected 표식이 붙는다 = 앱 공용 규칙(block-drag.js:188-199 _restoreParentFrameSelected) ⇒ 잼 = 블럭 있음 · 호스트 없음
+  const got = await picked(page, s);
+  expect(got, '블럭 고름').toContain('tA');
+  expect(got, '호스트 아님').not.toContain('host');
   expect(s.errs).toEqual([]);
 });
 

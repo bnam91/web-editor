@@ -14,6 +14,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
    .frame-block.selected * = 고른 프레임 자식 pointer-events 복원(기능 규칙) · 큰 그리드 호스트를 고르면 그 서브트리 통째 재계산이 될 자리. */
 const WAIT = new Set([
   'css/editor-blocks.css :: .frame-block.selected *',
+  // 12248 ⓐ 판정 ①(대성 261203 ㉮) — 덮개 규칙에 «:not(.selected) 그리드 호스트» 가 들어가 .selected 조상 아래 이름 없는 * 로 잡힘(기능 규칙 · editor-blocks.css 덮개)
+  'css/editor-blocks.css :: .frame-block:not(.frame-entered):not([data-text-frame]):not([data-grid-cell]):not(.gd-has-sel):not(.slide-block.sld-unfold .sld-cell):not([data-layout="grid"]:not(.selected)) *:not(.shape-block):not(.shape-handle)',
 ]);
 
 function splitTop(s, seps) {   // 괄호·따옴표 밖에서만 가른다(css-has-subject-only 와 같은 손)

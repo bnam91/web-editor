@@ -461,7 +461,11 @@ let _dblGesture = null;   // { frame, entered } — 제스처 첫 mousedown 때 
 if (typeof document !== 'undefined') {
   document.addEventListener('mousedown', (e) => {
     if (e.button !== 0 || e.detail !== 1) return;
-    const f = _innermostEntryFrame(e.target, true);
+    let f = _innermostEntryFrame(e.target, true);
+    /* 12248 ⓐ #4(지디 261203) — 프레임 그리드 칸 «안»에서 시작한 제스처는 한 번 클릭이 이미 칸·블럭을 골랐다(덮개 없음) ⇒ 더블클릭 = 그 블럭 처리기(글 = 바로 편집).
+       멈춤은 칸 속 중첩 프레임에서만(그 안은 옛 길 #7) — 가장 안쪽 진입 프레임이 칸 자신이거나 칸을 품은 쪽이면 안 멈춘다. */
+    const cell = e.target?.closest?.('.frame-block[data-grid-cell="true"]');
+    if (f && cell && cell.parentElement?.dataset.layout === 'grid' && (f === cell || f.contains(cell))) f = null;
     _dblGesture = f ? { frame: f, entered: !!f.querySelector('.selected') || window._enteredFrame === f } : null;
   }, true);
   document.addEventListener('dblclick', (e) => {

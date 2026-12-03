@@ -678,7 +678,7 @@ function _onCellPickPress(e) {
   if (!e.shiftKey) { if (e.target?.closest?.('#canvas-area, #canvas')) _picks().forEach(k => k.classList.remove(PICK)); return; }
   if (e.button !== 0 || !isFrameGridCell(cur) || !cur.classList.contains('selected')) return;
   const k = _cellOf(cur.parentElement, e.target);
-  if (!k || k === cur) return;
+  if (!k || k === cur || e.target !== k) return;   // 12248 ⓐ #9(지디 261203) — 칸 ⇧ = 칸 «빈 곳»만 · 칸 안 블럭 위 ⇧ = 공용 블럭 다중(toggleBlockSelect)
   e.preventDefault(); e.stopImmediatePropagation(); _pickSwallow = true;
   [..._picks()].filter(x => x.parentElement !== cur.parentElement).forEach(x => x.classList.remove(PICK));
   cur.classList.add(PICK); k.classList.toggle(PICK);

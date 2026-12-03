@@ -130,9 +130,10 @@ test('E3 [지킴] 사용자 색 뒤 «옛 그리드로» = «꼴을 바꾼 줄»
     window.__toasts = []; const o = window.showToast; window.showToast = function (m) { window.__toasts.push(String(m)); return o?.apply(this, arguments); };
     /* 문서 = 캔버스 HTML 에서 고름·맴돌기 겉 클래스만 뺀 것(우클릭·메뉴가 거는 화면 상태 · 문서 아님) */
     window.__doc = () => { const c = document.getElementById('canvas').cloneNode(true); c.querySelectorAll('[class]').forEach((e) => [...e.classList].forEach((k) => { if (/^(selected|gd-hov-|frame-see-through)/.test(k)) e.classList.remove(k); })); return c.innerHTML; };
-    window.selectBlock(hid); const t = window.getHistoryTip?.();
-    return { html: window.__doc(), seq: t && t.seq };
+    document.getElementById(hid)._layerItem.click(); const t = window.getHistoryTip?.();   // 12248 ⓐ 판정 ③ — 전제 = 진짜 고름(레이어 줄 · selectBlock 은 프레임에 무동작 panel-dispatch.js:126)
+    return { html: window.__doc(), seq: t && t.seq, sel: document.getElementById(hid).classList.contains('selected') };
   }, hid);
+  expect(before.sel, '[전제] 호스트 골라짐').toBe(true);
   const r = await page.evaluate((hid) => { const b = document.getElementById(hid).getBoundingClientRect(); return { x: b.left + 6, y: b.top + 6 }; }, hid);
   await page.mouse.click(r.x, r.y, { button: 'right' });
   await expect.poll(() => page.evaluate(() => { const e = document.getElementById('bcm-gf-to-grid'); return !!e && getComputedStyle(e).display !== 'none'; })).toBe(true);
