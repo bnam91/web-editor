@@ -65,3 +65,17 @@ test('S3 양성대조 — 행 안에 맞는 저장값(400) → 패널 = 400 = �
   expect({ drawn: r.drawn, panel: r.panel, ds: r.ds }, '★맞는 저장값 = 그대로').toEqual({ drawn: 400, panel: 400, ds: '400' });
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });
+
+/* S4(지디 판정 · 376 안 «숫자·저장 = 화면») — 넘친 옛 저장값 위에 화면과 같은 수(그리는 폭)를 치면 «바뀐 것 없음»으로 건너뛰지 말고 씀
+ *   비교 기준 = 저장값 data-width(화면 폭 아님) */
+test('S4 넘친 옛 저장값 위에 화면 폭을 침 → data-width = 화면 폭', async ({ page }) => {
+  const s = await scene(page, { extra: 300 });
+  await clickBlock(page, s.tb);
+  const a = await read(page, s.tf);
+  expect(a.ds, '[전제] 저장값 넘침').toBe(String(s.w));
+  await page.locator('#txt-width-number').fill(String(a.drawn));
+  await page.locator('#txt-width-number').press('Enter'); await raf(page);
+  const b = await read(page, s.tf);
+  expect({ ds: b.ds, style: b.style, panel: b.panel, drawn: b.drawn }, `★저장값 = 친 수 = 화면(${a.drawn})`).toEqual({ ds: String(a.drawn), style: a.drawn + 'px', panel: a.drawn, drawn: a.drawn });
+  expect(s.errs, s.errs.join(' | ')).toEqual([]);
+});
