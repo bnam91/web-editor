@@ -571,8 +571,12 @@
     const st = window.state;
     if (!st || !p || !p.html) return false;
     /* 상대가 보낸 글이다 — 열 때와 같은 세척을 붙이기 전에 한다(img onerror 가 내 화면에서 실행됐다). 해시는 상대 글 그대로 둔다. */
-    if (typeof window.sanitizeCanvasHtml === 'function') p = { ...p, html: window.sanitizeCanvasHtml(p.html) };
+    /* SEC r3 N1 — 되살리기(재파싱)를 «먼저», 정리를 «마지막»에: 정리한 문자열을 다시 파싱·직렬화하면 정리기가 본 DOM 과 달라진다 · 되살린 src 도 정리기를 지난다 */
     p = { ...p, html: restoreSlim(p.html) };   // BIG-IMAGE — 사본 1개로 온 그림의 img src 를 되살린다(해시는 받은 꼴)
+    if (typeof window.sanitizeCanvasHtml === 'function') {
+      try { p = { ...p, html: window.sanitizeCanvasHtml(p.html) }; }
+      catch (e) { console.warn('[collab] 받은 섹션 정리 실패 — 안 붙인다', e); window.showToast?.('⚠️ 공동작업자가 보낸 섹션을 안전하게 읽지 못해 붙이지 않았습니다'); return false; }
+    }
 
     // 다른 페이지의 섹션이면 DOM 이 아니라 state.pages[].canvas 문자열을 고친다.
     if (p.pageId && p.pageId !== st.currentPageId) {
