@@ -56,7 +56,7 @@ import { normalizeDotSpans } from './prop-text-wireup-text-edit.js';   // 372②
 import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
 import { strokeSection } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
 import { renderPanel, sec } from './_panel-frame.js';
-import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
+import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 import { wireFontPicker } from './_font-picker.js';
 /* ★1012t1H5 — Fill VAR·최근 줄 / Stroke 절은 텍스트·모달 패널과 «같은 벌»을 부른다(⛔제 사본 0). */
@@ -112,6 +112,7 @@ export function showQuoteProperties(block) {
   const layout = block.dataset.layout === 'stack' ? 'stack' : 'inline';
   const markSize = clampQuote(Number(block.dataset.markSize) ?? QUOTE_DEFAULTS.markSize, L.markSize);
   const gap = clampQuote(Number(block.dataset.gap) ?? QUOTE_DEFAULTS.gap, L.gap);
+  const padX = clampQuote(block.dataset.padX ?? 0, L.padX), padY = clampQuote(block.dataset.padY ?? 0, L.padY);   // 156 — 키 없음 = 칸에 0(키는 사람이 만질 때만 생김)
   const fontSize = clampQuote(Number(block.dataset.fontSize) ?? QUOTE_DEFAULTS.fontSize, L.fontSize);
   const markColor = block.dataset.markColor || QUOTE_DEFAULTS.markColor;
   const textColor = block.dataset.textColor || QUOTE_DEFAULTS.textColor;
@@ -239,6 +240,7 @@ export function showQuoteProperties(block) {
           ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: vOff ? V_STACK_WHY : '가운데 정렬 (수직)', active: !vOff && vAlign === 'middle', attrs: { 'data-qv': 'middle', ...vDis } })}
           ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: vOff ? V_STACK_WHY : '아래쪽 정렬',        active: !vOff && vAlign === 'bottom', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
       })}`),
+      sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max })),   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
       sec('appearance', appearanceSectionHTML({ prefix: 'qt', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'qt' }) }),   // A4 Opacity 만(모서리 없음)
       sec('typography', buildTypographySectionHtml({
         p: 'qt-typo', bare: true,
@@ -319,6 +321,8 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
     wireLayoutSection({ commit, w: { numberId, min: lim.min, max: lim.max, apply: (v) => { block.dataset[key] = String(v); rerender(); } } });
   /* 간격 = 표준 Layout 슬롯(부품 배선: input = 범위 안이면 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 옛 값 · 라벨 끌기) */
   wireLayoutSection({ commit, w: { numberId: 'qt-gap-number', min: L.gap.min, max: L.gap.max, apply: (v) => { block.dataset.gap = String(v); rerender(); } } });
+  wireLayoutSection({ commit, w: { numberId: 'qt-padx-number', min: L.padX.min, max: L.padX.max, apply: (v) => { block.dataset.padX = String(v); rerender(); } } });   // 156 — 좌우
+  wireLayoutSection({ commit, w: { numberId: 'qt-pady-number', min: L.padY.min, max: L.padY.max, apply: (v) => { block.dataset.padY = String(v); rerender(); } } });   // 156 — 상하
   wireAppearanceSection({ op: { numberId: 'qt-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // A4 — 계약(갈래 E) 없으면 그리기 0
 
   /* ── ★★Typography 절 ★배선 (현빈 `1010t2c1-②`) ─────────────────────────────────

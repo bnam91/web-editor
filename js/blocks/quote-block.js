@@ -216,6 +216,9 @@ const QUOTE_LIMITS = Object.freeze({
      GRID_GAP_MAX=200(grid-block.js) · 스텝 stb-gap 200 ⑶ 실측: 블럭 안쪽 716px 에서 기본 글이 안 눌리는 상한 269 → 200 이면 넘침 0.
      ⚠️⑶ 은 ★21px·옛 안내문구 시절 실측이다 — 1013t2A5 로 새 블럭이 36px·「내용을 입력하세요」가 된 뒤엔 ★안 쟀다. */
   gap:      { min: 0,  max: 200 },
+  /* 156 QUOTE-PADDING-KEYS-01(지디 261204 판정 ②) — 좌우·상하 패딩 0~200 = gap 과 같은 결 */
+  padX:     { min: 0,  max: 200 },
+  padY:     { min: 0,  max: 200 },
   fontSize: { min: 10, max: 96  },
   /* ★±60 — ★부호 크기 천장(200)보다 ★작게 잡았다. ⚠️⛔이 수는 ★«줄 폭»을 잰 수가 ★아니다
      (`markSize` 의 8~200 과 달리 ★UI 에서 ★안 쟀다) — ★밀어낼 수 있는 ★범위의 ★울타리일 뿐이다.
@@ -240,6 +243,13 @@ const _QT_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|transparent)$|^(rgb|rgba|hsl|hsla)\(\s
 function _num(block, key, def) {
   const v = Number(block?.dataset?.[key]);
   return Number.isFinite(v) ? v : def;
+}
+/* 156 QUOTE-PADDING-KEYS-01(지디 261204 GO · 판정 ①②③) — 패딩 = dataset padX(좌우)·padY(상하) · 키 없으면 '' = 옛 cssText 바이트(옛 파일·새 블럭 = 키 0)
+   ★렌더가 cssText 를 통째 쓰므로 인라인 padding 을 따로 쓰지 않는다(다음 그리기에 지워짐 — 모달 --sec-clip 같은 병) · 한쪽만 있으면 다른 쪽 0 */
+function _qtPadCss(block) {
+  const ds = block?.dataset || {}, has = (k) => ds[k] != null && ds[k] !== '';
+  if (!has('padX') && !has('padY')) return '';
+  return `padding:${clampQuote(_num(block, 'padY', 0), QUOTE_LIMITS.padY)}px ${clampQuote(_num(block, 'padX', 0), QUOTE_LIMITS.padX)}px;`;
 }
 function _bool(block, key, def) {
   const v = block?.dataset?.[key];
@@ -570,13 +580,14 @@ function renderQuoteBlock(block) {
     host.className = 'qt-inner';
     block.insertBefore(host, kidsBox);
     /* ★블럭은 ★흐름이 된다 — ★그릇이 ★그 뒤에 ★흐름으로 ★쌓여 ★상자가 ★자식만큼 ★자란다(★G19 와 ★같은 뜻). */
-    block.style.cssText = 'box-sizing:border-box;position:relative;display:block;';
+    block.style.cssText = 'box-sizing:border-box;position:relative;display:block;' + _qtPadCss(block);   /* 156 ③ — 자식 있음 = 블럭(그릇 포함)에 패딩(피그마 auto layout 패딩 = 프레임) */
   }
   if (st.layout === 'stack') {
     const rows = [st.preOn ? 'auto' : null, 'minmax(0,auto)', st.postOn ? 'auto' : null].filter(Boolean).join(' ');
     /* ★★`host` = ★자식이 ★없으면 ★`block` ★자신(★옛 꼴 그대로) · ★있으면 ★`qt-inner` */
+    /* 156 — 자식 없음 = 블럭이 격자(패딩 여기) · 자식 있음 = qt-inner 엔 안 붙임(블럭이 위에서 받음) */
     host.style.cssText = 'box-sizing:border-box;position:relative;display:grid;'
-      + `justify-items:${_qtSide(st.align)};grid-template-rows:${rows};row-gap:${st.gap}px;`;
+      + `justify-items:${_qtSide(st.align)};grid-template-rows:${rows};row-gap:${st.gap}px;` + (host === block ? _qtPadCss(block) : '');
     if (st.preOn) host.appendChild(_markEl(st, 'pre'));
     host.appendChild(_bodyEl(block, st, lines));
     if (st.postOn) host.appendChild(_markEl(st, 'post'));
@@ -601,10 +612,10 @@ function renderQuoteBlock(block) {
        ⚰️Q3 「끈 쪽은 칸째 빠져 ★글 칸이 그만큼 ★넓어진다」(시안 ⒟) — ★글 칸은 이제 ★글폭이다
        ⚰️Q10 inline 음성대조 「★앞부호는 ★안 움직인다」 — ★이제 ★셋이 ★같이 움직인다(그래야 gap 이 뜻을 가진다) */
   const cols = [st.preOn ? 'auto' : null, 'minmax(0,auto)', st.postOn ? 'auto' : null].filter(Boolean).join(' ');
-  /* ★★`host` = ★자식이 ★없으면 ★`block` ★자신(★옛 꼴 그대로) · ★있으면 ★`qt-inner` */
+  /* ★★`host` = ★자식이 ★없으면 ★`block` ★자신(★옛 꼴 그대로) · ★있으면 ★`qt-inner` · 156 패딩 = host 가 블럭일 때만 */
   host.style.cssText = 'box-sizing:border-box;position:relative;display:grid;'
     + `align-items:${_qtVSide(st.vAlign)};justify-content:${_qtSide(st.align)};`
-    + `grid-template-columns:${cols};column-gap:${st.gap}px;`;
+    + `grid-template-columns:${cols};column-gap:${st.gap}px;` + (host === block ? _qtPadCss(block) : '');
   if (st.preOn) host.appendChild(_markEl(st, 'pre'));
   host.appendChild(_bodyEl(block, st, lines));
   if (st.postOn) host.appendChild(_markEl(st, 'post'));
