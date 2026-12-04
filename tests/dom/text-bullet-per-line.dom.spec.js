@@ -7,7 +7,7 @@
  *              ⑵ 자동 줄바꿈(한 문단이 상자 폭에서 접힘) = 노트도 불릿 하나 → 그대로(P4 지킴)
  *   양성대조: 옛 판(GD1001_ROOT=331d195dc 사본)에서 P1·P2·P3·P5 빨강 · P4 초록이어야 한다. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, settledRect } = require('./_root-harness.js');
 
 const LINES = ['사과 한 개', '바나나 두 개', '체리 세 개'];
 const FORMS = {
@@ -30,13 +30,14 @@ async function scene(page) {
 }
 /** 본문 글을 넣고(html 또는 pre-wrap 글) 블럭을 골라 패널을 띄운다. */
 async function fillAndOpen(page, { html, text }) {
-  const xy = await page.evaluate(({ html, text }) => {
+  await page.evaluate(({ html, text }) => {
     const el = document.querySelector('#bS .text-block .tb-body');
     if (text != null) { el.style.whiteSpace = 'pre-wrap'; el.textContent = text; } else el.innerHTML = html;
     delete el.dataset.isPlaceholder; delete el.dataset.blank;
-    const r = el.getBoundingClientRect(); return [r.left + 10, r.top + 8];
   }, { html, text });
-  await page.mouse.click(xy[0], xy[1]);
+  /* 같은 자리(왼쪽 위 +10,+8) · 배율 맞추기가 멈춘 뒤에 잰다 — 먼저 재면 srv 부하에서 빗나가 패널이 안 떴다(P2·P3·P5 30s · ×4 2/20) */
+  const r = await settledRect(page, '#bS .text-block .tb-body');
+  await page.mouse.click(r.left + 10, r.top + 8);
   await page.waitForSelector('#type-section [data-cls="tb-bullet"]');
 }
 async function toType(page, cls) {
@@ -101,4 +102,43 @@ test('P5 줄마다 불릿 → 저장·다시 열기 뒤 그대로 · Figma JSON 
   await page.waitForFunction(() => !!document.querySelector('ul.tb-bullet > li'));
   expect(await page.evaluate(() => [...document.querySelectorAll('ul.tb-bullet > li')].map(li => li.textContent)),
     '★저장·다시 열기 뒤 불릿 줄이 달라졌다').toEqual(LINES);
+});
+
+/* 374 2차(미카사 75판 C4 · 지디 판정 «고침 GO»): 빈 줄도 <li><br></li> 라 점이 찍혔다.
+ *   애플 메모(srv 실측 · ~/.gd-work/evidence/notes-374-empty-line-no-bullet.png) = 빈 줄은 «목록 밖 빈 줄» = 점 없음 · 높이 그대로.
+ *   겉 = 빈 줄 점 0 · 높이 같음 · 다시 끄면 원래 글 · 저장·다시 열기·Figma JSON 같은 결 · 숫자 목록도 빈 줄은 번호를 안 먹는다. */
+test('P6 가운데 빈 줄 = 점 없음(애플 메모) · 높이 같음 · 끄면 원래 글 · 저장·다시 열기·Figma 같은 결', async ({ page }) => {
+  expect(await scene(page)).toEqual([]);
+  const text = ['사과', '배', '', '포도'].join('\n');
+  await fillAndOpen(page, { text });
+  await toType(page, 'tb-bullet');
+  const marks = () => page.evaluate(() => [...document.querySelectorAll('#bS ul.tb-bullet > li')].map(li => {
+    const ms = getComputedStyle(li, '::marker'); return [li.textContent, getComputedStyle(li).listStyleType !== 'none' && ms.content !== 'none' && ms.content !== '""'];
+  }));
+  expect(await marks(), '★빈 줄에 점이 찍힌다').toEqual([['사과', true], ['배', true], ['', false], ['포도', true]]);
+  expect(await page.evaluate(() => { const li = document.querySelectorAll('#bS ul.tb-bullet > li'); return li[2].offsetHeight / li[1].offsetHeight; }),
+    '★빈 줄 높이가 옆 줄과 다르다').toBeCloseTo(1, 1);
+  /* 숫자 목록: 빈 줄 뒤 «포도» = 3.(빈 줄이 번호를 먹으면 4.) — ::marker 글자는 못 읽어 빈 줄 li 의 카운터 증가분으로 잰다 */
+  expect(await page.evaluate(() => getComputedStyle(document.querySelectorAll('#bS ul.tb-bullet > li')[2]).counterIncrement),
+    '★빈 줄이 숫자 목록 번호를 먹는다').toMatch(/list-item 0/);
+  const figma = await page.evaluate(() => {
+    window.flushCurrentPage?.();
+    const id = document.querySelector('#bS ul.tb-bullet').closest('.text-block').id;
+    let hit = null;
+    JSON.stringify(window.buildFigmaExportJSON(null), (k, v) => { if (v && v.id === id) hit = v; return v; });
+    return hit ? (hit.texts || []).map(t => t.t) : null;
+  });
+  expect(figma, '★Figma JSON 글이 줄마다(빈 줄 포함)가 아니다').toEqual([text]);
+  const snap = await page.evaluate(() => window.serializeProject());
+  await bootApp(page);
+  await page.evaluate((d) => window.applyProjectData(d), JSON.parse(snap));
+  await page.waitForFunction(() => !!document.querySelector('ul.tb-bullet > li'));
+  expect(await page.evaluate(() => [...document.querySelectorAll('ul.tb-bullet > li')].map(li => [li.textContent, getComputedStyle(li).listStyleType !== 'none'])),
+    '★저장·다시 열기 뒤 빈 줄 점이 달라졌다').toEqual([['사과', true], ['배', true], ['', false], ['포도', true]]);
+  const u = await settledRect(page, 'ul.tb-bullet');
+  await page.mouse.click(u.left + 30, u.top + 8);
+  await page.waitForSelector('#type-section [data-cls="tb-body"]');
+  await page.click('#type-section [data-cls="tb-body"]');
+  await page.waitForFunction(() => !document.querySelector('ul.tb-bullet'));
+  expect(await page.evaluate(() => document.querySelector('.text-block .tb-body').textContent), '★끄니 원래 글이 아니다').toBe(text);
 });
