@@ -442,12 +442,12 @@ test('F4d ★섹션 밖에 걸친 오버레이 모달 — 패널 변경 뒤 · �
   await page.fill('#mdl-padx-number', String(cur + 4));
   await page.dispatchEvent('#mdl-padx-number', 'change');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id).dataset.padX, mdl), '★전제: 패널 변경이 먹었다').toBe(String(cur + 4));
-  await page.waitForTimeout(600);
+  await page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));   // 그리기 다시 뒤 두 프레임(고정 대기 0 · 빈칸 기다리기 0 = 빨강 힘 그대로)
   const c1 = await clip();
   /* ⌘Z 한 번 = 바꾸기 전 값 */
   await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.padX ?? null, mdl), '⌘Z 한 번 = 패딩 바꾸기 전 값').toBe(px0);
-  await page.waitForTimeout(600);
+  await expect.poll(clip, '⌘Z 뒤 섹션 밖 크롭 = 바꾸기 전 그대로').toBe(c0);
   const c2 = await clip();
   log('F4d', { c0, c1, c2, px0, padAfter: String(cur + 4) });
   expect(c1, '패널 변경 뒤 섹션 밖 크롭(--sec-clip)이 사라짐').not.toBe('');
