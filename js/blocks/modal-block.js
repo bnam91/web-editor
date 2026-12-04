@@ -15,7 +15,7 @@ import { sanitizeIconMarkup } from '../util/sanitize-svg.js';
    ★읽는 자만 빌린다(frameBgSize/frameBgPos/FRAME_BG_SIZE_DEFAULT) — 그리는 자는 이 파일(cssText)이다. */
 import { frameBgSize, frameBgPos, FRAME_BG_SIZE_DEFAULT } from '../frame-bg.js';
 import { needsBgLayer, ensureBgLayer, removeBgLayer } from '../bg-layer.js';
-import { cssFillToSvg } from '../util/css-grad-svg.js';
+import { cssFillToSvg, isCssGradient, redrawWhenSized } from '../util/css-grad-svg.js';
 import { parseGradientStrict } from '../props/gradient-model.js';   // 지디 리뷰 ② — bg 그라데이션 = 피커 문법 허용 목록   // grad 4/5 — 꼬리 data:svg 그라데이션(Chat·Laurel 과 한 길)
 
 // ★텍스트 요소 클래스가 `tb-mdl-*` 인 이유 = «내보내기 보험».
@@ -239,6 +239,7 @@ function _decoHtml(block, bg) {
          꼬리 자리 = 아래 img 의 left/right·top 과 같은 수 · data: 그림은 제 문서라 id 고정이어도 안 겹친다.
          잴 수 없으면(배치 전) 꼬리 자신 박스. 단색 = 옛 바이트. shortcut: 재렌더 없이 상자 높이만 바뀌면 선이 낡는다, 그 길이 보이면 거기서 다시 그린다. */
       const _bw = block.clientWidth || 0, _bh = block.clientHeight || 0;
+      if (!(_bw && _bh) && isCssGradient(bg)) redrawWhenSized(block, () => renderModalBlock(block));   // GRAD-BG-5 ④ — 보이게 되면 몸 박스 선으로 다시
       const _tf = (_bw && _bh)
         ? cssFillToSvg(bg, 'mdl-tg', { box: { x: -(tail === 'left' ? 52 : _bw - 52 - 40), y: -(_bh - 13), w: _bw, h: _bh },
                                        transform: `${tail === 'left' ? 'translate(19 0) scale(-1 1) ' : ''}scale(${19 / 40} ${16 / 34})` })
