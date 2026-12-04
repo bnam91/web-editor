@@ -775,6 +775,34 @@ if (typeof document !== 'undefined') {
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _armPath, { once: true }); else _armPath();
 }
+/* 12248 ⓓ(현빈 12248 · 지디 261203) — 칸 안팎으로 끌 때 표시만(놓기 길 손 0 · 칸 사이 틈에 놓기는 지금처럼 안 받음 block-drag.js:3137)
+   들어갈 칸 = 이름표 «칸 r·c»(칸 왼쪽 위) + 레이어 칸 줄 표식(.fg-layer-drop) · 칸 테두리는 있는 .ss-drag-over · 틈 = «놓을 수 없음»(커서 옆) · 그리드 밖 = 아무것도
+   대상 = dragover 의 e.target(끄는 블럭은 .dragging pointer-events none 이라 그 아래가 잡힌다) · 놓기/끝 = 다 걷음 */
+let _dropLab = null, _dropCell = null;
+function _dropMark(cell) {
+  if (cell === _dropCell) return;
+  _dropCell?._layerItem?.classList.remove('fg-layer-drop');
+  _dropCell = cell; cell?._layerItem?.classList.add('fg-layer-drop');
+}
+function _dropClear() { _dropMark(null); if (_dropLab) _dropLab.hidden = true; }
+function _onGridDragOver(e) {
+  if (!document.querySelector('#canvas .dragging')) return;
+  const t = e.target instanceof Element ? e.target : null;
+  const host = t?.closest('#canvas .frame-block[data-layout="grid"]');
+  if (!host) { _dropClear(); return; }
+  const cell = _cellOf(host, t);
+  _dropMark(cell);
+  if (!_dropLab) { _dropLab = document.createElement('div'); _dropLab.id = 'fg-drop-label'; document.body.appendChild(_dropLab); }
+  const r = cell?.getBoundingClientRect();
+  _dropLab.textContent = cell ? frameGridCellLabel(cell) : '놓을 수 없음';
+  _dropLab.classList.toggle('fg-no-drop', !cell);
+  _dropLab.style.left = `${cell ? r.left : e.clientX + 12}px`; _dropLab.style.top = `${cell ? r.top : e.clientY + 12}px`;
+  _dropLab.hidden = false;
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('dragover', _onGridDragOver, true);
+  for (const t of ['drop', 'dragend']) document.addEventListener(t, _dropClear, true);
+}
 if (typeof window !== 'undefined') { window.addEventListener('keydown', _onCellOrderKey, true); window.addEventListener('keydown', _onBandKey, true); window.addEventListener('mousedown', _onAnyDown, true); }
 
 /* 경계 끌기 — 열: 이웃 두 열의 합을 지키며 나눔(모든 열을 «지금 px 비율»의 fr 로 다시 적어 다른 열은 안 움직인다)
