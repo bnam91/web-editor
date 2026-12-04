@@ -20,6 +20,8 @@
  *   F8 정본 표 — SECTION_ORDER 와 SECTION_TITLE 가 special 외 1:1 · 모든 제목이 규칙을 지킨다
  *   F9 파일럿 — prop-gap.js · prop-bridge.js 는 propPanel.innerHTML 대신 renderPanel 을 쓴다
  *   N1 ★양성대조 — SECTION_ORDER 를 뒤집은 판을 올리면 F1 의 기대가 깨진다
+ *   F15 Design / Component 탭(STD-SECTION-SHARED-PARTS-01 ② · 꼴 = 시안 a1828b8 #comptab) — Component 절 = content · kind · special:*(GIF · Layout Guide 빼고 · 12407)
+ *       · Component 0 = 탭 disabled + aria-disabled + title «이 블럭은 Component 칸이 없어요» · 몸통 글 0 · 고른 탭 = aria-selected · 마크업 색·px 리터럴 0
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -55,7 +57,8 @@ function loadFrame({ storage, specPatch = (s) => s } = {}) {
   vm.createContext(ctx);
   vm.runInContext(parts.join('\n;\n') + `
 ;globalThis.__F = { sec, renderPanel, buildPanelHTML,
-  fieldRowHTML, hintHTML, scopeChipsHTML, unwrapSection, expandSection, disclosureSectionHtml, disclosureChevronHtml, SECTION_ORDER, SECTION_ORDER_EXCEPT, sectionOrderFor, SECTION_TITLE, isValidSectionTitle, OWNERSHIP, OWNERSHIP_EXEMPT_SCOPES, controlIdent, ownerOf };`, ctx);
+  fieldRowHTML, hintHTML, scopeChipsHTML, unwrapSection, expandSection, disclosureSectionHtml, disclosureChevronHtml, SECTION_ORDER, SECTION_ORDER_EXCEPT, sectionOrderFor, SECTION_TITLE, isValidSectionTitle, OWNERSHIP, OWNERSHIP_EXEMPT_SCOPES, controlIdent, ownerOf,
+  panelTabsHTML: typeof panelTabsHTML === 'function' ? panelTabsHTML : undefined, panelHasComp: typeof panelHasComp === 'function' ? panelHasComp : undefined, COMP_NONE_WHY: typeof COMP_NONE_WHY === 'string' ? COMP_NONE_WHY : undefined };`, ctx);
   return { ...ctx.__F, propPanel };
 }
 
@@ -448,4 +451,28 @@ test('F18 Layout 묶음 — 머리 «Layout» 하나 · 몸 = 옛 절(.prop-sect
   assert.doesNotMatch(one, /prop-sec-sub/, '★하나뿐인데 작은 제목');
   const text = F.buildPanelHTML({ panel: 'text', sections: [F.sec('size', 'S'), F.sec('layout', 'L')] });
   assert.match(text, /data-sec-group="layout size" data-order="text"[\s\S]*id="psec-layout-head"[\s\S]*data-sec="layout"[\s\S]*data-sec="size"[\s\S]*>Size</, '★텍스트 순서(Layout → Size) · 머리 id = 첫 몸');
+});
+
+test('F15 Design / Component 탭 — Component 절 가름 · 0 블럭 = disabled + title · 몸통 글 0', () => {
+  const F = loadFrame();
+  assert.equal(typeof F.panelTabsHTML, 'function', 'panelTabsHTML 없음');
+  assert.equal(typeof F.panelHasComp, 'function', 'panelHasComp 없음');
+  assert.equal(F.COMP_NONE_WHY, '이 블럭은 Component 칸이 없어요');
+  const S = (k, h, t) => F.sec(k, h, t ? { title: t } : {});
+  assert.equal(F.panelHasComp([S('kind', 'k'), S('fill', 'f')]), true, 'kind = Component');
+  assert.equal(F.panelHasComp([S('content', 'c')]), true, 'content = Component');
+  assert.equal(F.panelHasComp([S('special', 'x', 'Grid')]), true, 'special:* = Component');
+  assert.equal(F.panelHasComp([S('special', 'g', 'GIF'), S('special', 'l', 'Layout Guide'), S('fill', 'f')]), false, 'GIF · Layout Guide = Design(12407)');
+  assert.equal(F.panelHasComp([S('kind', '  '), S('position', 'p')]), false, '빈 절은 절 아님(틀이 안 그림)');
+  assert.equal(F.panelHasComp([null, '', S('fill', 'f')]), false);
+  const off = F.panelTabsHTML(false, 'design');
+  assert.match(off, /role="tablist"/);
+  assert.match(off, /data-rp-tab="design"[^>]*aria-selected="true"/);
+  assert.match(off, /data-rp-tab="component"[^>]*disabled[^>]*aria-disabled="true"[^>]*title="이 블럭은 Component 칸이 없어요"/);
+  const on = F.panelTabsHTML(true, 'component');
+  assert.match(on, /data-rp-tab="component"[^>]*aria-selected="true"/);
+  assert.doesNotMatch(on, /disabled|title=/, 'Component 있는 블럭 = 막힘·title 0');
+  const text = (h) => h.replace(/<[^>]*>/g, '|').split('|').map((x) => x.trim()).filter(Boolean);
+  assert.deepEqual(text(off), ['Design', 'Component'], '탭 이름 말고 글 0(몸통 글 0)');
+  for (const h of [off, on]) assert.doesNotMatch(h, /#[0-9a-fA-F]{3,8}\b|rgba?\(|[0-9]+(px|r?em)\b/, '마크업 색·px 리터럴 0');
 });
