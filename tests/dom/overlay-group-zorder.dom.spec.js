@@ -273,6 +273,30 @@ test('O9 ★자유배치 프레임 안 — 왼 변 밖에 걸친 둘을 ⌘G · 
   expect(r.hit, '★오른쪽 블럭이 그룹 자르기에 잘렸다(부모 안 x=380 이 비었다)').toBe('shR');
 });
 
+/* GROUP-IN-FREE-FRAME-WIDEN-01(미카사 74판 B2 · 대성 261204) — GFF 가 그룹 max-width 를 풀자 폭 100% 자식(글 프레임)의 % 기준이 부모 프레임(400) → 그룹(자식 테두리 상자 450)으로 바뀌어
+ * 묶는 동안 자식이 넓어지고 가운데 글이 밀렸다(앱 716 → 746 · 15px). 묶기 전후 폭 100% 자식의 폭·x 가 같아야 한다. */
+test('O10 ★자유배치 프레임 안 — 폭 100% 글 프레임 + 오른 변 밖 도형을 ⌘G · 100% 자식의 폭·x 그대로', async ({ page }) => {
+  const errs = await boot(page);
+  const r = await page.evaluate(() => {
+    const inner = document.getElementById('inner1');
+    inner.insertAdjacentHTML('beforeend', `<div class="frame-block" id="ff" data-free-layout="true" style="position:relative;width:400px;height:200px;">
+      <div class="frame-block" id="wT" data-text-frame="true" style="position:absolute;left:0px;top:0px;width:100%;height:100px;"><div class="text-block" id="tT" style="text-align:center">가운데</div></div>
+      <div class="frame-block" id="wR" style="position:absolute;left:250px;top:100px;width:200px;height:100px;"><div class="shape-block" id="shR"></div></div></div>`);
+    const f = document.getElementById('ff').getBoundingClientRect();
+    const rect = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left - f.left), Math.round(b.width)]; };
+    const before = { T: rect('wT'), t: rect('tT'), R: rect('wR') };
+    document.getElementById('tT').classList.add('selected'); document.getElementById('shR').classList.add('selected');
+    window.__wrap({ asGroup: true });
+    const g = document.querySelector('#ff > .frame-block[data-group="true"]');
+    return { before, after: { T: rect('wT'), t: rect('tT'), R: rect('wR') }, inG: !!g && g.contains(document.getElementById('wT')), gW: g && g.style.width };
+  });
+  expect(errs).toEqual([]);
+  expect(r.inG, '[전제] 글 프레임이 새 그룹 안').toBe(true);
+  expect(r.gW, '[전제] 그룹 = 자식 테두리 상자(GFF)').toBe('450px');
+  expect(r.before.T, '[전제] 100% 자식 = 부모 폭').toEqual([0, 400]);
+  expect(r.after, '★묶는 동안 폭 100% 자식이 그룹 폭으로 넓어졌다(가운데 글이 밀린다)').toEqual(r.before);
+});
+
 test('O2 ★그룹을 풀면 «다시 섹션 직속 오버레이»가 된다 — 표식과 좌표가 같이 돌아온다', async ({ page }) => {
   const errs = await boot(page);
   const r = await page.evaluate(() => {
