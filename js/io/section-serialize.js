@@ -518,6 +518,23 @@
      shortcut: 속성 합이 PROBE_MAX 넘는 요소(큰 data URL)는 묻지 않고 편집으로 센다, 그런 판의 열기 저장이 나오면 그 속성만 따로 견줘라. */
   const PROBE_MAX = 262144;
   let _probeDoc = null;
+  /* 묶음 하나에 한 번: 요소 → (속성 → 묶음 안 «첫» oldValue = 묶음 앞 값) · 이름공간 속성(xlink:href 등)이 낀 요소 = null(묻지 않고 편집 · 안전 쪽) — 묶음 B 개를 탐침마다 다시 훑으면 2·B²(리뷰 r1 ②) */
+  const _ctxs = new WeakMap();
+  function _batchCtx(batch) {
+    let c = _ctxs.get(batch);
+    if (c) return c;
+    c = { olds: new Map(), verdict: new Map() };
+    for (const r of batch) {
+      if (r.type !== 'attributes') continue;
+      if (r.attributeNamespace) { c.olds.set(r.target, null); continue; }
+      let o = c.olds.get(r.target);
+      if (o === null) continue;
+      if (!o) c.olds.set(r.target, o = new Map());
+      if (!o.has(r.attributeName)) o.set(r.attributeName, r.oldValue);
+    }
+    _ctxs.set(batch, c);
+    return c;
+  }
   function serializeStripsMutation(m, batch) {
     const t = m && m.target;
     if (!t || t.nodeType !== 1 || (m.type !== 'attributes' && m.type !== 'childList')) return false;
@@ -527,16 +544,18 @@
     try {
       const big = (el, extra) => { let n = extra; for (const a of el.attributes) n += a.value.length; return n > PROBE_MAX; };
       if (m.type === 'attributes') {
-        if (big(t, String(m.oldValue || '').length)) return false;
-        /* 같은 묶음의 같은 요소 속성 변이는 «함께» 되돌린다 — 그림 실패는 class·alt 가 한 묶음이고 둘이 같이여야 벗겨진다(class 만 되돌리면 alt 가 남는다) */
-        const was = doc.importNode(t, false);
-        const seen = new Set();
-        for (const r of (batch || [m])) {
-          if (r.type !== 'attributes' || r.target !== t || seen.has(r.attributeName)) continue;
-          seen.add(r.attributeName);   // 묶음 안 «첫» oldValue = 묶음 앞 값
-          if (r.oldValue === null) was.removeAttribute(r.attributeName); else was.setAttribute(r.attributeName, r.oldValue);
+        const ctx = _batchCtx(batch || [m]);
+        if (ctx.verdict.has(t)) return ctx.verdict.get(t);   // 요소별 판정 — 두 감시자(세대·자동저장)가 한 묶음에서 나눠 쓴다
+        const olds = ctx.olds.get(t);
+        let v = false;
+        if (olds && !big(t, [...olds.values()].reduce((n, ov) => n + String(ov || '').length, 0))) {
+          /* 같은 묶음의 같은 요소 속성 변이는 «함께» 되돌린다 — 그림 실패는 class·alt 가 한 묶음이고 둘이 같이여야 벗겨진다(class 만 되돌리면 alt 가 남는다) */
+          const was = doc.importNode(t, false);
+          for (const [name, ov] of olds) { if (ov === null) was.removeAttribute(name); else was.setAttribute(name, ov); }
+          v = cleaned(doc.importNode(t, false)) === cleaned(was);
         }
-        return cleaned(doc.importNode(t, false)) === cleaned(was);
+        ctx.verdict.set(t, v);
+        return v;
       }
       const nodes = [...m.addedNodes, ...m.removedNodes];
       return nodes.length > 0 && nodes.every((n) => n.nodeType === 1 && !big(n, 0) && cleaned(doc.importNode(n, false)) === '');
