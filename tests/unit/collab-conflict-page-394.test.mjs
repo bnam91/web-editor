@@ -59,3 +59,13 @@ test('㉲ 양성대조 — 같은 페이지 충돌 고름 = 바뀜 · 충돌 지
   assert.deepEqual(s.toasts, []);
   assert.deepEqual(s.emits.map((e) => e.type), ['conflict_resolved']);
 });
+
+test('㉳ 같은 페이지 · 섹션 지움 → 충돌 사라짐 · missing emit 한 번 · 알림 0(지디 판정 ㉯)', () => {
+  const s = scene({ conflictPage: 'pg_a', onCanvas: false });
+  const r = s.run('theirs');
+  assert.equal(r, false);
+  assert.ok(!s._conflicts.has(s.key), '★㉳ 정말 지워진 섹션의 충돌이 남음');
+  assert.deepEqual(s.emits, [{ type: 'conflict_resolved', key: s.key, which: 'theirs', missing: true }], '★㉳ missing emit 한 번 아님');
+  assert.deepEqual(s.toasts, [], '★㉳ 알림이 뜸');
+  assert.deepEqual(s.calls, []);
+});
