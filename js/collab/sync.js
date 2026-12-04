@@ -1003,8 +1003,9 @@
   function resolveConflict(key, which) {
     const c = _conflicts.get(key);
     if (!c) return false;
-    const el = findSectionEl(c.sectionId);
-    if (!el) { _conflicts.delete(key); emit({ type: 'conflict_resolved', key, which, missing: true }); return false; }
+    /* 394 — 찾기는 지금 페이지만 · 페이지 복사는 섹션 id 를 유지 ⇒ 다른 페이지 충돌·없는 id 는 안 넣고 충돌 남김(옛: 같은 id 를 바꾸거나 «missing» 으로 조용히 지움) */
+    const cur = window.state && window.state.currentPageId, el = (c.pageId && cur && c.pageId !== cur) ? null : findSectionEl(c.sectionId);
+    if (!el) { window.showToast?.('⚠️ 이 충돌은 지금 페이지에 없는 섹션입니다 — 그 페이지를 열어 주세요'); return false; }
     const html = which === 'theirs' ? c.theirsHtml : c.mineHtml;
     if (el.outerHTML !== html) {
       /* r6 R5-1 ㉠ — «내 것»은 정리기를 안 지난 글일 수 있다(다른 페이지 글에서 뜬 판) ⇒ 넣기 전 정리 · 거부면 손 0 + 알림 · 충돌은 남김 */
