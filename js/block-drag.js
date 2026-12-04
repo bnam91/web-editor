@@ -33,6 +33,7 @@ import { sanitizeRichTextHtml, richTextHasFormatting } from './util/sanitize-ric
 /* ★수지② — ★슬롯 키 표는 ★modal-block.js 에서 ★파생한다.
    ⛔여기에 `{title:'titleText',…}` 를 ★되적지 마라 — 그게 ★둘째 명부였다(2026-10-08 합쳤다). */
 import { MODAL_SLOT_KEYS, MODAL_RICH_TEXT_OPTS } from './blocks/modal-block.js';
+import { QUOTE_RICH_TEXT_OPTS } from './blocks/quote-block.js';
 /* ★수지⑦ — ★그리드 허용목록은 ★그리드가 들고 있다(★렌더와 ★커밋이 ★같은 한 벌을 써야 한다).
    ⛔여기 ★사본을 적지 마라 — ★갈리면 「★커밋은 됐는데 ★렌더에서 사라진다」가 된다. */
 import { GRID_RICH_TEXT_OPTS } from './blocks/grid-block.js';
@@ -392,7 +393,7 @@ function _modalEndEdit(block, host) {
      ★그 문구를 데이터로 굳히면 ★그 블럭은 ★영영 「본문이 안내문구인」 블럭이 된다.
    ★글자 읽기는 ★`mdlReadText`(drag-utils.js) ★한 벌을 ★그대로 쓴다 — ⛔제 사본을 만들지 않는다
      (인용구 글덩이는 ★줄당 `<div class="tb-qt-line">` 이라 ★모달 슬롯과 ★같은 꼴 = 블록 경계가 `\n`).
-   ⛔부분 서식(HTML)은 ★여기서 ★안 다룬다 — ★그건 `c1-②` 범위다(모달은 `nextHtml` 을 같이 커밋한다). */
+   ★372(현빈 12173③ · 0914_t10) — 부분 서식(HTML)도 여기서 같이 커밋한다(모달과 같은 꼴 · 옛 «c1-② 범위» 문장 걷음). */
 function _quoteEndEdit(block, host) {
   if (host.getAttribute('contenteditable') !== 'true') return;
   host.setAttribute('contenteditable', 'false');
@@ -404,13 +405,17 @@ function _quoteEndEdit(block, host) {
   /* ★안내문구를 ★손 안 대고 나갔나 — ★그러면 dataset 은 ★빈 채로 둔다(render 가 다시 흐리게 그린다) */
   const isPh = !!host._qtWasPh && text.trim() === String(before).trim();
   const next = isPh ? '' : text;
-  if (text === before || (block.dataset.text || '') === next) {
+  /* 372(현빈 12173③) — 부분 서식(형광펜 span.tb-hl · ⌘B 등)도 «평문 옆에» textHtml 로 커밋한다(모달 _modalEndEdit 와 같은 꼴).
+     서식이 없으면 빈 값 ⇒ 키를 지운다(옛 평문 길 그대로). ⛔비교에 Html 을 같이 넣는다 — 서식만 바뀐 커밋이 삼켜지지 않게. */
+  const sanitized = !isPh ? sanitizeRichTextHtml(host.innerHTML, QUOTE_RICH_TEXT_OPTS) : '';
+  const nextHtml = (sanitized && richTextHasFormatting(sanitized, QUOTE_RICH_TEXT_OPTS)) ? sanitized : '';
+  if ((text === before || (block.dataset.text || '') === next) && (block.dataset.textHtml || '') === nextHtml) {
     if (isPh) window.renderQuoteBlock?.(block);      // 안내문구 복원만 다시 그린다
     return;
   }
   host.innerText = before;                           // 커밋 «전» DOM 을 편집 전으로
   window.pushHistory?.();                            // ⇒ ⌘Z ★한 걸음(commitQuoteText 는 /^update.*Block$/ 가 아니다)
-  if (window.commitQuoteText?.(block, next)) {
+  if (window.commitQuoteText?.(block, next, nextHtml)) {
     window.renderQuoteBlock?.(block);
     /* ★고른 블럭이면 ★우측 패널도 ★따라온다 — ★«줄 수 안내»(`#qt-lines-hint`)가 ★캔버스와 ★갈리지 않게.
        ★★2026-10-11 현빈 1011t1a-2 로 ★«내용» ★입력칸(옛 `#qt-text`)이 ★사라져 ★따라올 것이 ★★하나 줄었다

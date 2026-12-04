@@ -86,7 +86,9 @@ export const KEEP_FOCUS_HOST_SEL = '.text-block [contenteditable="true"]:not(.ln
  *    «고른 글자만» 칠할 수 있다(prop-annotation.js _annotApplyToSelection). finish 는 ★같은 라벨 요소의 ★자식만 다시 쓰므로
  *    `_alive()` 가 ★지문(글자 전체)이 같을 때 ★오프셋으로 되찾는다 — 그리드 줄·모달이 쓰는 ★그 길이다.
  *    ⛔블럭 꼴(.annotation-block)로 넓히지 않았다 — 라벨 ★하나만 글자칸이다. */
-export const RETAIN_ON_PANEL_BLUR_SEL = '.text-block, .table-block, .grid-block, .modal-block, .ln-row, .annot-label';
+/*  ★372(현빈 12173③) — `.quote-block` = 인용구 글. 진실이 dataset(`text`·`textHtml`)이라 KEEP_FOCUS 는 ★아니고(위 ⛔ 그대로),
+ *    blur 가 편집을 커밋해 다시 그려도 ★모달과 같이 저장 선택을 오프셋으로 옮겨 단다 ⇒ 패널 H 가 «고른 글자만» 칠한다(prop-quote.js). */
+export const RETAIN_ON_PANEL_BLUR_SEL = '.text-block, .table-block, .grid-block, .modal-block, .ln-row, .annot-label, .quote-block';
 const _el = (n) => (n && n.nodeType === 1 ? n : n && n.parentElement) || null;
 export function isInPanelSurface(node) {
   const e = _el(node);

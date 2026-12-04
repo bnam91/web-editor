@@ -91,6 +91,7 @@
 import { insertAfterSelected, genId, keepFreePos, showNoSelectionHint } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
 import { fontChain } from '../props/prop-text-utils.js';
+import { sanitizeRichTextHtml } from '../util/sanitize-rich-text.js';
 /* ★1012t1H5 외곽선 — 텍스트블럭 Stroke 절과 «같은 함수»로 그린다(⛔CSS 처방을 여기 다시 적지 않는다).
    applyStroke 는 글자칸(여기선 .tb-qt-line)에 data-stroke-* 와 인라인 -webkit-text-stroke / --gd-stroke-filter 를 쓴다. */
 import { applyStroke, STROKE_DEFAULTS, STROKE_ALIGNS } from '../props/prop-text-wireup-stroke.js';
@@ -220,6 +221,9 @@ const QUOTE_LIMITS = Object.freeze({
      (`markSize` 의 8~200 과 달리 ★UI 에서 ★안 쟀다) — ★밀어낼 수 있는 ★범위의 ★울타리일 뿐이다.
      ★그 까닭을 ★여기 적어 둔다: 다음 사람이 ★「실측값」으로 ★읽지 않게. */
   markDy:   { min: -60, max: 60 },
+  /* 372(현빈 12173③) — 형광펜 바 높이(%)·획 위치(px) = 텍스트블럭 칸의 min/max 그대로(_typo-section.js hl-h 5~100 · hl-y -40~40) */
+  hlH:      { min: 5,   max: 100 },
+  hlY:      { min: -40, max: 40 },
 });
 /* ★1013t2A5 «새로 만드는» 인용구의 글 크기 — 현빈 원문 「크기는 기본 36폰트로」.
    ⛔QUOTE_DEFAULTS.fontSize(21)를 바꾸지 않는다 — 그건 키 없는 블럭의 렌더 폴백이다. */
@@ -394,11 +398,11 @@ function _markEl(st, which) {
   return e;
 }
 
-function _lineEl(block, st, text) {
+function _lineEl(block, st, text, html = '') {
   const e = document.createElement('div');
   e.className = 'tb-qt-line';
   if (quoteIsPlaceholder(block)) e.dataset.isPlaceholder = 'true';
-  e.appendChild(_lineFx(st, text));
+  e.appendChild(_lineFx(st, text, html));
   e.style.fontSize = st.fontSize + 'px';
   e.style.color = st.textColor;
   e.style.textAlign = st.align;
@@ -415,9 +419,30 @@ function _lineEl(block, st, text) {
    점 = 글자마다 span.tb-dot(공백 빼고 · 코드포인트 단위 · --tb-dot-i 가운데 0 — prop-text-wireup-text-edit.js _dotSplitTextNode·_dotReindex 와 같은 규약)
    형광펜 = span.tb-hl · 글로우 = span.tb-glow (한 span 이 줄 글 전체). 아무것도 안 켰으면 ★텍스트 노드 하나(옛 DOM 그대로).
    ⚠️이 span 들은 tb- 접두라 figma generic 수집이 줍는다 ⇒ export-figma-json.js 가 .tb-qt-line «안»의 tb- 는 건너뛴다. */
-function _lineFx(st, text) {
+function _lineFx(st, text, html = '') {
   let node;
-  if (st.dot) {
+  if (html) {
+    /* 372(현빈 12173③) — 부분 서식 줄(quoteHtmlLines 가 sanitize 한 조각) · 블럭 전체 점은 글자 노드마다 아래와 같은 규약 */
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    node = t.content;
+    if (st.dot) {
+      const spans = [], tn = [];
+      const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) if (!n.parentElement?.closest('.tb-dot')) tn.push(n);   // 372② 고른 글자 점은 이미 한 글자 한 span
+      for (const n of tn) {
+        const f = document.createDocumentFragment();
+        for (const ch of n.nodeValue) {
+          if (!ch.trim()) { f.appendChild(document.createTextNode(ch)); continue; }
+          const sp = document.createElement('span'); sp.className = 'tb-dot'; sp.textContent = ch; f.appendChild(sp); spans.push(sp);
+        }
+        n.replaceWith(f);
+      }
+      spans.splice(0, spans.length, ...node.querySelectorAll('span.tb-dot'));
+      const k = spans.length;
+      spans.forEach((sp, i) => sp.style.setProperty('--tb-dot-i', String(i - (k - 1) / 2)));
+    }
+  } else if (st.dot) {
     node = document.createDocumentFragment();
     const spans = [];
     for (const ch of text) {
@@ -455,7 +480,13 @@ function _bodyEl(block, st, lines) {
   body.className = 'tb-qt-body';
   body.style.cssText = 'min-width:0;display:flex;flex-direction:column;row-gap:2px;'
     + `align-items:${_qtSide(st.align)};`;
-  for (const t of lines) body.appendChild(_lineEl(block, st, t));
+  const hl = quoteHtmlLines(block);
+  const useHtml = !!hl && hl.length === lines.length;   // 줄 수가 갈리면(손댄 저장본) 평문 그대로
+  lines.forEach((t, i) => body.appendChild(_lineEl(block, st, t, useHtml ? hl[i] : '')));
+  /* 372 — 형광펜 바 높이·획 위치(텍스트블럭 --tb-hl-h·--tb-hl-y 와 같은 변수 · 값 = dataset) · 안 정했으면 안 적음(옛 DOM 그대로) */
+  if (block.dataset.hlH != null) body.style.setProperty('--tb-hl-h', clampQuote(parseInt(block.dataset.hlH, 10), QUOTE_LIMITS.hlH) + '%');
+  if (block.dataset.hlY != null) body.style.setProperty('--tb-hl-y', clampQuote(parseInt(block.dataset.hlY, 10), QUOTE_LIMITS.hlY) + 'px');
+  if (block.dataset.hlColor) body.style.setProperty('--tb-hl-color', block.dataset.hlColor);   // 색 칸 값(못 읽는 값이면 브라우저가 버림 → CSS 기본 토큰)
   return body;
 }
 
@@ -663,18 +694,38 @@ function addQuoteBlock(opts = {}) {
 /* 글 커밋 — DOM 이 아니라 ★dataset 에 쓴다(coupon commitCouponSlot 과 같은 규율).
    ⛔히스토리를 ★여기서 쌓지 않는다 — 부르는 쪽(패널)이 push-after 로 쌓는다.
    ⛔이름을 `updateQuoteBlock` 으로 바꾸지 마라 — 머리말의 그 까닭(⌘Z 가 두 번이 된다). */
-function commitQuoteText(block, text) {
+function commitQuoteText(block, text, html = '') {
   if (!block) return false;
   const next = String(text ?? '');
-  if ((block.dataset.text || '') === next) return false;
+  const nextHtml = String(html ?? '');   // 372 — 이미 sanitize 한 부분 서식 HTML 이거나 빈 값(= 키 지움 · 모달 commitModalSlot 과 같은 규약)
+  if ((block.dataset.text || '') === next && (block.dataset.textHtml || '') === nextHtml) return false;
   block.dataset.text = next;
+  if (nextHtml) block.dataset.textHtml = nextHtml; else delete block.dataset.textHtml;
   return true;
+}
+
+/* 372(현빈 12173③) — 부분 서식 줄 나눔: dataset.textHtml 을 렌더마다 다시 sanitize(변조 대비 · 모달 _textHtml 과 같은 규약) →
+   맨 위 <br> 로 줄을 나눔 → quoteLines 와 같은 규약(zwsp·앞뒤 공백 걷어 빈 줄은 건너뜀). 키가 없거나 안내문구면 null(평문 길). */
+/* 372② — 텍스트블럭 부분 서식과 같은 꼴: 점(span.tb-dot + --tb-dot-i) · 글로우(span.tb-glow) · 크기(font-size px · 좁히는 표). B/I/U/S·색·굵기 = 기본 명부.
+   ⛔글꼴(font-family)은 안 열었다 — 공용 sanitizer 에 그 값을 재는 자가 없다(명부 = tests/unit/annot-label-rich-text-1017t1h3 가 잠금) ⇒ 지디 판단 몫. */
+const QUOTE_RICH_TEXT_OPTS = Object.freeze({ classes: Object.freeze(['tb-hl', 'tb-dot', 'tb-glow']), styleProps: Object.freeze(['--tb-dot-i', 'font-size']) });
+function quoteHtmlLines(block) {
+  const raw = block?.dataset?.textHtml;
+  if (!raw || quoteIsPlaceholder(block)) return null;
+  const t = document.createElement('template');
+  t.innerHTML = sanitizeRichTextHtml(raw, QUOTE_RICH_TEXT_OPTS);
+  const out = []; let cur = document.createElement('div');
+  const push = () => { if (cur.textContent.replace(/\u200b/g, '').trim() !== '') out.push(cur.innerHTML.trim()); cur = document.createElement('div'); };
+  for (const n of [...t.content.childNodes]) { if (n.nodeName === 'BR') push(); else cur.appendChild(n); }
+  push();
+  return out;
 }
 
 window.makeQuoteBlock = makeQuoteBlock;
 window.addQuoteBlock = addQuoteBlock;
 window.renderQuoteBlock = renderQuoteBlock;
 window.commitQuoteText = commitQuoteText;
+window.QUOTE_RICH_TEXT_OPTS = QUOTE_RICH_TEXT_OPTS;
 window.quoteLines = quoteLines;
 window.quoteShapeOf = quoteShapeOf;
 window.quoteIsPlaceholder = quoteIsPlaceholder;
@@ -694,7 +745,7 @@ window.QUOTE_LIMITS = QUOTE_LIMITS;
 window.clampQuote = clampQuote;
 
 export {
-  makeQuoteBlock, addQuoteBlock, renderQuoteBlock, commitQuoteText,
+  makeQuoteBlock, addQuoteBlock, renderQuoteBlock, commitQuoteText, QUOTE_RICH_TEXT_OPTS, quoteHtmlLines,
   quoteLines, quoteShapeOf, quoteIsPlaceholder, _qtState, quoteStrokeOf,
   /* ★quoteShapesAll·quoteUserShapes 는 ★선언 자리에서 `export function` 으로 나간다 — ⛔여기 또 적으면 중복 export 다 */
   QUOTE_SHAPES, QUOTE_SHAPE_KEYS, QUOTE_DEFAULTS, QUOTE_LIMITS, clampQuote,
