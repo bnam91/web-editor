@@ -522,8 +522,11 @@
      이 세척기 «그대로»에 묻는다 ⇒ 벗기는 목록은 serializeCleanRoot 한 벌(따로 적은 이름 목록 0).
      변이 하나를 얕은 사본 둘(지금 값 · 옛 값)로 씻어 견준다 — 같으면 저장본에 안 닿는다. 붙고/떨어진 노드는 씻고 사라지면 안 닿는다.
      사본은 빈 문서에 만든다(그림 src 를 다시 받지 않게). 조상·자손이 있어야 걸리는 규칙(.section-toolbar [onclick] 등)은 못 봐 «편집»으로 남는다(안전 쪽).
-     shortcut: 속성 합이 PROBE_MAX 넘는 요소(큰 data URL)는 묻지 않고 편집으로 센다, 그런 판의 열기 저장이 나오면 그 속성만 따로 견줘라. */
+     속성 합이 PROBE_MAX 넘는 요소(큰 data URL)는 값 견주기를 안 하고 «통째로 벗겨지나»만 묻는다 — 큰 값(4096자 넘음)은 앞 64자만 남긴 사본으로(벗김 규칙은
+     class·키 있음으로만 가린다 · 값 길이·꼬리를 보는 규칙 0 · 413 지디 261205). 통째로 안 벗겨지면 그대로 편집(N6).
+     ★413 실측: 하프톤 덮개(img.asset-halftone · 2.4~8MB PNG)가 열 때 창 뒤에 붙어 열기만으로 저장됐다(인텔 c56 8/8). */
   const PROBE_MAX = 262144;
+  const PROBE_KEEP = 64, PROBE_CUT = 4096;   // 4096 넘는 값만 앞 64자로(class·style 같은 짧은 값은 그대로 — 벗김 규칙이 읽는다)
   let _probeDoc = null;
   /* 묶음 하나에 한 번: 요소 → (속성 → 묶음 안 «첫» oldValue = 묶음 앞 값) · 이름공간 속성(xlink:href 등)이 낀 요소 = null(묻지 않고 편집 · 안전 쪽) — 묶음 B 개를 탐침마다 다시 훑으면 2·B²(리뷰 r1 ②) */
   const _ctxs = new WeakMap();
@@ -550,6 +553,8 @@
     const cleaned = (el) => { const w = doc.createElement('div'); w.appendChild(el); serializeCleanRoot(w); return w.innerHTML; };
     try {
       const big = (el, extra) => { let n = extra; for (const a of el.attributes) n += a.value.length; return n > PROBE_MAX; };
+      const cut = (v) => (v != null && v.length > PROBE_CUT ? v.slice(0, PROBE_KEEP) : v);
+      const lite = (el) => { const c = doc.createElementNS(el.namespaceURI, el.localName); for (const a of el.attributes) c.setAttributeNS(a.namespaceURI, a.name, cut(a.value)); return c; };
       if (m.type === 'attributes') {
         const ctx = _batchCtx(batch || [m]);
         if (ctx.verdict.has(t)) return ctx.verdict.get(t);   // 요소별 판정 — 두 감시자(세대·자동저장)가 한 묶음에서 나눠 쓴다
@@ -560,12 +565,16 @@
           const was = doc.importNode(t, false);
           for (const [name, ov] of olds) { if (ov === null) was.removeAttribute(name); else was.setAttribute(name, ov); }
           v = cleaned(doc.importNode(t, false)) === cleaned(was);
+        } else if (olds) {   // 큰 요소 — 지금도 묶음 앞도 «통째로» 벗겨질 때만 중립(class 를 떼 벗김에서 빠지는 변이는 편집으로 남는다)
+          const was = lite(t);
+          for (const [name, ov] of olds) { if (ov === null) was.removeAttribute(name); else was.setAttribute(name, cut(ov)); }
+          v = cleaned(lite(t)) === '' && cleaned(was) === '';
         }
         ctx.verdict.set(t, v);
         return v;
       }
       const nodes = [...m.addedNodes, ...m.removedNodes];
-      return nodes.length > 0 && nodes.every((n) => n.nodeType === 1 && !big(n, 0) && cleaned(doc.importNode(n, false)) === '');
+      return nodes.length > 0 && nodes.every((n) => n.nodeType === 1 && cleaned(big(n, 0) ? lite(n) : doc.importNode(n, false)) === '');
     } catch (_) {
       return false;   // 모르면 편집
     } finally {
