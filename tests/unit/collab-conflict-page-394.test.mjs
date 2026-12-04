@@ -1,7 +1,8 @@
 /* 394 COLLAB-CONFLICT-PAGE-MISMATCH-01 — resolveConflict 가 충돌의 페이지를 안 본다(키 'pageId::secId' · 찾기는 지금 페이지만)
  *   실행: node --test tests/unit/collab-conflict-page-394.test.mjs · 소스에서 resolveConflict 하나만 떠서 가짜 클로저로 돌린다(DOM 0)
  *   ㉮ 다른 페이지 충돌 고름 → 지금 페이지 같은 id 섹션 안 바뀜   ㉯ 충돌 남음   ㉰ 알림 한 번(«그 페이지를 열어 주세요»)
- *   ㉱ 지금 페이지에 id 없음 → 충돌 남음 + 같은 알림
+ *   ㉱ 다른 페이지 충돌 · 지금 페이지에 id 없음 → 충돌 남음 + 같은 알림
+ *   ㉳ 같은 페이지 · 섹션 지움 → 충돌 사라짐 · missing emit 한 번 · 알림 0(지디 판정 ㉯)
  *   ㉲ 양성대조 — 같은 페이지 충돌 고름 = 지금처럼 바뀜 · 충돌 지움 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,8 +43,8 @@ test('㉮㉯㉰ 다른 페이지 충돌 고름 → 안 넣음 · 충돌 남음 �
   assert.equal(s.toasts.filter((t) => t.includes('그 페이지를 열어 주세요')).length, 1, `★㉰ 알림 한 번 아님 · 받은 ${JSON.stringify(s.toasts)}`);
 });
 
-test('㉱ 지금 페이지에 id 없음 → 충돌 남음 + 같은 알림', () => {
-  const s = scene({ conflictPage: 'pg_a', onCanvas: false });
+test('㉱ 다른 페이지 충돌 · 지금 페이지에 id 없음 → 충돌 남음 + 같은 알림(지디 판정 ㉯ — 같은 페이지 없음은 ㉳)', () => {
+  const s = scene({ conflictPage: 'pg_b', onCanvas: false });
   const r = s.run('theirs');
   assert.equal(r, false);
   assert.ok(s._conflicts.has(s.key), '★㉱ «missing» 으로 충돌이 조용히 지워짐');
