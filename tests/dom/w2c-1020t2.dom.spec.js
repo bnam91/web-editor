@@ -16,6 +16,11 @@ const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const log = (k, v) => console.log(`W2C ${k} ${JSON.stringify(v)}`);
+/* ★기대 바뀜(399 W2C-OVERLAY-DRAG-SNAPBACK-01 · 지디 261204 GO = 시험 전제 낡음) — 180 AUDIT1128-OVERLAY-DROP-LAG-01(ee663f2b8 · 현빈 11375
+   «놓을 때 커서보다 뒤에 놓임» · 미카사 69판 실앱 확인): 끄는 동안 탄성(저항)은 그대로, «놓는 순간» 저항 구간 축만 커서 자리로 간다(overlay-float.js bindFloatMoveDrag onUp).
+   ⇒ 놓을 때 튐 = 축마다 0(안 튐) 이거나, 튄 축은 끝 자리 = 커서 이동(120, 60 화면px · ±1)이면 0 으로 센다. 첫 빨강 = ee663f2b8(인텔 836ca691d 초록 · ee663f2b8 x +30). */
+const DRAG_CURSOR = [120, 60];
+const drop180 = (snapBack, total) => snapBack.map((s, i) => (s === 0 || Math.abs(total[i] - DRAG_CURSOR[i]) <= 1 ? 0 : s));
 
 async function boot(page) {
   const errs = await bootApp(page);
@@ -298,7 +303,7 @@ test('F4 ★오버레이 모달 끌기의 다섯 수 — 오버레이 텍스트 
   expect([out['overlay-text'].stillTicks, out['overlay-text'].snapBack, out['overlay-text'].drg.ev.dragstart], '★전제(견줄 것): 오버레이 텍스트는 따라오고 안 튄다').toEqual([0, [0, 0], 0]);
   for (const k of ['overlay-modal-edge', 'overlay-modal-center']) {
     const m = out[k];
-    expect([m.stillTicks, m.snapBack, m.drg.ev.dragstart], `${k}: [안 따라온 틱 · 놓을 때 튐 · 네이티브 끌기] — 텍스트와 다르다`).toEqual([0, [0, 0], 0]);
+    expect([m.stillTicks, drop180(m.snapBack, m.total), m.drg.ev.dragstart], `${k}: [안 따라온 틱 · 놓을 때 튐(커서 자리 아닌 것 · 180 ee663f2b8) · 네이티브 끌기] — 텍스트와 다르다`).toEqual([0, [0, 0], 0]);
   }
 });
 
@@ -399,7 +404,7 @@ test('F4b ★오버레이 모달이 ⌘Z · 재열기 · 패널 변경 뒤에도
   out.lost = { undo: lost(out.S_undo), reopen: lost(out.S_reopen), panel: lost(out.S_panel) };
   log('F4b', out);
   for (const k of ['dragEdge1', 'dragEdge2', 'dragCenter']) {
-    expect([out[k].stillTicks, out[k].snapBack, out[k].dragstart], `${k}: [안 따라온 틱 · 놓을 때 튐 · 네이티브 끌기]`).toEqual([0, [0, 0], 0]);
+    expect([out[k].stillTicks, drop180(out[k].snapBack, out[k].total), out[k].dragstart], `${k}: [안 따라온 틱 · 놓을 때 튐(커서 자리 아닌 것 · 180 ee663f2b8) · 네이티브 끌기]`).toEqual([0, [0, 0], 0]);
   }
   ok(out.S_end, '끝');
   /* ⑶ 자(지디 2026-10-21 폭 ⑵) — 오버레이 직후(S0) 인라인 중 ⌘Z · 재열기 · 패널 변경 뒤 사라지거나 바뀐 것 0 */
