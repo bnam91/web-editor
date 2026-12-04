@@ -595,9 +595,11 @@ async function insertTemplate(tpl, opts = {}) {
     ss._subSecBound = false;
     /* ★E104(2026-10-05) — 안쪽 [id] 도 «전부» 새로 준다(붙여넣기 editor.js _bindPastedEl 과 같은 규칙: 접두어_임의 7자).
      *   전엔 바깥 ss.id 만 바꿔 안쪽 글자 프레임·글자 블럭 id 가 템플릿을 뜬 «원본과 같았다»(실측: 원본이 문서에 있으면 중복 2). */
+    const _zl = window.OverlayFloat?.holdLayerAnchors?.(ss);   // 371 리뷰 r2 N2 — 닻 id 옛→새
     ss.querySelectorAll('[id]').forEach(el => {
       el.id = `${el.id.split('_')[0] || 'el'}_${Math.random().toString(36).slice(2, 9)}`;
     });
+    _zl?.();
 
     /* frame-block은 row 안에 있어야 함 — ★E104: row > 프레임(«col» 없이).
      *   옛 꼴 row > col > 프레임은 넣은 프레임이 «클릭해도 안 골라졌다»(실측 변이 v3: col 만 풀면 프레임·안 글자 클릭이 원본과 같아짐 ·
@@ -663,10 +665,12 @@ async function insertTemplate(tpl, opts = {}) {
   _tplStripPath(sec);         // ★템플릿 전용 이름표 제거(형제 셋 공통)
   _tplStripLinks(sec);        // ★스크래치 링크 토큰 제거 — anchorSec.after/appendChild «전»(이미 등록된 템플릿의 토큰도 여기서 막힌다)
   sec.id = genId('sec');
+  const _zl = window.OverlayFloat?.holdLayerAnchors?.(sec);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   sec.querySelectorAll('[id]').forEach(el => {
     const prefix = el.id.split('_')[0] || 'el';
     el.id = genId(prefix);
   });
+  _zl?.();
 
   // 섹션 번호 갱신
   const secList = canvasEl.querySelectorAll('.section-block');

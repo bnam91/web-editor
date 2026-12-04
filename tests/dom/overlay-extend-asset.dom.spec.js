@@ -86,7 +86,7 @@ function blocksCss(oldZIndex) {
     throw new Error('★음성대조 치환 앵커를 못 찾음 — editor-blocks.css 의 오버레이 z-index 선택자가 바뀌었으면 여기도 고쳐라');
   }
   return BLOCKS_CSS.replace(NEW_ZIDX_SELECTOR, OLD_ZIDX_SELECTOR)
-                   .replace('z-index: 80 !important;', 'z-index: 80;');
+                   .replace('z-index: var(--ovz, 80) !important;', 'z-index: var(--ovz, 80);');   // 371 — 80 은 --ovz 기본값(층 올린 흐름이 없으면 그대로 80)
 }
 
 function harness({ oldZIndex = false } = {}) {

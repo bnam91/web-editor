@@ -210,7 +210,12 @@
      선례: 같은 파일 `.shape-block.shape-redact { z-index: 3 !important }` (「층이 선택 여부에
      흔들리면 안 된다」는 같은 이유). 「섹션 직속」이라는 구조는 선택자에 그대로 남겨 둔다
      (오버레이의 불변식이 그것이다 — sec.appendChild, js/overlay-float.js enterFloat). */
-  z-index: 80 !important;
+  z-index: var(--ovz, 80) !important;   /* 371 — 층 올린 흐름 블럭이 있을 때만 그 아래 칸 떠 있는 것에 --ovz(80 미만 · js/overlay-float.js applySectionLayers) · 없으면 80 그대로 */
+}
+/* 371 ZORDER-BRACKET-IN-SECTION-01 — 흐름 단위의 그리는 층(data-z-layer · 흐름 자리는 그대로). 고른 글상자 z 2 보다 세야 해 !important(위 오버레이 규칙과 같은 까닭). */
+.section-block > .section-inner > [data-z-layer] {
+  position: relative;
+  z-index: var(--flz, auto) !important;
 }
 /* ★프라이버시 — «가림막 오버레이»는 다른 오버레이보다 한 층 위다 (2026-09-20, int/0920b QA 반영).
    위 규칙이 «오버레이 전부»를 80 한 층에 모아 놓아서, 같은 층 안에서는 «나중에 띄운 것»
@@ -225,7 +230,7 @@
      transform-조상 규칙까지 같이 올려야 해서 사정거리가 다르다(0920b 보고서에 별건으로 올렸다). */
 .section-block > .shape-block.shape-redact[data-overlay-block="true"],
 .section-block > [data-overlay-block="true"]:has(.shape-block.shape-redact) {
-  z-index: 81 !important;
+  z-index: 81 !important;   /* 371 리뷰 r1 H1 — 흐름 층(--flz ≤ 79)·떠 있는 것(--ovz ≤ 80)과 무관하게 고정 · 가림막은 늘 맨 위 */
 }
 /* ★프라이버시(2026-09-15, a1-a3 지적 — e0ba9c7 의 export-only 수정을 «라이브 화면»까지
  * 넓힌다): .shape-block.shape-redact 는 선택 여부와 무관하게 z-index:3 을 받지만(위쪽

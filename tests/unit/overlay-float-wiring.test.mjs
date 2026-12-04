@@ -174,7 +174,7 @@ test('T5-b ★띄우는 동안 음수 마진을 걷어내고 이탈 때 되돌�
 
 test('T6 ★CSS z-index 규칙이 타입 비의존이다(도형 래퍼·에셋도 클릭이 닿는다)', () => {
   const css = readSrc(ROOT, 'css/editor-blocks.css');
-  assert.match(css, /\.section-block > \[data-overlay-block="true"\] \{[\s\S]{0,1400}?z-index: 80 !important;/,
+  assert.match(css, /\.section-block > \[data-overlay-block="true"\] \{[\s\S]{0,1400}?z-index: var\(--ovz, 80\) !important;/,   // 371 — 80 = --ovz 기본값(층 올린 흐름 블럭이 있을 때만 그 아래 칸이 80 미만)
     'z-index 규칙이 타입 한정이거나 선택 상태 규칙에 진다 — 고르는 순간 본문 밑으로 깔린다\n' +
     '  (2026-09-20 라이브 실측: .asset-block.selected{z-index:2} · .frame-block[data-text-frame]:has(.text-block.selected){z-index:2} 가 이겼다)');
   assert.doesNotMatch(css, /^\[data-overlay-block="true"\] \{/m,
