@@ -254,6 +254,7 @@ function ungroupBlock(groupEl) {
       }
     });
     groupEl.remove();
+    window.OverlayFloat?.passLayerAnchor?.(groupEl.id, _secEl, kids.filter(c => c.parentElement === _secEl).pop());   // 371 리뷰 r2 N6 — 닻 그룹을 풀면 자식이 T 아래 그대로
     /* 끌기 처리기는 바인드 때의 position 으로 갈린다(absolute 면 좌표 끌기 · 흐름이면 HTML5) ⇒ 푼 자식만 새로 태어나게 해 다시 묶는다. 맨몸 블록은 끌어내기처럼 줄로 감싼다.
        ⛔rebindAll 금지 — 안 바꾼 프레임까지 _subSecBound 를 풀어 리스너가 겹치고(⌘클릭이 두 번 돌아 선택이 안 된다) 옵션 없이는 이력도 지운다. */
     _flowed.forEach(c => {

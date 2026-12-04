@@ -1837,10 +1837,12 @@ function _bindPastedEl(el) {
   //   actorId 조각을 붙인다. 옛 꼴 `${prefix}_${rand()}` 는 actorId 를 뺐다 — 아래 자유배치 갈래 주석(«전역 genId 를 써야 actorId 조각이 붙는다»)이
   //   이 문에서는 거짓이었다(소비자 10 자리 전부). gradient-block-genid 규약과 같다. genId 가 없을 때만 옛 꼴.
   const _newId = (p) => (typeof window.genId === 'function' ? window.genId(p) : `${p}_${rand()}`);
+  const _zl = window.OverlayFloat?.holdLayerAnchors?.(el);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   el.querySelectorAll('[id]').forEach(child => {
     const prefix = child.id.split('_')[0] || 'el';
     child.id = _newId(prefix);
   });
+  _zl?.();
   if (el.id) {
     const prefix = el.id.split('_')[0] || 'el';
     el.id = _newId(prefix);
@@ -2106,11 +2108,13 @@ function _panelFollowsPasted(roots) {
 function _clipSan(h) { try { return window.sanitizeCanvasHtml(h || ''); } catch (e) { console.warn('[paste] 정리 실패 — 건너뜀', e); window.showToast?.('⚠️ 안전하게 읽지 못한 조각은 붙이지 않았습니다'); return ''; } }
 function _insertPastedSection(el, refSection) {
   const genIdFn = window.genId || ((p) => p + '_' + Math.random().toString(36).slice(2, 9));
+  const _zl = window.OverlayFloat?.holdLayerAnchors?.(el);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   el.id = genIdFn('sec');
   el.querySelectorAll('[id]').forEach(child => {
     const prefix = child.id.split('_')[0] || 'el';
     child.id = genIdFn(prefix);
   });
+  _zl?.();
   /* [#16-DUP] 링크된 섹션의 사본에는 «스크래치 사본»을 딸려 보낸다(안 그러면 한 이미지를
      두 섹션이 쥐어 링크체인이 2개가 된다 — 현빈 2026-09-08 발주).
      ★★반드시 여기 — el 이 아직 temp 안(분리 상태)일 때 부른다. DOM 에 «넣은 뒤» 부르면

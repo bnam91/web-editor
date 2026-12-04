@@ -175,8 +175,12 @@ test('Z11 ★내보내기 Figma JSON — 층을 올려도 371 전과 같다(회�
 
 /* ── 리뷰 r1(~/.gd-work/371-zlayer-r1-261203.md · 대성 261203) 빨강 ── */
 const selFloat = (page, tag) => page.evaluate((tag) => { const u = document.querySelector(`#sZ [data-probe="${tag}"]`); window.deselectAll(); (u.querySelector('.shape-block') || u).classList.add('selected'); }, tag);
-const probeAt = (page, dx) => page.evaluate((dx) => {
-  const t = document.querySelector('#sZ [data-probe="T"]').getBoundingClientRect(), k = document.getElementById('sZ').getBoundingClientRect().width / document.getElementById('sZ').offsetWidth;
+// addSection 의 smooth 스크롤이 끝나기 전에 재면 sZ 가 화면 밖 → elementFromPoint null(Z21 ×20 3/20 · 층 값은 맞았다). 멈출 때까지 기다린 뒤 즉시 스크롤로 들인다
+const probeAt = (page, dx) => page.evaluate(async (dx) => {
+  const sec = document.getElementById('sZ'), f = () => new Promise((r) => requestAnimationFrame(r));
+  for (let i = 0, y = NaN; i < 120; i++) { await f(); const y2 = sec.getBoundingClientRect().top; if (y2 === y) break; y = y2; }
+  sec.scrollIntoView({ block: 'start' });
+  const t = document.querySelector('#sZ [data-probe="T"]').getBoundingClientRect(), k = sec.getBoundingClientRect().width / sec.offsetWidth;
   const e = document.elementFromPoint(t.left + dx * k, t.top + 100 * k); return e?.closest('[data-probe]')?.dataset.probe || null; }, dx);
 
 test('Z12 ★H1 가림막(S1 = shape-redact)은 층을 올려도 늘 맨 위 — 나중 띄운 S2·올린 T 가 못 덮는다(z 81 고정)', async ({ page }) => {
@@ -303,7 +307,10 @@ test('Z21 ★N3 닻(S2)을 다른 섹션으로 옮기면 지우기와 같다 —
   expect(await topAt(page), '[전제] T 가 S1 S2 위').toEqual({ P: 'T', Q: 'T' });
   await page.evaluate(async () => { const s2 = await window.addSection(); s2.id = 'sZ2'; s2.appendChild(document.querySelector('#sZ [data-probe="S2"]')); window.pushHistory('닻 옮김'); });
   await raf(page);
-  expect(await probeAt(page, 50), '★닻을 옮겼더니 T 가 손 안 댄 S1 밑으로 떨어졌다').toBe('T');
+  const dbg = await page.evaluate(() => { const T = document.querySelector('#sZ [data-probe="T"]'), S1 = document.querySelector('#sZ [data-probe="S1"]'), t = T.getBoundingClientRect(), k = document.getElementById('sZ').getBoundingClientRect().width / document.getElementById('sZ').offsetWidth;
+    const e = document.elementFromPoint(t.left + 50 * k, t.top + 100 * k);
+    return { hit: e ? `${e.tagName}#${e.id}.${[...e.classList].join('.')}` : null, sel: [...document.querySelectorAll('.selected')].map((x) => x.id || x.className).join(','), zl: T.dataset.zLayer, s1: S1.id, flz: T.style.getPropertyValue('--flz'), ovz: S1.style.getPropertyValue('--ovz'), zT: getComputedStyle(T).zIndex, zS1: getComputedStyle(S1).zIndex }; });
+  expect(await probeAt(page, 50), `★닻을 옮겼더니 T 가 손 안 댄 S1 밑으로 떨어졌다 ${JSON.stringify(dbg)}`).toBe('T');
 });
 
 test('Z22 ★N5 다시 잡은 닻에 id 가 없어도 층이 안 풀린다(_ensureId)', async ({ page }) => {

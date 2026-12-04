@@ -734,6 +734,7 @@ function redo() {
 }
 
 function clearHistory() {
+  window.OverlayFloat?.reconcileLayers?.();   // 371 리뷰 r2 N7 — 열 때 층을 다시 읽는다(첫 push 전 패널·⌘] 가 낡은 값을 안 읽게 · 키 없는 문서는 쓰기 0)
   // 초기 상태를 스냅샷으로 저장해 첫 번째 액션도 Undo 가능하게 함
   // 프로젝트 격리: 이전 프로젝트에서 누적된 원격 키 잔량을 버린다(빈 셋으로 초기화).
   _remoteSinceCheckpoint = new Set();

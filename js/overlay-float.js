@@ -129,9 +129,9 @@ export function flowOverlaps(unit) {
 }
 /** ⌘] = dir 'down'(앞으로) · ⌘[ = 'up' · toEnd = ⌘⌥(섹션 안 맨 앞/맨 뒤). 돌려줌: null = 흐름 갈래로 · 'end' = 더 갈 곳 없음 · 수 = 새 층 */
 export function planFlowLayer(unit, dir, toEnd) {
-  const k = flowLayerK(unit), ov = flowOverlaps(unit);
+  const ovs = _ovsOf(unit.closest('.section-block')), cap = _capOf(ovs), k = flowLayerK(unit);
+  const ov = flowOverlaps(unit).filter((i) => i <= cap);   // 리뷰 r2 N4 — 가림막(과 그 뒤)만 겹치면 겹침 없음과 같다 = 371 전 흐름 순서
   if (!ov.length) return (k && dir === 'up') ? 0 : null;   // L3 — 올린 채 안 겹치게 된 단위는 ⌘[ 로 층을 내린다
-  const ovs = _ovsOf(unit.closest('.section-block')), cap = _capOf(ovs);
   let nk;
   if (dir === 'down') nk = toEnd ? cap : ov.find((i) => i > k && i <= cap);
   else if (toEnd) nk = 0;
@@ -148,11 +148,14 @@ export function setFlowLayer(unit, nk) {
 /* 닻 다시 잡기(리뷰 r1 M1·M2) — 마지막으로 적은 칸 값(--ovz < --flz = T 아래였던 것)이 «그때의 아래 묶음»을 들고 있다.
    ㉠ 닻이 다른 섹션에 있다(붙여넣기·끌어 옮김) → 층 0 ㉡ 닻이 이 섹션 떠 있는 것에서 빠졌다(지움·풀기·묶기) → 아래였던 것 중 남은 맨 뒤
    ㉢ 아래 묶음이 앞에서부터 이어지지 않는다(떠 있는 것 순서를 바꿨다) → 고른(옮긴) 것을 뺀 아래였던 것 중 맨 뒤 — 손 안 댄 것과 T 의 위아래는 그대로. */
+const _homeOf = new WeakMap();   // 단위 → 마지막으로 층을 받은 섹션(런타임만 · 저장 안 함 · 끌어 옮긴 T 와 떠난 닻을 가른다)
 function _reanchor(u, sec, ovs) {
   const id = u.dataset.zLayer, a = ovs.find((o) => o.id === id), flz = parseInt(u.style.getPropertyValue('--flz'), 10);
   const below = (o) => { const v = parseInt(o.style.getPropertyValue('--ovz'), 10); return v < flz; };
   if (a && (isNaN(flz) || !ovs.some((o, i) => i && below(o) && !below(ovs[i - 1])))) return a;
-  if (!a) { const el = id && document.getElementById(id); if ((el && el.closest('.section-block') !== sec) || isNaN(flz)) return null; }
+  if (!a) { const el = id && document.getElementById(id);
+    const stayed = _homeOf.has(u) ? _homeOf.get(u) === sec : ovs.some(below);   // 리뷰 r2 N3 — T 는 그대로고 닻만 다른 섹션으로 갔으면 지우기와 같은 길
+    if (isNaN(flz) || (el && el.closest('.section-block') !== sec && !stayed)) return null; }
   const moved = (o) => !!(o.matches('.selected') || o.querySelector('.selected'));
   return ovs.filter((o) => below(o) && !(a && moved(o))).pop() || null;
 }
@@ -161,8 +164,9 @@ export function applySectionLayers(sec) {
   if (!sec?.classList?.contains('section-block')) return;
   const ovs = _ovsOf(sec), inner = sec.querySelector(':scope > .section-inner');
   const lifted = inner ? [...inner.querySelectorAll(':scope > [data-z-layer]')] : [];
-  lifted.forEach((u) => { const a = _reanchor(u, sec, ovs); if (a) u.dataset.zLayer = a.id; else _dropLayer(u); });
+  lifted.forEach((u) => { const a = _reanchor(u, sec, ovs); if (!a) _dropLayer(u); else if (u.dataset.zLayer !== _ensureId(a)) u.dataset.zLayer = a.id; });   // 리뷰 r2 N1 같은 값은 안 쓴다(변이 0 · 130 값싼 문) · N5 id 없는 닻
   const live = lifted.filter((u) => flowLayerK(u) > 0);
+  live.forEach((u) => _homeOf.set(u, sec));
   lifted.forEach((u) => { if (!live.includes(u)) _dropLayer(u); });
   const ks = [...new Set(live.map(flowLayerK))].sort((a, b) => a - b), base = 80 - 2 * ks.length;
   const band = (i) => ks.filter((k) => k < i).length;   // 떠 있는 것 i 아래에 낀 흐름 층 수
@@ -179,6 +183,19 @@ export function reconcileLayers() {
   });
   document.querySelectorAll('.section-block > [data-overlay-block][style*="--ovz"]').forEach((o) => secs.add(o.parentElement));
   secs.forEach(applySectionLayers);
+}
+/** 리뷰 r2 N2 — id 를 새로 주는 사본(섹션 ⌘D·붙여넣기·변형·템플릿) «앞»에서 부른다: 닻을 요소로 쥐고, 돌려준 함수를 id 재발급 «뒤»에 부르면 새 id 로 옮겨 적는다(옛→새 지도) */
+export function holdLayerAnchors(root) {
+  const pairs = [...(root?.querySelectorAll?.('[data-z-layer]') || [])].map((u) => [u, root.querySelector(`#${CSS.escape(u.dataset.zLayer)}`)]).filter(([, a]) => a);
+  return () => pairs.forEach(([u, a]) => { u.dataset.zLayer = a.id; });
+}
+/** 리뷰 r2 N6 — 닻(그룹)을 풀었다: 그 자리에 선 마지막 자식이 닻을 잇는다(Figma — 푼 자식은 그룹의 z 자리 그대로) */
+export function passLayerAnchor(fromId, sec, to) {
+  if (!fromId || !to || !sec) return;
+  const us = sec.querySelectorAll(`:scope > .section-inner > [data-z-layer="${CSS.escape(fromId)}"]`);
+  if (!us.length) return;
+  us.forEach((u) => { u.dataset.zLayer = _ensureId(to); });
+  applySectionLayers(sec);
 }
 
 /* 드래그로 움직인 좌표를 열려 있는 패널의 X/Y 칸에 되비친다 — block-drag.js:561 과 «같은 꼴»
@@ -1234,7 +1251,7 @@ function _flowXYHTML(prefix) {
 /* classic script / 타 모듈용 전역 — 이름은 «옛 이름 그대로» 유지한다(block-drag.js 가 부른다). */
 if (typeof window !== 'undefined') {
   window._bindOverlayMoveDrag = bindFloatMoveDrag;
-  window.OverlayFloat = { flowLayerUnitOf, flowLayerK, flowOverlaps, planFlowLayer, setFlowLayer, applySectionLayers, reconcileLayers, posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
+  window.OverlayFloat = { flowLayerUnitOf, flowLayerK, flowOverlaps, planFlowLayer, setFlowLayer, applySectionLayers, reconcileLayers, holdLayerAnchors, passLayerAnchor, posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
   /* ★1020t2f3 — 스티커 끌기(classic script js/sticker-select.js)가 오버레이와 «같은 탄성 곡선»을 쓰게 낸다.
      ⛔사본을 만들지 않는다 — 곡선이 둘이면 손맛이 조용히 갈라진다(T-068 이 이동·크기조절을 한 벌로 묶은 까닭과 같다). */
   window.OverlayFloat.elastic = { clamp: _elasticClampToSection, axisInverse: _elasticAxisInverse, zoneScreenPx: OVERLAY_RESIST_ZONE_SCREEN_PX };
