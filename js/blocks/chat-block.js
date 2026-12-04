@@ -15,6 +15,7 @@ import { escHtml } from '../props/_helpers.js';   // 저장본 색 → style 속
 import { safeImgSrc } from './zoom-geometry.js';   // 저장본 src → 마크업(모르는 값은 빈 값)
 import { sanitizeRichTextHtml } from '../util/sanitize-rich-text.js';   // msg.text = 평문 또는 줄 거울 HTML(lnTextMirrorHtml) → 공용 세척기
 import { cssFillToSvg, isCssGradient } from '../util/css-grad-svg.js';   // grad 3/5 — 꼬리 SVG 그라데이션(Modal·Laurel 과 한 길)   // ⛔사본을 되만들지 마라 — 그 파일 머리말의 까닭(두 벌이었다)
+import { parseGradientStrict } from '../props/gradient-model.js';   // GRAD-BG-5 ③ — MCP bgLeft/bgRight 그라데이션 = 피커 문법 허용 목록(modal 과 한 검사기)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
@@ -612,8 +613,10 @@ function updateChatBlock(blockId, partial = {}, opts = {}) {
     }
     if (typeof partial[key] !== 'string') return { ok: false, code: 'INVALID', message: `${key} must be string` };
     const v = partial[key].trim();
-    if (v.length === 0 || v.length > 64) return { ok: false, code: 'INVALID', message: `${key} length invalid` };
-    if (!_colorRe.test(v)) return { ok: false, code: 'INVALID', message: `${key} invalid color (allowed: #hex | rgb(a)/hsl(a)() | transparent)` };
+    /* GRAD-BG-5 ③ — 패널이 그라데이션을 받는 말풍선 배경만 · 허용 목록 = 피커 문법(modal _mdlBgOk 꼴 · conic 은 꼬리 SVG 가 못 그려 거절) */
+    const grad = (key === 'bgLeft' || key === 'bgRight') && /^(linear|radial)-gradient\(/.test(v) && !!parseGradientStrict(v);
+    if (v.length === 0 || (v.length > 64 && !grad)) return { ok: false, code: 'INVALID', message: `${key} length invalid` };
+    if (!grad && !_colorRe.test(v)) return { ok: false, code: 'INVALID', message: `${key} invalid color (allowed: #hex | rgb(a)/hsl(a)() | transparent${key === 'bgLeft' || key === 'bgRight' ? ' | linear/radial-gradient(picker syntax)' : ''})` };
     block.dataset[datasetKey] = v;
     applied[key] = v;
     return null;

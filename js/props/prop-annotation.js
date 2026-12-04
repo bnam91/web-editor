@@ -224,7 +224,11 @@ function _annotApplyToSelection(block, prop, value) {
 function _applyAnnotLabelBoxStyle(label, st) {
   label.style.fontSize     = st.labelFontSize + 'px';
   label.style.color        = st.labelColor;
-  label.style.background   = st.labelBg;
+  /* GRAD-BG-5 ① — background 단축은 그림·크기·반복·위치까지 되돌린다 ⇒ 색 칸과 그림 칸만 쓴다(단색 → 우리가 넣은 그라데이션 그림만 걷음) */
+  const g = _gradOf(st.labelBg);
+  label.style.backgroundColor = g ? 'transparent' : st.labelBg;
+  if (g) label.style.backgroundImage = g;
+  else if (/gradient\(/i.test(label.style.backgroundImage)) label.style.backgroundImage = '';
   label.style.borderColor  = st.labelBorderColor;
   label.style.borderStyle  = st.labelBorderStyle;
   label.style.borderWidth  = st.labelBorderWidth + 'px';
