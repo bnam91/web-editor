@@ -170,7 +170,7 @@ test('G4 Modal 배경 — 만들 때 그라데이션 · 꼬리 data:svg 정의 �
   expect(r.key, '★만들 때 검사가 그라데이션을 안 버린다').toBe(GRAD);
   const G2C = 'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)';
   const pk = await pickGrad(page, { blockId: 'mdG', show: 'showModalProperties', field: 'mdl-bg', css: G2C });
-  expect(pk, '모달 패널 피커 = 그라데이션 탭 · 시드').toEqual({ modes: 'solid,gradient', seed: true });
+  expect(pk, '모달 패널 피커 = 그라데이션 탭 · 시드').toEqual({ modes: 'solid,gradient,image', seed: true });
   expect(r.bgi).toContain('linear-gradient');
   expect(r.svg).toMatch(/<linearGradient id="mdl-tg" gradientUnits="userSpaceOnUse"/);
   expect(r.svg).toMatch(/fill="url\(#mdl-tg\)"/);
