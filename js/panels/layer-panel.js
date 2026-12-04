@@ -15,7 +15,8 @@ const _expandedRowGroupIds = new Set();
 window._layerGroupExpanded = (id) => _expandedRowGroupIds.has(id);
 /* 캔버스에서 그리드 칸 안 블럭을 고르면 그 칸까지 펼친다(Figma 꼴) — 안 그린 칸이면 그때 그린다. 그 블럭의 레이어 줄을 돌려준다. */
 function _revealGridAncestors(block) {
-  const chain = []; let f = block && block.parentElement && block.parentElement.closest('.frame-block');
+  // 12248 ⓔ — 그리드 호스트 자신을 고르면 자기 칸 목록도 펼친다(옛: 조상만)
+  const chain = []; let f = block && (block.dataset?.layout === 'grid' ? block : block.parentElement && block.parentElement.closest('.frame-block'));
   while (f) { if (f.dataset.layout === 'grid' || f.dataset.gridCell === 'true') chain.unshift(f); f = f.parentElement && f.parentElement.closest('.frame-block'); }
   for (const fr of chain) {
     if (fr.id) { _expandedRowGroupIds.add(fr.id); _seenRowGroupIds.add(fr.id); }
