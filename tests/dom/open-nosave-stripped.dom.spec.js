@@ -4,6 +4,8 @@
  *     (인텔 실앱 c43/c44 · updatedAt·키 4개만 바뀜 · 타이밍 따라 2/3).
  * 칸: N1 창 뒤 그림 실패 = 미저장 안 섬 · 저장본 안 바뀜 · 캔버스 세대 안 오름 | N2 [양성] 그 뒤 글 한 글자 = 저장 남
  *     N3 [음성] 창 뒤 «벗기지 않는» 속성 변이(data-align)는 그대로 편집
+ *     N4 [음성] 한 요소에 중립(그림 실패 표시 걷기) + 진짜 변이(data-x) 섞인 묶음 = 편집 · N5 childList — 벗기는 덮개(하프톤) 붙임·뗌 = 편집 아님 · 글 블럭 지움 = 편집
+ *     N6 [음성] 256K 넘는 속성을 가진 요소의 중립 변이 = 묻지 않고 편집(shortcut) — 리뷰 r1 ③(지디 261204)
  * 결정성: 그림 요청을 붙잡아 두었다가 억제가 풀린 «뒤»에 404 로 놓는다 — 실패가 늘 창 뒤에 떨어진다.
  * 변이: 감시자의 «직렬화가 벗기나» 가름을 빼면 N1 빨강 · 그 가름을 «속성이면 다 중립»으로 넓히면 N3 빨강.
  */
@@ -63,4 +65,25 @@ test('N3 [음성] 창 뒤 «벗기지 않는» 속성 변이는 편집이다', a
   await frames(page);
   expect(await page.evaluate(() => window.hasUnsavedChanges()), '★내용 속성 변이가 편집으로 안 잡혔다').toBe(true);
   expect(await page.evaluate(() => window.__canvasGen()), '★내용 속성 변이가 세대를 안 올렸다').toBeGreaterThan(gen0);
+});
+
+const unsavedAfter = async (page, fn) => { await page.evaluate(fn); await frames(page); return page.evaluate(() => window.hasUnsavedChanges()); };
+
+test('N4 [음성] 한 요소 섞인 묶음(중립 + 진짜) = 편집', async ({ page }) => {
+  await openBroken(page);
+  expect(await unsavedAfter(page, () => { const i = document.querySelector('#ab_ons img'); i.removeAttribute('alt'); i.classList.remove('asset-img-failed', 'asset-img-failed-alt'); i.setAttribute('data-x', '1'); }), '★중립 변이에 섞인 진짜 변이가 편집으로 안 잡혔다').toBe(true);
+});
+
+test('N5 childList — 벗기는 덮개 붙임·뗌 = 편집 아님 · 글 블럭 지움 = 편집', async ({ page }) => {
+  await openBroken(page);
+  expect(await unsavedAfter(page, () => { const h = document.createElement('img'); h.className = 'asset-halftone'; h.id = 'ht_ons'; document.getElementById('ab_ons').appendChild(h); }), '★직렬화가 지우는 덮개를 붙인 게 편집으로 잡혔다').toBe(false);
+  expect(await unsavedAfter(page, () => document.getElementById('ht_ons').remove()), '★직렬화가 지우는 덮개를 뗀 게 편집으로 잡혔다').toBe(false);
+  expect(await unsavedAfter(page, () => document.getElementById('tb_ons').remove()), '★글 블럭 지움이 편집으로 안 잡혔다').toBe(true);
+});
+
+test('N6 [음성] 256K 넘는 속성 요소의 중립 변이 = 편집(묻지 않음)', async ({ page }) => {
+  await openBroken(page);
+  await page.evaluate(() => document.querySelector('#ab_ons img').setAttribute('data-big', 'x'.repeat(270000)));
+  await page.waitForFunction(() => !window.hasUnsavedChanges(), null, { timeout: 15000 });   // 큰 속성 넣은 편집의 저장이 끝나기를
+  expect(await unsavedAfter(page, () => { const i = document.querySelector('#ab_ons img'); i.removeAttribute('alt'); i.classList.remove('asset-img-failed', 'asset-img-failed-alt'); }), '★256K 넘는 요소인데 탐침이 돌았다(shortcut 이 안 걸림)').toBe(true);
 });
