@@ -240,13 +240,21 @@ test('G8 클릭 깊이(12248 ⓐ #1·#4 · 지디 261203) — 누름 = 칸 안 �
     [...document.querySelectorAll('.text-block')].find(e => e.textContent.includes('칸 글자')).id = 'tCell';
     return id;
   });
+  // 장면 꾸밈의 부드러운 스크롤(addSection block-factory.js:1643 · addTextBlock :587)이 늦게 내려앉아 잰 뒤·누르기 전 40px 뛰던 것(×60 중 3 · DBG scrollTop 2712→2752) — 즉시 스크롤로 끊는다
+  await page.evaluate((hid) => document.getElementById(hid).scrollIntoView({ block: 'center', behavior: 'instant' }), id);
   /* 누르는 자리는 «누르기 직전»에 멈춘 사각형으로 다시 잰다 — 첫 누름이 패널을 열어 캔버스가 움직인다(옛 좌표로 누르면 섹션 여백을 누른다 · 실측) */
   const at = async () => { const r = await waitStableRect(page, '#tCell'); return { x: r.left + 8, y: r.cy }; };
   let pt = await at();
   const picked = () => page.evaluate((hid) => { const s = [...document.querySelectorAll('#canvas .selected')].filter(e => !e.classList.contains('section-block')); /* 섹션 표식은 «고른 블럭»이 아니다 */ return s.map(e => e.id === hid ? 'host' : e.dataset.gridCell === 'true' ? 'cell' : e.classList.contains('text-block') ? 'text' : (e.className || '').split(' ')[0]); }, id);
+  // ×20 규칙(지디 261204) — 실패 때만 DBG: 누르기 직전 elementFromPoint · 이벤트마다 e.target · tCell 사각형 앞뒤 · #canvas-wrap scrollTop
+  const pre = await page.evaluate(({ x, y }) => { const d = (e) => (e ? `${e.id || '-'}.${String(e.className).split(' ').slice(0, 2).join('.')}` : 'null');
+    const R = () => { const b = document.getElementById('tCell').getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.bottom), document.getElementById('canvas-wrap')?.scrollTop, window.currentZoom]; };
+    window.__g8 = []; for (const t of ['pointerdown', 'click']) window.addEventListener(t, (e) => window.__g8.push(`${t}:${d(e.target)}`), true);
+    window.__g8R = R; return { at: d(document.elementFromPoint(x, y)), r: R() }; }, pt);
   await page.mouse.click(pt.x, pt.y);
   await page.waitForFunction(() => !!document.querySelector('#canvas .selected:not(.section-block)'));
-  const first = await picked();   // 블럭 고름 = 부모 칸에도 표식(block-drag.js:188-199 앱 공용) ⇒ 글자 있음 · 호스트 없음
+  const first = await picked();
+  if (!first.includes('text')) console.log('DBG G8', JSON.stringify({ pt, pre, post: await page.evaluate(() => window.__g8R()), ev: await page.evaluate(() => window.__g8), first }));   // 블럭 고름 = 부모 칸에도 표식(block-drag.js:188-199 앱 공용) ⇒ 글자 있음 · 호스트 없음
   expect(first, '첫 누름 = 칸 안 글자(12248 ⓐ #1 · 옛 기대 = 호스트)').toContain('text');
   expect(first, '첫 누름 ≠ 호스트').not.toContain('host');
   pt = await at();
