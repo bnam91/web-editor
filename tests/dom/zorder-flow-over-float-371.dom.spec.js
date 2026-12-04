@@ -175,11 +175,10 @@ test('Z11 ★내보내기 Figma JSON — 층을 올려도 371 전과 같다(회�
 
 /* ── 리뷰 r1(~/.gd-work/371-zlayer-r1-261203.md · 대성 261203) 빨강 ── */
 const selFloat = (page, tag) => page.evaluate((tag) => { const u = document.querySelector(`#sZ [data-probe="${tag}"]`); window.deselectAll(); (u.querySelector('.shape-block') || u).classList.add('selected'); }, tag);
-// addSection 의 smooth 스크롤이 끝나기 전에 재면 sZ 가 화면 밖 → elementFromPoint null(Z21 ×20 3/20 · 층 값은 맞았다). 멈출 때까지 기다린 뒤 즉시 스크롤로 들인다
+// addSection 의 smooth 스크롤 도중에 재면 sZ 가 화면 밖 → elementFromPoint null(Z21 ×20 3/20 · 층 값은 맞았다). 즉시 스크롤이 smooth 를 끊는다 · 한 프레임 뒤 한 번 더
 const probeAt = (page, dx) => page.evaluate(async (dx) => {
-  const sec = document.getElementById('sZ'), f = () => new Promise((r) => requestAnimationFrame(r));
-  for (let i = 0, y = NaN; i < 120; i++) { await f(); const y2 = sec.getBoundingClientRect().top; if (y2 === y) break; y = y2; }
-  sec.scrollIntoView({ block: 'start' });
+  const sec = document.getElementById('sZ');
+  sec.scrollIntoView({ block: 'start' }); await new Promise((r) => requestAnimationFrame(r)); sec.scrollIntoView({ block: 'start' });
   const t = document.querySelector('#sZ [data-probe="T"]').getBoundingClientRect(), k = sec.getBoundingClientRect().width / sec.offsetWidth;
   const e = document.elementFromPoint(t.left + dx * k, t.top + 100 * k); return e?.closest('[data-probe]')?.dataset.probe || null; }, dx);
 
