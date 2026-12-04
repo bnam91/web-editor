@@ -41,6 +41,11 @@ const _boxOf = (tb) => posElOf(tb) || tb;
 const _cap = (tb) => { const b = _boxOf(tb), v = Number(b.dataset.fixedH); if (v > 0) return v; const sh = /^(\d+(?:\.\d+)?)px$/.exec(b.style.height || ''); return sh ? Math.round(Number(sh[1])) : 0; };
 function _hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return `${s.length}:${(h >>> 0).toString(36)}`; }   // FNV-1a
 const _textOf = (tb) => (findTextSlot(tb)?.el?.textContent ?? '');
+/** 표식이 낡았나(글이 해시와 다름 · 깨진 JSON) — 손대지 않고 읽기만. 직렬화(section-serialize.js serializeCleanRoot)가 저장·⌘Z 표본에서 낡은 키를 벗길 때 부른다(356 r3 · 지디 GO). */
+export function loremStale(tb) {
+  let m = null; try { m = JSON.parse(tb?.dataset?.lorem || 'null'); } catch (_) { m = null; }
+  return !m || m.h !== _hash(_textOf(tb));
+}
 /** 더미 그대로면 표식 객체 · 아니면 null(그리고 낡은 표식은 버린다). */
 export function loremMark(tb) {
   if (!tb?.dataset?.lorem) return null;
@@ -147,6 +152,6 @@ export function wireLoremToggle({ tb, propPanel }) {
   paint();
   return btn;
 }
-if (typeof window !== 'undefined') Object.assign(window, { loremRefit, loremMark, applyLorem });
-/* 356-r1 ③ — 켠 채 글을 치면 그 자리에서 표식·원래 글 키를 버린다(패널 다시 열 때까지 기다리면 그 사이 저장·내보내기에 옛 원문). */
-if (typeof document !== 'undefined') document.addEventListener('input', (e) => { const tb = e.target?.closest?.('[data-lorem]'); if (tb) loremMark(tb); }, true);
+if (typeof window !== 'undefined') Object.assign(window, { loremRefit, loremMark, applyLorem, loremStale });
+/* 356 r3(지디 GO · r1 ③ 판정 뒤집음) — 글을 쳐도 라이브 키는 그대로 둔다: 한 글자 치고 지우면 해시가 다시 맞아 켬 그대로 · 끄면 원문(r2 PLAUSIBLE 3).
+   낡은 키가 파일·표본에 안 남는 건 직렬화가 맡는다(붙여넣기·AI·MCP 처럼 input 없는 길까지 · r2 CONFIRMED 1). ⛔여기 input 즉시 지우기를 되살리지 마라. */

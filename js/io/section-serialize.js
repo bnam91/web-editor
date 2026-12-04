@@ -318,6 +318,13 @@
       el.removeAttribute('data-lazy-bg');
     });
     root.querySelectorAll('.section-block.lazy-unloaded').forEach(el => el.classList.remove('lazy-unloaded'));
+    /* 356 r3(지디 GO) — 낡은 더미 표식(글이 표식 해시와 다름 = 사용자 글)은 표식·켜기 전 원문 키를 함께 벗긴다. 글을 바꾼 길(치기·붙여넣기·AI·MCP)을 묻지 않는다.
+       ⛔라이브는 손 0(치고 지우면 해시가 다시 맞는다) · 짝 없는 원문 키도 벗긴다. 판정 = prop-text-wireup-lorem.js loremStale 한 곳. */
+    const _stale = window.loremStale;
+    root.querySelectorAll('[data-lorem], [data-lorem-before]').forEach(el => {
+      if (el.hasAttribute('data-lorem') && typeof _stale === 'function' && !_stale(el)) return;
+      if (!el.hasAttribute('data-lorem') || typeof _stale === 'function') { el.removeAttribute('data-lorem'); el.removeAttribute('data-lorem-before'); }
+    });
     /* ★245 — 섹션 배경 그림은 «속성(data-bg-img) 하나»로 싣는다. 인라인 style 의 같은 url() 은 뺀다.
        왜: 저장본이 같은 그림을 두 번 들었다(속성 + style · 무거운 섹션 7 = 각 18.37M 문자 · 172·245 정적 셈) ·
          ⌘Z 복원이 그 style 7 개를 한꺼번에 세워 본체 재계산이 ~550ms(속성은 몫 0 · style 을 단색으로 바꾼 사본 52~57ms — 172 ㉠㉡).
