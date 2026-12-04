@@ -413,6 +413,48 @@ test('F4b ★오버레이 모달이 ⌘Z · 재열기 · 패널 변경 뒤에도
 });
 
 /* ═══ F5 ═══ */
+/* ═══ F4d ═══ MODAL-PANEL-SECCLIP-LOST-01(지디 261204 GO ㉮ · 399 ⑶ 곁) — 섹션 밖으로 걸친 오버레이 모달: 패널 변경 뒤에도 섹션 밖 크롭(--sec-clip) 그대로 · ⌘Z 한 번 = 바꾸기 전 값 · 크롭 그대로
+   뿌리 = renderModalBlock 의 cssText 통째 쓰기가 --sec-clip 을 지우고 오버레이 갈래는 position·left·top 만 다시 얹음 → 상자 크기가 안 바뀌면(RO 안 옴) 빠진 채(F4b ⑶ 인텔 x20 8/20 · 180 앞 836ca691d 도 8/20) */
+test('F4d ★섹션 밖에 걸친 오버레이 모달 — 패널 변경 뒤 · ⌘Z 뒤에도 섹션 밖 크롭(--sec-clip) 그대로', async ({ page }) => {
+  const errs = await boot(page);
+  const [sec] = await addSections(page, 1); await page.evaluate((ids) => ids.forEach((id) => { document.getElementById(id).dataset.overflowVisible = 'true'; }), [sec]);   // F4b 와 같은 장면(Clip content 끈 섹션)
+  const before = await idsOf(page, '.modal-block');
+  await pickSection(page, sec);
+  await menu(page, '#fp-component-dropdown > .fp-dropdown-trigger', '#fp-component-dropdown .fp-menu-item:text-is("Modal")');
+  const [mdl] = await newIds(page, '.modal-block', before);
+  expect(mdl, '★전제: 모달이 생겼다').toBeTruthy();
+  const sel = `[id="${mdl}"]`;
+  const m0 = await show(page, sel);
+  await page.mouse.click(m0.left + 4, m0.top + 4);
+  await page.click('#mdl-float-toggle');
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id).dataset.overlayBlock, mdl), '★전제: 모달이 오버레이가 됐다').toBe('true');
+  const b = await waitStableRect(page, sel);
+  await dragTicks(page, b.left + 4, b.top + 4, 120, 60, 12, sel);   // 오른쪽으로 끌어 섹션 밖에 걸침(F4b dragEdge1 과 같은 손)
+  const clip = () => page.evaluate((id) => document.getElementById(id).style.getPropertyValue('--sec-clip'), mdl);
+  await expect.poll(clip, '★전제: 섹션 밖에 걸쳐 --sec-clip 이 있다').not.toBe('');
+  const c0 = await clip();
+  /* 패널 변경 — 모달 패널 다시 열고 좌우 패딩 +4(그리기 다시 = renderModalBlock) */
+  const m1 = await waitStableRect(page, sel);
+  await page.mouse.click(m1.left + 4, m1.top + 4);
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('mdl-padx-number')), '★전제: 모달 패널이 열렸다').toBe(true);
+  const px0 = await page.evaluate((id) => document.getElementById(id).dataset.padX ?? null, mdl);
+  const cur = Number(await page.inputValue('#mdl-padx-number'));
+  await page.fill('#mdl-padx-number', String(cur + 4));
+  await page.dispatchEvent('#mdl-padx-number', 'change');
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id).dataset.padX, mdl), '★전제: 패널 변경이 먹었다').toBe(String(cur + 4));
+  await page.waitForTimeout(600);
+  const c1 = await clip();
+  /* ⌘Z 한 번 = 바꾸기 전 값 */
+  await page.keyboard.press('Meta+z');
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.padX ?? null, mdl), '⌘Z 한 번 = 패딩 바꾸기 전 값').toBe(px0);
+  await page.waitForTimeout(600);
+  const c2 = await clip();
+  log('F4d', { c0, c1, c2, px0, padAfter: String(cur + 4) });
+  expect(c1, '패널 변경 뒤 섹션 밖 크롭(--sec-clip)이 사라짐').not.toBe('');
+  expect(c2, '⌘Z 뒤 섹션 밖 크롭 = 바꾸기 전 그대로').toBe(c0);
+  expect(errs).toEqual([]);
+});
+
 /* ═══ F4c ═══ 음성대조(지디 폭 처방 정정 2026-10-21) — «안 떠 있는» 모달의 cssText 는 고치기 전과 «바이트 동일».
    ★한 회차 안에서는 «고치기 전»을 못 부른다 ⇒ 세 장면의 cssText 를 원문 그대로 찍고(W2C F4c-css), 바닥 a42d76d5 회차와 고친 판 회차의
      줄을 «바이트 대조»한다(scratchpad w2c-f4c-cmp.zsh → reports/S7/w2c-f4c-cmp.txt). 이 칸 안의 단언은 장면 전제 + 내린 모달 width:100% 뿐.
