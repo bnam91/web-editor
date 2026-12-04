@@ -688,7 +688,8 @@ async function _runIdleThumbnail() {
   if (!thumbnail || activeProjectId !== targetId) return;
   /* ★«자기 필드만» 보낸다(2026-10-02 meta 경합 e) — 미리 읽지 않는다. 합치기는 main 핸들러({ ...cur, ...metaData }).
      옛 판은 읽은 meta «전체»를 같이 보냈다 — 캡처가 «수 초» 걸리는 사이 바뀐 컬러 변수·최근 색이 «옛 값»으로 되돌아갔다. */
-  await window.electronAPI.saveProjectMeta(targetId, { thumbnail, updatedAt: new Date().toISOString() });
+  /* 408(지디 261205): updatedAt 은 안 보낸다 — 카드 날짜 = 고친 때. 편집 저장은 main _refreshListMeta 가 proj.updatedAt 으로 이미 올린다. */
+  await window.electronAPI.saveProjectMeta(targetId, { thumbnail });
   /* ★찍은 «뒤»에 기록한다 — 앞에 두면 실패했는데도 3분을 쉬어 그림이 영영 안 는다. */
   _lastThumbAt = Date.now();
   _thumbDirty = false;
