@@ -3586,7 +3586,8 @@ function bindFrameDropZone(ss) {
     /* 12248 ⓐ 판정 ②A(지디 261204 · Figma) — 고른 그리드 호스트의 덮개 위 «클릭»(끌기 아님)은 그 자리 칸·칸 안 블럭으로 내려간다.
        덮개(css/editor-blocks.css 그리드 «골랐을 때만» 덮개)는 그대로 ⇒ 누르고 끌면 여전히 그리드째(webflow-select W10) · 틈은 호스트 그대로.
        내려가기 = 덮개를 잠깐 걷고 그 점 맨 위 요소를 재서 그 요소의 클릭 길(칸 = 이 함수 · 블럭 = bindBlock)에 같은 클릭을 넘긴다. */
-    if (e.target === ss && ss.dataset.layout === 'grid' && ss.classList.contains('selected') && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
+    /* «누르기 전에» 이미 고른 그리드만 — 이 누름이 고른 것(_pressPicked · 안 고른 호스트 첫 클릭)은 옛 길 그대로(덮개 걷기 = 호스트 통째 재계산 둘 · frame-host-select-recalc H1) */
+    if (e.target === ss && ss.dataset.layout === 'grid' && ss.classList.contains('selected') && !ss._pressPicked && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
       ss.classList.add('frame-entered'); const t = document.elementFromPoint(e.clientX, e.clientY); ss.classList.remove('frame-entered');
       if (t && t !== ss && ss.contains(t) && t.closest('[data-grid-cell]')) {
         e.stopImmediatePropagation();   // 같은 호스트에 걸린 뒤 click 리스너(프레임 고르기)가 다시 호스트를 고르지 않게
