@@ -67,8 +67,11 @@ function insertComponent(id) {
   if (!canvas) return;
 
   // 임시 컨테이너로 파싱
-  const tmp = document.createElement('div');
-  tmp.innerHTML = comp.html;
+  /* OTHER-SINKS-01 — 저장 컴포넌트(localStorage)도 남이 만든 HTML 일 수 있다 ⇒ 정리기 · 거부 = 안 넣음 + 알림 */
+  let _html;
+  try { _html = window.sanitizeCanvasHtml(comp.html || ''); }
+  catch (e) { console.warn('[component] 정리 실패 — 안 넣음', e); window.showToast?.('⚠️ 컴포넌트를 안전하게 읽지 못해 넣지 않았습니다'); return; }
+  const tmp = window.canvasFragment(_html);
 
   // 각 자식 노드를 캔버스에 추가
   while (tmp.firstChild) {

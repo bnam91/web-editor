@@ -322,7 +322,7 @@ test('D9 ★저장 왕복 — 새 dataset 키(vAlign/autoCentered)가 «실제�
      로드 경로의 정화는 js/io/save-load.js 의 sanitizeCanvasHtml «본문 그대로»를 떼어 쓴다.
      ⛔재구현하지 않는다 — 재구현하면 「검사만 통과하는 왕복」을 재게 된다. */
   await page.addScriptTag({ url: '/js/io/section-serialize.js' });
-  const src = fs.readFileSync(path.join(REPO, 'js/io/save-load.js'), 'utf8');
+  const src = fs.readFileSync(path.join(REPO, 'js/util/sanitize-canvas.js'), 'utf8');   // 정리기 한 벌(OTHER-SINKS O7-1 에서 옮김)
   const i = src.indexOf('function sanitizeCanvasHtml');
   let d = 0, j = src.indexOf('{', i);
   for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) { j = k + 1; break; } } }

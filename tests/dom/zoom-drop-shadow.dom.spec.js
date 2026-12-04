@@ -176,7 +176,7 @@ test('D3 ★저장→로드 왕복 뒤에도 도형 그림자가 «칠까지» �
        extractFn 으로 떠낸 덩이는 ReferenceError 로 죽었다. 「함수 하나만 떠내면 된다」는
        그 함수가 «닫힌» 동안만 참인 가정이었다. 파일을 싣는 쪽은 그 가정이 아예 없다. */
   const SER = fs.readFileSync(path.join(REPO, 'js/io/section-serialize.js'), 'utf8');
-  const SAN = extractFn(fs.readFileSync(path.join(REPO, 'js/io/save-load.js'), 'utf8'), 'sanitizeCanvasHtml');
+  const SAN = extractFn(fs.readFileSync(path.join(REPO, 'js/util/sanitize-canvas.js'), 'utf8'), 'sanitizeCanvasHtml');
   // T0 ★실은 덩이가 «비어 있지 않다» — 못 실었으면 아래는 빈 함수를 돌리고 통과한다.
   expect(SER.length, 'section-serialize.js 를 못 읽었다').toBeGreaterThan(500);
   expect(SAN.length, 'sanitizeCanvasHtml 을 못 떼었다').toBeGreaterThan(200);

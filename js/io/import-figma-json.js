@@ -289,9 +289,13 @@ export function importFigmaFrames(frames, checked, { after: afterSection = null,
   const added = [];
 
   targets.forEach((frame, i) => {
-    const html = convertFrameToSectionHTML(frame, existingCount + i);
-    if (anchor) { anchor.insertAdjacentHTML('afterend', html); anchor = anchor.nextElementSibling; added.push(anchor); }
-    else canvasEl.insertAdjacentHTML('beforeend', html);
+    /* OTHER-SINKS-01 — 들여온 글도 정리기 + div 맥락 노드로(붙일 기준 섹션 자리에서 다시 읽지 않음) · 거부한 프레임은 건너뜀 */
+    let html;
+    try { html = window.sanitizeCanvasHtml(convertFrameToSectionHTML(frame, existingCount + i)); }
+    catch (e) { console.warn('[figma-import] 정리 실패 — 그 프레임 건너뜀', e); window.showToast?.('⚠️ 안전하게 읽지 못한 프레임은 넣지 않았습니다'); return; }
+    const frag = window.canvasFragment(html), first = frag.firstElementChild;
+    if (anchor) { anchor.after(frag); if (first) { anchor = first; added.push(first); } }
+    else canvasEl.append(frag);
   });
   /* t3-06 (A) — 들여온 벡터 블럭을 그린다(유일한 그리기 문 renderVector · 그 안에서 한 번 더 거른다) */
   (afterSection && added.length ? added : [...canvasEl.querySelectorAll('.section-block')].slice(existingCount))

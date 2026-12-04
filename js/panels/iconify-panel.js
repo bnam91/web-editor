@@ -419,7 +419,9 @@ async function _fillPreviews(icons, grid, gen) {
     cell.innerHTML = hit ? _cellSvg(hit) : _imgFallback(full, 24, 0.75);
   }
 }
-const _cellSvg = (hit) => `<svg viewBox="0 0 ${hit.w} ${hit.h}" width="24" height="24" style="color:#bfbfbf;pointer-events:none;">${hit.body}</svg>`;
+/* SEC O7-2 — 몸통은 원격 API 글 ⇒ 격자·미리보기도 sanitizeIconMarkup 을 지난 «속»만 쓴다(겉 svg 는 우리 것 · 검색만으로 도는 길). 칸마다 한 번(hit 에 쥠) */
+const _safeBody = (hit) => hit.safe ??= (/^<svg[^>]*>([\s\S]*)<\/svg>$/.exec(sanitizeIconMarkup(`<svg viewBox="0 0 ${hit.w} ${hit.h}">${hit.body}</svg>`)) || [])[1] || '';
+const _cellSvg = (hit) => `<svg viewBox="0 0 ${hit.w} ${hit.h}" width="24" height="24" style="color:#bfbfbf;pointer-events:none;">${_safeBody(hit)}</svg>`;
 function _imgFallback(full, px, inv) {
   const [prefix, iconName] = String(full).split(':');
   return `<img src="${_escAttr(`${ICONIFY_API}/${prefix}/${iconName}.svg`)}" width="${px}" height="${px}" style="filter:invert(${inv});pointer-events:none;" loading="lazy" alt="${_escAttr(full)}">`;
@@ -455,7 +457,7 @@ function _updateSelectedPreview(sel) {
   } else {
     const hit = _ICONIFY_BODY.get(sel.name);   // t13E-01·02 — 격자가 받은 몸통이 있으면 인라인(낱개 svg 요청 0)
     preview.innerHTML = hit
-      ? `<svg viewBox="0 0 ${hit.w} ${hit.h}" width="22" height="22" style="color:#ccc;pointer-events:none;">${hit.body}</svg>`
+      ? `<svg viewBox="0 0 ${hit.w} ${hit.h}" width="22" height="22" style="color:#ccc;pointer-events:none;">${_safeBody(hit)}</svg>`
       : _imgFallback(sel.name, 22, 0.8);
   }
   nameEl.textContent = sel.name;

@@ -2347,6 +2347,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
     const tops   = wrappers.map(w => parseInt(w.style.top)   || 0);
     const rights = wrappers.map((w, i) => lefts[i]  + (w.offsetWidth  || 0));
     const bots   = wrappers.map((w, i) => tops[i]   + (w.offsetHeight || 0));
+    const pxW    = wrappers.map(w => w.offsetWidth || 0);   // GROUP-IN-FREE-FRAME-WIDEN-01 — 옮기기 «전» 폭(% 자식은 그룹으로 가면 기준이 바뀐다)
     const minX = Math.min(...lefts);
     const minY = Math.min(...tops);
     const maxX = Math.max(...rights);
@@ -2379,6 +2380,9 @@ function wrapSelectedBlocksInFrame(opts = {}) {
       else { w.style.left = relLeft + 'px'; w.style.top = relTop + 'px'; }
       w.dataset.offsetX = String(relLeft);
       w.dataset.offsetY = String(relTop);
+      /* GROUP-IN-FREE-FRAME-WIDEN-01(미카사 74판 B2) — 그룹 폭 = 자식 테두리 상자(max-width:none)라 % 폭 자식(폭 100% 글 프레임)의 기준이 부모 → 그룹으로 넓어져 글이 밀렸다 ⇒ 묶기 전 px 로 고정
+         shortcut: 풀어도 px 그대로(100% 로 안 되돌림) — 풀고 부모 폭을 바꿔 따라오지 않는다는 말이 오면 flowBack 처럼 옛 폭을 적어 둔다 */
+      if (w.style.width.includes('%')) w.style.width = pxW[i] + 'px';
       w.classList.remove('selected');
       ss.appendChild(w);
     });
