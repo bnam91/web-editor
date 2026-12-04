@@ -511,6 +511,43 @@
     return wrap.firstElementChild ? wrap.firstElementChild.outerHTML : '';
   }
 
+  /* ★OPEN-NOSAVE(지디 r198) — «직렬화가 벗기는 런타임 표시는 편집 아님»을 감시자(save-load.js _isGenNeutral · 자동저장 판정)가
+     이 세척기 «그대로»에 묻는다 ⇒ 벗기는 목록은 serializeCleanRoot 한 벌(따로 적은 이름 목록 0).
+     변이 하나를 얕은 사본 둘(지금 값 · 옛 값)로 씻어 견준다 — 같으면 저장본에 안 닿는다. 붙고/떨어진 노드는 씻고 사라지면 안 닿는다.
+     사본은 빈 문서에 만든다(그림 src 를 다시 받지 않게). 조상·자손이 있어야 걸리는 규칙(.section-toolbar [onclick] 등)은 못 봐 «편집»으로 남는다(안전 쪽).
+     shortcut: 속성 합이 PROBE_MAX 넘는 요소(큰 data URL)는 묻지 않고 편집으로 센다, 그런 판의 열기 저장이 나오면 그 속성만 따로 견줘라. */
+  const PROBE_MAX = 262144;
+  let _probeDoc = null;
+  function serializeStripsMutation(m, batch) {
+    const t = m && m.target;
+    if (!t || t.nodeType !== 1 || (m.type !== 'attributes' && m.type !== 'childList')) return false;
+    const doc = _probeDoc || (_probeDoc = document.implementation.createHTMLDocument(''));
+    const keep = _lastSweepSidecar;   // ⛔getLastVideoPendingSidecar 가 «직전 저장 세척»을 읽는다 — 묻기는 그 값을 바꾸지 않는다
+    const cleaned = (el) => { const w = doc.createElement('div'); w.appendChild(el); serializeCleanRoot(w); return w.innerHTML; };
+    try {
+      const big = (el, extra) => { let n = extra; for (const a of el.attributes) n += a.value.length; return n > PROBE_MAX; };
+      if (m.type === 'attributes') {
+        if (big(t, String(m.oldValue || '').length)) return false;
+        /* 같은 묶음의 같은 요소 속성 변이는 «함께» 되돌린다 — 그림 실패는 class·alt 가 한 묶음이고 둘이 같이여야 벗겨진다(class 만 되돌리면 alt 가 남는다) */
+        const was = doc.importNode(t, false);
+        const seen = new Set();
+        for (const r of (batch || [m])) {
+          if (r.type !== 'attributes' || r.target !== t || seen.has(r.attributeName)) continue;
+          seen.add(r.attributeName);   // 묶음 안 «첫» oldValue = 묶음 앞 값
+          if (r.oldValue === null) was.removeAttribute(r.attributeName); else was.setAttribute(r.attributeName, r.oldValue);
+        }
+        return cleaned(doc.importNode(t, false)) === cleaned(was);
+      }
+      const nodes = [...m.addedNodes, ...m.removedNodes];
+      return nodes.length > 0 && nodes.every((n) => n.nodeType === 1 && !big(n, 0) && cleaned(doc.importNode(n, false)) === '');
+    } catch (_) {
+      return false;   // 모르면 편집
+    } finally {
+      _lastSweepSidecar = keep;
+    }
+  }
+
+  window.serializeStripsMutation = serializeStripsMutation;
   window.serializeCleanRoot = serializeCleanRoot;
   window.serializeCleanSelf = serializeCleanSelf;
   window.serializeSectionClone = serializeSectionClone;
