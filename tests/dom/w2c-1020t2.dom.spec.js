@@ -300,7 +300,7 @@ test('F4 ★오버레이 모달 끌기의 다섯 수 — 오버레이 텍스트 
   /* 판정 — 오버레이 모달이 오버레이 텍스트와 같은 거동: 끝 변위 · 놓을 때 안 되돌아감 · 방향 */
   /* ★판정은 «자기 수»로 한다 — 견줄 것(오버레이 텍스트)은 섹션 기하가 달라 끝 변위를 맞대지 않는다(1차 판에서 그 잣대가 틀렸다).
      오버레이 텍스트의 거동 = 틱마다 따라온다(stillTicks 0) · 놓을 때 안 튄다(snapBack 0,0) · 네이티브 끌기 0 */
-  expect([out['overlay-text'].stillTicks, out['overlay-text'].snapBack, out['overlay-text'].drg.ev.dragstart], '★전제(견줄 것): 오버레이 텍스트는 따라오고 안 튄다').toEqual([0, [0, 0], 0]);
+  expect([out['overlay-text'].stillTicks, drop180(out['overlay-text'].snapBack, out['overlay-text'].total), out['overlay-text'].drg.ev.dragstart], '★전제(견줄 것): 오버레이 텍스트는 따라오고 안 튄다(튄 축은 커서 자리 · 180 ee663f2b8)').toEqual([0, [0, 0], 0]);
   for (const k of ['overlay-modal-edge', 'overlay-modal-center']) {
     const m = out[k];
     expect([m.stillTicks, drop180(m.snapBack, m.total), m.drg.ev.dragstart], `${k}: [안 따라온 틱 · 놓을 때 튐(커서 자리 아닌 것 · 180 ee663f2b8) · 네이티브 끌기] — 텍스트와 다르다`).toEqual([0, [0, 0], 0]);
