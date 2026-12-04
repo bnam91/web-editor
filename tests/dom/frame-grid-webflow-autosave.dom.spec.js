@@ -5,8 +5,10 @@
  *   [전제] 매번 칸 고름 · frame-entered 떼기 기록 5(②A 가 돌았다)
  *   잼 ① scheduleAutoSave 호출 수 = #autosave-indicator className='saving' 쓰기 수(scheduleAutoSave 의 동기 줄 :2488 · 감시자 길도 셈)
  *        — 클릭 창(누름~두 프레임)과 앞 단계(레이어 줄 고르기) 창을 따로 센다
- *      ② 끝난 뒤 2.5초(디바운스 1500ms :2490 + 여유) — localStorage 저장 타임스탬프 · electronAPI save* 의 updatedAt
- *   기대: ① 클릭 창 0 · ② 클릭 구간에 새 저장 0
+ *      ② 클릭마다 window.hasUnsavedChanges()(:3382 → :258 · 더러움·미룸 예약·디바운스 타이머·파일 저장 중) = false
+ *         — 예약이 걸렸으면 타이머가 산다 ⇒ «몇 초 기다려 안 썼나» 대신 상태로 잰다(고정 대기 자 tests/unit/dom-fixed-wait-census W3)
+ *      ③ 끝에 localStorage 저장 타임스탬프 · electronAPI save* 새 부름(updatedAt) 0
+ *   기대: ① 클릭 창 0 · ② 매번 false · ③ 새 저장 0
  * ⚠️못 세는 것: scheduleAutoSave 가 억제·미룸(:2474·:2476)으로 «표시 전에» 돌아간 호출 — 이 장면엔 끌기 창이 없다. */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
@@ -66,8 +68,10 @@ test('A1 그리드 고른 뒤 칸 클릭 ×5 — frame-entered 붙였다 떼기�
   await expect.poll(() => page.evaluate(() => { const sv = window.__sv || []; if (!sv.length) return false; const t = Math.max(...sv);
     return window.__saves.some((x) => x.k === 'saveProjectMeta' && x.at > t); }), { timeout: 45000, intervals: [500], message: '[전제] 장면 몫 썸네일 찍힘' }).toBe(true);
   { const key = async () => `${await tsNow(page)}|${await page.evaluate(() => window.__saves.length)}`;
-    let prev = await key(), still = 0; for (let i = 0; i < 40 && still < 4; i++) { await page.waitForTimeout(500); const k = await key(); still = k === prev ? still + 1 : 0; prev = k; }
-    expect(still, '[전제] 장면 저장 끝남(2초 조용)').toBe(4); }
+    let prev = null, still = 0;
+    await expect.poll(async () => { const k = await key(); still = k === prev ? still + 1 : 0; prev = k; return still; },
+      { timeout: 20000, intervals: [500], message: '[전제] 장면 저장 끝남(2초 조용)' }).toBeGreaterThanOrEqual(4); }
+  expect(await page.evaluate(() => window.hasUnsavedChanges()), '[전제] 클릭 전 저장 예약 없음').toBe(false);
 
   const ts0 = await tsNow(page); const saves0 = await page.evaluate(() => window.__saves.length);
   const per = [];
@@ -78,18 +82,20 @@ test('A1 그리드 고른 뒤 칸 클릭 ×5 — frame-entered 붙였다 떼기�
     const b = await page.evaluate(() => window.__cnt.saving);
     const r = await page.evaluate((id) => { const e = document.getElementById(id).getBoundingClientRect(); return { x: e.left + 6, y: e.top + 6 }; }, s.c1);
     await page.mouse.click(r.x, r.y); await frames2(page);
-    const c = await page.evaluate(() => window.__cnt.saving);
+    const c = await page.evaluate(() => window.__cnt.saving), dirty = await page.evaluate(() => window.hasUnsavedChanges());
     expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.c1), `[전제] ${i + 1} 칸 고름`).toBe(true);
-    per.push({ pre: b - a, click: c - b });
-    await page.waitForTimeout(600);   // 다음 레이어 줄 누름이 앞 클릭과 겹치지 않게(더블클릭 몸짓 아님)
+    per.push({ pre: b - a, click: c - b, dirty });
   }
-  await page.waitForTimeout(2500);   // 디바운스 1500ms(:2490) — 예약됐으면 이 창 안에 쓴다
   const out = await page.evaluate(() => ({ fe: window.__fe, saves: window.__saves }));
   const ts1 = await tsNow(page);
   const newSaves = out.saves.slice(saves0);
   console.log('[AS]', JSON.stringify({ per, fe: out.fe, ts0, ts1, newSaves }));
   expect(out.fe, '[전제] ②A 가 돌았다(frame-entered 떼기 5)').toBe(5);
   expect(per.map((p) => p.click), '클릭 창 scheduleAutoSave 0').toEqual([0, 0, 0, 0, 0]);
+  expect(per.map((p) => p.dirty), '클릭마다 저장 예약 없음(hasUnsavedChanges)').toEqual([false, false, false, false, false]);
   expect({ ts: ts1 === ts0, saves: newSaves.length }, `클릭 구간 새 저장 0(타임스탬프·updatedAt) ${JSON.stringify({ per, ts0, ts1, newSaves, T: await page.evaluate(() => ({ sv: window.__sv || [], saves: window.__saves.map((x) => `${x.k}@${x.at}`) })) })}`).toEqual({ ts: true, saves: 0 });
+  // 자가 살아있다 — 같은 판에서 scheduleAutoSave 를 직접 부르면 두 자가 다 잡는다(⛔«false»가 «안 쟀다»가 아니게)
+  expect(await page.evaluate(() => { const n = window.__cnt.saving; window.scheduleAutoSave(); return { saving: window.__cnt.saving - n, dirty: window.hasUnsavedChanges() }; }),
+    '[양성] 직접 부르면 표시 1 · 예약 true').toEqual({ saving: 1, dirty: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
