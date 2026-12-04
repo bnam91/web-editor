@@ -351,3 +351,32 @@ test('Z25 ★N7 열 때(clearHistory) 층을 다시 읽는다 — 옛 개수 값
     return T.dataset.zLayer === document.querySelector('#sZ [data-probe="S1"]').id; });
   expect(r, '★열기 뒤 첫 push 전까지 낡은 값(패널·⌘] 가 k 0 으로 읽는다)').toBe(true);
 });
+
+/* ── 리뷰 r3(~/.gd-work/371-zlayer-r3-261204.md · 지디 261204) 빨강 F1 F3 ── */
+test('Z26 ★F1 data-z-layer="" (r1 판 템플릿·밖 클립보드) 이 있어도 섹션 변형 · 섹션 ⌘D 가 멈추지 않는다', async ({ page }) => {
+  const errs = await scene(page); await raiseT(page);
+  const v = await page.evaluate(() => { const sec = document.getElementById('sZ'); sec.querySelector('[data-probe="T"]').dataset.zLayer = '';
+    const n0 = document.querySelectorAll('.section-block').length; let err = null; try { window.createVariation(sec); } catch (e) { err = String(e); }
+    return { err, made: document.querySelectorAll('.section-block').length - n0 }; });
+  expect(v, '★빈 닻 값에 섹션 변형이 던지고 멈췄다').toEqual({ err: null, made: 1 });
+  const n1 = await page.evaluate(() => { const sec = document.getElementById('sZ'); sec.querySelector('[data-probe="T"]').dataset.zLayer = ''; window.deselectAll(); window.selectSection(sec); return document.querySelectorAll('.section-block').length; });
+  await page.keyboard.press('Meta+KeyD'); await raf(page);
+  expect(await page.evaluate(() => document.querySelectorAll('.section-block').length) - n1, '★빈 닻 값에 섹션 ⌘D 가 사본을 못 만들었다').toBe(1);
+  expect(errs.filter((e) => /SyntaxError|querySelector/.test(e)), '★빈 닻 값으로 셀렉터가 던졌다').toEqual([]);
+});
+
+test('Z24b ★F3 닻 그룹의 맨 위 자식이 스티커(오버레이 float 아님)여도 풀면 S1 S2 가 T 아래 그대로', async ({ page }) => {
+  await scene(page);
+  const g = await page.evaluate(() => { const sec = document.getElementById('sZ'); window.deselectAll(); window.selectSection(sec); window.addStickerBlock({});
+    const st = [...sec.querySelectorAll('.sticker-block')].pop(); if (!st) return 'no-sticker';
+    window._translateSticker?.(st, -(parseInt(st.dataset.x, 10) || 0), -(parseInt(st.dataset.y, 10) || 0));   // 왼위 0,0 — P·Q 점(T 안)을 안 가린다
+    window.deselectAll(); ['S1', 'S2'].forEach((p) => { const u = document.querySelector(`#sZ [data-probe="${p}"]`); (u.querySelector('.shape-block') || u).classList.add('selected'); }); st.classList.add('selected');
+    window.wrapSelectedBlocksInFrame({ asGroup: true }); const G = sec.querySelector(':scope > .frame-block[data-group="true"]'); window.deselectAll();
+    return G ? { float: G.dataset.overlayBlock, topSticker: [...G.children].filter((c) => c.dataset.probe || c.classList.contains('sticker-block')).pop()?.classList.contains('sticker-block') } : 'no-group'; });
+  expect(g, '[전제] S1 S2 스티커가 섹션 직속 떠 있는 그룹 · 맨 위 = 스티커').toEqual({ float: 'true', topSticker: true });
+  await raiseT(page);
+  expect(await topAt(page), '[전제] ⌘] 한 번 = 그룹 위').toEqual({ P: 'T', Q: 'T' });
+  await page.evaluate(() => { window.ungroupBlock(document.querySelector('#sZ > .frame-block[data-group="true"]')); window.pushHistory('다음 일'); });
+  await raf(page);
+  expect(await topAt(page), '★스티커가 맨 위인 그룹을 풀자 S1 S2 가 T 위로 튀었다').toEqual({ P: 'T', Q: 'T' });
+});
