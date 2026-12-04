@@ -10,7 +10,7 @@
          (lazy-unloaded·selected·핸들·sticker.tiny·group-selected·inline transform·
           _name↔data-name 불일치 포함) — 세척이 «전체 파이프라인의 섹션판»임을 증명.
      R2  diff 변경 판정이 raw outerHTML 이라 annotation-block 변경을 잡는다
-         (normSection 해시로는 «같음»이 되어 놓친다는 대조 포함).
+         (대조: normSection 도 «다름» — ea081fe6a 현빈 결정 「다른 블록처럼」으로 annotation-block 이 비교 키에 듦).
      기본 diff  changed/added/removed 분류(undo/redo 대칭의 토대).
      R6  noid 인덱스 키가 섹션 증감 시 «같음»으로 오분류되지 않는다.
 ═══════════════════════════════════════════════════════════════════════════ */
@@ -100,13 +100,13 @@ test.describe('collab-undo P3 순수유틸', () => {
     expect(res.snapshotStr).not.toContain('transform:');
   });
 
-  test('R2: raw outerHTML diff 가 annotation-block 변경을 잡는다(normSection 은 놓친다)', async ({ page }) => {
+  test('R2: raw outerHTML diff 가 annotation-block 변경을 잡는다(normSection 도 잡는다 — ea081fe6a)', async ({ page }) => {
     await loadUtils(page);
     const r = await page.evaluate(() => {
       const from = `<section class="section-block" id="sec_x"><div class="annotation-block">원래 주석</div><p>본문</p></section>`;
       const to   = `<section class="section-block" id="sec_x"><div class="annotation-block">고친 주석</div><p>본문</p></section>`;
       const d = window.historyDiff.diffSnapshots(from, to);
-      // 대조: normSection 은 annotation-block 을 제거하므로 두 섹션이 «같은 해시»
+      // 대조: ea081fe6a(현빈 결정 「왜 다르게 보냐 · 똑같이 해 · 다른 블록처럼」) 부터 normSection 이 annotation-block 을 안 걷는다 ⇒ 두 섹션 «다른 해시»
       const M = window.marketMerge;
       const parse = s => new DOMParser().parseFromString(`<div>${s}</div>`, 'text/html').querySelector('.section-block');
       const hFrom = M.hash(M.normSection(parse(from)));
@@ -116,7 +116,7 @@ test.describe('collab-undo P3 순수유틸', () => {
     expect(r.changed, 'raw diff 가 주석변경을 changed 로 잡음').toContain('sec_x');
     expect(r.added).toEqual([]);
     expect(r.removed).toEqual([]);
-    expect(r.normEqual, 'normSection 은 주석변경을 못 봄(그래서 raw 여야 함)').toBe(true);
+    expect(r.normEqual, 'normSection 도 주석변경을 봄(ea081fe6a 현빈 결정 — 다른 블록처럼)').toBe(false);
   });
 
   test('기본 diff: changed/added/removed 분류', async ({ page }) => {
