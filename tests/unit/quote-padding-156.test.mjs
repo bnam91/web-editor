@@ -48,7 +48,7 @@ test('P2 _qtPadCss — 키 없음 = 옛 바이트 · 있으면 padding · 범위
 test('P3 renderQuoteBlock — 자식 있음 = 블럭(그릇 포함) · 자식 없음 = host(=블럭) · qt-inner 엔 안 붙임(판정 ③)', () => {
   const R = sliceBlock(QB, 'function renderQuoteBlock(');
   assert.match(R, /block\.style\.cssText = 'box-sizing:border-box;position:relative;display:block;'\s*\+\s*_qtPadCss\(block\)/, '★자식 있음 = 블럭 cssText 에 패딩');
-  const hostWrites = R.match(/host\.style\.cssText = [^;]*?display:grid;'[\s\S]*?;\n/g) || [];
+  const hostWrites = R.match(/host\.style\.cssText = 'box-sizing:border-box;position:relative;display:grid;'[\s\S]*?;\n/g) || [];   // 쓰기 한 덩이 = 그 줄부터 다음 «;줄끝»까지
   assert.equal(hostWrites.length, 2, '[전제] host cssText 쓰기 둘(stack · inline)');
   hostWrites.forEach((w, i) => assert.match(w, /host === block \? _qtPadCss\(block\) : ''/, `★host 쓰기 ${i + 1} — 자식 없을 때만(host = 블럭) 패딩`));
 });
