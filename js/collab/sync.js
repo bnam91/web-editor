@@ -1003,6 +1003,9 @@
   function resolveConflict(key, which) {
     const c = _conflicts.get(key);
     if (!c) return false;
+    /* 394 — 찾기는 지금 페이지만 · 페이지 복사는 섹션 id 를 유지 ⇒ 다른 페이지 충돌은 안 넣고 충돌 남김 + 알림(옛: 지금 페이지 같은 id 를 바꿈) · 같은 페이지에 없으면 정말 지운 섹션 = 옛처럼 지움 */
+    const cur = window.state && window.state.currentPageId;
+    if (c.pageId && cur && c.pageId !== cur) { window.showToast?.('⚠️ 이 충돌은 다른 페이지의 섹션입니다 — 그 페이지를 열어 주세요'); return false; }
     const el = findSectionEl(c.sectionId);
     if (!el) { _conflicts.delete(key); emit({ type: 'conflict_resolved', key, which, missing: true }); return false; }
     const html = which === 'theirs' ? c.theirsHtml : c.mineHtml;
