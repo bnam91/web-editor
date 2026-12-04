@@ -186,7 +186,7 @@ export function reconcileLayers() {
 }
 /** 리뷰 r2 N2 — id 를 새로 주는 사본(섹션 ⌘D·붙여넣기·변형·템플릿) «앞»에서 부른다: 닻을 요소로 쥐고, 돌려준 함수를 id 재발급 «뒤»에 부르면 새 id 로 옮겨 적는다(옛→새 지도) */
 export function holdLayerAnchors(root) {
-  const pairs = [...(root?.querySelectorAll?.('[data-z-layer]') || [])].map((u) => [u, root.querySelector(`#${CSS.escape(u.dataset.zLayer)}`)]).filter(([, a]) => a);
+  const pairs = [...(root?.querySelectorAll?.('[data-z-layer]') || [])].filter((u) => u.dataset.zLayer).map((u) => [u, root.querySelector(`#${CSS.escape(u.dataset.zLayer)}`)]).filter(([, a]) => a);
   return () => pairs.forEach(([u, a]) => { u.dataset.zLayer = a.id; });
 }
 /** 리뷰 r2 N6 — 닻(그룹)을 풀었다: 그 자리에 선 마지막 자식이 닻을 잇는다(Figma — 푼 자식은 그룹의 z 자리 그대로) */
