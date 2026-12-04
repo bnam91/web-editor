@@ -335,6 +335,8 @@ export function showModalProperties(block) {
     });
   };
   /* grad 4/5 — 배경만 그라데이션 탭(몸 background + 꼬리 data:svg 가 받는다) · 옛 wireColor 와 같은 쓰기 */
+  /* 409①(지디 12455 · 38 모달) — 배경 색 칸 고르개 이미지 탭 켬 · 받는 길 = 아래 goya-cp:image → «이미지 선택» 단추와 같은 키(dataset.bgImg) · ⛔wireColorField 보다 먼저(섹션 :897 과 같은 꼴) */
+  { const ci = document.getElementById('mdl-bg-color'); if (ci) ci.dataset.cpModes = 'solid,gradient,image'; }
   if (document.getElementById('mdl-bg-color')) wireColorField('mdl-bg', {
     initialAlpha: parseAlphaFromColor(block.dataset.bg || ''),
     gradientValue: _gradOf(bg),
@@ -361,6 +363,13 @@ export function showModalProperties(block) {
   const bgImgClear = document.getElementById('mdl-bg-img-clear');
   const bgSizeSel  = document.getElementById('mdl-bg-size');
   bgImgBtn?.addEventListener('click', () => bgImgInput.click());
+  /* 409① — 고르개 이미지 올림 = 위 «이미지 선택»(bgImgInput change)과 같은 저장 길(src 는 고르개가 grdAssetSrcFor 로 이미 받음) · 패널은 다시 안 그림(섹션 254 와 같은 까닭) · 탭만 누름(src 없음) = 모달엔 체크 자리표시가 없어 손 0 */
+  document.getElementById('mdl-bg-color')?.addEventListener('goya-cp:image', (e) => {
+    const d = e.detail || {}; if (!d.src) return;
+    block.dataset.bgImg = d.src;
+    rerender();
+    commit();
+  });
   bgImgInput?.addEventListener('change', () => {
     const file = bgImgInput.files[0];
     if (!file) return;

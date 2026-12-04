@@ -256,6 +256,10 @@ function _ensurePopover() {
           <option value="tile">Tile</option>
         </select>
       </div>
+      <!-- 409①(현빈 12417 · 지디 12455) — 체크 배경 [라이트 | 다크] · 받는 칸이 data-cp-image-tone 을 가질 때만(섹션 배경) · 꼴 = 섹션 Fill 체크 배경 단추(.prop-type-group · .prop-type-btn) 그대로 -->
+      <div class="goya-cp-image-opts" data-el="imgToneRow" style="display:none">
+        <div class="prop-type-group"><button type="button" class="prop-type-btn" data-cp-tone="light" aria-pressed="false">라이트</button><button type="button" class="prop-type-btn" data-cp-tone="dark" aria-pressed="false">다크</button></div>
+      </div>
     </div>
 
   `;
@@ -414,6 +418,14 @@ function _targetModes(inp) {
   return set;
 }
 const _MODE_LABEL = { gradient: '그라데이션', image: '이미지' };
+/* 409① — 이미지 쪽 [라이트 | 다크] 칩: 받는 칸이 data-cp-image-tone 을 가질 때만 보이고 값('light'·'dark'·'')대로 켜짐 */
+function _syncImgTone() {
+  const row = _pop && _pop.querySelector('[data-el="imgToneRow"]'); if (!row) return;
+  const has = !!(_targetInput && _targetInput.dataset && _targetInput.dataset.cpImageTone != null);
+  row.style.display = has ? '' : 'none';
+  const tone = has ? _targetInput.dataset.cpImageTone : '';
+  row.querySelectorAll('[data-cp-tone]').forEach((b) => { const on = b.dataset.cpTone === tone; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+}
 function _applyModeGate(inp) {
   if (!_pop) return;
   const modes = _targetModes(inp);
@@ -567,6 +579,11 @@ function _wireEvents(pop) {
       };
       reader.readAsDataURL(file);
   };
+  /* 409① 체크 배경 톤 칩 — 누름 = 받는 칸에 goya-cp:image{ tone } 한 번(받는 쪽이 저장 키·되돌림·패널 단추를 맡음) → 칩은 받는 칸 표식으로 다시 맞춤 */
+  pop.querySelectorAll('[data-el="imgToneRow"] [data-cp-tone]').forEach((b) => b.addEventListener('click', () => {
+    _targetInput?.dispatchEvent(new CustomEvent('goya-cp:image', { bubbles: true, detail: { src: null, placeholder: true, tone: b.dataset.cpTone, commit: true } }));
+    _syncImgTone();
+  }));
   imgZone.addEventListener('click', () => {
     const inp = document.createElement('input');
     inp.type = 'file'; inp.accept = 'image/*';
@@ -982,6 +999,7 @@ function _wireEvents(pop) {
       _targetInput?.dispatchEvent(new CustomEvent('goya-cp:image', {
         bubbles: true, detail: { src: null, placeholder: true, commit: true },
       }));
+      _syncImgTone();
     }
   }
   pop.querySelectorAll('.goya-cp-tab').forEach(tab => {
@@ -1040,6 +1058,7 @@ function openPicker(swatch) {
 
   // 탭 능력 게이트 + solid 탭으로 초기화(UI만)
   const modes = _applyModeGate(nativeInp);
+  _syncImgTone();
   _showTab('solid');
   _pop.querySelectorAll('.goya-cp-tab.tip-hide').forEach(t => t.classList.remove('tip-hide'));  // 새로 열면 설명 다시 허용
   // 이미지 드롭존은 스와치마다 새로 — 이전 스와치에 올린 사진이 남아 보이지 않게

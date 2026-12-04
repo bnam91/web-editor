@@ -893,7 +893,7 @@ async function showSectionProperties(sec) {
   const _setSecBg = (v) => { delete sec.dataset.bgMesh; delete sec.dataset.bgMeshGeo; sec.dataset.bg = v; _applySectionBg(sec); _syncSecGradLine(sec); };
   /* ★16:42 ⑭⑮(현빈 QA · 261126) — 공용 피커 «이미지» 탭을 섹션 배경에서 켠다(옛: cpModes 에 image 없음 → «이미지 채우기를 지원하지 않아요»로 막힘).
      받는 길 = 아래 goya-cp:image → «이미지 선택» 단추와 «같은» 저장 키(dataset.bgImg · bgSize · bgImgEmpty) · ⛔wireColorField 보다 먼저(없을 때만 자기 값을 심는다) */
-  { const ci = document.getElementById('sec-bg-color'); if (ci) ci.dataset.cpModes = 'solid,gradient,image'; }
+  { const ci = document.getElementById('sec-bg-color'); if (ci) { ci.dataset.cpModes = 'solid,gradient,image'; ci.dataset.cpImageTone = sec.dataset.bgImgEmpty === '1' ? (sec.dataset.checkerTone === 'dark' ? 'dark' : 'light') : ''; } }   // 409① — 고르개 이미지 쪽 [라이트 | 다크] 칩을 켠다(값 = 지금 체크 배경 톤 · 패널 칸 표식뿐 · 저장 키 아님)
   wireColorField('sec-bg', {
     initialAlpha: secBgAlpha,
     gradientValue: bgGradCss,   // 재선택 뒤에도 그라데이션 탭·정지점으로 열린다(T-059 2라운드 규약)
@@ -909,16 +909,15 @@ async function showSectionProperties(sec) {
   /* ⑭⑮ — src 있음(올림) = 그림 넣기(«이미지 선택»과 한 몸) · src 없음(탭만 누름) = 그림이 없을 때만 체크 배경(라이트) 자리표시 — 이미 그림/체크면 아무것도 안 함(바이트 무변) */
   document.getElementById('sec-bg-color')?.addEventListener('goya-cp:image', (e) => {
     const d = e.detail || {};
+    /* 409①(현빈 12417 · 지디 12455) — 고르개 이미지 쪽 [라이트 | 다크] = 패널 체크 배경 단추(PRS-04)와 같은 규약·같은 저장 키(아래 _chk 한 몸) · 패널은 다시 그리지 않음(254 — 고르개 칸이 떨어지지 않게) */
+    if (!d.src && (d.tone === 'light' || d.tone === 'dark')) { _chkQuiet = true; try { _chk(d.tone === 'dark'); } finally { _chkQuiet = false; } return; }
     if (!d.src) {
       if (sec.dataset.bgImg || sec.dataset.bgImgEmpty === '1') return;
       sec.dataset.bgImgEmpty = '1'; delete sec.dataset.checkerTone;
       _applySectionBg(sec); syncSectionCheckerTextTone(sec); pushHistory(); window.scheduleAutoSave?.();
       /* 254(미카사 15판) — ⛔여기서 패널을 다시 그리지 마라: 피커가 잡은 대상 칸(#sec-bg-color)이 떨어져 바로 이은 업로드가
          grdAssetSrcFor(떨어진 칸) = null 로 버려졌다(그림 0). 패널은 그대로 두고 체커 단추만 제자리에서 켠다(라이트 · 톤 걷음). */
-      for (const [id, on] of [['sec-bg-chk-light', true], ['sec-bg-chk-dark', false]]) {
-        const b = document.getElementById(id); if (!b) continue;
-        b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
-      }
+      _chkSync();
       return;
     }
     window.pushHistory?.('섹션 배경 이미지');
@@ -1203,6 +1202,7 @@ async function showSectionProperties(sec) {
   }
   /* 체크 배경 [라이트 | 다크](PRS-04) — 누르면 그 톤으로 켬 · 켜진 쪽을 다시 누르면 끔. 쓰는 키 = 옛 두 문(bgImgEmpty · checkerTone) 그대로 ·
      ⛔checkerTone 을 끌 때 같이 지우지 않는 규약은 옛 단추와 같다(다시 켜면 «라이트/다크»가 그 단추로 정해지니 남아도 무해) */
+  let _chkQuiet = false;   // 409① 고르개 칩이 부를 때 = 패널 다시 그리지 않음(254 — 고르개 칸이 떨어지지 않게) · _chk 꼴은 그대로(prop-push-after 앵커)
   const _chk = (dark) => {
     const on = sec.dataset.bgImgEmpty === '1', curDark = sec.dataset.checkerTone === 'dark';
     const turnOff = on && curDark === dark;
@@ -1212,8 +1212,14 @@ async function showSectionProperties(sec) {
     syncSectionCheckerTextTone(sec);   /* T6 — 섹션 안 글자 밝기(옛 톤 라디오가 부르던 그 한 자리) */
     window.pushHistory?.(turnOff ? '섹션 체크 배경 끄기' : (dark ? '섹션 체크 배경 다크' : '섹션 체크 배경 라이트'));
     window.scheduleAutoSave?.();
-    showSectionProperties(sec);
+    if (_chkQuiet) _chkSync(); else showSectionProperties(sec);
   };
+  /* 409① 패널 [라이트 | 다크] 단추 · 고르개 칸 톤 표식을 지금 키로 맞춤(다시 그리기 없이) */
+  function _chkSync() {
+    const on = sec.dataset.bgImgEmpty === '1', tone = on ? (sec.dataset.checkerTone === 'dark' ? 'dark' : 'light') : '';
+    for (const t of ['light', 'dark']) { const b = document.getElementById('sec-bg-chk-' + t); if (b) { b.classList.toggle('active', tone === t); b.setAttribute('aria-pressed', String(tone === t)); } }
+    const ci = document.getElementById('sec-bg-color'); if (ci) ci.dataset.cpImageTone = tone;
+  }
   document.getElementById('sec-bg-chk-light')?.addEventListener('click', () => _chk(false));
   document.getElementById('sec-bg-chk-dark')?.addEventListener('click', () => _chk(true));
   /* 파티클 세그먼트(켜짐) → 카드 머리의 끄기(#sec-fxpart-toggle · wireSecParticles 의 off) 그대로 */
