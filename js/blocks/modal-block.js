@@ -863,6 +863,7 @@ function renderModalBlock(block) {
     block.style.position = 'absolute';
     block.style.left = (parseInt(block.dataset.offsetX, 10) || 0) + 'px';
     block.style.top  = (parseInt(block.dataset.offsetY, 10) || 0) + 'px';
+    window._overlaySecClip?.(block);   // MODAL-PANEL-SECCLIP-LOST-01 — 위 cssText 가 지운 섹션 밖 크롭(--sec-clip)도 다시(overlay-float.js _secClip · section-height.js 와 같은 문 · 패널 X/Y 안 만짐)
   }
 
   const title = block.dataset.titleText;
