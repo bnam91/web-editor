@@ -1,7 +1,7 @@
 /* quote-padding-156.dom.spec.js — 156 QUOTE-PADDING-KEYS-01(지디 261204 GO · 판정 다섯) 인용구 패딩 (인텔 · 대성 큐 · 아이맥 DOM 0)
  *   장면 = tests/dom/quote-block.dom.spec.js 와 같은 꼴(블럭 = window.addQuoteBlock · 하네스 = _root-harness.bootApp · 패널 = 진짜 클릭) · 현빈 프로젝트 0
  *   D1 패널 Padding 슬롯 두 칸(qt-padx-number · qt-pady-number) — 좌우 20 · 상하 10 → 블럭 계산 padding · dataset.padX/padY
- *   D2 ⌘Z 한 번 = 바꾸기 전(키 없음 · cssText 에 padding 0) · 다시 그리기(로드 꼴 = 섹션 innerHTML → rebindAll)해도 값 그대로
+ *   D2a ⌘Z 한 번 = 바꾸기 전(키 없음 · cssText 에 padding 0) · D2b 다시 그리기(로드 꼴 = 섹션 innerHTML → rebindAll)해도 값 그대로(⌘Z 없음 · r156d)
  *   D3 슬라이드 모드(Layout 머리 .ui-lay-slide) 켜면 두 칸에 슬라이더(data-lay-for)
  *   D4 양성대조 — 키 없는 인용구(옛 파일) = 다시 그려도 outerHTML 바이트 그대로 · cssText 에 padding 0
  *   D5 자식 있는 인용구(qt-children) = 패딩이 블럭(그릇 포함)에 · qt-inner 엔 0(판정 ③)
@@ -60,18 +60,30 @@ test('D1 ★패널 Padding 슬롯 두 칸 — 좌우 20 · 상하 10 → 블럭 
   expect(errs).toEqual([]);
 });
 
-test('D2 ★⌘Z 한 번 = 바꾸기 전(키 없음) · 다시 그리기(로드 꼴)해도 값 그대로', async ({ page }) => {
+/* ★D2 가름(r156d 진단 · 대성 인텔 3dfe5f2ae ×5): 옛 D2 = 바꿈 → 섹션 innerHTML 다시 쓰기 + rebindAll → ⌘Z 순서 — rebindAll 이 이력을 비워(pos 0 len 1 «초기 상태» · 실 로드와 같은 꼴)
+   ⌘Z 가 할 것이 없었다(DOM 차이 0) = 시험 순서 결함 · 앱 이력은 패딩 commit 을 잡음(DXa ⌘Z 5/5 키 없음). ⇒ 두 칸으로 가름 · 누름 점·단언 뜻 그대로 */
+test('D2a ★⌘Z 한 번 = 바꾸기 전(키 없음 · cssText 에 padding 0)', async ({ page }) => {
   const errs = await setup(page);
   await openPanel(page);
   const p0 = await pad(page);
   expect([p0.x, p0.y, /padding/.test(p0.css)], '[전제] 새 블럭 = 키 없음 · cssText 에 padding 0').toEqual([null, null, false]);
   await setNum(page, 'qt-padx-number', 24);
   await expect.poll(() => pad(page).then((p) => p.x)).toBe('24');
-  await page.evaluate(() => { const s = document.getElementById('sQ'), h = s.innerHTML; s.innerHTML = h; window.rebindAll && window.rebindAll(); window.__qt = s.querySelector('.quote-block'); });
-  const p1 = await pad(page);
-  expect([p1.x, p1.l, p1.r], '다시 그리기 뒤 값 그대로').toEqual(['24', '24px', '24px']);
   await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate(() => { const b = document.querySelector('#sQ .quote-block'); return [b.dataset.padX ?? null, /padding/.test(b.style.cssText)]; }), '⌘Z 한 번 = 키 없음 · padding 0').toEqual([null, false]);
+  expect(errs).toEqual([]);
+});
+
+test('D2b ★다시 그리기(로드 꼴 = 섹션 innerHTML → rebindAll)해도 값 그대로 · ⌘Z 없음', async ({ page }) => {
+  const errs = await setup(page);
+  await openPanel(page);
+  await setNum(page, 'qt-padx-number', 24);
+  await expect.poll(() => pad(page).then((p) => p.x)).toBe('24');
+  await page.evaluate(() => { const s = document.getElementById('sQ'), h = s.innerHTML; s.innerHTML = h; window.rebindAll && window.rebindAll(); window.__qt = s.querySelector('.quote-block'); });
+  const p1 = await pad(page);
+  expect([p1.x, p1.l, p1.r], '다시 그리기 뒤 값·겉 그대로').toEqual(['24', '24px', '24px']);
+  const tip = await page.evaluate(() => { const t = window.getHistoryTip?.(); return t ? { pos: t.pos ?? t.historyPos ?? null, len: t.len ?? t.length ?? null, action: t.action ?? null } : null; });
+  expect(tip, '다시 쓰기 + rebindAll 뒤 이력 = «초기 상태» 한 칸(실 로드와 같은 꼴 · r156d DXb)').toEqual({ pos: 0, len: 1, action: '초기 상태' });
   expect(errs).toEqual([]);
 });
 
