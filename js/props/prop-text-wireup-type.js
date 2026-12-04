@@ -30,7 +30,8 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
           const lines = textLinesOf(contentEl);
           newEl.replaceChildren(...(lines.length ? lines : ['항목을 입력하세요']).map((t) => {
             const li = document.createElement('li');
-            if (t) li.textContent = t; else li.appendChild(document.createElement('br'));
+            // 빈 줄 = 점 없음·번호 안 먹음(애플 메모는 «목록 밖 빈 줄» · 374 2차) — 높이는 li 그대로 · 끄면 빈 줄로 돌아온다
+            if (t) li.textContent = t; else { li.appendChild(document.createElement('br')); li.style.listStyleType = 'none'; li.style.counterIncrement = 'list-item 0'; }
             return li;
           }));
         } else {
