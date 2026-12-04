@@ -266,3 +266,82 @@ test('Z18 ★L7 떠 있는 것의 ⌘⌥] = 371 전처럼 한 칸(요청 밖 «�
   await selFloat(page, 'S1'); await page.keyboard.press('Meta+Alt+BracketRight'); await raf(page);
   expect(await ord(), '★⌘⌥] 가 맨 끝으로 보냈다').toEqual(['S2', 'S1', 'S3']);
 });
+
+/* ── 리뷰 r2(~/.gd-work/371-zlayer-r2-261204.md · 대성 261204) 빨강 ── */
+const raiseT = async (page, n = 1) => { await selT(page); for (let i = 0; i < n; i++) await page.keyboard.press('Meta+BracketRight'); await raf(page); };
+/* 섹션 sel 안 T∩(probe) 점에 위에 그려진 probe — dx 는 T 왼 변에서 */
+const topIn = (page, secSel, dx) => page.evaluate(({ secSel, dx }) => {
+  const sec = document.querySelector(secSel), t = sec.querySelector('[data-probe="T"]').getBoundingClientRect(), k = sec.getBoundingClientRect().width / sec.offsetWidth;
+  sec.scrollIntoView({ block: 'center' }); const t2 = sec.querySelector('[data-probe="T"]').getBoundingClientRect();
+  const e = document.elementFromPoint(t2.left + dx * k, t2.top + 100 * k); return e?.closest('.section-block') === sec ? (e?.closest('[data-probe]')?.dataset.probe || null) : 'other'; }, { secSel, dx });
+
+test('Z19 ★N1 올린 블럭이 있는 판에서 할 일 없는 pushHistory = 변이 0(130 값싼 문 · 자동저장 안 깨움)', async ({ page }) => {
+  await scene(page); await raiseT(page);
+  const r = await page.evaluate(() => { const g0 = window.__canvasGen(); window.pushHistory('빈 클릭'); window.pushHistory('빈 클릭 2'); return { g0, g1: window.__canvasGen() }; });
+  expect(r.g0, '[전제] 세대 감시가 산다').not.toBe(null);
+  expect(r.g1, '★할 일 없는 pushHistory 가 data-z-layer 를 다시 써 세대를 올렸다').toBe(r.g0);
+});
+
+test('Z20 ★N2 섹션 ⌘D · 섹션 변형 — 사본의 T 도 사본 S1 위(닻 id 옛→새)', async ({ page }) => {
+  await scene(page); await raiseT(page);
+  expect(await topAt(page), '[전제] T 가 S1 위').toEqual({ P: 'S2', Q: 'T' });
+  await page.evaluate(() => { window.deselectAll(); window.selectSection(document.getElementById('sZ')); });
+  await page.keyboard.press('Meta+KeyD'); await raf(page);
+  const d = await page.evaluate(() => { window.pushHistory('다음 일'); const secs = [...document.querySelectorAll('.section-block')].filter((s) => s.id !== 'sZ' && s.querySelector('[data-probe="T"]'));
+    const c = secs[0]; if (!c) return null; c.id = 'sZd'; const T = c.querySelector('[data-probe="T"]'), S1 = c.querySelector('[data-probe="S1"]');
+    return { n: secs.length, anchor: T.dataset.zLayer === S1.id }; });
+  expect(d, '★⌘D 사본 T 의 닻이 사본 S1 이 아니다(층이 조용히 풀린다)').toEqual({ n: 1, anchor: true });
+  expect(await topIn(page, '#sZd', 50), '★⌘D 사본에서 T 가 S1 밑으로 떨어졌다').toBe('T');
+  const v = await page.evaluate(() => { const sec = document.getElementById('sZ'); window.createVariation(sec); window.pushHistory('다음 일');
+    const c = [...document.querySelectorAll('.section-block')].find((s) => !['sZ', 'sZd'].includes(s.id) && s.querySelector('[data-probe="T"]'));
+    if (!c) return null; const T = c.querySelector('[data-probe="T"]'), S1 = c.querySelector('[data-probe="S1"]'); return T.dataset.zLayer === S1.id; });
+  expect(v, '★변형 사본 T 의 닻이 사본 S1 이 아니다').toBe(true);
+});
+
+test('Z21 ★N3 닻(S2)을 다른 섹션으로 옮기면 지우기와 같다 — 손 안 댄 S1 은 T 아래 그대로', async ({ page }) => {
+  await scene(page); await raiseT(page, 2);
+  expect(await topAt(page), '[전제] T 가 S1 S2 위').toEqual({ P: 'T', Q: 'T' });
+  await page.evaluate(async () => { const s2 = await window.addSection(); s2.id = 'sZ2'; s2.appendChild(document.querySelector('#sZ [data-probe="S2"]')); window.pushHistory('닻 옮김'); });
+  await raf(page);
+  expect(await probeAt(page, 50), '★닻을 옮겼더니 T 가 손 안 댄 S1 밑으로 떨어졌다').toBe('T');
+});
+
+test('Z22 ★N5 다시 잡은 닻에 id 가 없어도 층이 안 풀린다(_ensureId)', async ({ page }) => {
+  await scene(page); await raiseT(page, 2);
+  await page.evaluate(() => { document.querySelector('#sZ [data-probe="S1"]').removeAttribute('id'); document.querySelector('#sZ [data-probe="S2"]').remove(); window.pushHistory('닻 지움'); });
+  await raf(page);
+  const r = await page.evaluate(() => { const T = document.querySelector('#sZ [data-probe="T"]'), S1 = document.querySelector('#sZ [data-probe="S1"]'); return { set: !!S1.id && T.dataset.zLayer === S1.id }; });
+  expect(r, '★id 없는 떠 있는 것으로 다시 잡자 data-z-layer="" → 층이 풀렸다').toEqual({ set: true });
+  expect(await probeAt(page, 50), '★T 가 S1 밑으로 떨어졌다').toBe('T');
+});
+
+test('Z23 ★N4 겹친 떠 있는 것이 가림막뿐이거나 가림막이 맨 앞이면 ⌘] = 371 전처럼 흐름 한 칸', async ({ page }) => {
+  await scene(page);
+  await page.evaluate(() => document.querySelector('#sZ [data-probe="S1"] .shape-block').classList.add('shape-redact'));
+  await page.evaluate(async () => { const m = await import(new URL('js/overlay-float.js', document.baseURI).href); m._applyOverlayPos(document.querySelector('#sZ [data-probe="S2"]'), 0, 900); });
+  await selT(page); await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  expect(await flowOrder(page), '★가림막만 겹친 T 의 ⌘] 가 죽었다(371 전 = 흐름 한 칸)').toEqual(['A', 'C', 'T']);
+  await scene(page);
+  await page.evaluate(() => document.querySelector('#sZ [data-probe="S1"] .shape-block').classList.add('shape-redact'));
+  await selT(page); await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  expect(await flowOrder(page), '★맨 앞이 가림막인 섹션에서 ⌘] 가 «이미 맨 앞»으로 죽었다').toEqual(['A', 'C', 'T']);
+});
+
+test('Z24 ★N6 닻이 그룹(S1+S2)일 때 그룹을 풀면 자식이 T 아래 그대로', async ({ page }) => {
+  await scene(page);
+  const g = await page.evaluate(() => { window.deselectAll(); ['S1', 'S2'].forEach((p) => { const u = document.querySelector(`#sZ [data-probe="${p}"]`); (u.querySelector('.shape-block') || u).classList.add('selected'); });
+    window.wrapSelectedBlocksInFrame({ asGroup: true }); const G = document.querySelector('#sZ > .frame-block[data-group="true"]'); window.deselectAll(); return G ? { float: G.dataset.overlayBlock } : null; });
+  expect(g, '[전제] S1 S2 가 섹션 직속 떠 있는 그룹').toEqual({ float: 'true' });
+  await raiseT(page);
+  expect(await topAt(page), '[전제] ⌘] 한 번 = 그룹 위').toEqual({ P: 'T', Q: 'T' });
+  await page.evaluate(() => { window.ungroupBlock(document.querySelector('#sZ > .frame-block[data-group="true"]')); window.pushHistory('다음 일'); });
+  await raf(page);
+  expect(await topAt(page), '★그룹을 풀자 자식이 T 위로 튀었다').toEqual({ P: 'T', Q: 'T' });
+});
+
+test('Z25 ★N7 열 때(clearHistory) 층을 다시 읽는다 — 옛 개수 값 «1» 이 S1 id 로', async ({ page }) => {
+  await scene(page); await raiseT(page);
+  const r = await page.evaluate(() => { const T = document.querySelector('#sZ [data-probe="T"]'); T.dataset.zLayer = '1'; window.clearHistory();
+    return T.dataset.zLayer === document.querySelector('#sZ [data-probe="S1"]').id; });
+  expect(r, '★열기 뒤 첫 push 전까지 낡은 값(패널·⌘] 가 k 0 으로 읽는다)').toBe(true);
+});
