@@ -138,10 +138,14 @@
 .file-panel-section-header {
   display: flex; align-items: center; gap: var(--ui-space-1_5);
   height: 24px; padding: 0 var(--ui-space-2); flex-shrink: 0; /* C10: 섹션 바디(8px)와 통일 */
-  font-size: var(--ui-fs-9); font-weight: var(--ui-fw-bold); color: var(--ui-text-dim);
-  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--ui-text-dim);
   cursor: pointer; user-select: none;
   transition: color 0.15s;
+}
+/* 패널 머리 글자 — 왼쪽 Page/Layers 머리 · 우측 패널 Design/Component 탭(STD-SECTION-SHARED-PARTS-01 ② · 시안 a1828b8 = 이 값 그대로) 한 규칙 */
+.file-panel-section-header, .prop-panel-tabs .panel-tab {
+  font-size: var(--ui-fs-9); font-weight: var(--ui-fw-bold);
+  text-transform: uppercase; letter-spacing: 0.06em;
 }
 .file-panel-section-header:hover { color: var(--ui-text-muted); }
 .tpl-browser-trigger:hover { color: var(--ui-sel-neutral-on-text) !important; background: var(--ui-sel-neutral-on-bg); }

@@ -119,8 +119,46 @@ export function renderPanel(block, { header = '', sections = [], panel = '' } = 
   _renderGen++;
   const tpl = blockTemplateSection(block, sections);
   propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel });
+  if (propPanel.querySelector) mountPanelTabs(block, sections);   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다
   if (tpl) wireBlockTemplate(block);
   return propPanel;
+}
+
+/* ── 우측 패널 Design / Component 탭 틀(STD-SECTION-SHARED-PARTS-01 ② · 지디 12455 · 꼴 = 시안 a1828b8 #comptab) ──────────
+ *  탭 줄 = 앱 .panel-tabs / .panel-tab(왼쪽 패널 탭과 같은 부품) · 블럭 이름표(.prop-block-label) 바로 아래.
+ *  Component 절 = content · kind · special:*(GIF · Layout Guide 빼고 — 12407 표준 절과 같은 이름 = Design).
+ *  그 절이 0 인 블럭 = Component 탭 흐림 · disabled · title 한 줄(현빈 12431 ⑦ (가)) · 몸통 글 0.
+ *  ★틀만: Design = 지금 패널 그대로(절·마크업·배선 손 0) · Component 몸 = 비어 있음(채우기 = 다음 단계 ③~⑥).
+ *  ★탭 고름 저장 0(UI 만) — 같은 블럭을 다시 그리면 유지 · 블럭이 바뀌면 Design. */
+export const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';
+const _isCompKey = (s) => s.key === 'content' || s.key === 'kind' || (s.key === 'special' && s.title !== 'GIF' && s.title !== 'Layout Guide');
+/** 그 패널에 Component 절이 있나 — 틀이 그리는 절(빈 절 = 안 그림)만 센다. */
+export function panelHasComp(sections = []) {
+  return sections.some((s) => s && typeof s === 'object' && _isCompKey(s) && (String(s.html ?? '').trim() !== '' || String(s.headTools ?? '').trim() !== ''));
+}
+/** 탭 줄 HTML(순수) — tab = 'design' | 'component'. */
+export function panelTabsHTML(hasComp, tab = 'design') {
+  const b = (k, name, extra = '') => `<button type="button" class="panel-tab${tab === k ? ' active' : ''}" role="tab" data-rp-tab="${k}" aria-selected="${tab === k}"${extra}>${name}</button>`;
+  return `<div class="panel-tabs prop-panel-tabs" role="tablist">${b('design', 'Design')}${b('component', 'Component', hasComp ? '' : ` disabled aria-disabled="true" title="${COMP_NONE_WHY}"`)}</div>`;
+}
+let _tabBlock = null, _tab = 'design';
+function mountPanelTabs(block, sections) {
+  const has = panelHasComp(sections);
+  if (block !== _tabBlock) { _tabBlock = block; _tab = 'design'; }
+  if (!has) _tab = 'design';
+  const lab = propPanel.querySelector('.prop-block-label');
+  if (lab) lab.insertAdjacentHTML('afterend', panelTabsHTML(has, _tab)); else propPanel.insertAdjacentHTML('afterbegin', panelTabsHTML(has, _tab));
+  _setPanelTab(_tab);
+  propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) _setPanelTab(b.dataset.rpTab); }));   // 단추마다(패널 위임 0 · F6) — 그릴 때마다 새 단추
+}
+function _setPanelTab(k) {
+  _tab = k;
+  propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => { const on = b.dataset.rpTab === k; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+  // Component 몸은 고를 때만 둔다 — 늘 끝에 두면 마지막 절이 :last-child(패널 끝 여백)를 잃어 Design 이 바탕과 달라진다
+  const body = propPanel.querySelector('.prop-comp-body');
+  if (k === 'component' && !body) propPanel.insertAdjacentHTML('beforeend', '<div class="prop-comp-body" role="tabpanel" aria-label="Component"></div>');
+  else if (k !== 'component' && body) body.remove();
+  if (k === 'component') propPanel.setAttribute('data-rp-view', 'component'); else propPanel.removeAttribute('data-rp-view');   // Design 숨김 = css 「패널 절」 블록
 }
 
 /* ── Q37(시안 v10 «제안» 꼴 · 현빈 GO 261120) — 블록 저장을 «Template» 절로 ────────────────────────────
