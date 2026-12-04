@@ -61,7 +61,12 @@ test('B-2 ⌘X → 안쪽 프레임을 오브젝트로 고름 → ⌘V 는 그 �
   const nid = await page.evaluate(() => document.querySelector('[data-j294l]').id);
   expect(await page.evaluate(([GS, id]) => { const e = document.getElementById(id); const u = e.closest('.frame-block[data-text-frame]') || (e.parentElement.classList.contains('row') ? e.parentElement : e); return u.previousElementSibling?.id === GS; }, [ids.GS, nid]), 'GS 바로 다음').toBe(true);
   const mx = await page.evaluate(([G1, id]) => { const e = document.getElementById(id); const u = e.closest('.frame-block[data-text-frame]') || (e.parentElement.classList.contains('row') ? e.parentElement : e); const g = document.getElementById(G1); return [Math.max(0, g.clientWidth - u.offsetWidth), Math.max(0, g.clientHeight - u.offsetHeight)]; }, [ids.G1, nid]);
-  expect(await unitOf(nid), '좌표째 · 원본+20 (G1 안으로 클램프)').toEqual(['absolute', Math.min(o[1] + 20, mx[0]), Math.min(o[2] + 20, mx[1])]);
+  /* 기대 = 붙여넣기 자리 규칙 한 벌(editor.js _placePastedOverlay): 원본+20 → G1 안으로 클램프 → 그 자리에 «같은 좌표» 형제(절대배치)가 있으면 20 계단.
+     (ⓑ bb11d932c 뒤 자유 프레임에 새로 넣은 표가 고정 px 폭이 되어 클램프 자리가 (0,20) → (20,20) = 형제 GG 자리 → 계단 (40,40). 옛 기대는 계단을 안 셌다 — 100% 폭일 때만 우연히 맞았다.) */
+  const taken = await page.evaluate(([G1, id]) => { const e = document.getElementById(id); const u = e.closest('.frame-block[data-text-frame]') || (e.parentElement.classList.contains('row') ? e.parentElement : e); return [...document.getElementById(G1).children].filter((c) => c !== u && c.style.position === 'absolute').map((c) => [parseInt(c.style.left) || 0, parseInt(c.style.top) || 0]); }, [ids.G1, nid]);
+  let ex = Math.min(o[1] + 20, mx[0]), ey = Math.min(o[2] + 20, mx[1]);
+  for (let i = 0; i < 20 && taken.some(([x, y]) => Math.abs(x - ex) < 2 && Math.abs(y - ey) < 2); i++) { if (ex >= mx[0] && ey >= mx[1]) break; ex = Math.min(ex + 20, mx[0]); ey = Math.min(ey + 20, mx[1]); }
+  expect(await unitOf(nid), '좌표째 · 원본+20 (G1 안으로 클램프 · 같은 자리면 20 계단)').toEqual(['absolute', ex, ey]);
 });
 
 test('B-6 값: 패널에서 프레임 행에 놓으면 지금은 섹션 직속으로 간다, ⌘Z 한 번에 돌아온다', async ({ page }) => {
