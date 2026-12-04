@@ -118,7 +118,8 @@ for (const kind of ['free', 'flow']) {
       expect(sel.af).toBe('FR');
       expect(sel.outline, '골라지면 선택 실선이 빈 표시를 이긴다').toBe('solid');
       // ⑶ 프레임 속성 패널
-      const panel = await page.evaluate(() => (document.querySelector('#panel-right')?.innerText || '').replace(/\s+/g, ' '));
+      /* ★기대 바뀜(409② · 지디 (가)) — 탭 줄(.prop-panel-tabs) 요소의 글만 뺀다(정규식으로 글 거르기 0) */
+      const panel = await page.evaluate(() => { const n = (x) => x.replace(/\s+/g, ' '); const t = document.querySelector('#panel-right .prop-panel-tabs'); const all = n(document.querySelector('#panel-right')?.innerText || ''); return t ? n(all.replace(n(t.innerText).trim(), '')) : all; });
       expect(panel, '프레임 패널이 안 떴다').toMatch(/Frame FR Free Stack Position /);   // 058e3e7d0 ① 패널 머리 «Properties» 줄 걷음 → Type 띠 «Frame FR» 바로 뒤 Position 절로 잰다
       /* ★기대 바뀜(asks A3 · 지디 261128 g3#13 «고르는 줄 = Type 띠 맨 위 · 칩 한 줄») — Position 앞에 Free|Stack 칩(ss-layout-mode)이 선다 · 근거: 53fbdc9a4 실앱 패널 글 «Frame FR Free Stack Position X Y …»(인텔 · 네 칸 같음) */
       expect(panel, '★지운 안내(「…이 안으로 들어갑니다」 · 지디 ㉮ 2026-11-09)가 프레임 패널에 다시 떴다').not.toContain('이 안으로 들어갑니다');

@@ -177,7 +177,9 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
     const out = {};
     for (const [n, a] of states) {
       window.showGridProperties(b, a);
-      out[n] = panel.innerHTML.split(b.id).join('ID');
+      /* ★기대 바뀜(409② · 지디 (가)) — 우측 패널 Design/Component 탭 줄(.prop-panel-tabs) 요소 하나만 걷고 견준다 · 그 밖 바이트 그대로 */
+      const c = panel.cloneNode(true); c.querySelector('.prop-panel-tabs')?.remove();
+      out[n] = c.innerHTML.split(b.id).join('ID');
     }
     return out;
   }, PNG);

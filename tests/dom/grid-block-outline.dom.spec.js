@@ -296,6 +296,11 @@ const placeGroupAt = (page, top) => page.evaluate(async (t) => {
 }, top);
 async function alignShot(page, top) {
   await selectGrid(page);
+  /* ★기대 바뀜(409② · 지디 (가) ⓒ) — 우측 패널 Design/Component 탭 줄(.prop-panel-tabs) 요소만 걷고 잰다(보정값 0).
+     까닭(인텔 실측 · G18-1 만): A 그대로 = 같은 y·같은 rect 인데 세로 묶음 왼쪽 모서리 AA 6픽셀(채널 ≤3) · B 탭 줄만 display:none = 0 · C 탭 css :has 규칙만 뺌 = 6
+     ⇒ 밀림 아님 · 탭 줄이 있으면 패널 스크롤 자리가 달라져 모서리 AA 가 채널 ≤3 바뀜. scrollTop 은 아래 로그만(판정에 안 씀). */
+  console.log(`[G18] 탭 줄 걷기 전 패널 몸 scrollTop ${await page.evaluate(() => { const g = document.getElementById('grd-halign-group'); g.scrollIntoView({ block: 'center' }); const b = document.querySelector('#panel-right .panel-body'); return b ? b.scrollTop : null; })} · 탭 줄 ${await page.evaluate(() => !!document.querySelector('#panel-right .prop-panel-tabs'))}`);
+  await page.evaluate(() => { const t = document.querySelector('#panel-right .prop-panel-tabs'); if (t) t.style.display = 'none'; });
   await page.evaluate(() => document.getElementById('grd-halign-group').scrollIntoView({ block: 'center' }));
   if (top != null) await placeGroupAt(page, top);
   await page.mouse.move(5, 5);
