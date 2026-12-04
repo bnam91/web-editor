@@ -101,11 +101,14 @@ test('G3 프레임을 띄워 끌면 프레임 안 오버레이 글도 같이(상
   const [x, y, w, h] = await rect(page, '#frV');
   const secB = await page.evaluate((id) => Math.round(document.getElementById(id).closest('.section-block').getBoundingClientRect().bottom), 'frV');
   await page.mouse.click(x + w - 25, Math.min(y + h - 25, secB - 10)); await raf(page);   // ★전제 바뀜(현빈 261123 Clip content 기본 켬) — 섹션 밖 몸통은 잘려 안 잡힘 ⇒ 보이는 자리 · 기대 무변
+  await page.evaluate(() => { const SG = window.SmartGuides, o = SG && SG.snapPosition; window.__sgLast = { dx: 0, dy: 0 }; if (!o) return;   // 180 ㉠(지디 261203) — 놓는 순간 스마트 가이드가 붙인 몫을 시험 쪽에서만 잼(앱 손 0)
+    SG.snapPosition = function (x, y, ...r) { const sn = o.call(this, x, y, ...r); window.__sgLast = { dx: sn.left - x, dy: sn.top - y }; return sn; }; window.__sgRestore = () => { SG.snapPosition = o; }; });
   await drag(page, '#frV', 150, 80, 'corner');
+  const sg = await page.evaluate(() => { window.__sgRestore?.(); return window.__sgLast; });
   const b = await st(page, 'tfK');
   expect([b.par, b.ov], '[전제] 프레임 안 오버레이 그대로').toEqual(['frV', 'true']);
   expect(b.rel, '★프레임 안 상대 자리 그대로').toEqual(a.rel);
-  expect([Math.abs(b.x - a.x - 150) <= 10, Math.abs(b.y - a.y - 80) <= 10], `★화면에선 프레임과 같이 옮음 ${JSON.stringify([a, b])}`).toEqual([true, true]);
+  expect([Math.abs(b.x - a.x - 150 - sg.dx) <= 2, Math.abs(b.y - a.y - 80 - sg.dy) <= 2], `★화면에선 프레임과 같이 옮음 = 커서 이동만큼 ±2 · 또는 놓는 순간 스마트 가이드가 붙인 자리(180 ㉠ 지디 261203 · 붙임 0 이면 커서 ±2 그대로) ${JSON.stringify([a, b, sg])}`).toEqual([true, true]);
   expect(errs).toEqual([]);
 });
 

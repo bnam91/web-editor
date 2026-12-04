@@ -15,6 +15,9 @@
  * ★자리: 「사람이 정한 폭」 세 문 — applyGridOwnWidth(핸들·패널 슬라이더) · fitGridWidthToFreeFrame(명시) ·
  *   updateGridBlock{width}(MCP·API). ⛔자동 폭(gridWidthAuto)에서는 ★안 끈다 — F4 가 그걸 잠근다.
  *
+ * ★★330(현빈 11585) — T5-⒜ 를 ★뒤집었다: 켜진 채 폭을 정하면 ★끄지 않고 data-fb-w 에 적는다(Figma «W Fixed»).
+ *   F1·F3 은 ★기대 바뀜 표식을 달고 옛 단언을 주석으로 남겼다. 새 계약 전체 = tests/dom/pad-exclude-fixed-width.dom.spec.js
+ *
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/grid-fullbleed-manual-width.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
@@ -53,11 +56,12 @@ const read = (page) => page.evaluate(() => {
     gridWidthAuto: b.dataset.gridWidthAuto ?? null,
     marginL: b.style.marginLeft || '',
     width: b.style.width || '',
+    fbW: b.dataset.fbW ?? null,
     checkbox: cb ? cb.checked : null,
   };
 });
 
-test('F1 ★리사이즈(사람) — dataset 과 패널 체크가 ★같이 꺼진다 (둘을 한 단언에)', async ({ page }) => {
+test('F1 ★리사이즈(사람) — ★330 뒤: dataset 과 패널 체크가 ★같이 켜진 채 · 폭은 data-fb-w (둘을 한 단언에)', async ({ page }) => {
   await setup(page);
   await turnOn(page);
   const before = await read(page);
@@ -71,10 +75,17 @@ test('F1 ★리사이즈(사람) — dataset 과 패널 체크가 ★같이 꺼�
   await page.evaluate(() => window.applyGridOwnWidth(document.getElementById('fbGrid'), 500));
   const after = await read(page);
 
-  expect(after.fullBleed, `★표식이 안 꺼졌다 — 받은 값 ${after.fullBleed}`).toBe('false');
-  expect(after.checkbox, `★패널 체크가 안 꺼졌다 — 받은 값 ${after.checkbox} (DOM 만 끄면 새 거짓말이다)`).toBe(false);
-  expect(after.marginL, `음수마진은 걷힌다 — 받은 값 ${after.marginL}`).toBe('');
-  expect(after.gridWidth, '명시 폭이 섰다').toBe('500');
+  /* ★기대 바뀜(330 · 현빈 11585 · T5-⒜ 뒤집음) — 옛 단언:
+       expect(after.fullBleed, `★표식이 안 꺼졌다 — 받은 값 ${after.fullBleed}`).toBe('false');
+       expect(after.checkbox, `★패널 체크가 안 꺼졌다 — 받은 값 ${after.checkbox} (DOM 만 끄면 새 거짓말이다)`).toBe(false);
+       expect(after.marginL, `음수마진은 걷힌다 — 받은 값 ${after.marginL}`).toBe('');
+       expect(after.gridWidth, '명시 폭이 섰다').toBe('500');
+     ⛔«DOM 과 패널이 같은 말» 은 그대로 잰다 — 이번엔 둘 다 «켜짐»이다. */
+  expect(after.fullBleed, `★표식이 꺼졌다 — 받은 값 ${after.fullBleed}`).toBe('true');
+  expect(after.checkbox, `★패널 체크가 꺼졌다 — 받은 값 ${after.checkbox}`).toBe(true);
+  expect(after.fbW, 'Fixed 폭이 data-fb-w 에 섰다').toBe('500');
+  expect(after.gridWidth, '켬 동안 data-grid-width 는 안 쓴다').toBe(null);
+  expect(after.width, `폭 = min(fbW, 온 폭) — 받은 값 ${after.width}`).toContain('min(500px');
 });
 
 test('F2 ★음성대조 — 리사이즈를 ★안 하면 체크는 ★켜진 채다(사용자 것을 안 뺏는다)', async ({ page }) => {
@@ -93,8 +104,12 @@ test('F3 ★같은 문을 ★MCP·API 로 지나도 같다 — updateGridBlock{w
   await turnOn(page);
   await page.evaluate(() => window.updateGridBlock('fbGrid', { width: 420 }));
   const r = await read(page);
-  expect(r.gridWidth, '폭이 섰다').toBe('420');
-  expect(r.fullBleed, `★API 길에서는 안 꺼졌다 — 받은 값 ${r.fullBleed}`).toBe('false');
+  /* ★기대 바뀜(330 · 현빈 11585 · T5-⒜ 뒤집음) — 옛 단언:
+       expect(r.gridWidth, '폭이 섰다').toBe('420');
+       expect(r.fullBleed, `★API 길에서는 안 꺼졌다 — 받은 값 ${r.fullBleed}`).toBe('false'); */
+  expect(r.fbW, '폭이 data-fb-w 에 섰다').toBe('420');
+  expect(r.gridWidth, '켬 동안 data-grid-width 는 안 쓴다').toBe(null);
+  expect(r.fullBleed, `★API 길에서 꺼졌다 — 받은 값 ${r.fullBleed}`).toBe('true');
 
   /* ★width:null(자동으로 되돌리기)은 ⛔끄지 않는다 — 그때는 ownW===null 로 가 패딩제외가 되살아나야 맞다.
      ⇒ 다시 켜고 null 을 주면 표식이 ★살아 있어야 한다. */
@@ -105,6 +120,7 @@ test('F3 ★같은 문을 ★MCP·API 로 지나도 같다 — updateGridBlock{w
   });
   const back = await read(page);
   expect(back.gridWidth, 'width:null 이면 키가 지워진다').toBe(null);
+  expect(back.fbW, '★330 — 켬에서 width:null = Fixed 키도 지운다(온 폭)').toBe(null);
   expect(back.fullBleed, `★width:null 은 «끄는 일»이 아니다 — 받은 값 ${back.fullBleed}`).toBe('true');
   expect(back.marginL, '되돌아오면 효과도 돌아온다').toMatch(/-\d+px/);
 });

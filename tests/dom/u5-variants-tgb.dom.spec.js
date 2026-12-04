@@ -103,7 +103,7 @@ test('B 배너02 — 변형마다 · 줄 전체/추가에서 패널이 열리고
   const variants = await page.evaluate(() => Object.keys(window.BANNER02_VARIANTS || {}));
   expect(variants.length, '[전제] 변형 ≥ 2').toBeGreaterThanOrEqual(2);
   for (const v of variants) {
-    expect(await click(page, `[data-variant="${v}"]`), `[전제] 변형 단추 ${v}`).toBe(true);
+    expect((await page.selectOption('#bn2-variant', v)).length, `[전제] 변형 드롭다운 ${v}`).toBe(1);   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
     await expect.poll(() => ds(page, id, 'variant'), { message: v }).toBe(v);
     await page.evaluate((id) => window.selectBlock(id), id);
     expect(await put(page, '#bn2-w', 700), `${v}: 너비 칸`).toBe(true);

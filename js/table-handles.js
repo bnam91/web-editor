@@ -240,7 +240,9 @@
       const next = row.find((e, c) => e && e.ar === r && e.ac === c && c >= at);   // 이 행에서 at 오른쪽 첫 «제 칸»
       const ref = (row[at - 1] || row[at] || {}).cell || null;
       const isHead = !!tr.closest('thead');
-      for (let i = 0; i < d; i++) window.__tblNewCell(ref, isHead, tr, (cell) => tr.insertBefore(cell, next ? next.cell : null));
+      // 308 덧(지디 261202): 새 열은 강조를 안 물려받는다 — ref 가 강조 칸이면 물려받은 강조 꼴을 applyTableColHighlight 가 걷는 셋 그대로 걷는다(끝 더함 길은 무접촉)
+      const hl = !!ref && ref.getAttribute('data-tbl-hl') !== null;
+      for (let i = 0; i < d; i++) window.__tblNewCell(ref, isHead, tr, (cell) => { if (hl) { cell.style.backgroundColor = ''; cell.style.color = ''; cell.style.fontWeight = ''; } tr.insertBefore(cell, next ? next.cell : null); });
     });
     const ds = block.dataset, N = n + d;
     if (ds.colWidths) window.__applyTableColRatio?.(block, ds.colWidths);
@@ -533,14 +535,43 @@
   window.addEventListener('keydown', (e) => {
     const ae = document.activeElement;
     if (ae && (ae.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) return;
+    const onCanvas = !ae || ae === document.body || !!ae.closest?.('#canvas');
     for (const [blk, st] of live) {
       if (!st.band || !shown(blk)) continue;
-      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); deleteAxis(blk, st.band.axis, st.band.i); return; }
-      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); st.band = null; return; }
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault(); e.stopImmediatePropagation();
+        /* 0.9.15 ⌫ 범위(지디 표 리뷰 1차 ⑩) — 띠 지우기 = 맨 키 ∧ 포커스가 캔버스 쪽(body 또는 #canvas 안 — 단추·모달 안 포커스는 여기서 빠짐)일 때만.
+           그 밖(⌘⌫·⌥⌫·단추 포커스·모달 포커스)은 지움 0 — 키는 여기서 멈춘다(흘리면 editor.js ⌫ 가 고른 표 블럭 «통째»를 지운다).
+           «열린 role=dialog 아무거나»로 재지 않는다 — 템플릿 브라우저·Claude PM 패널처럼 늘 열어 두는 판이 그 이름을 달고 있다. */
+        const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
+        if (!plain || !onCanvas) return;
+        const n = st.band.axis === 'col' ? colCount(blk) : bodyRows(blk).length;
+        if (!(st.band.i >= 0 && st.band.i < n)) { st.band = null; return; }   // 낡은 띠(그 행/열이 이미 없음 · ⌘Z 뒤 등) = 풀고 지움 0(옛: rows[i] undefined throw)
+        if (deleteAxis(blk, st.band.axis, st.band.i)) window.deselectAll?.();   // 지디 261202(Figma 기준) — 지운 뒤 표 고름도 풀어 고른 것 0(옛 Esc 꼴) · 두 번째 ⌫ = 무동작 · commit() 은 다른 조작도 써서 손 0
+        return;
+      }
+      if (e.key === 'Escape') {
+        /* 지디 261202(Figma: Esc 는 맨 위 팝오버부터) — 캔버스 포커스 ∧ 열린 팝오버 없음 일 때만 먹는다 · 아니면 흘려 팝오버(document capture Esc)가 닫히게.
+           shortcut: 색·선 팝오버 둘만 봄, 세 번째 팝오버 생기면 공용 표식(ⓒ)으로 */
+        if (!onCanvas || document.querySelector('.goya-cp-popover:not([hidden]), .ui-stroke-pop[id$="-pop"]:not([hidden])')) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        /* 속(st.band)·손잡이(is-picked)·칸 표시(.cell-selected)를 같은 틱에 — C8(미카사 66판): 칸 표시를 걷는 editor.js Esc(:3474)는 여기서 먹혀 못 본다 ⇒ 같은 문(tblClearSelection)·같은 패널 갈이를 여기서 */
+        st.band = null; window.tblClearSelection?.(); placeOv(blk, st); window.showTableProperties?.(blk);
+        return;
+      }
     }
   }, true);
+  /* C7(미카사 66판) — 흘린 Esc(⫶ 단추 포커스 등)는 editor.js Esc 가 칸 표시를 걷는다(:3474) ⇒ 같은 디스패치 끝(window 거품)에서 띠를 칸 표시에 맞춘다.
+     팝오버가 먹은 Esc(stopPropagation)는 여기 안 온다 = 띠·칸 표시 둘 다 그대로 · editor 가 앞 갈래(메뉴·그리드 범위 등)에서 끝나 칸이 남으면 띠도 남음. */
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const [blk, st] of live) {
+      if (st.band && shown(blk) && !table(blk).querySelector('.cell-selected')) { st.band = null; placeOv(blk, st); }
+    }
+  });
   document.addEventListener('mousedown', (e) => {
     if (e.button === 2 || e.target.closest?.('.grd-headband[data-tbl-for]')) return;   // 우클릭 = 띠 그대로(블럭 메뉴가 «고른 띠»에 넣기 항목을 띄운다 · 308)
+    if (!e.target.closest?.('#canvas-area')) return;   // C4(미카사 65판) — 캔버스 밖(패널·툴바) 누름은 띠 그대로: 풀면 ⌫ 가 손 0 으로 흘러 editor.js 가 표 통째를 지운다
     for (const st of live.values()) st.band = null;
   }, true);
 

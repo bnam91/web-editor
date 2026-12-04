@@ -295,14 +295,30 @@ function effectiveSectionPadX(el) {
   return sectionPadX(el);
 }
 
-/** dataset.fullBleed 가 'true' 일 때만 폭·마진 세트를 «덮어쓴다». 적용한 padX 를 돌려준다(껐으면 0). */
-function applyBlockFullBleed(el) {
-  if (!el?.style || el.dataset?.fullBleed !== 'true') return 0;   // 기본 «끔» — 무접촉
+/** dataset.fullBleed 가 'true' 일 때만 폭·마진 세트를 «덮어쓴다». 적용한 padX 를 돌려준다(껐으면 0).
+ *  on — 켬 판정을 부르는 쪽이 줄 때(에셋 = usePadx · 페이지 기본값). 안 주면 dataset.fullBleed.
+ *  ★330(현빈 11585 · Figma «W Fixed») — data-fb-w 가 있으면 폭 = min(fbW, 온 폭) · 자리 = 제 가로 정렬(align-self)대로
+ *    온 폭 «안»에서 왼(바깥 끝) / 가운데 / 오른(바깥 끝). 정렬 없음 = 가운데. 키 없음 = 옛 온 폭(옛 문서 바이트 그대로).
+ *    마진 둘의 합 + 폭 = 100% 로 맞춰 둔다 — 그래서 flex 열·row·블록 어디서든 같은 자리다(align-self 가 안 움직인다). */
+function applyBlockFullBleed(el, on = el?.dataset?.fullBleed === 'true') {
+  if (!el?.style || !on) return 0;   // 기본 «끔» — 무접촉
   const padX = effectiveSectionPadX(el);
-  if (padX <= 0) return 0;
-  el.style.marginLeft  = -padX + 'px';
-  el.style.marginRight = -padX + 'px';
-  el.style.width       = `calc(100% + ${padX * 2}px)`;
+  if (padX <= 0) return 0;   // shortcut: 뚫을 패딩 0 이면 fbW 도 안 건다(그때 온 폭 = 내용 폭) — 패딩 0 에서 Fixed 가 필요해지면 여기
+  const fbW = parseFloat(el.dataset.fbW);
+  if (fbW > 0) {
+    const W = `min(${fbW}px, 100% + ${padX * 2}px)`;   // ⛔안에 calc( 를 겹치지 않는다 — 크롬이 직렬화에서 벗겨 내 저장 바이트·«calc 면 지운다» 판정이 갈린다
+    const p = el.parentElement;
+    const as = el.style.alignSelf || (p?.classList?.contains('row') ? p.style?.alignSelf : '') || '';
+    const side = /start|left/.test(as) ? 'l' : /end|right/.test(as) ? 'r' : 'c';
+    const rest = `calc(100% + ${padX}px - ${W})`, half = `calc((100% - ${W}) / 2)`;
+    el.style.marginLeft  = side === 'l' ? -padX + 'px' : side === 'r' ? rest : half;
+    el.style.marginRight = side === 'r' ? -padX + 'px' : side === 'l' ? rest : half;
+    el.style.width       = W;
+  } else {
+    el.style.marginLeft  = -padX + 'px';
+    el.style.marginRight = -padX + 'px';
+    el.style.width       = `calc(100% + ${padX * 2}px)`;
+  }
   /* ⚠️maxWidth 가 남아 있으면 폭이 «안 넓어진다» — 프레임은 inline `max-width:100%` 를 달고 태어난다.
      ★그래서 «원래 값을 적어 두고» 푼다. 실측(2026-09-10, 프레임): 적어 두지 않으면 끌 때
        max-width:none 이 남아 860px 가 안 잘리고 «섹션 밖으로 삐져나간 채» 굳었다.
@@ -312,12 +328,38 @@ function applyBlockFullBleed(el) {
   return padX;
 }
 
+/** ★330 — 켜진 블럭의 «온 폭»(부모 내용 폭 + 2×뚫는 패딩) = data-fb-w 의 상한. 잴 수 없으면 0. */
+function fullBleedSpan(el) {
+  const p = el?.parentElement;
+  if (!p || typeof getComputedStyle !== 'function') return 0;
+  const cs = getComputedStyle(p);
+  const inner = p.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  return inner > 0 ? Math.round(inner + 2 * effectiveSectionPadX(el)) : 0;
+}
+/** ★330 — 켜진 블럭에 사람이 정한 폭을 적는 «문 하나»(W칸·손잡이). 온 폭으로 죄어 data-fb-w 에만 적는다 — 그리기는 부르는 쪽(제 렌더 · applyBlockFullBleed).
+ *  온 폭 이상 = 키를 «지운다»(키 없음 = 온 폭 · 그리드 t13D-09 «그릇 폭 이상 = 키 없음»과 같은 꼴 — 세로만 끈 모서리 틱이 키를 안 만든다).
+ *  @returns 그려질 px */
+function setFullBleedWidth(el, px) {
+  const span = fullBleedSpan(el), n = Number(px);
+  if (!Number.isFinite(n) || n <= 0) return Number(el.dataset.fbW) || span;   // ★리뷰 330-r1 ⑦ 문 하나의 가드 — 숫자 아님·0 이하는 안 쓴다(지금 그려진 폭을 돌려준다)
+  if (span > 0 && n >= span - 0.5) { delete el.dataset.fbW; return span; }
+  const v = Math.max(1, Math.round(n));
+  el.dataset.fbW = String(v);
+  return v;
+}
+
+/** ★330(그리드 Fixed · 리뷰 330-r3 ②) 정렬을 바꾼 뒤 Fixed(data-fb-w) 블럭의 자리(마진)를 다시 — 키 없으면·떠 있으면 무동작(0.9.14 = 그리드만 키를 쓴다) */
+function reapplyFixedFullBleed(el) {
+  if (!el?.dataset?.fbW || el.dataset.overlayBlock === 'true') return;
+  applyBlockFullBleed(el);
+}
+
 /** 패딩제외를 끌 때 «그 흔적만» 지운다. 자연 폭 복원은 호출부 몫(제 규약을 아는 건 호출부다). */
 function clearBlockFullBleed(el) {
   if (!el?.style) return;
   el.style.marginLeft  = '';
   el.style.marginRight = '';
-  if (!el.style.width || el.style.width.includes('calc')) el.style.width = '';
+  if (!el.style.width || /calc|min\(/.test(el.style.width)) el.style.width = '';   // min( = 330 Fixed 폭
   if (el.dataset?.fbMaxW !== undefined) {         // 켤 때 적어 둔 «원래» maxWidth 로 되돌린다
     el.style.maxWidth = el.dataset.fbMaxW;
     delete el.dataset.fbMaxW;
@@ -855,6 +897,7 @@ function bindGraphEdits(block) {
   _bindGraphLabelEdit(block);
   _bindGraphAxisTickEdit(block);   // ★1017t1f6㉠
   _bindGraphVLabelDrag(block);   // ★1017t1f5 — 꺾은선 값 라벨 개별 드래그(아래)
+  _bindGraphPointDrag(block);    // 78 — 꺾은선 점 끌어 값 바꾸기(값 라벨 끌기 바로 아래)
 }
 /* K8⒤ — 카테고리 라벨 캔버스 직접 편집(더블클릭). 저장 자리 = dataset.items[i].label 한 곳(패널 .grb-data-label-input 과 같은 키).
  *   라벨은 렌더마다 새로 만들어진다 ⇒ 블럭에 «위임» 한 번만 건다(요소 속성이라 복제·로드된 블럭은 bindBlock 이 bindGraphEdits 로 새로 건다 · t4-17).
@@ -1291,6 +1334,100 @@ function _bindGraphVLabelDrag(block) {
   }, true);
 }
 
+/* ── 78 꺾은선 점 «끌어 값 바꾸기»(GRAPH-LINE-POINT-DRAG-01 · 현빈 11747 «추천대로» · 쟝 ~/JJ-78-REC.md ⓐ) ──────────────
+ * 몸 = 바로 위 값 라벨 개별 드래그(1017t1f5)와 같은 꼴: 블럭 고름 → 점 한 번 눌러 고름 → 고른 점 위아래 끌기 = items[i].value(새 저장 키 0).
+ * 고르기 상태 = 블럭 JS 속성 _grbPointPick(색인) + 점 표식 .grb-point-cell-selected(-cell-selected 꼴 = 저장·복사에서 벗겨짐 · 다시 그리면 되붙임).
+ *   ★값 라벨과 달리 고르기를 block-drag.js 클릭 처리기에 안 둔다 — 이 표식은 editor.js clearSelectionMarks 명부 «밖»이라 그 클릭의 deselectAll 이 안 지운다.
+ *   걷기 = 그 블럭 밖·점 밖 누름(아래 document mousedown 한 벌) · 블럭이 안 골라졌으면 CSS 가 안 보인다(css/editor-graph.css).
+ * 끌기: 정수 맞춤 · ⇧ = 자유(소수 둘째 자리) · 0 밑 막음 · 끄는 동안 축 눈금 고정(_grbFreezeMax → renderGraph maxVal) · 놓으면 다시 맞춤.
+ *   이력 = beginDragHistory 무장(첫 움직임) → 놓을 때 pushHistory 한 번 = ⌘Z 한 칸 · 끌기 끝 click 삼킴. 꺾은선만(막대 등 손 0).
+ * 누름 판정 = 점 가운데에서 max(점 반지름, 8px) 안(점 크기 0 이어도 잡힘 · 보이는 크기 무변) · 값 라벨 위 누름은 그 라벨 몫. */
+const _GRB_PT_MARK = 'grb-point-cell-selected';
+const _GRB_PT_HIT_MIN = 8;
+function _grbPointAt(block, x, y) {
+  let best = -1, bd = Infinity;
+  block.querySelectorAll('.grb-line-point-dot').forEach((d, i) => {
+    const r = d.getBoundingClientRect(), dd = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+    if (dd <= Math.max(r.width / 2, _GRB_PT_HIT_MIN) && dd < bd) { bd = dd; best = i; }
+  });
+  return best;
+}
+function _grbPointMark(block) {
+  const k = block._grbPointPick;
+  block.querySelectorAll('.grb-line-point-dot').forEach((d, i) => d.classList.toggle(_GRB_PT_MARK, i === k));
+}
+/** idx 번 점을 고른다. null·범위 밖 = 해제. */
+function grbPointPick(block, idx) {
+  if (!block) return;
+  block._grbPointPick = Number.isInteger(idx) && idx >= 0 ? idx : null;
+  _grbPointMark(block);
+}
+function _grbSyncPanelValue(idx, v) {   // 끄는 동안 패널 그 줄 값 칸만 보이게 바꿈(쓰기는 놓을 때 모델 한 번)
+  const row = [...document.querySelectorAll('#grb-data-list .grb-data-item:not(.grb-seg-item)')][idx];
+  const inp = row && row.querySelector('.grb-data-val-input:not(.grb-data-val2-input)');
+  if (inp) inp.value = String(v);
+}
+function _startPointValueDrag(block, idx, e) {
+  e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault();
+  const g = block._grbLineGeom, ov = block.querySelector('.grb-line-overlay');
+  let items; try { items = JSON.parse(block.dataset.items || '[]'); } catch (_) { return; }
+  if (!g || !ov || !items[idx] || !(g.maxVal > 0) || !(g.plotH > 0)) return;
+  const upx = ov.getBoundingClientRect().height * (g.plotH / g.innerH) / g.maxVal;   // 1값 = 화면 px(끌기 시작 축 · 놓을 때까지 고정)
+  if (!(upx > 0)) return;
+  const startX = e.clientX, startY = e.clientY, v0 = Number(items[idx].value) || 0, freeze = g.maxVal;
+  let moved = false, cur = v0;
+  const _hist = window.beginDragHistory?.('그래프 점 값');
+  const write = (v) => {
+    const its = JSON.parse(block.dataset.items || '[]'); if (!its[idx]) return;
+    its[idx].value = v; block.dataset.items = JSON.stringify(its); renderGraph(block);
+  };
+  const onMove = (ev) => {
+    if (!moved) {
+      if (Math.abs(ev.clientX - startX) < 3 && Math.abs(ev.clientY - startY) < 3) return;
+      moved = true; block._grbFreezeMax = freeze;
+      _hist?.arm(ev.clientX - startX, ev.clientY - startY);
+    }
+    const raw = v0 + (startY - ev.clientY) / upx;
+    const v = Math.max(0, ev.shiftKey ? Math.round(raw * 100) / 100 : Math.round(raw));
+    if (v !== cur) { cur = v; write(v); _grbSyncPanelValue(idx, v); }
+    ev.preventDefault();
+  };
+  const onUp = () => {
+    document.removeEventListener('mousemove', onMove, true);
+    document.removeEventListener('mouseup', onUp, true);
+    delete block._grbFreezeMax;
+    if (!moved) return;
+    window.swallowNextClick?.();   // 끌기 끝의 click 이 고르기를 풀지 않게(값 라벨 끌기와 같은 처방)
+    write(cur);   // 축 고정을 풀고 다시 맞춤(새 최대면 눈금이 그에 맞춰짐)
+    grbPointPick(block, idx);
+    window.pushHistory?.('그래프 점 값');
+    window.scheduleAutoSave?.();
+    if (block.classList.contains('selected')) window.showGraphProperties?.(block);
+  };
+  document.addEventListener('mousemove', onMove, true);
+  document.addEventListener('mouseup', onUp, true);
+}
+/** 블럭당 위임 1회(점은 렌더마다 새로 만들어진다 — _bindGraphVLabelDrag 와 같은 가드 꼴). capture = 블럭의 일반 mousedown 보다 먼저. */
+function _bindGraphPointDrag(block) {
+  if (block._grbPointDragBound) return;
+  block._grbPointDragBound = true;
+  block.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || (block.dataset.chartType || '') !== 'line') return;
+    if (e.target?.closest?.('.grb-line-vlabel')) return;   // 값 라벨 위 = 그 라벨 몫(1017t1f5)
+    const idx = _grbPointAt(block, e.clientX, e.clientY);
+    const sole = block.classList.contains('selected') && (typeof window.grdIsSoleSelected === 'function' ? !!window.grdIsSoleSelected(block) : true);
+    if (idx < 0 || !sole || e.metaKey || e.ctrlKey) { if (block._grbPointPick != null) grbPointPick(block, null); return; }
+    if (idx === block._grbPointPick) { _startPointValueDrag(block, idx, e); return; }
+    grbPointPick(block, idx);   // 고르기만 — 전파는 그대로(블럭 클릭 처리기가 블럭 고름을 유지)
+  }, true);
+}
+if (typeof document !== 'undefined' && !window.__grbPointClearBound) {   // 블럭 밖 누름 = 그 블럭의 고른 점 풀기(한 벌)
+  window.__grbPointClearBound = true;
+  document.addEventListener('mousedown', (e) => {
+    document.querySelectorAll('#canvas .graph-block').forEach((b) => { if (b._grbPointPick != null && !b.contains(e.target)) grbPointPick(b, null); });
+  }, true);
+}
+
 /* ── 1012t1G1 원형(pie) · 도넛(donut) ─────────────────────────────────────
  * 조각 = 인라인 SVG path(기하는 graph-pie-geom.js piePaths 한 자리) · 도넛 구멍은 고리 path 로 실제로 뚫는다(바탕색 원으로 덮지 않는다).
  * 조각 요소는 «항목마다 정확히 하나»(값 0 이면 d 가 빈 글자) ⇒ 형제 순번 = 항목 순서 — CSS 색 사다리와 범례가 같은 순번을 쓴다.
@@ -1624,7 +1761,7 @@ function _renderGraphBody(block) {
   const items      = JSON.parse(block.dataset.items || '[]');
   const chartType  = block.dataset.chartType  || 'bar-v';
   // bar-pair(2시리즈)의 value2까지 포함해 스케일 산출 — 타 차트는 value2 없음(0)이라 영향 없음
-  const maxVal     = Math.max(...items.flatMap(i => [i.value || 0, i.value2 || 0]), 1);
+  const maxVal     = block._grbFreezeMax || Math.max(...items.flatMap(i => [i.value || 0, i.value2 || 0]), 1);   // 78 — 점 끄는 동안만 축 눈금 고정(런타임 JS 속성 · 저장 0)
   const chartH     = parseInt(block.dataset.chartHeight) || 240;
   const labelSize  = parseInt(block.dataset.labelSize)   || window.GRAPH_LIMITS.LABEL_SIZE_DEFAULT;   // 패널과 같은 한 자리(graph-limits.js · 값 20 그대로)
   const valSize    = Math.round(labelSize * 1.07);
@@ -1794,6 +1931,8 @@ function _renderGraphBody(block) {
         <div class="grb-line-overlay">${pointDots}${labelsHTML}</div>
       </div>`;
     if (_vSelIdx >= 0) grbVLabelPick(block, _vSelIdx);   // 다시 그린 뒤 같은 색인에 되붙인다(항목 수가 줄었으면 자동으로 안 붙는다 — querySelectorAll 범위 밖)
+    block._grbLineGeom = { innerH, plotH, maxVal };   // 78 — 점 끌기가 1값 화면 px 를 잰다(런타임 JS 속성 · 직렬화 0)
+    if (block._grbPointPick != null) _grbPointMark(block);   // 78 — 다시 그린 뒤 고른 점 표식 되붙임(값 라벨 고르기와 같은 길)
   } else if (chartType === 'bar-pair') {
     // ── U9(BL-BOL-03): 2시리즈 비교 세로 막대 (자사 vs 경쟁) — items: [{label, value, value2}]
     const _lc = _graphLabelInk(block.dataset);
@@ -2110,6 +2249,8 @@ export {
   sectionPadX,
   applyBlockFullBleed,
   clearBlockFullBleed,
+  fullBleedSpan,
+  setFullBleedWidth,
   isFlowAnchorBlock,
   findFlowAnchorSelected,
   showNoSelectionHint,
@@ -2146,6 +2287,9 @@ window.isInlineAbsolute           = isInlineAbsolute;
 window.sectionPadX               = sectionPadX;        /* ★«조회» 물음 — ★template-system 이 쓴다 */
 window.applyBlockFullBleed        = applyBlockFullBleed;
 window.clearBlockFullBleed        = clearBlockFullBleed;
+window.fullBleedSpan              = fullBleedSpan;
+window.setFullBleedWidth          = setFullBleedWidth;
+window.reapplyFixedFullBleed      = reapplyFixedFullBleed;
 window.isFlowAnchorBlock          = isFlowAnchorBlock;
 window.findFlowAnchorSelected     = findFlowAnchorSelected;
 window.showNoSelectionHint        = showNoSelectionHint;

@@ -175,6 +175,7 @@ function switchBranch(name) {
    *   아래 catch 의 return 도 이 finally 를 지나간다 — 그래서 catch 안의 해제는 지웠다. */
   const _asTok = window.AutoSaveSuppress.begin('branch-switch');
   try {
+    const _prevBranch = store.current;
     store.current = name;
     saveBranchStore(store);
     let data;
@@ -186,7 +187,10 @@ function switchBranch(name) {
       window.showToast?.('❌ 브랜치 데이터 손상 — 전환 취소');
       return;
     }
-    applyProjectData(data);
+    /* r3 R3-6 — 열기가 거부되면(정리 실패) 화면은 옛 가지 그대로다 ⇒ 가게 이름도 옛 가지로 되돌린다
+       (안 되돌리면 다음 스냅샷 저장이 옛 가지 편집을 새 이름 칸에 넣는다) */
+    try { applyProjectData(data); }
+    catch (e) { store.current = _prevBranch; try { saveBranchStore(store); } catch (_) {} throw e; }
   } finally { window.AutoSaveSuppress.end(_asTok); }
   // 브랜치 전환 시 히스토리 스택 초기화 — applyProjectData 이후 호출해야 새 브랜치 상태가 초기 스냅샷으로 저장됨
   if (window.clearHistory) window.clearHistory();

@@ -212,7 +212,10 @@ function ungroupBlock(groupEl) {
         c.style.position = ''; c.style.left = ''; c.style.top = '';
         delete c.dataset.offsetX; delete c.dataset.offsetY;
         if (_back) {
-          if (c.style.width === _back.gw) { c.style.width = _back.w; c.style.marginLeft = _back.ml; c.style.marginRight = _back.mr; c.style.marginTop = _back.mt; c.style.marginBottom = _back.mb; c.style.maxWidth = _back.mw; if (_back.fm != null) c.dataset.fbMaxW = _back.fm; }   /* 다시 열기는 그룹 자식의 max-width·fbMaxW 를 고쳐 쓴다 */
+          /* 330-r8 묶을 때 패딩 제외 켜짐(fbMaxW 적힘 · min(/calc 폭)이었는데 그룹 안에서 꺼졌으면 그 폭·여백·maxW 는 되살리지 않는다 — 어느 끄기 길이든(체크·W·넘김·앞으로 생길 길)
+             330-r9 «꺼짐» = 깃발이 'false' 일 때만(끄기 길은 다 'false' 를 쓴다) — 이미지·브릿지·그라데이션은 깃발 없이 제 손으로 calc 폭·음수 여백을 쓴다 */
+          const _fbGone = c.dataset.fullBleed === 'false' && (_back.fm != null || /min\(|calc\(/.test(_back.w || ''));
+          if (c.style.width === _back.gw && !_fbGone) { c.style.width = _back.w; c.style.marginLeft = _back.ml; c.style.marginRight = _back.mr; c.style.marginTop = _back.mt; c.style.marginBottom = _back.mb; c.style.maxWidth = _back.mw; if (_back.fm != null) c.dataset.fbMaxW = _back.fm; }   /* 다시 열기는 그룹 자식의 max-width·fbMaxW 를 고쳐 쓴다 */
           /* 이동값(translate)은 묶기가 left·top 으로 옮겼다 — 그룹 안에서 돌리지 않았으면 그대로 되돌린다 */
           if (c.style.transform === _back.gt) { c.style.transform = _back.tf; if (_back.tx != null) c.dataset.translateX = _back.tx; if (_back.ty != null) c.dataset.translateY = _back.ty; }
           window.applyFrameRotationMargin?.(c);
@@ -394,6 +397,8 @@ function bindSectionDropZone(sec) {
   // 빈 row를 다른 섹션으로 이동하려면 row에 직접 draggable+dragstart 바인딩 필요.
   // 현재는 실용적 빈도 낮으므로 미수정; 빈 row 생성 시 row.setAttribute('draggable','true') 추가 필요.
   const inner = sec.querySelector('.section-inner');
+  /* 390 — inner 없는 섹션(파일·협업이 심은 꼴)에서 던지면 rebindAll 섹션 고리가 멈춰 뒤 섹션이 안 묶인다 · 부르는 곳 7 곳 공용이라 여기 한 곳에서 건너뜀 */
+  if (!inner) { console.warn('[bindSectionDropZone] .section-inner 없는 섹션 — 놓기 자리 건너뜀', sec.id); return; }
   // rAF throttle: getBoundingClientRect()를 dragover 매 이벤트마다 호출하지 않도록 (DBG-11)
   let _innerDragRafId = null;
   const _placeIndicator = (clientX, clientY) => {

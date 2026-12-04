@@ -1894,7 +1894,11 @@ function setAssetImageWithFx(ab, src, fx) {
     let ov = ab.querySelector(':scope > .asset-overlay');
     if (!ov) { ov = document.createElement('div'); ov.className = 'asset-overlay'; ab.appendChild(ov); }
     if (fx.overlay.style) ov.setAttribute('style', fx.overlay.style);
-    ov.innerHTML = fx.overlay.html || '';
+    /* OTHER-SINKS-01 — 마켓 스크래치 그림 겹(fx.overlay.html)도 남이 만든 글 ⇒ 정리기 + div 맥락 노드 · 거부 = 겹 비움 + 알림 */
+    let _ovHtml = '';
+    try { _ovHtml = window.sanitizeCanvasHtml(fx.overlay.html || ''); }
+    catch (e) { console.warn('[overlay] 정리 실패 — 겹 비움', e); window.showToast?.('⚠️ 안전하게 읽지 못한 그림 겹은 넣지 않았습니다'); }
+    ov.replaceChildren(window.canvasFragment(_ovHtml));
   }
   if (fx.grain && !ab.querySelector('.asset-grain')) restoreAssetGrain(ab, fx.grain);
   setAssetImageFromSrc(ab, src, fx.ds?.motion === 'gif' ? fx.ds.gifSrc : undefined);

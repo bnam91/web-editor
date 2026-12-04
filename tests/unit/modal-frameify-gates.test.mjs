@@ -48,7 +48,8 @@ test('G4 가로 형태 까닭 — 「아직 안 됩니다」 단독이 아니라
   assert.ok(r.includes('가로'), r);
 });
 
-test('G5 처리기 순서 — 「프레임화」 갈래가 applyModalVariant·commit «앞»에서 빠져나간다', () => {
+/* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 · 띠 disabled 넷·Quote 걷음): 「프레임화」 = 형태 드롭다운 «구조» 칸 → 머리 이름 메뉴 «Frame» — 변형 처리기엔 갈래가 아예 없다(가짜 «변형 바꿈» 칸 원천 없음) · 메뉴 배선이 frameifyModal 을 부른다 */
+test('G5 처리기 — 변형 처리기에 「프레임화」 갈래 없음 · 머리 메뉴 «Frame» = frameifyModal', () => {
   const at = PM.indexOf("sel?.addEventListener('change'");
   assert.ok(at > 0);
   /* ★163 — 고정 창 대신 등록 호출을 짝 괄호까지(sliceCall) · 콜백이 이름이면 그 function 본문(febeb65c 꼴 · ⛔창 넓히기). */
@@ -56,8 +57,10 @@ test('G5 처리기 순서 — 「프레임화」 갈래가 applyModalVariant·co
   const chCall = sliceCall(PM, CH);
   const chNamed = /^\s*,\s*([A-Za-z_$][\w$]*)\s*[,)]/.exec(chCall.slice(CH.length));
   const body = chNamed ? sliceBlock(PM, `function ${chNamed[1]}(`) : chCall;
-  const fz = body.indexOf('__frameify'), av = body.indexOf('applyModalVariant(');
-  assert.ok(fz > 0 && av > 0 && fz < av, '프레임화 갈래가 변형 적용보다 뒤다 — 가짜 «변형 바꿈» 칸이 생긴다');
+  assert.equal(body.indexOf('__frameify'), -1, '변형 처리기에 프레임화 갈래가 남았다');
+  assert.ok(body.indexOf('applyModalVariant(') > 0, '[전제] 변형 처리기');
+  assert.equal(PM.indexOf('__frameify'), -1, '형태 드롭다운에 «프레임화» 칸이 남았다');
+  assert.match(PM, /wireKindMenu\(propPanel, \(k\) => \{ if \(k === 'frame'\) window\.frameifyModal\?\.\(block\); \}\)/, '머리 메뉴 «Frame» → frameifyModal');
 });
 
 test('G6 R6 — 프레임 흐름 갈래 두 곳(addTextBlock · addBlankTextBlock)이 applyFrameRowTextStyle 을 부른다 · applyTextOpts «앞»', () => {

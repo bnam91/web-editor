@@ -51,12 +51,21 @@ test('A1 에셋 Fill 칠 종류 «단색» — 같은 자리 사각형 · 그림
   await page.selectOption('#asset-fill-kind', 'solid');
   const r = await page.evaluate((i) => { const s = document.querySelector('#canvas .shape-block'); const ss = s && s.closest('.frame-block');
     return { assetGone: !document.getElementById(i), shape: !!s, img: s?.dataset.shapeImage || null, fill: s?.dataset.shapeFill || null, w: ss?.offsetWidth, h: ss?.offsetHeight,
-      radius: ss?.dataset.radius || null, sw: s?.dataset.shapeStrokeWidth, sc: s?.dataset.shapeStrokeColor, name: ss?.dataset.layerName, parent: ss?.parentElement.id || ss?.parentElement.className }; }, id);
+      radius: s?.dataset.shapeRadius || null, oldRadius: ss?.dataset.radius || null, sw: s?.dataset.shapeStrokeWidth, sc: s?.dataset.shapeStrokeColor, name: ss?.dataset.layerName, parent: ss?.parentElement.id || ss?.parentElement.className }; }, id);
   expect(r.assetGone, '에셋이 사각형으로 바뀌었다(에셋은 없다)').toBe(true);
   expect(r.shape).toBe(true);
   expect([r.img, r.fill], '그림 = 사각형 이미지 칠(버리지 않음)').toEqual(['1', 'image']);
   expect([r.w, r.h], '크기 그대로').toEqual([before.w, before.h]);
-  expect([r.radius, r.sw, r.sc, r.name], '모서리·테두리·이름 그대로').toEqual(['12', '3', '#ff0000', '내 그림']);
+  /* ★기대 바뀜(327⑤ ⑥ · 98973712a · 지디 리뷰 r2 ⑥ — 모서리는 사각형 제 키 data-shape-radius 로 옮겨 간다 · 감싸개 옛 data-radius 는 안 씀 · shape-rect-radius-327-r3 W6) */
+  expect([r.radius, r.sw, r.sc, r.name], '모서리(사각형 제 키)·테두리·이름 그대로').toEqual(['12', '3', '#ff0000', '내 그림']);
+  expect(r.oldRadius, '감싸개 옛 data-radius 안 씀').toBe(null);
+  /* ③ 화면 둥긂 그대로(지디 «셋 다» · 키만 보면 꼴 놓침) — 그려진 path 의 제 상자(getBBox · 테두리 들임 뒤) 모서리 기준 px: 꼭짓점 1px 안(원호 밖) = 칠 밖 · 원호 안쪽 대각선 12(1-1/√2)+3 = 칠 안 · 가운데 = 칠 안 · 오른위 1px 안 = 칠 밖 (블럭 레이아웃 px · 캔버스 배율 무관)
+     ★잼 고침(인텔 진단 261202 · 양성대조 = 직접 shapeRadius 12 사각형도 블럭 모서리 기준이면 같은 «빨강»): 블럭 모서리 기준 점은 테두리 3 들임(viewBox 늘임 ≈ 12px) 안으로 떨어진다 → path 상자 기준 */
+  const round = await page.evaluate(() => { const s = document.querySelector('#canvas .shape-block'), svg = s.querySelector('svg.shape-svg'), g = svg && svg.querySelector('path, rect');
+    if (!g) return null; const w = svg.clientWidth, h = svg.clientHeight, vb = svg.viewBox.baseVal, bb = g.getBBox(), d = 12 * (1 - Math.SQRT1_2) + 3;
+    const sx = w / vb.width, sy = h / vb.height, x0 = (bb.x - vb.x) * sx, y0 = (bb.y - vb.y) * sy, x1 = x0 + bb.width * sx;
+    return [[x0 + 1, y0 + 1], [x0 + d, y0 + d], [w / 2, h / 2], [x1 - 1, y0 + 1]].map(([x, y]) => g.isPointInFill(new DOMPoint(vb.x + x / sx, vb.y + y / sy))); });
+  expect(round, '★화면 둥긂 12 = 꼭짓점 밖 · 원호 안 · 가운데 · 오른위 밖').toEqual([false, true, true, false]);
   expect(r.parent, '같은 자리(같은 부모)').toBe(before.parent);
   expect(dialog, '확인창 없음').toBe(false);
   await undo(page);

@@ -194,7 +194,15 @@ function _rerender() {
    template-system 쪽 코드가 부를 수 있어 «없는 함수» 오류가 나지 않게 자리만 둔다. */
 window.renderTemplatePanel = () => {};
 
-window._loadCanvas = (id) => window.electronAPI.loadTemplateCanvas(id);
+/* SEC O7-1 — 이 창도 편집 창과 같은 정리기를 지난다(같은 preload · 미리보기 innerHTML). 정리기 못 실었으면 안 보여 줌(닫힌 쪽) · 거부 = null */
+window._loadCanvas = async (id) => {
+  const raw = await window.electronAPI.loadTemplateCanvas(id);
+  if (raw == null || raw === '') return raw;
+  try {
+    if (typeof window.sanitizeCanvasHtml !== 'function') throw new Error('정리기 없음');
+    return window.sanitizeCanvasHtml(raw);
+  } catch (e) { console.warn('[template-browser] 정리 실패 — 안 보임', id, e); window.showToast?.('⚠️ 템플릿을 안전하게 읽지 못해 보여 주지 않았습니다'); return null; }
+};
 
 /* 인라인 편집(이름·폴더·태그)과 즐겨찾기가 이걸 부른다. 공용은 main 이 걸러내므로
    여기서 개인 것만 남길 필요는 없지만, «무엇이 저장되는지»를 창 쪽에서도 분명히 해 둔다. */
@@ -249,6 +257,7 @@ window.insertTemplate = async (tpl) => {
 <script src="../js/panels/_tpl-nav.js"></script><!-- ★방향키 순수 핵(D·b1) — ★원본을 그대로 싣는다 -->
 <script src="../js/panels/_tpl-sort.js"></script><!-- ★정렬 명부 한 자리(F) — ★원본을 그대로 싣는다 -->
 <script src="../js/panels/_tpl-search.js"></script><!-- ★검색 식 한 자리 — ★원본과 ★같은 자를 ★그대로 싣는다(복사 아님) -->
+<script type="module" src="../js/util/sanitize-canvas.js"></script><!-- ★SEC O7-1 미리보기 정리기(편집 창과 같은 파일) -->
 <script src="../js/panels/template-browser.js"></script>
 
 <script>

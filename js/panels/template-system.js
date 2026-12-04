@@ -308,7 +308,17 @@ function deleteTemplateFolder(name) {
 }
 
 // canvas HTML 로드 (파일 or localStorage fallback)
+/* OTHER-SINKS-01 — 템플릿 글(사용자 폴더·공유 풀 · 남이 만든 HTML)은 «여기 한 곳»에서 정리기를 지난다:
+   섹션·블럭·컴포넌트 넣기 · 가리키기 API · 곁창 미리보기가 다 이 글을 쓴다. 거부 = null(부른 쪽의 «불러오기 실패» 알림 길) */
+let _tplRefusedId = null;   // 마지막 거부 템플릿 id — 부른 쪽이 «불러오기 실패» 알림을 겹쳐 내지 않게 · 가리키기 API 가 거부를 빈 목록과 가르게(리뷰 7회차 O7-5)
 async function _loadCanvas(id) {
+  _tplRefusedId = null;
+  const raw = await _loadCanvasRaw(id);
+  if (raw == null || raw === '') return raw;
+  try { return window.sanitizeCanvasHtml(raw); }
+  catch (e) { console.warn('[template] 정리 실패 — 안 넣음', id, e); _tplRefusedId = id; window.showToast?.('⚠️ 템플릿을 안전하게 읽지 못해 넣지 않았습니다'); return null; }
+}
+async function _loadCanvasRaw(id) {
   if (window.electronAPI?.loadTemplateCanvas) {
     try {
       return await window.electronAPI.loadTemplateCanvas(id);
@@ -488,7 +498,7 @@ function _tplStripDeadColAdd(html) {
 async function insertTemplate(tpl, opts = {}) {
   const canvas = _tplStripDeadColAdd(await _loadCanvas(tpl.id));
   if (!canvas) {
-    window.showToast?.('❌ 템플릿 불러오기 실패: 파일이 없거나 손상됐습니다.');
+    if (_tplRefusedId !== tpl.id) window.showToast?.('❌ 템플릿 불러오기 실패: 파일이 없거나 손상됐습니다.');   // 거부는 _loadCanvas 가 이미 한 줄 말함
     return;
   }
   // 실패를 «말할» 때 어느 템플릿인지 알려야 다음 행동이 된다(카드가 여러 장이다)
@@ -762,6 +772,8 @@ async function insertTemplate(tpl, opts = {}) {
   renderSectionTags(sec);   // 태그 칩 렌더 (bindSectionHitzone 래퍼가 로드 시 재생성하나, 삽입 즉시 표시 보장)
   bindSectionDrag(sec);
   bindSectionDropZone(sec);
+  /* OTHER-SINKS-01 — 정리기가 툴바 단추 onclick 속성을 걷는다 ⇒ rebindAll 처럼 다시 건다(📝·🔒) */
+  window._ensureMemoButton?.(sec); window._ensureProtectionButton?.(sec);
   // ★rebindAll 비경유 문 — 승격을 직접 한다(2026-09-05 개명).
   window.migrateGridIdentity?.(sec);
   /* ★R7b(2026-10-05 lane-drag · 지디 ⒜) — 손 명부(15 종 · 도형·스텝·챗·목업·확대 등 14 종 빠짐) 대신 정본 명부(js/block-bind-kinds.js).
@@ -1278,7 +1290,7 @@ function _tplNodeInfo(el, path) {
 /* 이 템플릿에 무엇이 있나 — 경로 목록. ★경로가 저장 안 된 «구 템플릿»도 파생이라 그대로 나온다. */
 async function listTemplateNodes(tplId) {
   const root = await _tplRootOf(tplId);
-  if (!root) return [];
+  if (!root) return _tplRefusedId === tplId ? Object.assign([], { refused: true }) : [];   // 거부 = 빈 템플릿과 다르다(O7-5) · 배열 꼴은 그대로
   /* ★루트를 «목록에 넣는다»(경로 = 빈 문자열).
      넣지 않으면 block 템플릿(루트가 블록 자신이라 하위 노드가 0개)이 «빈 목록»으로 나와
      「가리킬 것이 없다」로 읽힌다 — 실제로는 findTemplateNode(id,'') 로 찾아지는데도.

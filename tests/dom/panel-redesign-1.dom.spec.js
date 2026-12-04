@@ -3,6 +3,12 @@
  * 앱 통째(bootApp) · 헤드리스 · CDP·라이브 인스턴스 무접촉.
  */
 const { test, expect } = require('@playwright/test');
+/* 지디 규칙 261204(×20 · 12248 G1 교훈) — 빨강 난 그 판에 남길 뿌리 로그: 누름마다 e.target · elementFromPoint · 고른 id · 포커스 */
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { window.__clkLog = []; const id = (e) => (e && (e.id || (e.className && String(e.className).split(' ')[0]) || e.tagName)) || null;
+  ['pointerdown', 'click'].forEach((t) => document.addEventListener(t, (e) => { window.__clkLog.push({ t, x: e.clientX, y: e.clientY, target: id(e.target), efp: id(document.elementFromPoint(e.clientX, e.clientY)),
+    picked: [...document.querySelectorAll('#canvas .selected')].map((s) => s.id), focus: id(document.activeElement) }); }, true)); }); });
+test.afterEach(async ({ page }, ti) => { if (ti.status === ti.expectedStatus) return; const log = await page.evaluate(() => window.__clkLog || null).catch((e) => 'page gone ' + e.message);
+  console.log('CLKLOG', ti.title, 'repeat', ti.repeatEachIndex, JSON.stringify(log)); await ti.attach('clk-log', { body: JSON.stringify(log, null, 1), contentType: 'application/json' }); });
 const { bootApp } = require('./_root-harness.js');
 const { addKind } = require('./_block-roster-294.js');
 
@@ -133,9 +139,14 @@ test('P6 텍스트 Size — 너비 라벨을 오른쪽으로 끌면 너비가 �
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 20, box.y + box.height / 2, { steps: 4 });
   await page.mouse.up();
-  await expect.poll(async () => Number(await page.locator('#txt-width-number').inputValue()), '★라벨을 끌어도 너비가 안 바뀐다').toBe(Math.min(860, w0 + 20));
+  /* ★기대 바뀜(376 · 지디 ㉯ — 375 ㈀·376 규칙: 칸·저장 = 그리는 폭 · 일반 텍스트 applyW 도 행 폭에서 깎음) · 옛 816 = 행(796)보다 넓은 «넘친 저장값»이라 화면과 달랐음.
+     새 글은 행을 꽉 채워(w0 = 행 폭) +20 끌기 = 행 상한 → 칸 = 쓴 폭 = 그리는 폭 = min(행, w0+20) · 양성대조 = 이 기대가 42cbe9e0a(쓴 폭 816px)에서 빨강 */
+  const cap = await page.evaluate((id) => { const b = document.getElementById(id), box = b.closest('.row') || b.closest('.frame-block[data-text-frame="true"]') || b, p = box.parentElement, cs = getComputedStyle(p); return Math.round(p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)); }, id);
+  const want = Math.min(860, cap, w0 + 20);
+  await expect.poll(async () => Number(await page.locator('#txt-width-number').inputValue()), '★라벨을 끌어도 너비가 안 바뀐다(칸 = 그리는 폭)').toBe(want);
   const after = await page.evaluate((id) => { const b = document.getElementById(id); return b.closest('.row')?.style.width || b.closest('.frame-block[data-text-frame="true"]')?.style.width || b.style.width; }, id);   // ★쓰는 자리 = prop-text-wireup-position.js 와 같은 차례(줄 → 글 프레임 → 글)
-  expect(after, '★끈 값이 블럭에 안 썼다').toBe(Math.min(860, w0 + 20) + 'px');
+  expect(after, '★끈 값이 블럭에 안 썼다 · 쓴 폭 = 그리는 폭(행 상한 · 376 ㉯)').toBe(want + 'px');
+  expect(await page.evaluate((id) => { const b = document.getElementById(id); return (b.closest('.row') || b.closest('.frame-block[data-text-frame="true"]') || b).offsetWidth; }, id), '★쓴 폭 ≠ 그리는 폭').toBe(want);
   await page.evaluate(() => window.undo());
   await expect.poll(() => page.evaluate((id) => { const b = document.getElementById(id); return b.closest('.row')?.style.width || b.closest('.frame-block[data-text-frame="true"]')?.style.width || b.style.width; }, id), '★⌘Z 한 번에 안 돌아간다').not.toBe(after);
   /* QA 경1 — 너비 칸을 누르면 값 전체가 골라져 친 글이 덮어쓴다(.prop-number · editor.js _AUTO_SELECT_SEL) */
@@ -160,7 +171,8 @@ test('P4 텍스트 패널 절 순서 Position → Layout(정렬) → Size → Pa
 });
 
 /* ⑫ 타입 12칸 두 줄 · 칸마다 네 테두리(Quote 포함) · 묶음 가로 넘침 0 · H3 누르면 바뀐다. CTL prd1-12-kind.patch(칸 테두리 규칙 삭제) → 빨강 */
-test('P12 텍스트 타입 12칸 — 두 줄 · Quote 왼 테두리 있음 · 넘침 0 · H3 로 바꾸기', async ({ page }) => {
+/* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 띠의 disabled 넷(Tags·Icon·Bubble·Liner)·Quote 걷음 → 글 타입 7칸 · 지금 종류 = 머리 이름 메뉴 ✓): 7칸 = 6 × 2 격자의 6 + 1 · 둘째 줄 첫 칸이 첫 세로 칸에 선다 */
+test('P12 텍스트 타입 7칸 — 두 줄 · 칸마다 왼 테두리 · 넘침 0 · H3 로 바꾸기', async ({ page }) => {
   const errs = await scene(page);
   const id = await open(page, 'text-block', 'addTextBlock');
   const r = await page.evaluate(() => {
@@ -169,15 +181,15 @@ test('P12 텍스트 타입 12칸 — 두 줄 · Quote 왼 테두리 있음 · �
       left: bs.map((b) => [b.textContent.trim(), parseFloat(getComputedStyle(b).borderLeftWidth)]), over: g.scrollWidth - g.clientWidth,
       rowGap: bs[bs.length - 1].offsetTop - (bs[0].offsetTop + bs[0].offsetHeight),   // 레이아웃 px(배율 무관 · dom-screen-px-census) — 두 칸 같은 offsetParent
       tok: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-space-1')),
-      cols: bs.slice(0, 6).map((b, i) => b.offsetLeft === bs[i + 6].offsetLeft) };   // 레이아웃 px(같은 offsetParent)
+      cols: bs.slice(6).map((b, i) => b.offsetLeft === bs[i].offsetLeft) };   // 레이아웃 px(같은 offsetParent)
   });
-  expect(r.n).toBe(12);
+  expect(r.n).toBe(7);
   expect(r.rows, '★두 줄이 아니다').toBe(2);
   for (const [t, w] of r.left) expect(w, `★«${t}» 왼 테두리가 없다`).toBeGreaterThan(0);
   expect(r.over, '★타입 묶음이 가로로 넘친다').toBeLessThanOrEqual(0);
   /* ★기대 바뀜(시안 v10 ① — 6 × 2 · 위아래 같은 세로 칸 · 줄 사이 4px) */
   expect(Math.abs(r.rowGap - r.tok), `★두 줄 사이 ≠ --ui-space-1 ${r.rowGap}`).toBeLessThanOrEqual(0.5);
-  expect(r.cols, '★위아래 칸이 같은 세로 칸에 안 선다(6 × 2)').toEqual([true, true, true, true, true, true]);
+  expect(r.cols, '★위아래 칸이 같은 세로 칸에 안 선다(6 × 2)').toEqual([true]);
   await page.click('#txt-kind-group [data-cls="tb-h3"]');
   await expect.poll(() => page.evaluate((id) => !!document.querySelector(`#${id} .tb-h3`), id), '★H3 로 안 바뀐다').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -314,7 +326,7 @@ test('P9 Stroke ＋ 누르면 두께·색·위치가 펼쳐지고 단추가 − 
 test('P12b 메뉴로 만든 텍스트 블럭마다 켜진 타입 칸 = 정확히 하나 · 곡선/아이콘텍스트는 타입 칸 없음', async ({ page }) => {
   const errs = await scene(page);
   const CASES = [["addTextBlock('h2')", 'H2'], ["addTextBlock('body')", 'Body'], ["addTextBlock('caption')", 'Cap'], ["addTextBlock('bullet')", 'Bullet'],
-    ["addTextBlock('label')", 'Label'], ["addSpeechBubbleBlock('left')", 'Bubble'],
+    ["addTextBlock('label')", 'Label'], ["addSpeechBubbleBlock('left')", 'Bubble'],   /* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 띠의 disabled 넷(Tags·Icon·Bubble·Liner)·Quote 걷음 → 글 타입 7칸 · 지금 종류 = 머리 이름 메뉴 ✓): 말풍선 = 띠 켜진 칸 0 · 머리 메뉴 Bubble ✓ 로 잼 */
     /* ★기대 바뀜(지디 261120 · 시안 v10 실측 — 아이콘텍스트 10 · 곡선 13 = 타입 칸 0): 그 둘엔 타입 절 없음 ⇒ 켜진 칸 [] · 묶음 없음 */
     ['addIconTextBlock()', null], ["addLinerBlock('arc-up')", null]];
   for (const [call, want] of CASES) {
@@ -326,10 +338,11 @@ test('P12b 메뉴로 만든 텍스트 블럭마다 켜진 타입 칸 = 정확히
       if (!b) return { err: 'no block' };
       window.selectBlock(b.id);
       const on = [...document.querySelectorAll('#txt-kind-group .prop-type-btn.active')].map((x) => x.textContent.trim());
-      return { on, group: !!document.getElementById('txt-kind-group') };
+      return { on, group: !!document.getElementById('txt-kind-group'), menuOn: document.querySelector('#panel-right .prop-kind-item[aria-checked="true"]')?.textContent.replace('✓', '').trim() ?? null };
     }, call);
     expect(got.err, `[전제] ${call} 이 블럭을 만들었다`).toBeUndefined();
     if (want === null) expect(got.group, `★${call} — 시안에 없는 타입 칸 묶음이 생겼다`).toBe(false);
+    else if (want === 'Bubble') expect([got.on, got.menuOn], `★${call} → 띠 켜진 칸 0 · 머리 메뉴 ✓`).toEqual([[], 'Bubble']);
     else expect(got.on, `★${call} → 켜진 칸`).toEqual([want]);
   }
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -380,7 +393,7 @@ test('P14 Fill VAR 칩 줄 — 오른끝 = 절 안쪽 오른끝(칼럼 끝) · �
 
 /* Q2 Type 띠(시안 v10 · 현빈 GO 261120) — 텍스트 패널: 타입 12칸이 이름표 상자 안 · «Type» 머리 없음 · 게이트 0.
  *   CTL prd1-q2-band.patch(띠를 안 그림) → 빨강 */
-test('P15 Type 띠 — 이름표 아래 · 머리 없음 · 12칸 · 게이트 위반 0', async ({ page }) => {
+test('P15 Type 띠 — 이름표 아래 · 머리 없음 · 7칸 · 게이트 위반 0', async ({ page }) => {   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 띠의 disabled 넷(Tags·Icon·Bubble·Liner)·Quote 걷음 → 글 타입 7칸 · 지금 종류 = 머리 이름 메뉴 ✓)
   const { loadSectionSpec, readPanel, judgePanel } = require('./_panel-sections.js');
   const errs = await scene(page);
   await open(page, 'text-block', 'addTextBlock');
@@ -389,7 +402,7 @@ test('P15 Type 띠 — 이름표 아래 · 머리 없음 · 12칸 · 게이트 �
     const titles = [...document.querySelectorAll('#panel-right .prop-sec-title-text')].map((t) => t.textContent.trim());
     return { inHeader: !!box?.querySelector(':scope > .prop-block-label'), band: band?.classList.contains('prop-kind-band'), n: band?.querySelectorAll('.prop-type-btn').length, type: titles.includes('Type'), w: Math.round(band?.getBoundingClientRect().width || 0), lw: Math.round(box?.querySelector('.prop-block-label').getBoundingClientRect().width || 0) };
   });
-  expect(r, '★Type 띠').toMatchObject({ inHeader: true, band: true, n: 12, type: false });
+  expect(r, '★Type 띠').toMatchObject({ inHeader: true, band: true, n: 7, type: false });
   expect(r.w, '★띠 폭 = 이름표 폭(시안 212)').toBe(r.lw);
   const SPEC = loadSectionSpec();
   expect(judgePanel(await readPanel(page, SPEC), SPEC), '게이트 판정').toEqual([]);

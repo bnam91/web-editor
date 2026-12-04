@@ -233,13 +233,11 @@ if (typeof window !== 'undefined') window.__minVisibleWidth = minVisibleWidth;
    ★★부르는 자 ★셋: ★변환 끝 · ★`applyPadX` · ★`applyWidth`. ⛔셋 중 하나라도 빠지면 ★값이 ★조용히 ★머문다
      (★실측: ★`applyWidth` 가 빠진 판에서 ★pad 100 고정 · 너비 400→860 일 때 ★그리드가 ★344 에 ★머물렀다). */
 function _stackDrawnW(c, base, frameW, pad) {
-  /* ★하한 — ★`minVisibleWidth` 하나에서. ★★`base` 로 ★한 번 더 ★가둔다:
-     ★자식이 ★하한보다 ★이미 ★좁으면(비도형 180px 등) ★하한을 그대로 쓰면 ★★pad 0 에서 ★넓어진다 */
-  const floor = Math.min(base, minVisibleWidth(c, base));
-  /* ★★그리고 ★«자기 상자»보다 ★넓을 수 ★없다 — ⛔이건 ★수 선택이 ★아니라 ★상자에서 ★나온다.
-     ★없으면: ★프레임을 ★400 으로 줄이고 pad 100 이면 ★그리드가 ★488px 로 남아 ★패딩 상자를 ★144px/쪽 ★침범하고
-     ★프레임 자체를 ★44px/쪽 ★벗어난다(★`overflow:hidden` 이라 ★잘려 ★보이기만 ★한다 · ★실측). */
-  return Math.min(Math.max(base - 2 * pad, floor), frameW - 2 * pad);
+  /* ★62 IAL-FRAME-SIZE-PAD-01(지디 11505 = Figma) — 위 클램프(현빈 10-11)를 걷었다: ★Fixed 자식(stackW = 사용자가 정한 폭)은
+     ★패딩·프레임 폭에 안 깎인다(실측: 사각 100 이 pad 20 → 60 · pad 60 → 20). 패딩은 «내용 칸»만 줄이고, 그 칸에 맞추는 건
+     ★Fill 자식(stackW 없음 · 폭 빈칸)이다 — CSS 가 하므로 이 함수에 안 온다(10-11 «패딩이 먹는다»는 Fill 에서 그대로).
+     넘친 부분은 부모 clip 규칙 몫. 부르는 자·서명은 그대로(변환 왕복 비교 :297 도 이 답을 쓴다). */
+  return base;
 }
 function _applyStackChildWidths(ss) {
   if (!ss || ss.dataset.freeLayout === 'true') return 0;
@@ -290,6 +288,7 @@ function _convertFreeLayoutToStack(ss) {
       const kept = parseFloat(c.dataset.stackW), pad = parseFloat(getComputedStyle(ss).paddingLeft) || 0;
       if (!(Number.isFinite(kept) && Math.round(_stackDrawnW(c, kept, parentW, pad)) === it.width)) c.dataset.stackW = String(it.width);
       c.style.alignSelf = 'center';
+      if (c.dataset.textFrame === 'true') delete c.dataset.align;   // 326 덧 ③ — 글 흐름 정렬 키 = alignSelf 짝 · 여기서 다시 쓰면 키는 걷는다(낡은 키 0)
     } else {
       /* ★보존 «안 함» 갈래 — ★`stackW` 를 ★떼고 ★폭도 ★여기서 ★비운다.
          ⛔이것이 ★«둘째 명부»가 ★아니다: ★`_applyStackChildWidths` 는 ★`stackW` 가 ★없는 자식을
@@ -298,6 +297,7 @@ function _convertFreeLayoutToStack(ss) {
       delete c.dataset.stackW;
       c.style.width = '';
       c.style.alignSelf = '';
+      if (c.dataset.textFrame === 'true') delete c.dataset.align;   // 326 덧 ③ — 위와 같음
     }
   }
 
@@ -373,6 +373,7 @@ function _convertStackToFree(ss) {
     if (!padX) delete c.dataset.stackW;
     grids.forEach(([g, gw]) => window.fitGridWidthToFreeFrame?.(g, ss, gw));   // 지금 폭을 키에 — 안 적으면 settleRowInFreeFrame 이 프레임의 80% 로 줄인다(716→573)
     c.style.alignSelf = ''; c.style.flexShrink = ''; c.style.margin = '0';
+    if (c.dataset.textFrame === 'true') delete c.dataset.align;   // 326-r2 ③ — 글 흐름 정렬 키 = alignSelf 짝 · 같이 걷음(⌘Z 한 번에 돌아옴)
     if (!window.settleRowInFreeFrame?.(ss, c, 'inplace') && !/px$/.test(c.style.width)) c.style.width = w;   // 줄·패널 블럭의 폭은 그 문이 정한다
     c.style.position = 'absolute'; c.style.left = x + 'px'; c.style.top = y + 'px';
     c.dataset.offsetX = String(Math.round(x)); c.dataset.offsetY = String(Math.round(y));
@@ -416,6 +417,12 @@ function _renderAutoPanel(ss) {
   const width  = _shownW();
   const height = ss.offsetHeight || parseInt(ss.dataset.height) || (isShapeFrame ? 100 : 520);
   const minWidth = minVisibleWidth(ss, width);   /* ★그 술어 하나에서 — ⛔여기 수를 적지 않는다 */
+  /* 62 ① 현빈 11762 «(나)» — 섹션 바로 아래 프레임은 섹션 안쪽 폭에서 멈춘다(칸 = 저장 = 화면 · 숨은 큰 값 0). 손잡이 상한(overlay-handles.js maxW)과 같은 자. 프레임 안 프레임은 옛 860 그대로(부모 clip). */
+  const maxWidth = (() => {
+    const si = ss.parentElement?.closest('.frame-block:not([data-text-frame])') ? null : ss.closest('.section-inner');
+    const cs = si && getComputedStyle(si), inner = si ? Math.round(si.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) : 0;
+    return inner > 0 ? Math.min(860, inner) : 860;
+  })();
   const hasBgImg = ss.style.backgroundImage && ss.style.backgroundImage !== 'none';
   /* FRAME-BG-CHECKER-OPTIONS-01 — 섹션 배경 절의 «체크 배경»·«체커 어둡게»를 그대로(prop-section.js · 같은 키·문구·어휘 · id 만 ss-*). */
   const _bgEmpty = ss.dataset.bgImgEmpty === '1';
@@ -544,7 +551,7 @@ function _renderAutoPanel(ss) {
       }),
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위·dataset.width/height 무변 · 비율 사슬 기본 끔 · 패딩 제외(꽉참) = 사슬 막힘 */
       sec('size', layoutSizeRowHTML({ prefix: 'ss', chain: { on: ratioLockOn(ss, false), blocked: ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null },
-        w: { id: 'ss-width-num', value: width, min: minWidth, max: 860 }, h: { id: 'ss-height-num', value: height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200 } })),
+        w: { id: 'ss-width-num', value: width, min: minWidth, max: maxWidth }, h: { id: 'ss-height-num', value: height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200 } })),
       sec('layout', `
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;">
         ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'ss-align-left' } })}
@@ -1073,7 +1080,7 @@ function _renderAutoPanel(ss) {
   /* ★표준 Layout L2 — 옛 bindSlider 두 쌍 자리(슬라이더 걷음) · 부품 배선(input = 바로 · change = 잘라 + 이력·저장 한 번 · 빈 칸 = 되돌림 · 라벨 끌기)
      비율 사슬(기본 끔 · dataset.ratioLock 다를 때만) · 막힘 = 패딩 제외 켬(꽉참 — 너비가 줄 폭) */
   const _ssLay = wireLayoutSection({
-    w: { numberId: 'ss-width-num', min: minWidth, max: 860, apply: (v) => applyWidth(v), read: () => parseInt(ss.dataset.width) || ss.offsetWidth },
+    w: { numberId: 'ss-width-num', min: minWidth, max: maxWidth, apply: (v) => applyWidth(v), read: () => parseInt(ss.dataset.width) || ss.offsetWidth },
     h: { numberId: 'ss-height-num', min: minHeight, max: 1200, apply: applyHeight, read: () => parseInt(ss.dataset.height) || ss.offsetHeight },
     chain: { id: 'ss-ratio', on: ratioLockOn(ss, false), set: (on) => setRatioLock(ss, on, false), blocked: () => (ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null) } });
 

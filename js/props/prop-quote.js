@@ -44,13 +44,16 @@ import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill(DS-FILL-S
    ★`attrs` 는 ★`data-al` 이다 — ⛔`data-align` 을 ★쓰지 마라: prop-text-wireup-align.js:8 이
      `.prop-align-btn` 을 ★전부 잡아 `dataset.align` ★유무로만 거른다 ⇒ ★엉뚱한 블럭이
      ★조용히 정렬된다. ★prop-modal.js:263~265 가 ★같은 까닭으로 `data-al` 을 쓴다(그 선례를 베꼈다). */
-import { blockHeaderHTML, escHtml as _esc, alignBtn, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml as _esc, alignBtn, checkHTML, wireKindMenu } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position(prop-cert 와 같은 꼴 · 회전 없음 = 슬라이드 disabled)
 /* ★★Typography 절은 ★정본 ★하나에서 온다 — ⛔글꼴·굵기·크기·줄간격·자간 칸을 ★손으로 만들지 마라
    (`js/props/_typo-section.js` 머리말 · `tests/unit/typo-section-ssot.test.mjs` 가 그 정본을 잠근다).
    ★폰트 ★위젯도 ★같은 벌이다(`_font-picker.js` `wireFontPicker`) — 우리는 ★«적용»만 준다. */
 import { buildTypographySectionHtml } from './_typo-section.js';
+import { getSavedTextSelection, withTextSelection, clearTextSelection, applyStyleToRange } from './_text-selection.js';
+import { normalizeDotSpans } from './prop-text-wireup-text-edit.js';   // 372② 점 = 글자마다 span 불변식 한 자(텍스트·모달과 같은 것)   // 372 — 고른 글자 H(모달 rp119 와 같은 길)
+import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
 import { strokeSection } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
 import { renderPanel, sec } from './_panel-frame.js';
 import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
@@ -62,6 +65,7 @@ import { wireStrokeSection } from './prop-text-wireup-stroke.js';
 import {
   QUOTE_SHAPES, QUOTE_SHAPE_KEYS, QUOTE_DEFAULTS, QUOTE_LIMITS, clampQuote,
   quoteShapeOf, quoteShapesAll, quoteStrokeOf,
+  quoteIsPlaceholder,   // 372 — 안내문구 글엔 고른 글자 H 안 함
 } from '../blocks/quote-block.js';
 
 const L = QUOTE_LIMITS;
@@ -135,6 +139,9 @@ export function showQuoteProperties(block) {
   /* ★1012t1H5 — 텍스트블럭과 같은 단추 7 의 나머지 넷. 키 이름 = 단추 이름(dataset 이 진실 · quote-block.js _qtState 가 읽는다) */
   const underline = block.dataset.underline === '1';
   const highlight = block.dataset.highlight === '1';
+  /* 372(현빈 12173③) — 형광펜 켜짐 = 블럭 전체(dataset.highlight) «또는» 고른 글자(textHtml 의 span.tb-hl) */
+  const hlOn = highlight || /class="tb-hl"/.test(block.dataset.textHtml || '');
+  const hlColor = block.dataset.hlColor || getComputedStyle(block).getPropertyValue('--tb-hl-color').trim();
   const dot = block.dataset.dot === '1';
   const glow = block.dataset.glow === '1';
   const stroke = quoteStrokeOf(block);
@@ -208,12 +215,11 @@ export function showQuoteProperties(block) {
       defaultName: 'Quote',
       crumb: window.getBlockBreadcrumb ? window.getBlockBreadcrumb(block) : '',
       id: block.id,
+      kinds: [{ k: 'text', label: 'Text' }, { k: 'quote', label: 'Quote', on: true }],   // ★117 — 종류 바꾸기 = 머리 이름 메뉴(옛 Type 절 #qt-to-text 단추 · 시안 22)
     }),
     sections: [
       sec('position', positionSectionHTML({ prefix: 'qt', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'qt', ialId: 'qt-float-toggle', ialOn: isFloat(block), rotCan: false }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
-      /* ★1017t1m1ⓑ — 텍스트 블럭 Type 절의 「Quote」(#txt-to-quote)의 «되돌림». */
-      sec('kind', `
-      <button class="prop-type-btn" id="qt-to-text" title="텍스트 블럭으로 되돌리기 — 인용 부호·꾸밈은 사라집니다">Text</button>`, { id: 'qt-type-section' }),
+      /* ★117 — 옛 Type 절(#qt-type-section · 「Text」 되돌림 단추 하나뿐) 걷음 → 머리 이름 메뉴 «Text» */
       sec('layout', `${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
       <div class="prop-row">
         <span class="prop-label">꼴</span>
@@ -242,7 +248,10 @@ export function showQuoteProperties(block) {
            ★단추만 켠다 — 색·높이·크기·세기 «옵션 칸»(show*Opts)은 안 켠다: 그 칸의 배선은 텍스트 글자칸(부분 span) 전제라
              인용구 dataset 모델로 옮기는 일은 따로다(⛔칸만 떠서 「눌리는데 안 먹는」 것을 만들지 않는다). 그리는 값 = CSS 기본값. */
         isUnderline: underline, showUnderline: true,
-        isHighlight: highlight, showHighlight: true,
+        isHighlight: hlOn, showHighlight: true,
+        /* 372 — 형광펜 색·바 높이·획 위치 칸(텍스트블럭과 같은 칸 · 값 = dataset hlColor·hlH·hlY → quote-block.js 가 --tb-hl-* 로 그림) */
+        showHighlightOpts: true, hlH: block.dataset.hlH ?? 100, hlY: block.dataset.hlY ?? 0,
+        hlColorHtml: colorFieldHTML({ idPrefix: 'qt-typo-hl-color', hex: _swatchHex(hlColor, hlColor), alpha: parseAlphaFromColor(hlColor) || 100 }),
         isDot: dot, showDots: true,
         isGlow: glow, showGlow: true,
         lh: lineHeight, ls: letterSpacing,
@@ -286,7 +295,7 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
      ★이력 = push-before(그쪽과 같은 규약 · 블럭을 갈아끼우는 구조 전환).
      ★글은 dataset.text 그대로(줄바꿈 유지) · 비었으면(안내문구 중) 새 텍스트 블럭도 안내문구로 둔다.
      ★잃는 것 — 부호·부호 색·간격·글자 꾸밈(인용구 전용 dataset) ⇒ 토스트로 알린다(⌘Z 로 복구). */
-  document.getElementById('qt-to-text')?.addEventListener('click', () => {
+  wireKindMenu(propPanel, (k) => { if (k !== 'text') return;   // ★117 — 누르는 자리 = 머리 이름 메뉴 «Text»(몸 그대로)
     const raw = String(block.dataset.text ?? '');
     const text = raw.trim() === '' ? '' : raw.replace(/\r\n?/g, '\n');   /* 비었으면 = 안내문구 중(quote-block.js 의 같은 판정) */
     if (typeof window.makeTextBlock !== 'function' || typeof window._makeTextFrame !== 'function') return;
@@ -334,6 +343,7 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
 
   /* 굵기 select — ★`weight` ★그 키에 쓴다(⛔`fontWeight` 라는 둘째 키를 만들지 않는다) */
   document.getElementById('qt-typo-font-weight')?.addEventListener('change', (e) => {
+    if (_qtPartial((r, h) => applyStyleToRange(r, h, 'fontWeight', e.target.value))) { commit(); return; }   // 372② 고른 글자만
     setDs('weight', e.target.value); commit();
   });
 
@@ -344,7 +354,9 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
   const _fsNum = document.getElementById('qt-typo-size-number');
   _fsNum?.addEventListener('change', () => {
     const x = clampQuote(parseInt(_fsNum.value, 10), L.fontSize);
-    _fsNum.value = x; setDs('fontSize', x); commit();
+    _fsNum.value = x;
+    if (_qtPartial((r, h) => applyStyleToRange(r, h, 'fontSize', x + 'px'))) { commit(); return; }   // 372② 고른 글자만(모달 rp119 크기와 같은 길)
+    setDs('fontSize', x); commit();
   });
 
   /* B / I / S — ⚠️★블럭 ★«전체»에만 걸린다. ★글은 `textContent` 평문으로 dataset 에 사니
@@ -354,15 +366,95 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
      (B/I/S 와 같은 한계 그대로 — 글 전체에 걸린다). 그리는 자 = quote-block.js _qtTypoCss(밑줄) · _lineFx(H·점·글로우). */
   for (const [id, key] of [['qt-typo-bold-btn', 'bold'], ['qt-typo-italic-btn', 'italic'],
                            ['qt-typo-underline-btn', 'underline'], ['qt-typo-strike-btn', 'strike'],
-                           ['qt-typo-highlight-btn', 'highlight'], ['qt-typo-dot-btn', 'dot'],
+                           ['qt-typo-dot-btn', 'dot'],
                            ['qt-typo-glow-btn', 'glow']]) {
     const btn = document.getElementById(id);
     btn?.addEventListener('click', () => {
+      if (_qtPartialFx(key)) { commit(); return; }   // 372② 고른 글자가 있으면 그 글자만(텍스트블럭 부분 갈래와 같은 기전) · 블럭 전체 dataset 무변
       const next = block.dataset[key] !== '1';
       btn.classList.toggle('active', next);
       btn.setAttribute('aria-pressed', next ? 'true' : 'false');
       setDs(key, next ? '1' : null); commit();
     });
+  }
+
+  /* ── 372(현빈 12173③ «부분 선택영역만 안먹네 … 바높이나 획위치 조절») — H = 모달 rp119 와 같은 길 ──
+     고른 글자(인용구 글 편집 중 저장 선택)가 있으면 그 글자만 span.tb-hl 로 두르고 textHtml 로 커밋 ·
+     없으면 켜고 끄기 = 블럭 전체(dataset.highlight) · 끌 때는 고른 글자 획도 같이 걷는다(단추 하나가 «형광펜 있음»을 보이므로). */
+  const _qtSel = () => { const x = getSavedTextSelection(block); return (x && x.host.classList.contains('tb-qt-body') && !quoteIsPlaceholder(block)) ? x : null; };
+  const _qtCommitHtml = (host) => {
+    const html = sanitizeRichTextHtml(host.innerHTML, window.QUOTE_RICH_TEXT_OPTS);
+    window.commitQuoteText?.(block, block.dataset.text || '', richTextHasFormatting(html, window.QUOTE_RICH_TEXT_OPTS) ? html : '');
+  };
+  /* 372②(탑 «다른 서식도 … 다른 칸만») — 고른 글자가 있으면 fn(range, host) 로 그 글자만 → textHtml 커밋 → 다시 그림 · 없으면 false(블럭 전체 갈래) */
+  const _qtPartial = (fn) => {
+    if (!_qtSel()) return false;
+    withTextSelection((range, host) => {
+      const out = fn(range, host);
+      /* 다시 그린 뒤 되찾은 범위는 앞 글자 노드 «끝»에서 시작해 옛 span 을 반만 걸친다 ⇒ extractContents 가 빈 껍데기 span 을 남긴다(글자색 hex 2회째 실측) · 글자 없는 span 은 그림이 없으니 걷음 */
+      host.querySelectorAll("span").forEach((sp) => { if (!sp.textContent) sp.remove(); });
+      _qtCommitHtml(host); return out;
+    }, { within: block });
+    rerender(); return true;
+  };
+  /* B/I/U/S = execCommand(텍스트블럭 applyExecCmd 와 같은 꼴) · 점 = 글자 노드마다 두르고 normalizeDotSpans 가 한 글자 한 span·자리번호 · 글로우 = span 하나(옛 tb-glow 걷고) */
+  const QT_EXEC = { bold: 'bold', italic: 'italic', underline: 'underline', strike: 'strikeThrough' };
+  const _qtPartialFx = (key) => _qtPartial((range, host) => {
+    if (QT_EXEC[key]) {
+      const was = host.contentEditable; host.contentEditable = 'true'; host.focus();
+      const s = getSelection(); s.removeAllRanges(); s.addRange(range);
+      document.execCommand(QT_EXEC[key], false, null);
+      host.contentEditable = was; return null;
+    }
+    const cls = key === 'dot' ? 'tb-dot' : 'tb-glow';
+    const frag = range.extractContents();
+    frag.querySelectorAll('span.' + cls).forEach((sp) => sp.replaceWith(...sp.childNodes));
+    if (key === 'dot') {
+      const tn = []; const w = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) tn.push(n);
+      for (const n of tn) { const sp = document.createElement('span'); sp.className = cls; n.replaceWith(sp); sp.appendChild(n); }
+      range.insertNode(frag); normalizeDotSpans(host);
+    } else { const sp = document.createElement('span'); sp.className = cls; sp.appendChild(frag); range.insertNode(sp); }
+    clearTextSelection(); return null;
+  });
+  const HL_OPT_ROWS = ['qt-typo-hl-color-row', 'qt-typo-hl-h-row', 'qt-typo-hl-y-row'];
+  const _hlRows = (on) => { for (const k of HL_OPT_ROWS) { const e = document.getElementById(k); if (e) e.style.display = on ? 'flex' : 'none'; } };
+  document.getElementById('qt-typo-hl-code-row')?.remove();   // 372 — 스타일 번호 줄은 텍스트블럭 배선(인용구엔 없음) ⇒ 안 눌리는 칸을 세우지 않는다
+  const hlBtn = document.getElementById('qt-typo-highlight-btn');
+  hlBtn?.addEventListener('click', () => {
+    const x = _qtSel();
+    let on;
+    if (x) {
+      withTextSelection((range, host) => {
+        const sp = document.createElement('span'); sp.className = 'tb-hl';
+        try { range.surroundContents(sp); } catch (_) { sp.appendChild(range.extractContents()); range.insertNode(sp); }
+        _qtCommitHtml(host); return null;
+      }, { within: block });
+      clearTextSelection(); on = true;
+    } else {
+      on = !(block.dataset.highlight === '1' || /class="tb-hl"/.test(block.dataset.textHtml || ''));
+      if (on) block.dataset.highlight = '1';
+      else {
+        delete block.dataset.highlight;
+        const t = document.createElement('div'); t.innerHTML = block.dataset.textHtml || '';
+        t.querySelectorAll('span.tb-hl').forEach((sp) => sp.replaceWith(...sp.childNodes));
+        const h = sanitizeRichTextHtml(t.innerHTML, window.QUOTE_RICH_TEXT_OPTS);
+        window.commitQuoteText?.(block, block.dataset.text || '', richTextHasFormatting(h, window.QUOTE_RICH_TEXT_OPTS) ? h : '');
+      }
+    }
+    hlBtn.classList.toggle('active', on);
+    hlBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    _hlRows(on);
+    rerender(); commit();
+  });
+  /* 형광펜 색 · 바 높이(%) · 획 위치(px) — 슬라이더·숫자칸이 같은 값 · input = 그림만 · change = 저장 한 번 */
+  wireColorField('qt-typo-hl-color', { initialAlpha: 100, onApply: (c) => { block.dataset.hlColor = c; rerender(); }, onCommit: commit });
+  for (const [rid, nid, key, lim] of [['qt-typo-hl-h', 'qt-typo-hl-h-num', 'hlH', QUOTE_LIMITS.hlH], ['qt-typo-hl-y', 'qt-typo-hl-y-num', 'hlY', QUOTE_LIMITS.hlY]]) {
+    const r = document.getElementById(rid), n = document.getElementById(nid);
+    if (!r || !n) continue;
+    const sync = (v, save) => { const x = clampQuote(parseInt(v, 10), lim); r.value = n.value = String(x); block.dataset[key] = String(x); rerender(); if (save) commit(); };
+    r.addEventListener('input', () => sync(r.value, false)); r.addEventListener('change', () => sync(r.value, true));
+    n.addEventListener('input', () => { if (n.value !== '' && n.value !== '-') sync(n.value, false); }); n.addEventListener('change', () => sync(n.value, true));
   }
 
   // 줄간격 / 자간 — ★범위는 ★칸의 min/max 그대로(_typo-section 이 낸 그 수)
@@ -382,7 +474,10 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
     if (!document.getElementById(`${prefix}-color`)) return;
     wireColorField(prefix, {
       initialAlpha: parseAlphaFromColor(block.dataset[key] || ''),
-      onApply: (c) => { block.dataset[key] = c; rerender(); },
+      onApply: (c) => {
+        if (key === 'textColor' && _qtPartial((r, h) => applyStyleToRange(r, h, 'color', c))) return;   // 372② 글자색 = 고른 글자만(같은 span 을 다시 씀 · 커밋은 onCommit)
+        block.dataset[key] = c; rerender();
+      },
       onCommit: commit,
     });
   };

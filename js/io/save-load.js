@@ -26,36 +26,9 @@ import { warnPendingVideoLossIf } from './pending-video-warn.js';   /* T-032: �
 const SAVE_KEY_PREFIX = 'web-editor-autosave';
 const PROJECTS_KEY = 'sangpe-projects';
 
-/* GAP-006/RCE: 비신뢰 프로젝트 HTML 소독.
-   마켓플레이스/파일에서 받은 프로젝트의 canvas HTML이 DOM에 들어올 때 실행 가능한
-   벡터(on* 이벤트 핸들러·<script>·javascript: URL)를 제거한다. 정상 디자인 콘텐츠
-   (div/text/img/svg/style)는 그대로 보존 — 합법 블록엔 on 핸들러나 script가 없음.
-   <template>로 파싱해 inert(스크립트 미실행·이미지 미로드) 상태에서 정리 후 반환. */
-function sanitizeCanvasHtml(html) {
-  if (!html || typeof html !== 'string') return html || '';
-  let tpl;
-  try {
-    tpl = document.createElement('template');
-    tpl.innerHTML = html;
-  } catch (_) { return html; }
-  const root = tpl.content;
-  // 1) <script> 제거
-  root.querySelectorAll('script').forEach(el => el.remove());
-  // 2) on* 이벤트 핸들러 속성 + javascript: URL 제거
-  let stripped = 0;
-  root.querySelectorAll('*').forEach(el => {
-    for (const attr of Array.from(el.attributes)) {
-      const name = attr.name.toLowerCase();
-      const val = (attr.value || '').replace(/\s+/g, '').toLowerCase();
-      if (name.startsWith('on')) { el.removeAttribute(attr.name); stripped++; continue; }
-      if ((name === 'href' || name === 'src' || name === 'xlink:href' || name === 'formaction' || name === 'action')
-          && val.startsWith('javascript:')) { el.removeAttribute(attr.name); stripped++; }
-    }
-  });
-  if (stripped) console.warn(`[sanitize] 비신뢰 canvas에서 위험 속성/요소 ${stripped}건 제거`);
-  return root.firstChild ? tpl.innerHTML : '';
-}
-if (typeof window !== 'undefined') window.sanitizeCanvasHtml = sanitizeCanvasHtml;
+/* 비신뢰 canvas HTML 정리기 = js/util/sanitize-canvas.js(떼어낸 템플릿 창도 같은 것을 싣는다 · O7-1) */
+import { sanitizeCanvasHtml } from '../util/sanitize-canvas.js';   // window.sanitizeCanvasHtml·canvasFragment 도 그 파일이 건다
+const SAN_REFUSED = '⚠️ 안전하게 읽지 못한 내용이 있어 열지 않았습니다 — 파일·화면은 그대로입니다';
 
 /* ★C③(2026-10-09) «열 때»도 런타임 UI 상태를 벗긴다. 세 가지가 이 한 자리로 모인다.
    ⑴ ★이미 샌 저장물은 ★열어도 안 나았다. serializeCleanRoot 는 «클론»에만 도는 계약이라
@@ -784,6 +757,9 @@ function flushCurrentPage() {
 
 async function switchPage(pageId) {
   if (pageId === state.currentPageId) return;
+  /* N4 — 갈 페이지를 «아무것도 바꾸기 전»에 정리해 본다. 실패면 스크래치·페이지·화면 손 0 + 한 줄 */
+  const _pre = (state.pages.find(p => p.id === pageId) || {}).canvas || '';
+  try { sanitizeCanvasHtml(_pre); } catch (e) { console.warn('[switchPage] 정리 실패 — 안 옮김', e); window.showToast?.(SAN_REFUSED); return; }
   /* ★[H6] 억제는 «구조»로 연다 — 이 창엔 «던지는» 자리가 여럿이다:
    *   await switchScratchPage(IndexedDB 거부) · rebindAll · buildLayerPanel · showPageProperties.
    *   예전엔 그중 하나만 터져도 억제가 true 로 «남아» 이후 모든 편집이 디스크에 안 남았다.
@@ -792,6 +768,10 @@ async function switchPage(pageId) {
   const _asTok = window.AutoSaveSuppress.begin('page-switch');
   try {
     await window.switchScratchPage?.(pageId);
+    /* r3 R3-5 — await 사이 그 장 글이 바뀌었을 수 있다(협업 다른 장 패치) ⇒ «바꾸기 바로 전»(여기부터 넣기까지 await 0)에 한 번 더 ·
+       같은 글이면 캐시 · 실패면 스크래치 층만 되돌리고 페이지·화면 손 0 */
+    try { sanitizeCanvasHtml((state.pages.find(p => p.id === pageId) || {}).canvas || ''); }
+    catch (e) { console.warn('[switchPage] 정리 실패(기다린 뒤) — 안 옮김', e); try { await window.switchScratchPage?.(state.currentPageId, { quiet: true }); } catch (_) {} window.showToast?.(SAN_REFUSED); return; }
     flushCurrentPage();
     // D1: 떠나는 페이지(아직 currentPageId가 이전 페이지)의 라이브 히스토리 스택을 보관
     window.stashHistoryFor?.(state.currentPageId);
@@ -854,6 +834,10 @@ async function deletePage(pageId) {
   const isActivePage = pageId === state.currentPageId;
   const canvasHtmlForCheck = isActivePage ? getSerializedCanvas() : (page && page.canvas) || '';
   const hasContent = canvasHtmlForCheck.includes('section-block');
+  /* N4 — 보던 장을 지우면 옮겨 갈 장을 «바꾸기 전»에 정리해 본다(switchPage 와 같은 꼴) */
+  if (isActivePage) {
+    try { sanitizeCanvasHtml((state.pages[idx + 1] || state.pages[idx - 1] || {}).canvas || ''); } catch (e) { console.warn('[deletePage] 정리 실패 — 안 지움', e); window.showToast?.(SAN_REFUSED); return; }
+  }
   if (hasContent && !window.confirm(`'${(page && page.name) || '이 페이지'}'를 삭제하시겠습니까?\n페이지의 모든 내용이 영구 삭제되며 되돌릴 수 없습니다.`)) return;
   /* ★PAGE-DELETE-SCRATCH-STAYS-ON-DELETED-PAGE-01 — 스크래치 층도 남을 페이지로 옮긴다(switchPage 와 같은 자리 · 같은 억제).
      안 옮기면 층이 지운 페이지 키에 남아, 그 뒤 넣은 이미지가 지운 키로 저장돼 다시 열면 없다.
@@ -872,6 +856,9 @@ async function deletePage(pageId) {
     } finally { _pageDeleteBusy = false; window.AutoSaveSuppress.end(_scratchTok); }
     idx = state.pages.findIndex(p => p.id === pageId);   // 기다리는 사이 프로젝트가 바뀌었으면 그 페이지는 없다
     if (idx === -1 || state.pages[idx] !== page) return;   // 같은 id 의 «다른» 페이지(다른 프로젝트의 page_1 등)를 지우지 않는다 · ⌘Z 가 옛 프로젝트 장을 넣지 않게(리뷰 1-2)
+    /* r3 R3-5 — 옮겨 갈 장을 «바꾸기 바로 전»(여기부터 넣기까지 await 0)에 한 번 더 · 실패면 스크래치 층만 되돌리고 손 0 */
+    try { sanitizeCanvasHtml((state.pages[idx + 1] || state.pages[idx - 1] || {}).canvas || ''); }
+    catch (e) { console.warn('[deletePage] 정리 실패(기다린 뒤) — 안 지움', e); try { await window.switchScratchPage?.(pageId, { quiet: true }); } catch (_) {} window.showToast?.(SAN_REFUSED); return; }
   }
   const wasActive = pageId === state.currentPageId;
   /* ★EMPTY-PAGE-DELETE-NO-CONFIRM-NO-UNDO-01 — 확인 없이 지우는 빈 페이지는 ⌘Z 한 번으로 돌아오게 한다(확인창은 안 더한다 · 내용 페이지 갈래는 무변).
@@ -1048,12 +1035,19 @@ function applyProjectData(data) {
       if (data.pages.length === 0) {
         data.pages = [{ id: 'page_1', name: 'Page 1', label: '', pageSettings: { ...state.pageSettings }, canvas: '' }];
       }
-      state.pages = data.pages;
+      /* SEC r1 F1 — «모든» 페이지를 넣기 전에 한 번 정리(보이는 페이지만 정리하면 미리보기·페이지 전환·다음 저장이 날 HTML 을 쓴다) */
+      /* N5 — 부른 쪽 객체(커밋 스냅샷·탭 캐시 등 복구용 사본)는 손 0 · 정리한 사본을 넣는다. 한 쪽이라도 던지면 state 손 0(N4) */
+      let _pages;
+      try { _pages = data.pages.map((p) => ((p && p.canvas != null) ? { ...p, canvas: sanitizeCanvasHtml(p.canvas) } : p)); }   // R3-2 — 문자열 아닌 canvas 도 정리기로(= 거부)
+      catch (e) { window.showToast?.(SAN_REFUSED); e.sanRefused = true; throw e; }   // r5 nit — 부른 쪽(탭)이 «정리 거부»만 골라 알리게
+      state.pages = _pages;
       state.currentPageId = data.currentPageId || data.pages[0]?.id;
     } else {
       // v1 backward compat
       const id = 'page_1';
-      state.pages = [{ id, name: 'Page 1', label: '', pageSettings: data.pageSettings || { ...state.pageSettings }, canvas: data.canvas || '' }];
+      let _c;
+      try { _c = sanitizeCanvasHtml(data.canvas || ''); } catch (e) { window.showToast?.(SAN_REFUSED); e.sanRefused = true; throw e; }
+      state.pages = [{ id, name: 'Page 1', label: '', pageSettings: data.pageSettings || { ...state.pageSettings }, canvas: _c }];
       state.currentPageId = id;
     }
     // 정책 게이팅: 로드 시점 base64 베이스라인 기록(비파괴, 읽기만). 저장 시 new-only 모드가
@@ -1492,7 +1486,8 @@ function rebindAll(opts = {}) {
    *   아는 호출자만 자기 스냅샷/페이지의 sidecar를 opts로 넘겨 명시적으로 되살린다. */
   window.reattachVideoPendingBlocks?.(canvasEl, opts.videoPendingSidecar);
 
-  canvasEl.querySelectorAll('.section-block').forEach(sec => {
+  /* r5 R4-1 — 섹션 = #canvas 직계만. svg 안 .section-block(파일·협업이 심을 수 있음)을 섹션으로 묶으면 bindSectionDropZone 이 .section-inner 없음으로 던져 다시 묶기가 반쯤에서 멈췄다 */
+  canvasEl.querySelectorAll(':scope > .section-block').forEach(sec => {
     if (!sec.id) sec.id = 'sec_' + Math.random().toString(36).slice(2, 9);
     if (sec.dataset.name) sec._name = sec.dataset.name;
     // 템플릿 프리뷰 잔여 인라인 스타일 무조건 초기화 (scale/transform-origin/position/left/pointer-events 등)

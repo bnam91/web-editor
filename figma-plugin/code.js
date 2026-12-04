@@ -267,6 +267,8 @@ async function handleCommand(command, params) {
       return await convertToFrame(params);
     case "set_gradient":
       return await setGradient(params);
+    case "set_fills":
+      return await setFills(params);
     case "boolean_operation":
       return await booleanOperation(params);
     case "set_svg":
@@ -4992,6 +4994,43 @@ async function setGradient(params) {
     name: node.name,
     fills: node.fills
   };
+}
+
+// 0.9.14 122 — 칠 여러 장을 한 번에(섹션 배경 메시 = SOLID 바탕 + GRADIENT_RADIAL 4). set_gradient 는 칠을 한 장으로 갈아 끼워 겹을 못 쌓는다.
+// 칠 = { type:'SOLID', color:{r,g,b,a?} } 또는 set_gradient 와 같은 { type:'GRADIENT_*', stops:[{position,color}], gradientTransform } · 배열 끝이 맨 위(Figma 그대로).
+// 하나라도 꼴이 틀리면 던지고 칠 손 0(반쯤 칠한 노드 없음).
+async function setFills(params) {
+  const { nodeId, paints } = params || {};
+  if (!nodeId) throw new Error("Missing nodeId parameter");
+  const node = await getNodeByIdSafe(nodeId);
+  if (!node) throw new Error(`Node not found with ID: ${nodeId}`);
+  if (!("fills" in node)) throw new Error(`Node type ${node.type} does not support fills`);
+  if (!Array.isArray(paints) || paints.length === 0) throw new Error("paints must be a non-empty array");
+  const rgb = (c) => {
+    if (!c || ![c.r, c.g, c.b].every((v) => typeof v === "number" && isFinite(v))) throw new Error("paint color needs numeric r,g,b");
+    return { r: c.r, g: c.g, b: c.b };
+  };
+  const GRAD = ["GRADIENT_LINEAR", "GRADIENT_RADIAL", "GRADIENT_ANGULAR", "GRADIENT_DIAMOND"];
+  const out = paints.map((p) => {
+    if (p && p.type === "SOLID") {
+      return { type: "SOLID", color: rgb(p.color), opacity: p.color.a !== undefined ? p.color.a : 1, visible: true, blendMode: "NORMAL" };
+    }
+    if (p && GRAD.includes(p.type)) {
+      if (!Array.isArray(p.stops) || p.stops.length < 2) throw new Error("Gradient requires at least 2 color stops");
+      const T = p.gradientTransform;
+      if (!Array.isArray(T) || T.length !== 2 || !T.every((r) => Array.isArray(r) && r.length === 3 && r.every((v) => typeof v === "number" && isFinite(v)))) {
+        throw new Error("gradientTransform must be [[a,b,c],[d,e,f]]");
+      }
+      return {
+        type: p.type,
+        gradientStops: p.stops.map((s) => ({ position: s.position, color: Object.assign(rgb(s.color), { a: s.color.a !== undefined ? s.color.a : 1 }) })),
+        gradientTransform: T, visible: true, opacity: 1, blendMode: "NORMAL",
+      };
+    }
+    throw new Error(`Unsupported paint type: ${p && p.type}`);
+  });
+  node.fills = out;
+  return { id: node.id, name: node.name, fills: node.fills };
 }
 
 // Boolean operation (union, subtract, intersect, exclude)

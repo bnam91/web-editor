@@ -6,8 +6,9 @@
             <line x1="1" y1="3" x2="11" y2="3"/><line x1="1" y1="6" x2="11" y2="6"/><line x1="1" y1="9" x2="7" y2="9"/>
           </svg>
         </div>
-        <div class="prop-block-info">
-          <span class="prop-block-name">Golden Text</span>
+        <div class="prop-block-info prop-kind-host">
+          <button type="button" class="prop-block-name prop-kind-trigger" aria-haspopup="menu" aria-expanded="false" title="종류 바꾸기">Golden Text</button>
+          <div class="prop-kind-menu" role="menu" hidden><button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="true" data-kind="text"><span class="prop-kind-check" aria-hidden="true">✓</span>Text</button><button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="false" data-kind="quote"><span class="prop-kind-check" aria-hidden="true"></span>Quote</button></div>
           <span class="prop-breadcrumb">Section 1 / Row 1</span>
         </div>
         <span class="prop-block-id" title="클릭하여 복사" data-copy-id="tb_golden">tb_golden</span>
@@ -22,12 +23,7 @@
         <button class="prop-type-btn " data-cls="tb-caption">Cap</button>
         <button class="prop-type-btn " data-cls="tb-bullet">Bullet</button>
         <button class="prop-type-btn " data-cls="tb-label">Label</button>
-        <button class="prop-type-btn" disabled title="Tags(태그 블럭) — 바꾸기는 아직 없다(상단 텍스트 메뉴에서 새로 만든다)">Tags</button>
-        <button class="prop-type-btn" disabled title="Icon Text — 바꾸기는 아직 없다(상단 텍스트 메뉴에서 새로 만든다)">Icon</button>
-        <button class="prop-type-btn" disabled title="Bubble — 바꾸기는 아직 없다(상단 텍스트 메뉴에서 새로 만든다)">Bubble</button>
-        <!-- ★1017t1m1 — 「Quote」는 data-cls 를 ★안 준다(블럭 교체라 클래스 교체 루프에 물리면 반쪽 동작). 배선 = wireTextToQuote. -->
-        <button class="prop-type-btn" id="txt-to-quote" title="인용구 블럭으로 바꾸기 — 서식 일부가 사라집니다">Quote</button>
-        <button class="prop-type-btn" disabled title="Liner — 바꾸기는 아직 없다(상단 텍스트 메뉴에서 새로 만든다)">Liner</button>
+        <!-- ★117 — 바꿀 수 없는 종류 disabled 넷(Tags·Icon·Bubble·Liner) 걷음(FigCraft :556) · «Quote» = 머리 이름 메뉴로(시안 22) · 띠 = 글 타입만 -->
       </div>
       </div>
       </div>
@@ -45,7 +41,7 @@
         </button>
       </div>
       <div class="prop-sec-body" id="psec-position-body">
-      <span class="prop-field-label" title="하나만 골랐을 때 = 섹션(부모) 기준 · 여럿 고르면 고른 것끼리">Alignment</span><div class="prop-row" data-float-align-row="flow" title="흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요" style="gap:var(--ui-space-1_5)"><div class="prop-align-group" role="group" aria-label="가로 정렬(섹션 기준)" style="flex:1 1 0;flex-wrap:nowrap;min-width:0"><button disabled aria-disabled="true" title="흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요" class="prop-align-btn" type="button" data-float-align="l" style="flex:1 1 0;min-width:0;padding:0" title="왼쪽 — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때" aria-label="왼쪽 — 섹션 기준"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path fill="currentColor" d="M3 2h1.5v12H3zM6.5 4.5h6a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-6zm0 4h4a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-4z"/></svg></button><button disabled aria-disabled="true" title="흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요" class="prop-align-btn" type="button" data-float-align="c" style="flex:1 1 0;min-width:0;padding:0" title="가로 가운데 — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때" aria-label="가로 가운데 — 섹션 기준"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path fill="currentColor" d="M7.25 2h1.5v2.5H13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H8.75v1H12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H8.75V14h-1.5v-2.5H4a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h3.25v-1H4a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5h3.25z"/></svg></button><button disabled aria-disabled="true" title="흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요" class="prop-align-btn" type="button" data-float-align="r" style="flex:1 1 0;min-width:0;padding:0" title="오른쪽 — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때" aria-label="오른쪽 — 섹션 기준"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path fill="currentColor" d="M11.5 2H13v12h-1.5zM3.5 4.5h6a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-6zm2 4h4a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-4z"/></svg></button></div></div>
+      <span class="prop-field-label" title="하나만 골랐을 때 = 섹션(부모) 기준 · 여럿 고르면 고른 것끼리">Alignment</span><div class="prop-row" data-float-align-row="flow-live" style="gap:var(--ui-space-1_5)"><div class="prop-align-group" role="group" aria-label="가로 정렬(섹션 기준)" style="flex:1 1 0;flex-wrap:nowrap;min-width:0"><button class="prop-align-btn" type="button" data-float-align="l" style="flex:1 1 0;min-width:0;padding:0" title="왼쪽 — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때" aria-label="왼쪽 — 섹션 기준"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path fill="currentColor" d="M3 2h1.5v12H3zM6.5 4.5h6a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-6zm0 4h4a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-4z"/></svg></button><button class="prop-align-btn" type="button" data-float-align="c" style="flex:1 1 0;min-width:0;padding:0" title="가로 가운데 — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때" aria-label="가로 가운데 — 섹션 기준"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path fill="currentColor" d="M7.25 2h1.5v2.5H13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H8.75v1H12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H8.75V14h-1.5v-2.5H4a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h3.25v-1H4a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5h3.25z"/></svg></button><button class="prop-align-btn" type="button" data-float-align="r" style="flex:1 1 0;min-width:0;padding:0" title="오른쪽 — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때" aria-label="오른쪽 — 섹션 기준"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path fill="currentColor" d="M11.5 2H13v12h-1.5zM3.5 4.5h6a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-6zm2 4h4a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-4z"/></svg></button></div></div>
       <span class="prop-field-label" data-pos-xy="1">Position</span>
       <div class="prop-lhls-row" data-pos-flow="1" title="흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요">
         <div class="prop-lhls-col"><div class="prop-icon-input"><span class="prop-xy-label">X</span><input type="number" id="txt-x-number" value="" aria-label="X position" disabled aria-disabled="true" title="흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요"></div></div>

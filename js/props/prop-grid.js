@@ -3257,6 +3257,11 @@ function _grdWidthNow(block) {
     const px = Math.round(parseFloat(block.style.width));
     return { val: Number.isFinite(px) && px > 0 ? px : Math.round(block.offsetWidth), floating: true, auto: false };
   }
+  /* ★330 — 패딩 제외 켬(흐름) = 칸은 «그려진 폭»을 말한다: data-fb-w 또는 온 폭(Fill) · 키 폭(data-grid-width)은 켬 동안 안 본다(grid-block.js 두 키 규칙) */
+  if (block.dataset.fullBleed === 'true' && !window.gridFreeFrameChild?.(block) && (window.effectiveSectionPadX?.(block) || 0) > 0) {
+    const fb = Number(block.dataset.fbW) || 0;
+    return { val: fb || window.fullBleedSpan?.(block) || null, floating: false, auto: !fb };
+  }
   const key = window.getGridWidth?.(block) ?? null;
   return { val: key, floating: false, auto: key === null };
 }
@@ -3265,6 +3270,7 @@ function _grdWidthNow(block) {
  *  ⛔키는 안 죈다 — 이미 3000 인 키는 숫자칸에 그대로 보이고, 그려진 폭은 렌더(grid-block.js renderGridBlock max-width)가 min 으로 정한다. */
 function _grdWidthMax(block) {
   if (block.dataset.overlayBlock === 'true') return GRID_WIDTH_MAX;
+  if (block.dataset.fullBleed === 'true' && !window.gridFreeFrameChild?.(block)) { const sp = window.fullBleedSpan?.(block) || 0; if (sp > 0) return Math.min(GRID_WIDTH_MAX, sp); }   // ★330 켬 = 상한 온 폭
   const box = block.parentElement?.closest('.frame-block:not([data-text-frame]), .section-inner');
   if (!box) return GRID_WIDTH_MAX;
   const cs = getComputedStyle(box);
@@ -3323,7 +3329,7 @@ function _grdWireWidth(block) {
       const raw = String(number.value).trim();
       if (raw === '') {   // 비우면 = 자동(떠 있을 땐 자동이 없으니 지금 값으로 되살린다)
         if (block.dataset.overlayBlock === 'true') { number.value = _grdWidthNow(block).val ?? ''; return; }
-        if (window.getGridWidth?.(block) == null) return;
+        if (window.getGridWidth?.(block) == null && block.dataset.fbW === undefined) return;   // ★330 켬의 Fixed 도 «지움 = 온 폭»
         _grdToastCellFail(window.updateGridBlock?.(block.id, { width: null }));
         return;
       }
@@ -3339,9 +3345,9 @@ function _grdWireWidth(block) {
     mode.addEventListener('change', () => {
       if (mode.disabled || block.dataset.overlayBlock === 'true') return;
       if (mode.value === 'fill') {
-        if (window.getGridWidth?.(block) == null && block.dataset.gridWidthAuto === undefined) return;   // 이미 자동
+        if (window.getGridWidth?.(block) == null && block.dataset.gridWidthAuto === undefined && block.dataset.fbW === undefined) return;   // 이미 자동(★330 켬 Fixed 아님)
         _grdToastCellFail(window.updateGridBlock?.(block.id, { width: null }));
-      } else if (window.getGridWidth?.(block) == null) {
+      } else if (window.getGridWidth?.(block) == null && block.dataset.fbW === undefined) {
         _grdToastCellFail(window.updateGridBlock?.(block.id, { width: clamp(block.offsetWidth || GRID_WIDTH_MIN) }));
       }
     });
@@ -3363,6 +3369,8 @@ function _grdWirePadExclude(block) {
     /* ★표식도 적용도 «공용 한 벌»을 쓴다 — drag-utils 의 fullBleed 규약(에셋·카드·채팅·배너2·프레임).
        ⛔0928 초판은 dataset.usePadx ＋ 자체 계산이었다. 같은 일을 하는 것이 둘이면 계산 규칙이
          바뀔 때 한쪽만 고쳐진다 — 그래서 0929 에 이 한 벌로 합쳤다. */
+    /* 330-r8 프레임 자식 끄기 = 그리기의 넘김(330-r5 ②) 한 문으로 먼저 — 놓인 px 폭·x 를 정본으로 · flowBack 고쳐 씀(안 하면 키 없는 100% 가 ⌘⇧G 뒤 섹션 전폭) */
+    if (!cb.checked && block.dataset.fbW && block.dataset.fullBleed === 'true' && window.gridFreeFrameChild?.(block)) window.renderGridBlock?.(block);
     block.dataset.fullBleed = cb.checked ? 'true' : 'false';
     /* ★t2-08 A — 너비 키(gridWidth)가 있으면 렌더러가 그 폭을 이기고 전폭 흔적을 걷는다 ⇒ 켠 효과가 다음 다시 그리기(편집·⌘Z·다시 열기)에 사라졌다.
          폭을 정하면 전폭을 끄는 규칙(grid-block.js _gridDropFullBleedForManualWidth)의 «반대 방향» — 전폭을 켜면 정한 폭을 뗀다. */
@@ -3370,15 +3378,21 @@ function _grdWirePadExclude(block) {
          떼면 폭만 100% 로 풀려 left 가 남은 채 프레임에 잘리거나(747→831 밀림) fit-content row 에 줄었다(737→608) — 수지맥 실물 실측.
          판정은 applyBlockFullBleed 가 쓰는 같은 자(effectiveSectionPadX). */
     /* ★t2-08 ⓐ — 자유 프레임 자식은 키(너비·x)를 안 지우고 다시 그리기만 — 렌더러가 켜면 프레임 끝까지, 끄면 원래 x·너비(grid-block.js gridFreeFrameChild) */
+    const _hadFb = block.dataset.fbW !== undefined;
+    if (!cb.checked) { delete block.dataset.fbW; if (window.gridFreeFrameChild?.(block)) delete block.dataset.fbMaxW; }   // ★330 끄면 Fixed 키도 — 자유 프레임 갈래 포함(리뷰 330-r1 ④) · 그 갈래는 clearBlockFullBleed 를 안 거치니 fbMaxW 도(330-r8)
     const _free = !!window.gridFreeFrameChild?.(block);
     const _hadW = !_free && cb.checked && block.dataset.gridWidth !== undefined && (window.effectiveSectionPadX?.(block) || 0) > 0;
     if (_free) window.renderGridBlock?.(block);
     else if (_hadW) { delete block.dataset.gridWidth; delete block.dataset.gridWidthAuto; window.renderGridBlock?.(block); }
     else if (cb.checked) window.applyBlockFullBleed?.(block);
-    else window.clearBlockFullBleed?.(block);
+    else {
+      /* ★330 — 끄면 Fixed 키(data-fb-w)도 지운다 · 남은 data-grid-width 가 있으면 그 폭으로 다시 그린다(끔 ⇒ 키 폭이 이긴다) */
+      window.clearBlockFullBleed?.(block);
+      if (_hadFb) window.renderGridBlock?.(block);
+    }
     window.pushHistory?.();              // ★적용 먼저, 찍기 나중 (js/props 는 push-after 규약)
     window.scheduleAutoSave?.();
-    if (_hadW) showGridProperties(block);   // 너비 줄이 «자동»을 말하게
+    showGridProperties(block);   // 너비 줄이 «지금 그려진 폭»을 말하게(★330 켬 = 온 폭 · 옛: _hadW 때만)
   });
 }
 
@@ -3439,15 +3453,13 @@ function _grdIfgSectionHtml(block) {
   const cur = block && block.dataset ? block.dataset.ifgPreset : '';
   if (!GRID_IFG_PRESET_KEYS.includes(cur)) return '';
   const label = (k) => (window.GRID_IFG_PRESETS && window.GRID_IFG_PRESETS[k] && window.GRID_IFG_PRESETS[k].label) || k;
-  const btn = (k) => `<button type="button" class="prop-type-btn${cur === k ? ' active' : ''}" data-ifg-pick="${k}" aria-pressed="${cur === k ? 'true' : 'false'}">${label(k)}</button>`;
+  const opt = (k) => `<option value="${k}"${cur === k ? ' selected' : ''}>${label(k)}</option>`;
   return `
     <div class="prop-section" data-scope="block">
       <div class="prop-section-title" title="인포그래픽 — 배치·글자·간격·칸 테두리를 한 번에 바꿉니다(글·아이콘은 그대로 · ⌘Z 한 번). 바꾼 뒤 선은 「모든 칸 테두리」에서 고칩니다">인포그래픽</div>
       <div class="prop-row">
         <span class="prop-label">프리셋</span>
-        <div class="prop-type-group" id="grd-ifg-preset-group" role="group" aria-label="레이아웃 프리셋" style="flex:1;min-width:0;margin-bottom:0;">
-          ${GRID_IFG_PRESET_KEYS.map(btn).join('\n          ')}
-        </div>
+        <select class="prop-select" id="grd-ifg-preset" aria-label="레이아웃 프리셋">${GRID_IFG_PRESET_KEYS.map(opt).join('')}</select>
       </div>
       <div class="prop-row">
         <span class="prop-label prop-label--auto" title="아이콘 크기(%) — 원 지름은 그대로">아이콘 크기</span>
@@ -4444,10 +4456,11 @@ ${_flattenRowHtml(rows, cols)}
     _bdCommit({ cellBorderEdges: list.length ? list.join(',') : 'none' });
   }));
   /* ── ★1013t2F 인포그래픽 레이아웃 프리셋 — window.applyIfgPreset(그 모듈이 updateGridBlock 한 문으로 보낸다). ── */
-  propPanel.querySelectorAll('[data-ifg-pick]').forEach(btn => btn.addEventListener('click', () => {
-    if (btn.dataset.ifgPick === block.dataset.ifgPreset) return;
-    _grdToastCellFail(window.applyIfgPreset?.(block, btn.dataset.ifgPick));
-  }));
+  propPanel.querySelector('#grd-ifg-preset')?.addEventListener('change', (ev) => {   // 115 — 프리셋 = 라벨 + 드롭다운(키 ifgPreset 무변)
+    if (ev.target.value === block.dataset.ifgPreset) return;
+    _grdToastCellFail(window.applyIfgPreset?.(block, ev.target.value));
+    if (ev.target.isConnected && block.dataset.ifgPreset) ev.target.value = block.dataset.ifgPreset;   // 거절되면 지금 값으로 되돌림
+  });
   /* t13C-07 「아이콘 크기」 — 원 안 그림 배율(%) · 원 지름은 그대로. 확정(change) 한 번 = ⌘Z 한 번(updateGridBlock 한 문). */
   propPanel.querySelector('#grd-ifg-icon-scale')?.addEventListener('change', (ev) => {
     _grdToastCellFail(window.applyIfgIconScale?.(block, ev.target.value));

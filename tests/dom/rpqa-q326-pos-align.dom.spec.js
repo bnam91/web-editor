@@ -21,7 +21,7 @@ const align = (page) => page.evaluate(() => {
   return { n: fl.length, dis: fl.filter((b) => b.disabled).length, own: sec?.querySelectorAll('#asset-align-group [data-align]').length || 0 };
 });
 
-test('A1 흐름 텍스트 = 정렬 가로 셋(disabled) → IAL 켜면 여섯(씀)', async ({ page }) => {
+test('A1 흐름 텍스트 = 정렬 가로 셋(326 덧: 씀) → IAL 켜면 여섯(씀)', async ({ page }) => {
   const errs = await scene(page);
   await page.evaluate(() => {
     document.getElementById('sec1').classList.add('selected');
@@ -29,7 +29,7 @@ test('A1 흐름 텍스트 = 정렬 가로 셋(disabled) → IAL 켜면 여섯(�
     window.deselectAll?.(); window.selectBlock?.(tb.id || tb.closest('.frame-block').id); window.showTextProperties(tb);
   });
   await page.waitForSelector('#txt-overlay-toggle');
-  expect(await align(page), '흐름 = 가로 셋 · 전부 disabled').toEqual({ n: 3, dis: 3, own: 0 });
+  expect(await align(page), '흐름 = 가로 셋 · 새 글 폭 100% = 꽉 참 → 막힘').toEqual({ n: 3, dis: 3, own: 0 });   // ★기대 바뀜(326-r4 ② A6-1 — 새 글 프레임 width:100% = 잰 폭 꽉 참 → 막힘 + 까닭 · 폭 줄인 글 = 산 단추는 q326b·q326f W1) · ★기대 바뀜(326 덧 — 옛 disabled)
   await page.locator('#txt-overlay-toggle').click();
   await expect.poll(() => align(page), 'IAL 켬 = 여섯 · 씀').toEqual({ n: 6, dis: 0, own: 0 });
   expect(errs).toEqual([]);

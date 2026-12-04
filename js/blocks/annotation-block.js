@@ -4,6 +4,8 @@
 // 외부 의존: window.genId 하나(전역). window.* 노출은 기존과 동일 유지(annotation-tool.js / prop-annotation.js 호환).
 
 import { checkerBgBigColors } from '../checker-tokens.js';
+import { escHtml } from '../props/_helpers.js';   // 저장본 색·src → 속성(따옴표·꺾쇠 이스케이프 · 정본 한 벌)
+import { safeImgSrc } from './zoom-geometry.js';
 /* ★1013t2C6 — 라벨 글 정화(스티커 글과 같은 한 벌)
    ★1017t1h3 — ＋라벨 «부분 서식»(고른 글자만 색·크기·⌘B/I/U/S). ⛔새 거르개를 ★만들지 않았다 —
      스티커·그리드 줄·line-host 가 쓰는 ★그 모듈 ★한 벌을 그대로 들인다(그 파일 머리말 소비자 명부 ⑸). */
@@ -233,6 +235,7 @@ Object.assign(window, { annotAnchorRotOf, annotSetAnchorRot, annotResetAnchorRot
 // shape별 SVG anchor 노드 문자열
 // angleDeg: 첫 segment 방향(도). triangle / arrowhead 회전에 사용. 그 외 shape는 무관.
 function _renderAnchorSVG(shape, size, x, y, color, angleDeg = 0) {
+  color = escHtml(color);   // 저장본 data-stroke-color → fill/stroke 속성
   const s = Math.max(2, Number(size) || 7);
   const half = s / 2;
   if (shape === 'none') return '';
@@ -303,7 +306,7 @@ window._renderAnnotAnchorSVG = _renderAnchorSVG;
       dataset 은 -70 인데 화면은 ★30 자리 그대로였다). ⇒ `annotRedrawAnchor` 와 ★같은 꼴. */
 function _renderDimSVG(g, o) {
   const [da, db] = g.line;
-  const sw = o.strokeWidth, sc = o.strokeColor;
+  const sw = o.strokeWidth, sc = escHtml(o.strokeColor);   // 저장본 data-stroke-color → stroke 속성
   const extW = Math.max(0.5, sw * 0.7);
   /* ★★261021 현빈: 「치수 보조선은 ★점선이나 ★대시로도 할수 있게해줘」 — 선 두께에 맞춰 ★눈금을 민다 */
   const dash = o.dimExtStyle === 'dashed' ? ` stroke-dasharray="${(extW * 4).toFixed(1)} ${(extW * 3).toFixed(1)}"`
@@ -314,8 +317,8 @@ function _renderDimSVG(g, o) {
   ).join('') : '';
   return `<line class="annot-dim-line" x1="${da[0]}" y1="${da[1]}" x2="${db[0]}" y2="${db[1]}" stroke="${sc}" stroke-width="${sw}" stroke-linecap="round"/>`
     + ext
-    + _renderAnchorSVG(o.anchorShape, o.anchorSize, da[0], da[1], sc, g.pipeDeg[0])
-    + _renderAnchorSVG(o.anchorShape, o.anchorSize, db[0], db[1], sc, g.pipeDeg[1]);
+    + _renderAnchorSVG(o.anchorShape, o.anchorSize, da[0], da[1], o.strokeColor, g.pipeDeg[0])
+    + _renderAnchorSVG(o.anchorShape, o.anchorSize, db[0], db[1], o.strokeColor, g.pipeDeg[1]);
 }
 
 /* ★패널이 부른다 — ★치수선 ★그림과 ★라벨 자리를 ★다시 낸다. ★치수선이 아니면 ★아무것도 안 한다. */
@@ -588,10 +591,10 @@ function makeAnnotationBlock(opts = {}) {
   let labelStyle = `left:${labelPos[0]}px;top:${labelPos[1]}px;`
     + `transform:${labelTf};`
     + `font-size:${labelFontSize}px;`
-    + `color:${labelColor};`
-    + `background:${labelBg};`
-    + `border-color:${labelBorderColor};`
-    + `border-style:${labelBorderStyle};`
+    + `color:${escHtml(labelColor)};`   // 넷 = 저장본 값 → style 속성(이스케이프)
+    + `background:${escHtml(labelBg)};`
+    + `border-color:${escHtml(labelBorderColor)};`
+    + `border-style:${escHtml(labelBorderStyle)};`
     + `border-width:${labelBorderWidth}px;`;
   if (imgWrapping) {
     const r = Math.max(0, Math.min(50, parseFloat(labelImageRadius) || 0));
@@ -613,7 +616,7 @@ function makeAnnotationBlock(opts = {}) {
   const dimSvg = dimGeo ? _renderDimSVG(dimGeo, { strokeColor, strokeWidth, anchorShape, anchorSize, dimShowExt, dimExtStyle }) : '';
   block.innerHTML = `
     <svg class="annot-svg" xmlns="http://www.w3.org/2000/svg">
-      ${dimGeo ? dimSvg : `<polyline class="annot-line" points="${ptsAttr}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}"${_annotDashAttr(lineStyle, strokeWidth)} stroke-linejoin="round" stroke-linecap="round"/>
+      ${dimGeo ? dimSvg : `<polyline class="annot-line" points="${ptsAttr}" fill="none" stroke="${escHtml(strokeColor)}" stroke-width="${strokeWidth}"${_annotDashAttr(lineStyle, strokeWidth)} stroke-linejoin="round" stroke-linecap="round"/>
       ${anchorSvg}`}
     </svg>
     <div class="annot-label${labelExtraClass}" contenteditable="false" style="${labelStyle}">${labelInner}</div>`;
@@ -732,7 +735,7 @@ function _renderAnnotLabelInner(mode, { text, labelImageSrc, labelImageSize, lab
       // 다른 asset/icon-circle 블록과 동일한 체커보드 placeholder
       return `<div class="annot-label-img-placeholder" style="width:${size}px;height:${size}px;border-radius:${rCss};background:${checkerBgBigColors('16px')};display:flex;align-items:center;justify-content:center;color:#888;font-size:11px;"></div>`;
     }
-    return `<img class="annot-label-img" src="${labelImageSrc}" style="width:${size}px;height:${size}px;border-radius:${rCss};display:block;object-fit:cover;" draggable="false">`;
+    return `<img class="annot-label-img" src="${safeImgSrc(labelImageSrc)}" style="width:${size}px;height:${size}px;border-radius:${rCss};display:block;object-fit:cover;" draggable="false">`;
   }
   /* ★1013t2C6 — text 모드 글은 makeAnnotationBlock 이 넣는다(⛔여기서 innerHTML 로 되돌리지 마라 · 이스케이프 사본도 만들지 마라).
      ★1017t1h3 — 그 자리는 이제 ★두 갈래다: 서식 없으면 ★textContent(예전 그대로) · 있으면 ★거른 labelHtml.

@@ -15,9 +15,9 @@ export const SECTION_ORDER = Object.freeze([
   'kind', 'content', 'position', 'size', 'layout', 'padding', 'fill',
   'stroke', 'appearance', 'typography', 'selection', 'effects', 'special', 'template', 'export',   // selection = 섹션 «Selection Colors»(현빈 261123 섹션 보강 · Figma 꼴 · 지디 261123 Title Case)   // ★정본 v1 전체(지디 승인 · P-2): Kind → Content → Position → Layout(size·layout·padding) → Fill → Stroke → Appearance → Typography → Selection Colors → Effects → GIF → Templates → Export → [Special]   // ★공용 S5(탑 · g1#18): special 을 template 앞으로 = … Effects → GIF → [Special] → Templates → Export
 ]);
-/** 절 정렬 수 — 블록 고유 «GIF»(special · 제목 GIF)만 Effects 바로 뒤(정본 v1 «Effects → GIF → Templates» · 지디 261123 ⑶ⓑ). 틀 정렬·게이트 판정이 이 한 자리를 쓴다.
- *  shortcut: GIF 가 special 로 사는 동안의 예외 한 줄 — PR-ORDER-V1 에서 GIF 를 제 key 로 가르면 걷는다. */
-export function sectionRank(order, key, title) { return key === 'special' && title === 'GIF' ? order.indexOf('effects') + 0.5 : order.indexOf(key); }
+/** 절 정렬 수 — 틀 정렬·게이트 판정이 이 한 자리를 쓴다(부르는 쪽 시그니처 그대로).
+ *  ★정본 v1.2(지디 120+333 판정 ⓐ 261201): … Effects → [Special] → Templates → Export(GIF 단추 포함) — 옛 v1/v1.1 «special:GIF = Effects 바로 뒤» 예외 걷음(GIF 가 Export 절로 감) */
+export function sectionRank(order, key, title) { return order.indexOf(key); }   // title = 옛 부르는 쪽 시그니처(안 씀)
 /** 패널별 순서 예외 — { 패널 이름: { first: [맨 앞으로 올릴 key…], why } }. ⛔드물게 · 예외는 «이 표 한 자리»
  *  (renderPanel({ panel }) 와 시험 _panel-sections.js 가 sectionOrderFor 로 읽는다 — 렌더러·시험에 순서를 따로 박지 마라).
  *  section = Layout 묶음 안 Alignment 가 Size 위(텍스트와 같은 꼴) — ★11-18 D5 «섹션만 Fill 맨 앞»은 현빈 261123 «섹션도 예외없이 일단 layout 다음 fill»로 걷었다. */

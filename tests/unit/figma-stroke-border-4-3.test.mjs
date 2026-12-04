@@ -64,6 +64,35 @@ test('B7 도형 사각형 strokeSides = SVG 에 선 둘(위 6 · 아래 3) · �
   assert.deepEqual([...c.params.svg.matchAll(/<line [^>]*y1="([\d.]+)"[^>]*stroke-width="([\d.]+)"/g)].map((m) => `${m[1]}:${m[2]}`), ['3:6', '98.5:3']);
 });
 
+test('B7r ★327⑤ 둥근 사각형 = 보내는 쪽 path 그대로 · 꼴 틀린 글(주입)은 옛 rect · 키 없음 = 옛 rect', () => {
+  const svgOf = (o) => render([{ type: 'shape', id: 'r2', shapeType: 'rectangle', color: '#ffffff', strokeWidth: 0, rotation: 0, width: 300, height: 160, ...o }]).find((x) => x.cmd === 'create_node_from_svg')?.params.svg || '';
+  const P = '<path d="M8 0 H92 A8 15 0 0 1 100 15 V85 A8 15 0 0 1 92 100 H8 A8 15 0 0 1 0 85 V15 A8 15 0 0 1 8 0 Z"></path>';
+  assert.ok(svgOf({ radius: 24, shapeInner: P }).includes(P), '★path 그대로');
+  const bad = svgOf({ radius: 24, shapeInner: '<path d="M0 0" onload="x()"></path>' });
+  assert.ok(!bad.includes('onload') && /<rect /.test(bad), '★꼴 틀림 = 옛 rect');
+  assert.ok(/<rect /.test(svgOf({})) && !svgOf({}).includes('<path'), '★키 없음 = 옛 rect');
+});
+
+test('B7r2 ★327⑤ 리뷰 ③ — 그라데이션·그림자 둥근 사각형 path(fill="url(#grad-…)" · filter="url(#fxsh-…)")도 그대로 · 다른 속성·따옴표 끼움은 옛 rect', () => {
+  const svgOf = (o) => render([{ type: 'shape', id: 'r3', shapeType: 'rectangle', color: '#ffffff', strokeWidth: 0, rotation: 0, width: 300, height: 160, radius: 24, ...o }]).find((x) => x.cmd === 'create_node_from_svg')?.params.svg || '';
+  const P = '<path d="M8 0 H92 A8 15 0 0 1 100 15 V85 A8 15 0 0 1 92 100 H8 A8 15 0 0 1 0 85 V15 A8 15 0 0 1 8 0 Z" fill="url(#grad-shp_a1)" filter="url(#fxsh-shp_a1)"></path>';
+  assert.ok(svgOf({ shapeInner: P }).includes(P), '★fill·filter url 있는 path 그대로');
+  for (const bad of ['<path d="M0 0 Z" onload="x()"></path>', '<path d="M0 0 Z" fill="url(#a)" x="1"></path>', '<path d="M0 0 Z" fill="url(#a\")"></path>']) {
+    const s = svgOf({ shapeInner: bad });
+    assert.ok(!s.includes('onload') && !s.includes('x="1"') && /<rect /.test(s), '★꼴 틀림 = 옛 rect: ' + bad);
+  }
+});
+
+test('B7r3 ★327⑤ 리뷰 2회차 ① 끝까지 — 내보낸 꼴(gradientDef id g + 칠 없는 path) → svg 안 path 칠 = 물려받은 url(#g) · 캔버스 id 0', () => {
+  const P = '<path d="M8 0 H92 A8 15 0 0 1 100 15 V85 A8 15 0 0 1 92 100 H8 A8 15 0 0 1 0 85 V15 A8 15 0 0 1 8 0 Z"></path>';
+  const G = '<linearGradient id="g" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0%" stop-color="#ff0000"/><stop offset="100%" stop-color="#0000ff"/></linearGradient>';
+  const svg = render([{ type: 'shape', id: 'r4', shapeType: 'rectangle', color: '#cccccc', strokeWidth: 0, rotation: 0, width: 300, height: 160, radius: 24, gradientDef: G, shapeInner: P }]).find((x) => x.cmd === 'create_node_from_svg')?.params.svg || '';
+  assert.ok(svg.includes(P), '★path 그대로(제 칠 없음)');
+  assert.match(svg, /<defs><linearGradient id="g"/, '★정의 id g');
+  assert.match(svg, /fill:url\(#g\)/, '★path 가 물려받는 칠 = url(#g)');
+  assert.ok(!/grad-shp_|fxsh-/.test(svg), '★캔버스 id 0');
+});
+
 function plugin() {
   const nodes = {};
   const figma = { showUI() {}, ui: { postMessage() {}, onmessage: null }, on() {}, notify() {}, clientStorage: { getAsync: async () => null, setAsync: async () => {} }, currentPage: { appendChild() {} },

@@ -134,6 +134,15 @@ function _sectionBox(secEl) {
            heightPin: secEl.dataset.heightPin === 'true' ? (parseFloat(secEl.style.height) || 0) : 0 };   // ⑦ 핀 높이(0 = 핀 아님)
 }
 
+/* 0.9.14 122 SECTION-MESH-FIGMA — 섹션 배경 메시 → { base, layers[{x,y,rx,ry,stops[{color,offset,opacity}]}×4 TL·TR·BR·BL] }(렌더러 meshPaints 가 칠 5겹으로).
+ *   그림이 있으면 null — 앱 _applySectionBg 와 같은 규칙(그림이 주인 · data-bg-img 도 본다). 꼴은 prop-section 한 자리(sectionMeshCss·meshGeoOf)가 읽는다.
+ *   메시가 없으면 null = 섹션 JSON 에 키 0(바이트 무변). */
+function _sectionMeshOut(secEl, bgImage) {
+  if (bgImage || secEl.dataset.bgImg || !secEl.dataset.bgMesh) return null;
+  const geo = window.meshGeoOf?.(secEl), m = geo && window.sectionMeshCss?.(secEl.dataset.bgMesh, geo);
+  if (!m) return null;
+  return { base: m.base, layers: m.corners.map((stops, i) => ({ ...geo[i], stops: stops.map((st) => ({ color: st.color, offset: st.pct / 100, opacity: st.opacity })) })) };
+}
 /* ★FIGMA-ASSET-CLIP-OFF-AND-CROP-MISMATCH-01(현빈 0.9.12 134) — 단일 에셋 그림의 «내용 자르기»와 크롭을 싣는다.
    clip  : 끔일 때만 false(켬 = 키 없음 = 옛 바이트). 렌더러가 Figma clipsContent 를 이 값으로 «늘 명시»한다.
    crop  : 그림 편집(dataset.imgW)이 있을 때만 — 그림 상자를 블럭 상자에 대한 비(0~1 밖도 된다)로. 높이 = imgW × 원본 세로/가로(applyImageTransform 의 height:auto 와 같은 식).
@@ -186,6 +195,12 @@ function _shapeFigmaBlock(el) {
   };
   if (gradientDef && !redact) out.gradientDef = gradientDef;
   if (el.dataset.shapeStrokeColor && !redact) out.strokeColor = el.dataset.shapeStrokeColor;   // ★도형 선 색(지디 261124 · 실측: 렌더러가 선을 «면 색»으로 칠해 Figma 선 = 회색) · 키 없는 도형은 안 실음 = 옛 JSON 바이트 · 화살촉은 캔버스처럼 면 색(color) 그대로
+  /* ★327⑤ 사각형 Corner radius — 키 있을 때만(없으면 옛 JSON 바이트) · radius(+corners) + 캔버스가 «이미 그린» path 그대로(받는 쪽 식 두 벌 금지 · 선·화살표 shapeInner 와 같은 길) */
+  if (out.shapeType === 'rectangle' && svg) {
+    const r0 = parseFloat(el.dataset.shapeRadius) || 0, rc = globalThis.cornerRadii?.readCorners(el.dataset, 'shapeRadius', r0) ?? null, p = svg.querySelector(':scope > path');   // 키 data-shape-radius(리뷰 ①)
+    /* 리뷰 2회차 ① — 캔버스 id(fill="url(#grad-…)" · filter="url(#fxsh-…)")는 내보내기에 없다(정의 = id g · 그림자 필터 0) ⇒ 걷어 svg 칠(url(#g) · 원뿔 단계 칠)을 물려받게 */
+    if ((r0 > 0 || rc?.some((v) => v > 0)) && p) { const q = p.cloneNode(false); q.removeAttribute('fill'); q.removeAttribute('filter'); out.radius = r0; if (rc) out.corners = rc; out.shapeInner = q.outerHTML; }
+  }
   { const K = ['strokeWidthTop', 'strokeWidthRight', 'strokeWidthBottom', 'strokeWidthLeft'], sw0 = Number(el.dataset.shapeStrokeWidth) || 0;   // 표준 Stroke 4-2b/4-3 — 사각형 면별(캔버스 _shapeInnerSVG 와 같은 [위,오른쪽,아래,왼쪽])
     if (out.shapeType === 'rectangle' && sw0 > 0 && K.some((k) => el.dataset[k] != null)) out.strokeSides = K.map((k) => (el.dataset[k] != null ? Math.max(0, Number(el.dataset[k]) || 0) : sw0)); }
   /* ★표준 Stroke 단계 3-2(§4c ②b) — 점선·점선 끝·꼭짓점·Miter = 캔버스가 «이미 그린» svg 값 그대로(prop-shape paintShapeLook) · 키 없는 도형은 안 싣는다 = 옛 JSON 바이트 */
@@ -1093,7 +1108,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         return Number.isFinite(n) ? n : null;
       };
       const _liveEl = el.id ? document.getElementById(el.id) : null;
-      const w = parseInt(el.dataset.bannerW || el.dataset.compW || el.dataset.width) || _pxOnly(el.style.width)
+      const w = (el.dataset.fullBleed === 'true' && el.dataset.fbW && (Math.round(_liveEl?.offsetWidth || 0) || Number(el.dataset.fbW)))   // 라이브 없음 = 키 px(리뷰 330-r1 ①)   // ★330 패딩 제외 Fixed 폭 = 그려진 px(data-width 는 «끄면 돌아갈» 폭이라 안 본다)
+                || parseInt(el.dataset.bannerW || el.dataset.compW || el.dataset.width) || _pxOnly(el.style.width)
                 || Math.round((_liveEl && _liveEl.offsetWidth) || el.offsetWidth || 0) || null;
       /* ★자식이 있는 그리드의 «껍데기 높이» = 격자(.grd-inner) 높이 — 그리드 상자 높이엔 자식이 들어 있어 그대로 쓰면
          Figma 에서 격자 프레임이 자식 높이만큼 길어지고 그 밑에 자식이 «또» 쌓인다. */
@@ -1142,7 +1158,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         if (t.parentElement && t.parentElement.closest('.tb-qt-line')) return;
         if (t.parentElement && t.parentElement.closest(_LIVE_TXT)) return;   // 칸 글·아이콘텍스트 «안»의 서식 span(tb-hl 등)은 그 줄이 이미 실었다
         if (isStillPlaceholderText(t)) return;   // 0.9.13 — 옛 그리드 기본 칸 «내용을 입력하세요.» 등 안내 글(data-is-placeholder · 글이 안내문과 같을 때만) = 산출에 안 실음(PNG hidePlaceholderTextForCapture 와 같은 판정)
-        const tx = (t.innerText || '').trim();
+        const tx = (t.tagName === 'UL' ? [...t.children].map(li => li.textContent.trim()).join('\n') : (t.innerText || '')).trim();   // 374 — 불릿은 li 마다 한 줄(떨어진 사본에선 innerText 가 li 사이 줄바꿈을 잃는다)
         if (tx) { const cs = (typeof window.getComputedStyle === 'function') ? window.getComputedStyle(t) : {};
           texts.push({ t: tx, fs: parseInt(cs.fontSize) || 24, color: cs.color || '#111111',
             x: parseFloat(t.style.left) || 0, y: parseFloat(t.style.top) || 0, ...(t.matches(_LIVE_TXT) ? _ltPos(t) : null) }); }
@@ -1659,7 +1675,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     const bgNoteSvg = _noteSpec && window.sectionNoteSvg
       ? window.sectionNoteSvg(_noteSpec, _liveEl?.offsetWidth || CANVAS_W || 860, _liveEl?.offsetHeight || parseFloat(secEl.style.minHeight) || 400)
       : '';
-    return { id: secEl.id || '', name, background, bgImage, ..._fh(secEl), ...(bgNoteSvg ? { bgNoteSvg } : {}), ..._sectionBox(secEl), blocks };   // ★186 — 아래 여백·바닥(min-height)
+    const bgMesh = _sectionMeshOut(secEl, bgImage);   // 122
+    return { id: secEl.id || '', name, background, bgImage, ..._fh(secEl), ...(bgNoteSvg ? { bgNoteSvg } : {}), ...(bgMesh ? { bgMesh } : {}), ..._sectionBox(secEl), blocks };   // ★186 — 아래 여백·바닥(min-height)
   }
 
   const parser = new DOMParser();

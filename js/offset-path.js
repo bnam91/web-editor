@@ -22,7 +22,10 @@ export function applyOffsetPath(block, d, join = 'round') {
   if (type !== 'rectangle' && type !== 'ellipse') return { ok: false, why: 'Offset Path 1차는 사각·원만 돼요' };
   const unit = posElOf(block) || _wrapOf(block);
   if (!_isPositioned(unit)) return { ok: false, why: '흐름 안 도형이에요 — 먼저 Ignore Auto Layout 으로 띄운 뒤 다시 해 주세요' };
-  const w = unit.offsetWidth, h = unit.offsetHeight, r = parseFloat(unit.dataset.radius) || 0;
+  /* ★327⑤ 도형 제 Corner radius(data-shape-radius · 사각형)가 있으면 그것 · 없으면 옛 바깥 그릇 radius 그대로
+     모서리 따로(네 값) = 사본 모서리마다 «각자 + 오프셋»(아래 own 갈래 · 3회차 덧) · 상자 크기·자리는 한 값(대표)으로 잰다 */
+  const own = type === 'rectangle' && block.dataset.shapeRadius != null;   // 키 data-shape-radius(리뷰 ① · 옛 data-radius = 이 파일이 써 온 그릇 꼴 · 손 0)
+  const w = unit.offsetWidth, h = unit.offsetHeight, r = parseFloat(own ? block.dataset.shapeRadius : unit.dataset.radius) || 0;
   const box = offsetBox({ type, w, h, r, d: Number(d), join });
   if (!box) return { ok: false, why: '안쪽으로 그만큼 줄이면 도형이 없어져요' };
   const x0 = Number(unit.dataset.offsetX ?? parseFloat(unit.style.left)) || 0, y0 = Number(unit.dataset.offsetY ?? parseFloat(unit.style.top)) || 0;
@@ -30,7 +33,19 @@ export function applyOffsetPath(block, d, join = 'round') {
   if (!c) return { ok: false, why: '복제에 실패했어요' };
   c.style.width = box.w + 'px'; c.style.height = box.h + 'px'; c.style.minHeight = box.h + 'px';
   if (c.dataset.width != null || c.dataset.height != null) { c.dataset.width = String(box.w); c.dataset.height = String(box.h); }
-  if (type === 'rectangle') {
+  if (own) {   // ★327⑤ 새 도형 제 키로(그릇 자르기 0) — 그리기 = 아래 refreshShapeInnerSVG
+    const nsb = c.querySelector(':scope > .shape-block') || c;
+    /* 327⑤ 3회차 덧(탑 261202) — 모서리 따로면 사본도 넷 «각자 + 오프셋»(0 은 0 유지 · 음수 0 하한) · 대표 한 값 = 그 최대(패널 규칙) · 넷 다 0 = 키 없음 */
+    const rc = window.cornerRadii?.readCorners(block.dataset, 'shapeRadius', block.dataset.shapeRadius) ?? null;
+    if (rc) {
+      const nc = rc.map((v) => (v > 0 ? Math.max(0, Math.round(v + Number(d))) : 0)), m = Math.max(...nc);
+      window.cornerRadii.writeCorners(nsb.dataset, 'shapeRadius', m > 0 ? nc : null);
+      if (m > 0) nsb.dataset.shapeRadius = String(m); else delete nsb.dataset.shapeRadius;
+    } else {
+      if (box.r > 0) nsb.dataset.shapeRadius = String(box.r); else delete nsb.dataset.shapeRadius;
+      window.cornerRadii?.writeCorners(nsb.dataset, 'shapeRadius', null);
+    }
+  } else if (type === 'rectangle') {
     if (box.r > 0) { c.dataset.radius = String(box.r); c.style.borderRadius = box.r + 'px'; c.style.overflow = 'hidden'; }
     else { delete c.dataset.radius; c.style.borderRadius = ''; }
     window.cornerRadii?.writeCorners(c.dataset, 'radius', null);   // 한 값 쓰는 바깥 길 = 모서리 따로 끔(7-3 · 리뷰 ❻ · 복제본이 네 키를 물려받지 않게)

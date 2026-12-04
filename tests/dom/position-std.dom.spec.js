@@ -107,7 +107,7 @@ const flowRead = (page, pfx) => page.evaluate((pfx) => {
 for (const [name, add, , pfx] of KINDS) {
   test(`PS5 흐름 안 ${name} — X/Y·정렬 6 = 있음 + disabled + 툴팁(6-2)`, async ({ page }) => {
     const errs = await flowScene(page, add);
-    await expect.poll(() => flowRead(page, pfx), `★${name} 흐름 = X/Y disabled · 정렬 3 disabled(옛: 없음 또는 씀)`).toEqual({ xy: [true, true], tip: true, align: [3, 3] });   // ★기대 바뀜(326 — 흐름 안 = 가로 셋)
+    await expect.poll(() => flowRead(page, pfx), `★${name} 흐름 = X/Y disabled · 정렬 3 disabled(옛: 없음 또는 씀)`).toEqual({ xy: [true, true], tip: true, align: [3, 3] });   // ★기대 바뀜(326 — 흐름 안 = 가로 셋) · ★기대 바뀜(326 덧 — 글 셋 = 산 단추 · (가) 살림 현빈 11505) · ★기대 바뀜(326-r4 ② A6-1 — 새 글 프레임 폭 100% = 꽉 참 → 글도 막힘)
     expect(errs).toEqual([]);
   });
 }

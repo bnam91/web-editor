@@ -131,9 +131,12 @@ test('F4 ★nw 손잡이를 밑변 너머로 실제 끌기 — 네 점 볼록 �
 test('F5 ★변형 뒤 패널 정렬 왼→가운데 — 보라가 파란 안(±1.5) · 다시 그림', async ({ page }) => {
   const { errs, id } = await setup(page, { center: false });
   await setC(page, id, [[0, 0], [295.55, -6.78], [548.6, 160.03], [-70.33, 297.92]]);
+  const self0 = await page.evaluate((id) => document.getElementById(id).closest('.frame-block[data-text-frame="true"]')?.style.alignSelf ?? null, id);
   await page.click('#panel-right .prop-align-btn[data-align="center"]');
-  await page.waitForFunction((id) => document.getElementById(id).closest('.frame-block[data-text-frame="true"]')?.style.alignSelf === 'center', id, { timeout: 3000 });
+  /* ★기대 바뀜(까닭 = 지디 판정 (a) Figma 글 정렬은 상자 안 움직임 · 326-r2): 옛 기대 = 글 프레임 alignSelf center(U10) → 글만 가운데 · 상자 자리(alignSelf) 그대로 */
+  await page.waitForFunction((id) => (document.getElementById(id).querySelector('[contenteditable]') || document.getElementById(id).querySelector('.tb-h1')).style.textAlign === 'center', id, { timeout: 3000 });
   await f2(page);
+  expect(await page.evaluate((id) => document.getElementById(id).closest('.frame-block[data-text-frame="true"]')?.style.alignSelf ?? null, id), '★글 정렬은 상자를 안 옮김').toBe(self0);
   const m = await M(page, id);
   const out = { l: +(m.blue.l - m.purple.l).toFixed(1), r: +(m.purple.r - m.blue.r).toFixed(1) };
   expect(out.l <= 1.5 && out.r <= 1.5, `★보라가 파란 밖 l=${out.l} r=${out.r}`).toBe(true);

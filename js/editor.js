@@ -4,7 +4,7 @@ import { isShapeFrame, shapeFrameOf, resolveInsertFrame, anchorUnitOf } from './
 import { fitScale } from './fit-scale.js';
 import { clampChildIntoFrame } from './frame-geometry.js';   /* F2 — 붙여넣기 자리를 프레임 안으로(드래그 클램프와 «같은 함수») */
 import { setTextTypeClass, afterTextTypeChange } from './props/text-type-class.js';
-import { ALIGN_SELF_OF } from './props/prop-text-wireup-align.js';   /* t7-03 — 가로 정렬 → align-self 사상표 한 자리 */
+import { ALIGN_SELF_OF, applyTextFlowAlign, textFlowBoxOf, flowBoxFull } from './props/prop-text-wireup-align.js';   /* t7-03 — 가로 정렬 → align-self 사상표 한 자리 */
 import { warnPendingVideoLossIf } from './io/pending-video-warn.js';   /* T-032: 미확정 영상 알림 단일 진실원(「한 번만」 래치 포함) */
 
 /* ═══════════════════════════════════
@@ -2102,6 +2102,8 @@ function _panelFollowsPasted(roots) {
  *   ★같은 코드를 돈다. 두 갈래가 각자 id 재발급·바인딩 목록을 적으면 그게 둘째 명부가 되고,
  *   «단건은 되는데 여러 개는 반쪽만 살아있는» 꼴로 갈린다(C④ 를 고치며 구조로 합쳤다).
  *   refSection 뒤에 넣고, 없으면 캔버스 끝에 붙인다. 넣은 el 과 SPLink 결과를 돌려준다. */
+/* OTHER-SINKS-01 — 내부 클립보드 글도 정리기를 지난다(라이브에서 떠 온 글이라 위험 낮음 = 값싼 덧) · 거부 = '' (그 조각 건너뜀) + 알림 */
+function _clipSan(h) { try { return window.sanitizeCanvasHtml(h || ''); } catch (e) { console.warn('[paste] 정리 실패 — 건너뜀', e); window.showToast?.('⚠️ 안전하게 읽지 못한 조각은 붙이지 않았습니다'); return ''; } }
 function _insertPastedSection(el, refSection) {
   const genIdFn = window.genId || ((p) => p + '_' + Math.random().toString(36).slice(2, 9));
   el.id = genIdFn('sec');
@@ -2126,6 +2128,7 @@ function _insertPastedSection(el, refSection) {
   bindSectionOrder(el);
   bindSectionDrag(el);
   bindSectionDropZone(el);
+  window._ensureMemoButton?.(el); window._ensureProtectionButton?.(el);   // OTHER-SINKS-01 — 정리기가 걷은 툴바 onclick 다시 걸기(rebindAll 처럼)
   _bindPastedEl(el);
   el.addEventListener('click', e2 => { e2.stopPropagation(); selectSectionWithModifier(el, e2); });
   return { el, spl: _spl };
@@ -2166,7 +2169,7 @@ function _pastePickedFrames(t) {
   let first = null, firstItem = null;
   items.forEach(item => {
     const temp = document.createElement('div');
-    temp.innerHTML = item.html;
+    temp.innerHTML = _clipSan(item.html);   // OTHER-SINKS-01
     const el = temp.firstElementChild;
     if (!el) return;
     const home = into || (targetSec ? null : homeOf(item));
@@ -2405,7 +2408,7 @@ function pasteClipboard() {
     const _pastedRoots = [];
     clipboard.items.forEach(item => {
       const temp = document.createElement('div');
-      temp.innerHTML = item.html;
+      temp.innerHTML = _clipSan(item.html);   // OTHER-SINKS-01
       const el = temp.firstElementChild;
       if (!el) return;
       // banner 내부 출처면 같은 banner 안에 복제
@@ -2443,8 +2446,9 @@ function pasteClipboard() {
   }
 
   const temp = document.createElement('div');
-  temp.innerHTML = clipboard.html || '';   // ★multi-section 은 html 이 없다(items 로 온다)
+  temp.innerHTML = _clipSan(clipboard.html);   // OTHER-SINKS-01 · ★multi-section 은 html 이 없다(items 로 온다)
   const el = temp.firstElementChild;
+  if (!el && clipboard.type !== 'multi-section') return;   // 거부·빈 조각 = 손 0(리뷰 7회차 O7-4) · multi-section 만 html 없이 아래로 간다
 
   /* [#16-DUP] 섹션 붙여넣기가 만든 «스크래치 사본» 결과 — 꼬리의 pushHistory 에 sideEffects 로 싣는다.
      복제가 0건이면 null 이고 그 경우 이 경로는 오늘과 동작이 «같다». */
@@ -2466,7 +2470,7 @@ function pasteClipboard() {
     const _fx = [];
     clipboard.items.forEach(item => {
       const t = document.createElement('div');
-      t.innerHTML = item.html;
+      t.innerHTML = _clipSan(item.html);   // OTHER-SINKS-01
       const secEl = t.firstElementChild;
       if (!secEl) return;
       const r = _insertPastedSection(secEl, anchor);
@@ -2671,7 +2675,14 @@ function alignSelectedToParent(dir) {
   const ALIGN_SEL = FLOW_BLOCK_SEL_SELECTED + ', .shape-block.selected';
   const blocks = [...document.querySelectorAll(ALIGN_SEL)].filter(b => b.closest('.section-block'));
   if (!blocks.length) return; // 섹션만 선택/무선택 등 대상 없으면 no-op
-  blocks.forEach(b => { b.style.alignSelf = val; }); // 선택 상태(.selected)는 그대로 유지
+  blocks.forEach(b => {   // 선택 상태(.selected)는 그대로 유지
+    /* 326 덧 ①(지디 리뷰 1회차) — 글(글 블럭·글 프레임)은 흐름 정렬 문 하나로(키+자리+자유 변형 다시 그림) · 상자 없음·절대면 옛 길 */
+    const tb = b.classList.contains('text-block') ? b : b.dataset.textFrame === 'true' ? b.querySelector('.text-block') : null;
+    if (tb && (applyTextFlowAlign(tb, dir) || flowBoxFull(textFlowBoxOf(tb)))) return;   // 326-r4 ② 폭 꽉 참 = 아무것도 안 씀
+    b.style.alignSelf = val;
+    window.reapplyFixedFullBleed?.(b);   // ★330 그리드 Fixed 폭(data-fb-w)은 자리를 정렬에서 읽는다 — 정렬이 바뀌면 다시(키 없으면 무동작)
+  });
+  document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((x) => x.classList.toggle('active', x.dataset.floatAlign === dir[0]));   // 326-r4 ① Position 단추 클릭 길과 같은 갱신
   window.pushHistory?.('부모 기준 정렬');
   window.scheduleAutoSave?.();
 }
@@ -5138,7 +5149,7 @@ _canvasWrapEl.addEventListener('click', e => {
   if (!wrap) return;
   const zoomAcc = { notches: 0, pinch: 0 };   // [M67] 마우스 노치 «개수» / 트랙패드 «연속량» 따로
   let timer = null;
-  wrap.addEventListener('wheel', (e) => {
+  function onWheel(e) {
     if (!e.cancelable) window.__wheelNonCancelable = (window.__wheelNonCancelable || 0) + 1;   // 191 진단(조용 · 관리자 콘솔에서 읽음): 막을 수 없는 휠(관성) 수
     if (document.body.classList.contains('preview-mode')) return;
     if (e.ctrlKey) {
@@ -5174,7 +5185,10 @@ _canvasWrapEl.addEventListener('click', e => {
          ⛔여기서 «직접» 부르지 않는다: 휠은 프레임마다 오고 updateNotchPosition 은 gBCR 을 읽는다. */
       scheduleNotchUpdate();
     }
-  }, { passive: false });
+  }
+  wrap.addEventListener('wheel', onWheel, { passive: false });
+  /* 375 덤 — 손잡이 고정층(#ss-handles-overlay · canvas-wrap 밖)에 떨어진 휠도 같은 팬·줌(안 그러면 손잡이 위 스크롤 = 아무 일 0) · 층은 pointer-events:none 이라 손잡이 위만 온다 */
+  document.getElementById('ss-handles-overlay')?.addEventListener('wheel', onWheel, { passive: false });
 })();
 
 

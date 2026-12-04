@@ -331,6 +331,13 @@ function _unfreezeWidth(posEl) {
   /* 풀블리드(calc) 는 SSOT 로 «다시 계산»한다 — 그 사이 padX 가 바뀌었을 수 있다.
      ⚠️호출 시점이 중요하다: exitFloat 이 흐름으로 되돌려 놓은 «뒤»라야 assetFullBleedWidth 가
        올바른 row/section-inner 를 읽는다(그 함수는 부모를 보고 padX 출처를 고른다). */
+  /* ★330(그리드 Fixed) — data-fb-w(min( 폭)는 SSOT 로 다시 — 떠 있는 동안 키는 잠자고(굳힌 px 가 정본) 풀 때 깨어난다(그 사이 패딩이 바뀌어도 새 패딩 마진 · 리뷰 330-r3 ①) */
+  if (posEl.dataset.fbW && posEl.dataset.fullBleed === 'true' && typeof window !== 'undefined' && window.applyBlockFullBleed) {
+    posEl.style.width = prevW;
+    window.applyBlockFullBleed(posEl);
+    _dropMarginMemo(posEl);
+    return true;
+  }
   if (/^calc\(/i.test(prevW)
       && posEl.classList.contains('asset-block')
       && typeof window !== 'undefined' && typeof window.applyAssetFullBleed === 'function') {
@@ -836,11 +843,18 @@ export function bindFloatMoveDrag(posEl) {
        ⇒ 두 공간을 이름으로 구분한다 — freeSpace=true 면 startLeft/Top 은 «출력(보이는 자리)»
          공간, false 면 «raw» 공간. 정방향을 걸 쪽만 raw 로 되돌린다. */
     let freeSpace = e.metaKey;
-    if (!freeSpace) [startLeft, startTop] = _toRawStart(startLeft, startTop);
+    /* 180 회송(G3 · qa0920b A4) — 탄성 «밖»(섹션 밖)에서 시작하면 역함수가 raw 시작을 보이는 자리보다 바깥에 둔다(최대 저항 몫 29.5).
+       놓는 자리 = 보이는 시작 + 커서 이동 ⇒ raw 에서 이 차를 뺀다. 역함수 다시 걸 때(⌘ 뗌) 새로 · 프레임 밖 갈아타기(날 자리 시작) = 0 · 섹션 넘나들기 = 그대로. */
+    let _rawOff = [0, 0];
+    const _toRawStartOff = (l, t) => { const r = _toRawStart(l, t); _rawOff = [r[0] - l, r[1] - t]; return r; };
+    if (!freeSpace) [startLeft, startTop] = _toRawStartOff(startLeft, startTop);
     /* ★직전 이벤트의 커서 자리 — 드래그 «도중» ⌘를 누르거나 떼면 기준점을 다시 잡아야 하는데,
        그때 기준 커서를 «이번» 이벤트로 잡으면 직전 이벤트→이번 이벤트 사이의 이동량이
        통째로 삼켜진다(실측 20px 증발). 직전 자리를 기억해 그 델타를 살린다. */
     let lastClientX = e.clientX, lastClientY = e.clientY;
+    /* 180(AUDIT1128-OVERLAY-DROP-LAG-01 · 지디 261202 = Figma): 끄는 «동안» 탄성(자석·저항)은 손맛으로 두고 «놓는 순간»만 커서 자리(자석 가이드 붙임은 남김 = 탄성 앞 좌표).
+       없으면 저항 구간에서 놓을 때 커서보다 최대 29.5 화면px 뒤에 굳었다(실측 20·28·23 · tests/dom/overlay-drop-at-cursor). 섹션 기준 끌기만 — 프레임 안 끌기·⌘ 는 그대로. */
+    let _dropAt = null;
 
     /* ★VECTOR-DUP-ID-AFTER-OVERLAY-UNDO-01(0.9.13 125 · 지디 261123 실측) — 끄는 «도중» 캔버스가 통째로 갈리면(⌘Z·⌘⇧Z = restoreSnapshot 의 innerHTML 교체)
        이 세션은 «떨어져 나간» 옛 posEl·옛 섹션을 쥔 채 남는다 → 다음 움직임에 «커서 아래 라이브 섹션 ≠ 옛 섹션» 이라 아래 hover.appendChild(옛 posEl)
@@ -878,7 +892,7 @@ export function bindFloatMoveDrag(posEl) {
       if (trulyFree !== freeSpace) {
         const curL = parseFloat(posEl.style.left) || 0;
         const curT = parseFloat(posEl.style.top) || 0;
-        [startLeft, startTop] = trulyFree ? [curL, curT] : _toRawStart(curL, curT);
+        [startLeft, startTop] = trulyFree ? [curL, curT] : _toRawStartOff(curL, curT);
         startClientX = lastClientX; startClientY = lastClientY;
         freeSpace = trulyFree;
       }
@@ -897,7 +911,7 @@ export function bindFloatMoveDrag(posEl) {
           _applyOverlayPos(posEl, nx, ny);
           /* ★300행 차례(261127 · 지디 결정 ㉠) — nx/ny 는 이미 «커서 날 자리»(탄성 전)다. 옛 판은 이걸 탄성 «출력»으로 보고 _toRawStart 로 되돌려
              이 한 사건에 섹션 가장자리를 넘으면 탄성(자석·저항)을 건너뛰었다(손 1·2 걸음 = 커서 따라감 · 4 걸음 = 자석에 붙음). 날 자리 그대로 시작점 → 아래 탄성이 한 번 건다. */
-          [startLeft, startTop] = [nx, ny]; startClientX = ev.clientX; startClientY = ev.clientY;
+          [startLeft, startTop] = [nx, ny]; startClientX = ev.clientX; startClientY = ev.clientY; _rawOff = [0, 0];
         }
       }
       const hover = (!trulyFree && !inFrame && window._findSectionAt) ? window._findSectionAt(ev.clientX, ev.clientY) : null;   // t13D-06 — 프레임 안 오버레이는 섹션을 안 넘나든다
@@ -933,6 +947,7 @@ export function bindFloatMoveDrag(posEl) {
          shortcut: 회전한 것은 건너뛴다(가이드가 회전 «전» 상자로 잰다) — 회전 상자 기준선이 필요해지면 rotatedAABB 로 엣지를 바꿔 넘긴다. */
       const SG = window.SmartGuides, _guide = !!SG && !trulyFree && !(rotDeg % 360);
       if (_guide) { const sn = SG.snapPosition(cx, cy, posEl, box, zoom); cx = sn.left; cy = sn.top; }
+      _dropAt = (!trulyFree && !inFrame) ? [cx, cy] : null;   // raw(가이드 붙임 포함) — 자석 판정은 raw 끼리 · 놓는 자리만 아래 onUp 에서 raw − _rawOff
       if (!trulyFree) {
         // ★회전 보정 — 탄성 클램프도 «화면에 실제로 보이는» 축정렬 박스(clampW×clampH)
         //   기준으로 해야 한다. 프레임 중심(회전 원점, transform-origin:center center)은
@@ -957,6 +972,10 @@ export function bindFloatMoveDrag(posEl) {
       document.removeEventListener('mouseup', onUp);
       window.SmartGuides?.hideGuides();   // t13D-04
       if (moved) {
+        if (_dropAt && !freeSpace) {   // 180 — 위 _dropAt 머리말 · 지디 ⓑ: 축마다 «붙임»(자석 구간 = 탄성 앞뒤 차 ≤ 자석 폭)은 붙은 자리 그대로 · 저항(차 > 자석 폭)만 커서 자리
+          const m = OVERLAY_MAGNET_ZONE_SCREEN_PX / zoom, l = parseFloat(posEl.style.left) || 0, t = parseFloat(posEl.style.top) || 0;
+          _applyOverlayPos(posEl, Math.abs(_dropAt[0] - l) <= m ? l : _dropAt[0] - _rawOff[0], Math.abs(_dropAt[1] - t) <= m ? t : _dropAt[1] - _rawOff[1]); _movePeers();   // f7a8cb5bc D2 — 차를 미리 빼면 «보이는 자리 vs 탄성 뒤»로 견줘 섹션 밖 시작(회전 AABB) 도형이 자석 안인데도 커서로 감
+        }
         if (!freeSpace) _rehost(posEl, _dropHostAt(posEl, sec, lastClientX, lastClientY));   // S5-2 · S1-5 — ⌘ = «이 좌표계 그대로»(재부모 안 함 · 끌기 중 섹션 넘나들기와 같은 어휘)
         /* 150 — 같이 끈 단위도 «각자» 제 섹션 안에서 놓인 자리(가운데) 아래 주인으로(섹션은 안 갈아탐 · ⌘ 면 그대로) */
         let _peerRehosted = false;
@@ -1091,7 +1110,8 @@ export function wireFloatPosition({ block, xId, yId }) {
 const _flowWhy = () => (typeof window !== 'undefined' && window.POS_FLOW_WHY) || '';   // 글 한 벌 = _helpers.js POS_FLOW_WHY(이 파일은 순수 모듈만 import → window)
 export function floatPositionRowHTML({ prefix, posEl, flowAlign = true }) {
   if (!posEl) return '';
-  if (posEl.dataset.overlayBlock !== 'true') return (flowAlign ? ((typeof window !== 'undefined' && window.flowAlignDisabledHTML?.()) || '') : '') + _flowXYHTML(prefix);
+  if (posEl.dataset.overlayBlock !== 'true') return (flowAlign && typeof flowAlign === 'object' ? ((typeof window !== 'undefined' && (flowAlign.why ? window.flowAlignDisabledHTML?.(flowAlign.why) : window.flowAlignLiveHTML?.(flowAlign.key))) || '')   // 326 덧 — { key } = 흐름 산 단추(텍스트)
+    : flowAlign ? ((typeof window !== 'undefined' && window.flowAlignDisabledHTML?.()) || '') : '') + _flowXYHTML(prefix);
   const x = parseInt(posEl.dataset.offsetX) || 0;
   const y = parseInt(posEl.dataset.offsetY) || 0;
   /* 윗줄 라벨 = 「Position」(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577 · 옛 「X / Y」) — 절 제목과 같은 낱말이라 게이트(라벨=제목 0)의 예외 «이 줄 하나»:

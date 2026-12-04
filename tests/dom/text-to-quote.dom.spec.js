@@ -23,6 +23,7 @@ const REPO = path.join(__dirname, '..', '..');
 const ORIGIN = 'http://texttoquote.dom.test';
 const MIME = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css' };
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8').replace(/\r\n/g, '\n');
+const kindPick = async (page, k) => { await page.click('.prop-kind-trigger'); await page.click(`.prop-kind-item[data-kind="${k}"]`); };   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
 
 const WIREUP_SRC = read('js/props/prop-text-wireup-type.js');
 
@@ -54,7 +55,8 @@ function harness({ wireup = WIREUP_SRC, withTgs = true } = {}) {
   </div>
 </div>
 <div id="prop-panel">
-  <div class="prop-type-group"><button class="prop-type-btn" id="txt-to-quote">Quote</button></div>
+  <!-- ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로): 옛 띠 #txt-to-quote → blockHeaderHTML 이 그리는 머리 메뉴 꼴 그대로 -->
+  <div class="prop-block-label"><div class="prop-block-info prop-kind-host"><button type="button" class="prop-block-name prop-kind-trigger" aria-haspopup="menu" aria-expanded="false">Text Block</button><div class="prop-kind-menu" role="menu" hidden><button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="true" data-kind="text">Text</button><button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="false" data-kind="quote">Quote</button></div></div></div>
 </div>
 <script>
   window.__hist = 0; window.__histBeforeMutation = null;
@@ -129,7 +131,7 @@ test('PRE 전제 — 실물 소스에 makeQuoteBlock·bindBlock·selectBlock·bu
 
 test('M1-a 양성 — Quote 단추 ⇒ quote-block 1 · text-block 0 · 글 이동 · push-before · bind·select·layer 호출', async ({ page }) => {
   const errs = await boot(page);
-  await page.click('#txt-to-quote');
+  await kindPick(page, 'quote');
   const r = await page.evaluate(() => ({
     quoteCount: document.querySelectorAll('.quote-block').length,
     textCount: document.querySelectorAll('.text-block').length,
@@ -157,13 +159,13 @@ test('M1-a 양성 — Quote 단추 ⇒ quote-block 1 · text-block 0 · 글 이�
 
 test('M1-b 음성대조(잃는 서식 고지) — .tgs 가 있던 텍스트를 바꾸면 토스트가 뜬다 · 없으면 안 뜬다', async ({ page }) => {
   const withTgs = await boot(page, { withTgs: true });
-  await page.click('#txt-to-quote');
+  await kindPick(page, 'quote');
   const toastsWith = await page.evaluate(() => window.__toasts || []);
   expect(withTgs).toEqual([]);
   expect(toastsWith.length).toBe(1);
 
   const noTgs = await boot(page, { withTgs: false });
-  await page.click('#txt-to-quote');
+  await kindPick(page, 'quote');
   const toastsWithout = await page.evaluate(() => window.__toasts || []);
   expect(noTgs).toEqual([]);
   expect(toastsWithout.length).toBe(0);   // ★음성 — 잃을 서식이 없으면 조용하다(과잉경고 방지)
@@ -171,7 +173,8 @@ test('M1-b 음성대조(잃는 서식 고지) — .tgs 가 있던 텍스트를 �
 
 test('M1-c 음성대조(자가생존) — wireTextToQuote 를 no-op 으로 갈아끼우면 M1-a 가 실제로 빨강', async ({ page }) => {
   const errs = await boot(page, { wireup: WIREUP_N_NOOP });
-  await page.click('#txt-to-quote');
+  /* ★기대 바뀜(117): 배선 없으면 메뉴가 안 열려 항목 클릭이 «보일 때까지» 기다린다(30s 시간 끝) — 무력화 판은 항목에 click 을 직접 쏴 «눌러도 아무 일 없음»을 잰다(옛 단추 click 과 같은 뜻) */
+  await page.evaluate(() => document.querySelector('.prop-kind-item[data-kind="quote"]').click());
   const r = await page.evaluate(() => ({
     quoteCount: document.querySelectorAll('.quote-block').length,
     textCount: document.querySelectorAll('.text-block').length,

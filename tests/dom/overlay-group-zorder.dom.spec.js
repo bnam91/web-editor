@@ -217,6 +217,86 @@ test('O1 ★겹쳐 띄운 둘을 ⌘G — «화면 자리»가 한 픽셀도 안
   expect(r.toasts.join('|')).toContain('그룹으로 묶었어요');
 });
 
+/* 370 IAL-GROUP-OUTLINE-CROP-01(현빈 · proj_1796105305117 복사본 재현 261203) — 섹션 밖으로 걸친 둘을 ⌘G 하면 그룹이 CSS max-width:100%(=섹션 폭)에 깎여
+ * style 폭 1517 인데 그려진 폭 860 → 자르는 그룹(overflow:clip)이 오른쪽 블럭을 43px 만 남기고 잘랐다 · 아웃라인도 860 짜리. */
+test('O8 ★섹션 밖으로 걸친 둘을 ⌘G — 그룹 폭 = 자식 테두리 상자(섹션 폭에 안 깎임) · 오른쪽 블럭이 안 잘린다', async ({ page }) => {
+  const errs = await boot(page);
+  await page.addStyleTag({ content: '.frame-block { overflow: clip; }' });   // 앱 규약(editor-blocks.css .frame-block overflow:clip)
+  const r = await page.evaluate(() => {
+    const sec = document.getElementById('sec1');
+    const mk = (id, x) => { const f = document.createElement('div'); f.className = 'frame-block'; f.id = id;
+      f.dataset.overlayBlock = 'true'; f.dataset.selVariant = 'sticker'; f.dataset.offsetX = String(x); f.dataset.offsetY = '0';
+      f.style.cssText = `position:absolute;left:${x}px;top:0px;width:500px;height:200px;max-width:none;`;
+      f.innerHTML = `<div class="shape-block" id="${id}_s"></div>`; sec.appendChild(f); return f; };
+    document.getElementById('ov_shape').remove(); document.getElementById('ov_text').remove();
+    mk('ovL', -300); mk('ovR', 600);   // 섹션 800 · 왼쪽은 왼 변 밖 · 오른쪽은 오른 변 밖
+    const s = sec.getBoundingClientRect();
+    const rect = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left - s.left), Math.round(b.width)]; };
+    const before = { L: rect('ovL'), R: rect('ovR') };
+    document.getElementById('ovL_s').classList.add('selected'); document.getElementById('ovR_s').classList.add('selected');
+    window.__wrap({ asGroup: true });
+    const g = document.querySelector('.frame-block[data-group="true"]');
+    const hit = document.elementFromPoint(s.left + 780, s.top + 100);
+    return { before, after: { L: rect('ovL'), R: rect('ovR') }, gRect: rect(g.id), gW: g.style.width, hit: hit?.closest('[id]')?.id || null };
+  });
+  expect(errs).toEqual([]);
+  expect(r.gW).toBe('1400px');
+  expect(r.gRect, '★그룹이 섹션 폭(800)에 깎였다 — 아웃라인·자르기가 이 상자로 된다').toEqual([-300, 1400]);
+  expect(r.after).toEqual(r.before);
+  expect(r.hit, '★오른쪽 블럭이 그룹 자르기에 잘렸다(섹션 안 x=780 이 비었다)').toBe('ovR_s');
+});
+
+/* GROUP-IN-FREE-FRAME-CROP-01(370 곁 · 대성 261203) — 자유배치 프레임 «안» ⌘G 갈래(block-factory.js 자유배치 묶기)도 새 그룹이 max-width:100%(=부모 프레임 폭)에 깎인다.
+ * 부모 왼 변 밖(-100)에 걸친 자식이 있으면 그룹이 -100 에서 시작해 부모 폭 400 만큼(오른 변 300)에서 잘리고, 그룹은 자르는 프레임이라 300 너머 자식이 부모 안에서도 안 보인다. */
+test('O9 ★자유배치 프레임 안 — 왼 변 밖에 걸친 둘을 ⌘G · 그룹 폭 = 자식 테두리 상자(부모 폭에 안 깎임) · 오른쪽이 안 잘린다', async ({ page }) => {
+  const errs = await boot(page);
+  await page.addStyleTag({ content: '.frame-block { overflow: clip; }' });   // 앱 규약(editor-blocks.css .frame-block overflow:clip)
+  const r = await page.evaluate(() => {
+    const inner = document.getElementById('inner1');
+    inner.insertAdjacentHTML('beforeend', `<div class="frame-block" id="ff" data-free-layout="true" style="position:relative;width:400px;height:200px;">
+      <div class="frame-block" id="wL" style="position:absolute;left:-100px;top:0px;width:200px;height:200px;"><div class="shape-block" id="shL"></div></div>
+      <div class="frame-block" id="wR" style="position:absolute;left:250px;top:0px;width:200px;height:200px;"><div class="shape-block" id="shR"></div></div></div>`);
+    const f = document.getElementById('ff').getBoundingClientRect();
+    const rect = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left - f.left), Math.round(b.width)]; };
+    const before = { L: rect('wL'), R: rect('wR') };
+    document.getElementById('shL').classList.add('selected'); document.getElementById('shR').classList.add('selected');
+    window.__wrap({ asGroup: true });
+    const g = document.querySelector('#ff > .frame-block[data-group="true"]');
+    const hit = document.elementFromPoint(f.left + 380, f.top + 100);
+    return { before, after: { L: rect('wL'), R: rect('wR') }, gRect: g && rect(g.id), gW: g && g.style.width, stamp: g && g.dataset.overlayFreeWidth, hit: hit?.closest('[id]')?.id || null };
+  });
+  expect(errs).toEqual([]);
+  expect(r.gW).toBe('550px');
+  expect(r.stamp, '★370 처럼 overlayFreeWidth 도장 — 그룹을 나중에 띄워도 enterFloat 이 폭을 다시 깎지 않는다').toBe('true');
+  expect(r.gRect, '★그룹이 부모 프레임 폭(400)에 깎였다').toEqual([-100, 550]);
+  expect(r.after).toEqual(r.before);
+  expect(r.hit, '★오른쪽 블럭이 그룹 자르기에 잘렸다(부모 안 x=380 이 비었다)').toBe('shR');
+});
+
+/* GROUP-IN-FREE-FRAME-WIDEN-01(미카사 74판 B2 · 대성 261204) — GFF 가 그룹 max-width 를 풀자 폭 100% 자식(글 프레임)의 % 기준이 부모 프레임(400) → 그룹(자식 테두리 상자 450)으로 바뀌어
+ * 묶는 동안 자식이 넓어지고 가운데 글이 밀렸다(앱 716 → 746 · 15px). 묶기 전후 폭 100% 자식의 폭·x 가 같아야 한다. */
+test('O10 ★자유배치 프레임 안 — 폭 100% 글 프레임 + 오른 변 밖 도형을 ⌘G · 100% 자식의 폭·x 그대로', async ({ page }) => {
+  const errs = await boot(page);
+  const r = await page.evaluate(() => {
+    const inner = document.getElementById('inner1');
+    inner.insertAdjacentHTML('beforeend', `<div class="frame-block" id="ff" data-free-layout="true" style="position:relative;width:400px;height:200px;">
+      <div class="frame-block" id="wT" data-text-frame="true" style="position:absolute;left:0px;top:0px;width:100%;height:100px;"><div class="text-block" id="tT" style="text-align:center">가운데</div></div>
+      <div class="frame-block" id="wR" style="position:absolute;left:250px;top:100px;width:200px;height:100px;"><div class="shape-block" id="shR"></div></div></div>`);
+    const f = document.getElementById('ff').getBoundingClientRect();
+    const rect = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left - f.left), Math.round(b.width)]; };
+    const before = { T: rect('wT'), t: rect('tT'), R: rect('wR') };
+    document.getElementById('tT').classList.add('selected'); document.getElementById('shR').classList.add('selected');
+    window.__wrap({ asGroup: true });
+    const g = document.querySelector('#ff > .frame-block[data-group="true"]');
+    return { before, after: { T: rect('wT'), t: rect('tT'), R: rect('wR') }, inG: !!g && g.contains(document.getElementById('wT')), gW: g && g.style.width };
+  });
+  expect(errs).toEqual([]);
+  expect(r.inG, '[전제] 글 프레임이 새 그룹 안').toBe(true);
+  expect(r.gW, '[전제] 그룹 = 자식 테두리 상자(GFF)').toBe('450px');
+  expect(r.before.T, '[전제] 100% 자식 = 부모 폭').toEqual([0, 400]);
+  expect(r.after, '★묶는 동안 폭 100% 자식이 그룹 폭으로 넓어졌다(가운데 글이 밀린다)').toEqual(r.before);
+});
+
 test('O2 ★그룹을 풀면 «다시 섹션 직속 오버레이»가 된다 — 표식과 좌표가 같이 돌아온다', async ({ page }) => {
   const errs = await boot(page);
   const r = await page.evaluate(() => {

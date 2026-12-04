@@ -1137,8 +1137,9 @@ function addTableBlock(opts = {}) {
       block.dataset.showHeader = 'false';
       const thead = block.querySelector('thead'); if (thead) thead.style.display = 'none';
     }
-    const align = opts.cellAlign || block.dataset.cellAlign || 'center';
-    if (opts.cellAlign) { block.dataset.cellAlign = opts.cellAlign; }
+    const _ac = opts.cellAlign || block.dataset.cellAlign;
+    const align = ['left', 'center', 'right'].includes(_ac) ? _ac : 'center';   // r3 R3-4 — 명부 밖 값은 가운데
+    if (opts.cellAlign) { block.dataset.cellAlign = align; }
     // 열/행 수 지정(데이터 없이 빈 그리드). headers/rows가 있으면 그쪽이 열 수를 결정.
     const nCols = Number.isFinite(+opts.cols) && +opts.cols >= 1 ? Math.min(32, Math.floor(+opts.cols)) : 0;
     const nRows = Number.isFinite(+opts.rowCount) && +opts.rowCount >= 1 ? Math.min(500, Math.floor(+opts.rowCount)) : 0;
@@ -1410,7 +1411,7 @@ function renderBridgeBlock(block) {
   const shape = block.dataset.bridgeShape === 'round' || block.dataset.bridgeShape === 'sharp' ? block.dataset.bridgeShape : 'v';   // 모르는 값 = V(옛 꼴)
   const path = shape === 'v' ? _buildBridgePath({ width, depth, arc })
     : _buildBridgeWavePath({ shape, amp: parseFloat(block.dataset.bridgeWaveAmp), count: parseFloat(block.dataset.bridgeWaveCount), phase: block.dataset.bridgeWavePhase });
-  block.innerHTML = `<svg viewBox="0 0 860 90" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%${block.dataset?.fillHidden === '1' ? ';fill-opacity:0' : ''}"><path d="${path}" fill="${color}"/></svg>`;
+  block.innerHTML = `<svg viewBox="0 0 860 90" width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%${block.dataset?.fillHidden === '1' ? ';fill-opacity:0' : ''}"><path d="${path}" fill="${_escHtml(color)}"/></svg>`;   // 저장본 data-bridge-color → fill 속성(이스케이프)
 }
 
 // 브릿지는 토글 없이 '항상' full-bleed: 섹션 좌우패딩만큼 음수마진 + calc 확장 (gradient-block 정책과 동일).
@@ -2346,6 +2347,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
     const tops   = wrappers.map(w => parseInt(w.style.top)   || 0);
     const rights = wrappers.map((w, i) => lefts[i]  + (w.offsetWidth  || 0));
     const bots   = wrappers.map((w, i) => tops[i]   + (w.offsetHeight || 0));
+    const pxW    = wrappers.map(w => w.offsetWidth || 0);   // GROUP-IN-FREE-FRAME-WIDEN-01 — 옮기기 «전» 폭(% 자식은 그룹으로 가면 기준이 바뀐다)
     const minX = Math.min(...lefts);
     const minY = Math.min(...tops);
     const maxX = Math.max(...rights);
@@ -2358,9 +2360,10 @@ function wrapSelectedBlocksInFrame(opts = {}) {
     ss.setAttribute('data-free-layout', 'true');
     ss.style.cssText =
       `position:absolute;left:${minX}px;top:${minY}px;` +
-      `width:${frameW}px;height:${frameH}px;` +
+      `width:${frameW}px;height:${frameH}px;max-width:none;` +   // GROUP-IN-FREE-FRAME-CROP-01 — 그룹 = 자식 테두리 상자 · 부모 프레임 폭(max-width:100%)에 깎이면 자르는 그룹이 자식을 잘랐다(370 떠 있는 갈래와 같은 풂)
       `background:transparent;padding:0;`;
     ss.dataset.bg = 'transparent';
+    ss.dataset.overlayFreeWidth = 'true';   // 나중에 띄워도 enterFloat 이 이 도장으로 max-width 를 다시 푼다(370 과 같게)
     // ★makeFrameBlock 기본값(860×520)이 dataset 에 남으면 undo/redo·재로드 때 dataset 기준으로 복원돼 부푼다
     ss.dataset.width = String(frameW);
     ss.dataset.height = String(frameH);
@@ -2377,6 +2380,9 @@ function wrapSelectedBlocksInFrame(opts = {}) {
       else { w.style.left = relLeft + 'px'; w.style.top = relTop + 'px'; }
       w.dataset.offsetX = String(relLeft);
       w.dataset.offsetY = String(relTop);
+      /* GROUP-IN-FREE-FRAME-WIDEN-01(미카사 74판 B2) — 그룹 폭 = 자식 테두리 상자(max-width:none)라 % 폭 자식(폭 100% 글 프레임)의 기준이 부모 → 그룹으로 넓어져 글이 밀렸다 ⇒ 묶기 전 px 로 고정
+         shortcut: 풀어도 px 그대로(100% 로 안 되돌림) — 풀고 부모 폭을 바꿔 따라오지 않는다는 말이 오면 flowBack 처럼 옛 폭을 적어 둔다 */
+      if (w.style.width.includes('%')) w.style.width = pxW[i] + 'px';
       w.classList.remove('selected');
       ss.appendChild(w);
     });
@@ -2459,8 +2465,9 @@ function wrapSelectedBlocksInFrame(opts = {}) {
     ss.setAttribute('data-free-layout', 'true');
     ss.style.cssText =
       `position:absolute;left:${minX}px;top:${minY}px;` +
-      `width:${frameW}px;height:${frameH}px;` +
+      `width:${frameW}px;height:${frameH}px;max-width:none;` +   // 370 — 그룹 = 자식 테두리 상자 · .frame-block max-width:100%(섹션 폭)에 깎이면 자르는 그룹이 자식을 잘랐다(frame-geometry.js growFrameToFitChildren 와 같은 풂)
       `background:transparent;padding:0;`;
+    ss.dataset.overlayFreeWidth = 'true';   // 오버레이를 껐다 켜도 폭 유지(overlay-float.js enterFloat 이 이 도장으로 max-width 를 다시 푼다)
     ss.dataset.bg = 'transparent';
     // ★makeFrameBlock 기본값(860×520)이 dataset 에 남으면 재로드 때 그 값으로 부푼다(위 갈래와 같은 까닭)
     ss.dataset.width = String(frameW);
@@ -2740,7 +2747,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
   rows.forEach(row => {
     const units = shells.has(row) ? topLevelBlocksOf(row).filter(x => !_insideShapeFrame(x, row)) : [row];
     units.forEach(b => {
-      if (isShapeFrame(b) || _bleedBox.has(b) || !/^[\d.]+px$/.test(b.style.width) || b.offsetWidth >= ss.clientWidth) return;
+      if (isShapeFrame(b) || _bleedBox.has(b) || !(/^[\d.]+px$/.test(b.style.width) || b.dataset.fbW) || b.offsetWidth >= ss.clientWidth) return;   // fbW = 330 Fixed(min(px, …)) 도 px 폭과 같다
       const r = b.getBoundingClientRect();
       _bleedBox.set(b, { left: Math.round((r.left + r.width / 2 - _originX) / _scale - b.offsetWidth / 2), width: b.offsetWidth });
     });
@@ -2931,12 +2938,32 @@ const SHAPE_DEFS = {
    opts 가 없으면 옛 글자 그대로다(makeShapeBlock · updateShapeBlock swap 이 이 길을 탄다).
    ⚠️서명 글자 `(type, strokeWidth)` 는 그대로 둔다 — tests/unit/shape-frame-wiring.test.mjs 가 이 머리로 잘라
      «혼자» 실행한다(그 자리엔 ellipseInnerSVG 가 없다) ⇒ opts 는 arguments[2] 로 받고 없는 길은 옛 리터럴. */
+/** 둥근 사각형 path(뷰박스 0~100) — o = inset · s = 변 길이(뷰박스) · r = [왼위,오른위,오른아래,왼아래] px · pw·ph = 그려진 px 크기
+ *  모서리마다 짧은 변 절반을 넘지 않게(Figma 와 같은 자름) · 반지름 0 = 각진 모서리(호 없음) */
+function _roundRectPath(o, s, r, pw, ph) {
+  const lim = Math.min(pw, ph) / 2, f = (v) => +v.toFixed(3);
+  const [tl, tr, br, bl] = r.map((v) => Math.min(lim, Math.max(0, Number(v) || 0)));
+  const ax = (v) => v * 100 / pw, ay = (v) => v * 100 / ph, x0 = o, y0 = o, x1 = o + s, y1 = o + s;
+  const arc = (v, x, y) => (v > 0 ? ` A${f(ax(v))} ${f(ay(v))} 0 0 1 ${f(x)} ${f(y)}` : ` L${f(x)} ${f(y)}`);
+  return `<path d="M${f(x0 + ax(tl))} ${f(y0)} H${f(x1 - ax(tr))}${arc(tr, x1, y0 + ay(tr))} V${f(y1 - ay(br))}${arc(br, x1 - ax(br), y1)} H${f(x0 + ax(bl))}${arc(bl, x0, y1 - ay(bl))} V${f(y0 + ay(tl))}${arc(tl, x0 + ax(tl), y0)} Z"/>`;
+}
+/** 둥근 사각형만 크기 바뀌면 다시 그린다 — 크기는 부모 프레임 style 이 바꾸고 SVG 는 CSS 로 따라만 간다(shape-conic.js 와 같은 까닭 · 같은 꼴) */
+let _rrRO = null;
+function _watchRoundRect(svg) {
+  if (typeof ResizeObserver === 'undefined' || svg._rrWatched) return;
+  _rrRO = _rrRO || new ResizeObserver((es) => es.forEach((e) => { const b = e.target.closest?.('.shape-block'); if (b?.isConnected) refreshShapeInnerSVG(b); }));
+  svg._rrWatched = true; _rrRO.observe(svg);
+}
 function _shapeInnerSVG(type, strokeWidth) {
   const opts = arguments[2];
   const sw = Math.max(0, Number(strokeWidth) || 0);
   // stroke=0일 때 미세한 inset도 없음 (풀폭 100%)
   const half = sw / 2;
   if (type === 'rectangle') {
+    /* ★327⑤(지디 261201 · 새 키 data-radius + data-radius-tl/tr/br/bl) — 둥근 사각형 = path 하나. 늘임 viewBox(0~100 · preserveAspectRatio none)라
+       px 반지름을 축마다 환산(rx = r·100/폭 · ry = r·100/높이) ⇒ 화면에선 원형 모서리 · 크기 바뀌면 다시(ResizeObserver · _watchRoundRect).
+       shortcut: 면별 굵기(sides)와 같이 오면 둥근 모서리가 이긴다(굵기 = 한 값) — 면별+둥긂이 같이 필요해지면 변마다 호 붙은 선으로 */
+    if (opts && Array.isArray(opts.radii)) return _roundRectPath(half, Math.max(0, 100 - sw), opts.radii, opts.pw, opts.ph);
     /* ★표준 Stroke 4-2b 면별 굵기(opts.sides = [위, 오른쪽, 아래, 왼쪽] · 키 strokeWidthTop/Right/Bottom/Left 있을 때만) — 면(선 없음) + 변마다 선 하나(제 굵기 · 변 «안쪽»에 = 옛 사각형과 같은 안쪽 그림)
        키 없으면 아래 옛 rect 한 줄 그대로(옛 바이트 · refreshShapeInnerSVG 멱등) */
     if (opts && Array.isArray(opts.sides)) {
@@ -3074,7 +3101,22 @@ function refreshShapeInnerSVG(block) {
   /* ★1013t2A1 — 원 N개·개별 색·이너 그림자는 dataset 이 정본이고 «여기서» 그린다(유일한 그리개).
      ⛔패널에만 그리개를 두면 로드·⌘Z 가 이 함수를 지나며 원 1개로 주저앉는다. */
   let opts;
-  if (type === 'rectangle') {   // ★표준 Stroke 4-2b — 면별 키(stroke-look.js 와 같은 이름 · import 0 — 이 파일을 단독으로 올리는 하네스) 있을 때만 변마다 선
+  let _keepInner = false;   // ★327⑤ 리뷰 ⑤ — 크기를 끝내 모르면 «둥근 그림만» 그대로 두고 그 밖(그라데이션·그림자 다시)은 아래 그대로
+  if (type === 'rectangle') {   // ★327⑤ 둥근 모서리(키 data-shape-radius 있을 때만 · 없으면 아래 옛 길 그대로 = 옛 바이트 · ⛔옛 data-radius = Offset Path 것 · 리뷰 ①)
+    const d = block.dataset, r0 = parseFloat(d.shapeRadius) || 0, rc = window.cornerRadii?.readCorners(d, 'shapeRadius', r0) || [r0, r0, r0, r0];
+    if (rc.some((v) => v > 0)) {
+      /* 크기 = 그려진 px · 숨은 자리(clientWidth 0)면 그릇 프레임 style px(프레임이 크기 주인 · 리뷰 ⑤) */
+      /* 리뷰 2회차 ⑤ — 자기 상자 먼저(제 style px · 감싸개 없이 free 프레임에 절대 배치된 도형) → 바로 위 감싸개 → 가장 가까운 프레임 마지막 */
+      const px = (v) => (/px$/.test(v || '') ? parseFloat(v) : 0), boxes = [block, block.parentElement?.classList?.contains('frame-block') ? block.parentElement : null, block.closest('.frame-block')];
+      const size = (k) => boxes.reduce((n, el) => n || px(el?.style[k]), 0);
+      const pw = svg.clientWidth || size('width'), ph = svg.clientHeight || size('height');
+      if (pw > 0 && ph > 0) opts = { radii: rc, pw, ph }; else _keepInner = true;
+      const lim = pw > 0 && ph > 0 ? Math.min(pw, ph) / 2 : Infinity;   // 리뷰 2회차 ④ — path 와 같은 깎은 값(모서리마다 짧은 변 절반 · _roundRectPath)
+      block.style.setProperty('--shape-r', rc.map((v) => Math.min(lim, Math.max(0, v)) + 'px').join(' '));   // 리뷰 ④ — 이미지 자름·블러 둥긂(editor-blocks.css «--shape-r»)
+      _watchRoundRect(svg);
+    } else if (block.style.getPropertyValue('--shape-r')) { block.style.removeProperty('--shape-r'); if (block.getAttribute('style') === '') block.removeAttribute('style'); }   // 리뷰 2회차 ③ — 빈 style="" 안 남김(안 만진 사각형과 같은 바이트)
+  }
+  if (type === 'rectangle' && !opts) {   // ★표준 Stroke 4-2b — 면별 키(stroke-look.js 와 같은 이름 · import 0 — 이 파일을 단독으로 올리는 하네스) 있을 때만 변마다 선
     const d = block.dataset, K = ['strokeWidthTop', 'strokeWidthRight', 'strokeWidthBottom', 'strokeWidthLeft'];
     if (sw > 0 && K.some((k) => d[k] != null)) opts = { sides: K.map((k) => (d[k] != null ? Number(d[k]) || 0 : sw)) };
   }
@@ -3106,7 +3148,7 @@ function refreshShapeInnerSVG(block) {
     }
     _want = p.innerHTML;
   }
-  if (svg.innerHTML !== _want) {
+  if (!_keepInner && svg.innerHTML !== _want) {
     svg.innerHTML = _next;
     if (_fxKeep) _placeKeep(svg, _fxKeep);
   }
@@ -3273,8 +3315,9 @@ function convertAssetToRect(ab) {
   for (const k of ['overlayBlock', 'x', 'y']) if (ab.dataset[k] !== undefined) ss.dataset[k] = ab.dataset[k];
   const _c4 = window.cornerRadii?.readStyleCorners(ab) ?? null;   // 에셋 → 프레임: 네 값이면 넷 다 옮김(7-3 · 리뷰 ❻ · 왼위만 옮기지 않음)
   const r = _c4 ? Math.max(..._c4) : parseInt(ab.style.borderRadius) || 0;
-  if (r) { ss.dataset.radius = String(r); ss.style.borderRadius = r + 'px'; ss.style.overflow = 'hidden'; }
-  if (_c4) { window.cornerRadii.writeCorners(ss.dataset, 'radius', _c4); ss.style.borderRadius = window.cornerRadii.cornersCss(_c4); }
+  /* ★327⑤ 리뷰 2회차 ⑥ — 둥글기 = 사각형 제 키(data-shape-radius · 모서리 따로 네 값)로 · 감싸개 옛 data-radius·border-radius 자름 안 씀(둥글기 둘·패널 0 표시 막음 · Figma 도 바꿀 때 cornerRadius 지킴) */
+  if (r) block.dataset.shapeRadius = String(r);
+  if (_c4) window.cornerRadii.writeCorners(block.dataset, 'shapeRadius', _c4);
   const sw = parseInt(ab.dataset.strokeWidth || '0'); if (sw > 0) { block.dataset.shapeStrokeWidth = String(sw); block.dataset.shapeStrokeColor = ab.dataset.strokeColor || '#000000'; }
   if (ab.dataset.bgColor) block.dataset.shapeColor = ab.dataset.bgColor;
   block.style.position = 'absolute'; block.style.left = '0'; block.style.top = '0';
@@ -4525,7 +4568,8 @@ function updateTableBlock(blockId, partial = {}) {
   }
 
   // ── 3) 데이터 모델 (thead/tbody) 통째 재생성 ──
-  const alignForCells = applied.cellAlign || block.dataset.cellAlign || 'center';
+  const _ac = applied.cellAlign || block.dataset.cellAlign;
+  const alignForCells = ['left', 'center', 'right'].includes(_ac) ? _ac : 'center';   // r3 R3-4 — 저장본 값이 style 속성에 들어간다 ⇒ 명부 밖 값은 가운데
 
   // mergedHeaderCols dataset 먼저 commit (render에서 읽음)
   if (mergedHeaderColsTouched) {
@@ -5530,6 +5574,7 @@ function updateShapeBlock(blockId, partial = {}) {
     shapeRotation:    block.dataset.shapeRotation,
     shapeRedact:      block.dataset.shapeRedact === 'true',
     shapeRedactBlur:  block.dataset.shapeRedactBlur,
+    shapeRadius:      block.dataset.shapeRadius,   // ★327⑤
     width:  frame ? (frame.dataset.width  || (parseInt(frame.style.width)  || null)) : null,
     height: frame ? (frame.dataset.height || (parseInt(frame.style.height) || null)) : null,
   };
@@ -5612,6 +5657,8 @@ function updateShapeBlock(blockId, partial = {}) {
     delete block.dataset.ellipseGap;
     delete block.dataset.ellipseColors;
     delete block.dataset.ellipseShadow;
+    /* ★327⑤ 리뷰 ② — 사각형 Corner radius 도 같은 까닭(swap 은 각진 기본 그림) · 모서리 따로 키·자름 변수까지 */
+    delete block.dataset.shapeRadius; window.cornerRadii?.writeCorners(block.dataset, 'shapeRadius', null); block.style.removeProperty('--shape-r'); if (block.getAttribute('style') === '') block.removeAttribute('style');
     applied.shapeType = partial.shapeType;
     // 이미지(에셋) 채우기 모드(0918 picker) — 면 없는 타입(선·화살표)이면 해제, 면 있으면 모양 clip 을 새 타입으로
     if (block.dataset.shapeFill) {
@@ -5761,6 +5808,16 @@ function updateShapeBlock(blockId, partial = {}) {
     applied.shapeRedactBlur = bp;
   }
 
+  /* ★327⑤ 사각형 Corner radius(px · 0 = 키 지움 = 옛 바이트) — 패널과 같은 키 data-shape-radius · 모서리 따로(data-radius-tl…)는 한 값으로 끄고 지움 */
+  if (partial.shapeRadius !== undefined && partial.shapeRadius !== null) {
+    if ((block.dataset.shapeType || 'rectangle') !== 'rectangle') return { ok: false, code: 'INVALID', message: 'shapeRadius is for rectangle only' };
+    const r = _setInt('shapeRadius', partial.shapeRadius, 0, 430);
+    if (r === null) return { ok: false, code: 'INVALID', message: 'shapeRadius must be finite number in [0,430]' };
+    window.cornerRadii?.writeCorners(block.dataset, 'shapeRadius', null);
+    if (r > 0) block.dataset.shapeRadius = String(r); else delete block.dataset.shapeRadius;
+    refreshShapeInnerSVG(block);
+    applied.shapeRadius = r;
+  }
   if (partial.width !== undefined && partial.width !== null) {
     if (!frame) return { ok: false, code: 'NOT_FOUND', message: 'parent .frame-block not found — cannot resize' };
     const w = _setInt('width', partial.width, 10, 860);
@@ -7154,7 +7211,9 @@ function updateFrameBlock(blockId, partial = {}) {
     if (_setNum('width', partial.width, 20, 4000)) {
       const w = Number(partial.width);
       block.style.width = w + 'px';
-      block.style.margin = '0 auto'; block.style.alignSelf = 'center';
+      /* 326-r2 ② — 흐름 정렬 키 있는 글 프레임 = 그 키 그대로(같은 문 · margin 손 0) · 그 밖 = 옛 길 */
+      const _ftb = block.dataset.textFrame === 'true' && block.dataset.align ? block.querySelector('.text-block') : null;
+      if (!(_ftb && window.applyTextFlowAlign?.(_ftb, block.dataset.align))) { block.style.margin = '0 auto'; block.style.alignSelf = 'center'; }
       applied.width = w;
     } else return { ok: false, code: 'INVALID', message: 'width out of range [20, 4000]' };
   }

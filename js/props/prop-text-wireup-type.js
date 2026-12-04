@@ -2,8 +2,9 @@
  * 타입 전환 (H1/H2/H3/body/caption/label/bullet)
  * — bullet ↔ 일반 변형 전환 시 contentEl을 새 노드로 교체하므로 state.contentEl을 mutate
  */
-import { setTextTypeClass, afterTextTypeChange, BULLET_LIST_STYLE_VALUES } from './text-type-class.js';
+import { setTextTypeClass, afterTextTypeChange, BULLET_LIST_STYLE_VALUES, textLinesOf } from './text-type-class.js';
 import { markLabelAutoColor, dropLabelAutoColor } from './label-auto-color.js';
+import { wireKindMenu } from './_helpers.js';
 
 export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
   const typeMap2 = { 'tb-h1':'heading','tb-h2':'heading','tb-h3':'heading','tb-body':'body','tb-caption':'caption','tb-label':'label','tb-bullet':'bullet' };
@@ -25,12 +26,19 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
         for (const a of contentEl.attributes) newEl.setAttribute(a.name, a.value);
         // 내용 마이그레이션
         if (isBullet) {
-          // div → ul: 기존 텍스트를 단일 li로 감싸기
-          const txt = contentEl.textContent.trim();
-          newEl.innerHTML = `<li>${txt || '항목을 입력하세요'}</li>`;
+          // div → ul: 줄마다 li 하나(374 · 애플 노트처럼) — 빈 줄은 <li><br></li>(높이 유지 · 끄면 빈 줄로 돌아온다)
+          const lines = textLinesOf(contentEl);
+          newEl.replaceChildren(...(lines.length ? lines : ['항목을 입력하세요']).map((t) => {
+            const li = document.createElement('li');
+            // 빈 줄 = 점 없음·번호 안 먹음(애플 메모는 «목록 밖 빈 줄» · 374 2차) — 높이는 li 그대로 · 끄면 빈 줄로 돌아온다
+            if (t) li.textContent = t; else { li.appendChild(document.createElement('br')); li.style.listStyleType = 'none'; li.style.counterIncrement = 'list-item 0'; }
+            return li;
+          }));
         } else {
           // ul → div: 모든 li 텍스트를 줄바꿈으로 합치기
-          const items = [...contentEl.querySelectorAll('li')].map(li => li.textContent.trim()).filter(Boolean);
+          const items = [...contentEl.querySelectorAll('li')].map(li => li.textContent.trim());   // 374 — 가운데 빈 줄도 남긴다(켰다 끄면 원래 글)
+          while (items.length && !items[items.length - 1]) items.pop();
+          while (items.length && !items[0]) items.shift();
           newEl.textContent = items.join('\n') || (newEl.dataset.placeholder || '');
           newEl.style.whiteSpace = 'pre-wrap';
         }
@@ -116,9 +124,8 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
  *   (isLiner||isIconText 로 display:none, 게다가 isLiner 는 wireTypeSection 자체가 안 불린다 — prop-text.js:275).
  */
 export function wireTextToQuote({ tb, propPanel, ctx }) {
-  const btn = propPanel.querySelector('#txt-to-quote');
-  if (!btn) return;
-  btn.addEventListener('click', () => {
+  /* ★117 — 누르는 자리 = 머리 이름 메뉴 «Quote»(옛 띠 #txt-to-quote 단추 · 시안 22) · 바꾸기 몸은 그대로 */
+  wireKindMenu(propPanel, (k) => { if (k !== 'quote') return;
     const contentEl = ctx.contentEl;
     if (!contentEl || !tb) return;
 

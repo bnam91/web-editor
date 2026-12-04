@@ -128,9 +128,10 @@ test('전제 — bindFloatMoveDrag 가 로드된다', async ({ page }) => {
 test('S1 ★섹션 밖(캔버스 배경)에서 놓아도 선택이 안 풀린다', async ({ page }) => {
   await boot(page);
   expect(await selCount(page), '전제: 시작 시 선택 1개').toBe(1);
-  await dragTo(page, 450, 500);            // 섹션(높이 200) 한참 아래 = #canvas-wrap 배경
+  await dragTo(page, 450, 500);            // 섹션(높이 200) 한참 아래 — 끄는 중엔 탄성으로 뒤처져 커서 밑 = #canvas-wrap 배경
+  /* 180(지디 261202 = Figma) — 놓는 순간 블럭이 커서 자리로 오므로 놓은 «뒤» 커서 밑은 블럭이다(옛 전제 «배경» 뒤집힘). 합성 click 삼킴은 S2 양성대조가 그대로 잰다. */
   expect(await page.evaluate(() => document.elementFromPoint(450, 500)?.id),
-    '전제: 놓는 자리가 정말 캔버스 배경인가').toBe('canvas-wrap');
+    '전제(180): 놓은 뒤 커서 밑 = 블럭(커서 자리로 놓임)').toBe('txt1');
   expect(await selCount(page), '마우스업에 선택이 풀렸다(합성 click → deselectAll)').toBe(1);
   expect(await page.evaluate(() => window.__deselects), 'deselectAll 이 불렸다').toBe(0);
 });

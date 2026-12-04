@@ -5192,7 +5192,7 @@ function _registerDefaultTools() {
       return await _rendererInvoker.updateShapeBlock({ blockId, partial });
     },
     {
-      description: 'Edit an EXISTING shape block (shp_xxx) — partial update of shape properties. 필드: shapeType (rectangle|ellipse|line|arrow|polygon|star), shapeColor (#hex/rgb/hsl/transparent), shapeStrokeColor (빈문자열="" → currentColor 폴백), shapeStrokeWidth (0~20), shapeRotation (-180~180), width/height (10~860, 부모 frame에 적용). shapeType 변경 시 svg 전체 재생성됨(gradient는 소실). 한 콜에 여러 partial 조합 가능. Returns USER_BUSY if user is editing. Get blockId from get_canvas_state.',
+      description: 'Edit an EXISTING shape block (shp_xxx) — partial update of shape properties. 필드: shapeType (rectangle|ellipse|line|arrow|polygon|star), shapeColor (#hex/rgb/hsl/transparent), shapeStrokeColor (빈문자열="" → currentColor 폴백), shapeStrokeWidth (0~20), shapeRotation (-180~180), shapeRadius (rectangle 모서리 px 0~430 · 0=지움), width/height (10~860, 부모 frame에 적용). shapeType 변경 시 svg 전체 재생성됨(gradient는 소실). 한 콜에 여러 partial 조합 가능. Returns USER_BUSY if user is editing. Get blockId from get_canvas_state.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -5202,6 +5202,7 @@ function _registerDefaultTools() {
           shapeStrokeColor: { type: 'string', description: '외곽선 색. 빈문자열 ""이면 shapeColor를 따라감(currentColor).' },
           shapeStrokeWidth: { type: 'integer', minimum: 0, maximum: 20, description: '외곽선 두께 px (0~20). rectangle/ellipse는 inner 재계산됨.' },
           shapeRotation:    { type: 'integer', minimum: -180, maximum: 180, description: '회전 각도 deg (-180~180). 0이면 transform 제거.' },
+          shapeRadius:      { type: 'integer', minimum: 0, maximum: 430, description: '사각형 모서리 둥글기 px (0~430 · rectangle 만). 0이면 키 지움(각진 사각형). 모서리 따로는 끔.' },
           width:            { type: 'integer', minimum: 10, maximum: 860, description: '부모 frame width px (10~860).' },
           height:           { type: 'integer', minimum: 10, maximum: 860, description: '부모 frame height px (10~860).' }
         },
@@ -8183,6 +8184,7 @@ function _validateShapeOpts(args, { mode } = {}) {
   _color('shapeStrokeColor', { allowEmpty: true });
   _int('shapeStrokeWidth', 0, 20);
   _int('shapeRotation', -180, 180);
+  _int('shapeRadius', 0, 430);
   _int('width', 10, 860);
   _int('height', 10, 860);
 

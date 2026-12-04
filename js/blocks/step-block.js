@@ -10,6 +10,8 @@
 
 import { insertAfterSelected } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
+import { escHtml } from '../props/_helpers.js';   // 저장본 색 → style/fill 속성(따옴표·꺾쇠 이스케이프 · 정본 한 벌)
+import { sanitizeRichTextHtml } from '../util/sanitize-rich-text.js';   // title/desc 는 마크업으로 들어간다 → 공용 세척기
 
 const STEP_DEFAULT_DATA = [
   { title: '1단계', desc: '첫 번째 단계 설명' },
@@ -66,19 +68,19 @@ function renderStepBlock(block) {
     });
   }
 
-  const steps      = JSON.parse(block.dataset.steps || '[]');
-  const numBg      = block.dataset.numBg      || _stepToken('--preset-step-num-bg', '#222222');
-  const numColor   = block.dataset.numColor   || _stepToken('--preset-step-num-color', '#ffffff');
+  const steps      = JSON.parse(block.dataset.steps || '[]').map(s => ({ ...s, title: s?.title ? sanitizeRichTextHtml(s.title) : s?.title, desc: s?.desc ? sanitizeRichTextHtml(s.desc) : s?.desc }));   // 그리기 전용 사본(저장 값은 안 바꾼다)
+  const numBg      = escHtml(block.dataset.numBg      || _stepToken('--preset-step-num-bg', '#222222'));   // 색 다섯 = 저장본 값 → 속성(이스케이프)
+  const numColor   = escHtml(block.dataset.numColor   || _stepToken('--preset-step-num-color', '#ffffff'));
   const numSize    = parseInt(block.dataset.numSize)    || 36;
   const titleSz    = parseInt(block.dataset.titleSize)  || 36;
   const descSz     = parseInt(block.dataset.descSize)   || 24;
   const gap        = parseInt(block.dataset.gap)        || 24;
   const connector  = block.dataset.connector !== 'false';
-  const titleColor = block.dataset.titleColor || _stepToken('--preset-step-title', '#222222');
-  const descColor  = block.dataset.descColor  || _stepToken('--preset-step-desc', '#555555');
+  const titleColor = escHtml(block.dataset.titleColor || _stepToken('--preset-step-title', '#222222'));
+  const descColor  = escHtml(block.dataset.descColor  || _stepToken('--preset-step-desc', '#555555'));
   const orient     = block.dataset.stepOrient || 'vertical';
   const style      = block.dataset.stepStyle  || 'default';
-  const cardBg     = block.dataset?.fillHidden === '1' ? 'transparent' : (block.dataset.stepCardBg || _stepToken('--preset-step-card-bg', '#f5f5f5'));   // F6-2 숨김(키 = props/_fill-section setFillHiddenKey · import 0 = 하네스 단독 적재) — 칠만 안 함 · 색 키 그대로
+  const cardBg     = block.dataset?.fillHidden === '1' ? 'transparent' : escHtml(block.dataset.stepCardBg || _stepToken('--preset-step-card-bg', '#f5f5f5'));   // F6-2 숨김(키 = props/_fill-section setFillHiddenKey · import 0 = 하네스 단독 적재) — 칠만 안 함 · 색 키 그대로
   const align          = block.dataset.stepAlign       || 'left';
   const padL = parseInt(block.dataset.stepPadL ?? block.dataset.stepPadX) || 0;
   const padR = parseInt(block.dataset.stepPadR ?? block.dataset.stepPadX) || 0;

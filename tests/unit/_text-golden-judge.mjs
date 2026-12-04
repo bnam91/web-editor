@@ -235,6 +235,18 @@ CTL_ADDED.push(/^<button type="button" class="prop-chain-btn ui-app-eye" id="txt
 CTL_DROPPED.push(/^<button class="prop-chain-btn(?: active)?" id="txt-ph-chain" title="좌우 잠금\/풂" aria-pressed="(?:true|false)">$/);
 CTL_ADDED.push(/^<input type="number" class="prop-number" id="txt-ph-number" min="0" max="120" step="1" value="\d*" aria-label="Padding">$/);
 ID_ADDED.push(/^txt-ph-number-scrub$/); ID_REMOVED.push('txt-ph-chain');
+/* ★기대 바뀜(판정기 늙음 · 이 판정기는 테스트 글롭 밖이라 아무도 안 돌렸다 — 117 때 typo 실측 261202): 아래 둘은 «앞서 얹힌» 의도 바뀜을 이제야 적는다
+   ① 327 APPEARANCE-FIGCRAFT-CLEANUP-01(1eae55b00): Tag Style 단추 여섯(label-shape-*) → Kind 절 드롭다운 #label-shape-select(옵션 = 같은 여섯 · 저장 키 무변) · 줄 라벨 «Tag Style» → «Style»(J2 = 아래 옛 절 제목 concat 자리)
+   ② 120+333 RP-EXPORT-GIF-FULLWIDTH-01(a8a572679): 글 GIF = 머리 ＋(prop-chain-btn) → Export 절 몸 전폭 단추(prop-anim-btn · id open-anim-btn 그대로) */
+CTL_DROPPED.push(/^<button class="prop-btn-full(?: active)?" id="label-shape-(?:pill|box|outline|circle|oval|text)">$/);
+CTL_ADDED.push(/^<select class="prop-select" id="label-shape-select" aria-label="Tag style">$/, /^<option value="(?:pill|box|outline|circle|oval|text)"(?: selected)? in="label-shape-select">$/);
+ID_REMOVED.push(...['pill', 'box', 'outline', 'circle', 'text'].map((k) => `label-shape-${k}`)); ID_ADDED.push(/^label-shape-select$/);
+CTL_DROPPED.push(/^<button type="button" class="prop-chain-btn" id="open-anim-btn" title="애니메이션 GIF 만들기" aria-label="애니메이션 GIF 만들기">$/);
+CTL_ADDED.push(/^<button class="prop-anim-btn" id="open-anim-btn">$/);
+/* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 · FigCraft right.rs:426-434): 띠 «Quote»(#txt-to-quote) → 머리 이름 메뉴(이름 = 메뉴 단추 · 종류 체크 항목 Text|Bubble ✓ · Quote) · 띠 disabled 넷(Tags·Icon·Bubble·Liner)은 «생김» 허용 목록(⑫)에서 그냥 안 나옴 */
+CTL_DROPPED.push(/^<button class="prop-type-btn" id="txt-to-quote" title="[^"]*">$/); ID_REMOVED.push('txt-to-quote');
+CTL_ADDED.push(/^<button type="button" class="prop-block-name prop-kind-trigger" aria-haspopup="menu" aria-expanded="false" title="종류 바꾸기">$/,
+  /^<button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="(?:true|false)" data-kind="(?:text|bubble|quote)">$/);
 /* 옮긴 컨트롤 → 있어야 할 절(손 표 · OWNERSHIP 과 «다른 길»로 적었다) */
 const MOVED = {
   'label-radius-slider': 'appearance', 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-bg-hex': 'fill', 'label-bg-none': 'fill',
@@ -250,7 +262,7 @@ const PH_OK = new Set(['', '자동', '상속', 'Mix', '없음', 'auto', 'Hug']);
 const FEATURE_ADDED = [{ ticket: 'LABEL-OVAL(2749254f8)', n: 1, isCtl: (t) => /id="label-shape-oval"/.test(t), label: null, id: /^label-shape-oval$/ },
   /* ★기대 바뀜(t13E-08·09 2차 · 현빈 확정 261123): 개수 = 슬라이더+숫자(공용 sliderRowHTML) ⇒ range 1 더해 10 · 줄 라벨 «개수» 하나 더 · id txt-lorem-count-slider 하나 더(같은 txt-lorem- 꼴) · option 정규식 = 통일판(dev)의 in="txt-lorem-…" 꼴 그대로(train/0913-a 충돌 풂) */
   /* ★기대 바뀜(표준 Position P2 · 0.9.14 73행 · 현빈 6-2 확정 261124): 흐름 안 글 = 부모 기준 정렬 6칸을 disabled 로 보인다(숨김 아님) + 윗줄 «Alignment» — 흐름 상태에서만 6(떠 있으면 0 = S1-4 그대로 · 아래 PS_P2_XY 와 짝) */
-  { ticket: 'POSITION-STD-P2', n: 3, isCtl: (t) => /^<button disabled aria-disabled="true" title="흐름 안 블럭은[^"]*" class="prop-align-btn" type="button" data-float-align="[lcr]"/.test(t),   /* ★기대 바뀜(326 POSITION-ALIGN-6-CONSISTENT-01 · 현빈 11577): 흐름 안 = 가로 셋(옛 여섯) · IAL 켜면 여섯 */ label: ['Alignment'], id: /^$/ },
+  { ticket: 'POSITION-STD-P2', n: 3, isCtl: (t) => /^<button disabled aria-disabled="true" title="흐름 안 블럭은[^"]*" class="prop-align-btn" type="button" data-float-align="[lcr]"/.test(t) || /^<button class="prop-align-btn(?: active)?" type="button" data-float-align="[lcr]"/.test(t),   /* ★기대 바뀜(326 덧 · (가) 살림 · 현빈 11505): 흐름 안 글 셋 = 산 단추(disabled 걷음 · 키 = 자리 상자 dataset.align) */   /* ★기대 바뀜(326 POSITION-ALIGN-6-CONSISTENT-01 · 현빈 11577): 흐름 안 = 가로 셋(옛 여섯) · IAL 켜면 여섯 */ label: ['Alignment'], id: /^$/ },
   /* ★기대 바뀜(표준 Effects · 0.9.14 224 5d13ee96c · FigCraft effects.rs:38-59 효과 줄): 말풍선·태그·아이콘텍스트 Shadow 절 = 효과 줄 부품(줄 머리 txt-fx-shadow · ⚙ 열기 단추 · 몸) — 옛 칸 id 무변 · 감싸기만 */
   { ticket: 'EFFECTS-STD-224(5d13ee96c)', n: 1, isCtl: (t) => /id="txt-fx-shadow-open"/.test(t), label: null, id: /^txt-fx-shadow(?:-open|-body)?$/ },
   /* ★기대 바뀜(189 · 현빈 11577): TEXT-LOREM-FILL-01 Content 절 «더미 글» 칸 10 을 걷음(템플릿 0) — 단추는 패널을 그린 뒤 Typography 머리에 끼움(wireLoremToggle · 템플릿 밖) ⇒ 이 줄 뺌 */];
@@ -345,7 +357,7 @@ const S12_FX_LABELS = ['X', 'Y', 'Blur', '색상'];
 function judge(name, st, oldHtml, newHtml) {
   const s12 = S12_FX_STATES.includes(name);
   const bad = [];
-  const flowNow = /data-float-align-row="flow"/.test(newHtml);
+  const flowNow = /data-float-align-row="flow(?:-live)?"/.test(newHtml);   // 326 덧 — 글 흐름 = flow-live
   const o = stripOldHidden(parse(oldHtml), st), nm = panelModel(newHtml), n = nm.root;
   /* ⑫ 매핑 교정 — 말풍선이면 Bubble 만 켜짐: 옛 판이 함께 켜던 Body(내용 칸 클래스 기준)는 꺼진 것이 맞다 */
   const oc = ctl(o).map((t) => RENAME.reduce((s, [a, b]) => s.replace(a, b), t)).map((t) => (flowNow ? PS_P2_XY(t) : t)).map((t) => (name === 'bubble' ? t.replace(/^<button class="prop-type-btn active" (data-cls="tb-[a-z0-9]+")>$/, '<button class="prop-type-btn " $1>') : t)).filter((t) => !CTL_DROPPED.some((r) => r.test(t))), nc0 = ctl(n);
@@ -366,7 +378,7 @@ function judge(name, st, oldHtml, newHtml) {
   /* 1120b B5 후속(지디 261121) — 스타일 번호 세 줄 라벨 «번호»×3 → «형광펜»·«점»·«밑줄»(한 말이 셋으로 갈려 LABEL_RENAME 표로는 못 적는다 · 옛 수만큼만) */
   const codeN = labels(o).filter((t) => t === '번호').length;
   const ol = minus(labels(o).map((t) => LABEL_RENAME[t] ?? t), ['Position', ...LABEL_DROPPED, ...Array(codeN).fill('번호'), ...(name === 'bubble' ? ['너비', '높이', '크기'] : [])])   /* 1120b B4 — 말풍선 너비·높이 라벨 글 → 칸 안 라벨(.prop-xy-label) · ★기대 바뀜(L4b · 현빈 L-2) «크기» = 옛 자동/고정 세그먼트 줄 라벨(→ 모드 드롭다운) */.concat(['형광펜', '점', '밑줄'].slice(0, codeN))
-    .concat(ids(n).includes('txt-ph-chain') && !ids(n).includes('txt-ph-number-scrub') ? ['좌우패딩'] : [],   /* ★기대 바뀜(공용 S15) — 슬롯 판(끌기 손잡이 있음) = «좌우패딩» 줄 라벨 없음(슬롯 작은 라벨) */ ids(n).includes('label-style-section') ? ['Tag Style'] : []);   // ⑤ 옛 «L/R» 머리 → «좌우패딩» 줄
+    .concat(ids(n).includes('txt-ph-chain') && !ids(n).includes('txt-ph-number-scrub') ? ['좌우패딩'] : [],   /* ★기대 바뀜(공용 S15) — 슬롯 판(끌기 손잡이 있음) = «좌우패딩» 줄 라벨 없음(슬롯 작은 라벨) */ ids(n).includes('label-style-section') ? ['Style'] : []);   /* ★기대 바뀜(327 ① 1eae55b00 — 옛 절 제목 «Tag Style» → field-label «Style» · 위 판정기 늙음 ① 과 짝) */   // ⑤ 옛 «L/R» 머리 → «좌우패딩» 줄
   const nl = minus(minus(labels(n), featLabels), sx.lAdd), ol2 = minus(minus(ol, sx.lLost), s12 ? S12_FX_LABELS : []), l2 = minus(ol2, nl), e2 = minus(nl, ol2);
   if (l2.length || e2.length) bad.push(`J2 라벨: 잃음 ${JSON.stringify(l2)} · 생김 ${JSON.stringify(e2)}`);
   const oi = minus(ids(o).filter((i) => !ID_REMOVED.includes(i) && !(s12 && /^txt-(?:shadow|fx-shadow)(?:-|$)/.test(i))), sx.iLost), ni = minus(ids(n), sx.iAdd).filter((i) => !(s12 && i === 'txt-fx-section') && !ID_ADDED.some((r) => r.test(i)) && !(drift && DRIFT_PRE.id.test(i)) && !featHit.some((f) => f.id.test(i)));

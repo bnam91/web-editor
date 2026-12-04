@@ -33,6 +33,7 @@ import { sanitizeRichTextHtml, richTextHasFormatting } from './util/sanitize-ric
 /* ★수지② — ★슬롯 키 표는 ★modal-block.js 에서 ★파생한다.
    ⛔여기에 `{title:'titleText',…}` 를 ★되적지 마라 — 그게 ★둘째 명부였다(2026-10-08 합쳤다). */
 import { MODAL_SLOT_KEYS, MODAL_RICH_TEXT_OPTS } from './blocks/modal-block.js';
+import { QUOTE_RICH_TEXT_OPTS } from './blocks/quote-block.js';
 /* ★수지⑦ — ★그리드 허용목록은 ★그리드가 들고 있다(★렌더와 ★커밋이 ★같은 한 벌을 써야 한다).
    ⛔여기 ★사본을 적지 마라 — ★갈리면 「★커밋은 됐는데 ★렌더에서 사라진다」가 된다. */
 import { GRID_RICH_TEXT_OPTS } from './blocks/grid-block.js';
@@ -392,7 +393,7 @@ function _modalEndEdit(block, host) {
      ★그 문구를 데이터로 굳히면 ★그 블럭은 ★영영 「본문이 안내문구인」 블럭이 된다.
    ★글자 읽기는 ★`mdlReadText`(drag-utils.js) ★한 벌을 ★그대로 쓴다 — ⛔제 사본을 만들지 않는다
      (인용구 글덩이는 ★줄당 `<div class="tb-qt-line">` 이라 ★모달 슬롯과 ★같은 꼴 = 블록 경계가 `\n`).
-   ⛔부분 서식(HTML)은 ★여기서 ★안 다룬다 — ★그건 `c1-②` 범위다(모달은 `nextHtml` 을 같이 커밋한다). */
+   ★372(현빈 12173③ · 0914_t10) — 부분 서식(HTML)도 여기서 같이 커밋한다(모달과 같은 꼴 · 옛 «c1-② 범위» 문장 걷음). */
 function _quoteEndEdit(block, host) {
   if (host.getAttribute('contenteditable') !== 'true') return;
   host.setAttribute('contenteditable', 'false');
@@ -404,13 +405,17 @@ function _quoteEndEdit(block, host) {
   /* ★안내문구를 ★손 안 대고 나갔나 — ★그러면 dataset 은 ★빈 채로 둔다(render 가 다시 흐리게 그린다) */
   const isPh = !!host._qtWasPh && text.trim() === String(before).trim();
   const next = isPh ? '' : text;
-  if (text === before || (block.dataset.text || '') === next) {
+  /* 372(현빈 12173③) — 부분 서식(형광펜 span.tb-hl · ⌘B 등)도 «평문 옆에» textHtml 로 커밋한다(모달 _modalEndEdit 와 같은 꼴).
+     서식이 없으면 빈 값 ⇒ 키를 지운다(옛 평문 길 그대로). ⛔비교에 Html 을 같이 넣는다 — 서식만 바뀐 커밋이 삼켜지지 않게. */
+  const sanitized = !isPh ? sanitizeRichTextHtml(host.innerHTML, QUOTE_RICH_TEXT_OPTS) : '';
+  const nextHtml = (sanitized && richTextHasFormatting(sanitized, QUOTE_RICH_TEXT_OPTS)) ? sanitized : '';
+  if ((text === before || (block.dataset.text || '') === next) && (block.dataset.textHtml || '') === nextHtml) {
     if (isPh) window.renderQuoteBlock?.(block);      // 안내문구 복원만 다시 그린다
     return;
   }
   host.innerText = before;                           // 커밋 «전» DOM 을 편집 전으로
   window.pushHistory?.();                            // ⇒ ⌘Z ★한 걸음(commitQuoteText 는 /^update.*Block$/ 가 아니다)
-  if (window.commitQuoteText?.(block, next)) {
+  if (window.commitQuoteText?.(block, next, nextHtml)) {
     window.renderQuoteBlock?.(block);
     /* ★고른 블럭이면 ★우측 패널도 ★따라온다 — ★«줄 수 안내»(`#qt-lines-hint`)가 ★캔버스와 ★갈리지 않게.
        ★★2026-10-11 현빈 1011t1a-2 로 ★«내용» ★입력칸(옛 `#qt-text`)이 ★사라져 ★따라올 것이 ★★하나 줄었다
@@ -1230,6 +1235,8 @@ function bindBlock(block) {
   if (isShape) {
     // 붙여넣기·⌘D·재로드로 id 가 바뀐 사본의 그라데이션 짝을 다시 잇는다(0919 QA)
     try { window.relinkShapeGradient?.(block); } catch (_) {}
+    /* ★327⑤ 둥근 사각형 — 사본·다시 연 것의 svg 는 새 요소라 크기 감시가 없다 ⇒ 붙은 뒤(레이아웃 뒤) 한 번 다시 그려 감시를 붙인다 · 다른 도형은 손 0 */
+    if (block.dataset.shapeRadius != null || block.dataset.shapeRadiusTl != null) requestAnimationFrame(() => { if (block.isConnected) window.refreshShapeInnerSVG?.(block); });
     /* ★207행 BLOCK-CONVERT ⓐ ③(현빈 GO 261123 · Figma 실측 07) — 이미지 파일을 도형 위에 놓으면 «도형 그대로 + 새 이미지(에셋) 블럭»(칠을 바꾸지 않는다).
        새 블럭 자리 = 도형을 고른 채 addAssetBlock(고른 것 바로 뒤 · 같은 부모) · 그림 = loadImageToAsset(에셋 위 놓기와 같은 길). shortcut: 놓은 «점» 좌표엔 안 둔다 — 필요하면 그때. */
     if (!block._shapeFileDropBound) {
@@ -3225,6 +3232,7 @@ function _bindFrameFlowDrop(ss) {
            프레임 폭(764)이 되거나, 섹션 폭(860)이 그대로 들어와 프레임보다 넓었다 → T-088 클램프 x 범위 [0,0].
            규칙은 grid-block.js fitGridWidthToFreeFrame 한 곳. 모델이 폭을 주면 style.width 가 px 라 아래 줄은 안 탄다. */
         window.fitGridWidthToFreeFrame?.(block, inner);
+        if (block.dataset?.fbW) { block.style.width = block.dataset.fbW + 'px'; block.style.marginLeft = ''; block.style.marginRight = ''; }   // ★330 — _placeInFreeFrame 과 같은 한 줄(Fixed 폭 px 그대로 · 온 폭 마진 걷기 · FD1)
         const w = block.offsetWidth || Math.round(SS_W * 0.5);
         block.style.position = 'absolute';
         block.style.left = (left + _mp.l) + 'px';
@@ -3502,6 +3510,9 @@ function _placeInFreeFrame(el, { frame, x, y }, keep) {
   const kl = op ? (parseFloat(el.style.left) || 0) + (opr.left - r.left) / sc + op.clientLeft - frame.clientLeft : 0;
   const kt = op ? (parseFloat(el.style.top) || 0) + (opr.top - r.top) / sc + op.clientTop - frame.clientTop : 0;
   frame.appendChild(el);
+  /* ★330 — 패딩 제외 Fixed 폭(data-fb-w)을 단 블럭은 자유 프레임(뚫을 패딩 0) 안에선 그 px 폭 그대로 · 온 폭용 마진(calc 반반·-padX)은 걷는다.
+     키는 남긴다(섹션으로 다시 나오면 Fixed 로). 안 걷으면 absolute 안에서 마진 280 이 남아 가운데가 어긋난다(free-frame-drop FD1 · Intel ty-fd1p). */
+  if (el.dataset?.fbW) { el.style.width = el.dataset.fbW + 'px'; el.style.marginLeft = ''; el.style.marginRight = ''; }
   const left = op ? Math.round(kl) : Math.max(0, Math.round((x - r.left) / sc - el.offsetWidth / 2)), top = op ? Math.round(kt) : Math.max(0, Math.round((y - r.top) / sc - el.offsetHeight / 2));
   el.style.position = 'absolute';
   el.style.left = `${left}px`;

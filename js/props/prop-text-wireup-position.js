@@ -5,31 +5,60 @@ import { wirePositionSection as wirePositionPart } from './_position-section.js'
  * width / X / Y (overlay-tb는 호출하지 않음)
  */
 
+import { textFlowBoxOf, applyTextFlowAlign, flowBoxFull } from './prop-text-wireup-align.js';   // 326 덧 — 키 쓰는 문 하나(지디 리뷰 1회차)
+export { textFlowBoxOf };
+
 export function wirePositionSection({ tb }) {
+  document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((btn) => btn.addEventListener('click', () => {
+    if (!applyTextFlowAlign(tb, { l: 'left', c: 'center', r: 'right' }[btn.dataset.floatAlign])) return;   // 자리 상자 없음·절대 = 아무 일 0(이력도 0)
+    btn.parentElement.querySelectorAll('[data-float-align]').forEach((b) => b.classList.toggle('active', b === btn));
+    window.pushHistory?.();   // 한 클릭 = ⌘Z 한 칸(에셋 단추와 같은 push-after)
+    window.scheduleAutoSave?.();
+  }));
   const wNumber = document.getElementById('txt-width-number');
   if (wNumber) {
+    const isItb = tb.classList.contains('icon-text-block');
+    const drawnBox = isItb ? tb : (tb.closest('.frame-block[data-text-frame="true"]') || tb.closest('.row') || tb);   // 376 — 패널 «전 값» = 그리는 폭(prop-text.js currentW 와 같은 상자)
+    /* 376 S4(지디) — 일반 텍스트 «바뀐 것 없음» 비교 기준 = 저장값 data-width(가진 첫 상자: 행 → 글 프레임 → 글) · 없으면 그리는 폭.
+       넘친 옛 870 위에 화면 폭 570 을 치면 건너뛰지 않고 씀 · 아이콘 텍스트 = 블럭 data-width(S5). */
+    const savedW = () => parseInt([tb.closest('.row'), tb.closest('.frame-block[data-text-frame="true"]'), tb].find((e) => e?.dataset.width)?.dataset.width);
+    const readW = () => (isItb ? parseInt(tb.dataset.width) : savedW()) || Math.round(drawnBox.offsetWidth);   // S5(지디) — 아이콘 텍스트도 같은 꼴(블럭 data-width)
     const applyW = v => {
       const row = tb.closest('.row');
       const tf  = tb.closest('.frame-block[data-text-frame="true"]');
-      if (row) {
-        row.style.width     = v + 'px';
-        row.style.maxWidth  = '100%';
-        row.style.margin    = '0 auto';
-        row.style.alignSelf = 'center';
-        row.dataset.width   = v;
-      } else if (tf) {
-        // text-frame이 래퍼인 경우 — text-frame에 width 적용
-        tf.style.width    = v + 'px';
-        tf.style.maxWidth = '100%';
-        tf.dataset.width  = v;
+      if (isItb) {
+        /* 375 ③ — 블럭 폭만(행 폭 그대로) · 흐름이면 행 상한(.icon-text-block max-width:100%)에서 멈춰 쓴 폭 = 그리는 폭 */
+        tb.style.width = v + 'px'; tb.dataset.width = v;
+        const d = tb.offsetWidth; if (d < v) { tb.style.width = d + 'px'; tb.dataset.width = d; }
       } else {
-        tb.style.width = v + 'px';
-        tb.dataset.width = v;
+        const box = row || tf || tb;
+        if (row) {
+          row.style.width     = v + 'px';
+          row.style.maxWidth  = '100%';
+          row.style.margin    = '0 auto';
+          row.style.alignSelf = 'center';
+          row.dataset.width   = v;
+        } else if (tf) {
+          // text-frame이 래퍼인 경우 — text-frame에 width 적용
+          tf.style.width    = v + 'px';
+          tf.style.maxWidth = '100%';
+          tf.dataset.width  = v;
+        } else {
+          tb.style.width = v + 'px';
+          tb.dataset.width = v;
+        }
+        /* 376 ㉯(지디) — 375 ③ 아이콘 텍스트와 같은 꼴: 행 상한(max-width:100%)에 깎였으면 쓴 폭 = 그리는 폭(넘친 저장값 0) */
+        const d = box.offsetWidth; if (d < v) { box.style.width = d + 'px'; box.dataset.width = d; }
       }
       window.scheduleAutoSave?.();
     };
     /* ★표준 Layout(C3) — 칸·라벨 끌기(#txt-width-number-scrub) = 부품 한 벌(범위 안 즉시 · change 잘라 + 이력 한 번 · 빈 칸 되돌림) · 높이 = 자동이라 사슬 없음 */
-    wireLayoutSection({ commit: () => window.pushHistory?.(), w: { numberId: 'txt-width-number', min: 80, max: 860, apply: applyW } });
+    /* 326-r4 ② — 폭을 확정한 뒤 «꽉 참» 이 뒤집혔으면 패널을 다시 그린다(막힘 ↔ 산 단추 · 끄는 동안엔 안 그림) */
+    const refreshFlowRow = () => { const box = textFlowBoxOf(tb), live = !!document.querySelector('#panel-right [data-float-align-row="flow-live"]');
+      if (box && getComputedStyle(box).position !== 'absolute' && live === flowBoxFull(box)) window.showTextProperties?.(tb); };
+    wireLayoutSection({ commit: () => window.pushHistory?.(), w: { numberId: 'txt-width-number', min: 80, max: 860, apply: applyW, read: readW } });   // 375 ③ · 376 «전 값» = 저장값(없으면 그리는 폭)
+    wNumber.addEventListener('change', refreshFlowRow);
+    wNumber.addEventListener('change', () => { wNumber.value = Math.round(drawnBox.offsetWidth); });   // 375 ③ · 376 — 칸 = 그리는 폭(행 상한에 깎였거나 되돌림 갈래가 저장값을 칸에 써도) · 부품 change «뒤»
   }
 
   window.OverlayFloat?.wireFloatAlign?.({ block: tb });   // 현빈 261123 S1-4② — 떠 있는 글자 정렬 6칸(떠 있지 않으면 무동작)

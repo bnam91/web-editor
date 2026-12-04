@@ -14,7 +14,7 @@ import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import os from 'os';
-import { cssGradientToFigmaPaint } from './gradient-paint.mjs';
+import { cssGradientToFigmaPaint, meshPaints } from './gradient-paint.mjs';
 import { applyTextRanges } from './text-ranges.mjs';
 import { cornerRadiusCalls } from './corner-calls.mjs';   // 모서리 따로(7-3)
 import { applyFrameBgCrop } from './frame-bg-crop.mjs';   // 0.9.13 288
@@ -1257,6 +1257,10 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       const [t, r, b, l] = block.strokeSides, ln = (x1, y1, x2, y2, w) => (w > 0 ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w}" fill="none"/>` : '');
       def = { ...def, inner: `<rect x="0" y="0" width="100" height="100" stroke="none"/>` + ln(0, t / 2, 100, t / 2, t) + ln(100 - r / 2, 0, 100 - r / 2, 100, r) + ln(0, 100 - b / 2, 100, 100 - b / 2, b) + ln(l / 2, 0, l / 2, 100, l) };
     }   // 선·화살표 <line> 의 자기 속성이 물려받기를 이긴다(캔버스와 같은 손)
+    /* ★327⑤ 둥근 사각형(radius) = 보내는 쪽이 실어 준 캔버스 path 하나(식 두 벌 금지 · 별 starPolygons 선례) — 숫자·M/H/V/A/L/Z 만 + 캔버스가 붙이는 fill·filter url(#id) 둘만(리뷰 ③ · 글자를 SVG 에 꽂으므로 꼴 검사 · 닻 ^$ · 따옴표·<> 못 끼움) · 꼴 틀리면 옛 rect · 면별 굵기보다 이김(캔버스와 같은 손) */
+    if (type === 'rectangle' && Number(block.radius) >= 0 && typeof block.shapeInner === 'string' && /^<path d="[MHVALZ0-9 .\-]+"( fill="url\(#[\w-]+\)")?( filter="url\(#[\w-]+\)")?\s*\/?>(<\/path>)?$/.test(block.shapeInner)) {
+      def = { ...def, inner: block.shapeInner };
+    }
     const gOpen = rot ? `<g transform="rotate(${rot} ${cxv} ${cyv})">` : '';
     const gClose = rot ? `</g>` : '';
     const defsTag = gradDef ? `<defs>${gradDef}</defs>` : '';
@@ -1823,6 +1827,10 @@ for (let si = 0; si < sections.length; si++) {
     continue;
   }
   run('set_fill_color', { nodeId: secFrame.id, color: hex(section.background || '#ffffff') });
+  // 122 섹션 배경 메시 — 칠 5겹(SOLID 평균 + RADIAL 4)으로 갈아 끼움 · 꼴 틀림이면 set_fills 를 안 부르고, 옛 플러그인(set_fills 없음)이면 run 이 null → 둘 다 위 평균색 단색 그대로
+  const _mp = section.bgMesh ? meshPaints(section.bgMesh) : null;
+  if (section.bgMesh && !_mp) console.log('   ⚠️ 메시 꼴 틀림 → 평균색 단색');
+  if (_mp && !run('set_fills', { nodeId: secFrame.id, paints: _mp })) console.log('   ⚠️ 메시 칠 실패(옛 플러그인?) → 평균색 단색');
   // 섹션 배경 이미지(텍스처 등) 있으면 image fill 적용
   if (section.bgImage) {
     const st = section.bgImage.startsWith('data:') ? 'base64' : 'url';
