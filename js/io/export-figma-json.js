@@ -1158,7 +1158,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         if (t.parentElement && t.parentElement.closest('.tb-qt-line')) return;
         if (t.parentElement && t.parentElement.closest(_LIVE_TXT)) return;   // 칸 글·아이콘텍스트 «안»의 서식 span(tb-hl 등)은 그 줄이 이미 실었다
         if (isStillPlaceholderText(t)) return;   // 0.9.13 — 옛 그리드 기본 칸 «내용을 입력하세요.» 등 안내 글(data-is-placeholder · 글이 안내문과 같을 때만) = 산출에 안 실음(PNG hidePlaceholderTextForCapture 와 같은 판정)
-        const tx = (t.innerText || '').trim();
+        const tx = (t.tagName === 'UL' ? [...t.children].map(li => li.textContent.trim()).join('\n') : (t.innerText || '')).trim();   // 374 — 불릿은 li 마다 한 줄(떨어진 사본에선 innerText 가 li 사이 줄바꿈을 잃는다)
         if (tx) { const cs = (typeof window.getComputedStyle === 'function') ? window.getComputedStyle(t) : {};
           texts.push({ t: tx, fs: parseInt(cs.fontSize) || 24, color: cs.color || '#111111',
             x: parseFloat(t.style.left) || 0, y: parseFloat(t.style.top) || 0, ...(t.matches(_LIVE_TXT) ? _ltPos(t) : null) }); }
