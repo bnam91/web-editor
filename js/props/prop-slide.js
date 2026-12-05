@@ -140,12 +140,10 @@ export function showSlideProperties(block, opts = {}) {
       ${_dotsRowsHTML(st.layout)}
       <div class="prop-row">
         ${checkHTML({ id: 'sld-scroll-fix', label: '스크롤 고정', checked: block.dataset.scrollX })}
-      </div>`}`),
-      /* SLIDE-PADDING-EXCLUDE-01 — 에셋·인증서 «패딩 제외»와 같은 줄(prop-row + check 부품) */
-      sec('padding', canFB ? `
+      </div>`}${/* g3#26(지디 · layout_v1.4 2군) — «패딩 제외» = Layout 맨 아래 · 같은 줄·부품·id · 체크 하나뿐이던 Padding 절 걷음 */ canFB ? `
       <div class="prop-row">
         ${checkHTML({ id: 'sld-fullbleed', label: '패딩 제외', checked: block.dataset.fullBleed === 'true' })}
-      </div>` : ''),
+      </div>` : ''}`),
       sec('appearance', appearanceSectionHTML({ prefix: 'sld', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'sld' }) }),   // A4 Opacity(블럭) · B13 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)
       sec('export', animGifBtnHTML(), { id: 'sld-anim-section' }),
       sec('position', positionSectionHTML({ prefix: 'sld', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'sld', ialId: 'sld-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
