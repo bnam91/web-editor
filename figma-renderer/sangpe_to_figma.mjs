@@ -152,6 +152,9 @@ function parseTextShadowToEffects(ts) {
   return effects.slice(0, 8);
 }
 
+/* FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 보내는 쪽 effects(DROP_SHADOW/INNER_SHADOW · export-figma-json fxEffectsOf)를 그 블럭 «바깥 노드»에 한 번 · 없으면 명령 0(옛 그대로) */
+const _setFx = (nodeId, block) => { if (nodeId && Array.isArray(block?.effects) && block.effects.length) run('set_effects', { nodeId, effects: block.effects.slice(0, 8) }); };
+
 // ─── textAlign 변환 ──────────────────────────────────────────────
 const ALIGN_MAP = { left: 'LEFT', center: 'CENTER', right: 'RIGHT', start: 'LEFT', end: 'RIGHT' };
 function toFigmaAlign(align) {
@@ -297,7 +300,9 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       : { x: fx, y, width: fw, height: fh, name: `frame_${block.id || ''}`, parentId });
     if (!frame) return fh;
     applyBorder(frame.id, block.border);   // 표준 Stroke 4-3 — 프레임 테두리(없으면 옛 명령 그대로)
-    if (block.shadow) run('set_effects', { nodeId: frame.id, effects: [{ type: 'DROP_SHADOW', color: hex(block.shadow.color), offset: { x: 0, y: +block.shadow.y || 0 }, radius: +block.shadow.blur || 0, spread: 0, visible: true, blendMode: 'NORMAL' }] });
+    /* 슬라이드 칸 그림자(block.shadow) + 블럭 그림자(block.effects · FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01)를 한 번에(set_effects 는 덮어쓰기라 두 번 ⛔) */
+    const _frFx = [...(block.shadow ? [{ type: 'DROP_SHADOW', color: hex(block.shadow.color), offset: { x: 0, y: +block.shadow.y || 0 }, radius: +block.shadow.blur || 0, spread: 0, visible: true, blendMode: 'NORMAL' }] : []), ...(Array.isArray(block.effects) ? block.effects : [])];
+    if (_frFx.length) run('set_effects', { nodeId: frame.id, effects: _frFx.slice(0, 8) });
     const bgc = (block.bg || '').trim();
     // 프레임 배경: #hex 뿐 아니라 rgb()/rgba()도 파싱(예: 카드 rgba(255,255,255,.55) — 이전엔 미파싱→투명 드롭으로 카드 사라짐).
     let _fc = null;
@@ -871,6 +876,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       clipsContent: block.clip !== false,   // ★FIGMA-ASSET-CLIP-OFF-AND-CROP-MISMATCH-01 — «내용 자르기» 끔 = false · 늘 명시(Figma 기본값 true 에 기대지 않는다)
     });
     if (node) applyBorder(node.id, block.border);   // 표준 Stroke 4-3 — 에셋 테두리
+    _setFx(node?.id, block);   // FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 그림 그림자 = image_ 프레임(투명 PNG 윤곽 폴백 = 새 줄)
     /* F8 ①(시트 81행 · 지디 261125) — 에셋 배경색 = 프레임 자기 칠(빈 칸·투명 PNG 사이로 보이는 그 색 · D33) · 숨김 = 이 칠만 눈 끔
        bg 없으면(키 없음·transparent) 이 갈래 0 = 옛 명령 그대로 */
     const _abg = node && !block.redact && (block.bg || '').trim();
@@ -1270,6 +1276,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       run('set_fill_color', { nodeId: wrap.id, color: { r: 1, g: 1, b: 1, a: 0 } });
       const node = run('create_node_from_svg', { svg, parentId: wrap.id, x: 0, y: 0 }, { timeout: 12000 });
       if (node) run('resize_node', { nodeId: node.id, width: w, height: h });
+      _setFx(node?.id || wrap?.id, block);   // 도형 그림자 = svg 노드(윤곽) · 없으면 감싼 프레임
       /* FX-GRADIENT-GAZE-01 원뿔형 — SVG 엔 conic 이 없어 위 SVG 는 linear 대역(투명 정지점)이다 ⇒ 칠이 있는 벡터 자식마다 모델의 GRADIENT_ANGULAR 를 덮어 쓴다 */
       if (node && def.fill && block.gradientModel && block.gradientModel.type === 'conic') {
         const paint = cssGradientToFigmaPaint(block.gradientModel, w, h);
@@ -1707,6 +1714,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
           });
         }
         const vn = run('create_node_from_svg', { svg: vsvg, parentId: frame.id, x: 0, y: 0 }, { timeout: 15000 });
+        if (block.kind === 'vector') _setFx(vn?.id, block);   // 벡터 그림자 = svg 노드(윤곽 · 지디 ⓐ) · 프레임에 걸면 상자 그림자
         if (vn) run('resize_node', { nodeId: vn.id, width: vw, height: vh });
         /* F7 숨김 — 브리지 = 칠 있는 벡터(몸 path)마다 칠 눈 끔(도형과 같은 걸음) · 쿠폰·줌은 보낸 svg 가 «캔버스가 숨김으로 그린 그림»(몸 칠 이미 투명)이라 걷지 않음
            ⛔걸으면 쿠폰 스텁(다른 부위 색) 칠까지 끈다 · 한계: 쿠폰·줌 숨김은 Figma 에서 «칠 눈 꺼짐»이 아니라 «칠 없음»으로 보임(색을 svg 가 안 실음) */

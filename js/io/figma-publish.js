@@ -203,6 +203,7 @@ async function doFigmaUpload() {
   const _msgs = [_built.unresolvedAssets ? window.missingImageText?.(_built.unresolvedAssets) : '', window.flipNotExportedText?.(selectedIds.map((id) => document.getElementById(id)))].filter(Boolean);
   if (_msgs.length) window.showToast?.(_msgs.join(' · '));
   window.figmaGrainNotice?.(selectedIds.map((id) => document.getElementById(id)).filter(Boolean));   // IMG-FX-GRAIN-01 — 고른 섹션의 그레인은 Figma 로 안 나감
+  window.figmaReflectNotice?.(selectedIds.map((id) => document.getElementById(id)).filter(Boolean));   // FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 반사도 같은 꼴
 
   function showDone(success, text) {
     spinnerEl.style.display = 'none';
