@@ -2,7 +2,7 @@
  *  ★0.9.14 = Design/Component 탭 줄은 범위 26 상태에만: 01~08 · 10 · 11 · 12 · 13 · 14~19 · 26 · 28 · 56 · 69 · 70 · 71 · 74 · 75
  *  S1 범위 안 = 탭 줄 있음(이름표 바로 아래)
  *  S2 범위 밖 = 탭 줄 0 · data-rp-view 0 · Component 몸 0
- *  S3 범위 밖 = 패널 바이트가 «409② 전»과 같음 — 같은 판에서 _panel-frame.js 의 mountPanelTabs 부르기 한 줄만 걷어 실은 핀 페이지(route)와 같은 장면을 견줌
+ *  S3 범위 밖 = 패널 바이트가 «409② 전»과 같음 — 같은 판에서 _panel-frame.js 의 mountPanelTabs 부르기 한 줄만 걷어 실은 핀 페이지(하네스 overlay)와 같은 장면을 견줌 · 핀 페이지 = 모든 상태 탭 줄 0(핀이 먹은 증거)
  *     (409② 가 패널에 하는 일 = 그 한 줄뿐 · 7bc524c4c 뒤 1c75c1e8b 도 그 파일을 고쳐 옛 파일 통째 싣기는 안 씀)
  *  상태 추가식·고르기 = check-census.dom.spec.js 그대로 옮김
  *  양성대조: 바탕 64715cd95(범위 없음) = 범위 밖 S2·S3 빨강 · 범위 안 S1 초록 */
@@ -13,10 +13,11 @@ const { bootApp } = require('./_root-harness.js');
 test.describe.configure({ mode: 'serial' });
 const SCOPE = ['01', '02', '03', '04', '05', '06', '07', '08', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '26', '28', '56', '69', '70', '71', '74', '75'];
 const CALL = 'if (propPanel.querySelector) mountPanelTabs(block, sections);';
-async function pinOld(page) {   // 409② 전 = 탭 부르기 한 줄 걷음(다른 바이트 그대로)
-  let hit = 0;
-  await page.route('**/js/props/_panel-frame.js', async (route) => { const r = await route.fetch(); const s = await r.text(); hit += s.split(CALL).length - 1; await route.fulfill({ response: r, body: s.split(CALL).join('') }); });
-  return () => hit;
+/* 409② 전 = 탭 부르기 한 줄 걷은 _panel-frame.js 를 하네스 overlay 로 실음(route 덧대기 ⛔ — 하네스 route 가 나중이라 먼저 돌아 못 끼움 · 수지맥 hit 0 실측) */
+const { ROOT } = require('./_root-harness.js');
+function pinOld() {
+  const s = fs.readFileSync(path.join(ROOT, 'js/props/_panel-frame.js'), 'utf8');
+  return { n: s.split(CALL).length - 1, overlay: new Map([['/js/props/_panel-frame.js', Buffer.from(s.split(CALL).join(''))]]) };
 }
 const ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='currentColor'/></svg>";
 const STATES = [
@@ -138,14 +139,15 @@ GROUPS.forEach((grp, gi) => {
     test.setTimeout(360000);
     await page.setViewportSize({ width: 1500, height: 1100 });
     const old = await browser.newPage(); await old.setViewportSize({ width: 1500, height: 1100 });
-    const hit = await pinOld(old);
-    await bootApp(page); await bootApp(old);
-    expect(hit(), '[전제] 핀 페이지 = 탭 부르기 한 줄 걷음').toBe(1);
+    const pin = pinOld();
+    expect(pin.n, '[전제] 핀 파일 = 탭 부르기 한 줄 걷음').toBe(1);
+    await bootApp(page); await bootApp(old, { overlay: pin.overlay });
     const bad = [], errs = [];
     for (const st of grp) {
       let a, o;
       try { a = await runState(page, st); o = await runState(old, st); } catch (e) { errs.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 160)); continue; }
       const inS = SCOPE.includes(st[0]), same = a.h === o.h;
+      if (o.tabs) bad.push(`[전제] ${st[0]} ${st[1]} 핀 페이지에 탭 줄 — 핀이 안 먹음`);   // 핀(409② 전) = 어느 상태도 탭 줄 0
       ROWS.push({ nn: st[0], name: st[1], scope: inS, tabs: a.tabs, same });
       if (inS && !(a.tabs && a.afterLabel)) bad.push(`S1 ${st[0]} ${st[1]} 범위 안인데 탭 줄 ${a.tabs ? '자리 틀림' : '없음'}`);
       if (!inS && (a.tabs || a.view || a.compBody)) bad.push(`S2 ${st[0]} ${st[1]} 범위 밖인데 탭 줄 ${a.tabs} · view ${a.view} · 몸 ${a.compBody}`);
