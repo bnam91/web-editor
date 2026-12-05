@@ -22,21 +22,23 @@ async function scene(page, add, cls, show) {
 }
 const reopen = (page) => page.evaluate(() => window[window.__show](window.__b));
 const count = (page, sel) => page.evaluate((sel) => document.querySelectorAll('#panel-right ' + sel).length, sel);
+/* 항목 수 = 블럭 데이터(패널은 고른 항목 하나만 삭제 단추를 보임 · 수지맥 1판 [전제] 1) */
+const items = (page, k) => page.evaluate((k) => ({ step: () => JSON.parse(window.__b.dataset.steps || '[]').length, banner02: () => window._bn2Lines.read(window.__b).length })[k](), k);
 async function undo(page) { await page.evaluate(() => { document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+z'); }
 
-for (const [name, add, cls, show, sel, grow] of [
-  ['스텝', 'addStepBlock()', 'step-block', 'showStepProperties', '.stb-del-btn', '#stb-add-step'],
-  ['배너02 줄', 'addBanner02Block()', 'banner02-block', 'showBanner02Properties', '[data-line-remove]', '#bn2-line-add'],
+for (const [name, add, cls, show, sel, grow, k] of [
+  ['스텝', 'addStepBlock()', 'step-block', 'showStepProperties', '.stb-del-btn', '#stb-add-step', 'step'],
+  ['배너02 줄', 'addBanner02Block()', 'banner02-block', 'showBanner02Properties', '[data-line-remove]', '#bn2-line-add', 'banner02'],
 ]) {
   test(`W ${name} — 누름 = 하나 지움 · ⌘Z 한 번 = 되살림`, async ({ page }) => {
     const errs = await scene(page, add, cls, show);
-    if (await count(page, sel) < 2) { await page.click('#panel-right ' + grow); await reopen(page); }
-    const n0 = await count(page, sel);
+    if (await items(page, k) < 2) { await page.click('#panel-right ' + grow); await reopen(page); }   // 사람 길(패널 더하기 단추)
+    const n0 = await items(page, k);
     expect(n0, `[전제] ${name} 항목 둘 이상`).toBeGreaterThanOrEqual(2);
     await page.locator('#panel-right ' + sel).first().click();
-    await expect.poll(async () => { await reopen(page); return count(page, sel); }, { message: `${name} 누름 = 하나 지움`, timeout: 5000 }).toBe(n0 - 1);
+    await expect.poll(() => items(page, k), { message: `${name} 누름 = 하나 지움`, timeout: 5000 }).toBe(n0 - 1);
     await undo(page);
-    await expect.poll(async () => { await reopen(page); return count(page, sel); }, { message: `${name} ⌘Z 한 번 = 되살림`, timeout: 5000 }).toBe(n0);
+    await expect.poll(() => items(page, k), { message: `${name} ⌘Z 한 번 = 되살림`, timeout: 5000 }).toBe(n0);
     expect(errs, errs.join('\n')).toEqual([]);
   });
 }
@@ -45,18 +47,24 @@ for (const [name, add, cls, show, sel, grow] of [
 const SITES = [
   ['채팅 메시지', "addChatBlock({ messages: [{ text: 'a', align: 'left' }, { text: 'b', align: 'right' }] })", 'chat-block', 'showChatProperties', '.chb-del-btn'],
   ['비교 행', 'addComparisonBlock()', 'comparison-block', 'showComparisonProperties', '.cmp-row-del'],
-  ['비교 칼럼', 'addComparisonBlock()', 'comparison-block', 'showComparisonProperties', '.cmp-col-del'],
+  ['비교 칼럼', "addComparisonBlock({ cols: [{ title: 'A', rows: [{ type: 'text', text: 'a' }] }, { title: 'B', rows: [{ type: 'text', text: 'b' }] }, { title: 'C', rows: [{ type: 'text', text: 'c' }] }] })", 'comparison-block', 'showComparisonProperties', '.cmp-col-del'],   // 칼럼 셋(canDelete = N > 2)
   ['그라데이션 블럭 스톱', 'addGradientBlock()', 'gradient-block', 'showGradientProperties', '.grad-stop-del'],
   ['그래프 마디(막대)', "addGraphBlock({ chartType: 'bar-v' })", 'graph-block', 'showGraphProperties', '.grb-data-del-btn'],
   ['그래프 항목(파이)', "addGraphBlock({ chartType: 'pie' })", 'graph-block', 'showGraphProperties', '.grb-data-del-btn[data-index]'],
   ['슬라이드 칸', 'addSlideBlock()', 'slide-block', 'showSlideProperties', '.sld-cell-del'],
-  ['슬라이드 사진', "addSlideBlock({ cellMode: 'photo' })", 'slide-block', 'showSlideProperties', '.sld-del'],
+  ['슬라이드 사진', "addSlideBlock({ cellMode: 'photo' })", 'slide-block', 'showSlideProperties', '.sld-del', 'photo'],   // 사진 한 장 = #sld-add 파일 고르기(slide-block spec 길)
   ['스텝', 'addStepBlock()', 'step-block', 'showStepProperties', '.stb-del-btn'],
   ['배너02 줄', 'addBanner02Block()', 'banner02-block', 'showBanner02Properties', '[data-line-remove]'],
 ];
-for (const [name, add, cls, show, sel] of SITES) {
+const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+for (const [name, add, cls, show, sel, extra] of SITES) {
   test(`C ${name} — 삭제 단추 계산 색 빨강 아님`, async ({ page }) => {
     const errs = await scene(page, add, cls, show);
+    if (extra === 'photo') {
+      const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#sld-add')]);
+      await fc.setFiles([{ name: 'p.png', mimeType: 'image/png', buffer: PNG1 }]);
+      await expect.poll(() => count(page, sel), { message: '[전제] 사진 줄 삭제 단추', timeout: 5000 }).toBeGreaterThan(0);
+    }
     const r = await page.evaluate((sel) => {
       const b = document.querySelector('#panel-right ' + sel); if (!b) return null;
       const probe = document.createElement('span'); probe.style.color = 'var(--ui-danger)'; document.body.appendChild(probe);
