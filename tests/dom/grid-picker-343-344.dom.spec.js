@@ -6,6 +6,7 @@
  *   P4 343 행 높이 = 같은 세 칸 꼴 [Row height | N행 | 엔드슬롯] · 꺾쇠 머리 없음 · 몸에 N 다시 안 나옴(지디 판정 261205 ①)
  *   P5 344 Layout 맨 위 = 그리드 피커 머리(Layout 묶음 첫 줄 · Width 줄보다 앞)
  *   P6 344 Width 줄 하나 — W 칸과 Width sizing(#grd-width-mode) 가 같은 줄(.ui-s2-main 하나) 안
+ *   P7 341ⓐ 블럭 배경 Fill 머리 ＋ title = «블럭 배경 칠 더하기»(지디 261201 ⓐ · 꼴 무변)
  *   무변: 저장 키 — 패널을 그렸다고 블럭 dataset 이 바뀌지 않는다(P0 · 바탕에서도 초록)
  * 하네스 = grid-panel-fold.dom.spec.js 그대로(앱 안 띄움 · 레포 파일만 크로미움).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js grid-picker-343-344
@@ -166,5 +167,11 @@ test('P5 344 Layout 맨 위 = 그리드 피커 머리(Width 줄보다 앞)', asy
 test('P6 344 Width 줄 하나 — W 칸과 Width sizing 이 같은 줄', async ({ page }) => {
   const errs = await boot(page); const r = await mountRead(page);
   expect.soft(r.widthSameRow, '#grd-width-number 와 #grd-width-mode 가 다른 줄').toBe(true);
+  expect(errs).toEqual([]);
+});
+test('P7 341ⓐ 블럭 배경 Fill 머리 ＋ title «블럭 배경 칠 더하기»', async ({ page }) => {
+  const errs = await boot(page); await mountRead(page);
+  const t = await page.evaluate(() => document.getElementById('grd-bbg-fill-add')?.getAttribute('title') ?? null);
+  expect(t, '블럭 배경 ＋(#grd-bbg-fill-add) title').toBe('블럭 배경 칠 더하기');
   expect(errs).toEqual([]);
 });
