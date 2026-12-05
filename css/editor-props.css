@@ -120,6 +120,11 @@
 .prop-tpl-form { display: flex; flex-direction: column; gap: var(--ui-space-1); }
 .prop-tpl-form[hidden] { display: none; }
 .prop-tpl-folder { width: 100%; }
+/* 우측 패널 Design / Component 탭(STD-SECTION-SHARED-PARTS-01 ② · 꼴 = 시안 a1828b8 #comptab) — 부품 = .panel-tabs/.panel-tab 그대로 · 글자 = _panel-tree.css 「패널 머리 글자」 한 규칙
+   Component 0 블럭 = 흐림(disabled) · Component 보기 = Design 절 숨김(탭 줄 든 이름표 상자 · Component 몸만 남김) · 탭 줄 없는 패널엔 안 먹음(:has) */
+.prop-panel-tabs .panel-tab { gap: var(--ui-space-1); font-family: inherit; }
+.prop-panel-tabs .panel-tab:disabled { opacity: var(--ui-disabled-opacity); cursor: default; }
+.panel-body[data-rp-view="component"]:has(.prop-panel-tabs) > :not(.prop-comp-body):not(.prop-panel-tabs):not(:has(.prop-panel-tabs)) { display: none; }
 /* panel-frame:END ════════════════════════════════════════════════════════════════════════ */
 /* Effects ＋ 메뉴(시안 v8/v10 .mk8-menu 값 — 머리 오른쪽 아래에 뜨는 앱 메뉴 꼴 · 항목 = .fp-menu-item) */
 .prop-sec-head:has(> .prop-fx-menu) { position: relative; }

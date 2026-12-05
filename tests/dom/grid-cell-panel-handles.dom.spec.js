@@ -1565,7 +1565,10 @@ test('G2 ★델타 — 순증·줄바 밀림·가로 잘림·색칸 폭이 기�
   const g = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf8')).metrics;
   expect(errs).toEqual([]);
 
-  const d = (k) => now[k] - g[k];
+  /* ★기대 바뀜(409② · 지디 (가)) — 우측 패널 Design/Component 탭 줄이 패널 맨 위에 선다 → 순증·줄바 밀림에서 «그 판 실측» 탭 줄 높이만 뺀다(상수 0 · 합격선 60 그대로) */
+  const tabH = await page.evaluate(() => { const t = document.querySelector('#panel-right .prop-panel-tabs'); return t ? t.getBoundingClientRect().height : 0; });
+  console.log(`[G2] 탭 줄 실측 높이 ${tabH}px`);
+  const d = (k) => now[k] - g[k] - ((k === 'scrollHeight' || k === 'lineBarBottom') ? Math.round(tabH) : 0);
   const report = ['   [절대값 — 보고만, 합격선 없음]',
     `     scrollHeight ${g.scrollHeight} → ${now.scrollHeight} (clientHeight ${now.clientHeight})`,
     `     줄바 아랫변 ${g.lineBarBottom} → ${now.lineBarBottom} · 색칸 ${g.colorFieldN}개 최소폭 ${now.colorFieldMinW}`,

@@ -19,22 +19,24 @@ import { SECTION_ORDER, SECTION_TITLE, isValidSectionTitle, sectionOrderFor, sec
  *   (지디 A11 선례 = Figma Selection colors · A1 «글자색은 Fill 아님» · Typography 는 글 하나의 색) · 칸 = 부르는 쪽이 쓰던 색 칸 그대로(id·배선·저장 무변)
  *   data-own = 판정기가 색 칸을 fill 로 읽지 않게(_section-spec.js 명시 덮어쓰기) · 쓰는 곳: prop-chat · prop-simple-card · 다음 = asks A11 인포카드 */
 /** rows = [{ label, html, title? }] → 절 몸 HTML. 부르는 쪽이 sec('selection', …) 로 감싼다 · 빈 rows = '' (절 안 그림). */
-export function selectionColorsSectionHTML(rows, { wrapStyle = '' } = {}) {
+/* 표준 꼴 갈래 자리(409 ⑩ⓐ · 지디) — 부르는 쪽이 { std: true } 를 넘긴 부품만 뿌리에 data-std-form 표(참 true 만) · 새 동작 0 · ③·④ 고침이 이 표 위에 얹는다 */
+const _frameStdMark = (std) => (std === true ? ' data-std-form=""' : '');
+export function selectionColorsSectionHTML(rows, { wrapStyle = '', std } = {}) {
   if (!rows.length) return '';
-  return `<div data-own="selection"${wrapStyle ? ` style="${wrapStyle}"` : ''}>${rows.map(({ label, html, title }) => `
+  return `<div data-own="selection"${_frameStdMark(std)}${wrapStyle ? ` style="${wrapStyle}"` : ''}>${rows.map(({ label, html, title }) => `
       <div class="prop-color-row"${title ? ` title="${escHtml(title)}"` : ''}>
         <span class="prop-label">${escHtml(label)}</span>
         ${html}
       </div>`).join('')}</div>`;
 }
 
-export function sec(key, html, { title, headTools = '', id } = {}) {
+export function sec(key, html, { title, headTools = '', id, std } = {}) {
   if (!SECTION_ORDER.includes(key)) throw new Error(`[panel-frame] 모르는 절 key: ${key}`);
   const t = title ?? SECTION_TITLE[key];
   if (key === 'special' && !title) throw new Error('[panel-frame] special 절은 title 이 필수다');
   if (!isValidSectionTitle(t)) throw new Error(`[panel-frame] 절 제목 규칙 위반(영어 Title Case/약어 1~2단어 · 한글/괄호/기호 없음): ${t}`);
   html = html ?? '';
-  return { key, html, title: t, headTools, id };
+  return { key, html, title: t, headTools, id, std: std === true };
 }
 
 /* ── 시안 v10(현빈 GO 261120 «다 넣어 시안대로») — 머리 둘을 줄인다 ───────────────────────────────
@@ -86,7 +88,7 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
       /* 겉 = 머리 하나(data-sec 없음 · data-sec-group) · 몸 = 옛 절 그대로의 .prop-section[data-sec](id · 몸 id · data-sec-state) — closest('.prop-section[data-sec]') 이 key 를 그대로 준다 */
       out.push(`
     <div class="prop-section prop-sec-group" data-sec-group="${group.map((g) => g.key).join(' ')}"${ord} id="${s.id}-group">${head(s.id, SECTION_TITLE.layout, group.map((g) => g.headTools).join(''))}${group.map((g) => `
-      <div class="prop-section prop-sec-part" data-sec="${g.key}" data-sec-state="${g.stKey}" data-title="${g.title}"${ord} id="${g.id}">${multi && GROUP_SUB[g.key] && !_ownsLabels(g.html) ? `
+      <div class="prop-section prop-sec-part" data-sec="${g.key}" data-sec-state="${g.stKey}" data-title="${g.title}"${_frameStdMark(g.std)}${ord} id="${g.id}">${multi && GROUP_SUB[g.key] && !_ownsLabels(g.html) ? `
       <div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">${GROUP_SUB[g.key]}</span></div>` : ''}
       <div class="prop-sec-body" id="${g.id}-body">${g.html}
       </div>
@@ -95,7 +97,7 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
       continue;
     }
     out.push(`
-    <div class="prop-section" data-sec="${s.key}" data-sec-state="${s.stKey}"${ord} id="${s.id}">${head(s.id, s.title, s.headTools)}
+    <div class="prop-section" data-sec="${s.key}" data-sec-state="${s.stKey}"${_frameStdMark(s.std)}${ord} id="${s.id}">${head(s.id, s.title, s.headTools)}
       <div class="prop-sec-body" id="${s.id}-body">${s.html}
       </div>
     </div>`);
@@ -119,8 +121,46 @@ export function renderPanel(block, { header = '', sections = [], panel = '' } = 
   _renderGen++;
   const tpl = blockTemplateSection(block, sections);
   propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel });
+  if (propPanel.querySelector) mountPanelTabs(block, sections);   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다
   if (tpl) wireBlockTemplate(block);
   return propPanel;
+}
+
+/* ── 우측 패널 Design / Component 탭 틀(STD-SECTION-SHARED-PARTS-01 ② · 지디 12455 · 꼴 = 시안 a1828b8 #comptab) ──────────
+ *  탭 줄 = 앱 .panel-tabs / .panel-tab(왼쪽 패널 탭과 같은 부품) · 블럭 이름표(.prop-block-label) 바로 아래.
+ *  Component 절 = content · kind · special:*(GIF · Layout Guide 빼고 — 12407 표준 절과 같은 이름 = Design).
+ *  그 절이 0 인 블럭 = Component 탭 흐림 · disabled · title 한 줄(현빈 12431 ⑦ (가)) · 몸통 글 0.
+ *  ★틀만: Design = 지금 패널 그대로(절·마크업·배선 손 0) · Component 몸 = 비어 있음(채우기 = 다음 단계 ③~⑥).
+ *  ★탭 고름 저장 0(UI 만) — 같은 블럭을 다시 그리면 유지 · 블럭이 바뀌면 Design. */
+export const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';
+const _isCompKey = (s) => s.key === 'content' || s.key === 'kind' || (s.key === 'special' && s.title !== 'GIF' && s.title !== 'Layout Guide');
+/** 그 패널에 Component 절이 있나 — 틀이 그리는 절(빈 절 = 안 그림)만 센다. */
+export function panelHasComp(sections = []) {
+  return sections.some((s) => s && typeof s === 'object' && _isCompKey(s) && (String(s.html ?? '').trim() !== '' || String(s.headTools ?? '').trim() !== ''));
+}
+/** 탭 줄 HTML(순수) — tab = 'design' | 'component'. */
+export function panelTabsHTML(hasComp, tab = 'design') {
+  const b = (k, name, extra = '') => `<button type="button" class="panel-tab${tab === k ? ' active' : ''}" role="tab" data-rp-tab="${k}" aria-selected="${tab === k}"${extra}>${name}</button>`;
+  return `<div class="panel-tabs prop-panel-tabs" role="tablist">${b('design', 'Design')}${b('component', 'Component', hasComp ? '' : ` disabled aria-disabled="true" title="${COMP_NONE_WHY}"`)}</div>`;
+}
+let _tabBlock = null, _tab = 'design';
+function mountPanelTabs(block, sections) {
+  const has = panelHasComp(sections);
+  if (block !== _tabBlock) { _tabBlock = block; _tab = 'design'; }
+  if (!has) _tab = 'design';
+  const lab = propPanel.querySelector('.prop-block-label');
+  if (lab) lab.insertAdjacentHTML('afterend', panelTabsHTML(has, _tab)); else propPanel.insertAdjacentHTML('afterbegin', panelTabsHTML(has, _tab));
+  _setPanelTab(_tab);
+  propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) _setPanelTab(b.dataset.rpTab); }));   // 단추마다(패널 위임 0 · F6) — 그릴 때마다 새 단추
+}
+function _setPanelTab(k) {
+  _tab = k;
+  propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => { const on = b.dataset.rpTab === k; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+  // Component 몸은 고를 때만 둔다 — 늘 끝에 두면 마지막 절이 :last-child(패널 끝 여백)를 잃어 Design 이 바탕과 달라진다
+  const body = propPanel.querySelector('.prop-comp-body');
+  if (k === 'component' && !body) propPanel.insertAdjacentHTML('beforeend', '<div class="prop-comp-body" role="tabpanel" aria-label="Component"></div>');
+  else if (k !== 'component' && body) body.remove();
+  if (k === 'component') propPanel.setAttribute('data-rp-view', 'component'); else propPanel.removeAttribute('data-rp-view');   // Design 숨김 = css 「패널 절」 블록
 }
 
 /* ── Q37(시안 v10 «제안» 꼴 · 현빈 GO 261120) — 블록 저장을 «Template» 절로 ────────────────────────────

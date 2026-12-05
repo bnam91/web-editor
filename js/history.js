@@ -297,6 +297,7 @@ function _settleFx() {
 }
 function pushHistory(action = '작업', sideEffects = null) {
   if (_historyPaused) return;
+  window.OverlayFloat?.reconcileLayers?.();   // 371 리뷰 r1 M1·M2 — 떠 있는 것 지움·순서·묶기·섹션 옮김 뒤 흐름 층 닻을 스냅샷 «전»에 맞춘다(키 없는 문서는 안 씀)
   _settleFx();   // 한 프레임 뒤에 쓰는 파생값(반사 여백 · 도형 그림자 filter)을 칸에 찍기 전에 맞춘다
   /* ★130 싼 게이트(2026-10-26 · 지디 처방) — 아래 «무변화 차단»(_sameEdit · _videoPendingKey · settings)이 버릴 게 «확실»하면 직렬화 «앞»에서 돌아간다.
      까닭(실측 · 21943f57 · 수지 저장본): 끌기 «시작 표본»은 꼭대기와 같은 상태라 늘 버려지는데, 버리려고 프로젝트 통째 직렬화(첫 틱 2.3~2.5s).
@@ -733,6 +734,7 @@ function redo() {
 }
 
 function clearHistory() {
+  window.OverlayFloat?.reconcileLayers?.();   // 371 리뷰 r2 N7 — 열 때 층을 다시 읽는다(첫 push 전 패널·⌘] 가 낡은 값을 안 읽게 · 키 없는 문서는 쓰기 0)
   // 초기 상태를 스냅샷으로 저장해 첫 번째 액션도 Undo 가능하게 함
   // 프로젝트 격리: 이전 프로젝트에서 누적된 원격 키 잔량을 버린다(빈 셋으로 초기화).
   _remoteSinceCheckpoint = new Set();

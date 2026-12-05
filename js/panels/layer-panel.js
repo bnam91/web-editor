@@ -319,7 +319,13 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
           : makeLayerBlockItem(child, child, sec, 1));
       }
     }
-    [...(sectionInner ? sectionInner.children : [])].forEach(walkInnerChild);
+    /* 371 — 층 올린 흐름 단위(data-z-layer)의 줄을 모아 두었다가 아래 떠 있는 토막의 제 층 자리로 옮긴다(Figma 한 줄 순서 · 지디 ㉮ ②) */
+    const _liftRows = [];
+    [...(sectionInner ? sectionInner.children : [])].forEach(ch => {
+      const n0 = children.childElementCount;
+      walkInnerChild(ch);
+      if (ch.dataset?.zLayer) _liftRows.push([window.OverlayFloat?.flowLayerK?.(ch) || 0, [...children.children].slice(n0)]);
+    });
 
     /* ★섹션 직속 플로팅 블록(확대·스티커·그라데이션·오버레이 텍스트…) — section-inner 의
        «형제»라 위 walkInnerChild 순회(section-inner 자식만 돈다)에 안 걸려 레이어패널에서
@@ -329,11 +335,13 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
        ★«이름 나열» 대신 «성질»로 잡는다 — -block 로 끝나는 클래스가 있으면 콘텐츠.
        주석 도구 미리보기(annot-preview 등)·A/B 배지(variation-badge)·배경편집 프록시
        (sec-bg-proxy)는 -block 클래스가 «없어서» 이 판정 하나로 자동 제외된다. */
+    const _ovRowAt = new Map();   // 371 — 떠 있는 것 → 그 줄이 들어간 자리(children 순번)
     [...sec.children]
       .filter(c => c !== sectionInner && c.nodeType === 1 && c.classList
         && [...c.classList].some(cn => cn.endsWith('-block')))
       .reverse()   // ★306 — 섹션 직속 떠 있는 토막 = 자유 층 · 위 줄 = 위에 그려짐(DOM 뒤)
       .forEach(fc => {
+        if (fc.dataset.overlayBlock === 'true') _ovRowAt.set(fc, children.childElementCount);
         if (fc.classList.contains('frame-block') && fc.dataset.textFrame === 'true') {
           // 오버레이 텍스트 — text-frame 래퍼는 투명, 내부 text-block을 직접 렌더 (drag target은 래퍼)
           const tb = fc.querySelector(':scope > .text-block');
@@ -350,6 +358,13 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
           children.appendChild(makeLayerBlockItem(fc, fc, sec, 1));
         }
       });
+
+    if (_liftRows.length) {   // 371 — 떠 있는 것 k 번째(DOM 앞에서) 줄 «위»에 둔다 = 그것 위에 그려짐
+      const _ovs = [...sec.children].filter(c => c.dataset?.overlayBlock === 'true');
+      const _rowOf = (o) => (_ovRowAt.has(o) ? children.children[_ovRowAt.get(o)] : null);
+      const _anchors = _liftRows.map(([k]) => _rowOf(_ovs[Math.min(k, _ovs.length) - 1]));   // 옮기기 «전»에 닻을 다 집는다(순번이 밀리기 전)
+      _liftRows.forEach(([, rows], i) => { const at = _anchors[i]; if (at) rows.forEach(r => children.insertBefore(r, at)); });
+    }
 
     // 레이어 패널 드롭존 (Row/Gap 단위 재배치)
     // rAF throttle: getLayerDragAfterItem 내 getBoundingClientRect 호출 최적화 (DBG-11)

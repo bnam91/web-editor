@@ -120,10 +120,12 @@ function createVariation(sec) {
   clone.querySelectorAll('.sec-bg-proxy, .img-edit-hint, .img-boundary').forEach(el => el.remove());
   clone.classList.remove('sec-bg-editing');
   clone.id = window.genId ? window.genId('sec') : 'sec_' + Math.random().toString(36).slice(2, 9);
+  const _zl = window.OverlayFloat?.holdLayerAnchors?.(clone);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   clone.querySelectorAll('[id]').forEach(el => {
     const prefix = el.id.split('_')[0];
     el.id = prefix + '_' + Math.random().toString(36).slice(2, 9);
   });
+  _zl?.();
   clone.dataset.variation = 'B';
   clone.dataset.variationActive = '0';
 /* [#16-DUP / BL-SPL-03] 링크된 섹션의 사본에는 «스크래치 사본»을 딸려 보낸다.
@@ -206,10 +208,12 @@ function addVariation(sec) {
   clone.querySelectorAll('.sec-bg-proxy, .img-edit-hint, .img-boundary').forEach(el => el.remove());
   clone.classList.remove('sec-bg-editing');
   clone.id = window.genId ? window.genId('sec') : 'sec_' + Math.random().toString(36).slice(2, 9);
+  const _zl = window.OverlayFloat?.holdLayerAnchors?.(clone);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   clone.querySelectorAll('[id]').forEach(el => {
     const prefix = el.id.split('_')[0];
     el.id = prefix + '_' + Math.random().toString(36).slice(2, 9);
   });
+  _zl?.();
   clone.dataset.variation = nextLabel;
   clone.dataset.variationActive = '0';
 /* [#16-DUP / BL-SPL-03] 링크된 섹션의 사본에는 «스크래치 사본»을 딸려 보낸다.

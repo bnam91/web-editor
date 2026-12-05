@@ -688,7 +688,8 @@ async function _runIdleThumbnail() {
   if (!thumbnail || activeProjectId !== targetId) return;
   /* ★«자기 필드만» 보낸다(2026-10-02 meta 경합 e) — 미리 읽지 않는다. 합치기는 main 핸들러({ ...cur, ...metaData }).
      옛 판은 읽은 meta «전체»를 같이 보냈다 — 캡처가 «수 초» 걸리는 사이 바뀐 컬러 변수·최근 색이 «옛 값»으로 되돌아갔다. */
-  await window.electronAPI.saveProjectMeta(targetId, { thumbnail, updatedAt: new Date().toISOString() });
+  /* 408(지디 261205): updatedAt 은 안 보낸다 — 카드 날짜 = 고친 때. 편집 저장은 main _refreshListMeta 가 proj.updatedAt 으로 이미 올린다. */
+  await window.electronAPI.saveProjectMeta(targetId, { thumbnail });
   /* ★찍은 «뒤»에 기록한다 — 앞에 두면 실패했는데도 3분을 쉬어 그림이 영영 안 는다. */
   _lastThumbAt = Date.now();
   _thumbDirty = false;
@@ -2814,8 +2815,8 @@ function _styleDiffIsNonEditOnly(m) {
     .filter(d => d && !NON_EDIT_CSSVARS.some(v => d.startsWith(v + ':'))).join(';');
   return rest(m.oldValue) === rest(m.target.getAttribute('style'));
 }
-function _isGenNeutral(m) {
-  if (m.type === 'attributes' && m.attributeName === 'class') return _classDiffIsRuntimeOnly(m);
+function _isGenNeutral(m, batch) {
+  if (m.type === 'attributes' && m.attributeName === 'class') return _classDiffIsRuntimeOnly(m) || window.serializeStripsMutation?.(m, batch) === true;
   if (_isNonContentUiMutation(m)) return true;
   if (_isParticleMotionMutation(m)) return true;
   if (state._lazyRenderPass && m.type === 'attributes' && (m.attributeName === 'style' || m.attributeName === 'data-lazy-bg')) return true;
@@ -2823,10 +2824,10 @@ function _isGenNeutral(m) {
   const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
   if (el && el.closest(CHROME_SEL)) return true;
   if (m.type === 'attributes' && el && el.id === 'canvas') return true;
-  return false;
+  return window.serializeStripsMutation?.(m, batch) === true;   // ★OPEN-NOSAVE — 직렬화가 벗기는 변이(그림 실패 alt 등)는 세대 안 올림 · 목록 = section-serialize.js 세척기 한 벌
 }
 function _autoSaveObserverHandle(mutations) {
-  for (const m of mutations) if (!_isGenNeutral(m)) { _canvasGen++; break; }   // 같은 꼭대기냐만 본다 — 수가 아니라 «올랐나»
+  for (const m of mutations) if (!_isGenNeutral(m, mutations)) { _canvasGen++; break; }   // 같은 꼭대기냐만 본다 — 수가 아니라 «올랐나»
   const meaningful = mutations.some(m => {
     if (m.type === 'attributes' && m.attributeName === 'class') return false;
     // [P-A1″] 저장에서 지워지는 «UI 장식»의 생성/제거는 편집이 아니다 — 같은 목록을 본다.
@@ -2846,7 +2847,8 @@ function _autoSaveObserverHandle(mutations) {
     const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
     if (el && el.closest('.section-toolbar')) return false;
     if (m.type === 'attributes' && el && el.id === 'canvas') return false;
-    return true;
+    // ★OPEN-NOSAVE(지디 r198) — 저장본에 안 닿는 변이(직렬화가 벗김)는 편집 아님. 열기만 한 깨진 그림 판이 alt 하나로 다시 쓰였다(c44)
+    return window.serializeStripsMutation?.(m, mutations) !== true;
   });
   if (!meaningful) return;
   scheduleAutoSave();

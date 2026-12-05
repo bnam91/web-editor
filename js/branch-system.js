@@ -18,12 +18,14 @@ function loadBranchStore() {
   try { return JSON.parse(localStorage.getItem(getBranchKey())) || null; } catch { return null; }
 }
 
-function saveBranchStore(store) {
+/* opts.initial = 첫 열기 기본 저장소(initBranchStore) — 편집이 아니라 meta updatedAt(목록 «최근»·카드 날짜)을 안 건드린다(408 · 지디 261205).
+   사람이 브랜치 만들기·바꾸기·지우기 = 편집 → 그대로 올린다. */
+function saveBranchStore(store, opts) {
   localStorage.setItem(getBranchKey(), JSON.stringify(store));
-  _persistBranchesToFile(store);
+  _persistBranchesToFile(store, opts);
 }
 
-async function _persistBranchesToFile(store) {
+async function _persistBranchesToFile(store, opts) {
   if (!activeProjectId || !IS_ELECTRON) return;
   try {
     // branches/currentBranch는 _meta.json에만 저장 (proj.json 경량화)
@@ -34,7 +36,7 @@ async function _persistBranchesToFile(store) {
     const meta = {
       branches: store.branches,
       currentBranch: store.current,
-      updatedAt: new Date().toISOString(),
+      ...(opts && opts.initial ? {} : { updatedAt: new Date().toISOString() }),   // 첫 기본값 = 있던 값 그대로 · 없으면 없음 그대로
     };
     await window.electronAPI.saveProjectMeta(activeProjectId, meta);
   } catch (e) { console.warn('[branch] 브랜치 meta 저장 실패:', e); }
@@ -75,7 +77,7 @@ async function initBranchStore() {
         dev:  { snapshot: snap, createdAt: Date.now(), updatedAt: Date.now() }
       }
     };
-    saveBranchStore(store);
+    saveBranchStore(store, { initial: true });
   }
   updateBranchIndicator(store.current);
   applyFocusMode(store.current);

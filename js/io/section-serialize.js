@@ -318,6 +318,13 @@
       el.removeAttribute('data-lazy-bg');
     });
     root.querySelectorAll('.section-block.lazy-unloaded').forEach(el => el.classList.remove('lazy-unloaded'));
+    /* 356 r3(지디 GO) — 낡은 더미 표식(글이 표식 해시와 다름 = 사용자 글)은 표식·켜기 전 원문 키를 함께 벗긴다. 글을 바꾼 길(치기·붙여넣기·AI·MCP)을 묻지 않는다.
+       ⛔라이브는 손 0(치고 지우면 해시가 다시 맞는다) · 짝 없는 원문 키도 벗긴다. 판정 = prop-text-wireup-lorem.js loremStale 한 곳. */
+    const _stale = window.loremStale;
+    root.querySelectorAll('[data-lorem], [data-lorem-before]').forEach(el => {
+      if (el.hasAttribute('data-lorem') && typeof _stale === 'function' && !_stale(el)) return;
+      if (!el.hasAttribute('data-lorem') || typeof _stale === 'function') { el.removeAttribute('data-lorem'); el.removeAttribute('data-lorem-before'); }
+    });
     /* ★245 — 섹션 배경 그림은 «속성(data-bg-img) 하나»로 싣는다. 인라인 style 의 같은 url() 은 뺀다.
        왜: 저장본이 같은 그림을 두 번 들었다(속성 + style · 무거운 섹션 7 = 각 18.37M 문자 · 172·245 정적 셈) ·
          ⌘Z 복원이 그 style 7 개를 한꺼번에 세워 본체 재계산이 ~550ms(속성은 몫 0 · style 을 단색으로 바꾼 사본 52~57ms — 172 ㉠㉡).
@@ -511,6 +518,71 @@
     return wrap.firstElementChild ? wrap.firstElementChild.outerHTML : '';
   }
 
+  /* ★OPEN-NOSAVE(지디 r198) — «직렬화가 벗기는 런타임 표시는 편집 아님»을 감시자(save-load.js _isGenNeutral · 자동저장 판정)가
+     이 세척기 «그대로»에 묻는다 ⇒ 벗기는 목록은 serializeCleanRoot 한 벌(따로 적은 이름 목록 0).
+     변이 하나를 얕은 사본 둘(지금 값 · 옛 값)로 씻어 견준다 — 같으면 저장본에 안 닿는다. 붙고/떨어진 노드는 씻고 사라지면 안 닿는다.
+     사본은 빈 문서에 만든다(그림 src 를 다시 받지 않게). 조상·자손이 있어야 걸리는 규칙(.section-toolbar [onclick] 등)은 못 봐 «편집»으로 남는다(안전 쪽).
+     속성 합이 PROBE_MAX 넘는 요소(큰 data URL)는 값 견주기를 안 하고 «통째로 벗겨지나»만 묻는다 — 큰 값(4096자 넘음)은 앞 64자만 남긴 사본으로(벗김 규칙은
+     class·키 있음으로만 가린다 · 값 길이·꼬리를 보는 규칙 0 · 413 지디 261205). 통째로 안 벗겨지면 그대로 편집(N6).
+     ★413 실측: 하프톤 덮개(img.asset-halftone · 2.4~8MB PNG)가 열 때 창 뒤에 붙어 열기만으로 저장됐다(인텔 c56 8/8). */
+  const PROBE_MAX = 262144;
+  const PROBE_KEEP = 64, PROBE_CUT = 4096;   // 4096 넘는 값만 앞 64자로(class·style 같은 짧은 값은 그대로 — 벗김 규칙이 읽는다)
+  let _probeDoc = null;
+  /* 묶음 하나에 한 번: 요소 → (속성 → 묶음 안 «첫» oldValue = 묶음 앞 값) · 이름공간 속성(xlink:href 등)이 낀 요소 = null(묻지 않고 편집 · 안전 쪽) — 묶음 B 개를 탐침마다 다시 훑으면 2·B²(리뷰 r1 ②) */
+  const _ctxs = new WeakMap();
+  function _batchCtx(batch) {
+    let c = _ctxs.get(batch);
+    if (c) return c;
+    c = { olds: new Map(), verdict: new Map() };
+    for (const r of batch) {
+      if (r.type !== 'attributes') continue;
+      if (r.attributeNamespace) { c.olds.set(r.target, null); continue; }
+      let o = c.olds.get(r.target);
+      if (o === null) continue;
+      if (!o) c.olds.set(r.target, o = new Map());
+      if (!o.has(r.attributeName)) o.set(r.attributeName, r.oldValue);
+    }
+    _ctxs.set(batch, c);
+    return c;
+  }
+  function serializeStripsMutation(m, batch) {
+    const t = m && m.target;
+    if (!t || t.nodeType !== 1 || (m.type !== 'attributes' && m.type !== 'childList')) return false;
+    const doc = _probeDoc || (_probeDoc = document.implementation.createHTMLDocument(''));
+    const keep = _lastSweepSidecar;   // ⛔getLastVideoPendingSidecar 가 «직전 저장 세척»을 읽는다 — 묻기는 그 값을 바꾸지 않는다
+    const cleaned = (el) => { const w = doc.createElement('div'); w.appendChild(el); serializeCleanRoot(w); return w.innerHTML; };
+    try {
+      const big = (el, extra) => { let n = extra; for (const a of el.attributes) n += a.value.length; return n > PROBE_MAX; };
+      const cut = (v) => (v != null && v.length > PROBE_CUT ? v.slice(0, PROBE_KEEP) : v);
+      const lite = (el) => { const c = doc.createElementNS(el.namespaceURI, el.localName); for (const a of el.attributes) c.setAttributeNS(a.namespaceURI, a.name, cut(a.value)); return c; };
+      if (m.type === 'attributes') {
+        const ctx = _batchCtx(batch || [m]);
+        if (ctx.verdict.has(t)) return ctx.verdict.get(t);   // 요소별 판정 — 두 감시자(세대·자동저장)가 한 묶음에서 나눠 쓴다
+        const olds = ctx.olds.get(t);
+        let v = false;
+        if (olds && !big(t, [...olds.values()].reduce((n, ov) => n + String(ov || '').length, 0))) {
+          /* 같은 묶음의 같은 요소 속성 변이는 «함께» 되돌린다 — 그림 실패는 class·alt 가 한 묶음이고 둘이 같이여야 벗겨진다(class 만 되돌리면 alt 가 남는다) */
+          const was = doc.importNode(t, false);
+          for (const [name, ov] of olds) { if (ov === null) was.removeAttribute(name); else was.setAttribute(name, ov); }
+          v = cleaned(doc.importNode(t, false)) === cleaned(was);
+        } else if (olds) {   // 큰 요소 — 지금도 묶음 앞도 «통째로» 벗겨질 때만 중립(class 를 떼 벗김에서 빠지는 변이는 편집으로 남는다)
+          const was = lite(t);
+          for (const [name, ov] of olds) { if (ov === null) was.removeAttribute(name); else was.setAttribute(name, cut(ov)); }
+          v = cleaned(lite(t)) === '' && cleaned(was) === '';
+        }
+        ctx.verdict.set(t, v);
+        return v;
+      }
+      const nodes = [...m.addedNodes, ...m.removedNodes];
+      return nodes.length > 0 && nodes.every((n) => n.nodeType === 1 && cleaned(big(n, 0) ? lite(n) : doc.importNode(n, false)) === '');
+    } catch (_) {
+      return false;   // 모르면 편집
+    } finally {
+      _lastSweepSidecar = keep;
+    }
+  }
+
+  window.serializeStripsMutation = serializeStripsMutation;
   window.serializeCleanRoot = serializeCleanRoot;
   window.serializeCleanSelf = serializeCleanSelf;
   window.serializeSectionClone = serializeSectionClone;

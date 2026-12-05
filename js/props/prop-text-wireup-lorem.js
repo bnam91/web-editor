@@ -41,11 +41,16 @@ const _boxOf = (tb) => posElOf(tb) || tb;
 const _cap = (tb) => { const b = _boxOf(tb), v = Number(b.dataset.fixedH); if (v > 0) return v; const sh = /^(\d+(?:\.\d+)?)px$/.exec(b.style.height || ''); return sh ? Math.round(Number(sh[1])) : 0; };
 function _hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return `${s.length}:${(h >>> 0).toString(36)}`; }   // FNV-1a
 const _textOf = (tb) => (findTextSlot(tb)?.el?.textContent ?? '');
+/** 표식이 낡았나(글이 해시와 다름 · 깨진 JSON) — 손대지 않고 읽기만. 직렬화(section-serialize.js serializeCleanRoot)가 저장·⌘Z 표본에서 낡은 키를 벗길 때 부른다(356 r3 · 지디 GO). */
+export function loremStale(tb) {
+  let m = null; try { m = JSON.parse(tb?.dataset?.lorem || 'null'); } catch (_) { m = null; }
+  return !m || m.h !== _hash(_textOf(tb));
+}
 /** 더미 그대로면 표식 객체 · 아니면 null(그리고 낡은 표식은 버린다). */
 export function loremMark(tb) {
   if (!tb?.dataset?.lorem) return null;
   let m = null; try { m = JSON.parse(tb.dataset.lorem); } catch (_) { m = null; }
-  if (!m || m.h !== _hash(_textOf(tb))) { delete tb.dataset.lorem; return null; }
+  if (!m || m.h !== _hash(_textOf(tb))) { delete tb.dataset.lorem; delete tb.dataset.loremBefore; return null; }   // 사용자 글 = 켜기 전 글 사본도 버림(DUMMY-TEXT-RESTORE-PERSIST-01)
   return m;
 }
 function _write(tb, o, seed, n) {
@@ -98,9 +103,9 @@ export function loremRefit(posEl, want) {
  *   켜기 = 지금 높이만큼 영어 낱말로 꽉(auto 상자는 그 순간 높이를 굳힘 · 174 «높이 지키기» 그대로) · 끄기 = 켜기 전 글로 · 껐다 켜면 새 낱말로 바로.
  *   옛 Content 절 칸(단위·언어·개수 슬라이더·Apply)은 걷음 — 엔진(applyLorem·loremRefit·표식)은 그대로(옛 저장본 표식 · 아래 변 끌기 다시 꽉).
  *   켬 상태 = 표식(loremMark) 그대로인지 — 한 글자라도 고치면 표식이 버려져 꺼짐으로 보인다(사용자 글).
- *   shortcut: 켜기 전 글은 이 세션 메모리(WeakMap)에만 — 다시 연 뒤 끄면 빈 글(안내문구)로, 옛 글을 저장본에 싣게 하려면 그때 표식에. */
-const _before = new Map();   // ★미카사 52판 ①: 키 = 블럭 id — ⌘Z/⇧⌘Z 는 DOM 을 다시 세워 «다른 요소»가 된다(WeakMap 요소 키면 다시 하기 뒤 끄기가 빈 글) · 같은 세션 메모리만(다시 연 뒤 = 빈 글은 그대로)
-const _bk = (tb) => tb.id || tb;
+ *   켜기 전 글 = 블럭 dataset data-lorem-before(JSON {html, ph} · DUMMY-TEXT-RESTORE-PERSIST-01 현빈 11752) 하나 — 켤 때(채우기 성공 뒤)만 씀 · 끄면 지움 · 표식이 버려지면(글 침·패널) 같이 버림.
+ *     ⌘Z/⇧⌘Z·저장·다시 열기는 DOM 과 같이 옮긴다(옛 세션 메모리 _before 는 걷음 — 메모리가 키보다 앞서 ⌘Z 뒤 틀린 원문 · 356-r1 ④).
+ *     ⛔되쓸 땐 sanitizeCanvasHtml — 파일에서 온 값이라 열 때 소독이 data-* 속은 안 본다(356-r1 ①). 옛 저장본(키 없음) = 옛 꼴 빈 글(안내문구). */
 function _syncPanel() {}
 const _LOREM_ICON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h9M2.5 6h9M2.5 8.5h9M2.5 11h5.5"/></svg>';   // 줄 넷 = 채운 글
 export function wireLoremToggle({ tb, propPanel }) {
@@ -120,12 +125,13 @@ export function wireLoremToggle({ tb, propPanel }) {
     if (!slot) return;
     const mk = loremMark(tb);   // ⛔글을 되돌리기 «전»에 읽는다 — 뒤엔 해시가 안 맞아 표식이 버려진다
     if (mk) {   // 끄기
-      const prev = _before.get(_bk(tb));
-      if (prev != null) { slot.el.innerHTML = prev.html; if (prev.ph != null) slot.el.dataset.isPlaceholder = prev.ph; } else writeTextSlot(slot, '');
+      let prev = null;
+      try { prev = JSON.parse(tb.dataset.loremBefore || 'null'); } catch (_) { prev = null; }
+      if (prev && typeof prev.html === 'string' && window.sanitizeCanvasHtml) { slot.el.innerHTML = window.sanitizeCanvasHtml(prev.html); if (prev.ph != null) slot.el.dataset.isPlaceholder = String(prev.ph); } else writeTextSlot(slot, '');
       if (mk.a) { const box = _boxOf(tb); delete box.dataset.fixedH; box.style.minHeight = ''; }   // ★켤 때 굳힌 auto(Hug) 상자 = 끄면 auto 로(지디 261201) · 아래 변을 끌어 높이를 정했으면 표식이 다시 써져 a 가 없다 = 고정 그대로
-      delete tb.dataset.lorem;
+      delete tb.dataset.lorem; delete tb.dataset.loremBefore;
     } else {   // 켜기
-      _before.set(_bk(tb), { html: slot.el.innerHTML, ph: slot.el.dataset.isPlaceholder ?? null });
+      const before = JSON.stringify({ html: slot.el.innerHTML, ph: slot.el.dataset.isPlaceholder ?? null });   // 채우기 «전»에 읽고 · 쓰기는 성공 뒤(356-r1 ⑤ 짝 없는 키 0)
       const seed = Math.floor(Math.random() * 2 ** 31);   // 껐다 켬 = 새 낱말(D4) · 한 번 켤 때는 재 보기와 채우기가 같은 글
       const wasAuto = !_cap(tb);
       if (wasAuto && slot.kind !== 'bullet') { const box = _boxOf(tb), h = Math.max(20, Math.round(box.offsetHeight)); box.dataset.fixedH = String(h); box.style.minHeight = h + 'px'; }   // ★미카사 52판 ②: 본문 auto = 지금 높이 그대로 채움(현빈 «높이만큼») — «문장 하나 높이»는 불릿만
@@ -137,6 +143,7 @@ export function wireLoremToggle({ tb, propPanel }) {
       }
       if (!applyLorem(tb, { unit: slot.kind === 'bullet' ? 'sentence' : 'word', lang: 'en', n: null, seed })) return;   // 불릿 = 줄마다 낱말 한 줄(낱말 단위면 li 하나에 낱말 하나)
       if (wasAuto) { const m = JSON.parse(tb.dataset.lorem); m.a = 1; tb.dataset.lorem = JSON.stringify(m); }   // 표식에 «원래 Hug» — 저장본에도 실려 다시 연 뒤 꺼도 auto 로
+      tb.dataset.loremBefore = before;
     }
     paint();
     window.triggerAutoSave?.();
@@ -145,4 +152,6 @@ export function wireLoremToggle({ tb, propPanel }) {
   paint();
   return btn;
 }
-if (typeof window !== 'undefined') Object.assign(window, { loremRefit, loremMark, applyLorem });
+if (typeof window !== 'undefined') Object.assign(window, { loremRefit, loremMark, applyLorem, loremStale });
+/* 356 r3(지디 GO · r1 ③ 판정 뒤집음) — 글을 쳐도 라이브 키는 그대로 둔다: 한 글자 치고 지우면 해시가 다시 맞아 켬 그대로 · 끄면 원문(r2 PLAUSIBLE 3).
+   낡은 키가 파일·표본에 안 남는 건 직렬화가 맡는다(붙여넣기·AI·MCP 처럼 input 없는 길까지 · r2 CONFIRMED 1). ⛔여기 input 즉시 지우기를 되살리지 마라. */

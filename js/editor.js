@@ -1837,10 +1837,12 @@ function _bindPastedEl(el) {
   //   actorId 조각을 붙인다. 옛 꼴 `${prefix}_${rand()}` 는 actorId 를 뺐다 — 아래 자유배치 갈래 주석(«전역 genId 를 써야 actorId 조각이 붙는다»)이
   //   이 문에서는 거짓이었다(소비자 10 자리 전부). gradient-block-genid 규약과 같다. genId 가 없을 때만 옛 꼴.
   const _newId = (p) => (typeof window.genId === 'function' ? window.genId(p) : `${p}_${rand()}`);
+  const _zl = window.OverlayFloat?.holdLayerAnchors?.(el);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   el.querySelectorAll('[id]').forEach(child => {
     const prefix = child.id.split('_')[0] || 'el';
     child.id = _newId(prefix);
   });
+  _zl?.();
   if (el.id) {
     const prefix = el.id.split('_')[0] || 'el';
     el.id = _newId(prefix);
@@ -2106,11 +2108,13 @@ function _panelFollowsPasted(roots) {
 function _clipSan(h) { try { return window.sanitizeCanvasHtml(h || ''); } catch (e) { console.warn('[paste] 정리 실패 — 건너뜀', e); window.showToast?.('⚠️ 안전하게 읽지 못한 조각은 붙이지 않았습니다'); return ''; } }
 function _insertPastedSection(el, refSection) {
   const genIdFn = window.genId || ((p) => p + '_' + Math.random().toString(36).slice(2, 9));
+  const _zl = window.OverlayFloat?.holdLayerAnchors?.(el);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   el.id = genIdFn('sec');
   el.querySelectorAll('[id]').forEach(child => {
     const prefix = child.id.split('_')[0] || 'el';
     child.id = genIdFn(prefix);
   });
+  _zl?.();
   /* [#16-DUP] 링크된 섹션의 사본에는 «스크래치 사본»을 딸려 보낸다(안 그러면 한 이미지를
      두 섹션이 쥐어 링크체인이 2개가 된다 — 현빈 2026-09-08 발주).
      ★★반드시 여기 — el 이 아직 temp 안(분리 상태)일 때 부른다. DOM 에 «넣은 뒤» 부르면
@@ -3186,7 +3190,7 @@ document.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
       if (window.scratchLayerOrder?.('up', e.shiftKey)) { e.preventDefault(); return; }
       e.preventDefault();
-      moveSelectedBlocks('up', e.shiftKey);
+      if (!_zKey('up', e)) moveSelectedBlocks('up', e.shiftKey);
       return;
     }
     if (e.code === 'BracketRight') {
@@ -3194,7 +3198,7 @@ document.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
       if (window.scratchLayerOrder?.('down', e.shiftKey)) { e.preventDefault(); return; }
       e.preventDefault();
-      moveSelectedBlocks('down', e.shiftKey);
+      if (!_zKey('down', e)) moveSelectedBlocks('down', e.shiftKey);
       return;
     }
     // wrapInFrame (기본: ⌘⌥G, IME 처리로 e.key === '©' 도 매칭)
@@ -4824,6 +4828,32 @@ function deselectAll() {
    블록 순서 이동 — Cmd+[ (위) / Cmd+] (아래)
    이동 단위: section-inner 또는 frame-block 직속 .row / .gap-block
 ═══════════════════════════════════ */
+/* ★371 ZORDER-BRACKET-IN-SECTION-01(지디 판정 ㉮ 261203) — ⌘[ ] 앞에서 «흐름 블럭 그리는 층» 갈래를 먼저 묻는다. 참 = 여기서 끝.
+   흐름 블럭이 섹션 직속 떠 있는 것과 «겹치면»(가로·세로 ≥1px) 흐름 자리 그대로 층만 한 칸 · ⌘⌥ = 섹션 안 맨 앞/맨 뒤. 겹친 게 없으면 거짓(moveSelectedBlocks 흐름 갈래 그대로 · ial-02 T2 · bracket-reorder).
+   ★리뷰 r1 H2 — 고른 블럭의 «평소 옮김 단위»(moveSelectedBlocks getUnit · 고른 프레임)가 .section-inner 직속일 때만 탄다(스택 프레임 자식·중첩 프레임·합친 본문·자유배치 자식은 거짓).
+   ★moveSelectedBlocks 는 371 전 그대로(scratch-layer-order U0) — ⇧(IAL-02 흐름 끝까지)·떠 있는 것 갈래는 이 갈래를 안 탄다. 층 정본 = js/overlay-float.js */
+function _zKey(direction, e) {
+  const _OF = window.OverlayFloat, sectionEnd = !!e.altKey;
+  if (!_OF?.planFlowLayer || (e.shiftKey && !sectionEnd)) return false;
+  if (document.querySelector('.section-block > :not(.section-inner) .selected, .section-block > .selected:not(.section-inner)')) return false;   // 떠 있는 것이 골라졌다 = moveSelectedBlocks 떠 있는 갈래
+  const picked = [...document.querySelectorAll('.section-block > .section-inner .selected')].filter(x => !x.querySelector('.selected'));
+  const unitOf = b => b.classList.contains('gap-block') ? (b.parentElement?.matches('.section-inner, .frame-block, .section-merged-part') ? b : b.closest('.row'))
+    : (b.classList.contains('frame-block') && !b.dataset.textFrame) ? b : b.closest('.row, .frame-block[data-text-frame]');
+  const units = [...new Set(picked.map(unitOf))];
+  if (!units.length || !units.every(u => u?.parentElement?.matches('.section-block > .section-inner'))) return false;
+  const plans = units.map(u => [u, _OF.planFlowLayer(u, direction, sectionEnd)]);
+  if (plans.some(([, p]) => p === null)) return false;
+  const go = plans.filter(([, p]) => p !== 'end');
+  if (!go.length) { window.showToast?.(direction === 'up' ? '이미 맨 뒤예요' : '이미 맨 앞이에요'); return true; }
+  window.ensureHistoryCheckpoint?.('이동 전');
+  go.forEach(([u, p]) => _OF.setFlowLayer(u, p));
+  pushHistory(sectionEnd ? (direction === 'up' ? '맨 뒤로 보내기' : '맨 앞으로 가져오기') : (direction === 'up' ? '뒤로 보내기' : '앞으로 가져오기'));
+  window.buildLayerPanel?.();
+  picked.forEach(b => { if (!b.isConnected) return; b.classList.add('selected'); if (b._layerItem) { b._layerItem.classList.add('active'); b._layerItem.style.background = 'var(--ui-bg-card)'; } });
+  window.scheduleAutoSave?.();
+  return true;
+}
+
 function moveSelectedBlocks(direction, toEnd = false) {
   /* ★IAL-02(0.9.13 187행 · 현빈 승인 261122) — toEnd(⇧⌘[ / ⇧⌘]) = 한 칸이 아니라 «끝까지»(맨 뒤로 보내기 / 맨 앞으로 가져오기 · Figma 같은 키).
      옛 ⇧ 갈래(아래 «도달 불가» 핸들러)는 이 앞 갈래가 먼저 잡아 한 번도 안 돌았다 ⇒ 걷고 이 살아 있는 길 세 갈래(㈎㈏ · 프레임 · 흐름)에 같은 뜻으로. */
