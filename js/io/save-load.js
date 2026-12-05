@@ -224,6 +224,7 @@ let _isSavingToFile = false;
 const _pendingSaves = new Map(); // targetId → { snapshot, opts }
 // DEF-03: 마지막 저장 완료 이후 변경이 있었는지 — 무편집 방문/언로드가 파일을 재기록(updatedAt 오염)하지 않도록 게이트
 let _dirtySinceSave = false;
+let _dirtySeq = 0;   // ★386 r1 ① — dirty 를 세울 때마다 오른다. 저장 끝의 지움은 «그 스냅샷 뒤 새 편집 0 · 주인 = 저장 대상»일 때만
 /* ★345 — dirty·자동저장 타이머·진행 중 저장이 «어느 프로젝트의 것인가». 셋 다 전역 하나라, A 를 편집하고 곧바로 B→C 로 지나가면
    A 의 것을 B 의 것으로 읽어 무편집 B 를 다시 썼다(앱 실측 · ~/gd-lane/imac-gd-L1/345b). ⛔null(모름)은 지금 프로젝트의 것으로 센다 —
    거짓 «없음»은 편집을 잃고 거짓 «있음»은 한 번 더 쓸 뿐이다. 판정은 _hasOwnUnsaved 한 곳. */
@@ -236,6 +237,20 @@ function _hasOwnUnsaved() {
   const mine = (owner) => owner === null || owner === activeProjectId;
   /* ★250C — 저장 진행 중에 손잡이를 쥐고 고치면 그 저장이 끝나며 dirty 를 지운다. 미룸에 기억된 예약(_autoSavePending)을 안 보면 쥔 채 ⌘R 에서 편집을 잃었다(앱 재현). */
   return (_dirtySinceSave && mine(_dirtyOwnerId)) || (_autoSavePending && mine(_dirtyOwnerId)) || (!!autoSaveTimer && mine(_autoSaveTimerOwnerId)) || (_isSavingToFile && mine(_savingOwnerId));
+}
+/* ★386 — 닫기 길(홈·종료)도 탭 바꿈과 같은 판정 하나. 편집 0 이면 proj.json·카드 날짜를 안 쓴다(미카사 77판 D4).
+   대기 중 변이 기록을 먼저 같은 처리기로 흘린다(__canvasGen) — 편집 직후 같은 일 안의 닫기가 «없음»으로 읽혀 편집을 잃는 틈 0. */
+/* ★386 r2 ① — 패널 숫자·hex 칸은 input 마다 값을 바로 쓰고(페이지 간격 _layout-section put · 바탕 hex onApply) dirty 는 change(blur) 때만 세운다.
+   친 채(Enter·Tab 없이) 닫으면 «편집 0»으로 읽혀 값을 잃었다 → 닫기 판정 앞에서 그 칸을 blur(change 가 동기로 돌아 커밋 → dirty). 캔버스 안 글은 관측자가 따로 본다. */
+function _commitFocusedField() {
+  const el = typeof document !== 'undefined' ? document.activeElement : null;
+  if (el && el.matches?.('input, textarea, select') && !el.closest?.('#canvas')) el.blur();
+}
+function _closeNeedsSave() {
+  _commitFocusedField();
+  window.__canvasGen?.();
+  /* «확실히 편집 0 일 때만 건너뜀 · 모르면 씀»(지디 · 리뷰 r1) — 끌기 놓은 편집의 고리(_keepEditForAutoSave)·억제 창(끌기·⌘Z 복원 rAF·페이지/탭 전환·로드)이 열려 있으면 편집이 dirty 에 아직 안 닿았을 수 있다 */
+  return _unloadSaveNeeded(activeProjectId) || _dragEditPending || !!_dragEditTimer || !!state._suppressAutoSave;   // _unloadSaveNeeded = 미저장 + «내 탭 마지막 저장 실패» 벨트(beforeunload 와 같은 판정 · W3B-9 · 지디)
 }
 /* ★[H4] «마지막으로 끝난» 저장의 결과 — targetId → { at, result }.
    큐잉된 호출(undefined 반환)은 자기 결과를 못 본다. 종료 경로가 「큐가 빠졌으니 저장됐겠지」로
@@ -358,6 +373,7 @@ async function saveProjectToFile(snapshot, opts = {}) {
   if (_isReloadSealed(_targetId)) return { ok: false, skipped: true, reason: 'reload-seal' };
   /* 남은 본 표시는 «지금» 잡는다 — 줄에 서거나 await 하는 사이 탭이 닫히거나(V4) 다시 열려 표시가 걷히면, 남은 본 위의 이 스냅샷이 표시 없이 나가 돌아온 파일을 덮었다. */
   if (_targetId && opts._goneBase === undefined) opts = { ...opts, _goneBase: !!openTabs.find(t => t.id === _targetId)?._goneCopy };
+  if (opts._seqAtSnap === undefined) opts = { ...opts, _seqAtSnap: _dirtySeq };   // ★386 r1 ① — 이 스냅샷이 본 편집 번호(줄에 서도 같이 간다)
   // 저장 중이면 프로젝트별로 최신 데이터를 큐에 대기 — 같은 프로젝트는 최신값으로 coalesce,
   // 다른 프로젝트는 별도 슬롯을 유지해 어느 프로젝트도 드롭하지 않는다.
   if (_isSavingToFile) {
@@ -386,7 +402,8 @@ async function saveProjectToFile(snapshot, opts = {}) {
        ⚠️폭주 없음: 자동저장 재무장은 «편집»(scheduleAutoSave)만 한다 — dirty 는 재무장의
          입력이 아니다. 실패해도 스스로 다시 쏘지 않는다(검사 W3B-6 이 이걸 잠근다). */
     // 저장을 막은 탭의 편집은 앞 프로젝트 저장이 끝나도 안 남았다 — 미저장 표시를 지키고 «저장됨»을 안 띄운다
-    if (!_isSaveFailure(_result) && !window.isTabFirstLoading?.(activeProjectId)) _dirtySinceSave = false;
+    /* ★386 r1 ① — 저장이 도는 사이 든 편집(끌기 놓기 등)·다른 프로젝트의 dirty 는 이 저장이 지우지 않는다(옛: 무조건 지워 닫기 길 판정이 «편집 0»으로 읽었다) */
+    if (!_isSaveFailure(_result) && !window.isTabFirstLoading?.(activeProjectId) && _dirtySeq === opts._seqAtSnap && (_dirtyOwnerId === null || _dirtyOwnerId === _targetId)) _dirtySinceSave = false;
   } finally {
     if (_targetId) _lastSaveResult.set(_targetId, { at: Date.now(), result: _result });
     /* int-3 합침(TAB-SWITCH × MISSING-FOLDER): 돌아온 폴더를 안 덮고 main 이 그 본을 남긴 것(folder_returned·kept)은 «실패 저장»으로 적지 않는다 —
@@ -718,7 +735,7 @@ async function goHome() {
   /* ★썸네일을 «기다리지 않는다» — 그 한 줄이 홈 이동의 8초였다(위 스케줄러 주석에 실측).
      그림은 scheduleIdleThumbnail 이 편집 멈춘 뒤 미리 찍어 둔다. 편집 직후 2초 안에 홈을
      누르면 카드 그림이 한 판 낡을 수 있지만, 다음에 열었다 나올 때 갱신된다. */
-  await _saveInLine(serializeProject(), activeProjectId, { skipThumbnail: true });
+  if (_closeNeedsSave()) await _saveInLine(serializeProject(), activeProjectId, { skipThumbnail: true });   // ★386 편집 0 = 안 씀
   /* 줄이 빌 때까지 기다린다. 탭을 옮기자마자 나오면 떠난 탭의 저장이 아직 돌고, 목록의 글꼴 대체가 그 파일을 읽고 고쳐 써서
      편집이나 대체를 잃었다(RENDERER-LOAD-SAVE-ROUNDTRIP-FIVE-LEFT-01). */
   const _lineEnd = Date.now() + 60000;
@@ -2466,7 +2483,7 @@ function _noteEditDuringDrag() {
   _keepEditForAutoSave();
 }
 function _keepEditForAutoSave() {
-  _dirtySinceSave = true;
+  _dirtySinceSave = true; _dirtySeq++;
   _dirtyOwnerId = activeProjectId;
   _dragEditPending = true;
   if (_dragEditTimer) return;
@@ -2489,10 +2506,10 @@ function scheduleAutoSave() {
      이 꼴로 억제 플래그를 «도출»한다(블록 { … return } 로 바꾸면 도출이 0 이 돼 N7 전수가 거짓 초록이 된다 — 10-05 실측). */
   if (state._suppressAutoSave) return _noteEditDuringDrag();
   // [P-A2] 제스처 중이면 «미룬다» — 버리지 않고 기억해 뒀다가 놓을 때 다시 건다.
-  if (_autoSaveDeferred) { _dirtySinceSave = true; _dirtyOwnerId = activeProjectId; _autoSavePending = true; return; }
+  if (_autoSaveDeferred) { _dirtySinceSave = true; _dirtySeq++; _dirtyOwnerId = activeProjectId; _autoSavePending = true; return; }
   // BUG-12: activeProjectId가 없으면 'web-editor-autosave__undefined' 키로 저장되는 버그 방지
   if (!activeProjectId) { console.warn('[save-load] scheduleAutoSave: activeProjectId 없음, 저장 건너뜀'); return; }
-  _dirtySinceSave = true;
+  _dirtySinceSave = true; _dirtySeq++;
   _dirtyOwnerId = activeProjectId;
   /* ★J354 — 부를 때마다 타이머를 되걸어, 1.5초보다 촘촘한 연속 편집 중에는 저장이 한 번도 안 났다(앱 0.8·1.2초 간격 40초 쓰기 0 · 비정상 종료 시 40초 전부 잃음).
      연속 편집 중에도 AUTOSAVE_MAX_WAIT_MS 안에 한 번은 쓴다. 기다림의 시작 = 타이머가 비어 있을 때 온 첫 편집. */
@@ -2576,6 +2593,7 @@ window.addEventListener('beforeunload', (ev) => {
      끝난 걸 «아는» 상태면 종료 저장을 시도한다. 디스크가 나쁜 줄 «알면서» 그냥 나가지 않는다.
      ⛔이건 위 ②의 대체재가 아니라 «보조»다. 근본은 ②(결과를 보고 dirty 를 지운다).
      ⚠️권한이 복구됐다면 이 시도가 «성공»해서 데이터가 들어간다 — 손해 없는 재시도다. */
+  _commitFocusedField();   // ★386 r2 ① — 친 채 닫는 패널 칸의 값을 먼저 커밋(홈·종료와 같은 자리)
   if (!_unloadSaveNeeded(activeProjectId)) return;
   if (window.isTabFirstLoading?.(activeProjectId)) return;   // ★361 — saveProjectToFile 머리말 · 이 길은 그 함수를 안 거친다
   clearTimeout(autoSaveTimer);
@@ -2695,6 +2713,7 @@ if (IS_ELECTRON) {
       quitId = activeProjectId;   // 기다리는 사이 저장 거절이 탭을 닫으면 활성이 바뀐다
       quitName = getProjectName();
       if (window.isTabFirstLoading?.(activeProjectId)) { answer({ ok: true, reason: 'tab-not-loaded' }); return; }   // ★361 — saveProjectToFile 머리말
+      if (!_closeNeedsSave()) { answer({ ok: true, reason: 'clean' }); return; }   // ★386 편집 0 = 안 씀 · answer 의 닫은 탭 flush 는 그대로(손실 0)
       // debounce 타이머 즉시 취소
       if (autoSaveTimer) { clearTimeout(autoSaveTimer); autoSaveTimer = null; }
       snap = serializeProject();
@@ -3349,8 +3368,19 @@ window.rebindAll = rebindAll;
 window.rerenderBlock = rerenderBlock;
 window.rerenderTree = rerenderTree;
 window.RERENDER_KIND_CLASSES = Object.freeze(RERENDER_KINDS.map(([c]) => c));
-window.scheduleAutoSave = scheduleAutoSave;
-window.triggerAutoSave = scheduleAutoSave; // alias used by drag-drop.js, prop-layout.js
+/* ★386 r1 ③④ — 억제 창 안의 «명시 저장 요청»(바깥 모듈이 window.scheduleAutoSave·triggerAutoSave 를 부름 · AI 갤러리 비동기·checklist 등)은 버리지 않는다:
+   주인 도장 dirty + 창이 닫히면 예약(_keepEditForAutoSave). 옛 «닫기 = 무조건 저장»이 가려 주던 것을 이게 대신한다.
+   ⛔변이(관측자 → 안쪽 scheduleAutoSave)는 그대로 — 열기·페이지 전환 잔여를 편집으로 안 센다. 로드 창(applyProjectData)·되돌리기 봉인 안 요청도 옛 판정 그대로. */
+function _requestAutoSave() {
+  if (!state._suppressAutoSave || _autoSaveDeferred || !activeProjectId || _isReloadSealed(activeProjectId)) return scheduleAutoSave();
+  const holders = window.AutoSaveSuppress?.inspect?.().holders || [];
+  if (holders.some(h => h.reason === 'applyProjectData')) return scheduleAutoSave();
+  _keepEditForAutoSave();
+}
+window.scheduleAutoSave = _requestAutoSave;
+/** ★386 r1 ④ — 가지 바꿈·합치기·커밋 되돌림처럼 applyProjectData 로 «내용을 바꾼» 자리가 부른다(주인 = 지금 프로젝트 · 로드 창이 닫히면 예약) */
+window.markProjectEdited = () => { if (activeProjectId) _keepEditForAutoSave(); };
+window.triggerAutoSave = _requestAutoSave; // alias used by drag-drop.js, prop-layout.js · 386 r1 ③ 명시 요청
 
 // 즉시 저장 (디바운스 없이 flush) — commit-system.js 저장하기 버튼 전용
 // saveProjectToFile 경로를 우회하고 IPC를 직접 호출해 _isSavingToFile 락 문제 방지

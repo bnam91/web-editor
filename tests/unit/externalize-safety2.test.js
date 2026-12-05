@@ -66,6 +66,7 @@ function saveFn(tok, sealId) {
     /* MISSING-FOLDER — saveProjectToFile 머리가 남은 본 표시를 잡느라 모듈 변수 openTabs·SAVE_KEY_PREFIX 를 읽는다 — 그 판이면 같이 둔다(옛 판엔 안 읽어 안 둔다 · ca2f1ae9 꼴)
        int-3 합침: TAB-SWITCH 의 failedSaveSrc() 와 MISSING 의 이 줄을 둘 다 싣는다 */
     + (SL().includes('opts._goneBase === undefined') ? 'const openTabs = [], SAVE_KEY_PREFIX = "web-editor-autosave";\n' : '')
+    + (SL().includes('let _dirtySeq') ? 'let _dirtySeq = 0, _dirtyOwnerId = null;\n' : '')   // 386 r1 ① — 저장 끝 지움이 편집 번호·주인을 읽는다(옛 판엔 안 둔다)
     + sliceBlock(SL(), 'function _isReloadSealed(', '대상') + '\n' + sliceBlock(SL(), 'async function saveProjectToFile(', '대상') + '\nreturn saveProjectToFile;')(
     {}, tok, sealId, 'p1', false, new Map(), async (_s, o) => { calls.push(o.projectId || 'p1'); return { ok: true }; }, () => false, new Map());
   return { fn, calls };
@@ -90,7 +91,8 @@ test('② 실제 beforeunload·종료 저장 손잡이가 봉인을 본다', asy
   const src = SL(); const hs = {};
   const win = { addEventListener: (n, f) => { hs[n] = f; }, electronAPI: { onForceSaveBeforeQuit: (f) => { hs.quit = f; }, quitReady: (r) => { hs.answer = r; } } };
   let ser = 0; const stub = { serializeProject: () => { ser++; return '{}'; } };
-  const head = sliceBlock(src, 'function _isReloadSealed(', '대상') + '\n' + sliceBlock(src, 'function _unloadSaveNeeded(', '대상') + '\n';
+  const head = sliceBlock(src, 'function _isReloadSealed(', '대상') + '\n' + sliceBlock(src, 'function _unloadSaveNeeded(', '대상') + '\n'
+    + (src.includes('function _commitFocusedField(') ? sliceBlock(src, 'function _commitFocusedField(', '대상') + '\n' : '');   // 386 r2 ① — beforeunload 가 판정 앞에서 부른다(node 엔 document 없음 = 할 일 0 · 옛 판엔 없다)
   new Function('window', 'IS_ELECTRON', 'activeProjectId', '_reloadSealTok', '_reloadSealId', '_hasOwnUnsaved', '_lastSaveFailed', 'serializeProject', 'stopAdoptingForQuit', '_flushUnfinishedSavesSync',
     head + src.slice(src.indexOf("window.addEventListener('beforeunload'"), src.indexOf('/* ── 종료 시 저장 결과')) + '\nif (IS_ELECTRON) {\n' + sliceCall(src, 'window.electronAPI.onForceSaveBeforeQuit(', '대상') + ';' + '\n}')(win, true, 'p1', 1, 'p1', () => true, () => true, stub.serializeProject, () => {}, () => ({ failed: [], wrote: new Set() }));
   hs.beforeunload();
