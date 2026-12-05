@@ -9,6 +9,8 @@
  * ★읽는 자 전수 — 늘면 여기도 한 줄:
  *     js/io/save-load.js  _isGenNeutral — 감시자가 MutationRecord 로 본다(★문자열 작업 0 · ⛔_stripNonEdit 을 감시자에서 부르지 마라:
  *                         37MB 정규식 313~578ms 를 변이마다 치르게 된다)
+ *     js/io/save-load.js  _autoSaveObserverHandle meaningful — 같은 두 판정(_attrDiffIsNonEdit · _styleDiffIsNonEditOnly)을 불러 «저장 예약»도 거른다
+ *                         (r221 F2·⑶ · 목업 rAF 의 창 뒤 --sec-clip 걷기 = 바이트 같은 저장 · 지킴 tests/dom/open-nosave-mockup-r221 R1·R2 · gf 줄 384 92832cd13 와 같은 세 줄)
  *     js/history.js       _NON_EDIT_ATTR_RE · _CHROME_RE — ★글자 그대로 둔다(⛔무접촉 · 게이트 history-chrome-noise 등 셋이 그 선언을 글로 읽는다).
  *                         대신 tests/unit/non-edit-roster-167.test.mjs 가 «이 이름으로 조립한 정규식의 .source === 그 글자»를
  *                         바이트째 잠근다 ⇒ 두 벌이 아니라 «한 이름 · 한 단언»이다(한쪽만 바꾸면 빨강).
