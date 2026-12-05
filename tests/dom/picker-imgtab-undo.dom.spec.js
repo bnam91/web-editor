@@ -7,6 +7,7 @@
  *   I1 그림·체크 없는 섹션 — 탭 누름 ⇒ (바뀌었으면) ⌘Z 한 칸 = 누르기 전 바이트 · 그 뒤 저장 → 다시 열기 ⇒ bgImgEmpty 0
  *   I2 색 바꾼 뒤 탭 누름 ⇒ ⌘Z 한 칸 = 색 바꾼 뒤(탭 전) · ⌘Z 한 칸 더 = 처음(걸음이 서로 안 먹음)
  *   I3 [지킴] 이미 체크 배경(라이트) 섹션 — 탭 누름 ⇒ 바이트 무변(받는 쪽 «이미 체크면 아무것도 안 함»)
+ *   I4 사람 길 그대로 — 캔버스에서 섹션 눌러 고름 → 고르개 열기 → 이미지 탭 → Esc 로 닫기 → ⌘Z(★blur 없이 · 사람은 초점을 안 치운다) ⇒ 한 칸 = 탭 전 · 저장·다시 열기 남음 0
  * ⚠ 편집과 ⌘Z 사이 page.screenshot 0(CDP 스샷 = 이력 한 칸 · 탑 주의)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/picker-imgtab-undo.dom.spec.js
  */
@@ -14,19 +15,19 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-async function setup(page, extra) {
+async function setup(page, checker) {
   await page.setViewportSize({ width: 1700, height: 1100 });
   const errs = await bootApp(page);
-  await page.evaluate((extra) => {
+  /* 섹션 = 앱이 만드는 꼴(addSection) — 손 마크업은 되돌림이 앱 기본 꼴(.section-inner padding 32px)로 다시 그려 바이트가 갈렸다(b4fcb0e3e 수지맥 로그 · 시험 탓) */
+  await page.evaluate(async (checker) => {
     const c = document.getElementById('canvas');
     c.querySelectorAll('.section-block').forEach((s) => s.remove());
-    c.insertAdjacentHTML('beforeend',
-      `<div class="section-block" data-section="1" id="itS1" data-bg="#336699" style="background-color:#336699"${extra || ''}><div class="section-hitzone"></div>`
-      + '<div class="section-inner"><div style="height:120px"></div></div></div>');
-    window.rebindAll?.();
-    const s = document.getElementById('itS1'); window.selectSection(s); window.showSectionProperties(s);
-    window.clearHistory?.();
-  }, extra);
+    const s = await window.addSection(); s.id = 'itS1';
+    if (checker) s.dataset.bgImgEmpty = '1';
+    window.deselectAll?.(); window.selectSection(s); window.showSectionProperties(s);
+  }, checker);
+  await page.fill('#sec-bg-hex', '#336699'); await page.press('#sec-bg-hex', 'Enter'); await raf(page);   // 색 = 패널 길
+  await page.evaluate(() => { document.activeElement?.blur?.(); const s = document.getElementById('itS1'); window.showSectionProperties(s); window.clearHistory?.(); });
   return errs;
 }
 const bytes = (page) => page.evaluate(() => window.getSerializedCanvas());
@@ -84,10 +85,30 @@ test('I2 색 바꾼 뒤 탭 누름 — ⌘Z 한 칸 = 탭 전 · 한 칸 더 = �
 });
 
 test('I3 [지킴] 이미 체크 배경 섹션 — 탭 누름 = 바이트 무변', async ({ page }) => {
-  const errs = await setup(page, ' data-bg-img-empty="1"');
+  const errs = await setup(page, true);
   const b0 = await bytes(page);
   await tabOnly(page);
   expect((await bytes(page)) === b0, '[지킴] 이미 체크 = 아무것도 안 함').toBe(true);
   expect(await st(page)).toEqual({ empty: '1', cls: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('I4 사람 길 — 섹션 눌러 고름 → 고르개 → 이미지 탭 → Esc → ⌘Z(초점 그대로) = 탭 전 · 저장 뒤 남음 0', async ({ page }) => {
+  const errs = await setup(page);
+  await page.evaluate(() => { window.deselectAll?.(); });
+  await page.locator('#itS1 .section-hitzone').click({ position: { x: 20, y: 10 }, force: true }); await raf(page);
+  await expect(page.locator('#panel-right #sec-bg-color')).toHaveCount(1);
+  await page.evaluate(() => window.clearHistory?.());
+  const b0 = await bytes(page);
+  await tabOnly(page);
+  const changed = (await bytes(page)) !== b0;
+  const focus = await page.evaluate(() => { const a = document.activeElement; return a ? `${a.tagName}#${a.id}.${a.className}`.slice(0, 80) : null; });
+  console.log('[I4 실측]', JSON.stringify({ s: await st(page), changed, focus, h: await hist(page) }));
+  await page.keyboard.press('Meta+z'); await raf(page);
+  const bu = await bytes(page); console.log('[I4 ⌘Z 뒤]', JSON.stringify({ s: await st(page), d: diff(b0, bu), h: await hist(page) }));
+  expect(await st(page), '★⌘Z 한 칸(초점 그대로) = 체크 배경 걷힘').toEqual({ empty: null, cls: false });
+  expect(bu === b0, '★⌘Z 한 칸 = 탭 누르기 전 바이트').toBe(true);
+  await reopenFile(page); await raf(page);
+  expect(await st(page), '★저장 → 다시 열기 뒤 남음 0').toEqual({ empty: null, cls: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
