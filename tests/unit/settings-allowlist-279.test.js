@@ -1,0 +1,114 @@
+/* 279 SEC-SETTINGS-SET-NO-ALLOWLIST-01 — settings:set 이 렌더러 패치를 허용 목록으로 거른다(지디 261128 보안 리뷰 곁 · 샤샤 261205)
+ *
+ * 옛것: main.js settings:set → writeSettings 가 렌더러가 준 패치를 거르지 않고 settings.json 에 합쳐 썼다.
+ * 허용 목록 정본 = 렌더러가 실제로 쓰는 키 전수(/tmp/ss-279-keys.md · settings-modal.js onSave 하나):
+ *   윗 키 6 — apiKeys · shortcuts · easterEggs · autoExternalizeOnOpen · showScratchLinkEdges · higgsfieldModel
+ *   안 키 — 모달 목록(PROVIDERS · SHORTCUT_ACTIONS · EASTER_EGGS) ∪ 지금 settings.json 에 이미 든 이름
+ * ⛔main 만 쓰는 키(version · betaChannel · autoExternalizeDefaultOn) · 경로형 키 = 렌더러 금지 · 거절은 버리되 알린다.
+ */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.join(__dirname, '..', '..');
+const load = () => require(path.join(ROOT, 'main', 'settings-allow.js'));
+const { sliceBlock } = require('./_slice-block.js');
+const { mkTmpRoot } = require('./_tmproot.js');
+const MAIN = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+/* 진짜 main.js 의 readSettings · writeSettings · setSettingsFromRenderer 를 임시 settings.json 에 물려 돌린다(externalize-default-on.test.js 의 settings() 와 같은 꼴) */
+function settingsIpc(raw) {
+  const root = mkTmpRoot('goya-279-'); const p = path.join(root, 'settings.json');
+  if (raw) fs.writeFileSync(p, JSON.stringify(raw));
+  const DEF = new Function(sliceBlock(MAIN, 'const DEFAULT_SETTINGS = ', '대상') + '\nreturn DEFAULT_SETTINGS;')();
+  const warns = []; const con = { warn: (...a) => warns.push(a.join(' ')) };
+  const api = new Function('fs', 'getSettingsPath', 'DEFAULT_SETTINGS', 'filterSettingsPatch', 'console',
+    sliceBlock(MAIN, 'function readSettings(', '대상') + '\n' + sliceBlock(MAIN, 'function writeSettings(', '대상') + '\n' + sliceBlock(MAIN, 'function setSettingsFromRenderer(', '대상')
+    + '\nreturn { readSettings, writeSettings, setSettingsFromRenderer };')(fs, () => p, DEF, load().filterSettingsPatch, con);
+  return { ...api, file: () => JSON.parse(fs.readFileSync(p, 'utf8')), warns };
+}
+const CUR = { version: 1, betaChannel: false, autoExternalizeOnOpen: true, autoExternalizeDefaultOn: true, showScratchLinkEdges: true, higgsfieldModel: '',
+  apiKeys: { openai: '', gemini: '', anthropic: '' }, shortcuts: { addGap: 'KeyG', oldAction: 'KeyQ' }, easterEggs: { penMode: true } };
+/* 설정 창 onSave 가 보내는 꼴 그대로(settings-modal.js:795-802) — 키 하나라도 거절되면 그 설정이 조용히 안 저장된다 = 회귀 */
+const MODAL = {
+  apiKeys: { openai: 'sk-x', gemini: 'AIza-x', anthropic: 'sk-ant-x', removebg: 'rb-x' },
+  shortcuts: { addGap: 'KeyG', addText: 'KeyT', addAsset: 'KeyA', addSection: 'KeyS', pinToggle: 'Backquote', groupBlocks: 'Meta+KeyG', ungroup: 'Meta+Shift+KeyG', wrapInFrame: 'Meta+Alt+KeyG', oldAction: 'KeyQ' },
+  easterEggs: { fkeyHotkeys: true, jokerBlock: false, highlightBMode: true, penMode: true, hideGapLayers: false, freeLayoutAnalyze: true, textEffect: true, iconMode: false, badgeTransform: true, youtubeThumb: false },
+  autoExternalizeOnOpen: false, showScratchLinkEdges: false, higgsfieldModel: 'soul-v2',
+};
+
+test('A1 ★설정 창 저장 패치 = 통째 통과(거절 0) — removebg · 알 뒤 4 · 옛 단축키 이름 포함', () => {
+  const r = load().filterSettingsPatch(MODAL, CUR);
+  assert.deepStrictEqual(r.rejected, []);
+  assert.deepStrictEqual(r.patch, MODAL);
+});
+
+test('A2 ★실제 키 회귀 0 — autoExternalizeOnOpen 끄기·켜기(conv-measure 길)', () => {
+  const f = load().filterSettingsPatch;
+  assert.deepStrictEqual(f({ autoExternalizeOnOpen: false }, CUR), { patch: { autoExternalizeOnOpen: false }, rejected: [] });
+  assert.deepStrictEqual(f({ autoExternalizeOnOpen: true }, CUR), { patch: { autoExternalizeOnOpen: true }, rejected: [] });
+});
+
+test('A3 ★목록 밖 윗 키 · main 만 쓰는 키 = 거절(버리고 이름을 돌려준다)', () => {
+  const r = load().filterSettingsPatch({ showScratchLinkEdges: true, betaChannel: true, version: 9, autoExternalizeDefaultOn: false, foo: 1 }, CUR);
+  assert.deepStrictEqual(r.patch, { showScratchLinkEdges: true });
+  assert.deepStrictEqual(r.rejected.sort(), ['autoExternalizeDefaultOn', 'betaChannel', 'foo', 'version']);
+});
+
+test('A4 ★경로형 키 = 거절(폴더 · 파일 · 실행 경로)', () => {
+  const r = load().filterSettingsPatch({ exportDir: '/Users/x/out', ffmpegPath: '/usr/local/bin/ffmpeg', projectsRoot: '~/Documents' }, CUR);
+  assert.deepStrictEqual(r.patch, {});
+  assert.deepStrictEqual(r.rejected.sort(), ['exportDir', 'ffmpegPath', 'projectsRoot']);
+});
+
+test('A5 ★값 꼴이 틀리면 거절 — 참거짓 자리에 글자 · 단축키 자리에 경로 · 키 자리에 객체 · 목록에도 파일에도 없는 안 이름', () => {
+  const r = load().filterSettingsPatch({ autoExternalizeOnOpen: 'yes', shortcuts: { addGap: '/bin/sh', addText: 'KeyT', newEvil: 'KeyE' }, apiKeys: { openai: { x: 1 } }, easterEggs: { penMode: 'x', iconMode: true } }, CUR);
+  assert.deepStrictEqual(r.patch, { shortcuts: { addText: 'KeyT' }, apiKeys: {}, easterEggs: { iconMode: true } });
+  assert.deepStrictEqual(r.rejected.sort(), ['apiKeys.openai', 'autoExternalizeOnOpen', 'easterEggs.penMode', 'shortcuts.addGap', 'shortcuts.newEvil']);
+});
+
+test('A6 [음성] 패치가 객체가 아니면 = 빈 패치 · 거절 0(옛 «patch || {}» 와 같다)', () => {
+  const f = load().filterSettingsPatch;
+  for (const p of [undefined, null, 'x', 3, []]) assert.deepStrictEqual(f(p, CUR), { patch: {}, rejected: [] });
+});
+
+test('W1 ★main.js settings:set 이 거르개를 거쳐 writeSettings 를 부르고 거절을 로그·답으로 낸다', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+  const line = src.split('\n').find((l) => l.includes("ipcMain.handle('settings:set'"));
+  assert.ok(line, 'settings:set 줄');
+  assert.ok(!/writeSettings\(patch \|\| \{\}\)/.test(line), '★옛 줄(거르지 않고 씀)이 그대로');
+  assert.match(src, /require\('\.\/main\/settings-allow'\)/);
+  assert.match(src, /\[settings:set\][^\n]*거절/, '★거절 로그 없음(조용히 버림)');
+  assert.match(src, /_rejected/, '★답에 거절 키 없음');
+});
+
+test('W2 ★settings-store.js 는 답의 _rejected 를 떼고(설정 캐시에 안 섞임) 알린다', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js', 'settings', 'settings-store.js'), 'utf8');
+  assert.match(sliceBlock(src, 'window.saveSettings = async function', '대상'), /_rejected/);
+});
+
+test('R1 ★거름은 패치에만 — 모달 저장 autoExternalizeOnOpen false → 파일에 DefaultOn true 남음 → 다시 읽어도 OnOpen false(r207 이주가 끄기를 안 덮음 · 지디 261205)', () => {
+  const s = settingsIpc();
+  const r = s.setSettingsFromRenderer(MODAL);
+  assert.strictEqual(r._rejected, undefined, '거절 없으면 답에 _rejected 없음');
+  assert.strictEqual(s.file().autoExternalizeDefaultOn, true, '★표지가 파일에서 빠졌다(cur·next 에 거름을 걸었다)');
+  assert.strictEqual(s.file().autoExternalizeOnOpen, false);
+  assert.strictEqual(s.readSettings().autoExternalizeOnOpen, false, '★다시 읽자 끄기가 켜졌다');
+  assert.strictEqual(s.file().apiKeys.removebg, 'rb-x', 'removebg 저장');
+  assert.strictEqual(s.file().easterEggs.youtubeThumb, false, '알 뒤 4 저장');
+});
+
+test('R2 ★렌더러가 main 키를 보내면 거절 · warn · 답 _rejected · 파일 값 그대로', () => {
+  const s = settingsIpc({ betaChannel: false, autoExternalizeOnOpen: false, autoExternalizeDefaultOn: true });
+  const r = s.setSettingsFromRenderer({ betaChannel: true, autoExternalizeDefaultOn: false, showScratchLinkEdges: false });
+  assert.deepStrictEqual(r._rejected.sort(), ['autoExternalizeDefaultOn', 'betaChannel']);
+  assert.strictEqual(s.warns.length, 1); assert.match(s.warns[0], /\[settings:set\] 거절/);
+  assert.strictEqual(s.file().betaChannel, false); assert.strictEqual(s.file().autoExternalizeDefaultOn, true); assert.strictEqual(s.file().showScratchLinkEdges, false);
+  assert.strictEqual(s.readSettings().autoExternalizeOnOpen, false, '끈 값 그대로');
+});
+
+test('R3 [음성] main 쪽 writeSettings 길은 그대로(거르지 않음 · ②)', () => {
+  const s = settingsIpc();
+  s.writeSettings({ betaChannel: true });
+  assert.strictEqual(s.file().betaChannel, true);
+});
