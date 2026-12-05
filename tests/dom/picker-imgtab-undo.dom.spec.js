@@ -1,0 +1,93 @@
+/* picker-imgtab-undo.dom.spec.js — PICKER-IMAGE-TAB-CLICK-MUTATES-NO-UNDO-01(지디 · 미카사 93판 곁 · 409 ①)
+ *
+ * 증상: 섹션 배경 고르개 «이미지» 탭을 누르기만 해도 섹션에 bgImgEmpty(체크 배경 라이트)가 붙고 · ⌘Z 로 안 걷히고 · 저장 뒤에도 남는다.
+ * 꼴 판정(앱 근거): 고르개 탭 바꾸기 = 그 칠 종류로 «문서를 바꾸는» 한 걸음이 이 앱의 규약 — 단색 탭 _applySolidAndEmit({ commit:true, fromTab:true }) ·
+ *   이미지 탭 goya-cp:image{ placeholder, commit:true }(color-picker.js) · Figma 도 칠 종류를 Image 로 바꾸면 빈 이미지 칠(바둑판)이 문서에 들고 ⌘Z 한 칸.
+ *   ⇒ 고침 꼴 = «바뀌면 ⌘Z 한 칸에 되돌아감»(탭 누름 = 바뀜 0 꼴로 바꾸지 않음 · 앱 규약 유지)
+ *   I1 그림·체크 없는 섹션 — 탭 누름 ⇒ (바뀌었으면) ⌘Z 한 칸 = 누르기 전 바이트 · 그 뒤 저장 → 다시 열기 ⇒ bgImgEmpty 0
+ *   I2 색 바꾼 뒤 탭 누름 ⇒ ⌘Z 한 칸 = 색 바꾼 뒤(탭 전) · ⌘Z 한 칸 더 = 처음(걸음이 서로 안 먹음)
+ *   I3 [지킴] 이미 체크 배경(라이트) 섹션 — 탭 누름 ⇒ 바이트 무변(받는 쪽 «이미 체크면 아무것도 안 함»)
+ * ⚠ 편집과 ⌘Z 사이 page.screenshot 0(CDP 스샷 = 이력 한 칸 · 탑 주의)
+ * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/picker-imgtab-undo.dom.spec.js
+ */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+async function setup(page, extra) {
+  await page.setViewportSize({ width: 1700, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate((extra) => {
+    const c = document.getElementById('canvas');
+    c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    c.insertAdjacentHTML('beforeend',
+      `<div class="section-block" data-section="1" id="itS1" data-bg="#336699" style="background-color:#336699"${extra || ''}><div class="section-hitzone"></div>`
+      + '<div class="section-inner"><div style="height:120px"></div></div></div>');
+    window.rebindAll?.();
+    const s = document.getElementById('itS1'); window.selectSection(s); window.showSectionProperties(s);
+    window.clearHistory?.();
+  }, extra);
+  return errs;
+}
+const bytes = (page) => page.evaluate(() => window.getSerializedCanvas());
+const diff = (a, b) => { if (a === b) return null; let i = 0; while (i < a.length && a[i] === b[i]) i++; let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return { at: i, lenA: a.length, lenB: b.length, a: a.slice(Math.max(0, i - 80), a.length - j + 40), b: b.slice(Math.max(0, i - 80), b.length - j + 40) }; };   // 바이트 다른 자리(빨강 까닭 읽기)
+const st = (page) => page.evaluate(() => { const s = document.getElementById('itS1'); return { empty: s?.dataset.bgImgEmpty ?? null, cls: !!s?.classList.contains('sec-bg-empty') }; });
+const hist = (page) => page.evaluate(() => ({ tip: !!window.getHistoryTip?.(), strip: window.getHistoryStripStats?.() }));
+const tabOnly = async (page) => {
+  await page.locator('#panel-right #sec-bg-color').locator('xpath=..').click();
+  await expect(page.locator('.goya-cp-popover')).toBeVisible();
+  await page.locator('.goya-cp-popover .goya-cp-tab[data-tab="image"]').click(); await raf(page);
+  await page.keyboard.press('Escape'); await raf(page);
+};
+const undo = async (page) => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); };
+const reopenFile = (page) => page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); });
+
+test('I1 탭 누름만 — 바뀌면 ⌘Z 한 칸 = 누르기 전 · 저장·다시 열기 뒤 남음 0', async ({ page }) => {
+  const errs = await setup(page);
+  const b0 = await bytes(page);
+  expect(await st(page), '[전제] 체크 배경 없음').toEqual({ empty: null, cls: false });
+  await tabOnly(page);
+  const bt = await bytes(page), s1 = await st(page), changed = bt !== b0;
+  console.log('[I1 탭 뒤 바이트 차이]', JSON.stringify(diff(b0, bt)));
+  console.log('[I1 실측]', JSON.stringify({ s1, changed, h: await hist(page) }));
+  if (changed) {
+    await undo(page);
+    console.log('[I1 ⌘Z 뒤]', JSON.stringify({ s: await st(page), h: await hist(page) }));
+    expect(await st(page), '★⌘Z 한 칸 = 체크 배경 걷힘').toEqual({ empty: null, cls: false });
+    const bu = await bytes(page); console.log('[I1 ⌘Z 뒤 바이트 차이]', JSON.stringify(diff(b0, bu)));
+    expect(bu === b0, '★⌘Z 한 칸 = 탭 누르기 전 바이트').toBe(true);
+  }
+  await reopenFile(page); await raf(page);
+  expect(await st(page), '★저장 → 다시 열기 뒤 bgImgEmpty 남음 0').toEqual({ empty: null, cls: false });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('I2 색 바꾼 뒤 탭 누름 — ⌘Z 한 칸 = 탭 전 · 한 칸 더 = 처음', async ({ page }) => {
+  const errs = await setup(page);
+  const b0 = await bytes(page);
+  await page.fill('#sec-bg-hex', '#12ab34'); await page.press('#sec-bg-hex', 'Enter'); await raf(page);
+  const b1 = await bytes(page);
+  expect(b1 !== b0, '[전제] 색 바꿈 = 바이트 바뀜').toBe(true);
+  await tabOnly(page);
+  const changed = (await bytes(page)) !== b1;
+  console.log('[I2 실측]', JSON.stringify({ s: await st(page), changed, h: await hist(page) }));
+  if (changed) {
+    await undo(page);
+    expect(await st(page), '★⌘Z 한 칸 = 체크 배경 걷힘').toEqual({ empty: null, cls: false });
+    const bu = await bytes(page); console.log('[I2 ⌘Z 뒤 바이트 차이]', JSON.stringify(diff(b1, bu)));
+    expect(bu === b1, '★⌘Z 한 칸 = 색 바꾼 뒤(탭 전) 바이트').toBe(true);
+  }
+  await undo(page);
+  expect((await bytes(page)) === b0, '★⌘Z 한 칸 더 = 처음 바이트(색 걸음 그대로)').toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('I3 [지킴] 이미 체크 배경 섹션 — 탭 누름 = 바이트 무변', async ({ page }) => {
+  const errs = await setup(page, ' data-bg-img-empty="1"');
+  const b0 = await bytes(page);
+  await tabOnly(page);
+  expect((await bytes(page)) === b0, '[지킴] 이미 체크 = 아무것도 안 함').toBe(true);
+  expect(await st(page)).toEqual({ empty: '1', cls: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
