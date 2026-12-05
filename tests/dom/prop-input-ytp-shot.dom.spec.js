@@ -1,6 +1,7 @@
 /* prop-input-ytp-shot.dom.spec.js — PROP-INPUT-HEIGHT-TOKEN-01 지디 조건 ①: 유튜브 썸네일 미리보기 제목칸(#ytp-title-in · .prop-input · 패널 밖 창)도 24 — 전/후 스샷 한 쌍 + 잘림 0 · 세로 가운데
  *   전 = 바탕 9d32c2226 의 css/editor-props.css «.prop-input» 규칙 선언을 git 에서 읽어 시험 안에서 그 규칙에 다시 씀(하드코딩 0) · 후 = 지금 규칙 그대로
  *   S1 두 판 다: 글 잘림 0(scrollHeight ≤ clientHeight) · 세로 가운데(글 줄 위·아래 남는 칸 차 ≤ 1) · 후 판 높이 = --ui-input-h
+ *   S2 양성대조: 전 높이 > 후 높이(규칙을 정말 되돌렸나 · 숫자 박지 않음) · 찍기 전 그 칸 제자리(보임 · 상자 멈춤 · 가운데 elementFromPoint = 그 칸) · 그 요소만 찍음
  *   PNG = SHOT_DIR(없으면 test-results) ytp-title-before.png · ytp-title-after.png
  * 장면 = youtube-thumb-preview.dom.spec.js scene 그대로(관리자 · 썸네일 섹션 · Export #sec-yt-preview-btn)
  */
@@ -57,12 +58,17 @@ test('S1 #ytp-title-in 전/후 — 잘림 0 · 세로 가운데 · 후 = --ui-in
     const fs = parseFloat(cs.fontSize), inner = i.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     return { h: Math.round(r.height * 100) / 100, sh: i.scrollHeight, ch: i.clientHeight, padT: cs.paddingTop, padB: cs.paddingBottom, inner, fs,
       tok: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-input-h')) }; });
-  const shot = async (name) => { const box = await page.locator('#ytp-title-in').boundingBox(); await page.screenshot({ path: path.join(dir, name), clip: { x: Math.max(0, box.x - 12), y: Math.max(0, box.y - 12), width: box.width + 24, height: box.height + 24 } }); };
+  /* 찍기 전 = 그 칸이 «제자리»: 보임 · 상자 > 0 · rAF 두 번 연속 같은 상자(창 열림 움직임 끝) · 상자 가운데 elementFromPoint = 그 칸 자신 → 그 요소만 찍음(locator.screenshot)
+     (수지 2833267cb: 전 PNG 가 앱 위쪽 띠 = 창이 움직이는 중에 page 좌표로 자름 · 단언은 그 칸을 안 봐 초록이었음) */
+  const settle = () => page.waitForFunction(() => new Promise((res) => { const i = document.getElementById('ytp-title-in'); if (!i || !i.getClientRects().length) return res(false);
+    const a = JSON.stringify(i.getBoundingClientRect()); requestAnimationFrame(() => requestAnimationFrame(() => { const r = i.getBoundingClientRect();
+      res(a === JSON.stringify(r) && r.width > 0 && r.height > 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === i); })); }), null, { timeout: 30000 });
+  const shot = async (name) => { await settle(); await page.locator('#ytp-title-in').screenshot({ path: path.join(dir, name) }); };
   /* 전 = 바탕 규칙 선언을 그 규칙에 다시 씀(같은 프레임에서 잼·찍고 되돌림) */
   await page.evaluate((decl) => { for (const ss of document.styleSheets) { let rs; try { rs = ss.cssRules; } catch (e) { continue; } for (const r of rs) if (r.selectorText === '.prop-input') { r.__now = r.style.cssText; r.style.cssText = decl; } } }, BASE_RULE);
-  const before = await read(); await shot('ytp-title-before.png');
+  await settle(); const before = await read(); await shot('ytp-title-before.png');
   await page.evaluate(() => { for (const ss of document.styleSheets) { let rs; try { rs = ss.cssRules; } catch (e) { continue; } for (const r of rs) if (r.selectorText === '.prop-input' && r.__now != null) r.style.cssText = r.__now; } });
-  const after = await read(); await shot('ytp-title-after.png');
+  await settle(); const after = await read(); await shot('ytp-title-after.png');
   console.log('[YTP] before', JSON.stringify(before), 'after', JSON.stringify(after));
   for (const [k, x] of [['전', before], ['후', after]]) {
     expect.soft(x.sh, `${k} 글 잘림(scrollHeight ${x.sh} > clientHeight ${x.ch})`).toBeLessThanOrEqual(x.ch);
@@ -70,5 +76,6 @@ test('S1 #ytp-title-in 전/후 — 잘림 0 · 세로 가운데 · 후 = --ui-in
     expect.soft(x.inner, `${k} 글 줄이 칸 안쪽에 듦(안쪽 ${x.inner} ≥ 글 ${x.fs})`).toBeGreaterThanOrEqual(x.fs);
   }
   expect.soft(after.h, `후 높이 ${after.h} ≠ --ui-input-h ${after.tok}`).toBe(after.tok);
+  expect.soft(before.h, `양성대조 — 전(바탕 규칙) 높이 ${before.h} 가 후 ${after.h} 보다 커야(규칙이 정말 되돌려졌나 · 옛 세로 패딩만큼)`).toBeGreaterThan(after.h);
   expect(errs).toEqual([]);
 });
