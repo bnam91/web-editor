@@ -131,8 +131,9 @@ test('S6 prop-hint ≤ 2 · 라벨과 같은 title 0 — 블럭·글자 줄·그
       };
     });
   }
-  /* L2 — 양성대조가 «설 수 있는» 상태: 글자 줄은 이미 2(요약 + 「줄이면 잘린…」) ⇒ 지운 힌트 하나를 되살리면 3 → 빨강. */
-  expect(out.text.hints, '[전제] 글자 줄 상태 = 힌트 2(꽉 참)').toBe(2);
+  /* L2 — 옛 전제: 글자 줄 = 2(요약 + 「줄이면 잘린…」 · 꽉 참). ★342 요청 바뀜 · 지디 허락(현빈 12478) — 「줄이면 잘린…」을 걷어 이제 요약 1 뿐.
+     «≤ 2» 단언은 그대로 · 걷힌 힌트가 돌아오면 이 전제(1)가 빨강 — 342 문구 자체는 grid-panel-hints-align-row H1 이 지킨다. */
+  expect(out.text.hints, '[전제] 글자 줄 상태 = 힌트 1(요약 · 342 걷힘 뒤)').toBe(1);
   for (const [n, r] of Object.entries(out)) {
     expect(r.hints, `★${n}: prop-hint ${r.hints} > 2`).toBeLessThanOrEqual(2);
     expect(r.dupTitle, `★${n}: 라벨을 되풀이하는 title`).toEqual([]);
