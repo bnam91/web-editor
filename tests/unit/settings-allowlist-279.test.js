@@ -89,7 +89,8 @@ test('W2 ★settings-store.js 는 답의 _rejected 를 떼고(설정 캐시에 �
 
 test('R1 ★거름은 패치에만 — 모달 저장 autoExternalizeOnOpen false → 파일에 DefaultOn true 남음 → 다시 읽어도 OnOpen false(r207 이주가 끄기를 안 덮음 · 지디 261205)', () => {
   const s = settingsIpc();
-  const r = s.setSettingsFromRenderer(MODAL);
+  const { oldAction, ...sc } = MODAL.shortcuts;   // 새 파일엔 옛 이름이 없다(oldAction 은 CUR 꼴 시험 몫)
+  const r = s.setSettingsFromRenderer({ ...MODAL, shortcuts: sc });
   assert.strictEqual(r._rejected, undefined, '거절 없으면 답에 _rejected 없음');
   assert.strictEqual(s.file().autoExternalizeDefaultOn, true, '★표지가 파일에서 빠졌다(cur·next 에 거름을 걸었다)');
   assert.strictEqual(s.file().autoExternalizeOnOpen, false);

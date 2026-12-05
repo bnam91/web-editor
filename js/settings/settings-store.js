@@ -104,7 +104,9 @@
     if (!window.electronAPI || !window.electronAPI.setSettings) {
       throw new Error('electronAPI.setSettings 없음 (Electron 환경 아님)');
     }
-    const next = await window.electronAPI.setSettings(patch);
+    /* 279 — main 이 허용 목록 밖 키를 거절하면 답에 _rejected 가 온다. 설정 캐시엔 안 섞고 알린다(조용히 버리지 않는다). */
+    const { _rejected, ...next } = (await window.electronAPI.setSettings(patch)) || {};
+    if (_rejected && _rejected.length) console.warn('[settings] 저장 거절된 키', _rejected);
     window._settings = next;
     window.dispatchEvent(new CustomEvent('settings:changed', { detail: next }));
     return next;

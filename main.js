@@ -100,6 +100,7 @@ const _GOYA_ASSET_MIME = {
 };
 const { autoUpdater } = require('electron-updater');
 const updaterCache = require('./main/updater-cache');
+const { filterSettingsPatch } = require('./main/settings-allow');   // 279 settings:set 허용 목록
 const path = require('path');
 
 // C4: 앱 이름 브랜딩 (macOS 상단 메뉴바 표시)
@@ -344,6 +345,15 @@ function writeSettings(patch) {
   fs.writeFileSync(getSettingsPath(), JSON.stringify(next, null, 2), 'utf8');
   return next;
 }
+/* 279 — 렌더러(settings:set)가 준 «패치»만 거른다(허용 목록 = main/settings-allow.js · 지디 261205).
+   ⛔cur·합친 next 에는 안 건다 — readSettings 가 넣는 autoExternalizeDefaultOn 표지가 빠지면 다음 실행에 r207 이주가 끄기를 덮는다.
+   거절은 버리되 warn + 답 _rejected(거절 있을 때만 · settings-store.js 가 떼고 알린다). main 쪽 writeSettings 길은 그대로. */
+function setSettingsFromRenderer(patch) {
+  const { patch: ok, rejected } = filterSettingsPatch(patch, readSettings());
+  if (rejected.length) console.warn('[settings:set] 거절', rejected);
+  const next = writeSettings(ok);
+  return rejected.length ? { ...next, _rejected: rejected } : next;
+}
 function getApiKey(provider) {
   const s = readSettings();
   if (s?.apiKeys?.[provider]) return s.apiKeys[provider];
@@ -549,7 +559,7 @@ function createWindow() {
 
     // 사용자별 Preferences (settings.json: API 키 + 단축키)
     ipcMain.handle('settings:get',      () => readSettings());
-    ipcMain.handle('settings:set',      (_e, patch) => writeSettings(patch || {}));
+    ipcMain.handle('settings:set',      (_e, patch) => setSettingsFromRenderer(patch));   // 279 허용 목록
     ipcMain.handle('settings:test-key', (_e, provider, key) => testApiKey(provider, key));
     // t2-03: Higgsfield 키는 settings.json 이 아니라 safeStorage 암호 파일에 — 렌더러엔 ••••끝4 만 간다.
     require('./main/higgsfield-key').createHiggsfieldKey({
