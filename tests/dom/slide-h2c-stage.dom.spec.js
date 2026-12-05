@@ -4,7 +4,10 @@
  *   잣대 = html2canvas logging:true 단계 로그 시각(console.debug 가로채 performance.now):
  *     clone = «Starting document clone» → «Document cloned»(문서 전체 iframe 복제·적재) · parse = → «Starting renderer» · render = → «Finished rendering»
  *   실측(아이맥 ×1 · 509520c1f): X1 그대로 total 1882·1914ms(clone 1858·1892 · parse 11 · render 10~12) · X2 시험 감싸기 ignoreElements(클론 밖) total 244·247ms(clone 221·223).
- *   T1 ★미리보기 첫 찍기 total ≤ 600ms — 문턱 근거: 고침 전 ≥1.86초 · 감싸기 실험 ≈0.25초 ⇒ 600 = 실험의 ×2.4 여유 · 고침 전의 ⅓ · 칸 셋 모두 사진 화소(깨짐 0)
+ *   T1 ★미리보기 첫 찍기 = «일 양» 단언(SLIDE-H2C-T1-600MS-FLAKY-01 · 지디 · guard3 V1 꼴 e96dc117c) — 옛 «total ≤ 600ms»는 기계 흔들림(인텔 602·610·683·824ms · 후보/바탕 둘 다)
+ *     지키는 것 = 73b2aa0f5(227) 미리보기 찍기가 «클론 밖» 문서(캔버스 섹션 9 = 시간의 98%)를 복제하지 않음 ⇒ html2canvas onclone 이 받은 복제 문서로 잰다(결정적):
+ *     ① 복제 문서에 #canvas 섹션 0(라이브 = 9) ② 복제 요소 수 ≤ 라이브 요소 수 − 캔버스 요소 수 ③ 첫 찍기 html2canvas 부름 1 · 칸 셋 모두 사진 화소(깨짐 0) · 시간 = 로그만(단언 0)
+ *     양성대조: 73b2aa0f5 의 skipOutside(ignoreElements) 한 줄을 뺀 코드 ⇒ ① 9 · ② 넘침 빨강
  *   T2 [지킴] 내보내기 길(captureCloneToCanvas 옵션 없음) = ignoreElements 안 줌(문서 전체 복제 그대로 · 손 0)
  */
 const { test, expect } = require('@playwright/test');
@@ -38,6 +41,9 @@ async function scene(page, ignore) {
     window.html2canvas = function (el, o) {
       const opts = { ...o, logging: true };
       if (ignore) opts.ignoreElements = (n) => !(n === el || n.contains(el) || el.contains(n) || n.closest?.('head'));
+      const oc = opts.onclone;   // 일 양 = html2canvas 가 실제로 복제한 문서(T1)
+      opts.onclone = (doc, ...r) => { (window.__clones ||= []).push({ nodes: doc.getElementsByTagName('*').length, secs: doc.querySelectorAll('#canvas .section-block').length,
+        live: document.getElementsByTagName('*').length, liveCanvas: document.getElementById('canvas').getElementsByTagName('*').length + 1, liveSecs: document.querySelectorAll('#canvas .section-block').length }); return oc?.(doc, ...r); };
       const t0 = performance.now(); window.__log.push([t0, 'CALL']);
       return h.call(this, el, opts).finally(() => window.__log.push([performance.now(), 'END']));
     };
@@ -59,7 +65,7 @@ const stages = (page) => page.evaluate(() => {
   return { nodes: window.__nodes, total: r(call, end), pre: r(call, cs), clone: r(cs, cd), parse: r(sp ?? cd, sr), render: r(sr, fr), tail: r(fr, end), n: L.filter((e) => e[1] === 'CALL').length };
 });
 
-test('T1 ★미리보기 첫 찍기 ≤ 600ms(섹션 9 장면) · 칸 그림 깨짐 0', async ({ page }) => {
+test('T1 ★미리보기 첫 찍기 = 클론 밖 문서 복제 0(섹션 9 장면 · 일 양) · 칸 그림 깨짐 0', async ({ page }) => {
   test.setTimeout(120000);
   const errs = await scene(page, false);
   await page.click('#open-anim-btn');
@@ -68,7 +74,12 @@ test('T1 ★미리보기 첫 찍기 ≤ 600ms(섹션 9 장면) · 칸 그림 깨
   const cells = await page.evaluate(() => document.querySelector('.slide-block')._sldImgs.imgs.map((cv) => { const d = cv.getContext('2d').getImageData(cv.width >> 1, cv.height >> 1, 1, 1).data; return d[0] > 200 && d[1] < 60 && d[2] < 60; }));
   console.log('[T1 실측]', JSON.stringify({ ...st, cells }));
   expect(cells, '★칸 셋 모두 사진 화소(goya-asset 칸 포함)').toEqual([true, true, true]);
-  expect(st.total, `★첫 찍기 ${st.total}ms ≤ 600 · ${JSON.stringify(st)}`).toBeLessThanOrEqual(600);
+  const c = await page.evaluate(() => (window.__clones || [])[0] || null);
+  console.log('[T1 일 양]', JSON.stringify(c));
+  expect(st.n, '★첫 미리보기 = html2canvas 부름 1').toBe(1);
+  expect(c && c.liveSecs, '[전제] 라이브 캔버스 섹션 9').toBe(9);
+  expect(c.secs, `★복제 문서에 캔버스 섹션 0(클론 밖 복제 안 함 · 227) ${JSON.stringify(c)}`).toBe(0);
+  expect(c.nodes, `★복제 요소 수 ≤ 라이브 − 캔버스 ${JSON.stringify(c)}`).toBeLessThanOrEqual(c.live - c.liveCanvas);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
