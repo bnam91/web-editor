@@ -1220,6 +1220,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         svg: ds.type === 'sticker' ? ([...el.querySelectorAll('svg.stk-burst')].find(s => _notKid(s))?.outerHTML || '')   // F8b — 스티커는 별(톱니) 몸 svg 만(렌더러가 그림) · 둘레 글자·동전·화살표 등 다른 svg 는 안 실음(실화면 확인 전 · 예전에도 Figma 엔 안 그려짐)
           : ([...el.querySelectorAll('svg')].find(s => _notKid(s) && !s.closest('.itb-icon'))?.outerHTML || ''), texts,   /* ICONTEXT-EMPTY-ICON-PLACEHOLDER-IN-EXPORT-01 — .itb-icon 안 svg 는 편집 자리표시뿐(고른 아이콘·사진은 img) */
       };
+      /* VECTOR-OUTLINE-STROKE-01 r4 ①(지디 ⓐ) — 외곽선 벡터의 svg 는 상자보다 m(굵기 반)씩 넓다 → 렌더러가 (−m,−m)·(W+2m) 로 놓게 m 을 싣는다 · 외곽선 없으면 키 0(옛 JSON 바이트) */
+      if (ds.type === 'vector') { const _vp = globalThis.vectorOutlinePad?.((el.id && document.getElementById(el.id)) || el) || 0; if (_vp > 0) out.svgPad = _vp; }
       /* F8 ③ 브리지 숨김 — 캔버스 svg 뿌리 style 의 fill-opacity:0(F6-2b 렌더러)을 그대로 싣으면 Figma 가 «불투명도 0 칠»로 받아 칠 눈을 켜도 안 보인다 → 뺀다(숨김은 렌더러가 칠 visible:false 로 · F7) */
       if (ds.type === 'bridge' && out.fillHidden && out.svg) out.svg = out.svg.replace(/;fill-opacity:0(?=[;"])/, '');
       /* FIGMA-EXPORT-GRID-IMAGES-MISSING-01 — 그리드 칸 그림(<img class="grd-img">)은 위 svg·texts 어디에도 안 실려 Figma 엔 빈 프레임이었다.
