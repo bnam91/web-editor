@@ -3,7 +3,8 @@
  * + icon-text 블록 전용 gap
  */
 import { wireLayoutSection } from './_layout-section.js';
-import { wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity(C3)   // 표준 Layout(C3 · 아이콘 크기 한 칸 · Gap 슬롯)
+import { wireAppearanceSection } from './_appearance-section.js';
+import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';   // 282 — 색 코드 칸 배선 한 자리(color-hex-wiring-ssot A)   // A4 Opacity(C3)   // 표준 Layout(C3 · 아이콘 크기 한 칸 · Gap 슬롯)
 
 /** ★가로 정렬 낱말 → 세로 flex 자식의 align-self — ★★이 사상표의 ★유일한 자리 (t7-03 · 2026-10-26 S3 · 지디 처방 ⒝).
  *  ★읽는 자 셋: 이 파일 정렬 단추(U10 · 커스텀 폭 박스) · js/editor.js alignSelectedToParent(⌥A/S/D) ·
@@ -143,17 +144,19 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
      updateIconTextBlock({imgSrc}) 한 곳 · 새 저장 키 0 · 적용 먼저 → pushHistory(이 파일 꼴 · PA-1) · 막힘(자리표 · 사진) = 칸 disabled */
   if (isIconText) {
     propPanel.querySelector('#itb-icon-pick-btn')?.addEventListener('click', (e) => window.itbOpenIconPick?.(tb, e.currentTarget));
-    const cPick = propPanel.querySelector('#itb-icon-color-color'), cHex = propPanel.querySelector('#itb-icon-color-hex'), slot = propPanel.querySelector('[data-slot-kind="icon-color"]');
+    const cPick = propPanel.querySelector('#itb-icon-color-color');
+    const cHex = propPanel.querySelector('#itb-icon-color-hex');
+    const slot = propPanel.querySelector('[data-slot-kind="icon-color"]');
     if (slot && slot.hasAttribute('title')) { [cPick, cHex].forEach((el) => { if (el) { el.disabled = true; el.style.cursor = 'not-allowed'; } }); }
     else if (cPick && cHex) {
       const svgOf = () => { const m = /^data:image\/svg\+xml;base64,(.*)$/.exec(tb.dataset.imgSrc || ''); if (!m) return ''; try { return new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))); } catch { return ''; } };
-      const paint = (hex, commit) => { const v = String(hex || '').trim().replace(/^#?/, '#').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(v)) return;
+      const paint = (hex) => { const v = String(hex || '').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(v)) return;
         const src = window.ifgSvgToIconSrc?.(svgOf(), v); if (!src || src === tb.dataset.imgSrc) return;
-        window.updateIconTextBlock?.(tb.id, { imgSrc: src }); cPick.value = v; cHex.value = v.slice(1).toUpperCase(); const sw = cPick.closest('.prop-color-swatch'); if (sw) sw.style.background = v;
-        if (commit) { window.pushHistory?.('아이콘 색'); window.scheduleAutoSave?.(); } };
-      cPick.addEventListener('input', () => paint(cPick.value, false));
-      cPick.addEventListener('change', () => { paint(cPick.value, false); window.pushHistory?.('아이콘 색'); window.scheduleAutoSave?.(); });
-      cHex.addEventListener('change', () => paint(cHex.value, true));
+        window.updateIconTextBlock?.(tb.id, { imgSrc: src }); cPick.value = v; const sw = cPick.closest('.prop-color-swatch'); if (sw) sw.style.background = v; };
+      const commit = () => { window.pushHistory?.('아이콘 색'); window.scheduleAutoSave?.(); };
+      cPick.addEventListener('input', () => { paint(cPick.value); cHex.value = formatHex6(cPick.value); });   // 고르개(swatch) = 태그 배경 꼴(prop-text-wireup-label)
+      cPick.addEventListener('change', () => { paint(cPick.value); commit(); });
+      wireHexText(cHex, { parse: parseHex6, format: formatHex6, getCurrent: () => cPick.value, onApply: (v) => paint(v), onCommit: () => commit() });   // 색 코드 칸 = wireHexText 한 자리
     }
   }
 
