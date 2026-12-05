@@ -4032,6 +4032,15 @@ function _grdApplyScopeFilter(filter) {
     if (el.closest('#grd-scope-chips')) return;
     el.style.display = (!filter || el.dataset.scope === filter) ? '' : 'none';
   });
+  /* 340 회송(미카사 95판 G2 덧 2 · 지디 261205) — 묶음마다 scope 를 단 줄(Cell alignment): 묶음이 다 숨으면 줄째 + 바로 위 이름(.prop-field-label)도 숨김.
+     ⛔줄·이름에 scope 를 달지 않는다(HTML 무변 = bt2 골든 무변) · 안 숨길 땐 전에 숨긴 것만 되살린다(style 다시 쓰기 0). */
+  propPanel.querySelectorAll('.prop-row').forEach((row) => {
+    const kids = [...row.children];
+    if (!kids.length || !kids.every((k) => k.dataset.scope)) return;
+    const hide = !!filter && kids.every((k) => k.style.display === 'none');
+    const lab = row.previousElementSibling?.classList.contains('prop-field-label') ? row.previousElementSibling : null;
+    for (const el of [row, lab]) if (el && (hide || el.style.display === 'none')) el.style.display = hide ? 'none' : '';
+  });
   /* ★Q1 · Q2(시안 v10) — 절은 겉 직속만이 아니다: Layout 묶음 몸 · Type 띠도 .prop-section[data-sec]. 묶음은 몸이 다 숨으면 머리째 숨긴다 */
   propPanel.querySelectorAll('.prop-section[data-sec]').forEach((secEl) => {
     const keep = !filter || !!secEl.querySelector(`[data-scope="${filter}"]`);
