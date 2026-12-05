@@ -73,3 +73,28 @@ test('U2 [지킴] 묶기·풀기 없이 켬 → 끔 = 같은 자리', async ({ p
   expect(Math.abs(s1.y - s0.y) <= 1).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* U3(지디 · 3a54a25cc 직접 읽음) — 둘째 묶기 갈래(block-factory.js _nestFloat 오버레이 블럭 갈래 · 여러 블럭 함께 묶기 = 떠 있는 B + 흐름 C → 새 그룹에 B 를 «자리 그대로» 넣음)
+ *   도 되돌아갈 자리 노트를 지운다 → 그 길로 묶은 IAL 블럭은 풀고 끄면 맨 앞 — 같은 규칙(노트 남김 · 표식·폭만 걷음) */
+test('U3 떠 있는 B + 흐름 C 함께 묶기 → 풀기 → 끔 = 켜기 전 자리(순서 · y)', async ({ page }) => {
+  const errs = await scene(page);
+  const s0 = await st(page);
+  await toggle(page);
+  expect((await st(page)).ov, '[전제] B 켬').toBe('true');
+  await page.evaluate(() => { window.deselectAll(); ['tuB', 'tuC'].forEach((id) => document.querySelector(`#${id} .text-block`).classList.add('selected')); window.groupSelectedBlocks(); });
+  await raf(page);
+  const g = await page.evaluate(() => { const b = document.getElementById('tuB'), grp = b.closest('[data-group="true"]'); return { grouped: !!grp, withC: !!grp?.contains(document.getElementById('tuC')), ov: b.dataset.overlayBlock || null, ret: [b.dataset.overlayReturnParent ?? null, b.dataset.overlayReturnAfter ?? null] }; });
+  console.log('[U3 묶기 뒤]', JSON.stringify(g));
+  expect([g.grouped, g.withC, g.ov], '[전제] B·C 한 그룹 · B 표식 걷힘(둘째 갈래 _nestFloat)').toEqual([true, true, null]);
+  await page.evaluate(() => window.ungroupBlock(document.getElementById('tuB').closest('[data-group="true"]')));
+  await raf(page);
+  const s2 = await st(page);
+  console.log('[U3 풀기 뒤]', JSON.stringify(s2));
+  if (s2.ov) await toggle(page);
+  const s3 = await st(page);
+  console.log('[U3 끔 뒤]', JSON.stringify({ s0, s3 }));
+  expect(s3.ov, '[전제] 끔(흐름)').toBe(null);
+  expect(s3.order, '★끔 = 켜기 전 순서 A·B·C(맨 앞 아님)').toEqual(['tuA', 'tuB', 'tuC']);
+  expect(Math.abs(s3.y - s0.y) <= 1, `★끔 = 켜기 전 y ${JSON.stringify([s0.y, s3.y])}`).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
