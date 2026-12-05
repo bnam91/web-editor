@@ -456,6 +456,7 @@ function bindSectionDropZone(sec) {
     else inner.appendChild(dragState.dragSrc);
     window.pruneGridKidsBox?.(_fromKids);
     window.syncAutoGridWidth?.(dragState.dragSrc);   // F3 후속 — 자동 폭 그리드를 새 자리에 맞춘다(떠나면 100%). 규약: grid-block.js syncAutoGridWidth
+    window.OverlayFloat?.reconcileLayers?.();   // 414 Y2 — 위 pushHistory 는 옮기기 «앞»(그 안 reconcile = 옮기기 전 자리) → 옮긴 뒤 층 맞춤(다른 섹션 닻 키·--flz 지움 · 두 섹션 --ovz) · ungroupBlock 과 같은 꼴
     clearDropIndicators();
     window.buildLayerPanel();
     dragState.dragSrc = null;
