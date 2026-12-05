@@ -11,12 +11,13 @@ async function scene(page) {
   await page.evaluate(async (svg) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     const sec = await window.addSection(); sec.id = 'sF';
-    const add = (fn, id) => { const before = new Set(sec.querySelectorAll('*')); window.deselectAll(); window.selectSection(sec); const r = fn();
-      const el = (r && r.nodeType === 1 ? r : null) || [...sec.querySelectorAll('.shape-block, .asset-block, .frame-block, .vector-block')].find((e) => !before.has(e)); el.id = id; return el; };
-    add(() => window.addShapeBlock('rectangle'), 'SH');
-    add(() => window.addAssetBlock('standard'), 'AS');
-    add(() => window.addFrameBlock(), 'FR');
-    add(() => window.addVectorBlock(svg), 'VB');
+    /* ★sel = 그 종류 블럭 자신 — addShapeBlock 은 도형을 frame-block 래퍼 안에 넣고 아무것도 안 돌려줘서, 종류를 안 가르면 래퍼(frame)를 집는다(지혜맥 J1 «Received frame» · 장면 버그) */
+    const add = (fn, id, sel) => { const before = new Set(sec.querySelectorAll('*')); window.deselectAll(); window.selectSection(sec); const r = fn();
+      const el = (r && r.nodeType === 1 && r.matches(sel) ? r : null) || [...sec.querySelectorAll(sel)].find((e) => !before.has(e)); el.id = id; return el; };
+    add(() => window.addShapeBlock('rectangle'), 'SH', '.shape-block');
+    add(() => window.addAssetBlock('standard'), 'AS', '.asset-block');
+    add(() => window.addFrameBlock(), 'FR', '.frame-block');
+    add(() => window.addVectorBlock(svg), 'VB', '.vector-block');
     window.deselectAll(); window.clearHistory?.();
   }, SVG);
   await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));
@@ -91,7 +92,9 @@ test('J5 ★html2canvas 폴백 — 에셋·떠 있는 프레임·벡터 그림�
     for (const id of ['AS', 'FR', 'VB']) window.setFxShadow(document.getElementById(id), { state: 'on', x: 6, y: 0, blur: 0, color: '#ff0000', op: 100 }, { history: false });
   });
   expect(await page.evaluate(() => typeof window.html2canvas), '[전제] html2canvas').toBe('function');
-  for (const id of ['AS', 'FR', 'VB']) expect(await h2cReds(page, id), `★${id} 그림자 띠 빨강 픽셀(h2c 폴백)`).toBeGreaterThan(0);
+  const diag = (id) => page.evaluate(async (id) => { const e = document.getElementById(id), t = e.classList.contains('vector-block') ? e.querySelector('.vb-inner') : e;
+    return { fxShadow: e.dataset.fxShadow ?? null, rows: e.dataset.fxShadows ?? null, filter: t.style.filter || '', free: e.dataset.freeLayout || '', w: e.offsetWidth, h: e.offsetHeight }; }, id);
+  for (const id of ['AS', 'FR', 'VB']) expect(await h2cReds(page, id), `★${id} 그림자 띠 빨강 픽셀(h2c 폴백) · ${JSON.stringify(await diag(id))}`).toBeGreaterThan(0);
 });
 
 test('J3b [지킴] 내보내기는 저장 문서를 안 바꾼다(serializeProject 바이트 전후 같음 · 지디 ⓐ)', async ({ page }) => {
