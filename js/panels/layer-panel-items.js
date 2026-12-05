@@ -277,9 +277,6 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
         /* 12524 ②(현빈 · 지디 ⓐ 261206) — 즉시 이동: 부드러운 이동 동안 화면은 먼저 밀리고 고정 층 아웃라인·핸들(#ss-handles-overlay · 메인 스레드 rAF)이
            프레임마다 뒤따라 붙어 «덜덜 늦게» 보였다(실측: 스크롤 중 메인 스레드 거의 쉼 = 줄일 JS 일 없음). Figma 레이어 고름도 부드러운 이동 없음. */
         _wrap.scrollTo({ top: Math.max(0, targetTop), behavior: 'instant' });
-        /* 12524 ②(지혜맥 arm64 · 대성 261206) — 고른 선·손잡이를 «이 틱»에 새 자리로: 다음 rAF 를 기다리면 느린 기계에서 한 프레임 옛 자리.
-           마이크로태스크 = 이 처리기 나머지(종류별 선택·손잡이 만들기)와 선택 MO 콜백 «뒤» · 칠하기 «전». */
-        queueMicrotask(() => { window.flushSelectionOverlay?.(); window.syncGridOverlaysNow?.(); });
       }
     }
     /* ★그라데이션·스티커는 «선택+핸들+패널»을 자기 진입점이 한 벌로 처리한다 — 아래 타입
