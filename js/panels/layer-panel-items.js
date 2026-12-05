@@ -274,7 +274,9 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
       // 블록이 뷰포트 밖이거나 가장자리에 걸쳐 있으면 스크롤
       if (r.top < wr.top + 40 || r.bottom > wr.bottom - 40) {
         const targetTop = r.top - wr.top + _wrap.scrollTop - 80;
-        _wrap.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+        /* 12524 ②(현빈 · 지디 ⓐ 261206) — 즉시 이동: 부드러운 이동 동안 화면은 먼저 밀리고 고정 층 아웃라인·핸들(#ss-handles-overlay · 메인 스레드 rAF)이
+           프레임마다 뒤따라 붙어 «덜덜 늦게» 보였다(실측: 스크롤 중 메인 스레드 거의 쉼 = 줄일 JS 일 없음). Figma 레이어 고름도 부드러운 이동 없음. */
+        _wrap.scrollTo({ top: Math.max(0, targetTop), behavior: 'instant' });
       }
     }
     /* ★그라데이션·스티커는 «선택+핸들+패널»을 자기 진입점이 한 벌로 처리한다 — 아래 타입
