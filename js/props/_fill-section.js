@@ -62,9 +62,11 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
       </div>`;
 }
 
-/** 머리 ＋ — 칠이 없을 때만(시안 ① «빈 Fill(＋만)») · 있을 땐 빈 문자열 */
+/** 머리 ＋ — 칠이 없을 때만(시안 ① «빈 Fill(＋만)») · 있을 땐 빈 문자열
+ *  std:true(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) = 머리 끝 접기 토글: 칠 없음 = 옛 ＋ 그대로 + aria-expanded=false(켬 = 더하기) · 칠 있음 = ${prefix}-toggle(끔/켬 = 몸 숨김 · 값 기억 = adapter.hide) */
 export function fillHeadToolsHTML({ prefix, on, std }) {
-  return on ? '' : `<button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)} aria-label="칠 더하기" title="칠 더하기">${PLUS}</button>`;
+  if (on && std === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-toggle" data-part="end-slot"${_fillStdMark(std)} aria-expanded="true" aria-label="Fill 접기" title="Fill 접기">${MINUS}</button>`;
+  return on ? '' : `<button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)}${std === true ? ' aria-expanded="false"' : ''} aria-label="칠 더하기" title="칠 더하기">${PLUS}</button>`;
 }
 
 /** 배선 — ＋ = adapter.add · − = adapter.none(숨김 중이면 숨김 먼저 걷음 — 다시 ＋ 했을 때 숨은 채로 안 남게) · 눈 = adapter.hide(켬/끔 · 줄은 제자리에서 바꿈) · 각 이력 한 칸(commit) · 눈 막힘이면 열림·누름 막음 */
@@ -85,6 +87,17 @@ export function wireFillSection({ prefix, adapter }) {
   else if (eye) {
     eye.addEventListener('click', (e) => e.preventDefault());
     eye.addEventListener('keydown', (e) => { if (e.key !== 'Tab') e.preventDefault(); });
+  }
+  /* 409 ④ 표준 머리 토글(${prefix}-toggle · 칠 있을 때) — 끔 = 몸 숨김 + adapter.hide(true)(색 값 그대로) · 켬 = 몸 보임 + hide(false) · 숨겨 둔 칠 = 처음부터 접힘 · 숨은 눈 표식도 같이 맞춤 */
+  const tog = document.getElementById(`${prefix}-toggle`), body = tog?.closest('.prop-section')?.querySelector(':scope > .prop-sec-body');
+  if (tog && body && typeof adapter.hide === 'function') {
+    const set = (open) => {
+      body.hidden = !open; tog.setAttribute('aria-expanded', String(open)); tog.innerHTML = open ? MINUS : PLUS;
+      tog.setAttribute('aria-label', open ? 'Fill 접기' : 'Fill 펼치기'); tog.title = tog.getAttribute('aria-label');
+      if (eye) { eye.setAttribute('aria-pressed', String(!open)); eye.setAttribute('aria-label', open ? '숨기기' : '보이기'); eye.innerHTML = open ? EYE : EYE_OFF; const lay = eye.closest('.ui-fill-layer'); if (open) lay?.removeAttribute('data-hidden'); else lay?.setAttribute('data-hidden', '1'); }
+    };
+    if (eye?.getAttribute('aria-pressed') === 'true') set(false);
+    tog.addEventListener('click', () => { const open = tog.getAttribute('aria-expanded') !== 'true'; adapter.hide(!open); set(open); adapter.commit?.(); });
   }
 }
 

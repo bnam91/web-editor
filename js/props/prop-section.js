@@ -6,7 +6,7 @@ import { renderPanel, sec as panelSec, panelRenderGen, selectionColorsSectionHTM
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout 패딩(탑 워커 261125)
 import { forgetLabelAutoColor } from './label-auto-color.js';
 import { wireHexText, parseHex6, formatHex6, colorFieldHTML, wireColorField } from './color-picker.js';
-import { fillSectionHTML, setFillKindName, fillKindOfCss, fillHiddenOf, setFillHiddenKey, wireFillSection } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 섹션 배경 = 겹 줄(그라데이션 = 이름칸) · VAR·최근·이미지·무늬 = 그대로
+import { fillSectionHTML, fillHeadToolsHTML, setFillKindName, fillKindOfCss, fillHiddenOf, setFillHiddenKey, wireFillSection } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 섹션 배경 = 겹 줄(그라데이션 = 이름칸) · VAR·최근·이미지·무늬 = 그대로
 import { wireColorVarChips, parseColorVarName } from './color-var-chips.js';   /* 섹션 보강(현빈 261123 · d92ea91) — 배경색 VAR·최근 줄(텍스트 Fill 과 같은 벌) */
 import { pushHistory, PRESETS, _presetsReady, rgbToHex, getBlockBreadcrumb } from '../editor.js';
 import { alignFlowBlock } from './prop-multisel.js';
@@ -544,13 +544,12 @@ function _fxGroupHTML(segHTML, belowHTML) {
 const _SEC_P8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
 const _SEC_M8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M2 6h8"/></svg>';
 /* 머리 ＋/− 로 몸 폼을 펼침/접음(블럭 Template 절 wireBlockTemplate 과 같은 동작 · 저장 0 — 패널 표시만) */
-function _wireSecFold(toggleId, formId, openTitle, closeTitle, onToggle) {
+function _wireSecFold(toggleId, formId, openTitle, closeTitle) {
   const tog = document.getElementById(toggleId), form = document.getElementById(formId);
   if (!tog || !form) return;
   tog.addEventListener('click', () => {
     const open = form.hidden; form.hidden = !open;
     tog.innerHTML = open ? _SEC_M8 : _SEC_P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? closeTitle : openTitle;
-    onToggle?.(open);
   });
 }
 /* 409 ④ 머리 끝 접기 토글(Export·Templates 단추 꼴 그대로) — open = 처음 펼침 여부 */
@@ -782,7 +781,7 @@ async function showSectionProperties(sec) {
            ⛔배경색·배경이미지 칸과 «섞이지» 않는다: 그 파일은 sec.style.background* 와 sec.dataset.bg* 를
              한 번도 쓰지 않는다(현빈 2026-10-07 「배경색이 계속 바뀌면 안되는거 알지?」). -->
       ${_fxBlock({ hasBgImg, meshOn, noteOn: !!noteVal, below: meshHTML + noteHTML, partHTML: window.secParticlesHTML?.(sec) || '' })}
-`, { std: true, headTools: _secFoldBtn('sec-fill-toggle', 'psec-fill-body', !fillHiddenOf(sec), 'Fill 펼치기', 'Fill 접기') }),   /* 409 ④ fill_v1.11(현빈 12383②) — 머리 ＋ → 접기 토글 · 끔 = 칠 안 보임(data-fill-hidden · 값 기억) */
+`, { std: true, headTools: fillHeadToolsHTML({ prefix: 'sec-fill', on: true, std: true }) }),   /* 409 ④ fill_v1.11(현빈 12383② · 12384②) — 머리 끝 = 공용 Fill 접기 토글(끔 = 몸 숨김 · data-fill-hidden · 값 기억 · 배선 wireFillSection) */
       /* 섹션 보강(현빈 261123 · d92ea91) — Text Color 는 Fill 밖 «Selection Colors» 절(Figma 꼴 · 지디 261123 Title Case) · 칸 id·배선 그대로 */
       colorRows.length ? panelSec('selection', selectionColorsSectionHTML(colorRows, { std: true }), { std: true, headTools: _secFoldBtn('sec-sel-toggle', 'psec-selection-body', true, 'Selection Colors 펼치기', 'Selection Colors 접기') }) : '',   /* 409 ④ selection_v1.3(현빈 12383①) — 몸 = 공용 꼴 · 머리 끝 접기 토글(처음 펼침) */
       panelSec('export', `
@@ -835,9 +834,6 @@ async function showSectionProperties(sec) {
   _wireSecFold('sec-export-toggle', 'sec-export-form', 'Export 펼치기', 'Export 접기');
   _wireSecFold('sec-tpl-toggle', 'sec-tpl-form', '섹션 템플릿으로 저장 — 펼치기', 'Templates 접기');
   _wireSecFold('sec-sel-toggle', 'psec-selection-body', 'Selection Colors 펼치기', 'Selection Colors 접기');
-  /* 409 ④ Fill 토글 — 끔 = 몸 숨김 + 숨김 키(눈과 같은 키 · 색 값 그대로) · 켬 = 키 걷음(지디 261204 (2)) */
-  { const fb = document.getElementById('psec-fill-body'); if (fb && fillHiddenOf(sec)) fb.hidden = true; }
-  _wireSecFold('sec-fill-toggle', 'psec-fill-body', 'Fill 펼치기', 'Fill 접기', (open) => { setFillHiddenKey(sec, !open); window.scheduleAutoSave?.(); pushHistory(); });
 
   // 좌우 패딩 이벤트 — 표준 Layout 배선(input = 그림 · change = pushHistory 한 번 · 라벨 끌기)
   const padXNumber = document.getElementById('sec-padx-number');
