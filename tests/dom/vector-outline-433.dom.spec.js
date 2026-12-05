@@ -117,7 +117,7 @@ test('S5 ★내보내기 — HTML·Figma 의 «그 블럭(id V)» svg 에 외곽
     let blob = null; const oC = URL.createObjectURL, oR = URL.revokeObjectURL, oClick = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = (b) => { blob = b; return 'blob:__stub__'; }; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = function () {};
     try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
-    const html = blob ? await blob.text() : ''; const d = new DOMParser().parseFromString(html, 'text/html'), s = d.querySelector('#V svg');
+    const html = blob ? await blob.text() : ''; const d = new DOMParser().parseFromString(html, 'text/html'), s = d.querySelector('.vector-block svg');   // 433 — 내보낸 HTML 엔 장면 id «V» 가 안 남는다(블럭 id 꼴 아님) · 장면 벡터는 하나
     return s ? [...s.querySelectorAll('path,rect,circle,ellipse,polygon,polyline')].some((e) => (e.getAttribute('stroke') || 'none') !== 'none') : null;
   });
   expect(htmlV, '★HTML 의 V svg = 외곽선([전제] V svg 있음)').toBe(true);
@@ -144,12 +144,12 @@ test('S6 ★r1 ① · r2 ①③ 네 변 닿는 svg — 그려진 경계(getBBox 
 
 test('S7 ★r1 ② 투명 여백 모양 = 외곽선 안 받음(아이콘 둘레 네모 0) · 보이는 모양만', async ({ page }) => {
   await scene(page, HOLLOW_SVG); await pick(page);
-  expect(await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'); return !!s && !!s.querySelector('[id$="hb"]') && !!s.querySelector('[id$="hv"]'); }),
+  expect(await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'); return !!s && !!s.querySelector('[d="M0 0h24v24H0z"]') && !!s.querySelector('[d="M6 6h12v12H6z"]'); }),
     '[전제] 여백 path · 보이는 path 가 그려짐').toBe(true);
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
   await page.locator('label:has(#vb-stroke-on)').click();
   const st = await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'), c = (sel) => getComputedStyle(s.querySelector(sel)).stroke;
-    return { hollow: c('[id$="hb"]'), visible: c('[id$="hv"]') !== 'none' }; });
+    return { hollow: c('[d="M0 0h24v24H0z"]'), visible: c('[d="M6 6h12v12H6z"]') !== 'none' }; });
   expect(st, '★여백 path = stroke none · 보이는 path = stroke').toEqual({ hollow: 'none', visible: true });
 });
 
@@ -183,7 +183,7 @@ test('S10 ★r2 ② 모양 제 stroke=none(속성·style) 이어도 외곽선 �
   await scene(page, NONE_SVG); await pick(page);
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
   await page.locator('label:has(#vb-stroke-on)').click();
-  expect(await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'), c = (q) => getComputedStyle(s.querySelector(q)).stroke !== 'none'; return { attr: c('[id$="na"]'), style: c('[id$="nb"]') }; }),
+  expect(await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'), c = (q) => getComputedStyle(s.querySelector(q)).stroke !== 'none'; return { attr: c('[d="M3 3h8v8H3z"]'), style: c('[d="M13 13h8v8h-8z"]') }; }),
     '★stroke=none 모양 둘 다 외곽선').toEqual({ attr: true, style: true });
 });
 
@@ -192,7 +192,7 @@ test('S11 ★r2 ④ 칠 판정 = 계산값 — 부모 g fill-opacity 0 · #0000 
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
   await page.locator('label:has(#vb-stroke-on)').click();
   expect(await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'), c = (q) => getComputedStyle(s.querySelector(q)).stroke;
-    return { gOp0: c('[id$="ia"]'), hex0: c('[id$="ib"]'), rgba0: c('[id$="ic"]'), line: c('[id$="id"]'), visible: c('[id$="iv"]') !== 'none' }; }),
+    return { gOp0: c('[d="M1 1h4v4H1z"]'), hex0: c('[d="M7 1h4v4H7z"]'), rgba0: c('[d="M13 1h4v4h-4z"]'), line: c('line'), visible: c('[d="M13 13h8v8h-8z"]') !== 'none' }; }),
     '★안 보이는 칠·선 = stroke none · 보이는 모양 = stroke').toEqual({ gOp0: 'none', hex0: 'none', rgba0: 'none', line: 'none', visible: true });
 });
 
@@ -226,7 +226,7 @@ test('S14 ★r3 C ③ 칠 판정 currentColor(알파 0 색) · inherit(부모 no
   await hasPlus(page, '#vb-stroke-on', 'Stroke');
   await page.locator('label:has(#vb-stroke-on)').click();
   expect(await page.evaluate(() => { const s = document.querySelector('#V .vb-inner svg'), c = (q) => getComputedStyle(s.querySelector(q)).stroke;
-    return { cur: c('[id$="ca"]'), inh: c('[id$="cb"]'), visible: c('[id$="cv"]') !== 'none' }; }), '★currentColor 알파 0 · inherit none = stroke none')
+    return { cur: c('[d="M1 1h6v6H1z"]'), inh: c('[d="M9 1h6v6H9z"]'), visible: c('[d="M13 13h8v8h-8z"]') !== 'none' }; }), '★currentColor 알파 0 · inherit none = stroke none')
     .toEqual({ cur: 'none', inh: 'none', visible: true });
 });
 
@@ -319,7 +319,7 @@ test('T4 ★안쪽 <svg> · 뿌리 transform 벡터 = 외곽선 ＋ 흐림 + tit
 
 test('M1 ★MCP 읽기(getCanvasState) — 외곽선 켠 벡터 요약에 outline{color,width} · 끈 벡터 = outline 키 0(옛 답)', async ({ page }) => {
   await scene(page, FILL_SVG);
-  const sum = () => page.evaluate(() => { const r = window.getCanvasState('sV'); const secs = r?.sections || [r]; for (const s of secs) for (const b of (s?.blocks || [])) if (b.blockId === 'V') return b.summary; return '없음'; });
+  const sum = () => page.evaluate(() => { const v = document.getElementById('V'); v.id = 'vb_m1';   /* 장면: canvas-state 는 블럭 id 꼴(^[a-z][a-z0-9]{1,5}_)만 센다 · 읽는 동안만 */ const r = window.getCanvasState('sV'); v.id = 'V'; const secs = r?.sections || [r]; for (const s of secs) for (const b of (s?.blocks || [])) if (b.blockId === 'vb_m1') return b.summary; return '없음'; });
   const s0 = await sum();
   expect(s0 !== '없음' && !('outline' in s0), '★외곽선 없음 = outline 키 없음([전제] V 요약 있음)').toBe(true);
   await pick(page); await outlineOn(page, 5);

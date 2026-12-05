@@ -28,13 +28,14 @@ const shadowState = (page) => page.evaluate(() => { const b = document.getElemen
 const savedV = (page) => page.evaluate(() => { const d = JSON.parse(window.serializeProject()), p = d.pages.find((x) => x.id === d.currentPageId) || d.pages[0];
   const t = document.createElement('template'); t.innerHTML = p.canvas; const v = t.content.getElementById('V'); return v ? v.outerHTML : null; });
 
-test('F1 ★칠만 벡터 — Effects 절 + 머리 ＋(표준 · data-std-form) · 메뉴 = 그림자·반사 · Stroke 절은 옛 그대로(없음)', async ({ page }) => {
+test('F1 ★칠만 벡터 — Effects 절 + 머리 ＋(표준 · data-std-form) · 메뉴 = 그림자·반사 · Stroke 절 = 외곽선 ＋ 꺼짐(433)', async ({ page }) => {
   const errs = await scene(page, FILL_SVG); await pick(page);
   expect(await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="effects"]'); return s ? { std: s.hasAttribute('data-std-form') } : null; }), '★Effects 절(std 꼴)').toEqual({ std: true });
   await hasPlus(page);
   await page.locator('#vb-fx-add-btn').click();
   expect(await page.evaluate(() => [...document.querySelectorAll('#vb-fx-menu [data-fx]')].map((b) => b.dataset.fx).sort()), '★효과 메뉴 = 그림자·반사').toEqual(['reflect', 'shadow']);
-  expect(await page.evaluate(() => !!document.querySelector('#panel-right .prop-section[data-sec="stroke"]')), '[지킴] 칠만 벡터 Stroke 절 = 옛 그대로 없음(외곽선 = 이 줄 밖)').toBe(false);
+  /* ★기대 바뀜(VECTOR-OUTLINE-STROKE-01 433 · 지디 261206 착수 OK) — 칠만 벡터에 표준 Stroke 절 + ＋(외곽선 · 꺼진 채 = 키 0) · 이 줄은 Effects 만 잰다 */
+  expect(await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="stroke"]'), i = document.getElementById('vb-stroke-on'); return s ? { plus: !!i, on: !!i?.checked } : null; }), '칠만 벡터 Stroke 절 = 외곽선 ＋(꺼짐)').toEqual({ plus: true, on: false });
   expect(errs).toEqual([]);
 });
 
