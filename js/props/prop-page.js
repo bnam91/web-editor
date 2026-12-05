@@ -351,7 +351,7 @@ export function showPageProperties() {
 `,
     sections: [
       sec('layout', `
-      ${layoutGapSlotHTML({ id: 'section-gap-number', value: gap, max: 200, label: 'Section gap', tip: 'Gap between sections', vertical: true })}   <!-- ★표준 Layout(현빈 261124 L-4/7 · C3) — 섹션 간격 · 옛 슬라이더 걷음 · id·범위 무변 · 335 라벨 «Section gap»(블럭 «Gap» = 항목 사이와 가름 · title 전문 = FigCraft 문장 꼴) · 336 그림 = 세로 간격(섹션은 위아래로 쌓임) -->
+      ${layoutGapSlotHTML({ id: 'section-gap-number', value: gap, max: 200, label: 'Section gap', tip: 'Gap between sections', vertical: true, std: true })}   <!-- ★표준 Layout(현빈 261124 L-4/7 · C3) — 섹션 간격 · 옛 슬라이더 걷음 · id·범위 무변 · 335 라벨 «Section gap»(블럭 «Gap» = 항목 사이와 가름 · title 전문 = FigCraft 문장 꼴) · 336 그림 = 세로 간격(섹션은 위아래로 쌓임) -->
       <!-- 「Background」 안내 절은 제거했다(현빈 2026-09-05) — 캔버스 바탕색은 왼쪽 Design System 패널. -->
       <div style="opacity:var(--ui-disabled-opacity);pointer-events:none;" title="잘못 누르는 사고 방지로 일시 비활성 — 필요 시 prop-page.js에서 복구">
       <span class="prop-field-label">Bulk Align</span>   <!-- 옛 «(비활성)» 괄호 걷음 — 까닭은 위 title 툴팁(std128-w6 · 검사 2·6) -->
@@ -360,13 +360,13 @@ export function showPageProperties() {
         ${alignBtn('text', 'center', { label: '가운데 정렬', attrs: { id: 'page-align-center', disabled: '' } })}
         ${alignBtn('text', 'right', { label: '오른쪽 정렬', attrs: { id: 'page-align-right', disabled: '' } })}
       </div>
-      </div>`),
+      </div>`, { std: true }),   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('padding', `
-      ${layoutPadSlotHTML({ xId: 'page-padx-number', yId: 'page-pady-number', x: padX, y: padY, max: 200 })}   <!-- ★표준 Layout 패딩 슬롯(C3) — 옛 슬라이더 둘 걷음 · id·범위 무변 -->
+      ${layoutPadSlotHTML({ xId: 'page-padx-number', yId: 'page-pady-number', x: padX, y: padY, max: 200, std: true })}   <!-- ★표준 Layout 패딩 슬롯(C3) — 옛 슬라이더 둘 걷음 · id·범위 무변 -->
       <div class="prop-row">
         ${checkHTML({ id: 'page-padx-asset', label: '에셋블록 제외', checked: padXExcludesAsset })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>
-`),
+`, { std: true }),
       sec('special', `
       <!-- data-own=special:Layout Guide: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
       <div data-own="special:Layout Guide">   <!-- data-own: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
