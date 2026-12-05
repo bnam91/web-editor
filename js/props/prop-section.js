@@ -2,7 +2,7 @@ import { propPanel } from '../globals.js';
 import { exportFormatOptionsHTML, isAnimFormat } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { syncSectionCheckerTextTone } from '../canvas-contrast.js';   /* T6 — 섹션 안 글자 밝기 자동(판정은 그 파일 한 자리) */
 import { blockHeaderHTML, escHtml, checkHTML, wireNumberScrub, alignBtn } from './_helpers.js';
-import { renderPanel, sec as panelSec, panelRenderGen } from './_panel-frame.js';
+import { renderPanel, sec as panelSec, panelRenderGen, selectionColorsSectionHTML } from './_panel-frame.js';
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout 패딩(탑 워커 261125)
 import { forgetLabelAutoColor } from './label-auto-color.js';
 import { wireHexText, parseHex6, formatHex6, colorFieldHTML, wireColorField } from './color-picker.js';
@@ -531,22 +531,30 @@ function _fxBlock({ hasBgImg, meshOn, noteOn, below, partHTML }) {
     + (partHTML ? btn(partOn ? 'sec-fxpart-seg' : 'sec-fxpart-toggle', partOn, '파티클', '이 섹션 배경에 파티클을 깝니다 — 배경색은 바뀌지 않습니다 · 다시 누르면 끕니다') : '');
   return _fxGroupHTML(seg, below + (partOn ? partHTML : ''));
 }
-function _fxGroupHTML(segHTML, belowHTML) {   /* 섹션 보강(현빈 261123 · PRS-02) — 소제목 «Effects» + [메시 그라데이션 | 노트 무늬 | 파티클] 한 줄 세그먼트 · 켠 것의 칸은 그 아래 */
+/* 409 ④ fill_v1.10(현빈 12381) — 한 줄 [Effects | 드롭다운(- · 단추 이름들)] · 고름 = 그 단추 켬(나머지 끔) · 단추·id 는 숨긴 채 남김(배선 그대로 · 고름이 그 단추를 누른다) */
+function _fxGroupHTML(segHTML, belowHTML) {
   if (!segHTML) return '';
-  return '<span class="prop-field-label" id="sec-fx-group-label">Effects</span><div class="prop-type-group" id="sec-fx-seg" role="group" aria-label="Effects" style="margin-bottom:0">' + segHTML + '</div>' + belowHTML;
+  const btns = [...segHTML.matchAll(/id="([^"]+)" aria-pressed="(true|false)"[^>]*>([^<]*)</g)];
+  const cur = (btns.find((m) => m[2] === 'true') || [])[1] || '';
+  const opts = btns.map(([, id, , label]) => `<option value="${id}"${id === cur ? ' selected' : ''}>${label}</option>`).join('');
+  return `<div class="prop-row" id="sec-fx-row"><span class="prop-label" id="sec-fx-group-label">Effects</span><select class="prop-select" id="sec-fx-select" aria-label="Effects" style="flex:1;min-width:0"><option value="">-</option>${opts}</select></div>`
+    + '<div class="prop-type-group" id="sec-fx-seg" role="group" aria-label="Effects" hidden style="margin-bottom:0">' + segHTML + '</div>' + belowHTML;
 }
 
 const _SEC_P8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
 const _SEC_M8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M2 6h8"/></svg>';
 /* 머리 ＋/− 로 몸 폼을 펼침/접음(블럭 Template 절 wireBlockTemplate 과 같은 동작 · 저장 0 — 패널 표시만) */
-function _wireSecFold(toggleId, formId, openTitle, closeTitle) {
+function _wireSecFold(toggleId, formId, openTitle, closeTitle, onToggle) {
   const tog = document.getElementById(toggleId), form = document.getElementById(formId);
   if (!tog || !form) return;
   tog.addEventListener('click', () => {
     const open = form.hidden; form.hidden = !open;
     tog.innerHTML = open ? _SEC_M8 : _SEC_P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? closeTitle : openTitle;
+    onToggle?.(open);
   });
 }
+/* 409 ④ 머리 끝 접기 토글(Export·Templates 단추 꼴 그대로) — open = 처음 펼침 여부 */
+const _secFoldBtn = (id, bodyId, open, openTitle, closeTitle) => `<button type="button" class="prop-chain-btn" id="${id}" title="${open ? closeTitle : openTitle}" aria-expanded="${open}" aria-controls="${bodyId}">${open ? _SEC_M8 : _SEC_P8}</button>`;
 
 /* ⑫ — 섹션 너비가 왜 잠겼나(페이지 폭 고정 · 섹션마다 못 바꿈) · 한 벌 */
 const SEC_W_WHY = '섹션 너비는 페이지 폭으로 고정이에요(섹션마다 못 바꿔요) — 내보낼 폭은 Export 에서 골라요';
@@ -669,7 +677,7 @@ async function showSectionProperties(sec) {
     <button class="prop-action-btn danger" id="sec-bg-img-remove" style="margin-top:4px;">이미지 제거</button>
   ` : `
     <!-- ★16:42 ⑩(현빈 QA · 261126) — 「이미지 선택 · 체크 배경 라이트/다크」 = Background Image 라벨 아래 «한 줄»(옛 두 줄 · 옛 «체크 배경» 라벨 걷음 · 뜻은 무리 aria-label·title 에) · id·배선·저장 키 그대로 -->
-    <div class="prop-row" id="sec-bg-img-row">
+    <div class="prop-row" id="sec-bg-img-row" hidden>   <!-- 409 ④(현빈 12313 · fill_v1.11) — 이 줄 = 고르개 이미지 탭으로(409①) · id·배선 남김 -->
       <button class="prop-action-btn secondary" id="sec-bg-img-btn" style="flex:1 1 0;min-width:0;margin-top:0">이미지 선택</button>
       <input type="file" id="sec-bg-img-input" accept="image/*" style="display:none">
       <!-- ★체크 배경(현빈 2026-09-28 「이미지 없이 체크배경으로」 · ⛔새 무늬 0 — .asset-block 72px 정본) · PRS-04(현빈 GO 261122) — [라이트 | 다크] 세그먼트 둘:
@@ -702,14 +710,7 @@ async function showSectionProperties(sec) {
     found[type].blocks.push(tb);
   });
 
-  const colorRows = typeOrder.filter(t => found[t]).map(t => {
-    const c = found[t].color;
-    return `
-      <div class="prop-color-row">
-        <span class="prop-label">${typeMap[t]}</span>
-        ${colorFieldHTML({ idPrefix: `sec-txt-${t}`, ids: { color: `sec-txt-${t}` }, hex: c, alpha: false })}
-      </div>`;
-  }).join('');
+  const colorRows = typeOrder.filter(t => found[t]).map(t => ({ label: typeMap[t], html: colorFieldHTML({ idPrefix: `sec-txt-${t}`, ids: { color: `sec-txt-${t}` }, hex: found[t].color, alpha: false }) }));
 
   // section memo (P/G/E + Codex 리뷰) — 메모는 섹션 툴바 📝 버튼(section-memo.js popover)에서 편집 — prop 패널에는 없음.
 
@@ -770,9 +771,9 @@ async function showSectionProperties(sec) {
 `),
       panelSec('fill', `
       <!-- ★16:42 ⑪(현빈 QA · 261126) — 배경 그림을 색 칠 «위로»: 칠 목록 = 위가 위 층(FigCraft paints · Figma 칠 목록 꼴) · 그리기도 그림이 색 위(_applySectionBg) -->
-      <span class="prop-field-label">Background Image</span>
+      ${hasBgImg ? '<span class="prop-field-label">Background Image</span>' : ''}
       ${bgImgHTML}
-      ${fillSectionHTML({ prefix: 'sec-fill', hiddenWhy: '', hidden: fillHiddenOf(sec), kind: fillKindOfCss(bgGradCss), removeWhy: '섹션 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'sec-bg', hex: hexBg, alpha: secBgAlpha, gradientCss: bgGradCss }) })}
+      ${fillSectionHTML({ prefix: 'sec-fill', hiddenWhy: '', hidden: fillHiddenOf(sec), kind: fillKindOfCss(bgGradCss), removeWhy: '섹션 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', std: true, colorHtml: colorFieldHTML({ idPrefix: 'sec-bg', hex: hexBg, alpha: secBgAlpha, gradientCss: bgGradCss }) })}
       <div class="cv-chips" id="sec-bg-chips" hidden></div>
       <!-- ★무늬·효과 묶음 — 현빈 261116 «노트무늬를 파티클 켜기랑 같이 묶고 소제목을 바꿔(임시)». 소제목은 여기 한 자리
            (secParticlesHTML 은 라벨을 안 낸다). 둘 다 비면(그림 있음 + 파티클 미탑재) 라벨도 안 낸다. -->
@@ -781,10 +782,9 @@ async function showSectionProperties(sec) {
            ⛔배경색·배경이미지 칸과 «섞이지» 않는다: 그 파일은 sec.style.background* 와 sec.dataset.bg* 를
              한 번도 쓰지 않는다(현빈 2026-10-07 「배경색이 계속 바뀌면 안되는거 알지?」). -->
       ${_fxBlock({ hasBgImg, meshOn, noteOn: !!noteVal, below: meshHTML + noteHTML, partHTML: window.secParticlesHTML?.(sec) || '' })}
-`),
+`, { std: true, headTools: _secFoldBtn('sec-fill-toggle', 'psec-fill-body', !fillHiddenOf(sec), 'Fill 펼치기', 'Fill 접기') }),   /* 409 ④ fill_v1.11(현빈 12383②) — 머리 ＋ → 접기 토글 · 끔 = 칠 안 보임(data-fill-hidden · 값 기억) */
       /* 섹션 보강(현빈 261123 · d92ea91) — Text Color 는 Fill 밖 «Selection Colors» 절(Figma 꼴 · 지디 261123 Title Case) · 칸 id·배선 그대로 */
-      colorRows ? panelSec('selection', `
-      <span class="prop-field-label">Text Color</span>${colorRows}`) : '',
+      colorRows.length ? panelSec('selection', selectionColorsSectionHTML(colorRows, { std: true }), { std: true, headTools: _secFoldBtn('sec-sel-toggle', 'psec-selection-body', true, 'Selection Colors 펼치기', 'Selection Colors 접기') }) : '',   /* 409 ④ selection_v1.3(현빈 12383①) — 몸 = 공용 꼴 · 머리 끝 접기 토글(처음 펼침) */
       panelSec('export', `
       <div id="sec-export-form" hidden>
       <div class="prop-row" style="margin-bottom:4px;">
@@ -834,6 +834,10 @@ async function showSectionProperties(sec) {
   if (window.setRpIdBadge) window.setRpIdBadge(sec.id || null);
   _wireSecFold('sec-export-toggle', 'sec-export-form', 'Export 펼치기', 'Export 접기');
   _wireSecFold('sec-tpl-toggle', 'sec-tpl-form', '섹션 템플릿으로 저장 — 펼치기', 'Templates 접기');
+  _wireSecFold('sec-sel-toggle', 'psec-selection-body', 'Selection Colors 펼치기', 'Selection Colors 접기');
+  /* 409 ④ Fill 토글 — 끔 = 몸 숨김 + 숨김 키(눈과 같은 키 · 색 값 그대로) · 켬 = 키 걷음(지디 261204 (2)) */
+  { const fb = document.getElementById('psec-fill-body'); if (fb && fillHiddenOf(sec)) fb.hidden = true; }
+  _wireSecFold('sec-fill-toggle', 'psec-fill-body', 'Fill 펼치기', 'Fill 접기', (open) => { setFillHiddenKey(sec, !open); window.scheduleAutoSave?.(); pushHistory(); });
 
   // 좌우 패딩 이벤트 — 표준 Layout 배선(input = 그림 · change = pushHistory 한 번 · 라벨 끌기)
   const padXNumber = document.getElementById('sec-padx-number');
@@ -1224,6 +1228,11 @@ async function showSectionProperties(sec) {
   document.getElementById('sec-bg-chk-dark')?.addEventListener('click', () => _chk(true));
   /* 파티클 세그먼트(켜짐) → 카드 머리의 끄기(#sec-fxpart-toggle · wireSecParticles 의 off) 그대로 */
   document.getElementById('sec-fxpart-seg')?.addEventListener('click', () => document.getElementById('sec-fxpart-toggle')?.click());
+  document.getElementById('sec-fx-select')?.addEventListener('change', (e) => {
+    const want = e.target.value, bs = [...document.querySelectorAll('#sec-fx-seg .prop-type-btn')].map((b) => [b, b.getAttribute('aria-pressed') === 'true']);
+    bs.forEach(([b, on]) => { if (on && b.id !== want) b.click(); });
+    bs.forEach(([b, on]) => { if (!on && b.id === want) b.click(); });
+  });
   if (bgSizeEl) {
     bgSizeEl.addEventListener('change', () => {
       sec.dataset.bgSize = bgSizeEl.value;
