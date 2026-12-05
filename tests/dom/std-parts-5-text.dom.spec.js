@@ -93,3 +93,37 @@ for (const [nn, label, add, cls, items, skip] of STATES) {
     expect(errs).toEqual([]);
   });
 }
+
+/* ── 고침 관문 덧(지디 ⑤ 답 ②) — 앱 칸 바뀜 0 · 표가 남의 절에 번지지 않음 ──
+ *   U-* 칸 명부: 상태마다 패널 칸 전부 [tag·type·id·aria-label·title·절·disabled·checked·value] + 표(data-std-form) 뺀 패널 HTML sha1(블럭 id = 자리표)
+ *        → STD5_OUT(기본 test-results/std5-census)/<nn>.json · 빨강 판과 고침 판 json 바이트 같음 = 바뀜 0(두 판 diff 는 탑)
+ *   S-* 표 달린 절 = 기대(글 01~08·10·11·13 = size·typography·fill · 12 인용구 = typography) — 빨강 판 = 0 이라 빨강 */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const OUT5 = process.env.STD5_OUT || path.join('test-results', 'std5-census');
+const STD_SECS = { '12': ['typography'] };
+for (const [nn, label, add, cls] of STATES) {
+  test(`U-${nn} 칸 명부 ${label} — json(두 판 바이트 같음 = 앱 칸 바뀜 0)`, async ({ page }) => {
+    const errs = await open(page, add, cls);
+    const r = await page.evaluate((cls) => {
+      const P = document.getElementById('panel-right'), bid = [...document.querySelectorAll('.' + cls)].filter((e) => !window.__before.has(e)).pop()?.id || '';
+      const ctl = [...P.querySelectorAll('input,select,textarea,button')].map((e) => [e.tagName.toLowerCase(), e.type || '', e.id, e.getAttribute('aria-label') || '', e.getAttribute('title') || '',
+        e.closest('.prop-section[data-sec]')?.getAttribute('data-sec') || '', !!e.disabled, !!e.checked, e.tagName === 'BUTTON' ? '' : String(e.value)]);
+      const html = P.innerHTML.split(' data-std-form=""').join('').split(bid).join('@B');
+      return { ctl, html };
+    }, cls);
+    const out = { nn, label, n: r.ctl.length, sha1: crypto.createHash('sha1').update(r.html).digest('hex'), ctl: r.ctl.map((c) => c.join('|')) };
+    fs.mkdirSync(OUT5, { recursive: true }); fs.writeFileSync(path.join(OUT5, nn + '.json'), JSON.stringify(out, null, 1));
+    console.log(`[U-${nn}] 칸 ${out.n} · sha1 ${out.sha1.slice(0, 12)}`);
+    expect(out.n).toBeGreaterThan(0);
+    expect(errs).toEqual([]);
+  });
+
+  test(`S-${nn} 표 달린 절 = 기대 ${label}`, async ({ page }) => {
+    const errs = await open(page, add, cls);
+    const got = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-std-form]')].map((s) => s.getAttribute('data-sec')).sort());
+    expect(got).toEqual((STD_SECS[nn] || ['fill', 'size', 'typography']).slice().sort());
+    expect(errs).toEqual([]);
+  });
+}
