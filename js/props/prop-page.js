@@ -399,7 +399,7 @@ export function showPageProperties() {
       </div>
       <!-- (옛 색 줄 자리 · 305 에서 위 줄로) 현빈 QA 1642 ⑥ — 위와 같은 꼴 · id page-pad-hint-color 그대로 -->
       </div>
-`, { title: 'Layout Guide' }),   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
+`, { title: 'Layout Guide', std: true }),   /* ★옛 «Grid» → «Layout Guide»(현빈 9510 · 0.9.13 214행 · 시안 «[Special] Layout guide» 등록 누락 · 표기 = 낱말 대문자 규칙(지디 261124 (가)) · id·키 무변) */
       sec('export', `
       <div id="page-export-form" hidden>   <!-- 현빈 QA 1642 ⑧ — 섹션 Export 와 같은 꼴(처음 머리만 · ＋ → 몸) -->
       <div class="prop-row">   <!-- 현빈 QA 1642 ③④ — 라벨 · 숫자 뱃지 · [접기][펼치기] 한 줄(옛 «연결된 참고 이미지 N개» 줄 걷음) -->

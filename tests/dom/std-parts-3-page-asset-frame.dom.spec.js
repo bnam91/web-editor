@@ -5,6 +5,7 @@
  *      실패 글 칸마다 세 갈래: «아예 없음» / «다른 절(지금 앱 절 = x)» / «절 맞고 표식 없음» — 지금 앱 절은 정보로만(⑨ 55/17 = 시안 일 크기 가름 · spec 이 안 따짐)
  *   표식 = data-std-form(속성 · 값 없음 · 탑-pos) · 시안 절 = flyout.js MAPSEC(size·padding·layout → layout · special:Layout Guide → layoutguide) · 마크업 꼴 클래스·줄 구조는 안 물음
  *   ★지디 정정(261205 · 앱 공용 갈래 1c75c1e8b): 시안 절 layout = Layout 머리 하나 아래 몸 셋 .prop-section.prop-sec-part[data-sec=size|layout|padding][data-std-form] 어디든 · «다른 절» = 그 묶음 밖일 때만
+ *   ★지디 ⓑ(다): 시안 절 layoutguide = 앱 .prop-section[data-sec-state="special:Layout Guide"](12407 = 탭 가름 · data-sec 이름 규칙 아님 · SECTION_ORDER 손 0)
  *   장면 = check-census 와 같은 추가식(addAssetBlock(kind) · addFrameBlock() · 고른 것 없음 = showPageProperties) · 연 패널 = window.show*Properties
  */
 const { test, expect } = require('@playwright/test');
@@ -13,7 +14,8 @@ const { bootApp } = require('./_root-harness.js');
 /* [이름, 찾기(css · 글이면 { css, text }), 시안 절] */
 const ASSET = [
   ['Width', '#asset-w-number', 'layout'], ['Height', '#asset-h-number', 'layout'], ['비율 사슬', '#asset-ratio', 'layout'],
-  ['padx-toggle', '#asset-padx-toggle', 'layout'], ['칠 더하기', '#asset-fill-add', 'fill'], ['clip-toggle', '#asset-clip-toggle', 'appearance'] ];
+  ['padx-toggle', '#asset-padx-toggle', 'layout'], ['칠 더하기', '#asset-fill-add', 'fill'],
+  ['clip-toggle', '#asset-clip-toggle', 'layout'] ];   // 지디 ⓐ(가) — ★327 Clip content = Layout 묶음 Padding 맨 아래(Figma 꼴 · 시안 layout_v1.4~1.7 Layout 2군) · ⑨ «appearance» = 327 전 캡처
 const ASSET2 = [['checker-tone-on', '#asset-checker-tone-on', 'fill'], ['어드민 계정 단추', '#open-anim-btn', 'export']];   // 15~19(14 = 허용 목록 asset-checker-tone · export-sections-only)
 const STATES = [
   ['14', 'asset-standard', { asset: 'standard' }, ASSET],
@@ -56,16 +58,16 @@ async function open(page, how) {
 /* 칸마다: 있나 · 지금 앱 절(data-sec · data-sec-state) · 시안 절 + 표식 안인가 — 글 칸은 표식 절 안 것 먼저 고름(남의 같은 글에 안 흔들림) */
 const where = (page, items) => page.evaluate((items) => {
   const P = document.getElementById('panel-right');
-  const SECS = { layout: ['size', 'layout', 'padding'] };   // 지디 정정 — Layout 묶음 몸 셋(옛 id 지킴 · 합치기 안 함)
+  const SECS = { layout: ['[data-sec="size"]', '[data-sec="layout"]', '[data-sec="padding"]'], layoutguide: ['[data-sec-state="special:Layout Guide"]'] };   // 지디 정정 — Layout 묶음 몸 셋 · Layout Guide = special 절(ⓑ 다)
   return items.map(([name, f, tgt]) => {
-    const ks = SECS[tgt] || [tgt];
+    const ks = SECS[tgt] || [`[data-sec="${tgt}"]`];
     const cands = typeof f === 'string' ? [...P.querySelectorAll(f)] : [...P.querySelectorAll(f.css)].filter((e) => e.textContent.trim() === f.text);
-    const inStd = (e) => ks.some((k) => !!e.closest(`.prop-section[data-sec="${k}"][data-std-form]`));
+    const inStd = (e) => ks.some((k) => !!e.closest(`.prop-section${k}[data-std-form]`));
     const e = cands.find(inStd) || cands[0];
     if (!e) return { name, tgt, has: false };
     const s = e.closest('.prop-section[data-sec]');
     const sec = s ? s.getAttribute('data-sec') + (s.getAttribute('data-sec-state') && s.getAttribute('data-sec-state') !== s.getAttribute('data-sec') ? '(' + s.getAttribute('data-sec-state') + ')' : '') : '(절 밖)';
-    const inTgt = ks.some((k) => !!e.closest(`.prop-section[data-sec="${k}"]`));
+    const inTgt = ks.some((k) => !!e.closest(`.prop-section${k}`));
     return { name, tgt, has: true, sec, inTgt, ok: inStd(e) };
   });
 }, items);

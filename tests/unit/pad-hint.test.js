@@ -336,7 +336,7 @@ test('T6 ★페이지 패널 Grid 절 «안»에 패딩 비주얼 «체크»가 
   const gi = src.indexOf("sec('special', `");
   assert.ok(gi > 0, 'Grid 절(special) 등록을 못 찾았다 — 페이지 패널 구조가 바뀌었나');
   /* 절의 끝 = 그 절의 제목 인자. ⛔고정 창으로 자르지 않는다. */
-  const nx = src.indexOf("{ title: 'Layout Guide' }", gi);
+  const nx = src.indexOf("{ title: 'Layout Guide'", gi);   // 끝 = 제목 인자 첫머리(409 ③ std: true 덧 · 지디 ⓑ)
   assert.ok(nx > gi, '이 special 절이 Grid 가 아니다 — 엉뚱한 절을 떴다');
   const grid = src.slice(gi, nx);
   assert.ok(grid.length > 200 && grid.length < 6000,
@@ -502,7 +502,7 @@ test('T13 ★색 피커 둘이 Grid 절 «안»에 각자 자기 로우에 있�
   /* ★입력이 살아 있다 — Grid 절을 실제로 떴나(T6 과 같은 자르개). */
   const gi = src.indexOf("sec('special', `");   // ★U3 — T6 과 같은 자르개(틀 등록)
   assert.ok(gi > 0, 'Grid 절(special) 등록을 못 찾았다 — 페이지 패널 구조가 바뀌었나');
-  const nx = src.indexOf("{ title: 'Layout Guide' }", gi);
+  const nx = src.indexOf("{ title: 'Layout Guide'", gi);   // 끝 = 제목 인자 첫머리(409 ③ std: true 덧 · 지디 ⓑ)
   assert.ok(nx > gi, '이 special 절이 Grid 가 아니다 — 엉뚱한 절을 떴다');
   const grid = src.slice(gi, nx);
   assert.ok(grid.length > 200 && grid.length < 6000, `Grid 절을 ${grid.length}자로 떴다`);
