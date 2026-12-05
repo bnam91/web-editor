@@ -422,13 +422,13 @@ test('Z29 ★Y2 층 올린 T 를 다른 섹션으로 진짜 끌어 놓으면 놓
     window.deselectAll();
     const T = z.querySelector('[data-probe="T"]'), S1 = z.querySelector('[data-probe="S1"]'), k = z.getBoundingClientRect().width / z.offsetWidth;
     const t = T.getBoundingClientRect(), x = X.getBoundingClientRect();
-    const from = [t.left + 50 * k, t.top + 100 * k], to = [x.left + x.width / 2, x.bottom + 12];   // from = Q(T∩S1 · ⌘] 뒤 T 가 위) · to = X 아래 S2 흐름
+    const from = [t.left + 50 * k, t.top + 100 * k], to = [x.left + x.width / 2, x.bottom - x.height / 4];   // from = Q(T∩S1 · ⌘] 뒤 T 가 위) · to = X 아래쪽 1/4(sY 흐름 안 → X 뒤에 놓임) · 옛 X 밑 +12 = 섹션 밖 canvas-wrap(지혜맥 f2840a7c5 전제 빨강)
     const hit = (p) => { const e = document.elementFromPoint(p[0], p[1]); return { id: e?.id || '', tag: e?.tagName || '', probe: e?.closest('[data-probe]')?.dataset.probe || '', sec: e?.closest('.section-block')?.id || '' }; };
     return { key: !!S1.id && T.dataset.zLayer === S1.id, flz: T.style.getPropertyValue('--flz') !== '', drag: T.getAttribute('draggable'), from, to, hf: hit(from), ht: hit(to), vh: innerHeight };
   });
-  expect({ key: pre.key, flz: pre.flz, drag: pre.drag, fromT: pre.hf.probe, toSec: pre.ht.sec, inView: pre.to[1] < pre.vh },
+  expect({ key: pre.key, flz: pre.flz, drag: pre.drag, fromT: pre.hf.probe, toX: pre.ht.probe, toSec: pre.ht.sec, inView: pre.to[1] < pre.vh },
     `[전제] T 층 올림(S1 닻 · --flz) · 잡는 점 = T · 놓는 점 = sY · 화면 안 — 잡는 점 ${JSON.stringify(pre.hf)} · 놓는 점 ${JSON.stringify(pre.ht)}`)
-    .toEqual({ key: true, flz: true, drag: 'true', fromT: 'T', toSec: 'sY', inView: true });
+    .toEqual({ key: true, flz: true, drag: 'true', fromT: 'T', toX: 'X', toSec: 'sY', inView: true });
   await page.mouse.move(pre.from[0], pre.from[1]); await page.mouse.down();
   for (let i = 1; i <= 10; i++) await page.mouse.move(pre.from[0] + (pre.to[0] - pre.from[0]) * i / 10, pre.from[1] + (pre.to[1] - pre.from[1]) * i / 10);
   await page.mouse.up(); await raf(page);
