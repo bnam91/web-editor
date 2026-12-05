@@ -1,0 +1,86 @@
+/* ial-width-keep.dom.spec.js — IAL-WIDTH-CHANGES-ON-TOGGLE-01(지디 · 현빈 12524)
+ *
+ * 증상: 글 블럭에서 IAL(Ignore Auto Layout) 누르면 블럭 너비가 바뀐다 → «보이는 그대로»(켜고 끈 전후 화면 자리·크기 같음 · Figma IAL 도 크기 안 바꿈)
+ * ⛔현빈 실제 프로젝트(proj_1796105305117) 손·읽기 0 — 같은 꼴 글을 시험 안에서 새로 짓는다(tb_hutg1_7gn16xg 꼴 = Auto Layout 부모 안 글)
+ *   V1 섹션 흐름 새 글(폭 100%)          V2 섹션 흐름 · 패널 W 860(안쪽 폭보다 넓음 → 보이는 폭은 깎임)
+ *   V3 프레임(Auto Layout) 안 흐름 글(폭 100%)   V4 프레임 안 · 글 폭 600(프레임보다 넓음 → 깎임)
+ *   V5 사본 꼴(탑 수지맥 사본 tb_hutg1_7gn16xg 실측) — 섹션 본문 좌우 패딩 80(안쪽 700) · 글 style.width 822px + max-width 100% + dataset.width 822(보이는 폭 700) · 위·아래 형제 글
+ *      사본 빨강: 켬 = 폭 700 → 822(저장 폭으로 뜸) · 끔 = 폭 700 이나 y +60 — V5 가 같은 꼴로 재현하는지 + [V5 실측] 에 섹션 높이·형제 자리
+ * 칸마다: 켜기 전 = 켠 뒤 = 끈 뒤 화면 상자(getBoundingClientRect · ±1px) · 끈 뒤 ⌘Z 한 칸 = 켠 상태(표식 · 상자)
+ * 길 = 패널 IAL 단추 #txt-overlay-toggle(wireFloatToggle) · 편집과 ⌘Z 사이 page.screenshot 0
+ * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/ial-width-keep.dom.spec.js
+ */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+
+const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+async function scene(page, kind) {
+  await page.setViewportSize({ width: 1700, height: 1200 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection(); c.querySelector('.section-block').id = 'sW'; window.applyZoom?.(100); });
+  await waitZoomSettled(page, 100);
+  await page.evaluate((kind) => {
+    const sec = document.getElementById('sW'), inner = sec.querySelector('.section-inner'); sec.scrollIntoView({ block: 'start' });
+    [...inner.children].forEach((x) => { if (!x.classList.contains('drop-indicator')) x.remove(); });
+    const fresh = (sel, fn) => { const before = new Set(sec.querySelectorAll(sel)); window.deselectAll(); window.selectSection(sec); fn(); return [...sec.querySelectorAll(sel)].find((x) => !before.has(x)); };
+    const tf = fresh('.frame-block[data-text-frame]', () => window.addTextBlock('body')); tf.id = 'tfW';
+    const ed = tf.querySelector('[class^="tb-"]'); ed.textContent = '오토 레이아웃 안 글 — 너비가 그대로여야 한다'; delete ed.dataset.isPlaceholder;
+    if (kind === 'V3' || kind === 'V4') {
+      const fr = fresh('.frame-block:not([data-text-frame])', () => window.addFrameBlock()); fr.id = 'frW';
+      window.updateFrameBlock?.('frW', { width: 420, height: 220 });
+      fr.appendChild(tf);   // 프레임(오토 레이아웃) 흐름 자식
+    }
+    if (kind === 'V4') { tf.style.width = '600px'; tf.dataset.width = '600'; }
+    if (kind === 'V5') {
+      inner.style.paddingLeft = '80px'; inner.style.paddingRight = '80px';
+      tf.style.width = '822px'; tf.style.maxWidth = '100%'; tf.dataset.width = '822';
+      ed.textContent = '사본 꼴 — 저장 폭 822 · 보이는 폭 700 · '.repeat(12);
+      const mk = (id, t) => { const x = fresh('.frame-block[data-text-frame]', () => window.addTextBlock('body')); x.id = id; const e = x.querySelector('[class^="tb-"]'); e.textContent = t; delete e.dataset.isPlaceholder; return x; };
+      const up = mk('tfUp', '위 형제 글'); inner.insertBefore(up, tf);
+      mk('tfDn', '아래 형제 글');
+    }
+    window.rebindAll?.(); window.deselectAll(); document.activeElement?.blur?.();
+  }, kind);
+  await raf(page);
+  await page.evaluate(() => { const tb = document.querySelector('#tfW .text-block'); window.selectBlock?.(tb.id || 'tfW'); window.showTextProperties(tb); });
+  await page.waitForSelector('#txt-overlay-toggle');
+  if (kind === 'V2') { await page.fill('#txt-width-number', '860'); await page.press('#txt-width-number', 'Enter'); await raf(page); }
+  await page.evaluate(() => { document.activeElement?.blur?.(); window.clearHistory?.(); });
+  return errs;
+}
+const box = (page) => page.evaluate(() => { const e = document.getElementById('tfW'), r = e.getBoundingClientRect(), sec = document.getElementById('sW');
+  const top = (id) => { const x = document.getElementById(id); return x ? Math.round(x.getBoundingClientRect().top) : null; };
+  return { r: [r.left, r.top, r.width, r.height].map((v) => Math.round(v)), ov: e.dataset.overlayBlock || null, sw: e.style.width, mw: e.style.maxWidth, dw: e.dataset.width ?? null, par: e.parentElement?.id || e.parentElement?.className || null,
+    prev: e.previousElementSibling?.id || null, ml: e.style.marginLeft, mt: getComputedStyle(e).marginTop, secH: Math.round(sec.getBoundingClientRect().height), up: top('tfUp'), dn: top('tfDn') }; });
+const bdiff = (a, b) => { if (a === b) return null; let i = 0; while (i < a.length && a[i] === b[i]) i++; let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return { at: i, pre: a.slice(Math.max(0, i - 80), i), a: a.slice(i, a.length - j), b: b.slice(i, b.length - j) }; };   // 다른 토막 그대로(고정 창 0)
+const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 1);
+const toggle = async (page) => {
+  await page.evaluate(() => { const tb = document.querySelector('#tfW .text-block'); window.selectBlock?.(tb.id || 'tfW'); window.showTextProperties(tb); });
+  await page.locator('#txt-overlay-toggle').click(); await raf(page); await raf(page);
+};
+
+for (const kind of ['V1', 'V2', 'V3', 'V4', 'V5']) {
+  test(`${kind} IAL 켬·끔 = 화면 상자 그대로 · 끈 뒤 ⌘Z 한 칸 = 켠 상태`, async ({ page }) => {
+    const errs = await scene(page, kind);
+    const b0 = await box(page), s0 = await page.evaluate(() => window.getSerializedCanvas());
+    expect(b0.ov, '[전제] 흐름').toBe(null);
+    await toggle(page);
+    const b1 = await box(page);
+    await toggle(page);
+    const b2 = await box(page), s2 = await page.evaluate(() => window.getSerializedCanvas());
+    console.log(`[${kind} 왕복 바이트 차]`, JSON.stringify(bdiff(s0, s2)));
+    expect(s2 === s0, '★켬 → 끔 왕복 뒤 저장 바이트(캔버스 직렬화) = 켜기 전(지디 덧 ②)').toBe(true);
+    console.log(`[${kind} 실측]`, JSON.stringify({ b0, b1, b2 }));
+    expect(b1.ov, '[전제] 켬 = 표식').toBe('true');
+    expect(near(b1.r, b0.r), `★켬 = 화면 상자 그대로 ${JSON.stringify([b0.r, b1.r])}`).toBe(true);
+    expect(b2.ov, '[전제] 끔 = 흐름').toBe(null);
+    expect(near(b2.r, b0.r), `★끔 = 처음 상자 그대로 ${JSON.stringify([b0.r, b2.r])}`).toBe(true);
+    await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); await raf(page);
+    const b3 = await box(page);
+    console.log(`[${kind} ⌘Z]`, JSON.stringify(b3));
+    expect([b3.ov, near(b3.r, b1.r)], `★⌘Z 한 칸 = 켠 상태(표식 · 상자) ${JSON.stringify([b1.r, b3.r])}`).toEqual(['true', true]);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
