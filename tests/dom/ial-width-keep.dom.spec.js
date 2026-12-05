@@ -3,8 +3,10 @@
  * 증상: 글 블럭에서 IAL(Ignore Auto Layout) 누르면 블럭 너비가 바뀐다 → «보이는 그대로»(켜고 끈 전후 화면 자리·크기 같음 · Figma IAL 도 크기 안 바꿈)
  * ⛔현빈 실제 프로젝트(proj_1796105305117) 손·읽기 0 — 같은 꼴 글을 시험 안에서 새로 짓는다(tb_hutg1_7gn16xg 꼴 = Auto Layout 부모 안 글)
  *   V1 섹션 흐름 새 글(폭 100%)          V2 섹션 흐름 · 패널 W 860(안쪽 폭보다 넓음 → 보이는 폭은 깎임)
- *   V3 프레임(Auto Layout) 안 흐름 글(폭 100%)   V4 프레임 안 · 글 폭 600(프레임보다 넓음 → 깎임)
+ *   V3 흐름(오토 레이아웃) 프레임(addFrameBlock({ fullWidth:true })) 안 흐름 글(폭 100%)   V4 그 프레임 안 · 글 폭 600 · 프레임 420(넓음 → 깎임)
+ *     ★기대 바뀜 없음 · 장면 고침(e0f5a9fe4 진단): 옛 V3·V4 = addFrameBlock() 기본 = 자유배치 프레임에 흐름 글을 손으로 넣은 꼴(앱에 없는 꼴) → 흐름 프레임으로
  *   V5 사본 꼴(탑 수지맥 사본 tb_hutg1_7gn16xg 실측) — 섹션 본문 좌우 패딩 80(안쪽 700) · 글 style.width 822px + max-width 100% + dataset.width 822(보이는 폭 700) · 위·아래 형제 글
+ *   V6 켠 동안 글·색·W 바꾼 뒤 끔 = 그 바뀜 남음(IAL 은 «제가 단» 자리 칸만 되돌림 · 지디 조건) · 끈 뒤 ⌘Z 한 칸 = 켠 상태(바뀜 그대로)
  *      사본 빨강: 켬 = 폭 700 → 822(저장 폭으로 뜸) · 끔 = 폭 700 이나 y +60 — V5 가 같은 꼴로 재현하는지 + [V5 실측] 에 섹션 높이·형제 자리
  * 칸마다: 켜기 전 = 켠 뒤 = 끈 뒤 화면 상자(getBoundingClientRect · ±1px) · 끈 뒤 ⌘Z 한 칸 = 켠 상태(표식 · 상자)
  * 길 = 패널 IAL 단추 #txt-overlay-toggle(wireFloatToggle) · 편집과 ⌘Z 사이 page.screenshot 0
@@ -30,7 +32,7 @@ async function scene(page, kind) {
     const tf = fresh('.frame-block[data-text-frame]', () => window.addTextBlock('body')); tf.id = 'tfW';
     const ed = tf.querySelector('[class^="tb-"]'); ed.textContent = '오토 레이아웃 안 글 — 너비가 그대로여야 한다'; delete ed.dataset.isPlaceholder;
     if (kind === 'V3' || kind === 'V4') {
-      const fr = fresh('.frame-block:not([data-text-frame])', () => window.addFrameBlock()); fr.id = 'frW';
+      const fr = fresh('.frame-block:not([data-text-frame])', () => window.addFrameBlock({ fullWidth: true })); fr.id = 'frW';
       window.updateFrameBlock?.('frW', { width: 420, height: 220 });
       fr.appendChild(tf);   // 프레임(오토 레이아웃) 흐름 자식
     }
@@ -90,3 +92,28 @@ for (const kind of ['V1', 'V2', 'V3', 'V4', 'V5']) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+test('V6 켠 동안 글·색·W 바꾼 뒤 끔 = 그 바뀜 남음 · ⌘Z 한 칸 = 켠 상태', async ({ page }) => {
+  const errs = await scene(page, 'V1');
+  await toggle(page);
+  expect((await box(page)).ov, '[전제] 켬').toBe('true');
+  await page.evaluate(() => { const e = document.querySelector('#tfW [class^="tb-"]'); e.textContent = '켠 동안 바꾼 글'; e.dispatchEvent(new InputEvent('input', { bubbles: true })); document.activeElement?.blur?.(); window.pushHistory?.('글'); });
+  await page.evaluate(() => { const tb = document.querySelector('#tfW .text-block'); window.selectBlock?.(tb.id || 'tfW'); window.showTextProperties(tb); });
+  await page.fill('#txt-color-hex', '#12ab34'); await page.press('#txt-color-hex', 'Enter'); await raf(page);
+  await page.fill('#txt-width-number', '500'); await page.press('#txt-width-number', 'Enter'); await raf(page);
+  const v = () => page.evaluate(() => { const f = document.getElementById('tfW'), e = f.querySelector('[class^="tb-"]');
+    return { ov: f.dataset.overlayBlock || null, txt: e.textContent, col: getComputedStyle(e).color, w: Math.round(f.getBoundingClientRect().width), sw: f.style.width, dw: f.dataset.width ?? null, pos: f.style.position || '' }; });
+  const on = await v();
+  console.log('[V6 켠 동안 바꿈]', JSON.stringify(on));
+  expect([on.txt, on.col, on.w], '[전제] 켠 동안 글·색·W 바뀜').toEqual(['켠 동안 바꾼 글', 'rgb(18, 171, 52)', 500]);
+  await toggle(page);
+  const off = await v();
+  console.log('[V6 끔]', JSON.stringify(off));
+  expect([off.ov, off.pos], '[전제] 끔 = 흐름').toEqual([null, '']);
+  expect([off.txt, off.col, off.w, off.dw], '★끔 = 켠 동안 바꾼 글·색·W 남음(사람이 바꾼 W 그대로)').toEqual(['켠 동안 바꾼 글', 'rgb(18, 171, 52)', 500, '500']);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); await raf(page);
+  const z = await v();
+  console.log('[V6 ⌘Z]', JSON.stringify(z));
+  expect([z.ov, z.txt, z.col, z.w], '★⌘Z 한 칸 = 켠 상태(바뀜 그대로)').toEqual(['true', '켠 동안 바꾼 글', 'rgb(18, 171, 52)', 500]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
