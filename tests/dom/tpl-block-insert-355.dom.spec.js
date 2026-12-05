@@ -44,7 +44,7 @@ const state = (page) => page.evaluate(() => ({
   label: document.getElementById('tpl-browser-insert-btn')?.textContent.trim(),
   blk: document.querySelectorAll('#canvas [data-tpl-mark="BLK355"]').length,
   secs: document.querySelectorAll('#canvas .section-block').length,
-  open: getComputedStyle(document.getElementById('tpl-browser')).display === 'flex',
+  open: getComputedStyle(document.getElementById('tpl-browser')).display === 'flex' && document.getElementById('tpl-browser').classList.contains('open'),   // 열림 = tpl-sort-depth2 꼴(display flex + open)
 }));
 
 test('B1 블럭 카드 고름 → «+ 블럭 추가»', async ({ page }) => {
@@ -76,6 +76,8 @@ test('B3 블럭 카드 더블클릭 = 넣기(그 블럭 +1 · 브라우저 닫�
   const before = await state(page);
   await page.dblclick(`.tb-card[data-tpl-id="${s.blk}"]`, { timeout: 5000 });
   await page.waitForFunction((n) => document.querySelectorAll('#canvas [data-tpl-mark="BLK355"]').length > n, before.blk, { timeout: 9000 }).catch(() => {});
+  /* 닫기 = open 클래스 걷고 → 사라짐 전이 끝에 display none(closeTemplateBrowser 두 걸음) ⇒ 닫힘 끝을 기다림(tpl-sort-depth2:174 꼴 · 수지맥 1판 = 전이 중 읽어 open=true) */
+  await page.waitForFunction(() => { const p = document.getElementById('tpl-browser'); return !p.classList.contains('open') && getComputedStyle(p).display === 'none'; }, null, { timeout: 5000 }).catch(() => {});
   const after = await state(page);
   expect({ blk: after.blk - before.blk, secs: after.secs - before.secs, open: after.open }).toEqual({ blk: 1, secs: 0, open: false });
   expect(s.errs).toEqual([]);
