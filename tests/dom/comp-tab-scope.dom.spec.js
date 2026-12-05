@@ -81,7 +81,8 @@ const snap = (page) => page.evaluate(() => {
   const ids = [...new Set([...document.querySelectorAll('#canvas [id], .section-block[id]')].map((e) => e.id).filter((x) => x && x.length > 3))].sort((p, q) => q.length - p.length);
   ids.forEach((id, i) => { h = h.split(id).join('⟦ID' + i + '⟧'); });
   const t = body.querySelector('.prop-panel-tabs');
-  return { h, tabs: !!t, afterLabel: !!t && !!t.previousElementSibling && t.previousElementSibling.classList.contains('prop-block-label'), view: body.getAttribute('data-rp-view'), compBody: !!body.querySelector('.prop-comp-body') };
+  const tb = window.__ccT && window.__ccT.getBoundingClientRect ? window.__ccT.getBoundingClientRect() : null;
+  return { bh: tb ? Math.round(tb.height * 100) / 100 : null, fonts: document.fonts.status, h, tabs: !!t, afterLabel: !!t && !!t.previousElementSibling && t.previousElementSibling.classList.contains('prop-block-label'), view: body.getAttribute('data-rp-view'), compBody: !!body.querySelector('.prop-comp-body') };
 });
 
 /** 상태 하나 — 블럭 넣고 고르고 패널이 멈출 때까지(옛 한 장 판의 장면 코드 그대로) · 셈 행 하나 */
@@ -145,6 +146,10 @@ GROUPS.forEach((grp, gi) => {
     const pin = pinOld();
     expect(pin.n, '[전제] 핀 파일(' + PIN + ') = 탭 부르기 한 줄 걷음').toBe(1);
     await bootApp(page); await bootApp(old, { overlay: pin.overlay });
+    /* 두 페이지 장면을 같은 값으로 — 선언된 글꼴을 부팅 뒤 다 실어 둠(수지맥 S-05 39 buzz ss-height-num 597 ↔ 587 · buzz 는 글꼴 실측으로 자리를 맞춤 = buzz-frame.dom.spec.js «글꼴이 늦게 실리면 실측 폭이 달라진다») */
+    const fontsIn = (pg) => pg.evaluate(async () => { await Promise.all([...document.fonts].map((f) => f.load().catch(() => null))); await document.fonts.ready; return [...document.fonts].filter((f) => f.status === 'loaded').length + '/' + document.fonts.size; });
+    const fa = await fontsIn(page), fo = await fontsIn(old);
+    expect(fa, '[전제] 두 페이지 실린 글꼴 수 같음').toBe(fo);
     const bad = [], errs = [];
     for (const st of grp) {
       let a, o;
@@ -155,7 +160,7 @@ GROUPS.forEach((grp, gi) => {
       if (inS && !(a.tabs && a.afterLabel)) bad.push(`S1 ${st[0]} ${st[1]} 범위 안인데 탭 줄 ${a.tabs ? '자리 틀림' : '없음'}`);
       if (!inS && (a.tabs || a.view || a.compBody)) bad.push(`S2 ${st[0]} ${st[1]} 범위 밖인데 탭 줄 ${a.tabs} · view ${a.view} · 몸 ${a.compBody}`);
       if (!inS && !same) { let i = 0; while (a.h[i] === o.h[i]) i++; const k = a.h.slice(0, i).split('<').length - 1;   /* 다른 자리 = 그 글자가 든 태그 하나(고정 창 0) */
-        bad.push(`S3 ${st[0]} ${st[1]} 범위 밖 패널 ≠ 409② 전 @${i} 태그 ${k}: 지금 «<${a.h.split('<')[k]}» · 전 «<${o.h.split('<')[k]}»`); }
+        bad.push(`S3 ${st[0]} ${st[1]} 범위 밖 패널 ≠ 409② 전 @${i} 태그 ${k}: 지금 «<${a.h.split('<')[k]}» · 전 «<${o.h.split('<')[k]}» · 블럭 높이 지금 ${a.bh} · 전 ${o.bh} · 글꼴 ${a.fonts}/${o.fonts}`); }
     }
     await old.close();
     bad.forEach((x) => console.log('  [범위] ' + x)); errs.forEach((x) => console.log('  [못 엶] ' + x));
