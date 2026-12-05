@@ -239,7 +239,7 @@ export function showShapeProperties(block) {
       ${positionSectionHTML({ prefix: 'shape', posEl: floatPosEl, rot: { p: 'shape', numberId: 'shape-rot-num', value: parseInt(block.dataset.shapeRotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'shape', ialId: 'shape-overlay-toggle', ialOn: isFloatOverlay }) }),
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위(10~860)·래퍼 프레임 크기 무변 · 비율 사슬 기본 끔 */
       sec('size', layoutSizeRowHTML({ prefix: 'shape', chain: { on: ratioLockOn(block, false) },
-        w: { id: 'shape-w-num', value: w, min: 10, max: 860 }, h: { id: 'shape-h-num', value: h, min: 10, max: 860 } })),
+        w: { id: 'shape-w-num', value: w, min: 10, max: 860 }, h: { id: 'shape-h-num', value: h, min: 10, max: 860 }, std: true }), { std: true }),   // 409 ⑥ 표준 꼴(지디 · data-std-form · ③ 꼴)
       // 원·별 «갯수»·«간격» = Layout
       sec('layout', `
       ${isEllipse ? `<!-- 1013t2A1 원 «갯수»·«간격» — 별의 「갯수」·「간격」과 같은 slider+number 쌍·같은 범위(1~10).

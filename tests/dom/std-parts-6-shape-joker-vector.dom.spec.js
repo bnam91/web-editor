@@ -2,7 +2,7 @@
  *   ⑥ 받을 칸 = 설계 md ⑧-6 / ⑨-1(sha256 eba2402d21d57a16) size W·H — 26 · 69 · 시안 줄 layout_v1.23(탑-typo) · 비율 사슬(자리 있음 layout_v1.22)
  *   ㉮ P-* 양성대조 = 칸이 지금 앱 #panel-right 어딘가에 있음 → 지금 초록
  *   ㉯ M-* 판정 = 칸 전부 .prop-section[data-sec=size|layout|padding][data-std-form] 안(③ 꼴 · 지디 정정 Layout 묶음 몸 셋) → 지금 빨강(표식 0)
- *      ★임시 — 지디 261205: 26·69 W·H·비율 기대값은 layout_v1.23 판이 오면 그때 맞춤 · 지금 기대 = ③ 과 같은 표식 꼴(data-std-form) · 실패 글에 «v1.23 대기»
+ *      ★지디 261205 정정: 앱 표식(data-std-form)은 v1.23 과 무관 → M 판정·실패 글엔 v1.23 대기 없음 · v1.23 대기 = 시안 칸 맞춤 쪽에만(이 spec 은 앱 판정만 · 시안 칸 맞춤 줄 없음)
  *   Z-56 = 조커 패널 받을 칸 0(⑨-1 표 ⑥ = 26·69 만) → 표식 0 · size 절 0 그대로(바뀜 0 지킴 · 지금 초록)
  *   실패 글 세 갈래: «아예 없음» / «다른 절(지금 앱 절 = x)» / «절 맞고 표식 없음»
  *   장면 = ③ spec 과 같은 추가식(check-census 26 addShapeBlock('polygon') · 56 addJokerBlock() · 69 addVectorBlock()) · 연 패널 = window.show*Properties
@@ -10,7 +10,6 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
-const V123 = 'v1.23 대기(임시 기대 · layout_v1.23 오면 다시 맞춤)';
 /* [이름, 찾기(css), 시안 절] */
 const STATES = [
   ['26', 'shape-polygon', { add: "addShapeBlock('polygon')", cls: 'shape-block', show: 'showShapeProperties' }, [
@@ -62,12 +61,12 @@ for (const [nn, label, how, items] of STATES) {
     expect(errs).toEqual([]);
   });
 
-  test(`M-${nn} ㉯ 판정(임시 · v1.23 대기) ${label} — 칸 ${items.length} 전부 .prop-section[data-sec=size·layout·padding][data-std-form] 안`, async ({ page }) => {
+  test(`M-${nn} ㉯ 판정 ${label} — 칸 ${items.length} 전부 .prop-section[data-sec=size·layout·padding][data-std-form] 안`, async ({ page }) => {
     const errs = await open(page, how);
     const r = await where(page, items);
     for (const x of r) {
       const why = !x.has ? '아예 없음' : !x.inTgt ? `다른 절(지금 앱 절 = ${x.sec})` : '절 맞고 표식 없음(data-std-form)';
-      expect.soft(x.ok, `${nn} ${x.name} → 시안 ${x.tgt}: ${why} · ${V123}`).toBe(true);
+      expect.soft(x.ok, `${nn} ${x.name} → 시안 ${x.tgt}: ${why}`).toBe(true);
     }
     expect(errs).toEqual([]);
   });
