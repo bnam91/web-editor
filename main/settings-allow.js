@@ -20,14 +20,15 @@ function filterSettingsPatch(patch, cur) {
   const out = {}, rejected = [];
   if (!isObj(patch)) return { patch: out, rejected };
   for (const [k, v] of Object.entries(patch)) {
-    if (TOP[k]) { if (TOP[k](v)) out[k] = v; else rejected.push(k); continue; }
-    const n = NESTED[k];
+    /* Object.hasOwn — TOP·NESTED 가 평범한 객체라 TOP['toString'] 이 Object.prototype 함수를 찾아 «허용»됐다(리뷰 r1 · 자기 키 __proto__ 는 던졌다) */
+    if (Object.hasOwn(TOP, k)) { if (TOP[k](v)) out[k] = v; else rejected.push(k); continue; }
+    const n = Object.hasOwn(NESTED, k) ? NESTED[k] : null;
     if (!n || !isObj(v)) { rejected.push(k); continue; }
     /* 지금 파일에 이미 든 이름도 받는다 — 모달 초안이 {...cur.shortcuts} 를 통째 다시 싣는다(옛 단축키 이름이 저장마다 거절로 쌓이지 않게) */
     const known = new Set([...n.names, ...Object.keys(isObj(cur) && isObj(cur[k]) ? cur[k] : {})]);
     out[k] = {};
     for (const [nk, nv] of Object.entries(v)) {
-      if (nk !== '__proto__' && known.has(nk) && n.ok(nv)) out[k][nk] = nv; else rejected.push(k + '.' + nk);
+      if (nk !== '__proto__' && known.has(nk) && (nv === null || n.ok(nv))) out[k][nk] = nv; else rejected.push(k + '.' + nk);   // null = 지우기 뜻(옛 파일 apiKeys.openai null · 지디 261205)
     }
   }
   return { patch: out, rejected };
