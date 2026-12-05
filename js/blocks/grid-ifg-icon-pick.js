@@ -579,7 +579,7 @@ export function openIfgIconPopover(anchorEl, onPick, look, opts) {
   el.addEventListener('dblclick', e => e.stopPropagation());
 
   const onDocDown = (e) => { if (!el.contains(e.target)) closeIfgIconPopover(); };
-  const onDocKey = (e) => { if (e.key === 'Escape') closeIfgIconPopover(); };
+  const onDocKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIfgIconPopover(); } };   // 377 — Esc = 팝오버만: 전파를 막아야 에디터 Esc(document bubble · 고름 풂)가 안 돎(117 wireKindMenu onKey 와 같은 꼴)
   /* 캡처 단계 — 캔버스 쪽 리스너가 stopPropagation 을 걸어도 바깥 클릭이 닫히게. */
   document.addEventListener('mousedown', onDocDown, true);
   document.addEventListener('keydown', onDocKey, true);
