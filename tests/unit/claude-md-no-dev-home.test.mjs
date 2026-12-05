@@ -8,11 +8,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const { mkTmpRoot } = createRequire(import.meta.url)('./_tmproot.js');   // 임시 폴더 = 공용 자가 만들고 치움(tmproot-sole-owner · 인텔 T6)
 const G = await import(pathToFileURL(path.join(ROOT, 'main/claude-pm/template-generator.mjs')).href);
 const HOME = /\/Users\/|\/home\/[a-z]|C:\\Users\\/;
 const META = { title: '시험 프로젝트', id: 'proj_t', sections: [{ name: 'Hook' }, { name: 'Main' }], progress: { hook: 'done', main: 'pending', detail: 'pending', cta: 'pending' }, decisions: [], history: [] };
@@ -33,7 +34,7 @@ test('H2 생성 기능 회귀 0 — 절 머리 · meta 값 그대로', () => {
 });
 
 test('H3 generateFolder → 파일 넷 · CLAUDE.md 홈 경로 0', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cmd-home-'));
+  const dir = mkTmpRoot('cmd-home-');
   const r = await G.generateFolder({ basePath: dir, projectName: '시험', projectId: 'proj_t2' });
   for (const f of ['CLAUDE.md', 'project.meta.json', 'NOTES.md', '.mcp.json']) assert.ok(fs.existsSync(path.join(dir, f)), f);
   assert.equal(HOME.test(fs.readFileSync(path.join(dir, 'CLAUDE.md'), 'utf8')), false);
