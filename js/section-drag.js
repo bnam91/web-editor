@@ -257,11 +257,14 @@ function ungroupBlock(groupEl) {
     window.OverlayFloat?.passLayerAnchor?.(groupEl.id, _secEl, kids.filter(c => c.parentElement === _secEl && c.dataset.overlayBlock === 'true').pop());   // 371 리뷰 r2 N6 — 닻 그룹을 풀면 자식이 T 아래 그대로 · r3 F3 닻은 오버레이 float 만(스티커·그라데이션·줌은 _ovsOf 밖)
     /* 끌기 처리기는 바인드 때의 position 으로 갈린다(absolute 면 좌표 끌기 · 흐름이면 HTML5) ⇒ 푼 자식만 새로 태어나게 해 다시 묶는다. 맨몸 블록은 끌어내기처럼 줄로 감싼다.
        ⛔rebindAll 금지 — 안 바꾼 프레임까지 _subSecBound 를 풀어 리스너가 겹치고(⌘클릭이 두 번 돌아 선택이 안 된다) 옵션 없이는 이력도 지운다. */
+    const _gz = groupEl.dataset.zLayer;   // 415(371 r3 F4) — 층 올린 흐름 그룹을 풀면 흐름으로 돌아온 단위가 그 닻을 잇는다(Figma — 푼 자식은 그룹의 z 자리 그대로)
     _flowed.forEach(c => {
       const unit = (c.classList.contains('frame-block') || c.classList.contains('row')) ? c : toFlowUnit(c);
       if (_flowPos.get(c)) c.style.position = _flowPos.get(c);
+      if (_gz && unit.parentElement?.matches('.section-block > .section-inner')) unit.dataset.zLayer = _gz;
       rebirthFlowUnit(unit);
     });
+    if (_gz && _secEl) window.OverlayFloat?.applySectionLayers?.(_secEl);
     window.deselectAll?.();
     window._activeFrame = (parent && parent.dataset?.freeLayout === 'true') ? parent : null;
     window.buildLayerPanel();
