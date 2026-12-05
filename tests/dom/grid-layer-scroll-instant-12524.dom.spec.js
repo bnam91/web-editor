@@ -6,10 +6,10 @@
  *   메인 스레드 기준 블럭과 늘 같은 자리(그리드 셋 모두 오프셋 한 값) · 스크롤 중 메인 스레드는 거의 쉼(CPU 프로필 idle 1.5~1.7s / 1.8~2.2s · getBoundingClientRect 합 62~82ms)
  *   ⇒ 덜덜 = 부드러운 이동 동안 화면(컴포지터)은 먼저 밀리고 고정 층은 프레임마다 뒤따라 붙는 꼴 · 싸게 줄일 JS 일 없음(ⓒ 아님) → ⓐ 레이어 고름 이동 = 즉시(Figma 도 부드러운 이동 없음).
  * 칸: L1 레이어 행 진짜 클릭 → 고른 뒤 «첫 프레임»(칠하기 직전 · ResizeObserver 콜백)에 스크롤이 이미 끝자리 · 아웃라인·핸들 = 끝자리 ±1px · 아웃라인 가운데 = 블럭 가운데 ±1px.
- * 고정 대기 0 — 프레임 기록은 rAF·RO · 끝은 «스크롤 10 프레임 멈춤» 상태 조건.
+ * 고정 대기 0 — 프레임 기록은 rAF·RO · 끝은 «스크롤 10 프레임 멈춤» 상태 조건. 배율 전이 끝 = _root-harness.js waitZoomSettled(L8a 와 같은 뿌리).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1000 });
@@ -37,6 +37,12 @@ test('L1 그리드 레이어 고름 → 첫 프레임에 스크롤 끝자리 · 
     return { item: !!it, off: r.top > wr.bottom - 40 };
   });
   expect(pre, '[전제] 그리드 레이어 행 있음 · 그리드가 화면 밖(고르면 스크롤)').toEqual({ item: true, off: true });
+  /* [전제] 배율 전이 끝 — 장면의 applyZoom(49) 는 #canvas-scaler transition .15s(css/editor-canvas.css:322)로 보간한다. 느린 기계(지혜맥)에선 누를 때 아직 돌아
+     블럭이 첫 프레임에 자라는 중이었다(프로브 [FC] 폭 389→421 · 아웃라인은 프레임마다 블럭과 같음). 공용 도우미 + 누르기 직전 두 프레임 블럭 폭 같음. */
+  await waitZoomSettled(page, 49);
+  const w2 = await page.evaluate(() => new Promise((res) => { const b = document.getElementById('kG'); const a = b.getBoundingClientRect().width;
+    requestAnimationFrame(() => requestAnimationFrame(() => res([a, b.getBoundingClientRect().width]))); }));
+  expect(Math.abs(w2[0] - w2[1]), `[전제] 누르기 직전 두 프레임 블럭 폭 같음 ${JSON.stringify(w2)}`).toBeLessThan(0.01);
   await page.evaluate(() => {   // 칠하기 직전 기록기 — rAF 마다 탐침 크기 바꿈 → ResizeObserver 콜백(모든 rAF·레이아웃 뒤)
     const b = document.getElementById('kG'), w = document.getElementById('canvas-wrap');
     const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;height:1px;width:1px;pointer-events:none;opacity:0'; document.body.appendChild(probe);
