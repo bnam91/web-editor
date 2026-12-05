@@ -61,9 +61,9 @@ test('S1 #ytp-title-in 전/후 — 잘림 0 · 세로 가운데 · 후 = --ui-in
       tok: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-input-h')) }; });
   /* 찍기 전 = 그 칸이 «제자리»: 보임 · 상자 > 0 · rAF 두 번 연속 같은 상자(창 열림 움직임 끝) · 상자 가운데 elementFromPoint = 그 칸 자신 → 그 요소만 찍음(locator.screenshot)
      (수지 2833267cb: 전 PNG 가 앱 위쪽 띠 = 창이 움직이는 중에 page 좌표로 자름 · 단언은 그 칸을 안 봐 초록이었음) */
-  const settle = () => page.waitForFunction(() => new Promise((res) => { const i = document.getElementById('ytp-title-in'); if (!i || !i.getClientRects().length) return res(false);
+  const settle = () => expect.poll(() => page.evaluate(() => new Promise((res) => { const i = document.getElementById('ytp-title-in'); if (!i || !i.getClientRects().length) return res(false);
     const a = JSON.stringify(i.getBoundingClientRect()); requestAnimationFrame(() => requestAnimationFrame(() => { const r = i.getBoundingClientRect();
-      res(a === JSON.stringify(r) && r.width > 0 && r.height > 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === i); })); }), null, { timeout: 30000 });
+      res(a === JSON.stringify(r) && r.width > 0 && r.height > 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === i); })); })), { timeout: 30000, message: '#ytp-title-in 제자리 아님' }).toBe(true);   // check-census «패널 멈춤» 과 같은 꼴(waitForFunction Promise 술어 = 참으로만 · unit waitfn-promise-predicate)
   const shot = async (name) => { await settle(); await page.locator('#ytp-title-in').screenshot({ path: path.join(dir, name) }); };
   /* 전 = 바탕 규칙 선언을 그 규칙에 다시 씀(같은 프레임에서 잼·찍고 되돌림) */
   await page.evaluate((decl) => { for (const ss of document.styleSheets) { let rs; try { rs = ss.cssRules; } catch (e) { continue; } for (const r of rs) if (r.selectorText === '.prop-input') { r.__now = r.style.cssText; r.style.cssText = decl; } } }, BASE_RULE);
