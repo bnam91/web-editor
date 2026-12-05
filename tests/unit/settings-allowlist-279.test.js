@@ -82,9 +82,14 @@ test('W1 ★main.js settings:set 이 거르개를 거쳐 writeSettings 를 부�
   assert.match(src, /_rejected/, '★답에 거절 키 없음');
 });
 
-test('W2 ★settings-store.js 는 답의 _rejected 를 떼고(설정 캐시에 안 섞임) 알린다', () => {
+test('W2 ★settings-store.js saveSettings(진짜 몸) 는 답의 _rejected 를 떼고(설정 캐시에 안 섞임) warn 한다', async () => {
   const src = fs.readFileSync(path.join(ROOT, 'js', 'settings', 'settings-store.js'), 'utf8');
-  assert.match(sliceBlock(src, 'window.saveSettings = async function', '대상'), /_rejected/);
+  const warns = [], evs = [];
+  const win = { electronAPI: { setSettings: async () => ({ a: 1, _rejected: ['betaChannel'] }) }, dispatchEvent: (e) => evs.push(e) };
+  new Function('window', 'console', 'CustomEvent', sliceBlock(src, 'window.saveSettings = async function', '대상'))(win, { warn: (...a) => warns.push(a.join(' ')) }, class { constructor(t, o) { this.type = t; this.detail = o.detail; } });
+  const next = await win.saveSettings({});
+  assert.deepStrictEqual(next, { a: 1 }); assert.deepStrictEqual(win._settings, { a: 1 });
+  assert.strictEqual(warns.length, 1); assert.match(warns[0], /betaChannel/);
 });
 
 test('R1 ★거름은 패치에만 — 모달 저장 autoExternalizeOnOpen false → 파일에 DefaultOn true 남음 → 다시 읽어도 OnOpen false(r207 이주가 끄기를 안 덮음 · 지디 261205)', () => {
@@ -112,4 +117,41 @@ test('R3 [음성] main 쪽 writeSettings 길은 그대로(거르지 않음 · �
   const s = settingsIpc();
   s.writeSettings({ betaChannel: true });
   assert.strictEqual(s.file().betaChannel, true);
+});
+
+test('A7 ★Object.prototype 이름은 허용 목록을 못 지난다 — constructor · toString · valueOf · hasOwnProperty · toLocaleString · 자기 키 __proto__ (리뷰 r1 · 지디 261205)', () => {
+  const p = JSON.parse('{"constructor":"x","toString":"x","valueOf":"x","hasOwnProperty":"x","toLocaleString":"x","__proto__":{"a":1}}');   // IPC 가 주는 꼴 = 자기 키
+  const r = load().filterSettingsPatch(p, CUR);
+  assert.deepStrictEqual(r.patch, {});
+  assert.deepStrictEqual(r.rejected.sort(), ['__proto__', 'constructor', 'hasOwnProperty', 'toLocaleString', 'toString', 'valueOf']);
+});
+
+test('R4 ★뚫린 렌더러가 toString 을 보내도 파일에 안 박힌다 · 답 _rejected · 다음 읽기 무사(조건 ②)', () => {
+  const s = settingsIpc();
+  const r = s.setSettingsFromRenderer(JSON.parse('{"toString":"x","constructor":"y","__proto__":{"b":1},"showScratchLinkEdges":false}'));
+  assert.deepStrictEqual(r._rejected.sort(), ['__proto__', 'constructor', 'toString']);
+  assert.strictEqual(Object.prototype.hasOwnProperty.call(s.file(), 'toString'), false);
+  assert.strictEqual(String(s.readSettings()), '[object Object]');
+  assert.strictEqual(s.file().showScratchLinkEdges, false);
+});
+
+test('A8 ★안 키 값 null 은 통과(지우기 뜻 · 옛 파일 apiKeys.openai null 이 저장마다 거절로 쌓이지 않게 · 지디 261205) · 윗 키 null 은 거절', () => {
+  const r = load().filterSettingsPatch({ apiKeys: { openai: null }, easterEggs: { penMode: null }, shortcuts: { addGap: null }, autoExternalizeOnOpen: null }, CUR);
+  assert.deepStrictEqual(r.patch, { apiKeys: { openai: null }, easterEggs: { penMode: null }, shortcuts: { addGap: null } });
+  assert.deepStrictEqual(r.rejected, ['autoExternalizeOnOpen']);
+});
+
+test('M1 ★대조 — 설정 창 onSave(진짜 몸)가 보내는 키 전부(안 키까지) ⊂ 허용 목록 · 모달에 키·항목을 더하고 목록을 잊으면 빨강(지디 261205)', async () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js', 'settings', 'settings-modal.js'), 'utf8');
+  const list = (head) => new Function(sliceBlock(src, head, '대상') + '\nreturn ' + head.match(/const (\w+)/)[1] + ';')();
+  const PROVIDERS = list('const PROVIDERS = ['), ACT = list('const SHORTCUT_ACTIONS = ['), EGG = list('const EASTER_EGGS = [');
+  const one = (arr, v) => Object.fromEntries(arr.map((x) => [x.key, v]));
+  const _draft = { apiKeys: one(PROVIDERS, 'k'), shortcuts: one(ACT, 'KeyQ'), easterEggs: one(EGG, true), autoExternalizeOnOpen: true, showScratchLinkEdges: true, higgsfieldModel: 'm' };
+  let sent = null;
+  const win = { saveSettings: async (p) => { sent = p; } };
+  const onSave = new Function('window', '_draft', 'toast', 'closeSettingsModal', sliceBlock(src, 'async function onSave()', '대상') + '\nreturn onSave;')(win, _draft, () => {}, () => {});
+  await onSave();
+  assert.ok(sent && Object.keys(sent).length >= 6, 'onSave 가 패치를 보냈다');
+  assert.ok(Object.keys(sent.apiKeys).length === PROVIDERS.length && Object.keys(sent.easterEggs).length === EGG.length && Object.keys(sent.shortcuts).length === ACT.length, '모달 목록 전부가 실렸다');
+  assert.deepStrictEqual(load().filterSettingsPatch(sent, {}).rejected, [], '★모달이 보내는 키가 허용 목록 밖');
 });
