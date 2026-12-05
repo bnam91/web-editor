@@ -10,6 +10,8 @@
  *   D3 ★[리뷰 ③] 억제 창(페이지 전환) 안 명시 저장 요청(triggerAutoSave · AI 갤러리 비동기 꼴) → 창 닫힘 → 편집 0 꼴로 홈 = 그 내용이 저장본에
  *   D4 ★[리뷰 ④] 가지 바꿈 → 로드 창 닫힌 뒤 홈 = proj.json 이 새 가지 내용
  *   D5 [음성] 페이지 전환만(두 번) → 홈 = 저장 0(변이·잔여는 편집 아님 · C1 과 같은 꼴)
+ *   F1 ★[리뷰 r2 ①] 페이지 간격 칸에 값 치고(Enter·Tab 없이) 종료 IPC = 저장본 pageSettings.gap 에 그 값(input 은 바로 쓰고 dirty 는 change 때만)
+ *   F2 ★[리뷰 r2 ①] 바탕 hex 칸에 색 치고(Enter 없이) 종료 IPC = 저장본 pageSettings.bg 에 그 색
  *   판정 규칙 = «확실히 편집 0 일 때만 건너뜀 · 모르면 씀» · 억제 창 안 «명시 요청»은 버리지 않음(지디 261205)
  * ⛔고정 대기 0. */
 const { test, expect } = require('@playwright/test');
@@ -167,4 +169,36 @@ test('D5 [음성] 페이지 전환만 → 홈 = 저장 0', async ({ page }) => {
   saves.length = 0;
   await home(page); await left(page);
   expect(saves.length, '★페이지 전환만 했는데 홈이 proj.json 을 다시 썼다').toBe(0);
+});
+
+/** 패널 칸에 진짜 키로 치기(Enter·Tab 없이) → 종료 IPC(포커스 그대로) → 저장본 pageSettings */
+async function typeThenQuit(page, sel, text, open) {
+  if (open) await open(page);
+  else await page.evaluate(() => { window.deselectAll?.(); window.showPageProperties(); });
+  const f = page.locator(sel);
+  await expect(f, `[전제] ${sel} 칸`).toBeVisible();
+  await f.click(); await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.type(text);
+  const focused = await page.evaluate((sel) => document.activeElement === document.querySelector(sel), sel);
+  expect(focused, '[전제] 친 칸에 포커스 그대로(blur·change 없음)').toBe(true);
+  return page.evaluate(async () => { window.__quit(); await new Promise((r) => { const iv = setInterval(() => { if (window.__answer) { clearInterval(iv); r(); } }, 20); }); return { a: window.__answer, ps: window.__file?.pages?.[0]?.pageSettings || null, top: window.__file?.pageSettings || null }; });
+}
+
+test('F1 ★[리뷰 r2 ①] 간격 칸에 친 채 종료 = 저장본에 그 값', async ({ page }) => {
+  const { errs, saves } = await setup(page);
+  const r = await typeThenQuit(page, '#section-gap-number', '87');
+  expect(r.a.ok, '종료 답').toBe(true);
+  expect(saves.some((s) => /"gap":\s*87\b/.test(s)), `★친 간격 87 이 저장본에 없다(종료 답 ${r.a.reason} · 쓰기 ${saves.length})`).toBe(true);
+  expect(errs).toEqual([]);
+});
+
+test('F2 ★[리뷰 r2 ①] 바탕 hex 칸에 친 채 종료 = 저장본에 그 색', async ({ page }) => {
+  const { errs, saves } = await setup(page);
+  /* 캔버스 바탕색 hex 는 페이지 패널이 아니라 Design System 판(index.html «캔버스 바탕색» · 인스펙터 탭) — 사람 길로 연다(label-shape-var openDs 꼴) */
+  const r = await typeThenQuit(page, '#page-bg-hex', '12AB34', async (pg) => {
+    await pg.click('.panel-tab[data-tab="inspector"]');
+    if (!(await pg.evaluate(() => document.getElementById('design-system-panel').classList.contains('open')))) await pg.click('#ds-panel-header');
+  });
+  expect(r.a.ok, '종료 답').toBe(true);
+  expect(saves.some((s) => /#12ab34/i.test(s)), `★친 바탕색 12AB34 가 저장본에 없다(종료 답 ${r.a.reason} · 쓰기 ${saves.length})`).toBe(true);
+  expect(errs).toEqual([]);
 });

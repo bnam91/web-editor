@@ -91,7 +91,8 @@ test('② 실제 beforeunload·종료 저장 손잡이가 봉인을 본다', asy
   const src = SL(); const hs = {};
   const win = { addEventListener: (n, f) => { hs[n] = f; }, electronAPI: { onForceSaveBeforeQuit: (f) => { hs.quit = f; }, quitReady: (r) => { hs.answer = r; } } };
   let ser = 0; const stub = { serializeProject: () => { ser++; return '{}'; } };
-  const head = sliceBlock(src, 'function _isReloadSealed(', '대상') + '\n' + sliceBlock(src, 'function _unloadSaveNeeded(', '대상') + '\n';
+  const head = sliceBlock(src, 'function _isReloadSealed(', '대상') + '\n' + sliceBlock(src, 'function _unloadSaveNeeded(', '대상') + '\n'
+    + (src.includes('function _commitFocusedField(') ? sliceBlock(src, 'function _commitFocusedField(', '대상') + '\n' : '');   // 386 r2 ① — beforeunload 가 판정 앞에서 부른다(node 엔 document 없음 = 할 일 0 · 옛 판엔 없다)
   new Function('window', 'IS_ELECTRON', 'activeProjectId', '_reloadSealTok', '_reloadSealId', '_hasOwnUnsaved', '_lastSaveFailed', 'serializeProject', 'stopAdoptingForQuit', '_flushUnfinishedSavesSync',
     head + src.slice(src.indexOf("window.addEventListener('beforeunload'"), src.indexOf('/* ── 종료 시 저장 결과')) + '\nif (IS_ELECTRON) {\n' + sliceCall(src, 'window.electronAPI.onForceSaveBeforeQuit(', '대상') + ';' + '\n}')(win, true, 'p1', 1, 'p1', () => true, () => true, stub.serializeProject, () => {}, () => ({ failed: [], wrote: new Set() }));
   hs.beforeunload();
