@@ -270,12 +270,18 @@ function _withFx(el, out) {
   return out;
 }
 /** 반사(효과 명부 reflect · -webkit-box-reflect)는 Figma 짝이 없다 → JSON 에 안 싣고 비차단 알림(그레인 꼴). 돌려주는 수 = 반사 켠 블럭 수. */
-export function figmaReflectNotice(roots) {
+function _reflectCount(roots) {
   const list = roots && roots.length ? roots : [document.getElementById('canvas')];
   let n = 0;
-  for (const r of list) r?.querySelectorAll?.('[data-fx-reflect="on"]').forEach(() => { n++; });
-  if (n) window.showToast?.(`반사 ${n}곳은 피그마로 안 나갑니다(PNG·HTML 엔 나감)`);
+  for (const r of list) n += r?.querySelectorAll?.('[data-fx-reflect="on"]').length || 0;
   return n;
+}
+/** r1 ③ — 문구만(없으면 '') · 내보내기·업로드는 이걸 _msgs 한 줄에 합친다(토스트 칸이 하나라 따로 띄우면 앞 알림을 덮는다) */
+export function figmaReflectText(roots) { const n = _reflectCount(roots); return n ? `반사 ${n}곳은 피그마로 안 나갑니다(PNG·HTML 엔 나감)` : ''; }
+export function figmaReflectNotice(roots) {
+  const t = figmaReflectText(roots);
+  if (t) window.showToast?.(t);
+  return _reflectCount(roots);
 }
 
 /* IMG-FX-GRAIN-01(현빈 261121) — 그레인(.asset-grain 필름 노이즈)은 Figma JSON 에 안 실린다(조용히 빠졌다 · 261121 실측).
@@ -304,7 +310,6 @@ async function exportFigmaJSON() {
   // 현재 페이지를 pages 배열에 반영
   window.flushCurrentPage();
   figmaGrainNotice();   // IMG-FX-GRAIN-01 — 그레인은 Figma 로 안 나감(비차단 알림)
-  figmaReflectNotice();   // FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 반사도 같은 꼴
 
   /* ★281행(LEGACY-EXPORTFIGMAJSON-NO-SLIDE-01) — 파일 저장도 업로드(figma-publish.js)와 «같은 해석기»를 쓴다.
      옛 자체 해석기(text/asset/gap 만 · {source:'sangpe-wizard', pages})는 슬라이드·그리드·프레임 등을 통째 빠뜨렸다(UI 부름 0 · 콘솔 도구만). */
@@ -323,7 +328,7 @@ async function exportFigmaJSON() {
   a.click();
   URL.revokeObjectURL(a.href);
   /* #11 — 내보내기 공용 «못 실은 그림» 문구 · QA2 ④ 반전 안내(반전 블럭 있을 때만) — 토스트 칸이 하나라 한 줄로 합친다(뒤 것이 앞 것을 덮지 않게) */
-  const _msgs = [unresolvedAssets ? window.missingImageText?.(unresolvedAssets) : '', flipNotExportedText(_flipRoots)].filter(Boolean);
+  const _msgs = [unresolvedAssets ? window.missingImageText?.(unresolvedAssets) : '', flipNotExportedText(_flipRoots), figmaReflectText(_flipRoots)].filter(Boolean);   // r1 ③ 반사 = 같은 한 줄
   if (_msgs.length) window.showToast?.(_msgs.join(' · '));
 }
 
@@ -1784,6 +1789,7 @@ window.getTextWithLineBreaks = getTextWithLineBreaks;
 window.buildFigmaExportJSON  = buildFigmaExportJSON;
 window.figmaGrainNotice      = figmaGrainNotice;
 window.figmaReflectNotice    = figmaReflectNotice;
+window.figmaReflectText      = figmaReflectText;
 window.fxEffectsOf           = fxEffectsOf;
 window._withFx               = _withFx;
 window.buildFigmaExportJSONInlined = buildFigmaExportJSONInlined;

@@ -200,10 +200,10 @@ async function doFigmaUpload() {
   const _built = await window.buildFigmaExportJSONInlined(selectedIds, nodeMap);
   const designJSON = _built.json;
   /* #11 — 내보내기 공용 문구(결과 모달 한 자리) · QA2 ④ 반전 안내(반전 블럭 있을 때만) — 토스트 칸이 하나라 한 줄로 합친다 */
-  const _msgs = [_built.unresolvedAssets ? window.missingImageText?.(_built.unresolvedAssets) : '', window.flipNotExportedText?.(selectedIds.map((id) => document.getElementById(id)))].filter(Boolean);
+  const _msgs = [_built.unresolvedAssets ? window.missingImageText?.(_built.unresolvedAssets) : '', window.flipNotExportedText?.(selectedIds.map((id) => document.getElementById(id))),
+    window.figmaReflectText?.(selectedIds.map((id) => document.getElementById(id)).filter(Boolean))].filter(Boolean);   // r1 ③ 반사 = 같은 한 줄(따로 띄우면 덮는다)
   if (_msgs.length) window.showToast?.(_msgs.join(' · '));
   window.figmaGrainNotice?.(selectedIds.map((id) => document.getElementById(id)).filter(Boolean));   // IMG-FX-GRAIN-01 — 고른 섹션의 그레인은 Figma 로 안 나감
-  window.figmaReflectNotice?.(selectedIds.map((id) => document.getElementById(id)).filter(Boolean));   // FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 반사도 같은 꼴
 
   function showDone(success, text) {
     spinnerEl.style.display = 'none';
