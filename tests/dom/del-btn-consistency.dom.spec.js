@@ -7,6 +7,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/del-btn-consistency.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { expectOneUndoStep } = require('./_history-step.js');   // 「한 조작 = ⌘Z 한 걸음」 스택(pos·len·seq)·화면 바이트 둘로 잼 — 수지맥 2판 «⌘Z 뒤 3≠2» 가름용
 
 async function scene(page, add, cls, show) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -24,7 +25,6 @@ const reopen = (page) => page.evaluate(() => window[window.__show](window.__b));
 const count = (page, sel) => page.evaluate((sel) => document.querySelectorAll('#panel-right ' + sel).length, sel);
 /* 항목 수 = 블럭 데이터(패널은 고른 항목 하나만 삭제 단추를 보임 · 수지맥 1판 [전제] 1) */
 const items = (page, k) => page.evaluate((k) => ({ step: () => JSON.parse(window.__b.dataset.steps || '[]').length, banner02: () => window._bn2Lines.read(window.__b).length })[k](), k);
-async function undo(page) { await page.evaluate(() => { document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+z'); }
 
 for (const [name, add, cls, show, sel, grow, k] of [
   ['스텝', 'addStepBlock()', 'step-block', 'showStepProperties', '.stb-del-btn', '#stb-add-step', 'step'],
@@ -35,10 +35,12 @@ for (const [name, add, cls, show, sel, grow, k] of [
     if (await items(page, k) < 2) { await page.click('#panel-right ' + grow); await reopen(page); }   // 사람 길(패널 더하기 단추)
     const n0 = await items(page, k);
     expect(n0, `[전제] ${name} 항목 둘 이상`).toBeGreaterThanOrEqual(2);
-    await page.locator('#panel-right ' + sel).first().click();
-    await expect.poll(() => items(page, k), { message: `${name} 누름 = 하나 지움`, timeout: 5000 }).toBe(n0 - 1);
-    await undo(page);
-    await expect.poll(() => items(page, k), { message: `${name} ⌘Z 한 번 = 되살림`, timeout: 5000 }).toBe(n0);
+    /* 가름(탑 · 수지맥 2판): 누름 = 하나 지움은 맞고 ⌘Z 한 번 뒤 수가 안 돌아옴 → 공용 헬퍼로 스택을 직접 봄(soft = 수를 찍고 아래서 단언)
+       r.undoDLen = 1 · undoDPos = 0 이면 «구제»(지운 뒤 끝 표본과 라이브가 갈림 · 옛 결함 DEF-01 꼴) · −1 인데 수가 안 돌면 다른 까닭 */
+    const r = await expectOneUndoStep(page, async () => { await page.locator('#panel-right ' + sel).first().click(); }, `${name} 삭제`, { soft: true });
+    console.log('W', name, JSON.stringify({ dPos: r.dPos, dLen: r.dLen, seqNew: r.seqNew, undoDPos: r.undoDPos, undoDLen: r.undoDLen, changed: r.changed, restored: r.restored, top: r.topAction }));
+    await expect.poll(() => items(page, k), { message: `${name} ⌘Z 한 번 뒤 항목 수(헬퍼가 ⌘Z 한 번 누름) · 스택 ${JSON.stringify({ undoDPos: r.undoDPos, undoDLen: r.undoDLen })}`, timeout: 5000 }).toBe(n0);
+    expect(r.restored, `${name}: ⌘Z 한 번 뒤 화면 = 지우기 전`).toBe(true);
     expect(errs, errs.join('\n')).toEqual([]);
   });
 }
