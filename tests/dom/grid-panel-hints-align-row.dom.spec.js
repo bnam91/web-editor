@@ -87,3 +87,43 @@ test('S1 grid ⑵ 범위 = 묶음마다 — 열 칩: 가로 보임 · 세로만 
   expect([await shown(page, '#grd-halign-group'), await shown(page, '#grd-valign-group')], '블록 칩').toEqual([false, true]);
   expect(errs).toEqual([]);
 });
+
+/* ══ 340 회송(미카사 95판 G2 덧 2 · 지디 261205) — «행»·«글줄» 칩 = 두 묶음 다 숨는데 «Cell alignment» 이름만 남음(그리드·인포그래픽)
+ *   기대: 두 묶음이 다 숨으면 줄째(라벨 포함) 숨김 · «열»/«블록» 칩은 라벨 + 그 묶음만 보임(지나친 숨김 막기).
+ *   글자 줄을 골라(getGridModel 첫 text 줄 · showGridProperties) 글줄 칩을 켠 뒤 칩은 진짜 클릭 · 꺼진 칩(1행이면 행)은 건너뜀. */
+const cellAlignShown = (page) => page.evaluate(() => {
+  const vis = (el) => !!el && el.getClientRects().length > 0;
+  const h = document.getElementById('grd-halign-group'), v = document.getElementById('grd-valign-group');
+  const row = h?.closest('.prop-row'), lab = row?.previousElementSibling;
+  return { label: lab?.classList.contains('prop-field-label') ? vis(lab) : null, row: vis(row), h: vis(h), v: vis(v) };
+});
+for (const [name, scene] of KINDS) {
+  test(`A2 ${name} ⑵ 칩 범위 — 행·글줄 칩 = 줄째(라벨 포함) 숨김 · 열·블록 칩 = 라벨 + 그 묶음`, async ({ page }) => {
+    const errs = await scene(page);
+    const addr = await page.evaluate(() => {
+      const b = document.querySelector('#canvas .grid-block'); const m = window.getGridModel(b);
+      for (let r = 0; r < m.cells.length; r++) for (let c = 0; c < m.cells[r].length; c++) {
+        const li = (m.cells[r][c].lines || []).findIndex((l) => typeof l?.text === 'string');
+        if (li >= 0) { window.showGridProperties(b, { r, c, li }); return { r, c, li }; }
+      }
+      return null;
+    });
+    expect(addr, '[전제] 글자 줄을 골랐다').not.toBe(null);
+    const want = { row: { label: false, row: false, h: false, v: false }, line: { label: false, row: false, h: false, v: false },
+      col: { label: true, row: true, h: true, v: false }, block: { label: true, row: true, h: false, v: true } };
+    const got = {};
+    for (const s of ['row', 'line', 'col', 'block']) {
+      if (await page.evaluate((s) => document.getElementById('grd-scope-' + s)?.disabled !== false, s)) continue;
+      await page.click('#grd-scope-' + s);
+      await expect.poll(() => page.evaluate(() => document.getElementById('grd-scope-chips')?.dataset.filter ?? null)).toBe(s);
+      got[s] = await cellAlignShown(page);
+      await page.click('#grd-scope-' + s);   // 풀기
+      await expect.poll(() => page.evaluate(() => document.getElementById('grd-scope-chips')?.dataset.filter ?? null)).toBe(null);
+    }
+    console.log(`DBG A2 ${name} ${JSON.stringify(addr)} ${JSON.stringify(got)}`);
+    expect(Object.keys(got), '[전제] 글줄 칩은 켜져 있다').toContain('line');
+    for (const s of Object.keys(got)) expect(got[s], `★${s} 칩`).toEqual(want[s]);
+    expect(await cellAlignShown(page), '풀면 다 보임').toEqual({ label: true, row: true, h: true, v: true });
+    expect(errs).toEqual([]);
+  });
+}
