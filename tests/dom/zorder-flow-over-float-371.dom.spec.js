@@ -447,6 +447,24 @@ test('Z29 ★Y2 층 올린 T 를 다른 섹션으로 진짜 끌어 놓으면 놓
    → 옮긴 뒤 층 맞춤 0 · 다음 편집까지 키가 남고 그 사이 ⌘S 면 저장본에 남음. 길 = 진짜 키(⌘M 합치기 · ⌘⇧M 분리 · editor.js:3025·3043). 재현만(고침 0). */
 const savedUnit = (page, sel) => page.evaluate((sel) => { const d = JSON.parse(window.serializeProject()), p = d.pages.find((x) => x.id === d.currentPageId) || d.pages[0];
   const f = document.createElement('template'); f.innerHTML = p.canvas; const u = f.content.querySelector(sel); return u ? (u.getAttribute('data-z-layer') || '') : null; }, sel);
+/* 덮개(지디 261205 ⓐⓑ) — 단위 u 위에 작은 떠 있는 것(60×20 · 다른 단위와 안 겹치게)을 놓고 진짜 ⌘] 로 올림 */
+const liftOver = async (page, secId, probe, ovProbe) => {
+  await page.evaluate(async ([secId, probe, ovProbe]) => {
+    const sec = document.getElementById(secId), u = sec.querySelector(`.section-inner > [data-probe="${probe}"]`), inner = sec.querySelector('.section-inner');
+    const m = await import(new URL('js/overlay-float.js', document.baseURI).href);
+    const s = sec.getBoundingClientRect(), t = u.getBoundingClientRect(), k = s.width / sec.offsetWidth;
+    const bb = new Set(inner.children); window.deselectAll(); window.selectSection(sec); window.addShapeBlock('rectangle');
+    const o = [...inner.children].find((x) => !bb.has(x) && !x.classList.contains('drop-indicator')); o.dataset.probe = ovProbe; m.enterFloat(o);
+    o.style.width = '60px'; o.style.height = '20px'; o.dataset.width = '60'; o.dataset.height = '20';
+    m._applyOverlayPos(o, Math.round((t.left - s.left) / k), Math.round((t.top - s.top) / k));
+    window.deselectAll(); u.querySelector('.text-block').classList.add('selected'); sec.classList.add('selected');
+  }, [secId, probe, ovProbe]);
+  await page.keyboard.press('Meta+BracketRight'); await raf(page);
+  return page.evaluate(([secId, probe, ovProbe]) => { const sec = document.getElementById(secId), u = sec.querySelector(`[data-probe="${probe}"]`), o = sec.querySelector(`[data-probe="${ovProbe}"]`);
+    window.deselectAll(); return { key: !!o?.id && u.dataset.zLayer === o.id, flz: u.style.getPropertyValue('--flz') !== '' }; }, [secId, probe, ovProbe]);
+};
+const keptLayer = (page, secId, probe, ovProbe) => page.evaluate(([secId, probe, ovProbe]) => { const sec = document.getElementById(secId), u = sec?.querySelector(`.section-inner > [data-probe="${probe}"]`), o = sec?.querySelector(`:scope > [data-probe="${ovProbe}"]`);
+  return { here: !!u, ovHere: !!o, key: !!o?.id && u?.dataset.zLayer === o.id, flz: (u?.style.getPropertyValue('--flz') || '') !== '' }; }, [secId, probe, ovProbe]);
 const unitState = (page) => page.evaluate(() => { const T = document.querySelector('#canvas [data-probe="T"]');
   return { sec: T?.closest('.section-block')?.id || '', direct: !!T?.parentElement?.matches('.section-block > .section-inner'), inPart: !!T?.closest('.section-merged-part'), z: T?.dataset.zLayer || '', flz: T?.style.getPropertyValue('--flz') || '' }; });
 
@@ -483,13 +501,20 @@ test('Z30 ★분리(⌘⇧M) — 합친 상자 뒤 층 올린 T 가 새 섹션�
   await page.keyboard.press('Meta+BracketRight'); await raf(page);
   const up = await page.evaluate(() => { const T = document.querySelector('#sZ [data-probe="T"]'), S1 = document.querySelector('#sZ [data-probe="S1"]'); return { key: !!S1.id && T.dataset.zLayer === S1.id, flz: T.style.getPropertyValue('--flz') !== '' }; });
   expect(up, '[전제] ⌘] = T 가 S1 위로(닻 S1)').toEqual({ key: true, flz: true });
+  expect(await liftOver(page, 'sZ', 'A', 'S0'), '[전제] 덮개 ⓐ — P 앞 A 를 S0 위로(닻 S0)').toEqual({ key: true, flz: true });
+  await page.evaluate(() => window.clearHistory?.());
   await page.evaluate(() => { window.deselectAll(); const b = document.querySelector('#sZ .section-merged-part [data-probe="B"]'); b.querySelector('.text-block').classList.add('selected'); b.closest('.section-block').classList.add('selected'); });
   await page.keyboard.press('Meta+Shift+KeyM'); await raf(page);   // ⌘⇧M = 상자 P 와 그 뒤(T)를 새 섹션으로
   const r = await unitState(page);
   expect({ split: r.sec !== 'sZ' && r.sec !== '', direct: r.direct, s1stay: await page.evaluate(() => !!document.querySelector('#sZ [data-probe="S1"]')) },
     `[전제] 분리 뒤 T = 새 섹션 직속 · S1 은 sZ 에 남음 — ${JSON.stringify(r)}`).toEqual({ split: true, direct: true, s1stay: true });
+  expect(await keptLayer(page, 'sZ', 'A', 'S0'), '덮개 ⓐ 분리 뒤 P 앞 A(sZ 에 남음)는 층 그대로(닻 S0)').toEqual({ here: true, ovHere: true, key: true, flz: true });
   const file = await savedUnit(page, `#${r.sec} [data-probe="T"]`);
-  expect({ z: r.z, flz: r.flz, file }, '★분리로 새 섹션에 간 T 에 sZ(옛 섹션) 닻 키·--flz 가 남음 · 저장본에 남 섹션 닻 키').toEqual({ z: '', flz: '', file: '' });
+  expect.soft({ z: r.z, flz: r.flz, file }, '★분리로 새 섹션에 간 T 에 sZ(옛 섹션) 닻 키·--flz 가 남음 · 저장본에 남 섹션 닻 키').toEqual({ z: '', flz: '', file: '' });   // soft — 고침 뺀 판에서도 아래 덮개 ⓑ 까지 잰다
+  await page.keyboard.press('Meta+KeyZ'); await raf(page);
+  expect({ T: await keptLayer(page, 'sZ', 'T', 'S1'), A: await keptLayer(page, 'sZ', 'A', 'S0'), newSec: await page.evaluate((id) => !document.getElementById(id), r.sec) },
+    '덮개 ⓑ 분리 ⌘Z = T 가 sZ 로 · 닻 S1 키·--flz 되살림 · A 그대로 · 새 섹션 없어짐')
+    .toEqual({ T: { here: true, ovHere: true, key: true, flz: true }, A: { here: true, ovHere: true, key: true, flz: true }, newSec: true });
   expect(errs).toEqual([]);
 });
 
@@ -498,13 +523,21 @@ test('Z31 ★합치기(⌘M) — 층 올린 T 가 든 섹션을 위 섹션에 �
   await page.evaluate(async () => {
     const z = document.getElementById('sZ'); window.deselectAll(); window.selectSection(z);
     const top = await window.addSection(); top.id = 'sTop'; z.before(top);   // 장면: 위 섹션 하나(합칠 곳)
-    window.deselectAll(); window.selectSection(z);
+    const ti = top.querySelector('.section-inner'); [...ti.children].forEach((x) => { if (!x.classList.contains('drop-indicator')) x.remove(); });
+    const before = new Set(ti.children); window.deselectAll(); window.selectSection(top); window.addTextBlock('body');
+    [...ti.children].find((x) => !before.has(x) && !x.classList.contains('drop-indicator')).dataset.probe = 'U';
   });
+  expect(await liftOver(page, 'sTop', 'U', 'O'), '[전제] 덮개 ⓐ — 합칠 곳 sTop 의 U 를 O 위로(닻 O)').toEqual({ key: true, flz: true });
+  await page.evaluate(() => { window.clearHistory?.(); window.deselectAll(); window.selectSection(document.getElementById('sZ')); });
   const pre = await unitState(page);
   expect({ sec: pre.sec, direct: pre.direct, key: pre.z !== '', flz: pre.flz !== '' }, '[전제] T = sZ 직속 · 층 올림').toEqual({ sec: 'sZ', direct: true, key: true, flz: true });
   await page.keyboard.press('Meta+KeyM'); await raf(page);   // ⌘M = sZ 를 바로 위 sTop 으로 합침
   const r = await unitState(page);
   expect({ sec: r.sec, inPart: r.inPart, gone: await page.evaluate(() => !document.getElementById('sZ')) }, `[전제] 합친 뒤 T = sTop 안 상자 속 · sZ 없어짐 — ${JSON.stringify(r)}`).toEqual({ sec: 'sTop', inPart: true, gone: true });
+  expect(await keptLayer(page, 'sTop', 'U', 'O'), '덮개 ⓐ 합친 뒤 합칠 곳 U 는 층 그대로(닻 O)').toEqual({ here: true, ovHere: true, key: true, flz: true });
   const file = await savedUnit(page, '#sTop [data-probe="T"]');
-  expect({ z: r.z, flz: r.flz, file }, '★합친 상자 속 T(섹션 직속 아님)에 층 키·--flz 가 남음(다음 편집에서야 지워짐) · 저장본에 키').toEqual({ z: '', flz: '', file: '' });
+  expect.soft({ z: r.z, flz: r.flz, file }, '★합친 상자 속 T(섹션 직속 아님)에 층 키·--flz 가 남음(다음 편집에서야 지워짐) · 저장본에 키').toEqual({ z: '', flz: '', file: '' });   // soft — 고침 뺀 판에서도 아래 덮개 ⓑ 까지 잰다
+  await page.keyboard.press('Meta+KeyZ'); await raf(page);
+  expect({ T: await keptLayer(page, 'sZ', 'T', 'S1'), U: await keptLayer(page, 'sTop', 'U', 'O') }, '덮개 ⓑ 합치기 ⌘Z = sZ 되살아나 T 닻 S1 키·--flz 되살림 · U 그대로')
+    .toEqual({ T: { here: true, ovHere: true, key: true, flz: true }, U: { here: true, ovHere: true, key: true, flz: true } });
 });
