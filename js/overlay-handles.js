@@ -2301,6 +2301,13 @@ function _bindGridScrollSync() {
   wrap.addEventListener('scroll', () => { if (_gridGutterBlock?.isConnected) _updateGridGutterPositions(); }, { passive: true });
 }
 
+/* 12524 ②(지혜맥 arm64 실측) — 스크롤 «직후 같은 틱»에 그리드 손잡이·거터(머리띠·범위 포함)를 다시 놓는다. rAF 루프는 그대로 · 이것은 덧댐.
+   (위 191 스크롤 사건 덧댐은 다음 프레임 scroll 사건이라 즉시 scrollTo 의 «그 프레임»엔 못 닿는다.) */
+window.syncGridOverlaysNow = () => {
+  if (_grdResizeBlock?.isConnected && _grdResizeBlock.classList.contains('selected') && !_grdEditing(_grdResizeBlock)) _updateGridOverlayHandlePositions();
+  if (_gridGutterBlock?.isConnected) _updateGridGutterPositions();
+};
+
 function _startGridGutterRaf() {
   function loop() {
     if (!_gridGutterBlock) return;

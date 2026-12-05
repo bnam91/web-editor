@@ -634,6 +634,15 @@ function _kick() {
   if (_raf == null) _raf = requestAnimationFrame(_frame);
 }
 
+/** 12524 ②(지혜맥 arm64 실측) — 지금 이 틱에 다시 놓는다. 스크롤 «직후» 다음 rAF 를 기다리면, 누름이 그 프레임 rAF 뒤에 처리되는 기계에선
+ *  블럭은 새 자리로 칠해지고 선만 한 프레임 옛 자리에 남는다. 집합도 다시 잡는다(MO 마이크로태스크 전에 불려도 맞게). */
+export function flushSelectionOverlay() {
+  if (!_active) return;
+  if (_raf != null) { cancelAnimationFrame(_raf); _raf = null; }
+  _dirty = true;
+  _frame();
+}
+
 /* ── 수명 ────────────────────────────────────────────────────────────────── */
 export function initSelectionOverlay() {
   if (_active) return true;
@@ -676,6 +685,7 @@ try {
     build: () => { _targets = _collect(); return _build(); },
     union: selectionUnion,
   };
+  window.flushSelectionOverlay = flushSelectionOverlay;   // 12524 — 제품 쪽 입구(레이어 고름 즉시 이동 뒤 같은 틱)
   if (!ok) console.warn('[sel-overlay] 초기화 안 함 — 문서 outline 이 그대로 쓰인다(플래그 OFF 또는 DOM 미존재)');
 } catch (e) {
   // ★실패하면 «반드시» 원상복구한다. 중화 CSS 가 걸린 채 오버레이가 안 그려지면 선택 표시가 «사라진다».
