@@ -382,6 +382,22 @@ test('Z24b ★F3 닻 그룹의 맨 위 자식이 스티커(오버레이 float �
 });
 
 /* ── 리뷰 r3 F5(/tmp/371-zlayer-r3-261204.md md5 de2da583 · 지디 261205 · 현빈 12478 · 416) 빨강 · F2(414) Z27 = 이 위 따로 쌓음 ── */
+test('Z27 ★F2 ⌘Z 뒤(_homeOf 빔) 올린 T 를 제 층 있는 섹션으로 옮겨도 층 0 — ⌘Z 없을 때와 같은 결과', async ({ page }) => {
+  await scene(page); await raiseT(page);
+  const pre = await page.evaluate(() => { const sec = document.getElementById('sZ'); window.createVariation(sec); window.pushHistory('다음 일');
+    const c = [...document.querySelectorAll('.section-block')].find((s) => s.id !== 'sZ' && s.querySelector('[data-probe="T"]')); if (!c) return null; window.__mkF2cid = c.id;   // 이름 안 바꿈 — 히스토리 diff 는 섹션 id 로 맞춰 ⌘Z 가 바꾼 이름까지 되돌린다(지혜맥 r1 no-premise)
+    const T2 = c.querySelector('[data-probe="T"]'), S1b = c.querySelector('[data-probe="S1"]');
+    document.querySelector('#sZ [data-probe="A"]').dataset.mkF2 = '1'; window.pushHistory('sZ 손댐'); window.__mkF2T = document.querySelector('#sZ [data-probe="T"]');   // ⌘Z 가 sZ 를 다시 지을 거리
+    return { own: !!c.id && T2.dataset.zLayer === S1b.id, ovz: S1b.style.getPropertyValue('--ovz') !== '' }; });
+  expect(pre, '[전제] 사본 섹션(변형) 에 제 층(T2 → S1 사본 · 칸 값 있음)').toEqual({ own: true, ovz: true });
+  await page.evaluate(() => window.undo()); await raf(page);
+  const r = await page.evaluate(() => { const T = document.querySelector('#sZ [data-probe="T"]'), c = document.getElementById(window.__mkF2cid);
+    if (!T || !c || !T.dataset.zLayer || T === window.__mkF2T) return { premise: { T: !!T, copy: !!c, key: !!T?.dataset.zLayer, rebuilt: T !== window.__mkF2T } };   // ⌘Z 가 T 를 새로 지어야 _homeOf 가 빈다
+    c.querySelector('.section-inner').appendChild(T); window.pushHistory('섹션 옮김');
+    return { z: T.dataset.zLayer || '', flz: T.style.getPropertyValue('--flz') }; });
+  expect(r, '★⌘Z 뒤 옮긴 T 가 새 섹션에서 층을 이어 받았다(⌘Z 없으면 층 0 · 같은 손짓 다른 결과)').toEqual({ z: '', flz: '' });
+});
+
 test('Z28 ★F5 캔버스 밖(스크래치 칸) 층 올린 단위는 pushHistory 가 키를 안 지운다 · 세대 안 올림', async ({ page }) => {
   await scene(page); await raiseT(page);
   const r = await page.evaluate(() => { const T = document.querySelector('#sZ [data-probe="T"]'), id = T.dataset.zLayer;
