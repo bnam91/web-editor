@@ -1,6 +1,7 @@
 /* prop-input-ytp-shot.dom.spec.js — PROP-INPUT-HEIGHT-TOKEN-01 지디 조건 ①: 유튜브 썸네일 미리보기 제목칸(#ytp-title-in · .prop-input · 패널 밖 창)도 24 — 전/후 스샷 한 쌍 + 잘림 0 · 세로 가운데
  *   전 = 바탕 9d32c2226 의 css/editor-props.css «.prop-input» 규칙 선언을 git 에서 읽어 시험 안에서 그 규칙에 다시 씀(하드코딩 0) · 후 = 지금 규칙 그대로
  *   S1 두 판 다: 글 잘림 0(scrollHeight ≤ clientHeight) · 세로 가운데(글 줄 위·아래 남는 칸 차 ≤ 1) · 후 판 높이 = --ui-input-h
+ *   창 = 실앱 1440×900(미카사 102 회송: 미리보기 창 몸 세로 flex 가 7 넘쳐 padding 0 인 제목칸이 h 15 로 줄어듦 · 옛 시험 창 1400×1000 은 놓침)
  *   S2 양성대조: 전 높이 > 후 높이(규칙을 정말 되돌렸나 · 숫자 박지 않음) · 찍기 전 그 칸 제자리(보임 · 상자 멈춤 · 가운데 elementFromPoint = 그 칸) · 그 요소만 찍음
  *   PNG = SHOT_DIR(없으면 test-results) ytp-title-before.png · ytp-title-after.png
  * 장면 = youtube-thumb-preview.dom.spec.js scene 그대로(관리자 · 썸네일 섹션 · Export #sec-yt-preview-btn)
@@ -26,7 +27,7 @@ async function installCdpCapture(page) {
 }
 
 async function scene(page, { admin = true } = {}) {
-  await page.setViewportSize({ width: 1400, height: 1000 });
+  await page.setViewportSize({ width: 1440, height: 900 });   // 실앱 창(미카사 102 · 1440×900) — 옛 1400×1000 은 미리보기 창 몸이 안 넘쳐 h 15 줄어듦을 놓쳤다
   const errs = await bootApp(page);
   await installCdpCapture(page);
   await page.evaluate((admin) => {
