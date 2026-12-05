@@ -237,6 +237,9 @@ function _hasOwnUnsaved() {
   /* ★250C — 저장 진행 중에 손잡이를 쥐고 고치면 그 저장이 끝나며 dirty 를 지운다. 미룸에 기억된 예약(_autoSavePending)을 안 보면 쥔 채 ⌘R 에서 편집을 잃었다(앱 재현). */
   return (_dirtySinceSave && mine(_dirtyOwnerId)) || (_autoSavePending && mine(_dirtyOwnerId)) || (!!autoSaveTimer && mine(_autoSaveTimerOwnerId)) || (_isSavingToFile && mine(_savingOwnerId));
 }
+/* ★386 — 닫기 길(홈·종료)도 탭 바꿈과 같은 판정 하나. 편집 0 이면 proj.json·카드 날짜를 안 쓴다(미카사 77판 D4).
+   대기 중 변이 기록을 먼저 같은 처리기로 흘린다(__canvasGen) — 편집 직후 같은 일 안의 닫기가 «없음»으로 읽혀 편집을 잃는 틈 0. */
+function _closeNeedsSave() { window.__canvasGen?.(); return _hasOwnUnsaved(); }
 /* ★[H4] «마지막으로 끝난» 저장의 결과 — targetId → { at, result }.
    큐잉된 호출(undefined 반환)은 자기 결과를 못 본다. 종료 경로가 「큐가 빠졌으니 저장됐겠지」로
    때우면 «가짜 성공»이 된다 — 실측으로 그 일이 났다(2026-09-06 deny-write 실기: 저장이
@@ -718,7 +721,7 @@ async function goHome() {
   /* ★썸네일을 «기다리지 않는다» — 그 한 줄이 홈 이동의 8초였다(위 스케줄러 주석에 실측).
      그림은 scheduleIdleThumbnail 이 편집 멈춘 뒤 미리 찍어 둔다. 편집 직후 2초 안에 홈을
      누르면 카드 그림이 한 판 낡을 수 있지만, 다음에 열었다 나올 때 갱신된다. */
-  await _saveInLine(serializeProject(), activeProjectId, { skipThumbnail: true });
+  if (_closeNeedsSave()) await _saveInLine(serializeProject(), activeProjectId, { skipThumbnail: true });   // ★386 편집 0 = 안 씀
   /* 줄이 빌 때까지 기다린다. 탭을 옮기자마자 나오면 떠난 탭의 저장이 아직 돌고, 목록의 글꼴 대체가 그 파일을 읽고 고쳐 써서
      편집이나 대체를 잃었다(RENDERER-LOAD-SAVE-ROUNDTRIP-FIVE-LEFT-01). */
   const _lineEnd = Date.now() + 60000;
@@ -2695,6 +2698,7 @@ if (IS_ELECTRON) {
       quitId = activeProjectId;   // 기다리는 사이 저장 거절이 탭을 닫으면 활성이 바뀐다
       quitName = getProjectName();
       if (window.isTabFirstLoading?.(activeProjectId)) { answer({ ok: true, reason: 'tab-not-loaded' }); return; }   // ★361 — saveProjectToFile 머리말
+      if (!_closeNeedsSave()) { answer({ ok: true, reason: 'clean' }); return; }   // ★386 편집 0 = 안 씀 · answer 의 닫은 탭 flush 는 그대로(손실 0)
       // debounce 타이머 즉시 취소
       if (autoSaveTimer) { clearTimeout(autoSaveTimer); autoSaveTimer = null; }
       snap = serializeProject();
