@@ -240,7 +240,14 @@ function _hasOwnUnsaved() {
 }
 /* ★386 — 닫기 길(홈·종료)도 탭 바꿈과 같은 판정 하나. 편집 0 이면 proj.json·카드 날짜를 안 쓴다(미카사 77판 D4).
    대기 중 변이 기록을 먼저 같은 처리기로 흘린다(__canvasGen) — 편집 직후 같은 일 안의 닫기가 «없음»으로 읽혀 편집을 잃는 틈 0. */
+/* ★386 r2 ① — 패널 숫자·hex 칸은 input 마다 값을 바로 쓰고(페이지 간격 _layout-section put · 바탕 hex onApply) dirty 는 change(blur) 때만 세운다.
+   친 채(Enter·Tab 없이) 닫으면 «편집 0»으로 읽혀 값을 잃었다 → 닫기 판정 앞에서 그 칸을 blur(change 가 동기로 돌아 커밋 → dirty). 캔버스 안 글은 관측자가 따로 본다. */
+function _commitFocusedField() {
+  const el = typeof document !== 'undefined' ? document.activeElement : null;
+  if (el && el.matches?.('input, textarea, select') && !el.closest?.('#canvas')) el.blur();
+}
 function _closeNeedsSave() {
+  _commitFocusedField();
   window.__canvasGen?.();
   /* «확실히 편집 0 일 때만 건너뜀 · 모르면 씀»(지디 · 리뷰 r1) — 끌기 놓은 편집의 고리(_keepEditForAutoSave)·억제 창(끌기·⌘Z 복원 rAF·페이지/탭 전환·로드)이 열려 있으면 편집이 dirty 에 아직 안 닿았을 수 있다 */
   return _unloadSaveNeeded(activeProjectId) || _dragEditPending || !!_dragEditTimer || !!state._suppressAutoSave;   // _unloadSaveNeeded = 미저장 + «내 탭 마지막 저장 실패» 벨트(beforeunload 와 같은 판정 · W3B-9 · 지디)
@@ -2586,6 +2593,7 @@ window.addEventListener('beforeunload', (ev) => {
      끝난 걸 «아는» 상태면 종료 저장을 시도한다. 디스크가 나쁜 줄 «알면서» 그냥 나가지 않는다.
      ⛔이건 위 ②의 대체재가 아니라 «보조»다. 근본은 ②(결과를 보고 dirty 를 지운다).
      ⚠️권한이 복구됐다면 이 시도가 «성공»해서 데이터가 들어간다 — 손해 없는 재시도다. */
+  _commitFocusedField();   // ★386 r2 ① — 친 채 닫는 패널 칸의 값을 먼저 커밋(홈·종료와 같은 자리)
   if (!_unloadSaveNeeded(activeProjectId)) return;
   if (window.isTabFirstLoading?.(activeProjectId)) return;   // ★361 — saveProjectToFile 머리말 · 이 길은 그 함수를 안 거친다
   clearTimeout(autoSaveTimer);
