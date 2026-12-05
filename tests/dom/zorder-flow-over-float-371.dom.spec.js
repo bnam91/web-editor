@@ -420,6 +420,9 @@ test('Z29 ★Y2 층 올린 T 를 다른 섹션으로 진짜 끌어 놓으면 놓
     window.deselectAll(); window.selectSection(s2); window.addTextBlock('body');
     const X = [...inner.children].find((x) => !x.classList.contains('drop-indicator')); X.dataset.probe = 'X';
     window.deselectAll();
+    /* addSection·addTextBlock 의 smooth scrollIntoView 가 잰 뒤에 화면을 움직이지 않게 — 스크롤 조상 전부 instant 로 맨 위(진행 중 smooth 를 끊음 · 기다림 0) · 독립 리뷰 r1 */
+    for (let e = s2; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight || e.scrollWidth > e.clientWidth) e.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.scrollingElement?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     const T = z.querySelector('[data-probe="T"]'), S1 = z.querySelector('[data-probe="S1"]'), k = z.getBoundingClientRect().width / z.offsetWidth;
     const t = T.getBoundingClientRect(), x = X.getBoundingClientRect();
     const from = [t.left + 50 * k, t.top + 100 * k], to = [x.left + x.width / 2, x.bottom - x.height / 4];   // from = Q(T∩S1 · ⌘] 뒤 T 가 위) · to = X 아래쪽 1/4(sY 흐름 안 → X 뒤에 놓임) · 옛 X 밑 +12 = 섹션 밖 canvas-wrap(지혜맥 f2840a7c5 전제 빨강)
