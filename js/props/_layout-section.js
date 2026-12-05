@@ -74,12 +74,12 @@ export function layoutSizeRowHTML({ prefix, w, h, one, chain, mode, end, std }) 
         <div class="ui-s2-main prop-row">${_layCell(one.label, 'layout-one', _LAY_ONE_ICON[one.icon] || LAY_W_ICON, one)}${_layEmpty}${_LAY_SPACER}</div>
       </div>`;
   }
-  const inl = !!(mode && mode.inline && mode.w && w);   // 344(현빈 11612 · 지디 261205) — opt-in: W 칸 안에 Width sizing(Figma) · 안 켜면 옛 두 줄 바이트 그대로
+  const inl = !!(mode && mode.inline && mode.w && w);   // 344(현빈 11612 · 지디 261205) — opt-in: W 칸 안에 Width sizing(Figma) · W 칸 = 줄 폭(빈 H 칸 안 그림 · 344 ◑ 회송 «Fil | F.» 잘림) · 안 켜면 옛 두 줄 바이트 그대로
   const st = _layChainState(chain?.on, h?.auto ? LAY_AUTO_WHY : chain?.blocked || null);
   const on = st.pressed, dis = st.title !== LAY_CHAIN_WHY, why = st.title;
   return `
       <div class="ui-layout" data-part="layout"${_layStdMark(std)}>
-        <div class="ui-s2-main prop-row">${w ? (inl ? _layInline(_layCell('Width', 'layout-w', LAY_W_ICON, w), mode.w) : _layCell('Width', 'layout-w', LAY_W_ICON, w)) : _layEmpty}${h ? _layCell('Height', 'layout-h', LAY_H_ICON, h) : _layEmpty}
+        <div class="ui-s2-main prop-row">${w ? (inl ? _layInline(_layCell('Width', 'layout-w', LAY_W_ICON, w), mode.w) : _layCell('Width', 'layout-w', LAY_W_ICON, w)) : _layEmpty}${h ? _layCell('Height', 'layout-h', LAY_H_ICON, h) : (inl ? '' : _layEmpty)}
           ${end ? _layOwnChain(end.id, end.on, end.title, end.icon) : `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" id="${prefix}-ratio" data-part="end-slot" aria-pressed="${on}"${dis ? ' aria-disabled="true"' : ''} aria-label="${why}" title="${why}">${LAY_CHAIN_ICON}</button>`}
         </div>${mode && ((mode.w && !inl) || mode.h) ? `
         <div class="ui-s2-main prop-row" data-part="layout-mode">${_layModeCell('너비', inl ? null : mode.w)}${_layModeCell('높이', mode.h)}${_LAY_SPACER}</div>` : ''}

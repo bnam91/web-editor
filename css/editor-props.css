@@ -1464,6 +1464,8 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .ui-layout .ui-s2-main > .ui-lay-spacer { flex: 0 0 auto; width: calc(var(--ui-opt-col-w) - var(--ui-space-1_5)); }   /* 공용 S1 — 끝 단추 자리와 같은 폭 · 사이 = 줄 gap 6 그대로(옛 + 2 = 값 끝 2 안쪽) */
 .prop-section[data-sec] .prop-row:has(> .ui-lay-spacer:last-child) { margin-right: calc(-1 * var(--ui-opt-col-w)); }
 .ui-layout .ui-s2-cell > .prop-icon-input > select { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; }
+/* 344 ◑ 회송(미카사 98판 · 지디 261206) — W 칸 안 sizing select(_layout-section mode.inline · display:contents 껍데기 안) = 제 글 폭만큼(Fixed/Fill 잘림 0) · 숫자 칸이 남는 폭 · 겉 = 위 줄과 같게(테두리 0 · 바탕 비움 · caret 그대로) */
+.ui-layout .ui-s2-cell > .prop-icon-input > [data-field="layout-mode-w"] > select { flex: 0 0 auto; width: auto; border: 0; background-color: transparent; }
 .ui-layout .prop-chain-btn[aria-disabled="true"], .ui-layout .prop-number:disabled { opacity: var(--ui-disabled-opacity, 0.5); cursor: default; }
 .ui-layout .ui-s2-main > .prop-chain-btn.active { background: var(--ui-bg-hover); color: var(--ui-accent); }   /* 표준 줄 · 부위 R 슬롯(appearanceSlotNumberHTML) 공용 */
 .prop-chain-btn[aria-disabled="true"].ui-app-eye, .ui-appearance .prop-chain-btn[aria-disabled="true"], .prop-fx-add-btn[aria-disabled="true"], .ui-pos-slide[aria-disabled="true"], .prop-align-btn[aria-disabled="true"] { opacity: var(--ui-disabled-opacity, 0.5); cursor: default; }   /* 332 덧(미카사 58판 🟥) — 막힌 Effects ＋(fxAddOffHTML) · 353 Position 머리 막힌 슬라이드(rotCan false)도 같은 막힘 꼴 */
