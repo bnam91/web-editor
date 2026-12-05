@@ -328,7 +328,7 @@ async function exportFigmaJSON() {
   a.click();
   URL.revokeObjectURL(a.href);
   /* #11 — 내보내기 공용 «못 실은 그림» 문구 · QA2 ④ 반전 안내(반전 블럭 있을 때만) — 토스트 칸이 하나라 한 줄로 합친다(뒤 것이 앞 것을 덮지 않게) */
-  const _msgs = [unresolvedAssets ? window.missingImageText?.(unresolvedAssets) : '', flipNotExportedText(_flipRoots), figmaReflectText(_flipRoots)].filter(Boolean);   // r1 ③ 반사 = 같은 한 줄
+  const _msgs = [unresolvedAssets ? window.missingImageText?.(unresolvedAssets) : '', figmaReflectText(_flipRoots), flipNotExportedText(_flipRoots)].filter(Boolean);   // r1 ③ 반사 = 같은 한 줄(반전 문구 앞 · panel-redesign-1 R20 꼴 지킴)
   if (_msgs.length) window.showToast?.(_msgs.join(' · '));
 }
 
