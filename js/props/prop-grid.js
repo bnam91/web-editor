@@ -4274,7 +4274,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
   buildGridPicker(
     document.getElementById('grd-grid-picker'),
     /* 343 F4(지디 판정 ①) — 몸 안 «c × r» 라벨 걷음 → hover 미리 글은 머리 값 칸에(«c × r») · 벗어나면(공용 피커가 «—» 를 씀) 지금 값 «열 N, 행 M» 으로 돌림 · 새 칸 0 · 공용 _helpers 무변 */
-    (() => { const v = document.getElementById('grd-size-toggle')?.closest('.prop-row')?.children[1]; if (!v) return null; const now = v.textContent; return { set textContent(t) { v.textContent = t === '—' ? now : t; } }; })(),
+    (() => { const v = document.getElementById('grd-size-toggle')?.closest('.prop-row')?.children[1]; if (!v) return null; const now = v.textContent, cur = `${cols.length} × ${rows.length}`; return { set textContent(t) { v.textContent = (t === '—' || t === cur) ? now : t; } }; })(),   // 처음 칠하기(공용 피커가 지금 칸 수를 «c × r» 로 씀)·벗어남(«—») = «열 N, 행 M» 그대로 · 다른 칸 hover 만 «c × r»
     (nCols, nRows) => {
       /* ★G15(2026-10-04) — 몸통(데이터 바꾸기·렌더·자동저장·pushHistory)은 grid-block.js gridResizeTo 로 옮겼다.
          캔버스 ＋ 가 «같은 함수»를 지나게 하려고다(⛔두 벌이 되면 피커 결과 ≠ ＋ 결과로 따로 늙는다). */
