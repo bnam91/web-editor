@@ -154,7 +154,7 @@ function _reanchor(u, sec, ovs) {
   const below = (o) => { const v = parseInt(o.style.getPropertyValue('--ovz'), 10); return v < flz; };
   if (a && (isNaN(flz) || !ovs.some((o, i) => i && below(o) && !below(ovs[i - 1])))) return a;
   if (!a) { const el = id && document.getElementById(id);
-    const stayed = _homeOf.has(u) ? _homeOf.get(u) === sec : ovs.some(below);   // 리뷰 r2 N3 — T 는 그대로고 닻만 다른 섹션으로 갔으면 지우기와 같은 길
+    const stayed = _homeOf.has(u) ? _homeOf.get(u) === sec : (!el && ovs.some(below));   // 리뷰 r2 N3 — T 는 그대로고 닻만 다른 섹션으로 갔으면 지우기와 같은 길 · r3 F2(414) 칸 값 어림은 닻이 없을 때만(⌘Z 뒤 다른 섹션 닻 = 옮긴 T → 층 0)
     if (isNaN(flz) || (el && el.closest('.section-block') !== sec && !stayed)) return null; }
   const moved = (o) => !!(o.matches('.selected') || o.querySelector('.selected'));
   return ovs.filter((o) => below(o) && !(a && moved(o))).pop() || null;
@@ -177,11 +177,11 @@ export function applySectionLayers(sec) {
 /** 문서 전체 맞춤(pushHistory 머리 · 리뷰 r1 M1·M2) — 섹션 직속 흐름이 아니게 된 단위(⌘G·띄우기)는 층을 지우고, 층·칸 값이 있는 섹션만 다시 낸다. 키 없는 문서는 아무것도 안 쓴다 */
 export function reconcileLayers() {
   if (typeof document === 'undefined') return;
-  const secs = new Set();
-  document.querySelectorAll('[data-z-layer]').forEach((u) => {
+  const secs = new Set(), cv = document.getElementById('canvas'); if (!cv) return;   // r3 F5(416) — 캔버스만: 스크래치 칸 등 밖 단위의 키를 안 지운다(밖 변이 = 편집 세대 0)
+  cv.querySelectorAll('[data-z-layer]').forEach((u) => {
     if (!u.parentElement?.matches('.section-block > .section-inner')) _dropLayer(u); else secs.add(u.closest('.section-block'));
   });
-  document.querySelectorAll('.section-block > [data-overlay-block][style*="--ovz"]').forEach((o) => secs.add(o.parentElement));
+  cv.querySelectorAll('.section-block > [data-overlay-block][style*="--ovz"]').forEach((o) => secs.add(o.parentElement));
   secs.forEach(applySectionLayers);
 }
 /** 리뷰 r2 N2 — id 를 새로 주는 사본(섹션 ⌘D·붙여넣기·변형·템플릿) «앞»에서 부른다: 닻을 요소로 쥐고, 돌려준 함수를 id 재발급 «뒤»에 부르면 새 id 로 옮겨 적는다(옛→새 지도) */
