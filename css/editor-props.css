@@ -496,6 +496,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   display: flex; align-items: center; justify-content: center;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
+/* GRID-LAYOUT-ROW-CLIP-G3-01(지디 · panel-section-gate G3) — 그리드 «Cell alignment» 한 줄(340) 묶음 둘의 단추 = Position Alignment(floatAlignRowHTML)와 같은 결:
+   줄어드는 단추(기본 .prop-align-btn = 안 줄어듦 28 → 묶음 88.5 안에 92 → 줄 187 > 183 잘림) · 마크업 무변(bt2 골든 무변) · 새 px 0 */
+#grd-halign-group > .prop-align-btn, #grd-valign-group > .prop-align-btn { flex: 1 1 0; min-width: 0; padding: 0; }
 /* 공용 S17(rpqa g2#13) — 라벨 + 칩 다섯 이하 줄 = 한 줄(칩이 줄어든다 · 안쪽 여백 0 — 글자는 칩 안) · 여섯 이상 묶음은 옛 그대로(줄 바꿈)
    칩이 스스로 flex 를 정한 줄(쿠폰 프리셋 = 칩마다 한 줄 등)은 규칙 밖 — 그 줄 주인 꼴 그대로 */
 .prop-row > .prop-label + .prop-align-group:not(:has(> :nth-child(6))):not(:has(> [style*="flex"])) { flex-wrap: nowrap; }
