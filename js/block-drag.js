@@ -142,6 +142,14 @@ function itbOpenIconPick(block, anchorEl) {
         window.updateIconTextBlock?.(block.id, { imgSrc: src });   /* 팝오버는 고른 순간 제가 닫는다(grid-ifg-icon-pick.js) */
       }, undefined, { onUpload: () => _itbPickPhoto(block) })
     : null;
+  /* ★282 미카사 98 I1(지디 261206) — 패널 단추가 앵커면 고르개(fixed · z 9998)가 오른쪽 패널(z 9999) 자리로 밀려 밑에 깔린다 → 패널 «왼쪽 옆»에 띄운다
+     (z 손 0 · 공용 고르개 grid-ifg-icon-pick.js 손 0 · 캔버스·그리드 길 = 옛 자리 그대로). 세로 = 단추 줄 · 화면 안으로. */
+  const pr = pop && anchorEl?.closest?.('#panel-right')?.getBoundingClientRect();
+  if (pr) {
+    const a = anchorEl.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vh = window.innerHeight || 800;
+    pop.style.left = Math.round(Math.max(8, pr.left - w - 8)) + 'px';
+    pop.style.top = Math.round(Math.min(Math.max(8, a.top), Math.max(8, vh - h - 8))) + 'px';
+  }
   if (pop) return;
   _itbPickPhoto(block);   // 폴백 — 팝오버 모듈 미적재 때 옛 길 그대로
 }
