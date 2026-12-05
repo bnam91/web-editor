@@ -3,7 +3,7 @@
  *   P1 343 머리 한 줄 = [«Grid picker» · «열 N, 행 M»(지금 칸 수) · 엔드슬롯 접기 토글(prop-chain-btn[data-part=end-slot])] · 옛 «Grid (N×M) — 칸 수 바꾸기» 꺾쇠 머리 없음
  *   P2 343 펼친 몸에 열/행 다시 안 나옴(옛 #grd-grid-picker-label «N × M» 줄 없음 · 피커 칸은 그대로 있음)
  *   P3 343 토글 = 몸 접힘/펼침(엔드슬롯 aria-expanded 따라감)
- *   P4 343 «행 높이 (N행)» 줄도 같은 꼴(머리 한 줄 + 엔드슬롯 토글 · 꺾쇠 머리 없음)
+ *   P4 343 행 높이 = 같은 세 칸 꼴 [Row height | N행 | 엔드슬롯] · 꺾쇠 머리 없음 · 몸에 N 다시 안 나옴(지디 판정 261205 ①)
  *   P5 344 Layout 맨 위 = 그리드 피커 머리(Layout 묶음 첫 줄 · Width 줄보다 앞)
  *   P6 344 Width 줄 하나 — W 칸과 Width sizing(#grd-width-mode) 가 같은 줄(.ui-s2-main 하나) 안
  *   무변: 저장 키 — 패널을 그렸다고 블럭 dataset 이 바뀌지 않는다(P0 · 바탕에서도 초록)
@@ -88,8 +88,10 @@ const mountRead = (page) => page.evaluate((fx) => {
   const sbody = picker && picker.parentElement;
   const vis = (el) => !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
   const label = document.getElementById('grd-grid-picker-label');
-  const rowhHead = [...body.querySelectorAll('.prop-row, .prop-sec-head, .prop-section-title-row, .prop-section-title')].find((r) => /행 높이 \(2행\)/.test(r.textContent));
-  const rowhSlot = rowhHead && (rowhHead.closest('.prop-row, .prop-sec-head, .prop-section-title-row') || rowhHead).querySelector('.prop-chain-btn[data-part="end-slot"]');
+  const rowhHead = [...body.querySelectorAll('.prop-row, .prop-sec-head, .prop-section-title-row')].find((r) => /Row height/.test(r.textContent));
+  const rowhSlot = rowhHead && rowhHead.querySelector('.prop-chain-btn[data-part="end-slot"]');
+  const rowhOld = document.getElementById('grd-rowh-toggle');
+  const rowhBody = document.getElementById('grd-rowh-body');
   const w = document.getElementById('grd-width-number'), wm = document.getElementById('grd-width-mode');
   const lay = body.querySelector('[data-sec="size"]') || body.querySelector('[data-sec="layout"]');
   const order = (a, z) => !!(a && z && (a.compareDocumentPosition(z) & Node.DOCUMENT_POSITION_FOLLOWING));
@@ -100,8 +102,10 @@ const mountRead = (page) => page.evaluate((fx) => {
     slot: slot ? slot.getAttribute('aria-expanded') : null,
     bodyCells: picker ? picker.querySelectorAll('.grid-picker-cell').length : 0,
     labelInBody: !!(label && sbody && sbody.contains(label)),
-    rowhOldChevron: !!(rowhHead && /grd-rowh-toggle/.test(rowhHead.id || '') && rowhHead.querySelector('.prop-sec-chevron, svg')),
+    rowhHeadText: rowhHead ? rowhHead.textContent.replace(/\s+/g, ' ').trim() : null,
+    rowhOldChevron: !!(rowhOld && /행 높이/.test(rowhOld.textContent) && rowhOld.querySelector('.prop-sec-chevron, svg')),
     rowhSlot: !!rowhSlot,
+    rowhBodyRepeatsN: !!(rowhBody && /2\s*행/.test(rowhBody.textContent.replace(/행\s*[12]\b/g, ''))),
     pickBeforeWidth: order(pickHead, w),
     firstRowIsPicker: !!(firstRow && pickHead && (firstRow === pickHead || pickHead.contains(firstRow) || firstRow.contains(pickHead))),
     widthSameRow: !!(w && wm && row(w) === row(wm)),
@@ -144,10 +148,13 @@ test('P3 343 엔드슬롯 토글 = 몸 접힘/펼침', async ({ page }) => {
   expect(r.back, '두 번 누르면 처음으로').toEqual(r.a);
   expect(errs).toEqual([]);
 });
-test('P4 343 «행 높이 (2행)» 도 같은 꼴 — 엔드슬롯 토글 · 꺾쇠 머리 없음', async ({ page }) => {
+test('P4 343 행 높이 = 같은 세 칸 꼴 [Row height · 2행 · 엔드슬롯] · 꺾쇠 머리 없음 · 몸에 N 다시 안 나옴(지디 판정 ①)', async ({ page }) => {
   const errs = await boot(page); const r = await mountRead(page);
-  expect.soft(r.rowhSlot, '«행 높이 (2행)» 줄에 엔드슬롯 토글이 없다').toBe(true);
-  expect.soft(r.rowhOldChevron, '«행 높이» 옛 꺾쇠 머리가 남았다').toBe(false);
+  expect.soft(r.rowhHeadText, '«Row height» 머리 줄이 없다').toMatch(/Row height/);
+  expect.soft(r.rowhHeadText, '머리 줄에 행 수(2행)가 없다').toMatch(/2\s*행/);
+  expect.soft(r.rowhSlot, '«Row height» 줄에 엔드슬롯 토글이 없다').toBe(true);
+  expect.soft(r.rowhOldChevron, '옛 «행 높이 (N행)» 꺾쇠 머리가 남았다').toBe(false);
+  expect.soft(r.rowhBodyRepeatsN, '펼친 몸에 «2행»이 또 나온다').toBe(false);
   expect(errs).toEqual([]);
 });
 test('P5 344 Layout 맨 위 = 그리드 피커 머리(Width 줄보다 앞)', async ({ page }) => {
