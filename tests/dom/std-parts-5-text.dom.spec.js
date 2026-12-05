@@ -95,7 +95,7 @@ for (const [nn, label, add, cls, items, skip] of STATES) {
 }
 
 /* ── 고침 관문 덧(지디 ⑤ 답 ②) — 앱 칸 바뀜 0 · 표가 남의 절에 번지지 않음 ──
- *   U-* 칸 명부: 상태마다 패널 칸 전부 [tag·type·id·aria-label·title·절·disabled·checked·value] + 표(data-std-form) 뺀 패널 HTML sha1(블럭 id = 자리표)
+ *   U-* 칸 명부: 상태마다 패널 칸 전부 [tag·type·id·aria-label·title·절·disabled·checked·value] + 표(data-std-form) 뺀 패널 HTML 그 자체·sha1(캔버스가 지은 id 전부 = 자리표 · 수지맥 1판 diff = sha1 만 다름 → html 을 같이 떨궈 바이트 diff)
  *        → STD5_OUT(기본 test-results/std5-census)/<nn>.json · 빨강 판과 고침 판 json 바이트 같음 = 바뀜 0(두 판 diff 는 탑)
  *   S-* 표 달린 절 = 기대(글 01~08·10·11·13 = size·typography·fill · 12 인용구 = typography) — 빨강 판 = 0 이라 빨강 */
 const fs = require('fs');
@@ -110,10 +110,13 @@ for (const [nn, label, add, cls] of STATES) {
       const P = document.getElementById('panel-right'), bid = [...document.querySelectorAll('.' + cls)].filter((e) => !window.__before.has(e)).pop()?.id || '';
       const ctl = [...P.querySelectorAll('input,select,textarea,button')].map((e) => [e.tagName.toLowerCase(), e.type || '', e.id, e.getAttribute('aria-label') || '', e.getAttribute('title') || '',
         e.closest('.prop-section[data-sec]')?.getAttribute('data-sec') || '', !!e.disabled, !!e.checked, e.tagName === 'BUTTON' ? '' : String(e.value)]);
-      const html = P.innerHTML.split(' data-std-form=""').join('').split(bid).join('@B');
+      /* 캔버스가 지은 id(섹션·블럭·자식 — 판마다 새로 뽑힘)는 자리표로 — 긴 것부터 바꿈(한 id 가 다른 id 의 앞머리일 때) */
+      const ids = [...new Set([bid, ...[...document.querySelectorAll('#canvas [id]')].map((e) => e.id)].filter(Boolean))].map((id, i) => [id, '@' + i]);   // 자리표 = 문서 차례(판마다 같음)
+      const norm = (h) => ids.slice().sort((a, b) => b[0].length - a[0].length).reduce((t, [id, ph]) => t.split(id).join(ph), h.split(' data-std-form=""').join(''));
+      const html = norm(P.innerHTML);
       return { ctl, html };
     }, cls);
-    const out = { nn, label, n: r.ctl.length, sha1: crypto.createHash('sha1').update(r.html).digest('hex'), ctl: r.ctl.map((c) => c.join('|')) };
+    const out = { nn, label, n: r.ctl.length, sha1: crypto.createHash('sha1').update(r.html).digest('hex'), htmlLen: r.html.length, ctl: r.ctl.map((c) => c.join('|')), html: r.html };
     fs.mkdirSync(OUT5, { recursive: true }); fs.writeFileSync(path.join(OUT5, nn + '.json'), JSON.stringify(out, null, 1));
     console.log(`[U-${nn}] 칸 ${out.n} · sha1 ${out.sha1.slice(0, 12)}`);
     expect(out.n).toBeGreaterThan(0);
