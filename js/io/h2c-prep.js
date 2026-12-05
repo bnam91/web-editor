@@ -153,5 +153,61 @@ export function prepFxShadowsForH2C(root) {
       }
     }
   }
+  /* ⒞ FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 ④(지디 261206) — 옛 6키 길(data-fx-shadow=on · fxShadows 줄 없음): 블럭(에셋·프레임) 또는 벡터 .vb-inner 의
+     인라인 filter drop-shadow 는 h2c 가 못 그린다(그림자 0) ⇒ 클론에서만 바꾼다(라이브 0):
+       사각(에셋·프레임) = 같은 값 box-shadow · 벡터 = svg 안 feDropShadow 로 감싸고 그림자 닿는 만큼 svg 상자·viewBox 를 같은 비율로 넓힘(⒝ 와 같은 길 · 내용 자리 그대로)
+     ⛔투명 PNG 윤곽 그림자(에셋 그림 알파) = 새 줄(지디 · 사각으로 그림). */
+  /* ★옛 6키(data-fx-shadow=on) + 줄 꼴(data-fx-shadows · 프레임·에셋 drop 줄도 filter 사슬이라 h2c 0 — ⒜ 는 inner 만 · ⒝ 는 도형만) 둘 다 */
+  const SEL = '[data-fx-shadow="on"]:not([data-fx-shadows]), [data-fx-shadows]';
+  const olds = [...root.querySelectorAll(SEL)];
+  if (root.matches?.(SEL)) olds.unshift(root);
+  for (const el of olds) {
+    if (el.classList.contains('shape-block')) continue;   // r1 ① — 도형(타원·별·선…)은 상자 box-shadow 가 틀린 꼴 → 옛 그대로 · 도형 폴백 = ⒝(줄 꼴 svg filter)
+    const vec = el.classList.contains('vector-block'), t = vec ? el.querySelector(':scope > .vb-inner') : el;
+    if (!t || !/drop-shadow/.test(t.style.filter || '') || typeof window.fxShadowsOf !== 'function') continue;
+    const drops = window.fxShadowsOf(el).filter((r) => r.on && r.type === 'drop');
+    if (!drops.length) continue;
+    t.style.removeProperty('filter');
+    if (!vec) {   // 사각 = box-shadow(inner 는 ⒜ 가 캔버스로 그렸다)
+      const bs = drops.map((r) => `${r.x}px ${r.y}px ${r.blur}px ${r.spread || 0}px ${_fxRgba(r)}`).join(', ');
+      const cs = getComputedStyle(t);
+      /* 내용 자르기(overflow ≠ visible) 상자는 h2c 1.4.1 이 제 겉 box-shadow 까지 잘라 0 으로 그린다(인텔 실측: 프레임 칠은 그려지고 그림자만 0) ⇒
+         자르기는 그대로 두고 같은 자리·크기·모서리의 «그림자만 든 빈 상자»를 offsetParent 맨 앞(아래 층)에 깐다 · 안 자르는 상자는 제 box-shadow */
+      const op = t.offsetParent;
+      if (cs.overflow !== 'visible' && op) {
+        const sh = document.createElement('div');
+        sh.setAttribute('data-h2c-fxsh', '');
+        sh.style.cssText = `position:absolute;left:${t.offsetLeft}px;top:${t.offsetTop}px;width:${t.offsetWidth}px;height:${t.offsetHeight}px;border-radius:${cs.borderRadius};box-shadow:${bs};pointer-events:none;background:transparent`;
+        /* r2 ②③ — 바로 앞 형제(배경층·앞 형제 위 · 블럭 아래) · 같은 z-index(떠 있는 카드 z80 의 그림자가 흐름 블럭 밑으로 안 가게) · 같은 transform(돌림·뒤집기) */
+        sh.style.zIndex = cs.zIndex; sh.style.transform = cs.transform === 'none' ? '' : cs.transform; sh.style.transformOrigin = cs.transformOrigin;
+        t.before(sh);
+      } else t.style.boxShadow = bs;
+      n++; continue;
+    }
+    const f = drops[0], rgba = _fxRgba(f);   // 벡터 = 옛 6키 한 줄(줄 꼴 벡터 0)
+    const svg = t.querySelector(':scope > svg');
+    const W = svg?.clientWidth || 0, H = svg?.clientHeight || 0;
+    if (!svg || !W || !H) continue;
+    const vb = (svg.getAttribute('viewBox') || `0 0 ${W} ${H}`).split(/[\s,]+/).map(Number);
+    if (vb.length !== 4 || !(vb[2] > 0) || !(vb[3] > 0)) continue;
+    /* r1 ② — preserveAspectRatio none(늘인 벡터)면 축마다 배율 kx·ky(⒝ 꼴) · 아니면 맞춤 배율 하나 → 여백·오프셋·흐림도 축마다 */
+    const none = (svg.getAttribute('preserveAspectRatio') || '').trim().toLowerCase() === 'none';
+    const kx = none ? W / vb[2] : Math.min(W / vb[2], H / vb[3]), ky = none ? H / vb[3] : kx;
+    const P = Math.ceil(Math.max(Math.abs(f.x), Math.abs(f.y)) + 1.5 * f.blur) + 1, ux = P / kx, uy = P / ky;
+    const NS = 'http://www.w3.org/2000/svg', id = `h2cvsh-${n}-${Math.random().toString(36).slice(2, 7)}`;
+    const flt = document.createElementNS(NS, 'filter');
+    flt.setAttribute('id', id); flt.setAttribute('filterUnits', 'userSpaceOnUse');
+    flt.setAttribute('x', String(vb[0] - ux)); flt.setAttribute('y', String(vb[1] - uy)); flt.setAttribute('width', String(vb[2] + 2 * ux)); flt.setAttribute('height', String(vb[3] + 2 * uy));
+    const ds = document.createElementNS(NS, 'feDropShadow');
+    ds.setAttribute('dx', String(f.x / kx)); ds.setAttribute('dy', String(f.y / ky)); ds.setAttribute('stdDeviation', `${f.blur / 2 / kx} ${f.blur / 2 / ky}`);
+    ds.setAttribute('flood-color', rgba);
+    flt.appendChild(ds);
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('filter', `url(#${id})`);
+    while (svg.firstChild) g.appendChild(svg.firstChild);
+    svg.append(flt, g);
+    svg.setAttribute('viewBox', `${vb[0] - ux} ${vb[1] - uy} ${vb[2] + 2 * ux} ${vb[3] + 2 * uy}`);
+    Object.assign(svg.style, { flex: 'none', width: `${W + 2 * P}px`, height: `${H + 2 * P}px`, margin: `${-P}px` });
+    n++;
+  }
   return n;
 }

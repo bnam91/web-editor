@@ -247,6 +247,38 @@ function _shapeFigmaBlock(el) {
   return out;
 }
 
+/* FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01(지디 261206 설계 OK) — 그림자 → Figma effects 짝. 읽기 = fxShadowsOf 한 함수(옛 6키·fxShadows 줄 둘 다 · effects-shadow.js).
+   drop = DROP_SHADOW · inner = INNER_SHADOW · 색 #hex → 0~1 · op → a · blur = radius 1:1(겹 순서·흐림 계수 실측 = 미카사) · 끈 줄 뺌 · 켠 줄 0 = null(칸 안 씀 → 옛 JSON 바이트 그대로). 새 저장 키 0. */
+const _FX_KINDS = ['shape-block', 'asset-block', 'frame-block', 'vector-block'];
+function _fx01(hex) {
+  const h = String(hex || '#000000').replace('#', ''), f = h.length === 3 ? h.split('').map((c) => c + c).join('') : h.slice(0, 6);
+  const n = parseInt(f, 16) || 0, r = (v) => Math.round(v / 255 * 10000) / 10000;
+  return { r: r((n >> 16) & 255), g: r((n >> 8) & 255), b: r(n & 255) };
+}
+export function fxEffectsOf(el) {
+  if (!el || !el.classList || !_FX_KINDS.some((k) => el.classList.contains(k)) || typeof window.fxShadowsOf !== 'function') return null;
+  const rows = window.fxShadowsOf(el).filter((r) => r && r.on);
+  if (!rows.length) return null;
+  return rows.map((r) => ({ type: r.type === 'inner' ? 'INNER_SHADOW' : 'DROP_SHADOW', color: { ..._fx01(r.color), a: Math.round(Math.max(0, Math.min(100, +r.op || 0))) / 100 },
+    offset: { x: +r.x || 0, y: +r.y || 0 }, radius: Math.max(0, +r.blur || 0), spread: +r.spread || 0, visible: true, blendMode: 'NORMAL' }));
+}
+/** 노드 하나(배열·없음은 그대로)에 effects 를 «있을 때만» 붙인다(_block 은 window._withFx 로 부른다) */
+function _withFx(el, out) {
+  if (!out || typeof out !== 'object' || Array.isArray(out)) return out;
+  const fx = fxEffectsOf(el);
+  if (fx) out.effects = fx;
+  return out;
+}
+/** 반사(효과 명부 reflect · -webkit-box-reflect)는 Figma 짝이 없다 → JSON 에 안 싣고 비차단 알림(그레인 꼴). 돌려주는 수 = 반사 켠 블럭 수. */
+function _reflectCount(roots) {
+  const list = roots && roots.length ? roots : [document.getElementById('canvas')];
+  let n = 0;
+  for (const r of list) n += r?.querySelectorAll?.('[data-fx-reflect="on"]').length || 0;
+  return n;
+}
+/** r1 ③ — 문구만(없으면 '') · 내보내기·업로드는 이걸 _msgs 한 줄에 합친다(토스트 칸이 하나라 따로 띄우면 앞 알림을 덮는다) */
+export function figmaReflectText(roots) { const n = _reflectCount(roots); return n ? `반사 ${n}곳은 피그마로 안 나갑니다(PNG·HTML 엔 나감)` : ''; }
+
 /* IMG-FX-GRAIN-01(현빈 261121) — 그레인(.asset-grain 필름 노이즈)은 Figma JSON 에 안 실린다(조용히 빠졌다 · 261121 실측).
    ⇒ 내보내기·업로드 직전 비차단 알림(certOutputNotice 와 같은 꼴 · showToast). roots = 살필 섹션들(없으면 캔버스 전체). 돌려주는 수 = 그레인 켠 그림 수.
    shortcut: 지금 열린 페이지(라이브 캔버스)만 센다 — 다른 페이지의 그레인까지 세야 하면 pages[].canvas 문자열을 파싱해 센다. */
@@ -254,8 +286,15 @@ export function figmaGrainNotice(roots) {
   const list = roots && roots.length ? roots : [document.getElementById('canvas')];
   let n = 0;
   for (const r of list) r?.querySelectorAll?.('.asset-block > .asset-grain').forEach((g) => { if ((parseInt(g.dataset.grainIntensity, 10) || 0) > 0) n++; });
-  if (n) window.showToast?.(`그레인 ${n}곳은 피그마로 안 나갑니다(PNG·HTML 엔 나감)`);
+  if (n) window.showToast?.(figmaGrainText(list));
   return n;
+}
+/** r2 ④ — 그레인 문구만(없으면 '') · 두 길 _msgs 한 줄에 같은 순서로(빠진 그림 · 그레인 · 반사 · 반전) */
+export function figmaGrainText(roots) {
+  const list = roots && roots.length ? roots : [document.getElementById('canvas')];
+  let n = 0;
+  for (const r of list) r?.querySelectorAll?.('.asset-block > .asset-grain').forEach((g) => { if ((parseInt(g.dataset.grainIntensity, 10) || 0) > 0) n++; });
+  return n ? `그레인 ${n}곳은 피그마로 안 나갑니다(PNG·HTML 엔 나감)` : '';
 }
 
 /* QA2 ④(지디 261120 ⓑ) — 반전(data-flip-h/v · js/block-flip.js)은 Figma JSON 에 «안 실린다»(필드+플러그인 = 별건 티켓 ⓐ).
@@ -272,7 +311,6 @@ async function exportFigmaJSON() {
   await window.whenGridRatiosSettled?.();
   // 현재 페이지를 pages 배열에 반영
   window.flushCurrentPage();
-  figmaGrainNotice();   // IMG-FX-GRAIN-01 — 그레인은 Figma 로 안 나감(비차단 알림)
 
   /* ★281행(LEGACY-EXPORTFIGMAJSON-NO-SLIDE-01) — 파일 저장도 업로드(figma-publish.js)와 «같은 해석기»를 쓴다.
      옛 자체 해석기(text/asset/gap 만 · {source:'sangpe-wizard', pages})는 슬라이드·그리드·프레임 등을 통째 빠뜨렸다(UI 부름 0 · 콘솔 도구만). */
@@ -291,7 +329,7 @@ async function exportFigmaJSON() {
   a.click();
   URL.revokeObjectURL(a.href);
   /* #11 — 내보내기 공용 «못 실은 그림» 문구 · QA2 ④ 반전 안내(반전 블럭 있을 때만) — 토스트 칸이 하나라 한 줄로 합친다(뒤 것이 앞 것을 덮지 않게) */
-  const _msgs = [unresolvedAssets ? window.missingImageText?.(unresolvedAssets) : '', flipNotExportedText(_flipRoots)].filter(Boolean);
+  const _msgs = [unresolvedAssets ? window.missingImageText?.(unresolvedAssets) : '', figmaGrainText(_flipRoots), figmaReflectText(_flipRoots), flipNotExportedText(_flipRoots)].filter(Boolean);   // r1 ③ 반사 = 같은 한 줄(반전 문구 앞 · panel-redesign-1 R20 꼴 지킴)
   if (_msgs.length) window.showToast?.(_msgs.join(' · '));
 }
 
@@ -394,11 +432,12 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
     const n = Number(raw);
     return raw == null || raw === '' || !Number.isFinite(n) || n >= 100 ? null : Math.max(0, n) / 100;
   }
+  /* FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 도형·에셋·벡터(·떠 있는 프레임은 _frameBlock) 그림자 → effects 한 칸. 갈래가 많아 «감싸개 한 곳»에서 붙인다(갈래마다 ⛔). */
   function _block(el, ps) {
     const out = _blockRaw(el, ps);
     const op = _opacityOf(el);
     if (out && op != null) out.opacity = op;
-    return out;
+    return typeof window !== 'undefined' && window._withFx ? window._withFx(el, out) : out;   // FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 그림자 effects(있을 때만 칸 · window 다리 = 이 함수만 잘라 쓰는 유닛도 그대로)
   }
   function _blockRaw(el, ps) {
     if (el.classList.contains('gap-block')) {
@@ -1537,7 +1576,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         const g = parseGradient(_bg);
         if (g && Array.isArray(g.stops) && g.stops.length >= 2) out.bgGradient = { type: g.type, angle: g.angle, stops: g.stops };
       }
-      return out;
+      return _withFx(fb, out);   // FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 떠 있는(free-layout) 프레임 그림자 · 흐름 프레임은 펴져 노드가 없다(적음)
     }
     /* G19 — 떠 있는(오버레이) 그리드의 «밑» 자식도 떠 있는 블럭으로: 같은 x, y = 그리드 y + dy(살아 있는 문서에서 잼). */
     function _pushFloatingGridKids(el, parsed) {
@@ -1750,6 +1789,10 @@ window.flipNotExportedText   = flipNotExportedText;
 window.getTextWithLineBreaks = getTextWithLineBreaks;
 window.buildFigmaExportJSON  = buildFigmaExportJSON;
 window.figmaGrainNotice      = figmaGrainNotice;
+window.figmaReflectText      = figmaReflectText;
+window.figmaGrainText        = figmaGrainText;
+window.fxEffectsOf           = fxEffectsOf;
+window._withFx               = _withFx;
 window.buildFigmaExportJSONInlined = buildFigmaExportJSONInlined;
 
 /* ══ 표준 Stroke 4-3 — CSS 테두리 → Figma(굵기 0 이면 null = 안 실음 = 옛 바이트) · 면별 키(strokeWidthTop/Right/Bottom/Left · js/stroke-look.js 와 같은 이름) 있으면 sides ══ */
