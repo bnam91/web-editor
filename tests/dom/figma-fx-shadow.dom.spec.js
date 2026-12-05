@@ -67,3 +67,29 @@ test('J4 ★반사 = Figma 로 안 보냄 + 알림 한 줄(있을 때만) · 없
   const s = await page.evaluate(() => JSON.stringify(window.buildFigmaExportJSON(null)));
   expect(/reflect/i.test(s), '★반사는 JSON 에 안 실림').toBe(false);
 });
+
+/* ④ html2canvas 폴백(브라우저·하네스·forceH2C) — 옛 6키 길(블럭/.vb-inner filter drop-shadow)은 h2c 가 filter 를 못 그려 그림자 0 → 사각 = box-shadow · 벡터 = svg filter */
+const h2cReds = (page, id) => page.evaluate(async (id) => {
+  const src = document.getElementById(id), sec = src.closest('.section-block');
+  const clone = sec.cloneNode(true); clone.id = sec.id + '_c'; clone.style.width = '860px'; document.body.appendChild(clone);
+  const m = await import(new URL('js/io/h2c-prep.js', document.baseURI).href);
+  m.prepFxShadowsForH2C(clone);
+  const el = clone.querySelector('#' + CSS.escape(id)), cr = clone.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const cv = await window.html2canvas(clone, { scale: 1, useCORS: true, backgroundColor: '#ffffff', logging: false });
+  clone.remove();
+  /* 블럭 오른쪽 밖 띠(그림자 오프셋 6 자리)만 센다 — 다른 블럭 칠과 안 섞이게 */
+  const x0 = Math.round(r.right - cr.left), y0 = Math.round(r.top - cr.top), g = cv.getContext('2d').getImageData(x0, y0, 8, Math.max(1, Math.round(r.height))).data; let n = 0;
+  for (let i = 0; i < g.length; i += 4) if (g[i] > 150 && g[i + 1] < 90 && g[i + 2] < 90) n++;
+  return n;
+}, id);
+
+test('J5 ★html2canvas 폴백 — 에셋·떠 있는 프레임·벡터 그림자(옛 6키 filter 길)가 그려짐(빨강 그림자 띠 픽셀 > 0)', async ({ page }) => {
+  await scene(page);
+  await page.evaluate(() => {
+    const fr = document.getElementById('FR'); fr.dataset.freeLayout = 'true'; fr.style.width = '200px'; fr.style.height = '80px'; fr.style.background = '#eeeeee';
+    const as = document.getElementById('AS'); as.style.width = '200px';
+    for (const id of ['AS', 'FR', 'VB']) window.setFxShadow(document.getElementById(id), { state: 'on', x: 6, y: 0, blur: 0, color: '#ff0000', op: 100 }, { history: false });
+  });
+  expect(await page.evaluate(() => typeof window.html2canvas), '[전제] html2canvas').toBe('function');
+  for (const id of ['AS', 'FR', 'VB']) expect(await h2cReds(page, id), `★${id} 그림자 띠 빨강 픽셀(h2c 폴백)`).toBeGreaterThan(0);
+});
