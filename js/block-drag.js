@@ -418,6 +418,9 @@ function _quoteEndEdit(block, host, ev = null) {
   window.pushHistory?.();                            // ⇒ ⌘Z ★한 걸음(commitQuoteText 는 /^update.*Block$/ 가 아니다)
   if (window.commitQuoteText?.(block, next, nextHtml)) {
     window.renderQuoteBlock?.(block);
+    /* 418 — «글만 있는 상태»도 한 칸 찍는다(push-after). 안 찍으면 다음 패널 서식(B 등)의 push-after 가 «글+서식»을 찍어
+       ⌘Z 한 번이 위 push-before(편집 전)로 가 글까지 걷힌다(수지 probe e6aef2dec). 뒤따르는 것이 없으면 무변화 차단이 빈 칸을 막는다. */
+    window.pushHistory?.();
     /* ★고른 블럭이면 ★우측 패널도 ★따라온다 — ★«줄 수 안내»(`#qt-lines-hint`)가 ★캔버스와 ★갈리지 않게.
        ★★2026-10-11 현빈 1011t1a-2 로 ★«내용» ★입력칸(옛 `#qt-text`)이 ★사라져 ★따라올 것이 ★★하나 줄었다
          ⇒ ★이 호출의 ★까닭은 ★그 ★한 칸으로 ★좁아졌다(⛔없어진 칸 이름을 ★여기 ★남겨 두지 않는다).
