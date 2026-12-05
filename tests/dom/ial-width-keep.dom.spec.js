@@ -13,6 +13,9 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
+/* 지디 (가) — 켬 → 끔 왕복에서 허용하는 차 = IAL 이 «돌아갈 자리» 기억용으로 부모 section-inner 에 새로 단 id="anchor_*" 하나뿐(옛 동작 · 그 밖 바이트 같음) */
+const newAnchors = (a, b) => [...b.matchAll(/ id="(anchor_[^"]*)"/g)].map((m) => m[1]).filter((id) => !a.includes(`id="${id}"`));
+const stripIds = (b, ids) => ids.reduce((s, id) => s.split(` id="${id}"`).join(''), b);
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page, kind) {
@@ -71,7 +74,9 @@ for (const kind of ['V1', 'V2', 'V3', 'V4', 'V5']) {
     await toggle(page);
     const b2 = await box(page), s2 = await page.evaluate(() => window.getSerializedCanvas());
     console.log(`[${kind} 왕복 바이트 차]`, JSON.stringify(bdiff(s0, s2)));
-    expect(s2 === s0, '★켬 → 끔 왕복 뒤 저장 바이트(캔버스 직렬화) = 켜기 전(지디 덧 ②)').toBe(true);
+    const ids = newAnchors(s0, s2), inner = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)?.classList.contains('section-inner') ?? null), ids);
+    expect([ids.length <= 1, inner.every(Boolean)], `[허용] 새 id = section-inner 의 anchor_* 하나까지 ${JSON.stringify({ ids, inner })}`).toEqual([true, true]);
+    expect(stripIds(s2, ids) === s0, '★켬 → 끔 왕복 뒤 저장 바이트(캔버스 직렬화) = 켜기 전 · 허용 차 = section-inner anchor id 하나(지디 덧 ② · (가))').toBe(true);
     console.log(`[${kind} 실측]`, JSON.stringify({ b0, b1, b2 }));
     expect(b1.ov, '[전제] 켬 = 표식').toBe('true');
     expect(near(b1.r, b0.r), `★켬 = 화면 상자 그대로 ${JSON.stringify([b0.r, b1.r])}`).toBe(true);

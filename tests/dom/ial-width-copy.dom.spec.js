@@ -15,6 +15,9 @@ const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
 const TB = 'tb_hutg1_7gn16xg';
 const DIR = process.env.PROJ_COPY_DIR || '';
+/* 지디 (가) — 켬 → 끔 왕복에서 허용하는 차 = IAL 이 «돌아갈 자리» 기억용으로 부모 section-inner 에 새로 단 id="anchor_*" 하나뿐(옛 동작 · 그 밖 바이트 같음) */
+const newAnchors = (a, b) => [...b.matchAll(/ id="(anchor_[^"]*)"/g)].map((m) => m[1]).filter((id) => !a.includes(`id="${id}"`));
+const stripIds = (b, ids) => ids.reduce((s, id) => s.split(` id="${id}"`).join(''), b);
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 function findProj(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -66,7 +69,9 @@ test('C1 사본 tb_hutg1_7gn16xg — IAL 켬·끔 = 화면 상자 그대로 · �
   expect(near(b1.r, b0.r), `★켬 = 화면 상자 그대로 ${JSON.stringify([b0.r, b1.r])}`).toBe(true);
   expect(b2.ov, '[전제] 끔 = 흐름').toBe(null);
   expect(near(b2.r, b0.r), `★끔 = 처음 상자 그대로 ${JSON.stringify([b0.r, b2.r])}`).toBe(true);
-  expect(s2 === s0, '★켬 → 끔 왕복 뒤 저장 바이트(캔버스 직렬화) = 켜기 전(지디 덧 ②)').toBe(true);
+  const ids = newAnchors(s0, s2), inner = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)?.classList.contains('section-inner') ?? null), ids);
+  expect([ids.length <= 1, inner.every(Boolean)], `[허용] 새 id = section-inner 의 anchor_* 하나까지 ${JSON.stringify({ ids, inner })}`).toEqual([true, true]);
+  expect(stripIds(s2, ids) === s0, '★켬 → 끔 왕복 뒤 저장 바이트(캔버스 직렬화) = 켜기 전 · 허용 차 = section-inner anchor id 하나(지디 덧 ② · (가))').toBe(true);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); await raf(page);
   const b3 = await box();
   console.log('[실측 ⌘Z]', JSON.stringify(b3));
