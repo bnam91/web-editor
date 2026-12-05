@@ -153,5 +153,40 @@ export function prepFxShadowsForH2C(root) {
       }
     }
   }
+  /* ⒞ FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 ④(지디 261206) — 옛 6키 길(data-fx-shadow=on · fxShadows 줄 없음): 블럭(에셋·프레임) 또는 벡터 .vb-inner 의
+     인라인 filter drop-shadow 는 h2c 가 못 그린다(그림자 0) ⇒ 클론에서만 바꾼다(라이브 0):
+       사각(에셋·프레임) = 같은 값 box-shadow · 벡터 = svg 안 feDropShadow 로 감싸고 그림자 닿는 만큼 svg 상자·viewBox 를 같은 비율로 넓힘(⒝ 와 같은 길 · 내용 자리 그대로)
+     ⛔투명 PNG 윤곽 그림자(에셋 그림 알파) = 새 줄(지디 · 사각으로 그림). */
+  const olds = [...root.querySelectorAll('[data-fx-shadow="on"]:not([data-fx-shadows])')];
+  if (root.matches?.('[data-fx-shadow="on"]:not([data-fx-shadows])')) olds.unshift(root);
+  for (const el of olds) {
+    const vec = el.classList.contains('vector-block'), t = vec ? el.querySelector(':scope > .vb-inner') : el;
+    if (!t || !/drop-shadow/.test(t.style.filter || '') || typeof window.fxShadowOf !== 'function') continue;
+    const f = window.fxShadowOf(el);
+    if (f.state !== 'on') continue;
+    const rgba = _fxRgba(f);
+    t.style.removeProperty('filter');
+    if (!vec) { t.style.boxShadow = `${f.x}px ${f.y}px ${f.blur}px ${rgba}`; n++; continue; }
+    const svg = t.querySelector(':scope > svg');
+    const W = svg?.clientWidth || 0, H = svg?.clientHeight || 0;
+    if (!svg || !W || !H) continue;
+    const vb = (svg.getAttribute('viewBox') || `0 0 ${W} ${H}`).split(/[\s,]+/).map(Number);
+    if (vb.length !== 4 || !(vb[2] > 0) || !(vb[3] > 0)) continue;
+    const k = Math.min(W / vb[2], H / vb[3]), P = Math.ceil(Math.max(Math.abs(f.x), Math.abs(f.y)) + 1.5 * f.blur) + 1, u = P / k;
+    const NS = 'http://www.w3.org/2000/svg', id = `h2cvsh-${n}-${Math.random().toString(36).slice(2, 7)}`;
+    const flt = document.createElementNS(NS, 'filter');
+    flt.setAttribute('id', id); flt.setAttribute('filterUnits', 'userSpaceOnUse');
+    flt.setAttribute('x', String(vb[0] - u)); flt.setAttribute('y', String(vb[1] - u)); flt.setAttribute('width', String(vb[2] + 2 * u)); flt.setAttribute('height', String(vb[3] + 2 * u));
+    const ds = document.createElementNS(NS, 'feDropShadow');
+    ds.setAttribute('dx', String(f.x / k)); ds.setAttribute('dy', String(f.y / k)); ds.setAttribute('stdDeviation', String(f.blur / 2 / k));
+    ds.setAttribute('flood-color', rgba);
+    flt.appendChild(ds);
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('filter', `url(#${id})`);
+    while (svg.firstChild) g.appendChild(svg.firstChild);
+    svg.append(flt, g);
+    svg.setAttribute('viewBox', `${vb[0] - u} ${vb[1] - u} ${vb[2] + 2 * u} ${vb[3] + 2 * u}`);
+    Object.assign(svg.style, { flex: 'none', width: `${W + 2 * P}px`, height: `${H + 2 * P}px`, margin: `${-P}px` });
+    n++;
+  }
   return n;
 }
