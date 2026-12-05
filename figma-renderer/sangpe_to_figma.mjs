@@ -1679,7 +1679,8 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
     const h = block.height || 0;
     const fx = x + Math.max(0, Math.round((availableWidth - w) / 2));
     /* VECTOR-OUTLINE-STROKE-01 r4 ①(지디 ⓐ) — 외곽선 벡터 = 보내는 쪽 svg 가 상자보다 svgPad(m)씩 넓다 · 꼴 맞는 값(0 < m ≤ 20 = 굵기 상한 40 의 반)만 · 없으면 0 = 옛 명령 */
-    const _pad = block.kind === 'vector' && typeof block.svgPad === 'number' && Number.isFinite(block.svgPad) && block.svgPad > 0 && block.svgPad <= 20 ? block.svgPad : 0;
+    const { svgPad: _sp } = block;   // ⛔«block.svg» 글자 0 — figma-generic-drops-svg F1 이 svg 몸 갈래 밖 block.svg 를 센다
+    const _pad = block.kind === 'vector' && typeof _sp === 'number' && Number.isFinite(_sp) && _sp > 0 && _sp <= 20 ? _sp : 0;
     const frame = run('create_frame', { x: fx, y, width: Math.max(1, w), height: Math.max(1, h || 1), name: `${block.kind || 'block'}_${block.id || ''}`, parentId, ...(_pad ? { clipsContent: false } : {}) });   // 외곽선 바깥 반이 상자 밖
     if (frame) {
       const bgc = (block.bg || '').trim();
