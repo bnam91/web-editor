@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { deflateSync } from '../../node_modules/fflate/esm/index.mjs';
-import { parseSchema, encodeBinarySchema } from '../../node_modules/kiwi-schema/kiwi-esm.js';
+import { parseSchema, encodeBinarySchema, ByteBuffer } from '../../node_modules/kiwi-schema/kiwi-esm.js';
 const { mkTmpRoot } = createRequire(import.meta.url)('./_tmproot.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -33,12 +33,13 @@ const page = { type: 'CANVAS', guid: { sessionID: 0, localID: 1 } };
 const frame = (id) => ({ type: 'FRAME', name: 'F' + id, guid: { sessionID: 1, localID: id }, parentIndex: { guid: page.guid, position: String(id).padStart(6, '0') }, size: { x: 100, y: 100 }, transform: { m02: 0, m12: 0 } });
 const rect = (id, parent) => ({ type: 'RECTANGLE', guid: { sessionID: 2, localID: id }, parentIndex: { guid: parent, position: '!' }, size: { x: 10, y: 10 }, transform: { m02: 0, m12: 0 } });
 
-test('F1 같은 FRAME guid 15만 번 → 섹션 ≤ 50 · 1초 안', () => {
+test('F1 같은 FRAME guid 15만 번 → 섹션 ≤ 50 · 뿌리 한 번(시간 대신 걸음 수)', () => {
   const f = frame(1);
   const kids = Array.from({ length: 200 }, (_, i) => rect(i, f.guid));
-  const t = Date.now();
+  /* TIME-ASSERTS-REST-01 — 걸음 = 노드 «visible» 읽기 수(_walk·뿌리 고르기가 노드마다 먼저 읽음) · 뿌리 한 번이면 ~노드 수 · 15만 뿌리면 30만 */
+  let steps = 0; for (const n of [f, ...kids]) Object.defineProperty(n, 'visible', { get() { steps++; return true; } });
   const r = M.figmaClipToFrames({ nodeChanges: [page, f, ...kids], clipboardSelectionRegions: [{ nodes: Array(150000).fill(f.guid) }] });
-  assert.ok(Date.now() - t < 1000, `${Date.now() - t}ms`);
+  assert.ok(steps <= 1000, `같은 뿌리를 여러 번 걸음 — visible 읽기 ${steps}(노드 ${kids.length + 1})`);   // 옛 «1초 안»
   assert.ok(M.FRAME_MAX === 50);
   assert.ok(r.frames.length <= M.FRAME_MAX, String(r.frames.length));
 });
@@ -58,16 +59,23 @@ test('F3 같은 뿌리 두 번 → 섹션 하나', () => {
   assert.equal(r.frames[0].children.length, 1);
 });
 
-test('V1 빈 배열 필드 26개 × 20만 → null · 2초 안', () => {
+test('V1 빈 배열 필드 26개 × 20만 → null · 값 예산에서 멈춤(시간 대신 읽은 수)', () => {
   const fields = Array.from({ length: 26 }, (_, i) => `uint[] f${i} = ${i + 1};`).join(' ');
   const sch = deflateSync(encodeBinarySchema(parseSchema(`message E { ${fields} } message Message { E[] e = 1; }`)));
   const one = cat(...Array.from({ length: 26 }, (_, i) => cat(varu(i + 1), varu(0))), varu(0));   // 필드마다 [번호, 길이 0] · 끝 0
   const n = 200000;
   const body = new Uint8Array(one.length * n); for (let i = 0; i < n; i++) body.set(one, i * one.length);
   const msg = deflateSync(cat(varu(1), varu(n), body, varu(0)));
-  const t = Date.now();
-  assert.equal(M.decodeFigmaClipboard(html(figKiwi(sch, msg))), null);
-  assert.ok(Date.now() - t < 2000, `${Date.now() - t}ms`);
+  const h = html(figKiwi(sch, msg));
+  /* GUARD3-V1-TIME-FLAKY-01 — 옛 «2초 안» 은 부하(load 381)에서 2106ms 로 빨강. 지키는 것 = 값 예산에서 멈춤 → 읽은 varuint 수로 단언
+     (필드마다 번호·길이 둘 · 예산 VALUE_MAX 면 ≈ 2×VALUE_MAX · 다 읽으면 26×20만×2 = 1040만 · 여유 1000 = 스키마 해독 몫) */
+  const rv = ByteBuffer.prototype.readVarUint; let reads = 0;
+  ByteBuffer.prototype.readVarUint = function () { reads++; return rv.call(this); };
+  let r; try { r = M.decodeFigmaClipboard(h); } finally { ByteBuffer.prototype.readVarUint = rv; }
+  assert.ok(M.VALUE_MAX > 0 && M.VALUE_MAX <= 1000000, String(M.VALUE_MAX));
+  assert.ok(reads > M.VALUE_MAX, `[전제] 해독이 같은 ByteBuffer 를 씀 · 예산까지는 읽음 — reads ${reads}`);
+  assert.ok(reads <= 2 * M.VALUE_MAX + 1000, `값 예산에서 안 멈춤 — readVarUint ${reads} 번(예산 ${M.VALUE_MAX})`);
+  assert.equal(r, null);
 });
 
 test('S1 스키마 덩이 > MAX_SCHEMA_OUT → null', () => {
@@ -106,10 +114,14 @@ test('K1 decodeFigmaInWorker — 시간 넘음 끊기 · 답 · 못 읽음', asy
 test('P1 블럭 예산은 붙여넣기 전체 공용 — 50 프레임 × 2000 사각 → 블럭 ≤ BLOCK_MAX · blocksDropped', () => {
   const frames = Array.from({ length: 50 }, (_, i) => frame(i + 1));
   const rects = frames.flatMap((f, i) => Array.from({ length: 2000 }, (_, k) => rect(i * 2000 + k, f.guid)));
-  const t = Date.now();
+  /* TIME-ASSERTS-REST-01(지디 GO · 118) — 시간 대신 일 양: 걸음 = visible 읽기(노드마다 한 번) · 지은 블럭 = 사각 size 읽기(_leaf 는 예산 검사 뒤에만 읽음) */
+  let steps = 0; const built = new Set();
+  for (const n of [...frames, ...rects]) Object.defineProperty(n, 'visible', { get() { steps++; return true; } });
+  for (const n of rects) { const sz = n.size; Object.defineProperty(n, 'size', { get() { built.add(n); return sz; } }); }   // 폭·높이 두 번 읽으니 사각 수로
   const r = M.figmaClipToFrames({ nodeChanges: [page, ...frames, ...rects] });
-  assert.ok(Date.now() - t < 2000, `${Date.now() - t}ms`);
   assert.ok(M.BLOCK_MAX === 5000);
+  assert.ok(steps <= 2 * (frames.length + rects.length), `걸음이 노드 수 수준 아님 — visible 읽기 ${steps}(노드 ${frames.length + rects.length})`);   // 옛 «2초 안»
+  assert.ok(built.size <= M.BLOCK_MAX, `예산 넘어 블럭을 지음 — 사각 ${built.size} 개(예산 ${M.BLOCK_MAX})`);
   const total = r.frames.reduce((s, f) => s + f.children.length, 0);
   assert.equal(total, M.BLOCK_MAX);
   assert.equal(r.blocksDropped, 50 * 2000 - M.BLOCK_MAX);
