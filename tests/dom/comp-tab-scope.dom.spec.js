@@ -87,6 +87,7 @@ const snap = (page) => page.evaluate(() => {
 
 /** 상태 하나 — 블럭 넣고 고르고 패널이 멈출 때까지(옛 한 장 판의 장면 코드 그대로) · 셈 행 하나 */
 async function runState(page, [nn, name, add, cls]) {
+      await page.evaluate((k) => window.__ctsSeed?.(k), Number(nn) || 1);   // 상태마다 같은 씨앗(두 페이지 장면 맞춤)
       await page.evaluate(() => { if (typeof _cntMode !== 'undefined' && _cntMode) exitCountStickerMode(); window.deselectAll?.(); });
       if (add !== 'SPECIAL') {
         await page.evaluate(() => { window.addSection(); });
@@ -147,6 +148,10 @@ GROUPS.forEach((grp, gi) => {
     const old = await browser.newPage(); await old.setViewportSize({ width: 1500, height: 1100 });
     const pin = pinOld();
     expect(pin.n, '[전제] 핀 파일(' + PIN + ') = 탭 부르기 한 줄 걷음').toBe(1);
+    /* 장면 맞춤(탑·지디 (가)) — 앱 무작위 원천 = Math.random 하나(js 41 곳 · crypto 0) → 두 페이지 같은 씨앗 난수기(mulberry32) · 상태마다 그 번호로 다시 뿌림
+       (수지맥 39 buzz bzf-seed 8504 ↔ 1758 · buzz·다른 범위 밖 블럭 무작위 초기값 한 번에) · 단언 손 0 */
+    const seeded = () => { let s = 1; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; window.__ctsSeed = (k) => { s = k | 0; }; };
+    await page.addInitScript(seeded); await old.addInitScript(seeded);
     await bootApp(page); await bootApp(old, { overlay: pin.overlay });
     /* 두 페이지 장면을 같은 값으로 — 선언된 글꼴을 부팅 뒤 다 실어 둠(수지맥 S-05 39 buzz ss-height-num 597 ↔ 587 · buzz 는 글꼴 실측으로 자리를 맞춤 = buzz-frame.dom.spec.js «글꼴이 늦게 실리면 실측 폭이 달라진다») */
     const fontsIn = (pg) => pg.evaluate(async () => { await Promise.all([...document.fonts].map((f) => f.load().catch(() => null))); await document.fonts.ready; return [...document.fonts].filter((f) => f.status === 'loaded').length + '/' + document.fonts.size; });
