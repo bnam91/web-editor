@@ -78,8 +78,8 @@ const h2cReds = (page, id) => page.evaluate(async (id) => {
   const el = clone.querySelector('#' + CSS.escape(id)), cr = clone.getBoundingClientRect(), r = el.getBoundingClientRect();
   const cv = await window.html2canvas(clone, { scale: 1, useCORS: true, backgroundColor: '#ffffff', logging: false });
   clone.remove();
-  /* 블럭 오른쪽 밖 띠(그림자 오프셋 6 자리)만 센다 — 다른 블럭 칠과 안 섞이게 */
-  const x0 = Math.round(r.right - cr.left), y0 = Math.round(r.top - cr.top), g = cv.getContext('2d').getImageData(x0, y0, 8, Math.max(1, Math.round(r.height))).data; let n = 0;
+  /* 블럭 상자 ±20px 안의 빨강을 센다 — 장면에 빨강 칠은 그림자뿐 · ⛔블럭 오른쪽 밖 띠만 세면 내용이 상자 안쪽에 든 벡터(24 중 2~22)는 그림자도 상자 안이라 0(인텔 디버그 실측: VB 빨강 600 = 상자 안) */
+  const x0 = Math.max(0, Math.round(r.left - cr.left) - 20), y0 = Math.max(0, Math.round(r.top - cr.top) - 20), g = cv.getContext('2d').getImageData(x0, y0, Math.round(r.width) + 40, Math.max(1, Math.round(r.height) + 40)).data; let n = 0;
   for (let i = 0; i < g.length; i += 4) if (g[i] > 150 && g[i + 1] < 90 && g[i + 2] < 90) n++;
   return n;
 }, id);
