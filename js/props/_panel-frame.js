@@ -19,22 +19,24 @@ import { SECTION_ORDER, SECTION_TITLE, isValidSectionTitle, sectionOrderFor, sec
  *   (지디 A11 선례 = Figma Selection colors · A1 «글자색은 Fill 아님» · Typography 는 글 하나의 색) · 칸 = 부르는 쪽이 쓰던 색 칸 그대로(id·배선·저장 무변)
  *   data-own = 판정기가 색 칸을 fill 로 읽지 않게(_section-spec.js 명시 덮어쓰기) · 쓰는 곳: prop-chat · prop-simple-card · 다음 = asks A11 인포카드 */
 /** rows = [{ label, html, title? }] → 절 몸 HTML. 부르는 쪽이 sec('selection', …) 로 감싼다 · 빈 rows = '' (절 안 그림). */
-export function selectionColorsSectionHTML(rows, { wrapStyle = '' } = {}) {
+/* 표준 꼴 갈래 자리(409 ⑩ⓐ · 지디) — 부르는 쪽이 { std: true } 를 넘긴 부품만 뿌리에 data-std-form 표(참 true 만) · 새 동작 0 · ③·④ 고침이 이 표 위에 얹는다 */
+const _frameStdMark = (std) => (std === true ? ' data-std-form=""' : '');
+export function selectionColorsSectionHTML(rows, { wrapStyle = '', std } = {}) {
   if (!rows.length) return '';
-  return `<div data-own="selection"${wrapStyle ? ` style="${wrapStyle}"` : ''}>${rows.map(({ label, html, title }) => `
+  return `<div data-own="selection"${_frameStdMark(std)}${wrapStyle ? ` style="${wrapStyle}"` : ''}>${rows.map(({ label, html, title }) => `
       <div class="prop-color-row"${title ? ` title="${escHtml(title)}"` : ''}>
         <span class="prop-label">${escHtml(label)}</span>
         ${html}
       </div>`).join('')}</div>`;
 }
 
-export function sec(key, html, { title, headTools = '', id } = {}) {
+export function sec(key, html, { title, headTools = '', id, std } = {}) {
   if (!SECTION_ORDER.includes(key)) throw new Error(`[panel-frame] 모르는 절 key: ${key}`);
   const t = title ?? SECTION_TITLE[key];
   if (key === 'special' && !title) throw new Error('[panel-frame] special 절은 title 이 필수다');
   if (!isValidSectionTitle(t)) throw new Error(`[panel-frame] 절 제목 규칙 위반(영어 Title Case/약어 1~2단어 · 한글/괄호/기호 없음): ${t}`);
   html = html ?? '';
-  return { key, html, title: t, headTools, id };
+  return { key, html, title: t, headTools, id, std: std === true };
 }
 
 /* ── 시안 v10(현빈 GO 261120 «다 넣어 시안대로») — 머리 둘을 줄인다 ───────────────────────────────
@@ -86,7 +88,7 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
       /* 겉 = 머리 하나(data-sec 없음 · data-sec-group) · 몸 = 옛 절 그대로의 .prop-section[data-sec](id · 몸 id · data-sec-state) — closest('.prop-section[data-sec]') 이 key 를 그대로 준다 */
       out.push(`
     <div class="prop-section prop-sec-group" data-sec-group="${group.map((g) => g.key).join(' ')}"${ord} id="${s.id}-group">${head(s.id, SECTION_TITLE.layout, group.map((g) => g.headTools).join(''))}${group.map((g) => `
-      <div class="prop-section prop-sec-part" data-sec="${g.key}" data-sec-state="${g.stKey}" data-title="${g.title}"${ord} id="${g.id}">${multi && GROUP_SUB[g.key] && !_ownsLabels(g.html) ? `
+      <div class="prop-section prop-sec-part" data-sec="${g.key}" data-sec-state="${g.stKey}" data-title="${g.title}"${_frameStdMark(g.std)}${ord} id="${g.id}">${multi && GROUP_SUB[g.key] && !_ownsLabels(g.html) ? `
       <div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">${GROUP_SUB[g.key]}</span></div>` : ''}
       <div class="prop-sec-body" id="${g.id}-body">${g.html}
       </div>
@@ -95,7 +97,7 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
       continue;
     }
     out.push(`
-    <div class="prop-section" data-sec="${s.key}" data-sec-state="${s.stKey}"${ord} id="${s.id}">${head(s.id, s.title, s.headTools)}
+    <div class="prop-section" data-sec="${s.key}" data-sec-state="${s.stKey}"${_frameStdMark(s.std)}${ord} id="${s.id}">${head(s.id, s.title, s.headTools)}
       <div class="prop-sec-body" id="${s.id}-body">${s.html}
       </div>
     </div>`);
