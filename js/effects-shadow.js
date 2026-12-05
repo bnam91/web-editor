@@ -403,6 +403,7 @@ export function applyFxShadow(el) {
   if (el.dataset && el.dataset.fxShadows !== undefined) { _applyRows(el); return; }   /* t13B-05 */
   const fx = fxShadowOf(el);
   const t = _target(el);
+  if (t !== el && el.style.filter) { el.style.removeProperty('filter'); _dropEmptyStyle(el); }   // 284 ⓐ 덧(좁은 리뷰 ①) — 타깃이 뿌리가 아니면(벡터 .vb-inner) 뿌리의 옛 filter 지움 = 두 겹 ⛔
   /* t13B-02 — 가림막(.shape-redact)은 칠이 비어(fill:none · 배경 α 0.001) drop-shadow 가 그릴 실루엣이 없다 → 그림자가 사라졌다.
      그때만 상자 그림자(box-shadow · 원은 그 CSS 의 border-radius 50% 를 따른다 · 그리드 배경 층 fxShadowBoxOf 와 같은 식).
      ⇒ 가림막을 켜고 끄는 자리는 이 함수를 다시 부른다(prop-shape applyRedact · block-factory shapeRedact). */
