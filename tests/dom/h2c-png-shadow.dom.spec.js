@@ -14,6 +14,8 @@ async function scene(page, { bg = '' } = {}) {
     const sec = document.getElementById('sP'); window.deselectAll(); window.selectSection(sec);
     const before = new Set(sec.querySelectorAll('.asset-block')); window.addAssetBlock('standard');
     const ab = [...sec.querySelectorAll('.asset-block')].find((e) => !before.has(e)); ab.id = 'AP';
+    /* ★폭 300 가운데 — 표준 에셋은 섹션 꽉 차 상자 오른쪽 밖 띠가 캡처 밖이었다(인텔 ae027224f 실측 out 0 · 사각 box-shadow 있는데도) */
+    ab.style.width = '300px'; ab.style.maxWidth = '300px'; ab.style.marginLeft = 'auto'; ab.style.marginRight = 'auto';
     const W = Math.round(ab.offsetWidth), H = Math.round(ab.offsetHeight);
     /* 상자와 같은 비율의 투명 PNG · 가운데 불투명 검정 원(반지름 = 짧은 변 30%) — 잘림(cover) 없이 그대로 들어가게 */
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
@@ -37,7 +39,7 @@ const cap = (page, opts = {}) => page.evaluate(async (opts) => {
   const W = r.width, H = r.height, cx = r.left - cr.left + W / 2, cy = r.top - cr.top + H / 2, rad = Math.min(W, H) * 0.3;
   const canvas = await window.html2canvas(clone, { scale: 1, useCORS: true, backgroundColor: '#ffffff', logging: false });
   const red = (x, y, w, h) => { const d = canvas.getContext('2d').getImageData(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i + 1] < 90 && d[i + 2] < 90) n++; return n; };
-  const out = { baked, ring: red(cx + rad + 1, cy + 2, 5, 4), out: red(r.right - cr.left + 1, r.top - cr.top + 10, 6, H - 20), boxes: clone.querySelectorAll('[data-h2c-fxsh]').length,
+  const out = { W: Math.round(W), H: Math.round(H), baked, ring: red(cx + rad + 1, cy + 2, 5, 4), out: red(r.right - cr.left + 1, r.top - cr.top + 10, 6, H - 20), boxes: clone.querySelectorAll('[data-h2c-fxsh]').length,
     boxShadow: ab.style.boxShadow || '' };
   clone.remove(); return out;
 }, opts);
