@@ -21,7 +21,7 @@ export function buildTextPanelSpec(state) {
     isLabel, currentBgColor, currentRadius, labelCorners = null, labelPillH, labelPadX = 0, labelIsCircle = false, labelShape = null,
     isSpeechBubble, currentBubbleStyle, currentTail,
     bubbleBgHex, bubbleBgColorHtml, labelBgColorHtml, showSender, bubbleSizeFixed, bubbleW, bubbleH,
-    isIconText, currentItbGap, itbVertical,
+    isIconText, currentItbGap, itbVertical, itbIconColorHtml, itbIconColorWhy,
     mix,
     shadow,
     stroke, strokeColorHtml,   /* ★1012t1E1 Stroke 절 — 상태(readStrokeState)·색 칸 마크업은 prop-text.js 가 준다. 없으면 절 0 ⇒ 골든 바이트 동일 */
@@ -72,6 +72,13 @@ export function buildTextPanelSpec(state) {
 
   /* ★189(현빈 11577) — 옛 Content 절 «더미 글» 칸(단위·개수·언어·Apply)은 걷음 → Typography 머리 «더미» 켬/끔(prop-text-wireup-lorem.js wireLoremToggle). */
   const _loremSec = '';
+  /* ★282(지디 261205) — 아이콘 텍스트 «아이콘 바꾸기» = 캔버스 더블클릭과 같은 문(block-drag.js itbOpenIconPick · 앵커 = 이 단추) */
+  const _itbPick = !isIconText ? '' : `
+      <div class="prop-row"><button type="button" class="prop-btn-full" id="itb-icon-pick-btn">아이콘 바꾸기</button></div>`;
+  /* ★282 — «아이콘 색» = Fill 아래 슬롯(tag-bg · bubble-bg 꼴) · 막힘 = 흐림(--ui-disabled-opacity) + not-allowed + title 까닭 */
+  const _itbIconColor = !isIconText ? '' : `
+      <div class="ui-fill-slot" data-slot="below" data-slot-kind="icon-color"${itbIconColorWhy ? ` title="${itbIconColorWhy}" style="opacity:var(--ui-disabled-opacity);cursor:not-allowed"` : ''}>
+      <div class="prop-color-row"><span class="prop-label">아이콘</span>${itbIconColorHtml || ''}</div></div>`;
 
   /* ═══ right-panel-unify U2(2026-11-13) — 절은 틀(_panel-frame.js)이 그린다 ═══
    * ★여기는 «절 몸통»만 낸다: sec(key, 몸통) — 순서·제목·접기·머리 = 틀(_section-spec.js SECTION_ORDER).
@@ -273,7 +280,7 @@ export function buildTextPanelSpec(state) {
         ${_kb('tb-label', 'Label')}
         <!-- ★117 — 바꿀 수 없는 종류 disabled 넷(Tags·Icon·Bubble·Liner) 걷음(FigCraft :556) · «Quote» = 머리 이름 메뉴로(시안 22) · 띠 = 글 타입만 -->
       </div>${_tagShape}`, { id: 'type-section' }),
-      sec('content', _bulletSec + _loremSec, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
+      sec('content', _bulletSec + _loremSec + _itbPick, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
       /* ★2026-09-16g(T-001) — Ignore Auto Layout 토글은 Position «절 머리» 오른쪽 끝(Figma). id·배선 그대로 — 자리 = headTools. */
       sec('position', `${/* 0.9.14 B11 — 정렬 6·X/Y = 부품 몸(overlay-float floatPositionRowHTML · 떠 있음/흐름 disabled 같은 길) · posEl 자리에 값만 넘김(currentX/Y = style.left 우선 · 옛 칸 값 그대로) · 배선 = prop-text-wireup-position.js 그대로 */ ''}
       ${positionSectionHTML({ prefix: 'txt', posEl: { dataset: { overlayBlock: isOverlayBlock ? 'true' : '', offsetX: currentX, offsetY: currentY } }, ...(isOverlayTb ? {} : { flowAlign: flowAlignWhy ? { why: flowAlignWhy } : { key: flowAlignKey } }), rot: { p: 'txt', numberId: 'txt-rot-number', value: currentRotation, flipH: _rotHost?.dataset?.flipH === '1', flipV: _rotHost?.dataset?.flipV === '1' } })}`, { headTools: isOverlayTb ? positionHeadToolsHTML({ prefix: 'txt', rotCan: false }) : positionHeadToolsHTML({ prefix: 'txt', ialId: 'txt-overlay-toggle', ialOn: isOverlayBlock }) }),   // overlay-tb = IAL·회전 배선 없음(옛 그대로) → 슬라이드 disabled
@@ -282,7 +289,7 @@ export function buildTextPanelSpec(state) {
       sec('padding', _paddingHtml),
       sec('appearance', appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 } }) + _tagRadius, { headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
       sec('typography', _typo, { std: true }),   // 409 ⑤ — 라이너 Size·Spacing 은 liner-transform.js 가 이 몸에 꽂음(손 0)
-      sec('fill', _fill + (_tagBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="tag-bg">${_tagBg}</div>`) + (_bubbleBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="bubble-bg">${_bubbleBg}</div>`), { std: true }),   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
+      sec('fill', _fill + (_tagBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="tag-bg">${_tagBg}</div>`) + (_bubbleBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="bubble-bg">${_bubbleBg}</div>`) + _itbIconColor, { std: true }),   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
       /* ★1012t1E1/E1 — Stroke(글자 윤곽선 — §8 「Stroke 절 안 행」) · Effects. 대상 밖 = 말풍선·태그·아이콘텍스트(+liner 는 Stroke 만). */
       (!stroke || isSpeechBubble || isLabel || isIconText || isLiner) ? sec('stroke', '') : strokeSection({ p: 'txt', stroke, colorHtml: strokeColorHtml }),
       _effects,
