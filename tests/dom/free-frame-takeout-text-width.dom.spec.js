@@ -5,7 +5,7 @@
  * W3 [음성] 처음부터 고정 폭이던 글 프레임 = 넣어도 표식 0 · 빼도 그 폭 · W4 ⌘Z 한 걸음 = 폭·표식 같이 돌아옴 · W5 저장·다시 열기 뒤 빼도 100%(표식 왕복)
  * W6 [지킴] 이미 자유 프레임에 있던 글 프레임(옛 문서) = 열기만으론 표식 0 · 저장본 바이트 그대로 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1600, height: 1300 });
@@ -33,6 +33,9 @@ async function setup(page) {
     window.rebindAll(); window.deselectAll(); window.buildLayerPanel(); window.clearHistory?.();
     document.querySelectorAll('#layer-panel-body .collapsed').forEach((el) => el.classList.remove('collapsed'));
   });
+  /* ★FLAKY-FREE-FRAME-TAKEOUT-TEXT-WIDTH-01(수지맥 c81s · 탑) — 부팅 줌 전이(0.15s)가 덜 끝난 채 첫 캔버스 끌기 점을 재면(행렬 0.405~0.410 → 0.4)
+     W2·W3·W4 = 놓는 점이 P 밖(canvas-wrap)이라 안 들어감 · W1b = 틀린 배율로 P 안 엉뚱한 자리에 들어가 다음 끌기 점의 임자가 P(못 빼냄) ⇒ 배율이 멎은 뒤 시작. 한도 올림 0 · 고정 대기 0 · 단언 손 0. */
+  await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));
   return errs;
 }
 /** 레이어 줄에 표식 — 끄는 줄(블럭) = _dragTarget 이 그것인 draggable · 프레임 머리 = 그룹이면 .layer-row-header · 빈 프레임이면 .layer-item 자체 */
