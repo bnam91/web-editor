@@ -17,14 +17,15 @@ async function scene(page, add, cls, show) {
     await window.addSection(); window.deselectAll?.(); const sec = c.querySelector('.section-block'); window.selectSection(sec);
     const before = new Set(document.querySelectorAll('.' + cls)); (0, eval)('window.' + add);
     const b = [...document.querySelectorAll('.' + cls)].find((x) => !before.has(x)); if (!b) throw new Error('새 ' + cls + ' 없음');
-    window.__b = b; window.__show = show; window.deselectAll?.(); b.classList.add('selected'); window[show](b);
+    window.__b = b; window.__bid = b.id; window.__show = show; window.deselectAll?.(); b.classList.add('selected'); window[show](b);
   }, { add, cls, show });
   return errs;
 }
-const reopen = (page) => page.evaluate(() => window[window.__show](window.__b));
+/* ⌘Z 가 캔버스를 통째로 갈아 끼움 → 옛 참조(window.__b) 말고 id 로 다시 찾음(수지맥 3판 · 탑 · 스택은 맞고 «세는 자»가 옛 요소를 읽었음) */
+const reopen = (page) => page.evaluate(() => window[window.__show](document.getElementById(window.__bid)));
 const count = (page, sel) => page.evaluate((sel) => document.querySelectorAll('#panel-right ' + sel).length, sel);
 /* 항목 수 = 블럭 데이터(패널은 고른 항목 하나만 삭제 단추를 보임 · 수지맥 1판 [전제] 1) */
-const items = (page, k) => page.evaluate((k) => ({ step: () => JSON.parse(window.__b.dataset.steps || '[]').length, banner02: () => window._bn2Lines.read(window.__b).length })[k](), k);
+const items = (page, k) => page.evaluate((k) => { const b = document.getElementById(window.__bid); return ({ step: () => JSON.parse(b.dataset.steps || '[]').length, banner02: () => window._bn2Lines.read(b).length })[k](); }, k);
 
 for (const [name, add, cls, show, sel, grow, k] of [
   ['스텝', 'addStepBlock()', 'step-block', 'showStepProperties', '.stb-del-btn', '#stb-add-step', 'step'],
