@@ -93,3 +93,45 @@ test('J5 ★html2canvas 폴백 — 에셋·떠 있는 프레임·벡터 그림�
   expect(await page.evaluate(() => typeof window.html2canvas), '[전제] html2canvas').toBe('function');
   for (const id of ['AS', 'FR', 'VB']) expect(await h2cReds(page, id), `★${id} 그림자 띠 빨강 픽셀(h2c 폴백)`).toBeGreaterThan(0);
 });
+
+test('J3b [지킴] 내보내기는 저장 문서를 안 바꾼다(serializeProject 바이트 전후 같음 · 지디 ⓐ)', async ({ page }) => {
+  await scene(page);
+  await page.evaluate(() => window.setFxShadow(document.getElementById('AS'), { state: 'on', x: 2, y: 2, blur: 4, color: '#000000', op: 50 }, { history: false }));
+  const s0 = await page.evaluate(() => window.serializeProject());
+  await page.evaluate(() => window.buildFigmaExportJSON(null));
+  expect(await page.evaluate(() => window.serializeProject()), '★저장 문서 바이트 그대로').toBe(s0);
+});
+
+test('J6 ★r1 ① 도형(타원) 옛 6키 그림자 = h2c 폴백이 네모 box-shadow 를 안 붙임', async ({ page }) => {
+  await scene(page);
+  await page.evaluate(() => { const b = window.addShapeBlock('ellipse'); const el = b?.nodeType === 1 ? b : [...document.querySelectorAll('#sF .shape-block')].pop(); el.id = 'EL';
+    window.setFxShadow(el, { state: 'on', x: 6, y: 0, blur: 0, color: '#ff0000', op: 100 }, { history: false }); });
+  expect(await page.evaluate(() => { const e = document.getElementById('EL'); return { rows: e.dataset.fxShadows === undefined, key: e.dataset.fxShadow }; }), '[전제] 옛 6키(줄 아님)').toEqual({ rows: true, key: 'on' });
+  const bs = await page.evaluate(async () => { const sec = document.getElementById('sF'), clone = sec.cloneNode(true); clone.id = 'sF_c'; document.body.appendChild(clone);
+    const m = await import(new URL('js/io/h2c-prep.js', document.baseURI).href); m.prepFxShadowsForH2C(clone);
+    const v = clone.querySelector('#EL').style.boxShadow; clone.remove(); return v; });
+  expect(bs, '★타원에 네모 box-shadow 없음').toBe('');
+});
+
+test('J7 ★r1 ② 늘인 벡터(preserveAspectRatio none) 그림자 — h2c 손질 뒤 내용 크기·자리 그대로(±0.5)', async ({ page }) => {
+  await scene(page);
+  await page.evaluate(() => { const b = document.getElementById('VB'); b.dataset.stretch = '1'; b.dataset.strokeK = '1'; b.dataset.w = '200'; b.dataset.h = '50'; window.renderVector(b);
+    window.setFxShadow(b, { state: 'on', x: 6, y: 0, blur: 0, color: '#ff0000', op: 100 }, { history: false }); });
+  expect(await page.evaluate(() => document.querySelector('#VB .vb-inner svg')?.getAttribute('preserveAspectRatio')), '[전제] 늘인 벡터').toBe('none');
+  const r = await page.evaluate(async () => { const sec = document.getElementById('sF'), clone = sec.cloneNode(true); clone.id = 'sF_c'; document.body.appendChild(clone);
+    const box = () => { const p = clone.querySelector('#VB .vb-inner svg path').getBoundingClientRect(); return [p.left, p.top, p.width, p.height]; };
+    const b0 = box(); const m = await import(new URL('js/io/h2c-prep.js', document.baseURI).href); m.prepFxShadowsForH2C(clone); const b1 = box(); clone.remove(); return { b0, b1 }; });
+  expect(r.b1.map((v, i) => Math.abs(v - r.b0[i]) <= 0.5), `★내용 bbox 그대로 ${JSON.stringify(r.b0.map(Math.round))} → ${JSON.stringify(r.b1.map(Math.round))}`).toEqual([true, true, true, true]);
+});
+
+test('J8 ★r1 ③ 내보내기 알림 한 칸 — 반사·반전이 같이 있으면 마지막(보이는) 알림에 둘 다(덮어쓰기 0)', async ({ page }) => {
+  await scene(page);
+  await page.evaluate(() => { window.setFxReflect(document.getElementById('SH'), { state: 'on' }, { history: false }); document.getElementById('AS').dataset.flipH = '1'; });
+  const t = await page.evaluate(async () => { const toasts = []; const oT = window.showToast; window.showToast = (m) => toasts.push(String(m));
+    const oC = URL.createObjectURL, oR = URL.revokeObjectURL, oClick = HTMLAnchorElement.prototype.click;
+    URL.createObjectURL = () => 'blob:__stub__'; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = function () {};
+    try { await window.exportFigmaJSON(); } finally { window.showToast = oT; URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
+    return toasts; });
+  const last = t[t.length - 1] || '';
+  expect({ reflect: /반사/.test(last), flip: /반전/.test(last) }, `★마지막 알림 = 반사·반전 둘 다 · 알림들 ${JSON.stringify(t)}`).toEqual({ reflect: true, flip: true });
+});
