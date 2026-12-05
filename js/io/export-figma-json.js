@@ -278,11 +278,6 @@ function _reflectCount(roots) {
 }
 /** r1 ③ — 문구만(없으면 '') · 내보내기·업로드는 이걸 _msgs 한 줄에 합친다(토스트 칸이 하나라 따로 띄우면 앞 알림을 덮는다) */
 export function figmaReflectText(roots) { const n = _reflectCount(roots); return n ? `반사 ${n}곳은 피그마로 안 나갑니다(PNG·HTML 엔 나감)` : ''; }
-export function figmaReflectNotice(roots) {
-  const t = figmaReflectText(roots);
-  if (t) window.showToast?.(t);
-  return _reflectCount(roots);
-}
 
 /* IMG-FX-GRAIN-01(현빈 261121) — 그레인(.asset-grain 필름 노이즈)은 Figma JSON 에 안 실린다(조용히 빠졌다 · 261121 실측).
    ⇒ 내보내기·업로드 직전 비차단 알림(certOutputNotice 와 같은 꼴 · showToast). roots = 살필 섹션들(없으면 캔버스 전체). 돌려주는 수 = 그레인 켠 그림 수.
@@ -291,8 +286,15 @@ export function figmaGrainNotice(roots) {
   const list = roots && roots.length ? roots : [document.getElementById('canvas')];
   let n = 0;
   for (const r of list) r?.querySelectorAll?.('.asset-block > .asset-grain').forEach((g) => { if ((parseInt(g.dataset.grainIntensity, 10) || 0) > 0) n++; });
-  if (n) window.showToast?.(`그레인 ${n}곳은 피그마로 안 나갑니다(PNG·HTML 엔 나감)`);
+  if (n) window.showToast?.(figmaGrainText(list));
   return n;
+}
+/** r2 ④ — 그레인 문구만(없으면 '') · 두 길 _msgs 한 줄에 같은 순서로(빠진 그림 · 그레인 · 반사 · 반전) */
+export function figmaGrainText(roots) {
+  const list = roots && roots.length ? roots : [document.getElementById('canvas')];
+  let n = 0;
+  for (const r of list) r?.querySelectorAll?.('.asset-block > .asset-grain').forEach((g) => { if ((parseInt(g.dataset.grainIntensity, 10) || 0) > 0) n++; });
+  return n ? `그레인 ${n}곳은 피그마로 안 나갑니다(PNG·HTML 엔 나감)` : '';
 }
 
 /* QA2 ④(지디 261120 ⓑ) — 반전(data-flip-h/v · js/block-flip.js)은 Figma JSON 에 «안 실린다»(필드+플러그인 = 별건 티켓 ⓐ).
@@ -309,7 +311,6 @@ async function exportFigmaJSON() {
   await window.whenGridRatiosSettled?.();
   // 현재 페이지를 pages 배열에 반영
   window.flushCurrentPage();
-  figmaGrainNotice();   // IMG-FX-GRAIN-01 — 그레인은 Figma 로 안 나감(비차단 알림)
 
   /* ★281행(LEGACY-EXPORTFIGMAJSON-NO-SLIDE-01) — 파일 저장도 업로드(figma-publish.js)와 «같은 해석기»를 쓴다.
      옛 자체 해석기(text/asset/gap 만 · {source:'sangpe-wizard', pages})는 슬라이드·그리드·프레임 등을 통째 빠뜨렸다(UI 부름 0 · 콘솔 도구만). */
@@ -328,7 +329,7 @@ async function exportFigmaJSON() {
   a.click();
   URL.revokeObjectURL(a.href);
   /* #11 — 내보내기 공용 «못 실은 그림» 문구 · QA2 ④ 반전 안내(반전 블럭 있을 때만) — 토스트 칸이 하나라 한 줄로 합친다(뒤 것이 앞 것을 덮지 않게) */
-  const _msgs = [unresolvedAssets ? window.missingImageText?.(unresolvedAssets) : '', figmaReflectText(_flipRoots), flipNotExportedText(_flipRoots)].filter(Boolean);   // r1 ③ 반사 = 같은 한 줄(반전 문구 앞 · panel-redesign-1 R20 꼴 지킴)
+  const _msgs = [unresolvedAssets ? window.missingImageText?.(unresolvedAssets) : '', figmaGrainText(_flipRoots), figmaReflectText(_flipRoots), flipNotExportedText(_flipRoots)].filter(Boolean);   // r1 ③ 반사 = 같은 한 줄(반전 문구 앞 · panel-redesign-1 R20 꼴 지킴)
   if (_msgs.length) window.showToast?.(_msgs.join(' · '));
 }
 
@@ -1788,8 +1789,8 @@ window.flipNotExportedText   = flipNotExportedText;
 window.getTextWithLineBreaks = getTextWithLineBreaks;
 window.buildFigmaExportJSON  = buildFigmaExportJSON;
 window.figmaGrainNotice      = figmaGrainNotice;
-window.figmaReflectNotice    = figmaReflectNotice;
 window.figmaReflectText      = figmaReflectText;
+window.figmaGrainText        = figmaGrainText;
 window.fxEffectsOf           = fxEffectsOf;
 window._withFx               = _withFx;
 window.buildFigmaExportJSONInlined = buildFigmaExportJSONInlined;

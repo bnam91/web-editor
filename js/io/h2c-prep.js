@@ -178,7 +178,9 @@ export function prepFxShadowsForH2C(root) {
         const sh = document.createElement('div');
         sh.setAttribute('data-h2c-fxsh', '');
         sh.style.cssText = `position:absolute;left:${t.offsetLeft}px;top:${t.offsetTop}px;width:${t.offsetWidth}px;height:${t.offsetHeight}px;border-radius:${cs.borderRadius};box-shadow:${bs};pointer-events:none;background:transparent`;
-        op.insertBefore(sh, op.firstChild);
+        /* r2 ②③ — 바로 앞 형제(배경층·앞 형제 위 · 블럭 아래) · 같은 z-index(떠 있는 카드 z80 의 그림자가 흐름 블럭 밑으로 안 가게) · 같은 transform(돌림·뒤집기) */
+        sh.style.zIndex = cs.zIndex; sh.style.transform = cs.transform === 'none' ? '' : cs.transform; sh.style.transformOrigin = cs.transformOrigin;
+        t.before(sh);
       } else t.style.boxShadow = bs;
       n++; continue;
     }
