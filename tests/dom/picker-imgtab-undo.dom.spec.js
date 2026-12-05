@@ -1,12 +1,14 @@
 /* picker-imgtab-undo.dom.spec.js — PICKER-IMAGE-TAB-CLICK-MUTATES-NO-UNDO-01(지디 · 미카사 93판 곁 · 409 ①)
  *
- * 증상: 섹션 배경 고르개 «이미지» 탭을 누르기만 해도 섹션에 bgImgEmpty(체크 배경 라이트)가 붙고 · ⌘Z 로 안 걷히고 · 저장 뒤에도 남는다.
+ * [지킴] 시험(지디 줄 닫힘 · 결함 아님): 미카사 93판 «⌘Z 안 걷힘» = 이미지 탭(한 걸음) + [다크] 칩(둘째 걸음) 뒤 ⌘Z 한 번 = 톤만 걷힘 — 두 걸음에 ⌘Z 한 번
+ *   이 파일 = 탭 걸음 ⌘Z 한 칸 · 저장 뒤 남음 0 · 두 걸음 순서를 지킨다(수지맥 83c19ce00 4 passed)
  * 꼴 판정(앱 근거): 고르개 탭 바꾸기 = 그 칠 종류로 «문서를 바꾸는» 한 걸음이 이 앱의 규약 — 단색 탭 _applySolidAndEmit({ commit:true, fromTab:true }) ·
  *   이미지 탭 goya-cp:image{ placeholder, commit:true }(color-picker.js) · Figma 도 칠 종류를 Image 로 바꾸면 빈 이미지 칠(바둑판)이 문서에 들고 ⌘Z 한 칸.
  *   ⇒ 고침 꼴 = «바뀌면 ⌘Z 한 칸에 되돌아감»(탭 누름 = 바뀜 0 꼴로 바꾸지 않음 · 앱 규약 유지)
  *   I1 그림·체크 없는 섹션 — 탭 누름 ⇒ (바뀌었으면) ⌘Z 한 칸 = 누르기 전 바이트 · 그 뒤 저장 → 다시 열기 ⇒ bgImgEmpty 0
  *   I2 색 바꾼 뒤 탭 누름 ⇒ ⌘Z 한 칸 = 색 바꾼 뒤(탭 전) · ⌘Z 한 칸 더 = 처음(걸음이 서로 안 먹음)
  *   I3 [지킴] 이미 체크 배경(라이트) 섹션 — 탭 누름 ⇒ 바이트 무변(받는 쪽 «이미 체크면 아무것도 안 함»)
+ *   I5 미카사 순서 — 이미지 탭 → [다크] 칩 → Esc → ⌘Z 한 번 = 톤만 걷힘(체크 라이트 남음) · 한 번 더 = 탭 전 바이트
  *   I4 사람 길 그대로 — 캔버스에서 섹션 눌러 고름 → 고르개 열기 → 이미지 탭 → Esc 로 닫기 → ⌘Z(★blur 없이 · 사람은 초점을 안 치운다) ⇒ 한 칸 = 탭 전 · 저장·다시 열기 남음 0
  * ⚠ 편집과 ⌘Z 사이 page.screenshot 0(CDP 스샷 = 이력 한 칸 · 탑 주의)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/picker-imgtab-undo.dom.spec.js
@@ -44,7 +46,7 @@ const tabOnly = async (page) => {
 const undo = async (page) => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); };
 const reopenFile = (page) => page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); });
 
-test('I1 탭 누름만 — 바뀌면 ⌘Z 한 칸 = 누르기 전 · 저장·다시 열기 뒤 남음 0', async ({ page }) => {
+test('I1 [지킴] 탭 누름만 — 바뀌면 ⌘Z 한 칸 = 누르기 전 · 저장·다시 열기 뒤 남음 0', async ({ page }) => {
   const errs = await setup(page);
   const b0 = await bytes(page);
   expect(await st(page), '[전제] 체크 배경 없음').toEqual({ empty: null, cls: false });
@@ -64,7 +66,7 @@ test('I1 탭 누름만 — 바뀌면 ⌘Z 한 칸 = 누르기 전 · 저장·다
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('I2 색 바꾼 뒤 탭 누름 — ⌘Z 한 칸 = 탭 전 · 한 칸 더 = 처음', async ({ page }) => {
+test('I2 [지킴] 색 바꾼 뒤 탭 누름 — ⌘Z 한 칸 = 탭 전 · 한 칸 더 = 처음', async ({ page }) => {
   const errs = await setup(page);
   const b0 = await bytes(page);
   await page.fill('#sec-bg-hex', '#12ab34'); await page.press('#sec-bg-hex', 'Enter'); await raf(page);
@@ -93,7 +95,7 @@ test('I3 [지킴] 이미 체크 배경 섹션 — 탭 누름 = 바이트 무변'
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('I4 사람 길 — 섹션 눌러 고름 → 고르개 → 이미지 탭 → Esc → ⌘Z(초점 그대로) = 탭 전 · 저장 뒤 남음 0', async ({ page }) => {
+test('I4 [지킴] 사람 길 — 섹션 눌러 고름 → 고르개 → 이미지 탭 → Esc → ⌘Z(초점 그대로) = 탭 전 · 저장 뒤 남음 0', async ({ page }) => {
   const errs = await setup(page);
   await page.evaluate(() => { window.deselectAll?.(); });
   await page.locator('#itS1 .section-hitzone').click({ position: { x: 20, y: 10 }, force: true }); await raf(page);
@@ -110,5 +112,25 @@ test('I4 사람 길 — 섹션 눌러 고름 → 고르개 → 이미지 탭 →
   expect(bu === b0, '★⌘Z 한 칸 = 탭 누르기 전 바이트').toBe(true);
   await reopenFile(page); await raf(page);
   expect(await st(page), '★저장 → 다시 열기 뒤 남음 0').toEqual({ empty: null, cls: false });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('I5 [지킴] 미카사 순서 — 이미지 탭 → [다크] → Esc → ⌘Z 한 번 = 톤만 · 두 번 = 탭 전', async ({ page }) => {
+  const errs = await setup(page);
+  const b0 = await bytes(page);
+  const tone = () => page.evaluate(() => document.getElementById('itS1')?.dataset.checkerTone ?? null);
+  await page.locator('#panel-right #sec-bg-color').locator('xpath=..').click();
+  await expect(page.locator('.goya-cp-popover')).toBeVisible();
+  await page.locator('.goya-cp-popover .goya-cp-tab[data-tab="image"]').click(); await raf(page);
+  await page.locator('.goya-cp-popover .goya-cp-panel[data-panel="image"] .prop-type-btn[data-cp-tone="dark"]').click(); await raf(page);
+  await page.keyboard.press('Escape'); await raf(page);
+  expect([await st(page), await tone()], '[전제] 두 걸음 뒤 = 체크 다크').toEqual([{ empty: '1', cls: true }, 'dark']);
+  await page.keyboard.press('Meta+z'); await raf(page);
+  console.log('[I5 ⌘Z 한 번]', JSON.stringify({ s: await st(page), tone: await tone(), h: await hist(page) }));
+  expect([await st(page), await tone()], '★⌘Z 한 번 = 톤만 걷힘(체크 라이트 남음 · 탭 걸음 그대로)').toEqual([{ empty: '1', cls: true }, null]);
+  await page.keyboard.press('Meta+z'); await raf(page);
+  const bu = await bytes(page); console.log('[I5 ⌘Z 두 번 바이트 차이]', JSON.stringify(diff(b0, bu)));
+  expect(await st(page), '★⌘Z 두 번 = 체크 배경 걷힘').toEqual({ empty: null, cls: false });
+  expect(bu === b0, '★⌘Z 두 번 = 탭 누르기 전 바이트').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
