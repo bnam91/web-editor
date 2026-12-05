@@ -154,7 +154,7 @@ function _reanchor(u, sec, ovs) {
   const below = (o) => { const v = parseInt(o.style.getPropertyValue('--ovz'), 10); return v < flz; };
   if (a && (isNaN(flz) || !ovs.some((o, i) => i && below(o) && !below(ovs[i - 1])))) return a;
   if (!a) { const el = id && document.getElementById(id);
-    const stayed = _homeOf.has(u) ? _homeOf.get(u) === sec : ovs.some(below);   // 리뷰 r2 N3 — T 는 그대로고 닻만 다른 섹션으로 갔으면 지우기와 같은 길
+    const stayed = _homeOf.has(u) ? _homeOf.get(u) === sec : (!el && ovs.some(below));   // 리뷰 r2 N3 — T 는 그대로고 닻만 다른 섹션으로 갔으면 지우기와 같은 길 · r3 F2(414) 칸 값 어림은 닻이 없을 때만(⌘Z 뒤 다른 섹션 닻 = 옮긴 T → 층 0)
     if (isNaN(flz) || (el && el.closest('.section-block') !== sec && !stayed)) return null; }
   const moved = (o) => !!(o.matches('.selected') || o.querySelector('.selected'));
   return ovs.filter((o) => below(o) && !(a && moved(o))).pop() || null;
