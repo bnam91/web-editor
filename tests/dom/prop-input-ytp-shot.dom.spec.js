@@ -1,6 +1,7 @@
 /* prop-input-ytp-shot.dom.spec.js — PROP-INPUT-HEIGHT-TOKEN-01 지디 조건 ①: 유튜브 썸네일 미리보기 제목칸(#ytp-title-in · .prop-input · 패널 밖 창)도 24 — 전/후 스샷 한 쌍 + 잘림 0 · 세로 가운데
  *   전 = 바탕 9d32c2226 의 css/editor-props.css «.prop-input» 규칙 선언을 git 에서 읽어 시험 안에서 그 규칙에 다시 씀(하드코딩 0) · 후 = 지금 규칙 그대로
  *   S1 두 판 다: 글 잘림 0(scrollHeight ≤ clientHeight) · 세로 가운데(글 줄 위·아래 남는 칸 차 ≤ 1) · 후 판 높이 = --ui-input-h
+ *   창 = 실앱 1440×900(미카사 102 회송: 미리보기 창 몸 세로 flex 가 7 넘쳐 padding 0 인 제목칸이 h 15 로 줄어듦 · 옛 시험 창 1400×1000 은 놓침)
  *   S2 양성대조: 전 높이 > 후 높이(규칙을 정말 되돌렸나 · 숫자 박지 않음) · 찍기 전 그 칸 제자리(보임 · 상자 멈춤 · 가운데 elementFromPoint = 그 칸) · 그 요소만 찍음
  *   PNG = SHOT_DIR(없으면 test-results) ytp-title-before.png · ytp-title-after.png
  * 장면 = youtube-thumb-preview.dom.spec.js scene 그대로(관리자 · 썸네일 섹션 · Export #sec-yt-preview-btn)
@@ -26,7 +27,7 @@ async function installCdpCapture(page) {
 }
 
 async function scene(page, { admin = true } = {}) {
-  await page.setViewportSize({ width: 1400, height: 1000 });
+  await page.setViewportSize({ width: 1440, height: 900 });   // 실앱 창(미카사 102 · 1440×900) — 옛 1400×1000 은 미리보기 창 몸이 안 넘쳐 h 15 줄어듦을 놓쳤다
   const errs = await bootApp(page);
   await installCdpCapture(page);
   await page.evaluate((admin) => {
@@ -60,9 +61,9 @@ test('S1 #ytp-title-in 전/후 — 잘림 0 · 세로 가운데 · 후 = --ui-in
       tok: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-input-h')) }; });
   /* 찍기 전 = 그 칸이 «제자리»: 보임 · 상자 > 0 · rAF 두 번 연속 같은 상자(창 열림 움직임 끝) · 상자 가운데 elementFromPoint = 그 칸 자신 → 그 요소만 찍음(locator.screenshot)
      (수지 2833267cb: 전 PNG 가 앱 위쪽 띠 = 창이 움직이는 중에 page 좌표로 자름 · 단언은 그 칸을 안 봐 초록이었음) */
-  const settle = () => page.waitForFunction(() => new Promise((res) => { const i = document.getElementById('ytp-title-in'); if (!i || !i.getClientRects().length) return res(false);
+  const settle = () => expect.poll(() => page.evaluate(() => new Promise((res) => { const i = document.getElementById('ytp-title-in'); if (!i || !i.getClientRects().length) return res(false);
     const a = JSON.stringify(i.getBoundingClientRect()); requestAnimationFrame(() => requestAnimationFrame(() => { const r = i.getBoundingClientRect();
-      res(a === JSON.stringify(r) && r.width > 0 && r.height > 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === i); })); }), null, { timeout: 30000 });
+      res(a === JSON.stringify(r) && r.width > 0 && r.height > 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === i); })); })), { timeout: 30000, message: '#ytp-title-in 제자리 아님' }).toBe(true);   // check-census «패널 멈춤» 과 같은 꼴(waitForFunction Promise 술어 = 참으로만 · unit waitfn-promise-predicate)
   const shot = async (name) => { await settle(); await page.locator('#ytp-title-in').screenshot({ path: path.join(dir, name) }); };
   /* 전 = 바탕 규칙 선언을 그 규칙에 다시 씀(같은 프레임에서 잼·찍고 되돌림) */
   await page.evaluate((decl) => { for (const ss of document.styleSheets) { let rs; try { rs = ss.cssRules; } catch (e) { continue; } for (const r of rs) if (r.selectorText === '.prop-input') { r.__now = r.style.cssText; r.style.cssText = decl; } } }, BASE_RULE);

@@ -3,6 +3,7 @@
  *   H1 보이는 .prop-input(인라인 height 없는 것) 높이 = getComputedStyle 로 읽은 --ui-input-h(하드코딩 0) — 고침 전 = padding 6px 8px 로 27
  *   H2 [지킴] 인라인 height 로 이미 정한 .prop-input = 계산 높이가 제 인라인 값 그대로
  *   H3 [지킴] .prop-input 이 아닌 칸(select · 숫자 · textarea · 그 밖 input) 높이 = .prop-input 규칙을 시험 안에서 비운 판과 같음(그 규칙이 남의 칸에 안 닿음 · 고침 전 값 하드코딩 0)
+ *   창 둘(1500×1100 · 실앱 1440×900 — 미카사 102)
  *   상태 8개씩 test 하나(census 와 같은 묶음 · 제 시한 3분)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js prop-input-height-token
  */
@@ -131,10 +132,11 @@ const measure = (page) => page.evaluate(() => {
 
 const ALL = STATES.filter(([nn]) => /^\d\d$/.test(nn));
 const GROUP = 8; const GROUPS = []; for (let k = 0; k < ALL.length; k += GROUP) GROUPS.push(ALL.slice(k, k + GROUP));
-GROUPS.forEach((grp, gi) => {
-  test(`PI-${String(gi + 1).padStart(2, '0')} .prop-input 높이 = --ui-input-h · 다른 칸 무변 — 상태 ${grp[0][0]}~${grp[grp.length - 1][0]}`, async ({ page }) => {
+/* 창 둘 — 1500×1100(census 와 같음) · 1440×900(실앱 창 · 미카사 102: 세로가 모자란 창에서 줄어드는 칸) */
+for (const [VW, VH] of [[1500, 1100], [1440, 900]]) GROUPS.forEach((grp, gi) => {
+  test(`PI-${String(gi + 1).padStart(2, '0')}@${VW}x${VH} .prop-input 높이 = --ui-input-h · 다른 칸 무변 — 상태 ${grp[0][0]}~${grp[grp.length - 1][0]}`, async ({ page }) => {
     test.setTimeout(180000);
-    await page.setViewportSize({ width: 1500, height: 1100 });
+    await page.setViewportSize({ width: VW, height: VH });
     await bootApp(page);
     const rows = [], errs = [];
     for (const st of grp) { try { rows.push(await runState(page, st)); } catch (e) { errs.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 160)); } }

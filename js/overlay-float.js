@@ -322,16 +322,17 @@ function _floatRotationDeg(posEl) {
      (prop-text-wireup-position.js), 도형 래퍼는 _extendShapeFrameToSection 이 읽는 폭.
      그래서 dataset.width 에 쓰는 건 «텍스트프레임일 때만» 이다(기존 동작 그대로 보존).
      그 밖은 style.width 만 굳히고 원래 inline 값을 overlayPrevWidth 에 적어 둔다. */
-function _freezeWidth(posEl) {
+function _freezeWidth(posEl, seenW) {   // seenW = «보이던 폭»을 부르는 쪽이 미리 잰 값(풀기 = 그룹에서 꺼내기 «전» · IAL-UNGROUP-WIDTH-01) · 없으면 지금 잰다(켤 때)
+  const _seen = () => Math.round(seenW > 0 ? seenW : posEl.offsetWidth);
   if (posEl.dataset.textFrame === 'true') {
     if (posEl.dataset.width) {   // 원래 수동 너비가 있으면 그 값(dataset.width · style.width)은 건드리지 않는다
       /* IAL-WIDTH-CHANGES-ON-TOGGLE-01(현빈 12524 · 사본 tb_hutg1_7gn16xg) — 저장 폭이 흐름에서 max-width:100% 로 깎여 보이면(822 → 700) 띄우는 순간 섹션 기준으로 풀려 저장 폭으로 커졌다.
          ⇒ 띄우는 동안만 max-width 를 «보이던 폭»으로 · 끄면 _unfreezeWidth 첫머리가 되돌림(저장 폭 값 손 0 · 왕복 바이트 그대로) */
-      const vw = Math.round(posEl.offsetWidth), sw = parseFloat(posEl.style.width);
+      const vw = _seen(), sw = parseFloat(posEl.style.width);
       if (vw > 0 && sw > vw + 0.5) { posEl.dataset.overlayPrevMaxWidth = posEl.style.maxWidth || ''; posEl.style.maxWidth = vw + 'px'; posEl.dataset.overlayCapWidth = posEl.style.maxWidth; }
       return;
     }
-    const w = Math.round(posEl.offsetWidth);
+    const w = _seen();
     if (w > 0) {
       posEl.dataset.overlayPrevWidth = posEl.style.width || '';   // IAL-WIDTH (가) — 켜기 전 인라인 폭·상한(예 «100%»)을 적어 두고 끌 때 그대로(옛: '' 로 지워 «width: 100%» 가 사라졌다)
       posEl.dataset.overlayPrevMaxWidth = posEl.style.maxWidth || '';
@@ -344,7 +345,7 @@ function _freezeWidth(posEl) {
     return;
   }
   const inlineW = (posEl.style.width || '').trim();
-  const w = Math.round(posEl.offsetWidth);
+  const w = _seen();
   /* 이미 px 로 굳어 있다(도형 래퍼 대부분) — 단 «보이는 폭»과 같을 때만. 234 곁 ②(미카사 휴먼QA 01): 프레임 style.width 860px 를 흐름에선
      max-width:100% 가 796(716)으로 깎아 보이다가, 띄우면 안 깎여 860 으로 커졌다 — IAL 은 크기를 안 바꾼다(FigCraft·Figma).
      ⇒ 보이는 폭으로 굳히고 옛 값은 overlayPrevWidth 에 둔다(끄면 _unfreezeWidth 가 그대로 되돌림 = 저장 바이트 무변). */
@@ -415,6 +416,9 @@ export function dropOverlayWidthNotes(el) {
   delete el.dataset.overlayCapWidth; delete el.dataset.overlayPrevMaxWidth;
 }
 if (typeof window !== 'undefined') window.dropOverlayWidthNotes = dropOverlayWidthNotes;
+/* IAL-UNGROUP-WIDTH-01(지디) — 풀기(section-drag.js ungroupBlock)가 자식을 «다시 떠 있게» 할 때 켤 때와 같은 결로 보이던 폭에 굳힌다(_freezeWidth 한 몸 · 노트 규칙 그대로) */
+export function freezeOverlayWidth(el, seenW) { if (el?.dataset) _freezeWidth(el, seenW); }
+if (typeof window !== 'undefined') window.freezeOverlayWidth = freezeOverlayWidth;
 function _unfreezeWidth(posEl) {
   if (posEl.dataset.overlayCapWidth !== undefined) dropOverlayWidthNotes(posEl);   // IAL-WIDTH — _freezeWidth 가 건 «보이던 폭» 상한(우리가 넣은 그대로일 때만 되돌림 · 손잡이 등이 바꿨으면 그 값이 이긴다) · 상한 없을 땐 prev-max 는 아래 글 프레임 갈래가 쓴다
   if (posEl.dataset.overlayIntroducedWidth !== 'true') return false;
