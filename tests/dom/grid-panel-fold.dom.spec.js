@@ -242,7 +242,7 @@ test('F4 ★마우스가 스쳤다 나가면 «빈 피커»가 아니라 지금 
   }, FIX_4x4);
   expect(errs).toEqual([]);
   expect(r.hovering.activeN, '★hover 미리보기가 안 먹는다 — 전제가 안 선다').toBe(4);
-  expect(r.hovering.labelText).toBe('열 4, 행 4');   // 기대 바뀜(343) — 몸 안 라벨 걷음 = hover 미리 «c × r» 글 없음(머리는 지금 값 그대로 · 칠해진 칸 미리보기는 위 activeN 이 잼)
+  expect(r.hovering.labelText).toBe('2 × 2');   // 기대 바뀜(343 · 지디 판정 ①) — hover 미리 «c × r» 글 = 머리 값 칸(글 자리만 바뀜 · 기능 그대로)
   expect(r.after.activeN, `★마우스가 나가자 피커가 비었다(칠해진 칸 ${r.after.activeN}개). ` +
     '사용자는 이걸 「내가 뭘 지웠다」로 읽는다').toBe(16);
   expect(r.after.labelText, '★마우스가 나가자 라벨이 «—» 로 떨어졌다').toBe('열 4, 행 4');   // 기대 바뀜(343)
