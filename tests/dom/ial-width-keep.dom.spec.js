@@ -182,3 +182,28 @@ test('V9 켠 동안 W 고침 → 저장·다시 열기 → 끔 = W 남음 · 폭
   expect([n.cap, n.prevMax], '★폭 노트 0').toEqual([false, false]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* IAL-UNGROUP-WIDTH-01(지디 · 미카사 102 곁) — 사본 꼴(V5 · 저장 822 · 보이는 700) IAL 켬 → 묶기 → 풀기(섹션 직속 = 다시 떠 있음) 직후 화면 폭 = 묶기 전 폭(700)
+ *   옛: 풀기 직후 822 로 커짐(묶기가 상한을 걷고 · 풀기가 다시 띄울 때 보이던 폭으로 굳히지 않음) · 끄면 켜기 전 폭·노트 0 */
+test('V10 켬 → 묶기 → 풀기 직후 폭 = 묶기 전 폭 · 끔 = 켜기 전 폭 · 노트 0', async ({ page }) => {
+  const errs = await scene(page, 'V5');
+  const w = () => page.evaluate(() => Math.round(document.getElementById('tfW').getBoundingClientRect().width));
+  const w0 = await w(), mw0 = await page.evaluate(() => document.getElementById('tfW').style.maxWidth);
+  await toggle(page);
+  const w1 = await w();
+  expect([w1, (await notes(page)).ov], '[전제] 켬 = 폭 그대로(V5 고침)').toEqual([w0, 'true']);
+  await page.evaluate(() => { window.deselectAll(); document.querySelector('#tfW .text-block').classList.add('selected'); window.groupSelectedBlocks(); });
+  await raf(page);
+  const wg = await w(), grouped = await page.evaluate(() => !!document.getElementById('tfW').closest('[data-group="true"]'));
+  await page.evaluate(() => window.ungroupBlock(document.getElementById('tfW').closest('[data-group="true"]')));
+  await raf(page);
+  const w2 = await w(), n2 = await notes(page);
+  console.log('[V10 실측]', JSON.stringify({ w0, w1, wg, grouped, w2, n2 }));
+  expect([grouped, n2.ov], '[전제] 묶였다 풀림 · 풀기 뒤 다시 떠 있음(섹션 직속)').toEqual([true, 'true']);
+  expect(Math.abs(w2 - w1) <= 1, `★풀기 직후 화면 폭 = 묶기 전 폭 ${JSON.stringify([w1, w2])}`).toBe(true);
+  await toggle(page);
+  const w3 = await w(), n3 = await notes(page);
+  console.log('[V10 끔 뒤]', JSON.stringify({ w3, n3, mw0 }));
+  expect([n3.ov, Math.abs(w3 - w0) <= 1, n3.cap, n3.prevMax, n3.mw], '★끔 = 켜기 전 폭 · 폭 노트 0 · max-width 켜기 전 값').toEqual([null, true, false, false, mw0]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
