@@ -48,3 +48,13 @@ for (const [k, { block, target }] of Object.entries(CASES)) {
     assert.equal(cmdsOf(block).filter((x) => x.cmd === 'set_effects').length, 0);
   });
 }
+
+test('R-image-blur ★r2 ① 그림 + 꾸밈 흐림(decorBlur) — 같은 노드면 마지막 set_effects 에 그림자·LAYER_BLUR 둘 다(흐림이 그림자를 덮어 지우기 ⛔)', () => {
+  const c = cmdsOf({ type: 'image', id: 'IB', src: 'data:image/png;base64,R1JJRA==', height: 120, sizePct: 100, padX: 0, decorBlur: 8, effects: FX });
+  const node = c.find((x) => x.cmd === 'create_frame' && x.params.name === 'image_IB');
+  assert.ok(node, '[전제] image_ 프레임');
+  const fx = c.filter((x) => x.cmd === 'set_effects' && x.params.nodeId === node.id);
+  assert.ok(fx.length >= 1, '[전제] set_effects');
+  const types = fx[fx.length - 1].params.effects.map((e) => e.type);
+  assert.deepEqual([...new Set(types)].sort(), ['DROP_SHADOW', 'INNER_SHADOW', 'LAYER_BLUR'], `★마지막 set_effects = 그림자·흐림 다 · 지금 ${JSON.stringify(types)}`);
+});
