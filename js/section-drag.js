@@ -211,7 +211,12 @@ function ungroupBlock(groupEl) {
       if (_toFlow && !_ownXY && (_back || !c.matches('.gradient-block, .sticker-block, .chat-block, .laurel-block, .joker-block')) && c.dataset.overlayBlock !== 'true') {
         c.style.position = ''; c.style.left = ''; c.style.top = '';
         delete c.dataset.offsetX; delete c.dataset.offsetY;
-        delete c.dataset.overlayReturnParent; delete c.dataset.overlayReturnAfter; delete c.dataset.overlayReturnRow; delete c.dataset.overlayReturnSeq;   // IAL-UNGROUP — 흐름으로 돌아오면 묶기가 남긴 «되돌아갈 자리» 노트는 쓸 일 없음(찌꺼기 0)
+        /* IAL-UNGROUP(22742fa36 수지맥 U3 빨강 · 탑 읽음) — 흐름으로 돌아올 때 묶기가 남긴 «되돌아갈 자리»(IAL 켜기 전 부모·앞 형제)가 이 섹션에 살아 있으면 «그 자리에 넣은 뒤» 노트를 걷는다
+           (옛 덧 = 쓰지 않고 걷어 그룹 풀기 순서대로 C 뒤로 감). 노트 없음·부모 사라짐 = 옛 그대로(그룹 자리) */
+        { const _rp = c.dataset.overlayReturnParent ? document.getElementById(c.dataset.overlayReturnParent) : null, _ra = c.dataset.overlayReturnAfter || '';
+          if (_rp && _secEl && _secEl.contains(_rp)) { const _ae = _ra ? document.getElementById(_ra) : null;
+            if (_ae && _ae !== c && _ae.parentElement === _rp) _ae.after(c); else if (!_ra) _rp.insertBefore(c, _rp.firstElementChild); } }
+        delete c.dataset.overlayReturnParent; delete c.dataset.overlayReturnAfter; delete c.dataset.overlayReturnRow; delete c.dataset.overlayReturnSeq;   // 다 쓴 노트 = 찌꺼기 0
         if (_back) {
           /* 330-r8 묶을 때 패딩 제외 켜짐(fbMaxW 적힘 · min(/calc 폭)이었는데 그룹 안에서 꺼졌으면 그 폭·여백·maxW 는 되살리지 않는다 — 어느 끄기 길이든(체크·W·넘김·앞으로 생길 길)
              330-r9 «꺼짐» = 깃발이 'false' 일 때만(끄기 길은 다 'false' 를 쓴다) — 이미지·브릿지·그라데이션은 깃발 없이 제 손으로 calc 폭·음수 여백을 쓴다 */
