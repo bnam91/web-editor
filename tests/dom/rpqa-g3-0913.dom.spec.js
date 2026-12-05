@@ -35,11 +35,16 @@ const labelOf = (page, sel) => page.evaluate((sel) => {
 for (const [name, add] of [['grid', 'window.addGridBlock()'], ['duo', 'window.addDuoBlock()'], ['infographic', 'window.addInfographicBlock()']]) {
   test(`R1 ${name} Layout 정렬 라벨 잘림 0 · 긴 이름 title`, async ({ page }) => {
     const errs = await open(page, add, 'grid-block', 'showGridProperties');
-    const h = await labelOf(page, '#grd-halign-group'), v = await labelOf(page, '#grd-valign-group');
-    console.log('R1', name, JSON.stringify({ h, v }));
-    expect(h.clip, `가로 정렬 라벨 잘림 ${h.sw}/${h.cw}`).toBe(false);
-    expect(h.title, '가로 정렬 title = 긴 이름').toContain('모든 열');
-    if (v) { expect(v.clip, `세로 정렬 라벨 잘림 ${v.sw}/${v.cw}`).toBe(false); expect(v.title).toContain('블록'); }
+    /* ★기대 바뀜(340 GRID-PANEL-ALIGN-ONE-ROW-01 · 현빈 12478 · 지디 261205) — 두 «라벨 줄» → 한 줄: 라벨 = 줄 위 .prop-field-label «Cell alignment» 하나 ·
+       긴 이름(«가로 정렬 · 모든 열» · «세로 정렬 · 블록»)은 라벨 title 대신 «묶음» title. 잘림 0 · 긴 이름 title 의 뜻(g3#1)은 그대로 잰다. */
+    const r = await page.evaluate(() => { const row = document.getElementById('grd-halign-group')?.closest('.prop-row'); const l = row?.previousElementSibling;
+      return { label: l?.classList.contains('prop-field-label') ? { text: l.textContent.trim(), clip: l.scrollWidth > l.clientWidth + 1, sw: l.scrollWidth, cw: l.clientWidth } : null,
+        ht: document.getElementById('grd-halign-group')?.getAttribute('title') || '', vt: document.getElementById('grd-valign-group')?.getAttribute('title') ?? null }; });
+    console.log('R1', name, JSON.stringify(r));
+    expect(r.label?.text, '정렬 줄 라벨').toBe('Cell alignment');
+    expect(r.label.clip, `정렬 라벨 잘림 ${r.label.sw}/${r.label.cw}`).toBe(false);
+    expect(r.ht, '가로 묶음 title = 긴 이름').toContain('모든 열');
+    if (r.vt !== null) expect(r.vt, '세로 묶음 title = 긴 이름').toContain('블록');
     expect(errs, errs.join('\n')).toEqual([]);
   });
 }

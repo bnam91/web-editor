@@ -60,6 +60,13 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined' && !window.
   });
 }
 
+/** 282 — 아이콘 텍스트 imgSrc(svg data URI)의 뿌리 색(#rrggbb) · svg 아님(자리표 · 사진) = null · 뿌리 색 없는 svg = '' */
+export function itbIconColorOf(src) {
+  const m = /^data:image\/svg\+xml;base64,(.*)$/.exec(String(src || '')); if (!m) return null;
+  let svg = ''; try { svg = new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))); } catch { return null; }
+  const c = /^\s*<svg\b[^>]*\sstyle\s*=\s*"[^"]*color\s*:\s*(#[0-9a-f]{6})/i.exec(svg); return c ? c[1].toLowerCase() : '';
+}
+
 export function showTextProperties(tb) {
   const isOverlayTb = tb.classList.contains('overlay-tb');
   // contenteditable 속성이 없는 경우(저장 후 복원 시 속성 누락) fallback으로 내부 첫 자식 div를 사용
@@ -273,6 +280,9 @@ export function showTextProperties(tb) {
     labelBgColorHtml: isLabel ? colorFieldHTML({ idPrefix: 'label-bg', hex: currentBgColor === 'transparent' ? '#111111' : currentBgColor, alpha: false, empty: currentBgColor === 'transparent' }) : '',
     bubbleBgColorHtml: isSpeechBubble ? colorFieldHTML({ idPrefix: 'bubble-bg', hex: bubbleBgHex, alpha: parseAlphaFromColor(_blockBubbleVar || bubbleBgHex) || 100 }) : '',
     isIconText, currentItbGap, itbVertical,
+    /* ★282(지디 261205) — 아이콘 색 = imgSrc svg 뿌리 style color(새 저장 키 0) · svg 아니면(자리표 · 사진) 막힘 까닭 */
+    itbIconColorHtml: isIconText ? colorFieldHTML({ idPrefix: 'itb-icon-color', hex: itbIconColorOf(tb.dataset.imgSrc) || '#000000', alpha: false }) : '',
+    itbIconColorWhy: !isIconText ? '' : itbIconColorOf(tb.dataset.imgSrc) !== null ? '' : (tb.dataset.imgSrc ? '사진은 색을 바꿀 수 없어요' : '아이콘을 고르면 색을 바꿀 수 있어요'),
     mix,
     shadow,
     stroke,

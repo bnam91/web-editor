@@ -58,7 +58,7 @@ function loadFrame({ storage, specPatch = (s) => s } = {}) {
   vm.runInContext(parts.join('\n;\n') + `
 ;globalThis.__F = { sec, renderPanel, buildPanelHTML,
   fieldRowHTML, hintHTML, scopeChipsHTML, unwrapSection, expandSection, disclosureSectionHtml, disclosureChevronHtml, SECTION_ORDER, SECTION_ORDER_EXCEPT, sectionOrderFor, SECTION_TITLE, isValidSectionTitle, OWNERSHIP, OWNERSHIP_EXEMPT_SCOPES, controlIdent, ownerOf,
-  panelTabsHTML: typeof panelTabsHTML === 'function' ? panelTabsHTML : undefined, panelHasComp: typeof panelHasComp === 'function' ? panelHasComp : undefined, COMP_NONE_WHY: typeof COMP_NONE_WHY === 'string' ? COMP_NONE_WHY : undefined };`, ctx);
+  panelTabsHTML: typeof panelTabsHTML === 'function' ? panelTabsHTML : undefined, panelHasComp: typeof panelHasComp === 'function' ? panelHasComp : undefined, COMP_NONE_WHY: typeof COMP_NONE_WHY === 'string' ? COMP_NONE_WHY : undefined, compTabInScope: typeof compTabInScope === 'function' ? compTabInScope : undefined, COMP_TAB_SCOPE: typeof COMP_TAB_SCOPE !== 'undefined' ? COMP_TAB_SCOPE : undefined };`, ctx);
   return { ...ctx.__F, propPanel };
 }
 
@@ -475,4 +475,18 @@ test('F15 Design / Component 탭 — Component 절 가름 · 0 블럭 = disabled
   const text = (h) => h.replace(/<[^>]*>/g, '|').split('|').map((x) => x.trim()).filter(Boolean);
   assert.deepEqual(text(off), ['Design', 'Component'], '탭 이름 말고 글 0(몸통 글 0)');
   for (const h of [off, on]) assert.doesNotMatch(h, /#[0-9a-fA-F]{3,8}\b|rgba?\(|[0-9]+(px|r?em)\b/, '마크업 색·px 리터럴 0');
+});
+
+test('F19 탭 줄 범위(409② · 0.9.14 = 범위 26 상태만 · 지디 · 현빈 12490/12414/12421) — 블럭 꼴로 가름 · 페이지 = page 표식 · 목록 한 곳', () => {
+  const F = loadFrame();
+  assert.equal(typeof F.compTabInScope, 'function');
+  /* 가짜 블럭 — matches 는 가장 흔한 꼴(클래스 · [data-*] · :not([data-*]))만 읽는다 */
+  const el = (cls, data = {}) => ({ matches: (q) => q.split(',').some((one) => { const m = /^\.([\w-]+)((?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*)$/.exec(one.trim()); if (!m || m[1] !== cls) return false;
+    return [...m[2].matchAll(/(:not\()?\[([\w-]+)(?:="([^"]*)")?\]\)?/g)].every(([, not, k, v]) => { const has = k in data && (v === undefined || data[k] === v); return not ? !has : has; }); }) });
+  const IN = [el('text-block'), el('icon-text-block'), el('quote-block'), el('asset-block'), el('shape-block', { 'data-shape-type': 'polygon' }), el('frame-block'), el('joker-block'), el('vector-block'), el('section-block')];
+  const OUT = [el('shape-block', { 'data-shape-type': 'rectangle' }), el('shape-block', { 'data-shape-type': 'ellipse' }), el('frame-block', { 'data-buzz': '1' }), el('frame-block', { 'data-banner-preset': 'frame_8' }), el('label-group-block'), el('table-block'), el('grid-block'), el('sticker-block'), el('infocard-block')];
+  IN.forEach((b, i) => assert.equal(F.compTabInScope(b), true, '범위 안 ' + i));
+  OUT.forEach((b, i) => assert.equal(F.compTabInScope(b), false, '범위 밖 ' + i));
+  assert.equal(F.compTabInScope(null, true), true, '75 페이지 = page 표식');
+  assert.equal(F.compTabInScope(null), false, '고른 것 없는 다른 패널(72 여러 개 고름 등) = 밖');
 });

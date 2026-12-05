@@ -208,7 +208,8 @@ export function removeFxShadowRow(el, i, opts) {
 
 /** 그림자를 «거는 상자» — ★블럭 자신. 반사와 «같은 자리»지만 서로 다른 속성을 쓴다(filter ↔ -webkit-box-reflect).
  *  ⛔래퍼로 옮기지 마라 — 도형 래퍼(frame-block)는 높이가 고정이라 그림자가 실루엣이 아니라 «상자» 모양이 된다. */
-function _target(el) { return el; }
+/* 284 — 벡터는 그림 쪽(.vb-inner · renderVector 가 안만 갈아 끼워 filter 가 남는다)에 — 블럭 뿌리면 선택 테두리(outline)에도 그림자가 번진다 */
+function _target(el) { return (el && el.classList && el.classList.contains('vector-block') && el.querySelector(':scope > .vb-inner')) || el; }
 
 const _rgba = ({ color, op }) => {
   const h = _hex6(color).slice(1);
@@ -402,6 +403,7 @@ export function applyFxShadow(el) {
   if (el.dataset && el.dataset.fxShadows !== undefined) { _applyRows(el); return; }   /* t13B-05 */
   const fx = fxShadowOf(el);
   const t = _target(el);
+  if (t !== el && el.style.filter) { el.style.removeProperty('filter'); _dropEmptyStyle(el); }   // 284 ⓐ 덧(좁은 리뷰 ①) — 타깃이 뿌리가 아니면(벡터 .vb-inner) 뿌리의 옛 filter 지움 = 두 겹 ⛔
   /* t13B-02 — 가림막(.shape-redact)은 칠이 비어(fill:none · 배경 α 0.001) drop-shadow 가 그릴 실루엣이 없다 → 그림자가 사라졌다.
      그때만 상자 그림자(box-shadow · 원은 그 CSS 의 border-radius 50% 를 따른다 · 그리드 배경 층 fxShadowBoxOf 와 같은 식).
      ⇒ 가림막을 켜고 끄는 자리는 이 함수를 다시 부른다(prop-shape applyRedact · block-factory shapeRedact). */
@@ -628,10 +630,11 @@ registerFxType({
   label: '그림자',
   replaces: 'txt-shadow-section',   /* t4-01 — 텍스트 패널의 옛 「Shadow」 절은 이 카드가 갈음한다(prop-text-template.js 가 fxReplaces 로 묻는다) */
   /* ★도형·에셋·프레임만 — 텍스트는 제 「Shadow」 절이 있다(위 머리말). ⛔허용 목록으로 적는다(막는 목록은 블럭이 늘면 샌다). */
+  /* ★284 — 벡터도(옛 6키 길 · 그림 쪽 .vb-inner 에 drop-shadow = SVG 윤곽 · _multiEl 아님 · 지디 261205 나눔 ⓐ). */
   /* ★t5-13ⓐ — 그리드 칸 «원형 이미지»(.grd-img-circle)도 받는다. 패널(js/props/prop-grid.js)이 그 줄의 키를 담은 대리를 넘긴다. */
   /* ★GRID-BG-RADIUS-SHADOW-01 — 그리드는 «블럭 배경»을 켰을 때만(그림자가 서는 상자 = 배경 층). */
   /* ★t4-01 — 텍스트(글자칸이 있는)도 — 옛 텍스트 그림자로 잇는다(위 텍스트 갈래). */
-  supports: (el) => !!(el && el.classList && ((_isText(el) && _txtContent(el)) || el.classList.contains('shape-block') || el.classList.contains('asset-block') || el.classList.contains('frame-block') || el.classList.contains('grd-img-circle')
+  supports: (el) => !!(el && el.classList && ((_isText(el) && _txtContent(el)) || el.classList.contains('shape-block') || el.classList.contains('asset-block') || el.classList.contains('vector-block') || el.classList.contains('frame-block') || el.classList.contains('grd-img-circle')
     || (el.classList.contains('grid-block') && el.dataset.blockBgOn === '1'))),
   has:  (el) => (_isText(el) ? _txtHas(el) : _multiEl(el) ? fxShadowsOf(el).length > 0 : fxShadowOf(el).state !== 'none'),
   add:  (el) => (_isText(el) ? _txtAdd(el) : setFxShadow(el, { state: 'on' })),

@@ -117,11 +117,11 @@ if (typeof window !== 'undefined') window.expandPanelSection = expandSection;
 /* 패널 그리기 세대 — 비동기 렌더러(showSectionProperties 의 await)가 «기다리는 사이 다른 패널이 그려졌나»를 잰다(U6 R9). */
 let _renderGen = 0;
 export const panelRenderGen = () => _renderGen;
-export function renderPanel(block, { header = '', sections = [], panel = '' } = {}) {
+export function renderPanel(block, { header = '', sections = [], panel = '', page = false } = {}) {
   _renderGen++;
   const tpl = blockTemplateSection(block, sections);
   propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel });
-  if (propPanel.querySelector) mountPanelTabs(block, sections);   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다
+  if (propPanel.querySelector) { if (compTabInScope(block, page)) mountPanelTabs(block, sections); else if (propPanel.hasAttribute('data-rp-view')) propPanel.removeAttribute('data-rp-view'); }   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다 · 범위 밖 = 409② 전 바이트 그대로
   if (tpl) wireBlockTemplate(block);
   return propPanel;
 }
@@ -133,6 +133,14 @@ export function renderPanel(block, { header = '', sections = [], panel = '' } = 
  *  ★틀만: Design = 지금 패널 그대로(절·마크업·배선 손 0) · Component 몸 = 비어 있음(채우기 = 다음 단계 ③~⑥).
  *  ★탭 고름 저장 0(UI 만) — 같은 블럭을 다시 그리면 유지 · 블럭이 바뀌면 Design. */
 export const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';
+/* ★0.9.14 탭 줄 범위(지디 409② 판정 · 현빈 12490/12414 «Component 탭 있는 블럭은 0.9.14 에 안 넣음» · 12421 글·섹션·프레임·에셋·페이지 + 시안 Component 0)
+ *  = 75 상태 표(/tmp/탑-typo-comp-tab-table.md «0.9.14 범위 예» 26)와 같은 목록 — 범위 밖 블럭 = 탭 줄 0(409② 전 패널 그대로) · 목록은 여기 한 곳 */
+export const COMP_TAB_SCOPE = [
+  ['.text-block', '01~08 글 · 11 말풍선 · 13 라이너'], ['.icon-text-block', '10 아이콘텍스트'], ['.quote-block', '12 인용구'], ['.asset-block', '14~19 에셋'],
+  ['.shape-block[data-shape-type="polygon"]', '26 다각형'], ['.frame-block:not([data-buzz]):not([data-banner-preset])', '28 프레임(buzz 39 · banner 48 빼고)'],
+  ['.joker-block', '56 조커'], ['.vector-block', '69 벡터'], ['.section-block', '70 · 71 · 74 섹션'],
+];   // + 75 페이지 = renderPanel(null, { page: true })(prop-page.js)
+export const compTabInScope = (block, page = false) => (block ? COMP_TAB_SCOPE.some(([q]) => block.matches?.(q)) : !!page);
 const _isCompKey = (s) => s.key === 'content' || s.key === 'kind' || (s.key === 'special' && s.title !== 'GIF' && s.title !== 'Layout Guide');
 /** 그 패널에 Component 절이 있나 — 틀이 그리는 절(빈 절 = 안 그림)만 센다. */
 export function panelHasComp(sections = []) {
@@ -153,6 +161,15 @@ function mountPanelTabs(block, sections) {
   _setPanelTab(_tab);
   propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) _setPanelTab(b.dataset.rpTab); }));   // 단추마다(패널 위임 0 · F6) — 그릴 때마다 새 단추
 }
+/** 탭 셈 다시(LINER-COMP-TAB-GREY-LATE-SECTION-01 · 지디 261205) — 그린 «뒤» 덧붙은 절(placeTextPanelSection · 13 라이너 Curve)까지 센다.
+ *  셈 = panelHasComp 한 곳(지금 패널 DOM 의 절 → 같은 {key, title, html} 꼴) · 탭 줄 없으면(범위 밖) 손 0 · 켬/끔은 단추 속성만(그릴 때 panelTabsHTML 과 같은 값) */
+export function refreshPanelTabs(panel = propPanel) {
+  const btn = panel?.querySelector?.('.prop-panel-tabs [data-rp-tab="component"]'); if (!btn) return;
+  const has = panelHasComp([...panel.querySelectorAll('.prop-section[data-sec]')].map((e) => ({ key: e.dataset.sec, title: e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(), html: e.innerHTML })));
+  btn.disabled = !has;
+  if (has) { btn.removeAttribute('aria-disabled'); btn.removeAttribute('title'); } else { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('title', COMP_NONE_WHY); if (_tab === 'component') _setPanelTab('design'); }
+}
+if (typeof window !== 'undefined') window.refreshPanelTabs = refreshPanelTabs;   // 클래식·증강 길(placeTextPanelSection)이 이름 import 없이 부름
 function _setPanelTab(k) {
   _tab = k;
   propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => { const on = b.dataset.rpTab === k; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });

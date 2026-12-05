@@ -131,14 +131,58 @@ test('S6 prop-hint ≤ 2 · 라벨과 같은 title 0 — 블럭·글자 줄·그
       };
     });
   }
-  /* L2 — 양성대조가 «설 수 있는» 상태: 글자 줄은 이미 2(요약 + 「줄이면 잘린…」) ⇒ 지운 힌트 하나를 되살리면 3 → 빨강. */
-  expect(out.text.hints, '[전제] 글자 줄 상태 = 힌트 2(꽉 참)').toBe(2);
+  /* L2 — 옛 전제: 글자 줄 = 2(요약 + 「줄이면 잘린…」 · 꽉 참). ★342 요청 바뀜 · 지디 허락(현빈 12478) — 「줄이면 잘린…」을 걷어 이제 요약 1 뿐.
+     «≤ 2» 단언은 그대로 · 걷힌 힌트가 돌아오면 이 전제(1)가 빨강 — 342 문구 자체는 grid-panel-hints-align-row H1 이 지킨다. */
+  expect(out.text.hints, '[전제] 글자 줄 상태 = 힌트 1(요약 · 342 걷힘 뒤)').toBe(1);
   for (const [n, r] of Object.entries(out)) {
     expect(r.hints, `★${n}: prop-hint ${r.hints} > 2`).toBeLessThanOrEqual(2);
     expect(r.dupTitle, `★${n}: 라벨을 되풀이하는 title`).toEqual([]);
   }
   expect(errs).toEqual([]);
 });
+
+/* S6b ★342 요청 바뀜 · 지디 허락(현빈 12478 · 지디 (가) 261205) — grid · duo · infographic «글자 줄» 상태에 342 두 문구 0.
+ *   전제 = 힌트 1(줄 요약 span#grd-line-summary — 342 문구 아님 · 다른 칸 · 요청 밖) · «≤ 2» 는 S6 그대로.
+ *   H1(grid-panel-hints-align-row)은 블럭 상태만 잰다 → 글자 줄 상태는 여기서. 패널은 showGridProperties 로 연다(누름 0).
+ *   양성대조: 바탕 67612f6bf(342 전) = 「줄이면 잘린 칸 내용은 사라진다」가 남아 빨강. */
+async function kindScene(page, add) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async (add) => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); window.deselectAll?.(); const sec = c.querySelector('.section-block'); window.selectSection(sec);
+    const before = new Set(sec.querySelectorAll('.grid-block')); (0, eval)(add);
+    const b = [...sec.querySelectorAll('.grid-block')].find((x) => !before.has(x)); if (!b) throw new Error('새 grid-block 없음');
+    b.id = 'kG';
+  }, add);
+  return errs;
+}
+const HINT342 = /잘린 칸 내용|내용이 크면 늘어난다/;
+for (const [name, mk] of [['grid', (p) => scene(p)], ['duo', (p) => kindScene(p, 'window.addDuoBlock()')], ['infographic', (p) => kindScene(p, 'window.addInfographicBlock()')]]) {
+  test(`S6b ${name} 글자 줄 상태 — 342 두 문구 0 · 힌트 1(줄 요약) · ≤ 2`, async ({ page }) => {
+    const errs = await mk(page);
+    const addr = await page.evaluate(() => {   // 모델에서 첫 글자 줄(text 가 있는 줄)
+      const m = window.getGridModel(document.getElementById('kG'));
+      for (let r = 0; r < m.cells.length; r++) for (let c = 0; c < m.cells[r].length; c++) {
+        const li = (m.cells[r][c].lines || []).findIndex((l) => typeof l?.text === 'string');
+        if (li >= 0) return { r, c, li };
+      }
+      return null;
+    });
+    expect(addr, '[전제] 글자 줄이 있다').not.toBe(null);
+    await open(page, addr);
+    const r = await page.evaluate((src) => {
+      const body = document.querySelector('#panel-right .panel-body'); const hs = [...body.querySelectorAll('.prop-hint')];
+      return { typo: !!body.querySelector('[data-sec="typography"] #grd-typo-size-number'), n: hs.length,
+        summary: hs.length === 1 && hs[0].id === 'grd-line-summary', h342: hs.map((h) => h.textContent.trim()).filter((t) => new RegExp(src).test(t)) };
+    }, HINT342.source);
+    expect(r.typo, '[전제] 글자 줄 상태(Typography 크기 칸)').toBe(true);
+    expect(r.h342, '★342 두 문구 0').toEqual([]);
+    expect(r.n, '★prop-hint ≤ 2').toBeLessThanOrEqual(2);
+    expect({ n: r.n, summary: r.summary }, '[전제] 힌트 1 = 줄 요약').toEqual({ n: 1, summary: true });
+    expect(errs).toEqual([]);
+  });
+}
 
 /* S7 ★소유 제외는 «그릇» 단위다(U0b OWNERSHIP_EXEMPT_SCOPES · #grd-cell-body/#grd-line-body/#grd-rule-body) — 같은 컨트롤이 하위 접기 «밖»이면 빨강.
  *   양성대조 그 자체: 칸 여백 줄(#grd-cell-padding)을 몸통 밖(Content 절 몸 바로 아래)으로 옮기면 judgePanel 이 「소유 위반: grd-cell-padding」을 낸다.
