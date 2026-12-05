@@ -80,3 +80,16 @@ test('F4 [지킴] 옛 파일 바이트 무변 — 칠만·선 있는 벡터 · �
   await pick(page);
   expect(await page.evaluate(() => ({ plus: !!document.getElementById('vb-stroke-on'), width: !!document.getElementById('vb-stroke-w-num') })), '★선 있는 벡터 = 옛 편집(굵기 칸) · ＋ 없음').toEqual({ plus: false, width: true });
 });
+
+test('F5 ★좁은 리뷰 ① 뿌리에 옛 filter 든 벡터(옛 setFxShadow 꼴) — 그림자 켬 = 한 겹(.vb-inner 만) · ✕ = 0 겹', async ({ page }) => {
+  await scene(page, FILL_SVG);
+  await page.evaluate(() => { const b = document.getElementById('V'); b.style.filter = 'drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5))'; window.clearHistory?.(); });   // 장면: 옛 판이 블럭 뿌리에 남긴 filter(키 없음)
+  await pick(page);
+  await hasPlus(page);
+  await addFx(page, 'shadow');
+  const on = await shadowState(page);
+  expect({ inner: on.inner, root: on.root, key: on.key }, '★켬 = 한 겹(.vb-inner drop-shadow · 뿌리 옛 filter 지움)').toEqual({ inner: true, root: '', key: 'on' });
+  await page.locator('#vb-fxsh-del').click();
+  const off = await shadowState(page);
+  expect({ inner: off.inner, root: off.root }, '★✕ = 0 겹(.vb-inner · 뿌리 둘 다 filter 없음)').toEqual({ inner: false, root: '' });
+});
