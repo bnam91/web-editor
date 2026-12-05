@@ -169,6 +169,7 @@ export function refreshPanelTabs(panel = propPanel) {
   btn.disabled = !has;
   if (has) { btn.removeAttribute('aria-disabled'); btn.removeAttribute('title'); } else { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('title', COMP_NONE_WHY); if (_tab === 'component') _setPanelTab('design'); }
 }
+if (typeof window !== 'undefined') window.refreshPanelTabs = refreshPanelTabs;   // 클래식·증강 길(placeTextPanelSection)이 이름 import 없이 부름
 function _setPanelTab(k) {
   _tab = k;
   propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => { const on = b.dataset.rpTab === k; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
