@@ -57,7 +57,7 @@ const box = (page) => page.evaluate(() => { const e = document.getElementById('t
   return { r: [r.left, r.top, r.width, r.height].map((v) => Math.round(v)), ov: e.dataset.overlayBlock || null, sw: e.style.width, mw: e.style.maxWidth, dw: e.dataset.width ?? null, par: e.parentElement?.id || e.parentElement?.className || null,
     prev: e.previousElementSibling?.id || null, ml: e.style.marginLeft, mt: getComputedStyle(e).marginTop, secH: Math.round(sec.getBoundingClientRect().height), up: top('tfUp'), dn: top('tfDn') }; });
 const bdiff = (a, b) => { if (a === b) return null; let i = 0; while (i < a.length && a[i] === b[i]) i++; let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
-  return { at: i, pre: a.slice(Math.max(0, i - 80), i), a: a.slice(i, a.length - j), b: b.slice(i, b.length - j) }; };   // 다른 토막 그대로(고정 창 0)
+  return { at: i, pre: a.slice(Math.max(0, i - 120), i), a: a.slice(i, a.length - j), b: b.slice(i, b.length - j), post: a.slice(a.length - j).slice(0, 120) }; };   // 다른 토막 그대로 + 앞뒤 맥락(고정 창 0)
 const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 1);
 const toggle = async (page) => {
   await page.evaluate(() => { const tb = document.querySelector('#tfW .text-block'); window.selectBlock?.(tb.id || 'tfW'); window.showTextProperties(tb); });
@@ -76,6 +76,7 @@ for (const kind of ['V1', 'V2', 'V3', 'V4', 'V5']) {
     console.log(`[${kind} 왕복 바이트 차]`, JSON.stringify(bdiff(s0, s2)));
     const ids = newAnchors(s0, s2), inner = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)?.classList.contains('section-inner') ?? null), ids);
     expect([ids.length <= 1, inner.every(Boolean)], `[허용] 새 id = section-inner 의 anchor_* 하나까지 ${JSON.stringify({ ids, inner })}`).toEqual([true, true]);
+    console.log(`[${kind} 허용 id 걷은 뒤 차]`, JSON.stringify({ ids, d: bdiff(s0, stripIds(s2, ids)) }));   // :79 빨강 까닭 읽기(탑 부탁)
     expect(stripIds(s2, ids) === s0, '★켬 → 끔 왕복 뒤 저장 바이트(캔버스 직렬화) = 켜기 전 · 허용 차 = section-inner anchor id 하나(지디 덧 ② · (가))').toBe(true);
     console.log(`[${kind} 실측]`, JSON.stringify({ b0, b1, b2 }));
     expect(b1.ov, '[전제] 켬 = 표식').toBe('true');
