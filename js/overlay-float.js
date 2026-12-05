@@ -324,7 +324,13 @@ function _floatRotationDeg(posEl) {
      그 밖은 style.width 만 굳히고 원래 inline 값을 overlayPrevWidth 에 적어 둔다. */
 function _freezeWidth(posEl) {
   if (posEl.dataset.textFrame === 'true') {
-    if (posEl.dataset.width) return;   // 원래 수동 너비가 있으면 건드리지 않는다
+    if (posEl.dataset.width) {   // 원래 수동 너비가 있으면 그 값(dataset.width · style.width)은 건드리지 않는다
+      /* IAL-WIDTH-CHANGES-ON-TOGGLE-01(현빈 12524 · 사본 tb_hutg1_7gn16xg) — 저장 폭이 흐름에서 max-width:100% 로 깎여 보이면(822 → 700) 띄우는 순간 섹션 기준으로 풀려 저장 폭으로 커졌다.
+         ⇒ 띄우는 동안만 max-width 를 «보이던 폭»으로 · 끄면 _unfreezeWidth 첫머리가 되돌림(저장 폭 값 손 0 · 왕복 바이트 그대로) */
+      const vw = Math.round(posEl.offsetWidth), sw = parseFloat(posEl.style.width);
+      if (vw > 0 && sw > vw + 0.5) { posEl.dataset.overlayPrevMaxWidth = posEl.style.maxWidth || ''; posEl.style.maxWidth = vw + 'px'; posEl.dataset.overlayCapWidth = posEl.style.maxWidth; }
+      return;
+    }
     const w = Math.round(posEl.offsetWidth);
     if (w > 0) {
       posEl.style.width = w + 'px';
@@ -400,6 +406,10 @@ function _unfreezeMargins(posEl) {
       그 파일 주석의 「세트 규약」) 이지 우리가 베껴 둔 옛 문자열이 아니다.
    반환 true = «마진까지 이 함수가 이미 정했다»(호출부는 _unfreezeMargins 를 건너뛴다). */
 function _unfreezeWidth(posEl) {
+  if (posEl.dataset.overlayCapWidth !== undefined) {   // IAL-WIDTH — _freezeWidth 가 건 «보이던 폭» 상한: 우리가 넣은 그대로일 때만 되돌림(그 사이 손잡이 등이 바꿨으면 그 값이 이긴다)
+    if ((posEl.style.maxWidth || '') === posEl.dataset.overlayCapWidth) posEl.style.maxWidth = posEl.dataset.overlayPrevMaxWidth || '';
+    delete posEl.dataset.overlayCapWidth; delete posEl.dataset.overlayPrevMaxWidth;
+  }
   if (posEl.dataset.overlayIntroducedWidth !== 'true') return false;
   const frozen = (posEl.dataset.overlayFrozenWidth || '').trim();
   const nowW   = (posEl.style.width || '').trim();
