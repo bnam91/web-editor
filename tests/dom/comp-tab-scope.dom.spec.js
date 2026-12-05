@@ -13,10 +13,13 @@ const { bootApp } = require('./_root-harness.js');
 test.describe.configure({ mode: 'serial' });
 const SCOPE = ['01', '02', '03', '04', '05', '06', '07', '08', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '26', '28', '56', '69', '70', '71', '74', '75'];
 const CALL = 'if (propPanel.querySelector) mountPanelTabs(block, sections);';
-/* 409② 전 = 탭 부르기 한 줄 걷은 _panel-frame.js 를 하네스 overlay 로 실음(route 덧대기 ⛔ — 하네스 route 가 나중이라 먼저 돌아 못 끼움 · 수지맥 hit 0 실측) */
+/* 409② 전 = 고정 판 64715cd95(범위 고침 앞 · 탭 부르기 한 줄 그대로 있는 판)의 _panel-frame.js 에서 그 한 줄만 걷어 하네스 overlay 로 실음
+ *  ⛔지금 나무 파일 ✗(고침이 그 줄을 범위 조건으로 바꿈 → 수지맥 pin.n 0 실측) · ⛔route 덧대기 ✗(하네스 route 가 나중이라 먼저 돎 → hit 0 실측) */
 const { ROOT } = require('./_root-harness.js');
+const { execFileSync } = require('child_process');
+const PIN = '64715cd95';
 function pinOld() {
-  const s = fs.readFileSync(path.join(ROOT, 'js/props/_panel-frame.js'), 'utf8');
+  const s = execFileSync('git', ['show', PIN + ':js/props/_panel-frame.js'], { cwd: ROOT, encoding: 'utf8' });
   return { n: s.split(CALL).length - 1, overlay: new Map([['/js/props/_panel-frame.js', Buffer.from(s.split(CALL).join(''))]]) };
 }
 const ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='currentColor'/></svg>";
@@ -140,7 +143,7 @@ GROUPS.forEach((grp, gi) => {
     await page.setViewportSize({ width: 1500, height: 1100 });
     const old = await browser.newPage(); await old.setViewportSize({ width: 1500, height: 1100 });
     const pin = pinOld();
-    expect(pin.n, '[전제] 핀 파일 = 탭 부르기 한 줄 걷음').toBe(1);
+    expect(pin.n, '[전제] 핀 파일(' + PIN + ') = 탭 부르기 한 줄 걷음').toBe(1);
     await bootApp(page); await bootApp(old, { overlay: pin.overlay });
     const bad = [], errs = [];
     for (const st of grp) {
