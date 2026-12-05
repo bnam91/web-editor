@@ -99,3 +99,72 @@ test('A1 그리드 고른 뒤 칸 클릭 ×5 — frame-entered 붙였다 떼기�
     '[양성] 직접 부르면 표시 1 · 예약 true').toEqual({ saving: 1, dirty: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* A2 — 384 미카사 78판 E3(GRADE-0914a-78.md E 절 · 대성 261205): 칸 «안 블럭»(사각형·글·이미지) 클릭마다 0.5초 안 proj.json 저장
+ *   (바이트 같음 · diff = updatedAt 하나 · 그리드·칸·경로·그리드 밖 블럭 클릭 = 0) — A1 은 칸만 쟀고 칸 안 블럭은 안 쟀다.
+ *   잼(고정 대기 0): 블럭마다 «고른 것 없음 → 블럭 클릭» — 클릭 창 scheduleAutoSave 수 · hasUnsavedChanges · 감시가 «편집»으로 센 변이(DBG)
+ *   ⇒ [양성] 칸 안 글에 한 자 넣기 → 그 저장(saveProject)이 올 때까지 expect.poll ⇒ 클릭부터 그때까지 saveProject = 양성 몫 1 하나뿐
+ *     (scheduleAutoSave 밖 길로 바로 쓰는 저장도 이 수로 잡힌다) */
+test('A2 칸 안 블럭(사각형·글·이미지) 클릭 — 저장 0 · [양성] 글 한 자 = 저장 1', async ({ page }) => {
+  const errs = await boot(page);
+  const s = await page.evaluate(async () => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove());
+    await window.addSection(); const sec = c.querySelector('.section-block'); sec.querySelectorAll('[data-text-frame]').forEach((t) => t.remove());
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const id = window.addFrameGrid({ cols: 3, rows: 1, colGap: 40, cellPad: 24 }); const h = document.getElementById(id);
+    const KIND = '.shape-block, .text-block, .asset-block';
+    const put = (k, fn, nid) => { window.deselectAll(); window.selectSection(sec); window._activeFrame = h.children[k];
+      const before = new Set(c.querySelectorAll(KIND)); fn(); const n = [...c.querySelectorAll(KIND)].find((e) => !before.has(e)); if (n) n.id = nid; return n; };
+    put(0, () => window.addShapeBlock('rectangle'), 'bR');
+    put(1, () => window.addTextBlock('body', { content: '칸 글' }), 'bT');
+    put(2, () => { const cv = document.createElement('canvas'); cv.width = 120; cv.height = 80; const g = cv.getContext('2d'); g.fillStyle = '#58a'; g.fillRect(0, 0, 120, 80);
+      window.addAssetBlock(null, { imgSrc: cv.toDataURL('image/png') }); }, 'bI');
+    window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null;
+    const ind = document.getElementById('autosave-indicator'); window.__cnt = { saving: 0 };
+    if (ind) { const d = Object.getOwnPropertyDescriptor(Element.prototype, 'className');
+      Object.defineProperty(ind, 'className', { configurable: true, get() { return d.get.call(this); }, set(v) { if (v === 'saving') { window.__cnt.saving++; (window.__sv ||= []).push(Date.now()); } d.set.call(this, v); } }); }
+    // DBG — 감시 판정(save-load.js:2816 meaningful)과 같은 거름의 «겉»: class 아님 · 섹션 툴바 아님 · #canvas 자체 아님
+    window.__mut = []; new MutationObserver((ms) => ms.forEach((m) => {
+      if (m.type === 'attributes' && m.attributeName === 'class') return;
+      const el = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!el || el.closest('.section-toolbar') || (m.type === 'attributes' && el.id === 'canvas')) return;
+      const nm = (n) => n.nodeType === 1 ? `${n.tagName.toLowerCase()}#${n.id || ''}.${String(n.className || '').split(' ').slice(0, 2).join('.')}` : n.nodeName;
+      window.__mut.push(m.type === 'attributes' ? `attr ${m.attributeName} ${nm(el)} ${JSON.stringify(m.oldValue)}→${JSON.stringify(el.getAttribute(m.attributeName))}`.slice(0, 220)
+        : m.type === 'childList' ? `child ${nm(el)} +[${[...m.addedNodes].map(nm).join(',')}] -[${[...m.removedNodes].map(nm).join(',')}]`.slice(0, 220) : `text ${nm(el)}`);
+    })).observe(c, { subtree: true, attributes: true, attributeOldValue: true, childList: true, characterData: true });
+    const at = (x) => document.getElementById(x)?.closest('[data-grid-cell]') ? [...h.children].indexOf(document.getElementById(x).closest('[data-grid-cell]')) : -1;
+    return { host: id, where: [at('bR'), at('bT'), at('bI')], ind: !!ind };
+  });
+  expect(s.ind, '[전제] #autosave-indicator 있음').toBe(true);
+  expect(s.where, '[전제] 사각형·글·이미지 = 칸 1·2·3').toEqual([0, 1, 2]);
+  await page.evaluate((hid) => document.getElementById(hid).scrollIntoView({ block: 'center', behavior: 'instant' }), s.host);
+  // 장면 꾸밈 저장 + 그 썸네일 끝(A1 과 같은 까닭 · 같은 기다림)
+  await expect.poll(() => page.evaluate(() => { const sv = window.__sv || []; if (!sv.length) return false; const t = Math.max(...sv);
+    return window.__saves.some((x) => x.k === 'saveProjectMeta' && x.at > t); }), { timeout: 45000, intervals: [500], message: '[전제] 장면 몫 썸네일 찍힘' }).toBe(true);
+  { const key = async () => `${await tsNow(page)}|${await page.evaluate(() => window.__saves.length)}`;
+    let prev = null, still = 0;
+    await expect.poll(async () => { const k = await key(); still = k === prev ? still + 1 : 0; prev = k; return still; },
+      { timeout: 20000, intervals: [500], message: '[전제] 장면 저장 끝남(2초 조용)' }).toBeGreaterThanOrEqual(4); }
+  expect(await page.evaluate(() => window.hasUnsavedChanges()), '[전제] 클릭 전 저장 예약 없음').toBe(false);
+
+  const saves0 = await page.evaluate(() => window.__saves.length);
+  const per = {};
+  for (const [k, id] of [['rect', 'bR'], ['text', 'bT'], ['image', 'bI']]) {
+    await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; }); await frames2(page);
+    const r = await page.evaluate((id) => { const e = document.getElementById(id).getBoundingClientRect(); return { x: e.left + e.width / 2, y: e.top + e.height / 2 }; }, id);
+    const a = await page.evaluate(() => { window.__mut.length = 0; return window.__cnt.saving; });
+    await page.mouse.click(r.x, r.y); await frames2(page);
+    const got = await page.evaluate((id) => ({ sel: document.getElementById(id).classList.contains('selected'), saving: window.__cnt.saving, dirty: window.hasUnsavedChanges(), mut: window.__mut.slice(0, 12) }), id);
+    expect(got.sel, `[전제] ${k} 첫 클릭 = 그 블럭 고름`).toBe(true);
+    per[k] = { click: got.saving - a, dirty: got.dirty, mut: got.mut };
+  }
+  // [양성] 칸 안 글 한 자(타이핑 대신 글 노드에 덧붙임 = 감시가 보는 같은 변이) → 그 저장이 올 때까지
+  await page.evaluate(() => { window.deselectAll(); const t = document.getElementById('bT'); const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); let n = null; while (w.nextNode()) n = w.currentNode; n.data += '!'; });
+  await expect.poll(() => page.evaluate((n) => window.__saves.slice(n).filter((x) => x.k === 'saveProject').length, saves0), { timeout: 15000, intervals: [250], message: '[양성] 글 한 자 → saveProject' }).toBeGreaterThanOrEqual(1);
+  const newSaves = await page.evaluate((n) => window.__saves.slice(n).map((x) => `${x.k}@${x.at}`), saves0);
+  const brief = Object.fromEntries(Object.entries(per).map(([k, v]) => [k, { click: v.click, dirty: v.dirty }]));
+  const msg = `DBG ${JSON.stringify({ per, newSaves })}`;
+  expect(brief, msg).toEqual({ rect: { click: 0, dirty: false }, text: { click: 0, dirty: false }, image: { click: 0, dirty: false } });
+  expect(newSaves.filter((x) => x.startsWith('saveProject@')).length, `클릭 몫 저장 0 · 양성 몫 1 ${msg}`).toBe(1);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
