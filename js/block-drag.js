@@ -394,8 +394,9 @@ function _modalEndEdit(block, host) {
    ★글자 읽기는 ★`mdlReadText`(drag-utils.js) ★한 벌을 ★그대로 쓴다 — ⛔제 사본을 만들지 않는다
      (인용구 글덩이는 ★줄당 `<div class="tb-qt-line">` 이라 ★모달 슬롯과 ★같은 꼴 = 블록 경계가 `\n`).
    ★372(현빈 12173③ · 0914_t10) — 부분 서식(HTML)도 여기서 같이 커밋한다(모달과 같은 꼴 · 옛 «c1-② 범위» 문장 걷음). */
-function _quoteEndEdit(block, host) {
+function _quoteEndEdit(block, host, ev = null) {
   if (host.getAttribute('contenteditable') !== 'true') return;
+  const intoPanel = isBlurIntoPanel(ev);             // 372 D3 — ★render 전에 잰다(render 가 host=ev.target 를 떼면 false 로 뒤집힌다)
   host.setAttribute('contenteditable', 'false');
   host.removeAttribute('draggable');
   block.classList.remove('editing');
@@ -421,7 +422,9 @@ function _quoteEndEdit(block, host) {
        ★★2026-10-11 현빈 1011t1a-2 로 ★«내용» ★입력칸(옛 `#qt-text`)이 ★사라져 ★따라올 것이 ★★하나 줄었다
          ⇒ ★이 호출의 ★까닭은 ★그 ★한 칸으로 ★좁아졌다(⛔없어진 칸 이름을 ★여기 ★남겨 두지 않는다).
        ⛔안 고른 블럭에서 부르지 마라 — ★남의 패널을 ★덮는다. */
-    if (block.classList.contains('selected')) window.showQuoteProperties?.(block);
+    /* 372 D3 — 패널 단추를 눌러 난 blur(mousedown)면 다시 그리지 않는다: 그리면 누른 단추가 떨어져 click 이 안 닿는다(첫 편집 B·H 무반응).
+       그 단추의 적용이 제 커밋으로 블럭·패널을 따라 맞춘다 · 저장 선택은 RETAIN(.quote-block)이 오프셋으로 옮겨 단다. */
+    if (block.classList.contains('selected') && !intoPanel) window.showQuoteProperties?.(block);
     window.scheduleAutoSave?.();
   }
 }
@@ -2949,7 +2952,7 @@ function bindBlock(block) {
       host._qtWasPh = !!host.querySelector('[data-is-placeholder="true"]');
       if (!host._qtEditBound) {
         host._qtEditBound = true;
-        host.addEventListener('blur', () => _quoteEndEdit(block, host));
+        host.addEventListener('blur', (ev) => _quoteEndEdit(block, host, ev));
         host.addEventListener('keydown', ev => {
           if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); host.blur(); }
         });
