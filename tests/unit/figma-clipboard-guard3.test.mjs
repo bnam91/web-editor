@@ -114,10 +114,14 @@ test('K1 decodeFigmaInWorker — 시간 넘음 끊기 · 답 · 못 읽음', asy
 test('P1 블럭 예산은 붙여넣기 전체 공용 — 50 프레임 × 2000 사각 → 블럭 ≤ BLOCK_MAX · blocksDropped', () => {
   const frames = Array.from({ length: 50 }, (_, i) => frame(i + 1));
   const rects = frames.flatMap((f, i) => Array.from({ length: 2000 }, (_, k) => rect(i * 2000 + k, f.guid)));
-  const t = Date.now();
+  /* TIME-ASSERTS-REST-01(지디 GO · 118) — 시간 대신 일 양: 걸음 = visible 읽기(노드마다 한 번) · 지은 블럭 = 사각 size 읽기(_leaf 는 예산 검사 뒤에만 읽음) */
+  let steps = 0; const built = new Set();
+  for (const n of [...frames, ...rects]) Object.defineProperty(n, 'visible', { get() { steps++; return true; } });
+  for (const n of rects) { const sz = n.size; Object.defineProperty(n, 'size', { get() { built.add(n); return sz; } }); }   // 폭·높이 두 번 읽으니 사각 수로
   const r = M.figmaClipToFrames({ nodeChanges: [page, ...frames, ...rects] });
-  assert.ok(Date.now() - t < 2000, `${Date.now() - t}ms`);
   assert.ok(M.BLOCK_MAX === 5000);
+  assert.ok(steps <= 2 * (frames.length + rects.length), `걸음이 노드 수 수준 아님 — visible 읽기 ${steps}(노드 ${frames.length + rects.length})`);   // 옛 «2초 안»
+  assert.ok(built.size <= M.BLOCK_MAX, `예산 넘어 블럭을 지음 — 사각 ${built.size} 개(예산 ${M.BLOCK_MAX})`);
   const total = r.frames.reduce((s, f) => s + f.children.length, 0);
   assert.equal(total, M.BLOCK_MAX);
   assert.equal(r.blocksDropped, 50 * 2000 - M.BLOCK_MAX);
