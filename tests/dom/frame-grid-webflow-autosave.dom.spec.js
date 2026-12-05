@@ -168,3 +168,38 @@ test('A2 칸 안 블럭(사각형·글·이미지) 클릭 — 저장 0 · [양�
   expect(newSaves.filter((x) => x.startsWith('saveProject@')).length, `클릭 몫 저장 0 · 양성 몫 1 ${msg}`).toBe(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* A3 [지킴] 384 고침의 자 — 자동저장 meaningful(save-load.js:2816)이 세대 규칙 _attrDiffIsNonEdit(:2791)를 같이 본다:
+ *   draggable «같은 값 다시 쓰기»(false→false · true→true) · true↔false 뒤집힘 = 저장 예약 0 · [양성] 칸에 data- 속성 하나 = 예약 1(거름이 통째가 아니다)
+ *   변이는 window.__canvasGen()(:2843 · takeRecords → 같은 처리기)로 «그 자리에서» 흘린다 — 기다림 0. */
+test('A3 [지킴] draggable 같은 값·뒤집힘 = 저장 예약 0 · [양성] data- 속성 = 예약', async ({ page }) => {
+  const errs = await boot(page);
+  const s = await page.evaluate(async () => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove());
+    await window.addSection(); const sec = c.querySelector('.section-block'); sec.querySelectorAll('[data-text-frame]').forEach((t) => t.remove());
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const id = window.addFrameGrid({ cols: 2, rows: 1, colGap: 40, cellPad: 24 }); const h = document.getElementById(id);
+    window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null;
+    const ind = document.getElementById('autosave-indicator'); window.__cnt = { saving: 0 };
+    if (ind) { const d = Object.getOwnPropertyDescriptor(Element.prototype, 'className');
+      Object.defineProperty(ind, 'className', { configurable: true, get() { return d.get.call(this); }, set(v) { if (v === 'saving') window.__cnt.saving++; d.set.call(this, v); } }); }
+    return { host: id, c0: h.children[0].id, ind: !!ind, live: window.__canvasGen?.() != null, dr: [h.children[0].getAttribute('draggable'), h.getAttribute('draggable')] };
+  });
+  expect(s.ind, '[전제] #autosave-indicator 있음').toBe(true);
+  expect(s.live, '[전제] 감시 산다(__canvasGen 이 기록을 그 자리에서 흘린다)').toBe(true);
+  expect(s.dr, '[전제] 칸 draggable=false(block-drag.js:3028) · 호스트 = true').toEqual(['false', 'true']);
+  // 장면 저장 예약이 다 빠질 때까지(디바운스 1500ms 뒤 쓰기 · 상태로)
+  await expect.poll(() => page.evaluate(() => window.hasUnsavedChanges()), { timeout: 15000, intervals: [250], message: '[전제] 장면 저장 끝' }).toBe(false);
+  const step = (fn) => page.evaluate(({ fn, s }) => { window.__canvasGen(); const n = window.__cnt.saving;
+    (0, eval)(`(s) => { ${fn} }`)(s); window.__canvasGen(); return { saving: window.__cnt.saving - n, dirty: window.hasUnsavedChanges() }; }, { fn, s });
+  const got = {
+    cellSame: await step(`document.getElementById(s.c0).setAttribute('draggable', 'false');`),
+    hostSame: await step(`document.getElementById(s.host).setAttribute('draggable', 'true');`),
+    hostFlip: await step(`const h = document.getElementById(s.host); h.setAttribute('draggable', 'false'); h.setAttribute('draggable', 'true');`),
+    cellDrop: await step(`const k = document.getElementById(s.c0); k.removeAttribute('draggable'); k.setAttribute('draggable', 'false');`),
+  };
+  expect(got, JSON.stringify(got)).toEqual({ cellSame: { saving: 0, dirty: false }, hostSame: { saving: 0, dirty: false }, hostFlip: { saving: 0, dirty: false }, cellDrop: { saving: 0, dirty: false } });
+  expect(await step(`document.getElementById(s.c0).setAttribute('data-a3', '1');`), '[양성] data- 속성 = 편집(예약 1)').toEqual({ saving: 1, dirty: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

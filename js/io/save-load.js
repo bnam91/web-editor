@@ -2814,6 +2814,9 @@ function _autoSaveObserverHandle(mutations) {
   for (const m of mutations) if (!_isGenNeutral(m)) { _canvasGen++; break; }   // 같은 꼭대기냐만 본다 — 수가 아니라 «올랐나»
   const meaningful = mutations.some(m => {
     if (m.type === 'attributes' && m.attributeName === 'class') return false;
+    /* 384 E3(미카사 78판 · 지디 261205) — 세대 규칙(_isGenNeutral)과 «한 판정»: draggable true/false 뒤집힘·같은 값 다시 쓰기(NON_EDIT_ATTRS) ·
+       NON_EDIT_CSSVARS 만 바뀐 style 은 저장도 편집 아님(바이트 같은 저장 = updatedAt 만 바뀜). ⛔새 목록 0 — non-edit-roster.js 하나. */
+    if (m.type === 'attributes' && m.target.nodeType === 1 && (_attrDiffIsNonEdit(m) || (m.attributeName === 'style' && _styleDiffIsNonEditOnly(m)))) return false;
     // [P-A1″] 저장에서 지워지는 «UI 장식»의 생성/제거는 편집이 아니다 — 같은 목록을 본다.
     if (_isNonContentUiMutation(m)) return false;
     // ★★파티클 «움직임»은 편집이 아니다 (v1.5 ⑴ · 2026-10-09).
