@@ -61,7 +61,7 @@ export function showVectorProperties(block) {
     sections: [
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 숫자 칸 id·범위·dataset.w/h 무변 · 비율 사슬 기본 끔(dataset.ratioLock 다를 때만) */
       sec('size', layoutSizeRowHTML({ prefix: 'vb', chain: { on: ratioLockOn(block, false) },
-        w: { id: 'vb-w', value: w, min: 10, max: 1200 }, h: { id: 'vb-h', value: h, min: 10, max: 2000 } })),
+        w: { id: 'vb-w', value: w, min: 10, max: 1200 }, h: { id: 'vb-h', value: h, min: 10, max: 2000 }, std: true }), { std: true }),   // 409 ⑥ 표준 꼴(지디 · data-std-form · ③ 꼴)
       sec('appearance', appearanceSectionHTML({ prefix: 'vb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'vb' }) }),   // 표준 Appearance A4 — Opacity 만(새 절)
       // 옛 「Path」 절 → 패스 편집=Content · 선 두께=Stroke · 닫힌 패스 채움=Fill(색 옆)
       sec('content', hasPen ? `
