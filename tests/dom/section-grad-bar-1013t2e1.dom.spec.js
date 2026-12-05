@@ -13,6 +13,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { secFx, secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-bg-mesh · #sec-bg-note 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(같은 숨은 단추를 누름)
 
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const sec = (id, extra = '') => `<div class="section-block" id="${id}" data-section="1" ${extra}><div class="section-hitzone"></div><div class="section-inner" style="padding-left:40px;padding-right:40px"><div class="gap-block" data-type="gap" style="height:240px"></div></div></div>`;
@@ -105,10 +106,10 @@ test('B4 메시를 켜면 거두고 끄면 돌아온다 · 배경 그림이 있�
   const errs = await setup(page);
   await selectSection(page, 'gG');
   await expect.poll(async () => (await bars(page)).length).toBe(1);
-  await page.click('#panel-right #sec-bg-mesh');
+  await secFx(page, 'sec-bg-mesh');
   await expect.poll(() => page.evaluate(() => !!document.getElementById('gG').dataset.bgMesh), '★전제: 메시가 켜졌다').toBe(true);
   await expect.poll(async () => (await bars(page)).length, '메시 = 바 0').toBe(0);
-  await page.click('#panel-right #sec-bg-mesh');
+  await secFx(page, 'sec-bg-mesh');
   await expect.poll(async () => (await bars(page)).map((b) => b.owner), '메시를 끄면 그라데이션 바가 돌아온다').toEqual(['gG']);
   await selectSection(page, 'gI');
   expect(await page.evaluate(() => document.getElementById('gI').dataset.bg), '★전제: 그림 섹션에도 그라데이션 값이 있다').toBe(GR);

@@ -35,14 +35,18 @@ test('Q10 ★Background Image 아래 «한 줄» — 이미지 선택 · 라이�
     const same = !!rows[0] && rows.every((x) => x === rows[0]);
     const top = ['sec-bg-img-btn', 'sec-bg-chk-light', 'sec-bg-chk-dark'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().top));
     const prev = rows[0]?.previousElementSibling;
-    return { same, oneLine: Math.max(...top) - Math.min(...top) <= 2, label: prev?.textContent?.trim() };
+    return { same, oneLine: Math.max(...top) - Math.min(...top) <= 2, label: prev?.textContent?.trim() ?? null, shown: !!rows[0]?.getClientRects().length };
   });
-  expect(r).toEqual({ same: true, oneLine: true, label: 'Background Image' });
+  /* ★기대 바뀜(409 ④ · 0b45e11bf · 지디 판정 ① (나) · 현빈 12313 · ④ F1) — 따로 선 [이미지 선택 | 라이트 · 다크] 줄 = 숨김(한 줄 그대로 · id·배선 남김 · 그 길 = 고르개 이미지 탭 409① = Q14·Q15 · picker-image-tone-modal) · 그 위 «Background Image» 라벨 = 그림 있을 때만 */
+  expect(r).toEqual({ same: true, oneLine: true, label: null, shown: false });
   expect(errs).toEqual([]);
 });
 
 test('Q11 ★Fill 절 안 배경 그림 = 색 칠 «위»(문서 순서 · 화면 위아래)', async ({ page }) => {
   const errs = await sectionPanel(page);
+  /* ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12313 · ④ F1) — «Background Image» 라벨 = 그림 있을 때만 ⇒ 섹션에 그림을 넣고 잰다(옛 = 빈 섹션에도 라벨) · 뜻(그림 칸이 색 칠 위) 그대로 */
+  await page.evaluate((b64) => { const s = document.getElementById('qS'); s.dataset.bgImg = 'data:image/png;base64,' + b64; window.showSectionProperties(s); }, PNG.toString('base64'));
+  await page.waitForSelector('#sec-bg-img-remove', { state: 'attached' });
   const r = await page.evaluate(() => {
     const fill = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
     const lab = [...fill.querySelectorAll('.prop-field-label')].find((e) => e.textContent.trim() === 'Background Image');

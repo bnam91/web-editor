@@ -34,6 +34,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
 
 /* ★★창 — ★공용 자리 ★하나다. ⛔회차마다 손으로 적지 마라.
    ★오늘 교훈: `text-gradient` 는 ★처방이 ★그 spec `:613` 주석에 ★이미 있었는데 ★G18 ★한 칸만 고쳐
@@ -128,7 +129,7 @@ test('D0 ㉠ ★전제 — ★칸이 섹션 패널에 ★있고 ★창 안이며
   await growViewport(page);
 
   /* ★★⑴ 칸이 ★거기 있나 — ⛔없으면 ★아래 전부가 ★뜻이 없다 */
-  const t = await reach(page, '#sec-fxpart-toggle');
+  const t = await reach(page, '#sec-fx-select');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select» — 들머리 = 드롭다운
   expect(t.found, '⛔★섹션 패널에 파티클 칸이 ★없다 — 여기서 멈춘다(발주의 그 칸이 안 붙었다)').toBe(true);
 
   /* ★★⑵ ★창 안인가 — ★오늘 7칸을 죽인 그 축 */
@@ -175,7 +176,7 @@ test('D0b ⑵ ★★«칸이 ★패널에 보인다» — ★섹션이면 ★있
   await expect(panel.locator('#sec-fxpart-toggle'),
     '⛔★섹션 패널에 ★파티클 칸이 ★없다 — ★★현빈이 본 ★그 결함이다').toHaveCount(1);
   /* ★사람이 ★읽는 글로도 ★보이나 — ⛔id 만 맞고 ★글이 비면 ★사람은 ★못 찾는다 */
-  await expect(panel.getByText('파티클', { exact: false }).first(),
+  await expect(panel.locator('#sec-fx-select:has(option:text("파티클"))'),   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select» — 글 = 보이는 드롭다운의 항목
     '★패널에 ★「파티클」 이라는 ★글이 ★안 보인다').toBeVisible();
 
   /* ★★⑵ ★자리 — ★「Background」 절 ★안인가 (★지디 2026-10-07 Q1 판정 ⒞ · ★앱에서 확인된 절 이름) */
@@ -219,7 +220,7 @@ test('D1 ㉡ ★양성 — ★누르면 층이 생기고 ★그 안에 ★노드
   await growViewport(page);
   expect((await drawn(page)).on, '★전제: 누르기 «전»에는 꺼져 있다').toBe(false);
 
-  await page.click('#sec-fxpart-toggle');          /* ★사람이 하는 그 동작 */
+  await secFxPart(page);   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(켜짐 = 카드 끄기 단추 그대로)          /* ★사람이 하는 그 동작 */
   await page.waitForTimeout(150);
 
   const d = await drawn(page);
@@ -249,7 +250,7 @@ test('D2 ㉢ ★음성 — ★끄면 층이 ★사라지고 ★dataset 에 ★�
   const errs = await setup(page);
   await growViewport(page);
 
-  await page.click('#sec-fxpart-toggle');
+  await secFxPart(page);   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(켜짐 = 카드 끄기 단추 그대로)
   await page.waitForTimeout(150);
   const on = await drawn(page);
   /* ★★전제 먼저 — ★켜진 적이 ★있어야 ★「사라졌다」가 ★증인이 된다 */
@@ -257,7 +258,7 @@ test('D2 ㉢ ★음성 — ★끄면 층이 ★사라지고 ★dataset 에 ★�
   expect(on.wraps, '★전제: 끄기 전에 층이 있다').toBe(1);
   expect(on.leftKeys.sort(), '★전제: 켜면 키 둘이 선다').toEqual(['fxParticles', 'fxParticlesSeed']);
 
-  await page.click('#sec-fxpart-toggle');          /* ★같은 단추가 ★끈다 */
+  await secFxPart(page);   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(켜짐 = 카드 끄기 단추 그대로)          /* ★같은 단추가 ★끈다 */
   await page.waitForTimeout(150);
 
   const off = await drawn(page);
@@ -272,7 +273,7 @@ test('D2 ㉢ ★음성 — ★끄면 층이 ★사라지고 ★dataset 에 ★�
   expect(off.leftKeys, `★끈 뒤 dataset 에 ★키가 남았다 (${off.leftKeys.join(',')}) — 저장본에 샌다. clearParticles 를 안 썼다`).toEqual([]);
 
   /* ★★다시 켤 수 있나 — ⛔끈 뒤 ★단추가 사라지면 ★되돌릴 길이 없다 */
-  const back = await reach(page, '#sec-fxpart-toggle');
+  const back = await reach(page, '#sec-fx-select');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select» — 다시 켜는 길 = 드롭다운
   expect(back.found, '★끈 뒤 ★켜는 단추가 ★사라졌다 — 다시 켤 길이 없다').toBe(true);
   expect(back.hits, '★끈 뒤 ★단추를 못 누른다').toBe(true);
 
@@ -285,7 +286,7 @@ test('D3 ㉣ ★★저장 왕복 — ★켠 뒤 저장→재로드 하면 ★같
   const errs = await setup(page);
   await growViewport(page);
 
-  await page.click('#sec-fxpart-toggle');
+  await secFxPart(page);   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(켜짐 = 카드 끄기 단추 그대로)
   await page.waitForTimeout(150);
   const before = await drawn(page);
   expect(before.on, '★전제: 저장하기 전에 켜져 있다').toBe(true);
@@ -337,7 +338,7 @@ test('D3 ㉣ ★★저장 왕복 — ★켠 뒤 저장→재로드 하면 ★같
 test('D4 ★프리셋·개수·모양을 ★만지면 ★그림이 ★따라 바뀐다', async ({ page }) => {
   const errs = await setup(page);
   await growViewport(page);
-  await page.click('#sec-fxpart-toggle');
+  await secFxPart(page);   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(켜짐 = 카드 끄기 단추 그대로)
   await page.waitForTimeout(150);
 
   /* ⑴ ★프리셋 — ★둘째 값으로 바꾼다(⛔이름을 적지 않는다 · KINDS 에서 읽는다) */
@@ -420,13 +421,13 @@ test(`D5 ★★작은 창(${SMALL_H}) — ★들머리는 ★창 안이고, ★�
   expect(got, `★전제 깨짐: 창이 ${got} 다 — 이 회차는 ★작은 창을 재야 한다`).toBe(720);
 
   /* ═══ ⑴ ★들머리 — ★굴리지 ★않고도 ★보이고 ★눌린다 ═══════════════════════ */
-  const t = await reach(page, '#sec-fxpart-toggle');
+  const t = await reach(page, '#sec-fx-select');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select» — 들머리 = 드롭다운
   expect(t.found, '★작은 창에서 ★칸이 ★없다').toBe(true);
   expect(t.inWindow, `★★들머리가 ★화면 밖이다 (중심 y=${t.cy} · 창=${t.innerH}) — ★굴리기 전에 ★찾을 수조차 없다`).toBe(true);
   expect(t.topTag, `★그 점의 맨 위가 ★null 이다 — ★화면 밖 (y=${t.cy}/${t.innerH})`).not.toBeNull();
   expect(t.hits, `★그 점의 맨 위가 ★남이다 (맨 위=${t.topTag})`).toBe(true);
 
-  await page.click('#sec-fxpart-toggle', { timeout: 5000 });
+  await secFxPart(page);   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(켜짐 = 카드 끄기 단추 그대로)
   await page.waitForTimeout(200);
   const d = await drawn(page);
   expect(d.on, '★작은 창에서 ★눌렀는데 ★안 켜졌다').toBe(true);
@@ -483,7 +484,7 @@ test('D6 ★★시안의 축 전수 — ★이름·순서가 맞고 ★하나하
      ★★단위(P11·P12·P13)는 ★«칸이 나는가»를 재고, ★여기는 ★«눌러서 ★값이 바뀌는가»를 잰다. */
   const errs = await setup(page);
   await growViewport(page);
-  await page.click('#sec-fxpart-toggle');
+  await secFxPart(page);   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(켜짐 = 카드 끄기 단추 그대로)
   await page.waitForTimeout(200);
 
   const panel = page.locator('#panel-right');
@@ -604,7 +605,7 @@ test('D7 ★★상한(MAX_COUNT)에서도 ★그려진다 — ★노드 수가 �
      ★★⛔안 재는 것: ★섹션 ★여럿(N개)에 깔릴 때의 ★프레임 — ★★미측정이다(그 수는 ★아무도 안 쟀다). */
   const errs = await setup(page);
   await growViewport(page);
-  await page.click('#sec-fxpart-toggle');
+  await secFxPart(page);   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(켜짐 = 카드 끄기 단추 그대로)
   await page.waitForTimeout(200);
 
   const max = await page.evaluate(() => window.ParticlesFx.MAX_COUNT);
@@ -658,7 +659,7 @@ test('D7 ★★상한(MAX_COUNT)에서도 ★그려진다 — ★노드 수가 �
 test('D8 ★색 칩 — ★색 하나당 자리 하나 ＋ ★✕ 는 칩보다 작고 쉴 때 안 보인다 ＋ ★토큰을 따라온다', async ({ page }) => {
   const errs = await setup(page);
   await growViewport(page);
-  await page.click('#sec-fxpart-toggle');
+  await secFxPart(page);   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(켜짐 = 카드 끄기 단추 그대로)
   await page.waitForTimeout(200);
 
   const box = page.locator('#sec-fxpart-colors');
@@ -749,7 +750,7 @@ test('D9 ★★속도 칸을 ★만지는 동안에도 ★멈춤 단추가 ★�
   await growViewport(page);
 
   /* ★켠다 — ⛔손으로 dataset 을 ★안 쓴다. ★사람이 누르는 ★그 단추다 */
-  await page.click('#sec-fxpart-toggle', { timeout: 5000 });
+  await secFxPart(page);   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(켜짐 = 카드 끄기 단추 그대로)
   await page.waitForTimeout(250);
   expect((await drawn(page)).on, '★전제: ★안 켜졌다').toBe(true);
 
@@ -835,7 +836,7 @@ const { ROOT: ROOT_c3 } = require('./_root-harness.js');
 test('D10 ★래칫(1020t2c3) — 그림이 난 파티클 절 안 프롭힌트 0 · 상태 알림은 소스에 · 불투명도/흔들림 칸은 산다', async ({ page }) => {
   const errs = await setup(page);
   await growViewport(page);
-  await page.click('#sec-fxpart-toggle');                      /* ★사람이 하는 그 동작 — 「파티클 켜기」 */
+  await secFxPart(page);   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(켜짐 = 카드 끄기 단추 그대로)                      /* ★사람이 하는 그 동작 — 「파티클 켜기」 */
 
   /* ⑴ 전제 — 켜졌다 · 절이 섰다 · ★그림이 났다(상태 알림 분기가 아니다) */
   await expect.poll(() => page.evaluate(() => !!window.hasParticles(document.getElementById('pS').dataset)),

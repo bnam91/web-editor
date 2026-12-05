@@ -14,6 +14,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { secFx, secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-bg-mesh · #sec-bg-note 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(같은 숨은 단추를 누름)
 
 const LABEL = 'Effects';   // ★기대 바뀜(섹션 보강 · PRS-02 현빈 GO 261122 · 8910 v117a) — 소제목 «Pattern & Effects» → «Effects» · 메시·노트·파티클 = 한 줄 세그먼트(#sec-fx-seg)
 const raf2 = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -41,10 +42,10 @@ const groups = (page) => page.evaluate(() => {
     if (!el) return undefined;
     let n = el;
     while (n.parentElement && !n.parentElement.classList.contains('prop-section') && !n.parentElement.classList.contains('prop-sec-body')) n = n.parentElement;
-    for (let p = n.previousElementSibling; p; p = p.previousElementSibling) if (p.classList.contains('prop-field-label')) return p.textContent.trim();
+    for (let p = n.previousElementSibling; p; p = p.previousElementSibling) { if (p.classList.contains('prop-field-label')) return p.textContent.trim(); if (p.id === 'sec-fx-row') return p.querySelector('.prop-label')?.textContent.trim(); }   // ★409 ④(0b45e11bf · 현빈 12381 · fill_v1.10) 묶음 머리 = 소제목 줄 → 한 줄 [Effects | 드롭다운]의 라벨
     return null;
   };
-  const labels = [...document.querySelectorAll('#panel-right .panel-body .prop-field-label')].map(l => l.textContent.trim());
+  const labels = [...document.querySelectorAll('#panel-right .panel-body :is(.prop-field-label, #sec-fx-group-label)')].map(l => l.textContent.trim());   // ★409 ④ — Effects 라벨 = 줄 라벨(#sec-fx-group-label · id 그대로)
   const note = document.getElementById('sec-bg-note');
   return {
     note: groupOf(note), noteKind: groupOf(document.getElementById('sec-note-kind')),
@@ -61,13 +62,14 @@ test('G1 기본 — 노트 무늬·파티클 켜기가 «Effects» 한 묶음 ·
   const g = await groups(page);
   expect(g.note, '[전제] 노트 단추 있음').not.toBeUndefined();
   expect(g.fx, '[전제] 파티클 칸 있음').not.toBeUndefined();
-  expect(g, '★노트 무늬가 파티클과 다른 묶음').toMatchObject({ note: LABEL, fx: LABEL, img: 'Background Image', sameSection: true, title: 'fill', nGroupLabel: 1, nParticles: 0 });
+  /* ★기대 바뀜(409 ④ · 0b45e11bf · 지디 판정 ① (나) · 현빈 12313 · ④ F1) — «이미지 선택» 줄 = 숨김(고르개 이미지 탭으로 · 409①) ⇒ 그 위 «Background Image» 라벨 없음(그림 있을 때만) = img null */
+  expect(g, '★노트 무늬가 파티클과 다른 묶음').toMatchObject({ note: LABEL, fx: LABEL, img: null, sameSection: true, title: 'fill', nGroupLabel: 1, nParticles: 0 });
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
 test('G2 파티클 켬(진짜 클릭 · 패널 다시 그림) — 카드·노트가 여전히 같은 묶음', async ({ page }) => {
   const { errs } = await setup(page);
-  await page.locator('#sec-fxpart-toggle').click();
+  await secFxPart(page);
   await page.waitForFunction(() => !!document.getElementById('sec-fxpart-card'));
   const g = await groups(page);
   expect(g).toMatchObject({ note: LABEL, fx: LABEL, nGroupLabel: 1, nParticles: 0 });
@@ -76,7 +78,7 @@ test('G2 파티클 켬(진짜 클릭 · 패널 다시 그림) — 카드·노트
 
 test('G3 노트 켬(진짜 클릭) — 하위 칸도 같은 묶음 · 파티클 그대로', async ({ page }) => {
   const { errs } = await setup(page);
-  await page.locator('#sec-bg-note').click();
+  await secFx(page, 'sec-bg-note');
   await page.waitForFunction(() => !!document.getElementById('sec-note-kind'));
   const g = await groups(page);
   expect(g).toMatchObject({ note: LABEL, noteKind: LABEL, fx: LABEL, nGroupLabel: 1, nParticles: 0 });

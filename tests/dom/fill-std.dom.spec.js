@@ -611,15 +611,22 @@ for (const [name, make, sel, show, px, hex] of F62B) {
     const k = () => page.evaluate(([id, px]) => [document.getElementById(id)?.getAttribute('data-fill-hidden') ?? null, document.getElementById(`${px}-eye`)?.getAttribute('aria-pressed') ?? null], [id, px]);
     await setHex('#12ab34');
     await expect.poll(vis, { message: '[전제] 유일 색이 계산된 그림에 보인다(배경 transition 이 있는 블럭 = 다 칠할 때까지 기다림)' }).toBe(true);
-    await page.click(`#${px}-eye`); await raf(page);
+    /* ★409 ④(9528d8337 · 지디 판정 (ㄱ) · 현빈 12384② · 12383② · fill_v1.11) 옛 길 «칠 줄 끝 눈 #${px}-eye» → 새 길 «머리 토글 #${px}-toggle»(표준 꼴 블럭 = 섹션·에셋·프레임 · 눈 숨김) · 나머지 블럭 = 눈 그대로 */
+    const std = !!(await page.$(`#${px}-toggle`));
+    const flip = async () => { await page.click(std ? `#${px}-toggle` : `#${px}-eye`); await raf(page); };
+    await flip();
     await expect.poll(async () => [await vis(), ...(await k())], { message: '★눈 = 안 보임 · 키 1 · 눈 눌림' }).toEqual([false, '1', 'true']);
     await reopenPanel(); await raf(page);
     await expect.poll(async () => [await vis(), ...(await k())], { message: '★⑴ 선택 풀고 다시 고름 → 유지 · 눈 눌림' }).toEqual([false, '1', 'true']);
-    await setHex('#12ab35');
+    if (std) {   /* ★기대 바뀜(409 ④ · 현빈 12383② · fill_v1.11 «끔 = 칠 줄 안 보임 · 값 기억» · 지디 판정 ⑴) — 끈 칠은 몸이 숨어 «숨긴 채 색 씀» 길 없음 ⇒ 끔 → 켬 → 값 그대로 + 색 바꿈 → 끔 → (아래 끝 칸) 켬 → 바꾼 값 */
+      await flip();
+      await expect.poll(async () => [await vis(), ...(await k())], { message: '★⑵ 끔 → 켬 → 값 그대로(보임 · 키 없음 · 눈 안 눌림)' }).toEqual([true, null, 'false']);
+      await setHex('#12ab35'); await flip();
+    } else await setHex('#12ab35');
     await expect.poll(async () => [await vis(), ...(await k())], { message: '★⑵ 색을 다시 씀(그 블럭의 style 쓰는 자리) → 유지' }).toEqual([false, '1', 'true']);
     await reopenFile(page); await raf(page); await reopenPanel(); await raf(page);
     await expect.poll(async () => [await vis(), ...(await k())], { message: '★⑶ 저장·다시 열기 → 유지 · 눈 눌림' }).toEqual([false, '1', 'true']);
-    await page.click(`#${px}-eye`); await raf(page);
+    await flip();   // ★409 ④ 옛 눈 → 표준 꼴 블럭 = 머리 토글(위 flip)
     await expect.poll(async () => [await vis(), (await k())[0]], { message: '★눈 다시 = 다시 보임(⑵ 색) · 키 없음' }).toEqual([true, null]);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
@@ -665,7 +672,7 @@ for (const [name, make, sel, show, px, hex, fig] of F62B) {
     const shown = { native: await png(true), h2c: await png(false), html: await html() };
     expect([shown.native > 0, shown.h2c > 0, shown.html], `[전제] 보일 때 내보내면 실린다 ${JSON.stringify(shown)}`).toEqual([true, true, true]);
     await page.evaluate(([id, show]) => { window.deselectAll(); const b = document.getElementById(id); window.selectBlock(id); window[show](b); }, [ids.id, show]);
-    await page.click(`#${px}-eye`); await raf(page);
+    await page.click((await page.$(`#${px}-toggle`)) ? `#${px}-toggle` : `#${px}-eye`); await raf(page);   // ★409 ④(9528d8337 · 지디 (ㄱ) · 현빈 12384②) 옛 길 «눈» → 표준 꼴 블럭(섹션·에셋·프레임) = 머리 토글 · 나머지 = 눈 그대로
     const hidden = { native: await png(true) };
     const cornerN = await corner(); hidden.h2c = await png(false); const cornerH = await corner(); hidden.html = await html();
     if (name === 'section') {   /* ★217 16판 ①(미카사 A-217-png-sec03) — 숨긴 섹션 PNG 바탕 = 앱 화면에서 섹션 뒤에 보이는 것(페이지 바탕 state.pageSettings.bg) · 옛 = native 가 불투명 #1A1A1A(밑바탕 샘) */

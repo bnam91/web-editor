@@ -9,6 +9,7 @@
  *   F5 Fill Effects — 한 줄 [Effects | 드롭다운](select · 항목 - · 메시 그라데이션 · 노트 무늬 · 파티클) (fill_v1.10 · 현빈 12381) · 옛 세 단추 줄(#sec-fx-seg) 안 보임
  *   S1 Selection Colors — 몸 = 공용 selectionColorsSectionHTML 꼴([data-own="selection"]) · 머리 끝 접기 토글(처음 펼침 · 누르면 줄 접힘) (selection_v1.3 · 현빈 12383①)
  *   C1 [지킴 · 지금 초록] 70 · 74 Component 탭 흐림·막힘(409② 틀 · Component 0 블럭)
+ *   T1 [③ 표본 · 지디 판정 ② · 현빈 12384② · 시안 8910 acf17f8] 에셋 · 프레임 — 칠 줄 끝 눈·− 숨김 뒤 «칠 끄기» 사람 길 = 머리 토글(공용 fillHeadToolsHTML std) · 끔 = 칠 안 보임 · 켬 = 값 그대로
  * 앱 코드 손 0(빨강 판) · 고침 판 = 표준 꼴 갈래(tp/0914-std-form-base) 위.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/section-std-form-70.dom.spec.js
  */
@@ -118,3 +119,24 @@ test('C1 [지킴] 70 · 74 Component 탭 흐림·막힘', async ({ page }) => {
   }
   expect(errs).toEqual([]);
 });
+
+for (const [name, add, show, px, key] of [['asset', 'addAssetBlock', 'showAssetProperties', 'asset', 'bgColor'], ['frame', 'addFrameBlock', 'showFrameProperties', 'ss', 'bg']]) {
+  test(`T1 [③ 표본] ${name} — 머리 토글 끔 = 칠 안 보임 · 켬 = 값 그대로`, async ({ page }) => {
+    const errs = await setup(page);
+    const id = await page.evaluate(async ([add, show, key]) => {
+      window.selectSection(document.getElementById('sf70')); await window[add]();
+      const b = [...document.querySelectorAll(add === 'addAssetBlock' ? '#sf70 .asset-block' : '#sf70 .frame-block')].pop();
+      b.dataset[key] = '#12ab34'; b.style.backgroundColor = '#12ab34'; window.selectBlock?.(b.id); window[show](b); return b.id;
+    }, [add, show, key]);
+    const st = () => page.evaluate(([id, px, key]) => { const b = document.getElementById(id), h = document.getElementById(`${px}-bg-hex`);
+      return { row: !!(h && h.getClientRects().length), hid: b.getAttribute('data-fill-hidden'), val: b.dataset[key] }; }, [id, px, key]);
+    expect(await page.locator(`#panel-right #${px}-fill-toggle`).count(), '머리 토글').toBe(1);
+    expect(await st(), '[전제] 칠 줄 보임').toEqual({ row: true, hid: null, val: '#12ab34' });
+    expect(await page.locator(`#panel-right #${px}-fill-eye`).isVisible(), '줄 끝 눈 숨김(12384②)').toBe(false);
+    await page.locator(`#panel-right #${px}-fill-toggle`).click();
+    expect(await st(), '끔 = 칠 줄 안 보임 · 숨김 키 · 값 그대로').toEqual({ row: false, hid: '1', val: '#12ab34' });
+    await page.locator(`#panel-right #${px}-fill-toggle`).click();
+    expect(await st(), '켬 = 되돌아옴 · 값 그대로').toEqual({ row: true, hid: null, val: '#12ab34' });
+    expect(errs).toEqual([]);
+  });
+}

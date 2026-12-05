@@ -49,6 +49,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { secFx, secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-bg-mesh · #sec-bg-note 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(같은 숨은 단추를 누름)
 
 const raf2 = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -134,7 +135,7 @@ test('M1 ★섹션 Background 절에 ★「메시 그라데이션」 단추가 �
 test('M2 ★켜면 ★네 모서리 색 칸이 ★«넷» 생긴다 (TL·TR·BR·BL)', async ({ page }) => {
   const { A } = await setup(page);
   await pickSection(page, A);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await raf2(page);
   const found = await page.evaluate(() =>
     ['tl', 'tr', 'br', 'bl'].filter(k => !!document.getElementById(`sec-mesh-${k}-color`)));
@@ -144,7 +145,7 @@ test('M2 ★켜면 ★네 모서리 색 칸이 ★«넷» 생긴다 (TL·TR·BR�
 test('M3 ★켜면 ★`radial-gradient` 가 ★«네 겹» 그려지고 ★blend 가 선다 · 값은 `data-bg-mesh` 에 산다', async ({ page }) => {
   const { A } = await setup(page);
   await pickSection(page, A);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await raf2(page);
   const st = await bgState(page, A);
   expect(st.layers, `radial-gradient 겹 수 = ${st.layers} · img=${st.img}`).toBe(4);
@@ -179,7 +180,7 @@ test('M4 ★★보안 검사는 ★그대로다 — 4겹은 ★거짓, 한 겹�
 test('M5 ★저장본에 `data-bg-mesh` 가 실리고, ★다시 열면 4겹이 ★되살아난다', async ({ page }) => {
   const { A } = await setup(page);
   await pickSection(page, A);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await raf2(page);
   const r = await page.evaluate(async (id) => {
     const html = String(window.getSerializedCanvas?.() || '');
@@ -207,7 +208,7 @@ test('M5 ★저장본에 `data-bg-mesh` 가 실리고, ★다시 열면 4겹이 
 test('M6 ★★음성대조 — 메시를 ★안 켠 섹션은 ★한 겹도 안 그려진다 (⛔「전부 메시가 된다」가 아니다)', async ({ page }) => {
   const { A, B } = await setup(page);
   await pickSection(page, A);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await raf2(page);
   const a = await bgState(page, A);
   const b = await bgState(page, B);
@@ -292,7 +293,7 @@ test('M8 ★★메시를 안 쓴 저장본엔 이번에 더한 글자가 0개 (�
   });
 
   await pickSection(page, A);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await raf2(page);
   const after = await page.evaluate(() => String(window.getSerializedCanvas?.() || ''));
   /* ★★양성대조 — ⛔없으면 「저장본이 늘 비어 있다」와 ★구분이 ★안 된다 */
@@ -309,7 +310,7 @@ test('M8 ★★메시를 안 쓴 저장본엔 이번에 더한 글자가 0개 (�
 test('M9 ★★메시가 켜진 섹션에 ★배경색을 고르면 ★메시가 걷히고 ★그 색이 선다 (＋외부 API 도 같다)', async ({ page }) => {
   const { A } = await setup(page);
   await pickSection(page, A);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await raf2(page);
   const on = await bgState(page, A);
   expect(on.layers, `전제: 메시가 켜졌다 (겹 ${on.layers})`).toBe(4);
@@ -352,7 +353,7 @@ test('M9 ★★메시가 켜진 섹션에 ★배경색을 고르면 ★메시가
 test('M10 ★★메시가 켜져도 「배경색」 칸은 ★파생 바닥색을 ★안 보인다 (＋안내 한 줄 · ＋끄면 안내도 간다)', async ({ page }) => {
   const { A } = await setup(page);
   await pickSection(page, A);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await raf2(page);
   const r = await page.evaluate((i) => {
     const el = document.getElementById(i);
@@ -373,7 +374,7 @@ test('M10 ★★메시가 켜져도 「배경색」 칸은 ★파생 바닥색�
   expect(r.hint, '★걷은 메시 안내 줄이 되살아났다(PRS-03)').toBe(false);
 
   /* ★★음성대조 — 끄면 ★안내도 ★사라진다(⛔늘 떠 있는 줄이면 아무것도 안 잰다) */
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await raf2(page);
   const off = await page.evaluate(() => !!document.getElementById('sec-bg-mesh-hint'));
   expect(off, '메시를 껐는데 안내가 남아 있다').toBe(false);
