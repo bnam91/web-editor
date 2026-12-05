@@ -1312,7 +1312,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   border-radius: 4px;
   color: var(--ui-text);
   font-size: var(--ui-fs-base); font-family: inherit;
-  height: var(--ui-input-h); padding: 0 var(--ui-space-2);   /* PROP-INPUT-HEIGHT-TOKEN-01(지디 · 현빈 12547) — 높이 = Design 24 토큰 · 세로 패딩 0(넘침 0 · 인라인 높이 셋과 같은 꼴) · 가로 = 옛 값과 같은 토큰(8) · 옛 = 세로 6 으로 27 */
+  height: var(--ui-input-h); min-height: var(--ui-input-h); padding: 0 var(--ui-space-2);   /* min-height = 세로 flex 몸이 넘치는 창(유튜브 미리보기 · 실앱 1440×900 · 미카사 102)에서 줄어들지 않게 · 가로 줄임(flex-shrink)은 그대로 */   /* PROP-INPUT-HEIGHT-TOKEN-01(지디 · 현빈 12547) — 높이 = Design 24 토큰 · 세로 패딩 0(넘침 0 · 인라인 높이 셋과 같은 꼴) · 가로 = 옛 값과 같은 토큰(8) · 옛 = 세로 6 으로 27 */
   outline: none;
   box-sizing: border-box;
   transition: border-color 0.1s;
