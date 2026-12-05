@@ -44,6 +44,8 @@ const _layCell = (label, field, icon, c) => {
   const grip = c.readonly ? `<span class="prop-xy-label">${icon}</span>` : `<span class="prop-xy-label ui-app-scrub" id="${c.id}-scrub" title="${label || field} — 좌우로 끌면 바뀐다">${icon}</span>`;   // 읽기전용 = 끌기 없음
   return `<div class="ui-s2-cell"${c.cellId ? ` id="${c.cellId}"${c.cellHidden ? ' hidden' : ''}` : ''}${c.hide ? ' style="visibility:hidden"' : ''}><span${c.tip ? ` title="${c.tip}"` : ''}>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}">${grip}<input type="number" class="prop-number" id="${c.id}" min="${c.min ?? 0}" max="${c.max}" step="${c.step ?? 1}" value="${blank ? '' : c.value}"${ph}${c.readonly ? ' readonly tabindex="-1" aria-readonly="true"' : ''}${c.why ? ` disabled title="${c.why}"` : ''} aria-label="${label || field}"></div></div>`;   // why = 막힌 칸 까닭(공용 S15 · 말풍선 상하)
 };
+/* 344 mode.inline — W 칸(prop-icon-input) 끝에 sizing select 를 붙임 · select 꼴·id·aria = _layModeCell 그대로(배선 무변) */
+const _layInline = (cell, m) => cell.replace(/<\/div><\/div>$/, `<select class="prop-select" id="${m.id}" aria-label="${LAY_SIZING_LABEL['너비']}" title="${LAY_SIZING_LABEL['너비']} — 그 블럭에 이미 있는 모드만">${m.options.map(([v, t, ti]) => `<option value="${v}"${ti ? ` title="${ti}"` : ''}${v === m.value ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div>`);
 /* 끝 칸 자리 맞춤(사슬 없는 줄도 숫자 칸 끝이 같은 자리) */
 const _LAY_SPACER = '<span class="ui-lay-spacer" aria-hidden="true"></span>';
 const _layEmpty = '<div class="ui-s2-cell" aria-hidden="true"></div>';
@@ -72,14 +74,15 @@ export function layoutSizeRowHTML({ prefix, w, h, one, chain, mode, end, std }) 
         <div class="ui-s2-main prop-row">${_layCell(one.label, 'layout-one', _LAY_ONE_ICON[one.icon] || LAY_W_ICON, one)}${_layEmpty}${_LAY_SPACER}</div>
       </div>`;
   }
+  const inl = !!(mode && mode.inline && mode.w && w);   // 344(현빈 11612 · 지디 261205) — opt-in: W 칸 안에 Width sizing(Figma) · 안 켜면 옛 두 줄 바이트 그대로
   const st = _layChainState(chain?.on, h?.auto ? LAY_AUTO_WHY : chain?.blocked || null);
   const on = st.pressed, dis = st.title !== LAY_CHAIN_WHY, why = st.title;
   return `
       <div class="ui-layout" data-part="layout"${_layStdMark(std)}>
-        <div class="ui-s2-main prop-row">${w ? _layCell('Width', 'layout-w', LAY_W_ICON, w) : _layEmpty}${h ? _layCell('Height', 'layout-h', LAY_H_ICON, h) : _layEmpty}
+        <div class="ui-s2-main prop-row">${w ? (inl ? _layInline(_layCell('Width', 'layout-w', LAY_W_ICON, w), mode.w) : _layCell('Width', 'layout-w', LAY_W_ICON, w)) : _layEmpty}${h ? _layCell('Height', 'layout-h', LAY_H_ICON, h) : _layEmpty}
           ${end ? _layOwnChain(end.id, end.on, end.title, end.icon) : `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" id="${prefix}-ratio" data-part="end-slot" aria-pressed="${on}"${dis ? ' aria-disabled="true"' : ''} aria-label="${why}" title="${why}">${LAY_CHAIN_ICON}</button>`}
-        </div>${mode && (mode.w || mode.h) ? `
-        <div class="ui-s2-main prop-row" data-part="layout-mode">${_layModeCell('너비', mode.w)}${_layModeCell('높이', mode.h)}${_LAY_SPACER}</div>` : ''}
+        </div>${mode && ((mode.w && !inl) || mode.h) ? `
+        <div class="ui-s2-main prop-row" data-part="layout-mode">${_layModeCell('너비', inl ? null : mode.w)}${_layModeCell('높이', mode.h)}${_LAY_SPACER}</div>` : ''}
       </div>`;
 }
 
