@@ -46,6 +46,9 @@ async function scene(page, { admin = true } = {}) {
 test('S1 #ytp-title-in 전/후 — 잘림 0 · 세로 가운데 · 후 = --ui-input-h · PNG 한 쌍', async ({ page }) => {
   expect(BASE_RULE, '바탕 9d32c2226 .prop-input 규칙을 git 에서 못 읽음(자 고장)').not.toBe(null);
   const errs = await scene(page);
+  /* 섹션 Export 절 = 처음엔 머리만(0913-d Q33) → 접혀 있으면 머리 ＋(#sec-export-toggle)를 사람 길로 누른 뒤 미리보기 단추(youtube-thumb-preview openPreview 와 같은 길 · force 0) */
+  if (await page.evaluate(() => { const f = document.getElementById('sec-export-form'); return !!(f && f.hidden); })) await page.locator('#sec-export-toggle').click();
+  await expect(page.locator('#sec-yt-preview-btn')).toBeVisible();
   await page.locator('#sec-yt-preview-btn').click();
   await page.waitForFunction(() => { const i = document.getElementById('ytp-title-in'); return i && i.getClientRects().length > 0; }, null, { timeout: 30000 });
   await page.locator('#ytp-title-in').fill('새 영상 제목 — 두 줄까지 보이는 긴 제목 글 Agj');
