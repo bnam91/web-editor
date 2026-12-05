@@ -259,7 +259,7 @@ export function showQuoteProperties(block) {
         lh: lineHeight, ls: letterSpacing,
         /* ★범위는 ★리터럴이 ★아니다 — `QUOTE_LIMITS` ★한 표에서 온다(이 파일 머리말의 그 규약) */
         sizeMin: L.fontSize.min, sizeMax: L.fontSize.max,
-      })),
+      }), { std: true }),   // 409 ⑤ 표준 꼴(지디 · data-std-form)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'qt-fill', removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
         /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = 부위 색 줄(표준 128 · 슬롯 아래) */
