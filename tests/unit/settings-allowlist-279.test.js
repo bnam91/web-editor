@@ -143,8 +143,10 @@ test('A8 ★안 키 값 null 은 통과(지우기 뜻 · 옛 파일 apiKeys.open
 
 test('M1 ★대조 — 설정 창 onSave(진짜 몸)가 보내는 키 전부(안 키까지) ⊂ 허용 목록 · 모달에 키·항목을 더하고 목록을 잊으면 빨강(지디 261205)', async () => {
   const src = fs.readFileSync(path.join(ROOT, 'js', 'settings', 'settings-modal.js'), 'utf8');
-  const list = (head) => new Function(sliceBlock(src, head, '대상') + '\nreturn ' + head.match(/const (\w+)/)[1] + ';')();
-  const PROVIDERS = list('const PROVIDERS = ['), ACT = list('const SHORTCUT_ACTIONS = ['), EGG = list('const EASTER_EGGS = [');
+  /* 닻은 글자 그대로 셋(변수 닻 0 — anchor-signature-ratchet) */
+  const PROVIDERS = new Function(sliceBlock(src, 'const PROVIDERS = [', '대상') + '\nreturn PROVIDERS;')();
+  const ACT = new Function(sliceBlock(src, 'const SHORTCUT_ACTIONS = [', '대상') + '\nreturn SHORTCUT_ACTIONS;')();
+  const EGG = new Function(sliceBlock(src, 'const EASTER_EGGS = [', '대상') + '\nreturn EASTER_EGGS;')();
   const one = (arr, v) => Object.fromEntries(arr.map((x) => [x.key, v]));
   const _draft = { apiKeys: one(PROVIDERS, 'k'), shortcuts: one(ACT, 'KeyQ'), easterEggs: one(EGG, true), autoExternalizeOnOpen: true, showScratchLinkEdges: true, higgsfieldModel: 'm' };
   let sent = null;
