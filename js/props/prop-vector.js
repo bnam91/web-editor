@@ -43,6 +43,8 @@ export function showVectorProperties(block) {
   const dashOpts = [['solid', '실선'], ['dash', '대시'], ['dot', '점']];
   const optHtml = (list, cur) => list.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('');
 
+  const _fx = window.fxSectionParts?.(block, 'vb');   // 284 — 표준 Effects(＋ 메뉴 · 명부 supports = 반사 · 그림자)
+
   /* VECTOR-OVERLAY-TOGGLE-01(현빈 261118): 오버레이(플로팅) — 에셋·아이콘 패널과 «같은 함수»(js/overlay-float.js · window 로 받는다 = prop-iconify 꼴). */
   const OF = window.OverlayFloat;
   const floatPosEl = OF?.posElOf(block);
@@ -83,6 +85,7 @@ export function showVectorProperties(block) {
       sec('stroke', stroke.has ? strokeSectionHTML({ prefix: 'vb-stroke', color, alpha: colorAlpha, colorId: 'vb', noColor: !hasPen, noAlign: true, width: stroke.width, minWidth: 0.5, maxWidth: 40, step: 0.5, widthId: 'vb-stroke-w-num',
         pop: { styles: [['solid', '— 실선'], ['dash', '- - 대시'], ['dot', '· · 점']], style: stroke.dash, styleId: 'vb-stroke-dash', live: { cap: true }, look: { cap: ({ butt: 'none', round: 'round', square: 'square' })[stroke.cap] || 'round' },
           capAlways: true, capLabel: '끝모양', why: STROKE_POP_WHY.soon } }) : ''),
+      sec('effects', _fx?.body || '', { headTools: _fx?.headTools || '', id: _fx?.id, std: true }),   // 284 RPQA-NEW-VECTOR-STROKE-FX-01 ⓐ — 표준 Effects(그림자·반사)
       sec('position', positionSectionHTML({ prefix: 'vb', posEl: floatPosEl, xy: true, rot: { numberId: 'vb-rotate-deg', value: rotateDeg, min: -360, max: 360, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1', ids: { r90: 'vb-rotate-90', fh: 'vb-flip-h', fv: 'vb-flip-v' } } }),
         { headTools: positionHeadToolsHTML({ prefix: 'vb', ialId: 'vb-float-toggle', ialOn: floating }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL] · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,
     ],
@@ -170,6 +173,8 @@ export function showVectorProperties(block) {
       look: (part) => { const p = {}; if (part.style) p.dash = part.style; if (part.cap) p.cap = ({ none: 'butt', round: 'round', square: 'square' })[part.cap]; if (Object.keys(p).length && window.setVectorStroke?.(block, p)) { window.renderVector(block); window.scheduleAutoSave?.(); } },
       commit: () => pushHistory(),
     } });
+  window.wireFxSection?.(block, 'vb', () => showVectorProperties(block));   // 284 — 표준 Effects 배선(명부 — 카드·＋ 메뉴)
+
   // F9: 채움 토글 표준 스위치(checkbox change)
   document.getElementById('vb-pen-fill')?.addEventListener('change', (e) => {
     const on = e.target.checked;
