@@ -149,7 +149,8 @@ GROUPS.forEach((grp, gi) => {
       ROWS.push({ nn: st[0], name: st[1], scope: inS, tabs: a.tabs, same });
       if (inS && !(a.tabs && a.afterLabel)) bad.push(`S1 ${st[0]} ${st[1]} 범위 안인데 탭 줄 ${a.tabs ? '자리 틀림' : '없음'}`);
       if (!inS && (a.tabs || a.view || a.compBody)) bad.push(`S2 ${st[0]} ${st[1]} 범위 밖인데 탭 줄 ${a.tabs} · view ${a.view} · 몸 ${a.compBody}`);
-      if (!inS && !same) { let i = 0; while (a.h[i] === o.h[i]) i++; bad.push(`S3 ${st[0]} ${st[1]} 범위 밖 패널 ≠ 409② 전 @${i}: 지금 «${a.h.slice(Math.max(0, i - 30), i + 60)}» · 전 «${o.h.slice(Math.max(0, i - 30), i + 60)}»`); }
+      if (!inS && !same) { let i = 0; while (a.h[i] === o.h[i]) i++; const k = a.h.slice(0, i).split('<').length - 1;   /* 다른 자리 = 그 글자가 든 태그 하나(고정 창 0) */
+        bad.push(`S3 ${st[0]} ${st[1]} 범위 밖 패널 ≠ 409② 전 @${i} 태그 ${k}: 지금 «<${a.h.split('<')[k]}» · 전 «<${o.h.split('<')[k]}»`); }
     }
     await old.close();
     bad.forEach((x) => console.log('  [범위] ' + x)); errs.forEach((x) => console.log('  [못 엶] ' + x));
