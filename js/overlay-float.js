@@ -407,11 +407,16 @@ function _unfreezeMargins(posEl) {
       풀블리드 폭의 정본은 prop-page.js `applyAssetFullBleed`(width + 음수마진을 «세트로» 계산,
       그 파일 주석의 「세트 규약」) 이지 우리가 베껴 둔 옛 문자열이 아니다.
    반환 true = «마진까지 이 함수가 이미 정했다»(호출부는 _unfreezeMargins 를 건너뛴다). */
+/* IAL-WIDTH 리뷰 r1 — 폭 노트 지우기 «한 함수»(네 자리가 같이 씀: _unfreezeWidth 첫머리 · exitFloat 손잡이 갈래 · block-factory 묶기 두 갈래 = window.dropOverlayWidthNotes)
+   상한 노트(overlayCapWidth)가 우리가 넣은 그대로면 max-width 를 켜기 전 값으로 · 그다음 폭 노트 둘(overlayCapWidth · overlayPrevMaxWidth)을 지운다(남으면 저장본에 실려 다음 켬이 굳은 값을 «켜기 전»으로 적는다) */
+export function dropOverlayWidthNotes(el) {
+  if (!el?.dataset) return;
+  if (el.dataset.overlayCapWidth !== undefined && (el.style.maxWidth || '') === el.dataset.overlayCapWidth) el.style.maxWidth = el.dataset.overlayPrevMaxWidth || '';
+  delete el.dataset.overlayCapWidth; delete el.dataset.overlayPrevMaxWidth;
+}
+if (typeof window !== 'undefined') window.dropOverlayWidthNotes = dropOverlayWidthNotes;
 function _unfreezeWidth(posEl) {
-  if (posEl.dataset.overlayCapWidth !== undefined) {   // IAL-WIDTH — _freezeWidth 가 건 «보이던 폭» 상한: 우리가 넣은 그대로일 때만 되돌림(그 사이 손잡이 등이 바꿨으면 그 값이 이긴다)
-    if ((posEl.style.maxWidth || '') === posEl.dataset.overlayCapWidth) posEl.style.maxWidth = posEl.dataset.overlayPrevMaxWidth || '';
-    delete posEl.dataset.overlayCapWidth; delete posEl.dataset.overlayPrevMaxWidth;
-  }
+  if (posEl.dataset.overlayCapWidth !== undefined) dropOverlayWidthNotes(posEl);   // IAL-WIDTH — _freezeWidth 가 건 «보이던 폭» 상한(우리가 넣은 그대로일 때만 되돌림 · 손잡이 등이 바꿨으면 그 값이 이긴다) · 상한 없을 땐 prev-max 는 아래 글 프레임 갈래가 쓴다
   if (posEl.dataset.overlayIntroducedWidth !== 'true') return false;
   const frozen = (posEl.dataset.overlayFrozenWidth || '').trim();
   const nowW   = (posEl.style.width || '').trim();
@@ -796,6 +801,7 @@ export function exitFloat(posEl) {
     delete posEl.dataset.overlayFrozenWidth;
     delete posEl.dataset.overlayPrevWidth;
     delete posEl.dataset.overlayIntroducedWidth;
+    dropOverlayWidthNotes(posEl);   // IAL-WIDTH 리뷰 r1 ① — 손잡이 갈래도 폭 노트(prev-max · 상한) 걷음(max-width 는 위에서 '' = 손잡이 규약 그대로)
     /* ⚠️«패널 값 811 vs 흐름 렌더 716» 은 여기서 «안» 고친다 — 흐름으로 돌아오면 CSS
        `.frame-block{max-width:100%}` 가 폭을 컨테이너로 깎는다. 실측으로 깎아 맞춰 봤더니
        그건 「사용자가 정한 폭은 남는다」(현빈 2026-09-20 결정 · 회귀 D7
