@@ -17,7 +17,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { deflateSync } from '../../node_modules/fflate/esm/index.mjs';
-import { parseSchema, encodeBinarySchema } from '../../node_modules/kiwi-schema/kiwi-esm.js';
+import { parseSchema, encodeBinarySchema, ByteBuffer } from '../../node_modules/kiwi-schema/kiwi-esm.js';
 const { mkTmpRoot } = createRequire(import.meta.url)('./_tmproot.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -54,7 +54,7 @@ test('Z3 [음성] 실측 픽스처(zstd 프레임 1개) 그대로', () => {
   assert.ok(r && r.message.nodeChanges.length === 5);
 });
 
-test('T1 같은 guid 겹친 13층 × 4 → 1초 안', () => {
+test('T1 같은 guid 겹친 13층 × 4 → 걸음 = 노드 수 수준(시간 대신 걸음 수)', () => {
   const page = { type: 'CANVAS', guid: { sessionID: 0, localID: 1 } };
   const nodes = [page];
   let parent = page.guid;
@@ -64,18 +64,22 @@ test('T1 같은 guid 겹친 13층 × 4 → 1초 안', () => {
     parent = g;
   }
   nodes.push({ type: 'RECTANGLE', guid: { sessionID: 6, localID: 1 }, parentIndex: { guid: parent, position: '!' }, size: { x: 1, y: 1 }, transform: { m02: 0, m12: 0 } });
-  const t = Date.now();
-  const r = M.figmaClipToFrames({ nodeChanges: nodes });
-  assert.ok(Date.now() - t < 1000, `${Date.now() - t}ms`);
+  /* TIME-ASSERTS-REST-01 — 걸음 = visible 읽기 수 · 지킴 없으면 4^13 ≈ 6천7백만 → 10만에서 끊어 빨강(멈추지 않게) */
+  let steps = 0; for (const n of nodes) Object.defineProperty(n, 'visible', { get() { if (++steps > 100000) throw new Error('걸음 10만 넘음'); return true; } });
+  let r; try { r = M.figmaClipToFrames({ nodeChanges: nodes }); } catch (e) { r = e; }
+  assert.ok(steps <= 10 * nodes.length, `노드마다 한 번이 아님 — visible 읽기 ${steps}${steps > 100000 ? '+(끊음)' : ''} · 노드 ${nodes.length}`);   // 옛 «1초 안»
   assert.ok(r.frames.length >= 1);
 });
 
-test('R1 «(figma)» 15만 + 닫힘 없음 → 1초 안 false/null · [음성] 정상 꼴 참', () => {
+test('R1 «(figma)» 15만 + 닫힘 없음 → 긴 글에 정규식 0 번 false/null · [음성] 정상 꼴 참', () => {
   const evil = '(figma)'.repeat(150000);
-  let t = Date.now();
-  assert.equal(M.hasFigmaBlock(evil), false);
-  assert.equal(M.extractFigmaBuffer(evil), null);
-  assert.ok(Date.now() - t < 1000, `${Date.now() - t}ms`);
+  /* TIME-ASSERTS-REST-01 — 시간 대신 호출 수: 1MB 글에 정규식 exec(test·match·replace 가 부름) 0 번 = indexOf 두 번 길(옛 [\s\S]*? 는 이차) */
+  const ex = RegExp.prototype.exec; let longExec = 0;
+  RegExp.prototype.exec = function (str) { if (String(str).length > 1000) { longExec++; throw new Error('긴 글 정규식'); } return ex.call(this, str); };   // 세고 끊음(이차 정규식이 멈추지 않게)
+  let hb, eb; try { hb = M.hasFigmaBlock(evil); eb = M.extractFigmaBuffer(evil); } catch { /* longExec 로 단언 */ } finally { RegExp.prototype.exec = ex; }
+  assert.equal(longExec, 0, `1MB 글에 정규식 ${longExec} 번`);   // 옛 «1초 안»
+  assert.equal(hb, false);
+  assert.equal(eb, null);
   assert.equal(M.hasFigmaBlock('<!--(figma)ZmlnLWtpd2k=(/figma)-->'), true);   // 넷째 리뷰 P3 뒤 = fig-kiwi 머리여야 참
   assert.deepEqual(Array.from(M.extractFigmaBuffer('<!--(figma)QUJD(/figma)-->')), [65, 66, 67]);
   const src = fs.readFileSync(path.join(ROOT, 'js/editor.js'), 'utf8');
@@ -83,15 +87,20 @@ test('R1 «(figma)» 15만 + 닫힘 없음 → 1초 안 false/null · [음성] �
   assert.match(src, /_figClip\.hasFigmaBlock\(html\)/);
 });
 
-test('O1 빈 메시지 250만 → null · 2초 안', () => {
+test('O1 빈 메시지 250만 → null · 값 예산에서 멈춤(시간 대신 읽은 수)', () => {
   const sch = deflateSync(encodeBinarySchema(parseSchema('message E { uint x = 1; } message Message { E[] a = 1; }')));
   const n = 2500000;
   const body = new Uint8Array(n); // 원소마다 0(바로 끝) 1바이트
   const msg = deflateSync(cat(varu(1), varu(n), body, varu(0)));
-  const t = Date.now();
-  assert.equal(M.decodeFigmaClipboard(html(figKiwi(sch, msg))), null);
-  assert.ok(Date.now() - t < 2000, `${Date.now() - t}ms`);
+  const h = html(figKiwi(sch, msg));
+  /* TIME-ASSERTS-REST-01 — 원소마다 readVarUint 1(끝 0) · 예산이면 ≈ VALUE_MAX · 다 읽으면 250만 · 여유 1000 = 스키마 해독 몫 */
+  const rv = ByteBuffer.prototype.readVarUint; let reads = 0;
+  ByteBuffer.prototype.readVarUint = function () { reads++; return rv.call(this); };
+  let r; try { r = M.decodeFigmaClipboard(h); } finally { ByteBuffer.prototype.readVarUint = rv; }
   assert.ok(M.VALUE_MAX > 0 && M.VALUE_MAX <= 1000000);
+  assert.ok(reads > M.VALUE_MAX / 2, `[전제] 해독이 같은 ByteBuffer 를 씀 — reads ${reads}`);
+  assert.ok(reads <= M.VALUE_MAX + 1000, `값 예산에서 안 멈춤 — readVarUint ${reads} 번(예산 ${M.VALUE_MAX})`);   // 옛 «2초 안»
+  assert.equal(r, null);
 });
 
 test('P1 __proto__ · constructor 이름 → 원형 안 바뀜 · 모르는 꼴', () => {
@@ -120,7 +129,10 @@ test('W1 글꼴 스타일 «Constructor» · 정렬 «constructor» → 굵기 4
 
 test('B1 base64 상한 ≤ 48MB', () => {
   assert.ok(M.MAX_B64 <= 48 * 1024 * 1024, String(M.MAX_B64));
-  const t = Date.now();
-  assert.equal(M.extractFigmaBuffer('(figma)' + 'A'.repeat(M.MAX_B64 + 4) + '(/figma)'), null);
-  assert.ok(Date.now() - t < 2000);
+  /* TIME-ASSERTS-REST-01 — 시간 대신 호출 수: 상한 넘으면 atob(~600MB 잡던 곳) 0 번 */
+  const ab = globalThis.atob; let atobs = 0;
+  globalThis.atob = (x) => { atobs++; return ab(x); };
+  let r; try { r = M.extractFigmaBuffer('(figma)' + 'A'.repeat(M.MAX_B64 + 4) + '(/figma)'); } finally { globalThis.atob = ab; }
+  assert.equal(atobs, 0, `상한 넘은 base64 를 atob ${atobs} 번`);   // 옛 «2초 안»
+  assert.equal(r, null);
 });

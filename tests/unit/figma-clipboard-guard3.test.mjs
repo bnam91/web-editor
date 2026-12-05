@@ -33,12 +33,13 @@ const page = { type: 'CANVAS', guid: { sessionID: 0, localID: 1 } };
 const frame = (id) => ({ type: 'FRAME', name: 'F' + id, guid: { sessionID: 1, localID: id }, parentIndex: { guid: page.guid, position: String(id).padStart(6, '0') }, size: { x: 100, y: 100 }, transform: { m02: 0, m12: 0 } });
 const rect = (id, parent) => ({ type: 'RECTANGLE', guid: { sessionID: 2, localID: id }, parentIndex: { guid: parent, position: '!' }, size: { x: 10, y: 10 }, transform: { m02: 0, m12: 0 } });
 
-test('F1 같은 FRAME guid 15만 번 → 섹션 ≤ 50 · 1초 안', () => {
+test('F1 같은 FRAME guid 15만 번 → 섹션 ≤ 50 · 뿌리 한 번(시간 대신 걸음 수)', () => {
   const f = frame(1);
   const kids = Array.from({ length: 200 }, (_, i) => rect(i, f.guid));
-  const t = Date.now();
+  /* TIME-ASSERTS-REST-01 — 걸음 = 노드 «visible» 읽기 수(_walk·뿌리 고르기가 노드마다 먼저 읽음) · 뿌리 한 번이면 ~노드 수 · 15만 뿌리면 30만 */
+  let steps = 0; for (const n of [f, ...kids]) Object.defineProperty(n, 'visible', { get() { steps++; return true; } });
   const r = M.figmaClipToFrames({ nodeChanges: [page, f, ...kids], clipboardSelectionRegions: [{ nodes: Array(150000).fill(f.guid) }] });
-  assert.ok(Date.now() - t < 1000, `${Date.now() - t}ms`);
+  assert.ok(steps <= 1000, `같은 뿌리를 여러 번 걸음 — visible 읽기 ${steps}(노드 ${kids.length + 1})`);   // 옛 «1초 안»
   assert.ok(M.FRAME_MAX === 50);
   assert.ok(r.frames.length <= M.FRAME_MAX, String(r.frames.length));
 });
