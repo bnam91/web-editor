@@ -241,11 +241,16 @@ test('L6 [지킴] 빼기 — 자유 프레임 자식 C1 을 섹션 자리(gEnd �
  *   가운데 1/2 = 그룹 «안» 맨 끝(화면 자리 그대로 · 받기 몸 = 그룹 자식 칸과 같은 bindGroupLayerDrop) · 위 1/4 = 옛 순서 바꾸기(그룹 앞 · 그룹 속 무변) · ⌘Z 한 번
  *   옛: 그룹 머리에 받는 처리기가 없어 바깥으로 버블 — 섹션 직속 그룹이면 섹션 순서 바꾸기 · 프레임 R 안 그룹이면 R 안(탐침 88fabf442 TF<fR) */
 const center = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+/* L8A-BATCH-ORDER-FLAKY-01 로그만(판정 무변) — 잰 때의 스크롤 조상 scrollTop·섹션 기준 TF 자리 · smooth 스크롤이 c0~c1 사이에 움직였나 가름 */
+const scrollLog = (page, tag) => page.evaluate((tag) => { const tf = document.getElementById('TF'), sec = tf?.closest('.section-block'), r = tf?.getBoundingClientRect(), s = sec?.getBoundingClientRect();
+  const sc = []; for (let e = tf?.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1) sc.push((e.id || e.className.split(' ')[0]) + ':' + Math.round(e.scrollTop * 10) / 10);
+  console.log(`[L8LOG] ${tag} t=${Math.round(performance.now())} scroll=${sc.join(',') || '-'} winY=${scrollY} tfInSec=${r && s ? Math.round((r.top - s.top) * 10) / 10 : '?'} secTop=${s ? Math.round(s.top * 10) / 10 : '?'}`); }, tag);
 for (const inFrame of [false, true]) {
   test(`L8${inFrame ? 'c' : 'a'} 글 줄 → Group 머리 가운데 = 그룹 안 맨 끝 · 화면 자리 그대로 · ⌘Z 한 번${inFrame ? ' (그룹이 프레임 P2 안)' : ''}`, async ({ page }) => {
     const errs = await setup(page);
     if (inFrame) await page.evaluate(() => { document.getElementById('P2').appendChild(document.getElementById('G')); window.rebindAll(); window.buildLayerPanel(); window.clearHistory?.(); document.querySelectorAll('#layer-panel-body .collapsed').forEach((el) => el.classList.remove('collapsed')); });
     await mark(page);
+    await scrollLog(page, (inFrame ? 'L8c' : 'L8a') + ' c0');
     const c0 = await center(page, 'TF'), t0 = await tip(page);
     const dst = page.locator(L('head-G')); const bb = await dst.boundingBox();
     await page.locator(L('row-TF')).hover(); await page.mouse.down();
@@ -256,6 +261,7 @@ for (const inFrame of [false, true]) {
     await expect.poll(async () => (await where(page, 'TF')).parent, '★그룹 안으로').toBe('G');
     expect(await page.evaluate(() => [...document.getElementById('G').children].map((e) => e.id)), '★맨 끝').toEqual(['G1', 'TF']);
     const c1 = await center(page, 'TF');
+    await scrollLog(page, (inFrame ? 'L8c' : 'L8a') + ' c1');
     expect([Math.abs(c1[0] - c0[0]) <= 2, Math.abs(c1[1] - c0[1]) <= 2], `★화면 자리 그대로 ${c0} → ${c1}`).toEqual([true, true]);
     expect(await page.evaluate(() => document.querySelectorAll('#layer-panel-body .layer-drop-indicator, #layer-panel-body .layer-drop-into').length), '표시 남음 0').toBe(0);
     expect((await tip(page)).pos, '기록 한 걸음').toBe(t0.pos + 1);
