@@ -94,6 +94,8 @@ async function runState(page, [nn, name, add, cls]) {
         await page.evaluate((a) => { (0, eval)(a); }, add.replace('${ICON_SVG}', ICON_SVG));
         await page.waitForFunction((e) => (0, eval)(e).length > 0, newOf(cls), { timeout: 60000 });
         await page.evaluate((e) => { window.__ccT = (0, eval)(e)[0]; window.deselectAll?.(); }, newOf(cls));
+        /* 장면 맞춤(탑·지디 (가)) — 39 buzz 높이 = 넣을 때 글줄 자연 높이(buzz-frame.js:423-428 relayoutBuzzFrame natural)라 판마다 흔들림(수지맥 597↔587 · 600↔610 · 블럭 240↔244) → 두 페이지 같은 높이로 고정(앱이 쓰는 세 값 그대로) · 단언 손 0 */
+        if (nn === '39') await page.evaluate(() => { const f = window.__ccT; f.dataset.height = '600'; f.style.height = '600px'; f.style.minHeight = '600px'; });
         await clickEl(page, 'window.__ccT');
       } else if (nn === '70' || nn === '71' || nn === '74') {
         await page.evaluate(() => { window.__ccBefore = new Set(document.querySelectorAll('*')); });
