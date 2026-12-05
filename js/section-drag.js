@@ -245,8 +245,13 @@ function ungroupBlock(groupEl) {
             : ('anchor_' + Math.random().toString(36).slice(2, 9));
         }
         c.dataset.overlayBlock = 'true';
-        c.dataset.overlayReturnParent = _inner ? _inner.id : '';
-        c.dataset.overlayReturnAfter = '';
+        /* IAL-UNGROUP-RETURN-POS-01 — 묶기 전 IAL 이 적은 «되돌아갈 자리»가 살아 있으면(묶기가 남김 · 그 부모가 이 섹션에 있음) 그대로 둔다 = 끄면 원래 앞뒤 형제 사이로.
+           없거나 그 부모가 사라졌으면 옛 그대로 본문 맨 앞(exitFloat fallback 과 같은 자리). */
+        const _retP = c.dataset.overlayReturnParent ? document.getElementById(c.dataset.overlayReturnParent) : null;
+        if (!(_retP && parent.contains(_retP))) {
+          c.dataset.overlayReturnParent = _inner ? _inner.id : '';
+          c.dataset.overlayReturnAfter = '';
+        }
         c.dataset.selVariant = 'sticker';
         const _inShape = c.querySelector?.(':scope > .shape-block');
         if (_inShape) _inShape.dataset.selVariant = 'sticker';

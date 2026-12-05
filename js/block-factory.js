@@ -2508,9 +2508,8 @@ function wrapSelectedBlocksInFrame(opts = {}) {
       w.dataset.offsetX = String(relLeft);
       w.dataset.offsetY = String(relTop);
       delete w.dataset.overlayBlock;
-      delete w.dataset.overlayReturnParent;
-      delete w.dataset.overlayReturnAfter;
-      delete w.dataset.overlayReturnRow; delete w.dataset.overlayReturnSeq;   // 225행
+      /* IAL-UNGROUP-RETURN-POS-01(지디) — 되돌아갈 자리 노트(overlayReturnParent/After/Row/Seq)는 «남긴다»: 풀면(section-drag.js ungroupBlock) 다시 떠 있는 블럭이 되고
+         끌 때 켜기 전 자리(앞뒤 형제)로 돌아가야 한다(옛: 여기서 지워 풀기가 «본문 맨 앞»으로 새로 달아 끄면 y 0). 표식(overlayBlock)·폭 노트는 그대로 걷는다. */
       window.dropOverlayWidthNotes?.(w);   // IAL-WIDTH 리뷰 r1 ② — 폭 노트도(상한 max-width 되돌림 · 노트 둘 걷음) · ⛔window.OverlayFloat 아님(ul-groupdup 하네스 = 이 함수만 잘라 돌림 · 없으면 건너뜀)
       // 보라 아웃라인 표식 — exitFloat 의 _selHostsOf 와 «같은 두 자리»(래퍼 + 직계 도형)
       delete w.dataset.selVariant;
