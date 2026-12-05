@@ -168,7 +168,20 @@ export function prepFxShadowsForH2C(root) {
     const drops = window.fxShadowsOf(el).filter((r) => r.on && r.type === 'drop');
     if (!drops.length) continue;
     t.style.removeProperty('filter');
-    if (!vec) { t.style.boxShadow = drops.map((r) => `${r.x}px ${r.y}px ${r.blur}px ${r.spread || 0}px ${_fxRgba(r)}`).join(', '); n++; continue; }   // 사각 = box-shadow(inner 는 ⒜ 가 캔버스로 그렸다)
+    if (!vec) {   // 사각 = box-shadow(inner 는 ⒜ 가 캔버스로 그렸다)
+      const bs = drops.map((r) => `${r.x}px ${r.y}px ${r.blur}px ${r.spread || 0}px ${_fxRgba(r)}`).join(', ');
+      const cs = getComputedStyle(t);
+      /* 내용 자르기(overflow ≠ visible) 상자는 h2c 1.4.1 이 제 겉 box-shadow 까지 잘라 0 으로 그린다(인텔 실측: 프레임 칠은 그려지고 그림자만 0) ⇒
+         자르기는 그대로 두고 같은 자리·크기·모서리의 «그림자만 든 빈 상자»를 offsetParent 맨 앞(아래 층)에 깐다 · 안 자르는 상자는 제 box-shadow */
+      const op = t.offsetParent;
+      if (cs.overflow !== 'visible' && op) {
+        const sh = document.createElement('div');
+        sh.setAttribute('data-h2c-fxsh', '');
+        sh.style.cssText = `position:absolute;left:${t.offsetLeft}px;top:${t.offsetTop}px;width:${t.offsetWidth}px;height:${t.offsetHeight}px;border-radius:${cs.borderRadius};box-shadow:${bs};pointer-events:none;background:transparent`;
+        op.insertBefore(sh, op.firstChild);
+      } else t.style.boxShadow = bs;
+      n++; continue;
+    }
     const f = drops[0], rgba = _fxRgba(f);   // 벡터 = 옛 6키 한 줄(줄 꼴 벡터 0)
     const svg = t.querySelector(':scope > svg');
     const W = svg?.clientWidth || 0, H = svg?.clientHeight || 0;
