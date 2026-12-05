@@ -29,6 +29,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { secFx, secChecker } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
 
 const DARK_A = '#7c7c7c', DARK_B = '#949494';                      // css/editor-base.css — 섹션과 같은 두 값(WCAG 표를 물려받는다)
 const LIGHT_A = '#d8d8d8', LIGHT_B = '#f0f0f0';                    // :root 정본(--goya-checker-big-*)
@@ -134,7 +135,7 @@ test('T4 ⑷ 라디오 그룹 — 섹션 토글과 에셋 토글이 한 문서�
   /* ★기대 바뀜(PRS-04 · 현빈 GO 261122 · 섹션 보강 261123) — 섹션 체크 배경 = [라이트 | 다크] 세그먼트(옛 «체크 배경으로 두기» 단추 + «체커 어둡게» 켬/끔 라디오 걷음) — 섹션 쪽엔 라디오 그룹이 없다(단추) ⇒ «name 그룹 섞임»이 날 자리가 없다. 남은 단언 = 에셋 켬이 섹션 톤(dataset)을 안 바꾼다 */
   await page.evaluate(() => window.showSectionProperties(document.getElementById('akS2')));
   await page.waitForSelector('#sec-bg-chk-dark', { state: 'attached' });
-  await page.click('#sec-bg-chk-dark');
+  await secChecker(page, 'dark');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
   await openAsset(page, 'akA');
   await clickTone(page);
   const r = await page.evaluate(() => {

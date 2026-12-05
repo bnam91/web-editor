@@ -11,6 +11,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
 const { expectOneUndoStep } = require('./_history-step.js');
 
 const SEC_HTML = (id) => `<div class="section-block" id="${id}" data-section="1" style="background:#0A0A0C">`
@@ -23,14 +24,14 @@ async function openPanel(page, id = 'pS') {
     const s = document.getElementById(id); s.classList.add('selected');
     return window.showSectionProperties(s);
   }, id);
-  await page.waitForSelector('#sec-fxpart-toggle');
+  await page.waitForSelector('#panel-right #sec-fx-select');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
 }
 async function setup(page) {
   const errs = await bootApp(page);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.evaluate((html) => { document.getElementById('canvas').innerHTML = html; window.rebindAll?.(); window.deselectAll?.(); }, SEC_HTML('pS'));
   await openPanel(page);
-  await page.click('#sec-fxpart-toggle');
+  await secFxPart(page);
   await page.waitForSelector('#sec-fxpart-recipe');
   return errs;
 }

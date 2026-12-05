@@ -22,6 +22,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { secFx, secChecker } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
 
 const DARK_A = '#7c7c7c', DARK_B = '#949494';                      // css/editor-base.css .section-block[data-checker-tone="dark"]
 const LIGHT_A = '#d8d8d8', LIGHT_B = '#f0f0f0';                    // :root 정본(--goya-checker-big-*)
@@ -89,7 +90,7 @@ test('S2 ★섹션 격리 — 섹션1만 켜면 섹션1 배경만 어둡고 섹�
   expect(before.s2).toContain(RGB(LIGHT_A));
 
   await openSec(page, 'ckS1');
-  await page.click('#sec-bg-chk-dark');
+  await secChecker(page, 'dark');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
 
   const after = await page.evaluate(() => ({
     s1: getComputedStyle(document.getElementById('ckS1')).backgroundImage,
@@ -106,7 +107,7 @@ test('S2 ★섹션 격리 — 섹션1만 켜면 섹션1 배경만 어둡고 섹�
   expect(after.rootA, '★:root 토큰이 바뀌었다 — 섹션 범위가 아니라 전역이 된 것이다').toBe(LIGHT_A);
 
   // 끄면 되돌아온다
-  await page.click('#sec-bg-chk-light');
+  await secChecker(page, 'light');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
   expect(await page.evaluate(() => document.getElementById('ckS1').dataset.checkerTone ?? null)).toBeNull();
   expect(await bgOf(page, 'ckS1')).toContain(RGB(LIGHT_A));
   expect(errs).toEqual([]);
@@ -124,7 +125,7 @@ test('S3 ★R1 경계 — 켠 섹션 «안»의 빈 카드·에셋·표칸은 �
   for (const [k, v] of Object.entries(before)) expect(v, `★전제 — ${k} 가 체커가 아니다`).toContain('repeating-conic-gradient');
 
   await openSec(page, 'ckS1');
-  await page.click('#sec-bg-chk-dark');
+  await secChecker(page, 'dark');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
 
   const after = await page.evaluate(() => ({
     card: getComputedStyle(document.getElementById('ckCardImg')).backgroundImage,
@@ -144,14 +145,17 @@ test('S4 ★자리 — 체크 배경 = 한 줄 [라이트 | 다크] 세그먼트
   const errs = await bootApp(page);
   await buildFixture(page);
   await openSec(page, 'ckS1');
+  /* ★기대 바뀜(409 ④ · 0b45e11bf · 지디 판정 ① (나) · 현빈 12313 · ④ F1) — 자리 = 섹션 Fill 따로 선 줄(숨김) → 고르개 이미지 탭 한 줄(409① · 같은 _chk 규약) · 뜻(한 줄 세그먼트 · 켜진 쪽 active · 다시 누르면 끔) 그대로 */
+  await page.locator('#panel-right #sec-bg-color').locator('xpath=..').click();
+  await page.locator('.goya-cp-popover .goya-cp-tab[data-tab="image"]').click();
   const st = () => page.evaluate(() => {
-    const l = document.getElementById('sec-bg-chk-light'), d = document.getElementById('sec-bg-chk-dark');
-    return { n: document.querySelectorAll('#sec-bg-chk-light, #sec-bg-chk-dark').length, sameRow: !!l && l.parentElement === d?.parentElement,
+    const P = '.goya-cp-popover .goya-cp-panel[data-panel="image"] ', l = document.querySelector(P + '[data-cp-tone="light"]'), d = document.querySelector(P + '[data-cp-tone="dark"]');
+    return { n: document.querySelectorAll(P + '[data-cp-tone]').length, sameRow: !!l && l.parentElement === d?.parentElement,
              light: l?.classList.contains('active'), dark: d?.classList.contains('active'), radio: document.querySelectorAll('input[name="sec-checker-tone"]').length,
              empty: document.getElementById('ckS1').dataset.bgImgEmpty ?? null };
   });
   expect(await st()).toEqual({ n: 2, sameRow: true, light: true, dark: false, radio: 0, empty: '1' });
-  await page.click('#sec-bg-chk-light');   // 켜진 쪽을 다시 누르면 끔
+  await page.locator('.goya-cp-popover .goya-cp-panel[data-panel="image"] [data-cp-tone="light"]').click();   // 켜진 쪽을 다시 누르면 끔
   await page.waitForSelector('#sec-bg-chk-light', { state: 'attached' });
   expect(await st()).toEqual({ n: 2, sameRow: true, light: false, dark: false, radio: 0, empty: null });
   expect(errs).toEqual([]);
@@ -161,7 +165,7 @@ test('S5 ★명부 하나 — 전역 라디오·전역 보기설정 키·html �
   const errs = await bootApp(page);
   await buildFixture(page);
   await openSec(page, 'ckS1');
-  await page.click('#sec-bg-chk-dark');
+  await secChecker(page, 'dark');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
   await page.evaluate(() => window.showPageProperties());
   const r = await page.evaluate(() => ({
     pageRadio: document.querySelectorAll('#page-checker-dark-on, #page-checker-dark-off').length,
@@ -178,7 +182,7 @@ test('S6 저장·복원 — 톤이 저장본에 실리고 되살아난다 · 톤
   const errs = await bootApp(page);
   await buildFixture(page);
   await openSec(page, 'ckS1');
-  await page.click('#sec-bg-chk-dark');
+  await secChecker(page, 'dark');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
   const r = await page.evaluate(() => {
     const p = window.serializeProject();
     const s = typeof p === 'string' ? p : JSON.stringify(p);
@@ -205,7 +209,7 @@ test('S7 ★단독 HTML — 체커 서명 0 · 체커 토큰 선언 0 (양성대
   const errs = await bootApp(page);
   await buildFixture(page);
   await openSec(page, 'ckS1');
-  await page.click('#sec-bg-chk-dark');
+  await secChecker(page, 'dark');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
   const r = await page.evaluate(async () => {
     const mod = await import('../../js/io/export-css-collect.js');
     const sec = document.getElementById('ckS1');
@@ -265,7 +269,7 @@ test('S8 ★PNG — 톤을 켠 채 내보낸 그림에 어두운 체커 픽셀 0
   await installCdpCapture(page);
   await buildFixture(page);
   await openSec(page, 'ckS1');
-  await page.click('#sec-bg-chk-dark');
+  await secChecker(page, 'dark');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
   const r = await page.evaluate(async (DARK) => {
     const count = async (url) => {
       const i = new Image(); i.src = url; await i.decode();

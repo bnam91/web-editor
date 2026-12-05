@@ -36,8 +36,13 @@ test('G1 Fill — fillSectionHTML · fillHeadToolsHTML', () => {
   const colorHtml = '<div class="prop-color-field"><input type="text" class="prop-color-hex" value="#336699"></div>';
   seam('fillSectionHTML', F.fillSectionHTML, { prefix: 'sec-fill', colorHtml, hiddenWhy: '' }, /<div class="ui-fill" data-part="fill" data-std-form="">/);
   seam('fillSectionHTML(on:false)', F.fillSectionHTML, { prefix: 'x-fill', colorHtml, on: false }, /<div class="ui-fill" data-part="fill" data-empty="1" data-std-form="">/);
-  seam('fillHeadToolsHTML', F.fillHeadToolsHTML, { prefix: 'x-fill', on: false }, /id="x-fill-add" data-part="end-slot" data-std-form=""/);
-  assert.equal(F.fillHeadToolsHTML({ prefix: 'x-fill', on: true, std: true }), '', '칠 있으면 머리 ＋ 없음 그대로');
+  /* ★기대 바뀜(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) — 머리 = 표준 접기 토글: 칠 없음 = 옛 ＋ 바이트 + aria-expanded="false" 하나 · 칠 있음 = ${prefix}-toggle(옛 = 빈 문자열) */
+  const hOld = F.fillHeadToolsHTML({ prefix: 'x-fill', on: false }), hOn = F.fillHeadToolsHTML({ prefix: 'x-fill', on: false, std: true });
+  assert.equal(unmark(hOn).replace(' aria-expanded="false"', ''), hOld, 'fillHeadToolsHTML: 표·aria-expanded 빼면 옛 ＋ 바이트 같음');
+  assert.equal(count(hOld) + count(hOn), 1, 'fillHeadToolsHTML: 안 넘기면 표 0 · std:true = 표 하나');
+  assert.match(hOn, /id="x-fill-add" data-part="end-slot" data-std-form="" aria-expanded="false"/);
+  assert.match(F.fillHeadToolsHTML({ prefix: 'x-fill', on: true, std: true }), /^<button type="button" class="prop-chain-btn" id="x-fill-toggle" data-part="end-slot" data-std-form="" aria-expanded="true"/, '칠 있으면 머리 = 접기 토글(펼침)');
+  assert.equal(F.fillHeadToolsHTML({ prefix: 'x-fill', on: true }), '', 'std 안 넘기면 칠 있을 때 머리 없음 그대로');
 });
 
 test('G2 Layout — 크기 줄 · 패딩 · 간격 · 정렬', () => {

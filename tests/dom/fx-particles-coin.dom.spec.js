@@ -16,6 +16,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
 
 const VIEW_W = 1440, VIEW_H = 1000;
 const SEC_HTML = (id) => `<div class="section-block" id="${id}" data-section="1" style="background:#0A0A0C">`
@@ -30,7 +31,7 @@ async function setup(page, ids = ['pS']) {
   await bootApp(page);
   await page.evaluate((html) => { document.getElementById('canvas').innerHTML = html; window.rebindAll?.(); window.deselectAll?.(); }, ids.map(SEC_HTML).join(''));
   await openPanel(page, ids[0]);
-  await page.click('#sec-fxpart-toggle');
+  await secFxPart(page);
   await page.waitForSelector('#sec-fxpart-presets [data-fxpart-preset]');
   return errs;
 }
@@ -41,7 +42,7 @@ async function openPanel(page, id) {
     const s = document.getElementById(id); s.classList.add('selected');
     return window.showSectionProperties(s);
   }, id);
-  await page.waitForSelector('#sec-fxpart-toggle');
+  await page.waitForSelector('#panel-right #sec-fx-select');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
 }
 /** 섹션의 파티클 상태 — 저장값 ＋ 그려진 층에서 «직접» 센 것. */
 const state = (page, id = 'pS') => page.evaluate((id) => {
@@ -164,7 +165,7 @@ test('E3-c 저장 → 다시 열기 — 같은 그림이 다시 난다 · 섹션
   await page.click('#sec-fxpart-recipe');
   await expect.poll(async () => (await state(page)).coins).toBe(14);
   await openPanel(page, 'pT');
-  await page.click('#sec-fxpart-toggle');
+  await secFxPart(page);
   await page.waitForSelector('#sec-fxpart-recipe');
   await page.click('#sec-fxpart-recipe');
   await expect.poll(async () => (await state(page, 'pT')).coins).toBe(14);

@@ -20,6 +20,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
 const { clickAt } = require('./_click-at.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 
@@ -279,8 +280,8 @@ test('C3-a 「번짐」 행 — 광택 다음 · 섹션 파티클의 「번짐�
   }, sel);
   /* ① 섹션 파티클의 「번짐」 행 — 섹션 패널에서 파티클을 켜고 읽는다 */
   await page.evaluate(() => { window.deselectAll?.(); const s = document.getElementById('secC'); s.classList.add('selected'); return window.showSectionProperties(s); });
-  await page.waitForSelector('#sec-fxpart-toggle');
-  await page.click('#sec-fxpart-toggle');
+  await page.waitForSelector('#panel-right #sec-fx-select');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
+  await secFxPart(page);
   await page.waitForSelector('[data-fxpart-axis="blur"]');
   const part = await rowSig('[data-fxpart-axis="blur"]');
   expect([part.label, part.range, part.number], '★전제: 파티클 「번짐」 행 — 0~14').toEqual(['번짐', null, ['0', '14']]);   /* ★기대 바뀜(rpqa asks S13 g2#13 · 탑 261128 ⓑ — 코인 두께·광택·번짐 · 파티클 번짐 = 표준 슬롯 숫자(슬라이더 걷음 · 숫자 칸 id·범위 무변)) */
