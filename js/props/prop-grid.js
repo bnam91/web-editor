@@ -2738,6 +2738,27 @@ function _flattenRowHtml(rows, cols) {
         <button class="prop-btn" id="grd-flatten-cols" style="width:100%;margin-top:6px;" title="${rows.length}행을 열 ${cols.length}개의 «줄 묶음» 으로 접는다 — 그러면 칼럼마다 높이를 따로 준다 (⌘Z 복원)">⬚ 독립 칼럼으로 펴기</button>`;
 }
 
+/* ★343(현빈 11612·11762 · 지디 판정 261205) — 접이식 머리 = 세 칸 한 줄 [이름 · 지금 값 · 엔드슬롯 접기 토글](옛 꺾쇠 머리 걷음)
+ *  토글 꼴 = 시안 MKPART.fold(prop-chain-btn · data-part=end-slot · aria-expanded · 쉐브론 위/아래) · 열림 키 = 옛 WeakMap(_grdSecOpen · 기본 접힘) 그대로 · id = 옛 머리 id 그대로(다른 배선·spec 이 그 id 를 누름) */
+const _GRD_FOLD_UP = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';
+const _GRD_FOLD_DN = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';
+function _grdFoldHeadHtml(id, name, value, open) {
+  return `
+      <div class="prop-row" style="margin-bottom:0;">
+        <span class="prop-field-label" style="margin-bottom:0;">${name}</span>
+        <span style="flex:1 1 auto;min-width:0;color:var(--ui-text-muted);font-size:var(--ui-fs-base);">${value}</span>
+        <button type="button" class="prop-chain-btn" id="${id}" data-part="end-slot" aria-expanded="${open}" title="${open ? '접기' : '펼치기'}">${open ? _GRD_FOLD_UP : _GRD_FOLD_DN}</button>
+      </div>`;
+}
+function _grdWireFold(block, key, btnId, bodyId) {
+  const btn = document.getElementById(btnId), body = document.getElementById(bodyId);
+  btn?.addEventListener('click', () => {
+    const open = _grdSecToggle(block, key, false);
+    if (body) body.style.display = open ? 'block' : 'none';
+    btn.setAttribute('aria-expanded', String(open)); btn.title = open ? '접기' : '펼치기'; btn.innerHTML = open ? _GRD_FOLD_UP : _GRD_FOLD_DN;
+  });
+}
+
 /* ★t2-06(현빈 0.9.11_t2 「기본 상태를 접힘」): 행마다 칸이 하나씩이라 행이 많으면 패널이 길다 → 옆 절들과 같은 접이식(블록별 WeakMap · 기본 접힘). */
 function _rowHeightHtml(rows, block) {
   if (rows.length < 2) return '';
@@ -2753,7 +2774,7 @@ function _rowHeightHtml(rows, block) {
       </div>`).join('');
   return `
       <div data-scope="row">
-${_grdDisclosureHtml('grd-rowh-toggle', `행 높이 (${rows.length}행)`, open)}
+${_grdFoldHeadHtml('grd-rowh-toggle', 'Row height', `${rows.length}행`, open)}
       <div id="grd-rowh-body" style="display:${open ? 'block' : 'none'};">
       <div class="prop-row" style="align-items:flex-start;">
         <span class="prop-label" style="padding-top:4px;">행 높이</span>
@@ -3284,7 +3305,7 @@ function _grdWidthRowHtml(block) {
   const w = _grdWidthNow(block);
   return layoutSizeRowHTML({ prefix: 'grd', chain: { on: false, blocked: LAY_AUTO_WHY },
     w: { id: 'grd-width-number', value: w.val ?? '', min: GRID_WIDTH_MIN, max: _grdWidthMax(block) },
-    mode: { w: { id: 'grd-width-mode', value: w.auto ? 'fill' : 'fixed', options: [['fixed', ...LAY_SIZING.fixed], ['fill', ...LAY_SIZING.fill]] } } });
+    mode: { inline: true, w: { id: 'grd-width-mode', value: w.auto ? 'fill' : 'fixed', options: [['fixed', ...LAY_SIZING.fixed], ['fill', ...LAY_SIZING.fill]] } } });
 }
 /* ★제4안 「위아래 여백」(2026-10-05 · lane-grid-height) — 그리드 «한 값»이 모든 칸 위·아래 여백에 더해진다(cellPadY).
  *  읽는 문 = grid-block.js getGridCellPadY · 쓰는 문 = updateGridBlock{cellPadY}(히스토리 한 칸) · 상한 = GRID_CELL_PAD_Y_MAX(한 자리).
@@ -4169,16 +4190,16 @@ export function showGridProperties(block, addrArg) {
     ${_grdLineSectionHtml(_anyHit || _nestD1, block)}
     ${_grdImageSectionHtml(_anyHit || _nestD1, block, null, true)}`),
       sec('position', _pad3.position, { headTools: _pad3.positionHead }),
-      sec('size', _pad3.size),
-      sec('layout', `
+      /* ★344(현빈 11612 · 지디 261205) — Layout 맨 위 = 그리드 피커(size 파트 첫 줄 · 그 아래 Width 한 줄) · 343 머리 = [Grid picker · 열 N, 행 M · 접기 토글] · 몸에 열/행 다시 안 나옴(옛 #grd-grid-picker-label 걷음) */
+      sec('size', `
     <div class="prop-section" data-scope="block"${_sizeOpen ? '' : ' style="padding-bottom:0;"'}>
-${_grdDisclosureHtml('grd-size-toggle', `Grid (${cols.length}×${rows.length}) — 칸 수 바꾸기`, _sizeOpen)}
+${_grdFoldHeadHtml('grd-size-toggle', 'Grid picker', `열 ${cols.length}, 행 ${rows.length}`, _sizeOpen)}
       <div id="grd-size-body" style="display:${_sizeOpen ? 'block' : 'none'};">
         <div class="grid-picker" id="grd-grid-picker"></div>
-        <div class="grid-picker-label" id="grd-grid-picker-label">—</div>
 ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이면 잘린 칸 내용은 사라진다 (⌘Z 복원)」·「행 높이는 «최소» — 내용이 크면 늘어난다」 걷음 */ ''}${_flattenRowHtml(rows, cols)}
       </div>
-    </div>
+    </div>${_pad3.size}`),
+      sec('layout', `
       ${_ratioRowHtml(cols)}
       ${_rowHeightHtml(rows, block)}
       ${_gapRowHtml(cols, rows, _colGap, _rowGap)}
@@ -4203,7 +4224,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
       sec('padding', _pad3.padding),
       sec('appearance', `<div data-scope="block">${appearanceSectionHTML({ prefix: 'grd', op: { value: window.readBlockOpacity?.(block) ?? 100 } })}</div>${_grdImageClipOfHit(_anyHit || _nestD1, block)}`, { headTools: appearanceHeadToolsHTML({ prefix: 'grd' }) }),   // 표준 Appearance A4 — 블럭 Opacity(맨 앞 · 블럭 스코프) + 옛 그림 자르기 그대로
       sec('typography', _grdScopeWrap('line', _typo.typo)),
-      sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_anyHit ? '' : _grdBlockBgSectionHtml(block)}`, _anyHit ? {} : { headTools: fillHeadToolsHTML({ prefix: 'grd-bbg-fill', on: gridBlockBg(block).on }) }),   // A5 — 블럭 배경 켬/끔 = 머리 ＋/−
+      sec('fill', `${_grdScopeWrap('line', _typo.fill)}${_anyHit ? '' : _grdBlockBgSectionHtml(block)}`, _anyHit ? {} : { headTools: fillHeadToolsHTML({ prefix: 'grd-bbg-fill', on: gridBlockBg(block).on, addTitle: '블럭 배경 칠 더하기' }) }),   // A5 — 블럭 배경 켬/끔 = 머리 ＋/−
       sec('stroke', `${_grdStrokePresetHtml(_cellBorder, block)}${_borderSectionHtml(_cellBorder)}
     ${_grdOutlineSectionHtml(block)}
     ${_grdRuleSectionHtml(block)}`, { headTools: strokeHeadToolsHTML({ prefix: 'grd-stroke', on: _cellBorder.width > 0 }) }),   // 머리 ＋/− = «모든 칸 테두리» 켬/끔(지디 261123)
@@ -4261,7 +4282,8 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
    *   (공용화는 별건 — 지금 묶으면 세 블록의 UX 를 동시에 바꾸는 셈이라 발주가 필요하다.) */
   buildGridPicker(
     document.getElementById('grd-grid-picker'),
-    document.getElementById('grd-grid-picker-label'),
+    /* 343 F4(지디 판정 ①) — 몸 안 «c × r» 라벨 걷음 → hover 미리 글은 머리 값 칸에(«c × r») · 벗어나면(공용 피커가 «—» 를 씀) 지금 값 «열 N, 행 M» 으로 돌림 · 새 칸 0 · 공용 _helpers 무변 */
+    (() => { const v = document.getElementById('grd-size-toggle')?.closest('.prop-row')?.children[1]; if (!v) return null; const now = v.textContent, cur = `${cols.length} × ${rows.length}`; return { set textContent(t) { v.textContent = (t === '—' || t === cur) ? now : t; } }; })(),   // 처음 칠하기(공용 피커가 지금 칸 수를 «c × r» 로 씀)·벗어남(«—») = «열 N, 행 M» 그대로 · 다른 칸 hover 만 «c × r»
     (nCols, nRows) => {
       /* ★G15(2026-10-04) — 몸통(데이터 바꾸기·렌더·자동저장·pushHistory)은 grid-block.js gridResizeTo 로 옮겼다.
          캔버스 ＋ 가 «같은 함수»를 지나게 하려고다(⛔두 벌이 되면 피커 결과 ≠ ＋ 결과로 따로 늙는다). */
@@ -4295,7 +4317,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
     showGridProperties(block, _curAddr);
     showGridGutters(block);
   });
-  _grdWireDisclosure(block, 'size', 'grd-size-toggle', 'grd-size-body');
+  _grdWireFold(block, 'size', 'grd-size-toggle', 'grd-size-body');
   document.getElementById('grd-nest-outer-btn')?.addEventListener('click', () => grdSelectOuterLine(block));   // ★1109t1A1
   if (_nestHit && !_nestHit.np.includes('/')) {   // ★1109t1A2 — 중첩 열에 줄 추가: 같은 select 배선, 주인만 그 열
     const ci = Number(_nestHit.np.split('.')[0]);
@@ -4315,7 +4337,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
       showGridProperties(block, _curAddr);   // 같은 줄 그대로
     }));
   }
-  _grdWireDisclosure(block, 'rowh', 'grd-rowh-toggle', 'grd-rowh-body');   // t2-06
+  _grdWireFold(block, 'rowh', 'grd-rowh-toggle', 'grd-rowh-body');   // t2-06
 
   const ratioInput = document.getElementById('grd-col-ratio');
   const _applyRatioInput = (raw) => {
