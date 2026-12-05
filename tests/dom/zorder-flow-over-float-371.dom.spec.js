@@ -380,3 +380,31 @@ test('Z24b ★F3 닻 그룹의 맨 위 자식이 스티커(오버레이 float �
   await raf(page);
   expect(await topAt(page), '★스티커가 맨 위인 그룹을 풀자 S1 S2 가 T 위로 튀었다').toEqual({ P: 'T', Q: 'T' });
 });
+
+/* ── 리뷰 r3 F2 · F5(/tmp/371-zlayer-r3-261204.md md5 de2da583 · 지디 261205 · 현빈 12478 · 414·416) 빨강 ── */
+test('Z27 ★F2 ⌘Z 뒤(_homeOf 빔) 올린 T 를 제 층 있는 섹션으로 옮겨도 층 0 — ⌘Z 없을 때와 같은 결과', async ({ page }) => {
+  await scene(page); await raiseT(page);
+  const pre = await page.evaluate(() => { const sec = document.getElementById('sZ'); window.createVariation(sec); window.pushHistory('다음 일');
+    const c = [...document.querySelectorAll('.section-block')].find((s) => s.id !== 'sZ' && s.querySelector('[data-probe="T"]')); if (!c) return null; c.id = 'sZv';
+    const T2 = c.querySelector('[data-probe="T"]'), S1b = c.querySelector('[data-probe="S1"]');
+    document.querySelector('#sZ [data-probe="A"]').dataset.mkF2 = '1'; window.pushHistory('sZ 손댐');   // ⌘Z 가 sZ 를 다시 지을 거리
+    return { own: T2.dataset.zLayer === S1b.id, ovz: S1b.style.getPropertyValue('--ovz') !== '' }; });
+  expect(pre, '[전제] 사본 섹션 sZv 에 제 층(T2 → S1 사본 · 칸 값 있음)').toEqual({ own: true, ovz: true });
+  await page.evaluate(() => window.undo()); await raf(page);
+  const r = await page.evaluate(() => { const T = document.querySelector('#sZ [data-probe="T"]'), c = document.getElementById('sZv');
+    if (!T || !c || !T.dataset.zLayer) return 'no-premise';
+    c.querySelector('.section-inner').appendChild(T); window.pushHistory('섹션 옮김');
+    return { z: T.dataset.zLayer || '', flz: T.style.getPropertyValue('--flz') }; });
+  expect(r, '★⌘Z 뒤 옮긴 T 가 새 섹션에서 층을 이어 받았다(⌘Z 없으면 층 0 · 같은 손짓 다른 결과)').toEqual({ z: '', flz: '' });
+});
+
+test('Z28 ★F5 캔버스 밖(스크래치 칸) 층 올린 단위는 pushHistory 가 키를 안 지운다 · 세대 안 올림', async ({ page }) => {
+  await scene(page); await raiseT(page);
+  const r = await page.evaluate(() => { const T = document.querySelector('#sZ [data-probe="T"]'), id = T.dataset.zLayer;
+    const box = document.createElement('div'); box.className = 'scratch-item'; box.dataset.mkF5 = '1';
+    const inner = document.createElement('div'); inner.className = 'section-inner'; const u = T.cloneNode(true); u.removeAttribute('id'); u.dataset.probe = 'TS'; inner.appendChild(u); box.appendChild(inner);
+    document.getElementById('canvas-scaler').appendChild(box);   // 스크래치 칸에 둔 단위(섹션 직속 흐름 아님)
+    const g0 = window.__canvasGen(); window.pushHistory('다음 일'); const g1 = window.__canvasGen();
+    const out = { key: u.dataset.zLayer === id, same: g1 === g0 }; box.remove(); return out; });
+  expect(r, '★스크래치 칸 단위의 층 키를 지웠다(되끌어 와도 층 0) · 그 지움이 편집 세대를 올렸다').toEqual({ key: true, same: true });
+});
