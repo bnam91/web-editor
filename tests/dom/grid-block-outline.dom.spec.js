@@ -5,7 +5,7 @@
  *   ⌘Z/⇧⌘Z · 저장 왕복(serializeProject → 새로 띄운 앱에 applyProjectData) · PNG 클론 픽셀 · 단독 HTML 산출.
  *   양성대조: GD1001_ROOT=<37ab1c65 체크아웃> 에서 O1~O6 은 빨강이어야 한다(그 판엔 단추·모델이 없다).
  *
- * ★G18 — 그리드 Layout 절 정렬 단추 여섯(가로·세로)이 «고정 판 37ab1c65» 와 픽셀이 같고, 눌렀을 때 쓰는 값이 같다.
+ * ★G18 — 그리드 Layout 절 정렬 단추 여섯(가로·세로)이 «고정 판 37ab1c65» 와 단추 마크업·그림(svg) 크기가 같고(340 뒤 · 옛 «줄 픽셀 같음»은 한 줄로 바뀌며 걷음), 눌렀을 때 쓰는 값이 같다.
  *   ⛔비교 판을 HEAD 로 두지 않는다(고친 뒤엔 HEAD = 고친 판이라 대조가 공짜 초록이 된다) — git show 로 핀 판을 싣는다.
  *   이 시험은 «안 바뀜»을 지키는 시험이라 핀에서도 초록이어야 하고, 그림 하나를 바꾼 변이에서 빨강이어야 한다(보고서에 기록).
  *
@@ -270,60 +270,11 @@ async function bootWith(page, overlay) {
   return setup(page, overlay ? pinnedBoot(overlay) : bootApp);
 }
 const ALIGN_SEL = ['#grd-halign-group [data-ha]', '#grd-valign-group [data-va]'];
-/** 묶음 위쪽을 화면 y=top 에 놓는다 — 묶음이 그보다 위에 있으면 패널 몸 맨 앞에 빈 띠(spacer)를 넣어 «아래로» 민다.
-    ★r0914g18: 스크롤로 끌어올리기(작은 쪽 y)는 지금 판에서 안 먹었다(508 그대로 — 스크롤 여유/대상 문제). 띠는 스크롤 한계가 없다.
-    묶음 자신의 마크업·스타일은 안 건드린다(자리만 옮긴다). 스크롤 앵커링을 끄고 몇 번 고쳐 맞춘다. 돌려준 top ≠ top 이면 아래 전제가 빨개진다. */
-const placeGroupAt = (page, top) => page.evaluate(async (t) => {
-  const raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const g = document.getElementById('grd-halign-group');
-  const body = g.closest('.panel-body') || g.parentElement;
-  for (let el = body; el; el = el.parentElement) el.style.overflowAnchor = 'none';
-  let sp = document.getElementById('__g18spacer');
-  for (let n = 0; n < 4; n++) {
-    const d = Math.round(t - g.getBoundingClientRect().top);
-    if (!d) break;
-    if (!sp) { sp = document.createElement('div'); sp.id = '__g18spacer'; body.insertBefore(sp, body.firstChild); }
-    sp.style.height = Math.max(0, (parseFloat(sp.style.height) || 0) + d) + 'px';
-    await raf();
-  }
-  /* ★261118 cand3 — 「같은 y」에 더해 «패널 몸이 넘치는 스크롤 그릇인가»도 같게: 두 판 다 overflow-y hidden(찍는 동안만 · 자리·마크업 무변 · scrollTop 0 그대로).
-     까닭(아이맥 실측 /tmp/wf8/ty-g18-*.txt): 패널 끝에 절 하나(GIF Export 절 — 빈 60px div 로 바꿔도 같음)가 더해져 지금 판만 패널 몸 903 > 850 으로 넘치고
-     핀 판은 887 = 887(키가 내용 따라 자람 — 끝 띠로 넘기게 해도 안 넘침). 넘치는 auto 스크롤 그릇은 Chromium 이 따로 그려 정렬 묶음 픽셀이 채널 1(42↔43 · 52↔53) 다르다.
-     그 절을 display:none 으로 숨기면 0 · 단추 opacity 0.4 를 빼도 34 ⇒ 단추 그림 차가 아니라 «그릇이 넘치나»의 차. 양성대조(opacity .98)는 그대로 같은 자로 잰다. */
-  body.style.overflowY = 'hidden';
-  await raf();
-  return g.getBoundingClientRect().top;
-}, top);
-async function alignShot(page, top) {
-  await selectGrid(page);
-  /* ★기대 바뀜(409② · 지디 (가) ⓒ) — 우측 패널 Design/Component 탭 줄(.prop-panel-tabs) 요소만 걷고 잰다(보정값 0).
-     까닭(인텔 실측 · G18-1 만): A 그대로 = 같은 y·같은 rect 인데 세로 묶음 왼쪽 모서리 AA 6픽셀(채널 ≤3) · B 탭 줄만 display:none = 0 · C 탭 css :has 규칙만 뺌 = 6
-     ⇒ 밀림 아님 · 탭 줄이 있으면 패널 스크롤 자리가 달라져 모서리 AA 가 채널 ≤3 바뀜. scrollTop 은 아래 로그만(판정에 안 씀). */
-  console.log(`[G18] 탭 줄 걷기 전 패널 몸 scrollTop ${await page.evaluate(() => { const g = document.getElementById('grd-halign-group'); g.scrollIntoView({ block: 'center' }); const b = document.querySelector('#panel-right .panel-body'); return b ? b.scrollTop : null; })} · 탭 줄 ${await page.evaluate(() => !!document.querySelector('#panel-right .prop-panel-tabs'))}`);
-  await page.evaluate(() => { const t = document.querySelector('#panel-right .prop-panel-tabs'); if (t) t.style.display = 'none'; });
-  await page.evaluate(() => document.getElementById('grd-halign-group').scrollIntoView({ block: 'center' }));
-  if (top != null) await placeGroupAt(page, top);
-  await page.mouse.move(5, 5);
-  await expect.poll(() => page.evaluate(() => !document.querySelector('#grd-halign-group :hover, #grd-valign-group :hover')), { message: '마우스가 단추 밖으로 나가 hover 가 걷혔다', timeout: 10000 }).toBe(true);
-  const rows = ['#grd-halign-group', '#grd-valign-group'];
-  const shots = [];
-  /* U6 · 계획 §4-1: 줄 라벨이 「가로 정렬」→「가로 정렬 · 모든 열」(스코프 표기)로 «일부러» 바뀌어 줄(.prop-row) 그림은 핀과 24px 다르다(r0913rp).
-     이 검사가 지키는 것 = 정렬 «단추 묶음» 그림 ⇒ 줄이 아니라 묶음(#grd-*align-group)을 찍는다. 되돌리면 빨강: 단추 아이콘·크기·간격을 바꾸면 픽셀 차이. */
-  for (const s of rows) shots.push(await page.locator(s).screenshot({ type: 'png' }));
-  /* 진단(u6m 줄 1 에 1픽셀): 묶음의 소수 좌표 — 핀·지금이 다르면 서브픽셀 자리 차이(그림 변화 아님) 쪽 근거. */
-  const rects = await page.evaluate((R) => R.map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(v => +v.toFixed(3)); }), rows);
-  const html = await page.evaluate((S) => S.map(s => [...document.querySelectorAll(s)].map(b => b.outerHTML).join('\n')).join('\n'), ALIGN_SEL);
-  return { shots, html, rects };
-}
-async function decode(page, buf) {
-  return page.evaluate(async (b64) => {
-    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
-    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
-    const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0);
-    return { w: img.width, h: img.height, d: Array.from(ctx.getImageData(0, 0, img.width, img.height).data) };
-  }, buf.toString('base64'));
-}
-
+/* ★261114 r0914u6n — 옛 꼴(각 판을 scrollIntoView center 그대로 찍기)은 핀·지금이 «세로 201px 다른 자리»(508 vs 307)에서 찍었고
+     줄 1 에 픽셀 1개 · 채널 1(69 vs 68) 차이가 났다. 패널 위쪽 절이 U6 에서 길어져 핀 판은 스크롤 바닥(0)에 막혀 center 에 못 온다.
+   ⇒ 이제 두 판을 «같은 화면 y»(둘의 자연 위치 중 큰 쪽 — 위에 있는 판을 패널 몸 맨 앞 빈 띠로 내린다)에 놓고 잰다. 합격선은 그대로 0(허용오차 없음).
+     자연 위치 비교는 «로그로만» 남긴다 — 「자리 차 vs 그림 차」를 런 로그 한 줄로 가르기 위해서다.
+   양성대조(같은 y): 지금 판 세로 정렬 묶음에 opacity .98 을 걸면 같은 자로 다른 픽셀 > 0 — 같은 y 로 옮긴 자가 미세한 그림 차를 여전히 본다. */
 test('G18-0 전제 — 핀 판 덮개가 «실제로 다른 판»을 싣는다(덮을 파일 수 ≥ 0 을 말하고, 지금 판이면 0)', async () => {
   const ov = pinOverlay();
   console.log(`[G18] 핀 ${PIN} 덮개 파일 ${ov.size}개: ${[...ov.keys()].join(' ')}`);
@@ -331,48 +282,25 @@ test('G18-0 전제 — 핀 판 덮개가 «실제로 다른 판»을 싣는다(�
   else expect(ov.size, '★이 브랜치는 핀과 달라야 한다(아니면 대조가 공짜 초록)').toBeGreaterThan(0);
 });
 
-/** 두 그림의 다른 픽셀 수(+ 처음 몇 개 좌표·값 로그). */
-function pxDiff(pa, pb, tag) {
-  let diff = 0; for (let k = 0; k < pa.d.length; k += 4) if (pa.d[k] !== pb.d[k] || pa.d[k + 1] !== pb.d[k + 1] || pa.d[k + 2] !== pb.d[k + 2] || pa.d[k + 3] !== pb.d[k + 3]) diff++;
-  if (diff) for (let k = 0, n = 0; k < pa.d.length && n < 5; k += 4) if (pa.d.slice(k, k + 4).join() !== pb.d.slice(k, k + 4).join()) { n++; console.log(`[G18-1] ${tag}   (${(k / 4) % pa.w},${Math.floor(k / 4 / pa.w)}) 지금 ${pa.d.slice(k, k + 4)} · 핀 ${pb.d.slice(k, k + 4)}`); }
-  return diff;
-}
-
-/* ★261114 r0914u6n — 옛 꼴(각 판을 scrollIntoView center 그대로 찍기)은 핀·지금이 «세로 201px 다른 자리»(508 vs 307)에서 찍었고
-     줄 1 에 픽셀 1개 · 채널 1(69 vs 68) 차이가 났다. 패널 위쪽 절이 U6 에서 길어져 핀 판은 스크롤 바닥(0)에 막혀 center 에 못 온다.
-   ⇒ 이제 두 판을 «같은 화면 y»(둘의 자연 위치 중 큰 쪽 — 위에 있는 판을 패널 몸 맨 앞 빈 띠로 내린다)에 놓고 잰다. 합격선은 그대로 0(허용오차 없음).
-     자연 위치 비교는 «로그로만» 남긴다 — 「자리 차 vs 그림 차」를 런 로그 한 줄로 가르기 위해서다.
-   양성대조(같은 y): 지금 판 세로 정렬 묶음에 opacity .98 을 걸면 같은 자로 다른 픽셀 > 0 — 같은 y 로 옮긴 자가 미세한 그림 차를 여전히 본다. */
-test('G18-1 ★그리드 정렬 단추 두 줄이 핀 판과 «같은 화면 y 에서» 픽셀 0 차이 · 마크업 동일 (+양성대조)', async ({ browser }) => {
+/* ★기대 바뀜(340 GRID-PANEL-ALIGN-ONE-ROW-01 · 현빈 12478 · 340 요청 바뀜 · 지디 허락 261205) — 정렬 두 줄이 «한 줄»(묶음 둘이 반 줄씩)이 되어
+   단추 폭(.prop-align-btn flex 1 0 28px)·묶음 마크업(data-scope·role·title)이 «뜻대로» 바뀐다 ⇒ 줄(묶음) 픽셀 비교는 걷는다.
+   이 자가 지키던 것 = 정렬 단추 «그 자체» ⇒ 단추 하나하나 outerHTML = 핀 · 그림(svg) 크기 같음 · 양성대조(svg scale)로 자가 산다. */
+const alignBtns = async (page) => { await selectGrid(page);
+  return page.evaluate((S) => { const bs = S.flatMap(s => [...document.querySelectorAll(s)]);
+    return { html: bs.map(b => b.outerHTML), svg: bs.map(b => { const v = b.querySelector('svg')?.getBoundingClientRect(); return v ? [+v.width.toFixed(2), +v.height.toFixed(2)] : null; }) }; }, ALIGN_SEL); };
+test('G18-1 ★정렬 단추 여섯 — 단추 하나하나 outerHTML = 핀 · 그림(svg) 크기 같음 (+양성대조)', async ({ browser }) => {
   const ctxA = await browser.newContext(); const ctxB = await browser.newContext();
   const a = await ctxA.newPage(); const b = await ctxB.newPage();
   await bootWith(a, null); await bootWith(b, pinOverlay());
-  /* ⑴ 자연 위치(옛 꼴) — 로그만 */
-  const A0 = await alignShot(a); const B0 = await alignShot(b);
-  for (let i = 0; i < A0.shots.length; i++) {
-    const d = pxDiff(await decode(a, A0.shots[i]), await decode(a, B0.shots[i]), `자연 줄 ${i}`);
-    console.log(`[G18-1] 자연 줄 ${i} 다른 픽셀 ${d} · rect 지금 ${A0.rects[i]} / 핀 ${B0.rects[i]}`);
-  }
-  /* ⑵ 같은 y — 판정. 큰 쪽 y 로 맞춘다(위에 있는 판을 띠로 내린다 — r0914g18: 작은 쪽으로 끌어올리기는 스크롤 여유가 없어 실패) */
-  const top = Math.max(A0.rects[0][1], B0.rects[0][1]);
-  const A = await alignShot(a, top); const B = await alignShot(b, top);
-  expect([A.rects[0][1], B.rects[0][1]], `[전제] 두 판 묶음이 같은 화면 y=${top} 에 놓였다`).toEqual([top, top]);
-  for (let i = 0; i < A.shots.length; i++) {
-    const pa = await decode(a, A.shots[i]); const pb = await decode(a, B.shots[i]);
-    expect([pa.w, pa.h], `줄 ${i} 크기`).toEqual([pb.w, pb.h]);
-    const diff = pxDiff(pa, pb, `같은y 줄 ${i}`);
-    console.log(`[G18-1] 같은y 줄 ${i} ${pa.w}x${pa.h} 다른 픽셀 ${diff} · rect 지금 ${A.rects[i]} / 핀 ${B.rects[i]}`);
-    expect(diff, `★정렬 줄 ${i} 에서 (같은 y) 핀과 다른 픽셀 ${diff}개`).toBe(0);
-  }
-  /* 마크업은 픽셀 «뒤»에 잰다 — 앞에 두면 그림 변이가 마크업에서 먼저 걸려 픽셀 자가 빨개질 수 있는지를 못 본다. */
-  expect(A.html, '단추 마크업(outerHTML)이 핀과 다르다').toBe(B.html);
-  /* ⑶ 양성대조 — 같은 y·같은 자에 미세한 그림 차 하나 */
-  await a.evaluate(() => { const st = document.createElement('style'); st.id = '__g18pos'; st.textContent = '#grd-valign-group svg{opacity:.98}'; document.head.appendChild(st); });
-  const P = await alignShot(a, top);
-  expect(P.rects[0][1], '[전제] 양성대조도 같은 y').toBe(top);
-  const pos = pxDiff(await decode(a, P.shots[1]), await decode(a, B.shots[1]), '양성');
-  console.log(`[G18-1] 양성대조 줄 1 다른 픽셀 ${pos}`);
-  expect(pos, '★양성대조 — opacity .98 을 걸어도 0 이면 이 자는 아무것도 안 잰다').toBeGreaterThan(0);
+  const A = await alignBtns(a); const B = await alignBtns(b);
+  console.log(`[G18-1] 단추 ${A.html.length} · svg 지금 ${JSON.stringify(A.svg)} / 핀 ${JSON.stringify(B.svg)}`);
+  expect(A.html.length, '[전제] 정렬 단추 여섯').toBe(6);
+  expect(A.html, '단추 마크업(outerHTML)이 핀과 다르다').toEqual(B.html);
+  expect(A.svg, '단추 그림(svg) 크기가 핀과 다르다').toEqual(B.svg);
+  /* 양성대조 — 같은 자에 svg 크기 차이 하나(scale 1.2 · rect 로 잰다) */
+  await a.evaluate(() => { const st = document.createElement('style'); st.id = '__g18pos'; st.textContent = '#grd-valign-group svg{transform:scale(1.2)}'; document.head.appendChild(st); });
+  const P = await alignBtns(a);
+  expect(P.svg, '★양성대조 — svg 를 키워도 같다면 이 자는 아무것도 안 잰다').not.toEqual(B.svg);
   await ctxA.close(); await ctxB.close();
 });
 

@@ -23,6 +23,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { secFx, secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-bg-mesh · #sec-bg-note 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(같은 숨은 단추를 누름)
 
 const raf2 = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -108,7 +109,7 @@ test('N1 화면 — 켜면 기본 줄눈 1겹 · 모눈 2겹 · 간격 칸이 �
   await pickSection(page, A);
   const off = await bgState(page, A);
   expect([off.note, off.lin], `전제: 켜기 전 무늬 없음 ${JSON.stringify(off)}`).toEqual([null, 0]);
-  await page.locator('#sec-bg-note').click();
+  await secFx(page, 'sec-bg-note');
   await raf2(page);
   const on = await bgState(page, A);
   expect(on.note, '켜면 기본값').toBe('lines|28|#9ca3af|1|100');

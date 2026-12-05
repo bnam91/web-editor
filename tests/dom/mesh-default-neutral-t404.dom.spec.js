@@ -6,6 +6,7 @@
  * ★양성대조: prop-section.js 를 기준판(e7d97f1ec · MESH_DEFAULT 형형색색)으로 되돌리면 D1·D3·D4 빨강(채도·값). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { secFx, secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-bg-mesh · #sec-bg-note 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(같은 숨은 단추를 누름)
 
 const raf2 = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 const NEW = '#f5f5f5|#d9d9d9|#a8a8a8|#e6e6e6';
@@ -45,7 +46,7 @@ const roundTrip = (page, id) => page.evaluate(async (i) => {
 test('D1 새로 켠 메시 = 무채색 기본값 · 네 색 채도 ≤ 15% · 4겹 · ⌘Z 한 번 = 꺼짐', async ({ page }) => {
   const { errs, A } = await setup(page);
   await pickSection(page, A);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await expect.poll(() => meshOf(page, A)).toBe(NEW);
   const cols = (await meshOf(page, A)).split('|');
   expect(cols.map(sat).every((s) => s <= 15), `채도 = ${cols.map((c) => c + ' ' + sat(c).toFixed(0) + '%').join(' · ')}`).toBe(true);
@@ -69,7 +70,7 @@ test('D2 이미 저장된 메시(옛 네 색)는 패널 열고 닫기 · 직렬�
 test('D3 사용자 색 지정 유지 — 켠 뒤 왼위 색 칸 FF0080 → 왼위만 바뀜', async ({ page }) => {
   const { errs, A } = await setup(page);
   await pickSection(page, A);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await expect.poll(() => meshOf(page, A)).toBe(NEW);
   await page.fill('#sec-mesh-tl-hex', 'FF0080');
   await page.press('#sec-mesh-tl-hex', 'Enter');
@@ -81,7 +82,7 @@ test('D3 사용자 색 지정 유지 — 켠 뒤 왼위 색 칸 FF0080 → 왼�
 test('D4 새 기본값 메시 저장 → 다시 열기 = 같은 네 색 · 4겹', async ({ page }) => {
   const { errs, A } = await setup(page);
   await pickSection(page, A);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await expect.poll(() => meshOf(page, A)).toBe(NEW);
   expect(await roundTrip(page, A)).toEqual({ mesh: NEW, layers: 4 });
   expect(errs).toEqual([]);

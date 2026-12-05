@@ -5,6 +5,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
 
 async function boot(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -35,8 +36,8 @@ test('S13 P2 코인 슬롯 숫자 · 파티클 번짐 = 슬롯', async ({ page }
   }));
   expect(r).toEqual({ range: 0, slots: [true, true, true] });   // ★기대 바뀜(기호 줄 라벨 뺌 — 라벨 칸이 칩 다섯을 두 줄로 떨어뜨림 · K2 chipTops · 공용 칩 최소 폭 = 공용 필요)
   await page.evaluate(() => { window.deselectAll?.(); const s = document.querySelector('#canvas .section-block'); s.classList.add('selected'); return window.showSectionProperties(s); });
-  await page.waitForSelector('#sec-fxpart-toggle');
-  await page.click('#sec-fxpart-toggle');
+  await page.waitForSelector('#panel-right #sec-fx-select');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
+  await secFxPart(page);
   await page.waitForSelector('[data-fxpart-axis="blur"]');
   expect(await page.evaluate(() => { const n = document.querySelector('[data-fxpart-axis="blur"]'); return { slot: !!n.closest('[data-slot="number"]'), range: !!n.closest('.prop-row').querySelector('input[type="range"]') }; })).toEqual({ slot: true, range: false });
   expect(errs, errs.join(' | ')).toEqual([]);

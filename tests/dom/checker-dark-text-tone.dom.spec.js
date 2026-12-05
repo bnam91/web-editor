@@ -49,6 +49,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { secFx, secChecker } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
 
 /** 섹션 하나 — ★체커가 «실제로 그려지는» 꼴로 세운다(⛔dataset 만 주면 안 그려진다 · 실측). */
 async function scene(page, { checker = true } = {}) {
@@ -112,7 +113,7 @@ async function setTone(page, dark) {
   await page.waitForTimeout(340);
   const there = await page.evaluate((id) => !!document.getElementById(id), id);
   expect(there, `[전제] 섹션 패널의 「체커 어둡게」 라디오(${id})가 없다 — 누를 수 없다`).toBe(true);
-  await page.click(`#${id}`);
+  await secChecker(page, dark ? 'dark' : 'light');   // ★409 ④(0b45e11bf · 지디 판정 ① (가)) 옛 «#sec-bg-chk-* 누름» → 새 길 고르개 이미지 탭 칩(409① · 같은 _chk) — 현빈 12313 · ④ F1
   await page.waitForTimeout(360);
 }
 

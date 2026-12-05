@@ -338,7 +338,7 @@ export function showPageProperties() {
   /* ★U3(right-panel-unify) — 절은 틀(_panel-frame.js)에 등록. 옛 Layout 의 패딩 셋 = Padding · 섹션 간격·Bulk Align(비활성) = Layout ·
      옛 Grid 절(그리드 가이드 + 패딩 비주얼 + 칼럼/거터 — 「편집 보조」 한 절, 현빈 ②) = special Grid 그대로 · 참고 이미지 = Export 안(§2-1).
      ⚠️Grid 절의 색 피커·패딩 비주얼 라디오는 소유 표(OWNERSHIP)로는 Fill/Padding 이라 게이트 면제가 필요하다(U0 OWNERSHIP_EXEMPT 요청). */
-  renderPanel(null, {
+  renderPanel(null, { page: true,   // 0.9.14 탭 줄 범위 75 페이지(_panel-frame.js COMP_TAB_SCOPE)
     header: `
       <div class="prop-block-label">
         <div class="prop-block-icon">

@@ -4,7 +4,7 @@
  *   자유 프레임 = 들어온 것만 기존 자식 바닥+16 · 가로 가운데 · ⌘Z 한 단계 · 프레임만(그룹 줄 = 표시선 없음) · 다중 = 거절
  * 진짜 HTML5 끌기(locator.dragTo — 선례 frame-abs-coords-layer-drop) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1600, height: 1300 });
@@ -32,6 +32,9 @@ async function setup(page) {
     window.rebindAll(); window.deselectAll(); window.buildLayerPanel(); window.clearHistory?.();
     document.querySelectorAll('#layer-panel-body .collapsed').forEach((el) => el.classList.remove('collapsed'));
   });
+  /* L8A-BATCH-ORDER-FLAKY-01 — 부팅 줌 맞춤은 #canvas-scaler transform 전이(.15s · editor-canvas.css:322)라 같은 worker 둘째 page 부터(빠른 부팅) 전이 도중에 좌표를 잰다
+     (지혜맥 L8a 파일 통째 10/10 · 묶음 1 · L3c 1 = P 를 빗나감). 하네스 자 waitZoomSettled(배율 = 목표 · 전이 0 · 두 번 같음)로 끝을 맞춤 — 기다림 고리·고정 대기 0 · 새 자 0 */
+  await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));
   return errs;
 }
 /** 레이어 줄에 표식 — 끄는 줄(블럭) = _dragTarget 이 그것인 draggable · 프레임 머리 = 그룹이면 .layer-row-header · 빈 프레임이면 .layer-item 자체 */
