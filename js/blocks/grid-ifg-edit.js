@@ -229,4 +229,5 @@ if (typeof window !== 'undefined') {
   window.enterIfgEditMode = enterIfgEditMode;
   window.exitIfgEditMode = exitIfgEditMode;
   window.isIfgEditing = (b) => !!(b && b._ifgEditing);
+  window.ifgEditRecheck = _queueCheck;   // 377 ⓐ — 아이콘 팝오버가 닫히면(Esc 가 전파를 막아 keydown 이 안 와도) ★f 대로 편집 패널로 돌아오게(grid-ifg-icon-pick.js closeIfgIconPopover)
 }

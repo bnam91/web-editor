@@ -476,6 +476,7 @@ export function closeIfgIconPopover() {
   if (_popOff) { _popOff(); _popOff = null; }
   if (_pop && _pop.parentNode) _pop.parentNode.removeChild(_pop);
   _pop = null;
+  if (typeof window !== 'undefined') window.ifgEditRecheck?.();   // 377 ⓐ ★f — 인포그래픽 편집 모드 안이면 팝오버 0 = 편집 패널로(편집 모드 밖이면 할 일 없음)
 }
 
 /** 칸의 아이콘 프레임 옆에 팝오버를 띄운다.
