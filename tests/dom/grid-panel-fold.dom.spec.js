@@ -71,7 +71,7 @@ function installMount(page) {
       const label = document.getElementById('grd-grid-picker-label');
       const cells = picker ? [...picker.querySelectorAll('.grid-picker-cell')] : [];
       return {
-        headText: head ? head.textContent.trim() : null,
+        headText: head ? (head.closest('.prop-row') || head).textContent.replace(/\s+/g, ' ').trim() : null, /* 기대 바뀜(343 · 현빈 11612·11762 · 지디 261205): 머리 = 세 칸 [Grid picker · 열 N, 행 M · 접기 토글] · 몸 안 «c × r» 라벨 걷음 → 값은 머리가 말함 */
         headVisible: !!(head && head.getBoundingClientRect().height > 0),
         bodyDisplay: sbody ? getComputedStyle(sbody).display : null,
         // ─ 보이는 것 ─
@@ -90,7 +90,7 @@ function installMount(page) {
         activeN: cells.filter(c => c.classList.contains('active')).length,
         activeMax: cells.filter(c => c.classList.contains('active'))
           .reduce((a, c) => ({ c: Math.max(a.c, +c.dataset.c), r: Math.max(a.r, +c.dataset.r) }), { c: 0, r: 0 }),
-        labelText: label ? label.textContent.trim() : null,
+        labelText: head && head.closest('.prop-row') ? head.closest('.prop-row').children[1]?.textContent.trim() ?? null : (label ? label.textContent.trim() : null),   // 기대 바뀜(343) — 머리 값 칸
       };
     };
   });
@@ -154,8 +154,8 @@ test('F1 ★기본은 «접힘»이고, 접힌 제목이 «지금 몇 칸인지�
   expect(p.bodyDisplay, '★기본이 «펼침»이다 — 발주(시안2 「위를 접는다」)는 «기본 접힘»이다').toBe('none');
   expect(p.headVisible, '★접었더니 제목까지 사라졌다 — 그러면 «몇 칸인지»를 알 길이 없다').toBe(true);
   /* ★현빈 말씀 「제목만으로 지금 몇 칸인지 알려 준다」를 기계로 옮긴 줄이다. */
-  expect(p.headText, `★접힌 제목이 «지금 몇 칸인지»를 안 말한다 (지금 제목: "${p.headText}")`).toContain('4×4');
-  expect(p.headText, '★접힌 제목이 «무엇을 여는 절인지»를 안 말한다').toContain('칸 수');
+  expect(p.headText, `★접힌 제목이 «지금 몇 칸인지»를 안 말한다 (지금 제목: "${p.headText}")`).toContain('열 4, 행 4');   // 기대 바뀜(343) — 옛 «Grid (4×4) — 칸 수 바꾸기»
+  expect(p.headText, '★접힌 제목이 «무엇을 여는 절인지»를 안 말한다').toContain('Grid picker');   // 기대 바뀜(343)
 });
 
 /* ── F2 ★★이 파일의 핵심 ─────────────────────────────────────────────────
@@ -216,11 +216,11 @@ test('F3 ★펼치면 «지금 칸»이 칠해져 있다 — hover 하기 전에
   expect(r.four.activeN, `★4×4 인데 칠해진 칸이 ${r.four.activeN}개다 (16 이어야 한다) — ` +
     'hover 전엔 아무 칸도 안 칠해지던 옛 동작 그대로다').toBe(16);
   expect(r.four.activeMax, '★칠해진 범위의 오른쪽·아래 끝이 4×4 가 아니다').toEqual({ c: 4, r: 4 });
-  expect(r.four.labelText, '★라벨이 «지금 값»을 안 말한다').toBe('4 × 4');
+  expect(r.four.labelText, '★라벨이 «지금 값»을 안 말한다').toBe('열 4, 행 4');   // 기대 바뀜(343)
 
   expect(r.two.activeN, `★2×2 인데 칠해진 칸이 ${r.two.activeN}개다 (4 여야 한다)`).toBe(4);
   expect(r.two.activeMax, '★칠해진 범위가 2×2 가 아니다').toEqual({ c: 2, r: 2 });
-  expect(r.two.labelText).toBe('2 × 2');
+  expect(r.two.labelText).toBe('열 2, 행 2');   // 기대 바뀜(343)
 });
 
 /* ── F4 ────────────────────────────────────────────────────────────────────
@@ -242,10 +242,10 @@ test('F4 ★마우스가 스쳤다 나가면 «빈 피커»가 아니라 지금 
   }, FIX_4x4);
   expect(errs).toEqual([]);
   expect(r.hovering.activeN, '★hover 미리보기가 안 먹는다 — 전제가 안 선다').toBe(4);
-  expect(r.hovering.labelText).toBe('2 × 2');
+  expect(r.hovering.labelText).toBe('열 4, 행 4');   // 기대 바뀜(343) — 몸 안 라벨 걷음 = hover 미리 «c × r» 글 없음(머리는 지금 값 그대로 · 칠해진 칸 미리보기는 위 activeN 이 잼)
   expect(r.after.activeN, `★마우스가 나가자 피커가 비었다(칠해진 칸 ${r.after.activeN}개). ` +
     '사용자는 이걸 「내가 뭘 지웠다」로 읽는다').toBe(16);
-  expect(r.after.labelText, '★마우스가 나가자 라벨이 «—» 로 떨어졌다').toBe('4 × 4');
+  expect(r.after.labelText, '★마우스가 나가자 라벨이 «—» 로 떨어졌다').toBe('열 4, 행 4');   // 기대 바뀜(343)
 });
 
 /* ── F5 ────────────────────────────────────────────────────────────────────
@@ -289,7 +289,7 @@ test('F6 ★칸 수를 고른 «뒤»에도 절이 열려 있고, 제목·피커
   expect(errs).toEqual([]);
   expect(r.cols, '★피커 클릭이 모델에 안 닿았다 — 전제가 안 선다').toBe(3);
   expect(r.p.bodyDisplay, '★고르자마자 절이 도로 접혔다 — 한 번 고를 때마다 다시 펴야 한다').toBe('block');
-  expect(r.p.headText, `★제목이 옛 값을 말한다 (지금 제목: "${r.p.headText}")`).toContain('3×2');
+  expect(r.p.headText, `★제목이 옛 값을 말한다 (지금 제목: "${r.p.headText}")`).toContain('열 3, 행 2');   // 기대 바뀜(343)
   expect(r.p.activeN, `★새로 그린 피커가 «새 값»을 안 칠한다 (칠해진 칸 ${r.p.activeN}개, 6 이어야 한다)`).toBe(6);
-  expect(r.p.labelText, '★라벨이 새 값을 안 말한다').toBe('3 × 2');
+  expect(r.p.labelText, '★라벨이 새 값을 안 말한다').toBe('열 3, 행 2');   // 기대 바뀜(343)
 });
