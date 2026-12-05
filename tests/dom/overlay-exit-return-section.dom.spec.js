@@ -232,7 +232,11 @@ test('Q2b [경계 유지] 첫 블럭보다 위에 놓으면 여전히 그 섹션
   expect(r.indexInParent, `위쪽에 놓았는데 맨 앞이 아니다: index=${r.indexInParent}`).toBe(0);
 });
 
-test('Q3 원래 부모가 자유배치 프레임(data-free-layout)이어도 다른 섹션으로 옮겨 이탈하면 innerB로 들어가고 position·width가 정리된다', async ({ page }) => {
+/* ★기대 바뀜(IAL-WIDTH-CHANGES-ON-TOGGLE-01 · 지디 (가)·(ㄱ) · 현빈 12524): 끌 때 IAL 은 «제가 단» 칸만 켜기 전 값으로 — 이 장면 글 프레임은 켜기 «전»부터 인라인 width:200px
+   ⇒ 옛 기대 ''(켜기 전 값까지 지움 = 원래 폭 잃음) → '200px'(켜기 전 값 되돌림) · 원뜻 «overlay 가 심은 폭은 비운다» = Q3b(켜기 전 width 없음 → '') 로 지킴 */
+for (const [name, W] of [['Q3 원래 부모가 자유배치 프레임(data-free-layout)이어도 다른 섹션으로 옮겨 이탈하면 innerB로 들어가고 position·width가 정리된다', '200px'],
+  ['Q3b [원뜻 지킴] 켜기 전 width 없던 같은 장면 — 다른 섹션으로 옮겨 이탈하면 overlay 가 심은 width 는 비운다', '']]) {
+test(name, async ({ page }) => {
   await page.route(`${ORIGIN}/**`, async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === '/__harness.html') {
@@ -254,7 +258,7 @@ test('Q3 원래 부모가 자유배치 프레임(data-free-layout)이어도 다�
             <div class="section-inner" id="innerA">
               <div class="frame-block" data-free-layout="true" id="tbwrap" style="position:relative;">
                 <div class="frame-block" data-text-frame="true" id="tf1"
-                     style="position:relative; width:200px; height:40px; background:rgba(0,0,255,0.15);">
+                     style="position:relative; ${W ? `width:${W}; ` : ''}height:40px; background:rgba(0,0,255,0.15);">
                   <div class="tb-h2" id="tb1" contenteditable="false" style="width:100%;height:100%;">텍스트</div>
                 </div>
               </div>
@@ -301,5 +305,6 @@ test('Q3 원래 부모가 자유배치 프레임(data-free-layout)이어도 다�
   });
   expect(state.parentId, `원래 부모가 자유배치 프레임이었는데 innerB로 안 들어감: ${state.parentId}`).toBe('innerB');
   expect(state.position, `position이 안 비워졌다: "${state.position}"`).toBe('');
-  expect(state.width, `overlay가 새로 심은 width가 안 비워졌다: "${state.width}"`).toBe('');
+  expect(state.width, W ? `★켜기 전 width(${W})가 안 돌아왔다: "${state.width}"` : `overlay가 새로 심은 width가 안 비워졌다: "${state.width}"`).toBe(W);
 });
+}

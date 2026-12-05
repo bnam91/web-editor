@@ -324,9 +324,17 @@ function _floatRotationDeg(posEl) {
      그 밖은 style.width 만 굳히고 원래 inline 값을 overlayPrevWidth 에 적어 둔다. */
 function _freezeWidth(posEl) {
   if (posEl.dataset.textFrame === 'true') {
-    if (posEl.dataset.width) return;   // 원래 수동 너비가 있으면 건드리지 않는다
+    if (posEl.dataset.width) {   // 원래 수동 너비가 있으면 그 값(dataset.width · style.width)은 건드리지 않는다
+      /* IAL-WIDTH-CHANGES-ON-TOGGLE-01(현빈 12524 · 사본 tb_hutg1_7gn16xg) — 저장 폭이 흐름에서 max-width:100% 로 깎여 보이면(822 → 700) 띄우는 순간 섹션 기준으로 풀려 저장 폭으로 커졌다.
+         ⇒ 띄우는 동안만 max-width 를 «보이던 폭»으로 · 끄면 _unfreezeWidth 첫머리가 되돌림(저장 폭 값 손 0 · 왕복 바이트 그대로) */
+      const vw = Math.round(posEl.offsetWidth), sw = parseFloat(posEl.style.width);
+      if (vw > 0 && sw > vw + 0.5) { posEl.dataset.overlayPrevMaxWidth = posEl.style.maxWidth || ''; posEl.style.maxWidth = vw + 'px'; posEl.dataset.overlayCapWidth = posEl.style.maxWidth; }
+      return;
+    }
     const w = Math.round(posEl.offsetWidth);
     if (w > 0) {
+      posEl.dataset.overlayPrevWidth = posEl.style.width || '';   // IAL-WIDTH (가) — 켜기 전 인라인 폭·상한(예 «100%»)을 적어 두고 끌 때 그대로(옛: '' 로 지워 «width: 100%» 가 사라졌다)
+      posEl.dataset.overlayPrevMaxWidth = posEl.style.maxWidth || '';
       posEl.style.width = w + 'px';
       posEl.style.maxWidth = '100%';
       posEl.dataset.width = String(w);
@@ -399,7 +407,16 @@ function _unfreezeMargins(posEl) {
       풀블리드 폭의 정본은 prop-page.js `applyAssetFullBleed`(width + 음수마진을 «세트로» 계산,
       그 파일 주석의 「세트 규약」) 이지 우리가 베껴 둔 옛 문자열이 아니다.
    반환 true = «마진까지 이 함수가 이미 정했다»(호출부는 _unfreezeMargins 를 건너뛴다). */
+/* IAL-WIDTH 리뷰 r1 — 폭 노트 지우기 «한 함수»(네 자리가 같이 씀: _unfreezeWidth 첫머리 · exitFloat 손잡이 갈래 · block-factory 묶기 두 갈래 = window.dropOverlayWidthNotes)
+   상한 노트(overlayCapWidth)가 우리가 넣은 그대로면 max-width 를 켜기 전 값으로 · 그다음 폭 노트 둘(overlayCapWidth · overlayPrevMaxWidth)을 지운다(남으면 저장본에 실려 다음 켬이 굳은 값을 «켜기 전»으로 적는다) */
+export function dropOverlayWidthNotes(el) {
+  if (!el?.dataset) return;
+  if (el.dataset.overlayCapWidth !== undefined && (el.style.maxWidth || '') === el.dataset.overlayCapWidth) el.style.maxWidth = el.dataset.overlayPrevMaxWidth || '';
+  delete el.dataset.overlayCapWidth; delete el.dataset.overlayPrevMaxWidth;
+}
+if (typeof window !== 'undefined') window.dropOverlayWidthNotes = dropOverlayWidthNotes;
 function _unfreezeWidth(posEl) {
+  if (posEl.dataset.overlayCapWidth !== undefined) dropOverlayWidthNotes(posEl);   // IAL-WIDTH — _freezeWidth 가 건 «보이던 폭» 상한(우리가 넣은 그대로일 때만 되돌림 · 손잡이 등이 바꿨으면 그 값이 이긴다) · 상한 없을 땐 prev-max 는 아래 글 프레임 갈래가 쓴다
   if (posEl.dataset.overlayIntroducedWidth !== 'true') return false;
   const frozen = (posEl.dataset.overlayFrozenWidth || '').trim();
   const nowW   = (posEl.style.width || '').trim();
@@ -413,6 +430,7 @@ function _unfreezeWidth(posEl) {
     /* 사용자가 띄워 둔 사이에 잡은 폭이 이긴다. 텍스트프레임은 dataset.width 가 Position 절의
        «수동 너비»이므로 style 과 갈리지 않게 같이 맞춰 준다(갈리면 패널이 옛 값을 보여준다). */
     if (posEl.dataset.textFrame === 'true') {
+      delete posEl.dataset.overlayPrevMaxWidth;   // IAL-WIDTH (가) — 사람이 켠 동안 바꾼 W 가 이긴다(켜기 전 상한 메모만 걷음)
       const px = parseFloat(nowW);
       if (px > 0) posEl.dataset.width = String(Math.round(px));
       else delete posEl.dataset.width;
@@ -422,8 +440,9 @@ function _unfreezeWidth(posEl) {
   }
 
   if (posEl.dataset.textFrame === 'true') {
-    posEl.style.width = '';
-    posEl.style.maxWidth = '';
+    posEl.style.width = prevW;   // IAL-WIDTH (가) — 켜기 전 값 그대로(없었으면 '' = 걷음)
+    posEl.style.maxWidth = posEl.dataset.overlayPrevMaxWidth || '';
+    delete posEl.dataset.overlayPrevMaxWidth;
     delete posEl.dataset.width;
     return false;
   }
@@ -714,7 +733,7 @@ export function exitFloat(posEl) {
     if (exactRestore) {
       // ✔이 갈래는 손대지 않는다 — 같은 섹션 안에서 켰다 끄면 «원래 정확한 자리»로 복귀(㉘).
       if (afterEl) afterEl.after(node);
-      else target.prepend(node);
+      else target.insertBefore(node, target.firstElementChild);   // IAL-WIDTH (가) — «맨 앞 요소» 자리(옛 prepend 는 앞 빈칸 글자 앞으로 가 저장 바이트가 갈렸다 · 요소 순서는 같음)
     } else {
       /* ★2026-09-22 현빈 결정 — 여기가 바뀐 자리다. 그 전(2026-09-16 응급처치)에는
          target.prepend(posEl) 로 «무조건 맨 위»였다. 그건 "처음 섹션으로 순간이동"보다
@@ -782,6 +801,7 @@ export function exitFloat(posEl) {
     delete posEl.dataset.overlayFrozenWidth;
     delete posEl.dataset.overlayPrevWidth;
     delete posEl.dataset.overlayIntroducedWidth;
+    dropOverlayWidthNotes(posEl);   // IAL-WIDTH 리뷰 r1 ① — 손잡이 갈래도 폭 노트(prev-max · 상한) 걷음(max-width 는 위에서 '' = 손잡이 규약 그대로)
     /* ⚠️«패널 값 811 vs 흐름 렌더 716» 은 여기서 «안» 고친다 — 흐름으로 돌아오면 CSS
        `.frame-block{max-width:100%}` 가 폭을 컨테이너로 깎는다. 실측으로 깎아 맞춰 봤더니
        그건 「사용자가 정한 폭은 남는다」(현빈 2026-09-20 결정 · 회귀 D7

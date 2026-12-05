@@ -2511,6 +2511,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
       delete w.dataset.overlayReturnParent;
       delete w.dataset.overlayReturnAfter;
       delete w.dataset.overlayReturnRow; delete w.dataset.overlayReturnSeq;   // 225행
+      window.dropOverlayWidthNotes?.(w);   // IAL-WIDTH 리뷰 r1 ② — 폭 노트도(상한 max-width 되돌림 · 노트 둘 걷음) · ⛔window.OverlayFloat 아님(ul-groupdup 하네스 = 이 함수만 잘라 돌림 · 없으면 건너뜀)
       // 보라 아웃라인 표식 — exitFloat 의 _selHostsOf 와 «같은 두 자리»(래퍼 + 직계 도형)
       delete w.dataset.selVariant;
       const _innerShape = w.querySelector?.(':scope > .shape-block');
@@ -2643,6 +2644,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
           delete u.dataset.overlayReturnParent;
           delete u.dataset.overlayReturnAfter;
           delete u.dataset.overlayReturnRow; delete u.dataset.overlayReturnSeq;   // 225행
+          window.dropOverlayWidthNotes?.(u);   // IAL-WIDTH 리뷰 r1 ② — 위 갈래와 같은 한 함수
           delete u.dataset.selVariant;
           const _innerShape = u.querySelector?.(':scope > .shape-block');
           if (_innerShape) delete _innerShape.dataset.selVariant;
