@@ -34,7 +34,7 @@ async function setup(page, checker) {
 }
 const bytes = (page) => page.evaluate(() => window.getSerializedCanvas());
 const diff = (a, b) => { if (a === b) return null; let i = 0; while (i < a.length && a[i] === b[i]) i++; let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
-  return { at: i, lenA: a.length, lenB: b.length, a: a.slice(Math.max(0, i - 80), a.length - j + 40), b: b.slice(Math.max(0, i - 80), b.length - j + 40) }; };   // 바이트 다른 자리(빨강 까닭 읽기)
+  return { at: i, lenA: a.length, lenB: b.length, pre: a.slice(Math.max(0, i - 80), i), a: a.slice(i, a.length - j), b: b.slice(i, b.length - j) }; };   // 바이트 다른 자리 = 다른 토막 그대로(고정 창 0 · fixed-window-census) + 앞 맥락
 const st = (page) => page.evaluate(() => { const s = document.getElementById('itS1'); return { empty: s?.dataset.bgImgEmpty ?? null, cls: !!s?.classList.contains('sec-bg-empty') }; });
 const hist = (page) => page.evaluate(() => ({ tip: !!window.getHistoryTip?.(), strip: window.getHistoryStripStats?.() }));
 const tabOnly = async (page) => {
