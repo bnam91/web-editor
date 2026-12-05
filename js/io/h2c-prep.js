@@ -162,6 +162,7 @@ export function prepFxShadowsForH2C(root) {
   const olds = [...root.querySelectorAll(SEL)];
   if (root.matches?.(SEL)) olds.unshift(root);
   for (const el of olds) {
+    if (el.hasAttribute('data-h2c-alpha')) continue;   // H2C-FALLBACK-TRANSPARENT-PNG-SHADOW-01 — 알파 윤곽으로 이미 구운 블럭(두 겹 ⛔)
     if (el.classList.contains('shape-block')) continue;   // r1 ① — 도형(타원·별·선…)은 상자 box-shadow 가 틀린 꼴 → 옛 그대로 · 도형 폴백 = ⒝(줄 꼴 svg filter)
     const vec = el.classList.contains('vector-block'), t = vec ? el.querySelector(':scope > .vb-inner') : el;
     if (!t || !/drop-shadow/.test(t.style.filter || '') || typeof window.fxShadowsOf !== 'function') continue;
@@ -208,6 +209,65 @@ export function prepFxShadowsForH2C(root) {
     svg.setAttribute('viewBox', `${vb[0] - ux} ${vb[1] - uy} ${vb[2] + 2 * ux} ${vb[3] + 2 * uy}`);
     Object.assign(svg.style, { flex: 'none', width: `${W + 2 * P}px`, height: `${H + 2 * P}px`, margin: `${-P}px` });
     n++;
+  }
+  return n;
+}
+
+/* ── H2C-FALLBACK-TRANSPARENT-PNG-SHADOW-01(지디 261206 GO) — 투명 PNG 에셋 그림자 = 알파 윤곽 ──────────────────────
+   ⒞ 는 사각(box-shadow / 빈 상자)이라 투명 PNG(윤곽 < 상자)는 화면(filter drop-shadow = 알파)과 다르다 ⇒ 클론에서만 캔버스로 굽는다(라이브 DOM·저장 0):
+     ① 그림을 W×H 임시 캔버스에 «화면 자리 그대로»(img 상자 − 블럭 상자) · 잘림 상자(.asset-img-clip 또는 블럭)의 border-radius 로 clip
+     ② (W+2P)×(H+2P) 캔버스에 ctx.shadow*(알파를 따름 · blur 표준편차 = CSS drop-shadow 와 같은 blur/2) 로 ① 을 줄마다(뒤 줄부터) 그림
+     ③ 그 한 장을 <img data-h2c-fxsh> 로 블럭 바로 앞 형제(자리 −P · 같은 z-index · transform · origin +P) · 블럭 filter 걷고 data-h2c-alpha(⒞ 건너뜀)
+   대상 = 그림 든 에셋(has-image) · 켠 drop 줄 ≥1 · 배경 칠 없음(ⓑ 배경 칠 = 상자가 곧 윤곽 → ⒞ 사각). spread = 캔버스에 없음(ⓒ 실측 전 무시).
+   ⛔실패(decode·tainted·크기 상한 maxPx 넘음) = 손 안 대고 넘김 → ⒞ 가 사각(«전과 같음» · ⓔ). 돌려줌 = 구운 블럭 수.
+   neutralizeObjectFitForH2C «뒤»에 부른다(그림이 이미 상자 크기 · fill) · prepFxShadowsForH2C «앞». */
+export const H2C_ALPHA_MAX_PX = 4096 * 4096;   // 캔버스 넓이 상한(메모리 · 지디 덧 ②) — 넘으면 사각
+const _opaqueBg = (c) => !!c && c !== 'transparent' && !/rgba\([^)]*,\s*0(\.0*)?\s*\)$/.test(c);
+export async function bakeAlphaShadowsForH2C(root, { maxPx = H2C_ALPHA_MAX_PX } = {}) {
+  if (!root || typeof root.querySelectorAll !== 'function' || typeof window.fxShadowsOf !== 'function') return 0;
+  let n = 0;
+  for (const el of [...root.querySelectorAll('.asset-block.has-image')]) {
+    try {
+      if (el.hasAttribute('data-h2c-alpha')) continue;
+      const drops = window.fxShadowsOf(el).filter((r) => r && r.on && r.type === 'drop');
+      if (!drops.length) continue;
+      const cs = getComputedStyle(el);
+      if (_opaqueBg(cs.backgroundColor)) continue;   // ⓑ 배경 칠 = 사각(⒞)
+      const img = el.querySelector('img.asset-img');
+      if (!img || !img.getAttribute('src')) continue;
+      try { await img.decode(); } catch (_) { continue; }   // ⓔ decode 실패 = 사각
+      if (!img.naturalWidth) continue;
+      const W = el.offsetWidth, H = el.offsetHeight;
+      const P = Math.ceil(drops.reduce((m, r) => Math.max(m, Math.max(Math.abs(r.x), Math.abs(r.y)) + 1.5 * r.blur), 0)) + 1;
+      const cw = W + 2 * P, ch = H + 2 * P;
+      if (!(W > 0 && H > 0) || cw * ch > maxPx) continue;   // 덧 ② 상한 넘음 = 사각
+      const er = el.getBoundingClientRect(), k = er.width / W || 1, ir = img.getBoundingClientRect();
+      const clipEl = el.querySelector(':scope > .asset-img-clip') || el, kr = clipEl.getBoundingClientRect();
+      const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+      const t = tmp.getContext('2d'); if (!t) continue;
+      t.save(); t.beginPath();
+      const rad = parseFloat(getComputedStyle(clipEl).borderTopLeftRadius) || 0, cx = (kr.left - er.left) / k, cy = (kr.top - er.top) / k, cW = kr.width / k, cH = kr.height / k;
+      if (t.roundRect) t.roundRect(cx, cy, cW, cH, rad); else t.rect(cx, cy, cW, cH);
+      t.clip();
+      t.drawImage(img, (ir.left - er.left) / k, (ir.top - er.top) / k, ir.width / k, ir.height / k);
+      t.restore();
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      const g = cv.getContext('2d'); if (!g) continue;
+      for (const r of drops.slice().reverse()) {   // 뒤 줄부터(앞 줄이 위)
+        g.save(); g.shadowColor = _fxRgba(r); g.shadowBlur = r.blur; g.shadowOffsetX = r.x; g.shadowOffsetY = r.y; g.drawImage(tmp, P, P); g.restore();
+      }
+      const url = cv.toDataURL('image/png');   // ⓔ tainted 면 여기서 던짐 → catch = 사각
+      const u = document.createElement('img');
+      u.setAttribute('data-h2c-fxsh', ''); u.alt = ''; u.src = url;
+      const o = (cs.transformOrigin || '').split(/\s+/).map((v) => parseFloat(v));
+      u.style.cssText = `position:absolute;left:${el.offsetLeft - P}px;top:${el.offsetTop - P}px;width:${cw}px;height:${ch}px;max-width:none;pointer-events:none;z-index:${cs.zIndex}`
+        + (cs.transform && cs.transform !== 'none' ? `;transform:${cs.transform};transform-origin:${(o[0] || 0) + P}px ${(o[1] || 0) + P}px` : '');
+      el.before(u);
+      try { await u.decode(); } catch (_) {}
+      el.style.removeProperty('filter');
+      el.setAttribute('data-h2c-alpha', '');
+      n++;
+    } catch (_) { /* 이 한 장만 «전과 같이»(⒞ 사각) */ }
   }
   return n;
 }
