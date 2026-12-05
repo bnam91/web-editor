@@ -116,7 +116,7 @@ test('S5 ★내보내기 — HTML·Figma 의 «그 블럭(id V)» svg 에 외곽
   const htmlV = await page.evaluate(async () => {
     let blob = null; const oC = URL.createObjectURL, oR = URL.revokeObjectURL, oClick = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = (b) => { blob = b; return 'blob:__stub__'; }; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
+    try { window.__admin?._forceState?.({ ok: true, isAdmin: true }); await window.exportHTMLFile(); }   /* 433 — 열차 HTML 내보내기 = 관리자만(_htmlExportAdmin) · 장면은 corners-individual 꼴로 관리자 */ finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
     const html = blob ? await blob.text() : ''; const d = new DOMParser().parseFromString(html, 'text/html'), s = d.querySelector('.vector-block svg');   // 433 — 내보낸 HTML 엔 장면 id «V» 가 안 남는다(블럭 id 꼴 아님) · 장면 벡터는 하나
     return s ? [...s.querySelectorAll('path,rect,circle,ellipse,polygon,polyline')].some((e) => (e.getAttribute('stroke') || 'none') !== 'none') : null;
   });
