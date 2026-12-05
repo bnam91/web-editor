@@ -42,7 +42,7 @@ const topAt = (page) => page.evaluate(() => {
 const groupAT = (page) => page.evaluate(() => {
   window.deselectAll(); ['A', 'T'].forEach((p) => document.querySelector(`#sZ .text-block[data-probe="${p}"]`).classList.add('selected'));
   window.wrapSelectedBlocksInFrame({ asGroup: true });
-  const G = document.querySelector('#sZ .frame-block[data-group="true"]'); G.id ||= 'gAT'; window.deselectAll();
+  const G = document.querySelector('#sZ .frame-block[data-group="true"]'); G.id ||= 'gAT'; G.dataset.probe = 'G'; window.deselectAll();   // 진입 안 한 프레임 자식은 pointer-events:none(editor-blocks.css «미선택 상태: 자식 pointer-events 차단») ⇒ 그룹이 있는 동안 그 자리 hit = 그룹 틀
   return { inner: G.parentElement.matches('.section-block > .section-inner'), id: G.id };
 });
 const raiseG = async (page) => {
@@ -61,7 +61,7 @@ test('U1 ★올린 흐름 그룹을 ⌘⇧G 로 풀면 자식이 그 층 그대�
   expect(await groupAT(page), '[전제] 흐름 그룹이 섹션 본문 직속').toMatchObject({ inner: true });
   expect(await topAt(page), '[전제] 처음엔 떠 있는 것이 위').toEqual({ P: 'S2', Q: 'S1' });
   await raiseG(page);
-  expect(await topAt(page), '[전제] ⌘] 한 번 = 그룹이 S1 위 · S2 아래').toEqual({ P: 'S2', Q: 'T' });
+  expect(await topAt(page), '[전제] ⌘] 한 번 = 그룹(G 틀)이 S1 위 · S2 아래').toEqual({ P: 'S2', Q: 'G' });
   await ungroup(page);
   expect(await page.evaluate(() => !!document.querySelector('#sZ .frame-block[data-group="true"]')), '[전제] 풀렸다').toBe(false);
   expect(await topAt(page), '★풀자 자식이 S1 아래로 꺼졌다').toEqual({ P: 'S2', Q: 'T' });
@@ -83,5 +83,5 @@ test('U3 [양성] 올린 그룹 풀기 뒤 ⌘Z = 올린 그룹 그대로', asyn
   await page.evaluate(() => { window.ungroupBlock(document.querySelector('#sZ .frame-block[data-group="true"]')); window.deselectAll(); });
   await page.keyboard.press('Meta+z'); await raf(page);
   expect(await page.evaluate(() => !!document.querySelector('#sZ .section-inner > .frame-block[data-group="true"][data-z-layer]')), '★⌘Z 가 올린 그룹을 못 되살렸다').toBe(true);
-  expect(await topAt(page)).toEqual({ P: 'S2', Q: 'T' });
+  expect(await topAt(page), '★⌘Z 뒤 올린 그룹이 S1 위가 아니다').toEqual({ P: 'S2', Q: 'G' });
 });
