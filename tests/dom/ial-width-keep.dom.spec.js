@@ -117,3 +117,63 @@ test('V6 켠 동안 글·색·W 바꾼 뒤 끔 = 그 바뀜 남음 · ⌘Z 한 �
   expect([z.ov, z.txt, z.col, z.w], '★⌘Z 한 칸 = 켠 상태(바뀜 그대로)').toEqual(['true', '켠 동안 바꾼 글', 'rgb(18, 171, 52)', 500]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ★지디 독립 리뷰 r1(SHIP · 고칠 것 둘) — 폭 노트(data-overlay-cap-width · data-overlay-prev-max-width)가 남아 저장되는 두 길
+ *   V7 저장 폭 없는 글 → IAL 켬 → 옆 손잡이로 폭 끌기(overlay-handles _onTextOverlayResizeMouseDown) → 끔 = 폭 노트 0
+ *   V8 사본 꼴(V5 · 상한 700px) → IAL 켬 → 묶기(groupSelectedBlocks) → 풀기(ungroupBlock) → 켬·끔 = 폭 노트 0 · max-width 켜기 전 값(100%) */
+const notes = (page) => page.evaluate(() => { const s = window.getSerializedCanvas(), f = document.getElementById('tfW');
+  return { cap: /data-overlay-cap-width/.test(s), prevMax: /data-overlay-prev-max-width/.test(s), mw: f?.style.maxWidth ?? null, ov: f?.dataset.overlayBlock || null }; });
+
+test('V7 손잡이로 폭 끌고 끔 = 폭 노트 남음 0', async ({ page }) => {
+  const errs = await scene(page, 'V1');
+  await toggle(page);
+  expect((await box(page)).ov, '[전제] 켬').toBe('true');
+  await page.evaluate(() => { const tb = document.querySelector('#tfW .text-block'); window.selectBlock?.(tb.id || 'tfW'); window.showTextProperties(tb); });
+  const h = page.locator('[data-tf-resize-dir="se"]');
+  await expect(h, '[전제] 떠 있는 글 모서리 손잡이').toHaveCount(1, { timeout: 5000 });
+  const hb = await h.boundingBox();
+  await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down();
+  await page.mouse.move(hb.x + hb.width / 2 + 60, hb.y + hb.height / 2, { steps: 6 }); await page.mouse.up(); await raf(page);
+  await toggle(page);
+  const n = await notes(page);
+  console.log('[V7 실측]', JSON.stringify(n));
+  expect(n.ov, '[전제] 끔').toBe(null);
+  expect([n.cap, n.prevMax], '★손잡이 갈래로 끈 뒤 저장본에 폭 노트 0(리뷰 r1 ①)').toEqual([false, false]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('V8 묶기 → 풀기 → 켬·끔 = 폭 노트 0 · max-width 켜기 전 값', async ({ page }) => {
+  const errs = await scene(page, 'V5');
+  const mw0 = await page.evaluate(() => document.getElementById('tfW').style.maxWidth);
+  await toggle(page);
+  expect((await notes(page)).cap, '[전제] 켬 = 상한 노트(사본 꼴)').toBe(true);
+  await page.evaluate(() => { window.deselectAll(); document.querySelector('#tfW .text-block').classList.add('selected'); window.groupSelectedBlocks(); });
+  await page.evaluate(() => { const g = document.getElementById('tfW').closest('.frame-block[data-group]') || document.getElementById('tfW').parentElement.closest('.frame-block:not([data-text-frame])'); window.ungroupBlock(g); });
+  await raf(page);
+  const g1 = await notes(page);
+  console.log('[V8 풀기 뒤]', JSON.stringify(g1));
+  await toggle(page); if ((await notes(page)).ov) await toggle(page);
+  const n = await notes(page);
+  console.log('[V8 켬·끔 뒤]', JSON.stringify({ mw0, n }));
+  expect([n.cap, n.prevMax], '★묶기·풀기 뒤 켬·끔 = 저장본에 폭 노트 0(리뷰 r1 ②)').toEqual([false, false]);
+  expect(n.mw, '★max-width = 켜기 전 값(상한 700px 굳음 0)').toBe(mw0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* 덤(리뷰 r1): V9 켠 동안 W 고침 → 저장 → 다시 열기 → 끔 = 사람이 고친 W 남음 · 폭 노트 0 */
+test('V9 켠 동안 W 고침 → 저장·다시 열기 → 끔 = W 남음 · 폭 노트 0', async ({ page }) => {
+  const errs = await scene(page, 'V1');
+  await toggle(page);
+  await page.evaluate(() => { const tb = document.querySelector('#tfW .text-block'); window.selectBlock?.(tb.id || 'tfW'); window.showTextProperties(tb); });
+  await page.fill('#txt-width-number', '500'); await page.press('#txt-width-number', 'Enter'); await raf(page);
+  await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); });
+  await raf(page);
+  expect((await notes(page)).ov, '[전제] 다시 연 뒤에도 켬').toBe('true');
+  await toggle(page);
+  const n = await notes(page), w = await page.evaluate(() => { const f = document.getElementById('tfW'); return [Math.round(f.getBoundingClientRect().width), f.dataset.width ?? null]; });
+  console.log('[V9 실측]', JSON.stringify({ n, w }));
+  expect(n.ov, '[전제] 끔').toBe(null);
+  expect(w, '★사람이 켠 동안 고친 W 남음').toEqual([500, '500']);
+  expect([n.cap, n.prevMax], '★폭 노트 0').toEqual([false, false]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
