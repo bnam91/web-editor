@@ -244,7 +244,9 @@ const center = (page, id) => page.evaluate((id) => { const r = document.getEleme
 /* L8A-BATCH-ORDER-FLAKY-01 로그만(판정 무변) — 잰 때의 스크롤 조상 scrollTop·섹션 기준 TF 자리 · smooth 스크롤이 c0~c1 사이에 움직였나 가름 */
 const scrollLog = async (page, tag) => { const line = await page.evaluate((tag) => { const tf = document.getElementById('TF'), sec = tf?.closest('.section-block'), r = tf?.getBoundingClientRect(), s = sec?.getBoundingClientRect();
   const sc = []; for (let e = tf?.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1) sc.push((e.id || e.className.split(' ')[0]) + ':' + Math.round(e.scrollTop * 10) / 10);
-  return `[L8LOG] ${tag} t=${Math.round(performance.now())} scroll=${sc.join(',') || '-'} winY=${scrollY} tfInSec=${r && s ? Math.round((r.top - s.top) * 10) / 10 : '?'} secTop=${s ? Math.round(s.top * 10) / 10 : '?'}`; }, tag);
+  const inA = document.getElementById('inA'), hs = inA ? [...inA.children].map((c) => (c.id || c.className.split(' ')[0]) + '=' + c.offsetHeight).join(',') : '-';   // 로그만 3 — TF 위 무엇이 아직 움직이나
+  const imgs = [...document.querySelectorAll('#canvas img')].filter((i) => !i.complete).length;
+  return `[L8LOG] ${tag} t=${Math.round(performance.now())} scroll=${sc.join(',') || '-'} tfInSec=${r && s ? Math.round((r.top - s.top) * 10) / 10 : '?'} tfTop=${tf?.offsetTop} fonts=${document.fonts.status} imgPend=${imgs} hs=${hs}`; }, tag);
   console.log(line); return line; };   // ⛔옛 77ffb3f7f = page 안 console.log 라 reporter 에 안 실림(지혜맥 [L8LOG] 0) → node 쪽에서 찍고 돌려줌
 for (const inFrame of [false, true]) {
   test(`L8${inFrame ? 'c' : 'a'} 글 줄 → Group 머리 가운데 = 그룹 안 맨 끝 · 화면 자리 그대로 · ⌘Z 한 번${inFrame ? ' (그룹이 프레임 P2 안)' : ''}`, async ({ page }) => {
