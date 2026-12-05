@@ -139,6 +139,24 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
     });
   }
 
+  /* ★282(지디 261205) — «아이콘 바꾸기» = 캔버스 더블클릭과 같은 문(window.itbOpenIconPick · 앵커 = 단추) · «아이콘 색» = svg 뿌리 다시 칠함(ifgPaintSvgRoot ← ifgSvgToIconSrc) →
+     updateIconTextBlock({imgSrc}) 한 곳 · 새 저장 키 0 · 적용 먼저 → pushHistory(이 파일 꼴 · PA-1) · 막힘(자리표 · 사진) = 칸 disabled */
+  if (isIconText) {
+    propPanel.querySelector('#itb-icon-pick-btn')?.addEventListener('click', (e) => window.itbOpenIconPick?.(tb, e.currentTarget));
+    const cPick = propPanel.querySelector('#itb-icon-color-color'), cHex = propPanel.querySelector('#itb-icon-color-hex'), slot = propPanel.querySelector('[data-slot-kind="icon-color"]');
+    if (slot && slot.hasAttribute('title')) { [cPick, cHex].forEach((el) => { if (el) { el.disabled = true; el.style.cursor = 'not-allowed'; } }); }
+    else if (cPick && cHex) {
+      const svgOf = () => { const m = /^data:image\/svg\+xml;base64,(.*)$/.exec(tb.dataset.imgSrc || ''); if (!m) return ''; try { return new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))); } catch { return ''; } };
+      const paint = (hex, commit) => { const v = String(hex || '').trim().replace(/^#?/, '#').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(v)) return;
+        const src = window.ifgSvgToIconSrc?.(svgOf(), v); if (!src || src === tb.dataset.imgSrc) return;
+        window.updateIconTextBlock?.(tb.id, { imgSrc: src }); cPick.value = v; cHex.value = v.slice(1).toUpperCase(); const sw = cPick.closest('.prop-color-swatch'); if (sw) sw.style.background = v;
+        if (commit) { window.pushHistory?.('아이콘 색'); window.scheduleAutoSave?.(); } };
+      cPick.addEventListener('input', () => paint(cPick.value, false));
+      cPick.addEventListener('change', () => { paint(cPick.value, false); window.pushHistory?.('아이콘 색'); window.scheduleAutoSave?.(); });
+      cHex.addEventListener('change', () => paint(cHex.value, true));
+    }
+  }
+
   /* ★ICONTEXT-ICON-SIZE-POSITION-01 — 아이콘 크기 · 세로(VALIGN-SLIDER-01 슬라이더). 쓰기 = block-factory.js «한 곳» · 적용 먼저 → pushHistory(위 방향 단추와 같은 순서). */
   if (isIconText) {
     /* ★표준 Layout(C3) — 아이콘 크기 슬라이더 걷음 · 한 칸 = 부품(범위 안 즉시 · change 한 번 이력) · 칸 값 = 블럭이 정규화한 값 */

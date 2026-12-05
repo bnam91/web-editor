@@ -130,6 +130,23 @@ function _itbPickPhoto(block) {
   input.click();
 }
 
+/* ★282 RPQA-NEW-ICONTEXT-ICON-PICK-01(지디 261205) — 아이콘 텍스트 «아이콘 바꾸기» 한 문. 부르는 곳 둘: ⑴ 캔버스 .itb-icon 더블클릭 ⑵ 패널 Content «아이콘 바꾸기» 단추(앵커만 다름).
+   몸 = 옛 더블클릭 몸 그대로(팝오버 · ifgSvgToIconSrc · 이력 push-before · updateIconTextBlock · 사진 올리기 · 폴백) — ⛔새 문 만들지 마라. */
+function itbOpenIconPick(block, anchorEl) {
+  const iconEl = block.querySelector('.itb-icon');
+  const pop = window.openIfgIconPopover && iconEl
+    ? window.openIfgIconPopover(anchorEl || iconEl, (picked) => {
+        const src = window.ifgSvgToIconSrc?.(picked && picked.svg, '');
+        if (!src) { window.showToast?.('아이콘을 못 받았습니다 — 잠시 뒤 다시 시도해 주세요'); return; }
+        window.pushHistory?.();
+        window.updateIconTextBlock?.(block.id, { imgSrc: src });   /* 팝오버는 고른 순간 제가 닫는다(grid-ifg-icon-pick.js) */
+      }, undefined, { onUpload: () => _itbPickPhoto(block) })
+    : null;
+  if (pop) return;
+  _itbPickPhoto(block);   // 폴백 — 팝오버 모듈 미적재 때 옛 길 그대로
+}
+window.itbOpenIconPick = itbOpenIconPick;
+
 /* D3 — 폭 100% 글자 프레임을 «내용 폭 px» 로 바꾸고 left 를 정렬만큼 옮긴다(보이는 글자 자리 불변). 옮긴 px 를 돌려준다.
    측정은 _clampTextFrameWidth(block-factory.js) 와 같은 길(fit-content 로 잠깐 풀어 offsetWidth) · 저장 꼴도 같다(dataset.width = 'NNN').
    못 재거나(≤1px) 줄일 게 없으면(내용이 이미 꽉 참) 아무것도 안 바꾸고 0. */
@@ -2569,17 +2586,7 @@ function bindBlock(block) {
        stopPropagation 은 블럭 dblclick(글자 편집 진입)으로 새지 않게. */
     block.querySelector('.itb-icon')?.addEventListener('dblclick', e => {
       e.stopPropagation();
-      const iconEl = block.querySelector('.itb-icon');
-      const pop = window.openIfgIconPopover && iconEl
-        ? window.openIfgIconPopover(iconEl, (picked) => {
-            const src = window.ifgSvgToIconSrc?.(picked && picked.svg, '');
-            if (!src) { window.showToast?.('아이콘을 못 받았습니다 — 잠시 뒤 다시 시도해 주세요'); return; }
-            window.pushHistory?.();
-            window.updateIconTextBlock?.(block.id, { imgSrc: src });   /* 팝오버는 고른 순간 제가 닫는다(grid-ifg-icon-pick.js) */
-          }, undefined, { onUpload: () => _itbPickPhoto(block) })
-        : null;
-      if (pop) return;
-      _itbPickPhoto(block);   // 폴백 — 팝오버 모듈 미적재 때 옛 길 그대로
+      itbOpenIconPick(block, block.querySelector('.itb-icon'));
     });
   }
 
