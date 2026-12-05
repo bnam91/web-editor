@@ -1,0 +1,165 @@
+/* comp-tab-scope.dom.spec.js — 409② 탭 줄 범위(지디 판정 · 현빈 12490/12414/12421 · 표 /tmp/탑-typo-comp-tab-table.md)
+ *  ★0.9.14 = Design/Component 탭 줄은 범위 26 상태에만: 01~08 · 10 · 11 · 12 · 13 · 14~19 · 26 · 28 · 56 · 69 · 70 · 71 · 74 · 75
+ *  S1 범위 안 = 탭 줄 있음(이름표 바로 아래)
+ *  S2 범위 밖 = 탭 줄 0 · data-rp-view 0 · Component 몸 0
+ *  S3 범위 밖 = 패널 바이트가 «409② 전»과 같음 — 같은 판에서 _panel-frame.js 의 mountPanelTabs 부르기 한 줄만 걷어 실은 핀 페이지(route)와 같은 장면을 견줌
+ *     (409② 가 패널에 하는 일 = 그 한 줄뿐 · 7bc524c4c 뒤 1c75c1e8b 도 그 파일을 고쳐 옛 파일 통째 싣기는 안 씀)
+ *  상태 추가식·고르기 = check-census.dom.spec.js 그대로 옮김
+ *  양성대조: 바탕 64715cd95(범위 없음) = 범위 밖 S2·S3 빨강 · 범위 안 S1 초록 */
+const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const path = require('path');
+const { bootApp } = require('./_root-harness.js');
+test.describe.configure({ mode: 'serial' });
+const SCOPE = ['01', '02', '03', '04', '05', '06', '07', '08', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '26', '28', '56', '69', '70', '71', '74', '75'];
+const CALL = 'if (propPanel.querySelector) mountPanelTabs(block, sections);';
+async function pinOld(page) {   // 409② 전 = 탭 부르기 한 줄 걷음(다른 바이트 그대로)
+  let hit = 0;
+  await page.route('**/js/props/_panel-frame.js', async (route) => { const r = await route.fetch(); const s = await r.text(); hit += s.split(CALL).length - 1; await route.fulfill({ response: r, body: s.split(CALL).join('') }); });
+  return () => hit;
+}
+const ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='currentColor'/></svg>";
+const STATES = [
+['01','text-h1',"addTextBlock('h1')",'text-block'],['02','text-h2-heading',"addTextBlock('h2')",'text-block'],
+['03','text-h3',"addTextBlock('h3')",'text-block'],['04','text-body',"addTextBlock('body')",'text-block'],
+['05','text-caption',"addTextBlock('caption')",'text-block'],['06','text-label-tag',"addTextBlock('label')",'text-block'],
+['07','text-bullet-list',"addTextBlock('bullet')",'text-block'],['08','text-blank',"addBlankTextBlock()",'text-block'],
+['09','label-group-tags',"addLabelGroupBlock()",'label-group-block'],['10','icon-text',"addIconTextBlock()",'icon-text-block'],
+['11','speech-bubble',"addSpeechBubbleBlock('left')",'text-block'],['12','quote',"addQuoteBlock()",'quote-block'],
+['13','liner',"addLinerBlock('arc-up')",'text-block'],
+['14','asset-standard',"addAssetBlock('standard')",'asset-block'],['15','asset-square',"addAssetBlock('square')",'asset-block'],
+['16','asset-tall',"addAssetBlock('tall')",'asset-block'],['17','asset-wide',"addAssetBlock('wide')",'asset-block'],
+['18','asset-object-small',"addAssetBlock('small')",'asset-block'],['19','asset-logo',"addAssetBlock('logo')",'asset-block'],
+['20','icon-circle',"addIconCircleBlock()",'icon-circle-block'],['21','iconify',"addIconifyBlock('', '', 64)",'icon-block'],
+['22','shape-rectangle',"addShapeBlock('rectangle')",'shape-block'],['23','shape-line',"addShapeBlock('line')",'shape-block'],
+['24','shape-arrow',"addShapeBlock('arrow')",'shape-block'],['25','shape-ellipse',"addShapeBlock('ellipse')",'shape-block'],
+['26','shape-polygon',"addShapeBlock('polygon')",'shape-block'],['27','shape-star',"addShapeBlock('star')",'shape-block'],
+['28','frame',"addFrameBlock()",'frame-block'],['29','grid',"addGridBlock()",'grid-block'],
+['30','table',"addTableBlock()",'table-block'],['31','card-cvb',"addCanvasBlock()",'canvas-block'],
+['32','graph',"addGraphBlock()",'graph-block'],['33','divider',"addDividerBlock()",'divider-block'],
+['34','gap',"addGapBlock(undefined,{asSibling:true})",'gap-block'],['35','step',"addStepBlock()",'step-block'],
+['36','chat',"addChatBlock()",'chat-block'],['37','infographic',"addInfographicBlock()",'grid-block'],
+['38','modal',"addModalBlock()",'modal-block'],['39','buzz',"addBuzzBlock()",'frame-block'],
+['40','coupon',"addCouponBlock()",'coupon-block'],['41','documents-cert',"addCertBlock()",'cert-block'],
+['42','slides',"addSlideBlock()",'slide-block'],['43','comparison',"addComparisonBlock()",'comparison-block'],
+['44','laurel',"addLaurelBlock()",'laurel-block'],['45','bridge',"addBridgeBlock()",'bridge-block'],
+['46','radial',"addRadialBlock()",'radial-block'],['47','banner02',"addBanner02Block()",'banner02-block'],
+['48','banner',"addBannerBlock()",'frame-block'],['49','info-card-simple',"addInfoCardBlock()",'infocard-block'],
+['50','inner-card',"addInnerCardBlock()",'innercard-block'],['51','price-card',"addPriceCardBlock()",'infocard-block'],
+['52','review-card',"addReviewCardBlock()",'infocard-block'],['53','countup',"addCountupBlock()",'infocard-block'],
+['54','qa',"addQABlock()",'qa-block'],['55','duo',"addDuoBlock()",'grid-block'],['56','joker',"addJokerBlock()",'joker-block'],
+['57','mockup',"addMockupBlock()",'mockup-block'],['58','device-mockup',"addDeviceMockupBlock('iphone',300)",'mockup-block'],
+['59','sticker-default',"addStickerBlock()",'sticker-block'],['60','sticker-text',"addStickerBlock({shape:'text'})",'sticker-block'],
+['61','sticker-icon',`addStickerBlock({shape:'icon',iconName:'mdi:circle',svg:"${ICON_SVG}",size:64})`,'sticker-block'],
+['62','sticker-coin',"addStickerBlock({shape:'coin'})",'sticker-block'],['63','sticker-highlightB',"addStickerBlock({shape:'highlightB'})",'sticker-block'],
+['64','sticker-highlight',"addStickerBlock({shape:'highlight'})",'sticker-block'],['65','sticker-arrow-line',"addStickerBlock({shape:'arrow'})",'sticker-block'],
+['66','sticker-glow',"addStickerBlock({shape:'glow'})",'sticker-block'],['67','gradient',"addGradientBlock()",'gradient-block'],
+['68','zoom',"addZoomBlock()",'zoom-block'],['69','vector',"addVectorBlock()",'vector-block'],
+['70','section','SPECIAL'],['71','section-bodyclick','SPECIAL'],['72','multi-select','SPECIAL'],
+['73','sticker-count-marking','SPECIAL'],['74','youtube-thumb-section','SPECIAL'],['75','no-selection','SPECIAL'],['G1','grid-cell-after-block','SPECIAL'],['G2','grid-line-after-block','SPECIAL'],['G3','grid-line-after-line-dblclick','SPECIAL'],['G4','grid-col-scope-chip','SPECIAL'],['G5','infographic-row-scope-chip','SPECIAL'],
+];
+const HEAD_PLUS = ['asset-stroke-on', 'txt-shadow-on'];   // + «…-stroke-on»(텍스트 계열 절 머리 ＋) — 숨은 체크
+
+async function clickEl(page, expr) {
+  /* ★그 요소에 «직접» 누름 사건을 쏜다(mousedown → mouseup → click · 그 요소 가운데 좌표) — 화면 겹침(떠 있는 스티커 등)에 안 흔들린다.
+     지디 C91 2차·srv 재현: 실마우스·가린 것 걷기·섹션 숨기기 모두 상태 쌓임에 따라 남의 패널을 셌다(62 coin · 66 glow 등).
+     잴 것은 «그 블럭이 골라졌을 때 패널의 체크 수»라 히트 테스트는 셈 밖이다(실마우스 고르기는 각 블럭 spec 몫). */
+  const ok = await page.evaluate((e) => { const el = (0, eval)(e); if (!el) return false; el.scrollIntoView({ block: 'center', inline: 'center' }); const b = el.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
+    el.dispatchEvent(new MouseEvent('mousedown', o)); el.dispatchEvent(new MouseEvent('mouseup', o)); el.dispatchEvent(new MouseEvent('click', o)); return true; }, expr);
+  if (!ok) throw new Error('no target ' + expr);
+}
+const newOf = (cls) => `[...document.querySelectorAll('#canvas .${cls}, .${cls}')].filter(e=>!window.__ccBefore.has(e))`;
+/* 패널 찍기 — 블럭 id(캔버스 [id]) 는 판마다 달라 문서 차례대로 자리표로 갈음 · 둘 다 같은 장면 차례라 자리표도 같다 */
+const snap = (page) => page.evaluate(() => {
+  const pr = document.getElementById('panel-right'), body = pr.querySelector('.panel-body') || pr;
+  let h = body.innerHTML;
+  const ids = [...new Set([...document.querySelectorAll('#canvas [id], .section-block[id]')].map((e) => e.id).filter((x) => x && x.length > 3))].sort((p, q) => q.length - p.length);
+  ids.forEach((id, i) => { h = h.split(id).join('⟦ID' + i + '⟧'); });
+  const t = body.querySelector('.prop-panel-tabs');
+  return { h, tabs: !!t, afterLabel: !!t && !!t.previousElementSibling && t.previousElementSibling.classList.contains('prop-block-label'), view: body.getAttribute('data-rp-view'), compBody: !!body.querySelector('.prop-comp-body') };
+});
+
+/** 상태 하나 — 블럭 넣고 고르고 패널이 멈출 때까지(옛 한 장 판의 장면 코드 그대로) · 셈 행 하나 */
+async function runState(page, [nn, name, add, cls]) {
+      await page.evaluate(() => { if (typeof _cntMode !== 'undefined' && _cntMode) exitCountStickerMode(); window.deselectAll?.(); });
+      if (add !== 'SPECIAL') {
+        await page.evaluate(() => { window.addSection(); });
+        await page.evaluate(() => { window.__ccBefore = new Set(document.querySelectorAll('*')); });
+        await page.evaluate((a) => { (0, eval)(a); }, add.replace('${ICON_SVG}', ICON_SVG));
+        await page.waitForFunction((e) => (0, eval)(e).length > 0, newOf(cls), { timeout: 60000 });
+        await page.evaluate((e) => { window.__ccT = (0, eval)(e)[0]; window.deselectAll?.(); }, newOf(cls));
+        await clickEl(page, 'window.__ccT');
+      } else if (nn === '70' || nn === '71' || nn === '74') {
+        await page.evaluate(() => { window.__ccBefore = new Set(document.querySelectorAll('*')); });
+        await page.evaluate((n) => (n === '74' ? window.addYoutubeThumbSection() : window.addSection()), nn);
+        await page.waitForFunction((e) => (0, eval)(e).length > 0, newOf('section-block'), { timeout: 30000 });
+        await page.evaluate((e) => { window.__ccT = (0, eval)(e).pop(); window.deselectAll?.(); }, newOf('section-block'));
+        await clickEl(page, "window.__ccT.querySelector('.section-label')");   // 71(몸 빈 곳)도 같은 섹션 패널 — 라벨로 연다(셈엔 같음)
+      } else if (nn === '72') {
+        await page.evaluate(() => { window.addSection(); window.__ccBefore = new Set(document.querySelectorAll('*')); window.addTextBlock('h2'); window.addTextBlock('body'); });   // 섹션은 «전»에 넣음(텍스트 둘만 새 것)
+        await page.evaluate((e) => { const t = (0, eval)(e); window.__ccT = t[0]; window.__ccU = t[t.length - 1]; window.deselectAll?.(); }, newOf('text-block'));
+        await clickEl(page, 'window.__ccT');
+        const p = await page.evaluate(() => { const b = window.__ccU.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+        await page.keyboard.down('Shift'); await page.mouse.click(p[0], p[1]); await page.keyboard.up('Shift');
+      } else if (nn === '73') {
+        await page.evaluate(() => { window.__ccBefore = new Set(document.querySelectorAll('*')); window.addSection(); });   // ★«전» 표를 먼저(지디 C91 1차: 뒤에 떠서 새 섹션이 «새 것»이 아니었다 → no target __ccS)
+        await page.evaluate((e) => { window.__ccS = (0, eval)(e).pop(); window.deselectAll?.(); window.toggleCountStickerMode(); }, newOf('section-block'));
+        await page.evaluate(() => { window.__ccBefore = new Set(document.querySelectorAll('*')); });   // 마킹 스티커만 «새 것»으로
+        /* ★마킹 도구는 캔버스 «진짜 누름»(좌표)만 받는다 — 사건 직접 쏘기(clickEl)로는 안 생겨 40분 매달렸다(srv cf99f3e20) ⇒ 이 장면만 실마우스 · 빈 섹션 가운데라 겹칠 것 없음 */
+        /* ★누를 점 = 그 섹션이 «주인»인 점(capture.js 71 처럼 훑음) — 가운데엔 앞 상태의 떠 있는 스티커가 겹쳐 그걸 눌렀다(srv d7fc87442 30초 시한) */
+        /* ★묶음 쪼갬 뒤 73 은 «새로 부팅한 판»의 첫 장면 — 부팅 배율 맞추기가 늦게 끝나 섹션이 움직이는 중에 점을 잡으면 빗나간다(srv w2 30초 시한 · memory dom-coords) ⇒ 섹션 사각형이 rAF 두 번 연속 같을 때까지 */
+        await expect.poll(() => page.evaluate(() => new Promise((res) => { const s = window.__ccS; s.scrollIntoView({ block: 'center' }); const a = JSON.stringify(s.getBoundingClientRect()); requestAnimationFrame(() => requestAnimationFrame(() => res(a === JSON.stringify(s.getBoundingClientRect())))); })), { timeout: 30000, message: '73 섹션이 안 멈춘다' }).toBe(true);
+        const sp = await page.evaluate(() => { const s = window.__ccS; const b = s.getBoundingClientRect();
+          for (let y = b.top + 12; y < b.bottom - 12; y += 6) for (let x = b.left + 12; x < b.right - 12; x += 6) { const h = document.elementFromPoint(x, y);
+            if (h && s.contains(h) && !h.closest('.sticker-block, .text-block, .asset-block, .frame-block, .shape-block')) return [x, y]; }
+          return null; });
+        if (!sp) throw new Error('73: 새 섹션에 빈 점이 없다');
+        await page.mouse.click(sp[0], sp[1]);
+        await page.waitForFunction(() => [...document.querySelectorAll('.sticker-block')].some((e) => !window.__ccBefore.has(e)), null, { timeout: 30000 });   // 문자열 eval 없이(CSP) · 한 장면이 판 전체를 못 잡게 제 시한
+        await page.evaluate(() => { if (typeof _cntMode !== 'undefined' && _cntMode) exitCountStickerMode(); window.__ccT = [...document.querySelectorAll('.sticker-block')].filter((e) => !window.__ccBefore.has(e)).pop(); window.deselectAll?.(); });
+        await clickEl(page, 'window.__ccT');
+      } else if (nn === '75') {
+        await page.evaluate(() => window.deselectAll?.());
+      }
+      /* ★고정 시간 대신 «조건 대기»(지디 261123 — 수지맥 16분 판에서 장면이 시간 안에 못 끝나 못 엶 4) — 패널 HTML 이 rAF 두 번 연속 같을 때까지 */
+      await expect.poll(async () => { const a = await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => res(document.getElementById('panel-right').innerHTML))));
+        const b = await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => res(document.getElementById('panel-right').innerHTML)))));
+        return a === b && a.length > 0; }, { timeout: 60000, message: nn + ' 패널이 안 멈춘다' }).toBe(true);
+      return { nn, name, ...(await snap(page)) };
+}
+
+const ALL = STATES.filter(([nn]) => /^\d\d$/.test(nn));
+const GROUP = 8;
+const GROUPS = []; for (let k = 0; k < ALL.length; k += GROUP) GROUPS.push(ALL.slice(k, k + GROUP));
+const ROWS = [];
+GROUPS.forEach((grp, gi) => {
+  test(`S-${String(gi + 1).padStart(2, '0')} 탭 줄 범위 — 상태 ${grp[0][0]}~${grp[grp.length - 1][0]}`, async ({ page, browser }) => {
+    test.setTimeout(360000);
+    await page.setViewportSize({ width: 1500, height: 1100 });
+    const old = await browser.newPage(); await old.setViewportSize({ width: 1500, height: 1100 });
+    const hit = await pinOld(old);
+    await bootApp(page); await bootApp(old);
+    expect(hit(), '[전제] 핀 페이지 = 탭 부르기 한 줄 걷음').toBe(1);
+    const bad = [], errs = [];
+    for (const st of grp) {
+      let a, o;
+      try { a = await runState(page, st); o = await runState(old, st); } catch (e) { errs.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 160)); continue; }
+      const inS = SCOPE.includes(st[0]), same = a.h === o.h;
+      ROWS.push({ nn: st[0], name: st[1], scope: inS, tabs: a.tabs, same });
+      if (inS && !(a.tabs && a.afterLabel)) bad.push(`S1 ${st[0]} ${st[1]} 범위 안인데 탭 줄 ${a.tabs ? '자리 틀림' : '없음'}`);
+      if (!inS && (a.tabs || a.view || a.compBody)) bad.push(`S2 ${st[0]} ${st[1]} 범위 밖인데 탭 줄 ${a.tabs} · view ${a.view} · 몸 ${a.compBody}`);
+      if (!inS && !same) { let i = 0; while (a.h[i] === o.h[i]) i++; bad.push(`S3 ${st[0]} ${st[1]} 범위 밖 패널 ≠ 409② 전 @${i}: 지금 «${a.h.slice(Math.max(0, i - 30), i + 60)}» · 전 «${o.h.slice(Math.max(0, i - 30), i + 60)}»`); }
+    }
+    await old.close();
+    bad.forEach((x) => console.log('  [범위] ' + x)); errs.forEach((x) => console.log('  [못 엶] ' + x));
+    expect(errs, '못 연 상태 — 장면 문제').toEqual([]);
+    expect(bad, '★탭 줄 범위(S1 안 = 있음 · S2 밖 = 없음 · S3 밖 = 409② 전 바이트)').toEqual([]);
+  });
+});
+test('S-끝 75 상태 다 잼 · comp-tab-scope.json', async () => {
+  fs.mkdirSync(path.join(__dirname, '..', '..', 'test-results'), { recursive: true });
+  fs.writeFileSync(path.join(__dirname, '..', '..', 'test-results', 'comp-tab-scope.json'), JSON.stringify(ROWS, null, 1));
+  console.log('[범위] 잰 상태 ' + ROWS.length + '/' + ALL.length + ' · 범위 안 ' + ROWS.filter((r) => r.scope).length + ' · 탭 있음 ' + ROWS.filter((r) => r.tabs).length + ' · 밖 같음 ' + ROWS.filter((r) => !r.scope && r.same).length);
+  expect(ROWS.length).toBe(ALL.length);
+});
