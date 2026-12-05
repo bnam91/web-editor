@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { deflateSync } from '../../node_modules/fflate/esm/index.mjs';
-import { parseSchema, encodeBinarySchema } from '../../node_modules/kiwi-schema/kiwi-esm.js';
+import { parseSchema, encodeBinarySchema, ByteBuffer } from '../../node_modules/kiwi-schema/kiwi-esm.js';
 const { mkTmpRoot } = createRequire(import.meta.url)('./_tmproot.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -58,16 +58,23 @@ test('F3 같은 뿌리 두 번 → 섹션 하나', () => {
   assert.equal(r.frames[0].children.length, 1);
 });
 
-test('V1 빈 배열 필드 26개 × 20만 → null · 2초 안', () => {
+test('V1 빈 배열 필드 26개 × 20만 → null · 값 예산에서 멈춤(시간 대신 읽은 수)', () => {
   const fields = Array.from({ length: 26 }, (_, i) => `uint[] f${i} = ${i + 1};`).join(' ');
   const sch = deflateSync(encodeBinarySchema(parseSchema(`message E { ${fields} } message Message { E[] e = 1; }`)));
   const one = cat(...Array.from({ length: 26 }, (_, i) => cat(varu(i + 1), varu(0))), varu(0));   // 필드마다 [번호, 길이 0] · 끝 0
   const n = 200000;
   const body = new Uint8Array(one.length * n); for (let i = 0; i < n; i++) body.set(one, i * one.length);
   const msg = deflateSync(cat(varu(1), varu(n), body, varu(0)));
-  const t = Date.now();
-  assert.equal(M.decodeFigmaClipboard(html(figKiwi(sch, msg))), null);
-  assert.ok(Date.now() - t < 2000, `${Date.now() - t}ms`);
+  const h = html(figKiwi(sch, msg));
+  /* GUARD3-V1-TIME-FLAKY-01 — 옛 «2초 안» 은 부하(load 381)에서 2106ms 로 빨강. 지키는 것 = 값 예산에서 멈춤 → 읽은 varuint 수로 단언
+     (필드마다 번호·길이 둘 · 예산 VALUE_MAX 면 ≈ 2×VALUE_MAX · 다 읽으면 26×20만×2 = 1040만 · 여유 1000 = 스키마 해독 몫) */
+  const rv = ByteBuffer.prototype.readVarUint; let reads = 0;
+  ByteBuffer.prototype.readVarUint = function () { reads++; return rv.call(this); };
+  let r; try { r = M.decodeFigmaClipboard(h); } finally { ByteBuffer.prototype.readVarUint = rv; }
+  assert.ok(M.VALUE_MAX > 0 && M.VALUE_MAX <= 1000000, String(M.VALUE_MAX));
+  assert.ok(reads > M.VALUE_MAX, `[전제] 해독이 같은 ByteBuffer 를 씀 · 예산까지는 읽음 — reads ${reads}`);
+  assert.ok(reads <= 2 * M.VALUE_MAX + 1000, `값 예산에서 안 멈춤 — readVarUint ${reads} 번(예산 ${M.VALUE_MAX})`);
+  assert.equal(r, null);
 });
 
 test('S1 스키마 덩이 > MAX_SCHEMA_OUT → null', () => {
