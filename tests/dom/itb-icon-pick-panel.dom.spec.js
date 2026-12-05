@@ -5,7 +5,7 @@
  *   I3 자리표(imgSrc 없음) · 사진(래스터) = 색 칸 막힘(불투명 0.5 · cursor not-allowed · title 까닭)
  *   I4 옛 파일 꼴(아이콘 텍스트 · 사진 imgSrc) 패널만 열기 → 블럭 outerHTML 바이트 무변 · dataset 키 목록 무변(새 키 0)
  *   I5 캔버스 더블클릭 길 그대로 — 팝오버 · 고름 → imgSrc(itb-icon-popover K 와 같은 결과)
- * ⛔고정 대기 0(waitForFunction · expect.poll) · 누름 점 = 단추·칸 자신
+ * ⛔고정 대기 0(waitForFunction · expect.poll) · 누름 점 = 단추·칸 자신 · 블럭 = 늘 id 로 다시 찾음(⌘Z 뒤 노드 바뀜)
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
@@ -17,7 +17,9 @@ async function setup(page, preset) {
   await page.evaluate((preset) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     window.addSection(); const sec = c.querySelector('.section-block'); window.selectSection(sec); window.addIconTextBlock(); window.deselectAll?.();
-    window.__itb = sec.querySelector('.icon-text-block');
+    window.__itbId = sec.querySelector('.icon-text-block').id;
+    /* ⌘Z = 직렬화본으로 캔버스를 다시 지어 블럭 노드가 바뀐다 → 늘 id 로 다시 찾음(itb-photo-upload-door 꼴 · 옛 노드 dataset 은 낡음 — 지혜맥 x20 I1·I2 실측) */
+    Object.defineProperty(window, '__itb', { configurable: true, get: () => document.getElementById(window.__itbId) });
     if (preset) window.updateIconTextBlock(window.__itb.id, { imgSrc: preset });
     window.clearHistory?.();
     window.__itb.scrollIntoView({ block: 'center' });
