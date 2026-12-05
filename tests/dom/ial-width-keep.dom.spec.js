@@ -120,7 +120,7 @@ test('V6 켠 동안 글·색·W 바꾼 뒤 끔 = 그 바뀜 남음 · ⌘Z 한 �
 
 /* ★지디 독립 리뷰 r1(SHIP · 고칠 것 둘) — 폭 노트(data-overlay-cap-width · data-overlay-prev-max-width)가 남아 저장되는 두 길
  *   V7 저장 폭 없는 글 → IAL 켬 → 옆 손잡이로 폭 끌기(overlay-handles _onTextOverlayResizeMouseDown) → 끔 = 폭 노트 0
- *   V8 사본 꼴(V5 · 상한 700px) → IAL 켬 → 묶기(groupSelectedBlocks) → 풀기(ungroupBlock) → 켬·끔 = 폭 노트 0 · max-width 켜기 전 값(100%) */
+ *   V8 사본 꼴(V5 · 상한 700px) → IAL 켬 → 묶기(groupSelectedBlocks) «바로 뒤» = 폭 노트 0 · max-width 켜기 전 값(100%) → 풀기 → 끔 = 같음 */
 const notes = (page) => page.evaluate(() => { const s = window.getSerializedCanvas(), f = document.getElementById('tfW');
   return { cap: /data-overlay-cap-width/.test(s), prevMax: /data-overlay-prev-max-width/.test(s), mw: f?.style.maxWidth ?? null, ov: f?.dataset.overlayBlock || null }; });
 
@@ -142,21 +142,26 @@ test('V7 손잡이로 폭 끌고 끔 = 폭 노트 남음 0', async ({ page }) =>
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('V8 묶기 → 풀기 → 켬·끔 = 폭 노트 0 · max-width 켜기 전 값', async ({ page }) => {
+test('V8 켠 채 묶기 = IAL 표식과 함께 폭 노트도 걷힘(상한 max-width 되돌림) · 풀기 → 끔 = 노트 0 · max-width 켜기 전 값', async ({ page }) => {
+  /* 장면 고침(10073a884 수지맥 V8 고침 전 초록 = 근거 아님 · /tmp/v8lines.txt): 풀기(ungroupBlock)가 섹션 직속 자식에 IAL 표식을 다시 달아 첫 토글이 «끔» → 옛 _unfreezeWidth 가 상한을 걷어 초록이었다
+     ⇒ 지디가 짚은 자리 = 묶기(wrapSelectedBlocksInFrame) «바로 뒤»: IAL 표식·자리 노트는 지우는데 폭 노트·상한 700px 은 남김 — 거기서 바로 단언(전제 = 묶임 · 표식 걷힘) */
   const errs = await scene(page, 'V5');
   const mw0 = await page.evaluate(() => document.getElementById('tfW').style.maxWidth);
   await toggle(page);
   expect((await notes(page)).cap, '[전제] 켬 = 상한 노트(사본 꼴)').toBe(true);
   await page.evaluate(() => { window.deselectAll(); document.querySelector('#tfW .text-block').classList.add('selected'); window.groupSelectedBlocks(); });
-  await page.evaluate(() => { const g = document.getElementById('tfW').closest('.frame-block[data-group]') || document.getElementById('tfW').parentElement.closest('.frame-block:not([data-text-frame])'); window.ungroupBlock(g); });
   await raf(page);
-  const g1 = await notes(page);
-  console.log('[V8 풀기 뒤]', JSON.stringify(g1));
-  await toggle(page); if ((await notes(page)).ov) await toggle(page);
-  const n = await notes(page);
-  console.log('[V8 켬·끔 뒤]', JSON.stringify({ mw0, n }));
-  expect([n.cap, n.prevMax], '★묶기·풀기 뒤 켬·끔 = 저장본에 폭 노트 0(리뷰 r1 ②)').toEqual([false, false]);
-  expect(n.mw, '★max-width = 켜기 전 값(상한 700px 굳음 0)').toBe(mw0);
+  const g = await page.evaluate(() => ({ grouped: !!document.getElementById('tfW').closest('[data-group="true"]') }));
+  const n1 = await notes(page);
+  console.log('[V8 묶기 뒤]', JSON.stringify({ g, n1, mw0 }));
+  expect([g.grouped, n1.ov], '[전제] 묶임 · IAL 표식 걷힘(묶기 갈래 :2510)').toEqual([true, null]);
+  expect([n1.cap, n1.prevMax, n1.mw], '★묶기 뒤 폭 노트 0 · max-width = 켜기 전 값(리뷰 r1 ②)').toEqual([false, false, mw0]);
+  await page.evaluate(() => { window.ungroupBlock(document.getElementById('tfW').closest('[data-group="true"]')); });
+  await raf(page);
+  if ((await notes(page)).ov) await toggle(page);
+  const n2 = await notes(page);
+  console.log('[V8 풀기·끔 뒤]', JSON.stringify(n2));
+  expect([n2.cap, n2.prevMax, n2.mw], '★풀기 → 끔 = 폭 노트 0 · max-width 켜기 전 값').toEqual([false, false, mw0]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
