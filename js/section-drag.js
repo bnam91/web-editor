@@ -211,6 +211,7 @@ function ungroupBlock(groupEl) {
       if (_toFlow && !_ownXY && (_back || !c.matches('.gradient-block, .sticker-block, .chat-block, .laurel-block, .joker-block')) && c.dataset.overlayBlock !== 'true') {
         c.style.position = ''; c.style.left = ''; c.style.top = '';
         delete c.dataset.offsetX; delete c.dataset.offsetY;
+        delete c.dataset.overlayReturnParent; delete c.dataset.overlayReturnAfter; delete c.dataset.overlayReturnRow; delete c.dataset.overlayReturnSeq;   // IAL-UNGROUP — 흐름으로 돌아오면 묶기가 남긴 «되돌아갈 자리» 노트는 쓸 일 없음(찌꺼기 0)
         if (_back) {
           /* 330-r8 묶을 때 패딩 제외 켜짐(fbMaxW 적힘 · min(/calc 폭)이었는데 그룹 안에서 꺼졌으면 그 폭·여백·maxW 는 되살리지 않는다 — 어느 끄기 길이든(체크·W·넘김·앞으로 생길 길)
              330-r9 «꺼짐» = 깃발이 'false' 일 때만(끄기 길은 다 'false' 를 쓴다) — 이미지·브릿지·그라데이션은 깃발 없이 제 손으로 calc 폭·음수 여백을 쓴다 */

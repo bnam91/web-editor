@@ -2640,9 +2640,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
           u.style.position = 'absolute';
           u.style.left = x + 'px'; u.style.top = y + 'px';
           delete u.dataset.overlayBlock;
-          delete u.dataset.overlayReturnParent;
-          delete u.dataset.overlayReturnAfter;
-          delete u.dataset.overlayReturnRow; delete u.dataset.overlayReturnSeq;   // 225행
+          /* IAL-UNGROUP-RETURN-POS-01(지디 둘째 갈래) — 위 떠 있는 갈래와 같은 규칙: 되돌아갈 자리 노트 넷은 남김(풀고 끄면 켜기 전 자리) · 표식·폭 노트만 걷음 */
           window.dropOverlayWidthNotes?.(u);   // IAL-WIDTH 리뷰 r1 ② — 위 갈래와 같은 한 함수
           delete u.dataset.selVariant;
           const _innerShape = u.querySelector?.(':scope > .shape-block');
