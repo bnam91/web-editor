@@ -4167,25 +4167,23 @@ ${_grdDisclosureHtml('grd-size-toggle', `Grid (${cols.length}×${rows.length}) �
       <div id="grd-size-body" style="display:${_sizeOpen ? 'block' : 'none'};">
         <div class="grid-picker" id="grd-grid-picker"></div>
         <div class="grid-picker-label" id="grd-grid-picker-label">—</div>
-        <div class="prop-hint" style="margin-top:2px;">줄이면 잘린 칸 내용은 사라진다 (⌘Z 복원)${rows.length >= 2 ? ' · 행 높이는 «최소» — 내용이 크면 늘어난다' : ''}</div>
-${_flattenRowHtml(rows, cols)}
+${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이면 잘린 칸 내용은 사라진다 (⌘Z 복원)」·「행 높이는 «최소» — 내용이 크면 늘어난다」 걷음 */ ''}${_flattenRowHtml(rows, cols)}
       </div>
     </div>
       ${_ratioRowHtml(cols)}
       ${_rowHeightHtml(rows, block)}
       ${_gapRowHtml(cols, rows, _colGap, _rowGap)}
       ${_childGapRowHtml(block)}
-      <div class="prop-row" data-scope="col">
-        <span class="prop-label" title="가로 정렬 · 모든 열">가로 정렬</span>${/* g3#1 — 긴 이름이 라벨 칸에서 잘림 → 짧은 낱말 + title(채팅 최대폭 6a300a8b2 꼴) */ ''}
-        <div class="prop-align-group" id="grd-halign-group">
+      ${/* 340(현빈 12478 · 지디 판정 261205) — 두 줄 → 한 줄 · Position Alignment 꼴(_helpers.js floatAlignRowHTML) · 라벨 «Cell alignment»(같은 패널 Position «Alignment» 와 갈림)
+           · data-scope 는 묶음마다(열 칩 = 세로 묶음만 숨음 · 블록 칩 = 가로 묶음만) · 긴 이름 = 묶음 title */ ''}
+      <span class="prop-field-label">Cell alignment</span>
+      <div class="prop-row" style="gap:var(--ui-space-1_5)">
+        <div class="prop-align-group" id="grd-halign-group" data-scope="col" role="group" aria-label="가로 정렬 · 모든 열" title="가로 정렬 · 모든 열" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
           ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: halign === 'left', attrs: { 'data-ha': 'left' } })}
           ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: halign === 'center', attrs: { 'data-ha': 'center' } })}
           ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: halign === 'right', attrs: { 'data-ha': 'right' } })}
         </div>
-      </div>
-      <div class="prop-row" data-scope="block">
-        <span class="prop-label" title="세로 정렬 · 블록">세로 정렬</span>
-        <div class="prop-align-group" id="grd-valign-group">
+        <div class="prop-align-group" id="grd-valign-group" data-scope="block" role="group" aria-label="세로 정렬 · 블록" title="세로 정렬 · 블록" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
           ${alignBtn('object-v', 'top', { label: '위쪽 정렬', title: '위쪽 정렬', active: valign === 'top', attrs: { 'data-va': 'top' } })}
           ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', active: valign === 'middle', attrs: { 'data-va': 'middle' } })}
           ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬', title: '아래쪽 정렬', active: valign === 'bottom', attrs: { 'data-va': 'bottom' } })}

@@ -76,7 +76,8 @@ for (const [name, addr] of [['block', null], ['cell', { r: 0, c: 1, li: null }],
     const errs = await boot(page);
     const txt = await page.evaluate(([fx, a]) => { window.__mount(fx, a); return document.querySelector('#panel-right .panel-body').textContent; }, [FIX, addr]);
     expect(errs).toEqual([]);
-    expect(txt, '전제: 패널에 「세로 정렬」 라벨이 그려졌다').toContain('세로 정렬');
+    /* ★기대 바뀜(340 · 현빈 12478 · 지디 261205) — 정렬 두 줄이 한 줄(라벨 «Cell alignment» · «세로 정렬»은 묶음 title)로 · 전제의 뜻(정렬 손잡이가 그려졌다)은 그대로 */
+    expect(await page.evaluate(() => !!document.querySelector('#panel-right #grd-valign-group')), '전제: 패널에 세로 정렬 묶음이 그려졌다').toBe(true);
     expect(txt, 't2-05: 지운 안내 줄이 다시 떴다').not.toContain(GONE);
   });
 }
