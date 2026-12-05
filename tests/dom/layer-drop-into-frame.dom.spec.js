@@ -246,7 +246,9 @@ const scrollLog = async (page, tag) => { const line = await page.evaluate((tag) 
   const sc = []; for (let e = tf?.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1) sc.push((e.id || e.className.split(' ')[0]) + ':' + Math.round(e.scrollTop * 10) / 10);
   const inA = document.getElementById('inA'), hs = inA ? [...inA.children].map((c) => (c.id || c.className.split(' ')[0]) + '=' + c.offsetHeight).join(',') : '-';   // 로그만 3 — TF 위 무엇이 아직 움직이나
   const imgs = [...document.querySelectorAll('#canvas img')].filter((i) => !i.complete).length;
-  return `[L8LOG] ${tag} t=${Math.round(performance.now())} scroll=${sc.join(',') || '-'} tfInSec=${r && s ? Math.round((r.top - s.top) * 10) / 10 : '?'} tfTop=${tf?.offsetTop} fonts=${document.fonts.status} imgPend=${imgs} hs=${hs}`; }, tag);
+  const scl = document.getElementById('canvas-scaler'), zm = scl ? getComputedStyle(scl).transform : 'none', za = zm === 'none' ? 1 : Math.round(new DOMMatrix(zm).a * 1000) / 1000;   // 로그만 4 — 줌 전이(#canvas-scaler transition transform .15s)
+  const zmv = scl ? scl.getAnimations().filter((a) => a.transitionProperty === 'transform').length : -1;
+  return `[L8LOG] ${tag} t=${Math.round(performance.now())} scroll=${sc.join(',') || '-'} tfInSec=${r && s ? Math.round((r.top - s.top) * 10) / 10 : '?'} tfTop=${tf?.offsetTop} zoom=${window.currentZoom} scale=${za} zMoving=${zmv} fonts=${document.fonts.status} imgPend=${imgs} hs=${hs}`; }, tag);
   console.log(line); return line; };   // ⛔옛 77ffb3f7f = page 안 console.log 라 reporter 에 안 실림(지혜맥 [L8LOG] 0) → node 쪽에서 찍고 돌려줌
 for (const inFrame of [false, true]) {
   test(`L8${inFrame ? 'c' : 'a'} 글 줄 → Group 머리 가운데 = 그룹 안 맨 끝 · 화면 자리 그대로 · ⌘Z 한 번${inFrame ? ' (그룹이 프레임 P2 안)' : ''}`, async ({ page }) => {
