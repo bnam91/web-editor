@@ -172,6 +172,7 @@ function ungroupBlock(groupEl) {
     const _secBox = el => { const r = el.getBoundingClientRect(), s = _secEl.getBoundingClientRect(); return { x: r.left - s.left, y: r.top - s.top }; };
     const _ownBox = new Map(kids.filter(c => _toFlow && _secEl && c.dataset.x != null && c.dataset.y != null && c.dataset.overlayBlock !== 'true').map(c => [c, _secBox(c)]));
     kids.forEach(c => {
+      const _seenW = c.offsetWidth;   // IAL-UNGROUP-WIDTH-01 — 그룹에서 꺼내기 «전» 보이던 폭(아래 다시 떠 있게 할 때 굳힘)
       const cl = (parseInt(c.style.left) || 0) + gx;
       const ct = (parseInt(c.style.top) || 0) + gy;
       /* 자리 정본이 dataset.x/y 인 떠 있는 블럭(줌·그라데이션·스티커)은 묶기(block-factory.js _shiftXY)가 정본째 밀었다 ⇒ 정본째 되민다.
@@ -259,6 +260,7 @@ function ungroupBlock(groupEl) {
           c.dataset.overlayReturnAfter = '';
         }
         c.dataset.selVariant = 'sticker';
+        if (c.dataset.textFrame === 'true') window.freezeOverlayWidth?.(c, _seenW);   // IAL-UNGROUP-WIDTH-01 — 글 프레임만(보고된 길 · 도형·에셋 풀기 손 0) · 켤 때와 같은 결(섹션 기준으로 풀려 커지는 것 막음)
         const _inShape = c.querySelector?.(':scope > .shape-block');
         if (_inShape) _inShape.dataset.selVariant = 'sticker';
         window._bindOverlayMoveDrag?.(c);
