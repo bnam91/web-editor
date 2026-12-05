@@ -2,7 +2,7 @@
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
 import { fillHiddenOf } from './_fill-section.js';
 import { blockHeaderHTML, sliderRowHTML, checkHTML, animGifBtnHTML } from './_helpers.js';
-import { sec, buildPanelHTML } from './_panel-frame.js';
+import { sec, buildPanelHTML, refreshPanelTabs } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { strokeSectionHTML, strokeHeadToolsHTML, STROKE_POP_WHY } from './_stroke-section.js';
 import { sectionOrderFor, sectionRank } from './_section-spec.js';
@@ -306,7 +306,7 @@ export function placeTextPanelSection(panel, key, html, { title, id } = {}) {
   if (!panel) return;
   if (key === 'effects') {
     const body = panel.querySelector(':scope > .prop-section[data-sec="effects"] > .prop-sec-body');
-    if (body) { body.insertAdjacentHTML('beforeend', html); return; }
+    if (body) { body.insertAdjacentHTML('beforeend', html); refreshPanelTabs(panel); return; }
   }
   if (id) panel.querySelector(`:scope > #${id}`)?.remove();
   const order = sectionOrderFor('text');
@@ -316,6 +316,7 @@ export function placeTextPanelSection(panel, key, html, { title, id } = {}) {
   const want = sectionRank(order, key, title);
   const next = [...panel.querySelectorAll(':scope > .prop-section[data-sec]')].find((e) => rank(e) > want);
   if (next) next.insertAdjacentHTML('beforebegin', out); else panel.insertAdjacentHTML('beforeend', out);
+  refreshPanelTabs(panel);   // 덧붙인 절까지 탭 다시 셈(13 라이너 Curve = Component 갈래 · effects 는 같은 길 · 바뀜 0)
 }
 if (typeof window !== 'undefined') window.placeTextPanelSection = placeTextPanelSection;
 
