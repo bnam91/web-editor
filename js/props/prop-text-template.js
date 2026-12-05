@@ -306,7 +306,7 @@ export function placeTextPanelSection(panel, key, html, { title, id } = {}) {
   if (!panel) return;
   if (key === 'effects') {
     const body = panel.querySelector(':scope > .prop-section[data-sec="effects"] > .prop-sec-body');
-    if (body) { body.insertAdjacentHTML('beforeend', html); return; }
+    if (body) { body.insertAdjacentHTML('beforeend', html); window.refreshPanelTabs?.(panel); return; }
   }
   if (id) panel.querySelector(`:scope > #${id}`)?.remove();
   const order = sectionOrderFor('text');
@@ -316,6 +316,7 @@ export function placeTextPanelSection(panel, key, html, { title, id } = {}) {
   const want = sectionRank(order, key, title);
   const next = [...panel.querySelectorAll(':scope > .prop-section[data-sec]')].find((e) => rank(e) > want);
   if (next) next.insertAdjacentHTML('beforebegin', out); else panel.insertAdjacentHTML('beforeend', out);
+  window.refreshPanelTabs?.(panel);   // 덧붙인 절까지 탭 다시 셈(13 라이너 Curve = Component 갈래 · effects 같은 길) · 이름 import ✗ = 옛 _panel-frame.js 를 얹은 판(comp-tab-scope S3 «409② 전» overlay)에서 모듈 연결이 깨져 effects-shadow 등이 안 섬(지혜맥 S-03 실측)
 }
 if (typeof window !== 'undefined') window.placeTextPanelSection = placeTextPanelSection;
 
