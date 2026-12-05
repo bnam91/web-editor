@@ -408,3 +408,34 @@ test('Z28 ★F5 캔버스 밖(스크래치 칸) 층 올린 단위는 pushHistory
     const out = { key: u.dataset.zLayer === id, same: g1 === g0 }; box.remove(); return out; });
   expect(r, '★스크래치 칸 단위의 층 키를 지웠다(되끌어 와도 층 0) · 그 지움이 편집 세대를 올렸다').toEqual({ key: true, same: true });
 });
+
+/* Y2(미카사 88판 · 지디 261205) — 섹션 놓기(section-drag.js inner drop)는 pushHistory 를 옮기기 «앞»에서 부른다 → reconcile 이 옮기기 전 자리(S1)로 판정 · 옮긴 뒤 맞춤 0
+   → T 가 S2 직속인데 S1 닻 키 · --flz 가 다음 편집까지 남고 그 사이 ⌘S 면 저장본에 남 섹션 닻 키. Z27(붙여넣기·⌘Z 꼴)과 다른 «사람 길» = 진짜 마우스 끌기(HTML5 dragstart→drop). */
+test('Z29 ★Y2 층 올린 T 를 다른 섹션으로 진짜 끌어 놓으면 놓은 직후 층 0 · 저장본에 남 섹션 닻 키 0', async ({ page }) => {
+  await scene(page); await raiseT(page);
+  const pre = await page.evaluate(async () => {
+    const z = document.getElementById('sZ'); window.deselectAll(); window.selectSection(z);
+    const s2 = await window.addSection(); s2.id = 'sY';
+    const inner = s2.querySelector('.section-inner'); [...inner.children].forEach((x) => { if (!x.classList.contains('drop-indicator')) x.remove(); });
+    window.deselectAll(); window.selectSection(s2); window.addTextBlock('body');
+    const X = [...inner.children].find((x) => !x.classList.contains('drop-indicator')); X.dataset.probe = 'X';
+    window.deselectAll();
+    const T = z.querySelector('[data-probe="T"]'), S1 = z.querySelector('[data-probe="S1"]'), k = z.getBoundingClientRect().width / z.offsetWidth;
+    const t = T.getBoundingClientRect(), x = X.getBoundingClientRect();
+    const from = [t.left + 50 * k, t.top + 100 * k], to = [x.left + x.width / 2, x.bottom + 12];   // from = Q(T∩S1 · ⌘] 뒤 T 가 위) · to = X 아래 S2 흐름
+    const hit = (p) => { const e = document.elementFromPoint(p[0], p[1]); return { id: e?.id || '', tag: e?.tagName || '', probe: e?.closest('[data-probe]')?.dataset.probe || '', sec: e?.closest('.section-block')?.id || '' }; };
+    return { key: !!S1.id && T.dataset.zLayer === S1.id, flz: T.style.getPropertyValue('--flz') !== '', drag: T.getAttribute('draggable'), from, to, hf: hit(from), ht: hit(to), vh: innerHeight };
+  });
+  expect({ key: pre.key, flz: pre.flz, drag: pre.drag, fromT: pre.hf.probe, toSec: pre.ht.sec, inView: pre.to[1] < pre.vh },
+    `[전제] T 층 올림(S1 닻 · --flz) · 잡는 점 = T · 놓는 점 = sY · 화면 안 — 잡는 점 ${JSON.stringify(pre.hf)} · 놓는 점 ${JSON.stringify(pre.ht)}`)
+    .toEqual({ key: true, flz: true, drag: 'true', fromT: 'T', toSec: 'sY', inView: true });
+  await page.mouse.move(pre.from[0], pre.from[1]); await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(pre.from[0] + (pre.to[0] - pre.from[0]) * i / 10, pre.from[1] + (pre.to[1] - pre.from[1]) * i / 10);
+  await page.mouse.up(); await raf(page);
+  const r = await page.evaluate(() => { const T = document.querySelector('[data-probe="T"]'), y = document.getElementById('sY');
+    const d = JSON.parse(window.serializeProject()), p = d.pages.find((x) => x.id === d.currentPageId) || d.pages[0];
+    const f = document.createElement('template'); f.innerHTML = p.canvas; const fT = f.content.querySelector('#sY [data-probe="T"]');
+    return { moved: !!T && T.parentElement === y?.querySelector('.section-inner'), saved: !!fT, z: T?.dataset.zLayer || '', flz: T?.style.getPropertyValue('--flz') || '', fileKey: fT?.getAttribute('data-z-layer') || '' }; });
+  expect({ moved: r.moved, saved: r.saved }, `[전제] 놓은 뒤 T = sY 직속 · 저장본에도 sY 안 — ${JSON.stringify(r)}`).toEqual({ moved: true, saved: true });
+  expect({ z: r.z, flz: r.flz, fileKey: r.fileKey }, '★다른 섹션으로 끌어 놓은 T 에 S1 닻 키·--flz 가 남음(다음 편집까지) · 저장본에 남 섹션 닻 키').toEqual({ z: '', flz: '', fileKey: '' });
+});
