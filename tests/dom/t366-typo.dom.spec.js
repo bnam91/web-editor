@@ -49,10 +49,11 @@ test('D1·D2·D4·D5 범위 글 블럭 — 순서 · 정렬 자리 · 엔드슬�
     if (r.ends.includes('txt-lorem-toggle') && r.ends.indexOf('txt-lorem-toggle') > r.ends.indexOf('FOLD')) bad.push(`${nm} D2 더미가 접기 뒤`);
     if (r.vDis !== 3) bad.push(`${nm} D4 세로 3 흐림 아님 ${r.vDis}`);
     if (nm === '04 body') { if (r.gFont !== 6) bad.push(`${nm} D5 Font 줄 → 다음 ${r.gFont}`); if (r.gStyle !== 16) bad.push(`${nm} D5 꾸밈 단추 → LH ${r.gStyle}`); }
-    if (nm === '04 body') {   /* D5 양성대조(탑 · 자 고침이라): 꾸밈 줄 아래 여백을 일부러 4px 늘린 판 → 자가 20 을 읽어야(보이는 다음 칸을 잰다는 증거) · 되돌림 */
-      const pc = await page.evaluate(() => { const sg = document.querySelector('#panel-right .prop-section[data-sec="typography"] .prop-style-group'); const was = sg.style.marginBottom; sg.style.marginBottom = 'calc(var(--ui-space-4) + 4px)';
-        let n = sg.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling; const g = Math.round(n.getBoundingClientRect().top - sg.getBoundingClientRect().bottom); sg.style.marginBottom = was; return g; });
-      if (pc !== 20) bad.push(`${nm} D5 양성대조 — 여백 +4 판인데 자가 ${pc}(20 이어야)`);
+    if (nm === '04 body') {   /* D5 양성대조(탑 · 자 고침이라): 꾸밈 줄 아래 여백을 일부러 4px 늘린 판 → 자 차가 +4 여야(보이는 다음 칸을 잰다는 증거) · 되돌림 */
+      const pc = await page.evaluate(() => { const sg = document.querySelector('#panel-right .prop-section[data-sec="typography"] .prop-style-group'); let n = sg.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling;
+        const g = () => n.getBoundingClientRect().top - sg.getBoundingClientRect().bottom, g0 = g(), was = sg.style.marginBottom;
+        sg.style.marginBottom = 'calc(var(--ui-space-4) + 4px)'; const g1 = g(); sg.style.marginBottom = was; return Math.round(g1 - g0); });   // 두 측정 견줌(화면 px 상수 비교 0 · dom-screen-px-census)
+      if (pc !== 4) bad.push(`${nm} D5 양성대조 — 여백 +4 판인데 자 차 ${pc}(4 여야)`);
     }
     console.log('[T366]', nm, JSON.stringify(r));
   }
