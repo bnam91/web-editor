@@ -12,6 +12,8 @@ const path = require('path');
 const { bootApp } = require('./_root-harness.js');
 test.describe.configure({ mode: 'serial' });
 const SCOPE = ['01', '02', '03', '04', '05', '06', '07', '08', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '26', '28', '56', '69', '70', '71', '74', '75'];
+/* 366 범위 30(지디 ① · 현빈 12581) 중 409② 범위 밖 넷 — 72 = 탑 정함 (가): 표준 몫(순서 · 절 끝 16 · Typography 공용 접기)을 받아 핀(64715cd95 _panel-frame · 접기 없음) 바이트와 뜻해서 다름 · 그 바이트 지킴 = t366-typo D6 + 유닛 S8 · 탭 줄 0(S2)은 그대로 잼 */
+const STD366 = ['72'];
 const CALL = 'if (propPanel.querySelector) mountPanelTabs(block, sections);';
 /* 409② 전 = 고정 판 64715cd95(범위 고침 앞 · 탭 부르기 한 줄 그대로 있는 판)의 _panel-frame.js 에서 그 한 줄만 걷어 하네스 overlay 로 실음
  *  ⛔지금 나무 파일 ✗(고침이 그 줄을 범위 조건으로 바꿈 → 수지맥 pin.n 0 실측) · ⛔route 덧대기 ✗(하네스 route 가 나중이라 먼저 돎 → hit 0 실측) */
@@ -164,7 +166,7 @@ GROUPS.forEach((grp, gi) => {
       ROWS.push({ nn: st[0], name: st[1], scope: inS, tabs: a.tabs, same });
       if (inS && !(a.tabs && a.afterLabel)) bad.push(`S1 ${st[0]} ${st[1]} 범위 안인데 탭 줄 ${a.tabs ? '자리 틀림' : '없음'}`);
       if (!inS && (a.tabs || a.view || a.compBody)) bad.push(`S2 ${st[0]} ${st[1]} 범위 밖인데 탭 줄 ${a.tabs} · view ${a.view} · 몸 ${a.compBody}`);
-      if (!inS && !same) { let i = 0; while (a.h[i] === o.h[i]) i++; const k = a.h.slice(0, i).split('<').length - 1;   /* 다른 자리 = 그 글자가 든 태그 하나(고정 창 0) */
+      if (!inS && !same && !STD366.includes(st[0])) { let i = 0; while (a.h[i] === o.h[i]) i++; const k = a.h.slice(0, i).split('<').length - 1;   /* 다른 자리 = 그 글자가 든 태그 하나(고정 창 0) */
         bad.push(`S3 ${st[0]} ${st[1]} 범위 밖 패널 ≠ 409② 전 @${i} 태그 ${k}: 지금 «<${a.h.split('<')[k]}» · 전 «<${o.h.split('<')[k]}» · 블럭 높이 지금 ${a.bh} · 전 ${o.bh} · 글꼴 ${a.fonts}/${o.fonts}`); }
     }
     await old.close();
