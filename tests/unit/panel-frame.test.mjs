@@ -511,6 +511,7 @@ test('T2 366 옵트인 — renderPanel: 범위 + typography 절 = +std · 범위
   const old = (panel, secs) => F.buildPanelHTML({ panel, sections: secs });
   assert.deepEqual(secsOf(F.renderPanel(IN, { panel: 'text', sections: T_SECS(F) }).innerHTML), ['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template'], '★범위 글 블럭이 표준 순서가 아니다');
   assert.equal(F.renderPanel(OUT, { panel: 'text', sections: T_SECS(F) }).innerHTML, old('text', T_SECS(F)), '★범위 밖 패널 바이트가 바뀌었다');
-  const noTy = (G) => [G.sec('fill', 'f'), G.sec('layout', 'l'), G.sec('export', 'x')];
-  assert.equal(F.renderPanel(IN, { panel: 'section', sections: noTy(F) }).innerHTML.replace(/<div class="prop-panel-tabs[\s\S]*$/, ''), old('section', noTy(F)), '★typography 없는 범위 패널 바이트가 바뀌었다');
+  const noTy = (G, lay = {}) => [G.sec('fill', 'f'), G.sec('layout', 'l', lay), G.sec('export', 'x')];
+  /* ★기대 바뀜(열차 ba7c24565 merge · 366 L+P 공용 접기 — 범위 패널 Layout = 머리 끝 접기 'open'(renderPanel _withStdFolds)): 견줄 옛 바이트 = 같은 절에 L+P 접기만 얹은 꼴 · T 가 typography 없는 패널에 손 안 댐 뜻은 그대로 */
+  assert.equal(F.renderPanel(IN, { panel: 'section', sections: noTy(F) }).innerHTML.replace(/<div class="prop-panel-tabs[\s\S]*$/, ''), old('section', noTy(F, { fold: 'open' })), '★typography 없는 범위 패널 바이트가 바뀌었다');
 });
