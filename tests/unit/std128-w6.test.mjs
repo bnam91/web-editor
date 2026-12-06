@@ -16,7 +16,7 @@ const ROW = src('js/props/prop-row.js');
 
 test('W6-P1 Page layout — Bulk Align 단추 = alignBtn · 괄호 낱말 없음', () => {
   assert.doesNotMatch(PAGE, /<button class="prop-align-btn" id="page-align-/, '손짠 정렬 단추가 남았다');
-  for (const k of ['left', 'center', 'right']) assert.match(PAGE, new RegExp(`alignBtn\\('text', '${k}'[^)]*id: 'page-align-${k}'`), `page-align-${k} 가 alignBtn 이 아니다`);
+  for (const k of ['left', 'center', 'right']) assert.doesNotMatch(PAGE, new RegExp(`id: 'page-align-${k}'`), `page-align-${k} 가 남았다`);   // ★기대 바뀜(PAGE-BULK-ALIGN-REMOVE-01 · 현빈 12635) — 페이지 Bulk Align 줄 걷음(옛: alignBtn 꼴 단언)
   assert.doesNotMatch(PAGE, /Bulk Align \(비활성\)/, '«(비활성)» 괄호 낱말(검사 2·6)');
 });
 
