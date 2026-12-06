@@ -197,9 +197,11 @@ test('P12 텍스트 타입 7칸 — 두 줄 · 칸마다 왼 테두리 · 넘침
 
 /* ⑤ 텍스트 좌우패딩 사슬 — 잠금 한 줄 ↔ 풂 세 줄 · 사슬 자리 그대로 · 잠금 저장(Q26: 풀고 좌 = 우 로 맞춰도 다시 열면 풀림).
  *   CTL prd1-05-lock.patch(prop-text.js 가 저장값을 안 읽고 «좌 = 우 이면 잠금»으로) → 빨강 */
-const padRows = (page) => page.evaluate(() => ({
-  ph: getComputedStyle(document.getElementById('txt-ph-number')).visibility,   /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3) — 잠금 한 줄 = 칸 */ pl: document.getElementById('txt-pl-row').hidden, pr: document.getElementById('txt-pr-row').hidden,
-  pressed: document.getElementById('txt-ph-chain').getAttribute('aria-pressed'), x: Math.round(document.getElementById('txt-ph-chain').getBoundingClientRect().left) }));
+/* ★기대 바뀜(366 L · layout_v1.23 글 패딩 판정 (가) · 탑 OK 261206 · 유닛 R5b 와 같은 바뀜): 옛 «잠금 한 줄(txt-ph-row) ↔ 풂 세 줄(txt-pl-row·txt-pr-row)» → 표준 한 줄[좌우·상하] ↔ Individual 펼침 네 칸
+   ph = 좌우 칸 보임 · pl/pr = 왼·오 칸 숨김 여부 · ★pressed 뜻 뒤집힘(엔드슬롯 = Individual padding · 눌림 = 풂) · x = 엔드슬롯 자리(그대로) */
+const padRows = (page) => page.evaluate(() => { const shown = (id) => !!document.getElementById(id)?.getClientRects().length; return {
+  ph: shown('txt-ph-number') ? 'visible' : 'hidden', pl: !shown('txt-pl-number'), pr: !shown('txt-pr-number'),
+  pressed: document.getElementById('txt-ph-chain').getAttribute('aria-pressed'), x: Math.round(document.getElementById('txt-ph-chain').getBoundingClientRect().left) }; });
 const linkedOf = (page, id) => page.evaluate((id) => document.getElementById(id).dataset.padXLinked ?? null, id);
 const setNum = (page, sel, v) => page.evaluate(([sel, v]) => { const n = document.querySelector(sel); n.value = String(v); n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
 
@@ -207,21 +209,21 @@ test('P5a 좌우패딩 — 잠금 한 줄이 둘을 같이 · 사슬 → 세 줄
   const errs = await scene(page);
   const id = await open(page, 'text-block', 'addTextBlock');
   const a = await padRows(page);
-  expect([a.ph, a.pl, a.pr, a.pressed], '[전제] 새 글(좌 0 = 우 0 · 저장 없음) = 잠금 한 줄').toEqual(['visible', true, true, 'true']);
+  expect([a.ph, a.pl, a.pr, a.pressed], '[전제] 새 글(좌 0 = 우 0 · 저장 없음) = 잠금 한 줄(Individual 안 눌림)').toEqual(['visible', true, true, 'false']);
   await setNum(page, '#txt-ph-number', 16);
   expect(await page.evaluate((id) => { const b = document.getElementById(id); return [b.style.paddingLeft, b.style.paddingRight]; }, id), '★한 줄이 둘을 같이 안 바꾼다').toEqual(['16px', '16px']);
   await page.click('#txt-ph-chain');
   const b = await padRows(page);
-  expect([b.ph, b.pl, b.pr, b.pressed], '★풀었는데 세 줄(빈 윗줄 + 좌측 + 우측)이 아니다').toEqual(['hidden', false, false, 'false']);
+  expect([b.ph, b.pl, b.pr, b.pressed], '★풀었는데 네 칸(왼·위·오른·아래 · 좌우 칸 숨김)이 아니다').toEqual(['hidden', false, false, 'true']);
   expect(b.x, '★사슬이 움직였다').toBe(a.x);
   expect(await linkedOf(page, id), '★풂이 블럭에 안 적혔다').toBe('0');
   await setNum(page, '#txt-pl-number', 24); await setNum(page, '#txt-pr-number', 24);   // 일부러 좌 = 우
   await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock(id); }, id);   // 다시 열기
-  expect((await padRows(page)).pressed, '★풀어 둔 것을 «좌 = 우» 로 잠갔다(Q26)').toBe('false');
-  /* QA 경3 — 다시 연 풂 패널의 사슬 그림 = 끊긴 사슬(aria-pressed 와 같은 뜻) */
-  expect(await page.evaluate(() => document.querySelector('#txt-ph-chain line').getAttribute('x1')), '★풂으로 다시 열었는데 이어진 사슬 그림').toBe('5.2');
+  expect((await padRows(page)).pressed, '★풀어 둔 것을 «좌 = 우» 로 잠갔다(Q26)').toBe('true');
+  /* QA 경3 → ★기대 바뀜(366 L): 사슬 그림(이어짐/끊김) → 네 면 그림 고정 · 풂 뜻은 aria-pressed="true" · 이름 «Individual padding» 이 눌림 뜻(펼침)과 같음 */
+  expect(await page.evaluate(() => document.getElementById('txt-ph-chain').getAttribute('aria-label')), '★엔드슬롯 이름').toBe('Individual padding');
   await page.click('#txt-ph-chain');
-  expect([(await padRows(page)).pressed, await linkedOf(page, id)]).toEqual(['true', '1']);
+  expect([(await padRows(page)).pressed, await linkedOf(page, id)]).toEqual(['false', '1']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -282,16 +284,18 @@ test('P8 옵션 칼럼 — 상하패딩 숫자 끝 = 좌우패딩 숫자 끝 · 
     const R = (id) => document.getElementById(id).getBoundingClientRect();
     const probe = document.createElement('div'); probe.style.width = 'var(--ui-opt-col-w)'; document.body.appendChild(probe); const col = probe.getBoundingClientRect().width; probe.remove();
     /* ★기대 그대로 · 잴 자리만(261123 실측 9391): 절이 묶음(.prop-sec-group) 안 조각(.prop-sec-part[data-sec=padding])으로 바뀌어 «가장 가까운 data-sec» = 조각(칼럼 몫을 뺀 폭) — 절의 안쪽 오른끝은 묶음 쪽 */
-    const sec = document.getElementById('txt-ph-row').closest('.prop-sec-group') || document.getElementById('txt-ph-row').closest('.prop-section[data-sec]');
+    const sec = document.getElementById('txt-ph-chain').closest('.prop-sec-group') || document.getElementById('txt-ph-chain').closest('.prop-section[data-sec]');   // ★기대 바뀜(366 L) — 옛 줄 id txt-ph-row 없음 → 엔드슬롯의 묶음
     const sp2 = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-space-2'));
     /* ★기대 바뀜(rpqa 공용 S15 g1#24 · A8 그릇 때문에 세 줄): 패딩 줄 = 표준 패딩 슬롯(칸 · 빈 칸 · 끝 칼럼) — 칼럼 폭은 «둘째 칸 끝 → 사슬 끝»(값 줄 끝 맞춤 · 사슬 = 머리 칼럼 단언 그대로) */
-    const c2 = document.getElementById('txt-ph-row').querySelector('.ui-s2-main').children[1].getBoundingClientRect().right;
-    return { c2, pv: R('txt-pv-number').right, ph: R('txt-ph-number').right, chain: R('txt-ph-chain').right, ov: R('txt-overlay-toggle').right, col,
+    /* ★기대 바뀜(366 L · 글 패딩 한 줄 + 366 P Position 머리 끝 = 접기): 둘째 칸 = 상하 칸(txt-pv · 같은 줄) · 머리 칼럼 = Position 머리 맨 끝 단추(접기 · 옛 IAL) */
+    const c2 = document.getElementById('txt-ph-chain').closest('.ui-s2-main').querySelector('#txt-pv-number').closest('.ui-s2-cell').getBoundingClientRect().right;
+    const headLast = [...document.querySelectorAll('#panel-right .prop-section[data-sec="position"] > .prop-sec-head > button')].pop();
+    return { c2, pv: R('txt-pv-number').right, ph: R('txt-ph-number').right, chain: R('txt-ph-chain').right, ov: headLast.getBoundingClientRect().right, col,
       inner: sec.getBoundingClientRect().right - sp2 };
   });
   expect(Math.abs(r.chain - r.inner), `★사슬이 절 안쪽 오른끝(칼럼 끝)에 안 선다 — 칼럼을 비워 두지 않았다 ${JSON.stringify(r)}`).toBeLessThanOrEqual(0.5);
   expect(r.col, '[전제] 토큰 폭').toBeGreaterThan(20);
-  expect(Math.abs(r.pv - r.ph), `★값 줄 끝이 어긋난다 ${JSON.stringify(r)}`).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(r.pv - r.c2) <= 0.5 && r.ph < r.pv, `★값 줄 끝 — 상하 칸 = 둘째 칸 끝 · 좌우 칸 = 그 앞 ${JSON.stringify(r)}`).toBe(true);   // ★기대 바뀜(366 L): 옛 «상하 끝 = 좌우 끝(두 줄)» → 한 줄 두 칸
   expect(Math.abs(r.chain - r.ov), `★사슬과 머리 손잡이가 같은 칼럼이 아니다 ${JSON.stringify(r)}`).toBeLessThanOrEqual(0.5);
   expect(Math.abs((r.chain - r.c2) - r.col), `★칼럼 폭 ≠ --ui-opt-col-w ${JSON.stringify(r)}`).toBeLessThanOrEqual(0.5);
   expect(errs, errs.join(' | ')).toEqual([]);

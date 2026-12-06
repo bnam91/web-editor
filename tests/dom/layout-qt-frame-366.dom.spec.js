@@ -1,0 +1,51 @@
+/* layout-qt-frame-366.dom.spec.js — 366 L(layout_v1.12 ㉠ · v1.21 ② · v1.23) 인용구 12 · 프레임 28 (탑 판정 ㉠㉡ · 지디 Q3·Q4 안)
+ *   Q1 인용구 = Layout 묶음 맨 위 «Alignment» 라벨 + 정렬 줄(가로 qt-align-group | 세로 qt-valign-group) · 패딩 = qt-padx/pady 그대로(씀) + Individual padding 엔드슬롯 흐림(disabled)
+ *      · W·H 칸 없음(지디 확정 · 표준과 다름) · Gap·꼴 남김(Q4)
+ *   F1 프레임 = Layout 묶음 맨 위 «Alignment» 라벨 + 정렬 6 한 줄(ss-align-* id 그대로) · 그 다음 Dimensions · 패딩 = Individual 엔드슬롯 흐림(누르면 칸 숨김 = 동작 사라짐 막음)
+ * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/layout-qt-frame-366.dom.spec.js
+ */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+async function scene(page, make, show, sel) {
+  await page.setViewportSize({ width: 1700, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async ([make, show, sel]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const s = await window.addSection(); window.selectSection(s); await eval(make); const b = [...document.querySelectorAll(`#canvas ${sel}`)].pop(); window.deselectAll(); window.selectBlock?.(b.id); window[show](b); }, [make, show, sel]);
+  await raf(page);
+  return errs;
+}
+const groupTop = (page) => page.evaluate(() => { const g = document.querySelector('#panel-right .prop-sec-group'); if (!g) return null;
+  const firstPart = g.querySelector(':scope > .prop-sec-part'); const body = firstPart?.querySelector(':scope > .prop-sec-body');
+  const firstEl = body && [...body.children].find((e) => e.getClientRects().length);
+  return { part: firstPart?.dataset.sec ?? null, first: firstEl?.textContent.trim().slice(0, 20) ?? null, firstCls: firstEl?.className ?? null }; });
+const indivBtn = (page, xId) => page.evaluate((xId) => { const row = document.getElementById(xId)?.closest('.prop-row'); const b = row?.querySelector(':scope > button.prop-chain-btn[data-part="end-slot"]');
+  return b ? { label: b.getAttribute('aria-label'), dis: b.disabled, title: !!b.title } : null; }, xId);
+
+test('Q1 인용구 = 맨 위 Alignment + 정렬 줄 · 패딩 씀 + Individual 흐림 · W·H 없음', async ({ page }) => {
+  const errs = await scene(page, 'window.addQuoteBlock()', 'showQuoteProperties', '.quote-block');
+  const t = await groupTop(page);
+  console.log('[Q1 실측]', JSON.stringify(t));
+  expect([t && t.part, t && t.first], '★Layout 묶음 맨 위 = layout 몸 «Alignment»').toEqual(['layout', 'Alignment']);
+  expect(await page.evaluate(() => [!!document.getElementById('qt-align-group'), !!document.getElementById('qt-valign-group')]), '정렬 줄 id 그대로').toEqual([true, true]);
+  expect(await page.evaluate(() => [document.getElementById('qt-padx-number')?.disabled, document.getElementById('qt-pady-number')?.disabled]), '[지킴] 패딩 칸 씀').toEqual([false, false]);
+  expect(await indivBtn(page, 'qt-padx-number'), '★Individual padding 엔드슬롯 흐림 · title 한 줄').toEqual({ label: 'Individual padding', dis: true, title: true });
+  expect(await page.evaluate(() => document.querySelectorAll('#panel-right .prop-sec-group [data-field="layout-w"], #panel-right .prop-sec-group [data-field="layout-h"]').length), '★W·H 칸 없음(지디 확정)').toBe(0);
+  expect(await page.evaluate(() => [!!document.getElementById('qt-gap-number'), !!document.getElementById('qt-layout-group')]), '[Q4] Gap·꼴 남김').toEqual([true, true]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('F1 프레임 = 맨 위 Alignment + 정렬 6 한 줄 · 그 다음 Dimensions · Individual 흐림', async ({ page }) => {
+  const errs = await scene(page, 'window.addFrameBlock()', 'showFrameProperties', '.frame-block:not([data-text-frame])');
+  const t = await groupTop(page);
+  console.log('[F1 실측]', JSON.stringify(t));
+  expect([t && t.part, t && t.first], '★Layout 묶음 맨 위 = layout 몸 «Alignment»').toEqual(['layout', 'Alignment']);
+  const row = await page.evaluate(() => { const ids = ['ss-align-left', 'ss-align-hcenter', 'ss-align-right', 'ss-align-top', 'ss-align-vcenter', 'ss-align-bottom'].map((id) => document.getElementById(id));
+    const tops = ids.map((b) => (b ? Math.round(b.getBoundingClientRect().top) : null)); return { all: ids.every(Boolean), oneRow: new Set(tops).size === 1, sameGroup: new Set(ids.map((b) => b?.parentElement)).size === 1 }; });
+  expect(row, '★정렬 6 = id 그대로 · 한 무리 · 한 줄').toEqual({ all: true, oneRow: true, sameGroup: true });
+  const order = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-sec-group > .prop-sec-part')].map((p) => p.dataset.sec));
+  expect(order.slice(0, 2), '★순서 = Alignment(layout) → Dimensions(size)').toEqual(['layout', 'size']);
+  expect(await indivBtn(page, 'ss-padx-num'), '★Individual padding 엔드슬롯 흐림 · title 한 줄').toEqual({ label: 'Individual padding', dis: true, title: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

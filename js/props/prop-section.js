@@ -741,7 +741,7 @@ async function showSectionProperties(sec) {
       ${layoutSizeRowHTML({ prefix: 'sec',
         w: { id: 'sec-width-value', value: sec.offsetWidth || 860, max: sec.offsetWidth || 860, readonly: true },
         h: { id: 'sec-height-value', value: (() => { const h = window.measureSectionHeight?.(sec); return h == null ? '' : h; })(), min: 1, max: 5000 },   /* 325 — section-pin MAX_H 와 같은 수(입력만 · 옛 값 표시는 그대로) */
-        end: { id: 'sec-pin-btn', on: false, title: '높이 고정', icon: '📌' } })}
+        end: { id: 'sec-pin-btn', on: false, title: '높이 고정', icon: '📌' }, dims: true })}   <!-- 366 L — W·H 라벨 «Dimensions»(layout_v1.13 ④ · 칸 id·📌 그대로) -->
       <!-- ⑦ 안전장치(현빈 Q10 요구 · 문구 최소) — 숨은 블럭이 있을 때만 보인다 -->
       <div class="prop-row" id="sec-pin-hidden-row" style="display:none;gap:4px;">
         <span class="prop-value-text" style="color:var(--ui-danger);white-space:nowrap;">숨은 블럭 <b class="sec-pin-hidden-n">0</b>개</span>

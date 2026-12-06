@@ -30,13 +30,13 @@ export function selectionColorsSectionHTML(rows, { wrapStyle = '', std } = {}) {
       </div>`).join('')}</div>`;
 }
 
-export function sec(key, html, { title, headTools = '', id, std, fold } = {}) {   // fold = 'open' | 'closed'(366 ⑯ 공용 접기 · 옵트인 · 안 넘기면 옛 바이트)
+export function sec(key, html, { title, headTools = '', id, std, fold, lead } = {}) {   // lead = 366 L — Layout 묶음 안 이 몸을 맨 앞에(표준 «Alignment 맨 위» · 옵트인 · 안 넘기면 옛 순서)   // fold = 'open' | 'closed'(366 ⑯ 공용 접기 · 옵트인 · 안 넘기면 옛 바이트)
   if (!SECTION_ORDER.includes(key)) throw new Error(`[panel-frame] 모르는 절 key: ${key}`);
   const t = title ?? SECTION_TITLE[key];
   if (key === 'special' && !title) throw new Error('[panel-frame] special 절은 title 이 필수다');
   if (!isValidSectionTitle(t)) throw new Error(`[panel-frame] 절 제목 규칙 위반(영어 Title Case/약어 1~2단어 · 한글/괄호/기호 없음): ${t}`);
   html = html ?? '';
-  return { key, html, title: t, headTools, id, std: std === true, ...(fold === 'open' || fold === 'closed' ? { fold } : {}) };
+  return { key, html, title: t, headTools, id, std: std === true, ...(fold === 'open' || fold === 'closed' ? { fold } : {}), ...(lead === true ? { lead: true } : {}) };
 }
 
 /* ── 시안 v10(현빈 GO 261120 «다 넣어 시안대로») — 머리 둘을 줄인다 ───────────────────────────────
@@ -79,6 +79,7 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
       </div>${kind.headTools ? `<div class="prop-kind-band-tools">${kind.headTools}</div>` : ''}
       </div>` : '';
   const group = list.filter((s) => LAYOUT_GROUP.includes(s.key));
+  const groupDraw = group.some((g) => g.lead) ? [...group].sort((a, b) => (b.lead ? 1 : 0) - (a.lead ? 1 : 0)) : group;   // 366 L lead — 그리는 차례만 맨 앞 몸 먼저(묶음 id·머리 = 옛 첫 몸 그대로 · lead 없으면 옛 바이트)
   const out = [];
   for (const s of list) {
     if (s.key === 'kind') continue;
@@ -88,7 +89,7 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
       const gFold = group.find((g) => g.fold)?.fold;   // 366 ⑯ — 묶음 머리 하나 = 접기 하나(몸 여럿을 같이)
       /* 겉 = 머리 하나(data-sec 없음 · data-sec-group) · 몸 = 옛 절 그대로의 .prop-section[data-sec](id · 몸 id · data-sec-state) — closest('.prop-section[data-sec]') 이 key 를 그대로 준다 */
       out.push(`
-    <div class="prop-section prop-sec-group" data-sec-group="${group.map((g) => g.key).join(' ')}"${ord} id="${s.id}-group">${head(s.id, SECTION_TITLE.layout, group.map((g) => g.headTools).join('') + (gFold ? foldToggleHTML({ forId: `${s.id}-group`, title: SECTION_TITLE.layout, open: gFold === 'open' }) : ''))}${group.map((g) => `
+    <div class="prop-section prop-sec-group" data-sec-group="${group.map((g) => g.key).join(' ')}"${ord} id="${s.id}-group">${head(s.id, SECTION_TITLE.layout, group.map((g) => g.headTools).join('') + (gFold ? foldToggleHTML({ forId: `${s.id}-group`, title: SECTION_TITLE.layout, open: gFold === 'open' }) : ''))}${groupDraw.map((g) => `
       <div class="prop-section prop-sec-part" data-sec="${g.key}" data-sec-state="${g.stKey}" data-title="${g.title}"${_frameStdMark(g.std)}${ord} id="${g.id}"${gFold === 'closed' ? ' hidden' : ''}>${multi && GROUP_SUB[g.key] && !_ownsLabels(g.html) ? `
       <div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">${GROUP_SUB[g.key]}</span></div>` : ''}
       <div class="prop-sec-body" id="${g.id}-body">${g.html}
@@ -118,8 +119,18 @@ if (typeof window !== 'undefined') window.expandPanelSection = expandSection;
 /* 패널 그리기 세대 — 비동기 렌더러(showSectionProperties 의 await)가 «기다리는 사이 다른 패널이 그려졌나»를 잰다(U6 R9). */
 let _renderGen = 0;
 export const panelRenderGen = () => _renderGen;
+/* ★366 P·L(현빈 12581 · 지디 · 탑 판정 ⑯) — 범위 패널만(옵트인 · 범위 밖 = 옛 바이트): Position 절 = 처음 접힘(position_v1.3) · Layout 묶음 = 머리 끝 접기 · 처음 펼침(layout_v1.20)
+ *  범위 = COMP_TAB_SCOPE 26(compTabInScope) — 갈래 끝 넷(23 선 · 24 화살표 · 34 간격 · 72 다중 선택)은 다음 커밋 · 이미 fold 를 넘긴 절은 그대로 */
+const STD_FOLD_366 = { position: 'closed', size: 'open', layout: 'open', padding: 'open' };
+/* 표준 덤프(8910 58224a7) — Layout 묶음 접기가 «없는» 블럭: 26 다각형·69 벡터(머리 [슬라이드]만 · v1.23 lay-123) · 14~19 에셋·56 조커(표준 Layout 없음 = 판정 거리) */
+const LAYOUT_FOLD_SKIP = '.shape-block[data-shape-type="polygon"], .vector-block, .asset-block, .joker-block';
+const _withStdFolds = (sections, block) => {
+  const noLay = !!block?.matches?.(LAYOUT_FOLD_SKIP);
+  return sections.map((s) => (s && typeof s === 'object' && !s.fold && STD_FOLD_366[s.key] && !(noLay && s.key !== 'position') ? { ...s, fold: STD_FOLD_366[s.key] } : s));
+};
 export function renderPanel(block, { header = '', sections = [], panel = '', page = false } = {}) {
   _renderGen++;
+  if (compTabInScope(block, page) || std366InScope(block)) sections = _withStdFolds(sections, block);   // 범위 30 = 26 + 갈래 끝(23 선·24 화살표 · 34 간격·72 다중 = 표준 몫 없음/표준 카드뿐 = 손 0) · 탭 줄 범위는 그대로 26
   const tpl = blockTemplateSection(block, sections);
   propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel });
   if (propPanel.querySelector) { if (compTabInScope(block, page)) mountPanelTabs(block, sections); else if (propPanel.hasAttribute('data-rp-view')) propPanel.removeAttribute('data-rp-view'); }   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다 · 범위 밖 = 409② 전 바이트 그대로
