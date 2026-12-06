@@ -120,7 +120,8 @@ export const panelRenderGen = () => _renderGen;
 export function renderPanel(block, { header = '', sections = [], panel = '', page = false } = {}) {
   _renderGen++;
   const tpl = blockTemplateSection(block, sections);
-  propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel });
+  const std = compTabInScope(block, page) && sections.some((s) => s && s.key === 'typography');   // ★366 갈래 T — 범위 블럭 + typography 절 = 표준 절 순서(옵트인 · 그 밖 옛 바이트)
+  propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel: std ? (panel ? panel + '+std' : 'std') : panel });
   if (propPanel.querySelector) { if (compTabInScope(block, page)) mountPanelTabs(block, sections); else if (propPanel.hasAttribute('data-rp-view')) propPanel.removeAttribute('data-rp-view'); }   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다 · 범위 밖 = 409② 전 바이트 그대로
   if (tpl) wireBlockTemplate(block);
   return propPanel;
