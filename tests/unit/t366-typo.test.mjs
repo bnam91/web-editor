@@ -1,0 +1,67 @@
+/* t366-typo.test.mjs — 366 갈래 T(현빈 12581 · 지디 261206 Q2) · 8910 typography_v1.11 = 글 패널 Typography
+ *   S1 Text align 통째 옮김: Layout 몸에 #txt-align-group 0 · Typography 몸 맨 아래 «Text alignment» 라벨 + 한 줄 [가로 3(#txt-align-group · id 그대로 · data-align) | 세로 3(Align top/middle/bottom · disabled · aria-disabled · title 0 — v1.5)]
+ *   S2 Typography 머리 끝 공용 접기 토글(366 ⑯ · 처음 열림 = v1.10 note)
+ *   S3 옵트인 — std366 없으면 옛 바이트(정렬 Layout · 접기 0)
+ *   S4 prop-text.js 가 범위(compTabInScope)로 std366 을 넘김 */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const _req = createRequire(import.meta.url);
+const { loadTextTemplate, GOLDEN_STATE, ROOT } = _req('./_text-template-harness.js');
+const secOf = (html, k) => { const m = new RegExp(`<div class="prop-section[^"]*" data-sec="${k}"[\\s\\S]*?(?=\\n    <div class="prop-section|$)`).exec(html); return m ? m[0] : ''; };
+
+test('S1 Text align → Typography 맨 아래 한 줄 [가로 3 | 세로 3] · Layout 에 0', () => {
+  const html = loadTextTemplate().buildTextPropsHtml({ ...GOLDEN_STATE, std366: true });
+  assert.doesNotMatch(secOf(html, 'layout'), /txt-align-group/, '★Layout 몸에 Text align 이 남았다');
+  const ty = secOf(html, 'typography');
+  assert.match(ty, /<span class="prop-field-label"[^>]*>Text alignment<\/span>\s*<div class="prop-row" data-typo-align=""/, '★«Text alignment» 라벨 + 정렬 줄이 없다');
+  const row = /<div class="prop-row" data-typo-align=""[\s\S]*$/.exec(ty)[0];
+  assert.match(row, /id="txt-align-group"[^>]*role="group" aria-label="Text align"/, '★가로 묶음 id·이름');
+  assert.deepEqual([...row.matchAll(/data-align="(\w+)"/g)].map((m) => m[1]), ['left', 'center', 'right'], '★가로 3(앱 단추 그대로)');
+  assert.deepEqual([...row.matchAll(/aria-label="(Align \w+)"/g)].map((m) => m[1]), ['Align left', 'Align center', 'Align right', 'Align top', 'Align middle', 'Align bottom']);
+  assert.equal((row.match(/disabled aria-disabled="true"/g) || []).length, 3, '★세로 3 = 흐림(앱 기능 0)');
+  assert.doesNotMatch(row, /title="Align (top|middle|bottom)/, '★세로 단추 title(지은 설명) = 0(v1.5)');
+});
+test('S2 Typography 머리 끝 공용 접기 토글 — 처음 열림', () => {
+  const ty = secOf(loadTextTemplate().buildTextPropsHtml({ ...GOLDEN_STATE, std366: true }), 'typography');
+  assert.match(ty, /data-fold-for="psec-typography"[^>]*aria-expanded="true"/, '★접기 토글 없음 또는 처음 접힘');
+});
+test('S3 옵트인 — std366 없으면 옛 꼴(정렬 Layout · 접기 0)', () => {
+  const html = loadTextTemplate().buildTextPropsHtml(GOLDEN_STATE);
+  assert.match(secOf(html, 'layout'), /id="txt-align-group"/);
+  assert.doesNotMatch(html, /data-typo-align|data-fold-for="psec-typography"/);
+});
+test('S4 prop-text.js — 범위 블럭만 std366', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-text.js'), 'utf8');
+  assert.match(src, /std366: compTabInScope\(tb\)/, '★prop-text.js 가 범위로 std366 을 안 넘긴다');
+});
+test('S5 간격 = 범위 Typography 만(data-order 꼬리 std) · 토큰만', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'css/editor-props.css'), 'utf8');
+  for (const r of [/\[data-order\$="std"\] \.font-picker \{ margin-bottom: var\(--ui-space-1_5\); \}/, /\[data-order\$="std"\] \.prop-style-group \{ margin-bottom: var\(--ui-space-4\); \}/, /\[data-order\$="std"\]:last-child \{ padding-bottom: var\(--ui-sec-body-pb\); \}/]) assert.match(css, r);
+  assert.match(css, /\.font-picker \{\n  width: 100%;\n  margin-bottom: var\(--ui-space-1\);/, '★옛(범위 밖) 값이 바뀌었다');
+  assert.match(loadTextTemplate().buildTextPropsHtml({ ...GOLDEN_STATE, std366: true }), /data-sec="typography"[^>]*data-order="text\+std"|data-order="text\+std"[^>]*id="psec-typography"/, '★표식이 Typography 절에 없다(하네스 = panel 그대로면 빨강 · 렌더러 몫)');
+});
+test('S6 인용구 12(늘 범위) — Typography «Font» 라벨 0(v1.3) · 머리 끝 공용 접기 처음 열림(v1.10)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-quote.js'), 'utf8');
+  const call = /sec\('typography', buildTypographySectionHtml\(\{[\s\S]*?\}\), \{[^}]*\}\)/.exec(src)[0];
+  assert.match(call, /fontLabel: false/, '★인용구 Font 라벨이 남았다');
+  assert.match(call, /\}\), \{ std: true, fold: 'open' \}\)$/, '★인용구 Typography 접기 토글 없음');
+});
+test('S7 아이콘텍스트 10 Layout 묶음 = Dimensions(size) → Padding → 고유 줄(layout) · data-order itext+std · 범위 밖 옛 순서', () => {
+  const T = loadTextTemplate(), st = { ...GOLDEN_STATE, isIconText: true, currentItbGap: 8, itbVertical: false };
+  const grp = (h) => (/data-sec-group="([a-z ]+)"/.exec(h) || [])[1];
+  const hs = T.buildTextPropsHtml({ ...st, std366: true });
+  assert.equal(grp(hs), 'size padding layout', '★범위 아이콘글 Layout 묶음 순서가 표준 덤프(Dimensions → Padding → 고유 줄)가 아니다');
+  assert.match(hs, /data-order="itext\+std"/);
+  assert.equal(grp(T.buildTextPropsHtml(st)), 'layout size padding', '★범위 밖(옵트인 없음) 옛 순서가 바뀌었다');
+});
+test('S8 72 다중 선택(가)(탑 정함 · 지디 Q4) — 앱 칸 그대로(#msp-font-size·[적용]) + 표준 몫만: 표준 순서·절 끝 16(panel std · v1.8) · Typography 머리 접기 처음 열림', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-multisel.js'), 'utf8');
+  const call = src.slice(src.lastIndexOf('renderPanel(null, {'), src.indexOf('});', src.lastIndexOf('renderPanel(null, {')));
+  assert.match(call, /id="msp-font-size"[\s\S]*id="msp-font-size-apply"/, '★앱 일괄 크기 칸이 사라졌다(지움 ⛔)');
+  assert.match(call, /sec\('typography', textCount > 0 \?[\s\S]*?: '', \{ fold: 'open' \}\)/, '★72 Typography 머리 접기 없음');
+  assert.match(call, /\n    panel: 'std',/, '★72 표준 순서·절 끝 옵트인(panel std) 없음');
+  assert.equal((src.match(/panel: 'std'/g) || []).length, 1, '★72 말고 다른 다중 선택 패널까지 옵트인했다');
+});

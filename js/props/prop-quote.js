@@ -243,7 +243,7 @@ export function showQuoteProperties(block) {
       sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max })),   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
       sec('appearance', appearanceSectionHTML({ prefix: 'qt', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'qt' }) }),   // A4 Opacity 만(모서리 없음)
       sec('typography', buildTypographySectionHtml({
-        p: 'qt-typo', bare: true,
+        p: 'qt-typo', bare: true, fontLabel: false,   // 366 T — «Font» 라벨 글 걷음(typography_v1.3 · 이름 = 고르개 aria-label·title)
         font: fontFamily, weight: String(weight), size: fontSize,
         isBold: bold, isItalic: italic, isStrike: strike,
         /* ★1012t1H5 현빈 「[B I S] 이것도 왜이리 적니?」 ⇒ 텍스트블럭과 같은 7개(B I U S H 점 글로우).
@@ -259,7 +259,7 @@ export function showQuoteProperties(block) {
         lh: lineHeight, ls: letterSpacing,
         /* ★범위는 ★리터럴이 ★아니다 — `QUOTE_LIMITS` ★한 표에서 온다(이 파일 머리말의 그 규약) */
         sizeMin: L.fontSize.min, sizeMax: L.fontSize.max,
-      }), { std: true }),   // 409 ⑤ 표준 꼴(지디 · data-std-form)
+      }), { std: true, fold: 'open' }),   // 409 ⑤ 표준 꼴(지디 · data-std-form) · 366 T 머리 끝 공용 접기(처음 열림 · typography_v1.10)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'qt-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
         /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = 부위 색 줄(표준 128 · 슬롯 아래) */

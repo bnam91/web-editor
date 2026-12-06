@@ -553,8 +553,8 @@ function ensureLiner(block) {
 const _LNR_BASE = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
 let _lnrStd = null;
 const _lnrStdReady = _LNR_BASE
-  ? Promise.all([import(new URL('./props/_layout-section.js', _LNR_BASE).href), import(new URL('./props/_helpers.js', _LNR_BASE).href)])
-      .then(([lay, h]) => { _lnrStd = { slot: lay.layoutSlotNumberHTML, scrub: h.wireNumberScrub }; }).catch((e) => console.warn('[liner] 표준 부품을 못 불러왔다', e))
+  ? Promise.all([import(new URL('./props/_layout-section.js', _LNR_BASE).href), import(new URL('./props/_helpers.js', _LNR_BASE).href), import(new URL('./props/_typo-section.js', _LNR_BASE).href)])
+      .then(([lay, h, ty]) => { _lnrStd = { slot: lay.layoutSlotNumberHTML, scrub: h.wireNumberScrub, lsCol: ty.typoLsColHTML }; }).catch((e) => console.warn('[liner] 표준 부품을 못 불러왔다', e))
   : Promise.resolve();
 const LNR_NUM_IDS = ['lnr-fontsize', 'lnr-curvature', 'lnr-letterspacing', 'lnr-startangle', 'lnr-outline-width'];
 /** 숫자 칸 값 — 빈 칸·NaN = 지금 값(d) · 칸의 min/max 로 자름(옛 슬라이더가 막던 범위) */
@@ -630,8 +630,20 @@ function enhanceLinerPropPanel(block) {
 
   window.placeTextPanelSection?.(propPanel, 'special', html, { title: 'Curve', id: 'liner-controls-section' });
   { propPanel.querySelector('#lnr-typo-slots')?.remove();   // 다시 부를 때 두 벌 안 되게
-    const tb = propPanel.querySelector('.prop-section[data-sec="typography"] .prop-sec-body');
-    (tb || propPanel.querySelector('#liner-controls-section .prop-sec-body'))?.insertAdjacentHTML('afterbegin', typoHtml); }   // Typography 절이 없는 판(하네스)이면 Curve 맨 위(옛 자리)
+    /* ★366 갈래 T 라이너 (가)(탑 정함 · 8910 typography_v1.3 typo-liner) — 범위 판(틀이 data-order 꼬리 std 를 찍은 Typography)이면
+       같은 두 칸(id·범위·배선 그대로)을 표준 자리에: 글자크기 = Font 줄 굵기 옆(표준 크기 칸 자리) · 자간 = Line Height 옆 LS 열 · 곡선이 못 받는 칸 = 흐림 + 까닭 */
+    const tyStd = propPanel.querySelector('.prop-section[data-sec="typography"][data-order$="std"]');
+    const szStd = tyStd?.querySelector('[id$="-size-number"]'), lhRow = tyStd?.querySelector('.prop-lhls-row');
+    if (szStd && lhRow && _lnrStd.lsCol) {
+      propPanel.querySelector('#lnr-fontsize')?.remove(); propPanel.querySelector('#lnr-ls-col')?.remove();
+      szStd.insertAdjacentHTML('afterend', `<input type="number" class="prop-number prop-number-select" id="lnr-fontsize" min="${LNR_FONT_MIN}" max="${LNR_FONT_MAX}" value="${curFont}" aria-label="글자크기" title="글자크기" style="flex:1 1 0;min-width:0">`);
+      lhRow.insertAdjacentHTML('beforeend', _lnrStd.lsCol({ colAttrs: ' id="lnr-ls-col"', id: 'lnr-letterspacing', min: LINER_LS_MIN, max: LINER_LS_MAX, value: cfg.letterSpacing }));
+      const LWHY = '곡선 글은 글을 한 줄 곡선(textPath)으로 그려서 이 칸을 못 받아요 — 글자 꾸밈(밑줄·취소선·형광펜·점·글로우)·줄간격';
+      tyStd.querySelectorAll('[id$="-underline-btn"], [id$="-strike-btn"], [id$="-highlight-btn"], [id$="-dot-btn"], [id$="-glow-btn"], input[aria-label="줄간격"], [id$="-code-fold-toggle"]').forEach((e) => { e.disabled = true; e.setAttribute('aria-disabled', 'true'); e.title = LWHY; });
+    } else {
+      const tb = propPanel.querySelector('.prop-section[data-sec="typography"] .prop-sec-body');
+      (tb || propPanel.querySelector('#liner-controls-section .prop-sec-body'))?.insertAdjacentHTML('afterbegin', typoHtml);
+    } }   // Typography 절이 없는 판(하네스)이면 Curve 맨 위(옛 자리)
   { const h = propPanel.querySelector('#lnr-radius-hint'); if (h) h._lnrBlock = block; }
   { const cv = propPanel.querySelector('#lnr-curvature');   // 옛 마크업이 칸에 달던 것 — 라벨 id(프리셋 바뀔 때 글을 고친다) · 막힘
     const cl = cv?.closest('.ui-lay-slot-num')?.querySelector('.prop-label'); if (cl) cl.id = 'lnr-curvature-label';

@@ -490,3 +490,27 @@ test('F19 탭 줄 범위(409② · 0.9.14 = 범위 26 상태만 · 지디 · 현
   assert.equal(F.compTabInScope(null, true), true, '75 페이지 = page 표식');
   assert.equal(F.compTabInScope(null), false, '고른 것 없는 다른 패널(72 여러 개 고름 등) = 밖');
 });
+
+/* ★366 갈래 T(현빈 12581 · 지디 261206 · 8910 typography_v1.11 · 표준 절 순서): 범위 블럭 = position → layout → typography → fill → stroke → appearance → effects → template
+ *   옵트인 — 범위(compTabInScope) 블럭이고 그 패널에 typography 절이 있을 때만 '+std' 순서 · 그 밖 = 옛 순서·옛 바이트 그대로 */
+const T_SECS = (F) => [F.sec('template', 't'), F.sec('effects', 'e'), F.sec('typography', 'ty'), F.sec('appearance', 'a'), F.sec('stroke', 'st'), F.sec('fill', 'f'), F.sec('layout', 'l'), F.sec('position', 'p')];
+test('T1 366 절 순서 — 「+std」 = typography 가 fill 바로 앞 · 다른 절 순서·예외 그대로', () => {
+  const F = loadFrame();
+  for (const p of ['', 'text', 'section', 'page']) {
+    const base = [...F.sectionOrderFor(p)], std = [...F.sectionOrderFor(p ? p + '+std' : 'std')];
+    assert.equal(std.indexOf('typography') + 1, std.indexOf('fill'), `★${p || '전역'}+std: typography 가 fill 바로 앞이 아니다`);
+    assert.deepEqual(std.filter((k) => k !== 'typography'), base.filter((k) => k !== 'typography'), `★${p || '전역'}+std: typography 말고 다른 절 순서가 바뀌었다`);
+  }
+  assert.deepEqual(secsOf(F.buildPanelHTML({ panel: 'text+std', sections: T_SECS(F) })), ['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template'], '★표준 절 순서(8910) 아님');
+  assert.match(F.buildPanelHTML({ panel: 'text+std', sections: T_SECS(F) }), /data-order="text\+std"/, '★순서 표식(data-order)이 게이트가 읽을 이름이 아니다');
+  assert.deepEqual(secsOf(F.buildPanelHTML({ panel: 'text', sections: T_SECS(F) })), ['position', 'layout', 'fill', 'stroke', 'appearance', 'typography', 'effects', 'template'], '★옛 text 순서가 바뀌었다');
+});
+test('T2 366 옵트인 — renderPanel: 범위 + typography 절 = +std · 범위 밖·typography 없음 = 옛 바이트 그대로', () => {
+  const F = loadFrame();
+  const IN = { matches: (q) => q === '.text-block' }, OUT = { matches: () => false };
+  const old = (panel, secs) => F.buildPanelHTML({ panel, sections: secs });
+  assert.deepEqual(secsOf(F.renderPanel(IN, { panel: 'text', sections: T_SECS(F) }).innerHTML), ['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template'], '★범위 글 블럭이 표준 순서가 아니다');
+  assert.equal(F.renderPanel(OUT, { panel: 'text', sections: T_SECS(F) }).innerHTML, old('text', T_SECS(F)), '★범위 밖 패널 바이트가 바뀌었다');
+  const noTy = (G) => [G.sec('fill', 'f'), G.sec('layout', 'l'), G.sec('export', 'x')];
+  assert.equal(F.renderPanel(IN, { panel: 'section', sections: noTy(F) }).innerHTML.replace(/<div class="prop-panel-tabs[\s\S]*$/, ''), old('section', noTy(F)), '★typography 없는 범위 패널 바이트가 바뀌었다');
+});
