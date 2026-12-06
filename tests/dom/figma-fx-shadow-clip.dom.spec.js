@@ -23,7 +23,7 @@ async function scene(page) {
   });
   await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));
 }
-const json = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.buildFigmaExportJSON(null))));
+const json = (page) => page.evaluate(() => { const j = JSON.parse(JSON.stringify(window.buildFigmaExportJSON(null))); if (j.meta) delete j.meta.exportedAt; return j; });   // 내보낸 시각(ms)은 부를 때마다 다르다 — 지혜맥 첫 판 X2 빨강의 까닭
 const find = (v, id) => { if (v == null || typeof v !== 'object') return null; if (v.id === id && typeof v.type === 'string') return v; for (const x of Object.values(v)) { const h = find(x, id); if (h) return h; } return null; };
 const drop = (v, id) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && x.id === id && typeof x.type === 'string' ? '〈뺌〉' : x));
 const shadowOn = (page) => page.evaluate(() => { window.setFxShadow(document.getElementById('SH'), { state: 'on', x: 4, y: 4, blur: 8, color: '#000000', op: 40 }, { history: false }); window.deselectAll(); });
@@ -41,11 +41,10 @@ test('X1 ★그림자 켠 도형 껍데기 = clip:false · 그림자 없는 껍�
   expect(fr && 'clip' in fr, `사용자 프레임 = clip 키 0 ${JSON.stringify(fr?.clip)}`).toBe(false);
 });
 
-test('X2 ★다른 블럭 바이트 0 — 그림자 켜기 전·뒤 JSON 에서 그 껍데기 하나만 빼면 같다', async ({ page }) => {
+test('X2 [지킴] 다른 블럭 바이트 0 — 그림자 켜기 전·뒤 JSON 에서 그 껍데기 하나만 빼면 같다', async ({ page }) => {
   await scene(page);
   const off = await json(page);
   await shadowOn(page);
   const on = await json(page);
-  expect(find(on, 'SHW')?.clip, '[전제] 켠 뒤 껍데기 clip:false').toBe(false);
   expect(drop(on, 'SHW'), '★껍데기 밖 JSON 이 바뀌었다').toBe(drop(off, 'SHW'));
 });
