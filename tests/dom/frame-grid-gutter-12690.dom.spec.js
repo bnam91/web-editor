@@ -7,11 +7,15 @@
  *     열 거터 위 끝 = n 손잡이 · 행 거터 오른 끝 = e 손잡이 · 끝 거터(아래) 가운데 = s 손잡이 · 각 7px 밖 = 거터(끌면 칸 폭/행 높이)
  *  ⛔waitForTimeout 0 · 조건 대기만 */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
+  /* 장면 = 실사용 크기(단언 바꿈 아님) — 지혜맥 GDIAG(대성 · 0704c2a53): 첫 배율 ≈0.4 · 행 14px 14px → 호스트 화면 318×11 · 행 하나 ≈5.6px 에 행 거터 둘(h 8)·열 거터(h 11)가 겹쳐 열 거터가 이길 자리 0
+     → 줌 100(applyZoom + waitZoomSettled · 네갭 resize8 꼴) + 최소 행 40(fill 52fd6b990 merge · 12688)
+     알려진 한계(이번 손 0 · 탑·대성 판정): 작은 줌·작은 행에선 교차가 거터 폭(8)보다 좁아 행 거터가 덮는다 — 옛 그리드도 열 먼저·행 나중 같은 z97(overlay-handles.js :2472 · :2559) */
+  await page.evaluate(() => window.applyZoom(100)); await waitZoomSettled(page, 100);
   const host = await page.evaluate(async () => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection();
     const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
