@@ -46,6 +46,27 @@ test('B1 줌 바꾼 뒤 움직임 0 · 경계 밖 2px 누름 = 섹션1 띠(아�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
+/* B1b(태양 261206) — B1 은 줌 전 포인터가 섹션1 «안»이라 낡은 :hover 가 띠를 띄워 옛 코드(90aa59fe6)에서도 초록이었다(인텔 band-gate ① 2 passed).
+ *   진짜 꼴 = 줌 전 포인터가 섹션1 «밖»(아래 섹션·간격) → 줌 60 → 100 뒤 그 자리가 섹션1 경계 밖 2px · 움직임 0 → 누름 */
+test('B1b ★줌 전 포인터가 섹션1 밖 · 줌 60→100 뒤 움직임 0 · 경계 밖 2px 누름 = 섹션1 띠', async ({ page }) => {
+  const errs = await scene(page);
+  const p = await spotAt(page, 100);                   // 줌 100 에서 잴 자리
+  await page.evaluate(() => window.applyZoom(60)); await waitZoomSettled(page, 60); await raf(page);
+  await page.mouse.move(p.x, p.y);                     // 줌 60 에서 그 화면 자리로
+  const pre = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('.section-block')?.id || '섹션 밖', p);
+  expect(pre === 'bz1', `[전제] 줌 전 포인터 = 섹션1 밖(지금 ${pre})`).toBe(false);
+  await page.evaluate(() => window.applyZoom(100)); await waitZoomSettled(page, 100); await raf(page);   // ★움직임 0
+  const chk = await page.evaluate(({ x, y }) => { const r = document.getElementById('bz1').getBoundingClientRect(); return { dy: Math.round(y - r.bottom), inX: x >= r.left && x <= r.right }; }, p);
+  expect(chk, '[전제] 포인터 = 섹션1 경계 밖 2px(가로 안)').toEqual({ dy: 2, inX: true });
+  await page.mouse.down();
+  const s = await state(page);
+  await page.mouse.up(); await raf(page);
+  console.log('[B1b 실측]', JSON.stringify({ p, pre, chk, s }));
+  expect(s.drag, '★누름 = 섹션1 띠(끌기 시작)').toBe(true);
+  expect(s.sel2, '★아래 섹션이 안 받음').toBe(false);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
 test('B2 [지킴] 줌 뒤 포인터를 한 번 움직이고 누름 = 띠(옛 길)', async ({ page }) => {
   const errs = await scene(page);
   const p = await spotAt(page, 60);
