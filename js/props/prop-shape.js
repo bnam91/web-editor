@@ -616,6 +616,8 @@ export function showShapeProperties(block) {
     const r = window.applyOffsetPath?.(block, Number.isFinite(d) ? d : 0, document.getElementById('shape-offset-join')?.value || 'round');
     if (r && !r.ok) window.showToast?.(r.why);
   });
+  /* 366 A(지디 OK · Q4 꼴) — 선·화살표 표준 Stroke ＋ = 흐림(못 끔) · 앱은 선 끔(굵기 0) 남김 → 표식만(동작 그대로) */
+  if (isLineish && std366InScope(block)) propPanel.querySelector('.prop-section[data-sec="stroke"]')?.setAttribute('data-std-diff', '표준 = Stroke 끄기 막힘(흐림) · 앱 = 선 끄기(굵기 0) 남김(지디 261206)');
   wireStrokeSection({ prefix: 'shape-stroke', alpha: strokeColorAlpha, maxWidth: 20,
     adapter: { color: (c) => applyStrokeColor(c), width: (v) => applyStroke(v), look: (part) => applyLook(part), commit: () => window.pushHistory?.(),
       sides: (block.dataset.shapeType || 'rectangle') === 'rectangle' ? { read: () => { const sd = Number(block.dataset.shapeStrokeWidth) || 0; return hasSides(block.dataset) ? readSides(block.dataset, sd) : null; },
