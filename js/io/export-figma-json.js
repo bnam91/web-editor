@@ -1554,7 +1554,9 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         return _block(c, psEx);
       };
       const _cells = (h) => [...h.children].filter((k) => k.dataset && k.dataset.gridCell === 'true');
-      const _cellKids = (k) => [...k.children].filter((c) => !c.classList.contains('drop-indicator'));
+      /* 12675 — 칸에 넣은 에셋은 .row 감싸개째 들어온다(넣기 길 = 보통 프레임과 같음). row 를 _block 에 주면 GENERIC 상자로 떨어져 그림이 빠졌다 ⇒ row 는 벗겨 안 블럭을 칸 단위로.
+         shortcut: row > .col(멀티 카드) 는 한 겹만 벗긴다 — 칸 안 .col 이 실제로 생기면 _row 꼴로 넓힐 때. */
+      const _cellKids = (k) => [...k.children].flatMap((c) => (c.classList.contains('row') ? [...c.children] : [c])).filter((c) => !c.classList.contains('drop-indicator'));
       const out = node(fb, _cells);
       out.children.forEach((c) => { c.block.noClip = true; });
       /* P2 D4 칸 선 — Figma 엔 그리드 선이 없다 ⇒ 선 하나 = 칠한 사각형 프레임 노드(PLAN ②-4) · 자는 화면 층과 같은 frameGridLineRects.

@@ -222,11 +222,11 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
           return;
         }
         if (block.classList.contains('frame-block')) {
-          const ssItem = makeLayerFrameItem(block, sec, appendRowToLayer);
+          const ssItem = makeLayerFrameItem(block, sec, appendRowToLayer, depth);   // 12675 — row 속 줄도 제 깊이(칸 안 row = 칸+1)
           ssItem._dragTarget = child;
           container.appendChild(ssItem);
         } else if (block.classList.contains('asset-block')) {
-          container.appendChild(makeLayerAssetItem(block, child, sec));
+          container.appendChild(makeLayerAssetItem(block, child, sec, depth));
         } else if (layerHasKidsBox(block)) {
           // ★표 한 자리에서 — G19 그리드 «밑» · G14 서클 «원 안» · ★1011t1C 인용구 «밑»(0개면 makeLayerBlockItem 과 같은 말단 줄)
           //   ⛔클래스를 여기 또 적지 마라 — 명부는 `layer-panel-items.js` 의 `LAYER_KIDS_BOX_BY_CLASS` 하나다
