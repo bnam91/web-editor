@@ -1,6 +1,8 @@
 /* comp-move-366.dom.spec.js — 366 L(현빈 12601 · 지디·탑): 한 블럭에만 있는 칸 = Component 절로 · id·배선·저장 그대로 · 자리만
  *   M1 인용구(12) «한 줄/스택» qt-layout-group = Marks(special) 절 안 · Layout 묶음 밖 · Gap(qt-gap-number)은 Layout 그대로(표준 간격 슬롯)
  *   M2 옮긴 자리에서 «스택» 누름 = block.dataset.layout 'stack' · 단추 active 옮김(배선 그대로)
+ *   M3 에셋(14) «패딩 제외»(asset-padx-toggle · 좌우 여백 적용) = Content 절 · Padding 밖 · 체크 = 옛 배선(dataset)  (지디 12601 덧)
+ *   M4 페이지(75) «에셋블록 제외»(page-padx-asset · 에셋 여백 빼기) = Content 절 · Padding 밖 · id 하나  (지디 12601 덧)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/comp-move-366.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
@@ -31,5 +33,24 @@ test('M2 옮긴 자리 스택 누름 = 저장 키 layout stack · active 옮김'
   await page.click('#qt-layout-group [data-qt-layout="stack"]'); await raf(page);
   const r = await page.evaluate(() => { const b = [...document.querySelectorAll('#canvas .quote-block')].pop(); return { layout: b.dataset.layout ?? null, act: document.querySelector('#qt-layout-group .active')?.dataset.qtLayout ?? null }; });
   expect(r, '★배선 그대로').toEqual({ layout: 'stack', act: 'stack' });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('M3 에셋 패딩 제외 = Content · Padding 밖 · 체크 배선 그대로', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => { const s = document.querySelector('#canvas .section-block'); window.selectSection(s); window.addAssetBlock(); const b = [...document.querySelectorAll('#canvas .asset-block')].pop(); window.deselectAll(); window.selectBlock?.(b.id); window.showAssetProperties(b); }); await raf(page);
+  expect(await where(page, 'asset-padx-toggle'), '★에셋 패딩 제외 = content 절 · Layout 묶음 밖').toEqual({ sec: 'content', inLayGroup: false });
+  const before = await page.evaluate(() => { const b = [...document.querySelectorAll('#canvas .asset-block')].pop(); return b.outerHTML; });
+  await page.evaluate(() => { const c = document.getElementById('asset-padx-toggle'); c.click(); }); await raf(page);
+  const after = await page.evaluate(() => [...document.querySelectorAll('#canvas .asset-block')].pop().outerHTML);
+  expect(after !== before, '★옮긴 자리 체크 = 블럭 바뀜(배선 그대로)').toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('M4 페이지 에셋블록 제외 = Content · Padding 밖', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => { window.deselectAll(); window.showPageProperties?.(); }); await raf(page);
+  expect(await where(page, 'page-padx-asset'), '★페이지 에셋블록 제외 = content 절 · Layout 묶음 밖').toEqual({ sec: 'content', inLayGroup: false });
+  expect(await page.evaluate(() => document.querySelectorAll('#page-padx-asset').length), 'id 하나').toBe(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
