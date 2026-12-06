@@ -254,7 +254,8 @@ CTL_ADDED.push(/^<button type="button" class="prop-block-name prop-kind-trigger"
 /* 옮긴 컨트롤 → 있어야 할 절(손 표 · OWNERSHIP 과 «다른 길»로 적었다) */
 const MOVED = {
   'label-radius-slider': 'appearance', 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-bg-hex': 'fill', 'label-bg-none': 'fill',
-  'label-pill-height-slider': 'size', 'label-pill-height-number': 'size', 'itb-icon-size-slider': 'size', 'itb-icon-size-number': 'size',
+  /* ★기대 바뀜(366 L · 현빈 12601 지디 덧 · f96e6b4d2): 한 블럭에만 있는 칸 = Component — 태그 높이 size → kind · 아이콘 크기 size → content · Icon Y·간격 = layout 그대로(Icon Y = A 갈래 #181 몫) */
+  'label-pill-height-slider': 'kind', 'label-pill-height-number': 'kind', 'itb-icon-size-slider': 'content', 'itb-icon-size-number': 'content',
   'itb-dy-slider': 'layout', 'itb-dy-number': 'layout', 'itb-gap-slider': 'layout', 'itb-gap-number': 'layout',
   'txt-x-number': 'position', 'txt-rot-number': 'position', 'txt-width-number': 'size', 'txt-pv-number': 'padding', 'bubble-bg-color': 'special',
   ...Object.fromEntries(['pill', 'box', 'outline', 'circle', 'oval', 'text'].map((k) => [`label-shape-${k}`, 'appearance'])), 'txt-label-padx-number': 'padding',   // rpqa asks A8 — Tag Style = Appearance · 태그 좌우 = Padding
