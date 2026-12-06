@@ -33,7 +33,7 @@ function _cellRowsHTML(block, st, selCell) {
         <input type="number" class="prop-number sld-ch" min="20" max="100" step="1" value="${c.dataset.h ?? 100}" aria-label="칸 ${i + 1} 높이 %" title="이 칸 높이(%, 20~100)">`}
         <button class="prop-btn sld-cell-up" title="${i === 0 ? '맨 앞 칸이라 더 앞으로 못 간다' : '앞으로'}"${i === 0 ? ' disabled' : ''}>↑</button>
         <button class="prop-btn sld-cell-down" title="${i === n - 1 ? '맨 뒤 칸이라 더 뒤로 못 간다' : '뒤로'}"${i === n - 1 ? ' disabled' : ''}>↓</button>
-        <button class="prop-btn sld-cell-del" title="${n <= 1 ? '칸이 하나뿐이라 못 뺀다' : '칸 빼기'}"${n <= 1 ? ' disabled' : ''}>✕</button>
+        <button type="button" class="prop-icon-btn sld-cell-del" title="${n <= 1 ? '칸이 하나뿐이라 못 뺀다' : '삭제'}" aria-label="삭제"${n <= 1 ? ' disabled' : ''}>−</button>
       </div>`).join('');
   const k = selCell ? cells.indexOf(selCell) : -1;
   return `${rows}
@@ -117,7 +117,7 @@ export function showSlideProperties(block, opts = {}) {
         <input type="number" class="prop-number sld-w" min="20" max="100" step="1" value="${s.w ?? st.layout.cardW}" aria-label="사진 ${i + 1} ${slideAxis(st.fx) === 'y' ? '높이' : '폭'} %">
         <button class="prop-btn sld-up" title="${i === 0 ? '맨 앞 사진이라 더 앞으로 못 간다' : '앞으로'}"${i === 0 ? ' disabled' : ''}>↑</button>
         <button class="prop-btn sld-down" title="${i === st.slides.length - 1 ? '맨 뒤 사진이라 더 뒤로 못 간다' : '뒤로'}"${i === st.slides.length - 1 ? ' disabled' : ''}>↓</button>
-        <button class="prop-btn sld-del" title="빼기">✕</button>
+        <button type="button" class="prop-icon-btn sld-del" title="삭제" aria-label="삭제">−</button>
       </div>`).join('');
   /* ★우측패널 틀(_panel-frame) — cand3 panel-section-gate(prop-cert.js ⓐ 선례 · id·배선 무변): 옛 「Slides」 한 절을 소유대로 갈랐다.
        Content = 사진 줄·넣기 · Size = 카드 폭/높이 %·높이 · Layout = 간격 · Export = GIF 단추(텍스트 패널 txt-anim-section 과 같은 절). */

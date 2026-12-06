@@ -48,7 +48,8 @@ export function wireStyleCodeFold(propPanel, p = 'txt') {
   /* 자리 = 줄이 든 절의 머리(묶음 안 몸이면 묶음 머리) · 머리가 없으면(옛 꼴) 줄 묶음 바로 위 */
   const sect = body.closest('.prop-section[data-sec]');
   const head = sect?.querySelector(':scope > .prop-sec-head') || sect?.closest('.prop-sec-group')?.querySelector(':scope > .prop-sec-head');
-  if (head) head.appendChild(btn); else body.parentNode.insertBefore(btn, body);
+  if (head) { const f = head.querySelector(':scope > [data-fold-for]'); head.insertBefore(btn, f ? (head.querySelector(':scope > [id$="-lorem-toggle"]') || f) : null); }   // 366 T v1.11 — 접기 있으면 번호 → 더미 → 접기(맨 끝) · 없으면 옛 꼴(끝에 붙임)
+  else body.parentNode.insertBefore(btn, body);
   const paint = () => {
     const open = _readOpen();
     btn.setAttribute('aria-pressed', open ? 'true' : 'false');

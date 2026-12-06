@@ -879,9 +879,9 @@ test('Q14 ★★⒜ 패널 «정렬» 칸 — ★서 있고(명부) ★닿고(�
     `  ⚰️핀 a3556b936f8f 실측 = ★0 (그래서 이 검사가 생겼다)\n` +
     `  잰 조종칸 명부: 라벨 ${JSON.stringify(c.labels)} · 슬라이더 ${JSON.stringify(c.sliders)}`).toBe(1);
   expect(c.alignBtns, '★단추 ★셋 = left/center/right ★그 순서').toEqual(['left', 'center', 'right']);
-  /* ★기대 바뀜(rpqa 0914 공용 S10 · 탑 판정): 정렬 두 줄 → 표준 정렬 슬롯(layoutAlignHTML) — 라벨 = 슬롯 칸 작은 라벨 «가로 정렬»(.prop-label 아님 · g3#1 짧은 낱말 선례) · 뜻 무변 */
-  const alignLabel = await page.evaluate(() => document.getElementById('qt-align-group')?.closest('.ui-s2-cell')?.querySelector(':scope > span')?.textContent.trim() || '');
-  expect(alignLabel, `★사람이 읽는 라벨 「가로 정렬」이 있어야 한다. 잰 명부 ${JSON.stringify(c.labels)}`).toBe('가로 정렬');
+  /* ★기대 바뀜(366 T · 지디 12601 덧 «인용구 정렬 = Typography» · R8 + Q2 · typography_v1.11): 가로 정렬 = Typography 맨 아래 «Text alignment» 줄(글 블럭 T 꼴) · 옛 = Layout 정렬 슬롯 칸 라벨 «가로 정렬»(rpqa S10) · 뜻·id·data-al 무변 */
+  const alignLabel = await page.evaluate(() => { const g = document.getElementById('qt-align-group'), row = g?.closest('[data-typo-align]'), l = row?.previousElementSibling; return g?.closest('.prop-section[data-sec]')?.dataset.sec === 'typography' && l?.classList.contains('prop-field-label') ? l.textContent.trim() : ''; });
+  expect(alignLabel, `★사람이 읽는 라벨 「Text alignment」(Typography 안)가 있어야 한다. 잰 명부 ${JSON.stringify(c.labels)}`).toBe('Text alignment');
 
   /* ㉡ ★자 ㉢ «닿나» — Q6 과 ★같은 자(기하 ＋ elementFromPoint). ⛔「있다」≠「닿는다」 */
   const reach = await page.evaluate(() => {
@@ -1455,7 +1455,10 @@ test('Q18 ★★타이포그래피 절 — ★정본에서 나오고(명부) ★
      텍스트블럭과 같은 _typo-section 칸으로 더해졌다 ⇒ 14 ＋ 7 = 21. 그 7 은 이름으로 잠근다(수만 올리지 않음). */
   const HL7 = ['qt-typo-hl-color-color', 'qt-typo-hl-color-hex', 'qt-typo-hl-color-alpha', 'qt-typo-hl-h', 'qt-typo-hl-h-num', 'qt-typo-hl-y', 'qt-typo-hl-y-num'];
   for (const id of HL7) expect(cen.ids.includes(id), `★372 형광펜 칸 ${id} 가 있어야 한다. 잰 전수 ${JSON.stringify(cen.ids)}`).toBe(true);
-  expect(cen.ids.length, `★조종칸 ★21개(옛 10 ＋ U·H·점·글로우 4 ＋ 372 형광펜 칸 7). 잰 값 ${cen.ids.length} · ${JSON.stringify(cen.ids)}`).toBe(21);
+  /* ★기대 바뀜(366 T): 21 ＋ 머리 공용 접기 토글 1(366 ⑯ · 열차 b2b071df5 · typography_v1.10) ＋ 가로 정렬 단추 3(지디 12601 덧 · 인용구 정렬 = Typography) = 25 · 더한 넷은 이름·꼴로 잠금(수만 올리지 않음) */
+  const add4 = await page.evaluate(() => { const sec = [...document.querySelectorAll('#panel-right .prop-section')].find(s => s.dataset.sec === 'typography'); return { fold: sec ? sec.querySelectorAll(':scope > .prop-sec-head > button[data-fold-for]').length : 0, al: sec ? [...sec.querySelectorAll('#qt-align-group [data-al]')].map(b => b.dataset.al) : [] }; });
+  expect(add4, '★366 T 로 더한 넷 = 접기 1 + 가로 정렬 3').toEqual({ fold: 1, al: ['left', 'center', 'right'] });
+  expect(cen.ids.length, `★조종칸 ★25개(옛 10 ＋ U·H·점·글로우 4 ＋ 372 형광펜 칸 7 ＋ 366 T 접기 1 ＋ 가로 정렬 3). 잰 값 ${cen.ids.length} · ${JSON.stringify(cen.ids)}`).toBe(25);
   expect(cen.hlBtn, '★형광펜(H) 단추 1 (1012t1H5)').toBe(1);
   expect(cen.ulBtn, '★밑줄(U) 단추 1 (1012t1H5)').toBe(1);
   expect(cen.dotBtn, '★점 단추 1 (1012t1H5)').toBe(1);
@@ -1884,8 +1887,8 @@ test('Q21 ★1012t1H 패널 꼴 — 인용구 패널 (H6: 블럭 넣기 select 0
   /* ⑵ H5 — 글자색 = Typography 바로 다음의 Fill 절(텍스트블럭과 같은 자리 · 같은 라벨) */
   const iq = pn.secs.indexOf('typography');
   expect(iq, `★전제 — Typography 절이 있다. 잰 절 ${JSON.stringify(pn.secs)}`).toBeGreaterThanOrEqual(0);
-  /* ★기대 바뀜(P-2 SECTION_ORDER v1 · 탑 통합 261125): Fill 은 Stroke·Appearance 앞 → Typography «앞» (텍스트블럭과 같은 자리 그대로) */
-  expect(pn.secs.slice(pn.secs.indexOf('fill'), iq + 1), `★H5 — Fill → Stroke → Appearance → Typography(v1). 잰 절 ${JSON.stringify(pn.secs)}`).toEqual(['fill', 'stroke', 'appearance', 'typography']);
+  /* ★기대 바뀜(366 T 절 순서 · 열차 b2b071df5 · 현빈 12581 · typography_v1.11 · SECTION_ORDER 범위 옵트인 «typography → fill 위»): 옛 = Fill → Stroke → Appearance → Typography(P-2 v1) */
+  expect(pn.secs.slice(iq, pn.secs.indexOf('appearance') + 1), `★366 T — Typography → Fill → Stroke → Appearance. 잰 절 ${JSON.stringify(pn.secs)}`).toEqual(['typography', 'fill', 'stroke', 'appearance']);
   /* ★U2(right-panel-unify) 의도 갱신 — 「부호 색」이 옛 「인용구(쉼표)」 절에서 Fill 로 왔다(OWNERSHIP: 색 = fill). 글자색이 «먼저». */
   expect(pn.fill, `★H5 — Fill 절 안 라벨은 「글자색」·「부호 색」, 글자색 칸과 .prop-color-row 가 있다. 잰 값 ${JSON.stringify(pn.fill)}`)
     .toEqual({ labels: ['부호 색'], hasColor: true, colorRow: true });   // ★기대 바뀜(표준 Fill · 탑 워커 261126) — 글자색 = 겹 줄(라벨 없음 · 텍스트 F4 와 같은 꼴) · 부호 색 = 부위 줄 그대로 · 색 칸 #qt-textcol-color 는 그대로 Fill 안
