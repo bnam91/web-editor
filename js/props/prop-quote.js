@@ -235,13 +235,6 @@ export function showQuoteProperties(block) {
           ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: vOff ? V_STACK_WHY : '아래쪽 정렬',        active: !vOff && vAlign === 'bottom', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
       })}
       ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
-      <div class="prop-row">
-        <span class="prop-label">꼴</span>
-        <div class="prop-type-group" id="qt-layout-group">
-          <button class="prop-type-btn${layout === 'inline' ? ' active' : ''}" data-qt-layout="inline">한 줄</button>
-          <button class="prop-type-btn${layout === 'stack' ? ' active' : ''}" data-qt-layout="stack">스택</button>
-        </div>
-      </div>
 `),
       sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max, indivNA: '인용구는 왼·오른·위·아래 패딩을 따로 못 정해요' })),   // 366 L ㉠ — Individual padding 흐림   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
       sec('appearance', appearanceSectionHTML({ prefix: 'qt', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'qt' }) }),   // A4 Opacity 만(모서리 없음)
@@ -274,7 +267,14 @@ export function showQuoteProperties(block) {
         p: 'qt', stroke,
         colorHtml: colorFieldHTML({ idPrefix: 'qt-stroke-color', hex: _swatchHex(stroke.color, '#000000'), alpha: parseAlphaFromColor(stroke.color) || 100 }),
       }),
-      sec('special', `
+      sec('special', `   <!-- ★366 L(현빈 12601 · 지디·탑) — «꼴(한 줄/스택)» = 인용구에만 있는 칸 → Layout 에서 Component(Marks) 맨 위로 · id·data-qt-layout·저장 키 layout 그대로 · 자리만 -->
+      <div class="prop-row">
+        <span class="prop-label">꼴</span>
+        <div class="prop-type-group" id="qt-layout-group">
+          <button class="prop-type-btn${layout === 'inline' ? ' active' : ''}" data-qt-layout="inline">한 줄</button>
+          <button class="prop-type-btn${layout === 'stack' ? ' active' : ''}" data-qt-layout="stack">스택</button>
+        </div>
+      </div>
       <span class="prop-field-label">모양</span>
       <div class="prop-row">
         <div class="prop-align-group" id="qt-shape-group">${shapeBtns}</div>

@@ -142,6 +142,15 @@ export function buildTextPanelSpec(state) {
 
   /* ★Icon Text — 방향·아이콘 세로·간격 = Layout · 아이콘 크기 = Size (OWNERSHIP: size). 아이콘텍스트일 때만. */
   const _itbLayout = !isIconText ? '' : `
+${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세로 = 슬라이더+숫자칸. 가로 방향에서만(세로 방향엔 뜻이 없다). */ `
+      <div class="prop-row">
+        <span class="prop-label" title="아이콘 세로 — 글 기준 아이콘 세로 자리 · 가운데 0 · 왼쪽 끝 = 글 위쪽 · 오른쪽 끝 = 글 아래쪽">Icon Y</span>
+        <input type="range" class="prop-slider" id="itb-dy-slider" min="${window.iconTextDyRange?.(tb).min ?? -60}" max="${window.iconTextDyRange?.(tb).max ?? 60}" step="0.1" value="${window.iconTextDyOf?.(tb) ?? 0}">
+        <input type="number" class="prop-number" id="itb-dy-number" min="${window.iconTextDyRange?.(tb).min ?? -60}" max="${window.iconTextDyRange?.(tb).max ?? 60}" step="0.1" value="${window.iconTextDyOf?.(tb) ?? 0}">
+      </div>`}
+      ${layoutGapSlotHTML({ id: 'itb-gap-number', value: currentItbGap, max: 80 })}`;   /* ★표준 Layout Gap 슬롯(C3) — 옛 슬라이더 걷음 · id·범위 무변. ⛔아이콘 세로(itb-dy) 슬라이더는 남김 — 0.1 단위(부품 = 정수) */
+  /* ★366 L(현빈 12601 · 지디·탑) — 아이콘글 «방향» = 이 블럭에만 있는 칸 → Component(Content 절 · 아이콘 고르기 아래) · id·배선·저장 그대로 · 자리만 */
+  const _itbDir = !isIconText ? '' : `
       <div class="prop-row">
         <span class="prop-label" title="방향">Direction</span>
         <div class="prop-align-group" id="itb-dir-group">
@@ -154,13 +163,7 @@ export function buildTextPanelSpec(state) {
             세로
           </button>
         </div>
-      </div>${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세로 = 슬라이더+숫자칸. 가로 방향에서만(세로 방향엔 뜻이 없다). */ `
-      <div class="prop-row">
-        <span class="prop-label" title="아이콘 세로 — 글 기준 아이콘 세로 자리 · 가운데 0 · 왼쪽 끝 = 글 위쪽 · 오른쪽 끝 = 글 아래쪽">Icon Y</span>
-        <input type="range" class="prop-slider" id="itb-dy-slider" min="${window.iconTextDyRange?.(tb).min ?? -60}" max="${window.iconTextDyRange?.(tb).max ?? 60}" step="0.1" value="${window.iconTextDyOf?.(tb) ?? 0}">
-        <input type="number" class="prop-number" id="itb-dy-number" min="${window.iconTextDyRange?.(tb).min ?? -60}" max="${window.iconTextDyRange?.(tb).max ?? 60}" step="0.1" value="${window.iconTextDyOf?.(tb) ?? 0}">
-      </div>`}
-      ${layoutGapSlotHTML({ id: 'itb-gap-number', value: currentItbGap, max: 80 })}`;   /* ★표준 Layout Gap 슬롯(C3) — 옛 슬라이더 걷음 · id·범위 무변. ⛔아이콘 세로(itb-dy) 슬라이더는 남김 — 0.1 단위(부품 = 정수) */
+      </div>`;
 
   /* 재설계 1차 ⑥ — 너비 = 숫자 칸(칸 안 라벨 · 라벨 좌우 끌기) + 같은 줄 높이 칸. 텍스트 블럭은 높이가 없다(내용에 맞춤) ⇒ 꺼진 칸 «auto» */
   /* ★표준 Layout(현빈 261124 L-4/7 · C3) — W 숫자 + 라벨 끌기 · 높이 = 자동(막힌 칸 · 사슬 막힘) · 태그 높이·아이콘 크기 = 한 칸(옛 슬라이더 걷음 · id·범위 무변) */
@@ -279,7 +282,7 @@ export function buildTextPanelSpec(state) {
         ${_kb('tb-label', 'Label')}
         <!-- ★117 — 바꿀 수 없는 종류 disabled 넷(Tags·Icon·Bubble·Liner) 걷음(FigCraft :556) · «Quote» = 머리 이름 메뉴로(시안 22) · 띠 = 글 타입만 -->
       </div>${_tagShape}`, { id: 'type-section' }),
-      sec('content', _bulletSec + _loremSec + _itbPick, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
+      sec('content', _bulletSec + _loremSec + _itbPick + _itbDir, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
       /* ★2026-09-16g(T-001) — Ignore Auto Layout 토글은 Position «절 머리» 오른쪽 끝(Figma). id·배선 그대로 — 자리 = headTools. */
       sec('position', `${/* 0.9.14 B11 — 정렬 6·X/Y = 부품 몸(overlay-float floatPositionRowHTML · 떠 있음/흐름 disabled 같은 길) · posEl 자리에 값만 넘김(currentX/Y = style.left 우선 · 옛 칸 값 그대로) · 배선 = prop-text-wireup-position.js 그대로 */ ''}
       ${positionSectionHTML({ prefix: 'txt', posEl: { dataset: { overlayBlock: isOverlayBlock ? 'true' : '', offsetX: currentX, offsetY: currentY } }, ...(isOverlayTb ? {} : { flowAlign: flowAlignWhy ? { why: flowAlignWhy } : { key: flowAlignKey } }), rot: { p: 'txt', numberId: 'txt-rot-number', value: currentRotation, flipH: _rotHost?.dataset?.flipH === '1', flipV: _rotHost?.dataset?.flipV === '1' } })}`, { headTools: isOverlayTb ? positionHeadToolsHTML({ prefix: 'txt', rotCan: false }) : positionHeadToolsHTML({ prefix: 'txt', ialId: 'txt-overlay-toggle', ialOn: isOverlayBlock }) }),   // overlay-tb = IAL·회전 배선 없음(옛 그대로) → 슬라이드 disabled
