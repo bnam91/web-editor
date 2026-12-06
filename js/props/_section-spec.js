@@ -25,6 +25,7 @@ export const SECTION_ORDER_EXCEPT = Object.freeze({
   section: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '현빈 261123 «섹션도 예외없이 일단 layout 다음 fill»(11-18 D5 «Fill 맨 앞» 걷음) · 섹션 보강(v117a) — Layout 묶음 안 Alignment(layout)가 Size 위(텍스트와 같은 꼴)' }),
   /* before = [[옮길 key, 이 key 바로 앞]] */
   text: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '현빈 261120(재설계 v5 · Q21 텍스트만) — 가로 정렬(Layout)이 Size 위' }),
+  itext: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: '366 T(탑 정함 · 8910 표준 덤프) — 아이콘텍스트 Layout 묶음 = Dimensions → Padding → 고유 줄(방향·아이콘 Y·간격) · 범위 옵트인(itext+std)에서만 부름' }),
   page: Object.freeze({ before: Object.freeze([Object.freeze(['special', 'export'])]), why: '현빈 16:42 ⑧ 섹션 Export 와 같은 자리 = 레이아웃 가이드 아래' }),   // 탑 261126 공용 물음 ⑧ 답 OK(이 한 줄만 · W4 손)
 });
 /** 그 패널의 절 순서 — 예외가 없으면 SECTION_ORDER 그대로. */
