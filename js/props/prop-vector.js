@@ -1,7 +1,7 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, rotRowHTML, wireRotRow, checkHTML } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position P3
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { pushHistory } from '../editor.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 단색 vb / 여러 색 = 색 1(vb-g0) = 겹 줄 · 색 2… = 부위 줄 · 펜 «채움» 체크 = 그대로(펜 색 칸 vb 는 Stroke 에 · 한 id 두 칸 금지 — 탑에 올림)
@@ -64,7 +64,7 @@ export function showVectorProperties(block) {
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 숫자 칸 id·범위·dataset.w/h 무변 · 비율 사슬 기본 끔(dataset.ratioLock 다를 때만) */
       sec('size', layoutSizeRowHTML({ prefix: 'vb', chain: { on: ratioLockOn(block, false) },
         w: { id: 'vb-w', value: w, min: 10, max: 1200 }, h: { id: 'vb-h', value: h, min: 10, max: 2000 }, std: true }), { std: true }),   // 409 ⑥ 표준 꼴(지디 · data-std-form · ③ 꼴)
-      sec('appearance', appearanceSectionHTML({ prefix: 'vb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'vb' }) }),   // 표준 Appearance A4 — Opacity 만(새 절)
+      sec('appearance', appearanceSectionHTML({ prefix: 'vb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'vb' }) }),   // 표준 Appearance A4 — Opacity 만(새 절)
       // 옛 「Path」 절 → 패스 편집=Content · 선 두께=Stroke · 닫힌 패스 채움=Fill(색 옆)
       sec('content', hasPen ? `
       <div class="prop-row">
@@ -85,7 +85,7 @@ export function showVectorProperties(block) {
       sec('stroke', stroke.has ? strokeSectionHTML({ prefix: 'vb-stroke', color, alpha: colorAlpha, colorId: 'vb', noColor: !hasPen, noAlign: true, width: stroke.width, minWidth: 0.5, maxWidth: 40, step: 0.5, widthId: 'vb-stroke-w-num',
         pop: { styles: [['solid', '— 실선'], ['dash', '- - 대시'], ['dot', '· · 점']], style: stroke.dash, styleId: 'vb-stroke-dash', live: { cap: true }, look: { cap: ({ butt: 'none', round: 'round', square: 'square' })[stroke.cap] || 'round' },
           capAlways: true, capLabel: '끝모양', why: STROKE_POP_WHY.soon } }) : ''),
-      sec('effects', _fx?.body || '', { headTools: _fx?.headTools || '', id: _fx?.id, std: true }),   // 284 RPQA-NEW-VECTOR-STROKE-FX-01 ⓐ — 표준 Effects(그림자·반사)
+      sec('effects', _fx?.body || '', { fold: compTabInScope(block) ? 'open' : undefined, headTools: _fx?.headTools || '', id: _fx?.id, std: true }),   // 284 RPQA-NEW-VECTOR-STROKE-FX-01 ⓐ — 표준 Effects(그림자·반사)
       sec('position', positionSectionHTML({ prefix: 'vb', posEl: floatPosEl, xy: true, rot: { numberId: 'vb-rotate-deg', value: rotateDeg, min: -360, max: 360, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1', ids: { r90: 'vb-rotate-90', fh: 'vb-flip-h', fv: 'vb-flip-v' } } }),
         { headTools: positionHeadToolsHTML({ prefix: 'vb', ialId: 'vb-float-toggle', ialOn: floating }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL] · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,
     ],

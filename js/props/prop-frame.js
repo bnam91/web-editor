@@ -23,7 +23,7 @@ import { buzzSectionHTML, wireBuzzSection, refitBuzzOnResize } from './prop-fram
 /* ★window.* 가 아니라 «import» 로 잡는다 — 로드 순서가 바뀌어도 토글이 조용히 사라지지 않는다. */
 import { effectiveSectionPadX, applyBlockFullBleed, clearBlockFullBleed, framePadXData, isInlineAbsolute } from '../drag-utils.js';
 import { panelRenderedPx } from './_panel-rendered.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout L2·L3
 /* Template 절 머리 ＋/− — _panel-frame.js _P8/_M8 과 같은 그림(그쪽은 안 내보냄 · 공용 손 0) */
 const _TPL_P = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
@@ -574,7 +574,7 @@ function _renderAutoPanel(ss) {
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'ss', op: { value: window.readBlockOpacity?.(ss) ?? 100 }, radius: { numberId: 'ss-radius-num', value: radius, max: 80, corners: readCorners(ss.dataset, 'radius', radius) } })}   <!-- ★표준 Appearance A1(현빈 261124 · 시안 #mkp-appstd) — 옛 «코너» 슬라이더 걷음 · 숫자 칸 id·dataset.radius 무변 -->
       <!-- ★327 — 내용 자르기 줄은 Padding 절 맨 아래로(켬 판정 참값 = js/clip-content.js 술어 하나 · 기본 = 자름 · 현빈 1009t3-②) -->
-`, { headTools: appearanceHeadToolsHTML({ prefix: 'ss' }) }),
+`, { fold: compTabInScope(ss) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'ss' }) }),
       sec('fill', `
       ${fillSectionHTML({ prefix: 'ss-fill', hiddenWhy: '', hidden: fillHiddenOf(ss), on: fillOn, kind: fillKindOfCss(bgGradCss), colorHtml: colorFieldHTML({ idPrefix: 'ss-bg', hex: hexBg, alpha: bgAlpha, gradientCss: bgGradCss }), std: true })}
       <div style="margin-top:var(--ui-space-1_5);" title="배경 전체(색·이미지)의 투명도 — 위 색 칸 % 는 색만">${/* g3#12 — Fill 부품 끝 줄 margin 0(공용) 뒤라 틈 0 → 줄 틈 · A2(지디 261128) 늘 보이는 슬라이더 걷고 표준 숫자 슬롯 · id·dataset.bgOpacity 무변 */ ''}${layoutSlotNumberHTML({ id: 'ss-bgopa-num', label: '배경 투명도', value: bgOpacity, max: 100 })}</div>
@@ -617,7 +617,7 @@ function _renderAutoPanel(ss) {
         pop: { styles: STROKE_STYLES_CSS, style: borderStyle, styleId: 'ss-border-style', why: STROKE_POP_WHY.css },
         sides: { w: hasSides(ss.dataset) ? readSides(ss.dataset, borderWidth) : null, std: borderWidth, open: hasSides(ss.dataset), mixed: sidesMixed(ss.dataset, borderWidth) } }),   // 단계 4-2 □ 면별(CSS border-width 4값)   // 단계 3-1: «스타일» = ⫶ 팝오버(옛 id ss-border-style → 옛 change 배선 그대로) · 점(dotted) 유지
         { headTools: strokeHeadToolsHTML({ prefix: 'ss-stroke', on: borderWidth > 0 }) }),
-      sec('effects', _fx.body, { id: _fx.id, headTools: _fx.headTools }),
+      sec('effects', _fx.body, { fold: compTabInScope(ss) ? 'open' : undefined, id: _fx.id, headTools: _fx.headTools }),
       sec('special', isBuzzFrame(ss) ? buzzSectionHTML(ss) : '', { title: 'Buzz' }),
       sec('template', `
       ${(() => {
