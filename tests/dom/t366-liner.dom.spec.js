@@ -2,6 +2,7 @@
  *   L1 자리: #lnr-fontsize = Typography Font 줄(굵기 칸 옆 · 표준 크기 칸 자리) · #lnr-letterspacing = Line Height 옆 LS 열(.prop-lhls-row) · 옛 #lnr-typo-slots 0
  *   L2 배선 그대로: #lnr-fontsize 바꿈 → 미러 font-size · #lnr-letterspacing 바꿈 → dataset.liner.letterSpacing
  *   L4 끌기(현빈 12595 · 수지 id 대조): #lnr-fontsize-scrub · #lnr-letterspacing-scrub 이 Typography 안 · 오른쪽으로 끌면 값 늚
+ *   L5 글자크기 숫자 보임(미카사 107 · 1440×900): #lnr-fontsize 글이 칸 안에 다 들어감(scrollWidth ≤ clientWidth) · 양성대조 = 상자를 줄이면 넘침
  *   L3 못 받는 칸 흐림: B·I(지디 판정 · SVG 안 먹음) · U·S·H·점·글로우 · 줄간격 · 스타일 번호(있으면) = disabled + aria-disabled + title(까닭)
  *   P  실측(판정 재료 · 단언 0): 꾸밈 줄 B·I 누름 → 곡선 글(svg text) font-weight / font-style 이 바뀌나 · 다시 고름 뒤 남나 → 먹으면 보임 · 안 먹으면 흐림
  */
@@ -61,6 +62,18 @@ test('L1·L2·L3 라이너 Typography — 자리 · 배선 · 흐림', async ({ 
   }
   console.log('[LNR]', JSON.stringify(r), mf, lsv);
   expect(bad, '★366 T 라이너').toEqual([]);
+});
+
+test('L5 라이너 글자크기 숫자 보임 — 1440×900 창(미카사 107)', async ({ page }) => {
+  test.setTimeout(180000); await page.setViewportSize({ width: 1440, height: 900 }); await bootApp(page);
+  await pickLiner(page);
+  const r = await page.evaluate(() => { const n = document.querySelector('#lnr-fontsize'), box = n.closest('.prop-icon-input');
+    const fit = () => n.scrollWidth <= n.clientWidth && n.clientWidth > 0;   // 두 측정 견줌(화면 px 상수 0)
+    const ok = fit(), was = box.style.flex; box.style.flex = '0 1 0'; const ctl = fit(); box.style.flex = was;   // 양성대조 — 상자를 0 으로 줄이면 숫자가 넘쳐야
+    return { ok, ctl, v: n.value }; });
+  console.log('[LNR-W]', JSON.stringify(r));
+  expect(r.ctl, '[양성대조] 상자를 줄여도 넘침을 못 잡음 — 자가 죽음').toBe(false);
+  expect(r.ok, '★라이너 글자크기 숫자가 칸에 안 들어감(' + r.v + ')').toBe(true);
 });
 
 test('P 실측 — 꾸밈 줄 B·I 가 곡선 글에 먹나(판정 재료 · 단언 0)', async ({ page }) => {

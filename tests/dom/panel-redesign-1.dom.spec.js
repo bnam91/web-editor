@@ -161,14 +161,15 @@ test('P6 텍스트 Size — 너비 라벨을 오른쪽으로 끌면 너비가 �
 });
 
 /* ④ 텍스트 — Layout(가로 정렬)이 Size 위 · 게이트 판정(그 패널 순서) 통과. CTL prd1-04-order.patch(panel:'text' 빼기) → 빨강 */
-test('P4 텍스트 패널 절 순서 Position → Layout(정렬) → Size → Padding · 게이트 위반 0', async ({ page }) => {
+/* ★기대 바뀜(366 T · 지디 261206 Q2 · 현빈 12581 · typography_v1.11): 범위 글 블럭(COMP_TAB_SCOPE)은 Text align 이 Typography 맨 아래로 통째 감 → Layout 몸이 비어 Layout 절 0 · 차례 = Position → Size → Padding · 정렬 = Typography(열차 T b2b071df5 · 수지 ×20 초록 · 이 spec 이 T 이웃에서 빠져 놓침) */
+test('P4 텍스트 패널 절 순서 Position → Size → Padding(정렬 = Typography · 366 T) · 게이트 위반 0', async ({ page }) => {
   const { loadSectionSpec, readPanel, judgePanel } = require('./_panel-sections.js');
   const errs = await scene(page);
   await open(page, 'text-block', 'addTextBlock');
   const secs = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].map((s) => s.dataset.sec)
     .filter((k) => ['position', 'size', 'layout', 'padding'].includes(k)));
-  expect(secs, '★텍스트 Layout(정렬)이 Size 위가 아니다').toEqual(['position', 'layout', 'size', 'padding']);
-  expect(await page.evaluate(() => document.getElementById('txt-align-group').closest('.prop-section[data-sec]').dataset.sec)).toBe('layout');
+  expect(secs, '★텍스트 절 차례(366 T — 빈 Layout 절 0)').toEqual(['position', 'size', 'padding']);
+  expect(await page.evaluate(() => document.getElementById('txt-align-group').closest('.prop-section[data-sec]').dataset.sec), '★Text align 이 Typography 에 없다(366 T)').toBe('typography');
   const SPEC = loadSectionSpec();
   expect(judgePanel(await readPanel(page, SPEC), SPEC), '게이트 판정').toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
