@@ -143,6 +143,9 @@ export const COMP_TAB_SCOPE = [
   ['.joker-block', '56 조커'], ['.vector-block', '69 벡터'], ['.section-block', '70 · 71 · 74 섹션'],
 ];   // + 75 페이지 = renderPanel(null, { page: true })(prop-page.js)
 export const compTabInScope = (block, page = false) => (block ? COMP_TAB_SCOPE.some(([q]) => block.matches?.(q)) : !!page);
+/* 366 범위 30 = 탭 줄 26 + 23 선 · 24 화살표 · 34 간격 · 72 다중(갈래 끝 넷 · 탑 366 지시) — 표준 절 꼴(접기 등)만 이 목록 · 탭 줄은 위 26 그대로 */
+export const STD366_EXTRA = ['.shape-block[data-shape-type="line"]', '.shape-block[data-shape-type="arrow"]', '.gap-block'];
+export const std366InScope = (block) => compTabInScope(block) || STD366_EXTRA.some((q) => block?.matches?.(q));
 const _isCompKey = (s) => s.key === 'content' || s.key === 'kind' || (s.key === 'special' && s.title !== 'GIF' && s.title !== 'Layout Guide');
 /** 그 패널에 Component 절이 있나 — 틀이 그리는 절(빈 절 = 안 그림)만 센다. */
 export function panelHasComp(sections = []) {
