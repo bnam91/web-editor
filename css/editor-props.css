@@ -280,6 +280,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   color: var(--ui-text-dim);
   padding: 0;
   display: flex; align-items: center; justify-content: center;
+  font-size: var(--ui-fs-base);   /* PANEL-BTN-HEIGHT-FONT-GAPS-01 — 글 크기 없으면 브라우저 기본 · 이웃 단추(.prop-type-btn·.prop-action-btn)와 같은 토큰 */
 }
 .prop-chain-btn:hover { border-color: #888; color: var(--ui-text-sub); }
 .prop-chain-btn.active { border-color: var(--ui-accent-primary); color: var(--ui-accent-primary); background: rgba(45,111,232,0.12); }
