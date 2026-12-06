@@ -257,6 +257,12 @@
   outline: var(--sel-outline-w) solid var(--sel-color);
   outline-offset: calc(-1 * var(--sel-outline-w));
 }
+/* 12690(현빈 · 지디) — 그리드 호스트를 고른 동안 칸마다 경계 점선 = 옛 그리드 칸 경계(#canvas .grid-block.selected > .grd-inner > .grd-cell) 꼴 그대로
+   (--sel-outline-w dashed --sel-color-hover · offset 안쪽 · 블럭 실선보다 한 단계 약하게) · 고른 칸(.fg-cell-selected · .selected)은 제 실선 · #canvas 스코프 = 내보내기 클론 밖 */
+#canvas .frame-block[data-layout="grid"].selected > .frame-block[data-grid-cell]:not(.fg-cell-selected):not(.selected) {
+  outline: var(--sel-outline-w) dashed var(--sel-color-hover);
+  outline-offset: calc(-1 * var(--sel-outline-w));
+}
 /* GRID-FRAME-CELL-ASSET-BLEED-01(현빈 261125 실측) — «패딩 제외(꽉 채움)» 에셋의 음수 마진 + calc(100% + 2·padX)(block-factory.js applyExcludePadX)는
    «섹션» 여백을 먹는 값이다. 칸 안에선 칸 밖 섹션 여백까지 좌우로 넘쳤다 ⇒ 칸 안에서만 마진 0 · 칸 폭을 넘지 않게. 저장값(인라인)은 그대로 — 칸에서 빼면 원래 꽉 채움으로. */
 .frame-block[data-grid-cell] .asset-block {
@@ -1860,6 +1866,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 #ss-handles-overlay > .grd-headband:hover { border-color: var(--ui-accent-primary); color: var(--ui-accent-primary); }
 #ss-handles-overlay > .grd-headband.is-dragging { opacity: var(--ui-disabled-opacity); cursor: grabbing; }
 #ss-handles-overlay > .grd-headband-drop { background: var(--sel-color); }
+/* 12690 — 새 그리드 머리띠(.fg-band · frame-grid.js) 고름 = 선택색(옛 머리띠 hover 와 같은 어법 · 토큰만) */
+#ss-handles-overlay > .grd-headband.fg-band-on { background: var(--sel-color-fill); border-color: var(--sel-color); color: var(--sel-color); }
 /* ── t3-04 U2b 칸 범위(끌어서 A2:C3) — 선택색 테두리 하나 · 토큰만(현빈 QA 자 «디자인 일관성»). 자리·z 96 은 JS 인라인(js/overlay-handles.js U2b 절). */
 #ss-handles-overlay > .grd-range-rect {
   box-sizing: border-box;
