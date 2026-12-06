@@ -134,3 +134,16 @@ test('T2 아이콘텍스트 아이콘 세로 — 평소 range 0 · 끌기 = 값�
   await expect.poll(() => rowsRange(page, ['itb-dy-number']), { message: '★R3 끄면 0' }).toEqual([0]);
   expect.soft(await page.evaluate((id) => document.getElementById(id).outerHTML, id), '★R4 슬라이드 모드 켬/끔이 블럭 바이트를 바꿈').toBe(bytes0);
 });
+/* T3(태양 리뷰 · 지디 판 · Layout 묶음 규칙 v1.20): 절 머리에 공용 접기 토글(.ui-fold)이 있으면 슬라이드 모드 단추 = 접기 «왼쪽»(Effects 글 그림자 카드) */
+test('T3 Effects 머리 — 슬라이드 단추가 접기 토글 왼쪽', async ({ page }) => {
+  await setup(page);
+  await pick(page, 'eT');
+  await choose(page, 'txt', 'shadow');
+  await expect(page.locator('#txt-shadow-x-number')).toBeVisible();
+  const r = await page.evaluate(() => { const s = document.getElementById('txt-shadow-x-number').closest('.prop-section[data-sec]'); const h = s && s.querySelector(':scope > .prop-sec-head');
+    const kids = h ? [...h.children] : []; const sl = kids.findIndex((k) => k.classList.contains('ui-lay-slide')), fo = kids.findIndex((k) => k.classList.contains('ui-fold'));
+    return { sl, fo }; });
+  console.log('[T3]', JSON.stringify(r));
+  expect(r.fo, '접기 토글 없음(fold 판 아님)').toBeGreaterThan(-1);
+  expect(r.sl, '★T3 슬라이드 단추가 접기 오른쪽').toBeLessThan(r.fo);
+});
