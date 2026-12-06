@@ -1,24 +1,29 @@
-/* del-btn-consistency.test.mjs — PANEL-DELETE-BUTTON-CONSISTENCY-01(현빈 12524 · 지디 · 탑-fill) 빨강 먼저 · 꼴은 현빈 답 오면 맞춤
- *   표 = ~/tp-briefs/panel-delete-buttons.md «가. 목록 항목 지우기» 14 자리(열차 573e76891)
- *   D1 공용 부품 delBtnHTML(_helpers.js) — 휴지통 그림(stb-del-btn 꼴 svg) · 글자 ✕/× 0 · 빨강 class(danger) 0 · 툴팁·aria «삭제» · type=button
- *   D2 막힘 = disabled + 까닭이 title(«삭제» 대신)
- *   D3 부르는 쪽 옛 class·data-*·id 를 «더해서» 남김(배선·시험 그대로)
- *   D4 CSS .prop-del-btn = 토큰만(var(--…)) · 빨강 토큰(--ui-danger*) 0 · 리터럴 hex 0
- *   D5 14 자리 전부 delBtnHTML 로 부름 · 옛 손짠 <button …표식…>✕|×|줄 삭제 0
- * 배선(누르면 그 항목 지워짐 · ⌘Z 한 칸)은 DOM spec tests/dom/del-btn-consistency.dom.spec.js 가 잼 */
+/* del-btn-consistency.test.mjs — PANEL-DELETE-BUTTON-CONSISTENCY-01(현빈 12524 · 12620 ⑩ · 지디 · 탑-fill) 빨강 먼저
+ *   ★기대 바뀜(현빈 12620 ⑩ · 지디 기준 꼴 고침): 옛 기대 = 새 공용 부품 delBtnHTML(_helpers.js · 휴지통 svg · .prop-del-btn CSS)
+ *     → 새 기대 = 새 부품 0 · 실제로 남는 «Effects 카드 줄 끝 −»(effects-shadow.js row-del = button.prop-icon-btn 안 글자 −) 꼴·클래스 그대로 재사용
+ *     (Fill 줄 끝 − 는 12383 으로 빠지는 중이라 기준 아님)
+ *   표 = ~/tp-briefs/panel-delete-buttons.md «가. 목록 항목 지우기» 14 자리(열차 573e76891 · 4321f3ce7 에서 14 파일 무변)
+ *   R  기준 자리 = effects-shadow.js row-del 이 prop-icon-btn + «−» 그대로(기준이 움직이면 이 시험부터 다시)
+ *   D1 14 자리 단추 = type=button · class prop-icon-btn · 안 글자 «−» 하나(✕/×/줄 삭제/svg 0) · 손 꼴 class(prop-btn·prop-btn-sm·prop-btn-danger) 0
+ *      · 툴팁 title «삭제»(막힘 자리는 까닭 아니면 «삭제») · aria-label 에 «삭제» · 인라인 style 에 꼴 값(color·background·border·padding·font-size·width) 0
+ *   D2 막힘 = disabled + 까닭이 title(슬라이드 칸 «칸이 하나뿐이라 못 뺀다»)
+ *   D3 옛 class·data-*·id 표식 그대로(배선·시험 그대로)
+ *   D4 표식 class 의 CSS 낱 규칙(맨 class 고르개)에 꼴 값 0(color·background·border·font-size·width·height·border-radius) · hex·--ui-danger 0
+ *      — 꼴은 .prop-icon-btn 한 곳 · 자리 규칙(> 조합 = 줄 칸 자리 · .fxpart-chip-wrap 칩 모서리 배지 = fx-particles-panel D8 이 잠금)은 밖
+ * 배선(누르면 그 항목 지워짐 · ⌘Z 한 칸)·계산 색은 DOM spec tests/dom/del-btn-consistency.dom.spec.js 가 잼 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const strip = (s) => s.replace(/^import[^\n]*\n/gm, '').replace(/^export\s+/gm, '');
-const H = (() => { try { return vm.runInNewContext(`${strip(rd('js/props/_helpers.js'))}\n({ delBtnHTML: typeof delBtnHTML === 'function' ? delBtnHTML : null })`, { console, window: {}, document: {} }); } catch (e) { return { delBtnHTML: null, err: e }; } })();
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
+/* 표식이 든 <button …>…</button> 전부 — [태그, 안 글자] */
+const btns = (src, mark) => [...src.matchAll(new RegExp(`<button\\b([^>]*${esc(mark)}[^>]*)>([\\s\\S]*?)</button>`, 'g'))].map((m) => [m[1], m[2]]);
 
-/* [파일, 남길 표식(정규식 글), 이름] — 14 자리 */
+/* [파일, 남길 표식, 이름] — 14 자리 */
 export const SITES = [
   ['js/props/color-picker.js', 'goya-cp-grad-stop-del', '고르개 그라데이션 스톱'],
   ['js/props/prop-banner02.js', 'data-line-remove', '배너02 줄'],
@@ -35,43 +40,50 @@ export const SITES = [
   ['js/props/prop-slide.js', 'sld-del', '슬라이드 사진'],
   ['js/props/prop-step.js', 'stb-del-btn', '스텝'],
 ];
+const MARK_CSS = ['goya-cp-grad-stop-del', 'grad-stop-del', 'grb-data-del-btn', 'chb-del-btn', 'cmp-row-del', 'cmp-col-del', 'stb-del-btn', 'sld-cell-del', 'sld-del', 'fxpart-chip-del'];
 
 test('[전제] 14 자리', () => { assert.equal(SITES.length, 14); });
 
-test('D1 delBtnHTML — 휴지통 svg · 글자 ✕/× 0 · danger 0 · 툴팁 «삭제» · type=button', () => {
-  assert.equal(typeof H.delBtnHTML, 'function', '_helpers.js 에 delBtnHTML 없음');
-  const h = H.delBtnHTML({ cls: 'x-old', attrs: 'data-idx="3"' });
-  assert.match(h, /^<button type="button"/);
-  assert.match(h, /class="[^"]*\bprop-del-btn\b[^"]*\bx-old\b/);
-  assert.doesNotMatch(h, /danger/);
-  assert.match(h, /title="삭제"/); assert.match(h, /aria-label="삭제"/);
-  assert.match(h, /<svg[^>]*>[\s\S]*<polyline points="1,3 10,3"\/>[\s\S]*<\/svg>/, '휴지통 그림(stb-del-btn 꼴)');
-  assert.doesNotMatch(h.replace(/<svg[\s\S]*<\/svg>/, ''), /[✕×]|삭제<\/button>/, '글자 단추 아님');
-  assert.match(h, /data-idx="3"/);
-});
-
-test('D2 막힘 = disabled + 까닭 title', () => {
-  assert.equal(typeof H.delBtnHTML, 'function');
-  const h = H.delBtnHTML({ cls: 'x', disabled: true, why: '칸이 하나뿐이라 못 뺀다' });
-  assert.match(h, /\sdisabled[\s>]/); assert.match(h, /title="칸이 하나뿐이라 못 뺀다"/);
-});
-
-test('D4 CSS .prop-del-btn = 토큰만 · 빨강 0 · hex 0', () => {
-  const css = rd('css/editor-props.css');
-  const rules = [...css.matchAll(/([^{}]*\.prop-del-btn[^{}]*)\{([^}]*)\}/g)];
-  assert.ok(rules.length > 0, '.prop-del-btn 규칙 없음');
-  for (const [, sel, body] of rules) {
-    assert.doesNotMatch(body, /--ui-danger/, sel.trim() + ' 빨강');
-    assert.doesNotMatch(body, /#[0-9a-fA-F]{3,8}\b/, sel.trim() + ' hex');
-  }
+test('R 기준 = Effects 카드 줄 끝 −(effects-shadow.js row-del · prop-icon-btn · 글자 −)', () => {
+  const b = btns(rd('js/effects-shadow.js'), "'row-del'");
+  assert.equal(b.length, 1, 'row-del 단추 하나');
+  assert.match(b[0][0], /class="prop-icon-btn"/); assert.equal(b[0][1].trim(), '−');
 });
 
 for (const [file, mark, name] of SITES) {
-  test(`D3·D5 ${name}(${file.replace('js/props/', '')}) — delBtnHTML 로 부름 · 옛 표식 «${mark}» 남김 · 손짠 단추 0`, () => {
-    const src = rd(file);
-    const calls = [...src.matchAll(/delBtnHTML\(\{([\s\S]*?)\}\)/g)].map((m) => m[1]);
-    assert.ok(calls.some((c) => c.includes(mark)), `${name}: delBtnHTML({ … ${mark} … }) 없음`);
-    const hand = new RegExp(`<button[^>]*${mark.replace(/[-]/g, '\\-')}[^>]*>\\s*(✕|×|줄 삭제|<svg)`);
-    assert.doesNotMatch(src, hand, `${name}: 옛 손짠 단추 남음`);
+  test(`D1·D3 ${name}(${file.replace('js/props/', '')}) — prop-icon-btn «−» · 툴팁 «삭제» · 표식 «${mark}» 남김`, () => {
+    const all = btns(rd(file), mark);
+    assert.ok(all.length > 0, `${name}: «${mark}» 단추 없음(표식 사라짐)`);
+    for (const [tag, body] of all) {
+      const cls = (tag.match(/class="([^"]*)"/) || [, ''])[1];
+      assert.match(tag, /type="button"/, `${name}: type=button`);
+      assert.match(cls, /(^|\s)prop-icon-btn(\s|$)/, `${name}: class prop-icon-btn(${cls})`);
+      assert.doesNotMatch(cls, /(^|\s)prop-btn(-sm|-danger)?(\s|$)|danger/, `${name}: 손 꼴 class 남음(${cls})`);
+      assert.equal(body.trim(), '−', `${name}: 안 글자 «−» 하나`);
+      assert.match(tag, /title="(삭제|\$\{[^"]*'삭제'[^"]*\})"/, `${name}: title «삭제»`);
+      assert.match(tag, /aria-label="[^"]*삭제[^"]*"/, `${name}: aria-label «삭제»`);
+      const st = (tag.match(/style="([^"]*)"/) || [, ''])[1];
+      assert.doesNotMatch(st, /(^|[;\s])(color|background|border|padding|font-size|width)\s*:/, `${name}: 인라인 꼴 값(${st})`);
+    }
   });
 }
+
+test('D2 막힘 = disabled + 까닭 title(슬라이드 칸)', () => {
+  const [[tag]] = btns(rd('js/props/prop-slide.js'), 'sld-cell-del');
+  assert.match(tag, /disabled/); assert.match(tag, /칸이 하나뿐이라 못 뺀다/);
+});
+
+test('D4 표식 class 낱 규칙 = 꼴 값 0 · hex·--ui-danger 0(꼴은 .prop-icon-btn 한 곳)', () => {
+  const css = fs.readdirSync(path.join(ROOT, 'css')).filter((f) => f.endsWith('.css')).map((f) => [f, rd('css/' + f)]);
+  const bad = [];
+  for (const [f, src] of css) for (const [, sel, body] of src.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+    for (const s of sel.split(',').map((x) => x.trim())) {
+      const m = MARK_CSS.find((k) => new RegExp(`\\.${esc(k)}(?![\\w-])`).test(s)); if (!m) continue;
+      if (/>|\.fxpart-chip-wrap/.test(s)) continue;   // 자리 규칙(줄 칸 · 칩 배지)
+      if (/#[0-9a-fA-F]{3,8}\b|--ui-danger/.test(body)) bad.push(`${f} ${s} 빨강/hex`);
+      const p = [...body.matchAll(/(?:^|;)\s*(color|background(?:-color)?|border(?:-color)?|font-size|width|height|border-radius)\s*:/g)].map((x) => x[1]);
+      if (p.length) bad.push(`${f} ${s} 꼴 값(${p.join(',')})`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
