@@ -69,7 +69,9 @@
 
   function onDown(ev) {
     if (ev.button !== 0) return;    /* ⛔오른쪽·가운데 버튼으로는 안 끈다(261027 괴롭히기 : 오른쪽 끌기로 바닥이 생겼다) */
-    const h = ev.target.closest('.' + CLS);
+    /* SECTION-BAND-NO-MOVE-AFTER-ZOOM-01 — 누르는 자리로 띠 표식을 한 번 더 세고(움직임 없이 누른 경우) · 표식이 바뀌어 띠가 그 자리에 섰으면 그 누름을 띠로(hit 는 누름 «전» 표식으로 정해졌으므로 다시 잰다) */
+    syncBand(ev);
+    const h = ev.target.closest('.' + CLS) || document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.' + CLS);
     if (!h) return;
     const sec = h.closest('.section-block');
     if (!sec) return;
@@ -195,7 +197,7 @@
   /* ★326 — 글자 칸·스티커 바닥이 띠 안이면 손잡이를 섹션 아래로 비킨다. 띠(화면 8px · 옛 10px×배율)가 글자 끝·선 스티커를 먹었다
      (text-selection-panel R7 · w2d06d O5 — 그 자리 클릭이 편집·선택으로 안 갔다). 앱 ×3 값은 시트 326.
      shortcut: x 겹침은 안 본다(닿는 블럭이 하나라도 있으면 띠 전체를 비킨다) · 띠 폭 일부만 비킬 일이 생기면 그때 나눠라
-     shortcut: 눌러 보기 «전» 마우스가 움직여야 비킨다 — 사람은 늘 움직인다 · 안 움직이고 임자를 읽는 시험은 손잡이를 본다
+     (옛 shortcut «눌러 보기 전 마우스가 움직여야» = SECTION-BAND-NO-MOVE-AFTER-ZOOM-01 로 걷음 — onDown 첫머리가 같은 셈 syncBand 를 한 번 부른다)
      ⚠️아래 섹션 hitzone 과 겹치는 간격(화면 약 26~36px)에서는 비킨 손잡이를 못 잡는다(시트 326 표 · 글자·스티커만, 프레임은 roomBelow 로 안 비킨다). */
   /* 253 ⑬ ◑ ① — 포인터가 어느 섹션 «경계 밖 띠 반»(바닥 아래 화면 4) 안인가. 그 자리는 섹션 :hover 밖이라(canvas·아래 섹션이 받음) 띠가 안 떴다. */
   function nearBottom(ev) {
@@ -218,14 +220,17 @@
     return null;
   }
   let hzYieldSec = null;
-  document.addEventListener('pointermove', (ev) => {
+  /* SECTION-BAND-NO-MOVE-AFTER-ZOOM-01(시트 #170) — 띠 표식(보임·hitzone 비킴·비킴/통과) 셈 한 벌: pointermove 와 pointerdown(onDown 첫머리)이 같이 부른다
+     (옛: pointermove 에서만 → 줌 바꾼 뒤 안 움직이고 경계 밖 2px 를 누르면 띠가 안 떠 아래 섹션·캔버스가 받음) */
+  function syncBand(ev) {
     const hzSec = document.querySelector('#canvas .section-bottom-dragging') ? hzYieldSec : bandEdgeOverHz(ev);
     if (hzSec !== hzYieldSec) { hzYieldSec?.querySelector(':scope > .' + CLS)?.classList.remove(HZ_CLS); hzSec?.querySelector(':scope > .' + CLS)?.classList.add(HZ_CLS); hzYieldSec = hzSec; }
     const near = document.querySelector('#canvas .section-bottom-dragging') ? nearSec : (nearBottom(ev) || hzSec);   // 끄는 중엔 띄운 섹션을 그대로 둔다 · 253 다시 — hitzone 이 비킨 자리(경계 안 반 포함)는 :hover 가 다음 움직임까지 안 바뀌니 띠를 바로 띄운다
     if (near !== nearSec) { nearSec?.querySelector(':scope > .' + CLS)?.classList.remove(SHOW_CLS); near?.querySelector(':scope > .' + CLS)?.classList.add(SHOW_CLS); nearSec = near; }   // 표식은 손잡이에 — 손잡이는 저장·내보내기에서 통째로 걷힌다(section-serialize)
     const own = ev.target.closest && ev.target.closest('#canvas .section-block:not([data-ghost])');
     for (const sec of new Set([own, near])) if (sec) updateBand(sec, ev);
-  }, true);
+  }
+  document.addEventListener('pointermove', syncBand, true);
   function updateBand(sec, ev) {
     if (sec.classList.contains('section-bottom-dragging')) return;
     const h = sec.querySelector(':scope > .' + CLS);
