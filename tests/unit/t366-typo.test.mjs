@@ -37,3 +37,9 @@ test('S4 prop-text.js — 범위 블럭만 std366', () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-text.js'), 'utf8');
   assert.match(src, /std366: compTabInScope\(tb\)/, '★prop-text.js 가 범위로 std366 을 안 넘긴다');
 });
+test('S5 간격 = 범위 Typography 만(data-order 꼬리 std) · 토큰만', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'css/editor-props.css'), 'utf8');
+  for (const r of [/\[data-order\$="std"\] \.font-picker \{ margin-bottom: var\(--ui-space-1_5\); \}/, /\[data-order\$="std"\] \.prop-style-group \{ margin-bottom: var\(--ui-space-4\); \}/, /\[data-order\$="std"\]:last-child \{ padding-bottom: var\(--ui-sec-body-pb\); \}/]) assert.match(css, r);
+  assert.match(css, /\.font-picker \{\n  width: 100%;\n  margin-bottom: var\(--ui-space-1\);/, '★옛(범위 밖) 값이 바뀌었다');
+  assert.match(loadTextTemplate().buildTextPropsHtml({ ...GOLDEN_STATE, std366: true }), /data-sec="typography"[^>]*data-order="text\+std"|data-order="text\+std"[^>]*id="psec-typography"/, '★표식이 Typography 절에 없다(하네스 = panel 그대로면 빨강 · 렌더러 몫)');
+});

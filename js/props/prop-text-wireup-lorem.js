@@ -117,7 +117,7 @@ export function wireLoremToggle({ tb, propPanel }) {
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'prop-chain-btn'; btn.id = 'txt-lorem-toggle'; btn.dataset.part = 'end-slot';
   btn.setAttribute('aria-label', '더미'); btn.innerHTML = _LOREM_ICON;
-  head.appendChild(btn);
+  head.insertBefore(btn, head.querySelector(':scope > [data-fold-for]'));   // 366 T — 접기 토글은 머리 맨 끝(typography_v1.10) · 없으면 appendChild 와 같음
   const paint = () => { const on = !!loremMark(tb); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); btn.title = on ? '더미 끄기 — 켜기 전 글로' : '더미 켜기 — 높이만큼 영어 낱말로 채움'; };
   btn.addEventListener('click', () => {
     if (!tb.isConnected && tb.id) tb = document.getElementById(tb.id) || tb;   // ★⌘Z/⇧⌘Z 가 DOM 을 다시 세웠는데 패널이 그대로면 옛(떨어진) 요소를 만진다 — 살아 있는 같은 id 로

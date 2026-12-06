@@ -1105,6 +1105,10 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   width: 100%;
   margin-bottom: var(--ui-space-1);
 }
+/* ★366 갈래 T(현빈 12581 · 8910 typography_v1.7 ① · v1.11 ② · v1.8) — 범위 블럭만(틀이 data-order 꼬리 std 를 찍은 Typography) · 그 밖 옛 값 */
+.prop-section[data-sec="typography"][data-order$="std"] .font-picker { margin-bottom: var(--ui-space-1_5); }   /* Font 줄 → 굵기/크기 줄 4 → 6 */
+.prop-section[data-sec="typography"][data-order$="std"] .prop-style-group { margin-bottom: var(--ui-space-4); }   /* 꾸밈 단추 줄 → Line height 줄 6 → 16 */
+.prop-section[data-sec="typography"][data-order$="std"]:last-child { padding-bottom: var(--ui-sec-body-pb); }   /* 마지막 절(72)이어도 절 끝 = 보통 절 값 */
 .font-picker-trigger {
   width: 100%; height: 24px;
   display: flex; align-items: center; justify-content: space-between;

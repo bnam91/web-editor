@@ -26,6 +26,7 @@ export function buildTextPanelSpec(state) {
     shadow,
     stroke, strokeColorHtml,   /* ★1012t1E1 Stroke 절 — 상태(readStrokeState)·색 칸 마크업은 prop-text.js 가 준다. 없으면 절 0 ⇒ 골든 바이트 동일 */
     isLiner,
+    std366 = false,   /* ★366 갈래 T(현빈 12581 · 지디 Q2) — 범위 블럭(prop-text.js compTabInScope)만: Text align → Typography 맨 아래 한 줄 · Typography 머리 접기 · 없으면 옛 바이트 */
     isStrike,
     isUnderline,
     isDot,
@@ -117,27 +118,37 @@ export function buildTextPanelSpec(state) {
   const _fx = fxSectionParts(tb, 'txt', _plainText ? { plus: true } : { plus: true, only: ['shadow'] });   /* 재설계 1차 ⑨ — 머리 «＋»(누르면 종류 목록) */
   const _effects = sec('effects', _fx.body, { id: _fx.id, headTools: _fx.headTools });
 
-  const _alignBtns = `
-      <span class="prop-field-label">Text align</span>   <!-- rpqa g1 #4 — Position «Alignment»(블럭 정렬)와 낱말 겹침 걷음 -->
-      <div class="prop-align-group" id="txt-align-group">
-          <button class="prop-align-btn ${currentAlign==='left'||currentAlign===''?'active':''}" data-align="left">
+  /* 366 T — 표준(typography_v1.4~v1.7) 한 줄 꼴: 묶음 이름·단추 이름·칸 나눔만 더함(id·data-align·배선 그대로) */
+  const _aStd = (k) => (std366 ? ` aria-label="Align ${k}" style="min-width: 0; flex: 1 1 0"` : '');
+  const _alignGrp = `
+      <div class="prop-align-group" id="txt-align-group"${std366 ? ' role="group" aria-label="Text align" style="flex-wrap: nowrap"' : ''}>
+          <button class="prop-align-btn ${currentAlign==='left'||currentAlign===''?'active':''}" data-align="left"${_aStd('left')}>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
               <line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/>
               <line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/>
             </svg>
           </button>
-          <button class="prop-align-btn ${currentAlign==='center'?'active':''}" data-align="center">
+          <button class="prop-align-btn ${currentAlign==='center'?'active':''}" data-align="center"${_aStd('center')}>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
               <line x1="1" y1="3" x2="13" y2="3"/><line x1="3" y1="6" x2="11" y2="6"/>
               <line x1="2" y1="9" x2="12" y2="9"/><line x1="4" y1="12" x2="10" y2="12"/>
             </svg>
           </button>
-          <button class="prop-align-btn ${currentAlign==='right'?'active':''}" data-align="right">
+          <button class="prop-align-btn ${currentAlign==='right'?'active':''}" data-align="right"${_aStd('right')}>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3">
               <line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/>
               <line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/>
             </svg>
           </button>
+      </div>`;
+  const _alignBtns = `
+      <span class="prop-field-label">Text align</span>   <!-- rpqa g1 #4 — Position «Alignment»(블럭 정렬)와 낱말 겹침 걷음 -->` + _alignGrp;
+  /* 366 T — 세로 3 = 앱 기능 0 → 흐림(typography_v1.4 · title 0 = v1.5) · 그림 = 시안 8910 그 판 그대로 */
+  const _vIcon = (d) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const _alignStd = !std366 ? '' : `
+      <span class="prop-field-label" style="margin-top: var(--ui-space-1_5)">Text alignment</span>
+      <div class="prop-row" data-typo-align="" style="gap: var(--ui-space-1_5)">${_alignGrp}
+      <div class="prop-align-group" role="group" aria-label="Vertical align" style="flex-wrap: nowrap">${[['top', 'M2 2h8M6 10V4M4 6l2-2 2 2'], ['middle', 'M2 6h8M6 1v3M6 11V8M4.5 2.5 6 4l1.5-1.5M4.5 9.5 6 8l1.5 1.5'], ['bottom', 'M2 10h8M6 2v6M4 6l2 2 2-2']].map(([k, d]) => `<button type="button" class="prop-align-btn" disabled aria-disabled="true" aria-label="Align ${k}" style="min-width: 0; flex: 1 1 0">${_vIcon(d)}</button>`).join('')}</div>
       </div>`;
 
   /* ★Icon Text — 방향·아이콘 세로·간격 = Layout · 아이콘 크기 = Size (OWNERSHIP: size). 아이콘텍스트일 때만. */
@@ -285,10 +296,10 @@ export function buildTextPanelSpec(state) {
       sec('position', `${/* 0.9.14 B11 — 정렬 6·X/Y = 부품 몸(overlay-float floatPositionRowHTML · 떠 있음/흐름 disabled 같은 길) · posEl 자리에 값만 넘김(currentX/Y = style.left 우선 · 옛 칸 값 그대로) · 배선 = prop-text-wireup-position.js 그대로 */ ''}
       ${positionSectionHTML({ prefix: 'txt', posEl: { dataset: { overlayBlock: isOverlayBlock ? 'true' : '', offsetX: currentX, offsetY: currentY } }, ...(isOverlayTb ? {} : { flowAlign: flowAlignWhy ? { why: flowAlignWhy } : { key: flowAlignKey } }), rot: { p: 'txt', numberId: 'txt-rot-number', value: currentRotation, flipH: _rotHost?.dataset?.flipH === '1', flipV: _rotHost?.dataset?.flipV === '1' } })}`, { headTools: isOverlayTb ? positionHeadToolsHTML({ prefix: 'txt', rotCan: false }) : positionHeadToolsHTML({ prefix: 'txt', ialId: 'txt-overlay-toggle', ialOn: isOverlayBlock }) }),   // overlay-tb = IAL·회전 배선 없음(옛 그대로) → 슬라이드 disabled
       sec('size', _sizeHtml, { std: true }),   // 409 ⑤ — Hug(비율 사슬) 표준 꼴 · 태그 높이·아이콘 크기(Component)도 같은 절 = 409② 탭 몸 뒤 옮김
-      sec('layout', _alignBtns + _itbLayout),
+      sec('layout', (std366 ? '' : _alignBtns) + _itbLayout),   // 366 T — 범위 = Text align 은 Typography 로(지디 Q2 · L 손 0)
       sec('padding', _paddingHtml),
       sec('appearance', appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 } }) + _tagRadius, { headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
-      sec('typography', _typo, { std: true }),   // 409 ⑤ — 라이너 Size·Spacing 은 liner-transform.js 가 이 몸에 꽂음(손 0)
+      sec('typography', _typo + _alignStd, { std: true, ...(std366 ? { fold: 'open' } : {}) }),   // 366 T — 처음 열림(typography_v1.10)   // 409 ⑤ — 라이너 Size·Spacing 은 liner-transform.js 가 이 몸에 꽂음(손 0)
       sec('fill', _fill + (_tagBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="tag-bg">${_tagBg}</div>`) + (_bubbleBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="bubble-bg">${_bubbleBg}</div>`) + _itbIconColor, { std: true }),   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
       /* ★1012t1E1/E1 — Stroke(글자 윤곽선 — §8 「Stroke 절 안 행」) · Effects. 대상 밖 = 말풍선·태그·아이콘텍스트(+liner 는 Stroke 만). */
       (!stroke || isSpeechBubble || isLabel || isIconText || isLiner) ? sec('stroke', '') : strokeSection({ p: 'txt', stroke, colorHtml: strokeColorHtml }),
@@ -296,7 +307,7 @@ export function buildTextPanelSpec(state) {
       sec('special', _bubble, { title: 'Bubble', id: 'txt-bubble-section' }),
       sec('export', _anim, { id: 'txt-anim-section' }),   /* ★120+333 — Export 절(id 그대로) · 몸 = 전폭 GIF 단추 · 절 순서 정본 v1.2 맨 끝 */
     ],
-    panel: 'text',   /* _section-spec SECTION_ORDER_EXCEPT.text — Layout(가로 정렬)이 Size 위(재설계 1차 ④) */
+    panel: std366 ? 'text+std' : 'text',   // 366 T — 표준 절 순서(typography 가 fill 앞 · _section-spec sectionOrderFor 꼬리 std)   /* _section-spec SECTION_ORDER_EXCEPT.text — Layout(가로 정렬)이 Size 위(재설계 1차 ④) */
   };
 }
 
