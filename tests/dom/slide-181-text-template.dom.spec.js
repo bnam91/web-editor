@@ -91,7 +91,8 @@ async function scrub(page, id, dx) {
   const h = page.locator(`#${id}-scrub`); await expect(h, `★ⓒ 끌기 손잡이 #${id}-scrub 없음`).toHaveCount(1);
   const b = await h.boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2, { steps: 6 }); await page.mouse.up();
 }
-async function slideBtnOf(page, id) { return page.evaluate((id) => { const s = document.getElementById(id)?.closest('.prop-section[data-sec]'); const b = s && s.querySelector(':scope > .prop-sec-head .ui-lay-slide'); if (!b) return null; b.setAttribute('data-t181', '1'); return true; }, id); }
+/* 단추 = 그 칸이 Layout 묶음(.prop-sec-group) 안이면 묶음 머리(㉑ 그대로) · 밖이면 그 절 머리(#181 opt-in) */
+async function slideBtnOf(page, id) { return page.evaluate((id) => { const n = document.getElementById(id); const g = n && n.closest('.prop-sec-group'); const s = n && n.closest('.prop-section[data-sec]'); const b = (g && g.querySelector(':scope > .prop-sec-head .ui-lay-slide')) || (s && s.querySelector(':scope > .prop-sec-head .ui-lay-slide')); if (!b) return null; b.setAttribute('data-t181', '1'); return true; }, id); }
 
 const SH = ['txt-shadow-x-number', 'txt-shadow-y-number', 'txt-shadow-blur-number'];
 test('T1 글 그림자 X·Y·Blur — 평소 range 0 · 끌기 = 값·이력 한 칸 · 슬라이드 모드 켬 range 3 · 끔 0 · 저장 바이트 같음', async ({ page }) => {
