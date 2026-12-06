@@ -224,7 +224,7 @@ function _outlinePaint(c) {
 const VB_OUTLINE_MAX = 40;
 function _outlineOf(block) {
   const ds = block.dataset;
-  if (ds.penNodes || !ds.vbOutline || vectorOutlineWhy(block)) return null;   // r3 B — 대상 밖 = 그림·키 손 0
+  if ((ds.penNodes && ds.penStroke !== 'none') || !ds.vbOutline || vectorOutlineWhy(block)) return null;   // r3 B — 대상 밖 = 그림·키 손 0 · 455 — 선 없는(칠만) 펜 = 가져온 SVG 길 · 외곽선 받음(두 겹 0)
   const w = Number(ds.vbOutlineW);
   if (!Number.isFinite(w) || w <= 0) return null;
   const p = _outlinePaint(ds.vbOutline);
@@ -262,7 +262,7 @@ function _alphaZero(c) {
   if (c === 'none' || c === 'transparent') return true;
   const h = /^#([0-9a-f]{4}|[0-9a-f]{8})$/i.exec(c);
   if (h) return parseInt(h[1].length === 4 ? h[1][3] : h[1].slice(6), 16) === 0;
-  const f = /^(?:rgba|hsla)\([^)]*,\s*([\d.]+%?)\s*\)$/i.exec(c) || /^(?:rgb|hsl)a?\([^)/]*\/\s*([\d.]+%?)\s*\)$/i.exec(c);
+  const f = /^(?:rgb|hsl)a?\(\s*[^,()]+,[^,()]+,[^,()]+,\s*([\d.]+%?)\s*\)$/i.exec(c) || /^(?:rgb|hsl)a?\([^)/]*\/\s*([\d.]+%?)\s*\)$/i.exec(c);   // 455 덤 — 알파는 넷째 값만(옛 식은 rgba(0,0,0) 의 파랑 0 을 알파로 읽어 검정 칠을 «안 보임»으로 거름)
   return !!f && parseFloat(f[1]) === 0;
 }
 function _hasVisibleFill(el, curColor) {
@@ -805,7 +805,7 @@ function updateVectorBlock(blockId, partial = {}) {
   // 펜툴 재편집 메타 (검증 최소 — 문자열/길이 가드만)
   if (partial.penNodes !== undefined && partial.penNodes !== null) {
     const s = String(partial.penNodes);
-    if (s.length <= 200000) { block.dataset.penNodes = s; applied.penNodes = s; delete block.dataset.vbOutline; delete block.dataset.vbOutlineW; }   // 284 r1 ⓐ — 펜이 되면 외곽선 키 지움(펜 선과 두 겹 ⛔)
+    if (s.length <= 200000) { block.dataset.penNodes = s; applied.penNodes = s; if (block.dataset.penStroke !== 'none') { delete block.dataset.vbOutline; delete block.dataset.vbOutlineW; } }   // 284 r1 ⓐ — 선 있는 펜이 되면 외곽선 키 지움(펜 선과 두 겹 ⛔) · 455 선 없는 펜은 둠
   }
   if (partial.penClosed !== undefined && partial.penClosed !== null) {
     block.dataset.penClosed = String(partial.penClosed); applied.penClosed = block.dataset.penClosed;
@@ -865,7 +865,7 @@ window.placeSvgVectorInSection = placeSvgVectorInSection;   // 붓 섹션 밖(fr
 window.renderVector    = renderVector;
 window.vectorStrokeK   = vectorStrokeK;
 window.setVectorColor  = setVectorColor;   // 색 바꾸기 한 문(prop-vector · MCP update)
-Object.assign(window, { vectorPaintGroups, setVectorGroupColor, vectorStrokeInfo, setVectorStroke, svgToPenData, vectorOutlineWhy, vectorOutlineCap, vectorOutlinePad });   // 284 r3 — 패널이 대상·상한을 묻는다   // P2 — prop-vector · P5
+Object.assign(window, { vectorPaintGroups, setVectorGroupColor, vectorStrokeInfo, setVectorStroke, svgToPenData, vectorOutlineWhy, vectorOutlineCap, vectorOutlinePad, vectorOutlineOf: _outlineOf });   // 284 r3 — 패널이 대상·상한을 묻는다   // P2 — prop-vector · P5
 /* ⌘G 묶음 손잡이가 벡터를 늘린다 — 크기 정본은 dataset.w·h 이고 renderVector 가 style 을 그 키로 다시 쓴다(VECTOR-GROUP-SCALE-SNAP-CHECK-01).
    ⛔style 만 쓰면 다음 렌더에 옛 크기로 튄다. 줌(_scaleZoomFromSnap)·그라데이션과 같은 꼴 — «쥔 때 값» d0 에서 재고, 바닥 8px만 · 범위(20~4000)로는 안 조임.
    자리는 벡터가 dataset.x·y 를 안 쓰니 손잡이 바닥 길과 같은 style.left·top + offsetX·Y. */

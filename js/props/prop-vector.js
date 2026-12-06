@@ -44,7 +44,7 @@ export function showVectorProperties(block) {
   const optHtml = (list, cur) => list.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('');
 
   /* 284 RPQA-NEW-VECTOR-STROKE-FX-01 — 선 없는(칠만) 벡터 = 표준 Stroke ＋ 외곽선(data-vb-outline · data-vb-outline-w · 그리기 = renderVector) · 펜·선 있는 벡터 = 옛 편집 그대로 */
-  const outlineMode = !hasPen && !stroke.has;
+  const outlineMode = !stroke.has;   // 455 — 펜도 선 없으면(penStroke none = 가져온 칠만 SVG) 외곽선 · 선 있는 펜·SVG = 옛 편집
   const olWhy = outlineMode ? (window.vectorOutlineWhy?.(block) || '') : '';   // r3 B — 대상 밖 = ＋ 흐림 + title 까닭 · 그림·키 손 0
   const olCap = window.vectorOutlineCap?.(block) || 40;                       // r3 C ⑤ — 패널 상한 = 그리는 상한
   const olOn = outlineMode && !olWhy && !!block.dataset.vbOutline && parseFloat(block.dataset.vbOutlineW) > 0;
@@ -114,7 +114,7 @@ export function showVectorProperties(block) {
   // ── 크기 ──────────────────────────────────────────────────────────────────────
   /* 표준 Layout L2 — 부품 배선(input = 바로 그림 · change = 잘라 + 이력 한 칸 · 빈 칸 = 되돌림 · 라벨 끌기 · 비율 사슬) */
   const _vbSize = (key) => (v) => { block.dataset[key] = v; window.renderVector(block); };
-  wireLayoutSection({ commit: () => { window.scheduleAutoSave?.(); (window.pushHistory || pushHistory)(); },   // 문 = window 쪽(편집기 안에선 같은 함수 · 감싼 이력 세기도 본다)
+  wireLayoutSection({ commit: () => { window.scheduleAutoSave?.(); (window.pushHistory || pushHistory)(); if (outlineMode && !olWhy && window.vectorOutlineCap?.(block) !== olCap) showVectorProperties(block); },   // 455 덤 — 외곽선 굵기 상한(상자 짧은 변 반)이 바뀌면 패널을 다시 짓는다(열 때 얼린 상한 = 낡음)   // 문 = window 쪽(편집기 안에선 같은 함수 · 감싼 이력 세기도 본다)
     w: { numberId: 'vb-w', min: 10, max: 1200, apply: _vbSize('w'), read: () => parseInt(block.dataset.w) || w },
     h: { numberId: 'vb-h', min: 10, max: 2000, apply: _vbSize('h'), read: () => parseInt(block.dataset.h) || h },
     chain: { id: 'vb-ratio', on: ratioLockOn(block, false), set: (on) => setRatioLock(block, on, false) } });

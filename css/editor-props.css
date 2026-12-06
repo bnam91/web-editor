@@ -280,6 +280,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   color: var(--ui-text-dim);
   padding: 0;
   display: flex; align-items: center; justify-content: center;
+  font-size: var(--ui-fs-base);   /* PANEL-BTN-HEIGHT-FONT-GAPS-01 — 글 크기 없으면 브라우저 기본 · 이웃 단추(.prop-type-btn·.prop-action-btn)와 같은 토큰 */
 }
 .prop-chain-btn:hover { border-color: #888; color: var(--ui-text-sub); }
 .prop-chain-btn.active { border-color: var(--ui-accent-primary); color: var(--ui-accent-primary); background: rgba(45,111,232,0.12); }
@@ -470,6 +471,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   /* 미카사 실앱 검사 261124 — 프리셋 «켬» = 고른 표식 = 2단 회색(옛: 남색 바탕 + 위 기본의 테·글이 섞였다) */
   background: var(--ui-sel-neutral-on-bg); border-color: var(--ui-sel-neutral-on-border); color: var(--ui-sel-neutral-on-text);
 }
+/* APP-BUTTON-FONT-INHERIT-0914-01(현빈 12572) — 브라우저 기본이 button·select·input 에 시스템 글꼴을 따로 줌 → 패널 칸은 body 글꼴(editor-base.css body)을 물려받음
+   :where() = 세기 0(요소만) → 앱이 일부러 준 글꼴(.prop-color-hex 고정폭 등)은 그대로 이김 */
+:where(#panel-right) button, :where(#panel-right) select, :where(#panel-right) input { font-family: inherit; }
 .prop-type-btn {
   flex: 1; min-width: max-content; height: 24px;
   background: var(--ui-bg-input); border: 1px solid var(--ui-border-mid);

@@ -65,3 +65,36 @@ test('S8 72 다중 선택(가)(탑 정함 · 지디 Q4) — 앱 칸 그대로(#m
   assert.match(call, /\n    panel: 'std',/, '★72 표준 순서·절 끝 옵트인(panel std) 없음');
   assert.equal((src.match(/panel: 'std'/g) || []).length, 1, '★72 말고 다른 다중 선택 패널까지 옵트인했다');
 });
+
+test('S9 13 라이너 B·I = 흐림(지디 판정 · 탑-fill 판독 2e88144c0: 곡선 글 SVG 에 B·I 안 먹음 · 굵기 select 만 먹음 → 표준 v1.8 못 받는 칸) · 굵기 select 는 살림', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/liner-transform.js'), 'utf8');
+  const dim = /tyStd\.querySelectorAll\('([^']+)'\)\.forEach\(\(e\) => \{ e\.disabled = true;/.exec(src);
+  assert.ok(dim, '★라이너 흐림 줄이 없다');
+  for (const s of ['[id$="-bold-btn"]', '[id$="-italic-btn"]']) assert.ok(dim[1].includes(s), '★흐림에 없음 ' + s);
+  assert.doesNotMatch(dim[1], /weight/, '★굵기 select 까지 흐림');
+});
+
+test('S10 앱 칸 id 다중집합 ⊇ 바탕(지디 · 현빈 12595 «앱에만 있는 건 걷지 않음») — 글·라이너·아이콘글·말풍선 std366 판에 사라진 칸 0 · 절 틀 id(psec-*)만 뺌(Text align 이 떠난 빈 Layout 몸)', () => {
+  const t = loadTextTemplate();
+  const ids = (h) => { const c = {}; for (const m of h.matchAll(/\sid="([^"]+)"/g)) if (!m[1].startsWith('psec-')) c[m[1]] = (c[m[1]] || 0) + 1; return c; };
+  for (const v of [{}, { isLiner: true }, { isIconText: true }, { isSpeechBubble: true }]) {
+    const st = { ...GOLDEN_STATE, ...v }, a = ids(t.buildTextPropsHtml(st)), b = ids(t.buildTextPropsHtml({ ...st, std366: true }));
+    assert.deepEqual(Object.keys(a).filter((k) => (b[k] || 0) < a[k]), [], '★사라진 앱 칸 ' + JSON.stringify(v));
+  }
+});
+
+test('S11 Typography 머리 엔드슬롯 차례 = 스타일 번호 → 더미 → 접기 맨 끝(v1.11 · 수지 ×20 D2 빨강 5e9eae94e: 번호 단추가 접기 뒤에 붙음) · 접기 없는 옛 꼴 = 끝에 붙임 그대로', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/props/text-style-code-fold.js'), 'utf8');
+  assert.match(src, /const f = head\.querySelector\(':scope > \[data-fold-for\]'\);\s*head\.insertBefore\(btn, f \? \(head\.querySelector\(':scope > \[id\$="-lorem-toggle"\]'\) \|\| f\) : null\)/, '★번호 단추가 접기(·더미) 앞에 안 들어감');
+});
+
+test('S12 13 라이너 끌기 되살림(현빈 12595 · 수지 id 대조 31f5376aa: lnr-fontsize-scrub·lnr-letterspacing-scrub 사라짐) — 옮긴 자리에서도 끌기 손잡이 + 배선 · id 그대로', () => {
+  const ty = { typoLsColHTML: _req('node:vm').runInContext('typoLsColHTML', loadTextTemplate().ctx) };
+  const base = ty.typoLsColHTML({ id: 'x-ls', min: -10, max: 40, value: 0 });
+  assert.doesNotMatch(base, /ui-app-scrub/, '★scrubId 없으면 옛 바이트(끌기 0)');
+  assert.match(ty.typoLsColHTML({ id: 'lnr-letterspacing', min: -10, max: 40, value: 0, scrubId: 'lnr-letterspacing-scrub' }), /<span class="prop-xy-label ui-app-scrub" id="lnr-letterspacing-scrub" title="자간 — 좌우로 끌면 바뀐다">/, '★자간 끌기 손잡이 없음');
+  const src = fs.readFileSync(path.join(ROOT, 'js/liner-transform.js'), 'utf8');
+  assert.match(src, /scrubId: 'lnr-letterspacing-scrub'/, '★라이너 자간 열에 끌기 id 안 넘김');
+  assert.doesNotMatch(src, /class="prop-number prop-number-select" id="lnr-fontsize"/, '★글자크기 = 끌기 없는 맨 칸');
+  assert.match(src, /_lnrStd\.slot\(\{ id: 'lnr-fontsize'[^)]*\)[\s\S]{0,200}\.prop-icon-input/, '★글자크기 = 라이너 슬롯 칸(끌기 손잡이 + 칸) 그대로 옮김 아님');
+});
