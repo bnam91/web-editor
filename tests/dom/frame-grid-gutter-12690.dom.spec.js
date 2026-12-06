@@ -3,7 +3,7 @@
  *  까닭(정적 읽기 1차): 거터는 showFrameHandles(ss) → frameGridHandlesCreate(overlay, ss) 에서 ss 가 «호스트»일 때만 선다 · 칸을 고르면 ss = 칸 → 거터 0
  *    (frame-grid-p2a:407 은 showFrameHandles(host) 를 손으로 불러 사람 길을 안 쟀다)
  *  G1 실클릭: 그리드 한 번 = 호스트 · 한 번 더 = 칸 → 칸 고른 채 거터 선다 → 열 거터 +60 = 첫 열 폭 +60 · 행 거터 +40 = 첫 행 높이 +40 · ⌘Z 한 칸씩
- *  G2 바깥 변(지디 «하나로» · 탑 최종): 호스트 고름 = 네갭 변 손잡이(7×7 · z98)가 그 자리 이김 · 거터는 그 7px 밖에서 끌림
+ *  G2 바깥 변(지디 «하나로» · 탑 최종): 호스트 고름(레이어 패널 줄 누름) = 네갭 변 손잡이(7×7 · z98)가 그 자리 이김 · 거터는 그 7px 밖에서 끌림
  *     열 거터 위 끝 = n 손잡이 · 행 거터 오른 끝 = e 손잡이 · 끝 거터(아래) 가운데 = s 손잡이 · 각 7px 밖 = 거터(끌면 칸 폭/행 높이)
  *  ⛔waitForTimeout 0 · 조건 대기만 */
 const { test, expect } = require('@playwright/test');
@@ -38,14 +38,19 @@ test('G1 칸 고른 채 거터 선다 · 열 거터 +60 = 첫 열 +60 · 행 거
   const g = await gutters(page);
   expect(g.filter((x) => !x.end).map((x) => x.ax + x.i).sort(), '★칸 고른 채 = 그 그리드 경계 거터(열 0 · 행 0)').toEqual(['col0', 'row0']);
   const t0 = await tracks(page, host);
-  const col = g.find((x) => x.ax === 'col' && !x.end), cx = (col.l + col.r) / 2, cy = col.t + (col.b - col.t) / 4;
+  /* 누름 점 = 열 거터 가운데 · 첫 행 띠 가운데(행 거터와 교차 밖) — 지혜맥 첫 판(대성): 옛 점(위에서 1/4)이 행 거터 위였다(잰 gutter:row) = 자 탓 */
+  const rg = g.find((x) => x.ax === 'row' && !x.end);
+  const col = g.find((x) => x.ax === 'col' && !x.end), cx = (col.l + col.r) / 2, cy = (col.t + rg.t) / 2;
+  expect(cy < rg.t && cy > col.t, `[자] 누름 점이 행 거터(${Math.round(rg.t)}~${Math.round(rg.b)}) 밖 · 열 거터 안`).toBe(true);
   expect(await topAt(page, cx, cy), '★열 거터가 맨 위(누름을 받음)').toBe('gutter:col');
   await drag(page, cx, cy, 60, 0);
   const t1 = await tracks(page, host);
   expect(Math.abs(t1.cols[0] - (t0.cols[0] + 60 / b.k)), `★첫 열 +60(${t0.cols[0]} → ${t1.cols[0]})`).toBeLessThan(2);
   expect(Math.abs(t1.cols[0] + t1.cols[1] - (t0.cols[0] + t0.cols[1])), '두 열 합 그대로').toBeLessThan(2);
   const g1 = await gutters(page);
-  const row = g1.find((x) => x.ax === 'row' && !x.end), rx = row.l + (row.r - row.l) / 4, ry = (row.t + row.b) / 2;
+  const cg = g1.find((x) => x.ax === 'col' && !x.end);
+  const row = g1.find((x) => x.ax === 'row' && !x.end), rx = (row.l + cg.l) / 2, ry = (row.t + row.b) / 2;   // 첫 열 띠 가운데(열 거터와 교차 밖)
+  expect(rx < cg.l && rx > row.l, '[자] 누름 점이 열 거터 밖 · 행 거터 안').toBe(true);
   expect(await topAt(page, rx, ry), '★행 거터가 맨 위').toBe('gutter:row');
   await drag(page, rx, ry, 0, 40);
   const t2 = await tracks(page, host);
@@ -59,8 +64,13 @@ test('G1 칸 고른 채 거터 선다 · 열 거터 +60 = 첫 열 +60 · 행 거
 test('G2 호스트 고름 — 바깥 변 가운데 7px = 변 손잡이 · 그 7px 밖 = 거터(끌면 칸 폭·행 높이)', async ({ page }) => {
   const { errs, host } = await setup(page);
   const b = await boxOf(page, host);
-  await page.mouse.click(b.x + b.w / 4, b.y + b.h / 4);   // 한 번 = 호스트
-  expect(await page.evaluate((host) => window._activeFrame?.id === host, host), '[전제] 한 번 = 호스트').toBe(true);
+  /* 호스트 고르는 사람 길 = 레이어 패널 그 줄 누름 — 지혜맥 첫 판(대성 · A·B 둘 다): 캔버스 한 번 누름 = 칸 고름(cellOnly)이라 [전제] 가 졌다 = 장면 탓 */
+  await page.evaluate(() => window.buildLayerPanel?.());
+  const item = await page.evaluateHandle((host) => { const it = document.getElementById(host)._layerItem; it?.scrollIntoView({ block: 'center' }); return it; }, host);
+  await item.asElement().click();
+  await expect.poll(() => page.evaluate((host) => window._activeFrame?.id === host && !!document.querySelector('#ss-handles-overlay .ss-resize-handle.n'), host), { message: '[전제] 레이어 줄 누름 = 호스트 고름 · 변 손잡이 섬' }).toBe(true);
+  await page.evaluate((host) => document.getElementById(host).scrollIntoView({ block: 'center' }), host);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const hs = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#ss-handles-overlay .ss-resize-handle')].map((h) => { const r = h.getBoundingClientRect(); return [h.dataset.dir, { l: r.left, t: r.top, r: r.right, b: r.bottom }]; })));
   expect(Object.keys(hs).sort(), '[전제] 네갭 변 손잡이 넷 있음').toEqual(expect.arrayContaining(['n', 's', 'e', 'w']));
   const g = await gutters(page);
