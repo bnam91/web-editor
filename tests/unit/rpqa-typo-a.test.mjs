@@ -57,5 +57,5 @@ test('A#1 Content 더미 글 칸 없음(★기대 바뀜 189 · 현빈 11577 —
 test('A#21 아이콘글 Layout 라벨 영어 · 방향/세로 id 그대로', () => {
   const l = secBody(build({ isIconText: true, itbVertical: false }), 'layout');
   assert.deepEqual(labels(l).filter((t) => HANGUL.test(t)), []);
-  for (const id of ['itb-dir-group', 'itb-dy-slider', 'itb-dy-number', 'itb-gap-number']) assert.match(l, new RegExp(`id="${id}"`));
+  for (const id of ['itb-dir-group', 'itb-dy-number-scrub', 'itb-dy-number', 'itb-gap-number']) assert.match(l, new RegExp(`id="${id}"`));   // 기대 바뀜(#181 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 itb-dy-slider 걷음 → 숫자 칸 끌기 손잡이
 });

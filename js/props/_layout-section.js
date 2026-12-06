@@ -137,9 +137,9 @@ export function layoutAlignHTML({ h, v, std }) {
 }
 
 /** 블럭 슬롯 숫자 한 줄(Layout 안 · 격자 간격·치수 등) — 이름 + [중립 아이콘(끌기) 숫자] · 끝 단추 없음 · 배선 = wireLayoutSection({ w: { numberId: id, … } }) */
-export function layoutSlotNumberHTML({ id, label, value, min = 0, max, step = 1, mixed = false, unit = '' }) {   // unit = 칸 끝 단위(.prop-unit · °·px·% — 공용 S11)
+export function layoutSlotNumberHTML({ id, label, value, min = 0, max, step = 1, mixed = false, unit = '', slide = false }) {   // slide = #181(B8 Q1 · 현빈 12572 · 지디 ⓑ) opt-in — 줄에 data-lay-slide · 그 절 머리 슬라이드 모드 단추로 슬라이더 켬(Layout 묶음 밖) · 안 주면 바이트 그대로   // unit = 칸 끝 단위(.prop-unit · °·px·% — 공용 S11)
   return `
-      <div class="prop-row ui-lay-slot-num" data-part="layout" data-slot="number">
+      <div class="prop-row ui-lay-slot-num" data-part="layout" data-slot="number"${slide ? ' data-lay-slide' : ''}>
         <span class="prop-label">${label}</span>
         <div class="prop-icon-input" data-part="number" data-field="layout-slot"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} — 좌우로 끌면 바뀐다">${LAY_NUM_ICON}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="${step}" value="${mixed ? '' : value}"${mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="${label}">${unit ? `<span class="prop-unit">${unit}</span>` : ''}</div>
       </div>`;
@@ -267,6 +267,15 @@ function _installLaySlide(panel) {
       head.insertAdjacentHTML('beforeend', `<button type="button" class="prop-chain-btn ui-lay-slide${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" title="슬라이드 모드 — 크기·패딩·간격을 슬라이더로(다시 누르면 숫자 칸)" aria-label="슬라이드 모드">${LAY_SLIDE_ICON}</button>`);
     }
     if (on) _slideTargets(g).forEach(_addSlider);
+  }
+  /* #181(B8 Q1 · 현빈 12572 · 지디 ⓑ) — Layout 묶음 밖 opt-in 줄(layoutSlotNumberHTML slide · data-lay-slide)이 든 절 = 그 절 머리에 같은 단추 · 켜면 그 줄에만 슬라이더(상태 = 같은 열쇠 한 벌) · opt-in 줄 없는 패널 = 손 0 */
+  for (const sec of panel.querySelectorAll('.prop-section[data-sec]')) {
+    if (sec.closest('.prop-sec-group')) continue;
+    const rows = [...sec.querySelectorAll('[data-lay-slide]')].filter((r) => r.closest('.prop-section[data-sec]') === sec);
+    if (!rows.length) continue;
+    const head = sec.querySelector(':scope > .prop-sec-head');
+    if (head && !head.querySelector('.ui-lay-slide')) head.insertAdjacentHTML('beforeend', `<button type="button" class="prop-chain-btn ui-lay-slide${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" title="슬라이드 모드 — 숫자 칸을 슬라이더로(다시 누르면 숫자 칸만)">${LAY_SLIDE_ICON}</button>`);
+    if (on) rows.forEach((r) => _slideTargets(r).forEach(_addSlider));
   }
 }
 
