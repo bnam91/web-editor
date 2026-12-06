@@ -72,3 +72,22 @@ test('K1 [지킴] 범위 밖 블럭(모달) = 접기 토글 0', async ({ page })
   expect(await page.locator('#panel-right .ui-fold').count(), '[지킴] 범위 밖 = 접기 0').toBe(0);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* K3(표준 덤프 8910 58224a7 · 탑 판정 «에셋 14~19 Layout = 표준 보기에 없음 → 판정 거리»): Layout 묶음 접기 = 표준에 있는 블럭만
+ *   26 다각형 · 69 벡터 = 표준 Layout 머리 [슬라이드]만(접기 0 · layout_v1.23 lay-123) · 14~19 에셋 · 56 조커 = 표준 Layout 없음 → 접기 0 · Position 접기는 그대로 */
+test('K3 [지킴] 다각형 · 벡터 · 에셋 · 조커 = Layout 접기 0 · Position 접기 있음', async ({ page }) => {
+  const errs = await scene(page, "window.addShapeBlock('polygon')");
+  const r = await page.evaluate(async () => {
+    const out = {};
+    const one = (sel, show) => { const b = [...document.querySelectorAll(`#canvas ${sel}`)].pop(); if (!b) return null; window.deselectAll(); window.selectBlock?.(b.id); window[show](b);
+      return { lay: !!document.querySelector('#panel-right .prop-sec-group > .prop-sec-head > .ui-fold'), pos: !!document.querySelector('#panel-right .prop-section[data-sec="position"] > .prop-sec-head > .ui-fold') }; };
+    out.polygon = one('.shape-block[data-shape-type="polygon"]', 'showShapeProperties');
+    const s = document.querySelector('#canvas .section-block'); window.selectSection(s); window.addVectorBlock?.(); out.vector = one('.vector-block', 'showVectorProperties');
+    window.selectSection(s); window.addAssetBlock(); out.asset = one('.asset-block', 'showAssetProperties');
+    window.selectSection(s); window.addJokerBlock?.(); out.joker = one('.joker-block', 'showJokerProperties');
+    return out; });
+  console.log('[K3 실측]', JSON.stringify(r));
+  for (const [k, v] of Object.entries(r)) if (v) expect([k, v.lay], `[지킴] ${k} Layout 접기 0`).toEqual([k, false]);
+  expect(r.polygon?.pos, 'Position 접기는 있음(다각형)').toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
