@@ -13,12 +13,15 @@ const secBody = (h, key) => { const i = h.indexOf(`data-sec="${key}"`); assert.o
 const TAG = { isLabel: true, currentClass: 'tb-label', labelShape: 'pill' };
 
 test('A8#8 태그 — 글 좌우패딩 그릇 hidden · 태그 좌우 = Padding 첫 칸 · 보통 글 = 보임', () => {
+  /* ★기대 바뀜(366 L · layout_v1.23 글 패딩 판정 (가) · 탑 OK 261206 · R5b·T1 과 같은 바뀜): 옛 그릇 <div id="txt-ph-wrap" hidden> → 표준 한 줄 묶음의 좌우 쪽(좌우 칸 · 왼 · 오른 · Individual 엔드슬롯)마다 data-ph · 태그면 style="display:none"
+     뜻 그대로 = 태그면 글 좌우패딩(블럭 여백) 숨김 · 상하 칸(txt-pv)은 보임 · 태그 좌우 = Padding 첫 칸 · 보통 글 = 보임 · id 무변 */
   const pad = secBody(build(TAG), 'padding');
-  assert.match(pad, /<div id="txt-ph-wrap" hidden>/, '태그면 글 좌우패딩 숨김');
-  for (const id of ['txt-ph-number', 'txt-pl-number', 'txt-pr-number']) assert.ok(pad.indexOf(`id="${id}"`) > pad.indexOf('id="txt-ph-wrap"'), `${id} 는 그릇 안(id 무변)`);
+  for (const id of ['txt-ph-number', 'txt-pl-number', 'txt-pr-number']) assert.match(pad, new RegExp(`<div class="ui-s2-cell"[^>]* data-ph="" style="display:none">(?:(?!<div class="ui-s2-cell").)*?id="${id}"`, 's'), `태그면 ${id} 칸 숨김(id 무변)`);
+  assert.match(pad, /id="txt-ph-chain"[^>]* data-ph="" style="display:none"/, '태그면 Individual 엔드슬롯 숨김');
+  assert.doesNotMatch(pad, /<div class="ui-s2-cell"[^>]*style="display:none">(?:(?!<div class="ui-s2-cell").)*?id="txt-pv-number"/s, '태그도 상하 칸은 보임');
   const nums = [...pad.matchAll(/<input type="number"[^>]*id="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(nums[0], 'txt-label-padx-number', `첫 숫자 칸 = 태그 좌우 (${nums.join(',')})`);
-  assert.match(secBody(build({}), 'padding'), /<div id="txt-ph-wrap">/, '보통 글 = 보임');
+  assert.doesNotMatch(secBody(build({}), 'padding'), /data-ph="" style="display:none"/, '보통 글 = 보임');
 });
 
 test('A8#9 Tag Style = Kind 절 «Style» 드롭다운 · Appearance·Typography 엔 없음 (★기대 바뀜 327 · 지디·탑 261201 — 옛 = Appearance 단추 6)', () => {
