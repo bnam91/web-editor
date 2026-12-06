@@ -188,7 +188,7 @@ function _cardHtml(el, P) {
         <div class="prop-cell-card-header" id="${P}-fxht-head">
           <button class="prop-icon-btn" id="${P}-fxht-eye" title="${fx.state === 'off' ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${fx.state === 'on'}">${eye}</button>
           <span class="prop-cell-card-title" style="flex:1;${fx.state === 'off' ? 'text-decoration:line-through;opacity:.6;' : ''}">하프톤</span>
-          <button class="prop-icon-btn" id="${P}-fxht-del" title="효과 삭제" aria-label="효과 삭제">×</button>
+          <button class="prop-icon-btn" id="${P}-fxht-del" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-cell-card-body" id="${P}-fxht-body"${open ? '' : ' hidden'}>${slider('점 크기', 'size')}${slider('간격', 'gap')}${slider('각도', 'angle')}
           <div class="prop-row">

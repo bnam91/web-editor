@@ -491,7 +491,7 @@ function _rowsCardHtml(el, P) {
           <button class="prop-icon-btn" id="${P}-fxsh-eye" title="${allOff ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${!allOff}">${eye}</button>
           <span class="prop-cell-card-title" style="flex:1;${allOff ? 'text-decoration:line-through;opacity:.6;' : ''}">그림자</span>
           <button class="prop-icon-btn" id="${P}-fxsh-add" title="그림자 더하기" aria-label="그림자 더하기">＋</button>
-          <button class="prop-icon-btn" id="${P}-fxsh-del" title="효과 삭제" aria-label="효과 삭제">×</button>
+          <button class="prop-icon-btn" id="${P}-fxsh-del" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-cell-card-body" id="${P}-fxsh-body"${open ? '' : ' hidden'}>${rows.map(rowHtml).join('')}
         </div>
@@ -541,7 +541,7 @@ function _shadowCardHtml(el, P) {
         <div class="prop-cell-card-header" id="${P}-fxsh-head">
           <button class="prop-icon-btn" id="${P}-fxsh-eye" title="${fx.state === 'off' ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${fx.state === 'on'}">${eye}</button>
           <span class="prop-cell-card-title" style="flex:1;${fx.state === 'off' ? 'text-decoration:line-through;opacity:.6;' : ''}">그림자</span>
-          <button class="prop-icon-btn" id="${P}-fxsh-del" title="효과 삭제" aria-label="효과 삭제">×</button>
+          <button class="prop-icon-btn" id="${P}-fxsh-del" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-cell-card-body" id="${P}-fxsh-body"${open ? '' : ' hidden'}>${slider('X', 'x', fx.x, R.x)}${slider('Y', 'y', fx.y, R.y)}${slider('Blur', 'blur', fx.blur, R.blur)}${slider('불투명도', 'op', fx.op, R.op)}
           <div class="prop-color-row">
@@ -608,7 +608,7 @@ function _txtCardHtml(tb, P) {
         <div class="prop-cell-card-header" id="${P}-fxsh-head">
           <button class="prop-icon-btn" id="${P}-fxsh-eye" title="${off ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${!off}">${eye}</button>
           <span class="prop-cell-card-title" style="flex:1;${off ? 'text-decoration:line-through;opacity:.6;' : ''}">그림자</span>
-          <button class="prop-icon-btn" id="${P}-fxsh-del" title="효과 삭제" aria-label="효과 삭제">×</button>
+          <button class="prop-icon-btn" id="${P}-fxsh-del" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-cell-card-body" id="${P}-fxsh-body"${open ? '' : ' hidden'}>
 ${textShadowControlsHtml({ ...st, enabled: true })/* 숨겨도 조절칸은 보인다(반사·글로우 카드 몸통과 같다) — enabled 는 표시에만 쓰인다 */}

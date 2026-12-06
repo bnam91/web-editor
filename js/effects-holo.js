@@ -94,7 +94,7 @@ function _cardHtml(el, P) {
         <div class="prop-cell-card-header" id="${P}-fxholo-head">
           <button class="prop-icon-btn" id="${P}-fxholo-eye" title="${fx.state === 'off' ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${fx.state === 'on'}">${eye}</button>
           <span class="prop-cell-card-title" style="flex:1;${fx.state === 'off' ? 'text-decoration:line-through;opacity:.6;' : ''}">홀로그램</span>
-          <button class="prop-icon-btn" id="${P}-fxholo-del" title="효과 삭제(넣기 전 칠로)" aria-label="효과 삭제">×</button>
+          <button class="prop-icon-btn" id="${P}-fxholo-del" title="삭제(넣기 전 칠로)" aria-label="삭제">−</button>
         </div>
         <div class="prop-cell-card-body" id="${P}-fxholo-body"${open ? '' : ' hidden'}>
           <div class="fx-holo-swatches" id="${P}-fxholo-sws">${GAZE_PRESETS.map((p) => `<button type="button" class="fx-holo-sw" data-holo="${p.key}" data-holo-type="${p.type}" aria-pressed="${p.key === fx.k}" title="${p.name || p.key}${p.type === 'conic' ? ' · 원뿔형' : ''}" aria-label="${p.name || p.key}" style="background:${gazeSwatchCss(p)}"></button>`).join('')}</div>

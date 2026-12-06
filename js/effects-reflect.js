@@ -175,7 +175,7 @@ function _reflectCardHtml(el, P) {
         <div class="prop-cell-card-header" id="${P}-fx-head">
           <button class="prop-icon-btn" id="${P}-fx-eye" title="${fx.state === 'off' ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${fx.state === 'on'}">${eye}</button>
           <span class="prop-cell-card-title" style="flex:1;${fx.state === 'off' ? 'text-decoration:line-through;opacity:.6;' : ''}">반사</span>
-          <button class="prop-icon-btn" id="${P}-fx-del" title="효과 삭제" aria-label="효과 삭제">×</button>
+          <button class="prop-icon-btn" id="${P}-fx-del" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-cell-card-body" id="${P}-fx-body"${open ? '' : ' hidden'}>
           <!-- ★간격도 ★슬라이더다(현빈 2026-10-07 「★슬라이드로 조절가능하게도 해주기」).
