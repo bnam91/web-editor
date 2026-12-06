@@ -61,7 +61,9 @@ test('P 실측 — 꾸밈 줄 B·I 가 곡선 글에 먹나(판정 재료 · 단
     const sel = `document.querySelector('#panel-right [id$="-${k}-btn"]')`;
     const has = await page.evaluate((s) => { const b = (0, eval)(s); return b ? { vis: !!b.getClientRects().length, dis: b.disabled } : null; }, sel);
     if (!has || has.dis) { out[k] = { has }; continue; }
-    await clickEl(page, sel); await page.waitForTimeout(300);
+    const b0 = await svgFont(page);
+    await clickEl(page, sel);
+    await expect.poll(() => svgFont(page), { timeout: 3000 }).not.toEqual(b0).catch(() => {});   // 안 먹으면 그대로(판정 재료)
     const after = await svgFont(page);
     await page.evaluate(() => window.deselectAll?.()); await clickEl(page, 'window.__ln'); await settle(page);
     out[k] = { has, after, reselect: await svgFont(page), btnActive: await page.evaluate((s) => (0, eval)(s)?.classList.contains('active'), sel) };

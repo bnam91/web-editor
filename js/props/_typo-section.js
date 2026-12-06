@@ -29,6 +29,17 @@ const _NO_MIX = { color: { mixed: false }, fontSize: { mixed: false }, fontWeigh
 
 /* Letter Spacing 칸 그림 — 366 T 라이너(liner-transform.js)가 같은 LS 열 꼴을 지을 때 같이 씀(한 벌) */
 export const TYPO_LS_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M6.5 6a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0v-11a.5.5 0 0 1 .5-.5m11 0a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0v-11a.5.5 0 0 1 .5-.5m-5.25 3a.5.5 0 0 1 .472.335l1.75 5a.5.5 0 1 1-.944.33l-.407-1.165H10.88l-.407 1.165a.5.5 0 1 1-.944-.33l1.75-5 .032-.072A.5.5 0 0 1 11.75 9zm-1.02 3.5h1.54L12 10.298z"/></svg>`;
+/** Letter Spacing 열 한 벌 — Typography 빌더와 366 T 라이너(liner-transform.js · 같은 꼴 · 칸 id 만 다름)가 같이 씀 */
+export function typoLsColHTML({ colAttrs = '', id, min, max, step = 0.5, value, extra = '' }) {
+  return `
+        <div class="prop-lhls-col"${colAttrs}>
+          <span class="prop-field-label">Letter Spacing</span>
+          <div class="prop-icon-input">
+            ${TYPO_LS_ICON}
+            <input type="number" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}"${extra} aria-label="자간">
+          </div>
+        </div>`;
+}
 /**
  * Typography 절 — Font 피커 · 굵기/크기 · B/I/S/H · 줄간격/자간.
  *
@@ -336,14 +347,7 @@ ${showHighlightOpts ? `      <!-- ★형광펜 색·바 높이 (2026-10-06 현�
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M17.5 17a.5.5 0 0 1 0 1h-11a.5.5 0 0 1 0-1zm-5.25-9a.5.5 0 0 1 .476.347l2.25 7a.5.5 0 0 1-.952.306L13.494 14h-2.987l-.531 1.653a.5.5 0 0 1-.952-.306l2.25-7 .03-.075A.5.5 0 0 1 11.75 8zm-1.422 5h2.344L12 9.354zM17.5 6a.5.5 0 0 1 0 1h-11a.5.5 0 0 1 0-1z"/></svg>
             <input type="number" id="${p}-lh-number" min="1" max="3" step="0.05" value="${lh}"${_ph(lhPh)} aria-label="줄간격">
           </div>
-        </div>`)}${O(showLetterSpacing, `
-        <div class="prop-lhls-col" id="${p}-ls-col" style="display:${showLetterSpacing?'block':'none'}">
-          <span class="prop-field-label">Letter Spacing</span>
-          <div class="prop-icon-input">
-            ${TYPO_LS_ICON}
-            <input type="number" id="${p}-ls-number" min="-10" max="40" step="0.5" value="${ls}"${_ph(lsPh)} aria-label="자간">
-          </div>
-        </div>`)}
+        </div>`)}${O(showLetterSpacing, typoLsColHTML({ colAttrs: ` id="${p}-ls-col" style="display:${showLetterSpacing?'block':'none'}"`, id: `${p}-ls-number`, min: -10, max: 40, value: ls, extra: _ph(lsPh) }))}
       </div>`)}
 `;
   /* ★bare(right-panel-unify U2) — 틀(_panel-frame.js sec('typography', …))에 넣을 «몸통»만. 껍데기(절·제목)는 틀이 그린다.

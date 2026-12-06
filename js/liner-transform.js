@@ -554,7 +554,7 @@ const _LNR_BASE = (typeof document !== 'undefined' && document.currentScript && 
 let _lnrStd = null;
 const _lnrStdReady = _LNR_BASE
   ? Promise.all([import(new URL('./props/_layout-section.js', _LNR_BASE).href), import(new URL('./props/_helpers.js', _LNR_BASE).href), import(new URL('./props/_typo-section.js', _LNR_BASE).href)])
-      .then(([lay, h, ty]) => { _lnrStd = { slot: lay.layoutSlotNumberHTML, scrub: h.wireNumberScrub, lsIcon: ty.TYPO_LS_ICON }; }).catch((e) => console.warn('[liner] 표준 부품을 못 불러왔다', e))
+      .then(([lay, h, ty]) => { _lnrStd = { slot: lay.layoutSlotNumberHTML, scrub: h.wireNumberScrub, lsCol: ty.typoLsColHTML }; }).catch((e) => console.warn('[liner] 표준 부품을 못 불러왔다', e))
   : Promise.resolve();
 const LNR_NUM_IDS = ['lnr-fontsize', 'lnr-curvature', 'lnr-letterspacing', 'lnr-startangle', 'lnr-outline-width'];
 /** 숫자 칸 값 — 빈 칸·NaN = 지금 값(d) · 칸의 min/max 로 자름(옛 슬라이더가 막던 범위) */
@@ -634,17 +634,10 @@ function enhanceLinerPropPanel(block) {
        같은 두 칸(id·범위·배선 그대로)을 표준 자리에: 글자크기 = Font 줄 굵기 옆(표준 크기 칸 자리) · 자간 = Line Height 옆 LS 열 · 곡선이 못 받는 칸 = 흐림 + 까닭 */
     const tyStd = propPanel.querySelector('.prop-section[data-sec="typography"][data-order$="std"]');
     const szStd = tyStd?.querySelector('[id$="-size-number"]'), lhRow = tyStd?.querySelector('.prop-lhls-row');
-    if (szStd && lhRow && _lnrStd.lsIcon) {
+    if (szStd && lhRow && _lnrStd.lsCol) {
       propPanel.querySelector('#lnr-fontsize')?.remove(); propPanel.querySelector('#lnr-ls-col')?.remove();
       szStd.insertAdjacentHTML('afterend', `<input type="number" class="prop-number prop-number-select" id="lnr-fontsize" min="${LNR_FONT_MIN}" max="${LNR_FONT_MAX}" value="${curFont}" aria-label="글자크기" title="글자크기" style="flex:1 1 0;min-width:0">`);
-      lhRow.insertAdjacentHTML('beforeend', `
-        <div class="prop-lhls-col" id="lnr-ls-col">
-          <span class="prop-field-label">Letter Spacing</span>
-          <div class="prop-icon-input">
-            ${_lnrStd.lsIcon}
-            <input type="number" id="lnr-letterspacing" min="${LINER_LS_MIN}" max="${LINER_LS_MAX}" step="0.5" value="${cfg.letterSpacing}" aria-label="자간">
-          </div>
-        </div>`);
+      lhRow.insertAdjacentHTML('beforeend', _lnrStd.lsCol({ colAttrs: ' id="lnr-ls-col"', id: 'lnr-letterspacing', min: LINER_LS_MIN, max: LINER_LS_MAX, value: cfg.letterSpacing }));
       const LWHY = '곡선 글은 글을 한 줄 곡선(textPath)으로 그려서 이 칸을 못 받아요 — 글자 꾸밈(밑줄·취소선·형광펜·점·글로우)·줄간격';
       tyStd.querySelectorAll('[id$="-underline-btn"], [id$="-strike-btn"], [id$="-highlight-btn"], [id$="-dot-btn"], [id$="-glow-btn"], input[aria-label="줄간격"], [id$="-code-fold-toggle"]').forEach((e) => { e.disabled = true; e.setAttribute('aria-disabled', 'true'); e.title = LWHY; });
     } else {
