@@ -532,6 +532,7 @@ function _trackGeom(host) {
 const _edgeAt = (sizes, gap, i) => sizes.slice(0, i + 1).reduce((a, b) => a + b, 0) + i * gap + gap / 2;
 
 export function frameGridHandlesCreate(overlay, host) {
+  if (isFrameGridCell(host)) host = host.parentElement;   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0)
   if (!overlay || !isFrameGridHost(host)) return;
   const g = readFrameGrid(host);
   const mk = (cls, axis, i, title) => { const e = document.createElement('div'); e.className = cls; e.dataset.axis = axis; if (i != null) e.dataset.i = String(i); e.title = title; overlay.appendChild(e); return e; };
@@ -563,6 +564,7 @@ export function frameGridHandlesCreate(overlay, host) {
 }
 
 export function frameGridHandlesPosition(overlay, host) {
+  if (isFrameGridCell(host)) host = host.parentElement;   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0)
   if (!overlay || !isFrameGridHost(host)) return;
   const t = _trackGeom(host);
   const ox = t.r.left + (t.bl + t.pl) * t.k, oy = t.r.top + (t.bt + t.pt) * t.k;
