@@ -147,3 +147,27 @@ test('A4 토글 누름 = 몸 접힘/펼침(04 글 appearance)', async ({ page })
   expect(r, '★A4 appearance 토글 없음').not.toBe(null);
   expect(r).toEqual({ a: false, z: true, back: false });
 });
+/* ── S(stroke_v1.10 · 표준 덤프 stdsec-58224a7 실측): 범위 안 Stroke 머리 = 옛 ＋ label 숨김(display none · 체크박스 id 지킴) + 공용 접기 토글 · 접기 열림 = 선 켜짐(처음 꺼짐 = 접힘) · 토글 누름 = 선 켬/끔 */
+const strokeProbe = (page) => page.evaluate(() => {
+  const s = document.querySelector('#panel-right .prop-section[data-sec="stroke"]:not(.prop-sec-part)'); if (!s || !s.querySelector('.prop-sec-add')) return null;
+  const lab = s.querySelector(':scope > .prop-sec-head .prop-sec-add'), cb = lab.querySelector('input[type=checkbox]');
+  const t = s.querySelectorAll(`:scope > .prop-sec-head [data-fold-for="${s.id}"]`);
+  return { labHidden: getComputedStyle(lab).display === 'none', fold: t.length, open: t[0] ? t[0].getAttribute('aria-expanded') : null, on: cb.checked };
+});
+test('S1·S2 범위 안 Stroke — ＋ 숨김 + 접기 토글(열림 = 켜짐) · 누르면 선 켬', async ({ page }) => {
+  test.setTimeout(180000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
+  for (const st of pickStates(['04', '12', '14', '26', '28'])) {
+    await runState(page, st); const r = await strokeProbe(page);
+    console.log('[S]', st[0], st[1], JSON.stringify(r));
+    expect.soft(r, `★S1 ${st[0]} stroke 절 없음`).not.toBe(null); if (!r) continue;
+    expect.soft(r.labHidden, `★S1 ${st[0]} 옛 ＋ 보임`).toBe(true);
+    expect.soft(r.fold, `★S1 ${st[0]} 접기 토글`).toBe(1);
+    expect.soft(r.open, `★S1 ${st[0]} 열림 = 켜짐`).toBe(String(r.on));
+    if (r.fold === 1 && !r.on) {
+      await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
+      const z = await strokeProbe(page);
+      expect.soft(z && z.on, `★S2 ${st[0]} 토글 눌러도 선 안 켜짐`).toBe(true);
+      expect.soft(z && z.open, `★S2 ${st[0]} 펼침`).toBe('true');
+    }
+  }
+});
