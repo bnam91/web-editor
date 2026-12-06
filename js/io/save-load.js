@@ -966,8 +966,8 @@ function getSerializedCanvas() {
   return clone.innerHTML;
 }
 let _lastSerSecs = null;
-/** ★397 — html 이 «마지막 getSerializedCanvas 가 돌려준 그 글»이면 섹션 자리 목록, 아니면 null. */
-window.__serializedSections = (html) => (_lastSerSecs && _lastSerSecs.html === html ? _lastSerSecs.secs : null);
+/** ★397 — html 이 «마지막 getSerializedCanvas 가 돌려준 그 글»이면 섹션 자리 목록, 아니면 null · 한 번 읽으면 비운다(최신 글 통째를 안 붙잡음 · 리뷰 ④). */
+window.__serializedSections = (html) => { const r = _lastSerSecs && _lastSerSecs.html === html ? _lastSerSecs.secs : null; _lastSerSecs = null; return r; };
 
 /* ★★[P-A1″] «편집이 아닌 것»의 단일 목록 — ★★본체는 ★`js/io/editor-ui-roster.js` 로 ★옮겼다(261023 · R1).
    ★까닭: ★캡처 공용 겹(capture-safety.js)도 ★같은 상수를 ★봐야 하는데, ★이 파일이 ★그 파일을
