@@ -627,6 +627,10 @@
   <button class="fp-btn" id="fp-grid-btn" onclick="addGridBlock()" title="Grid 추가">
     <svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1"><rect x="1" y="2" width="4.5" height="8" rx="1"/><rect x="6.5" y="2" width="4.5" height="8" rx="1"/></svg>
   </button>
+  <!-- 현빈 12668: 옛 그리드 옆 «새 그리드»(프레임 그리드 js/frame-grid.js addFrameGrid · 섹션 안 골랐으면 같은 안내 · ⌘Z 한 칸) — 툴팁으로 가름 · 지킴 tests/dom/fp-new-grid-btn -->
+  <button class="fp-btn" id="fp-newgrid-btn" onclick="addFrameGrid()" title="그리드(새)">
+    <svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><line x1="6" y1="1.5" x2="6" y2="10.5"/><line x1="1.5" y1="6" x2="10.5" y2="6"/></svg>
+  </button>
   <div class="fp-divider"></div>
   <div class="fp-dropdown" id="fp-text-dropdown">
     <button class="fp-btn fp-dropdown-trigger" onclick="toggleFpDropdown('fp-text-dropdown')" title="텍스트 블록 추가 (Heading / Body / Caption / Label)">
