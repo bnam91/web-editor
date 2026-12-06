@@ -49,3 +49,14 @@ test('C4 태그 높이 = Kind · Size 밖 · 보통 글 0', () => {
   assert.doesNotMatch(secBody(h, 'size'), /id="label-pill-height-number"/, '★Size 밖');
   assert.doesNotMatch(build({}), /label-pill-height-number/, '보통 글 = 0');
 });
+
+/* C5 ★기대 바뀜(지디 확정 · 현빈 OK live 75 · 12601 «표준 개념(Padding) = Design» · Figma 페이지 패널 Component 없음)
+ *   페이지(75) «에셋블록 제외»(page-padx-asset) = Padding 절(Layout 묶음) · Content 절 0 — f96e6b4d2 의 75 옮김 되돌림 · id 하나 */
+test('C5 페이지 에셋블록 제외 = Padding 절 · 페이지 Content 절 0', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../js/props/prop-page.js', import.meta.url), 'utf8');
+  assert.equal((src.match(/id: 'page-padx-asset'/g) || []).length, 1, 'id 하나');
+  const pad = src.indexOf("sec('padding'"), next = src.indexOf("sec('", pad + 5), at = src.indexOf("id: 'page-padx-asset'");
+  assert.ok(pad >= 0 && at > pad && at < next, '★page-padx-asset = Padding 절 안');
+  assert.doesNotMatch(src, /sec\('content'/, '★페이지 Content 절 0(Component 탭 흐림)');
+});

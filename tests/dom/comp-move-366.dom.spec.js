@@ -2,7 +2,7 @@
  *   M1 인용구(12) «한 줄/스택» qt-layout-group = Marks(special) 절 안 · Layout 묶음 밖 · Gap(qt-gap-number)은 Layout 그대로(표준 간격 슬롯)
  *   M2 옮긴 자리에서 «스택» 누름 = block.dataset.layout 'stack' · 단추 active 옮김(배선 그대로)
  *   M3 에셋(14) «패딩 제외»(asset-padx-toggle · 좌우 여백 적용) = Content 절 · Padding 밖 · 체크 = 옛 배선(dataset)  (지디 12601 덧)
- *   M4 페이지(75) «에셋블록 제외»(page-padx-asset · 에셋 여백 빼기) = Content 절 · Padding 밖 · id 하나  (지디 12601 덧)
+ *   M4 ★기대 바뀜(지디 확정 · 현빈 OK live 75 · 12601 «표준 개념(Padding) = Design»): 페이지(75) «에셋블록 제외»(page-padx-asset) = Padding 절 · Layout 묶음 안 · Content 절 0 · Component 탭 흐림 · id 하나
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/comp-move-366.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
@@ -47,10 +47,12 @@ test('M3 에셋 패딩 제외 = Content · Padding 밖 · 체크 배선 그대�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('M4 페이지 에셋블록 제외 = Content · Padding 밖', async ({ page }) => {
+test('M4 페이지 에셋블록 제외 = Padding · Layout 묶음 안 · Component 0', async ({ page }) => {
   const errs = await scene(page);
   await page.evaluate(() => { window.deselectAll(); window.showPageProperties?.(); }); await raf(page);
-  expect(await where(page, 'page-padx-asset'), '★페이지 에셋블록 제외 = content 절 · Layout 묶음 밖').toEqual({ sec: 'content', inLayGroup: false });
+  expect(await where(page, 'page-padx-asset'), '★페이지 에셋블록 제외 = padding 절 · Layout 묶음 안').toEqual({ sec: 'padding', inLayGroup: true });
+  expect(await page.evaluate(() => ({ content: document.querySelectorAll('#panel-right .prop-section[data-sec="content"]').length,
+    compOff: !!document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]')?.disabled })), '★페이지 Content 절 0 · Component 탭 흐림').toEqual({ content: 0, compOff: true });
   expect(await page.evaluate(() => document.querySelectorAll('#page-padx-asset').length), 'id 하나').toBe(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
