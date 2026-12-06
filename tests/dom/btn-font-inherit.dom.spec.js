@@ -1,6 +1,8 @@
 /* btn-font-inherit.dom.spec.js — APP-BUTTON-FONT-INHERIT-0914-01(현빈 12572 · 지디 · 탑-fill) 빨강 먼저
  *   F  패널(#panel-right) 보이는 button·select·input 이 «브라우저 기본 글꼴»(쪽 밖 맨 단추·고르개·칸 probe 의 글꼴)을 안 씀 = body 글꼴을 물려받음(고침 전 = 빨강)
  *      ⚠ 앱이 일부러 준 글꼴(.prop-color-hex·.prop-color-alpha-input 고정폭 등)은 기본 글꼴이 아니라 안 걸림 = [지킴] 다른 꼴 손 0
+ *   H  (PANEL-BTN-HEIGHT-FONT-GAPS-01 · 샤샤 실측 · 같은 관문) .prop-anim-btn(Export «애니메이션 GIF») 높이 = --ui-input-h
+ *   S  .prop-chain-btn 글 크기 = --ui-fs-base(이웃 단추 .prop-type-btn·.prop-action-btn 과 같은 토큰) · 기대 값 = 그 자리 토큰을 probe 로 읽음(하드코딩 0)
  *   기록(관문 ①② 재료 · 단언 아님): 상태마다 패널 글 잘림 목록(scrollWidth > clientWidth + 1) · 칸 폭 표(button·select·input·label·.prop-label)
  *        → BTNFONT_OUT(기본 OS 임시폴더/btn-font-<시각> · test-results 밖 = 러너가 안 지움)/<상태>.json — 고침 전 판·고친 판 두 번 돌려 «새로 생긴 잘림 0»·«바뀐 폭 표»를 견줌(견주기 = tools 밖 · 탑/fill)
  *   표본 스샷(③): 01·14·28·29·35·46 패널 → <상태>.png · 창 = 실앱 1440×900
@@ -77,27 +79,34 @@ const read = (page) => page.evaluate(() => {
   const txt = [...P.querySelectorAll('button, select, input, label, .prop-label, .prop-field-label')].filter(vis);
   const clip = txt.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e, i) => key(e, i) + ' ' + e.scrollWidth + '/' + e.clientWidth + ' «' + (e.value || e.textContent || '').trim().slice(0, 20) + '»');
   const width = {}; txt.forEach((e, i) => { width[key(e, i)] = e.offsetWidth; });
-  return { body, ua, n: ctl.length, bad, clip, width };
+  const pr = document.createElement('div'); pr.style.cssText = 'height: var(--ui-input-h); font-size: var(--ui-fs-base); display: block'; document.body.appendChild(pr);
+  const inputH = pr.offsetHeight, fsBase = getComputedStyle(pr).fontSize; pr.remove();
+  const hBad = [...P.querySelectorAll('.prop-anim-btn')].filter(vis).filter((e) => e.offsetHeight !== inputH).map((e, i) => key(e, i) + ' h ' + e.offsetHeight + '≠' + inputH);
+  const sBad = [...P.querySelectorAll('.prop-chain-btn')].filter(vis).filter((e) => getComputedStyle(e).fontSize !== fsBase).map((e, i) => key(e, i) + ' fs ' + getComputedStyle(e).fontSize + '≠' + fsBase);
+  return { body, ua, n: ctl.length, bad, hBad, sBad, clip, width };
 });
 
 const GROUP = 10, GROUPS = []; for (let k = 0; k < STATES.length; k += GROUP) GROUPS.push(STATES.slice(k, k + GROUP));
 GROUPS.forEach((grp, gi) => {
-  test(`F-${String(gi + 1).padStart(2, '0')} 상태 ${grp[0][0]}~${grp[grp.length - 1][0]} — 패널 button·select·input 글꼴 = body 글꼴`, async ({ page }) => {
+  test(`F-${String(gi + 1).padStart(2, '0')} 상태 ${grp[0][0]}~${grp[grp.length - 1][0]} — 패널 글꼴 = body 글꼴 · GIF 단추 높이 · 사슬 단추 글 크기`, async ({ page }) => {
     test.setTimeout(240000);
     await page.setViewportSize({ width: 1440, height: 900 });   // 실앱 창
     const errs = await bootApp(page);
-    const bad = [], fail = [];
+    const bad = [], hBad = [], sBad = [], fail = [];
     for (const st of grp) {
       try {
         await openState(page, st); const r = await read(page);
         fs.writeFileSync(path.join(OUT, st[0] + '.json'), JSON.stringify({ nn: st[0], name: st[1], ...r }, null, 1));
         if (SHOT.has(st[0])) await page.locator('#panel-right').screenshot({ path: path.join(OUT, st[0] + '.png') });
         r.bad.forEach((b) => bad.push(st[0] + ' ' + st[1] + ' ' + b));
+        r.hBad.forEach((b) => hBad.push(st[0] + ' ' + b)); r.sBad.forEach((b) => sBad.push(st[0] + ' ' + b));
       } catch (e) { fail.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 120)); }
     }
-    console.log(`[F-${gi + 1}] 글꼴 다름 ${bad.length} · 못 엶 ${fail.length}`);
+    console.log(`[F-${gi + 1}] 글꼴 다름 ${bad.length} · GIF 단추 높이 다름 ${hBad.length} · 사슬 단추 글 크기 다름 ${sBad.length} · 못 엶 ${fail.length}`);
     expect(fail, '못 연 상태 — 장면 문제').toEqual([]);
-    expect(bad.slice(0, 20), `글꼴 다름 ${bad.length}`).toEqual([]);
+    expect.soft(bad.slice(0, 20), `F 글꼴 다름 ${bad.length}`).toEqual([]);
+    expect.soft(hBad.slice(0, 20), `H GIF 단추 높이 ≠ --ui-input-h ${hBad.length}`).toEqual([]);
+    expect.soft(sBad.slice(0, 20), `S 사슬 단추 글 크기 ≠ --ui-fs-base ${sBad.length}`).toEqual([]);
     expect(errs).toEqual([]);
   });
 });
