@@ -638,7 +638,7 @@ function enhanceLinerPropPanel(block) {
       { const f = propPanel.querySelector('#lnr-fontsize'); (f?.closest('.prop-icon-input') || f)?.remove(); } propPanel.querySelector('#lnr-ls-col')?.remove();
       /* 글자크기 = 라이너 슬롯 칸의 [끌기 손잡이 + 칸] 을 그대로 옮김(현빈 12595 «앱에만 있는 건 남김» · id lnr-fontsize·-scrub 그대로) */
       const tpl = document.createElement('template'); tpl.innerHTML = _lnrStd.slot({ id: 'lnr-fontsize', label: 'Size', value: curFont, min: LNR_FONT_MIN, max: LNR_FONT_MAX, unit: 'px' });
-      const fsBox = tpl.content.querySelector('.prop-icon-input'); fsBox.style.cssText = 'flex:1 1 0;min-width:0'; fsBox.title = '글자크기'; fsBox.querySelector('input').setAttribute('aria-label', '글자크기');
+      const fsBox = tpl.content.querySelector('.prop-icon-input'); fsBox.style.cssText = 'flex:2 1 0;min-width:0'; fsBox.title = '글자크기'; fsBox.querySelector('input').setAttribute('aria-label', '글자크기');
       szStd.after(fsBox);
       lhRow.insertAdjacentHTML('beforeend', _lnrStd.lsCol({ colAttrs: ' id="lnr-ls-col"', id: 'lnr-letterspacing', min: LINER_LS_MIN, max: LINER_LS_MAX, value: cfg.letterSpacing, scrubId: 'lnr-letterspacing-scrub' }));
       const LWHY = '곡선 글은 글을 한 줄 곡선(textPath)으로 그려서 이 칸을 못 받아요 — 글자 꾸밈(굵게·기울임·밑줄·취소선·형광펜·점·글로우)·줄간격 · 굵기는 위 굵기 칸으로';
