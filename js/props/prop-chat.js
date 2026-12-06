@@ -133,7 +133,7 @@ export function showChatProperties(block) {
             <button class="prop-align-btn chb-align-btn ${!isLeft ? 'active' : ''}" data-idx="${i}" data-dir="right" title="우측 정렬"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/><line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/></svg></button>
           </div>
           <span style="flex:1;font-size:10px;color:#666">메시지 ${i + 1}</span>
-          <button class="prop-btn prop-btn-danger chb-del-btn" data-idx="${i}" title="삭제" style="padding:4px 8px;font-size:11px">✕</button>
+          <button type="button" class="prop-icon-btn chb-del-btn" data-idx="${i}" title="삭제" aria-label="삭제">−</button>
         </div>
         ${profileFieldsHtml}
         ${starsRowHtml}
