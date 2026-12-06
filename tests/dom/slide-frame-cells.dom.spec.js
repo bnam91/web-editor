@@ -1150,7 +1150,7 @@ test('Q1 칸 패널 = 프레임 부품 + 슬라이드 칸 절', async ({ page })
   expect(await has(['sld-cell-shadow', 'sld-cell-w-number', 'sld-cell-bg-on', 'sld-add-cell', 'sld-cell-back']), '★슬라이드 칸 절').toEqual(Array(5).fill(true));   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 슬라이더 → 같은 줄기 숫자 칸(범위·키 무변)
   expect(await page.evaluate(() => document.getElementById('sld-cell-shadow').closest('[data-sec]')?.dataset.sec), '★그림자 3단 = Effects').toBe('effects');
   await page.locator('#ss-pady-num').fill('24'); await page.locator('#ss-pady-num').dispatchEvent('change');
-  if (!(await page.locator('#ss-stroke-on').isChecked())) await page.click('#panel-right label:has(#ss-stroke-on)'); await page.locator('#ss-border-w-num').fill('3'); await page.locator('#ss-border-w-num').dispatchEvent('change');   // ★전제 바뀜(표준 Stroke 2-1 ab6ccb79d · 현빈 261123): 테두리 0 = 몸 숨김 → 사람은 머리 ＋ 로 켠 뒤 굵기(기대 3px 무변)
+  if (!(await page.locator('#ss-stroke-on').isChecked())) await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible'); await page.locator('#ss-border-w-num').fill('3'); await page.locator('#ss-border-w-num').dispatchEvent('change');   // ★전제 바뀜(표준 Stroke 2-1 ab6ccb79d · 현빈 261123): 테두리 0 = 몸 숨김 → 사람은 머리 ＋ 로 켠 뒤 굵기(기대 3px 무변)
   await expect.poll(() => page.evaluate((id) => { const c = document.getElementById(id).querySelectorAll('.sld-cell')[1], cs = getComputedStyle(c); return [cs.paddingTop, cs.borderTopWidth]; }, id), '★패딩·테두리가 그 칸에').toEqual(['24px', '3px']);
   await page.locator('#sld-cell-back').click();
   await expect.poll(() => page.evaluate(() => [!!document.getElementById('sld-add-cell'), !!document.getElementById('ss-align-left')]), '★슬라이드 전체 설정 = 슬라이드 패널').toEqual([true, false]);
@@ -1340,7 +1340,7 @@ test('S1 칸 Stroke 머리 체크 = 테두리 · 이력 한 칸 · ⌘Z', async 
   const rd = () => page.evaluate((id) => { const c = document.getElementById(id).querySelectorAll('.sld-cell')[1], on = document.getElementById('ss-stroke-on');
     return { bw: getComputedStyle(c).borderTopWidth, key: c.dataset.borderWidth ?? null, on: !!on?.checked, ons: document.querySelectorAll('#ss-stroke-on').length, len: window.getHistoryTip().len, pos: window.getHistoryTip().pos, panelFor: document.querySelector('#panel-right .prop-block-id, #panel-right [data-block-id]')?.textContent?.trim() || null, cellId: c.id }; }, id);
   const r0 = await rd();
-  await page.click('#panel-right label:has(#ss-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   await expect.poll(async () => (await rd()).bw, '★칸 테두리 생김').toBe('1px');
   const r1 = await rd();
   console.log('[S1 실측]', JSON.stringify({ r0, r1 }));
@@ -1381,7 +1381,7 @@ test('S3 칸 패딩 바꿈 → ⌘Z → (패널 그대로면) Stroke 머리 체�
   console.log('[S3 ⌘Z 뒤]', JSON.stringify(d));
   if (!d.on) await pickCell(page, id, 1);
   const p0 = await page.evaluate(() => window.getHistoryTip().pos);
-  await page.click('#panel-right label:has(#ss-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   const r = await page.evaluate((cid) => ({ bw: getComputedStyle(document.getElementById(cid)).borderTopWidth, pos: window.getHistoryTip().pos }), cid);
   console.log('[S3 실측]', JSON.stringify({ d, p0, r }));
   expect([r.bw, r.pos - p0], '★지금 칸 테두리 1px · 이력 한 칸').toEqual(['1px', 1]);
@@ -1400,13 +1400,13 @@ test('S4 사람 순서 — 정렬·패딩·배경 그림 뒤 Stroke 머리 체�
   await expect.poll(() => page.evaluate((cid) => !!document.getElementById(cid).dataset.bgImg, cid), '[전제] 칸 배경 그림').toBe(true);
   const st = async (tag) => { const r = await page.evaluate((cid) => { const c = document.getElementById(cid); return { conn: !!c?.isConnected, bw: c && getComputedStyle(c).borderTopWidth, pos: window.getHistoryTip().pos, on: document.getElementById('ss-stroke-on')?.checked ?? null, body: document.querySelector('#panel-right .ui-stroke')?.hidden ?? null, panelId: document.querySelector('#panel-right .prop-block-id')?.textContent?.trim() || null }; }, cid); console.log('[S4]', tag, JSON.stringify(r)); return r; };
   const a0 = await st('그림 뒤');
-  await page.click('#panel-right label:has(#ss-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   const a1 = await st('체크 뒤(그대로 패널)');
-  if (a1.bw === '1px') { await page.click('#panel-right label:has(#ss-stroke-on)'); }
+  if (a1.bw === '1px') { await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible'); }
   /* 다시 고른 뒤(패널 새로 그림) */
   await page.mouse.click(5, 5); await pickCell(page, id, 1);
   const b0 = await st('다시 고른 뒤');
-  await page.click('#panel-right label:has(#ss-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   const b1 = await st('체크 뒤(다시 고른 패널)');
   expect([a1.bw, a1.pos - a0.pos, b1.bw, b1.pos - b0.pos], '★두 길 다 테두리 1px · 이력 한 칸').toEqual(['1px', 1, '1px', 1]);
   expect(errs, errs.join(' | ')).toEqual([]);

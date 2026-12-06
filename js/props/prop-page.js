@@ -4,7 +4,7 @@
 import { propPanel, canvasEl, state } from '../globals.js';   /* ★canvasWrap 은 뺐다 — 깔때기(applyCanvasBackground)만 쓰므로 «바인딩 자체»를 없앤다(직접 대입 재유입 방지) */
 import { exportFormatOptionsHTML } from '../io/export-formats.js';   /* ★t6-01 — 꼴 명부 정본 한 자리 */
 import { renderPanel, sec } from './_panel-frame.js';
-import { checkHTML, alignBtn } from './_helpers.js';
+import { checkHTML, alignBtn, blockHeaderHTML } from './_helpers.js';
 import { layoutPadSlotHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 슬롯 · C3)
 import { applyBubbleSenderAlign } from './prop-text-wireup-align.js';
 import { NOT_HIDDEN_VARIATION } from '../variation-visibility.js';   /* 숨긴 A/B 시안은 세지 않는다 — export-image.js exportableSections 와 같은 셈 */
@@ -339,16 +339,9 @@ export function showPageProperties() {
      옛 Grid 절(그리드 가이드 + 패딩 비주얼 + 칼럼/거터 — 「편집 보조」 한 절, 현빈 ②) = special Grid 그대로 · 참고 이미지 = Export 안(§2-1).
      ⚠️Grid 절의 색 피커·패딩 비주얼 라디오는 소유 표(OWNERSHIP)로는 Fill/Padding 이라 게이트 면제가 필요하다(U0 OWNERSHIP_EXEMPT 요청). */
   renderPanel(null, { page: true,   // 0.9.14 탭 줄 범위 75 페이지(_panel-frame.js COMP_TAB_SCOPE)
-    header: `
-      <div class="prop-block-label">
-        <div class="prop-block-icon">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    header: blockHeaderHTML({ name: 'Page', icon: `          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path fill="#888" fill-rule="evenodd" d="M5.5 3a.5.5 0 0 1 .5.5V5h4V3.5a.5.5 0 0 1 1 0V5h1.5a.5.5 0 0 1 0 1H11v4h1.5a.5.5 0 0 1 0 1H11v1.5a.5.5 0 0 1-1 0V11H6v1.5a.5.5 0 0 1-1 0V11H3.5a.5.5 0 0 1 0-1H5V6H3.5a.5.5 0 0 1 0-1H5V3.5a.5.5 0 0 1 .5-.5m4.5 7V6H6v4z" clip-rule="evenodd"/>
-          </svg>
-        </div>
-        <span class="prop-block-name">Page</span>
-      </div>
-`,
+          </svg>` }) + '\n',   // PANEL-HEAD-NAME-PAGE-01(현빈 12578 · 366) — 공용 머리 부품(41 패널과 같은 꼴) · 아이콘 = 옛 페이지 아이콘 그대로
     sections: [
       sec('layout', `
       ${layoutGapSlotHTML({ id: 'section-gap-number', value: gap, max: 200, label: 'Section gap', tip: 'Gap between sections', vertical: true, std: true })}   <!-- ★표준 Layout(현빈 261124 L-4/7 · C3) — 섹션 간격 · 옛 슬라이더 걷음 · id·범위 무변 · 335 라벨 «Section gap»(블럭 «Gap» = 항목 사이와 가름 · title 전문 = FigCraft 문장 꼴) · 336 그림 = 세로 간격(섹션은 위아래로 쌓임) -->
@@ -363,10 +356,12 @@ export function showPageProperties() {
       </div>`, { std: true }),   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('padding', `
       ${layoutPadSlotHTML({ xId: 'page-padx-number', yId: 'page-pady-number', x: padX, y: padY, max: 200, std: true })}   <!-- ★표준 Layout 패딩 슬롯(C3) — 옛 슬라이더 둘 걷음 · id·범위 무변 -->
-      <div class="prop-row">
+`, { std: true }),
+      sec('content', `   <!-- ★366 L(현빈 12601 지디 덧) — «에셋블록 제외(에셋 여백 빼기)» = 페이지에만 있는 칸 → Padding 에서 Component(Content) · id·배선·저장 그대로 · 자리만 -->
+      <div class="prop-row" data-own="content">   <!-- data-own: 칸 낱말 pad 라 padding 으로 읽힘 → 12601 Component(Content) 자리 -->
         ${checkHTML({ id: 'page-padx-asset', label: '에셋블록 제외', checked: padXExcludesAsset })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>
-`, { std: true }),
+`),
       sec('special', `
       <!-- data-own=special:Layout Guide: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
       <div data-own="special:Layout Guide">   <!-- data-own: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->

@@ -55,7 +55,7 @@ import { getSavedTextSelection, withTextSelection, clearTextSelection, applyStyl
 import { normalizeDotSpans } from './prop-text-wireup-text-edit.js';   // 372② 점 = 글자마다 span 불변식 한 자(텍스트·모달과 같은 것)   // 372 — 고른 글자 H(모달 rp119 와 같은 길)
 import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
 import { strokeSection } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 import { wireFontPicker } from './_font-picker.js';
@@ -221,23 +221,19 @@ export function showQuoteProperties(block) {
     sections: [
       sec('position', positionSectionHTML({ prefix: 'qt', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'qt', ialId: 'qt-float-toggle', ialOn: isFloat(block), rotCan: false }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       /* ★117 — 옛 Type 절(#qt-type-section · 「Text」 되돌림 단추 하나뿐) 걷음 → 머리 이름 메뉴 «Text» */
-      sec('layout', `${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
-      <div class="prop-row">
-        <span class="prop-label">꼴</span>
-        <div class="prop-type-group" id="qt-layout-group">
-          <button class="prop-type-btn${layout === 'inline' ? ' active' : ''}" data-qt-layout="inline">한 줄</button>
-          <button class="prop-type-btn${layout === 'stack' ? ' active' : ''}" data-qt-layout="stack">스택</button>
-        </div>
-      </div>
+      sec('layout', `
+      <span class="prop-field-label">Alignment</span>   <!-- ★366 L(layout_v1.21 ② · 탑 판정 ㉠) — 정렬 줄 = Layout 맨 위 + «Alignment» 라벨(그 아래 Gap·꼴 = 남김 Q4 · id·data-al·data-qv 그대로) -->
       <!-- 1012t1H4 — 「정렬」 아이콘은 바로 옆 「세로 정렬」과 같은 꼴('object-h' ↔ 'object-v'). 공용 S10 — 표준 정렬 슬롯(layoutAlignHTML · id·data-al·data-qv 그대로) · ★366 T(지디 12601 덧) — 가로 정렬 무리는 Typography 맨 아래 «Text alignment» 줄로 감 · 여기 = 세로만 -->
       ${layoutAlignHTML({
         v: { id: 'qt-valign-group', title: vOff ? V_STACK_WHY : '', html: `
           ${alignBtn('object-v', 'top',    { label: '위쪽 정렬',          title: vOff ? V_STACK_WHY : '위쪽 정렬',          active: !vOff && vAlign === 'top',    attrs: { 'data-qv': 'top', ...vDis } })}
           ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: vOff ? V_STACK_WHY : '가운데 정렬 (수직)', active: !vOff && vAlign === 'middle', attrs: { 'data-qv': 'middle', ...vDis } })}
           ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: vOff ? V_STACK_WHY : '아래쪽 정렬',        active: !vOff && vAlign === 'bottom', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
-      })}`),
-      sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max })),   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
-      sec('appearance', appearanceSectionHTML({ prefix: 'qt', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'qt' }) }),   // A4 Opacity 만(모서리 없음)
+      })}
+      ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
+`),
+      sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max, indivNA: '인용구는 왼·오른·위·아래 패딩을 따로 못 정해요' })),   // 366 L ㉠ — Individual padding 흐림   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
+      sec('appearance', appearanceSectionHTML({ prefix: 'qt', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'qt' }) }),   // A4 Opacity 만(모서리 없음)
       sec('typography', buildTypographySectionHtml({
         p: 'qt-typo', bare: true, fontLabel: false,   // 366 T — «Font» 라벨 글 걷음(typography_v1.3 · 이름 = 고르개 aria-label·title)
         font: fontFamily, weight: String(weight), size: fontSize,
@@ -269,10 +265,17 @@ export function showQuoteProperties(block) {
         <div class="prop-color-row"><span class="prop-label">부호 색</span>${colorFieldHTML({ idPrefix: 'qt-markcol', hex: _swatchHex(markColor, QUOTE_DEFAULTS.markColor), alpha: parseAlphaFromColor(markColor) })}</div>` })}
 `),
       strokeSection({
-        p: 'qt', stroke,
+        p: 'qt', stroke, fold: compTabInScope(block),
         colorHtml: colorFieldHTML({ idPrefix: 'qt-stroke-color', hex: _swatchHex(stroke.color, '#000000'), alpha: parseAlphaFromColor(stroke.color) || 100 }),
       }),
-      sec('special', `
+      sec('special', `   <!-- ★366 L(현빈 12601 · 지디·탑) — «꼴(한 줄/스택)» = 인용구에만 있는 칸 → Layout 에서 Component(Marks) 맨 위로 · id·data-qt-layout·저장 키 layout 그대로 · 자리만 -->
+      <div class="prop-row">
+        <span class="prop-label">꼴</span>
+        <div class="prop-type-group" id="qt-layout-group">
+          <button class="prop-type-btn${layout === 'inline' ? ' active' : ''}" data-qt-layout="inline">한 줄</button>
+          <button class="prop-type-btn${layout === 'stack' ? ' active' : ''}" data-qt-layout="stack">스택</button>
+        </div>
+      </div>
       <span class="prop-field-label">모양</span>
       <div class="prop-row">
         <div class="prop-align-group" id="qt-shape-group">${shapeBtns}</div>

@@ -55,7 +55,12 @@ test('A#1 Content 더미 글 칸 없음(★기대 바뀜 189 · 현빈 11577 —
 });
 
 test('A#21 아이콘글 Layout 라벨 영어 · 방향/세로 id 그대로', () => {
-  const l = secBody(build({ isIconText: true, itbVertical: false }), 'layout');
+  /* ★기대 바뀜(366 L · 현빈 12601 · 지디·탑 — 한 블럭에만 있는 칸 = Component): «방향»(itb-dir-group) 자리 Layout → Content 절 · 라벨 영어·id 그대로 단언은 그 자리에서 · 세로·간격 = Layout 그대로 */
+  const h = build({ isIconText: true, itbVertical: false }), l = secBody(h, 'layout'), c = secBody(h, 'content');
   assert.deepEqual(labels(l).filter((t) => HANGUL.test(t)), []);
-  for (const id of ['itb-dir-group', 'itb-dy-slider', 'itb-dy-number', 'itb-gap-number']) assert.match(l, new RegExp(`id="${id}"`));
+  assert.deepEqual(labels(c).filter((t) => t === 'Direction'), ['Direction'], '방향 라벨 영어(Content 자리)');
+  assert.match(c, /id="itb-dir-group"/);
+  for (const id of ['itb-dy-number-scrub', 'itb-dy-number']) assert.match(c, new RegExp(`id="${id}"`));   // 기대 바뀜(366 A · 현빈 12601 · 탑 판) — Icon Y 도 Content(방향 아래) · #181 꼴 id 그대로
+  assert.doesNotMatch(l, /id="itb-dy-number"/, 'Icon Y 는 Layout 에 없음');
+  assert.match(l, /id="itb-gap-number"/);   // Gap 은 Layout 남김(12601 지디 판)   // 기대 바뀜(#181 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 itb-dy-slider 걷음 → 숫자 칸 끌기 손잡이 · 방향은 Content(366 L)
 });

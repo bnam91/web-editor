@@ -55,11 +55,11 @@ test('I1 패널 — 아이콘 크기·세로 줄 · 기존 클래스·폭 · 옛
     /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 아이콘 크기·간격 = 표준 Layout 칸(슬라이더 없음) — 크기 칸이 부품 안 · 폭 = 숫자 칸끼리(세로 dy 는 0.1 단위라 슬라이더 남음) */
     return { sPart: !!document.getElementById('itb-icon-size-number').closest('[data-part="layout"]'), nCls: document.getElementById('itb-icon-size-number').className,
       sameW: w('#itb-icon-size-number') === w('#itb-gap-number'),
-      dyCls: [document.getElementById('itb-dy-slider')?.className, document.getElementById('itb-dy-number')?.className],
+      dyCls: [document.getElementById('itb-dy-number-scrub') ? 'scrub' : null, document.getElementById('itb-dy-number')?.className], /* 기대 바뀜(#181 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 itb-dy 슬라이더 걷음 → 숫자 칸(끌기 손잡이 · 슬라이드 모드는 묶음 머리 단추) · 같은 뜻(값·범위·이력)은 숫자 칸으로 잼 */
       /* dySameW 걷음(탑 통합 · 실측 false): 옛 기준 = «형제 슬라이더 줄(gap)과 같은 폭» — gap 이 부품 칸이 돼 dy 와 같은 꼴의 형제 줄이 없다 */
       dyVal: document.getElementById('itb-dy-number')?.value, oldGroup: !!document.getElementById('itb-valign-group'), val: document.getElementById('itb-icon-size-number').value };
   });
-  expect(p).toEqual({ sPart: true, nCls: 'prop-number', sameW: true, dyCls: ['prop-slider', 'prop-number'], dyVal: '0', oldGroup: false, val: '40' });
+  expect(p).toEqual({ sPart: true, nCls: 'prop-number', sameW: true, dyCls: ['scrub', 'prop-number'], dyVal: '0', oldGroup: false, val: '40' });
 });
 
 test('I2 크기 80 → 80×80 · ⌘Z 한 번 = 40', async ({ page }) => {
@@ -74,8 +74,8 @@ test('I2 크기 80 → 80×80 · ⌘Z 한 번 = 40', async ({ page }) => {
 });
 
 /* 슬라이더를 사람처럼: 값 넣고 input(끄는 중) → change(놓음) */
-const slide = (page, v) => page.evaluate((v) => { const sl = document.getElementById('itb-dy-slider'); sl.value = String(v); sl.dispatchEvent(new Event('input', { bubbles: true })); sl.dispatchEvent(new Event('change', { bubbles: true })); }, v);
-const range = (page) => page.evaluate(() => { const sl = document.getElementById('itb-dy-slider'); sl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return [Number(sl.min), Number(sl.max)]; });   // 손 닿는 순간 다시 잰 끝
+const slide = (page, v) => page.evaluate((v) => { const n = document.getElementById('itb-dy-number'); n.value = String(v); n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, v); /* 기대 바뀜(#181 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 itb-dy 슬라이더 걷음 → 숫자 칸(끌기 손잡이 · 슬라이드 모드는 묶음 머리 단추) · 같은 뜻(값·범위·이력)은 숫자 칸으로 잼 */
+const range = (page) => page.evaluate(() => { const n = document.getElementById('itb-dy-number'); n.dispatchEvent(new Event('focus')); return [Number(n.min), Number(n.max)]; });   // 손 닿는 순간 다시 잰 끝
 
 test('I3 세로 오프셋 — 0 = 글 가운데 · 왼끝 = 글 윗변 · 오른끝 = 글 아랫변 · ±3 자석', async ({ page }) => {
   const id = await setup(page);
@@ -116,7 +116,7 @@ for (const old of ['top', 'bottom']) {
     expect(old === 'top' ? g0.dTop : g0.dBot, `[전제] 옛 ${old} = 글 ${old === 'top' ? '윗변' : '아랫변'}`).toBe(0);
     await selectItb(page, id);
     /* 손이 닿는 순간(pointerdown) 패널이 화면 자리를 다시 잰다 — 그 값에서 출발 = 첫 손 */
-    const shown = await page.evaluate(() => { const sl = document.getElementById('itb-dy-slider'); sl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return Number(sl.value); });
+    const shown = await page.evaluate(() => { const n = document.getElementById('itb-dy-number'); n.dispatchEvent(new Event('focus')); return Number(n.value); });
     expect(shown, '패널은 그 자리의 등가 오프셋을 보인다(0 이 아니다)').not.toBe(0);
     expect((await geo(page, id)).valign, '패널을 여는 것만으론 안 바뀐다').toBe(old);
     const gA = await geo(page, id);   // ★바로 «앞» 자리(글은 패널 연 뒤에도 다시 감길 수 있다 — 비교는 첫 손 직전·직후)
@@ -136,7 +136,7 @@ test('I4 방향 세로 — 세로 줄 없음 · 오프셋 안 먹음(값은 남�
   await expect.poll(async () => Math.abs((await geo(page, id)).mid + 30)).toBeLessThanOrEqual(0.6);
   const mn = -30;
   await page.click('#itb-dir-group [data-dir="vertical"]');
-  await expect(page.locator('#itb-dy-slider')).toHaveCount(0);
+  await expect(page.locator('#itb-dy-number')).toHaveCount(0);   // 기대 바뀜(#181) — 세로 방향엔 아이콘 세로 칸 자체가 없음(옛 단언 = 슬라이더 0)
   const tr = await page.evaluate((id) => getComputedStyle(document.querySelector(`#${id} .itb-icon`)).transform, id);
   expect(tr, '세로 방향에선 오프셋 안 먹음').toBe('none');
   const g = await geo(page, id);

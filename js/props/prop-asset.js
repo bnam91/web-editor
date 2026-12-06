@@ -4,7 +4,7 @@ import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_POP_W
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { hasSides, readSides, writeSides, cssSideWidths, sidesMixed } from '../stroke-look.js';
 import { alignBtn, blockHeaderHTML, animGifBtnHTML, wireAnimGifBtn, checkHTML, wireNumberScrub } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { posElOf, wireFloatToggle, wireFloatPosition } from '../overlay-float.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = flowAlign:false(흐름 정렬 = 제 3칸)
 import { videoTrimSectionHTML, wireVideoTrim } from './asset-video-trim.js';
@@ -206,7 +206,11 @@ export function showAssetProperties(ab) {
       </div>`),
       // 옛 「Image」/「Video」(Fit·교체·제거 / 올리기)
       // 영상 메타데이터 전(트림 준비 안 됨)엔 「불러오는 중」 안내만 있다 — 컨트롤 0 인 Trim 절(빈 머리)을 내지 않고 Content 끝에 붙인다
-      sec('content', imageSection + (hasImage && isVideo && !trimReady ? videoTrimSectionHTML(ab) : '')),
+      sec('content', imageSection + (hasImage && isVideo && !trimReady ? videoTrimSectionHTML(ab) : '') + `   <!-- ★366 L(현빈 12601 지디 덧) — «패딩 제외(좌우 여백 적용)» = 에셋에만 있는 칸 → Padding 에서 Component(Content 끝) · id·배선·저장 그대로 · 자리만 -->
+      <div class="prop-row" data-own="content">   <!-- data-own: 칸 낱말 pad 라 padding 으로 읽힘 → 12601 Component(Content) 자리 -->
+        ${checkHTML({ id: 'asset-padx-toggle', label: '패딩 제외', checked: usePadX })}
+      </div>
+`),
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1) · X/Y(플로팅일 때만 — 몸통이 비어도 머리 손잡이가 있으면 절은 남는다)
       /* 1120b A1(현빈 261120) — 정렬 줄 = Position 절 · 라벨은 텍스트 블럭 Layout 과 같은 꼴(.prop-field-label «Alignment» + .prop-align-group) */
       sec('position', `${isFloatOverlay ? '' : `
@@ -223,9 +227,6 @@ export function showAssetProperties(ab) {
         h: { id: 'asset-h-number', min: H_MIN, max: 1600, value: currentH }, std: true }), { std: true }),   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('padding', `
       <div class="prop-row">
-        ${checkHTML({ id: 'asset-padx-toggle', label: '패딩 제외', checked: usePadX })}
-      </div>
-      <div class="prop-row">
         ${checkHTML({ id: 'asset-clip-toggle', label: 'Clip content', checked: clipsContent(ab) })}
       </div>`, { std: true }),   // ★327(지디·탑 261201) — 내용 자르기 = Padding 절 맨 아래 «Clip content»(Figma 꼴 · 키 data-clip-content 그대로 · 옛 자리 Appearance)
       // 모서리(radius)는 어디서나 Appearance(§8 Q2) · 내용 자르기 · 옛 「그레인」
@@ -236,7 +237,7 @@ export function showAssetProperties(ab) {
            ★★켬 판정은 ★js/clip-content.js 의 ★★술어 ★하나가 한다 — ⛔여기서 ★다시 세지 ★않는다.
            ⛔★★이 주석에 ★★백틱을 ★쓰지 ★마라 — ★★여기는 ★★템플릿 리터럴 ★안이고 ★백틱이 ★리터럴을 ★끊는다
              (★2026-10-10 에 ★실제로 ★끊었다 · ★내 명부의 ★「in-template 주석이 ★JS 를 깨뜨렸다」 그 자리) -->
-`, { headTools: appearanceHeadToolsHTML({ prefix: 'asset' }), std: true }),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) · 머리 눈 = 표준 Appearance A3 */
+`, { fold: compTabInScope(ab) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'asset' }), std: true }),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) · 머리 눈 = 표준 Appearance A3 */
       // 옛 「Background」
       sec('fill', bgSection, { headTools: fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn, std: true }), std: true }),   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커)이면 머리 ＋
       // 옛 「Border」
@@ -246,9 +247,9 @@ export function showAssetProperties(ab) {
          위치 = 칸만 막힘: 에셋 테두리는 CSS border(전역 box-sizing:border-box) = 안쪽 · 옛 id(asset-stroke-controls·-on·-num·-color) 지킴 */
       sec('stroke', strokeSectionHTML({ prefix: 'asset-stroke', pop: { why: STROKE_POP_WHY.css, styleWhy: STROKE_POP_WHY.soon }, color: currentStrokeColor, alpha: currentStrokeAlpha, width: currentStrokeWidth, maxWidth: 20,
         align: 'inside', canAlign: false, alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 안쪽', on: currentStrokeWidth > 0, bodyId: 'asset-stroke-controls', widthId: 'asset-stroke-num' , sides: { w: hasSides(ab.dataset) ? readSides(ab.dataset, currentStrokeWidth) : null, std: currentStrokeWidth, open: hasSides(ab.dataset), mixed: sidesMixed(ab.dataset, currentStrokeWidth) } }),
-        { id: 'asset-stroke-section', headTools: strokeHeadToolsHTML({ prefix: 'asset-stroke', on: currentStrokeWidth > 0 }) }),
+        { id: 'asset-stroke-section', fold: compTabInScope(ab) ? (currentStrokeWidth > 0 ? 'open' : 'closed') : undefined, headTools: strokeHeadToolsHTML({ prefix: 'asset-stroke', on: currentStrokeWidth > 0, fold: compTabInScope(ab) }) }),
       /* 효과 목록(1120b A4 — 옛 「텍스트 막」 줄 걷음) */
-      sec('effects', _fx?.body || '', { headTools: _fx?.headTools || '', id: _fx?.id }),
+      sec('effects', _fx?.body || '', { fold: compTabInScope(ab) ? 'open' : undefined, headTools: _fx?.headTools || '', id: _fx?.id }),
       // 영상 트림(옛 「Video 트림」)
       sec('special', hasImage && isVideo && trimReady ? videoTrimSectionHTML(ab) : '', { title: 'Trim' }),
       // 로고 콜라보(옛 「Collab」) — id 보존(asset-collab-section). X 색(asset-collab-xcolor)은 data-own 으로 Collab 소유
