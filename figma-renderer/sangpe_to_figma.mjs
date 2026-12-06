@@ -1678,7 +1678,10 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
     const w = block.width || availableWidth;
     const h = block.height || 0;
     const fx = x + Math.max(0, Math.round((availableWidth - w) / 2));
-    const frame = run('create_frame', { x: fx, y, width: Math.max(1, w), height: Math.max(1, h || 1), name: `${block.kind || 'block'}_${block.id || ''}`, parentId });
+    /* VECTOR-OUTLINE-STROKE-01 r4 ①(지디 ⓐ) — 외곽선 벡터 = 보내는 쪽 svg 가 상자보다 svgPad(m)씩 넓다 · 꼴 맞는 값(0 < m ≤ 20 = 굵기 상한 40 의 반)만 · 없으면 0 = 옛 명령 */
+    const { svgPad: _sp } = block;   // 구조 분해 — figma-generic-drops-svg F1 은 svg 몸 갈래 밖에서 «블럭 점 svg» 글자를 센다
+    const _pad = block.kind === 'vector' && typeof _sp === 'number' && Number.isFinite(_sp) && _sp > 0 && _sp <= 20 ? _sp : 0;
+    const frame = run('create_frame', { x: fx, y, width: Math.max(1, w), height: Math.max(1, h || 1), name: `${block.kind || 'block'}_${block.id || ''}`, parentId, ...(_pad ? { clipsContent: false } : {}) });   // 외곽선 바깥 반이 상자 밖
     if (frame) {
       const bgc = (block.bg || '').trim();
       if (bgc.startsWith('#') || bgc.startsWith('rgb')) { run('set_fill_color', { nodeId: frame.id, color: hex(bgc) }); if (block.fillHidden) _hideFills(frame.id); }   // F7
@@ -1700,7 +1703,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       /* F8 ③⑤⑥(시트 83행 FIGMA-EXPORT-EMPTY-FRAME-COUPON-ZOOM-BRIDGE-01 · 실측: 이 조건 하나 때문에 쿠폰·줌·브리지가 Figma 에 «투명 빈 프레임») — 몸이 svg 인 셋도 그린다
          쿠폰 svg 의 <text> 는 generic 글 모음(tb-* 등)에 안 잡혀 겹쳐 그리지 않는다 · 그 밖 generic svg(어노 등)는 종전대로 안 그림 */
       if ((_SVG_BODY_KINDS.includes(block.kind) || block.kind === 'annotation') && typeof block.svg === 'string' && /^\s*<svg\b/i.test(block.svg)) {   // 어노 = 0.9.14 row 70(svg 선·앵커 · 손잡이 뺌) · 나머지 = F8 _SVG_BODY_KINDS
-        const vw = Math.max(1, w), vh = Math.max(1, h || 1);
+        const vw = Math.max(1, w) + 2 * _pad, vh = Math.max(1, h || 1) + 2 * _pad;   // _pad = 외곽선 벡터만(그 밖 0 = 옛 값)
         let vsvg = block.svg.replace(/<(\w+)\b[^>]*\bclass="[^"]*\bannot-handle\b[^"]*"[^>]*?(\/>|>\s*<\/\1>)/g, '')
           .replace(/^\s*<svg\b([^>]*)>/i, (m, at) => `<svg${at.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi, '')} width="${vw}" height="${vh}">`);
         /* 85행 — vector-effect="non-scaling-stroke"(별 스티커 안쪽 고리 등) 는 Figma SVG 가져오기가 선을 버린다(미카사 2차: 고리 벡터 strokes 0 · 보낸 svg 엔 stroke 있음 = 가설: 이 속성)
@@ -1715,7 +1718,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
             return `<${tag}${body}>`;
           });
         }
-        const vn = run('create_node_from_svg', { svg: vsvg, parentId: frame.id, x: 0, y: 0 }, { timeout: 15000 });
+        const vn = run('create_node_from_svg', { svg: vsvg, parentId: frame.id, x: -_pad, y: -_pad }, { timeout: 15000 });
         if (block.kind === 'vector') _setFx(vn?.id, block);   // 벡터 그림자 = svg 노드(윤곽 · 지디 ⓐ) · 프레임에 걸면 상자 그림자
         if (vn) run('resize_node', { nodeId: vn.id, width: vw, height: vh });
         /* F7 숨김 — 브리지 = 칠 있는 벡터(몸 path)마다 칠 눈 끔(도형과 같은 걸음) · 쿠폰·줌은 보낸 svg 가 «캔버스가 숨김으로 그린 그림»(몸 칠 이미 투명)이라 걷지 않음

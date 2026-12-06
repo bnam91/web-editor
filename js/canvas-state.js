@@ -193,6 +193,11 @@
         }).slice(0, 8);
         return { rows: rows, headers: heads };   // ⛔셀 «전문»은 안 싣는다
       }
+      /* VECTOR-OUTLINE-STROKE-01 ③(지디 · MCP-ALLOW-KEYS-VECTOR-OUTLINE-01) — 외곽선 두 키 읽기만 · 키 둘 다 있을 때만 outline(없으면 옛 답 그대로) */
+      if (el.classList && el.classList.contains('vector-block') && el.dataset.vbOutline && el.dataset.vbOutlineW) {
+        var _ow = parseFloat(el.dataset.vbOutlineW);
+        if (isFinite(_ow) && _ow > 0) return { outline: { color: el.dataset.vbOutline, width: _ow } };
+      }
       if (type === 'gap') return { height: el.style.height || '' };
       if (type === 'divider') return { style: el.dataset.style || '' };
       if (type === 'comparison' || type === 'step' || type === 'label_group' || type === 'chat') {

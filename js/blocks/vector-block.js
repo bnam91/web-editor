@@ -210,6 +210,110 @@ function setVectorStroke(block, opt) {
   return true;
 }
 
+/** 외곽선 색 → [#rrggbb, 불투명도 0~1] — #rgb · #rrggbb · #rrggbbaa · rgb()/rgba() · 그 밖은 글자 그대로(1) */
+function _outlinePaint(c) {
+  const v = String(c || '').trim();
+  const hx = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(v);
+  if (hx) { const h = hx[1].length === 3 ? hx[1].split('').map((x) => x + x).join('') : hx[1];
+    return ['#' + h.slice(0, 6).toLowerCase(), h.length === 8 ? Math.round(parseInt(h.slice(6), 16) / 255 * 1000) / 1000 : 1]; }
+  const m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(v);
+  if (m) return ['#' + m.slice(1, 4).map((n) => Math.min(255, +n).toString(16).padStart(2, '0')).join(''), m[4] != null ? Math.max(0, Math.min(1, +m[4])) : 1];
+  return null;   // r1 ⓑ 믿을 경계 — 모르는 꼴(url()·이름 색 등)은 무시
+}
+/** 외곽선 설정 — 믿을 경계(r1 ⓑ): 펜 = 없음(펜 선과 두 겹 ⛔ · ⓐ) · 굵기 = 유한수 0 초과 · 상한 40(표준 Stroke 벡터 상한과 같음) · 색 = 아는 꼴만 · 색만 있고 굵기 없으면 없음 */
+const VB_OUTLINE_MAX = 40;
+function _outlineOf(block) {
+  const ds = block.dataset;
+  if (ds.penNodes || !ds.vbOutline || vectorOutlineWhy(block)) return null;   // r3 B — 대상 밖 = 그림·키 손 0
+  const w = Number(ds.vbOutlineW);
+  if (!Number.isFinite(w) || w <= 0) return null;
+  const p = _outlinePaint(ds.vbOutline);
+  return p ? { color: p[0], opacity: p[1], width: Math.min(vectorOutlineCap(block), w) } : null;
+}
+/** r3 C ⑤ — 굵기 상한 = min(40, 상자 짧은 변 반) · 패널 칸 상한도 이 값(조용한 깎기 0 — 깎이면 패널에 깎인 값) */
+function vectorOutlineCap(block) {
+  const w = parseInt(block.dataset.w) || 120, h = parseInt(block.dataset.h) || 120;
+  return Math.max(0.5, Math.min(VB_OUTLINE_MAX, Math.floor(Math.min(w, h) / 2 * 2) / 2));
+}
+/** r3 B(현빈 11848 «못 받는 건 흐리게») — 외곽선 대상 = mask·clip-path 없음 · 모양(조상 포함)에 transform 배율 없음 · 뿌리 preserveAspectRatio = meet 기본 · 늘이기 아님.
+ *  돌려줌 = '' 대상 · 아니면 까닭 한 줄(패널 title). */
+function vectorOutlineWhy(block) {
+  /* VECTOR-OUTLINE-STROKE-01 r4 ②(지디 ⓐ) — 늘인 벡터도 그린다(아래 _outlineGrow 축마다 · non-scaling 화면 px) · 옛 «늘이면 말없이 사라짐» 걷음 */
+  const svg = block.dataset.svg ? _parseSvg(block.dataset.svg) : null;
+  if (!svg) return '';
+  if (svg.querySelector('svg')) return '안쪽 SVG 가 든 벡터는 외곽선을 못 그려요';   // r4 덜한 것 — 안쪽 svg 는 제 viewBox 배율이라 굵기가 어긋난다
+  if ((svg.getAttribute('transform') || '').trim()) return '크기 바꾼(transform) SVG 는 외곽선을 못 그려요';   // r4 덜한 것 — 뿌리 자신의 transform(아래 [transform] 훑기는 후손만)
+  const par = (svg.getAttribute('preserveAspectRatio') || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (par && par !== 'xmidymid' && par !== 'xmidymid meet') return '비율 맞춤이 기본이 아닌 SVG 는 외곽선을 못 그려요';
+  if (svg.querySelector('mask, clipPath, [mask], [clip-path]') || /(^|;)\s*(mask|clip-path)\s*:/i.test(svg.getAttribute('style') || '')) return '마스크·잘라내기가 있는 SVG 는 외곽선을 못 그려요';
+  const scaled = [...svg.querySelectorAll('[transform]')].some((e) => {
+    const t = e.getAttribute('transform') || '';
+    if (/\b(scale|skew[xy]?)\s*\(/i.test(t)) return true;
+    return [...t.matchAll(/matrix\s*\(([^)]*)\)/gi)].some((m) => { const n = m[1].trim().split(/[\s,]+/).map(Number); return !(n.length === 6 && Math.abs(n[0] * n[3] - n[1] * n[2] - 1) < 1e-6 && Math.abs(Math.hypot(n[0], n[1]) - 1) < 1e-6); });
+  });
+  return scaled ? '크기 바꾼(transform) 모양이 있는 SVG 는 외곽선을 못 그려요' : '';
+}
+/* 칠이 «그려지는» 모양만(r2 ④ 계산값) — 그림이 아닌 자리(mask·clipPath·defs·pattern·symbol·marker) 안 · <line>(칠 대상 아님) 은 빼고 ·
+   칠 = 조상까지 물려받은 값 · fill-opacity·opacity = 조상까지 곱 · none/transparent/알파 0 색(#0000 · #rrggbb00 · rgba(…,0) · hsla(…,0)) = 칠 없음.
+   제 stroke 가 «진짜 칠»인 모양만 손 안 댐 — stroke=none(속성·style) 은 «제 선 없음»으로 센다(r2 ②). */
+const _NOT_DRAWN = 'mask,clipPath,defs,pattern,symbol,marker';
+const _own = (e, a) => (e.style?.getPropertyValue(a) || e.getAttribute(a) || '').trim().toLowerCase();
+function _alphaZero(c) {
+  if (c === 'none' || c === 'transparent') return true;
+  const h = /^#([0-9a-f]{4}|[0-9a-f]{8})$/i.exec(c);
+  if (h) return parseInt(h[1].length === 4 ? h[1][3] : h[1].slice(6), 16) === 0;
+  const f = /^(?:rgba|hsla)\([^)]*,\s*([\d.]+%?)\s*\)$/i.exec(c) || /^(?:rgb|hsl)a?\([^)/]*\/\s*([\d.]+%?)\s*\)$/i.exec(c);
+  return !!f && parseFloat(f[1]) === 0;
+}
+function _hasVisibleFill(el, curColor) {
+  let fill = '', fo = 1, op = 1;
+  for (let e = el; e && e.nodeType === 1; e = e.parentNode) {
+    if (!fill) { const f = _own(e, 'fill'); if (f && f !== 'inherit') fill = f; }   // r3 ③ inherit = 부모 값으로
+    const a = _own(e, 'fill-opacity'), b = _own(e, 'opacity');
+    if (a !== '') fo *= parseFloat(a); if (b !== '') op *= parseFloat(b);
+    if (e.localName === 'svg') break;
+  }
+  if (fo === 0 || op === 0) return false;
+  if (fill === 'currentcolor') {   // r3 ③ currentColor = 가장 가까운 color(조상) · 없으면 뿌리 색(block color)
+    fill = '';
+    for (let e = el; e && e.nodeType === 1 && !fill; e = e.parentNode) { const c = _own(e, 'color'); if (c && c !== 'inherit' && c !== 'currentcolor') fill = c; if (e.localName === 'svg') break; }
+    fill = fill || String(curColor || '#000000').toLowerCase();
+  }
+  return !_alphaZero(fill || '#000000');   // SVG 기본 칠 = 검정
+}
+function _outlineSvg(svgStr, color, opacity, width, curColor) {
+  const svg = _parseSvg(svgStr);
+  if (!svg) return svgStr;
+  svg.querySelectorAll([..._SHAPES].filter((t) => t !== 'line').join(',')).forEach((el) => {
+    if (el.closest(_NOT_DRAWN)) return;
+    const own = _own(el, 'stroke');
+    if (own && own !== 'none') return;
+    if (!_hasVisibleFill(el, curColor)) return;
+    el.style?.removeProperty('stroke');
+    el.setAttribute('stroke', color);
+    el.setAttribute('stroke-width', String(width));
+    if (opacity < 1) el.setAttribute('stroke-opacity', String(opacity));
+  });
+  return svg.outerHTML;
+}
+/** r3 A — 그림 줄어듦 ⛔: svg 요소를 굵기 반(m = w/2 화면 px)만큼 상자 밖으로 키우고(inset −m) viewBox 도 같은 비율(m/k)로 넓힌다 → 맞춤 배율 k 그대로 = 내용 크기·자리 그대로 + 바깥 반 그림.
+ *  (균일 맞춤 meet: 제한 축 (W+2m)/(vw+2m/k) = W/vw = k · 다른 축은 ≥ k → 배율 k · 가운데 그대로) · 반환 { vb, sw(사용자 단위 = w/k), m } */
+function _outlineGrow(vb, W, H, w, stretch = false) {
+  const r = (n) => Math.round(n * 1000) / 1000, m = w / 2;
+  /* VECTOR-OUTLINE-STROKE-01 r4 ② — 늘인 벡터(preserveAspectRatio none)는 두 축 배율이 다르다 → 여백도 축마다(m/kx · m/ky) · 굵기 = 화면 px 그대로(모양에 non-scaling-stroke 가 이미 붙음)
+     (W+2m)/(vbW+2m/kx) = kx · (H+2m)/(vbH+2m/ky) = ky → 내용 크기·자리 그대로 */
+  if (stretch) { const kx = W / vb[2], ky = H / vb[3], sx = m / kx, sy = m / ky; return { vb: [vb[0] - sx, vb[1] - sy, vb[2] + 2 * sx, vb[3] + 2 * sy].map(r), sw: r(w), m: r(m) }; }
+  const k = Math.min(W / vb[2], H / vb[3]), s = m / k;
+  return { vb: [vb[0] - s, vb[1] - s, vb[2] + 2 * s, vb[3] + 2 * s].map(r), sw: r(w / k), m: r(m) };
+}
+/** VECTOR-OUTLINE-STROKE-01 r4 ①(지디 ⓐ) — Figma 내보내기 svgPad = 그린 svg 가 상자보다 넓은 여백(굵기 반 · 화면 px) · 외곽선 없으면 0 */
+function vectorOutlinePad(block) { const o = block ? _outlineOf(block) : null; return o ? Math.round(o.width / 2 * 1000) / 1000 : 0; }
+function _rootViewBox(svgStr, W, H) {
+  const m = /<svg\b[^>]*\sviewBox="([^"]*)"/i.exec(svgStr || '');
+  const v = m ? m[1].trim().split(/[\s,]+/).map(Number) : [];
+  return v.length === 4 && v.every(Number.isFinite) && v[2] > 0 && v[3] > 0 ? v : [0, 0, W, H];
+}
+
 function renderVector(block) {
   /* ★렌더가 «유일한» innerHTML 자리다 — 열기 뒤 편집·MCP update·makeVectorBlock(data)·펜 재빌드가 전부 여기로 온다. */
   const svgStr = _cleanVectorSvg(block);
@@ -239,6 +343,19 @@ function renderVector(block) {
   if (stretch) {
     rootOv.preserveAspectRatio = 'none';
     if (!/^<svg\b[^>]*\sstroke-width=/i.test(processed)) rootOv['stroke-width'] = String(parseFloat(block.dataset.strokeK) || 1);   // 굵기 안 적힌 획(기본 1)도 같은 k
+  }
+
+  /* 284 RPQA-NEW-VECTOR-STROKE-FX-01 — 외곽선(data-vb-outline 색 · data-vb-outline-w 화면 px · 지디 261205 ⓐ). ⛔키 없거나 못 믿으면 이 갈래 0 = 옛 그림·옛 바이트 그대로.
+     r1: «보이는 칠 있는 모양»에만 stroke 를 적는다(뿌리 물려받기 ⛔ — 투명 여백 path·mask·clipPath 안 모양까지 받아 아이콘 둘레 네모 · 마스크 커짐) ·
+     늘이기 non-scaling «뒤»에 적는다(그 배율 곱을 안 받게) · 굵기·여백 = _outlineGrow(r3 A — svg 요소·viewBox 를 같은 비율로 키움 · 내용 크기·자리 그대로 · 편집기·PNG 폴백·HTML·Figma 같은 svg). 대상 = vectorOutlineWhy ''(r3 B). 위치 = 가운데만(ⓑ). */
+  const _ol = _outlineOf(block);
+  if (processed && _ol) {
+    const fit = _outlineGrow(_rootViewBox(processed, w, h), w, h, _ol.width, stretch);
+    processed = _outlineSvg(processed, _ol.color, _ol.opacity, fit.sw, color);
+    rootOv.viewBox = fit.vb.join(' ');
+    /* r3 A — svg 요소를 m 만큼 상자 밖으로(flex 가운데 · 음수 여백) · 원본 뿌리 style 은 앞에 그대로 잇는다 */
+    const st0 = (/<svg\b[^>]*\sstyle="([^"]*)"/i.exec(processed) || [])[1] || '';
+    rootOv.style = `${st0 ? st0.replace(/;?\s*$/, ';') : ''}flex:none;width:${w + 2 * fit.m}px;height:${h + 2 * fit.m}px;margin:${-fit.m}px`;
   }
 
   /* SVG 자체에 width/height 100% 강제 — 뿌리 덮어쓰기(opts.root)로. color = currentColor 가 풀릴 값.
@@ -688,7 +805,7 @@ function updateVectorBlock(blockId, partial = {}) {
   // 펜툴 재편집 메타 (검증 최소 — 문자열/길이 가드만)
   if (partial.penNodes !== undefined && partial.penNodes !== null) {
     const s = String(partial.penNodes);
-    if (s.length <= 200000) { block.dataset.penNodes = s; applied.penNodes = s; }
+    if (s.length <= 200000) { block.dataset.penNodes = s; applied.penNodes = s; delete block.dataset.vbOutline; delete block.dataset.vbOutlineW; }   // 284 r1 ⓐ — 펜이 되면 외곽선 키 지움(펜 선과 두 겹 ⛔)
   }
   if (partial.penClosed !== undefined && partial.penClosed !== null) {
     block.dataset.penClosed = String(partial.penClosed); applied.penClosed = block.dataset.penClosed;
@@ -748,7 +865,7 @@ window.placeSvgVectorInSection = placeSvgVectorInSection;   // 붓 섹션 밖(fr
 window.renderVector    = renderVector;
 window.vectorStrokeK   = vectorStrokeK;
 window.setVectorColor  = setVectorColor;   // 색 바꾸기 한 문(prop-vector · MCP update)
-Object.assign(window, { vectorPaintGroups, setVectorGroupColor, vectorStrokeInfo, setVectorStroke, svgToPenData });   // P2 — prop-vector · P5
+Object.assign(window, { vectorPaintGroups, setVectorGroupColor, vectorStrokeInfo, setVectorStroke, svgToPenData, vectorOutlineWhy, vectorOutlineCap, vectorOutlinePad });   // 284 r3 — 패널이 대상·상한을 묻는다   // P2 — prop-vector · P5
 /* ⌘G 묶음 손잡이가 벡터를 늘린다 — 크기 정본은 dataset.w·h 이고 renderVector 가 style 을 그 키로 다시 쓴다(VECTOR-GROUP-SCALE-SNAP-CHECK-01).
    ⛔style 만 쓰면 다음 렌더에 옛 크기로 튄다. 줌(_scaleZoomFromSnap)·그라데이션과 같은 꼴 — «쥔 때 값» d0 에서 재고, 바닥 8px만 · 범위(20~4000)로는 안 조임.
    자리는 벡터가 dataset.x·y 를 안 쓰니 손잡이 바닥 길과 같은 style.left·top + offsetX·Y. */
