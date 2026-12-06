@@ -72,6 +72,11 @@ test('D1·D2·D4·D5 범위 글 블럭 — 순서 · 정렬 자리 · 엔드슬�
   if (!(qi('typography') > -1 && qi('typography') < qi('fill'))) bad.push('12 순서 ' + q.secs.join('>'));
   if (qFont) bad.push('12 Font 라벨 남음');
   if (q.ends[q.ends.length - 1] !== 'FOLD') bad.push('12 접기 끝 아님 ' + q.ends.join(','));
+  /* 12 인용구 가로 정렬 = Typography(지디 12601 덧) · Layout 엔 세로만 · 누름 = 그대로 산다 */
+  const qa = await page.evaluate(() => { const h = document.getElementById('qt-align-group'), v = document.getElementById('qt-valign-group'); return { h: h?.closest('.prop-section[data-sec]')?.dataset.sec, v: v?.closest('.prop-section[data-sec]')?.dataset.sec }; });
+  if (qa.h !== 'typography' || qa.v !== 'layout') bad.push('12 정렬 자리 가로 ' + qa.h + ' · 세로 ' + qa.v);
+  await clickEl(page, "document.querySelector('#qt-align-group [data-al=\"right\"]')");
+  if (!(await page.evaluate(() => document.querySelector('#qt-align-group [data-al="right"]').classList.contains('active')))) bad.push('12 가로 정렬 누름 안 먹음');
   console.log('[T366] 12', JSON.stringify(q));
   expect(bad, '★366 T 실기').toEqual([]);
 });
