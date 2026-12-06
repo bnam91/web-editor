@@ -632,7 +632,7 @@ async function showSectionProperties(sec) {
     </div>
     <div class="sec-mesh-stops" data-corner="${k}" data-mesh-corner="${k}">
       <div class="goya-cp-gradient-bar sec-mesh-bar" id="sec-mesh-${k}-bar" title="더블클릭으로 스톱 추가"><div class="goya-cp-gradient-fill"></div></div>
-      <button type="button" class="goya-cp-grad-stop-del" id="sec-mesh-${k}-del" title="스톱 삭제(최소 2개)">×</button>
+      <button type="button" class="prop-icon-btn goya-cp-grad-stop-del" id="sec-mesh-${k}-del" title="삭제" aria-label="삭제">−</button>
     </div>`).join('') + `
     <div class="goya-cp-grad-hint">모서리마다 · 더블클릭으로 스톱 추가 · 드래그로 위치 이동 · 위 색 칸 = 고른 스톱</div>` : ''}
   `;
@@ -1023,7 +1023,7 @@ async function showSectionProperties(sec) {
       bar.appendChild(t);
     });
     const del = document.getElementById(`sec-mesh-${k}-del`);
-    if (del) del.disabled = st.length <= 2;
+    if (del) { del.disabled = st.length <= 2; del.title = del.disabled ? '스톱이 둘뿐이라 못 뺀다' : '삭제'; }
   };
   MESH_CORNERS.forEach((k, i) => {
     const bar = document.getElementById(`sec-mesh-${k}-bar`);
