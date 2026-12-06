@@ -178,9 +178,9 @@ test.beforeAll(async ({ browser }) => {
       await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
       const hx = document.getElementById('asset-bg-hex');
       const after = window.serializeSectionClone(sec); const keyOpen = ab.dataset.bgColor ?? null; const nameOpen = hx?.value ?? null;   // ＋ 누르기 «전» 값(＋ 가 bgColor 를 쓴다)
-      document.getElementById('asset-fill-add').click();
+      const add = document.getElementById('asset-fill-add'); add?.click();   // ＋ 없으면 양성대조 줄만 빨강(본 단언은 그대로 잼 — 음성대조 675a4bd19 판에서 ＋ 사라져 장면 오류로 덮였음)
       const plus = window.serializeSectionClone(sec);
-      return { reload: before === saved, same: after === before, key: keyOpen, name: nameOpen, plusDiff: plus !== before, plusKey: ab.dataset.bgColor ?? null };
+      return { reload: before === saved, same: after === before, key: keyOpen, name: nameOpen, plusDiff: plus !== before, plusKey: ab.dataset.bgColor ?? null, plusFound: !!add };
     });
   } catch (e) { COL.oldDoc = { err: String(e.message).slice(0, 200) }; }
   await old.close(); await page.close();
@@ -273,7 +273,7 @@ test('G5 옛 문서 키 없는 에셋 — 패널 열기 = 저장 바이트 0 · 
   expect(r.err, '옛 문서 장면 못 엶').toBeUndefined();
   expect(r.reload, '[전제] 다시 넣은 옛 문서 = 저장 HTML 그대로').toBe(true);
   expect([r.same, r.key, r.name], '★옛 문서 패널 열기 = 저장 바이트 0 · 키 null · Image 줄(보이기만)').toEqual([true, null, 'Image']);
-  expect([r.plusDiff, r.plusKey !== null], '[양성대조] ＋ = 칠 생김 → 저장 바이트 바뀜(자가 둔하지 않음)').toEqual([true, true]);
+  expect([r.plusFound, r.plusDiff, r.plusKey !== null], '[양성대조] 머리 ＋ 있음 · ＋ = 칠 생김 → 저장 바이트 바뀜(자가 둔하지 않음)').toEqual([true, true, true]);
 });
 
 test('G4 저장 바뀜 0 — 범위 Fill 블럭 섹션 저장 HTML = 핀', () => {
