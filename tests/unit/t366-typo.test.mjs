@@ -43,3 +43,9 @@ test('S5 간격 = 범위 Typography 만(data-order 꼬리 std) · 토큰만', ()
   assert.match(css, /\.font-picker \{\n  width: 100%;\n  margin-bottom: var\(--ui-space-1\);/, '★옛(범위 밖) 값이 바뀌었다');
   assert.match(loadTextTemplate().buildTextPropsHtml({ ...GOLDEN_STATE, std366: true }), /data-sec="typography"[^>]*data-order="text\+std"|data-order="text\+std"[^>]*id="psec-typography"/, '★표식이 Typography 절에 없다(하네스 = panel 그대로면 빨강 · 렌더러 몫)');
 });
+test('S6 인용구 12(늘 범위) — Typography «Font» 라벨 0(v1.3) · 머리 끝 공용 접기 처음 열림(v1.10)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-quote.js'), 'utf8');
+  const call = /sec\('typography', buildTypographySectionHtml\(\{[\s\S]*?\}\), \{[^}]*\}\)/.exec(src)[0];
+  assert.match(call, /fontLabel: false/, '★인용구 Font 라벨이 남았다');
+  assert.match(call, /\}\), \{ std: true, fold: 'open' \}\)$/, '★인용구 Typography 접기 토글 없음');
+});

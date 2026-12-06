@@ -34,6 +34,7 @@ const read = (page) => page.evaluate(() => {
     gFont: gap(fp, fp && fp.nextElementSibling), gStyle: gap(sg, sg && sg.nextElementSibling) };
 });
 const CASES = [['01 h1', "window.addTextBlock('h1')"], ['04 body', "window.addTextBlock('body')"], ['10 icon-text', "window.addIconTextBlock()"], ['11 bubble', "window.addSpeechBubbleBlock('left')"], ['13 liner', "window.addLinerBlock('arc-up')"]];
+const QUOTE = "window.addQuoteBlock()";
 
 test('D1·D2·D4·D5 범위 글 블럭 — 순서 · 정렬 자리 · 엔드슬롯 · 간격', async ({ page }) => {
   test.setTimeout(240000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
@@ -54,6 +55,17 @@ test('D1·D2·D4·D5 범위 글 블럭 — 순서 · 정렬 자리 · 엔드슬�
   await clickEl(page, "document.querySelector('.prop-section[data-sec=\"typography\"] #txt-align-group [data-align=\"center\"]')");
   const ta = await page.evaluate(() => getComputedStyle(window.__t366.querySelector('[contenteditable]') || window.__t366).textAlign);
   if (ta !== 'center') bad.push('D4 가운데 누름 → 글 정렬 ' + ta);
+  /* 12 인용구 — 순서 · Font 라벨 0 · 접기 끝(정렬 줄 = 인용구는 글 정렬 칸 없음 · 손 0) */
+  await page.evaluate(() => { window.deselectAll?.(); window.addSection(); window.__t366Before = new Set(document.querySelectorAll('.quote-block')); });
+  await page.evaluate((a) => (0, eval)(a), QUOTE);
+  await page.evaluate(() => { window.__t366 = [...document.querySelectorAll('.quote-block')].filter((e) => !window.__t366Before.has(e)).pop(); window.deselectAll?.(); });
+  await clickEl(page, 'window.__t366'); await settle(page);
+  const q = await read(page), qi = (k) => q.secs.indexOf(k);
+  const qFont = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec="typography"] .prop-field-label')].some((l) => l.textContent.trim() === 'Font'));
+  if (!(qi('typography') > -1 && qi('typography') < qi('fill'))) bad.push('12 순서 ' + q.secs.join('>'));
+  if (qFont) bad.push('12 Font 라벨 남음');
+  if (q.ends[q.ends.length - 1] !== 'FOLD') bad.push('12 접기 끝 아님 ' + q.ends.join(','));
+  console.log('[T366] 12', JSON.stringify(q));
   expect(bad, '★366 T 실기').toEqual([]);
 });
 
