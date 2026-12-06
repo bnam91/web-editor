@@ -147,3 +147,14 @@ test('T3 Effects 머리 — 슬라이드 단추가 접기 토글 왼쪽', async 
   expect(r.fo, '접기 토글 없음(fold 판 아님)').toBeGreaterThan(-1);
   expect(r.sl, '★T3 슬라이드 단추가 접기 오른쪽').toBeLessThan(r.fo);
 });
+/* T4(12601 · 탑 판 «10 Icon Y → Component» · A ext 몫): Icon Y 줄(#itb-dy-number · #181 꼴) = Content 절(방향 줄 아래) · Layout 절엔 Gap 만 · 슬라이드 단추 = 그 Content 절 머리 */
+test('T4 아이콘글 Icon Y = Content 절 · 슬라이드 단추 따라감', async ({ page }) => {
+  const id = await setupItb(page);
+  await selectItb(page, id);
+  await expect(page.locator('#itb-dy-number')).toHaveCount(1);
+  const r = await page.evaluate(() => { const n = document.getElementById('itb-dy-number'); const s = n && n.closest('.prop-section[data-sec]');
+    const dir = document.getElementById('itb-dir-group'); const gap = document.getElementById('itb-gap-number');
+    return { sec: s && s.dataset.sec, sameAsDir: !!(s && dir && s.contains(dir)), gapSec: gap && gap.closest('.prop-section[data-sec]')?.dataset.sec, slideHere: !!(s && s.querySelector(':scope > .prop-sec-head .ui-lay-slide')) }; });
+  console.log('[T4]', JSON.stringify(r));
+  expect(r).toEqual({ sec: 'content', sameAsDir: true, gapSec: 'layout', slideHere: true });
+});
