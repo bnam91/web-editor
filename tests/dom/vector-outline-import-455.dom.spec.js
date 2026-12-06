@@ -7,7 +7,7 @@
  *   I3 [지킴] 펜으로 그린(선 있는) 벡터 = 옛 Stroke 편집(굵기 칸 vb-stroke-w-num · ＋ 없음)
  *   I4 ★가져온 칠만 펜 벡터 — 점 바꿈(updateVectorBlock penNodes · MCP 길) 뒤에도 외곽선 키 그대로(선 있는 펜만 지움)
  * 덤(같은 리뷰)
- *   D1 ★칠 rgba(0,0,0)(알파 없는 셋) = 보이는 칠 → 외곽선 그려짐(옛 거름이 파랑 0 을 알파로 읽음)
+ *   D1 ★칠 rgba(255,0,0)(알파 없는 셋 · 파랑 0 · 검정은 칠 걷기가 먼저 고쳐 써 안 걸림 c84r2) = 보이는 칠 → 외곽선 그려짐(옛 거름이 파랑 0 을 알파로 읽음)
  *   D2 ★MCP 읽기 = 그리는 것과 같은 판정 — 대상 밖(mask) 벡터에 키가 있어도 outline 없음 · 상한 넘는 키 = 그린 굵기
  *   D3 ★패널에서 상자를 키우면 외곽선 굵기 상한도 따라 큼(열 때 얼린 상한 = 낡음)
  * 길 = 진짜 클릭(벡터 고르기 · ＋) · 장면 준비만 evaluate. ⛔고정 대기 0. */
@@ -16,16 +16,16 @@ const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
 const FILL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z" fill="#000000"/></svg>';   // 칠만 · 한 경로 = P5 펜 바꿈 꼴
 
-async function scene(page, make) {
+async function scene(page, make, arg) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   await page.evaluate(() => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); return window.addSection(); });
-  await page.evaluate(make);
+  await page.evaluate(make, arg);
   await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));
   return errs;
 }
-const importFill = (svg) => () => { const s = document.querySelector('#canvas .section-block'); s.id = 'sV'; window.deselectAll(); window.selectSection(s);
-  const b = window.addVectorFromSvgText(svg, 'SVG'); b.id = 'V'; window.deselectAll(); window.clearHistory?.(); };
+const importFill = (svg) => { const s = document.querySelector('#canvas .section-block'); s.id = 'sV'; window.deselectAll(); window.selectSection(s);
+  const b = window.addVectorFromSvgText(svg, 'SVG'); b.id = 'V'; window.deselectAll(); window.clearHistory?.(); };   // page.evaluate 는 클로저를 못 넘긴다 — svg 는 인자로
 async function pick(page) {
   const r = await page.evaluate(() => { const e = document.getElementById('V'); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
   await page.mouse.click(r[0], r[1]);
@@ -38,7 +38,7 @@ const savedV = (page) => page.evaluate(() => { const d = JSON.parse(window.seria
   const t = document.createElement('template'); t.innerHTML = p.canvas; const v = t.content.getElementById('V'); return v ? v.outerHTML : null; });
 
 test('I1 ★가져온 칠만 SVG(펜 벡터로 바뀜) — Stroke 절 + 머리 ＋', async ({ page }) => {
-  const errs = await scene(page, importFill(FILL_SVG));
+  const errs = await scene(page, importFill, FILL_SVG);
   expect((({ pen, penStroke }) => ({ pen, penStroke }))(await vstate(page)), '[전제] 가져오기 = 펜 벡터 · 선 없음').toEqual({ pen: true, penStroke: 'none' });
   await pick(page);
   await expect(page.locator('#panel-right .prop-section[data-sec="stroke"] #vb-stroke-on'), '★가져온 칠만 벡터에도 Stroke ＋').toHaveCount(1, { timeout: 3000 });
@@ -46,7 +46,7 @@ test('I1 ★가져온 칠만 SVG(펜 벡터로 바뀜) — Stroke 절 + 머리 �
 });
 
 test('I2 ★가져온 칠만 SVG — ＋ = 키 둘 · 렌더 stroke · 저장 · 다시 열기 그대로', async ({ page }) => {
-  const errs = await scene(page, importFill(FILL_SVG));
+  const errs = await scene(page, importFill, FILL_SVG);
   await pick(page);
   await expect(page.locator('#vb-stroke-on'), '★Stroke ＋ 단추 있음').toHaveCount(1, { timeout: 3000 });
   await page.locator('label:has(#vb-stroke-on)').click();
@@ -84,7 +84,7 @@ const mcpOutline = (page) => page.evaluate(() => { const v = document.getElement
   for (const s of secs) for (const b of (s?.blocks || [])) if (b.blockId === 'vb_d2') return b.summary?.outline ?? null; return '없음'; });
 
 test('I4 ★가져온 칠만 펜 벡터 — 점 바꿈(updateVectorBlock penNodes) 뒤에도 외곽선 키 그대로', async ({ page }) => {
-  const errs = await scene(page, importFill(FILL_SVG));
+  const errs = await scene(page, importFill, FILL_SVG);
   await pick(page);
   await expect(page.locator('#vb-stroke-on'), '★Stroke ＋ 단추 있음').toHaveCount(1, { timeout: 3000 });
   await page.locator('label:has(#vb-stroke-on)').click();
@@ -96,8 +96,8 @@ test('I4 ★가져온 칠만 펜 벡터 — 점 바꿈(updateVectorBlock penNode
   expect(errs).toEqual([]);
 });
 
-test('D1 ★칠 rgba(0,0,0)(알파 없는 셋) = 보이는 칠 → 외곽선 그려짐', async ({ page }) => {
-  const errs = await sceneSvg(page, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z" fill="rgba(0,0,0)"/><path d="M4 4h4v4H4z" fill="rgba(0,0,0,0)"/></svg>');
+test('D1 ★칠 rgba(255,0,0)(알파 없는 셋 · 파랑 0 · 검정은 칠 걷기가 먼저 고쳐 써 안 걸림 c84r2) = 보이는 칠 → 외곽선 그려짐', async ({ page }) => {
+  const errs = await sceneSvg(page, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z" fill="rgba(255,0,0)"/><path d="M4 4h4v4H4z" fill="rgba(255,0,0,0)"/></svg>');
   await page.evaluate(() => { const b = document.getElementById('V'); b.dataset.vbOutline = '#ff0000'; b.dataset.vbOutlineW = '4'; window.renderVector(b); });
   const st = await page.evaluate(() => [...document.querySelectorAll('#V .vb-inner svg path')].map((e) => getComputedStyle(e).stroke !== 'none'));
   expect(st, '★알파 없는 rgba 셋 = 외곽선 · 알파 0 = 안 그림').toEqual([true, false]);
