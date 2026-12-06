@@ -6,6 +6,8 @@
  *   I4 다시 누름 = 접힘(잠금): 오른 = 왼(옛 잠금 동작) · padXLinked '1'
  *   I5 [지킴] 펼침/접힘 오가도(손 안 댐) 상하·좌우 값 · 저장 바이트 그대로
  *   I6 태그(06) = 좌우 쪽(좌우 칸 · 왼·오 · 엔드슬롯) 안 보임 · 상하 칸 보임(옛 A8 그대로)
+ *   I8(태양 리뷰 ⓑ · 지디) 태그 + 풂 저장(padXLinked '0') = 접힌 한 줄 꼴(상하 칸 + 라벨 «Padding») · 펼침 네 칸 안 보임(라벨 없는 위·아래만 남던 것) · 저장 키 그대로
+ *      · 태그 상하 칸 라벨 = «Padding»(옛 A8 상하 줄 라벨 · 좌우 칸이 숨어 첫 칸이 상하) · 펼친 본문 → 태그 바꿈 = 접힌 꼴 · 다시 본문 = 펼침 돌아옴
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --retries=0 tests/dom/text-pad-indiv-366.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
@@ -77,6 +79,7 @@ test('I5 [지킴] 펼침/접힘 오가도(손 안 댐) 값·저장 바이트 그
 test('I6 태그(06) = 좌우 쪽 안 보임 · 상하 칸 보임(옛 A8)', async ({ page }) => {
   const errs = await scene(page, 'label');
   expect([await vis(page, 'txt-ph-number'), await vis(page, 'txt-ph-chain'), await vis(page, 'txt-pv-number')], '★태그 = 좌우 칸·엔드슬롯 안 보임 · 상하 보임').toEqual([false, false, true]);
+  expect(await page.evaluate(() => document.getElementById('txt-pv-number')?.closest('.ui-s2-cell')?.querySelector(':scope > span')?.textContent ?? null), '★태그 상하 칸 라벨 = Padding(옛 A8 상하 줄 라벨 · I8)').toBe('Padding');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -91,5 +94,25 @@ test('I7 펼친 채 위 칸 고침 = 이력 한 칸 · ⌘Z 한 번 = 위·아�
   const z = await page.evaluate(() => { const tb = [...document.querySelectorAll('#canvas .text-block')].pop(); return [tb.style.paddingTop, tb.style.paddingBottom, tb.dataset.padXLinked ?? null]; });
   console.log('[I7 ⌘Z]', JSON.stringify(z));
   expect(z, '★⌘Z 한 번 = 위·아래 같이 10 · 저장 키(풂) 그대로').toEqual(['10px', '10px', '0']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('I8 태그 + 풂 저장 = 접힌 꼴(상하 + Padding 라벨) · 펼침 칸 안 보임 · 타입 바꿈 오감', async ({ page }) => {
+  const errs = await scene(page);
+  const lab = () => page.evaluate(() => document.getElementById('txt-pv-number')?.closest('.ui-s2-cell')?.querySelector(':scope > span')?.textContent ?? null);
+  const four = () => Promise.all(['txt-pl-number', 'txt-pt-number', 'txt-pr-number', 'txt-pb-number'].map((id) => vis(page, id)));
+  await page.click('#txt-ph-chain'); await raf(page);
+  expect(await four(), '[전제] 본문 펼침 = 네 칸').toEqual([true, true, true, true]);
+  await page.click('#panel-right .prop-type-btn[data-cls="tb-label"]'); await raf(page);
+  const a = { pv: await vis(page, 'txt-pv-number'), four: await four(), lab: await lab(), linked: await page.evaluate(() => [...document.querySelectorAll('#canvas .text-block')].pop().dataset.padXLinked ?? null) };
+  console.log('[I8 태그로]', JSON.stringify(a));
+  expect(a, '★펼친 본문 → 태그 = 접힌 꼴(상하 보임 · 라벨 Padding · 네 칸 안 보임) · 저장 키 그대로').toEqual({ pv: true, four: [false, false, false, false], lab: 'Padding', linked: '0' });
+  await show(page);
+  const b = { pv: await vis(page, 'txt-pv-number'), four: await four(), lab: await lab() };
+  console.log('[I8 다시 그림]', JSON.stringify(b));
+  expect(b, '★태그 + 풂 저장 다시 그림 = 접힌 꼴 · 라벨 Padding').toEqual({ pv: true, four: [false, false, false, false], lab: 'Padding' });
+  await page.click('#panel-right .prop-type-btn[data-cls="tb-body"]'); await raf(page);
+  const c = { four: await four(), pv: await vis(page, 'txt-pv-number'), lab: await lab(), btn: await vis(page, 'txt-ph-chain') };
+  expect(c, '★다시 본문 = 펼침 돌아옴 · 상하 라벨 빈칸 · 단추 보임').toEqual({ four: [true, true, true, true], pv: false, lab: '', btn: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
