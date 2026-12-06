@@ -55,7 +55,8 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
 
       const labelSection = document.getElementById('label-style-section');
       if (labelSection) labelSection.style.display = cls === 'tb-label' ? 'block' : 'none';
-      const _phWrap = document.getElementById('txt-ph-wrap'); if (_phWrap) _phWrap.hidden = cls === 'tb-label';   // A8 — 태그일 땐 글 좌우패딩 숨김(템플릿과 같은 규칙)
+      const _phWrap = document.getElementById('txt-ph-wrap'); if (_phWrap) _phWrap.hidden = cls === 'tb-label';
+      document.querySelectorAll('#panel-right [data-ph]').forEach((e) => { e.style.display = cls === 'tb-label' ? 'none' : ''; });   // 366 L — 표준 패딩 꼴의 좌우 쪽(좌우 칸 · 왼·오 · 엔드슬롯)도 같은 A8 규칙   // A8 — 태그일 땐 글 좌우패딩 숨김(템플릿과 같은 규칙)
       const _pxWrap = document.getElementById('txt-label-padx-wrap');   // 알약 안쪽 좌우 패딩 줄 — 라벨일 때만
       if (_pxWrap) _pxWrap.style.display = cls === 'tb-label' && contentEl.dataset.shape !== 'circle' ? 'block' : 'none';
       if (_pxWrap && cls === 'tb-label') {
