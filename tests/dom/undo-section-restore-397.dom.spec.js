@@ -15,7 +15,8 @@ async function setup(page) {
   await page.evaluate((PNG) => {
     const c = document.getElementById('canvas');
     c.querySelectorAll('.section-block').forEach((s) => s.remove());
-    const sec = (id, inner, attrs = '') => `<div class="section-block" id="${id}" data-section="1"${attrs}><div class="section-hitzone"></div><div class="section-inner" style="padding-left: 32px; padding-right: 32px;">${inner}</div></div>`;
+    /* 섹션 번호 = 앱이 다시 매기는 값(1~4) — 같은 "1" 이면 ⌘Z 가 번호를 고쳐 안 간 섹션 바이트가 바뀌어 안전길로 떨어진다(c93 실측) */
+    const sec = (id, inner, attrs = '') => `<div class="section-block" id="${id}" data-section="${id.slice(-1)}"${attrs}><div class="section-hitzone"></div><div class="section-inner" style="padding-left: 32px; padding-right: 32px;">${inner}</div></div>`;
     const text = (id, t) => `<div class="row" data-layout="stack"><div class="text-block" data-type="text" id="${id}"><div class="tb-body" contenteditable="false">${t}</div></div></div>`;
     const asset = `<div class="row" data-layout="stack"><div class="asset-block has-image" id="u397img" data-align="center"><div class="asset-img-clip"><img class="asset-img" src="${PNG}"></div></div></div>`;
     c.insertAdjacentHTML('beforeend', sec('u397s1', text('u397t1', '하나')) + sec('u397s2', asset)
