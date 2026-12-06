@@ -15,6 +15,10 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, pinnedBoot } = require('./_root-harness.js');
 const PIN = '4d5fa12d2';
+/* 핀 둘(바탕만 옮김 · 단언 무변 · 대성 261206): T 갈래 머지(cba038b05)로 글·인용구·72 패널이 Fill 밖(Typography·Layout)도 바뀜 → 그 상태 핀 = T 머리 ff1b14a29(F 없음 · 880 의 벡터 줄 손 0)
+   나머지 = 4d5fa12d2 그대로. 두 핀 다 이 가지 역사 안. */
+const PIN_T = 'ff1b14a29';
+const T_STATES = ['01', '02', '03', '04', '05', '06', '07', '08', '10', '11', '12', '13', '72'];
 const STATES = [
 ['01','text-h1',"addTextBlock('h1')",'text-block'],['02','text-h2-heading',"addTextBlock('h2')",'text-block'],
 ['03','text-h3',"addTextBlock('h3')",'text-block'],['04','text-body',"addTextBlock('body')",'text-block'],
@@ -119,20 +123,21 @@ test.beforeAll(async ({ browser }) => {
   const seeded = () => { let s = 1; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; window.__ctsSeed = (k) => { s = k | 0; }; };
   await page.setViewportSize({ width: 1500, height: 1100 });
   const old = await browser.newPage(); await old.setViewportSize({ width: 1500, height: 1100 });
-  await page.addInitScript(seeded); await old.addInitScript(seeded);
-  const pin = pinnedBoot(PIN);
-  const errsA = await bootApp(page); const errsO = await pin(old);
+  const oldT = await browser.newPage(); await oldT.setViewportSize({ width: 1500, height: 1100 });
+  await page.addInitScript(seeded); await old.addInitScript(seeded); await oldT.addInitScript(seeded);
+  const pin = pinnedBoot(PIN), pinT = pinnedBoot(PIN_T);
+  const errsA = await bootApp(page); const errsO = [...await pin(old), ...await pinT(oldT)];
   const fontsIn = (pg) => pg.evaluate(async () => { await Promise.all([...document.fonts].map((f) => f.load().catch(() => null))); await document.fonts.ready; return [...document.fonts].filter((f) => f.status === 'loaded').length + '/' + document.fonts.size; });
-  expect(await fontsIn(page), '[전제] 두 페이지 실린 글꼴 수 같음').toBe(await fontsIn(old));
+  expect(await fontsIn(page), '[전제] 두 페이지 실린 글꼴 수 같음').toBe(await fontsIn(old)); expect(await fontsIn(oldT), '[전제] T 핀 글꼴 수 같음').toBe(await fontsIn(old));
   const errs = [];
   for (const st of STATES) {
     try {
-      const o = await runState(old, st); const a = await runState(page, st);
+      const o = await runState(T_STATES.includes(st[0]) ? oldT : old, st); const a = await runState(page, st);
       ROWS[st[0]] = { name: st[1], a, o, probe: FILL.includes(st[0]) ? await foldProbe(page, st[0]) : null };
     } catch (e) { errs.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 200)); }
   }
-  await old.close(); await page.close();
-  console.log(`DBG 핀 덮은 파일 ${pin.overlaySize} · 잰 상태 ${Object.keys(ROWS).length}/${STATES.length}`);
+  await old.close(); await oldT.close(); await page.close();
+  console.log(`DBG 핀 덮은 파일 ${pin.overlaySize}(${PIN}) · ${pinT.overlaySize}(${PIN_T}) · 잰 상태 ${Object.keys(ROWS).length}/${STATES.length}`);
   Object.assign(COL, { errs, errsA, errsO });
 });
 
