@@ -282,7 +282,7 @@ function _updateHandlePositions() {
   if (!overlay || !_overlayFrame) return;
   /* ★읽기를 다 끝낸 뒤 쓴다 — 핸들 하나 쓸 때마다 다음 읽기가 강제 레이아웃을 냈다(rAF 한 번에 약 15회 · 405 프레임 판 프레임당 약 20ms).
      쓰는 것은 오버레이 핸들 자리뿐이라 프레임 좌표는 안 바뀐다 ⇒ 값은 그대로다. 시험: handle-raf-read-write-lag. */
-  if (_overlayFrame.dataset?.layout === 'grid') window.frameGridHandlesPosition?.(overlay, _overlayFrame);   // 그리드 경계 손잡이(P2 B3 · 읽고 쓰기를 제 안에서 끝낸다)
+  if (_overlayFrame.dataset?.layout === 'grid' || _overlayFrame.dataset?.gridCell === 'true') window.frameGridHandlesPosition?.(overlay, _overlayFrame);   // 12690 + 칸 고름(거터 = 그 호스트 것 · frame-grid.js 가 칸 → 호스트)   // 그리드 경계 손잡이(P2 B3 · 읽고 쓰기를 제 안에서 끝낸다)
   const writes = [];
   const place = (h, c, half) => writes.push([h, c.y - half, c.x - half]);
   const HALF = 3.5;
