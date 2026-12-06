@@ -290,7 +290,8 @@ function _installLaySlide(panel) {
     const rows = [...sec.querySelectorAll('[data-lay-slide]')].filter((r) => r.closest('.prop-section[data-sec]') === sec);
     if (!rows.length) continue;
     const head = sec.querySelector(':scope > .prop-sec-head');
-    if (head && !head.querySelector('.ui-lay-slide')) head.insertAdjacentHTML('beforeend', `<button type="button" class="prop-chain-btn ui-lay-slide${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" title="슬라이드 모드 — 숫자 칸을 슬라이더로(다시 누르면 숫자 칸만)">${LAY_SLIDE_ICON}</button>`);
+    const fold = head?.querySelector(':scope > .ui-fold');   // 공용 접기 토글 있으면 그 왼쪽(Layout 묶음 v1.20 · 위 묶음 머리와 같은 규칙)
+    if (head && !head.querySelector('.ui-lay-slide')) (fold || head).insertAdjacentHTML(fold ? 'beforebegin' : 'beforeend', `<button type="button" class="prop-chain-btn ui-lay-slide${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" title="슬라이드 모드 — 숫자 칸을 슬라이더로(다시 누르면 숫자 칸만)">${LAY_SLIDE_ICON}</button>`);
     if (on) rows.forEach((r) => _slideTargets(r).forEach(_addSlider));
   }
 }
