@@ -638,8 +638,8 @@ function enhanceLinerPropPanel(block) {
       propPanel.querySelector('#lnr-fontsize')?.remove(); propPanel.querySelector('#lnr-ls-col')?.remove();
       szStd.insertAdjacentHTML('afterend', `<input type="number" class="prop-number prop-number-select" id="lnr-fontsize" min="${LNR_FONT_MIN}" max="${LNR_FONT_MAX}" value="${curFont}" aria-label="글자크기" title="글자크기" style="flex:1 1 0;min-width:0">`);
       lhRow.insertAdjacentHTML('beforeend', _lnrStd.lsCol({ colAttrs: ' id="lnr-ls-col"', id: 'lnr-letterspacing', min: LINER_LS_MIN, max: LINER_LS_MAX, value: cfg.letterSpacing }));
-      const LWHY = '곡선 글은 글을 한 줄 곡선(textPath)으로 그려서 이 칸을 못 받아요 — 글자 꾸밈(밑줄·취소선·형광펜·점·글로우)·줄간격';
-      tyStd.querySelectorAll('[id$="-underline-btn"], [id$="-strike-btn"], [id$="-highlight-btn"], [id$="-dot-btn"], [id$="-glow-btn"], input[aria-label="줄간격"], [id$="-code-fold-toggle"]').forEach((e) => { e.disabled = true; e.setAttribute('aria-disabled', 'true'); e.title = LWHY; });
+      const LWHY = '곡선 글은 글을 한 줄 곡선(textPath)으로 그려서 이 칸을 못 받아요 — 글자 꾸밈(굵게·기울임·밑줄·취소선·형광펜·점·글로우)·줄간격 · 굵기는 위 굵기 칸으로';
+      tyStd.querySelectorAll('[id$="-bold-btn"], [id$="-italic-btn"], [id$="-underline-btn"], [id$="-strike-btn"], [id$="-highlight-btn"], [id$="-dot-btn"], [id$="-glow-btn"], input[aria-label="줄간격"], [id$="-code-fold-toggle"]').forEach((e) => { e.disabled = true; e.setAttribute('aria-disabled', 'true'); e.title = LWHY; });
     } else {
       const tb = propPanel.querySelector('.prop-section[data-sec="typography"] .prop-sec-body');
       (tb || propPanel.querySelector('#liner-controls-section .prop-sec-body'))?.insertAdjacentHTML('afterbegin', typoHtml);
