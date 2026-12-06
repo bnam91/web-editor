@@ -73,3 +73,12 @@ test('S9 13 라이너 B·I = 흐림(지디 판정 · 탑-fill 판독 2e88144c0: 
   for (const s of ['[id$="-bold-btn"]', '[id$="-italic-btn"]']) assert.ok(dim[1].includes(s), '★흐림에 없음 ' + s);
   assert.doesNotMatch(dim[1], /weight/, '★굵기 select 까지 흐림');
 });
+
+test('S10 앱 칸 id 다중집합 ⊇ 바탕(지디 · 현빈 12595 «앱에만 있는 건 걷지 않음») — 글·라이너·아이콘글·말풍선 std366 판에 사라진 칸 0 · 절 틀 id(psec-*)만 뺌(Text align 이 떠난 빈 Layout 몸)', () => {
+  const t = loadTextTemplate();
+  const ids = (h) => { const c = {}; for (const m of h.matchAll(/\sid="([^"]+)"/g)) if (!m[1].startsWith('psec-')) c[m[1]] = (c[m[1]] || 0) + 1; return c; };
+  for (const v of [{}, { isLiner: true }, { isIconText: true }, { isSpeechBubble: true }]) {
+    const st = { ...GOLDEN_STATE, ...v }, a = ids(t.buildTextPropsHtml(st)), b = ids(t.buildTextPropsHtml({ ...st, std366: true }));
+    assert.deepEqual(Object.keys(a).filter((k) => (b[k] || 0) < a[k]), [], '★사라진 앱 칸 ' + JSON.stringify(v));
+  }
+});
