@@ -62,7 +62,7 @@ const bgOf = (page, id) => page.evaluate((i) => getComputedStyle(document.getEle
 /* 켜는 문이 없으면 30초 기다리지 않고 «없다»로 멈춘다(고치기 전 판의 빨강이 이 한 줄에서 서게) */
 const clickTone = async (page) => {
   expect(await page.locator('#asset-checker-tone-on').count(), '★전제 — 에셋 패널에 «체커 어둡게» 토글이 없다').toBe(1);
-  await page.click('label.ui-check:has(#asset-checker-tone-on)');   /* 1120b A5 — 라디오 → 토글(겉 label 을 누른다 · 내용 자르기와 같은 꼴) */
+  await page.click('#asset-checker-tone-on');   /* 366 F 라 12354 — 체크 → 단추(꼴만 · 뜻 무변) · 옛: 1120b A5 겉 label.ui-check 누름 */
 };
 const openAsset = async (page, id) => {
   await page.evaluate((i) => window.showAssetProperties(document.getElementById(i)), id);
@@ -89,7 +89,7 @@ test('T1 ⑴ 양성 — 에셋 라디오 켬 → 그 에셋 배경만 #7c7c7c·#
   expect(r.a).toContain(RGB(DARK_B));
   expect(r.b, '★안 켠 에셋까지 어두워졌다').toContain(RGB(LIGHT_A));
   expect(r.rootA, '★:root 큰 쌍이 바뀌었다 — 에셋 범위가 아니라 전역이다').toBe(LIGHT_A);
-  await page.click('label.ui-check:has(#asset-checker-tone-on)');   // 1120b A5 — 같은 토글을 다시 눌러 끔
+  await page.click('#asset-checker-tone-on');   // 같은 단추를 다시 눌러 끔(366 F 라 12354 · 옛 1120b A5 토글)
   expect(await page.evaluate(() => document.getElementById('akA').dataset.checkerTone ?? null)).toBeNull();
   expect(await bgOf(page, 'akA')).toContain(RGB(LIGHT_A));
   expect(errs).toEqual([]);
@@ -140,7 +140,7 @@ test('T4 ⑷ 라디오 그룹 — 섹션 토글과 에셋 토글이 한 문서�
   await clickTone(page);
   const r = await page.evaluate(() => {
     const a = document.getElementById('asset-checker-tone-on');
-    return { secRadio: document.querySelectorAll('input[name="sec-checker-tone"]').length, assetName: a?.name, assetOn: a?.checked,
+    return { secRadio: document.querySelectorAll('input[name="sec-checker-tone"]').length, assetName: a?.name, assetOn: a?.getAttribute('aria-pressed') === 'true',   // 366 F 라 12354 — 단추 켬 = aria-pressed
              secTone: document.getElementById('akS2').dataset.checkerTone ?? null };
   });
   expect(r.secRadio, '★섹션 톤 라디오가 되살아났다').toBe(0);
@@ -157,8 +157,8 @@ test('T5 입구 — 빈 에셋엔 조건 없는 줄 하나 · 이미지 있는 �
   const empty = await page.evaluate(() => ({
     n: document.querySelectorAll('#asset-checker-tone-on').length,
     nOff: document.querySelectorAll('#asset-checker-tone-off').length,   // 1120b A5 — 끔 라디오 없음(토글 하나)
-    offChecked: document.getElementById('asset-checker-tone-on')?.checked === false,
-    label: document.getElementById('asset-checker-tone-on')?.closest('.ui-check')?.querySelector('.ui-check-label')?.textContent.trim() ?? null,   // ★기대 바뀜(check 이관) — 이름 = 체크 옆 글
+    offChecked: document.getElementById('asset-checker-tone-on')?.getAttribute('aria-pressed') === 'false',   // 366 F 라 12354 — 끔 = aria-pressed false
+    label: document.getElementById('asset-checker-tone-on')?.textContent.trim() ?? null,   // 366 F 라 12354 — 이름 = 단추 글(옛: 체크 옆 .ui-check-label)
   }));
   expect(empty).toEqual({ n: 1, nOff: 0, offChecked: true, label: '체커 어둡게' });
   await page.evaluate(() => { const ab = document.getElementById('akB'); ab.classList.add('has-image'); window.showAssetProperties(ab); });

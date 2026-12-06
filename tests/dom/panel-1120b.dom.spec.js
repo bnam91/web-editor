@@ -190,14 +190,14 @@ test('P4 Frame — X/Y = 텍스트 Position 두 칸(prop-lhls-row > .prop-icon-i
 test('A5 Asset — «체커 어둡게» = 「내용 자르기」와 같은 토글(.prop-toggle 체크박스) · 켬/끔 = dark/키 없음', async ({ page }) => {
   const errs = await open(page, 'asset');
   const r = await page.evaluate(() => {
-    const t = document.getElementById('asset-checker-tone-on'), clip = document.getElementById('asset-clip-toggle');
-    const shape = (e) => `${e?.type}:${e?.parentElement?.className}:${!!e?.parentElement?.querySelector('.prop-toggle-track')}`;
-    const same = shape(t) === shape(clip);
-    t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); const on = window.__b.dataset.checkerTone ?? null;
-    t.checked = false; t.dispatchEvent(new Event('change', { bubbles: true })); const off = window.__b.dataset.checkerTone ?? null;
-    return { same, radios: document.querySelectorAll('#panel-right input[name="asset-checker-tone"]').length, on, off };
+    /* 366 F 라 12354(대성 ②) — 꼴만 바꿈: 체크박스 토글 → [체커 | 단추] 줄(aria-pressed) · 뜻 무변(켬 = dark · 끔 = 키 없음) */
+    const t = document.getElementById('asset-checker-tone-on');
+    const form = `${t?.tagName}:${t?.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim()}`;
+    t.click(); const on = window.__b.dataset.checkerTone ?? null; const pOn = t.getAttribute('aria-pressed');
+    t.click(); const off = window.__b.dataset.checkerTone ?? null; const pOff = t.getAttribute('aria-pressed');
+    return { form, radios: document.querySelectorAll('#panel-right input[name="asset-checker-tone"]').length, on, off, pOn, pOff };
   });
-  expect(r).toEqual({ same: true, radios: 0, on: 'dark', off: null });
+  expect(r).toEqual({ form: 'BUTTON:체커', radios: 0, on: 'dark', off: null, pOn: 'true', pOff: 'false' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
