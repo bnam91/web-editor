@@ -201,3 +201,10 @@ test('X1 23 선 · 24 화살표 · 34 간격 — 머리 접기 토글', async ({
     }
   }
 });
+/* X2(지디 OK · Q4 꼴): 23·24 Stroke 절 = «표준과 다름» 표식(data-std-diff · 표준 = ＋ 흐림 못 끔 · 앱 = 선 끔 남김) · 다른 블럭 Stroke 엔 없음 */
+test('X2 23·24 Stroke «표준과 다름» 표식 · 04 엔 없음', async ({ page }) => {
+  test.setTimeout(120000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
+  const mark = () => page.evaluate(() => document.querySelector('#panel-right .prop-section[data-sec="stroke"]')?.getAttribute('data-std-diff') || null);
+  for (const st of pickStates(['23', '24', '04'])) { await runState(page, st); const m = await mark(); console.log('[X2]', st[0], m);
+    if (st[0] === '04') expect.soft(m, '[지킴] 04 표식 없음').toBe(null); else expect.soft(m, `★X2 ${st[0]} 표식`).toBeTruthy(); }
+});
