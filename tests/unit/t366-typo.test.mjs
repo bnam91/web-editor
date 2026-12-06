@@ -1,0 +1,39 @@
+/* t366-typo.test.mjs — 366 갈래 T(현빈 12581 · 지디 261206 Q2) · 8910 typography_v1.11 = 글 패널 Typography
+ *   S1 Text align 통째 옮김: Layout 몸에 #txt-align-group 0 · Typography 몸 맨 아래 «Text alignment» 라벨 + 한 줄 [가로 3(#txt-align-group · id 그대로 · data-align) | 세로 3(Align top/middle/bottom · disabled · aria-disabled · title 0 — v1.5)]
+ *   S2 Typography 머리 끝 공용 접기 토글(366 ⑯ · 처음 열림 = v1.10 note)
+ *   S3 옵트인 — std366 없으면 옛 바이트(정렬 Layout · 접기 0)
+ *   S4 prop-text.js 가 범위(compTabInScope)로 std366 을 넘김 */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const _req = createRequire(import.meta.url);
+const { loadTextTemplate, GOLDEN_STATE, ROOT } = _req('./_text-template-harness.js');
+const secOf = (html, k) => { const m = new RegExp(`<div class="prop-section[^"]*" data-sec="${k}"[\\s\\S]*?(?=\\n    <div class="prop-section|$)`).exec(html); return m ? m[0] : ''; };
+
+test('S1 Text align → Typography 맨 아래 한 줄 [가로 3 | 세로 3] · Layout 에 0', () => {
+  const html = loadTextTemplate().buildTextPropsHtml({ ...GOLDEN_STATE, std366: true });
+  assert.doesNotMatch(secOf(html, 'layout'), /txt-align-group/, '★Layout 몸에 Text align 이 남았다');
+  const ty = secOf(html, 'typography');
+  assert.match(ty, /<span class="prop-field-label"[^>]*>Text alignment<\/span>\s*<div class="prop-row" data-typo-align=""/, '★«Text alignment» 라벨 + 정렬 줄이 없다');
+  const row = /<div class="prop-row" data-typo-align=""[\s\S]*$/.exec(ty)[0];
+  assert.match(row, /id="txt-align-group"[^>]*role="group" aria-label="Text align"/, '★가로 묶음 id·이름');
+  assert.deepEqual([...row.matchAll(/data-align="(\w+)"/g)].map((m) => m[1]), ['left', 'center', 'right'], '★가로 3(앱 단추 그대로)');
+  assert.deepEqual([...row.matchAll(/aria-label="(Align \w+)"/g)].map((m) => m[1]), ['Align left', 'Align center', 'Align right', 'Align top', 'Align middle', 'Align bottom']);
+  assert.equal((row.match(/disabled aria-disabled="true"/g) || []).length, 3, '★세로 3 = 흐림(앱 기능 0)');
+  assert.doesNotMatch(row, /title="Align (top|middle|bottom)/, '★세로 단추 title(지은 설명) = 0(v1.5)');
+});
+test('S2 Typography 머리 끝 공용 접기 토글 — 처음 열림', () => {
+  const ty = secOf(loadTextTemplate().buildTextPropsHtml({ ...GOLDEN_STATE, std366: true }), 'typography');
+  assert.match(ty, /data-fold-for="psec-typography"[^>]*aria-expanded="true"/, '★접기 토글 없음 또는 처음 접힘');
+});
+test('S3 옵트인 — std366 없으면 옛 꼴(정렬 Layout · 접기 0)', () => {
+  const html = loadTextTemplate().buildTextPropsHtml(GOLDEN_STATE);
+  assert.match(secOf(html, 'layout'), /id="txt-align-group"/);
+  assert.doesNotMatch(html, /data-typo-align|data-fold-for="psec-typography"/);
+});
+test('S4 prop-text.js — 범위 블럭만 std366', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-text.js'), 'utf8');
+  assert.match(src, /std366: compTabInScope\(tb\)/, '★prop-text.js 가 범위로 std366 을 안 넘긴다');
+});
