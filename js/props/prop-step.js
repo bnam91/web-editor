@@ -60,7 +60,7 @@ export function showStepProperties(block, activeIdxArg) {
       <div class="stb-prop-item" data-sec-item data-idx="${i}">
         <div class="prop-row" style="align-items:center">
           <span class="prop-label" style="font-weight:600">스텝 ${i + 1}</span>
-          <button class="prop-btn prop-btn-danger stb-del-btn" data-idx="${i}" style="margin-left:auto" title="삭제"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><polyline points="1,3 10,3"/><path d="M2.5,3V9.5h6V3"/><line x1="4" y1="3" x2="4" y2="1.5"/><line x1="7" y1="3" x2="7" y2="1.5"/><line x1="4" y1="1.5" x2="7" y2="1.5"/></svg></button>
+          <button type="button" class="prop-icon-btn stb-del-btn" data-idx="${i}" style="margin-left:auto" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-row">
           <span class="prop-label">제목</span>

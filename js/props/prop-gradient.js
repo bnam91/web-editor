@@ -282,7 +282,7 @@ export function showGradientProperties(block) {
         <input type="text" class="prop-color-hex grad-stop-hex" maxlength="7" value="${s.color.replace('#','').toUpperCase()}" aria-label="stop ${i+1} 색">
         <div class="prop-icon-input"><input type="text" class="grad-stop-alpha" value="${Math.round(s.alpha*100)}" aria-label="stop ${i+1} opacity"><span class="prop-unit">%</span></div>
         <div class="prop-icon-input"><input type="number" class="grad-stop-offset" min="0" max="100" value="${Math.round(s.offset*100)}" aria-label="stop ${i+1} 위치"><span class="prop-unit">%</span></div>
-        <button type="button" class="grad-stop-del" title="삭제" ${stops.length<=2?'disabled':''} style="border:none;background:none;color:${stops.length<=2?'#555':'#c66'};cursor:${stops.length<=2?'default':'pointer'};font-size:14px;">×</button>
+        <button type="button" class="prop-icon-btn grad-stop-del" title="${stops.length<=2?'스톱이 둘뿐이라 못 뺀다':'삭제'}" aria-label="삭제" ${stops.length<=2?'disabled':''}>−</button>
       </div>`).join('');
     listEl.querySelectorAll('.grad-stop-row').forEach((row) => {
       const i = parseInt(row.dataset.idx);
