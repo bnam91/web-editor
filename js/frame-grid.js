@@ -331,6 +331,18 @@ export function frameGridSetRowHeight(host, r, v) {
   return t;
 }
 
+/** 크기 손잡이(대조표 #1 · overlay-handles.js) — 쥔 때 그려진 행 높이 rows0(px)를 합이 +dH 가 되게 비례로 px track 에 쓴다(행마다 칸 최소 높이~상한).
+ *  호스트 height 는 안 쓴다 — 높이는 행이 정한다(update_frame_block 거절과 같은 뜻). ⌘Z 는 부르는 쪽(손잡이 arm·pushHistory). */
+export function frameGridScaleRows(host, rows0, dH) {
+  if (!isFrameGridHost(host) || !Array.isArray(rows0) || rows0.length !== readFrameGrid(host).rows.length) return null;
+  const sum = rows0.reduce((a, b) => a + b, 0);
+  const f = sum > 0 ? Math.max(0, sum + dH) / sum : 1;
+  const rows = rows0.map(t => `${Math.min(FRAME_GRID_ROW_H_MAX, Math.max(FRAME_GRID_CELL_MIN_H, Math.round(t * f)))}px`);
+  host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
+  applyFrameGrid(host);
+  return rows;
+}
+
 /** 칸 합치기 — 범위(r0,c0)~(r1,c1)를 걸친 합친 칸까지 «통째로» 덮게 넓힌 뒤 왼쪽 위 칸이 span 을 갖고 나머지 칸은 빠진다(내용째 · 옛 그리드 엑셀 규약).
  *  반환 = { ok, anchor, lost: 내용이 있던 빠진 칸 수 } | { ok:false }. ⌘Z 는 부르는 쪽(패널)이 «전·뒤»를 찍는다. */
 export function frameGridMerge(host, r0, c0, r1, c1) {
@@ -866,5 +878,5 @@ export function addFrameGrid(opts = {}) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }

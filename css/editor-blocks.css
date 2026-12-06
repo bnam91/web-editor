@@ -504,6 +504,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 }
 .ss-resize-handle.ne,
 .ss-resize-handle.sw { cursor: nesw-resize; }
+.ss-resize-handle.n, .ss-resize-handle.s { cursor: ns-resize; }   /* 변 손잡이 = 새 그리드 호스트만(대조표 #1) */
+.ss-resize-handle.e, .ss-resize-handle.w { cursor: ew-resize; }
 .ss-union-handle.ne, .ss-union-handle.sw { cursor: nesw-resize; }
 .ss-union-handle.n, .ss-union-handle.s { cursor: ns-resize; }
 .ss-union-handle.e, .ss-union-handle.w { cursor: ew-resize; }
