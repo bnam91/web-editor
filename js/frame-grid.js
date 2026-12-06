@@ -18,7 +18,7 @@ import { makeFrameBlock } from './block-factory.js';
 
 export const FRAME_GRID_MAX = 8;            // 열·행 상한 — 옛 그리드와 같다(D6 «같은 기능»). 칸당 블럭·깊이 한도는 1단계 측정 뒤.
 export const FRAME_GRID_GAP_MAX = 200;      // 옛 GRID_GAP_MAX 와 같다. 음수 간격은 P3(변환) 결정 — 1단계는 0 이상만.
-export const FRAME_GRID_CELL_MIN_H = 14;    // 옛 GRID_EMPTY_CELL_MIN_H — 빈 칸이 내보내기에서 사라지지 않게.
+export const FRAME_GRID_CELL_MIN_H = 40;    // 빈 칸·새 그리드 빈 행·[+] 새 행 최소 높이 한 값(현빈 12688 · 옛 새 빈 행 실측 못 함 → 40 · 옛 14 = GRID_EMPTY_CELL_MIN_H) — 옛 문서의 14px 는 로드 때 안 고침(D1)
 
 const TRACK_RE = /^(\d+(?:\.\d+)?)(fr|px)$/;
 
@@ -218,6 +218,28 @@ function _makeCell(r, c, rs, cs, opts) {
   return cell;
 }
 
+/* [+] 새 행 = 직전 행 통째(옛 grid-block.js gridResizeTo t5-15 · 현빈 12690) — 높이(px 면 그 값 · auto 면 그려진 높이 · 최소 FRAME_GRID_CELL_MIN_H)
+ *  + 칸마다 바로 위 칸 꾸밈(인라인 style · dataset 중 자리 키 뺀 것) · 칸 안 블럭은 안 베낌. 바꾸기 «전»에 재고 copy() 는 새 칸이 선 «뒤»에. */
+const _CELL_PLACE_KEYS = new Set(['gridCell', 'gr', 'gc', 'grs', 'gcs', 'layerName']);
+function _newRowSeed(host, g, R) {
+  const last = g.rows.length - 1;
+  if (R <= g.rows.length) return { track: 'auto', copy() {} };
+  const m = TRACK_RE.exec(g.rows[last]);
+  const h = m ? Number(m[1]) : (_px(getComputedStyle(host).gridTemplateRows)[last] || 0);
+  return {
+    track: `${Math.max(FRAME_GRID_CELL_MIN_H, Math.round(h))}px`,
+    copy() {
+      for (const k of host.children) {
+        if (!isFrameGridCell(k) || +k.dataset.gr <= last) continue;
+        const src = g.cells.find(o => o.el.isConnected && o.r <= last && last < o.r + o.rs && o.c <= +k.dataset.gc && +k.dataset.gc < o.c + o.cs);
+        if (!src) continue;
+        k.style.cssText = src.el.style.cssText;
+        for (const [key, v] of Object.entries(src.el.dataset)) if (!_CELL_PLACE_KEYS.has(key)) k.dataset[key] = v;
+      }
+    },
+  };
+}
+
 /**
  * 새 그리드 호스트(DOM 에 안 붙임). opts:
  *   cols: 열 수 | track 배열(숫자=fr · 'Nfr' · 'Npx') · rows: 행 수 | track 배열('auto' · 숫자=px · 'Npx')
@@ -275,8 +297,9 @@ export function frameGridResize(host, nCols, nRows) {
   const C = Number(nCols), R = Number(nRows);
   if (![C, R].every(n => Number.isInteger(n) && n >= 1 && n <= FRAME_GRID_MAX)) return { ok: false };
   const g = readFrameGrid(host);
+  const seed = _newRowSeed(host, g, R);   // [+] 새 행 = 직전 행 높이·칸 꾸밈(12690)
   const cols = g.cols.slice(0, C); while (cols.length < C) cols.push('1fr');
-  const rows = g.rows.slice(0, R); while (rows.length < R) rows.push('auto');
+  const rows = g.rows.slice(0, R); while (rows.length < R) rows.push(seed.track);
   host.dataset.gridCols = JSON.stringify(cols.map(s => ({ s })));
   host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
   let removed = 0, lost = 0;
@@ -286,6 +309,7 @@ export function frameGridResize(host, nCols, nRows) {
     if (k.c + k.cs > C) k.el.dataset.gcs = String(C - k.c);
   }
   ensureFrameGridCells(host);
+  seed.copy();
   applyFrameGrid(host);
   window.buildLayerPanel?.();
   window.scheduleAutoSave?.();
