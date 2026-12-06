@@ -157,10 +157,13 @@ function showFrameHandles(ss) {
   if (!overlay) return;
 
   const dirs = ['nw', 'ne', 'sw', 'se'];
-  if (!cellOnly) dirs.forEach(dir => {
+  /* 대조표 #1(현빈 12673) — 새 그리드 호스트 = 옛 그리드처럼 여덟(GRID_HANDLE_DIRS · 변 = 한 방향). z 98 = 칸 경계·끝 행 손잡이(.fg-gutter z97) 위 */
+  const _fgHost = !cellOnly && !!window.isFrameGridHost?.(ss);
+  if (!cellOnly) (_fgHost ? GRID_HANDLE_DIRS : dirs).forEach(dir => {
     const h = document.createElement('div');
     h.className = `ss-resize-handle ${dir}`;
     h.dataset.dir = dir;
+    if (_fgHost) h.style.zIndex = '98';
     overlay.appendChild(h);
     h.addEventListener('mousedown', e => _onHandleMouseDown(e, ss, dir));
   });
@@ -285,7 +288,7 @@ function _updateHandlePositions() {
   const HALF = 3.5;
   // 회전 인식: 회전된 프레임이면 실제 회전된 코너에 핸들 배치(회전 0이면 기존과 동일)
   overlay.querySelectorAll('.ss-resize-handle').forEach(h => {
-    place(h, _cornerScreen(_overlayFrame, h.dataset.dir), HALF);
+    place(h, _grdHandlePoint(_overlayFrame, h.dataset.dir), HALF);   // 모서리 = _cornerScreen 그대로 · 변(새 그리드) = 두 모서리 가운데
   });
 
   // 코너 반경 핸들 위치 (프레임 안쪽 코너에서 INSET만큼 안쪽)
@@ -356,6 +359,8 @@ function _onHandleMouseDown(e, ss, dir) {
 
   // fullWidth 프레임(stack 모드, 자동 높이)은 핸들로 높이 조절 안 함 — 자식이 결정.
   const isFullWidth = ss.dataset.fullWidth === 'true';
+  /* 대조표 #1 — 새 그리드 호스트는 fullWidth 여도 높이를 «행 track» 이 먹는다(쥔 때 그려진 행 높이에서 비례 · 호스트 height 는 안 씀 · frame-grid.js frameGridScaleRows) */
+  const _fgRows0 = window.isFrameGridHost?.(ss) ? getComputedStyle(ss).gridTemplateRows.split(/\s+/).map(parseFloat).filter(Number.isFinite) : null;
 
   // ── 그룹 리사이즈: 자식을 비례 스케일 (피그마식). data-group 프레임에만 적용 ──
   const isGroup = ss.dataset.group === 'true';
@@ -415,7 +420,7 @@ function _onHandleMouseDown(e, ss, dir) {
     let newW = startW, newH = startH;
     if (_dirL.includes('e')) newW = Math.min(maxW, Math.max(60, startW + dx));
     if (_dirL.includes('w')) newW = Math.min(maxW, Math.max(60, startW - dx));
-    if (!isFullWidth) {
+    if (!isFullWidth || _fgRows0) {
       if (_dirL.includes('s')) newH = Math.max(40, startH + dy);
       if (_dirL.includes('n')) newH = Math.max(40, startH - dy);
     }
@@ -452,7 +457,7 @@ function _onHandleMouseDown(e, ss, dir) {
     window.applyBlockFullBleed?.(ss);
     if (!isFullWidth) {
       ss.style.height = `${newH}px`; ss.style.minHeight = `${newH}px`; ss.dataset.height = String(newH);
-    }
+    } else if (_fgRows0 && /[ns]/.test(_dirL)) window.frameGridScaleRows?.(ss, _fgRows0, newH - startH);
     if (_anchor0) {
       const p = anchoredLeftTop(_anchor0.L, _anchor0.T, startW, startH, newW, newH, _dirL, _rotStart);
       _applyOverlayPos(ss, p.left, p.top);
