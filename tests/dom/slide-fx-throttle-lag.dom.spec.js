@@ -8,6 +8,9 @@
  *   문턱 500ms 근거(아이맥 ×1 실측 9a2046fab): 찍기 한 번 = 빈틈 783~983ms(미카사 실앱 1.6~1.9초) · 찍기 없는 끊김 = 117~183ms ⇒ 500 = 둘 사이(찍기만 걸린다).
  *   G1 [지킴] 칸 내용이 바뀌면 그 블럭 찍은 그림 캐시를 비운다 — 옛 그림(빨강)이 안 보이고 새 그림(파랑).
  * ⛔고정 대기 0(누름 예약 = 페이지 안 setTimeout · 끝 = 조건 대기).
+ * ★단독 판 전용(SLIDE-FX-THROTTLE-LAG-S3-INTEL-FLAKE-01 · 지디 ⓐ): 이웃 바퀴 목록(NB 파일 정규식)에 넣지 말고 따로 단발 판으로 돌린다.
+ *   근거(인텔 x86 · 445c7ad25): 단발 S3 ×20 = >500ms 0(gapMax 367) · 130파일 바퀴 안 ×3 = S3 6판 중 4판 빨강(750~1200ms) · 찍기 n 늘 1 ·
+ *   빈틈 = html2canvas 한 번의 창 안(바퀴 뒤 845 → 1095~1945ms) ⇒ 코드 퇴행 아님 · 문턱 그대로 · 찍기 쪼개기 = SLIDE-PREVIEW-H2C-YIELD-01.
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
