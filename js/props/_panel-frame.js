@@ -110,9 +110,16 @@ ${header}${band}
     </div>` : '') + out.join('');
 }
 
-/** 옛 «절을 연다» 문 — 표준 절은 이제 늘 펼쳐져 있어 할 일이 없다.
- *  shortcut: 부르는 곳(15곳 · effects-registry window 다리)을 그대로 두려고 빈 함수로 남긴다 — 그 줄들을 걷을 때 같이 지운다. */
-export function expandSection() {}
+/** «절을 연다» 문(부르는 곳 15곳 · effects-registry window 다리) — ★366 ⑯ 접기가 생긴 뒤 뜻 생김: 그 절(또는 그 절이 든 Layout 묶음)이 접혀 있으면 편다
+ *  · 토글을 누른 것과 같음(블럭 기억 Map 도 펼침 · 저장 0) · 펼친 절·접기 없는 절·없는 키 = 아무 일 없음 */
+export function expandSection(key) {
+  if (!key || typeof document === 'undefined') return;
+  for (const btn of document.querySelectorAll('[data-fold-for]')) {
+    if (btn.getAttribute('aria-expanded') === 'true') continue;
+    const box = document.getElementById(btn.dataset.foldFor);
+    if (box && (box.dataset.sec === key || box.querySelector(`[data-sec="${key}"]`))) btn.click();
+  }
+}
 if (typeof window !== 'undefined') window.expandPanelSection = expandSection;
 
 /** 패널을 그린다 — 동기. block 은 지금 그리는 대상(배선 코드가 이어서 쓴다 · 틀은 아직 안 읽는다). */
