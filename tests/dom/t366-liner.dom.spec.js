@@ -1,7 +1,7 @@
 /* t366-liner.dom.spec.js — 366 갈래 T 13 라이너 Typography (가)(탑 정함 · 8910 typography_v1.3 typo-liner · id·저장·배선 바뀜 0)
  *   L1 자리: #lnr-fontsize = Typography Font 줄(굵기 칸 옆 · 표준 크기 칸 자리) · #lnr-letterspacing = Line Height 옆 LS 열(.prop-lhls-row) · 옛 #lnr-typo-slots 0
  *   L2 배선 그대로: #lnr-fontsize 바꿈 → 미러 font-size · #lnr-letterspacing 바꿈 → dataset.liner.letterSpacing
- *   L3 못 받는 칸 흐림: U·S·H·점·글로우 · 줄간격 · 스타일 번호(있으면) = disabled + aria-disabled + title(까닭)
+ *   L3 못 받는 칸 흐림: B·I(지디 판정 · SVG 안 먹음) · U·S·H·점·글로우 · 줄간격 · 스타일 번호(있으면) = disabled + aria-disabled + title(까닭)
  *   P  실측(판정 재료 · 단언 0): 꾸밈 줄 B·I 누름 → 곡선 글(svg text) font-weight / font-style 이 바뀌나 · 다시 고름 뒤 남나 → 먹으면 보임 · 안 먹으면 흐림
  */
 const { test, expect } = require('@playwright/test');
@@ -35,7 +35,7 @@ test('L1·L2·L3 라이너 Typography — 자리 · 배선 · 흐림', async ({ 
     return { slots: !!document.querySelector('#lnr-typo-slots'),
       fsRow: !!(fs && ty && ty.contains(fs) && fs.parentElement.querySelector('select[id$="-weight"], select')),
       lsRow: !!(ls && ls.closest('.prop-lhls-row') && ty.contains(ls)),
-      dims: ['[id$="-underline-btn"]', '[id$="-strike-btn"]', '[id$="-highlight-btn"]', '[id$="-dot-btn"]', '[id$="-glow-btn"]', 'input[aria-label="줄간격"]'].map((s) => [s, q(s) ? dim(q(s)) : 'none']) };
+      dims: ['[id$="-bold-btn"]', '[id$="-italic-btn"]', '[id$="-underline-btn"]', '[id$="-strike-btn"]', '[id$="-highlight-btn"]', '[id$="-dot-btn"]', '[id$="-glow-btn"]', 'input[aria-label="줄간격"]'].map((s) => [s, q(s) ? dim(q(s)) : 'none']) };
   });
   const bad = [];
   if (r.slots) bad.push('L1 옛 #lnr-typo-slots 남음');

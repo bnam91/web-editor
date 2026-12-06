@@ -65,3 +65,11 @@ test('S8 72 다중 선택(가)(탑 정함 · 지디 Q4) — 앱 칸 그대로(#m
   assert.match(call, /\n    panel: 'std',/, '★72 표준 순서·절 끝 옵트인(panel std) 없음');
   assert.equal((src.match(/panel: 'std'/g) || []).length, 1, '★72 말고 다른 다중 선택 패널까지 옵트인했다');
 });
+
+test('S9 13 라이너 B·I = 흐림(지디 판정 · 탑-fill 판독 2e88144c0: 곡선 글 SVG 에 B·I 안 먹음 · 굵기 select 만 먹음 → 표준 v1.8 못 받는 칸) · 굵기 select 는 살림', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/liner-transform.js'), 'utf8');
+  const dim = /tyStd\.querySelectorAll\('([^']+)'\)\.forEach\(\(e\) => \{ e\.disabled = true;/.exec(src);
+  assert.ok(dim, '★라이너 흐림 줄이 없다');
+  for (const s of ['[id$="-bold-btn"]', '[id$="-italic-btn"]']) assert.ok(dim[1].includes(s), '★흐림에 없음 ' + s);
+  assert.doesNotMatch(dim[1], /weight/, '★굵기 select 까지 흐림');
+});
