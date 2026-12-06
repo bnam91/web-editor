@@ -147,9 +147,9 @@ export function showBanner02Properties(block, activeIdxArg) {
         </select>
         <span style="color:var(--ui-text-muted);">#${idx + 1}</span>
         <span style="color:var(--ui-text-muted);">${_escAttr(_preview)}</span>`, _open).replace('role="button"', `role="button" aria-expanded="${_open}"`)}
-        <button class="prop-btn prop-btn-danger" data-line-remove="${idx}" title="줄 삭제"
+        <button type="button" class="prop-icon-btn" data-line-remove="${idx}" title="삭제" aria-label="삭제"
                 onclick="event.stopPropagation()"
-                style="flex:0 0 auto;padding:2px 8px;font-size:11px;${lines.length <= 1 ? 'opacity:0.4;pointer-events:none;' : ''}">×</button>
+                style="flex:0 0 auto;${lines.length <= 1 ? 'opacity:0.4;pointer-events:none;' : ''}">−</button>
       </div>
       <div data-line-editor="${idx}" style="display:${_open ? 'block' : 'none'};">
       <div class="prop-row">

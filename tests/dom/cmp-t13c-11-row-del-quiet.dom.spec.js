@@ -35,7 +35,7 @@ async function setup(page) {
   return errs;
 }
 
-test('C1 행 삭제 × = 공용 .prop-btn 꼴(danger 아님) · 눌리면 그 행 하나 빠지고 ⌘Z 한 번 복구', async ({ page }) => {
+test('C1 행 삭제 − = Effects 줄 끝 − 꼴(prop-icon-btn · danger 아님) · 눌리면 그 행 하나 빠지고 ⌘Z 한 번 복구', async ({ page }) => {
   const errs = await setup(page);
   const rc = await waitStableRect(page, `#sB .comparison-block .cmp-row[data-col-idx="1"][data-row-idx="1"]`);
   await page.mouse.click(rc.cx, rc.cy);
@@ -45,12 +45,16 @@ test('C1 행 삭제 × = 공용 .prop-btn 꼴(danger 아님) · 눌리면 그 �
   const st = await page.evaluate(() => {
     const pick = e => { const s = getComputedStyle(e); return { color: s.color, bg: s.backgroundColor, border: s.borderTopColor }; };
     const dels = [...document.querySelectorAll('#panel-right .cmp-row-del')];
-    const ref = document.querySelector('#panel-right .cmp-row-img');   // 같은 줄 무리의 이웃 .prop-btn(「+ 이미지」)
-    return { danger: dels.map(e => e.classList.contains('prop-btn-danger')), dels: dels.map(pick), ref: pick(ref), refDanger: ref.classList.contains('prop-btn-danger') };
+    /* ★기대 바뀜(PANEL-DELETE-BUTTON-CONSISTENCY-01 · 현빈 12620 ⑩ · 지디): 옛 = 이웃 .prop-btn(「+ 이미지」) 꼴 × → 새 = Effects 카드 줄 끝 −(.prop-icon-btn «−») 꼴
+       기준 = 같은 줄에 세운 .prop-icon-btn 하나(계산값 견줌 · 재고 바로 뺌) */
+    const ref = document.createElement('button'); ref.className = 'prop-icon-btn'; ref.textContent = '−'; dels[0].parentElement.appendChild(ref);
+    const out = { danger: dels.map(e => e.classList.contains('prop-btn-danger')), dels: dels.map(pick), ref: pick(ref), refDanger: ref.classList.contains('prop-btn-danger'), look: dels.map(e => [e.classList.contains('prop-icon-btn'), e.textContent.trim()]) };
+    ref.remove(); return out;
   });
   expect(st.refDanger, '전제 — 기준 단추는 danger 가 아니다').toBe(false);
   expect(st.danger, '.cmp-row-del 에 .prop-btn-danger 0').toEqual([false, false, false, false]);
-  for (const d of st.dels) expect(d, '× 의 색·배경·테두리 = 이웃 .prop-btn').toEqual(st.ref);
+  expect(st.look, '.cmp-row-del = prop-icon-btn «−»').toEqual(Array(4).fill([true, '−']));
+  for (const d of st.dels) expect(d, '− 의 색·배경·테두리 = 기준 .prop-icon-btn').toEqual(st.ref);
 
   const before = await page.evaluate(() => window.getComparisonCols(document.getElementById(window.__bid).dataset)[1].rows.map(r => r.text));
   expect(before, '전제').toEqual(['b0', 'b1']);
