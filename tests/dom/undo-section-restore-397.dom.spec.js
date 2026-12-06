@@ -15,6 +15,8 @@ async function setup(page) {
   await page.evaluate((PNG) => {
     const c = document.getElementById('canvas');
     c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    /* index.html 의 #canvas 빈칸 글 노드 — 실앱은 열기·탭 바꿈이 innerHTML 을 갈아 없지만 하네스엔 남아 섹션 자리가 안 생겼다(c99 탐침 snull) */
+    [...c.childNodes].filter((n) => n.nodeType === 3).forEach((n) => n.remove());
     /* 섹션 번호 = 앱이 다시 매기는 값(1~4) — 같은 "1" 이면 ⌘Z 가 번호를 고쳐 안 간 섹션 바이트가 바뀌어 안전길로 떨어진다(c93 실측) */
     const sec = (id, inner, attrs = '') => `<div class="section-block" id="${id}" data-section="${id.slice(-1)}"${attrs}><div class="section-hitzone"></div><div class="section-inner" style="padding-left: 32px; padding-right: 32px;">${inner}</div></div>`;
     const text = (id, t) => `<div class="row" data-layout="stack"><div class="text-block" data-type="text" id="${id}"><div class="tb-body" contenteditable="false">${t}</div></div></div>`;
