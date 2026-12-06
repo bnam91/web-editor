@@ -932,14 +932,6 @@ function ensureHistoryCheckpoint(action = 'checkpoint') {
        그 항목의 선택만 최신으로 갱신한다. (null 이면 덮지 않는다 — 지우는 쪽으로는 안 움직인다) */
     const _sel = _captureSelection();
     if (_sel) historyStack[historyPos].selection = _sel;
-    /* ★397 — 글자까지 같으면 꼭대기 = 지금 라이브: 세대·섹션 자리를 다시 단다(memo 는 안 건드림 · _setSnapCanvas 안 씀).
-       직렬화를 안 바꾸는 변이가 세대만 올리면 restampHistoryTop 은 «같음»으로 건너뛰어 꼭대기 세대가 낡고, ⌘Z 섹션 길이 매번 꺼졌다(c97). */
-    const _t = historyStack[historyPos];
-    if (_t.canvas === current && typeof window.__canvasGen === 'function') {
-      _t._gen = window.__canvasGen();
-      const _s = window.__serializedSections?.(current);
-      if (_s) _t._secs = { of: current, list: _s };
-    }
     return 'same';   // ★159 — «라이브 ≡ 꼭대기»(위 _sameEdit·영상 열쇠)를 undo 가 그대로 쓴다(새 직렬화·새 비교 0) · 다른 부르는 자리는 돌려줌을 안 본다
   }
 }
