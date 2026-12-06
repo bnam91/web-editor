@@ -22,7 +22,10 @@ const { execFileSync } = require('child_process');
 const PIN = '64715cd95';
 function pinOld() {
   const s = execFileSync('git', ['show', PIN + ':js/props/_panel-frame.js'], { cwd: ROOT, encoding: 'utf8' });
-  return { n: s.split(CALL).length - 1, overlay: new Map([['/js/props/_panel-frame.js', Buffer.from(s.split(CALL).join(''))]]) };
+  /* 자 고침(366 A · 탑-typo · pos 6a1228e4f 와 같은 뿌리): 지금 패널이 _panel-frame 에서 import 하는 범위 이름(compTabInScope · std366InScope 등)이 핀 판엔 없음 → 핀 페이지에서 그 패널 모듈이 못 실림(S-03 빨강 = 자 탓) · 409② 전 뜻 = «범위 없음» 이라 없는 이름만 false/빈 값으로 덧(있으면 손 0) */
+  const STUB = { COMP_TAB_SCOPE: 'export const COMP_TAB_SCOPE = [];', compTabInScope: 'export const compTabInScope = () => false;', STD366_EXTRA: 'export const STD366_EXTRA = [];', std366InScope: 'export const std366InScope = () => false;', refreshPanelTabs: 'export function refreshPanelTabs() {}' };
+  const add = Object.keys(STUB).filter((k) => !new RegExp('export (const|function|let) ' + k + '\\b').test(s)).map((k) => STUB[k]).join('\n');
+  return { n: s.split(CALL).length - 1, stub: add, overlay: new Map([['/js/props/_panel-frame.js', Buffer.from(s.split(CALL).join('') + '\n' + add + '\n')]]) };
 }
 const ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='currentColor'/></svg>";
 const STATES = [
@@ -148,6 +151,7 @@ GROUPS.forEach((grp, gi) => {
     const old = await browser.newPage(); await old.setViewportSize({ width: 1500, height: 1100 });
     const pin = pinOld();
     expect(pin.n, '[전제] 핀 파일(' + PIN + ') = 탭 부르기 한 줄 걷음').toBe(1);
+    expect(pin.stub, '[전제] 핀 판에 없는 범위 이름 덧(자 고침 · 양성대조 = 덧 빼면 핀 페이지 pageerror · 패널 못 실림)').toContain('compTabInScope');
     /* 장면 맞춤(탑·지디 (가)) — 앱 무작위 원천 = Math.random 하나(js 41 곳 · crypto 0) → 두 페이지 같은 씨앗 난수기(mulberry32) · 상태마다 그 번호로 다시 뿌림
        (수지맥 39 buzz bzf-seed 8504 ↔ 1758 · buzz·다른 범위 밖 블럭 무작위 초기값 한 번에) · 단언 손 0 */
     const seeded = () => { let s = 1; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; window.__ctsSeed = (k) => { s = k | 0; }; };
