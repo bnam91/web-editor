@@ -529,6 +529,33 @@ function _kindMenuHTML(shown, kinds) {
           <div class="prop-kind-menu" role="menu" hidden>${kinds.map(({ k, label, on }) =>
     `<button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="${on ? 'true' : 'false'}" data-kind="${escHtml(k)}"><span class="prop-kind-check" aria-hidden="true">${on ? '✓' : ''}</span>${escHtml(label)}</button>`).join('')}</div>`;
 }
+/* ★366 ⑯ 공용 접기 부품(탑 판정 · A·L·P·T 네 갈래가 같이 씀 · 따로 짓기 ⛔) — 절 머리 엔드슬롯 «접기 토글» 한 벌
+ *  마크업 = 앱 Template·Export 머리 토글 꼴(prop-chain-btn + 12 더하기/빼기 · aria-expanded · title «<절> 펼치기/접기» · 시안 MKPART.fold) · 새 px 0
+ *  부르는 길 = _panel-frame sec(key, html, { fold: 'open' | 'closed' }) — 처음 열림/접힘 = 부르는 쪽 인자(판 note) · 안 넘기면 옛 바이트 그대로
+ *  열림 유지 = 블럭 id + 상자 id 키(메모리 Map · 저장 0 · 다시 그려도 그 블럭이면 유지) */
+const _FOLD_P = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
+const _FOLD_M = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M2 6h8"/></svg>';
+const _foldTip = (title, open) => `${title} ${open ? '접기' : '펼치기'}`;
+export function foldToggleHTML({ forId, title, open }) {
+  const t = escHtml(_foldTip(title, open));
+  return `<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="${escHtml(forId)}" data-fold-title="${escHtml(title)}" aria-expanded="${open ? 'true' : 'false'}" aria-label="${t}" title="${t}">${open ? _FOLD_M : _FOLD_P}</button>`;
+}
+const _foldMemo = new Map();
+/** 그린 뒤 한 번 — 상자(data-fold-for 의 id) 안 머리 밖 몸들을 hidden 으로 접고 편다 · blockKey 있으면 그 블럭 열림 상태를 기억(저장 0) */
+export function wireFolds(root, blockKey = '') {
+  for (const btn of root?.querySelectorAll?.('[data-fold-for]') || []) {
+    const box = root.ownerDocument?.getElementById?.(btn.dataset.foldFor) || document.getElementById(btn.dataset.foldFor);
+    if (!box) continue;
+    const title = btn.dataset.foldTitle || '', key = blockKey ? `${blockKey}|${btn.dataset.foldFor}` : '';
+    const set = (open) => {
+      for (const b of box.children) if (!b.classList.contains('prop-sec-head')) b.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open)); btn.innerHTML = open ? _FOLD_M : _FOLD_P;
+      const t = _foldTip(title, open); btn.title = t; btn.setAttribute('aria-label', t);
+    };
+    if (key && _foldMemo.has(key)) set(_foldMemo.get(key));
+    btn.addEventListener('click', () => { const open = btn.getAttribute('aria-expanded') !== 'true'; set(open); if (key) _foldMemo.set(key, open); });
+  }
+}
 export function blockHeaderHTML({ icon, name, defaultName = '', crumb, id, labelStyle, kinds } = {}) {
   const shown = (name === undefined || name === null || name === '') ? defaultName : name;
   if (id) _wireBlockIdCopy();

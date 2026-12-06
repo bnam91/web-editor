@@ -264,7 +264,8 @@ function _installLaySlide(panel) {
   for (const g of panel.querySelectorAll('.prop-sec-group')) {
     const head = g.querySelector(':scope > .prop-sec-head');
     if (head && !head.querySelector('.ui-lay-slide')) {
-      head.insertAdjacentHTML('beforeend', `<button type="button" class="prop-chain-btn ui-lay-slide${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" title="슬라이드 모드 — 크기·패딩·간격을 슬라이더로(다시 누르면 숫자 칸)" aria-label="슬라이드 모드">${LAY_SLIDE_ICON}</button>`);
+      const _fold = head.querySelector(':scope > .ui-fold');   // 366 ⑯ — 접기 토글이 있으면 슬라이드는 그 왼쪽(시안 v1.20 «슬라이드바 오른쪽 = 접기»)
+      (_fold ? (h) => _fold.insertAdjacentHTML('beforebegin', h) : (h) => head.insertAdjacentHTML('beforeend', h))(`<button type="button" class="prop-chain-btn ui-lay-slide${on ? ' active' : ''}" data-part="end-slot" aria-pressed="${on}" title="슬라이드 모드 — 크기·패딩·간격을 슬라이더로(다시 누르면 숫자 칸)" aria-label="슬라이드 모드">${LAY_SLIDE_ICON}</button>`);
     }
     if (on) _slideTargets(g).forEach(_addSlider);
   }

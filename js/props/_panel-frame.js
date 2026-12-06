@@ -11,7 +11,7 @@
  * ⛔이 파일에는 색·px 리터럴 0 — 모양은 css/editor-props.css 「패널 절」 블록(var(--ui-*))만 (check-design-tokens.sh 하드게이트).
  */
 import { propPanel } from '../globals.js';
-import { escHtml } from './_helpers.js';
+import { escHtml, foldToggleHTML, wireFolds } from './_helpers.js';
 import { SECTION_ORDER, SECTION_TITLE, isValidSectionTitle, sectionOrderFor, sectionRank } from './_section-spec.js';
 
 /** 절 하나 등록. title 은 special 에 필수, 그 밖엔 SECTION_TITLE 기본(주면 같은 영어 Title Case 규칙으로 검사). */
@@ -30,13 +30,13 @@ export function selectionColorsSectionHTML(rows, { wrapStyle = '', std } = {}) {
       </div>`).join('')}</div>`;
 }
 
-export function sec(key, html, { title, headTools = '', id, std } = {}) {
+export function sec(key, html, { title, headTools = '', id, std, fold } = {}) {   // fold = 'open' | 'closed'(366 ⑯ 공용 접기 · 옵트인 · 안 넘기면 옛 바이트)
   if (!SECTION_ORDER.includes(key)) throw new Error(`[panel-frame] 모르는 절 key: ${key}`);
   const t = title ?? SECTION_TITLE[key];
   if (key === 'special' && !title) throw new Error('[panel-frame] special 절은 title 이 필수다');
   if (!isValidSectionTitle(t)) throw new Error(`[panel-frame] 절 제목 규칙 위반(영어 Title Case/약어 1~2단어 · 한글/괄호/기호 없음): ${t}`);
   html = html ?? '';
-  return { key, html, title: t, headTools, id, std: std === true };
+  return { key, html, title: t, headTools, id, std: std === true, ...(fold === 'open' || fold === 'closed' ? { fold } : {}) };
 }
 
 /* ── 시안 v10(현빈 GO 261120 «다 넣어 시안대로») — 머리 둘을 줄인다 ───────────────────────────────
@@ -85,10 +85,11 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
     if (LAYOUT_GROUP.includes(s.key)) {
       if (s !== group[0]) continue;
       const multi = group.length > 1;
+      const gFold = group.find((g) => g.fold)?.fold;   // 366 ⑯ — 묶음 머리 하나 = 접기 하나(몸 여럿을 같이)
       /* 겉 = 머리 하나(data-sec 없음 · data-sec-group) · 몸 = 옛 절 그대로의 .prop-section[data-sec](id · 몸 id · data-sec-state) — closest('.prop-section[data-sec]') 이 key 를 그대로 준다 */
       out.push(`
-    <div class="prop-section prop-sec-group" data-sec-group="${group.map((g) => g.key).join(' ')}"${ord} id="${s.id}-group">${head(s.id, SECTION_TITLE.layout, group.map((g) => g.headTools).join(''))}${group.map((g) => `
-      <div class="prop-section prop-sec-part" data-sec="${g.key}" data-sec-state="${g.stKey}" data-title="${g.title}"${_frameStdMark(g.std)}${ord} id="${g.id}">${multi && GROUP_SUB[g.key] && !_ownsLabels(g.html) ? `
+    <div class="prop-section prop-sec-group" data-sec-group="${group.map((g) => g.key).join(' ')}"${ord} id="${s.id}-group">${head(s.id, SECTION_TITLE.layout, group.map((g) => g.headTools).join('') + (gFold ? foldToggleHTML({ forId: `${s.id}-group`, title: SECTION_TITLE.layout, open: gFold === 'open' }) : ''))}${group.map((g) => `
+      <div class="prop-section prop-sec-part" data-sec="${g.key}" data-sec-state="${g.stKey}" data-title="${g.title}"${_frameStdMark(g.std)}${ord} id="${g.id}"${gFold === 'closed' ? ' hidden' : ''}>${multi && GROUP_SUB[g.key] && !_ownsLabels(g.html) ? `
       <div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">${GROUP_SUB[g.key]}</span></div>` : ''}
       <div class="prop-sec-body" id="${g.id}-body">${g.html}
       </div>
@@ -97,8 +98,8 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
       continue;
     }
     out.push(`
-    <div class="prop-section" data-sec="${s.key}" data-sec-state="${s.stKey}"${_frameStdMark(s.std)}${ord} id="${s.id}">${head(s.id, s.title, s.headTools)}
-      <div class="prop-sec-body" id="${s.id}-body">${s.html}
+    <div class="prop-section" data-sec="${s.key}" data-sec-state="${s.stKey}"${_frameStdMark(s.std)}${ord} id="${s.id}">${head(s.id, s.title, s.headTools + (s.fold ? foldToggleHTML({ forId: s.id, title: s.title, open: s.fold === 'open' }) : ''))}
+      <div class="prop-sec-body" id="${s.id}-body"${s.fold === 'closed' ? ' hidden' : ''}>${s.html}
       </div>
     </div>`);
   }
@@ -124,6 +125,7 @@ export function renderPanel(block, { header = '', sections = [], panel = '', pag
   propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel: std ? (panel ? panel + '+std' : 'std') : panel });
   if (propPanel.querySelector) { if (compTabInScope(block, page)) mountPanelTabs(block, sections); else if (propPanel.hasAttribute('data-rp-view')) propPanel.removeAttribute('data-rp-view'); }   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다 · 범위 밖 = 409② 전 바이트 그대로
   if (tpl) wireBlockTemplate(block);
+  if (propPanel.querySelector) wireFolds(propPanel, block?.id || (page ? '__page' : ''));   // 366 ⑯ 공용 접기(fold 절 있을 때만 일함)
   return propPanel;
 }
 
