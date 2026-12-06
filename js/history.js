@@ -430,20 +430,28 @@ function _sectionRestorePlan(from, to) {
   if (liveSecs.length !== fl.length) return null;
   const fromHtml = new Map();
   for (let i = 0; i < fl.length; i++) { if (liveSecs[i].id !== fl[i][0]) return null; fromHtml.set(fl[i][0], from.canvas.slice(fl[i][1], fl[i][2])); }
-  const order = [], fresh = new Map();
+  const order = [], fresh = new Map(), renum = new Map();
   for (const [id, s, e] of to._secs.list) {
     const h = to.canvas.slice(s, e);
     order.push(id);
-    if (fromHtml.get(id) === h) continue;
+    const was = fromHtml.get(id);
+    if (was === h) continue;
+    /* data-section 은 자리 번호(buildLayerPanel 이 다시 매김) — 넣기·지우기·순서로 «번호만» 다른 섹션은 요소 그대로 두고 번호만 고친다(그림 디코드 0) · 어긋나면 _verifySectionRestore 가 잡는다 */
+    const nh = _secNumOf(h);
+    if (was != null && nh != null && _secNumOf(was) != null && _sansSecNum(was) === _sansSecNum(h)) { renum.set(id, nh); continue; }
     const frag = window.canvasFragment(_sanSnap(h));
     const el = frag.firstElementChild;
     if (!el || frag.childNodes.length !== 1 || el.id !== id || !el.classList.contains('section-block')) return null;
     fresh.set(id, el);
   }
-  return { order, fresh, live: new Map(liveSecs.map((el) => [el.id, el])) };
+  return { order, fresh, renum, live: new Map(liveSecs.map((el) => [el.id, el])) };
 }
+const _SEC_NUM_RE = /^(<div\b[^>]*?) data-section="([^"]*)"/;   // 섹션 여는 태그 안 번호 하나만
+function _secNumOf(h) { const m = _SEC_NUM_RE.exec(h); return m ? m[2] : null; }
+function _sansSecNum(h) { return h.replace(_SEC_NUM_RE, '$1'); }
 /** 계획대로 섹션만 갈고 옮긴다 — 돌려주는 것 = 새로 넣은 섹션 요소(다시 묶을 뿌리). 제자리면 안 옮긴다(같은 섹션 요소 = 그림 디코드 0). */
 function _applySectionRestorePlan(canvasEl, plan) {
+  for (const [id, n] of plan.renum) plan.live.get(id)?.setAttribute('data-section', n);
   const want = plan.order.map((id) => plan.fresh.get(id) || plan.live.get(id));
   const keep = new Set(want);
   for (const el of plan.live.values()) if (!keep.has(el)) el.remove();
