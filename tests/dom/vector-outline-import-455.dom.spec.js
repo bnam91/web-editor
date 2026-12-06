@@ -135,9 +135,9 @@ test('I5 ★칠만 펜에 외곽선 → 패스 편집으로 앵커 끌기 = 키 
   expect(!!on.key, '[전제] ＋ = 키').toBe(true);
   const n0 = await page.evaluate(() => document.getElementById('V').dataset.penNodes);
   await page.locator('#vb-pen-edit').click();
-  const a = page.locator('[data-node-idx="0"]').first();
-  await expect(a, '[전제] 패스 편집 앵커').toHaveCount(1, { timeout: 3000 });
-  const bb = await a.boundingBox();
+  // 편집 겹은 rAF 마다 innerHTML 로 다시 그려짐 → 손잡이(boundingBox)는 떨어져 null(c87 12/20) · 같은 evaluate 안에서 지금 앵커 rect 를 잰다 · 핸들 원도 node-idx 를 가져 rect 로 좁힘
+  await expect(page.locator('rect[data-node-idx="0"]'), '[전제] 패스 편집 앵커').toHaveCount(1, { timeout: 3000 });
+  const bb = await page.evaluate(() => { const r = document.querySelector('rect[data-node-idx="0"]').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
   await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.mouse.down();
   await page.mouse.move(bb.x + bb.width / 2 + 12, bb.y + bb.height / 2 + 8, { steps: 6 }); await page.mouse.up();
   await expect.poll(() => page.evaluate(() => document.getElementById('V').dataset.penNodes), '[전제] 점이 바뀜(_commitEdit)').not.toBe(n0);
