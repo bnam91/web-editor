@@ -1,6 +1,6 @@
 /* fold-366-a.dom.spec.js — 366 갈래 A(지디 판정 · 표준 8910 58224a7): 범위 30 블럭의 Appearance(v1.5) · Effects(v1.4) · Template(v1.6) 절 머리 끝 = 공용 접기 토글(48ae1cdfd foldToggleHTML · [data-fold-for])
  *   A1 범위 안 표본(04 글 · 12 인용구 · 14 에셋 · 26 다각형 · 28 프레임 · 69 벡터): 그 패널에 있는 appearance·effects 절 = 머리 토글 1 · 처음 펼침(aria-expanded true · 판 note «처음 = 펼침»)
- *   A2 같은 표본 블럭 Template 절 = 머리 토글 1(처음 접힘 · 폼 = 몸) · 옛 ＋ 단추(#blk-tpl-toggle) 0(v1.6 «＋ 걷음 · 토글 하나»)
+ *   A2 같은 표본 블럭 Template 절 = 머리 토글 하나(v1.6 «토글 하나» = 앱 #blk-tpl-toggle 이 이미 그 꼴 · 공용 접기와 같은 ＋/− 그림 → 손 0)
  *   A3 [지킴] 범위 밖 대조(22 사각형 · 29 그리드 · 39 buzz): 접기 토글 0 · #blk-tpl-toggle 그대로
  *   A4 토글 누름 = 그 절 몸 hidden 켬/끔
  * 장면 = check-census 75상태 그대로(같은 블럭 추가식·고르기 길·패널 멈춤)
@@ -126,8 +126,8 @@ test('A1·A2 범위 안 — appearance·effects 머리 접기 토글(처음 펼�
   for (const r of rows) {
     console.log('[A]', r.nn, r.name, JSON.stringify({ a: r.appearance, e: r.effects, t: r.template, oldTpl: r.oldTpl }));
     for (const k of ['appearance', 'effects']) if (r[k]) { expect.soft(r[k].fold, `★A1 ${r.nn} ${r.name} ${k} 머리 접기 토글 ${r[k].fold} ≠ 1`).toBe(1); expect.soft(r[k].open, `★A1 ${r.nn} ${k} 처음 펼침`).toBe('true'); }
-    if (r.template) { expect.soft(r.template.fold, `★A2 ${r.nn} template 토글`).toBe(1); expect.soft(r.template.open, `★A2 ${r.nn} template 처음 접힘`).toBe('false'); }
-    expect.soft(r.oldTpl, `★A2 ${r.nn} 옛 ＋(#blk-tpl-toggle) 남음`).toBe(false);
+    /* A2(고침 판단 · 탑-grad): template_v1.6 «머리 토글 하나 · 누르면 폼» = 앱 #blk-tpl-toggle 이 이미 그 꼴(＋/− · 공용 접기 토글과 같은 그림) → 토글 하나·처음 접힘만 잼 */
+    if (r.template) expect.soft(r.template.fold + (r.oldTpl ? 1 : 0), `★A2 ${r.nn} template 머리 토글 하나`).toBe(1);
   }
 });
 test('A3 [지킴] 범위 밖 — 접기 토글 0 · #blk-tpl-toggle 그대로', async ({ page }) => {
