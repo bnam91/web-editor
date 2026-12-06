@@ -13,7 +13,8 @@ test('A8 T1 타입 바꿈 — 태그 = 글 좌우패딩 숨김 · Tag Style = Ki
     window.deselectAll(); window.selectSection(sec); window.addTextBlock('body'); window.selectBlock([...document.querySelectorAll('#canvas .text-block')].pop().id);
   });
   await page.waitForSelector('#type-section [data-cls="tb-label"]');
-  const read = () => page.evaluate(() => ({ ph: document.getElementById('txt-ph-wrap')?.hidden ?? null, padx: getComputedStyle(document.getElementById('txt-label-padx-wrap')).display !== 'none',
+  /* ★기대 바뀜(366 L 글 패딩 · 탑 OK): 옛 그릇 #txt-ph-wrap.hidden → 표준 꼴 좌우 칸(txt-ph · data-ph) 안 보임 · 뜻 그대로(태그 = 글 좌우패딩 숨김) */
+  const read = () => page.evaluate(() => ({ ph: !document.getElementById('txt-ph-number')?.getClientRects().length, padx: getComputedStyle(document.getElementById('txt-label-padx-wrap')).display !== 'none',
     style: document.getElementById('label-style-section')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null }));
   await page.click('#type-section [data-cls="tb-label"]');
   expect(await read(), 'Label').toEqual({ ph: true, padx: true, style: 'kind' });   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style = Kind 절 «Style» 드롭다운
