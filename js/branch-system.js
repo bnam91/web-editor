@@ -194,6 +194,7 @@ function switchBranch(name) {
     try { applyProjectData(data); }
     catch (e) { store.current = _prevBranch; try { saveBranchStore(store); } catch (_) {} throw e; }
   } finally { window.AutoSaveSuppress.end(_asTok); }
+  window.markProjectEdited?.();   // ★386 r1 ④ — 내용을 바꿨다 · 닫기 길이 «편집 0»으로 읽지 않게(옛 무조건 저장이 가려 주던 것)
   // 브랜치 전환 시 히스토리 스택 초기화 — applyProjectData 이후 호출해야 새 브랜치 상태가 초기 스냅샷으로 저장됨
   if (window.clearHistory) window.clearHistory();
   updateBranchIndicator(name);
@@ -321,6 +322,7 @@ function mergeBranch(fromName) {
   try {
     applyProjectData(mergedData);
   } finally { window.AutoSaveSuppress.end(_asTok); }
+  window.markProjectEdited?.();   // ★386 r1 ④ — 내용을 바꿨다 · 닫기 길이 «편집 0»으로 읽지 않게(옛 무조건 저장이 가려 주던 것)
   // 병합 후 히스토리 초기화 — applyProjectData 이후 호출해야 병합된 상태가 초기 스냅샷으로 저장됨
   if (window.clearHistory) window.clearHistory();
   updateBranchIndicator(toName);

@@ -152,6 +152,9 @@ function parseTextShadowToEffects(ts) {
   return effects.slice(0, 8);
 }
 
+/* FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 보내는 쪽 effects(DROP_SHADOW/INNER_SHADOW · export-figma-json fxEffectsOf)를 그 블럭 «바깥 노드»에 한 번 · 없으면 명령 0(옛 그대로) */
+const _setFx = (nodeId, block) => { if (nodeId && Array.isArray(block?.effects) && block.effects.length) run('set_effects', { nodeId, effects: block.effects.slice(0, 8) }); };
+
 // ─── textAlign 변환 ──────────────────────────────────────────────
 const ALIGN_MAP = { left: 'LEFT', center: 'CENTER', right: 'RIGHT', start: 'LEFT', end: 'RIGHT' };
 function toFigmaAlign(align) {
@@ -297,7 +300,9 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       : { x: fx, y, width: fw, height: fh, name: `frame_${block.id || ''}`, parentId });
     if (!frame) return fh;
     applyBorder(frame.id, block.border);   // 표준 Stroke 4-3 — 프레임 테두리(없으면 옛 명령 그대로)
-    if (block.shadow) run('set_effects', { nodeId: frame.id, effects: [{ type: 'DROP_SHADOW', color: hex(block.shadow.color), offset: { x: 0, y: +block.shadow.y || 0 }, radius: +block.shadow.blur || 0, spread: 0, visible: true, blendMode: 'NORMAL' }] });
+    /* 슬라이드 칸 그림자(block.shadow) + 블럭 그림자(block.effects · FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01)를 한 번에(set_effects 는 덮어쓰기라 두 번 ⛔) */
+    const _frFx = [...(block.shadow ? [{ type: 'DROP_SHADOW', color: hex(block.shadow.color), offset: { x: 0, y: +block.shadow.y || 0 }, radius: +block.shadow.blur || 0, spread: 0, visible: true, blendMode: 'NORMAL' }] : []), ...(Array.isArray(block.effects) ? block.effects : [])];
+    if (_frFx.length) run('set_effects', { nodeId: frame.id, effects: _frFx.slice(0, 8) });
     const bgc = (block.bg || '').trim();
     // 프레임 배경: #hex 뿐 아니라 rgb()/rgba()도 파싱(예: 카드 rgba(255,255,255,.55) — 이전엔 미파싱→투명 드롭으로 카드 사라짐).
     let _fc = null;
@@ -871,6 +876,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       clipsContent: block.clip !== false,   // ★FIGMA-ASSET-CLIP-OFF-AND-CROP-MISMATCH-01 — «내용 자르기» 끔 = false · 늘 명시(Figma 기본값 true 에 기대지 않는다)
     });
     if (node) applyBorder(node.id, block.border);   // 표준 Stroke 4-3 — 에셋 테두리
+    _setFx(node?.id, block);   // FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 그림 그림자 = image_ 프레임(투명 PNG 윤곽 폴백 = 새 줄)
     /* F8 ①(시트 81행 · 지디 261125) — 에셋 배경색 = 프레임 자기 칠(빈 칸·투명 PNG 사이로 보이는 그 색 · D33) · 숨김 = 이 칠만 눈 끔
        bg 없으면(키 없음·transparent) 이 갈래 0 = 옛 명령 그대로 */
     const _abg = node && !block.redact && (block.bg || '').trim();
@@ -923,7 +929,9 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
           console.log(`      · image ${availableWidth}×${imgH} → ${node.id} ⚠️ 이미지 업로드 실패, 회색 플레이스홀더`);
         } else {
           console.log(`      · image ${availableWidth}×${imgH} → ${node.id} ✓ 이미지 적용`);
-          if (block.decorBlur > 0) run('set_effects', { nodeId: _fillId, effects: [{ type: 'LAYER_BLUR', radius: block.decorBlur }] });   // IMG-FX-BLUR-01 꾸밈 «흐림» — 원본 그림 + 레이어 블러
+          /* r2 ① — 같은 노드(크롭·배경 없음)에 그림자(위 _setFx)가 있으면 흐림과 한 번에(set_effects = 통째 바꿈) · 그 밖 = 옛 줄 그대로(img-decor-blur U3 꼴) */
+          if (block.decorBlur > 0 && _fillId === node.id && Array.isArray(block.effects) && block.effects.length) run('set_effects', { nodeId: _fillId, effects: [...block.effects.slice(0, 7), { type: 'LAYER_BLUR', radius: block.decorBlur }] });
+          else if (block.decorBlur > 0) run('set_effects', { nodeId: _fillId, effects: [{ type: 'LAYER_BLUR', radius: block.decorBlur }] });   // IMG-FX-BLUR-01 꾸밈 «흐림» — 원본 그림 + 레이어 블러
         }
       } else {
         // 빈 슬롯 = goditor 체커보드 placeholder를 Figma에도 체커로(회차12 현빈 B결정)
@@ -1270,6 +1278,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       run('set_fill_color', { nodeId: wrap.id, color: { r: 1, g: 1, b: 1, a: 0 } });
       const node = run('create_node_from_svg', { svg, parentId: wrap.id, x: 0, y: 0 }, { timeout: 12000 });
       if (node) run('resize_node', { nodeId: node.id, width: w, height: h });
+      _setFx(node?.id || wrap?.id, block);   // 도형 그림자 = svg 노드(윤곽) · 없으면 감싼 프레임
       /* FX-GRADIENT-GAZE-01 원뿔형 — SVG 엔 conic 이 없어 위 SVG 는 linear 대역(투명 정지점)이다 ⇒ 칠이 있는 벡터 자식마다 모델의 GRADIENT_ANGULAR 를 덮어 쓴다 */
       if (node && def.fill && block.gradientModel && block.gradientModel.type === 'conic') {
         const paint = cssGradientToFigmaPaint(block.gradientModel, w, h);
@@ -1669,7 +1678,10 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
     const w = block.width || availableWidth;
     const h = block.height || 0;
     const fx = x + Math.max(0, Math.round((availableWidth - w) / 2));
-    const frame = run('create_frame', { x: fx, y, width: Math.max(1, w), height: Math.max(1, h || 1), name: `${block.kind || 'block'}_${block.id || ''}`, parentId });
+    /* VECTOR-OUTLINE-STROKE-01 r4 ①(지디 ⓐ) — 외곽선 벡터 = 보내는 쪽 svg 가 상자보다 svgPad(m)씩 넓다 · 꼴 맞는 값(0 < m ≤ 20 = 굵기 상한 40 의 반)만 · 없으면 0 = 옛 명령 */
+    const { svgPad: _sp } = block;   // 구조 분해 — figma-generic-drops-svg F1 은 svg 몸 갈래 밖에서 «블럭 점 svg» 글자를 센다
+    const _pad = block.kind === 'vector' && typeof _sp === 'number' && Number.isFinite(_sp) && _sp > 0 && _sp <= 20 ? _sp : 0;
+    const frame = run('create_frame', { x: fx, y, width: Math.max(1, w), height: Math.max(1, h || 1), name: `${block.kind || 'block'}_${block.id || ''}`, parentId, ...(_pad ? { clipsContent: false } : {}) });   // 외곽선 바깥 반이 상자 밖
     if (frame) {
       const bgc = (block.bg || '').trim();
       if (bgc.startsWith('#') || bgc.startsWith('rgb')) { run('set_fill_color', { nodeId: frame.id, color: hex(bgc) }); if (block.fillHidden) _hideFills(frame.id); }   // F7
@@ -1691,7 +1703,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
       /* F8 ③⑤⑥(시트 83행 FIGMA-EXPORT-EMPTY-FRAME-COUPON-ZOOM-BRIDGE-01 · 실측: 이 조건 하나 때문에 쿠폰·줌·브리지가 Figma 에 «투명 빈 프레임») — 몸이 svg 인 셋도 그린다
          쿠폰 svg 의 <text> 는 generic 글 모음(tb-* 등)에 안 잡혀 겹쳐 그리지 않는다 · 그 밖 generic svg(어노 등)는 종전대로 안 그림 */
       if ((_SVG_BODY_KINDS.includes(block.kind) || block.kind === 'annotation') && typeof block.svg === 'string' && /^\s*<svg\b/i.test(block.svg)) {   // 어노 = 0.9.14 row 70(svg 선·앵커 · 손잡이 뺌) · 나머지 = F8 _SVG_BODY_KINDS
-        const vw = Math.max(1, w), vh = Math.max(1, h || 1);
+        const vw = Math.max(1, w) + 2 * _pad, vh = Math.max(1, h || 1) + 2 * _pad;   // _pad = 외곽선 벡터만(그 밖 0 = 옛 값)
         let vsvg = block.svg.replace(/<(\w+)\b[^>]*\bclass="[^"]*\bannot-handle\b[^"]*"[^>]*?(\/>|>\s*<\/\1>)/g, '')
           .replace(/^\s*<svg\b([^>]*)>/i, (m, at) => `<svg${at.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi, '')} width="${vw}" height="${vh}">`);
         /* 85행 — vector-effect="non-scaling-stroke"(별 스티커 안쪽 고리 등) 는 Figma SVG 가져오기가 선을 버린다(미카사 2차: 고리 벡터 strokes 0 · 보낸 svg 엔 stroke 있음 = 가설: 이 속성)
@@ -1706,7 +1718,8 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
             return `<${tag}${body}>`;
           });
         }
-        const vn = run('create_node_from_svg', { svg: vsvg, parentId: frame.id, x: 0, y: 0 }, { timeout: 15000 });
+        const vn = run('create_node_from_svg', { svg: vsvg, parentId: frame.id, x: -_pad, y: -_pad }, { timeout: 15000 });
+        if (block.kind === 'vector') _setFx(vn?.id, block);   // 벡터 그림자 = svg 노드(윤곽 · 지디 ⓐ) · 프레임에 걸면 상자 그림자
         if (vn) run('resize_node', { nodeId: vn.id, width: vw, height: vh });
         /* F7 숨김 — 브리지 = 칠 있는 벡터(몸 path)마다 칠 눈 끔(도형과 같은 걸음) · 쿠폰·줌은 보낸 svg 가 «캔버스가 숨김으로 그린 그림»(몸 칠 이미 투명)이라 걷지 않음
            ⛔걸으면 쿠폰 스텁(다른 부위 색) 칠까지 끈다 · 한계: 쿠폰·줌 숨김은 Figma 에서 «칠 눈 꺼짐»이 아니라 «칠 없음»으로 보임(색을 svg 가 안 실음) */

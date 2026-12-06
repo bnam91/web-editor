@@ -200,9 +200,10 @@ async function doFigmaUpload() {
   const _built = await window.buildFigmaExportJSONInlined(selectedIds, nodeMap);
   const designJSON = _built.json;
   /* #11 — 내보내기 공용 문구(결과 모달 한 자리) · QA2 ④ 반전 안내(반전 블럭 있을 때만) — 토스트 칸이 하나라 한 줄로 합친다 */
-  const _msgs = [_built.unresolvedAssets ? window.missingImageText?.(_built.unresolvedAssets) : '', window.flipNotExportedText?.(selectedIds.map((id) => document.getElementById(id)))].filter(Boolean);
+  const _roots = selectedIds.map((id) => document.getElementById(id)).filter(Boolean);
+  const _msgs = [_built.unresolvedAssets ? window.missingImageText?.(_built.unresolvedAssets) : '', window.figmaGrainText?.(_roots), window.figmaReflectText?.(_roots),
+    window.flipNotExportedText?.(selectedIds.map((id) => document.getElementById(id)))].filter(Boolean);   // r2 ④ 파일 길과 같은 순서 · 한 줄(따로 띄우면 덮는다)   // r1 ③ 반사 = 같은 한 줄(따로 띄우면 덮는다)
   if (_msgs.length) window.showToast?.(_msgs.join(' · '));
-  window.figmaGrainNotice?.(selectedIds.map((id) => document.getElementById(id)).filter(Boolean));   // IMG-FX-GRAIN-01 — 고른 섹션의 그레인은 Figma 로 안 나감
 
   function showDone(success, text) {
     spinnerEl.style.display = 'none';

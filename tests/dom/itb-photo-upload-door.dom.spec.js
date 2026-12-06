@@ -28,7 +28,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js itb-photo-upload-door
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, settledRect } = require('./_root-harness.js');
 
 /* 2×2 빨강 PNG — FileReader 가 data:image/png;base64,… 로 읽는다. */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64');
@@ -64,7 +64,11 @@ async function setup(page) {
   });
   return errs;
 }
-const iconCenter = (page) => page.evaluate(() => {
+/* ★FLAKY-ITB-PHOTO-UPLOAD-DOOR-01(지혜맥 c72j · 태양 261206) — 블럭을 넣은 뒤 늦은 배치가 아직 움직이는 동안(부팅 뒤 ≈1.0~1.3초) 잰 가운데를 누르면
+   더블클릭이 아이콘이 아니라 section-inner 에 떨어졌다(파일창·팝오버 0 → 30초 넘김 · 원본 ×20 9/100 · 프로브 dblclick tgt=section-inner).
+   ⇒ 아이콘 사각형이 멈춘 뒤(settledRect = 멈춤 → 가운데로 → 다시 멈춤) 잰다. 한도 올림 0 · 고정 대기 0. */
+const iconCenter = async (page) => { await settledRect(page, `[id="${await page.evaluate(() => window.__itbId)}"] .itb-icon`); return iconCenterNow(page); };
+const iconCenterNow = (page) => page.evaluate(() => {
   const icon = document.getElementById(window.__itbId).querySelector('.itb-icon');
   const r = icon.getBoundingClientRect();
   const x = r.left + r.width / 2, y = r.top + r.height / 2;

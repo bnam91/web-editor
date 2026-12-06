@@ -267,8 +267,10 @@ test('W3B-9 ★★다른 탭의 «성공»이 내 탭의 «실패»를 지워도
   await H.w.saveProjectToFile(
     JSON.stringify({ pages: [{ id: 'p1', canvas: '<div class="section-block">other</div>' }] }),
     { skipThumbnail: true, projectId: 'proj_other_tab' });
-  assert.equal(H.w.hasUnsavedChanges(), false,
-    '전제 실패: 전역 dirty 가 안 지워졌다 — 이 시험의 전제(전역 vs 프로젝트별)가 바뀌었다');
+  /* ★기대 바뀜(386 리뷰 r1 ① · 지디 261205) — 저장 끝의 dirty 지움은 «주인 = 저장 대상»일 때만. 다른 탭의 성공은 이 탭의 dirty 를 안 지운다(옛 전제 = 전역이라 지워짐).
+     벨트(아래 종료 저장 단언)는 그대로 — 지워지지 않으니 더 쉽게 지켜진다. */
+  assert.equal(H.w.hasUnsavedChanges(), true,
+    '386: 다른 탭의 성공 저장이 이 탭의 dirty 를 지웠다(주인 확인 없이 지움 = 리뷰 r1 ① 의 탭 사이 꼴)');
 
   H.calls.saveProjectSync.length = 0;
   H.events.beforeunload();

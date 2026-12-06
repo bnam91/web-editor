@@ -2,7 +2,7 @@
  * 왜: 그 창에서 캔버스는 비었고 state 는 앞 프로젝트다. 홈·앱 종료·로드 실패 뒤 편집이 그 스냅샷을 활성 id 로 썼다.
  *   앱 실측: ~/gd-lane/imac-gd-L1/361. A 가 한 페이지면 빈 캔버스 보호로 스킵되고 둘 이상이면 뚫렸다.
  * 자: 프로젝트별 저장 입구 기록(saveProject · saveProjectSync · 페이지를 넘어 살아남게 노드 쪽 기록). 파일은 앱이 잰다.
- * 칸: E1 로드 중 홈 — B 저장 0 · 이동함 · E2 [음성] 로드 끝난 뒤 홈 — B 저장(345 무편집 홈 재기록 값 그대로) · E3 로드 중 종료 — B 저장 0 · 답 ok
+ * 칸: E1 로드 중 홈 — B 저장 0 · 이동함 · E2 [음성] 로드 끝난 뒤 무편집 홈 — B 저장 0(★386 기대 바뀜 · 미카사 77판 D4 · 편집 0 이면 닫기 길이 안 씀) · E3 로드 중 종료 — B 저장 0 · 답 ok
  *     E4 [음성] 로드 끝난 뒤 편집·종료 — B 저장 · E5 로드 실패 뒤 편집 — B 저장 0 · 표시 «저장됨» 아님 · E6 로드 중 saveProjectFile·flushSave·직접 저장 — B 쓰기 0
  *     E7 [양성] 그 탭 로드 전에 찍혀 큐에 선 진짜 저장은 통과한다 · E8 로드 실패 뒤 다른 탭으로 갔다 돌아와 읽히면 편집이 저장된다.
  *     E9~E12 앞 저장을 기다리는 탭에서 종료·창 닫기 — 줄의 본·준비 중인 본이 동기로 파일에 들어가고 못 쓰면 답이 실패다 · E13 기다리다 다른 탭으로 — 그 탭 게이트가 곧 풀린다 · E14 저장이 삭제된 탭을 닫고 다음 탭이 줄을 기다려도 저장이 안 멈춘다.
@@ -62,13 +62,12 @@ test('E1 로드 중 홈 — B 저장 0 · 이동함', async ({ page }) => {
   expect(of(s, B), '★앞 프로젝트 내용이 B 로 나갔다').toEqual([]);
 });
 
-test('E2 [음성] 로드 끝난 뒤 무편집 홈 — B 저장(345 값 그대로)', async ({ page }) => {
+test('E2 [음성] 로드 끝난 뒤 무편집 홈 — B 저장 0(386 기대 바뀜)', async ({ page }) => {
   const s = await setup(page);
   await toB(page, s); await release(page, B); await settle(page);
   await page.evaluate(() => { window.goHome(); });
   await page.waitForURL(/projects\.html/);
-  expect(of(s, B).map(r => r.kind)).toContain('save');
-  expect(of(s, B)[0].seeds).toEqual(['sec_' + B + '_1']);
+  expect(of(s, B).map(r => r.kind), '★386 — 편집 0 인데 홈이 B 를 다시 썼다(옛 동작 · 미카사 77판 D4)').not.toContain('save');
 });
 
 test('E3 로드 중 종료 — B 저장 0 · 답 ok', async ({ page }) => {
