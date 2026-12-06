@@ -87,3 +87,17 @@ test('D4 표식 class 낱 규칙 = 꼴 값 0 · hex·--ui-danger 0(꼴은 .prop-
   }
   assert.deepEqual(bad, []);
 });
+
+/* 미카사 113 회송(지디 · 탑): ⑩ 14 는 js/props 만 훑었다 — Effects 카드 «머리» 효과 삭제(js/effects-*.js · 12 파일 13 자리)는 그 목록 밖이라 × 로 남음
+ *   E1 카드 머리 «-del» 단추 = 같은 prop-icon-btn · 글자 «−» · title «삭제»로 시작 · aria-label «삭제»
+ *   G1 그라데이션 스톱 바 툴팁 = 옛 «×로 삭제» 글 0(단추가 − 라 «− 로 삭제») */
+const FX_HEADS = ['effects-freetransform', 'effects-glow', 'effects-halftone', 'effects-holo', 'effects-layer-blur', 'effects-noise', 'effects-oblique', 'effects-reflect', 'effects-shadow', 'effects-soft-shadow'].map((f) => `js/${f}.js`);
+test('E1 Effects 카드 머리 효과 삭제 = prop-icon-btn «−» · title «삭제…» · aria «삭제»', () => {
+  const all = FX_HEADS.flatMap((f) => [...rd(f).matchAll(/<button\b([^>]*\bid="\$\{P\}-fx[a-z]*-del"[^>]*)>([\s\S]*?)<\/button>/g)].map((m) => [f, m[1], m[2]]));
+  assert.ok(all.length >= 12, `[전제] 카드 머리 효과 삭제 단추 ${all.length}`);
+  const bad = all.filter(([, tag, body]) => !/class="prop-icon-btn"/.test(tag) || body.trim() !== '−' || !/title="삭제/.test(tag) || !/aria-label="삭제"/.test(tag)).map(([f, tag, body]) => `${f.replace('js/', '')} «${body.trim()}» ${(tag.match(/title="[^"]*"/) || [''])[0]}`);
+  assert.deepEqual(bad, []);
+});
+test('G1 그라데이션 스톱 바 툴팁 = «×로 삭제» 옛 글 0', () => {
+  assert.doesNotMatch(rd('js/props/prop-gradient.js'), /×\s*로 삭제/);
+});
