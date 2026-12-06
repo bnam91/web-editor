@@ -201,11 +201,14 @@ test.describe('색 코드 칸 — 한 규약 · 무효값은 알리거나 되돌
       const g = id => document.getElementById(id)?.value;
       const out = { secBg: g('sec-bg-hex'), secTxt: g('sec-txt-heading-hex') };
       window.__openAsset();
-      out.assetBg = g('asset-bg-hex');
+      /* ★기대 바뀜(366 F 라 · 현빈 12303ⓐ MOCK-STD-FILL-IMAGE-ROW-01 · 대성 261206): 픽스처 = 빈 에셋(키·그림 없음) → Fill 줄 = Image 줄 · 이름칸 «Image»(공용 _fill-section.js FILL_KIND_NAME.image 옛 규칙)
+         · 색 hex 표시 규칙은 포커스(옛 HEX 들어옴)에서 잼 — 옛 판은 숨은 칸의 A0A0A0 를 읽었다 */
+      const ah = document.getElementById('asset-bg-hex'); out.assetBgName = ah?.value; ah?.focus(); out.assetBg = ah?.value; ah?.blur();
       window.__openCard();
       out.icon = g('cvb-icon-color-hex');
       return out;
     });
+    expect(v.assetBgName, '빈 에셋 Fill 이름칸 = «Image»(12303ⓐ)').toBe('Image'); delete v.assetBgName;
     for (const [k, val] of Object.entries(v)) {
       expect(val, `${k} 의 표시값이 «# 없는 6자 대문자»가 아니다: ${JSON.stringify(val)}`).toMatch(/^[0-9A-F]{6}$/);
     }
