@@ -751,9 +751,10 @@ export function showFlowMultiSelPanel() {
         <input type="number" class="prop-number msp-fontsize-input" id="msp-font-size" min="1" max="800" value="${fsVal}" placeholder="${fsPh}" data-empty="invalid" style="flex:1;">
         <button class="prop-btn-sm msp-fontsize-btn" id="msp-font-size-apply" title="선택한 텍스트 블록에 일괄 적용">적용</button>
       </div>
-` : ''),
+` : '', { fold: 'open' }),   // ★366 T 72 (가)(탑 정함 · 지디 Q4) — 앱 일괄 크기 칸 그대로(«표준과 다름»: 표준 = 글 Typography 흐림 꼴 · 따르지 않음) · 표준 몫 = 머리 공용 접기(처음 열림)
       sec('fill', _fm ? _fm.html : ''),   // F6-3 여러 고름 Fill(종류 표 밖이 섞이면 절 없음)
     ],
+    panel: 'std',   // ★366 T 72 — 표준 절 순서 + 마지막 절 끝 16(typography_v1.8 · CSS data-order 꼬리 std) · 이 패널만
   });
   _fm?.wire();
 

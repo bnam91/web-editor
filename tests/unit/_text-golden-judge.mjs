@@ -265,6 +265,8 @@ const FEATURE_ADDED = [{ ticket: 'LABEL-OVAL(2749254f8)', n: 1, isCtl: (t) => /i
   { ticket: 'POSITION-STD-P2', n: 3, isCtl: (t) => /^<button disabled aria-disabled="true" title="흐름 안 블럭은[^"]*" class="prop-align-btn" type="button" data-float-align="[lcr]"/.test(t) || /^<button class="prop-align-btn(?: active)?" type="button" data-float-align="[lcr]"/.test(t),   /* ★기대 바뀜(326 덧 · (가) 살림 · 현빈 11505): 흐름 안 글 셋 = 산 단추(disabled 걷음 · 키 = 자리 상자 dataset.align) */   /* ★기대 바뀜(326 POSITION-ALIGN-6-CONSISTENT-01 · 현빈 11577): 흐름 안 = 가로 셋(옛 여섯) · IAL 켜면 여섯 */ label: ['Alignment'], id: /^$/ },
   /* ★기대 바뀜(표준 Effects · 0.9.14 224 5d13ee96c · FigCraft effects.rs:38-59 효과 줄): 말풍선·태그·아이콘텍스트 Shadow 절 = 효과 줄 부품(줄 머리 txt-fx-shadow · ⚙ 열기 단추 · 몸) — 옛 칸 id 무변 · 감싸기만 */
   { ticket: 'EFFECTS-STD-224(5d13ee96c)', n: 1, isCtl: (t) => /id="txt-fx-shadow-open"/.test(t), label: null, id: /^txt-fx-shadow(?:-open|-body)?$/ },
+  /* ★기대 바뀜(282 RPQA-NEW-ICONTEXT-ICON-PICK-01 · 열차 573e76891 · 지디 261205 설계 OK): 아이콘 텍스트(iconText 가로·세로) Content «아이콘 바꾸기» 단추 1 · id 1 + Fill 아래 슬롯 «아이콘 색» 줄 라벨 «아이콘» 1 — 골든 갱신 없이 들어와 J1·J2·J4 빨강(태양 r227) */
+  { ticket: '282 ICONTEXT-ICON-PICK(e90ee43a0)', n: 1, isCtl: (t) => /id="itb-icon-pick-btn"/.test(t), label: '아이콘', id: /^itb-icon-pick-btn$/ },
   /* ★기대 바뀜(189 · 현빈 11577): TEXT-LOREM-FILL-01 Content 절 «더미 글» 칸 10 을 걷음(템플릿 0) — 단추는 패널을 그린 뒤 Typography 머리에 끼움(wireLoremToggle · 템플릿 밖) ⇒ 이 줄 뺌 */];
 
 /* ★표준 Position P2(6-2) — 흐름 상태(새 산출에 data-float-align-row="flow")에서만: 옛 X/Y 칸(값 있음) → 같은 id 의 disabled · 값 비움 · 툴팁(숨김 아님) */

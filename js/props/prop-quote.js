@@ -229,12 +229,8 @@ export function showQuoteProperties(block) {
           <button class="prop-type-btn${layout === 'stack' ? ' active' : ''}" data-qt-layout="stack">스택</button>
         </div>
       </div>
-      <!-- 1012t1H4 — 「정렬」 아이콘은 바로 옆 「세로 정렬」과 같은 꼴('object-h' ↔ 'object-v'). 공용 S10 — 두 줄 → 표준 정렬 슬롯 한 줄(layoutAlignHTML · id·data-al·data-qv 그대로) -->
+      <!-- 1012t1H4 — 「정렬」 아이콘은 바로 옆 「세로 정렬」과 같은 꼴('object-h' ↔ 'object-v'). 공용 S10 — 표준 정렬 슬롯(layoutAlignHTML · id·data-al·data-qv 그대로) · ★366 T(지디 12601 덧) — 가로 정렬 무리는 Typography 맨 아래 «Text alignment» 줄로 감 · 여기 = 세로만 -->
       ${layoutAlignHTML({
-        h: { id: 'qt-align-group', html: `
-          ${alignBtn('object-h', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: align === 'left',   attrs: { 'data-al': 'left' } })}
-          ${alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-al': 'center' } })}
-          ${alignBtn('object-h', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  attrs: { 'data-al': 'right' } })}` },
         v: { id: 'qt-valign-group', title: vOff ? V_STACK_WHY : '', html: `
           ${alignBtn('object-v', 'top',    { label: '위쪽 정렬',          title: vOff ? V_STACK_WHY : '위쪽 정렬',          active: !vOff && vAlign === 'top',    attrs: { 'data-qv': 'top', ...vDis } })}
           ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: vOff ? V_STACK_WHY : '가운데 정렬 (수직)', active: !vOff && vAlign === 'middle', attrs: { 'data-qv': 'middle', ...vDis } })}
@@ -243,7 +239,7 @@ export function showQuoteProperties(block) {
       sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max })),   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
       sec('appearance', appearanceSectionHTML({ prefix: 'qt', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'qt' }) }),   // A4 Opacity 만(모서리 없음)
       sec('typography', buildTypographySectionHtml({
-        p: 'qt-typo', bare: true,
+        p: 'qt-typo', bare: true, fontLabel: false,   // 366 T — «Font» 라벨 글 걷음(typography_v1.3 · 이름 = 고르개 aria-label·title)
         font: fontFamily, weight: String(weight), size: fontSize,
         isBold: bold, isItalic: italic, isStrike: strike,
         /* ★1012t1H5 현빈 「[B I S] 이것도 왜이리 적니?」 ⇒ 텍스트블럭과 같은 7개(B I U S H 점 글로우).
@@ -259,7 +255,12 @@ export function showQuoteProperties(block) {
         lh: lineHeight, ls: letterSpacing,
         /* ★범위는 ★리터럴이 ★아니다 — `QUOTE_LIMITS` ★한 표에서 온다(이 파일 머리말의 그 규약) */
         sizeMin: L.fontSize.min, sizeMax: L.fontSize.max,
-      }), { std: true }),   // 409 ⑤ 표준 꼴(지디 · data-std-form)
+      }) + `
+      <span class="prop-field-label" style="margin-top: var(--ui-space-1_5)">Text alignment</span>
+      <div class="prop-row" data-typo-align="" style="gap: var(--ui-space-1_5)"><div class="prop-align-group" id="qt-align-group" role="group" aria-label="Text align">
+          ${alignBtn('object-h', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: align === 'left',   attrs: { 'data-al': 'left' } })}
+          ${alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-al': 'center' } })}
+          ${alignBtn('object-h', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  attrs: { 'data-al': 'right' } })}</div></div>`, { std: true, fold: 'open' }),   // ★366 T(지디 12601 덧 · R8 + Q2) — 인용구 가로 정렬 = 글 블럭처럼 Typography 맨 아래 «Text alignment» 줄(id·data-al·배선 그대로 · 자리만) · 409 ⑤ 표준 꼴(지디 · data-std-form) · 366 T 머리 끝 공용 접기(처음 열림 · typography_v1.10)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'qt-fill', removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
         /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = 부위 색 줄(표준 128 · 슬롯 아래) */

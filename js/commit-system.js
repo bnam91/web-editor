@@ -291,6 +291,7 @@ async function restoreCommit(id) {
   try {
     window.applyProjectData(commit.snapshot);
   } finally { window.AutoSaveSuppress.end(_asTok); }
+  window.markProjectEdited?.();   // ★386 r1 ④ — 내용을 바꿨다 · 닫기 길이 «편집 0»으로 읽지 않게(옛 무조건 저장이 가려 주던 것)
 
   // DBG-11: 커밋 복원 후 현재 브랜치 스토어에도 snapshot 동기화
   // (브랜치 전환 시 복원 전 상태로 덮어쓰여지는 버그 방지)

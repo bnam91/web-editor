@@ -17,16 +17,18 @@ async function open(page) {
   return errs;
 }
 
-test('S10 quote 정렬 = 표준 정렬 슬롯 하나(가로·세로)', async ({ page }) => {
+/* ★기대 바뀜(366 T · 지디 12601 덧 판정 «인용구 정렬 = Typography» · R8 + Q2): 가로(#qt-align-group) = Typography 맨 아래 «Text alignment» 줄 · 세로(#qt-valign-group) = Layout 정렬 슬롯 그대로 → «한 슬롯» 단언을 «세로만 슬롯 · 가로 = Typography» 로 · id·data-al·data-qv 그대로 */
+test('S10 quote 정렬 — 세로 = Layout 정렬 슬롯 · 가로 = Typography(366 T)', async ({ page }) => {
   const errs = await open(page);
   const r = await page.evaluate(() => { const h = document.getElementById('qt-align-group'), v = document.getElementById('qt-valign-group');
-    const slot = h.closest('[data-part="layout"][data-slot="align"]');
-    return { slot: !!slot, same: !!slot && slot === v?.closest('[data-part="layout"][data-slot="align"]'), sec: h.closest('.prop-section[data-sec]')?.dataset.sec || '',
+    const slot = v?.closest('[data-part="layout"][data-slot="align"]');
+    return { slot: !!slot, same: !!slot && slot === h.closest('[data-part="layout"][data-slot="align"]'), sec: h.closest('.prop-section[data-sec]')?.dataset.sec || '', vsec: v?.closest('.prop-section[data-sec]')?.dataset.sec || '',
       clip: [h, v].filter((g) => g && g.scrollWidth > g.clientWidth + 1).map((g) => g.id), al: [...h.querySelectorAll('[data-al]')].map((b) => b.dataset.al), qv: [...(v?.querySelectorAll('[data-qv]') || [])].map((b) => b.dataset.qv) }; });
   console.log('S10', JSON.stringify(r));
-  expect(r.sec).toBe('layout');
-  expect(r.slot, '★표준 정렬 슬롯(data-slot=align)').toBe(true);
-  expect(r.same, '★가로·세로 한 슬롯').toBe(true);
+  expect(r.sec, '★가로 정렬 = Typography(366 T)').toBe('typography');
+  expect(r.vsec, '★세로 정렬 = Layout').toBe('layout');
+  expect(r.slot, '★세로 = 표준 정렬 슬롯(data-slot=align)').toBe(true);
+  expect(r.same, '★가로는 Layout 슬롯 밖').toBe(false);
   expect(r.clip, '★단추 안 잘림(칸 폭)').toEqual([]);
   expect(r.al).toEqual(['left', 'center', 'right']);
   expect(r.qv).toEqual(['top', 'middle', 'bottom']);

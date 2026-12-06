@@ -2,7 +2,7 @@
  * 칸: 종류 넷 × 변환 직후·다시 연 판 × 제자리 근처(A)·B 로(B 안). 음성: 안 겹쳐 R 도 스택이면 그대로 · 묶음 안 자식 프레임은 놓는 자리가 안 된다.
  * 양성대조: bindFrameDropZone 의 absolute 갈래 묶기를 빼면 8+8 칸 빨강(블럭이 R 로 absolute), 음성 초록. 조커 칸은 조커 갈래의 bindPlacementDrag 를 빼면 빨강. 장면 준비만 evaluate — 고르기·끌기는 진짜 마우스. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const FR = '.frame-block:not([data-text-frame])';
 const STEPS = 12;
@@ -85,6 +85,9 @@ test('음성 — 자유 프레임 안 absolute 조커는 그대로 좌표로 끌
   await raf(page);
   expect(await pick(page), '[전제] 고르기').toBe(true);
   expect(await page.evaluate(() => document.querySelector('#canvas [data-mk]').getAttribute('draggable')), '좌표 끌기라 HTML5 는 꺼져 있다').not.toBe('true');
+  /* ★FLAKY-FREE-NESTED-FRAME-DROP-01(수지맥 c75w · 파일 통째 w1 15/920) — 앞 시험이 남긴 줌 전이(0.15s)가 덜 끝난 채 fr0 를 재면 scaler 행렬 0.4004 → 0.4 로 프레임 «화면» 자리만 0.1~0.6px 옮겨졌다
+     (프로브: 프레임 style·offsetLeft/Top·속성 = 전후 같음 · 바뀐 것 = scaler·섹션 화면 자리 = 앱이 프레임을 건드린 게 아님) ⇒ 배율이 멎은 뒤 잰다. 한도 올림 0 · 고정 대기 0. */
+  await waitZoomSettled(page, await page.evaluate(() => window.currentZoom));
   const before = await mk(page); const fr0 = await frameBox(page, id);
   await drag(page, before.x, before.y, before.x + 40, before.y + 30);
   const after = await mk(page); const fr1 = await frameBox(page, id);
