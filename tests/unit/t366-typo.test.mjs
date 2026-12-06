@@ -49,3 +49,11 @@ test('S6 인용구 12(늘 범위) — Typography «Font» 라벨 0(v1.3) · 머�
   assert.match(call, /fontLabel: false/, '★인용구 Font 라벨이 남았다');
   assert.match(call, /\}\), \{ std: true, fold: 'open' \}\)$/, '★인용구 Typography 접기 토글 없음');
 });
+test('S7 아이콘텍스트 10 Layout 묶음 = Dimensions(size) → Padding → 고유 줄(layout) · data-order itext+std · 범위 밖 옛 순서', () => {
+  const T = loadTextTemplate(), st = { ...GOLDEN_STATE, isIconText: true, currentItbGap: 8, itbVertical: false };
+  const grp = (h) => (/data-sec-group="([a-z ]+)"/.exec(h) || [])[1];
+  const hs = T.buildTextPropsHtml({ ...st, std366: true });
+  assert.equal(grp(hs), 'size padding layout', '★범위 아이콘글 Layout 묶음 순서가 표준 덤프(Dimensions → Padding → 고유 줄)가 아니다');
+  assert.match(hs, /data-order="itext\+std"/);
+  assert.equal(grp(T.buildTextPropsHtml(st)), 'layout size padding', '★범위 밖(옵트인 없음) 옛 순서가 바뀌었다');
+});
