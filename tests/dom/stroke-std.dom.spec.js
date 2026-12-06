@@ -22,7 +22,7 @@ test('S1·S2 도형 Stroke = 표준 부품 · 굵기 입력 = 옛 키 · svg · 
   const ui = await page.evaluate(() => { const u = document.querySelector('#panel-right .prop-section[data-sec="stroke"] .ui-stroke2[data-part="stroke"]'); return u && { fields: [...u.querySelectorAll('[data-field]')].filter((e) => !e.closest('.ui-stroke-pop, .ui-stroke-slot')).map((e) => e.dataset.field), oldSlider: !!document.getElementById('shape-stroke-slider') }; });
   expect(ui, '★Stroke 절 = 표준 부품 · 칸 셋 · 옛 슬라이더 없음').toEqual({ fields: ['stroke-color', 'stroke-align', 'stroke-width'], oldSlider: false });
   const w0 = await page.evaluate((id) => document.getElementById(id).dataset.shapeStrokeWidth ?? null, id);
-  await page.click('#panel-right label:has(#shape-stroke-on)'); await page.waitForSelector('#shape-stroke-width', { state: 'visible' });   // 새 도형 = 테두리 없음(굵기 0) → 머리 ＋ 로 켬
+  await page.click('#panel-right .prop-section:has(#shape-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible'); await page.waitForSelector('#shape-stroke-width', { state: 'visible' });   // 새 도형 = 테두리 없음(굵기 0) → 머리 ＋ 로 켬
   await page.fill('#shape-stroke-width', '7'); await page.locator('#shape-stroke-width').dispatchEvent('change'); await raf(page);
   const w1 = await page.evaluate((id) => { const b = document.getElementById(id); return { ds: b.dataset.shapeStrokeWidth, svg: b.querySelector('svg')?.style.strokeWidth ?? null }; }, id);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page);
@@ -35,7 +35,7 @@ test('S1·S2 도형 Stroke = 표준 부품 · 굵기 입력 = 옛 키 · svg · 
 
 test('S3 위치 = 막힘(칸만) · 까닭 툴팁 · 값 = 지금 그려지는 쪽 · 키로 안 바뀜', async ({ page }) => {
   const { errs } = await scene(page);
-  await page.click('#panel-right label:has(#shape-stroke-on)'); await page.waitForSelector('#shape-stroke-align', { state: 'visible' });
+  await page.click('#panel-right .prop-section:has(#shape-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible'); await page.waitForSelector('#shape-stroke-align', { state: 'visible' });
   const a0 = await page.evaluate(() => { const a = document.getElementById('shape-stroke-align'); return { v: a.value, dis: a.getAttribute('aria-disabled'), why: !!a.title, tab: a.tabIndex }; });
   await page.focus('#shape-stroke-align'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await raf(page);
   const v1 = await page.evaluate(() => document.getElementById('shape-stroke-align').value);
@@ -118,7 +118,7 @@ test('S5b icon-circle — ★옛 저장본(키 없음·solid) 그대로 = 3px·�
   const s5 = await st();
   await fillChange(page, '#icb-stroke-width', '3');
   const s3 = await st();
-  await page.click('#panel-right label:has(#icb-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#icb-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   const sOff = await st();
   console.log('[S5b 실측]', JSON.stringify({ s0, tok, panel0, s5, s3, sOff }));
   expect([s0.bw, s0.bc, s0.cw, s0.cc, s0.cst, s0.style.includes('--icb')], '★옛 저장본 그대로 열면 3px · 옛 색(--ui-border) · 키·변수 없음').toEqual([null, null, '3px', tok, 'solid', false]);
@@ -192,11 +192,11 @@ test('S6a grid — 머리 ＋ = 굵기 1 · 색·꼴 줄 나옴 · 알파 칸 �
   await page.waitForSelector('#grd-stroke-on', { state: 'attached' });
   const k = () => page.evaluate((id) => document.getElementById(id).dataset.cellBorderWidth ?? null, id);
   const p0 = await page.evaluate(() => ({ on: document.getElementById('grd-stroke-on').checked, hidden: document.querySelector('#panel-right [data-part="stroke"]').hidden }));
-  await page.click('#panel-right label:has(#grd-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#grd-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   await page.waitForSelector('#grd-stroke-more', { state: 'visible' });   // ★전제 바뀜(단계 3-1): «선 꼴» = ⫶ 팝오버 안 · 켜짐 = ⫶ 단추가 보인다
   const kOn = await k();
   const p1 = await page.evaluate(() => ({ hex: !!document.getElementById('grd-border-color-hex'), alpha: !!document.querySelector('#panel-right [data-part="stroke"] [id$="-alpha"]'), align: [document.getElementById('grd-stroke-align').value, document.getElementById('grd-stroke-align').getAttribute('aria-disabled')], outline: !!document.getElementById('grd-outline-on') }));   // ★기대 바뀜(A6 · 판정서) — 외곽선 슬롯 = 하위 머리 ＋/−(늘 섬) · 변 고르개는 켤 때만
-  await page.click('#panel-right label:has(#grd-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#grd-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   await page.waitForFunction(() => document.querySelector('#panel-right [data-part="stroke"]')?.hidden === true);
   const kOff = await k();
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
@@ -231,7 +231,7 @@ test('S7a frame — ⫶ 열면 스타일 = 실선·점선·점(값 그대로) ·
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addFrameBlock()', '.frame-block:not([data-text-frame])', 'showFrameProperties');
-  await page.click('#panel-right label:has(#ss-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   const p0 = await popState(page, 'ss-stroke');
   await page.click('#ss-stroke-more');
   const p1 = await popState(page, 'ss-stroke');
@@ -258,7 +258,7 @@ test('S7b modal — 옛 «스타일» 단추 셋 → ⫶ 팝오버 select(값 �
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addModalBlock()', '.modal-block', 'showModalProperties');
-  await page.click('#panel-right label:has(#mdl-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#mdl-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   const r = await page.evaluate(() => ({ oldBtns: document.querySelectorAll('#panel-right [data-bs]').length, opts: [...document.getElementById('mdl-border-style').options].map((o) => o.value) }));
   await page.click('#mdl-stroke-more'); await page.selectOption('#mdl-border-style', 'dashed');
   const k = await page.evaluate((id) => document.getElementById(id).dataset.borderStyle, id);
@@ -272,7 +272,7 @@ test('S7c asset — ⫶ 팝오버 열림 · 칸 전부 막힘(스타일 키 없�
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   await openNew(page, 'window.addAssetBlock()', '.asset-block', 'showAssetProperties');
-  await page.click('#panel-right label:has(#asset-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#asset-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   await page.click('#asset-stroke-more');
   const r = await page.evaluate(() => { const pop = document.getElementById('asset-stroke-pop'), panel = document.getElementById('panel-right').getBoundingClientRect(), pr = pop.getBoundingClientRect(); return { open: !pop.hidden, styleDis: pop.querySelector('[data-field="stroke-style"]').getAttribute('aria-disabled'), inside: pr.left >= panel.left - 1 && pr.right <= panel.right + 1 && pr.top >= panel.top - 1 && pr.bottom <= panel.bottom + 1, h: Math.round(pr.height) }; });
   const v0 = await page.evaluate(() => document.querySelector('#asset-stroke-pop [data-field="stroke-style"]').value);
@@ -288,7 +288,7 @@ test('S7d 자리 — ⫶ 를 패널 아래쪽에서 열고 «점»을 골라 줄
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   await openNew(page, 'window.addFrameBlock()', '.frame-block:not([data-text-frame])', 'showFrameProperties');
-  await page.click('#panel-right label:has(#ss-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   await page.evaluate(() => document.querySelector('#ss-stroke-more').scrollIntoView({ block: 'start' }));   // ★전제: 단추가 패널 위쪽 → 아래 자리 ≈ 패널 끝까지(실측 878 → 1114 > 1100 이 났던 장면)
   await page.click('#ss-stroke-more'); await page.selectOption('#ss-border-style', 'dotted');
   const r = await page.evaluate(() => { const pop = document.getElementById('ss-stroke-pop').getBoundingClientRect(), box = document.querySelector('#panel-right .panel-body').getBoundingClientRect(); return { top: Math.round(pop.top), bottom: Math.round(pop.bottom), boxTop: Math.round(box.top), boxBottom: Math.round(box.bottom), up: document.getElementById('ss-stroke-pop').classList.contains('ui-stroke-pop--up') }; });
@@ -543,7 +543,7 @@ test('S11a 프레임 — □ 열기 · 왼쪽 끔 = 키 넷 + CSS · 표준 칸 
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addFrameBlock()', '.frame-block:not([data-text-frame])', 'showFrameProperties');
-  await page.click('#panel-right label:has(#ss-stroke-on)');   // 켬 = 1px
+  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');   // 켬 = 1px
   const sel = `#${id}`;
   const slot0 = await page.evaluate(() => document.getElementById('ss-stroke-sides').hidden);
   await page.click('#ss-stroke-sides-btn');
@@ -593,7 +593,7 @@ test('S11c 프레임 면별 — 저장 → 다시 열기(applyProjectData · sav
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addFrameBlock()', '.frame-block:not([data-text-frame])', 'showFrameProperties');
-  await page.click('#panel-right label:has(#ss-stroke-on)');
+  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
   await page.click('#ss-stroke-sides-btn'); await page.click('#ss-stroke-sides-edges [data-edge-preset="custom"]');
   for (const [s, v] of [['top', '6'], ['right', '0'], ['bottom', '3'], ['left', '0']]) { await page.fill(`#ss-stroke-w-${s}`, v); await page.locator(`#ss-stroke-w-${s}`).dispatchEvent('change'); }
   const before = await sidesOf(page, `#${id}`);
