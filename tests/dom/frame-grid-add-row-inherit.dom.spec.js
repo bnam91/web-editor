@@ -45,12 +45,21 @@ const look = (page, host) => page.evaluate((host) => {
 }, host);
 const strip = ({ gr, grs, kids, h, id, sel, ...deco }) => deco;   // 꾸밈만(자리·내용·높이·id 뺌)
 
-test('R1·R2 직전 행 px 높이·칸 꾸밈 물려받기 · 새 칸 내용 0 · ⌘Z 한 번', async ({ page }) => {
+test('R1 직전 행 px 높이 물려받기 · ⌘Z 한 번', async ({ page }) => {
   const s = await scene(page);
   await page.evaluate(({ host }) => window.frameGridSetRowHeight(document.getElementById(host), 0, 120), s);
   await plusRow(page, s.host);
+  expect((await look(page, s.host)).rows, 'R1 새 행 = 직전 행 px').toEqual(['120px', '120px']);
+  await page.evaluate(() => window.undo());
+  expect((await look(page, s.host)).rows.length, '⌘Z 한 번 = ＋ 하나').toBe(1);
+  expect(s.errs).toEqual([]);
+});
+
+/* R2 따로(지혜맥 짧은 판 · 탑 — 한 test 에 R1 뒤로 묶여 R1 이 먼저 지면 R2 는 바탕에서 안 잼 = 양성대조 없음) */
+test('R2 새 행 칸 꾸밈 = 바로 위 칸 · 새 칸 내용 0 · id 새로', async ({ page }) => {
+  const s = await scene(page);
+  await plusRow(page, s.host);
   const L = await look(page, s.host);
-  expect(L.rows, 'R1 새 행 = 직전 행 px').toEqual(['120px', '120px']);
   const top = L.cells.filter(k => k.gr === 0), neu = L.cells.filter(k => k.gr === 1);
   expect(neu.length, '[전제] 새 행 칸 둘').toBe(2);
   for (const n of neu) {
@@ -59,8 +68,6 @@ test('R1·R2 직전 행 px 높이·칸 꾸밈 물려받기 · 새 칸 내용 0 �
     expect([n.grs, n.gcs, n.kids, n.sel], `R2 ${n.gc}열 자리 span 1 · 내용 0 · 고름 0`).toEqual([1, 1, 0, false]);
     expect(n.id === up.id, 'R2 id 새로').toBe(false);
   }
-  await page.evaluate(() => window.undo());
-  expect((await look(page, s.host)).rows.length, '⌘Z 한 번 = ＋ 하나').toBe(1);
   expect(s.errs).toEqual([]);
 });
 
