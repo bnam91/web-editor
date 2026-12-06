@@ -179,7 +179,8 @@ test('G1 칸 id 남김 — 핀 Fill 절 id 모두 있음', () => {
 
 test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범위 = 패널 그대로 · 범위 Fill = Fill 절 밖 그대로', () => {
   const bad = [];
-  const at = (a, o) => { let i = 0; while (a[i] === o[i]) i++; return `@${i} 지금 «${a.slice(Math.max(0, i - 60), i + 80)}» · 핀 «${o.slice(Math.max(0, i - 60), i + 80)}»`; };
+  /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
+  const at = (a, o) => { const A = a.split('\n'), O = o.split('\n'); let k = 0; while (A[k] === O[k]) k++; return `줄 ${k + 1} 지금 «${A[k] ?? '(끝)'}» · 핀 «${O[k] ?? '(끝)'}»`; };
   for (const [nn] of STATES) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; }
     if (FILL.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
     else if (r.a.panel !== r.o.panel) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, r.o.panel)}`); }
