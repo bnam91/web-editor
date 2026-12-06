@@ -169,6 +169,7 @@ body.preview-mode #preview-overlay:has(.section-row-layout) { overflow-x: auto; 
 }
 .prop-anim-btn {
   width: 100%;
+  height: var(--ui-input-h);   /* PANEL-BTN-HEIGHT-FONT-GAPS-01(샤샤 실측 25 · 지디) — 다른 칸과 같은 높이 토큰 */
   display: flex;
   align-items: center;
   justify-content: center;

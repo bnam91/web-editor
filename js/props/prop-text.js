@@ -5,7 +5,7 @@ import { parseAlphaFromColor, colorFieldHTML } from './color-picker.js';   /* �
 import { panelRenderedPx, labelShapeFromRendered, panelRenderedWeight } from './_panel-rendered.js';
 import { buildTextPanelSpec } from './prop-text-template.js';
 import { wireFillSection, setFillHiddenKey } from './_fill-section.js';
-import { renderPanel } from './_panel-frame.js';
+import { renderPanel, compTabInScope } from './_panel-frame.js';
 import { detectMix, mixKeyOf, paintMixFields } from './prop-text-mix-detect.js';
 import { wireBubbleSection }   from './prop-text-wireup-bubble.js';
 import { wireFontSection }     from './prop-text-wireup-font.js';
@@ -268,6 +268,7 @@ export function showTextProperties(tb) {
     ? !!window.animGifVisible(window.ANIM_GIF_ENABLED, _adminState())
     : false);   /* ★feature-flags 가 안 실렸으면 «아님» — ⛔「없으니 열어두자」로 가면 현빈 말보다 넓어진다 */
   renderPanel(tb, buildTextPanelSpec({
+    std366: compTabInScope(tb),   /* ★366 갈래 T — 범위 블럭만 표준 Typography(Text align 옮김 · 접기) */
     tb, isOverlayTb, currentClass, currentAlign,
     currentX, currentY, currentRotation, currentW, currentFont, currentWeight: _panelWeight, currentSize: _panelSize,
     currentLH, currentLS, currentColor: _panelColor, currentColorAlpha,

@@ -135,7 +135,7 @@ const ROSTER = {
   /* ★0.9.10 B안(261107) — 지디 사람 triage: ★loop. drag() 의 `i <= 12` 는 마우스 이동 «걸음 수»(문턱 아님) · rect 는 «누를·놓을 좌표»만 · 단언은 부모 id·position 값이다 */
   'free-frame-child-frame-dragout-section.dom.spec.js:24': 'loop',
   /* 101 FREE-FRAME-TAKEOUT-TEXT-WIDTH-STUCK-01(태양 triage 261129): ★safe. ctr() 의 `Math.min(60, r.width / 2)` 는 «누를 자리»(글 위를 누르려는 오프셋 · 문턱 아님) · 단언은 부모 id·style.width·dataset·offsetWidth(레이아웃 px) · 가운데 차는 ±1 */
-  'free-frame-takeout-text-width.dom.spec.js:57': 'safe',
+  'free-frame-takeout-text-width.dom.spec.js:60': 'safe',   // FLAKY-FREE-FRAME-TAKEOUT-TEXT-WIDTH-01 setup 에 waitZoomSettled 3줄 → 57 이 60 · 판정 그대로
   /* 66행 L3c(태양 · 0.9.14 가지에 합칠 때 triage 261128): ★loop. 캔버스 끌기의 `i <= 12` 는 마우스 이동 «걸음 수»(문턱 아님) · rect 는 «누를·놓을 좌표»만 · 단언은 부모 id(P) — 위 dragout :24 와 같은 꼴 */
   'layer-drop-into-frame.dom.spec.js:131': 'loop',   // L8A-BATCH-ORDER-FLAKY-01 setup 에 waitZoomSettled 3줄 → 128 이 131 로 밀림(같은 L3c to 자리 · 판정 그대로)
   /* t2-01(태양) — 태양 triage: ★loop. 마퀴 끌기의 `i <= 10` 은 마우스 이동 «걸음 수»(문턱 아님) · rect 는 «누를·놓을 좌표»만 · 단언은 고른 블럭 집합(불린·id) — 위 dragout :24 와 같은 꼴 */
@@ -151,6 +151,7 @@ const ROSTER = {
      overlay-drag-rotation.dom.spec.js:224 와 같은 꼴(마우스 드래그 거리 ＋ 결과 rect 차). 배율이 상쇄된다. */
   'cmp-overlay.dom.spec.js:142': 'safe',
   'icon-stroke-fill.dom.spec.js:141': 'safe',   // 태양 261122 I7 triage: 화면 rect 는 k = 캔버스 폭/섹션 화면 폭 으로만 캔버스 좌표에 옮긴다(배율 상쇄) · 자가 잡은 «두 자리 상수» 150/90 = 픽셀 색 문턱(px 아님)
+  'h2c-png-shadow.dom.spec.js:107': 'safe',   // 네갭 261206 H2C-FALLBACK-TRANSPARENT-PNG-SHADOW-01 A3·A7 triage: 클론(body · 줌 밖) 안 rect 는 «차»(gr.left − cr.left)로만 h2c scale 1 캔버스 좌표에 옮긴다(배율 상쇄) · 자가 잡은 «두 자리 상수» 150/90 = 픽셀 색 문턱(px 아님) — 위 icon-stroke-fill:141 과 같은 꼴
   'drag-move-autosave.dom.spec.js:82': 'safe',
   'e130-float-cross-section-row.dom.spec.js:55': 'safe',
   /* ★0911-int-2(2514848e2 — 검사 전제에 _enteredFrame 세 줄을 더해 ＋3) — ★줄이 ★움직였다(:185 → :188) · 글자 바이트 같은 자리 ⇒ 태그 그대로 옮김(판정 안 지어냄) */
