@@ -31,7 +31,7 @@ async function setupText(page) {
 const readCenter = (page, secId) => page.evaluate((id) => {
   const s = document.getElementById(id);
   const row = s?.querySelector(':scope > .prop-section-title-row');
-  const ctl = row && [...row.children].find((c) => !c.classList.contains('prop-section-title'));
+  const ctl = row && [...row.children].find((c) => !c.classList.contains('prop-section-title') && c.getClientRects().length);   // 366 A 기대 바뀜 — 숨긴 옛 ＋(display none) 말고 «보이는» 손잡이(접기 토글)
   if (!ctl) return null;
   const sb = s.getBoundingClientRect(), cb = ctl.getBoundingClientRect();
   const top = sb.top + parseFloat(getComputedStyle(s).borderTopWidth);
@@ -70,4 +70,13 @@ test('V2 펼친 Stroke — 제목 글자 상자 아래 ↔ 내용 위 = --ui-sec
   expect(m.tok, '★전제 — 토큰이 읽힌다').toBeGreaterThan(0);
   expect(m.gap).toBeCloseTo(m.tok, 1);
   expect(errs).toEqual([]);
+});
+/* PV1 양성대조(366 A 자 고침 — readCenter «보이는 첫 손잡이»): Stroke 머리 보이는 손잡이를 3px 내리면 자가 0.5px 넘게 잡는다 */
+test('PV1 양성대조 — Stroke 머리 손잡이 3px 내리면 자가 잡음', async ({ page }) => {
+  await setupText(page);
+  const d0 = await readCenter(page, 'txt-stroke-section');
+  await page.evaluate(() => { const row = document.querySelector('#txt-stroke-section > .prop-section-title-row'); const c = [...row.children].find((x) => !x.classList.contains('prop-section-title') && x.getClientRects().length); c.style.position = 'relative'; c.style.top = '3px'; });
+  const d1 = await readCenter(page, 'txt-stroke-section');
+  console.log('[PV1]', d0, '→', d1);
+  expect(Math.abs(d1 - d0), '★PV1 손잡이 3px 옮겼는데 자가 못 잡음').toBeGreaterThan(TOL);
 });

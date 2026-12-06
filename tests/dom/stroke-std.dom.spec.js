@@ -57,11 +57,11 @@ for (const [kind, K] of Object.entries(KINDS)) {
     await page.waitForSelector('#panel-right [data-part="stroke"]', { state: 'attached' });
     const st = () => page.evaluate(([id, key, on, width]) => { const b = document.getElementById(id), u = document.querySelector('#panel-right [data-part="stroke"]'); return { w: b.dataset[key] ?? null, on: document.querySelector(on)?.checked ?? null, hidden: u.hidden, fieldW: document.querySelector(width)?.value ?? null }; }, [id, K.key, K.on, K.width]);
     const s0 = await st();
-    if (s0.on) { await page.click(`#panel-right label:has(${K.on})`); }   // 켜진 채 시작하는 변형(모달 기본 테두리 등)은 먼저 끔 → 아래에서 켬
+    if (s0.on) { await page.click(`#panel-right .prop-section:has(${K.on}) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible`); }   // 켜진 채 시작하는 변형(모달 기본 테두리 등)은 먼저 끔 → 아래에서 켬
     const sOff0 = await st();
-    await page.click(`#panel-right label:has(${K.on})`);
+    await page.click(`#panel-right .prop-section:has(${K.on}) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible`);
     const sOn = await st();
-    await page.click(`#panel-right label:has(${K.on})`);
+    await page.click(`#panel-right .prop-section:has(${K.on}) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible`);
     const sOff = await st();
     await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
     const sU = await page.evaluate(([id, key]) => document.getElementById(id)?.dataset[key] ?? null, [id, K.key]);
@@ -668,7 +668,7 @@ test('S11d ⫶·□ 둘 다 있는 Stroke 절 — 잘림 0(줄 끝 = 팝오버 d
   const out = {};
   for (const [k, make, sel, show, on] of [['frame', 'window.addFrameBlock()', '.frame-block:not([data-text-frame])', 'showFrameProperties', '#ss-stroke-on'], ['modal', 'window.addModalBlock()', '.modal-block', 'showModalProperties', '#mdl-stroke-on'], ['asset', 'window.addAssetBlock()', '.asset-block', 'showAssetProperties', '#asset-stroke-on'], ['shape', "window.addShapeBlock('rectangle')", '.shape-block', 'showShapeProperties', '#shape-stroke-on']]) {
     await openNew(page, make, sel, show);
-    if (!(await page.locator(on).isChecked())) await page.click(`#panel-right label:has(${on})`);
+    if (!(await page.locator(on).isChecked())) await page.click(`#panel-right .prop-section:has(${on}) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible`);
     out[k] = await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="stroke"]'); return [s, ...s.querySelectorAll('*')].filter((e) => e.scrollWidth > e.clientWidth && e.clientWidth > 0 && !e.closest('[hidden]')).map((e) => `${String(e.className).slice(0, 30)}:${e.scrollWidth}>${e.clientWidth}`); });
   }
   console.log('[S11d 실측]', JSON.stringify(out));
