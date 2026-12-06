@@ -185,3 +185,19 @@ test('G1 섹션 Template 칸→칸 6(v1.8)', async ({ page }) => {
   expect.soft(r.rowName, '★G1 폴더 줄→이름').toBe(6); expect.soft(r.nameTags, '★G1 이름→태그').toBe(6);
   expect.soft(r.tagsRecos, '[지킴] 태그→추천 4').toBe(4); expect.soft(r.rowGap, '★G1 추천 칩 줄 사이').toBe('6px');
 });
+/* ── X(366 범위 30 끝 넷 · 표준 덤프 stdsec-58224a7): 23 선 · 24 화살표 = appearance·effects 머리 접기(처음 펼침) + Stroke 접기 토글(열림 = 켜짐) · 34 간격 = appearance 접기 · 72 다중 = 표준 A 절 없음 → 손 0(지킴 아님 · 잼 없음) */
+test('X1 23 선 · 24 화살표 · 34 간격 — 머리 접기 토글', async ({ page }) => {
+  test.setTimeout(180000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
+  for (const st of pickStates(['23', '24', '34'])) {
+    const r = await runState(page, st); const s = await strokeProbe(page);
+    console.log('[X]', r.nn, r.name, JSON.stringify({ a: r.appearance, e: r.effects, s }));
+    expect.soft(r.appearance && r.appearance.fold, `★X1 ${r.nn} appearance 접기`).toBe(1);
+    expect.soft(r.appearance && r.appearance.open, `★X1 ${r.nn} appearance 처음 펼침`).toBe('true');
+    if (r.nn !== '34') {
+      expect.soft(r.effects && r.effects.fold, `★X1 ${r.nn} effects 접기`).toBe(1);
+      expect.soft(s && s.fold, `★X1 ${r.nn} stroke 접기`).toBe(1);
+      expect.soft(s && s.open, `★X1 ${r.nn} stroke 열림 = 켜짐`).toBe(s ? String(s.on) : 'x');
+      expect.soft(s && s.labHidden, `★X1 ${r.nn} 옛 ＋ 숨김`).toBe(true);
+    }
+  }
+});
