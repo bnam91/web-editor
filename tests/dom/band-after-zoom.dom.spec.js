@@ -67,6 +67,29 @@ test('B1b ★줌 전 포인터가 섹션1 밖 · 줌 60→100 뒤 움직임 0 ·
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
+/* B1c(탑-pos 짐작 · 태양 261206) — 253 다시 열림 꼴: 섹션 간격 50 · 줌 40 = 간격 화면 20 < 아래 섹션 hitzone 화면 26 → hitzone 이 섹션1 경계 밑을 덮음(bandEdgeOverHz 가 비킴을 켜야 함)
+ *   줌 전 포인터 = 섹션1 밖(줌 25) → 줌 40 뒤 그 자리 = 섹션1 경계 밖 2px · 움직임 0 → 누름 */
+test('B1c ★섹션 간격 50 · 줌 25→40 · 움직임 0 · 경계 밖 2px 누름 = 섹션1 띠(아래 hitzone 이 덮는 꼴)', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => { document.getElementById('canvas').style.gap = '50px'; });
+  const p = await spotAt(page, 40);
+  const hz = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.className || '', p);
+  await page.evaluate(() => window.applyZoom(25)); await waitZoomSettled(page, 25); await raf(page);
+  await page.mouse.move(p.x, p.y);
+  const pre = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('.section-block')?.id || '섹션 밖', p);
+  expect(pre === 'bz1', `[전제] 줌 전 포인터 = 섹션1 밖(지금 ${pre})`).toBe(false);
+  await page.evaluate(() => window.applyZoom(40)); await waitZoomSettled(page, 40); await raf(page);   // ★움직임 0
+  const chk = await page.evaluate(({ x, y }) => { const r = document.getElementById('bz1').getBoundingClientRect(); return { dy: Math.round(y - r.bottom), inX: x >= r.left && x <= r.right }; }, p);
+  expect(chk, '[전제] 포인터 = 섹션1 경계 밖 2px(가로 안)').toEqual({ dy: 2, inX: true });
+  await page.mouse.down();
+  const s = await state(page);
+  await page.mouse.up(); await raf(page);
+  console.log('[B1c 실측]', JSON.stringify({ p, hz, pre, chk, s }));
+  expect(s.drag, '★누름 = 섹션1 띠(끌기 시작)').toBe(true);
+  expect(s.sel2, '★아래 섹션이 안 받음').toBe(false);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
 test('B2 [지킴] 줌 뒤 포인터를 한 번 움직이고 누름 = 띠(옛 길)', async ({ page }) => {
   const errs = await scene(page);
   const p = await spotAt(page, 60);
