@@ -10,7 +10,7 @@ const P = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'j
 const src = (n) => fs.readFileSync(path.join(P, `prop-${n}.js`), 'utf8');
 const padBody = (s, open, close) => { const i = s.indexOf(open); assert.ok(i >= 0, open); return s.slice(i, s.indexOf(close, i + open.length)); };
 const CASES = [
-  ['asset', "sec('padding'", "sec('", 'asset-padx-toggle'],
+  ['asset', "sec('content'", "sec('", 'asset-padx-toggle'],   // ★기대 바뀜(366 L · 12601 지디 덧 · f96e6b4d2): 에셋 «패딩 제외» = Component(Content 끝) · 꼴(checkHTML · 슬라이더 0) 단언 그대로
   ['banner02', "sec('padding'", "sec('", 'bn2-fullbleed-toggle'],
   ['cert', "sec('padding'", "sec('", 'crt-fullbleed'],
   ['laurel', "sec('padding'", "sec('", 'lrl-fullbleed-toggle'],
