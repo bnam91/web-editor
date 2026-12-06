@@ -177,10 +177,10 @@ test.beforeAll(async ({ browser }) => {
       window.deselectAll(); window.selectBlock?.(ab.id); window.showAssetProperties(ab);
       await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
       const hx = document.getElementById('asset-bg-hex');
-      const after = window.serializeSectionClone(sec);
+      const after = window.serializeSectionClone(sec); const keyOpen = ab.dataset.bgColor ?? null; const nameOpen = hx?.value ?? null;   // ＋ 누르기 «전» 값(＋ 가 bgColor 를 쓴다)
       document.getElementById('asset-fill-add').click();
       const plus = window.serializeSectionClone(sec);
-      return { reload: before === saved, same: after === before, key: ab.dataset.bgColor ?? null, name: hx?.value ?? null, plusDiff: plus !== before, plusKey: ab.dataset.bgColor ?? null };
+      return { reload: before === saved, same: after === before, key: keyOpen, name: nameOpen, plusDiff: plus !== before, plusKey: ab.dataset.bgColor ?? null };
     });
   } catch (e) { COL.oldDoc = { err: String(e.message).slice(0, 200) }; }
   await old.close(); await page.close();
