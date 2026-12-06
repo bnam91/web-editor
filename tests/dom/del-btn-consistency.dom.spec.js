@@ -1,7 +1,7 @@
 /* del-btn-consistency.dom.spec.js — PANEL-DELETE-BUTTON-CONSISTENCY-01(현빈 12524 · 지디 · 탑-fill) 빨강 먼저 · 꼴은 현빈 답 오면 맞춤
  *   W  배선 — 누르는 spec 이 없던 둘: 스텝(.stb-del-btn) · 배너02 줄([data-line-remove]) — 누름 = 그 항목 하나 지움 · ⌘Z 한 번 = 되살림
  *      (바탕 573e76891 에서 «초록» 이어야 장면이 맞음 · 고침 뒤에도 초록)
- *   C  계산 색 «빨강 아님» — 공용 API 로 패널을 여는 자리(아래 SITES) · 빨강 = 글·테가 --ui-danger 토큰 색 · danger class · 빨간 빛(R 이 G·B 보다 60 넘게 큼 · 인라인 손색 포함) · 바탕에선 danger·인라인 빨강 자리가 빨강
+ *   C  꼴 = Effects 줄 끝 −(prop-icon-btn «−» · 기준 단추와 계산값 같음 · 덧 = 바탕 초록 6 양성대조) + 계산 색 «빨강 아님» — 공용 API 로 패널을 여는 자리(아래 SITES) · 빨강 = 글·테가 --ui-danger 토큰 색 · danger class · 빨간 빛(R 이 G·B 보다 60 넘게 큼 · 인라인 손색 포함) · 바탕에선 danger·인라인 빨강 자리가 빨강
  *   ★닿지 않은 자리(이 spec 밖 · 유닛 del-btn-consistency D3·D5 + 그 자리 기존 spec 이웃 몫): 고르개 그라데이션 스톱(.goya-cp-grad-stop-del · 고르개 팝오버) ·
  *     파티클 색 칩 · 섹션 메시 스톱 · 그리드 줄 삭제(줄 고름 = 그 spec 들의 전용 하네스)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/del-btn-consistency.dom.spec.js */
@@ -73,14 +73,21 @@ for (const [name, add, cls, show, sel, extra] of SITES) {
       const probe = document.createElement('span'); probe.style.color = 'var(--ui-danger)'; document.body.appendChild(probe);
       const danger = getComputedStyle(probe).color; probe.remove();
       const cs = getComputedStyle(b);
+      /* 꼴 = Effects 카드 줄 끝 −(.prop-icon-btn) 그대로 — 같은 패널에 기준 단추 하나 세워 계산값 견줌(자리 값 폭·높이 빼고 · 양성대조: 바탕 손 꼴 단추는 여기서 짐) */
+      const ref = document.createElement('button'); ref.className = 'prop-icon-btn'; ref.textContent = '−'; b.parentElement.appendChild(ref);
+      const K = ['color', 'backgroundColor', 'borderTopColor', 'borderTopWidth', 'borderTopLeftRadius', 'fontSize'];
+      const rs = getComputedStyle(ref), lookDiff = K.filter((k) => cs[k] !== rs[k]).map((k) => `${k} ${cs[k]}≠${rs[k]}`); ref.remove();
       const reddish = (c) => { const m = (c.match(/[\d.]+/g) || []).map(Number); return m.length >= 3 && (m.length < 4 || m[3] > 0.1) && m[0] - Math.max(m[1], m[2]) > 60; };   // 손짠 빨강(예: 인라인 색)도 잡음
-      return { danger, color: cs.color, bg: cs.backgroundColor, border: cs.borderTopColor, cls: b.className, red: ['color', 'backgroundColor', 'borderTopColor'].filter((k) => reddish(cs[k])) };
+      return { danger, color: cs.color, bg: cs.backgroundColor, border: cs.borderTopColor, cls: b.className, red: ['color', 'backgroundColor', 'borderTopColor'].filter((k) => reddish(cs[k])), text: b.textContent.trim(), lookDiff };
     }, sel);
     console.log('C', name, JSON.stringify(r));
     expect(r, `${name}: 단추에 안 닿음(장면)`).not.toBeNull();
     expect([r.color, r.border].filter((x) => x === r.danger), `${name}: 글·테 = --ui-danger(${r.cls})`).toEqual([]);
     expect(/danger/.test(r.cls), `${name}: danger class`).toBe(false);
     expect(r.red, `${name}: 빨간 빛(${r.red.join(',')})`).toEqual([]);
+    /* 덧(탑 · 인텔 판 «바탕 초록 6 = 꼴 안 잼»): 꼴 = prop-icon-btn «−» · 계산값 = 기준 단추와 같음 */
+    expect([/\bprop-icon-btn\b/.test(r.cls), r.text], `${name}: prop-icon-btn «−»(${r.cls})`).toEqual([true, '−']);
+    expect(r.lookDiff, `${name}: 꼴 계산값 = Effects − 기준`).toEqual([]);
     expect(errs, errs.join('\n')).toEqual([]);
   });
 }
