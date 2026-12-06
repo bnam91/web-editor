@@ -183,7 +183,7 @@ test('G1 섹션 Template 칸→칸 6(v1.8)', async ({ page }) => {
   });
   console.log('[G1]', JSON.stringify(r));
   expect.soft(r.rowName, '★G1 폴더 줄→이름').toBe(6); expect.soft(r.nameTags, '★G1 이름→태그').toBe(6);
-  expect.soft(r.tagsRecos, '[지킴] 태그→추천 8(바탕 = margin 4 + 폼 gap 4 · 첫 판 실측)').toBe(8); expect.soft(r.rowGap, '★G1 추천 칩 줄 사이').toBe('6px');
+  expect.soft(r.tagsRecos, '[지킴] 태그→추천 8(바탕 d257f764e 앱 = tp-181-red cfc4a42af 인텔 lockrun 실측 tagsRecos 8)').toBe(8); expect.soft(r.rowGap, '★G1 추천 칩 줄 사이').toBe('6px');
 });
 /* ── X(366 범위 30 끝 넷 · 표준 덤프 stdsec-58224a7): 23 선 · 24 화살표 = appearance·effects 머리 접기(처음 펼침) + Stroke 접기 토글(열림 = 켜짐) · 34 간격 = appearance 접기 · 72 다중 = 표준 A 절 없음 → 손 0(지킴 아님 · 잼 없음) */
 test('X1 23 선 · 24 화살표 · 34 간격 — 머리 접기 토글', async ({ page }) => {
