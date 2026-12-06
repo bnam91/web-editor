@@ -476,6 +476,7 @@ test('P17a 텍스트 회전 줄 — 칸 꼴(시안 89 | 27·27·27) · 90° · �
 test('P17b 반전 — ⌘Z/⌘⇧Z · 복사-붙여넣기 · ⌘D · 저장→다시 열기 · 블록 템플릿 저장 · 옛 저장본(키 없음)은 그대로', async ({ page }) => {
   const errs = await scene(page);
   const id = await open(page, 'text-block', 'addTextBlock');
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.click('#txt-flip-h');
   expect((await flipOf(page, id)).h).toBe('1');
   await page.evaluate(() => window.undo());
@@ -654,6 +655,7 @@ test('P20 텍스트 프레임 — 회전 30 + 반전이 저장→열기 / ⌘Z /
     return { tf: true, screen: m ? m[1] : '0', panel: document.getElementById('txt-rot-number')?.value ?? null, saved: e.dataset.rotation ?? '0', flipH: e.dataset.flipH ?? null, t: e.style.transform };
   }, id);
   expect((await tri(t.id)).tf, '[전제] 글이 텍스트 프레임 안').toBe(true);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.fill('#txt-rot-number', '30'); await page.locator('#txt-rot-number').dispatchEvent('change');
   await page.click('#txt-flip-h');
   const ORDER = /rotate\(30deg\) scale\(-1, 1\)$/;
@@ -665,6 +667,7 @@ test('P20 텍스트 프레임 — 회전 30 + 반전이 저장→열기 / ⌘Z /
   await page.evaluate((id) => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); }, t.id);
   want(await tri(t.id), '저장→다시 열기 뒤');
   /* 열린 판에서 다시: 반전 끄고 켬 → ⌘Z(반전 꺼짐 = 회전만) → ⌘⇧Z(다시 반전) */
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.click('#txt-flip-h'); await page.click('#txt-flip-h');
   await page.evaluate(() => window.undo());
   const u = await tri(t.id);
@@ -672,6 +675,7 @@ test('P20 텍스트 프레임 — 회전 30 + 반전이 저장→열기 / ⌘Z /
   expect(u.t).toMatch(/rotate\(30deg\)$/);
   await page.evaluate(() => window.redo());
   want(await tri(t.id), '⌘⇧Z 뒤');
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.fill('#txt-rot-number', '45'); await page.locator('#txt-rot-number').dispatchEvent('change');
   const r45 = await tri(t.id);
   expect(r45.t, '★반전 뒤 각도를 바꾸니 순서가 뒤집혔다(scale 이 rotate 앞 = 화면 −θ)').toMatch(/rotate\(45deg\) scale\(-1, 1\)$/);
@@ -685,6 +689,7 @@ for (const [cls, entry, num] of [['text-block', 'addTextBlock', 'txt-rot-number'
   const kind = entry ? { cls, entry } : (await kindOf(page, cls));
   const r0 = await addKind(page, kind);
   await page.evaluate((id) => window.selectBlock(id), r0.id);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   const n = page.locator(`#${num}`);
   await n.click(); await page.keyboard.press('Meta+a'); await page.keyboard.type('-30');
   await expect(n, '★«-30» 을 못 친다').toHaveValue('-30');
@@ -726,6 +731,7 @@ test('P22 Figma JSON — 반전 블럭 있을 때만 안내(수 포함)', async 
     return window.__toasts.slice(); });
   expect((await run()).filter((m) => /반전/.test(m)), '★반전 블럭이 없는데 반전 안내가 떴다').toEqual([]);
   await page.evaluate((id) => { window.selectBlock(id); }, r0.id);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.click('#txt-flip-h');
   const t = await run();
   expect(t.some((m) => /반전\(좌우·상하\)은 Figma 로 안 나갑니다.*1개/.test(m)), `★반전 안내 없음 ${JSON.stringify(t)}`).toBe(true);

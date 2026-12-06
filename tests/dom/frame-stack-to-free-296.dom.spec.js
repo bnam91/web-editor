@@ -4,6 +4,7 @@
  * 양성대조: _convertStackToFree 를 걷으면(free 단추 없음) F1~F7 빨강 · N1 초록. F8 은 그리드 폭 줄을, F9·F10 은 transform 푸는 줄을 걷으면 빨강. 장면 준비만 evaluate — 고르기·단추·끌기·키는 진짜. 자리는 offset(레이아웃 px)으로 재 줌을 안 탄다. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page, { zoom = 100, depth = 2, grid = false } = {}) {
   await page.setViewportSize({ width: 1500, height: 1400 }); const errs = await bootApp(page);
@@ -111,6 +112,7 @@ const boxes = (page, ids) => page.evaluate((ids) => { const c = document.getElem
 const sameBoxes = (a, b) => a.forEach((x, i) => x.forEach((v, j) => expect(Math.abs(b[i][j] - v), `상자${i} 칸${j} ${v}→${b[i][j]}`).toBeLessThan(0.02)));
 test('F9 회전한 stack — 줄 폭이 안 줄고 자식 상자가 안 튄다 · 회전 그대로 · ⌘Z', async ({ page }) => {
   const { errs, root, text, row } = await scene(page); await pickRoot(page, root);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   const deg = page.locator('#ss-rotate-deg'); await deg.fill('15'); await deg.press('Tab');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id).style.transform, root), '[전제] 회전').toContain('rotate(15deg)');
   const ids = [root, text, row]; const s0 = await snap(page, root), b0 = await boxes(page, ids);
@@ -123,6 +125,7 @@ test('F9 회전한 stack — 줄 폭이 안 줄고 자식 상자가 안 튄다 �
 test('F10 회전한 자식 — 그 자식 상자가 소수까지 안 튄다 · 회전 그대로', async ({ page }) => {
   const { errs, root, chain } = await scene(page, { depth: 2 }); const f = chain[0];
   await page.evaluate((id) => { const e = document.getElementById(id); e.classList.add('selected'); window.showFrameProperties(e); }, f);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   const deg = page.locator('#ss-rotate-deg'); await deg.fill('15'); await deg.press('Tab');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id).style.transform, f), '[전제] 회전').toContain('rotate(15deg)');
   await page.evaluate(() => window.deselectAll()); await pickRoot(page, root);

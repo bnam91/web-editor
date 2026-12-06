@@ -4,6 +4,7 @@
  * 진짜 마우스: 패널 열기 = page.mouse.click(블럭 가운데) · 토글 = page.click(단추). 지혜맥 DOM 0 — 쓰기만(탑이 돌림). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const CASES = [
   { name: 'chat',        cls: 'chat-block',        entry: 'addChatBlock',       px: 'chb' },
@@ -105,6 +106,7 @@ for (const C of CASES) {
       await openPanel(page);
       await expect(page.locator(toggleId(C)), '[전제] IAL 단추').toBeVisible();
       await toggle(page, C);
+      await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
       await page.fill(`#${C.px}-x-number`, '60'); await page.press(`#${C.px}-x-number`, 'Enter');
       await page.fill(`#${C.px}-y-number`, '50'); await page.press(`#${C.px}-y-number`, 'Enter');
       await expect.poll(() => page.evaluate(() => document.getElementById('ialB').dataset.offsetY)).toBe('50');

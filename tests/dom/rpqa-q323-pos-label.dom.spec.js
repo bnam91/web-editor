@@ -3,6 +3,7 @@
  *   ★빨강 기대(바탕 f4c02dff5): P1 둘(흐름 텍스트 · 떠 있는 에셋 — 라벨 «X / Y»). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 async function scene(page) {
   await page.setViewportSize({ width: 1700, height: 1100 });
@@ -28,6 +29,7 @@ test('P1 흐름 텍스트 — X/Y 줄 윗라벨 = «Position»(표식) · «X / 
     window.addTextBlock('body'); const tb = [...document.querySelectorAll('.frame-block[data-text-frame] .text-block')].pop();
     window.deselectAll?.(); window.showTextProperties(tb);
   });
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.waitForSelector('#txt-x-number');
   expect(await xy(page)).toEqual({ pos: ['Position'], old: false });
   expect(errs).toEqual([]);
@@ -41,6 +43,7 @@ test('P2 떠 있는 에셋 — X/Y 줄 윗라벨 = «Position»(표식) · «X /
     window.selectBlock('aQ'); document.activeElement?.blur?.();
   });
   await page.locator('#asset-float-toggle').click();
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.waitForSelector('#asset-x-number:not([disabled])');
   expect(await xy(page)).toEqual({ pos: ['Position'], old: false });
   expect(errs).toEqual([]);

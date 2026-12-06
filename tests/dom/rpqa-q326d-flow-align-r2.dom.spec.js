@@ -6,6 +6,7 @@
  *   ★빨강 기대(바탕 ff91180c8): S1 · S2 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const tfSel = '.frame-block[data-text-frame]';
 async function scene(page, { width = 300 } = {}) {
@@ -44,6 +45,7 @@ test('S1 ① 가운데 글 → 자유 변형 켬 → Position 가운데 → 자�
   const on = await place(page);
   expect({ self: on.self, key: on.key }, '전제: 자유 변형이 켤 때 alignSelf center 를 씀 · 키 없음').toEqual({ self: 'center', key: null });
   await reopen(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'c').click({ timeout: 3000 });
   await page.evaluate(async () => { const ft = await import('/js/effects-freetransform.js'); ft.setFxFreeTransform(document.getElementById('sTb'), null, { history: false }); });
   const off = await place(page);
@@ -53,12 +55,14 @@ test('S1 ① 가운데 글 → 자유 변형 켬 → Position 가운데 → 자�
 
 test('S2 ② 오른 정렬 글 프레임 — MCP updateFrameBlock 폭 320 뒤 = 키·자리 오른 그대로 · 그 뒤 Position 왼 먹음', async ({ page }) => {
   const errs = await scene(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   const r = await page.evaluate((s) => window.updateFrameBlock(document.querySelector(s).id, { width: 320 }), tfSel);
   expect(r?.ok !== false, JSON.stringify(r)).toBe(true);
   await expect.poll(() => page.evaluate((s) => document.querySelector(s).offsetWidth, tfSel), '전제: 폭 320').toBe(320);
   const p1 = await place(page);
   await reopen(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'l').click({ timeout: 3000 });
   const p2 = await place(page);
   expect({ a: { key: p1.key, side: side(p1), margin: p1.margin }, b: { key: p2.key, side: side(p2) } })
