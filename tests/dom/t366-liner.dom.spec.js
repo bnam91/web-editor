@@ -1,6 +1,7 @@
 /* t366-liner.dom.spec.js — 366 갈래 T 13 라이너 Typography (가)(탑 정함 · 8910 typography_v1.3 typo-liner · id·저장·배선 바뀜 0)
  *   L1 자리: #lnr-fontsize = Typography Font 줄(굵기 칸 옆 · 표준 크기 칸 자리) · #lnr-letterspacing = Line Height 옆 LS 열(.prop-lhls-row) · 옛 #lnr-typo-slots 0
  *   L2 배선 그대로: #lnr-fontsize 바꿈 → 미러 font-size · #lnr-letterspacing 바꿈 → dataset.liner.letterSpacing
+ *   L4 끌기(현빈 12595 · 수지 id 대조): #lnr-fontsize-scrub · #lnr-letterspacing-scrub 이 Typography 안 · 오른쪽으로 끌면 값 늚
  *   L3 못 받는 칸 흐림: B·I(지디 판정 · SVG 안 먹음) · U·S·H·점·글로우 · 줄간격 · 스타일 번호(있으면) = disabled + aria-disabled + title(까닭)
  *   P  실측(판정 재료 · 단언 0): 꾸밈 줄 B·I 누름 → 곡선 글(svg text) font-weight / font-style 이 바뀌나 · 다시 고름 뒤 남나 → 먹으면 보임 · 안 먹으면 흐림
  */
@@ -49,6 +50,15 @@ test('L1·L2·L3 라이너 Typography — 자리 · 배선 · 흐림', async ({ 
   await page.evaluate(() => { const n = document.querySelector('#lnr-letterspacing'); n.value = '3'; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); });
   const lsv = await page.evaluate(() => JSON.parse(window.__ln.dataset.liner || '{}').letterSpacing);
   if (lsv !== 3) bad.push('L2 자간 배선 ' + lsv);
+  /* L4 끌기 */
+  for (const [h, n] of [['#lnr-fontsize-scrub', '#lnr-fontsize'], ['#lnr-letterspacing-scrub', '#lnr-letterspacing']]) {
+    const box = await page.evaluate((h) => { const e = document.querySelector(h), ty = document.querySelector('#panel-right .prop-section[data-sec="typography"]'); if (!e || !ty || !ty.contains(e)) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, h);
+    if (!box) { bad.push('L4 끌기 손잡이 없음(Typography 안) ' + h); continue; }
+    const v0 = await page.evaluate((n) => +document.querySelector(n).value, n);
+    await page.mouse.move(box[0], box[1]); await page.mouse.down(); await page.mouse.move(box[0] + 5, box[1], { steps: 5 }); await page.mouse.up();
+    const v1 = await page.evaluate((n) => +document.querySelector(n).value, n);
+    if (!(v1 > v0)) bad.push(`L4 끌어도 값 그대로 ${n} ${v0} → ${v1}`);
+  }
   console.log('[LNR]', JSON.stringify(r), mf, lsv);
   expect(bad, '★366 T 라이너').toEqual([]);
 });

@@ -87,3 +87,14 @@ test('S11 Typography 머리 엔드슬롯 차례 = 스타일 번호 → 더미 �
   const src = fs.readFileSync(path.join(ROOT, 'js/props/text-style-code-fold.js'), 'utf8');
   assert.match(src, /const f = head\.querySelector\(':scope > \[data-fold-for\]'\);\s*head\.insertBefore\(btn, f \? \(head\.querySelector\(':scope > \[id\$="-lorem-toggle"\]'\) \|\| f\) : null\)/, '★번호 단추가 접기(·더미) 앞에 안 들어감');
 });
+
+test('S12 13 라이너 끌기 되살림(현빈 12595 · 수지 id 대조 31f5376aa: lnr-fontsize-scrub·lnr-letterspacing-scrub 사라짐) — 옮긴 자리에서도 끌기 손잡이 + 배선 · id 그대로', async () => {
+  const ty = await import(path.join(ROOT, 'js/props/_typo-section.js'));
+  const base = ty.typoLsColHTML({ id: 'x-ls', min: -10, max: 40, value: 0 });
+  assert.doesNotMatch(base, /ui-app-scrub/, '★scrubId 없으면 옛 바이트(끌기 0)');
+  assert.match(ty.typoLsColHTML({ id: 'lnr-letterspacing', min: -10, max: 40, value: 0, scrubId: 'lnr-letterspacing-scrub' }), /<span class="prop-xy-label ui-app-scrub" id="lnr-letterspacing-scrub" title="자간 — 좌우로 끌면 바뀐다">/, '★자간 끌기 손잡이 없음');
+  const src = fs.readFileSync(path.join(ROOT, 'js/liner-transform.js'), 'utf8');
+  assert.match(src, /scrubId: 'lnr-letterspacing-scrub'/, '★라이너 자간 열에 끌기 id 안 넘김');
+  assert.doesNotMatch(src, /class="prop-number prop-number-select" id="lnr-fontsize"/, '★글자크기 = 끌기 없는 맨 칸');
+  assert.match(src, /_lnrStd\.slot\(\{ id: 'lnr-fontsize'[^)]*\)[\s\S]{0,200}\.prop-icon-input/, '★글자크기 = 라이너 슬롯 칸(끌기 손잡이 + 칸) 그대로 옮김 아님');
+});
