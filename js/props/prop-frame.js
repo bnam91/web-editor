@@ -551,7 +551,7 @@ function _renderAutoPanel(ss) {
       }),
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위·dataset.width/height 무변 · 비율 사슬 기본 끔 · 패딩 제외(꽉참) = 사슬 막힘 */
       sec('size', layoutSizeRowHTML({ prefix: 'ss', chain: { on: ratioLockOn(ss, false), blocked: ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null },
-        w: { id: 'ss-width-num', value: width, min: minWidth, max: maxWidth }, h: { id: 'ss-height-num', value: height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200 }, std: true }), { std: true }),   // 409 ③ 표준 꼴(지디 · data-std-form)
+        w: { id: 'ss-width-num', value: width, min: minWidth, max: maxWidth }, h: { id: 'ss-height-num', value: height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200 }, std: true, dims: true }), { std: true }),   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('layout', `
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;">
         ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'ss-align-left' } })}

@@ -166,7 +166,7 @@ export function buildTextPanelSpec(state) {
   /* ★표준 Layout(현빈 261124 L-4/7 · C3) — W 숫자 + 라벨 끌기 · 높이 = 자동(막힌 칸 · 사슬 막힘) · 태그 높이·아이콘 크기 = 한 칸(옛 슬라이더 걷음 · id·범위 무변) */
   const _sizeHtml = (isOverlayTb ? '' : layoutSizeRowHTML({ prefix: 'txt',
       w: { id: 'txt-width-number', min: 80, max: 860, value: currentW },
-      h: { id: 'txt-height-number', auto: true }, std: true }))   // 409 ⑤ 표준 꼴(지디 · data-std-form · ③ 꼴)
+      h: { id: 'txt-height-number', auto: true }, std: true, dims: true }))   // 409 ⑤ 표준 꼴(지디 · data-std-form · ③ 꼴)
     + (!isLabel ? '' : layoutSizeRowHTML({ prefix: 'label-pill-h', one: { id: 'label-pill-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: labelPillH } }))
     + (!isIconText ? '' : layoutSizeRowHTML({ prefix: 'itb-icon-size', one: { id: 'itb-icon-size-number', label: '아이콘 크기', icon: 'px', min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200, value: window.iconTextIconSizeOf?.(tb) ?? 40 } }));
 

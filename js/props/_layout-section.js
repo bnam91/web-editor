@@ -67,7 +67,7 @@ const _layModeCell = (label, m) => (m ? `<div class="ui-s2-cell"><div class="pro
  * @param {{id:string, on?:boolean, title:string, icon?:string}} [o.end]  블럭이 이미 가진 끝 단추(id 그대로 · 배선 블럭 쪽) — 있으면 비율 사슬 대신(FigCraft layout_panel.rs dimensions :161~ · 탑 261125)
  *   w/h 에 readonly:true = 값 보이기만(readonly · 끌기 손잡이 없음 · 예 섹션 너비 = 페이지 폭)
  */
-export function layoutSizeRowHTML({ prefix, w, h, one, chain, mode, end, std }) {
+export function layoutSizeRowHTML({ prefix, w, h, one, chain, mode, end, std, dims }) {   // dims = 366 L(layout_v1.13 ④) W·H 줄 위 라벨 «Dimensions» · H 칸 빈칸(옵트인 · 안 넘기면 옛 Width/Height)
   if (one) {
     return `
       <div class="ui-layout" data-part="layout"${_layStdMark(std)}>
@@ -79,7 +79,7 @@ export function layoutSizeRowHTML({ prefix, w, h, one, chain, mode, end, std }) 
   const on = st.pressed, dis = st.title !== LAY_CHAIN_WHY, why = st.title;
   return `
       <div class="ui-layout" data-part="layout"${_layStdMark(std)}>
-        <div class="ui-s2-main prop-row">${w ? (inl ? _layInline(_layCell('Width', 'layout-w', LAY_W_ICON, w), mode.w) : _layCell('Width', 'layout-w', LAY_W_ICON, w)) : _layEmpty}${h ? _layCell('Height', 'layout-h', LAY_H_ICON, h) : (inl ? '' : _layEmpty)}
+        <div class="ui-s2-main prop-row">${w ? (inl ? _layInline(_layCell(dims ? 'Dimensions' : 'Width', 'layout-w', LAY_W_ICON, dims ? { ...w, aria: 'Width' } : w), mode.w) : _layCell(dims ? 'Dimensions' : 'Width', 'layout-w', LAY_W_ICON, dims ? { ...w, aria: 'Width' } : w)) : _layEmpty}${h ? _layCell(dims ? '' : 'Height', 'layout-h', LAY_H_ICON, dims ? { ...h, aria: 'Height' } : h) : (inl ? '' : _layEmpty)}
           ${end ? _layOwnChain(end.id, end.on, end.title, end.icon) : `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" id="${prefix}-ratio" data-part="end-slot" aria-pressed="${on}"${dis ? ' aria-disabled="true"' : ''} aria-label="${why}" title="${why}">${LAY_CHAIN_ICON}</button>`}
         </div>${mode && ((mode.w && !inl) || mode.h) ? `
         <div class="ui-s2-main prop-row" data-part="layout-mode">${_layModeCell('너비', inl ? null : mode.w)}${_layModeCell('높이', mode.h)}${_LAY_SPACER}</div>` : ''}
