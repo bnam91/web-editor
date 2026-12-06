@@ -57,6 +57,12 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
       if (labelSection) labelSection.style.display = cls === 'tb-label' ? 'block' : 'none';
       const _phWrap = document.getElementById('txt-ph-wrap'); if (_phWrap) _phWrap.hidden = cls === 'tb-label';
       document.querySelectorAll('#panel-right [data-ph]').forEach((e) => { e.style.display = cls === 'tb-label' ? 'none' : ''; });   // 366 L — 표준 패딩 꼴의 좌우 쪽(좌우 칸 · 왼·오 · 엔드슬롯)도 같은 A8 규칙   // A8 — 태그일 땐 글 좌우패딩 숨김(템플릿과 같은 규칙)
+      {   // 366 L(태양 리뷰 ⓑ) — 태그 = 접힌 꼴(상하 칸 + 라벨 Padding · 템플릿 view·yLabel 과 같은 규칙) · 태그 아님 = 단추 눌림대로(풂 저장 그대로)
+        const _ib = document.getElementById('txt-ph-chain'), _slot = _ib?.hasAttribute('data-indiv-btn') ? _ib.closest('.ui-lay-slot') : null;
+        if (_slot) { const fold = cls === 'tb-label' || _ib.getAttribute('aria-pressed') !== 'true';
+          _slot.querySelectorAll('[data-indiv="off"]').forEach((e) => { e.hidden = !fold; }); _slot.querySelectorAll('[data-indiv="on"]').forEach((e) => { e.hidden = fold; });
+          const _yl = document.getElementById('txt-pv-number')?.closest('.ui-s2-cell')?.querySelector(':scope > span'); if (_yl) _yl.textContent = cls === 'tb-label' ? 'Padding' : ''; }
+      }
       const _pxWrap = document.getElementById('txt-label-padx-wrap');   // 알약 안쪽 좌우 패딩 줄 — 라벨일 때만
       if (_pxWrap) _pxWrap.style.display = cls === 'tb-label' && contentEl.dataset.shape !== 'circle' ? 'block' : 'none';
       if (_pxWrap && cls === 'tb-label') {

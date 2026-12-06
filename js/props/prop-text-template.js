@@ -179,7 +179,7 @@ export function buildTextPanelSpec(state) {
       ${/* ★366 L(layout_v1.23 · 판정 (가) 탑 · 지디 Q3) — 옛 세 줄(상하 · 좌우+사슬 · 왼·오) → 표준 한 줄[좌우 · 상하] + Individual padding 엔드슬롯(id txt-ph-chain 그대로 = 옛 잠금 단추 · 눌림 = 풂)
            펼치면 왼(txt-pl)·위(txt-pt)·오른(txt-pr)·아래(txt-pb) · 위·아래 = 상하 한 값(txt-pv)에 묶음(배선 prop-text-wireup-padding) · 태그 = 좌우 쪽(data-ph) 숨김(옛 A8 · 타입 바꿈 = prop-text-wireup-type) · 말풍선 = 상하 쪽 막힘 그대로 */ ''}
       ${layoutPadSlotHTML({ xId: 'txt-ph-number', yId: 'txt-pv-number', x: currentPadL, y: currentPadT, max: 120, yWhy: isSpeechBubble ? '말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요' : '',
-        indiv: { btnId: 'txt-ph-chain', on: !phLinked, lId: 'txt-pl-number', rId: 'txt-pr-number', tId: 'txt-pt-number', bId: 'txt-pb-number', l: currentPadL, r: currentPadR,
+        indiv: { btnId: 'txt-ph-chain', on: !phLinked, view: !phLinked && !isLabel, yLabel: isLabel ? 'Padding' : '', lId: 'txt-pl-number', rId: 'txt-pr-number', tId: 'txt-pt-number', bId: 'txt-pb-number', l: currentPadL, r: currentPadR,
           tbTitle: '위·아래는 같은 값 — 따로 고치기는 다음 판', phAttr: ` data-ph=""${isLabel ? ' style="display:none"' : ''}` } })}
 `;
 

@@ -115,15 +115,16 @@ export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, 
 
 /* ★366 L(layout_v1.23 · 표준 Padding = 한 줄[좌우·상하] + Individual padding 엔드슬롯 · 펼치면 왼·위 / 오른·아래 네 칸) — 옵트인 indiv(안 넘기면 위 옛 꼴 그대로)
  *  indiv = { btnId, on, lId, rId, tId, bId, l, r, tbTitle, phAttr } — 펼침 = on · 접힘 칸(data-indiv="off") / 펼침 칸(data-indiv="on")은 hidden 으로(배선이 바꿈)
- *  위·아래 칸 = 부르는 쪽이 한 값에 묶을 때 tbTitle 로 까닭 한 줄(글 패딩 판정 (가)) · phAttr = 좌우 쪽 칸·단추에 붙일 속성(태그일 때 숨김 등 · 부르는 쪽 몫) */
+ *  위·아래 칸 = 부르는 쪽이 한 값에 묶을 때 tbTitle 로 까닭 한 줄(글 패딩 판정 (가)) · phAttr = 좌우 쪽 칸·단추에 붙일 속성(태그일 때 숨김 등 · 부르는 쪽 몫)
+ *  view = 보이는 꼴(안 주면 on · 태그처럼 좌우 쪽이 숨을 땐 접힌 꼴로 · 단추 눌림 = on 그대로) · yLabel = 상하 칸 라벨(좌우 칸이 숨어 상하가 첫 칸일 때) */
 function _layPadIndivHTML({ xId, yId, x, y, X, Y, indiv, std }) {
-  const on = !!indiv.on, ph = indiv.phAttr || '', tb = indiv.tbTitle ? ` title="${indiv.tbTitle}"` : '';
-  const c = (label, field, icon, o, side, extra = '') => _layCell(label, field, icon, { ...o, cellAttr: ` data-indiv="${side}"${(side === 'on') !== on ? ' hidden' : ''}${extra}` });
+  const on = !!indiv.on, view = indiv.view ?? on, ph = indiv.phAttr || '', tb = indiv.tbTitle ? ` title="${indiv.tbTitle}"` : '';
+  const c = (label, field, icon, o, side, extra = '') => _layCell(label, field, icon, { ...o, cellAttr: ` data-indiv="${side}"${(side === 'on') !== view ? ' hidden' : ''}${extra}` });
   const btn = `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" id="${indiv.btnId}" data-part="end-slot" data-indiv-btn=""${ph} aria-pressed="${on}" aria-label="Individual padding" title="Individual padding">${LAY_ALL_ICON}</button>`;
   return `
       <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="pad-indiv"${_layStdMark(std)}>
-        <div class="ui-s2-main prop-row">${c('Padding', 'layout-pad-x', LAY_PX_ICON, { id: xId, value: x, ...X }, 'off', ph)}${c('', 'layout-pad-y', LAY_PY_ICON, { id: yId, value: y, ...Y }, 'off')}${c('Padding', 'layout-pad-l', LAY_PX_ICON, { id: indiv.lId, value: indiv.l, ...X, aria: 'Left padding' }, 'on', ph)}${c('', 'layout-pad-t', LAY_PY_ICON, { id: indiv.tId, value: y, ...Y, aria: 'Top padding' }, 'on', tb)}${btn}</div>
-        <div class="ui-s2-main prop-row" data-indiv="on"${on ? '' : ' hidden'}>${c('', 'layout-pad-r', LAY_PX_ICON, { id: indiv.rId, value: indiv.r, ...X, aria: 'Right padding' }, 'on', ph)}${c('', 'layout-pad-b', LAY_PY_ICON, { id: indiv.bId, value: y, ...Y, aria: 'Bottom padding' }, 'on', tb)}${_LAY_SPACER}</div>
+        <div class="ui-s2-main prop-row">${c('Padding', 'layout-pad-x', LAY_PX_ICON, { id: xId, value: x, ...X }, 'off', ph)}${c(indiv.yLabel || '', 'layout-pad-y', LAY_PY_ICON, { id: yId, value: y, ...Y }, 'off')}${c('Padding', 'layout-pad-l', LAY_PX_ICON, { id: indiv.lId, value: indiv.l, ...X, aria: 'Left padding' }, 'on', ph)}${c('', 'layout-pad-t', LAY_PY_ICON, { id: indiv.tId, value: y, ...Y, aria: 'Top padding' }, 'on', tb)}${btn}</div>
+        <div class="ui-s2-main prop-row" data-indiv="on"${view ? '' : ' hidden'}>${c('', 'layout-pad-r', LAY_PX_ICON, { id: indiv.rId, value: indiv.r, ...X, aria: 'Right padding' }, 'on', ph)}${c('', 'layout-pad-b', LAY_PY_ICON, { id: indiv.bId, value: y, ...Y, aria: 'Bottom padding' }, 'on', tb)}${_LAY_SPACER}</div>
       </div>`;
 }
 
