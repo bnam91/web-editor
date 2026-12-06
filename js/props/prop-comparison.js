@@ -72,7 +72,7 @@ export function showComparisonProperties(block) {
         <div class="cmp-row-edit" style="margin-bottom:6px;border-bottom:1px solid var(--border-subtle,#2a2a2a);padding-bottom:6px;">
           <div class="prop-row" style="gap:4px;align-items:center;">
             ${typeToggle}${heightInput}
-            <button class="prop-btn cmp-row-del" data-col="${idx}" data-idx="${i}" title="행 삭제" style="width:24px;margin-left:auto;">×</button>
+            <button type="button" class="prop-icon-btn cmp-row-del" data-col="${idx}" data-idx="${i}" title="삭제" aria-label="삭제" style="margin-left:auto;">−</button>
           </div>
           ${body}
         </div>`;
@@ -95,7 +95,7 @@ export function showComparisonProperties(block) {
       <div data-sec-item>
         <div class="prop-row">
           <span class="prop-label">${colName}</span>
-          ${canDelete ? `<button class="prop-btn prop-btn-danger cmp-col-del" data-col="${idx}" title="칼럼 삭제" style="width:24px;margin-left:auto;">×</button>` : ''}
+          ${canDelete ? `<button type="button" class="prop-icon-btn cmp-col-del" data-col="${idx}" title="삭제" aria-label="삭제" style="margin-left:auto;">−</button>` : ''}
         </div>
         <div>${rowInputs}</div>
         <button class="prop-btn cmp-row-add" data-col="${idx}" style="width:100%;margin-top:6px;">+ 행 추가</button>

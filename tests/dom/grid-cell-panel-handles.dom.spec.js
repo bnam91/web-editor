@@ -1470,7 +1470,9 @@ async function measurePanel(page) {
       lineBarAnchor: anchorName,
       lineBarBottom: anchorEl ? rel(anchorEl).bottom : null,     // ⛔못 찾으면 null — G2 가 실패한다
       barBtnN: barBtns.length,
-      barBtnRows: barBtns.length ? new Set(barBtns.map(b => rel(b).top)).size : null,
+      /* ★자 고침(PANEL-DELETE-BUTTON-CONSISTENCY-01 ⑩ · 지디 · 탑-fill): 줄 = 단추 «가운데 높이» 사이가 8px 넘게 벌 때만 새 줄(옛 = 윗변 갈래 수) — 줄바 «줄 삭제» 가 −(prop-icon-btn 22)로 바뀌어
+         이웃 prop-btn-sm(24)과 높이가 달라 가운데 맞춤 한 줄인데 윗변이 1px 갈려 «두 줄»로 셌다(지혜맥 ds b5db3a3c2 G2-inv 기대 1 · 잰 2) · 줄 바뀜(한 줄 ≥ 22 밀림)은 그대로 잡힘 */
+      barBtnRows: barBtns.length ? barBtns.map(b => { const r = rel(b); return (r.top + r.bottom) / 2; }).sort((a, b) => a - b).reduce((n, c, i, a) => n + (i && c - a[i - 1] > 8 ? 1 : 0), 1) : null,
       colorFieldN: colorFields.length,
       colorFieldMinW: colorFields.length ? Math.min(...colorFields.map(f => rel(f).w)) : -1,
       overflowRight,
