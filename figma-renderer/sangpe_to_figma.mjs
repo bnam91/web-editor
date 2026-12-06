@@ -153,6 +153,9 @@ function parseTextShadowToEffects(ts) {
 }
 
 /* FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 보내는 쪽 effects(DROP_SHADOW/INNER_SHADOW · export-figma-json fxEffectsOf)를 그 블럭 «바깥 노드»에 한 번 · 없으면 명령 0(옛 그대로) */
+/* 미카사 110 — 바깥 그림자(DROP_SHADOW)는 노드 상자 밖으로 번진다 ⇒ 그 블럭을 싸는 프레임이 블럭 크기로 자르면(Figma 기본 clipsContent true) 안 보인다/잘린다.
+   그림자 든 블럭의 감싸개만 안 자르게(키를 붙인다) · 그 밖 블럭 = 키 0(옛 명령 바이트). 안쪽 그림자만이면 자를 것이 없다. */
+const _dropNoClip = (block) => (Array.isArray(block?.effects) && block.effects.some((e) => e?.type === 'DROP_SHADOW') ? { clipsContent: false } : {});
 const _setFx = (nodeId, block) => { if (nodeId && Array.isArray(block?.effects) && block.effects.length) run('set_effects', { nodeId, effects: block.effects.slice(0, 8) }); };
 
 // ─── textAlign 변환 ──────────────────────────────────────────────
@@ -297,7 +300,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
     }
     const frame = run('create_frame', wrap
       ? { x: 0, y: pad, width: fw, height: fh, name: `frame_${block.id || ''}`, parentId: wrap.id, clipsContent: false }
-      : { x: fx, y, width: fw, height: fh, name: `frame_${block.id || ''}`, parentId });
+      : { x: fx, y, width: fw, height: fh, name: `frame_${block.id || ''}`, parentId, ...(block.clip === false ? { clipsContent: false } : {}) });   // 110 — 보내는 쪽 clip:false(그림자 도형 껍데기) · 없으면 키 0
     if (!frame) return fh;
     applyBorder(frame.id, block.border);   // 표준 Stroke 4-3 — 프레임 테두리(없으면 옛 명령 그대로)
     /* 슬라이드 칸 그림자(block.shadow) + 블럭 그림자(block.effects · FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01)를 한 번에(set_effects 는 덮어쓰기라 두 번 ⛔) */
@@ -1273,7 +1276,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
     const gClose = rot ? `</g>` : '';
     const defsTag = gradDef ? `<defs>${gradDef}</defs>` : '';
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${def.vb}" preserveAspectRatio="none" style="${styleAttr}">${defsTag}${gOpen}${def.inner}${gClose}</svg>`;
-    const wrap = run('create_frame', { x, y, width: w, height: h, name: `shape_${block.id || ''}`, parentId });
+    const wrap = run('create_frame', { x, y, width: w, height: h, name: `shape_${block.id || ''}`, parentId, ..._dropNoClip(block) });   // 110 🟥
     if (wrap) {
       run('set_fill_color', { nodeId: wrap.id, color: { r: 1, g: 1, b: 1, a: 0 } });
       const node = run('create_node_from_svg', { svg, parentId: wrap.id, x: 0, y: 0 }, { timeout: 12000 });
@@ -1678,7 +1681,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
     const w = block.width || availableWidth;
     const h = block.height || 0;
     const fx = x + Math.max(0, Math.round((availableWidth - w) / 2));
-    const frame = run('create_frame', { x: fx, y, width: Math.max(1, w), height: Math.max(1, h || 1), name: `${block.kind || 'block'}_${block.id || ''}`, parentId });
+    const frame = run('create_frame', { x: fx, y, width: Math.max(1, w), height: Math.max(1, h || 1), name: `${block.kind || 'block'}_${block.id || ''}`, parentId, ...(block.kind === 'vector' ? _dropNoClip(block) : {}) });   // 110 🟨 벡터만(그림자를 svg 노드에 거는 갈래)
     if (frame) {
       const bgc = (block.bg || '').trim();
       if (bgc.startsWith('#') || bgc.startsWith('rgb')) { run('set_fill_color', { nodeId: frame.id, color: hex(bgc) }); if (block.fillHidden) _hideFills(frame.id); }   // F7
