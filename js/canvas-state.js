@@ -194,9 +194,9 @@
         return { rows: rows, headers: heads };   // ⛔셀 «전문»은 안 싣는다
       }
       /* VECTOR-OUTLINE-STROKE-01 ③(지디 · MCP-ALLOW-KEYS-VECTOR-OUTLINE-01) — 외곽선 두 키 읽기만 · 키 둘 다 있을 때만 outline(없으면 옛 답 그대로) */
-      if (el.classList && el.classList.contains('vector-block') && el.dataset.vbOutline && el.dataset.vbOutlineW) {
-        var _ow = parseFloat(el.dataset.vbOutlineW);
-        if (isFinite(_ow) && _ow > 0) return { outline: { color: el.dataset.vbOutline, width: _ow } };
+      if (el.classList && el.classList.contains('vector-block') && window.vectorOutlineOf) {   // 455 덤 — 그리는 것과 같은 판정(_outlineOf · 대상 밖·못 믿는 값 = 없음 · 굵기 = 그린 값)
+        var _o = window.vectorOutlineOf(el);
+        if (_o) return { outline: { color: el.dataset.vbOutline, width: _o.width } };
       }
       if (type === 'gap') return { height: el.style.height || '' };
       if (type === 'divider') return { style: el.dataset.style || '' };

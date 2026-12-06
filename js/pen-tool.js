@@ -859,7 +859,7 @@ function _commitEdit({ keepBox = false } = {}) {
     const { vw, vh } = _viewBoxOf(b);
     b.dataset.svg = _buildSvg(nodesToSvgPath(_edit.nodes, _edit.closed), vw, vh, _edit.color, _edit.strokeWidth || 2, _edit.fill);
     b.dataset.penNodes = JSON.stringify(_edit.nodes);
-    delete b.dataset.vbOutline; delete b.dataset.vbOutlineW;   // 284 r1 ⓐ — 펜 = 외곽선 키 없음(두 겹 선 ⛔)
+    if (b.dataset.penStroke !== 'none') { delete b.dataset.vbOutline; delete b.dataset.vbOutlineW; }   // 284 r1 ⓐ — 선 있는 펜 = 외곽선 키 없음(두 겹 선 ⛔) · 455 선 없는(칠만) 펜은 외곽선 그대로
     // cand16 합침: 끝모양·점선·이음·채움만(P2 04cc5fa15 · P5 b139a7ce1)을 고른 펜은 점 추가 뒤에도 공용 재빌드(viewBox 그대로) — 아래 정규화 길과 같은 줄
     if (b.dataset.strokeCap || b.dataset.strokeDash || b.dataset.strokeJoin || b.dataset.penStroke) window.rebuildPenSvg?.(b);
     window.renderVector?.(b);
@@ -887,7 +887,7 @@ function _commitEdit({ keepBox = false } = {}) {
   b.dataset.w = String(Math.max(20, Math.round(vw * kx)));
   b.dataset.h = String(Math.max(20, Math.round(vh * ky)));
   b.dataset.penNodes = JSON.stringify(_edit.nodes);
-  delete b.dataset.vbOutline; delete b.dataset.vbOutlineW;   // 284 r1 ⓐ — 펜 = 외곽선 키 없음(두 겹 선 ⛔)
+  if (b.dataset.penStroke !== 'none') { delete b.dataset.vbOutline; delete b.dataset.vbOutlineW; }   // 284 r1 ⓐ — 선 있는 펜 = 외곽선 키 없음(두 겹 선 ⛔) · 455 선 없는(칠만) 펜은 외곽선 그대로
   // 끝모양·점선을 고른 펜이면 공용 재빌드로 다시 짓는다(방금 쓴 viewBox 그대로 · _buildSvg 는 둥근 끝 실선만 안다 — P2)
   if (b.dataset.strokeCap || b.dataset.strokeDash || b.dataset.strokeJoin || b.dataset.penStroke) window.rebuildPenSvg?.(b);
   window.renderVector?.(b);
