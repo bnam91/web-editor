@@ -45,9 +45,9 @@ test('S5 간격 = 범위 Typography 만(data-order 꼬리 std) · 토큰만', ()
 });
 test('S6 인용구 12(늘 범위) — Typography «Font» 라벨 0(v1.3) · 머리 끝 공용 접기 처음 열림(v1.10)', () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-quote.js'), 'utf8');
-  const call = /sec\('typography', buildTypographySectionHtml\(\{[\s\S]*?\}\), \{[^}]*\}\)/.exec(src)[0];
+  const call = /sec\('typography', buildTypographySectionHtml\(\{[\s\S]*?, \{ std: true, fold: 'open' \}\)/.exec(src)?.[0] || '';   // 자 고침(S14 · 인용구 정렬 줄이 빌더 뒤에 붙음 → 끝 단언을 «절 옵션 = std·접기 열림» 으로)
   assert.match(call, /fontLabel: false/, '★인용구 Font 라벨이 남았다');
-  assert.match(call, /\}\), \{ std: true, fold: 'open' \}\)$/, '★인용구 Typography 접기 토글 없음');
+  assert.ok(call.length, '★인용구 Typography 접기 토글 없음');
 });
 test('S7 아이콘텍스트 10 Layout 묶음 = Dimensions(size) → Padding → 고유 줄(layout) · data-order itext+std · 범위 밖 옛 순서', () => {
   const T = loadTextTemplate(), st = { ...GOLDEN_STATE, isIconText: true, currentItbGap: 8, itbVertical: false };
@@ -102,4 +102,13 @@ test('S12 13 라이너 끌기 되살림(현빈 12595 · 수지 id 대조 31f5376
 test('S13 13 라이너 글자크기 상자 = Font 줄 굵기와 같은 flex(2 1 0) — 미카사 107: flex 1 이면 1440 창 상자 49px · 끌기 아이콘 + px 가 먹어 input 8px(숫자 안 보임) · 새 px 0', () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/liner-transform.js'), 'utf8');
   assert.match(src, /fsBox\.style\.cssText = 'flex:2 1 0;min-width:0'/, '★글자크기 상자 flex 가 굵기 select(2 1 0)와 다름');
+});
+
+test('S14 12 인용구 가로 정렬(#qt-align-group) = Typography 맨 아래 «Text alignment» 줄(지디 12601 덧 판정 · R8 + Q2 «글 정렬 = Typography») · Layout 정렬 슬롯엔 세로(#qt-valign-group)만 · id·data-al 그대로', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-quote.js'), 'utf8');
+  const lay = /sec\('layout',[\s\S]*?\n      sec\('padding'/.exec(src)[0], ty = /sec\('typography',[\s\S]*?\{ std: true, fold: 'open' \}\)/.exec(src)[0];
+  assert.doesNotMatch(lay, /qt-align-group/, '★가로 정렬이 Layout 에 남음');
+  assert.match(lay, /qt-valign-group/, '★세로 정렬(Layout 남김)이 사라짐');
+  assert.match(ty, /Text alignment[\s\S]*id="qt-align-group"/, '★Typography 에 «Text alignment» + #qt-align-group 없음');
+  for (const a of ['left', 'center', 'right']) assert.match(ty, new RegExp(`'data-al': '${a}'`), '★data-al 바뀜 ' + a);
 });
