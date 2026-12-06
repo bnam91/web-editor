@@ -356,12 +356,10 @@ export function showPageProperties() {
       </div>`, { std: true }),   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('padding', `
       ${layoutPadSlotHTML({ xId: 'page-padx-number', yId: 'page-pady-number', x: padX, y: padY, max: 200, std: true })}   <!-- ★표준 Layout 패딩 슬롯(C3) — 옛 슬라이더 둘 걷음 · id·범위 무변 -->
-`, { std: true }),
-      sec('content', `   <!-- ★366 L(현빈 12601 지디 덧) — «에셋블록 제외(에셋 여백 빼기)» = 페이지에만 있는 칸 → Padding 에서 Component(Content) · id·배선·저장 그대로 · 자리만 -->
-      <div class="prop-row" data-own="content">   <!-- data-own: 칸 낱말 pad 라 padding 으로 읽힘 → 12601 Component(Content) 자리 -->
+      <div class="prop-row">   <!-- ★지디 확정(현빈 OK live 75 · 12601 «표준 개념(Padding) = Design» · Figma 페이지 패널 Component 없음) — «에셋블록 제외» = Padding 곁 · 페이지 Content 절 0 -->
         ${checkHTML({ id: 'page-padx-asset', label: '에셋블록 제외', checked: padXExcludesAsset })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>
-`),
+`, { std: true }),
       sec('special', `
       <!-- data-own=special:Layout Guide: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
       <div data-own="special:Layout Guide">   <!-- data-own: 그리드 가이드 «보기 보조» 켬/끔·색 — 칠하는 색(Fill)이 아니다(현빈 ② Grid 한 절) -->
