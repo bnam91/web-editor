@@ -34,7 +34,7 @@ test('L1·L2·L3 라이너 Typography — 자리 · 배선 · 흐림', async ({ 
     const dim = (e) => !!(e && e.disabled && e.getAttribute('aria-disabled') === 'true' && e.title);
     const q = (s) => ty && ty.querySelector(s);
     return { slots: !!document.querySelector('#lnr-typo-slots'),
-      fsRow: !!(fs && ty && ty.contains(fs) && fs.parentElement.querySelector('select[id$="-weight"], select')),
+      fsRow: !!(fs && ty && ty.contains(fs) && (fs.closest('.prop-icon-input') || fs).parentElement.querySelector('select[id$="-weight"], select')),
       lsRow: !!(ls && ls.closest('.prop-lhls-row') && ty.contains(ls)),
       dims: ['[id$="-bold-btn"]', '[id$="-italic-btn"]', '[id$="-underline-btn"]', '[id$="-strike-btn"]', '[id$="-highlight-btn"]', '[id$="-dot-btn"]', '[id$="-glow-btn"]', 'input[aria-label="줄간격"]'].map((s) => [s, q(s) ? dim(q(s)) : 'none']) };
   });
