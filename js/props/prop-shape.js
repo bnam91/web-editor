@@ -7,7 +7,7 @@ import { readLook, writeLook, svgLook, derivedDash, hasSides, readSides, writeSi
 import { svgStopRemap } from './gradient-model.js';
 import { blockHeaderHTML, wireRotRow, checkHTML } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
-import { renderPanel, sec, expandSection } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, compTabInScope } from './_panel-frame.js';
 import { starPoints, starClipPath, clampStarN, STAR_MIN, STAR_MAX,
          starPointsList, starViewBox, clampStarCount, STAR_COUNT_MIN, STAR_COUNT_MAX,
          clampStarInner, STAR_INNER_MIN, STAR_INNER_MAX, STAR_INNER_DISPLAY,
@@ -138,7 +138,7 @@ export function showShapeProperties(block) {
   // polygon/star/line/arrow처럼 실제 윤곽이 사각형이 아닌 도형엔 시각적으로 안 맞는다.
   /* ★1013t2A1 원 «갯수·간격·원마다 색·이너 그림자» — 상태는 dataset, 그리개는 refreshShapeInnerSVG 하나. */
   const isEllipse   = shapeType === 'ellipse';
-  const isPolyStd   = shapeType === 'polygon';   // 366 F 26(지디) — 다각형만 409④ 꼴(− 숨김 · 끄기 = 머리 토글 data-fill-hidden) · 22·25·27 바이트 그대로
+  const isPolyStd   = compTabInScope(block);   // 366 F 26(지디) — 범위 표지 = COMP_TAB_SCOPE(다각형만 · _panel-frame.js:143) — 다각형만 409④ 꼴(− 숨김 · 끄기 = 머리 토글 data-fill-hidden) · 22·25·27 바이트 그대로
   const isLineish   = shapeType === 'line' || shapeType === 'arrow';   // A7(지디 261129) — 면이 없다 ⇒ Fill 절 없음 · 선 색이 촉 색(shapeColor = currentColor)도 쓴다
   const ellCount    = isEllipse ? clampEllipseCount(block.dataset.ellipseCount) : 1;   // 키 없음 = 1 = 옛 원
   const ellGap      = clampEllipseGap(block.dataset.ellipseGap);                        // 키 없음 = 기본 20
