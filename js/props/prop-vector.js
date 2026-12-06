@@ -77,15 +77,15 @@ export function showVectorProperties(block) {
         <button class="prop-btn-full" id="vb-pen-edit">패스 편집</button>
       </div>` : ''),
       sec('fill', (multi ? groups.map((g, k) => k === 0 ? `
-      ${fillSectionHTML({ prefix: 'vb-fill', removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: 'vb-g0', hex: _hex(g.color), alpha: parseAlphaFromColor(g.color) }).replace('aria-label="Color"', 'aria-label="색 1"') })}` : `
+      ${fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: 'vb-g0', hex: _hex(g.color), alpha: parseAlphaFromColor(g.color) }).replace('aria-label="Color"', 'aria-label="색 1"') })}` : `
       <div class="prop-row">
         <span class="prop-label">색 ${k + 1}</span>
         ${colorFieldHTML({ idPrefix: `vb-g${k}`, hex: _hex(g.color), alpha: parseAlphaFromColor(g.color) })}
       </div>`).join('') : hasPen ? '' : `
-      ${fillSectionHTML({ prefix: 'vb-fill', removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: 'vb', hex: color, alpha: colorAlpha }) })}`) + `${hasPen && penClosed ? `
+      ${fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: 'vb', hex: color, alpha: colorAlpha }) })}`) + `${hasPen && penClosed ? `
       <div class="prop-row" style="margin-top:6px;" title="닫힌 패스 채움 토글">
         ${checkHTML({ id: 'vb-pen-fill', label: '채움', checked: fillOn })}
-      </div>` : ''}`),
+      </div>` : ''}`, { fold: 'open' }),   // 366 F ① 공용 접기(48ae1cdfd · UI 만) · 줄 끝 눈·− = data-std-form
       /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 선 블럭: ＋/− 없음 · 위치 칸 없음(가운데 고정) · 펜 = 색 줄(옛 Fill «색» 한 칸을 옮김 — 같은 id vb · 한 값 한 손잡이) · 가져온 SVG = 굵기만(색은 Fill = 그림 전체 바꾸기)
          ⫶ 설정 = 끝모양(늘 보임) · 선 꼴(옛 값 solid/dash/dot · 옛 id vb-stroke-dash) · 꼭짓점·점선 길이 = 막힘(렌더 고정 round · 길이 = 굵기 파생) · 옛 id vb-stroke-w-num */
       sec('stroke', stroke.has ? strokeSectionHTML({ prefix: 'vb-stroke', color, alpha: colorAlpha, colorId: 'vb', noColor: !hasPen, noAlign: true, width: stroke.width, minWidth: 0.5, maxWidth: 40, step: 0.5, widthId: 'vb-stroke-w-num',

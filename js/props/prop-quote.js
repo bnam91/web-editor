@@ -261,12 +261,12 @@ export function showQuoteProperties(block) {
         sizeMin: L.fontSize.min, sizeMax: L.fontSize.max,
       }), { std: true }),   // 409 ⑤ 표준 꼴(지디 · data-std-form)
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'qt-fill', removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
+      ${fillSectionHTML({ prefix: 'qt-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
         /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = 부위 색 줄(표준 128 · 슬롯 아래) */
         slotsBelow: `
         <div class="cv-chips" id="qt-textcol-chips" hidden></div>
         <div class="prop-color-row"><span class="prop-label">부호 색</span>${colorFieldHTML({ idPrefix: 'qt-markcol', hex: _swatchHex(markColor, QUOTE_DEFAULTS.markColor), alpha: parseAlphaFromColor(markColor) })}</div>` })}
-`),
+`, { fold: 'open' }),   // 366 F ① 공용 접기(48ae1cdfd · UI 만) · 줄 끝 눈·− = data-std-form
       strokeSection({
         p: 'qt', stroke,
         colorHtml: colorFieldHTML({ idPrefix: 'qt-stroke-color', hex: _swatchHex(stroke.color, '#000000'), alpha: parseAlphaFromColor(stroke.color) || 100 }),

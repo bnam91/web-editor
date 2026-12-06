@@ -366,7 +366,7 @@ ${_body}
  * @param {boolean} o.showGradRecent ★「최근 그라데이션」 줄 표시. ⛔기본 false = 이전과 «바이트 동일»
  *                              (텍스트 패널만 true — 글자 그라데이션 배선이 wireTextEditSection 에만 있다)
  */
-export function buildFillSectionHtml({ p, colorHex, alpha, colorHexVal, colorHexPh, mix, showGradRecent = false, bare = false, eye } = {}) {   // eye = 숨김 중(boolean) 이면 눈 산다(217 · 텍스트 패널만) · 안 주면 옛 꼴(막힘 · 모달·그리드 칸 = 옛 바이트)   // 옛 colorLabel 옵션 = 표준 Fill F4 로 라벨이 늘 없어져 걷음(부르는 쪽이 넘겨도 무시)
+export function buildFillSectionHtml({ p, colorHex, alpha, colorHexVal, colorHexPh, mix, showGradRecent = false, bare = false, eye, std } = {}) {   // std = 366 F 옵트인(data-std-form · 줄 끝 눈·− 숨김) · 안 주면 바이트 그대로 —   // eye = 숨김 중(boolean) 이면 눈 산다(217 · 텍스트 패널만) · 안 주면 옛 꼴(막힘 · 모달·그리드 칸 = 옛 바이트)   // 옛 colorLabel 옵션 = 표준 Fill F4 로 라벨이 늘 없어져 걷음(부르는 쪽이 넘겨도 무시)
   const _mix = mix || _NO_MIX;
   /* ★스와치(colorHex)와 hex 칸(colorHexVal)이 «다른 것»을 말할 수 있다 — 층이 다르기 때문이다:
      스와치는 「지금 무슨 색인가」(진실), hex 칸은 「누가 그 색을 정했나」(명시/역할 기본).
@@ -378,7 +378,7 @@ export function buildFillSectionHtml({ p, colorHex, alpha, colorHexVal, colorHex
 
   /* 표준 Fill F4(현빈 GO 261124 · 이름 «Fill» = 글자색) — 옛 «글자색» 라벨 줄 → 표준 겹 줄(.ui-fill-layer · 색 칸 id 그대로 · 이름 = 칸 aria-label «글자색») · 눈 막힘(F6) · − 막힘(글자색 «없음» = 글자가 안 보임 · 지디 261124 (가) · «외곽선 글자»는 Stroke 켬 규칙과 따로 카드) */
   const _body = `
-      ${fillSectionHTML({ prefix: `${p}-fill`, ...(eye === undefined ? {} : { hiddenWhy: '', hidden: eye }), removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: `<div class="prop-color-field">
+      ${fillSectionHTML({ prefix: `${p}-fill`, ...(eye === undefined ? {} : { hiddenWhy: '', hidden: eye }), ...(std === true ? { std } : {}), removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: `<div class="prop-color-field">
           <div class="prop-color-swatch${_swatchExtraClass}" style="background:${_colorSwatchBg}" title="${_mix.color.mixed?'Mix — 일부 선택 후 색상 변경':''}">
             <input type="color" id="${p}-color" value="${colorHex}" aria-label="글자색">
           </div>

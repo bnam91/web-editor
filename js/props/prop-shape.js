@@ -138,6 +138,7 @@ export function showShapeProperties(block) {
   // polygon/star/line/arrow처럼 실제 윤곽이 사각형이 아닌 도형엔 시각적으로 안 맞는다.
   /* ★1013t2A1 원 «갯수·간격·원마다 색·이너 그림자» — 상태는 dataset, 그리개는 refreshShapeInnerSVG 하나. */
   const isEllipse   = shapeType === 'ellipse';
+  const isPolyStd   = shapeType === 'polygon';   // 366 F 26(지디) — 다각형만 409④ 꼴(− 숨김 · 끄기 = 머리 토글 data-fill-hidden) · 22·25·27 바이트 그대로
   const isLineish   = shapeType === 'line' || shapeType === 'arrow';   // A7(지디 261129) — 면이 없다 ⇒ Fill 절 없음 · 선 색이 촉 색(shapeColor = currentColor)도 쓴다
   const ellCount    = isEllipse ? clampEllipseCount(block.dataset.ellipseCount) : 1;   // 키 없음 = 1 = 옛 원
   const ellGap      = clampEllipseGap(block.dataset.ellipseGap);                        // 키 없음 = 기본 20
@@ -260,7 +261,7 @@ export function showShapeProperties(block) {
         radius: shapeType === 'rectangle' ? { numberId: 'shape-radius-number', value: parseFloat(block.dataset.shapeRadius) || 0, max: SHAPE_R_MAX, corners: readCorners(block.dataset, 'shapeRadius', block.dataset.shapeRadius) } : null }), { headTools: appearanceHeadToolsHTML({ prefix: 'shape' }) }),
       // 가림막이 켜지면 채우기 색은 무시된다 ⇒ 절을 «안 그린다»(숨긴 줄만 든 빈 머리 금지 · 토글은 패널을 다시 그린다)
       sec('fill', isRedact || isLineish ? '' : `
-      <div id="shape-fill-row">${fillSectionHTML({ prefix: 'shape-fill', on: fillOn, kind: fillKind, hiddenWhy: '', hidden: fillHiddenOf(block), colorHtml: colorFieldHTML({ idPrefix: 'shape-color', hex: color, alpha: colorAlpha, gradientCss }) })}</div>
+      <div id="shape-fill-row">${fillSectionHTML({ prefix: 'shape-fill', on: fillOn, kind: fillKind, hiddenWhy: '', hidden: fillHiddenOf(block), ...(isPolyStd ? { std: true } : {}), colorHtml: colorFieldHTML({ idPrefix: 'shape-color', hex: color, alpha: colorAlpha, gradientCss }) })}</div>
       ${isEllipse ? `<div id="shape-ellipse-fx">
         ${ellCount > 1 ? `<!-- 1013t2A1 원마다 색 — 꼴은 바로 위 「색상」 줄(prop-color-row + colorFieldHTML)과 같다. 빈 칸 = 블록 색을 따른다. -->
         ${Array.from({ length: ellCount }, (_, i) => `<div class="prop-color-row" id="shape-ellipse-c${i}-row" style="margin-top:8px;">
@@ -296,7 +297,7 @@ export function showShapeProperties(block) {
         <button type="button" class="prop-btn" id="shape-star-one-reset">이 별 색 지우기</button>
         <button type="button" class="prop-btn" id="shape-star-one-done">개별 선택 끝내기</button>
       </div>` : ''}
-      ` : ''}`, { headTools: isRedact || isLineish ? '' : fillHeadToolsHTML({ prefix: 'shape-fill', on: fillOn }) }),   // 표준 Fill(F1) — 칠 없음 = shapeColor 'transparent'(지디 261124 (ㄱ)) · 그땐 머리 ＋만
+      ` : ''}`, { headTools: isRedact || isLineish ? '' : fillHeadToolsHTML({ prefix: 'shape-fill', on: fillOn, ...(isPolyStd ? { std: true } : {}) }), ...(isPolyStd ? { std: true } : {}) }),   // 표준 Fill(F1) — 칠 없음 = shapeColor 'transparent'(지디 261124 (ㄱ)) · 그땐 머리 ＋만
       /* ★표준 Stroke 절 부품(현빈 261123 GO · 8910 strokestd2 · js/props/_stroke-section.js) — 첫 소비자. 위치 = «칸만 + 막힘»(§4c ②③):
          사각형·원은 안쪽 그림(block-factory.js refreshShapeInnerSVG 가 굵기 절반 inset)이라 «안쪽» · 선·화살표·다각형·별은 가운데 — 지금 그려지는 쪽을 보여 준다. */
       sec('stroke', strokeSectionHTML({ prefix: 'shape-stroke', pop: _shapePop(block, strokeWidth), sides: _shapeSides(block, strokeWidth), slotsBelow: _shapeEndsSlot(block), color: strokeColor, alpha: strokeColorAlpha, width: strokeWidth, maxWidth: 20,
