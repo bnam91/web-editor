@@ -10,7 +10,7 @@ import { fxSectionParts } from '../effects-registry.js';   // 전역 숨은 의�
 /* T7 — 글머리 명부·판정은 ★한 자리(text-type-class.js). 패널과 배선이 ★같은 하나를 본다. */
 import { BULLET_LIST_STYLES, bulletListStyleOf } from './text-type-class.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
-import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutSlotNumberHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
 
 export function buildTextPanelSpec(state) {
   const {
@@ -155,11 +155,7 @@ export function buildTextPanelSpec(state) {
           </button>
         </div>
       </div>${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세로 = 슬라이더+숫자칸. 가로 방향에서만(세로 방향엔 뜻이 없다). */ `
-      <div class="prop-row">
-        <span class="prop-label" title="아이콘 세로 — 글 기준 아이콘 세로 자리 · 가운데 0 · 왼쪽 끝 = 글 위쪽 · 오른쪽 끝 = 글 아래쪽">Icon Y</span>
-        <input type="range" class="prop-slider" id="itb-dy-slider" min="${window.iconTextDyRange?.(tb).min ?? -60}" max="${window.iconTextDyRange?.(tb).max ?? 60}" step="0.1" value="${window.iconTextDyOf?.(tb) ?? 0}">
-        <input type="number" class="prop-number" id="itb-dy-number" min="${window.iconTextDyRange?.(tb).min ?? -60}" max="${window.iconTextDyRange?.(tb).max ?? 60}" step="0.1" value="${window.iconTextDyOf?.(tb) ?? 0}">
-      </div>`}
+      ${/* #181(B8 Q1 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 슬라이더 걷음 · 숫자 칸(아이콘 좌우 끌기) + 절 머리 슬라이드 모드로 슬라이더 · id·범위·0.1 눈금 그대로 */ ''}${layoutSlotNumberHTML({ id: 'itb-dy-number', label: 'Icon Y', value: window.iconTextDyOf?.(tb) ?? 0, min: window.iconTextDyRange?.(tb).min ?? -60, max: window.iconTextDyRange?.(tb).max ?? 60, step: 0.1, slide: true })}`}
       ${layoutGapSlotHTML({ id: 'itb-gap-number', value: currentItbGap, max: 80 })}`;   /* ★표준 Layout Gap 슬롯(C3) — 옛 슬라이더 걷음 · id·범위 무변. ⛔아이콘 세로(itb-dy) 슬라이더는 남김 — 0.1 단위(부품 = 정수) */
 
   /* 재설계 1차 ⑥ — 너비 = 숫자 칸(칸 안 라벨 · 라벨 좌우 끌기) + 같은 줄 높이 칸. 텍스트 블럭은 높이가 없다(내용에 맞춤) ⇒ 꺼진 칸 «auto» */
@@ -362,21 +358,9 @@ export function textShadowControlsHtml(_sh) {
     return a >= 1 ? _shHexLow : `rgba(${r},${g},${b},${a})`;
   })();
   return `      <div id="txt-shadow-controls" style="display:${_sh.enabled ? 'block' : 'none'}">
-        <div class="prop-row">
-          <span class="prop-label">X</span>
-          <input type="range" class="prop-slider" id="txt-shadow-x-slider" min="-20" max="20" step="1" value="${_sh.x}">
-          <input type="number" class="prop-number" id="txt-shadow-x-number" min="-20" max="20" value="${_sh.x}">
-        </div>
-        <div class="prop-row">
-          <span class="prop-label">Y</span>
-          <input type="range" class="prop-slider" id="txt-shadow-y-slider" min="-20" max="20" step="1" value="${_sh.y}">
-          <input type="number" class="prop-number" id="txt-shadow-y-number" min="-20" max="20" value="${_sh.y}">
-        </div>
-        <div class="prop-row">
-          <span class="prop-label">Blur</span>
-          <input type="range" class="prop-slider" id="txt-shadow-blur-slider" min="0" max="40" step="1" value="${_sh.blur}">
-          <input type="number" class="prop-number" id="txt-shadow-blur-number" min="0" max="40" value="${_sh.blur}">
-        </div>
+        ${layoutSlotNumberHTML({ id: 'txt-shadow-x-number', label: 'X', value: _sh.x, min: -20, max: 20, slide: true })}
+        ${layoutSlotNumberHTML({ id: 'txt-shadow-y-number', label: 'Y', value: _sh.y, min: -20, max: 20, slide: true })}
+        ${layoutSlotNumberHTML({ id: 'txt-shadow-blur-number', label: 'Blur', value: _sh.blur, min: 0, max: 40, slide: true })}
         <div class="prop-color-row">
           <span class="prop-label">색상</span>
           <div class="prop-color-field">

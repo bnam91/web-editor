@@ -3,7 +3,8 @@
  * Persist via inline text-shadow + data-shadow-* dataset on contentEl
  */
 
-import { wireHexText, parseHex6, formatHex6, alphaFromText, noticeAlphaText } from './color-picker.js';   /* 색 코드 칸 배선은 «한 자리»(유닛 colorhex) */
+import { wireHexText, parseHex6, formatHex6, alphaFromText, noticeAlphaText } from './color-picker.js';
+import { wireNumberScrub } from './_helpers.js';   // #181 숫자 칸 끌기   /* 색 코드 칸 배선은 «한 자리»(유닛 colorhex) */
 
 export const SHADOW_DEFAULTS = {
   enabled: false,
@@ -176,6 +177,9 @@ export function wireShadowSection({ ctx, initial }) {
   bSli?.addEventListener('change', () => window.pushHistory?.());
   bNum?.addEventListener('input',  e => _setB(parseInt(e.target.value, 10)));
   bNum?.addEventListener('change', () => window.pushHistory?.());
+
+  /* #181(B8 Q1 · 지디 ⓒ) — 숫자 칸 아이콘 좌우 끌기 = 칸 input/change(위 배선 그대로 · 끌기 끝 change 한 번 = 이력 한 칸) */
+  for (const [n, mn, mx] of [[xNum, -20, 20], [yNum, -20, 20], [bNum, 0, 40]]) if (n) wireNumberScrub(document.getElementById(`${n.id}-scrub`), n, { min: mn, max: mx });
 
   // 색상
   cPick?.addEventListener('input', () => {
