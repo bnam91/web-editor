@@ -194,6 +194,35 @@ test('U8 섹션 자리 없는 판(캔버스 직계 글 노드) = 옛 길(통째)
   expect(await stats(page)).toEqual({ restores: 0, fallbacks: 0 });
 });
 
+/* 리뷰 ① — 둘째 걸음부터 통째로 빠지면(복원 결과 바이트 = 칸 → 다시 찍기 건너뜀 → 칸 세대 낡음) 섹션 길 수 < 걸음 수 */
+test('U10 ⌘Z×3 · ⌘⇧Z×3 사슬 = 걸음마다 섹션 길(restores = 6 · fallbacks 0) · 걸음마다 바이트', async ({ page }) => {
+  await setup(page);
+  const b = [await ser(page)];
+  for (const t of ['하나 1', '하나 2', '하나 3']) {
+    await page.evaluate((t) => { document.querySelector('#u397t1 .tb-body').textContent = t; window.pushHistory('397 사슬'); }, t);
+    b.push(await ser(page));
+  }
+  await grab(page, ['u397s2', 'u397s3', 'u397s4', 'u397img', 'u397g']);
+  for (let i = 2; i >= 0; i--) { await undo(page); expect(await ser(page), `⌘Z → b${i}`).toBe(b[i]); }
+  for (let i = 1; i <= 3; i++) { await redo(page); expect(await ser(page), `⌘⇧Z → b${i}`).toBe(b[i]); }
+  const s = await same(page);
+  expect(s, '★안 바뀐 섹션 요소 그대로').toEqual(allTrue(s));
+  expect(await stats(page), '★걸음 수 = 섹션 길 수').toEqual({ restores: 6, fallbacks: 0 });
+});
+
+/* 리뷰 ③ — #canvas 직계 UI 장식(.drop-indicator)은 통째 복원처럼 섹션 길에서도 걷혀야 한다 */
+test('U11 #canvas 직계 UI 장식 = 섹션 길 ⌘Z 뒤 없음 · 순서·바이트 그대로', async ({ page }) => {
+  await setup(page);
+  const b0 = await ser(page);
+  await page.evaluate(() => { document.querySelector('#u397t1 .tb-body').textContent = '하나 고침'; window.pushHistory('397 글'); });
+  await page.evaluate(() => { const d = document.createElement('div'); d.className = 'drop-indicator'; document.getElementById('canvas').prepend(d); });
+  await undo(page);
+  expect(await page.evaluate(() => document.querySelectorAll('#canvas > .drop-indicator').length), '★장식 걷힘').toBe(0);
+  expect(await order(page)).toEqual(['u397s1', 'u397s2', 'u397s3', 'u397s4']);
+  expect(await ser(page)).toBe(b0);
+  expect(await stats(page), '[전제] 섹션 길을 탔다').toEqual({ restores: 1, fallbacks: 0 });
+});
+
 test('U9 큰 사본(UNDO_BIG) — 글 섹션 고침 ⌘Z 시간 · 바이트 = 고치기 전 · ★그림 요소 그대로', async ({ page }) => {
   test.skip(!process.env.UNDO_BIG, 'UNDO_BIG 없음(사본은 커밋 안 함)');
   test.setTimeout(600000);
