@@ -1053,6 +1053,33 @@ test('D39 새 에셋(키 없음) 패널 = 칠 없음 · ＋ 로 더하면 켬 ·
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
+/* 366 F 라(현빈 12303ⓐ · 대성 261206 «칸·저장 0») — D39b 옛 문서(키 없는 에셋)를 열고 패널만 열면 저장 바이트 0 · Image 줄은 보이기만
+ *   옛 문서 = 키 없는 에셋 섹션을 저장(serializeSectionClone)한 HTML 을 지우고 다시 넣어 엶 · 패널 열기 전후 저장 HTML 같음 · 키 null
+ *   양성대조(같은 판 안): ＋ 를 누르면 bgColor 가 생겨 저장 바이트가 바뀐다 = 자가 둔하지 않음 */
+test('D39b 옛 문서 키 없는 에셋 — 패널 열기 = 저장 바이트 0 · Image 줄 · [양성대조] ＋ = 바이트 바뀜', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const r = await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const sec0 = await window.addSection(); window.deselectAll(); window.selectSection(sec0); await window.addAssetBlock();
+    const saved = window.serializeSectionClone(sec0);                                   // 옛 문서에 든 섹션 HTML
+    sec0.remove(); c.insertAdjacentHTML('beforeend', saved); window.rebindAll?.();
+    const sec = [...c.querySelectorAll('.section-block')].pop(); const ab = sec.querySelector('.asset-block');
+    const before = window.serializeSectionClone(sec);
+    window.deselectAll(); window.selectBlock?.(ab.id); window.showAssetProperties(ab);
+    await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+    const hx = document.getElementById('asset-bg-hex');
+    const after = window.serializeSectionClone(sec);
+    document.getElementById('asset-fill-add').click();
+    const plus = window.serializeSectionClone(sec);
+    return { reload: before === saved, same: after === before, key: ab.dataset.bgColor ?? null, name: hx?.value ?? null, plusDiff: plus !== before, plusKey: ab.dataset.bgColor ?? null };
+  });
+  expect(r.reload, '[전제] 다시 넣은 옛 문서 = 저장 HTML 그대로').toBe(true);
+  expect([r.same, r.key, r.name], '★옛 문서 패널 열기 = 저장 바이트 0 · 키 null · Image 줄(보이기만)').toEqual([true, null, 'Image']);
+  expect([r.plusDiff, r.plusKey !== null], '[양성대조] ＋ = 칠 생김 → 저장 바이트 바뀜(자가 둔하지 않음)').toEqual([true, true]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
 /* 74행 곁(지디 261125) — D40 «두 길 같은 결과»: 키 없는 에셋 = 단일 패널 «칠 없음» ⇔ 여러 고름도 «칠 없음»(옛: 여러 고름은 #a0a0a0 색으로 셈)
  *   ★키 없는 에셋 둘 = 여러 고름 Fill «칠 없음»(.ui-fill[data-empty]) · 색 칸 없음 · 단일 패널도 «칠 없음» · ★키 없음 + 색 = Mix · [지킴] 색 둘 같음 = 그 색
  * 양성대조: 고치기 전 판(cf680cce1) 에서 D40 빨강 */
