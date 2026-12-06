@@ -98,3 +98,8 @@ test('S12 13 라이너 끌기 되살림(현빈 12595 · 수지 id 대조 31f5376
   assert.doesNotMatch(src, /class="prop-number prop-number-select" id="lnr-fontsize"/, '★글자크기 = 끌기 없는 맨 칸');
   assert.match(src, /_lnrStd\.slot\(\{ id: 'lnr-fontsize'[^)]*\)[\s\S]{0,200}\.prop-icon-input/, '★글자크기 = 라이너 슬롯 칸(끌기 손잡이 + 칸) 그대로 옮김 아님');
 });
+
+test('S13 13 라이너 글자크기 상자 = Font 줄 굵기와 같은 flex(2 1 0) — 미카사 107: flex 1 이면 1440 창 상자 49px · 끌기 아이콘 + px 가 먹어 input 8px(숫자 안 보임) · 새 px 0', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/liner-transform.js'), 'utf8');
+  assert.match(src, /fsBox\.style\.cssText = 'flex:2 1 0;min-width:0'/, '★글자크기 상자 flex 가 굵기 select(2 1 0)와 다름');
+});
