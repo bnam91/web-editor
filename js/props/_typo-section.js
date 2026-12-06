@@ -27,6 +27,8 @@ import { escHtml } from './_helpers.js';
 import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill F4 — ⛔이 파일을 vm·사본으로 올리는 하네스는 _fill-section.js 도 함께(261124 grad-stop 하네스 교훈)
 const _NO_MIX = { color: { mixed: false }, fontSize: { mixed: false }, fontWeight: { mixed: false } };
 
+/* Letter Spacing 칸 그림 — 366 T 라이너(liner-transform.js)가 같은 LS 열 꼴을 지을 때 같이 씀(한 벌) */
+export const TYPO_LS_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M6.5 6a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0v-11a.5.5 0 0 1 .5-.5m11 0a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0v-11a.5.5 0 0 1 .5-.5m-5.25 3a.5.5 0 0 1 .472.335l1.75 5a.5.5 0 1 1-.944.33l-.407-1.165H10.88l-.407 1.165a.5.5 0 1 1-.944-.33l1.75-5 .032-.072A.5.5 0 0 1 11.75 9zm-1.02 3.5h1.54L12 10.298z"/></svg>`;
 /**
  * Typography 절 — Font 피커 · 굵기/크기 · B/I/S/H · 줄간격/자간.
  *
@@ -338,7 +340,7 @@ ${showHighlightOpts ? `      <!-- ★형광펜 색·바 높이 (2026-10-06 현�
         <div class="prop-lhls-col" id="${p}-ls-col" style="display:${showLetterSpacing?'block':'none'}">
           <span class="prop-field-label">Letter Spacing</span>
           <div class="prop-icon-input">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M6.5 6a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0v-11a.5.5 0 0 1 .5-.5m11 0a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0v-11a.5.5 0 0 1 .5-.5m-5.25 3a.5.5 0 0 1 .472.335l1.75 5a.5.5 0 1 1-.944.33l-.407-1.165H10.88l-.407 1.165a.5.5 0 1 1-.944-.33l1.75-5 .032-.072A.5.5 0 0 1 11.75 9zm-1.02 3.5h1.54L12 10.298z"/></svg>
+            ${TYPO_LS_ICON}
             <input type="number" id="${p}-ls-number" min="-10" max="40" step="0.5" value="${ls}"${_ph(lsPh)} aria-label="자간">
           </div>
         </div>`)}

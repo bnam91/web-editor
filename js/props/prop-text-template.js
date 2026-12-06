@@ -96,7 +96,7 @@ export function buildTextPanelSpec(state) {
       isBold, isItalic, isStrike, isHighlight, isUnderline,
       lh: currentLH, ls: currentLS,
       sizeMin: 8, sizeMax: 800,
-      showStyleGroup: !isLiner, showLetterSpacing: !isLiner, showSize: !isLiner,
+      showStyleGroup: !isLiner || std366,   /* 366 T 라이너 (가) — 표준 = 꾸밈 줄 보임(못 받는 칸 흐림 = liner-transform) */ showLetterSpacing: !isLiner, showSize: !isLiner,
       /* ★텍스트 패널만 형광펜 색·바 높이 칸을 갖는다 — 배선(wireTextEditSection)이 여기에만 있다.
          ⛔모달(prop-modal.js)·그리드(prop-grid.js)는 기본값 false 라 마크업이 «바이트 동일»이다. */
       showHighlightOpts: !isLiner, hlColorHtml, hlH, hlY,
