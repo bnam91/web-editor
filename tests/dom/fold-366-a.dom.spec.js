@@ -113,7 +113,7 @@ const probe = (page) => page.evaluate(() => {
   for (const k of ['appearance', 'effects', 'template']) {
     const s = pr.querySelector(`.prop-section[data-sec="${k}"]:not(.prop-sec-part)`); if (!s) { out[k] = null; continue; }
     const t = s.querySelectorAll(`:scope > .prop-sec-head [data-fold-for="${s.id}"]`);
-    out[k] = { fold: t.length, open: t[0] ? t[0].getAttribute('aria-expanded') : null };
+    out[k] = { fold: t.length, open: t[0] ? t[0].getAttribute('aria-expanded') : null, heads: s.querySelectorAll(':scope > .prop-sec-head button[aria-expanded]').length };   // heads = 머리 여닫이 단추 수(블록 #blk-tpl-toggle · 프레임 #ss-tpl-toggle · 공용 접기 다 셈)
   }
   out.oldTpl = !!document.getElementById('blk-tpl-toggle');
   return out;
@@ -127,7 +127,7 @@ test('A1·A2 범위 안 — appearance·effects 머리 접기 토글(처음 펼�
     console.log('[A]', r.nn, r.name, JSON.stringify({ a: r.appearance, e: r.effects, t: r.template, oldTpl: r.oldTpl }));
     for (const k of ['appearance', 'effects']) if (r[k]) { expect.soft(r[k].fold, `★A1 ${r.nn} ${r.name} ${k} 머리 접기 토글 ${r[k].fold} ≠ 1`).toBe(1); expect.soft(r[k].open, `★A1 ${r.nn} ${k} 처음 펼침`).toBe('true'); }
     /* A2(고침 판단 · 탑-grad): template_v1.6 «머리 토글 하나 · 누르면 폼» = 앱 #blk-tpl-toggle 이 이미 그 꼴(＋/− · 공용 접기 토글과 같은 그림) → 토글 하나·처음 접힘만 잼 */
-    if (r.template) expect.soft(r.template.fold + (r.oldTpl ? 1 : 0), `★A2 ${r.nn} template 머리 토글 하나`).toBe(1);
+    if (r.template) expect.soft(r.template.heads, `★A2 ${r.nn} template 머리 여닫이 하나`).toBe(1);   // 첫 판(27c228dd0) 바로잡음: 프레임 Template = #ss-tpl-toggle(컴포넌트로 저장)이라 #blk-tpl-toggle 만 세면 0
   }
 });
 test('A3 [지킴] 범위 밖 — 접기 토글 0 · #blk-tpl-toggle 그대로', async ({ page }) => {
@@ -136,7 +136,7 @@ test('A3 [지킴] 범위 밖 — 접기 토글 0 · #blk-tpl-toggle 그대로', 
   for (const r of rows) {
     console.log('[A3]', r.nn, r.name, JSON.stringify({ a: r.appearance, e: r.effects, t: r.template, oldTpl: r.oldTpl }));
     for (const k of ['appearance', 'effects', 'template']) if (r[k]) expect.soft(r[k].fold, `★A3 ${r.nn} ${r.name} ${k} 토글 생김(범위 밖)`).toBe(0);
-    if (r.template) expect.soft(r.oldTpl, `★A3 ${r.nn} 옛 ＋ 사라짐(범위 밖)`).toBe(true);
+    if (r.template) expect.soft(r.template.heads, `★A3 ${r.nn} 옛 여닫이 하나 그대로(범위 밖)`).toBe(1);   // 첫 판 바로잡음: 39 buzz = 프레임 Template(#ss-tpl-toggle)
   }
 });
 test('A4 토글 누름 = 몸 접힘/펼침(04 글 appearance)', async ({ page }) => {
@@ -183,7 +183,7 @@ test('G1 섹션 Template 칸→칸 6(v1.8)', async ({ page }) => {
   });
   console.log('[G1]', JSON.stringify(r));
   expect.soft(r.rowName, '★G1 폴더 줄→이름').toBe(6); expect.soft(r.nameTags, '★G1 이름→태그').toBe(6);
-  expect.soft(r.tagsRecos, '[지킴] 태그→추천 4').toBe(4); expect.soft(r.rowGap, '★G1 추천 칩 줄 사이').toBe('6px');
+  expect.soft(r.tagsRecos, '[지킴] 태그→추천 8(바탕 = margin 4 + 폼 gap 4 · 첫 판 실측)').toBe(8); expect.soft(r.rowGap, '★G1 추천 칩 줄 사이').toBe('6px');
 });
 /* ── X(366 범위 30 끝 넷 · 표준 덤프 stdsec-58224a7): 23 선 · 24 화살표 = appearance·effects 머리 접기(처음 펼침) + Stroke 접기 토글(열림 = 켜짐) · 34 간격 = appearance 접기 · 72 다중 = 표준 A 절 없음 → 손 0(지킴 아님 · 잼 없음) */
 test('X1 23 선 · 24 화살표 · 34 간격 — 머리 접기 토글', async ({ page }) => {
