@@ -1,0 +1,70 @@
+/* t366-typo.dom.spec.js — 366 갈래 T(현빈 12581 · 지디 261206 Q2 · 8910 typography_v1.11) 실기
+ *   D1 범위 글 블럭(body · h1 · 말풍선 · 아이콘텍스트) = 절 순서 position → layout → typography → fill · Text align(#txt-align-group)이 Typography 안 · Layout 에 0
+ *   D2 Typography 머리 엔드슬롯 = … 더미(#txt-lorem-toggle) → 접기 토글 맨 끝
+ *   D3 접기 토글: 누름 = 몸 접힘(aria-expanded false) · 다시 = 펼침 · 같은 블럭 다시 고름 = 접힘 유지(저장 0)
+ *   D4 정렬 단추(옮긴 자리) 누름 = 글 정렬 바뀜(배선 그대로) · 세로 3 = disabled
+ *   D5 간격 px(8910 표준): Font 줄 → 다음 줄 6 · 꾸밈 단추 줄 → Line height 줄 16
+ *   (범위 밖 패널 바이트 = comp-tab-scope.dom.spec.js S3 가 잼) */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+test.describe.configure({ mode: 'serial' });
+
+async function clickEl(page, expr) {
+  const ok = await page.evaluate((e) => { const el = (0, eval)(e); if (!el) return false; el.scrollIntoView({ block: 'center', inline: 'center' }); const b = el.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
+    el.dispatchEvent(new MouseEvent('mousedown', o)); el.dispatchEvent(new MouseEvent('mouseup', o)); el.dispatchEvent(new MouseEvent('click', o)); return true; }, expr);
+  if (!ok) throw new Error('no target ' + expr);
+}
+const settle = (page) => expect.poll(async () => { const a = await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(document.getElementById('panel-right').innerHTML))));
+  const b = await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(document.getElementById('panel-right').innerHTML))))); return a === b && a.length > 0; }, { timeout: 30000 }).toBe(true);
+async function pick(page, add) {
+  await page.evaluate(() => { window.deselectAll?.(); window.addSection(); window.__t366Before = new Set(document.querySelectorAll('.text-block, .icon-text-block')); });
+  await page.evaluate((a) => (0, eval)(a), add);
+  await page.evaluate(() => { window.__t366 = [...document.querySelectorAll('.text-block, .icon-text-block')].filter((e) => !window.__t366Before.has(e)).pop(); window.deselectAll?.(); });
+  await clickEl(page, 'window.__t366'); await settle(page);
+}
+const read = (page) => page.evaluate(() => {
+  const pr = document.getElementById('panel-right'), secs = [...pr.querySelectorAll('.prop-section[data-sec]')].filter((s) => s.getClientRects().length).map((s) => s.dataset.sec);
+  const ty = pr.querySelector('.prop-section[data-sec="typography"]'), head = ty && ty.querySelector(':scope > .prop-sec-head');
+  const ends = head ? [...head.querySelectorAll(':scope > button')].map((b) => b.id || (b.dataset.foldFor ? 'FOLD' : b.getAttribute('aria-label'))) : [];
+  const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
+  const fp = ty && ty.querySelector('.font-picker'), sg = ty && ty.querySelector('.prop-style-group');
+  return { secs, inTy: !!(ty && ty.querySelector('#txt-align-group')), inLay: !!pr.querySelector('.prop-section[data-sec="layout"] #txt-align-group'), ends,
+    vDis: ty ? [...ty.querySelectorAll('[aria-label="Vertical align"] button')].filter((b) => b.disabled).length : 0,
+    gFont: gap(fp, fp && fp.nextElementSibling), gStyle: gap(sg, sg && sg.nextElementSibling) };
+});
+const CASES = [['01 h1', "window.addTextBlock('h1')"], ['04 body', "window.addTextBlock('body')"], ['10 icon-text', "window.addIconTextBlock()"], ['11 bubble', "window.addSpeechBubbleBlock('left')"], ['13 liner', "window.addLinerBlock('arc-up')"]];
+
+test('D1·D2·D4·D5 범위 글 블럭 — 순서 · 정렬 자리 · 엔드슬롯 · 간격', async ({ page }) => {
+  test.setTimeout(240000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
+  const bad = [];
+  for (const [nm, add] of CASES) {
+    await pick(page, add); const r = await read(page);
+    const i = (k) => r.secs.indexOf(k);
+    if (!(i('typography') > -1 && i('typography') < i('fill') && i('layout') < i('typography'))) bad.push(`${nm} D1 순서 ${r.secs.join('>')}`);
+    if (!r.inTy || r.inLay) bad.push(`${nm} D1 Text align 자리 Typography ${r.inTy} · Layout ${r.inLay}`);
+    if (r.ends[r.ends.length - 1] !== 'FOLD') bad.push(`${nm} D2 접기 토글이 맨 끝 아님 ${r.ends.join(',')}`);
+    if (r.ends.includes('txt-lorem-toggle') && r.ends.indexOf('txt-lorem-toggle') > r.ends.indexOf('FOLD')) bad.push(`${nm} D2 더미가 접기 뒤`);
+    if (r.vDis !== 3) bad.push(`${nm} D4 세로 3 흐림 아님 ${r.vDis}`);
+    if (nm === '04 body') { if (r.gFont !== 6) bad.push(`${nm} D5 Font 줄 → 다음 ${r.gFont}`); if (r.gStyle !== 16) bad.push(`${nm} D5 꾸밈 단추 → LH ${r.gStyle}`); }
+    console.log('[T366]', nm, JSON.stringify(r));
+  }
+  /* D4 — 옮긴 단추가 그대로 산다 */
+  await pick(page, "window.addTextBlock('body')");
+  await clickEl(page, "document.querySelector('.prop-section[data-sec=\"typography\"] #txt-align-group [data-align=\"center\"]')");
+  const ta = await page.evaluate(() => getComputedStyle(window.__t366.querySelector('[contenteditable]') || window.__t366).textAlign);
+  if (ta !== 'center') bad.push('D4 가운데 누름 → 글 정렬 ' + ta);
+  expect(bad, '★366 T 실기').toEqual([]);
+});
+
+test('D3 접기 토글 — 접힘·펼침 · 같은 블럭 다시 고름 = 유지', async ({ page }) => {
+  test.setTimeout(120000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
+  await pick(page, "window.addTextBlock('body')");
+  const fold = "document.querySelector('.prop-section[data-sec=\"typography\"] > .prop-sec-head > [data-fold-for]')";
+  const st = () => page.evaluate((f) => { const b = (0, eval)(f), body = b && b.closest('.prop-section').querySelector(':scope > .prop-sec-body'); return [b && b.getAttribute('aria-expanded'), body && body.hidden]; }, fold);
+  expect(await st()).toEqual(['true', false]);
+  await clickEl(page, fold); expect(await st()).toEqual(['false', true]);
+  await page.evaluate(() => window.deselectAll?.()); await clickEl(page, 'window.__t366'); await settle(page);
+  expect(await st(), '★같은 블럭 다시 고름 = 접힘 유지').toEqual(['false', true]);
+  await clickEl(page, fold); expect(await st()).toEqual(['true', false]);
+});
