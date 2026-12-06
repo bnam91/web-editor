@@ -153,7 +153,29 @@ export function prepFxShadowsForH2C(root) {
       }
     }
   }
-  /* ⒞ FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 ④(지디 261206) — 옛 6키 길(data-fx-shadow=on · fxShadows 줄 없음): 블럭(에셋·프레임) 또는 벡터 .vb-inner 의
+  /* H2C-FALLBACK-TRANSPARENT-PNG-SHADOW-01 덧 — 자르기 상자의 «그림자만» 캔버스(⒞ 아래 층). 옛 «box-shadow 든 빈 div» 는 h2c 1.4.1 이 그 그림자를 제 상자 «안»에만 그려
+   (인텔 탐침 94838417c 앞: 빨강 x 288~579 = 그림자 사각 ∩ 상자) 칠 있는 프레임에 덮여 밖 0 · 안 0 이었다 ⇒ 둥근 사각을 캔버스 «밖»(왼쪽 D)에 그리고 그림자만 끌어온 뒤
+   상자 자리를 지운다(CSS 겉 그림자는 상자 밑에 안 그린다) · spread = 사각을 키워 그림 · blur = CSS 와 같은 표준편차(blur/2). 돌려줌 = canvas(._p = 여백) 또는 null(크기 0). */
+function _boxShadowCanvas(t, cs, drops) {
+  const W = t.offsetWidth, H = t.offsetHeight;
+  if (!(W > 0 && H > 0)) return null;
+  const P = Math.ceil(drops.reduce((m, r) => Math.max(m, Math.max(Math.abs(r.x), Math.abs(r.y)) + 1.5 * r.blur + Math.max(0, r.spread || 0)), 0)) + 1;
+  const cw = W + 2 * P, ch = H + 2 * P, D = cw + 10, rad = parseFloat(cs.borderTopLeftRadius) || 0;
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const g = cv.getContext('2d'); if (!g) return null;
+  const rr = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); else g.rect(x, y, w, h); };
+  for (const r of drops.slice().reverse()) {   // box-shadow 목록은 앞이 위
+    const s = r.spread || 0;
+    if (W + 2 * s <= 0 || H + 2 * s <= 0) continue;
+    g.save(); g.shadowColor = _fxRgba(r); g.shadowBlur = r.blur; g.shadowOffsetX = r.x + D; g.shadowOffsetY = r.y; g.fillStyle = '#000';
+    rr(P - s - D, P - s, W + 2 * s, H + 2 * s, rad + s); g.fill(); g.restore();
+  }
+  g.globalCompositeOperation = 'destination-out'; rr(P, P, W, H, rad); g.fill();
+  cv.setAttribute('data-h2c-fxsh', ''); cv._p = P;
+  cv.style.cssText = `position:absolute;left:${t.offsetLeft - P}px;top:${t.offsetTop - P}px;width:${cw}px;height:${ch}px;pointer-events:none`;
+  return cv;
+}
+/* ⒞ FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 ④(지디 261206) — 옛 6키 길(data-fx-shadow=on · fxShadows 줄 없음): 블럭(에셋·프레임) 또는 벡터 .vb-inner 의
      인라인 filter drop-shadow 는 h2c 가 못 그린다(그림자 0) ⇒ 클론에서만 바꾼다(라이브 0):
        사각(에셋·프레임) = 같은 값 box-shadow · 벡터 = svg 안 feDropShadow 로 감싸고 그림자 닿는 만큼 svg 상자·viewBox 를 같은 비율로 넓힘(⒝ 와 같은 길 · 내용 자리 그대로)
      ⛔투명 PNG 윤곽 그림자(에셋 그림 알파) = 새 줄(지디 · 사각으로 그림). */
@@ -162,6 +184,7 @@ export function prepFxShadowsForH2C(root) {
   const olds = [...root.querySelectorAll(SEL)];
   if (root.matches?.(SEL)) olds.unshift(root);
   for (const el of olds) {
+    if (el.hasAttribute('data-h2c-alpha')) continue;   // H2C-FALLBACK-TRANSPARENT-PNG-SHADOW-01 — 알파 윤곽으로 이미 구운 블럭(두 겹 ⛔)
     if (el.classList.contains('shape-block')) continue;   // r1 ① — 도형(타원·별·선…)은 상자 box-shadow 가 틀린 꼴 → 옛 그대로 · 도형 폴백 = ⒝(줄 꼴 svg filter)
     const vec = el.classList.contains('vector-block'), t = vec ? el.querySelector(':scope > .vb-inner') : el;
     if (!t || !/drop-shadow/.test(t.style.filter || '') || typeof window.fxShadowsOf !== 'function') continue;
@@ -174,12 +197,11 @@ export function prepFxShadowsForH2C(root) {
       /* 내용 자르기(overflow ≠ visible) 상자는 h2c 1.4.1 이 제 겉 box-shadow 까지 잘라 0 으로 그린다(인텔 실측: 프레임 칠은 그려지고 그림자만 0) ⇒
          자르기는 그대로 두고 같은 자리·크기·모서리의 «그림자만 든 빈 상자»를 offsetParent 맨 앞(아래 층)에 깐다 · 안 자르는 상자는 제 box-shadow */
       const op = t.offsetParent;
-      if (cs.overflow !== 'visible' && op) {
-        const sh = document.createElement('div');
-        sh.setAttribute('data-h2c-fxsh', '');
-        sh.style.cssText = `position:absolute;left:${t.offsetLeft}px;top:${t.offsetTop}px;width:${t.offsetWidth}px;height:${t.offsetHeight}px;border-radius:${cs.borderRadius};box-shadow:${bs};pointer-events:none;background:transparent`;
+      const sh = cs.overflow !== 'visible' && op ? _boxShadowCanvas(t, cs, drops) : null;
+      if (sh) {
         /* r2 ②③ — 바로 앞 형제(배경층·앞 형제 위 · 블럭 아래) · 같은 z-index(떠 있는 카드 z80 의 그림자가 흐름 블럭 밑으로 안 가게) · 같은 transform(돌림·뒤집기) */
-        sh.style.zIndex = cs.zIndex; sh.style.transform = cs.transform === 'none' ? '' : cs.transform; sh.style.transformOrigin = cs.transformOrigin;
+        sh.style.zIndex = cs.zIndex;
+        if (cs.transform !== 'none') { const o = cs.transformOrigin.split(/\s+/).map(parseFloat), P = sh._p; sh.style.transform = cs.transform; sh.style.transformOrigin = `${(o[0] || 0) + P}px ${(o[1] || 0) + P}px`; }
         t.before(sh);
       } else t.style.boxShadow = bs;
       n++; continue;
@@ -208,6 +230,89 @@ export function prepFxShadowsForH2C(root) {
     svg.setAttribute('viewBox', `${vb[0] - ux} ${vb[1] - uy} ${vb[2] + 2 * ux} ${vb[3] + 2 * uy}`);
     Object.assign(svg.style, { flex: 'none', width: `${W + 2 * P}px`, height: `${H + 2 * P}px`, margin: `${-P}px` });
     n++;
+  }
+  return n;
+}
+
+/* ── H2C-FALLBACK-TRANSPARENT-PNG-SHADOW-01(지디 261206 GO) — 투명 PNG 에셋 그림자 = 알파 윤곽 ──────────────────────
+   ⒞ 는 사각(box-shadow / 빈 상자)이라 투명 PNG(윤곽 < 상자)는 화면(filter drop-shadow = 알파)과 다르다 ⇒ 클론에서만 캔버스로 굽는다(라이브 DOM·저장 0):
+     ① 그림을 W×H 임시 캔버스에 «화면 자리 그대로»(img 상자 − 블럭 상자) · 잘림 상자(.asset-img-clip 또는 블럭)의 border-radius 로 clip
+     ② (W+2P)×(H+2P) 캔버스에 ctx.shadow*(알파를 따름 · blur 표준편차 = CSS drop-shadow 와 같은 blur/2) 로 ① 의 «그림자만» 줄마다(뒤 줄부터 · 원본은 캔버스 밖)
+     ③ 그 한 장(그림자만 · 원본은 블럭이 위에 그대로)을 <img data-h2c-fxsh> 로 블럭 바로 앞 형제(자리 −P · 같은 z-index · transform · origin +P) · 블럭 filter 걷고 data-h2c-alpha(⒞ 건너뜀)
+   투명 그룹(data-group · 칠 0) = 그룹만 따로 html2canvas(배경 null) 뜬 것을 ① 대신(ⓐ 둘째 · 안 A).
+   대상 = 그림 든 에셋(has-image) · 켠 drop 줄 ≥1 · 배경 칠 없음(ⓑ 배경 칠 = 상자가 곧 윤곽 → ⒞ 사각). spread = 캔버스에 없음(ⓒ 실측 전 무시).
+   ⛔실패(decode·tainted·크기 상한 maxPx 넘음) = 손 안 대고 넘김 → ⒞ 가 사각(«전과 같음» · ⓔ). 돌려줌 = 구운 블럭 수.
+   neutralizeObjectFitForH2C «뒤»에 부른다(그림이 이미 상자 크기 · fill) · prepFxShadowsForH2C «앞». */
+export const H2C_ALPHA_MAX_PX = 4096 * 4096;   // 캔버스 넓이 상한(메모리 · 지디 덧 ②) — 넘으면 사각
+const _opaqueBg = (c) => !!c && c !== 'transparent' && !/rgba\([^)]*,\s*0(\.0*)?\s*\)$/.test(c);
+export async function bakeAlphaShadowsForH2C(root, { maxPx = H2C_ALPHA_MAX_PX } = {}) {
+  if (!root || typeof root.querySelectorAll !== 'function' || typeof window.fxShadowsOf !== 'function') return 0;
+  let n = 0;
+  const dropsOf = (el) => (el.hasAttribute('data-h2c-alpha') ? [] : window.fxShadowsOf(el).filter((r) => r && r.on && r.type === 'drop'));
+  /* 알파 원본(W×H 캔버스) → 그림자«만» 구운 img 를 블럭 앞 형제로. 원본은 블럭 자기가 위에 그대로 그린다(두 번 그리면 반투명 픽셀이 진해짐 ⇒ 그림자만). */
+  const place = async (el, cs, drops, src) => {
+    const W = el.offsetWidth, H = el.offsetHeight;
+    const P = Math.ceil(drops.reduce((m, r) => Math.max(m, Math.max(Math.abs(r.x), Math.abs(r.y)) + 1.5 * r.blur), 0)) + 1;
+    const cw = W + 2 * P, ch = H + 2 * P, D = cw + 10;
+    const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const g = cv.getContext('2d'); if (!g) return false;
+    for (const r of drops.slice().reverse()) {   // 뒤 줄부터(앞 줄이 위) · 원본은 캔버스 «밖»(왼쪽 D)에 그리고 그림자만 끌어온다
+      g.save(); g.shadowColor = _fxRgba(r); g.shadowBlur = r.blur; g.shadowOffsetX = r.x + D; g.shadowOffsetY = r.y; g.drawImage(src, P - D, P, W, H); g.restore();
+    }
+    const url = cv.toDataURL('image/png');   // ⓔ tainted 면 여기서 던짐 → catch = 사각
+    const u = document.createElement('img');
+    u.setAttribute('data-h2c-fxsh', ''); u.alt = ''; u.src = url;
+    const o = (cs.transformOrigin || '').split(/\s+/).map((v) => parseFloat(v));
+    u.style.cssText = `position:absolute;left:${el.offsetLeft - P}px;top:${el.offsetTop - P}px;width:${cw}px;height:${ch}px;max-width:none;pointer-events:none;z-index:${cs.zIndex}`
+      + (cs.transform && cs.transform !== 'none' ? `;transform:${cs.transform};transform-origin:${(o[0] || 0) + P}px ${(o[1] || 0) + P}px` : '');
+    el.before(u);
+    try { await u.decode(); } catch (_) {}
+    el.style.removeProperty('filter');
+    el.setAttribute('data-h2c-alpha', '');
+    return true;
+  };
+  const fits = (el, drops) => {   // 덧 ② 넓이 상한
+    const W = el.offsetWidth, H = el.offsetHeight, P = Math.ceil(drops.reduce((m, r) => Math.max(m, Math.max(Math.abs(r.x), Math.abs(r.y)) + 1.5 * r.blur), 0)) + 1;
+    return W > 0 && H > 0 && (W + 2 * P) * (H + 2 * P) <= maxPx;
+  };
+  /* ① 에셋(ⓐ 첫째) — 그림을 화면 자리 그대로(잘림 상자 border-radius clip) W×H 캔버스에 */
+  for (const el of [...root.querySelectorAll('.asset-block.has-image')]) {
+    try {
+      const drops = dropsOf(el);
+      if (!drops.length || !fits(el, drops)) continue;
+      const cs = getComputedStyle(el);
+      if (_opaqueBg(cs.backgroundColor)) continue;   // ⓑ 배경 칠 = 사각(⒞)
+      const img = el.querySelector('img.asset-img');
+      if (!img || !img.getAttribute('src')) continue;
+      try { await img.decode(); } catch (_) { continue; }   // ⓔ decode 실패 = 사각
+      if (!img.naturalWidth) continue;
+      const W = el.offsetWidth, H = el.offsetHeight;
+      const er = el.getBoundingClientRect(), k = er.width / W || 1, ir = img.getBoundingClientRect();
+      const clipEl = el.querySelector(':scope > .asset-img-clip') || el, kr = clipEl.getBoundingClientRect();
+      const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+      const t = tmp.getContext('2d'); if (!t) continue;
+      t.save(); t.beginPath();
+      const rad = parseFloat(getComputedStyle(clipEl).borderTopLeftRadius) || 0, cx = (kr.left - er.left) / k, cy = (kr.top - er.top) / k, cW = kr.width / k, cH = kr.height / k;
+      if (t.roundRect) t.roundRect(cx, cy, cW, cH, rad); else t.rect(cx, cy, cW, cH);
+      t.clip();
+      t.drawImage(img, (ir.left - er.left) / k, (ir.top - er.top) / k, ir.width / k, ir.height / k);
+      t.restore();
+      if (await place(el, cs, drops, tmp)) n++;
+    } catch (_) { /* 이 한 장만 «전과 같이»(⒞ 사각) */ }
+  }
+  /* ② 투명 그룹(ⓐ 둘째 · 안 A) — 그룹만 따로 html2canvas(배경 null) 한 번 = 자식 알파 · 에셋을 먼저 구워 자식 그림자도 든다.
+     shortcut: 돌린 그룹(transform) · 상자 밖으로 삐진 자식은 사각/잘림 그대로, 그 꼴 문서가 나오면 bbox 로 넓혀 뜨기. 자식 줄 꼴 그림자(⒞ 전)는 실루엣에 안 든다. */
+  const groups = [...root.querySelectorAll('.frame-block[data-group="true"]')];
+  for (const el of groups.reverse()) {   // 안쪽 그룹 먼저
+    try {
+      const drops = dropsOf(el);
+      if (!drops.length || !fits(el, drops) || typeof window.html2canvas !== 'function') continue;
+      const cs = getComputedStyle(el);
+      if (_opaqueBg(cs.backgroundColor) || (cs.backgroundImage && cs.backgroundImage !== 'none') || (cs.transform && cs.transform !== 'none')) continue;   // ⓑ 칠 = 사각
+      const src = await window.html2canvas(el, { scale: 1, backgroundColor: null, useCORS: true, logging: false });
+      if (!src || !src.width) continue;
+      if (await place(el, cs, drops, src)) n++;
+    } catch (_) { /* «전과 같이»(⒞ 사각) */ }
   }
   return n;
 }
