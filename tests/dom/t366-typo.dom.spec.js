@@ -29,9 +29,10 @@ const read = (page) => page.evaluate(() => {
   const ends = head ? [...head.querySelectorAll(':scope > button')].map((b) => b.id || (b.dataset.foldFor ? 'FOLD' : b.getAttribute('aria-label'))) : [];
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
   const fp = ty && ty.querySelector('.font-picker'), sg = ty && ty.querySelector('.prop-style-group');
+  const nextVis = (e) => { let n = e && e.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling; return n; };   // 숨은 번호 줄 묶음(#txt-code-fold-body · display none)은 건너뜀 — 수지 ×20 gStyle −736 = 그 숨은 칸을 잰 값
   return { secs, inTy: !!(ty && ty.querySelector('#txt-align-group')), inLay: !!pr.querySelector('.prop-section[data-sec="layout"] #txt-align-group'), ends,
     vDis: ty ? [...ty.querySelectorAll('[aria-label="Vertical align"] button')].filter((b) => b.disabled).length : 0,
-    gFont: gap(fp, fp && fp.nextElementSibling), gStyle: gap(sg, sg && sg.nextElementSibling) };
+    gFont: gap(fp, nextVis(fp)), gStyle: gap(sg, nextVis(sg)) };
 });
 const CASES = [['01 h1', "window.addTextBlock('h1')"], ['04 body', "window.addTextBlock('body')"], ['10 icon-text', "window.addIconTextBlock()"], ['11 bubble', "window.addSpeechBubbleBlock('left')"], ['13 liner', "window.addLinerBlock('arc-up')"]];
 const QUOTE = "window.addQuoteBlock()";

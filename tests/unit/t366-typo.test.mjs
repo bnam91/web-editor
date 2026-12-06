@@ -82,3 +82,8 @@ test('S10 앱 칸 id 다중집합 ⊇ 바탕(지디 · 현빈 12595 «앱에만 
     assert.deepEqual(Object.keys(a).filter((k) => (b[k] || 0) < a[k]), [], '★사라진 앱 칸 ' + JSON.stringify(v));
   }
 });
+
+test('S11 Typography 머리 엔드슬롯 차례 = 스타일 번호 → 더미 → 접기 맨 끝(v1.11 · 수지 ×20 D2 빨강 5e9eae94e: 번호 단추가 접기 뒤에 붙음) · 접기 없는 옛 꼴 = 끝에 붙임 그대로', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/props/text-style-code-fold.js'), 'utf8');
+  assert.match(src, /const f = head\.querySelector\(':scope > \[data-fold-for\]'\);\s*head\.insertBefore\(btn, f \? \(head\.querySelector\(':scope > \[id\$="-lorem-toggle"\]'\) \|\| f\) : null\)/, '★번호 단추가 접기(·더미) 앞에 안 들어감');
+});
