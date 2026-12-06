@@ -8,23 +8,26 @@
  * ⛔앱을 «안» 띄운다(_root-harness bootApp).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { bootApp, waitStableRect, waitZoomSettled } = require('./_root-harness.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   await bootApp(page);
-  return page.evaluate(async () => {
+  const id = await page.evaluate(async () => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove());
     await window.addSection(); window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
     const id = window.addFrameGrid({ cols: 2, rows: 2 });
     const h = document.getElementById(id);
     window.deselectAll(); h.classList.add('selected'); window._activeFrame = h; window.showFrameHandles(h);
-    window.clearHistory?.();
+    window.clearHistory?.(); window.applyZoom(100);
     return id;
   });
+  /* ★배율 고정(지혜맥 첫 판 H2 18→91 = 기대 98 · 7 모자람): 배율 전이(0.15s) 중에 잰 시작 크기와 끌기 배율이 갈렸다 → 100 으로 박고 멎은 뒤 잰다 */
+  await waitZoomSettled(page, 100);
+  return id;
 }
 const size = (page, id) => page.evaluate((id) => {
-  const h = document.getElementById(id); const k = window._canvasScaleNow?.() || 1;
+  const h = document.getElementById(id); const k = h.offsetWidth ? h.getBoundingClientRect().width / h.offsetWidth : 1;   // 그려진 배율(스타일 글자 아님)
   return { w: Math.round(h.getBoundingClientRect().width / k), h: Math.round(h.getBoundingClientRect().height / k), rows: h.dataset.gridRows || '', width: h.style.width, k };
 }, id);
 async function drag(page, dir, dx, dy) {
@@ -59,7 +62,7 @@ test('H2 ★진짜 끌기 — s 높이 +(행 track) · e 폭 − · se 둘 다 �
   const s0 = await size(page, id);
   await drag(page, 's', 0, 80);
   const s1 = await size(page, id);
-  expect(Math.abs(s1.h - (s0.h + Math.round(80 / s0.k))) <= 3, `★s 끌기 = 높이 +${Math.round(80 / s0.k)} (${s0.h}→${s1.h})`).toBe(true);
+  expect(Math.abs(s1.h - (s0.h + Math.round(80 / s0.k))) <= 3, `★s 끌기 = 높이 +${Math.round(80 / s0.k)} (${s0.h}→${s1.h} · k ${s0.k.toFixed(3)}→${s1.k.toFixed(3)} · rows ${s0.rows}→${s1.rows})`).toBe(true);
   expect(s1.w, 's 는 폭 안 바꿈').toBe(s0.w);
   expect(/px/.test(s1.rows) && s1.rows !== s0.rows, `높이는 행 track 이 먹는다 ${s1.rows}`).toBe(true);
   expect(await page.evaluate((id) => document.getElementById(id).style.height, id), '호스트 height 는 안 쓴다').toBe('');
