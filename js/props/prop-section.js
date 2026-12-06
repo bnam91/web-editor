@@ -804,7 +804,7 @@ async function showSectionProperties(sec) {
 `, { headTools: `<button type="button" class="prop-chain-btn" id="sec-export-toggle" title="Export 펼치기" aria-expanded="false" aria-controls="sec-export-form">${_SEC_P8}</button>` }),   /* Q33(현빈 261120) · 섹션 보강 — 처음엔 머리만 · ＋ → 꼴·폭·내보내기 · − = 접힘 */
       panelSec('template', `
       <div class="prop-tpl-form" id="sec-tpl-form" hidden>
-      <div class="prop-row" style="margin-bottom:var(--ui-space-1_5);">
+      <div class="prop-row" style="margin-bottom:var(--ui-space-0_5);">
         <select class="prop-select" id="sec-tpl-folder" style="flex:1;min-width:0;">
           ${(()=>{
             const tpls = window.loadTemplates ? window.loadTemplates() : [];
@@ -819,8 +819,8 @@ async function showSectionProperties(sec) {
             : '<option value="head">머리 (head)</option><option value="body">본문 (body)</option><option value="foot">꼬리 (foot)</option><option value="etc">기타 (etc)</option>'}
         </select>
       </div>
-      <input type="text" id="sec-tpl-folder-new" class="tpl-name-input" placeholder="새 폴더 이름" style="display:none;margin-bottom:var(--ui-space-1_5);">
-      <input type="text" id="sec-tpl-name" class="tpl-name-input" placeholder="템플릿 이름" style="margin-bottom:var(--ui-space-1_5);">
+      <input type="text" id="sec-tpl-folder-new" class="tpl-name-input" placeholder="새 폴더 이름" style="display:none;margin-bottom:var(--ui-space-0_5);">
+      <input type="text" id="sec-tpl-name" class="tpl-name-input" placeholder="템플릿 이름" style="margin-bottom:var(--ui-space-0_5);">
       <input type="text" id="sec-tpl-tags" class="tpl-name-input" placeholder="태그 (쉼표 구분)" style="margin-bottom:4px;">
       <!-- ★추천 태그 — 역할을 고르면 여기가 바뀐다. ⛔«가둠»이 아니다: 위 입력칸에 직접 쳐도 된다. -->
       <div id="sec-tpl-tag-recos" class="tpl-tag-recos" style="margin-bottom:4px;row-gap:var(--ui-space-1_5);"></div>
