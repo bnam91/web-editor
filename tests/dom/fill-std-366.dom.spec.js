@@ -12,6 +12,7 @@
  *  G1 칸 id 남김 — 핀 판 Fill 절의 id 가 모두 있음(새 토글 id 만 더함)
  *  G2 기본 바이트 같음 — 범위 밖 Fill 블럭 · 409④ 셋 · Fill 없는 범위 블럭 = 패널 HTML 핀과 같음 · 범위 Fill 블럭 = Fill 절 밖 패널 HTML 핀과 같음
  *  G4 저장 바뀜 0 — 범위 Fill 블럭 섹션 저장 HTML(serializeSectionClone · 패널 열기만) = 핀과 같음
+ *  G5 옛 문서(키 없는 에셋) 패널 열기 = 저장 바이트 0 · [양성대조] ＋ = 바뀜(12303ⓐ «칸·저장 0»)
  *  핀 = ba7c24565(열차 · F 없음 · T b2b071df5 + 공용 접기 48ae1cdfd) · 같은 런·같은 크로미움에 pinnedBoot 로 띄움 · 장면·씨앗 = comp-tab-scope.dom.spec.js 그대로
  *  고정 대기 0 — 패널 멈춤 = rAF 두 번 HTML 같음(expect.poll) */
 const { test, expect } = require('@playwright/test');
@@ -164,6 +165,24 @@ test.beforeAll(async ({ browser }) => {
       ROWS[st[0]] = { name: st[1], a, o, probe: FILL.includes(st[0]) ? await foldProbe(page, st[0]) : (ASSET.includes(st[0]) ? await assetProbe(page) : null) };
     } catch (e) { errs.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 200)); }
   }
+  /* G5 옛 문서(키 없는 에셋) 패널 열기 = 저장 바이트 0 — 지금 판에서만 · bootApp 늘리지 않음(tests/unit/dom-bootapp-ceiling-203 · 옛 D39b 자리 fill-std 34 > 33) */
+  try {
+    COL.oldDoc = await page.evaluate(async () => {
+      const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+      const sec0 = await window.addSection(); window.deselectAll(); window.selectSection(sec0); await window.addAssetBlock();
+      const saved = window.serializeSectionClone(sec0);                                   // 옛 문서에 든 섹션 HTML
+      sec0.remove(); c.insertAdjacentHTML('beforeend', saved); window.rebindAll?.();
+      const sec = [...c.querySelectorAll('.section-block')].pop(); const ab = sec.querySelector('.asset-block');
+      const before = window.serializeSectionClone(sec);
+      window.deselectAll(); window.selectBlock?.(ab.id); window.showAssetProperties(ab);
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      const hx = document.getElementById('asset-bg-hex');
+      const after = window.serializeSectionClone(sec);
+      document.getElementById('asset-fill-add').click();
+      const plus = window.serializeSectionClone(sec);
+      return { reload: before === saved, same: after === before, key: ab.dataset.bgColor ?? null, name: hx?.value ?? null, plusDiff: plus !== before, plusKey: ab.dataset.bgColor ?? null };
+    });
+  } catch (e) { COL.oldDoc = { err: String(e.message).slice(0, 200) }; }
   await old.close(); await page.close();
   console.log(`DBG 핀 덮은 파일 ${pin.overlaySize}(${PIN}) · 잰 상태 ${Object.keys(ROWS).length}/${STATES.length}`);
   Object.assign(COL, { errs, errsA, errsO });
@@ -244,6 +263,17 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
     else if (r.a.panel !== r.o.panel) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, r.o.panel)}`); }
   bad.forEach((x) => console.log('  [G2] ' + x));
   expect(bad, '[지킴] 옵트인 밖 바이트').toEqual([]);
+});
+
+/* 366 F 라(현빈 12303ⓐ · 대성 261206 «칸·저장 0») — G5 옛 문서 키 없는 에셋을 열고 패널만 열면 저장 바이트 0 · Image 줄은 보이기만
+ *   옛 문서 = 키 없는 에셋 섹션을 저장(serializeSectionClone)한 HTML 을 지우고 다시 넣어 엶 · 패널 열기 전후 저장 HTML 같음 · 키 null
+ *   양성대조(같은 판 안): ＋ 를 누르면 bgColor 가 생겨 저장 바이트가 바뀐다 = 자가 둔하지 않음 */
+test('G5 옛 문서 키 없는 에셋 — 패널 열기 = 저장 바이트 0 · Image 줄 · [양성대조] ＋ = 바이트 바뀜', () => {
+  const r = COL.oldDoc || {};
+  expect(r.err, '옛 문서 장면 못 엶').toBeUndefined();
+  expect(r.reload, '[전제] 다시 넣은 옛 문서 = 저장 HTML 그대로').toBe(true);
+  expect([r.same, r.key, r.name], '★옛 문서 패널 열기 = 저장 바이트 0 · 키 null · Image 줄(보이기만)').toEqual([true, null, 'Image']);
+  expect([r.plusDiff, r.plusKey !== null], '[양성대조] ＋ = 칠 생김 → 저장 바이트 바뀜(자가 둔하지 않음)').toEqual([true, true]);
 });
 
 test('G4 저장 바뀜 0 — 범위 Fill 블럭 섹션 저장 HTML = 핀', () => {
