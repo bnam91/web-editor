@@ -208,3 +208,15 @@ test('X2 23·24 Stroke «표준과 다름» 표식 · 04 엔 없음', async ({ p
   for (const st of pickStates(['23', '24', '04'])) { await runState(page, st); const m = await mark(); console.log('[X2]', st[0], m);
     if (st[0] === '04') expect.soft(m, '[지킴] 04 표식 없음').toBe(null); else expect.soft(m, `★X2 ${st[0]} 표식`).toBeTruthy(); }
 });
+/* P1 양성대조(탑 조건 ② · 자 고침 152321c8d 검증): 28 프레임 · 39 buzz Template 머리 여닫이 단추(#ss-tpl-toggle 등)를 지우면 자(probe heads)가 0 을 잡는다 = A2·A3 «하나» 단언이 그 단추를 실제로 센다 */
+test('P1 양성대조 — 28·39 Template 머리 여닫이 지우면 heads 0', async ({ page }) => {
+  test.setTimeout(180000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
+  for (const st of pickStates(['28', '39'])) {
+    const r = await runState(page, st);
+    expect(r.template && r.template.heads, `P1 ${r.nn} 지우기 전 = 1(자 기준)`).toBe(1);
+    await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="template"]:not(.prop-sec-part)'); s.querySelectorAll(':scope > .prop-sec-head button[aria-expanded]').forEach((b) => b.remove()); });
+    const z = await probe(page);
+    console.log('[P1]', r.nn, 'before', r.template.heads, 'after', z.template && z.template.heads);
+    expect(z.template && z.template.heads, `★P1 ${r.nn} 단추 지웠는데 자가 못 잡음`).toBe(0);
+  }
+});
