@@ -94,3 +94,45 @@ test('H3 저장 왕복 — 다시 열면 그 크기', async ({ page }) => {
   await page.evaluate(async () => { const s = window.serializeProject(); window.deselectAll(); await window.applyProjectData(JSON.parse(s)); });
   await expect.poll(() => size(page, id).then(s => [s.w, s.h, s.rows])).toEqual([s1.w, s1.h, s1.rows]);
 });
+
+/* H4 [지킴](지디 261206 ② 판정 (가)) — 흐름 새 그리드 = 옛 그리드(overlay-handles.js K3⒜ «맞은편 고정은 떠 있을 때만»)·Figma 오토 레이아웃 꼴 그대로(폭만 · 왼쪽 고정 · 코드 0).
+ *   자유배치 프레임 안 새 그리드(position:absolute)는 w·n 을 끌면 «반대쪽» 이 제자리다(_onHandleMouseDown _anchor0 + frame-geometry.js anchoredLeftTop). 그걸 잠근다. */
+test('H4 [지킴] 자유배치 프레임 안 새 그리드 — w 끌기 = 오른 끝 그대로 · n 끌기 = 아래 끝 그대로 · ⌘Z', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  await bootApp(page);
+  const id = await page.evaluate(async () => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove());
+    await window.addSection(); window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
+    window.addFrameBlock();
+    const fr = [...c.querySelectorAll('.frame-block')].find(f => f.dataset.freeLayout === 'true');
+    window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
+    const gid = window.addFrameGrid({ cols: 2, rows: 2 });
+    const h = document.getElementById(gid);
+    /* ⚠️지금 앱 문(insertAfterSelected → settleRowInFreeFrame)은 새 그리드 호스트를 absolute 로 «안» 세운다 — hasPanelForBlock(frame-block) = false(panel-dispatch.js 표에 frame-block 없음)
+       ⇒ 자유배치 프레임 안 새 그리드도 지금은 흐름 자식이다(따로 알림). 이 시험은 «absolute 새 그리드»의 손잡이 길(_anchor0)을 잠근다 — 자리는 손으로 세운다. */
+    fr.appendChild(h);
+    h.style.position = 'absolute'; h.style.left = '120px'; h.style.top = '80px'; h.dataset.offsetX = '120'; h.dataset.offsetY = '80';
+    window.deselectAll(); h.classList.add('selected'); window._activeFrame = h; window.showFrameHandles(h);
+    window.clearHistory?.(); window.applyZoom(100);
+    return { gid, free: fr?.dataset.freeLayout, pos: h.style.position, inFr: h.parentElement === fr };
+  });
+  expect(id, '전제: 자유배치 프레임 직속 · absolute').toMatchObject({ free: 'true', pos: 'absolute', inFr: true });
+  await waitZoomSettled(page, 100);
+  const box = () => page.evaluate((gid) => { const r = document.getElementById(gid).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }, id.gid);
+  const b0 = await box();
+  await drag(page, 'w', -60, 0);
+  const b1 = await box();
+  expect(b1.l < b0.l - 40, `w 끌기 = 왼쪽으로 커짐 ${JSON.stringify([b0, b1])}`).toBe(true);
+  expect(Math.abs(b1.r - b0.r) <= 2, `★w 끌기 = 오른 끝 그대로 ${b0.r}→${b1.r}`).toBe(true);
+  await page.evaluate(() => window.deselectAll?.());
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => { const b = await box(); return [Math.round(b.l), Math.round(b.r)]; }).toEqual([Math.round(b0.l), Math.round(b0.r)]);
+  await reselect(page, id.gid);
+  await drag(page, 'n', 0, -50);
+  const b2 = await box();
+  expect(b2.t < b0.t - 30, `n 끌기 = 위로 커짐 ${JSON.stringify([b0, b2])}`).toBe(true);
+  expect(Math.abs(b2.b - b0.b) <= 3, `★n 끌기 = 아래 끝 그대로 ${b0.b}→${b2.b}`).toBe(true);
+  await page.evaluate(() => window.deselectAll?.());
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => { const b = await box(); return [Math.round(b.t), Math.round(b.b)]; }).toEqual([Math.round(b0.t), Math.round(b0.b)]);
+});
