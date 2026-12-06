@@ -145,14 +145,20 @@ test('R5b 텍스트 좌우패딩 — 잠금 = 한 줄(#txt-ph-*) · 풂 = 그 �
   const on = T.buildTextPropsHtml({ ...GOLDEN_STATE, currentPadL: 8, currentPadR: 8, phLinked: true });
   /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 잠금 한 줄 = 라벨 + 빈 채움 + 숫자 칸(#txt-ph-number) + 사슬 · 풂 때 가리는 것 = 그 숫자 칸 */
   /* ★기대 바뀜(rpqa 0914 공용 S15 · g1#24 · A8 그릇 때문에 한 줄 대신 세 줄): 잠금 줄 = 표준 패딩 슬롯(↔ 한 칸 + 옛 사슬 끝 칸 · id txt-ph-row) · 풂 줄 = L/R 슬롯 하나(id txt-pl-row · 좌·우 칸 둘) */
-  assert.match(on, /data-slot="pad" id="txt-ph-row">[\s\S]*?id="txt-ph-number"[^>]*value="8"[\s\S]*?<button type="button" class="prop-chain-btn active" id="txt-ph-chain"[^>]*aria-pressed="true"/);
-  assert.match(on, /data-slot="pad-lr" id="txt-pl-row" hidden>[\s\S]*?id="txt-pl-number"[\s\S]*?id="txt-pr-number"/);
+  /* ★기대 바뀜(366 L · layout_v1.23 · 글 패딩 판정 (가) 탑 · 지디 Q3 · 탑 OK 261206): 옛 세 줄(잠금 줄 id txt-ph-row · 풂 줄 id txt-pl-row · 사슬 그림 이어짐/끊김) → 표준 한 줄[좌우 txt-ph · 상하 txt-pv] + Individual padding 엔드슬롯
+     옛 → 새 단언마다: ① 잠금 줄(data-slot="pad" id="txt-ph-row" + 사슬 active·aria-pressed="true") → 접힘 칸(data-indiv="off") 좌우·상하 + 엔드슬롯 aria-pressed="false"(★뜻 뒤집힘: 눌림 = Individual 펼침 = 풂)
+     ② 풂 줄(data-slot="pad-lr" id="txt-pl-row" L/R) → 펼침 칸(data-indiv="on") 왼·위 / 오른·아래(줄 id 둘 빠짐) ③ 풂 = 좌우 칸 «visibility:hidden» → 접힘 칸 hidden ④ 사슬 그림 이어짐/끊김 → 네 면 그림 고정(aria-label·title «Individual padding» = 눌림 뜻과 같음) · 뜻 단언 넷(아래) 그대로 */
+  assert.match(on, /data-slot="pad-indiv">\s*<div class="ui-s2-main prop-row"><div class="ui-s2-cell" data-indiv="off" data-ph="">[^]*?id="txt-ph-number"[^>]*value="8"[^]*?<div class="ui-s2-cell" data-indiv="off">[^]*?id="txt-pv-number"/, '①잠금 = 한 줄 좌우·상하 보임');
+  assert.match(on, /<button type="button" class="prop-chain-btn" id="txt-ph-chain" data-part="end-slot" data-indiv-btn="" data-ph="" aria-pressed="false" aria-label="Individual padding" title="Individual padding">/, '①잠금 = 엔드슬롯 안 눌림(Individual 접힘)');
+  assert.match(on, /<div class="ui-s2-cell" data-indiv="on" hidden data-ph="">[^]*?id="txt-pl-number"[^]*?<div class="ui-s2-main prop-row" data-indiv="on" hidden>[^]*?id="txt-pr-number"/, '②잠금 = 왼·오 칸 숨김');
+  assert.doesNotMatch(on, /id="txt-p[hl]-row"/, '②옛 줄 id 둘 빠짐');
   const off = T.buildTextPropsHtml({ ...GOLDEN_STATE, phLinked: false });
-  assert.match(off, /<div class="ui-s2-cell" style="visibility:hidden"><span>Padding<\/span>[^]*?id="txt-ph-number"/, '★풀었는데 한 줄 칸이 보인다');   // ★기대 바뀜(공용 S15) — 칸째 숨김
-  assert.match(off, /id="txt-pl-row">\s*<div class="ui-s2-main prop-row"><div class="ui-s2-cell"><span>L<\/span>/);   // ★기대 바뀜(공용 S15) — 좌측 = 슬롯 L 칸
-  /* QA 경3 — 그림이 저장된 상태를 따른다(풂 = 끊긴 사슬 · 잠금 = 이어진 사슬 · aria-pressed 와 같은 뜻) */
-  assert.match(off, /id="txt-ph-chain"[\s\S]*?<line x1="5\.2" y1="4\.8" x2="6\.8" y2="7\.2"/, '★풂인데 이어진 사슬 그림');
-  assert.match(on, /id="txt-ph-chain"[\s\S]*?<line x1="4\.5" y1="6" x2="7\.5" y2="6"/); assert.match(off, /id="txt-pl-row">[\s\S]*?<span>R<\/span>[\s\S]*?id="txt-pr-number"/);   // ★기대 바뀜(공용 S15) — 우측 = 같은 슬롯 R 칸
+  assert.match(off, /<div class="ui-s2-cell" data-indiv="off" hidden data-ph="">[^]*?id="txt-ph-number"/, '③풀었는데 한 줄 칸이 보인다');
+  assert.match(off, /<div class="ui-s2-cell" data-indiv="on" data-ph=""><span>Padding<\/span>[^]*?id="txt-pl-number"/, '②풂 = 왼 칸 보임');
+  assert.match(off, /<div class="ui-s2-main prop-row" data-indiv="on"><div class="ui-s2-cell" data-indiv="on" data-ph="">[^]*?id="txt-pr-number"/, '②풂 = 오른 칸 보임');
+  assert.match(off, /<button type="button" class="prop-chain-btn active" id="txt-ph-chain"[^>]*aria-pressed="true" aria-label="Individual padding" title="Individual padding">/, '①풂 = 엔드슬롯 눌림(Individual 펼침)');
+  const icon = (h) => h.match(/id="txt-ph-chain"[^>]*>(<svg[^]*?<\/svg>)<\/button>/)?.[1];
+  assert.ok(icon(on) && icon(on) === icon(off), '④엔드슬롯 그림 = 잠금·풂 같은 네 면 그림(고정)');
   const read = stripComments(readSrc(ROOT, 'js/props/prop-text.js'));
   assert.match(read, /phLinked\s*=\s*tb\.dataset\.padXLinked != null \? tb\.dataset\.padXLinked === '1' : currentPadL === currentPadR/, '★잠금을 저장값에서 안 읽는다(Q26)');
   const wire = stripComments(readSrc(ROOT, 'js/props/prop-text-wireup-padding.js'));

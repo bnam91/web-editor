@@ -79,3 +79,17 @@ test('I6 태그(06) = 좌우 쪽 안 보임 · 상하 칸 보임(옛 A8)', async
   expect([await vis(page, 'txt-ph-number'), await vis(page, 'txt-ph-chain'), await vis(page, 'txt-pv-number')], '★태그 = 좌우 칸·엔드슬롯 안 보임 · 상하 보임').toEqual([false, false, true]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ③(탑 관문 «더함도 잼») — 새 칸 위·아래가 상하 한 값에 묶인 것의 이력: 펼친 채 위 칸 한 번 고침 = 이력 한 칸 · ⌘Z 한 번 = 위·아래·상하·글 위아래 같이 되돌아감 */
+test('I7 펼친 채 위 칸 고침 = 이력 한 칸 · ⌘Z 한 번 = 위·아래·상하 같이 되돌아감', async ({ page }) => {
+  const errs = await scene(page);
+  await page.click('#txt-ph-chain'); await raf(page);
+  await page.evaluate(() => window.clearHistory?.());
+  await type(page, 'txt-pt-number', 18);
+  expect((await st(page)).pt, '[전제] 위 = 18').toBe('18px');
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); await raf(page);
+  const z = await page.evaluate(() => { const tb = [...document.querySelectorAll('#canvas .text-block')].pop(); return [tb.style.paddingTop, tb.style.paddingBottom, tb.dataset.padXLinked ?? null]; });
+  console.log('[I7 ⌘Z]', JSON.stringify(z));
+  expect(z, '★⌘Z 한 번 = 위·아래 같이 10 · 저장 키(풂) 그대로').toEqual(['10px', '10px', '0']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
