@@ -30,13 +30,13 @@ export function selectionColorsSectionHTML(rows, { wrapStyle = '', std } = {}) {
       </div>`).join('')}</div>`;
 }
 
-export function sec(key, html, { title, headTools = '', id, std, fold } = {}) {   // fold = 'open' | 'closed'(366 ⑯ 공용 접기 · 옵트인 · 안 넘기면 옛 바이트)
+export function sec(key, html, { title, headTools = '', id, std, fold, lead } = {}) {   // lead = 366 L — Layout 묶음 안 이 몸을 맨 앞에(표준 «Alignment 맨 위» · 옵트인 · 안 넘기면 옛 순서)   // fold = 'open' | 'closed'(366 ⑯ 공용 접기 · 옵트인 · 안 넘기면 옛 바이트)
   if (!SECTION_ORDER.includes(key)) throw new Error(`[panel-frame] 모르는 절 key: ${key}`);
   const t = title ?? SECTION_TITLE[key];
   if (key === 'special' && !title) throw new Error('[panel-frame] special 절은 title 이 필수다');
   if (!isValidSectionTitle(t)) throw new Error(`[panel-frame] 절 제목 규칙 위반(영어 Title Case/약어 1~2단어 · 한글/괄호/기호 없음): ${t}`);
   html = html ?? '';
-  return { key, html, title: t, headTools, id, std: std === true, ...(fold === 'open' || fold === 'closed' ? { fold } : {}) };
+  return { key, html, title: t, headTools, id, std: std === true, ...(fold === 'open' || fold === 'closed' ? { fold } : {}), ...(lead === true ? { lead: true } : {}) };
 }
 
 /* ── 시안 v10(현빈 GO 261120 «다 넣어 시안대로») — 머리 둘을 줄인다 ───────────────────────────────
@@ -79,6 +79,7 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
       </div>${kind.headTools ? `<div class="prop-kind-band-tools">${kind.headTools}</div>` : ''}
       </div>` : '';
   const group = list.filter((s) => LAYOUT_GROUP.includes(s.key));
+  const groupDraw = group.some((g) => g.lead) ? [...group].sort((a, b) => (b.lead ? 1 : 0) - (a.lead ? 1 : 0)) : group;   // 366 L lead — 그리는 차례만 맨 앞 몸 먼저(묶음 id·머리 = 옛 첫 몸 그대로 · lead 없으면 옛 바이트)
   const out = [];
   for (const s of list) {
     if (s.key === 'kind') continue;
@@ -88,7 +89,7 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
       const gFold = group.find((g) => g.fold)?.fold;   // 366 ⑯ — 묶음 머리 하나 = 접기 하나(몸 여럿을 같이)
       /* 겉 = 머리 하나(data-sec 없음 · data-sec-group) · 몸 = 옛 절 그대로의 .prop-section[data-sec](id · 몸 id · data-sec-state) — closest('.prop-section[data-sec]') 이 key 를 그대로 준다 */
       out.push(`
-    <div class="prop-section prop-sec-group" data-sec-group="${group.map((g) => g.key).join(' ')}"${ord} id="${s.id}-group">${head(s.id, SECTION_TITLE.layout, group.map((g) => g.headTools).join('') + (gFold ? foldToggleHTML({ forId: `${s.id}-group`, title: SECTION_TITLE.layout, open: gFold === 'open' }) : ''))}${group.map((g) => `
+    <div class="prop-section prop-sec-group" data-sec-group="${group.map((g) => g.key).join(' ')}"${ord} id="${s.id}-group">${head(s.id, SECTION_TITLE.layout, group.map((g) => g.headTools).join('') + (gFold ? foldToggleHTML({ forId: `${s.id}-group`, title: SECTION_TITLE.layout, open: gFold === 'open' }) : ''))}${groupDraw.map((g) => `
       <div class="prop-section prop-sec-part" data-sec="${g.key}" data-sec-state="${g.stKey}" data-title="${g.title}"${_frameStdMark(g.std)}${ord} id="${g.id}"${gFold === 'closed' ? ' hidden' : ''}>${multi && GROUP_SUB[g.key] && !_ownsLabels(g.html) ? `
       <div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">${GROUP_SUB[g.key]}</span></div>` : ''}
       <div class="prop-sec-body" id="${g.id}-body">${g.html}
