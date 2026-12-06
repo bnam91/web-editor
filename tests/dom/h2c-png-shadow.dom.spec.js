@@ -96,26 +96,38 @@ async function groupScene(page) {
   });
   return errs;
 }
-/** gap = 첫 자식 오른쪽 바로 밖(그룹 상자 안 · 자식 그림자가 8px 밀려 덮는 자리) · out = 그룹 상자 오른쪽 밖 띠(사각만 칠함) */
-const capGroup = (page) => page.evaluate(async () => {
+/** gap = 첫 자식 오른쪽 바로 밖(그룹 상자 안 · 자식 그림자가 8px 밀려 덮는 자리) · out = 그룹 상자 오른쪽 밖 띠(사각만 칠함)
+ *  corner = 그룹 상자 안 왼쪽 가장자리(자식 그림자 닿지 않는 자리 · x 10~15) — ★인텔 탐침(ade16d5b3): h2c 1.4.1 이 ⒞ 그림자 상자의 box-shadow 를 «제 상자 안»에 그려(빨강 x 288~579) gap 만 보면 사각이 알파로 보였다 */
+const capGroup = (page, { frame = false } = {}) => page.evaluate(async (frame) => {
   const sec = document.getElementById('sP'), clone = sec.cloneNode(true); clone.id = 'sP_c'; clone.style.width = sec.offsetWidth + 'px'; document.body.appendChild(clone);
   const cs = await import(new URL('js/io/capture-safety.js', document.baseURI).href), hp = await import(new URL('js/io/h2c-prep.js', document.baseURI).href);
   await cs.neutralizeObjectFitForH2C(clone);
-  const baked = typeof hp.bakeAlphaShadowsForH2C === 'function' ? await hp.bakeAlphaShadowsForH2C(clone) : null;
+  const baked = !frame && typeof hp.bakeAlphaShadowsForH2C === 'function' ? await hp.bakeAlphaShadowsForH2C(clone) : null;
   hp.prepFxShadowsForH2C(clone);
   const gp = clone.querySelector('#GP'), c1 = clone.querySelector('#GC1'), cr = clone.getBoundingClientRect(), gr = gp.getBoundingClientRect(), r1 = c1.getBoundingClientRect();
   const canvas = await window.html2canvas(clone, { scale: 1, useCORS: true, backgroundColor: '#ffffff', logging: false });
   const red = (x, y, w, h) => { const d = canvas.getContext('2d').getImageData(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i + 1] < 90 && d[i + 2] < 90) n++; return n; };
-  const out = { baked, gap: red(r1.right - cr.left + 1, r1.top - cr.top + 12, 5, 40), out: red(gr.right - cr.left + 1, gr.top - cr.top + 10, 6, gr.height - 20), boxes: clone.querySelectorAll('[data-h2c-fxsh]').length };
+  const L = gr.left - cr.left, T = gr.top - cr.top;
+  const out = { baked, gap: red(r1.right - cr.left + 1, r1.top - cr.top + 12, 5, 40), out: red(L + gr.width + 1, T + 10, 6, gr.height - 20), bottom: red(L + 20, T + gr.height + 1, gr.width - 40, 6),
+    corner: red(L + 10, T + 30, 6, 60), inside: red(L + 110, T + 10, 60, gr.height - 20), boxes: clone.querySelectorAll('[data-h2c-fxsh]').length, ov: getComputedStyle(gp).overflow };
   clone.remove(); return out;
-});
+}, frame);
 
 test('A3 ★투명 그룹 그림자 = 자식 모양 — 자식 옆 틈(그룹 상자 안) 빨강 > 0 · 그룹 상자 밖 사각 띠 빨강 0 · 라이브 표식 0', async ({ page }) => {
   const errs = await groupScene(page);
   const s0 = await page.evaluate(() => window.serializeProject());
   const r = await capGroup(page);
-  expect({ gap: r.gap > 0, out: r.out }, `★그룹 = 자식 윤곽 그림자 · ${JSON.stringify(r)}`).toEqual({ gap: true, out: 0 });
+  expect({ gap: r.gap > 0, out: r.out, corner: r.corner }, `★그룹 = 자식 윤곽 그림자 · ${JSON.stringify(r)}`).toEqual({ gap: true, out: 0, corner: 0 });
   expect(await page.evaluate(() => document.querySelectorAll('#canvas [data-h2c-fxsh], #canvas [data-h2c-alpha]').length), '★라이브 DOM 표식 0').toBe(0);
   expect(await page.evaluate(() => window.serializeProject()), '★저장 문서 바이트 그대로').toBe(s0);
+  expect(errs).toEqual([]);
+});
+
+test('A7 ★⒞ 칠 있는 자르기 프레임 그림자 = 상자 «밖»에 보임(오른쪽·아래 띠 빨강 > 0 · 상자 안 0) — 인텔 탐침: h2c 1.4.1 이 그림자 상자 box-shadow 를 제 상자 안에만 그려 칠에 덮임(밖 0 · 안 0)', async ({ page }) => {
+  const errs = await groupScene(page);
+  await page.evaluate(() => { const g = document.getElementById('GP'); g.style.background = '#eeeeee'; g.style.marginBottom = '80px'; });
+  const r = await capGroup(page, { frame: true });
+  expect({ ov: r.ov, boxes: r.boxes }, `[전제] 자르기 프레임 → ⒞ 그림자 상자 · ${JSON.stringify(r)}`).toEqual({ ov: 'clip', boxes: 1 });
+  expect({ out: r.out > 0, bottom: r.bottom > 0, inside: r.inside }, `★상자 밖 그림자 · ${JSON.stringify(r)}`).toEqual({ out: true, bottom: true, inside: 0 });
   expect(errs).toEqual([]);
 });
