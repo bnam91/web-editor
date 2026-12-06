@@ -42,7 +42,7 @@ const _layCell = (label, field, icon, c) => {
   const blank = c.mixed || c.auto;
   const ph = c.mixed ? ' placeholder="Mixed" data-empty="invalid"' : c.auto ? ` placeholder="Hug" data-empty="invalid" disabled title="${LAY_AUTO_WHY}"` : '';
   const grip = c.readonly ? `<span class="prop-xy-label">${icon}</span>` : `<span class="prop-xy-label ui-app-scrub" id="${c.id}-scrub" title="${label || field} — 좌우로 끌면 바뀐다">${icon}</span>`;   // 읽기전용 = 끌기 없음
-  return `<div class="ui-s2-cell"${c.cellId ? ` id="${c.cellId}"${c.cellHidden ? ' hidden' : ''}` : ''}${c.hide ? ' style="visibility:hidden"' : ''}><span${c.tip ? ` title="${c.tip}"` : ''}>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}">${grip}<input type="number" class="prop-number" id="${c.id}" min="${c.min ?? 0}" max="${c.max}" step="${c.step ?? 1}" value="${blank ? '' : c.value}"${ph}${c.readonly ? ' readonly tabindex="-1" aria-readonly="true"' : ''}${c.why ? ` disabled title="${c.why}"` : ''} aria-label="${label || field}"></div></div>`;   // why = 막힌 칸 까닭(공용 S15 · 말풍선 상하)
+  return `<div class="ui-s2-cell"${c.cellId ? ` id="${c.cellId}"${c.cellHidden ? ' hidden' : ''}` : ''}${c.hide ? ' style="visibility:hidden"' : ''}${c.cellAttr || ''}><span${c.tip ? ` title="${c.tip}"` : ''}>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}">${grip}<input type="number" class="prop-number" id="${c.id}" min="${c.min ?? 0}" max="${c.max}" step="${c.step ?? 1}" value="${blank ? '' : c.value}"${ph}${c.readonly ? ' readonly tabindex="-1" aria-readonly="true"' : ''}${c.why ? ` disabled title="${c.why}"` : ''} aria-label="${label || field}"></div></div>`;   // why = 막힌 칸 까닭(공용 S15 · 말풍선 상하)
 };
 /* 344 mode.inline — W 칸(prop-icon-input) 끝에 sizing select 를 붙임 · select 꼴·id·aria·칸 이름표(data-field·title) = _layModeCell 그대로(배선 무변) */
 const _layInline = (cell, m) => cell.replace(/<\/div><\/div>$/, `<span data-field="layout-mode-w" title="${LAY_SIZING_LABEL['너비']} — 그 블럭에 이미 있는 모드만" style="display:contents"><select class="prop-select" id="${m.id}" aria-label="${LAY_SIZING_LABEL['너비']}" title="${LAY_SIZING_LABEL['너비']} — 그 블럭에 이미 있는 모드만">${m.options.map(([v, t, ti]) => `<option value="${v}"${ti ? ` title="${ti}"` : ''}${v === m.value ? ' selected' : ''}>${t}</option>`).join('')}</select></span></div></div>`);   // 칸 껍데기(data-field·title) = 옛 모드 칸과 같은 이름표(layout-en EN2 · 접근성) · display:contents = 겉 0
@@ -98,8 +98,9 @@ const _layOwnChain = (id, on, title, icon = LAY_CHAIN_ICON) => (id ? `<button ty
  *   chainIcon = 블럭 옛 사슬 그림(잠금/풂 따라 · 없으면 공용 사슬) · rowId·rowHidden = 줄 id·숨김(블럭 배선이 그 id 로 켬/끔) · yWhy = 상하 칸 막힘 까닭(disabled + title)
  *   축마다 범위 = xMin/xMax · yMin/yMax(없으면 min/max) — 배선(wireLayoutSection)에도 축마다 그 수를 넘긴다.
  */
-export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, min = 0, max, xMin, xMax, yMin, yMax, mixed = false, chainId, chainOn = false, chainWhy = '좌우 같이', chainIcon, rowId, rowHidden = false, xHide = false, yWhy, rCellId, std }) {
+export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, min = 0, max, xMin, xMax, yMin, yMax, mixed = false, chainId, chainOn = false, chainWhy = '좌우 같이', chainIcon, rowId, rowHidden = false, xHide = false, yWhy, rCellId, std, indiv }) {
   const X = { min: xMin ?? min, max: xMax ?? max, mixed }, Y = { min: yMin ?? min, max: yMax ?? max, mixed, why: yWhy };
+  if (indiv) return _layPadIndivHTML({ xId, yId, x, y, X, Y, indiv, std });
   let cells, kind;
   if (xId && chainId && !yId) { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-x', LAY_PX_ICON, { id: xId, value: x, ...X, hide: xHide }) + _layEmpty + _layOwnChain(chainId, chainOn, chainWhy, chainIcon); }   // 좌우 한 칸 + 블럭 옛 사슬(공용 S15 · 글 패딩 — 풂 = xHide · L/R 줄은 따로)
   else if (allId) { kind = 'pad-all'; cells = _layCell('Padding', 'layout-pad-all', LAY_ALL_ICON, { id: allId, value: all, min, max, mixed }) + _layEmpty + _LAY_SPACER; }
@@ -109,6 +110,20 @@ export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, 
   return `
       <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="${kind}"${rowId ? ` id="${rowId}"` : ''}${rowHidden ? ' hidden' : ''}${_layStdMark(std)}>
         <div class="ui-s2-main prop-row">${cells}</div>
+      </div>`;
+}
+
+/* ★366 L(layout_v1.23 · 표준 Padding = 한 줄[좌우·상하] + Individual padding 엔드슬롯 · 펼치면 왼·위 / 오른·아래 네 칸) — 옵트인 indiv(안 넘기면 위 옛 꼴 그대로)
+ *  indiv = { btnId, on, lId, rId, tId, bId, l, r, tbTitle, phAttr } — 펼침 = on · 접힘 칸(data-indiv="off") / 펼침 칸(data-indiv="on")은 hidden 으로(배선이 바꿈)
+ *  위·아래 칸 = 부르는 쪽이 한 값에 묶을 때 tbTitle 로 까닭 한 줄(글 패딩 판정 (가)) · phAttr = 좌우 쪽 칸·단추에 붙일 속성(태그일 때 숨김 등 · 부르는 쪽 몫) */
+function _layPadIndivHTML({ xId, yId, x, y, X, Y, indiv, std }) {
+  const on = !!indiv.on, ph = indiv.phAttr || '', tb = indiv.tbTitle ? ` title="${indiv.tbTitle}"` : '';
+  const c = (label, field, icon, o, side, extra = '') => _layCell(label, field, icon, { ...o, cellAttr: ` data-indiv="${side}"${(side === 'on') !== on ? ' hidden' : ''}${extra}` });
+  const btn = `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" id="${indiv.btnId}" data-part="end-slot" data-indiv-btn=""${ph} aria-pressed="${on}" aria-label="Individual padding" title="Individual padding">${LAY_ALL_ICON}</button>`;
+  return `
+      <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="pad-indiv"${_layStdMark(std)}>
+        <div class="ui-s2-main prop-row">${c('Padding', 'layout-pad-x', LAY_PX_ICON, { id: xId, value: x, ...X }, 'off', ph)}${c('', 'layout-pad-y', LAY_PY_ICON, { id: yId, value: y, ...Y }, 'off')}${c('Padding', 'layout-pad-l', LAY_PX_ICON, { id: indiv.lId, value: indiv.l, ...X }, 'on', ph)}${c('', 'layout-pad-t', LAY_PY_ICON, { id: indiv.tId, value: y, ...Y }, 'on', tb)}${btn}</div>
+        <div class="ui-s2-main prop-row" data-indiv="on"${on ? '' : ' hidden'}>${c('', 'layout-pad-r', LAY_PX_ICON, { id: indiv.rId, value: indiv.r, ...X }, 'on', ph)}${c('', 'layout-pad-b', LAY_PY_ICON, { id: indiv.bId, value: y, ...Y }, 'on', tb)}${_LAY_SPACER}</div>
       </div>`;
 }
 
