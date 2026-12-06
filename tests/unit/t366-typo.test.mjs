@@ -45,9 +45,9 @@ test('S5 간격 = 범위 Typography 만(data-order 꼬리 std) · 토큰만', ()
 });
 test('S6 인용구 12(늘 범위) — Typography «Font» 라벨 0(v1.3) · 머리 끝 공용 접기 처음 열림(v1.10)', () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-quote.js'), 'utf8');
-  const call = /sec\('typography', buildTypographySectionHtml\(\{[\s\S]*?\}\), \{[^}]*\}\)/.exec(src)[0];
+  const call = /sec\('typography', buildTypographySectionHtml\(\{[\s\S]*?, \{ std: true, fold: 'open' \}\)/.exec(src)?.[0] || '';   // 자 고침(S14 · 인용구 정렬 줄이 빌더 뒤에 붙음 → 끝 단언을 «절 옵션 = std·접기 열림» 으로)
   assert.match(call, /fontLabel: false/, '★인용구 Font 라벨이 남았다');
-  assert.match(call, /\}\), \{ std: true, fold: 'open' \}\)$/, '★인용구 Typography 접기 토글 없음');
+  assert.ok(call.length, '★인용구 Typography 접기 토글 없음');
 });
 test('S7 아이콘텍스트 10 Layout 묶음 = Dimensions(size) → Padding → 고유 줄(layout) · data-order itext+std · 범위 밖 옛 순서', () => {
   const T = loadTextTemplate(), st = { ...GOLDEN_STATE, isIconText: true, currentItbGap: 8, itbVertical: false };
