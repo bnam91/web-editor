@@ -7,6 +7,8 @@
  *  R1 공용 접기(12 · 69): 머리 .ui-fold aria-expanded=true · 누르면 몸 숨김 · 블럭 data-fill-hidden 0 · 저장 바이트 그대로
  *  R2 409④ 토글(글 10 · 26): 머리 #<prefix>-toggle aria-expanded=true · 끔 = 블럭 data-fill-hidden="1" + 몸 숨김 · 다시 켬 = 키 걷힘
  *  R3 줄 끝 눈·− 안 보임(위 14 상태 · 큰 Fill 줄 .ui-fill-btn 계산 display none)
+ *  R4 라 12303ⓐ 빈 에셋 14~19 Fill = Image 체커 줄(id asset-bg-* · hex Image · 100) · 머리 ＋ #asset-fill-add 남김(12595 · 대성 ①) · 색 칸 = 같은 bgColor 칠
+ *  R5 라 12354 체커 어둡게 = [체커 | 단추] 줄 · 단추 id asset-checker-tone-on 남김 · 글 «체커 어둡게» · title 옛 줄 · aria-pressed · 켬 = checkerTone dark · 끔 = 키 지움(뜻 무변)
  *  G1 칸 id 남김 — 핀 판 Fill 절의 id 가 모두 있음(새 토글 id 만 더함)
  *  G2 기본 바이트 같음 — 범위 밖 Fill 블럭 · 409④ 셋 · Fill 없는 범위 블럭 = 패널 HTML 핀과 같음 · 범위 Fill 블럭 = Fill 절 밖 패널 HTML 핀과 같음
  *  G4 저장 바뀜 0 — 범위 Fill 블럭 섹션 저장 HTML(serializeSectionClone · 패널 열기만) = 핀과 같음
@@ -26,7 +28,9 @@ const STATES = [
 ['12','quote',"addQuoteBlock()",'quote-block'],['13','liner',"addLinerBlock('arc-up')",'text-block'],
 ['26','shape-polygon',"addShapeBlock('polygon')",'shape-block'],['69','vector',"addVectorBlock()",'vector-block'],
 // ── 바이트 같음 지킴(G2) — 409④ 셋 · Fill 없는 범위 · 범위 밖 Fill 부품 쓰는 블럭(같은 prop-shape 파일 22 25 27 포함)
-['14','asset-standard',"addAssetBlock('standard')",'asset-block'],['28','frame',"addFrameBlock()",'frame-block'],['70','section','SPECIAL'],
+['14','asset-standard',"addAssetBlock('standard')",'asset-block'],['15','asset-square',"addAssetBlock('square')",'asset-block'],
+['16','asset-tall',"addAssetBlock('tall')",'asset-block'],['17','asset-wide',"addAssetBlock('wide')",'asset-block'],
+['18','asset-object-small',"addAssetBlock('small')",'asset-block'],['19','asset-logo',"addAssetBlock('logo')",'asset-block'],['28','frame',"addFrameBlock()",'frame-block'],['70','section','SPECIAL'],
 ['23','shape-line',"addShapeBlock('line')",'shape-block'],['24','shape-arrow',"addShapeBlock('arrow')",'shape-block'],
 ['34','gap',"addGapBlock(undefined,{asSibling:true})",'gap-block'],['56','joker',"addJokerBlock()",'joker-block'],
 ['72','multi-select','SPECIAL'],['75','no-selection','SPECIAL'],
@@ -39,6 +43,8 @@ const STATES = [
 const FOLD = ['12', '69'];                                               // ① 공용 접기
 const TOG = ['01', '02', '03', '04', '05', '06', '07', '08', '10', '11', '13', '26'];   // ② 409④ 토글
 const FILL = [...TOG, ...FOLD];
+const ASSET = ['14', '15', '16', '17', '18', '19'];                     // 라 — 빈 에셋 Image 줄(12303ⓐ) · 체커 어둡게 단추(12354) · 머리 409④/＋ 그대로(나 · 대성 ①)
+const FILL_SEC = [...FILL, ...ASSET];                                    // Fill 절이 바뀌는 상태(G1 G2 G4 = Fill 절 밖·id·저장)
 
 async function clickEl(page, expr) {   // comp-tab-scope 그대로 — 그 요소에 직접 누름 사건(겹침에 안 흔들림)
   const ok = await page.evaluate((e) => { const el = (0, eval)(e); if (!el) return false; el.scrollIntoView({ block: 'center', inline: 'center' }); const b = el.getBoundingClientRect();
@@ -113,6 +119,31 @@ async function foldProbe(page, nn) {
   return r;
 }
 
+/* 라 탐침 — 지금 판에서만 · 빈 에셋 Fill 줄(12303ⓐ) · 체커 단추(12354) 누름 두 번 · 색 칸 = ＋ 와 같은 bgColor 쓰기 */
+async function assetProbe(page) {
+  const q = () => page.evaluate(() => {
+    const ab = window.__ccT, fs = document.querySelector('#panel-right .prop-section[data-sec="fill"]'), u = fs && fs.querySelector('.ui-fill');
+    const hex = document.getElementById('asset-bg-hex'), pick = document.getElementById('asset-bg-color'), al = document.getElementById('asset-bg-alpha');
+    const ck = document.getElementById('asset-checker-tone-on'), row = ck && ck.closest('.prop-row');
+    return { layer: !!(u && u.querySelector('.ui-fill-layer')), empty: u ? u.getAttribute('data-empty') : 'no-fill', hex: hex ? hex.value : null, kind: hex ? hex.getAttribute('data-fill-kind') : null,
+      checker: !!(pick && /repeating-conic-gradient/.test(pick.parentNode.getAttribute('style') || '') && /goya-checker-asset/.test(pick.parentNode.getAttribute('style') || '')),
+      alpha: al ? al.value : null, add: !!document.getElementById('asset-fill-add'), key: ab.dataset.bgColor ?? null,
+      ck: ck ? { tag: ck.tagName, pressed: ck.getAttribute('aria-pressed'), text: ck.textContent.trim(), title: ck.getAttribute('title'), primary: ck.classList.contains('primary'),
+        label: row && row.querySelector('.prop-label') ? row.querySelector('.prop-label').textContent.trim() : null, slot: !!ck.closest('.ui-fill-slot[data-slot="below"][data-slot-kind="checker"]') } : null,
+      tone: ab.dataset.checkerTone ?? null };
+  });
+  const r = { s0: await q() };
+  if (r.s0.ck && r.s0.ck.tag === 'BUTTON') {
+    await clickEl(page, "document.getElementById('asset-checker-tone-on')"); r.s1 = await q();
+    await clickEl(page, "document.getElementById('asset-checker-tone-on')"); r.s2 = await q();
+  }
+  if (r.s0.layer) {   // 색 칸 = 칠 더하기와 같은 bgColor(대성 ①) — 고르개 input 한 번
+    await page.evaluate(() => { const p = document.getElementById('asset-bg-color'); p.value = '#336699'; p.dispatchEvent(new Event('input', { bubbles: true })); p.dispatchEvent(new Event('change', { bubbles: true })); });
+    r.paint = await page.evaluate(() => window.__ccT.dataset.bgColor ?? null);
+  }
+  return r;
+}
+
 const ROWS = {}; const COL = { errs: [], errsA: [], errsO: [] };
 /* 모음은 beforeAll — 한 칸 빨강이 뒤 칸을 건너뛰지 않게(serial 아님). 실패 뒤 일꾼이 새로 뜨면 다시 모은다. */
 test.beforeAll(async ({ browser }) => {
@@ -130,7 +161,7 @@ test.beforeAll(async ({ browser }) => {
   for (const st of STATES) {
     try {
       const o = await runState(old, st); const a = await runState(page, st);
-      ROWS[st[0]] = { name: st[1], a, o, probe: FILL.includes(st[0]) ? await foldProbe(page, st[0]) : null };
+      ROWS[st[0]] = { name: st[1], a, o, probe: FILL.includes(st[0]) ? await foldProbe(page, st[0]) : (ASSET.includes(st[0]) ? await assetProbe(page) : null) };
     } catch (e) { errs.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 200)); }
   }
   await old.close(); await page.close();
@@ -172,9 +203,34 @@ test('R3 줄 끝 눈·− 안 보임(범위 Fill 14 상태)', () => {
   expect(bad, '★줄 끝 눈·− (data-std-form · id·동작 남김 · 안 보임)').toEqual([]);
 });
 
+const OLD_TONE_TITLE = '이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.';
+test('R4 라 12303ⓐ 빈 에셋(14~19) Fill = Image 체커 줄(id asset-bg-* · Image · 100) · 머리 ＋ 남김 · 색 칸 = bgColor 칠', () => {
+  const bad = [];
+  for (const nn of ASSET) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; } const p = r.probe, s = p.s0;
+    console.log(`DBG R4 ${nn} ${JSON.stringify({ s0: { layer: s.layer, empty: s.empty, hex: s.hex, kind: s.kind, checker: s.checker, alpha: s.alpha, add: s.add, key: s.key }, paint: p.paint })}`);
+    const got = { layer: s.layer, empty: s.empty, hex: s.hex, kind: s.kind, checker: s.checker, alpha: s.alpha, add: s.add, key: s.key };
+    const want = { layer: true, empty: null, hex: 'Image', kind: 'image', checker: true, alpha: '100', add: true, key: null };
+    if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${nn} 줄 ${JSON.stringify(got)}`);
+    if (s.layer && !/336699|51,\s*102,\s*153/i.test(p.paint || '')) bad.push(`${nn} 색 칸 칠 = ${p.paint}`); }
+  expect(bad, '★빈 에셋 Fill = [체커 칩] Image | 100%(12303ⓐ) · ＋ 남김(12595)').toEqual([]);
+});
+
+test('R5 라 12354 체커 어둡게 = [체커 | 단추] 줄(id asset-checker-tone-on · aria-pressed · 켬 dark · 끔 키 지움) — 꼴만 바꿈 · 뜻 무변', () => {
+  const bad = [];
+  for (const nn of ASSET) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; } const p = r.probe;
+    console.log(`DBG R5 ${nn} ${JSON.stringify({ s0: p.s0.ck, t0: p.s0.tone, s1: p.s1 && [p.s1.ck, p.s1.tone], s2: p.s2 && [p.s2.ck, p.s2.tone] })}`);
+    const c = p.s0.ck;
+    if (!c || c.tag !== 'BUTTON') { bad.push(`${nn} 단추 아님(${c && c.tag})`); continue; }
+    const want0 = { tag: 'BUTTON', pressed: 'false', text: '체커 어둡게', title: OLD_TONE_TITLE, primary: false, label: '체커', slot: true };
+    if (JSON.stringify(c) !== JSON.stringify(want0) || p.s0.tone !== null) bad.push(`${nn} 처음 ${JSON.stringify(c)} tone ${p.s0.tone}`);
+    if (!(p.s1.ck.pressed === 'true' && p.s1.ck.primary === true && p.s1.tone === 'dark')) bad.push(`${nn} 켬 ${JSON.stringify([p.s1.ck, p.s1.tone])}`);
+    if (!(p.s2.ck.pressed === 'false' && p.s2.ck.primary === false && p.s2.tone === null)) bad.push(`${nn} 끔 ${JSON.stringify([p.s2.ck, p.s2.tone])}`); }
+  expect(bad, '★체커 어둡게 단추(12354 · 글 «체커 어둡게» · 라벨 «체커» · title 옛 줄)').toEqual([]);
+});
+
 test('G1 칸 id 남김 — 핀 Fill 절 id 모두 있음', () => {
   const bad = [];
-  for (const nn of FILL) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; }
+  for (const nn of FILL_SEC) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; }
     const miss = r.o.fillIds.filter((id) => !r.a.fillIds.includes(id)); if (miss.length) bad.push(`${nn} 사라진 id ${miss.join(',')}`); }
   expect(bad, '[지킴] 칸 id').toEqual([]);
 });
@@ -184,7 +240,7 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
   const at = (a, o) => { const A = a.split('\n'), O = o.split('\n'); let k = 0; while (A[k] === O[k]) k++; return `줄 ${k + 1} 지금 «${A[k] ?? '(끝)'}» · 핀 «${O[k] ?? '(끝)'}»`; };
   for (const [nn] of STATES) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; }
-    if (FILL.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
+    if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
     else if (r.a.panel !== r.o.panel) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, r.o.panel)}`); }
   bad.forEach((x) => console.log('  [G2] ' + x));
   expect(bad, '[지킴] 옵트인 밖 바이트').toEqual([]);
@@ -192,7 +248,7 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
 
 test('G4 저장 바뀜 0 — 범위 Fill 블럭 섹션 저장 HTML = 핀', () => {
   const bad = [];
-  for (const nn of FILL) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; }
+  for (const nn of FILL_SEC) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; }
     if (!r.a.save || r.a.save !== r.o.save) bad.push(`${nn} 저장 HTML 다름(지금 ${r.a.save && r.a.save.length} · 핀 ${r.o.save && r.o.save.length})`); }
   expect(bad, '[지킴] 저장 바이트').toEqual([]);
 });
