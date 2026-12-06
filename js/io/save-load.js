@@ -945,8 +945,29 @@ function getSerializedCanvas() {
   //   목록이 갈리면 오경보가 난다). 여기선 클론에 그대로 적용해 innerHTML 을 반환한다
   //   (연산·순서 동일 → 출력 바이트 동일). 플레인 스크립트라 이 모듈보다 먼저 로드된다.
   window.serializeCleanRoot(clone);
+  /* ★397 — 직계가 «id 있는 섹션»뿐이면 섹션마다 outerHTML 을 이어 붙인다(= innerHTML 과 같은 바이트 · 비용 같음) ·
+     그 자리 [id, 시작, 끝] 을 «방금 돌려준 글»에 묶어 둔다 → history 가 칸에 달고 ⌘Z 가 바뀐 섹션만 간다.
+     하나라도 아니면(글 노드·주석·id 없음·겹친 id) 옛 꼴 그대로 · 자리 0(⌘Z = 통째 복원). */
+  const kids = clone.children;
+  if (kids.length && kids.length === clone.childNodes.length) {
+    const parts = [], secs = [], ids = new Set();
+    let off = 0;
+    for (const k of kids) {
+      if (!k.id || ids.has(k.id) || !k.classList.contains('section-block')) { _lastSerSecs = null; return clone.innerHTML; }
+      ids.add(k.id);
+      const h = k.outerHTML;
+      parts.push(h); secs.push([k.id, off, off + h.length]); off += h.length;
+    }
+    const html = parts.join('');
+    _lastSerSecs = { html, secs };
+    return html;
+  }
+  _lastSerSecs = null;
   return clone.innerHTML;
 }
+let _lastSerSecs = null;
+/** ★397 — html 이 «마지막 getSerializedCanvas 가 돌려준 그 글»이면 섹션 자리 목록, 아니면 null. */
+window.__serializedSections = (html) => (_lastSerSecs && _lastSerSecs.html === html ? _lastSerSecs.secs : null);
 
 /* ★★[P-A1″] «편집이 아닌 것»의 단일 목록 — ★★본체는 ★`js/io/editor-ui-roster.js` 로 ★옮겼다(261023 · R1).
    ★까닭: ★캡처 공용 겹(capture-safety.js)도 ★같은 상수를 ★봐야 하는데, ★이 파일이 ★그 파일을
@@ -1446,7 +1467,22 @@ function rerenderTree(root) {
   list.forEach(rerenderBlock);
 }
 
+/* ★397 — ⌘Z 가 바뀐 섹션만 갈아 넣었을 때(opts.roots) rebindAll 이 «그 섹션들 안»만 보게 하는 좁은 창.
+   rebindAll 몸통의 canvasEl 을 이것으로 가린다(몸통 글자 그대로 — 글자를 재는 시험이 여럿) · 쓰는 것 = querySelectorAll·querySelector·contains.
+   ':scope > .section-block' = 그 섹션들 자신. 전역 감시(rewatchHiddenTextFrames — 관찰자를 통째로 끊고 다시 건다)는 진짜 캔버스로 부른다. */
+function _rebindScope(roots) {
+  if (!Array.isArray(roots)) return canvasEl;
+  const all = (sel) => roots.flatMap((r) => [...(r.matches(sel) ? [r] : []), ...r.querySelectorAll(sel)]);
+  return {
+    querySelectorAll: (sel) => (sel === ':scope > .section-block' ? roots.filter((r) => r.parentElement === canvasEl && r.classList.contains('section-block')) : all(sel)),
+    querySelector: (sel) => all(sel)[0] || null,
+    contains: (n) => roots.some((r) => r.contains(n)),
+  };
+}
+const _canvasAll = () => canvasEl;
+
 function rebindAll(opts = {}) {
+  const canvasEl = _rebindScope(opts.roots);
   migrateColsFromDOM(canvasEl);
   // 구버전 마이그레이션: .asset-img-clip 래퍼 없는 경우 추가 (undo/redo 복원 후에도 항상 실행)
   canvasEl.querySelectorAll('.asset-block.has-image > .asset-img').forEach(img => {
@@ -2052,7 +2088,7 @@ function rebindAll(opts = {}) {
      ⛔import 하지 않는다(★이 파일은 ★io 층) — ★`window.X?.()` 관용구.
      ★재는 자 = `tests/dom/text-ft-handles-u3.dom.spec.js` ★H7 */
   window.watchAllFx?.(canvasEl || document);
-  window.rewatchHiddenTextFrames?.(canvasEl || document);   // ★111 리뷰5 ❶ — ⌘Z/⌘⇧Z 가 캔버스를 새 노드로 세우면 «숨은 글 프레임 보일 때 올림» 관찰이 옛 노드를 쥔다 ⇒ 같은 정본 자리에서 다시 건다(관찰만 · DOM 손 0 = 복원 멱등)
+  window.rewatchHiddenTextFrames?.(_canvasAll() || document);   // ★397 진짜 캔버스(관찰자 통째) · ★111 리뷰5 ❶ — ⌘Z/⌘⇧Z 가 캔버스를 새 노드로 세우면 «숨은 글 프레임 보일 때 올림» 관찰이 옛 노드를 쥔다 ⇒ 같은 정본 자리에서 다시 건다(관찰만 · DOM 손 0 = 복원 멱등)
 }
 
 const LAST_COMMIT_KEY = 'goya-last-commit';
