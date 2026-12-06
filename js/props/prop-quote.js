@@ -268,7 +268,7 @@ export function showQuoteProperties(block) {
         <div class="prop-color-row"><span class="prop-label">부호 색</span>${colorFieldHTML({ idPrefix: 'qt-markcol', hex: _swatchHex(markColor, QUOTE_DEFAULTS.markColor), alpha: parseAlphaFromColor(markColor) })}</div>` })}
 `),
       strokeSection({
-        p: 'qt', stroke,
+        p: 'qt', stroke, fold: compTabInScope(block),
         colorHtml: colorFieldHTML({ idPrefix: 'qt-stroke-color', hex: _swatchHex(stroke.color, '#000000'), alpha: parseAlphaFromColor(stroke.color) || 100 }),
       }),
       sec('special', `

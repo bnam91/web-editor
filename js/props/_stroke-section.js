@@ -52,9 +52,9 @@ export function strokeSectionHTML({ prefix, color, alpha, width, maxWidth = 80, 
 
 /** 머리 ＋/− 엔드슬롯(테두리 켬/끔) — 에셋 Stroke 머리(1120b A2 · .prop-chain-btn.prop-sec-add + 숨은 체크) 꼴 그대로 · id = `${prefix}-on`.
  *  «없음 = 무엇»은 어댑터가 정한다(adapter.none · 없으면 굵기 0 — 실측 표 §4c: 도형·에셋·프레임·모달 = 굵기 0 · 옛 저장본 바이트 무변). */
-export function strokeHeadToolsHTML({ prefix, on }) {
+export function strokeHeadToolsHTML({ prefix, on, fold = false }) {   // fold(366 A stroke_v1.10 · 옵트인) = ＋ 숨김(체크박스 id 지킴) · 켬/끔은 sec fold 토글이 맡음(syncStrokeFold)
   return `
-        <label class="prop-chain-btn prop-sec-add" title="Stroke 추가">
+        <label class="prop-chain-btn prop-sec-add" title="Stroke 추가"${fold ? ' style="display: none;"' : ''}>
           <input type="checkbox" id="${prefix}-on" ${on ? 'checked' : ''} aria-label="Stroke">
           <svg class="prop-sec-add-plus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>
           <svg class="prop-sec-add-minus" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>
@@ -164,6 +164,7 @@ export function wireStrokeSection({ prefix, adapter, alpha, maxWidth = 80, width
     if (ui) ui.hidden = !on.checked;
     adapter.commit();
   });
+  syncStrokeFold(on);
   w?.addEventListener('input', () => adapter.width(num(w.value)));
   w?.addEventListener('change', () => { const v = num(w.value); w.value = String(v); adapter.width(v); adapter.commit(); });
   const a = document.getElementById(`${prefix}-align`);
@@ -174,6 +175,14 @@ export function wireStrokeSection({ prefix, adapter, alpha, maxWidth = 80, width
     return;
   }
   a.addEventListener('change', () => { adapter.align?.(a.value); adapter.commit(); });
+}
+
+/** 366 A stroke_v1.10 — 절 머리 공용 접기 토글(48ae1cdfd) = 선 켬/끔 · 열림 = 켜짐. 그 절에 fold 토글 없으면 아무 일 0(범위 밖 무변) */
+export function syncStrokeFold(chk) {
+  const id = chk?.closest('.prop-section')?.id, fb = id && document.querySelector(`[data-fold-for="${id}"]`);
+  if (!fb) return;
+  if ((fb.getAttribute('aria-expanded') === 'true') !== chk.checked) fb.click();   // 열림 기억(블럭 키)이 저장 상태와 갈리면 저장 쪽으로 — 아래 듣개 붙이기 전이라 켬/끔 안 일어남
+  fb.addEventListener('click', () => { chk.checked = fb.getAttribute('aria-expanded') === 'true'; chk.dispatchEvent(new Event('change')); });
 }
 
 /* ══ 단계 4 — edge-select 슬롯(«변 선택 테두리» · §4c ②b · 시안 strokestd2 9·12) ═══════════════════════════════
