@@ -582,8 +582,10 @@ export function frameGridHandlesCreate(overlay, host) {
   };
   add('col'); add('row');
   /* 머리띠(옛 t3-04 U2a) — 열 = 그 열 «위» · 행 = 그 행 «왼쪽»(호스트 상자 밖 · 칸 안 누름을 안 덮는다) */
-  g.cols.forEach((_, i) => mk('fg-band', 'col', i, `${i + 1}열 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`).addEventListener('mousedown', (e) => _onBandDown(e, host, 'col', i)));
-  g.rows.forEach((_, i) => mk('fg-band', 'row', i, `${i + 1}행 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`).addEventListener('mousedown', (e) => _onBandDown(e, host, 'row', i)));
+  /* 12690(현빈 · 지디) — 꼴 = 옛 머리띠 .grd-headband 그대로(css/editor-blocks.css · 점선 --ui-divider · --ui-handle-border-w · 글 A·B / 1·2) · 고름 = .fg-band-on(같은 파일 · 선택색) */
+  const band = (axis, i, title, lab) => { const e = mk('fg-band grd-headband', axis, i, title); e.textContent = lab; e.addEventListener('mousedown', (ev) => _onBandDown(ev, host, axis, i)); };
+  g.cols.forEach((_, i) => band('col', i, `${i + 1}열 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, String.fromCharCode(65 + i)));   // 열 ≤ 8 = A~H(옛 gridColLabel 과 같은 값)
+  g.rows.forEach((_, i) => band('row', i, `${i + 1}행 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, String(i + 1)));
   if (_bandSel && _bandSel.host === host) overlay.querySelector(`.fg-band[data-axis="${_bandSel.axis}"][data-i="${_bandSel.i}"]`)?.classList.add('fg-band-on');
 }
 
@@ -612,8 +614,7 @@ export function frameGridHandlesPosition(overlay, host) {
     const i = +e.dataset.i, s = e.style, col = e.dataset.axis === 'col';
     const sizes = col ? t.cols : t.rows, gap = col ? t.cg : t.rg;
     const start = (sizes.slice(0, i).reduce((a, b) => a + b, 0) + i * gap) * t.k;
-    Object.assign(s, { position: 'fixed', zIndex: '97', pointerEvents: 'auto', boxSizing: 'border-box', borderRadius: '3px',
-      border: '1px dashed var(--ui-divider, #9ca3af)', background: e.classList.contains('fg-band-on') ? 'var(--sel-color-fill, rgba(45,111,232,.18))' : 'transparent', cursor: 'grab' });
+    Object.assign(s, { position: 'fixed', zIndex: '97', pointerEvents: 'auto' });   // 자리·크기·z 만 인라인(옛 머리띠와 같은 관례) · 꼴 = CSS .grd-headband · 고름 = .fg-band-on
     if (col) Object.assign(s, { left: (ox + start) + 'px', top: (t.r.top - BG - BT) + 'px', width: (sizes[i] * t.k) + 'px', height: BT + 'px' });
     else Object.assign(s, { left: (t.r.left - BG - BT) + 'px', top: (oy + start) + 'px', width: BT + 'px', height: (sizes[i] * t.k) + 'px' });
   });
