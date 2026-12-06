@@ -181,8 +181,11 @@ export function wireStrokeSection({ prefix, adapter, alpha, maxWidth = 80, width
 export function syncStrokeFold(chk) {
   const id = chk?.closest('.prop-section')?.id, fb = id && document.querySelector(`[data-fold-for="${id}"]`);
   if (!fb) return;
-  if ((fb.getAttribute('aria-expanded') === 'true') !== chk.checked) fb.click();   // 열림 기억(블럭 키)이 저장 상태와 갈리면 저장 쪽으로 — 아래 듣개 붙이기 전이라 켬/끔 안 일어남
-  fb.addEventListener('click', () => { chk.checked = fb.getAttribute('aria-expanded') === 'true'; chk.dispatchEvent(new Event('change')); });
+  const open = () => fb.getAttribute('aria-expanded') === 'true';
+  let quiet = false;
+  if (open() !== chk.checked) fb.click();   // 열림 기억(블럭 키)이 저장 상태와 갈리면 저장 쪽으로 — 아래 듣개 붙이기 전이라 켬/끔 안 일어남
+  fb.addEventListener('click', () => { if (quiet) return; chk.checked = open(); chk.dispatchEvent(new Event('change')); });
+  chk.addEventListener('change', () => { if (open() !== chk.checked) { quiet = true; fb.click(); quiet = false; } });   // 체크박스 직접(API·시험 · B1 실측) = 접기도 따라 열림/닫힘
 }
 
 /* ══ 단계 4 — edge-select 슬롯(«변 선택 테두리» · §4c ②b · 시안 strokestd2 9·12) ═══════════════════════════════
