@@ -222,7 +222,9 @@ function _captureSelection() {
     const id = els[0].id;
     if (!id) return null;
     if (canvas.querySelector('.multi-selected')) return null; // 다중선택은 2차
-    return { blockIds: [id] };
+    /* GRID-CELL-LINEBAR-UNDO-01(미카사 113 D9) — 그리드 «활성 줄» 주소도 찍는다: ⌘Z 가 캔버스를 갈아 끼우면 새 블럭 노드라 prop-grid.js _grdActiveLine(WeakMap · 옛 노드 몫)이 비어 줄바가 사라졌다 */
+    const gl = els[0].classList.contains('grid-block') ? window.grdGetActiveLine?.(els[0]) : null;
+    return gl ? { blockIds: [id], gridLine: JSON.parse(JSON.stringify(gl)) } : { blockIds: [id] };
   } catch (_) { return null; }
 }
 
@@ -267,6 +269,7 @@ function _restoreSelection(snapSel) {
     const fallback = _leavingSelection; _leavingSelection = null;
     const own = snapSel && Array.isArray(snapSel.blockIds) ? snapSel.blockIds : null;
     const ids = own || (fallback && Array.isArray(fallback.blockIds) ? fallback.blockIds : null);
+    const src = own ? snapSel : fallback;   // ids 를 준 쪽(그리드 활성 줄 주소도 그쪽 것)
     if (!ids || ids.length !== 1) return;
     const canvas = document.getElementById('canvas');
     const el = document.getElementById(ids[0]);
@@ -280,6 +283,7 @@ function _restoreSelection(snapSel) {
     window.syncSection?.(el.closest('.section-block'));
     window.highlightBlock?.(el, el._layerItem);
     window.setBlockAnchor?.(el);
+    if (src && src.gridLine && el.classList.contains('grid-block')) window.grdSetActiveLine?.(el, src.gridLine);   // 패널 열기 «전» — 줄바·줄 표식이 이 주소를 읽는다
     window.openPanelForBlock?.(el);   // 정본 표 = js/panel-dispatch.js (selectBlock 과 «같은» 표)
     window.showHandlesFor?.(el);   // 모서리 핸들 — 레이어패널/클릭 경로와 «같은» 입구
   } catch (e) { console.warn('[history] 선택 복원 실패:', e); }
