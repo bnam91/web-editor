@@ -80,3 +80,20 @@ test('D3 접기 토글 — 접힘·펼침 · 같은 블럭 다시 고름 = 유�
   expect(await st(), '★같은 블럭 다시 고름 = 접힘 유지').toEqual(['false', true]);
   await clickEl(page, fold); expect(await st()).toEqual(['true', false]);
 });
+
+test('D6 72 다중 선택 — 앱 일괄 크기 칸 그대로 · Typography 머리 끝 접기 · 절 끝 16(마지막이면)', async ({ page }) => {
+  test.setTimeout(120000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
+  await page.evaluate(() => { window.deselectAll?.(); window.addSection(); window.__mBefore = new Set(document.querySelectorAll('.text-block')); window.addTextBlock('h2'); window.addTextBlock('body'); });
+  await page.evaluate(() => { const t = [...document.querySelectorAll('.text-block')].filter((e) => !window.__mBefore.has(e)); window.__mA = t[0]; window.__mB = t[t.length - 1]; window.deselectAll?.(); });
+  await clickEl(page, 'window.__mA');
+  const p = await page.evaluate(() => { const b = window.__mB.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+  await page.keyboard.down('Shift'); await page.mouse.click(p[0], p[1]); await page.keyboard.up('Shift'); await settle(page);
+  const r = await page.evaluate(() => { const ty = document.querySelector('#panel-right .prop-section[data-sec="typography"]'); const head = ty && ty.querySelector(':scope > .prop-sec-head');
+    const last = ty && !ty.nextElementSibling; return { fs: !!document.querySelector('#msp-font-size'), ap: !!document.querySelector('#msp-font-size-apply'), fold: !!(head && head.lastElementChild && head.lastElementChild.dataset.foldFor), last, pb: ty ? getComputedStyle(ty).paddingBottom : null }; });
+  console.log('[T366] 72', JSON.stringify(r));
+  const bad = [];
+  if (!r.fs || !r.ap) bad.push('72 일괄 크기 칸 없음');
+  if (!r.fold) bad.push('72 접기 끝 아님');
+  if (r.last && r.pb !== '16px') bad.push('72 절 끝 ' + r.pb);
+  expect(bad).toEqual([]);
+});

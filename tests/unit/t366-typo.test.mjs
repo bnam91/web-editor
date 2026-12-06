@@ -57,3 +57,11 @@ test('S7 아이콘텍스트 10 Layout 묶음 = Dimensions(size) → Padding → 
   assert.match(hs, /data-order="itext\+std"/);
   assert.equal(grp(T.buildTextPropsHtml(st)), 'layout size padding', '★범위 밖(옵트인 없음) 옛 순서가 바뀌었다');
 });
+test('S8 72 다중 선택(가)(탑 정함 · 지디 Q4) — 앱 칸 그대로(#msp-font-size·[적용]) + 표준 몫만: 표준 순서·절 끝 16(panel std · v1.8) · Typography 머리 접기 처음 열림', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-multisel.js'), 'utf8');
+  const call = src.slice(src.lastIndexOf('renderPanel(null, {'), src.indexOf('});', src.lastIndexOf('renderPanel(null, {')));
+  assert.match(call, /id="msp-font-size"[\s\S]*id="msp-font-size-apply"/, '★앱 일괄 크기 칸이 사라졌다(지움 ⛔)');
+  assert.match(call, /sec\('typography', textCount > 0 \?[\s\S]*?: '', \{ fold: 'open' \}\)/, '★72 Typography 머리 접기 없음');
+  assert.match(call, /\n    panel: 'std',/, '★72 표준 순서·절 끝 옵트인(panel std) 없음');
+  assert.equal((src.match(/panel: 'std'/g) || []).length, 1, '★72 말고 다른 다중 선택 패널까지 옵트인했다');
+});
