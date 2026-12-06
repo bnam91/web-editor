@@ -171,3 +171,17 @@ test('S1·S2 범위 안 Stroke — ＋ 숨김 + 접기 토글(열림 = 켜짐) �
     }
   }
 });
+/* ── G(template_v1.8 · 표준 stdgap-58224a7 · 섹션 70): 폼 펼침 뒤 폴더 줄→이름 6 · 이름→태그 6 · 태그→추천 4(그대로) · 추천 칩 줄 사이 6 */
+test('G1 섹션 Template 칸→칸 6(v1.8)', async ({ page }) => {
+  test.setTimeout(120000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
+  await runState(page, pickStates(['70'])[0]);
+  await page.locator('#sec-tpl-toggle').click();
+  const r = await page.evaluate(() => {
+    const R = (id) => document.getElementById(id)?.getBoundingClientRect(); const row = document.getElementById('sec-tpl-folder')?.closest('.prop-row')?.getBoundingClientRect();
+    const n = R('sec-tpl-name'), t = R('sec-tpl-tags'), rc = R('sec-tpl-tag-recos'), box = document.getElementById('sec-tpl-tag-recos');
+    return { rowName: Math.round(n.top - row.bottom), nameTags: Math.round(t.top - n.bottom), tagsRecos: Math.round(rc.top - t.bottom), rowGap: box ? getComputedStyle(box).rowGap : null };
+  });
+  console.log('[G1]', JSON.stringify(r));
+  expect.soft(r.rowName, '★G1 폴더 줄→이름').toBe(6); expect.soft(r.nameTags, '★G1 이름→태그').toBe(6);
+  expect.soft(r.tagsRecos, '[지킴] 태그→추천 4').toBe(4); expect.soft(r.rowGap, '★G1 추천 칩 줄 사이').toBe('6px');
+});
