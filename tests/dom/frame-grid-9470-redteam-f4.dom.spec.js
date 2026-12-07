@@ -80,7 +80,7 @@ test('RF9 끊긴 _activeFrame(프레임 넣기 → 고름 → ⌘Z) · 섹션 �
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
     window.clearHistory?.(); window.pushHistory?.();
-    window.addFrameBlock(); const F = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].pop(); window.updateFrameBlock(F.id, { width: 500, height: 240 });
+    window.addFrameBlock(); const F = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].pop();   // 판17: 넣은 뒤 updateFrameBlock(block-factory.js updateFrameBlock 끝 pushHistory)이 이력 칸을 더 찍어 ⌘Z 가 크기만 되돌렸음 → 넣기를 이력 꼭대기로(기본 크기 그대로)
     window.deselectAll(); F.scrollIntoView({ block: 'center', behavior: 'instant' }); return F.id;
   });
   await settle(page);

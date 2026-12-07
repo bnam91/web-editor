@@ -22,7 +22,8 @@ async function scene(page, { deco = false } = {}) {
     await window.addSection(); window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
     const id = window.addFrameGrid({ cols: 2, rows: 2, colGap: 16, rowGap: 16, cellPad: 8 }); const h = document.getElementById(id);
     h.dataset.gridRows = JSON.stringify([{ s: '80px' }, { s: deco ? '120px' : '80px' }]); window.applyFrameGrid(h);
-    if (deco) [...h.children].filter((k) => window.isFrameGridCell(k) && +k.dataset.gr === 1).forEach((k) => { k.dataset.bg = '#ffeecc'; k.style.background = '#ffeecc'; });
+    if (deco) [...h.children].filter((k) => window.isFrameGridCell(k) && +k.dataset.gr === 1).forEach((k) => { k.dataset.bg = '#ffeecc'; k.style.background = '#ffeecc'; window.deselectAll(); window.selectSection(h.closest('.section-block')); window._activeFrame = k; window.addTextBlock('body', { content: '행2 글 ' + k.dataset.gc }); });
+    if (deco) { window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; }
     window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
     h.scrollIntoView({ block: 'center', behavior: 'instant' });
     return id;
@@ -106,13 +107,21 @@ test('X2 범위 뒤 패널 «합치기/병합» 단추 진짜 클릭 = 한 칸�
   expect((await model(page, s.host)).cells.filter((k) => k.rs === 1 && k.cs === 1).length, 'X2 ⌘Z 한 번 = 네 칸').toBe(4);
   expect(s.errs).toEqual([]);
 });
-test('X3 행 [+] 진짜 클릭 = 앞 줄 베끼기(새 행 track 120px · 새 칸 data-bg 같음)', async ({ page }) => {
+/* X3 근거 grid-block.js:4139~4144 copyCell(꾸밈 + 글) · :4184~4189 새 행 = 직전 행 칸 — 옛 [+] 는 칸 내용까지 베낌(네갭 · 지디) → 새 칸 안 블럭 = 앞 줄 같은 칸 블럭과 같은 글 · id 다름 · ⌘Z 한 번 = 행째 없음 */
+test('X3 행 [+] 진짜 클릭 = 앞 줄 베끼기(track 120px · data-bg · 칸 안 글 같은 글·다른 id) · 진짜 ⌘Z 한 번 = 행째 없음', async ({ page }) => {
   const s = await scene(page, { deco: true });
   const C = await cellAt(page, s.host, 0, 0); await page.mouse.click(C.cx, C.cy); await frames2(page);   // 첫 = 그리드
   expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true);
+  const kids = (r) => page.evaluate(({ host, r }) => [...document.getElementById(host).children].filter((k) => window.isFrameGridCell(k) && +k.dataset.gr === r).sort((a, b) => a.dataset.gc - b.dataset.gc)
+    .map((k) => [...k.querySelectorAll('.text-block')].map((t) => ({ id: t.id, txt: t.innerText.trim() }))), { host: s.host, r });
+  const prev = await kids(1);
+  expect(prev.every((c) => c.length === 1), `[전제] 행 2 칸마다 글 하나 ${JSON.stringify(prev)}`).toBe(true);
   const add = await waitStableRect(page, '#ss-handles-overlay .fg-add[data-axis="row"]');
   await page.mouse.click(add.cx, add.cy); await frames2(page);
-  const m = await model(page, s.host), nr = m.cells.filter((k) => k.r === 2);
-  expect({ rows: m.rows.length, track: m.rows[2], bg: nr.map((k) => k.bg) }, `X3 ${JSON.stringify(m)}`).toEqual({ rows: 3, track: '120px', bg: ['#ffeecc', '#ffeecc'] });
+  const m = await model(page, s.host), nr = m.cells.filter((k) => k.r === 2), now = await kids(2);
+  expect({ rows: m.rows.length, track: m.rows[2], bg: nr.map((k) => k.bg) }, `X3 꾸밈 ${JSON.stringify(m)}`).toEqual({ rows: 3, track: '120px', bg: ['#ffeecc', '#ffeecc'] });
+  expect({ count: now.map((c) => c.length), txt: now.map((c) => c[0]?.txt), newIds: now.every((c, i) => c[0] && c[0].id !== prev[i][0].id) }, `X3 내용 ${JSON.stringify(now)}`).toEqual({ count: prev.map((c) => c.length), txt: prev.map((c) => c[0].txt), newIds: true });
+  await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+z'); await frames2(page);
+  expect((await model(page, s.host)).rows.length, 'X3 ⌘Z 한 번 = 행째 없음').toBe(2);
   expect(s.errs).toEqual([]);
 });
