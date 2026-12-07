@@ -46,9 +46,9 @@ test('C26 «패딩 제외» 에셋을 칸에 넣으면 칸 안에 든다 · 저�
   expect(errs).toEqual([]);
 });
 
-/* C26b 지디 96 = (ㄱ) · 현빈 13135 (가)(대성 261208): 칸 막기 max-width:100% 는 calc(패딩 제외) 꼴에만 · px 로 칸보다 넓은 에셋 = 넘침 허용(+ 넘침 표시는 cell-detent D2) · 저장값 손 0
-   C26(calc 꼴 = 칸 안) 은 그대로 지킴 · 이 시험 = px 넓은 에셋이 칸에 깎이지 않음(옛 «다 막기»로 돌아가면 빨강) */
-test('C26b px 로 칸보다 넓은 에셋(700px) = 칸에 안 깎임(넘침 허용 · 13135 (가)) · 저장 700px 그대로', async ({ page }) => {
+/* C26b 기대 바뀜(현빈 13194 · 지디 96 정리 · 대성 261208): 13135 (가) «px 넓은 에셋 넘침 허용» 거둠 · 칸 장치 editor-blocks.css:268 max-width:100% 그대로(옛 문서 손 0)
+   → px 로 칸보다 넓은 에셋도 칸 폭으로 줄어 그려짐 · 저장값(style.width 700px) 손 0 */
+test('C26b px 로 칸보다 넓은 에셋(700px) = 칸 폭으로 줄어 그려짐 · 저장 700px 그대로(근거 13194)', async ({ page }) => {
   const { errs, cells } = await scene(page);
   const id = await page.evaluate((cell) => {
     const k = document.getElementById(cell); window.deselectAll(); k.classList.add('selected'); window._activeFrame = k;
@@ -56,9 +56,10 @@ test('C26b px 로 칸보다 넓은 에셋(700px) = 칸에 안 깎임(넘침 허�
     a.style.width = '700px'; a.style.height = '200px'; a.style.marginLeft = ''; a.style.marginRight = ''; return a.id;
   }, cells[0]);
   await raf(page);
-  const r = await page.evaluate((id) => { const a = document.getElementById(id), k = a.closest('[data-grid-cell="true"]'), s = a.getBoundingClientRect().width / a.offsetWidth; return { w: Math.round(a.offsetWidth), cellW: Math.round(k.getBoundingClientRect().width / s), sw: a.style.width }; }, id);
+  const r = await page.evaluate((id) => { const a = document.getElementById(id), k = a.closest('[data-grid-cell="true"]'), cs = getComputedStyle(k), s = a.getBoundingClientRect().width / a.offsetWidth;
+    return { w: Math.round(a.offsetWidth), inner: Math.round(k.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), cellW: Math.round(k.getBoundingClientRect().width / s), sw: a.style.width }; }, id);
   expect(r.cellW < 700, `[전제] 칸이 700 보다 좁음 ${JSON.stringify(r)}`).toBe(true);
-  expect({ w: r.w, sw: r.sw }, 'C26b 그려진 너비 700 · 저장 700px').toEqual({ w: 700, sw: '700px' });
+  expect({ fits: r.w <= r.inner + 1, sw: r.sw }, `C26b 그려진 ${r.w} ≤ 칸 안 ${r.inner} · 저장 ${r.sw}`).toEqual({ fits: true, sw: '700px' });
   expect(errs).toEqual([]);
 });
 

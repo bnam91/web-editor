@@ -2,8 +2,8 @@
  *   칸 안 블럭 늘리기 중 칸 테두리 닿으면 «턱»(잠깐 멈춤) → 더 끌면 넘어감 · 넘어간 동안 칸 넘침 표시(가이드 · smart-guides 꼴) · 프레임 블럭도 같은 턱 · ⌥ = 턱 끔
  *   저장 = 놓은 값 그대로(턱은 끄는 동안만)
  *   D1 턱: 에셋 se 손잡이를 칸 안쪽 오른 테두리 «넘어» 화면 4px 까지 끄는 동안 = 블럭 오른 변이 테두리에 멈춤(±1)
- *   D2 넘음: 화면 30px 넘어 끄는 동안 = 블럭 오른 변이 테두리 넘음(>20) · 넘침 표시(.smart-guide) 있음 · 놓은 뒤 저장 width px = 그려진 너비(놓은 값 그대로 · 테두리로 안 깎음)
- *   D3 ⌥: ⌥ 누른 채 4px 넘어 = 멈춤 없음(오른 변 ≈ 테두리 + 4)
+ *   D2(13194 로 바뀜) 화면 30px 넘어 끌어도 = 칸 끝에서 멈춤 · 넘음 0 · 넘침 표시 0 · 놓은 뒤 저장 px = 그려진 너비 · 칸 안
+ *   D3(지디 판정) ⌥: 테두리 4px 안쪽 = 안 붙음 · 30px 넘어 = 칸 끝 넘지 않음(⌥ = 붙음만 끔 · 막힘 그대로)
  *   D4 프레임: 일반 프레임 안 에셋 · 같은 D1(프레임 안쪽 오른 테두리에서 멈춤)
  *   ⚠옮기기(이동) 턱은 안 잼 — 칸 안 이동은 HTML5 끌기라 끄는 동안 블럭이 안 움직임(놓을 때만) · 잴 길 정해지면 덧
  *   준비(evaluate) · 고름 = 진짜 클릭 두 번(칸 9470 ① · 프레임 97 — B안 뒤집음) · 손잡이 = page.mouse 진짜 끌기 · ⛔고정 대기 0 */
@@ -63,17 +63,21 @@ test('D1 칸 — 오른 테두리 넘어 화면 4px 까지 끄는 동안 = 오�
   expect(Math.abs(held.br - held.ir) <= 1, `D1 끄는 동안 오른 변 ${held.br.toFixed(1)} · 테두리 ${held.ir.toFixed(1)}`).toBe(true);
   expect(s.errs).toEqual([]);
 });
-test('D2 칸 — 30px 넘어 끌면 넘어감 · 넘침 표시 · 놓은 값 그대로 저장(px · 테두리로 안 깎음)', async ({ page }) => {
+/* D2 기대 바뀜(현빈 13194 «칸 밖으로 나갈 일은 거의 없긴 해» · 지디 96 정리 · 대성 261208): 13135 (가) «더 끌면 넘어감 + 넘침 표시» 거둠 → 칸 끝에서 멈추는 자석까지만 · 더 끌어도 칸 밖 0 · 넘침 표시 0 */
+test('D2 칸 — 30px 넘어 끌어도 칸 끝에서 멈춤 · 넘음 0 · 넘침 표시 0 · 놓은 뒤 저장 px = 그려진 너비(근거 13194)', async ({ page }) => {
   const s = await scene(page); await pick(page, false);
   const { held, after } = await pull(page, s, 30);
-  expect({ over: held.br - held.ir > 20, mark: held.guide > 0 }, `D2 끄는 동안 넘음 ${(held.br - held.ir).toFixed(1)}px · 표시 ${held.guide}`).toEqual({ over: true, mark: true });
-  expect({ px: /^\d+(\.\d+)?px$/.test(after.sw), same: Math.abs(parseFloat(after.sw) - after.w) <= 1, past: after.br - after.ir > 20 }, `D2 놓은 뒤 저장 ${after.sw} · 그려진 ${after.w.toFixed(1)}`).toEqual({ px: true, same: true, past: true });
+  expect({ stop: held.br - held.ir <= 1, overflowMark: await page.evaluate(() => document.querySelectorAll('.fg-overflow, [data-fg-overflow], .smart-guide.overflow').length) }, `D2 끄는 동안 테두리 넘음 ${(held.br - held.ir).toFixed(1)}px`).toEqual({ stop: true, overflowMark: 0 });
+  expect({ px: /^\d+(\.\d+)?px$/.test(after.sw), same: Math.abs(parseFloat(after.sw) - after.w) <= 1, inside: after.br - after.ir <= 1 }, `D2 놓은 뒤 저장 ${after.sw} · 그려진 ${after.w.toFixed(1)}`).toEqual({ px: true, same: true, inside: true });
   expect(s.errs).toEqual([]);
 });
-test('D3 칸 — ⌥ 누른 채 4px 넘어 = 턱 없음(오른 변 ≈ 테두리 + 4)', async ({ page }) => {
+/* D3 기대 바뀜(지디 D3 판정 · 근거 «13194 · ⌥ 는 붙음만 끔 · Figma ⌥ 스냅 끔 꼴»): ⌥ = 자석 붙는 힘만 끔 · 칸 끝 막힘은 그대로 */
+test('D3 칸 — ⌥ 누른 채 테두리 4px 안쪽 = 안 붙음(≈ 테두리 − 4) · ⌥ 누른 채 30px 넘어 = 칸 끝 넘지 않음', async ({ page }) => {
   const s = await scene(page); await pick(page, false);
-  const { held } = await pull(page, s, 4, { alt: true });
-  expect(Math.abs(held.br - (held.ir + 4)) <= 1.5, `D3 ⌥ 끄는 동안 오른 변 ${held.br.toFixed(1)} · 테두리+4 ${(held.ir + 4).toFixed(1)}`).toBe(true);
+  const a = await pull(page, s, -4, { alt: true });
+  expect(Math.abs(a.held.br - (a.held.ir - 4)) <= 1.5, `D3 ⌥ 4px 안쪽 오른 변 ${a.held.br.toFixed(1)} · 테두리−4 ${(a.held.ir - 4).toFixed(1)}(붙으면 빨강)`).toBe(true);
+  const b = await pull(page, s, 30, { alt: true });
+  expect(b.held.br - b.held.ir <= 1, `D3 ⌥ 30px 넘어 오른 변 ${b.held.br.toFixed(1)} · 테두리 ${b.held.ir.toFixed(1)}(넘으면 빨강)`).toBe(true);
   expect(s.errs).toEqual([]);
 });
 test('D4 프레임 — 일반 프레임 안 에셋도 같은 턱(프레임 안쪽 오른 테두리에서 멈춤)', async ({ page }) => {
