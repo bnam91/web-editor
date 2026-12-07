@@ -52,10 +52,11 @@ test('G2 [지킴] 값 = 그려진 값 — Padding 가로 = 블럭 바깥 · 태�
 test('G3 [지킴] 옛 저장본 열기 — 두 칸 값 그대로 · 저장 바이트 그대로', async ({ page }) => {
   const { errs } = await scene(page, OLD);
   const r = await page.evaluate(() => {
-    const before = document.getElementById('tbOld').outerHTML;
+    const keep = (tb) => JSON.stringify({ tb: tb.getAttribute('style'), pill: tb.querySelector('.tb-label').getAttribute('style'), data: { ...tb.dataset } });   // 저장 값 = 블럭·알약 style + data-*(고름 표식·class 는 열기 때 붙는 것이라 뺌)
+    const before = keep(document.getElementById('tbOld'));
     const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.();
     const tb = document.getElementById('tbOld'); window.deselectAll?.(); window.selectBlock?.(tb.id); window.showTextProperties(tb);
-    return { ph: document.getElementById('txt-ph-number').value, padx: document.getElementById('txt-label-padx-number').value, same: tb.outerHTML === before };
+    return { ph: document.getElementById('txt-ph-number').value, padx: document.getElementById('txt-label-padx-number').value, same: keep(tb) === before };
   });
   expect(r, '★옛 저장본을 다시 열었는데 바깥·안쪽 값이 바뀌었거나 바이트가 달라짐').toEqual({ ph: '12', padx: '22', same: true });
   expect(errs, errs.join(' | ')).toEqual([]);
