@@ -73,6 +73,10 @@
 .prop-sec-body > :nth-last-child(1 of :not([hidden])) > :not([hidden], [style*="display:none"], [style*="display: none"]):not(:has(~ :not([hidden], [style*="display:none"], [style*="display: none"]))) { margin-bottom: 0; }
 /* ⑰ 몸에 보이는 자식이 없는 펼친 절(Stroke 끔 · 효과 0 · 머리만 절) — 아래 여백 0 ⇒ 머리 위아래가 --ui-sec-head-py 로 대칭(손잡이 가운데) */
 .prop-section[data-sec]:not(:has(> .prop-sec-body > :not([hidden], [style*="display:none"], [style*="display: none"]))) { padding-bottom: 0; }
+/* 13143 — 몸 있는 절이 공용 접기(wireFolds = 몸 자체 hidden)로 접히면 아래 여백 = space-2 하나(8910 표준 h45 · ⑰ 빈 몸 0 과 갈림 = 숨은 몸 안에 보일 자식이 있나) */
+/*   둘째 줄 = 제 토글로 접는 Template·Export(탑 13143 여쭘1 판정 · JS 손 0) — 그 토글이 이미 남기는 aria-expanded="false" 를 표지로 · Stroke 끔(＋ 더하기)·Effects 0 은 안 걸림 */
+.prop-section[data-sec]:has(> .prop-sec-body[hidden] > :not([hidden], [style*="display:none"], [style*="display: none"])),
+.prop-section[data-sec]:has(> .prop-sec-head :is(#blk-tpl-toggle, #ss-tpl-toggle, #sec-tpl-toggle, #page-export-toggle)[aria-expanded="false"]) { padding-bottom: var(--ui-space-2); }
 /* 틀 절 몸 안의 옛 하위 절(.prop-section — 빌더가 절 통째를 줄 때) — 좌우 들임을 두 번 받지 않게(틀 절이 이미 들였다)
    ★R5(U6) — 둘째 줄: 그리드 _grdScopeWrap 이 옛 절을 [data-scope] 로 한 겹 감싼다(색 칸 133 < 149) */
 .prop-section[data-sec] > .prop-sec-body > .prop-section,
@@ -113,6 +117,7 @@
 .prop-kind-band-tools { display: flex; justify-content: flex-end; margin-top: var(--ui-space-1); }
 .panel-body > .prop-section.prop-sec-group { padding-bottom: var(--ui-sec-body-pb); padding-right: calc(var(--ui-space-2) + var(--ui-opt-col-w)); }
 .panel-body > .prop-section.prop-sec-group:last-child { padding-bottom: var(--ui-space-2); }
+.panel-body > .prop-section.prop-sec-group:not(:has(> .prop-section:not([hidden]))) { padding-bottom: var(--ui-space-2); }   /* 13143 — Layout 묶음 접힘(조각 다 hidden) = 위 접힌 절과 같은 space-2 */
 .prop-section.prop-sec-group > .prop-sec-head { margin-bottom: 0; margin-right: calc(-1 * var(--ui-opt-col-w)); }
 .prop-sec-sub-row { display: flex; align-items: center; justify-content: space-between; }   /* ②③(현빈 261122 · 시안 v11.6) — 하위 라벨(Size·Padding) 줄 = 라벨 높이만 · 옛 최소 높이(단추 높이) 안 가운데라 라벨→칸이 다른 줄의 두 배였다 → 아래 + * 의 --ui-space-1 하나 */
 .prop-sec-sub-row .prop-field-label { margin-bottom: 0; }
