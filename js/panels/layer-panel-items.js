@@ -108,6 +108,8 @@ function addLayerRename(nameSpan, targetEl, fallbackName, datasetKey = 'layerNam
       nameSpan.contentEditable = 'false';
       nameSpan.classList.remove('editing');
       const newName = nameSpan.textContent.trim() || fallbackName;
+      /* 현빈 13139 · 지디 99 ⓒ — 들어갔다 글자 안 바꾸고 나오면(Esc·바깥 클릭) 저장 0. 옛 길은 보이는 이름(칸 B•1)과 바탕 이름('Frame')이 달라 그대로 나와도 B•1 을 박았다 */
+      if (newName === orig.trim()) { nameSpan.textContent = orig; return; }
       nameSpan.textContent = newName;
       if (newName !== fallbackName) {
         targetEl.dataset[datasetKey] = newName;
@@ -885,7 +887,8 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
         ? layerIcons[shapeKey]
         : `<svg class="layer-item-icon" viewBox="1.5 1.5 13 13" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M5.5 3a.5.5 0 0 1 .5.5V5h4V3.5a.5.5 0 0 1 1 0V5h1.5a.5.5 0 0 1 0 1H11v4h1.5a.5.5 0 0 1 0 1H11v1.5a.5.5 0 0 1-1 0V11H6v1.5a.5.5 0 0 1-1 0V11H3.5a.5.5 0 0 1 0-1H5V6H3.5a.5.5 0 0 1 0-1H5V3.5a.5.5 0 0 1 .5-.5m4.5 7V6H6v4z" clip-rule="evenodd"/></svg>`));
   const typeLabel = isGroup ? 'Group' : (isBanner ? 'Banner' : isBuzz ? 'Buzz' : (shapeKey ? (shapeTypeLbls[shapeKey] || 'Shape') : 'Frame'));
-  const defaultName = isGroup ? (ssEl.dataset.name || 'Group') : (isBanner ? 'Banner' : isBuzz ? 'Buzz' : (shapeKey ? (shapeTypeLbls[shapeKey] || 'Shape') : 'Frame'));
+  const defaultName = ssEl.dataset.gridCell === 'true' && window.frameGridCellLabel ? window.frameGridCellLabel(ssEl)   // 지디 99 ⓑ — 칸 = 지금 자리 이름(A•1)
+    : isGroup ? (ssEl.dataset.name || 'Group') : (isBanner ? 'Banner' : isBuzz ? 'Buzz' : (shapeKey ? (shapeTypeLbls[shapeKey] || 'Shape') : 'Frame'));
   const name = (ssEl.dataset.gridCell === 'true' && window.frameGridCellDisplayName ? window.frameGridCellDisplayName(ssEl) : ssEl.dataset.layerName) || defaultName;   // 12800 — 새 그리드 칸 = 보일 때만 A•1(자동 이름 꼴일 때 · data-layer-name 무변)
 
   wrapper.innerHTML = `${iconHtml}<span class="layer-item-name"></span><span class="layer-item-type">${typeLabel}</span>`;
