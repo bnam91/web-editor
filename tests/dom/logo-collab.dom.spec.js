@@ -58,6 +58,12 @@ async function setRange(page, id, v) {
   }, [id, v]);
 }
 async function toCount(page, n) {
+  /* ★기대 바뀜(219 RPQA-G1-COLLAB-01 · 차례 6 · 탑 261208) — 꺼짐이면 개수 칸 disabled(사람은 못 씀) → 켜는 길 = 콜라보 체크(켜면 2) · 그 뒤 개수 칸 */
+  if (n >= 2 && await page.evaluate(() => document.getElementById('asset-collab-count-num')?.disabled)) {
+    await page.evaluate(() => { const t = document.getElementById('asset-collab-toggle'); t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); });
+    await page.waitForFunction(() => (document.querySelector('#canvas .asset-block').dataset.collab || '1') !== '1');
+  }
+  if ((await page.evaluate(() => document.querySelector('#canvas .asset-block').dataset.collab || '1')) === String(n)) return;
   await setRange(page, 'asset-collab-count-num', n);   // ★기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 std128-w7 261126)
   await page.waitForFunction((n) => (document.querySelector('#canvas .asset-block').dataset.collab || '1') === String(n), n);
 }
