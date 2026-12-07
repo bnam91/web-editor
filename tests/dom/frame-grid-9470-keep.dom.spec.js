@@ -22,12 +22,11 @@ async function scene(page) {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
     const id = window.addFrameGrid({ cols: 2, rows: 1, colGap: 24, rowGap: 24, cellPad: 16 }); const h = document.getElementById(id);
-    const KIND = '.shape-block, .text-block, .asset-block';
+    const KIND = '.shape-block, .text-block';
     const put = (k, fn, nid) => { window.deselectAll(); window.selectSection(sec); window._activeFrame = h.children[k];
       const before = new Set(c.querySelectorAll(KIND)); fn(); const n = [...c.querySelectorAll(KIND)].find((e) => !before.has(e)); if (n) n.id = nid; };
     put(0, () => window.addTextBlock('body', { content: '칸 글' }), 'kT');
     put(1, () => window.addShapeBlock('rectangle'), 'kR');
-    put(1, () => { const cv = document.createElement('canvas'); cv.width = 120; cv.height = 80; cv.getContext('2d').fillRect(0, 0, 120, 80); window.addAssetBlock(null, { imgSrc: cv.toDataURL('image/png') }); }, 'kA');
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.();
     return id;
   });
@@ -77,6 +76,13 @@ test('S3 [지킴] 고름 풀면 손잡이 0', async ({ page }) => {
 
 test('S4 칸 안 그림 에셋 고름(진짜 클릭) = 그 그리드 열·행 손잡이 유지', async ({ page }) => {
   const s = await scene(page);
+  /* 에셋은 제 칸에(사각형과 한 칸이면 칸이 길어져 누를 점이 화면 밖 · 인텔 첫 판 [전제] 빨강) — 칸 0 의 글을 걷고 그 자리에 */
+  await page.evaluate((host) => { const h = document.getElementById(host), c = document.getElementById('canvas'), k = h.children[0];
+    k.querySelectorAll(':scope > *').forEach((x) => x.remove()); window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = k;
+    const cv = document.createElement('canvas'); cv.width = 120; cv.height = 80; cv.getContext('2d').fillRect(0, 0, 120, 80);
+    window.addAssetBlock(null, { imgSrc: cv.toDataURL('image/png') }); k.querySelector('.asset-block').id = 'kA';
+    window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; h.scrollIntoView({ block: 'center', behavior: 'instant' }); }, s.host);
+  await settle(page);
   await pickInner(page, s.host, 'kA');
   expect(await handles(page, s.host), '★손잡이 유지(에셋 길)').toEqual(WANT);
   expect(s.errs).toEqual([]);

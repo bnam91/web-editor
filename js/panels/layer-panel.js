@@ -825,6 +825,9 @@ export function syncLayerActive(sec) {
 }
 
 export function highlightBlock(block, layerItem) {
+  /* 현빈 13038 79 — 칸 안 콘텐츠 고름의 «모든» 길(글·에셋·도형·아이콘… 블럭마다 제 손잡이 길이 따로라 showHandlesFor 를 안 타는 길이 있었다 — 에셋 클릭 block-drag.js:1716)이
+     여기를 부른다(고름 → 레이어 줄 맞춤) ⇒ 그 그리드 열·행 손잡이 유지를 한 자리에서. 칸·호스트·그리드 밖 = frameGridHandlesForInner 가 아무것도 안 함 */
+  window.frameGridHandlesForInner?.(document.getElementById('ss-handles-overlay'), block);
   if (block && block.closest && block.closest('[data-layout="grid"]')) layerItem = _revealGridAncestors(block) || layerItem;   // P1.5 ⑵-b 칸 자동 펼침
   document.querySelectorAll('.layer-item').forEach(i => { i.classList.remove('active'); i.style.background = ''; });
   document.querySelectorAll('.layer-row-header.active').forEach(h => h.classList.remove('active'));
