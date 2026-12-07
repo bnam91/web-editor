@@ -61,10 +61,12 @@ test('G2 열·행 간격 −50(진짜 입력) = 칸이 50px 겹쳐 그려짐', a
 });
 test('G3 열 간격 −50 · Figma 내보내기 칸 자식 x 사이 = −50', async ({ page }) => {
   const s = await scene(page); await pickGrid(page, s.host); await typeGap(page, 'col', -50);
-  const gap = await page.evaluate((host) => { const j = window.buildFigmaExportJSON(null); let hit = null;
-    const walk = (n) => { if (!n || hit) return; const b = n.block || n; if (b && b.id === host && Array.isArray(b.children)) { const cs = b.children.filter((c) => c.block && c.block.noClip).sort((a, z) => a.x - z.x); if (cs.length >= 2) hit = cs[1].x - (cs[0].x + (cs[0].w || cs[0].block.width)); }
-      (b.children || n.children || []).forEach(walk); (n.sections || []).forEach(walk); };
-    (Array.isArray(j) ? j : [j]).forEach(walk); return hit; }, s.host);
+  /* 내보내기 걷기 = 다른 spec 꼴(frame-grid-9470-name · cell-frame-figma-width): 값마다 Object.values 로 · 호스트 노드 = id 같고 children 배열 · 칸 = children[].block.noClip */
+  const gap = await page.evaluate((host) => { const j = window.buildFigmaExportJSON(null); let hn = null;
+    const walk = (v) => { if (!v || typeof v !== 'object' || hn) return; if (Array.isArray(v)) return v.forEach(walk); if (v.id === host && Array.isArray(v.children)) { hn = v; return; } Object.values(v).forEach(walk); };
+    walk(j); if (!hn) return null;
+    const cs = hn.children.filter((c) => c && c.block && c.block.noClip).sort((a, z) => a.x - z.x);
+    return cs.length >= 2 ? cs[1].x - (cs[0].x + (cs[0].w || cs[0].block.width)) : null; }, s.host);
   expect(gap != null, '[전제] 내보내기에 그리드 칸 자식 둘').toBe(true);
   expect(Math.round(gap), 'G3 내보내기 칸 사이').toBe(-50);
   expect(s.errs).toEqual([]);

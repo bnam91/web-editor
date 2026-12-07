@@ -5,6 +5,9 @@
  *   K3 그리드 고르고 패널 높이 칸(#ss-height-num) 진짜 입력 = data-height 바뀜 · 행 손 0 · 진짜 ⌘Z 한 번 = 옛 data-height
  *   KB1 리뷰 B1 막음: 행 100+400 그리드 · 패널에 «300» 한 글자씩 진짜 입력 = 행 100+400 그대로(비율 손 0) · data-height 300
  *   KB3 리뷰 B3 막음: auto 두 행 + 옛 data-height 300 문서 열기 = 행 auto auto 그대로
+ *   2차 리뷰(53a418ecc · /tmp/review2-98-53a418ecc.md) 비차단 덧: KN1 H=600 · 내용 작은 auto 두 행 · 아래 손잡이 1px 진짜 끌기 = 행이 stretch 높이(≈300) px 로 안 굳음
+ *   KN2 그리드 + 글 여럿 고름(진짜 클릭 · ⇧클릭) 리사이즈 손잡이 진짜 끌기 = 그리드 호스트 style.height 안 박힘(data-height 꼴) · 뒤 그리드 편집(간격 진짜 입력)에도 보이는 높이 그대로
+ *   KN4 패널 높이 칸 비우고 Enter = data-height 걷힘
  *   «보이는 높이» = 호스트 내용 상자(offsetHeight − 위·아래 패딩) · 열기 = serializeProject → applyProjectData(진짜 여는 길) · 리뷰 전문 /tmp/review-98-a1cf70736.md · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -81,5 +84,40 @@ test('KB1 리뷰 B1 — 행 100+400 · 패널에 «300» 한 글자씩 진짜 �
 test('KB3 리뷰 B3 — auto 두 행 + 옛 data-height 300 문서 열기 = 행 auto auto 그대로', async ({ page }) => {
   const s = await oldDoc(page, { dh: 300, rows: ['auto', 'auto'] });
   expect((await look(page, s.host)).rows, 'KB3 행 auto 그대로').toEqual(['auto', 'auto']);
+  expect(s.errs).toEqual([]);
+});
+
+test('KN1 H=600 · 내용 작은 auto 두 행 · 아래 손잡이 1px 진짜 끌기 = 행이 stretch 높이 px 로 안 굳음', async ({ page }) => {
+  const s = await oldDoc(page, { dh: 600, rows: ['auto', 'auto'] });
+  const l0 = await look(page, s.host);
+  expect(Math.abs(l0.vis - 600) <= 1, `[전제] 보이는 600(min-height) ${JSON.stringify(l0)}`).toBe(true);
+  await pickGrid(page, s.host);
+  const h = await waitStableRect(page, '#ss-handles-overlay .ss-resize-handle.s');
+  await page.mouse.move(h.cx, h.cy); await page.mouse.down(); await page.mouse.move(h.cx, h.cy + 1, { steps: 2 }); await page.mouse.up(); await frames2(page);
+  const l1 = await look(page, s.host);
+  expect(l1.rows.every((t) => t === 'auto' || parseFloat(t) < 200), `KN1 행 ${JSON.stringify(l1.rows)}(stretch ≈300 px 로 굳으면 빨강)`).toBe(true);
+  expect(s.errs).toEqual([]);
+});
+test('KN2 그리드 + 글 여럿 고름 리사이즈 = 호스트 style.height 안 박힘 · 뒤 그리드 편집에도 보이는 높이 그대로', async ({ page }) => {
+  const s = await oldDoc(page, { rowPx: 100, dh: null });
+  await page.evaluate(() => { const c = document.getElementById('canvas'), sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null; const b = new Set(c.querySelectorAll('.text-block')); window.addTextBlock('body', { content: '옆 글' }); [...c.querySelectorAll('.text-block')].find((e) => !b.has(e)).id = 'tX'; window.deselectAll(); });
+  await settle(page);
+  await pickGrid(page, s.host);
+  const t = await waitStableRect(page, '#tX'); await page.keyboard.down('Shift'); await page.mouse.click(t.cx, t.cy); await page.keyboard.up('Shift'); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected') && document.getElementById('tX').classList.contains('selected'), s.host), '[전제] 그리드 + 글 여럿 고름').toBe(true);
+  const hd = await waitStableRect(page, '#ss-handles-overlay .ss-resize-handle.se');
+  await page.mouse.move(hd.cx, hd.cy); await page.mouse.down(); await page.mouse.move(hd.cx + 20, hd.cy + 40, { steps: 6 }); await page.mouse.up(); await frames2(page);
+  const l1 = await look(page, s.host);
+  expect(l1.inlineH, `KN2 호스트 style.height 안 박힘 ${JSON.stringify(l1)}`).toBe('');
+  await page.evaluate(() => window.deselectAll()); await pickGrid(page, s.host);
+  const gap = page.locator('#ss-grid-colgap'); await gap.scrollIntoViewIfNeeded(); await gap.click({ clickCount: 3 }); await page.keyboard.type('20'); await page.keyboard.press('Enter'); await frames2(page);
+  expect(Math.abs((await look(page, s.host)).vis - l1.vis) <= 1, 'KN2 그리드 편집 뒤 보이는 높이 그대로').toBe(true);
+  expect(s.errs).toEqual([]);
+});
+test('KN4 패널 높이 칸 비우고 Enter = data-height 걷힘', async ({ page }) => {
+  const s = await oldDoc(page, { rowPx: 100, dh: 320 });
+  const box = await pickGrid(page, s.host);
+  await box.click({ clickCount: 3 }); await page.keyboard.press('Backspace'); await page.keyboard.press('Enter'); await frames2(page);
+  expect((await look(page, s.host)).dh, 'KN4 data-height 걷힘').toBe('');
   expect(s.errs).toEqual([]);
 });
