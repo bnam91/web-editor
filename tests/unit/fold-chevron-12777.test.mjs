@@ -50,3 +50,18 @@ test('C3 wireFolds 누름 = 그림도 셰브론으로 뒤집힘', () => {
   onClick();
   assert.ok(btn.innerHTML.includes(`d="${DN}"`), `★접은 뒤 그림이 아래 셰브론이 아니다: ${btn.innerHTML}`);
 });
+
+/* C4(탑 ③ · 현빈 12777 «절마다 토글» 전부) — 머리 여닫이(aria-expanded · 몸 hidden 토글) 그림 = 같은 셰브론 바이트 — Template·Export 여닫이 단추 넷 벌
+ *   _panel-frame _P8/_M8(#blk-tpl-toggle) · prop-frame _TPL_P/_TPL_M(#ss-tpl-toggle) · prop-page _P8/_M8(#page-export-toggle) · prop-section _SEC_P8/_SEC_M8(#sec-export-toggle · #sec-tpl-toggle)
+ *   ⛔ 더하기 단추(Stroke·Effects ＋ · 칠 더하기)는 밖 — 손 0 */
+const TOGGLES = [['_panel-frame.js', '_P8', '_M8'], ['prop-frame.js', '_TPL_P', '_TPL_M'], ['prop-page.js', '_P8', '_M8'], ['prop-section.js', '_SEC_P8', '_SEC_M8']];
+test('C4 Template·Export 머리 여닫이 그림 = 그리드 셰브론 바이트(접힘 = 아래 · 펼침 = 위)', () => {
+  const dn = gridSvg('DN'), up = gridSvg('UP');
+  assert.ok(dn && up, '[전제] 그리드 접기 그림 상수');
+  for (const [f, p, m] of TOGGLES) {
+    const src = rd(f), get = (n) => (src.match(new RegExp(`const ${n} = '([^']+)'`)) || [])[1];
+    assert.ok(get(p) && get(m), `[전제] ${f} ${p}/${m} 상수를 찾았다`);
+    assert.equal(get(p), dn, `★${f} ${p}(접힘) ≠ 아래 셰브론`);
+    assert.equal(get(m), up, `★${f} ${m}(펼침) ≠ 위 셰브론`);
+  }
+});
