@@ -56,8 +56,8 @@ test('C26b px 로 칸보다 넓은 에셋(700px) = 칸 폭으로 줄어 그려�
     a.style.width = '700px'; a.style.height = '200px'; a.style.marginLeft = ''; a.style.marginRight = ''; return a.id;
   }, cells[0]);
   await raf(page);
-  const r = await page.evaluate((id) => { const a = document.getElementById(id), k = a.closest('[data-grid-cell="true"]'), cs = getComputedStyle(k), s = a.getBoundingClientRect().width / a.offsetWidth;
-    return { w: Math.round(a.offsetWidth), inner: Math.round(k.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), cellW: Math.round(k.getBoundingClientRect().width / s), sw: a.style.width }; }, id);
+  const r = await page.evaluate((id) => { const a = document.getElementById(id), k = a.closest('[data-grid-cell="true"]'), cs = getComputedStyle(k);   // 레이아웃 px 만(offsetWidth · clientWidth) — 화면 px 0(dom-screen-px-census Z3)
+    return { w: a.offsetWidth, inner: Math.round(k.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), cellW: k.offsetWidth, sw: a.style.width }; }, id);
   expect(r.cellW < 700, `[전제] 칸이 700 보다 좁음 ${JSON.stringify(r)}`).toBe(true);
   expect({ fits: r.w <= r.inner + 1, sw: r.sw }, `C26b 그려진 ${r.w} ≤ 칸 안 ${r.inner} · 저장 ${r.sw}`).toEqual({ fits: true, sw: '700px' });
   expect(errs).toEqual([]);
