@@ -109,3 +109,23 @@ test('S3b 호스트 오른쪽 끝 = 오른쪽 패널 근처 · 열 [+] ∩ #pane
   expect({ area: r.area, inHost: r.inHost, hits: r.hits, grew }, `S3b [+] ${JSON.stringify(r.add)} · 패널 ${JSON.stringify(r.bar)} · 호스트 ${JSON.stringify(r.host)}`).toEqual({ area: 0, inHost: true, hits: true, grew: true });
   expect(errs).toEqual([]);
 });
+
+/* S3c — 미카사 121 120 ③ 덧(실앱 5px 겹침) · 네갭 87f80641c·2330620a9 구멍 = [+] 처음 자리가 툴바 «밖»(아래)이라 막는 상자 목록에 안 듦 · 대성 261208 · 바탕 688a01057
+   줌 150% · 호스트 아래 끝이 하단 툴바 아래 끝보다 아래(호스트 위 끝은 툴바 위 끝보다 위) → 행 [+] ∩ #floating-panel = 0 · 호스트 안 · 진짜 클릭 맞힘(행 +1) */
+test('S3c 줌 150% · 그리드 아래 끝 > 하단 툴바 아래 끝 · 행 [+] ∩ 하단 툴바 = 0 · 호스트 안쪽 · 진짜 클릭 맞힘', async ({ page }) => {
+  const { errs, host } = await gridScene(page, { width: 1440, height: 900 });
+  const near = await page.evaluate(async (host) => {
+    window.applyZoom?.(150); const h = document.getElementById(host);
+    h.dataset.gridRows = JSON.stringify([{ s: '240px' }, { s: '240px' }]); window.applyFrameGrid(h);   // 차림 — 줌 150 에서 툴바 위·아래 끝을 다 걸칠 높이
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const t = document.getElementById('floating-panel').getBoundingClientRect();
+    const sc = h.closest('#canvas-wrap, .canvas-wrap') || document.scrollingElement; sc.scrollTop += h.getBoundingClientRect().bottom - (t.bottom + 40);   // 호스트 아래 끝 = 툴바 아래 끝 + 40
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const b = h.getBoundingClientRect(); return { ht: Math.round(b.top), hb: Math.round(b.bottom), tt: Math.round(t.top), tb: Math.round(t.bottom), vh: innerHeight };
+  }, host);
+  await settle(page);
+  expect({ below: near.hb > near.tb, topAbove: near.ht < near.tt - 60 }, `[전제] 호스트 아래 끝 > 툴바 아래 끝 · 위 끝은 툴바 위 ${JSON.stringify(near)}`).toEqual({ below: true, topAbove: true });
+  const { r, grew } = await plusCheck(page, host, 'row', '#floating-panel');
+  expect({ area: r.area, inHost: r.inHost, hits: r.hits, grew }, `S3c [+] ${JSON.stringify(r.add)} · 툴바 ${JSON.stringify(r.bar)} · 호스트 ${JSON.stringify(r.host)}`).toEqual({ area: 0, inHost: true, hits: true, grew: true });
+  expect(errs).toEqual([]);
+});
