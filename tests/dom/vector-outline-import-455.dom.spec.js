@@ -50,7 +50,7 @@ test('I2 ★가져온 칠만 SVG — ＋ = 키 둘 · 렌더 stroke · 저장 ·
   const errs = await scene(page, importFill, FILL_SVG);
   await pick(page);
   await expect(page.locator('#vb-stroke-on'), '★Stroke ＋ 단추 있음').toHaveCount(1, { timeout: 3000 });
-  await page.locator('label:has(#vb-stroke-on)').click();
+  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
   const on = await vstate(page);
   expect({ key: !!on.key, w: Number(on.w) > 0, stroked: on.stroked }, '★＋ = 두 키 · 렌더 모양에 stroke').toEqual({ key: true, w: true, stroked: true });
   expect(await savedV(page), '★저장본에 두 키').toMatch(/data-vb-outline-w="[^"]+"/);
@@ -88,7 +88,7 @@ test('I4 ★가져온 칠만 펜 벡터 — 점 바꿈(updateVectorBlock penNode
   const errs = await scene(page, importFill, FILL_SVG);
   await pick(page);
   await expect(page.locator('#vb-stroke-on'), '★Stroke ＋ 단추 있음').toHaveCount(1, { timeout: 3000 });
-  await page.locator('label:has(#vb-stroke-on)').click();
+  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
   const on = await vstate(page);
   expect(!!on.key, '[전제] ＋ = 키').toBe(true);
   await page.evaluate(() => { const b = document.getElementById('V'); const n = JSON.parse(b.dataset.penNodes); n[0] = { ...n[0], x: n[0].x + 1 }; window.updateVectorBlock('V', { penNodes: JSON.stringify(n) }); });
@@ -118,7 +118,7 @@ test('D3 ★패널에서 상자를 키우면 외곽선 굵기 상한도 따라 �
   const errs = await sceneSvg(page, FILL_SVG, 20, 20);
   await pick(page);
   await expect(page.locator('#vb-stroke-on'), '★Stroke ＋ 단추 있음').toHaveCount(1, { timeout: 3000 });
-  await page.locator('label:has(#vb-stroke-on)').click();
+  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
   for (const id of ['#vb-w', '#vb-h']) { await page.locator(id).fill('100'); await page.locator(id).press('Enter'); }
   await expect.poll(() => page.evaluate(() => [document.getElementById('V').dataset.w, document.getElementById('V').dataset.h].join('×')), '[전제] 상자 100×100').toBe('100×100');
   await page.locator('#vb-stroke-width').fill('30'); await page.locator('#vb-stroke-width').press('Enter');
@@ -130,7 +130,7 @@ test('I5 ★칠만 펜에 외곽선 → 패스 편집으로 앵커 끌기 = 키 
   const errs = await scene(page, importFill, FILL_SVG);
   await pick(page);
   await expect(page.locator('#vb-stroke-on'), '★Stroke ＋ 단추 있음').toHaveCount(1, { timeout: 3000 });
-  await page.locator('label:has(#vb-stroke-on)').click();
+  await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
   const on = await vstate(page);
   expect(!!on.key, '[전제] ＋ = 키').toBe(true);
   const n0 = await page.evaluate(() => document.getElementById('V').dataset.penNodes);
