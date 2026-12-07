@@ -315,7 +315,7 @@ test('P8 옵션 칼럼 — 상하패딩 숫자 끝 = 좌우패딩 숫자 끝 · 
 test('P9 Stroke ＋ 누르면 두께·색·위치가 펼쳐지고 단추가 − · 다시 누르면 머리만 / Effects ＋ 에서 고르면 카드가 생긴다', async ({ page }) => {
   const errs = await scene(page);
   await open(page, 'text-block', 'addTextBlock');
-  const add = page.locator('#txt-stroke-section label.prop-sec-add');
+  const add = page.locator('#txt-stroke-section > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');   // ★기대 바뀜(366 A · 0ea47e216 Stroke ＋ 숨김 · 27c228dd0 와 같은 길) — 범위 안 = 보이는 머리 단추(접기 토글 · 585bb56f9 체크박스 따라감) · 범위 밖 = 옛 ＋ label · 누르는 손잡이만 바뀜 · ＋/− 그림 단언 그대로
   const icon = () => page.evaluate(() => { const l = document.querySelector('#txt-stroke-section label.prop-sec-add'); const v = (c) => getComputedStyle(l.querySelector(c)).display !== 'none'; return { plus: v('.prop-sec-add-plus'), minus: v('.prop-sec-add-minus') }; });
   await expect(page.locator('#txt-stroke-controls'), '[전제] Stroke 꺼짐 = 머리만').toBeHidden();
   expect(await icon(), '★꺼진 Stroke 머리가 ＋ 가 아니다').toEqual({ plus: true, minus: false });

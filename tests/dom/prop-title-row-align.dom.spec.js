@@ -41,7 +41,7 @@ const readRows = (page) => page.evaluate(() => {
   const out = [];
   for (const row of document.querySelectorAll('#panel-right .prop-section-title-row')) {
     const title = row.querySelector('.prop-section-title');
-    const ctl = [...row.children].find((c) => c !== title);
+    const ctl = [...row.children].find((c) => c !== title && c.getClientRects().length);   // ★366 A 자 고침(0ea47e216 Stroke ＋ 숨김 · 0bc1f6128 V1 과 같은 길) — 숨긴 옛 ＋(display none · 상자 0 → −802.5) 말고 «보이는 첫 손잡이» · 양성대조 PD1
     if (!title || !ctl) continue;
     const rg = document.createRange(); rg.selectNodeContents(title);
     const g = rg.getBoundingClientRect(), tb = title.getBoundingClientRect(), cb = ctl.getBoundingClientRect();
@@ -223,6 +223,20 @@ test('D0b ★계측기 양성대조 — 비대칭 padding 장면에서 글자 �
   console.log('[D0b] 계측기 자기장면: ' + JSON.stringify(r));
   expect(r.dGlyph, '★글자 자는 비대칭 8/4 를 −2.00 으로 ★잡아낸다 — 이 자는 죽지 않았다').toBeCloseTo(-2, 2);
   expect(r.dBox, '⛔상자 자는 같은 장면에서 0.00 — ★항등식이라 판정에 쓸 수 없다').toBeCloseTo(0, 2);
+  expect(errs).toEqual([]);
+});
+
+/* PD1 양성대조(366 A 자 고침 — readRows «보이는 첫 손잡이»): Stroke 머리 보이는 손잡이를 3px 내리면 D1 자가 0.5px 넘게 잡는다(숨긴 ＋ 를 재던 자는 못 잡음) */
+test('PD1 양성대조 — 텍스트 Stroke 머리 보이는 손잡이 3px 내리면 D1 자가 잡음', async ({ page }) => {
+  const errs = await setup(page);
+  await addBodyText(page);
+  const at = async () => (await settled(page, readRows, 'PD1')).find((r) => r.sec === 'txt-stroke-section');
+  const r0 = await at();
+  expect(r0, '[전제] Stroke 머리줄을 잰다').toBeTruthy();
+  await page.evaluate(() => { const row = document.querySelector('#txt-stroke-section .prop-section-title-row'); const t = row.querySelector('.prop-section-title'); const c = [...row.children].find((x) => x !== t && x.getClientRects().length); c.style.position = 'relative'; c.style.top = '3px'; });
+  const r1 = await at();
+  console.log('[PD1]', r0.ctl, r0.dGlyph, '→', r1.ctl, r1.dGlyph);
+  expect(Math.abs(r1.dGlyph - r0.dGlyph), '★PD1 손잡이 3px 옮겼는데 자가 못 잡음').toBeGreaterThan(TOL);
   expect(errs).toEqual([]);
 });
 
