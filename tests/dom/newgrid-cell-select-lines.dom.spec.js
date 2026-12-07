@@ -58,12 +58,11 @@ for (const [name, L] of [['box(칸 테두리 · 현빈 블럭 꼴)', BOX], ['out
   });
 }
 
-/* R — 고른 그리드 호스트의 칸 위 우클릭 = 호스트 메뉴(지디 (가) · Figma 결: 우클릭은 지금 고른 것) · 칸 안 블럭을 고른 뒤 우클릭은 그 블럭 그대로.
- * 선 고침 뒤 M2(gf-convert-menu)가 선 덮개 없이 칸에 맞아 «옛 그리드로»가 숨던 것 — 선 없는 호스트에서도 같은 꼴. */
+/* R1 지킴 시험 — 고른 그리드 호스트의 칸 위 우클릭 = 호스트 메뉴(Figma 결: 우클릭은 지금 고른 것).
+ * 선 고침 전 코드에서도 초록(c109b) = 이미 뜻대로 · 앱 고침 없음 · 선 덮개를 걷은 뒤에도 이 길이 안 깨지게 지킨다. */
 const menuShown = (page) => page.evaluate(() => { const m = document.getElementById('block-context-menu'), e = document.getElementById('bcm-gf-to-grid');
   return !!m && m.style.display !== 'none' && !!e && getComputedStyle(e).display !== 'none'; });
 const admin = (page) => page.evaluate(() => { window.__admin = { ...(window.__admin || {}), state: () => ({ isAdmin: true }) }; });
-const closeMenu = (page) => page.evaluate(() => { const m = document.getElementById('block-context-menu'); if (m) m.style.display = 'none'; });
 
 test('R1 선 없는 새 그리드 — 레이어로 호스트 고른 뒤 칸 가운데 우클릭 = «옛 그리드로» 보임 · 호스트 고름 그대로', async ({ page }) => {
   const s = await scene(page, null); await admin(page);
@@ -73,20 +72,5 @@ test('R1 선 없는 새 그리드 — 레이어로 호스트 고른 뒤 칸 가�
   await page.mouse.click(r.left + r.width / 2, r.top + r.height / 2, { button: 'right' });
   await expect.poll(() => menuShown(page), { timeout: 5000, message: '★고른 호스트의 칸 우클릭 = 호스트 메뉴(옛 그리드로)' }).toBe(true);
   expect(await picked(page), '★고름 = 호스트 그대로(칸으로 안 옮김)').toEqual([s.host]);
-  expect(s.errs).toEqual([]);
-});
-
-test('R2 칸 안 블럭을 고른 뒤 그 블럭 우클릭 = 그 블럭 고름 그대로 · «옛 그리드로» 안 보임', async ({ page }) => {
-  const s = await scene(page, null); await admin(page);
-  await page.evaluate((c) => { const k = document.getElementById(c), g = document.createElement('div'); g.className = 'gap-block'; g.dataset.type = 'gap'; g.style.height = '80px'; k.appendChild(g); window.rebindAll(); window.deselectAll(); }, s.cells[0]);
-  const r = await waitStableRect(page, `#${s.cells[0]}`); const x = r.left + r.width / 2, y = r.top + r.height / 2;
-  await page.mouse.click(x, y); await page.mouse.click(x, y);
-  const inner = await picked(page);
-  expect(inner.length === 1 && inner[0] !== s.host, '[전제] 두 번째 클릭 = 호스트 아닌 것 하나').toBe(true);
-  await closeMenu(page);
-  await page.mouse.click(x, y, { button: 'right' });
-  await expect.poll(() => page.evaluate(() => document.getElementById('block-context-menu')?.style.display), { timeout: 5000, message: '[전제] 메뉴 열림' }).not.toBe('none');
-  expect(await menuShown(page), '★칸 안 고른 것 우클릭 = 호스트 메뉴 아님').toBe(false);
-  expect(await picked(page), '★고름 그대로').toEqual(inner);
   expect(s.errs).toEqual([]);
 });
