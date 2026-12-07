@@ -291,9 +291,12 @@ export function ensureFrameGridCells(host) {
   return n;
 }
 
-/** 열·행 수 바꾸기(패널 숫자 칸 · P2 ②). 늘리면 새 track(열 1fr · 행 auto) + 빈 칸 · 줄이면 밖으로 나간 칸을 뺀다(합친 칸은 안으로 줄임).
+/** 열·행 수 바꾸기(패널 숫자 칸 · P2 ②). 늘리면 새 track(열 = 지금 fr 열 평균 · fr 열 없으면 1fr(12895 ③ⓐ) · 행 = 직전 행(12690)) + 빈 칸 · 줄이면 밖으로 나간 칸을 뺀다(합친 칸은 안으로 줄임).
  *  옛 그리드와 같은 규약: 잘려 나간 칸의 내용은 지워지고 ⌘Z 가 되돌린다(부르는 쪽이 바꾸기 «전·뒤»를 찍는다).
  *  반환 = { ok, removed: 뺀 칸 수, lost: 내용이 있던 칸 수 } · 범위 밖이면 { ok:false }. */
+/* 12895 ③ 지디 리뷰(ff34bcfc1) — fr 숫자는 소수 넷째(둘째면 1200px 짝 끌기가 ≈6px 계단) · 바닥 FR_EPS(0fr·음수 = _colTrack 거절 → 열 빠지고 뒤 칸 밀림) */
+const FR_EPS = 0.0001;
+const _r4 = (v) => Math.round(v * 10000) / 10000;
 export function frameGridResize(host, nCols, nRows) {
   if (!isFrameGridHost(host)) return { ok: false };
   const C = Number(nCols), R = Number(nRows);
@@ -302,7 +305,7 @@ export function frameGridResize(host, nCols, nRows) {
   const seed = _newRowSeed(host, g, R);   // [+] 새 행 = 직전 행 높이·칸 꾸밈(12690)
   /* 12895 ③ⓐ — 새 열 = 옛 fr 열 평균(옛 끌기가 남긴 357.97fr 334.03fr 꼴에 '1fr' 를 붙이면 새 열 ≈ 1px) · 넣을 때만 · 옛 열 글자 손 0 */
   const frs = g.cols.filter((x) => x.endsWith('fr')).map(parseFloat);
-  const newCol = frs.length ? `${Math.round((frs.reduce((a, b) => a + b, 0) / frs.length) * 100) / 100}fr` : '1fr';
+  const newCol = frs.length ? `${Math.max(FR_EPS, _r4(frs.reduce((a, b) => a + b, 0) / frs.length))}fr` : '1fr';   // 바닥 = 0fr 은 _colTrack 이 못 읽어 열이 빠진다(지디 리뷰 ff34bcfc1 ②)
   const cols = g.cols.slice(0, C); while (cols.length < C) cols.push(newCol);
   const rows = g.rows.slice(0, R); while (rows.length < R) rows.push(seed.track);
   host.dataset.gridCols = JSON.stringify(cols.map(s => ({ s })));
@@ -948,17 +951,17 @@ function _onGutterDown(e, host, axis, i) {
     if (axis === 'col') {
       const pair = sizes[i] + sizes[i + 1];
       const a = Math.max(MIN, Math.min(pair - MIN, sizes[i] + d));
-      const r2 = (v) => Math.round(v * 100) / 100;
       let out;
-      if (tr0[i]?.endsWith('fr') && tr0[i + 1]?.endsWith('fr')) {
+      const fSum = tr0[i]?.endsWith('fr') && tr0[i + 1]?.endsWith('fr') ? parseFloat(tr0[i]) + parseFloat(tr0[i + 1]) : NaN;
+      if (fSum >= 2 * FR_EPS) {
         /* 12895 ③ⓑ — 두 fr 열의 fr 합을 지키며 나눔 = 다른 열 글자·너비 손 0 · px 숫자를 fr 로 남기지 않음 */
-        const f = parseFloat(tr0[i]) + parseFloat(tr0[i + 1]), fa = Math.min(f - 0.01, Math.max(0.01, r2(f * a / pair)));   // 0fr 은 못 읽는 열(_colTrack) — 양쪽 최소 0.01
-        out = tr0.slice(); out[i] = `${r2(fa)}fr`; out[i + 1] = `${r2(f - fa)}fr`;
+        const fa = Math.min(_r4(fSum - FR_EPS), Math.max(FR_EPS, _r4(fSum * a / pair)));   // 반올림 «뒤» 양쪽 바닥
+        out = tr0.slice(); out[i] = `${fa}fr`; out[i + 1] = `${Math.max(FR_EPS, _r4(fSum - fa))}fr`;
       } else {
-        /* px 열이 낀 짝 — 옛처럼 모두 «지금 px 비율» fr 로 · 단 합 = 열 수(평균 1fr)로 맞춤 */
+        /* px 열이 낀 짝(또는 짝 fr 합 < 2·FR_EPS) — 옛처럼 모두 «지금 px 비율» fr 로 · 단 합 = 열 수(평균 1fr)로 맞춤 */
         const next = sizes.slice(); next[i] = a; next[i + 1] = pair - a;
         const sum = next.reduce((x, y) => x + y, 0) || 1;
-        out = next.map((w) => `${r2(w * next.length / sum)}fr`);
+        out = next.map((w) => `${Math.max(FR_EPS, _r4(w * next.length / sum))}fr`);
       }
       host.dataset.gridCols = JSON.stringify(out.map((v) => ({ s: v })));
       applyFrameGrid(host);
