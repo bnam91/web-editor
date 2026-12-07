@@ -147,6 +147,14 @@ test('219 콜라보 꺼짐 = 개수 칸 disabled + 까닭 title · 체크 켜면
   expect(off.dis, '★꺼짐 = 개수 칸 disabled').toBe(true);
   expect(off.title, '★까닭 title «콜라보를 켜면…»').toMatch(/^콜라보를 켜면/);
   /* 켜기 = 체크 진짜 클릭(라벨 부품 · 사람 손) */
+  /* 합본 20bd636af(366 C 차례 5): Collab = special:* = Component 절 → Design 보기에선 숨김(rect 0 → 누름 점 (8,0) topbar) · 그럴 때만 Component 탭을 진짜 클릭해 연다 */
+  const hidden = () => page.evaluate(() => { const t = document.getElementById('asset-collab-toggle'), l = t && (t.closest('label') || t); return !l || !l.getClientRects().length || !l.getBoundingClientRect().height; });
+  if (await hidden()) {
+    const tp = await page.evaluate(() => { const b = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); if (!b || b.disabled) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    expect(tp, '전제: 체크가 숨었으면 Component 탭이 있고 살아 있다').not.toBeNull();
+    await clickAt(page, tp[0], tp[1], { sel: '[data-rp-tab="component"]' }, { label: 'Component 탭' });
+    await expect.poll(hidden, { message: '전제: Component 탭에서 콜라보 체크 보임' }).toBe(false);
+  }
   const [x, y] = await page.evaluate(() => { const t = document.getElementById('asset-collab-toggle'), l = t.closest('label') || t; l.scrollIntoView({ block: 'center' }); const r = l.getBoundingClientRect(); return [r.left + 8, r.top + r.height / 2]; });
   await clickAt(page, x, y, { sel: '[id="asset-collab-section"]' }, { label: '콜라보 체크' });
   await expect.poll(() => st().then((s) => s.collab), { message: '전제: 켜짐(collab ≥ 2)' }).not.toBe('1');
