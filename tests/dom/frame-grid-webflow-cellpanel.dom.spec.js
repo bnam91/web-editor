@@ -29,6 +29,7 @@ async function scene(page) {
 }
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 async function pickCell(page, id) {
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; }); await frames2(page);   // 고른 것 없음에서(옆 칸을 고른 채면 다른 칸 클릭 = 바로 그 칸 · 같은 층 — 지혜맥 9ddcbbdb5 C2 둘째 pickCell)
   const r = await waitStableRect(page, `#${id}`);
   const p = { x: r.left + 6, y: r.top + 6 };
   /* 9470 ①(현빈 12784 · 12248 ⓐ 뒤집음) — 칸 고르기 = 같은 점 두 번(첫 = 그리드 · 둘째 = 그 칸) · 덮개라 [전제] 는 자리로(그 칸 사각형 안 · 다른 칸 아님) */

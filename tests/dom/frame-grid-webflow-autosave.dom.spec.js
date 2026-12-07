@@ -153,9 +153,11 @@ test('A2 칸 안 블럭(사각형·글·이미지) 클릭 — 저장 0 · [양�
     await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; }); await frames2(page);
     const r = await page.evaluate((id) => { const e = document.getElementById(id).getBoundingClientRect(); return { x: e.left + e.width / 2, y: e.top + e.height / 2 }; }, id);
     const a = await page.evaluate(() => { window.__mut.length = 0; return window.__cnt.saving; });
-    await page.mouse.click(r.x, r.y); await frames2(page);
+    await page.mouse.click(r.x, r.y); await frames2(page);   // 9470 ①(현빈 12784 · 12248 ⓐ 뒤집음) 첫 = 그리드
+    expect(await page.evaluate((hid) => document.getElementById(hid).classList.contains('selected'), s.host), `[전제] ${k} 첫 클릭 = 그리드`).toBe(true);
+    await page.mouse.click(r.x, r.y); await frames2(page);   // 둘째 = 그 블럭 · 저장 셈은 두 클릭 다 품음
     const got = await page.evaluate((id) => ({ sel: document.getElementById(id).classList.contains('selected'), saving: window.__cnt.saving, dirty: window.hasUnsavedChanges(), mut: window.__mut.slice(0, 12) }), id);
-    expect(got.sel, `[전제] ${k} 첫 클릭 = 그 블럭 고름`).toBe(true);
+    expect(got.sel, `[전제] ${k} 둘째 클릭 = 그 블럭 고름`).toBe(true);
     per[k] = { click: got.saving - a, dirty: got.dirty, mut: got.mut };
   }
   // [양성] 칸 안 글 한 자(타이핑 대신 글 노드에 덧붙임 = 감시가 보는 같은 변이) → 그 저장이 올 때까지

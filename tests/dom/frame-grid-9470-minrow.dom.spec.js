@@ -55,7 +55,8 @@ test('Q3 ③ 글 든 칸 = 내용 높이(최소 72 안 걸림 · 지디 261207 �
   const s = await scene(page);
   const r = await page.evaluate((host) => {
     const h = document.getElementById(host), k = h.children[0];
-    window.deselectAll(); window._activeFrame = k; window.addTextBlock('body', { content: '한 줄' });
+    /* 행 높이 = 그 행 칸 중 가장 큰 것(빈 옆 칸 72 가 행을 72 로 — 지혜맥 9ddcbbdb5 Q3 = 옆 칸을 잼) → 한 행 두 칸 다 글 */
+    [...h.children].forEach((x) => { window.deselectAll(); window._activeFrame = x; window.addTextBlock('body', { content: '한 줄' }); });
     const full = { h: k.offsetHeight, min: getComputedStyle(k).minHeight, tb: k.querySelector('.text-block').offsetHeight };
     k.querySelectorAll(':scope > *').forEach((x) => x.remove());
     return { full, empty: { h: k.offsetHeight, min: getComputedStyle(k).minHeight } };

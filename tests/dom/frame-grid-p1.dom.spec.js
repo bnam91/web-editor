@@ -258,7 +258,8 @@ test('G8 클릭 깊이(9470 ①(현빈 12784 · 지디 261207 · 12248 ⓐ 뒤�
   expect(first, '첫 누름 = 호스트(9470 ① · 12248 ⓐ 기대 = 칸 안 글자)').toEqual(['host']);
   pt = await at();
   await page.mouse.dblclick(pt.x, pt.y);
-  await page.waitForFunction(() => !!document.querySelector('#canvas .editing') || !!document.activeElement?.isContentEditable).catch(() => {});
+  await page.waitForFunction(() => !!document.querySelector('#tCell.selected'));   // (가) = 편집 안 옴 → 안 올 «편집»을 기다리면 30초(지혜맥 9ddcbbdb5 G8) · 오는 것(글자 고름)을 기다림
+  await page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
   expect(await picked(), '더블클릭 뒤에도 글자').toContain('text');
   expect(await page.evaluate(() => !!document.querySelector('#canvas .editing') || !!document.activeElement?.isContentEditable), '더블클릭 = 고름만(9470 ⓑ (가) · 12248 ⓐ 기대 = 바로 편집)').toBe(false);
   expect(errs).toEqual([]);

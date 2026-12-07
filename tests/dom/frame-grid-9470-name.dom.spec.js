@@ -56,12 +56,15 @@ test('L1 3×3 — 레이어 줄 · 패널 칸 머리 · 경로 · 머리띠 = A�
   expect(await layerNames(page, s.host), '★레이어 줄').toEqual(want);
   const stored = await page.evaluate((host) => [...document.getElementById(host).children].filter((k) => k.dataset.gridCell === 'true').map((k) => k.dataset.layerName), s.host);
   expect(stored, 'data-layer-name 무변(자동 꼴 그대로 저장)').toEqual(['칸 1·1', '칸 1·2', '칸 1·3', '칸 2·1', '칸 2·2', '칸 2·3', '칸 3·1', '칸 3·2', '칸 3·3']);
-  const ui = await page.evaluate(({ host, sel }) => {
+  await page.evaluate(({ host, sel }) => {
     const h = document.getElementById(host), k = h.querySelector(sel);
     window.deselectAll(); k.classList.add('selected'); window._activeFrame = k; window.showFrameProperties(k); window.showFrameHandles?.(k);
+  }, { host: s.host, sel: cellAt(1, 2) });
+  await page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));   // 경로 = 패널 몸 MutationObserver 가 그림(frame-grid.js _armPath) — 같은 evaluate 안에선 옛 경로(지혜맥 9ddcbbdb5 L1)
+  const ui = await page.evaluate(() => {
     return { head: document.getElementById('ss-gcell-at')?.textContent.trim(), path: document.getElementById('gf-path')?.textContent || '',
       bands: [...document.querySelectorAll('#ss-handles-overlay .fg-band')].map((b) => b.textContent) };
-  }, { host: s.host, sel: cellAt(1, 2) });
+  });
   expect(ui.head, '★패널 칸 머리').toBe(N('C', 2));
   expect(ui.path, '★경로 마디').toContain(N('C', 2));
   expect(ui.bands, '머리띠 = 옛 gridColLabel / 행 숫자').toEqual(['A', 'B', 'C', '1', '2', '3']);
