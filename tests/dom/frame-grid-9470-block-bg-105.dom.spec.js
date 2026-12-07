@@ -364,7 +364,7 @@ test('BG16 블리드 감싼 틀 → 다른 그리드 칸 안으로(레이어 칸
   expect(Math.abs(out.w - w0) <= 1, `BG16 꺼낸 뒤 블리드 다시 붙음 · 폭 ${w0} → ${out.w}`).toBe(true);
   expect(s.errs).toEqual([]);
 });
-test('BG17 감싼 틀 안 absolute 블럭 · 끄기(#ss-grid-bbg-off) = 그 블럭 화면 자리 그대로(튐 0)', async ({ page }) => {
+test('BG17 감싼 틀 안 absolute 블럭 · 끄기(#ss-grid-bbg-off) = 그 블럭 섹션 안쪽 기준 자리 그대로(튐 0)', async ({ page }) => {
   const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
   await typeNum(page, '#ss-pady-num', 40);
   const a0 = await page.evaluate(({ wid }) => {   // 차림 — 아래 글을 감싼 틀 안(그리드 뒤)으로 옮겨 다시 묶고 absolute(감싼 틀 기준 left 30 · top 10)
@@ -372,11 +372,13 @@ test('BG17 감싼 틀 안 absolute 블럭 · 끄기(#ss-grid-bbg-off) = 그 블�
     w.appendChild(u); u.style.position = 'absolute'; u.style.left = '30px'; u.style.top = '10px';
     [u, ...u.querySelectorAll('.text-block')].filter((e) => e.classList.contains('text-block')).forEach((b) => { b._blockBound = false; window.bindBlock(b); });
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
-    const r = t.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), abs: getComputedStyle(u).position === 'absolute', inWrap: w.contains(t), wPos: getComputedStyle(w).position }; }, { wid: g.wId });
+    const r = t.getBoundingClientRect(), ir = t.closest('.section-block').querySelector('.section-inner').getBoundingClientRect(); return { x: Math.round(r.left - ir.left), y: Math.round(r.top - ir.top), abs: getComputedStyle(u).position === 'absolute', inWrap: w.contains(t), wPos: getComputedStyle(w).position }; }, { wid: g.wId });
   expect({ abs: a0.abs, inWrap: a0.inWrap }, `[전제] 감싼 틀 안 absolute ${JSON.stringify(a0)}`).toEqual({ abs: true, inWrap: true });
   await selectGrid(page, s.host); await clickOff(page);
   expect((await geo(page, s.host)).wrapped, '[전제] 끔 = 걷힘').toBe(false);
-  const a1 = await page.evaluate(() => { const r = document.getElementById('tBot').getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top) }; });
+  /* 자 바뀜(네갭 가름 · 진단 수지 2d031ecd1: 섹션 안쪽 기준 y 694−444 = 250 = 506−256 · x 같음 · 섹션이 화면에서 188 움직임 = 고르기 클릭·틀 걷힘 스크롤이 섞임 · 끄기 길엔 scrollIntoView 0)
+     뜻 그대로 = 끈 뒤 자리 그대로 · 자 = section-inner 위·왼 끝 기준 */
+  const a1 = await page.evaluate(() => { const t = document.getElementById('tBot'), r = t.getBoundingClientRect(), ir = t.closest('.section-block').querySelector('.section-inner').getBoundingClientRect(); return { x: Math.round(r.left - ir.left), y: Math.round(r.top - ir.top) }; });
   expect({ dx: Math.abs(a1.x - a0.x) <= 1, dy: Math.abs(a1.y - a0.y) <= 1 }, `BG17 자리 ${JSON.stringify(a0)} → ${JSON.stringify(a1)}`).toEqual({ dx: true, dy: true });
   expect(s.errs).toEqual([]);
 });
