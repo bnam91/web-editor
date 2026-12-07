@@ -3647,6 +3647,8 @@ document.addEventListener('keydown', e => {
     const selSection = document.querySelector('.section-block.selected');
     /* 현빈 13111 89 — 새 그리드 칸 안 블럭 = 칸 직속 자식(블럭 또는 그 row)을 칸 안 형제끼리 옮김. 옛 길은 closest('.row'/'.frame-block') 가
        칸 자체를 집어 칸끼리 DOM 순서만 바꿈(칸 자리 = grid-row/column 이라 캔버스 무변 · 레이어만 바뀜) */
+    /* 레드팀 NEWGRID-RT-F8 — 칸 «자체»를 고르고 ⌘↑↓ = 무동작 · 이력 0(칸 자리는 grid-row/column 이라 DOM 순서만 바뀌어 캔버스 무변·레이어 꼬임·먹통 한 칸) · ⌘[ ⌘](frame-grid.js:771)와 같게 */
+    if (selBlock?.dataset?.gridCell === 'true') { e.preventDefault(); return; }
     const _gcell = selBlock && !selBlock.dataset?.gridCell ? selBlock.parentElement?.closest('[data-grid-cell="true"]') : null;
     const _inCell = _gcell ? [..._gcell.children].find((ch) => ch.contains(selBlock)) : null;
     const moveTarget = _inCell || (selBlock
