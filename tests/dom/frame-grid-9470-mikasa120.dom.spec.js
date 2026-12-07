@@ -137,3 +137,37 @@ test('S3c 줌 150% · 호스트 아래 끝 = 툴바 아래 + 16 · [+] 처음 �
   expect({ area: r.area, inHost: r.inHost, hits: r.hits, grew }, `S3c [+] ${JSON.stringify(r.add)} · 툴바 ${JSON.stringify(r.bar)} · 호스트 ${JSON.stringify(r.host)} · 계산 ${JSON.stringify(nat)}`).toEqual({ area: 0, inHost: true, hits: true, grew: true });
   expect(errs).toEqual([]);
 });
+
+/* F5c — 지디 F5 덧(대성 261208 · 네갭 안 OK: 행 [+] 처음 y = max(호스트 아래 + 6, 끝 손잡이 아래 + 4) · 안으로 옮길 땐 그대로 · 열 [+] 손 0) · 바탕 5f3ae5100 · 빨강 먼저
+   간격 16 · 줌 100 · 그리드 진짜 클릭 고름 → 끝 경계 손잡이(.fg-gutter-end · row) 가운데 점 elementFromPoint = 그 손잡이(행 [+] 아님) · 그 점 진짜 끌기 = 마지막 행 높이 바뀜 · 행 [+] 진짜 클릭 = 행 +1(지킴) */
+test('F5c 간격 16 · 줌 100 · 끝 경계 손잡이 가운데 점 = 손잡이(행 [+] 아님) · 진짜 끌기 = 마지막 행 높이 바뀜 · 행 [+] 진짜 클릭 = 행 +1', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const errs = await bootApp(page);
+  const host = await page.evaluate(async () => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
+    const id = window.addFrameGrid({ cols: 2, rows: 2, colGap: 16, rowGap: 16, cellPad: 8 }); window.deselectAll(); window._activeFrame = null;
+    document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' }); return id;
+  });
+  await settle(page);
+  const k = await page.evaluate((host) => { const c = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x)); const b = c.getBoundingClientRect(); return { cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, host);
+  await page.mouse.click(k.cx, k.cy); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true);
+  await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay .fg-gutter-end[data-axis="row"]') && !!document.querySelector('#ss-handles-overlay .fg-add[data-axis="row"]'));
+  const lastRow = () => page.evaluate((host) => { const r = JSON.parse(document.getElementById(host).dataset.gridRows || '[]'); return { n: r.length, last: r[r.length - 1]?.s ?? null }; }, host);
+  const g = await page.evaluate(() => { const e = document.querySelector('#ss-handles-overlay .fg-gutter-end[data-axis="row"]'), b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, hit = document.elementFromPoint(x, y);
+    const add = document.querySelector('#ss-handles-overlay .fg-add[data-axis="row"]');
+    return { x, y, end: [b.left, b.top, b.width, b.height].map(Math.round), hitEnd: !!(hit && (hit === e || e.contains(hit))), hitAdd: !!(hit && add && (hit === add || add.contains(hit))), hit: hit ? hit.className : null }; });
+  expect({ hitEnd: g.hitEnd, hitAdd: g.hitAdd }, `F5c 끝 손잡이 가운데 점 ${JSON.stringify(g)}`).toEqual({ hitEnd: true, hitAdd: false });
+  const r0 = await lastRow();
+  await page.mouse.move(g.x, g.y); await page.mouse.down(); await page.mouse.move(g.x, g.y + 10, { steps: 3 }); await page.mouse.move(g.x, g.y + 40, { steps: 10 }); await frames2(page);
+  await page.mouse.up(); await frames2(page);
+  const r1 = await lastRow();
+  expect({ n: r1.n, changed: r1.last !== r0.last }, `F5c 끌기 뒤 마지막 행 ${JSON.stringify(r0)} → ${JSON.stringify(r1)}`).toEqual({ n: r0.n, changed: true });
+  // 지킴 — 행 [+] 진짜 클릭 = 행 +1(고름 유지 · 다시 고름은 plusCheck 꼴)
+  await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay .fg-add[data-axis="row"]'));
+  const add = await waitStableRect(page, '#ss-handles-overlay .fg-add[data-axis="row"]'); await page.mouse.click(add.cx, add.cy); await frames2(page);
+  expect((await lastRow()).n, 'F5c [지킴] 행 [+] 진짜 클릭 = 행 +1').toBe(r1.n + 1);
+  expect(errs).toEqual([]);
+});
