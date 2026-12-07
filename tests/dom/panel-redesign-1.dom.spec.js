@@ -39,9 +39,13 @@ test('P1 절 머리 = 제목만 · 눌러도 안 접힘(텍스트 패널 모든 
     .map((h) => ({ id: h.id, svg: h.querySelectorAll('svg').length, exp: h.getAttribute('aria-expanded'), role: h.getAttribute('role'), lv: h.getAttribute('aria-level') })));
   expect(r.length, '[전제] 절 머리가 있다').toBeGreaterThan(3);
   for (const h of r) expect([h.id, h.svg, h.exp, h.role, h.lv], `★${h.id} 에 접기 손잡이가 남았거나 heading 이 아니다`).toEqual([h.id, 0, null, 'heading', '3']);
+  /* ★기대 바뀜(2dad989e1 · 지디 12738): 접기 기본값(366 P Position 처음 접힘 · 366 A Stroke 끔 = 접힘)이 생겨 «몸이 안 숨었다» 절댓값 → «머리 글자를 눌러도 접힘이 안 바뀐다»(누르기 전 = 누른 뒤)
+   *   — 머리 글자 = 접기 아님(접기 = 머리 끝 단추) 뜻 그대로 · 펼친 절은 전처럼 «안 숨음» · 접힌 절은 «안 펴짐»까지 잼(단언 약화 0) */
   for (const h of r) {
+    const body = page.locator(`#${h.id.replace(/-head$/, '-body')}`);
+    const was = await body.evaluate((e) => e.hidden);
     await page.locator(`#${h.id}`).click();
-    await expect(page.locator(`#${h.id.replace(/-head$/, '-body')}`), `★${h.id} 를 누르니 몸이 숨었다`).not.toHaveAttribute('hidden', '');
+    await expect(body, `★${h.id} 머리 글자를 누르니 접힘이 바뀌었다(전 ${was ? '접힘' : '펼침'})`).toHaveJSProperty('hidden', was);
   }
   expect(errs, errs.join(' | ')).toEqual([]);
 });
