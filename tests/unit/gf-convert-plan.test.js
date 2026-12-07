@@ -176,8 +176,11 @@ test('F9 블럭 외곽선 — 네 변 다 켜고 DOM 이 잰 네 변 같음이�
 });
 
 /* ── 저장 꼴 훑기(대성·지디 261126) — 판정이 «렌더러가 읽는 저장 꼴»로 비교하나 ── */
-test('F10 블럭 배경 — 저장 꼴 blockBgOn «1»(렌더러 _gridBlockBg on: ds.blockBgOn === \'1\')이면 거절 · «true» 는 렌더러가 안 켜는 값이라 거절 아님', () => {
-  assert.ok(planFromLegacy(gm(M1), { ...DS1, blockBgOn: '1', blockBgColor: '#ff0000' }, {}).why.join(' ').includes('블럭 배경'));
+/* 기대 바뀜(근거 현빈 13236 «3으로 가보자» · 105 NEWGRID-BLOCK-BG-WRAP-01 · frame-grid-convert.js:82 블럭 배경 거절 걷음 = 감쌈으로 옮김): blockBgOn «1» = 거절 아님 · plan 섬 */
+test('F10 블럭 배경 — 저장 꼴 blockBgOn «1» = 거절 아님(105 감쌈으로 옮김 · 13236) · «true» 도 거절 아님', () => {
+  const r = planFromLegacy(gm(M1), { ...DS1, blockBgOn: '1', blockBgColor: '#ff0000' }, {});
+  assert.ok(!r.why.join(' ').includes('블럭 배경'), `블럭 배경 거절이 남았다: ${r.why.join(' · ')}`);
+  assert.ok(r.plan, '블럭 배경 켬 옛 그리드도 plan 이 선다');
   assert.deepStrictEqual(planFromLegacy(gm(M1), { ...DS1, blockBgOn: 'true' }, {}).why, []);
 });
 
