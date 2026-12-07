@@ -187,6 +187,37 @@ test('N88b 숨은 칸(display:none) 안 에셋 패널 프리셋 «Wide» = 저�
   expect(s.errs).toEqual([]);
 });
 
+/* N88c · N90p — 미카사 118 Evaluator 덧(715caf6c3 · 대성 261208 · 빨강 = 샤샤 · 고침 = 네갭 · 93·자석과 같은 판)
+ *   N88c 88 덧: 칸에 에셋 넣은 «직후» 진짜 클릭 고름 = 패널 Size 너비 숫자(#asset-w-number) = 그려진 너비 ±1(미카사: 860 vs 345 · 프리셋 누르면 맞음 = 0e6d6d1b0 길은 프리셋만)
+ *   N90p 90 덧: 그리드 고름 = 우측 패널 머리 길(#gf-path) 그리드 칸 글 = «Grid»(지금 frame-grid.js _pathSegs '그리드') */
+test('N88c 칸에 에셋 넣은 직후 진짜 클릭 고름 = 패널 Size 너비 숫자 = 그려진 너비(±1)', async ({ page }) => {
+  const s = await gridScene(page, 2, 1);
+  await pickCell(page, s.host, 0);
+  const id = await putAsset(page, null); await frames2(page);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  const r = await waitStableRect(page, `#${id}`);
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 첫 = 그리드
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 둘째 = 에셋
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), '[전제] 진짜 클릭으로 에셋 고름').toBe(true);
+  const got = await page.evaluate((id) => { const a = document.getElementById(id), n = document.getElementById('asset-w-number'); return { inCell: !!a.closest('[data-grid-cell="true"]'), w: a.offsetWidth, num: n ? Number(n.value) : null }; }, id);
+  expect(got.inCell && got.num != null, `[전제] 칸 안 · 패널 너비 칸 있음 ${JSON.stringify(got)}`).toBe(true);
+  expect(Math.abs(got.num - got.w) <= 1, `N88c 패널 너비 ${got.num} = 그려진 너비 ${got.w}(±1)`).toBe(true);
+  expect(s.errs).toEqual([]);
+});
+
+test('N90p 그리드 진짜 클릭 고름 = 우측 패널 머리 길(#gf-path) 그리드 칸 = «Grid»', async ({ page }) => {
+  const s = await gridScene(page, 2, 1);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  const cid = await page.evaluate((host) => document.getElementById(host).children[0].id, s.host);
+  const r = await waitStableRect(page, `#${cid}`);
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 9470 ① 첫 = 그리드
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true);
+  const seg = await page.evaluate(() => { const b = document.querySelector('#gf-path .gf-path-seg[data-gf-path="grid"]'); return b ? b.textContent.trim() : null; });
+  expect(seg !== null, '[전제] 우측 패널 머리 길에 그리드 칸 있음').toBe(true);
+  expect(seg, 'N90p 길 그리드 칸 글 = Grid').toBe('Grid');
+  expect(s.errs).toEqual([]);
+});
+
 const align = (page, host) => page.evaluate((host) => [...document.getElementById(host).children].filter((k) => k.dataset.gridCell === 'true')
   .map((k) => ({ jc: getComputedStyle(k).justifyContent, d: k.dataset.justifyContent || null })), host);
 
