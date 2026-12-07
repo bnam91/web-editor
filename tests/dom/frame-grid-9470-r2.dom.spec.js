@@ -40,7 +40,7 @@ async function gridScene(page, cols, rows) {
 async function pickCell(page, host, k) {
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; }); await frames2(page);
   const id = await page.evaluate(({ host, k }) => document.getElementById(host).children[k].id, { host, k });
-  const r = await waitStableRect(page, `#${id}`); const p = { x: r.left + 8, y: r.top + 8 };
+  const r = await waitStableRect(page, `#${id}`); const p = { x: r.cx, y: r.cy };   // 칸 가운데(빈 칸) — 위 왼 모서리는 열 머리띠가 칸 윗변을 덮어 머리띠를 누름(인텔 첫 판 P1 P2 V85 [전제] 빨강)
   await page.mouse.click(p.x, p.y); await frames2(page);
   await page.mouse.click(p.x, p.y); await frames2(page);
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected') && window._activeFrame?.id === id, id), `[전제] 진짜 클릭으로 칸 ${k} 고름`).toBe(true);

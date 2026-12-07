@@ -511,6 +511,7 @@ export function showAssetProperties(ab) {
           applyW(860);
         }
       }
+      window.frameGridFitAsset?.(ab, h / w);   // 현빈 13038 81 — 칸 안 에셋이면 칸 안 너비 × 그 프리셋 비율(칸 밖 = 아무것도 안 함)
       window.pushHistory();
       if (hadCollab) showAssetProperties(ab);   // Collab 절을 «꺼짐»으로 다시 그린다
     });

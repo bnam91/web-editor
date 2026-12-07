@@ -284,6 +284,9 @@ export function ensureFrameGridCells(host) {
   for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
     if (cover(r, c)) continue;
     const cell = _makeCell(r, c, 1, 1, {});
+    /* 현빈 13038 86 — 같은 행 왼쪽 이웃 칸의 세로 정렬을 이어받음(새 그리드 = 가운데 · 옛 문서 = 이웃에 값 없음 → 손 0) */
+    const nb = g.cells.find((k) => k.r <= r && r < k.r + k.rs && k.c + k.cs === c)?.el;
+    if (nb?.dataset.justifyContent) { cell.style.justifyContent = nb.dataset.justifyContent; cell.dataset.justifyContent = nb.dataset.justifyContent; }
     host.appendChild(cell); g.cells.push({ el: cell, r, c, rs: 1, cs: 1 }); n++;
     window.bindFrameDropZone?.(cell);
   }
@@ -1006,6 +1009,7 @@ export function addFrameGrid(opts) {
        글은 같은 넣기 한 걸음 안(pushHistory 뒤 · 더 안 쌓음 = ⌘Z 한 번에 그리드째) */
     const txt = window.GRID_CELL_DEFAULT_TEXT || '내용을 입력하세요.';
     [...host.children].filter(isFrameGridCell).forEach((k) => {
+      k.style.justifyContent = 'center'; k.dataset.justifyContent = 'center';   // 현빈 13038 86 — 새 칸 세로 가운데(옛 그리드 기본 = top · grid-block.js:69 · opts 길·옛 문서 손 0)
       const { block } = makeTextBlock('body');
       const ce = block.querySelector('[class^="tb-"]');
       if (ce) { ce.style.whiteSpace = 'pre-wrap'; ce.textContent = txt; ce.dataset.isPlaceholder = 'true'; ce.dataset.placeholder = txt; }   // 12895 ① 플레이스홀더(옛 grid-block.js:2748 같은 표지)

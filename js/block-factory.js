@@ -939,10 +939,12 @@ function addAssetBlock(preset, opts = {}) {
       block.style.width = `calc(100% + ${px * 2}px)`;
     }
   };
-  /* 12895 ④ 칸 안 = 칸 안 너비 · 그림 있으면 그림 비율(읽힌 뒤) · 없으면 180 */
+  /* 12895 ④ · 현빈 13038 81 — 칸 안 = 칸 안 너비 × «에셋 프리셋 비율 그대로»(프리셋 없음 = Standard) · 프리셋 없이 그림만 받은 넣기(MCP·붙여넣기)는 그림 비율(읽힌 뒤) */
   const _fitAssetToGridCell = (block) => {
+    const P = ASSET_PRESETS[preset], pr = P ? _assetPresetRatio(P) : null;
+    if (!_fitToGridCell(block, pr ?? _assetPresetRatio(ASSET_PRESETS.standard))) return;
+    if (pr) return;
     const img = block.querySelector('img');
-    if (!_fitToGridCell(block, 0, 180)) return;
     const fit = () => { if (img?.naturalWidth > 0) _fitToGridCell(block, img.naturalHeight / img.naturalWidth); };
     if (img?.src && !img.complete) img.addEventListener('load', fit, { once: true }); else fit();
   };
@@ -3081,6 +3083,9 @@ function makeShapeBlock(type = 'rectangle') {
 /* 12895 ④(현빈 · 대성 261207) — 새 그리드 칸에 넣은 에셋·사각형 = 칸 안 너비 기준 · 높이 = 비율
    옛 그리드 칸 그림 = 칸 안 너비 100%(grid-block.js:2448-2450) · 높이 = 그림 비율(:2584) · 빈 자리 최소 180(:245 GRID_IMG_EMPTY_MIN_H)
    칸이 아니면 false(아무것도 안 함). ratio = 높이/너비 · fixedH 를 주면 그 높이. */
+/* 프리셋 비율 = 높이 / (고정 너비 || 바탕 860) — 패널 프리셋 단추와 같은 바탕(prop-asset.js:203-208 data-w 860 · Logo 200 · A4 410) */
+const ASSET_BASE_W = 860;
+const _assetPresetRatio = (P) => P.height / (P.width || ASSET_BASE_W);
 function _fitToGridCell(el, ratio, fixedH) {
   const cell = el?.parentElement?.closest('.frame-block');
   if (!window.isFrameGridCell?.(cell)) return false;
@@ -3097,6 +3102,7 @@ function _fitToGridCell(el, ratio, fixedH) {
   el.style.height = h + 'px';
   return { w: bw, h };
 }
+window.frameGridFitAsset = (el, ratio) => _fitToGridCell(el, ratio);   // 패널 프리셋 단추(prop-asset.js)가 칸 안 에셋에 부름 — 칸 아니면 false
 function addShapeBlock(type = 'rectangle') {
   const sec = window.getSelectedSection();
   if (!sec) { showNoSelectionHint(); return; }
