@@ -42,6 +42,7 @@ async function addBubble(page) {
 async function selectBubble(page, id) {
   const r = await waitStableRect(page, `#${id} .tb-bubble`);
   await page.mouse.click(r.cx, r.cy);
+  await page.waitForSelector('#panel-right .prop-panel-tabs'); await compTab(page);   // ★기대 바뀜(366 C 차례 5) — 말풍선 절(special Bubble) = Component 탭 · 이 고름을 쓰는 BT1-1~4 · BT3-1~4 다
   await expect(page.locator('#bubble-style-section'), '전제: 말풍선 패널이 열렸다').toBeVisible();
 }
 
@@ -251,6 +252,7 @@ test('BT3-4 스타일을 고른 뒤 배경색을 손으로 바꾸면 그 색이 
   const id = await addBubble(page);
   await selectBubble(page, id);
   await page.locator('#bubble-style-select').selectOption('imessage');
+  await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="design"]').click();   // ★기대 바뀜(366 C 차례 5) — 말풍선 배경색 = Fill 슬롯(bubble-bg · prop-text-template.js:322) = Design 탭 · 스타일은 Component 에서 골랐다
   const hex = page.locator('#bubble-bg-hex');
   await hex.fill('FF0000');
   await hex.press('Enter');
@@ -279,6 +281,8 @@ test('BT3-C 챗블럭 — 스타일 드롭다운에 해당하는 칸이 «없다
    고친 판에서 같은 값이면 = 챗 렌더 무손상. ⚠️골든을 «고친 판»에서 다시 뜨지 마라(그러면 무엇과도 같아진다). */
 const fs = require('fs');
 const path = require('path');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 const GOLDEN = path.join(__dirname, 'fixtures', 'bt-chat-render-golden.json');
 const LOCK_MSGS = [
   { text: '안녕하세요! <b>굵게</b>', align: 'left', profileName: '상담원 & "팀" <1>', stars: 4 },

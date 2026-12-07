@@ -8,6 +8,8 @@
  *  핀 = 5ae6b2a4a(이 가지 고치기 전 머리) · 고정 대기 0 — 패널 멈춤 = rAF 두 번 HTML 같음(expect.poll) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, pinnedBoot } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 const PIN = 'e50baa5b2';   // 탑 덧(C3 abab2480a 빨강 = 핀이 F 단독 판이라 A·L+P 차가 남음) → G2 와 같은 «C3 − F» 기준판 · ⛔merge 0 · sha 글자만 · 옛 5ae6b2a4a = 위 주석
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
@@ -111,6 +113,7 @@ test('R9 프레임 28 — Fill = 색 + 체커 줄(24) · 투명도·사이즈·�
   const s1 = await frameQ(page); console.log('DBG R9 s1 ' + JSON.stringify(s1));
   expect([await page.evaluate(() => window.__ccT.dataset.bgImg ?? null), s1.inFill, s1.outBg, s1.inBg], '★칩 이미지 = bgImg 키(이미지 선택과 같은 키) · 사이즈·위치 = Background 절').toEqual([PNG, [], [], ['ss-bgopa-num', 'ss-bg-size', 'ss-bg-pos-btn']]);
   const d1 = await drawSig(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — 사이즈 = Background 절(Component 열쇠 · 12829) = Component 탭
   await page.selectOption('#ss-bg-size', 'contain');
   expect(await page.evaluate(() => window.__ccT.dataset.bgSize ?? null), '★사이즈 = bgSize 키').toBe('contain');
   expect(await drawSig(page), '★사이즈 바꾸면 그림 바뀜').not.toBe(d1);
