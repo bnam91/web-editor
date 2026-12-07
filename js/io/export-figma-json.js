@@ -1578,6 +1578,9 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         const g = parseGradient(_bg);
         if (g && Array.isArray(g.stops) && g.stops.length >= 2) out.bgGradient = { type: g.type, angle: g.angle, stops: g.stops };
       }
+      /* 미카사 110 🟥 — 그림자 켠 도형의 «껍데기» 프레임은 캔버스가 안 자른다(css/editor-blocks.css t13B-01 · t13B-05 :has(> .shape-block[data-fx-shadow="on"|data-fx-shadows]) overflow visible).
+         Figma 도 같게: clip:false(렌더러가 frame_ clipsContent false). 판정 = 그 직속 도형 + 살아 있는 계산값 visible(껍데기에 자르기를 명시로 켠 !important 는 이긴다) · 그 밖 프레임 = 키 0(옛 바이트). */
+      if (_liveFb && _liveFb.querySelector(':scope > .shape-block[data-fx-shadow="on"], :scope > .shape-block[data-fx-shadows]') && getComputedStyle(_liveFb).overflowY === 'visible') out.clip = false;
       return _withFx(fb, out);   // FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01 — 떠 있는(free-layout) 프레임 그림자 · 흐름 프레임은 펴져 노드가 없다(적음)
     }
     /* G19 — 떠 있는(오버레이) 그리드의 «밑» 자식도 떠 있는 블럭으로: 같은 x, y = 그리드 y + dy(살아 있는 문서에서 잼). */

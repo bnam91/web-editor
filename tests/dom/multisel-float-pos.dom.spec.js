@@ -4,7 +4,7 @@
  * 음성 대조: 흐름 여럿 · 섞임(떠 있는 것 + 흐름) = 옛 꼴 그대로(Position 절 없음).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = `
 <div class="section-block" id="secM" data-section="1" style="height:900px;background:#eee;">
@@ -29,15 +29,30 @@ async function setup(page) {
   await page.waitForFunction(() => !document.querySelector('#canvas .selected'));
   return errs;
 }
-const ctr = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+/* FLAKY-MULTISEL-FLOAT-POS-01(지디 · 대성 DBG · 탑-fill) — 판 5 중 1 꼴로 ⌘클릭 둘째가 떠 있는 블럭(tbT) 대신 같은 자리 아래층 gapM(700px)을 잡아
+ *   섞임 패널(msp-x/y 없음)로 M2·M3·M4·M6 가 졌다 ⇒ ① 누른 뒤 «고른 것 = 그 둘» 을 [전제] 로 먼저 단언(지면 판정 아님 · 시험 장면 탓)
+ *   ② 누름 점 = 사각형이 멎은 뒤(waitStableRect) elementFromPoint 가 그 블럭 안인 자리만 · 못 찾으면 [전제] 로 짐(옛 좌표로 누르지 않음) */
+const hitPoint = (page, id) => page.evaluate((id) => {
+  const r = document.getElementById(id).getBoundingClientRect();
+  for (const [fx, fy] of [[0.5, 0.5], [0.25, 0.5], [0.75, 0.5], [0.5, 0.25], [0.5, 0.75]]) {
+    const x = r.left + r.width * fx, y = r.top + r.height * fy;
+    if (document.elementFromPoint(x, y)?.closest(`#${id}`)) return [x, y];
+  }
+  return null;
+}, id);
+const picked = (page, ids) => page.evaluate((ids) => [...new Set([...document.querySelectorAll('#canvas .selected:not(.section-block)')]
+  .map((e) => ids.find((id) => e.closest(`#${id}`)) || `밖:${e.id || e.className}`))].sort(), ids);
 async function pick(page, ids) {
   for (let i = 0; i < ids.length; i++) {
-    const [x, y] = await ctr(page, ids[i]);
+    await waitStableRect(page, `#${ids[i]}`);
+    const p = await hitPoint(page, ids[i]);
+    expect(p, `[전제 · 판정 아님] ${ids[i]} 만 맞는 누름 점(elementFromPoint)`).not.toBeNull();
     if (i) await page.keyboard.down('Meta');
-    await page.mouse.click(x, y);
+    await page.mouse.click(p[0], p[1]);
     if (i) await page.keyboard.up('Meta');
   }
   await page.waitForFunction(() => /선택됨/.test(document.querySelector('#panel-right .prop-block-name')?.textContent || ''));
+  expect(await picked(page, ids), `[전제 · 판정 아님] 고른 것 = ${ids.join('·')}(아래층 gapM 등 섞이면 장면 탓)`).toEqual([...ids].sort());
 }
 const field = (page, id) => page.evaluate((id) => { const el = document.querySelector(`#panel-right #${id}`); return el && { value: el.value, ph: el.placeholder, empty: el.dataset.empty || '', part: el.closest('[data-part]')?.dataset.part || '', sec: el.closest('[data-section]')?.dataset.section || '' }; }, id);
 const pos = (page) => page.evaluate(() => ['ovS', 'ovT'].map((id) => { const e = document.getElementById(id); return [e.dataset.offsetX, e.dataset.offsetY, e.style.left, e.style.top]; }));

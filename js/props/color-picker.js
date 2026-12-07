@@ -239,7 +239,7 @@ function _ensurePopover() {
           <input type="range" data-el="gradStopOpacity" min="0" max="100" value="100" aria-label="스톱 투명도">
           <span data-el="gradStopOpacityLabel">100%</span>
         </div>
-        <button type="button" class="goya-cp-grad-stop-del" data-el="gradStopDel" title="스톱 삭제(최소 2개)">×</button>
+        <button type="button" class="prop-icon-btn goya-cp-grad-stop-del" data-el="gradStopDel" title="삭제" aria-label="삭제">−</button>
       </div>
     </div>
 
@@ -794,7 +794,7 @@ function _wireEvents(pop) {
     const opPct = _aClamp((s.opacity ?? 1) * 100);
     if (gradStopOpacity) gradStopOpacity.value = String(opPct);
     if (gradStopOpacityLabel) gradStopOpacityLabel.textContent = opPct + '%';
-    if (gradStopDel) gradStopDel.disabled = g.stops.length <= 2;
+    if (gradStopDel) { gradStopDel.disabled = g.stops.length <= 2; gradStopDel.title = gradStopDel.disabled ? '스톱이 둘뿐이라 못 뺀다' : '삭제'; }
   }
   function _mutateSelectedStop(fn, commit) {
     const g = _grad();

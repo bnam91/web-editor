@@ -223,8 +223,8 @@ function _colorsRow(cfg, max8) {
               <span class="fxpart-chip-dot" style="background:${escHtml(c)}"></span>
               <input type="color" value="${escHtml(/^#[0-9a-fA-F]{6}$/.test(c) ? c : '#ffffff')}"
                      data-fxpart-color-in="${i}" aria-label="파티클 색 ${i + 1}">
-            </span>${cs.length > 1 ? `<button class="prop-icon-btn fxpart-chip-del" data-fxpart-color-del="${i}"
-                     title="이 색 빼기" aria-label="파티클 색 ${i + 1} 빼기">✕</button>` : ''}
+            </span>${cs.length > 1 ? `<button type="button" class="prop-icon-btn fxpart-chip-del" data-fxpart-color-del="${i}"
+                     title="삭제" aria-label="파티클 색 ${i + 1} 삭제">−</button>` : ''}
           </span>`).join('');
   const add = cs.length < max8
     ? `<button class="prop-icon-btn" id="sec-fxpart-color-add" title="색 더하기" aria-label="색 더하기">＋</button>`
