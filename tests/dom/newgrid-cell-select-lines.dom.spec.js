@@ -10,16 +10,14 @@ const { bootApp, waitStableRect } = require('./_root-harness.js');
 async function scene(page, lines) {
   await page.setViewportSize({ width: 1500, height: 1400 });
   const errs = await bootApp(page);
-  const ids = await page.evaluate((lines) => {
+  const ids = await page.evaluate(async (lines) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove());
-    return window.addSection().then(() => {
-      const sec = c.querySelector('.section-block');
-      window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
-      const id = window.addFrameGrid({ cols: 2, rows: 3 }); const h = document.getElementById(id);
-      if (lines) window.frameGridSetLines(h, lines);
-      window.rebindAll(); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.();
-      return { host: id, cells: [...h.children].filter(window.isFrameGridCell).map(k => k.id) };
-    });
+    await window.addSection(); const sec = c.querySelector('.section-block');
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const id = window.addFrameGrid({ cols: 2, rows: 3 }); const h = document.getElementById(id);
+    if (lines) window.frameGridSetLines(h, lines);
+    window.rebindAll(); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.();
+    return { host: id, cells: [...h.children].filter(window.isFrameGridCell).map(k => k.id) };
   }, lines);
   return { errs, ...ids };
 }
