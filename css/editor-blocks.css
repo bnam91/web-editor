@@ -319,8 +319,8 @@
 /* P1.5 ⓗ — :has 를 «맨 오른쪽(주어) 겹»에만(또는 JS 표식 js/block-drag.js _hmApply). `X:has(…) Y` 꼴 하나가 문서의 :has 무효화를 «닻 서브트리 통째»로 만든다 — 다시 쓰지 마라(tests/unit/css-has-subject-only 가 막는다). */
 /* 9470 ①(현빈 12784 실앱 새 판정 · 지디 261207) — 프레임 그리드 호스트도 다른 프레임처럼 늘 덮개: 첫 클릭 = 그리드 전체(옛 그리드 프레임처럼) · 칸 안 = 두 번째 클릭(block-drag.js 12248 ⓐ ②A 길) 또는 더블클릭(drag-utils.js R1)
    ~~12248 ⓐ(지디 261203) «안 골랐으면 칸·칸 안 블럭이 한 번 클릭에 맞는다» — :not([data-layout="grid"]:not(.selected)) 절~~ 뒤집음 */
-/* 현빈 13133 97(B안 261107 뒤집음 · 샤샤 809ea3424) — 고른 프레임은 덮개를 풂 = 둘째 단일 클릭이 안 블럭에 맞음(중첩은 안쪽 프레임 덮개가 한 겹씩) · 그리드 호스트만 고른 뒤에도 덮개(9470 ① ②A 내려가기 · 누르고 끌면 그리드째) */
-.frame-block:not(.frame-entered):not([data-text-frame]):not([data-grid-cell]):not(.gd-has-sel):not(.selected:not([data-layout="grid"])):not(.slide-block.sld-unfold .sld-cell) *:not(.shape-block):not(.shape-handle) {
+/* 현빈 13133 97 — 고른 일반 프레임도 덮개를 풂: CSS 에 .selected 를 조상 겹으로 쓰면 이름 없는 주어(*)라 서브트리 통째 재계산(유닛 css-hover-subject-named H1) → JS 표식 gd-has-sel 을 고른 프레임 «자신»에도 붙임(block-drag.js _hmApply) · 그리드 호스트는 안 붙임(고른 뒤에도 덮개 · 9470 ①) */
+.frame-block:not(.frame-entered):not([data-text-frame]):not([data-grid-cell]):not(.gd-has-sel):not(.slide-block.sld-unfold .sld-cell) *:not(.shape-block):not(.shape-handle) {
   pointer-events: none;
 }
 /* 9470 ③(현빈 12785 · 지디 261207) — 새 그리드 최소 높이(FRAME_GRID_CELL_MIN_H · 호스트 --fg-cell-min)는 «빈 칸»에만 · 글 든 칸 = 내용 높이(옛 그리드 변환 겉 같음 지킴)
