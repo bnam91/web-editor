@@ -139,7 +139,7 @@ test('BG7a 켬 → 아래 글 레이어 줄을 바깥 프레임 안 그리드 �
   await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
   const m = await page.evaluate(({ host, wid }) => { document.querySelectorAll('[data-ss-drag]').forEach((e) => e.removeAttribute('data-ss-drag'));
     const src = document.getElementById('tBot')._layerItem, w = document.getElementById(wid), list = w._layerGroup?.querySelector(':scope > .layer-row-children');
-    if (w._layerGroup?.classList.contains('collapsed')) w._layerGroup.querySelector(':scope > .layer-row-header .layer-chevron')?.click();
+    if (w._layerGroup?.classList.contains('collapsed')) w._layerGroup.querySelector(':scope > .layer-row-header .layer-chevron')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));   /* 판26: 꺾쇠 = SVG(click() 없음) */
     if (!src || !list) return null; src.setAttribute('data-ss-drag', 'src'); list.setAttribute('data-ss-drag', 'dst'); list.scrollIntoView({ block: 'center', behavior: 'instant' });
     return { ah: src.getBoundingClientRect().height, bh: list.getBoundingClientRect().height }; }, { host: s.host, wid: g.wId });
   expect(m && m.bh > 0, `[전제] 아래 글 줄 · 바깥 프레임 자식 목록 ${JSON.stringify(m)}`).toBe(true);
@@ -170,6 +170,7 @@ test('BG8 켬 → 끔(#ss-grid-bbg-off 진짜 클릭) = 감싼 틀 걷힘 · 켜
   const ser0 = await page.evaluate(() => window.getSerializedCanvas());
   await turnOn(page, s);
   expect((await geo(page, s.host)).wrapped, '[전제] 켬 = 감쌈').toBe(true);
+  await selectGrid(page, s.host);   // 판26: 호스트 패널 끄기 단추는 호스트를 골라야 보임(켠 뒤 첫 클릭 = 바깥 → 들어감)
   // 네갭 3a05ec7cf: 끄기 = 따로 단추 #ss-grid-bbg-off(prop-frame.js:929 · 감싼 틀 걷고 제자리 · 밑 블럭 0 이면 켜기 전 바이트)
   const off = page.locator('#ss-grid-bbg-off'); expect(await off.count(), '[전제] 끄기 단추 #ss-grid-bbg-off').toBe(1);
   await off.scrollIntoViewIfNeeded(); const ob = await off.boundingBox(); await page.mouse.click(ob.x + ob.width / 2, ob.y + ob.height / 2); await frames2(page);
@@ -249,10 +250,12 @@ test('BG12 감싼 틀 = 넘친 글 안 자름(clip 끔 · overflow visible)', as
 const PNG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 async function clickOff(page, id = '#ss-grid-bbg-off') { const off = page.locator(id); expect(await off.count(), `[전제] 끄기 단추 ${id}`).toBe(1);
   await off.scrollIntoViewIfNeeded(); const b = await off.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page); }
+/* 판26 차림 고침: 켠 뒤 첫 클릭 = 바깥 프레임 고름(9470 ① 첫 클릭 = 바깥) · 호스트 패널 끄기 단추는 호스트를 골라야 보임 → 호스트 아니면 들어가는 두 번째 진짜 클릭 */
 async function selectGrid(page, host) { await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
   const k = await page.evaluate((host) => { const c = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '0' && x.dataset.gc === '1'); c.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = c.getBoundingClientRect(); return { cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, host);
   await page.mouse.click(k.cx, k.cy); await frames2(page);
-  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true); }
+  if (!(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host))) { await page.mouse.click(k.cx, k.cy); await frames2(page); }
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), '[전제] 진짜 클릭(바깥 → 들어감) = 그리드 고름').toBe(true); }
 const orphanClips = (page) => page.evaluate(() => { const live = document.querySelectorAll('#canvas .section-inner > .sec-bg-clip').length;
   const t = document.createElement('template'); t.innerHTML = window.getSerializedCanvas(); return { live, saved: t.content.querySelectorAll('.section-inner > .sec-bg-clip').length }; });
 
@@ -293,7 +296,7 @@ test.fixme('BG14 밑 블럭 넣었다(레이어 page.dragAndDrop) 끄기 = 그 �
   await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
   const m = await page.evaluate(({ wid }) => { document.querySelectorAll('[data-ss-drag]').forEach((e) => e.removeAttribute('data-ss-drag'));
     const src = document.getElementById('tBot')._layerItem, w = document.getElementById(wid), list = w._layerGroup?.querySelector(':scope > .layer-row-children');
-    if (w._layerGroup?.classList.contains('collapsed')) w._layerGroup.querySelector(':scope > .layer-row-header .layer-chevron')?.click();
+    if (w._layerGroup?.classList.contains('collapsed')) w._layerGroup.querySelector(':scope > .layer-row-header .layer-chevron')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));   /* 판26: 꺾쇠 = SVG(click() 없음) */
     if (!src || !list) return null; src.setAttribute('data-ss-drag', 'src'); list.setAttribute('data-ss-drag', 'dst'); list.scrollIntoView({ block: 'center', behavior: 'instant' });
     return { ah: src.getBoundingClientRect().height, bh: list.getBoundingClientRect().height }; }, { wid: g.wId });
   expect(m && m.bh > 0, `[전제] 아래 글 줄 · 바깥 프레임 자식 목록 ${JSON.stringify(m)}`).toBe(true);
