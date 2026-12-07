@@ -27,9 +27,10 @@ async function scene(page, { zoom = 100, two = false, jc = null } = {}) {
     put(0, () => window.addTextBlock('body', { content: '자석 글' }), 'tA').style.width = '120px';
     if (two) put(0, () => window.addTextBlock('body', { content: '둘째 글' }), 'tA2').style.width = '120px';
     put(1, () => window.addShapeBlock('rectangle'), 'tall').style.height = '360px';
+    h.dataset.gridRows = JSON.stringify([{ s: '360px' }]); window.applyFrameGrid(h);   // 행 최소 높이 360(세로 움직일 자리 · 사각형 높이에 기대지 않음 · 네갭 인텔 R4 [전제])
     if (jc) { cells[0].style.justifyContent = jc; cells[0].dataset.justifyContent = jc; }
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.(); window.pushHistory?.();
-    h.scrollIntoView({ block: 'center', behavior: 'instant' });
+    document.getElementById('tA').scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });   // 줌 200% 에서도 tA 가 화면 안(네갭 인텔 M5 [전제])
     return { host: id, a: cells[0].id };
   }, { zoom, two, jc });
   await settle(page);
@@ -108,3 +109,15 @@ for (const zoom of [40, 200]) {
     expect(s.errs).toEqual([]);
   });
 }
+
+/* 지디 94 ff5a7cffa 읽음 덧 ① — 붙여 옮긴 뒤 진짜 키 ⌘Z 한 번 = 옮김 전으로 한 번에(끌기 이력 + 칸 자석 이력이 두 칸이면 빨강 · 지디 기본 = squashHistorySince 로 합침) */
+test('MZ 왼 변에 붙여 옮긴 뒤 진짜 ⌘Z 한 번 = 옮김 전 저장본과 같음(이력 한 칸)', async ({ page }) => {
+  const s = await scene(page, {});
+  const ser0 = await page.evaluate(() => window.getSerializedCanvas()), g = await geo(page, s);
+  await dragTA(page, { x: g.inner.l + 4, y: g.blk.t });
+  expect(kind((await saved(page, s)).h), '[전제] 붙음 = 왼').toBe('start');
+  await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await frames2(page);
+  await page.keyboard.press('Meta+z'); await frames2(page);
+  expect(await page.evaluate(() => window.getSerializedCanvas()) === ser0, 'MZ ⌘Z 한 번 = 옮김 전(두 칸이면 남은 한 칸이 보임)').toBe(true);
+  expect(s.errs).toEqual([]);
+});
