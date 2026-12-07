@@ -814,7 +814,10 @@ export function frameGridHandlesPosition(overlay, host) {
       const ends = [col ? t.r.right : t.r.bottom];
       if (cwr) ends.push(col ? cwr.left + cw.clientWidth : cwr.top + cw.clientHeight);
       for (const e of [fp, pr]) { if (hit(e)) { const q = e.getBoundingClientRect(); ends.push(col ? q.left : q.top); } }
-      const lim = Math.min(...ends) - D - 6;
+      let lim = Math.min(...ends) - D - 6;
+      if (col) x = lim; else y = lim;
+      /* 미카사 121 120 ③ 덧 — 처음 자리가 막는 상자 «밖»(예: 150% 에서 툴바보다 아래)이면 위 ends 에 그 상자가 안 들어가 옮긴 자리가 툴바와 겹쳤다 → 옮긴 뒤 한 번 더 */
+      for (const e of [fp, pr]) { if (hit(e)) { const q = e.getBoundingClientRect(); lim = Math.min(lim, (col ? q.left : q.top) - D - 6); } }
       if (col) x = lim; else y = lim;
     }
     s.left = x + 'px'; s.top = y + 'px';
