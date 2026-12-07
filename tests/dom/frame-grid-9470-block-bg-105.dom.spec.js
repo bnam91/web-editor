@@ -13,6 +13,8 @@
  *     BG10 그리드 고르기 누름 = 이력 길이 그대로 · BG10b 이미 켬 + 켬 단추 = 고르기만(이력 0) · BG11 블리드 뒤 패딩 제외 토글·폭 칸 = 칸 폭 그대로 · BG12 감싼 틀 = 넘친 글 안 자름(clip 끔)
  *   BG13~BG15(리뷰 2차 3a05ec7cf · blocking 1 + 비차단 · 바탕 1069613d7): BG13 바깥 프레임 배경 그림 + 회전(bg-layer .sec-bg-clip 층) 켠 채 끄기 = section-inner 직속 .sec-bg-clip 0 · 저장본 0
  *     BG14 밑 블럭 넣었다 끄기 = 그 블럭 인라인 width 켜기 전과 같음(스택 px 안 남음) · BG15 바깥 프레임(감싼 틀) 패널에서 끄기 단추 = BG8 같은 결과
+ *   BG16·BG17(다음 판 ②③ · 지디 105 리뷰 3차 · 시트 105): BG16 블리드 감싼 틀을 다른 그리드 칸 안으로 옮김 = 칸 밖 넘침 0 · 섹션으로 다시 꺼냄 = 블리드 다시 붙음(폭 옮기기 전과 같음)
+ *     BG17 감싼 틀 안 absolute 블럭 · 끄기 = 화면 자리 그대로(기준 상자 섹션으로 바뀌어도 튐 0 · ungroup 좌표 옮김 꼴 section-drag.js ungroupBlock)
  *   ⛔고정 대기 0 · 인텔 = 문법만(대성 판) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -294,21 +296,21 @@ test('BG15b 감싼 틀 패널 끄기(off-self) 뒤 선택 표시 = 켬 뒤와 �
   expect(on.tSel && on.active, '[전제] 켬 뒤 감싼 틀 고름 표시').toBe(true);
   expect(s.errs).toEqual([]);
 });
-/* BG14 = test.fixme — 까닭: 비차단 ① 다음 판 · 지디 105 리뷰 2차 · 시트 105(단언 그대로 남김 · 스택 px 폭 · 네갭 이번 판 안 함 · 대성 261208) · 빨강 판 섞지 않게 */
-test.fixme('BG14 밑 블럭 넣었다(레이어 page.dragAndDrop) 끄기 = 그 블럭 인라인 width 켜기 전과 같음(스택 px 안 남음)', async ({ page }) => {
+/* BG14 다음 판 ① 빨강(대성 261208 판30 뒤 · fixme 걷음) — 옛 까닭 줄: 비차단 ① 다음 판 · 지디 105 리뷰 2차 · 시트 105(스택 px 폭 · 네갭 이번 판 안 함 · 대성 261208) · 빨강 판 섞지 않게 */
+test('BG14 밑 블럭 넣었다(캔버스 진짜 끌기 · BG7b 꼴) 끄기 = 그 블럭 인라인 width 켜기 전과 같음(스택 px 안 남음)', async ({ page }) => {
   const s = await scene(page);
   const unitW = () => page.evaluate(() => { const t = document.getElementById('tBot'); let u = t; while (u.parentElement && !u.parentElement.classList.contains('section-inner') && !(u.parentElement.classList.contains('frame-block') && !u.parentElement.dataset.textFrame)) u = u.parentElement; return { id: u.id, w: u.style.width || '' }; });
   const w0 = await unitW();
   await turnOn(page, s); const g = await wrapperPanel(page, s);
   await typeNum(page, '#ss-pady-num', 40);
-  await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
-  const m = await page.evaluate(({ wid }) => { document.querySelectorAll('[data-ss-drag]').forEach((e) => e.removeAttribute('data-ss-drag'));
-    const src = document.getElementById('tBot')._layerItem, w = document.getElementById(wid), list = w._layerGroup?.querySelector(':scope > .layer-row-children');
-    if (w._layerGroup?.classList.contains('collapsed')) w._layerGroup.querySelector(':scope > .layer-row-header .layer-chevron')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));   /* 판26: 꺾쇠 = SVG(click() 없음) */
-    if (!src || !list) return null; src.setAttribute('data-ss-drag', 'src'); list.setAttribute('data-ss-drag', 'dst'); list.scrollIntoView({ block: 'center', behavior: 'instant' });
-    return { ah: src.getBoundingClientRect().height, bh: list.getBoundingClientRect().height }; }, { wid: g.wId });
-  expect(m && m.bh > 0, `[전제] 아래 글 줄 · 바깥 프레임 자식 목록 ${JSON.stringify(m)}`).toBe(true);
-  await page.dragAndDrop('[data-ss-drag="src"]', '[data-ss-drag="dst"]', { sourcePosition: { x: 40, y: m.ah / 2 }, targetPosition: { x: 40, y: m.bh - 2 } }); await frames2(page);
+  /* 넣는 길 = 캔버스 끌기(BG7b 꼴 · 판30 초록) — 레이어 프레임 목록 놓기는 다음 형제(지디 BG7a (가) · layer-panel-items.js:964) 라 안 들어감 */
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; document.getElementById('tBot').scrollIntoView({ block: 'center', behavior: 'instant' }); }); await settle(page);
+  const r = await waitStableRect(page, '#tBot'); await page.mouse.click(r.cx, r.cy); await frames2(page);
+  if (!(await page.evaluate(() => document.getElementById('tBot').classList.contains('selected')))) { await page.mouse.click(r.cx, r.cy); await frames2(page); }
+  const to = await page.evaluate(({ host, wid }) => { const w = document.getElementById(wid).getBoundingClientRect(), h = document.getElementById(host).getBoundingClientRect(); return { x: h.left + 60, y: Math.min(w.bottom - 12, h.bottom + 20) }; }, { host: s.host, wid: g.wId });
+  await page.mouse.move(r.cx, r.cy); await page.mouse.down(); await page.mouse.move(r.cx + 10, r.cy - 10, { steps: 3 });
+  await page.mouse.move(to.x, to.y, { steps: 14 }); await frames2(page); await page.mouse.move(to.x + 1, to.y); await frames2(page);
+  await page.mouse.up(); await page.waitForFunction(() => !document.querySelector('.dragging')); await frames2(page);
   expect((await bg7(page, s.host, g.wId)).child, '[전제] 아래 글 = 바깥 프레임 자식').toBe(true);
   await selectGrid(page, s.host); await clickOff(page);
   const w1 = await unitW();
@@ -328,5 +330,51 @@ test('BG15 바깥 프레임(감싼 틀) 진짜 클릭 고름 → 그 패널 끄�
   expect({ wrapped: (await geo(page, s.host)).wrapped }, 'BG15 감싼 틀 걷힘').toEqual({ wrapped: false });
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
   expect((await page.evaluate(() => window.getSerializedCanvas())) === ser0, 'BG15 켜기 전 저장 바이트(패딩 40 은 감싼 틀 키라 함께 걷힘)').toBe(true);
+  expect(s.errs).toEqual([]);
+});
+
+/* ── 다음 판 ②③(지디 105 리뷰 3차 · 시트 105 · 대성 261208) ── */
+async function layerDrop(page, srcId, dstId, where) {   // 레이어 진짜 끌기(page.dragAndDrop · 수지 프로브) · where = 'into'(줄 가운데) | 'below'(줄 아래 끝)
+  await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
+  const m = await page.evaluate(({ srcId, dstId }) => { document.querySelectorAll('[data-ss-drag]').forEach((e) => e.removeAttribute('data-ss-drag'));
+    const a = document.getElementById(srcId)?._layerItem, b = document.getElementById(dstId)?._layerItem;
+    if (!a || !b) return null; a.setAttribute('data-ss-drag', 'src'); b.setAttribute('data-ss-drag', 'dst'); b.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return { ah: a.getBoundingClientRect().height, bh: b.getBoundingClientRect().height }; }, { srcId, dstId });
+  expect(m, `[전제] 레이어 줄 ${srcId} · ${dstId}`).toBeTruthy();
+  await page.dragAndDrop('[data-ss-drag="src"]', '[data-ss-drag="dst"]', { sourcePosition: { x: 40, y: m.ah / 2 }, targetPosition: { x: 40, y: where === 'into' ? m.bh / 2 : m.bh - 2 } }); await frames2(page);
+}
+test('BG16 블리드 감싼 틀 → 다른 그리드 칸 안으로(레이어 칸 줄 위 놓기) = 칸 밖 넘침 0 · 섹션으로 다시 꺼냄 = 블리드 다시 붙음(폭 옮기기 전과 같음)', async ({ page }) => {
+  const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
+  const secPad = await page.evaluate((sec) => Math.round(parseFloat(getComputedStyle(document.getElementById(sec).querySelector('.section-inner')).paddingLeft)), s.sec);
+  await typeNum(page, '#ss-padx-num', secPad + 8);
+  const g2 = await page.evaluate((sec) => { const S = document.getElementById(sec); window.deselectAll(); window.selectSection(S); window._activeFrame = null;
+    const id = window.addFrameGrid({ cols: 2, rows: 1, colGap: 16, rowGap: 16, cellPad: 8 }); window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null;
+    const k = [...document.getElementById(id).children].find((x) => window.isFrameGridCell(x)); return { host: id, cell: k.id }; }, s.sec);   // 차림 — 받을 그리드(섹션 직속)
+  const w0 = await page.evaluate((wid) => document.getElementById(wid).getBoundingClientRect().width, g.wId);
+  await layerDrop(page, g.wId, g2.cell, 'into');
+  const inCell = await page.evaluate(({ wid, cell }) => { const w = document.getElementById(wid), k = document.getElementById(cell); const a = w.getBoundingClientRect(), b = k.getBoundingClientRect();
+    return { parentIsCell: w.parentElement === k, overL: Math.round(b.left - a.left), overR: Math.round(a.right - b.right) }; }, { wid: g.wId, cell: g2.cell });
+  expect(inCell.parentIsCell, `[전제] 감싼 틀 = 칸 직속 ${JSON.stringify(inCell)}`).toBe(true);
+  expect({ overL: inCell.overL <= 1, overR: inCell.overR <= 1 }, `BG16 칸 안 넘침 ${JSON.stringify(inCell)}`).toEqual({ overL: true, overR: true });
+  await layerDrop(page, g.wId, 'tTop', 'below');
+  const out = await page.evaluate((wid) => { const w = document.getElementById(wid); return { inSec: !!w.parentElement?.classList.contains('section-inner'), w: w.getBoundingClientRect().width }; }, g.wId);
+  expect(out.inSec, `[전제] 감싼 틀 = 섹션 직속으로 돌아옴 ${JSON.stringify(out)}`).toBe(true);
+  expect(Math.abs(out.w - w0) <= 1, `BG16 꺼낸 뒤 블리드 다시 붙음 · 폭 ${w0} → ${out.w}`).toBe(true);
+  expect(s.errs).toEqual([]);
+});
+test('BG17 감싼 틀 안 absolute 블럭 · 끄기(#ss-grid-bbg-off) = 그 블럭 화면 자리 그대로(튐 0)', async ({ page }) => {
+  const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
+  await typeNum(page, '#ss-pady-num', 40);
+  const a0 = await page.evaluate(({ wid }) => {   // 차림 — 아래 글을 감싼 틀 안(그리드 뒤)으로 옮겨 다시 묶고 absolute(감싼 틀 기준 left 30 · top 10)
+    const w = document.getElementById(wid), t = document.getElementById('tBot'); let u = t; while (u.parentElement && !u.parentElement.classList.contains('section-inner')) u = u.parentElement;
+    w.appendChild(u); u.style.position = 'absolute'; u.style.left = '30px'; u.style.top = '10px';
+    [u, ...u.querySelectorAll('.text-block')].filter((e) => e.classList.contains('text-block')).forEach((b) => { b._blockBound = false; window.bindBlock(b); });
+    window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
+    const r = t.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), abs: getComputedStyle(u).position === 'absolute', inWrap: w.contains(t), wPos: getComputedStyle(w).position }; }, { wid: g.wId });
+  expect({ abs: a0.abs, inWrap: a0.inWrap }, `[전제] 감싼 틀 안 absolute ${JSON.stringify(a0)}`).toEqual({ abs: true, inWrap: true });
+  await selectGrid(page, s.host); await clickOff(page);
+  expect((await geo(page, s.host)).wrapped, '[전제] 끔 = 걷힘').toBe(false);
+  const a1 = await page.evaluate(() => { const r = document.getElementById('tBot').getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top) }; });
+  expect({ dx: Math.abs(a1.x - a0.x) <= 1, dy: Math.abs(a1.y - a0.y) <= 1 }, `BG17 자리 ${JSON.stringify(a0)} → ${JSON.stringify(a1)}`).toEqual({ dx: true, dy: true });
   expect(s.errs).toEqual([]);
 });
