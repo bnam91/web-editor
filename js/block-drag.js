@@ -641,7 +641,7 @@ function bindPlacementDrag(unitEl, block) {
     _suppressDragSave();
     dragState.dragSrc = unitEl;
     /* 현빈 13038 85 — 칸 안 에셋의 «지금 그려진» 크기(놓을 때 칸 밖이면 너비를 이 px 로 굳힘 · dragend) */
-    unitEl._fgCellBox = block.classList.contains('asset-block') && block.closest('[data-grid-cell="true"]') ? { w: block.offsetWidth } : null;
+    unitEl._fgCellBox = block.classList.contains('asset-block') && block.closest('[data-grid-cell="true"]') ? { w: block.offsetWidth, seq: window.getHistoryTip?.()?.seq } : null;
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
     /* C1(2026-10-01) — 에셋이면 «에셋 블럭이다» 표식 타입을 싣는다. 섹션 밖(스크래치 바닥)에 놓으면 스크래치패드가
@@ -661,6 +661,8 @@ function bindPlacementDrag(unitEl, block) {
     const _cb = unitEl._fgCellBox; unitEl._fgCellBox = null;
     if (_cb && block.isConnected && !block.closest('[data-grid-cell="true"]') && !/^\d+(\.\d+)?px$/.test(block.style.width || '') && _cb.w > 0) {
       block.style.width = _cb.w + 'px'; block.style.marginLeft = ''; block.style.marginRight = '';
+      /* 지디 c48b8183b ①: 놓기 이력은 drop 에서 이미 쌓임(dragend 보다 먼저) → 꼭대기 칸에 px 를 다시 찍음(안 찍으면 ⇧⌘Z 가 칸 밖 860 으로 펴짐) · 끌기 뒤 새 칸이 생겼을 때만 */
+      const tip = window.getHistoryTip?.()?.seq; if (tip != null && tip !== _cb.seq) window.restampHistoryTop?.(tip);
       window.scheduleAutoSave?.();
     }
     _resumeDragSave();
