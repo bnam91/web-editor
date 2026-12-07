@@ -411,7 +411,9 @@ function _renderAutoPanel(ss) {
       <div class="prop-row" style="gap:var(--ui-space-1_5);">
         <span class="prop-label" id="ss-grid-band-lab">${_band.i + 1}행 높이</span><input type="number" class="prop-number" id="ss-grid-band-rowh" min="0" max="3000" placeholder="auto" value="${_gm.rows[_band.i] === 'auto' ? '' : parseFloat(_gm.rows[_band.i])}" title="이 행 최소 높이(px · 비우면 auto)">
       </div>`;
-  const _gridHostHtml = _band ? _bandHtml : _gm ? `
+  const _pickR = _gm ? window.frameGridPickedRange?.(ss) : null;   // 현빈 13168 106 ② — 끌어 고른 칸 범위(둘 이상)면 맨 위에 «칸 합치기»(범위 통째)
+  const _gridHostHtml = _band ? _bandHtml : _gm ? `${_pickR ? `
+      <div class="prop-row"><button type="button" class="prop-action-btn" id="ss-grid-merge-range" style="flex:1 1 0;">칸 합치기 (${_pickR.n}칸)</button></div>` : ''}
       <div class="prop-row" style="flex-direction:column;align-items:stretch;gap:var(--ui-space-1);">
         <span class="prop-label">Grid (${_gm.cols.length}×${_gm.rows.length}) — 칸 수 바꾸기</span>
         <div class="grid-picker" id="ss-grid-picker"></div>
@@ -913,6 +915,8 @@ function _renderAutoPanel(ss) {
     buildGridPicker(document.getElementById('ss-grid-picker'), document.getElementById('ss-grid-picker-label'), (C, R) => { _resize(C, R); _after(); },
       { max: 8, maxRows: 8, minCols: 1, minRows: 1, cur: { cols: _gm.cols.length, rows: _gm.rows.length } });
     /* 12818 ⓑ 균등(옛 #grd-col-ratio-reset) */
+    document.getElementById('ss-grid-merge-range')?.addEventListener('click', () => { const R = window.frameGridPickedRange?.(ss); if (!R) return;
+      _commit('칸 합치기', () => { window.frameGridMerge?.(ss, R.r0, R.c0, R.r1, R.c1); window.frameGridClearPicks?.(); }); _after(); });   // 106 ② 범위 통째 합침 · 이력 한 칸
     document.getElementById('ss-grid-ratio-reset')?.addEventListener('click', () => { _commit('그리드 열 비율', () => window.frameGridSetColRatio?.(ss, _gm.cols.map(() => 1).join(':'))); showFrameProperties(ss); });
     /* 12818 ⓒ 머리띠 고른 패널 — 그 열 비율 / 그 행 높이 */
     document.getElementById('ss-grid-band-colw')?.addEventListener('change', (e) => _commit('그리드 열 비율', () => {

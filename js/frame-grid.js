@@ -853,7 +853,7 @@ function _onCellPickPress(e) {
   if (e.type !== 'pointerdown') { if (_pickSwallow) { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'click') _pickSwallow = false; } return; }
   _pickSwallow = false;
   const cur = window._activeFrame;
-  if (!e.shiftKey) { if (e.target?.closest?.('#canvas-area, #canvas')) _picks().forEach(k => k.classList.remove(PICK)); return; }
+  if (!e.shiftKey) { if (e.target?.closest?.('#canvas-area, #canvas')) { _picks().forEach(k => k.classList.remove(PICK)); _rangeRectSync(); } return; }
   if (e.button !== 0 || !isFrameGridCell(cur) || !cur.classList.contains('selected')) return;
   const k = _cellOf(cur.parentElement, e.target);
   if (!k || k === cur || e.target !== k) return;   // 12248 ⓐ #9(지디 261203) — 칸 ⇧ = 칸 «빈 곳»만 · 칸 안 블럭 위 ⇧ = 공용 블럭 다중(toggleBlockSelect)
@@ -861,6 +861,56 @@ function _onCellPickPress(e) {
   [..._picks()].filter(x => x.parentElement !== cur.parentElement).forEach(x => x.classList.remove(PICK));
   cur.classList.add(PICK); k.classList.toggle(PICK);
   if (cur.parentElement.querySelectorAll(':scope > .' + PICK).length < 2) cur.classList.remove(PICK);
+}
+/* 현빈 13168 106 ① · 지디 (ㄱ) — «고른» 그리드 안 칸 빈 곳에서 시작한 끌기 = 칸 범위(.fg-cell-selected + 범위 상자 .grd-range-rect 바로 보임) · 그리드째 옮김 아님
+   · 칸 안 블럭 위에서 시작 = 그 블럭 끌기 우선(이 누름 동안만 덮개를 풀어 블럭이 맞게) · 안 고른 그리드 = 지금처럼 그리드째(9470 ① · webflow-select W10) · 놓은 뒤 click 은 먹음(②A 내려가기 막음) */
+let _range = null;
+const _pickAt = (host, x, y) => { host.classList.add('frame-entered'); const t = document.elementFromPoint(x, y); host.classList.remove('frame-entered'); return t; };
+function _rangeRectSync() {
+  const ov = document.getElementById('ss-handles-overlay'); let rr = document.getElementById('fg-range-pick');
+  const ks = [..._picks()];
+  if (!ks.length) { rr?.remove(); return; }
+  if (!rr && ov) { rr = document.createElement('div'); rr.id = 'fg-range-pick'; rr.className = 'grd-range-rect fg-range-pick'; ov.appendChild(rr); }
+  if (!rr) return;
+  const bs = ks.map((k) => k.getBoundingClientRect()), l = Math.min(...bs.map((b) => b.left)), t = Math.min(...bs.map((b) => b.top)), r = Math.max(...bs.map((b) => b.right)), b = Math.max(...bs.map((x) => x.bottom));
+  Object.assign(rr.style, { position: 'fixed', left: l + 'px', top: t + 'px', width: (r - l) + 'px', height: (b - t) + 'px', pointerEvents: 'none', zIndex: '96' });
+}
+function _rangeMark(host, k0, k1) {
+  const g = readFrameGrid(host), f = (k) => g.cells.find((x) => x.el === k);
+  const a = f(k0), b = f(k1); if (!a || !b) return;
+  let r0 = Math.min(a.r, b.r), c0 = Math.min(a.c, b.c), r1 = Math.max(a.r + a.rs, b.r + b.rs) - 1, c1 = Math.max(a.c + a.cs, b.c + b.cs) - 1;
+  for (let grew = true; grew;) { grew = false; for (const k of g.cells) { const hit = k.r <= r1 && k.r + k.rs - 1 >= r0 && k.c <= c1 && k.c + k.cs - 1 >= c0;   // 합친 칸이 걸치면 감싸게 넓힘
+    if (!hit) continue; const nr0 = Math.min(r0, k.r), nc0 = Math.min(c0, k.c), nr1 = Math.max(r1, k.r + k.rs - 1), nc1 = Math.max(c1, k.c + k.cs - 1); if (nr0 !== r0 || nc0 !== c0 || nr1 !== r1 || nc1 !== c1) { r0 = nr0; c0 = nc0; r1 = nr1; c1 = nc1; grew = true; } } }
+  g.cells.forEach((k) => k.el.classList.toggle(PICK, k.r >= r0 && k.r + k.rs - 1 <= r1 && k.c >= c0 && k.c + k.cs - 1 <= c1));
+  _rangeRectSync();
+}
+function _onRangePress(e) {
+  if (e.type === 'mousedown') { if (_range?.swallowDown) { e.preventDefault(); e.stopImmediatePropagation(); _range.swallowDown = false; } return; }
+  if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey) return;
+  const host = e.target?.closest?.('.frame-block[data-layout="grid"]');
+  if (!host || !host.classList.contains('selected') || host._selAtPress === false) return;
+  const t = _pickAt(host, e.clientX, e.clientY), k0 = t && _cellOf(host, t);
+  if (!k0) return;
+  if (t !== k0 && t.closest?.(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block, .frame-block')) {   // X1d 블럭 위 = 블럭 끌기 · 이 누름 동안만 덮개 풂
+    host.classList.add('frame-entered');
+    const off = () => { host.classList.remove('frame-entered'); ['pointerup', 'dragend', 'pointercancel'].forEach((ev) => window.removeEventListener(ev, off, true)); };
+    ['pointerup', 'dragend', 'pointercancel'].forEach((ev) => window.addEventListener(ev, off, true));
+    return;
+  }
+  _range = { host, k0, x0: e.clientX, y0: e.clientY, moved: false, swallowDown: true };   // 칸 빈 곳 = 범위 후보 · mousedown 을 먹어 그리드째 끌기가 안 서게
+  const move = (ev) => {
+    if (!_range) return;
+    if (!_range.moved && Math.hypot(ev.clientX - _range.x0, ev.clientY - _range.y0) < 4) return;
+    _range.moved = true;
+    const tk = _pickAt(host, ev.clientX, ev.clientY), k1 = tk && _cellOf(host, tk);
+    if (k1) _rangeMark(host, _range.k0, k1);
+  };
+  const up = () => {
+    window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true);
+    const moved = _range?.moved; _range = null;
+    if (moved) { _pickSwallow = true; window.showFrameProperties?.(host); }   // 놓은 뒤 click(②A 내려가기) 먹음 · 패널에 범위 합치기 단추
+  };
+  window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true);
 }
 const _SKIP_DATA = new Set(['data-gr', 'data-gc', 'data-grs', 'data-gcs', 'data-grid-cell', 'data-layer-name', 'data-name']);
 const _RUNTIME_CLS = /selected|dragging|entered|see-through|hover|drag-over/;
@@ -901,6 +951,8 @@ function _onPanelBubble(e) {
 }
 if (typeof window !== 'undefined') {
   for (const t of ['pointerdown', 'mousedown', 'click']) window.addEventListener(t, _onCellPickPress, true);
+  for (const t of ['pointerdown', 'mousedown']) window.addEventListener(t, _onRangePress, true);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && _picks().length) { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); } }, true);   // 106 X1c Esc = 범위 풂
   for (const t of ['input', 'change', 'click']) { document.addEventListener(t, _onPanelCapture, true); document.addEventListener(t, _onPanelBubble, false); }
 }
 /* 12248 ⓑ(현빈 12248 · 지디 261203) — 경로 «섹션 › 그리드 › 칸 r·c › 블럭»(#gf-path · 오른쪽 패널 맨 위) · 마디 누름 = 그 단계 고름(한 단계씩 올라감)
@@ -1105,5 +1157,8 @@ export function addFrameGrid(opts) {
 }
 
 if (typeof window !== 'undefined') {
+  window.frameGridPickedRange = (host) => { const ks = [...host.querySelectorAll(':scope > .' + PICK)]; if (ks.length < 2) return null; const g = readFrameGrid(host), cs = g.cells.filter((k) => ks.includes(k.el));
+    return { r0: Math.min(...cs.map((k) => k.r)), c0: Math.min(...cs.map((k) => k.c)), r1: Math.max(...cs.map((k) => k.r + k.rs - 1)), c1: Math.max(...cs.map((k) => k.c + k.cs - 1)), n: ks.length }; };
+  window.frameGridClearPicks = () => { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); };
   Object.assign(window, { frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }
