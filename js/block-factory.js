@@ -3087,9 +3087,14 @@ function _fitToGridCell(el, ratio, fixedH) {
   const cs = getComputedStyle(cell);
   const w = Math.round(cell.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
   if (!(w > 0)) return false;
-  const h = fixedH ?? Math.round(w * ratio);
-  el.style.width = w + 'px'; el.style.height = h + 'px';
-  return { w, h };
+  /* 지디 C26 판정(261207) — 칸 너비 맞춤은 «고정 px 폭» 블럭에만. 빈 폭(CSS 100%)·%·calc(«패딩 제외» calc(100% + 2·padX)·음수 마진) 은
+     너비 저장값 손 0(칸 너비가 바뀌면 따라가야 · 칸 밖으로 옮기면 꽉 채움 복귀 · 칸 안 맞춤은 CSS 몫 — frame-grid-cell-size C26) → 높이만 그려진 너비 기준 */
+  const keepW = !/^\d+(\.\d+)?px$/.test(el.style.width || '');
+  const bw = keepW ? el.offsetWidth : w;
+  const h = fixedH ?? Math.round(bw * ratio);
+  if (!keepW) el.style.width = w + 'px';
+  el.style.height = h + 'px';
+  return { w: bw, h };
 }
 function addShapeBlock(type = 'rectangle') {
   const sec = window.getSelectedSection();
