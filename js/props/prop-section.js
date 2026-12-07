@@ -742,14 +742,20 @@ async function showSectionProperties(sec) {
       ${layoutSizeRowHTML({ prefix: 'sec',
         w: { id: 'sec-width-value', value: sec.offsetWidth || 860, max: sec.offsetWidth || 860, readonly: true },
         h: { id: 'sec-height-value', value: (() => { const h = window.measureSectionHeight?.(sec); return h == null ? '' : h; })(), min: 1, max: 5000 },   /* 325 — section-pin MAX_H 와 같은 수(입력만 · 옛 값 표시는 그대로) */
-        end: { id: '' }, dims: true })}   <!-- 366 L — W·H 라벨 «Dimensions»(layout_v1.13 ④) · ★현빈 12781 — 끝 = 빈칸(섹션 사슬 없음 · v1.22) · 📌 = Component 섹션 전용 절(아래 content) -->
+        end: { id: 'sec-pin-btn', on: false, title: '높이 고정', icon: '📌' }, dims: true })}   <!-- 366 L — W·H 라벨 «Dimensions»(layout_v1.13 ④ · 칸 id·📌 그대로) · ★현빈 12942(12198 layout_v1.18 «크기 줄 끝 = 📌» · 탑 정정) — 📌 = Dimensions 엔드슬롯 그대로(12781 Component 옮김 되돌림) -->
+      <!-- ⑦ 안전장치(현빈 Q10 요구 · 문구 최소) — 숨은 블럭이 있을 때만 보인다 -->
+      <div class="prop-row" id="sec-pin-hidden-row" style="display:none;gap:4px;">
+        <span class="prop-value-text" style="color:var(--ui-danger);white-space:nowrap;">숨은 블럭 <b class="sec-pin-hidden-n">0</b>개</span>
+        <button type="button" class="prop-action-btn secondary" id="sec-pin-peek-btn" aria-pressed="false" style="width:auto;flex:1;margin-top:0;">전체 보기</button>
+        <button type="button" class="prop-action-btn secondary" id="sec-pin-off-btn" style="width:auto;flex:1;margin-top:0;">핀 해제</button>
+      </div>
 `),
       panelSec('layout', `
       <span class="prop-field-label">Alignment</span>
       <div class="prop-align-group" id="sec-align-group">   <!-- 공용 alignBtn 부품 · _helpers.js:344 · std128-w6) — 그림·id 그대로 · ★현빈 12781·12783 (가) — 한 줄 6(layout_v1.12 ㉠ · 프레임 #ss-align-group 꼴) · 세로 3 = 흐림(못 누름 · 까닭 · 새 키 0) -->
-        ${alignBtn('text', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'sec-align-left' } })}
-        ${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', attrs: { id: 'sec-align-center' } })}
-        ${alignBtn('text', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'sec-align-right' } })}
+        ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'sec-align-left' } })}
+        ${alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', attrs: { id: 'sec-align-center' } })}
+        ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'sec-align-right' } })}
         ${['top', 'middle', 'bottom'].map((k, n) => alignBtn('object-v', k, { label: ['위쪽 정렬', '가운데 정렬 (수직)', '아래쪽 정렬'][n], title: SEC_VALIGN_WHY, attrs: { disabled: '' } })).join('\n        ')}
       </div>
 `, { std: true }),   // 409 ④ 표준 꼴(지디 · 0.9.14 · 칸 id·저장 무변)
@@ -765,16 +771,6 @@ async function showSectionProperties(sec) {
         ${checkHTML({ id: 'sec-clip-content', label: 'Clip content', checked: sec.dataset.overflowVisible !== 'true' })}
       </div>
 `, { std: true }),   // 409 ④ 표준 꼴(지디 · 0.9.14 · 칸 id·저장 무변)
-      panelSec('content', `
-      <!-- ★현빈 12781 — 📌 높이 고정 = 섹션에만 있는 칸 → Component(12601 «한 블럭 전용 앱 칸 = Component») · 표준 70 Dimensions 끝 = 빈칸 · id·배선(_bindSectionPin · section-pin.js) 무변 -->
-      <div class="prop-row"><span class="prop-label">높이 고정</span><button type="button" class="prop-chain-btn" id="sec-pin-btn" data-part="end-slot" aria-pressed="false" aria-label="높이 고정" title="높이 고정">📌</button></div>
-      <!-- ⑦ 안전장치(현빈 Q10 요구 · 문구 최소) — 숨은 블럭이 있을 때만 보인다 -->
-      <div class="prop-row" id="sec-pin-hidden-row" style="display:none;gap:4px;">
-        <span class="prop-value-text" style="color:var(--ui-danger);white-space:nowrap;">숨은 블럭 <b class="sec-pin-hidden-n">0</b>개</span>
-        <button type="button" class="prop-action-btn secondary" id="sec-pin-peek-btn" aria-pressed="false" style="width:auto;flex:1;margin-top:0;">전체 보기</button>
-        <button type="button" class="prop-action-btn secondary" id="sec-pin-off-btn" style="width:auto;flex:1;margin-top:0;">핀 해제</button>
-      </div>
-`),
       panelSec('fill', `
       <!-- ★16:42 ⑪(현빈 QA · 261126) — 배경 그림을 색 칠 «위로»: 칠 목록 = 위가 위 층(FigCraft paints · Figma 칠 목록 꼴) · 그리기도 그림이 색 위(_applySectionBg) -->
       ${hasBgImg ? '<span class="prop-field-label">Background Image</span>' : ''}
@@ -792,7 +788,7 @@ async function showSectionProperties(sec) {
       /* 섹션 보강(현빈 261123 · d92ea91) — Text Color 는 Fill 밖 «Selection Colors» 절(Figma 꼴 · 지디 261123 Title Case) · 칸 id·배선 그대로 */
       colorRows.length ? panelSec('selection', selectionColorsSectionHTML(colorRows, { std: true }), { std: true, headTools: _secFoldBtn('sec-sel-toggle', 'psec-selection-body', true, 'Selection Colors 펼치기', 'Selection Colors 접기') }) : '',   /* 409 ④ selection_v1.3(현빈 12383①) — 몸 = 공용 꼴 · 머리 끝 접기 토글(처음 펼침) */
       panelSec('export', `
-      <div id="sec-export-form">
+      <div id="sec-export-form" hidden>
       <div class="prop-row" style="margin-bottom:4px;">
         <select class="prop-select" id="sec-export-format" style="flex:1;min-width:0;">
           ${/* ★t6-01 — ★꼴 명부 정본 한 자리에서 파생. ★섹션 쪽은 ★기억값이 ★없다(언제나 첫 꼴). */''}
@@ -808,9 +804,9 @@ async function showSectionProperties(sec) {
       <button class="prop-export-btn" id="sec-export-btn">이 섹션 내보내기</button>
       ${/* ★t13C-03 ③ — 미리보기(보기 전용 · js/yt-thumb-preview.js)는 썸네일 섹션 + 프리셋과 같은 문지기(animGifVisible · 관리자 노출) */ sec.dataset.thumb === 'youtube' && window.animGifVisible?.(true, window.__admin?.state?.() ?? null) ? '<button class="prop-btn prop-btn-full" id="sec-yt-preview-btn" style="margin-top:4px">YouTube 미리보기</button>' : ''}
       </div>
-`, { headTools: `<button type="button" class="prop-chain-btn" id="sec-export-toggle" title="Export 접기" aria-expanded="true" aria-controls="sec-export-form">${_SEC_M8}</button>` }),   /* Q33(현빈 261120) · 섹션 보강 — 12777 R7(export_v1.8 · STD_FOLD) 처음 = 펼침 · − = 접힘 */
+`, { headTools: `<button type="button" class="prop-chain-btn" id="sec-export-toggle" title="Export 펼치기" aria-expanded="false" aria-controls="sec-export-form">${_SEC_P8}</button>` }),   /* Q33(현빈 261120) · 섹션 보강 — 처음엔 머리만 · ＋ → 꼴·폭·내보내기 · − = 접힘 · ★현빈 12937 = 전 블럭 Templates·Export 처음 접힘(12777 R7 «펼침» 되돌림) */
       panelSec('template', `
-      <div class="prop-tpl-form" id="sec-tpl-form">
+      <div class="prop-tpl-form" id="sec-tpl-form" hidden>
       <div class="prop-row" style="margin-bottom:4px;">
         <select class="prop-select" id="sec-tpl-folder" style="flex:1;min-width:0;">
           ${(()=>{
@@ -833,7 +829,7 @@ async function showSectionProperties(sec) {
       <div id="sec-tpl-tag-recos" class="tpl-tag-recos" style="margin-bottom:4px;"></div>
       <button class="prop-action-btn primary" id="sec-tpl-save-btn">템플릿으로 저장</button>
       </div>
-`, { headTools: `<button type="button" class="prop-chain-btn" id="sec-tpl-toggle" title="Templates 접기" aria-expanded="true" aria-controls="sec-tpl-form">${_SEC_M8}</button>` }),   /* Templates 통일(df02f17) — 12777 R7(template_v1.8 · STD_FOLD) 처음 = 펼침 · − = 접힘 */
+`, { headTools: `<button type="button" class="prop-chain-btn" id="sec-tpl-toggle" title="섹션 템플릿으로 저장 — 펼치기" aria-expanded="false" aria-controls="sec-tpl-form">${_SEC_P8}</button>` }),   /* Templates 통일(df02f17 · 블럭 Template 절과 같은 꼴) — 처음엔 머리만 · ＋ → 폼 · ★현빈 12937(12777 R7 되돌림) */
     ],
   });
 
