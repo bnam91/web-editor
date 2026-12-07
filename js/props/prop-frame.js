@@ -412,7 +412,9 @@ function _renderAutoPanel(ss) {
         <span class="prop-label" id="ss-grid-band-lab">${_band.i + 1}행 높이</span><input type="number" class="prop-number" id="ss-grid-band-rowh" min="0" max="3000" placeholder="auto" value="${_gm.rows[_band.i] === 'auto' ? '' : parseFloat(_gm.rows[_band.i])}" title="이 행 최소 높이(px · 비우면 auto)">
       </div>`;
   const _pickR = _gm ? window.frameGridPickedRange?.(ss) : null;   // 현빈 13168 106 ② — 끌어 고른 칸 범위(둘 이상)면 맨 위에 «칸 합치기»(범위 통째)
-  const _gridHostHtml = _band ? _bandHtml : _gm ? `${_pickR ? `
+  const _bbgOn = _gm && window.isGridBbgWrap?.(ss.parentElement) && ss.parentElement.dataset.bg && ss.parentElement.dataset.bg !== 'transparent';
+  const _gridHostHtml = _band ? _bandHtml : _gm ? `
+      <div class="prop-row"><button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-toggle" style="flex:1 1 0;" title="그리드를 감싼 바깥 프레임 — 배경·여백·모서리·그림자·선">${_bbgOn ? '블럭 배경 고르기' : '블럭 배경 켜기'}</button></div>${_pickR ? `
       <div class="prop-row"><button type="button" class="prop-action-btn" id="ss-grid-merge-range" style="flex:1 1 0;">칸 합치기 (${_pickR.n}칸)</button></div>` : ''}
       <div class="prop-row" style="flex-direction:column;align-items:stretch;gap:var(--ui-space-1);">
         <span class="prop-label">Grid (${_gm.cols.length}×${_gm.rows.length}) — 칸 수 바꾸기</span>
@@ -915,6 +917,13 @@ function _renderAutoPanel(ss) {
     buildGridPicker(document.getElementById('ss-grid-picker'), document.getElementById('ss-grid-picker-label'), (C, R) => { _resize(C, R); _after(); },
       { max: 8, maxRows: 8, minCols: 1, minRows: 1, cur: { cols: _gm.cols.length, rows: _gm.rows.length } });
     /* 12818 ⓑ 균등(옛 #grd-col-ratio-reset) */
+    /* 104·105 블럭 배경 — 켬 = 바깥 프레임(감쌈) · 켠 뒤 고름·패널 = 바깥 프레임(Fill·Padding·Appearance·Effects·Stroke) · 이력 한 칸 */
+    document.getElementById('ss-grid-bbg-toggle')?.addEventListener('click', () => {
+      let w = null; _commit('블럭 배경', () => { w = window.frameGridBlockBg?.(ss); });
+      if (!w) return;
+      window.deselectAll?.(); const sec = w.closest('.section-block'); if (sec) { sec.classList.add('selected'); window.syncLayerActive?.(sec); }
+      w.classList.add('selected'); window._activeFrame = w; window.highlightBlock?.(w, w._layerItem); showFrameProperties(w); window.showFrameHandles?.(w);
+    });
     document.getElementById('ss-grid-merge-range')?.addEventListener('click', () => { const R = window.frameGridPickedRange?.(ss); if (!R) return;
       _commit('칸 합치기', () => { window.frameGridMerge?.(ss, R.r0, R.c0, R.r1, R.c1); window.frameGridClearPicks?.(); }); _after(); });   // 106 ② 범위 통째 합침 · 이력 한 칸
     document.getElementById('ss-grid-ratio-reset')?.addEventListener('click', () => { _commit('그리드 열 비율', () => window.frameGridSetColRatio?.(ss, _gm.cols.map(() => 1).join(':'))); showFrameProperties(ss); });
@@ -1331,6 +1340,7 @@ function _renderAutoPanel(ss) {
      자유 프레임은 자식이 절대배치라 CSS padding 이 안 먹는다 — 정렬·삽입·끌기 죔이 framePadding 으로 이 값을 읽는다. */
   const applyPadX = (v) => {
     ss.dataset.padX = v; ss.style.paddingLeft = v + 'px'; ss.style.paddingRight = v + 'px';
+    window.frameGridBbgBleed?.(ss);   // 104·105 — 그리드 블럭 배경 바깥 프레임 = 좌우 풀블리드(칸 폭 옛과 같음 · 섹션 패딩과 같으면 기존 fullBleed 키 · 다르면 data-bleed-x)
     /* ★패딩을 쓰는 자가 «폭도 같이» 다시 계산한다 ⇒ 두 값이 갈릴 수 없다(그 함수 머리말) */
     _applyStackChildWidths(ss);
     window._showPadXHint?.(ss, v);

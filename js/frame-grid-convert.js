@@ -79,7 +79,7 @@ const _cn = (r, c) => (typeof globalThis.frameGridCellName === 'function' ? glob
     const legacyOutline = ds.blockOutline !== undefined ? String(ds.blockOutline) : null;    const fxKeys = ['rotation', 'shadow', 'fxKind', 'fxOpacity'].filter((k) => ds[k] !== undefined && ds[k] !== '');
     if (fxKeys.length) why.push(`블럭 꾸밈(${fxKeys.join('·')} · 프레임 모드 호스트에 안 걸림 · 다음 조각)`);   // 리뷰 2 ③ — 블럭 일반 효과 키
     if (ctx.blockStyleExtra && ctx.blockStyleExtra.length) why.push(`블럭 꾸밈(인라인 ${ctx.blockStyleExtra.join('·')} · 렌더러가 안 쓰는 꼴 · 다음 조각)`);
-    if (ds.blockBgOn === '1') why.push('블럭 배경(다음 조각)');   // 저장 꼴 «1»(렌더러 _gridBlockBg on: === '1') — 앞 판은 'true' 를 봐서 배경을 조용히 버렸다
+    /* 현빈 13236 105 — 블럭 배경(blockBgOn '1')은 이제 «감싼 바깥 프레임»으로 옮김(아래 G19 감싸기 넓힘) · 옛 거절 걷음 */
     if (ds.ifgPreset) why.push('인포그래픽 프리셋(다음 조각)');
     if (ctx.placeBad && ctx.placeBad.length) why.push(`프레임 안 자리(폭·위치) — 넣을 때 쓰는 꼴 밖(${ctx.placeBad.join(' · ')}) · 다음 조각`);   // 미카사 11A S8
     if ((ds.gridWidth && !ctx.inFrame) || ds.fullBleed === 'true' || ds.overlayBlock === 'true') why.push('그리드 자체 폭·좌우 패딩 제외·떠 있음(다음 조각)');
@@ -424,8 +424,19 @@ const _cn = (r, c) => (typeof globalThis.frameGridCellName === 'function' ? glob
     /* G19 그리드 밑 블럭 — [호스트, 자식들] 을 투명 stack 프레임으로 감싼다(대성 261126 판정 · MEASURE-gf-g19-261126.md) · 감싼 프레임 = 옛 row 안(되돌림 row 규칙과 짝)
        gfWrap = 옛 childGap 원문(되돌림은 keep 이 childGap 을 돌림) · gap = 옛 렌더 값(grid-children.js gridChildGap) · gfWrapCss = 되돌림 «꾸밈 바뀜» 자 */
     let wrap = null;
-    if (kidEls.length) {
+    const bbg = block.dataset.blockBgOn === '1';   // 105 — 배경 켬이면 밑 블럭이 없어도 감쌈
+    if (kidEls.length || bbg) {
       wrap = root.makeFrameBlock({ fullWidth: true, bg: 'transparent' });
+      if (bbg) {   // 옛 키 → 바깥 프레임(ds /tmp/ds-105-wrap.md 표) · Fill 색·이미지·위치·불투명 · Padding 상하·좌우(좌우 = 풀블리드) · 코너
+        wrap.dataset.gridBbg = '1';
+        const col = block.dataset.blockBgColor || root.FRAME_GRID_BBG_DEFAULT || '#F5F5F5'; wrap.dataset.bg = col; wrap.style.background = col;
+        if (block.dataset.blockBgImg) { wrap.style.backgroundImage = `url("${block.dataset.blockBgImg}")`; wrap.style.backgroundSize = 'cover'; wrap.style.backgroundPosition = block.dataset.blockBgPos || 'center'; wrap.dataset.bgImg = block.dataset.blockBgImg; }
+        if (block.dataset.blockBgOpacity !== undefined && block.dataset.blockBgOpacity !== '') wrap.dataset.bgOpacity = String(block.dataset.blockBgOpacity);
+        const py = Math.max(0, num(block.dataset.blockBgPadY) || 0), px = Math.max(0, num(block.dataset.blockBgPadX) || 0);
+        if (py) { wrap.dataset.padY = String(py); wrap.style.paddingTop = `${py}px`; wrap.style.paddingBottom = `${py}px`; }
+        if (px) { wrap.dataset.padX = String(px); wrap.style.paddingLeft = `${px}px`; wrap.style.paddingRight = `${px}px`; }
+        const rad = Math.max(0, num(block.dataset.blockBgRadius) || 0); if (rad) { wrap.dataset.radius = String(rad); wrap.style.borderRadius = `${rad}px`; wrap.style.overflow = 'hidden'; }
+      }
       const g = root.gridChildGap ? root.gridChildGap(block) : 24;
       wrap.dataset.gfWrap = block.dataset.childGap ?? '';
       wrap.dataset.gap = String(g); wrap.style.gap = `${g}px`;
@@ -441,6 +452,7 @@ const _cn = (r, c) => (typeof globalThis.frameGridCellName === 'function' ? glob
       if (oldId) host.id = oldId;   // 리뷰 1 ⑤ — id 로 가리키는 것(참고 이미지·IAL 복귀·주석 대상)이 안 끊기게
       _fixBoxes(host);
       root.rebindAll?.({ preserveHistory: true });   // ⛔옵션 없이 부르면 clearHistory(save-load.js rebindAll) — ⌘Z 가 죽는다(탐침 실측 · section-merge.js:359 선례)
+      if (wrap && wrap.dataset.gridBbg === '1') root.frameGridBbgBleed?.(wrap);   // 105 좌우 풀블리드(붙은 뒤 섹션 패딩을 잴 수 있음)
       if (wrap) { wrap.dataset.gfWrapDs = wrapDsOf(wrap); wrap.dataset.gfWrapCss = wrapCssOf(wrap); }   // 묶은 «뒤» 찍음(rebind 가 붙이는 키·stack 폭 다시 냄까지 같은 자)
       if (p.gridLines) root.frameGridLinesSync?.(host);   // 붙기 전엔 track 을 못 재 층이 비었다 — 붙은 뒤 다시 그림
       root.pushHistory?.('프레임 그리드로 바꾸기');
