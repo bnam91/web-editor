@@ -5,6 +5,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 const { secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
 
 async function boot(page) {
@@ -46,6 +47,7 @@ test('S13 P2 코인 슬롯 숫자 · 파티클 번짐 = 슬롯', async ({ page }
 test('S13 P3 에셋 Position — Alignment 먼저 · X/Y 다음', async ({ page }) => {
   const errs = await boot(page);
   await page.evaluate(() => { window.addAssetBlock(); const b = [...document.querySelectorAll('#canvas .asset-block')].pop(); window.selectBlock?.(b.id); window.showAssetProperties?.(b); });
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.waitForSelector('#asset-align-group');
   expect(await page.evaluate(() => { const a = document.getElementById('asset-align-group'), x = document.getElementById('asset-x-number'); return !!x && !!(a.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING); })).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);

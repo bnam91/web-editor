@@ -5,6 +5,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 async function scene(page) {
   await page.setViewportSize({ width: 1700, height: 1100 });
@@ -31,6 +32,7 @@ async function addText(page) {
     const tf = [...document.querySelectorAll('.frame-block[data-text-frame]')].find((e) => !was.has(e)); tf.id = 'tfQ';
     const tb = tf.querySelector('.text-block'); window.deselectAll?.(); window.selectBlock?.(tb.id || tf.id); window.showTextProperties(tb); window.clearHistory?.();
   });
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.waitForSelector('#txt-x-number');
 }
 

@@ -183,3 +183,11 @@ function pinnedBoot(pin) {
   return boot;
 }
 module.exports.pinnedBoot = pinnedBoot;
+
+/* ★366 P(현빈 12581) — 범위 패널의 Position 절은 처음 접힘. Position 칸을 만지는 시험은 사람처럼 접기 단추를 «진짜로 눌러» 편다(이미 열렸으면 손 0).
+ *   펼침 기억 = 블럭마다(_foldMemo) — 같은 블럭 다시 그림은 열린 채 · 새 블럭(붙여넣기·복제)은 다시 접힘 → 그 블럭 패널에서 또 부른다. */
+async function openPos(page) {
+  const b = page.locator('#panel-right .prop-section[data-sec="position"] > .prop-sec-head > [data-fold-for]').first();
+  if (await b.count() && (await b.getAttribute('aria-expanded')) !== 'true') await b.click();
+}
+module.exports.openPos = openPos;

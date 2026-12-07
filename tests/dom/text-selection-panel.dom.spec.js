@@ -13,6 +13,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 /* 「바깥」 = 캔버스 빈 곳(패널은 x≥1360). 섹션 아래 회색 바탕. */
 const OUTSIDE = { x: 800, y: 960 };
@@ -417,6 +418,7 @@ test('E1 예외 칸은 그대로 일한다 — 슬라이더(range)는 끌린다 
      텍스트 패널엔 늘 보이는 다른 range 가 없다(그림자·강조 슬라이더는 켤 때만) ⇒ 설정 하나만 켜고 같은 «예외 칸 = range» 를 잰다(앱 코드 무변). */
   await page.evaluate(() => localStorage.setItem('goditor.rotSlideMode', '1'));
   const id = await insert(page, 'text');
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   const host = `#${id} [class^="tb-"]`;
   await editAndSelectBBB(page, host, { preClick: true });
   await assertPremise(page, host);

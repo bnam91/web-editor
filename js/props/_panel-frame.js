@@ -109,17 +109,35 @@ ${header}${band}
     </div>` : '') + out.join('');
 }
 
-/** 옛 «절을 연다» 문 — 표준 절은 이제 늘 펼쳐져 있어 할 일이 없다.
- *  shortcut: 부르는 곳(15곳 · effects-registry window 다리)을 그대로 두려고 빈 함수로 남긴다 — 그 줄들을 걷을 때 같이 지운다. */
-export function expandSection() {}
+/** «절을 연다» 문(부르는 곳 15곳 · effects-registry window 다리) — ★366 ⑯ 접기가 생긴 뒤 뜻 생김: 그 절(또는 그 절이 든 Layout 묶음)이 접혀 있으면 편다
+ *  · 토글을 누른 것과 같음(블럭 기억 Map 도 펼침 · 저장 0) · 펼친 절·접기 없는 절·없는 키 = 아무 일 없음 */
+export function expandSection(key) {
+  if (!key || typeof document === 'undefined') return;
+  for (const btn of document.querySelectorAll('[data-fold-for]')) {
+    if (btn.getAttribute('aria-expanded') === 'true') continue;
+    const box = document.getElementById(btn.dataset.foldFor);
+    if (box && (box.dataset.sec === key || box.querySelector(`[data-sec="${key}"]`))) btn.click();
+  }
+}
 if (typeof window !== 'undefined') window.expandPanelSection = expandSection;
 
 /** 패널을 그린다 — 동기. block 은 지금 그리는 대상(배선 코드가 이어서 쓴다 · 틀은 아직 안 읽는다). */
 /* 패널 그리기 세대 — 비동기 렌더러(showSectionProperties 의 await)가 «기다리는 사이 다른 패널이 그려졌나»를 잰다(U6 R9). */
 let _renderGen = 0;
 export const panelRenderGen = () => _renderGen;
+/* ★366 P·L(현빈 12581 · 지디 · 탑 판정 ⑯) — 범위 패널만(옵트인 · 범위 밖 = 옛 바이트): Position 절 = 처음 접힘(position_v1.3) · Layout 묶음 = 머리 끝 접기 · 처음 펼침(layout_v1.20)
+ *  범위 = COMP_TAB_SCOPE 26(compTabInScope) — 갈래 끝 넷(23 선 · 24 화살표 · 34 간격 · 72 다중 선택)은 다음 커밋 · 이미 fold 를 넘긴 절은 그대로 */
+const STD_FOLD_366 = { position: 'closed', size: 'open', layout: 'open', padding: 'open' };
+/* 표준 덤프(8910 58224a7) — Layout 묶음 접기가 «없는» 블럭: 26 다각형·69 벡터(머리 [슬라이드]만 · v1.23 lay-123) · 14~19 에셋·56 조커(표준 Layout 없음 = 판정 거리) */
+const STD366_EXTRA = '.shape-block[data-shape-type="line"], .shape-block[data-shape-type="arrow"]';   // 366 갈래 끝(지디 ① 범위 30) — 접기만(탭 줄 0)
+const LAYOUT_FOLD_SKIP = '.shape-block[data-shape-type="polygon"], .vector-block, .asset-block, .joker-block';
+const _withStdFolds = (sections, block) => {
+  const noLay = !!block?.matches?.(LAYOUT_FOLD_SKIP);
+  return sections.map((s) => (s && typeof s === 'object' && !s.fold && STD_FOLD_366[s.key] && !(noLay && s.key !== 'position') ? { ...s, fold: STD_FOLD_366[s.key] } : s));
+};
 export function renderPanel(block, { header = '', sections = [], panel = '', page = false } = {}) {
   _renderGen++;
+  if (compTabInScope(block, page) || block?.matches?.(STD366_EXTRA)) sections = _withStdFolds(sections, block);   // 범위 30 = 26 + 갈래 끝(23 선·24 화살표 · 34 간격·72 다중 = 표준 몫 없음/표준 카드뿐 = 손 0) · 탭 줄 범위는 그대로 26
   const tpl = blockTemplateSection(block, sections);
   const std = compTabInScope(block, page) && sections.some((s) => s && s.key === 'typography');   // ★366 갈래 T — 범위 블럭 + typography 절 = 표준 절 순서(옵트인 · 그 밖 옛 바이트)
   propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel: std && !/std$/.test(panel) ? (panel ? panel + '+std' : 'std') : panel });

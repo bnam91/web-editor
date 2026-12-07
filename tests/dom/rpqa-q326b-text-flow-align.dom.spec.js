@@ -8,6 +8,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 async function scene(page) {
   await page.setViewportSize({ width: 1700, height: 1100 });
@@ -41,6 +42,7 @@ test('T1 캔버스 — 오른 → 왼 → 가운데 진짜 클릭 = 자리 옮�
   const errs = await scene(page);
   const out = {};
   for (const [k, a] of [['r', 'right'], ['l', 'left'], ['c', 'center']]) {
+    await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
     await btn(page, k).click({ timeout: 3000 });
     const p = await place(page);
     out[a] = { key: p.key, side: side(p), active: await page.evaluate(() => [...document.querySelectorAll('#panel-right [data-float-align].active')].map((b) => b.dataset.floatAlign).join()) };
@@ -64,6 +66,7 @@ test('T2 [지킴] 키 없음 — 패널 열고 닫아도 글상자 바이트 무
 test('T3 ⌘Z — 오른 누름 한 번 = 한 칸 되돌림(키 걷힘 · 자리 왼쪽 그대로)', async ({ page }) => {
   const errs = await scene(page);
   const p0 = await place(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   expect(side(await place(page))).toBe('right');
   await page.keyboard.press('Meta+z');
@@ -73,6 +76,7 @@ test('T3 ⌘Z — 오른 누름 한 번 = 한 칸 되돌림(키 걷힘 · 자리
 
 test('T4 붙여넣기 · 복제 — 오른 정렬이 따라감', async ({ page }) => {
   const errs = await scene(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   const r = await page.evaluate(async (tfSel) => {
     const sec = document.querySelector('#canvas .section-block');
@@ -89,6 +93,7 @@ test('T4 붙여넣기 · 복제 — 오른 정렬이 따라감', async ({ page }
 
 test('T5 HTML 내보내기 — 따로 연 파일에서도 오른쪽', async ({ page, context }) => {
   const errs = await scene(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   const id = await page.evaluate((s) => document.querySelector(s).id, tfSel);
   const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.__admin?._forceState?.({ ok: true, isAdmin: true }); window.exportHTMLFile(); return null; })]);
@@ -104,6 +109,7 @@ test('T5 HTML 내보내기 — 따로 연 파일에서도 오른쪽', async ({ p
 
 test('T6 PNG(내보내기 그리개 html2canvas) — 글 검은 점이 섹션 오른쪽 절반에만', async ({ page }) => {
   const errs = await scene(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   await page.evaluate(() => window.deselectAll?.());
   const r = await page.evaluate(async () => {
@@ -126,6 +132,7 @@ test('T7 Figma JSON — 정렬 눌러도 JSON 바이트 무변(안 나감 · FIG
   const j = () => page.evaluate(async () => JSON.stringify(await window.buildFigmaExportJSON()).replace(/"exportedAt":"[^"]*"/, ''));   // ★기대 바뀜(q326c 실측 · 다른 바이트 = exportedAt 시각뿐) → 시각 빼고 바이트 비교 + 아래 «MMMM 있음» 전제(빈 JSON 이 통과 못 하게)
   const before = await j();
   expect(before, '전제: 글상자가 JSON 에 있음').toContain('MMMM');
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   expect(await page.evaluate((s) => document.querySelector(s).dataset.align, tfSel), '전제: 키 섰다').toBe('right');
   expect(await j()).toBe(before);
@@ -134,6 +141,7 @@ test('T7 Figma JSON — 정렬 눌러도 JSON 바이트 무변(안 나감 · FIG
 
 test('T8 MCP 글 고침(editTextBlock) — 자리 정렬 키·자리 그대로', async ({ page }) => {
   const errs = await scene(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   const r = await page.evaluate((s) => { const tb = document.querySelector(`${s} .text-block`); return window.editTextBlock(tb.id, { content: 'WW', align: 'center' }); }, tfSel);
   expect(r.ok, JSON.stringify(r)).toBe(true);

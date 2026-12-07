@@ -10,6 +10,7 @@
  * rect 읽기 = waitStableRect ＋ 두 번 읽어 같은가. ⛔새 waitForTimeout 0. 줌 40% 단언. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const DRAG = { x: 40, y: 20 };
 const START = { w: 300, h: 200 };
@@ -53,6 +54,7 @@ async function scene(page, mode) {
     document.querySelectorAll('[data-qa-anc],[data-qa-fr]').forEach((x) => { x.removeAttribute('data-qa-anc'); x.removeAttribute('data-qa-fr'); });
     [...document.querySelectorAll('.frame-block.selected')].filter((x) => x.dataset.textFrame !== 'true').pop().setAttribute('data-qa-anc', '1');
   });
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   if (mode === 'flipH' || mode === 'flipHV') await page.locator('#ss-flip-h').click();
   if (mode === 'flipV' || mode === 'flipHV') await page.locator('#ss-flip-v').click();
   if (mode === 'rot90') await page.locator('#ss-rotate-90').click();

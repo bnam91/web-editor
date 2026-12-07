@@ -9,6 +9,7 @@
  *   ★빨강 기대(바탕 794891706): R1a · R1b · R2 · R3 · R4 · R5 · R6 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const tfSel = '.frame-block[data-text-frame]';
 async function scene(page) {
@@ -45,6 +46,7 @@ const flowUi = (page) => page.evaluate(() => {
 /* ★기대 바뀜(까닭 = 지디 판정 (a) · 326-r2 · Figma 글 정렬은 상자를 안 움직인다) — Typography 글 정렬 = «글만» · 상자·키·눌린 칸은 Position 이 둔 오른쪽 그대로(옛 기대: 셋 다 왼) */
 test('R1a ① Position 오른 → Typography 글 정렬 왼 = 글만 왼 · 상자·키·눌린 칸 오른 그대로', async ({ page }) => {
   const errs = await scene(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   expect(side(await place(page)), '전제: 오른쪽').toBe('right');
   await page.locator('#panel-right .prop-align-btn[data-align="left"]').first().click({ timeout: 3000 });
@@ -57,6 +59,7 @@ test('R1a ① Position 오른 → Typography 글 정렬 왼 = 글만 왼 · 상�
 
 test('R1b ① Position 오른 → 글 눌러 고름 → ⌥A = 상자·키 왼', async ({ page }) => {
   const errs = await scene(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   const b = await page.locator(`#canvas ${tfSel}`).boundingBox();
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
@@ -71,6 +74,7 @@ test('R2 ② 자유 변형 글 — 흐름 정렬 오른 뒤 그림(translate) = 
     return ft.setFxFreeTransform(document.getElementById('rTb'), [[0, 0], [295.55, -6.78], [548.6, 160.03], [-70.33, 297.92]], { history: false }).ok !== false; });
   expect(ok, '전제: 자유 변형 걸림').toBe(true);
   await reopen(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   const r = await page.evaluate((s) => { const tf = document.querySelector(s); const t1 = tf.style.translate;
     window.applyFxFreeTransform(document.getElementById('rTb')); return { key: tf.dataset.align, t1, t2: tf.style.translate }; }, tfSel);
@@ -103,6 +107,7 @@ test('R4 ④ 줄(.row) 안 글 프레임 — 오른 = 글 프레임만 옮김 ·
     return row.style.margin;
   }, tfSel);
   await reopen(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   const r = await page.evaluate((s) => { const row = document.getElementById('rRow'); return { rowKey: row.dataset.align ?? null, rowMargin: row.style.margin, rowSelf: row.style.alignSelf, tfKey: document.querySelector(s).dataset.align ?? null }; }, tfSel);
   expect(r).toEqual({ rowKey: null, rowMargin: m0, rowSelf: '', tfKey: 'right' });

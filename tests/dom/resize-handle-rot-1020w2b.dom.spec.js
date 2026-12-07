@@ -15,6 +15,7 @@
  *   = 그 손잡이의 `_onHandleMouseDown` 이 stopPropagation 했다(그 갈래가 돌았다). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const DRAG = { x: 40, y: 20 };
 const START = { w: 400, h: 300 };
@@ -78,8 +79,10 @@ async function sceneFrame(page, rot) {
     return f.dataset.width === String(w) && f.dataset.height === String(h);
   }, [START.w, START.h], { timeout: 5000 });
   if (rot === 30) {
+    await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
     await page.fill('#ss-rotate-deg', '30');
   } else if (rot === 90) {
+    await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
     await page.locator('#ss-rotate-90').click();
   }
   await page.waitForFunction((r) => (parseFloat(document.querySelector('[data-qa-fr="cur"]').dataset.rotateDeg) || 0) === r, rot, { timeout: 5000 });

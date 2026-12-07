@@ -4,6 +4,7 @@
  * ⛔안 재는 것: 시간(축 C 값은 격리 앱에서만 뜻이 있다, ~/.gd-work/j294l2), 파일 저장, 보호 섹션 프레임 삭제(회신 LOSS2, srv 워커1 몫). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 const J = require('./_frame-judge-294.js');
 const FR = '.frame-block:not([data-text-frame])';
 
@@ -28,7 +29,7 @@ const pickG = (page, ids) => J.select(page, ids.G, 2, { chain: [ids.R, ids.A] })
 const offs = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); return [e.dataset.offsetX, e.dataset.offsetY].map(Number); }, id);
 const styleW = (page, id) => page.evaluate((id) => document.getElementById(id).style.width, id);
 const isSel = (page, id) => page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id);
-async function rotateA(page, ids, deg) { await pickA(page, ids); const i = await page.$('#ss-rotate-deg'); await i.fill(String(deg)); await i.press('Enter'); await J.settle(page); await page.evaluate(() => document.activeElement?.blur?.()); }
+async function rotateA(page, ids, deg) { await pickA(page, ids); await openPos(page); const i = await page.$('#ss-rotate-deg'); await i.fill(String(deg)); await i.press('Enter'); await J.settle(page); await page.evaluate(() => document.activeElement?.blur?.()); }
 async function dragG(page, ids) { await dragFrom(page, await J.ownPoint(page, ids.G)); }
 const pointOn = (page, id, fx, fy) => page.evaluate(({ id, fx, fy }) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy]; }, { id, fx, fy });
 const ownerAt = (page, p) => page.evaluate(({ p, FR }) => document.elementFromPoint(p[0], p[1])?.closest(FR)?.id, { p, FR });

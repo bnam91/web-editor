@@ -13,7 +13,7 @@ const { bootApp } = require('./_root-harness.js');
 test.describe.configure({ mode: 'serial' });
 const SCOPE = ['01', '02', '03', '04', '05', '06', '07', '08', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '26', '28', '56', '69', '70', '71', '74', '75'];
 /* 366 범위 30(지디 ① · 현빈 12581) 중 409② 범위 밖 넷 — 72 = 탑 정함 (가): 표준 몫(순서 · 절 끝 16 · Typography 공용 접기)을 받아 핀(64715cd95 _panel-frame · 접기 없음) 바이트와 뜻해서 다름 · 그 바이트 지킴 = t366-typo D6 + 유닛 S8 · 탭 줄 0(S2)은 그대로 잼 */
-const STD366 = ['72'];
+const STD366 = ['72', '23', '24', '34'];   // ★기대 바뀜(366 갈래 끝 · 탑 ⑤ = grad 71f871da5 목록과 하나) — 23 선 · 24 화살표(pos 7086b3fe8 Position 처음 접힘 · Layout 접기 · Dimensions) · 34 간격(grad) = 표준 몫 · 뜻해서 다름 · 탭 줄 0 은 S2 가 그대로 잼
 const CALL = 'if (propPanel.querySelector) mountPanelTabs(block, sections);';
 /* 409② 전 = 고정 판 64715cd95(범위 고침 앞 · 탭 부르기 한 줄 그대로 있는 판)의 _panel-frame.js 에서 그 한 줄만 걷어 하네스 overlay 로 실음
  *  ⛔지금 나무 파일 ✗(고침이 그 줄을 범위 조건으로 바꿈 → 수지맥 pin.n 0 실측) · ⛔route 덧대기 ✗(하네스 route 가 나중이라 먼저 돎 → hit 0 실측) */

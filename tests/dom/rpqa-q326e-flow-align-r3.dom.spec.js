@@ -6,6 +6,7 @@
  *   ★빨강 기대(바탕 4a140dc6a): V1 · V2 · V3(눌린 칸 줄 · 바이트 줄은 바탕에서도 초록) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const tfSel = '.frame-block[data-text-frame]';
 async function scene(page) {
@@ -50,6 +51,7 @@ test('V1 ① 키 없는 좁은 글 프레임 → Typography 가운데 → 다시
 
 test('V2 ② Position 오른(키 right) → 섹션 일괄 정렬 왼 = 키·자리 왼 같이', async ({ page }) => {
   const errs = await scene(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await btn(page, 'r').click({ timeout: 3000 });
   expect(await place(page), '전제: 키 right · 오른').toMatchObject({ key: 'right' });
   await page.evaluate(() => { window.deselectAll?.(); window.selectSection(document.querySelector('#canvas .section-block')); });
