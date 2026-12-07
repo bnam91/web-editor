@@ -1195,9 +1195,15 @@ function _renderAutoPanel(ss) {
     refitBuzzOnResize(ss);
   };
   bindSlider(heightSlider, heightNum, applyHeight, { min: minHeight, max: 1200 });
-  /* 지디 98 2차 덧(KN4) — 그리드 호스트 높이 칸을 비우고 Enter = data-height 걷음(최소 높이 없음 = 행대로) · min 100 바닥이라 지울 길이 없던 것 */
-  heightNum?.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || heightNum.value.trim() !== '' || !window.isFrameGridHost?.(ss)) return;
-    e.preventDefault(); e.stopImmediatePropagation(); window.ensureHistoryCheckpoint?.('그리드 높이 전'); delete ss.dataset.height; window.applyFrameGrid?.(ss); window.pushHistory?.('그리드 높이'); heightNum.value = String(ss.offsetHeight); }, true);
+  /* 지디 98 2차 덧(KN4) — 그리드 호스트 높이 칸을 비우고 Enter/blur = data-height 걷음(최소 높이 없음 = 행대로).
+     커밋 가드(prop-number-commit-guard.js)는 «빈 값의 뜻»을 선언한 칸만 빈 값을 커밋 → data-empty="auto" · 빈 change/합성 input 은 여기서 먹음(bindSlider 의 min 100 clamp 전) */
+  if (window.isFrameGridHost?.(ss) && heightNum) {
+    heightNum.dataset.empty = 'auto';
+    const _clearH = (e) => { if (heightNum.value.trim() !== '') return; e.stopImmediatePropagation();
+      if (e.type !== 'change' || !ss.dataset.height) return;
+      window.ensureHistoryCheckpoint?.('그리드 높이 전'); delete ss.dataset.height; window.applyFrameGrid?.(ss); window.pushHistory?.('그리드 높이'); };
+    heightNum.addEventListener('change', _clearH, true); heightNum.addEventListener('input', _clearH, true);
+  }
 
   // 너비
   const widthSlider = _sizeEl('ss-width-slider');
