@@ -39,12 +39,15 @@ async function gridScene(page, cols, rows) {
 /* 칸 고르기 = 칸 빈 곳 진짜 클릭 두 번(9470 ① 첫 = 그리드 · 둘째 = 칸) — 고른 것 없음에서 */
 async function pickCell(page, host, k) {
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; }); await frames2(page);
-  const id = await page.evaluate(({ host, k }) => document.getElementById(host).children[k].id, { host, k });
+  /* 칸을 화면 가운데로 — 윗줄 칸에 에셋이 들어가 아랫줄이 밀리면 칸 4 가운데가 아래 떠 있는 패널(.fp-btn) 밑(인텔 d06883082 [전제] 빨강: hit BUTTON.fp-btn · y 1052/1100) · 누르는 점(칸 가운데)·단언 손 0 */
+  const id = await page.evaluate(({ host, k }) => { const c = document.getElementById(host).children[k]; c.scrollIntoView({ block: 'center', behavior: 'instant' }); return c.id; }, { host, k });
   const r = await waitStableRect(page, `#${id}`); const p = { x: r.cx, y: r.cy };   // 칸 가운데(빈 칸) — 위 왼 모서리는 열 머리띠가 칸 윗변을 덮어 머리띠를 누름(인텔 첫 판 P1 P2 V85 [전제] 빨강)
   const who = () => page.evaluate(({ id, p }) => { const e = document.elementFromPoint(p.x, p.y), d = (x) => x ? `${x.tagName}#${x.id}.${String(x.className).split(' ')[0]}` : null;
     return { hit: d(e), hitBlock: d(e?.closest('[id^="ss_"],.frame-block,.asset-block,.text-block')), sel: [...document.querySelectorAll('.selected')].map(d), active: window._activeFrame?.id || null,
       p, vh: innerHeight, cell: (() => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })() }; }, { id, p });
   const w0 = await who();
+  /* 지디 261208: 굴린 뒤 누를 점 = 그 그리드 호스트 안(칸·칸 안·호스트 자신 — 첫 클릭은 그리드를 고름 9470 ①이라 칸 가운데 맨 위 = 호스트) · 떠 있는 패널·손잡이 덮개는 호스트 밖 → 빨강(덮임을 숨기지 않음) */
+  expect(await page.evaluate(({ host, p }) => { const e = document.elementFromPoint(p.x, p.y); return !!e && !!e.closest(`#${host}`); }, { host, p }), `[전제] 칸 ${k} 누를 점이 그 그리드 안(덮개 없음) · ${JSON.stringify(w0)}`).toBe(true);
   await page.mouse.click(p.x, p.y); await frames2(page); const w1 = await who();
   await page.mouse.click(p.x, p.y); await frames2(page); const w2 = await who();
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected') && window._activeFrame?.id === id, id), `[전제] 진짜 클릭으로 칸 ${k} 고름 · 누르기 전 ${JSON.stringify(w0)} · 첫 뒤 ${JSON.stringify(w1)} · 둘째 뒤 ${JSON.stringify(w2)}`).toBe(true);
