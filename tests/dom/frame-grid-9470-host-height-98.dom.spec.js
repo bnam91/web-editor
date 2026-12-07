@@ -8,6 +8,7 @@
  *   2차 리뷰(53a418ecc · /tmp/review2-98-53a418ecc.md) 비차단 덧: KN1 H=600 · 내용 작은 auto 두 행 · 아래 손잡이 1px 진짜 끌기 = 행이 stretch 높이(≈300) px 로 안 굳음
  *   KN2 그리드 + 글 여럿 고름(진짜 클릭 · ⇧클릭) 리사이즈 손잡이 진짜 끌기 = 그리드 호스트 style.height 안 박힘(data-height 꼴) · 뒤 그리드 편집(간격 진짜 입력)에도 보이는 높이 그대로
  *   KN4 패널 높이 칸 비우고 Enter = data-height 걷힘
+ *   KX1~KX4(지디 ⓓ 덧 · 옛 문서 data-height 210 · 행 141+141 그대로 열고): KX1 Figma 내보내기 그리드 노드 height = 그려진 높이(인라인 210 아님) · KX2 PNG(exportSection → html2canvas 입력 엿보기) 칸 다 보임 · KX3 HTML 내보내기(exportHTMLFile) 따로 연 페이지 그리드 높이 = 그려진 · KX4 일반 프레임 data-height 300 = 높이 300 그대로(규칙 = [data-layout=grid] 한정)
  *   KH5(네갭 캡처 판 · 대성): data-height 420 · track 100+100 · 칸 배경(칸 고름 → #ss-bg-hex) · 칸 사이 선(#ss-gl-col-w) · 바깥 선(#ss-gl-outer-w) 패널 진짜 입력으로 켤 때마다 = 호스트 style.height 빔 · min-height 420 · 다시 열기 뒤도
  *   «보이는 높이» = 호스트 내용 상자(offsetHeight − 위·아래 패딩) · 열기 = serializeProject → applyProjectData(진짜 여는 길) · 리뷰 전문 /tmp/review-98-a1cf70736.md · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -43,6 +44,7 @@ const look = (page, host) => page.evaluate((host) => { const h = document.getEle
   const rows = window.readFrameGrid(h).rows, sum = rows.reduce((a, t) => a + (parseFloat(t) || 0), 0);
   return { vis: Math.round(vis), over, inlineH: h.style.height || '', rows, sum, dh: h.dataset.height || '' }; }, host);
 
+/* K1 기대(지디 ⓓ CSS 만 · D1 지킴 · 로드 DOM·저장 바이트·더티 이력 0): 그려진 높이 = max(칸 내용 · data-height) · 넘침 0 + 열기만 하면 저장 바이트 같음 — 단언 뜻 그대로(근거 줄 = 지디 ⓓ) */
 test('K1 옛 data-height 210 · track 282 열기 = 보이는 282 · 저장 data-height 210 그대로 · 행 그대로', async ({ page }) => {
   const s = await oldDoc(page, { rowPx: 141, dh: 210 });
   const l = await look(page, s.host);
@@ -148,4 +150,54 @@ test('KH5 칸 배경 · 칸 사이 선 · 바깥 선 켤 때마다 = 호스트 s
   await settle(page);
   expect(ok(await hostSt()), `KH5 다시 열기 뒤 ${JSON.stringify(await hostSt())}`).toBe(true);
   expect(s.errs).toEqual([]);
+});
+
+/* ── KX1~KX4 지디 ⓓ 덧(대성 261208) — 내보내기 셋 + 일반 프레임 손 0 ── */
+const drawnH = (page, host) => page.evaluate((host) => document.getElementById(host).offsetHeight, host);
+test('KX1 옛 문서(210 · 행 282) Figma 내보내기 그리드 노드 height = 그려진 높이(인라인 210 아님)', async ({ page }) => {
+  const s = await oldDoc(page, { rowPx: 141, dh: 210 });
+  const h = await drawnH(page, s.host);
+  expect(h > 260, `[전제] 그려진 높이 ≥ 행 282 쪽(${h})`).toBe(true);
+  const fh = await page.evaluate((host) => { let n = null; const walk = (v) => { if (!v || typeof v !== 'object' || n) return; if (Array.isArray(v)) return v.forEach(walk); if (v.id === host && Array.isArray(v.children)) { n = v; return; } Object.values(v).forEach(walk); }; walk(window.buildFigmaExportJSON(null)); return n ? n.height : null; }, s.host);
+  expect(fh != null, '[전제] 내보내기에 그리드 노드').toBe(true);
+  expect({ same: Math.abs(fh - h) <= 1, not210: Math.abs(fh - 210) > 1 }, `KX1 Figma 높이 ${fh} · 그려진 ${h}`).toEqual({ same: true, not210: true });
+  expect(s.errs).toEqual([]);
+});
+test('KX2 옛 문서 PNG 내보내기(html2canvas 입력) = 그리드 칸 다 보임(호스트 아래 ≥ 칸 아래) · 높이 = 그려진', async ({ page }) => {
+  const s = await oldDoc(page, { rowPx: 141, dh: 210 });
+  const h = await drawnH(page, s.host);
+  await page.evaluate(() => { const real = window.html2canvas; window.__h2cGrid = [];
+    window.html2canvas = (el, o) => { const g = el.querySelector('[data-layout="grid"]'); if (g) { const r = g.getBoundingClientRect(), k = r.height / (g.offsetHeight || 1), cb = Math.max(...[...g.children].filter((x) => x.dataset && x.dataset.gridCell === 'true').map((x) => x.getBoundingClientRect().bottom)); window.__h2cGrid.push({ h: g.offsetHeight, clipped: cb > r.bottom + k }); } return real(el, o); }; });
+  await page.evaluate(async () => { const sec = document.querySelector('#canvas .section-block'); try { await window.exportSection(sec, 'png'); } catch (e) { window.__h2cErr = String(e); } });
+  const got = await page.evaluate(() => ({ g: window.__h2cGrid, err: window.__h2cErr || null }));
+  expect(got.g.length > 0, `[전제] html2canvas 입력에 그리드 · ${JSON.stringify(got)}`).toBe(true);
+  expect({ clipped: got.g[0].clipped, same: Math.abs(got.g[0].h - h) <= 1 }, `KX2 PNG 입력 그리드 ${JSON.stringify(got.g[0])} · 그려진 ${h}`).toEqual({ clipped: false, same: true });
+  expect(s.errs).toEqual([]);
+});
+test('KX3 옛 문서 HTML 내보내기(exportHTMLFile) 따로 연 페이지 = 그리드 높이 = 그려진(인라인 210 에 안 잘림)', async ({ page, context }) => {
+  const s = await oldDoc(page, { rowPx: 141, dh: 210 });
+  const h = await drawnH(page, s.host);
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const html = require('fs').readFileSync(await dl.path(), 'utf8');
+  const p2 = await context.newPage(); await p2.setViewportSize({ width: 1500, height: 1100 }); await p2.setContent(html, { waitUntil: 'load' });
+  const eh = await p2.evaluate((host) => { const g = document.getElementById(host); return g ? g.offsetHeight : null; }, s.host);
+  await p2.close();
+  expect(eh != null, '[전제] 내보낸 HTML 에 그리드 호스트(id 같음)').toBe(true);
+  expect({ same: Math.abs(eh - h) <= 1, not210: Math.abs(eh - 210) > 1 }, `KX3 내보낸 HTML 그리드 높이 ${eh} · 그려진 ${h}`).toEqual({ same: true, not210: true });
+  expect(s.errs).toEqual([]);
+});
+test('KX4 일반 프레임(그리드 아님) data-height 300 = 높이 300 그대로(규칙 [data-layout=grid] 한정 · data-height 손 0)', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const r = await page.evaluate(async () => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    window.addFrameBlock(); const F = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].pop(); window.updateFrameBlock(F.id, { width: 500, height: 300 });
+    const d = JSON.parse(window.serializeProject()); c.innerHTML = ''; await window.applyProjectData(d);
+    const G = document.getElementById(F.id); return { grid: G.dataset.layout === 'grid', dh: G.dataset.height || '', h: G.offsetHeight };
+  });
+  expect(r.grid, '[전제] 일반 프레임(그리드 아님)').toBe(false);
+  expect({ dh: r.dh, h: r.h }, `KX4 ${JSON.stringify(r)}`).toEqual({ dh: '300', h: 300 });
+  expect(errs).toEqual([]);
 });
