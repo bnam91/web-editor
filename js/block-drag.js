@@ -3606,9 +3606,12 @@ function bindFrameDropZone(ss) {
        덮개(css/editor-blocks.css 그리드 «골랐을 때만» 덮개)는 그대로 ⇒ 누르고 끌면 여전히 그리드째(webflow-select W10) · 틈은 호스트 그대로.
        내려가기 = 덮개를 잠깐 걷고 그 점 맨 위 요소를 재서 그 요소의 클릭 길(칸 = 이 함수 · 블럭 = bindBlock)에 같은 클릭을 넘긴다. */
     /* «누르기 전에» 이미 고른 그리드만 — 이 누름이 고른 것(_pressPicked · 안 고른 호스트 첫 클릭)은 옛 길 그대로(덮개 걷기 = 호스트 통째 재계산 둘 · frame-host-select-recalc H1) */
-    if (e.target === ss && ss.dataset.layout === 'grid' && ss.classList.contains('selected') && !ss._pressPicked && ss._selAtPress !== false && !(e.metaKey || e.ctrlKey || e.shiftKey)) {   // 9470 ① — _selAtPress = 누르기 전 고름(frame-grid.js _onCellPickPress · 합성 click 은 undefined = 옛대로)
+    /* 현빈 13133 97(B안 261107 뒤집음 · 샤샤 809ea3424) — 새 그리드 첫 클릭 규칙과 같게: 일반 프레임도 «누르기 전에 고른» 프레임 덮개 위 클릭 = 그 점 맨 위 자식으로 내려감(둘째 단일 클릭 = 안 블럭 · 중첩은 한 겹씩)
+       도형 프레임은 손 0(도형 = 그 자체) · 덮개 CSS(css/editor-blocks.css 322 «진입해야 풀림»)는 그대로 = 누르고 끌면 프레임째 */
+    const _gridHost = ss.dataset.layout === 'grid';
+    if (e.target === ss && (_gridHost || !isShapeFrame()) && ss.classList.contains('selected') && !ss._pressPicked && ss._selAtPress !== false && !(e.metaKey || e.ctrlKey || e.shiftKey)) {   // 9470 ① — _selAtPress = 누르기 전 고름(frame-grid.js _onCellPickPress · 합성 click 은 undefined = 옛대로)
       ss.classList.add('frame-entered'); const t = document.elementFromPoint(e.clientX, e.clientY); ss.classList.remove('frame-entered');
-      if (t && t !== ss && ss.contains(t) && t.closest('[data-grid-cell]')) {
+      if (t && t !== ss && ss.contains(t) && (!_gridHost || t.closest('[data-grid-cell]'))) {
         e.stopImmediatePropagation();   // 같은 호스트에 걸린 뒤 click 리스너(프레임 고르기)가 다시 호스트를 고르지 않게
         e.preventDefault();
         t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: e.detail }));

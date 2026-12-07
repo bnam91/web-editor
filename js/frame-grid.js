@@ -803,7 +803,8 @@ let _pickSwallow = false;
 function _onCellPickPress(e) {
   /* 9470 ①(지혜맥 표적 261207 W1·W2·W7·R1·R2) — 같은 누름 안에서 다른 길이 호스트를 먼저 골라도(_pressPicked 없이) click 의 «고른 그리드 덮개 위 = 칸으로 내려가기»(block-drag.js ②A)가
      첫 클릭에 칸·글로 내려갔다 ⇒ 누름 «맨 처음»(창 capture)에 그리드마다 «누르기 전에 골라져 있었나»를 적어 두고 ②A 는 그것만 본다 */
-  if (e.type === 'pointerdown') for (let h = e.target?.closest?.('.frame-block[data-layout="grid"]'); h; h = h.parentElement?.closest('.frame-block[data-layout="grid"]')) h._selAtPress = h.classList.contains('selected');
+  /* 현빈 13133 97 — 그리드만이 아니라 모든 프레임(글 감싸개 제외)에 «누르기 전에 골라져 있었나» 적음(block-drag.js ②A 가 프레임 둘째 클릭 = 안 블럭에 씀) */
+  if (e.type === 'pointerdown') for (let h = e.target?.closest?.('.frame-block:not([data-text-frame])'); h; h = h.parentElement?.closest('.frame-block:not([data-text-frame])')) h._selAtPress = h.classList.contains('selected');
   if (e.type !== 'pointerdown') { if (_pickSwallow) { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'click') _pickSwallow = false; } return; }
   _pickSwallow = false;
   const cur = window._activeFrame;
