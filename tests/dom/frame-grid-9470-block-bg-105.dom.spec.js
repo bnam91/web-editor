@@ -140,11 +140,16 @@ test('BG7a 켬 → 아래 글 레이어 줄을 바깥 프레임 안 그리드 �
   const m = await page.evaluate(({ host, wid }) => { document.querySelectorAll('[data-ss-drag]').forEach((e) => e.removeAttribute('data-ss-drag'));
     const src = document.getElementById('tBot')._layerItem, w = document.getElementById(wid), list = w._layerGroup?.querySelector(':scope > .layer-row-children');
     if (w._layerGroup?.classList.contains('collapsed')) w._layerGroup.querySelector(':scope > .layer-row-header .layer-chevron')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));   /* 판26: 꺾쇠 = SVG(click() 없음) */
+    /* 판28 가름: 그리드 줄이 펼쳐 있으면 목록 아래 끝 점이 그 칸 줄들(안쪽 목록) 사이에 낄 수 있음 → 그리드 줄 접어 바깥 프레임 목록의 마지막 아이 = 그리드 한 줄 · 그래도 그리드 앞이면 앱 놓기 자리 */
+    const hg = document.getElementById(host)._layerGroup; if (hg && !hg.classList.contains('collapsed')) hg.querySelector(':scope > .layer-row-header .layer-chevron')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     if (!src || !list) return null; src.setAttribute('data-ss-drag', 'src'); list.setAttribute('data-ss-drag', 'dst'); list.scrollIntoView({ block: 'center', behavior: 'instant' });
-    return { ah: src.getBoundingClientRect().height, bh: list.getBoundingClientRect().height }; }, { host: s.host, wid: g.wId });
+    const hg2 = document.getElementById(host)._layerGroup;
+    return { ah: src.getBoundingClientRect().height, bh: list.getBoundingClientRect().height, gridFolded: !hg2 || hg2.classList.contains('collapsed'), lastIsGrid: list.lastElementChild?._dragTarget?.id === host || list.lastElementChild === hg2 }; }, { host: s.host, wid: g.wId });
+  expect({ folded: m?.gridFolded, last: m?.lastIsGrid }, `[전제] 그리드 줄 접힘 · 바깥 프레임 목록 마지막 아이 = 그리드 ${JSON.stringify(m)}`).toEqual({ folded: true, last: true });
   expect(m && m.bh > 0, `[전제] 아래 글 줄 · 바깥 프레임 자식 목록 ${JSON.stringify(m)}`).toBe(true);
   await page.dragAndDrop('[data-ss-drag="src"]', '[data-ss-drag="dst"]', { sourcePosition: { x: 40, y: m.ah / 2 }, targetPosition: { x: 40, y: m.bh - 2 } }); await frames2(page);
-  expect(await bg7(page, s.host, g.wId), 'BG7a').toEqual({ child: true, afterGrid: true, inside: true });
+  const order7 = await page.evaluate((wid) => [...document.getElementById(wid).children].map((k) => k.id || k.className.split(' ')[0]).join(' > '), g.wId);
+  expect(await bg7(page, s.host, g.wId), `BG7a 바깥 프레임 자식 차례 ${order7}`).toEqual({ child: true, afterGrid: true, inside: true });
   expect(await reopenSame(page), 'BG7a 저장 → 다시 열기 같음').toBe(true);
   expect(s.errs).toEqual([]);
 });

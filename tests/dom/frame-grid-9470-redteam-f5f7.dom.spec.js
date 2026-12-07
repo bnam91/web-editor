@@ -111,11 +111,11 @@ test('RF14b F7 캔버스 길 — 칸 안 Body 진짜 클릭 고름 → 섹션 «
   if (!(await page.evaluate(() => document.getElementById('tBody').classList.contains('selected')))) { await page.mouse.click(r.cx, r.cy); await frames2(page); }
   expect(await page.evaluate(() => document.activeElement?.isContentEditable === true), '[전제] 글 편집 아님(끌기 막힘 아님)').toBe(false);
   expect(await page.evaluate(() => document.getElementById('tBody').classList.contains('selected')), '[전제] Body 고름').toBe(true);
+  /* 판28 차림 고침: page.mouse 단계 끌기 = [전제] 끌기 시작 실패(.dragging 0) — 캔버스 블럭 끌기는 HTML5 dragstart(block-drag.js:645 dataTransfer) · 수지 프로브(레이어)와 같은 까닭 짐작
+     → page.dragAndDrop(HTML5) · 놓는 점 그대로(아래 글 75%) · 고름은 진짜 클릭 그대로 */
   const t = await waitStableRect(page, '#tBelow');
-  await page.mouse.move(r.cx, r.cy); await page.mouse.down(); await page.mouse.move(r.cx + 10, r.cy + 10, { steps: 3 });
-  await page.mouse.move(t.cx, t.top + t.height * 0.75, { steps: 14 }); await frames2(page); await page.mouse.move(t.cx + 1, t.top + t.height * 0.75); await frames2(page);
-  expect(await page.evaluate(() => !!document.querySelector('.dragging')), '[전제] 끌기 시작').toBe(true);
-  await page.mouse.up(); await page.waitForFunction(() => !document.querySelector('.dragging')); await frames2(page);
+  await page.dragAndDrop('#tBody', '#tBelow', { sourcePosition: { x: Math.max(4, r.width / 2), y: Math.max(4, r.height / 2) }, targetPosition: { x: t.width / 2, y: t.height * 0.75 } });
+  await page.waitForFunction(() => !document.querySelector('.dragging')); await frames2(page);
   const b1 = await look14(page);
   expect(b1.inCell, '[전제] 칸 밖으로 나옴 — inCell 이 false 여야(받음 true = 아직 칸 안)').toBe(false);
   expect({ wrapped: b1.wrapped, w: b1.w, fs: b1.fs, lh: b1.lh }, `RF14b 래퍼 안 · 보이는 크기 같음 전 ${JSON.stringify(b0)}`).toEqual({ wrapped: true, w: b0.w, fs: b0.fs, lh: b0.lh });
