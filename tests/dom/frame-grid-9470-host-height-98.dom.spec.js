@@ -8,6 +8,7 @@
  *   2차 리뷰(53a418ecc · /tmp/review2-98-53a418ecc.md) 비차단 덧: KN1 H=600 · 내용 작은 auto 두 행 · 아래 손잡이 1px 진짜 끌기 = 행이 stretch 높이(≈300) px 로 안 굳음
  *   KN2 그리드 + 글 여럿 고름(진짜 클릭 · ⇧클릭) 리사이즈 손잡이 진짜 끌기 = 그리드 호스트 style.height 안 박힘(data-height 꼴) · 뒤 그리드 편집(간격 진짜 입력)에도 보이는 높이 그대로
  *   KN4 패널 높이 칸 비우고 Enter = data-height 걷힘
+ *   KH5(네갭 캡처 판 · 대성): data-height 420 · track 100+100 · 칸 배경(칸 고름 → #ss-bg-hex) · 칸 사이 선(#ss-gl-col-w) · 바깥 선(#ss-gl-outer-w) 패널 진짜 입력으로 켤 때마다 = 호스트 style.height 빔 · min-height 420 · 다시 열기 뒤도
  *   «보이는 높이» = 호스트 내용 상자(offsetHeight − 위·아래 패딩) · 열기 = serializeProject → applyProjectData(진짜 여는 길) · 리뷰 전문 /tmp/review-98-a1cf70736.md · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -119,5 +120,32 @@ test('KN4 패널 높이 칸 비우고 Enter = data-height 걷힘', async ({ page
   const box = await pickGrid(page, s.host);
   await box.click({ clickCount: 3 }); await page.keyboard.press('Backspace'); await page.keyboard.press('Enter'); await frames2(page);
   expect((await look(page, s.host)).dh, 'KN4 data-height 걷힘').toBe('');
+  expect(s.errs).toEqual([]);
+});
+
+test('KH5 칸 배경 · 칸 사이 선 · 바깥 선 켤 때마다 = 호스트 style.height 빔 · min-height 420 · 다시 열기 뒤도', async ({ page }) => {
+  const s = await oldDoc(page, { rowPx: 100, dh: 420 });
+  const hostSt = () => page.evaluate((host) => { const h = document.getElementById(host); return { h: h.style.height || '', mh: h.style.minHeight || getComputedStyle(h).minHeight }; }, s.host);
+  const ok = (st) => st.h === '' && /^420(\.0+)?px$/.test(st.mh);
+  expect(ok(await hostSt()), `[전제] 연 뒤 ${JSON.stringify(await hostSt())}`).toBe(true);
+  /* ① 칸 배경 — 칸 고름(진짜 클릭 두 번) → 패널 배경 hex 진짜 입력 */
+  const cid = await page.evaluate((host) => document.getElementById(host).children[0].id, s.host);
+  const r = await waitStableRect(page, `#${cid}`); await page.mouse.click(r.cx, r.cy); await frames2(page); await page.mouse.click(r.cx, r.cy); await frames2(page);
+  expect(await page.evaluate(() => window._activeFrame?.dataset.gridCell === 'true'), '[전제] 칸 고름').toBe(true);
+  const hex = page.locator('#ss-bg-hex'); expect(await hex.count(), '[전제] 칸 배경 hex 칸').toBe(1);
+  await hex.scrollIntoViewIfNeeded(); await hex.click({ clickCount: 3 }); await page.keyboard.type('FFEECC'); await page.keyboard.press('Enter'); await frames2(page);
+  expect(ok(await hostSt()), `KH5 칸 배경 뒤 ${JSON.stringify(await hostSt())}`).toBe(true);
+  /* ② 칸 사이 선 · ③ 바깥 선 — 그리드 고름 → 굵기 1 진짜 입력 */
+  await page.evaluate(() => window.deselectAll()); await frames2(page);
+  await page.mouse.click(r.cx, r.cy); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 그리드 고름').toBe(true);
+  for (const k of ['col', 'outer']) {
+    const w = page.locator(`#ss-gl-${k}-w`); expect(await w.count(), `[전제] #ss-gl-${k}-w`).toBe(1);
+    await w.scrollIntoViewIfNeeded(); await w.click({ clickCount: 3 }); await page.keyboard.type('1'); await page.keyboard.press('Enter'); await frames2(page);
+    expect(ok(await hostSt()), `KH5 ${k} 선 켠 뒤 ${JSON.stringify(await hostSt())}`).toBe(true);
+  }
+  await page.evaluate(async () => { window.deselectAll(); window._activeFrame = null; const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); window.clearHistory?.(); });
+  await settle(page);
+  expect(ok(await hostSt()), `KH5 다시 열기 뒤 ${JSON.stringify(await hostSt())}`).toBe(true);
   expect(s.errs).toEqual([]);
 });
