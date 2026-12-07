@@ -2,6 +2,7 @@
  *  범위 30 안 «칠 없음 = ＋» 가 남은 블럭 = 28 프레임(_std28 만) · 26 다각형(isPolyStd) — 둘 다 ＋ = 칠 켬 하나(prop-frame.js adapter.add 지난 색 · prop-shape.js adapter.add 지난 색) = R6 과 같은 조건
  *  T1 칠 없음 머리 = 접힌 토글 하나(id <p>-add 남김 · aria-expanded=false · «Fill 펼치기» · ＋ 꼴 클래스 0) · 누름 = 칠 생김 · 토글 열림 · 끔 = data-fill-hidden="1" 값 기억 · 다시 켬 = 같은 값
  *  T2 [지킴] 39 buzz 프레임 칠 없음 머리 = 옛 ＋(prop-sec-add ui-fill-add) 그대로(탭 줄 범위 밖 · 손 0)
+ *  T3 39 buzz 칠 있음 머리 켬/끔 토글 그림 = 셰브런(지디 ⓐ 261208 · 아래 주석)
  *  고정 대기 0 — 패널 멈춤 = rAF 두 번 HTML 같음(expect.poll) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -57,5 +58,24 @@ test('T2 [지킴] 39 buzz 프레임 — 칠 없음 머리 = 옛 ＋ 그대로(�
   expect(pre, '[전제] buzz 패널 Fill 절 있음 · 칠 없음(겹 0 · − 0)').toEqual([true, false, false]);
   const s0 = await head(page, 'ss-bg-hex'); console.log('DBG T2 s0 ' + JSON.stringify(s0));
   expect(s0.bs && s0.bs.map((b) => [b.id, b.cls]), '[지킴] buzz = 옛 ＋').toEqual([['ss-fill-add', 'prop-chain-btn prop-sec-add ui-fill-add']]);
+  expect(errs).toEqual([]);
+});
+
+/* T3(지디 ⓐ 261208 · claude-tg 9392 C4 실측 «Fill 머리만 −») — 39 buzz 칠 있음 = prop-frame.js:619 std:true 늘 → 공용 표준 켬/끔 토글(ss-fill-toggle) · 그림 = 8910 fill_v1.15 MKPART.fold 셰브런
+ *  켬 = 위 · 끔 = 아래 · 다시 켬 = 위 · 칸·id 손 0(Component 범위 밖) · 바탕 C4 f3d71b4a2 = 빨강(−/＋) 기대 */
+const CHEV_UP = 'M3 7.5 6 4.5l3 3', CHEV_DN = 'M3 4.5 6 7.5l3-3';
+test('T3 39 buzz 칠 있음 — Fill 머리 켬/끔 토글 그림 = 셰브런(켬 위 · 끔 아래)', async ({ page }) => {
+  const errs = await bootApp(page);
+  await open(page, '39', 'addBuzzBlock()', 'frame-block');
+  await clickEl(page, `document.getElementById('ss-fill-add')`); await settle(page, '39');   // 새 buzz = 칠 없음 → 옛 ＋(더하기) = 칠 켬
+  const tog = () => page.evaluate(() => { const t = document.getElementById('ss-fill-toggle'); return t ? [t.getAttribute('aria-expanded'), t.querySelector('path')?.getAttribute('d') ?? null] : null; });
+  const s1 = await tog(); console.log('DBG T3 s1 ' + JSON.stringify(s1));
+  expect(s1, '★칠 켬 = 머리 토글 펼침 · 위 셰브런').toEqual(['true', CHEV_UP]);
+  await clickEl(page, `document.getElementById('ss-fill-toggle')`); await settle(page, '39');
+  const s2 = await tog(); console.log('DBG T3 s2 ' + JSON.stringify(s2));
+  expect(s2, '★끔 = 접힘 · 아래 셰브런').toEqual(['false', CHEV_DN]);
+  await clickEl(page, `document.getElementById('ss-fill-toggle')`); await settle(page, '39');
+  const s3 = await tog(); console.log('DBG T3 s3 ' + JSON.stringify(s3));
+  expect(s3, '★다시 켬 = 위 셰브런').toEqual(['true', CHEV_UP]);
   expect(errs).toEqual([]);
 });
