@@ -109,6 +109,9 @@ function _setSnapCanvas(entry, v, stripped, live) {
   /* ★130 싼 게이트 — 이 canvas 가 «방금 라이브를 직렬화한 값»일 때만 그 순간의 캔버스 세대를 단다(save-load.js window.__canvasGen).
      ⛔옛 항목을 다시 싣는 자리(adoptHistoryFor)는 live 없이 부른다 → null = 게이트가 그 항목으로는 «안 바뀜»을 단정 못 한다. */
   entry._gen = (live && typeof window.__canvasGen === 'function') ? window.__canvasGen() : null;
+  /* ★397 — 섹션 자리([id, 시작, 끝]) · «방금 직렬화한 그 글»일 때만(save-load.js __serializedSections) · of = 그 글(갈아끼우면 어긋나 안 씀) */
+  const _secs = live ? window.__serializedSections?.(v) : null;
+  entry._secs = _secs ? { of: v, list: _secs } : null;
   entry._stripped = null;   // ★memo 비우기 — 없애면 tests/dom/history-strip-memo.dom.spec.js M1(:706)·M2(:536) 가 빨개진다
   if (typeof stripped === 'string') {   // ★넘기기 — memo 세우기도 이 한 자리
     if (_memoEntry && _memoEntry !== entry) _memoEntry._stripped = null;
@@ -409,9 +412,107 @@ function _sanSnap(c) {
   catch (e) { const r = new Error('[history] 되돌릴 칸 정리 실패 — 안 되살림'); r.sanRefused = true; r.cause = e; throw r; }
 }
 const SAN_UNDO_REFUSED = '⚠️ 되돌릴 칸을 안전하게 읽지 못해 되돌리지 않았습니다 — 화면·파일은 그대로입니다';
+const SAN_UNDO_PARTIAL = '⚠️ 되돌리는 도중 칸을 안전하게 읽지 못했습니다 — 화면 일부만 되돌려졌을 수 있습니다';   // ★397 ② 섹션만 간 뒤 통째 복원이 거부된 드문 길
 
-function restoreSnapshot(snap) {
-  const _html = _sanSnap(snap.canvas);   // ★맨 앞 — 던지면 가드·페이지·설정 손 0
+/* ★397 UNDO-RESTORE-REBIND-PERF-01 — 혼자 판 ⌘Z/⌘⇧Z 를 «바뀐 섹션만» 갈기.
+ *   까닭(수지 c90s · 미카사 77MB 사본 · 섹션 100 · 인라인 그림 76MB): 섹션 하나 고친 ⌘Z 가 캔버스 글 통째 정리 450ms + innerHTML 76MB + 블럭 전부 다시 묶기 375ms.
+ *   계획 = 두 칸의 섹션 자리(_setSnapCanvas _secs · 같은 직렬화에서 얻음 · 새 파싱 0)를 id+글 «같음»으로 견줘 다른 섹션만 정리·파싱(새 요소) · 같은 섹션은 라이브 요소 그대로.
+ *   ⛔못 세우면 null = 통째 복원(옛 길 그대로): 자리 없음·어긋남 · 다른 페이지 · 라이브가 떠나는 칸과 같다는 보증(세대) 없음 · 미확정 영상 열쇠 다름 ·
+ *     라이브 섹션 줄 ≠ 떠나는 칸 줄 · 섹션 밖 직계(UI 장식 말고) 있음 · 새 조각이 «그 id 섹션 하나»가 아님.
+ *   ⛔historyDiff.diffSnapshots 를 안 쓴다 — 두 칸을 DOMParser 로 통째 파싱해 이득을 먹는다.
+ *   정리는 «손대기 전» 전부(던지면 손 0 · _sanSnap 과 같은 약속). */
+function _sectionRestorePlan(from, to) {
+  if (!from?._secs || !to?._secs || from._secs.of !== from.canvas || to._secs.of !== to.canvas) return null;
+  if (!from.pageId || from.pageId !== to.pageId || to.pageId !== state.currentPageId) return null;
+  const g = typeof window.__canvasGen === 'function' ? window.__canvasGen() : null;
+  if (g == null || from._gen !== g) return null;
+  if (_videoPendingKey(from.videoPendingSidecar) !== _videoPendingKey(to.videoPendingSidecar)) return null;
+  const canvasEl = document.getElementById('canvas');
+  const uiSel = window.NON_CONTENT_UI_SELECTOR;
+  const liveSecs = [];
+  for (const c of canvasEl.children) {
+    if (c.classList.contains('section-block')) liveSecs.push(c);
+    else if (!uiSel || !c.matches(uiSel)) return null;
+  }
+  const fl = from._secs.list;
+  if (liveSecs.length !== fl.length) return null;
+  const fromHtml = new Map();
+  for (let i = 0; i < fl.length; i++) { if (liveSecs[i].id !== fl[i][0]) return null; fromHtml.set(fl[i][0], from.canvas.slice(fl[i][1], fl[i][2])); }
+  const order = [], fresh = new Map(), renum = new Map(), todo = [];
+  for (const [id, s, e] of to._secs.list) {
+    const h = to.canvas.slice(s, e);
+    order.push(id);
+    const was = fromHtml.get(id);
+    if (was === h) continue;
+    /* data-section 은 자리 번호(buildLayerPanel 이 다시 매김) — 넣기·지우기·순서로 «번호만» 다른 섹션은 요소 그대로 두고 번호만 고친다(그림 디코드 0) · 어긋나면 _verifySectionRestore 가 잡는다 */
+    const nh = _secNumOf(h);
+    if (was != null && /^\d+$/.test(nh || '') && _secNumOf(was) != null && _sansSecNum(was) === _sansSecNum(h)) { renum.set(id, nh); continue; }   // 숫자만(setAttribute 는 날 글 · escape 된 값을 다시 escape 0)
+    todo.push([id, h]);
+  }
+  /* 정리·파싱은 위 거름(전부 문자열 비교)이 다 지난 뒤 · ★정리기 memo(_memo = 마지막 한 장)는 안 건드린다 —
+     조각을 넣으면 큰 글의 slice 가 부모 글(76MB)을 붙잡고 · 페이지 바꿈이 미리 데운 통째 캐시(save-load flush)를 잃는다 */
+  const san = window.sanitizeCanvasHtml, memo = san?._memo;
+  try {
+    for (const [id, h] of todo) {
+      const frag = window.canvasFragment(_sanSnap(h));
+      const el = frag.firstElementChild;
+      if (!el || frag.childNodes.length !== 1 || el.id !== id || !el.classList.contains('section-block')) return null;
+      fresh.set(id, el);
+    }
+  } finally { if (san) san._memo = memo; }
+  return { order, fresh, renum, live: new Map(liveSecs.map((el) => [el.id, el])) };
+}
+const _SEC_NUM_RE = /^(<div\b[^>]*?) data-section="([^"]*)"/;   // 섹션 여는 태그 안 번호 하나만
+function _secNumOf(h) { const m = _SEC_NUM_RE.exec(h); return m ? m[2] : null; }
+function _sansSecNum(h) { return h.replace(_SEC_NUM_RE, '$1'); }
+/** 계획대로 섹션만 갈고 옮긴다 — 돌려주는 것 = 새로 넣은 섹션 요소(다시 묶을 뿌리). 제자리면 안 옮긴다(같은 섹션 요소 = 그림 디코드 0). */
+function _applySectionRestorePlan(canvasEl, plan) {
+  /* 섹션 밖 직계 = UI 장식뿐(계획이 확인) — 통째 복원(innerHTML)처럼 걷는다 · 남기면 엉뚱한 섹션 옆에 손잡이가 남는다(리뷰 ③) */
+  for (const c of [...canvasEl.children]) if (!c.classList.contains('section-block')) c.remove();
+  for (const [id, n] of plan.renum) plan.live.get(id)?.setAttribute('data-section', n);
+  const want = plan.order.map((id) => plan.fresh.get(id) || plan.live.get(id));
+  const keep = new Set(want);
+  for (const el of plan.live.values()) if (!keep.has(el)) el.remove();
+  let prev = null;
+  for (const el of want) {
+    if (prev) { if (prev.nextElementSibling !== el) prev.after(el); }
+    else {
+      const first = [...canvasEl.children].find((c) => c.classList.contains('section-block'));
+      if (first !== el) { if (first) first.before(el); else canvasEl.append(el); }
+    }
+    prev = el;
+  }
+  return [...plan.fresh.values()];
+}
+let _sectionRestores = 0, _sectionRestoreFallbacks = 0;   // ★397 자(읽기만)
+/** 계획 세우기 — 무엇이 던지든(정리 거부 포함) null = 통째 복원(그 길이 정리 거부를 제대로 알린다). */
+function _sectionPlanOrNull(from, to) {
+  try { return _sectionRestorePlan(from, to); } catch (_) { return null; }
+}
+/* ★397 ③ 안전길 — 다시 찍은 라이브(_restampRestored)를 갈 칸 원문과 섹션마다 견준다: 섹션 줄(id·순서) 같고 «안 간» 섹션은 바이트 같아야 한다.
+ *   하나라도 어긋나면(같은 id 인데 글이 달라 못 잡은 경우 등) 그 칸을 원문으로 되돌려 통째 복원 · 셈 _sectionRestoreFallbacks.
+ *   «간» 섹션은 견주지 않는다 — 통째 복원도 다시 그리기(rebindAll)가 바이트를 바꿀 수 있어 같은 잣대(R1 다시 찍기)를 쓴다. */
+function _verifySectionRestore(entry, orig, plan) {
+  if (!plan) return;
+  let ok = entry.canvas === orig.canvas;
+  if (!ok) {
+    const L = entry._secs && entry._secs.of === entry.canvas ? entry._secs.list : null;
+    ok = !!L && L.length === orig.list.length;
+    for (let i = 0; ok && i < L.length; i++) {
+      const [id, s, e] = L[i], [oid, os, oe] = orig.list[i];
+      if (id !== oid || (!plan.fresh.has(id) && entry.canvas.slice(s, e) !== orig.canvas.slice(os, oe))) ok = false;
+    }
+  }
+  if (ok) { _sectionRestores++; return; }
+  _sectionRestoreFallbacks++;
+  console.warn('[history] 397 섹션 복원이 갈 칸과 어긋남 — 통째 복원으로 다시');
+  _setSnapCanvas(entry, orig.canvas);
+  try { restoreSnapshot(entry); } catch (e) { if (!e?.sanRefused) throw e; _undoRefused(e, SAN_UNDO_PARTIAL); return; }
+  _restampRestored();
+}
+
+function restoreSnapshot(snap, plan) {
+  const _html = plan ? null : _sanSnap(snap.canvas);   // ★맨 앞 — 던지면 가드·페이지·설정 손 0 · ★397 계획 길은 계획 세울 때 이미 정리했다
   _historyPaused = true;
   // innerHTML 교체가 autoSaveObserver(MutationObserver→scheduleAutoSave)를 발화시켜
   // 복원 도중(rebindAll/applyPageSettings 중간 DOM)에 부분 상태가 저장되는 레이스를 봉쇄.
@@ -433,12 +534,14 @@ function restoreSnapshot(snap) {
     Object.assign(state.pageSettings, snap.settings);
     const canvasEl = document.getElementById('canvas');
     _closeTransientEditModesBeforeRestore();   // ★274 — 갈기 «전»
-    canvasEl.innerHTML = _html;
+    const _roots = plan ? _applySectionRestorePlan(canvasEl, plan) : null;   // ★397 바뀐 섹션만
+    if (!plan) canvasEl.innerHTML = _html;
     // ★T-031: video-pending(트림 확정 전 영상)은 스냅샷에 "빈 업로드대기"로 찍힌다
     //   (js/io/section-serialize.js T-012 안전장치) — rebindAll 이 «이 snap 자신의»
     //   videoPendingSidecar(pushHistory 가 이 스냅샷을 만들 때 같이 붙여둔 것, 2차수정
     //   스냅샷 스코프)로 원본을 다시 붙인다. 다른 스냅샷·다른 섹션 것은 안 섞인다.
-    window.rebindAll({ videoPendingSidecar: snap.videoPendingSidecar });
+    if (_roots) window.rebindAll({ videoPendingSidecar: snap.videoPendingSidecar, roots: _roots });   // ★397 그 섹션들 안만
+    else window.rebindAll({ videoPendingSidecar: snap.videoPendingSidecar });
     window.deselectAll();
     window.applyPageSettings();
     if (window.buildLayerPanel) window.buildLayerPanel();
@@ -602,7 +705,7 @@ function restoreSnapshotScoped(fromSnap, toSnap, laterSnap) {
   }
 }
 
-function _undoRefused(e) { console.warn(e?.message, e?.cause); window.showToast?.(SAN_UNDO_REFUSED); _updateUndoRedoBtns(); }
+function _undoRefused(e, msg = SAN_UNDO_REFUSED) { console.warn(e?.message, e?.cause); window.showToast?.(msg); _updateUndoRedoBtns(); }
 
 function undo() {
   /* 라이브 상태(tip)가 스택에 없으면 먼저 적재 — 없으면 첫 undo 가 마지막 액션 이후
@@ -679,9 +782,12 @@ function undo() {
         _updateUndoRedoBtns();
       }
     } else {
-      try { restoreSnapshot(targetSnap); }
+      const _plan = _sectionPlanOrNull(leavingSnap, targetSnap);   // ★397 — 바뀐 섹션만(못 세우면 null = 통째)
+      const _orig = _plan ? { canvas: targetSnap.canvas, list: targetSnap._secs.list } : null;
+      try { restoreSnapshot(targetSnap, _plan); }
       catch (e) { if (!e?.sanRefused) throw e; historyPos++; _undoRefused(e); return; }
       _restampRestored();   // ★R1(2026-10-03) — 위 _restampRestored 주석
+      _verifySectionRestore(targetSnap, _orig, _plan);   // ★397 ③ 안전길 — 어긋나면 통째 복원
     }
   }
   try { leavingSnap?.sideEffects?.onUndo?.(); } catch (e) { console.warn('[history] onUndo err:', e); }
@@ -712,7 +818,14 @@ function _restampRestored() {
   const e = historyStack[historyPos];
   if (!e || _historyPaused) return;
   const cur = window.getSerializedCanvas?.();
-  if (cur && cur !== e.canvas) _setSnapCanvas(e, cur, undefined, true);   // ★130㉡ 명부 — 제자리 갈아끼우기(memo 썩는 길 ①)
+  if (!cur) return;
+  if (cur !== e.canvas) { _setSnapCanvas(e, cur, undefined, true); return; }   // ★130㉡ 명부 — 제자리 갈아끼우기(memo 썩는 길 ①)
+  /* ★397 리뷰 ① — 바이트가 같아도 지금 라이브 = 이 칸: 세대·섹션 자리만 새로(memo·canvas 손 0) · 안 하면 다음 ⌘Z/⌘⇧Z 가 세대 어긋남으로 통째 */
+  if (typeof window.__canvasGen === 'function') {
+    e._gen = window.__canvasGen();
+    const s = window.__serializedSections?.(cur);
+    e._secs = s ? { of: cur, list: s } : null;
+  }
 }
 
 function redo() {
@@ -734,9 +847,12 @@ function redo() {
   }
   _collabScopedUndoStats.fullCalls++;
   try { window.__textSelection?.discardTextSelection?.(); } catch (_) {}   // ⌘⇧Z — 위 undo 의 B2 주석과 같은 까닭
-  try { restoreSnapshot(newSnap); }
+  const _plan = _sectionPlanOrNull(currentSnap, newSnap);   // ★397 — undo 와 같은 길
+  const _orig = _plan ? { canvas: newSnap.canvas, list: newSnap._secs.list } : null;
+  try { restoreSnapshot(newSnap, _plan); }
   catch (e) { if (!e?.sanRefused) throw e; historyPos--; _undoRefused(e); return; }
   _restampRestored();   // ★R1(2026-10-03) — undo 와 같은 까닭
+  _verifySectionRestore(newSnap, _orig, _plan);   // ★397 ③
   try { newSnap?.sideEffects?.onRedo?.(); } catch (e) { console.warn('[history] onRedo err:', e); }
 }
 
@@ -927,6 +1043,7 @@ window.redo         = redo;
 window.clearHistory = clearHistory;
 window.getHistoryTip = getHistoryTip;
 window.getHistoryStripStats = () => ({ calls: _stripCalls, gateSkips: _gateSkips, undoRestoreSkips: _undoRestoreSkips, lastUndoGate: _lastUndoGate });   // ★130㉡ 자 — 시험이 «넘기기가 도는가»를 잰다(읽기만)
+window.getSectionRestoreStats = () => ({ restores: _sectionRestores, fallbacks: _sectionRestoreFallbacks });   // ★397 자 — 시험이 «섹션 길로 갔나·안전길로 떨어졌나»를 잰다(읽기만)
 window.restampHistoryTop = restampHistoryTop;
 window.historyHasSeq = historyHasSeq;
 window.restoreSnapshot = restoreSnapshot;
