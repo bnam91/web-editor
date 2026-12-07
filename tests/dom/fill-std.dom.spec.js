@@ -201,7 +201,8 @@ test('D8 새 에셋(키 없음) = 옛 그대로 켬·A0A0A0 · 체커 줄 = 슬�
     out[kind] = [s.v, s.layers, s.add];
   }
   // ★기대 바뀜(74행 ASSET-BG-NOKEY-FALSE-ON-DISPLAY-01 · 지디 261125): 키 없음 = 캔버스 체커(칠 없음)라 패널도 «칠 없음» + 머리 ＋(옛 기대 «켬·A0A0A0» = 거짓 표시) · 값 검사 = D39
-  expect(out.asset, '★새 에셋 = 키 없음 · «칠 없음» + 머리 ＋(캔버스 체커와 같음)').toEqual([null, 0, true]);
+  // ★기대 바뀜(366 F 라 · 현빈 12303ⓐ MOCK-STD-FILL-IMAGE-ROW-01 · 대성 261206): 빈 에셋 Fill = Image 줄(체커 칩 · 레이어 1) · 키 null 그대로(저장 0) · 머리 ＋ 남김(12595 · 대성 ①)
+  expect(out.asset, '★새 에셋 = 키 없음 · Image 줄(레이어 1) + 머리 ＋').toEqual([null, 1, true]);
   expect(out.canvas, '★새 레이어 캔버스 = bg transparent(옛 기본) · «칠 없음» + 머리 ＋').toEqual(['transparent', 0, true]);
   await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addAssetBlock(); const b = [...sec.querySelectorAll('.asset-block')].pop(); window.selectBlock?.(b.id); window.showAssetProperties(b); });
   const slot = await page.evaluate(() => !!document.querySelector('#panel-right .prop-section[data-sec="fill"] .ui-fill-slot[data-slot="below"][data-slot-kind="checker"] #asset-checker-tone-on'));
@@ -1033,14 +1034,17 @@ test('D39 새 에셋(키 없음) 패널 = 칠 없음 · ＋ 로 더하면 켬 ·
   const errs = await bootApp(page);
   const st = (id) => page.evaluate((id) => { const b = document.getElementById(id); window.selectBlock?.(id); window.showAssetProperties(b);
     const f = document.querySelector('#panel-right [data-part="fill"]'); const cs = getComputedStyle(b);
-    return { key: b.dataset.bgColor ?? null, empty: f?.dataset.empty === '1', none: !!document.querySelector('#panel-right .ui-fill-none'), add: !!document.getElementById('asset-fill-add'), checker: /repeating-conic/.test(cs.backgroundImage) }; }, id);
+    return { key: b.dataset.bgColor ?? null, empty: f?.dataset.empty === '1', none: !!document.querySelector('#panel-right .ui-fill-none'), add: !!document.getElementById('asset-fill-add'), checker: /repeating-conic/.test(cs.backgroundImage),
+      name: document.getElementById('asset-bg-hex')?.value ?? null, kind: document.getElementById('asset-bg-hex')?.dataset.fillKind ?? null }; }, id);
   const ids = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     const sec = await window.addSection(); const out = [];
     for (let i = 0; i < 2; i++) { window.deselectAll(); window.selectSection(sec); const before = new Set(sec.querySelectorAll('.asset-block')); await window.addAssetBlock(); out.push([...sec.querySelectorAll('.asset-block')].find((x) => !before.has(x)).id); }
     const m = await import('/js/props/_fill-section.js'); const it = m.fillKindOf(document.getElementById(out[1])); it.k.paint(it.block, '#12ab34'); return out; });
   const a0 = await st(ids[0]);
   expect([a0.key, a0.checker], '[전제] 새 에셋 = 키 없음 · 캔버스 체커').toEqual([null, true]);
-  expect([a0.empty, a0.none, a0.add], `★키 없음인데 패널이 «켬»(거짓 표시) ${JSON.stringify(a0)}`).toEqual([true, false, true]);   // ★기대 바뀜(331 FILL-STD-NO-DIVIDER-NO-HINT-01 · 현빈 11585 — «칠 없음» 문장 걷음 · 칠 없음 = data-empty + 머리 ＋)
+  /* ★기대 바뀜(366 F 라 · 현빈 12303ⓐ MOCK-STD-FILL-IMAGE-ROW-01 · 대성 261206): 키 없음 = «칠 없음»(data-empty) → Image 줄(empty 아님 · 이름 «Image» · kind image) · 머리 ＋ 남김
+     · 거짓 «켬·A0A0A0» 지킴(74행)은 그대로 — 이름칸이 색 hex 가 아니라 «Image» 여야 함 */
+  expect([a0.empty, a0.none, a0.add, a0.name, a0.kind], `★키 없음 = Image 줄(색 hex 아님 · 거짓 «켬» 0) ${JSON.stringify(a0)}`).toEqual([false, false, true, 'Image', 'image']);   // ★기대 바뀜(331 FILL-STD-NO-DIVIDER-NO-HINT-01 · 현빈 11585 — «칠 없음» 문장 걷음 · 칠 없음 = data-empty + 머리 ＋)
   await page.evaluate(() => document.getElementById('asset-fill-add').click());
   const a1 = await st(ids[0]);
   expect([a1.key !== null && a1.key !== 'transparent', a1.empty, a1.add, a1.checker], `＋ 뒤 = 칠 생김 · 패널 켬 · 체커 없음 ${JSON.stringify(a1)}`).toEqual([true, false, false, false]);
@@ -1062,8 +1066,10 @@ test('D40 여러 고름 Fill — 키 없는 에셋 = 단일 패널과 같은 «�
   const open = (sel) => page.evaluate((sel) => { window.deselectAll(); sel.forEach((id) => document.getElementById(id).classList.add('selected')); window.showFlowMultiSelPanel(); }, sel);
   const ui = () => page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'), part = f?.querySelector('[data-part="fill"]'), hx = document.getElementById('msp-fill-hex');
     return { fill: !!f, empty: part?.dataset.empty === '1', hex: hx ? hx.value : null, mixed: !!f?.querySelector('.ui-fill-mixed') }; });
-  const single = (id) => page.evaluate((id) => { window.deselectAll(); window.selectBlock?.(id); window.showAssetProperties(document.getElementById(id)); return document.querySelector('#panel-right [data-part="fill"]')?.dataset.empty === '1'; }, id);
-  expect(await single(ids[0]), '[전제] 단일 패널 = 칠 없음').toBe(true);
+  /* ★기대 바뀜([전제] 줄만 · 366 F 라 · 현빈 12303ⓐ · 대성·지디·탑 261206): 단일 패널 = 키 없는 빈 에셋 → Image 줄(«칠 없음» 아님) · 여러 고름(72 prop-multisel)은 손 0 → 아래 단언 셋 그대로
+     · «72 도 Image 줄로» = 지디 0.9.15 후보 줄(Figma 같은 그림 여럿 고름 = Image 칠 줄) — 그때까지 «두 길 같은 결과»는 갈림 */
+  const single = (id) => page.evaluate((id) => { window.deselectAll(); window.selectBlock?.(id); window.showAssetProperties(document.getElementById(id)); return document.getElementById('asset-bg-hex')?.dataset.fillKind ?? null; }, id);
+  expect(await single(ids[0]), '[전제] 단일 패널 = Image 줄(12303ⓐ)').toBe('image');
   await open([ids[0], ids[1]]);
   expect(await ui(), '★키 없는 에셋 둘 = 여러 고름도 «칠 없음»(색 칸 0)').toEqual({ fill: true, empty: true, hex: null, mixed: false });
   await page.evaluate(async (id) => { const m = await import('/js/props/_fill-section.js'); const it = m.fillKindOf(document.getElementById(id)); it.k.paint(it.block, '#12ab34'); }, ids[2]);

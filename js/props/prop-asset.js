@@ -100,6 +100,7 @@ export function showAssetProperties(ab) {
   const assetBgGrad = /gradient\s*\(/i.test(currentBgColor) ? currentBgColor : '';
   const currentBgAlpha = assetBgGrad ? 100 : parseAlphaFromColor(currentBgColor);
   const fillOn = !!ab.dataset.bgColor && ab.dataset.bgColor !== 'transparent';   // 표준 Fill F2-2 — «없음» = bgColor 'transparent'(지디 (ㄴ) 261124) · 74행 ASSET-BG-NOKEY-FALSE-ON-DISPLAY-01: 키 없음 = 캔버스 체커(칠 없음)이니 패널도 «칠 없음 · ＋»(옛: «켬·A0A0A0» 거짓 표시) · ＋ = 지난 색 또는 #A0A0A0
+  const imgRow = !hasImage && !fillOn;   // 366 F 라 12303ⓐ(현빈 · MOCK-STD-FILL-IMAGE-ROW-01) — 빈 에셋 Fill = [체커 칩] Image | 100%(표준 칠 줄 · id asset-bg-* 그대로 · 저장 0) · 색 칸 = ＋ 와 같은 bgColor 칠(onApply) · 머리 ＋ 남김(12595 · 대성 ①)
   const currentFit = ab.dataset.fit || 'cover';
   // B23: 에셋 외곽선(stroke)
   const currentStrokeWidth = parseInt(ab.dataset.strokeWidth || '0');
@@ -120,15 +121,15 @@ export function showAssetProperties(ab) {
           <option value="solid">단색 — 사각형으로</option>
         </select>
       </div>` : ''}
-      ${fillSectionHTML({ prefix: 'asset-fill', hiddenWhy: '', hidden: fillHiddenOf(ab), on: fillOn, kind: fillKindOfCss(assetBgGrad), colorHtml: colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad ? '#a0a0a0' : currentBgColor, alpha: currentBgAlpha, gradientCss: assetBgGrad }), std: true })}
+      ${fillSectionHTML({ prefix: 'asset-fill', hiddenWhy: '', hidden: fillHiddenOf(ab), on: fillOn || imgRow, kind: imgRow ? 'image' : fillKindOfCss(assetBgGrad), colorHtml: colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad || imgRow ? '#a0a0a0' : currentBgColor, alpha: imgRow ? 100 : currentBgAlpha, gradientCss: imgRow ? 'repeating-conic-gradient(var(--goya-checker-asset-a) 0% 25%, var(--goya-checker-asset-b) 0% 50%) 0 0 / var(--goya-checker-small-size) var(--goya-checker-small-size)' : assetBgGrad }), std: true })}
       <!-- 1120b A6(현빈 261120) — 「초기화」(#asset-bg-clear) 단추 걷음 -->
       ${hasImage ? '' : `<!-- ★t4-15 체커 톤(현빈 ④) — 꼴·어휘는 섹션 라디오 그대로(새 클래스 0).
            ★입구 조건 없음 — 현빈 「에셋블럭은 최초 추가시에 체크배경으로 두기를 켤 필요가 없지 않아?」(빈 에셋은 늘 체커다).
            ★이미지가 있으면 숨긴다 — 체커가 안 보이니 정할 것이 없다(현빈 QA 자 「불필요한 프롭힌트는 없는지」).
            (옛 라디오 name 함정은 체크박스가 되며 사라졌다 — 1120b A5) -->
-      <div class="ui-fill-slot" data-slot="below" data-slot-kind="checker"><div class="prop-row" title="이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.">
-        <!-- 1120b A5(현빈 261120) 켬/끔 라디오 → 토글 · ★현빈 261123 «온/오프 = 체크» → check 부품 · 켬 = dataset.checkerTone 'dark' · 끔 = 키 지움(저장 꼴 그대로) -->
-        ${checkHTML({ id: 'asset-checker-tone-on', label: '체커 어둡게', checked: _ckTone === 'dark' })}
+      <div class="ui-fill-slot" data-slot="below" data-slot-kind="checker"><div class="prop-row">
+        <!-- 366 F 라 12354(현빈 MOCK-STD-FILL-CHECKER-UNIFY-01 · 261123 «온/오프 = 체크» 보다 뒤 지시) — 체크 → 28·70 꼴 [체커 | 단추] 줄(prop-frame #ss-bg-empty-box 꼴) · id asset-checker-tone-on·키 그대로(켬 = dataset.checkerTone 'dark' · 끔 = 키 지움) · 글 = 뜻 «체커 어둡게»(대성 ③) · title = 옛 줄 -->
+        <span class="prop-label">체커</span><button type="button" class="prop-action-btn ${_ckTone === 'dark' ? 'primary' : 'secondary'}" id="asset-checker-tone-on" style="flex:1" aria-pressed="${_ckTone === 'dark'}" title="이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.">체커 어둡게</button>
       </div></div>`}
   `;
   const imageSection = hasImage ? `
@@ -622,7 +623,11 @@ export function showAssetProperties(ab) {
       window.pushHistory?.(dark ? '에셋 체커 어둡게' : '에셋 체커 밝게');   // push-after(0.9.14 94행) — tests/unit/prop-push-after PA-9
       window.scheduleAutoSave?.();
     };
-    ckOn.addEventListener('change', () => applyTone(ckOn.checked));   // 1120b A5 — 토글 하나(켬 = dark · 끔 = 키 지움)
+    ckOn.addEventListener('click', () => {   // 366 F 라 12354 — 단추 누름(aria-pressed · 켬 = primary · prop-frame 꼴) · 뜻 = 옛 토글 그대로(켬 = dark · 끔 = 키 지움)
+      const on = ckOn.getAttribute('aria-pressed') !== 'true';
+      ckOn.setAttribute('aria-pressed', String(on)); ckOn.classList.toggle('primary', on); ckOn.classList.toggle('secondary', !on);
+      applyTone(on);
+    });
   }
 
   window.wireFxSection?.(ab, 'asset', () => showAssetProperties(ab));   // ★E1 Effects
