@@ -559,7 +559,7 @@ export function frameGridCopyCells() {
   const r0 = Math.min(...sel.map((k) => k.r)), c0 = Math.min(...sel.map((k) => k.c));
   const r1 = Math.max(...sel.map((k) => k.r + k.rs - 1)), c1 = Math.max(...sel.map((k) => k.c + k.cs - 1));
   const items = g.cells.filter((k) => k.r >= r0 && k.r <= r1 && k.c >= c0 && k.c <= c1).map((k) => ({
-    dr: k.r - r0, dc: k.c - c0, html: [...k.el.children].map((c) => c.outerHTML).join(''),
+    dr: k.r - r0, dc: k.c - c0, rs: k.rs, cs: k.cs, html: [...k.el.children].map((c) => c.outerHTML).join(''),   // 레드팀 H2 — 합친 칸 span 도 담음
     ds: Object.fromEntries(_DECO_DS.filter((d) => k.el.dataset[d] != null).map((d) => [d, k.el.dataset[d]])),
     st: Object.fromEntries(_DECO_ST.map((p) => [p, k.el.style[p]])),
   }));
@@ -585,10 +585,16 @@ export function frameGridPasteCells() {
   const g = readFrameGrid(host);
   const R = g.rows.length, C = g.cols.length, r = +tgt.dataset.gr, c = +tgt.dataset.gc;
   window.ensureHistoryCheckpoint?.('칸 범위 붙여넣기 전');
+  /* 레드팀 H2 — 복사한 합친 칸(span)을 붙인 자리에도 합침(그리드 안에 다 들 때만) · 이력은 이 붙여넣기 한 칸 안(frameGridMerge 는 이력 안 찍음) · 합친 뒤 모델 다시 읽음 */
+  let merged = 0;
+  for (const it of _fgClip.items) { if ((it.rs || 1) < 2 && (it.cs || 1) < 2) continue;
+    const tr = r + it.dr, tc = c + it.dc, er = tr + (it.rs || 1) - 1, ec = tc + (it.cs || 1) - 1;
+    if (er < R && ec < C && frameGridMerge(host, tr, tc, er, ec)?.ok) merged++; }
+  const g2 = merged ? readFrameGrid(host) : g;
   let written = 0, dropped = 0;
   for (const it of _fgClip.items) {
     const tr = r + it.dr, tc = c + it.dc;
-    const k = tr < R && tc < C ? g.cells.find((x) => x.r === tr && x.c === tc) : null;
+    const k = tr < R && tc < C ? g2.cells.find((x) => x.r === tr && x.c === tc) : null;
     if (!k) { dropped++; continue; }
     [...k.el.children].forEach((ch) => ch.remove());
     const tpl = document.createElement('template'); tpl.innerHTML = it.html;
@@ -603,7 +609,7 @@ export function frameGridPasteCells() {
     written++;
   }
   /* 새로 든 블럭 묶기 — ⛔rebindAll 금지(로드용 · 이력을 처음부터 다시 세워 ⌘Z 가 이 붙여넣기를 못 되돌렸다 · 실측) */
-  for (const k of g.cells) {
+  for (const k of g2.cells) {
     k.el.querySelectorAll(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block, .gap-block').forEach((b) => { b._blockBound = false; window.bindBlock?.(b); });
     k.el.querySelectorAll('.frame-block').forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });
   }
