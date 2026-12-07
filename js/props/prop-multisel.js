@@ -197,6 +197,8 @@ function _applyDimension(wrappers, field, value) {
       wrapper.style.width = num + 'px';
       // X/Y(offsetX/Y)와 동일하게 dataset도 항상 기록 — 재로드 시 width 폴백 일관성 확보
       wrapper.dataset.width = String(num);
+    } else if (field === 'h' && window.isFrameGridHost?.(wrapper)) {
+      wrapper.dataset.height = String(num); window.applyFrameGrid?.(wrapper);   // 지디 98 다시 — 그리드 호스트 높이 = data-height → min-height 그리기
     } else if (field === 'h') {
       wrapper.style.height = num + 'px';
       // ★260 — 월계수 높이 정본은 cells[].height 라 이 키 대신 칸을 겉 상자에 맞춘다

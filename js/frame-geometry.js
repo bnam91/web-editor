@@ -572,6 +572,7 @@ export function growFrameToFitChildren(frameEl) {
   let kid = null, kidH = 0;
   const flush = () => {
     for (const [f, h] of writes) {
+      if (window.isFrameGridHost?.(f)) { f.dataset.height = String(h); window.applyFrameGrid?.(f); continue; }   // 지디 98 다시 — 그리드 호스트 = min-height 꼴
       f.style.height    = `${h}px`;
       f.style.minHeight = `${h}px`;
       f.dataset.height  = String(h);

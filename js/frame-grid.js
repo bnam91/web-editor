@@ -59,26 +59,12 @@ export function readFrameGrid(host) {
 }
 
 /** 모델대로 «스타일만» 다시 건다(호스트 track·간격 · 칸 자리). 칸 안 블럭은 안 만진다. 반환 = 호스트. */
-/* 현빈 13137 · 지디 98 (ㄱ) — 그리드 호스트 높이 = 행 track(호스트 height 안 씀 · overlay-handles.js:363 설계). 옛 패널 높이 칸이 박은 data-height·인라인 height 는
-   «읽을 때 한 번» 행 track 으로 옮김: track px(최소 높이) 합 + 행 간격 + 위아래 패딩이 그 높이보다 작으면 모자란 만큼 행에 고루 더함 → 호스트 height·data-height 비움.
-   보이는 높이 = max(칸 내용, 옛 높이) · 칸 넘침 0(테두리·손잡이 = 칸과 같이) · 한 번 옮긴 뒤엔 박힌 값이 없어 다시 열어도 같음(K1 바이트 같음).
-   ★저장값을 읽을 때 바꿔 씀 = 데이터 바꿈 → 지디 독립 적대 리뷰 수렴 뒤 판에 */
-function _absorbHostHeight(host) {
-  const H = parseFloat(host.dataset.height) || (/^\d+(\.\d+)?px$/.test(host.style.height || '') ? parseFloat(host.style.height) : 0);
-  if (!(H > 0)) { if (host.style.height) host.style.height = ''; return; }
-  const g = readFrameGrid(host);
-  const px = g.rows.map((t) => (/px$/.test(t) ? parseFloat(t) : 0));
-  const pad = (parseFloat(host.style.paddingTop) || 0) + (parseFloat(host.style.paddingBottom) || 0);
-  const have = px.reduce((a, b) => a + b, 0) + g.rowGap * Math.max(0, g.rows.length - 1) + pad;
-  if (have < H) {
-    const add = (H - have) / g.rows.length;
-    host.dataset.gridRows = JSON.stringify(px.map((v) => ({ s: `${Math.round((v + add) * 100) / 100}px` })));
-  }
-  delete host.dataset.height; host.style.height = '';
-}
+/* 현빈 13137 · 지디 98 다시(독립 리뷰 a1cf70736 미수렴 B1~B4 → «그리는 길만»): 그리드 호스트 높이 = data-height 를 style.height 대신 min-height 로 그림
+   보이는 높이 = max(행 track, data-height) · 칸이 호스트를 다 덮음(track auto·minmax(px, auto) 가 align-content 기본 stretch 로 min-height 를 채움) = 테두리·손잡이 = 칸
+   저장값(data-height)·행 track·auto 손 0 · 이주(행 고쳐 쓰기) 0 · 인라인 height 는 data-height 의 파생이라 걷음 */
+const _gridHostMinH = (host) => { const H = parseFloat(host.dataset.height); return H > 0 ? H : 0; };
 export function applyFrameGrid(host) {
   if (!isFrameGridHost(host)) return host;
-  _absorbHostHeight(host);
   const g = readFrameGrid(host);
   const s = host.style;
   s.display = 'grid';
@@ -88,7 +74,7 @@ export function applyFrameGrid(host) {
      ★보정 style 은 저장 안 함(section-serialize.js frameGridStripNegGap) — 다시 열 때 이 함수가 다시 건다(지디 103 ③) */
   s.columnGap = Math.max(0, g.colGap) + 'px';
   s.rowGap = Math.max(0, g.rowGap) + 'px';
-  s.minHeight = '0px';   // .frame-block 기본 min-height:60 을 푼다(빈 그리드도 칸 높이만큼)
+  { const H = _gridHostMinH(host); s.height = ''; s.minHeight = H ? `${H}px` : '0px'; }   // 98 — data-height = 최소 높이로만 그림 · 없으면 .frame-block 기본 60 을 풂
   s.setProperty('--fg-cell-min', FRAME_GRID_CELL_MIN_H + 'px');   // 9470 ③ 지디 261207 — 최소는 «빈 칸만»(css/editor-blocks.css 빈 칸 규칙) · 글 든 칸 = 내용 높이(변환 겉 같음)
   for (const k of g.cells) {
     const cs = k.el.style;
