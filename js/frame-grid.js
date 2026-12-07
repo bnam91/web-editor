@@ -68,12 +68,13 @@ export function applyFrameGrid(host) {
   s.columnGap = g.colGap + 'px';
   s.rowGap = g.rowGap + 'px';
   s.minHeight = '0px';   // .frame-block 기본 min-height:60 을 푼다(빈 그리드도 칸 높이만큼)
+  s.setProperty('--fg-cell-min', FRAME_GRID_CELL_MIN_H + 'px');   // 9470 ③ 지디 261207 — 최소는 «빈 칸만»(css/editor-blocks.css 빈 칸 규칙) · 글 든 칸 = 내용 높이(변환 겉 같음)
   for (const k of g.cells) {
     const cs = k.el.style;
     cs.gridRow = `${k.r + 1} / span ${k.rs}`;
     cs.gridColumn = `${k.c + 1} / span ${k.cs}`;
     cs.minWidth = '0px';
-    cs.minHeight = FRAME_GRID_CELL_MIN_H + 'px';
+    cs.minHeight = '';   // 옛 판이 칸마다 박던 인라인 최소(14·40)는 이 그리드를 다시 그릴 때 걷는다(로드만으로는 안 고침 · D1) — 최소는 CSS 빈 칸 규칙 하나
   }
   frameGridLinesSync(host);
   return host;
