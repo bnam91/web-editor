@@ -8,7 +8,7 @@
  *   ── 지디 적대 리뷰 ff34bcfc1 덧(261207) ──
  *   V5 짝에 px 열(200px 1fr 1fr · 경계 0) = 모두 fr · 합 = 열 수 · 첫 열 +40 · 셋째 너비 그대로
  *   V6 짝 밖 px 열(1fr 1fr 200px · 경계 0) = 셋째 '200px' 그대로 · 두 열 fr 합 2
- *   V7 작은 합(0.004fr ×3 · 경계 0) = 열 셋 그대로(0fr·음수 0 → _colTrack 거절 0) · 셋째 '0.004fr' 그대로 · 첫 열 +40
+ *   V7 작은 합(0.004fr ×3 · 경계 0) = 열 셋 그대로(0fr·음수 0 → _colTrack 거절 0) · 셋째 '0.004fr' 그대로 · 칸 순서 그대로 · 셋째 너비 그대로
  *   V8 작은 평균(0.004fr ×2) [+] 열 = 열 셋 · 새 열 ≈ 옛 평균 너비
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/frame-grid-9470-colfr.dom.spec.js */
 const { test, expect } = require('@playwright/test');
@@ -130,7 +130,7 @@ test('V6 짝 밖 px 열 = 그대로 · 두 열 fr 합 2', async ({ page }) => {
   expect(s.errs).toEqual([]);
 });
 
-test('V7 작은 합(0.004fr ×3) 끌기 = 열 셋 그대로 · 0fr·음수 0 · 셋째 그대로 · 첫 열 +40', async ({ page }) => {
+test('V7 작은 합(0.004fr ×3) 끌기 = 열 셋 그대로 · 0fr·음수 0 · 셋째 그대로 · 밀림 0', async ({ page }) => {
   const s = await scene(page, ['0.004fr', '0.004fr', '0.004fr']);
   await pickHost(page, s.host);
   const w0 = await widths(page, s.host);
@@ -139,7 +139,13 @@ test('V7 작은 합(0.004fr ×3) 끌기 = 열 셋 그대로 · 0fr·음수 0 · 
   expect(c.length, '★열 셋 그대로(못 읽는 열 0)').toBe(3);
   expect(valid(c), `★모든 열 양수(받음 ${c.join(' ')})`).toBe(true);
   expect(c[2], '셋째 글자 그대로').toBe('0.004fr');
-  expect(Math.abs(w[0] - w0[0] - 40), `첫 열 +40(${w0[0].toFixed(1)}→${w[0].toFixed(1)})`).toBeLessThanOrEqual(1);
+  /* fr 합 < 1 이면 CSS 가 남는 자리의 그 몫만 나눔(0.004fr = 약 3px · 인텔 실측 3.0) → 짝이 끌기 최소 20 보다 좁아 +40 은 못 감(첫 판 «+40» 은 될 수 없는 전제 · 인텔 4199dc129 V7)
+     ⇒ 잴 것 = 리뷰 ②의 뜻 «열 빠지고 뒤 칸 밀림 0»: 칸 셋이 제 열 순서 그대로 · 셋째 너비 그대로 */
+  const at = await page.evaluate((host) => [...document.getElementById(host).children].filter((k) => k.dataset.gridCell === 'true' && k.dataset.gr === '0')
+    .sort((a, b) => a.dataset.gc - b.dataset.gc).map((k) => Math.round(k.getBoundingClientRect().left * 10) / 10), s.host);
+  expect(at.length, '칸 셋').toBe(3);
+  expect(at[0] < at[1] && at[1] < at[2], `★칸 순서 = 열 순서(왼쪽 ${at.join(' ')})`).toBe(true);
+  expect(Math.abs(w[2] - w0[2]), '셋째 너비 그대로(밀림 0)').toBeLessThanOrEqual(0.5);
   expect(s.errs).toEqual([]);
 });
 
