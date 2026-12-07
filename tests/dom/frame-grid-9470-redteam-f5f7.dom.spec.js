@@ -106,14 +106,18 @@ test('RF14b F7 캔버스 길 — 칸 안 Body 진짜 클릭 고름 → 섹션 «
   const s = await scene(page, [[2, 1, { text: [[0, 0, 'tBody']] }]], { below: true });
   expect(await bare14(page), '[전제] 칸 안 맨 글(부모 = 칸 · 래퍼 0)').toEqual({ parentIsCell: true });
   await widen14(page); await frames2(page); const b0 = await look14(page);
-  const r = await waitStableRect(page, '#tBody'); await page.mouse.click(r.cx, r.cy); await frames2(page); await page.mouse.click(r.cx, r.cy); await frames2(page);
+  /* 판26 차림 고침: 맨 글은 래퍼 한 겹이 없어져 고르는 클릭 수가 줄 수 있음 — 고른 뒤 한 번 더 누르면 글 편집 진입(contentEditable · block-drag.js:644 끌기 막음) → 고를 때까지만 누름(최대 둘) */
+  const r = await waitStableRect(page, '#tBody'); await page.mouse.click(r.cx, r.cy); await frames2(page);
+  if (!(await page.evaluate(() => document.getElementById('tBody').classList.contains('selected')))) { await page.mouse.click(r.cx, r.cy); await frames2(page); }
+  expect(await page.evaluate(() => document.activeElement?.isContentEditable === true), '[전제] 글 편집 아님(끌기 막힘 아님)').toBe(false);
   expect(await page.evaluate(() => document.getElementById('tBody').classList.contains('selected')), '[전제] Body 고름').toBe(true);
   const t = await waitStableRect(page, '#tBelow');
   await page.mouse.move(r.cx, r.cy); await page.mouse.down(); await page.mouse.move(r.cx + 10, r.cy + 10, { steps: 3 });
   await page.mouse.move(t.cx, t.top + t.height * 0.75, { steps: 14 }); await frames2(page); await page.mouse.move(t.cx + 1, t.top + t.height * 0.75); await frames2(page);
+  expect(await page.evaluate(() => !!document.querySelector('.dragging')), '[전제] 끌기 시작').toBe(true);
   await page.mouse.up(); await page.waitForFunction(() => !document.querySelector('.dragging')); await frames2(page);
   const b1 = await look14(page);
-  expect(b1.inCell, '[전제] 칸 밖으로 나옴').toBe(false);
+  expect(b1.inCell, '[전제] 칸 밖으로 나옴 — inCell 이 false 여야(받음 true = 아직 칸 안)').toBe(false);
   expect({ wrapped: b1.wrapped, w: b1.w, fs: b1.fs, lh: b1.lh }, `RF14b 래퍼 안 · 보이는 크기 같음 전 ${JSON.stringify(b0)}`).toEqual({ wrapped: true, w: b0.w, fs: b0.fs, lh: b0.lh });
   await undo14(page);
   const b2 = await look14(page);
