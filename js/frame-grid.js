@@ -475,28 +475,50 @@ function _copyPrevTrack(host, axis) {
    저장: 좌우 여백 = 섹션 패딩이면 기존 data-full-bleed(+fbMaxW)만 · 다르면 새 키 data-bleed-x 하나 ★저장 구조 바뀜 → 지디 독립 적대 리뷰 */
 export const FRAME_GRID_BBG_DEFAULT = '#F5F5F5';
 export const isGridBbgWrap = (el) => !!(el && el.dataset && el.dataset.gridBbg === '1');
+/** 켤 수 없는 까닭(없으면 '') — 지디 105 리뷰 ⑦: G19 감싸기 안(두 겹 → 「옛 그리드로」 고아) · 자유 배치/absolute(감싼 틀 높이 0) */
+export function frameGridBlockBgBlocked(host) {
+  const p = host && host.parentElement;
+  if (!p || isGridBbgWrap(p)) return '';
+  if (p.dataset.gfWrap !== undefined) return '옛 그리드에서 바꾼 «밑 블럭 감싼 틀» 안이라 블럭 배경을 켤 수 없어요';
+  if (host.style.position === 'absolute' || p.dataset.freeLayout === 'true') return '자유 배치 프레임 안 그리드는 블럭 배경을 켤 수 없어요';
+  return '';
+}
+/* 좌우 Padding = 풀블리드(칸 폭 옛과 같음) — 섹션 안쪽에 바로 놓였을 때만(프레임·칸 안이면 부모 자름에 잘림 → 안 함)
+   기준 = effectiveSectionPadX(패딩 제외 토글·폭 슬라이더·리사이즈·그룹 묶기가 applyBlockFullBleed 로 다시 잴 때와 같은 자 · 지디 105 리뷰)
+   padX = 그 값이면 기존 data-full-bleed(+fbMaxW)만 · 다르면 data-bleed-x 하나 · 갈래 바뀌면 다른 쪽 키 걷음 */
 export function frameGridBbgBleed(w) {
   if (!isGridBbgWrap(w)) return;
   const padX = parseFloat(w.dataset.padX) || 0;
-  const inner = w.closest('.section-inner'), secPad = inner ? Math.round(parseFloat(getComputedStyle(inner).paddingLeft) || 0) : 0;
+  const flow = w.parentElement && w.parentElement.classList.contains('section-inner');
+  const secPad = flow ? (window.effectiveSectionPadX?.(w) || 0) : -1;
   const clear = () => { w.style.marginLeft = ''; w.style.marginRight = ''; if (!w.style.width || w.style.width.includes('calc')) w.style.width = '100%'; if (w.dataset.fbMaxW !== undefined) { w.style.maxWidth = w.dataset.fbMaxW; delete w.dataset.fbMaxW; } };
-  if (!(padX > 0)) { delete w.dataset.bleedX; delete w.dataset.fullBleed; clear(); return; }
-  if (padX === secPad) { delete w.dataset.bleedX; w.dataset.fullBleed = 'true'; window.applyBlockFullBleed?.(w); return; }   // 기존 키만
-  delete w.dataset.fullBleed; w.dataset.bleedX = String(padX);   // 새 키 하나
+  delete w.dataset.bleedX; delete w.dataset.fullBleed; clear();
+  if (!(padX > 0) || !flow) return;
+  if (padX === secPad) { w.dataset.fullBleed = 'true'; window.applyBlockFullBleed?.(w); return; }
+  w.dataset.bleedX = String(padX);
   w.style.marginLeft = `${-padX}px`; w.style.marginRight = `${-padX}px`; w.style.width = `calc(100% + ${padX * 2}px)`;
-  if (w.dataset.fbMaxW === undefined) w.dataset.fbMaxW = w.style.maxWidth || ''; w.style.maxWidth = 'none';
+  w.dataset.fbMaxW = w.style.maxWidth || ''; w.style.maxWidth = 'none';
 }
-/** 블럭 배경 켬 — 감싼 바깥 프레임을 돌려줌(이미 있으면 그 프레임 · Fill 이 꺼져 있으면 기본 색). 이력은 부르는 쪽 */
+/** 블럭 배경 켬 — 감싼 바깥 프레임을 돌려줌 · 막힌 자리면 null · 이력은 부르는 쪽 */
 export function frameGridBlockBg(host) {
-  if (!isFrameGridHost(host)) return null;
+  if (!isFrameGridHost(host) || frameGridBlockBgBlocked(host)) return null;
   let w = host.parentElement;
-  if (!isGridBbgWrap(w)) {
-    w = window.makeFrameBlock?.({ fullWidth: true, bg: FRAME_GRID_BBG_DEFAULT }); if (!w) return null;
-    w.dataset.gridBbg = '1'; host.parentElement.insertBefore(w, host); w.appendChild(host);
-    w._subSecBound = false; window.bindFrameDropZone?.(w);
-  } else if (!w.dataset.bg || w.dataset.bg === 'transparent') { w.dataset.bg = FRAME_GRID_BBG_DEFAULT; w.style.background = FRAME_GRID_BBG_DEFAULT; }
+  if (isGridBbgWrap(w)) return w;
+  w = window.makeFrameBlock?.({ fullWidth: true, bg: FRAME_GRID_BBG_DEFAULT }); if (!w) return null;
+  w.dataset.gridBbg = '1';
+  w.dataset.clipContent = 'false';   // 호스트(clipContent false)의 넘친 글을 감싼 틀이 자르지 않게(지디 105 리뷰)
+  host.parentElement.insertBefore(w, host); w.appendChild(host);
+  w._subSecBound = false; window.bindFrameDropZone?.(w);
   window.buildLayerPanel?.(); window.scheduleAutoSave?.();
   return w;
+}
+/** 블럭 배경 끔 — 감싼 틀을 걷고 호스트(+ 틀 안에 넣은 밑 블럭, 순서대로)를 그 자리로 · 밑 블럭 없으면 켜기 전 바이트 */
+export function frameGridBlockBgOff(host) {
+  const w = host && host.parentElement;
+  if (!isGridBbgWrap(w)) return false;
+  w.replaceWith(...[...w.children]);
+  window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  return true;
 }
 /* 레드팀 NEWGRID-RT-F2(지디 261208) — 칸을 더하고 빼고 합치고 푸는 문은 다 끝에 이 한 자리(Resize·Merge·Unmerge·MoveTrack·Reflow·RemoveTrack + 간격·열 비율·행 높이 = 그리드 편집 전부 · srv RF4 «다음 편집 = 열 간격 입력») · 로드 때는 안 부름(D1 · 옛 저장본 굳은 순서는 다음 편집 때 정렬) */
 function _settleCells(host) {   // 칸 DOM 순서 = (행, 열) · 자동 이름표 다시 — 레이어·내보내기 순서가 화면과 같게
@@ -1202,5 +1224,5 @@ if (typeof window !== 'undefined') {
   window.frameGridPickedRange = (host) => { const ks = [...host.querySelectorAll(':scope > .' + PICK)]; if (ks.length < 2) return null; const g = readFrameGrid(host), cs = g.cells.filter((k) => ks.includes(k.el));
     return { r0: Math.min(...cs.map((k) => k.r)), c0: Math.min(...cs.map((k) => k.c)), r1: Math.max(...cs.map((k) => k.r + k.rs - 1)), c1: Math.max(...cs.map((k) => k.c + k.cs - 1)), n: ks.length }; };
   window.frameGridClearPicks = () => { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); };
-  Object.assign(window, { frameGridBlockBg, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameGridBlockBg, frameGridBlockBgOff, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }

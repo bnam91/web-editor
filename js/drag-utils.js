@@ -309,6 +309,7 @@ function applyBlockFullBleed(el) {
 /** 패딩제외를 끌 때 «그 흔적만» 지운다. 자연 폭 복원은 호출부 몫(제 규약을 아는 건 호출부다). */
 function clearBlockFullBleed(el) {
   if (!el?.style) return;
+  if (el.dataset) delete el.dataset.bleedX;   // 105 그리드 블럭 배경 틀의 제 블리드 키 — 여백·calc 를 걷는 자리에서 같이(낡은 키 0 · 지디 105 리뷰)
   el.style.marginLeft  = '';
   el.style.marginRight = '';
   if (!el.style.width || el.style.width.includes('calc')) el.style.width = '';

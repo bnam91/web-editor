@@ -412,9 +412,10 @@ function _renderAutoPanel(ss) {
         <span class="prop-label" id="ss-grid-band-lab">${_band.i + 1}행 높이</span><input type="number" class="prop-number" id="ss-grid-band-rowh" min="0" max="3000" placeholder="auto" value="${_gm.rows[_band.i] === 'auto' ? '' : parseFloat(_gm.rows[_band.i])}" title="이 행 최소 높이(px · 비우면 auto)">
       </div>`;
   const _pickR = _gm ? window.frameGridPickedRange?.(ss) : null;   // 현빈 13168 106 ② — 끌어 고른 칸 범위(둘 이상)면 맨 위에 «칸 합치기»(범위 통째)
-  const _bbgOn = _gm && window.isGridBbgWrap?.(ss.parentElement) && ss.parentElement.dataset.bg && ss.parentElement.dataset.bg !== 'transparent';
+  const _bbgOn = _gm && !!window.isGridBbgWrap?.(ss.parentElement);
+  const _bbgNo = _gm && !_bbgOn ? (window.frameGridBlockBgBlocked?.(ss) || '') : '';
   const _gridHostHtml = _band ? _bandHtml : _gm ? `
-      <div class="prop-row"><button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-toggle" style="flex:1 1 0;" title="그리드를 감싼 바깥 프레임 — 배경·여백·모서리·그림자·선">${_bbgOn ? '블럭 배경 고르기' : '블럭 배경 켜기'}</button></div>${_pickR ? `
+      <div class="prop-row"><button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-toggle" style="flex:1 1 0;"${_bbgNo ? ' disabled' : ''} title="${_bbgNo || '그리드를 감싼 바깥 프레임 — 배경·여백·모서리·그림자·선'}">${_bbgOn ? '블럭 배경 고르기' : '블럭 배경 켜기'}</button>${_bbgOn ? `<button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-off" style="flex:1 1 0;" title="바깥 프레임을 걷고 그리드를 제자리로">블럭 배경 끄기</button>` : ''}</div>${_pickR ? `
       <div class="prop-row"><button type="button" class="prop-action-btn" id="ss-grid-merge-range" style="flex:1 1 0;">칸 합치기 (${_pickR.n}칸)</button></div>` : ''}
       <div class="prop-row" style="flex-direction:column;align-items:stretch;gap:var(--ui-space-1);">
         <span class="prop-label">Grid (${_gm.cols.length}×${_gm.rows.length}) — 칸 수 바꾸기</span>
@@ -919,10 +920,15 @@ function _renderAutoPanel(ss) {
     /* 12818 ⓑ 균등(옛 #grd-col-ratio-reset) */
     /* 104·105 블럭 배경 — 켬 = 바깥 프레임(감쌈) · 켠 뒤 고름·패널 = 바깥 프레임(Fill·Padding·Appearance·Effects·Stroke) · 이력 한 칸 */
     document.getElementById('ss-grid-bbg-toggle')?.addEventListener('click', () => {
-      let w = null; _commit('블럭 배경', () => { w = window.frameGridBlockBg?.(ss); });
+      let w = window.isGridBbgWrap?.(ss.parentElement) ? ss.parentElement : null;   // 이미 켬 = 고르기만(빈 이력 0 · 지디 105 리뷰)
+      if (!w) { _commit('블럭 배경', () => { w = window.frameGridBlockBg?.(ss); }); }
       if (!w) return;
       window.deselectAll?.(); const sec = w.closest('.section-block'); if (sec) { sec.classList.add('selected'); window.syncLayerActive?.(sec); }
       w.classList.add('selected'); window._activeFrame = w; window.highlightBlock?.(w, w._layerItem); showFrameProperties(w); window.showFrameHandles?.(w);
+    });
+    document.getElementById('ss-grid-bbg-off')?.addEventListener('click', () => {
+      _commit('블럭 배경 끄기', () => { window.frameGridBlockBgOff?.(ss); });
+      showFrameProperties(ss); window.showFrameHandles?.(ss);
     });
     document.getElementById('ss-grid-merge-range')?.addEventListener('click', () => { const R = window.frameGridPickedRange?.(ss); if (!R) return;
       _commit('칸 합치기', () => { window.frameGridMerge?.(ss, R.r0, R.c0, R.r1, R.c1); window.frameGridClearPicks?.(); }); _after(); });   // 106 ② 범위 통째 합침 · 이력 한 칸
