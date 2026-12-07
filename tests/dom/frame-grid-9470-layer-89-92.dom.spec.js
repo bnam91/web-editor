@@ -1,0 +1,90 @@
+/* frame-grid-9470-layer-89-92.dom.spec.js — 현빈 13111 · 시트 0.9.15 89~92 · 대성 261208 · 빨강 = 샤샤(13086 하네스 짝) · 고침 = 네갭 · Evaluator 미카사
+ *   L89 칸 안 글 둘(tA tB) · tA 진짜 클릭 고름 → 진짜 키 ⌘↓ = 칸 안에서 tA 가 tB 뒤(캔버스에서도 아래) · 칸 차례 그대로
+ *       뿌리 짐작: js/editor.js:3646~3650 moveTarget = selBlock.closest('.row') || closest('.frame-block') → 칸(frame-block) 자체를 형제 칸과 바꿈
+ *       → 칸 자리는 data-gr/gc(그리드 자리)라 화면 0 · 레이어 줄만 바뀜(현빈 «레이어만 바뀌고 캔버스 안 움직임»)
+ *   L90 새 그리드 레이어 이름 = 영문 «Grid»(지금 frame-grid.js:260 '그리드') · 칸 줄 = A•1 꼴(12800 frameGridCellDisplayName · 이미 됨 = [지킴])
+ *   L91 레이어 패널 그리드 줄 진짜 클릭 = 캔버스가 그 그리드로 스크롤(블럭 줄은 layer-panel-items.js:274~283 이 함 · 프레임 줄 길엔 없음 짐작)
+ *   L92 캔버스에서 그리드 진짜 클릭 고름 = 레이어 패널이 그 줄로 스크롤(줄이 패널 보이는 칸 안)
+ * ⛔고정 대기 0(스크롤 = expect.poll) · 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/frame-grid-9470-layer-89-92.dom.spec.js */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
+
+const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
+  Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
+
+/* before = 그리드 앞 섹션 수(91·92 = 화면·패널 밖으로 밀기) · texts = 칸 A 에 넣을 글 id 들 */
+async function scene(page, { before = 0, texts = [] } = {}) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const ids = await page.evaluate(async ({ before, texts }) => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    for (let i = 0; i < before; i++) { await window.addSection(); const s = [...c.querySelectorAll('.section-block')].pop(); window.deselectAll(); window.selectSection(s); window._activeFrame = null;
+      for (let j = 0; j < 4; j++) window.addTextBlock('body', { content: `앞 섹션 ${i + 1} 글 ${j + 1}` }); }
+    await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const id = window.addFrameGrid({ cols: 2, rows: 1, colGap: 16, rowGap: 16, cellPad: 8 }); const h = document.getElementById(id);
+    const cells = [...h.children].filter((k) => window.isFrameGridCell(k));
+    texts.forEach((t, i) => { window.deselectAll(); window._activeFrame = cells[0]; window.addTextBlock('body', { content: `칸 A 글 ${i + 1}` }); [...cells[0].querySelectorAll('.text-block')].pop().id = t; });
+    window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null;
+    window.buildLayerPanel(); window.clearHistory?.(); window.pushHistory?.();
+    return { host: id, a: cells[0].id, b: cells[1].id, sec: sec.id };
+  }, { before, texts });
+  await settle(page);
+  return { errs, ...ids };
+}
+
+test('L89 칸 안 글 tA 진짜 클릭 고름 → 진짜 키 ⌘↓ = 칸 안에서 tA 가 tB 뒤 · 캔버스에서도 아래 · 칸 차례 그대로', async ({ page }) => {
+  const s = await scene(page, { texts: ['tA', 'tB'] });
+  await page.evaluate((h) => document.getElementById(h).scrollIntoView({ block: 'center', behavior: 'instant' }), s.host); await settle(page);
+  const read = () => page.evaluate(({ host, a }) => { const A = document.getElementById(a), ta = document.getElementById('tA'), tb = document.getElementById('tB');
+    return { inA: [...A.querySelectorAll('.text-block')].map((e) => e.id), cells: [...document.getElementById(host).children].filter((k) => window.isFrameGridCell(k)).map((k) => k.id),
+      tAbelow: ta.getBoundingClientRect().top > tb.getBoundingClientRect().top }; }, s);
+  const b0 = await read();
+  expect(b0, '[전제] 칸 A = tA tB 차례 · tA 가 위').toEqual({ inA: ['tA', 'tB'], cells: [s.a, s.b], tAbelow: false });
+  const r = await waitStableRect(page, '#tA');
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 9470 ① 첫 = 그리드
+  await page.mouse.click(r.cx, r.cy); await frames2(page);
+  expect(await page.evaluate(() => document.getElementById('tA').classList.contains('selected')), '[전제] 진짜 클릭 둘째 = tA 고름').toBe(true);
+  await page.keyboard.press('Meta+ArrowDown'); await frames2(page);
+  expect(await read(), 'L89 ⌘↓ = 칸 A 안 tB tA · tA 가 캔버스에서 아래 · 칸 차례 그대로').toEqual({ inA: ['tB', 'tA'], cells: [s.a, s.b], tAbelow: true });
+  expect(s.errs).toEqual([]);
+});
+
+test('L90 새 그리드 레이어 이름 = «Grid»(영문) · 칸 줄 = A•1 꼴', async ({ page }) => {
+  const s = await scene(page, {});
+  const names = await page.evaluate(({ host, a, b }) => { const nm = (id) => { const it = document.getElementById(id)._layerItem; return it ? (it.querySelector('.layer-item-name')?.textContent || '').trim() : null; };
+    return { host: nm(host), a: nm(a), b: nm(b) }; }, s);
+  expect(names.a !== null && names.host !== null, `[전제] 그리드·칸 레이어 줄 있음 ${JSON.stringify(names)}`).toBe(true);
+  expect(names, 'L90 그리드 줄 = Grid · 칸 줄 = A•1 · B•1').toEqual({ host: 'Grid', a: 'A•1', b: 'B•1' });
+  expect(s.errs).toEqual([]);
+});
+
+test('L91 레이어 패널 그리드 줄 진짜 클릭 = 캔버스가 그 그리드로 스크롤', async ({ page }) => {
+  const s = await scene(page, { before: 4 });
+  await page.evaluate(() => { const w = document.getElementById('canvas-wrap'); w.scrollTop = 0; }); await settle(page);
+  const vis = () => page.evaluate((host) => { const w = document.getElementById('canvas-wrap').getBoundingClientRect(), r = document.getElementById(host).getBoundingClientRect(); return r.top >= w.top && r.top < w.bottom - 40; }, s.host);
+  expect(await vis(), '[전제] 그리드 = 캔버스 화면 밖(아래)').toBe(false);
+  const row = await page.evaluate((host) => { const it = document.getElementById(host)._layerItem; if (!it) return null; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = (it.querySelector('.layer-item-name') || it).getBoundingClientRect(); return { x: r.left + Math.min(30, r.width / 2), y: r.top + r.height / 2 }; }, s.host);
+  expect(row, '[전제] 그리드 레이어 줄 있음').toBeTruthy();
+  await page.mouse.click(row.x, row.y); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 레이어 줄 진짜 클릭 = 그리드 고름').toBe(true);
+  await expect.poll(vis, { message: 'L91 캔버스가 그리드로 스크롤(그리드 윗변이 캔버스 화면 안)', timeout: 3000 }).toBe(true);
+  expect(s.errs).toEqual([]);
+});
+
+test('L92 캔버스에서 그리드 진짜 클릭 고름 = 레이어 패널이 그 줄로 스크롤', async ({ page }) => {
+  const s = await scene(page, { before: 6 });
+  const st = await page.evaluate(({ host }) => { const it = document.getElementById(host)._layerItem; const sc = (() => { for (let x = it && it.parentElement; x; x = x.parentElement) { const o = getComputedStyle(x).overflowY; if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight) return x; } return null; })();
+    if (sc) sc.scrollTop = 0; return { hasRow: !!it, hasScroller: !!sc }; }, s);
+  expect(st, '[전제] 그리드 줄 · 패널 스크롤 칸 있음(줄이 넘침)').toEqual({ hasRow: true, hasScroller: true });
+  const rowVis = () => page.evaluate((host) => { const it = document.getElementById(host)._layerItem; if (!it || !it.isConnected) return false; let sc = null; for (let x = it.parentElement; x; x = x.parentElement) { const o = getComputedStyle(x).overflowY; if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight) { sc = x; break; } }
+    const r = it.getBoundingClientRect(), b = (sc || document.documentElement).getBoundingClientRect(); return r.height > 0 && r.top >= b.top && r.bottom <= b.bottom; }, s.host);
+  expect(await rowVis(), '[전제] 그리드 줄 = 패널 보이는 칸 밖').toBe(false);
+  await page.evaluate((a) => document.getElementById(a).scrollIntoView({ block: 'center', behavior: 'instant' }), s.a); await settle(page);
+  const r = await waitStableRect(page, `#${s.a}`);
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 9470 ① 첫 클릭 = 그리드
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 캔버스 진짜 클릭 = 그리드 고름').toBe(true);
+  await expect.poll(rowVis, { message: 'L92 레이어 패널이 그리드 줄로 스크롤(줄이 패널 보이는 칸 안)', timeout: 3000 }).toBe(true);
+  expect(s.errs).toEqual([]);
+});
