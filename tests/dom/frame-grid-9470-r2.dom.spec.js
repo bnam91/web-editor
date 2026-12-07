@@ -89,7 +89,7 @@ test('P2 81 칸 안 에셋 고르고 패널 «Wide» = 칸 안 너비 × 575:860
   expect(s.errs).toEqual([]);
 });
 
-test('V85 칸에서 에셋 끌어 칸 밖에 놓기 = 너비·높이 그대로 · ⌘Z 한 번 = 칸 안 · 옛 저장값', async ({ page }) => {
+test('V85 칸에서 에셋 끌어 칸 밖에 놓기 = 너비·높이 그대로 · ⌘Z 한 번 = 칸 안 · 옛 저장값 · ⇧⌘Z 한 번 = 칸 밖 그대로', async ({ page }) => {
   const s = await gridScene(page, 2, 1);
   await pickCell(page, s.host, 0);
   const id = await putAsset(page, null); await frames2(page);
@@ -113,6 +113,10 @@ test('V85 칸에서 에셋 끌어 칸 밖에 놓기 = 너비·높이 그대로 �
   expect({ w: Math.abs(b1.w - b0.w) <= 1, h: b1.h === b0.h, px: /^\d+(\.\d+)?px$/.test(b1.sw) }, `★크기 그대로(${b0.w}×${b0.h} → ${b1.w}×${b1.h} · 저장 너비 ${b1.sw})`).toEqual({ w: true, h: true, px: true });
   await page.keyboard.press('Meta+z');
   await expect.poll(() => box(page, id).then((b) => ({ inCell: b.inCell, sw: b.sw })), '⌘Z 한 번 = 칸 안 · 옛 저장 너비').toEqual({ inCell: true, sw: b0.sw });
+  /* 지디 85 — ⇧⌘Z 한 번 = 놓은 뒤 그대로(칸 밖 · 저장 px · 화면 너비) · 섹션 너비(860)로 펴지면 빨강 */
+  await page.keyboard.press('Meta+Shift+z');
+  await expect.poll(() => box(page, id).then((b) => ({ inCell: b.inCell, sw: b.sw, w: Math.abs(b.w - b1.w) <= 1 })),
+    `V85 ⇧⌘Z 한 번 = 칸 밖 · 저장 너비 ${b1.sw} 그대로 · 화면 너비 ≈ ${b1.w}(±1)`).toEqual({ inCell: false, sw: b1.sw, w: true });
   expect(s.errs).toEqual([]);
 });
 
