@@ -311,6 +311,7 @@ async function runLayerClick(page, body, which, mods) {
       ssEl, sec: document.getElementById('sec1'),
       wrapper: document.createElement('div'), header: document.createElement('div'),
       _isShapeFrameEl: () => false,
+      _scrollCanvasToBlock: () => {},   // 91 ad227909d — layer-panel-items.js 모듈 함수(블럭 줄·프레임 줄 클릭이 부름) · 배선 scope 빈 함수(wiring-scope-names W1)
       group: document.createElement('div'),
     };
     const e = { target: document.createElement('span'), shiftKey: !!m.shift, metaKey: !!m.meta, ctrlKey: !!m.ctrl };
