@@ -340,7 +340,7 @@ export function frameGridResize(host, nCols, nRows) {
   }
   ensureFrameGridCells(host);
   seed.copy();
-  applyFrameGrid(host);
+  _settleCells(host); applyFrameGrid(host);
   window.buildLayerPanel?.();
   window.scheduleAutoSave?.();
   return { ok: true, removed, lost };
@@ -425,7 +425,7 @@ export function frameGridMerge(host, r0, c0, r1, c1) {
   }
   anchor.el.dataset.grs = String(box.r1 - box.r0 + 1);
   anchor.el.dataset.gcs = String(box.c1 - box.c0 + 1);
-  applyFrameGrid(host);
+  _settleCells(host); applyFrameGrid(host);
   window.buildLayerPanel?.();
   window.scheduleAutoSave?.();
   return { ok: true, anchor: anchor.el, lost };
@@ -438,7 +438,7 @@ export function frameGridUnmerge(cell) {
   cell.dataset.grs = '1'; cell.dataset.gcs = '1';
   const host = cell.parentElement;
   ensureFrameGridCells(host);
-  applyFrameGrid(host);
+  _settleCells(host); applyFrameGrid(host);
   window.buildLayerPanel?.();
   window.scheduleAutoSave?.();
   return true;
@@ -446,6 +446,7 @@ export function frameGridUnmerge(cell) {
 
 /* ══ 행·열 옮기기·지우기(P2 B4a · 옛 그리드 moveGridRow/Col · removeGridRow/Col 과 같은 뜻) ══ */
 const _AUTO_NAME = /^(칸 \d+·\d+|[A-Z]+•\d+)$/;   // 지디 99 ⓐⓓ — 옛 «칸 r·c» + 새 «A•1» 둘 다 자동 이름(박혀 저장된 것도 읽을 때 지금 자리로 다시 매김 · 옛 문서 다시 쓰기 0)
+/* 레드팀 NEWGRID-RT-F2(지디 261208) — 칸을 더하고 빼고 합치고 푸는 문은 다 끝에 이 한 자리(Resize·Merge·Unmerge·MoveTrack·Reflow·RemoveTrack) · 로드 때는 안 부름(D1 · 옛 저장본 굳은 순서는 다음 편집 때 정렬) */
 function _settleCells(host) {   // 칸 DOM 순서 = (행, 열) · 자동 이름표 다시 — 레이어·내보내기 순서가 화면과 같게
   const ks = [...host.children].filter(isFrameGridCell).sort((a, b) => (+a.dataset.gr - +b.dataset.gr) || (+a.dataset.gc - +b.dataset.gc));
   ks.forEach((k) => { host.appendChild(k); if (!k.dataset.layerName || _AUTO_NAME.test(k.dataset.layerName)) k.dataset.layerName = `칸 ${+k.dataset.gr + 1}·${+k.dataset.gc + 1}`; });
