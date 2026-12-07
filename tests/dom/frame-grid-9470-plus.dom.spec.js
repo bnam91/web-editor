@@ -15,7 +15,7 @@ const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimation
   Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
 
 async function scene(page, zoom) {
-  await page.setViewportSize({ width: 1500, height: 1100 });
+  await page.setViewportSize(zoom > 100 ? { width: 2600, height: 1800 } : { width: 1500, height: 1100 });   // 줌 200 = 그리드 1720px · 열 [+] 가 1500 화면 밖이라 캡처 못 함(지혜맥 261207 P2)
   const errs = await bootApp(page);
   const host = await page.evaluate(async (zoom) => {
     window.applyZoom?.(zoom);

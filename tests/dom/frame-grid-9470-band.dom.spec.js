@@ -67,6 +67,7 @@ test('B1 열 머리띠 탭 = 그 열 칸 전부를 감싼 실선 상자(옛 .grd
 test('B2 탭한 머리띠 칠 = 안 탭한 머리띠와 같음(머리띠 칠 걷기)', async ({ page }) => {
   const s = await scene(page);
   await tapBand(page, 'col', 1);
+  await page.mouse.move(5, 5); await page.waitForFunction(() => !document.querySelector('#ss-handles-overlay .fg-band:hover'));   // 잴 때 지나감(:hover 색 · 옛 머리띠도 같음)을 빼고 «고름» 꼴만(지혜맥 261207 B2)
   const r = await page.evaluate(() => { const bg = (i) => { const c = getComputedStyle(document.querySelector(`#ss-handles-overlay .fg-band[data-axis="col"][data-i="${i}"]`)); return { bg: c.backgroundColor, b: c.borderTopColor, color: c.color }; };
     return { on: bg(1), off: bg(0) }; });
   expect(r.on, '★탭한 머리띠 = 옛처럼 그대로').toEqual(r.off);

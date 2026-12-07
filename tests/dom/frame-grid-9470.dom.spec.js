@@ -45,7 +45,8 @@ const pt = {
   cellCorner: async (page, id) => { const r = await waitStableRect(page, `#${id}`); return { x: r.left + 6, y: r.top + 6 }; },
   nf: async (page) => { const r = await waitStableRect(page, '#nF'); return { x: r.cx, y: r.cy }; },
 };
-const under = (page, p, id) => page.evaluate(({ x, y, id }) => { const t = document.getElementById(id), e = document.elementFromPoint(x, y); return !!e && (e === t || t.contains(e)); }, { ...p, id });
+/* [전제] 누를 점이 그 칸 «사각형 안»(자리로 잼) — 덮개가 있으면 elementFromPoint 는 호스트라 자리로만 잰다(지혜맥 261207 F1~F3 · 누를 점은 그대로) */
+const under = (page, p, id) => page.evaluate(({ x, y, id }) => { const b = document.getElementById(id).getBoundingClientRect(); return x > b.left && x < b.right && y > b.top && y < b.bottom; }, { ...p, id });
 
 test('F1 ① 칸 안 글 첫 클릭 = 그리드 전체(호스트)', async ({ page }) => {
   const s = await scene(page); const p = await pt.text(page, 'tA');

@@ -22,7 +22,8 @@ async function scene(page) {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
     const id = window.addFrameGrid({ cols: 3, rows: 3, cellPad: 8 });
-    const f = window.makeFrameBlock({ bg: '#eeeeee' }); f.id = 'PLAIN'; c.querySelector('.section-block').appendChild(f);   // 칸 아닌 프레임(L4)
+    window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null; window.addFrameBlock();   // 칸 아닌 프레임(L4) — 넣기 길로(섹션에 맨 붙이면 내보내기가 안 봄)
+    [...c.querySelectorAll('.section-block .frame-block')].filter((e) => !e.closest('[data-layout="grid"]') && e.dataset.layout !== 'grid').pop().id = 'PLAIN';
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window.clearHistory?.();
     return id;
   });
@@ -31,7 +32,7 @@ async function scene(page) {
 const cellAt = (r, c) => `[data-grid-cell="true"][data-gr="${r}"][data-gc="${c}"]`;
 const layerNames = (page, host) => page.evaluate((host) => {
   const h = document.getElementById(host);
-  window.deselectAll(); h.classList.add('selected'); window._activeFrame = h; window.buildLayerPanel?.();
+  window.deselectAll(); h.classList.add('selected'); window._activeFrame = h; window.buildLayerPanel?.(); window.highlightBlock?.(h, h._layerItem);   // 칸 줄은 접힌 채 안 그림(P1.5 ⑵-b) — 호스트를 고르면 펼침(12248 ⓔ · 캔버스 누름과 같은 길)
   const out = {};
   document.querySelectorAll('.layer-item').forEach((w) => { const t = w._dragTarget; if (t && t.parentElement === h && t.dataset.gridCell === 'true') out[`${t.dataset.gr},${t.dataset.gc}`] = w.querySelector('.layer-item-name')?.textContent; });
   return out;

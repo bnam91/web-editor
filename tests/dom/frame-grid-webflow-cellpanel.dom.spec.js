@@ -31,7 +31,10 @@ const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestA
 async function pickCell(page, id) {
   const r = await waitStableRect(page, `#${id}`);
   const p = { x: r.left + 6, y: r.top + 6 };
-  expect(await page.evaluate(({ x, y, id }) => document.elementFromPoint(x, y)?.id === id, { ...p, id }), `[전제] 칸 빈 곳 = ${id}`).toBe(true);
+  /* 9470 ①(현빈 12784 · 12248 ⓐ 뒤집음) — 칸 고르기 = 같은 점 두 번(첫 = 그리드 · 둘째 = 그 칸) · 덮개라 [전제] 는 자리로(그 칸 사각형 안 · 다른 칸 아님) */
+  expect(await page.evaluate(({ x, y, id }) => { const b = document.getElementById(id).getBoundingClientRect(); return x > b.left && x < b.right && y > b.top && y < b.bottom; }, { ...p, id }), `[전제] 칸 빈 곳 = ${id} 안`).toBe(true);
+  await page.mouse.click(p.x, p.y); await frames2(page);
+  expect(await page.evaluate((id) => document.getElementById(id).parentElement.classList.contains('selected'), id), '[전제] 첫 클릭 = 그리드').toBe(true);
   await page.mouse.click(p.x, p.y); await frames2(page);
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected') && window._activeFrame?.id === id, id), `[전제] ${id} 고름`).toBe(true);
 }
