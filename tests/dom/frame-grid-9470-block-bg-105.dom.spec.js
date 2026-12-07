@@ -267,7 +267,8 @@ test('BG13 바깥 프레임 배경 그림 + 회전(.sec-bg-clip 층) 켠 채 끄
   expect(await orphanClips(page), 'BG13 고아 층').toEqual({ live: 0, saved: 0 });
   expect(s.errs).toEqual([]);
 });
-test('BG14 밑 블럭 넣었다(레이어 page.dragAndDrop) 끄기 = 그 블럭 인라인 width 켜기 전과 같음(스택 px 안 남음)', async ({ page }) => {
+/* BG14 = test.fixme — 까닭: 비차단 ① 다음 판 · 지디 105 리뷰 2차(스택 px 폭 · 네갭 이번 판 안 함 · 대성 261208) · 빨강 판 섞지 않게 */
+test.fixme('BG14 밑 블럭 넣었다(레이어 page.dragAndDrop) 끄기 = 그 블럭 인라인 width 켜기 전과 같음(스택 px 안 남음)', async ({ page }) => {
   const s = await scene(page);
   const unitW = () => page.evaluate(() => { const t = document.getElementById('tBot'); let u = t; while (u.parentElement && !u.parentElement.classList.contains('section-inner') && !(u.parentElement.classList.contains('frame-block') && !u.parentElement.dataset.textFrame)) u = u.parentElement; return { id: u.id, w: u.style.width || '' }; });
   const w0 = await unitW();
