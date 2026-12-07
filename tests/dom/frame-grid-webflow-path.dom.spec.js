@@ -5,7 +5,7 @@
  *   P3 «그리드» 마디 누름 → 그리드(호스트) 고름 · 마디 둘
  *   P4 «섹션» 마디 누름 → 섹션 고름 · 경로 없음(섹션 패널)
  *   P5 틈 0 · 패딩 0 그리드(#13) — 블럭 고른 뒤 «그리드» 마디 = 그리드 고름(클릭으로 고를 자리가 없는 그리드의 길)
- *   P6 [지킴] Esc = 지금 그대로(editor.js:3276 deselectAll) — 아무것도 안 고름
+ *   P6 Esc = 한 겹 올라감(대조표 ⑶ · 지디 261207 · 옛 «Esc = 아무것도 안 고름» 뒤집음) — 블럭 → 칸
  *   P7 [지킴] 범위 = 프레임 그리드만 — 그리드 밖 블럭 고름엔 경로 없음
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/frame-grid-webflow-path.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
@@ -39,11 +39,12 @@ const picked = (page, s) => page.evaluate((s) => [...document.querySelectorAll('
   .map((e) => (e.id === s.sec ? 'sec' : e.id === s.host ? 'host' : e.id === s.c0 ? 'cell:0' : e.id)), s);
 const path = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right .gf-path [data-gf-path]')].map((e) => ({ lv: e.dataset.gfPath, t: e.textContent.trim() })));
 const crumb = (page, lv) => page.locator(`#panel-right .gf-path [data-gf-path="${lv}"]`).click();
-async function clickText(page) { const r = await waitStableRect(page, '#tA'); await page.mouse.click(r.left + 8, r.cy); await frames2(page); }
+/* 9470 ①(현빈 12784 · 12248 ⓐ 뒤집음) — 첫 클릭 = 그리드 · 두 번째 클릭 = 칸 안 글 ⇒ 칸 안 블럭 고르기 = 두 번(자리는 누르기마다 다시 잼) */
+async function clickText(page) { for (let i = 0; i < 2; i++) { const r = await waitStableRect(page, '#tA'); await page.mouse.click(r.left + 8, r.cy); await frames2(page); } }
 
 test('P1 칸 안 블럭 고름 → 경로 마디 넷(섹션 › 그리드 › 칸 1·1 › 블럭)', async ({ page }) => {
   const s = await scene(page); await clickText(page);
-  expect(await picked(page, s), '[전제] 블럭 고름(ⓐ #1)').toContain('tA');
+  expect(await picked(page, s), '[전제] 블럭 고름(두 번째 클릭)').toContain('tA');
   const p = await path(page);
   expect(p.map((x) => x.lv)).toEqual(['section', 'grid', 'cell', 'block']);
   expect(p[2].t).toBe('칸 1·1');
@@ -82,10 +83,10 @@ test('P5 #13 틈 0 · 패딩 0 그리드 — 블럭 고른 뒤 «그리드» 마
   expect(s.errs).toEqual([]);
 });
 
-test('P6 [지킴] Esc = 지금 그대로(아무것도 안 고름)', async ({ page }) => {
+test('P6 Esc = 한 겹 올라감 — 칸 안 블럭 → 그 칸(대조표 ⑶ · 옛 기대 = 아무것도 안 고름)', async ({ page }) => {
   const s = await scene(page); await clickText(page);
   await page.keyboard.press('Escape'); await frames2(page);
-  expect((await picked(page, s)).filter((x) => x !== 'sec')).toEqual([]);
+  expect((await picked(page, s)).filter((x) => x !== 'sec')).toEqual(['cell:0']);
   expect(s.errs).toEqual([]);
 });
 

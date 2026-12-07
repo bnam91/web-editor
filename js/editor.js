@@ -3300,6 +3300,7 @@ document.addEventListener('keydown', e => {
       return;
     }
     if (window.lnEscLine?.()) return;   // ★BT2 D10 — 말풍선·챗도 «줄 선택만» 먼저 푼다(그리드와 같은 규칙)
+    if (window.frameGridEscUp?.()) return;   // 대조표 ⑶(#9 · 지디 261207) — 새 그리드도 한 겹씩: 블럭 → 칸 → 그리드 → 풂(옛 :3487-3501 와 같은 결)
     deselectAll();
   }
 

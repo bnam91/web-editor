@@ -14,7 +14,7 @@
    ⛔옛 그리드처럼 문자열로 칸을 다시 짓지 않는다 — applyFrameGrid 는 «스타일만» 고친다(칸 안 블럭은 안 만진다).
 ═══════════════════════════════════════════════════════════════════════════ */
 import { insertAfterSelected } from './drag-utils.js';
-import { makeFrameBlock } from './block-factory.js';
+import { makeFrameBlock, makeTextBlock } from './block-factory.js';
 
 export const FRAME_GRID_MAX = 8;            // 열·행 상한 — 옛 그리드와 같다(D6 «같은 기능»). 칸당 블럭·깊이 한도는 1단계 측정 뒤.
 export const FRAME_GRID_GAP_MAX = 200;      // 옛 GRID_GAP_MAX 와 같다. 음수 간격은 P3(변환) 결정 — 1단계는 0 이상만.
@@ -844,6 +844,14 @@ function _pickFrame(f) {
   f.classList.add('selected'); window._activeFrame = f;
   window.showFrameProperties?.(f);
 }
+/** 대조표 ⑶(#9 · 지디 261207) — Esc 한 겹 올라가기(editor.js Esc 가 deselectAll 직전에 부름) · 칸 안 블럭 → 그 칸 · 칸 → 그리드 · 그리드·그 밖 = false(옛대로 풂) · 경로(#gf-path)와 같은 단계 셈 */
+export function frameGridEscUp() {
+  const segs = _pathSegs(); if (segs.length < 3) return false;
+  const leaf = segs[segs.length - 1];
+  _pickFrame(leaf[0] === 'block' ? segs[2][1] : segs[1][1]);
+  _renderPath();
+  return true;
+}
 function _onPathClick(e) {
   const b = e.target?.closest?.('.gf-path-seg'); if (!b) return;
   const el = _pathEls[+b.dataset.i]; if (!el?.isConnected || b.dataset.gfPath === 'block') return;
@@ -939,15 +947,32 @@ export function frameGridInsertTarget(frame) {
 export function addFrameGrid(opts) {
   const sec = window.getSelectedSection?.();
   if (!sec) { window.showNoSelectionHint?.(); return null; }
-  const host = makeFrameGrid(opts ?? { colGap: FRAME_GRID_NEW_GAP, rowGap: FRAME_GRID_NEW_GAP });   // opts 준 호출(시험·MCP·변환)은 바이트 0   // 잘못된 크기는 여기서 던진다 — pushHistory 전에
+  const fresh = opts == null;   // 단추(처음 넣기) — opts 준 호출(시험·MCP·변환)은 바이트 0
+  const host = makeFrameGrid(fresh ? { colGap: FRAME_GRID_NEW_GAP, rowGap: FRAME_GRID_NEW_GAP } : opts);   // 잘못된 크기는 여기서 던진다 — pushHistory 전에
   window.pushHistory?.();
   insertAfterSelected(sec, host);
   [host, ...host.children].forEach(f => window.bindFrameDropZone?.(f));
+  if (fresh) {
+    /* 대조표 ⑴(#62·#66 · 지디 261207) — 옛 두 칸 꼴: 칸마다 본문 «내용을 입력하세요.»(grid-block.js:53·78-79 GRID_CELL_DEFAULT_TEXT) · 넣은 뒤 그 그리드 고름(옛 :3384-3387)
+       글은 같은 넣기 한 걸음 안(pushHistory 뒤 · 더 안 쌓음 = ⌘Z 한 번에 그리드째) */
+    const txt = window.GRID_CELL_DEFAULT_TEXT || '내용을 입력하세요.';
+    [...host.children].filter(isFrameGridCell).forEach((k) => {
+      const { block } = makeTextBlock('body');
+      const ce = block.querySelector('[class^="tb-"]');
+      if (ce) { ce.style.whiteSpace = 'pre-wrap'; ce.textContent = txt; delete ce.dataset.isPlaceholder; }
+      k.appendChild(block); window.bindBlock?.(block);
+    });
+    window.deselectAll?.();
+    sec.classList.add('selected'); window.syncLayerActive?.(sec);
+    host.classList.add('selected'); window._activeFrame = host;
+    window.showFrameProperties?.(host); window.showFrameHandles?.(host);
+    host.scrollIntoView?.({ block: 'nearest' });
+  }
   window.buildLayerPanel?.();
   window.scheduleAutoSave?.();
   return host.id;
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }
