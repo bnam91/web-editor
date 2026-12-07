@@ -5,6 +5,11 @@
  *   V2 ⓐ [지킴] 옛 저장본 열기 = 바이트 0(읽을 때 다시 쓰기 0 — 넣을 때만)
  *   V3 ⓑ 새 3열(1fr ×3) 경계 0 끌기 +40 = 두 열만 바뀜 · 셋째 열 글자 '1fr' 그대로 · 두 열 fr 합 = 2(px 숫자 아님) · 너비 +40
  *   V4 ⓑ 옛 저장본(357.97fr 334.03fr 1fr) 경계 0 끌기 = 셋째 '1fr' 그대로 · 두 열 합 692 그대로 · 너비 +40
+ *   ── 지디 적대 리뷰 ff34bcfc1 덧(261207) ──
+ *   V5 짝에 px 열(200px 1fr 1fr · 경계 0) = 모두 fr · 합 = 열 수 · 첫 열 +40 · 셋째 너비 그대로
+ *   V6 짝 밖 px 열(1fr 1fr 200px · 경계 0) = 셋째 '200px' 그대로 · 두 열 fr 합 2
+ *   V7 작은 합(0.004fr ×3 · 경계 0) = 열 셋 그대로(0fr·음수 0 → _colTrack 거절 0) · 셋째 '0.004fr' 그대로 · 첫 열 +40
+ *   V8 작은 평균(0.004fr ×2) [+] 열 = 열 셋 · 새 열 ≈ 옛 평균 너비
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/frame-grid-9470-colfr.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -94,5 +99,58 @@ test('V4 ⓑ 옛 저장본 경계 끌기 = 셋째 1fr 그대로 · 두 열 합 6
   const f = c.slice(0, 2).map((x) => parseFloat(x));
   expect(Math.abs(f[0] + f[1] - 692), `★두 열 합 692 그대로(받음 ${c.slice(0, 2).join(' ')})`).toBeLessThanOrEqual(0.011);
   expect(Math.abs(w[0] - w0[0] - 40), `첫 열 +40(${w0[0].toFixed(1)}→${w[0].toFixed(1)})`).toBeLessThanOrEqual(1);
+  expect(s.errs).toEqual([]);
+});
+
+const valid = (c) => c.every((x) => /^\d+(\.\d+)?(fr|px)$/.test(x) && parseFloat(x) > 0);
+
+test('V5 짝에 px 열 낀 끌기 = 모두 fr · 합 = 열 수 · 첫 열 +40 · 셋째 너비 그대로', async ({ page }) => {
+  const s = await scene(page, ['200px', '1fr', '1fr']);
+  await pickHost(page, s.host);
+  const w0 = await widths(page, s.host);
+  await dragGutter(page, 0, 40);
+  const c = await cols(page, s.host), w = await widths(page, s.host);
+  expect(c.length, '열 셋').toBe(3);
+  expect(c.every((x) => x.endsWith('fr')), `모두 fr(받음 ${c.join(' ')})`).toBe(true);
+  expect(Math.abs(c.reduce((a, x) => a + parseFloat(x), 0) - 3), `★합 = 열 수 3(받음 ${c.join(' ')})`).toBeLessThanOrEqual(0.001);
+  expect(Math.abs(w[0] - w0[0] - 40), `첫 열 +40(${w0[0].toFixed(1)}→${w[0].toFixed(1)})`).toBeLessThanOrEqual(1);
+  expect(Math.abs(w[2] - w0[2]), '셋째 열 너비 그대로').toBeLessThanOrEqual(1);
+  expect(s.errs).toEqual([]);
+});
+
+test('V6 짝 밖 px 열 = 그대로 · 두 열 fr 합 2', async ({ page }) => {
+  const s = await scene(page, ['1fr', '1fr', '200px']);
+  await pickHost(page, s.host);
+  const w0 = await widths(page, s.host);
+  await dragGutter(page, 0, 40);
+  const c = await cols(page, s.host), w = await widths(page, s.host);
+  expect(c[2], '★짝 밖 px 열 글자 그대로').toBe('200px');
+  expect(Math.abs(parseFloat(c[0]) + parseFloat(c[1]) - 2), `두 열 fr 합 2(받음 ${c.join(' ')})`).toBeLessThanOrEqual(0.001);
+  expect(Math.abs(w[0] - w0[0] - 40), '첫 열 +40').toBeLessThanOrEqual(1);
+  expect(s.errs).toEqual([]);
+});
+
+test('V7 작은 합(0.004fr ×3) 끌기 = 열 셋 그대로 · 0fr·음수 0 · 셋째 그대로 · 첫 열 +40', async ({ page }) => {
+  const s = await scene(page, ['0.004fr', '0.004fr', '0.004fr']);
+  await pickHost(page, s.host);
+  const w0 = await widths(page, s.host);
+  await dragGutter(page, 0, 40);
+  const c = await cols(page, s.host), w = await widths(page, s.host);
+  expect(c.length, '★열 셋 그대로(못 읽는 열 0)').toBe(3);
+  expect(valid(c), `★모든 열 양수(받음 ${c.join(' ')})`).toBe(true);
+  expect(c[2], '셋째 글자 그대로').toBe('0.004fr');
+  expect(Math.abs(w[0] - w0[0] - 40), `첫 열 +40(${w0[0].toFixed(1)}→${w[0].toFixed(1)})`).toBeLessThanOrEqual(1);
+  expect(s.errs).toEqual([]);
+});
+
+test('V8 작은 평균(0.004fr ×2) [+] 열 = 열 셋 · 새 열 ≈ 옛 평균', async ({ page }) => {
+  const s = await scene(page, ['0.004fr', '0.004fr']);
+  await pickHost(page, s.host);
+  await page.evaluate(() => document.querySelector('#ss-handles-overlay .fg-add[data-axis="col"]').click()); await frames2(page);
+  const c = await cols(page, s.host);
+  expect(c.length, '★열 셋').toBe(3);
+  expect(valid(c), `모든 열 양수(받음 ${c.join(' ')})`).toBe(true);
+  const w = await widths(page, s.host);
+  expect(Math.abs(w[2] - (w[0] + w[1]) / 2), '새 열 ≈ 옛 평균').toBeLessThanOrEqual(1);
   expect(s.errs).toEqual([]);
 });
