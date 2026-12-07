@@ -8,6 +8,8 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js l4b-wh-mode --workers=1 --retries=0 --reporter=line */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
 async function scene(page) {
   await page.setViewportSize({ width: 1600, height: 1200 });
@@ -66,6 +68,7 @@ test('M2 말풍선 크기 — 드롭다운 [고정, 자동] · 고정 = bubbleSi
   const id = await page.evaluate(() => window.__sb.id);
   await page.evaluate((id) => window.selectBlock(id), id);
   await page.waitForFunction(() => !!document.getElementById('bubble-size-mode'));
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — 크기 줄 = data-own special:Bubble(prop-text-template.js) = Component 탭
   const ds = () => page.evaluate((id) => { const d = document.getElementById(id).dataset; return { size: d.bubbleSize ?? null, w: d.bubbleW ?? null, h: d.bubbleH ?? null }; }, id);
   expect(await opts(page, 'bubble-size-mode')).toEqual(['Fixed', 'Hug']);   // ★기대 바뀜(현빈 261125 17:36 크기 모드 영어)
   expect(await page.locator('#bubble-size-group').count(), '옛 세그먼트 걷음').toBe(0);

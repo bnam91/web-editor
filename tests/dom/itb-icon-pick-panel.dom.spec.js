@@ -9,6 +9,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 async function setup(page, preset) {
@@ -38,6 +40,7 @@ const imgSrc = (page) => page.evaluate(() => window.__itb.dataset.imgSrc || '');
 
 test('I1 Content «아이콘 바꾸기» → 같은 팝오버 · 고름 → imgSrc svg · ⌘Z = 옛 상태', async ({ page }) => {
   const errs = await setup(page); await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.click('#itb-icon-pick-btn');
   await page.waitForFunction(() => { const p = document.getElementById('grd-ifg-iconpop'); return !!p && getComputedStyle(p).display !== 'none' && !!p.querySelector('.grd-ifg-iconpop-grid button'); });
   await page.click('#grd-ifg-iconpop .grd-ifg-iconpop-grid button');
@@ -53,6 +56,7 @@ test('I2 Fill «아이콘 색» = svg 뿌리 색 · 바꾸면 다시 칠함 · �
   await page.evaluate(() => { const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>'; window.updateIconTextBlock(window.__itb.id, { imgSrc: window.ifgSvgToIconSrc ? window.ifgSvgToIconSrc(svg, '#112233') : '' }); window.clearHistory?.(); });
   expect(rootColor(await imgSrc(page))).toBe('#112233');
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await expect.poll(() => page.evaluate(() => (document.getElementById('itb-icon-color-hex')?.value || '').toLowerCase())).toBe('112233');
   await page.fill('#itb-icon-color-hex', 'AA0000'); await page.press('#itb-icon-color-hex', 'Enter');
   await expect.poll(async () => rootColor(await imgSrc(page))).toBe('#aa0000');
