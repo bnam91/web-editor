@@ -849,6 +849,7 @@ function _bindGridCellDrop(cell, rowEl, listEl) {
       window.syncAutoGridWidth?.(el);
     });
     window.clearLayerIndicators();
+    window._layerGroupRemember?.(cell.parentElement?.id, true); window._layerGroupRemember?.(cell.id, true);   // 레드팀 F6 — 놓은 블럭이 레이어에서 보이게 그 그리드·칸 펼침 유지
     window.buildLayerPanel();
     window.pushHistory?.('블록 순서 변경');
     window.layerDragSrc = null; window.layerMultiDragTargets = null;
@@ -1011,6 +1012,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
       e.stopPropagation();
       group.classList.toggle('collapsed');
       if (!group.classList.contains('collapsed') && group._lazyFill) { const f = group._lazyFill; group._lazyFill = null; f(); }   // P1.5 ⑵-b
+      window._layerGroupRemember?.(ssEl.id, !group.classList.contains('collapsed'));   // 레드팀 F6 — 꺾쇠 펼침 기억(놓기 뒤 다시 그려도 펼친 채)
     });
     header.setAttribute('draggable', 'true');
     header.addEventListener('click', e => {

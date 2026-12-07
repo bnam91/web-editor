@@ -16,6 +16,8 @@ window._layerGroupExpanded = (id) => _expandedRowGroupIds.has(id);
 /* 현빈 13111 ⑤ · 대성 판정 (가)(261208) — 프로젝트를 «열 때»(탭 열기·전환·로드 = save-load.js applyProjectData) 펼침 기억을 비움 = Figma «처음 접힘».
    ⛔restoreSnapshot(⌘Z) 길은 안 부름 — 되돌릴 때마다 접히면 안 됨. 고름 펼침(_revealGridAncestors)은 세션 안에선 그대로 기억(Figma 와 같음). */
 window._layerFoldReset = () => { _expandedRowGroupIds.clear(); _seenRowGroupIds.clear(); };
+/* 레드팀 F6 — 꺾쇠로 펼친 그리드·칸도 «기억» (위임 동기화가 다시 그리기 뒤 패널 몸통이 바뀌면 놓쳐, 놓기 뒤 다시 그리면 펼쳐 둔 그리드가 접혔다) · 꺾쇠 처리기가 바로 부름 */
+window._layerGroupRemember = (id, open) => { if (!id) return; _seenRowGroupIds.add(id); if (open) _expandedRowGroupIds.add(id); else _expandedRowGroupIds.delete(id); };
 /* 캔버스에서 그리드 칸 안 블럭을 고르면 그 칸까지 펼친다(Figma 꼴) — 안 그린 칸이면 그때 그린다. 그 블럭의 레이어 줄을 돌려준다. */
 function _revealGridAncestors(block) {
   // 12248 ⓔ — 그리드 호스트 자신을 고르면 자기 칸 목록도 펼친다(옛: 조상만)
