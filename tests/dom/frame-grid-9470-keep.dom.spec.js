@@ -4,6 +4,8 @@
  *   S1 칸 안 글 고름(같은 점 두 번 · 9470 ①) = 머리띠 열 2 행 1 · 경계 열 1 · 끝 ＋ 2 · 열 머리띠 0 = 칸 1·1 위
  *   S2 칸 안 사각형 고름 = 같은 손잡이
  *   S3 [지킴] 고름 풀면 손잡이 0
+ *   S4 칸 안 그림 에셋 고름(진짜 클릭 두 번) = 같은 손잡이 — 현빈 13038 79 «실앱에서 안 됨» · 격리 실앱 실측(nk-qa12895 r1b): 글·더블클릭·레이어 줄 = 손잡이 있음 · 에셋 = 0
+ *      ★S1~S3 이 초록이던 까닭: 고름은 진짜 클릭이었으나 «에셋»을 안 잼 — 에셋 클릭 길(block-drag.js:1716)은 showHandlesFor 를 안 타고 제 손잡이만 단다
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/frame-grid-9470-keep.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -20,11 +22,12 @@ async function scene(page) {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
     const id = window.addFrameGrid({ cols: 2, rows: 1, colGap: 24, rowGap: 24, cellPad: 16 }); const h = document.getElementById(id);
-    const KIND = '.shape-block, .text-block';
+    const KIND = '.shape-block, .text-block, .asset-block';
     const put = (k, fn, nid) => { window.deselectAll(); window.selectSection(sec); window._activeFrame = h.children[k];
       const before = new Set(c.querySelectorAll(KIND)); fn(); const n = [...c.querySelectorAll(KIND)].find((e) => !before.has(e)); if (n) n.id = nid; };
     put(0, () => window.addTextBlock('body', { content: '칸 글' }), 'kT');
     put(1, () => window.addShapeBlock('rectangle'), 'kR');
+    put(1, () => { const cv = document.createElement('canvas'); cv.width = 120; cv.height = 80; cv.getContext('2d').fillRect(0, 0, 120, 80); window.addAssetBlock(null, { imgSrc: cv.toDataURL('image/png') }); }, 'kA');
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.();
     return id;
   });
@@ -69,5 +72,12 @@ test('S3 [지킴] 고름 풀면 손잡이 0', async ({ page }) => {
   await page.evaluate(() => window.deselectAll()); await frames2(page);
   const h = await handles(page, s.host);
   expect({ colBand: h.colBand, rowBand: h.rowBand, gut: h.gut, add: h.add }).toEqual({ colBand: 0, rowBand: 0, gut: 0, add: 0 });
+  expect(s.errs).toEqual([]);
+});
+
+test('S4 칸 안 그림 에셋 고름(진짜 클릭) = 그 그리드 열·행 손잡이 유지', async ({ page }) => {
+  const s = await scene(page);
+  await pickInner(page, s.host, 'kA');
+  expect(await handles(page, s.host), '★손잡이 유지(에셋 길)').toEqual(WANT);
   expect(s.errs).toEqual([]);
 });
