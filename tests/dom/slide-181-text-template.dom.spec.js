@@ -9,6 +9,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect, settledRect } = require('./_root-harness.js');
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };   // 차례 5 Component 틀(pos f41843736·ad894f04b) — 탭 없는 패널엔 아무 일 0
 
 async function boot(page) {
   const errs = await bootApp(page);
@@ -120,7 +121,9 @@ test('T2 아이콘텍스트 아이콘 세로 — 평소 range 0 · 끌기 = 값�
   const id = await setupItb(page);
   await page.evaluate(() => { try { localStorage.removeItem('goditor.laySlideMode'); } catch (e) {} });
   await selectItb(page, id);
+  await rpTabIf(page, 'component');   // ★기대 바뀜(차례 5 · pos f41843736) — Icon Y = Content 절 = Component(현빈 12601 366 A · prop-text-template.js _itbIconY)
   await expect(page.locator('#itb-dy-number')).toHaveCount(1);
+  await expect(page.locator('#itb-dy-number-scrub'), '★Icon Y 끌기 손잡이 = Component 에서 보임').toBeVisible();
   expect.soft(await rowsRange(page, ['itb-dy-number']), '★R1 평소 range 있음').toEqual([0]);
   const v0 = await page.locator('#itb-dy-number').inputValue(), h0 = await histLen(page);
   await scrub(page, 'itb-dy-number', 6);

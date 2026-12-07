@@ -63,6 +63,7 @@
 const { test, expect } = require('@playwright/test');
 const kindPick = async (page, k) => { await page.click('.prop-kind-trigger'); await page.click(`.prop-kind-item[data-kind="${k}"]`); };   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
 const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };   // 차례 5 Component 틀(pos f41843736·ad894f04b) — 탭 없는 패널엔 아무 일 0
 
 async function scene(page, opts) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -838,6 +839,8 @@ test('G1 칸 배경 끄기·켜기·색 — 캔버스·Figma·⌘Z·저장·GIF�
   await expect(page.locator('#ss-bg-hex'), '[전제] 배경색 칸(142 — 칸 배경색 = 프레임 패널 Fill)').toHaveCount(1);
   /* 지혜맥 ae8952f79 G1 2/2 — 숨은 진짜 체크박스는 uncheck({force}) 로도 «viewport 밖» ⇒ 사람이 누르는 겉모양(.prop-toggle-track)을 누른다(Playwright 가 패널 스크롤로 넣고 누름) */
   const bgToggle = page.locator('label.ui-check:has(#sld-cell-bg-on)');
+  await rpTabIf(page, 'component');   // ★기대 바뀜(차례 5 · pos f41843736) — 슬라이드 칸 절(prop-slide.js _cellRowsHTML) = content 절 = Component
+  await expect(bgToggle, '★칸 배경 체크 = Component 에서 보임').toBeVisible();
   await bgToggle.click();
   await expect.poll(() => cellBg(page, id, 1), '★끔 = 칸 투명').toEqual({ bg: 'transparent', cs: 'rgba(0, 0, 0, 0)' });
   await expect(page.locator('#sld-cell-bg-on'), '끈 동안 켜기 꺼짐(142 — 배경색 칸은 프레임 Fill 에 늘 있다)').not.toBeChecked();
@@ -853,6 +856,7 @@ test('G1 칸 배경 끄기·켜기·색 — 캔버스·Figma·⌘Z·저장·GIF�
   await page.evaluate((id) => window.unfoldSlide(document.getElementById(id), true), id);
   await pickCell(page, id, 1);
   await expect(page.locator('#sld-cell-bg-on'), '[전제] 다시 연 패널 = 끔').not.toBeChecked();
+  await rpTabIf(page, 'component');
   await bgToggle.click();
   await expect(page.locator('#ss-bg-hex'), '켬 = 배경색 칸').toHaveCount(1);
   await page.evaluate(() => { const inp = document.getElementById('ss-bg-hex'); inp.value = '#FF0000'; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -878,6 +882,8 @@ test('W1 새 슬라이드 = 칸마다 옅은 그림자(컴패리전 값) · 옛 
   expect(s0.every((v) => /0\.22\) 0px 18px 50px/.test(v[1])), `★computed = 컴패리전 값 0 18px 50px rgba(0,0,0,0.22) · 받음 ${s0[0][1]}`).toBe(true);
   await pickCell(page, id, 1);
   await expect(page.locator('#sld-cell-shadow'), '패널 = 옅게').toHaveValue('soft');
+  await rpTabIf(page, 'component');   // ★기대 바뀜(차례 5 · pos f41843736) — «+ 프레임 추가» = 슬라이드 칸 절(content) = Component
+  await expect(page.locator('#sld-add-cell'), '★«+ 프레임 추가» = Component 에서 보임').toBeVisible();
   await page.click('#sld-add-cell');
   await expect.poll(() => sh(id).then((a) => a.map((v) => v[0])), '«+ 프레임 추가» 새 칸도 soft').toEqual(['soft', 'soft', 'soft', 'soft']);
   /* [음성] 옛 저장본(그림자 키 없는 칸) — 저장→다시 열기 해도 그림자 없음 */
@@ -1152,6 +1158,8 @@ test('Q1 칸 패널 = 프레임 부품 + 슬라이드 칸 절', async ({ page })
   await page.locator('#ss-pady-num').fill('24'); await page.locator('#ss-pady-num').dispatchEvent('change');
   if (!(await page.locator('#ss-stroke-on').isChecked())) await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible'); await page.locator('#ss-border-w-num').fill('3'); await page.locator('#ss-border-w-num').dispatchEvent('change');   // ★전제 바뀜(표준 Stroke 2-1 ab6ccb79d · 현빈 261123): 테두리 0 = 몸 숨김 → 사람은 머리 ＋ 로 켠 뒤 굵기(기대 3px 무변)
   await expect.poll(() => page.evaluate((id) => { const c = document.getElementById(id).querySelectorAll('.sld-cell')[1], cs = getComputedStyle(c); return [cs.paddingTop, cs.borderTopWidth]; }, id), '★패딩·테두리가 그 칸에').toEqual(['24px', '3px']);
+  await rpTabIf(page, 'component');   // ★기대 바뀜(차례 5 · pos f41843736) — «슬라이드 전체 설정» = 슬라이드 칸 절(content) = Component
+  await expect(page.locator('#sld-cell-back'), '★«슬라이드 전체 설정» = Component 에서 보임').toBeVisible();
   await page.locator('#sld-cell-back').click();
   await expect.poll(() => page.evaluate(() => [!!document.getElementById('sld-add-cell'), !!document.getElementById('ss-align-left')]), '★슬라이드 전체 설정 = 슬라이드 패널').toEqual([true, false]);
   expect(errs, errs.join(' | ')).toEqual([]);

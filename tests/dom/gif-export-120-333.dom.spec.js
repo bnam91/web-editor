@@ -21,7 +21,7 @@ async function scene(page, make, cls) {
     const b = [...sec.querySelectorAll('.' + cls)].pop(); b.id = 'gx';
     window.deselectAll(); window.selectBlock(b.id);
   }, { make, cls });
-  await page.waitForSelector('#panel-right .prop-section[data-sec]');
+  await page.locator('#panel-right .prop-section[data-sec]:visible').first().waitFor();   // ★기대 바뀜(차례 5 · pos ad894f04b·f41843736) — DOM 첫 절 = Design 에서 숨은 kind 띠/content 절 → «보이는 절 하나 이상»을 기다림(하나도 없으면 시간 넘김 = 결함)
   return errs;
 }
 const look = (page) => page.evaluate(() => {
