@@ -533,8 +533,9 @@ function _kindMenuHTML(shown, kinds) {
  *  마크업 = 앱 Template·Export 머리 토글 꼴(prop-chain-btn + 12 더하기/빼기 · aria-expanded · title «<절> 펼치기/접기» · 시안 MKPART.fold) · 새 px 0
  *  부르는 길 = _panel-frame sec(key, html, { fold: 'open' | 'closed' }) — 처음 열림/접힘 = 부르는 쪽 인자(판 note) · 안 넘기면 옛 바이트 그대로
  *  열림 유지 = 블럭 id + 상자 id 키(메모리 Map · 저장 0 · 다시 그려도 그 블럭이면 유지) */
-const _FOLD_P = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
-const _FOLD_M = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M2 6h8"/></svg>';
+/* ★현빈 12777(지디 · 탑) — 공용 접기 그림 = 셰브론(8910 MKPART.fold = 그리드 피커 v1.1 · prop-grid.js _GRD_FOLD_DN/UP 와 같은 바이트) · 접힘 = 아래 · 펼침 = 위 · 옛 ＋/− 걷음(Stroke·Effects «더하기 ＋» 는 더하기라 손 0) */
+const _FOLD_P = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // 접힘(펼치기) = 아래
+const _FOLD_M = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';   // 펼침(접기) = 위
 const _foldTip = (title, open) => `${title} ${open ? '접기' : '펼치기'}`;
 export function foldToggleHTML({ forId, title, open }) {
   const t = escHtml(_foldTip(title, open));
@@ -759,7 +760,7 @@ export function wireDisclosureSection(block, key, headId, bodyId, dflt = false) 
 
 /* ── 움직임 블럭 GIF 단추(0.9.13 MOTION · 슬라이드·그리드 신호등 공용) — 텍스트 패널(prop-text.js _applyAnimGate)과 같은 꼴·판정·«왜 안 눌리나» 글.
  *   노출 = animGifVisible(feature-flags.js 한 자리 · 관리자). 클래스 = 텍스트 패널 단추와 같은 prop-anim-btn(새 CSS 0).
- *   ★단추만 낸다 — 절은 부르는 쪽이 우측패널 틀로 sec('export', animGifBtnHTML()) (텍스트 패널 txt-anim-section 과 같은 Export 절 · cand3 panel-section-gate). */
+ *   ★단추만 낸다 — 절은 부르는 쪽이 우측패널 틀로 sec('gif', animGifBtnHTML(), { fold: 'closed' }) (현빈 12765 Q2 · 옛 Export 절) (텍스트 패널 txt-anim-section 과 같은 Export 절 · cand3 panel-section-gate). */
 export function animGifBtnHTML() {
   return `
       <button class="prop-anim-btn" id="open-anim-btn">

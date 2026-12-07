@@ -23,7 +23,7 @@ export function showGapProperties(gb) {
       <div class="prop-row prop-row--wide gap-preset-row">${/* g1#31 — 단위 px(칸 끝 · 칩 title) · 칩 줄 = Height 줄 폭(끝 칼럼까지) */ ''}
         ${[20,40,80,120,160,200,240,280].map(h => `<button class="gap-preset-btn${currentH===h?' active':''}" data-h="${h}" title="높이 ${h}px">${h}</button>`).join('')}
       </div>`),
-      sec('appearance', appearanceSectionHTML({ prefix: 'gap', op: { value: window.readBlockOpacity?.(gb) ?? 100 } }), { fold: std366InScope(gb) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'gap' }) })],   // A4 Opacity 만(모서리 없음)
+      sec('appearance', appearanceSectionHTML({ prefix: 'gap', op: { value: window.readBlockOpacity?.(gb) ?? 100 }, std366: std366InScope(gb) }), { fold: std366InScope(gb) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'gap' }) })],   // A4 Opacity 만(모서리 없음)
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(gb.id || null);

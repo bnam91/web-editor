@@ -232,7 +232,7 @@ export function showAssetProperties(ab) {
       </div>`, { std: true }),   // ★327(지디·탑 261201) — 내용 자르기 = Padding 절 맨 아래 «Clip content»(Figma 꼴 · 키 data-clip-content 그대로 · 옛 자리 Appearance)
       // 모서리(radius)는 어디서나 Appearance(§8 Q2) · 내용 자르기 · 옛 「그레인」
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'asset', op: { value: window.readBlockOpacity?.(ab) ?? 100 }, radius: { numberId: 'asset-r-number', value: currentR, max: R_MAX, corners: readStyleCorners(ab) } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
+      ${appearanceSectionHTML({ prefix: 'asset', op: { value: window.readBlockOpacity?.(ab) ?? 100 }, radius: { numberId: 'asset-r-number', value: currentR, max: R_MAX, corners: readStyleCorners(ab) }, std366: compTabInScope(ab) })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
       <!-- ★★2026-10-10 (현빈 1010t1c2 「이미지 삽입할 수 있는 상황에서 ‘내용자르기’ 기능이 있으면 좋겠다」)
            ★★이름·값꼴은 ★프레임과 ★★같다(★data-clip-content) — ⛔새 이름 ★금지.
            ★★켬 판정은 ★js/clip-content.js 의 ★★술어 ★하나가 한다 — ⛔여기서 ★다시 세지 ★않는다.
@@ -256,7 +256,7 @@ export function showAssetProperties(ab) {
       // 로고 콜라보(옛 「Collab」) — id 보존(asset-collab-section). X 색(asset-collab-xcolor)은 data-own 으로 Collab 소유
       sec('special', collabSection, { title: 'Collab', id: 'asset-collab-section' }),
       // SLIDE-FX-COLOR-REVEAL-01 — GIF 움직임(컬러 리빌) 입구 · 슬라이드·그리드와 같은 공용 단추(그림 없으면 GIF 패널이 저장을 막는다)
-      sec('export', animGifBtnHTML(), { id: 'asset-anim-section', std: true }),
+      sec('gif', animGifBtnHTML(), { id: 'asset-anim-section', std: true, fold: 'closed' }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(시안 gif_v1.3 자리 · 첫 접힘 · 접기 그림 = 앱 공용 ＋/−)
     ],
   });
 

@@ -147,7 +147,8 @@ async function mount(page) {
 const _NOT_LINE_DOOR = ':not(#grd-line-body *):not(#grd-line-toggle):not(#grd-line-dup-btn):not(#grd-line-del-btn):not(#grd-nest-valign-group *)';   // + D2ⓐ «열 세로» 세 단추(그 절도 twocell-row-delete-align V1 이 잰다)
 /* ★0.9.13 MOTION 3단계(ea315d24e) — 블럭만 고른 판(줄 주소 없음)에만 붙는 「애니메이션 GIF 만들기」(#open-anim-btn · _helpers.js animGifBtnHTML)도 안 센다:
    블럭 단위 단추라 «선택 없음» 바닥값에만 있고 줄을 고르면 사라진다 ⇒ 세면 바닥이 1 부풀어 A3-양성2 가 −1 로 거저 빨강 · A3 는 진짜 손잡이 1개 늘어도 0 으로 거저 초록. */
-const HANDLE_SEL = ['input', 'select:not(#grd-line-add-kind)', 'textarea', 'button:not(#grd-nest-outer-btn):not(#open-anim-btn)', '[role="slider"]', '.prop-slider'].map((x) => x + _NOT_LINE_DOOR).join(', ');
+/* ★자 고침(현빈 12765 Q2 · 969006274) — GIF 단추가 GIF 절 몸(첫 접힘)으로 가며 그 절 머리 접기 단추([data-fold-for=grd-anim-section])도 «블럭만 고른 판»에만 선다 = 위 #open-anim-btn 과 같은 까닭으로 안 센다(표적 판 12:41~12:58 A3-양성2 Received −1) */
+const HANDLE_SEL = ['input', 'select:not(#grd-line-add-kind)', 'textarea', 'button:not(#grd-nest-outer-btn):not(#open-anim-btn):not([data-fold-for="grd-anim-section"])', '[role="slider"]', '.prop-slider'].map((x) => x + _NOT_LINE_DOOR).join(', ');
 
 /* ═══ A — 「잡힌다 · 가리킨다 · ⛔안 고쳐진다」 ═══════════════════════════ */
 

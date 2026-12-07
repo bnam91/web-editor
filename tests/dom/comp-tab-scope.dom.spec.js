@@ -21,7 +21,11 @@ const { ROOT } = require('./_root-harness.js');
 const { execFileSync } = require('child_process');
 const PIN = '64715cd95';
 function pinOld() {
-  const s = execFileSync('git', ['show', PIN + ':js/props/_panel-frame.js'], { cwd: ROOT, encoding: 'utf8' });
+  let s = execFileSync('git', ['show', PIN + ':js/props/_panel-frame.js'], { cwd: ROOT, encoding: 'utf8' });
+  /* 자 고침(12777 R1 셰브론 · 6a9b49014 — 현빈 12777 «절마다 토글» · 그림만 바뀜): 핀 판 Template 여닫이 그림 상수 _P8/_M8 = 옛 ＋/− → 지금 판 상수로만 갈음(409② 범위 뜻과 무관한 그림 바이트) ·
+     딱 두 줄(없거나 둘 넘으면 [전제] 빨강 — glyph 걸러 거짓 초록 0) · 인텔 at2 6a9b49014 16:44~16:58 S-02 «S3 09 label-group-tags … 태그 283: 지금 <svg … stroke-width="1.4"…> · 전 <svg … stroke-width="1.5"…>» */
+  const cur = fs.readFileSync(path.join(ROOT, 'js/props/_panel-frame.js'), 'utf8'), G = (src, n) => src.match(new RegExp('^const ' + n + ' = .*$', 'gm')) || [];
+  for (const n of ['_P8', '_M8']) { const a = G(s, n), b = G(cur, n); if (a.length !== 1 || b.length !== 1) throw new Error(`[전제] 그림 상수 ${n} 핀 ${a.length} · 지금 ${b.length}(둘 다 1 이어야)`); s = s.replace(a[0], () => b[0]); }
   /* 자 고침(366 A · 탑-typo · pos 6a1228e4f 와 같은 뿌리): 지금 패널이 _panel-frame 에서 import 하는 범위 이름(compTabInScope · std366InScope 등)이 핀 판엔 없음 → 핀 페이지에서 그 패널 모듈이 못 실림(S-03 빨강 = 자 탓) · 409② 전 뜻 = «범위 없음» 이라 없는 이름만 false/빈 값으로 덧(있으면 손 0) */
   const STUB = { COMP_TAB_SCOPE: 'export const COMP_TAB_SCOPE = [];', compTabInScope: 'export const compTabInScope = () => false;', STD366_EXTRA: 'export const STD366_EXTRA = [];', std366InScope: 'export const std366InScope = () => false;', refreshPanelTabs: 'export function refreshPanelTabs() {}' };
   const add = Object.keys(STUB).filter((k) => !new RegExp('export (const|function|let) ' + k + '\\b').test(s)).map((k) => STUB[k]).join('\n');
@@ -82,7 +86,10 @@ const newOf = (cls) => `[...document.querySelectorAll('#canvas .${cls}, .${cls}'
 /* 패널 찍기 — 블럭 id(캔버스 [id]) 는 판마다 달라 문서 차례대로 자리표로 갈음 · 둘 다 같은 장면 차례라 자리표도 같다 */
 const snap = (page) => page.evaluate(() => {
   const pr = document.getElementById('panel-right'), body = pr.querySelector('.panel-body') || pr;
-  let h = body.innerHTML;
+  /* 자 고침(현빈 12765 Q2 · 969006274): GIF 절(data-sec=gif · 첫 접힘 = sec fold 옵트인)은 409② 범위 뜻과 무관한 새 절 — 핀 판 _panel-frame 엔 fold 가 없어 그 절 머리·몸 바이트가 늘 다르다 ⇒ 두 페이지 다 그 절 하나만 빼고 견줌(밖은 그대로 바이트) ·
+     인텔 17:08~17:13 S-04 «S3 29 grid 범위 밖 패널 ≠ 409② 전 … 지금 «</div>» · 전 «</div>⏎»» */
+  const cl = body.cloneNode(true); cl.querySelectorAll('.prop-section[data-sec="gif"]').forEach((e) => e.remove());
+  let h = cl.innerHTML;
   const ids = [...new Set([...document.querySelectorAll('#canvas [id], .section-block[id]')].map((e) => e.id).filter((x) => x && x.length > 3))].sort((p, q) => q.length - p.length);
   ids.forEach((id, i) => { h = h.split(id).join('⟦ID' + i + '⟧'); });
   const t = body.querySelector('.prop-panel-tabs');

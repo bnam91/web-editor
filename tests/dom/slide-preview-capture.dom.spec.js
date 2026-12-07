@@ -8,6 +8,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
+const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
 const PNG1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 async function scene(page) {
@@ -29,7 +31,7 @@ async function scene(page) {
 
 test('V1 GIF 단추 → 미리보기 그려짐 · native 캡처 입구 0번', async ({ page }) => {
   const { errs, id } = await scene(page);
-  await page.waitForSelector('#open-anim-btn');
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — 접힌 GIF 절을 머리 접기 단추로 펼친 뒤(옛: 보일 때까지 기다림)
   await page.click('#open-anim-btn');
   await page.waitForFunction((id) => !!document.getElementById(id)?._sldImgs, id, { timeout: 8000 });   // 미리보기가 칸 그림을 준비했다(캔버스 폭 480 은 index.html 처음 값이라 «그려짐» 표식이 못 된다)
   const n = await page.evaluate(() => window.__nat), path = await page.evaluate((id) => document.getElementById(id)?._sldImgs?.native ?? null, id);

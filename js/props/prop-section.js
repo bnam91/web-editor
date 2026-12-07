@@ -541,8 +541,8 @@ function _fxGroupHTML(segHTML, belowHTML) {
     + '<div class="prop-type-group" id="sec-fx-seg" role="group" aria-label="Effects" hidden style="margin-bottom:0">' + segHTML + '</div>' + belowHTML;
 }
 
-const _SEC_P8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
-const _SEC_M8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M2 6h8"/></svg>';
+const _SEC_P8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // ★현빈 12777(탑 ③) — 머리 여닫이 그림 = 셰브론(접힘 아래 · 펼침 위 · prop-grid _GRD_FOLD_DN/UP · _helpers _FOLD_P/M 와 같은 바이트)
+const _SEC_M8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';
 /* 머리 ＋/− 로 몸 폼을 펼침/접음(블럭 Template 절 wireBlockTemplate 과 같은 동작 · 저장 0 — 패널 표시만) */
 function _wireSecFold(toggleId, formId, openTitle, closeTitle) {
   const tog = document.getElementById(toggleId), form = document.getElementById(formId);
@@ -826,11 +826,11 @@ async function showSectionProperties(sec) {
             : '<option value="head">머리 (head)</option><option value="body">본문 (body)</option><option value="foot">꼬리 (foot)</option><option value="etc">기타 (etc)</option>'}
         </select>
       </div>
-      <input type="text" id="sec-tpl-folder-new" class="tpl-name-input" placeholder="새 폴더 이름" style="display:none;margin-bottom:var(--ui-space-0_5);">
-      <input type="text" id="sec-tpl-name" class="tpl-name-input" placeholder="템플릿 이름" style="margin-bottom:var(--ui-space-0_5);">
+      <input type="text" id="sec-tpl-folder-new" class="tpl-name-input" placeholder="새 폴더 이름" style="display:none;margin-bottom:4px;">
+      <input type="text" id="sec-tpl-name" class="tpl-name-input" placeholder="템플릿 이름" style="margin-bottom:4px;">
       <input type="text" id="sec-tpl-tags" class="tpl-name-input" placeholder="태그 (쉼표 구분)" style="margin-bottom:4px;">
       <!-- ★추천 태그 — 역할을 고르면 여기가 바뀐다. ⛔«가둠»이 아니다: 위 입력칸에 직접 쳐도 된다. -->
-      <div id="sec-tpl-tag-recos" class="tpl-tag-recos" style="margin-bottom:4px;row-gap:var(--ui-space-1_5);"></div>
+      <div id="sec-tpl-tag-recos" class="tpl-tag-recos" style="margin-bottom:4px;"></div>
       <button class="prop-action-btn primary" id="sec-tpl-save-btn">템플릿으로 저장</button>
       </div>
 `, { headTools: `<button type="button" class="prop-chain-btn" id="sec-tpl-toggle" title="Templates 접기" aria-expanded="true" aria-controls="sec-tpl-form">${_SEC_M8}</button>` }),   /* Templates 통일(df02f17) — 12777 R7(template_v1.8 · STD_FOLD) 처음 = 펼침 · − = 접힘 */
@@ -1409,7 +1409,7 @@ function _tplRenderTagRecos() {
   if (!tags.length) { box.innerHTML = ''; return; }
   /* 이미 넣은 태그는 «눌린 꼴»로 — 두 번 더해지는 걸 눈으로 막는다. */
   const have = new Set(String(inp?.value || '').split(',').map(t => t.trim()).filter(Boolean));
-  box.innerHTML = '<div class="tpl-reco-label" style="margin-bottom:calc(var(--ui-space-1) - var(--ui-space-1_5));">추천 태그</div>'
+  box.innerHTML = '<div class="tpl-reco-label">추천 태그</div>'
     + tags.map(t => `<button type="button" class="tpl-reco-chip${have.has(t) ? ' on' : ''}" data-tag="${t}">${t}</button>`).join('');
 }
 function _tplBindTagRecos() {

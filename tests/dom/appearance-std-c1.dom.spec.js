@@ -22,13 +22,13 @@ async function scene(page, add, cls, show) {
 }
 const setNum = (page, id, v) => page.evaluate(([id, v]) => { const n = document.getElementById(id); n.value = String(v); n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
 
-/* [이름, 만들기, class, 패널 함수, 접두, 모서리 칸 있나] */
-for (const [name, add, cls, show, pfx, radius] of [
-  ['gap', 'window.addGapBlock()', 'gap-block', 'showGapProperties', 'gap', false],
+/* [이름, 만들기, class, 패널 함수, 접두, 모서리 칸 있나, 흐린 모서리 단추(★기대 바뀜 12777 R3 · 10626399e 빨강 → 범위 30 안 반지름 못 받는 블럭 = Corner radius 칸·모서리 단추 흐림 · 시안 appearance_v1 현빈 11848)] */
+for (const [name, add, cls, show, pfx, radius, dim = false] of [
+  ['gap', 'window.addGapBlock()', 'gap-block', 'showGapProperties', 'gap', false, true],
   ['bridge', 'window.addBridgeBlock()', 'bridge-block', 'showBridgeProperties', 'brg', false],
   ['divider', 'window.addDividerBlock()', 'divider-block', 'showDividerProperties', 'dvd', false],
   ['graph', 'window.addGraphBlock()', 'graph-block', 'showGraphProperties', 'grb', false],
-  ['quote', 'window.addQuoteBlock()', 'quote-block', 'showQuoteProperties', 'qt', false],
+  ['quote', 'window.addQuoteBlock()', 'quote-block', 'showQuoteProperties', 'qt', false, true],
   ['chat', 'window.addChatBlock()', 'chat-block', 'showChatProperties', 'chb', true],
 ]) {
   test(`AC1 ${name} Appearance Opacity 칸 — 부품 안 · 100 · 모서리 ${radius ? '있음(R 앞)' : '없음'} · 40 = 계약 + 키 · 이력 1 · 다시 그리면 40`, async ({ page }) => {
@@ -42,10 +42,11 @@ for (const [name, add, cls, show, pfx, radius] of [
         v: n?.value ?? null,
         first: row?.querySelector('input[type=number]') === n,
         corners: !!document.getElementById(pfx + '-corners'),
+        cornersDim: document.getElementById(pfx + '-corners')?.getAttribute('aria-disabled') === 'true',
         radius: !!row?.querySelector('[data-field="appearance-radius"]'),
       };
     }, pfx);
-    expect(o).toEqual({ inPart: true, sec: 'appearance', v: '100', first: true, corners: radius, radius });
+    expect(o).toEqual({ inPart: true, sec: 'appearance', v: '100', first: true, corners: radius || dim, cornersDim: dim, radius });
     await page.evaluate(() => { window.__ph = 0; const o = window.pushHistory; window.pushHistory = (...a) => { window.__ph++; return o?.(...a); }; });
     await setNum(page, pfx + '-opacity', 40);
     const op = () => page.evaluate((cls) => [...document.querySelectorAll('#canvas .' + cls)].pop()?.dataset.opacity ?? null, cls);

@@ -7,6 +7,8 @@
  * 빨강 기대: 바닥 afe14db23 = X1 빨강(Special «GIF» 머리 ＋) · X2 빨강(단추 꼴). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
+const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
 
 async function scene(page, make, cls) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -35,11 +37,12 @@ const look = (page) => page.evaluate(() => {
 });
 
 for (const [name, make] of [['h1', "addTextBlock('h1')"], ['body', "addTextBlock('body')"], ['label', "addTextBlock('label')"], ['bullet', "addTextBlock('bullet')"], ['blank', 'addBlankTextBlock()'], ['bubble', "addSpeechBubbleBlock('left')"], ['liner', "addLinerBlock('arc-up')"]]) {
-  test(`120·333 X1 ${name} — GIF = Export 절 전폭 단추 · 제목 GIF 절 0 · Export 맨 끝`, async ({ page }) => {
+  test(`120·333 X1 ${name} — GIF = GIF 절 전폭 단추(12765 Q2 · 옛 Export) · 제목 GIF 절 하나`, async ({ page }) => {
     const errs = await scene(page, make, 'text-block');
+    await openGif(page);   // ★기대 바뀜(12765 Q2) — 전폭은 펼친 몸에서 잰다
     const r = await look(page);
     expect(r.btnTag, '[전제] GIF 단추 있음').toBe('BUTTON');
-    expect(r, '★Export 절 · 전폭 단추(prop-anim-btn) · 글 · 제목 GIF 절 0 · 맨 끝 = export').toEqual(expect.objectContaining({ sec: 'export', inSec: true, gifTitled: 0, last: 'export', btnText: '애니메이션 GIF 만들기' }));
+    expect(r, '★Export 절 · 전폭 단추(prop-anim-btn) · 글 · 제목 GIF 절 0 · 맨 끝 = export').toEqual(expect.objectContaining({ sec: 'gif', inSec: true, gifTitled: 1, btnText: '애니메이션 GIF 만들기' }));   // ★기대 바뀜(현빈 12765 Q2 · 시안 gif_v1.3) — Export 절 → 표준 GIF 절(제목 GIF 하나) · «맨 끝» 단언 걷음(GIF 뒤 = Templates · 차례는 gif-sec-12765 G1)
     expect(r.btnCls).toMatch(/\bprop-anim-btn\b/);
     console.log('GIFW', name, r.btnW, r.colW);
     expect(Math.abs(r.btnW - r.colW), `★전폭(120 지킴): 단추 ${r.btnW} = 절 안 칸 ${r.colW} (±1)`).toBeLessThanOrEqual(1);
@@ -49,11 +52,11 @@ for (const [name, make] of [['h1', "addTextBlock('h1')"], ['body', "addTextBlock
 
 /* X1b 에셋·그리드·슬라이드 — 같은 단추 · 같은 «전폭» 지킴(120 줄 FULLWIDTH · 탑 261202) */
 for (const [name, make, cls] of [['asset', "addAssetBlock('standard')", 'asset-block'], ['grid', 'addGridBlock()', 'grid-block'], ['slide', 'addSlideBlock()', 'slide-block']]) {
-  test(`120 X1b ${name} — GIF 단추 = Export 절 안 칸 전폭`, async ({ page }) => {
+  test(`120 X1b ${name} — GIF 단추 = GIF 절 안 칸 전폭(12765 Q2 · 옛 Export)`, async ({ page }) => {
     const errs = await scene(page, make, cls);
-    await page.waitForSelector('#open-anim-btn', { state: 'attached' });
+    await openGif(page);   // ★기대 바뀜(12765 Q2) — 전폭은 펼친 몸에서 잰다
     const r = await look(page);
-    expect(r.bsec, '[전제] 단추가 Export 절 안').toBe('export');
+    expect(r.bsec, '[전제] 단추가 GIF 절 안(★기대 바뀜 12765 Q2 · 옛 Export)').toBe('gif');
     console.log('GIFW', name, r.btnW, r.colW);
     expect(Math.abs(r.btnW - r.colW), `★전폭(120 지킴): 단추 ${r.btnW} = 절 안 칸 ${r.colW} (±1)`).toBeLessThanOrEqual(1);
     expect(errs, errs.join(' | ')).toEqual([]);
@@ -63,7 +66,7 @@ for (const [name, make, cls] of [['asset', "addAssetBlock('standard')", 'asset-b
 test('120·333 X2 흐름 — 어드민 누름 = 같은 창(#anim-gif-modal) · 블럭 키 무변 · 에셋 단추와 같은 창', async ({ page }) => {
   const errs = await scene(page, "addTextBlock('h1')", 'text-block');
   await page.evaluate(() => { window.__admin?._forceState?.({ ok: true, isAdmin: true }); window.ANIM_GIF_ENABLED = true; window.selectBlock('gx'); });
-  await page.waitForSelector('#open-anim-btn');
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — 접힌 GIF 절을 머리 접기 단추로 펼친 뒤(옛: 보일 때까지 기다림)
   const before = await page.evaluate(() => JSON.stringify({ ...document.getElementById('gx').dataset }));
   expect(await page.evaluate(() => document.getElementById('open-anim-btn').className), '★전폭 단추 꼴').toMatch(/\bprop-anim-btn\b/);
   await page.locator('#open-anim-btn').click();
@@ -72,7 +75,7 @@ test('120·333 X2 흐름 — 어드민 누름 = 같은 창(#anim-gif-modal) · �
   expect(await page.evaluate(() => JSON.stringify({ ...document.getElementById('gx').dataset })), '★키 무변').toBe(before);
   /* 에셋 단추 = 같은 창 */
   await page.evaluate(async () => { window.addAssetBlock('standard'); const a = [...document.querySelectorAll('#canvas .asset-block')].pop(); a.id = 'gxA'; window.selectBlock('gxA'); });
-  await page.waitForSelector('#open-anim-btn');
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — 접힌 GIF 절을 머리 접기 단추로 펼친 뒤(옛: 보일 때까지 기다림)
   await page.locator('#open-anim-btn').click();
   await expect(page.locator('#anim-gif-modal'), '[대조] 에셋 단추 = 같은 창').toBeVisible();
   expect(errs, errs.join(' | ')).toEqual([]);

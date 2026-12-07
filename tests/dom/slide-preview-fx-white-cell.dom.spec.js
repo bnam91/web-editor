@@ -6,6 +6,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
+const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
 
 test('W1 효과 연달아 바꿔도 미리보기 칸 그림이 남는다(흰 칸 아님)', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -22,6 +24,7 @@ test('W1 효과 연달아 바꿔도 미리보기 칸 그림이 남는다(흰 칸
     window.selectBlock(made.block.id);
     return made.block.id;
   });
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   const red = () => page.evaluate(() => {
     const cv = document.getElementById('anim-preview-canvas'); if (!cv || !cv.width) return -1;
@@ -57,6 +60,7 @@ test('W2 사진 칸 · 효과 10개 연달아 → 미리보기 사진 남음', a
     window.selectBlock(made.block.id);
     return made.block.id;
   });
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   const red = () => page.evaluate(() => {
     const cv = document.getElementById('anim-preview-canvas'); if (!cv || !cv.width) return -1;
@@ -97,6 +101,7 @@ test('W3 칸 사진이 goya-asset:// 여도 미리보기에 사진 화소', asyn
     window.selectBlock(made.block.id);
     return made.block.id;
   });
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   const red = () => page.evaluate(() => {
     const cv = document.getElementById('anim-preview-canvas'); if (!cv || !cv.width) return -1;

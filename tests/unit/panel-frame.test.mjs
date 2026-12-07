@@ -208,7 +208,7 @@ const styleguideMismatch = (rows, F) => {
 test('F11 docs/styleguide.html 정적 15행 표 == SECTION_ORDER · SECTION_TITLE', () => {
   const F = loadFrame();
   const rows = styleguideRows(readSrc(ROOT, 'docs/styleguide.html'));
-  assert.equal(rows.length, 15, `[전제] 표 ${rows.length}행`);   // ★기대 바뀜 14→15 — selection(Selection Colors · 현빈 261123 섹션 보강)
+  assert.equal(rows.length, 16, `[전제] 표 ${rows.length}행`);   // ★기대 바뀜 15→16 — gif(GIF · 현빈 12765 Q2 · 시안 gif_v1.3)   // ★기대 바뀜 14→15 — selection(Selection Colors · 현빈 261123 섹션 보강)
   assert.equal(styleguideMismatch(rows, F), null, '★문서 표가 정본과 갈렸다 — docs/styleguide.html 패널 절 표를 고쳐라');
 });
 
@@ -221,14 +221,14 @@ test('N2 ★양성대조 — 문서 표 두 행을 맞바꾸면 F11 판정이 �
 
 test('F8 정본 표 — ORDER 와 TITLE 이 special 외 1:1 · 모든 제목이 규칙을 지킨다', () => {
   const F = loadFrame();
-  assert.equal(F.SECTION_ORDER.length, 15);   // ★기대 바뀜 14→15 — selection(현빈 261123 섹션 보강 · 지디 261123 «Selection Colors» Title Case)
+  assert.equal(F.SECTION_ORDER.length, 16);   // ★기대 바뀜 15→16 — gif(현빈 12765 Q2 · 어드민 애니 단추 Export → 표준 GIF 절)   // ★기대 바뀜 14→15 — selection(현빈 261123 섹션 보강 · 지디 261123 «Selection Colors» Title Case)
   assert.deepEqual([...F.SECTION_ORDER].filter((k) => k !== 'special').sort(), Object.keys(F.SECTION_TITLE).sort());
   for (const [k, t] of Object.entries(F.SECTION_TITLE)) assert.ok(F.isValidSectionTitle(t), `${k}: ${t}`);
   /* ★현빈 확정 라벨(2026-11-13 Q1 정정 · 지디 확정값) — 바꾸려면 현빈 결정이 먼저다 */
   assert.deepEqual({ ...F.SECTION_TITLE }, { kind: 'Type', content: 'Content', position: 'Position', size: 'Size', layout: 'Layout',
     padding: 'Padding', appearance: 'Appearance', typography: 'Typography', fill: 'Fill', stroke: 'Stroke', effects: 'Effects',
-    selection: 'Selection Colors', export: 'Export', template: 'Templates' });   // ★selection 더함 — 현빈 261123 섹션 보강(근거 8910 v117a 상태 70 · 지디 261123 이름 판정)
-  assert.equal(new Set(Object.values(F.SECTION_TITLE)).size, 14, '★제목이 겹친다');
+    selection: 'Selection Colors', gif: 'GIF', export: 'Export', template: 'Templates' });   // ★gif 더함 — 현빈 12765 Q2(시안 gif_v1.3 절 이름 «GIF»)   // ★selection 더함 — 현빈 261123 섹션 보강(근거 8910 v117a 상태 70 · 지디 261123 이름 판정)
+  assert.equal(new Set(Object.values(F.SECTION_TITLE)).size, 15, '★제목이 겹친다');   // ★기대 바뀜 14→15 — GIF
 });
 
 test('F9 파일럿 — prop-gap.js · prop-bridge.js 는 renderPanel 을 쓰고 propPanel.innerHTML 을 안 쓴다', () => {
@@ -243,7 +243,7 @@ test('F9 파일럿 — prop-gap.js · prop-bridge.js 는 renderPanel 을 쓰고 
 });
 
 test('N1 ★양성대조 — SECTION_ORDER 를 뒤집은 판이면 F1 의 기대가 깨진다', () => {
-  const ANCHOR = "'kind', 'content', 'position', 'size', 'layout', 'padding', 'fill',\n  'stroke', 'appearance', 'typography', 'selection', 'effects', 'special', 'template', 'export',";   // ★닻 바뀜(공용 S5 — special 을 template 앞으로)   // ★기대 바뀜(P-2 SECTION_ORDER v1 · 지디 승인)   // ★닻 바뀜 — selection(현빈 261123 섹션 보강)
+  const ANCHOR = "'kind', 'content', 'position', 'size', 'layout', 'padding', 'fill',\n  'stroke', 'appearance', 'typography', 'selection', 'effects', 'special', 'gif', 'template', 'export',";   // ★닻 바뀜(공용 S5 — special 을 template 앞으로)   // ★기대 바뀜(P-2 SECTION_ORDER v1 · 지디 승인)   // ★닻 바뀜 — selection(현빈 261123 섹션 보강)
   const src = readSrc(ROOT, 'js/props/_section-spec.js');
   assert.ok(src.includes(ANCHOR), '★변이 닻을 못 찾았다 — 이 양성대조는 «안 재고» 있다');
   const rev = ANCHOR.replace(/\n/, ' ').split(',').map((s) => s.trim()).filter(Boolean).reverse().join(', ') + ',';

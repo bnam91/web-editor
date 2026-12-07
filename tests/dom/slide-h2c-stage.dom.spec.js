@@ -12,6 +12,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
+const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
 
 async function scene(page, ignore) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -68,6 +70,7 @@ const stages = (page) => page.evaluate(() => {
 test('T1 ★미리보기 첫 찍기 = 클론 밖 문서 복제 0(섹션 9 장면 · 일 양) · 칸 그림 깨짐 0', async ({ page }) => {
   test.setTimeout(120000);
   const errs = await scene(page, false);
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   await expect.poll(() => red(page), { message: '[전제] 첫 미리보기에 사진', timeout: 30000 }).toBeGreaterThan(50);
   const st = await stages(page);

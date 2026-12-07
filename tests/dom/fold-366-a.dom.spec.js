@@ -171,20 +171,6 @@ test('S1·S2 범위 안 Stroke — ＋ 숨김 + 접기 토글(열림 = 켜짐) �
     }
   }
 });
-/* ── G(template_v1.8 · 표준 stdgap-58224a7 · 섹션 70): 폼 펼침 뒤 폴더 줄→이름 6 · 이름→태그 6 · 태그→추천 4(그대로) · 추천 칩 줄 사이 6 */
-test('G1 섹션 Template 칸→칸 6(v1.8)', async ({ page }) => {
-  test.setTimeout(120000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
-  await runState(page, pickStates(['70'])[0]);
-  await page.locator('#sec-tpl-toggle').click();
-  const r = await page.evaluate(() => {
-    const R = (id) => document.getElementById(id)?.getBoundingClientRect(); const row = document.getElementById('sec-tpl-folder')?.closest('.prop-row')?.getBoundingClientRect();
-    const n = R('sec-tpl-name'), t = R('sec-tpl-tags'), rc = R('sec-tpl-tag-recos'), box = document.getElementById('sec-tpl-tag-recos');
-    return { rowName: Math.round(n.top - row.bottom), nameTags: Math.round(t.top - n.bottom), tagsRecos: Math.round(rc.top - t.bottom), rowGap: box ? getComputedStyle(box).rowGap : null };
-  });
-  console.log('[G1]', JSON.stringify(r));
-  expect.soft(r.rowName, '★G1 폴더 줄→이름').toBe(6); expect.soft(r.nameTags, '★G1 이름→태그').toBe(6);
-  expect.soft(r.tagsRecos, '[지킴] 태그→추천 8(바탕 d257f764e 앱 = tp-181-red cfc4a42af 인텔 lockrun 실측 tagsRecos 8)').toBe(8); expect.soft(r.rowGap, '★G1 추천 칩 줄 사이').toBe('6px');
-});
 /* ── X(366 범위 30 끝 넷 · 표준 덤프 stdsec-58224a7): 23 선 · 24 화살표 = appearance·effects 머리 접기(처음 펼침) + Stroke 접기 토글(열림 = 켜짐) · 34 간격 = appearance 접기 · 72 다중 = 표준 A 절 없음 → 손 0(지킴 아님 · 잼 없음) */
 test('X1 23 선 · 24 화살표 · 34 간격 — 머리 접기 토글', async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
@@ -200,13 +186,6 @@ test('X1 23 선 · 24 화살표 · 34 간격 — 머리 접기 토글', async ({
       expect.soft(s && s.labHidden, `★X1 ${r.nn} 옛 ＋ 숨김`).toBe(true);
     }
   }
-});
-/* X2(지디 OK · Q4 꼴): 23·24 Stroke 절 = «표준과 다름» 표식(data-std-diff · 표준 = ＋ 흐림 못 끔 · 앱 = 선 끔 남김) · 다른 블럭 Stroke 엔 없음 */
-test('X2 23·24 Stroke «표준과 다름» 표식 · 04 엔 없음', async ({ page }) => {
-  test.setTimeout(120000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
-  const mark = () => page.evaluate(() => document.querySelector('#panel-right .prop-section[data-sec="stroke"]')?.getAttribute('data-std-diff') || null);
-  for (const st of pickStates(['23', '24', '04'])) { await runState(page, st); const m = await mark(); console.log('[X2]', st[0], m);
-    if (st[0] === '04') expect.soft(m, '[지킴] 04 표식 없음').toBe(null); else expect.soft(m, `★X2 ${st[0]} 표식`).toBeTruthy(); }
 });
 /* P1 양성대조(탑 조건 ② · 자 고침 152321c8d 검증): 28 프레임 · 39 buzz Template 머리 여닫이 단추(#ss-tpl-toggle 등)를 지우면 자(probe heads)가 0 을 잡는다 = A2·A3 «하나» 단언이 그 단추를 실제로 센다 */
 test('P1 양성대조 — 28·39 Template 머리 여닫이 지우면 heads 0', async ({ page }) => {

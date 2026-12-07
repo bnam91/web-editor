@@ -208,8 +208,8 @@ function _setPanelTab(k) {
  *  ★저장 길 = 우클릭 «블록 템플릿으로 저장»(index.html #bcm-name-row → block-factory.js nameConfirm)과 같은 window.saveBlockAsTemplate
  *    (js/panels/template-system.js) — 새 저장 경로 0. 폴더 목록도 같은 listTemplateFolders(.., '블록').
  *  ★한 패널에 Template 절 하나: 패널이 이미 template 절을 내면(프레임 «컴포넌트로 저장» · QA 티켓) 안 붙인다. 섹션은 블럭 아님. */
-const _P8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
-const _M8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M2 6h8"/></svg>';
+const _P8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // ★현빈 12777(탑 ③) — 머리 여닫이 그림 = 셰브론(접힘 아래 · 펼침 위 · prop-grid _GRD_FOLD_DN/UP · _helpers _FOLD_P/M 와 같은 바이트)
+const _M8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';
 export function blockTemplateSection(block, sections = []) {
   const sel = typeof window !== 'undefined' ? window.SECTION_BLOCK_TYPE_SEL : '';
   if (!sel || !block?.matches?.(sel) || sections.some((x) => x.key === 'template')) return null;

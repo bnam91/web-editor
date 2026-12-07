@@ -11,6 +11,8 @@
 const fs = require('fs');
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
+const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
 
 async function menuScene(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -46,6 +48,7 @@ async function exportGif(page, id) {
       render() { this.h.finished?.(new Blob(['GIF89a'], { type: 'image/gif' })); }
     };
   }, id);
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   await page.click('.anim-export-btn');
   await expect.poll(() => page.evaluate(() => window.__gif?.frames || 0), { message: '[전제] 프레임이 쌓였다' }).toBeGreaterThan(0);

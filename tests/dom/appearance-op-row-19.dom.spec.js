@@ -6,12 +6,14 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
-for (const mk of ['addAssetBlock', 'addTextBlock']) {
+/* ★기대 바뀜(12777 R3 · 지디·탑 «12777 로 ⑲ 갈음(범위 30)» · 근거 appearance_v1~v1.5 현빈 11848): 범위 30(에셋·글 등)은 표준 한 줄(칸 = 라벨 위 · appearance-std-12777 이 잼) →
+ *   ⑲ 는 범위 밖 규칙으로 남음 = 잰 블럭을 범위 밖(22 사각형 · 38 모달 — 둘 다 Opacity + Corner radius 산 블럭)으로 옮김 · 잣대·값 그대로 */
+for (const mk of ["addShapeBlock('rectangle')", 'addModalBlock()']) {
   test(`R1 ${mk} Appearance — Opacity 라벨·칸 한 줄 · Corner radius 도 · 넘침 0`, async ({ page }) => {
     await page.setViewportSize({ width: 1500, height: 1100 });
     const errs = await bootApp(page);
     await page.evaluate(async (mk) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
-      const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window[mk](); }, mk);
+      const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await (0, eval)('window.' + mk); }, mk);
     await page.waitForSelector('#panel-right .ui-appearance', { state: 'visible' });
     /* ★기대 바뀜(night-int 7-3 모서리 따로 caffbd6bc · 탑 261129): 모서리 넷 칸(Top left…)은 «Individual corners» 켜기 전엔 hidden 줄(ui-app-corners) — 숨은 칸(폭 0)은 재지 않고(보이는 칸만) ·
      *   단추가 산 블럭이면 켜서 넷 칸(두 줄 · 줄마다 둘)도 같은 잣대(한 줄 · 폭 ≥ 40 · 넘침 0)로 잰다 — 칸을 줄이지 않는다(현빈 «전 17곳» 판정) */
