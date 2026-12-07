@@ -89,7 +89,11 @@ test('P2 81 칸 안 에셋 고르고 패널 «Wide» = 칸 안 너비 × 575:860
   expect(s.errs).toEqual([]);
 });
 
-test('V85 칸에서 에셋 끌어 칸 밖에 놓기 = 너비·높이 그대로 · ⌘Z 한 번 = 칸 안 · 옛 저장값 · ⇧⌘Z 한 번 = 칸 밖 그대로', async ({ page }) => {
+/* V85 [지킴](지디 85b 판정 · 대성 261208) — 빨강→초록 아님 · 칸 밖 빼기 → ⌘Z 칸 안 calc → ⇧⌘Z 칸 밖 px 유지를 지킴
+ *   srv 탐침(zz-v85-probe · 97ff1d9ca = 고침 전 · 7db68dc4c = 고침 뒤 · 두 나무 같음): drop 안 pushHistory = push-before(옮기기 전) → history.js:293~300 싼 게이트가 버림
+ *   · 끝 상태 칸은 ⌘Z 때 undo() 의 ensureHistoryCheckpoint(history.js:587)가 dragend 가 px 굳힌 «뒤» 라이브를 찍음 → 고침 전에도 ⇧⌘Z 860 병 없음 · 85b(dragend restamp) = 보험
+ *   ★b0 저장 너비가 px 가 아님([전제] calc) = dragend 굳힘 길(block-drag.js bindPlacementDrag)을 실제로 탐 — px 면 이 시험은 아무것도 안 지킴 */
+test('V85 [지킴] 칸에서 에셋 끌어 칸 밖에 놓기 = 너비·높이 그대로 · ⌘Z 한 번 = 칸 안 · 옛 저장값 · ⇧⌘Z 한 번 = 칸 밖 px 그대로', async ({ page }) => {
   const s = await gridScene(page, 2, 1);
   await pickCell(page, s.host, 0);
   const id = await putAsset(page, null); await frames2(page);
@@ -100,6 +104,7 @@ test('V85 칸에서 에셋 끌어 칸 밖에 놓기 = 너비·높이 그대로 �
   await settle(page);
   const b0 = await box(page, id);
   expect(b0.inCell, '[전제] 칸 안').toBe(true);
+  expect(/^\d+(\.\d+)?px$/.test(b0.sw), `[전제] 칸 안 저장 너비 = px 아님(굳힘 길을 탐) · 받음 ${b0.sw}`).toBe(false);
   const r = await waitStableRect(page, `#${id}`);
   await page.mouse.click(r.cx, r.cy); await frames2(page); await page.mouse.click(r.cx, r.cy); await frames2(page);
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), '[전제] 진짜 클릭으로 에셋 고름').toBe(true);
@@ -113,7 +118,7 @@ test('V85 칸에서 에셋 끌어 칸 밖에 놓기 = 너비·높이 그대로 �
   expect({ w: Math.abs(b1.w - b0.w) <= 1, h: b1.h === b0.h, px: /^\d+(\.\d+)?px$/.test(b1.sw) }, `★크기 그대로(${b0.w}×${b0.h} → ${b1.w}×${b1.h} · 저장 너비 ${b1.sw})`).toEqual({ w: true, h: true, px: true });
   await page.keyboard.press('Meta+z');
   await expect.poll(() => box(page, id).then((b) => ({ inCell: b.inCell, sw: b.sw })), '⌘Z 한 번 = 칸 안 · 옛 저장 너비').toEqual({ inCell: true, sw: b0.sw });
-  /* 지디 85 — ⇧⌘Z 한 번 = 놓은 뒤 그대로(칸 밖 · 저장 px · 화면 너비) · 섹션 너비(860)로 펴지면 빨강 */
+  /* 지디 85 — ⇧⌘Z 한 번 = 놓은 뒤 그대로(칸 밖 · 저장 px · 화면 너비) · 섹션 너비(860)로 펴지면 빨강(지킴) */
   await page.keyboard.press('Meta+Shift+z');
   await expect.poll(() => box(page, id).then((b) => ({ inCell: b.inCell, sw: b.sw, w: Math.abs(b.w - b1.w) <= 1 })),
     `V85 ⇧⌘Z 한 번 = 칸 밖 · 저장 너비 ${b1.sw} 그대로 · 화면 너비 ≈ ${b1.w}(±1)`).toEqual({ inCell: false, sw: b1.sw, w: true });
