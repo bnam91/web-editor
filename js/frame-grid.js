@@ -858,7 +858,7 @@ function _pathSegs() {
   const sec = host?.closest('.section-block');
   if (!sec) return [];
   const cell = leaf === host ? null : _cellOf(host, leaf);
-  const segs = [['section', sec, '섹션'], ['grid', host, '그리드']];
+  const segs = [['section', sec, '섹션'], ['grid', host, 'Grid']];   // 미카사 118 ②(샤샤 N90p) — 레이어 이름 Grid(13111 90)와 같게 · '섹션' 은 판정 밖 손 0
   if (cell) segs.push(['cell', cell, frameGridCellLabel(cell)]);
   if (leaf !== host && leaf !== cell) segs.push(['block', leaf, leaf.dataset.layerName || '블럭']);
   return segs;

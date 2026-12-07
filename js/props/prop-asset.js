@@ -37,6 +37,8 @@ export function showAssetProperties(ab) {
        두 곳에 따로 적으면 패널이 여는 순간의 값과 되돌리는 값이 갈라진다. */
   const readW = () => {
     const raw = ab.style.width;
+    /* 미카사 118 ①(샤샤 N88c) — 새 그리드 칸 안 = 칸이 그린 너비(빈 폭·calc 둘 다 칸 꽉) · 88 가드 d06883082 와 같은 바닥(offset 0 = 숨은 칸·접힌 섹션이면 옛 길) */
+    if (!/px$/.test(raw) && ab.offsetWidth > 0 && window.isFrameGridCell?.(ab.parentElement?.closest('.frame-block'))) return Math.round(ab.offsetWidth);
     if (!raw) return 860;
     if (raw.endsWith('%')) return Math.round(parseFloat(raw) * 860 / 100);
     /* calc(100% + Npx) — 풀블리드·스크래치 «넘침» 밴드의 관용구(prop-page.js applyAssetFullBleed,
