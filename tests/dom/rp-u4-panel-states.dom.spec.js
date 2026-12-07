@@ -75,9 +75,12 @@ test('F1 접기 없음 — Tab 이 절 머리에 안 가고 눌러도 몸이 그
     /* ★기대 바뀜(패널 재설계 1차) — 옛 판은 Tab 이 첫 절 머리에 닿고 Enter/Space 로 접고 폈다 */
     expect((await tabFromStart(page)).isFirstHead, `★${cls}: Tab 이 절 머리에 간다(누를 것이 아닌데)`).toBe(false);
     await openPos(page);   // ★기대 바뀜(366 P · Position 처음 접힘) — 첫 절 몸은 접힌 채 hidden · «머리 글자를 눌러도 몸 그대로»는 연 몸으로 잰다
-    const head = page.locator(HEAD).first();
+    /* ★기대 바뀜(차례 5 · pos f41843736·ad894f04b) — DOM 첫 절(content·kind 띠) = Design 에서 숨음 → Design 에서 보이는 첫 절의 머리·몸 */
+    const sec0 = page.locator('#panel-right .panel-body > .prop-section[data-sec]:visible').first();
+    const head = sec0.locator(':scope > .prop-sec-head > .prop-section-title');
+    await expect(head, `★${cls}: 보이는 첫 절 머리`).toBeVisible();
     expect(await head.getAttribute('aria-expanded'), `★${cls}: aria-expanded 가 남았다`).toBeNull();
-    const body = page.locator('#panel-right .panel-body > .prop-section[data-sec] > .prop-sec-body').first();
+    const body = sec0.locator(':scope > .prop-sec-body');
     await head.click();
     await expect(body, `★${cls}: 머리를 누르니 몸이 숨었다`).toBeVisible();
   }

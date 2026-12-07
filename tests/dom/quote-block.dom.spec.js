@@ -54,6 +54,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect, waitZoomSettled } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };   // 차례 5 Component 틀(pos f41843736·ad894f04b) — 탭 없는 패널엔 아무 일 0
 
 /** 앱 ＋ 섹션 하나. 블럭은 ★앱 함수로 만든다. */
 async function setup(page, opts = {}) {
@@ -309,6 +310,8 @@ test('Q6 ★패널 모양 — ★전부 ★닿는다(자 ㉢) · ⛔눌림 0(㉠
      ★살아남은 것 = ★자 셋(닿나·눌렸나·쪼개졌나)과 ★`.prop-align-group` 규약이다 — ★그건 ★그대로다. */
   await setup(page);
   await openPanel(page);
+  await rpTabIf(page, 'component');   // ★기대 바뀜(차례 5 · pos f41843736) — 모양 줄(#qt-shape-group) = Marks(special) 절 = Component(현빈 12601 366 L)
+  await expect(page.locator('#qt-shape-group'), '★모양 줄 = Component 에서 보임').toBeVisible();
 
   /* ★전제 — 장면이 틀어지면 ★이 줄이 먼저 빨개진다 */
   const pre = await page.evaluate(() => ({
