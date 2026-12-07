@@ -5,22 +5,24 @@
  *   Q2 3열: 거터 0 을 +60 어긋냄 → 전 열 균등 자리 화면 4px 모자람 = 세 열 같음 · 셋째 열 fr 글자 손 0
  *   Q3 ⌥ 누른 채 4px 모자람 = 안 붙음(≈4px 어긋남 남음)
  *   Q4 줌 40% · 200%: 화면 14px = 안 붙음 · 화면 4px = 붙음
+ *   Q5 이웃 하나와 같은 너비(전 열 균등 아님): 1fr 2fr 1fr 에서 가운데 거터(1) 끌어 둘째가 첫째 너비 화면 4px 모자람 = 둘째 = 첫째(±0.5) · 셋째는 다름 · 가이드 · 첫째 fr 글자 손 0
  *   고름 = 진짜 클릭 두 번(호스트 → 칸 · 칸 고른 채 거터 섬 · gutter-12690 G1 꼴) · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
-async function scene(page, { cols = 2, zoom = 100 } = {}) {
+async function scene(page, { cols = 2, zoom = 100, fr = null } = {}) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   await page.evaluate((z) => window.applyZoom(z), zoom); await waitZoomSettled(page, zoom);
-  const host = await page.evaluate(async (cols) => {
+  const host = await page.evaluate(async ({ cols, fr }) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection();
     const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
     const id = window.addFrameGrid({ cols, rows: 1 }); window.deselectAll(); window._activeFrame = null;
+    if (fr) { const h = document.getElementById(id); h.dataset.gridCols = JSON.stringify(fr.map((v) => ({ s: v }))); window.applyFrameGrid(h); }   // 준비: 열 비율
     document.getElementById(id).scrollIntoView({ block: 'center' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     return id;
-  }, cols);
+  }, { cols, fr });
   const b = await page.evaluate((host) => { const r = document.getElementById(host).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, host);
   await page.mouse.click(b.x + 12, b.y + b.h / 2); await frames2(page); await page.mouse.click(b.x + 12, b.y + b.h / 2); await frames2(page);
   expect(await page.evaluate((host) => window._activeFrame?.dataset.gridCell === 'true' && window._activeFrame.parentElement.id === host, host), '[전제] 진짜 클릭 두 번 = 칸 고름(거터 섬)').toBe(true);
@@ -87,3 +89,14 @@ for (const zoom of [40, 200]) {
     expect(s.errs).toEqual([]);
   });
 }
+test('Q5 이웃 하나와 같은 너비 — 1fr 2fr 1fr · 가운데 거터 진짜 끌기로 둘째가 첫째 너비 화면 4px 모자람 = 둘째 = 첫째 · 셋째 다름 · 가이드', async ({ page }) => {
+  const s = await scene(page, { cols: 3, fr: ['1fr', '2fr', '1fr'] });
+  const t0 = await tracks(page, s.host);
+  expect(Math.abs(t0.px[1] - 2 * t0.px[0]) <= 2, `[전제] 1:2:1 ${t0.px.map((v) => v.toFixed(0))}`).toBe(true);
+  const need = t0.px[0] - t0.px[1];   // 거터 1 을 이만큼(왼쪽) = 둘째 = 첫째
+  const guide = await pull(page, 1, need - Math.sign(need) * 4);
+  const t1 = await tracks(page, s.host);
+  expect({ eq01: Math.abs(t1.px[1] - t1.px[0]) <= 0.5, notAll: Math.abs(t1.px[2] - t1.px[1]) > 10, guide: guide > 0, first: t1.fr[0] === t0.fr[0] },
+    `Q5 받음 ${t1.px.map((v) => v.toFixed(1))} · fr ${t1.fr.join(' ')} · 가이드 ${guide}`).toEqual({ eq01: true, notAll: true, guide: true, first: true });
+  expect(s.errs).toEqual([]);
+});
