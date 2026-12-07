@@ -223,12 +223,15 @@ test('BG10b 이미 켬 상태에서 켬 단추 다시 = 고르기만(이력 길�
   expect({ len: st1.len, n: st1.n, wid: (await geo(page, s.host)).wId }, 'BG10b').toEqual({ len: st0.len, n: st0.n, wid: g0.wId });
   expect(s.errs).toEqual([]);
 });
-test('BG11 블리드(좌우 ≠ 섹션 패딩) 뒤 바깥 프레임 «패딩 제외» 토글 · 폭 칸 진짜 입력 = 칸 폭 그대로', async ({ page }) => {
+test('BG11 블리드(좌우 ≠ 섹션 패딩) 뒤 바깥 프레임 «패딩 제외» 토글 = disabled([전제]) · 진짜 클릭 두 번 = 칸 폭 그대로', async ({ page }) => {
   const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
   const secPad = await page.evaluate((sec) => Math.round(parseFloat(getComputedStyle(document.getElementById(sec).querySelector('.section-inner')).paddingLeft)), s.sec);
   await typeNum(page, '#ss-padx-num', secPad + 8);
   const c0 = (await geo(page, s.host)).cells;
-  for (const sel of ['#ss-fullbleed-toggle']) { const t = page.locator(sel); if (await t.count()) { await t.scrollIntoViewIfNeeded(); const b = await t.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page); } }
+  /* 네갭 cafb82185: 블럭 배경 틀에선 #ss-fullbleed-toggle disabled(좌우 Padding 이 블리드를 정함) → [전제] disabled · 그래도 진짜 클릭 두 번(무효여야) */
+  const fb = page.locator('#ss-fullbleed-toggle'); expect(await fb.count(), '[전제] #ss-fullbleed-toggle').toBe(1);
+  expect(await fb.isDisabled(), '[전제] 블럭 배경 틀 = 패딩 제외(풀블리드) 토글 disabled(cafb82185)').toBe(true);
+  { await fb.scrollIntoViewIfNeeded(); const b = await fb.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page); }
   const c1 = (await geo(page, s.host)).cells;
   expect(c1.every((w, i) => Math.abs(w - c0[i]) <= 1), `BG11 칸 폭 ${JSON.stringify(c0)} → ${JSON.stringify(c1)}`).toBe(true);
   expect(s.errs).toEqual([]);
