@@ -24,7 +24,15 @@ test('M1·M2 호스트·칸 mouseenter 한 작업 = 재계산 ≤1 · 판정 그
   });
   const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
   const recalc = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'RecalcStyleCount').value;
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  /* 차림 고침(수지 판20 · 대성): 혼자 ×20 = 20/20(머리·판14 둘 다) · 한 판 안 앞 spec 뒤에서만 빨강 = 앞 자국(글꼴·애니메이션·늦은 레이아웃) 샘 → 재기 전 가라앉힘
+     = rAF 둘 + document.fonts.ready + 문서 애니메이션 다 끝남 + rAF 둘 · 그 뒤 버림 측정 한 번(빈 작업의 재계산 수 = 버림) · 판정 ≤1 그대로 · 고정 시간 기다림 0 */
+  await page.evaluate(async () => {
+    const raf2 = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await raf2(); await document.fonts.ready;
+    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null)));
+    await raf2();
+  });
+  { const t0 = await recalc(); await page.evaluate(() => { document.body.offsetWidth; }); const t1 = await recalc(); console.log('[P15-M] 버림 측정(빈 작업) = ' + (t1 - t0)); }
   const before = await recalc();
   await page.evaluate((id) => {
     const h = document.getElementById(id); const enter = (el) => el.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
