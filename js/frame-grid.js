@@ -446,7 +446,7 @@ export function frameGridUnmerge(cell) {
 
 /* ══ 행·열 옮기기·지우기(P2 B4a · 옛 그리드 moveGridRow/Col · removeGridRow/Col 과 같은 뜻) ══ */
 const _AUTO_NAME = /^(칸 \d+·\d+|[A-Z]+•\d+)$/;   // 지디 99 ⓐⓓ — 옛 «칸 r·c» + 새 «A•1» 둘 다 자동 이름(박혀 저장된 것도 읽을 때 지금 자리로 다시 매김 · 옛 문서 다시 쓰기 0)
-/* 현빈 13168 106 ③ — [+] 로 생긴 끝 행(열)이 바로 앞 행(열)을 베낌: 행 = track 높이 + 칸 꾸밈 · 열 = 칸 꾸밈(열 너비는 ③ 평균 규칙 그대로) · 칸 안 내용은 안 베낌
+/* 현빈 13168 106 ③ — [+] 로 생긴 끝 행(열)이 바로 앞 행(열)을 베낌: 행 = track 높이 + 칸 꾸밈 · 열 = 칸 꾸밈(열 너비는 ③ 평균 규칙 그대로) · 칸 안 내용도 베낌(옛 그리드 [+] 와 같게 · 지디 106)
    꾸밈 = 칸 인라인 꾸밈 style + 같은 뜻 dataset(배경·패딩·모서리·정렬·테두리) · 합친 칸(span)은 건너뜀 */
 const _CELL_DECO_CSS = ['background', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent', 'alignItems', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
 const _CELL_DECO_DS = ['bg', 'justifyContent', 'alignItems', 'radius', 'padding', 'paddingX', 'paddingY', 'border', 'borderColor', 'borderWidth'];
@@ -462,6 +462,11 @@ function _copyPrevTrack(host, axis) {
     if (!src || !dst) continue;
     _CELL_DECO_CSS.forEach((k) => { dst.style[k] = src.style[k]; });
     _CELL_DECO_DS.forEach((k) => { if (src.dataset[k] != null) dst.dataset[k] = src.dataset[k]; else delete dst.dataset[k]; });
+    /* 지디 106 X3 확인 — 옛 그리드 [+] 는 내용까지 베낌(grid-block.js:4139-4144 copyCell(…, false) = 꾸밈 + lines · :4184-4189 새 행 = 직전 행 칸) → 칸 안 블럭도 베낌 · id 는 붙이기와 같은 _freshId(:590) */
+    if (!dst.children.length) [...src.children].forEach((ch) => { const cl = ch.cloneNode(true); if (cl.id) cl.id = _freshId(cl.id); cl.querySelectorAll('[id]').forEach((e) => { e.id = _freshId(e.id); }); dst.appendChild(cl); });
+    /* 베낀 블럭 묶기 — 붙이기(frameGridPasteCells)와 같은 꼴 · ⛔rebindAll 금지(이력을 처음부터 다시 세워 ⌘Z 가 못 되돌림) */
+    dst.querySelectorAll(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block, .gap-block').forEach((b) => { b._blockBound = false; window.bindBlock?.(b); });
+    dst.querySelectorAll('.frame-block').forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });
   }
   applyFrameGrid(host);
 }
