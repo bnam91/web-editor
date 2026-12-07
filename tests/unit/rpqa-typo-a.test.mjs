@@ -60,5 +60,7 @@ test('A#21 아이콘글 Layout 라벨 영어 · 방향/세로 id 그대로', () 
   assert.deepEqual(labels(l).filter((t) => HANGUL.test(t)), []);
   assert.deepEqual(labels(c).filter((t) => t === 'Direction'), ['Direction'], '방향 라벨 영어(Content 자리)');
   assert.match(c, /id="itb-dir-group"/);
-  for (const id of ['itb-dy-slider', 'itb-dy-number', 'itb-gap-number']) assert.match(l, new RegExp(`id="${id}"`));
+  for (const id of ['itb-dy-number-scrub', 'itb-dy-number']) assert.match(c, new RegExp(`id="${id}"`));   // 기대 바뀜(366 A · 현빈 12601 · 탑 판) — Icon Y 도 Content(방향 아래) · #181 꼴 id 그대로
+  assert.doesNotMatch(l, /id="itb-dy-number"/, 'Icon Y 는 Layout 에 없음');
+  assert.match(l, /id="itb-gap-number"/);   // Gap 은 Layout 남김(12601 지디 판)   // 기대 바뀜(#181 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 itb-dy-slider 걷음 → 숫자 칸 끌기 손잡이 · 방향은 Content(366 L)
 });

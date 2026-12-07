@@ -190,7 +190,8 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
   /* ★기대 바뀜(rpqa 0914 공용 · train b5a4a7701 merge 261129): 120 → 110 — 공용 S2·S11 과 asks A2·A9·w8 가 «서로 다른» 손짠 칸을 공용 부품으로 옮겨 합친 판 = 118(양쪽 다 위와 같은 까닭 · 표준 밖 칸은 ⒜·⒝ 가 먼저 운다) */
   /* ★기대 바뀜 잼(탑 261130): w8+asks 얹은 열차 c2a861e43 = 119 · 공용 머리 = 118 · S15(글 패딩 손짠 칸 넷 → layoutPadSlotHTML) = 114 — 하한 110 그대로 · ⚠️양성대조(표준 밖 칸 하나 심음 → N5 초록) = ⒜·⒝ 는 표준 밖 칸 «증가»를 못 잡는다(outside 26 은 열차·머리·S15 모두 같음) */
   /* ★기대 바뀜(79 카드 통일 · train-5369 merge 496e03c07): 110 → 100 — 위 ⒜ 와 같은 까닭(C2 94d3f9206 카드 W·H·사진 영역·간격·좌우 패딩 손짠 .prop-number 칸 → 공용 layout 슬롯 · 같은 .prop-number · 소스 글자만 줄어듦) = 102 · ⒠ 표준 밖 칸 래칫(≤ 26) 초록 그대로 = 새 표준 밖 칸 0 */
-  assert.ok(withPropNumber > 100,
+  /* ★기대 바뀜(#181 = B8 Q1 · 현빈 12572 · 지디 ⓑ+ⓒ · 탑-grad): 100 → 90 — 글 템플릿 손짠 .prop-number 넷(글 그림자 X·Y·Blur · 아이콘 세로)이 공용 layoutSlotNumberHTML(slide) 로 들어감 = 102 → 98(위와 같은 까닭 · 같은 .prop-number · 소스 글자만 줄어듦) · ⒠ 표준 밖 칸 26 그대로 */
+  assert.ok(withPropNumber > 90,
     `.prop-number 표준 칸이 ${withPropNumber}개로 줄었다 — 표준을 안 쓰는 칸이 늘었다면 그쪽부터 보라`);
 });
 

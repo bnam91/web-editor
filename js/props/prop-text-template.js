@@ -2,7 +2,7 @@
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
 import { fillHiddenOf, fillHeadToolsHTML } from './_fill-section.js';
 import { blockHeaderHTML, sliderRowHTML, checkHTML, animGifBtnHTML } from './_helpers.js';
-import { sec, buildPanelHTML } from './_panel-frame.js';
+import { sec, buildPanelHTML, compTabInScope } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { strokeSectionHTML, strokeHeadToolsHTML, STROKE_POP_WHY } from './_stroke-section.js';
 import { sectionOrderFor, sectionRank } from './_section-spec.js';
@@ -10,7 +10,7 @@ import { fxSectionParts } from '../effects-registry.js';   // 전역 숨은 의�
 /* T7 — 글머리 명부·판정은 ★한 자리(text-type-class.js). 패널과 배선이 ★같은 하나를 본다. */
 import { BULLET_LIST_STYLES, bulletListStyleOf } from './text-type-class.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
-import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutSlotNumberHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
 
 export function buildTextPanelSpec(state) {
   const {
@@ -116,7 +116,7 @@ export function buildTextPanelSpec(state) {
   /* Effects — 한 절 key · 한 꼴 = fx 명부(fxSectionParts → {headTools, body, id} · 머리 «＋» → 종류 메뉴 → 카드).
      공용 S12(rpqa 0914 g1 typo#11) — 말풍선·태그·아이콘텍스트도 같은 꼴(옛 Shadow 절 · 1120b B3 머리 ＋ 토글 걷음) · 그 셋이 고를 종류 = 그림자 하나(옛 절과 같은 뜻 · 저장 data-shadow-* 그대로). */
   const _fx = fxSectionParts(tb, 'txt', _plainText ? { plus: true } : { plus: true, only: ['shadow'] });   /* 재설계 1차 ⑨ — 머리 «＋»(누르면 종류 목록) */
-  const _effects = sec('effects', _fx.body, { id: _fx.id, headTools: _fx.headTools });
+  const _effects = sec('effects', _fx.body, { fold: compTabInScope(tb) ? 'open' : undefined, id: _fx.id, headTools: _fx.headTools });
 
   /* 366 T — 표준(typography_v1.4~v1.7) 한 줄 꼴: 묶음 이름·단추 이름·칸 나눔만 더함(id·data-align·배선 그대로) */
   const _aStd = (k) => (std366 ? ` aria-label="Align ${k}" style="min-width: 0; flex: 1 1 0"` : '');
@@ -152,13 +152,11 @@ export function buildTextPanelSpec(state) {
       </div>`;
 
   /* ★Icon Text — 방향·아이콘 세로·간격 = Layout · 아이콘 크기 = Size (OWNERSHIP: size). 아이콘텍스트일 때만. */
-  const _itbLayout = !isIconText ? '' : `
+  /* ★366 A(현빈 12601 · 탑 판) — Icon Y = 이 블럭에만 있는 칸 → Component(Content 절 · 방향 아래) · #181 줄 그대로(id·끌기·슬라이드 모드 따라감) · 자리만 */
+  const _itbIconY = !isIconText ? '' : `
 ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세로 = 슬라이더+숫자칸. 가로 방향에서만(세로 방향엔 뜻이 없다). */ `
-      <div class="prop-row">
-        <span class="prop-label" title="아이콘 세로 — 글 기준 아이콘 세로 자리 · 가운데 0 · 왼쪽 끝 = 글 위쪽 · 오른쪽 끝 = 글 아래쪽">Icon Y</span>
-        <input type="range" class="prop-slider" id="itb-dy-slider" min="${window.iconTextDyRange?.(tb).min ?? -60}" max="${window.iconTextDyRange?.(tb).max ?? 60}" step="0.1" value="${window.iconTextDyOf?.(tb) ?? 0}">
-        <input type="number" class="prop-number" id="itb-dy-number" min="${window.iconTextDyRange?.(tb).min ?? -60}" max="${window.iconTextDyRange?.(tb).max ?? 60}" step="0.1" value="${window.iconTextDyOf?.(tb) ?? 0}">
-      </div>`}
+      ${/* #181(B8 Q1 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 슬라이더 걷음 · 숫자 칸(아이콘 좌우 끌기) + 절 머리 슬라이드 모드로 슬라이더 · id·범위·0.1 눈금 그대로 */ ''}${layoutSlotNumberHTML({ id: 'itb-dy-number', label: 'Icon Y', value: window.iconTextDyOf?.(tb) ?? 0, min: window.iconTextDyRange?.(tb).min ?? -60, max: window.iconTextDyRange?.(tb).max ?? 60, step: 0.1, slide: true })}`}`;
+  const _itbLayout = !isIconText ? '' : `
       ${layoutGapSlotHTML({ id: 'itb-gap-number', value: currentItbGap, max: 80 })}`;   /* ★표준 Layout Gap 슬롯(C3) — 옛 슬라이더 걷음 · id·범위 무변. ⛔아이콘 세로(itb-dy) 슬라이더는 남김 — 0.1 단위(부품 = 정수) */
   /* ★366 L(현빈 12601 · 지디·탑) — 아이콘글 «방향» = 이 블럭에만 있는 칸 → Component(Content 절 · 아이콘 고르기 아래) · id·배선·저장 그대로 · 자리만 */
   const _itbDir = !isIconText ? '' : `
@@ -295,18 +293,18 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
         ${_kb('tb-label', 'Label')}
         <!-- ★117 — 바꿀 수 없는 종류 disabled 넷(Tags·Icon·Bubble·Liner) 걷음(FigCraft :556) · «Quote» = 머리 이름 메뉴로(시안 22) · 띠 = 글 타입만 -->
       </div>${_tagShape}${_tagH}`, { id: 'type-section' }),
-      sec('content', _bulletSec + _loremSec + _itbPick + _itbDir + _itbSize, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
+      sec('content', _bulletSec + _loremSec + _itbPick + _itbDir + _itbIconY + _itbSize, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
       /* ★2026-09-16g(T-001) — Ignore Auto Layout 토글은 Position «절 머리» 오른쪽 끝(Figma). id·배선 그대로 — 자리 = headTools. */
       sec('position', `${/* 0.9.14 B11 — 정렬 6·X/Y = 부품 몸(overlay-float floatPositionRowHTML · 떠 있음/흐름 disabled 같은 길) · posEl 자리에 값만 넘김(currentX/Y = style.left 우선 · 옛 칸 값 그대로) · 배선 = prop-text-wireup-position.js 그대로 */ ''}
       ${positionSectionHTML({ prefix: 'txt', posEl: { dataset: { overlayBlock: isOverlayBlock ? 'true' : '', offsetX: currentX, offsetY: currentY } }, ...(isOverlayTb ? {} : { flowAlign: flowAlignWhy ? { why: flowAlignWhy } : { key: flowAlignKey } }), rot: { p: 'txt', numberId: 'txt-rot-number', value: currentRotation, flipH: _rotHost?.dataset?.flipH === '1', flipV: _rotHost?.dataset?.flipV === '1' } })}`, { headTools: isOverlayTb ? positionHeadToolsHTML({ prefix: 'txt', rotCan: false }) : positionHeadToolsHTML({ prefix: 'txt', ialId: 'txt-overlay-toggle', ialOn: isOverlayBlock }) }),   // overlay-tb = IAL·회전 배선 없음(옛 그대로) → 슬라이드 disabled
       sec('size', _sizeHtml, { std: true }),   // 409 ⑤ — Hug(비율 사슬) 표준 꼴 · 태그 높이·아이콘 크기(Component)도 같은 절 = 409② 탭 몸 뒤 옮김
       sec('layout', (std366 ? '' : _alignBtns) + _itbLayout),   // 366 T — 범위 = Text align 은 Typography 로(지디 Q2 · L 손 0)
       sec('padding', _paddingHtml),
-      sec('appearance', appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 } }) + _tagRadius, { headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
+      sec('appearance', appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 } }) + _tagRadius, { fold: compTabInScope(tb) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
       sec('typography', _typo + _alignStd, { std: true, ...(std366 ? { fold: 'open' } : {}) }),   // 366 T — 처음 열림(typography_v1.10)   // 409 ⑤ — 라이너 Size·Spacing 은 liner-transform.js 가 이 몸에 꽂음(손 0)
       sec('fill', _fill + (_tagBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="tag-bg">${_tagBg}</div>`) + (_bubbleBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="bubble-bg">${_bubbleBg}</div>`) + _itbIconColor, { std: true, ...(std366 ? { headTools: fillHeadToolsHTML({ prefix: 'txt-fill', on: true, std: true }) } : {}) }),   // 366 F ② 409④ 머리 토글 · 범위 = std366(끔 = data-fill-hidden · 배선 prop-text.js wireFillSection hide) —   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
       /* ★1012t1E1/E1 — Stroke(글자 윤곽선 — §8 「Stroke 절 안 행」) · Effects. 대상 밖 = 말풍선·태그·아이콘텍스트(+liner 는 Stroke 만). */
-      (!stroke || isSpeechBubble || isLabel || isIconText || isLiner) ? sec('stroke', '') : strokeSection({ p: 'txt', stroke, colorHtml: strokeColorHtml }),
+      (!stroke || isSpeechBubble || isLabel || isIconText || isLiner) ? sec('stroke', '') : strokeSection({ p: 'txt', stroke, colorHtml: strokeColorHtml, fold: compTabInScope(tb) }),
       _effects,
       sec('special', _bubble, { title: 'Bubble', id: 'txt-bubble-section' }),
       sec('export', _anim, { id: 'txt-anim-section' }),   /* ★120+333 — Export 절(id 그대로) · 몸 = 전폭 GIF 단추 · 절 순서 정본 v1.2 맨 끝 */
@@ -353,14 +351,14 @@ if (typeof window !== 'undefined') window.placeTextPanelSection = placeTextPanel
  * @param {string} o.colorHtml  색 칸 마크업(부르는 쪽이 colorFieldHTML 로 만든다 — 단위 하네스가 color-picker 를 안 올린다)
  * @returns 틀 절(sec) — renderPanel/buildPanelHTML 의 sections 에 넣는다
  */
-export function strokeSection({ p, stroke, colorHtml } = {}) {
+export function strokeSection({ p, stroke, colorHtml, fold = false } = {}) {   // fold = 범위 30(366 A stroke_v1.10 · 부르는 쪽이 compTabInScope)
   /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 1·2) — 꼴만 부품 · 배선은 그대로 prop-text-wireup-stroke.js(= 이 블럭의 어댑터: data-stroke-on/w/color/align · 레거시 해석)
      없음 = data-stroke-on 지움(굵기·색·위치 값은 남김 — 다시 켜면 그대로 · §4c 없음 열) · 굵기 0.5 걸음·하한 0.5 · 위치 = «살아 있음»(안쪽·가운데·바깥 다 그린다 · 실측 T1/T2/T4)
      옛 id 그대로: ${p}-stroke-on · -controls(몸) · -w-number · -align · -color · 절 id ${p}-stroke-section */
   return sec('stroke', strokeSectionHTML({ prefix: `${p}-stroke`, pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, colorHtml, width: stroke.width, maxWidth: 20, minWidth: 0.5, step: 0.5,
     align: stroke.align || 'outside', on: !!stroke.on, bodyId: `${p}-stroke-controls`, widthId: `${p}-stroke-w-number`, colorId: `${p}-stroke-color` }), {
-    id: `${p}-stroke-section`,
-    headTools: strokeHeadToolsHTML({ prefix: `${p}-stroke`, on: !!stroke.on }),   // 재설계 1차 ⑨ 머리 ＋/− 그대로(같은 체크박스 id)
+    id: `${p}-stroke-section`, ...(fold ? { fold: stroke.on ? 'open' : 'closed' } : {}),
+    headTools: strokeHeadToolsHTML({ prefix: `${p}-stroke`, on: !!stroke.on, fold }),   // 재설계 1차 ⑨ 머리 ＋/− 그대로(같은 체크박스 id)
   });
 }
 
@@ -377,21 +375,9 @@ export function textShadowControlsHtml(_sh) {
     return a >= 1 ? _shHexLow : `rgba(${r},${g},${b},${a})`;
   })();
   return `      <div id="txt-shadow-controls" style="display:${_sh.enabled ? 'block' : 'none'}">
-        <div class="prop-row">
-          <span class="prop-label">X</span>
-          <input type="range" class="prop-slider" id="txt-shadow-x-slider" min="-20" max="20" step="1" value="${_sh.x}">
-          <input type="number" class="prop-number" id="txt-shadow-x-number" min="-20" max="20" value="${_sh.x}">
-        </div>
-        <div class="prop-row">
-          <span class="prop-label">Y</span>
-          <input type="range" class="prop-slider" id="txt-shadow-y-slider" min="-20" max="20" step="1" value="${_sh.y}">
-          <input type="number" class="prop-number" id="txt-shadow-y-number" min="-20" max="20" value="${_sh.y}">
-        </div>
-        <div class="prop-row">
-          <span class="prop-label">Blur</span>
-          <input type="range" class="prop-slider" id="txt-shadow-blur-slider" min="0" max="40" step="1" value="${_sh.blur}">
-          <input type="number" class="prop-number" id="txt-shadow-blur-number" min="0" max="40" value="${_sh.blur}">
-        </div>
+        ${layoutSlotNumberHTML({ id: 'txt-shadow-x-number', label: 'X', value: _sh.x, min: -20, max: 20, slide: true })}
+        ${layoutSlotNumberHTML({ id: 'txt-shadow-y-number', label: 'Y', value: _sh.y, min: -20, max: 20, slide: true })}
+        ${layoutSlotNumberHTML({ id: 'txt-shadow-blur-number', label: 'Blur', value: _sh.blur, min: 0, max: 40, slide: true })}
         <div class="prop-color-row">
           <span class="prop-label">색상</span>
           <div class="prop-color-field">

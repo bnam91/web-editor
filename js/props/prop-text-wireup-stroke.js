@@ -18,7 +18,7 @@
 
 import { wireColorField } from './color-picker.js';
 import { syncStrokeFilter, strokeColorParts } from './text-stroke-filter.js';
-import { wireStrokePopover } from './_stroke-section.js';
+import { wireStrokePopover, syncStrokeFold } from './_stroke-section.js';
 
 export const STROKE_ALIGNS = ['inside', 'center', 'outside'];
 export const STROKE_DEFAULTS = { on: false, width: 2, color: '#000000', align: 'outside' };
@@ -113,6 +113,7 @@ export function wireStrokeSection({ ctx, initial, p = 'txt', apply } = {}) {
     _apply();
     window.pushHistory?.();   // push-after (js/CLAUDE.md 히스토리 규약 — 우측 패널 다수파)
   });
+  syncStrokeFold(onChk);
 
   const _setW = (v) => {
     v = Math.max(0.5, Math.min(20, isNaN(v) ? STROKE_DEFAULTS.width : _half(v)));

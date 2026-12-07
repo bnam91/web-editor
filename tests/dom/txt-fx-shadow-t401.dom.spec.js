@@ -121,8 +121,8 @@ test('S3 조절칸을 바꾸면 그림이 바뀐다 — X 숫자칸 7 · Blur �
   await expect.poll(() => ts(page)).toContain('7px 2px 4px');
   expect((await shKeys(page)).shadowX).toBe('7');
   const before = (await shKeys(page)).shadowBlur;
-  const b = await page.locator('#txt-shadow-blur-slider').boundingBox();
-  await page.mouse.click(b.x + b.width * 0.9, b.y + b.height / 2);
+  /* 기대 바뀜(#181 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 Blur 슬라이더 걷음 → 숫자 칸으로(칸 → 그림 뜻 그대로) */
+  const bn = page.locator('#txt-shadow-blur-number'); await bn.click(); await bn.fill('30'); await bn.press('Enter');
   await expect.poll(async () => (await shKeys(page)).shadowBlur).not.toBe(before);
   const blur = (await shKeys(page)).shadowBlur;
   await expect.poll(() => ts(page)).toContain(`7px 2px ${blur}px`);
