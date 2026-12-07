@@ -300,7 +300,10 @@ export function frameGridResize(host, nCols, nRows) {
   if (![C, R].every(n => Number.isInteger(n) && n >= 1 && n <= FRAME_GRID_MAX)) return { ok: false };
   const g = readFrameGrid(host);
   const seed = _newRowSeed(host, g, R);   // [+] 새 행 = 직전 행 높이·칸 꾸밈(12690)
-  const cols = g.cols.slice(0, C); while (cols.length < C) cols.push('1fr');
+  /* 12895 ③ⓐ — 새 열 = 옛 fr 열 평균(옛 끌기가 남긴 357.97fr 334.03fr 꼴에 '1fr' 를 붙이면 새 열 ≈ 1px) · 넣을 때만 · 옛 열 글자 손 0 */
+  const frs = g.cols.filter((x) => x.endsWith('fr')).map(parseFloat);
+  const newCol = frs.length ? `${Math.round((frs.reduce((a, b) => a + b, 0) / frs.length) * 100) / 100}fr` : '1fr';
+  const cols = g.cols.slice(0, C); while (cols.length < C) cols.push(newCol);
   const rows = g.rows.slice(0, R); while (rows.length < R) rows.push(seed.track);
   host.dataset.gridCols = JSON.stringify(cols.map(s => ({ s })));
   host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
@@ -907,7 +910,7 @@ if (typeof document !== 'undefined') {
 }
 if (typeof window !== 'undefined') { window.addEventListener('keydown', _onCellOrderKey, true); window.addEventListener('keydown', _onBandKey, true); window.addEventListener('mousedown', _onAnyDown, true); }
 
-/* 경계 끌기 — 열: 이웃 두 열의 합을 지키며 나눔(모든 열을 «지금 px 비율»의 fr 로 다시 적어 다른 열은 안 움직인다)
+/* 경계 끌기 — 열: 이웃 두 열의 합을 지키며 나눔(두 열 다 fr = 그 둘의 fr 합 안에서만 · 12895 ③ⓑ — 옛: 모든 열을 px 숫자 fr 로 다시 써 뒤에 붙는 1fr 열이 ≈1px)
  *            행: 그 행의 최소 높이(px) = 지금 높이 + 끈 만큼(옛 그리드 행 끌기와 같은 뜻).
  * 히스토리 = js/CLAUDE.md «드래그는 양쪽 끝»: 누를 때 beginDragHistory · 첫 실제 이동에 arm · 놓을 때 pushHistory. */
 function _onGutterDown(e, host, axis, i) {
@@ -916,6 +919,7 @@ function _onGutterDown(e, host, axis, i) {
   const _hist = window.beginDragHistory?.('그리드 경계');
   const t = _trackGeom(host);
   const sizes = (axis === 'col' ? t.cols : t.rows).slice();
+  const tr0 = readFrameGrid(host).cols;   // 누를 때 열 글자(12895 ③ⓑ)
   const x0 = e.clientX, y0 = e.clientY;
   const MIN = 20;
   const onMove = (ev) => {
@@ -924,8 +928,19 @@ function _onGutterDown(e, host, axis, i) {
     if (axis === 'col') {
       const pair = sizes[i] + sizes[i + 1];
       const a = Math.max(MIN, Math.min(pair - MIN, sizes[i] + d));
-      const next = sizes.slice(); next[i] = a; next[i + 1] = pair - a;
-      host.dataset.gridCols = JSON.stringify(next.map((w) => ({ s: `${Math.round(w * 100) / 100}fr` })));
+      const r2 = (v) => Math.round(v * 100) / 100;
+      let out;
+      if (tr0[i]?.endsWith('fr') && tr0[i + 1]?.endsWith('fr')) {
+        /* 12895 ③ⓑ — 두 fr 열의 fr 합을 지키며 나눔 = 다른 열 글자·너비 손 0 · px 숫자를 fr 로 남기지 않음 */
+        const f = parseFloat(tr0[i]) + parseFloat(tr0[i + 1]), fa = Math.min(f - 0.01, Math.max(0.01, r2(f * a / pair)));   // 0fr 은 못 읽는 열(_colTrack) — 양쪽 최소 0.01
+        out = tr0.slice(); out[i] = `${r2(fa)}fr`; out[i + 1] = `${r2(f - fa)}fr`;
+      } else {
+        /* px 열이 낀 짝 — 옛처럼 모두 «지금 px 비율» fr 로 · 단 합 = 열 수(평균 1fr)로 맞춤 */
+        const next = sizes.slice(); next[i] = a; next[i + 1] = pair - a;
+        const sum = next.reduce((x, y) => x + y, 0) || 1;
+        out = next.map((w) => `${r2(w * next.length / sum)}fr`);
+      }
+      host.dataset.gridCols = JSON.stringify(out.map((v) => ({ s: v })));
       applyFrameGrid(host);
     } else {
       frameGridSetRowHeight(host, i, Math.max(0, Math.round(sizes[i] + d)));
