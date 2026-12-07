@@ -18,11 +18,12 @@ import {
   placeCaretAtClickPoint,
   bindGraphEdits,
 } from './drag-utils.js';
-import { snapPosition, showGuides, hideGuides, cellMagnet } from './smart-guides.js';
+import { snapPosition, showGuides, hideGuides, cellMagnet, CELL_SNAP_SCREEN_PX, markEqualSpans } from './smart-guides.js';
 /* 현빈 13125 칸 자석 — 끄는 동안 문서 dragover(캡처: 칸 드롭존이 막아도 받음)로 붙을 자리·선 · dragend 에 정렬 값 저장 */
 const _cellMagnetOver = (ev) => cellMagnet.over(ev);
 window.cellMagnetResize = (b, d, w, h, alt, apply) => cellMagnet.resizeSnap(b, d, w, h, alt, apply);   // overlay-handles 손잡이 길이 부름(모듈 순환 피함)
 window.hideSmartGuides = hideGuides;
+window.smartGuideMarkEqual = markEqualSpans; window.CELL_SNAP_SCREEN_PX = CELL_SNAP_SCREEN_PX;   // 13145 거터 균등(frame-grid.js)
 /* ★1020t1d — 화면 Δ → «담은 상자의 로컬» Δ. ★조상 프레임의 flip·rotate 를 ★측정으로 되돌린다.
    ★frame-geometry.js 는 「다른 모듈을 import 하지 않는 순수 계산 + 얇은 DOM 어댑터」라 그래프가 안 무거워진다(그 파일 머리말). */
 import { measureLocalBasis, localDeltaFromBasis, localStartFromStyle, anchoredLeftTop, blockRotationDeg } from './frame-geometry.js';

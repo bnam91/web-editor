@@ -489,3 +489,11 @@ export const cellMagnet = {
     return ch;
   },
 };
+
+/* 현빈 13145 — 거터 균등 자석의 «같은 너비» 힌트: 같은 너비가 된 칸들 위에 가로 선(smart-guide 꼴 · Figma 같은 크기 힌트) · rects = 화면 상자 */
+export function markEqualSpans(rects) {
+  hideGuides();
+  const ov = _getOverlay(); if (!ov) return;
+  const or = ov.getBoundingClientRect(); const os = ov.offsetWidth ? or.width / ov.offsetWidth : 1;
+  rects.forEach((r) => { const g = _createGuideLine('horizontal', (r.left - or.left) / os, (r.top - 6 - or.top) / os, r.width / os); ov.appendChild(g); _activeGuides.push(g); });
+}

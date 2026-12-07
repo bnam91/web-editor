@@ -988,7 +988,17 @@ function _onGutterDown(e, host, axis, i) {
     _hist?.arm(axis === 'col' ? d : 0, axis === 'col' ? 0 : d);
     if (axis === 'col') {
       const pair = sizes[i] + sizes[i + 1];
-      const a = Math.max(MIN, Math.min(pair - MIN, sizes[i] + d));
+      let a = Math.max(MIN, Math.min(pair - MIN, sizes[i] + d));
+      /* 현빈 13145 — 균등 자리 자석(94·96 과 같은 거리 화면 8px · ⌥ 끔): 두 칸 50:50 · 이웃(다른 열) 하나와 같은 너비(왼 열 = 그 너비 또는 오른 열 = 그 너비) · 전 열 균등은 그 안에 듦
+         붙으면 같은 너비 칸들 위에 같은 크기 힌트(smart-guide) · 저장 = 아래 ③ fr 규칙 그대로(소수 넷 · FR_EPS 바닥 · 다른 열 글자 손 0) */
+      let eq = null;
+      if (!ev.altKey) {
+        const lim = (window.CELL_SNAP_SCREEN_PX || 8) / (t.k || 1);
+        const cands = [{ a: pair / 2, cols: [i, i + 1] }];
+        sizes.forEach((w, j) => { if (j === i || j === i + 1) return; cands.push({ a: w, cols: [j, i] }, { a: pair - w, cols: [j, i + 1] }); });
+        const best = cands.filter((c) => c.a >= MIN && c.a <= pair - MIN).reduce((b, c) => (Math.abs(c.a - a) < Math.abs(b.a - a) ? c : b), { a: Infinity });
+        if (Math.abs(best.a - a) <= lim) { a = best.a; eq = best.cols; }
+      }
       let out;
       const fSum = tr0[i]?.endsWith('fr') && tr0[i + 1]?.endsWith('fr') ? parseFloat(tr0[i]) + parseFloat(tr0[i + 1]) : NaN;
       if (fSum >= 2 * FR_EPS) {
@@ -1003,6 +1013,11 @@ function _onGutterDown(e, host, axis, i) {
       }
       host.dataset.gridCols = JSON.stringify(out.map((v) => ({ s: v })));
       applyFrameGrid(host);
+      if (eq) {   // 같은 너비 힌트 — 그 열들(맨 윗줄 칸)의 화면 상자
+        const cs = [...host.children].filter(isFrameGridCell);
+        const rs = eq.map((c) => cs.filter((k) => +k.dataset.gc === c).sort((x, y) => +x.dataset.gr - +y.dataset.gr)[0]?.getBoundingClientRect()).filter(Boolean);
+        window.smartGuideMarkEqual?.(rs);
+      } else window.hideSmartGuides?.();
     } else {
       frameGridSetRowHeight(host, i, Math.max(0, Math.round(sizes[i] + d)));
     }
@@ -1012,6 +1027,7 @@ function _onGutterDown(e, host, axis, i) {
   const onUp = () => {
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
+    window.hideSmartGuides?.();   // 13145 힌트 걷음
     window.pushHistory?.('그리드 경계');
     window.scheduleAutoSave?.();
     if (host.classList.contains('selected')) window.showFrameProperties?.(host);   // 패널 숫자(비율·행 높이)를 새 값으로
