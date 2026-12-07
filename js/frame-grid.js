@@ -789,8 +789,14 @@ export function frameGridHandlesPosition(overlay, host) {
     const hit = (e) => { const q = e && e.getBoundingClientRect(); return q && q.width && x < q.right && x + D > q.left && y < q.bottom && y + D > q.top; };
     const cw = document.getElementById('canvas-wrap'), cwr = cw && cw.getBoundingClientRect();
     const offView = cwr && (col ? x + D > cwr.left + cw.clientWidth : y + D > cwr.top + cw.clientHeight);
-    if (offView || hit(document.getElementById('floating-panel')) || hit(document.getElementById('panel-right'))) {
-      if (col) x = t.r.right - D - 6; else y = t.r.bottom - D - 6;
+    const fp = document.getElementById('floating-panel'), pr = document.getElementById('panel-right');
+    if (offView || hit(fp) || hit(pr)) {
+      /* 안쪽 끝 = 호스트 끝·보이는 캔버스 끝·막는 상자 앞쪽 중 가장 안쪽(수지 판25 S3b — 호스트 끝이 패널 뒤로 들어가면 호스트 끝 기준은 여전히 패널 안) */
+      const ends = [col ? t.r.right : t.r.bottom];
+      if (cwr) ends.push(col ? cwr.left + cw.clientWidth : cwr.top + cw.clientHeight);
+      for (const e of [fp, pr]) { if (hit(e)) { const q = e.getBoundingClientRect(); ends.push(col ? q.left : q.top); } }
+      const lim = Math.min(...ends) - D - 6;
+      if (col) x = lim; else y = lim;
     }
     s.left = x + 'px'; s.top = y + 'px';
   });
