@@ -8,7 +8,7 @@
  *   2차 리뷰(53a418ecc · /tmp/review2-98-53a418ecc.md) 비차단 덧: KN1 H=600 · 내용 작은 auto 두 행 · 아래 손잡이 1px 진짜 끌기 = 행이 stretch 높이(≈300) px 로 안 굳음
  *   KN2 그리드 + 글 여럿 고름(진짜 클릭 · ⇧클릭) 리사이즈 손잡이 진짜 끌기 = 그리드 호스트 style.height 안 박힘(data-height 꼴) · 뒤 그리드 편집(간격 진짜 입력)에도 보이는 높이 그대로
  *   KN4 패널 높이 칸 비우고 Enter = data-height 걷힘
- *   KX1~KX4(지디 ⓓ 덧 · 옛 문서 data-height 210 · 행 141+141 그대로 열고): KX1 Figma 내보내기 그리드 노드 height = 그려진 높이(인라인 210 아님) · KX2 PNG(exportSection → html2canvas 입력 엿보기) 칸 다 보임 · KX3 HTML 내보내기(exportHTMLFile) 따로 연 페이지 그리드 높이 = 그려진 + 내보낸 그리드 인라인 min-height = data-height px · 일반 프레임 안 박힘 · 내보내기 전후 문서 바이트 같음 · KX4 일반 프레임 data-height 300 = 높이 300 그대로(규칙 = [data-layout=grid] 한정)
+ *   KX1~KX4(지디 ⓓ 덧 · 옛 문서 data-height 210 · 행 141+141 그대로 열고): KX1 Figma 내보내기 그리드 노드 height = 그려진 높이(인라인 210 아님) · KX2 PNG 찍기 사본(prepareCloneForCapture · 판10 뒤 차림 고침) 칸 다 보임 · KX3 HTML 내보내기(exportHTMLFile) 따로 연 페이지 그리드 높이 = 그려진 + 내보낸 그리드 인라인 min-height = data-height px · 일반 프레임 안 박힘 · 내보내기 전후 문서 바이트 같음 · KX4 일반 프레임 data-height 300 = 높이 300 그대로(규칙 = [data-layout=grid] 한정)
  *   KH5(네갭 캡처 판 · 대성): data-height 420 · track 100+100 · 칸 배경(칸 고름 → #ss-bg-hex) · 칸 사이 선(#ss-gl-col-w) · 바깥 선(#ss-gl-outer-w) 패널 진짜 입력으로 켤 때마다 = 호스트 style.height 빔 · min-height 420 · 다시 열기 뒤도
  *   «보이는 높이» = 호스트 내용 상자(offsetHeight − 위·아래 패딩) · 열기 = serializeProject → applyProjectData(진짜 여는 길) · 리뷰 전문 /tmp/review-98-a1cf70736.md · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -125,11 +125,13 @@ test('KN4 패널 높이 칸 비우고 Enter = data-height 걷힘', async ({ page
   expect(s.errs).toEqual([]);
 });
 
-test('KH5 칸 배경 · 칸 사이 선 · 바깥 선 켤 때마다 = 호스트 style.height 빔 · min-height 420 · 다시 열기 뒤도', async ({ page }) => {
+/* KH5 기대 고침(지디 ⓓ CSS 만 · 대성 261208): ⓓ 뒤 인라인 height 는 문서에 남는 게 맞음(로드·저장 손 0) → 기대 = 그려진 높이 420 · 넘침 0 · 저장값(data-height · 인라인 height) 무변 · 단언 뜻(켤 때마다 · 다시 열기 뒤도) 그대로 */
+test('KH5 칸 배경 · 칸 사이 선 · 바깥 선 켤 때마다 = 그려진 높이 420 · 넘침 0 · data-height·인라인 height 무변 · 다시 열기 뒤도', async ({ page }) => {
   const s = await oldDoc(page, { rowPx: 100, dh: 420 });
-  const hostSt = () => page.evaluate((host) => { const h = document.getElementById(host); return { h: h.style.height || '', mh: h.style.minHeight || getComputedStyle(h).minHeight }; }, s.host);
-  const ok = (st) => st.h === '' && /^420(\.0+)?px$/.test(st.mh);
-  expect(ok(await hostSt()), `[전제] 연 뒤 ${JSON.stringify(await hostSt())}`).toBe(true);
+  const hostSt = async () => { const l = await look(page, s.host); const ih = await page.evaluate((host) => document.getElementById(host).style.height || '', s.host); return { vis: l.vis, over: l.over, dh: l.dh, ih }; };
+  const st0 = await hostSt();
+  const ok = (st) => Math.abs(st.vis - 420) <= 1 && st.over === 0 && st.dh === '420' && st.ih === st0.ih;
+  expect(ok(st0), `[전제] 연 뒤 ${JSON.stringify(st0)}`).toBe(true);
   /* ① 칸 배경 — 칸 고름(진짜 클릭 두 번) → 패널 배경 hex 진짜 입력 */
   const cid = await page.evaluate((host) => document.getElementById(host).children[0].id, s.host);
   const r = await waitStableRect(page, `#${cid}`); await page.mouse.click(r.cx, r.cy); await frames2(page); await page.mouse.click(r.cx, r.cy); await frames2(page);
@@ -163,18 +165,23 @@ test('KX1 옛 문서(210 · 행 282) Figma 내보내기 그리드 노드 height 
   expect({ same: Math.abs(fh - h) <= 1, not210: Math.abs(fh - 210) > 1 }, `KX1 Figma 높이 ${fh} · 그려진 ${h}`).toEqual({ same: true, not210: true });
   expect(s.errs).toEqual([]);
 });
-test('KX2 옛 문서 PNG 내보내기(html2canvas 입력) = 그리드 칸 다 보임(호스트 아래 ≥ 칸 아래) · 높이 = 그려진', async ({ page }) => {
+/* KX2 차림 고침(판10 [전제] «err [object Event]» = exportSection 이 html2canvas 전에 그림 불러오기 오류 이벤트로 던짐 짐작): 내보내기 통째 대신 PNG 찍기 사본을 만드는 문 prepareCloneForCapture(js/io/export-image.js:281 · exportSection 안 :652 와 같은 문)을 모듈로 불러 그 사본을 잼 · 단언 뜻 그대로 */
+test('KX2 옛 문서 PNG 찍기 사본(prepareCloneForCapture) = 그리드 칸 다 보임(호스트 아래 ≥ 칸 아래) · 높이 = 그려진', async ({ page }) => {
   const s = await oldDoc(page, { rowPx: 141, dh: 210 });
   const h = await drawnH(page, s.host);
-  await page.evaluate(() => { const real = window.html2canvas; window.__h2cGrid = [];
-    window.html2canvas = (el, o) => { const g = el.querySelector('[data-layout="grid"]'); if (g) { const r = g.getBoundingClientRect(), k = r.height / (g.offsetHeight || 1), cb = Math.max(...[...g.children].filter((x) => x.dataset && x.dataset.gridCell === 'true').map((x) => x.getBoundingClientRect().bottom)); window.__h2cGrid.push({ h: g.offsetHeight, clipped: cb > r.bottom + k }); } return real(el, o); }; });
-  await page.evaluate(async () => { const sec = document.querySelector('#canvas .section-block'); try { await window.exportSection(sec, 'png'); } catch (e) { window.__h2cErr = String(e); } });
-  const got = await page.evaluate(() => ({ g: window.__h2cGrid, err: window.__h2cErr || null }));
-  expect(got.g.length > 0, `[전제] html2canvas 입력에 그리드 · ${JSON.stringify(got)}`).toBe(true);
-  expect({ clipped: got.g[0].clipped, same: Math.abs(got.g[0].h - h) <= 1 }, `KX2 PNG 입력 그리드 ${JSON.stringify(got.g[0])} · 그려진 ${h}`).toEqual({ clipped: false, same: true });
+  const got = await page.evaluate(async (host) => {
+    const m = await import(new URL('js/io/export-image.js', location.href).href);
+    const sec = document.getElementById(host).closest('.section-block');
+    const clone = await m.prepareCloneForCapture(sec, sec.offsetWidth, false);
+    const g = clone.querySelector('[data-layout="grid"]');
+    const out = g ? (() => { const r = g.getBoundingClientRect(), k = r.height / (g.offsetHeight || 1), cb = Math.max(...[...g.children].filter((x) => x.dataset && x.dataset.gridCell === 'true').map((x) => x.getBoundingClientRect().bottom)); return { h: g.offsetHeight, clipped: cb > r.bottom + k }; })() : null;
+    clone.remove?.();
+    return out;
+  }, s.host);
+  expect(got != null, '[전제] 찍기 사본에 그리드').toBe(true);
+  expect({ clipped: got.clipped, same: Math.abs(got.h - h) <= 1 }, `KX2 찍기 사본 그리드 ${JSON.stringify(got)} · 그려진 ${h}`).toEqual({ clipped: false, same: true });
   expect(s.errs).toEqual([]);
 });
-/* KX3 덧(지디 98 a5254f0de · 대성 261208): HTML 내보내기 «사본» DOM 에서만 그리드 호스트([data-layout=grid][data-height])에 인라인 min-height:Npx · 문서 손 0(사파리 고객) */
 test('KX3 옛 문서 HTML 내보내기 = 따로 연 페이지 그리드 높이 = 그려진 · 내보낸 html 그리드 인라인 min-height = data-height px · 일반 프레임 안 박힘 · 내보내기 전후 문서 저장 바이트 같음', async ({ page, context }) => {
   const s = await oldDoc(page, { rowPx: 141, dh: 210 });
   const fid = await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
