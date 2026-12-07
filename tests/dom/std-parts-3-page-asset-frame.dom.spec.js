@@ -25,9 +25,11 @@ const STATES = [
   ['18', 'asset-object-small', { asset: 'small' }, [...ASSET, ...ASSET2]],
   ['19', 'asset-logo', { asset: 'logo' }, [...ASSET, ...ASSET2]],
   ['28', 'frame', { frame: true }, [
-    ['비율 사슬', '#ss-ratio', 'layout'], ['배경 투명도', '#ss-bgopa-num', 'fill'], ['label:이미지', { css: '.prop-label', text: '이미지' }, 'fill'],
-    ['bg-img-btn', '#ss-bg-img-btn', 'fill'], ['bg-img-empty', '#ss-bg-img-empty', 'fill'], ['label:사이즈', { css: '.prop-label', text: '사이즈' }, 'fill'],
-    ['bg-size', '#ss-bg-size', 'fill'], ['label:위치', { css: '.prop-label', text: '위치' }, 'fill'], ['bg-pos-btn', '#ss-bg-pos-btn', 'fill'],
+    /* ★기대 바뀜(12777 R9 · 현빈 12311·12829 · 대성 ⓑ) — 잃는 셋(투명도·사이즈·위치) = 28 special «Background» 절(Component · 표식 아님 = content 와 같은 판정)
+         · 이미지 줄 둘(라벨 «이미지» · ss-bg-img-btn) 걷음 → 색 칩 고르개 이미지 탭 하나(ss-bg-color data-cp-modes image) = 칸 72 → 71 */
+    ['비율 사슬', '#ss-ratio', 'layout'], ['배경 투명도', '#ss-bgopa-num', 'bg28'], ['칩 이미지 탭', '#ss-bg-color[data-cp-modes*="image"]', 'fill'],
+    ['bg-img-empty', '#ss-bg-img-empty', 'fill'], ['label:사이즈', { css: '.prop-label', text: '사이즈' }, 'bg28'],
+    ['bg-size', '#ss-bg-size', 'bg28'], ['label:위치', { css: '.prop-label', text: '위치' }, 'bg28'], ['bg-pos-btn', '#ss-bg-pos-btn', 'bg28'],
     ['tpl-folder', '#ss-tpl-folder', 'template'], ['tpl-cat', '#ss-tpl-cat', 'template'], ['컴포넌트 이름', '#ss-tpl-name', 'template'], ['tpl-save-btn', '#ss-tpl-save-btn', 'template'] ]],
   ['75', 'no-selection', { page: true }, [
     ['Gap', '#section-gap-number', 'layout'], ['가운데 정렬', '#page-align-center', 'layout'], ['padx-asset', '#page-padx-asset', 'layout'],   /* ★기대 바뀜(지디 확정 · 현빈 OK live 75 · 12601 «Padding = Design») — f96e6b4d2 의 content 되돌림 */
@@ -36,7 +38,7 @@ const STATES = [
     ['12', '#page-grid-col-presets [data-cols="12"]', 'layoutguide'], ['칼럼 수', '#page-grid-cols', 'layoutguide'],
     ['label:거터', { css: '#page-grid-opts .prop-label', text: '거터' }, 'layoutguide'], ['거터 px', '#page-grid-gut', 'layoutguide'], ['pad-hint-on', '#page-pad-hint-on', 'layoutguide'] ]] ];
 
-test('[전제] 칸 72 = ⑨ 표', () => { expect(STATES.reduce((a, s) => a + s[3].length, 0)).toBe(72); });
+test('[전제] 칸 71 = ⑨ 표 72 − 1(12777 R9 28 이미지 줄 둘 → 칩 이미지 탭 하나)', () => { expect(STATES.reduce((a, s) => a + s[3].length, 0)).toBe(71); });
 
 async function open(page, how) {
   await page.setViewportSize({ width: 1500, height: 1200 });
@@ -58,7 +60,7 @@ async function open(page, how) {
 /* 칸마다: 있나 · 지금 앱 절(data-sec · data-sec-state) · 시안 절 + 표식 안인가 — 글 칸은 표식 절 안 것 먼저 고름(남의 같은 글에 안 흔들림) */
 const where = (page, items) => page.evaluate((items) => {
   const P = document.getElementById('panel-right');
-  const SECS = { layout: ['[data-sec="size"]', '[data-sec="layout"]', '[data-sec="padding"]'], layoutguide: ['[data-sec-state="special:Layout Guide"]'] };   // 지디 정정 — Layout 묶음 몸 셋 · Layout Guide = special 절(ⓑ 다)
+  const SECS = { layout: ['[data-sec="size"]', '[data-sec="layout"]', '[data-sec="padding"]'], layoutguide: ['[data-sec-state="special:Layout Guide"]'], bg28: ['[data-sec-state="special:Background"]'] };   // bg28 = 12777 R9 28 Background(Component)   // 지디 정정 — Layout 묶음 몸 셋 · Layout Guide = special 절(ⓑ 다)
   return items.map(([name, f, tgt]) => {
     const ks = SECS[tgt] || [`[data-sec="${tgt}"]`];
     const cands = typeof f === 'string' ? [...P.querySelectorAll(f)] : [...P.querySelectorAll(f.css)].filter((e) => e.textContent.trim() === f.text);
@@ -68,7 +70,7 @@ const where = (page, items) => page.evaluate((items) => {
     const s = e.closest('.prop-section[data-sec]');
     const sec = s ? s.getAttribute('data-sec') + (s.getAttribute('data-sec-state') && s.getAttribute('data-sec-state') !== s.getAttribute('data-sec') ? '(' + s.getAttribute('data-sec-state') + ')' : '') : '(절 밖)';
     const inTgt = ks.some((k) => !!e.closest(`.prop-section${k}`));
-    return { name, tgt, has: true, sec, inTgt, ok: tgt === 'content' ? inTgt : inStd(e) };   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — 한 블럭에만 있는 칸(에셋 패딩 제외 · 페이지 에셋블록 제외) = Component(Content) 절 · 표준 절 아님 ⇒ 표식(data-std-form) 안 물음
+    return { name, tgt, has: true, sec, inTgt, ok: tgt === 'content' || tgt === 'bg28' ? inTgt : inStd(e) };   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — 한 블럭에만 있는 칸(에셋 패딩 제외 · 페이지 에셋블록 제외) = Component(Content) 절 · 표준 절 아님 ⇒ 표식(data-std-form) 안 물음
   });
 }, items);
 
