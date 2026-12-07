@@ -35,7 +35,7 @@ async function insertGrid(page) {
 
 /* RF5 장면 고침(판13 [전제] «끌기 = 바뀜» 그리드 줄 끌기로는 계속 false · 대성: 레드팀 재현 길 그대로) — REDTEAM-FINDINGS.md F3 재현: 섹션 클릭 → 툴바 «그리드(새)» → 레이어 «Heading» 줄을 끌어 아래 «Gap» 줄 위에 놓음 → ⌘Z 한 번
    차림: 섹션에 Heading(h2) · Gap 차례로 · [전제] = 차례가 실제로 바뀜(Heading 이 Gap 뒤 · DOM 차례로 판정) · 누름 점 옮긴 초록 아님 · 단언 뜻 그대로 */
-test('RF5 새 그리드 넣기 → 레이어 Heading 줄을 섹션 줄 목록 끝(Gap 뒤)으로 진짜 끌기 → 진짜 ⌘Z 한 번 = 그리드 남음 · 끌기만 되돌림', async ({ page }) => {
+test('RF5 새 그리드 넣기 → 레이어 Heading 줄을 Gap 줄 아래 끝으로 끌기(page.dragAndDrop) → 진짜 ⌘Z 한 번 = 그리드 남음 · 끌기만 되돌림', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   await page.evaluate(async () => {
@@ -51,11 +51,11 @@ test('RF5 새 그리드 넣기 → 레이어 Heading 줄을 섹션 줄 목록 �
   await insertGrid(page);
   await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
   const afterInsert = await page.evaluate(() => window.getSerializedCanvas());
-  const row = (id, y) => page.evaluate(({ id, y }) => { const it = document.getElementById(id)._layerItem; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = it.getBoundingClientRect(); return { x: r.left + Math.min(60, r.width / 2), y: y === 'mid' ? r.top + r.height / 2 : r.bottom - 3 }; }, { id, y });
-  /* 끌기 꼴 = 초록인 redteam-f1f2 RF1 · 84 B1 과 같음(판16: Gap 줄 «아래 끝» 놓기는 그리드 없이도 안 먹음 = 차림 탓) — 놓는 자리 = 섹션 줄 목록 마지막 아이 아래 끝(layer-panel.js 섹션 놓기 = getLayerDragAfterItem 직속 줄 상하 반 기준 · 줄 위에 놓으면 줄 쪽 받기가 먼저 잡음) */
-  const from = await row('tH', 'mid');
-  const to = await page.evaluate(() => { const L = document.querySelector('#layer-panel-body .layer-section'); const last = L.querySelector('.layer-children').lastElementChild; last.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = last.getBoundingClientRect(); return { x: r.left + 60, y: r.bottom - 3 }; });
-  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + 4, from.y + 6, { steps: 3 }); await page.mouse.move(to.x, to.y, { steps: 12 }); await page.mouse.move(to.x, to.y + 1); await frames2(page); await page.mouse.up(); await frames2(page);
+  /* 끌기 꼴 = page.dragAndDrop(근거 = 대성 수지 단발 프로브 036dc7b1e: 섹션 직속 줄 레이어 끌기는 앱에서 됨 · page.mouse 단계 꼴은 dragstart·dragenter·dragover·drop 다 와도 차례 그대로 ·
+     page.dragAndDrop(Heading 줄 x40·가운데 → Gap 줄 x40·아래 끝 −2) = 차례 Gap → Heading) · 누르는 점·놓는 점 = 프로브와 같음(누름 점 옮김 아님) */
+  const mark = await page.evaluate(() => { document.querySelectorAll('[data-ss-drag]').forEach((e) => e.removeAttribute('data-ss-drag')); const a = document.getElementById('tH')._layerItem, b = document.getElementById('gG')._layerItem; if (!a || !b) return null; a.setAttribute('data-ss-drag', 'src'); b.setAttribute('data-ss-drag', 'dst'); b.scrollIntoView({ block: 'center', behavior: 'instant' }); return { ah: a.getBoundingClientRect().height, bh: b.getBoundingClientRect().height }; });
+  expect(mark, '[전제] Heading · Gap 레이어 줄').toBeTruthy();
+  await page.dragAndDrop('[data-ss-drag="src"]', '[data-ss-drag="dst"]', { sourcePosition: { x: 40, y: mark.ah / 2 }, targetPosition: { x: 40, y: mark.bh - 2 } }); await frames2(page);
   expect(await page.evaluate(() => !!(document.getElementById('gG').compareDocumentPosition(document.getElementById('tH')) & Node.DOCUMENT_POSITION_FOLLOWING)), '[전제] 레이어 끌기 = 차례 바뀜(Gap → Heading)').toBe(true);
   await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+z'); await frames2(page);
   expect({ grid: (await hosts(page)).length, back: (await page.evaluate(() => window.getSerializedCanvas())) === afterInsert }, 'RF5 ⌘Z 한 번 = 그리드 남음 · 넣기 직후 저장본').toEqual({ grid: 1, back: true });
@@ -63,7 +63,7 @@ test('RF5 새 그리드 넣기 → 레이어 Heading 줄을 섹션 줄 목록 �
 });
 /* RF5c 양성 대조(판15 RF5 [전제] false · 대성): 그리드 «안» 넣고 같은 섹션 Heading·Gap 에서 같은 레이어 끌기 → 차례 바뀜
    초록 = 넣은 뒤만 막힘(앱 결함 갈래) · 빨강 = 끌기 차림 탓 · RF5 와 같은 차림·같은 끌기(점 계산 같음) · 넣기만 뺌 */
-test('RF5c [대조] 그리드 안 넣음 · 레이어 Heading 줄을 섹션 줄 목록 끝(Gap 뒤)으로 진짜 끌기 = 차례 바뀜(Gap → Heading)', async ({ page }) => {
+test('RF5c [대조] 그리드 안 넣음 · 레이어 Heading 줄을 Gap 줄 아래 끝으로 끌기(page.dragAndDrop) = 차례 바뀜(Gap → Heading)', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   await page.evaluate(async () => {
@@ -77,11 +77,11 @@ test('RF5c [대조] 그리드 안 넣음 · 레이어 Heading 줄을 섹션 줄 
   await settle(page);
   expect(await page.evaluate(() => !!(document.getElementById('tH').compareDocumentPosition(document.getElementById('gG')) & Node.DOCUMENT_POSITION_FOLLOWING)), '[전제] 차례 Heading → Gap').toBe(true);
   await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
-  const row = (id, y) => page.evaluate(({ id, y }) => { const it = document.getElementById(id)._layerItem; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = it.getBoundingClientRect(); return { x: r.left + Math.min(60, r.width / 2), y: y === 'mid' ? r.top + r.height / 2 : r.bottom - 3 }; }, { id, y });
-  /* 끌기 꼴 = 초록인 redteam-f1f2 RF1 · 84 B1 과 같음(판16: Gap 줄 «아래 끝» 놓기는 그리드 없이도 안 먹음 = 차림 탓) — 놓는 자리 = 섹션 줄 목록 마지막 아이 아래 끝(layer-panel.js 섹션 놓기 = getLayerDragAfterItem 직속 줄 상하 반 기준 · 줄 위에 놓으면 줄 쪽 받기가 먼저 잡음) */
-  const from = await row('tH', 'mid');
-  const to = await page.evaluate(() => { const L = document.querySelector('#layer-panel-body .layer-section'); const last = L.querySelector('.layer-children').lastElementChild; last.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = last.getBoundingClientRect(); return { x: r.left + 60, y: r.bottom - 3 }; });
-  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + 4, from.y + 6, { steps: 3 }); await page.mouse.move(to.x, to.y, { steps: 12 }); await page.mouse.move(to.x, to.y + 1); await frames2(page); await page.mouse.up(); await frames2(page);
+  /* 끌기 꼴 = page.dragAndDrop(근거 = 대성 수지 단발 프로브 036dc7b1e: 섹션 직속 줄 레이어 끌기는 앱에서 됨 · page.mouse 단계 꼴은 dragstart·dragenter·dragover·drop 다 와도 차례 그대로 ·
+     page.dragAndDrop(Heading 줄 x40·가운데 → Gap 줄 x40·아래 끝 −2) = 차례 Gap → Heading) · 누르는 점·놓는 점 = 프로브와 같음(누름 점 옮김 아님) */
+  const mark = await page.evaluate(() => { document.querySelectorAll('[data-ss-drag]').forEach((e) => e.removeAttribute('data-ss-drag')); const a = document.getElementById('tH')._layerItem, b = document.getElementById('gG')._layerItem; if (!a || !b) return null; a.setAttribute('data-ss-drag', 'src'); b.setAttribute('data-ss-drag', 'dst'); b.scrollIntoView({ block: 'center', behavior: 'instant' }); return { ah: a.getBoundingClientRect().height, bh: b.getBoundingClientRect().height }; });
+  expect(mark, '[전제] Heading · Gap 레이어 줄').toBeTruthy();
+  await page.dragAndDrop('[data-ss-drag="src"]', '[data-ss-drag="dst"]', { sourcePosition: { x: 40, y: mark.ah / 2 }, targetPosition: { x: 40, y: mark.bh - 2 } }); await frames2(page);
   expect(await page.evaluate(() => !!(document.getElementById('gG').compareDocumentPosition(document.getElementById('tH')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'RF5c 레이어 끌기 = 차례 바뀜(Gap → Heading)').toBe(true);
   expect(errs).toEqual([]);
 });
