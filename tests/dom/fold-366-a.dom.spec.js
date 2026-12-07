@@ -156,7 +156,7 @@ const strokeProbe = (page) => page.evaluate(() => {
 });
 test('S1·S2 범위 안 Stroke — ＋ 숨김 + 접기 토글(열림 = 켜짐) · 누르면 선 켬', async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
-  for (const st of pickStates(['04', '12', '14', '26', '28'])) {
+  for (const st of pickStates(['04', '12', '14', '26', '28', '69'])) {   // 69 벡터 더함(grad 요청 · 현빈 12384④ stroke_v1.9 · C f3d71b4a2 실측 69 만 옛 ＋)
     await runState(page, st); const r = await strokeProbe(page);
     console.log('[S]', st[0], st[1], JSON.stringify(r));
     expect.soft(r, `★S1 ${st[0]} stroke 절 없음`).not.toBe(null); if (!r) continue;
