@@ -1,0 +1,61 @@
+/* fill-12935.dom.spec.js — 현빈 12935 ⑤ · 지디 · 탑 차례 4: Fill 머리 엔드슬롯 = fill_v1.11 켬/끔 토글 꼴(8910 index.html:16201 «머리 ＋ → 공용 접기 토글») · 12821 에셋 R6 꼴을 남은 범위 블럭에
+ *  범위 30 안 «칠 없음 = ＋» 가 남은 블럭 = 28 프레임(_std28 만) · 26 다각형(isPolyStd) — 둘 다 ＋ = 칠 켬 하나(prop-frame.js adapter.add 지난 색 · prop-shape.js adapter.add 지난 색) = R6 과 같은 조건
+ *  T1 칠 없음 머리 = 접힌 토글 하나(id <p>-add 남김 · aria-expanded=false · «Fill 펼치기» · ＋ 꼴 클래스 0) · 누름 = 칠 생김 · 토글 열림 · 끔 = data-fill-hidden="1" 값 기억 · 다시 켬 = 같은 값
+ *  T2 [지킴] 39 buzz 프레임 칠 없음 머리 = 옛 ＋(prop-sec-add ui-fill-add) 그대로(탭 줄 범위 밖 · 손 0)
+ *  고정 대기 0 — 패널 멈춤 = rAF 두 번 HTML 같음(expect.poll) */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+async function clickEl(page, expr) {   // fill-12777 그대로 — 그 요소에 직접 누름 사건(std 꼴 줄 끝 − 는 안 보여도 id·동작 남김)
+  const ok = await page.evaluate((e) => { const el = (0, eval)(e); if (!el) return false; el.scrollIntoView({ block: 'center', inline: 'center' }); const b = el.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 };
+    el.dispatchEvent(new MouseEvent('mousedown', o)); el.dispatchEvent(new MouseEvent('mouseup', o)); el.dispatchEvent(new MouseEvent('click', o)); return true; }, expr);
+  if (!ok) throw new Error('no target ' + expr);
+}
+const newOf = (cls) => `[...document.querySelectorAll('#canvas .${cls}, .${cls}')].filter(e=>!window.__ccBefore.has(e))`;
+const settle = (page, nn) => expect.poll(async () => { const a = await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => res(document.getElementById('panel-right').innerHTML))));
+  const b = await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => res(document.getElementById('panel-right').innerHTML)))));
+  return a === b && a.length > 0; }, { timeout: 60000, message: nn + ' 패널이 안 멈춘다' }).toBe(true);
+async function open(page, nn, add, cls) {
+  await page.evaluate(() => { window.deselectAll?.(); window.addSection(); });
+  await page.evaluate(() => { window.__ccBefore = new Set(document.querySelectorAll('*')); });
+  await page.evaluate((a) => { (0, eval)(a); }, add);
+  await page.waitForFunction((e) => (0, eval)(e).length > 0, newOf(cls), { timeout: 60000 });
+  await page.evaluate((e) => { window.__ccT = (0, eval)(e)[0]; window.deselectAll?.(); }, newOf(cls));
+  await clickEl(page, 'window.__ccT');
+  await settle(page, nn);
+}
+const head = (page, hexId) => page.evaluate((hexId) => { const fs = document.querySelector('#panel-right .prop-section[data-sec="fill"]'), h = fs && fs.querySelector(':scope > .prop-sec-head');
+  const bs = h ? [...h.querySelectorAll('button')].map((b) => ({ id: b.id, cls: b.className, exp: b.getAttribute('aria-expanded'), lab: b.getAttribute('aria-label') })) : null;
+  return { bs, hex: document.getElementById(hexId)?.value ?? null, hid: window.__ccT.getAttribute('data-fill-hidden') }; }, hexId);
+
+for (const [nn, add, cls, p, hexId] of [['28', 'addFrameBlock()', 'frame-block', 'ss-fill', 'ss-bg-hex'], ['26', "addShapeBlock('polygon')", 'shape-block', 'shape-fill', 'shape-color-hex']]) {
+  test(`T1 ${nn} — 칠 없음 머리 = 접힌 토글 꼴(${p}-add 남김) · 켬 = 칠 생김 · 끔 = 숨김 값 기억 · 다시 켬 = 같은 값`, async ({ page }) => {
+    const errs = await bootApp(page);
+    await open(page, nn, add, cls);
+    await clickEl(page, `document.getElementById('${p}-remove')`); await settle(page, nn);   // 칠 없음 장면 = 줄 끝 −(옛 길)
+    const s0 = await head(page, hexId); console.log(`DBG T1 ${nn} s0 ` + JSON.stringify(s0));
+    expect(s0.bs, '★칠 없음 머리 = 접힌 토글 하나(＋ 꼴 클래스 0 · id 남김)').toEqual([{ id: `${p}-add`, cls: 'prop-chain-btn', exp: 'false', lab: 'Fill 펼치기' }]);
+    await clickEl(page, `document.getElementById('${p}-add')`); await settle(page, nn);
+    const s1 = await head(page, hexId); console.log(`DBG T1 ${nn} s1 ` + JSON.stringify(s1));
+    expect([s1.hex !== null, s1.hid, s1.bs && s1.bs.map((b) => [b.id, b.exp])], '★켬 = 칠 생김 · 토글 열림').toEqual([true, null, [[`${p}-toggle`, 'true']]]);
+    await clickEl(page, `document.getElementById('${p}-toggle')`); await settle(page, nn);
+    const s2 = await head(page, hexId); console.log(`DBG T1 ${nn} s2 ` + JSON.stringify(s2));
+    expect(s2.hid, '★끔 = 숨김 키').toBe('1');
+    await clickEl(page, `document.getElementById('${p}-toggle')`); await settle(page, nn);
+    const s3 = await head(page, hexId); console.log(`DBG T1 ${nn} s3 ` + JSON.stringify(s3));
+    expect([s3.hid, s3.hex], '★다시 켬 = 숨김 걷힘 · 같은 값').toEqual([null, s1.hex]);
+    expect(errs).toEqual([]);
+  });
+}
+
+test('T2 [지킴] 39 buzz 프레임 — 칠 없음 머리 = 옛 ＋ 그대로(탭 줄 범위 밖 · 손 0)', async ({ page }) => {
+  const errs = await bootApp(page);
+  await open(page, '39', 'addBuzzBlock()', 'frame-block');
+  /* 새 buzz = 배경 'transparent' = 처음부터 칠 없음(prop-frame.js:403 fillOn · 줄 끝 − 없음 · 지혜맥 f12935 판1·판2 [전제] 실측) → − 누를 일 없이 그 장면 그대로 */
+  const pre = await page.evaluate(() => { const fs = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); return [!!fs, !!(fs && fs.querySelector('.ui-fill-layer')), !!document.getElementById('ss-fill-remove')]; });
+  expect(pre, '[전제] buzz 패널 Fill 절 있음 · 칠 없음(겹 0 · − 0)').toEqual([true, false, false]);
+  const s0 = await head(page, 'ss-bg-hex'); console.log('DBG T2 s0 ' + JSON.stringify(s0));
+  expect(s0.bs && s0.bs.map((b) => [b.id, b.cls]), '[지킴] buzz = 옛 ＋').toEqual([['ss-fill-add', 'prop-chain-btn prop-sec-add ui-fill-add']]);
+  expect(errs).toEqual([]);
+});

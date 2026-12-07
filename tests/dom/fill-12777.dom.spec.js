@@ -8,7 +8,7 @@
  *  핀 = 5ae6b2a4a(이 가지 고치기 전 머리) · 고정 대기 0 — 패널 멈춤 = rAF 두 번 HTML 같음(expect.poll) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, pinnedBoot } = require('./_root-harness.js');
-const PIN = '5ae6b2a4a';
+const PIN = 'e50baa5b2';   // 탑 덧(C3 abab2480a 빨강 = 핀이 F 단독 판이라 A·L+P 차가 남음) → G2 와 같은 «C3 − F» 기준판 · ⛔merge 0 · sha 글자만 · 옛 5ae6b2a4a = 위 주석
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 async function clickEl(page, expr) {   // fill-std-366 그대로 — 그 요소에 직접 누름 사건

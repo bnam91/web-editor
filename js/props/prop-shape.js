@@ -297,7 +297,7 @@ export function showShapeProperties(block) {
         <button type="button" class="prop-btn" id="shape-star-one-reset">이 별 색 지우기</button>
         <button type="button" class="prop-btn" id="shape-star-one-done">개별 선택 끝내기</button>
       </div>` : ''}
-      ` : ''}`, { headTools: isRedact || isLineish ? '' : fillHeadToolsHTML({ prefix: 'shape-fill', on: fillOn, ...(isPolyStd ? { std: true } : {}) }), ...(isPolyStd ? { std: true } : {}) }),   // 표준 Fill(F1) — 칠 없음 = shapeColor 'transparent'(지디 261124 (ㄱ)) · 그땐 머리 ＋만
+      ` : ''}`, { headTools: isRedact || isLineish ? '' : fillHeadToolsHTML({ prefix: 'shape-fill', on: fillOn, ...(isPolyStd ? { std: true, offToggle: true } : {}) }), ...(isPolyStd ? { std: true } : {}) }),   // 표준 Fill(F1) — 칠 없음 = shapeColor 'transparent'(지디 261124 (ㄱ)) · 그땐 머리 ＋만
       /* ★표준 Stroke 절 부품(현빈 261123 GO · 8910 strokestd2 · js/props/_stroke-section.js) — 첫 소비자. 위치 = «칸만 + 막힘»(§4c ②③):
          사각형·원은 안쪽 그림(block-factory.js refreshShapeInnerSVG 가 굵기 절반 inset)이라 «안쪽» · 선·화살표·다각형·별은 가운데 — 지금 그려지는 쪽을 보여 준다. */
       sec('stroke', strokeSectionHTML({ prefix: 'shape-stroke', pop: _shapePop(block, strokeWidth), sides: _shapeSides(block, strokeWidth), slotsBelow: _shapeEndsSlot(block), color: strokeColor, alpha: strokeColorAlpha, width: strokeWidth, maxWidth: 20,
