@@ -146,7 +146,9 @@ const paint = (page, host, c) => page.evaluate(({ host, c }) => [...document.get
   .map((k) => ({ bg: getComputedStyle(k).backgroundColor, before: getComputedStyle(k, '::before').backgroundColor, op: k.dataset.bgOpacity ?? null, cls: k.classList.contains('has-bg-opacity') })), { host, c });
 async function clickColPlus(page) { const add = await waitStableRect(page, '#ss-handles-overlay .fg-add[data-axis="col"]'); await page.mouse.click(add.cx, add.cy); await frames2(page); }
 
-test('X3b 열 [+] 진짜 클릭 = 새 열 칸 computed backgroundColor = 앞 칸(다시 열기 없이 · 열기 복원 낱 값 배경)', async ({ page }) => {
+/* 판36(수지 · 고침 전 36e6f484f 위 0ee6d35a6) 판정: X3b = [지킴] — 인라인 낱 값 backgroundColor 칸은 고침 전 [+] 도 베낌(초록) = 빨강 증명 아님 · 3fed55913 커밋 글 까닭(«줄임말만 베껴 낱 값 칸 화면 0»)은 이 장면에선 안 섬
+   X3c = 빨강 증명(고침 전 새 열 ::before 투명 · bgOpacity null · has-bg-opacity false) — 실제 고친 것 = 불투명 dataset·CSS 변수·클래스 베끼기 */
+test('X3b [지킴] 열 [+] 진짜 클릭 = 새 열 칸 computed backgroundColor = 앞 칸(다시 열기 없이 · 열기 복원 낱 값 배경)', async ({ page }) => {
   const s = await colPlusScene(page, { bg: '#ffeecc' }, { backgroundColor: '#ffeecc' });   // 판34 차림 고침: 낱 값 배경 칸(열기 복원 save-load.js:1859 꼴) · [전제] 그려짐 서야 본 단언이 증명
   const prev = await paint(page, s.host, 1);
   expect(prev.every((k) => k.bg === 'rgb(255, 238, 204)'), `[전제] 앞 열 칸 배경 그려짐 ${JSON.stringify(prev)}`).toBe(true);
@@ -156,7 +158,7 @@ test('X3b 열 [+] 진짜 클릭 = 새 열 칸 computed backgroundColor = 앞 칸
   expect(now.map((k) => k.bg), `X3b 새 열 그려진 배경 · 앞 ${JSON.stringify(prev)}`).toEqual(prev.map((k) => k.bg));
   expect(s.errs).toEqual([]);
 });
-test('X3c 열 [+] 진짜 클릭 = 새 열 칸 dataset.bgOpacity · 불투명 그림(::before 배경 · has-bg-opacity) = 앞 칸(다시 열기 없이)', async ({ page }) => {
+test('X3c [빨강 증명] 열 [+] 진짜 클릭 = 새 열 칸 dataset.bgOpacity · 불투명 그림(::before 배경 · has-bg-opacity) = 앞 칸(다시 열기 없이)', async ({ page }) => {
   const s = await colPlusScene(page, { bg: '#ffeecc', bgOpacity: '0.5' });
   const prev = await paint(page, s.host, 1);
   expect(prev.every((k) => k.op === '0.5' && k.cls), `[전제] 앞 열 칸 불투명 복원(has-bg-opacity) ${JSON.stringify(prev)}`).toBe(true);
