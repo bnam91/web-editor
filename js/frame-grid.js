@@ -593,6 +593,26 @@ export function frameGridHandlesCreate(overlay, host) {
   g.rows.forEach((_, i) => band('row', i, `${i + 1}행 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, String(i + 1)));
 }
 
+/* 12895 ②(현빈 · 대성 261207) — 칸 안 콘텐츠(글·에셋·사각형·안 프레임)를 골라도 그 그리드 열·행 손잡이 유지(옛 그리드: 줄을 골라도 그리드 블럭이 고름이라
+   showGridGutters 가 늘 섰다 — prop-grid.js:4500 · overlay-handles.js:2219). 칸·호스트 고름은 제 길(showFrameHandles) · 여기는 «그 안 블럭» 몫만.
+   지우기 = deselectAll → hideFrameHandles → frameGridHandlesRemove(그대로) · 자리 = 고른 블럭이 고름인 동안 rAF(제가 만든 것만 · 다른 고름이 새로 만든 손잡이 손 0). */
+let _innerRaf = 0;
+export function frameGridHandlesForInner(overlay, block) {
+  if (!overlay || !block?.closest || isFrameGridHost(block) || isFrameGridCell(block)) return;
+  const cell = block.closest('[data-grid-cell="true"]');
+  if (!isFrameGridCell(cell)) return;
+  const host = cell.parentElement;
+  frameGridHandlesRemove(overlay); frameGridHandlesCreate(overlay, host); frameGridHandlesPosition(overlay, host);
+  const mine = [...overlay.querySelectorAll('.fg-gutter, .fg-add, .fg-band')]; mine.forEach((e) => { e._fgInner = block; });
+  cancelAnimationFrame(_innerRaf);
+  const tick = () => {
+    if (!mine.some((e) => e.isConnected)) { _innerRaf = 0; return; }
+    if (!block.isConnected || !block.classList.contains('selected') || !host.isConnected) { mine.forEach((e) => e.remove()); overlay.querySelectorAll('.fg-range, .grd-headband-drop.fg-drop').forEach((e) => e.remove()); _innerRaf = 0; return; }
+    frameGridHandlesPosition(overlay, host); _innerRaf = requestAnimationFrame(tick);
+  };
+  _innerRaf = requestAnimationFrame(tick);
+}
+
 export function frameGridHandlesPosition(overlay, host) {
   if (isFrameGridCell(host)) host = host.parentElement;   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0)
   if (!overlay || !isFrameGridHost(host)) return;
@@ -1000,5 +1020,5 @@ export function addFrameGrid(opts) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }

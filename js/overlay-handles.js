@@ -198,6 +198,7 @@ function showFrameHandles(ss) {
   }
 
   window.frameGridHandlesCreate?.(overlay, ss);   // 그리드 호스트면 경계 손잡이·끝 ＋(frame-grid.js · P2 B3) — 아니면 아무것도 안 한다
+  window.frameGridHandlesForInner?.(overlay, ss);   // 12895 ② 칸 안 프레임을 골라도 그 그리드 손잡이 유지
   _updateHandlePositions();
   _startHandleRaf();
 }
@@ -5112,6 +5113,7 @@ if (typeof document !== 'undefined') {
 
 function showHandlesFor(block) {
   if (!block || !block.classList) return;
+  window.frameGridHandlesForInner?.(_getOverlay(), block);   // 12895 ② 칸 안 블럭을 골라도 그 그리드 열·행 손잡이 유지
   if (block.classList.contains('zoom-block')) {
     showZoomRadiusHandles(block);
     showZoomRotateHandles(block);
