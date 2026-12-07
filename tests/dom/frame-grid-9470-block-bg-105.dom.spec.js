@@ -9,8 +9,8 @@
  *   BG5(지디 줄이기 · 되돌림) 옛 문서 blockBgOn 변환 = 거절 그대로(따로 줄)
  *   BG6 블럭 배경 켬 → 진짜 ⌘Z 한 번 = 바깥 프레임 0 · 켜기 전 저장본
  *   BG7(지디 판정 · 새 단추 0 · 있는 놓기 길): 켬 뒤 아래 글(tBot)을 바깥 프레임 안 그리드 밑으로 — a 레이어 page.dragAndDrop · b 캔버스 진짜 끌기 = 바깥 프레임 자식 · 그리드 뒤 차례 · 배경(바깥 프레임 상자) 안 · 저장 → 다시 열기 같음
- *   BG8~BG12(리뷰 9b9018127 토글 고칠 것 · 네갭 꼴 정해지면 맞춤): BG8 끄기 = 감싼 틀 걷고 켜기 전 저장 바이트 · BG9 G19 감싸기·자유 배치 프레임 안 호스트 = 막힘 또는 그 틀 재사용(두 겹 0 · 높이 0 아님)
- *     BG10 그리드 고르기 누름 = 이력 길이 그대로 · BG11 블리드 뒤 패딩 제외 토글·폭 칸 = 칸 폭 그대로 · BG12 감싼 틀 = 넘친 글 안 자름(clip 끔)
+ *   BG8~BG12(리뷰 9b9018127 토글 고칠 것 · 네갭 꼴 정해지면 맞춤): BG8 끄기(#ss-grid-bbg-off) = 감싼 틀 걷고 켜기 전 저장 바이트 · BG9-free/g19 자유 배치·G19 감싸기(data-gf-wrap) 안 호스트 = 켬 단추 disabled+title(두 겹 0 · 높이 0 아님)
+ *     BG10 그리드 고르기 누름 = 이력 길이 그대로 · BG10b 이미 켬 + 켬 단추 = 고르기만(이력 0) · BG11 블리드 뒤 패딩 제외 토글·폭 칸 = 칸 폭 그대로 · BG12 감싼 틀 = 넘친 글 안 자름(clip 끔)
  *   ⛔고정 대기 0 · 인텔 = 문법만(대성 판) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -163,28 +163,32 @@ test('BG7b 켬 → 아래 글 진짜 클릭 고름 → 바깥 프레임 안 그�
 });
 
 /* ── BG8~BG12 리뷰 9b9018127 토글 고칠 것(지디 줄이기 · 네갭 꼴 정해지면 맞춤) ── */
-test('BG8 켬 → 끔(그리드 고름 → 켬 단추 다시) = 감싼 틀 걷힘 · 켜기 전 저장 바이트 같음', async ({ page }) => {
+test('BG8 켬 → 끔(#ss-grid-bbg-off 진짜 클릭) = 감싼 틀 걷힘 · 켜기 전 저장 바이트 같음', async ({ page }) => {
   const s = await scene(page);
   const ser0 = await page.evaluate(() => window.getSerializedCanvas());
   await turnOn(page, s);
   expect((await geo(page, s.host)).wrapped, '[전제] 켬 = 감쌈').toBe(true);
-  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
-  await turnOn(page, s);   // 같은 단추 = 끔
+  // 네갭 3a05ec7cf: 끄기 = 따로 단추 #ss-grid-bbg-off(prop-frame.js:929 · 감싼 틀 걷고 제자리 · 밑 블럭 0 이면 켜기 전 바이트)
+  const off = page.locator('#ss-grid-bbg-off'); expect(await off.count(), '[전제] 끄기 단추 #ss-grid-bbg-off').toBe(1);
+  await off.scrollIntoViewIfNeeded(); const ob = await off.boundingBox(); await page.mouse.click(ob.x + ob.width / 2, ob.y + ob.height / 2); await frames2(page);
   expect({ wrapped: (await geo(page, s.host)).wrapped, back: (await page.evaluate(() => window.getSerializedCanvas())) === ser0 }, 'BG8').toEqual({ wrapped: false, back: true });
   expect(s.errs).toEqual([]);
 });
-test('BG9 자유 배치 프레임 안 그리드 호스트 = 켬 막힘 또는 그 틀 재사용 · 두 겹 0 · 호스트 높이 0 아님', async ({ page }) => {
+for (const kind of ['free', 'g19']) test(`BG9-${kind} ${'free' === kind ? '자유 배치 프레임' : 'G19 감싸기(data-gf-wrap)'} 안 그리드 호스트 = 켬 단추 disabled+title(막힘) · 두 겹 0 · 호스트 높이 0 아님`, async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
-  const ids = await page.evaluate(async () => {
+  const ids = await page.evaluate(async (kind) => {
     window.applyZoom?.(100);
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove());
     await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
-    window.addFrameBlock(); const F = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].pop(); window.updateFrameBlock(F.id, { width: 700, height: 400 }); F.dataset.freeLayout = 'true';
-    window.deselectAll(); window.selectSection(sec); window._activeFrame = F; const id = window.addFrameGrid({ cols: 2, rows: 2 });
+    window.addFrameBlock(); const F = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].pop(); window.updateFrameBlock(F.id, { width: 700, height: 400 });
+    let id;
+    if (kind === 'free') { F.dataset.freeLayout = 'true'; window.deselectAll(); window.selectSection(sec); window._activeFrame = F; id = window.addFrameGrid({ cols: 2, rows: 2 }); }
+    else {   // G19 감싸기 차림 = 변환기가 남기는 꼴(frame-grid-convert.js:430 wrap.dataset.gfWrap = 옛 childGap) — 그리드를 그 틀 직속으로 옮김 · 판정 자리 frame-grid.js:482 parent.dataset.gfWrap
+      window.deselectAll(); window.selectSection(sec); window._activeFrame = null; id = window.addFrameGrid({ cols: 2, rows: 2 }); F.dataset.gfWrap = ''; F.appendChild(document.getElementById(id)); }
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.(); F.scrollIntoView({ block: 'center', behavior: 'instant' });
     return { host: id, F: F.id };
-  });
+  }, kind);
   await settle(page);
   const frames0 = await page.evaluate(() => document.querySelectorAll('#canvas .frame-block:not([data-text-frame]):not([data-grid-cell])').length);
   const k = await page.evaluate((host) => { const c = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x)); const b = c.getBoundingClientRect(); return { cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, ids.host);
@@ -192,8 +196,11 @@ test('BG9 자유 배치 프레임 안 그리드 호스트 = 켬 막힘 또는 �
   if (!(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), ids.host))) { await page.mouse.click(k.cx, k.cy); await frames2(page); }
   expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), ids.host), '[전제] 그리드 고름').toBe(true);
   const t = page.locator(TOGGLE);
-  const blocked = (await t.count()) === 0 || await t.first().isDisabled().catch(() => false) || (await t.first().getAttribute('aria-disabled')) === 'true';
+  expect(await t.count(), `[전제] 켬 단추 ${TOGGLE}`).toBe(1);
+  const blocked = await t.first().isDisabled();
   if (!blocked) { const b = await t.first().boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page); }
+  expect(blocked, `[막힘] ${kind}: 켬 단추 disabled(네갭 3a05ec7cf)`).toBe(true);
+  const title = await t.first().getAttribute('title').catch(() => null); expect(!!(title && title.trim()), `[막힘 까닭 title] ${title}`).toBe(true);
   const r = await page.evaluate(({ host, frames0 }) => { const h = document.getElementById(host); return { added: document.querySelectorAll('#canvas .frame-block:not([data-text-frame]):not([data-grid-cell])').length - frames0, hostH: h.offsetHeight }; }, { host: ids.host, frames0 });
   expect({ noDouble: r.added <= 0, hostH: r.hostH > 0 }, `BG9 막힘 ${blocked} · ${JSON.stringify(r)}`).toEqual({ noDouble: true, hostH: true });
   expect(errs).toEqual([]);
@@ -205,6 +212,15 @@ test('BG10 그리드 고르기 누름 = 이력 길이 그대로(빈 이력 0)', 
   await page.mouse.click(k.cx, k.cy); await frames2(page);
   expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true);
   expect(await page.evaluate(() => window.getHistoryTip?.().len), 'BG10 이력 길이 그대로').toBe(len0);
+  expect(s.errs).toEqual([]);
+});
+test('BG10b 이미 켬 상태에서 켬 단추 다시 = 고르기만(이력 길이 그대로 · 두 겹 0 · 네갭 3a05ec7cf)', async ({ page }) => {
+  const s = await scene(page); await turnOn(page, s);
+  const g0 = await geo(page, s.host); expect(g0.wrapped, '[전제] 켬 = 감쌈').toBe(true);
+  const st0 = await page.evaluate(() => ({ len: window.getHistoryTip?.().len, n: document.querySelectorAll('#canvas .frame-block:not([data-text-frame]):not([data-grid-cell])').length }));
+  await turnOn(page, s);
+  const st1 = await page.evaluate(() => ({ len: window.getHistoryTip?.().len, n: document.querySelectorAll('#canvas .frame-block:not([data-text-frame]):not([data-grid-cell])').length }));
+  expect({ len: st1.len, n: st1.n, wid: (await geo(page, s.host)).wId }, 'BG10b').toEqual({ len: st0.len, n: st0.n, wid: g0.wId });
   expect(s.errs).toEqual([]);
 });
 test('BG11 블리드(좌우 ≠ 섹션 패딩) 뒤 바깥 프레임 «패딩 제외» 토글 · 폭 칸 진짜 입력 = 칸 폭 그대로', async ({ page }) => {
