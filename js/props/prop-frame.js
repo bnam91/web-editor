@@ -1189,7 +1189,11 @@ function _renderAutoPanel(ss) {
         if (wNum)    wNum.value    = newW;
       }
     }
-    ss.dataset.height = newH; ss.style.minHeight = newH + 'px'; ss.style.height = newH + 'px';
+    /* 지디 98 (ㄱ) — 그리드 호스트 = 손잡이와 같은 길: 행 track 을 늘리고 줄임(frameGridScaleRows) · 호스트 height 안 씀 */
+    if (window.isFrameGridHost?.(ss)) {
+      const rows0 = getComputedStyle(ss).gridTemplateRows.split(/\s+/).map(parseFloat).filter(Number.isFinite);
+      window.frameGridScaleRows?.(ss, rows0, newH - ss.offsetHeight);
+    } else { ss.dataset.height = newH; ss.style.minHeight = newH + 'px'; ss.style.height = newH + 'px'; }
     /* 버즈(1012t1Z5 D-1) — 높이를 줄여 말풍선이 밖으로 나가면 그 자리에서 안에 다시 맞춘다(안 나갔으면 무동작 · 히스토리는 이 높이 변경과 한 칸). */
     refitBuzzOnResize(ss);
   };

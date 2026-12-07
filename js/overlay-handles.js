@@ -361,6 +361,7 @@ function _onHandleMouseDown(e, ss, dir) {
   // fullWidth 프레임(stack 모드, 자동 높이)은 핸들로 높이 조절 안 함 — 자식이 결정.
   const isFullWidth = ss.dataset.fullWidth === 'true';
   /* 대조표 #1 — 새 그리드 호스트는 fullWidth 여도 높이를 «행 track» 이 먹는다(쥔 때 그려진 행 높이에서 비례 · 호스트 height 는 안 씀 · frame-grid.js frameGridScaleRows) */
+  if (window.isFrameGridHost?.(ss)) window.applyFrameGrid?.(ss);   // 지디 98 — 박힌 옛 호스트 높이를 쥐기 «전»에 행 track 으로 옮김(끄는 중 첫 apply 가 줄이기를 되돌리지 않게)
   const _fgRows0 = window.isFrameGridHost?.(ss) ? getComputedStyle(ss).gridTemplateRows.split(/\s+/).map(parseFloat).filter(Number.isFinite) : null;
 
   // ── 그룹 리사이즈: 자식을 비례 스케일 (피그마식). data-group 프레임에만 적용 ──
