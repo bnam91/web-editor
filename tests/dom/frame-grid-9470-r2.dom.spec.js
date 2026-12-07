@@ -1,0 +1,149 @@
+/* frame-grid-9470-r2.dom.spec.js — 현빈 13038 · 9470 5deb1074c 지역예선 2차 피드백(시트 0.9.15 81 되돌림 · 85 · 86 새) · 지디·대성 261207
+ *   ★고름·끌기·단추는 다 page.mouse 진짜 길(대성 13038 규칙 · eval 합성 고름 0)
+ *   81 칸에 넣은 에셋 = 칸 안 너비 × «에셋 프리셋 비율 그대로»(Standard 780:860 · Square 1:1 · Tall 1032:860 · Wide 575:860 · Logo 64:200 · Small 1:1 — drag-utils.js ASSET_PRESETS · 바탕 860 = prop-asset.js:203 data-w) · 1:1 고정 아님
+ *      P1 넣기(칸을 진짜 클릭으로 고른 뒤 addAssetBlock(프리셋)) · P2 칸 안 에셋을 고르고 패널 «Wide» 단추 = 칸 너비 × 575:860
+ *   85 칸에서 에셋을 끌어 칸 밖에 놓으면 크기·높이 그대로(놓는 순간 그려진 너비를 px 로 · 칸 안 동안 저장값 손 0 = cell-size C26·fit T5 그대로) · ⌘Z 한 번 = 칸 안 · 옛 저장값
+ *      (frame-grid-cell-size C26 머리 «칸에서 빼면 원래 크기» 는 85 가 뒤집음 — 대성 261207 (가))
+ *   86 새 칸 세로 정렬 기본 = 가운데(현빈 요청 · 옛 그리드 기본은 top — grid-block.js:69 · 기존 문서 저장값 손 0 · 새 칸만)
+ *      Y1 #fp-newgrid-btn 진짜 클릭 → 칸마다 justify-content center · Y2 [+] 열 진짜 클릭 → 새 칸도 가운데 · Y3 [지킴] opts 길(시험·MCP·변환) 칸 = 손 0
+ * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/frame-grid-9470-r2.dom.spec.js */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
+
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
+  Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
+const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+const BASE = 860;
+const RATIO = { std: 780 / BASE, square: 1, tall: 1032 / BASE, wide: 575 / BASE, logo: 64 / 200, small: 1 };
+
+async function boot(page) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async () => {
+    window.applyZoom?.(100); window.state.pageSettings.padXExcludesAsset = true;   // 실앱 기본(꽉 채움)
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
+  });
+  return errs;
+}
+async function gridScene(page, cols, rows) {
+  const errs = await boot(page);
+  const host = await page.evaluate(({ cols, rows }) => {
+    const id = window.addFrameGrid({ cols, rows, colGap: 24, rowGap: 24, cellPad: 16 });
+    window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.();
+    document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' }); return id;
+  }, { cols, rows });
+  await settle(page);
+  return { errs, host };
+}
+/* 칸 고르기 = 칸 빈 곳 진짜 클릭 두 번(9470 ① 첫 = 그리드 · 둘째 = 칸) — 고른 것 없음에서 */
+async function pickCell(page, host, k) {
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; }); await frames2(page);
+  const id = await page.evaluate(({ host, k }) => document.getElementById(host).children[k].id, { host, k });
+  const r = await waitStableRect(page, `#${id}`); const p = { x: r.left + 8, y: r.top + 8 };
+  await page.mouse.click(p.x, p.y); await frames2(page);
+  await page.mouse.click(p.x, p.y); await frames2(page);
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected') && window._activeFrame?.id === id, id), `[전제] 진짜 클릭으로 칸 ${k} 고름`).toBe(true);
+  return id;
+}
+const putAsset = (page, preset) => page.evaluate((preset) => {
+  const c = document.getElementById('canvas'), before = new Set(c.querySelectorAll('.asset-block'));
+  window.addAssetBlock(preset); const n = [...c.querySelectorAll('.asset-block')].find((e) => !before.has(e)); n.id = `A_${preset || 'std'}`; return n.id;
+}, preset);
+const box = (page, id) => page.evaluate((id) => { const n = document.getElementById(id), cell = n.closest('[data-grid-cell="true"]');
+  const cs = cell ? getComputedStyle(cell) : null;
+  return { w: n.offsetWidth, h: n.offsetHeight, sw: n.style.width, sh: n.style.height, inCell: !!cell, cw: cell ? cell.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : null }; }, id);
+
+test('P1 81 칸에 넣은 에셋 = 칸 안 너비 × 프리셋 비율(Standard·Square·Tall·Wide·Logo·Small)', async ({ page }) => {
+  const s = await gridScene(page, 3, 2);
+  const got = {};
+  for (const [k, preset] of [[0, null], [1, 'square'], [2, 'tall'], [3, 'wide'], [4, 'logo'], [5, 'small']]) {
+    await pickCell(page, s.host, k);
+    const id = await putAsset(page, preset); await frames2(page);
+    const b = await box(page, id), key = preset || 'std';
+    got[key] = { w: Math.abs(b.w - b.cw) <= 1, h: Math.abs(b.h - Math.round(b.cw * RATIO[key])) <= 1, raw: `${b.w}×${b.h} 칸 ${b.cw}` };
+  }
+  const want = Object.fromEntries(Object.keys(RATIO).map((k) => [k, { w: true, h: true }]));
+  expect(Object.fromEntries(Object.entries(got).map(([k, v]) => [k, { w: v.w, h: v.h }])), `★칸 안 너비 × 프리셋 비율 ${JSON.stringify(got)}`).toEqual(want);
+  expect(s.errs).toEqual([]);
+});
+
+test('P2 81 칸 안 에셋 고르고 패널 «Wide» = 칸 안 너비 × 575:860', async ({ page }) => {
+  const s = await gridScene(page, 2, 1);
+  await pickCell(page, s.host, 0);
+  const id = await putAsset(page, 'square'); await frames2(page);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  const r = await waitStableRect(page, `#${id}`);
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 첫 = 그리드
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 둘째 = 에셋
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), '[전제] 진짜 클릭으로 에셋 고름').toBe(true);
+  const btn = page.locator('#panel-right .prop-preset-btn', { hasText: 'Wide' });
+  await btn.scrollIntoViewIfNeeded(); const bb = await btn.boundingBox();
+  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page);
+  const b = await box(page, id);
+  expect({ inCell: b.inCell, w: Math.abs(b.w - b.cw) <= 1, h: Math.abs(b.h - Math.round(b.cw * RATIO.wide)) <= 1 }, `★받음 ${b.w}×${b.h} · 칸 ${b.cw}`).toEqual({ inCell: true, w: true, h: true });
+  expect(s.errs).toEqual([]);
+});
+
+test('V85 칸에서 에셋 끌어 칸 밖에 놓기 = 너비·높이 그대로 · ⌘Z 한 번 = 칸 안 · 옛 저장값', async ({ page }) => {
+  const s = await gridScene(page, 2, 1);
+  await pickCell(page, s.host, 0);
+  const id = await putAsset(page, null); await frames2(page);
+  /* 놓을 자리 = 그리드 아래 글 블럭(섹션 직속) */
+  await page.evaluate((host) => { const h = document.getElementById(host), sec = h.closest('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    window.addTextBlock('body', { content: '아래 글' }); const t = [...sec.querySelectorAll('.text-block')].pop(); t.id = 'tBelow'; window.rebindAll({ preserveHistory: true });
+    window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); h.scrollIntoView({ block: 'start', behavior: 'instant' }); }, s.host);
+  await settle(page);
+  const b0 = await box(page, id);
+  expect(b0.inCell, '[전제] 칸 안').toBe(true);
+  const r = await waitStableRect(page, `#${id}`);
+  await page.mouse.click(r.cx, r.cy); await frames2(page); await page.mouse.click(r.cx, r.cy); await frames2(page);
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), '[전제] 진짜 클릭으로 에셋 고름').toBe(true);
+  const t = await waitStableRect(page, '#tBelow');
+  await page.mouse.move(r.cx, r.cy); await page.mouse.down(); await page.mouse.move(r.cx + 10, r.cy + 10, { steps: 3 });
+  await page.mouse.move(t.cx, t.top + t.height * 0.75, { steps: 14 }); await frames2(page); await page.mouse.move(t.cx + 1, t.top + t.height * 0.75); await frames2(page);
+  expect(await page.evaluate(() => !!document.querySelector('.dragging')), '[전제] 끌기 시작').toBe(true);
+  await page.mouse.up(); await page.waitForFunction(() => !document.querySelector('.dragging')); await frames2(page);
+  const b1 = await box(page, id);
+  expect(b1.inCell, '[전제] 칸 밖에 놓임').toBe(false);
+  expect({ w: Math.abs(b1.w - b0.w) <= 1, h: b1.h === b0.h, px: /^\d+(\.\d+)?px$/.test(b1.sw) }, `★크기 그대로(${b0.w}×${b0.h} → ${b1.w}×${b1.h} · 저장 너비 ${b1.sw})`).toEqual({ w: true, h: true, px: true });
+  await page.keyboard.press('Meta+z');
+  await expect.poll(() => box(page, id).then((b) => ({ inCell: b.inCell, sw: b.sw })), '⌘Z 한 번 = 칸 안 · 옛 저장 너비').toEqual({ inCell: true, sw: b0.sw });
+  expect(s.errs).toEqual([]);
+});
+
+const align = (page, host) => page.evaluate((host) => [...document.getElementById(host).children].filter((k) => k.dataset.gridCell === 'true')
+  .map((k) => ({ jc: getComputedStyle(k).justifyContent, d: k.dataset.justifyContent || null })), host);
+
+test('Y1 86 새 그리드 단추 진짜 클릭 → 칸마다 세로 가운데', async ({ page }) => {
+  const errs = await boot(page);
+  const r = await waitStableRect(page, '#fp-newgrid-btn');
+  await page.mouse.click(r.cx, r.cy); await frames2(page);
+  const host = await page.evaluate(() => document.querySelector('#canvas [data-layout="grid"]')?.id);
+  expect(host, '[전제] 새 그리드').toBeTruthy();
+  const a = await align(page, host);
+  expect(a.length, '[전제] 칸 둘').toBe(2);
+  expect(a, '★세로 가운데').toEqual([{ jc: 'center', d: 'center' }, { jc: 'center', d: 'center' }]);
+  expect(errs).toEqual([]);
+});
+
+test('Y2 86 [+] 열 진짜 클릭 → 새 칸도 세로 가운데', async ({ page }) => {
+  const errs = await boot(page);
+  const r = await waitStableRect(page, '#fp-newgrid-btn');
+  await page.mouse.click(r.cx, r.cy); await frames2(page);
+  const host = await page.evaluate(() => document.querySelector('#canvas [data-layout="grid"]').id);
+  await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay .fg-add[data-axis="col"]'));
+  const p = await waitStableRect(page, '#ss-handles-overlay .fg-add[data-axis="col"]');
+  await page.mouse.click(p.cx, p.cy); await frames2(page);
+  const a = await align(page, host);
+  expect(a.length, '[전제] 칸 셋').toBe(3);
+  expect(a.every((x) => x.jc === 'center' && x.d === 'center'), `★새 칸도 가운데 ${JSON.stringify(a)}`).toBe(true);
+  expect(errs).toEqual([]);
+});
+
+test('Y3 86 [지킴] opts 길 그리드(시험·MCP·변환) 칸 = 정렬 저장값 손 0', async ({ page }) => {
+  const s = await gridScene(page, 2, 1);
+  const a = await page.evaluate((host) => [...document.getElementById(host).children].filter((k) => k.dataset.gridCell === 'true').map((k) => ({ jc: k.style.justifyContent || null, d: k.dataset.justifyContent || null })), s.host);
+  expect(a).toEqual([{ jc: null, d: null }, { jc: null, d: null }]);
+  expect(s.errs).toEqual([]);
+});

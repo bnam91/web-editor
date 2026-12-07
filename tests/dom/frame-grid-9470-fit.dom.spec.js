@@ -4,7 +4,7 @@
  *   지금: 에셋 = 프리셋 780 높이(칸보다 훨씬 큼) · 사각형 = 100×100 고정
  *   T1 사각형 → 칸 안 너비 × 같은 높이(1:1)
  *   T2 그림 에셋(120×80) → 칸 안 너비 × 너비·80/120
- *   T3 빈 에셋 → 칸 안 너비 × 180
+ *   T3 빈 에셋 → 칸 안 너비 × Standard 780:860(현빈 13038 81 — 옛 기대 180 고정 뒤집음)
  *   T4 [지킴] 그리드 밖 사각형 = 100×100 그대로
  *   T5 [지킴 · 지디 C26 판정 261207] «패딩 제외(꽉 채움)» 에셋 = 저장 너비 calc(100% + …) 그대로 · 넣은 뒤 칸 너비를 바꾸면 따라감(고정 px 로 굳지 않음 · 칸 안)
  *      (④ 칸 너비 맞춤은 «고정 px 폭» 블럭에만 — 빈 폭·%·calc 폭은 너비 저장값 손 0)
@@ -57,12 +57,13 @@ test('T2 그림 에셋(120×80) → 칸 안 너비 × 그림 비율', async ({ p
   expect(s.errs).toEqual([]);
 });
 
-test('T3 빈 에셋 → 칸 안 너비 × 180', async ({ page }) => {
+test('T3 빈 에셋 → 칸 안 너비 × Standard 비율', async ({ page }) => {
   const s = await scene(page);
   const p = await putIn(page, s.host, 0, 'empty');
   expect(p.inCell, '[전제] 칸 안').toBe(true);
   const z = await size(page);
-  expect({ w: Math.abs(z.w - p.cw) <= 1, h: z.h }, `받음 ${z.w}×${z.h} · 칸 안 너비 ${p.cw}`).toEqual({ w: true, h: 180 });
+  /* 기대 바꿈(현빈 13038 81 «프리셋 비율 그대로» — 옛 기대 = 빈 자리 180 고정(옛 그리드 GRID_IMG_EMPTY_MIN_H)) · 프리셋 없음 = Standard 780:860 */
+  expect({ w: Math.abs(z.w - p.cw) <= 1, h: Math.abs(z.h - Math.round(p.cw * 780 / 860)) <= 1 }, `받음 ${z.w}×${z.h} · 칸 안 너비 ${p.cw}`).toEqual({ w: true, h: true });
   expect(s.errs).toEqual([]);
 });
 
