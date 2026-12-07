@@ -100,9 +100,9 @@ test('S12 13 라이너 끌기 되살림(현빈 12595 · 수지 id 대조 31f5376
   assert.match(src, /#liner-controls-section \.prop-sec-body[\s\S]{0,120}_lnrStd\.slot\(\{ id: 'lnr-fontsize'/, '★12777 R14 — 글자크기(끌기 손잡이 + 칸) = Component 탭 Curve 절 맨 위 아님');
 });
 
-test('S13 13 라이너 글자크기 상자 = Font 줄 굵기와 같은 flex(2 1 0) — 미카사 107: flex 1 이면 1440 창 상자 49px · 끌기 아이콘 + px 가 먹어 input 8px(숫자 안 보임) · 새 px 0', () => {
+test('S13 13 라이너 글자크기 = Curve 표준 슬롯 줄 그대로(12777 R14 · 현빈 12829) — 옛 Font 줄 끼움 상자(fsBox flex 2 1 0 · 미카사 107) 0 · 숫자 보임은 t366-liner.dom L5(Component 탭)가 잼', () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/liner-transform.js'), 'utf8');
-  assert.match(src, /fsBox\.style\.cssText = 'flex:2 1 0;min-width:0'/, '★글자크기 상자 flex 가 굵기 select(2 1 0)와 다름');
+  assert.doesNotMatch(src, /fsBox/, '★글자크기가 아직 Font 줄 끼움 상자(fsBox) — 표준 Typography 13 = 굵기 select 하나');
 });
 
 test('S14 12 인용구 가로 정렬(#qt-align-group) = Typography 맨 아래 «Text alignment» 줄(지디 12601 덧 판정 · R8 + Q2 «글 정렬 = Typography») · Layout 정렬 슬롯엔 세로(#qt-valign-group)만 · id·data-al 그대로', () => {
