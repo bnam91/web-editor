@@ -6,7 +6,7 @@
  *   D3 ⌥: ⌥ 누른 채 4px 넘어 = 멈춤 없음(오른 변 ≈ 테두리 + 4)
  *   D4 프레임: 일반 프레임 안 에셋 · 같은 D1(프레임 안쪽 오른 테두리에서 멈춤)
  *   ⚠옮기기(이동) 턱은 안 잼 — 칸 안 이동은 HTML5 끌기라 끄는 동안 블럭이 안 움직임(놓을 때만) · 잴 길 정해지면 덧
- *   준비(evaluate) · 고름 = 진짜 클릭(칸) / 더블클릭 진입(프레임 · B안) · 손잡이 = page.mouse 진짜 끌기 · ⛔고정 대기 0 */
+ *   준비(evaluate) · 고름 = 진짜 클릭 두 번(칸 9470 ① · 프레임 97 — B안 뒤집음) · 손잡이 = page.mouse 진짜 끌기 · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 
@@ -41,9 +41,9 @@ const geo = (page, s) => page.evaluate(({ box }) => { const k = document.getElem
   return { ir: r.right - parseFloat(cs.paddingRight) * sc, br: b.right, w: b.width, sw: e.style.width, guide: document.querySelectorAll('.smart-guide').length }; }, s);
 async function pick(page, frame) {
   const r = await waitStableRect(page, '#aX');
-  if (frame) await page.mouse.dblclick(r.cx, r.cy); else { await page.mouse.click(r.cx, r.cy); await frames2(page); await page.mouse.click(r.cx, r.cy); }
+  await page.mouse.click(r.cx, r.cy); await frames2(page); await page.mouse.click(r.cx, r.cy);   // 칸 = 9470 ① · 프레임 = 97(첫 = 프레임 · 둘째 = 자식 · B안 뒤집음)
   await frames2(page);
-  expect(await page.evaluate(() => document.getElementById('aX').classList.contains('selected')), `[전제] 에셋 고름(${frame ? '프레임 더블클릭 진입' : '칸 진짜 클릭 두 번'})`).toBe(true);
+  expect(await page.evaluate(() => document.getElementById('aX').classList.contains('selected')), `[전제] 에셋 고름(진짜 클릭 두 번 · ${frame ? '프레임 97' : '칸 9470 ①'})`).toBe(true);
 }
 /* se 손잡이를 «블럭 오른 변이 테두리 + over 화면 px» 가 될 만큼 끌고 누른 채 잼 → 놓음 */
 async function pull(page, s, over, { alt = false } = {}) {

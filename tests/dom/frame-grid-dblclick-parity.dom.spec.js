@@ -68,8 +68,8 @@ const state = (page, target, ids) => page.evaluate(({ target, ids }) => {
 }, { target, ids });
 
 /* ★R1(2026-10-08): 프레임은 더블클릭 한 번에 «진입 ＋ 선택»까지만 — 편집은 «이미 들어간 뒤» 다시 더블클릭할 때(frame-dblclick-overlay OV-d) */
-/* ★B안(현빈 261107): 진입 전 단일 클릭은 몇 번이든 프레임에 머문다 — 자식으로 내려가는 길은 더블클릭뿐. click+click 칸 inner true → false(정의 변경, 회귀 아님). 그리드 줄은 안 바뀐다. */
-const FRAME_NOW = { 'click+click': { inner: false, editing: false }, 'dbl': { inner: true, editing: false }, 'click+dbl': { inner: true, editing: false } };
+/* ★97(현빈 13133 ③ · 지디 판정): B안(261107 «진입 전 단일 클릭은 프레임에 머문다») 뒤집음 — 둘째 단일 클릭 = 자식 → click+click inner false → true(새 그리드 9470 ① 과 같음) · 더블클릭 = 한 겹씩 고름 · 편집 ✕(그대로) */
+const FRAME_NOW = { 'click+click': { inner: true, editing: false }, 'dbl': { inner: true, editing: false }, 'click+dbl': { inner: true, editing: false } };
 for (const target of ['grid', 'frame']) {
   for (const g of Object.keys(EXPECT)) {
     test(`DP ${target} · ${g} — 편집 진입 축의 끝 상태가 표와 같다(그리드 줄 = 프레임 자식)`, async ({ page }) => {
