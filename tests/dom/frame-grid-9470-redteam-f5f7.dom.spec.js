@@ -57,6 +57,9 @@ const look14 = (page) => page.evaluate(() => { const t = document.getElementById
    F7 진짜 꼴 = 칸 안 «맨» text-block(새 그리드 기본 안내 글 = frame-grid.js:1011 k.appendChild(block) · 래퍼 없음) → tBody 를 래퍼에서 꺼내 칸 직속으로 · 래퍼 걷음 · 이력 바닥 다시 찍음([전제] 부모 = 칸) */
 const bare14 = (page) => page.evaluate(() => { const t = document.getElementById('tBody'), w = t.parentElement;
   if (w && w.matches('.frame-block[data-text-frame]')) { w.parentElement.insertBefore(t, w); w.remove(); }
+  /* 판29 가름(네갭): bindBlock 은 한 번만 묶음(block-drag.js:810 _blockBound) · 끌기 단위 = 묶을 때 자리(:3039 closest 글 래퍼) → 손으로 옮기고 rebindAll 만 하면 끌기 단위가 사라진 래퍼에 남아 draggable 안 섬
+     실앱 칸 안 맨 글(frame-grid.js:1227 새 그리드 기본 글 = 칸 직속에서 bindBlock) 과 같게 → 옮긴 뒤 다시 묶음(editor.js 새로 놓인 길 꼴 _blockBound = false; bindBlock) */
+  t._blockBound = false; window.bindBlock(t);
   window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.buildLayerPanel(); window.clearHistory?.(); window.pushHistory?.();
   return { parentIsCell: t.parentElement?.dataset?.gridCell === 'true' }; });
 const widen14 = (page) => page.evaluate(() => { const t = document.getElementById('tBody'); t.style.width = '200px'; });
