@@ -81,7 +81,7 @@ for (const kind of ['flow', 'free']) {
   test(`② ${name} — 같은 자리를 한 번 더 누르면 선택 = 안의 글(97 · B안 뒤집음)`, async ({ page }) => {
     await scene(page, kind);
     await press(page, { sel: '#F' }, () => document.getElementById('F').classList.contains('selected'), `${kind} 1회`);
-    await press(page, { sel: '#T' }, () => document.getElementById('T').classList.contains('selected'), `${kind} 2회`);
+    await press(page, { sel: '#T, #T *' }, () => document.getElementById('T').classList.contains('selected'), `${kind} 2회`);
     const s = await sel(page);
     expect(s.includes('T'), `2회 뒤 선택 ${JSON.stringify(s)}`).toBe(true);
   });
@@ -93,7 +93,7 @@ test('④ 중첩 프레임(F > F2 > 글자) — 단일 클릭 세 번 = F → F2
   expect(await page.evaluate(() => !document.getElementById('F').classList.contains('selected') && !document.getElementById('F2').classList.contains('selected')), '전제 — 두 프레임 다 안 골라짐').toBe(true);
   await press(page, { sel: '#F' }, () => document.getElementById('F').classList.contains('selected'), '중첩 1회 = F');
   await press(page, { sel: '#F2' }, () => document.getElementById('F2').classList.contains('selected'), '중첩 2회 = F2');
-  await press(page, { sel: '#T' }, () => document.getElementById('T').classList.contains('selected'), '중첩 3회 = 글');
+  await press(page, { sel: '#T, #T *' }, () => document.getElementById('T').classList.contains('selected'), '중첩 3회 = 글');
   expect(await page.evaluate(() => document.getElementById('T').classList.contains('selected')), '세 번 뒤 글 골라짐').toBe(true);
 });
 
