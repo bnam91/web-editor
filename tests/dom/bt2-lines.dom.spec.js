@@ -6,6 +6,8 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/bt2-lines.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · 현빈 13113 · 근거 지디 차례 5 판정 · 탑) — 말풍선 줄 절(#ln-line-panel)·comp 칸은 Component 탭 · Fill·Appearance 등은 Design 탭 · 탭 줄 없는 패널(챗 등)엔 아무 일 0 */
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
 
 const SEC = `<div class="section-block" data-section="1" id="sL"><div class="section-hitzone"></div>
   <div class="section-inner" style="padding-left: 60px; padding-right: 60px;" data-padding-x="60"></div></div>`;
@@ -40,6 +42,7 @@ async function openLineSec(page) {
   if (!(await page.locator('#grd-line-body').isVisible())) { await page.locator('#grd-line-toggle').click(); await page.waitForTimeout(60); }
 }
 async function addKind(page, kind) {
+  await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · 13113) — 버블 줄 절 = Component(챗 = 탭 없음)
   await expect(page.locator('#grd-line-add-kind'), '전제: 「+ 줄 추가」가 패널에 있다').toBeVisible();
   await page.locator('#grd-line-add-kind').selectOption(kind);
   await page.waitForTimeout(120);

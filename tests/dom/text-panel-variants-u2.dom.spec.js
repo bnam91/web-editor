@@ -16,6 +16,8 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { addKind } = require('./_block-roster-294.js');
 const { loadSectionSpec, readPanel, judgePanel } = require('./_panel-sections.js');
+/* ★기대 바뀜(366 C 차례 5 · 현빈 13113 · 근거 지디 차례 5 판정 · 탑) — 말풍선 줄 절(#ln-line-panel)·comp 칸은 Component 탭 · Fill·Appearance 등은 Design 탭 · 탭 줄 없는 패널(챗 등)엔 아무 일 0 */
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
 
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -49,11 +51,14 @@ test('V1 텍스트 — Body 크기 · Tag 모서리 · List 글머리 · 서식 
     expect(await page.evaluate((id) => document.getElementById(id).innerHTML, id), `${btn} 가 글자에 썼다`).not.toBe(before);
   }
   // Tag — 다시 그린 패널에서 모서리
+  await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · 13113) — 종류(kind) = Component
   await page.click('#type-section [data-cls="tb-label"]');
   await expect(page.locator('#label-radius-number')).toBeAttached();
+  await rpTabIf(page, 'design');   // ★기대 바뀜(366 C 차례 5 · 13113) — 모서리 = Appearance(Design)
   await page.fill('#label-radius-number', '12');
   expect(await page.evaluate((s) => document.querySelector(s).style.borderRadius, content(id)), 'Tag 모서리가 먹었다').toBe('12px');
   // List — 글머리 모양
+  await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · 13113) — 종류·글머리 = Component
   await page.click('#type-section [data-cls="tb-bullet"]');
   await expect(page.locator('#bullet-style-section [data-lst="square"]')).toBeAttached();
   await page.click('#bullet-style-section [data-lst="square"]');
@@ -72,6 +77,7 @@ test('V2 아이콘텍스트 — 간격 · 오류 0', async ({ page }) => {
 test('V3 말풍선 — 발신자 토글(줄 없음 · 줄 모드 둘 다) · 오류 0', async ({ page }) => {
   const errs = await scene(page);
   const id = await open(page, 'speech-bubble-block', 'addSpeechBubbleBlock');
+  await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · 13113) — 발신자 = Bubble 절(Component)
   await page.locator('label.ui-check:has(#bubble-show-sender)').click();   /* ★기대 바뀜(현빈 261123 ①②③ · check 부품) — 누르는 자리 = label.ui-check */
   await expect(page.locator(`#${id} .tb-sender-name`), '줄 없음 — 발신자 이름이 섰다').toBeVisible();
   // 줄 모드(D6 — 블럭 단위 글자 절을 숨기는 판)
@@ -80,6 +86,7 @@ test('V3 말풍선 — 발신자 토글(줄 없음 · 줄 모드 둘 다) · 오
   await expect.poll(() => page.evaluate((id) => JSON.parse(document.getElementById(id).dataset.lines || '[]').length, id), '[전제] 줄 모드').toBeGreaterThan(1);
   await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock(id); }, id);
   await expect(page.locator('#bubble-style-section'), '줄 모드에도 Bubble 절').toBeAttached();
+  await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · 13113) — 발신자 = Bubble 절(Component)
   await page.locator('label.ui-check:has(#bubble-show-sender)').click();   /* ★기대 바뀜(현빈 261123 ①②③ · check 부품) — 누르는 자리 = label.ui-check */
   await expect(page.locator(`#${id} .tb-sender-name`), '줄 모드 — 발신자 이름 끔이 먹었다').toBeHidden();
   expect(errs, errs.join(' | ')).toEqual([]);
