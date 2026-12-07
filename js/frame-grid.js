@@ -1059,6 +1059,14 @@ function _onGutterDown(e, host, axis, i) {
   const _hist = window.beginDragHistory?.('그리드 경계');
   const t = _trackGeom(host);
   const sizes = (axis === 'col' ? t.cols : t.rows).slice();
+  /* 레드팀 F5 · 지디 (ㄴ) — 행 바닥 = 끄는 순간 그 행 «내용 최소»(그 행 track 을 잠깐 0 으로 두고 그려진 track 을 잼 · 빈 행은 칸 최소 CSS --fg-cell-min 이 그대로 잡힘) → 모델 = 화면 · 옛 바닥 0 은 내용이 밀어 화면 ≠ 숫자 */
+  let rowFloor = 0;
+  if (axis === 'row') {
+    const tpl0 = host.style.gridTemplateRows, parts = readFrameGrid(host).rows.map((x) => (x === 'auto' ? 'auto' : `minmax(${x}, auto)`));
+    parts[i] = 'auto'; host.style.gridTemplateRows = parts.join(' ');
+    rowFloor = Math.ceil(parseFloat(getComputedStyle(host).gridTemplateRows.split(/\s+/)[i]) || 0);
+    host.style.gridTemplateRows = tpl0;
+  }
   const tr0 = readFrameGrid(host).cols;   // 누를 때 열 글자(12895 ③ⓑ)
   const x0 = e.clientX, y0 = e.clientY;
   const MIN = 20;
@@ -1098,7 +1106,7 @@ function _onGutterDown(e, host, axis, i) {
         window.smartGuideMarkEqual?.(rs);
       } else window.hideSmartGuides?.();
     } else {
-      frameGridSetRowHeight(host, i, Math.max(0, Math.round(sizes[i] + d)));
+      frameGridSetRowHeight(host, i, Math.max(rowFloor, Math.round(sizes[i] + d)));   // F5 바닥 = 내용 최소
     }
     const ov = document.getElementById('ss-handles-overlay');
     if (ov) frameGridHandlesPosition(ov, host);
