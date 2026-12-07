@@ -1,6 +1,8 @@
 /* frame-grid-9470-range-106.dom.spec.js — 현빈 13168 · 시트 0.9.15 106 · 대성 261208(9470 다음다음 판) · 빨강 = 샤샤(13086) · 고침 = 네갭
  *   ① 끌어서 칸 범위 고르기 ② 병합 = 패널 단추 길 ③ [+] = 앞 줄 베끼기(옛 그리드 꼴) · 107 단축키(⌘M · D · 우클릭) = 대기
- *   X1 2×2 · 칸 A(0·0) 가운데에서 누른 채 칸 D(1·1) 가운데로 진짜 끌기 = 네 칸 다 범위(.fg-cell-selected 또는 .selected) · 범위 상자(.grd-range-rect) 하나가 네 칸을 감쌈(±1)
+ *   지디 (ㄱ): 첫 클릭 = 그리드 · 고른 그리드 칸에서 시작 끌기 = 범위 · 안 고른 그리드 = 그리드째 · 칸 안 블럭 위 시작 = 블럭 끌기
+ *   X1 진짜 클릭 한 번 그리드 고름 → 칸 A(0·0) 가운데에서 누른 채 칸 D(1·1) 가운데로 진짜 끌기 = 네 칸 다 범위(.fg-cell-selected 또는 .selected)
+ *   X1b 끄는 동안 범위 상자·칸 표시 보임 · X1c Esc = 범위 풂 · X1d 칸 안 블럭 위 시작 = 블럭 끌기 · X1e [지킴] 안 고른 그리드 = 그리드째 · 범위 상자(.grd-range-rect) 하나가 네 칸을 감쌈(±1)
  *   X2 X1 범위 뒤 우측 패널 «합치기/병합» 단추 진짜 클릭 = 한 칸이 2×2 를 덮음(rs 2 · cs 2) · 진짜 ⌘Z 한 번 = 네 칸
  *   X3 행 1 칸들 꾸밈(data-bg · background) + 행 track 120px 차림 → 그리드 고르고 행 [+](.fg-add[data-axis=row]) 진짜 클릭 = 새 행 track 120px · 새 칸 data-bg 같음(앞 줄 베끼기 · 내용 글은 안 베낌 짐작)
  *   고름 = 칸 빈 곳 진짜 클릭(9470 ①) · ⛔고정 대기 0 */
@@ -30,14 +32,27 @@ async function scene(page, { deco = false } = {}) {
 }
 const cellAt = (page, host, r, c) => page.evaluate(({ host, r, c }) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === r && +x.dataset.gc === c); const b = k.getBoundingClientRect(); return { id: k.id, cx: b.left + b.width / 2, cy: b.top + b.height / 2, l: b.left, t: b.top, r: b.right, b: b.bottom }; }, { host, r, c });
 const model = (page, host) => page.evaluate((host) => { const g = window.readFrameGrid(document.getElementById(host)); return { rows: g.rows, cells: g.cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs, bg: k.el.dataset.bg || '' })) }; }, host);
-async function rangeDrag(page, host) {
-  const A = await cellAt(page, host, 0, 0), D = await cellAt(page, host, 1, 1);
+/* 지디 106 = (ㄱ)(대성 261208): 첫 클릭 = 바깥(그리드) · «고른» 그리드 안 칸에서 시작한 끌기 = 칸 범위 · 안 고른 그리드 끌기 = 그리드째 · 칸 안 블럭 위 시작 = 그 블럭 끌기
+   → 범위 끌기 전에 진짜 클릭 한 번으로 그리드 고름(근거 지디 (ㄱ)) · held = 끄는 동안(놓기 전) 잴 함수 */
+async function pickGridOnce(page, host) {
+  const A = await cellAt(page, host, 0, 1);   // 빈 칸 B1 진짜 클릭 = 그리드
+  await page.mouse.click(A.cx, A.cy); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), '[전제] 진짜 클릭 한 번 = 그리드 고름').toBe(true);
+}
+const rangeNow = (page, host) => page.evaluate((host) => { const ks = [...document.getElementById(host).children].filter((k) => window.isFrameGridCell(k));
+  const rr = document.querySelector('#ss-handles-overlay .grd-range-rect'); const b = rr && rr.getBoundingClientRect();
+  return { inR: ks.filter((k) => k.classList.contains('fg-cell-selected')).length, rect: b && b.width > 0 ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null, dragging: document.querySelector('.dragging')?.id || (document.querySelector('.dragging') ? 'yes' : null) }; }, host);
+async function rangeDrag(page, host, { from = null, held = null, pick = true } = {}) {
+  if (pick) await pickGridOnce(page, host);
+  const A = from || await cellAt(page, host, 0, 0), D = await cellAt(page, host, 1, 1);
   await page.mouse.move(A.cx, A.cy); await page.mouse.down(); await page.mouse.move(A.cx + 8, A.cy + 8, { steps: 3 });
-  await page.mouse.move(D.cx, D.cy, { steps: 12 }); await frames2(page); await page.mouse.up(); await frames2(page);
-  return { A, D };
+  await page.mouse.move(D.cx, D.cy, { steps: 12 }); await frames2(page);
+  const during = held ? await held() : null;
+  await page.mouse.up(); await frames2(page);
+  return { A: await cellAt(page, host, 0, 0), D, during };
 }
 
-test('X1 칸 A → 칸 D 진짜 끌기 = 네 칸 범위 · 범위 상자가 네 칸 감쌈', async ({ page }) => {
+test('X1 진짜 클릭 한 번 그리드 고름 → 칸 A → 칸 D 진짜 끌기 = 네 칸 범위 · 범위 상자가 네 칸 감쌈(근거 지디 (ㄱ))', async ({ page }) => {
   const s = await scene(page);
   const { A, D } = await rangeDrag(page, s.host);
   const got = await page.evaluate((host) => { const ks = [...document.getElementById(host).children].filter((k) => window.isFrameGridCell(k));
@@ -46,6 +61,37 @@ test('X1 칸 A → 칸 D 진짜 끌기 = 네 칸 범위 · 범위 상자가 네 
     return { inR, rect: b ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null }; }, s.host);
   expect(got.inR, `X1 범위 칸 수(받음 ${got.inR})`).toBe(4);
   expect(got.rect && Math.abs(got.rect.l - A.l) <= 1 && Math.abs(got.rect.t - A.t) <= 1 && Math.abs(got.rect.r - D.r) <= 1 && Math.abs(got.rect.b - D.b) <= 1, `X1 범위 상자 ${JSON.stringify(got.rect)}`).toBe(true);
+  expect(s.errs).toEqual([]);
+});
+test('X1b 범위 고르는 중(놓기 전) = 범위 상자 · 칸 선택 표시 바로 보임(그리드째 옮김 아님)', async ({ page }) => {
+  const s = await scene(page);
+  const { during } = await rangeDrag(page, s.host, { held: () => rangeNow(page, s.host) });
+  expect({ rect: !!during.rect, cells: during.inR > 0, notGridMove: during.dragging !== s.host }, `X1b 끄는 동안 ${JSON.stringify(during)}`).toEqual({ rect: true, cells: true, notGridMove: true });
+  expect(s.errs).toEqual([]);
+});
+test('X1c 범위 뒤 진짜 Esc = 범위 풂(칸 선택 0 · 범위 상자 0)', async ({ page }) => {
+  const s = await scene(page);
+  await rangeDrag(page, s.host);
+  expect((await rangeNow(page, s.host)).inR, '[전제] 범위 넷').toBe(4);
+  await page.keyboard.press('Escape'); await frames2(page);
+  const r = await rangeNow(page, s.host);
+  expect({ inR: r.inR, rect: r.rect }, 'X1c Esc').toEqual({ inR: 0, rect: null });
+  expect(s.errs).toEqual([]);
+});
+test('X1d 고른 그리드 · 칸 안 블럭 위에서 시작한 끌기 = 그 블럭 끌기(범위 아님)', async ({ page }) => {
+  const s = await scene(page);
+  await page.evaluate((host) => { const h = document.getElementById(host), sec = h.closest('.section-block'), a = [...h.children].find((k) => window.isFrameGridCell(k) && k.dataset.gr === '0' && k.dataset.gc === '0');
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = a; window.addTextBlock('body', { content: '칸 글' }); [...a.querySelectorAll('.text-block')].pop().id = 'tA'; window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; }, s.host);
+  await settle(page);
+  const t = await waitStableRect(page, '#tA');
+  const { during } = await rangeDrag(page, s.host, { from: { cx: t.cx, cy: t.cy }, held: () => page.evaluate(() => ({ inR: document.querySelectorAll('.fg-cell-selected').length, dragTA: !!document.getElementById('tA').closest('.dragging') })) });
+  expect(during, 'X1d 블럭 끌기 · 범위 0').toEqual({ inR: 0, dragTA: true });
+  expect(s.errs).toEqual([]);
+});
+test('X1e [지킴] 안 고른 그리드 칸에서 끌기 = 그리드째(범위 0)', async ({ page }) => {
+  const s = await scene(page);
+  const { during } = await rangeDrag(page, s.host, { pick: false, held: () => page.evaluate((host) => ({ inR: document.querySelectorAll('.fg-cell-selected').length, hostDrag: !!document.getElementById(host).closest('.dragging') || document.querySelector('.dragging')?.contains(document.getElementById(host)) === true }), s.host) });
+  expect(during, 'X1e 그리드째 · 범위 0').toEqual({ inR: 0, hostDrag: true });
   expect(s.errs).toEqual([]);
 });
 test('X2 범위 뒤 패널 «합치기/병합» 단추 진짜 클릭 = 한 칸이 2×2 · 진짜 ⌘Z 한 번 = 네 칸', async ({ page }) => {
