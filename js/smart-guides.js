@@ -404,3 +404,79 @@ function _computeSpacingGuides(elL, elR, elT, elB, siblings, frameW, frameH, toV
 /* t13D-04 — 섹션 오버레이 끌기(overlay-float.js)도 같은 가이드를 쓴다. 그 모듈은 «순수 import 만» 규칙(DOM 하네스가 그래프를 그대로 서빙)이라
    import 대신 이 전역으로 부른다 — 하네스엔 이 모듈이 없어 종전대로(가이드 없음). */
 if (typeof window !== 'undefined') window.SmartGuides = { snapPosition, showGuides, hideGuides };
+
+/* ── 새 그리드 칸 자석(현빈 13125 · 시트 0.9.15 NEWGRID-CELL-TEXT-MAGNET-SNAP-01 · 지디 안 OK 261208) ──
+   칸 안 글 블럭을 끌 때(HTML5 끌기) 블럭 상자의 변·가운데가 칸 안쪽(패딩 뺀) 왼·가운데·오른 / 위·가운데·아래 선에서 화면 8px 안이면 붙음.
+   칸은 흐름 배치라 좌표가 아니라 «정렬 값»으로 붙음 — 가로 = 블럭 align-self · 세로 = 칸 justify-content(블럭 하나일 때만). ⌥ = 끔. 선 = 위 smart-guide 꼴. */
+export const CELL_SNAP_SCREEN_PX = 8;   // 화면 px(= 8 ÷ scale 캔버스 px) — 줌 40% 에서도 손에 붙는 거리(지디 ⓑ)
+const _CELL_DECO = '.fg-lines, .sec-bg-clip, .drop-indicator';
+export const cellMagnet = {
+  _s: null,
+  start(block, cell, ev) {
+    const r = block.getBoundingClientRect();
+    const kids = [...cell.children].filter((k) => !k.matches(_CELL_DECO));
+    this._s = { block, cell, ox: ev.clientX - r.left, oy: ev.clientY - r.top, w: r.width, h: r.height, single: kids.length === 1, h1: null, v1: null };
+  },
+  over(ev) {
+    const s = this._s; if (!s) return;
+    hideGuides(); s.h1 = s.v1 = null;
+    if (ev.altKey || !s.cell.isConnected) return;
+    const cr = s.cell.getBoundingClientRect(); if (!(cr.width > 0)) return;
+    const cs = getComputedStyle(s.cell), sc = cr.width / (s.cell.offsetWidth || cr.width);
+    const L = cr.left + parseFloat(cs.paddingLeft) * sc, R = cr.right - parseFloat(cs.paddingRight) * sc;
+    const T = cr.top + parseFloat(cs.paddingTop) * sc, B = cr.bottom - parseFloat(cs.paddingBottom) * sc;
+    const l = ev.clientX - s.ox, t = ev.clientY - s.oy;
+    if (ev.clientX < cr.left || ev.clientX > cr.right || ev.clientY < cr.top || ev.clientY > cr.bottom) return;   // 칸 밖 = 자석 0(빼기·다른 칸 넣기는 옛 길)
+    const pick = (cands) => cands.reduce((b, c) => (c.d < b.d ? c : b), { d: CELL_SNAP_SCREEN_PX + 0.001 });
+    const hx = pick([{ v: 'flex-start', d: Math.abs(l - L), x: L }, { v: 'center', d: Math.abs(l + s.w / 2 - (L + R) / 2), x: (L + R) / 2 }, { v: 'flex-end', d: Math.abs(R - (l + s.w)), x: R }]);
+    const vy = s.single ? pick([{ v: 'flex-start', d: Math.abs(t - T), y: T }, { v: 'center', d: Math.abs(t + s.h / 2 - (T + B) / 2), y: (T + B) / 2 }, { v: 'flex-end', d: Math.abs(B - (t + s.h)), y: B }]) : { d: Infinity };
+    const ov = _getOverlay(); const or = ov?.getBoundingClientRect(); const os = ov && ov.offsetWidth ? or.width / ov.offsetWidth : 1;
+    const put = (dir, x, y, len) => { if (!ov) return; const g = _createGuideLine(dir, (x - or.left) / os, (y - or.top) / os, len / os); ov.appendChild(g); _activeGuides.push(g); };
+    if (hx.v) { s.h1 = hx.v; put('vertical', hx.x, T, B - T); }
+    if (vy.v) { s.v1 = vy.v; put('horizontal', L, vy.y, R - L); }
+  },
+  /* 현빈 13131 94 — 칸 안 블럭 크기 늘리기(모서리·변 손잡이) 중 끄는 변이 칸 안쪽 변·가운데 선에서 화면 8px 안이면 붙음 · 붙은 너비·높이 px 만(정렬 손 0)
+     apply(w,h) = 그 크기를 블럭에 씀(손잡이 길마다 쓰는 법이 달라 부르는 쪽이 줌). 정렬(가운데·끝)에 따라 변이 크기 1 에 얼마나 움직이는지 다르므로 «재서» 맞춤.
+     돌려줌 = 쓴 {w,h}(붙었으면 고친 값) · 칸 밖·⌥ 이면 손 0 */
+  resizeSnap(block, dir, w, h, alt, apply) {
+    hideGuides();
+    const cell = block.parentElement?.closest('[data-grid-cell="true"]');
+    if (alt || !cell) return { w, h };
+    const cr = cell.getBoundingClientRect(); if (!(cr.width > 0)) return { w, h };
+    const cs = getComputedStyle(cell), sc = cr.width / (cell.offsetWidth || cr.width);
+    const L = cr.left + parseFloat(cs.paddingLeft) * sc, R = cr.right - parseFloat(cs.paddingRight) * sc;
+    const T = cr.top + parseFloat(cs.paddingTop) * sc, B = cr.bottom - parseFloat(cs.paddingBottom) * sc;
+    const ov = _getOverlay(); const or = ov?.getBoundingClientRect(); const os = ov && ov.offsetWidth ? or.width / ov.offsetWidth : 1;
+    const put = (dir2, x, y, len) => { if (!ov) return; const g = _createGuideLine(dir2, (x - or.left) / os, (y - or.top) / os, len / os); ov.appendChild(g); _activeGuides.push(g); };
+    const axes = [];
+    if (dir.includes('e')) axes.push({ k: 'w', side: 'right', lines: [R, (L + R) / 2] });
+    if (dir.includes('w')) axes.push({ k: 'w', side: 'left', lines: [L, (L + R) / 2] });
+    if (dir.includes('s')) axes.push({ k: 'h', side: 'bottom', lines: [B, (T + B) / 2] });
+    if (dir.includes('n')) axes.push({ k: 'h', side: 'top', lines: [T, (T + B) / 2] });
+    let out = { w, h };
+    for (const ax of axes) {
+      apply(out.w, out.h);
+      const e1 = block.getBoundingClientRect()[ax.side];
+      const best = ax.lines.map((v) => ({ v, d: v - e1 })).reduce((b, c) => (Math.abs(c.d) < Math.abs(b.d) ? c : b));
+      if (Math.abs(best.d) > CELL_SNAP_SCREEN_PX) continue;
+      const step = 8, probe = { ...out, [ax.k]: out[ax.k] + step };
+      apply(probe.w, probe.h);
+      const m = (block.getBoundingClientRect()[ax.side] - e1) / step;   // 크기 1(캔버스 px)당 이 변의 화면 이동
+      apply(out.w, out.h);
+      if (Math.abs(m) < 0.05) continue;   // 이 정렬에선 이 변이 안 움직임 = 붙일 수 없음
+      out = { ...out, [ax.k]: Math.round(out[ax.k] + best.d / m) };
+      if (ax.k === 'w') put('vertical', best.v, T, B - T); else put('horizontal', L, best.v, R - L);
+    }
+    apply(out.w, out.h);
+    return out;
+  },
+  /* 놓은 뒤(dragend) — 붙은 값 저장 · 블럭이 여전히 그 칸 안일 때만 · 바뀐 게 있으면 true */
+  end() {
+    const s = this._s; this._s = null; hideGuides();
+    if (!s || !s.block.isConnected || s.block.parentElement?.closest('[data-grid-cell="true"]') !== s.cell) return false;
+    let ch = false;
+    if (s.h1 && s.block.style.alignSelf !== s.h1) { s.block.style.alignSelf = s.h1; ch = true; }
+    if (s.v1 && s.cell.dataset.justifyContent !== s.v1) { s.cell.style.justifyContent = s.v1; s.cell.dataset.justifyContent = s.v1; ch = true; }
+    return ch;
+  },
+};

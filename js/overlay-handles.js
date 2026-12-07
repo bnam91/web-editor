@@ -1109,6 +1109,11 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
       if (dir.includes('n')) newH = Math.max(40, startH - dy);
     }
     newW = Math.round(newW); newH = Math.round(newH);
+    /* 현빈 13131 94 — 칸 안 에셋 크기 늘리기 = 칸 자석(끄는 변 → 칸 안쪽 변·가운데 선 · 화면 8px · ⌥ 끔 · px 만 · 정렬 손 0) */
+    if (!_anchor0 && ab.parentElement?.closest('[data-grid-cell="true"]')) {
+      const _sn = window.cellMagnetResize?.(ab, dir, newW, newH, ev.altKey, (w, h) => { ab.style.width = w + 'px'; ab.style.marginLeft = ''; ab.style.marginRight = ''; ab.style.height = h + 'px'; });
+      if (_sn) { newW = _sn.w; newH = _sn.h; }
+    }
     // 최대폭 복귀 시 ''로 지우면 패딩제외(full-bleed)의 calc()가 사라진다 → 공유 헬퍼로 복원 (08-27)
     /* 폭+음수마진 «세트»로 — 양방향 다(prop-page.js applyAssetWidth). width 단독이면
        최대폭 쪽은 우측이 잘리고, 줄이는 쪽은 풀블리드 음수마진이 남는다(2026-09-20 QA). */
@@ -1132,6 +1137,7 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
   function onUp() {
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
+    window.hideSmartGuides?.();   // 13131 94 칸 자석 선 걷음
     /* ★끝 상태를 찍는다(기존 호출 유지). 시작 상태는 onMove 의 arm() 이 찍는다 —
        드래그는 «양쪽 끝»을 다 남겨야 어느 이웃 규약을 만나도 표본이 안 빈다(js/drag-history.js). */
     window.pushHistory?.();
