@@ -421,8 +421,8 @@ function _renderAutoPanel(ss) {
         <span class="prop-label">열</span><input type="number" class="prop-number" id="ss-grid-cols" min="1" max="8" value="${_gm.cols.length}" title="열 수(1~8)">
         <span class="prop-label">행</span><input type="number" class="prop-number" id="ss-grid-rows" min="1" max="8" value="${_gm.rows.length}" title="행 수(1~8)">
       </div>
-      ${sliderRowHTML('열 간격', 'ss-grid-colgap-slider', 'ss-grid-colgap', { min: 0, max: 200, step: 2, value: _gm.colGap })}
-      ${sliderRowHTML('행 간격', 'ss-grid-rowgap-slider', 'ss-grid-rowgap', { min: 0, max: 200, step: 2, value: _gm.rowGap })}
+      ${sliderRowHTML('열 간격', 'ss-grid-colgap-slider', 'ss-grid-colgap', { min: -50, max: 200, step: 2, value: _gm.colGap })}
+      ${sliderRowHTML('행 간격', 'ss-grid-rowgap-slider', 'ss-grid-rowgap', { min: -50, max: 200, step: 2, value: _gm.rowGap })}
       <div class="prop-row" style="gap:var(--ui-space-1_5);">
         <span class="prop-label">열 비율</span><input type="text" class="prop-input" id="ss-grid-ratio" placeholder="1:1" title="예: 1:2:1 → 25/50/25% (열 수와 같은 개수 · fr)" value="${_gm.cols.map(t => (/fr$/.test(t) ? parseFloat(t) : t)).join(':')}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
       <button type="button" class="prop-action-btn secondary" id="ss-grid-ratio-reset" title="모든 열 같은 너비(옛 그리드 «균등»)" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);flex:0 0 auto;">균등</button>

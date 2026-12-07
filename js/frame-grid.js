@@ -17,6 +17,7 @@ import { insertAfterSelected } from './drag-utils.js';
 import { makeFrameBlock, makeTextBlock } from './block-factory.js';
 
 export const FRAME_GRID_MAX = 8;            // 열·행 상한 — 옛 그리드와 같다(D6 «같은 기능»). 칸당 블럭·깊이 한도는 1단계 측정 뒤.
+export const FRAME_GRID_GAP_MIN = -50;      // 현빈 13160 · 지디 103 — 음수 간격 −50 까지(옛 grid-block.js:202·206 과 같은 바닥) · 저장 = 같은 키에 숫자만
 export const FRAME_GRID_GAP_MAX = 200;      // 옛 GRID_GAP_MAX 와 같다. 음수 간격은 P3(변환) 결정 — 1단계는 0 이상만.
 export const FRAME_GRID_CELL_MIN_H = 72;    // 빈 칸·새 그리드 빈 행·[+] 새 행 최소 높이 한 값(현빈 12688 → 9470 ③ 지디 261207 · 8 배수 · 옛 기본 칸 실측 35.2 본문 한 줄 → 두 줄 · 옛 14 = GRID_EMPTY_CELL_MIN_H) — 옛 문서의 14·40px 는 로드 때 안 고침(D1)
 export const FRAME_GRID_NEW_GAP = 24;       // 처음 넣을 때(opts 없음 = 단추) 칼럼·행 간격 — 옛 GRID_DEFAULTS.gap(grid-block.js:71 · _gridGaps 가 둘 다 legacy gap) · 현빈 9470 ② · 12788
@@ -44,7 +45,7 @@ function _rowTrack(v) {
   const m = TRACK_RE.exec(String(v).trim());
   return m && m[2] === 'px' ? `${Number(m[1])}px` : null;
 }
-const _gap = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(FRAME_GRID_GAP_MAX, Math.round(n))) : 0; };
+const _gap = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.max(FRAME_GRID_GAP_MIN, Math.min(FRAME_GRID_GAP_MAX, Math.round(n))) : 0; };
 const _json = (s, d) => { try { const v = JSON.parse(s); return Array.isArray(v) ? v : d; } catch (_) { return d; } };
 
 /** 호스트 dataset → 모델. 칸 = 호스트의 직계 칸 프레임(DOM 순서). */
@@ -83,8 +84,10 @@ export function applyFrameGrid(host) {
   s.display = 'grid';
   s.gridTemplateColumns = g.cols.join(' ');
   s.gridTemplateRows = g.rows.map(t => (t === 'auto' ? 'auto' : `minmax(${t}, auto)`)).join(' ');   // 행 px = «최소 높이»(옛 그리드와 같은 뜻)
-  s.columnGap = g.colGap + 'px';
-  s.rowGap = g.rowGap + 'px';
+  /* 13160 음수 간격 — CSS gap 은 음수 불가 → gap 0 + 칸마다 겹침 보정(n 열 · 겹침 o · 시작 열 c · span cs: margin-left −c·o/n · 너비 +(n−cs)·o/n = 이웃끼리 정확히 o 겹침 · 전체 너비 그대로)
+     ★보정 style 은 저장 안 함(section-serialize.js frameGridStripNegGap) — 다시 열 때 이 함수가 다시 건다(지디 103 ③) */
+  s.columnGap = Math.max(0, g.colGap) + 'px';
+  s.rowGap = Math.max(0, g.rowGap) + 'px';
   s.minHeight = '0px';   // .frame-block 기본 min-height:60 을 푼다(빈 그리드도 칸 높이만큼)
   s.setProperty('--fg-cell-min', FRAME_GRID_CELL_MIN_H + 'px');   // 9470 ③ 지디 261207 — 최소는 «빈 칸만»(css/editor-blocks.css 빈 칸 규칙) · 글 든 칸 = 내용 높이(변환 겉 같음)
   for (const k of g.cells) {
@@ -92,6 +95,9 @@ export function applyFrameGrid(host) {
     cs.gridRow = `${k.r + 1} / span ${k.rs}`;
     cs.gridColumn = `${k.c + 1} / span ${k.cs}`;
     cs.minWidth = '0px';
+    const nC = g.cols.length, nR = g.rows.length, oC = Math.max(0, -g.colGap), oR = Math.max(0, -g.rowGap);
+    cs.marginLeft = oC ? `${-(k.c * oC / nC)}px` : ''; cs.width = oC ? `calc(100% + ${(nC - k.cs) * oC / nC}px)` : '';
+    cs.marginTop = oR ? `${-(k.r * oR / nR)}px` : ''; cs.height = oR ? `calc(100% + ${(nR - k.rs) * oR / nR}px)` : '';
     cs.minHeight = '';   // 옛 판이 칸마다 박던 인라인 최소(14·40)는 이 그리드를 다시 그릴 때 걷는다(로드만으로는 안 고침 · D1) — 최소는 CSS 빈 칸 규칙 하나
   }
   frameGridLinesSync(host);
@@ -105,6 +111,14 @@ export function applyFrameGrid(host) {
            outer:{sides:[t,r,b,l],w,color,style} }  그리드 바깥 선(옛 blockOutline 변별)
    층은 저장·복사·HTML 에서 걷히고(section-serialize 임시 DOM 명부) 로드·⌘Z(rebindAll)·applyFrameGrid·크기 바뀜 때 다시 그린다.
    ⛔«호스트 직속 = 칸뿐» 가드가 층을 볼 땐 isGridLinesLayer 하나로 거른다(자리마다 따로 쓰지 않는다). */
+/* 13160 — 저장·복사 html 에서 음수 간격 보정 style 을 걷음(파생 · 다시 열 때 applyFrameGrid 가 다시 검 · 지디 103 ③ «두 번 먹음» 막음) */
+export function frameGridStripNegGap(root) {
+  root.querySelectorAll?.('[data-layout="grid"]').forEach((h) => {
+    const nc = +h.dataset.gridColGap < 0, nr = +h.dataset.gridRowGap < 0; if (!nc && !nr) return;
+    [...h.children].forEach((k) => { if (k.dataset?.gridCell !== 'true') return; if (nc) { k.style.marginLeft = ''; k.style.width = ''; } if (nr) { k.style.marginTop = ''; k.style.height = ''; } });
+    h.style.columnGap = ''; h.style.rowGap = '';
+  });
+}
 export const isGridLinesLayer = (el) => !!(el && el.classList && el.classList.contains('fg-lines'));
 export function readFrameGridLines(host) {
   let m = null; try { m = JSON.parse(host?.dataset?.gridLines || 'null'); } catch (_) {}
@@ -1078,5 +1092,5 @@ export function addFrameGrid(opts) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }
