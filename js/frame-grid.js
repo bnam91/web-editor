@@ -692,7 +692,7 @@ function _onBandDown(e, host, axis, from) {
   const onKey = (ev) => { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopImmediatePropagation(); cleanup(); };
   const onUp = () => {
     cleanup();
-    if (!dragging) { _bandSel = { host, axis, i: from }; _refreshHandles(host); return; }
+    if (!dragging) { _bandSel = { host, axis, i: from }; _refreshHandles(host); if (host.classList.contains('selected')) window.showFrameProperties?.(host); return; }   // 12818 ⓒ — 패널 = 그 열 비율/그 행 높이
     if (slot === null) return;
     const to = slot > from ? slot - 1 : slot;
     if (to === from) return;
@@ -719,7 +719,7 @@ function _onBandKey(e) {
   /* 대조표 ⑸(#47·#48 · 지디 261207) — 고른 머리띠 위 ⌘X·⌘C 가 고른 호스트로 흘러 그리드 통째를 자르거나 담았다(데이터 잃음) → 옛처럼 삼키고 토스트(prop-grid.js:700 · editor.js:2332)
      12795 — Esc 첫 번 = 머리띠 고름만 풂(옛 editor.js:3487 첫 Esc = 범위만) · 그리드 고름 그대로 */
   if (cut || copy) { window.showToast?.(cut ? '칸 범위 지우기·잘라내기는 아직 안 돼요' : '행·열 복사는 아직 안 돼요 — 칸을 골라 ⌘C 해 주세요'); return; }
-  if (esc) { _bandSel = null; _refreshHandles(host); return; }
+  if (esc) { _bandSel = null; _refreshHandles(host); if (host.classList.contains('selected')) window.showFrameProperties?.(host); return; }
   const n = (axis === 'col' ? readFrameGrid(host).cols : readFrameGrid(host).rows).length;
   if (n <= 1) { window.showToast?.(axis === 'col' ? '마지막 열은 지울 수 없어요' : '마지막 행은 지울 수 없어요'); return; }
   window.ensureHistoryCheckpoint?.('그리드 행·열 지우기 전');
@@ -731,7 +731,7 @@ function _onBandKey(e) {
   if (host.classList.contains('selected')) window.showFrameProperties?.(host);
 }
 function _onAnyDown(e) {   // 머리띠 밖을 누르면 머리띠 고름을 푼다
-  if (!_bandSel || e.target?.closest?.('.fg-band')) return;
+  if (!_bandSel || e.target?.closest?.('.fg-band, #panel-right')) return;   // 12818 — 패널(그 열 비율·그 행 높이 칸) 누름은 고름을 안 푼다
   const h = _bandSel.host; _bandSel = null;
   document.querySelectorAll('#ss-handles-overlay > .fg-range').forEach((b) => b.remove());
   if (h?.isConnected) { const ov = document.getElementById('ss-handles-overlay'); if (ov) frameGridHandlesPosition(ov, h); }
@@ -853,6 +853,8 @@ function _pickFrame(f) {
   window.showFrameProperties?.(f);
 }
 /** 대조표 ⑶(#9 · 지디 261207) — Esc 한 겹 올라가기(editor.js Esc 가 deselectAll 직전에 부름) · 칸 안 블럭 → 그 칸 · 칸 → 그리드 · 그리드·그 밖 = false(옛대로 풂) · 경로(#gf-path)와 같은 단계 셈 */
+/** 12818 ⓒ — 지금 고른 머리띠 { host, axis, i } | null(패널이 «고른 것 따라» 그린다) */
+export const frameGridBandSel = () => (_bandSel && _bandSel.host?.isConnected ? { ..._bandSel } : null);
 export function frameGridEscUp() {
   const segs = _pathSegs(); if (segs.length < 3) return false;
   const leaf = segs[segs.length - 1];
@@ -982,5 +984,5 @@ export function addFrameGrid(opts) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }

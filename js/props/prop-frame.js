@@ -5,7 +5,7 @@ import { propPanel } from '../globals.js';
 import { syncFrameBgVars, frameBgSize, applyFrameBgImageInline, setFrameBgOpacity } from '../frame-bg.js';
 import { clipsContent } from '../clip-content.js';   /* ★★켬 판정의 ★단 한 자리(2026-10-10 c2 · 지디 ㉠) */   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { bindSlider, alignBtn, blockHeaderHTML, sliderRowHTML, overlayToggleBtnHTML, rotRowHTML, wireRotRow, animGifBtnHTML, wireAnimGifBtn } from './_helpers.js';
+import { bindSlider, alignBtn, blockHeaderHTML, sliderRowHTML, overlayToggleBtnHTML, rotRowHTML, wireRotRow, animGifBtnHTML, wireAnimGifBtn, buildGridPicker } from './_helpers.js';
 import { applyFrameTransform, frameAlignOffset, framePadding, applyFrameHAlignToChild } from '../frame-geometry.js';
 import { isShapeFrame as _isShapeFrameEl } from '../shape-frame.js';
 /* 버즈(1012t1Z5) — 버즈 표식 프레임이면 머리 바로 뒤에 「Buzz」 절을 그린다(절의 마크업 · 배선은 그 파일의 것). */
@@ -402,7 +402,21 @@ function _renderAutoPanel(ss) {
       + row('row', '행 사이', m.row, rule('row', m.row))
       + row('outer', '바깥 선', m.outer, sty('outer', m.outer?.style) + ['위', '오른', '아래', '왼'].map((t, i) => `<label style="font-size:var(--ui-fs-base);display:inline-flex;align-items:center;gap:var(--ui-space-0_5);"><input type="checkbox" id="ss-gl-outer-s${i}"${sd[i] ? ' checked' : ''}>${t}</label>`).join(''));
   };
-  const _gridHostHtml = _gm ? `
+  /* 12818 ⓒ(현빈 · 대성 261207) — 탭 없이 «고른 것 따라»: 머리띠를 고르면 그 열 비율 / 그 행 높이 하나만(옛 data-scope col·row 줄) · 그 밖(그리드 고름) = 블록 칸 */
+  const _band = _gm && window.frameGridBandSel?.()?.host === ss ? window.frameGridBandSel() : null;
+  const _bandHtml = !_band ? '' : _band.axis === 'col' ? `
+      <div class="prop-row" style="gap:var(--ui-space-1_5);">
+        <span class="prop-label" id="ss-grid-band-lab">${_band.i + 1}열 비율</span><input type="number" class="prop-number" id="ss-grid-band-colw" min="0.1" max="100" step="0.1" value="${parseFloat(_gm.cols[_band.i]) || 1}" title="이 열의 너비 비율(fr · 다른 열은 그대로)">
+      </div>` : `
+      <div class="prop-row" style="gap:var(--ui-space-1_5);">
+        <span class="prop-label" id="ss-grid-band-lab">${_band.i + 1}행 높이</span><input type="number" class="prop-number" id="ss-grid-band-rowh" min="0" max="3000" placeholder="auto" value="${_gm.rows[_band.i] === 'auto' ? '' : parseFloat(_gm.rows[_band.i])}" title="이 행 최소 높이(px · 비우면 auto)">
+      </div>`;
+  const _gridHostHtml = _band ? _bandHtml : _gm ? `
+      <div class="prop-row" style="flex-direction:column;align-items:stretch;gap:var(--ui-space-1);">
+        <span class="prop-label">Grid (${_gm.cols.length}×${_gm.rows.length}) — 칸 수 바꾸기</span>
+        <div class="grid-picker" id="ss-grid-picker"></div>
+        <div class="grid-picker-label" id="ss-grid-picker-label">—</div>
+      </div>
       <div class="prop-row" style="gap:var(--ui-space-1_5);">
         <span class="prop-label">열</span><input type="number" class="prop-number" id="ss-grid-cols" min="1" max="8" value="${_gm.cols.length}" title="열 수(1~8)">
         <span class="prop-label">행</span><input type="number" class="prop-number" id="ss-grid-rows" min="1" max="8" value="${_gm.rows.length}" title="행 수(1~8)">
@@ -411,6 +425,7 @@ function _renderAutoPanel(ss) {
       ${sliderRowHTML('행 간격', 'ss-grid-rowgap-slider', 'ss-grid-rowgap', { min: 0, max: 200, step: 2, value: _gm.rowGap })}
       <div class="prop-row" style="gap:var(--ui-space-1_5);">
         <span class="prop-label">열 비율</span><input type="text" class="prop-input" id="ss-grid-ratio" placeholder="1:1" title="예: 1:2:1 → 25/50/25% (열 수와 같은 개수 · fr)" value="${_gm.cols.map(t => (/fr$/.test(t) ? parseFloat(t) : t)).join(':')}" style="flex:1 1 0;min-width:0;font-size:var(--ui-fs-base);height:var(--ui-input-h);">
+      <button type="button" class="prop-action-btn secondary" id="ss-grid-ratio-reset" title="모든 열 같은 너비(옛 그리드 «균등»)" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);flex:0 0 auto;">균등</button>
       </div>
       <div class="prop-row" style="gap:var(--ui-space-1);flex-wrap:wrap;">
         <span class="prop-label">행 높이</span>${_gm.rows.map((t, r) => `<input type="number" class="prop-number" id="ss-grid-rowh-${r}" min="0" max="3000" placeholder="auto" title="${r + 1}행 최소 높이(px · 비우면 auto)" value="${t === 'auto' ? '' : parseFloat(t)}" style="width:calc(var(--ui-input-h) + var(--ui-space-4) + var(--ui-space-3));">`).join('')}
@@ -886,6 +901,18 @@ function _renderAutoPanel(ss) {
       if (r && r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
     });
     document.getElementById('ss-grid-cols')?.addEventListener('change', (e) => _resize(parseInt(e.target.value), window.readFrameGrid(ss).rows.length));
+    /* 12818 ⓐ 옛 피커(prop-grid.js:4205 buildGridPicker 같은 부품) · 바꾼 뒤 = [+] 와 같은 뒷정리(손잡이 다시 · 패널 다시) */
+    const _after = () => { const ov = document.getElementById('ss-handles-overlay'); if (ov) { window.frameGridHandlesRemove?.(ov); window.frameGridHandlesCreate?.(ov, ss); window.frameGridHandlesPosition?.(ov, ss); } showFrameProperties(ss); };
+    buildGridPicker(document.getElementById('ss-grid-picker'), document.getElementById('ss-grid-picker-label'), (C, R) => { _resize(C, R); _after(); },
+      { max: 8, maxRows: 8, minCols: 1, minRows: 1, cur: { cols: _gm.cols.length, rows: _gm.rows.length } });
+    /* 12818 ⓑ 균등(옛 #grd-col-ratio-reset) */
+    document.getElementById('ss-grid-ratio-reset')?.addEventListener('click', () => { _commit('그리드 열 비율', () => window.frameGridSetColRatio?.(ss, _gm.cols.map(() => 1).join(':'))); showFrameProperties(ss); });
+    /* 12818 ⓒ 머리띠 고른 패널 — 그 열 비율 / 그 행 높이 */
+    document.getElementById('ss-grid-band-colw')?.addEventListener('change', (e) => _commit('그리드 열 비율', () => {
+      const w = window.readFrameGrid(ss).cols.map((t) => (/fr$/.test(t) ? parseFloat(t) : 1)); const v = parseFloat(e.target.value);
+      if (_band && Number.isFinite(v) && v > 0) { w[_band.i] = v; window.frameGridSetColRatio?.(ss, w.join(':')); }
+    }));
+    document.getElementById('ss-grid-band-rowh')?.addEventListener('change', (e) => _commit('그리드 행 높이', () => { if (_band) window.frameGridSetRowHeight?.(ss, _band.i, e.target.value); }));
     document.getElementById('ss-grid-rows')?.addEventListener('change', (e) => _resize(window.readFrameGrid(ss).cols.length, parseInt(e.target.value)));
     document.getElementById('ss-grid-ratio')?.addEventListener('change', (e) => _commit('그리드 열 비율', () => {
       if (!window.frameGridSetColRatio?.(ss, e.target.value)) { e.target.value = window.readFrameGrid(ss).cols.map((t) => (/fr$/.test(t) ? parseFloat(t) : t)).join(':'); window.showToast?.('열 비율은 열 수만큼 «1:2:1» 꼴로 적어 주세요'); }
