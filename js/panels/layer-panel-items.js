@@ -824,9 +824,19 @@ function makeLayerGridItem(block, dragTarget, sec, depth = 1, appendRowFn) {
    섹션 줄 목록 놓기(layer-panel.js)는 섹션 «직속» 줄 사이·sectionInner 만 받아 칸 밖 빼기만 됐다. 표시 = 캔버스 칸 끌기와 같은 .fg-layer-drop(frame-grid.js 12248 ⓓ).
    ⛔오버레이 글·제 조상(칸·호스트)을 끈 것은 안 받는다 → 섹션 놓기로 흘린다(stopPropagation 안 함). */
 function _bindGridCellDrop(cell, rowEl, listEl) {
+  if (window.frameGridHasMerges?.(cell.parentElement)) rowEl.title = '합친 칸이 있으면 핸들로 옮겨요';   // 13141 100 — 합친 칸 그리드는 칸 줄 끌기 막음 · 까닭
   const units = () => (window.layerMultiDragTargets?.length > 1 ? [...window.layerMultiDragTargets] : [window.layerDragSrc?._dragTarget]).filter(Boolean);
-  const ok = () => { const u = units(); return u.length > 0 && u.every((el) => !el.contains(cell) && !el.classList.contains('overlay-tb') && !el.closest('.asset-overlay')); };
+  const ok = () => { const u = units(); return u.length > 0 && u.every((el) => !el.contains(cell) && el.dataset?.gridCell !== 'true' && !el.classList.contains('overlay-tb') && !el.closest('.asset-overlay')); };   // 칸은 칸 안에 안 넣음(13141 = 위 자리 다시 채움)
   const unmark = () => document.querySelectorAll('#layer-panel-body .fg-layer-drop').forEach((r) => r.classList.remove('fg-layer-drop'));
+  /* 13141 100 — 끈 것이 같은 그리드의 칸 하나면 «넣기»가 아니라 자리 다시 채움(줄 아래 반 = 그 뒤 · 위 반 = 그 앞) */
+  const dragCellOf = () => { const u = units(); return u.length === 1 && u[0] !== cell && u[0].dataset?.gridCell === 'true' && u[0].parentElement === cell.parentElement ? u[0] : null; };
+  rowEl.addEventListener('drop', (e) => {
+    const dc = dragCellOf(); if (!dc) return;
+    e.preventDefault(); e.stopImmediatePropagation(); unmark(); window.clearLayerIndicators();
+    const r = rowEl.getBoundingClientRect();
+    if (window.frameGridReflowCells?.(cell.parentElement, dc, cell, e.clientY > r.top + r.height / 2)) { window.buildLayerPanel(); window.pushHistory?.('칸 순서'); }
+    window.layerDragSrc = null; window.layerMultiDragTargets = null;
+  }, true);
   const drop = (e, ref) => {
     unmark();
     if (!ok()) return;
@@ -936,7 +946,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
   });
   wrapper.addEventListener('dragstart', e => {
     e.stopPropagation();
-    if (ssEl.dataset.gridCell === 'true') { e.preventDefault(); return; }   // 그리드 칸은 자리다 — 줄 끌기로 빼지 않는다(P2a H2 · 슬라이드 칸은 레이어에 안 나옴)
+    if (ssEl.dataset.gridCell === 'true' && window.frameGridHasMerges?.(ssEl.parentElement)) { e.preventDefault(); return; }   // 13141 100 — 칸 줄 끌기 = 자리 다시 채움 · 합친 칸 그리드만 막음(옛 P2a H2 = 늘 막음)
     window.layerDragSrc = wrapper;
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
@@ -1024,7 +1034,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
     });
     header.addEventListener('dragstart', e => {
       e.stopPropagation();
-      if (ssEl.dataset.gridCell === 'true') { e.preventDefault(); return; }   // P2a H2(위와 같은 까닭)
+      if (ssEl.dataset.gridCell === 'true' && window.frameGridHasMerges?.(ssEl.parentElement)) { e.preventDefault(); return; }   // 13141 100(위와 같은 까닭)
       window.layerDragSrc = group;
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', '');

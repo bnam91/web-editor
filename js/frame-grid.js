@@ -453,6 +453,22 @@ export function frameGridMoveTrack(host, axis, from, to) {
   window.buildLayerPanel?.(); window.scheduleAutoSave?.();
   return { ok: true };
 }
+/* 현빈 13141 · 지디 100 판정(미카사 Figma 실측) — 레이어 칸 줄 끌기 = 칸들이 «읽는 순서»(왼→오 · 위→아래)로 자리 다시 채움(맞바꿈 아님) · 칸 안 블럭은 칸 따라감
+   합친 칸(span)이 있으면 막음(false) · 저장 = 칸 gr·gc 만 바뀜(저장 꼴 같음) · 이름은 99 자동 이름이라 읽을 때 다시 매김 · 이력은 부르는 쪽 한 칸 */
+export const frameGridHasMerges = (host) => readFrameGrid(host).cells.some((k) => k.rs > 1 || k.cs > 1);
+export function frameGridReflowCells(host, dragCell, refCell, after) {
+  if (!isFrameGridHost(host) || frameGridHasMerges(host) || dragCell === refCell) return false;
+  const byPos = (a, b) => (+a.dataset.gr - +b.dataset.gr) || (+a.dataset.gc - +b.dataset.gc);
+  const cells = [...host.children].filter(isFrameGridCell).sort(byPos);
+  if (!cells.includes(dragCell) || !cells.includes(refCell)) return false;
+  const pos = cells.map((k) => [k.dataset.gr, k.dataset.gc]);
+  const order = cells.filter((k) => k !== dragCell);
+  order.splice(order.indexOf(refCell) + (after ? 1 : 0), 0, dragCell);
+  order.forEach((k, i) => { k.dataset.gr = pos[i][0]; k.dataset.gc = pos[i][1]; });
+  _settleCells(host); applyFrameGrid(host);
+  window.scheduleAutoSave?.();
+  return true;
+}
 /** 행/열 i 지우기 — 그 안 칸은 내용째 빠진다(합친 칸은 한 칸 줄어든다). 마지막 하나는 막는다. 반환 = { ok, lost, last? }. */
 export function frameGridRemoveTrack(host, axis, i) {
   if (!isFrameGridHost(host)) return { ok: false };
@@ -1027,5 +1043,5 @@ export function addFrameGrid(opts) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }
