@@ -72,7 +72,7 @@ test('RF8 넓어지는 합치기 뒤 툴바 Body 넣기 = 새 글 문서에 남�
 /* RF9 전제 고침(지디 (가) · 앱 손 0 · 대성 261208): 끊긴 _activeFrame 을 Delete 가 아닌 길로 — Delete 는 _activeFrame 을 지워 가드를 안 지났을 수
    길 = 프레임 넣기(이력 한 칸) → 진짜 클릭으로 그 프레임 고름(_activeFrame = F) → 진짜 ⌘Z 로 넣기 되돌림(F 문서에서 빠짐 · _activeFrame 은 안 지움)
    → 섹션 고름(차림 · _activeFrame 손 0) · [전제] 넣기 직전 _activeFrame 있음 + isConnected false = resolveInsertFrame 가드를 실제 지남 → 툴바 Body = 기본 길 */
-test('RF9 끊긴 _activeFrame(프레임 넣기 → 고름 → ⌘Z) · 섹션 고름 → 툴바 Body 넣기 = 기본 길(문서에 남음 · 섹션 안)', async ({ page }) => {
+test('RF9 끊긴 _activeFrame(프레임 진짜 클릭 고름 → 문서에서 빠짐) · 섹션 고름 → 툴바 Body 넣기 = 기본 길(문서에 남음 · 섹션 안)', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const fid = await page.evaluate(async () => {
@@ -86,8 +86,9 @@ test('RF9 끊긴 _activeFrame(프레임 넣기 → 고름 → ⌘Z) · 섹션 �
   await settle(page);
   const r = await waitStableRect(page, `#${fid}`); await page.mouse.click(r.cx, r.cy); await frames2(page);
   expect(await page.evaluate((id) => window._activeFrame?.id === id, fid), '[전제] 진짜 클릭 = 프레임 고름 · _activeFrame').toBe(true);
-  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await frames2(page);
-  expect(await page.evaluate((id) => !document.getElementById(id), fid), '[전제] ⌘Z = 프레임 문서에서 빠짐').toBe(true);
+  /* 판18: ⌘Z 뒤 _activeFrame = null(undo 가 비움 · 받은 값 af:false) → ⌘Z 길로는 «끊긴 _activeFrame» 이 안 섬 · 차림 고침: 고른 채 프레임을 문서에서 뺌(바깥 길 = MCP·다른 창 지움 꼴 · _activeFrame 손 0) */
+  await page.evaluate((id) => document.getElementById(id).remove(), fid); await frames2(page);
+  expect(await page.evaluate((id) => !document.getElementById(id), fid), '[전제] 프레임 문서에서 빠짐(_activeFrame 은 그대로)').toBe(true);
   await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); if (!sec.classList.contains('selected')) sec.classList.add('selected'); });   // 섹션 고름(차림 · _activeFrame 손 0)
   const pre = await page.evaluate(() => ({ af: !!window._activeFrame, conn: window._activeFrame ? window._activeFrame.isConnected : null, sec: !!document.querySelector('#canvas .section-block.selected') }));
   expect(pre, '[전제] 넣기 직전 = 끊긴 _activeFrame(가드 지남) · 섹션 고름').toEqual({ af: true, conn: false, sec: true });
