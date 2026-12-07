@@ -5,6 +5,7 @@
  *   L90 새 그리드 레이어 이름 = 영문 «Grid»(지금 frame-grid.js:260 '그리드') · 칸 줄 = A•1 꼴(12800 frameGridCellDisplayName · 이미 됨 = [지킴])
  *   L91 레이어 패널 그리드 줄 진짜 클릭 = 캔버스가 그 그리드로 스크롤(블럭 줄은 layer-panel-items.js:274~283 이 함 · 프레임 줄 길엔 없음 짐작)
  *   L92 캔버스에서 그리드 진짜 클릭 고름 = 레이어 패널이 그 줄로 스크롤(줄이 패널 보이는 칸 안)
+ *   N93a·N93b 칸 레이어 처음 접힘 · 캔버스 고름 = 그 칸 줄 펼침 + 스크롤(아래 N93 머리)
  * ⛔고정 대기 0(스크롤 = expect.poll) · 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/frame-grid-9470-layer-89-92.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -56,7 +57,9 @@ test('L90 새 그리드 레이어 이름 = «Grid»(영문) · 칸 줄 = A•1 �
   /* 전제 고침(네갭 ad227909d 인텔: 칸 줄 null) — 그리드 줄은 접힌 채(93 «칸 레이어 토글 기본 접힘» · lazy 라 칸 줄 안 그림) → 그리드 줄 꺾쇠 진짜 클릭으로 펼친 뒤 읽음 */
   const chev = await page.evaluate((host) => { const it = document.getElementById(host)._layerItem, c = it && it.querySelector('.layer-chevron'); if (!c) return null; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }, s.host);
   expect(chev && chev.w > 0, '[전제] 그리드 레이어 줄 꺾쇠 보임').toBe(true);
-  await page.mouse.click(chev.x, chev.y); await frames2(page);
+  /* 93(미카사 Figma · 지디): 만든 직후는 펴져 있을 수 → 접혀 있을 때만 누름(누름이 접음이 되지 않게) */
+  if (await page.evaluate((host) => !!document.getElementById(host)._layerGroup?.classList.contains('collapsed'), s.host)) { await page.mouse.click(chev.x, chev.y); await frames2(page); }
+  expect(await page.evaluate((host) => !document.getElementById(host)._layerGroup?.classList.contains('collapsed'), s.host), '[전제] 그리드 줄 펼침').toBe(true);
   const names = await page.evaluate(({ host, a, b }) => { const nm = (id) => { const it = document.getElementById(id)._layerItem; return it ? (it.querySelector('.layer-item-name')?.textContent || '').trim() : null; };
     return { host: nm(host), a: nm(a), b: nm(b) }; }, s);
   expect(names.a !== null && names.host !== null, `[전제] 그리드·칸 레이어 줄 있음 ${JSON.stringify(names)}`).toBe(true);
@@ -90,5 +93,41 @@ test('L92 캔버스에서 그리드 진짜 클릭 고름 = 레이어 패널이 �
   await page.mouse.click(r.cx, r.cy); await frames2(page);   // 9470 ① 첫 클릭 = 그리드
   expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 캔버스 진짜 클릭 = 그리드 고름').toBe(true);
   await expect.poll(rowVis, { message: 'L92 레이어 패널이 그리드 줄로 스크롤(줄이 패널 보이는 칸 안)', timeout: 3000 }).toBe(true);
+  expect(s.errs).toEqual([]);
+});
+
+/* N93 — 현빈 13111 ⑤ · 미카사 Figma 실측(/tmp/FIGMA-13111.md) · 지디 판정: 새 그리드 칸 레이어 = 처음(열기 상태) 접힘 · 캔버스에서 칸 안 블럭 고르면 그 칸 줄 자동 펼침 + 레이어 패널 그 줄로 스크롤(92 와 이어짐)
+ *   «열기 상태» = 저장 → 다시 열기(restoreSnapshot · 만든 직후 아님) · 그리드 줄은 꺾쇠 진짜 클릭으로 펼쳐 칸 줄을 봄(접혀 있을 때만) */
+async function reopened93(page) {
+  const s = await scene(page, { before: 6, texts: ['tA'] });
+  await page.evaluate(() => { const ser = window.getSerializedCanvas(); window.deselectAll(); window._activeFrame = null; window.restoreSnapshot({ canvas: ser, settings: window.state.pageSettings, selection: null }); window.buildLayerPanel(); });
+  await settle(page);
+  const chev = await page.evaluate((host) => { const h = document.getElementById(host), it = h && h._layerItem, c = it && it.querySelector('.layer-chevron'); if (!c) return null; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, col: !!h._layerGroup?.classList.contains('collapsed') }; }, s.host);
+  expect(chev && chev.w > 0, '[전제] 다시 연 뒤 그리드 줄 꺾쇠 보임').toBe(true);
+  if (chev.col) { await page.mouse.click(chev.x, chev.y); await frames2(page); }
+  return s;
+}
+const cellFold = (page, s) => page.evaluate(({ a }) => { const k = document.getElementById(a), g = k && k._layerGroup, t = document.getElementById('tA'), it = t && t._layerItem;
+  let sc = null; for (let x = it && it.parentElement; x; x = x.parentElement) { const o = getComputedStyle(x).overflowY; if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight) { sc = x; break; } }
+  const r = it && it.isConnected ? it.getBoundingClientRect() : null, b = (sc || document.documentElement).getBoundingClientRect();
+  return { cellRow: !!(k && k._layerItem && k._layerItem.isConnected), cellCollapsed: g ? g.classList.contains('collapsed') : null, tRowVisible: !!(r && r.height > 0 && r.top >= b.top && r.bottom <= b.bottom) }; }, s);
+
+test('N93a 다시 연 문서 = 칸 레이어 줄 처음 접힘(칸 안 블럭 줄 안 보임)', async ({ page }) => {
+  const s = await reopened93(page);
+  const f = await cellFold(page, s);
+  expect(f.cellRow, '[전제] 그리드 펼친 뒤 칸 A 줄 있음').toBe(true);
+  expect({ cellCollapsed: f.cellCollapsed, tRowVisible: f.tRowVisible }, 'N93a 칸 A 줄 = 접힘 · 그 안 글 줄 안 보임').toEqual({ cellCollapsed: true, tRowVisible: false });
+  expect(s.errs).toEqual([]);
+});
+
+test('N93b 다시 연 문서 · 캔버스에서 칸 안 글 진짜 클릭 고름 = 그 칸 줄 자동 펼침 + 레이어 패널 그 글 줄로 스크롤', async ({ page }) => {
+  const s = await reopened93(page);
+  await page.evaluate(() => { const it = document.querySelector('#layer-panel-body .layer-section'); it && it.scrollIntoView({ block: 'start', behavior: 'instant' }); });
+  await page.evaluate(() => document.getElementById('tA').scrollIntoView({ block: 'center', behavior: 'instant' })); await settle(page);
+  const r = await waitStableRect(page, '#tA');
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 첫 = 그리드
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 둘째 = 글
+  expect(await page.evaluate(() => document.getElementById('tA').classList.contains('selected')), '[전제] 진짜 클릭 둘째 = tA 고름').toBe(true);
+  await expect.poll(() => cellFold(page, s).then((f) => ({ cellCollapsed: f.cellCollapsed, tRowVisible: f.tRowVisible })), { message: 'N93b 칸 A 줄 펼침 · 글 줄이 패널 보이는 칸 안', timeout: 3000 }).toEqual({ cellCollapsed: false, tRowVisible: true });
   expect(s.errs).toEqual([]);
 });
