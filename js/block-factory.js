@@ -939,6 +939,13 @@ function addAssetBlock(preset, opts = {}) {
       block.style.width = `calc(100% + ${px * 2}px)`;
     }
   };
+  /* 12895 ④ 칸 안 = 칸 안 너비 · 그림 있으면 그림 비율(읽힌 뒤) · 없으면 180 */
+  const _fitAssetToGridCell = (block) => {
+    const img = block.querySelector('img');
+    if (!_fitToGridCell(block, 0, 180)) return;
+    const fit = () => { if (img?.naturalWidth > 0) _fitToGridCell(block, img.naturalHeight / img.naturalWidth); };
+    if (img?.src && !img.complete) img.addEventListener('load', fit, { once: true }); else fit();
+  };
   // 이미지 자동 박기 (opts.imgSrc | opts.scratchId)
   const applyImageIfAny = (block) => {
     let src = opts.imgSrc;
@@ -973,7 +980,7 @@ function addAssetBlock(preset, opts = {}) {
     insertedBlock = block;
     return { row, block };
   }, opts)) {
-    if (insertedBlock) { applyExcludePadX(insertedBlock); applyImageIfAny(insertedBlock); }
+    if (insertedBlock) { applyExcludePadX(insertedBlock); applyImageIfAny(insertedBlock); _fitAssetToGridCell(insertedBlock); }
     return;
   }
   const sec = window.getSelectedSection();
@@ -3071,6 +3078,19 @@ function makeShapeBlock(type = 'rectangle') {
 
 // ── Annotation Block → js/blocks/annotation-block.js 로 분리 (2026-06-14, block-factory 책임 분해) ──
 
+/* 12895 ④(현빈 · 대성 261207) — 새 그리드 칸에 넣은 에셋·사각형 = 칸 안 너비 기준 · 높이 = 비율
+   옛 그리드 칸 그림 = 칸 안 너비 100%(grid-block.js:2448-2450) · 높이 = 그림 비율(:2584) · 빈 자리 최소 180(:245 GRID_IMG_EMPTY_MIN_H)
+   칸이 아니면 false(아무것도 안 함). ratio = 높이/너비 · fixedH 를 주면 그 높이. */
+function _fitToGridCell(el, ratio, fixedH) {
+  const cell = el?.parentElement?.closest('.frame-block');
+  if (!window.isFrameGridCell?.(cell)) return false;
+  const cs = getComputedStyle(cell);
+  const w = Math.round(cell.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
+  if (!(w > 0)) return false;
+  const h = fixedH ?? Math.round(w * ratio);
+  el.style.width = w + 'px'; el.style.height = h + 'px';
+  return { w, h };
+}
 function addShapeBlock(type = 'rectangle') {
   const sec = window.getSelectedSection();
   if (!sec) { showNoSelectionHint(); return; }
@@ -3143,6 +3163,8 @@ function addShapeBlock(type = 'rectangle') {
     }
   }
 
+  { const f = _fitToGridCell(ss, 1);   // 12895 ④ 칸 = 칸 안 너비 · 1:1(100×100 비율)
+    if (f) { ss.dataset.width = String(f.w); ss.dataset.height = String(f.h); ss.style.minHeight = f.h + 'px'; } }
   window.bindFrameDropZone?.(ss);
   window.buildLayerPanel();
   // ★0919 QA: 새 도형을 «선택»한다 — 예전엔 _activeFrame=래퍼 + 래퍼 프레임 속성만 열고 .selected 는 직전 블럭에
