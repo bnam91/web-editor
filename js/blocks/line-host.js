@@ -643,16 +643,18 @@ export function lnClickAddr(block, target, wasSole) {
 }
 
 /* ══ 패널 — 텍스트 패널(버블)·챗 패널에 «같은» 줄 절을 얹는다 ═══════════════════ */
-function _insertAfterHeader(html) {
+function _insertAfterHeader(html, block) {
   const panel = document.querySelector('#panel-right .panel-body');
   const head = panel && panel.querySelector('.prop-section');
+  /* 13113(현빈 · 탑) — 말풍선 줄 절 = Component 쪽(special:Bubble 몸 맨 앞) · Bubble 절 없으면 옛 자리(머리 뒤) · 챗·비교·laurel·카드 = 옛 자리 */
+  const bub = block?.classList?.contains('speech-bubble-block') ? panel?.querySelector('#txt-bubble-section > .prop-sec-body') : null;
   if (!head) return null;
   const tmp = document.createElement('div');
   tmp.innerHTML = html;
   const box = document.createElement('div');
   box.id = 'ln-line-panel';
   while (tmp.firstChild) box.appendChild(tmp.firstChild);
-  head.after(box);
+  if (bub) bub.prepend(box); else head.after(box);
   return box;
 }
 function _mountLineUi(block, host, addr, { synthetic = false } = {}) {
@@ -666,7 +668,7 @@ function _mountLineUi(block, host, addr, { synthetic = false } = {}) {
     + (anyHit && anyHit.li !== null ? grdLineUi.lineSectionHtml(anyHit, block, host) : '')
     + (img ? grdLineUi.imageSectionHtml(anyHit, block, host) : '')
     + (hit ? grdLineUi.typoSectionsHtml(hit, block) : '');
-  if (!_insertAfterHeader(html)) return;
+  if (!_insertAfterHeader(html, block)) return;
   const lbl = document.querySelector('#panel-right .prop-block-label');
   if (lbl) lbl.title = anyHit ? '' : host.noHitHint || '';   // 공용 S7 — 옛 noHit 힌트 줄 → 이름줄 title(같은 문장)
   if (cur) grdLineUi.wireLineBar(block, cur, host);

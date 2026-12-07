@@ -6,6 +6,8 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/bt2-lines.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · 현빈 13113 · 근거 지디 차례 5 판정 · 탑) — 말풍선 줄 절(#ln-line-panel)·comp 칸은 Component 탭 · Fill·Appearance 등은 Design 탭 · 탭 줄 없는 패널(챗 등)엔 아무 일 0 */
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
 
 const SEC = `<div class="section-block" data-section="1" id="sL"><div class="section-hitzone"></div>
   <div class="section-inner" style="padding-left: 60px; padding-right: 60px;" data-padding-x="60"></div></div>`;
@@ -37,9 +39,11 @@ const linesOf = (page, id) => page.evaluate((id) => { const b = document.getElem
 const msgOf = (page, id, m) => page.evaluate(({ id, m }) => JSON.parse(document.getElementById(id).dataset.messages)[m], { id, m });
 /** 「줄 꾸미기」 절은 글자 줄이면 접혀 있다 — 열고 쓴다(접힘 기억은 블럭·종류별이라 한 번 열면 남는다). */
 async function openLineSec(page) {
+  await rpTabIf(page, 'component');   // ★기대 바뀜(현빈 13113 · pos e186c9fc7 «다른 블럭 고름 = Design») — 다시 고른 뒤 줄 절(Bubble 안) = Component
   if (!(await page.locator('#grd-line-body').isVisible())) { await page.locator('#grd-line-toggle').click(); await page.waitForTimeout(60); }
 }
 async function addKind(page, kind) {
+  await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · 13113) — 버블 줄 절 = Component(챗 = 탭 없음)
   await expect(page.locator('#grd-line-add-kind'), '전제: 「+ 줄 추가」가 패널에 있다').toBeVisible();
   await page.locator('#grd-line-add-kind').selectOption(kind);
   await page.waitForTimeout(120);
@@ -124,7 +128,7 @@ test('T3 버블과 챗이 «같은» 줄 기능 — 종류 목록·줄 손잡이
     await page.locator('#grd-line-align').selectOption('center'); await page.waitForTimeout(80);
     await openLineSec(page);
     await page.locator('#grd-line-kind').selectOption('caption'); await page.waitForTimeout(120);
-    await page.locator('#grd-line-dup-btn').click(); await page.waitForTimeout(120);
+    await rpTabIf(page, 'component'); await page.locator('#grd-line-dup-btn').click(); await page.waitForTimeout(120);
   };
   await selectBlock(page, sb, '.tb-bubble'); await click(page, `#${sb} .ln-row[data-ln="1"]`); await seq(sb);
   await selectBlock(page, ch, '.ln-row[data-ln-m="0"][data-ln="0"]'); await click(page, `#${ch} .ln-row[data-ln-m="0"][data-ln="1"]`); await seq(ch);
@@ -152,12 +156,12 @@ test('T4-b 버블 — 첫 전환·복사·종류·정렬·글자 크기·↺기�
   await selectBlock(page, id, '.tb-bubble');
   const steps = [
     ['첫 전환(+ 제목2)', async () => addKind(page, 'h2')],
-    ['줄 복사', async () => { await click(page, `#${id} .ln-row[data-ln="1"]`); await page.locator('#grd-line-dup-btn').click(); }],
+    ['줄 복사', async () => { await click(page, `#${id} .ln-row[data-ln="1"]`); await rpTabIf(page, 'component'); await page.locator('#grd-line-dup-btn').click(); }],
     ['종류 바꾸기', async () => { await click(page, `#${id} .ln-row[data-ln="1"]`); await openLineSec(page); await page.locator('#grd-line-kind').selectOption('label'); }],
     ['줄 정렬', async () => { await click(page, `#${id} .ln-row[data-ln="2"]`); await openLineSec(page); await page.locator('#grd-line-align').selectOption('right'); }],
-    ['줄 글자 크기(Typography)', async () => { await click(page, `#${id} .ln-row[data-ln="2"]`); const f = page.locator('#grd-typo-size-number'); await f.fill('50'); await f.press('Enter'); }],
+    ['줄 글자 크기(Typography)', async () => { await click(page, `#${id} .ln-row[data-ln="2"]`); await rpTabIf(page, 'component'); const f = page.locator('#grd-typo-size-number'); await f.fill('50'); await f.press('Enter'); }],
     ['↺ 기본', async () => { await click(page, `#${id} .ln-row[data-ln="2"]`); await openLineSec(page); await page.locator('#grd-line-reset').click(); }],
-    ['줄 삭제', async () => { await click(page, `#${id} .ln-row[data-ln="1"]`); await page.locator('#grd-line-del-btn').click(); }],
+    ['줄 삭제', async () => { await click(page, `#${id} .ln-row[data-ln="1"]`); await rpTabIf(page, 'component'); await page.locator('#grd-line-del-btn').click(); }],
     ['글자 편집', async () => { const r = await waitStableRect(page, `#${id} .ln-row[data-ln="0"]`); await page.mouse.dblclick(r.cx, r.cy); await page.keyboard.type('!'); await page.evaluate(() => document.activeElement?.blur?.()); }],
   ];
   for (const [name, act] of steps) {
@@ -179,8 +183,8 @@ test('T4-c 챗 — 첫 전환·복사·삭제·글자 편집이 각각 ⌘Z 한 
   const pick = async (sel) => { await selectBlock(page, id, sel); await click(page, `#${id} ${sel}`); };
   const steps = [
     ['첫 전환(+ 제목2)', async () => { await pick('.chb-btext[data-msg-idx="0"]'); await addKind(page, 'h2'); }],
-    ['줄 복사', async () => { await pick('.ln-row[data-ln-m="0"][data-ln="1"]'); await page.locator('#grd-line-dup-btn').click(); }],
-    ['줄 삭제', async () => { await pick('.ln-row[data-ln-m="0"][data-ln="2"]'); await page.locator('#grd-line-del-btn').click(); }],
+    ['줄 복사', async () => { await pick('.ln-row[data-ln-m="0"][data-ln="1"]'); await rpTabIf(page, 'component'); await page.locator('#grd-line-dup-btn').click(); }],
+    ['줄 삭제', async () => { await pick('.ln-row[data-ln-m="0"][data-ln="2"]'); await rpTabIf(page, 'component'); await page.locator('#grd-line-del-btn').click(); }],
     ['글자 편집', async () => { const r = await waitStableRect(page, `#${id} .ln-row[data-ln-m="0"][data-ln="0"]`); await page.mouse.dblclick(r.cx, r.cy); await page.keyboard.type('!'); await page.evaluate(() => document.activeElement?.blur?.()); }],
   ];
   for (const [name, act] of steps) {

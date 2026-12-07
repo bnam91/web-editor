@@ -5,6 +5,8 @@
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-shared-s14.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · 현빈 13113 · 근거 지디 차례 5 판정 · 탑) — 말풍선 줄 절(#ln-line-panel)·comp 칸은 Component 탭 · Fill·Appearance 등은 Design 탭 · 탭 줄 없는 패널(챗 등)엔 아무 일 0 */
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
 
 async function open(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -22,10 +24,12 @@ const shown = (page, sel) => page.evaluate((sel) => { const e = document.querySe
 
 test('S14 줄 모드 말풍선 — Fill 절에 배경 칸이 보이고 글자색 칸만 숨는다', async ({ page }) => {
   const { errs, id } = await open(page);
+  await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · 13113) — 줄 추가 = Component
   await page.locator('#grd-line-add-kind').selectOption('h2');
   await expect.poll(() => page.evaluate((id) => JSON.parse(document.getElementById(id).dataset.lines || '[]').length, id), '[전제] 줄 모드').toBeGreaterThan(1);
   await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock(id); }, id);
   await expect(page.locator('#bubble-bg-hex')).toBeAttached();
+  await rpTabIf(page, 'design');   // ★기대 바뀜(366 C 차례 5 · 13113) — 배경 칸·글자색·글꼴 = Design 절
   const r = await page.evaluate(() => ({ sec: document.getElementById('bubble-bg-hex').closest('.prop-section[data-sec]')?.dataset.sec || '',
     slot: document.getElementById('bubble-bg-hex').closest('.ui-fill-slot')?.dataset.slotKind || '' }));
   console.log('S14', JSON.stringify(r));

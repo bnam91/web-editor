@@ -130,3 +130,44 @@ for (const [nn, add, cls, ids] of KIND) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* ── B(현빈 13113 · 탑 짝 빨강 · 고칠 손 = srv-탑-comp2): 11 말풍선 «+ 줄 추가» 줄 패널 = Component 탭으로
+ *   지금: line-host.js _insertAfterHeader 가 #ln-line-panel(select #grd-line-add-kind · prop-grid.js lineBarHtml)을 머리 .prop-section 뒤(panel-body 직속 · 절 아님)에 끼움 → Design 에 보임
+ *   B1 11 말풍선 Design → #ln-line-panel 안 보임 · Component 탭 → 보임(#grd-line-add-kind 보임 · 같은 요소 · 자리 = #txt-bubble-section 몸 맨 앞)
+ *   B2 [지킴] 챗(36 · 탭 줄 범위 밖) 줄 패널 = 그대로 보임 */
+const bubbleScene = async (page, add, cls, show) => {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async ([add, cls, show]) => {
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection();
+    const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); (0, eval)(add);
+    const b = [...sec.querySelectorAll(cls)].pop(); b.id = 'bS'; window.deselectAll(); window.selectBlock(b.id); window[show]?.(b);
+    if (show === 'showChatProperties') window.grdSetActiveLine?.(b, { r: 0, c: 0, li: null });
+  }, [add, cls, show]);
+  await page.waitForFunction(() => !!document.getElementById('ln-line-panel'), null, { timeout: 10000 }); await raf(page);
+  return errs;
+};
+const lnVis = (page) => page.evaluate(() => { const p = document.getElementById('ln-line-panel'), k = document.getElementById('grd-line-add-kind');
+  if (!window.__lnP) window.__lnP = p;
+  return { panel: p.checkVisibility(), kind: !!k && k.checkVisibility(), same: p === window.__lnP, tabs: !!document.querySelector('#panel-right .prop-panel-tabs'),
+    first: !!p.parentElement?.matches('#txt-bubble-section > .prop-sec-body') && p.parentElement.firstElementChild === p }; });
+
+test('B1 11 말풍선 «+ 줄 추가» 줄 패널 — Design 안 보임 · Component 보임(현빈 13113)', async ({ page }) => {
+  const errs = await bubbleScene(page, "window.addSpeechBubbleBlock('left')", '.speech-bubble-block', 'showTextProperties');
+  const d = await lnVis(page);
+  await tab(page, 'component'); await raf(page);
+  const k = await lnVis(page);
+  console.log('[B1]', JSON.stringify({ d, k }));
+  expect(d.tabs, '★전제: 말풍선 = 탭 줄 범위(11)').toBe(true);
+  expect(d.panel, '★B1 Design 인데 줄 패널(#ln-line-panel) 보임').toBe(false);
+  expect({ panel: k.panel, kind: k.kind, same: k.same, first: k.first }, '★B1 Component = 줄 패널 · 줄 종류 고르개 보임 · 같은 요소 · 자리 = Bubble 절 몸 맨 앞(탑 13113)').toEqual({ panel: true, kind: true, same: true, first: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('B2 [지킴] 챗 줄 패널 = 그대로 보임(탭 줄 범위 밖)', async ({ page }) => {
+  const errs = await bubbleScene(page, 'window.addChatBlock()', '.chat-block', 'showChatProperties');
+  const r = await lnVis(page);
+  console.log('[B2]', JSON.stringify(r));
+  expect({ tabs: r.tabs, panel: r.panel }, '★챗 = 탭 줄 없음 · 줄 패널 보임').toEqual({ tabs: false, panel: true });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
