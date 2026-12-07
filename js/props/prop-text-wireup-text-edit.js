@@ -402,8 +402,19 @@ export function wireTextEditSection({ tb, ctx, currentColorAlpha }) {
 
   /* ── 폰트 크기 ── 선택이 있으면 그 글자만 <span>, 없으면 블럭 전체 */
   const sizeNumber = document.getElementById('txt-size-number');
+  /* 현빈 13133 95 · 지디 ⓐ(앞으로만) — 선택이 글자 «전체»(첫 글자~끝 글자 · 앞뒤 빈 줄·<br> 무시)를 덮으면 블럭 전체 길(아래 !range 갈래)로.
+     옛 길은 ⌘A 로 다 골라도 span 으로 감싸 바깥 tb-body 는 기본 크기(36)로 남아 줄 높이가 바깥 기준으로 커졌다(qa13133 z5ccaqx 실측) · 부분 선택은 span 그대로 · 옛 저장본 손 0 */
+  const _coversAll = (range, el) => {
+    if (!range || !el || !(el.textContent || '').trim()) return false;
+    try {
+      const pre = document.createRange(); pre.setStart(el, 0); pre.setEnd(range.startContainer, range.startOffset);
+      const post = document.createRange(); post.setStart(range.endContainer, range.endOffset); post.setEnd(el, el.childNodes.length);
+      return !pre.toString().trim() && !post.toString().trim();
+    } catch (_) { return false; }
+  };
   const applySizeToSel = (v) => withTextSelection((range, host) => {
-    if (!range) {
+    const _whole = _coversAll(range, ctx.contentEl);
+    if (!range || _whole) {
       // selection 없으면 전체 일괄 적용 — mix 상태 부분 span들 정리
       if (ctx.contentEl) {
         /* ★325 — 자유변형이 걸린 글상자: 글자와 «같은 k» 로 네 점·재는 폭을 곱한다(오버레이 끌기가 쓰던 그 문). 안 그러면 테두리·격자는 옛 크기로 남고 옛 폭에서 줄이 꺾인다. */
@@ -421,6 +432,7 @@ export function wireTextEditSection({ tb, ctx, currentColorAlpha }) {
         ctx.contentEl.style.fontSize = v + 'px';
         if (ftBase && fs0 > 0) window.ftScaleTo?.(tb, ftBase, v / fs0);
       }
+      if (_whole) { const nr = document.createRange(); nr.selectNodeContents(ctx.contentEl); return nr; }   // 전체 덮은 선택 = 정리 뒤 글자 전체를 다시 고른 채로(span 을 풀며 옛 범위 마디가 옮겨짐)
       return null;
     }
     return applyStyleToRange(range, host, 'fontSize', v + 'px');
