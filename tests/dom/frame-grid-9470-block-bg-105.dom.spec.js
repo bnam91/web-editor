@@ -1,0 +1,123 @@
+/* frame-grid-9470-block-bg-105.dom.spec.js — 104·105 NEWGRID-BLOCK-BG-WRAP-01 · 현빈 13236 «3으로 가보자» · 설계 /tmp/ds-105-wrap.md · 대성 261208 · 빨강 = 샤샤(13086) · 고침 = 네갭 · ★저장 구조 바뀜 → 커밋 뒤 지디 독립 적대 리뷰
+ *   새 그리드 블럭 배경 = 바깥 프레임(stack)이 [그리드 + 밑 블럭] 을 감쌈 · Fill(색·이미지·불투명·위치) · Padding(위아래 = 이웃 밂 · 좌우 = 풀블리드 drag-utils.js:293 applyBlockFullBleed 꼴 → 칸 폭 옛과 같음)
+ *   · 모서리 = Appearance · 그림자 = Effects · 바깥 선 = 바깥 프레임 Stroke · 저장: 배경 좌우 여백 = 섹션 패딩이면 기존 fullBleed 키만 · 다르면 새 키 하나(data-bleed-x 꼴)
+ *   ⚠켜는 단추 id = #ss-grid-bbg-toggle 짐작(옛 그리드 #grd-bbg-toggle 꼴) — 네갭 자리 정해지면 그 id 로 한 줄 고침 · 켠 뒤 패널 = 바깥 프레임 짐작([전제]로 잼)
+ *   BG1 그리드 진짜 클릭 고름 → 블럭 배경 켬 진짜 클릭 = 바깥 프레임 생김 · 그리드가 그 안 · 바깥 프레임 Fill 켬
+ *   BG2 바깥 프레임 Padding 상하·좌우 40 진짜 입력 = 위 글·아래 글이 밀림(바깥 프레임 위·아래 안쪽 40) · 칸 폭 = 켜기 전과 같음(±1 · 풀블리드)
+ *   BG3 바깥 프레임 Fill 색(#ss-bg-hex) · 코너(#ss-radius-num) · 선(#ss-border-w-num) 진짜 입력 = 바깥 프레임에 걸림(그리드 호스트엔 안 걸림)
+ *   BG4 저장 → 다시 열기(rebind 한 번 지난 저장 기준 · 지디 ⓐ) 같음 · 좌우 여백 = 섹션 패딩이면 data-bleed-x 0 · 다르면 바깥 프레임에 data-bleed-x 하나
+ *   BG5 옛 문서(grid-block · blockBgOn '1' · 색·padY·padX·radius) 변환(gfConvertGridToFrame) = 거절 0 · 감싼 프레임 생김(밑 블럭 없어도) · 옛 키 → 바깥 프레임(Fill 색·Padding·코너)
+ *   BG6 블럭 배경 켬 → 진짜 ⌘Z 한 번 = 바깥 프레임 0 · 켜기 전 저장본
+ *   ⛔고정 대기 0 · 인텔 = 문법만(대성 판) */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
+
+const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
+  Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
+const TOGGLE = '#ss-grid-bbg-toggle';
+
+async function scene(page) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const ids = await page.evaluate(async () => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); const sec = c.querySelector('.section-block');
+    const put = (fn, id) => { window.deselectAll(); window.selectSection(sec); window._activeFrame = null; const b = new Set(sec.querySelectorAll('.text-block')); fn(); [...sec.querySelectorAll('.text-block')].find((e) => !b.has(e)).id = id; };
+    put(() => window.addTextBlock('body', { content: '위 글' }), 'tTop');
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = null; const id = window.addFrameGrid({ cols: 2, rows: 2, colGap: 16, rowGap: 16, cellPad: 8 });
+    put(() => window.addTextBlock('body', { content: '아래 글' }), 'tBot');
+    window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.buildLayerPanel(); window.clearHistory?.(); window.pushHistory?.();
+    document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' });
+    return { host: id, sec: sec.id };
+  });
+  await settle(page);
+  return { errs, ...ids };
+}
+const geo = (page, host) => page.evaluate((host) => { const h = document.getElementById(host), w = h.parentElement, cs = [...h.children].filter((k) => window.isFrameGridCell(k)).map((k) => k.offsetWidth);
+  const r = (el) => el.getBoundingClientRect(), k = r(h).width / (h.offsetWidth || 1);
+  return { wrapped: !!(w && w.classList.contains('frame-block') && !w.dataset.gridCell && w.id !== host), wId: w && w.classList.contains('frame-block') ? w.id : null, cells: cs,
+    topGap: (r(h).top - r(document.getElementById('tTop')).bottom) / k, botGap: (r(document.getElementById('tBot')).top - r(h).bottom) / k }; }, host);
+async function turnOn(page, s) {
+  const k = await page.evaluate((host) => { const c = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '0' && x.dataset.gc === '1'); const b = c.getBoundingClientRect(); return { cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, s.host);
+  await page.mouse.click(k.cx, k.cy); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true);
+  const t = page.locator(TOGGLE); expect(await t.count(), `[전제] 블럭 배경 켬 단추(${TOGGLE} 짐작)`).toBe(1);
+  await t.scrollIntoViewIfNeeded(); const b = await t.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page);
+}
+async function typeNum(page, sel, v) { const box = page.locator(sel); expect(await box.count(), `[전제] ${sel}`).toBe(1); await box.scrollIntoViewIfNeeded(); await box.click({ clickCount: 3 }); await page.keyboard.type(String(v)); await page.keyboard.press('Enter'); await frames2(page); }
+async function wrapperPanel(page, s) {   // 켠 뒤 패널 = 바깥 프레임(짐작 · [전제])
+  const g = await geo(page, s.host);
+  expect(await page.evaluate((wid) => window._activeFrame?.id === wid, g.wId), `[전제] 켠 뒤 고른 것 = 바깥 프레임 ${g.wId}`).toBe(true);
+  return g;
+}
+
+test('BG1 그리드 고름 → 블럭 배경 켬 = 바깥 프레임 생김 · 그리드가 그 안 · Fill 켬', async ({ page }) => {
+  const s = await scene(page); await turnOn(page, s);
+  const g = await geo(page, s.host);
+  const fill = g.wId ? await page.evaluate((wid) => { const w = document.getElementById(wid), bg = getComputedStyle(w).backgroundColor; return bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent'; }, g.wId) : false;
+  expect({ wrapped: g.wrapped, fill }, `BG1 ${JSON.stringify(g)}`).toEqual({ wrapped: true, fill: true });
+  expect(s.errs).toEqual([]);
+});
+test('BG2 바깥 프레임 Padding 상하·좌우 40 = 위·아래 글 밀림(안쪽 40) · 칸 폭 = 켜기 전과 같음(풀블리드)', async ({ page }) => {
+  const s = await scene(page);
+  const g0 = await geo(page, s.host);
+  await turnOn(page, s); await wrapperPanel(page, s);
+  await typeNum(page, '#ss-pady-num', 40); await typeNum(page, '#ss-padx-num', 40);
+  const g1 = await geo(page, s.host);
+  const pad = await page.evaluate((wid) => { const cs = getComputedStyle(document.getElementById(wid)); return { t: parseFloat(cs.paddingTop), b: parseFloat(cs.paddingBottom) }; }, g1.wId);
+  expect({ padT: pad.t, padB: pad.b, pushedTop: g1.topGap >= g0.topGap + 39, pushedBot: g1.botGap >= g0.botGap + 39, cells: g1.cells.every((w, i) => Math.abs(w - g0.cells[i]) <= 1) },
+    `BG2 전 ${JSON.stringify(g0)} · 뒤 ${JSON.stringify(g1)}`).toEqual({ padT: 40, padB: 40, pushedTop: true, pushedBot: true, cells: true });
+  expect(s.errs).toEqual([]);
+});
+test('BG3 바깥 프레임 Fill 색 · 코너 · 선 = 바깥 프레임에 걸림 · 그리드 호스트엔 안 걸림', async ({ page }) => {
+  const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
+  await typeNum(page, '#ss-bg-hex', 'FFEECC'); await typeNum(page, '#ss-radius-num', 12); await typeNum(page, '#ss-border-w-num', 2);
+  const r = await page.evaluate(({ wid, host }) => { const w = getComputedStyle(document.getElementById(wid)), h = getComputedStyle(document.getElementById(host));
+    return { wBg: w.backgroundColor, wRad: w.borderTopLeftRadius, wBw: w.borderTopWidth, hRad: h.borderTopLeftRadius, hBw: h.borderTopWidth }; }, { wid: g.wId, host: s.host });
+  expect({ wBg: r.wBg, wRad: r.wRad, wBw: r.wBw, hRad: r.hRad, hBw: r.hBw }, 'BG3').toEqual({ wBg: 'rgb(255, 238, 204)', wRad: '12px', wBw: '2px', hRad: '0px', hBw: '0px' });
+  expect(s.errs).toEqual([]);
+});
+for (const [name, same] of [['BG4a 좌우 여백 = 섹션 패딩', true], ['BG4b 좌우 여백 ≠ 섹션 패딩', false]]) {
+  test(`${name} — 저장 → 다시 열기 같음(rebind 한 번 지난 기준) · data-bleed-x ${same ? '0' : '하나'}`, async ({ page }) => {
+    const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
+    const secPad = await page.evaluate((sec) => { const inner = document.getElementById(sec).querySelector('.section-inner'); return Math.round(parseFloat(getComputedStyle(inner).paddingLeft)); }, s.sec);
+    await typeNum(page, '#ss-padx-num', same ? secPad : secPad + 8);
+    const r = await page.evaluate(async (wid) => { window.deselectAll(); window._activeFrame = null;
+      const o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o));   // 지디 ⓐ — rebind 한 번 지난 저장 기준
+      const a = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(a)); const b = window.serializeProject();
+      const w = document.getElementById(wid); return { same: a === b, bleed: w ? w.getAttribute('data-bleed-x') : 'gone', keys: w ? Object.keys(w.dataset).filter((k) => /^bleed/.test(k)).length : -1 }; }, g.wId);
+    expect({ same: r.same, bleedCount: r.keys }, `${name} ${JSON.stringify(r)} · 섹션 padX ${secPad}`).toEqual({ same: true, bleedCount: same ? 0 : 1 });
+    expect(s.errs).toEqual([]);
+  });
+}
+test('BG5 옛 문서(grid-block · blockBgOn 1 · 색·padY·padX·radius) 변환 = 거절 0 · 감싼 프레임(밑 블럭 없어도) · 옛 키 → 바깥 프레임', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const r = await page.evaluate(async () => {
+    if (typeof window.gfConvertGridToFrame !== 'function' || typeof window.addGridBlock !== 'function') return { skip: true };
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove());
+    await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    window.addGridBlock(); const g = [...document.querySelectorAll('#canvas .grid-block')].pop();
+    Object.assign(g.dataset, { blockBgOn: '1', blockBgColor: '#ffeecc', blockBgPadY: '40', blockBgPadX: '24', blockBgRadius: '12' }); window.renderGridBlock?.(g);
+    const res = window.gfConvertGridToFrame(g);
+    await new Promise((rr) => requestAnimationFrame(() => requestAnimationFrame(rr)));
+    const host = res && res.host, w = host && host.parentElement;
+    const cs = w ? getComputedStyle(w) : null;
+    return { ok: !!(res && res.ok), why: res && res.why, wrapped: !!(w && w.classList.contains('frame-block') && !w.classList.contains('section-inner')), bg: cs ? cs.backgroundColor : null, padT: cs ? parseFloat(cs.paddingTop) : null, rad: cs ? cs.borderTopLeftRadius : null };
+  });
+  expect(r.skip, '[전제] 변환기 · 옛 그리드 입구 있음').not.toBe(true);
+  expect({ ok: r.ok, wrapped: r.wrapped, bg: r.bg, padT: r.padT, rad: r.rad }, `BG5 ${JSON.stringify(r)}`).toEqual({ ok: true, wrapped: true, bg: 'rgb(255, 238, 204)', padT: 40, rad: '12px' });
+  expect(errs).toEqual([]);
+});
+test('BG6 블럭 배경 켬 → 진짜 ⌘Z 한 번 = 바깥 프레임 0 · 켜기 전 저장본', async ({ page }) => {
+  const s = await scene(page);
+  const ser0 = await page.evaluate(() => window.getSerializedCanvas());
+  await turnOn(page, s);
+  expect((await geo(page, s.host)).wrapped, '[전제] 켬 = 감쌈').toBe(true);
+  await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+z'); await frames2(page);
+  const g = await geo(page, s.host);
+  expect({ wrapped: g.wrapped, back: (await page.evaluate(() => window.getSerializedCanvas())) === ser0 }, 'BG6').toEqual({ wrapped: false, back: true });
+  expect(s.errs).toEqual([]);
+});
