@@ -446,6 +446,25 @@ export function frameGridUnmerge(cell) {
 
 /* ══ 행·열 옮기기·지우기(P2 B4a · 옛 그리드 moveGridRow/Col · removeGridRow/Col 과 같은 뜻) ══ */
 const _AUTO_NAME = /^(칸 \d+·\d+|[A-Z]+•\d+)$/;   // 지디 99 ⓐⓓ — 옛 «칸 r·c» + 새 «A•1» 둘 다 자동 이름(박혀 저장된 것도 읽을 때 지금 자리로 다시 매김 · 옛 문서 다시 쓰기 0)
+/* 현빈 13168 106 ③ — [+] 로 생긴 끝 행(열)이 바로 앞 행(열)을 베낌: 행 = track 높이 + 칸 꾸밈 · 열 = 칸 꾸밈(열 너비는 ③ 평균 규칙 그대로) · 칸 안 내용은 안 베낌
+   꾸밈 = 칸 인라인 꾸밈 style + 같은 뜻 dataset(배경·패딩·모서리·정렬·테두리) · 합친 칸(span)은 건너뜀 */
+const _CELL_DECO_CSS = ['background', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent', 'alignItems', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
+const _CELL_DECO_DS = ['bg', 'justifyContent', 'alignItems', 'radius', 'padding', 'paddingX', 'paddingY', 'border', 'borderColor', 'borderWidth'];
+function _copyPrevTrack(host, axis) {
+  const g = readFrameGrid(host), row = axis === 'row', n = row ? g.rows.length : g.cols.length;
+  if (n < 2) return;
+  const last = n - 1, prev = n - 2;
+  if (row) { const rows = g.rows.slice(); rows[last] = rows[prev]; host.dataset.gridRows = JSON.stringify(rows.map((s) => ({ s }))); }
+  const at = (r, c) => g.cells.find((k) => k.r === r && k.c === c && k.rs === 1 && k.cs === 1)?.el;
+  const m = row ? g.cols.length : g.rows.length;
+  for (let i = 0; i < m; i++) {
+    const src = row ? at(prev, i) : at(i, prev), dst = row ? at(last, i) : at(i, last);
+    if (!src || !dst) continue;
+    _CELL_DECO_CSS.forEach((k) => { dst.style[k] = src.style[k]; });
+    _CELL_DECO_DS.forEach((k) => { if (src.dataset[k] != null) dst.dataset[k] = src.dataset[k]; else delete dst.dataset[k]; });
+  }
+  applyFrameGrid(host);
+}
 /* 레드팀 NEWGRID-RT-F2(지디 261208) — 칸을 더하고 빼고 합치고 푸는 문은 다 끝에 이 한 자리(Resize·Merge·Unmerge·MoveTrack·Reflow·RemoveTrack + 간격·열 비율·행 높이 = 그리드 편집 전부 · srv RF4 «다음 편집 = 열 간격 입력») · 로드 때는 안 부름(D1 · 옛 저장본 굳은 순서는 다음 편집 때 정렬) */
 function _settleCells(host) {   // 칸 DOM 순서 = (행, 열) · 자동 이름표 다시 — 레이어·내보내기 순서가 화면과 같게
   const ks = [...host.children].filter(isFrameGridCell).sort((a, b) => (+a.dataset.gr - +b.dataset.gr) || (+a.dataset.gc - +b.dataset.gc));
@@ -622,6 +641,7 @@ export function frameGridHandlesCreate(overlay, host) {
       if (C > FRAME_GRID_MAX || R > FRAME_GRID_MAX) { window.showToast?.(`그리드는 ${FRAME_GRID_MAX}×${FRAME_GRID_MAX} 까지예요`); return; }
       window.ensureHistoryCheckpoint?.('그리드 칸 수 전');
       frameGridResize(host, C, R);
+      _copyPrevTrack(host, axis);   // 현빈 13168 106 ③ — [+] = 앞 줄(앞 열) 베끼기(옛 그리드 꼴)
       window.pushHistory?.('그리드 칸 수');
       frameGridHandlesRemove(overlay); frameGridHandlesCreate(overlay, host); frameGridHandlesPosition(overlay, host);
       window.showFrameProperties?.(host);
