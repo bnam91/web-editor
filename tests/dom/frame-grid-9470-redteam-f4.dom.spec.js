@@ -4,7 +4,7 @@
  *   차림: 2×2 · A1·B1 글 · B1 칸 고름(글 진짜 클릭 둘 → Esc) → #ss-gcell-merge-down(B1+B2) → A2 칸 진짜 클릭 → #ss-gcell-merge-right = 상자 (0,0)~(1,1) 로 넓어져 anchor = A1 · A2 지워짐
  *   RF7 그 뒤 _activeFrame = 살아 있는 anchor 칸(isConnected · r0 c0 · rs2 cs2)
  *   RF8 그 뒤 툴바 텍스트 ▾ → Body 진짜 클릭 = 새 글이 문서에 남음(캔버스 글 수 +1 · 그리드 안) · 저장 → 다시 열기 뒤도
- *   RF9(지디 (가) 전제 고침) 프레임 넣기 → 진짜 클릭 고름 → 진짜 ⌘Z(문서에서 빠짐 · _activeFrame 안 지움) → 섹션 고름 · [전제] 끊긴 _activeFrame → 툴바 Body = 기본 길
+ *   RF9 방어 가드(지디: 사용자 길로 안 섬 · MCP·다른 창 등 바깥 길) 프레임 진짜 클릭 고름 → 문서에서만 뺌 → 섹션 고름 · [전제] 끊긴 _activeFrame → 툴바 Body = 기본 길
  *   RF10(지디 덧) 넓어진 합치기 → 툴바 Body 넣기 = 새 글이 캔버스에 보임(높이 > 0) · 진짜 ⌘Z 한 번 = 넣기 전 저장본(이력 한 칸)
  *   고침 자리(지디): shape-frame.js:38 resolveInsertFrame 맨 앞 isConnected false → null · prop-frame.js:875~877 합친 뒤 anchor 고름 + 패널
  *   ⛔고정 대기 0 */
@@ -86,7 +86,8 @@ test('RF9 끊긴 _activeFrame(프레임 진짜 클릭 고름 → 문서에서 �
   await settle(page);
   const r = await waitStableRect(page, `#${fid}`); await page.mouse.click(r.cx, r.cy); await frames2(page);
   expect(await page.evaluate((id) => window._activeFrame?.id === id, fid), '[전제] 진짜 클릭 = 프레임 고름 · _activeFrame').toBe(true);
-  /* 판18: ⌘Z 뒤 _activeFrame = null(undo 가 비움 · 받은 값 af:false) → ⌘Z 길로는 «끊긴 _activeFrame» 이 안 섬 · 차림 고침: 고른 채 프레임을 문서에서 뺌(바깥 길 = MCP·다른 창 지움 꼴 · _activeFrame 손 0) */
+  /* ★지디 판정: 끊긴 _activeFrame 은 사용자 길로 안 섬(Delete·⌘Z 다 _activeFrame 을 비움 · 판18 받은 값 af:false) → resolveInsertFrame 가드 = 방어 가드(MCP · 다른 창 등 바깥 길)
+     시험 = 고른 채 프레임을 문서에서만 빼는 방어 꼴(_activeFrame 손 0) */
   await page.evaluate((id) => document.getElementById(id).remove(), fid); await frames2(page);
   expect(await page.evaluate((id) => !document.getElementById(id), fid), '[전제] 프레임 문서에서 빠짐(_activeFrame 은 그대로)').toBe(true);
   await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); if (!sec.classList.contains('selected')) sec.classList.add('selected'); });   // 섹션 고름(차림 · _activeFrame 손 0)
