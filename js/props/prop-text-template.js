@@ -184,17 +184,20 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
   const _tagH = !isLabel ? '' : `<div data-own="kind">${layoutSizeRowHTML({ prefix: 'label-pill-h', one: { id: 'label-pill-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: labelPillH } })}</div>`;   // data-own: 칸 낱말 height 라 size 로 읽힘 → 12601 Component(Kind) 자리
   const _itbSize = !isIconText ? '' : `<div data-own="content">${layoutSizeRowHTML({ prefix: 'itb-icon-size', one: { id: 'itb-icon-size-number', label: '아이콘 크기', icon: 'px', min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200, value: window.iconTextIconSizeOf?.(tb) ?? 40 } })}</div>`;   // data-own: 칸 낱말 size 라 size 로 읽힘 → 12601 Component(Content) 자리
 
-  const _paddingHtml = isOverlayTb ? '' : `
-      <div id="txt-label-padx-wrap" style="display:${isLabel && !labelIsCircle ? 'block' : 'none'}">
+  /* ★현빈 12768 Q4 (나) — 태그 좌우(알약 안쪽 · contentEl padding) = 태그에만 있는 칸 → Component(Kind · 태그 높이 아래 · 12601 길 · f96e6b4d2 꼴) · Design Padding = 블럭 바깥(txt-ph) 그대로
+     id·배선(prop-text-wireup-label 117~133 · 타입 바꿈 wireup-type 표시 토글)·저장 그대로 · 자리만 · 늘 그림(태그 아님·원형 = 숨김 → 타입 바꿈이 펴 보임) */
+  const _tagPadX = isOverlayTb ? '' : `
+      <div id="txt-label-padx-wrap" data-own="kind" style="display:${isLabel && !labelIsCircle ? 'block' : 'none'}">   <!-- data-own: 칸 낱말 pad 라 padding 으로 읽힘 → 12768 Component(Kind) 자리 -->
       ${layoutSizeRowHTML({ prefix: 'txt-label-padx', one: { id: 'txt-label-padx-number', label: '태그 좌우', min: 0, max: 100, value: labelPadX } })}
-      </div>
+      </div>`;
+  const _paddingHtml = isOverlayTb ? '' : `
       ${/* 공용 S15(g1#24 · S2 와 같은 뿌리) — 손짠 상하·좌우·좌측·우측 줄 넷 → 표준 패딩 슬롯 세 줄(asks A8 그릇 때문에 한 줄 대신 세 줄 · id·키·배선 그대로)
            ① ↕ 상하만(S2 yId 꼴 · 그릇 밖 = 태그도 보임) — 말풍선 = 막힌 칸 + 까닭 title(★⑷㉣ 현빈 sb_ts0he_4lus8he · 꼬리 absolute) */ ''}
       ${/* ★366 L(layout_v1.23 · 판정 (가) 탑 · 지디 Q3) — 옛 세 줄(상하 · 좌우+사슬 · 왼·오) → 표준 한 줄[좌우 · 상하] + Individual padding 엔드슬롯(id txt-ph-chain 그대로 = 옛 잠금 단추 · 눌림 = 풂)
-           펼치면 왼(txt-pl)·위(txt-pt)·오른(txt-pr)·아래(txt-pb) · 위·아래 = 상하 한 값(txt-pv)에 묶음(배선 prop-text-wireup-padding) · 태그 = 좌우 쪽(data-ph) 숨김(옛 A8 · 타입 바꿈 = prop-text-wireup-type) · 말풍선 = 상하 쪽 막힘 그대로 */ ''}
+           펼치면 왼(txt-pl)·위(txt-pt)·오른(txt-pr)·아래(txt-pb) · 위·아래 = 상하 한 값(txt-pv)에 묶음(배선 prop-text-wireup-padding) · 태그 = 보통 글과 같음(현빈 12768 Q4 (나) · 옛 A8 숨김 걷음) · 말풍선 = 상하 쪽 막힘 그대로 */ ''}
       ${layoutPadSlotHTML({ xId: 'txt-ph-number', yId: 'txt-pv-number', x: currentPadL, y: currentPadT, max: 120, yWhy: isSpeechBubble ? '말풍선 꼬리가 몸통에서 떨어져 상하 패딩은 막혀 있어요' : '',
-        indiv: { btnId: 'txt-ph-chain', on: !phLinked, view: !phLinked && !isLabel, yLabel: isLabel ? 'Padding' : '', lId: 'txt-pl-number', rId: 'txt-pr-number', tId: 'txt-pt-number', bId: 'txt-pb-number', l: currentPadL, r: currentPadR,
-          tbTitle: '위·아래는 같은 값 — 따로 고치기는 다음 판', phAttr: ` data-ph=""${isLabel ? ' style="display:none"' : ''}` } })}
+        indiv: { btnId: 'txt-ph-chain', on: !phLinked, lId: 'txt-pl-number', rId: 'txt-pr-number', tId: 'txt-pt-number', bId: 'txt-pb-number', l: currentPadL, r: currentPadR,   // 현빈 12768 Q4 (나) — 태그도 보통 글과 같은 꼴(옛 A8 view·yLabel·숨김 걷음)
+          tbTitle: '위·아래는 같은 값 — 따로 고치기는 다음 판', phAttr: ' data-ph=""' } })}
 `;
 
   /* ★태그(Tag) — 모양 단추 = Appearance(A8 지디 261128 · g1#9 · 옛 Typography · #label-style-section id 그대로 — 기존 spec 이 이 id 안의 .prop-btn-full 을 잰다) ·
@@ -292,7 +295,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
         ${_kb('tb-bullet', 'Bullet')}
         ${_kb('tb-label', 'Label')}
         <!-- ★117 — 바꿀 수 없는 종류 disabled 넷(Tags·Icon·Bubble·Liner) 걷음(FigCraft :556) · «Quote» = 머리 이름 메뉴로(시안 22) · 띠 = 글 타입만 -->
-      </div>${_tagShape}${_tagH}`, { id: 'type-section' }),
+      </div>${_tagShape}${_tagH}${_tagPadX}`, { id: 'type-section' }),
       sec('content', _bulletSec + _loremSec + _itbPick + _itbDir + _itbIconY + _itbSize, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
       /* ★2026-09-16g(T-001) — Ignore Auto Layout 토글은 Position «절 머리» 오른쪽 끝(Figma). id·배선 그대로 — 자리 = headTools. */
       sec('position', `${/* 0.9.14 B11 — 정렬 6·X/Y = 부품 몸(overlay-float floatPositionRowHTML · 떠 있음/흐름 disabled 같은 길) · posEl 자리에 값만 넘김(currentX/Y = style.left 우선 · 옛 칸 값 그대로) · 배선 = prop-text-wireup-position.js 그대로 */ ''}

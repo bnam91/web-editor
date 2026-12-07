@@ -37,7 +37,9 @@ test('W6-S1 Section layout — Alignment 단추 = alignBtn', () => {
 });
 
 test('W6-S2 Section padding — 아래 패딩 라벨 영어(검사 2)', () => {
-  assert.match(SEC, /layoutSlotNumberHTML\(\{ id: 'sec-padb-number', label: 'Bottom'/);
+  /* ★기대 바뀜(현빈 12781 · 시안 layout_v1.23·70): 아래 패딩 = Individual padding 아래 칸(aria «Bottom padding» · 영어 그대로 · 옛 = 따로 Bottom 줄 라벨) */
+  assert.match(SEC, /bId: 'sec-padb-number'/);
+  assert.match(src('js/props/_layout-section.js'), /aria: 'Bottom padding'/);
 });
 
 test('W6-S3 Section fill — 노트 무늬 슬라이더 0 → 표준 슬롯 숫자(검사 4)', () => {

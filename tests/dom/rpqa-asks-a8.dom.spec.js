@@ -1,5 +1,5 @@
 /* rpqa-asks-a8 — 판정 A8(지디 261128 · g1#8·#9) 태그 — 패널을 다시 그리지 않는 «타입 바꿈» 길(prop-text-wireup-type)
- *   T1 Body → Label: 글 좌우패딩(#txt-ph-wrap) 숨김 · 태그 좌우 보임 · Tag Style = Kind 절(★327 · 옛 Appearance) · Label → Body: 좌우패딩 다시 보임
+ *   T1 Body → Label: ★기대 바뀜(현빈 12768 Q4 (나)) 글 좌우패딩(블럭 바깥) 보임 그대로(옛 A8 = 숨김) · 태그 좌우 보임 = Kind 절 · Tag Style = Kind 절(★327 · 옛 Appearance) · Label → Body: 좌우패딩 보임
  *   (템플릿 꼴 = tests/unit/rpqa-asks-a8.test.mjs)
  */
 const { test, expect } = require('@playwright/test');
@@ -17,7 +17,8 @@ test('A8 T1 타입 바꿈 — 태그 = 글 좌우패딩 숨김 · Tag Style = Ki
   const read = () => page.evaluate(() => ({ ph: !document.getElementById('txt-ph-number')?.getClientRects().length, padx: getComputedStyle(document.getElementById('txt-label-padx-wrap')).display !== 'none',
     style: document.getElementById('label-style-section')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null }));
   await page.click('#type-section [data-cls="tb-label"]');
-  expect(await read(), 'Label').toEqual({ ph: true, padx: true, style: 'kind' });   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style = Kind 절 «Style» 드롭다운
+  expect(await read(), 'Label').toEqual({ ph: false, padx: true, style: 'kind' });   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style = Kind 절 «Style» 드롭다운 · ★기대 바뀜(현빈 12768 Q4 (나)): 태그도 글 좌우패딩(블럭 바깥) 보임 — 옛 ph: true(숨음)
+  expect(await page.evaluate(() => document.getElementById('txt-label-padx-number').closest('.prop-section[data-sec]')?.dataset.sec), '★기대 바뀜(12768) 태그 좌우(알약 안쪽) = Kind(Component)').toBe('kind');
   await page.click('#type-section [data-cls="tb-body"]');
   expect((await read()).ph, 'Body = 좌우패딩 보임').toBe(false);
   expect(errs, errs.join(' | ')).toEqual([]);

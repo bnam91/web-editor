@@ -1,7 +1,7 @@
 /* rpqa-shared-s15.dom.spec.js — 0.9.14 우측패널 검수 공용 S15(탑 판정 · g1#24 · S2 잔여)
  *   S15 글 패딩 손짠 줄 넷(상하·좌우·좌측·우측) → 표준 패딩 슬롯 세 줄(asks A8 그릇 때문에 한 줄 대신 세 줄)
  *         ① ↕ 상하만(S2 yId 꼴 · 그릇 밖) ② 그릇(#txt-ph-wrap) 안 ↔ 한 칸 + 옛 사슬 txt-ph-chain ③ 풂 = L/R(txt-pl-row)
- *   태그 = ②③ 그릇째 숨고 ① ↕ 만 보임 · 보통 글 = ①② 보임(잠금) · id·키·배선 그대로
+ *   태그 = ★기대 바뀜(현빈 12768 Q4 (나)) 보통 글과 같음(①② 보임 · 옛 A8 = ②③ 그릇째 숨고 ① ↕ 만) · 보통 글 = ①② 보임(잠금) · id·키·배선 그대로
  *   [지킴] 상하 칸 Enter = padding-top/bottom · 사슬 풂 = L/R 줄 보임
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-shared-s15.dom.spec.js */
 const { test, expect } = require('@playwright/test');
@@ -41,11 +41,11 @@ test('S15 보통 글 — 패딩 = 표준 슬롯(↕ · ↔+사슬 · L/R)', asyn
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
-test('S15 태그 — ↔·L/R 그릇째 숨고 ↕ 만', async ({ page }) => {
+test('S15 태그 — ★기대 바뀜(12768) ↔·↕ 보임(보통 글과 같음 · 옛 A8 = ↔·L/R 그릇째 숨고 ↕ 만)', async ({ page }) => {
   const errs = await open(page, 'label');
   const r = await read(page);
   console.log('S15 label', JSON.stringify(r));
   expect(r.pv, '★↕ = 표준 패딩 묶음(366 L 기대 바뀜)').toBe('pad-indiv');
-  expect(r.shown, '태그 = ↕ 만').toEqual(['txt-pv-number']);
+  expect(r.shown, '★기대 바뀜(현빈 12768 Q4 (나)) 태그 = 보통 글과 같음(↕ · ↔ 한 줄) — 옛 [txt-pv-number] 만(A8 그릇째 숨김)').toEqual(['txt-pv-number', 'txt-ph-number']);
   expect(errs, errs.join('\n')).toEqual([]);
 });

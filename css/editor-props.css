@@ -503,7 +503,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 /* GRID-LAYOUT-ROW-CLIP-G3-01(지디 · panel-section-gate G3) — 그리드 «Cell alignment» 한 줄(340) 묶음 둘의 단추 = Position Alignment(floatAlignRowHTML)와 같은 결:
    줄어드는 단추(기본 .prop-align-btn = 안 줄어듦 28 → 묶음 88.5 안에 92 → 줄 187 > 183 잘림) · 마크업 무변(bt2 골든 무변) · 새 px 0 */
 #grd-halign-group > .prop-align-btn, #grd-valign-group > .prop-align-btn { flex: 1 1 0; min-width: 0; padding: 0; }
-#ss-align-group > .prop-align-btn { flex: 1 1 0; min-width: 0; padding: 0; }   /* 366 L 프레임 정렬 6 한 줄(layout_v1.12 ㉠ 표준 = 단추 flex 1 1 0 · min-width 0) — 28×6+간격 188 > 묶음 183 → 여섯째 줄바꿈 막음 · 새 px 0 */
+#ss-align-group > .prop-align-btn, #sec-align-group > .prop-align-btn { flex: 1 1 0; min-width: 0; padding: 0; }   /* 366 L 프레임 정렬 6 한 줄(layout_v1.12 ㉠ 표준 = 단추 flex 1 1 0 · min-width 0) — 28×6+간격 188 > 묶음 183 → 여섯째 줄바꿈 막음 · 새 px 0 */
 /* 공용 S17(rpqa g2#13) — 라벨 + 칩 다섯 이하 줄 = 한 줄(칩이 줄어든다 · 안쪽 여백 0 — 글자는 칩 안) · 여섯 이상 묶음은 옛 그대로(줄 바꿈)
    칩이 스스로 flex 를 정한 줄(쿠폰 프리셋 = 칩마다 한 줄 등)은 규칙 밖 — 그 줄 주인 꼴 그대로 */
 .prop-row > .prop-label + .prop-align-group:not(:has(> :nth-child(6))):not(:has(> [style*="flex"])) { flex-wrap: nowrap; }
@@ -1451,6 +1451,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 /* ═══ 표준 Stroke 절 부품(js/props/_stroke-section.js · 현빈 261123 GO · 정본 시안 8910 strokestd2 — 규칙은 시안 css 그대로 옮김 · 토큰만) ═══ */
 .ui-stroke2 .ui-s2-main, .ui-appearance .ui-s2-main, .ui-layout .ui-s2-main { display: flex; align-items: flex-end; gap: var(--ui-space-1_5); }
 .ui-stroke2 .ui-s2-cell, .ui-appearance .ui-s2-cell, .ui-layout .ui-s2-cell { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--ui-space-0_5); }
+.ui-layout .ui-s2-cell { gap: var(--ui-space-1); }   /* 12777 R4(탑 (가) · layout_v1.13 ③·v1.14 «라벨→칸 4» --ui-space-1) — Layout 줄만 라벨→칸 2→4(줄 38→40) · Stroke·Appearance 손 0 */
 .ui-stroke2 .ui-s2-cell > span, .ui-appearance .ui-s2-cell > span, .ui-layout .ui-s2-cell > span { font-size: var(--ui-fs-10); color: var(--ui-text-dim); }
 .ui-stroke2 .ui-s2-cell > *, .ui-appearance .ui-s2-cell > *, .ui-layout .ui-s2-cell > * { flex: 0 0 auto; }
 /* 0.9.13 현빈QA ⑲ — Appearance 칸 = 라벨 + 값 한 줄(FigCraft effects.rs:280 number_field Lead::Text «Opacity» 꼴) · Stroke·Layout 은 그대로(두 줄) */
