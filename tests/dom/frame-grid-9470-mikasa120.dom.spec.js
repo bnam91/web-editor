@@ -118,11 +118,14 @@ test('S3b 호스트 오른쪽 끝 = 오른쪽 패널 근처 · 열 [+] ∩ #pane
    단언 뜻 그대로: 실제 [+] ∩ 툴바 = 0 · 호스트 안 · 진짜 클릭 맞힘(행 +1) · 누름 점 = 실제 [+] 가운데 */
 test('S3c 줌 150% · 호스트 아래 끝 = 툴바 아래 + 16 · [+] 처음 자리 보이는 캔버스 밖(미카사 121 꼴) · 행 [+] ∩ 툴바 = 0 · 호스트 안쪽 · 진짜 클릭 맞힘', async ({ page }) => {
   const { errs, host } = await gridScene(page, { width: 1440, height: 900 });
-  const nat = await page.evaluate(async (host) => {
-    window.applyZoom?.(150); const h = document.getElementById(host); h.dataset.gridRows = JSON.stringify([{ s: '240px' }, { s: '240px' }]); window.applyFrameGrid(h);
-    const raf = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); await raf();
-    const t = document.getElementById('floating-panel').getBoundingClientRect(), sc = h.closest('#canvas-wrap, .canvas-wrap') || document.scrollingElement;
-    sc.scrollTop += h.getBoundingClientRect().bottom - (t.bottom + 16); await raf();
+  /* 판40 차림 고침: hb 938(뜻 888) — 줌 150 은 캔버스 확대 애니메이션 뒤에 높이가 섬 → 줌·높이 먼저 settle 뒤 재고 굴림 · 굴릴 자리 모자람 막으려 섹션 하나 더(아래 여유) · 굴린 뒤 settle 다시 재 한 번 더 맞춤 */
+  await page.evaluate(async (host) => { window.applyZoom?.(150); const h = document.getElementById(host); h.dataset.gridRows = JSON.stringify([{ s: '240px' }, { s: '240px' }]); window.applyFrameGrid(h);
+    const sec = h.closest('.section-block'); window.deselectAll(); window.selectSection(sec); await window.addSection(); window.deselectAll(); window._activeFrame = null; }, host);
+  await settle(page);
+  const roll = () => page.evaluate((host) => { const h = document.getElementById(host), t = document.getElementById('floating-panel').getBoundingClientRect(), sc = h.closest('#canvas-wrap, .canvas-wrap') || document.scrollingElement;
+    sc.scrollTop += h.getBoundingClientRect().bottom - (t.bottom + 16); }, host);
+  await roll(); await settle(page); await roll(); await settle(page);
+  const nat = await page.evaluate((host) => { const h = document.getElementById(host), t = document.getElementById('floating-panel').getBoundingClientRect(), sc = h.closest('#canvas-wrap, .canvas-wrap') || document.scrollingElement;
     const hb = h.getBoundingClientRect().bottom, ht = h.getBoundingClientRect().top, cr = sc.getBoundingClientRect(), cvb = cr.top + sc.clientTop + sc.clientHeight;
     const first = hb + 6, moved = Math.min(hb, cvb) - 24;
     return { hb: Math.round(hb), ht: Math.round(ht), tt: Math.round(t.top), tb: Math.round(t.bottom), cvb: Math.round(cvb), first: Math.round(first), moved: Math.round(moved) };
