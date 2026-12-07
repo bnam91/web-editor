@@ -5945,6 +5945,16 @@ window.deactivateFrame = deactivateFrame;
 //    free-layout frame 안 삽입 처리할 때 사용. block-factory 내부 헬퍼 노출.
 window._insertToFlowFrame = _insertToFlowFrame;
 window._makeTextFrame     = _makeTextFrame;
+/* 레드팀 F7 · 지디 — 칸 → 흐름으로 나간 «맨 text-block» 을 글 래퍼(frame-block[data-text-frame])로 감쌈(js-structure 규칙 = 흐름의 글은 래퍼 안)
+   칸 안 글은 맨 text-block 이 맞음(frame-grid.js 넣기) · 이미 래퍼 안 · 오버레이 · 자유 배치 프레임 안은 손 0 · 돌려줌 = 새 래퍼 | null */
+window.ensureTextFrame = (el) => {
+  if (!el?.classList?.contains('text-block') || !el.isConnected) return null;
+  const p = el.parentElement;
+  if (!p || p.matches('.frame-block[data-text-frame]') || p.dataset.gridCell === 'true' || p.closest('.asset-overlay') || p.matches('.frame-block[data-free-layout="true"]')) return null;
+  if (!(p.matches('.section-inner, .section-merged-part') || p.matches('.frame-block:not([data-text-frame])'))) return null;
+  const tf = _makeTextFrame(); p.insertBefore(tf, el); tf.appendChild(el);
+  return tf;
+};
 window.applyTextOpts      = applyTextOpts;
 window.applyRowTextStyle      = applyRowTextStyle;        // M1 R6 — 줄 글자 꼴(modal-frameify.js 가 본문 줄을 같은 함수로 칠한다)
 window.applyFrameRowTextStyle = applyFrameRowTextStyle;

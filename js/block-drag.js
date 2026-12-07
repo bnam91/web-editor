@@ -647,6 +647,7 @@ function bindPlacementDrag(unitEl, block) {
     dragState.dragSrc = unitEl;
     /* 현빈 13038 85 — 칸 안 에셋의 «지금 그려진» 크기(놓을 때 칸 밖이면 너비를 이 px 로 굳힘 · dragend) */
     unitEl._fgCellBox = block.classList.contains('asset-block') && block.closest('[data-grid-cell="true"]') ? { w: block.offsetWidth, seq: window.getHistoryTip?.()?.seq } : null;
+    unitEl._f7Seq = block.classList.contains('text-block') && block.parentElement?.dataset?.gridCell === 'true' ? window.getHistoryTip?.()?.seq : undefined;   // 레드팀 F7 — 칸 안 맨 글 끌기 시작
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
     /* C1(2026-10-01) — 에셋이면 «에셋 블럭이다» 표식 타입을 싣는다. 섹션 밖(스크래치 바닥)에 놓으면 스크래치패드가
@@ -675,6 +676,9 @@ function bindPlacementDrag(unitEl, block) {
       const tip = window.getHistoryTip?.()?.seq; if (tip != null && tip !== _cb.seq) window.restampHistoryTop?.(tip);
       window.scheduleAutoSave?.();
     }
+    /* 레드팀 F7 — 칸 안 맨 글을 칸 밖(흐름)에 놓았으면 글 래퍼로 감쌈 · 놓기 이력이 먼저 쌓였으면 꼭대기 칸 다시 찍음(85b 와 같은 restampHistoryTop) */
+    if (unitEl._f7Seq !== undefined) { const s0 = unitEl._f7Seq; unitEl._f7Seq = undefined;
+      if (window.ensureTextFrame?.(block)) { const t = window.getHistoryTip?.()?.seq; if (!(t != null && t !== s0 && window.restampHistoryTop?.(t))) window.pushHistory?.('글 래퍼'); window.scheduleAutoSave?.(); } }
     _resumeDragSave();
     unitEl.classList.remove('dragging');
     clearDropIndicators();

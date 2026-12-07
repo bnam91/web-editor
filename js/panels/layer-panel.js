@@ -401,6 +401,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
         const wasFree = _fromFree(domEl);
         _insertIntoSec(domEl);
         _dropFreeCoords(domEl, wasFree);
+        window.ensureTextFrame?.(domEl);   // 레드팀 F7 — 칸에서 꺼낸 맨 글은 글 래퍼로(이 drop 의 이력 push 앞)
       };
       const _insertIntoSec = (domEl) => {
         if (!indicator) { sectionInner.appendChild(domEl); window.syncAutoGridWidth?.(domEl); return; }   // ⛔이 return 이 아래 sync 를 건너뛰었다(D2)
