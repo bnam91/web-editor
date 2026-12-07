@@ -640,6 +640,8 @@ function bindPlacementDrag(unitEl, block) {
     if (block.classList.contains('editing')) { e.preventDefault(); return; }
     _suppressDragSave();
     dragState.dragSrc = unitEl;
+    /* 현빈 13038 85 — 칸 안 에셋의 «지금 그려진» 크기(놓을 때 칸 밖이면 너비를 이 px 로 굳힘 · dragend) */
+    unitEl._fgCellBox = block.classList.contains('asset-block') && block.closest('[data-grid-cell="true"]') ? { w: block.offsetWidth } : null;
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
     /* C1(2026-10-01) — 에셋이면 «에셋 블럭이다» 표식 타입을 싣는다. 섹션 밖(스크래치 바닥)에 놓으면 스크래치패드가
@@ -654,6 +656,13 @@ function bindPlacementDrag(unitEl, block) {
     requestAnimationFrame(() => unitEl.classList.add('dragging'));
   });
   unitEl.addEventListener('dragend', () => {
+    /* 현빈 13038 85(대성 261207 (가)) — 칸 → 칸 밖에 놓였으면 그 순간 그려진 너비를 px 로(높이는 이미 px) · 칸 안 동안 저장값 손 0(C26·T5)
+       너비 저장값이 빈 폭·%·calc(«패딩 제외») 면 칸 밖에선 섹션 폭으로 펴진다 → 굳힘 · 패딩 제외 음수 마진도 걷음(고정 폭엔 뜻 없음) */
+    const _cb = unitEl._fgCellBox; unitEl._fgCellBox = null;
+    if (_cb && block.isConnected && !block.closest('[data-grid-cell="true"]') && !/^\d+(\.\d+)?px$/.test(block.style.width || '') && _cb.w > 0) {
+      block.style.width = _cb.w + 'px'; block.style.marginLeft = ''; block.style.marginRight = '';
+      window.scheduleAutoSave?.();
+    }
     _resumeDragSave();
     unitEl.classList.remove('dragging');
     clearDropIndicators();

@@ -2,7 +2,8 @@
  * 시트 «그리드=프레임모드» 26 GRID-FRAME-CELL-ASSET-BLEED-01 · 27 GRID-FRAME-CELL-SHAPE-OVERFLOW-01
  *   26: «패딩 제외(꽉 채움)» 에셋 = 음수 마진 + calc(100% + 2·padX)(block-factory.js applyExcludePadX) — 섹션 여백용인데 칸 안에서도 서서 칸을 좌우로 넘친다
  *   27: 칸보다 넓은 도형(래퍼 600px)이 칸에 그대로 600 — 칸을 넘친다(글·표·그리드·프레임은 칸 폭에 맞춰짐)
- * 자 = 블럭(바깥 단위) 사각형이 칸 사각형 안인가(좌우 1px 여유) · 저장값(인라인 style)은 무변이어야(칸에서 빼면 원래 크기로 — 실앱 실측 경로와 같게) */
+ * 자 = 블럭(바깥 단위) 사각형이 칸 사각형 안인가(좌우 1px 여유) · 저장값(인라인 style)은 무변이어야(칸에서 빼면 원래 크기로 — 실앱 실측 경로와 같게)
+ *   ★현빈 13038 85(대성 261207 (가))가 «빼면 원래 크기»를 뒤집음 — 칸 밖에 놓는 순간 그려진 너비를 px 로 굳힘(높이 그대로) · 칸 안 동안 저장값 무변은 그대로(C26 단언 손 0) · 빼기 자 = frame-grid-9470-r2 V85 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
