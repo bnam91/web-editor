@@ -1,0 +1,115 @@
+/* frame-grid-9470-redteam-f5f7.dom.spec.js — 113 NEWGRID-RT-F5-F7-SMALL-01(레드팀 F5 F6 F7 + H2 · /tmp/redteam-9470/REDTEAM-FINDINGS.md) · 지디 판정 · 대성 261208 · 시험 = 샤샤 · 고침 = 블루팀
+ *   RF12 F5 (ㄴ) 행 경계 끝까지 진짜 끌기 = 모델 track px = 화면 높이(그 행 내용 최소) · 빈 행 = 칸 최소 CSS 값 · 저장 = 그 px
+ *   RF13 F6 레이어에서 블럭을 다른 그리드 칸 줄에 놓음 = 펼쳐 둔 그리드 그대로 펼침 · 놓은 블럭 줄 보임
+ *   RF14 F7 칸 밖으로 꺼낸 글 = frame-block[data-text-frame] 래퍼 안(레이어 놓기 · 캔버스 끌기 두 길)
+ *   RF15 H2 합친 칸 복사 붙이기 = span 옮김 — ⌘C/V 길이라 실앱 금지 → 합성 입력(frameGridCopyCells · frameGridPasteCells 직접 부름 · editor.js:2942·2955 가 부르는 같은 함수)
+ *   레이어 끌기 = page.dragAndDrop(대성 수지 프로브 036dc7b1e · page.mouse 단계 꼴은 레이어 놓기에서 차례 안 바뀜) · 캔버스 끌기 = page.mouse(V85 꼴) · ⛔고정 대기 0 */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
+
+const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
+  Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
+
+/* grids = [[cols, rows, { text: [[r,c,id]] , merge: [r0,c0,r1,c1] }], …] · below = 섹션 직속 글 tBelow */
+async function scene(page, grids, { below = false } = {}) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const ids = await page.evaluate(async ({ grids, below }) => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); const sec = c.querySelector('.section-block');
+    const out = [];
+    for (const [cols, rows, o] of grids) {
+      window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+      const id = window.addFrameGrid({ cols, rows, colGap: 16, rowGap: 16, cellPad: 8 }); const h = document.getElementById(id); out.push(id);
+      const at = (r, cc) => [...h.children].find((k) => window.isFrameGridCell(k) && +k.dataset.gr === r && +k.dataset.gc === cc);
+      for (const [r, cc, tid] of (o.text || [])) { window.deselectAll(); window.selectSection(sec); window._activeFrame = at(r, cc); window.addTextBlock('body', { content: tid }); [...at(r, cc).querySelectorAll('.text-block')].pop().id = tid; }
+      if (o.merge) window.frameGridMerge(h, ...o.merge);
+    }
+    if (below) { window.deselectAll(); window.selectSection(sec); window._activeFrame = null; window.addTextBlock('body', { content: '아래 글' }); [...sec.querySelectorAll('.text-block')].pop().id = 'tBelow'; }
+    window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.buildLayerPanel(); window.clearHistory?.(); window.pushHistory?.();
+    document.getElementById(out[0]).scrollIntoView({ block: 'center', behavior: 'instant' });
+    return { hosts: out, sec: sec.id };
+  }, { grids, below });
+  await settle(page);
+  return { errs, ...ids };
+}
+const cellOf = (page, host, r, c) => page.evaluate(({ host, r, c }) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === r && +x.dataset.gc === c); const b = k.getBoundingClientRect(); return { id: k.id, cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, { host, r, c });
+async function pickGrid(page, host) {
+  const k = await cellOf(page, host, 0, 1); await page.mouse.click(k.cx, k.cy); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true);
+}
+async function openRow(page, el) {   // el = 호스트 또는 칸 id · 접혀 있을 때만 꺾쇠 진짜 클릭
+  const c = await page.evaluate((id) => { const h = document.getElementById(id), it = h._layerItem, ch = it && it.querySelector('.layer-chevron'); if (!ch) return null; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = ch.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, col: !!h._layerGroup?.classList.contains('collapsed') }; }, el);
+  expect(c, `[전제] ${el} 꺾쇠`).toBeTruthy(); if (c.col) { await page.mouse.click(c.x, c.y); await frames2(page); }
+}
+async function layerDnD(page, srcJs, dstJs, where = 'bottom') {
+  const m = await page.evaluate(({ srcJs, dstJs }) => { document.querySelectorAll('[data-ss-drag]').forEach((e) => e.removeAttribute('data-ss-drag')); const a = (0, eval)(srcJs), b = (0, eval)(dstJs); if (!a || !b) return null; a.setAttribute('data-ss-drag', 'src'); b.setAttribute('data-ss-drag', 'dst'); b.scrollIntoView({ block: 'center', behavior: 'instant' }); return { ah: a.getBoundingClientRect().height, bh: b.getBoundingClientRect().height }; }, { srcJs, dstJs });
+  expect(m, '[전제] 끌 줄 · 놓을 줄').toBeTruthy();
+  await page.dragAndDrop('[data-ss-drag="src"]', '[data-ss-drag="dst"]', { sourcePosition: { x: 40, y: m.ah / 2 }, targetPosition: { x: 40, y: where === 'mid' ? m.bh / 2 : m.bh - 2 } }); await frames2(page);
+}
+
+for (const [name, withText] of [['RF12 F5 내용 든 행', true], ['RF12b F5 빈 행', false]]) {
+  test(`${name} — 행 경계(행 0) 위로 300px 진짜 끌기 = 모델 track px = 화면 높이(빈 행 = 칸 최소 CSS)`, async ({ page }) => {
+    const s = await scene(page, [[2, 2, withText ? { text: [[0, 0, 'tA']] } : {}]]);
+    const host = s.hosts[0]; await pickGrid(page, host);
+    const g = await waitStableRect(page, '#ss-handles-overlay .fg-gutter[data-axis="row"][data-i="0"]:not(.fg-gutter-end)');
+    await page.mouse.move(g.cx, g.cy); await page.mouse.down(); await page.mouse.move(g.cx, g.cy - 150, { steps: 5 }); await page.mouse.move(g.cx, g.cy - 300, { steps: 5 }); await page.mouse.up(); await frames2(page);
+    const r = await page.evaluate((host) => { const h = document.getElementById(host), rows = window.readFrameGrid(h).rows, k = [...h.children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '0' && x.dataset.gc === '0');
+      return { track: rows[0], px: parseFloat(rows[0]) || 0, drawn: k.offsetHeight, minCss: parseFloat(getComputedStyle(k).minHeight) || 0 }; }, host);
+    expect(r.track.endsWith('px'), `[전제] 행 0 = px track ${JSON.stringify(r)}`).toBe(true);
+    if (withText) expect(Math.abs(r.px - r.drawn) <= 1, `RF12 모델 ${r.track} = 화면 ${r.drawn}`).toBe(true);
+    else expect({ eqDrawn: Math.abs(r.px - r.drawn) <= 1, atMin: Math.abs(r.px - r.minCss) <= 1 }, `RF12b 모델 ${r.track} · 화면 ${r.drawn} · 칸 최소 CSS ${r.minCss}`).toEqual({ eqDrawn: true, atMin: true });
+    expect(s.errs).toEqual([]);
+  });
+}
+test('RF13 F6 레이어에서 첫 그리드 칸 Body 줄을 펼친 둘째 그리드 B•1 줄에 놓음 = 둘째 그리드 펼침 그대로 · 놓은 Body 줄 보임', async ({ page }) => {
+  const s = await scene(page, [[2, 1, { text: [[0, 0, 'tBody']] }], [2, 1, {}]]);
+  const [g1, g2] = s.hosts;
+  await openRow(page, g1); await openRow(page, await page.evaluate((h) => [...document.getElementById(h).children].find((x) => window.isFrameGridCell(x) && x.dataset.gc === '0').id, g1));
+  await openRow(page, g2);
+  await layerDnD(page, "document.getElementById('tBody')._layerItem", `[...document.getElementById('${g2}').children].find((x) => window.isFrameGridCell(x) && x.dataset.gc === '1')._layerItem`, 'mid');
+  const got = await page.evaluate((g2) => { const t = document.getElementById('tBody'), it = t && t._layerItem; const r = it && it.isConnected ? it.getBoundingClientRect() : null;
+    return { moved: !!(t && t.closest('#' + g2)), g2Open: !document.getElementById(g2)._layerGroup?.classList.contains('collapsed'), rowVisible: !!(r && r.height > 0) }; }, g2);
+  expect(got.moved, '[전제] Body 가 둘째 그리드 칸으로 옮겨짐').toBe(true);
+  expect({ g2Open: got.g2Open, rowVisible: got.rowVisible }, 'RF13').toEqual({ g2Open: true, rowVisible: true });
+  expect(s.errs).toEqual([]);
+});
+test('RF14a F7 레이어 길 — 칸 안 Body 줄을 섹션 줄 목록 끝으로 놓음 = frame-block[data-text-frame] 래퍼 안', async ({ page }) => {
+  const s = await scene(page, [[2, 1, { text: [[0, 0, 'tBody']] }]]);
+  await openRow(page, s.hosts[0]); await openRow(page, await page.evaluate((h) => [...document.getElementById(h).children].find((x) => window.isFrameGridCell(x) && x.dataset.gc === '0').id, s.hosts[0]));
+  await layerDnD(page, "document.getElementById('tBody')._layerItem", "document.querySelector('#layer-panel-body .layer-section .layer-children').lastElementChild");
+  const r = await page.evaluate(() => { const t = document.getElementById('tBody'); return { out: !t.closest('[data-grid-cell="true"]'), wrapped: !!t.parentElement?.matches('.frame-block[data-text-frame]') }; });
+  expect(r.out, '[전제] 칸 밖으로 나옴').toBe(true);
+  expect(r.wrapped, 'RF14a 래퍼 안').toBe(true);
+  expect(s.errs).toEqual([]);
+});
+test('RF14b F7 캔버스 길 — 칸 안 Body 진짜 클릭 고름 → 섹션 «아래 글» 위로 진짜 끌기 = frame-block[data-text-frame] 래퍼 안', async ({ page }) => {
+  const s = await scene(page, [[2, 1, { text: [[0, 0, 'tBody']] }]], { below: true });
+  const r = await waitStableRect(page, '#tBody'); await page.mouse.click(r.cx, r.cy); await frames2(page); await page.mouse.click(r.cx, r.cy); await frames2(page);
+  expect(await page.evaluate(() => document.getElementById('tBody').classList.contains('selected')), '[전제] Body 고름').toBe(true);
+  const t = await waitStableRect(page, '#tBelow');
+  await page.mouse.move(r.cx, r.cy); await page.mouse.down(); await page.mouse.move(r.cx + 10, r.cy + 10, { steps: 3 });
+  await page.mouse.move(t.cx, t.top + t.height * 0.75, { steps: 14 }); await frames2(page); await page.mouse.move(t.cx + 1, t.top + t.height * 0.75); await frames2(page);
+  await page.mouse.up(); await page.waitForFunction(() => !document.querySelector('.dragging')); await frames2(page);
+  const g = await page.evaluate(() => { const b = document.getElementById('tBody'); return { out: !b.closest('[data-grid-cell="true"]'), wrapped: !!b.parentElement?.matches('.frame-block[data-text-frame]') }; });
+  expect(g.out, '[전제] 칸 밖으로 나옴').toBe(true);
+  expect(g.wrapped, 'RF14b 래퍼 안').toBe(true);
+  expect(s.errs).toEqual([]);
+});
+test('RF15 H2 합친 칸(0·0~0·1) 복사 → 칸(1·0) 붙이기(합성: frameGridCopyCells · frameGridPasteCells) = 붙인 자리도 2칸 합침(span 옮김)', async ({ page }) => {
+  const s = await scene(page, [[3, 2, { text: [[0, 0, 'tM']], merge: [0, 0, 0, 1] }]]);
+  const host = s.hosts[0];
+  const r = await page.evaluate((host) => { const h = document.getElementById(host); const at = (r, c) => [...h.children].find((k) => window.isFrameGridCell(k) && +k.dataset.gr === r && +k.dataset.gc === c);
+    window.deselectAll(); const src = at(0, 0); src.classList.add('selected'); window._activeFrame = src;
+    const copied = window.frameGridCopyCells();
+    window.deselectAll(); const dst = at(1, 0); dst.classList.add('selected'); window._activeFrame = dst;
+    const pasted = window.frameGridPasteCells();
+    const cells = window.readFrameGrid(h).cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs }));
+    return { copied: !!copied, pasted: !!pasted, cells };
+  }, host);
+  expect({ copied: r.copied, pasted: r.pasted }, `[전제] 합성 복사·붙이기 돎 ${JSON.stringify(r)}`).toEqual({ copied: true, pasted: true });
+  expect(r.cells.some((k) => k.r === 1 && k.c === 0 && k.cs === 2), `RF15 붙인 자리 span ${JSON.stringify(r.cells)}`).toBe(true);
+  expect(s.errs).toEqual([]);
+});
