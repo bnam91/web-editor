@@ -780,8 +780,16 @@ export function frameGridHandlesPosition(overlay, host) {
   overlay.querySelectorAll('.fg-add').forEach((b) => {
     const s = b.style, D = 18;
     Object.assign(s, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', borderRadius: '50%', cursor: 'pointer', userSelect: 'none' });   // 자리·크기만 인라인 · 꼴 = CSS #ss-handles-overlay > .fg-add(12671 옛 ＋ 검정 꼴)
-    if (b.dataset.axis === 'col') { s.left = (t.r.right + 6) + 'px'; s.top = (t.r.top + t.r.height / 2 - D / 2) + 'px'; }
-    else { s.left = (t.r.left + t.r.width / 2 - D / 2) + 'px'; s.top = (t.r.bottom + 6) + 'px'; }
+    const col = b.dataset.axis === 'col';
+    let x = col ? t.r.right + 6 : t.r.left + t.r.width / 2 - D / 2, y = col ? t.r.top + t.r.height / 2 - D / 2 : t.r.bottom + 6;
+    /* 미카사 120 ③(지디 ⓐ) — 하단 툴바·오른쪽 패널·캔버스 스크롤바와 겹치면 호스트 «안쪽» 끝으로(숨김 아님 · 클릭이 툴바로 새지 않게) */
+    const hit = (e) => { const q = e && e.getBoundingClientRect(); return q && q.width && x < q.right && x + D > q.left && y < q.bottom && y + D > q.top; };
+    const cw = document.getElementById('canvas-wrap'), cwr = cw && cw.getBoundingClientRect();
+    const offView = cwr && (col ? x + D > cwr.left + cw.clientWidth : y + D > cwr.top + cw.clientHeight);
+    if (offView || hit(document.getElementById('floating-panel')) || hit(document.getElementById('panel-right'))) {
+      if (col) x = t.r.right - D - 6; else y = t.r.bottom - D - 6;
+    }
+    s.left = x + 'px'; s.top = y + 'px';
   });
 }
 
