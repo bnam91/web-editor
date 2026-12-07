@@ -334,13 +334,15 @@ test('BG15 바깥 프레임(감싼 틀) 진짜 클릭 고름 → 그 패널 끄�
 });
 
 /* ── 다음 판 ②③(지디 105 리뷰 3차 · 시트 105 · 대성 261208) ── */
-async function layerDrop(page, srcId, dstId, where) {   // 레이어 진짜 끌기(page.dragAndDrop · 수지 프로브) · where = 'into'(줄 가운데) | 'below'(줄 아래 끝)
+async function layerDrop(page, srcId, dstId, where, open = []) {   // 레이어 진짜 끌기(page.dragAndDrop · 수지 프로브) · where = 'into'(줄 가운데) | 'below'(줄 아래 끝) · open = 펼칠 그리드 줄 id
   await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
+  /* 판31 차림 고침: 칸 줄은 그리드 줄이 접혀 있으면 안 섬([전제] 레이어 줄 없음) → 그리드 줄 꺾쇠로 펼침(SVG → dispatchEvent · 펼침 기억 layer-panel-items.js:1015) */
+  for (const id of open) { await page.evaluate((id) => { const g = document.getElementById(id)?._layerGroup; if (g && g.classList.contains('collapsed')) g.querySelector(':scope > .layer-row-header .layer-chevron')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, id); await frames2(page); }
   const m = await page.evaluate(({ srcId, dstId }) => { document.querySelectorAll('[data-ss-drag]').forEach((e) => e.removeAttribute('data-ss-drag'));
     const a = document.getElementById(srcId)?._layerItem, b = document.getElementById(dstId)?._layerItem;
-    if (!a || !b) return null; a.setAttribute('data-ss-drag', 'src'); b.setAttribute('data-ss-drag', 'dst'); b.scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (!a || !b || !b.getBoundingClientRect().height) return { missing: [!a && srcId, !b && dstId, b && !b.getBoundingClientRect().height && dstId + '(높이 0)'].filter(Boolean) }; a.setAttribute('data-ss-drag', 'src'); b.setAttribute('data-ss-drag', 'dst'); b.scrollIntoView({ block: 'center', behavior: 'instant' });
     return { ah: a.getBoundingClientRect().height, bh: b.getBoundingClientRect().height }; }, { srcId, dstId });
-  expect(m, `[전제] 레이어 줄 ${srcId} · ${dstId}`).toBeTruthy();
+  expect(m.missing, `[전제] 레이어 줄 ${srcId} · ${dstId}`).toBeUndefined();
   await page.dragAndDrop('[data-ss-drag="src"]', '[data-ss-drag="dst"]', { sourcePosition: { x: 40, y: m.ah / 2 }, targetPosition: { x: 40, y: where === 'into' ? m.bh / 2 : m.bh - 2 } }); await frames2(page);
 }
 test('BG16 블리드 감싼 틀 → 다른 그리드 칸 안으로(레이어 칸 줄 위 놓기) = 칸 밖 넘침 0 · 섹션으로 다시 꺼냄 = 블리드 다시 붙음(폭 옮기기 전과 같음)', async ({ page }) => {
@@ -351,7 +353,7 @@ test('BG16 블리드 감싼 틀 → 다른 그리드 칸 안으로(레이어 칸
     const id = window.addFrameGrid({ cols: 2, rows: 1, colGap: 16, rowGap: 16, cellPad: 8 }); window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null;
     const k = [...document.getElementById(id).children].find((x) => window.isFrameGridCell(x)); return { host: id, cell: k.id }; }, s.sec);   // 차림 — 받을 그리드(섹션 직속)
   const w0 = await page.evaluate((wid) => document.getElementById(wid).getBoundingClientRect().width, g.wId);
-  await layerDrop(page, g.wId, g2.cell, 'into');
+  await layerDrop(page, g.wId, g2.cell, 'into', [g2.host]);
   const inCell = await page.evaluate(({ wid, cell }) => { const w = document.getElementById(wid), k = document.getElementById(cell); const a = w.getBoundingClientRect(), b = k.getBoundingClientRect();
     return { parentIsCell: w.parentElement === k, overL: Math.round(b.left - a.left), overR: Math.round(a.right - b.right) }; }, { wid: g.wId, cell: g2.cell });
   expect(inCell.parentIsCell, `[전제] 감싼 틀 = 칸 직속 ${JSON.stringify(inCell)}`).toBe(true);
