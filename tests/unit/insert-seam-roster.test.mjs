@@ -52,6 +52,15 @@ const SURFACE = (() => {
       const mm = /window\.(add[A-Za-z0-9_]+)\s*=\s*[^=]/.exec(l);
       if (mm) { if (!m.has(mm[1])) m.set(mm[1], []); m.get(mm[1]).push({ file: p, line: i + 1 }); }
     });
+    /* ★레드팀 F3(NEWGRID-RT-F3-INSERT-UNDO-TWO-STEPS-01 · 대성·네갭 261208) — `Object.assign(window, { addFrameGrid, … })` 꼴도 window 에 «대입»이다.
+       옛 훑기는 `window.addX =` 꼴만 봐서 frame-grid.js 의 addFrameGrid(넣기 입구)가 통째로 빠졌다 → 넣기 끝 표본 0 · ⌘Z 두 걸음. 키 이름(단축 · 키: 값 둘 다)을 센다. */
+    const code = stripComments(s);
+    for (const am of code.matchAll(/Object\.assign\(\s*window\s*,\s*\{([\s\S]*?)\}\s*\)/g)) {
+      const at = code.slice(0, am.index).split('\n').length;
+      for (const km of am[1].matchAll(/(?:^|[,{\s])(add[A-Za-z0-9_]+)\s*(?=[,:}\s]|$)/g)) {
+        if (!m.has(km[1])) m.set(km[1], []); m.get(km[1]).push({ file: p, line: at });
+      }
+    }
   }
   return m;
 })();
@@ -277,35 +286,4 @@ test('C1 ★도구 길 _finalizeAnnotation 은 붙이기 «전»에 찍고, 라�
   assert.match(body.slice(cancel), /annotBeginLabelEdit/, '라벨 편집 길의 체크포인트(끝 표본 몫)가 사라졌다');
   assert.doesNotMatch(body.slice(at, cancel), /window\.pushHistory\(/, '미리보기를 치우기 전에 찍으면 ⌘Z 먹통 한 칸이 생긴다');
   assert.match(body.slice(cancel), /!enterLabelEdit\s*&&[^\n]*window\.pushHistory\(/, '끝 표본이 없다 — 두 점+Esc·V 길에서 블럭이 든 칸이 안 남는다(행 229)');
-});
-
-/* ═══ A8 — 레드팀 F3(NEWGRID-RT-F3-INSERT-UNDO-TWO-STEPS-01 · 지디 · 대성 261208) 재발 막기 ═══
- *   구멍: 위 SURFACE 는 `window.addX = …` 꼴만 센다 → `Object.assign(window, { addFrameGrid, … })` 로 단 입구가 로스터 대조에서 통째로 빠졌다
- *         (addFrameGrid = 새 그리드 넣기 · MATCH(…Block) 밖 · EXTRA 에 없음 → 넣기 끝 표본 0 → 넣고 레이어 끌고 ⌘Z 한 번 = 그리드째 사라짐)
- *   단언: window 에 단 add* 전부(대입 꼴 + Object.assign(window, {…}) 꼴) = 로스터(MATCH · EXTRA) ∪ 비삽입 명부(js/insert-history.js «비삽입 add* N자리(…)» 주석 — 베껴 적지 않고 소스에서 읽음)
- *   ⛔DENY 는 «패턴에 걸린 비삽입» 칸 — 패턴 밖 비삽입은 비삽입 명부에 이유와 함께(지디: addSlideCell 도 명부로 · 까닭 «prop-slide.js:62 commit 이 이력 찍음»)
- *   새 add* 넣기 함수가 생기면 여기서 빨강 → EXTRA(넣기) 또는 비삽입 명부(이유) 둘 중 하나로 */
-const ASSIGNED = (() => {
-  const m = new Map(SURFACE);
-  for (const [p, s] of SRC) {
-    const code = stripComments(s);
-    for (const am of code.matchAll(/Object\.assign\(\s*window\s*,\s*\{([\s\S]*?)\}\s*\)/g)) {
-      for (const km of am[1].matchAll(/(?:^|[,{\s])(add[A-Za-z0-9_]+)\s*(?=[,:}\s]|$)/g)) {
-        if (!m.has(km[1])) m.set(km[1], []); m.get(km[1]).push({ file: p, line: 0 });
-      }
-    }
-  }
-  return m;
-})();
-const NON_INSERT = (() => {
-  const mm = /비삽입 add\* \d+자리\(([^)]*)\)/.exec(IH.replace(/\s*\n\s*/g, ''));
-  assert.ok(mm, 'js/insert-history.js 에서 «비삽입 add* N자리(…)» 명부를 못 찾았다 — 이 검사가 늙었다');
-  return mm[1].split(/[·,]/).map((x) => x.trim()).filter(Boolean);
-})();
-
-test('A8 ★window 에 단 add* 전부(대입 + Object.assign 꼴) = 로스터 ∪ 비삽입 명부 (레드팀 F3 재발 막기)', () => {
-  const left = [...ASSIGNED.keys()].filter((n) => !(MATCH_RE.test(n) && !DENY[n]) && !EXTRA.includes(n) && !NON_INSERT.includes(n)).sort();
-  assert.deepEqual(left, [],
-    `로스터도 비삽입 명부도 아닌 window.add* — 넣기 입구면 EXTRA 에(⌘Z 끝 표본), 아니면 js/insert-history.js 비삽입 명부에 이유와 함께:\n` +
-    left.map((n) => `  ${n} @ ${ASSIGNED.get(n).map((a) => a.file + (a.line ? ':' + a.line : '')).join(', ')}`).join('\n'));
 });
