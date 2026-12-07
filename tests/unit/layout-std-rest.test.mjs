@@ -53,8 +53,8 @@ test('S2 섹션 크기 줄 — layoutSizeRowHTML(W 읽기전용 sec-width-value 
   const s = read('prop-section.js');
   assert.match(s, /layoutSizeRowHTML\(\{[^)]*id: 'sec-width-value'[^)]*readonly: true/);
   assert.match(s, /id: 'sec-height-value'/);
-  assert.match(s, /end: \{ id: '' \}, dims: true/, '★기대 바뀜(현빈 12781 · 시안 layout_v1.23·70) — Dimensions 끝 = 빈칸(섹션 사슬 없음 · v1.22 · 옛 end = 📌)');
-  assert.match(s, /panelSec\('content', `[^]*?id="sec-pin-btn"/, '★기대 바뀜(현빈 12781 · 시안 layout_v1.23·70) — 📌 = Component(content) 섹션 전용 절 · id 그대로');
+  assert.match(s, /end: \{ id: 'sec-pin-btn'/, '★기대 바뀜 되돌림(현빈 12942 · 12198 layout_v1.18 «크기 줄 끝 = 📌» · 12781 Component 옮김 걷음)');
+  assert.doesNotMatch(s, /panelSec\('content'/, '★현빈 12939 — 섹션에 Content 절 0');
   assert.ok(!/<input type="number" id="sec-(?:width|height)-value"/.test(s), '옛 손으로 쓴 칸이 남았다');
 });
 

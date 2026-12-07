@@ -33,7 +33,7 @@ test('W6-P3 Page export — 섹션 Export 와 같은 꼴(라벨 없는 select �
 
 test('W6-S1 Section layout — Alignment 단추 = alignBtn', () => {
   assert.doesNotMatch(SEC, /<button class="prop-align-btn" id="sec-align-/, '손짠 정렬 단추가 남았다');
-  for (const k of ['left', 'center', 'right']) assert.match(SEC, new RegExp(`alignBtn\\('text', '${k}'[^)]*id: 'sec-align-${k}'`), `sec-align-${k} 가 alignBtn 이 아니다`);
+  for (const k of ['left', 'center', 'right']) assert.match(SEC, new RegExp(`alignBtn\\('object-h', '${k}'[^)]*id: 'sec-align-${k}'`), `sec-align-${k} 가 alignBtn 이 아니다`);   // ★기대 바뀜(현빈 12935 — 가로 3 그림 = 8910 표준 object-h · 옛 'text')
 });
 
 test('W6-S2 Section padding — 아래 패딩 라벨 영어(검사 2)', () => {

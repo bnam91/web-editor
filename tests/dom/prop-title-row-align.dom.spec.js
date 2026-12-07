@@ -165,7 +165,7 @@ test('D0a ★PREMISE — 레포 CSS 가 물렸다(패널 240px · 실물 toggle 
     /* ★기대 바뀜(표준 Layout C2 · 현빈 L-4 §2-b) — 글 스티커의 줄 체크(박스 너비 stk-t-boxw-on)가 너비 모드 드롭다운으로 바뀌어 «줄 안» 체크가 없다 ⇒ 패널 안 아무 체크 상자(그림자 «켜기» 등)로 css 물림을 잰다 */
     const tg = document.querySelector('#panel-right .prop-row .ui-check-box') || document.querySelector('#panel-right .ui-check-box');   // ★옛 .prop-toggle 32×18 → check 상자(--ui-check-size)
     const fh = document.querySelector('#panel-right .prop-sec-head > .prop-section-title');   /* 틀 머리 제목 */
-    const ro = document.querySelector('#panel-right .prop-row');
+    const ro = document.querySelector('#panel-right .prop-row:not(.ui-s2-main)');   // ★전제 고르개만 — 판 꼴 .prop-row(flex/center/24) · 480717c37(12768 Q4) 뒤 첫 .prop-row = Kind «태그 좌우» .ui-s2-main(부품 줄 · flex-end 가 제 꼴) → 부품 줄 뺌 = 480717c37 앞과 같은 줄(Position flow 줄) · 단언 손 0 · 00f427b30 checkVisibility 고르개 걷음(보이는 첫 줄도 .ui-s2-main Dimensions)
     const g = (e) => (e ? getComputedStyle(e) : null);
     return {
       panelW: g(panel).width,
