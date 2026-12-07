@@ -985,7 +985,7 @@ export function addFrameGrid(opts) {
     [...host.children].filter(isFrameGridCell).forEach((k) => {
       const { block } = makeTextBlock('body');
       const ce = block.querySelector('[class^="tb-"]');
-      if (ce) { ce.style.whiteSpace = 'pre-wrap'; ce.textContent = txt; delete ce.dataset.isPlaceholder; }
+      if (ce) { ce.style.whiteSpace = 'pre-wrap'; ce.textContent = txt; ce.dataset.isPlaceholder = 'true'; ce.dataset.placeholder = txt; }   // 12895 ① 플레이스홀더(옛 grid-block.js:2748 같은 표지)
       k.appendChild(block); window.bindBlock?.(block);
     });
     window.deselectAll?.();

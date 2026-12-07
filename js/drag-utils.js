@@ -458,6 +458,16 @@ function _innermostEntryFrame(node, withGroup) {
 }
 if (typeof window !== 'undefined') window._innermostEntryFrame = _innermostEntryFrame;   // ⌘A 범위(editor.js _selectAllFrame)
 let _dblGesture = null;   // { frame, entered } — 제스처 첫 mousedown 때 찍는다
+/* 12895 ①(현빈 · 대성 261207) — 새 그리드 칸의 안내 글(플레이스홀더 · data-is-placeholder)은 일반 글 블럭처럼 더블클릭 = 바로 입력.
+   덮개 밑이라 e.target = 그리드/칸 → 자리로 찾는다 · 9470 ⓑ (가)(더블클릭 = 고름만)는 안내 글 아닌 글에 그대로. */
+let _phRedispatch = false;
+function _gridPhTextAt(e) {
+  const gh = e.target?.closest?.('.frame-block[data-layout="grid"]'); if (!gh) return null;
+  return [...gh.querySelectorAll(':scope > [data-grid-cell="true"] > .text-block')].find((tb) => {
+    if (tb.classList.contains('editing') || !tb.querySelector('[data-is-placeholder="true"]')) return false;
+    const r = tb.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  }) || null;
+}
 if (typeof document !== 'undefined') {
   document.addEventListener('mousedown', (e) => {
     if (e.button !== 0 || e.detail !== 1) return;
@@ -465,6 +475,16 @@ if (typeof document !== 'undefined') {
     _dblGesture = f ? { frame: f, entered: !!f.querySelector('.selected') || window._enteredFrame === f } : null;
   }, true);
   document.addEventListener('dblclick', (e) => {
+    const ph = _phRedispatch ? null : _gridPhTextAt(e);
+    if (ph) {
+      e.stopPropagation(); _dblGesture = null;
+      if (ph.id) window.selectBlock?.(ph.id);
+      window.restoreFrameSelectionFor?.(ph);   // 칸·그리드 .selected(블럭 고름과 같은 꼴 · block-drag.js:188)
+      _phRedispatch = true;
+      try { ph.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: 2, view: window })); }
+      finally { _phRedispatch = false; }   // 글 블럭 dblclick = 편집 + 안내 글 전체 고름(block-drag.js 글 dblclick)
+      return;
+    }
     const g = _dblGesture;
     if (!g || g.entered || !g.frame.isConnected || !g.frame.contains(e.target)) return;
     if (e.target.closest?.('.grb-bar-label, .grb-bar-h-desc')) return;   // ★6634 현빈 — 막대 그래프 범주 라벨은 프레임 안에서도 첫 더블클릭에 글이 열린다(다른 글은 한 겹 그대로)
