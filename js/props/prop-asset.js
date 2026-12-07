@@ -472,8 +472,13 @@ export function showAssetProperties(ab) {
         // 일반 프리셋: Logo 해제
         delete ab.dataset.preset;
         setWSliderDisabled(false);
+        /* 0.9.15 88 NEWGRID-CELL-ASSET-PRESET-SAVED-WIDTH-01(샤샤 N88) — 칸 안 에셋은 섹션 padX(음수 마진·calc(100% + 2·padX))를 안 씀:
+           섹션 여백용 꼴이 칸 안에 저장돼 패널 Size ≠ 그려진 크기 → 칸 안 = 빈 폭(칸 안 너비 100%) · 높이 = 아래 frameGridFitAsset(프리셋 비율) */
+        const _inCell = !!window.isFrameGridCell?.(ab.parentElement?.closest('.frame-block'));
 
-        if (ab.dataset.usePadx !== 'false') {
+        if (_inCell) {
+          ab.style.marginLeft = ''; ab.style.marginRight = ''; ab.style.width = '';
+        } else if (ab.dataset.usePadx !== 'false') {
           // 패딩 제외 ON: 토글 핸들러와 동일하게 음수 마진 방식 적용
           const inner = ab.closest('.section-inner');
           const hasPadXOverride = inner?.dataset.paddingX !== '' && inner?.dataset.paddingX !== undefined;
@@ -512,6 +517,8 @@ export function showAssetProperties(ab) {
         }
       }
       window.frameGridFitAsset?.(ab, h / w);   // 현빈 13038 81 — 칸 안 에셋이면 칸 안 너비 × 그 프리셋 비율(칸 밖 = 아무것도 안 함)
+      if (!isLogo && !isA4 && window.isFrameGridCell?.(ab.parentElement?.closest('.frame-block'))) {   // 88 — 패널 Size = 칸 안에 그려진 크기
+        wSlider.value = wNumber.value = ab.offsetWidth; ab.dataset.baseHeight = ab.offsetHeight; applyH(ab.offsetHeight); }
       window.pushHistory();
       if (hadCollab) showAssetProperties(ab);   // Collab 절을 «꺼짐»으로 다시 그린다
     });
