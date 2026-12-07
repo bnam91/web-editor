@@ -25,10 +25,11 @@ async function scene(page, { frame = false } = {}) {
     if (frame) { window.addFrameBlock(); box = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].pop(); window.updateFrameBlock(box.id, { width: 600, height: 400 }); }
     else { const id = window.addFrameGrid({ cols: 2, rows: 1, colGap: 16, rowGap: 16, cellPad: 16 }); box = [...document.getElementById(id).children].filter((k) => window.isFrameGridCell(k))[0];
       window.deselectAll(); window.selectSection(sec); window._activeFrame = [...document.getElementById(id).children].filter((k) => window.isFrameGridCell(k))[1];
-      const s0 = new Set(c.querySelectorAll('.shape-block')); window.addShapeBlock('rectangle'); [...c.querySelectorAll('.shape-block')].find((e) => !s0.has(e)).style.height = '360px'; }
+      const s0 = new Set(c.querySelectorAll('.shape-block')); window.addShapeBlock('rectangle'); [...c.querySelectorAll('.shape-block')].find((e) => !s0.has(e)).style.height = '360px';
+      { const hh = document.getElementById(id); hh.dataset.gridRows = JSON.stringify([{ s: '360px' }]); window.applyFrameGrid(hh); } }
     window.deselectAll(); window.selectSection(sec); window._activeFrame = box; const b0 = new Set(c.querySelectorAll('.asset-block')); window.addAssetBlock(null);
     const a = [...c.querySelectorAll('.asset-block')].find((e) => !b0.has(e)); a.id = 'aX'; a.style.width = '150px'; a.style.height = '100px'; a.style.marginLeft = ''; a.style.marginRight = '';
-    if (!frame) a.style.alignSelf = 'flex-start';
+    a.dataset.align = 'left'; a.style.alignSelf = 'flex-start';   // 왼 고정 = 오른 변 = 손 1:1(고르면 prop-asset.js:54 가 빈 data-align 을 center 로 덮음 · 네갭 인텔 D3 · 지디 ⓑ)
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.(); window.pushHistory?.();
     box.scrollIntoView({ block: 'center', behavior: 'instant' });
     return { box: box.id, inFrame: !!a.closest('.frame-block:not([data-grid-cell])') && frame };
