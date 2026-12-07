@@ -804,6 +804,7 @@ export function frameGridHandlesPosition(overlay, host) {
     Object.assign(s, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', borderRadius: '50%', cursor: 'pointer', userSelect: 'none' });   // 자리·크기만 인라인 · 꼴 = CSS #ss-handles-overlay > .fg-add(12671 옛 ＋ 검정 꼴)
     const col = b.dataset.axis === 'col';
     let x = col ? t.r.right + 6 : t.r.left + t.r.width / 2 - D / 2, y = col ? t.r.top + t.r.height / 2 - D / 2 : t.r.bottom + 6;
+    if (!col) y = Math.max(y, oy + (innerH + t.rg / 2) * t.k + HIT / 2 + 4);   // 미카사 122 F5 덧(지디 OK) — 행 [+] 처음 자리 = 끝 경계 손잡이(fg-gutter-end) 아래로 비킴(가운데서 손잡이를 덮던 것)
     /* 미카사 120 ③(지디 ⓐ) — 하단 툴바·오른쪽 패널·캔버스 스크롤바와 겹치면 호스트 «안쪽» 끝으로(숨김 아님 · 클릭이 툴바로 새지 않게) */
     const hit = (e) => { const q = e && e.getBoundingClientRect(); return q && q.width && x < q.right && x + D > q.left && y < q.bottom && y + D > q.top; };
     const cw = document.getElementById('canvas-wrap'), cwr = cw && cw.getBoundingClientRect();
