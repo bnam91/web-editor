@@ -1,6 +1,6 @@
 /* frame-grid-9470-redteam-f3.dom.spec.js — 레드팀 F3 NEWGRID-RT-F3-INSERT-UNDO-TWO-STEPS-01(/tmp/redteam-9470/REDTEAM-FINDINGS.md) · 🟧 · 대성 261208 · 시험 = 샤샤 · 고침 = 블루팀
  *   그리드 새 넣기 바로 뒤 레이어 끌기 → ⌘Z 한 번 = 그리드째 사라짐 · 짐작 뿌리 insert-history.js:90 MATCH(add…Block)에 addFrameGrid 안 맞고 :95 EXTRA 에 없음 → 넣기 끝 표본 0
- *   RF5 섹션 글 tA · 툴바 새 그리드(#fp-newgrid-btn) 진짜 클릭 넣기 → 레이어 tA 줄을 섹션 끝으로 진짜 끌기 → 진짜 ⌘Z 한 번 = 그리드 남음 · 끌기만 되돌림(넣기 직후 저장본과 같음)
+ *   RF5 섹션 글 tA · 툴바 새 그리드(#fp-newgrid-btn) 진짜 클릭 넣기 → 레이어 그리드 줄을 tA 줄 위 끝으로 진짜 끌기(판10 뒤 차림 고침) → 진짜 ⌘Z 한 번 = 그리드 남음 · 끌기만 되돌림(넣기 직후 저장본과 같음)
  *   RF6 같은 넣기 → 진짜 ⌘Z 한 번 = 그리드 없음(넣기 전 저장본과 같음)
  *   ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -37,8 +37,10 @@ test('RF5 새 그리드 넣기 → 레이어 tA 줄 진짜 끌기 → 진짜 ⌘
   await insertGrid(page);
   await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
   const afterInsert = await page.evaluate(() => window.getSerializedCanvas());
-  const from = await page.evaluate(() => { const it = document.getElementById('tA')._layerItem; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = it.getBoundingClientRect(); return { x: r.left + Math.min(60, r.width / 2), y: r.top + r.height / 2 }; });
-  const end = await page.evaluate((sec) => { const L = document.getElementById(sec)._layerItem?.closest?.('.layer-section') || document.querySelector('#layer-panel-body .layer-section'); const last = L.querySelector('.layer-children').lastElementChild; last.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = last.getBoundingClientRect(); return { x: r.left + 60, y: r.bottom - 3 }; }, s.sec);
+  /* 차림 고침(판10 [전제] «레이어 끌기 = 바뀜» 실패 — 섹션 끝 마지막 줄 = 그리드 묶음이라 그 아래 반에 놓아도 차례 그대로였음): 그리드 줄을 tA 줄 «위 끝»으로 끌어 차례를 바꿈 · 단언 뜻 그대로 */
+  const gh = (await hosts(page))[0];
+  const from = await page.evaluate((gh) => { const it = document.getElementById(gh)._layerItem; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = it.getBoundingClientRect(); return { x: r.left + Math.min(60, r.width / 2), y: r.top + r.height / 2 }; }, gh);
+  const end = await page.evaluate(() => { const it = document.getElementById('tA')._layerItem; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = it.getBoundingClientRect(); return { x: r.left + Math.min(60, r.width / 2), y: r.top + 3 }; });
   await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + 4, from.y + 6, { steps: 3 }); await page.mouse.move(end.x, end.y, { steps: 12 }); await page.mouse.move(end.x, end.y + 1); await frames2(page); await page.mouse.up(); await frames2(page);
   expect(await page.evaluate(() => window.getSerializedCanvas()) !== afterInsert, '[전제] 레이어 끌기 = 바뀜').toBe(true);
   await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+z'); await frames2(page);
