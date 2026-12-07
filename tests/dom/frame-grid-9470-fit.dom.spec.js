@@ -23,6 +23,9 @@ async function scene(page) {
     window.deselectAll(); window._activeFrame = null; window.clearHistory?.();
     return { host: id };
   });
+  /* T5 [전제] 빨강(인텔 r2run · 칸 154 → 1:3 뒤 184): applyZoom 애니메이션 도중에 getBoundingClientRect 를 재 a.cw 가 축소 화면 값(그리드 318 ↔ 트랙 386px) · zz-dbg-t5c 실측 → 줌 애니메이션 끝까지 기다림(단언 손 0) */
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
+    Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
   return { errs, ...ids };
 }
 /* 칸 k 에 넣기 = 칸을 활성 프레임으로(넣기 문 · 앱 길 그대로) · 새로 생긴 것 = 넣기 전후 차 */
