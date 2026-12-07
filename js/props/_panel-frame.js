@@ -150,7 +150,7 @@ export function renderPanel(block, { header = '', sections = [], panel = '', pag
  *  탭 줄 = 앱 .panel-tabs / .panel-tab(왼쪽 패널 탭과 같은 부품) · 블럭 이름표(.prop-block-label) 바로 아래.
  *  Component 절 = content · kind · special:*(GIF · Layout Guide 빼고 — 12407 표준 절과 같은 이름 = Design).
  *  그 절이 0 인 블럭 = Component 탭 흐림 · disabled · title 한 줄(현빈 12431 ⑦ (가)) · 몸통 글 0.
- *  ★틀만: Design = 지금 패널 그대로(절·마크업·배선 손 0) · Component 몸 = 비어 있음(채우기 = 다음 단계 ③~⑥).
+ *  ★366 C 차례 5(③~⑥ · 7bc524c4c ② «틀만» 뒤): Component 몸 = 그 블럭 Component 절(제자리 · 보기만 가름 · css) · Design = 그 절 숨김 · 절·마크업·배선·저장 손 0.
  *  ★탭 고름 저장 0(UI 만) — 같은 블럭을 다시 그리면 유지 · 블럭이 바뀌면 Design. */
 export const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';
 /* ★0.9.14 탭 줄 범위(지디 409② 판정 · 현빈 12490/12414 «Component 탭 있는 블럭은 0.9.14 에 안 넣음» · 12421 글·섹션·프레임·에셋·페이지 + 시안 Component 0)
@@ -196,11 +196,8 @@ if (typeof window !== 'undefined') window.refreshPanelTabs = refreshPanelTabs;  
 function _setPanelTab(k) {
   _tab = k;
   propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => { const on = b.dataset.rpTab === k; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
-  // Component 몸은 고를 때만 둔다 — 늘 끝에 두면 마지막 절이 :last-child(패널 끝 여백)를 잃어 Design 이 바탕과 달라진다
-  const body = propPanel.querySelector('.prop-comp-body');
-  if (k === 'component' && !body) propPanel.insertAdjacentHTML('beforeend', '<div class="prop-comp-body" role="tabpanel" aria-label="Component"></div>');
-  else if (k !== 'component' && body) body.remove();
-  if (k === 'component') propPanel.setAttribute('data-rp-view', 'component'); else propPanel.removeAttribute('data-rp-view');   // Design 숨김 = css 「패널 절」 블록
+  /* ★366 C 차례 5 — Component 몸 = 그 블럭 Component 절 제자리(빈 .prop-comp-body 걷음 · 절 옮김 0) · 보기 가름 = css editor-props.css panel-frame 블록(Component 보기 = Component 절만 · Design = 그 절 숨김) */
+  if (k === 'component') propPanel.setAttribute('data-rp-view', 'component'); else propPanel.removeAttribute('data-rp-view');
 }
 
 /* ── Q37(시안 v10 «제안» 꼴 · 현빈 GO 261120) — 블록 저장을 «Template» 절로 ────────────────────────────
