@@ -1,7 +1,7 @@
 /* frame-grid-9470-redteam-b3.dom.spec.js — 레드팀 묶음3 → 0.9.15 NEWGRID-RT-BATCH3-01(🟨 데이터 잃음 0 · /tmp/redteam-9470/REDTEAM-FINDINGS.md F9 · H6 · H7 · 교차점) · 대성 261208 · 빨강 = 샤샤(13086) · 고침 = 블루팀(네갭) · 바탕 f54fef21c
  *   RF16 F9 칸 속 칸(F1 변형 결과 = 다른 그리드 칸 안의 빈 칸) 다시 열기 → 진짜 클릭 고름 → Delete = 지워짐 또는 막힘 + 토스트(H8 그리드 속 그리드는 설계라 뺌)
  *   RF17 H6 칸 진짜 클릭 고름 → ⇧↓ = 고른 것이 그 그리드 안(그리드 밖 섹션 Gap 아님 · editor.js:3370 _selectFlowSibling)
- *   RF18 H7 열 경계 진짜 누름 → −120 끌기 → ⌘Z(누른 채) → 이어 끌기 → 놓기 = 끌기 끊김(이어 끈 것 모델 무변 · 캔버스 = 누르기 전) · 다음 끌기 = 살아 있음(열 track 바뀜 · 이력 +1)
+ *   RF18 H7 열 경계 진짜 누름 → −120 끌기 → ⌘Z(누른 채) → 이어 끌기 → 놓기 = 끌기 끊김(이어 끈 것 모델 무변 · 캔버스 = 누르기 전) · 다음 끌기 = 살아 있음(열 track 바뀜 · ⌘Z 한 번 = 끌기 전 = 이력 한 칸)
  *   RF19 교차점: 열 경계 가운데(행 경계와 겹침) 진짜 누름 → 옆으로만(세로 0) 끌기 = 행 track 그대로(px 안 굳음 · frame-grid.js frameGridSetRowHeight d=0)
  *   H8(칸 안 그리드 설계) 손 0 · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -85,7 +85,7 @@ test('RF17 H6 칸 고름 → ⇧↓ = 고른 것이 그 그리드 안(그리드 
   expect(errs).toEqual([]);
 });
 
-test('RF18 H7 열 경계 끌기 중 ⌘Z = 끌기 끊김 · 다음 끌기 삶(열 track 바뀜 · 이력 +1)', async ({ page }) => {
+test('RF18 H7 열 경계 끌기 중 ⌘Z = 끌기 끊김 · 다음 끌기 삶(열 track 바뀜 · ⌘Z 한 번 = 끌기 전)', async ({ page }) => {
   const errs = await boot(page);
   const host = await page.evaluate(async () => {
     window.applyZoom?.(100);
@@ -107,11 +107,14 @@ test('RF18 H7 열 경계 끌기 중 ⌘Z = 끌기 끊김 · 다음 끌기 삶(�
   expect({ undoBack: afterUndo === cols0, contDead: afterCont === cols0 }, `RF18 ⌘Z = 누르기 전 · 이어 끈 것 무변(끌기 끊김) · ${cols0} → ${afterUndo} → ${afterCont}`).toEqual({ undoBack: true, contDead: true });
   // 다음 끌기 — 다시 고름 뒤 같은 경계 진짜 끌기
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page); await pick();
-  const h0 = await page.evaluate(() => window.getHistoryTip?.().len);
   g = await waitStableRect(page, '#ss-handles-overlay .fg-gutter[data-axis="col"][data-i="0"]');
   await page.mouse.move(g.cx, g.cy); await page.mouse.down(); await page.mouse.move(g.cx - 20, g.cy, { steps: 3 }); await page.mouse.move(g.cx - 100, g.cy, { steps: 10 }); await frames2(page); await page.mouse.up(); await frames2(page);
-  const cols2 = (await cellsOf(page, host))?.cols, h1 = await page.evaluate(() => window.getHistoryTip?.().len);
-  expect({ alive: cols2 !== cols0, hist: h1 - h0 }, `RF18 다음 끌기 ${cols0} → ${cols2}`).toEqual({ alive: true, hist: 1 });
+  /* 자 바뀜(네갭 짚음 · 대성 261208): getHistoryTip().len = historyStack.length(history.js:810) — ⌘Z 때 끌기를 먼저 끝내 S1 쌓고 되돌림 → [S0 S1] pos S0 · 다음 끌기 push 가 ⇧⌘Z 칸 S1 을 잘라 S2 얹음 → 길이 그대로
+     → «다음 끌기가 이력 한 칸» = 다음 끌기 뒤 진짜 ⌘Z 한 번 = cols 가 그 끌기 전(cols0) · 뜻 그대로 */
+  const cols2 = (await cellsOf(page, host))?.cols;
+  expect(cols2 !== cols0, `RF18 다음 끌기 삶 ${cols0} → ${cols2}`).toBe(true);
+  await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+z'); await frames2(page);
+  expect((await cellsOf(page, host))?.cols, 'RF18 다음 끌기 = 이력 한 칸(⌘Z 한 번 = 끌기 전 cols)').toBe(cols0);
   expect(errs).toEqual([]);
 });
 
