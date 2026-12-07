@@ -440,7 +440,8 @@ export const cellMagnet = {
      돌려줌 = 쓴 {w,h}(붙었으면 고친 값) · 칸 밖·⌥ 이면 손 0 */
   resizeSnap(block, dir, w, h, alt, apply) {
     hideGuides();
-    const cell = block.parentElement?.closest('[data-grid-cell="true"]');
+    /* 현빈 13135 96 (가) — 턱 = 부모가 넘침을 허락하는 곳(칸 · 프레임 안)에만 · 섹션 직속 프레임은 옛 벽(overlay-handles.js:422-431) 그대로 */
+    const cell = block.parentElement?.closest('[data-grid-cell="true"], .frame-block:not([data-text-frame])');
     if (alt || !cell) return { w, h };
     const cr = cell.getBoundingClientRect(); if (!(cr.width > 0)) return { w, h };
     const cs = getComputedStyle(cell), sc = cr.width / (cell.offsetWidth || cr.width);
@@ -449,10 +450,11 @@ export const cellMagnet = {
     const ov = _getOverlay(); const or = ov?.getBoundingClientRect(); const os = ov && ov.offsetWidth ? or.width / ov.offsetWidth : 1;
     const put = (dir2, x, y, len) => { if (!ov) return; const g = _createGuideLine(dir2, (x - or.left) / os, (y - or.top) / os, len / os); ov.appendChild(g); _activeGuides.push(g); };
     const axes = [];
-    if (dir.includes('e')) axes.push({ k: 'w', side: 'right', lines: [R, (L + R) / 2] });
-    if (dir.includes('w')) axes.push({ k: 'w', side: 'left', lines: [L, (L + R) / 2] });
-    if (dir.includes('s')) axes.push({ k: 'h', side: 'bottom', lines: [B, (T + B) / 2] });
-    if (dir.includes('n')) axes.push({ k: 'h', side: 'top', lines: [T, (T + B) / 2] });
+    const _c = cell.dataset.gridCell === 'true';   // 가운데 선 = 칸만(13131) · 일반 프레임은 테두리 턱만(96)
+    if (dir.includes('e')) axes.push({ k: 'w', side: 'right', lines: _c ? [R, (L + R) / 2] : [R] });
+    if (dir.includes('w')) axes.push({ k: 'w', side: 'left', lines: _c ? [L, (L + R) / 2] : [L] });
+    if (dir.includes('s')) axes.push({ k: 'h', side: 'bottom', lines: _c ? [B, (T + B) / 2] : [B] });
+    if (dir.includes('n')) axes.push({ k: 'h', side: 'top', lines: _c ? [T, (T + B) / 2] : [T] });
     let out = { w, h };
     for (const ax of axes) {
       apply(out.w, out.h);
@@ -468,6 +470,12 @@ export const cellMagnet = {
       if (ax.k === 'w') put('vertical', best.v, T, B - T); else put('horizontal', L, best.v, R - L);
     }
     apply(out.w, out.h);
+    /* 96 넘침 표시 — 턱(위 8px 붙음)을 지나 칸·프레임 안쪽 변을 넘으면 그 변에 선(smart-guide 꼴) · 놓은 값은 그대로(끄는 동안만) */
+    const br = block.getBoundingClientRect();
+    if (br.right > R + 0.5) put('vertical', R, T, B - T);
+    if (br.left < L - 0.5) put('vertical', L, T, B - T);
+    if (br.bottom > B + 0.5) put('horizontal', L, B, R - L);
+    if (br.top < T - 0.5) put('horizontal', L, T, R - L);
     return out;
   },
   /* 놓은 뒤(dragend) — 붙은 값 저장 · 블럭이 여전히 그 칸 안일 때만 · 바뀐 게 있으면 true */

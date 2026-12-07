@@ -1110,7 +1110,7 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
     }
     newW = Math.round(newW); newH = Math.round(newH);
     /* 현빈 13131 94 — 칸 안 에셋 크기 늘리기 = 칸 자석(끄는 변 → 칸 안쪽 변·가운데 선 · 화면 8px · ⌥ 끔 · px 만 · 정렬 손 0) */
-    if (!_anchor0 && ab.parentElement?.closest('[data-grid-cell="true"]')) {
+    if (!_anchor0 && ab.parentElement?.closest('[data-grid-cell="true"], .frame-block:not([data-text-frame])')) {   // 94 칸 자석 + 96 칸·프레임 턱
       const _sn = window.cellMagnetResize?.(ab, dir, newW, newH, ev.altKey, (w, h) => { ab.style.width = w + 'px'; ab.style.marginLeft = ''; ab.style.marginRight = ''; ab.style.height = h + 'px'; });
       if (_sn) { newW = _sn.w; newH = _sn.h; }
     }
