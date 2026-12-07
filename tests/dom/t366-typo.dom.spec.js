@@ -47,6 +47,7 @@ test('D1·D2·D4·D5 범위 글 블럭 — 순서 · 정렬 자리 · 엔드슬�
     if (!r.inTy || r.inLay) bad.push(`${nm} D1 Text align 자리 Typography ${r.inTy} · Layout ${r.inLay}`);
     if (r.ends[r.ends.length - 1] !== 'FOLD') bad.push(`${nm} D2 접기 토글이 맨 끝 아님 ${r.ends.join(',')}`);
     if (r.ends.includes('txt-lorem-toggle') && r.ends.indexOf('txt-lorem-toggle') > r.ends.indexOf('FOLD')) bad.push(`${nm} D2 더미가 접기 뒤`);
+    if (!r.ends.includes('txt-lorem-toggle')) bad.push(`${nm} D2 더미 단추 없음 ${r.ends.join(',')}`);   // 12777 R12 — 표준 엔드슬롯 = [번호 · 더미 · 접기](10 아이콘텍스트 = 못 받는 칸이면 흐림으로라도 자리)
     if (r.vDis !== 3) bad.push(`${nm} D4 세로 3 흐림 아님 ${r.vDis}`);
     if (nm === '04 body') { if (r.gFont !== 6) bad.push(`${nm} D5 Font 줄 → 다음 ${r.gFont}`); if (r.gStyle !== 16) bad.push(`${nm} D5 꾸밈 단추 → LH ${r.gStyle}`); }
     if (nm === '04 body') {   /* D5 양성대조(탑 · 자 고침이라): 꾸밈 줄 아래 여백을 일부러 4px 늘린 판 → 자 차가 +4 여야(보이는 다음 칸을 잰다는 증거) · 되돌림 */
@@ -72,6 +73,10 @@ test('D1·D2·D4·D5 범위 글 블럭 — 순서 · 정렬 자리 · 엔드슬�
   if (!(qi('typography') > -1 && qi('typography') < qi('fill'))) bad.push('12 순서 ' + q.secs.join('>'));
   if (qFont) bad.push('12 Font 라벨 남음');
   if (q.ends[q.ends.length - 1] !== 'FOLD') bad.push('12 접기 끝 아님 ' + q.ends.join(','));
+  if (q.vDis !== 3) bad.push('12 R13 Text alignment 세로 3 흐림 아님 ' + q.vDis);   // 12777 R13 — 표준 = 가로 3 | 세로 3(typography_v1.4) 한 줄
+  { const w = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec="typography"] [data-typo-align] .prop-align-btn')].map((b) => b.getBoundingClientRect().width));
+    const top = await page.evaluate(() => new Set([...document.querySelectorAll('#panel-right .prop-section[data-sec="typography"] [data-typo-align] .prop-align-btn')].map((b) => Math.round(b.getBoundingClientRect().top))).size);
+    if (w.length !== 6 || top !== 1 || Math.max(...w) - Math.min(...w) > 1) bad.push('12 R13 정렬 줄 = 한 줄 6칸 같은 폭 아님 ' + JSON.stringify({ n: w.length, rows: top, w })); }
   /* 12 인용구 가로 정렬 = Typography(지디 12601 덧) · Layout 엔 세로만 · 누름 = 그대로 산다 */
   const qa = await page.evaluate(() => { const h = document.getElementById('qt-align-group'), v = document.getElementById('qt-valign-group'); return { h: h?.closest('.prop-section[data-sec]')?.dataset.sec, v: v?.closest('.prop-section[data-sec]')?.dataset.sec }; });
   if (qa.h !== 'typography' || qa.v !== 'layout') bad.push('12 정렬 자리 가로 ' + qa.h + ' · 세로 ' + qa.v);
@@ -101,11 +106,13 @@ test('D6 72 다중 선택 — 앱 일괄 크기 칸 그대로 · Typography 머�
   const p = await page.evaluate(() => { const b = window.__mB.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
   await page.keyboard.down('Shift'); await page.mouse.click(p[0], p[1]); await page.keyboard.up('Shift'); await settle(page);
   const r = await page.evaluate(() => { const ty = document.querySelector('#panel-right .prop-section[data-sec="typography"]'); const head = ty && ty.querySelector(':scope > .prop-sec-head');
-    const last = ty && !ty.nextElementSibling; return { fs: !!document.querySelector('#msp-font-size'), ap: !!document.querySelector('#msp-font-size-apply'), fold: !!(head && head.lastElementChild && head.lastElementChild.dataset.foldFor), last, pb: ty ? getComputedStyle(ty).paddingBottom : null }; });
+    const al = ty ? [...ty.querySelectorAll('[data-typo-align] .prop-align-btn')] : [];
+    const last = ty && !ty.nextElementSibling; return { al: al.length, alDis: al.filter((b) => b.disabled && b.title).length, alRows: new Set(al.map((b) => Math.round(b.getBoundingClientRect().top))).size, fs: !!document.querySelector('#msp-font-size'), ap: !!document.querySelector('#msp-font-size-apply'), fold: !!(head && head.lastElementChild && head.lastElementChild.dataset.foldFor), last, pb: ty ? getComputedStyle(ty).paddingBottom : null }; });
   console.log('[T366] 72', JSON.stringify(r));
   const bad = [];
   if (!r.fs || !r.ap) bad.push('72 일괄 크기 칸 없음');
   if (!r.fold) bad.push('72 접기 끝 아님');
   if (r.last && r.pb !== '16px') bad.push('72 절 끝 ' + r.pb);
+  if (r.al !== 6 || r.alRows !== 1 || r.alDis !== 6) bad.push(`72 R15 Text alignment 줄(한 줄 6칸 · 일괄 글 정렬 없음 = 흐림+까닭) 아님 n${r.al} 줄${r.alRows} 흐림${r.alDis}`);   // 12777 R15 — 표준 72 Typography 2줄(크기 | 정렬 26.8×6)
   expect(bad).toEqual([]);
 });
