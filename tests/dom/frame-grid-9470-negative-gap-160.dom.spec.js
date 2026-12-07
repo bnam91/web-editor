@@ -6,6 +6,8 @@
  *   G4 옛 0 이상 값 무변: 간격 16 = 저장 16 · 그림 16(지킴)
  *   G5 −50 저장 → 다시 열기(serializeProject → applyProjectData) = 간격 −50 · 겹침 같음(보정 두 번 먹음 0) · 다시 저장 바이트 같음
  *   G6 −50 → 0 으로 되돌림 = 호스트·칸 style 이 처음과 같음(보정 style 남음 0)
+ *   G7 양수 간격(16) 그리드 저장 → 다시 열기 → 저장 = 칸 style 바이트 무변(applyFrameGrid 가 칸 width·height·marginLeft·marginTop 비움 · 지디 103 ⓐ 지킴)
+ *   ⚠지디 103 ⓑ: G2 옛 캡처 대조 때 글 든 칸(내용 높이 행) 표본도 넣음 — 행 −간격 height calc 가 글 칸에서 넘치는 꼴 볼 것(캡처 오면)
  *   지디 103: 간격 손잡이 = 새 그리드에 없음 → 그 칸 뺌 · 저장 꼴 = 지금 간격 키 숫자만(새 키·새 style 저장 0 · 음수 그림 보정은 applyFrameGrid 에서만)
  *   ⚠G2 겹침 기대 = ds 옛 그리드 −50 실물 캡처(13161 · 칸 선·바깥 선 켬) 오면 그 꼴로 고침
  *   고름 = 칸 빈 곳 진짜 클릭(9470 ① 첫 = 그리드) · ⛔고정 대기 0 */
@@ -90,5 +92,14 @@ test('G6 −50 → 0 으로 되돌림 = 호스트·칸 style 처음과 같음(�
   const st0 = await st();
   await pickGrid(page, s.host); await typeGap(page, 'col', -50); await typeGap(page, 'col', 0);
   expect(await st(), 'G6 0 으로 되돌린 뒤 style = 처음').toEqual(st0);
+  expect(s.errs).toEqual([]);
+});
+
+test('G7 양수 간격 16 그리드 · 저장 → 다시 열기 → 저장 = 칸 style 바이트 무변(지킴)', async ({ page }) => {
+  const s = await scene(page, { colGap: 16, rowGap: 16, rows: 2 });
+  const r = await page.evaluate(async (host) => { const cst = () => [...document.getElementById(host).children].filter((k) => window.isFrameGridCell(k)).map((k) => k.getAttribute('style') || '');
+    const st0 = cst(), a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); window.clearHistory?.();
+    return { cells: JSON.stringify(cst()) === JSON.stringify(st0), bytes: a === window.serializeProject() }; }, s.host);
+  expect(r, 'G7 칸 style · 저장 바이트 같음').toEqual({ cells: true, bytes: true });
   expect(s.errs).toEqual([]);
 });
