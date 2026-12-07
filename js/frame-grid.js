@@ -567,7 +567,7 @@ export function frameGridHandlesCreate(overlay, host) {
   mk('fg-gutter fg-gutter-end', 'row', g.rows.length - 1, '끌어서 마지막 행 높이').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'row', g.rows.length - 1));
   const add = (axis) => {
     const b = mk('fg-add', axis, null, axis === 'col' ? '열 하나 더하기' : '행 하나 더하기');
-    b.textContent = '+';
+    b.innerHTML = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';   // 12793 ⓐ — 글자 '+' 는 글꼴 기준선이라 원 가운데서 어긋났다 → 선 둘(가운데 = 상자 가운데)
     b.addEventListener('mousedown', (e) => e.stopPropagation());
     b.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -621,8 +621,7 @@ export function frameGridHandlesPosition(overlay, host) {
   });
   overlay.querySelectorAll('.fg-add').forEach((b) => {
     const s = b.style, D = 18;
-    Object.assign(s, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', lineHeight: D + 'px', textAlign: 'center',
-      borderRadius: '50%', background: 'var(--sel-color, #2d6fe8)', color: '#fff', fontSize: '14px', cursor: 'pointer', userSelect: 'none' });
+    Object.assign(s, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', borderRadius: '50%', cursor: 'pointer', userSelect: 'none' });   // 자리·크기만 인라인 · 꼴 = CSS #ss-handles-overlay > .fg-add(12671 옛 ＋ 검정 꼴)
     if (b.dataset.axis === 'col') { s.left = (t.r.right + 6) + 'px'; s.top = (t.r.top + t.r.height / 2 - D / 2) + 'px'; }
     else { s.left = (t.r.left + t.r.width / 2 - D / 2) + 'px'; s.top = (t.r.bottom + 6) + 'px'; }
   });

@@ -1871,6 +1871,17 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 #ss-handles-overlay > .grd-headband-drop { background: var(--sel-color); }
 /* 12690 — 새 그리드 머리띠(.fg-band · frame-grid.js) 고름 = 선택색(옛 머리띠 hover 와 같은 어법 · 토큰만) */
 #ss-handles-overlay > .grd-headband.fg-band-on { background: var(--sel-color-fill); border-color: var(--sel-color); color: var(--sel-color); }
+/* 12671·12793(현빈 · 지디 261207) — 새 그리드 [+] = 옛 그리드 ＋(#grd-plus-layer > .grd-add-btn 바로 위) 검정 꼴 · 토큰만 · 자리·크기는 JS 인라인 그대로
+   (border-box = 테두리를 18 안에 · 현빈이 파랑으로 하라 하면 background·color 두 줄만 선택색·흰 글로) */
+#ss-handles-overlay > .fg-add {
+  box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  border: var(--ui-handle-border-w) dashed var(--ui-divider);
+  background: var(--ui-bg-elevated);
+  color: var(--ui-text-muted);
+}
+#ss-handles-overlay > .fg-add:hover { border-color: var(--ui-accent-primary); color: var(--ui-accent-primary); }
+#ss-handles-overlay > .fg-add > svg { display: block; pointer-events: none; }
 /* ── t3-04 U2b 칸 범위(끌어서 A2:C3) — 선택색 테두리 하나 · 토큰만(현빈 QA 자 «디자인 일관성»). 자리·z 96 은 JS 인라인(js/overlay-handles.js U2b 절). */
 #ss-handles-overlay > .grd-range-rect {
   box-sizing: border-box;
