@@ -19,6 +19,17 @@ import { isBuzzFrame, buzzIconSvg } from '../blocks/buzz-mark.js';   /* 버즈(1
 ═══════════════════════════════════ */
 
 /* depth 들여쓰기 span 생성 헬퍼 (피그마 스타일) */
+/* 레이어 줄 클릭 → 캔버스를 그 블럭으로(뷰포트 밖·가장자리면) — 블럭 줄에만 있던 것을 프레임 줄(그리드·칸 포함)도 같이 씀(현빈 13111 91 · 샤샤 L91) */
+function _scrollCanvasToBlock(block) {
+  const _wrap = document.getElementById('canvas-wrap');
+  if (!_wrap || !block) return;
+  const r = block.getBoundingClientRect();
+  const wr = _wrap.getBoundingClientRect();
+  if (r.top < wr.top + 40 || r.bottom > wr.bottom - 40) {
+    const targetTop = r.top - wr.top + _wrap.scrollTop - 80;
+    _wrap.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+  }
+}
 function makeIndents(depth) {
   const wrap = document.createElement('span');
   wrap.className = 'layer-indents';
@@ -270,17 +281,7 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
     window.highlightBlock(block, item);
     window.setBlockAnchor?.(block);
     window.sectionPin?.revealFor(block);   // ⑦ 핀에 숨은 블럭이면 «전체 보기»를 켜고 스크롤(안 그러면 고른 것이 안 보인다)
-    // 레이어 클릭 시 캔버스도 해당 블록으로 스크롤 (선택 아웃라인이 화면에 보이도록)
-    const _wrap = document.getElementById('canvas-wrap');
-    if (_wrap) {
-      const r = block.getBoundingClientRect();
-      const wr = _wrap.getBoundingClientRect();
-      // 블록이 뷰포트 밖이거나 가장자리에 걸쳐 있으면 스크롤
-      if (r.top < wr.top + 40 || r.bottom > wr.bottom - 40) {
-        const targetTop = r.top - wr.top + _wrap.scrollTop - 80;
-        _wrap.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
-      }
-    }
+    _scrollCanvasToBlock(block);   // 레이어 클릭 시 캔버스도 해당 블록으로 스크롤 (선택 아웃라인이 화면에 보이도록)
     /* ★그라데이션·스티커는 «선택+핸들+패널»을 자기 진입점이 한 벌로 처리한다 — 아래 타입
        분기에 갈래가 없어 최종 else 의 showAssetProperties 로 떨어지고 있었다(2026-09-20 QA
        실측: 레이어에서 Gradient 행을 누르면 우측에 «에셋 패널»이 뜨고, 거기 「너비」가 실제로
@@ -925,6 +926,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
     document.querySelectorAll('.layer-item.active').forEach(g => g.classList.remove('active'));
     wrapper.classList.add('active');
     window.highlightBlock?.(ssEl, wrapper);
+    _scrollCanvasToBlock(ssEl);
     window.showFrameProperties?.(ssEl);
     const isShapeFrame = _isShapeFrameEl(ssEl);
     if (!isShapeFrame) window.showFrameHandles?.(ssEl);
@@ -1012,6 +1014,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
       document.querySelectorAll('.layer-row-header.active').forEach(h => h.classList.remove('active'));
       header.classList.add('active');
       window.highlightBlock?.(ssEl, header);
+      _scrollCanvasToBlock(ssEl);
       window.showFrameProperties?.(ssEl);
       const _isShapeFrame = _isShapeFrameEl(ssEl);
       if (!_isShapeFrame) window.showFrameHandles?.(ssEl);
