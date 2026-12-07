@@ -4125,6 +4125,7 @@ export function showGridProperties(block, addrArg) {
     : (_anyHit ? { r: _anyHit.r, c: _anyHit.c, li: _anyHit.li } : null);
   const _hit = _grdResolveAddr(block, _curAddr);
   grdSetActiveLine(block, _curAddr);
+  window.__historyStampSelection?.();   // GRID-CELL-LINEBAR-UNDO-01 덧(115 L1·L4) — 고름(블럭↔줄)이 바뀐 이 순간을 꼭대기 칸에(⌘Z = 편집 «직전» 고름)
   let cols = [];
   try { cols = JSON.parse(block.dataset.cols || '[]'); } catch (_) {}
   const rows = gridRows(block);   // 없으면(옛 파일) [{height:'auto'}] 1행 — grid-block.js 승격 로직과 공유

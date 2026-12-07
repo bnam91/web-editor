@@ -1042,6 +1042,21 @@ window.undo         = undo;
 window.redo         = redo;
 window.clearHistory = clearHistory;
 window.getHistoryTip = getHistoryTip;
+/* GRID-CELL-LINEBAR-UNDO-01 덧(미카사 115 L1·L4) — 그리드 패널이 고름을 세울 때 꼭대기 칸의 selection 을 «지금 고름»으로 다시 찍는다(selection 만 · ⛔entry.canvas 손 0).
+   왜: ⌘Z 는 되돌아갈 칸이 «찍힐 때» 고름을 되살렸다 → 고름 꼴(블럭↔줄)을 바꾼 뒤 «첫» 편집 ⌘Z 가 옛 꼴(줄바 사라짐/뜸)로 갔다. Figma = 편집 «직전» 고름.
+   꼭대기 = 지금 캔버스 상태 칸(ensureHistoryCheckpoint 'same' 길의 갱신과 같은 뜻). 가드: 복원 중이면 안 함 · 고름 없음(null · 편집 중)이면 안 덮음 ·
+   그 블럭이 꼭대기 칸 캔버스에 없으면(push-before 넣기 «뒤» = 아직 안 찍힌 블럭) 안 덮음 · 라이브가 꼭대기와 다르면(편집 중) 안 찍음. */
+function stampTopSelection() {
+  if (_historyPaused) return;
+  const top = historyStack[historyPos];
+  /* ★라이브 ≡ 꼭대기일 때만 — 편집 «중» 다시 그리기(바꾼 뒤 · push-after 앞)에서 찍으면 «바꾼 뒤 고름»이 «바꾸기 전 칸»에 앉는다(U1: 줄 지움 다시 그리기가 li0 을 줄 복사 칸에).
+     잣대 = pushHistory 싼 게이트와 같은 캔버스 세대(고름 class 변이는 안 셈) · 세대 모르면(null) 안 찍음(보수). */
+  if (!top || top._gen == null || typeof window.__canvasGen !== 'function' || window.__canvasGen() !== top._gen) return;
+  const sel = _captureSelection();
+  if (!sel || typeof top.canvas !== 'string' || !top.canvas.includes(`id="${sel.blockIds[0]}"`)) return;
+  top.selection = sel;
+}
+window.__historyStampSelection = stampTopSelection;
 window.getHistoryStripStats = () => ({ calls: _stripCalls, gateSkips: _gateSkips, undoRestoreSkips: _undoRestoreSkips, lastUndoGate: _lastUndoGate });   // ★130㉡ 자 — 시험이 «넘기기가 도는가»를 잰다(읽기만)
 window.getSectionRestoreStats = () => ({ restores: _sectionRestores, fallbacks: _sectionRestoreFallbacks });   // ★397 자 — 시험이 «섹션 길로 갔나·안전길로 떨어졌나»를 잰다(읽기만)
 window.restampHistoryTop = restampHistoryTop;
