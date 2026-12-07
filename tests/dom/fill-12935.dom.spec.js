@@ -52,9 +52,9 @@ for (const [nn, add, cls, p, hexId] of [['28', 'addFrameBlock()', 'frame-block',
 test('T2 [지킴] 39 buzz 프레임 — 칠 없음 머리 = 옛 ＋ 그대로(탭 줄 범위 밖 · 손 0)', async ({ page }) => {
   const errs = await bootApp(page);
   await open(page, '39', 'addBuzzBlock()', 'frame-block');
-  const has = await page.evaluate(() => !!document.getElementById('ss-fill-remove'));
-  expect(has, '[전제] buzz 패널에 Fill 줄 끝 − 있음').toBe(true);
-  await clickEl(page, "document.getElementById('ss-fill-remove')"); await settle(page, '39');
+  /* 새 buzz = 배경 'transparent' = 처음부터 칠 없음(prop-frame.js:403 fillOn · 줄 끝 − 없음 · 지혜맥 f12935 판1·판2 [전제] 실측) → − 누를 일 없이 그 장면 그대로 */
+  const pre = await page.evaluate(() => { const fs = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); return [!!fs, !!(fs && fs.querySelector('.ui-fill-layer')), !!document.getElementById('ss-fill-remove')]; });
+  expect(pre, '[전제] buzz 패널 Fill 절 있음 · 칠 없음(겹 0 · − 0)').toEqual([true, false, false]);
   const s0 = await head(page, 'ss-bg-hex'); console.log('DBG T2 s0 ' + JSON.stringify(s0));
   expect(s0.bs && s0.bs.map((b) => [b.id, b.cls]), '[지킴] buzz = 옛 ＋').toEqual([['ss-fill-add', 'prop-chain-btn prop-sec-add ui-fill-add']]);
   expect(errs).toEqual([]);
