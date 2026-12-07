@@ -96,7 +96,8 @@ test('U3 그리드 섹션 지우기 ⌘Z = 그 섹션 새로 · 그리드 다시
   await setup(page);
   const b0 = await ser(page);
   await grab(page, ['u397s1', 'u397s2', 'u397s4']);
-  await page.evaluate(() => { window.pushHistory('397 지우기 전'); document.getElementById('u397s3').remove(); window.pushHistory('397 지움'); });
+  /* 앱 길 그대로(editor.js deleteSection = 앞 push · 지움 · buildLayerPanel 번호 다시) — 손으로 지우고 뒤 push 하면 번호가 낡은 칸이 쌓여(앱엔 없는 꼴) 안전길로 빠졌다(c104t U3 fallbacks 1) */
+  await page.evaluate(() => { if (window.deleteSection('u397s3') === false) throw new Error('[전제] deleteSection'); });
   const b1 = await ser(page);
   await undo(page);
   expect(await order(page)).toEqual(['u397s1', 'u397s2', 'u397s3', 'u397s4']);
@@ -114,7 +115,8 @@ test('U4 섹션 순서 바꿈 ⌘Z/⌘⇧Z = 순서 왕복 · ★네 섹션 다 
   await setup(page);
   const b0 = await ser(page);
   await grab(page, ['u397s1', 'u397s2', 'u397s3', 'u397s4', 'u397img']);
-  await page.evaluate(() => { const c = document.getElementById('canvas'); c.insertBefore(document.getElementById('u397s4'), document.getElementById('u397s1')); window.pushHistory('397 순서'); });
+  /* 앱 길 그대로(editor.js moveSection = 앞 push · 옮김 · buildLayerPanel) — U3 와 같은 까닭(c104t U4 fallbacks 1) */
+  await page.evaluate(() => { window.moveSection('u397s4', { beforeId: 'u397s1' }); });
   const b1 = await ser(page);
   await undo(page);
   expect(await order(page)).toEqual(['u397s1', 'u397s2', 'u397s3', 'u397s4']);
