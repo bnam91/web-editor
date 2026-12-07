@@ -314,8 +314,8 @@ window.applyPadXToSection = applyPadXToSection;
 
 /* 현빈 QA 1642 ⑧ — 페이지 Export = 섹션 Export 와 같은 머리 ＋/− 접기(prop-section.js _wireSecFold 꼴 · 저장 0 — 패널 표시만).
    shortcut: prop-section.js 가 이 파일을 import 해서 거꾸로 가져오면 순환 — 두 벌(6줄) · 공용 _helpers 로 올릴 때 하나로. */
-const _P8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
-const _M8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M2 6h8"/></svg>';
+const _P8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // ★현빈 12777(탑 ③) — 머리 여닫이 그림 = 셰브론(접힘 아래 · 펼침 위 · prop-grid _GRD_FOLD_DN/UP · _helpers _FOLD_P/M 와 같은 바이트)
+const _M8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';
 function _wireExportFold() {
   const tog = document.getElementById('page-export-toggle'), form = document.getElementById('page-export-form');
   if (!tog || !form) return;
