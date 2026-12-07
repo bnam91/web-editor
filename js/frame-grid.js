@@ -15,6 +15,7 @@
 ═══════════════════════════════════════════════════════════════════════════ */
 import { insertAfterSelected } from './drag-utils.js';
 import { makeFrameBlock, makeTextBlock } from './block-factory.js';
+import { isBlockEl, isEmptyShell } from './shape-frame.js';
 
 export const FRAME_GRID_MAX = 8;            // 열·행 상한 — 옛 그리드와 같다(D6 «같은 기능»). 칸당 블럭·깊이 한도는 1단계 측정 뒤.
 export const FRAME_GRID_GAP_MIN = -50;      // 현빈 13160 · 지디 103 — 음수 간격 −50 까지(옛 grid-block.js:202·206 과 같은 바닥) · 저장 = 같은 키에 숫자만
@@ -516,7 +517,9 @@ export function frameGridBlockBg(host) {
 export function frameGridBlockBgOff(host) {
   const w = host && host.parentElement;
   if (!isGridBbgWrap(w)) return false;
-  w.replaceWith(...[...w.children]);
+  /* 블럭만 꺼냄(ungroupBlock section-drag.js:157 거름과 같은 술어 shape-frame.js isBlockEl/isEmptyShell) — 장식(.sec-bg-clip 배경 층 · 리사이즈 손잡이 · 빈 껍데기)은 틀과 같이 감(지디 105 리뷰 2차) */
+  const kids = [...w.children].filter((c) => !c.classList.contains('frame-resize-handle') && !c.classList.contains('sec-bg-clip') && (isBlockEl(c) || !isEmptyShell(c)));
+  w.replaceWith(...kids);
   window.buildLayerPanel?.(); window.scheduleAutoSave?.();
   return true;
 }

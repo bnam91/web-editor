@@ -414,6 +414,9 @@ function _renderAutoPanel(ss) {
   const _pickR = _gm ? window.frameGridPickedRange?.(ss) : null;   // 현빈 13168 106 ② — 끌어 고른 칸 범위(둘 이상)면 맨 위에 «칸 합치기»(범위 통째)
   const _bbgOn = _gm && !!window.isGridBbgWrap?.(ss.parentElement);
   const _bbgNo = _gm && !_bbgOn ? (window.frameGridBlockBgBlocked?.(ss) || '') : '';
+  const _bbgSelf = !!window.isGridBbgWrap?.(ss);   // 감싼 틀 자기 패널에도 끄는 문(지디 105 리뷰 2차 ③)
+  const _bbgSelfHtml = _bbgSelf ? `
+      <div class="prop-row"><button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-off-self" style="flex:1 1 0;" title="바깥 프레임만 걷고 그리드·안 블럭은 제자리로(이 틀을 지우면 그리드까지 지워져요)">블럭 배경 끄기</button></div>` : '';
   const _gridHostHtml = _band ? _bandHtml : _gm ? `
       <div class="prop-row"><button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-toggle" style="flex:1 1 0;"${_bbgNo ? ' disabled' : ''} title="${_bbgNo || '그리드를 감싼 바깥 프레임 — 배경·여백·모서리·그림자·선'}">${_bbgOn ? '블럭 배경 고르기' : '블럭 배경 켜기'}</button>${_bbgOn ? `<button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-off" style="flex:1 1 0;" title="바깥 프레임을 걷고 그리드를 제자리로">블럭 배경 끄기</button>` : ''}</div>${_pickR ? `
       <div class="prop-row"><button type="button" class="prop-action-btn" id="ss-grid-merge-range" style="flex:1 1 0;">칸 합치기 (${_pickR.n}칸)</button></div>` : ''}
@@ -620,7 +623,7 @@ function _renderAutoPanel(ss) {
         <input type="number" class="prop-number" id="ss-height-num" min="100" max="1200" value="${height}">
       </div>
 `),
-      sec('layout', (isBuzzFrame(ss) ? '' : _gm ? _gridHostHtml : _gcell ? '' : `
+      sec('layout', _bbgSelfHtml + (isBuzzFrame(ss) ? '' : _gm ? _gridHostHtml : _gcell ? '' : `
       <div class="prop-row" style="gap:4px;">
         <span style="font-size:11px;color:${isFreeLayout ? '#9ca3af' : '#5fb4d8'};font-weight:500;flex:1;">${isFreeLayout ? 'free' : 'stack'}</span>
         <button class="prop-action-btn secondary" id="${isFreeLayout ? 'ss-to-stack-btn' : 'ss-to-free-btn'}" style="height:24px;padding:0 10px;font-size:11px;width:auto;flex:0 0 auto;">${isFreeLayout ? 'stack' : 'free'}</button>
@@ -1304,6 +1307,11 @@ function _renderAutoPanel(ss) {
   bindSlider(widthSlider, widthNum, applyWidth, { min: minWidth, max: 860 });
 
   // 패딩 제외 (full-bleed) — 기본 «끔». 끄면 흔적만 지우고 제 폭을 되살린다.
+  document.getElementById('ss-grid-bbg-off-self')?.addEventListener('click', () => {   // 지디 105 리뷰 2차 ③ — 감싼 틀 패널의 끄는 문
+    const host = [...ss.children].find((c) => window.isFrameGridHost?.(c)); if (!host) return;
+    window.ensureHistoryCheckpoint?.('블럭 배경 끄기 전'); window.frameGridBlockBgOff?.(host); window.pushHistory?.('블럭 배경 끄기');
+    window.deselectAll?.(); host.classList.add('selected'); window._activeFrame = host; showFrameProperties(host); window.showFrameHandles?.(host);
+  });
   const fbToggle = document.getElementById('ss-fullbleed-toggle');
   if (fbToggle) {
     fbToggle.addEventListener('change', e => {
