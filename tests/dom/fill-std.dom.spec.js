@@ -1172,6 +1172,7 @@ test('D42 프레임 배경 Contain = 반복 없음(캔버스·::before·열기·
   expect(htm, '★HTML 내보내기 Contain = no-repeat · [지킴] Cover = repeat · ::before 길 = no-repeat').toEqual(['no-repeat', 'repeat', 'no-repeat']);
   /* Contain → Cover 되돌리면 반복도 돌아온다(우리가 박은 no-repeat 만 걷음) */
   await page.evaluate((id) => { const f = document.getElementById(id); window.deselectAll(); window.selectBlock(id); window.showFrameProperties(f); }, ids[0]);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — 다른 블럭(ids[0])을 다시 고르면 탭 = Design(옛 규칙) ⇒ 사이즈(Background 절 · 12829) 누르기 전 다시 Component
   await page.selectOption('#ss-bg-size', 'cover');
   expect(await page.evaluate((id) => { const f = document.getElementById(id); return [f.style.backgroundRepeat, getComputedStyle(f).backgroundRepeat]; }, ids[0]), '★Cover 로 되돌림 = 인라인 반복 걷힘 · repeat').toEqual(['', 'repeat']);
   expect(errs, errs.join(' | ')).toEqual([]);
