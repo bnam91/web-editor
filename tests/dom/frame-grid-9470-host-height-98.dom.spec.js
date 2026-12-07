@@ -49,7 +49,7 @@ test('K1 옛 data-height 210 · track 282 열기 = 보이는 282 · 저장 data-
   const s = await oldDoc(page, { rowPx: 141, dh: 210 });
   const l = await look(page, s.host);
   expect({ vis: Math.abs(l.vis - 282) <= 1, over: l.over, dh: l.dh, rows: l.rows }, `K1 ${JSON.stringify(l)}`).toEqual({ vis: true, over: 0, dh: '210', rows: ['141px', '141px'] });
-  const again = await page.evaluate(async () => { const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); const b = window.serializeProject(); const __d = (a, b) => { if (a === b) return ''; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return ` · 첫 다름 @${i}/${a.length}·${b.length} 전 «${a.slice(Math.max(0, i - 80), i + 80)}» 뒤 «${b.slice(Math.max(0, i - 80), i + 80)}»`; }; return { same: a === b, diff: __d(a, b) }; });   // diff = 진단 메시지만(판정 손 0)
+  const again = await page.evaluate(async () => { const __o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(__o));   /* 지디 ⓐ(section-toolbar 는 저장본에 원래 있음 · 열 때 rebind 가 심음) — «rebind 한 번 지난 저장» 기준으로 견줌 */ const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); const b = window.serializeProject(); const __d = (a, b) => { if (a === b) return ''; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return ` · 첫 다름 @${i}/${a.length}·${b.length} 전 «${a.slice(Math.max(0, i - 80), i + 80)}» 뒤 «${b.slice(Math.max(0, i - 80), i + 80)}»`; }; return { same: a === b, diff: __d(a, b) }; });   // diff = 진단 메시지만(판정 손 0)
   expect(again.same, `K1 다시 저장 → 다시 열기 = 바이트 같음(그리는 길만 · 저장값 손 0)${again.diff}`).toBe(true);
   expect(s.errs).toEqual([]);
 });
@@ -188,6 +188,7 @@ test('KX3 옛 문서 HTML 내보내기 = 따로 연 페이지 그리드 높이 =
     window.addFrameBlock(); const F = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].filter((f) => f.dataset.layout !== 'grid').pop(); window.updateFrameBlock(F.id, { width: 400, height: 300 }); window.deselectAll(); return F.id; });
   await settle(page);
   const h = await drawnH(page, s.host), ser0 = await page.evaluate(() => window.serializeProject());
+  const fmh0 = await page.evaluate((fid) => document.getElementById(fid).style.minHeight, fid);   // 일반 프레임 높이 길은 style.height + style.minHeight 같이 씀(prop-frame.js applyHeight · overlay-handles.js:463) → 열기 전부터 인라인 min-height 있음
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
   const html = require('fs').readFileSync(await dl.path(), 'utf8');
   const ser1 = await page.evaluate(() => window.serializeProject());
@@ -196,7 +197,7 @@ test('KX3 옛 문서 HTML 내보내기 = 따로 연 페이지 그리드 높이 =
   const eh = await p2.evaluate(({ host, fid }) => { const g = document.getElementById(host), f = document.getElementById(fid); return g ? { h: g.offsetHeight, gmh: g.style.minHeight, fmh: f ? f.style.minHeight : null } : null; }, { host: s.host, fid });
   await p2.close();
   expect(eh != null, '[전제] 내보낸 HTML 에 그리드 호스트(id 같음)').toBe(true);
-  expect({ same: Math.abs(eh.h - h) <= 1, not210: Math.abs(eh.h - 210) > 1, gridMinH: eh.gmh, frameMinH: eh.fmh }, `KX3 ${JSON.stringify(eh)} · 그려진 ${h}`).toEqual({ same: true, not210: true, gridMinH: '210px', frameMinH: '' });
+  expect({ same: Math.abs(eh.h - h) <= 1, not210: Math.abs(eh.h - 210) > 1, gridMinH: eh.gmh, frameMinH: eh.fmh }, `KX3 ${JSON.stringify(eh)} · 그려진 ${h}`).toEqual({ same: true, not210: true, gridMinH: '210px', frameMinH: fmh0 });   // 기대 고침(네갭 짚음 · 근거 export-html.js:180 사본 고침 셀렉터 = 그리드 한정): 일반 프레임 min-height = 내보내기 전 문서 그 값 그대로 · 바뀜 0
   expect(s.errs).toEqual([]);
 });
 test('KX4 일반 프레임(그리드 아님) data-height 300 = 높이 300 그대로(규칙 [data-layout=grid] 한정 · data-height 손 0)', async ({ page }) => {

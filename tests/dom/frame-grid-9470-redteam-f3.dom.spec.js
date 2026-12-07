@@ -37,10 +37,11 @@ test('RF5 새 그리드 넣기 → 레이어 tA 줄 진짜 끌기 → 진짜 ⌘
   await insertGrid(page);
   await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
   const afterInsert = await page.evaluate(() => window.getSerializedCanvas());
-  /* 차림 고침(판10 [전제] «레이어 끌기 = 바뀜» 실패 — 섹션 끝 마지막 줄 = 그리드 묶음이라 그 아래 반에 놓아도 차례 그대로였음): 그리드 줄을 tA 줄 «위 끝»으로 끌어 차례를 바꿈 · 단언 뜻 그대로 */
+  /* 차림 고침 둘째(판12 [전제] 여전히 «끌기 = 바뀜» 실패): 넣기가 그리드를 tA «앞»에 둘 수 있어 «그리드 → tA 위 끝» 이 제자리 놓기였을 수 → 지금 차례를 읽어 그리드를 tA «반대쪽»으로(앞이면 tA 아래 끝 · 뒤면 tA 위 끝) · 누름 점 바꿔 초록 만들기 아님 · 단언 뜻 그대로 */
   const gh = (await hosts(page))[0];
+  const gridFirst = await page.evaluate((gh) => !!(document.getElementById(gh).compareDocumentPosition(document.getElementById('tA')) & Node.DOCUMENT_POSITION_FOLLOWING), gh);
   const from = await page.evaluate((gh) => { const it = document.getElementById(gh)._layerItem; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = it.getBoundingClientRect(); return { x: r.left + Math.min(60, r.width / 2), y: r.top + r.height / 2 }; }, gh);
-  const end = await page.evaluate(() => { const it = document.getElementById('tA')._layerItem; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = it.getBoundingClientRect(); return { x: r.left + Math.min(60, r.width / 2), y: r.top + 3 }; });
+  const end = await page.evaluate((after) => { const it = document.getElementById('tA')._layerItem; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = it.getBoundingClientRect(); return { x: r.left + Math.min(60, r.width / 2), y: after ? r.bottom - 3 : r.top + 3 }; }, gridFirst);
   await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + 4, from.y + 6, { steps: 3 }); await page.mouse.move(end.x, end.y, { steps: 12 }); await page.mouse.move(end.x, end.y + 1); await frames2(page); await page.mouse.up(); await frames2(page);
   expect(await page.evaluate(() => window.getSerializedCanvas()) !== afterInsert, '[전제] 레이어 끌기 = 바뀜').toBe(true);
   await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+z'); await frames2(page);

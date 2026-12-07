@@ -81,7 +81,7 @@ test('G4 옛 0 이상 값 무변 — 간격 16 = 저장 16 · 그림 16(지킴)'
 test('G5 −50 저장 → 다시 열기 = 간격 −50 · 겹침 같음(두 번 먹음 0) · 다시 저장 바이트 같음', async ({ page }) => {
   const s = await scene(page); await pickGrid(page, s.host); await typeGap(page, 'col', -50);
   const k0 = await cellsAt(page, s.host), gap0 = Math.round(k0[1].l - k0[0].r);
-  const r = await page.evaluate(async (host) => { window.deselectAll(); window._activeFrame = null; const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); window.clearHistory?.();
+  const r = await page.evaluate(async (host) => { window.deselectAll(); window._activeFrame = null; const __o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(__o));   /* 지디 ⓐ(section-toolbar 는 저장본에 원래 있음 · 열 때 rebind 가 심음) — «rebind 한 번 지난 저장» 기준으로 견줌 */ const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); window.clearHistory?.();
     const b = window.serializeProject(); const __d = (a, b) => { if (a === b) return ''; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return ` · 첫 다름 @${i}/${a.length}·${b.length} 전 «${a.slice(Math.max(0, i - 80), i + 80)}» 뒤 «${b.slice(Math.max(0, i - 80), i + 80)}»`; };
     return { ds: document.getElementById(host)?.dataset.gridColGap, same: a === b, diff: __d(a, b) }; }, s.host);   // diff = 진단 메시지만(판정 손 0)
   await settle(page);
@@ -101,6 +101,7 @@ test('G6 −50 → 0 으로 되돌림 = 호스트·칸 style 처음과 같음(�
 test('G7 양수 간격 16 그리드 · 저장 → 다시 열기 → 저장 = 칸 style 바이트 무변(지킴)', async ({ page }) => {
   const s = await scene(page, { colGap: 16, rowGap: 16, rows: 2 });
   const r = await page.evaluate(async (host) => { const cst = () => [...document.getElementById(host).children].filter((k) => window.isFrameGridCell(k)).map((k) => k.getAttribute('style') || '');
+    const __o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(__o));   /* 지디 ⓐ(section-toolbar 는 저장본에 원래 있음 · 열 때 rebind 가 심음) — «rebind 한 번 지난 저장» 기준으로 견줌 */ 
     const st0 = cst(), a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); window.clearHistory?.();
     const b = window.serializeProject(); const __d = (a, b) => { if (a === b) return ''; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return ` · 첫 다름 @${i}/${a.length}·${b.length} 전 «${a.slice(Math.max(0, i - 80), i + 80)}» 뒤 «${b.slice(Math.max(0, i - 80), i + 80)}»`; };
     return { cells: JSON.stringify(cst()) === JSON.stringify(st0), bytes: a === b, diff: __d(a, b) }; }, s.host);   // diff = 진단 메시지만(판정 손 0)
