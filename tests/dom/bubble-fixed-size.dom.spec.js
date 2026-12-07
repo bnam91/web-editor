@@ -14,6 +14,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
 const SHORT = '짧은 말';
 const LONG = '이 말풍선은 아주 길게 이어지는 글을 담고 있어서 자동이면 몸통이 옆으로 넓어진다';
@@ -61,6 +63,7 @@ test('F 「고정」 → 지금 너비로 굳고 긴 글에도 그대로 · 너�
   const frac = await page.evaluate(() => { const b = window.__sb.querySelector('.tb-bubble'); const cs = getComputedStyle(b); return parseFloat(cs.width) % 1; });
   expect(frac, '전제: 실폭이 정수가 아닌 장면이어야 이 칸이 «깎기» 를 잡는다').toBeGreaterThan(0.01);
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   const w0 = await bodyW(page);
   const h0 = await bodyH(page);
   /* ★기대 바뀜(L4b · 현빈 L-2): 옛 세그먼트 #bubble-size-group [data-bsz] → 표준 W/H 줄의 모드 드롭다운 #bubble-size-mode(고정/자동) */
@@ -84,6 +87,7 @@ test('A 「자동」 → 인라인 너비가 걷히고 다시 글 길이를 따�
   const errs = await setup(page);
   await setText(page, SHORT);
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.selectOption('#bubble-size-mode', 'fixed');   // ★기대 바뀜(L4b) — 옛 [data-bsz] 단추 → 드롭다운
   await page.waitForFunction(() => window.__sb.dataset.bubbleSize === 'fixed');
   await page.selectOption('#bubble-size-mode', 'auto');
