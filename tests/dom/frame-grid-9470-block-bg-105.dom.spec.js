@@ -8,7 +8,7 @@
  *   BG4 저장 → 다시 열기(rebind 한 번 지난 저장 기준 · 지디 ⓐ) 같음 · 좌우 여백 = 섹션 패딩이면 data-bleed-x 0 · 다르면 바깥 프레임에 data-bleed-x 하나
  *   BG5(지디 줄이기 · 되돌림) 옛 문서 blockBgOn 변환 = 거절 그대로(따로 줄)
  *   BG6 블럭 배경 켬 → 진짜 ⌘Z 한 번 = 바깥 프레임 0 · 켜기 전 저장본
- *   BG7(지디 판정 · 새 단추 0 · 있는 놓기 길): 켬 뒤 아래 글(tBot)을 바깥 프레임 안 그리드 밑으로 — a 레이어 page.dragAndDrop · b 캔버스 진짜 끌기 = 바깥 프레임 자식 · 그리드 뒤 차례 · 배경(바깥 프레임 상자) 안 · 저장 → 다시 열기 같음
+ *   BG7(지디 판정 · 새 단추 0 · 있는 놓기 길): b 캔버스 진짜 끌기 = 바깥 프레임 자식 · 그리드 뒤 · 배경 안 · 다시 열기 같음 · a 레이어 page.dragAndDrop = 바깥 프레임 다음 형제(지디 (가) · layer-panel-items.js:964 · 레이어 프레임 안 놓기 = 116 LAYER-DROP-INTO-FLOW-FRAME-01)
  *   BG8~BG12(리뷰 9b9018127 토글 고칠 것 · 네갭 꼴 정해지면 맞춤): BG8 끄기(#ss-grid-bbg-off) = 감싼 틀 걷고 켜기 전 저장 바이트 · BG9-free/g19 자유 배치·G19 감싸기(data-gf-wrap) 안 호스트 = 켬 단추 disabled+title(두 겹 0 · 높이 0 아님)
  *     BG10 그리드 고르기 누름 = 이력 길이 그대로 · BG10b 이미 켬 + 켬 단추 = 고르기만(이력 0) · BG11 블리드 뒤 패딩 제외 토글·폭 칸 = 칸 폭 그대로 · BG12 감싼 틀 = 넘친 글 안 자름(clip 끔)
  *   BG13~BG15(리뷰 2차 3a05ec7cf · blocking 1 + 비차단 · 바탕 1069613d7): BG13 바깥 프레임 배경 그림 + 회전(bg-layer .sec-bg-clip 층) 켠 채 끄기 = section-inner 직속 .sec-bg-clip 0 · 저장본 0
@@ -133,7 +133,7 @@ const reopenSame = (page) => page.evaluate(async () => { window.deselectAll(); w
   const o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o));   // 지디 ⓐ rebind 한 번 지난 기준
   const a = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(a)); return a === window.serializeProject(); });
 
-test('BG7a 켬 → 아래 글 레이어 줄을 바깥 프레임 안 그리드 밑으로 page.dragAndDrop = 바깥 프레임 자식 · 그리드 뒤 · 배경 안 · 다시 열기 같음', async ({ page }) => {
+test('BG7a 켬 → 아래 글 레이어 줄을 바깥 프레임 목록 끝으로 page.dragAndDrop = 바깥 프레임 다음 형제(지디 (가) · 레이어 프레임 안 놓기 = 116) · 다시 열기 같음', async ({ page }) => {
   const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
   await typeNum(page, '#ss-pady-num', 40);
   await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
@@ -149,7 +149,10 @@ test('BG7a 켬 → 아래 글 레이어 줄을 바깥 프레임 안 그리드 �
   expect(m && m.bh > 0, `[전제] 아래 글 줄 · 바깥 프레임 자식 목록 ${JSON.stringify(m)}`).toBe(true);
   await page.dragAndDrop('[data-ss-drag="src"]', '[data-ss-drag="dst"]', { sourcePosition: { x: 40, y: m.ah / 2 }, targetPosition: { x: 40, y: m.bh - 2 } }); await frames2(page);
   const order7 = await page.evaluate((wid) => [...document.getElementById(wid).children].map((k) => k.id || k.className.split(' ')[0]).join(' > '), g.wId);
-  expect(await bg7(page, s.host, g.wId), `BG7a 바깥 프레임 자식 차례 ${order7}`).toEqual({ child: true, afterGrid: true, inside: true });
+  /* 기대 바뀜(지디 BG7a = (가) · 근거 layer-panel-items.js:964 프레임 자식 목록 drop 처리기 0 · 옛부터 f408187f3 · 레이어로 프레임 안 놓기 = 새 줄 116 LAYER-DROP-INTO-FLOW-FRAME-01 0.9.15 sometime)
+     레이어 길 = 바깥 프레임 다음 형제 · 캔버스 길(BG7b)은 바깥 프레임 안 그리드 밑 그대로 */
+  const r7 = await page.evaluate((wid) => { const w = document.getElementById(wid), t = document.getElementById('tBot'), n = w.nextElementSibling; return { inWrap: w.contains(t), nextSib: !!(n && (n === t || n.contains(t))) }; }, g.wId);
+  expect(r7, `BG7a 레이어 길 = 바깥 프레임 다음 형제 · 바깥 프레임 자식 차례 ${order7}`).toEqual({ inWrap: false, nextSib: true });
   expect(await reopenSame(page), 'BG7a 저장 → 다시 열기 같음').toBe(true);
   expect(s.errs).toEqual([]);
 });
