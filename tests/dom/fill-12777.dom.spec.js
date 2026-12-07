@@ -91,7 +91,9 @@ const frameQ = (page) => page.evaluate((gone) => {
   const fs = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
   const bg = [...document.querySelectorAll('#panel-right .prop-section[data-sec="special"]')].find((s) => s.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim() === 'Background');
   const tab = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]');
+  const P = document.getElementById('panel-right');
   return { inFill: gone.filter((id) => fs && fs.querySelector('#' + id)), inBg: bg ? gone.filter((id) => bg.querySelector('#' + id)) : null, compTab: tab ? !tab.disabled : 'no-tab',
+    outBg: gone.filter((id) => { const e = P.querySelector('#' + id); return e && !(bg && bg.contains(e)); }),
     cp: document.getElementById('ss-bg-color')?.dataset.cpModes ?? null, opa: document.getElementById('ss-bgopa-num')?.value ?? null, size: document.getElementById('ss-bg-size')?.value ?? null };
 }, GONE);
 const drawSig = (page) => page.evaluate(() => { const f = window.__ccT; return [f.getAttribute('style'), f.className, [...f.children].filter((c) => /bg-layer/.test(c.className)).map((c) => c.getAttribute('style')).join('|')].join(' ¦ '); });
@@ -100,7 +102,8 @@ test('R9 프레임 28 — Fill = 색 + 체커 줄(24) · 투명도·사이즈·�
   const errs = await bootApp(page);
   await open(page, '28', 'addFrameBlock()', 'frame-block');
   const s0 = await frameQ(page); console.log('DBG R9 s0 ' + JSON.stringify(s0));
-  expect([s0.inFill, s0.inBg, s0.compTab, s0.cp], '★Fill 에서 걷힘 · 투명도 = Background 절 · Component 탭 켜짐 · 칩 이미지 탭').toEqual([[], ['ss-bgopa-num'], true, 'solid,gradient,image']);
+  /* 사이즈·위치 줄은 옛 조건(hasBgImg = 인라인 background-image · 빈 체커 프레임도 참)을 그대로 따름 — 서면 Background 절에만(어디에 서든 Fill·딴 절 0) */
+  expect([s0.inFill, s0.outBg, s0.inBg && s0.inBg.includes('ss-bgopa-num'), s0.compTab, s0.cp], '★Fill 에서 걷힘 · 잃는 칸 = Background 절에만 · 이미지 선택 단추·파일 칸 0 · Component 탭 켜짐 · 칩 이미지 탭').toEqual([[], [], true, true, 'solid,gradient,image']);
   expect(await rowH(page, 'ss-bg-img-empty'), '★체커 줄 높이(표준 24)').toBe(24);
   const d0 = await drawSig(page);
   await page.evaluate(() => { const n = document.getElementById('ss-bgopa-num'); n.value = '40'; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -110,7 +113,7 @@ test('R9 프레임 28 — Fill = 색 + 체커 줄(24) · 투명도·사이즈·�
   await page.evaluate((src) => document.getElementById('ss-bg-color').dispatchEvent(new CustomEvent('goya-cp:image', { bubbles: true, detail: { src, fit: 'fill', commit: true } })), PNG);
   await settle(page, '28');
   const s1 = await frameQ(page); console.log('DBG R9 s1 ' + JSON.stringify(s1));
-  expect([await page.evaluate(() => window.__ccT.dataset.bgImg ?? null), s1.inFill, s1.inBg], '★칩 이미지 = bgImg 키(이미지 선택과 같은 키) · 사이즈·위치 = Background 절').toEqual([PNG, [], ['ss-bgopa-num', 'ss-bg-size', 'ss-bg-pos-btn']]);
+  expect([await page.evaluate(() => window.__ccT.dataset.bgImg ?? null), s1.inFill, s1.outBg, s1.inBg], '★칩 이미지 = bgImg 키(이미지 선택과 같은 키) · 사이즈·위치 = Background 절').toEqual([PNG, [], [], ['ss-bgopa-num', 'ss-bg-size', 'ss-bg-pos-btn']]);
   const d1 = await drawSig(page);
   await page.selectOption('#ss-bg-size', 'contain');
   expect(await page.evaluate(() => window.__ccT.dataset.bgSize ?? null), '★사이즈 = bgSize 키').toBe('contain');
@@ -118,40 +121,52 @@ test('R9 프레임 28 — Fill = 색 + 체커 줄(24) · 투명도·사이즈·�
   expect(errs).toEqual([]);
 });
 
-test('R9 옛 프로젝트 — 투명도·이미지·사이즈 키 있는 프레임 = 그 값 그대로 읽힘 · 패널 열기 = 저장 바이트 0', async ({ page }) => {
-  const errs = await bootApp(page);
-  const r = await page.evaluate(async (png) => {
-    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
-    const sec0 = await window.addSection(); window.deselectAll(); window.selectSection(sec0); window.addFrameBlock();
-    const f0 = sec0.querySelector('.frame-block'); f0.dataset.bgOpacity = '0.4'; f0.dataset.bgImg = png; f0.dataset.bgSize = 'contain';
-    f0.style.backgroundImage = `url('${png}')`; f0.style.setProperty('--frame-bg-opacity', '0.4'); f0.classList.add('has-bg-opacity');
-    const saved = window.serializeSectionClone(sec0);                        // 옛 문서에 든 섹션 HTML(옛 패널이 쓴 키)
-    sec0.remove(); c.insertAdjacentHTML('beforeend', saved); window.rebindAll?.();
-    const sec = [...c.querySelectorAll('.section-block')].pop(), f = sec.querySelector('.frame-block'); window.__ccT = f;
-    const before = window.serializeSectionClone(sec);
-    window.deselectAll(); window.selectBlock?.(f.id); window.showFrameProperties(f);
-    await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-    return { reload: before === saved, same: window.serializeSectionClone(sec) === before };
-  }, PNG);
-  const s = await frameQ(page); console.log('DBG R9 old ' + JSON.stringify([r, s]));
-  expect(r.reload, '[전제] 다시 넣은 옛 문서 = 저장 HTML 그대로').toBe(true);
-  expect([s.opa, s.size, s.inBg], '★옛 값 그대로 읽힘(Background 절)').toEqual(['40', 'contain', ['ss-bgopa-num', 'ss-bg-size', 'ss-bg-pos-btn']]);
-  expect(r.same, '★패널 열기 = 저장 바이트 0').toBe(true);
-  expect(errs).toEqual([]);
-});
+/* 옛 프로젝트 = 옛 패널이 쓴 키로 만든 프레임 섹션을 저장(serializeSectionClone)해 지우고 다시 넣어 엶(fill-std-366 G5 꼴)
+ *  두 장면: ⓐ 배경 투명도만(0.4) ⓑ 그림 + 사이즈 contain(투명도 1 — 투명도 < 1 이면 그림은 층이 그려 인라인 background-image 가 없어 옛 패널도 사이즈 줄을 안 세움 · 손 0)
+ *  다시 넣기는 rebindAll 이 프레임을 다시 매므로 저장 HTML 이 «같음»은 전제 아님 — 전제 = 키가 살아 있음 · 판정 = 패널 열기 전후 저장 바이트 같음 */
+for (const [nm, keys] of [['ⓐ 투명도', { bgOpacity: '0.4' }], ['ⓑ 그림·사이즈', { bgImg: PNG, bgSize: 'contain' }]]) {
+  test(`R9 옛 프로젝트 ${nm} — 그 값 그대로 읽힘(Background 절) · 패널 열기 = 저장 바이트 0`, async ({ page }) => {
+    const errs = await bootApp(page);
+    const r = await page.evaluate(async (keys) => {
+      const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+      const sec0 = await window.addSection(); window.deselectAll(); window.selectSection(sec0); window.addFrameBlock();
+      const f0 = sec0.querySelector('.frame-block'); Object.assign(f0.dataset, keys);
+      if (keys.bgImg) { f0.style.backgroundImage = `url('${keys.bgImg}')`; f0.style.backgroundSize = keys.bgSize; }
+      if (keys.bgOpacity) { f0.style.setProperty('--frame-bg-opacity', keys.bgOpacity); f0.classList.add('has-bg-opacity'); }
+      const saved = window.serializeSectionClone(sec0);
+      sec0.remove(); c.insertAdjacentHTML('beforeend', saved); window.rebindAll?.();
+      const sec = [...c.querySelectorAll('.section-block')].pop(), f = sec.querySelector('.frame-block'); window.__ccT = f;
+      const kept = Object.keys(keys).every((k) => f.dataset[k] === keys[k]);
+      const before = window.serializeSectionClone(sec);
+      window.deselectAll(); window.selectBlock?.(f.id); window.showFrameProperties(f);
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      return { kept, same: window.serializeSectionClone(sec) === before, reloadSame: before === saved };
+    }, keys);
+    const s = await frameQ(page); console.log(`DBG R9 old ${nm} ${JSON.stringify([r, s])}`);
+    expect(r.kept, '[전제] 다시 넣은 옛 문서에 키가 살아 있음').toBe(true);
+    if (keys.bgOpacity) expect([s.opa, s.outBg], '★옛 투명도 0.4 = 40 · Background 절').toEqual(['40', []]);
+    if (keys.bgSize) expect([s.size, s.outBg], '★옛 사이즈 contain 그대로 · Background 절').toEqual(['contain', []]);
+    expect(r.same, '★패널 열기 = 저장 바이트 0').toBe(true);
+    expect(errs).toEqual([]);
+  });
+}
 
 test('R9 지킴 — 39 buzz · 48 banner 패널 = 핀(' + PIN + ') 바이트 그대로', async ({ browser }) => {
   test.setTimeout(300000);
   const page = await browser.newPage(), old = await browser.newPage();
-  for (const p of [page, old]) await p.setViewportSize({ width: 1500, height: 1100 });
+  /* 두 판 같은 씨앗(fill-std-366 · comp-tab-scope 꼴) — 씨앗 없으면 buzz 글·크기가 판마다 갈려 Dimensions 칸이 다름(지혜맥 판1 · 고치기 전 판인데 빨강) */
+  const seeded = () => { let s = 1; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; window.__ctsSeed = (k) => { s = k | 0; }; };
+  for (const p of [page, old]) { await p.setViewportSize({ width: 1500, height: 1100 }); await p.addInitScript(seeded); }
   const errsA = await bootApp(page); const errsO = await pinnedBoot(PIN)(old);
+  const fontsIn = (pg) => pg.evaluate(async () => { await Promise.all([...document.fonts].map((f) => f.load().catch(() => null))); await document.fonts.ready; return [...document.fonts].filter((f) => f.status === 'loaded').length + '/' + document.fonts.size; });
+  expect(await fontsIn(page), '[전제] 두 판 실린 글꼴 수 같음').toBe(await fontsIn(old));
   const snap = (p) => p.evaluate(() => { const ids = [...new Set([...document.querySelectorAll('#canvas [id], .section-block[id]')].map((e) => e.id).filter((x) => x && x.length > 3))].sort((a, b) => b.length - a.length);
     let h = (document.querySelector('#panel-right .panel-body') || document.getElementById('panel-right')).innerHTML; ids.forEach((id, i) => { h = h.split(id).join('⟦ID' + i + '⟧'); }); return h; });
   const bad = [];
   for (const [nn, add] of [['39', 'addBuzzBlock()'], ['48', 'addBannerBlock()']]) {
-    await open(old, nn, add, 'frame-block'); await open(page, nn, add, 'frame-block');
+    for (const p of [old, page]) { await p.evaluate((k) => window.__ctsSeed?.(k), Number(nn)); await open(p, nn, add, 'frame-block'); }
     const a = await snap(page), o = await snap(old);
-    if (a !== o) { const A = a.split('\n'), O = o.split('\n'); let k = 0; while (A[k] === O[k]) k++; bad.push(`${nn} 줄 ${k + 1} 지금 «${A[k]}» · 핀 «${O[k]}»`); }
+    if (a !== o) { const A = a.split('\n'), O = o.split('\n'); let k = 0; while (A[k] === O[k]) k++; bad.push(`${nn} 줄 ${k + 1} 지금 «${A[k]}» · 핀 «${O[k]}»`); }   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
   }
   await page.close(); await old.close();
   expect(bad, '[지킴] buzz · banner 패널 바이트').toEqual([]);
