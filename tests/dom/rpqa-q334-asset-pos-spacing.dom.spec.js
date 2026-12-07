@@ -3,6 +3,7 @@
  *   ★빨강 기대(바탕 b3f54fe40 = c0f50032e 받은 판): B1(틈·폭 다름 — 에셋 무리가 .prop-row 밖). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 async function scene(page) {
   await page.setViewportSize({ width: 1700, height: 1100 });
@@ -29,6 +30,7 @@ test('B1 에셋 흐름 정렬 줄 = 텍스트 흐름 정렬 줄과 같은 꼴(�
   await page.waitForSelector('#txt-overlay-toggle');
   const t = await geo(page, '[data-float-align]');
   await page.evaluate(() => { window.deselectAll?.(); document.getElementById('sec1').classList.add('selected'); window.addAssetBlock(); const ab = [...document.querySelectorAll('#sec1 .asset-block')].pop(); ab.id = 'aQ'; window.selectBlock('aQ'); });
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.waitForSelector('#asset-align-group');
   const a = await geo(page, '#asset-align-group [data-align]');
   expect(t.inRow, '[전제] 텍스트 = 공통 줄').toBe(true);

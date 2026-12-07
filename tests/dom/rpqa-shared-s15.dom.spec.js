@@ -22,20 +22,21 @@ async function open(page, kind) {
 const read = (page) => page.evaluate(() => { const vis = (id) => { const e = document.getElementById(id); return !!e && !!(e.offsetWidth || e.offsetHeight) && getComputedStyle(e.closest('.ui-s2-cell') || e).visibility !== 'hidden'; };
   const slot = (id) => document.getElementById(id)?.closest('.ui-lay-slot[data-part="layout"]')?.dataset.slot || '';
   return { pv: slot('txt-pv-number'), ph: slot('txt-ph-number'), pl: slot('txt-pl-number'), pr: slot('txt-pr-number'),
-    phInWrap: !!document.getElementById('txt-ph-number')?.closest('#txt-ph-wrap'), pvInWrap: !!document.getElementById('txt-pv-number')?.closest('#txt-ph-wrap'),
-    chainInPh: !!document.getElementById('txt-ph-chain')?.closest('#txt-ph-row'),
-    shown: ['txt-pv-number', 'txt-ph-number', 'txt-pl-number', 'txt-pr-number'].filter(vis) }; });
+    chainInRow: !!document.getElementById('txt-ph-chain')?.closest('.ui-s2-main')?.querySelector('#txt-ph-number'),
+    shown: ['txt-pv-number', 'txt-ph-number', 'txt-pl-number', 'txt-pt-number', 'txt-pr-number', 'txt-pb-number'].filter(vis) }; });
 
 test('S15 보통 글 — 패딩 = 표준 슬롯(↕ · ↔+사슬 · L/R)', async ({ page }) => {
   const errs = await open(page, 'body');
   const r = await read(page);
   console.log('S15 body', JSON.stringify(r));
-  expect([r.pv, r.ph, r.pl, r.pr], '★표준 패딩 슬롯').toEqual(['pad', 'pad', 'pad-lr', 'pad-lr']);
-  expect([r.pvInWrap, r.phInWrap, r.chainInPh], '↕ 그릇 밖 · ↔ 그릇 안 · 사슬 = ↔ 줄').toEqual([false, true, true]);
-  expect(r.shown, '잠금 = ↕ · ↔').toEqual(['txt-pv-number', 'txt-ph-number']);
+  /* ★기대 바뀜(366 L · layout_v1.23 글 패딩 판정 (가) · 탑 OK): 옛 세 슬롯(↕ · ↔+사슬 그릇 · L/R) → 표준 한 묶음(data-slot pad-indiv) · 엔드슬롯 = 좌우 칸 줄 끝
+     잠금 = ↔ · ↕ 한 줄 / 풂 = 왼 · 위 · 오른 · 아래(위·아래 = 상하 한 값) · 상하 칸 Enter 뜻 = 위 칸 Enter(같은 값) */
+  expect([r.pv, r.ph, r.pl, r.pr], '★표준 패딩 묶음 하나').toEqual(['pad-indiv', 'pad-indiv', 'pad-indiv', 'pad-indiv']);
+  expect(r.chainInRow, '엔드슬롯 = 좌우 칸 줄').toBe(true);
+  expect(r.shown, '잠금 = ↕ · ↔(한 줄)').toEqual(['txt-pv-number', 'txt-ph-number']);
   await page.click('#txt-ph-chain');
-  expect((await read(page)).shown, '풂 = ↕ · L · R').toEqual(['txt-pv-number', 'txt-pl-number', 'txt-pr-number']);
-  await page.fill('#txt-pv-number', '14'); await page.press('#txt-pv-number', 'Enter');
+  expect((await read(page)).shown, '풂 = 왼 · 위 · 오른 · 아래').toEqual(['txt-pl-number', 'txt-pt-number', 'txt-pr-number', 'txt-pb-number']);
+  await page.fill('#txt-pt-number', '14'); await page.press('#txt-pt-number', 'Enter');
   await expect.poll(() => page.evaluate(() => [window.__b.style.paddingTop, window.__b.style.paddingBottom].join(' '))).toBe('14px 14px');
   expect(errs, errs.join('\n')).toEqual([]);
 });
@@ -44,7 +45,7 @@ test('S15 태그 — ↔·L/R 그릇째 숨고 ↕ 만', async ({ page }) => {
   const errs = await open(page, 'label');
   const r = await read(page);
   console.log('S15 label', JSON.stringify(r));
-  expect(r.pv, '★↕ = 표준 슬롯').toBe('pad');
+  expect(r.pv, '★↕ = 표준 패딩 묶음(366 L 기대 바뀜)').toBe('pad-indiv');
   expect(r.shown, '태그 = ↕ 만').toEqual(['txt-pv-number']);
   expect(errs, errs.join('\n')).toEqual([]);
 });

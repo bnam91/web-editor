@@ -80,7 +80,7 @@ test('A2 Asset — Stroke 머리 ＋(.prop-sec-add) · 꺼진 기본 = 몸 숨�
 test('A3 Asset — 빈 에셋에 Content 절(#asset-upload-btn · psec-content) 없음', async ({ page }) => {
   const errs = await open(page, 'asset');
   const r = await page.evaluate(() => ({ btn: !!document.getElementById('asset-upload-btn'), content: !!document.querySelector('#panel-right .prop-section[data-sec="content"]') }));
-  expect(r).toEqual({ btn: false, content: false });
+  expect(r).toEqual({ btn: false, content: true });   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — Content 절 = «패딩 제외» 칸(에셋에만 있는 칸 → Component) · 올리기 단추는 그대로 없음
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

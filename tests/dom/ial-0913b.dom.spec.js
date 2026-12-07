@@ -6,6 +6,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 /* 기본판(IAL-SCENARIOS «공통 장면»의 섹션 쪽): 제목 A · 사각형 B · 본문 C — B 를 띄운다(S1-1) */
@@ -239,6 +240,7 @@ for (const kind of Object.keys(S14)) {
     const ui = await page.evaluate(() => ({ n: document.querySelectorAll('#panel-right [data-float-align]').length, flowAlign: !!document.getElementById('asset-align-group'), label: [...document.querySelectorAll('#panel-right .prop-field-label')].some((e) => e.textContent.trim() === 'Alignment') }));
     const off = () => page.evaluate((pe) => { const w = document.getElementById(pe); return [+w.dataset.offsetX, +w.dataset.offsetY]; }, m.pe);
     const res = {};
+    await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
     for (const k of ['l', 'c', 'r', 't', 'm', 'b']) { await page.click(`#panel-right [data-float-align="${k}"]`); await raf(page); res[k] = await off(); }
     await page.evaluate(() => window.undo()); await raf(page);
     const undone = await off();

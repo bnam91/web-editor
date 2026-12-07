@@ -9,6 +9,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -76,6 +77,7 @@ test('X2 끌면 X/Y 칸이 새 화면 좌표를 따라옴', async ({ page }) => 
 test('X3 X 칸에 50 → 프레임이 섹션 왼쪽 50 · translate 안 씀', async ({ page }) => {
   const errs = await scene(page);
   await pickFrame(page); await toggle(page); await pickFrame(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.locator('#ss-pos-x').fill('50'); await page.locator('#ss-pos-x').press('Enter'); await raf(page);
   const s = await xy(page);
   expect(s.screen[0], `★화면 X = 50 ${JSON.stringify(s)}`).toBe(50);
@@ -88,6 +90,7 @@ test('X4 [지킴] 흐름(안 뜬) 프레임 X 칸 = translateX · 넣으면 tran
   await pickFrame(page);
   const a = await xy(page);
   expect([a.ov, a.panel && a.panel[0]], '[전제] 흐름 · X 칸 = translateX(0)').toEqual([null, 0]);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.locator('#ss-pos-x').fill('12'); await raf(page);
   const b = await xy(page);
   expect([b.ov, b.tx], '★흐름은 옛 그대로 translateX').toEqual([null, '12']);

@@ -14,7 +14,7 @@ const { bootApp } = require('./_root-harness.js');
 /* [이름, 찾기(css · 글이면 { css, text }), 시안 절] */
 const ASSET = [
   ['Width', '#asset-w-number', 'layout'], ['Height', '#asset-h-number', 'layout'], ['비율 사슬', '#asset-ratio', 'layout'],
-  ['padx-toggle', '#asset-padx-toggle', 'layout'], ['칠 더하기', '#asset-fill-add', 'fill'],
+  ['padx-toggle', '#asset-padx-toggle', 'content'], ['칠 더하기', '#asset-fill-add', 'fill'],
   ['clip-toggle', '#asset-clip-toggle', 'layout'] ];   // 지디 ⓐ(가) — ★327 Clip content = Layout 묶음 Padding 맨 아래(Figma 꼴 · 시안 layout_v1.4~1.7 Layout 2군) · ⑨ «appearance» = 327 전 캡처
 const ASSET2 = [['checker-tone-on', '#asset-checker-tone-on', 'fill'], ['어드민 계정 단추', '#open-anim-btn', 'export']];   // 15~19(14 = 허용 목록 asset-checker-tone · export-sections-only)
 const STATES = [
@@ -30,7 +30,7 @@ const STATES = [
     ['bg-size', '#ss-bg-size', 'fill'], ['label:위치', { css: '.prop-label', text: '위치' }, 'fill'], ['bg-pos-btn', '#ss-bg-pos-btn', 'fill'],
     ['tpl-folder', '#ss-tpl-folder', 'template'], ['tpl-cat', '#ss-tpl-cat', 'template'], ['컴포넌트 이름', '#ss-tpl-name', 'template'], ['tpl-save-btn', '#ss-tpl-save-btn', 'template'] ]],
   ['75', 'no-selection', { page: true }, [
-    ['Gap', '#section-gap-number', 'layout'], ['가운데 정렬', '#page-align-center', 'layout'], ['padx-asset', '#page-padx-asset', 'layout'],
+    ['Gap', '#section-gap-number', 'layout'], ['가운데 정렬', '#page-align-center', 'layout'], ['padx-asset', '#page-padx-asset', 'layout'],   /* ★기대 바뀜(지디 확정 · 현빈 OK live 75 · 12601 «Padding = Design») — f96e6b4d2 의 content 되돌림 */
     ['grid-on', '#page-grid-on', 'layoutguide'], ['Opacity(그리드)', '#page-grid-alpha', 'layoutguide'], ['Opacity(패딩 힌트)', '#page-pad-hint-alpha', 'layoutguide'],
     ['label:칼럼', { css: '#page-grid-opts .prop-label', text: '칼럼' }, 'layoutguide'], ['6', '#page-grid-col-presets [data-cols="6"]', 'layoutguide'],
     ['12', '#page-grid-col-presets [data-cols="12"]', 'layoutguide'], ['칼럼 수', '#page-grid-cols', 'layoutguide'],
@@ -68,7 +68,7 @@ const where = (page, items) => page.evaluate((items) => {
     const s = e.closest('.prop-section[data-sec]');
     const sec = s ? s.getAttribute('data-sec') + (s.getAttribute('data-sec-state') && s.getAttribute('data-sec-state') !== s.getAttribute('data-sec') ? '(' + s.getAttribute('data-sec-state') + ')' : '') : '(절 밖)';
     const inTgt = ks.some((k) => !!e.closest(`.prop-section${k}`));
-    return { name, tgt, has: true, sec, inTgt, ok: inStd(e) };
+    return { name, tgt, has: true, sec, inTgt, ok: tgt === 'content' ? inTgt : inStd(e) };   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — 한 블럭에만 있는 칸(에셋 패딩 제외 · 페이지 에셋블록 제외) = Component(Content) 절 · 표준 절 아님 ⇒ 표식(data-std-form) 안 물음
   });
 }, items);
 

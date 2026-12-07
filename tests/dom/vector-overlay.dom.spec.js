@@ -36,6 +36,7 @@ const geo = (page) => page.evaluate(() => {
   const s = sec.getBoundingClientRect(), b = g.getBoundingClientRect(), k = s.width / sec.offsetWidth;
   return { x: Math.round((b.left - s.left) / k), y: Math.round((b.top - s.top) / k), float: pe.dataset.overlayBlock === 'true', inRow: !!g.closest('#vR'), ox: pe.dataset.offsetX };
 });
+const openPos = (page) => page.evaluate(() => { const b = document.querySelector('#panel-right .prop-section[data-sec="position"] > .prop-sec-head > [data-fold-for]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });   // ★366 P — Position 처음 접힘(STD_FOLD_366) · 접기 단추로 연다(머리 글자는 안 접음)
 async function openPanel(page) {
   const [x, y] = await page.evaluate(() => { const r = document.getElementById('vV').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(x, y);
@@ -70,6 +71,7 @@ test('V1 ★벡터 패널 토글 → 뜬다 · X/Y · 다시 누르면 원래 �
   expect(g1.float).toBe(true);
   expect(Math.abs(g1.x - g0.x) + Math.abs(g1.y - g0.y), '띄울 때 자리 점프 없음').toBeLessThanOrEqual(1);
   await expect(page.locator('#vb-float-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await openPos(page);   // ★기대 바뀜(366 P · Position 처음 접힘) — X/Y 칸은 접힌 Position 안 · 연 뒤 잰다
   await expect(page.locator('#vb-x-number')).toBeVisible();
   await page.fill('#vb-x-number', String((+g1.ox || 0) + 30));
   await expect.poll(async () => +(await geo(page)).ox).toBe((+g1.ox || 0) + 30);

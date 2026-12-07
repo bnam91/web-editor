@@ -10,7 +10,11 @@ export function wirePaddingSection({ tb, phLinked: phLinkedArg }) {
 
   /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 패딩 슬라이더 넷 걷음 · 숫자 칸·잠금 사슬·키 그대로 */
   const pvNumber = document.getElementById('txt-pv-number');
-  pvNumber?.addEventListener('input', () => { const v=Math.min(120,Math.max(0,parseInt(pvNumber.value)||0)); tb.style.paddingTop=v+'px'; tb.style.paddingBottom=v+'px'; });
+  /* ★366 L(판정 (가)) — 펼친 네 칸의 위(txt-pt)·아래(txt-pb) = 상하 한 값(txt-pv)에 묶음: 셋 중 하나를 고치면 셋 다 그 값 · 글 위·아래 패딩 같이(저장 키 그대로 · 따로 = 0.9.15) */
+  const tbNums = ['txt-pt-number', 'txt-pb-number'].map((id) => document.getElementById(id)).filter(Boolean);
+  const setPV = (src) => { const v=Math.min(120,Math.max(0,parseInt(src.value)||0)); tb.style.paddingTop=v+'px'; tb.style.paddingBottom=v+'px'; for (const n of [pvNumber, ...tbNums]) if (n && n !== src) n.value = v; };
+  pvNumber?.addEventListener('input', () => setPV(pvNumber));
+  tbNums.forEach((n) => n.addEventListener('input', () => setPV(n)));
 
   /* 좌우 패딩 */
   const plNumber = document.getElementById('txt-pl-number');
@@ -18,7 +22,14 @@ export function wirePaddingSection({ tb, phLinked: phLinkedArg }) {
   const chainBtn = document.getElementById('txt-ph-chain');
   const phNumber = document.getElementById('txt-ph-number');
   /* 잠금 = «좌우패딩» 한 줄만 · 풂 = 그 줄의 슬라이더 자리는 비우고(사슬 자리 그대로) 좌측·우측 줄 */
+  const indivSlot = chainBtn?.hasAttribute('data-indiv-btn') ? chainBtn.closest('.ui-lay-slot') : null;   // ★366 L — 표준 꼴(Individual padding 엔드슬롯 = 이 잠금 단추 · 눌림 = 풂 = 네 칸)
   const showLinked = () => {
+    if (indivSlot) {
+      indivSlot.querySelectorAll('[data-indiv="off"]').forEach((e) => { e.hidden = !phLinked; });
+      indivSlot.querySelectorAll('[data-indiv="on"]').forEach((e) => { e.hidden = phLinked; });
+      chainBtn.classList.toggle('active', !phLinked); chainBtn.setAttribute('aria-pressed', String(!phLinked));
+      return;
+    }
     const phCell = phNumber?.closest('.ui-s2-cell') || phNumber;   // 공용 S15 — 표준 슬롯 칸째(라벨·끌기 손잡이 같이) · 자리는 남김
     if (phCell) phCell.style.visibility = phLinked ? '' : 'hidden';
     for (const id of ['txt-pl-row', 'txt-pr-row']) { const r = document.getElementById(id); if (r) r.hidden = phLinked; }
@@ -32,8 +43,10 @@ export function wirePaddingSection({ tb, phLinked: phLinkedArg }) {
     chainBtn.addEventListener('click', () => {
       phLinked = !phLinked;
       tb.dataset.padXLinked = phLinked ? '1' : '0';   // Q26 — 블럭에 저장(복사·복제·저장·⌘Z 가 dataset 으로 같이 간다)
-      chainBtn.classList.toggle('active', phLinked);
-      chainBtn.innerHTML = phLinked ? CHAIN_SVG_LINKED : CHAIN_SVG_BROKEN;
+      if (!indivSlot) {   // 옛 사슬 꼴만 그림 바꿈(표준 꼴 = Individual padding 그림 그대로 · 눌림은 showLinked)
+        chainBtn.classList.toggle('active', phLinked);
+        chainBtn.innerHTML = phLinked ? CHAIN_SVG_LINKED : CHAIN_SVG_BROKEN;
+      }
       if (phLinked) {
         const v = parseInt(plNumber.value) || 0;
         tb.style.paddingRight = v + 'px';
@@ -86,7 +99,7 @@ export function wirePaddingSection({ tb, phLinked: phLinkedArg }) {
   }
 
   /* ★J146B ⒝ — 패딩이 글자칸을 옮기면 자유변형 보라·손잡이도 따라간다(위 setter 들 뒤에 돈다) */
-  [pvNumber, plNumber, prNumber, phNumber].forEach((el) => el?.addEventListener('input', () => { if (tb.dataset.tfCorners) window.ftHandlesSync?.(tb); }));
+  [pvNumber, plNumber, prNumber, phNumber, ...tbNums].forEach((el) => el?.addEventListener('input', () => { if (tb.dataset.tfCorners) window.ftHandlesSync?.(tb); }));
   /* ★151 TEXT-PAD-SLIDER-NO-HISTORY-01(dev 74ceafe81 · 지디 261120) — 숫자칸 change 한 번 = push-after(표준 Layout 뒤 슬라이더는 걷혀 숫자칸만) */
-  [pvNumber, plNumber, prNumber, phNumber].forEach((el) => el?.addEventListener('change', () => window.pushHistory?.('패딩')));
+  [pvNumber, plNumber, prNumber, phNumber, ...tbNums].forEach((el) => el?.addEventListener('change', () => window.pushHistory?.('패딩')));
 }
