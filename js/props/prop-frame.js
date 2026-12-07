@@ -1310,7 +1310,8 @@ function _renderAutoPanel(ss) {
   document.getElementById('ss-grid-bbg-off-self')?.addEventListener('click', () => {   // 지디 105 리뷰 2차 ③ — 감싼 틀 패널의 끄는 문
     const host = [...ss.children].find((c) => window.isFrameGridHost?.(c)); if (!host) return;
     window.ensureHistoryCheckpoint?.('블럭 배경 끄기 전'); window.frameGridBlockBgOff?.(host); window.pushHistory?.('블럭 배경 끄기');
-    window.deselectAll?.(); host.classList.add('selected'); window._activeFrame = host; showFrameProperties(host); window.showFrameHandles?.(host);
+    window.deselectAll?.(); const sec = host.closest('.section-block'); if (sec) { sec.classList.add('selected'); window.syncLayerActive?.(sec); }   // 켜기 쪽과 같은 선택 표시(지디 105 3차 덧)
+    host.classList.add('selected'); window._activeFrame = host; window.highlightBlock?.(host, host._layerItem); showFrameProperties(host); window.showFrameHandles?.(host);
   });
   const fbToggle = document.getElementById('ss-fullbleed-toggle');
   if (fbToggle) {
