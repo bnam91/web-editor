@@ -175,11 +175,15 @@ export function panelTabsHTML(hasComp, tab = 'design') {
   return `<div class="panel-tabs prop-panel-tabs" role="tablist">${b('design', 'Design')}${b('component', 'Component', hasComp ? '' : ` disabled aria-disabled="true" title="${COMP_NONE_WHY}"`)}</div>`;
 }
 let _tabBlock = null, _tab = 'design';
-const _tabById = new Map();   // 블럭 id → 마지막 탭(⌘Z·다시 고름이 다른 패널을 거쳐 와도 그 블럭 탭 그대로 · 처음 = Design) — shortcut: 세션 동안 안 지움(id 문자열뿐), 커지면 LRU
+let _tabPrev = null;   // 같은 틱 안 «다른 패널 거쳐 같은 블럭으로» 되돌아옴(⌘Z 복원 = deselect → 섹션 패널 → 그 블럭) = 다시 그림으로 침 · 틱 넘으면 걷음(T4 블럭 바꿈 = Design 그대로)
 function mountPanelTabs(block, sections) {
   const has = panelHasComp(sections);
   const tabKey = block?.id || block;   // 366 C 차례 5 · l4b M2 — 열쇠 = id(⌘Z 복원 = 새 요소 · 같은 id)
-  if (tabKey !== _tabBlock) { _tabBlock = tabKey; _tab = (block?.id && _tabById.get(block.id)) || 'design'; }
+  if (tabKey !== _tabBlock) {
+    const back = _tabPrev && _tabPrev.key === tabKey ? _tabPrev.tab : null;
+    if (!_tabPrev) { _tabPrev = { key: _tabBlock, tab: _tab }; setTimeout(() => { _tabPrev = null; }, 0); }
+    _tabBlock = tabKey; _tab = back || 'design';
+  }
   if (!has) _tab = 'design';
   const lab = propPanel.querySelector('.prop-block-label');
   if (lab) lab.insertAdjacentHTML('afterend', panelTabsHTML(has, _tab)); else propPanel.insertAdjacentHTML('afterbegin', panelTabsHTML(has, _tab));
@@ -196,7 +200,7 @@ export function refreshPanelTabs(panel = propPanel) {
 }
 if (typeof window !== 'undefined') window.refreshPanelTabs = refreshPanelTabs;   // 클래식·증강 길(placeTextPanelSection)이 이름 import 없이 부름
 function _setPanelTab(k) {
-  _tab = k; if (typeof _tabBlock === 'string' && _tabBlock) _tabById.set(_tabBlock, k);
+  _tab = k;
   propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => { const on = b.dataset.rpTab === k; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
   /* ★366 C 차례 5 — Component 몸 = 그 블럭 Component 절 제자리(빈 .prop-comp-body 걷음 · 절 옮김 0) · 보기 가름 = css editor-props.css panel-frame 블록(Component 보기 = Component 절만 · Design = 그 절 숨김) */
   if (k === 'component') propPanel.setAttribute('data-rp-view', 'component'); else propPanel.removeAttribute('data-rp-view');
