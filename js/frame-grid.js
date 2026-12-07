@@ -1164,9 +1164,11 @@ function _onGutterDown(e, host, axis, i) {
     host.style.gridTemplateRows = tpl0;
   }
   const tr0 = readFrameGrid(host).cols;   // 누를 때 열 글자(12895 ③ⓑ)
+  const rows0 = host.dataset.gridRows;   // 레드팀 교차점(RF19) — 세로 0 이면 누를 때 행 글자 그대로
   const x0 = e.clientX, y0 = e.clientY;
   const MIN = 20;
   const onMove = (ev) => {
+    if (!host.isConnected) { onUp(); return; }   // 레드팀 H7 — 복원 등으로 호스트가 떨어졌으면 끌기 끝(떨어진 호스트에 쓰지 않음)
     const d = ((axis === 'col' ? ev.clientX - x0 : ev.clientY - y0)) / (t.k || 1);
     _hist?.arm(axis === 'col' ? d : 0, axis === 'col' ? 0 : d);
     if (axis === 'col') {
@@ -1202,12 +1204,15 @@ function _onGutterDown(e, host, axis, i) {
         window.smartGuideMarkEqual?.(rs);
       } else window.hideSmartGuides?.();
     } else {
-      frameGridSetRowHeight(host, i, Math.max(rowFloor, Math.round(sizes[i] + d)));   // F5 바닥 = 내용 최소
+      /* 레드팀 교차점(RF19) — 열·행 경계가 겹친 자리를 잡아 옆으로만 끌면 d=0 에도 auto 행이 지금 px 로 굳었다 → 세로 0 이면 누를 때 행 글자로 */
+      if (Math.round(d) === 0) { if (host.dataset.gridRows !== rows0) { if (rows0 === undefined) delete host.dataset.gridRows; else host.dataset.gridRows = rows0; applyFrameGrid(host); } }
+      else frameGridSetRowHeight(host, i, Math.max(rowFloor, Math.round(sizes[i] + d)));   // F5 바닥 = 내용 최소
     }
     const ov = document.getElementById('ss-handles-overlay');
     if (ov) frameGridHandlesPosition(ov, host);
   };
   const onUp = () => {
+    if (window.__fgGutterDragEnd === onUp) window.__fgGutterDragEnd = null;
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
     window.hideSmartGuides?.();   // 13145 힌트 걷음
@@ -1217,6 +1222,7 @@ function _onGutterDown(e, host, axis, i) {
   };
   document.addEventListener('mousemove', onMove);
   document.addEventListener('mouseup', onUp);
+  window.__fgGutterDragEnd = onUp;   // 레드팀 H7(RF18) — 끌기 중 ⌘Z 면 history.js undo 가 먼저 이 끌기를 끝냄(한 칸 쌓고 그 칸을 되돌림 · ⇧⌘Z = 끈 뒤 꼴)
 }
 
 /** 넣기 문이 «호스트»를 받았을 때 대신 쓸 칸 — 고른 것이 든 칸, 없으면 첫 칸. 호스트가 아니면 그대로. */

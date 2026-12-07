@@ -2677,6 +2677,16 @@ function _freePositionedAncestor(el) {
 /** t13D-01 — 고른 것의 «흐름 단위»(섹션 .section-inner 의 직속 자식 · 오버레이·absolute 는 아님)에서 dir(±1) 만큼 옆 단위를 고른다(끝↔처음 순환).
  *  여러 개 고름이면 _deepestCanvasSelection 이 준 하나 기준(⑤) · 고르기 = 정본 한 자리 selectBlock(js/block-edit.js) + 클릭 경로처럼 손잡이(showHandlesFor — t13D-02 와 같은 이유) · 화면 밖이면 가까이 스크롤. */
 function _selectFlowSibling(sel, dir) {
+  /* 레드팀 H6(RF17) — 칸을 고른 채 ⇧↑/⇧↓ = 같은 그리드 안 앞·뒤 칸(읽는 순서 gr·gc · 끝에서 돌아감) · 흐름 형제(DOM 순서)로 가면 그리드 밖 Gap 이 골라졌다 */
+  if (window.isFrameGridCell?.(sel)) {
+    const cells = [...sel.parentElement.children].filter((k) => window.isFrameGridCell(k)).sort((a, b) => (+a.dataset.gr - +b.dataset.gr) || (+a.dataset.gc - +b.dataset.gc));
+    const nx = cells[(cells.indexOf(sel) + dir + cells.length) % cells.length];
+    if (!nx || nx === sel) return false;
+    window.deselectAll?.(); const sec = nx.closest('.section-block'); if (sec) { sec.classList.add('selected'); window.syncLayerActive?.(sec); }
+    nx.classList.add('selected'); window._activeFrame = nx; window.highlightBlock?.(nx, nx._layerItem); window.showFrameProperties?.(nx); window.showFrameHandles?.(nx);
+    nx.scrollIntoView?.({ block: 'nearest' });
+    return true;
+  }
   const inner = sel.closest('.section-inner');
   if (!inner) return false;
   let unit = sel; while (unit && unit.parentElement !== inner) unit = unit.parentElement;

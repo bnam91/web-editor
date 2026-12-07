@@ -563,6 +563,7 @@ function restoreSnapshotScoped(fromSnap, toSnap, laterSnap) {
 }
 
 function undo() {
+  if (window.__fgGutterDragEnd) window.__fgGutterDragEnd();   // 레드팀 H7(RF18) — 그리드 경계 끌기 중 ⌘Z = 끌기를 먼저 끝내 이력 한 칸으로(끊긴 끌기가 떨어진 호스트에 쓰던 것)
   /* 라이브 상태(tip)가 스택에 없으면 먼저 적재 — 없으면 첫 undo 가 마지막 액션 이후
      상태를 폐기해 redo 로도 복원 불가 (DEF-01).
 
