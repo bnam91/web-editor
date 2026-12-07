@@ -50,7 +50,7 @@ function _cardHtml(el, P) {
         <div class="prop-cell-card-header" id="${P}-fxns-head">
           <button class="prop-icon-btn" id="${P}-fxns-eye" title="${fx.state === 'off' ? '효과 켜기' : '효과 끄기'}" aria-label="효과 켜기/끄기" aria-pressed="${fx.state === 'on'}">${eye}</button>
           <span class="prop-cell-card-title" style="flex:1;${fx.state === 'off' ? 'text-decoration:line-through;opacity:.6;' : ''}">Noise</span>
-          <button class="prop-icon-btn" id="${P}-fxns-del" title="효과 삭제" aria-label="효과 삭제">×</button>
+          <button class="prop-icon-btn" id="${P}-fxns-del" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-cell-card-body" id="${P}-fxns-body"${open ? '' : ' hidden'}>
           <div class="prop-row">
