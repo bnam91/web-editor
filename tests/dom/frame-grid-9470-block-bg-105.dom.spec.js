@@ -267,6 +267,22 @@ test('BG13 바깥 프레임 배경 그림 + 회전(.sec-bg-clip 층) 켠 채 끄
   expect(await orphanClips(page), 'BG13 고아 층').toEqual({ live: 0, saved: 0 });
   expect(s.errs).toEqual([]);
 });
+/* BG15b(지디 리뷰 3차 덧 · 대성 261208): off-self 뒤 선택 표시 = 켜기 쪽과 같은 꼴 — 켬 뒤(고른 것 = 감싼 틀) · off-self 뒤(고른 것 = 호스트 · 53605ae03)
+   견줌 칸: 섹션 .selected · 고른 것 .selected · _activeFrame = 고른 것 · 그 밖 .selected 수 · 고른 것의 레이어 줄 표시 class */
+const selLook = (page, id) => page.evaluate((id) => { const t = document.getElementById(id), sec = t.closest('.section-block'), row = t._layerItem;
+  return { secSel: sec.classList.contains('selected'), tSel: t.classList.contains('selected'), active: window._activeFrame === t,
+    others: [...document.querySelectorAll('#canvas .selected')].filter((e) => e !== t && e !== sec).length,
+    row: row ? [...row.classList].filter((c) => /select|active|current/.test(c)).sort().join(' ') : null }; }, id);
+test('BG15b 감싼 틀 패널 끄기(off-self) 뒤 선택 표시 = 켬 뒤와 같은 꼴(고른 것만 바뀜)', async ({ page }) => {
+  const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
+  const on = await selLook(page, g.wId);
+  await clickOff(page, '#ss-grid-bbg-off-self');
+  expect((await geo(page, s.host)).wrapped, '[전제] off-self = 걷힘').toBe(false);
+  const off = await selLook(page, s.host);
+  expect(off, `BG15b 켬 뒤 ${JSON.stringify(on)}`).toEqual(on);
+  expect(on.tSel && on.active, '[전제] 켬 뒤 감싼 틀 고름 표시').toBe(true);
+  expect(s.errs).toEqual([]);
+});
 /* BG14 = test.fixme — 까닭: 비차단 ① 다음 판 · 지디 105 리뷰 2차 · 시트 105(단언 그대로 남김 · 스택 px 폭 · 네갭 이번 판 안 함 · 대성 261208) · 빨강 판 섞지 않게 */
 test.fixme('BG14 밑 블럭 넣었다(레이어 page.dragAndDrop) 끄기 = 그 블럭 인라인 width 켜기 전과 같음(스택 px 안 남음)', async ({ page }) => {
   const s = await scene(page);
