@@ -1559,6 +1559,8 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       const _cellKids = (k) => [...k.children].flatMap((c) => (c.classList.contains('row') ? [...c.children] : [c])).filter((c) => !c.classList.contains('drop-indicator'));
       const out = node(fb, _cells);
       out.children.forEach((c) => { c.block.noClip = true; });
+      /* 12800 — 칸 프레임 Figma 레이어 이름 = 보이는 이름(A•1 · 사용자 이름) · 칸만(렌더러는 noClip 칸에서만 name 을 씀 = 다른 프레임 바이트 0) */
+      if (window.frameGridCellDisplayName) out.children.forEach((c) => { const k = c.block.id && _cells(fb).find((x) => x.id === c.block.id); if (k) c.block.name = window.frameGridCellDisplayName(k); });
       /* P2 D4 칸 선 — Figma 엔 그리드 선이 없다 ⇒ 선 하나 = 칠한 사각형 프레임 노드(PLAN ②-4) · 자는 화면 층과 같은 frameGridLineRects.
          shortcut: 점선·파선도 실선 사각형으로 나간다 — Figma 점선이 필요해지면 렌더러에 stroke 선 노드를 더할 때. */
       const _rect = (x, y, w, h, color) => (w > 0 && h > 0 ? { x, y, w, block: { type: 'frame', id: '', name: 'grid-line', width: w, height: h, bg: color, radius: 0, free: true, children: [] } } : null);

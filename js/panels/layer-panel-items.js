@@ -849,7 +849,7 @@ function makeLayerFrameItem(ssEl, sec, appendRowFn, depth = 1) {
         : `<svg class="layer-item-icon" viewBox="1.5 1.5 13 13" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M5.5 3a.5.5 0 0 1 .5.5V5h4V3.5a.5.5 0 0 1 1 0V5h1.5a.5.5 0 0 1 0 1H11v4h1.5a.5.5 0 0 1 0 1H11v1.5a.5.5 0 0 1-1 0V11H6v1.5a.5.5 0 0 1-1 0V11H3.5a.5.5 0 0 1 0-1H5V6H3.5a.5.5 0 0 1 0-1H5V3.5a.5.5 0 0 1 .5-.5m4.5 7V6H6v4z" clip-rule="evenodd"/></svg>`));
   const typeLabel = isGroup ? 'Group' : (isBanner ? 'Banner' : isBuzz ? 'Buzz' : (shapeKey ? (shapeTypeLbls[shapeKey] || 'Shape') : 'Frame'));
   const defaultName = isGroup ? (ssEl.dataset.name || 'Group') : (isBanner ? 'Banner' : isBuzz ? 'Buzz' : (shapeKey ? (shapeTypeLbls[shapeKey] || 'Shape') : 'Frame'));
-  const name = ssEl.dataset.layerName || defaultName;
+  const name = (ssEl.dataset.gridCell === 'true' && window.frameGridCellDisplayName ? window.frameGridCellDisplayName(ssEl) : ssEl.dataset.layerName) || defaultName;   // 12800 — 새 그리드 칸 = 보일 때만 A•1(자동 이름 꼴일 때 · data-layer-name 무변)
 
   wrapper.innerHTML = `${iconHtml}<span class="layer-item-name"></span><span class="layer-item-type">${typeLabel}</span>`;
   wrapper.querySelector('.layer-item-name').textContent = name;   // ★이름은 글자로 (T-049)

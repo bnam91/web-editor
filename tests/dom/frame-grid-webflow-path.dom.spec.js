@@ -1,6 +1,6 @@
 /* frame-grid-webflow-path.dom.spec.js — 12248 ⓑ 부모로(현빈 12248 · 지디 261203 · 대성 브리프 ~/DS-12248-261203.md)
  *   경로 표시 «섹션 › 그리드 › 칸 r·c › 블럭» — 오른쪽 패널 맨 위 한 줄(#panel-right .gf-path) · 마디를 누르면 그 단계를 고른다(한 단계씩 올라감)
- *   P1 칸 안 블럭 고름 → 마디 넷 · 칸 마디 글 = «칸 1·1»
+ *   P1 칸 안 블럭 고름 → 마디 넷 · 칸 마디 글 = «A•1»(12800 · 옛 «칸 1·1»)
  *   P2 «칸» 마디 누름 → 그 칸 고름 · 마디 셋(마지막 = 칸)
  *   P3 «그리드» 마디 누름 → 그리드(호스트) 고름 · 마디 둘
  *   P4 «섹션» 마디 누름 → 섹션 고름 · 경로 없음(섹션 패널)
@@ -47,7 +47,7 @@ test('P1 칸 안 블럭 고름 → 경로 마디 넷(섹션 › 그리드 › �
   expect(await picked(page, s), '[전제] 블럭 고름(두 번째 클릭)').toContain('tA');
   const p = await path(page);
   expect(p.map((x) => x.lv)).toEqual(['section', 'grid', 'cell', 'block']);
-  expect(p[2].t).toBe('칸 1·1');
+  expect(p[2].t).toBe('A•1');   // 12800 — 보이는 이름 A•1(옛 «칸 1·1»)
   expect(s.errs).toEqual([]);
 });
 

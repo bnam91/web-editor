@@ -9,6 +9,8 @@
  *      (역할 기본값 표를 여기 다시 적지 않는다 = 렌더러 한 곳). 되돌림용으로 옛 줄 JSON·옮긴 스타일을 블럭 표식에 남긴다.
  * ★거절(조용한 근사 금지 · PLAN ⑤-4 ②) — 매핑 표에 아직 없는 것은 바꾸지 않고 이유를 돌려준다.
  *   graph 줄 = 거절 고정(D8 · ⑦-4) · divider 줄 ⇄ 칸 안 divider-block(⑦-3 · 샤샤 10 키 lineWidthPct·lineAlign · 굵기 40) · 나머지는 다음 조각에서 하나씩 연다. */
+/* 12800 — 변환 알림의 칸 이름 = 새 그리드 보이는 이름(A•1 · frame-grid.js frameGridCellName) · 창 없는 유닛(gf-convert-plan)에선 옛 꼴 */
+const _cn = (r, c) => (typeof globalThis.frameGridCellName === 'function' ? globalThis.frameGridCellName(r, c) : `칸 ${r + 1}·${c + 1}`);
 (function (root) {
   'use strict';
   const TEXT_ROLES = ['label', 'h1', 'h2', 'h3', 'body', 'caption'];
@@ -107,18 +109,18 @@
       const cell = (model.cells[r] && model.cells[r][c]) || {}, col = cols[c] || {};
       const pick = (k) => (cell[k] !== undefined ? cell[k] : col[k]);
       if (covered(r, c)) {   // 옛 grid 는 가려진 칸 데이터를 들고 있다(병합 풀면 다시 보임) — 그리지 않고 실어 둔다
-        if (pick('bgImg')) why.push(`칸 ${r + 1}·${c + 1} 숨은 칸 배경 그림(합친 칸 아래 · 숨은 데이터는 꾸밈만 실어 그림이 사라짐 · 다음 조각)`);   // 리뷰 2 ★1
+        if (pick('bgImg')) why.push(`${_cn(r, c)} 숨은 칸 배경 그림(합친 칸 아래 · 숨은 데이터는 꾸밈만 실어 그림이 사라짐 · 다음 조각)`);   // 리뷰 2 ★1
         const deco = {};
         for (const k of DECO) { const v = pick(k); if (v !== undefined) deco[k] = v; }
         hidden.push({ r, c, deco, lines: clone(Array.isArray(cell.lines) ? cell.lines : []) });
         continue;
       }
       const m = merges.find((o) => o.r === r && o.c === c);
-      if (pick('bgImg') && rows.slice(r, r + (m ? m.rs : 1)).some((x) => x && x.height !== 'auto' && x.height != null)) why.push(`칸 ${r + 1}·${c + 1} 배경 그림 + 고정 높이 행(행이 칸 폭×그림 비율로 자람 grid-block.js E157 · 다음 조각)`);   // 이미지 1조각 — auto 행만 받는다(대성 261127)
+      if (pick('bgImg') && rows.slice(r, r + (m ? m.rs : 1)).some((x) => x && x.height !== 'auto' && x.height != null)) why.push(`${_cn(r, c)} 배경 그림 + 고정 높이 행(행이 칸 폭×그림 비율로 자람 grid-block.js E157 · 다음 조각)`);   // 이미지 1조각 — auto 행만 받는다(대성 261127)
       const ps = pick('padSides');   // PAD4 = 2축으로 닫힘(현빈) — 네 변 같으면 패딩 한 값과 같은 그림(옛 렌더가 인라인 padding 으로 그린다 · 칸 꼴로 옮김) · padSides 그대로 실어 되돌린다
-      if (Array.isArray(ps) && new Set(ps.map(Number)).size !== 1) why.push(`칸 ${r + 1}·${c + 1} 변마다 패딩(네 변이 다름 · 칸 패딩은 2축 · 다음 조각)`);
+      if (Array.isArray(ps) && new Set(ps.map(Number)).size !== 1) why.push(`${_cn(r, c)} 변마다 패딩(네 변이 다름 · 칸 패딩은 2축 · 다음 조각)`);
       const lines = Array.isArray(cell.lines) ? cell.lines : [];
-      lines.forEach((l, li) => { const w = lineWhy(l); if (w) why.push(`칸 ${r + 1}·${c + 1} 줄 ${li + 1}: ${w}`); });
+      lines.forEach((l, li) => { const w = lineWhy(l); if (w) why.push(`${_cn(r, c)} 줄 ${li + 1}: ${w}`); });
       const deco = {};
       for (const k of DECO) { const v = pick(k); if (v !== undefined) deco[k] = v; }
       cells.push({ r, c, rs: m ? m.rs : 1, cs: m ? m.cs : 1, deco, lines: clone(lines) });
@@ -141,7 +143,7 @@
     h.rows.forEach((s, i) => { if (s !== 'auto' && !/^\d*\.?\d+px$/.test(s)) why.push(`행 ${i + 1} 행 높이 «${s}»`); });
     const from = h.from || {};
     const cells = h.cells.map((k) => {
-      const at = `칸 ${k.r + 1}·${k.c + 1}`;
+      const at = `${_cn(k.r, k.c)}`;
       const deco = k.gfCell ? parse(k.gfCell, {}) : {};
       if (deco.bgImg === 1) { if (k.bgImg) deco.bgImg = k.bgImg; else delete deco.bgImg; }   // 이미지 1조각 — 원본은 칸 프레임 bgImg(바뀌면 아래 «꾸밈을 바꾼 칸» 이 거절)
       if (!k.gfCell && k.styled) why.push(`${at} 꾸밈 표식 없음(새로 꾸민 칸 · 다음 조각)`);
@@ -408,9 +410,9 @@
     for (const k of p.cells) {
       const fc = [...host.children].find((e) => +e.dataset.gr === k.r && +e.dataset.gc === k.c);
       const oc = inner.querySelector(`:scope > .grd-cell[data-r="${k.r}"][data-c="${k.c}"]`);
-      if (!fc || !oc) { short.push(`칸 ${k.r + 1}·${k.c + 1}`); continue; }
+      if (!fc || !oc) { short.push(`${_cn(k.r, k.c)}`); continue; }
       fc.dataset.gfRc = `${k.r},${k.c},${k.rs},${k.cs}`;   // 리뷰 1 ★1 — 변환 때 칸 자리·합침(숨은 칸 짝 자)
-      if (_buildCell(fc, oc, k)) short.push(`칸 ${k.r + 1}·${k.c + 1}`);
+      if (_buildCell(fc, oc, k)) short.push(`${_cn(k.r, k.c)}`);
     }
     if (short.length) return { ok: false, why: [`옛 렌더 줄 요소가 모자람(${short.join(' · ')} · 그린 것과 모델이 어긋남)`] };   // 아직 아무것도 안 붙임
     root.applyFrameGrid(host);

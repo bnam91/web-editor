@@ -380,7 +380,7 @@ test('Z2 칸 패널 — 자유/스택 바꾸기 없음 · 칸 머리(R·C · spa
   const s = await scene(page);
   await panel_(page, s.c0);
   expect(await page.evaluate(() => ({ toFree: !!document.getElementById('ss-to-free-btn'), head: document.getElementById('ss-gcell-at')?.textContent.trim(), right: !!document.getElementById('ss-gcell-merge-right'), down: !!document.getElementById('ss-gcell-merge-down'), un: !!document.getElementById('ss-gcell-unmerge') })))
-    .toEqual({ toFree: false, head: '칸 1·1', right: true, down: true, un: true });
+    .toEqual({ toFree: false, head: 'A•1', right: true, down: true, un: true });   // 12800 — 칸 머리 = 보이는 이름(옛 «칸 1·1»)
   expect(s.errs).toEqual([]);
 });
 

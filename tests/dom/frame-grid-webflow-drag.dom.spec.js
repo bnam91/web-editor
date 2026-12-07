@@ -54,7 +54,7 @@ test('D1·D2·D3 칸 2 위 = 이름표 «칸 1·2» · 칸 테두리 · 원래 �
   await hold(page, await mid(page, '#tDrag'), await mid(page, `#${s.c1}`));
   const a = await state(page, s);
   await page.mouse.up(); await page.waitForFunction(() => !document.querySelector('.dragging'));
-  expect(a.label, 'D1 이름표').toBe('칸 1·2');
+  expect(a.label, 'D1 이름표').toBe('B•1');   // 12800 — 보이는 이름(옛 «칸 1·2» = 1행 2열)
   expect(a.target, 'D1 칸 테두리 표식').toEqual(['c1']);
   expect(a.op, 'D2 원래 자리 흐림').toBeLessThan(1);
   expect(a.layerC1, 'D3 레이어 칸 줄 표식').toBe(true);

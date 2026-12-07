@@ -855,6 +855,7 @@ function _renderAutoPanel(ss) {
   // 현재 상태 반영
   /* 그리드 칸 — 합치기/풀기(⌘Z 한 번 = 한 바꿈 · 잘린 칸 내용은 알림) · 바꾼 뒤 패널은 그 칸으로 다시 그린다 */
   if (_gcell) {
+    const _at = document.getElementById('ss-gcell-at'); if (_at && window.frameGridCellName) _at.textContent = window.frameGridCellName(_gcell.r, _gcell.c);   // 12800 — 보이는 이름 A•1 = 글자로(마크업 틀 밖 · name-axes-to-markup X5)
     const host = ss.parentElement;
     const _do = (label, fn) => { window.ensureHistoryCheckpoint?.(label + ' 전'); const r = fn(); window.pushHistory?.(label);
       if (r && r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);

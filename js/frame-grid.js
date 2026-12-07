@@ -585,7 +585,7 @@ export function frameGridHandlesCreate(overlay, host) {
   /* 머리띠(옛 t3-04 U2a) — 열 = 그 열 «위» · 행 = 그 행 «왼쪽»(호스트 상자 밖 · 칸 안 누름을 안 덮는다) */
   /* 12690(현빈 · 지디) — 꼴 = 옛 머리띠 .grd-headband 그대로(css/editor-blocks.css · 점선 --ui-divider · --ui-handle-border-w · 글 A·B / 1·2) · 고름 = 옛 범위 상자 .grd-range-rect(12795 · frameGridHandlesPosition .fg-range) */
   const band = (axis, i, title, lab) => { const e = mk('fg-band grd-headband', axis, i, title); e.textContent = lab; e.addEventListener('mousedown', (ev) => _onBandDown(ev, host, axis, i)); };
-  g.cols.forEach((_, i) => band('col', i, `${i + 1}열 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, String.fromCharCode(65 + i)));   // 열 ≤ 8 = A~H(옛 gridColLabel 과 같은 값)
+  g.cols.forEach((_, i) => band('col', i, `${i + 1}열 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, window.gridColLabel?.(i) ?? String(i + 1)));   // 12800 — 옛 gridColLabel(Z 다음 AA)
   g.rows.forEach((_, i) => band('row', i, `${i + 1}행 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, String(i + 1)));
 }
 
@@ -811,7 +811,12 @@ if (typeof window !== 'undefined') {
 /* 12248 ⓑ(현빈 12248 · 지디 261203) — 경로 «섹션 › 그리드 › 칸 r·c › 블럭»(#gf-path · 오른쪽 패널 맨 위) · 마디 누름 = 그 단계 고름(한 단계씩 올라감)
    다시 그리는 때 = 패널 몸(.panel-body)이 갈릴 때 = 고르기가 바뀔 때(모든 패널 길이 propPanel.innerHTML 을 간다) · Esc 손 0(editor.js:3276)
    잎 = 고른 것 중 다른 고른 것을 품지 않은 것 하나(블럭을 고르면 그 칸에도 .selected — block-drag.js:188-199) · 여럿이면 경로 없음 */
-export const frameGridCellLabel = (k) => `칸 ${(+k.dataset.gr || 0) + 1}·${(+k.dataset.gc || 0) + 1}`;
+/* 12800(현빈 · 지디 판정 261207) — 칸 «보이는 이름» = 열 글자 • 행 숫자(A•1 · 현빈 글 그대로 · 옛 범위 이름 A1 과 따로) · 열 글자 = 옛 gridColLabel(grid-block.js:4527 · Z 다음 AA)
+   ★보일 때만 — data-layer-name·주소(data-gr/gc)·저장 키 무변 · 저장 이름이 자동 꼴(«칸 r·c» · 없음)이면 새 이름 · 사용자가 바꾼 이름은 그대로 */
+export const FRAME_GRID_CELL_NAME_SEP = '•';
+export const frameGridCellName = (r, c) => `${window.gridColLabel?.(c) ?? ''}${FRAME_GRID_CELL_NAME_SEP}${window.gridRowLabel?.(r) ?? ''}`;
+export const frameGridCellLabel = (k) => frameGridCellName(+k.dataset.gr || 0, +k.dataset.gc || 0);
+export const frameGridCellDisplayName = (k) => (!k.dataset.layerName || _AUTO_NAME.test(k.dataset.layerName) ? frameGridCellLabel(k) : k.dataset.layerName);
 function _pathSegs() {
   const sel = [...document.querySelectorAll('#canvas .selected:not(.section-block)')];
   const leaves = sel.filter((e) => !sel.some((o) => o !== e && e.contains(o)));
@@ -974,5 +979,5 @@ export function addFrameGrid(opts) {
 }
 
 if (typeof window !== 'undefined') {
-  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }
