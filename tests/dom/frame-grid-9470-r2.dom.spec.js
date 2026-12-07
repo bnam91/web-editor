@@ -159,6 +159,31 @@ test('N88 칸 안 에셋 패널 프리셋 «Wide» = 저장 width 에 섹션 패
   expect(s.errs).toEqual([]);
 });
 
+/* N88b — 지디 88 판정 ②(대성·네갭 261208 · 빨강 = 샤샤 · 가드 고침 = 네갭): 숨은 칸 바닥
+ *   0e6d6d1b0 고침의 «패널 Size = ab.offsetWidth/offsetHeight»(prop-asset.js:520 근처)에 바닥 없음 → 칸이 숨었으면(display:none · 접힌 섹션) offset 0
+ *   → wNumber 0 + applyH(0) = 저장 height 0px · 단언: 숨은 칸에서 프리셋 눌러도 저장 height ≠ 0px · 패널 너비 숫자 ≠ 0
+ *   길 = 칸 진짜 클릭 · 에셋 넣기 · 진짜 클릭 두 번 고름(패널 뜸) → 그 칸 숨김(준비 · evaluate) → 패널 «Wide» 진짜 클릭 · 고정 대기 0 */
+test('N88b 숨은 칸(display:none) 안 에셋 패널 프리셋 «Wide» = 저장 height 0px 아님 · 패널 너비 0 아님', async ({ page }) => {
+  const s = await gridScene(page, 2, 1);
+  const cellId = await pickCell(page, s.host, 0);
+  const id = await putAsset(page, 'square'); await frames2(page);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  const r = await waitStableRect(page, `#${id}`);
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 첫 = 그리드
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 둘째 = 에셋
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), '[전제] 진짜 클릭으로 에셋 고름').toBe(true);
+  const h0 = await page.evaluate((id) => document.getElementById(id).style.height, id);
+  await page.evaluate((c) => { document.getElementById(c).style.display = 'none'; }, cellId); await frames2(page);   // 준비: 칸 숨김(패널은 그대로)
+  expect(await page.evaluate((id) => document.getElementById(id).offsetWidth, id), '[전제] 숨은 칸 = 에셋 그려진 너비 0').toBe(0);
+  const btn = page.locator('#panel-right .prop-preset-btn', { hasText: 'Wide' });
+  await btn.scrollIntoViewIfNeeded(); const bb = await btn.boundingBox();
+  expect(!!bb, '[전제] 패널 «Wide» 단추 보임').toBe(true);
+  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page);
+  const got = await page.evaluate((id) => { const a = document.getElementById(id), n = document.getElementById('asset-w-number'); return { sh: a.style.height, num: n ? Number(n.value) : null }; }, id);
+  expect({ h0px: got.sh === '0px', num0: got.num === 0 }, `N88b 숨은 칸 프리셋 뒤 저장 height=${got.sh}(전 ${h0}) · 패널 너비 ${got.num}`).toEqual({ h0px: false, num0: false });
+  expect(s.errs).toEqual([]);
+});
+
 const align = (page, host) => page.evaluate((host) => [...document.getElementById(host).children].filter((k) => k.dataset.gridCell === 'true')
   .map((k) => ({ jc: getComputedStyle(k).justifyContent, d: k.dataset.justifyContent || null })), host);
 
