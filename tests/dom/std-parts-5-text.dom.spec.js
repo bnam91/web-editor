@@ -1,6 +1,6 @@
 /* std-parts-5-text.dom.spec.js — 409 ⑤ STD-SECTION-SHARED-PARTS-01 글 블럭 01~08 · 10 · 11 · 12 · 13 빨강 판(탑 · 지디 · 현빈 12502).
  *   칸 표 = 설계 md ⑨-1 ⑤ 39 + 12 인용구 5 = 44(근거 srv ~/.gd-work/reviews/404-gate-ab-261205/stdwait-split.md · 블럭 × 절 × 칸 · 상태마다 셈)
- *   그중 이 spec 이 따지는 것 = 표준 절이 Layout(size·layout·padding) · Fill · Typography 인 Design 칸 22:
+ *   그중 이 spec 이 따지는 것 = 표준 절이 Layout(size·layout·padding) · Fill · Typography 인 Design 칸 21(12777 R14 · 현빈 12829 — 13 라이너 Size = 표준 Typography 에 없는 칸 → Component 탭 Curve · 안 따짐으로):
  *     Hug(비율 사슬 #txt-ratio) 11 · 06 태그 배경 2 · 11 말풍선 배경 3 · 13 라이너 Size·Spacing 2 · 12 인용구 Typography 4
  *   안 따짐(이름만 · [전제] 셈에 듦): GIF 단추 11(special:GIF = 1차 범위 밖 · 설계 정해짐 (3)) · Component 11(06 9 · 10 아이콘 크기 1 · 12 부호 색 1 = 이 블럭만)
  *   ㉮ P-* 양성대조 = 22 칸이 지금 앱 #panel-right 어딘가에 있음(절 상관없음)
@@ -29,12 +29,12 @@ const STATES = [
     ['Color(말풍선 배경)', '#bubble-bg-hex', 'fill'], ['Opacity(말풍선 배경)', '#bubble-bg-alpha', 'fill']], [GIF]],
   ['12', 'quote', 'addQuoteBlock()', 'quote-block', [['typo-font-trigger', '#qt-typo-font-trigger', 'typography'], ['typo-font-weight', '#qt-typo-font-weight', 'typography'],
     ['typo-size-number', '#qt-typo-size-number', 'typography'], ['형광펜', '#qt-typo-highlight-btn', 'typography']], ['부호 색']],
-  ['13', 'liner', "addLinerBlock('arc-up')", 'text-block', [HUG, ['Size', '#lnr-fontsize', 'typography'], ['Spacing', '#lnr-letterspacing', 'typography']], [GIF]],
+  ['13', 'liner', "addLinerBlock('arc-up')", 'text-block', [HUG, ['Spacing', '#lnr-letterspacing', 'typography']], [GIF, '글자 크기(lnr-fontsize · 12777 R14 현빈 12829 = Component 탭 Curve)']],
 ];
 
-test('[전제] 칸 44 = ⑤ 39 + 12 인용구 5 · 따짐 22', () => {
+test('[전제] 칸 44 = ⑤ 39 + 12 인용구 5 · 따짐 21(12777 R14 라이너 Size → Component)', () => {
   expect(STATES.reduce((a, s) => a + s[4].length + s[5].length, 0)).toBe(44);
-  expect(STATES.reduce((a, s) => a + s[4].length, 0)).toBe(22);
+  expect(STATES.reduce((a, s) => a + s[4].length, 0)).toBe(21);
 });
 
 async function open(page, add, cls) {

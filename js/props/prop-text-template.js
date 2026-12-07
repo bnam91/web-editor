@@ -1,7 +1,7 @@
 // HTML template extracted from prop-text.js (Phase 2 refactor)
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
 import { fillHiddenOf, fillHeadToolsHTML } from './_fill-section.js';
-import { blockHeaderHTML, sliderRowHTML, checkHTML, animGifBtnHTML } from './_helpers.js';
+import { blockHeaderHTML, sliderRowHTML, checkHTML, animGifBtnHTML, ALIGN_ICONS } from './_helpers.js';
 import { sec, buildPanelHTML, compTabInScope } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { strokeSectionHTML, strokeHeadToolsHTML, STROKE_POP_WHY } from './_stroke-section.js';
@@ -11,6 +11,19 @@ import { fxSectionParts } from '../effects-registry.js';   // 전역 숨은 의�
 import { BULLET_LIST_STYLES, bulletListStyleOf } from './text-type-class.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutSlotNumberHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
+
+/* 366 T — Typography «Text alignment» 줄 세로 3 = 앱 기능 0 → 흐림(typography_v1.4 · title 0 = v1.5) · 그림 = 시안 8910 그 판 그대로
+ *   12777 R13·R15 — 인용(prop-quote)·다중(prop-multisel)도 이 한 벌 · why = 까닭 title(다중 = 줄 전체가 흐림이라 붙임) */
+const _vIcon = (d) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+export function typoVAlignOffHTML(why = '') {
+  return `<div class="prop-align-group" role="group" aria-label="Vertical align" style="flex-wrap: nowrap">${[['top', 'M2 2h8M6 10V4M4 6l2-2 2 2'], ['middle', 'M2 6h8M6 1v3M6 11V8M4.5 2.5 6 4l1.5-1.5M4.5 9.5 6 8l1.5 1.5'], ['bottom', 'M2 10h8M6 2v6M4 6l2 2 2-2']].map(([k, d]) => `<button type="button" class="prop-align-btn" disabled aria-disabled="true" aria-label="Align ${k}"${why ? ` title="${why}"` : ''} style="min-width: 0; flex: 1 1 0">${_vIcon(d)}</button>`).join('')}</div>`;
+}
+
+/* 12777 R15 — 줄 전체가 못 받는 판(72 다중: 일괄 글 정렬 기능 없음) = 가로 3 + 세로 3 다 흐림 + 까닭 · data-align 0 = 글 정렬 배선(prop-text-wireup-align)에 안 잡힘 */
+export function typoAlignOffRowHTML(why) {
+  return `<div class="prop-row" data-typo-align="" style="gap: var(--ui-space-1_5)"><div class="prop-align-group" role="group" aria-label="Text align" style="flex-wrap: nowrap">${['left', 'center', 'right'].map((k) => `<button type="button" class="prop-align-btn" disabled aria-disabled="true" aria-label="Align ${k}" title="${why}" style="min-width: 0; flex: 1 1 0">${ALIGN_ICONS.text[k]}</button>`).join('')}</div>
+      ${typoVAlignOffHTML(why)}</div>`;
+}
 
 export function buildTextPanelSpec(state) {
   const {
@@ -143,12 +156,10 @@ export function buildTextPanelSpec(state) {
       </div>`;
   const _alignBtns = `
       <span class="prop-field-label">Text align</span>   <!-- rpqa g1 #4 — Position «Alignment»(블럭 정렬)와 낱말 겹침 걷음 -->` + _alignGrp;
-  /* 366 T — 세로 3 = 앱 기능 0 → 흐림(typography_v1.4 · title 0 = v1.5) · 그림 = 시안 8910 그 판 그대로 */
-  const _vIcon = (d) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const _alignStd = !std366 ? '' : `
       <span class="prop-field-label" style="margin-top: var(--ui-space-1_5)">Text alignment</span>
       <div class="prop-row" data-typo-align="" style="gap: var(--ui-space-1_5)">${_alignGrp}
-      <div class="prop-align-group" role="group" aria-label="Vertical align" style="flex-wrap: nowrap">${[['top', 'M2 2h8M6 10V4M4 6l2-2 2 2'], ['middle', 'M2 6h8M6 1v3M6 11V8M4.5 2.5 6 4l1.5-1.5M4.5 9.5 6 8l1.5 1.5'], ['bottom', 'M2 10h8M6 2v6M4 6l2 2 2-2']].map(([k, d]) => `<button type="button" class="prop-align-btn" disabled aria-disabled="true" aria-label="Align ${k}" style="min-width: 0; flex: 1 1 0">${_vIcon(d)}</button>`).join('')}</div>
+      ${typoVAlignOffHTML()}
       </div>`;
 
   /* ★Icon Text — 방향·아이콘 세로·간격 = Layout · 아이콘 크기 = Size (OWNERSHIP: size). 아이콘텍스트일 때만. */

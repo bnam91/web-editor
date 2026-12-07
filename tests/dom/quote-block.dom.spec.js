@@ -1458,7 +1458,7 @@ test('Q18 ★★타이포그래피 절 — ★정본에서 나오고(명부) ★
   /* ★기대 바뀜(366 T): 21 ＋ 머리 공용 접기 토글 1(366 ⑯ · 열차 b2b071df5 · typography_v1.10) ＋ 가로 정렬 단추 3(지디 12601 덧 · 인용구 정렬 = Typography) = 25 · 더한 넷은 이름·꼴로 잠금(수만 올리지 않음) */
   const add4 = await page.evaluate(() => { const sec = [...document.querySelectorAll('#panel-right .prop-section')].find(s => s.dataset.sec === 'typography'); return { fold: sec ? sec.querySelectorAll(':scope > .prop-sec-head > button[data-fold-for]').length : 0, al: sec ? [...sec.querySelectorAll('#qt-align-group [data-al]')].map(b => b.dataset.al) : [] }; });
   expect(add4, '★366 T 로 더한 넷 = 접기 1 + 가로 정렬 3').toEqual({ fold: 1, al: ['left', 'center', 'right'] });
-  expect(cen.ids.length, `★조종칸 ★25개(옛 10 ＋ U·H·점·글로우 4 ＋ 372 형광펜 칸 7 ＋ 366 T 접기 1 ＋ 가로 정렬 3). 잰 값 ${cen.ids.length} · ${JSON.stringify(cen.ids)}`).toBe(25);
+  expect(cen.ids.length, `★조종칸 ★28개(옛 10 ＋ U·H·점·글로우 4 ＋ 372 형광펜 칸 7 ＋ 366 T 접기 1 ＋ 가로 정렬 3 ＋ 세로 정렬 흐림 3 · 12777 R13 표준 typo-align-only). 잰 값 ${cen.ids.length} · ${JSON.stringify(cen.ids)}`).toBe(28);
   expect(cen.hlBtn, '★형광펜(H) 단추 1 (1012t1H5)').toBe(1);
   expect(cen.ulBtn, '★밑줄(U) 단추 1 (1012t1H5)').toBe(1);
   expect(cen.dotBtn, '★점 단추 1 (1012t1H5)').toBe(1);
