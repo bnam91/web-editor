@@ -125,6 +125,40 @@ test('V85 [지킴] 칸에서 에셋 끌어 칸 밖에 놓기 = 너비·높이 �
   expect(s.errs).toEqual([]);
 });
 
+/* N88 — 0.9.15 88행 NEWGRID-CELL-ASSET-PRESET-SAVED-WIDTH-01(지디 · 대성 261208 · 빨강 = 샤샤 · 고침 = 네갭)
+ *   칸 안 에셋 → 패널 프리셋 단추 = js/props/prop-asset.js:476~487 «패딩 제외 ON» 길이 «섹션» padX 로 음수 마진 + calc(100% + 2·padX) 를 씀(칸 안인데)
+ *   → 그려진 건 칸이 눌러 맞아 보여도(P2 초록) 저장 width = calc(100% + 146px) · margin −73 꼴 · 다시 열면/칸 밖 빼면 그 값이 산다
+ *   단언: ① 저장 꼴에 섹션 padX 음수 마진·calc(100% + 2·padX) 없음 ② 패널 Size 너비 숫자 = 그려진 너비(±1) ③ 저장 → 다시 열기 = 그려진 너비 같음
+ *   길 = 칸 진짜 클릭 고름 · 에셋 넣기 · 진짜 클릭 두 번 에셋 고름 · 패널 «Wide» 진짜 클릭 · 고정 대기 0 */
+test('N88 칸 안 에셋 패널 프리셋 «Wide» = 저장 width 에 섹션 패딩 음수 마진·calc 없음 · 패널 Size 너비 = 그려진 너비 · 다시 열기 같음', async ({ page }) => {
+  const s = await gridScene(page, 2, 1);
+  await pickCell(page, s.host, 0);
+  const id = await putAsset(page, 'square'); await frames2(page);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  const r = await waitStableRect(page, `#${id}`);
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 첫 = 그리드
+  await page.mouse.click(r.cx, r.cy); await frames2(page);   // 둘째 = 에셋
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), '[전제] 진짜 클릭으로 에셋 고름').toBe(true);
+  const btn = page.locator('#panel-right .prop-preset-btn', { hasText: 'Wide' });
+  await btn.scrollIntoViewIfNeeded(); const bb = await btn.boundingBox();
+  expect(!!bb, '[전제] 패널 «Wide» 단추 보임').toBe(true);
+  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page);
+  const got = await page.evaluate((id) => { const a = document.getElementById(id), inner = a.closest('.section-inner');
+    const padX = inner && inner.dataset.paddingX !== '' && inner.dataset.paddingX !== undefined ? parseInt(inner.dataset.paddingX, 10) : (window.state.pageSettings.padX || 0);
+    const num = document.getElementById('asset-w-number');
+    return { inCell: !!a.closest('[data-grid-cell="true"]'), padX, sw: a.style.width, ml: a.style.marginLeft, mr: a.style.marginRight, w: a.offsetWidth, num: num ? Number(num.value) : null }; }, id);
+  expect(got.inCell, '[전제] 칸 안 그대로').toBe(true);
+  expect(got.padX > 0, `[전제] 섹션 padX > 0(받음 ${got.padX}) — 0 이면 이 길을 안 탐`).toBe(true);
+  expect({ ml: got.ml === `-${got.padX}px`, mr: got.mr === `-${got.padX}px`, sw: got.sw === `calc(100% + ${got.padX * 2}px)` },
+    `N88 저장 꼴에 섹션 패딩 없음 · 받음 width=${got.sw} margin=${got.ml}/${got.mr} · 섹션 padX ${got.padX}`).toEqual({ ml: false, mr: false, sw: false });
+  expect(got.num != null && Math.abs(got.num - got.w) <= 1, `N88 패널 Size 너비 ${got.num} = 그려진 너비 ${got.w}(±1)`).toBe(true);
+  const rt = await page.evaluate((id) => { const ser = window.getSerializedCanvas(); window.restoreSnapshot({ canvas: ser, settings: window.state.pageSettings, selection: null });
+    const a = document.getElementById(id); return a ? a.offsetWidth : -1; }, id);
+  await frames2(page);
+  expect(Math.abs(rt - got.w) <= 1, `N88 저장 → 다시 열기 그려진 너비 ${rt} = ${got.w}(±1)`).toBe(true);
+  expect(s.errs).toEqual([]);
+});
+
 const align = (page, host) => page.evaluate((host) => [...document.getElementById(host).children].filter((k) => k.dataset.gridCell === 'true')
   .map((k) => ({ jc: getComputedStyle(k).justifyContent, d: k.dataset.justifyContent || null })), host);
 
