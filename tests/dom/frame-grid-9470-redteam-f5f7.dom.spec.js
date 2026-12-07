@@ -53,6 +53,12 @@ async function layerDnD(page, srcJs, dstJs, where = 'bottom') {
 /* RF14 덧(지디 F7 85aa82b05 · 대성 261208): 감싼 뒤 보이는 폭 · 글 크기 · 줄 높이 = 꺼내기 전과 같음(text-block 인라인 width 200px 차림 — 래퍼로 옮기든 두든 보이는 크기 같음) · ⌘Z 한 번 = 칸 안 맨 글 · 래퍼 0 */
 const look14 = (page) => page.evaluate(() => { const t = document.getElementById('tBody'), cs = getComputedStyle(t), r = t.getBoundingClientRect(), k = r.width / (t.offsetWidth || 1);
   return { w: Math.round(t.offsetWidth), fs: cs.fontSize, lh: cs.lineHeight, inCell: !!t.closest('[data-grid-cell="true"]'), wrapped: !!t.parentElement?.matches('.frame-block[data-text-frame]'), wrappers: document.querySelectorAll('#canvas .frame-block[data-text-frame] #tBody').length }; });
+/* 차림 고침(판22 · 네갭 짚음): scene 의 addTextBlock(_activeFrame = 칸)은 칸 안에도 글 래퍼를 먼저 만듦(block-factory.js:505 _makeTextFrame) → tBody 가 처음부터 래퍼 안이라 F7 진짜 꼴이 아니었음
+   F7 진짜 꼴 = 칸 안 «맨» text-block(새 그리드 기본 안내 글 = frame-grid.js:1011 k.appendChild(block) · 래퍼 없음) → tBody 를 래퍼에서 꺼내 칸 직속으로 · 래퍼 걷음 · 이력 바닥 다시 찍음([전제] 부모 = 칸) */
+const bare14 = (page) => page.evaluate(() => { const t = document.getElementById('tBody'), w = t.parentElement;
+  if (w && w.matches('.frame-block[data-text-frame]')) { w.parentElement.insertBefore(t, w); w.remove(); }
+  window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.buildLayerPanel(); window.clearHistory?.(); window.pushHistory?.();
+  return { parentIsCell: t.parentElement?.dataset?.gridCell === 'true' }; });
 const widen14 = (page) => page.evaluate(() => { const t = document.getElementById('tBody'); t.style.width = '200px'; });
 async function undo14(page) { await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+z'); await frames2(page); }
 
@@ -85,6 +91,7 @@ test('RF13 F6 레이어에서 첫 그리드 칸 Body 줄을 펼친 둘째 그리
 test('RF14a F7 레이어 길 — 칸 안 Body 줄을 섹션 줄 목록 끝으로 놓음 = frame-block[data-text-frame] 래퍼 안', async ({ page }) => {
   const s = await scene(page, [[2, 1, { text: [[0, 0, 'tBody']] }]]);
   await openRow(page, s.hosts[0]); await openRow(page, await page.evaluate((h) => [...document.getElementById(h).children].find((x) => window.isFrameGridCell(x) && x.dataset.gc === '0').id, s.hosts[0]));
+  expect(await bare14(page), '[전제] 칸 안 맨 글(부모 = 칸 · 래퍼 0)').toEqual({ parentIsCell: true });
   await widen14(page); await frames2(page); const b0 = await look14(page);
   await layerDnD(page, "document.getElementById('tBody')._layerItem", "document.querySelector('#layer-panel-body .layer-section .layer-children').lastElementChild");
   const b1 = await look14(page);
@@ -97,6 +104,7 @@ test('RF14a F7 레이어 길 — 칸 안 Body 줄을 섹션 줄 목록 끝으로
 });
 test('RF14b F7 캔버스 길 — 칸 안 Body 진짜 클릭 고름 → 섹션 «아래 글» 위로 진짜 끌기 = frame-block[data-text-frame] 래퍼 안', async ({ page }) => {
   const s = await scene(page, [[2, 1, { text: [[0, 0, 'tBody']] }]], { below: true });
+  expect(await bare14(page), '[전제] 칸 안 맨 글(부모 = 칸 · 래퍼 0)').toEqual({ parentIsCell: true });
   await widen14(page); await frames2(page); const b0 = await look14(page);
   const r = await waitStableRect(page, '#tBody'); await page.mouse.click(r.cx, r.cy); await frames2(page); await page.mouse.click(r.cx, r.cy); await frames2(page);
   expect(await page.evaluate(() => document.getElementById('tBody').classList.contains('selected')), '[전제] Body 고름').toBe(true);
