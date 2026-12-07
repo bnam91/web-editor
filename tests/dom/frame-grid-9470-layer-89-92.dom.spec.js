@@ -53,6 +53,10 @@ test('L89 칸 안 글 tA 진짜 클릭 고름 → 진짜 키 ⌘↓ = 칸 안에
 
 test('L90 새 그리드 레이어 이름 = «Grid»(영문) · 칸 줄 = A•1 꼴', async ({ page }) => {
   const s = await scene(page, {});
+  /* 전제 고침(네갭 ad227909d 인텔: 칸 줄 null) — 그리드 줄은 접힌 채(93 «칸 레이어 토글 기본 접힘» · lazy 라 칸 줄 안 그림) → 그리드 줄 꺾쇠 진짜 클릭으로 펼친 뒤 읽음 */
+  const chev = await page.evaluate((host) => { const it = document.getElementById(host)._layerItem, c = it && it.querySelector('.layer-chevron'); if (!c) return null; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }, s.host);
+  expect(chev && chev.w > 0, '[전제] 그리드 레이어 줄 꺾쇠 보임').toBe(true);
+  await page.mouse.click(chev.x, chev.y); await frames2(page);
   const names = await page.evaluate(({ host, a, b }) => { const nm = (id) => { const it = document.getElementById(id)._layerItem; return it ? (it.querySelector('.layer-item-name')?.textContent || '').trim() : null; };
     return { host: nm(host), a: nm(a), b: nm(b) }; }, s);
   expect(names.a !== null && names.host !== null, `[전제] 그리드·칸 레이어 줄 있음 ${JSON.stringify(names)}`).toBe(true);
