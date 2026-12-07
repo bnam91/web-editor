@@ -4,7 +4,10 @@
  *   G2 그리기: 두 칸이 50px 겹침(B 왼 − A 오른 = −50 ±1) · 행도 같음(행 간격 −50 → 아래 칸 위 − 위 칸 아래 = −50)
  *   G3 Figma 내보내기(buildFigmaExportJSON): 그리드 노드 칸 자식 x 사이 = −50(±1)
  *   G4 옛 0 이상 값 무변: 간격 16 = 저장 16 · 그림 16(지킴)
- *   ⚠«핸들 끌기 음수»: 새 그리드엔 간격 손잡이 코드가 안 보임(js grep 0) → 손잡이 자리 알려 주면 덧 · «칸 선·바깥 선 겹칠 때 그림»: 선 켠 차림 판정 오면 덧
+ *   G5 −50 저장 → 다시 열기(serializeProject → applyProjectData) = 간격 −50 · 겹침 같음(보정 두 번 먹음 0) · 다시 저장 바이트 같음
+ *   G6 −50 → 0 으로 되돌림 = 호스트·칸 style 이 처음과 같음(보정 style 남음 0)
+ *   지디 103: 간격 손잡이 = 새 그리드에 없음 → 그 칸 뺌 · 저장 꼴 = 지금 간격 키 숫자만(새 키·새 style 저장 0 · 음수 그림 보정은 applyFrameGrid 에서만)
+ *   ⚠G2 겹침 기대 = ds 옛 그리드 −50 실물 캡처(13161 · 칸 선·바깥 선 켬) 오면 그 꼴로 고침
  *   고름 = 칸 빈 곳 진짜 클릭(9470 ① 첫 = 그리드) · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -68,5 +71,24 @@ test('G4 옛 0 이상 값 무변 — 간격 16 = 저장 16 · 그림 16(지킴)'
   const s = await scene(page, { colGap: 16 });
   const k = await cellsAt(page, s.host);
   expect({ ds: await page.evaluate((h) => document.getElementById(h).dataset.gridColGap, s.host), gap: Math.round(k[1].l - k[0].r) }, 'G4').toEqual({ ds: '16', gap: 16 });
+  expect(s.errs).toEqual([]);
+});
+
+test('G5 −50 저장 → 다시 열기 = 간격 −50 · 겹침 같음(두 번 먹음 0) · 다시 저장 바이트 같음', async ({ page }) => {
+  const s = await scene(page); await pickGrid(page, s.host); await typeGap(page, 'col', -50);
+  const k0 = await cellsAt(page, s.host), gap0 = Math.round(k0[1].l - k0[0].r);
+  const r = await page.evaluate(async (host) => { window.deselectAll(); window._activeFrame = null; const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); window.clearHistory?.();
+    return { ds: document.getElementById(host)?.dataset.gridColGap, same: a === window.serializeProject() }; }, s.host);
+  await settle(page);
+  const k1 = await cellsAt(page, s.host), gap1 = Math.round(k1[1].l - k1[0].r);
+  expect({ ds: r.ds, gap: gap1, sameAsBefore: gap1 === gap0, bytes: r.same }, `G5 열기 전 겹침 ${gap0} · 뒤 ${gap1}`).toEqual({ ds: '-50', gap: -50, sameAsBefore: true, bytes: true });
+  expect(s.errs).toEqual([]);
+});
+test('G6 −50 → 0 으로 되돌림 = 호스트·칸 style 처음과 같음(보정 style 남음 0)', async ({ page }) => {
+  const s = await scene(page, { colGap: 0 });
+  const st = () => page.evaluate((host) => { const h = document.getElementById(host); return [h.getAttribute('style') || '', ...[...h.children].filter((k) => window.isFrameGridCell(k)).map((k) => k.getAttribute('style') || '')]; }, s.host);
+  const st0 = await st();
+  await pickGrid(page, s.host); await typeGap(page, 'col', -50); await typeGap(page, 'col', 0);
+  expect(await st(), 'G6 0 으로 되돌린 뒤 style = 처음').toEqual(st0);
   expect(s.errs).toEqual([]);
 });
