@@ -129,6 +129,7 @@ const ROSTER = {
      ★★두 줄(E1 슬라이더 폭 · 대조 숫자칸 폭)의 ★글자는 ★바이트 그대로 ⇒ ★태그를 ★그대로 ★옮긴다(판정 다시 안 지음). */
   'text-selection-panel.dom.spec.js:426': 'risky',   // E1 — 4292f8006 가 위에 3줄(rotSlideMode) 넣어 421→424 · 3b2e3e89b 가 import·openPos 2줄 넣어 424→426 · 판정 그대로
   'text-selection-panel.dom.spec.js:460': 'risky',   // E2 — 같은 3줄 밀림 455→458 · 3b2e3e89b 2줄 밀림 458→460 · 판정 그대로
+  'sec-layout-12781.dom.spec.js:111': 'risky',   // E8 12777 R4(탑 (가)) — 글 블럭 Layout 줄 높이 = 40(표준 · 옛 38) 화면 px 를 숫자와 견줌 · 단언 세기 지킴(탑 261207 «약해졌으면 되돌리고 명부 열쇠로»)
   'graph-colorfield.dom.spec.js:30': 'loop',
   'graph-e152-escape.dom.spec.js:47': 'loop',
   'graph-panel-defaults.dom.spec.js:24': 'loop',

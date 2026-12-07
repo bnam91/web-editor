@@ -108,9 +108,9 @@ test('E8 12777 R4 — Layout 칸 라벨→칸 = --ui-space-1(layout_v1.13 ③ ·
   const r = await page.evaluate(() => { const tok = (n) => { const d = document.createElement('div'); d.style.width = `var(${n})`; document.body.appendChild(d); const w = getComputedStyle(d).width; d.remove(); return w; };
     const lay = document.querySelector('#panel-right .ui-layout [data-field="layout-w"]')?.closest('.ui-s2-cell'), oth = document.querySelector('#panel-right .ui-appearance .ui-s2-cell, #panel-right .ui-stroke2 .ui-s2-cell');
     const row = lay?.closest('.ui-s2-main');
-    return { lay: lay && getComputedStyle(lay).rowGap, s1: tok('--ui-space-1'), oth: oth ? getComputedStyle(oth).rowGap : null, s05: tok('--ui-space-0_5'), rowOk: (() => { if (!row) return null; const sp = lay.querySelector(':scope > span'), inp = lay.querySelector(':scope > .prop-icon-input'); const h = (e) => e.getBoundingClientRect().height; return Math.round(h(row)) === Math.round(h(sp) + parseFloat(getComputedStyle(lay).rowGap) + h(inp)); })() }; });   // 줄 높이 = 라벨 + 라벨→칸 + 칸(배율 상쇄 · 숫자 문턱 0 — dom-screen-px-census)
+    return { lay: lay && getComputedStyle(lay).rowGap, s1: tok('--ui-space-1'), oth: oth ? getComputedStyle(oth).rowGap : null, s05: tok('--ui-space-0_5'), rowH: row ? Math.round(row.getBoundingClientRect().height) : null }; });
   expect(r.lay, '★Layout 칸 라벨→칸 = --ui-space-1').toBe(r.s1);
-  expect(r.rowOk, '★글 블럭 Layout 줄 = 라벨 + --ui-space-1 + 칸(표준 줄 높이 · 옛 라벨→칸 0_5)').toBe(true);
+  expect(r.rowH, '★글 블럭 Layout 줄 높이 = 40(표준 · 옛 38)').toBe(40);
   expect(r.oth === null || r.oth === r.s05, `[지킴] Stroke·Appearance 칸 = --ui-space-0_5 그대로(${r.oth})`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
