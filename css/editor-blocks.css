@@ -325,6 +325,13 @@
 }
 /* 9470 ③(현빈 12785 · 지디 261207) — 새 그리드 최소 높이(FRAME_GRID_CELL_MIN_H · 호스트 --fg-cell-min)는 «빈 칸»에만 · 글 든 칸 = 내용 높이(옛 그리드 변환 겉 같음 지킴)
    빈 칸 = 끌기 표시(.drop-indicator) 말고 자식 0 · :has 는 주어 겹(css-has-subject-only) */
+/* 현빈 13137 · 지디 98 ⓓ — 그리드 호스트 높이 = data-height 를 «최소»로만 그림(CSS 만 · 로드 DOM·저장 바이트·더티·이력 0 · D1 지킴)
+   옛 문서의 인라인 height(옛 패널 높이 칸이 박은 값)는 이 규칙이 덮음 → 보이는 높이 = max(행 track, data-height) · 칸이 호스트를 다 덮음
+   ⛔[data-layout="grid"] 한정 — 일반 프레임 data-height 손 0 · typed attr() = 아래 칸 도형 aspect-ratio 와 같은 꼴(Electron 확인 C27) */
+.frame-block[data-layout="grid"][data-height] {
+  height: auto !important;
+  min-height: calc(attr(data-height type(<number>)) * 1px) !important;
+}
 .frame-block[data-grid-cell] { min-height: 0; }   /* .frame-block 기본 최소(위 60)를 칸에선 푼다 — 글 든 칸 = 내용 높이 */
 .frame-block[data-grid-cell]:not(:has(> :not(.drop-indicator))) { min-height: var(--fg-cell-min); }
 /* 선택 상태: 자식 pointer-events 복원 */
