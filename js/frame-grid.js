@@ -351,7 +351,7 @@ export function frameGridSetGap(host, axis, v) {
   if (!isFrameGridHost(host)) return null;
   const n = _gap(v);
   host.dataset[axis === 'row' ? 'gridRowGap' : 'gridColGap'] = String(n);
-  applyFrameGrid(host);
+  _settleCells(host); applyFrameGrid(host);
   window.scheduleAutoSave?.();
   return n;
 }
@@ -363,7 +363,7 @@ export function frameGridSetColRatio(host, text) {
   const n = parts.map(Number);
   if (n.length !== readFrameGrid(host).cols.length || !n.every(v => Number.isFinite(v) && v > 0)) return false;
   host.dataset.gridCols = JSON.stringify(n.map(v => ({ s: `${v}fr` })));
-  applyFrameGrid(host);
+  _settleCells(host); applyFrameGrid(host);
   window.scheduleAutoSave?.();
   return true;
 }
@@ -380,7 +380,7 @@ export function frameGridSetRowHeight(host, r, v) {
   else { const n = Math.round(Number(raw)); if (!Number.isFinite(n) || n < 0 || n > FRAME_GRID_ROW_H_MAX) return null; t = `${n}px`; }
   rows[r] = t;
   host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
-  applyFrameGrid(host);
+  _settleCells(host); applyFrameGrid(host);
   window.scheduleAutoSave?.();
   return t;
 }
@@ -393,7 +393,7 @@ export function frameGridScaleRows(host, rows0, dH) {
   const f = sum > 0 ? Math.max(0, sum + dH) / sum : 1;
   const rows = rows0.map(t => `${Math.min(FRAME_GRID_ROW_H_MAX, Math.max(FRAME_GRID_CELL_MIN_H, Math.round(t * f)))}px`);
   host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
-  applyFrameGrid(host);
+  _settleCells(host); applyFrameGrid(host);
   return rows;
 }
 
@@ -446,7 +446,7 @@ export function frameGridUnmerge(cell) {
 
 /* ══ 행·열 옮기기·지우기(P2 B4a · 옛 그리드 moveGridRow/Col · removeGridRow/Col 과 같은 뜻) ══ */
 const _AUTO_NAME = /^(칸 \d+·\d+|[A-Z]+•\d+)$/;   // 지디 99 ⓐⓓ — 옛 «칸 r·c» + 새 «A•1» 둘 다 자동 이름(박혀 저장된 것도 읽을 때 지금 자리로 다시 매김 · 옛 문서 다시 쓰기 0)
-/* 레드팀 NEWGRID-RT-F2(지디 261208) — 칸을 더하고 빼고 합치고 푸는 문은 다 끝에 이 한 자리(Resize·Merge·Unmerge·MoveTrack·Reflow·RemoveTrack) · 로드 때는 안 부름(D1 · 옛 저장본 굳은 순서는 다음 편집 때 정렬) */
+/* 레드팀 NEWGRID-RT-F2(지디 261208) — 칸을 더하고 빼고 합치고 푸는 문은 다 끝에 이 한 자리(Resize·Merge·Unmerge·MoveTrack·Reflow·RemoveTrack + 간격·열 비율·행 높이 = 그리드 편집 전부 · srv RF4 «다음 편집 = 열 간격 입력») · 로드 때는 안 부름(D1 · 옛 저장본 굳은 순서는 다음 편집 때 정렬) */
 function _settleCells(host) {   // 칸 DOM 순서 = (행, 열) · 자동 이름표 다시 — 레이어·내보내기 순서가 화면과 같게
   const ks = [...host.children].filter(isFrameGridCell).sort((a, b) => (+a.dataset.gr - +b.dataset.gr) || (+a.dataset.gc - +b.dataset.gc));
   ks.forEach((k) => { host.appendChild(k); if (!k.dataset.layerName || _AUTO_NAME.test(k.dataset.layerName)) k.dataset.layerName = `칸 ${+k.dataset.gr + 1}·${+k.dataset.gc + 1}`; });
