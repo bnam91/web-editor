@@ -40,11 +40,12 @@ test('F1 Text — GIF 단추(#open-anim-btn) = Export 절 몸 전폭 단추(머�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('F3 Text — Alignment 는 Layout 절에 있고 Layout 이 Size 위(현빈 261120 Q21 · 바꾸지 않음 확인)', async ({ page }) => {
+/* ★기대 바뀜(366 T · 지디 261206 Q2 «Text align = T 통째» · 현빈 12581 · typography_v1.11 — 옛 Q21 «Layout 에 둠» 을 갈음): 범위 글 블럭은 정렬이 Typography 맨 아래 · Typography 가 Fill 위 */
+test('F3 Text — Alignment 는 Typography 절(366 T) · Typography 가 Fill 위', async ({ page }) => {
   const errs = await open(page, 'text');
-  expect(await secOf(page, '#txt-align-group')).toBe('layout');
+  expect(await secOf(page, '#txt-align-group')).toBe('typography');
   const order = await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].map((s) => s.dataset.sec));
-  expect(order.indexOf('layout')).toBeLessThan(order.indexOf('size'));
+  expect(order.indexOf('typography')).toBeLessThan(order.indexOf('fill'));
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

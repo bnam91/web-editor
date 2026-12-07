@@ -480,19 +480,7 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.goya-cp-grad-stop-del {
-  flex: none;
-  width: 20px; height: 20px;
-  border: none;
-  background: transparent;
-  color: var(--ui-text-muted, #888);
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  border-radius: 3px;
-}
-.goya-cp-grad-stop-del:hover:not(:disabled) { color: #d1483f; background: rgba(255,255,255,0.06); }
-.goya-cp-grad-stop-del:disabled { opacity: 0.3; cursor: default; }
+.goya-cp-grad-stop-del { flex: none; }   /* 꼴 = .prop-icon-btn(Effects 줄 끝 − · PANEL-DELETE-BUTTON-CONSISTENCY-01 현빈 12620 ⑩) · 막힘 = .prop-icon-btn:disabled */
 
 /* Gradient inner solid controls use same spectrum/slider/format styling */
 

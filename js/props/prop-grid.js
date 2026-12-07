@@ -1675,8 +1675,8 @@ const _grdEsc = (v) => String(v).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<'
 /* [줄 복사]·[줄 삭제] — 바깥 줄바와 «두 칸 안» 줄(_grdNestHintHtml)이 같은 단추·같은 배선(_grdWireLineBar)을 쓴다. ⛔두 벌로 적지 마라. */
 const _GRD_DUP_DEL_BTNS = `        <button id="grd-line-dup-btn" class="prop-btn-sm"
                 title="이 줄을 그대로 한 벌 더 만들어 «바로 아래»에 넣습니다 (⌘Z 로 복원)">줄 복사</button>
-        <button id="grd-line-del-btn" class="prop-btn-sm"
-                title="이 줄을 삭제합니다 — 마지막 줄까지 지우면 칸이 «빈 칸»이 됩니다 (단, 내용이 남은 마지막 칸은 비울 수 없습니다)">줄 삭제</button>
+        <button type="button" id="grd-line-del-btn" class="prop-icon-btn"
+                title="삭제" aria-label="삭제">−</button>
 `;
 function _grdLineBarHtml(anyHit, block, host = null) {
   const H = host || _grdGridHost(block);

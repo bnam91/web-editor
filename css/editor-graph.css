@@ -250,13 +250,7 @@
   border-radius: 4px; color: #ddd; font-size: var(--ui-fs-base); text-align: center; outline: none;
 }
 .grb-data-label-input:focus, .grb-data-val-input:focus { border-color: var(--ui-accent-primary); }
-.grb-data-del-btn {
-  width: 20px; height: 20px; flex-shrink: 0;
-  background: none; border: 1px solid var(--ui-border-mid);
-  border-radius: 4px; color: var(--ui-text-dim); cursor: pointer; font-size: var(--ui-fs-base);
-  display: flex; align-items: center; justify-content: center;
-}
-.grb-data-del-btn:hover { border-color: var(--ui-danger); color: var(--ui-danger); }
+.grb-data-del-btn { flex-shrink: 0; }   /* 꼴 = .prop-icon-btn(Effects 줄 끝 − · PANEL-DELETE-BUTTON-CONSISTENCY-01 현빈 12620 ⑩) */
 /* 1012t1G4 — 마디 줄: 항목 줄 아래에 한 단 들여 쓴다. 마디가 있는 항목의 값 칸은 합이라 읽기 전용. */
 .grb-seg-list { margin-bottom: 0; padding-left: var(--ui-row-gap); }
 .grb-data-val-input[readonly] { opacity: var(--ui-disabled-opacity); cursor: default; }

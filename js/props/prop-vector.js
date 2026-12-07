@@ -37,6 +37,7 @@ export function showVectorProperties(block) {
   const fillOn      = penFill && penFill !== 'none';
   // P2 — 가져온 SVG 의 색 무리(둘 이상이면 무리마다 한 줄 · 패널 열 때 얼린다) · 선(두께·끝모양·점선)
   const groups = hasPen ? [] : (window.vectorPaintGroups?.(block) || []);
+  const fillColor = groups.length === 1 ? groups[0].color : color;   // 한 색 가져온 SVG = 그 칠(검정 무리면 data-color 와 같음) · 옛 판은 data-color 만 읽어 빨강 SVG 가 000000 으로 보였다
   const multi  = groups.length >= 2;
   const stroke = window.vectorStrokeInfo?.(block) || { has: hasPen, width: strokeWidth, cap: 'round', dash: 'solid' };
   const capOpts  = [['butt', '평평'], ['round', '둥글게'], ['square', '네모']];
@@ -82,7 +83,7 @@ export function showVectorProperties(block) {
         <span class="prop-label">색 ${k + 1}</span>
         ${colorFieldHTML({ idPrefix: `vb-g${k}`, hex: _hex(g.color), alpha: parseAlphaFromColor(g.color) })}
       </div>`).join('') : hasPen ? '' : `
-      ${fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: 'vb', hex: color, alpha: colorAlpha }) })}`) + `${hasPen && penClosed ? `
+      ${fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: 'vb', hex: _hex(fillColor), alpha: parseAlphaFromColor(fillColor) }) })}`) + `${hasPen && penClosed ? `
       <div class="prop-row" style="margin-top:6px;" title="닫힌 패스 채움 토글">
         ${checkHTML({ id: 'vb-pen-fill', label: '채움', checked: fillOn })}
       </div>` : ''}`, { fold: 'open' }),   // 366 F ① 공용 접기(48ae1cdfd · UI 만) · 줄 끝 눈·− = data-std-form
