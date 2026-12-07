@@ -28,6 +28,7 @@ test('B1 에셋 흐름 정렬 줄 = 텍스트 흐름 정렬 줄과 같은 꼴(�
   const errs = await scene(page);
   await page.evaluate(() => { window.addTextBlock('body'); const tb = [...document.querySelectorAll('.frame-block[data-text-frame] .text-block')].pop(); window.deselectAll?.(); window.showTextProperties(tb); });
   await page.waitForSelector('#txt-overlay-toggle');
+  await openPos(page);   // ★기대 바뀜(366 P) — 텍스트 쪽 잣대도 연 Position 으로 잼(51d1f1179 는 에셋 쪽만 폈음 → 텍스트 gap·h 0) · 단언 그대로
   const t = await geo(page, '[data-float-align]');
   await page.evaluate(() => { window.deselectAll?.(); document.getElementById('sec1').classList.add('selected'); window.addAssetBlock(); const ab = [...document.querySelectorAll('#sec1 .asset-block')].pop(); ab.id = 'aQ'; window.selectBlock('aQ'); });
   await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
