@@ -47,8 +47,8 @@ test('K1 옛 data-height 210 · track 282 열기 = 보이는 282 · 저장 data-
   const s = await oldDoc(page, { rowPx: 141, dh: 210 });
   const l = await look(page, s.host);
   expect({ vis: Math.abs(l.vis - 282) <= 1, over: l.over, dh: l.dh, rows: l.rows }, `K1 ${JSON.stringify(l)}`).toEqual({ vis: true, over: 0, dh: '210', rows: ['141px', '141px'] });
-  const again = await page.evaluate(async () => { const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); return a === window.serializeProject(); });
-  expect(again, 'K1 다시 저장 → 다시 열기 = 바이트 같음(그리는 길만 · 저장값 손 0)').toBe(true);
+  const again = await page.evaluate(async () => { const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); const b = window.serializeProject(); const __d = (a, b) => { if (a === b) return ''; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return ` · 첫 다름 @${i}/${a.length}·${b.length} 전 «${a.slice(Math.max(0, i - 80), i + 80)}» 뒤 «${b.slice(Math.max(0, i - 80), i + 80)}»`; }; return { same: a === b, diff: __d(a, b) }; });   // diff = 진단 메시지만(판정 손 0)
+  expect(again.same, `K1 다시 저장 → 다시 열기 = 바이트 같음(그리는 길만 · 저장값 손 0)${again.diff}`).toBe(true);
   expect(s.errs).toEqual([]);
 });
 test('K2 옛 data-height 210 · track 150 열기 = 보이는 210 · 행 75+75 그대로 · 칸 넘침 0', async ({ page }) => {

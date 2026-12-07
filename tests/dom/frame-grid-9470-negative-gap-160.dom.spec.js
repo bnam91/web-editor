@@ -82,10 +82,11 @@ test('G5 −50 저장 → 다시 열기 = 간격 −50 · 겹침 같음(두 번 
   const s = await scene(page); await pickGrid(page, s.host); await typeGap(page, 'col', -50);
   const k0 = await cellsAt(page, s.host), gap0 = Math.round(k0[1].l - k0[0].r);
   const r = await page.evaluate(async (host) => { window.deselectAll(); window._activeFrame = null; const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); window.clearHistory?.();
-    return { ds: document.getElementById(host)?.dataset.gridColGap, same: a === window.serializeProject() }; }, s.host);
+    const b = window.serializeProject(); const __d = (a, b) => { if (a === b) return ''; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return ` · 첫 다름 @${i}/${a.length}·${b.length} 전 «${a.slice(Math.max(0, i - 80), i + 80)}» 뒤 «${b.slice(Math.max(0, i - 80), i + 80)}»`; };
+    return { ds: document.getElementById(host)?.dataset.gridColGap, same: a === b, diff: __d(a, b) }; }, s.host);   // diff = 진단 메시지만(판정 손 0)
   await settle(page);
   const k1 = await cellsAt(page, s.host), gap1 = Math.round(k1[1].l - k1[0].r);
-  expect({ ds: r.ds, gap: gap1, sameAsBefore: gap1 === gap0, bytes: r.same }, `G5 열기 전 겹침 ${gap0} · 뒤 ${gap1}`).toEqual({ ds: '-50', gap: -50, sameAsBefore: true, bytes: true });
+  expect({ ds: r.ds, gap: gap1, sameAsBefore: gap1 === gap0, bytes: r.same }, `G5 열기 전 겹침 ${gap0} · 뒤 ${gap1}${r.diff}`).toEqual({ ds: '-50', gap: -50, sameAsBefore: true, bytes: true });
   expect(s.errs).toEqual([]);
 });
 test('G6 −50 → 0 으로 되돌림 = 호스트·칸 style 처음과 같음(보정 style 남음 0)', async ({ page }) => {
@@ -101,7 +102,8 @@ test('G7 양수 간격 16 그리드 · 저장 → 다시 열기 → 저장 = 칸
   const s = await scene(page, { colGap: 16, rowGap: 16, rows: 2 });
   const r = await page.evaluate(async (host) => { const cst = () => [...document.getElementById(host).children].filter((k) => window.isFrameGridCell(k)).map((k) => k.getAttribute('style') || '');
     const st0 = cst(), a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); window.clearHistory?.();
-    return { cells: JSON.stringify(cst()) === JSON.stringify(st0), bytes: a === window.serializeProject() }; }, s.host);
-  expect(r, 'G7 칸 style · 저장 바이트 같음').toEqual({ cells: true, bytes: true });
+    const b = window.serializeProject(); const __d = (a, b) => { if (a === b) return ''; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return ` · 첫 다름 @${i}/${a.length}·${b.length} 전 «${a.slice(Math.max(0, i - 80), i + 80)}» 뒤 «${b.slice(Math.max(0, i - 80), i + 80)}»`; };
+    return { cells: JSON.stringify(cst()) === JSON.stringify(st0), bytes: a === b, diff: __d(a, b) }; }, s.host);   // diff = 진단 메시지만(판정 손 0)
+  expect({ cells: r.cells, bytes: r.bytes }, `G7 칸 style · 저장 바이트 같음${r.diff}`).toEqual({ cells: true, bytes: true });
   expect(s.errs).toEqual([]);
 });
