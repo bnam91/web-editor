@@ -247,7 +247,7 @@ test('BG12 감싼 틀 = 넘친 글 안 자름(clip 끔 · overflow visible)', as
 
 /* ── BG13~BG15 리뷰 2차(지디 · 3a05ec7cf) ── 끄기 = frameGridBlockBgOff · 블럭만 꺼냄(ungroupBlock section-drag.js:157 꼴) */
 const PNG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-async function clickOff(page) { const off = page.locator('#ss-grid-bbg-off'); expect(await off.count(), '[전제] 끄기 단추 #ss-grid-bbg-off').toBe(1);
+async function clickOff(page, id = '#ss-grid-bbg-off') { const off = page.locator(id); expect(await off.count(), `[전제] 끄기 단추 ${id}`).toBe(1);
   await off.scrollIntoViewIfNeeded(); const b = await off.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page); }
 async function selectGrid(page, host) { await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
   const k = await page.evaluate((host) => { const c = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '0' && x.dataset.gc === '1'); c.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = c.getBoundingClientRect(); return { cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, host);
@@ -296,7 +296,7 @@ test('BG15 바깥 프레임(감싼 틀) 진짜 클릭 고름 → 그 패널 끄�
   const p = await page.evaluate(({ wid, host }) => { const w = document.getElementById(wid).getBoundingClientRect(), h = document.getElementById(host).getBoundingClientRect(); return { x: h.left + h.width / 2, y: (w.top + h.top) / 2 }; }, { wid: g.wId, host: s.host });   // 위 여백 40 가운데
   await page.mouse.click(p.x, p.y); await frames2(page);
   expect(await page.evaluate((wid) => window._activeFrame?.id === wid || document.getElementById(wid).classList.contains('selected'), g.wId), '[전제] 진짜 클릭 = 감싼 틀 고름').toBe(true);
-  await clickOff(page);
+  await clickOff(page, '#ss-grid-bbg-off-self');   // 네갭 53605ae03 — 감싼 틀 자기 패널 끄기 단추
   expect({ wrapped: (await geo(page, s.host)).wrapped }, 'BG15 감싼 틀 걷힘').toEqual({ wrapped: false });
   await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
   expect((await page.evaluate(() => window.getSerializedCanvas())) === ser0, 'BG15 켜기 전 저장 바이트(패딩 40 은 감싼 틀 키라 함께 걷힘)').toBe(true);
