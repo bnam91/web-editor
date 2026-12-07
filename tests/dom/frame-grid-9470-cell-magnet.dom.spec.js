@@ -23,7 +23,7 @@ async function scene(page, { zoom = 100, two = false, jc = null } = {}) {
     await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
     const id = window.addFrameGrid({ cols: 2, rows: 1, colGap: 16, rowGap: 16, cellPad: 16 }); const h = document.getElementById(id);
     const cells = [...h.children].filter((k) => window.isFrameGridCell(k));
-    const put = (k, fn, nid) => { window.deselectAll(); window._activeFrame = cells[k]; const before = new Set(c.querySelectorAll('.text-block, .shape-block')); fn(); const n = [...c.querySelectorAll('.text-block, .shape-block')].find((e) => !before.has(e)); n.id = nid; return n; };
+    const put = (k, fn, nid) => { window.deselectAll(); window.selectSection(sec); window._activeFrame = cells[k]; const before = new Set(c.querySelectorAll('.text-block, .shape-block')); fn(); const n = [...c.querySelectorAll('.text-block, .shape-block')].find((e) => !before.has(e)); n.id = nid; return n; };
     put(0, () => window.addTextBlock('body', { content: '자석 글' }), 'tA').style.width = '120px';
     if (two) put(0, () => window.addTextBlock('body', { content: '둘째 글' }), 'tA2').style.width = '120px';
     put(1, () => window.addShapeBlock('rectangle'), 'tall').style.height = '360px';
