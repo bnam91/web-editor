@@ -175,6 +175,9 @@ async function exportHTMLFile() {
   // #16: 참고이미지 연결(data-ref-links)은 ScratchPadDB 참조 «기획 메타» — export엔 그 DB가 없어 死참조.
   //   배송본에서 제거(저장 경로 serializeCleanRoot에선 유지 → 로드 복원 가능).
   clone.querySelectorAll('[data-ref-links]').forEach(el => el.removeAttribute('data-ref-links'));
+  /* 현빈 13137 · 지디 98 ⓓ 덧 — 그리드 호스트 data-height 최소 높이를 내보내기 «사본»에만 인라인으로(바깥 브라우저 = 사파리 고객은 typed attr() 를 몰라
+     앱 CSS 규칙 .frame-block[data-layout="grid"][data-height] 의 min-height 줄을 버림) · cloneNode 뒤 사본 DOM 만 · 원본 문서 손 0 · 옛 인라인 height 도 사본에서 걷음 */
+  clone.querySelectorAll('.frame-block[data-layout="grid"][data-height]').forEach((h) => { const H = parseFloat(h.dataset.height); if (H > 0) { h.style.minHeight = `${H}px`; h.style.height = ''; } });
   // 그리드=프레임모드 변환기 되돌림 표식(data-gf-* · js/frame-grid-convert.js) — 옛 줄 JSON·숨은 칸 글이 배송본에 새지 않게 걷는다(저장 경로엔 유지 → 다시 열어도 되돌리기 · 리뷰 2 ⑤ · G19 감싼 프레임 data-gf-wrap* 도 · 리뷰 G19 ②)
   clone.querySelectorAll('.frame-block[data-gf-from], .frame-block[data-gf-from] *, .frame-block[data-gf-wrap]').forEach(el => { for (const a of [...el.attributes]) if (a.name.startsWith('data-gf-')) el.removeAttribute(a.name); });
   clone.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
