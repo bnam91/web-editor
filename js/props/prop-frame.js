@@ -507,7 +507,7 @@ function _renderAutoPanel(ss) {
      ★잠그는 자: ★`tests/dom/frame-inner-fullbleed.dom.spec.js` ★FI4. */
   const isFullBleed  = ss.dataset.fullBleed === 'true';
   const _fbPadX      = effectiveSectionPadX(ss);
-  const canFullBleed = isFullBleed || _fbPadX > 0;
+  const canFullBleed = !window.isGridBbgWrap?.(ss) && (isFullBleed || _fbPadX > 0);   // 105 그리드 블럭 배경 틀 = 좌우 Padding 이 블리드를 정함(frameGridBbgBleed) → 이 스위치 끔(두 자가 갈리면 칸 폭 흔들림 · 지디 105 리뷰 · BG11)
   /* ★왜 ★꺼지나 — ★두 갈래뿐이다(★`effectiveSectionPadX` 의 ★머리말이 ★정본): ★자르는 프레임 안인데 ★그 프레임의
      ★패딩이 ★0 이거나, ★섹션 ★밖이다. ★★앞쪽이면 ★«무엇을 ★하면 ★되나»를 ★말해 줄 수 ★있다. */
   const _outerFrame  = ss.parentElement?.closest?.('.frame-block') || null;
@@ -644,7 +644,7 @@ function _renderAutoPanel(ss) {
       ${sliderRowHTML('좌우패딩', 'ss-padx-slider', 'ss-padx-num', { min: 0, max: 100, step: 2, value: padX })}${_cellParts ? '' : `
       <div class="prop-row"${canFullBleed ? '' : ' style="opacity:.55"'}>
         <span class="prop-label">패딩 제외</span>
-        <label class="prop-toggle">
+        <label class="prop-toggle"${window.isGridBbgWrap?.(ss) ? ' title="블럭 배경 틀은 좌우 여백이 패딩 제외를 정해요"' : ''}>
           <input type="checkbox" id="ss-fullbleed-toggle" ${isFullBleed ? 'checked' : ''}${canFullBleed ? '' : ' disabled'}>
           <span class="prop-toggle-track"></span>
         </label>
