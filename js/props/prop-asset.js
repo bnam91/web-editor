@@ -148,6 +148,7 @@ export function showAssetProperties(ab) {
   const showCollab = isLogoBlock(ab);
   const cp = showCollab ? collabParams(ab) : null;
   const collabOn = !!cp && cp.n >= 2;
+  const COLLAB_OFF_WHY = '콜라보를 켜면 고칠 수 있어요';
   const collabXHex = collabOn
     ? swatchHex(cp.color || getComputedStyle(ab.querySelector('.asset-collab-x') || ab).color, '#555555')
     : '#555555';
@@ -166,7 +167,7 @@ export function showAssetProperties(ab) {
       <div class="prop-row">
         ${checkHTML({ id: 'asset-collab-toggle', label: '콜라보', checked: collabOn })}
       </div>
-      ${layoutSlotNumberHTML({ id: 'asset-collab-count-num', label: '개수', value: cp.n, min: COLLAB_MIN, max: COLLAB_MAX }).replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num"${collabOn ? '' : ' title="2 이상으로 올리면 콜라보가 켜진다(1 = 꺼짐)"'}`)}${/* g1#27 — 표준어 «개수» · 꺼짐일 때 이 줄이 켜는 길 */ ''}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 셋 걷음 · id·키·범위 무변) -->
+      ${layoutSlotNumberHTML({ id: 'asset-collab-count-num', label: '개수', value: cp.n, min: COLLAB_MIN, max: COLLAB_MAX }).replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num"${collabOn ? '' : ` title="${COLLAB_OFF_WHY}"`}`).replace('id="asset-collab-count-num"', `id="asset-collab-count-num"${collabOn ? '' : ` disabled title="${COLLAB_OFF_WHY}"`}`)}${/* 219 RPQA-G1-COLLAB-01 — 콜라보 꺼짐 = 개수 칸 흐림(disabled) + 까닭 title · 켜는 길 = 위 체크 하나(shape-star-rating-num 꼴) */ ''}${/* g1#27 — 표준어 «개수» · 꺼짐일 때 이 줄이 켜는 길 */ ''}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 셋 걷음 · id·키·범위 무변) -->
       ${collabOn ? `
       ${layoutSlotNumberHTML({ id: 'asset-collab-gap-num', label: '간격', value: cp.gap, min: COLLAB_GAP_MIN, max: COLLAB_GAP_MAX })}
       ${layoutSlotNumberHTML({ id: 'asset-collab-xsize-num', label: 'X 크기', value: cp.x, min: COLLAB_X_MIN, max: COLLAB_X_MAX })}

@@ -1,5 +1,5 @@
 import { propPanel } from '../globals.js';
-import { alignBtn } from './_helpers.js';
+import { alignBtn, blockHeaderHTML } from './_helpers.js';
 import { typoAlignOffRowHTML } from './prop-text-template.js';   // 12777 R15 — Typography «Text alignment» 흐림 줄 한 벌
 import { renderPanel, sec } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222)
@@ -12,7 +12,19 @@ import { detectMix } from './prop-text-mix-detect.js';
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { fillSectionHTML, wireFillSection, fillKindOf, fillHiddenOf, fillSetHidden } from './_fill-section.js';   // F6-3 여러 고름 Fill
 import { isStickerUnit as _isStickerUnit, overlayUnitOf as _overlayUnitOf } from '../overlay-unit.js';   /* 248 — 단위 명부 한 벌 */
+/* 137 B15 — 여러 고름 머리 아이콘 한 벌(freeLayout 판 네모 넷 · 떠 있는·흐름 판도 같은 꼴 · 머리 풀 구조 icon+info) */
+const MSP_ICON = `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
+            <rect x="1" y="1" width="4" height="4" rx="0.5"/>
+            <rect x="7" y="1" width="4" height="4" rx="0.5"/>
+            <rect x="1" y="7" width="4" height="4" rx="0.5"/>
+            <rect x="7" y="7" width="4" height="4" rx="0.5"/>
+          </svg>`;
 const MSP_TALIGN_WHY = '여러 개를 고르면 글 정렬을 한 번에 바꿀 수 없어요 — 하나씩 골라 바꿔 주세요';
+/* 125 B2 — 떠 있는·흐름 여러 고름 Appearance(Opacity) · 대상 = freeLayout 판 opBlocks 와 같은 가름(고른 블럭 자신 · 래퍼면 안의 .selected) · 이력 한 칸(change) */
+const _msOpTargets = (list) => list.map((w) => (w.classList.contains('selected') ? w : w.querySelector('.selected')) || w);
+const _msOpHTML = (list) => { const v = _mixedOrValue(_msOpTargets(list).map((b) => window.readBlockOpacity?.(b) ?? 100)); return appearanceSectionHTML({ prefix: 'msp', op: { value: v, mixed: v === 'mixed' } }); };
+const _msOpWire = (list) => { const t = _msOpTargets(list); wireAppearanceSection({ op: { numberId: 'msp-opacity', apply: (v) => t.forEach((b) => window.setBlockOpacity?.(b, v)),
+  commit: () => { window.pushHistory?.('멀티셀렉 불투명도'); window.scheduleAutoSave?.(); } } }); };
 
 /* ═══════════════════════════════════
    FREELAYOUT MULTI-SELECT PANEL
@@ -269,22 +281,7 @@ export function showFreeLayoutMultiSelPanel() {
 
   /* ★U3(right-panel-unify) — 옛 Position / Size 절을 Position(X·Y)·Size(W·H)로, Spacing·Align 은 Layout 한 절로. */
   renderPanel(null, {
-    header: `
-      <div class="prop-block-label">
-        <div class="prop-block-icon">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
-            <rect x="1" y="1" width="4" height="4" rx="0.5"/>
-            <rect x="7" y="1" width="4" height="4" rx="0.5"/>
-            <rect x="1" y="7" width="4" height="4" rx="0.5"/>
-            <rect x="7" y="7" width="4" height="4" rx="0.5"/>
-          </svg>
-        </div>
-        <div class="prop-block-info">
-          <span class="prop-block-name">${wrappers.length}개 선택됨</span>
-          <span class="prop-breadcrumb">freeLayout 멀티셀렉</span>
-        </div>
-      </div>
-`,
+    header: blockHeaderHTML({ icon: MSP_ICON, name: `${wrappers.length}개 선택됨`, crumb: 'freeLayout 멀티셀렉' }),   // 137 B15 — 손짠 머리 → 공용 blockHeaderHTML(글·아이콘 그대로)
     sections: [
       sec('appearance', appearanceSectionHTML({ prefix: 'msp', op: { value: opVal, mixed: opVal === 'mixed' } })),   // A4 Opacity — 다르면 Mixed(빈 값 · data-empty="invalid")
       /* 표준 Position — X/Y = 부품 liveXY(다르면 Mixed = 빈 값 + data-empty=invalid · FigCraft number_field_mixed) · 숫자 칸 id msp-x/y 무변 · 배선 = 아래 Enter/blur 그대로 */
@@ -455,15 +452,9 @@ export function showOverlayMultiSelPanel(units = getSelectedOverlayUnits(), anch
   const _ovXY = (f) => _mixedOrValue(_ovGs.map((g) => Math.round(g[f])));
   const _ovPos = _ovGs && { xId: 'msp-x', yId: 'msp-y', x: _ovXY('x'), y: _ovXY('y'), xMixed: _ovXY('x') === 'mixed', yMixed: _ovXY('y') === 'mixed' };
   renderPanel(null, {
-    header: `
-      <div class="prop-block-label">
-        <div class="prop-block-info">
-          <span class="prop-block-name">${n}개 선택됨</span>
-          <span class="prop-breadcrumb">떠 있는 블럭 — 서로 맞춤</span>
-        </div>
-      </div>
-`,
-    sections: [sec('layout', `
+    header: blockHeaderHTML({ icon: MSP_ICON, name: `${n}개 선택됨`, crumb: '떠 있는 블럭 — 서로 맞춤' }),   // 137 B15 — 공용 머리
+    sections: [sec('appearance', _msOpHTML(units)),   // 125 B2 — 표준 Appearance A4 Opacity(freeLayout 판과 같은 꼴 · 다르면 Mixed)
+      sec('layout', `
       <div class="prop-row" style="gap:3px;justify-content:space-between;">
         ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { 'data-ov-align': 'left' }, base: 'msp-align-btn' })}
         ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', attrs: { 'data-ov-align': 'hcenter' }, base: 'msp-align-btn' })}
@@ -481,6 +472,7 @@ export function showOverlayMultiSelPanel(units = getSelectedOverlayUnits(), anch
       sec('fill', _fm ? _fm.html : '')],   // F6-3
   });
   _fm?.wire();
+  _msOpWire(units);
   if (_ovPos) ['x', 'y'].forEach((f) => {   // 0.9.14 MULTISEL-FLOAT-POSITION-01 — Enter/blur = 고른 것 모두에 · 이력 한 칸(freeLayout 갈래와 같은 꼴)
     const input = propPanel.querySelector(`#msp-${f}`);
     const apply = () => {
@@ -723,15 +715,9 @@ export function showFlowMultiSelPanel() {
 
   /* ★U3(right-panel-unify) — 정렬·분배 = Layout · 글자 크기 = Typography(텍스트가 있을 때만 — 옛 display:none 절 대신 «없는 절»). */
   renderPanel(null, {
-    header: `
-      <div class="prop-block-label">
-        <div class="prop-block-info">
-          <span class="prop-block-name">${blocks.length}개 선택됨</span>
-          <span class="prop-breadcrumb">블록 멀티선택 · 정렬/분배</span>
-        </div>
-      </div>
-`,
+    header: blockHeaderHTML({ icon: MSP_ICON, name: `${blocks.length}개 선택됨`, crumb: '블록 멀티선택 · 정렬/분배' }),   // 137 B15 — 공용 머리
     sections: [
+      sec('appearance', _msOpHTML(blocks)),   // 125 B2 — 표준 Appearance A4 Opacity
       sec('layout', `
       <div class="prop-row">
         <span class="prop-label">정렬</span>
@@ -762,6 +748,7 @@ export function showFlowMultiSelPanel() {
     panel: 'std',   // ★366 T 72 — 표준 절 순서 + 마지막 절 끝 16(typography_v1.8 · CSS data-order 꼬리 std) · 이 패널만
   });
   _fm?.wire();
+  _msOpWire(blocks);
 
   propPanel.querySelectorAll('.prop-align-btn[data-align]').forEach(btn => {
     btn.addEventListener('click', () => _applyFlowAlign(blocks, btn.dataset.align));
