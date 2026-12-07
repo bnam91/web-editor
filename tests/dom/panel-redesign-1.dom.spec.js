@@ -184,6 +184,7 @@ test('P4 텍스트 패널 절 순서 Position → Size → Padding(정렬 = Typo
 test('P12 텍스트 타입 7칸 — 두 줄 · 칸마다 왼 테두리 · 넘침 0 · H3 로 바꾸기', async ({ page }) => {
   const errs = await scene(page);
   const id = await open(page, 'text-block', 'addTextBlock');
+  await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · ad894f04b) — Type 띠(kind) = Component 탭
   const r = await page.evaluate(() => {
     const g = document.getElementById('txt-kind-group'), bs = [...g.children];
     return { n: bs.length, rows: new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size,
@@ -411,6 +412,7 @@ test('P15 Type 띠 — 이름표 아래 · 머리 없음 · 7칸 · 게이트 �
   const { loadSectionSpec, readPanel, judgePanel } = require('./_panel-sections.js');
   const errs = await scene(page);
   await open(page, 'text-block', 'addTextBlock');
+  await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · ad894f04b) — Type 띠(kind) = Component 탭(띠 폭·칸 수를 보이는 쪽에서)
   const r = await page.evaluate(() => {
     const band = document.getElementById('type-section'), box = band?.parentElement;
     const titles = [...document.querySelectorAll('#panel-right .prop-sec-title-text')].map((t) => t.textContent.trim());
@@ -418,6 +420,7 @@ test('P15 Type 띠 — 이름표 아래 · 머리 없음 · 7칸 · 게이트 �
   });
   expect(r, '★Type 띠').toMatchObject({ inHeader: true, band: true, n: 7, type: false });
   expect(r.w, '★띠 폭 = 이름표 폭(시안 212)').toBe(r.lw);
+  await rpTabIf(page, 'design');   // ★기대 바뀜(366 C 차례 5) — 게이트 판정은 처음 보기(Design) 그대로
   const SPEC = loadSectionSpec();
   expect(judgePanel(await readPanel(page, SPEC), SPEC), '게이트 판정').toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -521,6 +524,8 @@ test('P17b 반전 — ⌘Z/⌘⇧Z · 복사-붙여넣기 · ⌘D · 저장→�
 /* Q17 · Q20 — 다른 블럭 회전 줄(시안 v10 이 그린 블럭): 각도 칸만(슬라이더 0) · 반전 → host transform scale · 각도 바꿔도 반전 유지 · 다시 열기 켜짐.
  *   CTL prd1-q17-render.patch(모달 렌더러의 반전 다시 붙이기 삭제) → 모달 칸 빨강(다시 그린 뒤 반전이 사라진다) */
 const { rosterOf } = require('./_block-roster-294.js');
+/* ★기대 바뀜(366 C 차례 5 · 근거 = pos f41843736 comp 절 Design 숨김 · ad894f04b kind 띠 Design 숨김 · C5 e840b7d31 합침 · 탑 차례 5 ②) — comp 칸(kind 띠·content)은 Component 탭 · 탭 줄 없는 패널엔 아무 일 0 */
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
 /* ★기대 바뀜(기준판 통일 261122 · 실측): 이 표는 SECTION_BLOCK_TYPE_SEL 파생이라 ⑴ .frame-block 이 없고(프레임은 «그릇»이라 명부 밖) ⑵ .icon-block 의 앱 입구는 addIconifyBlock(이름·svg·크기 인자 · 이름 규칙 add<종>Block 밖)
    — 689f11401 에서도 같은 칸이 빨강이었다(가지 안 낡음). ⇒ 두 종만 입구를 적어 준다(나머지는 표 그대로) */
 /* ★기대 바뀜(기준판 통일 261122 · 실측): 템플릿 «몸»(HTML)은 electronAPI.saveTemplateCanvas 로 따로 간다 — 하네스는 electronAPI 를 «null 만 돌려주는» 대리로 두어 몸이 어디에도 안 남았다(689f11401 에서도 빨강) ⇒ 저장·읽기만 메모리 대리로(앱이 실제로 넘긴 HTML 을 잰다) */
