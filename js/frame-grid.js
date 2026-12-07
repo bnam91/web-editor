@@ -449,8 +449,8 @@ export function frameGridUnmerge(cell) {
 const _AUTO_NAME = /^(칸 \d+·\d+|[A-Z]+•\d+)$/;   // 지디 99 ⓐⓓ — 옛 «칸 r·c» + 새 «A•1» 둘 다 자동 이름(박혀 저장된 것도 읽을 때 지금 자리로 다시 매김 · 옛 문서 다시 쓰기 0)
 /* 현빈 13168 106 ③ — [+] 로 생긴 끝 행(열)이 바로 앞 행(열)을 베낌: 행 = track 높이 + 칸 꾸밈 · 열 = 칸 꾸밈(열 너비는 ③ 평균 규칙 그대로) · 칸 안 내용도 베낌(옛 그리드 [+] 와 같게 · 지디 106)
    꾸밈 = 칸 인라인 꾸밈 style + 같은 뜻 dataset(배경·패딩·모서리·정렬·테두리) · 합친 칸(span)은 건너뜀 */
-const _CELL_DECO_CSS = ['background', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent', 'alignItems', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
-const _CELL_DECO_DS = ['bg', 'justifyContent', 'alignItems', 'radius', 'padding', 'paddingX', 'paddingY', 'border', 'borderColor', 'borderWidth'];
+const _CELL_DECO_CSS = ['background', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent', 'alignItems', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
+const _CELL_DECO_DS = ['bg', 'bgOpacity', 'bgImg', 'bgImgEmpty', 'bgSize', 'bgPos', 'borderStyle', 'justifyContent', 'alignItems', 'radius', 'padding', 'paddingX', 'paddingY', 'border', 'borderColor', 'borderWidth'];
 function _copyPrevTrack(host, axis) {
   const g = readFrameGrid(host), row = axis === 'row', n = row ? g.rows.length : g.cols.length;
   if (n < 2) return;
@@ -463,6 +463,8 @@ function _copyPrevTrack(host, axis) {
     if (!src || !dst) continue;
     _CELL_DECO_CSS.forEach((k) => { dst.style[k] = src.style[k]; });
     _CELL_DECO_DS.forEach((k) => { if (src.dataset[k] != null) dst.dataset[k] = src.dataset[k]; else delete dst.dataset[k]; });
+    /* 미카사 121 X3 — 배경 불투명은 CSS 변수 + 클래스로 그림(save-load.js 열기 복원 꼴) → 같이 베낌 · 'background' 줄임말이 낱 값을 '' 로 읽던 것은 위 목록 낱 값으로 */
+    dst.style.setProperty('--frame-bg-opacity', src.style.getPropertyValue('--frame-bg-opacity')); dst.classList.toggle('has-bg-opacity', src.classList.contains('has-bg-opacity')); if (dst.classList.contains('has-bg-opacity')) window.syncFrameBgVars?.(dst);
     /* 지디 106 X3 확인 — 옛 그리드 [+] 는 내용까지 베낌(grid-block.js:4139-4144 copyCell(…, false) = 꾸밈 + lines · :4184-4189 새 행 = 직전 행 칸) → 칸 안 블럭도 베낌 · id 는 붙이기와 같은 _freshId(:590) */
     if (!dst.children.length) [...src.children].forEach((ch) => { const cl = ch.cloneNode(true); if (cl.id) cl.id = _freshId(cl.id); cl.querySelectorAll('[id]').forEach((e) => { e.id = _freshId(e.id); }); dst.appendChild(cl); });
     /* 베낀 블럭 묶기 — 붙이기(frameGridPasteCells)와 같은 꼴 · ⛔rebindAll 금지(이력을 처음부터 다시 세워 ⌘Z 가 못 되돌림) */
