@@ -231,7 +231,7 @@ test('G7 옛 그리드 무변 — frame-grid.js 를 뺀 판과 옛 grid-block �
 /* G8 클릭 깊이 = 두 겹(옛 그리드 «블럭 → 줄»과 같은 겹 수) — 칸은 덮개를 자기 몫으로 안 갖는다(css 덮개 규칙의 칸 예외 · P1.5 ①).
  *   프레임 규칙(현빈 B안 261107: 한 번 = 프레임 · 더블클릭 = 진입+자식)을 따른다 ⇒ 누름 = 호스트 · 더블클릭 = 칸 안 글자(칸 겹을 건너뛴다).
  *   양성대조(srv 실측 261124): 칸 예외를 뗀 판(e9a65d6f9 의 css)이면 더블클릭이 «칸»에서 멈춘다(글자까지 세 겹). */
-test('G8 클릭 깊이(12248 ⓐ #1·#4 · 지디 261203) — 누름 = 칸 안 글자 · 더블클릭 = 바로 편집(옛: 누름 = 호스트 · 더블클릭 = 글자 고름)', async ({ page }) => {
+test('G8 클릭 깊이(9470 ①(현빈 12784 · 지디 261207 · 12248 ⓐ 뒤집음)) — 누름 = 호스트 · 더블클릭 = 글자 고름(편집 아님) · 12248 ⓐ 의 «누름 = 칸 안 글자 · 더블클릭 = 바로 편집» 을 옛 기대로 되돌림', async ({ page }) => {
   const errs = await fresh(page);
   const id = await page.evaluate(() => {
     const id = window.addFrameGrid({ cols: 2, rows: 1, cellPad: 16 }); const h = document.getElementById(id);
@@ -254,13 +254,12 @@ test('G8 클릭 깊이(12248 ⓐ #1·#4 · 지디 261203) — 누름 = 칸 안 �
   await page.mouse.click(pt.x, pt.y);
   await page.waitForFunction(() => !!document.querySelector('#canvas .selected:not(.section-block)'));
   const first = await picked();
-  if (!first.includes('text')) console.log('DBG G8', JSON.stringify({ pt, pre, post: await page.evaluate(() => window.__g8R()), ev: await page.evaluate(() => window.__g8), first }));   // 블럭 고름 = 부모 칸에도 표식(block-drag.js:188-199 앱 공용) ⇒ 글자 있음 · 호스트 없음
-  expect(first, '첫 누름 = 칸 안 글자(12248 ⓐ #1 · 옛 기대 = 호스트)').toContain('text');
-  expect(first, '첫 누름 ≠ 호스트').not.toContain('host');
+  if (JSON.stringify(first) !== '["host"]') console.log('DBG G8', JSON.stringify({ pt, pre, post: await page.evaluate(() => window.__g8R()), ev: await page.evaluate(() => window.__g8), first }));
+  expect(first, '첫 누름 = 호스트(9470 ① · 12248 ⓐ 기대 = 칸 안 글자)').toEqual(['host']);
   pt = await at();
   await page.mouse.dblclick(pt.x, pt.y);
   await page.waitForFunction(() => !!document.querySelector('#canvas .editing') || !!document.activeElement?.isContentEditable).catch(() => {});
   expect(await picked(), '더블클릭 뒤에도 글자').toContain('text');
-  expect(await page.evaluate(() => !!document.querySelector('#canvas .editing') || !!document.activeElement?.isContentEditable), '더블클릭 = 바로 편집(12248 ⓐ #4 · 옛 기대 = 고름만)').toBe(true);
+  expect(await page.evaluate(() => !!document.querySelector('#canvas .editing') || !!document.activeElement?.isContentEditable), '더블클릭 = 고름만(9470 ⓑ (가) · 12248 ⓐ 기대 = 바로 편집)').toBe(false);
   expect(errs).toEqual([]);
 });

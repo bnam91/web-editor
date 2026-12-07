@@ -54,19 +54,19 @@ async function hostPicked(page, s) {   // 그리드 고르기 = ⓐ 길(틈 한 
   expect(await picked(page, s), '[전제] 그리드 고름').toEqual(['host']);
 }
 
-test('R1 ① 칸 직속 이미지 한 번 클릭 = 그 이미지(칸 아님)', async ({ page }) => {
+test('R1 ① 칸 직속 이미지 첫 클릭 = 그리드 전체(9470 ①(현빈 12784 · 지디 261207 · 12248 ⓐ 뒤집음) · 칸 직속 투명은 R5 두 번째 클릭이 지킴)', async ({ page }) => {
   const s = await scene(page);
   await press(page, await mid(page, 'iA'), 'iA');
-  const got = await picked(page, s);
-  if (!got.includes('iA')) console.log('DBG R1', JSON.stringify(got));
-  expect(got).toContain('iA');
+  expect(await picked(page, s), '첫 클릭 = 호스트(옛 12248 ⓐ 기대 = 그 이미지)').toEqual(['host']);
   expect(s.errs).toEqual([]);
 });
 
-test('R2 ① 칸 직속 아이콘 한 번 클릭 = 그 아이콘(칸 아님)', async ({ page }) => {
+test('R2 ① 칸 직속 아이콘 첫 클릭 = 그리드 전체 · 두 번째 클릭 = 그 아이콘(9470 ①(현빈 12784 · 지디 261207 · 12248 ⓐ 뒤집음))', async ({ page }) => {
   const s = await scene(page);
   await press(page, await mid(page, 'kB'), 'kB');
-  expect(await picked(page, s)).toContain('kB');
+  expect(await picked(page, s), '첫 클릭 = 호스트(옛 12248 ⓐ 기대 = 그 아이콘)').toEqual(['host']);
+  await press(page, await mid(page, 'kB'), 'kB');
+  expect(await picked(page, s), '두 번째 클릭 = 그 아이콘(칸 아님)').toContain('kB');
   expect(s.errs).toEqual([]);
 });
 

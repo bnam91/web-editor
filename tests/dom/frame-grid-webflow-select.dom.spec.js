@@ -49,20 +49,17 @@ const pt = {
 const hitOwn = (page, p, s) => page.evaluate(({ x, y, s }) => document.elementFromPoint(x, y) === document.getElementById(s.host), { ...p, s });   // 틈 = 칸 밖 · 호스트 제 자리
 const pickOnly = (page, id) => page.evaluate((id) => { window.deselectAll(); const k = document.getElementById(id); k.classList.add('selected'); window._activeFrame = k; window.showFrameProperties(k); }, id);
 
-test('W1 #1 칸 안 블럭 한 번 클릭 = 그 블럭(호스트 아님)', async ({ page }) => {
+test('W1 #1 칸 안 블럭 한 번 클릭 = 그리드 전체(9470 ①(현빈 12784 · 지디 261207 · 12248 ⓐ 뒤집음))', async ({ page }) => {
   const s = await scene(page); const p = await pt.text(page, 'tA');
   await page.mouse.click(p.x, p.y); await frames2(page);
-  // 블럭을 고르면 그 부모 프레임(여기선 칸)에도 .selected 표식이 붙는다 = 앱 공용 규칙(block-drag.js:188-199 _restoreParentFrameSelected) ⇒ 잼 = 블럭 있음 · 호스트 없음
-  const got = await picked(page, s);
-  expect(got, '블럭 고름').toContain('tA');
-  expect(got, '호스트 아님').not.toContain('host');
+  expect(await picked(page, s), '첫 클릭 = 호스트(옛 12248 ⓐ 기대 = 그 블럭)').toEqual(['host']);
   expect(s.errs).toEqual([]);
 });
 
-test('W2 #2 칸 빈 곳 한 번 클릭 = 그 칸', async ({ page }) => {
+test('W2 #2 칸 빈 곳 한 번 클릭 = 그리드 전체(9470 ①(현빈 12784 · 지디 261207 · 12248 ⓐ 뒤집음))', async ({ page }) => {
   const s = await scene(page); const p = await pt.cellCorner(page, s.c0);
   await page.mouse.click(p.x, p.y); await frames2(page);
-  expect(await picked(page, s)).toEqual(['cell:0']);
+  expect(await picked(page, s), '첫 클릭 = 호스트(옛 12248 ⓐ 기대 = 그 칸)').toEqual(['host']);
   expect(s.errs).toEqual([]);
 });
 
@@ -74,11 +71,11 @@ test('W3 #3 [지킴] 칸 사이 틈 한 번 클릭 = 그리드', async ({ page }
   expect(s.errs).toEqual([]);
 });
 
-test('W4 #4 칸 안 글 더블클릭(아무것도 안 고른 채) = 바로 편집', async ({ page }) => {
+test('W4 #4 칸 안 글 더블클릭(아무것도 안 고른 채) = 그 글 고름 · 편집 아님(9470 ⓑ (가) · 지디 261207 · 12248 ⓐ 뒤집음)', async ({ page }) => {
   const s = await scene(page); const p = await pt.text(page, 'tA');
   await page.mouse.dblclick(p.x, p.y); await frames2(page);
   expect(await picked(page, s)).toContain('tA');
-  expect(await editing(page), '편집 켜짐').toBe(true);
+  expect(await editing(page), '편집 아님(옛 12248 ⓐ 기대 = 바로 편집 · 편집은 그다음 더블클릭·Enter)').toBe(false);
   expect(s.errs).toEqual([]);
 });
 
@@ -111,12 +108,12 @@ test('W6 #6 [지킴] 틈 더블클릭 = 지금 그대로(실측 953e1b1b2: 그�
   expect(s.errs).toEqual([]);
 });
 
-test('W7 #7 칸 속 중첩 프레임 한 번 클릭 = 그 프레임', async ({ page }) => {
+test('W7 #7 칸 속 중첩 프레임 한 번 클릭 = 그리드 전체(9470 ①(현빈 12784 · 지디 261207 · 12248 ⓐ 뒤집음))', async ({ page }) => {
   const s = await scene(page);
   expect(s.nf, '[전제] 칸 2 안 중첩 프레임').toBe(true);
   const p = await pt.nf(page);
   await page.mouse.click(p.x, p.y); await frames2(page);
-  expect(await picked(page, s)).toEqual(['nF']);
+  expect(await picked(page, s), '첫 클릭 = 호스트(옛 12248 ⓐ 기대 = 그 프레임)').toEqual(['host']);
   expect(s.errs).toEqual([]);
 });
 

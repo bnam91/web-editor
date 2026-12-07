@@ -3,8 +3,8 @@
  *   R1 직전 행 px 높이 → 새 행 같은 px
  *   R2 새 행 칸 꾸밈 = 바로 위 칸(같은 열)의 바탕·안쪽 여백·둥글기(dataset·인라인) · 새 칸 안 블럭 0 · 자리 dataset(gr·gc·span) 은 제 자리 · ⌘Z 한 번 = 행 하나
  *   R3 직전 행 auto(내용 높이) → 새 빈 행도 그 그려진 높이(옛은 줄을 베껴서 같은 높이였다)
- *   R4 최소 행 높이 한 값(현빈 12688 · 지디) — FRAME_GRID_CELL_MIN_H 14 → 40(옛 새 빈 행 실측 못 함 → 40) 하나를 셋이 씀:
- *      새 그리드 넣자마자 빈 행 높이 = 40 · [+] 새 빈 행 = 40 · 빈 칸 최소 = 40
+ *   R4 최소 행 높이 한 값(현빈 12688 · 지디) — FRAME_GRID_CELL_MIN_H 14 → 40 → 72(9470 ③ 지디 261207 · 8 배수 · 옛 기본 칸 본문 두 줄) 하나를 셋이 씀:
+ *      새 그리드 넣자마자 빈 행 높이 = 72 · [+] 새 빈 행 = 72 · 빈 칸 최소 = 72
  *   R5 옛 문서(칸 min-height:14px 로 저장된 그리드)를 열면(캔버스에 넣고 rebindAll) 바이트 0 — 로드 때 안 고침(D1)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/frame-grid-add-row-inherit.dom.spec.js */
 const { test, expect } = require('@playwright/test');
@@ -81,13 +81,13 @@ test('R3 직전 행 auto(내용 높이) → 새 빈 행도 그 그려진 높이'
   expect(s.errs).toEqual([]);
 });
 
-test('R4 새 그리드 넣자마자 빈 행 = 40 · [+] 새 빈 행 = 40(한 상수)', async ({ page }) => {
+test('R4 새 그리드 넣자마자 빈 행 = 72 · [+] 새 빈 행 = 72(한 상수 · 9470 ③)', async ({ page }) => {
   const s = await scene(page, { pad: 0, gapH: 0 });   // 빈 칸 · 안쪽 여백 0
   const h0 = (await look(page, s.host)).cells.find(k => k.gr === 0).h;
-  expect(h0, 'R4 새 그리드 빈 행 높이').toBe(40);
+  expect(h0, 'R4 새 그리드 빈 행 높이').toBe(72);
   await plusRow(page, s.host);
   const n = (await look(page, s.host)).cells.find(k => k.gr === 1);
-  expect(n.h, 'R4 [+] 새 빈 행 높이').toBe(40);
+  expect(n.h, 'R4 [+] 새 빈 행 높이').toBe(72);
   expect(s.errs).toEqual([]);
 });
 

@@ -18,7 +18,8 @@ import { makeFrameBlock } from './block-factory.js';
 
 export const FRAME_GRID_MAX = 8;            // 열·행 상한 — 옛 그리드와 같다(D6 «같은 기능»). 칸당 블럭·깊이 한도는 1단계 측정 뒤.
 export const FRAME_GRID_GAP_MAX = 200;      // 옛 GRID_GAP_MAX 와 같다. 음수 간격은 P3(변환) 결정 — 1단계는 0 이상만.
-export const FRAME_GRID_CELL_MIN_H = 40;    // 빈 칸·새 그리드 빈 행·[+] 새 행 최소 높이 한 값(현빈 12688 · 옛 새 빈 행 실측 못 함 → 40 · 옛 14 = GRID_EMPTY_CELL_MIN_H) — 옛 문서의 14px 는 로드 때 안 고침(D1)
+export const FRAME_GRID_CELL_MIN_H = 72;    // 빈 칸·새 그리드 빈 행·[+] 새 행 최소 높이 한 값(현빈 12688 → 9470 ③ 지디 261207 · 8 배수 · 옛 기본 칸 실측 35.2 본문 한 줄 → 두 줄 · 옛 14 = GRID_EMPTY_CELL_MIN_H) — 옛 문서의 14·40px 는 로드 때 안 고침(D1)
+export const FRAME_GRID_NEW_GAP = 24;       // 처음 넣을 때(opts 없음 = 단추) 칼럼·행 간격 — 옛 GRID_DEFAULTS.gap(grid-block.js:71 · _gridGaps 가 둘 다 legacy gap) · 현빈 9470 ② · 12788
 
 const TRACK_RE = /^(\d+(?:\.\d+)?)(fr|px)$/;
 
@@ -892,10 +893,10 @@ export function frameGridInsertTarget(frame) {
 }
 
 /** ★명시 입구(1단계 유일 · 숨김) — 고른 섹션의 넣기 자리에 새 그리드. 반환 = 호스트 id | null. */
-export function addFrameGrid(opts = {}) {
+export function addFrameGrid(opts) {
   const sec = window.getSelectedSection?.();
   if (!sec) { window.showNoSelectionHint?.(); return null; }
-  const host = makeFrameGrid(opts);   // 잘못된 크기는 여기서 던진다 — pushHistory 전에
+  const host = makeFrameGrid(opts ?? { colGap: FRAME_GRID_NEW_GAP, rowGap: FRAME_GRID_NEW_GAP });   // opts 준 호출(시험·MCP·변환)은 바이트 0   // 잘못된 크기는 여기서 던진다 — pushHistory 전에
   window.pushHistory?.();
   insertAfterSelected(sec, host);
   [host, ...host.children].forEach(f => window.bindFrameDropZone?.(f));
