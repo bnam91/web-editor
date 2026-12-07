@@ -110,22 +110,27 @@ test('S3b 호스트 오른쪽 끝 = 오른쪽 패널 근처 · 열 [+] ∩ #pane
   expect(errs).toEqual([]);
 });
 
-/* S3c — 미카사 121 120 ③ 덧(실앱 5px 겹침) · 네갭 87f80641c·2330620a9 구멍 = [+] 처음 자리가 툴바 «밖»(아래)이라 막는 상자 목록에 안 듦 · 대성 261208 · 바탕 688a01057
-   줌 150% · 호스트 아래 끝이 하단 툴바 아래 끝보다 아래(호스트 위 끝은 툴바 위 끝보다 위) → 행 [+] ∩ #floating-panel = 0 · 호스트 안 · 진짜 클릭 맞힘(행 +1) */
-test('S3c 줌 150% · 그리드 아래 끝 > 하단 툴바 아래 끝 · 행 [+] ∩ 하단 툴바 = 0 · 호스트 안쪽 · 진짜 클릭 맞힘', async ({ page }) => {
+/* S3c — 미카사 121 120 ③ 덧(/tmp/GRADE-121-ng9470.md 25행: 줌 150 · 행 [+] y 867~885 · 툴바 828~872 = 5px 겹침) · 네갭 87f80641c·2330620a9 구멍 · 대성 261208 · 바탕 688a01057
+   판38 판정: 옛 S3c(호스트 아래 = 툴바 아래 + 40)는 옮겨도 툴바 아래 + 16 = 겹침 0 → 고침 전에도 초록(증명 실패)
+   네갭 계산(대성 전달): 행 [+] 처음 y = 호스트 아래 끝 + 6 · 옮김 = 보이는 캔버스 밖이거나 툴바·패널 겹칠 때만 · 옮긴 자리 = min(호스트 아래 끝, 보이는 캔버스 아래 끝) − 24
+     · 미카사 = 처음 자리 897 이 보이는 캔버스 밖 → 옮김 → 툴바 안으로(고침 전 툴바는 처음 자리와 안 겹쳐 막는 상자 목록에 안 듦)
+   장면: 줌 150 · 호스트 아래 끝 = 툴바 아래 끝 + 16(12~20 창) · [전제] 처음 자리(호스트 아래 + 6) > 툴바 아래 · 처음 자리 + 18 > 보이는 캔버스 아래(옮김 섬) · 옮긴 자리(min − 24)가 툴바 안(고침 전 겹침)
+   단언 뜻 그대로: 실제 [+] ∩ 툴바 = 0 · 호스트 안 · 진짜 클릭 맞힘(행 +1) · 누름 점 = 실제 [+] 가운데 */
+test('S3c 줌 150% · 호스트 아래 끝 = 툴바 아래 + 16 · [+] 처음 자리 보이는 캔버스 밖(미카사 121 꼴) · 행 [+] ∩ 툴바 = 0 · 호스트 안쪽 · 진짜 클릭 맞힘', async ({ page }) => {
   const { errs, host } = await gridScene(page, { width: 1440, height: 900 });
-  const near = await page.evaluate(async (host) => {
-    window.applyZoom?.(150); const h = document.getElementById(host);
-    h.dataset.gridRows = JSON.stringify([{ s: '240px' }, { s: '240px' }]); window.applyFrameGrid(h);   // 차림 — 줌 150 에서 툴바 위·아래 끝을 다 걸칠 높이
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const t = document.getElementById('floating-panel').getBoundingClientRect();
-    const sc = h.closest('#canvas-wrap, .canvas-wrap') || document.scrollingElement; sc.scrollTop += h.getBoundingClientRect().bottom - (t.bottom + 40);   // 호스트 아래 끝 = 툴바 아래 끝 + 40
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const b = h.getBoundingClientRect(); return { ht: Math.round(b.top), hb: Math.round(b.bottom), tt: Math.round(t.top), tb: Math.round(t.bottom), vh: innerHeight };
+  const nat = await page.evaluate(async (host) => {
+    window.applyZoom?.(150); const h = document.getElementById(host); h.dataset.gridRows = JSON.stringify([{ s: '240px' }, { s: '240px' }]); window.applyFrameGrid(h);
+    const raf = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); await raf();
+    const t = document.getElementById('floating-panel').getBoundingClientRect(), sc = h.closest('#canvas-wrap, .canvas-wrap') || document.scrollingElement;
+    sc.scrollTop += h.getBoundingClientRect().bottom - (t.bottom + 16); await raf();
+    const hb = h.getBoundingClientRect().bottom, ht = h.getBoundingClientRect().top, cr = sc.getBoundingClientRect(), cvb = cr.top + sc.clientTop + sc.clientHeight;
+    const first = hb + 6, moved = Math.min(hb, cvb) - 24;
+    return { hb: Math.round(hb), ht: Math.round(ht), tt: Math.round(t.top), tb: Math.round(t.bottom), cvb: Math.round(cvb), first: Math.round(first), moved: Math.round(moved) };
   }, host);
   await settle(page);
-  expect({ below: near.hb > near.tb, topAbove: near.ht < near.tt - 60 }, `[전제] 호스트 아래 끝 > 툴바 아래 끝 · 위 끝은 툴바 위 ${JSON.stringify(near)}`).toEqual({ below: true, topAbove: true });
+  expect({ hbWin: nat.hb - nat.tb >= 12 && nat.hb - nat.tb <= 20, firstBelowBar: nat.first > nat.tb, firstOffCanvas: nat.first + 18 > nat.cvb, movedIntoBar: nat.moved < nat.tb && nat.moved + 18 > nat.tt, hostTopAbove: nat.ht < nat.tt - 60 },
+    `[전제] 미카사 121 꼴(네갭 계산) ${JSON.stringify(nat)}`).toEqual({ hbWin: true, firstBelowBar: true, firstOffCanvas: true, movedIntoBar: true, hostTopAbove: true });
   const { r, grew } = await plusCheck(page, host, 'row', '#floating-panel');
-  expect({ area: r.area, inHost: r.inHost, hits: r.hits, grew }, `S3c [+] ${JSON.stringify(r.add)} · 툴바 ${JSON.stringify(r.bar)} · 호스트 ${JSON.stringify(r.host)}`).toEqual({ area: 0, inHost: true, hits: true, grew: true });
+  expect({ area: r.area, inHost: r.inHost, hits: r.hits, grew }, `S3c [+] ${JSON.stringify(r.add)} · 툴바 ${JSON.stringify(r.bar)} · 호스트 ${JSON.stringify(r.host)} · 계산 ${JSON.stringify(nat)}`).toEqual({ area: 0, inHost: true, hits: true, grew: true });
   expect(errs).toEqual([]);
 });
