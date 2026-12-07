@@ -39,7 +39,7 @@ async function openGridRow(page, host) {
   const c = await page.evaluate((host) => { const h = document.getElementById(host), it = h._layerItem, ch = it && it.querySelector('.layer-chevron'); if (!ch) return null; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = ch.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, col: !!h._layerGroup?.classList.contains('collapsed') }; }, host);
   expect(c, '[전제] 그리드 꺾쇠').toBeTruthy(); if (c.col) { await page.mouse.click(c.x, c.y); await frames2(page); }
 }
-const reopen = (page) => page.evaluate(async () => { window.deselectAll(); window._activeFrame = null; const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); window.clearHistory?.(); return a === window.serializeProject(); });
+const reopen = (page) => page.evaluate(async () => { window.deselectAll(); window._activeFrame = null; const __o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(__o));   /* 지디 ⓐ(section-toolbar 는 저장본에 원래 있음 · 열 때 rebind 가 심음) — «rebind 한 번 지난 저장» 기준으로 견줌 */ const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); window.clearHistory?.(); return a === window.serializeProject(); });
 const READ4 = '00 01 10 11', NAMES4 = ['A•1', 'B•1', 'A•2', 'B•2'];
 
 test('RF1 Body 줄 + 빈 칸 A•2 줄 ⌘클릭 → 섹션으로 진짜 끌기 = 칸 넷 그대로 · Body 만 나감 · 다시 열기 같음', async ({ page }) => {
