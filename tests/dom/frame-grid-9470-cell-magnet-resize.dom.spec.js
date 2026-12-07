@@ -22,9 +22,9 @@ async function scene(page) {
     await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
     const id = window.addFrameGrid({ cols: 2, rows: 1, colGap: 16, rowGap: 16, cellPad: 16 }); const h = document.getElementById(id);
     const cells = [...h.children].filter((k) => window.isFrameGridCell(k));
-    window.deselectAll(); window._activeFrame = cells[0]; const b0 = new Set(c.querySelectorAll('.asset-block')); window.addAssetBlock(null);
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = cells[0]; const b0 = new Set(c.querySelectorAll('.asset-block')); window.addAssetBlock(null);
     const a = [...c.querySelectorAll('.asset-block')].find((e) => !b0.has(e)); a.id = 'aX'; a.style.width = '150px'; a.style.height = '100px'; a.style.marginLeft = ''; a.style.marginRight = ''; a.style.alignSelf = 'center';   // 가로 가운데 · 칸 세로 기본 center → 네 변 다 칸 테두리에서 멂
-    window.deselectAll(); window._activeFrame = cells[1]; const s0 = new Set(c.querySelectorAll('.shape-block')); window.addShapeBlock('rectangle'); [...c.querySelectorAll('.shape-block')].find((e) => !s0.has(e)).style.height = '360px';
+    window.deselectAll(); window.selectSection(sec); window._activeFrame = cells[1]; const s0 = new Set(c.querySelectorAll('.shape-block')); window.addShapeBlock('rectangle'); [...c.querySelectorAll('.shape-block')].find((e) => !s0.has(e)).style.height = '360px';
     window.rebindAll({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.(); window.pushHistory?.();
     h.scrollIntoView({ block: 'center', behavior: 'instant' });
     return { host: id, a: cells[0].id };
