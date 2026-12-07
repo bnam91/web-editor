@@ -177,7 +177,8 @@ export function panelTabsHTML(hasComp, tab = 'design') {
 let _tabBlock = null, _tab = 'design';
 function mountPanelTabs(block, sections) {
   const has = panelHasComp(sections);
-  if (block !== _tabBlock) { _tabBlock = block; _tab = 'design'; }
+  const tabKey = block?.id || block;   // 같은 블럭 다시 그림(⌘Z 복원 = 새 요소 · 같은 id)은 탭 그대로 · 다른 블럭 = Design(366 C 차례 5 · l4b M2)
+  if (tabKey !== _tabBlock) { _tabBlock = tabKey; _tab = 'design'; }
   if (!has) _tab = 'design';
   const lab = propPanel.querySelector('.prop-block-label');
   if (lab) lab.insertAdjacentHTML('afterend', panelTabsHTML(has, _tab)); else propPanel.insertAdjacentHTML('afterbegin', panelTabsHTML(has, _tab));
