@@ -874,7 +874,14 @@ function _renderAutoPanel(ss) {
     const host = ss.parentElement;
     const _do = (label, fn) => { window.ensureHistoryCheckpoint?.(label + ' 전'); const r = fn(); window.pushHistory?.(label);
       if (r && r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
-      showFrameProperties(ss); };
+      /* 레드팀 F4 — 넓어진 합치기는 누른 칸을 지우고 다른 칸(anchor · frame-grid.js frameGridMerge)이 남는다 ⇒ 남은 칸을 고르고 그 패널 · 같으면 옛 그대로 */
+      const to = r && r.anchor && r.anchor !== ss && r.anchor.isConnected ? r.anchor : ss;
+      if (to !== ss) {
+        window.deselectAll?.();
+        const sec = to.closest('.section-block'); if (sec) { sec.classList.add('selected'); window.syncLayerActive?.(sec); }
+        to.classList.add('selected'); window._activeFrame = to; window.highlightBlock?.(to, to._layerItem);
+      }
+      showFrameProperties(to); };
     document.getElementById('ss-gcell-merge-right')?.addEventListener('click', () => _do('칸 합치기', () => window.frameGridMerge(host, _gcell.r, _gcell.c, _gcell.r + _gcell.rs - 1, _gcell.c + _gcell.cs)));
     document.getElementById('ss-gcell-merge-down')?.addEventListener('click', () => _do('칸 합치기', () => window.frameGridMerge(host, _gcell.r, _gcell.c, _gcell.r + _gcell.rs, _gcell.c + _gcell.cs - 1)));
     document.getElementById('ss-gcell-unmerge')?.addEventListener('click', () => _do('칸 풀기', () => window.frameGridUnmerge(ss)));
