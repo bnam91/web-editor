@@ -23,8 +23,10 @@ async function scene(page, { cols = 2, zoom = 100, fr = null } = {}) {
     document.getElementById(id).scrollIntoView({ block: 'center' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     return id;
   }, { cols, fr });
-  const b = await page.evaluate((host) => { const r = document.getElementById(host).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, host);
-  await page.mouse.click(b.x + 12, b.y + b.h / 2); await frames2(page); await page.mouse.click(b.x + 12, b.y + b.h / 2); await frames2(page);
+  /* 줌 200% 에서도 누를 점이 화면 안 — 첫 칸을 화면 가운데로 뒤 그 칸 가운데(srv e4fd7fdbf Q4 200% [전제] 빨강 · 옛: 호스트 왼 +12 = 화면 밖) */
+  const b = await page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gc === 0); k.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const r = k.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, host);
+  await frames2(page);
+  await page.mouse.click(b.x, b.y); await frames2(page); await page.mouse.click(b.x, b.y); await frames2(page);
   expect(await page.evaluate((host) => window._activeFrame?.dataset.gridCell === 'true' && window._activeFrame.parentElement.id === host, host), '[전제] 진짜 클릭 두 번 = 칸 고름(거터 섬)').toBe(true);
   return { errs, host };
 }
