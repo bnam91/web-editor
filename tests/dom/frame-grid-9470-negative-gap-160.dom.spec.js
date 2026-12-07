@@ -1,0 +1,72 @@
+/* frame-grid-9470-negative-gap-160.dom.spec.js — 현빈 13160 · 시트 0.9.15 NEWGRID-NEGATIVE-GAP-01 · 대성 261208 · 빨강 = 샤샤(13086) · 고침 = 네갭
+ *   열·행 간격 −50 까지(옛 grid-block.js:202·206 MIN −50 · 새 frame-grid.js:47 _gap = Math.max(0, …) 가 막음)
+ *   G1 그리드 고르고 패널 열 간격 숫자 칸(#ss-grid-colgap) 진짜 입력 −50 = 저장 data-grid-col-gap −50 · 슬라이더 min ≤ −50 · 값 −50
+ *   G2 그리기: 두 칸이 50px 겹침(B 왼 − A 오른 = −50 ±1) · 행도 같음(행 간격 −50 → 아래 칸 위 − 위 칸 아래 = −50)
+ *   G3 Figma 내보내기(buildFigmaExportJSON): 그리드 노드 칸 자식 x 사이 = −50(±1)
+ *   G4 옛 0 이상 값 무변: 간격 16 = 저장 16 · 그림 16(지킴)
+ *   ⚠«핸들 끌기 음수»: 새 그리드엔 간격 손잡이 코드가 안 보임(js grep 0) → 손잡이 자리 알려 주면 덧 · «칸 선·바깥 선 겹칠 때 그림»: 선 켠 차림 판정 오면 덧
+ *   고름 = 칸 빈 곳 진짜 클릭(9470 ① 첫 = 그리드) · ⛔고정 대기 0 */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
+
+const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
+  Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
+
+async function scene(page, { colGap = 16, rowGap = 16, rows = 1 } = {}) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  const host = await page.evaluate(async ({ colGap, rowGap, rows }) => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); window.deselectAll(); window.selectSection(c.querySelector('.section-block')); window._activeFrame = null;
+    const id = window.addFrameGrid({ cols: 2, rows, colGap, rowGap, cellPad: 8 });
+    window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
+    document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' });
+    return id;
+  }, { colGap, rowGap, rows });
+  await settle(page);
+  return { errs, host };
+}
+const cellsAt = (page, host) => page.evaluate((host) => [...document.getElementById(host).children].filter((k) => window.isFrameGridCell(k)).sort((a, b) => (a.dataset.gr - b.dataset.gr) || (a.dataset.gc - b.dataset.gc))
+  .map((k) => { const r = k.getBoundingClientRect(), s = r.width / k.offsetWidth; return { l: r.left / s, r: r.right / s, t: r.top / s, b: r.bottom / s, gr: +k.dataset.gr, gc: +k.dataset.gc }; }), host);
+async function pickGrid(page, host) {
+  const cid = await page.evaluate((host) => document.getElementById(host).children[0].id, host);
+  const r = await waitStableRect(page, `#${cid}`); await page.mouse.click(r.cx, r.cy); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true);
+}
+async function typeGap(page, ax, v) {
+  const box = page.locator(`#ss-grid-${ax}gap`); expect(await box.count(), `[전제] 패널 ${ax} 간격 숫자 칸`).toBe(1);
+  await box.scrollIntoViewIfNeeded(); await box.click({ clickCount: 3 }); await page.keyboard.type(String(v)); await page.keyboard.press('Enter'); await frames2(page);
+}
+
+test('G1 패널 열 간격 숫자 칸 진짜 입력 −50 = 저장 −50 · 슬라이더 min ≤ −50 · 값 −50', async ({ page }) => {
+  const s = await scene(page); await pickGrid(page, s.host);
+  await typeGap(page, 'col', -50);
+  const got = await page.evaluate((host) => { const sl = document.getElementById('ss-grid-colgap-slider'); return { ds: document.getElementById(host).dataset.gridColGap, min: sl ? Number(sl.min) : null, sv: sl ? Number(sl.value) : null }; }, s.host);
+  expect({ ds: got.ds, minOk: got.min != null && got.min <= -50, sv: got.sv }, `G1 ${JSON.stringify(got)}`).toEqual({ ds: '-50', minOk: true, sv: -50 });
+  expect(s.errs).toEqual([]);
+});
+test('G2 열·행 간격 −50(진짜 입력) = 칸이 50px 겹쳐 그려짐', async ({ page }) => {
+  const s = await scene(page, { rows: 2 }); await pickGrid(page, s.host);
+  await typeGap(page, 'col', -50); await typeGap(page, 'row', -50);
+  const k = await cellsAt(page, s.host), A = k.find((x) => x.gr === 0 && x.gc === 0), B = k.find((x) => x.gr === 0 && x.gc === 1), C = k.find((x) => x.gr === 1 && x.gc === 0);
+  expect({ col: Math.round(B.l - A.r), row: Math.round(C.t - A.b) }, 'G2 겹침(캔버스 px)').toEqual({ col: -50, row: -50 });
+  expect(s.errs).toEqual([]);
+});
+test('G3 열 간격 −50 · Figma 내보내기 칸 자식 x 사이 = −50', async ({ page }) => {
+  const s = await scene(page); await pickGrid(page, s.host); await typeGap(page, 'col', -50);
+  const gap = await page.evaluate((host) => { const j = window.buildFigmaExportJSON(null); let hit = null;
+    const walk = (n) => { if (!n || hit) return; const b = n.block || n; if (b && b.id === host && Array.isArray(b.children)) { const cs = b.children.filter((c) => c.block && c.block.noClip).sort((a, z) => a.x - z.x); if (cs.length >= 2) hit = cs[1].x - (cs[0].x + (cs[0].w || cs[0].block.width)); }
+      (b.children || n.children || []).forEach(walk); (n.sections || []).forEach(walk); };
+    (Array.isArray(j) ? j : [j]).forEach(walk); return hit; }, s.host);
+  expect(gap != null, '[전제] 내보내기에 그리드 칸 자식 둘').toBe(true);
+  expect(Math.round(gap), 'G3 내보내기 칸 사이').toBe(-50);
+  expect(s.errs).toEqual([]);
+});
+test('G4 옛 0 이상 값 무변 — 간격 16 = 저장 16 · 그림 16(지킴)', async ({ page }) => {
+  const s = await scene(page, { colGap: 16 });
+  const k = await cellsAt(page, s.host);
+  expect({ ds: await page.evaluate((h) => document.getElementById(h).dataset.gridColGap, s.host), gap: Math.round(k[1].l - k[0].r) }, 'G4').toEqual({ ds: '16', gap: 16 });
+  expect(s.errs).toEqual([]);
+});
