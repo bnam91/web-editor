@@ -85,8 +85,10 @@ test('D7-1 ★★★고침 — ★탈출 «전»에 내보내도 ★캡처가 �
   expect(s.fail).toBeUndefined();
   /* ⛔여기서 ★await 를 ★넣지 ★않는다 — ★MutationObserver 가 ★돌 틈을 ★주면 ★창이 닫힌다.
      ★그래서 ★선택과 ★캡처를 ★★한 evaluate 안에서 ★이어 붙인다. */
+  /* 366 L+P — 모듈은 «앞» evaluate 에서 받아 둔다: 같은 evaluate 안 await import 가 bea132bbd 뒤 Intel ×20 에서 8/20 «Execution context destroyed»(앞 판 20/20) · 선택↔clone 사이 await 0 은 그대로 */
+  await page.evaluate(async () => { window.__d7cs = await import('/js/io/capture-safety.js'); });
   const r = await page.evaluate(async () => {
-    const m = await import('/js/io/capture-safety.js');   /* ★먼저 받아 둔다(이 await 가 창을 닫을 수 있다) */
+    const m = window.__d7cs;
     const b = document.querySelector('.gradient-block');
     const sec = b && b.closest('.section-block');
     if (!b || !sec) return { fail: '블럭/섹션이 없다' };
