@@ -3645,12 +3645,16 @@ document.addEventListener('keydown', e => {
         && el.id);
     const selBlock = _selCands.find(el => !_selCands.some(o => o !== el && el.contains(o)));
     const selSection = document.querySelector('.section-block.selected');
-    const moveTarget = selBlock
+    /* 현빈 13111 89 — 새 그리드 칸 안 블럭 = 칸 직속 자식(블럭 또는 그 row)을 칸 안 형제끼리 옮김. 옛 길은 closest('.row'/'.frame-block') 가
+       칸 자체를 집어 칸끼리 DOM 순서만 바꿈(칸 자리 = grid-row/column 이라 캔버스 무변 · 레이어만 바뀜) */
+    const _gcell = selBlock && !selBlock.dataset?.gridCell ? selBlock.parentElement?.closest('[data-grid-cell="true"]') : null;
+    const _inCell = _gcell ? [..._gcell.children].find((ch) => ch.contains(selBlock)) : null;
+    const moveTarget = _inCell || (selBlock
       ? (selBlock.classList.contains('gap-block') || selBlock.classList.contains('frame-block')
           ? selBlock
           // row 없으면 frame-block fallback — text-block이 frame-block 직접 자식 케이스 등
           : (selBlock.closest('.row') || selBlock.closest('.frame-block') || selBlock))
-      : selSection;
+      : selSection);
     if (moveTarget) {
       e.preventDefault();
       const parent = moveTarget.parentElement;
