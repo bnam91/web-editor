@@ -13,6 +13,9 @@ const _expandedRowGroupIds = new Set();
 
 /* P1.5 ⑵-b — 그리드 호스트·칸 접힘(layer-panel-items.js makeLayerFrameItem)이 «펼친 적 있나»를 묻는 문. */
 window._layerGroupExpanded = (id) => _expandedRowGroupIds.has(id);
+/* 현빈 13111 ⑤ · 대성 판정 (가)(261208) — 프로젝트를 «열 때»(탭 열기·전환·로드 = save-load.js applyProjectData) 펼침 기억을 비움 = Figma «처음 접힘».
+   ⛔restoreSnapshot(⌘Z) 길은 안 부름 — 되돌릴 때마다 접히면 안 됨. 고름 펼침(_revealGridAncestors)은 세션 안에선 그대로 기억(Figma 와 같음). */
+window._layerFoldReset = () => { _expandedRowGroupIds.clear(); _seenRowGroupIds.clear(); };
 /* 캔버스에서 그리드 칸 안 블럭을 고르면 그 칸까지 펼친다(Figma 꼴) — 안 그린 칸이면 그때 그린다. 그 블럭의 레이어 줄을 돌려준다. */
 function _revealGridAncestors(block) {
   // 12248 ⓔ — 그리드 호스트 자신을 고르면 자기 칸 목록도 펼친다(옛: 조상만)

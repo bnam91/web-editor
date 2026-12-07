@@ -1015,6 +1015,7 @@ function healAssetsBeyondSectionEdge(root) {
 
 function applyProjectData(data) {
   _emptyByRestoreOwner = null;
+  window._layerFoldReset?.();   // 13111 ⑤ (가) — 열 때 레이어 펼침 기억 비움(처음 접힘) · ⌘Z(restoreSnapshot) 길 손 0
   /* ★[H6] 여기는 «일부러» 직접 대입으로 둔다(허용목록 — tests/unit/autosave-suppress.test.js).
    *   AutoSaveSuppress 로 바꾸면 이 창이 «부르는 쪽»(탭전환·브랜치전환·커밋복원)의 창에 중첩돼
    *   해제가 한 프레임 밀린다. 그러면 복원 직후 MutationObserver 가 «억제 안에서» 발화해
