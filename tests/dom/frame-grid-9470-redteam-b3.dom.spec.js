@@ -20,34 +20,50 @@ async function clickUntil(page, pt, id, max = 5) {   // 바깥 → 안으로 한
 }
 const cellsOf = (page, host) => page.evaluate((host) => { const h = document.getElementById(host); return h ? { n: [...h.children].filter((k) => window.isFrameGridCell(k)).length, cols: h.dataset.gridCols, rows: h.dataset.gridRows } : null; }, host);
 
-/* RF16 차림 고침(대성 261208): F9 원 재현 = F1 변형 뒤 그리드2 B•1 안에 들어간 «빈 칸»(칸 속 칸) · H8 그리드 속 그리드 아님(설계라 뺌)
-   차림 = 그리드1 의 빈 칸 하나를 그리드2 B•1(gr 0 · gc 1) 칸 안에 직접 넣음(F1 변형 결과 꼴) → 다시 열기 → 진짜 클릭(바깥 → 안 · 고를 때까지 · F9 = 두 번) → Delete
-   기대 = 지워짐 또는 막힘 + 토스트(어느 쪽인지는 네갭 한 줄 받고 좁힘) · 의심 가드 editor.js:4122 · :1575 · :5070(dataset.gridCell 만 봄 · 부모가 그 칸의 호스트인지 안 봄) */
-test('RF16 F9 칸 속 칸(다른 그리드 칸 안의 빈 칸) 다시 열기 뒤 진짜 클릭 고름 → Delete = 지워짐 또는 막힘 + 토스트(무변·말없음 아님)', async ({ page }) => {
-  const errs = await boot(page);
-  const ids = await page.evaluate(async () => {
+/* RF16 — F9 · 기대(네갭 안 · 대성 261208 · 근거 REDTEAM-FINDINGS F9): 박힌 칸 = 칸으로 안 보고 보통 프레임 · 가드 셋 editor.js:1575 · :4122 · :5070 이 dataset.gridCell 대신
+   isFrameGridCell(frame-grid.js:35 = data-grid-cell + 부모가 그리드 호스트) 을 봄 · 저장 꼴 손 0
+   차림 = F1 변형 결과 꼴(그리드1 빈 칸을 그리드2 B•1 안에 직접 넣음) → 다시 열기 → 진짜 클릭(바깥 → 안 · 고를 때까지 · F9 = 두 번) → Delete
+   단언: 박힌 칸 사라짐 · 이력 +1 · 바깥 그리드(그리드2) 칸 수 그대로 · H8 그리드 속 그리드는 설계라 뺌 */
+async function nestedScene(page) {
+  return page.evaluate(async () => {
     window.applyZoom?.(100);
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); const sec = c.querySelector('.section-block');
     window.deselectAll(); window.selectSection(sec); window._activeFrame = null; const g1 = window.addFrameGrid({ cols: 2, rows: 1, colGap: 16, rowGap: 16, cellPad: 8 });
     window.deselectAll(); window.selectSection(sec); window._activeFrame = null; const g2 = window.addFrameGrid({ cols: 2, rows: 1, colGap: 16, rowGap: 16, cellPad: 8 });
     const at = (h, gc) => [...document.getElementById(h).children].find((k) => window.isFrameGridCell(k) && k.dataset.gc === String(gc));
-    const stray = at(g1, 1), b1 = at(g2, 1); b1.appendChild(stray);   // F1 변형 결과 꼴 — 빈 칸이 다른 그리드 칸 안으로
+    const stray = at(g1, 1), b1 = at(g2, 1); b1.appendChild(stray);   // F1 변형 결과 꼴
     window.deselectAll(); window._activeFrame = null;
-    const o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o));   // 다시 열기(F9 재현 «다시 열기 →»)
+    const o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o));   // 다시 열기
     window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.(); document.getElementById(g2).scrollIntoView({ block: 'center', behavior: 'instant' });
     const s2 = document.getElementById(stray.id);
-    return { g1, g2, stray: stray.id, b1: b1.id, nested: !!(s2 && s2.parentElement?.id === b1.id && window.isFrameGridCell(s2)), h: s2 ? Math.round(s2.getBoundingClientRect().height) : 0 };
+    return { g1, g2, stray: stray.id, b1: b1.id, nested: !!(s2 && s2.parentElement?.id === b1.id && s2.dataset.gridCell === 'true'), h: s2 ? Math.round(s2.getBoundingClientRect().height) : 0 };
   });
+}
+const nCells = (page, host) => page.evaluate((host) => [...document.getElementById(host).children].filter((k) => window.isFrameGridCell(k)).length, host);
+test('RF16 F9 박힌 칸(다른 그리드 칸 안의 빈 칸) 다시 열기 뒤 진짜 클릭 고름 → Delete = 그 칸 사라짐 · 이력 +1 · 바깥 그리드 칸 수 그대로', async ({ page }) => {
+  const errs = await boot(page);
+  const ids = await nestedScene(page);
   await settle(page);
-  expect({ nested: ids.nested, h: ids.h > 0 }, `[전제] 다시 열기 뒤 칸 속 칸 남음(F9) ${JSON.stringify(ids)}`).toEqual({ nested: true, h: true });
+  expect({ nested: ids.nested, h: ids.h > 0 }, `[전제] 다시 열기 뒤 박힌 칸 남음(F9) ${JSON.stringify(ids)}`).toEqual({ nested: true, h: true });
+  const n0 = await nCells(page, ids.g2);
   const k = await page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return { cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, ids.stray);
   await clickUntil(page, k, ids.stray);
   const h0 = await page.evaluate(() => window.getHistoryTip?.().len);
   await page.keyboard.press('Delete'); await frames2(page);
-  const r = await page.evaluate((id) => { const t = document.getElementById('editor-toast'); return { gone: !document.getElementById(id), toast: !!(t && t.classList.contains('show') && t.textContent.trim()), msg: t ? t.textContent.trim().slice(0, 80) : null, hist: window.getHistoryTip?.().len }; }, ids.stray);
-  expect(r.gone || r.toast, `RF16 Delete 뒤 ${JSON.stringify({ ...r, histDelta: r.hist - h0 })}`).toBe(true);
-  if (r.gone) expect(r.hist - h0, 'RF16 지워졌으면 ⌘Z 한 칸(이력 +1)').toBe(1);
+  const r = await page.evaluate((id) => ({ gone: !document.getElementById(id), hist: window.getHistoryTip?.().len }), ids.stray);
+  expect({ gone: r.gone, hist: r.hist - h0, outer: await nCells(page, ids.g2) }, 'RF16 박힌 칸 Delete').toEqual({ gone: true, hist: 1, outer: n0 });
+  expect(errs).toEqual([]);
+});
+test('RF16b [지킴] 진짜 칸(호스트 직속) 진짜 클릭 고름 → Delete = 옛 그대로(칸 남음 · 칸 수 그대로 · 칸은 자리 editor.js:4122)', async ({ page }) => {
+  const errs = await boot(page);
+  const ids = await nestedScene(page);
+  await settle(page);
+  const n0 = await nCells(page, ids.g2);
+  const k = await cellOf(page, ids.g2, 0, 0); await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
+  await clickUntil(page, k, k.id);
+  await page.keyboard.press('Delete'); await frames2(page);
+  expect({ stays: await page.evaluate((id) => !!document.getElementById(id), k.id), n: await nCells(page, ids.g2) }, 'RF16b 진짜 칸 Delete = 옛 그대로').toEqual({ stays: true, n: n0 });
   expect(errs).toEqual([]);
 });
 
