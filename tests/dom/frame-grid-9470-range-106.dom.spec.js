@@ -129,14 +129,14 @@ test('X3 행 [+] 진짜 클릭 = 앞 줄 베끼기(track 120px · data-bg · 칸
 /* X3b·X3c — 미카사 121 덧 «X3 열 [+] 칸 배경 베낌이 데이터만 · 다시 열어야 칠해짐»(대성 261208) · 고침 네갭 3fed55913 의 짝 빨강(바탕 = 그 부모 36e6f484f)
    차림 = 열 2(gc 1) 칸에 배경 키(data-bg · 불투명) → 다시 열기 한 번(열기 복원 save-load.js:1859 dataset.bg → backgroundColor 낱 값 · :1862 bgOpacity → --frame-bg-opacity + has-bg-opacity)
    → 그리드 진짜 클릭 고름 → 열 [+] 진짜 클릭 → «다시 열기 없이» 새 열 칸 = 앞 칸과 같은 그려진 배경 */
-async function colPlusScene(page, ds) {
+async function colPlusScene(page, ds, st = {}) {   // st = 칸 인라인 낱 값(판34: bg 만 준 칸은 다시 열기 뒤에도 안 칠해짐 → 열기 복원 :1859 가 쓰는 낱 값 backgroundColor 를 차림에서 같이 씀)
   const s = await scene(page);
-  await page.evaluate(async ({ host, ds }) => {
-    const h = document.getElementById(host); [...h.children].filter((k) => window.isFrameGridCell(k) && +k.dataset.gc === 1).forEach((k) => Object.assign(k.dataset, ds));
+  await page.evaluate(async ({ host, ds, st }) => {
+    const h = document.getElementById(host); [...h.children].filter((k) => window.isFrameGridCell(k) && +k.dataset.gc === 1).forEach((k) => { Object.assign(k.dataset, ds); Object.assign(k.style, st); });
     window.deselectAll(); window._activeFrame = null;
     const o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o));   // 열기 복원 길
     window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.(); document.getElementById(host).scrollIntoView({ block: 'center', behavior: 'instant' });
-  }, { host: s.host, ds });
+  }, { host: s.host, ds, st });
   await settle(page);
   const C = await cellAt(page, s.host, 0, 0); await page.mouse.click(C.cx, C.cy); await frames2(page);
   expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true);
@@ -147,7 +147,7 @@ const paint = (page, host, c) => page.evaluate(({ host, c }) => [...document.get
 async function clickColPlus(page) { const add = await waitStableRect(page, '#ss-handles-overlay .fg-add[data-axis="col"]'); await page.mouse.click(add.cx, add.cy); await frames2(page); }
 
 test('X3b 열 [+] 진짜 클릭 = 새 열 칸 computed backgroundColor = 앞 칸(다시 열기 없이 · 열기 복원 낱 값 배경)', async ({ page }) => {
-  const s = await colPlusScene(page, { bg: '#ffeecc' });
+  const s = await colPlusScene(page, { bg: '#ffeecc' }, { backgroundColor: '#ffeecc' });   // 판34 차림 고침: 낱 값 배경 칸(열기 복원 save-load.js:1859 꼴) · [전제] 그려짐 서야 본 단언이 증명
   const prev = await paint(page, s.host, 1);
   expect(prev.every((k) => k.bg === 'rgb(255, 238, 204)'), `[전제] 앞 열 칸 배경 그려짐 ${JSON.stringify(prev)}`).toBe(true);
   await clickColPlus(page);
