@@ -64,11 +64,11 @@ test('G2 명시 입구 addFrameGrid — 섹션에 들어가고 ⌘Z 한 번에 �
   const st = await page.evaluate((id) => {
     const h = document.getElementById(id);
     return { inSec: !!h.closest('.section-inner'), kids: h.children.length,
-      layer: [...document.querySelectorAll('#layer-panel-body *')].map(e => e.childElementCount === 0 ? e.textContent.trim() : '').filter(t => t === '그리드' || /^칸 \d·\d$/.test(t)) };
+      layer: [...document.querySelectorAll('#layer-panel-body *')].map(e => e.childElementCount === 0 ? e.textContent.trim() : '').filter(t => t === 'Grid' || /^칸 \d·\d$/.test(t)) };   // 기대 바뀜: 현빈 13111 90 — 새 그리드 레이어 이름 '그리드' → 'Grid'
   }, id);
   expect(st.inSec).toBe(true);
   expect(st.kids).toBe(6);
-  expect(st.layer, '레이어 패널 — 「그리드」 한 줄').toContain('그리드');
+  expect(st.layer, '레이어 패널 — 「Grid」 한 줄(현빈 13111 90)').toContain('Grid');
   await page.evaluate(() => window.undo());
   expect(await page.evaluate((id) => !document.getElementById(id), id), '⌘Z 한 번 = 그리드째 빠진다').toBe(true);
   expect(await page.evaluate(() => { window.selectSection(document.querySelector('.section-block')); return window.addFrameGrid({ cols: 9 }); }).catch(e => String(e)), '잘못된 크기는 넣기 전에 던진다').toMatch(/cols must be/);

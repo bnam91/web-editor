@@ -257,7 +257,7 @@ export function makeFrameGrid(opts = {}) {
   const R = rows.length, C = cols.length;
   const host = makeFrameBlock({ fullWidth: true, bg: opts.bg || 'transparent' });
   host.dataset.layout = 'grid';
-  host.dataset.layerName = '그리드';
+  host.dataset.layerName = 'Grid';   // 현빈 13111 90 — 영문 꼴(칸 = A•1) · 옛 문서 저장 이름 '그리드' 는 손 0
   host.dataset.gridCols = JSON.stringify(cols.map(s => ({ s })));
   host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
   host.dataset.gridColGap = String(_gap(opts.colGap));

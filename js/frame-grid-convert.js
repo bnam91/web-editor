@@ -538,7 +538,7 @@ const _cn = (r, c) => (typeof globalThis.frameGridCellName === 'function' ? glob
     } else if (pl.dataset.gfPlace) {
       for (const k of ['offsetX', 'offsetY']) delete block.dataset[k];   // 흐름으로 나온 그리드엔 자유 좌표 키가 뜻이 없다
     }
-    if (host.dataset.layerName && host.dataset.layerName !== '그리드') block.dataset.layerName = host.dataset.layerName;
+    if (host.dataset.layerName && !['그리드', 'Grid'].includes(host.dataset.layerName)) block.dataset.layerName = host.dataset.layerName;
     root.renderGridBlock(block);
     if (placed) for (const q of placed) { const v = pl.style.getPropertyValue(q); if (v && !(q === 'width' && freeTarget && block.dataset.gridWidth !== undefined)) block.style.setProperty(q, v); }   // 자유 프레임 폭은 그리드 폭 모델이 그림 · stack 은 stackW 파생 폭 그대로
     root.ensureHistoryCheckpoint?.();
