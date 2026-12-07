@@ -13,13 +13,15 @@
  *  G2 기본 바이트 같음 — 범위 밖 Fill 블럭 · 409④ 셋 · Fill 없는 범위 블럭 = 패널 HTML 핀과 같음 · 범위 Fill 블럭 = Fill 절 밖 패널 HTML 핀과 같음
  *  G4 저장 바뀜 0 — 범위 Fill 블럭 섹션 저장 HTML(serializeSectionClone · 패널 열기만) = 핀과 같음
  *  G5 옛 문서(키 없는 에셋) 패널 열기 = 저장 바이트 0 · [양성대조] ＋ = 바뀜(12303ⓐ «칸·저장 0»)
- *  핀 = ba7c24565(열차 · F 없음 · T b2b071df5 + 공용 접기 48ae1cdfd) · 같은 런·같은 크로미움에 pinnedBoot 로 띄움 · 장면·씨앗 = comp-tab-scope.dom.spec.js 그대로
+ *  핀 = 50641d899(F 없는 지금 꼴 = 열차 8248fc076 + L+P 51d1f1179) · 같은 런·같은 크로미움에 pinnedBoot 로 띄움 · 장면·씨앗 = comp-tab-scope.dom.spec.js 그대로
  *  고정 대기 0 — 패널 멈춤 = rAF 두 번 HTML 같음(expect.poll) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, pinnedBoot } = require('./_root-harness.js');
-/* 핀 = 열차 ba7c24565(F 없음 · 366 T b2b071df5 · 공용 접기 48ae1cdfd 포함 · 이 가지 역사 안) — F 후보 머리 = 이 열차 merge(f8099b692)라 F 몫만 차.
+/* 핀 = 50641d899(L+P 51d1f1179 × 열차 8248fc076 · F 없음 · 이 가지 역사 안) — 머리 89e4ac69a = F f8e4a26ab × 50641d899 라 F 몫만 차.
+   옛 핀 ba7c24565 는 L+P·열차 뒤 바뀜(Position 접힘 end-slot · 절 순서 · Layout 슬라이드 단추 · kind data-order 등)을 F 차로 셈 → G2 빨강 26(261207 합본 C 2dad989e1 · F q3).
+   ⚠ 핀은 «F 뺀 같은 판»이어야 함 — 열차가 또 패널을 바꾸면 그 F 없는 머리로 옮김.
    옛 핀 둘(4d5fa12d2 + T 상태만 ff1b14a29 · 667e37f6c)은 핀 판마다 상태 일부만 돌아 섹션 번호가 어긋남(G2 «Section 13 · 핀 Section 1») → 판 하나에 모든 상태. */
-const PIN = 'ba7c24565';
+const PIN = '50641d899';
 const STATES = [
 ['01','text-h1',"addTextBlock('h1')",'text-block'],['02','text-h2-heading',"addTextBlock('h2')",'text-block'],
 ['03','text-h3',"addTextBlock('h3')",'text-block'],['04','text-body',"addTextBlock('body')",'text-block'],
