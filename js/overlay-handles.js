@@ -362,6 +362,10 @@ function _onHandleMouseDown(e, ss, dir) {
   const isFullWidth = ss.dataset.fullWidth === 'true';
   /* 대조표 #1 — 새 그리드 호스트는 fullWidth 여도 높이를 «행 track» 이 먹는다(쥔 때 그려진 행 높이에서 비례 · 호스트 height 는 안 씀 · frame-grid.js frameGridScaleRows) */
   const _fgRows0 = window.isFrameGridHost?.(ss) ? getComputedStyle(ss).gridTemplateRows.split(/\s+/).map(parseFloat).filter(Number.isFinite) : null;
+  /* 98 2차 덧(KN1) — data-height 가 있는 그리드 호스트: 쥘 때 min-height 를 잠깐 풀어 stretch 뺀 행(_fgRowsNat)과 그때 호스트 높이(_fgContentH)를 잼 */
+  let _fgRowsNat = null, _fgContentH = 0;
+  if (_fgRows0 && +ss.dataset.height > 0) { const mh = ss.style.minHeight; ss.style.minHeight = '0px';
+    _fgRowsNat = getComputedStyle(ss).gridTemplateRows.split(/\s+/).map(parseFloat).filter(Number.isFinite); _fgContentH = ss.offsetHeight; ss.style.minHeight = mh; }
 
   // ── 그룹 리사이즈: 자식을 비례 스케일 (피그마식). data-group 프레임에만 적용 ──
   const isGroup = ss.dataset.group === 'true';
@@ -456,9 +460,12 @@ function _onHandleMouseDown(e, ss, dir) {
          (★`applyBlockFullBleed` 가 ★폭을 ★`calc(100% + …)` 로 ★되돌린다). ★★세로는 ★그대로 ★준다.
          ★★그건 ★★패널 ★슬라이더가 ★★이미 ★그렇게 ★동작한다 ⇒ ★★두 입구가 ★★같아진다(★그게 ★이 고침의 ★뜻이다). */
     window.applyBlockFullBleed?.(ss);
-    if (_fgRows0 && /[ns]/.test(_dirL)) {   // 그리드 호스트(전폭 여부 무관) = 행 track · 지디 98 다시: 줄일 때 data-height(최소)가 막으면 그것도 같이 내림
-      if (+ss.dataset.height > newH) ss.dataset.height = String(Math.max(0, Math.round(newH)));
-      window.frameGridScaleRows?.(ss, _fgRows0, newH - startH);
+    if (_fgRows0 && /[ns]/.test(_dirL)) {   // 그리드 호스트(전폭 여부 무관) = 행 track · 지디 98 다시
+      /* 98 2차 덧(KN1): data-height(최소) 가 있으면 내용 높이(stretch 뺀 행 합 _fgContentH) 위에선 data-height 만 옮김(행 px 안 굳음) · 그 밑으로 줄일 때만 행을 stretch 뺀 track(_fgRowsNat)에서 줄임 */
+      if (+ss.dataset.height > 0 && _fgRowsNat) {
+        if (newH >= _fgContentH) { ss.dataset.height = String(Math.round(newH)); window.applyFrameGrid?.(ss); }
+        else { ss.dataset.height = String(Math.max(0, Math.round(newH))); window.frameGridScaleRows?.(ss, _fgRowsNat, newH - _fgContentH); }
+      } else window.frameGridScaleRows?.(ss, _fgRows0, newH - startH);
     } else if (!isFullWidth && !_fgRows0) {
       ss.style.height = `${newH}px`; ss.style.minHeight = `${newH}px`; ss.dataset.height = String(newH);
     }
@@ -490,7 +497,8 @@ function _onHandleMouseDown(e, ss, dir) {
           if (s.contentEl && s.fs) s.contentEl.style.fontSize = (s.fs * fsScale).toFixed(1) + 'px';
         } else {
           const H = Math.round(s.h * sy);
-          s.el.style.height = H + 'px';
+          if (window.isFrameGridHost?.(s.el)) { s.el.dataset.height = String(H); window.applyFrameGrid?.(s.el); }   // 지디 98 2차 덧 — 그리드 호스트 = data-height → min-height
+          else s.el.style.height = H + 'px';
           /* ★J260B 월계수 높이 정본은 cells[].height — H 칸(prop-multisel)과 같이 칸·잎이 겉 상자를 따른다.
              매 틱 «쥔 때의 칸»에서 잰다: 지금 칸에서 이어 재면 [20,600] 에 닿은 비율이 끌어 되돌려도 안 돌아온다. */
           if (s.laurelCells) {
@@ -558,8 +566,9 @@ function _applyBox(s, L, T, sx, sy, fs) {
   if (s.isTextFrame) { if (s.contentEl && s.fs) s.contentEl.style.fontSize = (s.fs * fs).toFixed(1) + 'px'; }   // 글자 높이는 글자 크기가 정한다
   else {
     const H = keep(s.h, sy);
-    e.style.height = H + 'px';
-    if (e.style.minHeight) e.style.minHeight = H + 'px';
+    if (window.isFrameGridHost?.(e)) { e.dataset.height = String(H); window.applyFrameGrid?.(e); }   // 지디 98 2차 덧(KN2) — 그리드 호스트 = data-height → min-height(style.height 박으면 다음 편집에 조용히 사라짐)
+    else { e.style.height = H + 'px';
+    if (e.style.minHeight) e.style.minHeight = H + 'px'; }
     if (e.dataset.height !== undefined) e.dataset.height = String(H);
   }
   for (const k of s.kids) _applyBox(k, k.left * sx, k.top * sy, sx, sy, fs);
