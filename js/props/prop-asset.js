@@ -255,7 +255,7 @@ export function showAssetProperties(ab) {
       // 로고 콜라보(옛 「Collab」) — id 보존(asset-collab-section). X 색(asset-collab-xcolor)은 data-own 으로 Collab 소유
       sec('special', collabSection, { title: 'Collab', id: 'asset-collab-section' }),
       // SLIDE-FX-COLOR-REVEAL-01 — GIF 움직임(컬러 리빌) 입구 · 슬라이드·그리드와 같은 공용 단추(그림 없으면 GIF 패널이 저장을 막는다)
-      sec('export', animGifBtnHTML(), { id: 'asset-anim-section', std: true }),
+      sec('gif', animGifBtnHTML(), { id: 'asset-anim-section', std: true, fold: 'closed' }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(시안 gif_v1.3 자리 · 첫 접힘 · 접기 그림 = 앱 공용 ＋/−)
     ],
   });
 

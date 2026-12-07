@@ -145,7 +145,7 @@ export function showSlideProperties(block, opts = {}) {
         ${checkHTML({ id: 'sld-fullbleed', label: '패딩 제외', checked: block.dataset.fullBleed === 'true' })}
       </div>` : ''}`),
       sec('appearance', appearanceSectionHTML({ prefix: 'sld', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'sld' }) }),   // A4 Opacity(블럭) · B13 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)
-      sec('export', animGifBtnHTML(), { id: 'sld-anim-section' }),
+      sec('gif', animGifBtnHTML(), { id: 'sld-anim-section', fold: 'closed' }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(첫 접힘)
       sec('position', positionSectionHTML({ prefix: 'sld', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'sld', ialId: 'sld-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });

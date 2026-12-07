@@ -13,7 +13,7 @@
  */
 export const SECTION_ORDER = Object.freeze([
   'kind', 'content', 'position', 'size', 'layout', 'padding', 'fill',
-  'stroke', 'appearance', 'typography', 'selection', 'effects', 'special', 'template', 'export',   // selection = 섹션 «Selection Colors»(현빈 261123 섹션 보강 · Figma 꼴 · 지디 261123 Title Case)   // ★정본 v1 전체(지디 승인 · P-2): Kind → Content → Position → Layout(size·layout·padding) → Fill → Stroke → Appearance → Typography → Selection Colors → Effects → GIF → Templates → Export → [Special]   // ★공용 S5(탑 · g1#18): special 을 template 앞으로 = … Effects → GIF → [Special] → Templates → Export
+  'stroke', 'appearance', 'typography', 'selection', 'effects', 'special', 'gif', 'template', 'export',   // selection = 섹션 «Selection Colors»(현빈 261123 섹션 보강 · Figma 꼴 · 지디 261123 Title Case)   // ★정본 v1 전체(지디 승인 · P-2): Kind → Content → Position → Layout(size·layout·padding) → Fill → Stroke → Appearance → Typography → Selection Colors → Effects → GIF → Templates → Export → [Special]   // ★공용 S5(탑 · g1#18): special 을 template 앞으로 = … Effects → GIF → [Special] → Templates → Export
 ]);
 /** 절 정렬 수 — 틀 정렬·게이트 판정이 이 한 자리를 쓴다(부르는 쪽 시그니처 그대로).
  *  ★정본 v1.2(지디 120+333 판정 ⓐ 261201): … Effects → [Special] → Templates → Export(GIF 단추 포함) — 옛 v1/v1.1 «special:GIF = Effects 바로 뒤» 예외 걷음(GIF 가 Export 절로 감) */
@@ -69,6 +69,7 @@ export const SECTION_TITLE = Object.freeze({
   stroke: 'Stroke',
   effects: 'Effects',
   selection: 'Selection Colors',
+  gif: 'GIF',   // 현빈 12765 Q2 · 시안 gif_v1.3 — 어드민 애니 단추 절(Export 절 → Design 탭 표준 GIF 절 · 차례 Effects → [Special] → GIF → Templates → Export)
   export: 'Export',
   template: 'Templates',   // 현빈 261126 16:42 ⑯ «Templates 뒤에 s» — 정본 v1 순서 «Effects → GIF → Templates»(현빈 261122) 낱말 그대로
 });

@@ -16,7 +16,7 @@ const ASSET = [
   ['Width', '#asset-w-number', 'layout'], ['Height', '#asset-h-number', 'layout'], ['비율 사슬', '#asset-ratio', 'layout'],
   ['padx-toggle', '#asset-padx-toggle', 'layout'], ['칠 더하기', '#asset-fill-add', 'fill'],
   ['clip-toggle', '#asset-clip-toggle', 'layout'] ];   // 지디 ⓐ(가) — ★327 Clip content = Layout 묶음 Padding 맨 아래(Figma 꼴 · 시안 layout_v1.4~1.7 Layout 2군) · ⑨ «appearance» = 327 전 캡처
-const ASSET2 = [['checker-tone-on', '#asset-checker-tone-on', 'fill'], ['어드민 계정 단추', '#open-anim-btn', 'export']];   // 15~19(14 = 허용 목록 asset-checker-tone · export-sections-only)
+const ASSET2 = [['checker-tone-on', '#asset-checker-tone-on', 'fill'], ['어드민 계정 단추', '#open-anim-btn', 'gif']]   /* ★기대 바뀜(현빈 12765 Q2) — Export → 표준 GIF 절(std 그대로) */;   // 15~19(14 = 허용 목록 asset-checker-tone · export-sections-only)
 const STATES = [
   ['14', 'asset-standard', { asset: 'standard' }, ASSET],
   ['15', 'asset-square', { asset: 'square' }, [...ASSET, ...ASSET2]],

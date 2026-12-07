@@ -759,7 +759,7 @@ export function wireDisclosureSection(block, key, headId, bodyId, dflt = false) 
 
 /* ── 움직임 블럭 GIF 단추(0.9.13 MOTION · 슬라이드·그리드 신호등 공용) — 텍스트 패널(prop-text.js _applyAnimGate)과 같은 꼴·판정·«왜 안 눌리나» 글.
  *   노출 = animGifVisible(feature-flags.js 한 자리 · 관리자). 클래스 = 텍스트 패널 단추와 같은 prop-anim-btn(새 CSS 0).
- *   ★단추만 낸다 — 절은 부르는 쪽이 우측패널 틀로 sec('export', animGifBtnHTML()) (텍스트 패널 txt-anim-section 과 같은 Export 절 · cand3 panel-section-gate). */
+ *   ★단추만 낸다 — 절은 부르는 쪽이 우측패널 틀로 sec('gif', animGifBtnHTML(), { fold: 'closed' }) (현빈 12765 Q2 · 옛 Export 절) (텍스트 패널 txt-anim-section 과 같은 Export 절 · cand3 panel-section-gate). */
 export function animGifBtnHTML() {
   return `
       <button class="prop-anim-btn" id="open-anim-btn">

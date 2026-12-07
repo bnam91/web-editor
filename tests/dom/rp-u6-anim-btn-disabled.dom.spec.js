@@ -4,6 +4,8 @@
  * 양성대조: prop-text.js 의 showAnimGif 를 `!isOverlayTb && _animVisible()` 로 되돌리면 B1 빨강(단추·절 없음). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
+const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
 
 async function openText(page, admin) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -15,6 +17,7 @@ async function openText(page, admin) {
     window.deselectAll?.(); window.selectSection(sec); window.addTextBlock('body', { content: '글' });
     const tb = [...sec.querySelectorAll('.text-block')].pop(); window.deselectAll?.(); tb.classList.add('selected'); window.showTextProperties(tb);
   }, admin);
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼친 뒤 «보이되 안 눌림»을 잰다
   return errs;
 }
 const btn = (page) => page.evaluate(() => { const b = document.getElementById('open-anim-btn'); if (!b) return null;
