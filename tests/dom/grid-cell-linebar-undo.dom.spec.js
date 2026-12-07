@@ -76,7 +76,8 @@ test('L4 줄 고름·글 편집 뒤 블럭 고름 → «첫» 편집(열 간격)
   const r2 = await waitStableRect(page, line); await page.mouse.dblclick(r2.cx, r2.cy); await f2(page);   // 줄 고름에서 글 편집 한 번 = 꼭대기 칸이 «줄 고름»으로 찍힘(미카사 GRADE L4 는 L1~L3 뒤라 그 꼴)
   await page.keyboard.press('End'); await page.keyboard.type('L4'); await page.keyboard.press('Escape'); await f2(page);
   await page.keyboard.press('Escape'); await f2(page); await page.keyboard.press('Escape'); await f2(page);   // 사람 길 = Esc 둘 → 고름 풀림
-  await page.mouse.click(r.cx, r.cy); await f2(page);   // 블럭 진짜 클릭 1 = 블럭 고름
+  await page.evaluate((G) => document.querySelector(G).scrollIntoView({ block: "center" }), G); await f2(page);   // 글 편집 뒤 캔버스가 굴러 블럭이 창 밖(탐침 261207: top −987 · 클릭 = 빈 곳 → 고름 0) — 사람은 굴려 되돌린 뒤 누름
+  const rb = await waitStableRect(page, G); await page.mouse.click(rb.left + 4, rb.top + 4); await f2(page);   // 블럭 진짜 클릭 1 = 블럭 고름 — 칸 밖 안쪽 귀퉁이(grid-col-gap-negative-t602 openPanel 과 같은 점 · 가운데는 칸이라 줄/칸 고름 → 간격 칸 안 뜸 · 탐침 둘)
   await page.waitForSelector('#panel-right #grd-col-gap-number', { timeout: 10000 });
   expect(await st(), '[전제] 블럭 고름 = 줄바 없음 · 활성 null').toEqual({ bar: false, active: null, sel: true });
   const gap = () => page.evaluate((G) => document.querySelector(G).dataset.colGap ?? null, G);
