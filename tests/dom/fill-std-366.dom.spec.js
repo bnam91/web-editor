@@ -21,7 +21,7 @@ const { bootApp, pinnedBoot } = require('./_root-harness.js');
    옛 핀 ba7c24565 는 L+P·열차 뒤 바뀜(Position 접힘 end-slot · 절 순서 · Layout 슬라이드 단추 · kind data-order 등)을 F 차로 셈 → G2 빨강 26(261207 합본 C 2dad989e1 · F q3).
    ⚠ 핀은 «F 뺀 같은 판»이어야 함 — 열차가 또 패널을 바꾸면 그 F 없는 머리로 옮김.
    옛 핀 둘(4d5fa12d2 + T 상태만 ff1b14a29 · 667e37f6c)은 핀 판마다 상태 일부만 돌아 섹션 번호가 어긋남(G2 «Section 13 · 핀 Section 1») → 판 하나에 모든 상태. */
-const PIN = '50641d899';
+const PIN = 'e50baa5b2';   // 탑 G2 핀 기준판(지디 ⓑ) = C3 abab2480a − F merge 셋(b5334ab89 1df873854 86bed4187 revert -m 1) · 가지 top/0914-C3-minusF-pin-only-NOT-FOR-TRAIN · ⛔merge 0 · sha 글자만 · 옛 50641d899 = 아래 주석 역사
 const STATES = [
 ['01','text-h1',"addTextBlock('h1')",'text-block'],['02','text-h2-heading',"addTextBlock('h2')",'text-block'],
 ['03','text-h3',"addTextBlock('h3')",'text-block'],['04','text-body',"addTextBlock('body')",'text-block'],
