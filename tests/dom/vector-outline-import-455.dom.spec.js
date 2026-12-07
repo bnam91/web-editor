@@ -14,6 +14,8 @@
  * 길 = 진짜 클릭(벡터 고르기 · ＋) · 장면 준비만 evaluate. ⛔고정 대기 0. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · 근거 = pos f41843736 comp 절 Design 숨김 · ad894f04b kind 띠 Design 숨김 · C5 e840b7d31 합침 · 탑 차례 5 ②) — comp 칸(kind 띠·content)은 Component 탭 · 탭 줄 없는 패널엔 아무 일 0 */
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
 
 const FILL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z" fill="#000000"/></svg>';   // 칠만 · 한 경로 = P5 펜 바꿈 꼴
 
@@ -134,7 +136,7 @@ test('I5 ★칠만 펜에 외곽선 → 패스 편집으로 앵커 끌기 = 키 
   const on = await vstate(page);
   expect(!!on.key, '[전제] ＋ = 키').toBe(true);
   const n0 = await page.evaluate(() => document.getElementById('V').dataset.penNodes);
-  await page.locator('#vb-pen-edit').click();
+  await rpTabIf(page, 'component'); await expect(page.locator('#vb-pen-edit'), '★패스 편집 단추 = Component(content 절)에서 보임').toBeVisible(); await page.locator('#vb-pen-edit').click();   // ★기대 바뀜(366 C 차례 5 · f41843736 content 절 Design 숨김) — 기능 길 = Component 탭에서 보이고 눌림
   // 편집 겹은 rAF 마다 innerHTML 로 다시 그려짐 → 손잡이(boundingBox)는 떨어져 null(c87 12/20) · 같은 evaluate 안에서 지금 앵커 rect 를 잰다 · 핸들 원도 node-idx 를 가져 rect 로 좁힘
   await expect(page.locator('rect[data-node-idx="0"]'), '[전제] 패스 편집 앵커').toHaveCount(1, { timeout: 3000 });
   const bb = await page.evaluate(() => { const r = document.querySelector('rect[data-node-idx="0"]').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
