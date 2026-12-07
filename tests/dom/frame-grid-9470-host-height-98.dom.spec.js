@@ -8,7 +8,7 @@
  *   2차 리뷰(53a418ecc · /tmp/review2-98-53a418ecc.md) 비차단 덧: KN1 H=600 · 내용 작은 auto 두 행 · 아래 손잡이 1px 진짜 끌기 = 행이 stretch 높이(≈300) px 로 안 굳음
  *   KN2 그리드 + 글 여럿 고름(진짜 클릭 · ⇧클릭) 리사이즈 손잡이 진짜 끌기 = 그리드 호스트 style.height 안 박힘(data-height 꼴) · 뒤 그리드 편집(간격 진짜 입력)에도 보이는 높이 그대로
  *   KN4 패널 높이 칸 비우고 Enter = data-height 걷힘
- *   KX1~KX4(지디 ⓓ 덧 · 옛 문서 data-height 210 · 행 141+141 그대로 열고): KX1 Figma 내보내기 그리드 노드 height = 그려진 높이(인라인 210 아님) · KX2 PNG(exportSection → html2canvas 입력 엿보기) 칸 다 보임 · KX3 HTML 내보내기(exportHTMLFile) 따로 연 페이지 그리드 높이 = 그려진 · KX4 일반 프레임 data-height 300 = 높이 300 그대로(규칙 = [data-layout=grid] 한정)
+ *   KX1~KX4(지디 ⓓ 덧 · 옛 문서 data-height 210 · 행 141+141 그대로 열고): KX1 Figma 내보내기 그리드 노드 height = 그려진 높이(인라인 210 아님) · KX2 PNG(exportSection → html2canvas 입력 엿보기) 칸 다 보임 · KX3 HTML 내보내기(exportHTMLFile) 따로 연 페이지 그리드 높이 = 그려진 + 내보낸 그리드 인라인 min-height = data-height px · 일반 프레임 안 박힘 · 내보내기 전후 문서 바이트 같음 · KX4 일반 프레임 data-height 300 = 높이 300 그대로(규칙 = [data-layout=grid] 한정)
  *   KH5(네갭 캡처 판 · 대성): data-height 420 · track 100+100 · 칸 배경(칸 고름 → #ss-bg-hex) · 칸 사이 선(#ss-gl-col-w) · 바깥 선(#ss-gl-outer-w) 패널 진짜 입력으로 켤 때마다 = 호스트 style.height 빔 · min-height 420 · 다시 열기 뒤도
  *   «보이는 높이» = 호스트 내용 상자(offsetHeight − 위·아래 패딩) · 열기 = serializeProject → applyProjectData(진짜 여는 길) · 리뷰 전문 /tmp/review-98-a1cf70736.md · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
@@ -174,16 +174,22 @@ test('KX2 옛 문서 PNG 내보내기(html2canvas 입력) = 그리드 칸 다 �
   expect({ clipped: got.g[0].clipped, same: Math.abs(got.g[0].h - h) <= 1 }, `KX2 PNG 입력 그리드 ${JSON.stringify(got.g[0])} · 그려진 ${h}`).toEqual({ clipped: false, same: true });
   expect(s.errs).toEqual([]);
 });
-test('KX3 옛 문서 HTML 내보내기(exportHTMLFile) 따로 연 페이지 = 그리드 높이 = 그려진(인라인 210 에 안 잘림)', async ({ page, context }) => {
+/* KX3 덧(지디 98 a5254f0de · 대성 261208): HTML 내보내기 «사본» DOM 에서만 그리드 호스트([data-layout=grid][data-height])에 인라인 min-height:Npx · 문서 손 0(사파리 고객) */
+test('KX3 옛 문서 HTML 내보내기 = 따로 연 페이지 그리드 높이 = 그려진 · 내보낸 html 그리드 인라인 min-height = data-height px · 일반 프레임 안 박힘 · 내보내기 전후 문서 저장 바이트 같음', async ({ page, context }) => {
   const s = await oldDoc(page, { rowPx: 141, dh: 210 });
-  const h = await drawnH(page, s.host);
+  const fid = await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    window.addFrameBlock(); const F = [...sec.querySelectorAll('.frame-block:not([data-text-frame])')].filter((f) => f.dataset.layout !== 'grid').pop(); window.updateFrameBlock(F.id, { width: 400, height: 300 }); window.deselectAll(); return F.id; });
+  await settle(page);
+  const h = await drawnH(page, s.host), ser0 = await page.evaluate(() => window.serializeProject());
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
   const html = require('fs').readFileSync(await dl.path(), 'utf8');
+  const ser1 = await page.evaluate(() => window.serializeProject());
+  expect(ser1 === ser0, 'KX3 내보내기 전후 문서 저장 바이트 같음(사본만 · 원본 손 0)').toBe(true);
   const p2 = await context.newPage(); await p2.setViewportSize({ width: 1500, height: 1100 }); await p2.setContent(html, { waitUntil: 'load' });
-  const eh = await p2.evaluate((host) => { const g = document.getElementById(host); return g ? g.offsetHeight : null; }, s.host);
+  const eh = await p2.evaluate(({ host, fid }) => { const g = document.getElementById(host), f = document.getElementById(fid); return g ? { h: g.offsetHeight, gmh: g.style.minHeight, fmh: f ? f.style.minHeight : null } : null; }, { host: s.host, fid });
   await p2.close();
   expect(eh != null, '[전제] 내보낸 HTML 에 그리드 호스트(id 같음)').toBe(true);
-  expect({ same: Math.abs(eh - h) <= 1, not210: Math.abs(eh - 210) > 1 }, `KX3 내보낸 HTML 그리드 높이 ${eh} · 그려진 ${h}`).toEqual({ same: true, not210: true });
+  expect({ same: Math.abs(eh.h - h) <= 1, not210: Math.abs(eh.h - 210) > 1, gridMinH: eh.gmh, frameMinH: eh.fmh }, `KX3 ${JSON.stringify(eh)} · 그려진 ${h}`).toEqual({ same: true, not210: true, gridMinH: '210px', frameMinH: '' });
   expect(s.errs).toEqual([]);
 });
 test('KX4 일반 프레임(그리드 아님) data-height 300 = 높이 300 그대로(규칙 [data-layout=grid] 한정 · data-height 손 0)', async ({ page }) => {
