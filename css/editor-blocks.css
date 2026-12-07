@@ -1869,8 +1869,7 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 #ss-handles-overlay > .grd-headband:hover { border-color: var(--ui-accent-primary); color: var(--ui-accent-primary); }
 #ss-handles-overlay > .grd-headband.is-dragging { opacity: var(--ui-disabled-opacity); cursor: grabbing; }
 #ss-handles-overlay > .grd-headband-drop { background: var(--sel-color); }
-/* 12690 — 새 그리드 머리띠(.fg-band · frame-grid.js) 고름 = 선택색(옛 머리띠 hover 와 같은 어법 · 토큰만) */
-#ss-handles-overlay > .grd-headband.fg-band-on { background: var(--sel-color-fill); border-color: var(--sel-color); color: var(--sel-color); }
+/* ~~12690 새 그리드 머리띠 고름 = 머리띠 칠(.fg-band-on)~~ → 12795(지디 261207) 옛 범위 꼴: 그 줄 칸 상자 .grd-range-rect(아래 · frame-grid.js .fg-range) · 머리띠 칠 걷음 */
 /* 12671·12793(현빈 · 지디 261207) — 새 그리드 [+] = 옛 그리드 ＋(#grd-plus-layer > .grd-add-btn 바로 위) 검정 꼴 · 토큰만 · 자리·크기는 JS 인라인 그대로
    (border-box = 테두리를 18 안에 · 현빈이 파랑으로 하라 하면 background·color 두 줄만 선택색·흰 글로) */
 #ss-handles-overlay > .fg-add {

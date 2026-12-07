@@ -502,7 +502,7 @@ test('V3 머리띠 눌러 고르고 ⌫ — 그 열 지움(내용 있으면 알�
   await pickHost(page, s.host);
   let b = (await bands(page)).filter(x => x.ax === 'col');
   await page.mouse.click(b[0].cx, b[0].cy);
-  await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay .fg-band.fg-band-on'));
+  await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay > .fg-range'));   // 12795 — 고름 표지 = 머리띠 칠 → 옛 범위 상자
   await page.keyboard.press('Delete');
   const a = await page.evaluate(({ host }) => ({ cols: window.readFrameGrid(document.getElementById(host)).cols.length, toast: document.body.innerText.includes('내용이 지워졌어요') }), s);
   expect(a).toEqual({ cols: 1, toast: true });
@@ -513,7 +513,7 @@ test('V3 머리띠 눌러 고르고 ⌫ — 그 열 지움(내용 있으면 알�
   await pickHost(page, s.host);
   b = (await bands(page)).filter(x => x.ax === 'col');
   await page.mouse.click(b[0].cx, b[0].cy);
-  await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay .fg-band.fg-band-on'));
+  await page.waitForFunction(() => !!document.querySelector('#ss-handles-overlay > .fg-range'));   // 12795 — 고름 표지 = 머리띠 칠 → 옛 범위 상자
   await page.keyboard.press('Delete');
   expect(await page.evaluate(({ host }) => ({ cols: window.readFrameGrid(document.getElementById(host)).cols.length, toast: document.body.innerText.includes('마지막 열') }), s)).toEqual({ cols: 1, toast: true });
   expect(s.errs).toEqual([]);

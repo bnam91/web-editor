@@ -583,11 +583,10 @@ export function frameGridHandlesCreate(overlay, host) {
   };
   add('col'); add('row');
   /* 머리띠(옛 t3-04 U2a) — 열 = 그 열 «위» · 행 = 그 행 «왼쪽»(호스트 상자 밖 · 칸 안 누름을 안 덮는다) */
-  /* 12690(현빈 · 지디) — 꼴 = 옛 머리띠 .grd-headband 그대로(css/editor-blocks.css · 점선 --ui-divider · --ui-handle-border-w · 글 A·B / 1·2) · 고름 = .fg-band-on(같은 파일 · 선택색) */
+  /* 12690(현빈 · 지디) — 꼴 = 옛 머리띠 .grd-headband 그대로(css/editor-blocks.css · 점선 --ui-divider · --ui-handle-border-w · 글 A·B / 1·2) · 고름 = 옛 범위 상자 .grd-range-rect(12795 · frameGridHandlesPosition .fg-range) */
   const band = (axis, i, title, lab) => { const e = mk('fg-band grd-headband', axis, i, title); e.textContent = lab; e.addEventListener('mousedown', (ev) => _onBandDown(ev, host, axis, i)); };
   g.cols.forEach((_, i) => band('col', i, `${i + 1}열 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, String.fromCharCode(65 + i)));   // 열 ≤ 8 = A~H(옛 gridColLabel 과 같은 값)
   g.rows.forEach((_, i) => band('row', i, `${i + 1}행 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, String(i + 1)));
-  if (_bandSel && _bandSel.host === host) overlay.querySelector(`.fg-band[data-axis="${_bandSel.axis}"][data-i="${_bandSel.i}"]`)?.classList.add('fg-band-on');
 }
 
 export function frameGridHandlesPosition(overlay, host) {
@@ -615,10 +614,22 @@ export function frameGridHandlesPosition(overlay, host) {
     const i = +e.dataset.i, s = e.style, col = e.dataset.axis === 'col';
     const sizes = col ? t.cols : t.rows, gap = col ? t.cg : t.rg;
     const start = (sizes.slice(0, i).reduce((a, b) => a + b, 0) + i * gap) * t.k;
-    Object.assign(s, { position: 'fixed', zIndex: '97', pointerEvents: 'auto' });   // 자리·크기·z 만 인라인(옛 머리띠와 같은 관례) · 꼴 = CSS .grd-headband · 고름 = .fg-band-on
+    Object.assign(s, { position: 'fixed', zIndex: '97', pointerEvents: 'auto' });   // 자리·크기·z 만 인라인(옛 머리띠와 같은 관례) · 꼴 = CSS .grd-headband · 고름 = .fg-range 상자(12795)
     if (col) Object.assign(s, { left: (ox + start) + 'px', top: (t.r.top - BG - BT) + 'px', width: (sizes[i] * t.k) + 'px', height: BT + 'px' });
     else Object.assign(s, { left: (t.r.left - BG - BT) + 'px', top: (oy + start) + 'px', width: BT + 'px', height: (sizes[i] * t.k) + 'px' });
   });
+  /* 12795(현빈 · 지디 261207) — 고른 머리띠 = 옛 범위 꼴: 그 행/열 칸 전부를 감싼 실선 상자(.grd-range-rect 옛 토큰 · overlay-handles.js:2957 _updateGridRangeRect) · 머리띠 자신은 그대로 */
+  let rr = overlay.querySelector(':scope > .fg-range');
+  const bs = _bandSel && _bandSel.host === host ? _bandSel : null;
+  if (!bs) rr?.remove();
+  else {
+    if (!rr) { rr = document.createElement('div'); rr.className = 'grd-range-rect fg-range'; overlay.appendChild(rr); }
+    const col = bs.axis === 'col', sizes = col ? t.cols : t.rows, gap = col ? t.cg : t.rg;
+    const start = (sizes.slice(0, bs.i).reduce((a, b) => a + b, 0) + bs.i * gap) * t.k, len = (sizes[bs.i] || 0) * t.k;
+    Object.assign(rr.style, { position: 'fixed', zIndex: '96', pointerEvents: 'none' }, col
+      ? { left: (ox + start) + 'px', top: oy + 'px', width: len + 'px', height: innerH * t.k + 'px' }
+      : { left: ox + 'px', top: (oy + start) + 'px', width: innerW * t.k + 'px', height: len + 'px' });
+  }
   overlay.querySelectorAll('.fg-add').forEach((b) => {
     const s = b.style, D = 18;
     Object.assign(s, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', borderRadius: '50%', cursor: 'pointer', userSelect: 'none' });   // 자리·크기만 인라인 · 꼴 = CSS #ss-handles-overlay > .fg-add(12671 옛 ＋ 검정 꼴)
@@ -628,14 +639,14 @@ export function frameGridHandlesPosition(overlay, host) {
 }
 
 export function frameGridHandlesRemove(overlay) {
-  overlay?.querySelectorAll('.fg-gutter, .fg-add, .fg-band').forEach((e) => e.remove());
+  overlay?.querySelectorAll('.fg-gutter, .fg-add, .fg-band, .fg-range, .grd-headband-drop.fg-drop').forEach((e) => e.remove());
   _bandSel = null;
 }
 function _refreshHandles(host) {
   const ov = document.getElementById('ss-handles-overlay');
   if (!ov) return;
   const keep = _bandSel;
-  ov.querySelectorAll('.fg-gutter, .fg-add, .fg-band').forEach((e) => e.remove());
+  ov.querySelectorAll('.fg-gutter, .fg-add, .fg-band, .fg-range').forEach((e) => e.remove());
   _bandSel = keep && keep.host === host ? keep : null;
   frameGridHandlesCreate(ov, host); frameGridHandlesPosition(ov, host);
 }
@@ -645,18 +656,44 @@ let _bandSel = null;   // { host, axis, i } — 저장 안 되는 «손잡이 �
 function _onBandDown(e, host, axis, from) {
   if (e.button !== 0) return;
   e.preventDefault(); e.stopPropagation();
-  const x0 = e.clientX, y0 = e.clientY;
-  let dragging = false;
-  const onMove = (ev) => { if (!dragging && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 4) dragging = true; };
-  const onUp = (ev) => {
-    document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp);
-    if (!dragging) { _bandSel = { host, axis, i: from }; _refreshHandles(host); return; }
-    const t = _trackGeom(host), col = axis === 'col';
-    const sizes = col ? t.cols : t.rows, gap = col ? t.cg : t.rg;
+  /* 12797(현빈 · 대성 261207) — 끄는 동안 = 옛 _bandDragReorder(overlay-handles.js:2750) 그대로: 놓을 자리 선 .grd-headband-drop(:2779 · 2px GRD_BAND_DROP_T :2632 · 바탕 선택색 editor-blocks.css:1870)
+     · 자리 = 삽입 자리 경계(:2683 _grdBandSlotEdge — 사이 = 틈 가운데 · 맨 앞·맨 뒤 = 끝) · 길이 = 안쪽 통째 · 끄는 머리띠 .is-dragging · 임계 3px(:3650) · Esc = 끌기 취소(:2809 · 쓰기 0) */
+  const band = e.currentTarget, ov = band?.parentElement, col = axis === 'col';
+  const x0 = e.clientX, y0 = e.clientY, DROP_T = 2;
+  let dragging = false, slot = null, line = null;
+  const slotAt = (ev) => {
+    const t = _trackGeom(host), sizes = col ? t.cols : t.rows, gap = col ? t.cg : t.rg;
     const o = col ? t.r.left + (t.bl + t.pl) * t.k : t.r.top + (t.bt + t.pt) * t.k;
     const p = ((col ? ev.clientX : ev.clientY) - o) / (t.k || 1);
-    let slot = sizes.length;
-    for (let j = 0, acc = 0; j < sizes.length; acc += sizes[j] + gap, j++) if (p < acc + sizes[j] / 2) { slot = j; break; }
+    let k = sizes.length;
+    for (let j = 0, acc = 0; j < sizes.length; acc += sizes[j] + gap, j++) if (p < acc + sizes[j] / 2) { k = j; break; }
+    const end = (j) => sizes.slice(0, j).reduce((a, b) => a + b, 0) + Math.max(0, j - 1) * gap;   // j 째 트랙 앞까지(틈 j-1 개)
+    const edge = k === 0 ? 0 : k === sizes.length ? end(k) : end(k) + gap / 2;
+    const ox = t.r.left + (t.bl + t.pl) * t.k, oy = t.r.top + (t.bt + t.pt) * t.k;
+    const inner = (col ? t.rows : t.cols).reduce((a, b) => a + b, 0) + (col ? t.rg : t.cg) * Math.max(0, (col ? t.rows : t.cols).length - 1);
+    return { k, at: o + edge * t.k, ox, oy, len: inner * t.k };
+  };
+  const onMove = (ev) => {
+    if (!dragging) { if (Math.abs(ev.clientX - x0) < 3 && Math.abs(ev.clientY - y0) < 3) return; dragging = true; band?.classList.add('is-dragging'); }
+    const g = slotAt(ev); slot = g.k;
+    if (!ov) return;
+    if (!line) { line = document.createElement('div'); line.className = 'grd-headband-drop fg-drop'; line.dataset.axis = axis; ov.appendChild(line); }
+    line.dataset.at = String(slot);
+    Object.assign(line.style, { position: 'fixed', zIndex: '97', pointerEvents: 'none' }, col
+      ? { left: (g.at - DROP_T / 2) + 'px', width: DROP_T + 'px', top: g.oy + 'px', height: g.len + 'px' }
+      : { top: (g.at - DROP_T / 2) + 'px', height: DROP_T + 'px', left: g.ox + 'px', width: g.len + 'px' });
+  };
+  let done = false;
+  const cleanup = () => {
+    if (done) return; done = true;
+    document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); window.removeEventListener('keydown', onKey, true);
+    band?.classList.remove('is-dragging'); line?.remove();
+  };
+  const onKey = (ev) => { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopImmediatePropagation(); cleanup(); };
+  const onUp = () => {
+    cleanup();
+    if (!dragging) { _bandSel = { host, axis, i: from }; _refreshHandles(host); return; }
+    if (slot === null) return;
     const to = slot > from ? slot - 1 : slot;
     if (to === from) return;
     window.ensureHistoryCheckpoint?.('그리드 순서 전');
@@ -666,16 +703,23 @@ function _onBandDown(e, host, axis, from) {
     _bandSel = null; _refreshHandles(host);
     if (host.classList.contains('selected')) window.showFrameProperties?.(host);
   };
-  document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
+  document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp); window.addEventListener('keydown', onKey, true);
 }
 /* 고른 머리띠 ⌫·Delete = 그 행/열 지우기 — ★창 캡처 단계에서 먼저 받는다(호스트가 골라진 채라 편집기 ⌫ 가 그리드째 지우기 전에) */
 function _onBandKey(e) {
-  if (!_bandSel || (e.key !== 'Delete' && e.key !== 'Backspace')) return;
+  if (!_bandSel) return;
+  const mod = (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey;
+  const cut = mod && e.code === 'KeyX', copy = mod && e.code === 'KeyC', esc = e.key === 'Escape';
+  if (!cut && !copy && !esc && e.key !== 'Delete' && e.key !== 'Backspace') return;
   const tg = e.target;
   if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
   const { host, axis, i } = _bandSel;
   if (!host.isConnected) { _bandSel = null; return; }
   e.preventDefault(); e.stopImmediatePropagation();
+  /* 대조표 ⑸(#47·#48 · 지디 261207) — 고른 머리띠 위 ⌘X·⌘C 가 고른 호스트로 흘러 그리드 통째를 자르거나 담았다(데이터 잃음) → 옛처럼 삼키고 토스트(prop-grid.js:700 · editor.js:2332)
+     12795 — Esc 첫 번 = 머리띠 고름만 풂(옛 editor.js:3487 첫 Esc = 범위만) · 그리드 고름 그대로 */
+  if (cut || copy) { window.showToast?.(cut ? '칸 범위 지우기·잘라내기는 아직 안 돼요' : '행·열 복사는 아직 안 돼요 — 칸을 골라 ⌘C 해 주세요'); return; }
+  if (esc) { _bandSel = null; _refreshHandles(host); return; }
   const n = (axis === 'col' ? readFrameGrid(host).cols : readFrameGrid(host).rows).length;
   if (n <= 1) { window.showToast?.(axis === 'col' ? '마지막 열은 지울 수 없어요' : '마지막 행은 지울 수 없어요'); return; }
   window.ensureHistoryCheckpoint?.('그리드 행·열 지우기 전');
@@ -689,7 +733,7 @@ function _onBandKey(e) {
 function _onAnyDown(e) {   // 머리띠 밖을 누르면 머리띠 고름을 푼다
   if (!_bandSel || e.target?.closest?.('.fg-band')) return;
   const h = _bandSel.host; _bandSel = null;
-  document.querySelectorAll('#ss-handles-overlay .fg-band.fg-band-on').forEach((b) => b.classList.remove('fg-band-on'));
+  document.querySelectorAll('#ss-handles-overlay > .fg-range').forEach((b) => b.remove());
   if (h?.isConnected) { const ov = document.getElementById('ss-handles-overlay'); if (ov) frameGridHandlesPosition(ov, h); }
 }
 /* P2a L11 — 칸만 고르고 ⌘[ ⌘] = 무동작(칸 자리는 track·span · DOM 순서만 바뀌면 레이어·내보내기가 어긋난다).
