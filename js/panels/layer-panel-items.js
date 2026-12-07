@@ -386,9 +386,9 @@ function makeLayerBlockItem(block, dragTarget, sec, depth = 1) {
     if (item.classList.contains('active')) {
       const panel = document.getElementById('layer-panel-body');
       const allActive = panel ? [...panel.querySelectorAll('.layer-item.active')] : [];
-      window.layerMultiDragTargets = allActive.length > 1
-        ? allActive.map(el => el._dragTarget).filter(Boolean)
-        : null;
+      /* 레드팀 F1 — 칸(빈 칸 줄 = .layer-item)은 다중 끌기에 안 싣는다 · 실으면 칸째 그리드 밖으로 나가 구멍(단일 끌기 dragstart 가 칸을 막는 것과 같은 규약) */
+      const tgs = allActive.map(el => el._dragTarget).filter(t => t && t.dataset?.gridCell !== 'true');
+      window.layerMultiDragTargets = tgs.length > 1 ? tgs : null;
     } else {
       window.layerMultiDragTargets = null;
     }
