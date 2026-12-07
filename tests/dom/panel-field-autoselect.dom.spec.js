@@ -24,6 +24,7 @@ async function setup(page) {
     const s = document.getElementById('eS'); s.classList.add('selected'); window.showSectionProperties(s);
   });
   await page.waitForTimeout(200);
+  if (!(await page.isVisible('#sec-padb-number'))) await page.click('#panel-right .ui-lay-slot[data-slot="pad-indiv"] [data-indiv-btn]');   // ★기대 바뀜(현빈 12781 · layout_v1.23) — 섹션 아래 패딩 = Individual padding 아래 칸 · 접혀 있으면 엔드슬롯을 사람 클릭
   return errs;
 }
 const FIELDS = [
