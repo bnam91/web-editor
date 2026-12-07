@@ -647,6 +647,7 @@ function bindPlacementDrag(unitEl, block) {
     dragState.dragSrc = unitEl;
     /* 현빈 13038 85 — 칸 안 에셋의 «지금 그려진» 크기(놓을 때 칸 밖이면 너비를 이 px 로 굳힘 · dragend) */
     unitEl._fgCellBox = block.classList.contains('asset-block') && block.closest('[data-grid-cell="true"]') ? { w: block.offsetWidth, seq: window.getHistoryTip?.()?.seq } : null;
+    unitEl._bbgW0 = { w: unitEl.style.width, fromWrap: !!unitEl.parentElement?.closest?.('[data-grid-bbg="1"]') };   // 105 ① — 블럭 배경 틀에 넣었다 끌 때 되돌릴 흐름 폭(frame-grid.js frameGridBlockBgOff)
     unitEl._f7Seq = block.classList.contains('text-block') && block.parentElement?.dataset?.gridCell === 'true' ? window.getHistoryTip?.()?.seq : undefined;   // 레드팀 F7 — 칸 안 맨 글 끌기 시작
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');

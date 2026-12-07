@@ -519,7 +519,23 @@ export function frameGridBlockBgOff(host) {
   if (!isGridBbgWrap(w)) return false;
   /* 블럭만 꺼냄(ungroupBlock section-drag.js:157 거름과 같은 술어 shape-frame.js isBlockEl/isEmptyShell) — 장식(.sec-bg-clip 배경 층 · 리사이즈 손잡이 · 빈 껍데기)은 틀과 같이 감(지디 105 리뷰 2차) */
   const kids = [...w.children].filter((c) => !c.classList.contains('frame-resize-handle') && !c.classList.contains('sec-bg-clip') && (isBlockEl(c) || !isEmptyShell(c)));
+  /* 105 ③ — absolute 자식은 기준 상자가 틀 → 섹션 쪽으로 바뀜 → 꺼내기 «전» 화면 자리를 재 두고 뒤에 left·top 을 그만큼 되민다(ungroupBlock 좌표 옮김과 같은 뜻) */
+  const abs = kids.filter((c) => getComputedStyle(c).position === 'absolute').map((c) => ({ c, r: c.getBoundingClientRect() }));
   w.replaceWith(...kids);
+  for (const { c, r } of abs) {
+    const r2 = c.getBoundingClientRect(), k = c.offsetWidth ? (r2.width / c.offsetWidth) || 1 : 1;
+    const dx = Math.round((r.left - r2.left) / k), dy = Math.round((r.top - r2.top) / k);
+    if (!dx && !dy) continue;
+    c.style.left = `${(parseFloat(c.style.left) || 0) + dx}px`; c.style.top = `${(parseFloat(c.style.top) || 0) + dy}px`;
+    if (c.dataset.offsetX !== undefined) c.dataset.offsetX = String((parseFloat(c.dataset.offsetX) || 0) + dx);
+    if (c.dataset.offsetY !== undefined) c.dataset.offsetY = String((parseFloat(c.dataset.offsetY) || 0) + dy);
+  }
+  /* 105 ① — 캔버스로 틀 안에 넣으며 흐름 폭이 px 로 굳은 단위는 끌기 시작 때 폭으로(block-drag.js dragstart 가 _bbgW0 적음)
+     shortcut: 이 세션에서 끌어 넣은 단위만(다시 열기·⌘Z 뒤엔 기록 없음 → px 그대로), 넣는 길이 폭 기록을 남기게 되면 그걸로 */
+  for (const c of kids) {
+    const rec = c._bbgW0; c._bbgW0 = undefined;
+    if (rec && !rec.fromWrap && c.style.position !== 'absolute') c.style.width = rec.w;
+  }
   window.buildLayerPanel?.(); window.scheduleAutoSave?.();
   return true;
 }
