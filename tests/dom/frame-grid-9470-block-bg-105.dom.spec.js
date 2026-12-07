@@ -8,6 +8,7 @@
  *   BG4 저장 → 다시 열기(rebind 한 번 지난 저장 기준 · 지디 ⓐ) 같음 · 좌우 여백 = 섹션 패딩이면 data-bleed-x 0 · 다르면 바깥 프레임에 data-bleed-x 하나
  *   BG5 옛 문서(grid-block · blockBgOn '1' · 색·padY·padX·radius) 변환(gfConvertGridToFrame) = 거절 0 · 감싼 프레임 생김(밑 블럭 없어도) · 옛 키 → 바깥 프레임(Fill 색·Padding·코너)
  *   BG6 블럭 배경 켬 → 진짜 ⌘Z 한 번 = 바깥 프레임 0 · 켜기 전 저장본
+ *   BG7(지디 판정 · 새 단추 0 · 있는 놓기 길): 켬 뒤 아래 글(tBot)을 바깥 프레임 안 그리드 밑으로 — a 레이어 page.dragAndDrop · b 캔버스 진짜 끌기 = 바깥 프레임 자식 · 그리드 뒤 차례 · 배경(바깥 프레임 상자) 안 · 저장 → 다시 열기 같음
  *   ⛔고정 대기 0 · 인텔 = 문법만(대성 판) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -119,5 +120,44 @@ test('BG6 블럭 배경 켬 → 진짜 ⌘Z 한 번 = 바깥 프레임 0 · 켜�
   await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+z'); await frames2(page);
   const g = await geo(page, s.host);
   expect({ wrapped: g.wrapped, back: (await page.evaluate(() => window.getSerializedCanvas())) === ser0 }, 'BG6').toEqual({ wrapped: false, back: true });
+  expect(s.errs).toEqual([]);
+});
+
+/* BG7 — 지디 판정: «그리드 밑 블럭» 새 단추 0 · 바깥 프레임 안 그리드 밑에 레이어·캔버스 있는 놓기 길로 놓으면 같은 배경 */
+const bg7 = (page, host, wid) => page.evaluate(({ host, wid }) => { const w = document.getElementById(wid), t = document.getElementById('tBot'), h = document.getElementById(host);
+  if (!w || !t) return null; const unit = [...w.children].find((k) => k.contains(t)), wr = w.getBoundingClientRect(), tr = t.getBoundingClientRect();
+  return { child: !!unit, afterGrid: !!(unit && (h.compareDocumentPosition(unit) & Node.DOCUMENT_POSITION_FOLLOWING)), inside: tr.top >= wr.top - 1 && tr.bottom <= wr.bottom + 1 && tr.left >= wr.left - 1 && tr.right <= wr.right + 1 }; }, { host, wid });
+const reopenSame = (page) => page.evaluate(async () => { window.deselectAll(); window._activeFrame = null;
+  const o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o));   // 지디 ⓐ rebind 한 번 지난 기준
+  const a = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(a)); return a === window.serializeProject(); });
+
+test('BG7a 켬 → 아래 글 레이어 줄을 바깥 프레임 안 그리드 밑으로 page.dragAndDrop = 바깥 프레임 자식 · 그리드 뒤 · 배경 안 · 다시 열기 같음', async ({ page }) => {
+  const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
+  await typeNum(page, '#ss-pady-num', 40);
+  await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
+  const m = await page.evaluate(({ host, wid }) => { document.querySelectorAll('[data-ss-drag]').forEach((e) => e.removeAttribute('data-ss-drag'));
+    const src = document.getElementById('tBot')._layerItem, w = document.getElementById(wid), list = w._layerGroup?.querySelector(':scope > .layer-row-children');
+    if (w._layerGroup?.classList.contains('collapsed')) w._layerGroup.querySelector(':scope > .layer-row-header .layer-chevron')?.click();
+    if (!src || !list) return null; src.setAttribute('data-ss-drag', 'src'); list.setAttribute('data-ss-drag', 'dst'); list.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return { ah: src.getBoundingClientRect().height, bh: list.getBoundingClientRect().height }; }, { host: s.host, wid: g.wId });
+  expect(m && m.bh > 0, `[전제] 아래 글 줄 · 바깥 프레임 자식 목록 ${JSON.stringify(m)}`).toBe(true);
+  await page.dragAndDrop('[data-ss-drag="src"]', '[data-ss-drag="dst"]', { sourcePosition: { x: 40, y: m.ah / 2 }, targetPosition: { x: 40, y: m.bh - 2 } }); await frames2(page);
+  expect(await bg7(page, s.host, g.wId), 'BG7a').toEqual({ child: true, afterGrid: true, inside: true });
+  expect(await reopenSame(page), 'BG7a 저장 → 다시 열기 같음').toBe(true);
+  expect(s.errs).toEqual([]);
+});
+test('BG7b 켬 → 아래 글 진짜 클릭 고름 → 바깥 프레임 안 그리드 밑(아래 여백)으로 캔버스 진짜 끌기 = 바깥 프레임 자식 · 그리드 뒤 · 배경 안 · 다시 열기 같음', async ({ page }) => {
+  const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
+  await typeNum(page, '#ss-pady-num', 40);
+  await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; document.getElementById('tBot').scrollIntoView({ block: 'center', behavior: 'instant' }); }); await settle(page);
+  const r = await waitStableRect(page, '#tBot'); await page.mouse.click(r.cx, r.cy); await frames2(page);
+  if (!(await page.evaluate(() => document.getElementById('tBot').classList.contains('selected')))) { await page.mouse.click(r.cx, r.cy); await frames2(page); }
+  expect(await page.evaluate(() => document.getElementById('tBot').classList.contains('selected')), '[전제] 아래 글 고름').toBe(true);
+  const to = await page.evaluate(({ host, wid }) => { const w = document.getElementById(wid).getBoundingClientRect(), h = document.getElementById(host).getBoundingClientRect(); return { x: h.left + 60, y: Math.min(w.bottom - 12, h.bottom + 20) }; }, { host: s.host, wid: g.wId });
+  await page.mouse.move(r.cx, r.cy); await page.mouse.down(); await page.mouse.move(r.cx + 10, r.cy - 10, { steps: 3 });
+  await page.mouse.move(to.x, to.y, { steps: 14 }); await frames2(page); await page.mouse.move(to.x + 1, to.y); await frames2(page);
+  await page.mouse.up(); await page.waitForFunction(() => !document.querySelector('.dragging')); await frames2(page);
+  expect(await bg7(page, s.host, g.wId), 'BG7b').toEqual({ child: true, afterGrid: true, inside: true });
+  expect(await reopenSame(page), 'BG7b 저장 → 다시 열기 같음').toBe(true);
   expect(s.errs).toEqual([]);
 });
