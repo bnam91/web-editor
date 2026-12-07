@@ -283,8 +283,11 @@ function _restoreSelection(snapSel) {
     window.syncSection?.(el.closest('.section-block'));
     window.highlightBlock?.(el, el._layerItem);
     window.setBlockAnchor?.(el);
-    if (src && src.gridLine && el.classList.contains('grid-block')) window.grdSetActiveLine?.(el, src.gridLine);   // 패널 열기 «전» — 줄바·줄 표식이 이 주소를 읽는다
-    window.openPanelForBlock?.(el);   // 정본 표 = js/panel-dispatch.js (selectBlock 과 «같은» 표)
+    /* 그리드 활성 줄 — ⛔openPanelForBlock 을 거치지 않는다: 정본 표(panel-dispatch.js:54)는 showGridProperties(el, «null»)
+       = 「블럭 단위 고름」이라 방금 세운 줄을 도로 비웠다(28f7b4b26 trace · 지혜맥 U1 3/3 빨강). 그 주소를 그대로 넘긴다. */
+    const gl = src && src.gridLine && el.classList.contains('grid-block') && window.showGridProperties ? src.gridLine : null;
+    if (gl) { window.grdSetActiveLine?.(el, gl); window.showGridProperties(el, gl); }
+    else window.openPanelForBlock?.(el);   // 정본 표 = js/panel-dispatch.js (selectBlock 과 «같은» 표)
     window.showHandlesFor?.(el);   // 모서리 핸들 — 레이어패널/클릭 경로와 «같은» 입구
   } catch (e) { console.warn('[history] 선택 복원 실패:', e); }
 }
