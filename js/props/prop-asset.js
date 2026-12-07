@@ -240,7 +240,7 @@ export function showAssetProperties(ab) {
              (★2026-10-10 에 ★실제로 ★끊었다 · ★내 명부의 ★「in-template 주석이 ★JS 를 깨뜨렸다」 그 자리) -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'asset' }), std: true }),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) · 머리 눈 = 표준 Appearance A3 */
       // 옛 「Background」
-      sec('fill', bgSection, { headTools: fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn, std: true }), std: true }),   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커)이면 머리 ＋
+      sec('fill', bgSection, { headTools: fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn, std: true, offToggle: true }), std: true }),   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커) · 12777 R6(현빈 12821) = ＋ 대신 접힌 토글 꼴(누름 = :615 adapter.add 그대로)
       // 옛 「Border」
       /* 1120b A2(현빈 261120 「Stroke 절도 text-h1 처럼 [+]」) — 머리 «＋»(켜면 «−») · 몸 줄 = 텍스트 Stroke 와 같은 마크업(strokeSection: 두께 → 색상).
          켬 = strokeWidth > 0(저장 꼴 그대로 · 새 키 0). 위치(내부/외부)는 에셋 테두리에 없어 줄이 없다. */
