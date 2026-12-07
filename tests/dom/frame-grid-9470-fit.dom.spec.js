@@ -6,6 +6,8 @@
  *   T2 그림 에셋(120×80) → 칸 안 너비 × 너비·80/120
  *   T3 빈 에셋 → 칸 안 너비 × 180
  *   T4 [지킴] 그리드 밖 사각형 = 100×100 그대로
+ *   T5 [지킴 · 지디 C26 판정 261207] «패딩 제외(꽉 채움)» 에셋 = 저장 너비 calc(100% + …) 그대로 · 넣은 뒤 칸 너비를 바꾸면 따라감(고정 px 로 굳지 않음 · 칸 안)
+ *      (④ 칸 너비 맞춤은 «고정 px 폭» 블럭에만 — 빈 폭·%·calc 폭은 너비 저장값 손 0)
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/frame-grid-9470-fit.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -70,5 +72,26 @@ test('T4 [지킴] 그리드 밖 사각형 = 100×100', async ({ page }) => {
     window.deselectAll(); window.selectSection(sec); window._activeFrame = null; window.addShapeBlock('rectangle');
     const n = [...c.querySelectorAll('.frame-block')].find((e) => !before.has(e)); return { w: n.offsetWidth, h: n.offsetHeight, inGrid: !!n.closest('[data-layout="grid"]') }; });
   expect(z).toEqual({ w: 100, h: 100, inGrid: false });
+  expect(s.errs).toEqual([]);
+});
+
+test('T5 [지킴] 패딩 제외 에셋 = 너비 calc 그대로 · 칸 너비 바꾸면 따라감', async ({ page }) => {
+  const s = await scene(page);
+  const a = await page.evaluate((host) => {
+    window.state.pageSettings.padXExcludesAsset = true;   // 실앱 기본(꽉 채움) — frame-grid-cell-size C26 과 같게
+    const c = document.getElementById('canvas'), sec = c.querySelector('.section-block'), cell = document.getElementById(host).children[0];
+    const before = new Set(c.querySelectorAll('.asset-block')); window.deselectAll(); window.selectSection(sec); window._activeFrame = cell;
+    window.addAssetBlock('wide'); const n = [...c.querySelectorAll('.asset-block')].find((e) => !before.has(e)); n.id = 'NEW';
+    return { style: n.style.width, w: n.getBoundingClientRect().width, cw: cell.getBoundingClientRect().width };
+  }, s.host);
+  expect(a.style, '★저장 너비 calc 그대로').toMatch(/calc\(100% \+/);
+  await page.evaluate((host) => window.frameGridSetColRatio(document.getElementById(host), '1:3'), s.host);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const b = await page.evaluate((host) => { const n = document.getElementById('NEW'), cell = document.getElementById(host).children[0], cr = cell.getBoundingClientRect(), br = n.getBoundingClientRect();
+    return { style: n.style.width, w: br.width, cw: cr.width, inCell: br.left >= cr.left - 1 && br.right <= cr.right + 1 }; }, s.host);
+  expect(b.cw, '[전제] 칸이 좁아짐').toBeLessThan(a.cw - 50);
+  expect(b.style, '저장 너비 그대로').toBe(a.style);
+  expect(b.w, `★에셋이 칸 따라 좁아짐(${a.w.toFixed(0)}→${b.w.toFixed(0)})`).toBeLessThan(a.w - 50);
+  expect(b.inCell, '칸 안').toBe(true);
   expect(s.errs).toEqual([]);
 });
