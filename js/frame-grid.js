@@ -170,10 +170,10 @@ export function frameGridLinesSync(host, fromRo) {
   if (!readFrameGridLines(host)) { layers.forEach((l) => l.remove()); if (_ro) { _ro.unobserve(host); [...host.children].forEach((k) => _ro.unobserve(k)); } return; }
   let L = layers[0]; layers.slice(1).forEach((l) => l.remove());
   if (!L) { L = document.createElement('div'); L.className = 'fg-lines'; L.setAttribute('aria-hidden', 'true'); L.contentEditable = 'false'; host.appendChild(L); }
-  L.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;';
+  L.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;'; // 선 조각마다 none — .frame-block.selected * { auto } 가 상속을 깨고 칸을 덮는다(NEWGRID-CELL-SELECT-LOST-01)
   const html = rects.map((r) => r.kind === 'rule'
-    ? `<i style="position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background:${r.color};"></i>`
-    : `<i style="position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;box-sizing:border-box;border-style:${r.style};border-color:${r.color};border-width:${r.sides.map((s) => (s ? r.bw : 0) + 'px').join(' ')};"></i>`).join('');
+    ? `<i style="position:absolute;pointer-events:none;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background:${r.color};"></i>`
+    : `<i style="position:absolute;pointer-events:none;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;box-sizing:border-box;border-style:${r.style};border-color:${r.color};border-width:${r.sides.map((s) => (s ? r.bw : 0) + 'px').join(' ')};"></i>`).join('');
   if (L.innerHTML !== html) L.innerHTML = html;
   if (_ro && !fromRo) { _ro.observe(host); g_cells(host).forEach((k) => _ro.observe(k)); }
 }
