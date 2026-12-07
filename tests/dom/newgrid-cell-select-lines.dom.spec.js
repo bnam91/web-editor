@@ -57,3 +57,20 @@ for (const [name, L] of [['box(칸 테두리 · 현빈 블럭 꼴)', BOX], ['out
     expect(s.errs).toEqual([]);
   });
 }
+
+/* R1 지킴 시험 — 고른 그리드 호스트의 칸 위 우클릭 = 호스트 메뉴(Figma 결: 우클릭은 지금 고른 것).
+ * 선 고침 전 코드에서도 초록(c109b) = 이미 뜻대로 · 앱 고침 없음 · 선 덮개를 걷은 뒤에도 이 길이 안 깨지게 지킨다. */
+const menuShown = (page) => page.evaluate(() => { const m = document.getElementById('block-context-menu'), e = document.getElementById('bcm-gf-to-grid');
+  return !!m && m.style.display !== 'none' && !!e && getComputedStyle(e).display !== 'none'; });
+const admin = (page) => page.evaluate(() => { window.__admin = { ...(window.__admin || {}), state: () => ({ isAdmin: true }) }; });
+
+test('R1 선 없는 새 그리드 — 레이어로 호스트 고른 뒤 칸 가운데 우클릭 = «옛 그리드로» 보임 · 호스트 고름 그대로', async ({ page }) => {
+  const s = await scene(page, null); await admin(page);
+  await page.evaluate((h) => document.getElementById(h)._layerItem.click(), s.host);
+  expect(await picked(page), '[전제] 호스트 고름').toEqual([s.host]);
+  const r = await waitStableRect(page, `#${s.cells[0]}`);
+  await page.mouse.click(r.left + r.width / 2, r.top + r.height / 2, { button: 'right' });
+  await expect.poll(() => menuShown(page), { timeout: 5000, message: '★고른 호스트의 칸 우클릭 = 호스트 메뉴(옛 그리드로)' }).toBe(true);
+  expect(await picked(page), '★고름 = 호스트 그대로(칸으로 안 옮김)').toEqual([s.host]);
+  expect(s.errs).toEqual([]);
+});
