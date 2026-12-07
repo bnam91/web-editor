@@ -97,10 +97,17 @@ test('L92 캔버스에서 그리드 진짜 클릭 고름 = 레이어 패널이 �
 });
 
 /* N93 — 현빈 13111 ⑤ · 미카사 Figma 실측(/tmp/FIGMA-13111.md) · 지디 판정: 새 그리드 칸 레이어 = 처음(열기 상태) 접힘 · 캔버스에서 칸 안 블럭 고르면 그 칸 줄 자동 펼침 + 레이어 패널 그 줄로 스크롤(92 와 이어짐)
- *   «열기 상태» = 저장 → 다시 열기(restoreSnapshot · 만든 직후 아님) · 그리드 줄은 꺾쇠 진짜 클릭으로 펼쳐 칸 줄을 봄(접혀 있을 때만) */
+ *   «열기 상태» = 진짜 프로젝트 열기(serializeProject → applyProjectData · 대성 «restoreSnapshot 은 ⌘Z 길») · 열기 전 칸 A 를 진짜 고름으로 펼쳐 둠 · 그리드 줄은 꺾쇠 진짜 클릭으로 펼쳐 칸 줄을 봄(접혀 있을 때만) */
 async function reopened93(page) {
   const s = await scene(page, { before: 6, texts: ['tA'] });
-  await page.evaluate(() => { const ser = window.getSerializedCanvas(); window.deselectAll(); window._activeFrame = null; window.restoreSnapshot({ canvas: ser, settings: window.state.pageSettings, selection: null }); window.buildLayerPanel(); });
+  /* 대성 261208: 다시 열기 = 진짜 프로젝트 여는 길(serializeProject → applyProjectData · 로드 · _frame-judge-294 reopen 꼴) · restoreSnapshot(⌘Z 길) 아님
+     열기 «전» 칸 A 를 진짜 고름으로 펼쳐 둠(펼침 기억 = _revealGridAncestors) → 열 때 기억을 안 비우면 칸 A 가 펴진 채 = 빨강 */
+  await page.evaluate(() => document.getElementById('tA').scrollIntoView({ block: 'center', behavior: 'instant' })); await settle(page);
+  const r0 = await waitStableRect(page, '#tA');
+  await page.mouse.click(r0.cx, r0.cy); await frames2(page); await page.mouse.click(r0.cx, r0.cy); await frames2(page);
+  expect(await page.evaluate(({ a }) => !document.getElementById(a)._layerGroup?.classList.contains('collapsed'), s), '[전제] 열기 전 칸 A 줄 펼침(진짜 고름)').toBe(true);
+  await page.evaluate(async () => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null;
+    const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(d); window.clearHistory?.(); });
   await settle(page);
   const chev = await page.evaluate((host) => { const h = document.getElementById(host), it = h && h._layerItem, c = it && it.querySelector('.layer-chevron'); if (!c) return null; it.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, col: !!h._layerGroup?.classList.contains('collapsed') }; }, s.host);
   expect(chev && chev.w > 0, '[전제] 다시 연 뒤 그리드 줄 꺾쇠 보임').toBe(true);
