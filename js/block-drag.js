@@ -4012,6 +4012,7 @@ export function selectShapeBlock(block) {
   window.highlightBlock?.(block, layerItem);
   window.setBlockAnchor?.(block);
   window.showShapeProperties?.(block);
+  window.frameGridHandlesForInner?.(document.getElementById('ss-handles-overlay'), ss || block);   // 12895 ② 칸 안 도형도 그 그리드 손잡이 유지(이 길은 showHandlesFor 를 안 탄다 · 지혜맥 전 인텔 S2)
   return true;
 }
 if (typeof window !== 'undefined') window.selectShapeBlock = selectShapeBlock;
