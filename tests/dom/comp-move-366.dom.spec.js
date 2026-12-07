@@ -7,6 +7,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page) {
@@ -30,6 +32,7 @@ test('M1 인용구 한 줄/스택 = Marks(special) 절 · Layout 밖 · Gap 은 
 
 test('M2 옮긴 자리 스택 누름 = 저장 키 layout stack · active 옮김', async ({ page }) => {
   const errs = await scene(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.click('#qt-layout-group [data-qt-layout="stack"]'); await raf(page);
   const r = await page.evaluate(() => { const b = [...document.querySelectorAll('#canvas .quote-block')].pop(); return { layout: b.dataset.layout ?? null, act: document.querySelector('#qt-layout-group .active')?.dataset.qtLayout ?? null }; });
   expect(r, '★배선 그대로').toEqual({ layout: 'stack', act: 'stack' });

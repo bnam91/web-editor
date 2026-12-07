@@ -40,11 +40,17 @@ test('C1 라이너 고름 → Component 탭 켜짐(disabled · aria-disabled · 
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('C2 Design 에 Curve 절 그대로 · 보임', async ({ page }) => {
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — 옛 C2 «Design 에 Curve 보임»은 «몸 채우기 전» 기대(이 줄 머리 «몸 채우기(③~⑥)는 이 줄 밖»)
+   ⇒ Curve(special) = Component 탭에서 보임 · Design 에선 안 보임 · 같은 요소(id 무변) */
+test('C2 Curve 절 = Component 탭에서 보임 · Design 에선 안 보임(같은 요소)', async ({ page }) => {
   const errs = await linerScene(page);
-  const r = await page.evaluate(() => { const P = document.getElementById('panel-right'), c = document.getElementById('liner-controls-section');
-    return { view: P.getAttribute('data-rp-view'), shown: !!c && c.getClientRects().length > 0, preset: !!document.getElementById('lnr-preset') }; });
-  expect(r).toEqual({ view: null, shown: true, preset: true });
+  const rd = () => page.evaluate(() => { const P = document.getElementById('panel-right'), c = document.getElementById('liner-controls-section');
+    if (!window.__c2) window.__c2 = c;
+    return { shown: !!c && c.checkVisibility(), same: c === window.__c2, preset: !!document.getElementById('lnr-preset') }; });
+  const d = await rd();
+  await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await raf(page);
+  const k = await rd();
+  expect({ d, k }).toEqual({ d: { shown: false, same: true, preset: true }, k: { shown: true, same: true, preset: true } });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

@@ -688,6 +688,8 @@ for (const [name, make, sel, show, px, hex] of F62B) {
  *   [전제] 보일 때 내보내면 그 색이 «있다» → 눈 → 다시 내보내면 «없다»
  * 양성대조: D26 CTL 패치(_patches/fill-f6-2b-CTL-<블럭>.patch)를 걸면 그 블럭 숨김 내보내기에 색이 다시 나와 빨강 */
 const fsx = require('fs');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 for (const [name, make, sel, show, px, hex, fig] of F62B) {
   test(`D27 ${name} — 숨김이 PNG·HTML 내보내기에도 · [전제] 보일 땐 실림`, async ({ page, context }) => {
     test.setTimeout(240000);
@@ -1128,6 +1130,7 @@ test('D42 프레임 배경 Contain = 반복 없음(캔버스·::before·열기·
   const { errs, ids } = await build();
   for (const i of [0, 2]) {   /* 패널 «사이즈» = Contain (실 배선) */
     await page.evaluate((id) => { const f = document.getElementById(id); window.deselectAll(); window.selectBlock(id); window.showFrameProperties(f); }, ids[i]);
+    await compTab(page);   // ★기대 바뀜(366 C 차례 5) — 사이즈 = Background 절(Component 열쇠 · 12829) = Component 탭
     await page.selectOption('#ss-bg-size', 'contain');
   }
   await page.evaluate((id) => { const f = document.getElementById(id); f.dataset.bgOpacity = '0.5'; f.style.setProperty('--frame-bg-opacity', '0.5'); f.classList.add('has-bg-opacity'); window.syncFrameBgVars(f); }, ids[2]);   /* ::before 길 — frame-bg.js setFrameBgOpacity 몸통(창에 안 걸림) 그대로 */
@@ -1169,6 +1172,7 @@ test('D42 프레임 배경 Contain = 반복 없음(캔버스·::before·열기·
   expect(htm, '★HTML 내보내기 Contain = no-repeat · [지킴] Cover = repeat · ::before 길 = no-repeat').toEqual(['no-repeat', 'repeat', 'no-repeat']);
   /* Contain → Cover 되돌리면 반복도 돌아온다(우리가 박은 no-repeat 만 걷음) */
   await page.evaluate((id) => { const f = document.getElementById(id); window.deselectAll(); window.selectBlock(id); window.showFrameProperties(f); }, ids[0]);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — 다른 블럭(ids[0])을 다시 고르면 탭 = Design(옛 규칙) ⇒ 사이즈(Background 절 · 12829) 누르기 전 다시 Component
   await page.selectOption('#ss-bg-size', 'cover');
   expect(await page.evaluate((id) => { const f = document.getElementById(id); return [f.style.backgroundRepeat, getComputedStyle(f).backgroundRepeat]; }, ids[0]), '★Cover 로 되돌림 = 인라인 반복 걷힘 · repeat').toEqual(['', 'repeat']);
   expect(errs, errs.join(' | ')).toEqual([]);

@@ -36,7 +36,7 @@ const tabsOf = (page) => page.evaluate(() => {
   const isComp = (s) => { const k = s.getAttribute('data-sec-state') || ''; return (k === 'content' || k === 'kind' || k.startsWith('special:')) && k !== 'special:GIF' && k !== 'special:Layout Guide'; };   // 틀과 같은 가름(12407)
   const shown = [...p.querySelectorAll('.prop-section[data-sec]')].filter(s => !isComp(s) && s.getClientRects().length).length;   // Design 절만 센다
   const cb = p.querySelector('.prop-comp-body');
-  return { design: b('design'), component: b('component'), afterLabel: !!lab && lab.nextElementSibling === t, shown, compShown: !!cb && cb.getClientRects().length > 0, compText: cb ? cb.textContent.trim() : null };
+  return { design: b('design'), component: b('component'), afterLabel: !!lab && lab.nextElementSibling === t, shown, compShown: [...p.querySelectorAll('.prop-section[data-sec-state]')].some((s) => isComp(s) && s.getClientRects().length > 0), /* ★기대 바뀜(366 C 차례 5 · 근거 _panel-frame.js:150 · 지디 12455) — Component 몸 = 그 블럭 comp 절(이름표 안 kind 띠 포함 · 따로 붙이는 .prop-comp-body 빈 상자 아님) */ compText: cb ? cb.textContent.trim() : null };
 });
 const show = (page, id) => page.evaluate((id) => { const b = document.getElementById(id); if (b.classList.contains('text-block')) window.showTextProperties(b); else window.showShapeProperties(b); }, id);
 const click = (page, k) => page.evaluate((k) => document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`).click(), k);

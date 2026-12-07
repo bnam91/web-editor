@@ -21,6 +21,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
 const COND_MS = 15000;
 const SEC = `<div class="section-block" id="bA" data-section="1" data-name="A" data-bg="#ffffff" style="background:#fff;">
@@ -351,6 +353,7 @@ test('⒪ 1012t1M2-a ★말꼬리 「—」 → 이름 글자가 몸통 가운�
   const errs = await setup(page);
   await showSender(page);
   const before = await dLayoutProbe(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.locator('#bubble-tail-center').click();   // ★사람 손 — 진짜 클릭
   await waitFor(page, () => document.querySelector('#canvas .speech-bubble-block')?.dataset.tail === 'center',
     undefined, '말꼬리 「—」를 눌렀는데 data-tail 이 center 가 안 됐다');
@@ -369,6 +372,7 @@ test('⒫ 1012t1M2-a ★정렬 단추 left 를 먼저 눌러 둔 뒤 말꼬리 �
   await page.evaluate(() => document.querySelector('.prop-align-btn[data-align="left"]').click());
   await waitFor(page, () => document.querySelector('#canvas .speech-bubble-block .tb-sender-name')?.style.textAlign === 'left',
     undefined, '★전제 — 정렬 left 뒤 이름표 인라인 textAlign 이 left 가 안 됐다');
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.locator('#bubble-tail-center').click();
   await waitFor(page, () => document.querySelector('#canvas .speech-bubble-block')?.dataset.tail === 'center',
     undefined, '말꼬리 「—」를 눌렀는데 data-tail 이 center 가 안 됐다');
@@ -429,6 +433,7 @@ for (const z of [40, 100]) {
 test('⒭ 1012t1M2-b ★말꼬리 right + 정렬 center → |dLayout| ≤ 2', async ({ page }) => {
   const errs = await setup(page);
   await showSender(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await setTail(page, 'right');
   await clickCenter(page);
   const d = await dLayoutProbe(page);
@@ -442,6 +447,7 @@ test('⒮ 1012t1M2-b ★불변 — 이름 끈 말풍선은 옛 꼴(display:block
   const errs = await setup(page);
   const rows = [];
   for (const dir of ['left', 'right', 'center']) {
+    await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
     await setTail(page, dir);
     const off = await geom(page);
     await showSender(page);

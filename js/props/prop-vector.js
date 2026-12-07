@@ -94,9 +94,9 @@ export function showVectorProperties(block) {
           capAlways: true, capLabel: '끝모양', why: STROKE_POP_WHY.soon } })
         : outlineMode ? strokeSectionHTML({ prefix: 'vb-stroke', on: olOn, color: _hex(olColor), alpha: parseAlphaFromColor(olColor), width: olW, minWidth: 0.5, maxWidth: olCap, step: 0.5,
             canAlign: false, alignWhy: 'SVG 선은 가운데만 그려요' }) : '',
-        { std: true, headTools: !outlineMode ? '' : olWhy
+        { std: true, fold: outlineMode && !olWhy && compTabInScope(block) ? (olOn ? 'open' : 'closed') : undefined, headTools: !outlineMode ? '' : olWhy   // 12384④ stroke_v1.9 — 외곽선 머리 = 공용 접기 토글(열림 = 켜짐 · 처음 = 저장 상태 · 0ea47e216 꼴) · olWhy 막힘 = 흐린 ＋ 그대로(막힌 칸 안 살림) · 펜/선 있는 벡터 = 머리 빈 칸 그대로
           ? strokeHeadToolsHTML({ prefix: 'vb-stroke', on: false }).replace('title="Stroke 추가"', `title="${olWhy}" aria-disabled="true" style="opacity:.4"`).replace('<input type="checkbox"', '<input type="checkbox" disabled')
-          : strokeHeadToolsHTML({ prefix: 'vb-stroke', on: olOn }) }),
+          : strokeHeadToolsHTML({ prefix: 'vb-stroke', on: olOn, fold: compTabInScope(block) }) }),
       sec('effects', _fx?.body || '', { fold: compTabInScope(block) ? 'open' : undefined, headTools: _fx?.headTools || '', id: _fx?.id, std: true }),   // 284 RPQA-NEW-VECTOR-STROKE-FX-01 ⓐ — 표준 Effects(그림자·반사) · 366 A 접기
       sec('position', positionSectionHTML({ prefix: 'vb', posEl: floatPosEl, xy: true, rot: { numberId: 'vb-rotate-deg', value: rotateDeg, min: -360, max: 360, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1', ids: { r90: 'vb-rotate-90', fh: 'vb-flip-h', fv: 'vb-flip-v' } } }),
         { headTools: positionHeadToolsHTML({ prefix: 'vb', ialId: 'vb-float-toggle', ialOn: floating }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL] · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,

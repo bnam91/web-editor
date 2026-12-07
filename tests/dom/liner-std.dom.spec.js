@@ -5,6 +5,8 @@
  * 바탕(refs/tp-srv/std128-h e72248414) = L1·L2 빨강 기대 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const IDS = ['lnr-fontsize', 'lnr-curvature', 'lnr-letterspacing', 'lnr-startangle', 'lnr-outline-width'];
@@ -21,6 +23,7 @@ async function scene(page) {
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(() => { if (!document.getElementById('lnr-preset')) window.showTextProperties?.(document.getElementById('lnS')); });
   await page.waitForFunction(() => !!document.getElementById('lnr-preset'), null, { timeout: 5000 });
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — Curve 칸(special) = Component 탭 · L1~L3 다 이 장면
   return errs;
 }
 /* 잘림 = 라벨 scrollWidth > clientWidth · select 는 고른 글 폭(캔버스 measureText) > 글 칸 폭(안 여백·화살표 14 뺌) */

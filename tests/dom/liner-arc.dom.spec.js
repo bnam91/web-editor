@@ -16,6 +16,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
 async function wireCdp(page) {
@@ -59,6 +61,7 @@ const inside = (g) => g.box[0] >= -0.5 && g.box[2] <= g.W + 0.5 && g.box[1] >= -
 test('R1 반지름 82 → 216° 호 · 잘림 0', async ({ page }) => {
   const errs = await scene(page, 'arc-up');
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.fill('#lnr-radius', '82'); await page.press('#lnr-radius', 'Enter'); await raf(page);
   const g = await geo(page);
   expect([g.ds.radius, Math.abs(g.turn - 216) <= 12, inside(g)], `★반지름 82 · 그린 휨 ${g.turn.toFixed(1)}°(글 길이/82 = ${((g.n / 82) * 180 / Math.PI).toFixed(1)}°) · 상자 ${JSON.stringify([g.box, g.W, g.H])}`).toEqual([82, true, true]);
@@ -120,6 +123,7 @@ test('R5 외곽선 — 패널 · PNG · Figma', async ({ page }) => {
 test('R6 둥글게 — 글 기준 120° · 글을 따라감 · 넣은 반지름 우선', async ({ page }) => {
   const errs = await scene(page, 'arc-up');
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.selectOption('#lnr-preset', 'round'); await raf(page);
   const a = await geo(page);
   expect([a.ds.preset, a.ds.radius ?? null, Math.abs(a.turn - 120) <= 8, inside(a)], `★둥글게 ${a.turn.toFixed(1)}°`).toEqual(['round', null, true, true]);
@@ -135,6 +139,7 @@ test('R6 둥글게 — 글 기준 120° · 글을 따라감 · 넣은 반지름 
 test('R7 아치를 처음 고르면 반지름 채움 · 넣은 값은 그대로', async ({ page }) => {
   const errs = await scene(page, 'circle');
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.selectOption('#lnr-preset', 'arc-up'); await raf(page);
   const a = await geo(page), rv = await page.inputValue('#lnr-radius');
   expect([Number(rv) > 0, a.ds.radius === Number(rv), Math.abs(a.turn - 120) <= 10], `★채움 ${rv} · ${a.turn.toFixed(1)}°`).toEqual([true, true, true]);
@@ -157,6 +162,7 @@ const topOverlap = (page) => page.evaluate(() => {
 test('R8 아치 반지름 49 + 안쪽 뒤집기 — 윗변 겹침 수 · 안내 한 줄', async ({ page }) => {
   const errs = await scene(page, 'arc-up');
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.fill('#lnr-radius', '49'); await page.press('#lnr-radius', 'Enter'); await raf(page);
   const plain = await topOverlap(page);
   await page.click('#lnr-flip-row .ui-check'); await raf(page);
@@ -176,6 +182,7 @@ test('R9 뒤집기 + 반지름 27→49 — 꼴이 반지름을 따른다 · 윗�
   const errs = await scene(page, 'round');
   await page.evaluate(() => { const blk = document.getElementById('lnL'); blk.querySelector('.tb-liner').textContent = '곡선 텍스트'; window.applyLinerText?.(blk); window.applyLiner(blk); });
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   const setR = async (r) => { await page.fill('#lnr-radius', String(r)); await page.press('#lnr-radius', 'Enter'); await raf(page); };
   const hint = () => page.evaluate(() => { const h = document.getElementById('lnr-radius-hint'); return h && !h.hidden ? h.textContent.trim() : null; });
   await setR(27); const p27 = await geo(page);

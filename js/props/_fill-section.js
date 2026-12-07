@@ -13,6 +13,9 @@ const EYE = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke=
 const EYE_OFF = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6s1.8-3.5 5-3.5S11 6 11 6s-1.8 3.5-5 3.5S1 6 1 6z"/><path d="M2 10L10 2"/></svg>';
 const MINUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"/></svg>';
 const PLUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>';
+/* 현빈 12935⑤ · claude-tg 9392 C4 실측 — 표준 Fill 머리 켬/끔 토글 그림 = 8910 표준 fill_v1.15 MKPART.fold 셰브론(쟝 261207 · prop-grid.js _GRD_FOLD_DN/UP · _helpers.js _FOLD_P/_FOLD_M 와 같은 바이트 · 005f576ef 에서 빠졌던 자리) · 켬·펼침 = 위 · 끔·접힘 = 아래 · 칠 더하기 ＋ 는 손 0 */
+const FOLD_DN = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';
+const FOLD_UP = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';
 /* 표준 꼴 갈래 자리(409 ⑩ⓐ · 지디) — 부르는 쪽이 { std: true } 를 넘긴 부품만 뿌리에 data-std-form 표(참 true 만) · 새 동작 0 · ③·④ 고침이 이 표 위에 얹는다 */
 const _fillStdMark = (std) => (std === true ? ' data-std-form=""' : '');
 export const FILL_KIND_NAME = Object.freeze({ linear: 'Linear', radial: 'Radial', conic: 'Angular', image: 'Image' });   // conic = Figma GRADIENT_ANGULAR(옛 홀로그램 칠 · 새로 고르는 종류 아님)
@@ -66,8 +69,8 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
  *  std:true(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) = 머리 끝 접기 토글: 칠 없음 = 옛 ＋ 그대로 + aria-expanded=false(켬 = 더하기) · 칠 있음 = ${prefix}-toggle(끔/켬 = 몸 숨김 · 값 기억 = adapter.hide) */
 export function fillHeadToolsHTML({ prefix, on, std, addTitle = '칠 더하기', offToggle }) {   // addTitle = ＋ title opt-in(341ⓐ 그리드 «블럭 배경 칠 더하기») · 안 주면 바이트 그대로
   /* offToggle(12777 R6 · 현빈 12821 · 에셋만 opt-in) — 칠 없음도 ＋ 대신 접힌 토글 꼴(fill_v1.11 «모든 블럭 ＋ → 접기») · id ${prefix}-add·배선 그대로(누름 = adapter.add = 칠 켬) · 안 주면 바이트 그대로 */
-  if (!on && std === true && offToggle === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)} aria-expanded="false" aria-label="Fill 펼치기" title="Fill 펼치기">${PLUS}</button>`;
-  if (on && std === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-toggle" data-part="end-slot"${_fillStdMark(std)} aria-expanded="true" aria-label="Fill 접기" title="Fill 접기">${MINUS}</button>`;
+  if (!on && std === true && offToggle === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)} aria-expanded="false" aria-label="Fill 펼치기" title="Fill 펼치기">${FOLD_DN}</button>`;
+  if (on && std === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-toggle" data-part="end-slot"${_fillStdMark(std)} aria-expanded="true" aria-label="Fill 접기" title="Fill 접기">${FOLD_UP}</button>`;
   return on ? '' : `<button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)}${std === true ? ' aria-expanded="false"' : ''} aria-label="칠 더하기" title="${addTitle}">${PLUS}</button>`;
 }
 
@@ -94,7 +97,7 @@ export function wireFillSection({ prefix, adapter }) {
   const tog = document.getElementById(`${prefix}-toggle`), body = tog?.closest('.prop-section')?.querySelector(':scope > .prop-sec-body');
   if (tog && body && typeof adapter.hide === 'function') {
     const set = (open) => {
-      body.hidden = !open; tog.setAttribute('aria-expanded', String(open)); tog.innerHTML = open ? MINUS : PLUS;
+      body.hidden = !open; tog.setAttribute('aria-expanded', String(open)); tog.innerHTML = open ? FOLD_UP : FOLD_DN;
       tog.setAttribute('aria-label', open ? 'Fill 접기' : 'Fill 펼치기'); tog.title = tog.getAttribute('aria-label');
       if (eye) { eye.setAttribute('aria-pressed', String(!open)); eye.setAttribute('aria-label', open ? '숨기기' : '보이기'); eye.innerHTML = open ? EYE : EYE_OFF; const lay = eye.closest('.ui-fill-layer'); if (open) lay?.removeAttribute('data-hidden'); else lay?.setAttribute('data-hidden', '1'); }
     };

@@ -7,6 +7,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
 const POP = '#grd-ifg-iconpop';
 const own = (page) => page.evaluate((POP) => { const p = document.querySelector(POP); if (!p) return null; const at = (x, y) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest(POP)); };
@@ -34,6 +36,7 @@ test('L1 패널 «아이콘 바꾸기» → 고르개가 패널 위(보이고 �
   const p = await page.evaluate(() => { const r = document.getElementById(window.__itbId).querySelector('.itb-text').getBoundingClientRect(); return [r.left + 6, r.top + r.height / 2]; });
   await page.mouse.click(p[0], p[1]);
   await page.waitForFunction(() => !!document.getElementById('itb-icon-pick-btn'));
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.click('#itb-icon-pick-btn');
   await page.waitForFunction((POP) => !!document.querySelector(POP + ' .grd-ifg-iconpop-grid button'), POP);
   const o = await own(page);

@@ -10,6 +10,8 @@
  * ⚠️Figma: icon-text 는 GENERIC 폴백(svg·글만 · 아이콘 자리 필드 없음)이라 옛 위·아래 맞춤도 안 실렸다 — 같은 꼴(이 검사 밖 · 보고에 적음). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
 const SEC = `<div class="section-block" data-section="1" id="sI"><div class="section-hitzone"></div>
   <div class="section-inner" style="padding-left: 60px; padding-right: 60px;" data-padding-x="60"></div></div>`;
@@ -50,21 +52,24 @@ const geo = (page, id) => page.evaluate((id) => {
 test('I1 패널 — 아이콘 크기·세로 줄 · 기존 클래스·폭 · 옛 3단추 없음', async ({ page }) => {
   const id = await setup(page);
   await selectItb(page, id);
-  const p = await page.evaluate(() => {
+  const gapW = await page.evaluate(() => Math.round(document.querySelector('#itb-gap-number')?.getBoundingClientRect().width ?? -1));   // 간격 = Design Layout 칸 — Design 에서 잼
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭(크기 = Content)
+  const p = await page.evaluate((gapW) => {
     const w = (sel) => Math.round(document.querySelector(sel)?.getBoundingClientRect().width ?? -1);
     /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 아이콘 크기·간격 = 표준 Layout 칸(슬라이더 없음) — 크기 칸이 부품 안 · 폭 = 숫자 칸끼리(세로 dy 는 0.1 단위라 슬라이더 남음) */
     return { sPart: !!document.getElementById('itb-icon-size-number').closest('[data-part="layout"]'), nCls: document.getElementById('itb-icon-size-number').className,
-      sameW: w('#itb-icon-size-number') === w('#itb-gap-number'),
+      sameW: w('#itb-icon-size-number') === gapW && gapW > 0,   // ★기대 바뀜(366 C 차례 5) — 두 칸이 다른 탭이라 각자 보이는 탭에서 잰 폭끼리
       dyCls: [document.getElementById('itb-dy-number-scrub') ? 'scrub' : null, document.getElementById('itb-dy-number')?.className], /* 기대 바뀜(#181 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 itb-dy 슬라이더 걷음 → 숫자 칸(끌기 손잡이 · 슬라이드 모드는 묶음 머리 단추) · 같은 뜻(값·범위·이력)은 숫자 칸으로 잼 */
       /* dySameW 걷음(탑 통합 · 실측 false): 옛 기준 = «형제 슬라이더 줄(gap)과 같은 폭» — gap 이 부품 칸이 돼 dy 와 같은 꼴의 형제 줄이 없다 */
       dyVal: document.getElementById('itb-dy-number')?.value, oldGroup: !!document.getElementById('itb-valign-group'), val: document.getElementById('itb-icon-size-number').value };
-  });
+   }, gapW);
   expect(p).toEqual({ sPart: true, nCls: 'prop-number', sameW: true, dyCls: ['scrub', 'prop-number'], dyVal: '0', oldGroup: false, val: '40' });
 });
 
 test('I2 크기 80 → 80×80 · ⌘Z 한 번 = 40', async ({ page }) => {
   const id = await setup(page);
   await selectItb(page, id);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.fill('#itb-icon-size-number', '80');
   await page.dispatchEvent('#itb-icon-size-number', 'change');
   await expect.poll(async () => { const g = await geo(page, id); return [g.w, g.h]; }).toEqual([80, 80]);
@@ -132,6 +137,7 @@ for (const old of ['top', 'bottom']) {
 test('I4 방향 세로 — 세로 줄 없음 · 오프셋 안 먹음(값은 남음) · 가로로 돌아오면 다시 먹음', async ({ page }) => {
   const id = await setup(page);
   await selectItb(page, id);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await slide(page, -30);
   await expect.poll(async () => Math.abs((await geo(page, id)).mid + 30)).toBeLessThanOrEqual(0.6);
   const mn = -30;

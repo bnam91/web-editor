@@ -175,9 +175,15 @@ export function panelTabsHTML(hasComp, tab = 'design') {
   return `<div class="panel-tabs prop-panel-tabs" role="tablist">${b('design', 'Design')}${b('component', 'Component', hasComp ? '' : ` disabled aria-disabled="true" title="${COMP_NONE_WHY}"`)}</div>`;
 }
 let _tabBlock = null, _tab = 'design';
+let _tabPrev = null;   // 같은 틱 안 «다른 패널 거쳐 같은 블럭으로» 되돌아옴(⌘Z 복원 = deselect → 섹션 패널 → 그 블럭) = 다시 그림으로 침 · 틱 넘으면 걷음(T4 블럭 바꿈 = Design 그대로)
 function mountPanelTabs(block, sections) {
   const has = panelHasComp(sections);
-  if (block !== _tabBlock) { _tabBlock = block; _tab = 'design'; }
+  const tabKey = block?.id || block;   // 366 C 차례 5 · l4b M2 — 열쇠 = id(⌘Z 복원 = 새 요소 · 같은 id)
+  if (tabKey !== _tabBlock) {
+    const back = _tabPrev && _tabPrev.key === tabKey ? _tabPrev.tab : null;
+    if (!_tabPrev) { _tabPrev = { key: _tabBlock, tab: _tab }; setTimeout(() => { _tabPrev = null; }, 0); }
+    _tabBlock = tabKey; _tab = back || 'design';
+  }
   if (!has) _tab = 'design';
   const lab = propPanel.querySelector('.prop-block-label');
   if (lab) lab.insertAdjacentHTML('afterend', panelTabsHTML(has, _tab)); else propPanel.insertAdjacentHTML('afterbegin', panelTabsHTML(has, _tab));
