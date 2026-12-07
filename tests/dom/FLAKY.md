@@ -425,7 +425,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 - (고침 별도) `ft-overlay-corner-123.dom.spec.js:111` O — 인텔 cand13 전수 1/1 · 인텔 ×3 1/3 빨강 → ty/flaky-x6-o 에서 시험 고침(조건 대기).
 - 덧(cand14 · 40d59ea22): `scratch-x-flush-now.dom.spec.js:69` 새 [전제](✕ 가 그 좌표의 주인) — 지혜맥 workers4 ×10 9 빨강(X2 4 · X6 4 · X7 1) → 장면 전제(장 그림 다 뜸) 더함.
 ## 2026-11-19 · cand14 전수(e94a22d7f · 인텔·지혜맥 2분할) — 이름 ＋ 수 (⛔원인 라벨 없이)
-- `u3-purple-outline-geometry.dom.spec.js:144` U2 «보라 bottom 가 파란 밖이다» — cand14 전수 1/1 빨강(받은 값 0.5 · 문턱 toBeLessThan(0.5) 와 같은 값) · 지혜맥 ×3 0/3.
 - (고침 별도) `legacy-tpl-empty-rows-0912.dom.spec.js:149` dblPick «[전제] 더블클릭으로 그 글이 골라졌다» — 지혜맥 전수 E8 1/1 · 지혜맥 ×3 3/105(E4·E6·E8 각 1) → ty/flaky-x6-o 에서 시험 고침(조건 대기).
 ## 2026-11-19 · cand15 전수(933ccec3f) — 이름 ＋ 수 (⛔원인 라벨 없이)
 - (고침 별도) `t13a-01-grid-img-paste.dom.spec.js:96` I3 — 지혜맥 전수 1/1 · ×3(workers2) 0/3 · 919fb30cb workers1 연기 1/1 · CTL 판 1/1 빨강 → ty/flaky-c15 에서 시험 고침(조건 대기).
@@ -508,6 +507,3 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 
 ## 2026-11-28 · 유닛 tests/unit/minify-dist.test.mjs M6(ty/bgremove-free 판 · 인텔 esbuild) — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `minify-dist.test.mjs` M6 «asar 검증 — 스테이징 asar 통과…» — 인텔 유닛 전수(판 dd593a376 + 29행 패치) 1/1 빨강(«스테이징 사본과 다름: js/io/c.js · main.js · 고지 사라짐 main.js») · 같은 패치 앞 전수 0/1 · 그 파일 단독 ×5 0/5 · 다시 전수 0/1. ★DOM 이 아니라 유닛 칸 — 이 명부(DOM)에 «유닛 흔들림»도 같이 적음(유닛 명부 없음).
-
-## 2026-12-07 · 미카사 113 회송 tp/0914-del-btn-113(801f77b2a) · 파일 통째 ×20 — 이름 ＋ 수 (⛔원인 라벨 없이)
-- `u3-purple-outline-geometry.dom.spec.js:131` U2 — srv 파일 통째 ×20 workers 1 retries 0: 머리 801f77b2a 540 중 537p/3f(반복 5·8·17) · 바탕 8248fc076 535p/5f(반복 1·3·13·16 외 1) · 빨간 판 top −2.5~−3.4 · 바탕 반복 1 에도 빨강 · 로그 srv ~/.gd-work/top-srv-u2.log (탑 261207 · 지디 틀 ⓐ = 113 탓 아님 · 앞 줄 :428 :452 :500 과 같은 칸 · 넷째).
