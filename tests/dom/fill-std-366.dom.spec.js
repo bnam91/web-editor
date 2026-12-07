@@ -68,8 +68,15 @@ const snap = (page) => page.evaluate(() => {
   const fs = body.querySelector('.prop-section[data-sec="fill"]');
   const t = window.__ccT, sec = t && t.closest && t.closest('.section-block');
   return { panel: norm(body.innerHTML), fill: fs ? norm(fs.outerHTML) : null, outside: norm(fs ? body.innerHTML.split(fs.outerHTML).join('⟦FILL⟧') : body.innerHTML),
-    fillIds: fs ? [...fs.querySelectorAll('[id]')].map((e) => norm(e.id)) : [], save: sec && window.serializeSectionClone ? norm(window.serializeSectionClone(sec)) : null };
+    fillIds: fs ? [...fs.querySelectorAll('[id]')].map((e) => norm(e.id)) : [], save: sec && window.serializeSectionClone ? norm(window.serializeSectionClone(sec)) : null,
+    ids: [...body.querySelectorAll('[id]')].map((e) => norm(e.id)),
+    /* 12777 기대 바뀜(12829 옮김 · CHG12777) — 절마다 outerHTML · Fill 절과 28 «Background» 절(잃는 셋)은 빼고 · 10 Content 의 아이콘 색 묶음(data-own)은 잘라 냄 = 나머지 절은 핀과 바이트 같아야 */
+    secs: [...body.querySelectorAll('.prop-section')].filter((x) => x.dataset.sec !== 'fill' && !(x.dataset.sec === 'special' && x.querySelector('#ss-bgopa-num')))
+      .map((x) => { const w = x.querySelector('[data-own="content"] #itb-icon-color-color')?.closest('[data-own]'); return norm(w ? x.outerHTML.split(w.outerHTML).join('') : x.outerHTML); }) };
 });
+/* 12777(현빈 12829 · 대성) 기대 바뀜 — R11 10 아이콘 색 = Fill → Content · R9 28 Fill 3줄 + Background 절 · R8 70 Fill 체커 줄 · 이 셋은 G2 를 «절 단위»로(Fill·Background 빼고 · 탭 줄 = comp-tab-scope 몫) */
+const CHG12777 = ['10', '28', '70'];
+const MOVED12777 = { '10': ['itb-icon-color-color', 'itb-icon-color-hex'] };   // Fill 밖으로 옮긴 id(id 그대로 · 패널엔 있어야)
 
 async function runState(page, [nn, name, add, cls]) {   // comp-tab-scope runState 그대로(73 뺌)
   await page.evaluate((k) => window.__ctsSeed?.(k), Number(nn) || 1);
@@ -252,7 +259,7 @@ test('R5 라 12354 체커 어둡게 = [체커 | 단추] 줄(id asset-checker-ton
 test('G1 칸 id 남김 — 핀 Fill 절 id 모두 있음', () => {
   const bad = [];
   for (const nn of FILL_SEC) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; }
-    const miss = r.o.fillIds.filter((id) => !r.a.fillIds.includes(id)); if (miss.length) bad.push(`${nn} 사라진 id ${miss.join(',')}`); }
+    const miss = r.o.fillIds.filter((id) => !r.a.fillIds.includes(id) && !((MOVED12777[nn] || []).includes(id) && r.a.ids.includes(id))); if (miss.length) bad.push(`${nn} 사라진 id ${miss.join(',')}`); }
   expect(bad, '[지킴] 칸 id').toEqual([]);
 });
 
@@ -261,7 +268,8 @@ test('G2 기본 바이트 같음 — 범위 밖 · 409④ 셋 · Fill 없는 범
   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
   const at = (a, o) => { const A = a.split('\n'), O = o.split('\n'); let k = 0; while (A[k] === O[k]) k++; return `줄 ${k + 1} 지금 «${A[k] ?? '(끝)'}» · 핀 «${O[k] ?? '(끝)'}»`; };
   for (const [nn] of STATES) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; }
-    if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
+    if (CHG12777.includes(nn)) { if (r.a.secs.join('\n') !== r.o.secs.join('\n')) bad.push(`${nn} 12777 밖 절 ${at(r.a.secs.join('\n'), r.o.secs.join('\n'))}`); }
+    else if (FILL_SEC.includes(nn)) { if (r.a.outside !== r.o.outside) bad.push(`${nn} Fill 절 밖 ${at(r.a.outside, r.o.outside)}`); }
     else if (r.a.panel !== r.o.panel) bad.push(`${nn} ${r.name} 패널 ${at(r.a.panel, r.o.panel)}`); }
   bad.forEach((x) => console.log('  [G2] ' + x));
   expect(bad, '[지킴] 옵트인 밖 바이트').toEqual([]);

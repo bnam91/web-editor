@@ -112,8 +112,13 @@ async function buildScene(page, { color = OPAQUE, alphaPct = null, frame = false
     await page.locator(`#${pfx}-bg-alpha`).fill(String(alphaPct));
     await page.locator(`#${pfx}-bg-alpha`).press('Enter');
   }
-  await page.locator(`#${pfx}-bg-img-input`).setInputFiles({ name: 'live.png', mimeType: 'image/png', buffer });
+  if (frame) {   // 12777 R9 — 28 이미지 선택 = 색 칩 고르개 이미지 탭(ss-bg-img-input 걷음 · 같은 쓰기 _putBgImg) · 넣은 뒤 고르개 닫음(캔버스 가림 0)
+    const chooser = page.waitForEvent('filechooser');
+    await page.evaluate(() => { window.openGoyaColorPicker(document.getElementById('ss-bg-color').closest('.prop-color-swatch')); document.querySelector('[data-el="imgZone"]').click(); });
+    await (await chooser).setFiles({ name: 'live.png', mimeType: 'image/png', buffer });
+  } else await page.locator(`#${pfx}-bg-img-input`).setInputFiles({ name: 'live.png', mimeType: 'image/png', buffer });
   await page.waitForFunction((h) => (document.querySelector(h)?.dataset.bgImg || '').startsWith('data:image/png'), host, { timeout: 5000 });
+  if (frame) await page.evaluate(() => window.closeGoyaColorPicker());
   const btnId = frame ? 'ss-bg-pos-btn' : 'sec-bg-pos-btn';
   if (!(await page.evaluate((id) => !!document.getElementById(id), btnId))) {
     await page.evaluate((f) => f ? window.showFrameProperties(window.__frm) : window.showSectionProperties(window.__sec), frame);

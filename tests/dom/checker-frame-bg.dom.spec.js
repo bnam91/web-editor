@@ -31,7 +31,7 @@ async function build(page) {
   });
 }
 const bg = (page, id) => page.evaluate((i) => getComputedStyle(document.getElementById(i)).backgroundImage, id);
-const open = async (page, id) => { await page.evaluate((i) => window.showFrameProperties(document.getElementById(i)), id); await page.waitForSelector('#ss-bg-img-btn', { state: 'attached' }); };
+const open = async (page, id) => { await page.evaluate((i) => window.showFrameProperties(document.getElementById(i)), id); await page.waitForSelector('#ss-bg-color', { state: 'attached' }); };   // 12777 R9 — 28 은 ss-bg-img-btn 걷음(칩 고르개 이미지 탭) · 패널 섬 신호 = 색 칸
 const click = (page, sel) => page.evaluate((s) => document.querySelector(s).click(), sel);
 const radio = (page, id) => page.evaluate((i) => { const r = document.getElementById(i); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }, id);
 

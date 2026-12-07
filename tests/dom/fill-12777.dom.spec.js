@@ -105,11 +105,7 @@ test('R9 프레임 28 — Fill = 색 + 체커 줄(24) · 투명도·사이즈·�
   /* 사이즈·위치 줄은 옛 조건(hasBgImg = 인라인 background-image · 빈 체커 프레임도 참)을 그대로 따름 — 서면 Background 절에만(어디에 서든 Fill·딴 절 0) */
   expect([s0.inFill, s0.outBg, s0.inBg && s0.inBg.includes('ss-bgopa-num'), s0.compTab, s0.cp], '★Fill 에서 걷힘 · 잃는 칸 = Background 절에만 · 이미지 선택 단추·파일 칸 0 · Component 탭 켜짐 · 칩 이미지 탭').toEqual([[], [], true, true, 'solid,gradient,image']);
   expect(await rowH(page, 'ss-bg-img-empty'), '★체커 줄 높이(표준 24)').toBe(24);
-  const d0 = await drawSig(page);
-  await page.evaluate(() => { const n = document.getElementById('ss-bgopa-num'); n.value = '40'; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); });
-  const o1 = await page.evaluate(() => [window.__ccT.dataset.bgOpacity ?? null, window.__ccT.style.getPropertyValue('--frame-bg-opacity')]);
-  expect(o1, '★투명도 40 = 키·그림 변수').toEqual(['0.4', '0.4']);
-  expect(await drawSig(page), '★투명도 바꾸면 그림 바뀜').not.toBe(d0);
+  /* 차례 = 그림 → 사이즈 → 투명도 — 투명도 < 1 이면 그림은 층이 그려 인라인 background-image 0 → 사이즈 줄 안 섬(옛 규칙 prop-frame.js hasBgImg · 비-28 옛 패널도 같음 · v2 판2 DBG s1 실측) */
   await page.evaluate((src) => document.getElementById('ss-bg-color').dispatchEvent(new CustomEvent('goya-cp:image', { bubbles: true, detail: { src, fit: 'fill', commit: true } })), PNG);
   await settle(page, '28');
   const s1 = await frameQ(page); console.log('DBG R9 s1 ' + JSON.stringify(s1));
@@ -118,6 +114,11 @@ test('R9 프레임 28 — Fill = 색 + 체커 줄(24) · 투명도·사이즈·�
   await page.selectOption('#ss-bg-size', 'contain');
   expect(await page.evaluate(() => window.__ccT.dataset.bgSize ?? null), '★사이즈 = bgSize 키').toBe('contain');
   expect(await drawSig(page), '★사이즈 바꾸면 그림 바뀜').not.toBe(d1);
+  const d0 = await drawSig(page);
+  await page.evaluate(() => { const n = document.getElementById('ss-bgopa-num'); n.value = '40'; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); });
+  const o1 = await page.evaluate(() => [window.__ccT.dataset.bgOpacity ?? null, window.__ccT.style.getPropertyValue('--frame-bg-opacity')]);
+  expect(o1, '★투명도 40 = 키·그림 변수').toEqual(['0.4', '0.4']);
+  expect(await drawSig(page), '★투명도 바꾸면 그림 바뀜').not.toBe(d0);
   expect(errs).toEqual([]);
 });
 
