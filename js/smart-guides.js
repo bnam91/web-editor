@@ -415,7 +415,8 @@ export const cellMagnet = {
   start(block, cell, ev) {
     const r = block.getBoundingClientRect();
     const kids = [...cell.children].filter((k) => !k.matches(_CELL_DECO));
-    this._s = { block, cell, ox: ev.clientX - r.left, oy: ev.clientY - r.top, w: r.width, h: r.height, single: kids.length === 1, h1: null, v1: null };
+    this._s = { block, cell, ox: ev.clientX - r.left, oy: ev.clientY - r.top, w: r.width, h: r.height, single: kids.length === 1, h1: null, v1: null, seq: window.getHistoryTip?.()?.seq };
+    this.startSeq = this._s.seq;   // 지디 94 덧(MZ) — 끌기 이력과 한 칸으로 합칠 때 «끌기 뒤 새 칸»을 가름
   },
   over(ev) {
     const s = this._s; if (!s) return;

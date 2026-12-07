@@ -663,7 +663,8 @@ function bindPlacementDrag(unitEl, block) {
   });
   unitEl.addEventListener('dragend', () => {
     document.removeEventListener('dragover', _cellMagnetOver, true);
-    if (cellMagnet.end()) window.pushHistory?.('칸 자석');   // 13125 — 붙은 정렬 값 저장(drop 이력 뒤 한 칸 · ⌘Z 한 번 = 자석만 되돌림)
+    /* 13125 — 붙은 정렬 값 저장 · 지디 94 덧(MZ): 끌기(놓기) 이력과 한 칸 = ⌘Z 한 번에 옮김 전 — 끌기 뒤 새 칸이 생겼으면 그 칸을 다시 찍고(85b 와 같은 restampHistoryTop) 없으면 한 칸 쌓음 */
+    if (cellMagnet.end()) { const _t = window.getHistoryTip?.()?.seq; if (!(_t != null && _t !== cellMagnet.startSeq && window.restampHistoryTop?.(_t))) window.pushHistory?.('칸 자석'); }
     /* 현빈 13038 85(대성 261207 (가)) — 칸 → 칸 밖에 놓였으면 그 순간 그려진 너비를 px 로(높이는 이미 px) · 칸 안 동안 저장값 손 0(C26·T5)
        너비 저장값이 빈 폭·%·calc(«패딩 제외») 면 칸 밖에선 섹션 폭으로 펴진다 → 굳힘 · 패딩 제외 음수 마진도 걷음(고정 폭엔 뜻 없음) */
     const _cb = unitEl._fgCellBox; unitEl._fgCellBox = null;
