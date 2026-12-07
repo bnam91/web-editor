@@ -443,7 +443,8 @@ export const cellMagnet = {
     hideGuides();
     /* 현빈 13135 96 (가) — 턱 = 부모가 넘침을 허락하는 곳(칸 · 프레임 안)에만 · 섹션 직속 프레임은 옛 벽(overlay-handles.js:422-431) 그대로 */
     const cell = block.parentElement?.closest('[data-grid-cell="true"], .frame-block:not([data-text-frame])');
-    if (alt || !cell) return { w, h };
+    if (!cell) return { w, h };
+    const _isCell = cell.dataset.gridCell === 'true';   // 현빈 13194 — 칸 = 끝에서 멈춤(넘어가지 않음 · ⌥ 여도) · 일반 프레임 = 턱(붙음)만
     const cr = cell.getBoundingClientRect(); if (!(cr.width > 0)) return { w, h };
     const cs = getComputedStyle(cell), sc = cr.width / (cell.offsetWidth || cr.width);
     const L = cr.left + parseFloat(cs.paddingLeft) * sc, R = cr.right - parseFloat(cs.paddingRight) * sc;
@@ -460,23 +461,22 @@ export const cellMagnet = {
     for (const ax of axes) {
       apply(out.w, out.h);
       const e1 = block.getBoundingClientRect()[ax.side];
-      const best = ax.lines.map((v) => ({ v, d: v - e1 })).reduce((b, c) => (Math.abs(c.d) < Math.abs(b.d) ? c : b));
-      if (Math.abs(best.d) > CELL_SNAP_SCREEN_PX) continue;
+      let best = ax.lines.map((v) => ({ v, d: v - e1 })).reduce((b, c) => (Math.abs(c.d) < Math.abs(b.d) ? c : b));
+      /* 13194 칸 끝 막힘 — 칸 안쪽 테두리를 넘었으면(⌥ 여부 무관) 그 테두리로 · ⌥ = 붙는 힘만 끔(지디 D3 · Figma ⌥ 스냅 끔 꼴) */
+      const edge = ax.lines[0], past = ax.side === 'right' || ax.side === 'bottom' ? e1 > edge + 0.5 : e1 < edge - 0.5;
+      if (_isCell && past) best = { v: edge, d: edge - e1, wall: true };
+      else if (alt || Math.abs(best.d) > CELL_SNAP_SCREEN_PX) continue;
       const step = 8, probe = { ...out, [ax.k]: out[ax.k] + step };
       apply(probe.w, probe.h);
       const m = (block.getBoundingClientRect()[ax.side] - e1) / step;   // 크기 1(캔버스 px)당 이 변의 화면 이동
       apply(out.w, out.h);
       if (Math.abs(m) < 0.05) continue;   // 이 정렬에선 이 변이 안 움직임 = 붙일 수 없음
-      out = { ...out, [ax.k]: Math.round(out[ax.k] + best.d / m) };
-      if (ax.k === 'w') put('vertical', best.v, T, B - T); else put('horizontal', L, best.v, R - L);
+      out = { ...out, [ax.k]: (best.wall ? Math.floor : Math.round)(out[ax.k] + best.d / m) };   // 막힘은 내림(테두리를 1px 도 안 넘게)
+      if (!best.wall) { if (ax.k === 'w') put('vertical', best.v, T, B - T); else put('horizontal', L, best.v, R - L); }
     }
+    if (_isCell && (dir.includes('e') || dir.includes('w'))) { const maxW = Math.floor((R - L) / sc); if (out.w > maxW) out = { ...out, w: maxW }; }   // 13194 — 저장 너비도 칸 안쪽 폭까지(CSS max-width 가 그림만 깎아 패널 숫자 ≠ 그려진 크기가 되지 않게)
     apply(out.w, out.h);
-    /* 96 넘침 표시 — 턱(위 8px 붙음)을 지나 칸·프레임 안쪽 변을 넘으면 그 변에 선(smart-guide 꼴) · 놓은 값은 그대로(끄는 동안만) */
-    const br = block.getBoundingClientRect();
-    if (br.right > R + 0.5) put('vertical', R, T, B - T);
-    if (br.left < L - 0.5) put('vertical', L, T, B - T);
-    if (br.bottom > B + 0.5) put('horizontal', L, B, R - L);
-    if (br.top < T - 0.5) put('horizontal', L, T, R - L);
+    /* 13194 — 넘침 표시 걷음(칸은 끝에서 멈춤 · 13135 (가) «넘어감» 거둠) */
     return out;
   },
   /* 놓은 뒤(dragend) — 붙은 값 저장 · 블럭이 여전히 그 칸 안일 때만 · 바뀐 게 있으면 true */

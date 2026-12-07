@@ -268,11 +268,7 @@
 .frame-block[data-grid-cell] .asset-block {
   margin-left: 0 !important;
   margin-right: 0 !important;
-}
-/* 현빈 13135 96 (가) · 지디 (ㄱ) — 칸 폭 막기는 «패딩 제외» calc 꼴에만(C26 섹션 여백 넘침 막기) · px 로 칸보다 크게 늘린 에셋은 넘침 허용(끄는 동안 턱 + 넘침 표시 · smart-guides.js resizeSnap)
-   ★옛 문서에 칸보다 넓은 px 에셋이 있으면 열자마자 칸 밖으로 보임(사본 qa13133·qa13137 기준 칸 안 에셋 10 중 5 · 저장값 손 0) */
-.frame-block[data-grid-cell] .asset-block[style*="calc("] {
-  max-width: 100%;
+  max-width: 100%;   /* 현빈 13194(지디 96 정리) — 칸 장치 그대로 = 옛 문서 손 0 · 528369f59 «calc 꼴에만» 을 판에서 뺌(되돌림 커밋 아닌 원래 줄 다시 씀) */
 }
 /* GRID-FRAME-CELL-SHAPE-OVERFLOW-01(현빈 261125 실측) — 칸보다 넓은 도형(래퍼 프레임 고정 px)이 칸을 넘쳤다 ⇒ 칸 «바로 아래» 도형 래퍼만 칸 폭에 맞춰 줄이고
    비율은 래퍼 저장값(data-width/data-height)으로 지킨다. 저장값 무변 — 칸에서 빼면 원래 크기. :has 는 «주어 자리 · 칸 직계»만(P1.5 ⓗ 가 걷은 «:has 뒤 자손 조합자» 꼴 아님). */
