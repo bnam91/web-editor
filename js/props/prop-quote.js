@@ -54,7 +54,7 @@ import { buildTypographySectionHtml } from './_typo-section.js';
 import { getSavedTextSelection, withTextSelection, clearTextSelection, applyStyleToRange } from './_text-selection.js';
 import { normalizeDotSpans } from './prop-text-wireup-text-edit.js';   // 372② 점 = 글자마다 span 불변식 한 자(텍스트·모달과 같은 것)   // 372 — 고른 글자 H(모달 rp119 와 같은 길)
 import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
-import { strokeSection } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
+import { strokeSection, typoVAlignOffHTML } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
 import { renderPanel, sec } from './_panel-frame.js';
 import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
@@ -257,10 +257,11 @@ export function showQuoteProperties(block) {
         sizeMin: L.fontSize.min, sizeMax: L.fontSize.max,
       }) + `
       <span class="prop-field-label" style="margin-top: var(--ui-space-1_5)">Text alignment</span>
-      <div class="prop-row" data-typo-align="" style="gap: var(--ui-space-1_5)"><div class="prop-align-group" id="qt-align-group" role="group" aria-label="Text align">
-          ${alignBtn('object-h', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: align === 'left',   attrs: { 'data-al': 'left' } })}
-          ${alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-al': 'center' } })}
-          ${alignBtn('object-h', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  attrs: { 'data-al': 'right' } })}</div></div>`, { std: true, fold: 'open' }),   // ★366 T(지디 12601 덧 · R8 + Q2) — 인용구 가로 정렬 = 글 블럭처럼 Typography 맨 아래 «Text alignment» 줄(id·data-al·배선 그대로 · 자리만) · 409 ⑤ 표준 꼴(지디 · data-std-form) · 366 T 머리 끝 공용 접기(처음 열림 · typography_v1.10)
+      <div class="prop-row" data-typo-align="" style="gap: var(--ui-space-1_5)"><div class="prop-align-group" id="qt-align-group" role="group" aria-label="Text align" style="flex-wrap: nowrap">
+          ${alignBtn('object-h', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: align === 'left',   style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'left' } })}
+          ${alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'center' } })}
+          ${alignBtn('object-h', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'right' } })}</div>
+          ${typoVAlignOffHTML()}</div>`, { std: true, fold: 'open' }),   // ★366 T(지디 12601 덧 · R8 + Q2) — 인용구 가로 정렬 = 글 블럭처럼 Typography 맨 아래 «Text alignment» 줄(id·data-al·배선 그대로 · 자리만) · 409 ⑤ 표준 꼴(지디 · data-std-form) · 366 T 머리 끝 공용 접기(처음 열림 · typography_v1.10)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'qt-fill', removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
         /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = 부위 색 줄(표준 128 · 슬롯 아래) */

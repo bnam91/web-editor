@@ -1,5 +1,6 @@
 import { propPanel } from '../globals.js';
 import { alignBtn } from './_helpers.js';
+import { typoAlignOffRowHTML } from './prop-text-template.js';   // 12777 R15 — Typography «Text alignment» 흐림 줄 한 벌
 import { renderPanel, sec } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222)
 import { layoutSizeRowHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(P-2 · 지디 판정)
@@ -11,6 +12,7 @@ import { detectMix } from './prop-text-mix-detect.js';
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { fillSectionHTML, wireFillSection, fillKindOf, fillHiddenOf, fillSetHidden } from './_fill-section.js';   // F6-3 여러 고름 Fill
 import { isStickerUnit as _isStickerUnit, overlayUnitOf as _overlayUnitOf } from '../overlay-unit.js';   /* 248 — 단위 명부 한 벌 */
+const MSP_TALIGN_WHY = '여러 개를 고르면 글 정렬을 한 번에 바꿀 수 없어요 — 하나씩 골라 바꿔 주세요';
 
 /* ═══════════════════════════════════
    FREELAYOUT MULTI-SELECT PANEL
@@ -745,12 +747,15 @@ export function showFlowMultiSelPanel() {
         <button class="prop-btn-sm msp-dist-btn" data-dist="v" title="세로 간격 균등">세로 균등</button>
       </div>
 ` : '')),
+      /* 12777 R15(표준 72 Typography 2줄 · typography_v1.4) — 정렬 줄 자리 = 흐림 + 까닭(여러 고름 일괄 글 정렬 기능 없음 · 못 받으면 흐림) */
       sec('typography', textCount > 0 ? `
       <span class="prop-field-label">폰트 크기 · 텍스트 ${textCount}개</span>
       <div class="prop-row" style="gap:3px;">
         <input type="number" class="prop-number msp-fontsize-input" id="msp-font-size" min="1" max="800" value="${fsVal}" placeholder="${fsPh}" data-empty="invalid" style="flex:1;">
         <button class="prop-btn-sm msp-fontsize-btn" id="msp-font-size-apply" title="선택한 텍스트 블록에 일괄 적용">적용</button>
       </div>
+      <span class="prop-field-label" style="margin-top: var(--ui-space-1_5)">Text alignment</span>
+      ${typoAlignOffRowHTML(MSP_TALIGN_WHY)}
 ` : '', { fold: 'open' }),   // ★366 T 72 (가)(탑 정함 · 지디 Q4) — 앱 일괄 크기 칸 그대로(«표준과 다름»: 표준 = 글 Typography 흐림 꼴 · 따르지 않음) · 표준 몫 = 머리 공용 접기(처음 열림)
       sec('fill', _fm ? _fm.html : ''),   // F6-3 여러 고름 Fill(종류 표 밖이 섞이면 절 없음)
     ],

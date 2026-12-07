@@ -109,7 +109,9 @@ export function loremRefit(posEl, want) {
 function _syncPanel() {}
 const _LOREM_ICON = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5h9M2.5 6h9M2.5 8.5h9M2.5 11h5.5"/></svg>';   // 줄 넷 = 채운 글
 export function wireLoremToggle({ tb, propPanel }) {
-  if (!propPanel || !findTextSlot(tb) || (tb.classList?.contains('speech-bubble-block') && tb.dataset?.lines !== undefined)) return null;   // 줄 모드 말풍선 = 글 자리 아님(옛 _loremSec 와 같은 거름)
+  /* 12777 R12 — 아이콘텍스트(.itb-text)는 글 자리 명부(ai-text-slots TEXT_SLOT_KINDS · AI 채움 정본) 밖 → 더미를 못 받음 = 표준 자리([번호 · 더미 · 접기])에 흐림 + 까닭(명부에 넣으면 AI 채움까지 바뀜) */
+  const itbOff = !!tb?.classList?.contains('icon-text-block') && !findTextSlot(tb);
+  if (!propPanel || (!findTextSlot(tb) && !itbOff) || (tb.classList?.contains('speech-bubble-block') && tb.dataset?.lines !== undefined)) return null;   // 줄 모드 말풍선 = 글 자리 아님(옛 _loremSec 와 같은 거름)
   const head = propPanel.querySelector('.prop-section[data-sec="typography"] > .prop-sec-head');
   if (!head) return null;
   const was = head.querySelector('#txt-lorem-toggle');
@@ -118,6 +120,7 @@ export function wireLoremToggle({ tb, propPanel }) {
   btn.type = 'button'; btn.className = 'prop-chain-btn'; btn.id = 'txt-lorem-toggle'; btn.dataset.part = 'end-slot';
   btn.setAttribute('aria-label', '더미'); btn.innerHTML = _LOREM_ICON;
   head.insertBefore(btn, head.querySelector(':scope > [data-fold-for]'));   // 366 T — 접기 토글은 머리 맨 끝(typography_v1.10) · 없으면 appendChild 와 같음
+  if (itbOff) { btn.disabled = true; btn.setAttribute('aria-disabled', 'true'); btn.style.opacity = 'var(--ui-disabled-opacity)'; btn.style.cursor = 'default'; btn.title = '아이콘 텍스트는 더미 글을 아직 못 채워요'; return btn; }   // 막힘 꼴 = prop-text.js 애니 GIF 단추와 같은 길(새 CSS 0)
   const paint = () => { const on = !!loremMark(tb); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); btn.title = on ? '더미 끄기 — 켜기 전 글로' : '더미 켜기 — 높이만큼 영어 낱말로 채움'; };
   btn.addEventListener('click', () => {
     if (!tb.isConnected && tb.id) tb = document.getElementById(tb.id) || tb;   // ★⌘Z/⇧⌘Z 가 DOM 을 다시 세웠는데 패널이 그대로면 옛(떨어진) 요소를 만진다 — 살아 있는 같은 id 로
