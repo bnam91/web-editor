@@ -155,6 +155,10 @@ before(async () => {
       [/import \{([^}]*)\} from '\.\/_typo-section\.js';[^\n]*/,
        (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
          .map(n => `const ${n} = () => "";`).join(' ')],
+      /* C7 ⑤(쟝 카드 Stroke · 탑 261208) — 카드 고름 Stroke 가 공용 부품(_stroke-section.js strokeSectionHTML)을 import · 이 검사는 패널 마크업을 안 잰다 → _fill-section 과 같은 꼴 '' 더블(:155 _typo-section 꼴) · ⛔없으면 이 파일 25 통째 «Cannot find module» */
+      [/import \{([^}]*)\} from '\.\/_stroke-section\.js';[^\n]*/,
+       (_m, names) => names.split(',').map(n => n.trim()).filter(Boolean)
+         .map(n => `const ${n} = () => "";`).join(' ')],
       /* 2026-09-20 유닛 colorhex — 색 코드 칸의 배선이 color-picker.js 한 자리로 모였다.
          이 테스트는 «카드 접기/인라인 편집»만 본다(패널을 그리지 않는다) → 색 배선은 no-op 더블로 끊는다.
          ⛔여기에 진짜 파싱 규칙을 «베껴» 넣지 마라 — 그러면 검사가 자기 사본을 재게 된다.

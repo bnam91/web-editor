@@ -389,6 +389,11 @@ function judge(name, st, oldHtml, newHtml) {
   }
   const drift = DRIFT_PRE.states.includes(name);
   const sx = withLayAppStd(withCheckStd(strokeStdAllow(o, n), checkStdAllow(o, n)), layAppStdAllow(o, n));   // ★+ 온/오프 → 체크 부품(CHECK_STD · 탑 261124) · ★+ 표준 Layout/Appearance(LAYAPP_STD)
+  /* ★기대 바뀜(C7 ⑤ · 쟝 고침 · fill 빨강 · 탑 261208): 태그(label · label+circle) Stroke 절 생김 = 04 꼴(prop-text-template.js:324 strokeSection) —
+   *   새 판 Stroke 절(data-sec=stroke · 컨트롤 있음) «안» 컨트롤·라벨·id 만 생김 허용(옛 판에 그 절이 없을 때만) · 새 판에 없으면 빨강 J8 */
+  if (drift) { const sn = all(n).find((k) => k.attrs['data-sec'] === 'stroke' && ctl(k).length), so = all(o).find((k) => k.attrs['data-sec'] === 'stroke' && ctl(k).length);
+    if (!sn) bad.push('J8 C7⑤: 태그 Stroke 절(data-sec=stroke · 컨트롤 있음) 없음');
+    else if (!so) { sx.cAdd = sx.cAdd.concat(ctl(sn)); sx.lAdd = sx.lAdd.concat(labels(sn)); sx.iAdd = sx.iAdd.concat(ids(sn)); } }
   nc = minus(nc, sx.cAdd);
   const ocS = s12 ? oc.filter((t) => !/ id="txt-(?:shadow|fx-shadow)-/.test(t)) : oc;   // S12 위
   const l1 = minus(minus(ocS, sx.cLost), nc), e1 = minus(nc, minus(ocS, sx.cLost)).filter((t) => !CTL_ADDED.some((r) => r.test(t)) && !(drift && DRIFT_PRE.ctl.test(t)));
