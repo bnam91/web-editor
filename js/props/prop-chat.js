@@ -251,8 +251,8 @@ export function showChatProperties(block) {
   // 패딩 제외(full-bleed) 토글 — 섹션 좌우패딩 무시. 적용/해제 모두 renderChatBlock이 처리.
   propPanel.querySelector('#chb-fullbleed-toggle')?.addEventListener('change', e => {
     block.dataset.fullBleed = e.target.checked ? 'true' : 'false';
+    rerender();   // ★C8 A 덧(grad c8-layout-std L1) — 그린 «뒤» 찍는다(push-after): 먼저 찍으면 렌더가 단 margin·width 가 꼭대기와 달라 ⌘Z 가 «현재 상태» 표본부터 찍고 반쪽 표본(키만 켬)으로 돌아감 · laurel·slide 와 같은 차례
     window.pushHistory?.('패딩 제외');
-    rerender();
   });
 
   /* ★⒝ 글자 크기 — 공용 Typography 절의 숫자칸(#chb-typo-size-number). 핸들러는 옛 #chb-fontsize 와 «한 글자도 다르지 않다».
