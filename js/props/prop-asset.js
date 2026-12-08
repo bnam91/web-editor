@@ -13,7 +13,7 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readStyleCorners = (...a) => globalThis.cornerRadii?.readStyleCorners(...a) ?? null;
 const writeStyleCorners = (...a) => globalThis.cornerRadii?.writeStyleCorners(...a);
-import { layoutSizeRowHTML, layoutSlotNumberHTML, layoutPadSlotHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout(L1 · 첫 소비자)
+import { layoutSizeRowHTML, layoutSlotNumberHTML, layoutPadSlotHTML, layoutPadExcludeClipHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY } from './_layout-section.js';   // 표준 Layout(L1 · 첫 소비자)
 /* ★폭 하한은 «리터럴로 쓰지 않는다» — asset-width-limits.js 한 자리에서 온다.
    패널(슬라이더·숫자칸·커밋 clamp)과 모서리 핸들이 «같은 수»를 봐야 갈라지지 않는다.
    (선례: prop-modal.js 가 MODAL_LIMITS 를, prop-gap.js 가 GAP_MIN/MAX 를 그렇게 쓴다.) */
@@ -37,15 +37,7 @@ export function applyAssetPadX(ab, padX) {
 }
 
 const ASSET_RATIO_DEFAULT = true;   // 비율 사슬 기본 = 켬(에셋·이미지 — PLAN §3)
-/* ★C7 ② layout_v1.31 L5a(현빈 13108 · 탑) — 에셋 Layout 의 Padding 줄 = 흐림(disabled + 까닭) · 공용 패딩 슬롯 꼴 그대로(id 없는 칸 · 끌기 없음 · 프레임 Individual 단추도 흐림) · prop-icon-circle 처럼 공용 부품 바이트에 덧(공용 _layout-section 손 0)
- *  shortcut: 공용 슬롯에 «통째 흐림» 옵션이 없어 replace 로 막음 — pos 가 layoutPadSlotHTML 에 na 옵션을 내면 그걸로 바꿈 */
-const ASSET_PAD_NA_WHY = '에셋은 패딩 칸이 없어요 — 줄 폭은 «패딩 제외»로 정해요';
-function assetPadNAHTML() {
-  return layoutPadSlotHTML({ xId: 'asset-pad-na-x', yId: 'asset-pad-na-y', x: '', y: '', max: 0, yWhy: ASSET_PAD_NA_WHY, indivNA: ASSET_PAD_NA_WHY })
-    .replace(/ id="asset-pad-na-[xy](?:-scrub)?"/g, '')
-    .replace(/ class="prop-xy-label ui-app-scrub" title="[^"]*"/g, ' class="prop-xy-label"')
-    .replace(' aria-label="Padding"', ` disabled title="${ASSET_PAD_NA_WHY}" aria-label="Padding"`);
-}
+const ASSET_PAD_NA_WHY = '에셋은 패딩 칸이 없어요 — 줄 폭은 «패딩 제외»로 정해요';   // C7 ② L5a(현빈 13108) — Padding 흐림 까닭
 
 export function showAssetProperties(ab) {
   const currentH   = parseInt(ab.style.height) || ab.offsetHeight || 780;
@@ -230,13 +222,7 @@ export function showAssetProperties(ab) {
         w: { id: 'asset-w-number', min: ASSET_W_MIN, max: 860, value: currentW },
         h: { id: 'asset-h-number', min: H_MIN, max: 1600, value: currentH }, std: true }), { std: true }),   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('padding', `
-      ${assetPadNAHTML()}   <!-- ★C7 ② layout_v1.31 L5a(현빈 13108) — Padding 칸 흐림(에셋은 패딩 키 없음 · id 없는 칸 · 까닭 title · 새 키 0) -->
-      <div class="prop-row">
-        ${checkHTML({ id: 'asset-padx-toggle', label: '패딩 제외', checked: usePadX })}   <!-- L5a — 프레임 Layout 줄 꼴(패딩 제외 → Clip content) · id·키 무변 -->
-      </div>
-      <div class="prop-row">
-        ${checkHTML({ id: 'asset-clip-toggle', label: 'Clip content', checked: clipsContent(ab) })}
-      </div>`, { std: true }),   // ★327(지디·탑 261201) — 내용 자르기 = Padding 절 맨 아래 «Clip content»(Figma 꼴 · 키 data-clip-content 그대로 · 옛 자리 Appearance)
+      ${layoutPadSlotHTML({ na: ASSET_PAD_NA_WHY })}${layoutPadExcludeClipHTML({ exclude: { id: 'asset-padx-toggle', checked: usePadX }, clip: { id: 'asset-clip-toggle', checked: clipsContent(ab) } })}   <!-- ★C7 ② 13320 — 공용 Layout 모듈(흐림 na · 패딩 제외·Clip 줄) · id·키·배선 무변 -->`, { std: true }),   // ★327(지디·탑 261201) — 내용 자르기 = Padding 절 맨 아래 «Clip content»(Figma 꼴 · 키 data-clip-content 그대로 · 옛 자리 Appearance)
       // 모서리(radius)는 어디서나 Appearance(§8 Q2) · 내용 자르기 · 옛 「그레인」
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'asset', op: { value: window.readBlockOpacity?.(ab) ?? 100 }, radius: { numberId: 'asset-r-number', value: currentR, max: R_MAX, corners: readStyleCorners(ab) }, std366: compTabInScope(ab) })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
@@ -388,6 +374,7 @@ export function showAssetProperties(ab) {
       const isA4   = btn.dataset.preset === 'a4';
       /* ★1013t2A2 — 프리셋은 «블록 하나의 크기»다. 콜라보를 켠 채 크기를 바꾸면 칸 폭이 어긋나므로 먼저 끈다. */
       const hadCollab = !!ab.dataset.collab;
+      const wasLogo = isLogoBlock(ab);   // 미카사 124 ⓒ — Logo 들고 남이 콜라보 절 보임을 바꾼다
       if (hadCollab) disableCollab(ab);
       const w = parseInt(btn.dataset.w);
       const h = parseInt(btn.dataset.h);
@@ -458,7 +445,7 @@ export function showAssetProperties(ab) {
         }
       }
       window.pushHistory();
-      if (hadCollab) showAssetProperties(ab);   // Collab 절을 «꺼짐»으로 다시 그린다
+      if (hadCollab || isLogoBlock(ab) !== wasLogo) showAssetProperties(ab);   // Collab 절을 «꺼짐»으로 · 124 ⓒ Logo 들고 남 = 절 보임/숨김 다시 그림(있는 갱신 함수)
     });
   });
 
