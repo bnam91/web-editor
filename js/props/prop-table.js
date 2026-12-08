@@ -7,6 +7,7 @@ import { renderPanel, sec } from './_panel-frame.js';
 import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
 import { panelRenderedPx } from './_panel-rendered.js';
 import { layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
+import { buildTypographySectionHtml } from './_typo-section.js';   // C7 13320 — 표준 Typography 공용(크기 칸만)
 import { positionHeadToolsHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 import { showTableCellProperties } from './prop-table-cell.js';   // 0.9.14 표 S4 — 고른 칸 패널
@@ -527,18 +528,12 @@ export function showTableProperties(block) {
           <option value="monospace"                                         ${curFontFamily==="monospace"?'selected':''}>Monospace</option>
         </select>
       </div>
-      <div class="prop-row">
-        <span class="prop-label">크기</span>
-        <input type="range" class="prop-slider" id="tbl-size-slider" min="12" max="60" step="2" value="${curSize}">
-        <input type="number" class="prop-number"  id="tbl-size-number" min="12" max="60" value="${curSize}">
-      </div>
-      <div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}">
-        <div class="prop-row">
-          <span class="prop-label">헤더 크기</span>
-          <input type="range" class="prop-slider" id="tbl-header-size-slider" min="0" max="60" step="2" value="${curHeaderSize}">
-          <input type="number" class="prop-number" id="tbl-header-size-number" min="0" max="60" value="${curHeaderSize}" title="0 = 본문 크기 상속">
-        </div>
-      </div>`),
+      ${buildTypographySectionHtml({
+        p: 'tbl', bare: true, size: curSize, sizeMin: 12, sizeMax: 60,
+        showFont: false, showWeight: false, showStyleGroup: false,
+        showLetterSpacing: false, showLineHeight: false, showHighlight: false,
+        omitHidden: true,
+      })}`),   /* ★C7 13320(현빈 · 지디) — 크기 = 공용 buildTypographySectionHtml «크기 칸만»(id tbl-size-number = 공용 <p>-size-number 그대로 · 키 fontSize 무변) · 글꼴 select(tbl-font-family · 표 전용 목록) = 위 줄 그대로 · 슬라이더 둘·배선 걷음(std128 «슬라이더 0») · 둘째 크기(헤더 tbl-header-size-number) = Component(special 맨 위 · 13073 T1) */
       /* C7 13320(현빈 · 지디 · 탑) — Fill 사본 → 공용 fillSectionHTML: 글자색 = 표준 칠 줄(칸 id tbl-text·배선 무변 · 눈 = 곧 지원 · − 막힘 = 글자가 안 보임) · 헤더 배경 = 아래 슬롯(.tbl-header-ctl·id tbl-header-bg 무변)
          칼럼 색(colored 표 전용 · 사본에만 있던 칸) = Component(special 「Column Colors」 · id tbl-col-bg/fg-N·배선 무변 · 자리만) */
       sec('fill', fillSectionHTML({ prefix: 'tbl-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'tbl-text', hex: _rgbToHex(curTextColor), alpha: curTextAlpha }),
@@ -548,7 +543,8 @@ export function showTableProperties(block) {
           ${colorFieldHTML({ idPrefix: 'tbl-header-bg', hex: _rgbToHex(curHeaderBg), alpha: curHeaderAlpha })}
         </div>
       </div>` }), { std: true }),
-      sec('special', `    ${curStyle === 'colored' ? `
+      sec('special', `    <div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}" title="0 = 본문 크기 상속">${layoutSlotNumberHTML({ id: 'tbl-header-size-number', label: '헤더 크기', min: 0, max: 60, value: curHeaderSize })}</div>   <!-- C7 13320·13073 T1 — 둘째 글 크기 = Component · id·범위·키 headerSize 무변 · 헤더 끄면 숨김 그대로 -->
+    ${curStyle === 'colored' ? `
       <div id="tbl-col-colors-section">
       ${Array.from({ length: colCount }, (_, i) => `
         <div class="prop-row" style="gap:4px;">
@@ -722,12 +718,9 @@ export function showTableProperties(block) {
   const applySize = v => {
     table.style.fontSize = v + 'px';
     block.dataset.fontSize = v;
-    document.getElementById('tbl-size-slider').value = v;
     document.getElementById('tbl-size-number').value = v;
   };
-  document.getElementById('tbl-size-slider').addEventListener('input',  e => applySize(parseInt(e.target.value)));
-  document.getElementById('tbl-size-number').addEventListener('change', e => { applySize(parseInt(e.target.value)); window.pushHistory(); });
-  document.getElementById('tbl-size-slider').addEventListener('change', () => window.pushHistory());
+  document.getElementById('tbl-size-number').addEventListener('change', e => { applySize(parseInt(e.target.value)); window.pushHistory(); });   // C7 13320 — 슬라이더 걷음(키 fontSize 무변)
 
   /* 헤더 글자 크기 (0 = 본문 크기 상속) */
   const applyHeaderSize = v => {
@@ -738,12 +731,9 @@ export function showTableProperties(block) {
       delete block.dataset.headerSize;
       block.style.removeProperty('--tbl-header-size');
     }
-    document.getElementById('tbl-header-size-slider').value = v;
     document.getElementById('tbl-header-size-number').value = v;
   };
-  document.getElementById('tbl-header-size-slider').addEventListener('input',  e => applyHeaderSize(parseInt(e.target.value)));
-  document.getElementById('tbl-header-size-number').addEventListener('change', e => { applyHeaderSize(parseInt(e.target.value)); window.pushHistory(); });
-  document.getElementById('tbl-header-size-slider').addEventListener('change', () => window.pushHistory());
+  document.getElementById('tbl-header-size-number').addEventListener('change', e => { applyHeaderSize(parseInt(e.target.value)); window.pushHistory(); });   // C7 13320 — 둘째 크기 = Component · 슬라이더 걷음(키 headerSize 무변)
 
   /* 셀 여백 (상하) */
   const applyPad = v => {
