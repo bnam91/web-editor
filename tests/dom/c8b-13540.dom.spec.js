@@ -138,3 +138,133 @@ test('P1 ⑩ 섹션 Layout 정렬 = 보이는 활성 단추 3 · 흐린 단추 0
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
+
+/* ══ 현빈 13547 — Position 정렬 = 자리만 · IAL(떠 있음) 상태는 절대 안 바꿈(전 블럭) · C7 ③ «흐름 정렬 = _flowToFloat → IAL 켬» 뒤집음 ══
+ *   A1 흐름 블럭(Position 정렬 줄 있는 29 종 · 탐색 실측 9cb66a7b9) — 가로 l·c·r 누름마다: IAL 그대로 끔(data-overlay-block 0 · IAL 단추 안 눌림) · 자리 = 부모(.section-inner 내용 상자) 기준 그 쪽 · ⌘Z 한 번 = 누르기 전 자리
+ *   A2 떠 있는 블럭(같은 종 중 10) — 여섯 l·c·r·t·m·b 누름마다 IAL 그대로 켬 · 자리 = 섹션 패딩 상자 기준 그 쪽 · ⌘Z 한 번
+ *   (icon-text = 흐름 정렬 막힘(탐색 on 0) · frame·grid·banner02·joker·zoom·icon-circle = 흐름 정렬 줄 없음 → 범위 밖)
+ * ══ 현빈 13550 — 흐름 블럭 Position X/Y 칸 = 흐름 그대로 그만큼 밀기(0.9.11 aded4a28a prop-text-wireup-position.js:36~52 · style.left/top + dataset.offsetX/Y · IAL 손 0)
+ *   X1 글·스텝·에셋 — X 40 · Y 20 확정 → IAL 끔 · 같은 부모·차례 · 그려진 자리 = 흐름 자리 + (40,20) · offsetX/Y 40/20 · ⌘Z 한 번 = 되돌림
+ *   X2 저장→열기(serializeProject → applyProjectData) = 밀림·흐름 그대로 · X3 0.9.11 꼴 저장본(흐름 + offsetX/Y 든 글 프레임) = 그 밀림으로 열림 · IAL 끔
+ *   새 저장 키 0(offsetX/Y = 옛 키) */
+const FLOW_ALIGN_TYPES = [["text-body","addTextBlock('body')",'text-block'],["text-h1","addTextBlock('h1')",'text-block'],["label-group","addLabelGroupBlock()",'label-group-block'],["bubble","addSpeechBubbleBlock('left')",'text-block'],["quote","addQuoteBlock()",'quote-block'],["liner","addLinerBlock('arc-up')",'text-block'],["asset","addAssetBlock('standard')",'asset-block'],["iconify","addIconifyBlock('', '', 64)",'icon-block'],["shape-rect","addShapeBlock('rectangle')",'shape-block'],["shape-poly","addShapeBlock('polygon')",'shape-block'],["table","addTableBlock()",'table-block'],["card","addCanvasBlock()",'canvas-block'],["graph","addGraphBlock()",'graph-block'],["divider","addDividerBlock()",'divider-block'],["step","addStepBlock()",'step-block'],["chat","addChatBlock()",'chat-block'],["modal","addModalBlock()",'modal-block'],["coupon","addCouponBlock()",'coupon-block'],["cert","addCertBlock()",'cert-block'],["slides","addSlideBlock()",'slide-block'],["comparison","addComparisonBlock()",'comparison-block'],["laurel","addLaurelBlock()",'laurel-block'],["bridge","addBridgeBlock()",'bridge-block'],["radial","addRadialBlock()",'radial-block'],["infocard","addInfoCardBlock()",'infocard-block'],["innercard","addInnerCardBlock()",'innercard-block'],["qa","addQABlock()",'qa-block'],["mockup","addMockupBlock()",'mockup-block'],["vector","addVectorBlock()",'vector-block']];
+const FLOAT_TYPES = ['text-body', 'quote', 'asset', 'iconify', 'shape-rect', 'table', 'card', 'step', 'modal', 'vector'];
+/* 자리 재기(레이아웃 px = 화면 px ÷ 배율) — ov = 떠 있음 · ialOn = 패널 IAL 단추 눌림 · fl/fr = 흐름 부모(.section-inner 내용 상자) 기준 왼·오 틈 · pl/pr/pt/pb = 떠 있는 자리 요소의 섹션 패딩 상자 기준 틈
+ *   x/y = 섹션 기준 블럭 왼·위 · ox/oy = 블럭~섹션 사이 offsetX/Y 가진 첫 요소 값 · chain = 블럭→섹션 부모·차례 길(흐름 그대로 재기) */
+const geo = (page) => page.evaluate(() => {
+  const b = document.getElementById('c8b'); if (!b) return null;
+  const sec = b.closest('.section-block'), inner = b.closest('.section-inner') || sec, z = sec.getBoundingClientRect().width / sec.offsetWidth;
+  const p = b.closest('[data-overlay-block="true"]') || b;
+  const ial = document.querySelector('#panel-right .prop-chain-btn--overlay');
+  const ir = inner.getBoundingClientRect(), ics = getComputedStyle(inner);
+  const cl = ir.left + (parseFloat(ics.paddingLeft) + parseFloat(ics.borderLeftWidth)) * z, cr = ir.right - (parseFloat(ics.paddingRight) + parseFloat(ics.borderRightWidth)) * z;
+  const s = sec.getBoundingClientRect(), sl = s.left + sec.clientLeft * z, st = s.top + sec.clientTop * z, sr = sl + sec.clientWidth * z, sb = st + sec.clientHeight * z;
+  const r = b.getBoundingClientRect(), q = p.getBoundingClientRect();
+  const anc = []; for (let e = b; e && e !== sec; e = e.parentElement) anc.push(e);
+  const car = anc.find((e) => e.dataset.offsetX !== undefined || e.dataset.offsetY !== undefined);
+  const R = (v) => Math.round(v * 10) / 10;
+  return { ov: p !== b || b.dataset.overlayBlock === 'true', ialOn: ial?.getAttribute('aria-pressed') === 'true',
+    fl: R((r.left - cl) / z), fr: R((cr - r.right) / z), pl: R((q.left - sl) / z), pr: R((sr - q.right) / z), pt: R((q.top - st) / z), pb: R((sb - q.bottom) / z),
+    x: R((r.left - s.left) / z), y: R((r.top - s.top) / z), ox: car?.dataset.offsetX ?? null, oy: car?.dataset.offsetY ?? null,
+    chain: anc.map((e) => `${e.tagName}.${(e.className || '').toString().split(' ')[0]}:${[...e.parentElement.children].indexOf(e)}`).join('<') };
+});
+const near = (a, b, t = 2) => Math.abs(a - b) <= t;
+const flowOk = (g, k) => g.fl + g.fr <= 2 || (k === 'l' ? near(g.fl, 0) : k === 'r' ? near(g.fr, 0) : near(g.fl, g.fr));   // 부모보다 넓거나 꽉 찬 블럭(에셋 풀폭 fl=fr=-32 실측) = 옮길 틈 없음 → 어느 쪽이든 그 자리
+const floatOk = (g, k) => ({ l: near(g.pl, 0), r: near(g.pr, 0), c: near(g.pl, g.pr), t: near(g.pt, 0), b: near(g.pb, 0), m: near(g.pt, g.pb) })[k];
+const alignBtnOf = (page, row, k) => page.locator(`#panel-right .prop-section[data-sec="position"] [data-float-align-row${row}] [data-float-align="${k}"]`).first();
+const cmdZ = async (page) => { await unfocus(page); await page.keyboard.press('Meta+z'); };
+
+for (const [name, make, cls] of FLOW_ALIGN_TYPES) {
+  test(`A1 13547 ${name} 흐름 — Position 정렬 l·c·r = 부모 기준 자리만 · IAL 그대로 끔 · ⌘Z 한 번`, async ({ page }) => {
+    const errs = await scene(page, make, cls, '#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"]');
+    for (const k of ['r', 'c', 'l']) {
+      const g0 = await geo(page);
+      expect([g0.ov, g0.ialOn], `[전제] ${k} 앞 흐름(IAL 끔)`).toEqual([false, false]);
+      await expect(alignBtnOf(page, '^="flow"', k), `[전제] 흐름 정렬 ${k} 산 단추`).toBeEnabled();
+      await alignBtnOf(page, '^="flow"', k).click();
+      await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, ialOn: g.ialOn, at: flowOk(g, k), fl: g.fl, fr: g.fr }; }, { message: `★${name} ${k} 누름 = IAL 그대로 끔 + 부모 기준 ${k} 자리(13547)` }).toEqual(expect.objectContaining({ ov: false, ialOn: false, at: true }));
+      if (near((await geo(page)).x, g0.x, 1)) continue;   // 이미 그 자리 = 바뀐 것 없음 → 이력 칸 없음(⌘Z 가 앞 칸을 되돌림) · ⌘Z 는 바뀐 누름만
+      await cmdZ(page);
+      await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, x: near(g.x, g0.x, 1) }; }, { message: `★${name} ${k} ⌘Z 한 번 = 누르기 전 자리(${g0.x})` }).toEqual({ ov: false, x: true });
+    }
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+for (const [name, make, cls] of FLOW_ALIGN_TYPES.filter(([n]) => FLOAT_TYPES.includes(n))) {
+  test(`A2 13547 ${name} 떠 있음 — Position 정렬 여섯 = 자리만 · IAL 그대로 켬 · ⌘Z 한 번`, async ({ page }) => {
+    const errs = await scene(page, make, cls, '#panel-right .prop-chain-btn--overlay');
+    await page.locator('#panel-right .prop-chain-btn--overlay').first().click();
+    await expect.poll(() => geo(page).then((g) => g.ov), { message: '[전제] IAL 켬 = 떠 있음' }).toBe(true);
+    await page.locator('#panel-right [data-float-align-row="parent"]').first().waitFor({ state: 'visible' });
+    for (const k of ['r', 'b', 'c', 'm', 'l', 't']) {
+      const g0 = await geo(page);
+      await alignBtnOf(page, '="parent"', k).click();
+      await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, at: floatOk(g, k), pl: g.pl, pr: g.pr, pt: g.pt, pb: g.pb }; }, { message: `★${name} ${k} 누름 = IAL 그대로 켬 + 섹션 기준 ${k} 자리` }).toEqual(expect.objectContaining({ ov: true, at: true }));
+      { const g = await geo(page); if (near(g.x, g0.x, 1) && near(g.y, g0.y, 1)) continue; }   // 바뀐 것 없음 = 이력 칸 없음 → ⌘Z 는 IAL 켬 칸을 되돌린다(시험 탓 · 1판 실측) · 바뀐 누름만
+      await cmdZ(page);
+      await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, x: near(g.x, g0.x, 1), y: near(g.y, g0.y, 1) }; }, { message: `★${name} ${k} ⌘Z 한 번 = 누르기 전 자리 · 떠 있음 그대로` }).toEqual({ ov: true, x: true, y: true });
+    }
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+/* ── 13550 X/Y 칸 = 흐름 그대로 밀기 ── */
+const XY_TYPES = [['글 body', "addTextBlock('body')", 'text-block', 'txt'], ['스텝', 'addStepBlock()', 'step-block', 'stb'], ['에셋', "addAssetBlock('standard')", 'asset-block', 'asset']];
+const setXY = async (page, p, x, y) => { for (const [ax, v] of [['x', x], ['y', y]]) { const n = page.locator(`#${p}-${ax}-number`); await n.fill(String(v)); await n.press('Enter'); } };
+for (const [name, make, cls, p] of XY_TYPES) {
+  test(`X1 13550 ${name} 흐름 — X 40 · Y 20 = 흐름 그대로 (40,20) 밀림 · offsetX/Y · IAL 끔 · ⌘Z 한 번`, async ({ page }) => {
+    const errs = await scene(page, make, cls, `#${p}-x-number`);
+    const g0 = await geo(page);
+    expect([g0.ov, g0.ialOn], '[전제] 흐름(IAL 끔)').toEqual([false, false]);
+    await expect(page.locator(`#${p}-x-number`), '[전제] X 칸 씀').toBeEnabled();
+    const n0 = await page.evaluate(() => document.querySelectorAll('#c8s [data-overlay-block="true"]').length);
+    /* pos 덧(탑): 이미 relative/absolute 인 요소엔 새 인라인 position 을 안 씀(static 인 것만 relative) — 블럭→섹션 길의 인라인 position 표 */
+    const posTbl = () => page.evaluate(() => { const b = document.getElementById('c8b'), sec = b.closest('.section-block'); const o = []; for (let e = b; e && e !== sec; e = e.parentElement) o.push([e.style.position, getComputedStyle(e).position]); return o; });
+    const pt0 = await posTbl();
+    await setXY(page, p, 40, 20);
+    await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, ialOn: g.ialOn, ox: g.ox, oy: g.oy, dx: Math.round(g.x - g0.x), dy: Math.round(g.y - g0.y), chain: g.chain === g0.chain }; },
+      { message: `★${name} X/Y = IAL 끔 · 같은 부모·차례 · 흐름 자리 + (40,20) · offsetX/Y 40/20(13550)` }).toEqual({ ov: false, ialOn: false, ox: '40', oy: '20', dx: 40, dy: 20, chain: true });
+    expect(await page.evaluate(() => document.querySelectorAll('#c8s [data-overlay-block="true"]').length), '★떠 있는 블럭 수 무변').toBe(n0);
+    const pt1 = await posTbl();
+    expect(pt0.map((v, i) => (v[1] !== 'static' ? pt1[i]?.[0] : v[0])), '★이미 static 아닌 요소 = 인라인 position 무변(새로 안 씀)').toEqual(pt0.map((v) => v[0]));
+    await cmdZ(page);
+    await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, dx: Math.round(g.x - g0.x), dy: Math.round(g.y - g0.y) }; }, { message: `★${name} ⌘Z 한 번 = 흐름 자리(두 칸 = 한 걸음씩이면 Y 만 되돌아 빨강)` }).toEqual({ ov: false, dx: 0, dy: 0 });
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+/* 저장 → 새로 띄움 → 열기 · 다시 잰 자리를 흐름 자리(g0)와 맞댐 */
+async function reopen(page) {
+  const snap = await page.evaluate(() => window.serializeProject());
+  const errs = await bootApp(page);
+  await page.evaluate((d) => window.applyProjectData(JSON.parse(d)), snap);
+  await page.locator('#c8b').waitFor({ state: 'attached' });
+  return { errs, snap };
+}
+test('X2 13550 글 body — X/Y 밀림 저장→열기 = 밀림·흐름 그대로', async ({ page }) => {
+  const errs = await scene(page, "addTextBlock('body')", 'text-block', '#txt-x-number');
+  const g0 = await geo(page);
+  await setXY(page, 'txt', 40, 20);
+  await expect.poll(() => geo(page).then((g) => [g.ov, g.ox, g.oy]), { message: '★X/Y 확정 = 흐름 그대로 밀림 40/20(13550 · 지금 = IAL 켬)' }).toEqual([false, '40', '20']);
+  const { errs: e2 } = await reopen(page);
+  await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, ox: g.ox, oy: g.oy, dx: Math.round(g.x - g0.x), dy: Math.round(g.y - g0.y), chain: g.chain === g0.chain }; },
+    { message: '★다시 열어도 흐름 + (40,20) 밀림' }).toEqual({ ov: false, ox: '40', oy: '20', dx: 40, dy: 20, chain: true });
+  expect([...errs, ...e2], errs.join(' | ')).toEqual([]);
+});
+
+test('X3 13550 0.9.11 꼴 저장본(흐름 글 프레임 + style left/top + offsetX/Y) = 그 밀림으로 열림 · IAL 끔', async ({ page }) => {
+  const errs = await scene(page, "addTextBlock('body')", 'text-block', '#txt-x-number');
+  const g0 = await geo(page);
+  /* 0.9.11 aded4a28a prop-text-wireup-position.js:36~52 이 쓰던 그대로(글 프레임 있으면 그것 · 없으면 글 블럭) */
+  await page.evaluate(() => { const tb = document.getElementById('c8b'); const el = tb.closest('.frame-block[data-text-frame="true"]') || tb;
+    el.style.left = '40px'; el.dataset.offsetX = '40'; el.style.top = '20px'; el.dataset.offsetY = '20'; });
+  const { errs: e2 } = await reopen(page);
+  await page.evaluate(() => { window.deselectAll(); window.selectBlock('c8b'); });
+  await page.locator('#panel-right .prop-chain-btn--overlay').first().waitFor({ state: 'attached' });
+  await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, ialOn: g.ialOn, ox: g.ox, oy: g.oy, dx: Math.round(g.x - g0.x), dy: Math.round(g.y - g0.y) }; },
+    { message: '★옛 저장본 = 흐름(IAL 끔) + (40,20) 밀림 그대로' }).toEqual({ ov: false, ialOn: false, ox: '40', oy: '20', dx: 40, dy: 20 });
+  await expect(page.locator('#txt-x-number'), '★패널 X = 40').toHaveValue('40');
+  await expect(page.locator('#txt-y-number'), '★패널 Y = 20').toHaveValue('20');
+  expect([...errs, ...e2], errs.join(' | ')).toEqual([]);
+});
