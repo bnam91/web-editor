@@ -9,6 +9,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect, waitZoomSettled } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 13579 ④ 새 그리드 «처음부터 만들기» = 관리자 입구(ADMIN-GATE-13579 꼴 A · (나)) → 이 spec 차림 = 관리자 켬(우리 도움 한 자리 · _root-harness 손 0)
 
 async function setup(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });

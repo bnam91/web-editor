@@ -4,6 +4,7 @@
  * 지키는 것: Figma JSON 프레임 width = 화면 폭(칸) — 저장 860 을 읽어 Figma 에서 칸을 넘치지 않게 · 저장 폭은 무변. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 13579 ④ 새 그리드 «처음부터 만들기» = 관리자 입구(ADMIN-GATE-13579 꼴 A · (나)) → 이 spec 차림 = 관리자 켬(우리 도움 한 자리 · _root-harness 손 0)
 
 test('F29 칸에 옮긴 860 프레임 — Figma JSON width = 화면(칸) 폭 · 저장 860 무변', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1400 });

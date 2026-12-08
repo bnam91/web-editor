@@ -5,6 +5,7 @@
  * 자: D1 칸 안 row 에셋 줄 깊이 = 칸 깊이 + 1 = 옆 Body 줄 깊이 · D2 칸 안 row 속 프레임 줄도 같은 규칙 · D3 저장·Figma 내보내기 = 에셋이 칸 안(영향 없음 확인) */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 13579 ④ 새 그리드 «처음부터 만들기» = 관리자 입구(ADMIN-GATE-13579 꼴 A · (나)) → 이 spec 차림 = 관리자 켬(우리 도움 한 자리 · _root-harness 손 0)
 
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1200 });

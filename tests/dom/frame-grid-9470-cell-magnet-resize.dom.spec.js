@@ -7,6 +7,7 @@
  *   준비(evaluate): 2열 · 행 360px · 칸 A 에셋(150×100px · data-align/align-self + 칸 세로 = 끄는 변 맞은쪽 고정 · 움직일 자리) · 칸 B 사각형 360px(행 높이) · 고름 = 진짜 클릭 두 번 · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 13579 ④ 새 그리드 «처음부터 만들기» = 관리자 입구(ADMIN-GATE-13579 꼴 A · (나)) → 이 spec 차림 = 관리자 켬(우리 도움 한 자리 · _root-harness 손 0)
 
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
