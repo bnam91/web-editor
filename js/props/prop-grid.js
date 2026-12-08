@@ -4248,6 +4248,7 @@ export function showGridProperties(block, addrArg) {
   const _fx = _grdFxParts(_anyHit || _nestD1, block);
 
   renderPanel(block, {
+    panel: 'grid',   // ★② U7 D8 — _section-spec SECTION_ORDER_EXCEPT.grid(Dimensions → Padding → 피커 → Gap · layout_v1.31 L4 · 탑 S0)
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
             <rect x="1" y="2" width="4.5" height="8" rx="1"/><rect x="6.5" y="2" width="4.5" height="8" rx="1"/>
