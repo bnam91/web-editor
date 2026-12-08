@@ -105,10 +105,13 @@ test('AG5 [지킴] admin 저장본을 비admin 으로 열기 = 저장 바이트 
   const b = await reopen(saved);
   await settle(page);
   const diff = (x, y) => { if (x === y) return null; let i = 0; while (x[i] === y[i]) i++; return { at: i, lenX: x.length, lenY: y.length, x: x.slice(Math.max(0, i - 200), i + 200), y: y.slice(Math.max(0, i - 200), i + 200) }; };
-  const d0 = diff(saved, b), dAB = diff(a, b);
+  /* 판정(대성 · 지혜맥 db415edbc AG5DIAG): 두 열기 차이 = 맨 끝 assetsTree 기본 폴더 id 만(열 때마다 기본 에셋 폴더 «제품사진·favorite…» 를 새 무작위 id 로 만듦 = 관리자 무관 · 옛 앱 동작) · 캔버스 HTML 같음
+     → 견줌 = assetsTree 뺀 저장본(pages·캔버스 HTML = 그리드 호스트·칸 바이트 포함) · assetsTree 차이는 기록만 */
+  const noTree = (o) => { const d = JSON.parse(o); delete d.assetsTree; return JSON.stringify(d); };
+  const d0 = diff(saved, b), dAB = diff(noTree(a), noTree(b));
   console.log('AG5DIAG first-save vs 비admin 열기 ' + JSON.stringify(d0)); console.log('AG5DIAG admin 열기 vs 비admin 열기 ' + JSON.stringify(dAB));
   test.info().annotations.push({ type: 'AG5DIAG 첫 저장 vs 비admin 열기', description: JSON.stringify(d0) }, { type: 'AG5DIAG admin 열기 vs 비admin 열기', description: JSON.stringify(dAB) });
-  expect(dAB, 'AG5 같은 저장본: admin 으로 연 저장 = 비admin 으로 연 저장(관리자 상태가 바이트에 안 남음 · D1)').toBeNull();
+  expect(dAB, 'AG5 같은 저장본: admin 으로 연 저장 = 비admin 으로 연 저장(assetsTree 뺀 바이트 · 관리자 상태가 바이트에 안 남음 · D1)').toBeNull();
   /* ⌘M — 고른 그리드 칸 빈 곳에서 A→D 끌기(106 꼴) → 진짜 ⌘M */
   const cell = (r, c) => page.evaluate(({ host, r, c }) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === r && +x.dataset.gc === c); const b = k.getBoundingClientRect(); return { l: b.left, t: b.top }; }, { host, r, c });
   await page.evaluate((h) => document.getElementById(h).scrollIntoView({ block: 'center', behavior: 'instant' }), host); await settle(page);
