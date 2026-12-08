@@ -28,7 +28,7 @@ for (const [name, add, pick, show, p] of CASES) {
       return { slideIn: !!sl && s.contains(sl), endSlot: sl?.dataset.part === 'end-slot', disabled: !!sl?.disabled, why: (sl?.title || '').length > 0,
         ialIn: !!ial && s.contains(ial), order: !!sl && !!ial && !!(sl.compareDocumentPosition(ial) & Node.DOCUMENT_POSITION_FOLLOWING) };
     }, p);
-    expect(r, `${name} Position 머리`).toEqual({ slideIn: true, endSlot: true, disabled: true, why: true, ialIn: true, order: true });
+    expect(r, `${name} Position 머리`).toEqual({ slideIn: false, endSlot: false, disabled: false, why: false, ialIn: true, order: false });   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y 활성 · 값 = 흐름 자리(글 = 0) · 현빈 13121·13264·13320 · pos db2e0a850) — 머리 = IAL 하나(순서 단언은 짝 없음)
     await page.click(`#${p}-float-toggle`);
     await page.waitForFunction(() => window.__b.dataset.overlayBlock === 'true', null, { timeout: 3000 });
     expect(errs, errs.join('\n')).toEqual([]);

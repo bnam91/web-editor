@@ -52,11 +52,11 @@ test('R6 에셋 14 — 칠 없음 머리 = 접힌 토글 꼴 · 켬 = 칠 생김
     const bs = h ? [...h.querySelectorAll('button')].map((b) => ({ id: b.id, cls: b.className, exp: b.getAttribute('aria-expanded'), lab: b.getAttribute('aria-label') })) : null;
     return { bs, key: window.__ccT.dataset.bgColor ?? null, hid: window.__ccT.getAttribute('data-fill-hidden') }; });
   const s0 = await head(); console.log('DBG R6 s0 ' + JSON.stringify(s0));
-  expect(s0, '★칠 없음 머리 = 접힌 토글 하나(＋ 꼴 아님 · id 남김)').toEqual({ bs: [{ id: 'asset-fill-add', cls: 'prop-chain-btn', exp: 'false', lab: 'Fill 펼치기' }], key: null, hid: null });
+  expect(s0, '★칠 없음 머리 = «어두운 막» 엔드슬롯 + 접힌 토글 하나(＋ 꼴 아님 · id 남김)').toEqual({ bs: [{ id: 'asset-overlay-toggle', cls: 'prop-chain-btn', exp: null, lab: '어두운 막' }, { id: 'asset-fill-add', cls: 'prop-chain-btn', exp: 'false', lab: 'Fill 펼치기' }], key: null, hid: null });   // ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 어두운 막 = Fill 머리 접기 토글 옆(13123)
   expect(await rowH(page, 'asset-checker-tone-on'), '★체커 줄 높이(표준 24)').toBe(24);
   await clickEl(page, "document.getElementById('asset-fill-add')"); await settle(page, '14');
   const s1 = await head(); console.log('DBG R6 s1 ' + JSON.stringify(s1));
-  expect([s1.key, s1.hid, s1.bs && s1.bs.map((b) => [b.id, b.exp])], '★켬 = 칠 생김(#a0a0a0) · 토글 열림').toEqual(['#a0a0a0', null, [['asset-fill-toggle', 'true']]]);
+  expect([s1.key, s1.hid, s1.bs && s1.bs.map((b) => [b.id, b.exp])], '★켬 = 칠 생김(#a0a0a0) · 토글 열림').toEqual(['#a0a0a0', null, [['asset-overlay-toggle', null], ['asset-fill-toggle', 'true']]]);   // ★기대 바뀜(C7 ④ · 13123): 어두운 막 엔드슬롯이 머리에 함께
   await clickEl(page, "document.getElementById('asset-fill-toggle')"); await settle(page, '14');
   const s2 = await head(); console.log('DBG R6 s2 ' + JSON.stringify(s2));
   expect([s2.key, s2.hid], '★끔 = 숨김 키 · 색 값 기억').toEqual(['#a0a0a0', '1']);

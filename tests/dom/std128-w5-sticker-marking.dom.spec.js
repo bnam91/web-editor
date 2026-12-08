@@ -125,7 +125,7 @@ async function openCmp(page) {
 test('C1 Comparison — Position = 표준(머리 슬라이드 + IAL · positionHeadToolsHTML)', async ({ page }) => {
   const errs = await bootApp(page);
   await openCmp(page);
-  expect(await q(page, '[data-sec="position"] .prop-sec-head #cmp-rot-slide'), '★표준 머리 [슬라이드]').toBe(1);
+  expect(await q(page, '[data-sec="position"] .prop-sec-head #cmp-rot-slide'), '★표준 머리 슬라이드 0').toBe(0);   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y 활성 · 값 = 흐름 자리(글 = 0) · 현빈 13121·13264·13320 · pos db2e0a850)
   expect(await q(page, '[data-sec="position"] .prop-sec-head #cmp-float-toggle'), 'IAL id 그대로').toBe(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

@@ -18,7 +18,7 @@ async function scene(page) {
 const align = (page) => page.evaluate(() => {
   const sec = document.querySelector('#panel-right .prop-section[data-sec="position"]');
   const fl = [...(sec?.querySelectorAll('[data-float-align]') || [])];
-  return { n: fl.length, dis: fl.filter((b) => b.disabled).length, own: sec?.querySelectorAll('#asset-align-group [data-align]').length || 0 };
+  return { n: fl.length, dis: fl.filter((b) => b.disabled).length, own: sec?.querySelectorAll('#asset-align-group [data-align]').length || 0 };   // own = 옛 에셋 제 단추(data-align) 수
 });
 
 test('A1 흐름 텍스트 = 정렬 가로 셋(326 덧: 씀) → IAL 켜면 여섯(씀)', async ({ page }) => {
@@ -29,7 +29,7 @@ test('A1 흐름 텍스트 = 정렬 가로 셋(326 덧: 씀) → IAL 켜면 여�
     window.deselectAll?.(); window.selectBlock?.(tb.id || tb.closest('.frame-block').id); window.showTextProperties(tb);
   });
   await page.waitForSelector('#txt-overlay-toggle');
-  expect(await align(page), '흐름 = 가로 셋 · 새 글 폭 100% = 꽉 참 → 막힘').toEqual({ n: 3, dis: 3, own: 0 });   // ★기대 바뀜(326-r4 ② A6-1 — 새 글 프레임 width:100% = 잰 폭 꽉 참 → 막힘 + 까닭 · 폭 줄인 글 = 산 단추는 q326b·q326f W1) · ★기대 바뀜(326 덧 — 옛 disabled)
+  expect(await align(page), '흐름 = 가로 셋 · 꽉 참이어도 씀').toEqual({ n: 3, dis: 0, own: 0 });   /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ①②③ · 현빈 13121·13264·13320 · pos db2e0a850) «흐름 안 정렬 가로 3 · disabled 0» · pos 꽉 참 = 산 단추 */   // ★기대 바뀜(326-r4 ② A6-1 — 새 글 프레임 width:100% = 잰 폭 꽉 참 → 막힘 + 까닭 · 폭 줄인 글 = 산 단추는 q326b·q326f W1) · ★기대 바뀜(326 덧 — 옛 disabled)
   await page.locator('#txt-overlay-toggle').click();
   await expect.poll(() => align(page), 'IAL 켬 = 여섯 · 씀').toEqual({ n: 6, dis: 0, own: 0 });
   expect(errs).toEqual([]);
@@ -43,7 +43,7 @@ test('A2 [지킴] 에셋 — 흐름 = 제 3칸(살아 있음 · 공통 셋 없�
     window.selectBlock('aQ'); document.activeElement?.blur?.();
   });
   await page.waitForSelector('#asset-float-toggle');
-  expect(await align(page)).toEqual({ n: 0, dis: 0, own: 3 });
+  expect(await align(page), '★에셋 흐름 = 공용 가로 셋(씀) · 제 단추 0').toEqual({ n: 3, dis: 0, own: 0 });   /* ★기대 바뀜(C7 ③ · 13320 · pos): 에셋 제 3칸 → 공용 flow-live(#asset-align-group) */
   await page.locator('#asset-float-toggle').click();
   await expect.poll(() => align(page)).toEqual({ n: 6, dis: 0, own: 0 });
   expect(errs).toEqual([]);

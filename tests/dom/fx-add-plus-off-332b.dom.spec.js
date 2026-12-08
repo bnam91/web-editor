@@ -38,10 +38,11 @@ for (const [name, make, sel] of [['zoom', 'window.addZoomBlock()', '.zoom-block'
   });
 }
 
-test('332b O2 에셋 — 켜진 ＋ 는 그대로(opacity 1 · pointer)', async ({ page }) => {
+test('332b O2 에셋 — 붙일 효과 있음 = 머리 ＋ 0 · 몸 고르개 씀(흐림 0)', async ({ page }) => {
+  /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5 · comp2 63889aeca): 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add(같은 붙이기 배선) — 옛 «켜진 ＋ opacity 1 · pointer» → 켜진 입구 = 몸 고르개(흐림 0 · 막힘 0) */
   const errs = await scene(page, "window.addAssetBlock('standard')", '.asset-block');
-  const r = await look(page);
-  expect(r?.disabled).toBe(false);
-  expect([r.opacity, r.cursor]).toEqual(['1', 'pointer']);
+  expect(await look(page), '★머리 ＋ 0').toBeNull();
+  const g = await page.evaluate(() => { const s = document.getElementById('asset-fx-add'); return s ? { disabled: s.disabled, opacity: getComputedStyle(s).opacity } : null; });
+  expect(g, '★몸 고르개 씀 · 흐림 0').toEqual({ disabled: false, opacity: '1' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });

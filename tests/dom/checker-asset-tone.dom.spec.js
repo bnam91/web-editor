@@ -158,7 +158,7 @@ test('T5 입구 — 빈 에셋엔 조건 없는 줄 하나 · 이미지 있는 �
     n: document.querySelectorAll('#asset-checker-tone-on').length,
     nOff: document.querySelectorAll('#asset-checker-tone-off').length,   // 1120b A5 — 끔 라디오 없음(토글 하나)
     offChecked: document.getElementById('asset-checker-tone-on')?.getAttribute('aria-pressed') === 'false',   // 366 F 라 12354 — 끔 = aria-pressed false
-    label: document.getElementById('asset-checker-tone-on')?.textContent.trim() ?? null,   // 366 F 라 12354 — 이름 = 단추 글(옛: 체크 옆 .ui-check-label)
+    label: document.getElementById('asset-checker-tone-on')?.getAttribute('aria-label') ?? null,   // ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 톤 = 줄 끝 엔드슬롯(견본 단추 · 이름 = aria-label · 옛 단추 글)
   }));
   expect(empty).toEqual({ n: 1, nOff: 0, offChecked: true, label: '체커 어둡게' });
   await page.evaluate(() => { const ab = document.getElementById('akB'); ab.classList.add('has-image'); window.showAssetProperties(ab); });

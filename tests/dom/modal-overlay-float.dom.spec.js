@@ -124,7 +124,7 @@ test('M-OVL2 ★단추를 «진짜 눌러» 모달이 뜬다 — 그리고 다�
 
   const before = await read();
   expect(before.overlay, '처음엔 떠 있지 않아야 한다').not.toBe('true');
-  expect(before.hasXY, '떠 있지 않을 때 X/Y 칸이 보이면 안 된다').toBe(false);
+  expect(before.hasXY, '★흐름 안에서도 X/Y 칸 씀(값 넣으면 IAL 켜짐)').toBe(true);   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ①②③ · 현빈 13121·13264·13320 · pos db2e0a850)
 
   await page.locator('#mdl-float-toggle').click();
   await page.waitForTimeout(250);
@@ -139,7 +139,7 @@ test('M-OVL2 ★단추를 «진짜 눌러» 모달이 뜬다 — 그리고 다�
   await page.waitForTimeout(250);
   const back = await read();
   expect(back.overlay, '★다시 눌렀는데 안 돌아왔다').not.toBe('true');
-  expect(back.hasXY, '돌아왔는데 X/Y 칸이 남아 있다').toBe(false);
+  expect(back.hasXY, '★흐름으로 돌아와도 X/Y 칸 씀').toBe(true);   // ★기대 바뀜(C7 ③ · 현빈 13121·13264·13320 · pos db2e0a850 · 탑 판단 ①)
   expect(errs).toEqual([]);
 });
 

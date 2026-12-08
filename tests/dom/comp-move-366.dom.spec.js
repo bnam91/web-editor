@@ -42,7 +42,7 @@ test('M2 옮긴 자리 스택 누름 = 저장 키 layout stack · active 옮김'
 test('M3 에셋 패딩 제외 = Content · Padding 밖 · 체크 배선 그대로', async ({ page }) => {
   const errs = await scene(page);
   await page.evaluate(() => { const s = document.querySelector('#canvas .section-block'); window.selectSection(s); window.addAssetBlock(); const b = [...document.querySelectorAll('#canvas .asset-block')].pop(); window.deselectAll(); window.selectBlock?.(b.id); window.showAssetProperties(b); }); await raf(page);
-  expect(await where(page, 'asset-padx-toggle'), '★에셋 패딩 제외 = content 절 · Layout 묶음 밖').toEqual({ sec: 'content', inLayGroup: false });
+  expect(await where(page, 'asset-padx-toggle'), '★에셋 패딩 제외 = 공용 Padding 절 · Layout 묶음 안').toEqual({ sec: 'padding', inLayGroup: true });   // ★기대 바뀜(C7 · 현빈 13320 · comp3 519d9a571 layoutPadExcludeClipHTML · fill 83d746d90 B12)
   const before = await page.evaluate(() => { const b = [...document.querySelectorAll('#canvas .asset-block')].pop(); return b.outerHTML; });
   await page.evaluate(() => { const c = document.getElementById('asset-padx-toggle'); c.click(); }); await raf(page);
   const after = await page.evaluate(() => [...document.querySelectorAll('#canvas .asset-block')].pop().outerHTML);
