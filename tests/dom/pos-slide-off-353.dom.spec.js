@@ -25,23 +25,12 @@ const look = (page) => page.evaluate(() => {
   return { id: b.id, disabled: b.disabled, opacity: cs.opacity, cursor: cs.cursor, tok: cs.getPropertyValue('--ui-disabled-opacity').trim() };
 });
 
-for (const [name, make, sel] of [['comparison', 'window.addComparisonBlock()', '.comparison-block'], ['grid', 'window.addGridBlock()', '.grid-block']]) {
-  test(`353 S1 ${name} — 막힌 슬라이드 단추 = 공용 막힘 꼴(흐림 · cursor default)`, async ({ page }) => {
+/* ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y 활성 · 값 = 흐름 자리(글 = 0) · 현빈 13121·13264·13320 · pos db2e0a850) — 슬라이드 단추 자체 걷힘 → 옛 «막힘 꼴(흐림·cursor)»·«켜짐 opacity 1» 단언 뜻 걷힘 → 머리에 슬라이드 단추 0 단언으로 */
+for (const [name, make, sel] of [['comparison', 'window.addComparisonBlock()', '.comparison-block'], ['grid', 'window.addGridBlock()', '.grid-block'], ['도형 사각형', "window.addShapeBlock('rectangle')", '.shape-block']]) {
+  test(`353 S1 ${name} — Position 머리 슬라이드 단추 0`, async ({ page }) => {
     const errs = await scene(page, make, sel);
-    const r = await look(page);
-    expect(r, '[전제] Position 머리 슬라이드 단추').not.toBeNull();
-    expect(r.disabled, `[전제] 막힘 ${r.id}`).toBe(true);
-    expect(r.tok, '[전제] 토큰 있음').not.toBe('');
-    expect(Number(r.opacity), '★흐림 = 토큰 값').toBeCloseTo(Number(r.tok), 3);
-    expect(r.cursor, '★cursor default').toBe('default');
+    await page.locator('#panel-right .prop-section[data-sec="position"]').first().waitFor({ state: 'attached' });
+    expect(await look(page), '★슬라이드 단추 0(①)').toBeNull();
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
-
-test('353 S2 도형 사각형 — 켜진 슬라이드 단추 = 그대로(opacity 1)', async ({ page }) => {
-  const errs = await scene(page, "window.addShapeBlock('rectangle')", '.shape-block');
-  const r = await look(page);
-  expect(r?.disabled, '[전제] 켜짐').toBe(false);
-  expect(r.opacity).toBe('1');
-  expect(errs, errs.join(' | ')).toEqual([]);
-});

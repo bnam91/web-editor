@@ -6,6 +6,7 @@
  *   PS4 슬라이더 30 → 저장 키 = 옛 dataset.rotation(키 무변) · 숫자 칸 30 · ⌘Z 한 번 = 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const setNum = (page, id, v) => page.evaluate(([id, v]) => { const n = document.getElementById(id); n.value = String(v); n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
 
 async function scene(page, n = 1) {
   await page.setViewportSize({ width: 1700, height: 1100 });
@@ -36,10 +37,11 @@ test('PS1 흐름 안 모달 — 머리 [슬라이드][IAL] · 정렬 6·X/Y = di
   const errs = await scene(page);
   const r = await posSec(page);
   expect(r, '[전제] Position 절').not.toBeNull();
-  expect(r.head.filter((h) => h === 'mdl-rot-slide' || h === 'mdl-float-toggle'), '★머리 엔드슬롯 = 슬라이드 → IAL 순').toEqual(['mdl-rot-slide', 'mdl-float-toggle']);
-  expect([r.align, r.alignDisabled], '★정렬 3(가로) = 있음 · 전부 disabled(옛: 없음)').toEqual([3, 3]);   // ★기대 바뀜(326 · 현빈 11577 — 흐름 안 = 가로 셋 · 옛 여섯 · IAL 켜면 여섯)
-  expect([r.xy, r.xyDisabled], '★X/Y = 있음 · disabled').toEqual([[true, true], [true, true]]);
-  expect(r.xTip, '★툴팁 = 흐름이라 못 씀 · IAL 켜면 씀').toMatch(/흐름/);
+  /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) */
+  expect(r.head.filter((h) => h === 'mdl-rot-slide' || h === 'mdl-float-toggle'), '★머리 엔드슬롯 = IAL 하나(슬라이드 0)').toEqual(['mdl-float-toggle']);
+  expect([r.align, r.alignDisabled], '★정렬 3(가로) = 있음 · 씀').toEqual([3, 0]);
+  expect([r.xy, r.xyDisabled], '★X/Y = 있음 · 씀').toEqual([[true, true], [false, false]]);
+  expect(r.xTip, '★«흐름이라 못 씀» 막힘 툴팁 걷힘').not.toMatch(/흐름 안 블럭은 자리가 흐름으로/);
   expect(r.rot, '회전 칸은 씀').toBe(true);
   expect(errs).toEqual([]);
 });
@@ -53,25 +55,20 @@ test('PS2 떠 있는 모달 — 정렬 6·X/Y 씀 · X/Y = offsetX/Y', async ({ 
   expect(errs).toEqual([]);
 });
 
-test('PS3 슬라이드 모드 — 머리 토글 = 슬라이더 줄 · 패널 설정(다른 모달도 켜진 채) · 다시 누르면 꺼짐', async ({ page }) => {
+test('PS3 슬라이드 모드 걷힘 — 머리 토글 0 · 슬라이더 줄 0 · 다른 모달도 같음(①)', async ({ page }) => {
+  /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) — 옛 «토글 = 슬라이더 줄 · 패널 설정» 단언 뜻 걷힘(기능 자체 걷음) → 없음 단언으로 */
   const errs = await scene(page, 2);
-  expect((await posSec(page)).slider, '[전제] 기본 = 숫자 칸만').toBe(false);
-  await page.click('#mdl-rot-slide');
-  await expect.poll(() => posSec(page).then((r) => r && [r.slider, r.rot])).toEqual([true, true]);
-  expect(await page.evaluate(() => document.getElementById('mdl-rot-slide').getAttribute('aria-pressed')), '★토글 켜짐 표시').toBe('true');
+  expect(await page.locator('#mdl-rot-slide').count(), '★머리 슬라이드 토글 0').toBe(0);
+  expect((await posSec(page)).slider, '★슬라이더 줄 0').toBe(false);
   await page.evaluate(() => { window.deselectAll?.(); window.selectBlock?.(window.__mdls[1].id); window.showModalProperties?.(window.__mdls[1]); });
-  await expect.poll(() => posSec(page).then((r) => r && r.slider), '★패널 설정 — 다른 모달도 슬라이더').toBe(true);
-  await page.click('#mdl-rot-slide');
-  await expect.poll(() => posSec(page).then((r) => r && r.slider), '★다시 누르면 꺼짐').toBe(false);
+  await expect.poll(() => posSec(page).then((r) => r && [r.slider, r.rot]), '★다른 모달 = 슬라이더 0 · 회전 칸 씀').toEqual([false, true]);
   expect(errs).toEqual([]);
 });
 
-test('PS4 슬라이더 30 → 옛 키 dataset.rotation · 숫자 칸 30 · ⌘Z 한 번 = 0', async ({ page }) => {
+test('PS4 회전 칸 30 → 옛 키 dataset.rotation · 숫자 칸 30 · ⌘Z 한 번 = 0', async ({ page }) => {
   const errs = await scene(page);
   const mid = await page.evaluate(() => window.__mdls[0].id);
-  await page.click('#mdl-rot-slide');
-  await page.waitForSelector('#mdl-rot-number-slider');
-  await page.evaluate(() => { const s = document.getElementById('mdl-rot-number-slider'); s.value = '30'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await setNum(page, 'mdl-rot-number', 30);   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) — 슬라이더 걷힘 → 같은 회전 숫자 칸으로(옛 키·⌘Z 단언 그대로)
   await expect.poll(() => page.evaluate(() => [window.__mdls[0].dataset.rotation, document.getElementById('mdl-rot-number').value])).toEqual(['30', '30']);
   await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('Meta+z');
@@ -107,15 +104,16 @@ const flowRead = (page, pfx) => page.evaluate((pfx) => {
 for (const [name, add, , pfx] of KINDS) {
   test(`PS5 흐름 안 ${name} — X/Y·정렬 6 = 있음 + disabled + 툴팁(6-2)`, async ({ page }) => {
     const errs = await flowScene(page, add);
-    await expect.poll(() => flowRead(page, pfx), `★${name} 흐름 = X/Y disabled · 정렬 3 disabled(옛: 없음 또는 씀)`).toEqual({ xy: [true, true], tip: true, align: [3, 3] });   // ★기대 바뀜(326 — 흐름 안 = 가로 셋) · ★기대 바뀜(326 덧 — 글 셋 = 산 단추 · (가) 살림 현빈 11505) · ★기대 바뀜(326-r4 ② A6-1 — 새 글 프레임 폭 100% = 꽉 참 → 글도 막힘)
+    await expect.poll(() => flowRead(page, pfx), `★${name} 흐름 = X/Y 씀 · 정렬 3 씀 · 막힘 툴팁 0`).toEqual({ xy: [false, false], tip: false, align: [name === 'grid' ? 6 : 3, 0] });   /* 그리드 = ⑤ 정렬 6(inner · «안의 블럭 기준») · ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) */   // ★기대 바뀜(326 — 흐름 안 = 가로 셋) · ★기대 바뀜(326 덧 — 글 셋 = 산 단추 · (가) 살림 현빈 11505) · ★기대 바뀜(326-r4 ② A6-1 — 새 글 프레임 폭 100% = 꽉 참 → 글도 막힘)
     expect(errs).toEqual([]);
   });
 }
 
 test('PS6 흐름 안 에셋 — X/Y disabled + 툴팁 · 정렬 = 흐름용 가로 3칸(씀 · S1-4 그대로) · 부모 기준 6칸 없음', async ({ page }) => {
   const errs = await flowScene(page, "window.addAssetBlock('standard')");
-  await expect.poll(() => flowRead(page, 'asset').then((r) => ({ xy: r.xy, tip: r.tip, six: r.align[0] }))).toEqual({ xy: [true, true], tip: true, six: 0 });
-  expect(await page.evaluate(() => [...document.querySelectorAll('#asset-align-group [data-align]')].map((b) => b.disabled)), '★흐름용 3칸은 씀').toEqual([false, false, false]);
+  /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) · 에셋 흐름 정렬 = 공용 flow-live(#asset-align-group · data-float-align · 13320) */
+  await expect.poll(() => flowRead(page, 'asset').then((r) => ({ xy: r.xy, tip: r.tip, n: r.align[0] }))).toEqual({ xy: [false, false], tip: false, n: 3 });
+  expect(await page.evaluate(() => [...document.querySelectorAll('#asset-align-group [data-float-align]')].map((b) => b.disabled)), '★흐름용 3칸은 씀').toEqual([false, false, false]);
   expect(errs).toEqual([]);
 });
 
@@ -126,14 +124,12 @@ const ROT_KINDS = [
   ['mockup', 'window.addMockupBlock()', 'mkp', 'mkp-rot-number'],
 ];
 for (const [name, add, pfx, num] of ROT_KINDS) {
-  test(`PS7 ${name} — 머리 슬라이드 토글 · 켜면 슬라이더 줄 → 옛 회전 칸(${num})`, async ({ page }) => {
+  test(`PS7 ${name} — 슬라이드 토글 0 · 슬라이더 0 · 옛 회전 칸(${num}) 씀`, async ({ page }) => {
     const errs = await flowScene(page, add);
-    await expect.poll(() => page.evaluate((p) => !!document.getElementById(p + '-rot-slide'), pfx), `★${name} 머리 슬라이드 토글`).toBe(true);
-    await page.evaluate(() => { try { localStorage.removeItem('goditor.rotSlideMode'); } catch (_) {} });
-    await page.click(`#${pfx}-rot-slide`);
-    await expect.poll(() => page.evaluate((n) => [!!document.getElementById(n + '-slider'), !!document.getElementById(n)], num), '★슬라이더 줄 + 옛 숫자 칸').toEqual([true, true]);
-    await page.evaluate((n) => { const s = document.getElementById(n + '-slider'); s.value = '20'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); }, num);
-    await expect.poll(() => page.evaluate((n) => document.getElementById(n).value, num), '★슬라이더 → 숫자 칸').toBe('20');
+    /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) — 슬라이드 토글·슬라이더 걷힘 → 없음 단언 + 옛 회전 칸 그대로 씀 */
+    await expect.poll(() => page.evaluate(([p, n]) => [!!document.getElementById(p + '-rot-slide'), !!document.getElementById(n + '-slider'), !!document.getElementById(n)], [pfx, num]), `★${name} 슬라이드 토글 0 · 슬라이더 0 · 옛 회전 칸 있음`).toEqual([false, false, true]);
+    await setNum(page, num, 20);
+    await expect.poll(() => page.evaluate((n) => document.getElementById(n).value, num), '★옛 회전 칸 20').toBe('20');
     await page.evaluate(() => { try { localStorage.removeItem('goditor.rotSlideMode'); } catch (_) {} });
     expect(errs).toEqual([]);
   });
@@ -148,15 +144,13 @@ const ROT_KINDS_B = [
   ['sticker-icon', "window.addStickerBlock({ shape: 'icon' })", 'stk-icon', 'stk-icon-rot-num', 'rotation'],
 ];
 for (const [name, add, pfx, num, key] of ROT_KINDS_B) {
-  test(`PS8 ${name} — 머리 슬라이드 토글 · 슬라이더 20 → ${num} → dataset.${key}`, async ({ page }) => {
+  test(`PS8 ${name} — 슬라이드 0 · 숫자 칸 20(${num}) → dataset.${key}`, async ({ page }) => {
     const errs = await flowScene(page, add);
     await page.evaluate(() => { try { localStorage.removeItem('goditor.rotSlideMode'); } catch (_) {} });
-    await expect.poll(() => page.evaluate((p) => !!document.getElementById(p + '-rot-slide'), pfx), `★${name} 머리 슬라이드 토글`).toBe(true);
-    expect(await page.evaluate((n) => !!document.getElementById(n + '-slider'), num), '끔 = 슬라이더 줄 0').toBe(false);
-    await page.click(`#${pfx}-rot-slide`);
-    await expect.poll(() => page.evaluate((n) => [!!document.getElementById(n + '-slider'), !!document.getElementById(n)], num), '★슬라이더 줄 + 옛 숫자 칸').toEqual([true, true]);
-    await page.evaluate((n) => { const s = document.getElementById(n + '-slider'); s.value = '20'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); }, num);
-    await expect.poll(() => page.evaluate((n) => document.getElementById(n)?.value, num), '★슬라이더 → 숫자 칸').toBe('20');
+    /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) — 슬라이드 토글·슬라이더 걷힘 → 옛 숫자 칸 → 옛 저장 키(단언 그대로) */
+    await expect.poll(() => page.evaluate(([p, n]) => [!!document.getElementById(p + '-rot-slide'), !!document.getElementById(n + '-slider'), !!document.getElementById(n)], [pfx, num]), `★${name} 슬라이드 토글 0 · 슬라이더 0 · 옛 숫자 칸 있음`).toEqual([false, false, true]);
+    await setNum(page, num, 20);
+    await expect.poll(() => page.evaluate((n) => document.getElementById(n)?.value, num), '★숫자 칸 20').toBe('20');
     await expect.poll(() => page.evaluate((k) => [...document.querySelectorAll('#canvas *')].some((e) => e.dataset && e.dataset[k] === '20'), key), `★옛 저장 키 dataset.${key} = 20`).toBe(true);
     await page.evaluate(() => { try { localStorage.removeItem('goditor.rotSlideMode'); } catch (_) {} });
     expect(errs).toEqual([]);
@@ -165,11 +159,11 @@ for (const [name, add, pfx, num, key] of ROT_KINDS_B) {
 test('PS9 iconify — 0/90/180/270 단추 4 걷음(현빈 GO 261124 14:25 · 기대 바뀜) · 회전 줄 ↻(90°)이 dataset.rotation 을 돌리고 슬라이드 슬라이더도 따라간다', async ({ page }) => {
   const errs = await flowScene(page, 'window.addIconifyBlock()');
   await page.evaluate(() => { try { localStorage.removeItem('goditor.rotSlideMode'); } catch (_) {} });
-  await expect(page.locator('#icn-rot-slide')).toHaveCount(1);
-  await page.click('#icn-rot-slide');
-  await expect.poll(() => page.evaluate(() => [document.querySelectorAll('#icn-rotation-group, #panel-right [data-deg]').length, !!document.getElementById('icn-rot-number-slider'), !!document.getElementById('icn-rot-90')])).toEqual([0, true, true]);
+  /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) — 슬라이드 토글·슬라이더 걷힘(슬라이더 따라감 단언 뜻 걷힘) · 90° 단추 → 숫자 칸·저장 키 그대로 */
+  await expect(page.locator('#icn-rot-slide')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => [document.querySelectorAll('#icn-rotation-group, #panel-right [data-deg]').length, !!document.getElementById('icn-rot-number-slider'), !!document.getElementById('icn-rot-90')])).toEqual([0, false, true]);
   await page.click('#icn-rot-90');
-  await expect.poll(() => page.evaluate(() => { const n = document.getElementById('icn-rot-number'), s = document.getElementById('icn-rot-number-slider'); return [n && n.value, s && s.value, [...document.querySelectorAll('#canvas *')].some((e) => e.dataset && e.dataset.rotation === '90')]; })).toEqual(['90', '90', true]);
+  await expect.poll(() => page.evaluate(() => { const n = document.getElementById('icn-rot-number'); return [n && n.value, [...document.querySelectorAll('#canvas *')].some((e) => e.dataset && e.dataset.rotation === '90')]; })).toEqual(['90', true]);
   await page.evaluate(() => { try { localStorage.removeItem('goditor.rotSlideMode'); } catch (_) {} });
   expect(errs).toEqual([]);
 });
@@ -188,10 +182,10 @@ test('PS10 흐름 안 프레임 — X/Y 씀(disabled 아님) · X 15 → dataset
 test('PS11 zoom — 슬라이더 20 → zm-rot-num → dataset.rot · 캔버스 회전 핫존을 끌면 숫자 칸·슬라이더가 같은 값으로 따라온다', async ({ page }) => {
   const errs = await flowScene(page, 'window.addZoomBlock()');
   await page.evaluate(() => { try { localStorage.removeItem('goditor.rotSlideMode'); } catch (_) {} });
-  await expect(page.locator('#zm-rot-slide')).toHaveCount(1);
-  await page.click('#zm-rot-slide');
-  await expect(page.locator('#zm-rot-num-slider')).toHaveCount(1);
-  await page.evaluate(() => { const s = document.getElementById('zm-rot-num-slider'); s.value = '20'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); });
+  /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y·정렬 활성(disabled 0) · 현빈 13121·13264·13320 · pos db2e0a850) — 슬라이드 토글·슬라이더 걷힘 → 숫자 칸 20 → dataset.rot · 핫존 → 숫자 칸 따라옴(슬라이더 따라옴 단언 뜻 걷힘) */
+  await expect(page.locator('#zm-rot-slide')).toHaveCount(0);
+  await expect(page.locator('#zm-rot-num-slider')).toHaveCount(0);
+  await setNum(page, 'zm-rot-num', 20);
   await expect.poll(() => page.evaluate(() => [document.getElementById('zm-rot-num')?.value, [...document.querySelectorAll('#canvas *')].some((e) => e.dataset && e.dataset.rot === '20')])).toEqual(['20', true]);
   /* 핫존 끌기 — 좌표는 자리 굳은 뒤(waitStableRect 대신 rect 두 번 같을 때까지) */
   const h = page.locator('.zm-rotate-handle').first();
@@ -203,10 +197,9 @@ test('PS11 zoom — 슬라이더 20 → zm-rot-num → dataset.rot · 캔버스 
   const sx = hb.x + hb.width / 2, sy = hb.y + hb.height / 2, rad = Math.hypot(sx - c.x, sy - c.y), a0 = Math.atan2(sy - c.y, sx - c.x);
   await page.mouse.move(sx, sy); await page.mouse.down();
   for (let i = 1; i <= 6; i++) { const a = a0 + (i / 6) * (Math.PI / 4); await page.mouse.move(c.x + rad * Math.cos(a), c.y + rad * Math.sin(a)); }
-  const v = await page.evaluate(() => [document.getElementById('zm-rot-num')?.value, document.getElementById('zm-rot-num-slider')?.value]);   // ★끄는 «동안»(놓기 전) — 놓은 뒤 패널 다시 그림이 덮어 주는 것과 가른다
+  const v = await page.evaluate(() => [document.getElementById('zm-rot-num')?.value]);   // ★끄는 «동안»(놓기 전) — 놓은 뒤 패널 다시 그림이 덮어 주는 것과 가른다
   await page.mouse.up();
   expect(v[0], '★핫존이 회전을 바꿨다').not.toBe('20');
-  expect(v[1], '★슬라이더가 숫자 칸과 같은 값으로 따라왔다').toBe(v[0]);
   await page.evaluate(() => { try { localStorage.removeItem('goditor.rotSlideMode'); } catch (_) {} });
   expect(errs).toEqual([]);
 });

@@ -30,13 +30,13 @@ for (const kind of Object.keys(KINDS)) {
   test(`S12-A ${kind} Effects = 표준 효과 추가(＋ → 그림자)`, async ({ page }) => {
     const errs = await open(page, kind);
     const r = await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="effects"]');
-      return { id: s.id || s.querySelector('[id$="-fx-section"]')?.id || '', add: !!document.getElementById('txt-fx-add-btn'), old: !!document.getElementById('txt-shadow-on'),
-        menu: [...document.querySelectorAll('#txt-fx-menu [data-fx]')].map((m) => m.dataset.fx) }; });
+      return { id: s.id || s.querySelector('[id$="-fx-section"]')?.id || '', add: !!document.getElementById('txt-fx-add'), old: !!document.getElementById('txt-shadow-on'),
+        menu: [...(document.getElementById('txt-fx-add')?.options || [])].map((o) => o.value).filter(Boolean) }; });   /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5 · comp2 63889aeca): 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add(같은 붙이기 배선) */
     console.log('S12-A', kind, JSON.stringify(r));
-    expect(r.add, '머리 ＋(효과 추가)').toBe(true);
+    expect(r.add, '효과 추가 고르개(몸)').toBe(true);
     expect(r.old, '옛 Shadow 토글').toBe(false);
     expect(r.menu, '고를 수 있는 종류').toEqual(['shadow']);
-    await page.click('#txt-fx-add-btn'); await page.click('#txt-fx-menu [data-fx="shadow"]');
+    await require('./_fx-add.js').addFx(page, 'txt', 'shadow');
     await page.waitForFunction(() => !!document.getElementById('txt-fxsh-card'), null, { timeout: 3000 });
     const on = await page.evaluate(() => { const b = window.__b; const ce = b.querySelector('[contenteditable]') || b.querySelector('.tb-label,.itb-text');
       return ce?.dataset.shadowEnabled; });

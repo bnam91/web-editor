@@ -515,7 +515,9 @@ for (const [add, cls, part] of [['addComparisonBlock', 'comparison-block', 'cmp-
     const errs = await bootBlk(page, add, cls);
     const ui = await page.evaluate((part) => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
       return { fill: !!f, std: !!f?.querySelector('[data-part="fill"]'), add: !!f?.querySelector('[id$="-fill-add"]') || !!f?.closest('.prop-section')?.querySelector('.prop-section-header [id$="-fill-add"]'), part: !!f?.contains(document.getElementById(part)) }; }, part);
-    expect(ui, '★Fill 절 있음 · 표준 부품 0 · ＋ 0 · 부위 색 칸 옛 id').toEqual({ fill: true, std: false, add: false, part: true });
+    /* ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 비교표 칼럼 색 = Component special «Column Colors»(손짠 Fill 사본 걷음 · comp2 ac7fb0178) → 블럭 패널 Fill 절 0 · 부위 색 칸 옛 id 그대로 special */
+    expect(ui, '★Fill 절 0 · 표준 부품 0 · ＋ 0').toEqual({ fill: false, std: false, add: false, part: false });
+    expect(await page.evaluate((part) => { const e = document.getElementById(part); const s = e?.closest('.prop-section[data-sec]'); return [s?.dataset.sec ?? null, (s?.querySelector('.prop-sec-title-text, .prop-section-title')?.textContent || '').trim()]; }, part), '★부위 색 칸 옛 id = special «Column Colors»').toEqual(['special', 'Column Colors']);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }

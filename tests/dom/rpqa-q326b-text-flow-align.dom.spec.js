@@ -133,6 +133,8 @@ test('T7 Figma JSON — 정렬 눌러도 JSON 바이트 무변(안 나감 · FIG
   const before = await j();
   expect(before, '전제: 글상자가 JSON 에 있음').toContain('MMMM');
   await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
+  /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ④): 사슬 «글자 정렬도 같이» 켬 기본 = 글자 정렬도 오른쪽 → Figma 로 나감(글자 정렬은 원래 나감) — 이 시험 뜻(«흐름 정렬 키»는 안 나감)을 재려고 사슬 끄고 누름 */
+  const ch = page.locator('#panel-right [data-align-text-chain]'); if ((await ch.count()) && (await ch.getAttribute('aria-pressed')) === 'true') await ch.click();
   await btn(page, 'r').click({ timeout: 3000 });
   expect(await page.evaluate((s) => document.querySelector(s).dataset.align, tfSel), '전제: 키 섰다').toBe('right');
   expect(await j()).toBe(before);

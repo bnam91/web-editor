@@ -56,7 +56,7 @@ test.describe('quote', () => {
       const sl = s?.querySelector('#qt-rot-slide');
       return { slide: sl ? sl.disabled : null, ial: !!s?.querySelector('#qt-float-toggle') };
     });
-    expect(r).toEqual({ slide: true, ial: true });
+    expect(r).toEqual({ slide: null, ial: true });   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y 활성 · 값 = 흐름 자리(글 = 0) · 현빈 13121·13264·13320 · pos db2e0a850) — 슬라이드 단추 0
     expect(errs).toEqual([]);
   });
 

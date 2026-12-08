@@ -24,17 +24,19 @@ async function scene(page, make, sel) {
 }
 const look = (page, id) => page.evaluate((id) => { const b = document.getElementById(id); const d = { ...b.dataset }; delete d.id; return { d, style: b.getAttribute('style') || '' }; }, id);
 const fxSec = (page) => page.locator('#panel-right .prop-section[data-sec="effects"]');
+const openFx = async (page) => { const t = fxSec(page).locator(':scope > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
 
 for (const [name, make, sel] of [['asset', "window.addAssetBlock('standard')", '.asset-block'], ['shape-rectangle', "window.addShapeBlock('rectangle')", '.shape-block']]) {
   test(`332 F1 ${name} — 머리 ＋ 단추 · select 없음 · ＋ 만으론 안 붙음`, async ({ page }) => {
     const errs = await scene(page, make, sel);
-    await expect(fxSec(page).locator('.prop-sec-head select'), '★옛 «효과 추가…» select 없음').toHaveCount(0);
-    const plus = fxSec(page).locator('.prop-sec-head button.prop-fx-add-btn');
-    await expect(plus, '★머리 ＋ 단추').toHaveCount(1);
+    /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5 · comp2 63889aeca): 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add(같은 붙이기 배선) · «펼치기만으론 안 붙음» 뜻(현빈 10-06) 그대로 */
+    await expect(fxSec(page).locator('.prop-sec-head select, .prop-sec-head button.prop-fx-add-btn'), '★머리 고르개·＋ 0').toHaveCount(0);
     const before = await look(page, 'fx332B');
-    await plus.click();
-    await expect(fxSec(page).locator('.prop-fx-menu'), '★＋ = 종류 메뉴 열림').toBeVisible();
-    expect(await look(page, 'fx332B'), '★＋ 만 누르면 아무것도 안 붙음(현빈 10-06)').toEqual(before);
+    await openFx(page);
+    const first = await fxSec(page).evaluate((s) => s.querySelector(':scope > .prop-sec-body select[id$="-fx-add"]')?.id || null);   // 도형 = 이미 걸린 카드(가림 등)가 몸에 있을 수 있음 → «첫 칸» 대신 «몸 안 고르개»
+    expect(first, '★펼친 몸 안 고르개').toMatch(/-fx-add$/);
+    await expect(fxSec(page).locator(`#${first}`), '★고르개 보임').toBeVisible();
+    expect(await look(page, 'fx332B'), '★펼치기만으론 아무것도 안 붙음(현빈 10-06)').toEqual(before);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 
@@ -49,8 +51,8 @@ for (const [name, make, sel] of [['asset', "window.addAssetBlock('standard')", '
       const d = { ...t.dataset }; delete d.id; const out = { d, style: t.getAttribute('style') || '' }; t.remove(); return out;
     }, { make, sel });
     await page.evaluate(() => { window.deselectAll(); window.selectBlock('fx332B'); });
-    await fxSec(page).locator('.prop-sec-head button.prop-fx-add-btn').click();
-    await fxSec(page).locator('.prop-fx-menu [data-fx="shadow"]').click();
+    await openFx(page);   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5 · comp2 63889aeca): 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add(같은 붙이기 배선)
+    await fxSec(page).locator('select[id$="-fx-add"]').selectOption('shadow');
     expect(await look(page, 'fx332B'), '★저장 키·꼴 = 명부 add 그대로').toEqual(twin);
     await page.evaluate(() => window.undo());
     expect(await look(page, 'fx332B'), '★⌘Z 한 번 = 붙이기 전').toEqual(before);
@@ -72,7 +74,7 @@ for (const [name, make, sel] of [['zoom', 'window.addZoomBlock()', '.zoom-block'
 
 test('332 F4 글 — 머리 ＋ → 메뉴(B 꼴 그대로)', async ({ page }) => {
   const errs = await scene(page, "window.addTextBlock('body')", '.text-block');
-  await expect(fxSec(page).locator('.prop-sec-head button.prop-fx-add-btn')).toHaveCount(1);
-  await expect(fxSec(page).locator('.prop-sec-head select')).toHaveCount(0);
+  await expect(fxSec(page).locator('.prop-sec-head button.prop-fx-add-btn, .prop-sec-head select'), '★머리 ＋·고르개 0').toHaveCount(0);   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5 · comp2 63889aeca): 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add(같은 붙이기 배선)
+  await expect(fxSec(page).locator('#txt-fx-add'), '★몸 고르개 #txt-fx-add').toHaveCount(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

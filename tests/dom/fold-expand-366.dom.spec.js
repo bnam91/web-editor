@@ -24,7 +24,10 @@ const POS = '.prop-section[data-sec="position"]', LAY = '.prop-sec-group';
 
 test('E1 접힌 Position · expandPanelSection = 펼침 · 다시 그려도 펼침', async ({ page }) => {
   const errs = await scene(page);
-  expect(await fold(page, POS), '[전제] Position 처음 접힘').toEqual(['false', false]);
+  /* ★기대 바뀜(C7 ③ · 탑 줄 거리 ①②③ · 현빈 13121·13264·13320 · pos db2e0a850) — Position 처음 펼침(옛 접힘) → 접어 둔 뒤 부른다(expandPanelSection 뜻 그대로) */
+  expect(await fold(page, POS), '[전제] Position 처음 펼침').toEqual(['true', true]);
+  await page.locator(`#panel-right ${POS} > .prop-sec-head > .ui-fold`).click(); await raf(page);
+  expect(await fold(page, POS), '[전제] 접음').toEqual(['false', false]);
   await page.evaluate(() => window.expandPanelSection('position')); await raf(page);
   expect(await fold(page, POS), '★부르면 펼침 · 몸 보임').toEqual(['true', true]);
   await show(page);
@@ -45,7 +48,7 @@ test('E3 [지킴] 펼친 절 또 부름 = 그대로 · 범위 밖 · 없는 키 
   const errs = await scene(page);
   await page.evaluate(() => { window.expandPanelSection('layout'); window.expandPanelSection('layout'); window.expandPanelSection('nope'); }); await raf(page);
   expect(await fold(page, LAY), '[지킴] 펼친 묶음 두 번 불러도 펼침').toEqual(['true', true]);
-  expect(await fold(page, POS), '[지킴] 다른 절(Position) 그대로 접힘').toEqual(['false', false]);
+  expect(await fold(page, POS), '[지킴] 다른 절(Position) 그대로(처음 펼침)').toEqual(['true', true]);   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ①②③ · 현빈 13121·13264·13320 · pos db2e0a850)
   await page.evaluate(() => { window.addModalBlock(); const b = [...document.querySelectorAll('#canvas .modal-block')].pop(); window.deselectAll(); window.selectBlock?.(b.id); window.showModalProperties(b); window.expandPanelSection('content'); }); await raf(page);
   expect(await page.locator('#panel-right .ui-fold').count(), '[지킴] 범위 밖 = 접기 0 그대로').toBe(0);
   expect(errs, errs.join(' | ')).toEqual([]);

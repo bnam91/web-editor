@@ -224,6 +224,8 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
     posFlow: { scope: '[data-float-align-row="flow"], [data-pos-flow]' },
     /* ★그리드 Position «흐름 안에 있음» 상태 줄 걷음(현빈 261124 19:22 «없어도 될 듯») — IAL 단추는 표준 머리 엔드슬롯으로(id 무변 · 라벨만 사라짐) · 머리 슬라이드 토글 = 회전 없음 → disabled 하나 더함 */
     posHead: { labelGone: ['grd-float-toggle'], addedIds: ['grd-rot-slide'] },
+    /* ★기대 바뀜(C7 ③ · 현빈 13121·13264·13320 · pos db2e0a850 · 탑 판단 ①): Position 절 «안»만 면제 — 지움 = 머리 슬라이드 단추(grd-rot-slide · ①) · 흐름 정렬 셋·X/Y 의 disabled 판(③ 활성으로 바뀜) · 더함 = 정렬 6(inner · ⑤ «안의 블럭 기준») + 사슬 «글자 정렬도 같이»(④) · 그 밖 Position 바뀜은 그대로 거절 */
+    pos13121: { scope: '.prop-section[data-sec="position"]', removedIds: ['grd-rot-slide', 'grd-x-number', 'grd-y-number'] },
     /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C4) — 그리드 너비·열/행 간격·블럭 간격·블럭 배경 코너 = 표준 Layout/Appearance 부품:
        지움 = 옛 슬라이더 넷 + «100%» 단추(→ 너비 모드 고르개 grd-width-mode) · 그 줄 라벨(첫 컨트롤 = 슬라이더라 줄 키가 슬라이더 id)은 부품 칸 이름으로 · 숫자 칸 id·value 무변(③ 그대로 짝) ·
        grd-width-number placeholder «자동» 걷힘(= 모드 고르개가 말한다) · 더함 = 부품 안(모드 고르개·비율 사슬 막힘·Opacity 칸) + Appearance 머리 눈(보류) 만 · 밖 더함은 그대로 거절(plant 양성대조) */
@@ -276,12 +278,12 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
         for (const c of b.querySelectorAll('input,select,button,textarea')) { if (S.added.includes(c.id) && !a.querySelector('#' + c.id)) continue; if (S.addedLater.some(x => x.id === c.id && x.states.includes(k)) && !a.querySelector('#' + c.id)) continue; const key = ctrlKey(c); if (!pool.has(key)) pool.set(key, []); pool.get(key).push(c); }
         for (const ca of a.querySelectorAll('input,select,button,textarea')) {
           const key = ctrlKey(ca), q = pool.get(key);
-          if (!q || !q.length) { if (S.a6.goneIn.some((g) => ca.closest(g) && !b.querySelector(g))) continue; if ((S.strokeStd.removedIds.includes(ca.id) || S.layAppStd.removedIds.includes(ca.id) || S.SWAP.some(x => x.from === ca.id && b.querySelector('#' + x.to))) && !b.querySelector('#' + ca.id)) continue; out.push(`${k} ③ 컨트롤 사라짐/바뀜 ${key}`); continue; }
+          if (!q || !q.length) { if (S.a6.goneIn.some((g) => ca.closest(g) && !b.querySelector(g))) continue; if (ca.closest(S.pos13121.scope) && (S.pos13121.removedIds.includes(ca.id) || ca.hasAttribute('data-float-align'))) continue; if ((S.strokeStd.removedIds.includes(ca.id) || S.layAppStd.removedIds.includes(ca.id) || S.SWAP.some(x => x.from === ca.id && b.querySelector('#' + x.to))) && !b.querySelector('#' + ca.id)) continue; out.push(`${k} ③ 컨트롤 사라짐/바뀜 ${key}`); continue; }
           const cb = q.shift(), ab = aria(cb);
           const ariaOk = (n, v, w) => w != null && S.ARIA_CHANGE.some(x => x.attr === n && cb.matches(x.sel) && new RegExp(x.from).test(v) && new RegExp(x.to).test(w) && v.replace(new RegExp(x.from), '') === w.replace(new RegExp(x.to), ''));   // ★ARIA_CHANGE 명부만 받는다
           for (const [n, v] of Object.entries(aria(ca))) if (ab[n] !== v && !ariaOk(n, v, ab[n])) out.push(`${k} ③-aria ${key} ${n}: 「${v}」 → ${n in ab ? `「${ab[n]}」` : '(지워짐)'}`);
         }
-        for (const [key, q] of pool) q.forEach((el) => { if (el.closest(S.a6.scope) || el.closest(S.strokeStd.scope) || el.closest(S.posFlow.scope) || el.closest(S.layAppStd.scope) || S.posHead.addedIds.includes(el.id) || S.pick343.addedIds.includes(el.id) || el.matches(S.gif12765.foldSel) || S.SWAP.some(x => x.to === el.id && a.querySelector('#' + x.from) && !b.querySelector('#' + x.from))) return; out.push(`${k} ③ 컨트롤 더해짐 ${key}`); });   // + Position P2 흐름 줄 범위 안   // Stroke 부품 범위 안 더함만 면제(밖은 그대로 거절 — plant 양성대조)
+        for (const [key, q] of pool) q.forEach((el) => { if ((el.closest(S.pos13121.scope) && (el.hasAttribute('data-float-align') || el.hasAttribute('data-align-text-chain'))) || el.closest(S.a6.scope) || el.closest(S.strokeStd.scope) || el.closest(S.posFlow.scope) || el.closest(S.layAppStd.scope) || S.posHead.addedIds.includes(el.id) || S.pick343.addedIds.includes(el.id) || el.matches(S.gif12765.foldSel) || S.SWAP.some(x => x.to === el.id && a.querySelector('#' + x.from) && !b.querySelector('#' + x.from))) return; out.push(`${k} ③ 컨트롤 더해짐 ${key}`); });   // + Position P2 흐름 줄 범위 안   // Stroke 부품 범위 안 더함만 면제(밖은 그대로 거절 — plant 양성대조)
         if (S.added.some(id => !b.querySelector('#' + id))) out.push(`${k} ② 스코프칩 넷이 없다`);
         // ④ 라벨
         /* ★기대 바뀜(현빈 261123 «온/오프 = 체크» · 태양 §2c) — 켬/끔 줄의 이름은 .prop-label 이 아니라 체크 옆 글(.ui-check-label)로 옮겼다 · 컨트롤(③)은 그대로 */

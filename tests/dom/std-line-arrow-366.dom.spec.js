@@ -20,13 +20,15 @@ for (const type of ['line', 'arrow']) {
     const errs = await bootApp(page);
     const r = await panel(page, type); await raf(page);
     console.log(`[A1 ${type}]`, JSON.stringify(r));
-    expect(r, `★${type} 표준 머리·라벨`).toEqual({ pos: 'false', lay: 'true', w: 'Dimensions', h: '' });
+    expect(r, `★${type} 표준 머리·라벨`).toEqual({ pos: 'true', lay: 'true', w: 'Dimensions', h: '' });   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ①②③ · 현빈 13121·13264·13320 · pos db2e0a850) — Position 처음 펼침
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
 test('A2 [지킴] 사각형 = 접기 0 · Width/Height', async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1100 });
   const errs = await bootApp(page);
-  expect(await panel(page, 'rectangle'), '[지킴] 범위 밖 도형 = 옛 꼴').toEqual({ pos: null, lay: null, w: 'Width', h: 'Height' });
+  /* ★기대 바뀜(comp3 e573ad949 · 현빈 13108 L5 «22~24·26 도형 Dimensions» · layout_v1.13 ④ · 프레임과 같은 꼴 · 탑 comp3 근거): 사각형 Size = layoutSizeRowHTML({dims:true}) → W 라벨 «Dimensions» · H 라벨 빈 글 · aria-label Width/Height 그대로 · 접기 0 그대로 */
+  expect(await panel(page, 'rectangle'), '[지킴] 범위 밖 도형 = 접기 0 · Dimensions + 빈 H 라벨').toEqual({ pos: null, lay: null, w: 'Dimensions', h: '' });
+  expect(await page.evaluate(() => ['shape-w-num', 'shape-h-num'].map((id) => document.getElementById(id)?.getAttribute('aria-label') ?? null)), '★aria-label Width/Height 그대로').toEqual(['Width', 'Height']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

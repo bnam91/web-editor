@@ -59,6 +59,7 @@ const pick = async (page, id) => {
 /* ★기대 바뀜(시안 v10 · 현빈 GO 261120) — 텍스트(P=txt)는 Effects ＋ 단추 → 종류 메뉴. 다른 패널은 옛 고르개 그대로 */
 const choose = async (page, P, key) => {
   if (await page.locator(`#${P}-fx-add-btn`).count()) { await page.click(`#${P}-fx-add-btn`); await page.click(`#${P}-fx-menu [data-fx="${key}"]`); return; }
+  await require('./_fx-add.js').openFxBody(page, P);   // ★기대 바뀜(C7 ④ · 13108 E1): 고르개 = 펼친 Effects 몸 안
   const sel = page.locator(`#${P}-fx-add`);
   await sel.scrollIntoViewIfNeeded();
   await sel.click();
@@ -88,7 +89,7 @@ test('S1 텍스트 목록 = 반사·그림자·글로우·오블리크·자유�
   await expect(page.locator('#txt-shadow-section'), '옛 절 없음').toHaveCount(0);
   await expect(page.locator('#txt-shadow-controls'), '고르기 전엔 조절칸 0').toHaveCount(0);
   expect(await shKeys(page), '목록을 열기만 해선 안 붙는다').toEqual({});
-  await page.locator('#txt-fx-add-btn').click();   // ★기대 바뀜(시안 v10) — 메뉴를 «열기만»
+  await require('./_fx-add.js').openFxBody(page, 'txt');   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5 · comp2 63889aeca): 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add(같은 붙이기 배선) — 몸을 «펼치기만»
   expect(await shKeys(page)).toEqual({});
   expect(errs).toEqual([]);
 });

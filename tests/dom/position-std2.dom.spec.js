@@ -40,8 +40,8 @@ test('Q1 흐름 안 텍스트 — Position 몸 = 부품(X / Y 라벨 · 흐름 �
   const errs = await scene(page); await addText(page);
   const h = await page.evaluate(() => window.getSerializedCanvas());
   const r = await posBody(page, 'txt-x-number');
-  expect(r, '★부품 몸(흐름)').toMatchObject({ inPos: true, xyLabel: true, flowRow: true, disabled: true, value: '' });
-  expect(r.tip).toMatch(/흐름/);
+  expect(r, '★부품 몸(흐름)').toMatchObject({ inPos: true, xyLabel: true, flowRow: true, disabled: false, value: '0' });   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y 활성 · 값 = 흐름 자리(글 = 0) · 현빈 13121·13264·13320 · pos db2e0a850)
+  expect(r.tip, '★«흐름이라 못 씀» 막힘 툴팁 걷힘').not.toMatch(/흐름 안 블럭은 자리가 흐름으로/);
   await page.evaluate(() => window.showTextProperties(document.querySelector('#tfQ .text-block')));
   expect(await page.evaluate(() => window.getSerializedCanvas()) === h, '★패널 다시 열어도 저장 바이트 무변').toBe(true);
   expect(errs).toEqual([]);
@@ -74,7 +74,7 @@ test('Q3 코인 — 머리 슬라이드 = 부품(disabled) · 몸 옛 칸 · X �
   /* ★기대 바뀜(rpqa asks S13 g2#12 · 탑 261128) — 코인도 Rotation 칸(stk-rot-num · 원·사각·글·아이콘 스티커와 같은 부품)이 생겨 슬라이드 = 같은 부품 id stk-rot-slide · 산다 · X/Y 몸 그대로 */
   const head = await page.evaluate(() => { const s = document.getElementById('stk-rot-slide'), sec = document.querySelector('#panel-right .prop-section[data-sec="position"]');
     return { slide: !!s, inHead: !!s?.closest('.prop-sec-head') && !!sec?.contains(s), disabled: !!s?.disabled, part: s?.dataset.part ?? null, x: !!sec?.contains(document.getElementById('stk-coin-x')), rot: !!sec?.contains(document.getElementById('stk-rot-num')) }; });
-  expect(head, '★머리 = 부품 슬라이드 · 몸 = 옛 X 칸 + 회전 칸').toEqual({ slide: true, inHead: true, disabled: false, part: 'end-slot', x: true, rot: true });
+  expect(head, '★머리 슬라이드 0 · 몸 = 옛 X 칸 + 회전 칸').toEqual({ slide: false, inHead: false, disabled: false, part: null, x: true, rot: true });   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ① 슬라이드 단추·슬라이더 줄 0(전 블럭) · ③ 흐름 X/Y 활성 · 값 = 흐름 자리(글 = 0) · 현빈 13121·13264·13320 · pos db2e0a850)
   expect(await page.evaluate(() => window.getSerializedCanvas()) === h, '★패널 열어도 저장 바이트 무변').toBe(true);
   const dx = () => page.evaluate(() => document.getElementById('coinQ').dataset.x ?? null);
   const before = await dx();
