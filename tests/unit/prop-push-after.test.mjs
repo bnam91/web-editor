@@ -118,7 +118,8 @@ test('PA-3 세 자리가 «지금 모양»으로 남아 있다 (고침이 되돌
     ['prop-mockup.js',  /wireLayoutSection\(\{ commit: \(\) => window\.pushHistory\?\.\(\), w: \{ numberId: 'mkp-width-number'/],   // ★기대 바뀜(C3 · 슬라이더 걷음) — 폭 칸 = 부품(change: apply → commit)
     /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C2) — 크기 칸은 부품 배선: wireLayoutSection 의 change 가 «apply → commit» 순서를 한 자리에서 지킨다(js/props/_layout-section.js) ⇒ 여기선 그 부품에 applySize·pushHistory 를 넘기는지 잠근다 */
     ['prop-iconify.js', /wireLayoutSection\(\{\s*commit:\s*\(\)\s*=>\s*window\.pushHistory\?\.\(\)\s*,\s*w:\s*\{\s*numberId:\s*'icn-size-number'[^}]*apply:\s*applySize\s*\}/],
-    ['prop-asset.js',   /applyAlign\(btn\.dataset\.align\);\s*window\.pushHistory\?\.\(\)/],
+    /* ★기대 바뀜(C7 ③ · 현빈 13320 · pos): 에셋 흐름 정렬 단추 = 공용 Position 정렬(data-float-align l·c·r) → 키 = FLOW_ALIGN_KEY · 순서(적용 → 찍기) 그대로 */
+    ['prop-asset.js',   /applyAlign\(FLOW_ALIGN_KEY\[btn\.dataset\.floatAlign\]\);\s*window\.pushHistory\?\.\(\)/],
   ];
   const all = sources();
   for (const [file, re] of want) {

@@ -3,7 +3,7 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from '
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_POP_WHY } from './_stroke-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, checkerToneEndSlotHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { hasSides, readSides, writeSides, cssSideWidths, sidesMixed } from '../stroke-look.js';
-import { alignBtn, blockHeaderHTML, animGifBtnHTML, wireAnimGifBtn, checkHTML, wireNumberScrub } from './_helpers.js';
+import { alignBtn, blockHeaderHTML, animGifBtnHTML, wireAnimGifBtn, checkHTML, wireNumberScrub, wireRotRow, FLOW_ALIGN_KEY } from './_helpers.js';
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { posElOf, wireFloatToggle, wireFloatPosition } from '../overlay-float.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 몸 = flowAlign:false(흐름 정렬 = 제 3칸)
@@ -224,14 +224,7 @@ export function showAssetProperties(ab) {
       sec('content', imageSection + (hasImage && isVideo && !trimReady ? videoTrimSectionHTML(ab) : '')),   // ★C7 ② layout_v1.31 L5a(현빈 13108 · 탑) — «패딩 제외» = Content 끝 → Layout(Padding) 으로 되돌림(아래 · id·배선·저장 그대로)
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1) · X/Y(플로팅일 때만 — 몸통이 비어도 머리 손잡이가 있으면 절은 남는다)
       /* 1120b A1(현빈 261120) — 정렬 줄 = Position 절 · 라벨은 텍스트 블럭 Layout 과 같은 꼴(.prop-field-label «Alignment» + .prop-align-group) */
-      sec('position', `${isFloatOverlay ? '' : `
-      <span class="prop-field-label">Alignment</span>${/* 현빈 261123 S1-4 — 떠 있으면 흐름용 가로 정렬은 뜻이 없어 걷고 위 부모 기준 6칸이 그 자리(시안 8910 floatalign) · S13 g1#23 — 순서 = Alignment → X/Y(글·디바이더·iconify 와 같게 · 옛 X/Y 먼저) */ ''}
-      <div class="prop-row" style="gap:var(--ui-space-1_5)">${/* 334 POSITION-ASSET-LABEL-SPACING-01(현빈 11585) — 줄 꼴·간격 = 공통 부품 floatAlignRowHTML(.prop-row 틈 · 무리 늘림 · 단추 고르게) · id·data-align·배선 무변 */ ''}<div class="prop-align-group" id="asset-align-group" role="group" aria-label="가로 정렬" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">
-          ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: currentAlign==='left', attrs: { 'data-align': 'left' }, style: 'flex:1 1 0;min-width:0;padding:0' })}
-          ${alignBtn('object-h', 'center', { label: '가운데 정렬 (수평)', title: '가운데 정렬 (수평)', active: currentAlign==='center', attrs: { 'data-align': 'center' }, style: 'flex:1 1 0;min-width:0;padding:0' })}
-          ${alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: currentAlign==='right', attrs: { 'data-align': 'right' }, style: 'flex:1 1 0;min-width:0;padding:0' })}
-      </div></div>`}
-      ${positionSectionHTML({ prefix: 'asset', posEl: floatPosEl, flowAlign: false })}`, { headTools: positionHeadToolsHTML({ prefix: 'asset', ialId: 'asset-float-toggle', ialOn: isFloatOverlay, rotCan: false }) }),
+      sec('position', `      ${positionSectionHTML({ prefix: 'asset', posEl: floatPosEl, flowAlign: { key: currentAlign, id: 'asset-align-group' } /* 13320 — 옛 제 흐름 정렬 3 사본 → 공용 flow-live(키 dataset.align · id 무변) */, rot: { p: 'asset', numberId: 'asset-rot-number', value: parseFloat(ab.dataset.rotation) || 0, flipWhy: '반전은 다음 판(새 저장 키 검토 뒤)' } })}`   /* C7 position_v1.5(현빈 13073 P1 · 탑 ①) — Rotation 줄 = 회전만(dataset.rotation 있는 키) · 반전 막힘 */, { headTools: positionHeadToolsHTML({ prefix: 'asset', ialId: 'asset-float-toggle', ialOn: isFloatOverlay, rotCan: false }) }),
       /* ★표준 Layout L1(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 슬라이더 걷음 · 숫자 칸 id·범위 무변 · 비율 사슬 기본 켬(에셋 · 키 = dataset.ratioLock 다를 때만) */
       sec('size', layoutSizeRowHTML({ prefix: 'asset', chain: { on: ratioLockOn(ab, ASSET_RATIO_DEFAULT), blocked: currentW >= 860 ? LAY_FULLW_WHY : null },   // 꽉참(줄 폭) = 사슬 막힘(지디 261125 ⒜ · 저장 키 무변)
         w: { id: 'asset-w-number', min: ASSET_W_MIN, max: 860, value: currentW },
@@ -544,14 +537,14 @@ export function showAssetProperties(ab) {
       if (window.applyAssetWidth) window.applyAssetWidth(ab, parseFloat(_w));
       else { ab.style.marginLeft = ''; ab.style.marginRight = ''; }
     }
-    propPanel.querySelectorAll('#asset-align-group .prop-align-btn').forEach(b => b.classList.toggle('active', b.dataset.align === a));
+    propPanel.querySelectorAll('#asset-align-group .prop-align-btn').forEach(b => b.classList.toggle('active', FLOW_ALIGN_KEY[b.dataset.floatAlign] === a));
   };
   propPanel.querySelectorAll('#asset-align-group .prop-align-btn').forEach(btn => {
     /* ★[2026-09-21] 순서를 뒤집었다. «단추라 push-before 가 의도일 수 있다»고 봤으나
        실측에서 근거를 못 찾았다 — 직전 편집이 push-after 인 순간 이 클릭이 앞 편집과 뭉쳐
        ⌘Z 한 번에 둘 다 사라졌다(실측 A). 단추가 «한 클릭 = 한 걸음»인 성질(실측 C)은
        순서를 뒤집어도 안 깨진다 — 클릭 하나가 값을 확정하는 건 그대로다. */
-    btn.addEventListener('click', () => { applyAlign(btn.dataset.align); window.pushHistory?.(); });
+    btn.addEventListener('click', () => { applyAlign(FLOW_ALIGN_KEY[btn.dataset.floatAlign]); window.pushHistory?.(); });   // 13320 — 공용 단추 data-float-align l·c·r → 옛 키 left·center·right
   });
 
   wireAppearanceSection({ radius: { numberId: 'asset-r-number', max: () => assetRadiusMax(ab.offsetWidth, ab.offsetHeight),   /* 179 — 칠 때마다 다시 잼(패널 뒤 크기 바뀌어도 맞는 상한 · dev 69c061e2c 뜻) */ apply: (v) => { ab.style.borderRadius = v + 'px'; }, commit: () => window.pushHistory?.(),
@@ -668,6 +661,11 @@ export function showAssetProperties(ab) {
   });
   /* 떠 있을 때만 나오는 X/Y 두 칸 — 텍스트 Position 절과 «같은 규약»(overlay-float.js). */
   wireFloatPosition({ block: ab, xId: 'asset-x-number', yId: 'asset-y-number' });
+  /* C7 position_v1.5 — 회전 = 공용 applyRotationDeg(dataset.rotation · 핫존 손잡이와 같은 키) · 90°·끌기 = wireRotRow · 한 확정 = ⌘Z 한 칸 */
+  wireRotRow({ p: 'asset', numberId: 'asset-rot-number', host: () => ab });
+  const _aRotN = document.getElementById('asset-rot-number');
+  _aRotN?.addEventListener('input', () => window.applyRotationDeg?.(ab, _aRotN.value));
+  _aRotN?.addEventListener('change', () => window.pushHistory?.());
 
   if (showCollab) wireCollabSection(ab);
 }
