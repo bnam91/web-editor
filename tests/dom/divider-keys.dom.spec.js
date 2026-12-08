@@ -48,7 +48,8 @@ test('K0 [지킴] 키 없는 divider — 선 꽉참(스타일에 width 없음) �
   const g = await geo(page);
   expect([g.w === g.full, /width/.test(g.style)], `꽉참 · width 없음 ${JSON.stringify(g)}`).toEqual([true, false]);
   const fj = await figmaBlock(page);
-  expect(Object.keys(fj || {}).sort(), 'Figma JSON 키 = 옛 집합').toEqual(['color', 'dir', 'height', 'id', 'lineLength', 'padV', 'type', 'weight']);
+  /* ★기대 바뀜(C7c 합친 머리 · 대성 판67 · C = C7c 뜻한 바뀜): C7c 56f2ad92d(0.9.13 277) 가로 구분선 Figma 폭 = 그려진 선 — 내보내기가 drawnW·drawnX 를 실음(merge 판정 «구분선 = drawnW 먼저») · 옛 키 여덟은 그대로 */
+  expect(Object.keys(fj || {}).sort(), 'Figma JSON 키 = 옛 집합 + C7c 277 drawnW·drawnX').toEqual(['color', 'dir', 'drawnW', 'drawnX', 'height', 'id', 'lineLength', 'padV', 'type', 'weight']);
   await page.evaluate(() => { const b = document.getElementById('dvK'); b.dataset.lineWidth = '300'; window.applyDividerStyle(b); });
   const p = await geo(page);
   expect([p.w, Math.abs(p.dl - p.dr) <= 1, /margin-left: auto/.test(p.style) && /margin-right: auto/.test(p.style)], `px 300 가운데 ${JSON.stringify(p)}`).toEqual([300, true, true]);

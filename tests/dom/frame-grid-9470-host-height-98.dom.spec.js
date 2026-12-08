@@ -137,6 +137,8 @@ test('KH5 칸 배경 · 칸 사이 선 · 바깥 선 켤 때마다 = 그려진 �
   const cid = await page.evaluate((host) => document.getElementById(host).children[0].id, s.host);
   const r = await waitStableRect(page, `#${cid}`); await page.mouse.click(r.cx, r.cy); await frames2(page); await page.mouse.click(r.cx, r.cy); await frames2(page);
   expect(await page.evaluate(() => window._activeFrame?.dataset.gridCell === 'true'), '[전제] 칸 고름').toBe(true);
+  /* C7c 기대 고침(대성 판67 · C7c Fill 표준 F2 · p2b B1 꼴): 칠 없음 칸 = 색 칸 0 · 머리 ＋(#ss-fill-add) 진짜 클릭으로 칠 켬 뒤 같은 값 */
+  if (!(await page.locator('#ss-bg-hex').count())) { const add = page.locator('#ss-fill-add'); expect(await add.count(), '[전제] 칠 없음 = 머리 ＋(#ss-fill-add)').toBe(1); await add.click(); await frames2(page); }
   const hex = page.locator('#ss-bg-hex'); expect(await hex.count(), '[전제] 칸 배경 hex 칸').toBe(1);
   await hex.scrollIntoViewIfNeeded(); await hex.click({ clickCount: 3 }); await page.keyboard.type('FFEECC'); await page.keyboard.press('Enter'); await frames2(page);
   expect(ok(await hostSt()), `KH5 칸 배경 뒤 ${JSON.stringify(await hostSt())}`).toBe(true);

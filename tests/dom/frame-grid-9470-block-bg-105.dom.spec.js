@@ -8,7 +8,7 @@
  *   BG4 저장 → 다시 열기(rebind 한 번 지난 저장 기준 · 지디 ⓐ) 같음 · 좌우 여백 = 섹션 패딩이면 data-bleed-x 0 · 다르면 바깥 프레임에 data-bleed-x 하나
  *   BG5(지디 줄이기 · 되돌림) 옛 문서 blockBgOn 변환 = 거절 그대로(따로 줄)
  *   BG6 블럭 배경 켬 → 진짜 ⌘Z 한 번 = 바깥 프레임 0 · 켜기 전 저장본
- *   BG7(지디 판정 · 새 단추 0 · 있는 놓기 길): b 캔버스 진짜 끌기 = 바깥 프레임 자식 · 그리드 뒤 · 배경 안 · 다시 열기 같음 · a 레이어 page.dragAndDrop = 바깥 프레임 다음 형제(지디 (가) · layer-panel-items.js:964 · 레이어 프레임 안 놓기 = 116 LAYER-DROP-INTO-FLOW-FRAME-01)
+ *   BG7(지디 판정 · 새 단추 0 · 있는 놓기 길): b 캔버스 진짜 끌기 = 바깥 프레임 자식 · 그리드 뒤 · 배경 안 · 다시 열기 같음 · a 레이어 page.dragAndDrop = 틀 안 · 그리드 뒤(지디 261208 ⓐ · C7c 66 _acceptIntoFrame · 40행 FigCraft · 옛 (가) «다음 형제» 걷음)
  *   BG8~BG12(리뷰 9b9018127 토글 고칠 것 · 네갭 꼴 정해지면 맞춤): BG8 끄기(#ss-grid-bbg-off) = 감싼 틀 걷고 켜기 전 저장 바이트 · BG9-free/g19 자유 배치·G19 감싸기(data-gf-wrap) 안 호스트 = 켬 단추 disabled+title(두 겹 0 · 높이 0 아님)
  *     BG10 그리드 고르기 누름 = 이력 길이 그대로 · BG10b 이미 켬 + 켬 단추 = 고르기만(이력 0) · BG11 블리드 뒤 패딩 제외 토글·폭 칸 = 칸 폭 그대로 · BG12 감싼 틀 = 넘친 글 안 자름(clip 끔)
  *   BG13~BG15(리뷰 2차 3a05ec7cf · blocking 1 + 비차단 · 바탕 1069613d7): BG13 바깥 프레임 배경 그림 + 회전(bg-layer .sec-bg-clip 층) 켠 채 끄기 = section-inner 직속 .sec-bg-clip 0 · 저장본 0
@@ -26,6 +26,10 @@ const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimation
 const TOGGLE = '#ss-grid-bbg-toggle';
 /* C7c 합친 머리 e6fd32380 기대 고침(근거: 네갭 가름 srv /tmp/nk-c7c-51.md «B 옮김» · 탑 판정 13427 ③ — 새 그리드 판(블럭 배경 켬·끔·감싼 틀 끔) = Component 탭 special «Grid» · prop-frame.js sec('special', _bbgSelfHtml + _gridHostHtml))
    → 누름은 Component 탭으로 바꾼 뒤(_comp-tab showComp 넷: Design 숨음 · 탭 진짜 누름 · Component 보임 · 눌림) · 누른 뒤 Design 으로 돌아옴 · 누름 점(단추 가운데)·단언 뜻 그대로 */
+/* C7c 기대 고침(대성 판67 · C7c Fill 표준 F2 · p2b B1 과 같은 꼴): 칠 없음이면 색 칸(#ss-bg-hex) 안 보이고 머리 ＋(#ss-fill-add) → ＋ 진짜 클릭으로 칠 켬 뒤 같은 값
+   선(#ss-border-w-num)도 같은 까닭으로 안 보이면 머리 켬(#ss-stroke-on) 진짜 클릭 뒤 같은 값(Stroke 표준 · 없음 = 굵기 0) */
+const _vis = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, sel);
+async function headOn(page, field, add) { if (await _vis(page, field)) return; expect(await _vis(page, add), `[전제] ${field} 안 보임 = 머리 ${add} 보임`).toBe(true); await page.locator(add).click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); expect(await _vis(page, field), `[전제] ${add} 뒤 ${field} 보임`).toBe(true); }
 async function compClick(page, sel, what) {
   await rpTab(page, 'design');
   const loc = await showComp(page, sel, { what });
@@ -89,7 +93,8 @@ test('BG2 바깥 프레임 Padding 상하·좌우 40 = 위·아래 글 밀림(�
 });
 test('BG3 바깥 프레임 Fill 색 · 코너 · 선 = 바깥 프레임에 걸림 · 그리드 호스트엔 안 걸림', async ({ page }) => {
   const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
-  await typeNum(page, '#ss-bg-hex', 'FFEECC'); await typeNum(page, '#ss-radius-num', 12); await typeNum(page, '#ss-border-w-num', 2);
+  await headOn(page, '#ss-bg-hex', '#ss-fill-add'); await typeNum(page, '#ss-bg-hex', 'FFEECC'); await typeNum(page, '#ss-radius-num', 12);
+  await headOn(page, '#ss-border-w-num', '#ss-stroke-on'); await typeNum(page, '#ss-border-w-num', 2);
   const r = await page.evaluate(({ wid, host }) => { const w = getComputedStyle(document.getElementById(wid)), h = getComputedStyle(document.getElementById(host));
     return { wBg: w.backgroundColor, wRad: w.borderTopLeftRadius, wBw: w.borderTopWidth, hRad: h.borderTopLeftRadius, hBw: h.borderTopWidth }; }, { wid: g.wId, host: s.host });
   expect({ wBg: r.wBg, wRad: r.wRad, wBw: r.wBw, hRad: r.hRad, hBw: r.hBw }, 'BG3').toEqual({ wBg: 'rgb(255, 238, 204)', wRad: '12px', wBw: '2px', hRad: '0px', hBw: '0px' });
@@ -144,7 +149,7 @@ const reopenSame = (page) => page.evaluate(async () => { window.deselectAll(); w
   const o = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o));   // 지디 ⓐ rebind 한 번 지난 기준
   const a = window.serializeProject(); document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(a)); return a === window.serializeProject(); });
 
-test('BG7a 켬 → 아래 글 레이어 줄을 바깥 프레임 목록 끝으로 page.dragAndDrop = 바깥 프레임 다음 형제(지디 (가) · 레이어 프레임 안 놓기 = 116) · 다시 열기 같음', async ({ page }) => {
+test('BG7a 켬 → 아래 글 레이어 줄을 바깥 프레임 목록 끝으로 page.dragAndDrop = 틀 안 · 그리드 뒤(지디 261208 ⓐ · C7c 66 _acceptIntoFrame · BG7b 와 같음) · 다시 열기 뒤도', async ({ page }) => {
   const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
   await typeNum(page, '#ss-pady-num', 40);
   await page.evaluate(() => window.buildLayerPanel()); await frames2(page);
@@ -162,9 +167,11 @@ test('BG7a 켬 → 아래 글 레이어 줄을 바깥 프레임 목록 끝으로
   const order7 = await page.evaluate((wid) => [...document.getElementById(wid).children].map((k) => k.id || k.className.split(' ')[0]).join(' > '), g.wId);
   /* 기대 바뀜(지디 BG7a = (가) · 근거 layer-panel-items.js:964 프레임 자식 목록 drop 처리기 0 · 옛부터 f408187f3 · 레이어로 프레임 안 놓기 = 새 줄 116 LAYER-DROP-INTO-FLOW-FRAME-01 0.9.15 sometime)
      레이어 길 = 바깥 프레임 다음 형제 · 캔버스 길(BG7b)은 바깥 프레임 안 그리드 밑 그대로 */
-  const r7 = await page.evaluate((wid) => { const w = document.getElementById(wid), t = document.getElementById('tBot'), n = w.nextElementSibling; return { inWrap: w.contains(t), nextSib: !!(n && (n === t || n.contains(t))) }; }, g.wId);
-  expect(r7, `BG7a 레이어 길 = 바깥 프레임 다음 형제 · 바깥 프레임 자식 차례 ${order7}`).toEqual({ inWrap: false, nextSib: true });
+  /* ★기대 바뀜 다시(지디 261208 ⓐ · 대성 판67): C7c 표준 길이 이김 — C7c 66행 LAYER-PANEL-DROP-INTO-FRAME-01 _acceptIntoFrame(block-drag.js · layer-panel-items.js _bindLayerInto)
+     레이어 줄을 프레임 자식 목록에 놓으면 «안으로» · 40행 FigCraft(Figma 도 프레임 줄 안 놓기 됨) ⇒ 기대 = 블럭 배경 틀 안 · 그리드 뒤(BG7b 캔버스 끌기 결과와 같음) · 다시 열기 뒤도 · 옛 (가) «다음 형제» 걷음 */
+  expect(await bg7(page, s.host, g.wId), `BG7a 레이어 길 = 틀 안 · 그리드 뒤(BG7b 와 같음) · 바깥 프레임 자식 차례 ${order7}`).toEqual({ child: true, afterGrid: true, inside: true });
   expect(await reopenSame(page), 'BG7a 저장 → 다시 열기 같음').toBe(true);
+  expect(await bg7(page, s.host, g.wId), 'BG7a 다시 열기 뒤도 틀 안 · 그리드 뒤').toEqual({ child: true, afterGrid: true, inside: true });
   expect(s.errs).toEqual([]);
 });
 test('BG7b 켬 → 아래 글 진짜 클릭 고름 → 바깥 프레임 안 그리드 밑(아래 여백)으로 캔버스 진짜 끌기 = 바깥 프레임 자식 · 그리드 뒤 · 배경 안 · 다시 열기 같음', async ({ page }) => {
