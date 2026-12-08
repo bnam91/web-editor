@@ -1,6 +1,6 @@
 import { propPanel, state } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
@@ -73,7 +73,7 @@ export function showDividerProperties(block) {
       <div id="dvd-length-row" style="display:${isVertical?'block':'none'}">${layoutSizeRowHTML({ prefix: 'dvd-l', one: { id: 'dvd-length-number', label: 'Length', icon: 'h', min: 20, max: 400, value: lineLength } })}</div>`),
       sec('padding', layoutPadSlotHTML({ xId: 'dvd-padx-number', yId: 'dvd-pady-number', x: padH, y: padV, xMax: 2000, yMax: 120 })),
       sec('position', positionSectionHTML({ prefix: 'dvd', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'dvd', ialId: 'dvd-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
-      sec('appearance', appearanceSectionHTML({ prefix: 'dvd', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'dvd' }) }),   // A4 Opacity 만(모서리 없음)
+      sec('appearance', appearanceSectionHTML({ prefix: 'dvd', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'dvd' }) }),   // A4 Opacity 만(모서리 없음) · 0.9.14 F4-c — 깃발 f4 켜면 Design 표준 한 줄(Corner radius 흐림)·접기 · 끄면 옛 바이트
     ],
   });
 
