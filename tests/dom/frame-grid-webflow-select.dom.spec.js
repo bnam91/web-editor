@@ -128,13 +128,16 @@ test('W8 #10 블럭 고른 뒤 ⇧+다른 칸 블럭 = 블럭 둘 · 칸 ⇧ 표
   expect(s.errs).toEqual([]);
 });
 
-test('W9 #9 칸 고른 뒤 ⇧+다른 칸 «블럭 위» = 블럭 더함 · 칸 ⇧(fg-cell-selected) 안 탐', async ({ page }) => {
+/* ★기대 바뀜(지디 261209 판정 (가) 칸 범위 · 대성): 12248 #9 = 물을 것으로 남음 · 판정 = «고른 단위가 다음 ⇧ 의 단위»(칸 고름 → 칸 범위 · 블럭 고름 → 블럭 다중 = shift-range-22 S6)
+   · 칸 범위 = ⌘M(13617 엑셀 꼴) 입구 · 누른 점 임자 칸 = frame-grid.js:674 _cellOf · 옛 «블럭 더함 · 칸 ⇧ 안 탐» 뒤집힘 */
+test('W9 #9 칸 고른 뒤 ⇧+다른 칸 «블럭 위» = 칸 범위(fg-cell-selected · 그 두 칸) · 블럭 더함 0', async ({ page }) => {
   const s = await scene(page);
   await pickOnly(page, s.c0); await frames2(page);
   const p = await pt.text(page, 'tB');
   await page.keyboard.down('Shift'); await page.mouse.click(p.x, p.y); await page.keyboard.up('Shift'); await frames2(page);
-  expect(await page.evaluate(() => document.querySelectorAll('.fg-cell-selected').length), '칸 ⇧ 길 안 탐').toBe(0);
-  expect(await picked(page, s)).toContain('tB');
+  const r = await page.evaluate((c0) => { const kB = document.getElementById('tB').closest('[data-grid-cell]'); const ps = [...document.querySelectorAll('.fg-cell-selected')];
+    return { c0: ps.some((k) => k.id === c0), cB: !!kB && ps.includes(kB), tB: document.getElementById('tB').classList.contains('selected') }; }, s.c0);
+  expect(r, 'W9 칸 고름 뒤 ⇧ = 칸 범위(처음 칸·누른 칸 둘 다) · 블럭 더함 0').toEqual({ c0: true, cB: true, tB: false });
   expect(s.errs).toEqual([]);
 });
 
