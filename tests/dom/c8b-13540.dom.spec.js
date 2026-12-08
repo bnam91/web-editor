@@ -268,3 +268,53 @@ test('X3 13550 0.9.11 꼴 저장본(흐름 글 프레임 + style left/top + offs
   await expect(page.locator('#txt-y-number'), '★패널 Y = 20').toHaveValue('20');
   expect([...errs, ...e2], errs.join(' | ')).toEqual([]);
 });
+
+/* ══ 현빈 13540 ②③⑤ — 라이너(13 · addLinerBlock('arc-up') — addTextBlock('liner') 길은 없음 · 탐색) · 인용구(12 · addQuoteBlock()) ══
+ *   R2 ② 라이너 Design 에 Stroke 절(굵기 바꾸면 곡선 글자 외곽선 그려짐) · Component(Curve) 엔 외곽선 칸 0
+ *   R3 ③ 라이너 Curve Radius = input[type=range](공용 슬라이더 .prop-slider) · Design 숨음 / Component 보임·눌림 · 바꾸면 곡선 path 바뀜
+ *   R5 ⑤ 인용구 부호 색 = Component(Marks) · Fill 엔 없음 · Design 숨음 / Component 보임·눌림 · 바꾸면 부호 색 바뀜 */
+const lnrStroke = (page) => page.evaluate(() => { const t = document.querySelector('#c8b svg.lnr-svg text'); return t ? (parseFloat(t.getAttribute('stroke-width')) || 0) : -1; });
+const lnrPath = (page) => page.evaluate(() => document.querySelector('#c8b svg.lnr-svg path')?.getAttribute('d') || '');
+
+test('R2 ② 라이너 — Design 에 Stroke 절(굵기 → 외곽선) · Component Curve 엔 외곽선 칸 0', async ({ page }) => {
+  const errs = await scene(page, "addLinerBlock('arc-up')", 'liner-block', '#liner-controls-section');
+  await rpTab(page, 'design');
+  const S = '#panel-right .prop-section[data-sec="stroke"]';
+  expect(await vis(page, S), '★Design 에 Stroke 절 보임(지금 isLiner = 빈 절)').toBe('vis');
+  const w = page.locator(`${S} input[type="number"]`).first();
+  await expect(w, '★Stroke 절 굵기 칸 보임').toBeVisible();
+  expect(await lnrStroke(page), '[전제] 처음 외곽선 0').toBe(0);
+  await w.fill('3'); await w.press('Enter');
+  await expect.poll(() => lnrStroke(page), { message: '양성대조 — Stroke 굵기 3 = 곡선 글자 외곽선 3' }).toBe(3);
+  expect(await page.evaluate(() => [...document.querySelectorAll('#liner-controls-section [id^="lnr-outline"], #liner-controls-section [title*="외곽선"]')].map((e) => e.id || e.title)), '★Component(Curve) 에 외곽선 칸 0').toEqual([]);
+  expect(await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec="special"] .prop-label')].map((l) => l.textContent.trim()).filter((t) => /outline|stroke/i.test(t))), '★Component 에 Outline/Stroke 이름 0').toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('R3 ③ 라이너 Curve Radius = 공용 슬라이더(input[type=range]) · Component 보임·눌림 · 바꾸면 곡선 바뀜', async ({ page }) => {
+  const errs = await scene(page, "addLinerBlock('arc-up')", 'liner-block', '#liner-controls-section');
+  await rpTab(page, 'design');
+  const R = '#liner-controls-section input[type="range"][id*="radius"]';
+  expect(await page.locator(R).count(), '★Radius 슬라이더 = input[type=range](지금 #lnr-radius = number)').toBe(1);
+  expect(await page.locator(R).evaluate((e) => e.classList.contains('prop-slider')), '★공용 슬라이더 꼴(.prop-slider)').toBe(true);
+  await showComp(page, R, { what: 'Curve Radius 슬라이더' });
+  const d0 = await lnrPath(page);
+  expect(d0, '[전제] 곡선 path').not.toBe('');
+  await page.locator(R).evaluate((e) => { e.value = String(Math.min(+e.max || 400, 200)); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect.poll(() => lnrPath(page), { message: '★Radius 바꾸면 곡선 path 바뀜' }).not.toBe(d0);
+  await expect.poll(() => page.evaluate(() => JSON.parse(document.getElementById('c8b').dataset.liner || '{}').radius ?? null), { message: '★저장 키 = 옛 liner.radius(새 키 0)' }).toBeGreaterThan(0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('R5 ⑤ 인용구 부호 색 = Component(Marks) · Fill 엔 없음 · 바꾸면 부호 색 바뀜', async ({ page }) => {
+  const errs = await scene(page, 'addQuoteBlock()', 'quote-block', '#qt-markcol-hex');
+  await rpTab(page, 'design');
+  const where = await page.evaluate(() => { const n = document.getElementById('qt-markcol-hex'); const s = n.closest('.prop-section[data-sec]'); return { sec: s?.dataset.sec ?? null, inFill: !!n.closest('.prop-section[data-sec="fill"]'), marks: !!n.closest('#qt-marks-section') }; });
+  expect(where, '★부호 색 = Component Marks 절(지금 Fill 슬롯)').toEqual({ sec: 'special', inFill: false, marks: true });
+  await showComp(page, '#qt-markcol-hex', { what: '부호 색(Marks)' });
+  const mark = () => page.evaluate(() => getComputedStyle(document.querySelector('#c8b .tb-qt-mark')).color);
+  expect(await mark(), '[전제] 처음 부호 색 ≠ 바꿀 색').not.toBe('rgb(204, 34, 68)');
+  await page.evaluate(() => { const n = document.getElementById('qt-markcol-hex'); n.value = '#cc2244'; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); n.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  await expect.poll(mark, { message: '★부호 색 → 부호 computed' }).toBe('rgb(204, 34, 68)');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
