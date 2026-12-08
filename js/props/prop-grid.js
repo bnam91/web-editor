@@ -2834,7 +2834,7 @@ function _rowHeightHtml(rows, block) {
                placeholder="${r.height === 'auto' ? _nowH(ri) : 'Hug'}" value="${r.height === 'auto' ? '' : gridRowFullH(block, r.height)}" style="width:70px;">
       </div>`).join('');
   return `
-      <div data-scope="row">
+      <div data-scope="block row">
 ${_grdFoldHeadHtml('grd-rowh-toggle', 'Row height', `${rows.length}행`, open)}
       <div id="grd-rowh-body" style="display:${open ? 'block' : 'none'};">
       <div class="prop-row" style="align-items:flex-start;">
@@ -3316,7 +3316,7 @@ function _grdPadExcludeSectionHtml(block) {
     /* ★«흐름 안에 있음»/«섹션 위에 떠 있음» 상태 줄 걷음(현빈 261124 19:22 «없어도 될 듯» · 6-2 disabled + 툴팁과 같은 말) — IAL 단추 = 표준 Position 머리 엔드슬롯(회전 없음 → 슬라이드 막힘) · id grd-float-toggle 무변 */
     positionHead: positionHeadToolsHTML({ prefix: 'grd', ialId: 'grd-float-toggle', ialOn: floating, rotCan: false }),
     position: `<div data-scope="block">
-      ${/* ★② U3(현빈 13703 «포지션절» · 대성 판정) — 담는 블럭 안쪽 정렬 6 «안의 블럭 기준» + «글자 정렬도 같이» 사슬 = Position(프레임 C8 꼴) · 배선 0: overlay-float.js _INNER_TARGET.grid 가 #grd-halign-group/#grd-valign-group 단추를 누름(그 둘은 C8 자리 그대로 · 겹침 정리 0.9.15) */ ''}${positionSectionHTML({ prefix: 'grd', posEl: block, innerAlign: true })}
+      ${/* ★② U8 ③ — U3 innerAlign 걷음: C8 overlay-float.js floatPositionRowHTML 이 흐름 안 그리드에 «안의 블럭 기준» 정렬 6 + 사슬을 이미 그림(13703 꼴 = 그 한 벌) · U3 가 둘째 벌(단추 12 · ②시험 d676fc21e) */ ''}${positionSectionHTML({ prefix: 'grd', posEl: block })}
     </div>`,
   };
 }
@@ -4127,8 +4127,8 @@ const _GRD_SCOPE_MAP = { line: ['cell'], col: ['block', 'col'], row: ['row'] };
 const _GRD_TARGET_NAME = { block: '그리드 블럭', all: '모든 칸', row: '행', col: '열', cell: '칸' };
 /** html 이 있을 때만 스코프 표식 래퍼로 싼다(빈 문자열은 빈 문자열 — 틀이 빈 절을 숨긴다). */
 const _grdScopeWrap = (scope, html) => (String(html || '').trim() ? `<div data-scope="${scope}">${html}</div>` : '');
-const _grdScopesOf = (v) => String(v || '').split(/\s+/).filter(Boolean).flatMap((x) => _GRD_SCOPE_MAP[x] || [x]);
-const _GRD_ID_SCOPE = { 'grd-app-eye': 'block all cell' };   // ★② U5 ③ — 공용 머리 단추(appearanceHeadToolsHTML)라 마크업에 표식 못 닮 → id 로(시안 13678 B A K)
+const _grdScopesOf = (v) => { const p = String(v || '').split(/\s+/).filter(Boolean); return p.length === 1 && _GRD_SCOPE_MAP[p[0]] ? _GRD_SCOPE_MAP[p[0]] : p; };   // ★② U8 ① — 옛 낱말(line·col·row) 맵 = 홀로 쓴 옛 표식만 · 새 목록(«all row col» 등)은 그대로(옛: col → block col 이 새 목록에도 먹어 블럭 대상에서 모든 칸 칸이 삶 · ②시험 d676fc21e)
+const _GRD_ID_SCOPE = { 'grd-app-eye': 'block all cell', 'grd-stroke-on': 'block all' };   // ★② U8 ② — Stroke 머리 켬/끔(공용 strokeHeadToolsHTML 단추) = B A(DESIGN-② §2 표 · ②시험 d676fc21e)   // ★② U5 ③ — 공용 머리 단추(appearanceHeadToolsHTML)라 마크업에 표식 못 닮 → id 로(시안 13678 B A K)
 function _grdTargetHtml(target, opts) {
   return `
       <div class="prop-row" id="grd-target-row"><span class="prop-label">대상</span>
