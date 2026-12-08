@@ -1,6 +1,7 @@
 /* c8b-13544.dom.spec.js — 현빈 13544 «09 태그 묶음(lg_ · label-group)에 디자인탭·컴퍼넌트탭 적용» · 정본 = 8910 8de8ac0f5 · 04 글 블럭과 같은 표준 패널
  *   L1 블럭 고름: Design/Component 탭 줄 · Design 절 = position·typography·fill·stroke·appearance·effects 보임 · Layout = W·H + 비율 사슬 + Padding · 제 Gap 은 Layout 에 그대로
- *      Type 줄(글 타입 단추 · «Tags» 눌림) = Component(Design 숨음 · Component 보임·눌림) · 옛 칸 id 다 있음(9cb66a7b9 실측 집합) · Typography 크기 → 태그 글자 크기
+ *      Type 줄(글 타입 단추 · «Tags» 눌림) = Component(Design 숨음 · Component 보임·눌림) · 옛 칸 id 다 있음(9cb66a7b9 실측 집합) · Typography = 흐림 + 까닭(지디 (나) · 글꼴 키 0.9.15)
+ *   L3 Stroke 굵기 · Padding 상하 · Fill = 모든 태그에(옛 키 style.border · paddingTop/Bottom · background) · 태그마다 다르면 Mixed
  *   L2 태그 고름(showLabelGroupProperties(block, item)): 옛 칸 id 다 있음(9cb66a7b9 실측 집합 · Design ∪ Component)
  * 바탕 9cb66a7b9 실측(탐색): 탭 줄 0 · 절 = kind·position·size·layout·appearance·template · 태그 글자 26px. ⛔앱 손 0 · 기다림 = 값·요소 조건 */
 const { test, expect } = require('@playwright/test');
@@ -28,7 +29,7 @@ const visSecs = (page) => page.evaluate(() => [...document.querySelectorAll('#pa
 const missing = (page, ids) => page.evaluate((ids) => ids.filter((id) => !document.querySelector(`#panel-right #${CSS.escape(id)}`)), ids);
 const visIn = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length), sel);
 
-test('L1 13544 09 태그 묶음 — 탭 줄 · Design 표준 절 · Layout W·H·비율·Padding·Gap · Type «Tags» = Component · 옛 id · 크기 → 태그 글자', async ({ page }) => {
+test('L1 13544 09 태그 묶음 — 탭 줄 · Design 표준 절 · Layout W·H·비율·Padding·Gap · Type «Tags» = Component · 옛 id · Typography 흐림+까닭', async ({ page }) => {
   const errs = await scene(page);
   const tabs = page.locator('#panel-right .prop-panel-tabs');
   await expect(tabs.locator('[data-rp-tab="design"]'), '★Design 탭').toHaveCount(1);
@@ -49,13 +50,14 @@ test('L1 13544 09 태그 묶음 — 탭 줄 · Design 표준 절 · Layout W·H�
   await showComp(page, '[data-c8b-tags]', { what: 'Type 줄 «Tags»' });
   await rpTab(page, 'design');
   expect(await missing(page, IDS_BLOCK), '★9cb66a7b9 칸 id 다 있음(Design ∪ Component)').toEqual([]);
-  /* Typography 크기 → 태그 글자 크기 */
-  const size = page.locator('#panel-right .prop-section[data-sec="typography"] input[id$="-size-number"]').first();
-  await expect(size, '★Typography 크기 칸 Design 에서 보임').toBeVisible();
-  const fs0 = await page.evaluate(() => getComputedStyle(document.querySelector('#c8b .label-item')).fontSize);
-  expect(fs0, '[전제] 처음 태그 글자 ≠ 40px').not.toBe('40px');
-  await size.fill('40'); await size.press('Enter');
-  await expect.poll(() => page.evaluate(() => [...new Set([...document.querySelectorAll('#c8b .label-item')].map((e) => getComputedStyle(e).fontSize))]), { message: '★크기 40 = 모든 태그 글자 40px' }).toEqual(['40px']);
+  /* 지디 판정(나) — Typography 칸 = 그대로 보이되 흐림 + 까닭(태그엔 글꼴 저장 키 0 · 새 키 = 0.9.15) · 옛 «크기 → 태그 글자» 단언 걷음 */
+  const ty = await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="typography"]'); if (!s || !s.getClientRects().length) return null;
+    const f = [...s.querySelectorAll(':scope > .prop-sec-body :is(input, select, button, textarea)')].filter((e) => !e.matches('[data-fold-for]'));
+    return { n: f.length, live: f.filter((e) => !e.disabled && e.getAttribute('aria-disabled') !== 'true').map((e) => e.id || e.outerHTML.slice(0, 60)), noWhy: f.filter((e) => !(e.title || e.closest('[title]')?.title || '').trim()).map((e) => e.id || e.outerHTML.slice(0, 60)) }; });
+  expect(ty, '★Typography 절 Design 에서 보임').not.toBe(null);
+  expect(ty.n, '★Typography 칸 있음(흐림이어도 그대로)').toBeGreaterThan(0);
+  expect(ty.live, '★Typography 칸 = 모두 흐림(태그 글꼴 키 0)').toEqual([]);
+  expect(ty.noWhy, '★흐린 칸마다 까닭(title)').toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -65,5 +67,39 @@ test('L2 13544 09 태그 고름 — 9cb66a7b9 칸 id 다 있음(Design ∪ Compo
   await page.locator('#lg-item-bg-hex').waitFor({ state: 'attached' });
   await expect(page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]'), '★태그 고름에도 Component 탭').toHaveCount(1);
   expect(await missing(page, IDS_TAG), '★9cb66a7b9 칸 id 다 있음').toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* L3 지디 판정(나) 덧 — 블럭 칸 = 안의 태그 모두에(옛 키 · 새 키 0) · 다르면 Mixed */
+const items = (page, fn) => page.evaluate((f) => [...document.querySelectorAll('#c8b .label-item')].map((e) => (0, eval)(f)(e)), fn.toString());
+const numIn = (page, sec) => page.evaluate((sec) => { const e = [...document.querySelectorAll(`#panel-right .prop-section[data-sec="${sec}"] input[type="number"]`)].find((x) => x.getClientRects().length && !x.disabled && x.getAttribute('aria-disabled') !== 'true'); if (!e) return null; e.setAttribute('data-c8b-' + sec, ''); return { v: e.value, ph: e.placeholder || '' }; }, sec);
+const openFold = async (page, sec) => { const t = page.locator(`#panel-right .prop-section[data-sec="${sec}"] > .prop-sec-head [data-fold-for]`).first(); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
+const fillHex = (page) => page.evaluate(() => { const e = [...document.querySelectorAll('#panel-right .prop-section[data-sec="fill"] input.prop-color-hex')].find((x) => x.getClientRects().length); if (!e) return null; e.setAttribute('data-c8b-fill', ''); return { v: e.value, ph: e.placeholder || '' }; });
+
+test('L3 13544 09 — Stroke 굵기 · Padding 상하 · Fill = 모든 태그에 · 태그마다 다르면 Mixed', async ({ page }) => {
+  const errs = await scene(page);
+  await rpTab(page, 'design');
+  const n = await page.evaluate(() => document.querySelectorAll('#c8b .label-item').length);
+  expect(n, '[전제] 태그 둘 이상').toBeGreaterThan(1);
+  /* Stroke 굵기 */
+  await openFold(page, 'stroke');
+  expect(await numIn(page, 'stroke'), '★Stroke 굵기 칸(산 칸)').not.toBe(null);
+  await page.locator('[data-c8b-stroke]').fill('2'); await page.locator('[data-c8b-stroke]').press('Enter');
+  await expect.poll(() => items(page, (e) => getComputedStyle(e).borderTopWidth), { message: '★Stroke 2 = 모든 태그 테두리 2px(style.border)' }).toEqual(Array(n).fill('2px'));
+  /* Padding 상하 */
+  expect(await numIn(page, 'padding'), '★Padding 상하 칸(산 칸)').not.toBe(null);
+  await page.locator('[data-c8b-padding]').fill('6'); await page.locator('[data-c8b-padding]').press('Enter');
+  await expect.poll(() => items(page, (e) => [getComputedStyle(e).paddingTop, getComputedStyle(e).paddingBottom].join('/')), { message: '★Padding 6 = 모든 태그 위·아래 6px' }).toEqual(Array(n).fill('6px/6px'));
+  /* Fill */
+  expect(await fillHex(page), '★Fill 색 칸').not.toBe(null);
+  await page.evaluate(() => { const e = document.querySelector('[data-c8b-fill]'); e.value = '#2244cc'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  await expect.poll(() => items(page, (e) => getComputedStyle(e).backgroundColor), { message: '★Fill = 모든 태그 배경' }).toEqual(Array(n).fill('rgb(34, 68, 204)'));
+  /* 태그마다 다르게(옛 키 그대로) → 다시 그린 패널 = Mixed */
+  await page.evaluate(() => { const it = document.querySelector('#c8b .label-item'); it.style.border = '5px solid #000000'; it.style.paddingTop = '15px'; it.style.paddingBottom = '15px'; it.dataset.bg = '#ff0000'; it.style.background = '#ff0000';
+    window.deselectAll(); window.selectBlock('c8b'); });
+  await page.locator('#lg-gap-number').waitFor({ state: 'attached' });
+  await rpTab(page, 'design'); await openFold(page, 'stroke');
+  const mixed = async () => ({ stroke: await numIn(page, 'stroke'), pad: await numIn(page, 'padding'), fill: await fillHex(page) });
+  await expect.poll(mixed, { message: '★태그마다 다름 = 세 칸 Mixed(빈 값 + placeholder)' }).toEqual({ stroke: { v: '', ph: 'Mixed' }, pad: { v: '', ph: 'Mixed' }, fill: { v: '', ph: 'Mixed' } });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
