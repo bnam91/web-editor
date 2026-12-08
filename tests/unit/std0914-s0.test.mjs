@@ -15,7 +15,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
-import os from 'node:os';
+import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
@@ -26,7 +26,8 @@ const OLD_REV = '9cb66a7b9';
 globalThis.window ??= {};
 globalThis.document ??= { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({ style: {}, classList: { add() {}, remove() {} } }) };
 
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'std0914-s0-'));
+const { mkTmpRoot } = createRequire(import.meta.url)('./_tmproot.js');   // 공용 임시 루트(치움 = 우산이 종료 때 · 다음 실행이 회수) — 직접 mkdtemp/rm 금지(tmproot-sole-owner)
+const TMP = mkTmpRoot('std0914-s0-');
 function unpack(rev) {
   const d = path.join(TMP, rev); fs.mkdirSync(d);
   const tar = execFileSync('git', ['archive', rev, 'js'], { cwd: ROOT, maxBuffer: 1 << 28 });
@@ -36,7 +37,6 @@ function unpack(rev) {
 }
 const OLD_DIR = unpack(OLD_REV), NEW_DIR = unpack('HEAD');
 const imp = (dir, rel) => import(pathToFileURL(path.join(dir, 'js/props', rel)).href);
-test.after(() => { try { fs.rmSync(TMP, { recursive: true }); } catch (_) {} });
 
 const [oTypo, nTypo] = [await imp(OLD_DIR, '_typo-section.js'), await imp(NEW_DIR, '_typo-section.js')];
 const [oLay, nLay] = [await imp(OLD_DIR, '_layout-section.js'), await imp(NEW_DIR, '_layout-section.js')];
