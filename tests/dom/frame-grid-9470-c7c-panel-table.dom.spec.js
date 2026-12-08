@@ -76,19 +76,25 @@ async function pickCell(page, s) {   // 호스트 고른 채 둘째 클릭 = 칸
   expect(got, `[전제] 둘째 클릭 = 칸 B · 고른 것 ${got}`).toBe(k.id);
 }
 const SHARED = ['appearance', 'fill', 'stroke', 'effects'];
+/* ⑸ P1 자 고침(네갭 읽기 · 대성 · 지혜맥 오류 글): 보통 프레임 = 칠 켬(block-factory.js addFrameBlock bg #EFEFEF) · 호스트·칸 = 칠 없음(frame-grid.js:281·237 bg transparent — 일부러 정한 기본 · 결함 아님)
+   → 칠 상태가 달라 fill 칸 id 가 갈림(칠 켬 = 색·hex·alpha·토글 · 칠 없음 = ＋) → 같은 상태끼리 견줌: 표 뜨기 전 칠 없으면 머리 ＋(#ss-fill-add) 진짜 클릭(셋 다 칠 켬) */
+async function fillOn(page) { const st = await page.evaluate(() => ({ add: !!document.getElementById('ss-fill-add')?.getClientRects().length, hex: !!document.getElementById('ss-bg-hex')?.getClientRects().length }));
+  if (st.hex || !st.add) return; await page.locator('#ss-fill-add').click(); await frames2(page);
+  expect(await page.evaluate(() => !!document.getElementById('ss-bg-hex')?.getClientRects().length), '[전제] ＋ 뒤 칠 켬(색 칸 보임)').toBe(true); }
 const byKey = (row, k) => row.design.secs.find((x) => x.key.split(' ').includes(k));
 
 test('P1 Design 절 표 — 호스트·칸 = 공용 절 그대로(제목·차례·칸 id) · 호스트 Layout 안 = 칸 수 피커·열/행·간격', async ({ page }) => {
   const s = await scene(page);
-  await pickFrame(page, s); const fr = await table(page, 'frame');
+  await pickFrame(page, s); await fillOn(page); const fr = await table(page, 'frame');
   await page.keyboard.press('Escape'); await frames2(page);
-  await pickHost(page, s); const ho = await table(page, 'host');
+  await pickHost(page, s); await fillOn(page); const ho = await table(page, 'host');
   const gridInLayout = await page.evaluate(() => ['ss-grid-picker', 'ss-grid-cols', 'ss-grid-rows', 'ss-grid-colgap', 'ss-grid-rowgap'].map((id) => { const e = document.getElementById(id); const box = e?.closest('.prop-section[data-sec-group], .prop-section[data-sec]');
     return { id, vis: !!e && e.getClientRects().length > 0, inLayout: !!box && /\b(layout|padding|size)\b/.test(box.dataset.secGroup || box.closest('[data-sec-group]')?.dataset.secGroup || box.dataset.sec || '') }; }));
-  await pickCell(page, s); const ce = await table(page, 'cell');
+  await pickCell(page, s); await fillOn(page); const ce = await table(page, 'cell');
   const titles = (r) => r.design.secs.map((x) => x.title);
   const dropKeys = ['position', 'template'];
-  expect.soft(titles(ho), 'P1 호스트 Design 절 = 보통 프레임').toEqual(titles(fr));
+  /* ⑸ P1 기대 바뀜: 호스트만 Export 절(prop-frame.js:702 sec('export', _gm ? animGifBtnHTML()) · 9470 15 GRIDSTEP 호스트 GIF 입구 · goal ⑦ «Export = Design») → 호스트 = 보통 프레임 + Export 하나 */
+  expect.soft({ rest: titles(ho).filter((t) => t !== 'Export'), exports: titles(ho).filter((t) => t === 'Export').length }, 'P1 호스트 Design 절 = 보통 프레임 + Export 하나').toEqual({ rest: titles(fr), exports: 1 });
   expect.soft(titles(ce), 'P1 칸 Design 절 = 보통 프레임 − Position·Template(_forCell)').toEqual(fr.design.secs.filter((x) => !x.key.split(' ').some((k) => dropKeys.includes(k))).map((x) => x.title));
   for (const k of SHARED) {
     expect.soft(byKey(ho, k)?.ids, `P1 호스트 ${k} 칸 id = 보통 프레임`).toEqual(byKey(fr, k)?.ids);

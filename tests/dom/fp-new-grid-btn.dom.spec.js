@@ -39,10 +39,13 @@ test('N0 옛 그리드 단추 바로 옆 · 같은 꼴 · 툴팁 「그리드(�
   expect(r.old, '옛 단추 그대로').toEqual({ title: 'Grid 추가', onclick: 'addGridBlock()' });
 });
 
+/* ★찾개 바뀜(C7c 합친 머리 · 네갭 읽기 · 대성): C7c 235 _paintShortcutTips(js/settings/settings-store.js:209) 가 새 섹션 단추 title 을 «새 섹션 추가  ⇧…»(단축키 덧) 로 바꿈 → [title="새 섹션 추가"] 못 찾음
+   → C7c 다른 툴바 시험 꼴(corrupt-open.dom.spec.js:8 · load-input-gate-363 · gap-height-label-t13g02) onclick 찾개 · 같은 단추(index.html data-sc="addSection") · 누름 점·단언 그대로 */
+const ADD_SEC = '.fp-btn.primary[onclick="addSection()"]';
 test('N1 ★진짜 클릭 → 고른 섹션에 새 그리드 1 · ⌘Z 한 번에 0', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1000 });
   await bootApp(page);
-  await realClick(page, '.fp-btn.primary[title="새 섹션 추가"]');
+  await realClick(page, ADD_SEC);
   await expect.poll(() => page.evaluate(() => !!window.getSelectedSection?.())).toBe(true);
   await page.evaluate(() => window.clearHistory?.());
   const c0 = await count(page);
@@ -60,7 +63,7 @@ test('N1 ★진짜 클릭 → 고른 섹션에 새 그리드 1 · ⌘Z 한 번�
 test('N2 섹션 안 골랐으면 옛 단추와 같은 안내 · 아무것도 안 생김', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1000 });
   await bootApp(page);
-  await realClick(page, '.fp-btn.primary[title="새 섹션 추가"]');
+  await realClick(page, ADD_SEC);
   await page.evaluate(() => { window.deselectAll?.(); window._activeFrame = null; });
   expect(await page.evaluate(() => !!window.getSelectedSection?.()), '★전제: 고른 섹션 없음').toBe(false);
   const probe = (sel) => page.evaluate(async (sel) => {
