@@ -104,7 +104,9 @@ test('R6 [지킴] 그리드 통째 끌기 — 고른 채 테두리에서 끌면 
   expect(await picked(page, s), '[전제] 그리드 고름').toEqual(['host']);
   // 고른 그리드의 틈 = 열 너비 손잡이 .fg-gutter(js/frame-grid.js:526 · DBG R6 실측) → 통째 끌기는 «테두리»(호스트 왼 가장자리 안 3px)에서
   const hr = await waitStableRect(page, `#${s.host}`), cr = await waitStableRect(page, `#${s.c0}`);
-  const p = { x: hr.left + 3, y: cr.cy }, to = { x: p.x, y: p.y + 160 };
+  /* ★누름 점 고침(빚 · 네갭 가름 · UI 판정 근거 있음): 왼 테두리 «가운데»는 9470 새 그리드 «변 손잡이»(overlay-handles.js:309 _grdHandlePoint — 변 = 두 모서리 가운데 · 설계된 UI)가 덮음
+     → 같은 왼 테두리 안 3px · 세로 = 호스트 위끝에서 1/4(모서리 손잡이·변 손잡이 둘 다 피함) · 단언(그리드째 끌림·레이어 호스트 줄 끌기) 그대로 */
+  const p = { x: hr.left + 3, y: hr.top + (hr.bottom - hr.top) / 4 }, to = { x: p.x, y: p.y + 160 };
   expect(await page.evaluate(({ x, y, id }) => { const e = document.elementFromPoint(x, y); return !!e && document.getElementById(id).contains(e) && !e.closest('.fg-gutter'); }, { ...p, id: s.host }), '[전제] 테두리 점 = 호스트 안 · 손잡이 아님').toBe(true);
   await page.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); window.__dbg = { at: e ? `${e.id || '-'}.${String(e.className).split(' ')[0]}` : null, drg: e?.closest('[draggable="true"]')?.id || null,
     af: window._activeFrame?.id || null, ae: document.activeElement?.id || document.activeElement?.tagName, ev: [] };

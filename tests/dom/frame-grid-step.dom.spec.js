@@ -129,6 +129,8 @@ test('F5 칸 차례 = 행 우선(자리) — 2×1 → 2×2 로 늘린 뒤(새 �
   const r = await page.evaluate(async (id) => {
     const h = document.getElementById(id);
     window.frameGridResize(h, 2, 2);   // DOM = (0,0)(1,0) 뒤에 (0,1)(1,1)
+    /* ★차림 고침(빚 · 네갭 가름): 지금 _settleCells 가 늘린 뒤 DOM 을 이미 행 우선으로 둠 → [전제](DOM ≠ 행 우선) 낡음 · 전제 뜻 그대로 두려고 DOM 을 거꾸로 섞음(자리 = data-gr/gc · 그림 무변) · 본 단언(차례 = 자리 행 우선) 그대로 */
+    [...h.children].filter((k) => k.dataset.gridCell === 'true').reverse().forEach((k) => h.appendChild(k));
     const dom = [...h.children].filter((k) => k.dataset.gridCell === 'true').map((k) => `${k.dataset.gr}${k.dataset.gc}`);
     h._stepBase = null; const S = await window.stepPrepare(h);
     const kr = [...h.children].filter((k) => k.dataset.gridCell === 'true').map((k) => ({ rc: `${k.dataset.gr}${k.dataset.gc}`, x: k.offsetLeft, y: k.offsetTop }));
