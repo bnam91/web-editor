@@ -80,19 +80,24 @@ test('A2 Asset — Stroke 머리 ＋(.prop-sec-add) · 꺼진 기본 = 몸 숨�
 
 test('A3 Asset — 빈 에셋에 Content 절(#asset-upload-btn · psec-content) 없음', async ({ page }) => {
   const errs = await open(page, 'asset');
-  const r = await page.evaluate(() => ({ btn: !!document.getElementById('asset-upload-btn'), content: !!document.querySelector('#panel-right .prop-section[data-sec="content"]') }));
-  expect(r).toEqual({ btn: false, content: true });   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — Content 절 = «패딩 제외» 칸(에셋에만 있는 칸 → Component) · 올리기 단추는 그대로 없음
+  const r = await page.evaluate(() => ({ btn: !!document.getElementById('asset-upload-btn'), content: !!document.querySelector('#panel-right .prop-section[data-sec="content"]'), padx: document.getElementById('asset-padx-toggle')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null }));
+  expect(r).toEqual({ btn: false, content: false, padx: 'padding' });   // ★기대 바뀜 둘째(C7 ② 13108 L5a · comp3 519d9a571): «패딩 제외» = Content → Layout Padding 절(Clip 위) → 빈 에셋 Content 절 0 · 옛 = content true(366 L)   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — Content 절 = «패딩 제외» 칸(에셋에만 있는 칸 → Component) · 올리기 단추는 그대로 없음
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('A4 Asset — 「텍스트 막」 토글·조절 없음 · 옛 data-overlay 블럭도 패널이 열린다', async ({ page }) => {
+test('A4 Asset — «어두운 막» 토글 하나(Fill 머리) · 옛 data-overlay 블럭 열면 켜짐 표시 · 열기만으로 dataset 무변', async ({ page }) => {
+  /* ★기대 바뀜(C7 넓은 판 · 13121·13123 C1 · comp2 실측 261208): 1120b «텍스트 막 토글 걷음»(현빈 261120) ↔ 13121·13123 이 같은 id·키(#asset-overlay-toggle · data-overlay)를
+     Fill 머리 엔드슬롯 «어두운 막» 켬/끔으로 되살림(뒤 판정이 갈음) · 열 때 dataset 쓰기 0(prop-asset.js:98~99 읽기만 · 쓰기 = :628~632 클릭만)
+     옛 단언 = «토글·조절 없음» · «다시 열면 asset-bg-hex 있음 · 토글 없음» → asset-bg-hex 단언은 그대로 남김 */
   const errs = await open(page, 'asset');
   const r = await page.evaluate(() => {
-    const none = !document.getElementById('asset-overlay-toggle') && !document.getElementById('asset-overlay-controls');
-    window.__b.dataset.overlay = 'true'; window.__b.dataset.bgColor = '#a0a0a0'; window.showAssetProperties(window.__b);   // 옛 저장본 꼴 · ★기대 바뀜(74행 cf680cce1): 색 키 없는 새 에셋은 «칠 없음 + ＋»라 색 칸이 없다 → 색 있는 에셋으로 «패널이 열린다»를 잰다
-    return { none, reopened: !!document.getElementById('asset-bg-hex') && !document.getElementById('asset-overlay-toggle') };
+    const one = document.querySelectorAll('#asset-overlay-toggle').length;
+    window.__b.dataset.overlay = 'true'; window.__b.dataset.bgColor = '#a0a0a0';   // 옛 저장본 꼴
+    const ds0 = JSON.stringify({ ...window.__b.dataset }); window.showAssetProperties(window.__b);
+    const t = document.getElementById('asset-overlay-toggle');
+    return { one, pressed: t?.getAttribute('aria-pressed') ?? null, dsSame: JSON.stringify({ ...window.__b.dataset }) === ds0, reopened: !!document.getElementById('asset-bg-hex') };
   });
-  expect(r).toEqual({ none: true, reopened: true });
+  expect(r).toEqual({ one: 1, pressed: 'true', dsSame: true, reopened: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -115,9 +120,10 @@ test('B1 Bubble — 힌트 «줄 없음 — 줄을 더하면…» · #txt-pv-bub
 /* ★기대 바뀜(rpqa 0914 공용 S12 · g1 typo#11): 말풍선 Effects 머리 ＋ = 표준 fx «효과 추가»(#txt-fx-add-btn · 종류 메뉴 = 그림자) — 옛 #txt-shadow-on 체크 ＋ 걷음(글과 한 꼴) · 옛 토글 꼴 아님은 그대로 */
 test('B3 Bubble — Effects 머리 = ＋(표준 fx 효과 추가) · 옛 토글 꼴 아님', async ({ page }) => {
   const errs = await open(page, 'bubble');
-  const r = await page.evaluate(() => { const c = document.getElementById('txt-fx-add-btn');
-    return { add: !!c?.closest('.prop-chain-btn, .prop-fx-add-btn'), toggle: !!c?.closest('.ui-check'), sec: c?.closest('.prop-section[data-sec]')?.dataset.sec }; });
-  expect(r).toEqual({ add: true, toggle: false, sec: 'effects' });
+  /* ★기대 바뀜(C7 넓은 판 · 13108 E1 effects_v1.5 — Effects 머리 [+] 걷음 → 펼친 몸 맨 위 효과 드롭다운 #<P>-fx-add · 탑 261208) — 옛 = 머리 ＋(#txt-fx-add-btn · prop-chain-btn) */
+  const r = await page.evaluate(() => { const c = document.getElementById('txt-fx-add');
+    return { headPlus: document.querySelectorAll('#txt-fx-add-btn').length, add: c?.tagName === 'SELECT', toggle: !!c?.closest('.ui-check'), sec: c?.closest('.prop-section[data-sec]')?.dataset.sec, inHead: !!c?.closest('.prop-sec-head') }; });
+  expect(r).toEqual({ headPlus: 0, add: true, toggle: false, sec: 'effects', inHead: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

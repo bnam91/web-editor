@@ -26,8 +26,8 @@ test('S10 quote 정렬 — 세로 = Layout 정렬 슬롯 · 가로 = Typography(
       clip: [h, v].filter((g) => g && g.scrollWidth > g.clientWidth + 1).map((g) => g.id), al: [...h.querySelectorAll('[data-al]')].map((b) => b.dataset.al), qv: [...(v?.querySelectorAll('[data-qv]') || [])].map((b) => b.dataset.qv) }; });
   console.log('S10', JSON.stringify(r));
   expect(r.sec, '★가로 정렬 = Typography(366 T)').toBe('typography');
-  expect(r.vsec, '★세로 정렬 = Layout').toBe('layout');
-  expect(r.slot, '★세로 = 표준 정렬 슬롯(data-slot=align)').toBe(true);
+  expect(r.vsec, '★세로 정렬 = special(Component Marks «꼴» 밑)').toBe('special');   // ★기대 바뀜(C7 ② 13262·13108 · 유닛 S14 25fa0b7cc 짝) · 옛 = layout
+  expect(r.slot, '★세로 = 표준 정렬 슬롯(data-slot=align) 꼴 그대로(자리만 Marks)').toBe(true);
   expect(r.same, '★가로는 Layout 슬롯 밖').toBe(false);
   expect(r.clip, '★단추 안 잘림(칸 폭)').toEqual([]);
   expect(r.al).toEqual(['left', 'center', 'right']);

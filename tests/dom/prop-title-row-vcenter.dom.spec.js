@@ -42,7 +42,11 @@ test('V1 접힌 Stroke(꺼짐)·Effects(빈) — 손잡이가 위아래 구분�
   const errs = await setupText(page);
   expect(await page.locator('#txt-stroke-on').isChecked(), '전제: Stroke 꺼짐(접힘)').toBe(false);
   expect(await page.locator('#txt-fx-list').count(), '전제: Effects 에 걸린 효과 없음(접힘)').toBe(0);
-  expect(await page.locator('#txt-fx-add-btn').count(), '전제: 「효과 추가」 ＋ 단추가 있다').toBe(1);
+  expect(await page.locator('#txt-fx-add-btn').count(), '★기대 바뀜(C7 넓은 판 · 13108 E1 effects_v1.5 — Effects 머리 [+] 걷음 → 펼친 몸 맨 위 효과 드롭다운 #<P>-fx-add · 탑 261208) — 머리 ＋ 0(손잡이 = 접기 단추)').toBe(0);
+  expect(await page.locator('#txt-fx-add').count(), '전제: 「효과 추가」 = 몸 드롭다운 하나').toBe(1);
+  /* ★기대 바뀜(13108 E1): 빈 Effects 도 몸 = 효과 드롭다운 → 처음 펼침 · 이 줄의 전제 «접힌 Effects» 는 머리 접기 단추를 진짜로 눌러 만든다 */
+  const fxFold = page.locator('#txt-fx-section > .prop-sec-head [data-fold-for], #txt-fx-section > .prop-section-title-row [data-fold-for]').first();
+  if ((await fxFold.count()) && (await fxFold.getAttribute('aria-expanded')) === 'true') await fxFold.click();
   const d = { stroke: await readCenter(page, 'txt-stroke-section'), fx: await readCenter(page, 'txt-fx-section') };
   console.log('[V1] 손잡이 − 구분선 중점(px) ' + JSON.stringify(d));
   expect(d.stroke, 'Stroke 토글').not.toBe(null);

@@ -59,7 +59,7 @@ for (const kind of ['star', 'ellipse']) {
 for (const kind of ['star', 'polygon', 'line', 'arrow']) {
   test(`A24 ${kind} Effects — 블러로 가리기 없는 까닭`, async ({ page }) => {
     const errs = await shape(page, kind);
-    const r = await page.evaluate(() => { const s = document.querySelector('.prop-section[data-sec="effects"]'); return { redact: !!document.getElementById('shape-redact-toggle'), head: s?.querySelector('.prop-sec-head select, .prop-sec-head button')?.title || '' }; });
+    const r = await page.evaluate(() => { const s = document.querySelector('.prop-section[data-sec="effects"]'); return { redact: !!document.getElementById('shape-redact-toggle'), head: s?.querySelector('#shape-fx-add, #shape-fx-add-btn')?.title ||   /* ★기대 바뀜(13108 E1): 까닭 title = 몸 드롭다운 #shape-fx-add(prop-shape.js:301 replace) · 옛 = 머리 select/button */ '' }; });
     console.log('A24', kind, JSON.stringify(r));
     expect(r.redact).toBe(false);
     expect(r.head, '머리 title 에 까닭').toMatch(/블러로 가리기/);

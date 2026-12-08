@@ -27,27 +27,27 @@ const fold = (page, sel) => page.evaluate((sel) => { const box = document.queryS
     shown: bodies.some((b) => b.getClientRects().length > 0) }; }, sel);
 const POS = '.prop-section[data-sec="position"]', LAY = '.prop-sec-group';
 
-test('P1 글 블럭 Position = 처음 접힘 · 머리 끝 접기 · 누르면 펼침', async ({ page }) => {
+test('P1 글 블럭 Position = 처음 펼침(13121 P2) · 머리 끝 접기 · 누르면 접힘', async ({ page }) => {
   const errs = await scene(page, "window.addTextBlock('body')");
   await showText(page); await raf(page);
   const p0 = await fold(page, POS);
   console.log('[P1 처음]', JSON.stringify(p0));
-  expect(p0 && [p0.has, p0.exp, p0.last, p0.shown], '★Position 머리 끝 접기 · 처음 접힘 · 몸 안 보임').toEqual([true, 'false', true, false]);
-  expect(p0.order.includes('pslide'), '[Q1] Position 슬라이드 단추 남김(Layout 슬라이드가 회전 안 덮음)').toBe(true);
+  expect(p0 && [p0.has, p0.exp, p0.last, p0.shown], '★Position 머리 끝 접기 · 처음 펼침 · 몸 보임').toEqual([true, 'true', true, true]);   // ★기대 바뀜(현빈 13121 P2 «Position 절 처음 펼쳐 둠» · position_v1.6) · 옛 = 처음 접힘
+  expect(p0.order.includes('pslide'), '[Q1] Position 슬라이드 단추 걷힘(13121 P2 슬라이드 엔드슬롯 걷음)').toBe(false);   // ★기대 바뀜 · 옛 = 남김(true)
   await page.locator(`#panel-right ${POS} > .prop-sec-head > .ui-fold`).click(); await raf(page);
   const p1 = await fold(page, POS);
-  expect([p1.exp, p1.shown], '★누르면 펼침 · 몸 보임').toEqual(['true', true]);
+  expect([p1.exp, p1.shown], '★누르면 접힘 · 몸 안 보임').toEqual(['false', false]);   // 같은 기대 바뀜 — 누름 = 반대 상태
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('P2 같은 블럭 다시 고름 = 펼친 상태 유지(저장 0)', async ({ page }) => {
+test('P2 같은 블럭 다시 고름 = 접은 상태 유지(저장 0)', async ({ page }) => {
   const errs = await scene(page, "window.addTextBlock('body')");
   await showText(page); await raf(page);
   const b0 = await page.evaluate(() => window.getSerializedCanvas());
   await page.locator(`#panel-right ${POS} > .prop-sec-head > .ui-fold`).click(); await raf(page);
   await showText(page); await raf(page);
   const p = await fold(page, POS);
-  expect([p.exp, p.shown], '★다시 그려도 펼침 유지').toEqual(['true', true]);
+  expect([p.exp, p.shown], '★다시 그려도 접음 유지').toEqual(['false', false]);   // ★기대 바뀜(13121 P2 처음 펼침 → 한 번 누름 = 접음 · 다시 그려도 유지)
   expect(await page.evaluate(() => window.getSerializedCanvas()) === b0, '[K2] 접고 펴도 저장 바이트 그대로').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

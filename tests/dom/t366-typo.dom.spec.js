@@ -79,7 +79,7 @@ test('D1·D2·D4·D5 범위 글 블럭 — 순서 · 정렬 자리 · 엔드슬�
     if (w.length !== 6 || top !== 1 || Math.max(...w) - Math.min(...w) > 1) bad.push('12 R13 정렬 줄 = 한 줄 6칸 같은 폭 아님 ' + JSON.stringify({ n: w.length, rows: top, w })); }
   /* 12 인용구 가로 정렬 = Typography(지디 12601 덧) · Layout 엔 세로만 · 누름 = 그대로 산다 */
   const qa = await page.evaluate(() => { const h = document.getElementById('qt-align-group'), v = document.getElementById('qt-valign-group'); return { h: h?.closest('.prop-section[data-sec]')?.dataset.sec, v: v?.closest('.prop-section[data-sec]')?.dataset.sec }; });
-  if (qa.h !== 'typography' || qa.v !== 'layout') bad.push('12 정렬 자리 가로 ' + qa.h + ' · 세로 ' + qa.v);
+  if (qa.h !== 'typography' || qa.v !== 'special') bad.push('12 정렬 자리 가로 ' + qa.h + ' · 세로 ' + qa.v);   // ★기대 바뀜(C7 ② · 유닛 S14 25fa0b7cc 짝): 세로 = special:Marks «꼴» 밑 · 옛 = layout
   await clickEl(page, "document.querySelector('#qt-align-group [data-al=\"right\"]')");
   if (!(await page.evaluate(() => document.querySelector('#qt-align-group [data-al="right"]').classList.contains('active')))) bad.push('12 가로 정렬 누름 안 먹음');
   console.log('[T366] 12', JSON.stringify(q));

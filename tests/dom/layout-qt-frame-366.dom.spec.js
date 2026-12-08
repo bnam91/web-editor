@@ -27,7 +27,7 @@ test('Q1 인용구 = 맨 위 Alignment + 정렬 줄 · 패딩 씀 + Individual �
   const errs = await scene(page, 'window.addQuoteBlock()', 'showQuoteProperties', '.quote-block');
   const t = await groupTop(page);
   console.log('[Q1 실측]', JSON.stringify(t));
-  expect([t && t.part, t && t.first], '★Layout 묶음 맨 위 = layout 몸 «Alignment»').toEqual(['layout', 'Alignment']);
+  expect([t && t.part, t && t.first], '★Layout 묶음 맨 위 = Padding(13262 Padding → Gap)').toEqual(['padding', 'Padding']);   // ★기대 바뀜(C7 ② 13262·13108 · comp3 084f3e101): 인용구 Layout = Gap 만 · 세로 정렬 = Component Marks · 옛 = layout «Alignment»
   expect(await page.evaluate(() => [!!document.getElementById('qt-align-group'), !!document.getElementById('qt-valign-group')]), '정렬 줄 id 그대로').toEqual([true, true]);
   expect(await page.evaluate(() => [document.getElementById('qt-padx-number')?.disabled, document.getElementById('qt-pady-number')?.disabled]), '[지킴] 패딩 칸 씀').toEqual([false, false]);
   expect(await indivBtn(page, 'qt-padx-number'), '★Individual padding 엔드슬롯 흐림 · title 한 줄').toEqual({ label: 'Individual padding', dis: true, title: true });

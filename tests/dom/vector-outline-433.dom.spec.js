@@ -5,6 +5,7 @@
  *          T3 ★꺼진 채 색 바꿈 = 이력 0(r4 덜한 것) · T4 ★안쪽 <svg> · 뿌리 transform = ＋ 흐림(r4 덜한 것) · M1 ★MCP 읽기(getCanvasState) = 외곽선 두 키(있을 때만)
  * 길 = 진짜 클릭(벡터 고르기 · ＋ · 손잡이 끌기) · 장면 준비만 evaluate. ⛔고정 대기 0. */
 const { test, expect } = require('@playwright/test');
+const { addFx, fxAddKeys } = require('./_fx-add.js');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
 
 const FILL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z" fill="#000000"/></svg>';   // 칠만(선 없음)
@@ -40,7 +41,7 @@ async function pick(page) {
   await expect.poll(() => page.evaluate(() => document.querySelector('#panel-right .prop-block-id, #panel-right [data-block-id]')?.textContent?.includes('V') || !!document.getElementById('vb-w')), '[전제] 벡터 패널').toBe(true);
 }
 const secOf = (page, key) => page.evaluate((key) => { const s = document.querySelector(`#panel-right .prop-section[data-sec="${key}"]`);
-  return s ? { on: true, std: s.hasAttribute('data-std-form'), plus: !!s.querySelector('#vb-stroke-on, #vb-fx-add-btn') } : { on: false }; }, key);
+  return s ? { on: true, std: s.hasAttribute('data-std-form'), plus: !!s.querySelector('#vb-stroke-on, #vb-fx-add-btn, #vb-fx-add') }   /* ★기대 바뀜(13108 E1): Effects ＋ = 몸 드롭다운 #vb-fx-add */ : { on: false }; }, key);
 const vstate = (page) => page.evaluate(() => { const b = document.getElementById('V'), svg = b?.querySelector('.vb-inner svg');
   const stroked = !!svg && [...svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line')].some((e) => !e.closest('mask,clipPath,defs') && getComputedStyle(e).stroke !== 'none');
   return { key: b?.dataset.vbOutline ?? null, w: b?.dataset.vbOutlineW ?? null, stroked, inner: b?.querySelector('.vb-inner')?.innerHTML || '' }; });
@@ -55,8 +56,7 @@ test('S1 ★칠만 있는 벡터 — Stroke 절 + 머리 ＋(위치 가운데만
   const errs = await scene(page, FILL_SVG); await pick(page);
   expect({ stroke: await secOf(page, 'stroke'), effects: await secOf(page, 'effects') }, '★벡터에 Stroke·Effects 절(표준 ＋ · std 꼴)')
     .toEqual({ stroke: { on: true, std: true, plus: true }, effects: { on: true, std: true, plus: true } });
-  await page.locator('#vb-fx-add-btn').click();
-  expect(await page.evaluate(() => [...document.querySelectorAll('#vb-fx-menu [data-fx]')].map((b) => b.dataset.fx).sort()), '★효과 메뉴 = 그림자·반사').toEqual(['reflect', 'shadow']);
+  expect(((await fxAddKeys(page, 'vb')) || []).sort(), '★효과 메뉴 = 그림자·반사(13108 E1 몸 드롭다운 · 옛 #vb-fx-menu)').toEqual(['reflect', 'shadow']);
   expect(errs).toEqual([]);
 });
 

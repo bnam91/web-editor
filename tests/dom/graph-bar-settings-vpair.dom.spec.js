@@ -93,7 +93,7 @@ for (const type of TYPES) {
         dupIds: [...document.querySelectorAll('#panel-right [id]')].map(e => e.id).filter((id, i, a) => a.indexOf(id) !== i),
       };
     });
-    expect(r.secs, '늘 있는 줄 넷 — 두께·좌우 패딩·항목 간격·숫자 크기가 제 절에').toEqual(['size', 'padding', 'layout', 'typography']);
+    expect(r.secs, '늘 있는 줄 넷 — 두께·좌우 패딩·항목 간격·숫자 크기가 제 절에').toEqual(['size', 'padding', 'layout', 'content']);   // ★기대 바뀜(C7 ① 13073 T1 · typo): 숫자 크기(grb-pct-size-number) = 둘째 크기 → Component Content(c7-typo T2·P2 짝) · 옛 typography
     expect(r.seg, type === 'bar-v' ? '세로: 조건부 줄 둘(Layout)' : '비교: 조건부 줄 0').toEqual(type === 'bar-v' ? ['layout', 'layout'] : [null, null]);
     expect(r.dupIds, '중복 id').toEqual([]);
     expect(r.colorAll, '#grb-bar-color 는 패널 전체에서 하나').toBe(1);
