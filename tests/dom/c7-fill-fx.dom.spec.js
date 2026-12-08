@@ -150,8 +150,9 @@ test('F6 표 30 — 글자색 = 표준 칠 줄 · 헤더 배경 = 아래 슬롯 
 
 /* F7·F8 ④ 덧(현빈 13320 · comp2 ac7fb0178 · 탑): 31 카드 · 43 비교표 Fill = 공용 fillSectionHTML · 블럭 전용 칸 = Component */
 const { clickCard } = require('./_card-click.js');
-const anyBg = (page, rgb) => page.evaluate((rgb) => [...document.getElementById('c7b').querySelectorAll('*')].some((e) => getComputedStyle(e).backgroundColor === rgb), rgb);
-const textColorOf = (page, txt) => page.evaluate((txt) => { const w = document.createTreeWalker(document.getElementById('c7b'), NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() === txt) return getComputedStyle(n.parentElement).color; return null; }, txt);
+const anyBg = (page, rgb, id = 'c7b') => page.evaluate(([rgb, id]) => [...document.getElementById(id).querySelectorAll('*')].some((e) => getComputedStyle(e).backgroundColor === rgb), [rgb, id]);
+const textColorOf = (page, txt, id = 'c7b') => page.evaluate(([txt, id]) => { const w = document.createTreeWalker(document.getElementById(id), NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() === txt) return getComputedStyle(n.parentElement).color; return null; }, [txt, id]);
+const CVB = 'cvb_c7b';   // ★카드 id = cvb_ 머리 그대로(updateCanvasBlock «blockId must start with cvb_» · comp2 실측 · 탑) — 옛 'c7b' 는 고르기 패널 쓰기를 앱이 거절해 F7 헛빨강
 async function cardScene(page) {
   await page.setViewportSize({ width: 1500, height: 1200 });
   const errs = await bootApp(page);
@@ -160,16 +161,16 @@ async function cardScene(page) {
     c.insertAdjacentHTML('beforeend', '<div class="section-block" id="c7s" data-section="1"><div class="section-hitzone"></div><div class="section-inner"><div id="slotP"></div></div></div>');
     const cards = Array.from({ length: 4 }, (_, i) => ({ title: `제목${i + 1}`, desc: `설명${i + 1}`, imgSrc: '', cellBg: '' }));
     const made = window.makeCanvasBlock({ cardMode: 'simple', width: 240, height: 300, gridCols: 2, gridRows: 2, cards });
-    made.block.id = 'c7b'; made.block.dataset.labelPos = 'both';
+    made.block.id = 'cvb_c7b'; made.block.dataset.labelPos = 'both';
     document.getElementById('slotP').replaceWith(made.row); window.applyZoom?.(100); window.rebindAll?.(); window.deselectAll?.(); window.renderCanvas(made.block); made.block.scrollIntoView({ block: 'center' });
   });
-  await page.waitForFunction(() => document.querySelectorAll('#c7b [data-cvb-card-idx]').length === 4);
+  await page.waitForFunction(() => document.querySelectorAll('#cvb_c7b [data-cvb-card-idx]').length === 4);
   return errs;
 }
 test('F7 31 카드 — 고른 카드 Fill = 표준 칠 줄(cvbsel-text) · 라벨 배경·상단 라벨 배경 = Component «Label» · 칸마다 그림 바뀜', async ({ page }) => {
   const errs = await cardScene(page);
   /* 블럭 패널: 라벨 배경 둘 = Component special «Label» */
-  await page.evaluate(() => { window.deselectAll(); window.selectBlock('c7b'); window.showSimpleCardProperties?.(document.getElementById('c7b')); });
+  await page.evaluate(() => { window.deselectAll(); window.selectBlock('cvb_c7b'); window.showSimpleCardProperties?.(document.getElementById('cvb_c7b')); });
   for (const id of ['cvb-text-bg-raw', 'cvb-text-bg-top-raw']) {
     await expect(page.locator('#' + id), `[전제] ${id}`).toHaveCount(1);
     const p = await placeOf(page, id);
@@ -178,18 +179,18 @@ test('F7 31 카드 — 고른 카드 Fill = 표준 칠 줄(cvbsel-text) · 라�
   await rpTab(page, 'design');
   await compOrDesign(page, '#cvb-text-bg-raw', '라벨 배경(Label · 13320)');
   await setHex(page, 'cvb-text-bg-raw', '#22cc44');
-  await expect.poll(() => anyBg(page, 'rgb(34, 204, 68)'), { message: '★라벨 배경 → 카드 라벨 칸 computed' }).toBe(true);
+  await expect.poll(() => anyBg(page, 'rgb(34, 204, 68)', CVB), { message: '★라벨 배경 → 카드 라벨 칸 computed' }).toBe(true);
   await setHex(page, 'cvb-text-bg-top-raw', '#cc22aa');
-  await expect.poll(() => anyBg(page, 'rgb(204, 34, 170)'), { message: '★상단 라벨 배경 → 위 라벨 칸 computed' }).toBe(true);
+  await expect.poll(() => anyBg(page, 'rgb(204, 34, 170)', CVB), { message: '★상단 라벨 배경 → 위 라벨 칸 computed' }).toBe(true);
   /* 고른 카드 패널: 글자색 = Fill 표준 칠 줄 */
-  await clickCard(page, 'c7b', 1); await clickCard(page, 'c7b', 0);
+  await clickCard(page, CVB, 1); await clickCard(page, CVB, 0);
   await page.waitForFunction(() => !!document.getElementById('cvbsel-text-hex'), null, { timeout: 5000 });
   const t = await placeOf(page, 'cvbsel-text-hex');
   expect(t && [t.sec, t.stdRow], `★고른 카드 글자색 = Fill 표준 칠 줄 ${JSON.stringify(t)}`).toEqual(['fill', true]);
   await rpTab(page, 'design');
   await expect(page.locator('#cvbsel-text-hex'), '★Design 에서 보임').toBeVisible();
   await setHex(page, 'cvbsel-text-hex', '#cc2244');
-  await expect.poll(() => textColorOf(page, '제목1'), { message: '★글자색 → 카드1 제목 computed' }).toBe('rgb(204, 34, 68)');
+  await expect.poll(() => textColorOf(page, '제목1', CVB), { message: '★글자색 → 카드1 제목 computed' }).toBe('rgb(204, 34, 68)');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
