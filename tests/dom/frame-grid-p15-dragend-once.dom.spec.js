@@ -6,6 +6,7 @@
  * 세는 법: window.buildLayerPanel / window.pushHistory 를 감싸 센다(앱 안 다른 이름 호출은 안 센다 — 관찰된 길이 window. 호출). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 13579 ④ 새 그리드 «처음부터 만들기» = 관리자 입구(ADMIN-GATE-13579 꼴 A · (나)) → 이 spec 차림 = 관리자 켬(우리 도움 한 자리 · _root-harness 손 0)
 
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1400 });

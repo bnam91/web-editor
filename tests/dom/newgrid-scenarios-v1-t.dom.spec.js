@@ -16,6 +16,7 @@
  * ⛔고정 대기 0 · ⛔점 옮겨 초록 0 · 인텔 = 문법만(대성 판) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect, waitZoomSettled } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 13579 ④ 새 그리드 «처음부터 만들기» = 관리자 입구(ADMIN-GATE-13579 꼴 A · (나)) → 이 spec 차림 = 관리자 켬(우리 도움 한 자리 · _root-harness 손 0)
 const { clickAt, freePointOn } = require('./_click-at.js');
 
 test.describe.configure({ timeout: 240000 });   // 시나리오 한 판 = 진짜 손 수십 걸음(30s 기본 턱은 걸음 수 몫 · 대기 아님)

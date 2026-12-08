@@ -4,6 +4,7 @@
  * 양성대조 = 고치기 전 판(d94226c99) G1·G2 빨강. 렌더러 그림 칠은 태양 a4c5dfab1 frame 갈래(칸도 type 'frame'). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 13579 ④ 새 그리드 «처음부터 만들기» = 관리자 입구(ADMIN-GATE-13579 꼴 A · (나)) → 이 spec 차림 = 관리자 켬(우리 도움 한 자리 · _root-harness 손 0)
 
 test('G1~G3 그리드 칸 배경 그림 — Figma JSON bgImg·bgSize · goya-asset → data URI · [지킴] 없음·자리표시 = 키 0', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });

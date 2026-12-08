@@ -6,6 +6,7 @@
  *   ★현빈 13038 85(대성 261207 (가))가 «빼면 원래 크기»를 뒤집음 — 칸 밖에 놓는 순간 그려진 너비를 px 로 굳힘(높이 그대로) · 칸 안 동안 저장값 무변은 그대로(C26 단언 손 0) · 빼기 자 = frame-grid-9470-r2 V85 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+require('./_ng-admin.js');   // 13579 ④ 새 그리드 «처음부터 만들기» = 관리자 입구(ADMIN-GATE-13579 꼴 A · (나)) → 이 spec 차림 = 관리자 켬(우리 도움 한 자리 · _root-harness 손 0)
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 async function scene(page) {
