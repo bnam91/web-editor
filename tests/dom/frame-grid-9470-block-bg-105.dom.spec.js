@@ -27,7 +27,7 @@ const TOGGLE = '#ss-grid-bbg-toggle';
 /* C7c 합친 머리 e6fd32380 기대 고침(근거: 네갭 가름 srv /tmp/nk-c7c-51.md «B 옮김» · 탑 판정 13427 ③ — 새 그리드 판(블럭 배경 켬·끔·감싼 틀 끔) = Component 탭 special «Grid» · prop-frame.js sec('special', _bbgSelfHtml + _gridHostHtml))
    → 누름은 Component 탭으로 바꾼 뒤(_comp-tab showComp 넷: Design 숨음 · 탭 진짜 누름 · Component 보임 · 눌림) · 누른 뒤 Design 으로 돌아옴 · 누름 점(단추 가운데)·단언 뜻 그대로 */
 /* C7c 기대 고침(대성 판67 · C7c Fill 표준 F2 · p2b B1 과 같은 꼴): 칠 없음이면 색 칸(#ss-bg-hex) 안 보이고 머리 ＋(#ss-fill-add) → ＋ 진짜 클릭으로 칠 켬 뒤 같은 값
-   선(#ss-border-w-num)도 같은 까닭으로 안 보이면 머리 켬(#ss-stroke-on) 진짜 클릭 뒤 같은 값(Stroke 표준 · 없음 = 굵기 0) */
+   선(#ss-border-w-num)이 안 보이면 = Stroke 절 접힘 → 공용 접기 단추 [data-fold-title="Stroke"] 진짜 클릭 뒤 같은 값(아이맥 I73 · 옛 짐작 #ss-stroke-on 은 없는 id) */
 const _vis = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, sel);
 async function headOn(page, field, add) { if (await _vis(page, field)) return; expect(await _vis(page, add), `[전제] ${field} 안 보임 = 머리 ${add} 보임`).toBe(true); await page.locator(add).click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); expect(await _vis(page, field), `[전제] ${add} 뒤 ${field} 보임`).toBe(true); }
 async function compClick(page, sel, what) {
@@ -94,7 +94,8 @@ test('BG2 바깥 프레임 Padding 상하·좌우 40 = 위·아래 글 밀림(�
 test('BG3 바깥 프레임 Fill 색 · 코너 · 선 = 바깥 프레임에 걸림 · 그리드 호스트엔 안 걸림', async ({ page }) => {
   const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
   await headOn(page, '#ss-bg-hex', '#ss-fill-add'); await typeNum(page, '#ss-bg-hex', 'FFEECC'); await typeNum(page, '#ss-radius-num', 12);
-  await headOn(page, '#ss-border-w-num', '#ss-stroke-on'); await typeNum(page, '#ss-border-w-num', 2);
+  /* 아이맥 I73(b2b423c31) 고침: #ss-stroke-on 은 js 에 없음(git grep 0) · Stroke 머리 = 공용 접기 단추(_helpers.js:556 foldToggleHTML · 접힘이면 몸 hidden) → 펼치기 단추 진짜 클릭(가운데) 뒤 같은 값 */
+  await headOn(page, '#ss-border-w-num', '[data-fold-for][data-fold-title="Stroke"][aria-expanded="false"]'); await typeNum(page, '#ss-border-w-num', 2);
   const r = await page.evaluate(({ wid, host }) => { const w = getComputedStyle(document.getElementById(wid)), h = getComputedStyle(document.getElementById(host));
     return { wBg: w.backgroundColor, wRad: w.borderTopLeftRadius, wBw: w.borderTopWidth, hRad: h.borderTopLeftRadius, hBw: h.borderTopWidth }; }, { wid: g.wId, host: s.host });
   expect({ wBg: r.wBg, wRad: r.wRad, wBw: r.wBw, hRad: r.hRad, hBw: r.hBw }, 'BG3').toEqual({ wBg: 'rgb(255, 238, 204)', wRad: '12px', wBw: '2px', hRad: '0px', hBw: '0px' });
