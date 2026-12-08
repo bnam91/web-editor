@@ -5,6 +5,7 @@
  * ⛔저장 키·숫자 칸 id·범위 무변 — 칸에 값 → 같은 dataset 키로 간다(C1·C2·C4·C5 에서 잰다).
  * 양성대조: 각 패널 파일을 옛 꼴(input[type=range] 줄 · prop-hint)로 되돌리면 그 칸 빨강. */
 const { test, expect } = require('@playwright/test');
+const { showComp } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
 const { bootApp } = require('./_root-harness.js');
 
 async function scene(page, add) {
@@ -30,6 +31,7 @@ test('C1 Asset Collab — 갯수·간격·X 크기 = 표준 슬롯 숫자(슬라
   const errs = await scene(page, "window.addAssetBlock('logo'); window.showAssetProperties(document.querySelector('#canvas .asset-block'))");
   await page.evaluate(() => { const t = document.getElementById('asset-collab-toggle'); t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); });
   await expect(page.locator('#asset-collab-gap-num')).toHaveCount(1);
+  await showComp(page, '#asset-collab-gap-num');
   const ids = ['asset-collab-count-num', 'asset-collab-gap-num', 'asset-collab-xsize-num'];
   expect(await secLook(page, '#asset-collab-section', ids), '★Collab 절 슬라이더 0 · 숫자 셋 = 표준 슬롯').toEqual({ range: 0, hint: 0, slot: ids });
   await setNum(page, 'asset-collab-gap-num', 30);

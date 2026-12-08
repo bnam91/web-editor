@@ -2,6 +2,7 @@
  * 칸: B1 넣고 왕복 B2 프레임 패딩 40 B3 px 폭 B4 free↔stack 왕복 뒤 B5 깊이 2 D1~D4 끌어 넣기·내기는 놓자마자 재오픈 값 N1 [음성] 섹션 직속은 여전히 full-bleed N2 [음성] 자유 프레임 그대로 N3 [음성] 이미 넓게 저장된 옛 꼴은 그대로 N4 [음성] 다른 것을 끌어 넣어도 옛 꼴 그대로
  * 양성대조: applyBridgeFullBleed 가드를 '.frame-block[data-free-layout="true"]' 로 되돌리고 prop-page 가드를 걷으면 B1~B5 · N2 · N3 빨강, N1 초록. settleMovedBridge 를 걷으면 D1~D4 빨강. 왕복 = serializeProject → applyProjectData. 장면 준비만 evaluate. */
 const { test, expect } = require('@playwright/test');
+const { showComp } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
 const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const FR = '.frame-block:not([data-text-frame])';
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -62,7 +63,7 @@ test('B3 px 폭 자식 — 왕복에도 그 폭', async ({ page }) => {
 });
 test('B4 free↔stack 왕복 뒤 재오픈 — 폭 그대로', async ({ page }) => {
   const { errs, id } = await scene(page); const a = await read(page, id);
-  await page.evaluate((id) => { const f = document.getElementById(id).parentElement.closest('.frame-block'); window.deselectAll(); f.classList.add('selected'); window.showFrameProperties(f); }, id); await page.locator('#ss-to-free-btn').click(); await raf(page); expect(await page.evaluate((id) => !!document.getElementById(id).parentElement.closest('.frame-block').dataset.freeLayout, id), '[전제] free').toBe(true);
+  await page.evaluate((id) => { const f = document.getElementById(id).parentElement.closest('.frame-block'); window.deselectAll(); f.classList.add('selected'); window.showFrameProperties(f); }, id); await showComp(page, '#ss-to-free-btn'); await page.locator('#ss-to-free-btn').click(); await raf(page); expect(await page.evaluate((id) => !!document.getElementById(id).parentElement.closest('.frame-block').dataset.freeLayout, id), '[전제] free').toBe(true);
   await page.evaluate((id) => window.__convertFreeLayoutToStack(document.getElementById(id).parentElement.closest('.frame-block')), id); await raf(page); const m = await read(page, id); expect(m.w, '왕복 직후').toBe(a.w);
   await reopen(page); const b = await read(page, id); expect([b.w, b.x], JSON.stringify(b)).toEqual([a.w, m.x]); expect(errs, errs.join(' | ')).toEqual([]);
 });

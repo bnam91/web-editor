@@ -26,6 +26,7 @@ const judge = (page) => page.evaluate(() => {
   const empty = [...body.querySelectorAll('.prop-section[data-sec]')].filter((s) => {
     const sb = s.querySelector(':scope > .prop-sec-body');
     if (sb?.hidden) return false;   // 사람이 접은 절은 판정 밖
+    if (!s.getClientRects().length) return false;   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 · 탑 261208) — 탭 보기로 절 «통째» 안 그려짐(Design 의 Component 절 display:none) = 빈 머리 아님 · 판정 밖
     const tools = [...(s.querySelector(':scope > .prop-sec-head')?.children || [])].some((c) => !c.classList.contains('prop-section-title') && c.getClientRects().length);
     const vis = sb && [...sb.querySelectorAll('*')].some((e) => e.getClientRects().length && e.getBoundingClientRect().width > 0);
     return !tools && !vis;

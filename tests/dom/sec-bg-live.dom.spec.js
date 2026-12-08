@@ -45,6 +45,7 @@
  * ⛔전수 금지 — 이 1벌만. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js sec-bg-live.dom
  */
 const { test, expect } = require('@playwright/test');
+const { showComp, rpTab } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const OPAQUE = '#204080';
@@ -128,6 +129,7 @@ async function buildScene(page, { color = OPAQUE, alphaPct = null, frame = false
 
 /** 편집 진입 — 패널 버튼 클릭 → 프록시 decode → rAF×4 */
 async function enterEdit(page, btnId) {
+  if (btnId === 'ss-bg-pos-btn') { await rpTab(page, 'design'); await showComp(page, '#' + btnId); }   // 28 프레임만 = special:Background(Component) · 섹션 sec-bg-pos-btn = Design Fill 그대로
   await page.locator('#' + btnId).click();
   await page.waitForFunction(() => { const i = document.querySelector('.sec-bg-proxy .asset-img'); return !!i && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 });
   await raf2(page); await raf2(page); await raf2(page);
@@ -300,7 +302,7 @@ test('G5b ★반투명(has-bg-opacity) 프레임 · ::before 가 보이는 장�
   const o = await open(browser);
   try {
     const { errs, host, btnId } = await buildScene(o.page, { frame: true, second: true });
-    await o.page.locator('#ss-bgopa-num').fill('50');      // 패널 투명도 칸(input 이벤트 → applyBgOpacity)
+    await rpTab(o.page, 'design'); await showComp(o.page, '#ss-bgopa-num'); await o.page.locator('#ss-bgopa-num').fill('50');      // 패널 투명도 칸(input 이벤트 → applyBgOpacity)
     await raf2(o.page);
     const pre = await o.page.evaluate((h) => { const el = document.querySelector(h); const b = getComputedStyle(el, '::before');
       return { opa: el.classList.contains('has-bg-opacity'), beforeImg: b.backgroundImage !== 'none', beforeDisplay: b.display }; }, host);
@@ -337,7 +339,7 @@ test('R4-d ★반투명(has-bg-opacity) 프레임 · 채도 -100 → Esc ⇒ 레
   const o = await open(browser);
   try {
     const { errs, host, btnId } = await buildScene(o.page, { frame: true, second: true });
-    await o.page.locator('#ss-bgopa-num').fill('50');
+    await rpTab(o.page, 'design'); await showComp(o.page, '#ss-bgopa-num'); await o.page.locator('#ss-bgopa-num').fill('50');
     await raf2(o.page);
     await enterEdit(o.page, btnId);
     await saturate(o.page);
@@ -389,7 +391,7 @@ async function opaCell(browser, cell, { act, neg = false }) {
   const o = await open(browser);
   try {
     const { errs, host, btnId } = await buildScene(o.page, { frame: true, second: true });
-    await o.page.locator('#ss-bgopa-num').fill('50');
+    await rpTab(o.page, 'design'); await showComp(o.page, '#ss-bgopa-num'); await o.page.locator('#ss-bgopa-num').fill('50');
     await raf2(o.page);
     const pre = await o.page.evaluate((h) => { const el = document.querySelector(h); const b = getComputedStyle(el, '::before');
       return { opa: el.classList.contains('has-bg-opacity'), beforeImg: b.backgroundImage !== 'none', beforeDisplay: b.display }; }, host);
@@ -484,7 +486,7 @@ async function afterCell(browser, cell, { act }) {
   const o = await open(browser);
   try {
     const { errs, host, btnId } = await buildScene(o.page, { frame: true, second: true });
-    await o.page.locator('#ss-bgopa-num').fill('50');
+    await rpTab(o.page, 'design'); await showComp(o.page, '#ss-bgopa-num'); await o.page.locator('#ss-bgopa-num').fill('50');
     await raf2(o.page);
     const pre = await o.page.evaluate((h) => { const el = document.querySelector(h); const b = getComputedStyle(el, '::before');
       return { opa: el.classList.contains('has-bg-opacity'), beforeImg: b.backgroundImage !== 'none', beforeDisplay: b.display }; }, host);

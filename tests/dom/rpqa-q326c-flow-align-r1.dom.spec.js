@@ -8,6 +8,7 @@
  *   ⑥(탑 261202 덧) free→stack 이 글 프레임 alignSelf 를 다시 쓰는 두 자리 = 키 걷음(저장 바이트 바뀌는 길) → 걷힘 · ⌘Z 한 번에 돌아옴
  *   ★빨강 기대(바탕 794891706): R1a · R1b · R2 · R3 · R4 · R5 · R6 */
 const { test, expect } = require('@playwright/test');
+const { showComp } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
 const { bootApp } = require('./_root-harness.js');
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
@@ -146,7 +147,7 @@ test('R6 ⑥ 키 있던 글 프레임(폭 300 · right) — 프레임 stack→fr
   });
   const L = await page.evaluate((id) => { const it = document.getElementById(id)._layerItem; it.scrollIntoView({ block: 'center' }); const q = it.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, ids.root);
   await page.mouse.click(L[0], L[1]);
-  await page.locator('#ss-to-free-btn').click(); await expect(page.locator('#ss-to-stack-btn'), '패널이 free 로').toBeVisible();
+  await showComp(page, '#ss-to-free-btn'); await page.locator('#ss-to-free-btn').click(); await expect(page.locator('#ss-to-stack-btn'), '패널이 free 로').toBeVisible();
   const key = () => page.evaluate((id) => document.getElementById(id).dataset.align ?? null, ids.tf);
   /* ★기대 바뀜(까닭 = 지디 리뷰 2회차 ③ · 326-r2) — stack→free 가 alignSelf 지울 때 키도 걷는다(옛 기대: free 로 가도 키 그대로 · free→stack 에서 걷힘) */
   const afterFree = await key();
