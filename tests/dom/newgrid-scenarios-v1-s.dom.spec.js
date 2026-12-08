@@ -293,15 +293,19 @@ async function layerCheck(page, label) {
   /* 판62 — ③ 다섯(S1 S2 S3 S6 S11) 같은 꼴 빨강 → 가름용 진단: 걸음마다 이력 끝(getHistoryTip) · 문서 첫 다른 곳 앞뒤 글 찍음(단언 그대로)
      ⌘Z 와 ⇧⌘Z 사이에 이력이 늘면(레이어 꺾쇠 클릭·Esc 가 이력 한 칸?) = 다시하기 줄이 끊긴 것 → 빨강 글에 hist 로 보임 */
   const tip = () => page.evaluate(() => { const t = window.getHistoryTip?.(); return t ? JSON.stringify(t) : '-'; });
+  /* 판66 S10 — ⌘Z 때 이력 4→5(패널 칸 입력이 ⌘Z 순간 커밋된 꼴) → ⌘Z 전에 포커스 풀어(사용자가 빈 데 누르는 것과 같은 커밋) 이력 끝이 멈춘 뒤 잼 */
+  await page.evaluate(() => document.activeElement?.blur?.()); await settle(page);
   const hist = [['전', await tip()]];
-  const ser0 = await page.evaluate(() => window.getSerializedCanvas());
+  /* 판66 S1 — 첫 다름 = 칸 div draggable="true"↔"false" 하나뿐 = 런타임 속성(block-drag.js:3054 가 칸을 false 로 다시 씀 · 내용 아님) → 견줄 때 draggable 만 뺌 */
+  const norm = (x) => x.replace(/ draggable="(?:true|false)"/g, '');
+  const ser0 = norm(await page.evaluate(() => window.getSerializedCanvas()));
   await page.keyboard.press('Meta+z'); await settle(page); hist.push(['⌘Z', await tip()]);
   await layerEqCanvas(page, `${label} ③ ⌘Z 뒤`);
   await escAll(page); hist.push(['레이어·Esc 뒤', await tip()]);
   await page.keyboard.press('Meta+Shift+z'); await settle(page); hist.push(['⇧⌘Z', await tip()]);
   await layerEqCanvas(page, `${label} ③ ⇧⌘Z 뒤`);
   await escAll(page); hist.push(['끝', await tip()]);
-  const ser1 = await page.evaluate(() => window.getSerializedCanvas());
+  const ser1 = norm(await page.evaluate(() => window.getSerializedCanvas()));
   let at = 0; while (at < ser0.length && ser0[at] === ser1[at]) at++;
   const W = 90, cut = (x) => x.slice(Math.max(0, at - W), at + W);
   expect(ser1 === ser0, `«레이어 확인» ${label} ③ ⌘Z → ⇧⌘Z = 문서 그대로 · 이력 ${hist.map(([k, v]) => k + ' ' + v).join(' → ')} · 길이 ${ser0.length}→${ser1.length} · 첫 다름 @${at} 전«${cut(ser0)}» 뒤«${cut(ser1)}»`).toBe(true);
