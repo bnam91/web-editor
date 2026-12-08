@@ -48,8 +48,9 @@ export function wireGridPicker({ id, onPick, onToggle, max = 8, maxRows, minCols
   const label = { set textContent(t) { const m = /^(\d+) × (\d+)$/.exec(t); if (m) show(+m[1], +m[2]); else show(cur.cols, cur.rows); } };
   buildGridPicker($('picker'), label, (c, r) => onPick(c, r), { max, maxRows: MAXR, minCols, minRows, cur });
   const commit = () => {
-    const c = Math.min(max, Math.max(minCols, parseInt(nc?.value) || cur.cols));
-    const r = Math.min(MAXR, Math.max(minRows, parseInt(nr?.value) || cur.rows));
+    const num = (n, dflt) => { const v = parseInt(n?.value); return Number.isNaN(v) ? dflt : v; };   // 빈 칸 = 지금 값 · 0 = 하한으로 자름(다른 숫자 칸과 같이)
+    const c = Math.min(max, Math.max(minCols, num(nc, cur.cols)));
+    const r = Math.min(MAXR, Math.max(minRows, num(nr, cur.rows)));
     show(c, r);
     if (c !== cur.cols || r !== cur.rows) onPick(c, r);
   };
