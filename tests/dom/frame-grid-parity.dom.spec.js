@@ -32,12 +32,15 @@ const put = (page, id, v) => page.evaluate(({ id, v }) => {
   const el = document.getElementById(id); if (!el) return false;
   el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true;
 }, { id, v });
+/* C7c 기대 고침(nk-c7c-51 C · 표준 Fill F2 · ce86d12d8 prop-frame.js): 칠 없음이면 색 칸(#ss-bg-hex) 대신 머리 ＋(#ss-fill-add) → 차림 = ＋ 진짜 클릭으로 칠 켬(값 넣기 뜻 그대로) */
+async function fillOn(page) { if (await page.locator('#ss-bg-hex').count()) return; const a = page.locator('#ss-fill-add'); expect(await a.count(), '[전제] 칠 없음 = 머리 ＋(#ss-fill-add)').toBe(1); await a.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); expect(await page.locator('#ss-bg-hex').count(), '[전제] ＋ 뒤 색 칸').toBe(1); }
 const css = (page, id, props) => page.evaluate(({ id, props }) => { const cs = getComputedStyle(document.getElementById(id)); return Object.fromEntries(props.map(p => [p, cs[p]])); }, { id, props });
 
 test('C 칸 — 배경색 · 모서리 · 여백 · 외곽선 · 정렬 · 배경 이미지 단추', async ({ page }) => {
   const s = await scene(page);
-  await panel(page, s.c0);
-  expect(await page.evaluate(() => ['ss-bg-hex', 'ss-radius-num', 'ss-pady-num', 'ss-border-w-num', 'ss-align-hcenter', 'ss-bg-img-btn'].filter(i => !document.getElementById(i))), '칸 패널 입력 칸이 다 있다').toEqual([]);
+  await panel(page, s.c0); await fillOn(page);
+  /* C7c 기대 고침(nk-c7c-51 C · 12777 R9): 배경 이미지 «단추»(#ss-bg-img-btn) 걷힘 → 같은 뜻 = 색 칩 고르개 이미지 탭(#ss-bg-color data-cp-modes 에 image) */
+  expect(await page.evaluate(() => ['ss-bg-hex', 'ss-radius-num', 'ss-pady-num', 'ss-border-w-num', 'ss-align-hcenter'].filter(i => !document.getElementById(i)).concat(/image/.test(document.getElementById('ss-bg-color')?.dataset.cpModes || '') ? [] : ['ss-bg-color[image 탭]'])), '칸 패널 입력 칸이 다 있다').toEqual([]);
   expect(await put(page, 'ss-bg-hex', '#ffeecc')).toBe(true);
   expect(await put(page, 'ss-radius-num', 14)).toBe(true);
   expect(await put(page, 'ss-pady-num', 20)).toBe(true);
@@ -52,7 +55,7 @@ test('C 칸 — 배경색 · 모서리 · 여백 · 외곽선 · 정렬 · 배�
 
 test('A·B·E 호스트 — 폭 · 칠 · 여백 · 모서리 · 전폭/떠 있기 단추', async ({ page }) => {
   const s = await scene(page);
-  await panel(page, s.host);
+  await panel(page, s.host); await fillOn(page);
   expect(await page.evaluate(() => ['ss-width-num', 'ss-bg-hex', 'ss-pady-num', 'ss-radius-num', 'ss-fullbleed-toggle', 'ss-float-toggle'].filter(i => !document.getElementById(i))), '호스트 패널 입력 칸이 다 있다').toEqual([]);
   expect(await put(page, 'ss-width-num', 600)).toBe(true);
   expect(await put(page, 'ss-bg-hex', '#e0f0ff')).toBe(true);

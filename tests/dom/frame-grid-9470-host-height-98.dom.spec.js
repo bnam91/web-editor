@@ -192,7 +192,7 @@ test('KX3 옛 문서 HTML 내보내기 = 따로 연 페이지 그리드 높이 =
   await settle(page);
   const h = await drawnH(page, s.host), ser0 = await page.evaluate(() => window.serializeProject());
   const fmh0 = await page.evaluate((fid) => document.getElementById(fid).style.minHeight, fid);   // 일반 프레임 높이 길은 style.height + style.minHeight 같이 씀(prop-frame.js applyHeight · overlay-handles.js:463) → 열기 전부터 인라인 min-height 있음
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { /* C7c 7233679ed HTML-EXPORT-ADMIN-ONLY-01(export-html.js:100) — 관리자 켜기 = C7c 시험 꼴(block-opacity.dom.spec.js:88) */ window.__admin._forceState({ ok: true, isAdmin: true }); window.exportHTMLFile(); return null; })]);
   const html = require('fs').readFileSync(await dl.path(), 'utf8');
   const ser1 = await page.evaluate(() => window.serializeProject());
   expect(ser1 === ser0, 'KX3 내보내기 전후 문서 저장 바이트 같음(사본만 · 원본 손 0)').toBe(true);

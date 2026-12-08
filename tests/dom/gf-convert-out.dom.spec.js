@@ -42,7 +42,8 @@ const htmlTexts = (page) => page.evaluate(async () => {
   const OB = window.Blob, oc = HTMLAnchorElement.prototype.click; let b = null;
   HTMLAnchorElement.prototype.click = function () {};
   window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); };
-  try { await window.exportHTMLFile(); } catch (e) { b = 'THREW:' + (e && e.message); }
+  /* C7c 7233679ed HTML-EXPORT-ADMIN-ONLY-01(export-html.js:100) — 관리자 켜기 = C7c 시험 꼴(block-opacity.dom.spec.js:88) */
+  try { window.__admin._forceState({ ok: true, isAdmin: true }); await window.exportHTMLFile(); } catch (e) { b = 'THREW:' + (e && e.message); }
   window.Blob = OB; HTMLAnchorElement.prototype.click = oc;
   if (String(b).startsWith('THREW')) return b;
   const doc = new DOMParser().parseFromString(b, 'text/html');

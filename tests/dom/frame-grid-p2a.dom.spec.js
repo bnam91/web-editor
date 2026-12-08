@@ -136,7 +136,7 @@ test('M8 칸 패널·손잡이 — 위치·크기·템플릿 절과 크기 손�
     const has = (id) => !!document.getElementById(id);
     const out = { cellW: has('ss-width-slider'), cellH: has('ss-height-slider'), resize: document.querySelectorAll('.ss-resize-handle').length, radius: document.querySelectorAll('.ss-radius-handle').length };
     window.hideFrameHandles?.(); window.showFrameProperties(document.getElementById(host));
-    out.hostW = has('ss-width-slider');   // 호스트 폭(= 옛 그리드 폭)은 그대로
+    out.hostW = has('ss-width-num');   // 호스트 폭(= 옛 그리드 폭)은 그대로 · C7c 기대 고침(nk-c7c-51 C): 표준 Layout L2 가 슬라이더 걷음 · 숫자 #ss-width-num(prop-frame.js layoutSizeRowHTML w.id) = 같은 폭 칸
     return out;
   }, s);
   expect(r).toEqual({ cellW: false, cellH: false, resize: 0, radius: r.radius, hostW: true });
