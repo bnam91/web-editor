@@ -2563,6 +2563,8 @@ function alignSelectedToParent(dir) {
    `.section-block.selected` 만 보면 «거의 항상 참»이고, 블록 하나 고른 사람이
    ⌘M 을 누르면 섹션이 통째로 합쳐진다(실측: 3→2).
    ⇒ 섹션 아닌 .selected 가 하나라도 있으면 「섹션을 고른 것」이 아니다. */
+/* 13249 ⑤ — 끌어 고른 새 그리드 칸(.fg-cell-selected)의 호스트 · 없으면 null(frameGridPickedRange 는 null 호스트에서 던짐) */
+const _fgPickHost = () => document.querySelector('#canvas .fg-cell-selected')?.parentElement || null;
 function _sectionOnlySelection() {
   const sec = document.querySelector('.section-block.selected');
   if (!sec) return false;
@@ -2825,6 +2827,12 @@ document.addEventListener('keydown', e => {
     } else if (window.grdMergeAction?.(document.querySelector('#canvas .grid-block.selected'))) {
       /* ★t2-04 그리드 셀 병합/해제 — 범위 2칸+ = 병합 · 합친 칸 = 해제(메뉴와 같은 문). 섹션보다 앞(좁은 대상이 먼저). */
       window.grdMergeToggle?.(document.querySelector('#canvas .grid-block.selected'));
+    } else if (_fgPickHost() && window.frameGridPickedRange?.(_fgPickHost())) {
+      /* 13249 ⑤ — 새 그리드 칸 범위(2칸+) = 범위 통째 병합 · 패널 «칸 합치기»(prop-frame.js:936)와 같은 문 · 이력 한 칸 */
+      const h = _fgPickHost(), R = window.frameGridPickedRange(h);
+      window.ensureHistoryCheckpoint?.('칸 합치기 전'); window.frameGridMerge?.(h, R.r0, R.c0, R.r1, R.c1); window.frameGridClearPicks?.(); window.pushHistory?.('칸 합치기');
+      const ov = document.getElementById('ss-handles-overlay'); if (ov) { window.frameGridHandlesRemove?.(ov); window.frameGridHandlesCreate?.(ov, h); window.frameGridHandlesPosition?.(ov, h); }
+      window.showFrameProperties?.(h);
     } else if (_sectionOnlySelection()) {
       /* 섹션 합치기 (section-merge.js) — 「바로 위 섹션과 하나로」 */
       window.mergeSelectedSectionUp?.();
