@@ -37,8 +37,9 @@ const undo = (page) => page.evaluate(() => { document.activeElement?.blur?.(); w
 const redo = (page) => page.evaluate(() => { document.activeElement?.blur?.(); window.redo(); });
 const posBtn = (page, k) => page.locator(`#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"] [data-float-align="${k}"]`).first();
 
-test('U1 스텝 흐름 — 정렬 오른쪽 → 흐름 그대로(IAL 끔 · 13547) · ⌘Z 1 = 자리 복귀 · ⌘⇧Z 1 = 오른쪽 다시', async ({ page }) => {
-  const errs = await scene(page, 'addStepBlock()', 'step-block');
+test('U1 아이콘(iconify 64) 흐름 — 정렬 오른쪽 → 흐름 그대로(IAL 끔 · 13547) · ⌘Z 1 = 자리 복귀 · ⌘⇧Z 1 = 오른쪽 다시', async ({ page }) => {
+  /* ★블럭 바꿈(pos Intel 실측 · 탑): 스텝 = 꽉 폭(안 내용만 margin auto) → 정렬로 블럭 자리가 못 움직여 «자리 바뀜» 기다림이 헛빨강 · 좁은 흐름 블럭(iconify 64)으로 */
+  const errs = await scene(page, "addIconifyBlock('', '', 64)", 'icon-block');
   const s0 = await settled(page);   // ★시험 경합 고침(pos 가름): 안착 전 left 를 읽던 것
   expect(s0.on, '[전제] 흐름 안').toBe(false);
   await expect(posBtn(page, 'r'), '[전제] 흐름 정렬 오른쪽 씀').toBeEnabled();
