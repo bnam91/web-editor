@@ -387,7 +387,7 @@ if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;
 export const POS_FLOW_WHY = '흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요';
 export function flowAlignDisabledHTML(why = '') {   // C7 — 기본 = 산 단추(흐름 안 전 블럭) · why 넘긴 자리만 막힘   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
   /* 326 POSITION-ALIGN-6-CONSISTENT-01(현빈 11577) — 흐름 안 = 가로 셋(에셋 흐름 정렬 3칸과 같은 수) · IAL 켜면 floatPositionRowHTML 이 여섯(부모 기준)
-     ★C7 v1.6(현빈 13259 · 탑 ②) — 기본 활성 · 누르면 overlay-float _flowToFloat 가 IAL 켜는 옛 길 → 같은 키 정렬
+     ★C7 v1.6(현빈 13259 · 탑 ②) — 기본 활성 · ★현빈 13547 — 누르면 IAL 안 켬 · 흐름 안 부모 기준 정렬(overlay-float → editor alignSelectedToParent)
      ★탑 q326c 판정 — why 를 넘긴 자리(글: 자유 배치 프레임 안 절대 글 · 옛 여러 칸 줄 안 · 꽉 참) = «못 옮기는 자리» → 막힘 + 까닭 그대로(IAL 로 안 띄움) */
   if (why) {
     const dis = ` disabled aria-disabled="true" title="${why}"`;
