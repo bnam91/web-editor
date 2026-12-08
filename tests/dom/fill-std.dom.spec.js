@@ -549,7 +549,15 @@ for (const [name, add, cls, colorId, prefix] of [
         eye: document.getElementById(`${prefix}-eye`)?.getAttribute('aria-disabled') ?? null, add: !!document.getElementById(`${prefix}-add`) }; }, [colorId, prefix]);
     /* ★기대 바뀜(0.9.13 217): 섹션 눈 산다(막힘 속성 0 · 동작 = D26·D27 section 칸) · 나머지 다섯 = 눈 막힘 그대로 */
     /* ★기대 바뀜(0.9.14 157 FILL-EYE-HIDDEN-KEY-4BLOCKS · 탑 queue13): 주석·채팅·그래프 눈도 산다(숨김 키 + 렌더 · rpqa-q157-fill-eye Q1 이 잼) */
-    expect(o, '★몸 색 = 겹 줄 · 부품 하나 · 눈 막힘(섹션·주석·채팅·그래프 = 산다) · ＋ 0').toEqual({ parts: 1, inLayer: true, eye: ['section', 'annotation', 'chat', 'graph'].includes(name) ? null : 'true', add: false });
+    expect(o, '★몸 색 = 겹 줄 · 부품 하나 · 눈 막힘(섹션·주석·채팅·그래프·인용구 = 산다) · ＋ 0').toEqual({ parts: 1, inLayer: true, eye: ['section', 'annotation', 'chat', 'graph', 'quote'].includes(name) ? null : 'true', add: false });   // ★기대 바뀜 현빈 13540 ①(132 ①ⓑ · pos 6b5dc1e31): 인용구 눈 산 단추(옛 막힘 'true')
+    if (name === 'quote') {   /* ★현빈 13540 ① — 인용구 눈 = 잠시 숨김: 누름 = 몸 칠 숨김(data-fill-hidden 1) · 다시 = 되돌림 */
+      const key = () => page.evaluate(() => [...document.querySelectorAll('#canvas .quote-block')].pop()?.getAttribute('data-fill-hidden') ?? null);
+      expect(await key(), '[전제] 처음 숨김 키 없음').toBe(null);
+      await page.click('#qt-fill-eye'); await raf(page);   // ★현빈 13540 ①
+      await expect.poll(key, { message: '★인용구 눈 = 숨김 키 1(13540 ①)' }).toBe('1');
+      await page.click('#qt-fill-eye'); await raf(page);   // ★현빈 13540 ①
+      await expect.poll(key, { message: '★인용구 눈 다시 = 키 없음(13540 ①)' }).toBe(null);
+    }
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
