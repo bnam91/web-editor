@@ -204,7 +204,7 @@ export function showQuoteProperties(block) {
                 aria-label="부호 더하기">＋</button>`;
 
   /* ★U2(right-panel-unify) — 절은 틀이 그린다(_panel-frame.js). 옛 「인용구(쉼표)」 한 절을 소유대로 갈랐다:
-     부호 모양·크기·y·켜기 = special 「Marks」 · 간격·꼴·정렬 = Layout · 부호 색 = Fill(글자색 옆). id·data-* 는 그대로. */
+     부호 모양·색(현빈 13540 ⑤)·크기·y·켜기 = special 「Marks」 · 간격·꼴·정렬 = Layout. id·data-* 는 그대로. */
   /* 세로 정렬 = inline 에서만 먹는다(stack 은 1열×3행이라 밀 틈이 없다 · 실측은 quote-block.js QUOTE_DEFAULTS.vAlign 머리말).
      stack 에서는 줄을 «disabled + 까닭 title» 로 보인다(옛 prop-hint 문장 자리 · 표준 128 · 흐름 X/Y 6-2 와 같은 꼴). */
   const vOff = layout === 'stack';
@@ -251,10 +251,9 @@ export function showQuoteProperties(block) {
           ${typoVAlignOffHTML()}</div>`, { std: true, fold: 'open' }),   // ★366 T(지디 12601 덧 · R8 + Q2) — 인용구 가로 정렬 = 글 블럭처럼 Typography 맨 아래 «Text alignment» 줄(id·data-al·배선 그대로 · 자리만) · 409 ⑤ 표준 꼴(지디 · data-std-form) · 366 T 머리 끝 공용 접기(처음 열림 · typography_v1.10)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'qt-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
-        /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = 부위 색 줄(표준 128 · 슬롯 아래) */
+        /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = Marks(현빈 13540 ⑤) */
         slotsBelow: `
-        <div class="cv-chips" id="qt-textcol-chips" hidden></div>
-        <div class="prop-color-row"><span class="prop-label">부호 색</span>${colorFieldHTML({ idPrefix: 'qt-markcol', hex: _swatchHex(markColor, QUOTE_DEFAULTS.markColor), alpha: parseAlphaFromColor(markColor) })}</div>` })}
+        <div class="cv-chips" id="qt-textcol-chips" hidden></div>` })}
 `, { fold: 'open' }),   // 366 F ① 공용 접기(48ae1cdfd · UI 만) · 줄 끝 눈·− = data-std-form
       strokeSection({
         p: 'qt', stroke, fold: compTabInScope(block),
@@ -278,6 +277,7 @@ export function showQuoteProperties(block) {
       <div class="prop-row">
         <div class="prop-align-group" id="qt-shape-group">${shapeBtns}</div>
       </div>
+      <div class="prop-color-row"><span class="prop-label">부호 색</span>${colorFieldHTML({ idPrefix: 'qt-markcol', hex: _swatchHex(markColor, QUOTE_DEFAULTS.markColor), alpha: parseAlphaFromColor(markColor) })}</div>   <!-- ★현빈 13540 ⑤ — 부호 색 = Fill 슬롯 → Component(Marks) · id qt-markcol·키 markColor·배선 무변 · 자리만 -->
 ${layoutSlotNumberHTML({ id: 'qt-marksize-number', label: '부호 크기', value: markSize, min: L.markSize.min, max: L.markSize.max })}
 ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: markDy, min: L.markDy.min, max: L.markDy.max })}
       ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★C8 A(13417) — 부호↔글 간격 = Marks(Component) · id·키·배선 무변 · ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
