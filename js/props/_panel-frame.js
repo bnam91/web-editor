@@ -128,8 +128,8 @@ export const panelRenderGen = () => _renderGen;
 /* ★366 P·L(현빈 12581 · 지디 · 탑 판정 ⑯) — 범위 패널만(옵트인 · 범위 밖 = 옛 바이트): Position 절 = 처음 접힘(position_v1.3) · Layout 묶음 = 머리 끝 접기 · 처음 펼침(layout_v1.20)
  *  범위 = COMP_TAB_SCOPE 26(compTabInScope) — 갈래 끝 넷(23 선 · 24 화살표 · 34 간격 · 72 다중 선택)은 다음 커밋 · 이미 fold 를 넘긴 절은 그대로 */
 const STD_FOLD_366 = { position: 'open',   /* C7 v1.6(13259) 처음 펼침 */ size: 'open', layout: 'open', padding: 'open' };
-/* 표준 덤프(8910 58224a7) — Layout 묶음 접기가 «없는» 블럭: 26 다각형·69 벡터(머리 [슬라이드]만 · v1.23 lay-123) · 14~19 에셋·56 조커(표준 Layout 없음 = 판정 거리) */
-const LAYOUT_FOLD_SKIP = '.shape-block[data-shape-type="polygon"], .vector-block, .asset-block, .joker-block';
+/* Layout 묶음 접기가 «없는» 블럭 = 56 조커뿐(Layout 절 = ③ 몫) — 14~19 에셋·26 다각형·69 벡터는 접기 켬(8910 layout_v1.27~ · 현빈 12383·12385 «모든 절에 엔드슬롯 토글» · STD-VS-APP-13684 12행 · 옛 58224a7 덤프 근거 걷음) */
+const LAYOUT_FOLD_SKIP = '.joker-block';
 const _withStdFolds = (sections, block) => {
   const noLay = !!block?.matches?.(LAYOUT_FOLD_SKIP);
   return sections.map((s) => (s && typeof s === 'object' && !s.fold && STD_FOLD_366[s.key] && !(noLay && s.key !== 'position') ? { ...s, fold: STD_FOLD_366[s.key] } : s));
@@ -240,7 +240,7 @@ export function blockTemplateSection(block, sections = []) {
       </div>`, { id: 'blk-tpl-section', headTools: `
         <button type="button" class="prop-chain-btn" id="blk-tpl-toggle" title="블록 템플릿으로 저장 — 펼치기" aria-expanded="false">${_P8}</button>` });
 }
-function wireBlockTemplate(block) {
+export function wireBlockTemplate(block) {   // S0-6 T2 — 프레임 Template 절이 표준 «블록 템플릿으로 저장» 폼을 끼울 때 부름(대성 DESIGN-①-frame §5)
   const $ = (id) => document.getElementById(id);
   const tog = $('blk-tpl-toggle'), form = $('blk-tpl-form'), folder = $('blk-tpl-folder'), fnew = $('blk-tpl-folder-new');
   if (!tog || !form) return;

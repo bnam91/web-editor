@@ -307,7 +307,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
         ${_kb('tb-bullet', 'Bullet')}
         ${_kb('tb-label', 'Label')}
         <!-- ★117 — 바꿀 수 없는 종류 disabled 넷(Tags·Icon·Bubble·Liner) 걷음(FigCraft :556) · «Quote» = 머리 이름 메뉴로(시안 22) · 띠 = 글 타입만 -->
-      </div>${_tagShape}${_tagH}${_tagPadX}`, { id: 'type-section' }),
+      </div>${_tagShape}${_tagH}${_tagPadX}${_tagBg && `<div data-own="kind">${_tagBg}</div>`}`, { id: 'type-section' }),   /* ★⑥-d ①(지디 판정) — 06 태그 배경색 = 블럭 전용 칸 → Component Type(Tag) · 줄 마크업·id·배선 무변(꼴 손 0) */
       /* 12777 R11(현빈 12829 · 대성) — 범위(10 아이콘텍스트)만: «아이콘» 색 슬롯 = Fill → Content 절(Component 열쇠 · 8910 fill 표준에 없는 칸) · 슬롯 마크업·id·배선(prop-text-wireup-align.js:147 #id) 그대로 · 범위 밖 = 옛 Fill 자리 */
       sec('content', _bulletSec + _loremSec + _itbPick + (std366 && _itbIconColor ? `<div data-own="content">${_itbIconColor}</div>` : '') + _itbDir + _itbIconY + _itbSize, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
       /* ★2026-09-16g(T-001) — Ignore Auto Layout 토글은 Position «절 머리» 오른쪽 끝(Figma). id·배선 그대로 — 자리 = headTools. */
@@ -320,11 +320,12 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
         ? appearanceSectionHTML({ prefix: 'label', op: { value: window.readBlockOpacity?.(tb) ?? 100, id: 'txt-opacity' }, radius: { numberId: 'label-radius-number', value: currentRadius, max: 40, corners: labelCorners }, std366: true })
         : appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 }, std366: compTabInScope(tb) }) + _tagRadius), { fold: compTabInScope(tb) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
       sec('typography', _typo + (std366 ? _alignStd : _alignBtns), { std: true, ...(std366 ? { fold: 'open' } : {}) }),   // 366 T — 처음 열림(typography_v1.10)   // 409 ⑤ — 라이너 Size·Spacing 은 liner-transform.js 가 이 몸에 꽂음(손 0)
-      sec('fill', _fill + (_tagBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="tag-bg">${_tagBg}</div>`) + (_bubbleBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="bubble-bg">${_bubbleBg}</div>`) + (std366 ? '' : _itbIconColor), { std: true, ...(std366 ? { headTools: fillHeadToolsHTML({ prefix: 'txt-fill', on: true, std: true }) } : {}) }),   // 366 F ② 409④ 머리 토글 · 범위 = std366(끔 = data-fill-hidden · 배선 prop-text.js wireFillSection hide) —   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
+      sec('fill', _fill + (std366 ? '' : _itbIconColor), { std: true, ...(std366 ? { headTools: fillHeadToolsHTML({ prefix: 'txt-fill', on: true, std: true }) } : {}) }),   // 366 F ② 409④ 머리 토글 · 범위 = std366(끔 = data-fill-hidden · 배선 prop-text.js wireFillSection hide) —   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
       /* ★1012t1E1/E1 — Stroke(글자 윤곽선 — §8 「Stroke 절 안 행」) · Effects. 대상 밖 = 말풍선·아이콘텍스트(+liner 는 Stroke 만). 13264 C7 ⑤ — 태그(06)는 8910 stroke_v1.11 꼴로 Stroke 절 넣음(04 와 같은 절 · 배선 prop-text.js wireStrokeSection 그대로). */
-      (!stroke || isSpeechBubble || isIconText || isLiner) ? sec('stroke', '') : strokeSection({ p: 'txt', stroke, colorHtml: strokeColorHtml, fold: compTabInScope(tb) }),
+      /* ★S0-B 281(ULTRAPLAN-0914 · S0B-281-DESIGN.md) — 아이콘글(.itb-text)·말풍선(.tb-bubble)도 같은 글자칸 키 한 벌(data-stroke-on/-w/-color/-align) · 말풍선 = 안쪽 막힘(배경 상자 가장자리를 깎음) */
+      (!stroke || isLiner) ? sec('stroke', '') : strokeSection({ p: 'txt', stroke, colorHtml: strokeColorHtml, fold: compTabInScope(tb), noInside: isSpeechBubble }),
       _effects,
-      sec('special', _bubble, { title: 'Bubble', id: 'txt-bubble-section' }),
+      sec('special', _bubble + (_bubbleBg && `<div data-own="special:Bubble">${_bubbleBg}</div>`), { title: 'Bubble', id: 'txt-bubble-section' }),   /* ★⑥-d ① — 11 말풍선 배경색 = Component Bubble(블럭 전용 칸) · 줄 마크업·id(bubble-bg-*)·배선 무변 */
       sec('gif', _anim, { id: 'txt-anim-section', ...(_anim ? { fold: 'closed' } : {}) }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(시안 gif_v1.3 · 첫 접힘 · id·배선 그대로 · 단추 없는 글 = 빈 절 그대로)   /* ★120+333 — Export 절(id 그대로) · 몸 = 전폭 GIF 단추 · 절 순서 정본 v1.2 맨 끝 */
     ],
     panel: std366 ? (isIconText ? 'itext+std' : 'text+std') : 'text',   // 366 T — 표준 절 순서(typography 가 fill 앞 · _section-spec sectionOrderFor 꼬리 std)   /* _section-spec SECTION_ORDER_EXCEPT.text — Layout(가로 정렬)이 Size 위(재설계 1차 ④) */
@@ -369,12 +370,15 @@ if (typeof window !== 'undefined') window.placeTextPanelSection = placeTextPanel
  * @param {string} o.colorHtml  색 칸 마크업(부르는 쪽이 colorFieldHTML 로 만든다 — 단위 하네스가 color-picker 를 안 올린다)
  * @returns 틀 절(sec) — renderPanel/buildPanelHTML 의 sections 에 넣는다
  */
-export function strokeSection({ p, stroke, colorHtml, fold = false } = {}) {   // fold = 범위 30(366 A stroke_v1.10 · 부르는 쪽이 compTabInScope)
+export const STROKE_NO_INSIDE_WHY = '말풍선은 안쪽 외곽선을 못 그려요 — 가운데·바깥만';   // S0-B 281 — inside 필터(SourceAlpha)가 글자 아닌 말풍선 상자 가장자리를 긋는다
+export function strokeSection({ p, stroke, colorHtml, fold = false, noInside = false } = {}) {   // noInside = 281 말풍선(안쪽 칸만 막힘 · 안 넘기면 옛 바이트)   // fold = 범위 30(366 A stroke_v1.10 · 부르는 쪽이 compTabInScope)
   /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 1·2) — 꼴만 부품 · 배선은 그대로 prop-text-wireup-stroke.js(= 이 블럭의 어댑터: data-stroke-on/w/color/align · 레거시 해석)
      없음 = data-stroke-on 지움(굵기·색·위치 값은 남김 — 다시 켜면 그대로 · §4c 없음 열) · 굵기 0.5 걸음·하한 0.5 · 위치 = «살아 있음»(안쪽·가운데·바깥 다 그린다 · 실측 T1/T2/T4)
      옛 id 그대로: ${p}-stroke-on · -controls(몸) · -w-number · -align · -color · 절 id ${p}-stroke-section */
-  return sec('stroke', strokeSectionHTML({ prefix: `${p}-stroke`, pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, colorHtml, width: stroke.width, maxWidth: 20, minWidth: 0.5, step: 0.5,
-    align: stroke.align || 'outside', on: !!stroke.on, bodyId: `${p}-stroke-controls`, widthId: `${p}-stroke-w-number`, colorId: `${p}-stroke-color` }), {
+  const body = strokeSectionHTML({ prefix: `${p}-stroke`, pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, colorHtml, width: stroke.width, maxWidth: 20, minWidth: 0.5, step: 0.5,
+    align: stroke.align || 'outside', on: !!stroke.on, bodyId: `${p}-stroke-controls`, widthId: `${p}-stroke-w-number`, colorId: `${p}-stroke-color` });
+  /* 281 r1 F2 — 집안 규약 = aria-disabled + 까닭 title(disabled 아님) · 네이티브 팝업엔 옵션 title 이 안 떠서 고르개에도 같은 까닭 · 골라도 안 먹음 = prop-text-wireup-stroke.js 위치 듣개 가드 */
+  return sec('stroke', noInside ? body.replace('<option value="inside"', `<option value="inside" aria-disabled="true" title="${STROKE_NO_INSIDE_WHY}"`).replace('data-field="stroke-align" aria-label="위치"', `data-field="stroke-align" aria-label="위치" title="${STROKE_NO_INSIDE_WHY}"`) : body, {
     id: `${p}-stroke-section`, ...(fold ? { fold: 'open' } : {}),
     headTools: strokeHeadToolsHTML({ prefix: `${p}-stroke`, on: !!stroke.on, fold }),   // 재설계 1차 ⑨ 머리 ＋/− 그대로(같은 체크박스 id)
   });

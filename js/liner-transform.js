@@ -614,7 +614,7 @@ function enhanceLinerPropPanel(block) {
       </div>
       <div title="${cfg.preset === 'circle' ? '원 크기' : '곡률'}${_curvOff ? ' — 반지름을 넣으면 곡률 대신 반지름이 휨을 정합니다' : ''}">${layoutSlotNumberHTML({ id: 'lnr-curvature', label: cfg.preset === 'circle' ? 'Circle' : 'Bend', value: cfg.curvature, min: 0, max: cfg.preset === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100 })}</div>
       <div title="시작 위치(°)">${layoutSlotNumberHTML({ id: 'lnr-startangle', label: 'Start', value: cfg.startAngle, min: 0, max: 360, unit: '°' })}</div>
-      ${/* ★현빈 13540 ③ — Radius = 공용 슬라이더 줄(sliderRowHTML · 슬라이더 id lnr-radius-slider) · 숫자 칸 id lnr-radius·키 radius·자동(빈 칸)·배선 무변 */ ''}${_lnrStd.sliderRow('Radius', 'lnr-radius-slider', 'lnr-radius', { min: 0, max: LINER_RADIUS_MAX, step: 1, value: cfg.radius || 0 }).replace('<div class="prop-row">', `<div class="prop-row" data-own="special:Curve" id="lnr-radius-row"${cfg.preset === 'arc-up' || cfg.preset === 'arc-down' || cfg.preset === 'round' ? '' : ' hidden'}>`).replace(/(id="lnr-radius" [^>]*?) value="[^"]*">/, `$1 step="1" value="${cfg.radius || ''}" placeholder="자동" data-empty="auto" title="px · 비우면 블럭 폭 기준 곡률 · 넣으면 그 반지름 원 위에 글 길이만큼(반원 넘게도)">`)}
+      ${/* ★현빈 13540 ③ — Radius = 공용 슬라이더 줄(sliderRowHTML · 슬라이더 id lnr-radius-slider) · 숫자 칸 id lnr-radius·키 radius·자동(빈 칸)·배선 무변 */ ''}${_lnrStd.sliderRow('Radius', 'lnr-radius-slider', 'lnr-radius', { min: 0, max: LINER_RADIUS_MAX, step: 1, value: cfg.radius || 0 }).replace('<div class="prop-row">', `<div class="prop-row" data-own="special:Curve" id="lnr-radius-row"${cfg.preset === 'arc-up' || cfg.preset === 'arc-down' || cfg.preset === 'round' ? '' : ' hidden'}>`).replace(/(id="lnr-radius" [^>]*?) value="[^"]*">/, `$1 step="1" value="${cfg.radius || ''}" placeholder="자동" title="px · 비우면 블럭 폭 기준 곡률 · 넣으면 그 반지름 원 위에 글 길이만큼(반원 넘게도)">`)}
       <div class="prop-hint" id="lnr-radius-hint"${cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}><span class="lnr-hint-nums">${linerRadiusHintNums(block)}</span><span class="lnr-hint-auto"${cfg.preset === 'round' ? '' : ' hidden'}> · 반지름을 비우면 글 길이 기준으로 자동(글을 고치면 따라감)</span></div>
       <div class="prop-row" id="lnr-flip-row" title="안쪽 뒤집기"${cfg.preset === 'circle' || cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}>
         ${window.checkHTML({ id: 'lnr-flip', label: 'Flip', checked: !!cfg.flip })}   <!-- 현빈 261123 «온/오프 = 체크» -->
@@ -718,7 +718,9 @@ function enhanceLinerPropPanel(block) {
   });
   // LINETEXT-ARC — 반지름(px) · 안쪽 뒤집기 · 외곽선: 적용 뒤 기록(push-after · 이웃 칸과 같은 규약)
   propPanel.querySelector('#lnr-radius')?.addEventListener('change', () => { read(); window.pushHistory?.('곡선 텍스트 반지름'); window.scheduleAutoSave?.(); });
-  { const rs = propPanel.querySelector('#lnr-radius-slider'), rIn = propPanel.querySelector('#lnr-radius');   // 13540 ③ — 끌기 = 칸에 쓰고 바로 그림(0 = 빈 칸 = 자동) · 놓기 = 칸 change(이력 한 칸 · 위 배선)
+  { const rs = propPanel.querySelector('#lnr-radius-slider'), rIn = propPanel.querySelector('#lnr-radius');
+    if (rIn) rIn.dataset.empty = 'auto';   // 빈 칸 = 자동(normRadius '' → 0 = 옛 곡률·둥글게 글 길이) — 칸을 공용 sliderRowHTML 이 그려 마크업에 못 박음 → 배선이 단다(가드는 실행 때 data-empty 를 읽음 · N9 runtime 선언 · banner02 bindAutoNum 꼴)
+    // 13540 ③ — 끌기 = 칸에 쓰고 바로 그림(0 = 빈 칸 = 자동) · 놓기 = 칸 change(이력 한 칸 · 위 배선)
     rs?.addEventListener('input', () => { if (rIn) rIn.value = +rs.value > 0 ? rs.value : ''; read(); });
     rs?.addEventListener('change', () => rIn?.dispatchEvent(new Event('change'))); }
   propPanel.querySelector('#lnr-flip')?.addEventListener('change', () => { read(); window.pushHistory?.('곡선 텍스트 뒤집기'); window.scheduleAutoSave?.(); });
