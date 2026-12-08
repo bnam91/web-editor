@@ -92,6 +92,9 @@ const snap = (page) => page.evaluate(() => {
   let h = cl.innerHTML;
   const ids = [...new Set([...document.querySelectorAll('#canvas [id], .section-block[id]')].map((e) => e.id).filter((x) => x && x.length > 3))].sort((p, q) => q.length - p.length);
   ids.forEach((id, i) => { h = h.split(id).join('⟦ID' + i + '⟧'); });
+  /* 자 고침(S-08 흔들림 · 인텔 ×20 4/20 = 62 sticker-coin 의 stk-coin-x value 370↔372): 스티커 새 자리 = addStickerBlock 이 «지금 보이는 캔버스 창 가운데»(#canvas-wrap · 섹션 getBoundingClientRect ÷ 줌, js/blocks/sticker-block.js 계단 cascade)에서 잰 값 —
+     두 페이지의 창·스크롤 때가 달라 2px 어긋날 수 있는 «장면 값»이지 409② 탭 줄 범위 뜻이 아니다 ⇒ 위치 칸의 value 만 가림(칸 존재 · id · min · max · 나머지 바이트는 그대로 견줌) */
+  h = h.replace(/(id="stk-[\w-]*-[xy]"[^>]*?) value="-?\d+(?:\.\d+)?"/g, '$1 value="⟦pos⟧"');
   const t = body.querySelector('.prop-panel-tabs');
   const tb = window.__ccT && window.__ccT.getBoundingClientRect ? window.__ccT.getBoundingClientRect() : null;
   const lab = body.querySelector('.prop-block-label'); const diag = { cls: window.__ccT ? String(window.__ccT.className).slice(0, 80) : null, panel: !!pr, tabRow: !!t, label: !!lab, imgsPending: [...pr.querySelectorAll('img')].filter((i) => !i.complete).length, mut: window.__ccMut || 0, ms: Math.round(performance.now() - (window.__ccT0 || 0)) };
