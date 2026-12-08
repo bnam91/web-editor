@@ -22,8 +22,11 @@ const CASES = [
 for (const [n, open, close, id] of CASES) {
   test(`B12 ${n} Padding 절 = checkHTML · 슬라이더 0`, () => {
     const s = src(n), b = padBody(s, open, close);
-    assert.match(b, n === 'cert' ? /_checkRow\('crt-fullbleed'/
-      : n === 'asset' ? /layoutPadExcludeClipHTML\(\{ exclude: \{ id: 'asset-padx-toggle'/   // ★기대 바뀜 셋째(13320 · comp3 519d9a571): 에셋 = 공용 layoutPadExcludeClipHTML 에 id 넘김(부품 안 = checkHTML · 아래 단언)
+    assert.match(b, n === 'cert' ? /layoutPadExcludeClipHTML\(\{ exclude: \{ id: 'crt-fullbleed'/   // ★기대 바뀜(C8 A · 13320 · 13073 L1 · comp3): 인증 «패딩 제외» = 공용 부품(옛 _checkRow)
+      : n === 'asset' ? /layoutPadExcludeClipHTML\(\{ exclude: \{ id: 'asset-padx-toggle'/
+      : n === 'banner02' ? /layoutPadExcludeClipHTML\(\{ exclude: \{ id: 'bn2-fullbleed-toggle'/   // ★기대 바뀜(C8 A · 13320 · 13073 L1 · comp3 8b7f4cbbf): 배너02 «패딩 제외» = 공용 부품에 id 넘김
+      : n === 'laurel' ? /layoutPadExcludeClipHTML\(\{ exclude: \{ id: 'lrl-fullbleed-toggle'/   // ★기대 바뀜(C8 A · 현빈 13320 · 13073 L1 · comp3 495c4c562): 월계수 «패딩 제외» = 공용 layoutPadExcludeClipHTML 에 id 넘김(부품 안 = checkHTML · 옛 «checkHTML({ id: 'lrl-…'» 직접 글자 걷힘)
+      : n === 'grid' ? /layoutPadExcludeClipHTML\(\{ exclude: \{ id: 'grd-use-padx'/   // ★기대 바뀜(C8 A · 13320 · comp3 77e924775): 그리드 «패딩 제외» = 공용 부품에 id 넘김   // ★기대 바뀜 셋째(13320 · comp3 519d9a571): 에셋 = 공용 layoutPadExcludeClipHTML 에 id 넘김(부품 안 = checkHTML · 아래 단언)
       : new RegExp(`checkHTML\\(\\{ id: '${id}'`));
     assert.doesNotMatch(b, /type="range"|sliderRowHTML|prop-slider/);
     assert.doesNotMatch(s, /_toggleRow/);

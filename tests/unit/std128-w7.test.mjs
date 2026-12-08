@@ -34,7 +34,10 @@ test('MD1 Modal content — 아이콘 크기·프로필 크기 = 블럭 슬롯 �
 test('MD2 Modal layout — 정렬 줄 = 텍스트 Layout 꼴(field-label «Alignment» + alignBtn)', () => {
   const s = read('prop-modal.js');
   assert.ok(!/<span class="prop-label">정렬<\/span>/.test(s), '손짠 «정렬» 줄');
-  assert.match(s, /<span class="prop-field-label">Alignment<\/span>\s*<div class="prop-align-group"/);
+  /* ★기대 바뀜(C8 A · 현빈 13073 L1 · 13077 «담는 블럭 아니면 Layout 정렬 걷음» · 12601 글 정렬 = Typography · comp3 8b7f4cbbf): 모달 글 정렬(data-al) = Typography 끝 «Text alignment» · Layout 절에 0 */
+  const lay = s.includes("sec('layout'") ? s.slice(s.indexOf("sec('layout'"), s.indexOf("sec('", s.indexOf("sec('layout'") + 5)) : '';
+  assert.doesNotMatch(lay, /data-al/, '★모달 글 정렬이 아직 Layout 절에 있다');
+  assert.match(s, /Text alignment<\/span>[\s\S]{0,600}'data-al': 'left'/, '★모달 글 정렬 = «Text alignment» 줄이 아니다');
 });
 
 test('MD3 Modal fill — 아이콘색 줄에 prop-label 문장 0(라스터 까닭 = title)', () => {

@@ -21,7 +21,9 @@ test('A#4 «Alignment» 라벨은 패널에 한 번(Position) · Layout 글 정�
   for (const over of [{}, { isIconText: true }, { isSpeechBubble: true }]) {
     const h = build(over);
     assert.ok(labels(h).filter((t) => t === 'Alignment').length <= 1, `Alignment ${labels(h).filter((t) => t === 'Alignment').length}번`);
-    assert.ok(labels(secBody(h, 'layout')).includes('Text align'), 'Layout 글 정렬 라벨');
+    /* ★기대 바뀜(C8 A · comp3 aa102ca03 · 현빈 13073 L1 · 12601 R8): 366 범위 밖 글도 «Text align» = Typography 끝 · 범위 밖 글 Layout 절 없어짐 */
+    assert.ok(!h.includes('data-sec="layout"') || !secBody(h, 'layout').includes('txt-align-group'), '★범위 밖 글 Layout 에 글 정렬이 남았다');   // 아이콘글 = Layout 절(방향·간격) 남음 · 글 정렬만 걷힘
+    assert.ok(labels(secBody(h, 'typography')).some((t) => /^Text align(ment)?$/.test(t)), '★글 정렬 라벨이 Typography 에 없다');
   }
 });
 
