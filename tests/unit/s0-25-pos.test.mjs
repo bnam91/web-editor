@@ -67,6 +67,7 @@ test('S5-5 axis v(부모 가로 줄) = 세로 셋 산 · 가로 셋 흐림 + POS
 test('S5-6 배선 — 흐름 위임 t·m·b → top·middle·bottom · alignSelectedToParent 세로 = align-self 만(마진·글 길 앞에서 끝)', () => {
   const of = fs.readFileSync(new URL('../../js/overlay-float.js', import.meta.url), 'utf8');
   assert.match(of, /\{ l: 'left', c: 'center', r: 'right', t: 'top', m: 'middle', b: 'bottom' \}\[b\.dataset\.floatAlign\]/);
+  assert.match(of, /\n\s*if \(!blk \|\| !dir\) return;/, '가드가 제 줄에(주석에 먹히면 죽음)');
   const ed = fs.readFileSync(new URL('../../js/editor.js', import.meta.url), 'utf8');
   const fn = ed.slice(ed.indexOf('function alignSelectedToParent('), ed.indexOf('function alignSelectedToParent(') + 900);
   const v = fn.indexOf('const vSelf'), r = fn.indexOf('return; }', v), m = fn.indexOf('ALIGN_SELF_OF[dir]');
