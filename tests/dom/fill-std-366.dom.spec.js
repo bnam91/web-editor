@@ -5,7 +5,7 @@
  *            ② 눈이 산 글 블럭(01~08 · 10 · 11 · 13)과 26 다각형 = 409④ 머리 토글 · ① 눈·− 막힌 12 인용구 · 69 벡터 = 공용 접기(UI 만 · 저장 0)
  *            다 = 72 Fill 남김(표준과 다름) · 23 24 34 56 75 = 앱·표준 모두 Fill 0
  *  R1 공용 접기(12 · 69): 머리 .ui-fold aria-expanded=true · 누르면 몸 숨김 · 블럭 data-fill-hidden 0 · 저장 바이트 그대로
- *  R2 409④ 토글(글 10 · 26): 머리 #<prefix>-toggle aria-expanded=true · 끔 = 블럭 data-fill-hidden="1" + 몸 숨김 · 다시 켬 = 키 걷힘
+ *  R2 409④ 토글(글 10 · 26): 머리 #<prefix>-toggle aria-expanded=true · ★접기 = 몸 숨김만(키 0) · 잠시 숨김 = 눈 → data-fill-hidden="1" · 다시 = 키 걷힘(현빈 13540 ①)
  *  R3 줄 끝 눈·− 안 보임(위 14 상태 · 큰 Fill 줄 .ui-fill-btn 계산 display none)
  *  R4 라 12303ⓐ 빈 에셋 14~19 Fill = Image 체커 줄(id asset-bg-* · hex Image · 100) · 머리 ＋ #asset-fill-add 남김(12595 · 대성 ①) · 색 칸 = 같은 bgColor 칠
  *  R5 라 12354 체커 어둡게 = [체커 | 단추] 줄 · 단추 id asset-checker-tone-on 남김 · 글 «체커 어둡게» · title 옛 줄 · aria-pressed · 켬 = checkerTone dark · 끔 = 키 지움(뜻 무변)
@@ -76,7 +76,8 @@ const snap = (page) => page.evaluate(() => {
 });
 /* 12777(현빈 12829 · 대성) 기대 바뀜 — R11 10 아이콘 색 = Fill → Content · R9 28 Fill 3줄 + Background 절 · R8 70 Fill 체커 줄 · 이 셋은 G2 를 «절 단위»로(Fill·Background 빼고 · 탭 줄 = comp-tab-scope 몫) */
 const CHG12777 = ['10', '28', '70'];
-const MOVED12777 = { '10': ['itb-icon-color-color', 'itb-icon-color-hex'] };   // Fill 밖으로 옮긴 id(id 그대로 · 패널엔 있어야)
+const MOVED12777 = { '10': ['itb-icon-color-color', 'itb-icon-color-hex'],
+  '12': ['qt-markcol-color', 'qt-markcol-hex', 'qt-markcol-alpha'] };   // Fill 밖으로 옮긴 id(id 그대로 · 패널엔 있어야) · ★기대 바뀜 현빈 13540 ⑤: 인용구 부호 색 = Component Marks 절(c8b)
 
 async function runState(page, [nn, name, add, cls]) {   // comp-tab-scope runState 그대로(73 뺌)
   await page.evaluate((k) => window.__ctsSeed?.(k), Number(nn) || 1);
@@ -126,6 +127,11 @@ async function foldProbe(page, nn) {
   r.s1 = await q(); r.save1 = (await snap(page)).save;
   await clickEl(page, `document.querySelector('${sel}')`); await settle(page, nn);
   r.s2 = await q();
+  /* ★현빈 13540 ① — 잠시 숨김 = 줄 끝 눈(#…-fill-eye) · 토글 블럭(R2)만 두 번 눌러 잼(s3 숨김 · s4 되돌림) */
+  if (s0.tog !== null) {
+    const eye = "document.querySelector('#panel-right .prop-section[data-sec=\"fill\"] [id$=\"-fill-eye\"]')";
+    if (await page.evaluate((e) => !!(0, eval)(e), eye)) { await clickEl(page, eye); await settle(page, nn); r.s3 = await q(); await clickEl(page, eye); await settle(page, nn); r.s4 = await q(); }
+  }
   return r;
 }
 
@@ -214,14 +220,16 @@ test('R1 공용 접기(12 인용구 · 69 벡터) — 머리 .ui-fold 열림 · 
   expect(bad, '★표준 Fill 머리 접기(공용 · UI 만)').toEqual([]);
 });
 
-test('R2 409④ 머리 토글(글 01~08 · 10 · 11 · 13 · 26 다각형) — aria-expanded=true · 끔 = data-fill-hidden="1" + 몸 숨김 · 켬 = 키 걷힘', () => {
+test('R2 409④ 머리 토글(글 01~08 · 10 · 11 · 13 · 26 다각형) — aria-expanded=true · 접기 = 몸 숨김만(키 0 · 13540 ①) · 눈 = data-fill-hidden="1" · 다시 = 키 걷힘', () => {
   const bad = [];
   for (const nn of TOG) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; } const p = r.probe;
     console.log(`DBG R2 ${nn} ${JSON.stringify(p && { s0: p.s0, s1: p.s1, s2: p.s2 })}`);
     if (p.s0.tog !== 'true') { bad.push(`${nn} 머리 토글 없음/닫힘(${p.s0.tog})`); continue; }
-    if (!(p.s1.tog === 'false' && p.s1.bodyHidden === true && p.s1.key === '1')) bad.push(`${nn} 끔 = ${JSON.stringify(p.s1)}`);
-    if (!(p.s2.tog === 'true' && p.s2.bodyHidden === false && p.s2.key === null)) bad.push(`${nn} 켬 = ${JSON.stringify(p.s2)}`); }
-  expect(bad, '★표준 Fill 머리 토글(409④ · 끔 = 칠 숨김)').toEqual([]);
+    if (!(p.s1.tog === 'false' && p.s1.bodyHidden === true && p.s1.key === null)) bad.push(`${nn} 접기 = ${JSON.stringify(p.s1)}`);   // ★기대 바뀜 현빈 13540 ①: 접기 = 몸 숨김만 · 키 0(옛 key '1')
+    if (!(p.s2.tog === 'true' && p.s2.bodyHidden === false && p.s2.key === null)) bad.push(`${nn} 펴기 = ${JSON.stringify(p.s2)}`);
+    if (!(p.s3 && p.s3.key === '1')) bad.push(`${nn} 눈 = ${JSON.stringify(p.s3 ?? '눈 없음')}`);   // ★현빈 13540 ① 잠시 숨김 = 눈 → data-fill-hidden 1(옛 끔 뜻을 눈으로)
+    if (!(p.s4 && p.s4.key === null)) bad.push(`${nn} 눈 다시 = ${JSON.stringify(p.s4 ?? '눈 없음')}`); }   // ★현빈 13540 ①
+  expect(bad, '★표준 Fill 머리 토글 = 접기만 · 숨김 = 눈(13540 ①)').toEqual([]);
 });
 
 test('R3 줄 끝 눈·− 안 보임(범위 Fill 14 상태)', () => {

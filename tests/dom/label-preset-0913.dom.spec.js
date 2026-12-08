@@ -49,9 +49,14 @@ async function setup(page) {
   expect(await page.locator('#sL .label-group-block').count(), '[전제] 라벨 블럭 둘').toBe(2);
   return errs;
 }
-const openPanel = (page, blockId, itemId) => page.evaluate(({ blockId, itemId }) => {
-  window.showLabelGroupProperties(document.getElementById(blockId), itemId ? document.getElementById(itemId) : null);
-}, { blockId, itemId });
+const openPanel = async (page, blockId, itemId) => {
+  await page.evaluate(({ blockId, itemId }) => {
+    window.showLabelGroupProperties(document.getElementById(blockId), itemId ? document.getElementById(itemId) : null);
+  }, { blockId, itemId });
+  /* ★기대 바뀜 현빈 13544(c8b): 09 태그 묶음 = 탭 줄 범위 → Kind(프리셋 줄) = Component 탭에서만 보임 → 누르기 전 Component 탭(comp-move-366 compTab 꼴) */
+  const tab = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]');
+  if (await tab.count() && (await tab.getAttribute('aria-selected')) !== 'true') { await tab.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); }   // ★현빈 13544
+};
 const store = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || '[]'), KEY);
 const look = (page, id) => page.evaluate((id) => {
   const e = document.getElementById(id); const cs = getComputedStyle(e);
@@ -185,7 +190,8 @@ test('P7 (dev 꼴 → 틀) 새 줄은 Kind(옛 Style) 절 안 · 절 구성 무�
   /* ★기대 바뀜(Q37 · 현빈 GO 261120) — 모든 블럭 패널 끝에 블록 Template 절 */
   // ★기대 바뀜(표준 Position · 탑 워커 261126) — 234 IAL: 라벨그룹 패널에 Position 절(머리 IAL 단추 · 흐름 = X/Y disabled)이 늘 선다 · kind 띠 뒤 · Layout 묶음 앞(SECTION_ORDER)
   // ★기대 바뀜(309 LABELGROUP-TAG-TEXT-COLOR-IN-FILL-01 · 지디 판정) — 태그 고름 = «태그 글자» 가 Fill 밖 Selection Colors 절(selection · SECTION_ORDER appearance 뒤 · template 앞)
-  expect(before, '[전제] 틀 패널 절(옛 Style·Align·Spacing·Height (All)·Selected Tag)').toEqual([null, 'kind', 'position', null, 'size', 'layout', 'fill', 'appearance', 'selection', 'template']);   // ★기대 바뀜(P-2 SECTION_ORDER v1 · 지디 승인)
+  /* ★기대 바뀜 현빈 13544(c8b): 09 = 04 글 블럭 표준 절(position·layout·padding·typography·fill·stroke·appearance·effects) 더함 → 옛 정확 목록 대신 «있어야 할 절» 포함 + kind·template 그대로(차례는 틀 SECTION_ORDER 몫) */
+  expect(before, '[전제] 틀 패널 절 — 13544 표준 절 포함').toEqual(expect.arrayContaining(['kind', 'position', 'layout', 'padding', 'typography', 'fill', 'appearance', 'template']));   // ★현빈 13544(옛 [null,'kind','position',null,'size','layout','fill','appearance','selection','template'])
   await saveAs(page, '모양');
   await page.click('#lg-preset-rename-btn');
   await expect(page.locator('#lg-preset-name-row')).toBeVisible();

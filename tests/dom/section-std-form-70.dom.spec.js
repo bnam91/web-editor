@@ -69,18 +69,24 @@ test('F3 Fill 칠 줄 끝 눈·− 안 보임(id 남김)', async ({ page }) => {
   expect(errs).toEqual([]);
 });
 
-test('F4 Fill 토글 끔 = 칠 줄 안 보임 · 값 기억 · 켬 = 되돌아옴', async ({ page }) => {
+test('F4 Fill 토글 = 접기/펴기만(칠 그대로) · 잠시 숨김 = 눈(13540 ①)', async ({ page }) => {
   const errs = await setup(page); await show(page, 'sf70');
   const bg0 = await page.evaluate(() => document.getElementById('sf70').style.backgroundColor);
   expect(await foldBtn(page, 'fill').count(), 'Fill 머리 접기 토글').toBe(1);
   await foldBtn(page, 'fill').click();
-  expect(await vis(page, '#sec-bg-color'), '끔 = 칠 줄 안 보임').toBe(false);
-  expect(await page.evaluate(() => document.getElementById('sf70').getAttribute('data-fill-hidden'))).toBe('1');
+  expect(await vis(page, '#sec-bg-color'), '접힘 = 칠 줄 안 보임').toBe(false);
+  expect(await page.evaluate(() => document.getElementById('sf70').getAttribute('data-fill-hidden')), '★접기 = 숨김 키 0(13540 ① · 옛 1)').toBe(null);   // ★기대 바뀜 현빈 13540 ①
   expect(await page.evaluate(() => document.getElementById('sf70').style.backgroundColor), '값 기억').toBe(bg0);
   await foldBtn(page, 'fill').click();
   expect(await vis(page, '#sec-bg-color')).toBe(true);
   expect(await page.evaluate(() => document.getElementById('sf70').getAttribute('data-fill-hidden'))).toBe(null);
   expect(await page.evaluate(() => document.getElementById('sf70').style.backgroundColor)).toBe(bg0);
+  /* ★13540 ① — 옛 «끔 = 숨김 키 1» 뜻은 눈으로 옮겨 잼 */
+  await page.locator('#panel-right #sec-fill-eye').click();   // ★현빈 13540 ① 잠시 숨김 = 눈
+  await expect.poll(() => page.evaluate(() => document.getElementById('sf70').getAttribute('data-fill-hidden')), { message: '★눈 = 숨김 키 1(13540 ①)' }).toBe('1');
+  expect(await page.evaluate(() => document.getElementById('sf70').style.backgroundColor), '★눈 숨김 = 값 기억(13540 ①)').toBe(bg0);
+  await page.locator('#panel-right #sec-fill-eye').click();   // ★현빈 13540 ①
+  await expect.poll(() => page.evaluate(() => document.getElementById('sf70').getAttribute('data-fill-hidden')), { message: '★눈 다시 = 키 없음(13540 ①)' }).toBe(null);
   expect(errs).toEqual([]);
 });
 
@@ -121,7 +127,7 @@ test('C1 [지킴] 70 · 74 Component 탭 흐림·막힘', async ({ page }) => {
 });
 
 for (const [name, add, show, px, key] of [['asset', 'addAssetBlock', 'showAssetProperties', 'asset', 'bgColor'], ['frame', 'addFrameBlock', 'showFrameProperties', 'ss', 'bg']]) {
-  test(`T1 [③ 표본] ${name} — 머리 토글 끔 = 칠 안 보임 · 켬 = 값 그대로`, async ({ page }) => {
+  test(`T1 [③ 표본] ${name} — 머리 토글 = 접기만 · 눈 = 칠 안 보임 · 다시 = 값 그대로(13540 ①)`, async ({ page }) => {
     const errs = await setup(page);
     const id = await page.evaluate(async ([add, show, key]) => {
       window.selectSection(document.getElementById('sf70')); await window[add]();
@@ -132,11 +138,15 @@ for (const [name, add, show, px, key] of [['asset', 'addAssetBlock', 'showAssetP
       return { row: !!(h && h.getClientRects().length), hid: b.getAttribute('data-fill-hidden'), val: b.dataset[key] }; }, [id, px, key]);
     expect(await page.locator(`#panel-right #${px}-fill-toggle`).count(), '머리 토글').toBe(1);
     expect(await st(), '[전제] 칠 줄 보임').toEqual({ row: true, hid: null, val: '#12ab34' });
-    expect(await page.locator(`#panel-right #${px}-fill-eye`).isVisible(), '줄 끝 눈 숨김(12384②)').toBe(false);
+    expect(await page.locator(`#panel-right #${px}-fill-eye`).isVisible(), '★줄 끝 눈 보임(13540 ① · 옛 12384② 숨김)').toBe(true);   // ★기대 바뀜 현빈 13540 ①
     await page.locator(`#panel-right #${px}-fill-toggle`).click();
-    expect(await st(), '끔 = 칠 줄 안 보임 · 숨김 키 · 값 그대로').toEqual({ row: false, hid: '1', val: '#12ab34' });
+    expect(await st(), '★토글 = 접기만: 칠 줄 안 보임 · 숨김 키 0 · 값 그대로(13540 ①)').toEqual({ row: false, hid: null, val: '#12ab34' });   // ★기대 바뀜 현빈 13540 ①(옛 hid '1')
     await page.locator(`#panel-right #${px}-fill-toggle`).click();
-    expect(await st(), '켬 = 되돌아옴 · 값 그대로').toEqual({ row: true, hid: null, val: '#12ab34' });
+    expect(await st(), '펴기 = 되돌아옴 · 값 그대로').toEqual({ row: true, hid: null, val: '#12ab34' });
+    await page.locator(`#panel-right #${px}-fill-eye`).click();   // ★현빈 13540 ① 잠시 숨김 = 눈
+    await expect.poll(st, { message: '★눈 = 숨김 키 1 · 값 그대로(13540 ①)' }).toEqual(expect.objectContaining({ hid: '1', val: '#12ab34' }));
+    await page.locator(`#panel-right #${px}-fill-eye`).click();   // ★현빈 13540 ①
+    await expect.poll(st, { message: '★눈 다시 = 되돌아옴(13540 ①)' }).toEqual({ row: true, hid: null, val: '#12ab34' });
     expect(errs).toEqual([]);
   });
 }
