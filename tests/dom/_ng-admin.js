@@ -4,6 +4,9 @@
  *     _forceState({ ok: true, isAdmin: true })(C7c block-opacity.dom.spec.js:88 과 같은 값) · 판정 술어 animGifVisible(true, __admin.state()) 가 첫 줄부터 «관리자»
  *   ⛔비관리자 판(관리자 문 spec 의 비admin 길)은 이 모듈을 부르지 않는다 · 하네스 기본(비관리자)을 바꾸지 않는다 */
 const { test } = require('@playwright/test');
+/* ★차림이 안 먹던 까닭(지혜맥 13193fcd1 · addFrameGrid null · 대성 진단 요청): 워커 하나가 spec 여러 벌을 차례로 싣는데 require 는 캐시 → 이 모듈 몸(test.beforeEach 등록)이
+   «처음 실은 spec 한 벌»에서만 돌고 나머지 spec 엔 훅이 0 → 관리자 켬이 안 섬. ⇒ 실릴 때마다 다시 돌게 캐시에서 제 자리를 지움(그 spec 의 suite 에 훅이 붙음) */
+delete require.cache[__filename];
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
