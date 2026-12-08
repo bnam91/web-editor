@@ -353,8 +353,10 @@ async function radiusScene(page, { radius = 300, width = 694 } = {}) {
     box.style.width = width + 'px'; box.dataset.width = String(width);
     const cfg = JSON.parse(b.dataset.liner || '{}'); if (radius) cfg.radius = radius; window.applyLiner(b, cfg);
     /* ★자 고침(pos run 3): 흐름 글 파란 상자 손잡이 = 관리자만(overlay-handles.js boxOk = animGifVisible · t13E-10 현빈) → c8b-13550-check B2 와 같이 관리자 켬 뒤 다시 고름 */
-    window.__admin?._forceState?.({ ok: true, isAdmin: true });
-    window.deselectAll(); window.selectBlock('c8b'); window.clearHistory?.(); }, { radius, width });
+    window.__admin?._forceState?.({ ok: true, isAdmin: true });   // boxOk = animGifVisible(true, __admin.state()) → isAdmin === true
+    window.deselectAll(); window.selectBlock('c8b');
+    window.showHandlesFor?.(b);   // ★자 고침(pos run 4): 손잡이는 showHandlesFor(overlay-handles.js:5320) 가 세운다 — selectBlock 길엔 안 불림(history _restoreSelection 도 따로 부름)
+    window.clearHistory?.(); }, { radius, width });
   await page.locator(LNR_W_HANDLE).first().waitFor({ state: 'visible' });
   return errs;
 }
