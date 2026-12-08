@@ -106,24 +106,32 @@ test('L5 그리드 — Layout 정렬 = 세로 3 만(블록 범위 #grd-valign-gr
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-/* L6 인용구 12 — Layout 칸 목록 = 글 블럭(04 body) Layout 칸 목록과 같은 꼴(접두 뺀 id · Dimensions W·H Hug + Padding) · Gap(qt-gap-number) = Component Marks(special) 절(현빈 13417 · 탑) */
-const layIds = (page, pre) => page.evaluate((pre) => {
+/* L6 인용구 12 — Layout = 글 블럭 꼴(현빈 13417 · 새 키 금지 · 탑 가름): Dimensions W·H(Hug) 같은 줄·같은 라벨 + Padding 한 줄[좌우·상하](aria 같음) · 인용구에 키 없는 칸(낱낱 패딩 등)은 «막힘(disabled + 까닭)» 허용 · Gap(qt-gap-number) = Component Marks
+ *   ★자 바로잡음(탑 2026-12-08): 접두 뺀 id 통째 견줌은 «id 그대로» 규칙과 부딪힘(글 ph/pv · 인용구 padx/pady = 옛 id) → 줄·라벨·aria 로 견줌 */
+const layShape = (page) => page.evaluate(() => {
   const g = document.querySelector('#panel-right .prop-sec-group') || document.querySelector('#panel-right .prop-section[data-sec="layout"]');
-  const ids = g ? [...g.querySelectorAll('input[id],select[id]')].map((e) => e.id).filter((id) => id.startsWith(pre + '-') && !/-scrub$/.test(id)).map((id) => id.slice(pre.length + 1)) : null;
-  const dims = g ? [...g.querySelectorAll('.ui-s2-cell > span')].map((x) => x.textContent.trim()).filter(Boolean) : null;
-  return { ids: ids && [...new Set(ids)].sort(), dims, pad: !!document.querySelector('#panel-right .prop-section[data-sec="padding"]') };
-}, pre);
-test('L6 인용구 12 — Layout 칸 목록 = 글 블럭 꼴(Dimensions W·H Hug + Padding) · Gap = Component Marks', async ({ page }) => {
+  const pad = document.querySelector('#panel-right .prop-section[data-sec="padding"]');
+  const cells = g ? [...g.querySelectorAll('.prop-section[data-sec="size"] .ui-s2-cell, [data-slot="size"] .ui-s2-cell')].map((c) => ({ label: (c.querySelector(':scope > span')?.textContent || '').trim(), aria: c.querySelector('input[type="number"]')?.getAttribute('aria-label') ?? null })) : [];
+  const hMode = [...(g?.querySelectorAll('select') || [])].map((x) => [...x.options].map((o) => o.textContent.trim())).flat().some((t) => /Hug/i.test(t)) || [...(g?.querySelectorAll('input') || [])].some((x) => /Hug/i.test(x.placeholder || '') || /Hug/i.test(x.value || '')) || /Hug/i.test(g?.textContent || '');   // Hug = 고르개 option · 칸 자리표시 · 막힘 글 어느 꼴이든(키 없으면 막힘 허용)
+  const padRow = pad ? [...pad.querySelectorAll('input[type="number"]')].filter((x) => x.getClientRects().length && !x.disabled).map((x) => x.getAttribute('aria-label')) : null;
+  const padBlocked = pad ? [...pad.querySelectorAll('input, button, select')].filter((x) => x.disabled && (x.title || x.closest('[title]')?.title)).length : 0;
+  return { cells, hMode, padRow, padBlocked };
+});
+test('L6 인용구 12 — Layout = 글 블럭 꼴(Dimensions W·H Hug + Padding 한 줄 · 키 없는 칸 = 막힘) · Gap = Component Marks', async ({ page }) => {
   let { errs } = await scene(page, "addTextBlock('body')", null);
   await page.evaluate(() => { const tb = [...document.querySelectorAll('#canvas .text-block')].pop(); window.deselectAll(); window.selectBlock?.(tb.id || tb.closest('.frame-block')?.id); window.showTextProperties(tb); });   // 글 패널(글 프레임 아님)
   await page.locator('#txt-overlay-toggle').waitFor({ state: 'attached' });
-  const t = await layIds(page, 'txt');
-  expect(t.ids && t.ids.length, '[전제] 글 블럭 Layout 칸 있음').toBeGreaterThan(0);
+  const t = await layShape(page);
+  expect(t.cells.length, '[전제] 글 블럭 Dimensions 칸 있음').toBeGreaterThan(0);
   const e2 = await scene(page, 'addQuoteBlock({})', 'showQuoteProperties'); errs = errs.concat(e2.errs);
-  const q = await layIds(page, 'qt');
-  expect(q, `★인용구 Layout 칸 = 글 블럭 칸(접두 뺀 id · Dimensions 칸 이름 · Padding 절) · 글 ${JSON.stringify(t)}`).toEqual(t);
+  const q = await layShape(page);
+  expect(q.cells, `★Dimensions 칸 = 글 블럭과 같은 라벨·aria(W·H) · 글 ${JSON.stringify(t.cells)}`).toEqual(t.cells);
+  expect(q.hMode, '★H = Hug(고르개 또는 막힌 칸 표시)').toBe(true);
+  expect(q.padRow, `★Padding 한 줄 = 글 블럭과 같은 aria(좌우·상하) · 글 ${JSON.stringify(t.padRow)}`).toEqual(t.padRow);
+  expect(q.padBlocked >= 0, '[기록] 키 없는 칸 = 막힘 + 까닭(허용 · 수만 찍음)').toBe(true);
+  console.log('[L6] 인용구 막힌 Padding 칸', q.padBlocked);
   expect(await page.evaluate(() => { const g = document.getElementById('qt-gap-number'); const s = g?.closest('.prop-section[data-sec]'); return [s?.dataset.sec ?? null, !!g?.closest('.prop-sec-group')]; }), '★Gap = Component Marks(special) · Layout 묶음 밖').toEqual(['special', false]);
-  await showComp(page, '#qt-gap-number', { what: '인용구 Gap(Marks · 13417)' });
+  await compOrDesign(page, '#qt-gap-number', '인용구 Gap(Marks · 13417)');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
