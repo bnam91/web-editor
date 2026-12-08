@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_srcread.js';
+import { sliceBlock } from './_slice-block.js';
 
 const P = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'js', 'props');
 const src = (n) => fs.readFileSync(path.join(P, `prop-${n}.js`), 'utf8');
@@ -36,9 +38,9 @@ test('B12 asset «패딩 제외» = Padding 절 «Clip content» 위 · Content 
   assert.doesNotMatch(con, /asset-padx-toggle/, '★패딩 제외가 아직 Content 절에 있음');
 });
 test('B12 공용 layoutPadExcludeClipHTML = prop-row + checkHTML(패딩 제외 → Clip content 차례 · 13320)', () => {
-  const L = fs.readFileSync(path.join(P, '_layout-section.js'), 'utf8'), i = L.indexOf('export function layoutPadExcludeClipHTML');
-  assert.ok(i >= 0, '★공용 layoutPadExcludeClipHTML 없음');
-  const body = L.slice(i, L.indexOf('\n}\n', i));
+  const L = readSrc(P, '_layout-section.js');   // CRLF 체크아웃에서도 같은 값(win-portability ①-3)
+  assert.ok(L.includes('export function layoutPadExcludeClipHTML'), '★공용 layoutPadExcludeClipHTML 없음');
+  const body = sliceBlock(L, 'export function layoutPadExcludeClipHTML');   // 끝 = 균형괄호 셈(slice-block-shared SB-16)
   assert.match(body, /<div class="prop-row">\$\{checkHTML\(\{ \.\.\.exclude, label: '패딩 제외' \}\)\}[\s\S]*<div class="prop-row">\$\{checkHTML\(\{ \.\.\.clip, label: 'Clip content' \}\)\}/, '★공용 부품 = prop-row + checkHTML · 패딩 제외 → Clip content');
   assert.doesNotMatch(body, /type="range"|sliderRowHTML|prop-slider/);
 });
