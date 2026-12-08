@@ -4,7 +4,7 @@ import { isShapeFrame, shapeFrameOf, resolveInsertFrame, anchorUnitOf } from './
 import { fitScale } from './fit-scale.js';
 import { clampChildIntoFrame } from './frame-geometry.js';   /* F2 — 붙여넣기 자리를 프레임 안으로(드래그 클램프와 «같은 함수») */
 import { setTextTypeClass, afterTextTypeChange } from './props/text-type-class.js';
-import { ALIGN_SELF_OF } from './props/prop-text-wireup-align.js';   /* t7-03 — 가로 정렬 → align-self 사상표 한 자리 */
+import { ALIGN_SELF_OF, applyTextFlowAlign, textFlowBoxOf, flowBoxFull } from './props/prop-text-wireup-align.js';   /* t7-03 — 가로 정렬 → align-self 사상표 한 자리 */
 import { warnPendingVideoLossIf } from './io/pending-video-warn.js';   /* T-032: 미확정 영상 알림 단일 진실원(「한 번만」 래치 포함) */
 
 /* ═══════════════════════════════════
@@ -1186,6 +1186,7 @@ function _updateMultiSelPanel(block) {
   /* ★A2(2026-10-01) — 고른 것이 «전부» 섹션에 떠 있는 블럭이면 «서로 맞춤» 패널. 흐름·자유배치 갈래보다 먼저 잡는다
      (안 그러면 오버레이 글자가 흐름 패널로 가서 정렬이 text-align 만 바꿨다). 판정·패널 = prop-multisel.js. */
   if (window.showOverlayMultiSelPanel?.(window.getSelectedOverlayUnits?.())) return;
+  { const m = window.getSelectedMixedUnits?.(); if (m && window.showOverlayMultiSelPanel?.(m.units, m.anchors)) return; }   // ★현빈 261123 F(IAL S1-4ⓐ·S3-3) — 떠 있는 것 + 흐름 섞임 = 고른 것끼리 맞춤(흐름 패널의 text-align 아님)
   const _flowN = _countFlowMultiSel();
   if (_flowN <= 1 && _isInFreeLayout(block)) {
     if (_updateFreeLayoutMultiSelPanel()) return;
@@ -1221,9 +1222,16 @@ function toggleBlockSelect(block, sec) {
   const _pieMarks = canvasEl.querySelectorAll('.grb-pie-cell-selected');
   _pieMarks.forEach(el => el.classList.remove('grb-pie-cell-selected'));
   if (_pieMarks.length) window.grbPieDropSlicePanel?.();
+  canvasEl.querySelectorAll('.cvb-cell-selected').forEach(el => { el.classList.remove('cvb-cell-selected'); if (!el.classList.length) el.removeAttribute('class'); });   // 79 리뷰1 ① — 카드 표식도 같은 까닭(clearSelectionMarks 와 같은 꼴)
   const layerItem = _getBlockLayerItem(block);
   if (block.classList.contains('selected')) {
     block.classList.remove('selected');
+    /* ★295 미카사 31판 2·3(지디 261130) — 도형을 빼면 그 래퍼(frame-block)도 푼다. 넣을 때 _restoreFreeLayoutFrameSelected 가 래퍼(data-free-layout)에 .selected 를 붙여
+       빼고 나도 래퍼가 남아 테두리·«N개 선택됨»이 그대로 · Delete 가 뺀 도형까지 지웠다(옛 ⌘ 빼기도 같음). 래퍼째 들어온 단위면 안의 도형도 같이. */
+    const _sf = block.classList.contains('shape-block') ? block.parentElement : block;   // isShapeFrame 과 같은 잣대를 셀렉터로(이 몸을 떼어 돌리는 spec 이 있어 바깥 이름을 안 늘린다)
+    if (_sf?.matches?.('.frame-block:not([data-text-frame]):not([data-group]):not([data-banner-preset])') && _sf.querySelector(':scope > .shape-block')) {
+      _sf.classList.remove('selected'); _sf.querySelector(':scope > .shape-block').classList.remove('selected');
+    }
     if (layerItem) { layerItem.classList.remove('active'); layerItem.style.background = ''; }
   } else {
     block.classList.add('selected');
@@ -1232,7 +1240,8 @@ function toggleBlockSelect(block, sec) {
   if (sec) window.syncSection?.(sec);
   _lastClickedBlock = block;
   // freeLayout 내 블록이면 부모 프레임 selected 복원 — 패널 «선택»은 _updateMultiSelPanel 한 자리에서
-  if (_isInFreeLayout(block)) _restoreFreeLayoutFrameSelected(block);
+  // ★295 31판 — 넣을 때만(뺀 뒤 부르면 방금 푼 도형 래퍼에 .selected 를 도로 붙인다 · 도형 래퍼도 data-free-layout)
+  if (block.classList.contains('selected') && _isInFreeLayout(block)) _restoreFreeLayoutFrameSelected(block);
   setTimeout(() => _updateMultiSelPanel(block), 0);
 }
 
@@ -1240,8 +1249,8 @@ function toggleBlockSelect(block, sec) {
    (옛 ⇧클릭 범위선택 rangeSelectBlocks 가 쓰던 명부 — 현빈 7042 「피그마식」으로 ⇧ = ⌘ 넣고 빼기가 되어 그 함수는 없앴다.) */
 const SIBLING_MULTI_SEL = SECTION_BLOCK_TYPE_SEL + ', .frame-block';
 
-/* 일반 클릭 시 앵커 업데이트 — ⇧ 범위선택이 없어진 뒤 앵커를 읽는 자는 없다(호출부가 많아 남겨 둠) */
-function setBlockAnchor(block) { _lastClickedBlock = block; }
+/* 일반 클릭 시 앵커 업데이트 — 읽는 자 = 레이어 ⇧ 범위(layer-panel-items.js _rowPick · window._selAnchor) */
+function setBlockAnchor(block) { _lastClickedBlock = block; window._selAnchor = block; }   // ★295 곁 8 — 캔버스·레이어 홑 고름 = 레이어 ⇧ 기준(Figma = 마지막으로 고른 것 · ⌘ 넣고 빼기는 기준 안 바꿈)
 window.toggleBlockSelect  = toggleBlockSelect;
 window.setBlockAnchor     = setBlockAnchor;
 window._restoreFreeLayoutFrameSelected = _restoreFreeLayoutFrameSelected; // QA/디버그용
@@ -1473,6 +1482,14 @@ function duplicateInPlace({ select = 'copy' } = {}) {
   return pairs;
 }
 window.duplicateInPlace = duplicateInPlace;
+/* ★0.9.13 77 Offset Path — 한 단위를 «원본 바로 앞»(= 겹친 떠 있는 것끼리 한 층 아래)에 새 id 로 복제 · 고름·이력 0(부르는 쪽이 push-after) · 몸 = duplicateInPlace 와 같은 붙여넣기 문 */
+function duplicateUnitBefore(u) {
+  if (!u?.parentElement) return null;
+  const c = u.cloneNode(true); u.before(c); _bindPastedEl(c); c._dragBound = false;
+  [c, ...c.querySelectorAll('.selected, .multi-selected')].forEach(n => n.classList.remove('selected', 'multi-selected'));
+  return c;
+}
+window.duplicateUnitBefore = duplicateUnitBefore;
 
 /* 다중선택 «판정» 셀렉터 — copySelected 와 pasteClipboard 가 «같은 집합»을 봐야 한다.
  * 붙여넣기 기준점을 copy 와 다른 목록으로 고르면 순서가 어긋난다.
@@ -1510,8 +1527,12 @@ function _isRowFullySelected(row, allTypesSel) {
    ⚠️렌더러의 navigator.clipboard 는 main.js 권한 처리기가 거절한다 — 기존 다리(electronAPI.clipboardWriteText)를 쓴다.
      쓰기에 실패하면 _internalClipboardOnOS=false 로 두고 «옛 규칙(시각 비교)»으로 떨어진다(더 나빠지지 않는다). */
 function _internalClipboardTextOf() {
-  const sel = [...document.querySelectorAll('#canvas .selected')];
-  const tops = sel.filter(el => !sel.some(o => o !== el && o.contains(el)));
+  const all = [...document.querySelectorAll('#canvas .selected')];
+  /* ★305 APP-COPY-SYSCLIP-WHOLE-SECTION-TEXT-01(미카사 30판 · 지디 261130) — 블럭을 고르면 그 섹션·부모 프레임도 .selected 가 붙는다(syncSection · restoreFrameSelectionFor)
+     ⇒ 옛 «맨 바깥»만 읽어 블럭 하나 ⌘C 에 섹션 글 전부가 OS 평문으로 갔다. 고른 것의 글만 = 블럭이 있으면 섹션은 빼고 «가장 깊은» 것들(Figma 꼴) · 섹션만 골랐으면 옛 그대로 섹션. */
+  const blocks = all.filter(el => !el.classList.contains('section-block'));
+  const sel = blocks.length ? blocks : all;
+  const tops = sel.filter(el => !sel.some(o => o !== el && el.contains(o)));
   /* ★E148(2026-10-06) — 편집 UI 글자가 OS 클립보드로 새던 것(실측 기록: 섹션이 골라진 채 ⌘C → 「✕ 드래그: 위치 · 모서리: 크기 · Esc: 완료」).
      사본에서 UI 를 걷고 읽는다 — 목록은 저장이 쓰는 그것(save-load.js NON_CONTENT_UI_SELECTOR) + 섹션 껍데기(라벨·툴바·히트존·A/B 배지).
      ★194 R1 = 195(2026-10-29 지디 18:3x) — 옛 글은 «export-css-collect.js:37 과 같은 셋»이라 적고 셋만 베꼈다. 그 판의 그 줄은 ★넷
@@ -1806,9 +1827,18 @@ function _bindPastedEl(el) {
   /* ❹(리뷰 261125 · 2회차 N1) — 편집 중 복사한 사본: 'editing' 은 위 명부가 벗기지만 contenteditable="true" 는 남았다 → 쉬는 상태 «false» 로 둔다(앱 관례 — clearSelectionMarks ·
      save-load 다시 열기 · line-host 가 다 false 로 쉰다 · 지우면 더블클릭 편집 editEls·텍스트 패널 [contenteditable] 조회가 사본에서 죽을 수 있다) */
   [el, ...el.querySelectorAll('[contenteditable]')].forEach((n) => { const v = n.getAttribute?.('contenteditable'); if (v != null && v !== 'false') n.setAttribute('contenteditable', 'false'); });
+  /* ★t13G-01 ② — 그리드 그림 줄 복사분(data-paste-ratio)은 «붙은 뒤» 실제 폭으로 높이를 세운다(정방형 방지 · 한 번 쓰고 지움) */
+  [el, ...(el.querySelectorAll?.('.asset-block[data-paste-ratio]') || [])].forEach((a) => {
+    if (!a.classList?.contains('asset-block') || !a.dataset.pasteRatio) return;
+    const ratio = parseFloat(a.dataset.pasteRatio), w = a.offsetWidth; delete a.dataset.pasteRatio;
+    if (ratio > 0 && w > 0) { const h = Math.round(w * ratio); a.style.height = h + 'px'; a.dataset.baseHeight = String(h); }
+  });
   /* ★NEW-현빈QA-ASSET-OVERLAY-COPY-PASTE-01 — 에셋 오버레이 글(.overlay-tb)은 «그 막 위»에서만 흰 글자·흰 점선이다(editor-layout.css).
      막 밖(섹션)에 붙으면 흰 바탕 위 흰 글자라 «붙여넣기가 안 된 듯» 보였다 ⇒ 막 밖에 놓인 것만 보통 글로. 사본 에셋 «안»의 막 글은 그대로. */
   [el, ...el.querySelectorAll('.overlay-tb')].forEach(n => { if (n.classList?.contains('overlay-tb') && !n.closest('.asset-overlay')) n.classList.remove('overlay-tb'); });
+  /* 0.9.14 FRAME-TONE-PASTE-OLD-MARK-01 — 자동 대비 표식(data-tone-auto)을 들고 온 글만 «붙은 바탕»에서 다시 잰다(흰 바탕에 옛 밝은 색이 남던 것).
+     표식 없는 글 = 안 건드림(294 «손 안 댄 글 무변» 그대로) · 같은 바탕에 붙으면 같은 값이라 무변. */
+  if (el.isConnected) new Set([...el.querySelectorAll('[data-tone-auto]')].map((c) => c.closest('.text-block'))).forEach((tb) => { if (tb) window.__gdTextTone?.syncFrameTextTone?.(tb); });
   // ★rebindAll 을 «안 지나는» 문 — 승격을 여기서 직접 한다(el 자신이 블록일 수 있다).
   //   ⛔아래 id 재생성보다 «먼저» 부르지만, 승격은 id 를 건드리지 않으므로 순서 무관하다.
   window.migrateGridIdentity?.(el);
@@ -1820,10 +1850,12 @@ function _bindPastedEl(el) {
   //   actorId 조각을 붙인다. 옛 꼴 `${prefix}_${rand()}` 는 actorId 를 뺐다 — 아래 자유배치 갈래 주석(«전역 genId 를 써야 actorId 조각이 붙는다»)이
   //   이 문에서는 거짓이었다(소비자 10 자리 전부). gradient-block-genid 규약과 같다. genId 가 없을 때만 옛 꼴.
   const _newId = (p) => (typeof window.genId === 'function' ? window.genId(p) : `${p}_${rand()}`);
+  const _zl = window.OverlayFloat?.holdLayerAnchors?.(el);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   el.querySelectorAll('[id]').forEach(child => {
     const prefix = child.id.split('_')[0] || 'el';
     child.id = _newId(prefix);
   });
+  _zl?.();
   if (el.id) {
     const prefix = el.id.split('_')[0] || 'el';
     el.id = _newId(prefix);
@@ -2041,6 +2073,7 @@ function _keepOnlyPastedSelected(roots) {
   const list = (roots || []).filter(r => r && r.isConnected);
   if (!list.length) return;
   const inPasted = (el) => list.some(r => r === el || r.contains(el));
+  canvasEl.querySelectorAll('.cvb-cell-selected').forEach(el => { el.classList.remove('cvb-cell-selected'); if (!el.classList.length) el.removeAttribute('class'); });   // 79 리뷰1 ② — 붙인 사본(raw HTML 로 실려 옴)·원본 둘 다 카드 표식 걷음 · 고름 = 블럭 단위
   canvasEl.querySelectorAll('.selected').forEach(el => {
     if (el.classList.contains('section-block')) return;
     if (!inPasted(el)) el.classList.remove('selected');
@@ -2084,13 +2117,17 @@ function _panelFollowsPasted(roots) {
  *   ★같은 코드를 돈다. 두 갈래가 각자 id 재발급·바인딩 목록을 적으면 그게 둘째 명부가 되고,
  *   «단건은 되는데 여러 개는 반쪽만 살아있는» 꼴로 갈린다(C④ 를 고치며 구조로 합쳤다).
  *   refSection 뒤에 넣고, 없으면 캔버스 끝에 붙인다. 넣은 el 과 SPLink 결과를 돌려준다. */
+/* OTHER-SINKS-01 — 내부 클립보드 글도 정리기를 지난다(라이브에서 떠 온 글이라 위험 낮음 = 값싼 덧) · 거부 = '' (그 조각 건너뜀) + 알림 */
+function _clipSan(h) { try { return window.sanitizeCanvasHtml(h || ''); } catch (e) { console.warn('[paste] 정리 실패 — 건너뜀', e); window.showToast?.('⚠️ 안전하게 읽지 못한 조각은 붙이지 않았습니다'); return ''; } }
 function _insertPastedSection(el, refSection) {
   const genIdFn = window.genId || ((p) => p + '_' + Math.random().toString(36).slice(2, 9));
+  const _zl = window.OverlayFloat?.holdLayerAnchors?.(el);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   el.id = genIdFn('sec');
   el.querySelectorAll('[id]').forEach(child => {
     const prefix = child.id.split('_')[0] || 'el';
     child.id = genIdFn(prefix);
   });
+  _zl?.();
   /* [#16-DUP] 링크된 섹션의 사본에는 «스크래치 사본»을 딸려 보낸다(안 그러면 한 이미지를
      두 섹션이 쥐어 링크체인이 2개가 된다 — 현빈 2026-09-08 발주).
      ★★반드시 여기 — el 이 아직 temp 안(분리 상태)일 때 부른다. DOM 에 «넣은 뒤» 부르면
@@ -2108,6 +2145,7 @@ function _insertPastedSection(el, refSection) {
   bindSectionOrder(el);
   bindSectionDrag(el);
   bindSectionDropZone(el);
+  window._ensureMemoButton?.(el); window._ensureProtectionButton?.(el);   // OTHER-SINKS-01 — 정리기가 걷은 툴바 onclick 다시 걸기(rebindAll 처럼)
   _bindPastedEl(el);
   el.addEventListener('click', e2 => { e2.stopPropagation(); selectSectionWithModifier(el, e2); });
   return { el, spl: _spl };
@@ -2148,7 +2186,7 @@ function _pastePickedFrames(t) {
   let first = null, firstItem = null;
   items.forEach(item => {
     const temp = document.createElement('div');
-    temp.innerHTML = item.html;
+    temp.innerHTML = _clipSan(item.html);   // OTHER-SINKS-01
     const el = temp.firstElementChild;
     if (!el) return;
     const home = into || (targetSec ? null : homeOf(item));
@@ -2245,11 +2283,107 @@ function _copyGridImgLineAsAsset() {
   if (line?.type !== 'image' || !line.imgSrc || typeof window.makeAssetBlock !== 'function') return false;
   const { row, block } = window.makeAssetBlock();
   window.setAssetImageFromSrc?.(block, line.imgSrc);
+  /* ★t13G-01 ②(현빈 261122) — 섹션에 붙인 에셋이 정방형으로 들어갔다(makeAssetBlock 기본 크기) ⇒ 그림 «원래 비율»을 실어 두고
+     붙인 뒤(_bindPastedEl) 실제 폭에 맞춰 높이를 세운다. 비율 = 그리드에 이미 그려진 그 그림의 natural 크기(같은 src). */
+  const _im = g.querySelector(`.grd-img-frame[data-r="${sel[0].r}"][data-c="${sel[0].c}"][data-line="${sel[0].li}"] img`) || [...g.querySelectorAll('img')].find((x) => x.getAttribute('src') === line.imgSrc);
+  if (_im && _im.naturalWidth > 0 && _im.naturalHeight > 0) block.dataset.pasteRatio = (_im.naturalHeight / _im.naturalWidth).toFixed(5);
   clipboard = { type: 'block', html: row.outerHTML };
   /* 줄 클립도 «같이» 든다(티켓⑤ 그리드 줄 복사 무변) — ⌘V 가 자리로 가른다: 그리드 줄 선택 = grdPasteLines(그림 줄) · 그 밖 = 에셋. OS 선언·토스트도 그쪽. */
   if (!window.grdCopySelectedLines?.()) claimInternalClipboard('고디터 그림 1개');
   return true;
 }
+/* ★t13G-01 ③(미카사 재현 261123) — 메뉴 «편집›복사/붙여넣기»(Electron role copy/paste)는 keydown 없이 «네이티브 copy/paste 사건»만 쏜다
+   ⇒ 옛 판은 그 사건을 아무도 안 받아 클립보드 빈 값 · 붙여넣기 무변이었다. 키 길(⌘C/⌘V keydown)과 «같은 함수 한 벌»을 두 길이 부른다.
+   키 길도 네이티브 사건을 뒤따라 쏘므로(메뉴 accelerator) — 방금 keydown 이 했으면(_keyCopyAt/_keyPasteAt 500ms) 사건 쪽은 건너뛴다.
+   글 고침·입력칸·글 선택(네이티브 글 복사)은 손 안 댐. */
+let _keyCopyAt = 0, _keyPasteAt = 0, _keyCutAt = 0;
+function _appCopy() {
+  if (window.frameGridCopyCells?.()) return;   // 프레임 그리드 칸 범위(frame-grid.js · P2 B4b) — 칸만 골라졌을 때만 참(9470 · C7c merge 로 옮겨 심음)
+  if (window.cvbCopyCards?.()) return;   // 0.9.14 카드 C3 — 고른 카드가 있을 때만 참(canvas-block.js · TSV + 장 사본)
+  if (window.grdCopyRange?.()) return;   // ★t3-04 U2b — 칸 범위가 있을 때만 참(prop-grid.js)
+  if (window.tblCopyRange?.()) return;   // 0.9.14 표 S2 — 표 본문 칸 범위가 있을 때만 참(table-cell-select.js · TSV)
+  if (window.cmpCopyRange?.()) return;   // 0.9.14 비교 M2 — 고른 비교 칸이 있을 때만 참(comparison-block.js · TSV)
+  if (_copyGridImgLineAsAsset()) return;   // ★t13A-01 — 그림 줄 하나 = 에셋 클립 + 줄 클립
+  if (window.grdCopySelectedLines?.()) return;
+  copySelected();
+  _markImgEditCopy();
+}
+/* ★157 t13D-06 마감 ◑(지디 261125 · 아이맥 GRADE-0913close-4 CUT · 판 dev 1cd189937) — 메뉴 «편집›오려두기»(Electron role cut = 네이티브 cut 사건만)가 캔버스 블럭에서 무반응
+   (받는 곳 0 — 위 copy/paste 만 살렸다). ⌘X 키 길과 «같은 함수 한 벌»: 잘라내기 = 복사 + 지우기(deleteSelectedFromCanvas isCut · ⌘Z 한 칸 = 키 길과 같음).
+   양보(스크래치 아이템 · 칸 범위)는 두 길이 각자 먼저 묻는다(키 길 = keydown 자리 · 메뉴 길 = cut 처리기). */
+function _appCut() {
+  if (!_copyGridImgLineAsAsset()) copySelected();   // ★t13A-01 — 그림 줄이면 그림만 담고, 지우기는 아래 줄 지우기 그대로
+  deleteSelectedFromCanvas({ isCut: true });   // [#16-DEL] ⌘X=이동 ⇒ ⛔스크래치를 안 건드린다
+}
+function _appPaste(e) {
+  if (window.frameGridPasteCells?.()) return;   // 프레임 그리드 칸 범위 클립이 최신 + 칸 하나 골랐을 때만 참(frame-grid.js · P2 B4b · C7c merge 로 옮겨 심음)
+  if (window.grdPasteRange?.(e)) return;   // ★t3-04 U2b — 범위 클립이 최신일 때만 참(prop-grid.js · e = 맥 Control+v 무장 0 판정)
+  if (window.grdPasteLines?.()) return;
+  /* ★누가 최신인지는 여기(keydown)서 못 정한다 — OS 클립보드 «내용»은 뒤따르는 paste 이벤트에만 실려 온다.
+     그래서 언제나 paste 이벤트에 양보하고(scratch-pad 가 clipboardPrefersInternal 로 가른다),
+     그쪽이 이미지를 안 받았을 때만 고디터 안 붙여넣기를 한다. (옛 판: 시각만 보고 여기서 바로 붙였다) */
+  setTimeout(() => {
+    if (window._scratchJustHandledPaste) { window._scratchJustHandledPaste = false; return; }
+    pasteClipboard();
+  }, 30);
+}
+const _nativeClipSkip = () => {
+  const t = document.activeElement;
+  if (document.querySelector('.text-block.editing')) return true;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return true;
+  const ws = window.getSelection?.(); if (ws && !ws.isCollapsed && String(ws).trim()) return true;   // 글을 골라 둔 복사 = 네이티브 글 복사
+  return false;
+};
+document.addEventListener('copy', (e) => {
+  if (e.defaultPrevented || Date.now() - _keyCopyAt < 500 || _nativeClipSkip()) return;
+  if (!document.querySelector('#canvas .selected')) return;
+  e.preventDefault();
+  _appCopy();
+});
+document.addEventListener('cut', (e) => {   // ★157 — 메뉴 «편집›오려두기» · ⌘X 키 길이 방금 했으면 건너뜀(그 keydown 이 preventDefault 라 대개 안 온다 · copy 와 같은 잣대)
+  if (e.defaultPrevented || Date.now() - _keyCutAt < 500 || _nativeClipSkip()) return;
+  if (window.scratchCutSelected?.()) { e.preventDefault(); return; }   // 스크래치 아이템이면 그쪽(키 길과 같은 양보)
+  if (!document.querySelector('#canvas .selected')) return;
+  if (window.grdRangeBlocksKey?.({ key: 'x', metaKey: true, shiftKey: false, preventDefault: () => e.preventDefault() })) return;   // 칸 범위가 살아 있으면 삼키고 알림 — 그리드 통째 지움 막기(키 길과 같음)
+  e.preventDefault();
+  _appCut();
+});
+/* 141 FIGMA-CLIPBOARD-PASTE-01 ③ — Figma ⌘C(text/html 의 (figma) 덩어리)를 새 섹션으로. 클립보드 «내용»은 paste 사건에만 오므로 여기서 가른다.
+   겹침 잣대 = 스크래치 그림과 같음(clipboardPrefersInternal — OS 글이 내가 쓴 그대로면 고디터 안 복사가 이김) · (figma) 없으면 손 0.
+   가로채면 keydown 쪽 _appPaste 의 pasteClipboard 를 _scratchJustHandledPaste 로 막는다(scratch-pad 와 같은 깃발). */
+/* 141 — 사건을 잡는 건 «(figma)…(/figma) 꼴» + 고디터 안 복사가 최신 아님일 때(꼴만 동기로 본다 · indexOf).
+   해독은 Worker(시간 제한 · 141 셋째 리뷰) — 실패·시간 넘음 = «못 읽었어요» 알림만(붙여넣기 0 · 지디 «preventDefault 뒤 실패 = 토스트만» 받아들임).
+   섹션 수 상한(FRAME_MAX) 을 넘으면 앞에서부터만 넣고 알림 — 저장(triggerAutoSave)되기 «전»에 거른다. */
+let _figClip = null;
+let _figBusy = false;   // 넷째 리뷰 P2 — 붙여넣기 한 번에 Worker 하나(돌고 있으면 새 ⌘V 는 삼키고 무시 · 각 Worker 가 64MB 까지 잡을 수 있음)
+import('./io/figma-clipboard.js').then((m) => { _figClip = m; }).catch((err) => console.warn('[figma-paste] 모듈', err));
+document.addEventListener('paste', (e) => {
+  if (e.defaultPrevented || _nativeClipSkip() || !_figClip) return;
+  const html = e.clipboardData?.getData?.('text/html') || '';
+  if (!_figClip.hasFigmaBlock(html) || clipboardPrefersInternal(e)) return;
+  e.preventDefault();
+  window._scratchJustHandledPaste = true;
+  setTimeout(() => { window._scratchJustHandledPaste = false; }, 100);
+  if (_figBusy) return;
+  _figBusy = true;
+  const after = getSelectedSection();
+  Promise.all([_figClip.decodeFigmaInWorker(html), import('./io/import-figma-json.js')]).finally(() => { _figBusy = false; }).then(([out, ij]) => {
+    window.ensureHistoryCheckpoint?.('붙여넣기 전');
+    ij.importFigmaFrames(out.frames, null, { after, preserveHistory: true });
+    const notes = [];
+    if (out.framesDropped) notes.push(`프레임 ${out.frames.length + out.framesDropped}개 중 앞 ${out.frames.length}개만 넣었어요`);
+    if (out.blocksDropped) notes.push(`블럭 ${out.blocksDropped}개는 너무 많아 뺐어요`);
+    if (out.missingImages) notes.push(`그림 ${out.missingImages}개는 클립보드에 안 실렸어요 — Figma 에서 내보내 넣어 주세요`);
+    if (out.approxPaints) notes.push(`칠 ${out.approxPaints}개는 고디터에 없는 그라데이션(원뿔·다이아몬드)이라 첫 색으로 바꿨어요`);   // 313
+    if (out.approxShapes) notes.push(`다각형 ${out.approxShapes}개는 고디터 다각형(삼각형)으로 넣었어요`);   // 313 — 변 수 키 없음
+    if (notes.length) window.showToast?.(notes.join(' · '));
+  }).catch((err) => { console.warn('[figma-paste]', err); window.showToast?.('Figma 데이터를 못 읽었어요'); });
+});
+document.addEventListener('paste', (e) => {
+  if (Date.now() - _keyPasteAt < 500 || _nativeClipSkip()) return;
+  /* 다른 처리기(벡터 SVG 글 · 스크래치 이미지 등)가 이 사건을 «먹었으면» 고디터 붙여넣기를 덧붙이지 않는다 — 한 틱 뒤에 본다(듣는 순서 무관) */
+  setTimeout(() => { if (e.defaultPrevented) return; _appPaste(e); }, 0);
+});
 function pasteClipboard() {
   const _dup = _copyForDuplicate; _copyForDuplicate = false;
   if (!clipboard) { window.showToast?.('복사한 것이 없어요'); return; }
@@ -2293,7 +2427,7 @@ function pasteClipboard() {
     const _pastedRoots = [];
     clipboard.items.forEach(item => {
       const temp = document.createElement('div');
-      temp.innerHTML = item.html;
+      temp.innerHTML = _clipSan(item.html);   // OTHER-SINKS-01
       const el = temp.firstElementChild;
       if (!el) return;
       // banner 내부 출처면 같은 banner 안에 복제
@@ -2331,8 +2465,9 @@ function pasteClipboard() {
   }
 
   const temp = document.createElement('div');
-  temp.innerHTML = clipboard.html || '';   // ★multi-section 은 html 이 없다(items 로 온다)
+  temp.innerHTML = _clipSan(clipboard.html);   // OTHER-SINKS-01 · ★multi-section 은 html 이 없다(items 로 온다)
   const el = temp.firstElementChild;
+  if (!el && clipboard.type !== 'multi-section') return;   // 거부·빈 조각 = 손 0(리뷰 7회차 O7-4) · multi-section 만 html 없이 아래로 간다
 
   /* [#16-DUP] 섹션 붙여넣기가 만든 «스크래치 사본» 결과 — 꼬리의 pushHistory 에 sideEffects 로 싣는다.
      복제가 0건이면 null 이고 그 경우 이 경로는 오늘과 동작이 «같다». */
@@ -2354,7 +2489,7 @@ function pasteClipboard() {
     const _fx = [];
     clipboard.items.forEach(item => {
       const t = document.createElement('div');
-      t.innerHTML = item.html;
+      t.innerHTML = _clipSan(item.html);   // OTHER-SINKS-01
       const secEl = t.firstElementChild;
       if (!secEl) return;
       const r = _insertPastedSection(secEl, anchor);
@@ -2462,7 +2597,17 @@ function pasteClipboard() {
       /* ★t13D-06 — «들어간» 프레임(_pasteTarget into)에 붙이면 = 그 프레임 안 오버레이(주인 = overlay-float.js floatHostOf) ·
          자리 = 그 프레임 기준 화면 가운데 → 프레임 상자 안(_placePastedOverlay 가 그릇 clientWidth/Height 로 죈다 · 섹션 갈래와 같은 산식) ·
          해제 자리 = 이 프레임 맨 앞. 들어간 프레임이 없으면 옛 그대로 섹션. */
-      const box = _t?.into || sec;
+      /* ★165 PASTE-WITH-CHILD-SELECTED-GOES-TO-SECTION-01(미카사 21판 · 지디 261130) — 안 들어갔어도 «고른 것의 부모 프레임» 안에 붙인다(1109t1C1 ㉠ «다음 자리 = 같은 프레임»과 같은 뜻 · Figma 꼴).
+         옛: 떠 있는 것만 들어간 프레임(_t.into)이 없으면 섹션으로 갔다 — 흐름 블럭 갈래는 이미 고른 것의 프레임을 따른다(frame-paste-target-c1).
+         부모 = 가장 깊은 고른 것에서 위로 첫 일반 프레임(글 프레임·도형 래퍼·그룹 틀은 주인 아님 · floatHostOf 와 같은 잣대) · 섹션만 골랐으면 _t.sec 라 옛 그대로 섹션. */
+      const _selHost = (!_t && (() => {
+        const sels = [...document.querySelectorAll('#canvas .selected')].filter((e) => !e.classList.contains('section-block') && !e.querySelector('.selected'));
+        const leaf = sels.pop(); if (!leaf || !sec.contains(leaf)) return null;
+        let f = leaf.parentElement?.closest('.frame-block');
+        while (f && (f.dataset.textFrame === 'true' || isShapeFrame(f) || f.dataset.group === 'true')) f = f.parentElement?.closest('.frame-block');
+        return f && sec.contains(f) ? f : null;
+      })()) || null;
+      const box = _t?.into || _selHost || sec;
       const curX = parseInt(el.style.left) || 0;
       const curY = parseInt(el.style.top) || 0;
       const vp = _viewportCenterInContainerLocal(box);
@@ -2478,6 +2623,7 @@ function pasteClipboard() {
       // 지워서 exitOverlay의 기존 폴백(섹션 맨 앞)을 타게 한다. (t13D-06 — 프레임에 붙였으면 그 프레임 맨 앞)
       delete el.dataset.overlayReturnParent;
       delete el.dataset.overlayReturnAfter;
+      delete el.dataset.overlayReturnRow; delete el.dataset.overlayReturnSeq;   // 225행 — 원본의 행 껍데기도 물려받지 않는다
       if (box !== sec && box.id) { el.dataset.overlayReturnParent = box.id; el.dataset.overlayReturnAfter = ''; }
       deselectAll();
       // 선택 대상 = 안쪽 콘텐츠 블록(텍스트/도형) 또는 자기 자신(에셋). 이름 목록이 아니라
@@ -2516,6 +2662,8 @@ function pasteClipboard() {
 // Option 키 독립 추적 (Korean IME가 altKey를 먹어버리는 문제 대응)
 window._optionKeyHeld = false;
 document.addEventListener('keydown', e => { if (e.code === 'AltLeft' || e.code === 'AltRight') window._optionKeyHeld = true; }, true);
+/* 76행 t13B-03 리뷰3 ④ — 자르는 프레임은 스크롤되지 않는다(FigCraft: 편집 문서엔 스크롤 오프셋 없음 · crates/doc/src/node.rs:492-494 · 스크롤은 present 전용 crates/doc/src/proto.rs:828-834). CSS 는 overflow:clip(css/editor-blocks.css) · 옛 저장본·인라인 overflow:hidden 프레임은 여기서 되돌린다 */
+document.addEventListener('scroll', (e) => { const t = e.target; if (t?.classList?.contains('frame-block') && (t.scrollLeft || t.scrollTop)) { t.scrollLeft = 0; t.scrollTop = 0; } }, true);
 document.addEventListener('keyup',   e => { if (e.code === 'AltLeft' || e.code === 'AltRight') window._optionKeyHeld = false; }, true);
 // ★ stuck 방지: Option을 누른 채 창 포커스/가시성을 잃으면(앱 전환·Spotlight·Alt-tab) keyup을 못 받아
 //   _optionKeyHeld가 영구 true로 남고 → ⌘G가 ⌘⌥G(프레임 묶기)로 오라우팅돼 스크래치/블록 그룹이 안 된다.
@@ -2546,7 +2694,14 @@ function alignSelectedToParent(dir) {
   const ALIGN_SEL = FLOW_BLOCK_SEL_SELECTED + ', .shape-block.selected';
   const blocks = [...document.querySelectorAll(ALIGN_SEL)].filter(b => b.closest('.section-block'));
   if (!blocks.length) return; // 섹션만 선택/무선택 등 대상 없으면 no-op
-  blocks.forEach(b => { b.style.alignSelf = val; }); // 선택 상태(.selected)는 그대로 유지
+  blocks.forEach(b => {   // 선택 상태(.selected)는 그대로 유지
+    /* 326 덧 ①(지디 리뷰 1회차) — 글(글 블럭·글 프레임)은 흐름 정렬 문 하나로(키+자리+자유 변형 다시 그림) · 상자 없음·절대면 옛 길 */
+    const tb = b.classList.contains('text-block') ? b : b.dataset.textFrame === 'true' ? b.querySelector('.text-block') : null;
+    if (tb && (applyTextFlowAlign(tb, dir) || flowBoxFull(textFlowBoxOf(tb)))) return;   // 326-r4 ② 폭 꽉 참 = 아무것도 안 씀
+    b.style.alignSelf = val;
+    window.reapplyFixedFullBleed?.(b);   // ★330 그리드 Fixed 폭(data-fb-w)은 자리를 정렬에서 읽는다 — 정렬이 바뀌면 다시(키 없으면 무동작)
+  });
+  document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((x) => x.classList.toggle('active', x.dataset.floatAlign === dir[0]));   // 326-r4 ① Position 단추 클릭 길과 같은 갱신
   window.pushHistory?.('부모 기준 정렬');
   window.scheduleAutoSave?.();
 }
@@ -2668,7 +2823,7 @@ function _deepestCanvasSelection() {
 function _freePositionedAncestor(el) {
   const canvas = document.getElementById('canvas');
   for (let n = el; n && n !== canvas; n = n.parentElement) {
-    if (n.parentElement?.matches?.('.frame-block[data-free-layout]')
+    if (n.parentElement?.matches?.('.frame-block[data-free-layout]') && !isShapeFrame(n.parentElement)   // 현빈 261123 F S3-4 — 도형 래퍼 안 도형은 «래퍼째 한 단위»(T-057) · 안 거르면 화살표가 래퍼 안 도형만 밀어 정본(래퍼 offsetX)·패널 X 가 안 바뀜(ial-0913b I6 실측)
         && getComputedStyle(n).position === 'absolute') return n;
     /* t13D-01(현빈 «오버레이 밀기 유지» 261120) — 섹션 직속 오버레이(overlay-float.js enterFloat · 자리 정본 dataset.offsetX/Y)도 좌표를 가진 사람 */
     if (n.dataset?.overlayBlock === 'true' && (n.parentElement?.classList?.contains('section-block') || n.parentElement?.classList?.contains('frame-block'))   // t13D-06 — 프레임 안 오버레이도(스택 프레임은 위 free-layout 갈래가 못 잡는다)
@@ -2697,7 +2852,28 @@ function _selectFlowSibling(sel, dir) {
   const units = [...inner.children].filter(isFlow);
   if (!units.length) return false;
   const i = unit ? units.indexOf(unit) : -1;
-  const next = units[((i < 0 ? (dir > 0 ? -1 : 0) : i) + dir + units.length) % units.length];
+  return _selectLayerUnit(units[((i < 0 ? (dir > 0 ? -1 : 0) : i) + dir + units.length) % units.length]);
+}
+/* 레이어 «한 단위»를 고른다(⇧↑↓ 형제 · Enter 자식 · ⇧Enter 부모가 같이 쓴다) — 고르면 true. */
+function _selectLayerUnit(next) {
+  /* ★HBQA 198(현빈 9510 QA 4-b · 0.9.13) — 이웃이 «프레임»이면 selectBlock 이 못 고른다(getBlockById 가 프레임을 블럭으로 안 봄 → 무동작).
+     ⇒ 프레임은 레이어 패널 프레임 줄 누름(js/panels/layer-panel-items.js makeLayerFrameItem)과 같은 길로 고른다: 도형 래퍼 = 안 도형(selectShapeBlock) · 그 밖 = 프레임 고르기. */
+  if (next.matches('.frame-block:not([data-text-frame])')) {
+    const sb = isShapeFrame(next) ? next.querySelector(':scope > .shape-block') : null;
+    if (sb) { if (!window.selectShapeBlock?.(sb)) return false; }
+    else {
+      window.deselectAll?.();
+      const ps = next.closest('.section-block');
+      if (ps) { ps.classList.add('selected'); window.syncLayerActive?.(ps); }
+      next.classList.add('selected');
+      window._activeFrame = next;
+      window.highlightBlock?.(next, next._layerItem);
+      window.showFrameProperties?.(next);
+      window.showFrameHandles?.(next);
+    }
+    (sb || next).scrollIntoView?.({ block: 'nearest' });
+    return true;
+  }
   /* 단위 → 고를 블럭: 텍스트 프레임은 글자 블럭 · row 는 첫 블럭 · 갭·프레임·그 밖은 단위 자신 */
   const leaf = next.matches('.frame-block[data-text-frame]') ? (next.querySelector('.text-block') || next)
     : next.classList.contains('row') ? ([...next.querySelectorAll('[id]')].find((x) => !x.classList.contains('col') && x.closest('.row') === next) || next)
@@ -2706,6 +2882,44 @@ function _selectFlowSibling(sel, dir) {
   window.showHandlesFor?.(leaf);
   leaf.scrollIntoView?.({ block: 'nearest' });
   return true;
+}
+/* t13B-03 R2(현빈 261125 «Enter = 피그마식 한 겹씩 · 그룹·프레임 둘 다») — FigCraft keymap.rs:288-290(Esc = 해제 · Enter = 자식 · ⇧Enter·\ = 부모) ·
+   cmd/edit/select.rs:66-97(자식 = 고른 것의 «직계» 전부 · 부모 = 고른 것들의 부모 · 페이지는 안 고른다 ⇒ 여기선 캔버스가 페이지, 섹션은 고른다).
+   단위 = 레이어 패널 한 줄(글자 래퍼 = 글자 · 도형 래퍼 = 도형). 프레임 안 단위는 클릭 길처럼 조상 자유 프레임에 .selected(맥락)를 단다. */
+function _unitOfSel(el) {
+  return el.closest('.frame-block[data-text-frame]') || shapeFrameOf(el) || el;
+}
+function _pickLayerUnits(units) {
+  const leafOf = (u) => u.matches('.frame-block[data-text-frame]') ? (u.querySelector(':scope > .text-block') || u)
+    : isShapeFrame(u) ? (u.querySelector(':scope > .shape-block') || u) : u;
+  units.forEach((u, i) => {
+    const isFrame = u.matches('.frame-block:not([data-text-frame])') && !isShapeFrame(u);
+    if (i === 0) { if (!_selectLayerUnit(u)) return; }
+    else window.toggleBlockSelect?.(leafOf(u), u.closest('.section-block'));
+    if (u.parentElement?.closest('.frame-block')) {
+      const af = window._activeFrame;
+      _restoreFreeLayoutFrameSelected(u.parentElement);
+      if (isFrame && i === 0) window._activeFrame = af;
+    }
+  });
+  return true;
+}
+function _selectChildLayers() {
+  if (canvasEl.querySelector(SECTION_BLOCK_TYPE_SEL_SELECTED)) return false;   // 블럭(글자 등)을 골랐다 — 글자 Enter = 편집(옛 길)
+  const picked = _leafSelFrames();
+  if (!picked.length || picked.some((f) => window._innermostEntryFrame?.(f, true) !== f)) return false;   // 진짜 프레임·그룹만(도형·글자 래퍼·배너 외곽 아님)
+  /* 여럿 골랐으면 직계 자식의 합(FigCraft select.rs:66-79 — 고른 것마다 children 을 잇는다 · 리뷰3 B 연타가 겹마다 내려가게) */
+  const units = picked.flatMap((f) => [...f.children].filter((c) => c.id && c.matches('.frame-block, ' + SECTION_BLOCK_TYPE_SEL)));   // shortcut: 프레임 안 .row 는 안 센다 — 자유·스택 프레임 자식은 직속이다
+  return units.length ? _pickLayerUnits(units) : false;
+}
+function _selectParentLayer() {
+  const leaves = [...canvasEl.querySelectorAll(SECTION_BLOCK_TYPE_SEL_SELECTED)];
+  const picked = leaves.length ? leaves : _leafSelFrames();
+  if (!picked.length) return false;
+  const pars = [...new Set(picked.map((el) => _unitOfSel(el).parentElement?.closest('.frame-block:not([data-text-frame]), .section-block')).filter(Boolean))];
+  if (!pars.length) return false;
+  if (pars[0].classList.contains('section-block')) { window.selectSection?.(pars[0]); return true; }   // 섹션 = 맨 위 프레임 꼴(페이지 아님)
+  return _pickLayerUnits(pars.filter((p) => !p.classList.contains('section-block')));
 }
 /** 단일·다중선택 모두 커버. 중첩 프레임에서 «조상과 자식이 둘 다» 잡힐 때는 조상을 버린다(이중 이동 방지). */
 function _freeNudgeTargets() {
@@ -2821,12 +3035,18 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     if (document.querySelector('.gap-block.selected')) {
       mergeSelectedGaps();
+    } else if (document.querySelector('.table-block.selected .tb-table > thead th.cell-selected')) {
+      /* 0.9.14 표 6단계 — 헤더 칸 합치기/풀기(mergedHeaderCols · table-cell-select.js) */
+      window.tblHeaderMergeToggle?.(document.querySelector('.table-block.selected'));
     } else if (document.querySelector('.table-block .tb-table td.cell-selected')) {
       /* #5-b 테이블 바디셀 병합 (table-cell-select.js) */
       window.mergeSelectedCells?.();
-    } else if (window.grdMergeAction?.(document.querySelector('#canvas .grid-block.selected'))) {
-      /* ★t2-04 그리드 셀 병합/해제 — 범위 2칸+ = 병합 · 합친 칸 = 해제(메뉴와 같은 문). 섹션보다 앞(좁은 대상이 먼저). */
-      window.grdMergeToggle?.(document.querySelector('#canvas .grid-block.selected'));
+    } else if (document.querySelector('#canvas .grid-block.selected') && !document.querySelector('#canvas .section-block.multi-selected')) {
+      /* ★t2-04 그리드 셀 병합/해제 — 범위 2칸+ = 병합 · 합친 칸 = 해제(메뉴와 같은 문). 섹션보다 앞(좁은 대상이 먼저).
+         ★278행 — 그리드 맥락이면 할 게 없어도 여기서 끝낸다(섹션 합치기로 새지 않게 · 조용한 무동작 대신 이유). */
+      const g = document.querySelector('#canvas .grid-block.selected');
+      if (window.grdMergeAction?.(g)) window.grdMergeToggle?.(g);
+      else window.showToast?.('합칠 칸 범위가 없어요 — 칸을 끌어 두 칸 이상 골라 주세요');
     } else if (_fgPickHost() && window.frameGridPickedRange?.(_fgPickHost())) {
       /* 13249 ⑤ — 새 그리드 칸 범위(2칸+) = 범위 통째 병합 · 패널 «칸 합치기»(prop-frame.js:936)와 같은 문 · 이력 한 칸 */
       const h = _fgPickHost(), R = window.frameGridPickedRange(h);
@@ -2957,12 +3177,8 @@ document.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
       /* ★그리드 «줄» 복사 (티켓 ⑤) — 그리드 블럭 하나만 골라져 있고 그 안에 줄 선택이 있을
          때만 참을 돌려준다. 그 밖엔 거짓이라 아래 블록 복사가 종전대로 돈다(판정은 prop-grid.js). */
-      if (window.frameGridCopyCells?.()) return;   // 프레임 그리드 칸 범위(frame-grid.js · P2 B4b) — 칸만 골라졌을 때만 참
-      if (window.grdCopyRange?.()) return;   // ★t3-04 U2b — 칸 범위가 있을 때만 참(prop-grid.js)
-      if (_copyGridImgLineAsAsset()) return;   // ★t13A-01 — 그림 줄 하나 = 에셋 클립 + 줄 클립
-      if (window.grdCopySelectedLines?.()) return;
-      copySelected();
-      _markImgEditCopy();
+      _keyCopyAt = Date.now();   // ★t13G-01 ③ — 뒤따르는 네이티브 copy(메뉴 role)가 «한 번 더» 안 하게
+      _appCopy();
       return;
     }
     if (e.key === 'v') {
@@ -2970,16 +3186,8 @@ document.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
       /* ★그리드 «줄» 붙여넣기 (티켓 ⑤) — 줄 클립보드가 비어 있거나 대상이 아니면 거짓이라
          아래 섹션/스크래치 붙여넣기가 종전대로 돈다. */
-      if (window.frameGridPasteCells?.()) return;   // 프레임 그리드 칸 범위 클립이 최신 + 칸 하나 골랐을 때만 참(frame-grid.js · P2 B4b)
-      if (window.grdPasteRange?.(e)) return;   // ★t3-04 U2b — 범위 클립이 최신일 때만 참(prop-grid.js · e = 맥 Control+v 무장 0 판정)
-      if (window.grdPasteLines?.()) return;
-      /* ★누가 최신인지는 여기(keydown)서 못 정한다 — OS 클립보드 «내용»은 뒤따르는 paste 이벤트에만 실려 온다.
-         그래서 언제나 paste 이벤트에 양보하고(scratch-pad 가 clipboardPrefersInternal 로 가른다),
-         그쪽이 이미지를 안 받았을 때만 고디터 안 붙여넣기를 한다. (옛 판: 시각만 보고 여기서 바로 붙였다) */
-      setTimeout(() => {
-        if (window._scratchJustHandledPaste) { window._scratchJustHandledPaste = false; return; }
-        pasteClipboard();
-      }, 30);
+      _keyPasteAt = Date.now();   // ★t13G-01 ③ — 뒤따르는 네이티브 paste 는 아래 처리기가 «한 번 더» 안 붙인다
+      _appPaste(e);
       return;
     }
     if (e.key === 'x' && !e.shiftKey) {
@@ -2992,11 +3200,11 @@ document.addEventListener('keydown', e => {
          ★왜 여기서 묻나 — 이 갈래가 ⌘X 를 받아 preventDefault 해 버리므로, 스크래치가 keydown 을
            따로 들어도 네이티브 cut 이벤트가 안 온다(실측 cutEvt 0). «양보»만이 길이다.
          ★선례 = 바로 위 그리드 줄(`if (window.grdPasteLines?.()) return;`) — 같은 꼴로 맞췄다. */
+      _keyCutAt = Date.now();   // ★157 — 뒤따르는 네이티브 cut(메뉴 role)이 «한 번 더» 안 하게
       if (window.scratchCutSelected?.()) { e.preventDefault(); return; }
       if (window.grdRangeBlocksKey?.(e)) return;   // ★t3-04 U2b D4 — 칸 범위가 살아 있으면 삼키고 알림(prop-grid.js)
       e.preventDefault();
-      if (!_copyGridImgLineAsAsset()) copySelected();   // ★t13A-01 — 그림 줄이면 그림만 담고, 지우기는 아래 줄 지우기 그대로
-      deleteSelectedFromCanvas({ isCut: true });   // [#16-DEL] ⌘X=이동 ⇒ ⛔스크래치를 안 건드린다
+      _appCut();   // 몸 = 메뉴 길(cut 처리기)과 한 벌
       return;
     }
     if (e.key === 'd') {
@@ -3013,17 +3221,17 @@ document.addEventListener('keydown', e => {
     if (e.code === 'BracketLeft') {
       if (document.querySelector('.text-block.editing')) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
-      if (window.scratchLayerOrder?.('up')) { e.preventDefault(); return; }
+      if (window.scratchLayerOrder?.('up', e.shiftKey)) { e.preventDefault(); return; }
       e.preventDefault();
-      moveSelectedBlocks('up');
+      if (!_zKey('up', e)) moveSelectedBlocks('up', e.shiftKey);
       return;
     }
     if (e.code === 'BracketRight') {
       if (document.querySelector('.text-block.editing')) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
-      if (window.scratchLayerOrder?.('down')) { e.preventDefault(); return; }
+      if (window.scratchLayerOrder?.('down', e.shiftKey)) { e.preventDefault(); return; }
       e.preventDefault();
-      moveSelectedBlocks('down');
+      if (!_zKey('down', e)) moveSelectedBlocks('down', e.shiftKey);
       return;
     }
     // wrapInFrame (기본: ⌘⌥G, IME 처리로 e.key === '©' 도 매칭)
@@ -3163,6 +3371,7 @@ document.addEventListener('keydown', e => {
               fr.style.backgroundColor = hex;
               fr.dataset.bg = hex;
               window.syncFrameBgVars?.(fr);
+              window.__gdTextTone?.syncFrameTextTone?.(fr);   // FRAME-TEXT-AUTO-TONE ⓐ 스포이트
               changed++;
             });
             if (changed) { window.pushHistory?.('프레임 배경 추출'); window.scheduleAutoSave?.(); }
@@ -3309,6 +3518,9 @@ document.addEventListener('keydown', e => {
       return;
     }
     if (window.grdClearRange?.()) return;   // ★t3-04 U2b — 첫 Esc 는 칸 범위만 푼다(다음 Esc 는 아래 규칙 그대로)
+    /* 0.9.14 표 S4 — 첫 Esc 는 표 칸(본문·헤더) 고르기만 풀고 블럭 패널로(그리드 칸 범위와 같은 규칙) */
+    const _tblEsc = document.querySelector('.table-block.selected .tb-table .cell-selected');
+    if (_tblEsc) { const _tb = _tblEsc.closest('.table-block'); window.tblClearSelection?.(); window.showTableProperties?.(_tb); return; }
     /* ★0918 grid «상위 선택»(피그마식): 그리드의 줄/칸이 선택돼 있으면 첫 Esc 는 줄 선택만 풀고
        블럭 선택은 유지한다(이 상태의 Backspace = 블럭 삭제). 한 번 더 Esc 면 전체 해제. */
     const _gridSelEsc = document.querySelector('.grid-block.selected');
@@ -3317,50 +3529,13 @@ document.addEventListener('keydown', e => {
       window.showGridProperties?.(_gridSelEsc, null);
       return;
     }
+    if (window.cvbClearCardSel?.()) return;   // 0.9.14 C1 — 첫 Esc 는 고른 카드만 푼다(블럭은 남음)
     if (window.lnEscLine?.()) return;   // ★BT2 D10 — 말풍선·챗도 «줄 선택만» 먼저 푼다(그리드와 같은 규칙)
     if (window.frameGridEscUp?.()) return;   // 대조표 ⑶(#9 · 지디 261207) — 새 그리드도 한 겹씩: 블럭 → 칸 → 그리드 → 풂(옛 :3487-3501 와 같은 결)
     deselectAll();
   }
 
-  /* ⚠️이 갈래는 도달하지 않는다 — :2510 metaKey 블록의 :2631/:2639 가 먼저 잡고 return 한다.
-     행위 증거: 히스토리 '레이어 순서'가 앱에서 0회. 실제 이름은 '뒤로 보내기/앞으로 가져오기'.
-     261021 — 지디가 이 갈래를 «살아 있다»고 읽어 a2 발주서 전제를 틀렸다. ⛔지우는 것은 별건(도달 불가 전수 미측정). */
-  // Cmd/Ctrl + [ / ] : free 모드 frame 안의 selected 블록 z-order 변경
-  // Shift 조합 시 맨 앞/뒤로. stack(flow) 모드는 영향 X (free 자식만).
-  if ((e.metaKey || e.ctrlKey) && (e.key === '[' || e.key === ']')) {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
-    const sel = document.querySelector(
-      '.text-block.selected, .asset-block.selected, .gap-block.selected, ' +
-      '.icon-circle-block.selected, .table-block.selected, .label-group-block.selected, ' +
-      '.graph-block.selected, .divider-block.selected, .bridge-block.selected, .grid-block.selected, .infocard-block.selected, .innercard-block.selected, .modal-block.selected, .qa-block.selected, ' +
-      '.icon-text-block.selected, .canvas-block.selected, .banner02-block.selected, .comparison-block.selected, .mockup-block.selected, ' +
-      '.icon-block.selected, .vector-block.selected, .step-block.selected, .shape-block.selected'
-    );
-    if (!sel) return;
-    // selected의 z-order 단위 = free frame의 직속 자식까지 거슬러 올라간 wrapper
-    const freeFrame = sel.closest('.frame-block[data-free-layout]');
-    if (!freeFrame) return;
-    let wrapper = sel.closest('.row') || sel;
-    while (wrapper && wrapper.parentElement !== freeFrame) wrapper = wrapper.parentElement;
-    if (!wrapper) return;
-
-    e.preventDefault();
-    window.pushHistory?.('레이어 순서');
-    const forward = e.key === ']';
-    const toEnd = e.shiftKey;
-    if (forward && toEnd) {
-      freeFrame.appendChild(wrapper);                      // 맨 위로
-    } else if (!forward && toEnd) {
-      freeFrame.insertBefore(wrapper, freeFrame.firstChild); // 맨 아래로
-    } else if (forward && wrapper.nextElementSibling) {
-      freeFrame.insertBefore(wrapper.nextElementSibling, wrapper); // 한 단계 위
-    } else if (!forward && wrapper.previousElementSibling) {
-      freeFrame.insertBefore(wrapper, wrapper.previousElementSibling); // 한 단계 아래
-    }
-    window.scheduleAutoSave?.();
-    window.buildLayerPanel?.();
-    return;
-  }
+  /* ⚰️옛 «Cmd/Ctrl + [ / ]» 핸들러(⇧ = 맨 앞/뒤 · 자유 프레임 자식만) — 앞 metaKey 블록이 먼저 잡아 도달 불가였다. IAL-02(0.9.13 187행)에서 걷고 ⇧ 뜻은 moveSelectedBlocks(direction, toEnd) 로 옮겼다. */
 
   /* ★T-102 — 화살표키는 «고른 블럭» 것이다. 예전엔 이 자리가 비어 있어서
      브라우저 기본동작이 #canvas-wrap 을 밀었다 — 방금 고른 것이 화면 밖으로 나갔다.
@@ -3402,15 +3577,30 @@ document.addEventListener('keydown', e => {
             m.dataset.offsetY = String(ny);
           });
           const _m0 = _movers[0];
-          const _xNum = document.getElementById('txt-x-number') || document.getElementById('lg-x-number');
-          const _yNum = document.getElementById('txt-y-number') || document.getElementById('lg-y-number');
-          if (_xNum) _xNum.value = Math.round(parseFloat(_m0.style.left) || 0);
-          if (_yNum) _yNum.value = Math.round(parseFloat(_m0.style.top)  || 0);
+          /* 192 ⑤(미카사 9판) — 떠 있는 것은 패널 X/Y 를 공용 한 길로(도형·에셋·아이콘·벡터·프레임·표… · 옛 판은 txt-/lg- 칸만 고쳐 다시 골라야 바뀜) */
+          if (window.OverlayFloat?.isFloat?.(_m0)) window.OverlayFloat.syncPanelXY(_m0);
+          else {
+            const _xNum = document.getElementById('txt-x-number') || document.getElementById('lg-x-number');
+            const _yNum = document.getElementById('txt-y-number') || document.getElementById('lg-y-number');
+            if (_xNum) _xNum.value = Math.round(parseFloat(_m0.style.left) || 0);
+            if (_yNum) _yNum.value = Math.round(parseFloat(_m0.style.top)  || 0);
+          }
           window.scheduleAutoSave?.();
         }
         if (!_gapFall) return;
       }
     }
+  }
+
+  /* t13B-03 R2 — Enter = 직계 자식 · ⇧Enter·\ = 부모(위 _selectChildLayers 머리말). 못 고르면(글자 하나 등) 아래 옛 Enter(글자 편집)로 흘린다. */
+  if ((e.code === 'Enter' || e.code === 'NumpadEnter' || (e.code === 'Backslash' && !e.shiftKey)) && !e.metaKey && !e.ctrlKey && !e.altKey && !e.isComposing) {
+    const _t = e.target;
+    const _typing = _t && (_t.tagName === 'INPUT' || _t.tagName === 'TEXTAREA' || _t.tagName === 'SELECT' || _t.isContentEditable);   // 글 편집 중 = 초점이 contentEditable(핸들러 첫 문장도 막는다)
+    /* ★리뷰 261126(지디 76) ⑤ — 단추·레이어 줄(role=button) 초점의 Enter 는 그 단추 몫이다(레이어 줄 Enter = 그 줄 클릭 → 여기서 한 겹 더 내려가 두 겹이 됐다) · 이미 먹힌 키도 안 본다 */
+    /* ★리뷰2(지디 76) ① — 레이어 줄(.layer-item·.layer-row-header · role=button)은 빼고 본다: 그 줄은 이미 골라진 블럭이면 Enter 를 안 먹고(layer-panel-items _rowKey) 여기로 넘긴다 */
+    const _b = _t?.closest?.('button, a[href], [role="button"], [role="menuitem"], [role="option"]');
+    const _btn = e.defaultPrevented || (!!_b && !_b.matches('.layer-item, .layer-row-header'));
+    if (!_typing && !_btn && ((e.code === 'Backslash' || e.shiftKey) ? _selectParentLayer() : _selectChildLayers())) { e.preventDefault(); return; }
   }
 
   // 블록 추가 단축키: addGap/addText/addAsset (사용자 설정 가능, 기본 G/T/A — IME 안전: e.code 사용)
@@ -4185,6 +4375,7 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
       ssRowsToRemove.forEach(r => r.remove());
       // 일반 블록 삭제
       const rowsToRemove = new Set();
+      const _kidBoxes = new Set();   // 0.9.14 294 미카사 32판 ◑7 — 자식을 지워 비워진 그릇은 아래에서 걷는다(그리드 외곽선 바닥 두 겹 · margin 남음)
       allSelBlocks.forEach(block => {
         // mockup 블록: 연결된 숨김 섹션 복원
         if (block.classList.contains('mockup-block')) {
@@ -4219,10 +4410,12 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
             let _unit = block;
             if (!(_fb && _kidsBox.contains(_fb))) { while (_unit.parentElement && _unit.parentElement !== _kidsBox) _unit = _unit.parentElement; }
             rowsToRemove.add(_unit);   // 줄과 같은 «지울 단위» 묶음으로 — 새 삭제문을 안 늘린다(scratch-section-delete D14 래칫)
+            _kidBoxes.add(_kidsBox);
           } else if (row && !(_frameBetween && row.contains(_frameBetween))) rowsToRemove.add(row); else block.remove();
         }
       });
       rowsToRemove.forEach(r => r.remove());
+      _kidBoxes.forEach(b => window.pruneGridKidsBox?.(b));   // 비었을 때만 걷음(grid-children.js · 그리드 외곽선 키가 있으면 다시 그림) · pushHistory «앞»
       /* 비워진 그릇 걷기 — 위에서 잡아 둔 후보 중 «이제 알맹이가 하나도 없는» 것만.
          ★중첩도 한 번에 닫힌다: 바깥 자유배치 프레임도 후보에 있고, 그 안에 남은 것이
            빈 텍스트래퍼뿐이면 SECTION_BLOCK_TYPE_SEL 이 아무것도 못 찾아 줄째 사라진다.
@@ -4595,6 +4788,7 @@ function clearSelectionMarks(root) {
   canvas.querySelectorAll('.grb-pie-cell-selected').forEach(el => el.classList.remove('grb-pie-cell-selected'));
   // ★1017t1f5 — 꺾은선 «값 라벨 선택» 마커도 같은 자리에서 해제 (drag-utils.js grbVLabelPick 와 짝 · 같은 까닭)
   canvas.querySelectorAll('.grb-vlabel-cell-selected').forEach(el => el.classList.remove('grb-vlabel-cell-selected'));
+  canvas.querySelectorAll('.cvb-cell-selected').forEach(el => { el.classList.remove('cvb-cell-selected'); if (!el.classList.length) el.removeAttribute('class'); });   // 0.9.14 C1 — 카드 «고른 카드» 표식(canvas-block.js cvbCardPick 과 짝 · 상태는 이 표식 하나뿐)
   // ★0918 grid: 마커만 지우고 «모델»(활성줄 WeakMap)을 두면, 블럭으로 다시 골랐을 때 옛 줄이 살아나
   //   Backspace 가 줄 삭제 분기로 새서 블럭이 안 지워졌다. 블럭을 떠나면 줄 선택도 해제한다.
   window.grdClearAllActiveLines?.(canvas);
@@ -4682,7 +4876,35 @@ function deselectAll() {
    블록 순서 이동 — Cmd+[ (위) / Cmd+] (아래)
    이동 단위: section-inner 또는 frame-block 직속 .row / .gap-block
 ═══════════════════════════════════ */
-function moveSelectedBlocks(direction) {
+/* ★371 ZORDER-BRACKET-IN-SECTION-01(지디 판정 ㉮ 261203) — ⌘[ ] 앞에서 «흐름 블럭 그리는 층» 갈래를 먼저 묻는다. 참 = 여기서 끝.
+   흐름 블럭이 섹션 직속 떠 있는 것과 «겹치면»(가로·세로 ≥1px) 흐름 자리 그대로 층만 한 칸 · ⌘⌥ = 섹션 안 맨 앞/맨 뒤. 겹친 게 없으면 거짓(moveSelectedBlocks 흐름 갈래 그대로 · ial-02 T2 · bracket-reorder).
+   ★리뷰 r1 H2 — 고른 블럭의 «평소 옮김 단위»(moveSelectedBlocks getUnit · 고른 프레임)가 .section-inner 직속일 때만 탄다(스택 프레임 자식·중첩 프레임·합친 본문·자유배치 자식은 거짓).
+   ★moveSelectedBlocks 는 371 전 그대로(scratch-layer-order U0) — ⇧(IAL-02 흐름 끝까지)·떠 있는 것 갈래는 이 갈래를 안 탄다. 층 정본 = js/overlay-float.js */
+function _zKey(direction, e) {
+  const _OF = window.OverlayFloat, sectionEnd = !!e.altKey;
+  if (!_OF?.planFlowLayer || (e.shiftKey && !sectionEnd)) return false;
+  if (document.querySelector('.section-block > :not(.section-inner) .selected, .section-block > .selected:not(.section-inner)')) return false;   // 떠 있는 것이 골라졌다 = moveSelectedBlocks 떠 있는 갈래
+  const picked = [...document.querySelectorAll('.section-block > .section-inner .selected')].filter(x => !x.querySelector('.selected'));
+  const unitOf = b => b.classList.contains('gap-block') ? (b.parentElement?.matches('.section-inner, .frame-block, .section-merged-part') ? b : b.closest('.row'))
+    : (b.classList.contains('frame-block') && !b.dataset.textFrame) ? b : b.closest('.row, .frame-block[data-text-frame]');
+  const units = [...new Set(picked.map(unitOf))];
+  if (!units.length || !units.every(u => u?.parentElement?.matches('.section-block > .section-inner'))) return false;
+  const plans = units.map(u => [u, _OF.planFlowLayer(u, direction, sectionEnd)]);
+  if (plans.some(([, p]) => p === null)) return false;
+  const go = plans.filter(([, p]) => p !== 'end');
+  if (!go.length) { window.showToast?.(direction === 'up' ? '이미 맨 뒤예요' : '이미 맨 앞이에요'); return true; }
+  window.ensureHistoryCheckpoint?.('이동 전');
+  go.forEach(([u, p]) => _OF.setFlowLayer(u, p));
+  pushHistory(sectionEnd ? (direction === 'up' ? '맨 뒤로 보내기' : '맨 앞으로 가져오기') : (direction === 'up' ? '뒤로 보내기' : '앞으로 가져오기'));
+  window.buildLayerPanel?.();
+  picked.forEach(b => { if (!b.isConnected) return; b.classList.add('selected'); if (b._layerItem) { b._layerItem.classList.add('active'); b._layerItem.style.background = 'var(--ui-bg-card)'; } });
+  window.scheduleAutoSave?.();
+  return true;
+}
+
+function moveSelectedBlocks(direction, toEnd = false) {
+  /* ★IAL-02(0.9.13 187행 · 현빈 승인 261122) — toEnd(⇧⌘[ / ⇧⌘]) = 한 칸이 아니라 «끝까지»(맨 뒤로 보내기 / 맨 앞으로 가져오기 · Figma 같은 키).
+     옛 ⇧ 갈래(아래 «도달 불가» 핸들러)는 이 앞 갈래가 먼저 잡아 한 번도 안 돌았다 ⇒ 걷고 이 살아 있는 길 세 갈래(㈎㈏ · 프레임 · 흐름)에 같은 뜻으로. */
   /* ★«겹친 것들»의 레이어 순서 — 현빈 2026-09-30 「겹친 요소 간 레이어 순서 변경(⌘[ , ⌘])」.
    * ══ 왜 여기가 «맨 앞»인가 ════════════════════════════════════════════════
    *   겹치는 블록은 흐름에 없다. 둘 중 하나다 —
@@ -4720,6 +4942,8 @@ function moveSelectedBlocks(direction) {
     }
     return null;
   };
+  /* ★IAL-03 ① — 흐름 사이에 낀 떠 있는 상자는 겹침 순서를 바꾸기 «전»에 섹션 직속으로(화면 자리 그대로 · overlay-float rehomeStrayFloat) */
+  document.querySelectorAll('.selected').forEach(el => { const pe = window.OverlayFloat?.posElOf?.(el); if (pe) window.OverlayFloat.rehomeStrayFloat?.(pe); });
   const _stackUnits = [];
   document.querySelectorAll('.selected').forEach(el => {
     if (el.querySelector('.selected')) return;   // ② 안쪽에 더 깊은 선택이 있다 — 바깥(부모 프레임·섹션)은 단위가 아니다
@@ -4731,24 +4955,25 @@ function moveSelectedBlocks(direction) {
     // 섞여 있으면(다른 섹션 · 그룹 안팎) 아무것도 하지 않는다 — 흐름 갈래와 같은 규칙
     if (!fContainer || !_stackUnits.every(u => u.parentElement === fContainer)) return;
     const fSibs = [...fContainer.children].filter(c => !!_stackUnitOf(c));
-    if (fSibs.length < 2) return;                    // 혼자면 겹칠 상대가 없다
+    if (fSibs.length < 2) { window.showToast?.('겹친 상대가 없어 순서를 바꿀 수 없어요'); return; }   // 혼자면 겹칠 상대가 없다 · IAL-03 ③ 알림
     _stackUnits.sort((a, b) => fSibs.indexOf(a) - fSibs.indexOf(b));
     const fIds = _stackUnits.map(u => u.id).filter(Boolean);
     if (direction === 'up') {
       const firstIdx = fSibs.indexOf(_stackUnits[0]);
-      if (firstIdx <= 0) return;                     // 이미 맨 뒤(가장 아래)
+      if (firstIdx <= 0) { window.showToast?.('이미 맨 뒤예요'); return; }   // 이미 맨 뒤(가장 아래) · IAL-03 ③
       window.ensureHistoryCheckpoint?.('이동 전');
-      fSibs[firstIdx - 1].before(..._stackUnits);
+      (toEnd ? fSibs[0] : fSibs[firstIdx - 1]).before(..._stackUnits);
     } else {
       const lastIdx = fSibs.indexOf(_stackUnits[_stackUnits.length - 1]);
-      if (lastIdx >= fSibs.length - 1) return;        // 이미 맨 앞(가장 위)
+      if (lastIdx >= fSibs.length - 1) { window.showToast?.('이미 맨 앞이에요'); return; }   // 이미 맨 앞(가장 위) · IAL-03 ③
       window.ensureHistoryCheckpoint?.('이동 전');
       const marker = document.createComment('mv-stack');
-      fSibs[lastIdx + 1].after(marker);
+      (toEnd ? fSibs[fSibs.length - 1] : fSibs[lastIdx + 1]).after(marker);
       _stackUnits.forEach(u => marker.before(u));
       marker.remove();
     }
-    pushHistory(direction === 'up' ? '뒤로 보내기' : '앞으로 가져오기');
+    if (!toEnd) pushHistory(direction === 'up' ? '뒤로 보내기' : '앞으로 가져오기');   // 한 칸 이름 = 스크래치 갈래 이름(scratch-layer-order U5 가 이 꼴을 읽는다)
+    else pushHistory(direction === 'up' ? '맨 뒤로 보내기' : '맨 앞으로 가져오기');   // IAL-02 ⇧
     window.buildLayerPanel?.();
     // buildLayerPanel 이 패널을 다시 그린다 — 선택을 되살린다(흐름 갈래와 같은 뒷정리)
     fIds.forEach(id => {
@@ -4784,11 +5009,11 @@ function moveSelectedBlocks(direction) {
     if (direction === 'up') {
       if (idx <= 0) return;
       window.ensureHistoryCheckpoint?.('이동 전');
-      containerItems[idx - 1].before(selFrame);
+      (toEnd ? containerItems[0] : containerItems[idx - 1]).before(selFrame);
     } else {
       if (idx >= containerItems.length - 1) return;
       window.ensureHistoryCheckpoint?.('이동 전');
-      containerItems[idx + 1].after(selFrame);
+      (toEnd ? containerItems[containerItems.length - 1] : containerItems[idx + 1]).after(selFrame);
     }
     pushHistory(direction === 'up' ? '프레임 위로 이동' : '프레임 아래로 이동');
     window.buildLayerPanel?.();
@@ -4844,13 +5069,13 @@ function moveSelectedBlocks(direction) {
     const firstIdx = containerItems.indexOf(units[0]);
     if (firstIdx <= 0) return; // 이미 맨 위
     window.ensureHistoryCheckpoint?.('이동 전');
-    const pivot = containerItems[firstIdx - 1]; // 선택 그룹 바로 위 아이템
+    const pivot = toEnd ? containerItems[0] : containerItems[firstIdx - 1]; // 선택 그룹 바로 위 아이템(⇧ = 맨 위)
     pivot.before(...units); // pivot 앞에 units 통째로 삽입 (순서 유지)
   } else {
     const lastIdx = containerItems.indexOf(units[units.length - 1]);
     if (lastIdx >= containerItems.length - 1) return; // 이미 맨 아래
     window.ensureHistoryCheckpoint?.('이동 전');
-    const pivot = containerItems[lastIdx + 1]; // 선택 그룹 바로 아래 아이템
+    const pivot = toEnd ? containerItems[containerItems.length - 1] : containerItems[lastIdx + 1]; // 선택 그룹 바로 아래 아이템(⇧ = 맨 아래)
     // pivot 뒤에 units 순서 유지하며 삽입: 마커로 삽입 위치 고정
     const marker = document.createComment('mv');
     pivot.after(marker);
@@ -4961,14 +5186,39 @@ document.querySelectorAll('.section-block').forEach(sec => {
 const _EMPTY_CLICK_IDS = ['canvas-wrap', 'canvas-scaler', 'canvas'];
 let _canvasDownTarget = null, _clickStartedOffEmpty = false;
 const _canvasWrapEl = document.getElementById('canvas-wrap');
-_canvasWrapEl.addEventListener('mousedown', e => { _canvasDownTarget = e.target; }, true);
+let _canvasDownXY = null;
+_canvasWrapEl.addEventListener('mousedown', e => { _canvasDownTarget = e.target; _canvasDownXY = [e.clientX, e.clientY]; }, true);
 _canvasWrapEl.addEventListener('click', () => {
   _clickStartedOffEmpty = !!_canvasDownTarget && !_EMPTY_CLICK_IDS.includes(_canvasDownTarget.id);
   _canvasDownTarget = null;
 }, true);
+/* SEC-SELECT-HITSTRIP-01(0.9.13 208행 · 현빈 GO 261123) — 섹션 «바깥» 경계 띠(화면 px)를 누르면 그 섹션을 고른다(위·아래·왼·오른).
+   좌우 패딩 0 섹션은 블럭이 가장자리까지라 안쪽엔 섹션을 집을 곳이 없다 ⇒ 캔버스 여백 쪽에서 집는다.
+   ★«빈 곳 클릭»일 때만 본다 — 섹션 안 클릭은 이 길에 안 온다(블럭·섹션 바인더가 먼저 받는다) ⇒ 안쪽은 늘 블럭이 이긴다 · 블럭 클릭·끌기 무변.
+   ⛔CSS 띠(의사요소)로 안 한 까닭: 섹션마다 z-index 2 쌓임 맥락이라 아래 섹션의 띠가 위 섹션 «안쪽» 아래 가장자리 블럭을 덮는다. */
+const SEC_HITSTRIP_PX = 8;      // 경계 밖 과녁 폭(화면 px · 줌 무관)
+const SEC_HITSTRIP_MOVE = 4;    // 누른 뒤 이만큼 넘게 움직였으면 클릭이 아니라 끌기
+function sectionAtHitStrip(x, y) {
+  let best = null, bestD = Infinity;
+  for (const sec of document.querySelectorAll('#canvas > .section-block')) {
+    const r = sec.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+    const dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+    const d = Math.max(dx, dy);
+    if (d > 0 && d <= SEC_HITSTRIP_PX && d < bestD) { best = sec; bestD = d; }
+  }
+  return best;
+}
+window.sectionAtHitStrip = sectionAtHitStrip;
 _canvasWrapEl.addEventListener('click', e => {
   if (_clickStartedOffEmpty) return;
-  if (_EMPTY_CLICK_IDS.includes(e.target.id)) deselectAll();
+  if (!_EMPTY_CLICK_IDS.includes(e.target.id)) return;
+  const moved = _canvasDownXY && Math.hypot(e.clientX - _canvasDownXY[0], e.clientY - _canvasDownXY[1]) > SEC_HITSTRIP_MOVE;
+  _canvasDownXY = null;
+  const sec = !moved && !document.body.classList.contains('preview-mode') ? sectionAtHitStrip(e.clientX, e.clientY) : null;
+  if (sec) { selectSectionWithModifier(sec, e); return; }
+  deselectAll();
 });
 
 /* ── 트랙패드 제스쳐: 핀치(ctrl+wheel)=줌, 두손가락 드래그(wheel)=팬 ── */
@@ -4977,7 +5227,8 @@ _canvasWrapEl.addEventListener('click', e => {
   if (!wrap) return;
   const zoomAcc = { notches: 0, pinch: 0 };   // [M67] 마우스 노치 «개수» / 트랙패드 «연속량» 따로
   let timer = null;
-  wrap.addEventListener('wheel', (e) => {
+  function onWheel(e) {
+    if (!e.cancelable) window.__wheelNonCancelable = (window.__wheelNonCancelable || 0) + 1;   // 191 진단(조용 · 관리자 콘솔에서 읽음): 막을 수 없는 휠(관성) 수
     if (document.body.classList.contains('preview-mode')) return;
     if (e.ctrlKey) {
       // 핀치/휠 = 줌
@@ -5012,7 +5263,10 @@ _canvasWrapEl.addEventListener('click', e => {
          ⛔여기서 «직접» 부르지 않는다: 휠은 프레임마다 오고 updateNotchPosition 은 gBCR 을 읽는다. */
       scheduleNotchUpdate();
     }
-  }, { passive: false });
+  }
+  wrap.addEventListener('wheel', onWheel, { passive: false });
+  /* 375 덤 — 손잡이 고정층(#ss-handles-overlay · canvas-wrap 밖)에 떨어진 휠도 같은 팬·줌(안 그러면 손잡이 위 스크롤 = 아무 일 0) · 층은 pointer-events:none 이라 손잡이 위만 온다 */
+  document.getElementById('ss-handles-overlay')?.addEventListener('wheel', onWheel, { passive: false });
 })();
 
 
@@ -5572,7 +5826,10 @@ window.applyZoom = applyZoom;
 window.getPanOffset = () => ({ x: panOffsetX, y: panOffsetY });
 window.setPanOffset = (x, y) => { panOffsetX = x; panOffsetY = y; _applyScalerTransform(); scheduleNotchUpdate(); };
 window.toggleAllSections = toggleAllSections;
-window.switchToTab = switchToTab;
+{ const early = window.switchToTab?.pending;   // 240 — index.html 의 부트 전 자리표시가 기억한 누름
+  window.switchToTab = switchToTab;
+  // 모듈이 다 돈 뒤(inspector.js 가 뒤에 실릴 수 있다 — prop-section 이 editor.js 를 먼저 끌어온다)
+  if (early) document.addEventListener('DOMContentLoaded', () => switchToTab(early), { once: true }); }
 window.initFileTabToggle = initFileTabToggle;
 window.rgbToHex = rgbToHex;
 window.bindSectionDelete  = bindSectionDelete;

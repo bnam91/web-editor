@@ -469,7 +469,7 @@ test('P11 단독 HTML — 핀 속성·자르기 규칙이 실리고 pin-peek 은
     /* ★blob URL 을 fetch 하지 않는다(인텔 1차: 하네스에서 «Failed to fetch» — exportHTMLFile 이 click 직후 revoke 한다).
        createObjectURL 에 넘어온 «Blob 자체»를 잡아 text() 로 읽는다. */
     const blobs = []; const o = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { blobs.push(b); return o(b); };
-    await window.exportHTMLFile();
+    await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile());
     const hb = blobs.filter(b => b && /text\/html/.test(b.type || '')).pop();
     const urls = blobs;
     const html = hb ? await hb.text() : '';

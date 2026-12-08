@@ -12,7 +12,7 @@
  *   E5 숨긴 채 저장 왕복 · E6 숨김 뒤 ✕ = 키 0·목록 복귀
  * ⛔고정 대기 0 — waitForFunction / expect.poll (dom-fixed-wait-census). */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect, settledRect } = require('./_root-harness.js');
 
 /* 장면: effects-glow.dom.spec.js setup 꼴 — [텍스트 eT 80px 파랑] [도형 eSh] */
 /* pageerror(bootApp) ＋ console.error 둘 다 모은다 */
@@ -49,7 +49,7 @@ const PANEL_OF = { eT: 'txt', eSh: 'shape' };
 const pick = async (page, id) => {
   await expect(async () => {
     await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), id);
-    const p = await page.evaluate((id) => { const q = document.getElementById(id).getBoundingClientRect(); return [q.left + 6, q.top + q.height / 2]; }, id);
+    const p = await waitStableRect(page, '#' + id).then((q) => [q.left + 6, q.top + q.height / 2]);
     await page.evaluate(() => { window.deselectAll?.(); ['txt', 'shape'].forEach(P => document.getElementById(`${P}-fx-section`)?.remove()); });
     await page.mouse.click(p[0], p[1]);
     await page.waitForFunction(([id, P]) => document.getElementById(id).classList.contains('selected') && !!document.getElementById(`${P}-fx-section`), [id, PANEL_OF[id]], { timeout: 3000 });
@@ -59,6 +59,7 @@ const pick = async (page, id) => {
 /* ★기대 바뀜(시안 v10 · 현빈 GO 261120) — 텍스트(P=txt)는 Effects ＋ 단추 → 종류 메뉴. 다른 패널은 옛 고르개 그대로 */
 const choose = async (page, P, key) => {
   if (await page.locator(`#${P}-fx-add-btn`).count()) { await page.click(`#${P}-fx-add-btn`); await page.click(`#${P}-fx-menu [data-fx="${key}"]`); return; }
+  await require('./_fx-add.js').openFxBody(page, P);   // ★기대 바뀜(C7 ④ · 13108 E1): 고르개 = 펼친 Effects 몸 안
   const sel = page.locator(`#${P}-fx-add`);
   await sel.scrollIntoViewIfNeeded();
   await sel.click();
@@ -66,7 +67,7 @@ const choose = async (page, P, key) => {
 };
 /** 진짜 마우스로 누른다(가운데). */
 const clickMid = async (page, css) => {
-  const p = await page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, css);
+  const p = await settledRect(page, css, { orNull: true }).then((q) => q && [q.left + q.width / 2, q.top + q.height / 2]);
   expect(p, `패널에 ${css}`).not.toBeNull();
   await page.mouse.click(p[0], p[1]);
 };
@@ -88,7 +89,7 @@ test('S1 텍스트 목록 = 반사·그림자·글로우·오블리크·자유�
   await expect(page.locator('#txt-shadow-section'), '옛 절 없음').toHaveCount(0);
   await expect(page.locator('#txt-shadow-controls'), '고르기 전엔 조절칸 0').toHaveCount(0);
   expect(await shKeys(page), '목록을 열기만 해선 안 붙는다').toEqual({});
-  await page.locator('#txt-fx-add-btn').click();   // ★기대 바뀜(시안 v10) — 메뉴를 «열기만»
+  await require('./_fx-add.js').openFxBody(page, 'txt');   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5 · comp2 63889aeca): 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add(같은 붙이기 배선) — 몸을 «펼치기만»
   expect(await shKeys(page)).toEqual({});
   expect(errs).toEqual([]);
 });
@@ -121,8 +122,8 @@ test('S3 조절칸을 바꾸면 그림이 바뀐다 — X 숫자칸 7 · Blur �
   await expect.poll(() => ts(page)).toContain('7px 2px 4px');
   expect((await shKeys(page)).shadowX).toBe('7');
   const before = (await shKeys(page)).shadowBlur;
-  const b = await page.locator('#txt-shadow-blur-slider').boundingBox();
-  await page.mouse.click(b.x + b.width * 0.9, b.y + b.height / 2);
+  /* 기대 바뀜(#181 · 현빈 12572 · 지디 ⓑ+ⓒ) — 늘 보이는 Blur 슬라이더 걷음 → 숫자 칸으로(칸 → 그림 뜻 그대로) */
+  const bn = page.locator('#txt-shadow-blur-number'); await bn.click(); await bn.fill('30'); await bn.press('Enter');
   await expect.poll(async () => (await shKeys(page)).shadowBlur).not.toBe(before);
   const blur = (await shKeys(page)).shadowBlur;
   await expect.poll(() => ts(page)).toContain(`7px 2px ${blur}px`);

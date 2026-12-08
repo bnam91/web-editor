@@ -105,7 +105,7 @@
 
   /** 숫자칸(패널 «높이») — 그 높이로 «핀 켜기 + 그 높이»(꺼져 있었으면 켠다) · 하한 = 손잡이와 같은 minH · 기록 한 걸음.
    *  돌려준다: 실제로 쓴 px(무변이면 그 값 · 못 쓰면 null). */
-  const MAX_H = 20000;   // shortcut: 손잡이엔 상한이 없다 — 오타(0 하나 더) 막는 안전값 · 큰 섹션 요구가 오면 올려라
+  const MAX_H = 5000;   // 325 HEIGHT-MAX-5000-01(현빈 11577) — 입력 상한(옛 20000) · 읽기는 안 깎음(옛 문서 5000 넘는 높이 = 바이트 그대로 · 고칠 때만 잘림) · 섹션 아래 손잡이도 이 수(325 덧 · section-bottom-handle onMove) · prop-section 칸 max 와 같은 수
   const minH = (sec) => (parseFloat(getComputedStyle(sec).paddingBottom) || 0) + 20;   // = section-bottom-handle.js pinMin
   function setHeight(sec, px) {
     const v = Math.round(Number(px));

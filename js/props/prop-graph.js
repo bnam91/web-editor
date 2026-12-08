@@ -1,14 +1,32 @@
 import '../graph-limits.js';   // side-effect import — window.GRAPH_LIMITS 를 «이 모듈보다 먼저» 싣는다(하네스·앱 같은 길, 로드 순서 의존 없음)
 import { propPanel, state } from '../globals.js';
-import { blockHeaderHTML, escHtml } from './_helpers.js';
-import { renderPanel, sec, expandSection } from './_panel-frame.js';
+import { blockHeaderHTML, escHtml, checkHTML, overlayToggleBtnHTML } from './_helpers.js';
+import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
+import { renderPanel, sec, expandSection, selectionColorsSectionHTML } from './_panel-frame.js';
+import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸 둘(라벨·숫자)
+import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from './color-picker.js';
+import { strokeSectionHTML, wireStrokeSection } from './_stroke-section.js';
+import { fillSectionHTML, wireFillSection, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
 import { isBlurIntoPanel, parkEditing } from './_text-selection.js';
 import { graphFieldShown } from '../canvas-contrast.js';   // E149 — 색 칸 «보일 값»의 한 자리
 import '../graph-radial.js';   // 프로토 Z6-B — 「방사형」 유형의 렌더 · 패널 절(window.renderGraphRadial · graphRadialSectionHTML · wireGraphRadialSection)
 import { FX_SHADOW_DEFAULTS, FX_SHADOW_RANGES } from '../effects-shadow.js';   // 1017t1f4 — 그림자 x/y/blur 값·범위의 임자(⛔새 수 0 — 그 쪽을 그대로 읽는다)
+import { fxAddOffHTML } from '../effects-registry.js';   // 224 — 붙일 효과 없음 = 비활성 «효과 추가…» 머리
+import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
+/* 표준 Typography 크기칸 하나(챗 선례 prop-chat.js) — 부위 이름은 칸 위 field-label. 숫자칸 id = <p>-size-number(부품 계약 _typo-section.js:216) */
+const _typoSize = (p, label, size, sizeMin, sizeMax) => `
+      <span class="prop-field-label">${label}</span>${buildTypographySectionHtml({
+        p, bare: true, size, sizeMin, sizeMax,
+        showFont: false, showWeight: false, showStyleGroup: false,
+        showLetterSpacing: false, showLineHeight: false, showHighlight: false,
+        omitHidden: true,
+      })}`;
 
 const { BAR_THICKNESS_MIN, BAR_THICKNESS_MAX, BAR_THICKNESS_DEFAULT, BAR_THICKNESS_V_MAX, LABEL_SIZE_DEFAULT, LABEL_SIZE_MIN, LINE_PADX_DEFAULT, PCT_SIZE_FACTOR, PIE_HOLE_MIN, PIE_HOLE_MAX, PIE_HOLE_DEFAULT, PIE_GAP, PIE_GAP_MIN, PIE_GAP_MAX, PIE_START_MIN, PIE_START_MAX, PIE_GROW_MAX, PIE_PULL_MAX, PIE_LEG_GAP_MIN, PIE_LEG_GAP_MAX, PIE_LEG_GAP_DEFAULT, SHAPE_SVG_MAX, SHAPE_FILL_MAX_DEFAULT, SHAPE_TRACK_OPACITY, SEG_GAP_DEFAULT, SEG_GAP_MIN, SEG_GAP_MAX } = window.GRAPH_LIMITS;   // js/graph-limits.js — 두께 한계의 한 자리
+/* ★표준 128 W2 — 늘 보이던 슬라이더 줄 → 표준 숫자 슬롯(layoutSlotNumberHTML · 옛 숫자칸 id·범위 그대로). 옛 줄의 설명 title 은 슬롯 줄에 그대로 단다. */
+const _numSlot = (o, title = '') => { const h = layoutSlotNumberHTML(o); return title ? h.replace('data-slot="number"', `data-slot="number" title="${title}"`) : h; };
 
 /* Bar Settings 절 — bar-h·bar-v·bar-pair 가 «한 마크업»을 공유한다(사본 금지, B7).
  * bar-pair 는 «바 색상» 줄을 뺀다 — Pair Settings 의 «색상 A»가 이미 id grb-bar 를 쓴다(중복 id 방지). */
@@ -22,11 +40,7 @@ const GR_OVERLAY_TOGGLES = [
 function overlayTogglesHTML(block) {
   return GR_OVERLAY_TOGGLES.map(t => `
       <div class="prop-row" title="${t.title}">
-        <span class="prop-label">${t.label}</span>
-        <label class="prop-toggle">
-          <input type="checkbox" id="${t.id}" ${block.dataset[t.key] === '1' ? 'checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
+        ${checkHTML({ id: `${t.id}`, label: `${t.label}`, checked: block.dataset[t.key] === '1' })}
       </div>`).join('');   // 격자선 색 줄(gridColorRowHTML)은 Fill 절로(right-panel-unify U5)
 }
 /* H7(현빈 2026-10-05) — 격자선 색 칸. 비어 있으면(키 없음) «지금 그려진» 색 = 블럭 글자색(currentColor) · 투명도 20(렌더 기본 그대로).
@@ -50,45 +64,18 @@ function gridColorRowHTML(block) {
  * 1012t1G2 — hideThickness: 모양(실루엣)이 켜지면 «두께» 줄을 뺀다(폭은 실루엣의 비가 정한다 — 두께 키는 안 지운다). */
 function barSettingsHTML({ chartType, barThickness, thicknessMax = BAR_THICKNESS_MAX, padX, itemGap, pctSize, pctMin, barColor, barAlpha, hideThickness = false, segGap = null, segWave = false }) {
   return {
-    size: hideThickness ? '' : `
-      <div class="prop-row">
-        <span class="prop-label">두께</span>
-        <input type="range" class="prop-slider" id="grb-bar-thickness-slider" min="${BAR_THICKNESS_MIN}" max="${thicknessMax}" step="2" value="${barThickness}">
-        <input type="number" class="prop-number" id="grb-bar-thickness-number" min="${BAR_THICKNESS_MIN}" max="${thicknessMax}" value="${barThickness}">
-      </div>`,
-    padding: `
-      <div class="prop-row">
-        <span class="prop-label">좌우패딩</span>
-        <input type="range" class="prop-slider" id="grb-padx-slider" min="0" max="80" step="4" value="${padX}">
-        <input type="number" class="prop-number" id="grb-padx-number" min="0" max="80" value="${padX}">
-      </div>
-`,
-    layout: `
-      <div class="prop-row">
-        <span class="prop-label">항목 간격</span>
-        <input type="range" class="prop-slider" id="grb-item-gap-slider" min="8" max="80" step="4" value="${itemGap}">
-        <input type="number" class="prop-number" id="grb-item-gap-number" min="8" max="80" value="${itemGap}">
-      </div>${segGap == null ? '' : `
-      <div class="prop-row" title="마디(비율별 조각) 사이 흰 틈(px)">
-        <span class="prop-label">마디 간격</span>
-        <input type="range" class="prop-slider" id="grb-seg-gap-slider" min="${SEG_GAP_MIN}" max="${SEG_GAP_MAX}" step="1" value="${segGap}">
-        <input type="number" class="prop-number" id="grb-seg-gap-number" min="${SEG_GAP_MIN}" max="${SEG_GAP_MAX}" value="${segGap}">
-      </div>
+    /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 두께·좌우패딩·항목 간격·마디 간격 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
+       두께·마디 간격 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 좌우패딩 = 패딩 슬롯 x 만 · 항목 간격 = 표준 Gap 슬롯 */
+    size: hideThickness ? '' : layoutSlotNumberHTML({ id: 'grb-bar-thickness-number', label: '두께', min: BAR_THICKNESS_MIN, max: thicknessMax, value: barThickness }),
+    padding: layoutPadSlotHTML({ xId: 'grb-padx-number', x: padX, max: 80 }),
+    layout: `${layoutGapSlotHTML({ id: 'grb-item-gap-number', value: itemGap, min: 8, max: 80 })}${segGap == null ? '' : `
+      ${layoutSlotNumberHTML({ id: 'grb-seg-gap-number', label: '마디 간격', min: SEG_GAP_MIN, max: SEG_GAP_MAX, value: segGap })}
       <div class="prop-row" title="마디 경계를 물결 모양으로(흰 틈이 같은 두께로 물결친다)">
-        <span class="prop-label">경계 물결</span>
-        <label class="prop-toggle">
-          <input type="checkbox" id="grb-seg-wave-toggle" ${segWave ? 'checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
+        ${checkHTML({ id: 'grb-seg-wave-toggle', label: '경계 물결', checked: segWave })}
       </div>`}
 `,
-    typography: `
-      <div class="prop-row">
-        <span class="prop-label">숫자 크기</span>
-        <input type="range" class="prop-slider" id="grb-pct-size-slider" min="${pctMin}" max="120" step="2" value="${pctSize}">
-        <input type="number" class="prop-number" id="grb-pct-size-number" min="${pctMin}" max="120" value="${pctSize}">
-      </div>
-`,
+    typography: _typoSize('grb-pct', '숫자', pctSize, pctMin, 120),   // 접두 grb-pct ⇒ 숫자칸 id grb-pct-size-number 옛 그대로 · 옛 슬라이더 걷음
+
     fill: chartType === 'bar-pair' ? '' : `
       <div class="prop-row">
         <span class="prop-label">바 색상</span>
@@ -163,16 +150,8 @@ function pieSliceRowsHTML(item) {   // 조각별 설정 줄 — 줄을 더하면
   const tag = (item.pieTag === 'on' || item.pieTag === 'off') ? item.pieTag : '';
   const tagOpt = (v, label) => `<option value="${v}" ${tag === v ? 'selected' : ''}>${label}</option>`;
   return `
-      <div class="prop-row" title="이 조각만 바깥으로 키운다(바깥 반지름 대비 %)">
-        <span class="prop-label">크기</span>
-        <input type="range" class="prop-slider" id="grb-pie-grow-slider" min="0" max="${PIE_GROW_MAX}" step="1" value="${grow}">
-        <input type="number" class="prop-number" id="grb-pie-grow-number" min="0" max="${PIE_GROW_MAX}" value="${grow}">
-      </div>
-      <div class="prop-row" title="이 조각만 중심에서 바깥으로 밀어낸다(바깥 반지름 대비 %)">
-        <span class="prop-label">밀어내기</span>
-        <input type="range" class="prop-slider" id="grb-pie-pull-slider" min="0" max="${PIE_PULL_MAX}" step="1" value="${pull}">
-        <input type="number" class="prop-number" id="grb-pie-pull-number" min="0" max="${PIE_PULL_MAX}" value="${pull}">
-      </div>
+      ${_numSlot({ id: 'grb-pie-grow-number', label: '크기', min: 0, max: PIE_GROW_MAX, value: grow }, '이 조각만 바깥으로 키운다(바깥 반지름 대비 %)')}
+      ${_numSlot({ id: 'grb-pie-pull-number', label: '밀어내기', min: 0, max: PIE_PULL_MAX, value: pull }, '이 조각만 중심에서 바깥으로 밀어낸다(바깥 반지름 대비 %)')}
       <div class="prop-row" title="이 조각 안의 순위·이름 라벨. 자동 = 조각이 넉넉할 때만 보인다(Pie 절의 순위·이름 표시가 켜져 있어야 한다)">
         <span class="prop-label">라벨</span>
         <select class="prop-select" id="grb-pie-tag-select">
@@ -188,14 +167,16 @@ const _pieDropOf = (ds) => (ds.dropShadow === 'soft' || ds.dropShadow === 'stron
    색상은 colorFieldHTML/wireColorField(알파 내장 — 새 「불투명도」 글자 0) 로 배선한다 — 키가 없을 때 보일 기본값은 지금 켠 세기의 틴트
    (soft 0.25 · strong 0.55 · css/editor-graph.css:310-311 과 같은 수)라 오버레이를 처음 켜도 그림이 안 튄다. */
 const PIE_SH_PRESET_ALPHA = { soft: 0.25, strong: 0.55 };
+const _pieShR = () => window.__grbPieShRange || FX_SHADOW_RANGES;   // r20 넓힘 — 원형 칸·클램프 범위 = 렌더(drag-utils.js _PIE_SH_RANGE)와 같은 사본 · 없으면 공용 범위
 const _pieShOf = (ds) => {
   const preset = _pieDropOf(ds);
   const a0 = PIE_SH_PRESET_ALPHA[preset] ?? 0.25;
   const curColor = ds.pieShadowColor || `rgba(0,0,0,${a0})`;
+  const P = window.__grbPieShPreset?.[preset] || FX_SHADOW_DEFAULTS;   // r20(미카사 20판 B) — 키 없는 칸 = 화면에 «보이는» 프리셋 수(drag-utils.js _PIE_SH_PRESET = editor-graph.css:328-329) · 옛 = 2·2·4(안 보이는 수)
   return {
-    x: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.x[1], Math.max(FX_SHADOW_RANGES.x[0], n)) : FX_SHADOW_DEFAULTS.x)(parseInt(ds.pieShadowX)),
-    y: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.y[1], Math.max(FX_SHADOW_RANGES.y[0], n)) : FX_SHADOW_DEFAULTS.y)(parseInt(ds.pieShadowY)),
-    blur: (n => Number.isFinite(n) ? Math.min(FX_SHADOW_RANGES.blur[1], Math.max(FX_SHADOW_RANGES.blur[0], n)) : FX_SHADOW_DEFAULTS.blur)(parseInt(ds.pieShadowBlur)),
+    x: (n => Number.isFinite(n) ? Math.min(_pieShR().x[1], Math.max(_pieShR().x[0], n)) : P.x)(parseInt(ds.pieShadowX)),
+    y: (n => Number.isFinite(n) ? Math.min(_pieShR().y[1], Math.max(_pieShR().y[0], n)) : P.y)(parseInt(ds.pieShadowY)),
+    blur: (n => Number.isFinite(n) ? Math.min(_pieShR().blur[1], Math.max(_pieShR().blur[0], n)) : P.blur)(parseInt(ds.pieShadowBlur)),
     color: swatchHex(curColor, FX_SHADOW_DEFAULTS.color),
     alpha: ds.pieShadowColor ? parseAlphaFromColor(curColor) : Math.round(a0 * 100),
   };
@@ -210,21 +191,9 @@ function pieShadowSectionHTML(ds) {
           ${PIE_DROP_OPTS.map(([v, label]) => `<button class="prop-align-btn${cur === v ? ' active' : ''}" data-val="${v}">${label}</button>`).join('\n          ')}
         </div>
       </div>${cur !== 'none' ? `
-      <div class="prop-row">
-        <span class="prop-label">X</span>
-        <input type="range" class="prop-slider" id="grb-pie-sh-x-slider" min="${FX_SHADOW_RANGES.x[0]}" max="${FX_SHADOW_RANGES.x[1]}" step="1" value="${sh.x}">
-        <input type="number" class="prop-number" id="grb-pie-sh-x-number" min="${FX_SHADOW_RANGES.x[0]}" max="${FX_SHADOW_RANGES.x[1]}" value="${sh.x}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">Y</span>
-        <input type="range" class="prop-slider" id="grb-pie-sh-y-slider" min="${FX_SHADOW_RANGES.y[0]}" max="${FX_SHADOW_RANGES.y[1]}" step="1" value="${sh.y}">
-        <input type="number" class="prop-number" id="grb-pie-sh-y-number" min="${FX_SHADOW_RANGES.y[0]}" max="${FX_SHADOW_RANGES.y[1]}" value="${sh.y}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">Blur</span>
-        <input type="range" class="prop-slider" id="grb-pie-sh-blur-slider" min="${FX_SHADOW_RANGES.blur[0]}" max="${FX_SHADOW_RANGES.blur[1]}" step="1" value="${sh.blur}">
-        <input type="number" class="prop-number" id="grb-pie-sh-blur-number" min="${FX_SHADOW_RANGES.blur[0]}" max="${FX_SHADOW_RANGES.blur[1]}" value="${sh.blur}">
-      </div>
+      ${_numSlot({ id: 'grb-pie-sh-x-number', label: 'X', min: _pieShR().x[0], max: _pieShR().x[1], value: sh.x })}
+      ${_numSlot({ id: 'grb-pie-sh-y-number', label: 'Y', min: _pieShR().y[0], max: _pieShR().y[1], value: sh.y })}
+      ${_numSlot({ id: 'grb-pie-sh-blur-number', label: 'Blur', min: _pieShR().blur[0], max: _pieShR().blur[1], value: sh.blur })}
       <div class="prop-row">
         <span class="prop-label">색상</span>
         ${colorFieldHTML({ idPrefix: 'grb-pie-sh', hex: sh.color, alpha: sh.alpha })}
@@ -241,7 +210,7 @@ function dropPieSlicePanel() {
 }
 const _pieSliceLive = (block, i) => !!block && block.isConnected && i >= 0 && window.grbPieSelected?.(block) === i;
 /* 1013t1C4 고침 2 — 그려지는 조각이 «하나»(온 원)면 「크기」·「밀어내기」는 그림에 안 먹는다(렌더가 온 원은 안 키우고 안 민다 — graph-pie-geom.js piePaths).
- *   ⇒ 두 줄의 칸을 비활성으로(이웃 패널의 disabled 꼴 — prop-modal.js 의 폭·높이 칸) + 안내 한 줄(기존 prop-hint). 값은 안 지운다(조각이 다시 여럿이 되면 그대로 먹는다).
+ *   ⇒ 두 줄의 칸을 비활성으로(이웃 패널의 disabled 꼴 — prop-modal.js 의 폭·높이 칸) + 까닭은 그 칸의 title(★표준 128 — 옛 prop-hint 줄 걷음). 값은 안 지운다(조각이 다시 여럿이 되면 그대로 먹는다).
  *   판정 = 렌더와 같은 기하(piePaths 의 shares): 값 > 0 인 조각이 고른 조각 하나뿐. 패널을 그린 뒤와 항목 값을 칠 때마다 부른다(패널을 다시 안 그린다). */
 const PIE_SOLO_HINT = '조각이 하나라 적용되지 않음';
 function _syncPieSliceSolo(items, sel) {
@@ -249,12 +218,11 @@ function _syncPieSliceSolo(items, sel) {
   if (!sec || !(sel >= 0)) return;
   const shares = window.GRAPH_PIE_GEOM?.piePaths?.((Array.isArray(items) ? items : []).map(it => it && it.value), 0, 0)?.shares || [];
   const solo = shares[sel] > 0 && shares.filter(v => v > 0).length === 1;
-  const els = ['grb-pie-grow-slider', 'grb-pie-grow-number', 'grb-pie-pull-slider', 'grb-pie-pull-number'].map(id => document.getElementById(id)).filter(Boolean);
-  els.forEach(el => { if (el.disabled !== solo) el.disabled = solo; });
-  let hint = document.getElementById('grb-pie-slice-hint');
-  if (!solo) { hint?.remove(); return; }
-  const row = document.getElementById('grb-pie-pull-slider')?.closest('.prop-row');
-  if (!hint && row) { hint = document.createElement('div'); hint.className = 'prop-hint'; hint.id = 'grb-pie-slice-hint'; hint.textContent = PIE_SOLO_HINT; row.insertAdjacentElement('afterend', hint); }
+  /* ★표준 128 W2 — 옛 안내 줄(prop-hint grb-pie-slice-hint) 걷음 · 까닭 = 막힌 칸의 title */
+  ['grb-pie-grow-number', 'grb-pie-pull-number'].map(id => document.getElementById(id)).filter(Boolean).forEach(el => {
+    if (el.disabled !== solo) el.disabled = solo;
+    if (solo) el.title = PIE_SOLO_HINT; else el.removeAttribute('title');
+  });
 }
 function pieSliceSectionHTML(items, sel) {
   if (!(sel >= 0 && sel < items.length)) return '';
@@ -280,7 +248,7 @@ function segListHTML(item, i) {
             <div class="grb-data-item grb-seg-item" data-item="${i}" data-seg="${j}">
               <input type="text" class="grb-data-label-input" value="${escHtml(sg && sg.label)}" placeholder="마디 라벨">
               <input type="number" class="grb-data-val-input" value="${Number(sg && sg.value) || 0}" min="0" max="9999">
-              <button class="grb-data-del-btn" data-item="${i}" data-seg="${j}" title="이 마디 지우기">✕</button>
+              <button type="button" class="prop-icon-btn grb-data-del-btn" data-item="${i}" data-seg="${j}" title="삭제" aria-label="삭제">−</button>
               ${itemColorFieldHTML(sg || {}, j, { solidOnly: true, idPrefix: 'grb-seg-color-' + i + '-' + j, title: '마디 색상 (미지정 시 막대색을 위로 갈수록 옅게)' })}
             </div>`).join('')}
             <button class="prop-btn-full grb-seg-add" data-item="${i}" title="이 항목을 비율별 마디로 나눈다(아래부터 쌓인다)">+ 마디 추가</button>
@@ -330,11 +298,11 @@ function _syncPieNameHint(block) {
   const row = document.getElementById('grb-pie-name-toggle')?.closest('.prop-row');
   if (!row || !block) return;
   const n = (block.isConnected && block.dataset.pieName === '1') ? (window.grbPieHiddenNames?.(block) || 0) : 0;
-  let hint = document.getElementById('grb-pie-name-hint');
-  if (!(n > 0)) { hint?.remove(); return; }
-  if (!hint) { hint = document.createElement('div'); hint.className = 'prop-hint'; hint.id = 'grb-pie-name-hint'; row.insertAdjacentElement('afterend', hint); }
+  /* ★표준 128 W2 — 옛 안내 줄(prop-hint grb-pie-name-hint) 걷음 · 숫자 = 그 토글의 title(줄의 설명 title 보다 안쪽이라 먼저 보인다) */
+  const tg = document.getElementById('grb-pie-name-toggle'), el = tg.closest('label') || tg;
+  if (!(n > 0)) { el.removeAttribute('title'); return; }
   const txt = `좁아서 이름 ${n}개 숨김`;
-  if (hint.textContent !== txt) hint.textContent = txt;
+  if (el.title !== txt) el.title = txt;
 }
 if (typeof document !== 'undefined') document.addEventListener('grb-pie-fit', (e) => {
   const b = _pieHintBlock, t = e.target;
@@ -481,7 +449,7 @@ export function showGraphProperties(block) {
   const showVLabel   = block.dataset.showVLabel !== '0';
   const showXLabel   = block.dataset.showXLabel !== '0';
   const _isPie       = _isPieType(chartType);
-  const _rdHide      = chartType === 'radial' ? ' style="display:none"' : '';   // 프로토 Z6-B — 방사형이 안 쓰는 칸(값 색상 · 값 표시 · Data 값)은 숨긴다. 칸은 DOM 에 남는다(배선 · syncItems 가 읽는다)
+  const _rd          = chartType === 'radial';   // 프로토 Z6-B — 방사형이 안 쓰는 칸(값 색상 · 값 표시 · Data 값)은 «안 그린다»(R16 현빈 261123 · 옛날엔 display:none 으로 DOM 에 남겼다) · 배선은 getElementById 가드 · syncItems 는 값 칸이 없으면 모델 값을 보존
   const _donut       = _isDonut(block.dataset);   // 1013t1C1 — 옛 'donut' 또는 'pie' + pieDonut
   const _pieInt      = (raw, lo, hi, dflt) => { const n = parseInt(raw); return Math.min(hi, Math.max(lo, (raw !== undefined && Number.isFinite(n)) ? n : dflt)); };   // 렌더(_renderPie)와 «같은 식» — 키 없음·NaN = 기본
   const pieGap       = _pieInt(block.dataset.pieGap, PIE_GAP_MIN, PIE_GAP_MAX, PIE_GAP);
@@ -521,24 +489,17 @@ export function showGraphProperties(block) {
       id: block.id,
     }),
     sections: [
+      sec('position', floatPositionRowHTML({ prefix: 'grb', posEl: block }), { headTools: overlayToggleBtnHTML({ id: 'grb-float-toggle', active: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', `
       <div class="prop-type-group">
         ${GRAPH_TYPES.map(t => `<button class="prop-preset-btn prop-type-btn ${(chartType === t.type || (t.type === 'pie' && chartType === 'donut')) ? 'active' : ''}" id="${t.id}">${t.label}</button>`).join('\n        ')}
-      </div>${_shape.kind || ''}`),
+      </div>`),
       sec('content', `
-      <div class="prop-row"${_rdHide}>
-        <span class="prop-label">값 표시</span>
-        <label class="prop-toggle">
-          <input type="checkbox" id="grb-show-vlabel" ${showVLabel ? 'checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
-      </div>
+${_rd ? '' : `      <div class="prop-row">
+        ${checkHTML({ id: 'grb-show-vlabel', label: '값 표시', checked: showVLabel })}
+      </div>`}
       <div class="prop-row">
-        <span class="prop-label prop-label--auto">카테고리 표시</span>
-        <label class="prop-toggle">
-          <input type="checkbox" id="grb-show-xlabel" ${showXLabel ? 'checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
+        ${checkHTML({ id: 'grb-show-xlabel', label: '카테고리 표시', checked: showXLabel })}
       </div>${chartType === 'bar-v' ? overlayTogglesHTML(block) : ''}
     ${chartType === 'bar-pair' ? `
       <div class="prop-row">
@@ -554,52 +515,34 @@ export function showGraphProperties(block) {
         ${items.map((item, i) => `
           <div class="grb-data-item" data-index="${i}" data-sec-item>
             <input type="text" class="grb-data-label-input" value="${escHtml(item.label)}" placeholder="라벨">
-            <input type="number" class="grb-data-val-input" value="${_segOn && _segsOf(item).length ? _segSum(item.segments) : escHtml(item.value)}" min="0" max="9999"${_segOn && _segsOf(item).length ? ' readonly title="마디 값의 합"' : ''}${_rdHide}>
+            ${_rd ? '' : `<input type="number" class="grb-data-val-input" value="${_segOn && _segsOf(item).length ? _segSum(item.segments) : escHtml(item.value)}" min="0" max="9999"${_segOn && _segsOf(item).length ? ' readonly title="마디 값의 합"' : ''}>`}
             ${chartType === 'bar-pair' ? `<input type="number" class="grb-data-val-input grb-data-val2-input" value="${escHtml(item.value2 ?? 0)}" min="0" max="9999" title="시리즈 B 값">` : ''}
-            <button class="grb-data-del-btn" data-index="${i}">✕</button>
+            <button type="button" class="prop-icon-btn grb-data-del-btn" data-index="${i}" title="삭제" aria-label="삭제">−</button>
             ${_isPie ? `<button class="grb-data-icon-btn ${_sliceSel === i ? 'active' : ''}" data-slice-index="${i}" title="${_sliceSel === i ? '조각 고르기 풀기' : '이 조각 고르기(조각별 설정)'}">${ITEM_SLICE_ICON}</button>` : ''}
             ${_shapeOn ? `<button class="grb-data-icon-btn ${item.shape ? 'active' : ''}" data-shape-index="${i}" title="${item.shape ? '이 항목만 쓰는 모양 지우기(블럭 모양으로)' : '이 항목만 SVG 불러오기'}">${ITEM_SHAPE_ICON}</button>` : ''}
             ${(chartType === 'bar-v' || chartType === 'bar-h') ? itemColorFieldHTML(item, i) : (_isPie ? itemColorFieldHTML(item, i, { solidOnly: true }) : '')}
           </div>${_segOn ? segListHTML(item, i) : ''}`).join('')}
       </div>
-      <button class="prop-btn-full" id="grb-add-item" data-own="content">+ 항목 추가</button>`),   /* data-own: 항목 «추가» 단추 — 바로 앞 형제(항목 목록)에 항목 색 칸이 들어 있어 게이트의 색짝 어림이 Fill 로 끈다(_panel-sections readPanel prev.querySelector) */
-      sec('size', `
-      <div class="prop-row">
-        <span class="prop-label">높이</span>
-        <input type="range" class="prop-slider" id="grb-h-slider" min="80" max="2000" step="8" value="${chartH}">
-        <input type="number" class="prop-number" id="grb-h-number" min="80" max="2000" value="${chartH}">
-      </div>
+      <button class="prop-btn-full" id="grb-add-item" data-own="content">+ 항목 추가</button>${_bar.typography || ''}`),   // C7 13320 — 둘째 글 크기(grb-pct · 공용 크기 칸 · id·키 무변) = Content 끝   /* data-own: 항목 «추가» 단추 — 바로 앞 형제(항목 목록)에 항목 색 칸이 들어 있어 게이트의 색짝 어림이 Fill 로 끈다(_panel-sections readPanel prev.querySelector) */
+      /* ★표준 Layout L2 — 옛 grb-h-slider 걷음 · H 만 = 한 칸(one · 아이콘 ↕) */
+      sec('size', `${layoutSizeRowHTML({ prefix: 'grb-h', one: { id: 'grb-h-number', label: 'Height', icon: 'h', min: 80, max: 2000, value: chartH } })}
 ${_bar.size || ''}`),
       sec('layout', _bar.layout || ''),
       sec('padding', `${_bar.padding || ''}
     ${chartType === 'line' ? `
-      <div class="prop-row">
-        <span class="prop-label">좌우패딩</span>
-        <input type="range" class="prop-slider" id="grb-padx-slider" min="0" max="80" step="4" value="${padX}">
-        <input type="number" class="prop-number" id="grb-padx-number" min="0" max="80" value="${padX}">
-      </div>
+      ${layoutPadSlotHTML({ xId: 'grb-padx-number', x: padX, max: 80 })}
 ` : ''}`),
-      sec('typography', `
-      <div class="prop-row">
-        <span class="prop-label">라벨</span>
-        <input type="range" class="prop-slider" id="grb-label-slider" min="${LABEL_SIZE_MIN}" max="28" step="1" value="${labelSize}">
-        <input type="number" class="prop-number" id="grb-label-number" min="${LABEL_SIZE_MIN}" max="28" value="${labelSize}">
-      </div>
-${_bar.typography || ''}`),
+      sec('typography', `${_typoSize('grb-label', '라벨', labelSize, LABEL_SIZE_MIN, 28)}`),   // ★C7 13320·13073 T1 — 둘째 글 크기(숫자 grb-pct-size-number · _bar.typography) = Component Content 끝   // 라벨 숫자칸 = grb-label-size-number(옛 grb-label-number · 부품 계약) · 저장 키 labelSize 그대로
+      /* rpqa g4 #9(탑 판정 0.9.14) — 값·카테고리 라벨 색 = 글 부위 색 → Fill 밖 Selection Colors(S14 · 채팅 본보기 · 칸·id·배선 그대로) · 글 아닌 부위 색(바·선·면·격자·트랙)은 지디 판정대로 Fill 부위 줄 그대로
+         ★«카테고리 색상» 라벨 = .prop-label--auto(E103 U27 — 56px 에서 잘림) */
+      sec('selection', selectionColorsSectionHTML([
+        ...(_rd ? [] : [{ label: '값 색상', title: '값 라벨(숫자)만 별도 색상', html: colorFieldHTML({ idPrefix: 'grb-vlabel', hex: _vlabelShown, alpha: parseAlphaFromColor(_vlabelShown) }) }]),
+        { label: '카테고리 색상', title: '카테고리 라벨(7차 입고 등)만 별도 색상', html: colorFieldHTML({ idPrefix: 'grb-xlabel', hex: _xlabelShown, alpha: parseAlphaFromColor(_xlabelShown) }) },
+      ]).replace('<span class="prop-label">카테고리 색상', '<span class="prop-label prop-label--auto">카테고리 색상')),
+      /* 미카사 18판 220 — 라벨 색상 = 표준 칠 줄(눈·−) · 눈 = 숨김 키 data-fill-hidden(157 · 숨길 때만) · 아래 부위 색 줄 그대로 */
       sec('fill', `
-      <div class="prop-row" title="값 라벨(숫자) + 카테고리 라벨 둘 다 일괄 적용. 아래 항목별로 따로 설정 가능">
-        <span class="prop-label">라벨 색상</span>
-        ${colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha })}
-      </div>
-      <div class="prop-row" title="값 라벨(숫자)만 별도 색상"${_rdHide}>
-        <span class="prop-label">값 색상</span>
-        ${colorFieldHTML({ idPrefix: 'grb-vlabel', hex: _vlabelShown, alpha: parseAlphaFromColor(_vlabelShown) })}
-      </div>
-      <!-- ★E103 U27(2026-10-05): 「카테고리 색상」·「카테고리 표시」는 56px 고정 라벨에서 잘렸다(sw60/cw56 실측) — 기존 변형 .prop-label--auto(css/editor-props.css, 「그리드 가이드」 선례)를 쓴다. 전역 56px 은 안 건드린다. -->
-      <div class="prop-row" title="카테고리 라벨(7차 입고 등)만 별도 색상">
-        <span class="prop-label prop-label--auto">카테고리 색상</span>
-        ${colorFieldHTML({ idPrefix: 'grb-xlabel', hex: _xlabelShown, alpha: parseAlphaFromColor(_xlabelShown) })}
-      </div>
+      <span class="prop-field-label" title="값 라벨(숫자) + 카테고리 라벨 둘 다 일괄 적용. 아래 항목별로 따로 설정 가능">라벨 색상</span>
+      ${fillSectionHTML({ prefix: 'grb-fillsec', hiddenWhy: '', hidden: fillHiddenOf(block), colorHtml: colorFieldHTML({ idPrefix: 'grb-label', hex: labelColor, alpha: labelAlpha }) })}
 ${_bar.fill || ''}
     ${chartType === 'bar-pair' ? `
       <div class="prop-row">
@@ -616,35 +559,23 @@ ${_bar.fill || ''}
         ${colorFieldHTML({ idPrefix: 'grb-bar', hex: barColor, alpha: barAlpha })}
       </div>
       <div class="prop-row">
-        <span class="prop-label">면 채우기</span>
-        <label class="prop-toggle">
-          <input type="checkbox" id="grb-fillarea-toggle" ${fillArea ? 'checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
+        ${checkHTML({ id: 'grb-fillarea-toggle', label: '면 채우기', checked: fillArea })}
       </div>
       <div class="prop-row" id="grb-fillcolor-row" style="display:${fillArea ? 'flex' : 'none'}">
         <span class="prop-label">면 색상</span>
         ${colorFieldHTML({ idPrefix: 'grb-fill', hex: fillColor, alpha: fillColorAlpha })}
       </div>
-      <div class="prop-row" id="grb-fillalpha-row" style="display:${fillArea ? 'flex' : 'none'}">
-        <span class="prop-label">투명도</span>
-        <input type="range" class="prop-slider" id="grb-fillalpha-slider" min="0" max="100" step="1" value="${fillAlpha}">
-        <input type="number" class="prop-number" id="grb-fillalpha-number" min="0" max="100" value="${fillAlpha}">
+      <div id="grb-fillalpha-row"${fillArea ? '' : ' style="display:none"'}>${_numSlot({ id: 'grb-fillalpha-number', label: '면 투명도', min: 0, max: 100, value: fillAlpha })}
       </div>` : ''}${chartType === 'bar-v' ? gridColorRowHTML(block) : ''}${_shape.fill || ''}`),
-      sec('stroke', chartType === 'line' ? `
-      <div class="prop-row">
-        <span class="prop-label">선 두께</span>
-        <input type="range" class="prop-slider" id="grb-stroke-slider" min="1" max="12" step="1" value="${strokeWidth}">
-        <input type="number" class="prop-number" id="grb-stroke-number" min="1" max="12" value="${strokeWidth}">
-      </div>
-` : ''),
-      sec('effects', _isPie ? pieShadowSectionHTML(block.dataset) : ''),
+      /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 꺾은선: 굵기만(색 = 계열마다 · Content) · ＋/− · 위치 · ⫶ 없음 · 옛 id grb-stroke-number · 1~12 그대로 */
+      sec('appearance', appearanceSectionHTML({ prefix: 'grb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'grb' }) }),   // A4 Opacity 만(모서리 없음)
+      sec('stroke', chartType === 'line' ? strokeSectionHTML({ prefix: 'grb-stroke', noColor: true, noAlign: true, width: strokeWidth, minWidth: 1, maxWidth: 12, widthId: 'grb-stroke-number' })
+        : (_rd ? (window.graphRadialStrokeHTML?.(block) || '') : '')),   // ★0.9.14 168 방사형 연결선 = 표준 Stroke(몸·배선 = js/graph-radial.js · 새 키 radialLine* 비면 CSS 겉)
+      sec('effects', _isPie ? effectRowHTML({ id: 'grb-fx-shadow', label: '그림자', body: pieShadowSectionHTML(block.dataset) }) : '', { headTools: _isPie ? '' : fxAddOffHTML('grb', '이 그래프 유형에 붙일 효과가 없다 — 그림자는 원(파이) 그래프만') }),   // 224 — 빈 절도 머리(비활성 «효과 추가…»)로 선다
+      /* rpqa g4 #39(탑 판정 0.9.14) — 실루엣 고르기·파일·최대값 = 막대 고유 설정 → Type 띠에서 빼 special «Shape»(원형 «Pie»·꺾은선 «Line» 과 같은 자리 · Type 띠 높이 변형마다 같음) · id·배선 그대로 */
+      sec('special', _shape.kind || '', { title: 'Shape' }),
       sec('special', chartType === 'line' ? `
-      <div class="prop-row">
-        <span class="prop-label">점 크기</span>
-        <input type="range" class="prop-slider" id="grb-point-slider" min="0" max="16" step="1" value="${pointRadius}">
-        <input type="number" class="prop-number" id="grb-point-number" min="0" max="16" value="${pointRadius}">
-      </div>
+      ${_numSlot({ id: 'grb-point-number', label: '점 크기', min: 0, max: 16, value: pointRadius })}
       <div class="prop-row">
         <span class="prop-label">점 모양</span>
         <select class="prop-select" id="grb-pointstyle-select">
@@ -653,62 +584,26 @@ ${_bar.fill || ''}
         </select>
       </div>
       <div class="prop-row" title="Catmull-Rom 곡선 보간 — 온도 곡선 등 부드러운 추세선">
-        <span class="prop-label">곡선(스무드)</span>
-        <label class="prop-toggle">
-          <input type="checkbox" id="grb-smooth-toggle" ${block.dataset.lineSmooth === '1' ? 'checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
+        ${checkHTML({ id: 'grb-smooth-toggle', label: '부드러운 곡선', checked: block.dataset.lineSmooth === '1' })}
       </div>
 ` : '', { title: 'Line' }),
       sec('special', _isPie ? `
       <div class="prop-row" title="가운데를 뚫어 도너츠 모양으로">
-        <span class="prop-label">도너츠</span>
-        <label class="prop-toggle">
-          <input type="checkbox" id="grb-pie-donut-toggle" ${_donut ? 'checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
+        ${checkHTML({ id: 'grb-pie-donut-toggle', label: '도너츠', checked: _donut })}
       </div>${_donut ? `
-      <div class="prop-row" title="도너츠 가운데 구멍의 크기(바깥 반지름 대비 %)">
-        <span class="prop-label">구멍 크기</span>
-        <input type="range" class="prop-slider" id="grb-pie-hole-slider" min="${PIE_HOLE_MIN}" max="${PIE_HOLE_MAX}" step="1" value="${pieHole}">
-        <input type="number" class="prop-number" id="grb-pie-hole-number" min="${PIE_HOLE_MIN}" max="${PIE_HOLE_MAX}" value="${pieHole}">
-      </div>` : ''}
-      <div class="prop-row" title="조각 사이 틈의 폭(0 = 맞닿는다)">
-        <span class="prop-label">조각 간격</span>
-        <input type="range" class="prop-slider" id="grb-pie-gap-slider" min="${PIE_GAP_MIN}" max="${PIE_GAP_MAX}" step="1" value="${pieGap}">
-        <input type="number" class="prop-number" id="grb-pie-gap-number" min="${PIE_GAP_MIN}" max="${PIE_GAP_MAX}" value="${pieGap}">
-      </div>
-      <div class="prop-row" title="첫 조각이 시작하는 각도(12시 = 0 · 시계 방향)">
-        <span class="prop-label">시작 각도</span>
-        <input type="range" class="prop-slider" id="grb-pie-start-slider" min="${PIE_START_MIN}" max="${PIE_START_MAX}" step="1" value="${pieStart}">
-        <input type="number" class="prop-number" id="grb-pie-start-number" min="${PIE_START_MIN}" max="${PIE_START_MAX}" value="${pieStart}">
-      </div>
-      <div class="prop-row" title="원형과 범례 사이의 간격(px)">
-        <span class="prop-label">범례 간격</span>
-        <input type="range" class="prop-slider" id="grb-pie-leggap-slider" min="${PIE_LEG_GAP_MIN}" max="${PIE_LEG_GAP_MAX}" step="1" value="${pieLegGap}">
-        <input type="number" class="prop-number" id="grb-pie-leggap-number" min="${PIE_LEG_GAP_MIN}" max="${PIE_LEG_GAP_MAX}" value="${pieLegGap}">
-      </div>
+      ${_numSlot({ id: 'grb-pie-hole-number', label: '구멍 크기', min: PIE_HOLE_MIN, max: PIE_HOLE_MAX, value: pieHole }, '도너츠 가운데 구멍의 크기(바깥 반지름 대비 %)')}` : ''}
+      ${_numSlot({ id: 'grb-pie-gap-number', label: '조각 간격', min: PIE_GAP_MIN, max: PIE_GAP_MAX, value: pieGap }, '조각 사이 틈의 폭(0 = 맞닿는다)')}
+      ${_numSlot({ id: 'grb-pie-start-number', label: '시작 각도', min: PIE_START_MIN, max: PIE_START_MAX, value: pieStart }, '첫 조각이 시작하는 각도(12시 = 0 · 시계 방향)')}
+      ${_numSlot({ id: 'grb-pie-leggap-number', label: '범례 간격', min: PIE_LEG_GAP_MIN, max: PIE_LEG_GAP_MAX, value: pieLegGap }, '원형과 범례 사이의 간격(px)')}
       <div class="prop-row" title="조각 안에 순위 배지(1위·2위…)를 넣는다. 좁은 조각은 자동으로 숨는다">
-        <span class="prop-label">순위 표시</span>
-        <label class="prop-toggle">
-          <input type="checkbox" id="grb-pie-rank-toggle" ${block.dataset.pieRank === '1' ? 'checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
+        ${checkHTML({ id: 'grb-pie-rank-toggle', label: '순위 표시', checked: block.dataset.pieRank === '1' })}
       </div>
       <div class="prop-row" title="조각 안에 항목 이름을 넣는다. 좁은 조각은 줄을 바꾸고 글자를 줄여 보고, 그래도 안 들면 숨긴다">
-        <span class="prop-label">이름 표시</span>
-        <label class="prop-toggle">
-          <input type="checkbox" id="grb-pie-name-toggle" ${block.dataset.pieName === '1' ? 'checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
+        ${checkHTML({ id: 'grb-pie-name-toggle', label: '이름 표시' })   /* 켬 여부는 아래 배선이 .checked 로(dataset.pieName 을 템플릿에 안 둠 · name-axes X5) */}
       </div>
 ${pieTagTypoRowsHTML(block)}
       <div class="prop-row" title="원형 아래의 범례(색 칩 + 이름 + %)를 보일지. 끄면 조각만 남는다 — 조각 안 순위·이름 표시와 따로 산다">
-        <span class="prop-label">범례 표시</span>
-        <label class="prop-toggle">
-          <input type="checkbox" id="grb-pie-legend-toggle" ${block.dataset.pieLegendOff !== '1' ? 'checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
+        ${checkHTML({ id: 'grb-pie-legend-toggle', label: '범례 표시', checked: block.dataset.pieLegendOff !== '1' })}
       </div>` : '', { title: 'Pie' }),
       sec('special', _isPie ? pieSliceSectionHTML(items, _sliceSel) : '', { title: 'Slice', id: 'grb-pie-slice-section' }),
       sec('special', _radial, { title: 'Radial' }),
@@ -817,7 +712,7 @@ ${pieTagTypoRowsHTML(block)}
     });
   }
 
-  // line: 곡선(스무드) 토글
+  // line: 부드러운 곡선 토글
   const smoothToggle = document.getElementById('grb-smooth-toggle');
   if (smoothToggle) {
     smoothToggle.addEventListener('change', () => {
@@ -833,9 +728,10 @@ ${pieTagTypoRowsHTML(block)}
     if (!list) return;
     const prevItems = JSON.parse(block.dataset.items || '[]');
     const newItems = [...list.querySelectorAll('.grb-data-item:not(.grb-seg-item)')].map((row, i) => {
+      const _vIn = row.querySelector('.grb-data-val-input:not(.grb-data-val2-input)');   // 방사형은 값 칸을 안 그린다(R16) → 모델 값 보존
       const it = {
         label: row.querySelector('.grb-data-label-input').value || '',
-        value: parseFloat(row.querySelector('.grb-data-val-input').value) || 0,
+        value: _vIn ? (parseFloat(_vIn.value) || 0) : (Number(prevItems[i] && prevItems[i].value) || 0),
       };
       // bar-pair 2번째 시리즈 — 입력이 없으면(타 차트 타입) 기존 value2 보존해 데이터 유실 방지
       const v2El = row.querySelector('.grb-data-val2-input');
@@ -993,49 +889,14 @@ ${pieTagTypoRowsHTML(block)}
     showGraphProperties(block);
   });
 
+  /* 표준 Layout 배선(부품) — input = 범위 안이면 바로 · change = 잘라 + 이력 한 번 · 빈 칸 = 옛 값 되돌림 · 라벨 끌기 · 칸 없으면(차트 종류) 아무 일 없음 */
+  const lay = (numberId, min, max, apply) => wireLayoutSection({ w: { numberId, min, max, apply: (v) => { apply(v); window.renderGraph(block); } } });
   // 차트 높이
-  const hSlider = document.getElementById('grb-h-slider');
-  const hNumber = document.getElementById('grb-h-number');
-  const applyChartH = v => {
-    v = Math.min(2000, Math.max(80, v));
-    block.dataset.chartHeight = v;
-    window.renderGraph(block);
-    hSlider.value = v; hNumber.value = v;
-  };
-  hSlider.addEventListener('input',  () => applyChartH(parseInt(hSlider.value)));
-  hNumber.addEventListener('change', () => { applyChartH(parseInt(hNumber.value)); window.pushHistory(); });
-  hSlider.addEventListener('change', () => window.pushHistory());
-
+  lay('grb-h-number', 80, 2000, (v) => { block.dataset.chartHeight = v; });
   // 항목 간격 (bar-h·bar-v·bar-pair)
-  const igSlider = document.getElementById('grb-item-gap-slider');
-  const igNumber = document.getElementById('grb-item-gap-number');
-  if (igSlider) {
-    const applyItemGap = v => {
-      v = Math.min(80, Math.max(8, v));
-      block.dataset[_vKey('itemGap','vItemGap')] = v;
-      window.renderGraph(block);
-      igSlider.value = v; igNumber.value = v;
-    };
-    igSlider.addEventListener('input',  () => applyItemGap(parseInt(igSlider.value)));
-    igNumber.addEventListener('change', () => { applyItemGap(parseInt(igNumber.value)); window.pushHistory(); });
-    igSlider.addEventListener('change', () => window.pushHistory());
-  }
-
-  // 1020t2g1ⓐ — 마디 간격(세로 막대). 기본값(SEG_GAP_DEFAULT)과 같으면 키를 지운다(범례 간격 1017t1f1 과 같은 «없음 = 키 없음» — 옛 저장본 바이트 그대로).
-  {
-    const sl = document.getElementById('grb-seg-gap-slider'), nu = document.getElementById('grb-seg-gap-number');
-    if (sl && nu) {
-      const apply = v => {
-        v = Math.min(SEG_GAP_MAX, Math.max(SEG_GAP_MIN, Number.isFinite(v) ? v : SEG_GAP_DEFAULT));
-        if (v === SEG_GAP_DEFAULT) delete block.dataset.segGap; else block.dataset.segGap = v;
-        window.renderGraph(block);
-        sl.value = v; nu.value = v;
-      };
-      sl.addEventListener('input',  () => apply(parseInt(sl.value)));
-      nu.addEventListener('change', () => { apply(parseInt(nu.value)); window.pushHistory(); });
-      sl.addEventListener('change', () => window.pushHistory());
-    }
-  }
+  lay('grb-item-gap-number', 8, 80, (v) => { block.dataset[_vKey('itemGap','vItemGap')] = v; });
+  // 1020t2g1ⓐ — 마디 간격(세로 막대). 기본값(SEG_GAP_DEFAULT)과 같으면 키를 지운다(범례 간격 1017t1f1 과 같은 «없음 = 키 없음» — 옛 저장본 바이트 그대로)
+  lay('grb-seg-gap-number', SEG_GAP_MIN, SEG_GAP_MAX, (v) => { if (v === SEG_GAP_DEFAULT) delete block.dataset.segGap; else block.dataset.segGap = v; });
 
   // 1020t2g1ⓑ — 마디 경계 물결(세로 막대). 끄면 키를 지운다(옛 저장본과 같은 바이트 · 직선 경계).
   document.getElementById('grb-seg-wave-toggle')?.addEventListener('change', e => {
@@ -1045,49 +906,23 @@ ${pieTagTypoRowsHTML(block)}
   });
 
   // 숫자 크기 (bar-h·bar-v·bar-pair)
-  const psSlider = document.getElementById('grb-pct-size-slider');
   const psNumber = document.getElementById('grb-pct-size-number');
-  if (psSlider) {
+  if (psNumber) {
     const applyPctSize = v => {
       v = Math.min(120, Math.max((block.dataset.chartType === 'bar-h' ? 20 : 8), v));
       block.dataset[_vKey('pctSize','vPctSize')] = v;
       window.renderGraph(block);
-      psSlider.value = v; psNumber.value = v;
     };
-    psSlider.addEventListener('input',  () => applyPctSize(parseInt(psSlider.value)));
-    psNumber.addEventListener('change', () => { applyPctSize(parseInt(psNumber.value)); window.pushHistory(); });
-    psSlider.addEventListener('change', () => window.pushHistory());
+    /* input = 바로 그림(화살표 스텝·Enter 합성 input — prop-number-commit-guard.js) · change = 이력 한 번 */
+    psNumber.addEventListener('input',  () => applyPctSize(parseInt(psNumber.value)));
+    psNumber.addEventListener('change', () => { applyPctSize(parseInt(psNumber.value)); window.pushHistory(); });   // 옛 숫자칸 꼴: change 도 값을 먹인다
   }
 
-  // 바 두께 (bar-h·bar-v·bar-pair)
-  const btSlider = document.getElementById('grb-bar-thickness-slider');
-  const btNumber = document.getElementById('grb-bar-thickness-number');
-  if (btSlider) {
-    const applyBarThickness = v => {
-      v = Math.min(_thkMax, Math.max(BAR_THICKNESS_MIN, v));   // H1 — 세로·비교는 칸 폭까지(가로는 60)
-      block.dataset[_vKey('barThickness','vBarThickness')] = v;
-      window.renderGraph(block);
-      btSlider.value = v; btNumber.value = v;
-    };
-    btSlider.addEventListener('input',  () => applyBarThickness(parseInt(btSlider.value)));
-    btNumber.addEventListener('change', () => { applyBarThickness(parseInt(btNumber.value)); window.pushHistory(); });
-    btSlider.addEventListener('change', () => window.pushHistory());
-  }
-
-  // 좌우 패딩 (bar-h·bar-v·bar-pair)
-  const pxSlider = document.getElementById('grb-padx-slider');
-  const pxNumber = document.getElementById('grb-padx-number');
-  if (pxSlider) {
-    const applyPadX = v => {
-      v = Math.min(80, Math.max(0, v));
-      block.dataset[_vKey('padX','vPadX')] = v;
-      window.renderGraph(block);
-      pxSlider.value = v; pxNumber.value = v;
-    };
-    pxSlider.addEventListener('input',  () => applyPadX(parseInt(pxSlider.value)));
-    pxNumber.addEventListener('change', () => { applyPadX(parseInt(pxNumber.value)); window.pushHistory(); });
-    pxSlider.addEventListener('change', () => window.pushHistory());
-  }
+  // 바 두께 (bar-h·bar-v·bar-pair) — H1 상한 = 세로·비교는 칸 폭까지(가로는 60)
+  lay('grb-bar-thickness-number', BAR_THICKNESS_MIN, _thkMax, (v) => { block.dataset[_vKey('barThickness','vBarThickness')] = v; });
+  // 좌우 패딩 (bar-h·bar-v·bar-pair · line)
+  lay('grb-padx-number', 0, 80, (v) => { block.dataset[_vKey('padX','vPadX')] = v; });
+  wireAppearanceSection({ op: { numberId: 'grb-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약(갈래 E) 없으면 그리기 0
 
   // 색상 — line 차트는 선 색상(lineColor)에, bar 차트는 막대 색상(barColor)에 적용
   if (document.getElementById('grb-bar-color')) {
@@ -1104,19 +939,9 @@ ${pieTagTypoRowsHTML(block)}
   }
 
   // 선 두께 (line 전용)
-  const swSlider = document.getElementById('grb-stroke-slider');
-  const swNumber = document.getElementById('grb-stroke-number');
-  if (swSlider) {
-    const applyStroke = v => {
-      v = Math.min(12, Math.max(1, v));
-      block.dataset.strokeWidth = v;
-      window.renderGraph(block);
-      swSlider.value = v; swNumber.value = v;
-    };
-    swSlider.addEventListener('input',  () => applyStroke(parseInt(swSlider.value)));
-    swNumber.addEventListener('change', () => { applyStroke(parseInt(swNumber.value)); window.pushHistory(); });
-    swSlider.addEventListener('change', () => window.pushHistory());
-  }
+  /* 표준 Stroke 2-5 — 부품 배선(어댑터 = 옛 applyStroke 그대로: dataset.strokeWidth · renderGraph · change = 이력 한 칸) */
+  if (document.getElementById('grb-stroke-number')) wireStrokeSection({ prefix: 'grb-stroke', widthId: 'grb-stroke-number', minWidth: 1, maxWidth: 12, noColor: true,
+    adapter: { width: (v) => { block.dataset.strokeWidth = Math.min(12, Math.max(1, v)); window.renderGraph(block); }, commit: () => window.pushHistory() } });
 
   // 도너츠 토글 (원형 전용 · 1013t1C1) — 켜면 pieDonut '1', 끄면 키 삭제. 옛 유형 'donut' 은 여기서 'pie' 로 옮겨 쓴다(구멍 값 pieHole 은 꺼도 남는다).
   const pdToggle = document.getElementById('grb-pie-donut-toggle');
@@ -1130,70 +955,30 @@ ${pieTagTypoRowsHTML(block)}
     });
   }
 
-  // 구멍 크기 (도너츠 전용 · 1012t1G1) — 이웃 슬라이더와 같은 꼴: input 에 적용 · change 에 히스토리. 빈 칸(NaN)은 기본값.
-  const phSlider = document.getElementById('grb-pie-hole-slider');
-  const phNumber = document.getElementById('grb-pie-hole-number');
-  if (phSlider) {
-    const applyHole = v => {
-      v = Math.min(PIE_HOLE_MAX, Math.max(PIE_HOLE_MIN, Number.isFinite(v) ? v : PIE_HOLE_DEFAULT));
-      block.dataset.pieHole = v;
-      window.renderGraph(block);
-      phSlider.value = v; phNumber.value = v;
-    };
-    phSlider.addEventListener('input',  () => applyHole(parseInt(phSlider.value)));
-    phNumber.addEventListener('change', () => { applyHole(parseInt(phNumber.value)); window.pushHistory(); });
-    phSlider.addEventListener('change', () => window.pushHistory());
-  }
-
-  // 1013t1C6 · C2 — 원형의 블럭 수준 정수 칸(조각 간격 …). 구멍 슬라이더와 같은 꼴: input 에 적용 · change 에 히스토리 · 빈 칸(NaN)은 기본값.
-  const _wirePieInt = (pre, key, lo, hi, dflt) => {
-    const sl = document.getElementById(pre + '-slider'), nu = document.getElementById(pre + '-number');
-    if (!sl || !nu) return;
-    const apply = v => {
-      v = Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : dflt));
-      block.dataset[key] = v;
-      window.renderGraph(block);
-      sl.value = v; nu.value = v;
-    };
-    sl.addEventListener('input',  () => apply(parseInt(sl.value)));
-    nu.addEventListener('change', () => { apply(parseInt(nu.value)); window.pushHistory(); });
-    sl.addEventListener('change', () => window.pushHistory());
-  };
-  _wirePieInt('grb-pie-gap', 'pieGap', PIE_GAP_MIN, PIE_GAP_MAX, PIE_GAP);
-  _wirePieInt('grb-pie-start', 'pieStart', PIE_START_MIN, PIE_START_MAX, 0);
+  /* ★표준 128 W2 — 원형·꺾은선·그림자의 정수 칸 = 표준 숫자 슬롯 배선(부품: 범위 안 input 즉시 · change 잘라 + 이력 한 번 · 빈 칸 = 옛 값 되돌림 · 아이콘 끌기).
+     옛 슬라이더 걷음 · 키·범위·쓰는 식 그대로(apply = 옛 apply 에서 슬라이더 되쓰기만 뺐다). 칸 없으면(유형) 아무 일 없음. */
+  const _num = (numberId, lo, hi, apply, commit = () => window.pushHistory()) => wireLayoutSection({ commit, w: { numberId, min: lo, max: hi, apply } });
+  // 구멍 크기 (도너츠 전용 · 1012t1G1)
+  _num('grb-pie-hole-number', PIE_HOLE_MIN, PIE_HOLE_MAX, (v) => { block.dataset.pieHole = v; window.renderGraph(block); });
+  // 1013t1C6 · C2 — 원형의 블럭 수준 정수 칸(조각 간격 · 시작 각도)
+  _num('grb-pie-gap-number', PIE_GAP_MIN, PIE_GAP_MAX, (v) => { block.dataset.pieGap = v; window.renderGraph(block); });
+  _num('grb-pie-start-number', PIE_START_MIN, PIE_START_MAX, (v) => { block.dataset.pieStart = v; window.renderGraph(block); });
   // 1017t1f1 — 범례 간격. 기본값(PIE_LEG_GAP_DEFAULT)과 같으면 키를 지운다(「없음 = 키 없음」 — 그래야 G0 골든이 안 흔들린다).
-  {
-    const sl = document.getElementById('grb-pie-leggap-slider'), nu = document.getElementById('grb-pie-leggap-number');
-    if (sl && nu) {
-      const apply = v => {
-        v = Math.min(PIE_LEG_GAP_MAX, Math.max(PIE_LEG_GAP_MIN, Number.isFinite(v) ? v : PIE_LEG_GAP_DEFAULT));
-        if (v === PIE_LEG_GAP_DEFAULT) delete block.dataset.pieLegendGap; else block.dataset.pieLegendGap = v;
-        window.renderGraph(block);
-        sl.value = v; nu.value = v;
-      };
-      sl.addEventListener('input',  () => apply(parseInt(sl.value)));
-      nu.addEventListener('change', () => { apply(parseInt(nu.value)); window.pushHistory(); });
-      sl.addEventListener('change', () => window.pushHistory());
-    }
-  }
-  // 1013t1C4 — Slice 절의 조각별 정수 칸(0~hi %). 고른 조각(items[_sliceSel])의 키를 쓴다 · 0 이면 키를 지운다(안 만진 항목과 같은 꼴) · input 에 적용 · change 에 히스토리.
+  _num('grb-pie-leggap-number', PIE_LEG_GAP_MIN, PIE_LEG_GAP_MAX, (v) => {
+    if (v === PIE_LEG_GAP_DEFAULT) delete block.dataset.pieLegendGap; else block.dataset.pieLegendGap = v;
+    window.renderGraph(block);
+  });
+  // 1013t1C4 — Slice 절의 조각별 정수 칸(0~hi %). 고른 조각(items[_sliceSel])의 키를 쓴다 · 0 이면 키를 지운다(안 만진 항목과 같은 꼴).
   const _wireSliceInt = (pre, key, hi) => {
-    const sl = document.getElementById(pre + '-slider'), nu = document.getElementById(pre + '-number');
-    if (!sl || !nu || _sliceSel < 0) return;
-    const apply = v => {   // 썼으면 true
-      if (!_pieSliceLive(block, _sliceSel)) { dropPieSlicePanel(); return false; }   // 고침 2 — 그 조각이 더는 고른 조각이 아니면 절을 걷고 안 쓴다
-      v = Math.min(hi, Math.max(0, Number.isFinite(v) ? v : 0));
+    if (_sliceSel < 0) return;
+    _num(pre + '-number', 0, hi, (v) => {
+      if (!_pieSliceLive(block, _sliceSel)) { dropPieSlicePanel(); return; }   // 고침 2 — 그 조각이 더는 고른 조각이 아니면 절을 걷고 안 쓴다
       const its = JSON.parse(block.dataset.items || '[]');
-      if (!its[_sliceSel]) return false;
+      if (!its[_sliceSel]) return;
       if (v > 0) its[_sliceSel][key] = v; else delete its[_sliceSel][key];
       block.dataset.items = JSON.stringify(its);
       window.renderGraph(block);
-      sl.value = v; nu.value = v;
-      return true;
-    };
-    sl.addEventListener('input',  () => apply(parseInt(sl.value)));
-    nu.addEventListener('change', () => { if (apply(parseInt(nu.value))) window.pushHistory(); });
-    sl.addEventListener('change', () => { if (_pieSliceLive(block, _sliceSel)) window.pushHistory(); else dropPieSlicePanel(); });
+    }, () => { if (_pieSliceLive(block, _sliceSel)) window.pushHistory(); else dropPieSlicePanel(); });   // 안 썼으면 이력 0
   };
   _wireSliceInt('grb-pie-grow', 'pieGrow', PIE_GROW_MAX);
   _wireSliceInt('grb-pie-pull', 'piePull', PIE_PULL_MAX);   // 1013t1C5
@@ -1203,6 +988,7 @@ ${pieTagTypoRowsHTML(block)}
      ⛔범례 토글을 ★이 명부 밖에 ★따로 달지 마라 — ★자리가 둘이 된다(재는 자 = pie-legend-toggle.test.mjs T1). */
   for (const [tid, key, inv] of [['grb-pie-rank-toggle', 'pieRank'], ['grb-pie-name-toggle', 'pieName'], ['grb-pie-legend-toggle', 'pieLegendOff', true]]) {
     const tg = document.getElementById(tid);
+    if (tg) tg.checked = (block.dataset[key] === '1') !== !!inv;   // 처음 켬 여부 — DOM 속성으로(템플릿의 checked 와 같은 판정)
     if (tg) tg.addEventListener('change', () => {
       if (tg.checked !== !!inv) block.dataset[key] = '1'; else delete block.dataset[key];
       const _typoRow = document.getElementById(tid.replace('-toggle', '-typo-row'));   // ★t4-17 ⓑ — 그 표시의 «글자» 줄(범례엔 없다)
@@ -1251,24 +1037,12 @@ ${pieTagTypoRowsHTML(block)}
     window.pushHistory();
     showGraphProperties(block);   // x/y/blur/색상 칸의 보임/숨김을 다시 그린다
   }));
-  // 1017t1f4 — 그림자 x/y/blur/색상(세기가 켜진 때만 패널에 보인다). 이웃 슬라이더와 같은 꼴: input 에 적용 · change 에 히스토리.
-  for (const [pre, key, R, D] of [
-    ['grb-pie-sh-x', 'pieShadowX', FX_SHADOW_RANGES.x, FX_SHADOW_DEFAULTS.x],
-    ['grb-pie-sh-y', 'pieShadowY', FX_SHADOW_RANGES.y, FX_SHADOW_DEFAULTS.y],
-    ['grb-pie-sh-blur', 'pieShadowBlur', FX_SHADOW_RANGES.blur, FX_SHADOW_DEFAULTS.blur],
-  ]) {
-    const sl = document.getElementById(pre + '-slider'), nu = document.getElementById(pre + '-number');
-    if (!sl || !nu) continue;
-    const apply = v => {
-      v = Math.min(R[1], Math.max(R[0], Number.isFinite(v) ? v : D));
-      block.dataset[key] = v;
-      window.renderGraph(block);
-      sl.value = v; nu.value = v;
-    };
-    sl.addEventListener('input',  () => apply(parseInt(sl.value)));
-    nu.addEventListener('change', () => { apply(parseInt(nu.value)); window.pushHistory(); });
-    sl.addEventListener('change', () => window.pushHistory());
-  }
+  // 1017t1f4 — 그림자 x/y/blur(세기가 켜진 때만 패널에 보인다) — 표준 숫자 슬롯 배선(★표준 128 · 위 _num)
+  for (const [pre, key, R] of [
+    ['grb-pie-sh-x', 'pieShadowX', _pieShR().x],
+    ['grb-pie-sh-y', 'pieShadowY', _pieShR().y],
+    ['grb-pie-sh-blur', 'pieShadowBlur', _pieShR().blur],
+  ]) _num(pre + '-number', R[0], R[1], (v) => { block.dataset[key] = v; window.renderGraph(block); });
   if (_isPie && _pieDropOf(block.dataset) !== 'none') {
     wireColorField('grb-pie-sh', {
       initialAlpha: _pieShOf(block.dataset).alpha,
@@ -1289,20 +1063,8 @@ ${pieTagTypoRowsHTML(block)}
     window.pushHistory();
   });
 
-  // 점 크기 (line 전용)
-  const ptSlider = document.getElementById('grb-point-slider');
-  const ptNumber = document.getElementById('grb-point-number');
-  if (ptSlider) {
-    const applyPoint = v => {
-      v = Math.min(16, Math.max(0, v));
-      block.dataset.pointRadius = v;
-      window.renderGraph(block);
-      ptSlider.value = v; ptNumber.value = v;
-    };
-    ptSlider.addEventListener('input',  () => applyPoint(parseInt(ptSlider.value)));
-    ptNumber.addEventListener('change', () => { applyPoint(parseInt(ptNumber.value)); window.pushHistory(); });
-    ptSlider.addEventListener('change', () => window.pushHistory());
-  }
+  // 점 크기 (line 전용) — 표준 숫자 슬롯(★표준 128 · 옛 슬라이더 걷음)
+  _num('grb-point-number', 0, 16, (v) => { block.dataset.pointRadius = v; window.renderGraph(block); });
 
   // K6: 점 모양 (line 전용) — 채움 = 키 없음(종전 바이트 그대로) · 속빈 = dataset.pointStyle 'hollow' (구멍 색은 canvas-contrast syncGraphTone)
   const ptStyleSel = document.getElementById('grb-pointstyle-select');
@@ -1323,7 +1085,7 @@ ${pieTagTypoRowsHTML(block)}
     fillToggle.addEventListener('change', () => {
       const on = fillToggle.checked;
       block.dataset.fillArea = on ? '1' : '0';
-      if (fillRow) fillRow.style.display = on ? 'flex' : 'none';
+      if (fillRow) fillRow.style.display = on ? '' : 'none';   // 슬롯 감싸개(★표준 128) — 켜면 제 꼴
       if (fillColorRow) fillColorRow.style.display = on ? 'flex' : 'none';
       window.renderGraph(block);
       window.pushHistory();
@@ -1339,33 +1101,19 @@ ${pieTagTypoRowsHTML(block)}
       onCommit: () => window.pushHistory(),
     });
   }
-  const faSlider = document.getElementById('grb-fillalpha-slider');
-  const faNumber = document.getElementById('grb-fillalpha-number');
-  if (faSlider) {
-    const applyAlpha = v => {
-      v = Math.min(100, Math.max(0, v));
-      block.dataset.fillAlpha = (v / 100).toFixed(2);
-      window.renderGraph(block);
-      faSlider.value = v; faNumber.value = v;
-    };
-    faSlider.addEventListener('input',  () => applyAlpha(parseInt(faSlider.value)));
-    faNumber.addEventListener('change', () => { applyAlpha(parseInt(faNumber.value)); window.pushHistory(); });
-    faSlider.addEventListener('change', () => window.pushHistory());
-  }
+  // 면 투명도 — 표준 숫자 슬롯(★표준 128 · 옛 슬라이더 걷음 · 키 fillAlpha = 0~1 소수 두 자리 그대로)
+  _num('grb-fillalpha-number', 0, 100, (v) => { block.dataset.fillAlpha = (v / 100).toFixed(2); window.renderGraph(block); });
 
   // 라벨 크기
-  const lSlider = document.getElementById('grb-label-slider');
-  const lNumber = document.getElementById('grb-label-number');
+  const lNumber = document.getElementById('grb-label-size-number');
   const applyLabelSize = v => {
     v = Math.min(28, Math.max(LABEL_SIZE_MIN, v));
     block.dataset.labelSize = v;
     window.renderGraph(block);
-    lSlider.value = v; lNumber.value = v;
     _syncPieTagPhSoon(block);   // ★t4-17 X4 — 원형 순위·이름 크기 칸의 기본값(placeholder)이 라벨 크기를 따른다(한 프레임 한 번)
   };
-  lSlider.addEventListener('input',  () => applyLabelSize(parseInt(lSlider.value)));
-  lNumber.addEventListener('change', () => { applyLabelSize(parseInt(lNumber.value)); window.pushHistory(); });
-  lSlider.addEventListener('change', () => window.pushHistory());
+  lNumber?.addEventListener('input',  () => applyLabelSize(parseInt(lNumber.value)));   // 화살표 스텝·Enter 합성 input(prop-number-commit-guard.js)
+  lNumber?.addEventListener('change', () => { applyLabelSize(parseInt(lNumber.value)); window.pushHistory(); });   // 옛 숫자칸 꼴: change 도 값을 먹인다
 
   // 라벨 색상
   if (document.getElementById('grb-vlabel-color')) {
@@ -1389,6 +1137,9 @@ ${pieTagTypoRowsHTML(block)}
       onCommit: () => window.pushHistory(),
     });
   }
+
+  /* 미카사 19판 C 220 — − = 칠 지우기: labelColor 키 지움(키 없음 = 렌더러 기본 · 새 키 0) · 이력 한 칸 · 눈 = 157 숨김 키 */
+  wireFillSection({ prefix: 'grb-fillsec', adapter: { hide: (on) => { setFillHiddenKey(block, on); window.renderGraph(block); }, none: () => { delete block.dataset.labelColor; window.renderGraph(block); showGraphProperties(block); }, commit: () => window.pushHistory() } });
 
   // 값 라벨 표시 toggle
   const showVL = document.getElementById('grb-show-vlabel');
@@ -1426,6 +1177,8 @@ ${pieTagTypoRowsHTML(block)}
       window.pushHistory();
     });
   }
+  wireFloatToggle({ block, buttonId: 'grb-float-toggle', rerender: () => { showGraphProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block, xId: 'grb-x-number', yId: 'grb-y-number' });
 }
 
 
@@ -1436,9 +1189,9 @@ window.grbPieDropSlicePanel = dropPieSlicePanel;   // 1013t1C4 고침 2 — 조�
  *   새 절 0 · 새 키 0 · 옮김 0. 강조 = 섹션 검색 «깜빡임»(ss-flash-pulse 0.7s ×3)과 같은 박자 · 선택 채움 토큰 --sel-color-fill.
  *   park = 패널로 가는 blur 면 편집을 세운다(drag-utils 는 _text-selection 을 직접 import 하지 않는다 — 모듈 하네스가 drag-utils 의 named import 를 404 로 준다). */
 function _revealGraphLabelRows() {
-  const rows = ['grb-label-slider', 'grb-xlabel-color'].map(id => document.getElementById(id)?.closest('.prop-row')).filter(Boolean);
+  const rows = ['grb-label-size-number', 'grb-xlabel-color'].map(id => document.getElementById(id)?.closest('.prop-row, .prop-color-row')).filter(Boolean);   // #9 — 카테고리 색상 줄 = Selection Colors 의 .prop-color-row
   if (!rows.length) return;
-  rows[0].scrollIntoView({ block: 'nearest' });
+  rows[rows.length - 1].scrollIntoView({ block: 'nearest' }); rows[0].scrollIntoView({ block: 'nearest' });   // 두 줄 다 — 첫 줄만 데려가면 둘째 줄은 패널 길이에 따라 화면 밖(234 Position 절이 패널을 늘려 R3 가 맞음)
   const fill = getComputedStyle(document.documentElement).getPropertyValue('--sel-color-fill').trim() || 'rgba(74, 158, 255, 0.12)';
   rows.forEach(r => r.animate?.([{ backgroundColor: 'transparent' }, { backgroundColor: fill, offset: 0.4 }, { backgroundColor: fill, offset: 0.7 }, { backgroundColor: 'transparent' }], { duration: 700, iterations: 3, easing: 'ease-in-out' }));
 }

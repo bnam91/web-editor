@@ -3,6 +3,9 @@ import { BLOCK_BIND_SEL } from './block-bind-kinds.js';   // 0.9.6 — A/B 사�
    A/B VARIATION
 ═══════════════════════════════════ */
 const VARIATION_LABELS = ['A', 'B', 'C', 'D', 'E'];
+/* 123 ② 섹션 툴바 한 세트 — A/B 단추도 이웃과 같은 선 SVG. 만들기 = 겹친 두 장 · 바꾸기 = 맞바꿈 화살표 + 다음 안 글자(그 글자가 «어느 안으로»의 정보라 남긴다) */
+const _AB_MAKE_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><rect x="1.5" y="1.5" width="6" height="6" rx="1"/><path d="M9.5 4.5v5a1 1 0 0 1-1 1h-5"/></svg>';
+const _AB_SWAP_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M2 4h7.5M7.5 2l2 2-2 2M10 8H2.5M4.5 6l-2 2 2 2"/></svg>';
 
 function _addVariationBadge(sec) {
   sec.querySelector('.variation-badge')?.remove();
@@ -66,17 +69,18 @@ function bindVariationToolbarBtn(sec) {
     const v = sec.dataset.variation || 'A';
     const idx = VARIATION_LABELS.indexOf(v);
     const nextV = VARIATION_LABELS[(idx + 1) % all.length];
-    abBtn.textContent = `▷ ${nextV}`;
+    /* 꼴이 같으면 안 쓴다(보호 단추와 같은 까닭 · frame-paste-target-c1 ㉡㉡㉢㉤) — 다음 안 글자 + 맞바꿈 화살표 path */
+    if (abBtn.textContent.trim() !== nextV || !abBtn.querySelector('svg path[d^="M2 4h7.5"]')) abBtn.innerHTML = `${_AB_SWAP_SVG} ${nextV}`;
     abBtn.title = `${nextV}안으로 전환`;
     abBtn.onclick = e => { e.stopPropagation(); toggleVariation(sec); };
   } else {
     if (!abBtn) {
       abBtn = document.createElement('button');
       abBtn.className = 'st-btn st-ab-btn';
-      abBtn.textContent = 'A/B';
       abBtn.title = 'A/B 베리에이션 생성';
       toolbar.appendChild(abBtn);
     }
+    if (!abBtn.querySelector('svg') || abBtn.textContent.trim()) abBtn.innerHTML = _AB_MAKE_SVG;   // 옛 저장본의 «A/B»·«▷ X» 글자도 이 꼴로
     _placeAbBtn(toolbar, abBtn);   // ★«만들 때만»이 아니라 «부를 때마다» — 위 머리말
     abBtn.onclick = e => { e.stopPropagation(); createVariation(sec); };
   }
@@ -117,10 +121,12 @@ function createVariation(sec) {
   clone.classList.remove('sec-bg-editing');
   window.runtimeMarkers?.stripTree?.(clone, new Set(['selected', 'multi-selected', 'gd-tg-host']));   // P1.5 ❶ 리뷰(261125) — 날 cloneNode 가 지나감 표식·gd-has-sel 을 사본에 영구히 실었다 · 고름은 종전대로 둔다(뒤 손이 정함)
   clone.id = window.genId ? window.genId('sec') : 'sec_' + Math.random().toString(36).slice(2, 9);
+  const _zl = window.OverlayFloat?.holdLayerAnchors?.(clone);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   clone.querySelectorAll('[id]').forEach(el => {
     const prefix = el.id.split('_')[0];
     el.id = prefix + '_' + Math.random().toString(36).slice(2, 9);
   });
+  _zl?.();
   clone.dataset.variation = 'B';
   clone.dataset.variationActive = '0';
 /* [#16-DUP / BL-SPL-03] 링크된 섹션의 사본에는 «스크래치 사본»을 딸려 보낸다.
@@ -185,6 +191,7 @@ function toggleVariation(sec) {
   all.forEach(s => bindVariationToolbarBtn(s));
   if (window.buildLayerPanel) window.buildLayerPanel();
   window.selectSection(all[nextIdx]);
+  window.liftTextFramesIn?.(all[nextIdx]);   // ★111 미카사 27판 — 새로 보인 안의 잘린 옛 글 프레임을 이 걸음 칸에 같이(옛: 다음 프레임 관찰자 올림이 이력 밖 → ⌘Z = 보이는 채 잘림)
   window.pushHistory('베리에이션 전환');
 }
 
@@ -203,10 +210,12 @@ function addVariation(sec) {
   clone.classList.remove('sec-bg-editing');
   window.runtimeMarkers?.stripTree?.(clone, new Set(['selected', 'multi-selected', 'gd-tg-host']));   // P1.5 ❶ 리뷰(261125) — 날 cloneNode 가 지나감 표식·gd-has-sel 을 사본에 영구히 실었다 · 고름은 종전대로 둔다(뒤 손이 정함)
   clone.id = window.genId ? window.genId('sec') : 'sec_' + Math.random().toString(36).slice(2, 9);
+  const _zl = window.OverlayFloat?.holdLayerAnchors?.(clone);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   clone.querySelectorAll('[id]').forEach(el => {
     const prefix = el.id.split('_')[0];
     el.id = prefix + '_' + Math.random().toString(36).slice(2, 9);
   });
+  _zl?.();
   clone.dataset.variation = nextLabel;
   clone.dataset.variationActive = '0';
 /* [#16-DUP / BL-SPL-03] 링크된 섹션의 사본에는 «스크래치 사본»을 딸려 보낸다.

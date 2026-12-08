@@ -107,7 +107,7 @@ test('GR1-rt 그라데이션 막대 — 저장 왕복·PNG 클론 픽셀·HTML �
     let captured = null; const orig = URL.createObjectURL;
     URL.createObjectURL = (b) => { captured = b; return orig.call(URL, b); };
     HTMLAnchorElement.prototype.click = function () {};
-    await window.exportHTMLFile(); URL.createObjectURL = orig;
+    await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); URL.createObjectURL = orig;
     return captured ? await captured.text() : null;
   });
   expect(html, '전제: HTML 내보내기 본문을 잡았다').toBeTruthy();

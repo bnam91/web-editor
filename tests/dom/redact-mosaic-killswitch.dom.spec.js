@@ -344,7 +344,8 @@ test('D5 ★모자이크 버튼은 «남아 있되» disabled, 블러가 active 
   expect(st.mosaicActive).toBe(false);
   expect(st.blurActive).toBe(true);
   expect(st.blurDisabled).toBe(false);
-  expect(st.mosaicCursor, '비활성 표시 CSS(.prop-align-btn:disabled)가 안 걸렸다').toBe('not-allowed');
+  // ★기대 바뀜(326-r4 ③ · 지디 ③ «막힌 칸 = 332·353 공용 막힘 줄 한 꼴(cursor default)»): 모자이크 = disabled + aria-disabled + 까닭 title(prop-shape.js:185) 막힌 칸이라 같은 꼴 · 옛 not-allowed
+  expect(st.mosaicCursor, '비활성 표시 CSS(공용 막힘 줄 .prop-align-btn[aria-disabled="true"])가 안 걸렸다').toBe('default');
   expect(st.refreshBtn).toBe(false);
   expect(st.dataMode, '★패널을 여는 것만으로 데이터가 바뀌면 안 된다').toBe('mosaic');
   expect(errs).toEqual([]);
@@ -402,7 +403,7 @@ test('D6 ★capture-safety 의 neutralizeRedactForH2C 가 클론을 불투명 #4
    applyRedact 에 넘겨 dataset 을 blur 로 덮어썼다 ⇒ 스위치를 되살려도 그 블록은 이미 blur 라,
    이 유닛이 내세운 「데이터 보존 = 되돌리기 한 줄」이 평범한 조작 한 번에 깨졌다. */
 const slide = (page, v) => page.evaluate((val) => {
-  const sl = document.getElementById('shape-redact-blur-slider');
+  const sl = document.getElementById('shape-redact-blur-num');   // ★기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 std128-w7 261126)
   sl.value = String(val);
   sl.dispatchEvent(new Event('input', { bubbles: true }));
   const b = window.__block;

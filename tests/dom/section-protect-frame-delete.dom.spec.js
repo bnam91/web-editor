@@ -189,7 +189,7 @@ for (const [prot, name] of [[true, '보호면 그대로 · 토스트'], [false, 
     test(`K 스티커 ${keyName} — ${name}`, async ({ page }) => {
       const s = await scene(page, { prot });
       await page.evaluate(async (sec) => { window.deselectAll(); window.selectSection(document.getElementById(sec)); await window.addStickerBlock({}); window.deselectAll(); }, s.sec);
-      const b = await page.evaluate(() => { const r = document.querySelector('#canvas .sticker-block').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      const b = await waitStableRect(page, '#canvas .sticker-block').then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
       await page.mouse.click(b[0], b[1]); await raf(page);
       expect(await page.evaluate(() => document.querySelector('#canvas .sticker-block').classList.contains('selected')), '[전제] 스티커 골림').toBe(true);
       await page.keyboard.press(key); await raf(page);

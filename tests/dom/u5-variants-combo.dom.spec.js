@@ -75,9 +75,10 @@ test.describe('radial', () => {
   });
 
   for (const [name, btn, want, ctl, val, key] of [
-    ['호', '#rdl-shape-arc', ['shape', 'arc'], '#rdl-end-number', '30', 'endDeg'],
-    ['다각형', '#rdl-shape-5', ['shape', 'poly'], '#rdl-radius-number', '200', 'radius'],
-    ['점 마커', '#rdl-marker-dot', ['marker', 'dot'], '#rdl-dot-number', '24', 'dotSize'],
+    /* ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변): 모양·마커 = [드롭다운, 값] */
+    ['호', ['#rdl-shape', 'arc'], ['shape', 'arc'], '#rdl-end-number', '30', 'endDeg'],
+    ['다각형', ['#rdl-shape', '5'], ['shape', 'poly'], '#rdl-radius-number', '200', 'radius'],
+    ['점 마커', ['#rdl-marker', 'dot'], ['marker', 'dot'], '#rdl-dot-number', '24', 'dotSize'],
     ['가운데 없음', '#rdl-center-none', ['centerMode', 'none'], '#rdl-padx-number', '20', 'padX'],
     ['라벨 없음', '#rdl-label-none', ['labelPos', 'none'], '#rdl-start-number', '10', 'startDeg'],
   ]) {
@@ -85,7 +86,7 @@ test.describe('radial', () => {
       const errs = await scene(page);
       const id = await add(page, 'radial-block', 'addRadialBlock');
       await open(page, 'showRadialProperties', id);
-      expect(await click(page, btn), `[전제] ${btn}`).toBe(true);
+      expect(typeof btn === 'string' ? await click(page, btn) : (await page.selectOption(btn[0], btn[1])).length === 1, `[전제] ${btn}`).toBe(true);
       expect((await ds(page, id))[want[0]]).toBe(want[1]);
       for (const idx of [undefined, 0]) {
         if (idx === undefined) await open(page, 'showRadialProperties', id); else await open(page, 'showRadialProperties', id, idx);
@@ -146,7 +147,7 @@ test('V-S1/S2 step — 세로: 간격 → dataset.gap · 가로: 왼쪽 패딩 �
   await open(page, 'showStepProperties', id);
   expect(await put(page, '#stb-gap-number', '40', ['change'])).toBe(true);
   expect((await ds(page, id)).gap).toBe('40');
-  expect(await click(page, '#stb-orient-group [data-orient="horizontal"]')).toBe(true);
+  expect((await page.selectOption('#stb-orient', 'horizontal')).length).toBe(1);   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
   expect((await ds(page, id)).stepOrient).toBe('horizontal');
   await open(page, 'showStepProperties', id);
   expect(await put(page, '#stb-padl-number', '24', ['change'])).toBe(true);
@@ -160,10 +161,10 @@ test('V-Q1/Q2 qa — 피드백 없음/있음: 절이 맞게 뜬다(읽기 전용
   const titles = () => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-sec-title-text')].map((e) => e.textContent.trim()));
   await page.evaluate((id) => { delete document.getElementById(id).dataset.feedback; }, id);
   await open(page, 'showQAProperties', id);
-  expect(await titles()).toEqual(['Template', 'Checklist']);   // 9c2e19fcd ⑶ⓑ 꼬리 = Templates → Export → [Special]
+  expect(await titles()).toEqual(['Position', 'Ticket', 'Templates']);   // ★기대 바뀜(S5 · 정본 v1.1 꼬리 = effects→special→template→export · 블럭 고유 절이 Templates 앞 · QA g1#18 · 지디 판정서 11-29) · ★기대 바뀜(B16 · 티켓 = special «Ticket» · Templates = 표준 블록 절) · 9c2e19fcd ⑶ⓑ 꼬리 = Templates → Export → [Special] · ★기대 바뀜(234 IAL 모든 블럭 · 현빈 00:57 · prop-qa.js sec('position') + IAL 단추 = 0fcfcf4bf · 절 순서 SECTION_ORDER position < template) · ★기대 바뀜(rpqa g4 #13 — 항목 없는 QA = Checklist 절째 없음 · rpqa-g4-chatqa 가 잼)
   await page.evaluate((id) => { document.getElementById(id).dataset.feedback = 'u5 피드백'; }, id);
   await open(page, 'showQAProperties', id);
-  expect(await titles()).toEqual(['Template', 'Checklist', 'Feedback']);
+  expect(await titles()).toEqual(['Position', 'Ticket', 'Feedback', 'Templates']);   // ★기대 바뀜(위와 같음 · S5 · B16) · ★기대 바뀜(rpqa g4 #13 — 항목 없는 QA = Checklist 절째 없음 · rpqa-g4-chatqa 가 잼)
   expect(await page.locator('#panel-right').textContent()).toContain('u5 피드백');
   expect(errs).toEqual([]);
 });
@@ -172,10 +173,10 @@ test('V-I1/I2 infocard — countup: 숫자 크기 → dataset.numSize · price: 
   const errs = await scene(page);
   const id = await add(page, 'infocard-block', 'addInfoCardBlock');
   await open(page, 'showInfoCardProperties', id);
-  expect(await put(page, '#ifc-num-number', '120', ['change']), '[전제] countup 숫자 크기 칸').toBe(true);
+  expect(await put(page, '#ifc-typo-size-number', '120', ['change']), '[전제] countup 숫자 크기 칸').toBe(true);   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   expect((await ds(page, id)).numSize).toBe('120');
-  expect(await click(page, '[data-variant="price"]')).toBe(true);
-  await expect(page.locator('#panel-right #ifc-num-number'), 'price 갈래엔 숫자 크기 없음').toHaveCount(0);
+  expect((await page.selectOption('#ifc-variant', 'price')).length).toBe(1);   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
+  await expect(page.locator('#panel-right #ifc-typo-size-number'), 'price 갈래엔 숫자 크기 없음').toHaveCount(0);   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   expect(await put(page, '.ifc-field[data-key="label"]', 'u5가격', ['change'])).toBe(true);
   expect(JSON.parse((await ds(page, id)).data || '{}').label).toBe('u5가격');
   expect(errs).toEqual([]);

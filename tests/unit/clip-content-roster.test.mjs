@@ -61,7 +61,8 @@ const el = (cls, ds) => ({ classList: { contains: (c) => cls.includes(c) }, data
 
 test('A1 ★★계열 표가 ★★이 파일 ★하나에 있다 — ★★기본값 ★다섯 (2026-10-12 gridCrop 추가)', () => {
   const { CLIP_DEFAULTS } = load();
-  assert.deepEqual(Object.keys(CLIP_DEFAULTS).sort(), ['asset', 'frame', 'gridCircle', 'gridCrop', 'gridPlain', 'icb', 'radial']);   /* Q11(261112) icb·radial 추가 */
+  assert.deepEqual(Object.keys(CLIP_DEFAULTS).sort(), ['asset', 'frame', 'gridCircle', 'gridCrop', 'gridPlain', 'icb', 'radial', 'textFrame']);   /* ★기대 바뀜 111 ⓑ(현빈 261129) — 글 프레임 계열(기본 안 자름) */
+  assert.equal(CLIP_DEFAULTS.textFrame, false, '★글 프레임 기본 = 안 자름(111 ⓑ · css .frame-block[data-text-frame] visible)');   /* Q11(261112) icb·radial 추가 */
   assert.equal(CLIP_DEFAULTS.icb, true, '서클 에셋블럭 원 = 자름(.icb-circle overflow:hidden)');
   assert.equal(CLIP_DEFAULTS.radial, true, '래디얼 칸 = 자름(.rdl-cell overflow:hidden)');
   assert.equal(CLIP_DEFAULTS.gridCrop, true,

@@ -15,6 +15,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { secFx, secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-bg-mesh · #sec-bg-note 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(같은 숨은 단추를 누름)
 
 const raf2 = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 const MESH = '#ff0080|#7928ca|#00d4ff|#ffdd00';
@@ -42,7 +43,7 @@ async function pickSection(page, id) {
 /* 메시를 켠 섹션 = 패널 단추로(앱 길) */
 async function meshOn(page, id) {
   await pickSection(page, id);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await expect.poll(() => page.locator('.mesh-corner-dot').count(), '점 넷').toBe(4);
   await raf2(page);
 }
@@ -220,7 +221,7 @@ test('C9 메시를 끄는 네 길이 geo 도 지운다 (지우기 전엔 있었�
     setSectionBg: () => page.evaluate((i) => window.setSectionBg(i, '#abcdef'), A),
     /* 어댑터는 메시가 켜져 있으면 안 잡힌다(get = '') ⇒ 그라데이션일 때 잡아 둔 바(옛 바)가 메시 뒤에 set 하는 길 */
     gradAdapter: () => page.evaluate((i) => window.__t403Grad.set('linear-gradient(90deg, #000000 0%, #ffffff 100%)', false), A),
-    meshButtonOff: async () => { await pickSection(page, A); await page.locator('#sec-bg-mesh').click(); },
+    meshButtonOff: async () => { await pickSection(page, A); await secFx(page, 'sec-bg-mesh'); },
   };
   await page.evaluate((i) => { const s = document.getElementById(i); s.dataset.bg = 'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)'; window.applySectionBg(s); window.__t403Grad = window.getGradientTarget(s); }, A);
   expect(await page.evaluate(() => !!window.__t403Grad), '전제: 그라데이션 어댑터를 잡았다').toBe(true);
@@ -234,7 +235,7 @@ test('C9 메시를 끄는 네 길이 geo 도 지운다 (지우기 전엔 있었�
   /* 켤 때도 지운다(고아 geo) */
   await page.evaluate(([i, g]) => { document.getElementById(i).dataset.bgMeshGeo = g; }, [A, GEO]);
   await pickSection(page, A);
-  await page.locator('#sec-bg-mesh').click();
+  await secFx(page, 'sec-bg-mesh');
   await expect.poll(() => geoOf(page, A), '켤 때도 고아 geo 지움').toBe(null);
   expect(errs).toEqual([]);
 });

@@ -28,8 +28,7 @@
  *      양성대조: cert-block.js 격자 칸 `aspect-ratio:100 / ${st.sheetH}` 를 `210 / 297` 로 → SH1(격자) 빨강 · collageLayout 호출의 `ratio: st.sheetH / 100,` 삭제 → SH1(스택) 빨강
  *   OV1 겹침 순서(⑬ · ⑮ 기본 «왼쪽이 위») — 간격 −40 · 기본 → 겹친 곳 = 왼쪽 칸(0)·위 행 칸(0) · 출력 클론도 같은 z · «오른쪽이 위» 명시 → 칸 1·칸 2
  *      양성대조: cert-block.js _renderGridStage 의 `(st.overlap === 'left' ? \`z-index:…\` : '')` 를 `''` 로 → OV1 빨강
- *   SN1 «용지 높이» 자석 턱(⑭) — 슬라이더 끌기 139·143·145 → 141 · 130·146 → 그대로 · 숫자 칸 직접 139 → 139 · 트랙에 턱 눈금
- *      양성대조: prop-cert.js wireNum('crt-sheeth', …) 의 `, { snap: { to: CERT_SHEET_H.def, tol: 4 } }` 삭제 → SN1 빨강
+ *   SN1 «용지 높이» — ★기대 바뀜(현빈 L-4 슬라이더 걷음 · C2 261125): 슬라이더·자석 턱(⑭)·턱 눈금 걷힘 · 숫자 칸 직접 139 → 139(턱 없음 · 옛과 같음)
  *   IE1 안 2 — 그림 든 칸 더블클릭 = 틀 안 그림 편집(공용 편집기 · 코너 핸들) · 끌기 → certs[0].crop(％) · 틀 크기 그대로 · 출력 클론도 같은 crop
  *       · ⌘Z 한 번 = 크롭 전(그림은 남음) · 다시 열어 «원래대로» = crop 없음(cover) · (빈 칸 더블클릭 = 파일창은 K4)
  *      양성대조: cert-block.js 더블클릭의 `if (readCertState(block).certs[i]?.img) { enterCertImageEditMode(block, i); return; }` 삭제 → IE1 빨강
@@ -78,7 +77,7 @@
  *   · #crt-mode/#crt-preset/#crt-count-number/#crt-grid-picker .grid-picker-cell/#crt-fullbleed/#crt-samples/#crt-sheeth-number/#crt-overlap/#crt-img-crop-done/#crt-img-crop-reset/.cert-img-edit-proxy/.crt-overlay-handle/#crt-gapx-number/#crt-gapy-number/#crt-float-toggle/#crt-x-number/#crt-callouts-section/.cert-sheet-clear/#crt-callouts/#crt-fx-target/#crt-fx-rot-number/#crt-fx-tilt-number/#crt-fx-shadow(prop-cert.js) · 카드 셀렉터(.crt-card/.crt-img-pick/.crt-img-clear/.crt-status)는 «없음» 단언용 · 토글 = label.prop-toggle:has(#id)(숨은 체크박스 · css/editor-props.css:242)
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
@@ -101,7 +100,7 @@ async function openPanel(page, id) {
   await page.evaluate((id) => window.showCertProperties(document.getElementById(id)), id);
   await page.waitForSelector('#crt-mode');   // ⑩ 뒤 기본이 격자 — #crt-preset 은 스택에만 있다(두 모드 공통 = #crt-mode)
 }
-const toggle = (page, id) => page.click(`label.prop-toggle:has(#${id})`);
+const toggle = (page, id) => page.click(`label.ui-check:has(#${id})`);   /* ★기대 바뀜(현빈 261123 ①②③ · check 부품) — 누르는 자리 = label.ui-check */
 /** ⑩ 새 블럭 기본 = 격자 — 스택을 재는 칸은 패널 «모드»로 스택을 «명시»하고 잰다(단언 그대로). */
 async function stackMode(page, id) {
   await openPanel(page, id);
@@ -452,7 +451,7 @@ test('G5 그리드 피커 3×3 — 9장', async ({ page }) => {
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('U1 패널 — 안내문·위 제목 없음 · 지시선 글 = 패널 맨 아래(⑰ⓓ · 켜면 바로 아래 Callouts 줄)', async ({ page }) => {
+test('U1 패널 — 안내문·위 제목 없음 · 지시선 글 = [Special] 절 끝 · 뒤엔 Templates·Export 만(⑰ⓓ · 켜면 바로 아래 Callouts 줄)', async ({ page }) => {
   const errs = await boot(page);
   const id = await addViaMenu(page);
   const where = () => page.evaluate(() => {
@@ -462,15 +461,16 @@ test('U1 패널 — 안내문·위 제목 없음 · 지시선 글 = 패널 맨 �
     const sec = document.getElementById('crt-callouts')?.closest('.prop-section');
     const rows = sec ? [...sec.querySelectorAll(':scope > .prop-row, :scope > .prop-sec-body > .prop-row')] : [];   // ★rp-on-dev ⓐ — 틀 절은 줄이 .prop-sec-body 한 겹 안(재는 뜻 같음: 그 절의 첫 줄)
     return { hint: /끌어다 놓거나/.test(P.textContent), head: P.querySelectorAll('#crt-headline, #crt-sub').length,
-      lastSec: !!sec && secs[secs.length - 1] === sec, firstRow: !!rows[0]?.querySelector('#crt-callouts'), sizeAfter: !!sec?.querySelector('#crt-titlesize-number') };
+      /* ★기대 바뀜(S5 v1.1 · 지디 261130 ⓐ — ⑰ⓓ 맨 아래 → [Special] 끝·뒤엔 Templates·Export) — Callouts 절 뒤 = 공용 꼬리(template·export)만 · 다른 절이 끼면 빨강 */
+      tailOnly: !!sec && secs.slice(secs.indexOf(sec) + 1).every((n) => ['template', 'export'].includes(n.dataset.sec)), firstRow: !!rows[0]?.querySelector('#crt-callouts'), sizeAfter: !!sec?.querySelector('#crt-titlesize-number') };
   });
   await openPanel(page, id);   // 기본 격자
-  expect(await where()).toEqual({ hint: false, head: 0, lastSec: true, firstRow: true, sizeAfter: false });
+  expect(await where()).toEqual({ hint: false, head: 0, tailOnly: true, firstRow: true, sizeAfter: false });
   await stackMode(page, id);
-  expect(await where(), '스택도 같은 자리').toEqual({ hint: false, head: 0, lastSec: true, firstRow: true, sizeAfter: false });
+  expect(await where(), '스택도 같은 자리').toEqual({ hint: false, head: 0, tailOnly: true, firstRow: true, sizeAfter: false });
   await toggle(page, 'crt-callouts');
   await page.waitForSelector('#crt-titlesize-number');
-  expect(await where(), '켜면 크기·색이 «그 바로 아래»(같은 맨 아래 절)').toEqual({ hint: false, head: 0, lastSec: true, firstRow: true, sizeAfter: true });
+  expect(await where(), '켜면 크기·색이 «그 바로 아래»(같은 Callouts 절 · 뒤엔 Templates·Export 만)').toEqual({ hint: false, head: 0, tailOnly: true, firstRow: true, sizeAfter: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -479,9 +479,11 @@ test('U2 격자 패널 순서 — 피커 → 용지 높이 → 가로 간격 →
   const id = await addViaMenu(page);
   await openPanel(page, id);
   const r = await page.evaluate(() => {
-    const row = (sel) => document.querySelector(sel)?.closest('.prop-row, .grid-picker-label');
-    const order = ['#crt-grid-picker-label', '#crt-sheeth-number', '#crt-gapx-number', '#crt-gapy-number', '#crt-overlap'].map(row);
-    return { allThere: order.every(Boolean), chain: order.every((el, i) => i === 0 || order[i - 1]?.nextElementSibling === el),
+    /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 가로/세로 간격 = 간격 슬롯 «한 줄 두 칸»(부품 .ui-layout) ⇒ 줄 = 그 감싸개 · 세로 간격은 가로와 같은 줄 */
+    const row = (sel) => { const e = document.querySelector(sel); return e?.closest('.ui-layout') || e?.closest('.prop-row, .grid-picker-label'); };
+    /* ★기대 바뀜(rpqa asks A3 · 지디 261128 g4#21) — 피커+라벨 = Type 띠(고르는 줄) · Layout 은 용지 높이부터 ⇒ 사슬 = Layout 셋(용지 높이 → 간격 → 겹침) · 피커 → 라벨 붙음은 그대로 */
+    const order = ['#crt-grid-picker-label', '#crt-sheeth-number', '#crt-gapx-number', '#crt-overlap'].map(row);
+    return { allThere: order.every(Boolean) && row('#crt-gapy-number') === order[2], chain: order.every((el, i) => i <= 1 || order[i - 1]?.nextElementSibling === el) && !order[1].previousElementSibling && document.getElementById('crt-grid-picker')?.closest('.prop-section[data-sec]')?.dataset.sec === 'kind',
       pickerFirst: document.getElementById('crt-grid-picker')?.nextElementSibling === order[0], oldGap: !!document.getElementById('crt-gap-number'),
       sample: document.getElementById('crt-samples')?.closest('.prop-row')?.textContent.trim() };
   });
@@ -603,7 +605,8 @@ test('OV1 겹침 순서 — 기본 왼쪽이 위(⑮) · 오른쪽 명시', asyn
   await page.click('#crt-grid-picker .grid-picker-cell[data-c="2"][data-r="2"]');
   for (const ax of ['x', 'y']) { await page.fill(`#crt-gap${ax}-number`, '-40'); await page.dispatchEvent(`#crt-gap${ax}-number`, 'change'); }   // ⑱ 가로·세로 둘 다
   expect(await page.inputValue('#crt-overlap'), '⑮ 기본 = 왼쪽이 위').toBe('left');
-  expect(await page.evaluate(() => document.getElementById('crt-gapy-number').closest('.prop-row').nextElementSibling?.querySelector('#crt-overlap') != null), '«세로 간격» 바로 아래(⑱)').toBe(true);
+  /* ★기대 바뀜(표준 Layout C2 · 현빈 L-4) — 가로/세로 간격 = 간격 슬롯 한 줄 두 칸(부품 .ui-layout) ⇒ 그 줄 바로 아래가 겹침 순서 */
+  expect(await page.evaluate(() => document.getElementById('crt-gapy-number').closest('.ui-layout').nextElementSibling?.querySelector('#crt-overlap') != null), '«세로 간격» 바로 아래(⑱)').toBe(true);
   const top = () => page.evaluate((id) => {
     const b = document.getElementById(id); b.scrollIntoView({ block: 'center' });
     const C = [...b.querySelectorAll('.cert-cell')], R = C.map((c) => c.getBoundingClientRect());
@@ -625,21 +628,16 @@ test('OV1 겹침 순서 — 기본 왼쪽이 위(⑮) · 오른쪽 명시', asyn
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('SN1 용지 높이 자석 턱 141(⑭)', async ({ page }) => {
+/* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 라벨 끌기는 1px = 1 · 자석 턱(141 ±4)과 턱 눈금은 슬라이더 몸짓이라 같이 걷힘(현빈 L-4)
+   ⇒ 슬라이더 없음 · 숫자 칸 직접 입력 = 원래대로 턱 없음(139 는 139) */
+test('SN1 용지 높이 — 슬라이더·자석 턱 걷힘(⑭ · 기대 바뀜) · 숫자 칸 직접 입력엔 턱 없음', async ({ page }) => {
   const errs = await boot(page);
   const id = await addViaMenu(page);
   await stackMode(page, id);
-  const drag = (v) => page.evaluate(({ id, v }) => { const s = document.getElementById('crt-sheeth-slider'); s.value = String(v); s.dispatchEvent(new Event('input', { bubbles: true }));
-    return [+document.getElementById('crt-sheeth-number').value, +document.getElementById(id).dataset.sheetH, +s.value]; }, { id, v });
-  expect(await drag(139)).toEqual([141, 141, 141]);
-  expect(await drag(143)).toEqual([141, 141, 141]);
-  expect(await drag(145), '경계 ±4 포함').toEqual([141, 141, 141]);
-  expect(await drag(130)).toEqual([130, 130, 130]);
-  expect(await drag(146)).toEqual([146, 146, 146]);
+  expect(await page.evaluate(() => !!document.getElementById('crt-sheeth-slider')), '슬라이더 걷힘').toBe(false);
   await page.fill('#crt-sheeth-number', '139');
   await page.dispatchEvent('#crt-sheeth-number', 'change');
   expect(await page.evaluate((id) => document.getElementById(id).dataset.sheetH, id), '숫자 칸 직접 입력엔 턱 없음').toBe('139');
-  expect(await page.evaluate(() => document.getElementById('crt-sheeth-slider').style.background), '턱 눈금').toMatch(/linear-gradient/);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -649,7 +647,9 @@ test('IE1 그림 든 칸 더블클릭 = 틀 안 그림 편집(안 2)', async ({ 
   await seed(page, id, [DATA_PNG, '', '', '']);
   await page.evaluate(() => window.pushHistory('IE1 seed'));   // ⌘Z 가 돌아갈 «크롭 전» 칸
   const sheet = `#${id} .cert-sheet[data-idx="0"]`;
-  const frame0 = await page.locator(sheet).boundingBox();
+  /* ★자리 멈춘 뒤 잰다(지디 261123 · check 가지에서 4번 중 3번 빨강 · tp/front 초록) — 부트 뒤 배율 맞추기가 늦게 끝나 블럭이 «두 자리» 중 하나에 선다(srv 실측 se 손잡이 906,621 vs 1257,1096 = 화면 밖). 재는 사이 배율이 바뀌면 틀 크기·끌기가 빗나간다. 제품 동작 아님 — 하네스 waitStableRect 로 멈춘 뒤 잰다. */
+  await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sheet);
+  { const q = await waitStableRect(page, sheet); var frame0 = { x: q.left, y: q.top, width: q.width, height: q.height }; }
   await page.dblclick(sheet);
   await page.waitForFunction(() => document.querySelectorAll('.cert-img-edit-proxy').length === 1 && document.querySelectorAll('.img-corner-handle').length > 0, null, { timeout: 5000 });
   await expect(page.locator('#crt-img-crop-done')).toHaveCount(1);
@@ -688,10 +688,13 @@ test('IE1 그림 든 칸 더블클릭 = 틀 안 그림 편집(안 2)', async ({ 
 test('RH1 모서리 손잡이로 폭 조절 · ⌘Z', async ({ page }) => {
   const errs = await boot(page);
   const id = await addViaMenu(page);
+  /* ★자리 멈춘 뒤 잰다(지디 261123 · check 가지에서 4번 중 3번 빨강 · tp/front 초록) — 부트 뒤 배율 맞추기가 늦게 끝나 블럭이 «두 자리» 중 하나에 선다(srv 실측 se 손잡이 906,621 vs 1257,1096 = 화면 밖). 재는 사이 배율이 바뀌면 틀 크기·끌기가 빗나간다. 제품 동작 아님 — 하네스 waitStableRect 로 멈춘 뒤 잰다. */
+  await page.evaluate((i) => document.getElementById(i).scrollIntoView({ block: 'center' }), id);
+  await waitStableRect(page, '#' + id);
   await page.click(`#${id}`, { position: { x: 4, y: 4 } });
   await expect(page.locator('.crt-overlay-handle'), '블럭을 고르면 모서리 손잡이 4개').toHaveCount(4);
   const w0 = await page.evaluate((id) => document.getElementById(id).offsetWidth, id);
-  const h = await page.locator('.crt-overlay-handle.se').boundingBox();
+  const hq = await waitStableRect(page, '.crt-overlay-handle.se'); const h = { x: hq.left, y: hq.top, width: hq.width, height: hq.height };
   await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
   await page.mouse.down();
   await page.mouse.move(h.x + h.width / 2 - 80, h.y + h.height / 2, { steps: 8 });

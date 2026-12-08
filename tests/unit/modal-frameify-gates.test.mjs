@@ -17,11 +17,15 @@ const PM = src('js/props/prop-modal.js');
 const BF = src('js/block-factory.js');
 const IX = src('index.html');
 
-test('G1 형광펜 색 — 모달 렌더(_highlightCss)와 프레임화(HIGHLIGHT_BG)가 같은 값', () => {
-  const a = MB.match(/highlight === '1' \? 'background-color:(#[0-9a-fA-F]{3,8});'/)?.[1];
-  const b = FZ.match(/const HIGHLIGHT_BG = '(#[0-9a-fA-F]{3,8})'/)?.[1];
-  assert.ok(a && b, '두 자리를 못 찾았다 — 이 검사를 고쳐라');
-  assert.equal(b, a);
+/* ★기대 바뀜(rp119 RP-MODAL-HIGHLIGHT-SELECTION-01 · 현빈 승인 261119 · AUDIT R1) — 모달 형광펜이 슬롯 «상자 칠»(_highlightCss #fff2a8)에서
+ *   글자 길이 span.tb-hl(슬롯 HTML)로 바뀌었다 ⇒ «두 자리가 같은 색»이 아니라 «두 자리가 같은 거르개(MODAL_RICH_TEXT_OPTS)로 tb-hl 을 살리고 상자 칠이 0» 을 잰다. */
+test('G1 형광펜 — 모달 렌더·프레임화가 같은 거르개(MODAL_RICH_TEXT_OPTS · tb-hl)를 쓰고, 상자 칠(#fff2a8 · HIGHLIGHT_BG)이 어디에도 없다', () => {
+  assert.match(MB, /export const MODAL_RICH_TEXT_OPTS = Object\.freeze\(\{ classes: Object\.freeze\(\['tb-hl'\]\)/);
+  assert.match(MB, /sanitizeRichTextHtml\(htmlValue, MODAL_RICH_TEXT_OPTS\)/);
+  assert.match(FZ, /sanitizeRichTextHtml\(html, MODAL_RICH_TEXT_OPTS\)/);
+  for (const [n, t] of [['modal-block.js', MB], ['modal-frameify.js', FZ]]) {
+    assert.ok(!/background-color:#fff2a8|HIGHLIGHT_BG =|function _highlightCss/.test(t), `${n} 에 옛 상자 형광펜이 남았다`);
+  }
 });
 
 test('G2 icon-stack 간격 9px — 모달 렌더 상수와 프레임화가 같은 값', () => {
@@ -44,7 +48,8 @@ test('G4 가로 형태 까닭 — 「아직 안 됩니다」 단독이 아니라
   assert.ok(r.includes('가로'), r);
 });
 
-test('G5 처리기 순서 — 「프레임화」 갈래가 applyModalVariant·commit «앞»에서 빠져나간다', () => {
+/* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 · 띠 disabled 넷·Quote 걷음): 「프레임화」 = 형태 드롭다운 «구조» 칸 → 머리 이름 메뉴 «Frame» — 변형 처리기엔 갈래가 아예 없다(가짜 «변형 바꿈» 칸 원천 없음) · 메뉴 배선이 frameifyModal 을 부른다 */
+test('G5 처리기 — 변형 처리기에 「프레임화」 갈래 없음 · 머리 메뉴 «Frame» = frameifyModal', () => {
   const at = PM.indexOf("sel?.addEventListener('change'");
   assert.ok(at > 0);
   /* ★163 — 고정 창 대신 등록 호출을 짝 괄호까지(sliceCall) · 콜백이 이름이면 그 function 본문(febeb65c 꼴 · ⛔창 넓히기). */
@@ -52,8 +57,10 @@ test('G5 처리기 순서 — 「프레임화」 갈래가 applyModalVariant·co
   const chCall = sliceCall(PM, CH);
   const chNamed = /^\s*,\s*([A-Za-z_$][\w$]*)\s*[,)]/.exec(chCall.slice(CH.length));
   const body = chNamed ? sliceBlock(PM, `function ${chNamed[1]}(`) : chCall;
-  const fz = body.indexOf('__frameify'), av = body.indexOf('applyModalVariant(');
-  assert.ok(fz > 0 && av > 0 && fz < av, '프레임화 갈래가 변형 적용보다 뒤다 — 가짜 «변형 바꿈» 칸이 생긴다');
+  assert.equal(body.indexOf('__frameify'), -1, '변형 처리기에 프레임화 갈래가 남았다');
+  assert.ok(body.indexOf('applyModalVariant(') > 0, '[전제] 변형 처리기');
+  assert.equal(PM.indexOf('__frameify'), -1, '형태 드롭다운에 «프레임화» 칸이 남았다');
+  assert.match(PM, /wireKindMenu\(propPanel, \(k\) => \{ if \(k === 'frame'\) window\.frameifyModal\?\.\(block\); \}\)/, '머리 메뉴 «Frame» → frameifyModal');
 });
 
 test('G6 R6 — 프레임 흐름 갈래 두 곳(addTextBlock · addBlankTextBlock)이 applyFrameRowTextStyle 을 부른다 · applyTextOpts «앞»', () => {

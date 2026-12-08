@@ -618,7 +618,7 @@ function _ftCardHtml(tb, P) {
       <div class="prop-cell-card${open ? ' expanded' : ''}" id="${P}-fxft-card" data-fx-type="freetransform">
         <div class="prop-cell-card-header" id="${P}-fxft-head">
           <span class="prop-cell-card-title" style="flex:1;">자유변형</span>
-          <button class="prop-icon-btn" id="${P}-fxft-del" title="효과 삭제" aria-label="효과 삭제">×</button>
+          <button class="prop-icon-btn" id="${P}-fxft-del" title="삭제" aria-label="삭제">−</button>
         </div>
         <div class="prop-cell-card-body" id="${P}-fxft-body"${open ? '' : ' hidden'}>
           <button class="prop-btn-full" id="${P}-fxft-reset" title="네 모서리를 처음(변형 없음)으로">원래대로</button>

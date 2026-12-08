@@ -353,6 +353,57 @@ export function alignBtn(family, key, o = {}) {
   return _iconBtnHtml(icon, o);
 }
 
+/**
+ * ★현빈 261123 S1-4 — 떠 있는 블럭 «하나» = 부모(섹션 · 프레임 안이면 프레임) 기준 정렬 6칸. 정본 시안 = 8910 floatalign(탑 gdragon 1bd9ebe).
+ * 마크업은 시안 그대로(.prop-field-label «Alignment» + .prop-row[data-float-align-row] 안 .prop-align-group 둘 · 단추 = .prop-align-btn) · 새 CSS 0.
+ * ⚠️시안과 다른 한 가지: 그림 = 앱의 alignBtn 그림(object-h · object-v) — 시안은 가로 그림을 90° 돌려 썼다(앱엔 세로 그림이 이미 있다 · 다중 선택 «서로 맞춤»과 같은 그림).
+ * ⛔data-align 금지(prop-text-wireup-align.js 가 data-align 단추를 «글자 정렬»로 잡는다) → data-float-align(l·c·r·t·m·b). 배선 = overlay-float.js wireFloatAlign.
+ * 부르는 자: overlay-float.js floatPositionRowHTML(window 로 — 그 파일은 순수 모듈만 import) · prop-text-template.js(떠 있는 글자 Position 줄).
+ */
+/* ★C7 position_v1.6(현빈 13121·13259 · 8910 cf9459dd pos-16) — 정렬 줄 끝 엔드슬롯 사슬 «글자 정렬도 같이» 하나 · 켬/끔 = 메모리만(새 키 0 · 기본 켬) · 배선 = overlay-float.js
+   그림 = 프레임 비율 사슬(#ss-ratio = _layout-section LAY_CHAIN_ICON) 같은 바이트 — shortcut: 그 파일이 이 파일을 import 해 거꾸로 못 끌어옴 · 그림 바뀌면 둘 다 */
+const ALIGN_TEXT_CHAIN_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7 7 5M4.2 5.6 3 6.8a1.7 1.7 0 0 0 2.4 2.4L6.6 8M7.8 6.4 9 5.2A1.7 1.7 0 0 0 6.6 2.8L5.4 4"/></svg>';
+export const ALIGN_TEXT_CHAIN = { on: true };
+if (typeof window !== 'undefined') window.ALIGN_TEXT_CHAIN = ALIGN_TEXT_CHAIN;   // overlay-float 위임이 읽고 씀(그 파일은 window 로)
+function _alignTextChainHTML() {
+  const on = ALIGN_TEXT_CHAIN.on;
+  return `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" data-align-text-chain aria-pressed="${on}" aria-label="글자 정렬도 같이" title="글자 정렬도 같이 — 켜면 가로 정렬(왼 · 가운데 · 오른)을 누를 때 글 블럭의 Text alignment 도 같이 · 세로는 따로">${ALIGN_TEXT_CHAIN_ICON}</button>`;
+}
+export function floatAlignRowHTML({ vertical = true, active = '', inner = false, hId = '' } = {}) {   // hId = 가로 묶음 id(13320 에셋 옛 #asset-align-group 지킴)   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML) · active = 눌린 칸(l·c·r · 326 덧 흐름 산 단추) · inner = C7 담는 블럭(같은 단추 = 안의 블럭 정렬)
+  const st = 'flex:1 1 0;min-width:0;padding:0';
+  const base = inner ? '안의 블럭' : '섹션';
+  const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — ${base} 기준`, title: inner ? `${lab} — 안의 블럭 기준으로 맞춤` : `${lab} — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때`, attrs: { type: 'button', 'data-float-align': k }, style: st, active: active === k });
+  const grp = (lab, inner, id = '') => `<div class="prop-align-group"${id ? ` id="${id}"` : ''} role="group" aria-label="${lab}" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">${inner}</div>`;
+  return `<span class="prop-field-label" title="${inner ? '안의 블럭을 이 블럭 안에서 맞춤' : '하나만 골랐을 때 = 섹션(부모) 기준 · 여럿 고르면 고른 것끼리'}">Alignment</span>`
+    + `<div class="prop-row" data-float-align-row="${inner ? 'inner' : 'parent'}" style="gap:var(--ui-space-1_5);flex-wrap:nowrap">`
+    + grp(`가로 정렬(${base} 기준)`, b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'), hId)
+    + (vertical ? grp(`세로 정렬(${base} 기준)`, b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래')) : '')
+    + _alignTextChainHTML()
+    + `</div>`;
+}
+if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;   // overlay-float.js floatPositionRowHTML 이 window 로 부른다
+/* ★표준 Position 6-2(현빈 확정 261124 · 0.9.14 73행 P2) — 흐름 안 블럭 = 같은 정렬 6칸을 disabled + 툴팁(숨김 아님) · 까닭 글 한 벌.
+   여기(순수 모듈)에 두는 까닭: overlay-float.js 는 window 로 부르고 · 텍스트 패널·골든 하네스(vm)는 이 파일을 직접 싣는다. */
+export const POS_FLOW_WHY = '흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요';
+export function flowAlignDisabledHTML(why = '') {   // C7 — 기본 = 산 단추(흐름 안 전 블럭) · why 넘긴 자리만 막힘   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
+  /* 326 POSITION-ALIGN-6-CONSISTENT-01(현빈 11577) — 흐름 안 = 가로 셋(에셋 흐름 정렬 3칸과 같은 수) · IAL 켜면 floatPositionRowHTML 이 여섯(부모 기준)
+     ★C7 v1.6(현빈 13259 · 탑 ②) — 기본 활성 · 누르면 overlay-float _flowToFloat 가 IAL 켜는 옛 길 → 같은 키 정렬
+     ★탑 q326c 판정 — why 를 넘긴 자리(글: 자유 배치 프레임 안 절대 글 · 옛 여러 칸 줄 안 · 꽉 참) = «못 옮기는 자리» → 막힘 + 까닭 그대로(IAL 로 안 띄움) */
+  if (why) {
+    const dis = ` disabled aria-disabled="true" title="${why}"`;
+    return floatAlignRowHTML({ vertical: false }).replace(/<button class="prop-align-btn/g, `<button${dis} class="prop-align-btn`).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${why}"`);
+  }
+  return floatAlignRowHTML({ vertical: false }).replace('data-float-align-row="parent"', 'data-float-align-row="flow"');
+}
+/* 326 덧((가) 살림 · 지디 · 현빈 11505) — 텍스트 흐름 안 = 같은 가로 셋을 «산 단추»로 · 키 = 자리 요소 dataset.align(left·center·right · 에셋과 같은 키) · 키 없음 = 아무 칸도 안 눌림(자리 손 0)
+   ⛔data-align 금지(prop-text-wireup-align 이 글 정렬로 잡는다) → data-float-align l·c·r 그대로 · 떠 있지 않으면 wireFloatAlign 무동작 · 배선 = prop-text-wireup-position.js */
+export const FLOW_ALIGN_KEY = { l: 'left', c: 'center', r: 'right' };
+export function flowAlignLiveHTML(key, hId = '') {
+  const k = Object.keys(FLOW_ALIGN_KEY).find((x) => FLOW_ALIGN_KEY[x] === key) || '';
+  return floatAlignRowHTML({ vertical: false, active: k, hId }).replace('data-float-align-row="parent"', 'data-float-align-row="flow-live"');
+}
+if (typeof window !== 'undefined') { window.flowAlignDisabledHTML = flowAlignDisabledHTML; window.flowAlignLiveHTML = flowAlignLiveHTML; window.POS_FLOW_WHY = POS_FLOW_WHY; }
+
 /* ★문자열 조립은 «한 벌» — alignBtn 과 borderBtn 이 같이 쓴다(G17 에서 뽑아냄, 산출 바이트 불변).
  *   ⛔두 헬퍼에 조립을 따로 적지 마라 — 위 「하지 않는 것」 넷이 한쪽에서만 지켜지게 된다. */
 function _iconBtnHtml(icon, o) {
@@ -393,15 +444,17 @@ export function borderBtn(key, o = {}) {
    ⚠️산출 문자열은 골든 픽스처(tests/fixtures/text-props-golden*.html)가 바이트로 고정한다 —
      들여쓰기·줄바꿈까지 그대로 유지할 것(호출부는 8칸 들여쓰기 자리에 놓는다).
 ═══════════════════════════════════════════════════════════════════════════ */
+/* ★IAL-01(0.9.13 186행 · 현빈 승인 261122 · 시안 8910 «ial» 열) — 이름·아이콘 = Figma «Ignore Auto Layout»(네 모서리 괄호 + 작은 네모) · 옛 «오버레이»(네모 둘 겹침) */
+export const IAL_TITLE = 'Ignore Auto Layout — 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.';
 export function overlayToggleBtnHTML({ id, active = false, title } = {}) {
-  const t = title || '오토레이아웃에서 빼서 섹션 위에 절대위치로 띄웁니다(Figma의 Ignore Auto Layout과 같은 개념). 다시 누르면 원래 있던 자리로 돌아갑니다.';
+  const t = title || IAL_TITLE;
   return `
         <button type="button" class="prop-chain-btn prop-chain-btn--overlay${active ? ' active' : ''}" id="${id}"
-          aria-pressed="${active ? 'true' : 'false'}"
+          aria-pressed="${active ? 'true' : 'false'}" aria-label="Ignore Auto Layout"
           title="${t}">
-          <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2">
-            <rect x="1" y="4" width="6" height="6" rx="1"/>
-            <rect x="5" y="1" width="6" height="6" rx="1" fill="var(--ui-bg-card)"/>
+          <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1">
+            <path d="M1 3.5V1h2.5M8.5 1H11v2.5M11 8.5V11H8.5M3.5 11H1V8.5"/>
+            <rect x="3.8" y="3.8" width="4.4" height="4.4" rx=".6"/>
           </svg>
         </button>`;
 }
@@ -484,23 +537,99 @@ function _wireBlockIdCopy() {
   });
 }
 
-export function blockHeaderHTML({ icon, name, defaultName = '', crumb, id, labelStyle } = {}) {
+/* ★117 RP-KIND-CONVERT-MENU-01(시안 22 · FigCraft right.rs:426-434 kind_items menu_check · :556 쓸 수 없는 것은 뺀다)
+   kinds = [{ k, label, on }] — 둘 이상이면 머리 이름(.prop-block-name · 글 그대로)이 메뉴 단추(⌄)가 되고 아래 role=menu 에 종류 체크 항목(지금 것 aria-checked=true)
+   kinds 없거나 하나면 옛 바이트 그대로(span) · 배선 = wireKindMenu(propPanel, onPick) */
+function _kindMenuHTML(shown, kinds) {
+  return `<button type="button" class="prop-block-name prop-kind-trigger" aria-haspopup="menu" aria-expanded="false" title="종류 바꾸기">${escHtml(shown)}</button>
+          <div class="prop-kind-menu" role="menu" hidden>${kinds.map(({ k, label, on }) =>
+    `<button type="button" class="prop-kind-item" role="menuitemcheckbox" aria-checked="${on ? 'true' : 'false'}" data-kind="${escHtml(k)}"><span class="prop-kind-check" aria-hidden="true">${on ? '✓' : ''}</span>${escHtml(label)}</button>`).join('')}</div>`;
+}
+/* ★366 ⑯ 공용 접기 부품(탑 판정 · A·L·P·T 네 갈래가 같이 씀 · 따로 짓기 ⛔) — 절 머리 엔드슬롯 «접기 토글» 한 벌
+ *  마크업 = 앱 Template·Export 머리 토글 꼴(prop-chain-btn + 12 더하기/빼기 · aria-expanded · title «<절> 펼치기/접기» · 시안 MKPART.fold) · 새 px 0
+ *  부르는 길 = _panel-frame sec(key, html, { fold: 'open' | 'closed' }) — 처음 열림/접힘 = 부르는 쪽 인자(판 note) · 안 넘기면 옛 바이트 그대로
+ *  열림 유지 = 블럭 id + 상자 id 키(메모리 Map · 저장 0 · 다시 그려도 그 블럭이면 유지) */
+/* ★현빈 12777(지디 · 탑) — 공용 접기 그림 = 셰브론(8910 MKPART.fold = 그리드 피커 v1.1 · prop-grid.js _GRD_FOLD_DN/UP 와 같은 바이트) · 접힘 = 아래 · 펼침 = 위 · 옛 ＋/− 걷음(Stroke·Effects «더하기 ＋» 는 더하기라 손 0) */
+const _FOLD_P = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // 접힘(펼치기) = 아래
+const _FOLD_M = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';   // 펼침(접기) = 위
+const _foldTip = (title, open) => `${title} ${open ? '접기' : '펼치기'}`;
+export function foldToggleHTML({ forId, title, open }) {
+  const t = escHtml(_foldTip(title, open));
+  return `<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="${escHtml(forId)}" data-fold-title="${escHtml(title)}" aria-expanded="${open ? 'true' : 'false'}" aria-label="${t}" title="${t}">${open ? _FOLD_M : _FOLD_P}</button>`;
+}
+const _foldMemo = new Map();
+/** 그린 뒤 한 번 — 상자(data-fold-for 의 id) 안 머리 밖 몸들을 hidden 으로 접고 편다 · blockKey 있으면 그 블럭 열림 상태를 기억(저장 0) */
+export function wireFolds(root, blockKey = '') {
+  for (const btn of root?.querySelectorAll?.('[data-fold-for]') || []) {
+    const box = root.ownerDocument?.getElementById?.(btn.dataset.foldFor) || document.getElementById(btn.dataset.foldFor);
+    if (!box) continue;
+    const title = btn.dataset.foldTitle || '', key = blockKey ? `${blockKey}|${btn.dataset.foldFor}` : '';
+    const set = (open) => {
+      for (const b of box.children) if (!b.classList.contains('prop-sec-head')) b.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open)); btn.innerHTML = open ? _FOLD_M : _FOLD_P;
+      const t = _foldTip(title, open); btn.title = t; btn.setAttribute('aria-label', t);
+    };
+    if (key && _foldMemo.has(key)) set(_foldMemo.get(key));
+    btn.addEventListener('click', () => { const open = btn.getAttribute('aria-expanded') !== 'true'; set(open); if (key) _foldMemo.set(key, open); });
+  }
+}
+export function blockHeaderHTML({ icon, name, defaultName = '', crumb, id, labelStyle, kinds } = {}) {
   const shown = (name === undefined || name === null || name === '') ? defaultName : name;
   if (id) _wireBlockIdCopy();
+  const menu = Array.isArray(kinds) && kinds.length > 1;
   return `      <div class="prop-block-label"${labelStyle ? ` style="${labelStyle}"` : ''}>
 ${icon ? `        <div class="prop-block-icon">
 ${icon}
         </div>
-` : ''}        <div class="prop-block-info">
-          <span class="prop-block-name">${escHtml(shown)}</span>${crumb === undefined ? '' : `
+` : ''}        <div class="prop-block-info${menu ? ' prop-kind-host' : ''}">
+          ${menu ? _kindMenuHTML(shown, kinds) : `<span class="prop-block-name">${escHtml(shown)}</span>`}${crumb === undefined ? '' : `
           <span class="prop-breadcrumb">${crumb}</span>`}
         </div>
         ${id ? `<span class="prop-block-id" title="클릭하여 복사" data-copy-id="${escHtml(id)}">${escHtml(id)}</span>` : ''}
       </div>`;
 }
 
+/** 117 — 머리 종류 메뉴 배선(그린 뒤 한 번). 이름 단추 누름 = 열고 닫기 · Esc·바깥 누름 = 닫기 · 지금 아닌 항목 누름 = 닫고 onPick(k)(옛 바꾸기 단추와 같은 함수 · 이력은 그 함수 몫) */
+export function wireKindMenu(propPanel, onPick) {
+  const trig = propPanel?.querySelector('.prop-block-label .prop-kind-trigger'), menu = trig && trig.parentElement.querySelector('.prop-kind-menu');
+  if (!trig || !menu) return;
+  const onDoc = (e) => { if (!menu.contains(e.target) && e.target !== trig) close(); };
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); trig.focus(); } };   // ★미카사 69판(지디 261203): 메뉴 Esc = 메뉴만 — 전파를 막아야 에디터 Esc(document bubble · 고름 풂)가 안 돎(_stroke-section.js onKey 와 같은 꼴)
+  function close() { menu.hidden = true; trig.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', onDoc, true); document.removeEventListener('keydown', onKey, true); }
+  function open() { menu.hidden = false; trig.setAttribute('aria-expanded', 'true'); document.addEventListener('mousedown', onDoc, true); document.addEventListener('keydown', onKey, true); }
+  trig.addEventListener('click', () => (menu.hidden ? open() : close()));
+  menu.addEventListener('click', (e) => { const it = e.target.closest('.prop-kind-item'); if (!it) return;
+    close(); if (it.getAttribute('aria-checked') !== 'true') onPick(it.dataset.kind); });
+}
+
 /* ★window 로도 낸다 — prop-grid.js(그리드 오버레이)가 정적 import 없이 부른다(unit 하네스 대역에 이 이름이 없다). */
 if (typeof window !== 'undefined') window.overlayToggleBtnHTML = overlayToggleBtnHTML;   // Node unit 시험엔 window 가 없다
+
+/* ★체크 부품 check(현빈 261123 «온/오프 = 고디터 커스텀 체크박스 하나» · 태양 PLAN §2c 계약 그대로 · 시안 8910 #parts check · 탑).
+   checkHTML({ id, label, checked, ariaLabel, labelledby, blockedWhy, attrs }) — checked: true/false · null = Mixed(indeterminate · wireCheck 가 건다 · 속성으로 직렬화 안 됨).
+   label 이 비면 ariaLabel 또는 labelledby(줄 왼쪽 라벨 id) 필수. blockedWhy = 막힘(aria-disabled · 까닭은 title = P6 자리) — disabled 는 안 쓴다(초점·hover 가 안 와 까닭이 못 뜬다).
+   상호배타(둘 중 하나)는 이 부품이 아니다 → 세그먼트/select. */
+export function checkHTML({ id, label = '', checked = false, ariaLabel = '', labelledby = '', blockedWhy = '', attrs = '', cls = '' } = {}) {
+  const a = [`type="checkbox"`, `class="ui-check-box${cls ? ' ' + escHtml(cls) : ''}"`];   // cls = 배선이 잡는 옛 클래스(목록 칸 등)
+  if (id) a.push(`id="${escHtml(id)}"`);
+  if (checked === null) a.push('data-mixed="1"');
+  else if (checked) a.push('checked');   // 참 같은 값(dataset 글 등)도 켬 — 옛 `${v ? 'checked' : ''}` 와 같은 판정
+  if (!label && ariaLabel) a.push(`aria-label="${escHtml(ariaLabel)}"`);
+  if (!label && labelledby) a.push(`aria-labelledby="${escHtml(labelledby)}"`);
+  if (blockedWhy) a.push('aria-disabled="true"', `title="${escHtml(blockedWhy)}"`);
+  if (attrs) a.push(attrs);
+  return `<label class="ui-check" data-part="check"><input ${a.join(' ')}>${label ? `<span class="ui-check-label">${escHtml(label)}</span>` : ''}</label>`;
+}
+/** 그린 뒤 한 번 — Mixed(data-mixed) 면 indeterminate 를 걸고 · 막힘이면 click 을 막는다(Space 도 click 으로 와 한 자리) · onChange(checked) 는 바뀔 때만. */
+export function wireCheck(target, { onChange } = {}) {
+  const el = typeof target === 'string' ? document.getElementById(target) : target;
+  if (!el) return null;
+  if (el.dataset.mixed === '1') el.indeterminate = true;
+  el.addEventListener('click', (e) => { if (el.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
+  if (onChange) el.addEventListener('change', () => { delete el.dataset.mixed; onChange(el.checked); });
+  return el;
+}
+if (typeof window !== 'undefined') window.checkHTML = checkHTML;   // classic 스크립트(js/liner-transform.js)용 — overlayToggleBtnHTML 과 같은 꼴
 
 /* 라벨 + 슬라이더 + 숫자 한 줄(.prop-row) — 「좌우 패딩」 줄이 섹션·프레임 두 패널에 있다(F5, 2026-10-03).
    마크업 사본을 두 벌 두지 않으려고 뺐다. 결과 HTML 은 prop-section 에 있던 줄과 «글자 그대로» 같다. */
@@ -525,9 +654,11 @@ const _ROT_BTN = {
   fv: ['상하 반전', '<svg fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M2 8h12M4 4l4-2 4 2M4 12l4 2 4-2" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/><path d="M5 8h6l-3 4z" fill="currentColor" opacity=".35"/></svg>'],
 };
 /** p = id 접두(기본 단추 id `${p}-rot-90` · `${p}-flip-h` · `${p}-flip-v`) · numberId = 옛 각도 숫자 칸 id · ids 로 단추 id 를 바꿔 줄 수 있다 */
-export function rotRowHTML({ p, numberId, value = 0, flipH = false, flipV = false, ids = {}, min = -180, max = 180 } = {}) {
+export function rotRowHTML({ p, numberId, value = 0, flipH = false, flipV = false, ids = {}, min = -180, max = 180, flipWhy = '' } = {}) {   // flipWhy = 반전 막힘 까닭(C7 에셋 · 새 저장 키 0)
   const id = { r90: ids.r90 || `${p}-rot-90`, fh: ids.fh || `${p}-flip-h`, fv: ids.fv || `${p}-flip-v` };
-  const btn = (k, on) => `<button type="button" class="prop-align-btn${on ? ' active' : ''}" id="${id[k]}" title="${_ROT_BTN[k][0]}" aria-label="${_ROT_BTN[k][0]}"${k === 'r90' ? '' : ` aria-pressed="${on}"`}>${_ROT_BTN[k][1]}</button>`;
+  const btn = (k, on) => (flipWhy && k !== 'r90')
+    ? `<button type="button" class="prop-align-btn" id="${id[k]}" disabled aria-disabled="true" title="${flipWhy}" aria-label="${_ROT_BTN[k][0]} — ${flipWhy}" aria-pressed="false">${_ROT_BTN[k][1]}</button>`
+    : `<button type="button" class="prop-align-btn${on ? ' active' : ''}" id="${id[k]}" title="${_ROT_BTN[k][0]}" aria-label="${_ROT_BTN[k][0]}"${k === 'r90' ? '' : ` aria-pressed="${on}"`}>${_ROT_BTN[k][1]}</button>`;
   return `
       <div class="prop-row prop-rot-row">
         <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" title="좌우로 끌면 각도가 바뀐다">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" aria-label="회전 각도"><span class="prop-unit">°</span></div>
@@ -568,6 +699,26 @@ export function wireRotRow({ p, numberId, host, ids = {}, scrubOnly = false } = 
     sc.setPointerCapture(e.pointerId);
     sc.addEventListener('pointermove', move);
     sc.addEventListener('lostpointercapture', () => { sc.removeEventListener('pointermove', move); n.dispatchEvent(new Event('change', { bubbles: true })); }, { once: true });
+    e.preventDefault();
+  });
+}
+
+/** 라벨 끌기(숫자 칸 옆 아이콘을 좌우로 끌면 값이 바뀐다 · 슬라이더 대신 — 표준 Appearance·Layout 공용).
+ *  끄는 동안 = input(그리기만) · 놓을 때 = change 한 번(이력·저장은 그 칸의 change 배선이 한다) · 1px = 1 · min/max 로 자름. */
+export function wireNumberScrub(handle, input, { min = -Infinity, max = Infinity } = {}) {
+  if (!handle || !input) return;
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.button || input.disabled) return;   // 막힌 칸(로고 폭 등)은 끌기도 막힘
+    const x0 = e.clientX, v0 = parseFloat(input.value) || 0;
+    let moved = false;
+    const move = (ev) => {
+      const v = Math.min(max, Math.max(min, v0 + Math.round(ev.clientX - x0)));
+      if (String(v) === input.value) return;
+      moved = true; input.value = String(v); input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    handle.setPointerCapture(e.pointerId);
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('lostpointercapture', () => { handle.removeEventListener('pointermove', move); if (moved) input.dispatchEvent(new Event('change', { bubbles: true })); }, { once: true });
     e.preventDefault();
   });
 }
@@ -627,7 +778,7 @@ export function wireDisclosureSection(block, key, headId, bodyId, dflt = false) 
 
 /* ── 움직임 블럭 GIF 단추(0.9.13 MOTION · 슬라이드·그리드 신호등 공용) — 텍스트 패널(prop-text.js _applyAnimGate)과 같은 꼴·판정·«왜 안 눌리나» 글.
  *   노출 = animGifVisible(feature-flags.js 한 자리 · 관리자). 클래스 = 텍스트 패널 단추와 같은 prop-anim-btn(새 CSS 0).
- *   ★단추만 낸다 — 절은 부르는 쪽이 우측패널 틀로 sec('export', animGifBtnHTML()) (텍스트 패널 txt-anim-section 과 같은 Export 절 · cand3 panel-section-gate). */
+ *   ★단추만 낸다 — 절은 부르는 쪽이 우측패널 틀로 sec('gif', animGifBtnHTML(), { fold: 'closed' }) (현빈 12765 Q2 · 옛 Export 절) (텍스트 패널 txt-anim-section 과 같은 Export 절 · cand3 panel-section-gate). */
 export function animGifBtnHTML() {
   return `
       <button class="prop-anim-btn" id="open-anim-btn">

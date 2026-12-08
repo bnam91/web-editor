@@ -30,7 +30,9 @@ function _downloadsDir(env, getPath, isAbs, mkdir) {
 //     setSavePath 는 will-download 안에서 «동기로»만 받으니(안 부르면 저장 창 → 유실), 그 자리엔 fs 를 안 쓰는
 //     userData/downloads-staging/<고유>/<이름> 을 주고(없는 폴더는 Electron 이 만든다) 이름 고르기·옮기기는 done 뒤에.
 //   ⛔옮기기 실패해도 던지지 않는다 — 파일은 staging 에 남고(유실 없음) onMoveFail 로 알린다. tests/unit/main-dl-finalize.test.mjs 가 떼어 잰다.
-function _makeWillDownload({ dirFor, stagingDir, fsp, pathMod, getCollector, onMoveFail }) {
+//   HTML-EXPORT-ADMIN-ONLY-01 — htmlGate(선택): HTML 받기(.html/.htm · text/html)는 이 판정이 true 일 때만 Downloads 로 옮긴다.
+//     아니면(거짓·예외) 취소하고 staging 을 지운다. 판정은 비동기라 done 에서 «기다린 뒤» 옮긴다(작은 blob 이 판정보다 먼저 끝나도 안 샌다).
+function _makeWillDownload({ dirFor, stagingDir, fsp, pathMod, getCollector, onMoveFail, htmlGate }) {
   let seq = 0;   // 같은 ms 에 두 내보내기가 와도 staging 칸이 안 겹치게
   return (_event, item) => {
     const collector = getCollector();
@@ -38,6 +40,9 @@ function _makeWillDownload({ dirFor, stagingDir, fsp, pathMod, getCollector, onM
     const base = item.getFilename() || 'export';
     const tmp = pathMod.join(stagingDir, `${Date.now()}-${++seq}`, base);
     item.setSavePath(tmp);
+    const isHtml = /\.html?$/i.test(base) || (typeof item.getMimeType === 'function' && item.getMimeType() === 'text/html');
+    const allowP = isHtml && htmlGate ? Promise.resolve().then(htmlGate).then((v) => v === true, () => false) : null;
+    if (allowP) allowP.then((ok) => { if (!ok) try { item.cancel(); } catch (_) {} });
     /* ★계측 — 「내보냈다」와 「어디에 떨어졌나」는 다른 사실이다.
        ⑴ 충돌 시 _dlFinalize 가 `(1)` 을 붙이는데 그 결과가 «렌더러로 안 돌아간다» → MCP 가
           도구를 만들어도 ok:true 인데 클로드가 파일을 못 찾는다. 여기가 최종 경로를 아는 «유일한» 자리다.
@@ -46,6 +51,7 @@ function _makeWillDownload({ dirFor, stagingDir, fsp, pathMod, getCollector, onM
     const rec = collector ? { filename: base, intendedPath: pathMod.join(dir, base), state: 'pending', path: null, bytes: 0 } : null;
     if (rec) collector.items.push(rec);
     item.once('done', async (_e, state) => {
+      if (state === 'completed' && allowP && !(await allowP)) state = 'cancelled';   // HTML 거절 — 아래 cancelled 길이 staging 을 지운다
       const bytes = item.getReceivedBytes() || 0;
       let out = { path: null, moved: false };
       if (state === 'completed') {
@@ -94,6 +100,7 @@ const _GOYA_ASSET_MIME = {
 };
 const { autoUpdater } = require('electron-updater');
 const updaterCache = require('./main/updater-cache');
+const { filterSettingsPatch } = require('./main/settings-allow');   // 279 settings:set 허용 목록
 const path = require('path');
 
 // C4: 앱 이름 브랜딩 (macOS 상단 메뉴바 표시)
@@ -338,6 +345,15 @@ function writeSettings(patch) {
   fs.writeFileSync(getSettingsPath(), JSON.stringify(next, null, 2), 'utf8');
   return next;
 }
+/* 279 — 렌더러(settings:set)가 준 «패치»만 거른다(허용 목록 = main/settings-allow.js · 지디 261205).
+   ⛔cur·합친 next 에는 안 건다 — readSettings 가 넣는 autoExternalizeDefaultOn 표지가 빠지면 다음 실행에 r207 이주가 끄기를 덮는다.
+   거절은 버리되 warn + 답 _rejected(거절 있을 때만 · settings-store.js 가 떼고 알린다). main 쪽 writeSettings 길은 그대로. */
+function setSettingsFromRenderer(patch) {
+  const { patch: ok, rejected } = filterSettingsPatch(patch, readSettings());
+  if (rejected.length) console.warn('[settings:set] 거절', rejected);
+  const next = writeSettings(ok);
+  return rejected.length ? { ...next, _rejected: rejected } : next;
+}
 function getApiKey(provider) {
   const s = readSettings();
   if (s?.apiKeys?.[provider]) return s.apiKeys[provider];
@@ -482,6 +498,7 @@ function createWindow() {
     fsp: fs.promises,
     pathMod: path,
     getCollector: () => _dlCollector,
+    htmlGate: _isAdminOrServerRole,   // HTML-EXPORT-ADMIN-ONLY-01 — 렌더러 메뉴 가드와 같은 두 판정
     onMoveFail: (p, err) => {
       console.warn('[download] 옮기기 실패 — staging 에 남김:', p, err);
       try {
@@ -542,7 +559,7 @@ function createWindow() {
 
     // 사용자별 Preferences (settings.json: API 키 + 단축키)
     ipcMain.handle('settings:get',      () => readSettings());
-    ipcMain.handle('settings:set',      (_e, patch) => writeSettings(patch || {}));
+    ipcMain.handle('settings:set',      (_e, patch) => setSettingsFromRenderer(patch));   // 279 허용 목록
     ipcMain.handle('settings:test-key', (_e, provider, key) => testApiKey(provider, key));
     // t2-03: Higgsfield 키는 settings.json 이 아니라 safeStorage 암호 파일에 — 렌더러엔 ••••끝4 만 간다.
     require('./main/higgsfield-key').createHiggsfieldKey({
@@ -840,6 +857,7 @@ function isAdminAuthorized() {
 }
 
 /* LIB-FIGMA(261118) — 관리자 로컬 라이브러리 IPC 문지기. 렌더러 가드(feature-flags animGifVisible)와 같은 두 판정: 앱 관리자 ∨ 서버 role admin · 모르면 «아님».
+   HTML-EXPORT-ADMIN-ONLY-01 — HTML 받기(will-download htmlGate)의 문지기도 이 함수(같은 몸이던 _isAppOrRoleAdmin 은 합치며 안 들임).
    ⚠️ty/autogen-06(_isAutogenAdmin)과 같은 몸 — 둘 다 머지되면 하나로 합친다. */
 async function _isAdminOrServerRole() {
   if (isAdminAuthorized()) return true;
@@ -2709,6 +2727,17 @@ ipcMain.handle('projects:externalize-scan', (_e, { projectId } = {}) => {
  *   인덱스에서 나오므로 그래도 답이 나온다 — 상세 비교만 건너뛴다(P-1 정직). */
 const DIFF_PAYLOAD_MAX = 8 * 1024 * 1024;
 
+/* ★FILE-OUTSIDE-NOTIFY-TIMING-01(현빈 11556 «(나)» · 지디 261201) — 앱으로 돌아올 때 렌더러가 묻는다: 열린 프로젝트 파일이 밖에서 바뀌었나. 읽기만(쓰기 0 · 도장 안 바꿈 —
+   같은 내용 다시 쓰기의 새 ino·시각만 갈아 둔다 = 저장 직전 비교와 같은 자). unknown = false — 잠깐 못 읽음(EBUSY)으로 상자를 띄우지 않는다(저장 직전 비교는 그대로 안전 쪽). */
+ipcMain.handle('projects:outside-check', (_e, { projectId } = {}) => {
+  try {
+    const p = projectId ? _resolveProjectJsonPath(String(projectId)) : null;
+    if (!(p && _projOutsideChanged(p, false))) return { ok: true, changed: false };
+    const st = fs.statSync(p);   // 리뷰 53-r1 ① 지금 파일 도장 — 렌더러 «나중에» 가 같은 판이면 다시 안 묻는다(또 바뀌면 다르다)
+    return { ok: true, changed: true, stamp: `${st.ino}:${st.mtimeMs}:${st.size}` };
+  }
+  catch (e) { return { ok: false, reason: 'exception', message: e.message }; }
+});
 ipcMain.handle('projects:history-list', (_e, { projectId } = {}) => {
   const SS = _SS();
   if (!projectId || typeof SS.listVersions !== 'function') return { ok: false, reason: 'unavailable' };
@@ -2954,6 +2983,9 @@ function _outsideRefusal(project) {
       /* 프로젝트로 안 읽히는 밖의 판(깨짐·다른 꼴·쓰는 중 잘림) — 사용자가 «내 것»을 골랐다: 그 바이트를 프로젝트 폴더 옆에 먼저 둔다 · 못 두거나 못 읽으면 안 덮는다(적대 리뷰 1-4 · 2-1·2·10) */
       if (!asideRaw()) return { ok: false, reason: 'changed_outside', kept: false, theirsNotKept: true };
     }
+    /* ★FILE-OUTSIDE-KEEPMINE-NAME-01(지디 261130 11505 기준 ⓐ) — «내 것으로 저장» = 내 판을 통째로 지킴 → 이름도 화면(내) 이름. 밖의 이름은 위 핀(outside-theirs)에 남았다.
+       표식 = 340 A 의 그 Symbol(이 저장 물건에만 · IPC·파일에 안 감) — 밖에서 안 바뀐 «내 것» 저장(위 return null)은 표식 없음 = 340 A 그대로. */
+    project[Symbol.for('goditor.renameIntent')] = true;
     _projStamps.set(p, { ino: st0.ino, mtimeMs: st0.mtimeMs, size: st0.size, sha: _projSha(raw) });   // 바탕 = 방금 남긴 그 바이트(다시 읽지 않는다 — 그사이 든 밖의 쓰기를 바탕으로 잡으면 핀 없이 덮는다 · 적대 리뷰 3-2 · 지우면 감지가 꺼진다 1-6)
     return null;
   }
@@ -6524,7 +6556,10 @@ async function _invokeRendererHistoryTip() {
   if (!mainWindow || mainWindow.isDestroyed() || !mainWindow.webContents) throw new Error('renderer not ready');
   const js = `(() => { try {
       if (typeof window.getHistoryTip !== 'function') return { ok: false, code: 'API_MISSING', message: 'window.getHistoryTip not found' };
-      return window.getHistoryTip();
+      const t = window.getHistoryTip();
+      /* 갭 감수 범위 판정 재료(섹션 직속 자식) — 못 읽으면 빼고 보낸다(MCP 는 옛 길 = 페이지 전체 감수) */
+      try { if (t && typeof window.readSectionKidsSig === 'function') t.kids = window.readSectionKidsSig(); } catch (_) {}
+      return t;
     } catch (e) { return { ok: false, code: 'CALL_ERROR', message: e.message }; } })()`;
   return await mainWindow.webContents.executeJavaScript(js, true);
 }

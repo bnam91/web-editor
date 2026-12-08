@@ -1,3 +1,4 @@
+/* ★기대 바뀜(현빈 261123 ①②③ · 태양 §2c check) — 바뀐 칸의 토글 스위치(label.prop-toggle · .prop-toggle-track) → check 부품(label.ui-check · input.ui-check-box) */
 /* liner-arc — LINETEXT-ARC-RESEARCH-01(현빈 261121 발주2 #4 · 비교표 handoff/LINER-ARC-COMPARE-261121.md): 라이너 빈 곳 4 + 끝 글자 잘림
  * 고침: js/liner-transform.js — 반지름 px(arc-up/down 이 그 원 위에 글 길이만큼 · 반원 넘는 호) · 원 안쪽 뒤집기 · 외곽선(stroke · paint-order) · 가로 지킴이
  * R1 패널 «반지름» 82 → dataset radius 82 · 글이 원을 216°±12 돈다(피그마 ARC Bend 60 과 같은 «글 기준» 휨) · 글자 상자 안(잘림 0)
@@ -15,6 +16,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
 async function wireCdp(page) {
@@ -58,6 +61,7 @@ const inside = (g) => g.box[0] >= -0.5 && g.box[2] <= g.W + 0.5 && g.box[1] >= -
 test('R1 반지름 82 → 216° 호 · 잘림 0', async ({ page }) => {
   const errs = await scene(page, 'arc-up');
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.fill('#lnr-radius', '82'); await page.press('#lnr-radius', 'Enter'); await raf(page);
   const g = await geo(page);
   expect([g.ds.radius, Math.abs(g.turn - 216) <= 12, inside(g)], `★반지름 82 · 그린 휨 ${g.turn.toFixed(1)}°(글 길이/82 = ${((g.n / 82) * 180 / Math.PI).toFixed(1)}°) · 상자 ${JSON.stringify([g.box, g.W, g.H])}`).toEqual([82, true, true]);
@@ -119,6 +123,7 @@ test('R5 외곽선 — 패널 · PNG · Figma', async ({ page }) => {
 test('R6 둥글게 — 글 기준 120° · 글을 따라감 · 넣은 반지름 우선', async ({ page }) => {
   const errs = await scene(page, 'arc-up');
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.selectOption('#lnr-preset', 'round'); await raf(page);
   const a = await geo(page);
   expect([a.ds.preset, a.ds.radius ?? null, Math.abs(a.turn - 120) <= 8, inside(a)], `★둥글게 ${a.turn.toFixed(1)}°`).toEqual(['round', null, true, true]);
@@ -134,6 +139,7 @@ test('R6 둥글게 — 글 기준 120° · 글을 따라감 · 넣은 반지름 
 test('R7 아치를 처음 고르면 반지름 채움 · 넣은 값은 그대로', async ({ page }) => {
   const errs = await scene(page, 'circle');
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.selectOption('#lnr-preset', 'arc-up'); await raf(page);
   const a = await geo(page), rv = await page.inputValue('#lnr-radius');
   expect([Number(rv) > 0, a.ds.radius === Number(rv), Math.abs(a.turn - 120) <= 10], `★채움 ${rv} · ${a.turn.toFixed(1)}°`).toEqual([true, true, true]);
@@ -156,9 +162,10 @@ const topOverlap = (page) => page.evaluate(() => {
 test('R8 아치 반지름 49 + 안쪽 뒤집기 — 윗변 겹침 수 · 안내 한 줄', async ({ page }) => {
   const errs = await scene(page, 'arc-up');
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await page.fill('#lnr-radius', '49'); await page.press('#lnr-radius', 'Enter'); await raf(page);
   const plain = await topOverlap(page);
-  await page.click('#lnr-flip-row .prop-toggle'); await raf(page);
+  await page.click('#lnr-flip-row .ui-check'); await raf(page);
   expect(await page.evaluate(() => JSON.parse(document.getElementById('lnL').dataset.liner).flip), '[전제] 뒤집기 켜짐').toBe(true);
   const flip = await topOverlap(page);
   if (process.env.SHOT_LINER) await page.locator('#lnL').screenshot({ path: process.env.SHOT_LINER });
@@ -175,16 +182,17 @@ test('R9 뒤집기 + 반지름 27→49 — 꼴이 반지름을 따른다 · 윗�
   const errs = await scene(page, 'round');
   await page.evaluate(() => { const blk = document.getElementById('lnL'); blk.querySelector('.tb-liner').textContent = '곡선 텍스트'; window.applyLinerText?.(blk); window.applyLiner(blk); });
   await openPanel(page);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   const setR = async (r) => { await page.fill('#lnr-radius', String(r)); await page.press('#lnr-radius', 'Enter'); await raf(page); };
   const hint = () => page.evaluate(() => { const h = document.getElementById('lnr-radius-hint'); return h && !h.hidden ? h.textContent.trim() : null; });
   await setR(27); const p27 = await geo(page);
-  await page.click('#lnr-flip-row .prop-toggle'); await raf(page);
+  await page.click('#lnr-flip-row .ui-check'); await raf(page);
   expect(await page.evaluate(() => JSON.parse(document.getElementById('lnL').dataset.liner).flip), '[전제] 뒤집기 켜짐').toBe(true);
   const f27 = await geo(page), o27 = await topOverlap(page), h27 = await hint();
   if (process.env.SHOT_LINER) await page.locator('#lnL').screenshot({ path: process.env.SHOT_LINER.replace(/\.png$/, '-r27.png') });
   await setR(49); const f49 = await geo(page), o49 = await topOverlap(page), h49 = await hint();
   if (process.env.SHOT_LINER) await page.locator('#lnL').screenshot({ path: process.env.SHOT_LINER.replace(/\.png$/, '-r49.png') });
-  await page.click('#lnr-flip-row .prop-toggle'); await raf(page); const p49 = await geo(page);
+  await page.click('#lnr-flip-row .ui-check'); await raf(page); const p49 = await geo(page);
   const t = (g) => +g.turn.toFixed(1);
   console.log(`[R9 실측] 돈 각 — 바로 r27 ${t(p27)}° · 뒤집기 r27 ${t(f27)}° · 뒤집기 r49 ${t(f49)}° · 바로 r49 ${t(p49)}° · 윗변 겹침 r27 ${o27.sum}px · r49 ${o49.sum}px · 안내 «${h27}» → «${h49}»`);
   expect(f27.turn / f49.turn > 1.5, `★(다) 뒤집기에서 반지름 27→49 가 꼴을 바꾼다(49/27=1.81) ${t(f27)}° → ${t(f49)}°`).toBe(true);

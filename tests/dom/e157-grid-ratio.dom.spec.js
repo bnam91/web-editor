@@ -105,7 +105,7 @@ test('W3 [새 것] 단독 HTML(exportHTMLFile) — 넣자마자 내보내도 HTM
   const errs = await setup(page);
   await slowDecode(page); await mk(page, BGROW(0));
   const html = await page.evaluate(async () => { let txt = null; const oc = URL.createObjectURL; URL.createObjectURL = (b) => { b.text().then(t => { txt = t; }); return 'blob:x'; }; const oa = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = oa; } for (let i = 0; i < 50 && txt === null; i++) await new Promise(r => setTimeout(r, 20)); return txt || ''; });
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = oa; } for (let i = 0; i < 50 && txt === null; i++) await new Promise(r => setTimeout(r, 20)); return txt || ''; });
   expect(html.includes(`minmax(${await settledRow0(page)}px, auto)`), '★HTML 에 다 선 행 높이').toBe(true);
   expect(errs).toEqual([]);
 });

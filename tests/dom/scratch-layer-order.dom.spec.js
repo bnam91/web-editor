@@ -167,7 +167,7 @@ const idbOrder = (page, pid) => page.evaluate(({ pid }) => new Promise((res) => 
 
 // ── 캔버스 장면(대조군): 새 섹션 + Rectangle ×2 (툴바 실클릭) ──
 async function addTwoRects(page) {
-  await page.click('button.fp-btn.primary[title="새 섹션 추가"]');
+  await page.click('button.fp-btn.primary[title^="새 섹션 추가"]');
   await page.waitForFunction(() => !!document.querySelector('#canvas .section-block'));
   for (let i = 0; i < 2; i++) {
     await page.click('#fp-shape-dropdown > button.fp-dropdown-trigger');
@@ -226,16 +226,17 @@ test('L1·L2 ★C 고르고 ⌘[ → ACB(위 = B · 배열 같이 · 「뒤로 �
   expect(errs).toEqual([]);
 });
 
-test('L3 ★⇧ 는 무시 — A 고르고 ⌘⇧] → BAC(한 칸 · 맨 위 BCA 아님) · ⌘⇧[ → ABC', async ({ page }) => {
+/* ★기대 바뀜(IAL-02 맞춤 · 지디 261124 «한 앱 안에서 같은 키가 다르게 동작하면 안 됨») — 스크래치도 ⇧ = 끝까지(캔버스 moveSelectedBlocks toEnd 와 같음) */
+test('L3 ★⇧ = 끝까지 — A 고르고 ⌘⇧] → BCA(맨 위) · ⌘⇧[ → ABC(맨 아래) · 이력 «맨 …»', async ({ page }) => {
   const { errs, P } = await scratchScene(page, uid('L3'));
   await clickItem(page, 'A');
   expect((await state(page, P)).sel).toBe('A');
   await press(page, 'Meta+Shift+BracketRight');
   const s1 = await state(page, P);
-  expect([s1.dom, s1.arr, s1.action]).toEqual(['BAC', 'BAC', '앞으로 가져오기']);
+  expect([s1.dom, s1.arr, s1.action]).toEqual(['BCA', 'BCA', '맨 앞으로 가져오기']);
   await press(page, 'Meta+Shift+BracketLeft');
   const s2 = await state(page, P);
-  expect([s2.dom, s2.arr, s2.action]).toEqual(['ABC', 'ABC', '뒤로 보내기']);
+  expect([s2.dom, s2.arr, s2.action]).toEqual(['ABC', 'ABC', '맨 뒤로 보내기']);
   expect(errs).toEqual([]);
 });
 
@@ -495,7 +496,7 @@ test('L13 ★#canvas-scaler 의 비-스크래치 자식(#grd-plus-layer)과의 �
   await page.setInputFiles('#scratchpad-folder-input', IMGDIR_AB);
   await page.waitForFunction(() => document.querySelectorAll('.scratch-item').length === 2, null, { timeout: 15000 });
   await clickEmpty(page);
-  await page.click('button.fp-btn.primary[title="새 섹션 추가"]');
+  await page.click('button.fp-btn.primary[title^="새 섹션 추가"]');
   await page.waitForFunction(() => !!document.querySelector('#canvas .section-block'));
   await page.click('#fp-grid-btn');   // FLOATING-PANEL-ADD-GRID-01: 메뉴 Grid → 플로팅 패널 단추
   await page.waitForFunction(() => !!document.querySelector('#canvas .grid-block'));

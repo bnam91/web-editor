@@ -329,7 +329,9 @@
     if (typeof text !== 'string' || !/<svg[\s>]/i.test(text)) return { ok: false, code: 'NOT_SVG' };
     if (text.length > L.SHAPE_SVG_MAX * 8) return { ok: false, code: 'TOO_LARGE' };   // 파싱 전 거친 상한(정규화 뒤 길이는 아래서 다시 잰다)
     if (typeof document === 'undefined') return { ok: false, code: 'NO_DOM' };
-    var clean = (root && typeof root.sanitizeCanvasHtml === 'function') ? root.sanitizeCanvasHtml(text) : text;
+    var clean;
+    try { clean = (root && typeof root.sanitizeCanvasHtml === 'function') ? root.sanitizeCanvasHtml(text) : text; }
+    catch (_) { return { ok: false, code: 'NOT_SVG' }; }   // r3 R3-6 — 정리기가 거부하면 던지지 말고 부르는 쪽 약속({ok:false} · 있는 코드)대로
     var tpl = document.createElement('template');
     try { tpl.innerHTML = clean; } catch (_) { return { ok: false, code: 'NOT_SVG' }; }
     var svg = tpl.content.querySelector('svg');

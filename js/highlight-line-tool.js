@@ -256,13 +256,9 @@ function _onKeydown(e) {
     else exitHighlightBMode();
     return;
   }
-  // V 키 — 펜딩 여부와 상관없이 모드 종료 (선택 도구로 복귀)
-  if (e.key === 'v' || e.key === 'V') {
-    e.stopPropagation();
-    e.preventDefault();
-    exitHighlightBMode();
-  }
+  // 맨 V 는 editor.js → exitToolModes 명부('highlightB' 출구)가 끈다(V-KEY-HANDLERS-UNIFY-01 · 펜딩 여부 상관없이)
 }
+window.registerToolModeExit?.('highlightB', () => { if (!_hlbMode) return false; exitHighlightBMode(); return true; });
 
 window.enterHighlightBMode  = enterHighlightBMode;
 window.exitHighlightBMode   = exitHighlightBMode;

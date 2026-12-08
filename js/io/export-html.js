@@ -87,7 +87,17 @@ async function inlineGoyaAssets(root) {
   return [...cache.values()].filter(v => !v).length;   // #11 — 못 읽은 그림(서로 다른 URL) 수
 }
 
+/* HTML-EXPORT-ADMIN-ONLY-01 (현빈 261118) — 관리자만. 판정 = library-panel 과 같은 animGifVisible(true, …) 한 자리(앱 관리자 ∨ 서버 role · 모르면 «아님»).
+   ⚠️이건 «공개 범위»다 — 진짜 문은 main will-download htmlGate(_isAdminOrServerRole)가 지킨다(렌더러만 막으면 콘솔로 우회). */
+const _htmlExportAdmin = () => (window.animGifVisible ? window.animGifVisible(true, window.__admin?.state?.() ?? null) : false);
+function syncHtmlExportMenu() {
+  const b = document.getElementById('html-export-item');
+  if (b) b.style.display = _htmlExportAdmin() ? '' : 'none';
+}
+if (typeof document !== 'undefined') { document.addEventListener('click', syncHtmlExportMenu, true); syncHtmlExportMenu(); }
+
 async function exportHTMLFile() {
+  if (!_htmlExportAdmin()) { window.showToast?.('HTML 내보내기는 관리자만 쓸 수 있습니다'); return; }
   window.certOutputNotice?.(document.getElementById('canvas'));   // Documents 빈 용지 — 비차단 알림(현빈 R1)
   /* ★E157 공용 대기(whenGridRatiosSettled · grid-block.js) — 칸 배경 비율이 서고 그 그리드가 다시 그려진 «뒤»에 찍는다(틀린 행 높이가 산출물로 굳지 않게).
      반환 none(기다릴 것 없음) / settled / cap(상한 — 함수가 수·주소를 찍음). ⛔그 결과로 막지 않는다 — 찍기는 그대로 간다. */
@@ -180,6 +190,9 @@ async function exportHTMLFile() {
   clone.querySelectorAll('.frame-block[data-layout="grid"][data-height]').forEach((h) => { const H = parseFloat(h.dataset.height); if (H > 0) { h.style.minHeight = `${H}px`; h.style.height = ''; } });
   // 그리드=프레임모드 변환기 되돌림 표식(data-gf-* · js/frame-grid-convert.js) — 옛 줄 JSON·숨은 칸 글이 배송본에 새지 않게 걷는다(저장 경로엔 유지 → 다시 열어도 되돌리기 · 리뷰 2 ⑤ · G19 감싼 프레임 data-gf-wrap* 도 · 리뷰 G19 ②)
   clone.querySelectorAll('.frame-block[data-gf-from], .frame-block[data-gf-from] *, .frame-block[data-gf-wrap]').forEach(el => { for (const a of [...el.attributes]) if (a.name.startsWith('data-gf-')) el.removeAttribute(a.name); });
+  clone.querySelectorAll('[data-tone-auto]').forEach(el => el.removeAttribute('data-tone-auto'));
+  clone.querySelectorAll('[data-lorem-before]').forEach(el => el.removeAttribute('data-lorem-before'));   // 356 — 더미로 가린 «원래 글» = 편집 메타 · 배송본에 안 나감(저장 경로엔 유지 → 다시 열고 끄면 원래 글)   // 프레임 자동 대비 표식 = 편집 메타(색은 인라인으로 남는다 · 저장 경로에선 유지 → 왕복)
+  clone.querySelectorAll('[data-overlay-return-parent], [data-overlay-return-after], [data-overlay-return-row], [data-overlay-return-seq]').forEach(el => ['data-overlay-return-parent', 'data-overlay-return-after', 'data-overlay-return-row', 'data-overlay-return-seq'].forEach(a => el.removeAttribute(a)));   // 225행 — IAL 끌 때 돌아갈 자리 = 편집기 몫 · 배송본엔 死참조
   clone.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
   ['gd-tg-host', 'gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov', 'gd-has-sel'].forEach(c => clone.querySelectorAll('.' + c).forEach(el => { el.classList.remove(c); if (!el.getAttribute('class')) el.removeAttribute('class'); })); // P1.5 ⓔ 편집용 파생 표식 — 배송본은 아래 [style*=…] 규칙이 맡는다
   clone.querySelectorAll('.cell-selected').forEach(el => el.classList.remove('cell-selected')); // #5-b 테이블 셀 선택 마킹 (UI 상태 — export 유출 방지). rowspan/colspan은 HTML 속성이라 그대로 보존.
@@ -289,6 +302,10 @@ body{background:${bg};font-family:'Noto Sans KR',sans-serif;}
 .label-group-block{width:100%;display:flex;flex-wrap:wrap;gap:10px;padding:16px;}
 .label-item{display:inline-flex;align-items:center;padding:8px 20px;border-radius:40px;font-size:24px;background:var(--preset-label-bg,#e8e8e8);color:var(--preset-label-color,#333333);}
 .label-item-delete-btn,.label-group-add-btn,.grd-add-btn{display:none!important;}
+/* 0.9.13 275 — 비교 블럭 빈 제목·빈 행 «입력하세요» 안내는 CSS(:empty::before)라 앱 CSS 를 실으면 배송본에도 그려졌다(PNG 는 안 그림). 데이터는 원래 빈 글 — 그림만 끈다. */
+#canvas .comparison-block .cmp-row:not(.cmp-img):empty::before,#canvas .comparison-block .cmp-hd:empty::before{content:none!important;}
+/* 0.9.13 287 — 그리드 칸 빈 줄·line-host 빈 줄(비교 칸 줄·말풍선·챗) «입력하세요» 안내도 같은 꼴로 샜다 · 줄 높이는 PNG 클론과 같게 ZWSP 로 남긴다(editor-blocks.css 의 .ln-row 빈 줄 ZWSP 규칙과 같은 꼴) */
+#canvas .grd-line:empty::before{content:'\\200b'!important;}
 /* table */
 .table-block{width:100%;overflow:hidden;}
 .tb-table{width:100%;border-collapse:collapse;font-size:28px;}

@@ -6,7 +6,14 @@
 .prop-hint {
   font-size: var(--ui-fs-10); color: var(--ui-hint-color); text-align: center;   /* 옛 회색(2.4:1 ✗AA) → 토큰(U0) */
   padding: 8px 12px 4px; letter-spacing: 0.02em;
+  margin-bottom: var(--ui-space-1_5);   /* 안내 아래 다음 줄과 6(행 간격) — 0 이던 것(QA dev37 261123 · 아이콘원·불릿·캔버스·그라데이션·페이지 등) */
 }
+/* 절 몸 바로 아래 넓은 단추(«이미지 선택» 등)·배너02 줄 칩/줄/«＋ 텍스트 줄 추가» 아래 = 행 간격 6(0·−4 이던 것 · QA dev37 261123) */
+.prop-section[data-sec] > .prop-sec-body > .prop-action-btn,
+.prop-section[data-sec] > .prop-sec-body > #bn2-line-chips,
+.prop-section[data-sec] > .prop-sec-body > [data-line-row],
+.prop-section[data-sec] > .prop-sec-body > #bn2-line-add { margin-bottom: var(--ui-space-1_5); }
+.prop-section[data-sec] > .prop-sec-body > [data-line-row] > .prop-section-title-row { margin-bottom: 0; }   /* 옛 전역 −4(머리줄 겹치기)가 배너02 줄 머리를 다음 단추에 4 겹쳤다 */
 .prop-section {
   padding: 0 var(--ui-space-2) var(--ui-space-1);
 }
@@ -47,6 +54,7 @@
 /* 머리↔몸 간격 = 제목 아래 padding(--ui-sec-head-py) «하나». 옛 title-row 의 음수 margin · «다음 형제» margin-top 을 끈다. */
 .prop-section[data-sec] > .prop-sec-head { margin-bottom: 0; }
 .prop-section[data-sec] > .prop-sec-head + .prop-sec-body { margin-top: 0; }
+.prop-sec-head > button:not([hidden]) ~ button:not([hidden]) { margin-left: var(--ui-space-1); }   /* C7 ③ 덧(13262 ⓐ · 현빈 12058) — 머리 엔드슬롯 단추 사이 4 = 8910 8df11c7a MKPART.slotGapCss 같은 바이트(FigCraft section_header 단추 24 · 걸음 28) · 옛 gap 0 = «반쯤 잘림» */
 .prop-sec-head > .prop-section-title {   /* 제목 글자만 — 쉐브론·클릭 접기 없음(패널 재설계 1차) */
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center;
   font-size: var(--ui-sec-title-fs); color: var(--ui-sec-title-color);
@@ -61,10 +69,15 @@
 .prop-section[data-sec] > .prop-sec-body [hidden] { display: none; }
 /* ⑯ 몸 아래 여백은 --ui-sec-body-pb «하나» — 마지막 «보이는» 자식(과 그 한 겹 아래 — 예 fx 목록의 마지막 카드)의 아래 margin 을 끈다.
    숨은 꼬리([hidden] · 인라인 display:none — 예 cv-chips[hidden])는 건너뛴다(:has(~ 보이는 형제) 로 «뒤에 보이는 형제 없음»을 잰다). */
+/* 둘째 줄 가운데 겹 = :nth-last-child(1 of :not([hidden])) — 옛 :not([hidden]):not(:has(~ :not([hidden]))) 와 같은 뜻·명시도(0,2,0) · :has 는 주어 겹에만(대성 성능 · 지디 261125) */
 .prop-sec-body > :not([hidden], [style*="display:none"], [style*="display: none"]):not(:has(~ :not([hidden], [style*="display:none"], [style*="display: none"]))),
-.prop-sec-body > :not([hidden]):not(:has(~ :not([hidden]))) > :not([hidden], [style*="display:none"], [style*="display: none"]):not(:has(~ :not([hidden], [style*="display:none"], [style*="display: none"]))) { margin-bottom: 0; }
+.prop-sec-body > :nth-last-child(1 of :not([hidden])) > :not([hidden], [style*="display:none"], [style*="display: none"]):not(:has(~ :not([hidden], [style*="display:none"], [style*="display: none"]))) { margin-bottom: 0; }
 /* ⑰ 몸에 보이는 자식이 없는 펼친 절(Stroke 끔 · 효과 0 · 머리만 절) — 아래 여백 0 ⇒ 머리 위아래가 --ui-sec-head-py 로 대칭(손잡이 가운데) */
 .prop-section[data-sec]:not(:has(> .prop-sec-body > :not([hidden], [style*="display:none"], [style*="display: none"]))) { padding-bottom: 0; }
+/* 13143 — 몸 있는 절이 공용 접기(wireFolds = 몸 자체 hidden)로 접히면 아래 여백 = space-2 하나(8910 표준 h45 · ⑰ 빈 몸 0 과 갈림 = 숨은 몸 안에 보일 자식이 있나) */
+/*   둘째 줄 = 제 토글로 접는 Template·Export(탑 13143 여쭘1 판정 · JS 손 0) — 그 토글이 이미 남기는 aria-expanded="false" 를 표지로 · Stroke 끔(＋ 더하기)·Effects 0 은 안 걸림 */
+.prop-section[data-sec]:has(> .prop-sec-body[hidden] > :not([hidden], [style*="display:none"], [style*="display: none"])),
+.prop-section[data-sec]:has(> .prop-sec-head :is(#blk-tpl-toggle, #ss-tpl-toggle, #sec-tpl-toggle, #page-export-toggle, #sec-export-toggle)[aria-expanded="false"]) { padding-bottom: var(--ui-space-2); }   /* #sec-export-toggle = C7 ③ 덧(미카사 124 ⓐ · 섹션 Export 접힘 0 → 8 · 13143 꼴) */
 /* 틀 절 몸 안의 옛 하위 절(.prop-section — 빌더가 절 통째를 줄 때) — 좌우 들임을 두 번 받지 않게(틀 절이 이미 들였다)
    ★R5(U6) — 둘째 줄: 그리드 _grdScopeWrap 이 옛 절을 [data-scope] 로 한 겹 감싼다(색 칸 133 < 149) */
 .prop-section[data-sec] > .prop-sec-body > .prop-section,
@@ -74,10 +87,15 @@
 .prop-section[data-sec]:not([data-sec="kind"]) { padding-right: calc(var(--ui-space-2) + var(--ui-opt-col-w)); }
 .prop-section[data-sec]:not([data-sec="kind"]) > .prop-sec-head { margin-right: calc(-1 * var(--ui-opt-col-w)); }
 .prop-section[data-sec] .prop-row:has(> .prop-chain-btn:last-child) { margin-right: calc(-1 * var(--ui-opt-col-w)); }
+.prop-section[data-sec] .ui-s2-main.prop-row[data-end-col] { margin-right: calc(-1 * var(--ui-opt-col-w)); }   /* 12777 R10(366 선·화살표 Stroke 옵트인) — 끝 자식 = 숨은 팝오버라 위 :has 가 안 걸린다 · 표준 위치 88.5 · 굵기 62.5 */
 /* 컬러 변수(VAR) 칩 줄은 끝 칼럼까지 쓴다 · 한 줄(시안 v10 ⑤ — 칼럼만큼 줄이 좁아져 칩 넷이 두 줄로 꺾였다)
    ★그리드 단추 줄 둘(외곽선 6 · 줄바 추가/복제/삭제)도 같은 규칙(지디 261123 ⑴ⓐ) — 칼럼 뒤 줄 183 에서 두 줄로 꺾였다(옛 211 = 한 줄) */
 .prop-section[data-sec] > .prop-sec-body > .cv-chips:not(.ts-recent-row),
-.prop-section[data-sec] .prop-row:has(> #grd-outline-group, > #grd-line-del-btn) { margin-right: calc(-1 * var(--ui-opt-col-w)); flex-wrap: nowrap; }
+.prop-section[data-sec] .ui-fill > .cv-chips:not(.ts-recent-row),   /* 공용 S6(rpqa 0914 g4#32) — Fill 부품 안(slotsBelow) VAR 칩 줄도 같은 규칙(절 몸 직속만 닿아 quote «강조» 칩이 꺾였다) */
+.prop-section[data-sec] .prop-row:has(> #grd-outline-group, > #grd-line-del-btn),
+.prop-section[data-sec] .prop-row.prop-row--wide { margin-right: calc(-1 * var(--ui-opt-col-w)); flex-wrap: nowrap; }
+/* .prop-row--wide = 엔드슬롯 없는 줄인데 칸이 많아 183 에 안 드는 줄 — 끝 칼럼까지 쓴다(QA dev37 261123 치명: 슬라이드 칸 줄 · 페이지 Grid · 그래프 카테고리 색상 · 캔버스 그라데이션).
+   ⛔줄 폭을 넘기는 꼴은 overflow:hidden 에 «소리 없이» 잘린다 — 게이트 panel-section-gate G3(보이는 .prop-row scrollWidth ≤ clientWidth). */
 /* 1120b R1·R2(현빈 261120 「최근은 한 줄로」) — 최근 색(.cv-recent-row · 최대 COLOR_HISTORY_MAX 7)은 위 줄로 끝 칼럼까지(7개가 한 줄에 든다) ·
    최근 효과(.ts-recent-row)는 폭 그대로(TEXT_STYLE_HISTORY_MAX 5 를 그 폭으로 쟀다 — text-style-recent M) · 둘 다 어디서든 꺾지 않는다(둘째 줄 0). */
 /* .cv-chips 를 붙여 0,2,0 — 아래(654) .cv-chips { flex-wrap: wrap } 이 같은 0,1,0 · 뒤라서 이겼다(DOM R2 wrap 실측) */
@@ -85,19 +103,22 @@
 .cv-chips.ts-recent-row { margin-bottom: var(--ui-space-1); }   /* ⑩(현빈 261122 · 시안 v11.6) — 최근 효과 칩 줄 → 아래 Line Height 라벨 0(닿음) → 4 */
 /* 머리 «＋»(재설계 1차 ⑨) — Stroke: 체크박스를 감싼 단추(켜면 «−») · Effects: 같은 칼럼 폭 select(목록 = 효과 종류) */
 .prop-sec-add > input { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
-.prop-sec-add:has(> input:checked) > .prop-sec-add-plus, .prop-sec-add:not(:has(> input:checked)) > .prop-sec-add-minus { display: none; }
+/* :has 는 주어 겹에만(대성 성능 · 그리드=프레임 드롭 뒤 재계산 · 지디 261125) — 두 쓰는 곳(_stroke-section · text-template 그림자) 다 input 이 svg 앞 ⇒ ~ 로 같은 뜻 · 명시도 0,3,1 그대로 */
+.prop-sec-add > input:checked ~ .prop-sec-add-plus, .prop-sec-add > input:not(:checked) ~ .prop-sec-add-minus { display: none; }
 .prop-sec-add:has(> input:focus-visible) { outline: var(--ui-focus-ring); }
 .prop-section[data-sec] .prop-row > .prop-chain-btn:last-child { margin-left: calc(var(--ui-space-1_5) - var(--ui-space-1)); }   /* 줄 gap 4 + 이것 2 = 칼럼 사이 6 ⇒ 숫자 칸 끝이 다른 줄과 같은 자리 */
+.prop-section[data-sec] .ui-s2-main.prop-row > .prop-chain-btn:last-child { margin-left: 0; }   /* 공용 S1(rpqa 0914 g3#2·14 · g2#22 · g1 typo#3) — 표준 줄(.ui-s2-main)은 gap 이 이미 6 이라 위 2 를 더하면 칼럼 사이 8 · 값 끝이 보통 줄보다 2 안쪽(인텔 실측 1455 ≠ 1458) */
 /* Q2 Type 띠 · Q1 Layout 묶음(시안 v10 · 현빈 GO 261120 — .mk-kind-strip · .mk-part · .mk-sub-row 값 그대로).
    띠 · 묶음 몸 = 안에 든 .prop-section[data-sec](옛 절 그대로 — 시험·배선의 closest 가 key 를 준다) ⇒ 겉 절 모양(들임 · 아래 여백 · 칼럼 · 구분선)을 지운다.
    묶음 겉(.prop-sec-group · data-sec 없음)이 절 모양을 받는다. 특이도 = 위 [data-sec] 규칙들(⑰ 포함)보다 높게 · 뒤에. */
 .panel-body .prop-section > .prop-section.prop-kind-band[data-sec],
 .panel-body .prop-section > .prop-section.prop-sec-part[data-sec] { padding: 0; border-top: 0; margin: 0; }
 .panel-body .prop-section > .prop-section.prop-kind-band[data-sec] { padding-top: var(--ui-space-1_5); }
-.panel-body .prop-section > .prop-section.prop-sec-part[data-sec] + .prop-section.prop-sec-part[data-sec] { margin-top: var(--ui-space-2); }
+.panel-body .prop-section > .prop-section.prop-sec-part[data-sec] + .prop-section.prop-sec-part[data-sec] { margin-top: var(--ui-space-1_5); }   /* 공용 S16(rpqa g1#40) — 조각 사이 = 줄 틈 6 하나(옛 8 = 한 절 안 틈 두 값) */
 .prop-kind-band-tools { display: flex; justify-content: flex-end; margin-top: var(--ui-space-1); }
 .panel-body > .prop-section.prop-sec-group { padding-bottom: var(--ui-sec-body-pb); padding-right: calc(var(--ui-space-2) + var(--ui-opt-col-w)); }
 .panel-body > .prop-section.prop-sec-group:last-child { padding-bottom: var(--ui-space-2); }
+.panel-body > .prop-section.prop-sec-group:not(:has(> .prop-section:not([hidden]))) { padding-bottom: var(--ui-space-2); }   /* 13143 — Layout 묶음 접힘(조각 다 hidden) = 위 접힌 절과 같은 space-2 */
 .prop-section.prop-sec-group > .prop-sec-head { margin-bottom: 0; margin-right: calc(-1 * var(--ui-opt-col-w)); }
 .prop-sec-sub-row { display: flex; align-items: center; justify-content: space-between; }   /* ②③(현빈 261122 · 시안 v11.6) — 하위 라벨(Size·Padding) 줄 = 라벨 높이만 · 옛 최소 높이(단추 높이) 안 가운데라 라벨→칸이 다른 줄의 두 배였다 → 아래 + * 의 --ui-space-1 하나 */
 .prop-sec-sub-row .prop-field-label { margin-bottom: 0; }
@@ -106,18 +127,30 @@
 .prop-tpl-form { display: flex; flex-direction: column; gap: var(--ui-space-1); }
 .prop-tpl-form[hidden] { display: none; }
 .prop-tpl-folder { width: 100%; }
+/* 우측 패널 Design / Component 탭(STD-SECTION-SHARED-PARTS-01 ② · 꼴 = 시안 a1828b8 #comptab) — 부품 = .panel-tabs/.panel-tab 그대로 · 글자 = _panel-tree.css 「패널 머리 글자」 한 규칙
+   Component 0 블럭 = 흐림(disabled) · Component 보기 = Design 절 숨김(탭 줄 든 이름표 상자 · Component 몸만 남김) · 탭 줄 없는 패널엔 안 먹음(:has) */
+.prop-panel-tabs .panel-tab { gap: var(--ui-space-1); font-family: inherit; }
+.prop-panel-tabs .panel-tab:disabled { opacity: var(--ui-disabled-opacity); cursor: default; }
+/* ★366 C 차례 5(Component 몸 ③~⑥ · 시안 a1828b8 #comptab show() 꼴 · 지디 12455 · 현빈 12939·12601·12829·12944) — 절은 제자리(옮김 0 · id·배선·저장 무변) · 보기만 가름
+   Component 절 = _panel-frame _isCompKey 와 같은 가름(content · kind · special:* 중 GIF · Layout Guide 빼고) · Component 보기 = 그 절만 · Design 보기 = 그 절 숨김 */
+.panel-body[data-rp-view="component"]:has(.prop-panel-tabs) > :not(.prop-panel-tabs):not(:has(.prop-panel-tabs)):not(.prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"])) { display: none; }
+.panel-body:not([data-rp-view="component"]):has(.prop-panel-tabs) > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"]) { display: none; }
+.panel-body:not([data-rp-view="component"]):has(.prop-panel-tabs) > .prop-section > .prop-kind-band { display: none; }   /* kind 띠 = 이름표 상자 안(손주 · buildPanelHTML header+band) → 위 «>» 규칙이 못 닿음 · Design 에선 숨김(comp3 코드 대조 · 에셋·프레임 Type 띠) */
+.ui-checker-swatch { display: block; width: var(--ui-space-3); height: var(--ui-space-3); border-radius: var(--ui-radius-sm); background-image: repeating-conic-gradient(var(--goya-checker-secbg-a) 0% 25%, var(--goya-checker-secbg-b) 0% 50%); background-size: var(--ui-space-1_5) var(--ui-space-1_5); }
+.prop-chain-btn[aria-pressed="true"] > .ui-checker-swatch { filter: brightness(0.6); }   /* C7 ④ 체커 톤 엔드슬롯 견본(_fill-section checkerToneEndSlotHTML) — 켬 = 어둡게 보임 · 어두운 쌍(editor-base.css [data-checker-tone="dark"]) ≈ 밝은 쌍 × 0.6 · 새 색·px 0 */
 /* panel-frame:END ════════════════════════════════════════════════════════════════════════ */
 /* Effects ＋ 메뉴(시안 v8/v10 .mk8-menu 값 — 머리 오른쪽 아래에 뜨는 앱 메뉴 꼴 · 항목 = .fp-menu-item) */
 .prop-sec-head:has(> .prop-fx-menu) { position: relative; }
-.prop-fx-menu { position: absolute; top: calc(100% + var(--ui-space-0_5)); right: 0; z-index: 5; background: var(--ui-bg-card); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); padding: var(--ui-space-1); box-shadow: var(--ui-shadow-lg); min-width: calc(var(--ui-form-label-w) * 2); }
-.prop-fx-menu[hidden] { display: none; }
+.prop-fx-menu, .ui-stroke-pop { position: absolute; top: calc(100% + var(--ui-space-0_5)); right: 0; z-index: 5; background: var(--ui-bg-card); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); padding: var(--ui-space-1); box-shadow: var(--ui-shadow-lg); min-width: calc(var(--ui-form-label-w) * 2); }
+.prop-fx-menu[hidden], .ui-stroke-pop[hidden] { display: none; }   /* ⫶ Stroke 설정 팝오버(§4c ②b) = Effects ＋ 메뉴와 같은 앱 팝오버 꼴 · 자리만 아래(.ui-stroke-pop 덧규칙) */
 .prop-row {
   display: flex; align-items: center; gap: var(--ui-space-1);
   min-height: 24px; margin-bottom: var(--ui-space-1_5); overflow: hidden;
 }
 /* A37: 표 속성 선 토글 2×2 그리드 — 4줄→2줄 */
-.prop-toggle-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; row-gap: 6px; margin-bottom: 6px; }
-.prop-toggle-grid .prop-row { margin-bottom: 0; min-width: 0; }
+.ui-check-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; row-gap: 6px; margin-bottom: 6px; }
+.ui-check-grid .prop-row { margin-bottom: 0; min-width: 0; }
+.ui-check-grid .ui-check { min-width: 0; }   /* 반 칸 안 체크 글이 칸을 밀지 않게 */
 .prop-label { font-size: var(--ui-fs-base); color: var(--ui-text-muted, #6b6b6b); width: var(--ui-form-label-w); flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* ★한정 라벨 — 한 줄에 «라벨 두 개»가 들어가는 줄에서만 쓴다 (Grid 절의 칼럼+거터).
    ⛔전역 .prop-label 의 56px 을 내리지 마라 — 「배경색」·「테두리」 같은 긴 라벨이 «전 패널에서» 잘린다.
@@ -127,7 +160,13 @@
    ⛔전역 .prop-label(56px)은 안 건드린다 — 그 고정폭이 패널의 «세로 정렬»을 만든다.
      이 변형은 «라벨 하나 + 남는 폭을 다 쓰는 컨트롤» 인 줄에서만 쓴다. */
 .prop-label--auto { width: auto; flex: 0 0 auto; }
+/* 줄 «안» 둘째 라벨(W 칸 뒤 H · 텍스트 X 칸 뒤 폭 · 칼럼 뒤 거터) = 글 폭만 — 56 칸은 줄 머리 라벨 몫(세로 정렬)이고 둘째 라벨이 56 을 먹어 W·H 줄이 220 > 183 으로 잘렸다(QA dev37 261123 치명) */
+.prop-row > .prop-label ~ .prop-label { width: auto; flex: 0 0 auto; }
+/* 그림자 카드 두 칸 줄(X·Y / Blur·Spread) — 숫자 칸 둘이 남는 폭을 반씩(FigCraft effects.rs 반 칸 둘) · 44 고정이면 «Spread» 칸이 줄 밖으로 잘렸다(19판 A · 대성 261127) */
+.fxsh-row .prop-row:has(> .prop-label ~ .prop-label) > .prop-number { flex: 1 1 0; width: auto; min-width: 0; }
+.ui-check-grid .prop-row > .prop-label { width: auto; flex: 1 1 auto; min-width: 0; }   /* 반 칸(88) 안 라벨 = 남는 폭 — 56 고정이면 라벨 + 토글 89 > 88 로 잘렸다(표 Stroke 세로선·수평선·외곽 상하 · G3 261123) · 기본 .prop-label 규칙 «뒤»에 둔다(panel-contrast 시험이 첫 «.prop-label {» 규칙을 읽는다) */
 .prop-field-label { font-size: var(--ui-fs-base); color: var(--ui-text-muted, #6b6b6b); margin-bottom: 4px; display: block; }   /* 라벨 글자 크기 하나 = --ui-fs-base(.prop-label 과 같은 값 · 시안 v9 #4 · 지디 261120 전 패널) */
+.ui-fx-row-label { font-size: var(--ui-fs-base); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 공용 S3(rpqa 0914 · g1 typo#10 · g4#30) — 표준 Effects 줄 이름 = 패널 라벨 크기(규칙 없어 패널 글자 크기를 이어받아 컸다) */
 /* 라벨 바로 아래 단추(프레임 Radial Arrange · Fill Image 등) — .prop-action-btn 의 margin-top 6(절 리듬)이 라벨 4 와 겹쳐 6 이 됐다 → 라벨→칸 4px 하나로(현빈 261122 · 선례 .prop-section-title-row > .prop-action-btn) */
 .prop-field-label + .prop-action-btn { margin-top: 0; }
 /* 단추 → (숨은 파일 칸) → 다음 위 라벨 = 4 — 모달 «이미지 선택» 아래 «Text» 라벨이 단추에 닿았다(0 · 현빈 261122 «줄 → 다음 라벨» 쓸기) */
@@ -175,6 +214,8 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-icon-input > .prop-unit { flex-shrink: 0; color: var(--ui-text-dim); font-size: var(--ui-fs-base); margin-right: var(--ui-space-1_5); }
 .prop-icon-input:has(> input:disabled) { opacity: var(--ui-disabled-opacity); cursor: not-allowed; }   /* 꺼진 칸(텍스트 높이 auto) */
 .prop-icon-input:has(> input:disabled):hover { border-color: transparent; }
+.prop-icon-input:has(> input[aria-readonly="true"]) { opacity: var(--ui-disabled-opacity); cursor: help; }   /* 읽기 전용 칸(섹션 너비 = 페이지 폭 · 16:42 ⑫) — 회색 · 누르면 까닭(prop-section) */
+.prop-icon-input:has(> input[aria-readonly="true"]):hover { border-color: transparent; }
 .prop-icon-input > input:disabled { cursor: not-allowed; }
 .prop-value-text { font-size: var(--ui-fs-base); color: var(--ui-text-sub); }
 .prop-count-btn { background:var(--ui-bg-input); border:1px solid var(--ui-border-mid); color:var(--ui-text-sub); width:20px; height:20px; border-radius:4px; cursor:pointer; font-size:var(--ui-fs-14); line-height:1; display:flex; align-items:center; justify-content:center; }
@@ -252,6 +293,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   color: var(--ui-text-dim);
   padding: 0;
   display: flex; align-items: center; justify-content: center;
+  font-size: var(--ui-fs-base);   /* PANEL-BTN-HEIGHT-FONT-GAPS-01 — 글 크기 없으면 브라우저 기본 · 이웃 단추(.prop-type-btn·.prop-action-btn)와 같은 토큰 */
 }
 .prop-chain-btn:hover { border-color: #888; color: var(--ui-text-sub); }
 .prop-chain-btn.active { border-color: var(--ui-accent-primary); color: var(--ui-accent-primary); background: rgba(45,111,232,0.12); }
@@ -277,7 +319,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
      그 «한 벌»은 tests/unit/prop-select-single-rule.test.mjs 가 잠근다. */
 
 .prop-layout-input {
-  flex: 1; height: 24px;
+  flex: 1; min-width: 0; height: 24px;   /* min-width 0 — 입력의 고유 폭(~142)이 flex 를 이겨 Row «비율» 줄 202 > 183 으로 잘렸다(G3 261123) */
   background: var(--ui-bg-input); border: 1px solid transparent;
   border-radius: 4px; color: var(--ui-text);
   font-size: var(--ui-fs-base);
@@ -328,23 +370,38 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-block-icon svg { width: 16px; height: 16px; }
 .prop-block-name { font-size: var(--ui-fs-12); font-weight: var(--ui-fw-semibold); color: var(--ui-text-sub); }
 .prop-breadcrumb { display: none; }
+/* ★117 RP-KIND-CONVERT-MENU-01 — 머리 이름 = 종류 메뉴 단추(⌄ = 앱 select 화살표 토큰) · 메뉴 = 종류 체크 항목(FigCraft menu_check) · 토큰만 */
+.prop-kind-host { position: relative; }
+.prop-kind-trigger { align-self: flex-start; background: var(--ui-select-caret) no-repeat right center; border: 0; margin: 0; padding: 0 calc(var(--ui-space-2) + var(--ui-space-1)) 0 0; font-family: inherit; text-align: left; cursor: pointer; border-radius: var(--ui-radius-sm); }
+.prop-kind-trigger:hover, .prop-kind-trigger[aria-expanded="true"] { color: var(--ui-text); }
+.prop-kind-trigger:focus-visible { outline: thin solid var(--ui-accent-text); }
+.prop-kind-menu { position: absolute; top: 100%; left: 0; z-index: 10; min-width: 100%; margin-top: var(--ui-space-1); padding: var(--ui-space-1); display: flex; flex-direction: column;
+  background: var(--ui-bg-card); border: thin solid var(--ui-border); border-radius: var(--ui-radius-md); }
+.prop-kind-menu[hidden] { display: none; }
+.prop-kind-item { display: flex; align-items: center; gap: var(--ui-space-1); padding: var(--ui-space-1) var(--ui-space-2); background: none; border: 0; border-radius: var(--ui-radius-sm);
+  color: var(--ui-text); font-family: inherit; font-size: var(--ui-fs-base); text-align: left; cursor: pointer; white-space: nowrap; }
+.prop-kind-item:hover, .prop-kind-item:focus-visible { background: var(--ui-bg-hover); outline: none; }
+.prop-kind-check { display: inline-block; width: var(--ui-space-3); color: var(--ui-text-sub); }
 .prop-block-id { font-size: var(--ui-fs-9); font-weight: 400; color: var(--ui-text-dim); margin-left: auto; cursor: pointer; letter-spacing: 0.02em; }
 .prop-block-id:hover { color: var(--ui-text-muted); }
 
-/* 토글 스위치 */
-.prop-toggle { position: relative; display: inline-block; width: 32px; height: 18px; cursor: pointer; }
-.prop-toggle input { opacity: 0; width: 0; height: 0; }
-.prop-toggle-track {
-  position: absolute; inset: 0; border-radius: 18px; background: var(--ui-border);
-  transition: background 0.2s;
-}
-.prop-toggle-track::after {
-  content: ''; position: absolute; top: 3px; left: 3px;
-  width: 12px; height: 12px; border-radius: 50%; background: var(--ui-divider);
-  transition: transform 0.2s, background 0.2s;
-}
-.prop-toggle input:checked + .prop-toggle-track { background: var(--ui-accent-primary); }
-.prop-toggle input:checked + .prop-toggle-track::after { transform: translateX(14px); background: #fff; }
+/* ★체크 부품 check — 온/오프 표준(현빈 261123 · 태양 PLAN §2c · 시안 8910 #parts check). 그림 = input 자체(appearance:none + ::before) — 초점·클릭 표적·:checked·:indeterminate·:disabled 를 «보이는 그 요소»가 쥔다.
+   label.ui-check(클릭 표적 · 글 클릭도 토글) > input.ui-check-box + span.ui-check-label. 막힘 = [aria-disabled="true"](초점·hover 는 옴 → P6 까닭 툴팁) · 색·크기 = --ui-check-* 만(리터럴 0) */
+.ui-check { display: inline-flex; align-items: center; gap: var(--ui-check-gap); min-height: var(--ui-input-h); min-width: 0; cursor: pointer; color: var(--ui-text-main); font-size: var(--ui-fs-base); user-select: none; }
+.ui-check-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ui-check-box { appearance: none; -webkit-appearance: none; margin: 0; flex: 0 0 auto; width: var(--ui-check-size); height: var(--ui-check-size); display: grid; place-content: center;
+  border: thin solid var(--ui-check-border); border-radius: var(--ui-check-radius); background: var(--ui-check-bg); cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+.ui-check-box::before { content: ''; width: var(--ui-space-1); height: var(--ui-space-2); border: solid var(--ui-check-mark); border-width: 0 var(--ui-space-0_5) var(--ui-space-0_5) 0; transform: translateY(calc(var(--ui-space-0_5) / -2)) rotate(45deg); opacity: 0; }
+.ui-check-box:checked, .ui-check-box:indeterminate { background: var(--ui-check-on-bg); border-color: var(--ui-check-on-bg); }
+.ui-check-box:checked::before { opacity: 1; }
+.ui-check-box:indeterminate::before { opacity: 1; width: var(--ui-space-2); height: 0; border-width: 0 0 var(--ui-space-0_5) 0; transform: none; }
+.ui-check:hover .ui-check-box:not(:disabled):not([aria-disabled="true"]):not(:checked):not(:indeterminate) { border-color: var(--ui-check-border-hover); }
+.ui-check:hover .ui-check-box:not(:disabled):not([aria-disabled="true"]):is(:checked, :indeterminate) { background: var(--ui-check-on-hover); border-color: var(--ui-check-on-hover); }
+.ui-check-box:focus-visible { outline: var(--ui-focus-ring); outline-offset: calc(var(--ui-space-0_5) / 2); }
+.ui-check:has(.ui-check-box:disabled), .ui-check:has(.ui-check-box[aria-disabled="true"]) { opacity: var(--ui-disabled-opacity); cursor: not-allowed; }
+.ui-check-box:disabled, .ui-check-box[aria-disabled="true"] { cursor: not-allowed; }
+
+/* ⚰️토글 스위치(.prop-toggle · .prop-toggle-track) — 현빈 261123 «온/오프 = 고디터 커스텀 체크 하나»로 전부 .ui-check 가 됨(쓰는 마크업 0) */
 
 /* 에셋 프리셋 버튼 */
 .prop-preset-group { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -361,6 +418,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-type-group {
   display: flex; gap: 0; margin-bottom: var(--ui-space-1);
 }
+.prop-row > .prop-type-group { margin-bottom: 0; }   /* 줄 안 묶음 — 아래 4 가 가운데 맞춤을 2 위로 밀었다(QA dev37 261123 · 모달 Size·Stroke · 말풍선 크기 · 인용구 꼴 Δ-2) */
 /* 프리셋 버튼이 섞인 경우 좁은 패널에서 넘치지 않도록 3-col 그리드 + wrap */
 .prop-type-group:has(.prop-preset-btn) {
   display: grid;
@@ -389,7 +447,8 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
      겹쳐 단 것 — prop-page 칼럼 12 · prop-asset Preset · prop-graph Chart Type)은 공용 규칙에서
      ★빠져 네 변이 같은 색 1px 테두리를 ★그대로 가진다. ★되살리는 법: git 이전 판의 이 블록을 되돌려라. */
 
-.prop-type-group:has(.prop-preset-btn) .prop-preset-btn.prop-type-btn {
+/* :has 걷음(주어 겹에만 · 지디 261125): 주어가 그룹 안 .prop-preset-btn 이면 그룹은 늘 그걸 «가진다» ⇒ 조건이 늘 참 · 명시도 0,4,0 은 클래스 겹쳐 지킴 */
+.prop-type-group .prop-preset-btn.prop-preset-btn.prop-type-btn {
   flex-direction: row;
   align-items: center;
   justify-content: center;
@@ -421,9 +480,13 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
        이기는지에 idle 색이 딸려간다(이 그룹 밖 버튼까지 같이 움직인다).
      ⇒ «같은 자리에 같은 무게로» active 갈래를 하나 더 둔다(0,6,0). 색은 새로 짓지 않고
        643 이 원래 선언해 둔 값을 그대로 쓴다 — 되살리는 것이지 바꾸는 것이 아니다. */
-.prop-type-group:has(.prop-preset-btn) .prop-preset-btn.prop-type-btn.active {
-  background: #1a2a3a;
+.prop-type-group .prop-preset-btn.prop-preset-btn.prop-type-btn.active {   /* :has 걷음(위와 같은 까닭 · 명시도 그대로) */
+  /* 미카사 실앱 검사 261124 — 프리셋 «켬» = 고른 표식 = 2단 회색(옛: 남색 바탕 + 위 기본의 테·글이 섞였다) */
+  background: var(--ui-sel-neutral-on-bg); border-color: var(--ui-sel-neutral-on-border); color: var(--ui-sel-neutral-on-text);
 }
+/* APP-BUTTON-FONT-INHERIT-0914-01(현빈 12572) — 브라우저 기본이 button·select·input 에 시스템 글꼴을 따로 줌 → 패널 칸은 body 글꼴(editor-base.css body)을 물려받음
+   :where() = 세기 0(요소만) → 앱이 일부러 준 글꼴(.prop-color-hex 고정폭 등)은 그대로 이김 */
+:where(#panel-right) button, :where(#panel-right) select, :where(#panel-right) input { font-family: inherit; }
 .prop-type-btn {
   flex: 1; min-width: max-content; height: 24px;
   background: var(--ui-bg-input); border: 1px solid var(--ui-border-mid);
@@ -436,7 +499,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   padding: 0 var(--ui-space-1);
 }
 .prop-type-btn:hover { border-color: var(--ui-divider); color: var(--ui-text-sub); }
-.prop-type-btn.active { background: var(--ui-accent-primary); border-color: var(--ui-accent-primary); color: #fff; }
+.prop-type-btn.active { background: var(--ui-sel-neutral-on-bg); border-color: var(--ui-sel-neutral-on-border); color: var(--ui-sel-neutral-on-text); }   /* 현빈 261123 세그먼트 켜짐 = 같은 2단 회색 */
 
 /* 정렬 버튼 그룹 */
 .prop-align-group {
@@ -450,8 +513,17 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   display: flex; align-items: center; justify-content: center;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
+/* GRID-LAYOUT-ROW-CLIP-G3-01(지디 · panel-section-gate G3) — 그리드 «Cell alignment» 한 줄(340) 묶음 둘의 단추 = Position Alignment(floatAlignRowHTML)와 같은 결:
+   줄어드는 단추(기본 .prop-align-btn = 안 줄어듦 28 → 묶음 88.5 안에 92 → 줄 187 > 183 잘림) · 마크업 무변(bt2 골든 무변) · 새 px 0 */
+#grd-halign-group > .prop-align-btn, #grd-valign-group > .prop-align-btn { flex: 1 1 0; min-width: 0; padding: 0; }
+#ss-align-group > .prop-align-btn, #sec-align-group > .prop-align-btn { flex: 1 1 0; min-width: 0; padding: 0; }   /* 366 L 프레임 정렬 6 한 줄(layout_v1.12 ㉠ 표준 = 단추 flex 1 1 0 · min-width 0) — 28×6+간격 188 > 묶음 183 → 여섯째 줄바꿈 막음 · 새 px 0 */
+/* 공용 S17(rpqa g2#13) — 라벨 + 칩 다섯 이하 줄 = 한 줄(칩이 줄어든다 · 안쪽 여백 0 — 글자는 칩 안) · 여섯 이상 묶음은 옛 그대로(줄 바꿈)
+   칩이 스스로 flex 를 정한 줄(쿠폰 프리셋 = 칩마다 한 줄 등)은 규칙 밖 — 그 줄 주인 꼴 그대로 */
+.prop-row > .prop-label + .prop-align-group:not(:has(> :nth-child(6))):not(:has(> [style*="flex"])) { flex-wrap: nowrap; }
+.prop-row > .prop-label + .prop-align-group:not(:has(> :nth-child(6))):not(:has(> [style*="flex"])) > .prop-align-btn { flex-shrink: 1; min-width: min-content; padding-inline: 0; white-space: nowrap; }   /* S17-2: 줄어드는 한계 = 글자 폭(«없/음» 꺾임 0) */
 .prop-align-btn:hover { border-color: var(--ui-divider); color: var(--ui-text-sub); background: var(--ui-bg-elevated); }
-.prop-align-btn.active { background: var(--ui-accent-primary); border-color: var(--ui-accent-primary); color: #fff; }
+.prop-align-btn.active { background: var(--ui-sel-neutral-on-bg); border-color: var(--ui-sel-neutral-on-border); color: var(--ui-sel-neutral-on-text); }   /* 현빈 261123 — 정렬·고르기 묶음 켜짐 = 회색 한 단 밝게(Figma 식 · 11-20 텍스트 패널만 이던 것을 공용으로) */
+.prop-align-btn[data-outline-side].active, .prop-rot-row .prop-align-btn.active { background: var(--ui-accent-primary); border-color: var(--ui-accent-primary); color: #fff; }   /* 진짜 켬/끔(그리드 외곽선 변 · 좌우/상하 반전)은 파랑 유지(현빈 261123 «진짜 켜짐은 파랑») */
 /* ★:disabled 표시가 «없었다» — .prop-btn:disabled(535)·.prop-type-btn:disabled(553) 관례 그대로 붙인다.
    없으면 「비활성인데 눌릴 것처럼」 보인다(hover 가 그대로 살아 테두리·글자색이 밝아진다).
    첫 사용처 = 가림막 「방식」의 모자이크 버튼 임시 차단(2026-09-20 «0920b-mosaic-off» T-070). */
@@ -472,7 +544,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 }
 
 /* 스타일 버튼 그룹 (Bold / Italic) */
-.prop-style-group { display: flex; gap: 4px; }  /* ⑨ 버튼 4개(B/I/S/H) — 인접 .prop-align-group 과 같은 간격 */
+.prop-style-group { display: flex; gap: var(--ui-row-gap); margin-bottom: var(--ui-space-1_5); }   /* 아래 줄과 6 — 모달·인용구 B I S H → Line Height 0 이던 것(QA dev37 묶음 2) */  /* ⑨ 버튼 4개(B/I/S/H) — 인접 .prop-align-group 과 같은 간격 */
 .prop-style-btn {
   width: 28px; height: 24px;
   background: var(--ui-bg-input); border: 1px solid var(--ui-border-mid);
@@ -482,10 +554,10 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   transition: all 0.15s;
 }
 .prop-style-btn:hover { border-color: var(--ui-divider); color: var(--ui-text-sub); }
-.prop-style-btn.active { background: var(--ui-accent-primary); border-color: var(--ui-accent-primary); color: #fff; }
+.prop-style-btn.active { background: var(--ui-sel-neutral-on-bg); border-color: var(--ui-sel-neutral-on-border); color: var(--ui-sel-neutral-on-text); }   /* 현빈 261123 — 서식(B I U S …) 켜짐 = 회색 한 단 밝게(공용) */
 /* 텍스트 패널 가로 정렬 · B I U S 묶음만 Figma 식 켜짐(파란 채움 없음 · 패널 재설계 1차 ⑪ · F4-1). 다른 묶음은 위 규칙 그대로 */
 #txt-align-group .prop-align-btn.active,
-#txt-style-group .prop-style-btn.active { background: var(--ui-border-mid); border-color: var(--ui-border-strong); color: var(--ui-text); }
+#txt-style-group .prop-style-btn.active { background: var(--ui-sel-neutral-on-bg); border-color: var(--ui-sel-neutral-on-border); color: var(--ui-sel-neutral-on-text); }
 /* U7(E121 · 2026-10-05) 라벨 Tag Style 켜짐 — 형제 단추(.prop-style-btn/.prop-align-btn)와 같은 토큰 */
 .prop-btn-full.active { background: var(--ui-accent-primary); border-color: var(--ui-accent-primary); color: #fff; }
 
@@ -500,7 +572,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
    (위 세그먼트 규칙을 id 로 이긴다 · Quote 왼 테두리 잘림의 원인). 사이 = 가로 2(v9) · 세로 4(v8) · 칸 안 좌우 0(v10) */
 #txt-kind-group { display: grid; grid-template-columns: repeat(6, auto); column-gap: var(--ui-space-0_5); row-gap: var(--ui-space-1); }
 #txt-kind-group > .prop-type-btn { min-width: 0; border-radius: var(--ui-radius-sm); border-left: 1px solid var(--ui-border-mid); padding: 0; }
-#txt-kind-group > .prop-type-btn.active { border-left-color: var(--ui-accent-primary); }
+#txt-kind-group > .prop-type-btn.active { border-left-color: var(--ui-sel-neutral-on-border); }
 
 /* 1글자 아이콘 prefix 라벨 (W/H/X/Y 등) */
 .prop-icon-label {
@@ -588,6 +660,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 /* 틀 절(끝 옵션 칼럼 --ui-opt-col-w 만큼 좁다 · 재설계 1차 ⑧)에선 바닥값을 내린다 — 라벨 56 + 사이 6 + 이 칸 = 줄 폭 183(정적 렌더 실측 · 75상태).
    128 이면 색 줄 128곳이 5~7px 넘쳐 «%» 칸이 잘렸다. 대가: hex 칸 ≈41px(6자 중 끝이 가려질 수 있다 · 시안 v7 은 122/hex 42) */
 .prop-section[data-sec] .prop-color-field { min-width: 121px; }
+.prop-section[data-sec] .prop-cell-card .prop-color-field:has(> .prop-color-alpha) { min-width: 0; }   /* red25 ⑺: 알파 칸 든 칸만 — 알파 없는 칸(하프톤 손짠 칸)은 빈 54 칼럼 탓에 hex 가 23 으로 줄었다(img-fx-halftone H6) · 공용 S9(rpqa 0914 g4#22) — 칸 카드 안은 카드 여백만큼 더 좁다 · 바닥 폭이 줄을 넘쳐 알파 % 칸이 잘렸다 → 줄 폭에 맞춰 hex 칸만 준다(알파 칸 그대로) */
 .prop-color-field:focus-within { box-shadow: inset 0 0 0 1px var(--ui-accent-primary); }
 /* 색 줄에 딸린 보조 버튼(초기화·투명·✕)의 «자기 줄» — 라벨 자리만큼 들여쓰고 오른쪽에 붙인다.
    같은 줄에 두면 색 필드가 눌려 값이 안 보인다(T-100). */
@@ -672,6 +745,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   margin-left: var(--ui-space-1); padding-left: var(--ui-space-1_5);   /* ⑨(현빈 261122 · 시안 v7 «끝 옵션 칼럼으로 줄 212→184 · 색 칩 들임 8→4») — VAR·최근 색·최근 효과 줄 한 꼴 */
   border-left: 2px solid var(--ui-border-mid);
 }
+.cv-chips:not(:last-child) { margin-bottom: var(--ui-space-1_5); }   /* 칩 줄 → 다음 줄 6(인용구 VAR → 부호 색 · 텍스트 라벨 VAR → 배경색 0 이던 것 · QA dev37 묶음 2) · 절 끝이면 몸 pb 그대로 */
 .cv-chips[hidden] { display: none; }
 .cv-chips-label {
   font-size: var(--ui-fs-9); font-weight: var(--ui-fw-semibold); letter-spacing: 0.04em;
@@ -848,6 +922,15 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
    ⇒ 직접입력 칸을 «다른 줄의 숫자칸과 같은 세로줄»(행 오른쪽 끝)로 민다. 프리셋과 사이가 벌어져
      [6][12] 는 한 덩어리, 입력칸은 「내가 치는 값」으로 갈린다. 새 색·새 클래스 0건 — 자리만 옮긴다. */
 .prop-row > .prop-type-group + .prop-number { margin-left: auto; }
+#page-grid-opts > .prop-type-group + .prop-number { margin-left: 0; }   /* 현빈 QA 1642 ⑦ «6·12·12 간격 다름» — 칼럼·거터 두 묶음이 한 줄이라 끝 칼럼 밀기를 끈다(사이 간격 = 줄 gap 하나 · 남는 폭은 줄 끝) */
+#page-grid-opts > .prop-label--narrow { width: auto; flex: 0 0 auto; }   /* 307 — 칼럼 줄도 절 몸 폭(옛 .prop-row--wide 끝 칼럼까지 걷음) · 라벨 = 내용폭 */
+#page-grid-opts > .prop-number { flex: 1 1 0; width: auto; min-width: 0; }   /* 307 — 숫자칸 둘이 남는 폭 나눔(글꼴이 넓어도 넘치지 않고 칸이 준다) */
+/* ★305 ⓑ(현빈 11-30 · PAGE-LAYOUT-GUIDE-ONE-ROW-01) — Layout Guide 두 줄(그리드 가이드·패딩 비주얼)만: [체크 + 라벨] … [색 칸] 한 줄 · 색 칸 = 스와치 + % 두 칸.
+   ⛔공용 .prop-color-field 규칙 손 0 — 이 절(data-own) 범위로만. hex 칸 = DOM 그대로(배선 무변) · 안 보임만.
+   새 px 0: 공용 3칸 격자(auto · 1fr · % 칸) 그대로 두고 % 를 셋째 칸에 놓은 뒤 폭 = max-content ⇒ 빈 1fr 칸이 0 으로 접혀 폭 = 스와치 칸 + 54(시안 80). */
+.prop-sec-body [data-own="special:Layout Guide"] > .prop-row > .prop-color-field { flex: 0 0 auto; width: max-content; min-width: 0; margin-left: auto; }
+.prop-sec-body [data-own="special:Layout Guide"] > .prop-row > .prop-color-field .prop-color-hex { display: none; }
+.prop-sec-body [data-own="special:Layout Guide"] > .prop-row > .prop-color-field > .prop-color-alpha { grid-column: 3; }
 .prop-btn-sm {
   height: 24px; padding: 0 8px;
   background: var(--ui-bg-app); border: 1px solid var(--ui-border-strong);
@@ -928,7 +1011,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   transition: all 0.15s;
 }
 .prop-preset-btn:hover { border-color: var(--ui-divider); background: #222; }
-.prop-preset-btn.active { border-color: var(--ui-accent-primary); background: #1a2a3a; }
+.prop-preset-btn.active { border-color: var(--ui-sel-neutral-on-border); background: var(--ui-sel-neutral-on-bg); }
 .prop-preset-swatches {
   display: flex; gap: 3px;
 }
@@ -940,7 +1023,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   font-size: var(--ui-fs-10); font-weight: var(--ui-fw-semibold); color: var(--ui-text-muted);
   letter-spacing: 0.04em; text-transform: uppercase;
 }
-.prop-preset-btn.active .prop-preset-name { color: var(--ui-accent); }
+.prop-preset-btn.active .prop-preset-name { color: var(--ui-sel-neutral-on-text); }
 
 /* 내보내기 버튼 */
 .prop-export-btn {
@@ -1040,6 +1123,10 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   width: 100%;
   margin-bottom: var(--ui-space-1);
 }
+/* ★366 갈래 T(현빈 12581 · 8910 typography_v1.7 ① · v1.11 ② · v1.8) — 범위 블럭만(틀이 data-order 꼬리 std 를 찍은 Typography) · 그 밖 옛 값 */
+.prop-section[data-sec="typography"][data-order$="std"] .font-picker { margin-bottom: var(--ui-space-1_5); }   /* Font 줄 → 굵기/크기 줄 4 → 6 */
+.prop-section[data-sec="typography"][data-order$="std"] .prop-style-group { margin-bottom: var(--ui-space-4); }   /* 꾸밈 단추 줄 → Line height 줄 6 → 16 */
+.prop-section[data-sec="typography"][data-order$="std"]:last-child { padding-bottom: var(--ui-sec-body-pb); }   /* 마지막 절(72)이어도 절 끝 = 보통 절 값 */
 .font-picker-trigger {
   width: 100%; height: 24px;
   display: flex; align-items: center; justify-content: space-between;
@@ -1182,7 +1269,11 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   padding: 8px;
   margin-bottom: 10px;
 }
-.prop-cell-card:last-child { margin-bottom: 6px; }   /* 절 끝 = .prop-row(6)+절 padding 4 = 10 — 카드 사이 10 은 위 규칙 그대로 (PROP-SECTION-EXPANDED-BOTTOM-GAP-14-VS-10-01 · 현빈/지디 ㉠) */
+.prop-cell-card:last-child { margin-bottom: 6px; }
+.prop-cell-card[id$="-code-fold-card"] { margin-bottom: var(--ui-space-1_5); }   /* 텍스트 스타일 번호 카드 = 줄 사이 6(위아래 10 이던 것 · QA dev37 묶음 2 · 효과 카드 사이 10 은 그대로) */
+.prop-section[data-sec="stroke"] > .prop-sec-body > .prop-section + .prop-section { margin-top: var(--ui-space-1_5); }   /* 그리드 Stroke 하위 절(칸 테두리 · 블럭 외곽선 · 칸 사이 줄) 사이 0 → 6 */
+.prop-row[data-sec-item] > .prop-label { width: auto; min-width: var(--ui-form-label-w); }   /* 목록 줄 라벨 = 56 하한 · 긴 이름만 늘어남(쿠폰 «스텁/머리 글자» 63 이 잘리던 것) */
+.prop-row + .prop-export-btn { margin-top: 0; }   /* 줄(아래 6) 뒤 내보내기 단추 위 4 가 더해져 10 이던 것 → 6(페이지 Export) */   /* 절 끝 = .prop-row(6)+절 padding 4 = 10 — 카드 사이 10 은 위 규칙 그대로 (PROP-SECTION-EXPANDED-BOTTOM-GAP-14-VS-10-01 · 현빈/지디 ㉠) */
 .prop-cell-card-header {
   display: flex;
   align-items: center;
@@ -1228,6 +1319,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   transition: background 0.1s, color 0.1s, border-color 0.1s;
 }
 .prop-icon-btn[aria-pressed="true"] { color: var(--ui-accent-primary); border-color: var(--ui-accent-primary); }   /* ⑦ 📌 켬 */
+.prop-icon-btn[aria-pressed="mixed"] { color: var(--ui-accent-primary); border-color: var(--ui-accent-primary); border-style: dashed; }   /* F6-3 여러 고름 눈 «일부만» — 눌림과 같은 파랑 · 점선으로 가름(새 값 0) */
 .prop-icon-btn:hover {
   background: var(--ui-bg-hover);
   color: var(--ui-danger);
@@ -1242,7 +1334,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   border-radius: 4px;
   color: var(--ui-text);
   font-size: var(--ui-fs-base); font-family: inherit;
-  padding: 6px 8px;
+  height: var(--ui-input-h); min-height: var(--ui-input-h); padding: 0 var(--ui-space-2);   /* min-height = 세로 flex 몸이 넘치는 창(유튜브 미리보기 · 실앱 1440×900 · 미카사 102)에서 줄어들지 않게 · 가로 줄임(flex-shrink)은 그대로 */   /* PROP-INPUT-HEIGHT-TOKEN-01(지디 · 현빈 12547) — 높이 = Design 24 토큰 · 세로 패딩 0(넘침 0 · 인라인 높이 셋과 같은 꼴) · 가로 = 옛 값과 같은 토큰(8) · 옛 = 세로 6 으로 27 */
   outline: none;
   box-sizing: border-box;
   transition: border-color 0.1s;
@@ -1328,6 +1420,12 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
   transform: translateY(-50%) scale(1.2);
   z-index: 3;
 }
+/* 정지점 줄(0.9.14 #75 GRAD-STOPS-LIST-RIGHT-CELL-CLIP-01) — 옛 인라인 gap 6 · 34/48px 칸이 183px 줄을 넘겨 끝 «%»·× 가 잘렸다.
+   표준 줄 꼴: 폼 줄 간격 · ×(지우기) = 끝 옵션 칼럼(.prop-chain-btn:last-child 와 같은 자리) · 투명도·위치 = 표준 숫자 칸(.prop-icon-input · «%» = .prop-unit) */
+.grad-stop-row { gap: var(--ui-row-gap); }
+.prop-section[data-sec] .grad-stop-row { margin-right: calc(-1 * var(--ui-opt-col-w)); }
+.grad-stop-row > .prop-icon-input { height: var(--ui-input-h); }
+.grad-stop-row > .grad-stop-del { flex: 0 0 auto; width: calc(var(--ui-opt-col-w) - var(--ui-space-1_5)); height: var(--ui-input-h); padding: 0; margin-left: calc(var(--ui-space-1_5) - var(--ui-space-1)); }
 
 /* ── 템플릿 저장: 역할별 «추천 태그» 칩 (현빈 2026-09-28) ──────────────────
    ★칩은 «보조»다 — 위 입력칸에 직접 쳐도 되고, 칩에 없는 태그도 저장된다.
@@ -1362,3 +1460,76 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .fx-holo-swatches { display: flex; gap: var(--ui-space-1); flex-wrap: wrap; padding: var(--ui-space-1) 0; }
 .fx-holo-sw { width: calc(var(--ui-space-4) + var(--ui-space-1)); height: calc(var(--ui-space-4) + var(--ui-space-1)); border-radius: 50%; border: 1px solid var(--ui-border-strong); padding: 0; cursor: pointer; }
 .fx-holo-sw:hover, .fx-holo-sw[aria-pressed="true"] { outline: 2px solid var(--ui-accent-primary); outline-offset: 1px; }
+
+/* ═══ 표준 Stroke 절 부품(js/props/_stroke-section.js · 현빈 261123 GO · 정본 시안 8910 strokestd2 — 규칙은 시안 css 그대로 옮김 · 토큰만) ═══ */
+.ui-stroke2 .ui-s2-main, .ui-appearance .ui-s2-main, .ui-layout .ui-s2-main { display: flex; align-items: flex-end; gap: var(--ui-space-1_5); }
+.ui-stroke2 .ui-s2-cell, .ui-appearance .ui-s2-cell, .ui-layout .ui-s2-cell { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--ui-space-0_5); }
+.ui-layout .ui-s2-cell { gap: var(--ui-space-1); }   /* 12777 R4(탑 (가) · layout_v1.13 ③·v1.14 «라벨→칸 4» --ui-space-1) — Layout 줄만 라벨→칸 2→4(줄 38→40) · Stroke·Appearance 손 0 */
+.ui-stroke2 .ui-s2-cell > span, .ui-appearance .ui-s2-cell > span, .ui-layout .ui-s2-cell > span { font-size: var(--ui-fs-10); color: var(--ui-text-dim); }
+.ui-stroke2 .ui-s2-cell > *, .ui-appearance .ui-s2-cell > *, .ui-layout .ui-s2-cell > * { flex: 0 0 auto; }
+/* 0.9.13 현빈QA ⑲ — Appearance 칸 = 라벨 + 값 한 줄(FigCraft effects.rs:280 number_field Lead::Text «Opacity» 꼴) · Stroke·Layout 은 그대로(두 줄) */
+.ui-appearance .ui-s2-main { flex-wrap: wrap; row-gap: var(--ui-space-1); }
+.ui-appearance .ui-s2-cell { flex-direction: row; align-items: center; gap: var(--ui-space-1); flex: 1 1 calc(100% - var(--ui-opt-col-w) - var(--ui-space-2)); }   /* 칸마다 제 줄(«Opacity [  ]» / «Corner radius [  ] ⧉») — 반 폭 둘이면 Corner radius 칸이 좁아 잘림(수지 실측 폭 < 40) · 끝 단추 자리는 남김 */
+.ui-appearance .ui-s2-cell > span { white-space: nowrap; }
+.ui-appearance .ui-s2-main:has(> .prop-chain-btn:last-child) > .ui-s2-cell { max-width: calc(100% - var(--ui-opt-col-w)); }   /* 공용 S1 — 끝 단추(⧉) 줄은 끝 칼럼까지 늘어(211) 홀로 꺾인 Opacity 칸이 칼럼 밑까지 자랐다(인텔 실측 값 끝 1486 ≠ 1458) · 칸 끝 = 칼럼 앞 */
+/* 263(미카사 15판 · 탑 261126) — 그리드 «블럭 배경» 카드 안만 Opacity | Corner radius 한 줄(FigCraft Appearance: 작은 라벨 위 · 칸 둘 나란히) · ⑲ 한 줄 라벨 꼴은 반 폭에서 칸이 잘려(위 주석) 이 카드는 라벨 위 꼴로 */
+#grd-bbg-card .ui-appearance .ui-s2-main { flex-wrap: nowrap; }
+#grd-bbg-card .ui-appearance .ui-s2-cell { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: var(--ui-space-0_5); }
+#grd-bbg-card .ui-appearance .ui-s2-main.prop-row { margin-right: 0; }   /* 263b — 끝 단추 줄 공용 규칙(위 끝 옵션 칼럼만큼 오른쪽으로 늘림)은 절 몸 기준 · 카드는 그 칼럼 밖이라 단추가 카드 끝을 넘었다 ⇒ 카드 안은 안 늘림(칸이 줄고 단추는 줄 끝 그대로) */
+/* 12777 R3·R3b·R3c(현빈 11848 appearance_v1 «Opacity | Corner radius · 못 받는 칸 = 흐림» ~ appearance_v1.5 · 지디 · 탑 «12777 로 ⑲ 갈음(범위 30)») — 범위 30(부르는 쪽 std366 → data-std366) = 표준 한 줄 [Opacity | Corner radius | ⧉] · 칸 = 작은 라벨 위(라벨→칸 = space-1 · v1.4) · 위 ⑲(칸마다 제 줄)는 범위 밖 규칙으로 그대로 */
+.ui-appearance[data-std366] > .ui-s2-main { flex-wrap: nowrap; }
+.ui-appearance[data-std366] > .ui-s2-main.prop-row > .ui-s2-cell { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: var(--ui-space-1); max-width: none; }
+.ui-appearance[data-std366] .ui-s2-cell[aria-disabled="true"] { opacity: var(--ui-disabled-opacity); }   /* 못 받는 Corner radius 칸 = 흐림(새 키 0 · 모서리 단추는 옛 aria-disabled 꼴) */
+.ui-appearance .ui-s2-cell > .prop-icon-input { flex: 1 1 auto; min-width: 0; }
+.ui-stroke2 .ui-s2-cell > select, .ui-stroke2 .ui-s2-cell > .prop-icon-input, .ui-appearance .ui-s2-cell > .prop-icon-input, .ui-layout .ui-s2-cell > .prop-icon-input { width: 100%; min-width: 0; height: var(--ui-input-h); box-sizing: border-box; }
+.ui-stroke2 .ui-s2-main > .prop-chain-btn, .ui-appearance .ui-s2-main > .prop-chain-btn, .ui-layout .ui-s2-main > .prop-chain-btn { flex: 0 0 auto; }
+/* 표준 Appearance(js/props/_appearance-section.js · A1) — 줄 꼴은 Stroke 표준 줄을 같이 씀 · 라벨 끌기 손잡이 · 보류 표식(7-2 눈 · 7-3 모서리 따로) */
+.ui-app-scrub { cursor: ew-resize; touch-action: none; }
+.ui-app-unit { flex: 0 0 auto; padding-right: var(--ui-space-1_5); font-size: var(--ui-fs-10); color: var(--ui-text-dim); }   /* A4 Opacity «%» */
+/* 표준 Layout(js/props/_layout-section.js · L1) — 줄 꼴 = 위 Stroke·Appearance 줄 · 빈칸(ui-lay-spacer) = 끝 사슬 자리 맞춤(숫자 칸 끝이 W/H 줄과 같은 자리) */
+.ui-layout + .ui-layout { margin-top: var(--ui-space-1_5); }
+/* S6(panel-frame-states · 탑 통합 261125) — 표준 부품의 마지막 줄 아래 margin 을 부품 «겉»으로 옮긴다: 겹침으로 겉모습 같음 · ⑯ 첫 줄(몸 직속 · 인라인 display:none 꼬리도 건너뜀)이 끌 수 있게(옛 꼴 = 줄이 몸 직속이라 첫 줄이 껐다 · 부품이 한 겹 감싸 ⑯ 둘째 줄(꼬리 [hidden] 만 봄)로 밀려 꼬리 있으면 6px 남았다) */
+.ui-layout > .ui-s2-main.prop-row:last-child, .ui-appearance > .ui-s2-main.prop-row:last-child { margin-bottom: 0; }
+.ui-layout, .ui-appearance { margin-bottom: var(--ui-space-1_5); }
+.ui-layout .ui-s2-main > .ui-lay-spacer { flex: 0 0 auto; width: calc(var(--ui-opt-col-w) - var(--ui-space-1_5)); }   /* 공용 S1 — 끝 단추 자리와 같은 폭 · 사이 = 줄 gap 6 그대로(옛 + 2 = 값 끝 2 안쪽) */
+.prop-section[data-sec] .prop-row:has(> .ui-lay-spacer:last-child) { margin-right: calc(-1 * var(--ui-opt-col-w)); }
+.ui-layout .ui-s2-cell > .prop-icon-input > select { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; }
+/* 344 ◑ 회송(미카사 98판 · 지디 261206) — W 칸 안 sizing select(_layout-section mode.inline · display:contents 껍데기 안) = 제 글 폭만큼(Fixed/Fill 잘림 0) · 숫자 칸이 남는 폭 · 겉 = 위 줄과 같게(테두리 0 · 바탕 비움 · caret 그대로) */
+.ui-layout .ui-s2-cell > .prop-icon-input > [data-field="layout-mode-w"] > select { flex: 0 0 auto; width: auto; border: 0; background-color: transparent; }
+.ui-layout .prop-chain-btn[aria-disabled="true"], .ui-layout .prop-number:disabled { opacity: var(--ui-disabled-opacity, 0.5); cursor: default; }
+.ui-layout .ui-s2-main > .prop-chain-btn.active { background: var(--ui-bg-hover); color: var(--ui-accent); }   /* 표준 줄 · 부위 R 슬롯(appearanceSlotNumberHTML) 공용 */
+.prop-chain-btn[aria-disabled="true"].ui-app-eye, .ui-appearance .prop-chain-btn[aria-disabled="true"], .prop-fx-add-btn[aria-disabled="true"], .ui-pos-slide[aria-disabled="true"], .prop-align-btn[aria-disabled="true"], .prop-icon-btn:disabled { opacity: var(--ui-disabled-opacity, 0.5); cursor: default; }   /* 332 덧(미카사 58판 🟥) — 막힌 Effects ＋(fxAddOffHTML) · 353 Position 머리 막힌 슬라이드(rotCan false)도 같은 막힘 꼴 */
+/* ⫶ «Stroke 설정» 팝오버 자리 — 표준 줄 아래 폭 그대로(시안 strokestd2 21·22) · 넘치면 위로(wireStrokePopover 가 --up) · 몸 끝 여백 규칙(⑯·부품 끝 줄)에 안 끼게 줄 «안» 절대 자리 */
+.ui-stroke2 .ui-s2-main { position: relative; overflow: visible; }
+.ui-stroke2 .ui-stroke-pop { left: 0; right: 0; min-width: 0; padding: var(--ui-space-2); z-index: 20; }
+.ui-stroke2 .ui-stroke-pop.ui-stroke-pop--up { top: auto; bottom: calc(100% + var(--ui-space-0_5)); }
+.ui-stroke-pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--ui-space-2); }
+.ui-stroke-pop-title { font-size: var(--ui-fs-13); font-weight: var(--ui-fw-semibold); color: var(--ui-text); }
+.ui-stroke-pop .ui-stroke-pop-row > .prop-select, .ui-stroke-pop .ui-stroke-pop-row > .prop-icon-input, .ui-stroke-pop .ui-stroke-pop-btns { flex: 1 1 auto; min-width: 0; }
+.ui-stroke-pop .ui-stroke-pop-btns { display: flex; gap: var(--ui-space-1); }
+.ui-stroke-pop .ui-stroke-pop-btns > .prop-type-btn { flex: 1 1 0; }
+.ui-stroke-pop-unit { color: var(--ui-text-dim); font-size: var(--ui-fs-10); }
+.ui-stroke-pop [aria-disabled="true"] { opacity: var(--ui-disabled-opacity); cursor: not-allowed; }
+.ui-stroke2 .ui-stroke-more[aria-expanded="true"] { background: var(--ui-bg-hover); color: var(--ui-accent); }
+/* 단계 4 edge-select 슬롯 — 묶음 한 줄 · 변 한 줄(시안 strokestd2 9·12 · 단추 = 같은 칸 크기) */
+.ui-edge-grid { display: flex; flex-direction: column; gap: var(--ui-space-1); margin-bottom: var(--ui-space-1_5); }
+.ui-edge-row { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
+.ui-ends-row > .ui-ends-swap { flex: 0 0 auto; width: var(--ui-btn-h); height: var(--ui-input-h); padding: 0; display: inline-flex; align-items: center; justify-content: center; }   /* 단계 5 끝점 바꾸기(시안 24) */
+.ui-side-widths { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ui-space-1); margin-bottom: var(--ui-space-1_5); }   /* 면별 굵기 칸 넷(시안 23 · 2×2) */
+.ui-side-widths[hidden] { display: none; }
+.ui-edge-row > .ui-edge-btn { flex: 0 0 auto; width: var(--ui-btn-h); height: var(--ui-btn-h); padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.ui-stroke2 .ui-s2-main > .prop-chain-btn.active { background: var(--ui-bg-hover); color: var(--ui-accent); }
+.ui-stroke2 .prop-color-row.ui-s2-layer > .prop-color-field { flex: 1 1 auto; max-width: none; }
+.ui-stroke2[aria-disabled="true"] .ui-stroke-std, .ui-stroke2 [data-field="stroke-align"][aria-disabled="true"] { opacity: var(--ui-disabled-opacity, 0.5); }
+.ui-fill .ui-f-row > .prop-color-field { flex: 1 1 auto; max-width: none; } .ui-fill-layer[data-hidden="1"] .prop-color-field { opacity: var(--ui-disabled-opacity); }   /* F6 숨김 줄 흐림(시안 ① «숨김» 상태 · 눈 눌림 = .prop-icon-btn[aria-pressed]) */ .ui-fill-slot[data-slot="below"] { margin-top: var(--ui-space-1_5); }   /* 331(현빈 11585) — 점선 구분선 걷음(틈만) */ .ui-fill .prop-color-hex[data-fill-kind] { text-transform: none; cursor: pointer; } .ui-fill-btn[aria-disabled="true"] { opacity: var(--ui-disabled-opacity, 0.5); cursor: not-allowed; }
+.ui-fill[data-std-form] .ui-fill-btn { display: none; }   /* 409 ④ 표준 꼴(fill_v1.11 ① · 현빈 12383② · 12384② «Fill 줄 끝 눈·− 빼고» 블럭 가리지 않음 · 지디 판정 ②) — 칠 줄 끝 눈·− 안 보임 · id·동작 남김 · 끄기 = 머리 토글 */   /* 표준 Fill(F1 · 시안 #mkp-fillstd) — 이름칸 «Linear» 대소문자 그대로 · 눈 막힘(F6 전) */
+/* 절 끝 여백 = --ui-sec-body-pb 하나(⑯ 규칙은 몸 아래 두 겹까지만 본다 — 부품 줄은 세 겹째: 몸 › .ui-stroke2 › 묶음 › 줄) · 슬롯이 뒤에 오면 표준 묶음 끝 줄 여백은 슬롯과의 사이로 남는다 (prop-section-bottom-gap B1 실측 22 → 16) */
+.ui-stroke2 > :last-child > :last-child, .ui-fill > :last-child > :last-child { margin-bottom: 0; }   /* + Fill 부품(몸 › .ui-fill › 겹 › 줄 = 세 겹째 · train/0913-d 머지 panel-frame-states S6 실측 22 → 16) */
+.ui-fill-slot[data-slot-kind="checker"] .prop-row > .prop-action-btn { margin-top: 0; }   /* 12777 R6·R8·R9(8910 fill_v1.13 [체커 | 단추] 줄 24) — 줄 안 단추에 «절 리듬» margin-top 6(css/editor-blocks.css .prop-action-btn)이 걸려 줄이 30 · 체커 줄만(data-slot-kind=checker · 에셋 14~19 · 섹션 70 71 74 · 프레임 28) */
+.ui-fill .prop-color-swatch.ui-fill-mixed { background: repeating-linear-gradient(45deg, var(--ui-border-mid) 0 var(--ui-space-0_5), transparent var(--ui-space-0_5) var(--ui-space-1_5)) !important; }   /* F6-3 여러 고름 색 섞임 = 빗금 견본(옛 인라인 색은 --mixed-was 로 비킴) */
+.ui-fill .prop-color-field[aria-disabled="true"] { opacity: var(--ui-disabled-opacity); pointer-events: none; }   /* F6-3 그라데이션·이미지 섞임 = 색 칸 막힘 */
+/* 현빈 QA 1642 ㉑ 슬라이드 모드(js/props/_layout-section.js) — 켰을 때만 DOM 에 선다 · 두 칸 줄 밑 슬라이더 줄은 칸 자리 그대로 · 옛 한 줄은 걷은 슬라이더 자리(prop-row-fill)에 */
+.ui-layout .ui-s2-main:has(> .ui-s2-cell > .ui-lay-slider) { padding-bottom: calc(var(--ui-space-1_5) * 2 + var(--ui-space-0_5)); }   /* 슬라이드 모드 — 칸 밑 슬라이더 자리(줄 맞춤은 숫자칸 그대로 · 끝 슬롯 안 내려감) */
+.ui-layout .ui-s2-cell:has(> .ui-lay-slider) { position: relative; }
+.ui-layout .ui-s2-cell > .ui-lay-slider { position: absolute; left: 0; right: 0; top: calc(100% + var(--ui-space-1_5)); width: 100%; margin: 0; }
+.prop-row > .ui-lay-slider { flex: 1; min-width: 0; }

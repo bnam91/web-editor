@@ -94,6 +94,13 @@ const ROSTER_HOW = [
 ].join(' · ');
 
 const ROSTER = {
+  /* ★표준 Stroke 4-2b S12(태양 triage 261124 · 지디 재판정 가능): ★safe — 화면 px 를 «숫자»와 견주지 않는다: PNG 의 칸 = (화면 좌표 − 섹션 왼위) × k(= PNG 폭 / 섹션 화면 폭 · 두 측정의 비) 이고,
+     재는 자리 = 도형 상자의 «비율»(가운데 · 변에서 1.5/100) · 판정 = 그 PNG 픽셀의 어둡/밝음(색 < 80) — 배율이 바뀌어도 같은 자리를 잰다(S8c 와 같은 손). */
+  'stroke-std.dom.spec.js:621': 'safe',   // ★줄만 옮김(A6 99b0c5919 — S10b 에 하위 머리 ＋ 한 줄 더해 아래가 한 줄 밀림 · 같은 PNG 픽셀 표본 줄 · 판정 그대로)
+  /* ★C4 422ebb2b1(표준 Layout 끝 단추 = 옵션 칼럼 · 탑 triage 261125 · 지디 재판정 가능): ★safe — «32» 는 scrollWidth − clientWidth(레이아웃 px)와의 비교 ·
+     화면 px(getBoundingClientRect)는 끝 단추 right ↔ 패널 몸 right «두 측정끼리»만(+0.5) — 배율이 바뀌어도 둘이 같이 바뀐다(처방 «두 측정을 서로 견주어라» 그대로) */
+  'redact-toggle-label-clip.dom.spec.js:99': 'safe',
+  'redact-toggle-label-clip.dom.spec.js:100': 'safe',
   /* ★cand7 t11(태양 triage · 지디 재판정 가능): ★safe — 자가 잡은 «두 자리 상수» = 바로 아래 줄 `+g.w > 250` 은 dataset.w(모델 px)와의 비교다(화면 px 아님).
      이 줄의 화면 px 비교(se 꼭지 이동)는 `≤ 2` 한 자리라 어림 밖 · 그 값은 끌기 거리를 배율 z 로 곱해 준 같은 화면 좌표계 안의 차다. */
   'vector-resize-stretch.dom.spec.js:125': 'safe',
@@ -118,28 +125,38 @@ const ROSTER = {
   'k2-grid-sel-box.dom.spec.js:49': 'risky',
   'k2-grid-sel-box.dom.spec.js:50': 'risky',
   'k5-grid-8x8.dom.spec.js:41': 'risky',
-  'text-selection-panel.dom.spec.js:360': 'risky',
-  'text-selection-panel.dom.spec.js:394': 'risky',
+  /* ★261126 — ★줄이 ★움직였다(:360 → :421 · :394 → :455). rp119(RP-MODAL-HIGHLIGHT-SELECTION-01) 가 T7 을 고치고 T7h·T7w·T7m·T7x 를 ★그 앞에 더했다 ⇒ ★순 ＋61.
+     ★★두 줄(E1 슬라이더 폭 · 대조 숫자칸 폭)의 ★글자는 ★바이트 그대로 ⇒ ★태그를 ★그대로 ★옮긴다(판정 다시 안 지음). */
+  'text-selection-panel.dom.spec.js:429': 'risky',   // E1 — 4292f8006 가 위에 3줄(rotSlideMode) 넣어 421→424 · 3b2e3e89b 가 import·openPos 2줄 넣어 424→426 · fill 1e1f6f49d(C7 넓은 판 E1 range 전제 = 글로우 카드 · import 1 + 주석 2 + addFx·expect 2 − rotSlideMode·openPos 2) 3줄 밀림 426→429 · 판정 그대로(같은 «width > 40» 줄)
+  'text-selection-panel.dom.spec.js:463': 'risky',   // E2 — 같은 3줄 밀림 455→458 · 3b2e3e89b 2줄 밀림 458→460 · fill 1e1f6f49d 3줄 밀림 460→463 · 판정 그대로
+  'sec-layout-12781.dom.spec.js:116': 'risky',   // E8 12777 R4(탑 (가)) — 글 블럭 Layout 줄 높이 = 40(표준 · 옛 38) 화면 px 를 숫자와 견줌 · 단언 세기 지킴(탑 261207 «약해졌으면 되돌리고 명부 열쇠로»)
   'graph-colorfield.dom.spec.js:30': 'loop',
   'graph-e152-escape.dom.spec.js:47': 'loop',
   'graph-panel-defaults.dom.spec.js:24': 'loop',
   /* ★0.9.10 B안(261107) — 지디 사람 triage: ★loop. drag() 의 `i <= 12` 는 마우스 이동 «걸음 수»(문턱 아님) · rect 는 «누를·놓을 좌표»만 · 단언은 부모 id·position 값이다 */
   'free-frame-child-frame-dragout-section.dom.spec.js:24': 'loop',
+  /* 101 FREE-FRAME-TAKEOUT-TEXT-WIDTH-STUCK-01(태양 triage 261129): ★safe. ctr() 의 `Math.min(60, r.width / 2)` 는 «누를 자리»(글 위를 누르려는 오프셋 · 문턱 아님) · 단언은 부모 id·style.width·dataset·offsetWidth(레이아웃 px) · 가운데 차는 ±1 */
+  'free-frame-takeout-text-width.dom.spec.js:60': 'safe',   // FLAKY-FREE-FRAME-TAKEOUT-TEXT-WIDTH-01 setup 에 waitZoomSettled 3줄 → 57 이 60 · 판정 그대로
+  /* 66행 L3c(태양 · 0.9.14 가지에 합칠 때 triage 261128): ★loop. 캔버스 끌기의 `i <= 12` 는 마우스 이동 «걸음 수»(문턱 아님) · rect 는 «누를·놓을 좌표»만 · 단언은 부모 id(P) — 위 dragout :24 와 같은 꼴 */
+  'layer-drop-into-frame.dom.spec.js:131': 'loop',   // L8A-BATCH-ORDER-FLAKY-01 setup 에 waitZoomSettled 3줄 → 128 이 131 로 밀림(같은 L3c to 자리 · 판정 그대로)
   /* t2-01(태양) — 태양 triage: ★loop. 마퀴 끌기의 `i <= 10` 은 마우스 이동 «걸음 수»(문턱 아님) · rect 는 «누를·놓을 좌표»만 · 단언은 고른 블럭 집합(불린·id) — 위 dragout :24 와 같은 꼴 */
   't201-multi-group-outline.dom.spec.js:151': 'loop',
   /* ★150(S3 · 261026) — ★지디 사람 triage(17:51): ★loop. tickPt 의 `n > 120` 은 rAF «횟수 상한»(문턱 아님) · rect 는 «누를 좌표»만 · 단언은
      p.stable(불린) 하나 ⇒ 배율 무관. :41 = rect 를 재는 줄 · :43 = 그 상한·되돌림 줄. */
   'graph-old-axis-tick-edit-150.dom.spec.js:41': 'loop',
+  /* ★q331b 깜빡임 고침(fill triage 261202 · 지디 재판정 가능): ★loop — «30» = 같은 rect 가 이어진 rAF 프레임 수(멎음 세기) · 화면 px 를 숫자와 견주지 않는다(rect 는 앞 프레임 rect 와 등호로만) */
+  'rpqa-q331b-annot-fill-empty.dom.spec.js:24': 'loop',
   'asset-to-scratch-move.dom.spec.js:50': 'safe',
   'asset-to-scratch-move.dom.spec.js:102': 'safe',
   /* ★1017t1c5(태양) — r0·r1 둘 다 같은 줌에서 getBoundingClientRect, 비교는 ★차(r1.left-r0.left) —
      overlay-drag-rotation.dom.spec.js:224 와 같은 꼴(마우스 드래그 거리 ＋ 결과 rect 차). 배율이 상쇄된다. */
   'cmp-overlay.dom.spec.js:142': 'safe',
   'icon-stroke-fill.dom.spec.js:141': 'safe',   // 태양 261122 I7 triage: 화면 rect 는 k = 캔버스 폭/섹션 화면 폭 으로만 캔버스 좌표에 옮긴다(배율 상쇄) · 자가 잡은 «두 자리 상수» 150/90 = 픽셀 색 문턱(px 아님)
+  'h2c-png-shadow.dom.spec.js:107': 'safe',   // 네갭 261206 H2C-FALLBACK-TRANSPARENT-PNG-SHADOW-01 A3·A7 triage: 클론(body · 줌 밖) 안 rect 는 «차»(gr.left − cr.left)로만 h2c scale 1 캔버스 좌표에 옮긴다(배율 상쇄) · 자가 잡은 «두 자리 상수» 150/90 = 픽셀 색 문턱(px 아님) — 위 icon-stroke-fill:141 과 같은 꼴
   'drag-move-autosave.dom.spec.js:82': 'safe',
   'e130-float-cross-section-row.dom.spec.js:55': 'safe',
   /* ★0911-int-2(2514848e2 — 검사 전제에 _enteredFrame 세 줄을 더해 ＋3) — ★줄이 ★움직였다(:185 → :188) · 글자 바이트 같은 자리 ⇒ 태그 그대로 옮김(판정 안 지어냄) */
-  'free-frame-fullwidth-drag.dom.spec.js:188': 'safe',
+  'free-frame-fullwidth-drag.dom.spec.js:189': 'safe',   // 76행 508aca91c — 머리에 «기대 바뀜» 한 줄이 붙어 한 줄 밀림(같은 줄)
   'free-frame-grid-width-roundtrip.dom.spec.js:58': 'safe',
   'gradient-canvas-bar.dom.spec.js:535': 'safe',
   /* ★t5-08(S7 · 261026) — ★자가 ★새로 잡았고 ★지디가 ★triage 했다. B4 는 ★화면 폭(getBoundingClientRect)을

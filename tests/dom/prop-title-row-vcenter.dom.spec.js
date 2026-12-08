@@ -31,19 +31,33 @@ async function setupText(page) {
 const readCenter = (page, secId) => page.evaluate((id) => {
   const s = document.getElementById(id);
   const row = s?.querySelector(':scope > .prop-section-title-row');
-  const ctl = row && [...row.children].find((c) => !c.classList.contains('prop-section-title'));
+  const ctl = row && [...row.children].find((c) => !c.classList.contains('prop-section-title') && c.getClientRects().length);   // 366 A 기대 바뀜 — 숨긴 옛 ＋(display none) 말고 «보이는» 손잡이(접기 토글)
   if (!ctl) return null;
   const sb = s.getBoundingClientRect(), cb = ctl.getBoundingClientRect();
   const top = sb.top + parseFloat(getComputedStyle(s).borderTopWidth);
   return Math.round(((cb.top + cb.height / 2) - (top + sb.bottom) / 2) * 100) / 100;
+}, secId);
+/* ★기대 바뀜(13143 판정 · ab8c20700 · 탑 261208): «잼 = 머리 rect · pb8 은 머리 아래 여백» — 접힌 절 상자는 pb8 만큼 아래로 길어 상자 가운데가 4px 밀린다
+   → V1 손잡이 가운데 = 머리 줄(.prop-section-title-row) rect 기준 · 옛 readCenter(절 상자 기준)는 다른 단언(:81·:83)에 그대로 */
+const readHeadCenter = (page, secId) => page.evaluate((id) => {
+  const s = document.getElementById(id);
+  const row = s?.querySelector(':scope > .prop-section-title-row');
+  const ctl = row && [...row.children].find((c) => !c.classList.contains('prop-section-title') && c.getClientRects().length);
+  if (!ctl) return null;
+  const rb = row.getBoundingClientRect(), cb = ctl.getBoundingClientRect();
+  return Math.round(((cb.top + cb.height / 2) - (rb.top + rb.bottom) / 2) * 100) / 100;
 }, secId);
 
 test('V1 접힌 Stroke(꺼짐)·Effects(빈) — 손잡이가 위아래 구분선 사이 세로 가운데(≤0.5px)', async ({ page }) => {
   const errs = await setupText(page);
   expect(await page.locator('#txt-stroke-on').isChecked(), '전제: Stroke 꺼짐(접힘)').toBe(false);
   expect(await page.locator('#txt-fx-list').count(), '전제: Effects 에 걸린 효과 없음(접힘)').toBe(0);
-  expect(await page.locator('#txt-fx-add-btn').count(), '전제: 「효과 추가」 ＋ 단추가 있다').toBe(1);
-  const d = { stroke: await readCenter(page, 'txt-stroke-section'), fx: await readCenter(page, 'txt-fx-section') };
+  expect(await page.locator('#txt-fx-add-btn').count(), '★기대 바뀜(C7 넓은 판 · 13108 E1 effects_v1.5 — Effects 머리 [+] 걷음 → 펼친 몸 맨 위 효과 드롭다운 #<P>-fx-add · 탑 261208) — 머리 ＋ 0(손잡이 = 접기 단추)').toBe(0);
+  expect(await page.locator('#txt-fx-add').count(), '전제: 「효과 추가」 = 몸 드롭다운 하나').toBe(1);
+  /* ★기대 바뀜(13108 E1): 빈 Effects 도 몸 = 효과 드롭다운 → 처음 펼침 · 이 줄의 전제 «접힌 Effects» 는 머리 접기 단추를 진짜로 눌러 만든다 */
+  const fxFold = page.locator('#txt-fx-section > .prop-sec-head [data-fold-for], #txt-fx-section > .prop-section-title-row [data-fold-for]').first();
+  if ((await fxFold.count()) && (await fxFold.getAttribute('aria-expanded')) === 'true') await fxFold.click();
+  const d = { stroke: await readHeadCenter(page, 'txt-stroke-section'), fx: await readHeadCenter(page, 'txt-fx-section') };
   console.log('[V1] 손잡이 − 구분선 중점(px) ' + JSON.stringify(d));
   expect(d.stroke, 'Stroke 토글').not.toBe(null);
   expect(d.fx, 'Effects 드롭다운').not.toBe(null);
@@ -57,7 +71,7 @@ test('V1 접힌 Stroke(꺼짐)·Effects(빈) — 손잡이가 위아래 구분�
    양성대조: editor-props.css 의 `.prop-section[data-sec] > .prop-sec-head + .prop-sec-body { margin-top: 0 }` 를 지우면 간격이 토큰보다 커져 빨강. */
 test('V2 펼친 Stroke — 제목 글자 상자 아래 ↔ 내용 위 = --ui-sec-head-py (틀의 펼침 리듬)', async ({ page }) => {
   const errs = await setupText(page);
-  await page.locator('#txt-stroke-section label.prop-sec-add').click();   // ★기대 바뀜(⑨ Stroke ＋ — 켜기 토글 → «＋» 단추꼴 label · 같은 체크박스)
+  await page.locator('#txt-stroke-section > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible').click();   // ★기대 바뀜(⑨ Stroke ＋ — 켜기 토글 → «＋» 단추꼴 label · 같은 체크박스)
   await expect(page.locator('#txt-stroke-controls')).toBeVisible();
   const m = await page.evaluate(() => {
     const t = document.querySelector('#txt-stroke-section > .prop-section-title-row > .prop-section-title');
@@ -70,4 +84,13 @@ test('V2 펼친 Stroke — 제목 글자 상자 아래 ↔ 내용 위 = --ui-sec
   expect(m.tok, '★전제 — 토큰이 읽힌다').toBeGreaterThan(0);
   expect(m.gap).toBeCloseTo(m.tok, 1);
   expect(errs).toEqual([]);
+});
+/* PV1 양성대조(366 A 자 고침 — readCenter «보이는 첫 손잡이»): Stroke 머리 보이는 손잡이를 3px 내리면 자가 0.5px 넘게 잡는다 */
+test('PV1 양성대조 — Stroke 머리 손잡이 3px 내리면 자가 잡음', async ({ page }) => {
+  await setupText(page);
+  const d0 = await readCenter(page, 'txt-stroke-section');
+  await page.evaluate(() => { const row = document.querySelector('#txt-stroke-section > .prop-section-title-row'); const c = [...row.children].find((x) => !x.classList.contains('prop-section-title') && x.getClientRects().length); c.style.position = 'relative'; c.style.top = '3px'; });
+  const d1 = await readCenter(page, 'txt-stroke-section');
+  console.log('[PV1]', d0, '→', d1);
+  expect(Math.abs(d1 - d0), '★PV1 손잡이 3px 옮겼는데 자가 못 잡음').toBeGreaterThan(TOL);
 });

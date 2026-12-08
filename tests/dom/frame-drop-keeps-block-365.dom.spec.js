@@ -1,7 +1,7 @@
 /* frame-drop-keeps-block-365 — 프레임 drop 의 row 경로가 블럭을 지우지 않는다(365 · S3 J294L · 데이터 손실).
  * 끌어 놓기 전후 수는 진짜 마우스 HTML5 끌기로 잰다. 저장본은 serializeProject → applyProjectData 왕복. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const FR = '.frame-block:not([data-text-frame])';
 const LOST_6 = ['chat-block', 'coupon-block', 'quote-block', 'radial-block', 'laurel-block', 'qa-block'];
@@ -19,7 +19,7 @@ const scene = (page, kinds, host) => page.evaluate(async ({ kinds, host, FR }) =
   window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); F.scrollIntoView({ block: 'center' });
   return { ids, free: F.id, stack: S?.id || null };
 }, { kinds, host, FR });
-const center = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+const center = (page, id) => waitStableRect(page, '#' + id).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
 const STEPS = 12;
 async function dragTo(page, from, to) { await page.mouse.move(from[0], from[1]); await page.mouse.down(); for (let i = 1; i <= STEPS; i++) { await page.mouse.move(from[0] + (to[0] - from[0]) * i / STEPS, from[1] + (to[1] - from[1]) * i / STEPS); await raf(page); } await page.mouse.up(); await raf(page); }
 async function dropOnFree(page, s, id) {

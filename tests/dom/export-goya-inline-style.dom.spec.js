@@ -12,8 +12,8 @@ const URL_ = 'goya-asset://p1/h.png';
 /* 입구마다 진짜 패널 길로 파일을 넣는다(스타일 꼴을 손으로 베끼지 않는다) */
 const CASES = {
   '목업(background 줄임꼴)': { add: "await window.addDeviceMockupBlock('iphone', 360); window.__b = document.querySelector('.mockup-block'); window.showMockupProperties(window.__b); document.querySelector('#mkp-upload-btn').click();" },
-  '프레임 배경(줄임꼴)': { add: "window.addFrameBlock(); window.__b = [...document.querySelectorAll('.frame-block:not([data-text-frame])')].pop(); window.showFrameProperties(window.__b); document.getElementById('ss-bg-img-btn').click();" },
-  '반투명 프레임(CSS 변수)': { add: "window.addFrameBlock(); window.__b = [...document.querySelectorAll('.frame-block:not([data-text-frame])')].pop(); window.showFrameProperties(window.__b); document.getElementById('ss-bg-img-btn').click();", after: "window.showFrameProperties(window.__b); const s = document.getElementById('ss-bgopa-slider'); s.value = 50; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));", needle: '--frame-bg-img' },
+  '프레임 배경(줄임꼴)': { add: "window.addFrameBlock(); window.__b = [...document.querySelectorAll('.frame-block:not([data-text-frame])')].pop(); window.showFrameProperties(window.__b); window.openGoyaColorPicker(document.getElementById('ss-bg-color').closest('.prop-color-swatch')); document.querySelector('[data-el=\"imgZone\"]').click();" },
+  '반투명 프레임(CSS 변수)': { add: "window.addFrameBlock(); window.__b = [...document.querySelectorAll('.frame-block:not([data-text-frame])')].pop(); window.showFrameProperties(window.__b); window.openGoyaColorPicker(document.getElementById('ss-bg-color').closest('.prop-color-swatch')); document.querySelector('[data-el=\"imgZone\"]').click();", after: "window.showFrameProperties(window.__b); const s = document.getElementById('ss-bgopa-num'); /* ★기대 바뀜(rpqa A2 · 지디 261128 — 슬라이더 걷고 숫자 슬롯 · 같은 input 길) */ s.value = 50; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));", needle: '--frame-bg-img' },
   '섹션 배경(긴 이름)': { add: "window.__b = document.querySelector('#canvas .section-block'); window.showSectionProperties(window.__b); document.getElementById('sec-bg-img-btn').click();" },
 };
 
@@ -35,10 +35,11 @@ async function build(page, c, readOk) {
   await page.evaluate(`(async () => { ${c.add} })()`);
   await (await chooser).setFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') });
   await page.waitForFunction((u) => document.getElementById('canvas').innerHTML.includes(u), URL_);
+  await page.evaluate(() => window.closeGoyaColorPicker?.());   // 12777 R9 — 프레임 그림 = 칩 고르개 이미지 탭 · 넣은 뒤 닫음(딴 칸은 안 열림 = 손 0)
   if (c.after) await page.evaluate(`(async () => { ${c.after} })()`);
   return errs;
 }
-const exportHtml = (page) => page.evaluate(async () => { await window.exportHTMLFile(); return window.__blobs[window.__blobs.length - 1].text(); });
+const exportHtml = (page) => page.evaluate(async () => { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return window.__blobs[window.__blobs.length - 1].text(); });
 const stylesOf = (html) => [...html.matchAll(/\sstyle="([^"]*)"/g)].map((m) => m[1]);
 
 for (const [name, c] of Object.entries(CASES)) {

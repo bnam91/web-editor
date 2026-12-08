@@ -150,7 +150,7 @@ test('D4 ★편집용 마커가 저장본·HTML·PNG «어디에도» 안 샌다
     URL.createObjectURL = (b) => { blobs.push(b); return 'blob:intercepted'; };
     const realClick = HTMLAnchorElement.prototype.click;
     HTMLAnchorElement.prototype.click = function () {};      // 다운로드 막기
-    try { await window.exportHTMLFile(); } finally {
+    try { await (window.__admin ? window.__admin._forceState({ ok: true, isAdmin: true }) : (window.animGifVisible = () => true), window.exportHTMLFile()); } finally {
       URL.createObjectURL = realCOU;
       HTMLAnchorElement.prototype.click = realClick;
     }
@@ -291,7 +291,7 @@ test('D3 ★캔버스 · PNG · HTML 의 줄 색이 «서로 같다» + 흰 배�
     URL.createObjectURL = (b) => { blobs.push(b); return 'blob:x'; };
     const realClick = HTMLAnchorElement.prototype.click;
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally {
+    try { await (window.__admin ? window.__admin._forceState({ ok: true, isAdmin: true }) : (window.animGifVisible = () => true), window.exportHTMLFile()); } finally {
       URL.createObjectURL = realCOU; HTMLAnchorElement.prototype.click = realClick;
     }
     const text = blobs.length ? await blobs[blobs.length - 1].text() : null;

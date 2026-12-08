@@ -163,7 +163,8 @@ async function boot(page, { io = false } = {}) {
 /** 패널이 «열리긴 했는가» — 빨강의 이유가 「패널이 통째로 안 그려짐」이 아님을 먼저 못박는다. */
 const panelAlive = (page) => page.evaluate(() => {
   const body = document.querySelector('#panel-right .panel-body');
-  const sl = document.getElementById('asset-w-slider');
+  /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 폭·높이 슬라이더 없음 → 같은 값·min 을 가진 숫자 칸(옛 id)으로 잰다 */
+  const sl = document.getElementById('asset-w-number');
   const r = sl ? sl.getBoundingClientRect() : null;
   return {
     sections: body ? body.querySelectorAll('.prop-section').length : 0,
@@ -175,10 +176,11 @@ const panelAlive = (page) => page.evaluate(() => {
 /** 패널에서 «배경»이라 적힌 절을 찾아, 그 안의 색 스와치와 «초기화류» 버튼을 rect 로 재서 돌려준다.
  *  선택자(#asset-bg-*)를 못박지 않는다 — 고친 쪽이 다른 id 를 써도 같은 뜻이면 통과해야 한다. */
 const bgReach = (page) => page.evaluate(() => {
+  document.querySelector('#panel-right [id$="-fill-add"]')?.click();   // ★전제(74행 cf680cce1 · 키 없는 새 에셋 = 표준 Fill «칠 없음 + ＋» · 색 칸 안 섬) → ＋ 로 켠 뒤 색 칸(IC 꼴 39353d07d · 사용자가 닿는 길 그대로)
   const body = document.querySelector('#panel-right .panel-body');
   if (!body) return { section: false };
   const secs = [...body.querySelectorAll('.prop-section')];
-  const sec = secs.find(s => /배경|그라데이션|gradient/i.test(s.innerText));
+  const sec = secs.find(s => s.dataset.sec === 'fill' || /배경|그라데이션|gradient/i.test(s.innerText));   // ★전제(표준 Fill F2-2): «배경색» 라벨 걷힘 → 절 이름으로도
   if (!sec) return { section: false, panelText: body.innerText.replace(/\s*\n+\s*/g, ' | ') };
   const box = (el) => { const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
   const swatch = sec.querySelector('.prop-color-swatch');
@@ -195,7 +197,7 @@ const bgReach = (page) => page.evaluate(() => {
   });
   return {
     section: true,
-    label: (sec.innerText.match(/[^\n|]*배경[^\n|]*/) || [''])[0].trim(),
+    label: (sec.innerText.match(/[^\n|]*배경[^\n|]*/) || [sec.querySelector('.prop-sec-title-text, .prop-section-title')?.textContent || ''])[0].trim(),   // 라벨 없으면 절 제목(표준 Fill)
     swatch: swatch ? box(swatch) : null,
     swatchId: swatch ? (swatch.querySelector('input[type=color]')?.id || '') : '',
     clear: clearBtn ? box(clearBtn) : null,
@@ -219,9 +221,14 @@ const bgState = (page) => page.evaluate(() => {
 
 /** 배경 절의 스와치를 «눌러» 컬러피커를 연다. (0×0 유령이면 여기서 못 연다 = 자동 검출) */
 async function openBgPicker(page) {
-  const pos = await page.evaluate(() => {
+  const pos = await page.evaluate(async () => {
+    document.querySelector('#panel-right [id$="-fill-add"]')?.click();
+    /* ★좌표는 한 프레임 «뒤»에 잰다 — 패널이 그려진 뒤 마이크로태스크로 붙는 머리 단추(_layout-section 슬라이드 모드 3ef8fddcf)가 있다.
+       이 하네스는 앱 css(editor-props.css)를 안 실어 머리가 flex 가 아니라 단추가 «새 줄»(+21px) → 잰 좌표가 낡아 스와치를 빗나갔다.
+       실앱 css 로 재면 머리 37→37(밀림 0 · 실측 layout 261127) = 제품 무죄 · 시험 좌표 낡음. */
+    await new Promise((r) => requestAnimationFrame(() => r()));   // ★전제(74행 cf680cce1 · 키 없는 새 에셋 = 표준 Fill «칠 없음 + ＋» · 색 칸 안 섬) → ＋ 로 켠 뒤 색 칸(IC 꼴 39353d07d · 사용자가 닿는 길 그대로)
     const body = document.querySelector('#panel-right .panel-body');
-    const sec = [...body.querySelectorAll('.prop-section')].find(s => /배경/.test(s.innerText));
+    const sec = [...body.querySelectorAll('.prop-section')].find(s => s.dataset.sec === 'fill' || /배경/.test(s.innerText));   // ★전제(표준 Fill F2-2 · 지디 261124): 배경 줄 «배경색» 라벨 걷힘(시안 #mkp-fillstd 겹 줄 = 라벨 없음) → 절 이름(data-sec=fill)으로도
     const sw = sec && sec.querySelector('.prop-color-swatch');
     if (!sw) return null;
     const r = sw.getBoundingClientRect();
@@ -242,8 +249,9 @@ async function closePicker(page) {
 /** 사용자가 hex 칸에 «자기 색»을 찍는 진짜 경로. */
 async function typeBgHex(page, hex) {
   await page.evaluate((h) => {
+    document.querySelector('#panel-right [id$="-fill-add"]')?.click();   // ★전제(74행 cf680cce1 · 키 없는 새 에셋 = 표준 Fill «칠 없음 + ＋» · 색 칸 안 섬) → ＋ 로 켠 뒤 색 칸(IC 꼴 39353d07d · 사용자가 닿는 길 그대로)
     const body = document.querySelector('#panel-right .panel-body');
-    const sec = [...body.querySelectorAll('.prop-section')].find(s => /배경/.test(s.innerText));
+    const sec = [...body.querySelectorAll('.prop-section')].find(s => s.dataset.sec === 'fill' || /배경/.test(s.innerText));   // ★전제(표준 Fill F2-2 · 지디 261124): 배경 줄 «배경색» 라벨 걷힘(시안 #mkp-fillstd 겹 줄 = 라벨 없음) → 절 이름(data-sec=fill)으로도
     const inp = sec.querySelector('.prop-color-hex');
     inp.value = h;
     inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -350,7 +358,7 @@ test.describe('T-011 이미지 넣은 에셋 블럭 ↔ 배경 그라데이션�
     // ④ 눌러서 «실제로» 지워지는가.
     const clickedText = await page.evaluate(() => {
       const body = document.querySelector('#panel-right .panel-body');
-      const sec = [...body.querySelectorAll('.prop-section')].find(s => /배경/.test(s.innerText));
+      const sec = [...body.querySelectorAll('.prop-section')].find(s => s.dataset.sec === 'fill' || /배경/.test(s.innerText));   // ★전제(표준 Fill F2-2 · 지디 261124): 배경 줄 «배경색» 라벨 걷힘(시안 #mkp-fillstd 겹 줄 = 라벨 없음) → 절 이름(data-sec=fill)으로도
       const btn = [...sec.querySelectorAll('button')].find(b => {
         const t = (b.textContent || '').trim();
         if (/^(asset-(remove|replace|upload|pos)-btn)$/.test(b.id)) return false;
@@ -394,7 +402,7 @@ test.describe('T-011 이미지 넣은 에셋 블럭 ↔ 배경 그라데이션�
     // ⒞ 패널이 보여 주는 값이 «지금 칠해진 값»과 같은 말을 해야 한다.
     const swatchBg = await page.evaluate(() => {
       const body = document.querySelector('#panel-right .panel-body');
-      const sec = [...body.querySelectorAll('.prop-section')].find(s => /배경/.test(s.innerText));
+      const sec = [...body.querySelectorAll('.prop-section')].find(s => s.dataset.sec === 'fill' || /배경/.test(s.innerText));   // ★전제(표준 Fill F2-2 · 지디 261124): 배경 줄 «배경색» 라벨 걷힘(시안 #mkp-fillstd 겹 줄 = 라벨 없음) → 절 이름(data-sec=fill)으로도
       const sw = sec && sec.querySelector('.prop-color-swatch');
       return sw ? getComputedStyle(sw).backgroundImage : '';
     });
@@ -407,7 +415,7 @@ test.describe('T-011 이미지 넣은 에셋 블럭 ↔ 배경 그라데이션�
     // ① 배경 절·스와치·초기화 버튼이 «눌릴 크기»로 있다.
     const reach = await bgReach(page);
     expect(reach.section, '이미지 없는 에셋 패널에 배경 절이 없다').toBe(true);
-    expect(reach.label, '「배경색」 라벨').toContain('배경');
+    expect(reach.label, '「배경색」 라벨 — 표준 Fill 이면 절 제목 «Fill»').toMatch(/배경|Fill/);   // ★기대 바뀜(표준 Fill F2-2 · 지디 261124 · 시안 #mkp-fillstd: 겹 줄 라벨 없음 · 이름 = 절 «Fill»)
     expect(reach.swatch.w, '스와치 폭').toBeGreaterThan(8);
     expect(reach.clear, '초기화 버튼은 걷혔다(1120b A6)').toBeNull();
 

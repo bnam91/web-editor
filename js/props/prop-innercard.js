@@ -1,9 +1,20 @@
 /* ── InnerCard 블록 프로퍼티 패널 — 카드 컨테이너(bg/radius/padding/그림자) + 라인 텍스트 ──
    라인 구조 변경(추가/삭제/이미지)은 updateInnerCardBlock API 영역. */
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
+const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224 · RPQA-G3 245 #31)
+import { fxAddOffHTML } from '../effects-registry.js';   // RPQA-G3 245 — Effects 머리 = 막힌 «효과 추가»(까닭 title · zoom·cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
+
+import { layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
+import { positionHeadToolsHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
 
 export function showInnerCardProperties(block) {
   let lines = [];
@@ -26,37 +37,29 @@ export function showInnerCardProperties(block) {
     }),
     // 옛 「Card」 절 하나 → 소유 절로 나눔(배경=Fill · 모서리=Appearance · 패딩=Padding · 그림자=Effects)
     sections: [
+      /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — Position 절 머리 = 공용 IAL 단추(툴팁 = 공용 IAL_TITLE · 제 글 0) · 떠 있으면 공용 X/Y(floatPositionRowHTML) · 공용 부품은 부르기만 */
+      sec('position', window.floatPositionRowHTML?.({ prefix: 'icd', posEl: block }) || '', { headTools: positionHeadToolsHTML({ prefix: 'icd', ialId: 'icd-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('content', `${lines.map((l, li) => (l.type === 'image' || l.type === 'gap') ? '' : `
       <div class="prop-row">
-        <span class="prop-label">${_esc(l.type || 'body')}</span>
+        <span class="prop-label">${_esc(({ h1: 'H1', h2: 'H2', h3: 'H3', body: 'Body', caption: 'Cap', label: 'Label', bullet: 'Bullet' })[l.type || 'body'] || l.type)}</span>
         <input type="text" class="prop-input icd-line-input" data-line="${li}" value="${_esc(l.text || '')}" style="flex:1;min-width:0">
       </div>`).join('')}
-      <div class="prop-row"><span class="prop-label" style="opacity:.6">라인 추가/삭제는 updateInnerCardBlock API</span></div>`),
-      sec('padding', `
-      <div class="prop-row">
-        <span class="prop-label">패딩</span>
-        <input type="range" class="prop-slider" id="icd-pad-slider" min="0" max="120" step="4" value="${padding}">
-        <input type="number" class="prop-number" id="icd-pad-number" min="0" max="120" value="${padding}">
-      </div>`),
+      <div class="prop-hint">줄 더하기·빼기는 아직 패널에 없습니다 — 글은 위 칸이나 캔버스에서 고칩니다</div>`),
+      sec('padding', layoutPadSlotHTML({ allId: 'icd-pad-number', all: padding, max: 120 })),   // ★표준 Layout(C2) — 네 면 한 값 한 칸 · 옛 슬라이더 icd-pad-slider 걷음 · 숫자 칸 id·범위·dataset.padding 무변
       sec('appearance', `
-      <div class="prop-row">
-        <span class="prop-label">모서리</span>
-        <input type="range" class="prop-slider" id="icd-radius-slider" min="0" max="60" step="2" value="${radius}">
-        <input type="number" class="prop-number" id="icd-radius-number" min="0" max="60" value="${radius}">
-      </div>`),
-      sec('fill', `
-      <div class="prop-row"><span class="prop-label">배경색</span>${colorFieldHTML({ idPrefix: 'icd-bg', hex: bg, alpha: parseAlphaFromColor(bg) })}</div>`),
-      sec('effects', `
-      <div class="prop-row">
-        <span class="prop-label">그림자</span>
-        <div class="prop-type-group">
-          <button class="prop-type-btn ${shadow === 'none' ? 'active' : ''}" data-sh="none">없음</button>
-          <button class="prop-type-btn ${shadow === 'soft' ? 'active' : ''}" data-sh="soft">소프트</button>
-          <button class="prop-type-btn ${shadow === 'strong' ? 'active' : ''}" data-sh="strong">강하게</button>
-        </div>
-      </div>`),
+      ${appearanceSectionHTML({ prefix: 'icd', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'icd-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { headTools: appearanceHeadToolsHTML({ prefix: 'icd' }) }),
+      sec('fill', fillSectionHTML({ prefix: 'icd-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'icd-bg', hex: bg, alpha: parseAlphaFromColor(bg) }) }),
+        { headTools: fillHeadToolsHTML({ prefix: 'icd-fill', on: bg !== 'transparent' }) }),   // 표준 Fill F2 — 없음 = bg 'transparent'(블럭 색 검사가 이미 받는 값)
+      sec('effects', effectRowHTML({ id: 'icd-fx-shadow', label: '그림자', body: `
+      <div class="prop-align-group">
+        <button class="prop-align-btn${shadow === 'none' ? ' active' : ''}" data-sh="none">없음</button>
+        <button class="prop-align-btn${shadow === 'soft' ? ' active' : ''}" data-sh="soft">부드럽게</button>
+        <button class="prop-align-btn${shadow === 'strong' ? ' active' : ''}" data-sh="strong">강하게</button>
+      </div>` }), { headTools: fxAddOffHTML('icd', '효과(그림자)는 늘 있다 — 단계는 줄에서') }),   // RPQA-G3 245 #31 — 손짠 세그먼트(틈 0) → 효과 줄 + mockup 과 같은 단추 묶음 · data-sh 배선·저장 키 그대로 · 354 «소프트» → «부드럽게»(목업·모달·줌·그래프·cert 와 한 이름 · 보이는 글만)
     ],
   });
+  window.wireFloatToggle?.({ block, buttonId: 'icd-float-toggle', rerender: () => { showInnerCardProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL
+  window.wireFloatPosition?.({ block, xId: 'icd-x-number', yId: 'icd-y-number' });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
 
@@ -67,22 +70,14 @@ export function showInnerCardProperties(block) {
       onCommit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); },
     });
   }
-  const wireNum = (prefix, key, min, max) => {
-    const s = document.getElementById(`icd-${prefix}-slider`);
-    const n = document.getElementById(`icd-${prefix}-number`);
-    if (!s) return;
-    const apply = (v) => {
-      v = Math.min(max, Math.max(min, v || 0));
-      block.dataset[key] = String(v);
-      window.renderInnerCardBlock?.(block);
-      s.value = v; n.value = v;
-    };
-    s.addEventListener('input', () => apply(parseInt(s.value)));
-    s.addEventListener('change', () => { window.pushHistory?.(); window.scheduleAutoSave?.(); });
-    n.addEventListener('change', () => { apply(parseInt(n.value)); window.pushHistory?.(); window.scheduleAutoSave?.(); });
-  };
-  wireNum('radius', 'radius', 0, 60);
-  wireNum('pad', 'padding', 0, 120);
+  /* 표준 Fill F2 — − = 'transparent' · ＋ = 지난 색 · 없으면 #FFFFFF(블럭 기본) */
+  wireFillSection({ prefix: 'icd-fill', adapter: {
+    hide: (on) => { setFillHiddenKey(block, on); window.renderInnerCardBlock?.(block); window.scheduleAutoSave?.(); },   // F6-2 숨김 — 키만 바꾸고 다시 그림(렌더러가 키를 보고 칠 안 함)
+    none: () => { fillLast.set(block.id, bg); block.dataset.bg = 'transparent'; window.renderInnerCardBlock?.(block); window.scheduleAutoSave?.(); showInnerCardProperties(block); },
+    add: () => { block.dataset.bg = fillLast.get(block.id, '#ffffff'); window.renderInnerCardBlock?.(block); window.scheduleAutoSave?.(); showInnerCardProperties(block); },
+    commit: () => window.pushHistory?.() } });
+  wireAppearanceSection({ op: { numberId: 'icd-opacity', apply: (v) => window.setBlockOpacity?.(block, v) }, radius: { numberId: 'icd-radius-number', corners: { read: () => readCorners(block.dataset, 'radius', block.dataset.radius), apply: (a) => { const w = readCorners(block.dataset, 'radius'); writeCorners(block.dataset, 'radius', a); if (cornersRedraw(w, a)) window.renderInnerCardBlock?.(block); } }, max: 60, apply: (v) => { block.dataset.radius = String(v); window.renderInnerCardBlock?.(block); } } });   // 표준 Appearance A2 — 옛 wireNum('radius') 자리(슬라이더 걷음)
+  wireLayoutSection({ w: { numberId: 'icd-pad-number', max: 120, apply: (v) => { block.dataset.padding = String(v); window.renderInnerCardBlock?.(block); } } });   // ★표준 Layout(C2) — 옛 wireNum('pad') 자리
 
   propPanel.querySelectorAll('[data-sh]').forEach(btn => btn.addEventListener('click', () => {
     block.dataset.shadow = btn.dataset.sh;

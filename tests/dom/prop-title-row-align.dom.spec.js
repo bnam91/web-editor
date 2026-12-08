@@ -1,3 +1,4 @@
+/* ★기대 바뀜(현빈 261123 ①②③ · 태양 §2c check) — 바뀐 칸의 토글 스위치(label.prop-toggle · .prop-toggle-track) → check 부품(label.ui-check · input.ui-check-box) */
 /* prop-title-row-align.dom.spec.js — 1020t2c1 ★절 머리줄(제목 ＋ 오른쪽 손잡이)의 ★세로 정렬.
  *
  * ★현빈 2026-10-20 「prop-toggle-track … 조금씩 올라간 게 있어 · 전체 살펴봐봐」
@@ -40,7 +41,7 @@ const readRows = (page) => page.evaluate(() => {
   const out = [];
   for (const row of document.querySelectorAll('#panel-right .prop-section-title-row')) {
     const title = row.querySelector('.prop-section-title');
-    const ctl = [...row.children].find((c) => c !== title);
+    const ctl = [...row.children].find((c) => c !== title && c.getClientRects().length);   // ★366 A 자 고침(0ea47e216 Stroke ＋ 숨김 · 0bc1f6128 V1 과 같은 길) — 숨긴 옛 ＋(display none · 상자 0 → −802.5) 말고 «보이는 첫 손잡이» · 양성대조 PD1
     if (!title || !ctl) continue;
     const rg = document.createRange(); rg.selectNodeContents(title);
     const g = rg.getBoundingClientRect(), tb = title.getBoundingClientRect(), cb = ctl.getBoundingClientRect();
@@ -61,8 +62,10 @@ const readPlainToggles = (page) => page.evaluate(() => {
   const f = (v) => Math.round(v * 100) / 100;
   const out = [];
   for (const row of document.querySelectorAll('#panel-right .prop-row')) {
-    const lab = row.querySelector(':scope > .prop-label');
-    const tg = row.querySelector(':scope > .prop-toggle');
+    /* ★기대 바뀜(현빈 261123 «온/오프 = 체크» · 태양 §2c) — 체크 줄은 «체크 상자 ↔ 옆 글» 글자 중심을 같은 자로 잰다 */
+    const ck = row.querySelector(':scope > .ui-check');
+    const lab = ck ? ck.querySelector('.ui-check-label') : row.querySelector(':scope > .prop-label');
+    const tg = ck ? ck.querySelector('.ui-check-box') : row.querySelector(':scope > .prop-toggle');
     if (!lab || !tg) continue;
     const rg = document.createRange(); rg.selectNodeContents(lab);
     const g = rg.getBoundingClientRect(), cb = tg.getBoundingClientRect();
@@ -77,7 +80,7 @@ const readFlexTitle = (page, secId) => page.evaluate((secId) => {
   const t = document.querySelector(`#${secId} .prop-section-title`);
   if (!t) return null;
   const tn = [...t.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
-  const tg = t.querySelector('.prop-toggle');
+  const tg = t.querySelector('.prop-toggle, .ui-check-box');   // 체크(현빈 261123)도 같은 자
   if (!tn || !tg) return null;
   const rg = document.createRange(); rg.selectNodeContents(tn);
   const g = rg.getBoundingClientRect(), cb = tg.getBoundingClientRect();
@@ -159,13 +162,15 @@ test('D0a ★PREMISE — 레포 CSS 가 물렸다(패널 240px · 실물 toggle 
   /* ★★2026-10-20 실측 — .prop-toggle 은 flex 항목이라 display 는 판정에 안 쓴다(로그만). CSS 가 물린 신호 = 32×18 치수. */
   const read = () => page.evaluate(() => {
     const panel = document.getElementById('panel-right');
-    const tg = document.querySelector('#panel-right .prop-row > .prop-toggle');
+    /* ★기대 바뀜(표준 Layout C2 · 현빈 L-4 §2-b) — 글 스티커의 줄 체크(박스 너비 stk-t-boxw-on)가 너비 모드 드롭다운으로 바뀌어 «줄 안» 체크가 없다 ⇒ 패널 안 아무 체크 상자(그림자 «켜기» 등)로 css 물림을 잰다 */
+    const tg = document.querySelector('#panel-right .prop-row .ui-check-box') || document.querySelector('#panel-right .ui-check-box');   // ★옛 .prop-toggle 32×18 → check 상자(--ui-check-size)
     const fh = document.querySelector('#panel-right .prop-sec-head > .prop-section-title');   /* 틀 머리 제목 */
-    const ro = document.querySelector('#panel-right .prop-row');
+    const ro = document.querySelector('#panel-right .prop-row:not(.ui-s2-main)');   // ★전제 고르개만 — 판 꼴 .prop-row(flex/center/24) · 480717c37(12768 Q4) 뒤 첫 .prop-row = Kind «태그 좌우» .ui-s2-main(부품 줄 · flex-end 가 제 꼴) → 부품 줄 뺌 = 480717c37 앞과 같은 줄(Position flow 줄) · 단언 손 0 · 00f427b30 checkVisibility 고르개 걷음(보이는 첫 줄도 .ui-s2-main Dimensions)
     const g = (e) => (e ? getComputedStyle(e) : null);
     return {
       panelW: g(panel).width,
       toggleSize: tg ? [g(tg).width, g(tg).height].join('|') : null, toggleDisplay: tg ? g(tg).display : null,
+      checkTok: (() => { const p = document.createElement('span'); p.style.cssText = 'display:block;width:var(--ui-check-size)'; document.body.appendChild(p); const v = getComputedStyle(p).width; p.remove(); return v; })(),
       frameHead: fh ? [g(fh).paddingTop, g(fh).paddingBottom].join('|') : null,
       headTok: getComputedStyle(document.documentElement).getPropertyValue('--ui-sec-head-py').trim(),
       row: ro ? [g(ro).display, g(ro).alignItems, g(ro).minHeight].join('|') : null,
@@ -190,7 +195,7 @@ test('D0a ★PREMISE — 레포 CSS 가 물렸다(패널 240px · 실물 toggle 
   await page.evaluate(() => { document.querySelector('#panel-right .prop-sec-head > .prop-section-title').style.paddingBottom = 'calc(var(--ui-sec-head-py) + 1px)'; });
   const bent = await read();
   expect(bent.frameHead, '★양성대조 — 비튼 머리를 자가 «토큰과 같다»고 읽는다(자가 죽었다)').not.toBe(`${bent.headTok}|${bent.headTok}`);
-  expect(t.toggleSize ?? k.toggleSize, '★.prop-toggle 의 32×18 — css/editor-props.css 의 그 한 규칙이 안 물렸다(⇒ 아래 0.00 은 「안 재고 있다」다)').toBe('32px|18px');
+  expect(t.toggleSize ?? k.toggleSize, '★check 상자 = --ui-check-size 정사각 — css 가 안 물렸다(⇒ 아래 0.00 은 「안 재고 있다」다)').toBe(`${t.checkTok}|${t.checkTok}`);
   expect(errs).toEqual([]);
 });
 
@@ -218,6 +223,20 @@ test('D0b ★계측기 양성대조 — 비대칭 padding 장면에서 글자 �
   console.log('[D0b] 계측기 자기장면: ' + JSON.stringify(r));
   expect(r.dGlyph, '★글자 자는 비대칭 8/4 를 −2.00 으로 ★잡아낸다 — 이 자는 죽지 않았다').toBeCloseTo(-2, 2);
   expect(r.dBox, '⛔상자 자는 같은 장면에서 0.00 — ★항등식이라 판정에 쓸 수 없다').toBeCloseTo(0, 2);
+  expect(errs).toEqual([]);
+});
+
+/* PD1 양성대조(366 A 자 고침 — readRows «보이는 첫 손잡이»): Stroke 머리 보이는 손잡이를 3px 내리면 D1 자가 0.5px 넘게 잡는다(숨긴 ＋ 를 재던 자는 못 잡음) */
+test('PD1 양성대조 — 텍스트 Stroke 머리 보이는 손잡이 3px 내리면 D1 자가 잡음', async ({ page }) => {
+  const errs = await setup(page);
+  await addBodyText(page);
+  const at = async () => (await settled(page, readRows, 'PD1')).find((r) => r.sec === 'txt-stroke-section');
+  const r0 = await at();
+  expect(r0, '[전제] Stroke 머리줄을 잰다').toBeTruthy();
+  await page.evaluate(() => { const row = document.querySelector('#txt-stroke-section .prop-section-title-row'); const t = row.querySelector('.prop-section-title'); const c = [...row.children].find((x) => x !== t && x.getClientRects().length); c.style.position = 'relative'; c.style.top = '3px'; });
+  const r1 = await at();
+  console.log('[PD1]', r0.ctl, r0.dGlyph, '→', r1.ctl, r1.dGlyph);
+  expect(Math.abs(r1.dGlyph - r0.dGlyph), '★PD1 손잡이 3px 옮겼는데 자가 못 잡음').toBeGreaterThan(TOL);
   expect(errs).toEqual([]);
 });
 
@@ -299,18 +318,20 @@ test('D4 대조군 — `.prop-row > .prop-toggle`(41곳 꼴)과 `#grd-bbg-sectio
   /* ★표본을 ★두 패널에서 모은다 — 한 패널에 토글이 하나뿐이면 「대조군 1개」가 되어 자가 ★약해진다. */
   await addBodyText(page);
   const plainText = await settled(page, readPlainToggles, 'D4 보통줄 토글(텍스트 패널)', { allowEmpty: true });
-  await addTextSticker(page);
-  const plainStk = await settled(page, readPlainToggles, 'D4 보통줄 토글(스티커 패널)');
+  /* ★기대 바뀜(표준 Layout C2 · 현빈 L-4 §2-b) — 글 스티커의 줄 체크(박스 너비)가 너비 모드 드롭다운이 되어 스티커 패널 표본이 0 ⇒ 두 번째 출처 = step 패널(«연결선» 줄 체크 stb-connector) */
+  await selectSection(page);
+  await page.evaluate(() => window.addStepBlock());
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('stb-connector')), '★전제: step 패널(연결선 체크)이 떴다').toBe(true);
+  const plainStk = await settled(page, readPlainToggles, 'D4 보통줄 토글(step 패널)');
   const plain = [...plainText, ...plainStk];
-  console.log('[D4 보통줄 토글 ' + plain.length + '개 — 텍스트 ' + plainText.length + ' ＋ 스티커 ' + plainStk.length + '] ' + JSON.stringify(plain));
+  console.log('[D4 보통줄 토글 ' + plain.length + '개 — 텍스트 ' + plainText.length + ' ＋ step ' + plainStk.length + '] ' + JSON.stringify(plain));
   expect(plain.length, '★전제: `.prop-row > .prop-toggle` 표본이 있다 — ⛔0건을 초록으로 닫지 않는다').toBeGreaterThanOrEqual(1);
   const badPlain = plain.filter((r) => Math.abs(r.dGlyph) > TOL);
   expect(badPlain, `★대조군이 움직였다 ${badPlain.length}/${plain.length} — 잰 값: ${JSON.stringify(plain)}`).toEqual([]);
 
+  /* ★기대 바뀜(rpqa A5 · 지디 261128 g3#4) — `#grd-bbg-section` 의 flex 제목(«블럭 배경» ＋ 체크)이 걷혔다(켬/끔 = Fill 머리 ＋/−) · 앱에 그 꼴이 0곳이라 둘째 대조군은 잴 자리가 없다 → 없어진 것을 잰다 */
   await addGrid(page);
-  const flex = await settled(page, (p) => readFlexTitle(p, 'grd-bbg-section'), 'D4 #grd-bbg-section');
-  console.log('[D4 #grd-bbg-section] ' + JSON.stringify(flex));
-  expect(flex, '★전제: `#grd-bbg-section` 의 제목(텍스트 노드 ＋ 토글)을 찾았다').not.toBe(null);
-  expect(Math.abs(flex.dGlyph) <= TOL, `★제목 자체가 flex 인 자리는 padding 이 ★두 자식을 같이 감싸므로 처방 전후 ★둘 다 0.00 이어야 한다 — 잰 값 ${flex.dGlyph}`).toBe(true);
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('grd-bbg-section')), '★전제: 그리드 블럭 배경 절').toBe(true);
+  expect(await readFlexTitle(page, 'grd-bbg-section'), 'flex 제목 꼴 0').toBe(null);
   expect(errs).toEqual([]);
 });

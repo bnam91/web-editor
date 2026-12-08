@@ -183,6 +183,7 @@ function mergeSectionInto(target, source) {
   });
   syncMergedPartMargins(target);   // 붙인 뒤 한 번 더(상자가 이제 DOM 에 있다)
   source.remove();
+  window.OverlayFloat?.reconcileLayers?.();   // ZORDER-SPLIT-MERGE-STALE-ANCHOR-01 — 위 pushHistory 는 옮기기 «앞» → 옮긴 뒤 층 맞춤(상자 속 = 섹션 직속 아님 → 층 키·--flz 지움 · 지디: 합치면 층 버림) · section-drag.js 414 Y2 와 같은 꼴
 
   // ── 뒷정리 ──
   document.querySelectorAll('.section-block.selected').forEach(s => s.classList.remove('selected'));
@@ -343,6 +344,7 @@ function splitMergedPart(part) {
   sec.append(hz, tb, inner, ...outer);
   part.remove();
   hostSec.after(sec);
+  window.OverlayFloat?.reconcileLayers?.();   // ZORDER-SPLIT-MERGE-STALE-ANCHOR-01 — 위 pushHistory 는 옮기기 «앞» → 새 섹션으로 간 단위의 옛 섹션 닻 키·--flz 지움(414 Y2 와 같은 꼴)
 
   // 번호·이름
   const all = [...hostSec.parentElement.querySelectorAll(':scope > .section-block')];

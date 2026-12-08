@@ -34,7 +34,7 @@ const READERS = {
   'pages/projects.html': 2,            // 👥 단추 그리기 · shareProjectUI 두 겹 문
 };
 
-const SKIP_DIRS = new Set(['node_modules', 'tests', '.git', 'dist', 'release', 'tools', 'docs', '.claude', '_context', 'debug']);
+const SKIP_DIRS = new Set(['node_modules', 'tests', '.git', 'dist', 'release', 'tools', 'docs', '.claude', '_context', 'debug', '.minify-stage']);   // .minify-stage = 35 배포 빌드 압축 사본(gitignore · dist 와 같은 빌드 산출물 · 빌드한 트리에서 유닛 돌리면 읽는 자리가 겹으로 잡힌다)
 function censusReaders() {
   const out = {};
   (function walk(dir) {

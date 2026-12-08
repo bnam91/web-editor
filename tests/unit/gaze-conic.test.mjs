@@ -49,10 +49,10 @@ test('C2 16종', () => {
   }
 });
 
-/* ★기대 바뀜(현빈 261123 «처음엔 똑같이» — 앞 판 «IP 라 안 옮김 · 원본 표 복제 0» 을 뒤집음): GradientGaze 16 = 미카사 261123 실측 표 ①(MIKASA-holo-noise-261123/notes.md) 그대로 ·
+/* ★기대 바뀜(현빈 261123 «처음엔 똑같이» — 앞 판 «IP 라 안 옮김 · 원본 표 복제 0» 을 뒤집음): GradientGaze 16 = 미카사 261123 실측 표 ①(MIKASA-holo-noise-261123/notes.md → 레포 사본 tests/fixtures/gradientgaze-16-mikasa-261123.md) 그대로 ·
    순서 = 플러그인 격자 1~16 · key = 옛 이름 그대로(블럭 data-fx-holo 저장 키) · 보이는 이름 Holo 01~16 · 원뿔 시작 3시(90°) */
 test('C3 GradientGaze 16 재현 = 미카사 261123 표 · key 무변 · 이름 Holo NN · 원뿔 90°', () => {
-  const notes = fs.readFileSync(path.join(process.env.HOME, '.claude/skills/지디/handoff/MIKASA-holo-noise-261123/notes.md'), 'utf8');
+  const notes = fs.readFileSync(fileURLToPath(new URL('../fixtures/gradientgaze-16-mikasa-261123.md', import.meta.url)), 'utf8');
   const rows = [...notes.matchAll(/^\| (\d+) \| (Linear|Angular) \| ([^|]+)\|/gm)].map((m) => ({ n: +m[1], type: m[2] === 'Angular' ? 'conic' : 'linear',
     stops: m[3].replace(/\(전부 100\)/, '').split('·').map((x) => x.trim().split(/\s+/)).filter((a) => a.length >= 2).map(([pos, hex]) => [`#${hex.toLowerCase()}`, +pos / 100]) }));
   assert.equal(rows.length, 16, '[전제] 표 16줄을 읽었다');

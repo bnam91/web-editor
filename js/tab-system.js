@@ -362,6 +362,9 @@ async function switchTab(id) {
    *   예전엔 그 둘 중 하나만 터져도 억제가 true 로 남아 자동저장이 조용히 멎었다(고착).
    *   ⛔finally 는 «안전망»이다. 정상 경로의 해제 «시점»은 아래 두 자리 그대로 둔다 —
    *     applyProjectData 가 rAF 로 푸는 자기 창과 겹치는 타이밍이라 앞당기면 안 된다. */
+  /* N4 — 열기가 던지면(정리 실패 등) 캔버스는 이미 비웠다 ⇒ 이 탭을 «못 읽은 판»으로 쥔다: 저장 거절(saveProjectToFile 'tab-not-loaded')·입력 막음 · 알림은 applyProjectData 가 */
+  /* r3 R3-6 — 이 길은 캔버스를 이미 비운 뒤라 «화면 그대로»가 아니다 ⇒ 사실대로 덮어 알린다(같은 토스트 자리 · 마지막 글이 남음) */
+  const _applyOrHold = (d) => { try { window.applyProjectData(d); } catch (e) { window.holdTabFirstLoading?.(id); window.showToast?.(e?.sanRefused ? '⚠️ 안전하게 읽지 못한 내용이 있어 이 탭을 열지 않았습니다 — 파일은 그대로 · 탭은 읽지 않은 상태로 둡니다(저장 안 함)' : '⚠️ 이 탭을 열지 못했습니다 — 파일은 그대로입니다'); /* r6 R5-3 — 정리 거부가 아닌 실패도 한 줄 */ throw e; } };
   const _asTok = window.AutoSaveSuppress.begin('tab-switch');
   try {
     if (canvasEl) canvasEl.innerHTML = '';
@@ -389,7 +392,7 @@ async function switchTab(id) {
     }
     // 메모리 캐시 있으면 즉각 복원 (파일 I/O 없음)
     if (targetTab?._cache) {
-      window.applyProjectData(JSON.parse(targetTab._cache));
+      _applyOrHold(JSON.parse(targetTab._cache));
       window.AutoSaveSuppress.end(_asTok);   // 캐시 분기: 예전 `= false` 와 «같은 자리»
       Promise.resolve(window.electronAPI?.projectFolderState?.(id)).then((s) => {   // 파일을 안 읽는 분기라 폴더가 없어도 모른다 — 탭을 막지 않고 묻는다
         /* ★-02(미카사 int-3 R19 1:1) — 캐시로 연 탭도 폴더가 없으면 «남은 본»이다. 옛 판은 안내만 띄우고 표시를 안 달아,
@@ -404,6 +407,7 @@ async function switchTab(id) {
       // currentPageId 정해진 시점에 스크래치패드 전환 (await로 race 방지)
       try { await window.switchScratch?.(id, window.state?.currentPageId); }
       finally { _settle('tab-cache'); }
+      if (_gen === _switchGen && _getActId() === id) _outsideCheck(id);   // 리뷰 53-r1 ② 캐시 길은 파일을 안 읽는다 — 돌아올 때(focus)와 같은 확인
       return;
     }
 
@@ -436,7 +440,7 @@ async function switchTab(id) {
     if (_gen !== _switchGen) return;
     if (_gone?.data) {
       if (targetTab) { targetTab._cache = JSON.stringify(_gone.data); targetTab._goneCopy = true; }
-      window.applyProjectData(_gone.data);
+      _applyOrHold(_gone.data);
       _restoreViewState(targetTab);
       window.showStatusToast?.(window.missingFolderNotice?.(targetTab?.name));
     } else if (proj) {
@@ -447,7 +451,7 @@ async function switchTab(id) {
       if (targetTab) targetTab._afterLs = _afterLs;
       const data = _lsData || (proj.version === 2 && proj.pages ? proj : proj.snapshot ? JSON.parse(proj.snapshot) : proj);
       if (targetTab) targetTab._cache = JSON.stringify(data);
-      window.applyProjectData(data);
+      _applyOrHold(data);
       _restoreViewState(targetTab);
     } else {
       // 프로젝트 없으면 캔버스 초기화
@@ -674,6 +678,24 @@ async function _outsidePinVerified(id, ts) {
   try { const r = await window.electronAPI?.historyList?.({ projectId: id }); return !!(r?.ok && (r.entries || []).some((e) => e.ts === ts && e.reason === 'outside-mine')); }
   catch (_) { return false; }
 }
+/* ★FILE-OUTSIDE-NOTIFY-TIMING-01(현빈 11556 «(나)» · 지디 261201) — 앱으로 돌아올 때(창 focus) 열린 탭 파일이 밖에서 바뀌었으면 «지금» 알린다(옛: 다음 저장 때만).
+   알림 길 = 평소 저장 한 번(main 이 안 덮고 내 본을 핀으로 남긴 뒤 changed_outside → 아래 상자) — 상자·핀·다시 불러오기 규칙을 한 벌로. 안 바뀌었으면 아무것도 안 쓴다.
+   한 번에 하나(돌던 확인이 있거나 상자가 떠 있으면 건너뜀) · 여는 중(loading)엔 안 묻는다(화면이 아직 그 탭 판이 아니다). */
+let _focusCheck = null;
+const _laterStamp = new Map();   // 리뷰 53-r1 ① «나중에» 누른 그 파일 도장 — 같은 판이면 돌아와도 안 묻는다(핀·비상 사본 다시 시도도 0) · 또 바뀌면 다시 · 저장 때 검사는 그대로
+window.__focusCheckDone = () => _focusCheck || Promise.resolve();
+window.__laterDone = (id) => _laterStamp.has(id);
+/* 리뷰 53-r1 ② 탭을 앞으로 바꿀 때도(메모리 캐시로 열어 파일을 안 읽는 길) 같은 확인 한 번 — 모든 탭 훑기는 안 한다(파일 읽기 N번) */
+function _outsideCheck(id) {
+  if (!id || _focusCheck || document.getElementById('outside-change-overlay') || window.gdtProjectReady?.get?.()?.phase === 'loading') return;
+  _focusCheck = (async () => {
+    const r = await window.electronAPI?.projectOutsideCheck?.({ projectId: id });
+    if (!r?.changed || (r.stamp && _laterStamp.get(id) === r.stamp) || _getActId() !== id || document.getElementById('outside-change-overlay')) return;
+    const snap = window.serializeProject?.();
+    if (snap) await window.saveInLine?.(snap, id, {});
+  })().catch((e) => console.warn('[tab-system] 돌아올 때 바깥 바뀜 확인 실패:', e && e.message)).finally(() => { _focusCheck = null; });
+}
+window.addEventListener('focus', () => _outsideCheck(_getActId()));
 window.noteOutsideChanged = (id, res) => {
   const t = _getTabs().find(x => x.id === id);
   if (!t) { window.showStatusToast?.(`⚠️ 닫은 프로젝트 파일이 밖에서 바뀌어 덮지 않았습니다 — 편집은 ${_outsideKeptText(res?.kept)}`); return false; }
@@ -716,7 +738,12 @@ window.noteOutsideChanged = (id, res) => {
       window.showStatusToast?.(`「${t.name || '이름 없음'}」 파일을 다시 불러왔습니다 — 내 편집은 버전 기록(「밖에서 바뀌기 전 내 편집」)에 있습니다`);
     } finally { if (ov.isConnected) busy(false); }
   });
-  $('.outside-change-later').addEventListener('click', () => ov.remove());
+  $('.outside-change-later').addEventListener('click', async () => {
+    ov.remove();
+    /* shortcut: 도장은 누른 «뒤» 묻는다 — 누르는 그 사이 밖이 또 쓰면 그 판도 «나중에»로 친다(다음 저장 검사는 그대로 잡는다) */
+    const r = await window.electronAPI?.projectOutsideCheck?.({ projectId: id }).catch(() => null);
+    if (r?.stamp) _laterStamp.set(id, r.stamp);
+  });
   $('.outside-change-mine').addEventListener('click', async () => {
     busy(true); msg('');
     try {

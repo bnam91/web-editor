@@ -76,7 +76,7 @@ const grabExport = (page) => page.evaluate(async () => {
   let body = null;
   HTMLAnchorElement.prototype.click = function () {};
   window.Blob = function (parts, o) { body = (parts || []).join(''); return new OrigBlob(parts, o); };
-  try { await window.exportHTMLFile(); } catch (e) { body = 'THREW:' + (e && e.message); }
+  try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } catch (e) { body = 'THREW:' + (e && e.message); }
   window.Blob = OrigBlob;
   HTMLAnchorElement.prototype.click = origClick;
   return body;

@@ -6,7 +6,7 @@
  * 양성대조: overlay-handles.js 의 FRAME-RESIZE-PANEL-WIDTH-STALE-01 두 줄만 지우면 FP1 빨강(FP2 는 판정 안 함 — 원래 맞았는지 안 쟀다).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const f2 = (p) => p.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 /** 섹션 직속 P(500×400 · free|stack) 안에 들어가(진입) 만든 K(부모 80%) */
@@ -40,7 +40,7 @@ async function pick(page, id) {
   await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await f2(page);
   const pc = await page.evaluate(() => { const r = document.getElementById('P').getBoundingClientRect(); return [r.right - 6, r.bottom - 6]; });
   await page.mouse.click(pc[0], pc[1]); await f2(page);
-  if (id === 'K') { const kc = await page.evaluate(() => { const r = document.getElementById('K').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await page.mouse.dblclick(kc[0], kc[1]); await f2(page); }
+  if (id === 'K') { const kc = await waitStableRect(page, '#K').then((r) => [r.left + r.width / 2, r.top + r.height / 2]); await page.mouse.dblclick(kc[0], kc[1]); await f2(page); }
   await page.waitForFunction((id) => document.getElementById(id).classList.contains('selected') && !!document.querySelector('#ss-handles-overlay .ss-resize-handle.se'), id);
 }
 async function dragEast(page, id, dx) {

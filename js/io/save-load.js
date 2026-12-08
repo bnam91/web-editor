@@ -1,8 +1,8 @@
 import { canvasEl, state, PAGE_LABELS } from '../globals.js';   /* ★canvasWrap 은 뺐다 — 깔때기만 쓴다(직접 대입 재유입 방지) */
-import { syncFrameBgVars, frameBgSize } from '../frame-bg.js';   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
+import { syncFrameBgVars, frameBgSize, syncFrameBgRepeat } from '../frame-bg.js';   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
 import { externalizeProjectData, adoptForeignAssets, applyAdoptedAssets, stopAdoptingForQuit, recordExternalizeBaseline } from './asset-externalize.js';
 import { buildProjForSave } from './proj-merge.js';   /* ★저장 병합은 «한 벌»(T-232 ⓑ) */
-import { liftSvgTransformsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
+import { liftSvgTransformsForH2C, prepFxShadowsForH2C, bakeAlphaShadowsForH2C } from './h2c-prep.js';   /* ★svg 의 CSS transform 을 감싸는 쪽으로 — h2c 는 svg 쪽을 안 그린다 */
 import { clearPendingForReload, isDrainSettled } from './save-reload-seal.js';
 import { initLazySections, refreshLazyObservation } from './lazy-sections.js';
 import { _resumeDragSave } from '../section-drag.js';   // [H6] 드래그 억제는 «켠 쪽»이 닫는다
@@ -11,9 +11,10 @@ import { seedPaperTexturesOnce } from '../data/paper-textures.js';   /* 1013t2A4
 import { applyFrameTransform } from '../frame-geometry.js';
 import { checkerBg } from '../checker-tokens.js';
 import { applyCanvasBackground, syncSectionCheckerTextTone } from '../canvas-contrast.js';   /* 캔버스 배경은 «이 문 하나»로만 칠한다(검사 B1) · T6 섹션 안 글자 밝기 */
-import { neutralizeRedactForH2C, neutralizeTextGradForH2C, neutralizeObjectFitForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, withGuideOff, neutralizeBoxReflectForH2C, restRuntimeForArtifact } from './capture-safety.js';
+import { neutralizeRedactForH2C, neutralizeTextGradForH2C, neutralizeObjectFitForH2C, bakeFilterBlurForH2C, stripEditorOnlyForCapture, neutralizeEmptyImageCheckerForCapture, withGuideOff, neutralizeBoxReflectForH2C, restRuntimeForArtifact } from './capture-safety.js';
 import { prepareGoyaAssetsForClone } from './goya-asset-inline.js';   /* 썸네일 클론에서 goya-asset 을 data: 로 (T-149) */
 import { ejectShapeFrameIntruders } from '../shape-frame.js';
+import { foldEmptyReturnRow } from '../overlay-float.js';   /* 225행 — 옛 문서의 «떠 있는 블럭이 돌아갈 빈 행»을 열 때 접는다 */
 import { warnPendingVideoLossIf } from './pending-video-warn.js';   /* T-032: 미확정 영상 알림 단일 진실원 */
 // 탭 함수는 tab-system.js에서 window.* 노출 (saveTabState, renderTabBar, switchTab 등)
 
@@ -25,36 +26,9 @@ import { warnPendingVideoLossIf } from './pending-video-warn.js';   /* T-032: �
 const SAVE_KEY_PREFIX = 'web-editor-autosave';
 const PROJECTS_KEY = 'sangpe-projects';
 
-/* GAP-006/RCE: 비신뢰 프로젝트 HTML 소독.
-   마켓플레이스/파일에서 받은 프로젝트의 canvas HTML이 DOM에 들어올 때 실행 가능한
-   벡터(on* 이벤트 핸들러·<script>·javascript: URL)를 제거한다. 정상 디자인 콘텐츠
-   (div/text/img/svg/style)는 그대로 보존 — 합법 블록엔 on 핸들러나 script가 없음.
-   <template>로 파싱해 inert(스크립트 미실행·이미지 미로드) 상태에서 정리 후 반환. */
-function sanitizeCanvasHtml(html) {
-  if (!html || typeof html !== 'string') return html || '';
-  let tpl;
-  try {
-    tpl = document.createElement('template');
-    tpl.innerHTML = html;
-  } catch (_) { return html; }
-  const root = tpl.content;
-  // 1) <script> 제거
-  root.querySelectorAll('script').forEach(el => el.remove());
-  // 2) on* 이벤트 핸들러 속성 + javascript: URL 제거
-  let stripped = 0;
-  root.querySelectorAll('*').forEach(el => {
-    for (const attr of Array.from(el.attributes)) {
-      const name = attr.name.toLowerCase();
-      const val = (attr.value || '').replace(/\s+/g, '').toLowerCase();
-      if (name.startsWith('on')) { el.removeAttribute(attr.name); stripped++; continue; }
-      if ((name === 'href' || name === 'src' || name === 'xlink:href' || name === 'formaction' || name === 'action')
-          && val.startsWith('javascript:')) { el.removeAttribute(attr.name); stripped++; }
-    }
-  });
-  if (stripped) console.warn(`[sanitize] 비신뢰 canvas에서 위험 속성/요소 ${stripped}건 제거`);
-  return root.firstChild ? tpl.innerHTML : '';
-}
-if (typeof window !== 'undefined') window.sanitizeCanvasHtml = sanitizeCanvasHtml;
+/* 비신뢰 canvas HTML 정리기 = js/util/sanitize-canvas.js(떼어낸 템플릿 창도 같은 것을 싣는다 · O7-1) */
+import { sanitizeCanvasHtml } from '../util/sanitize-canvas.js';   // window.sanitizeCanvasHtml·canvasFragment 도 그 파일이 건다
+const SAN_REFUSED = '⚠️ 안전하게 읽지 못한 내용이 있어 열지 않았습니다 — 파일·화면은 그대로입니다';
 
 /* ★C③(2026-10-09) «열 때»도 런타임 UI 상태를 벗긴다. 세 가지가 이 한 자리로 모인다.
    ⑴ ★이미 샌 저장물은 ★열어도 안 나았다. serializeCleanRoot 는 «클론»에만 도는 계약이라
@@ -198,6 +172,8 @@ async function captureThumbnail() {
       }
       await _goya.applyAndSettle(clone);   /* ★apply 만 하면 느린 기계에서 옛 goya-asset 을 찍는다 — goya-asset-inline.js applyAndSettle 주석 (2026-10-02) */
     } catch (e) { console.warn('[thumb] goya-asset 클론 준비 실패:', e); }
+    /* 꾸밈 흐림 굽기는 goya 인라인 «뒤» — 앞이면 goya-asset:// 그림을 canvas 에 그려 오염(SecurityError) → 선명 원본(0.9.13 230b) */
+    await bakeFilterBlurForH2C(clone); // html2canvas는 CSS filter 미지원 → 꾸밈 흐림(blur)을 클론에서 미리 구워 끼운다(0.9.13 230 · 선명 원본이 찍히던 자리)
 
     const bgColor = firstSec.style.background || firstSec.style.backgroundColor || '#ffffff';
     /* ★반사(-webkit-box-reflect)를 ★클론에서 «그릴 수 있는 꼴»로 바꾼다 (C 버그 ② · 2026-10-08).
@@ -213,6 +189,8 @@ async function captureThumbnail() {
        (월계수 오른 잎 거울이 ★썸네일에서 사라지던 자리 · 현빈 2026-10-09). ★까닭·실측은 h2c-prep.js 머리말.
        ⛔클론이 ★document 에 ★붙은 «뒤»라야 한다 — detached 면 computed transform 이 ★빈 문자열이다. */
     try { liftSvgTransformsForH2C(clone); } catch (e) { console.warn('[thumb] svg transform 올리기 실패:', e); }
+    try { await bakeAlphaShadowsForH2C(clone); } catch (e) { console.warn('[thumb] 알파 그림자 굽기 실패:', e); }   /* H2C-FALLBACK-TRANSPARENT-PNG-SHADOW-01 — 투명 PNG 에셋 그림자 = 알파 윤곽(prepFxShadowsForH2C 앞) */
+    try { prepFxShadowsForH2C(clone); } catch (e) { console.warn('[thumb] 배열 그림자 손질 실패:', e); }   /* t13B-05 — Inner inset·도형 Drop 밖 */
     /* ★L1(2026-10-04) — 편집 보조(그리드 가이드·패딩 비주얼)는 «캡처 동안» 끈다 — PNG(exportSection)와 «같은 함수» withGuideOff(capture-safety.js).
        지금까지 썸네일에 안 샌 것은 html2canvas 가 반복 그라데이션을 못 그려서일 뿐이었다(tests/dom/l1-guide-align L1-X). */
     /* ⚠️바로 아래 html2canvas 호출의 글자 꼴(await · 첫 인자 clone)을 지킨다 — tests/dom/thumb-goya-asset H4 가 그 글자를 «찍는 자리» 닻으로 쓴다(goya 풀기가 그 앞인지 본다).
@@ -247,6 +225,7 @@ let _isSavingToFile = false;
 const _pendingSaves = new Map(); // targetId → { snapshot, opts }
 // DEF-03: 마지막 저장 완료 이후 변경이 있었는지 — 무편집 방문/언로드가 파일을 재기록(updatedAt 오염)하지 않도록 게이트
 let _dirtySinceSave = false;
+let _dirtySeq = 0;   // ★386 r1 ① — dirty 를 세울 때마다 오른다. 저장 끝의 지움은 «그 스냅샷 뒤 새 편집 0 · 주인 = 저장 대상»일 때만
 /* ★345 — dirty·자동저장 타이머·진행 중 저장이 «어느 프로젝트의 것인가». 셋 다 전역 하나라, A 를 편집하고 곧바로 B→C 로 지나가면
    A 의 것을 B 의 것으로 읽어 무편집 B 를 다시 썼다(앱 실측 · ~/gd-lane/imac-gd-L1/345b). ⛔null(모름)은 지금 프로젝트의 것으로 센다 —
    거짓 «없음»은 편집을 잃고 거짓 «있음»은 한 번 더 쓸 뿐이다. 판정은 _hasOwnUnsaved 한 곳. */
@@ -259,6 +238,20 @@ function _hasOwnUnsaved() {
   const mine = (owner) => owner === null || owner === activeProjectId;
   /* ★250C — 저장 진행 중에 손잡이를 쥐고 고치면 그 저장이 끝나며 dirty 를 지운다. 미룸에 기억된 예약(_autoSavePending)을 안 보면 쥔 채 ⌘R 에서 편집을 잃었다(앱 재현). */
   return (_dirtySinceSave && mine(_dirtyOwnerId)) || (_autoSavePending && mine(_dirtyOwnerId)) || (!!autoSaveTimer && mine(_autoSaveTimerOwnerId)) || (_isSavingToFile && mine(_savingOwnerId));
+}
+/* ★386 — 닫기 길(홈·종료)도 탭 바꿈과 같은 판정 하나. 편집 0 이면 proj.json·카드 날짜를 안 쓴다(미카사 77판 D4).
+   대기 중 변이 기록을 먼저 같은 처리기로 흘린다(__canvasGen) — 편집 직후 같은 일 안의 닫기가 «없음»으로 읽혀 편집을 잃는 틈 0. */
+/* ★386 r2 ① — 패널 숫자·hex 칸은 input 마다 값을 바로 쓰고(페이지 간격 _layout-section put · 바탕 hex onApply) dirty 는 change(blur) 때만 세운다.
+   친 채(Enter·Tab 없이) 닫으면 «편집 0»으로 읽혀 값을 잃었다 → 닫기 판정 앞에서 그 칸을 blur(change 가 동기로 돌아 커밋 → dirty). 캔버스 안 글은 관측자가 따로 본다. */
+function _commitFocusedField() {
+  const el = typeof document !== 'undefined' ? document.activeElement : null;
+  if (el && el.matches?.('input, textarea, select') && !el.closest?.('#canvas')) el.blur();
+}
+function _closeNeedsSave() {
+  _commitFocusedField();
+  window.__canvasGen?.();
+  /* «확실히 편집 0 일 때만 건너뜀 · 모르면 씀»(지디 · 리뷰 r1) — 끌기 놓은 편집의 고리(_keepEditForAutoSave)·억제 창(끌기·⌘Z 복원 rAF·페이지/탭 전환·로드)이 열려 있으면 편집이 dirty 에 아직 안 닿았을 수 있다 */
+  return _unloadSaveNeeded(activeProjectId) || _dragEditPending || !!_dragEditTimer || !!state._suppressAutoSave;   // _unloadSaveNeeded = 미저장 + «내 탭 마지막 저장 실패» 벨트(beforeunload 와 같은 판정 · W3B-9 · 지디)
 }
 /* ★[H4] «마지막으로 끝난» 저장의 결과 — targetId → { at, result }.
    큐잉된 호출(undefined 반환)은 자기 결과를 못 본다. 종료 경로가 「큐가 빠졌으니 저장됐겠지」로
@@ -381,6 +374,7 @@ async function saveProjectToFile(snapshot, opts = {}) {
   if (_isReloadSealed(_targetId)) return { ok: false, skipped: true, reason: 'reload-seal' };
   /* 남은 본 표시는 «지금» 잡는다 — 줄에 서거나 await 하는 사이 탭이 닫히거나(V4) 다시 열려 표시가 걷히면, 남은 본 위의 이 스냅샷이 표시 없이 나가 돌아온 파일을 덮었다. */
   if (_targetId && opts._goneBase === undefined) opts = { ...opts, _goneBase: !!openTabs.find(t => t.id === _targetId)?._goneCopy };
+  if (opts._seqAtSnap === undefined) opts = { ...opts, _seqAtSnap: _dirtySeq };   // ★386 r1 ① — 이 스냅샷이 본 편집 번호(줄에 서도 같이 간다)
   // 저장 중이면 프로젝트별로 최신 데이터를 큐에 대기 — 같은 프로젝트는 최신값으로 coalesce,
   // 다른 프로젝트는 별도 슬롯을 유지해 어느 프로젝트도 드롭하지 않는다.
   if (_isSavingToFile) {
@@ -409,7 +403,8 @@ async function saveProjectToFile(snapshot, opts = {}) {
        ⚠️폭주 없음: 자동저장 재무장은 «편집»(scheduleAutoSave)만 한다 — dirty 는 재무장의
          입력이 아니다. 실패해도 스스로 다시 쏘지 않는다(검사 W3B-6 이 이걸 잠근다). */
     // 저장을 막은 탭의 편집은 앞 프로젝트 저장이 끝나도 안 남았다 — 미저장 표시를 지키고 «저장됨»을 안 띄운다
-    if (!_isSaveFailure(_result) && !window.isTabFirstLoading?.(activeProjectId)) _dirtySinceSave = false;
+    /* ★386 r1 ① — 저장이 도는 사이 든 편집(끌기 놓기 등)·다른 프로젝트의 dirty 는 이 저장이 지우지 않는다(옛: 무조건 지워 닫기 길 판정이 «편집 0»으로 읽었다) */
+    if (!_isSaveFailure(_result) && !window.isTabFirstLoading?.(activeProjectId) && _dirtySeq === opts._seqAtSnap && (_dirtyOwnerId === null || _dirtyOwnerId === _targetId)) _dirtySinceSave = false;
   } finally {
     if (_targetId) _lastSaveResult.set(_targetId, { at: Date.now(), result: _result });
     /* int-3 합침(TAB-SWITCH × MISSING-FOLDER): 돌아온 폴더를 안 덮고 main 이 그 본을 남긴 것(folder_returned·kept)은 «실패 저장»으로 적지 않는다 —
@@ -505,7 +500,13 @@ async function _doSaveProjectToFile(snapshot, opts = {}) {
       try { await window.externalizeScratchpad?.(proj, targetId); }
       catch (e) { console.warn('[save-load] 스크래치 외부화 건너뜀:', e && e.message); }
       if (_savingSuperseded && targetId === _savingOwnerId) return { ok: true, skipped: true, reason: 'flushed' };
-      if (opts._overOutside) proj._overOutside = true;   // FILE-CHANGED-OUTSIDE «내 것으로 저장» — main 이 밖의 판을 핀으로 남긴 뒤에만 덮는다
+      if (opts._overOutside) {   // FILE-CHANGED-OUTSIDE «내 것으로 저장» — main 이 밖의 판을 핀으로 남긴 뒤에만 덮는다
+        proj._overOutside = true;
+        /* ★FILE-OUTSIDE-KEEPMINE-NAME-01(적대 리뷰 1 H1) — buildProjForSave 는 이름을 디스크(= 밖의 판)에서 받는다(스냅샷엔 이름 없음) ⇒ 그대로면 main 표식이 덮을 «내 이름»이 없다.
+           «내 것» = 내 판 통째 ⇒ 이름도 탭(화면) 이름. 탭 이름은 앱 안 이름 바꾸기가 IPC «앞»에 갈고 실패하면 되돌린다(tab-system 이름 칸 · setProjectName) = 최신. */
+        const _tn = openTabs.find(t => t.id === targetId)?.name;
+        if (_tn) proj.name = _tn;
+      }
       const saveResult = await window.electronAPI.saveProject(_markGoneBase(proj, targetId, opts._goneBase));
       if (saveResult?.reason === 'changed_outside') {   // ★FILE-CHANGED-OUTSIDE — 밖에서 바뀐 파일을 안 덮었다(내 본 = 버전 기록 핀 · 못 남겼으면 kept:false) — 고르게 한다
         _setAutosaveIndicator('error');
@@ -705,7 +706,8 @@ async function _runIdleThumbnail() {
   if (!thumbnail || activeProjectId !== targetId) return;
   /* ★«자기 필드만» 보낸다(2026-10-02 meta 경합 e) — 미리 읽지 않는다. 합치기는 main 핸들러({ ...cur, ...metaData }).
      옛 판은 읽은 meta «전체»를 같이 보냈다 — 캡처가 «수 초» 걸리는 사이 바뀐 컬러 변수·최근 색이 «옛 값»으로 되돌아갔다. */
-  await window.electronAPI.saveProjectMeta(targetId, { thumbnail, updatedAt: new Date().toISOString() });
+  /* 408(지디 261205): updatedAt 은 안 보낸다 — 카드 날짜 = 고친 때. 편집 저장은 main _refreshListMeta 가 proj.updatedAt 으로 이미 올린다. */
+  await window.electronAPI.saveProjectMeta(targetId, { thumbnail });
   /* ★찍은 «뒤»에 기록한다 — 앞에 두면 실패했는데도 3분을 쉬어 그림이 영영 안 는다. */
   _lastThumbAt = Date.now();
   _thumbDirty = false;
@@ -734,7 +736,7 @@ async function goHome() {
   /* ★썸네일을 «기다리지 않는다» — 그 한 줄이 홈 이동의 8초였다(위 스케줄러 주석에 실측).
      그림은 scheduleIdleThumbnail 이 편집 멈춘 뒤 미리 찍어 둔다. 편집 직후 2초 안에 홈을
      누르면 카드 그림이 한 판 낡을 수 있지만, 다음에 열었다 나올 때 갱신된다. */
-  await _saveInLine(serializeProject(), activeProjectId, { skipThumbnail: true });
+  if (_closeNeedsSave()) await _saveInLine(serializeProject(), activeProjectId, { skipThumbnail: true });   // ★386 편집 0 = 안 씀
   /* 줄이 빌 때까지 기다린다. 탭을 옮기자마자 나오면 떠난 탭의 저장이 아직 돌고, 목록의 글꼴 대체가 그 파일을 읽고 고쳐 써서
      편집이나 대체를 잃었다(RENDERER-LOAD-SAVE-ROUNDTRIP-FIVE-LEFT-01). */
   const _lineEnd = Date.now() + 60000;
@@ -774,6 +776,9 @@ function flushCurrentPage() {
 
 async function switchPage(pageId) {
   if (pageId === state.currentPageId) return;
+  /* N4 — 갈 페이지를 «아무것도 바꾸기 전»에 정리해 본다. 실패면 스크래치·페이지·화면 손 0 + 한 줄 */
+  const _pre = (state.pages.find(p => p.id === pageId) || {}).canvas || '';
+  try { sanitizeCanvasHtml(_pre); } catch (e) { console.warn('[switchPage] 정리 실패 — 안 옮김', e); window.showToast?.(SAN_REFUSED); return; }
   /* ★[H6] 억제는 «구조»로 연다 — 이 창엔 «던지는» 자리가 여럿이다:
    *   await switchScratchPage(IndexedDB 거부) · rebindAll · buildLayerPanel · showPageProperties.
    *   예전엔 그중 하나만 터져도 억제가 true 로 «남아» 이후 모든 편집이 디스크에 안 남았다.
@@ -782,6 +787,10 @@ async function switchPage(pageId) {
   const _asTok = window.AutoSaveSuppress.begin('page-switch');
   try {
     await window.switchScratchPage?.(pageId);
+    /* r3 R3-5 — await 사이 그 장 글이 바뀌었을 수 있다(협업 다른 장 패치) ⇒ «바꾸기 바로 전»(여기부터 넣기까지 await 0)에 한 번 더 ·
+       같은 글이면 캐시 · 실패면 스크래치 층만 되돌리고 페이지·화면 손 0 */
+    try { sanitizeCanvasHtml((state.pages.find(p => p.id === pageId) || {}).canvas || ''); }
+    catch (e) { console.warn('[switchPage] 정리 실패(기다린 뒤) — 안 옮김', e); try { await window.switchScratchPage?.(state.currentPageId, { quiet: true }); } catch (_) {} window.showToast?.(SAN_REFUSED); return; }
     flushCurrentPage();
     // D1: 떠나는 페이지(아직 currentPageId가 이전 페이지)의 라이브 히스토리 스택을 보관
     window.stashHistoryFor?.(state.currentPageId);
@@ -811,6 +820,7 @@ async function switchPage(pageId) {
     refreshLazyObservation(); // 새 페이지의 section-block을 lazy 관찰 등록 (innerHTML 교체 후)
     applyPageSettings();
     window.fitKeylessFreeFrameGridsOnOpen?.(canvasEl);   // E129 F3 — 페이지 전환도 «열기»다
+    window.liftCroppedTextFramesOnOpen?.(canvasEl);   // ★111 — 잘린 옛 흐름 글 프레임만 펴기(overlay-handles.js · padX 적용 뒤 · 이 억제 창 안)
     window.deselectAll();
     window.showPageProperties();
     window.buildLayerPanel(); // also calls buildFilePageSection
@@ -843,6 +853,10 @@ async function deletePage(pageId) {
   const isActivePage = pageId === state.currentPageId;
   const canvasHtmlForCheck = isActivePage ? getSerializedCanvas() : (page && page.canvas) || '';
   const hasContent = canvasHtmlForCheck.includes('section-block');
+  /* N4 — 보던 장을 지우면 옮겨 갈 장을 «바꾸기 전»에 정리해 본다(switchPage 와 같은 꼴) */
+  if (isActivePage) {
+    try { sanitizeCanvasHtml((state.pages[idx + 1] || state.pages[idx - 1] || {}).canvas || ''); } catch (e) { console.warn('[deletePage] 정리 실패 — 안 지움', e); window.showToast?.(SAN_REFUSED); return; }
+  }
   if (hasContent && !window.confirm(`'${(page && page.name) || '이 페이지'}'를 삭제하시겠습니까?\n페이지의 모든 내용이 영구 삭제되며 되돌릴 수 없습니다.`)) return;
   /* ★PAGE-DELETE-SCRATCH-STAYS-ON-DELETED-PAGE-01 — 스크래치 층도 남을 페이지로 옮긴다(switchPage 와 같은 자리 · 같은 억제).
      안 옮기면 층이 지운 페이지 키에 남아, 그 뒤 넣은 이미지가 지운 키로 저장돼 다시 열면 없다.
@@ -861,6 +875,9 @@ async function deletePage(pageId) {
     } finally { _pageDeleteBusy = false; window.AutoSaveSuppress.end(_scratchTok); }
     idx = state.pages.findIndex(p => p.id === pageId);   // 기다리는 사이 프로젝트가 바뀌었으면 그 페이지는 없다
     if (idx === -1 || state.pages[idx] !== page) return;   // 같은 id 의 «다른» 페이지(다른 프로젝트의 page_1 등)를 지우지 않는다 · ⌘Z 가 옛 프로젝트 장을 넣지 않게(리뷰 1-2)
+    /* r3 R3-5 — 옮겨 갈 장을 «바꾸기 바로 전»(여기부터 넣기까지 await 0)에 한 번 더 · 실패면 스크래치 층만 되돌리고 손 0 */
+    try { sanitizeCanvasHtml((state.pages[idx + 1] || state.pages[idx - 1] || {}).canvas || ''); }
+    catch (e) { console.warn('[deletePage] 정리 실패(기다린 뒤) — 안 지움', e); try { await window.switchScratchPage?.(pageId, { quiet: true }); } catch (_) {} window.showToast?.(SAN_REFUSED); return; }
   }
   const wasActive = pageId === state.currentPageId;
   /* ★EMPTY-PAGE-DELETE-NO-CONFIRM-NO-UNDO-01 — 확인 없이 지우는 빈 페이지는 ⌘Z 한 번으로 돌아오게 한다(확인창은 안 더한다 · 내용 페이지 갈래는 무변).
@@ -886,6 +903,7 @@ async function deletePage(pageId) {
       rebindAll({ videoPendingSidecar: _pageVideoPendingSidecars.get(next.id) });
       applyPageSettings();
       window.fitKeylessFreeFrameGridsOnOpen?.(canvasEl);   // E129 F3 — 페이지 전환도 «열기»다
+      window.liftCroppedTextFramesOnOpen?.(canvasEl);   // ★111 — 잘린 옛 흐름 글 프레임만 펴기(overlay-handles.js · padX 적용 뒤 · 이 억제 창 안)
       window.deselectAll();
       window.showPageProperties();
       /* 빈 페이지 갈래: 남을 페이지의 이력으로 갈아탄다(switchPage 와 같은 짝) — 안 갈아타면 ⌘Z 가 지운 장의 옛 칸을 목록에 없는 id 로 띄웠다(유령) */
@@ -927,8 +945,29 @@ function getSerializedCanvas() {
   //   목록이 갈리면 오경보가 난다). 여기선 클론에 그대로 적용해 innerHTML 을 반환한다
   //   (연산·순서 동일 → 출력 바이트 동일). 플레인 스크립트라 이 모듈보다 먼저 로드된다.
   window.serializeCleanRoot(clone);
+  /* ★397 — 직계가 «id 있는 섹션»뿐이면 섹션마다 outerHTML 을 이어 붙인다(= innerHTML 과 같은 바이트 · 비용 같음) ·
+     그 자리 [id, 시작, 끝] 을 «방금 돌려준 글»에 묶어 둔다 → history 가 칸에 달고 ⌘Z 가 바뀐 섹션만 간다.
+     하나라도 아니면(글 노드·주석·id 없음·겹친 id) 옛 꼴 그대로 · 자리 0(⌘Z = 통째 복원). */
+  const kids = clone.children;
+  if (kids.length && kids.length === clone.childNodes.length) {
+    const parts = [], secs = [], ids = new Set();
+    let off = 0;
+    for (const k of kids) {
+      if (!k.id || ids.has(k.id) || !k.classList.contains('section-block')) { _lastSerSecs = null; return clone.innerHTML; }
+      ids.add(k.id);
+      const h = k.outerHTML;
+      parts.push(h); secs.push([k.id, off, off + h.length]); off += h.length;
+    }
+    const html = parts.join('');
+    _lastSerSecs = { html, secs };
+    return html;
+  }
+  _lastSerSecs = null;
   return clone.innerHTML;
 }
+let _lastSerSecs = null;
+/** ★397 — html 이 «마지막 getSerializedCanvas 가 돌려준 그 글»이면 섹션 자리 목록, 아니면 null · 한 번 읽으면 비운다(최신 글 통째를 안 붙잡음 · 리뷰 ④). */
+window.__serializedSections = (html) => { const r = _lastSerSecs && _lastSerSecs.html === html ? _lastSerSecs.secs : null; _lastSerSecs = null; return r; };
 
 /* ★★[P-A1″] «편집이 아닌 것»의 단일 목록 — ★★본체는 ★`js/io/editor-ui-roster.js` 로 ★옮겼다(261023 · R1).
    ★까닭: ★캡처 공용 겹(capture-safety.js)도 ★같은 상수를 ★봐야 하는데, ★이 파일이 ★그 파일을
@@ -1037,12 +1076,19 @@ function applyProjectData(data) {
       if (data.pages.length === 0) {
         data.pages = [{ id: 'page_1', name: 'Page 1', label: '', pageSettings: { ...state.pageSettings }, canvas: '' }];
       }
-      state.pages = data.pages;
+      /* SEC r1 F1 — «모든» 페이지를 넣기 전에 한 번 정리(보이는 페이지만 정리하면 미리보기·페이지 전환·다음 저장이 날 HTML 을 쓴다) */
+      /* N5 — 부른 쪽 객체(커밋 스냅샷·탭 캐시 등 복구용 사본)는 손 0 · 정리한 사본을 넣는다. 한 쪽이라도 던지면 state 손 0(N4) */
+      let _pages;
+      try { _pages = data.pages.map((p) => ((p && p.canvas != null) ? { ...p, canvas: sanitizeCanvasHtml(p.canvas) } : p)); }   // R3-2 — 문자열 아닌 canvas 도 정리기로(= 거부)
+      catch (e) { window.showToast?.(SAN_REFUSED); e.sanRefused = true; throw e; }   // r5 nit — 부른 쪽(탭)이 «정리 거부»만 골라 알리게
+      state.pages = _pages;
       state.currentPageId = data.currentPageId || data.pages[0]?.id;
     } else {
       // v1 backward compat
       const id = 'page_1';
-      state.pages = [{ id, name: 'Page 1', label: '', pageSettings: data.pageSettings || { ...state.pageSettings }, canvas: data.canvas || '' }];
+      let _c;
+      try { _c = sanitizeCanvasHtml(data.canvas || ''); } catch (e) { window.showToast?.(SAN_REFUSED); e.sanRefused = true; throw e; }
+      state.pages = [{ id, name: 'Page 1', label: '', pageSettings: data.pageSettings || { ...state.pageSettings }, canvas: _c }];
       state.currentPageId = id;
     }
     // 정책 게이팅: 로드 시점 base64 베이스라인 기록(비파괴, 읽기만). 저장 시 new-only 모드가
@@ -1055,10 +1101,14 @@ function applyProjectData(data) {
     canvasEl.innerHTML = sanitizeCanvasHtml(page.canvas || '');
     stripLoadedRuntimeState(canvasEl);
     rebindAll();
+    /* ★225행 — 옛 판이 남긴 «떠 있는 블럭이 돌아갈 자리»인 빈 행만 접는다(새 판 enterFloat 과 같은 꼴 · 아무도 안 가리키는 빈 행 = 손 0 · 멱등).
+       «프로젝트 열기»(applyProjectData = 파일·탭·가지·커밋 열기)에서만 — rebindAll 의 다른 손님(⌘Z 복원·협업 수신·페이지 전환·컴포넌트 넣기·Figma 가져오기)은 받은 DOM 그대로(리뷰 F4·3회차 ③). */
+    canvasEl.querySelectorAll('[data-overlay-block="true"][data-overlay-return-parent]').forEach(foldEmptyReturnRow);
     initLazySections();       // 멱등 — 최초 1회만 IntersectionObserver 생성
     refreshLazyObservation(); // innerHTML 교체 후 새 section-block 관찰 등록
     applyPageSettings();
     window.fitKeylessFreeFrameGridsOnOpen?.(canvasEl);   // E129 F3 — 키 없는 전폭 자유프레임 그리드(«padX 적용 뒤» — grid-block.js 머리말)
+    window.liftCroppedTextFramesOnOpen?.(canvasEl);   // ★111 — 잘린 옛 흐름 글 프레임만 펴기(overlay-handles.js · padX 적용 뒤 · 이 억제 창 안)
     healAssetsBeyondSectionEdge(canvasEl);   // B6 ㉡ — «페이지 padX 가 적용된 뒤»(computed 를 읽으므로) 열 때 정리
     window.deselectAll?.(); // DBG-10: 브랜치 전환 시 이전 선택 상태 클리어
     window._ckItems    = Array.isArray(data.checklistItems)    ? data.checklistItems    : [];
@@ -1418,7 +1468,22 @@ function rerenderTree(root) {
   list.forEach(rerenderBlock);
 }
 
+/* ★397 — ⌘Z 가 바뀐 섹션만 갈아 넣었을 때(opts.roots) rebindAll 이 «그 섹션들 안»만 보게 하는 좁은 창.
+   rebindAll 몸통의 canvasEl 을 이것으로 가린다(몸통 글자 그대로 — 글자를 재는 시험이 여럿) · 쓰는 것 = querySelectorAll·querySelector·contains.
+   ':scope > .section-block' = 그 섹션들 자신. 전역 감시(rewatchHiddenTextFrames — 관찰자를 통째로 끊고 다시 건다)는 진짜 캔버스로 부른다. */
+function _rebindScope(roots) {
+  if (!Array.isArray(roots)) return canvasEl;
+  const all = (sel) => roots.flatMap((r) => [...(r.matches(sel) ? [r] : []), ...r.querySelectorAll(sel)]);
+  return {
+    querySelectorAll: (sel) => (sel === ':scope > .section-block' ? roots.filter((r) => r.parentElement === canvasEl && r.classList.contains('section-block')) : all(sel)),
+    querySelector: (sel) => all(sel)[0] || null,
+    contains: (n) => roots.some((r) => r.contains(n)),
+  };
+}
+const _canvasAll = () => canvasEl;
+
 function rebindAll(opts = {}) {
+  const canvasEl = _rebindScope(opts.roots);
   migrateColsFromDOM(canvasEl);
   // 구버전 마이그레이션: .asset-img-clip 래퍼 없는 경우 추가 (undo/redo 복원 후에도 항상 실행)
   canvasEl.querySelectorAll('.asset-block.has-image > .asset-img').forEach(img => {
@@ -1477,7 +1542,8 @@ function rebindAll(opts = {}) {
    *   아는 호출자만 자기 스냅샷/페이지의 sidecar를 opts로 넘겨 명시적으로 되살린다. */
   window.reattachVideoPendingBlocks?.(canvasEl, opts.videoPendingSidecar);
 
-  canvasEl.querySelectorAll('.section-block').forEach(sec => {
+  /* r5 R4-1 — 섹션 = #canvas 직계만. svg 안 .section-block(파일·협업이 심을 수 있음)을 섹션으로 묶으면 bindSectionDropZone 이 .section-inner 없음으로 던져 다시 묶기가 반쯤에서 멈췄다 */
+  canvasEl.querySelectorAll(':scope > .section-block').forEach(sec => {
     if (!sec.id) sec.id = 'sec_' + Math.random().toString(36).slice(2, 9);
     if (sec.dataset.name) sec._name = sec.dataset.name;
     // 템플릿 프리뷰 잔여 인라인 스타일 무조건 초기화 (scale/transform-origin/position/left/pointer-events 등)
@@ -1847,6 +1913,7 @@ function rebindAll(opts = {}) {
       ss.style.backgroundImage = `url(${ss.dataset.bgImg})`;
       ss.style.backgroundSize = frameBgSize(ss);   /* ★2026-10-10 ③ — ★:1161(섹션)은 dataset 을 읽는데 ★여기만 상수였다 */
       ss.style.backgroundPosition = ss.dataset.bgPos || 'center';
+      syncFrameBgRepeat(ss);
     } else if (ss.dataset.bgPos && ss.style.backgroundImage) {
       ss.style.backgroundPosition = ss.dataset.bgPos;
     }
@@ -1854,6 +1921,7 @@ function rebindAll(opts = {}) {
     const bw = parseInt(ss.dataset.borderWidth) || 0;
     if (bw > 0) {
       ss.style.border = `${bw}px ${ss.dataset.borderStyle || 'solid'} ${ss.dataset.borderColor || '#888888'}`;
+      { const _sw = bw > 0 ? window.__strokeSideWidthsCss?.(ss.dataset, bw) : ''; if (_sw) ss.style.borderWidth = _sw; }   // 표준 Stroke 4-2 면별 굵기(키 있을 때만 · 없으면 옛 바이트)
     }
     // 배경색 복원
     if (ss.dataset.bg && !ss.style.backgroundColor) ss.style.backgroundColor = ss.dataset.bg;
@@ -1873,7 +1941,8 @@ function rebindAll(opts = {}) {
       if (active) syncFrameBgVars(ss);
     }
     // 코너 반경 복원
-    if (ss.dataset.radius) ss.style.borderRadius = ss.dataset.radius + 'px';
+    { const _c4 = window.cornerRadii?.readCorners(ss.dataset, 'radius', ss.dataset.radius);   // 모서리 따로(7-3 · 리뷰 ❶) — 켰으면 네 값 · 아니면 옛 한 값
+      if (_c4) ss.style.borderRadius = window.cornerRadii.cornersCss(_c4); else if (ss.dataset.radius) ss.style.borderRadius = ss.dataset.radius + 'px'; }
     // explicit height 복원 — justify-content 정렬 작동을 위해 필요
     // dataset.height 없으면 minHeight 폴백 (레거시 요소 대응)
     // ★0919 QA: ⌘G(wrapSelectedBlocksInFrame)가 style 높이만 쓰고 makeFrameBlock 기본값 dataset.height='520' 을
@@ -1882,7 +1951,9 @@ function rebindAll(opts = {}) {
       const _styleH = parseInt(ss.style.height);
       if (_styleH > 0 && _styleH !== 520 && /px$/.test(ss.style.height)) ss.dataset.height = String(_styleH);
     }
-    const _ssH = parseInt(ss.dataset.height) || parseInt(ss.style.minHeight) || 0;
+    /* ★111(지디 261129 (A)) — 글 프레임(data-text-frame)은 min-height 폴백을 안 탄다: 그 min-height 는 손 높이 «하한»(fixedH · t13D-10 · 215)이지 고정 높이가 아니다.
+       옛 판은 그것을 인라인 height 로 박아 다시 열기·⌘Z·페이지 전환마다 높이가 굳고 늘어난 글이 잘렸다. dataset.height 있는 글 프레임 · 글 프레임 밖은 옛 그대로. */
+    const _ssH = parseInt(ss.dataset.height) || (ss.dataset.textFrame === 'true' ? 0 : parseInt(ss.style.minHeight)) || 0;
     /* ★LEGACY-TPL-FRAME-ROWS-COLLAPSE-ON-RELOAD-01 — 옛 «바닥» 꼴(style.height 없음 · minHeight == dataset.height · 비자유)은 내용 따라 크는 프레임이다.
        height 를 박으면 그 바닥(옛 공용 템플릿 100)에 갇히고 안의 글프레임이 0 으로 줄었다. 지금 높이를 쓰는 길은 다 style.height 를 같이 쓴다 ⇒ 이 꼴만 좁게 뺀다. */
     const _legacyFloor = !ss.style.height && ss.dataset.freeLayout !== 'true' && parseInt(ss.style.minHeight) === parseInt(ss.dataset.height);
@@ -2022,6 +2093,7 @@ function rebindAll(opts = {}) {
   window.frameGridLinesSyncAll?.(canvasEl || document);
   /* 13160 음수 간격 칸 겹침 보정은 저장 0(파생) ⇒ 열기·전환·⌘Z 때 그 그리드만 다시 검(srv G5 «다시 열면 겹침 0») */
   (canvasEl || document).querySelectorAll?.('.frame-block[data-layout="grid"]').forEach((h) => { if (+h.dataset.gridColGap < 0 || +h.dataset.gridRowGap < 0) window.applyFrameGrid?.(h); });   // 그리드 칸 선 층(frame-grid.js · P2 D4) — 저장본엔 층이 없다(파생) ⇒ 로드·⌘Z 마다 다시 그린다
+  window.rewatchHiddenTextFrames?.(_canvasAll() || document);   // ★397 진짜 캔버스(관찰자 통째) · ★111 리뷰5 ❶ — ⌘Z/⌘⇧Z 가 캔버스를 새 노드로 세우면 «숨은 글 프레임 보일 때 올림» 관찰이 옛 노드를 쥔다 ⇒ 같은 정본 자리에서 다시 건다(관찰만 · DOM 손 0 = 복원 멱등)
 }
 
 const LAST_COMMIT_KEY = 'goya-last-commit';
@@ -2453,7 +2525,7 @@ function _noteEditDuringDrag() {
   _keepEditForAutoSave();
 }
 function _keepEditForAutoSave() {
-  _dirtySinceSave = true;
+  _dirtySinceSave = true; _dirtySeq++;
   _dirtyOwnerId = activeProjectId;
   _dragEditPending = true;
   if (_dragEditTimer) return;
@@ -2476,10 +2548,10 @@ function scheduleAutoSave() {
      이 꼴로 억제 플래그를 «도출»한다(블록 { … return } 로 바꾸면 도출이 0 이 돼 N7 전수가 거짓 초록이 된다 — 10-05 실측). */
   if (state._suppressAutoSave) return _noteEditDuringDrag();
   // [P-A2] 제스처 중이면 «미룬다» — 버리지 않고 기억해 뒀다가 놓을 때 다시 건다.
-  if (_autoSaveDeferred) { _dirtySinceSave = true; _dirtyOwnerId = activeProjectId; _autoSavePending = true; return; }
+  if (_autoSaveDeferred) { _dirtySinceSave = true; _dirtySeq++; _dirtyOwnerId = activeProjectId; _autoSavePending = true; return; }
   // BUG-12: activeProjectId가 없으면 'web-editor-autosave__undefined' 키로 저장되는 버그 방지
   if (!activeProjectId) { console.warn('[save-load] scheduleAutoSave: activeProjectId 없음, 저장 건너뜀'); return; }
-  _dirtySinceSave = true;
+  _dirtySinceSave = true; _dirtySeq++;
   _dirtyOwnerId = activeProjectId;
   /* ★J354 — 부를 때마다 타이머를 되걸어, 1.5초보다 촘촘한 연속 편집 중에는 저장이 한 번도 안 났다(앱 0.8·1.2초 간격 40초 쓰기 0 · 비정상 종료 시 40초 전부 잃음).
      연속 편집 중에도 AUTOSAVE_MAX_WAIT_MS 안에 한 번은 쓴다. 기다림의 시작 = 타이머가 비어 있을 때 온 첫 편집. */
@@ -2563,6 +2635,7 @@ window.addEventListener('beforeunload', (ev) => {
      끝난 걸 «아는» 상태면 종료 저장을 시도한다. 디스크가 나쁜 줄 «알면서» 그냥 나가지 않는다.
      ⛔이건 위 ②의 대체재가 아니라 «보조»다. 근본은 ②(결과를 보고 dirty 를 지운다).
      ⚠️권한이 복구됐다면 이 시도가 «성공»해서 데이터가 들어간다 — 손해 없는 재시도다. */
+  _commitFocusedField();   // ★386 r2 ① — 친 채 닫는 패널 칸의 값을 먼저 커밋(홈·종료와 같은 자리)
   if (!_unloadSaveNeeded(activeProjectId)) return;
   if (window.isTabFirstLoading?.(activeProjectId)) return;   // ★361 — saveProjectToFile 머리말 · 이 길은 그 함수를 안 거친다
   clearTimeout(autoSaveTimer);
@@ -2682,6 +2755,7 @@ if (IS_ELECTRON) {
       quitId = activeProjectId;   // 기다리는 사이 저장 거절이 탭을 닫으면 활성이 바뀐다
       quitName = getProjectName();
       if (window.isTabFirstLoading?.(activeProjectId)) { answer({ ok: true, reason: 'tab-not-loaded' }); return; }   // ★361 — saveProjectToFile 머리말
+      if (!_closeNeedsSave()) { answer({ ok: true, reason: 'clean' }); return; }   // ★386 편집 0 = 안 씀 · answer 의 닫은 탭 flush 는 그대로(손실 0)
       // debounce 타이머 즉시 취소
       if (autoSaveTimer) { clearTimeout(autoSaveTimer); autoSaveTimer = null; }
       snap = serializeProject();
@@ -2802,8 +2876,8 @@ function _styleDiffIsNonEditOnly(m) {
     .filter(d => d && !NON_EDIT_CSSVARS.some(v => d.startsWith(v + ':'))).join(';');
   return rest(m.oldValue) === rest(m.target.getAttribute('style'));
 }
-function _isGenNeutral(m) {
-  if (m.type === 'attributes' && m.attributeName === 'class') return _classDiffIsRuntimeOnly(m);
+function _isGenNeutral(m, batch) {
+  if (m.type === 'attributes' && m.attributeName === 'class') return _classDiffIsRuntimeOnly(m) || window.serializeStripsMutation?.(m, batch) === true;
   if (_isNonContentUiMutation(m)) return true;
   if (_isParticleMotionMutation(m)) return true;
   if (state._lazyRenderPass && m.type === 'attributes' && (m.attributeName === 'style' || m.attributeName === 'data-lazy-bg')) return true;
@@ -2811,14 +2885,15 @@ function _isGenNeutral(m) {
   const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
   if (el && el.closest(CHROME_SEL)) return true;
   if (m.type === 'attributes' && el && el.id === 'canvas') return true;
-  return false;
+  return window.serializeStripsMutation?.(m, batch) === true;   // ★OPEN-NOSAVE — 직렬화가 벗기는 변이(그림 실패 alt 등)는 세대 안 올림 · 목록 = section-serialize.js 세척기 한 벌
 }
 function _autoSaveObserverHandle(mutations) {
-  for (const m of mutations) if (!_isGenNeutral(m)) { _canvasGen++; break; }   // 같은 꼭대기냐만 본다 — 수가 아니라 «올랐나»
+  for (const m of mutations) if (!_isGenNeutral(m, mutations)) { _canvasGen++; break; }   // 같은 꼭대기냐만 본다 — 수가 아니라 «올랐나»
   const meaningful = mutations.some(m => {
     if (m.type === 'attributes' && m.attributeName === 'class') return false;
-    /* 384 E3(미카사 78판 · 지디 261205) — 세대 규칙(_isGenNeutral)과 «한 판정»: draggable true/false 뒤집힘·같은 값 다시 쓰기(NON_EDIT_ATTRS) ·
-       NON_EDIT_CSSVARS 만 바뀐 style 은 저장도 편집 아님(바이트 같은 저장 = updatedAt 만 바뀜). ⛔새 목록 0 — non-edit-roster.js 하나. */
+    /* 384 E3 · r221 F2·⑶(지디 261205) — 세대 규칙(_isGenNeutral)과 «한 판정»: draggable true/false 뒤집힘·같은 값 다시 쓰기(NON_EDIT_ATTRS) ·
+       NON_EDIT_CSSVARS(--sec-clip — 목업 rAF js/blocks/mockup-block.js:150) 만 바뀐 style 은 저장도 편집 아님(바이트 같은 저장 = updatedAt 만 바뀜).
+       ⛔새 목록 0 — js/non-edit-roster.js 하나. gf 줄 92832cd13 과 같은 세 줄(열차 손 이식 · 문맥 줄 _isGenNeutral(m, mutations) 달라 cherry-pick 안 됨). */
     if (m.type === 'attributes' && m.target.nodeType === 1 && (_attrDiffIsNonEdit(m) || (m.attributeName === 'style' && _styleDiffIsNonEditOnly(m)))) return false;
     // [P-A1″] 저장에서 지워지는 «UI 장식»의 생성/제거는 편집이 아니다 — 같은 목록을 본다.
     if (_isNonContentUiMutation(m)) return false;
@@ -2837,7 +2912,8 @@ function _autoSaveObserverHandle(mutations) {
     const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
     if (el && el.closest('.section-toolbar')) return false;
     if (m.type === 'attributes' && el && el.id === 'canvas') return false;
-    return true;
+    // ★OPEN-NOSAVE(지디 r198) — 저장본에 안 닿는 변이(직렬화가 벗김)는 편집 아님. 열기만 한 깨진 그림 판이 alt 하나로 다시 쓰였다(c44)
+    return window.serializeStripsMutation?.(m, mutations) !== true;
   });
   if (!meaningful) return;
   scheduleAutoSave();
@@ -3334,8 +3410,19 @@ window.rebindAll = rebindAll;
 window.rerenderBlock = rerenderBlock;
 window.rerenderTree = rerenderTree;
 window.RERENDER_KIND_CLASSES = Object.freeze(RERENDER_KINDS.map(([c]) => c));
-window.scheduleAutoSave = scheduleAutoSave;
-window.triggerAutoSave = scheduleAutoSave; // alias used by drag-drop.js, prop-layout.js
+/* ★386 r1 ③④ — 억제 창 안의 «명시 저장 요청»(바깥 모듈이 window.scheduleAutoSave·triggerAutoSave 를 부름 · AI 갤러리 비동기·checklist 등)은 버리지 않는다:
+   주인 도장 dirty + 창이 닫히면 예약(_keepEditForAutoSave). 옛 «닫기 = 무조건 저장»이 가려 주던 것을 이게 대신한다.
+   ⛔변이(관측자 → 안쪽 scheduleAutoSave)는 그대로 — 열기·페이지 전환 잔여를 편집으로 안 센다. 로드 창(applyProjectData)·되돌리기 봉인 안 요청도 옛 판정 그대로. */
+function _requestAutoSave() {
+  if (!state._suppressAutoSave || _autoSaveDeferred || !activeProjectId || _isReloadSealed(activeProjectId)) return scheduleAutoSave();
+  const holders = window.AutoSaveSuppress?.inspect?.().holders || [];
+  if (holders.some(h => h.reason === 'applyProjectData')) return scheduleAutoSave();
+  _keepEditForAutoSave();
+}
+window.scheduleAutoSave = _requestAutoSave;
+/** ★386 r1 ④ — 가지 바꿈·합치기·커밋 되돌림처럼 applyProjectData 로 «내용을 바꾼» 자리가 부른다(주인 = 지금 프로젝트 · 로드 창이 닫히면 예약) */
+window.markProjectEdited = () => { if (activeProjectId) _keepEditForAutoSave(); };
+window.triggerAutoSave = _requestAutoSave; // alias used by drag-drop.js, prop-layout.js · 386 r1 ③ 명시 요청
 
 // 즉시 저장 (디바운스 없이 flush) — commit-system.js 저장하기 버튼 전용
 // saveProjectToFile 경로를 우회하고 IPC를 직접 호출해 _isSavingToFile 락 문제 방지

@@ -1,8 +1,12 @@
 import { propPanel, state } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
+import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { panelRenderedPx } from './_panel-rendered.js';
+import { layoutSizeRowHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2·L3 · C1)
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 
 export function showDividerProperties(block) {
   const lineColor  = block.dataset.lineColor  || '#cccccc';
@@ -39,20 +43,20 @@ export function showDividerProperties(block) {
       <div class="prop-align-group" id="dvd-dir-group">
         <button class="prop-align-btn${!isVertical?' active':''}" data-dir="horizontal">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="7" x2="13" y2="7"/></svg>
-          가로
+          Horizontal
         </button>
         <button class="prop-align-btn${isVertical?' active':''}" data-dir="vertical">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="7" y1="1" x2="7" y2="13"/></svg>
-          세로
+          Vertical
         </button>
       </div>`),
-      // 옛 「Line Style」 한 절 → 소유 규칙대로 셋: 색=Fill · 스타일/두께=Stroke · 너비/길이=Size
-      sec('fill', `
-      <div class="prop-color-row">
+      // 옛 「Line Style」 한 절 → 색·스타일·굵기 = Special «Line»(선이 곧 몸 · 현빈 F5-3 «구분선 = Special(Line)» · Stroke 2-2 이사와 같게) · 너비/길이 = Size
+      /* ★현빈 261123 — 구분선 = Stroke 절 «밖» Special «Line» 으로 이사(선이 곧 몸 · 표준 Stroke 칸 뜻 없음 · 정본 시안 8910 strokestd2 19) · 몸 컨트롤·id·배선 그대로 · 이름 «두께» → «굵기»(지디 이름 통일) */
+      sec('special', `
+      <div class="prop-color-row" data-own="special:Line">${/* data-own: 선 색 — 소유표 fill 로 가지만 선이 곧 몸이라 Line 절의 한 몸(현빈 F5-3) */ ''}
         <span class="prop-label">색상</span>
         ${colorFieldHTML({ idPrefix: 'dvd', hex: lineColor, alpha: lineAlpha })}
-      </div>`),
-      sec('stroke', `
+      </div>
       <div class="prop-row">
         <span class="prop-label">스타일</span>
         <select class="prop-select" id="dvd-style">
@@ -63,11 +67,21 @@ export function showDividerProperties(block) {
         </select>
       </div>
       <div class="prop-row">
-        <span class="prop-label">두께</span>
+        <span class="prop-label">굵기</span>
         <input type="range" class="prop-slider" id="dvd-weight-slider" min="1" max="40" step="1" value="${lineWeight}">
         <input type="number" class="prop-number" id="dvd-weight-number" min="1" max="40" value="${lineWeight}">
-      </div>`),
+      </div>`, { title: 'Line' }),   /* 굵기 상한 40 = 9470 10 DIVIDER(탑 판정 «상한 40 둠» · C7c merge) */
+      /* ★표준 Layout L2·L3(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 dvd-width/length/pady/padx-slider 걷음 · 숫자 칸 id·키·범위 무변
+         ★전폭 = 너비 칸 max(fullW) — 라벨 끌기·숫자로 max 에 닿으면 «전폭»(키 지움 · 탑 판정 261125 · 새 모드 0) · 전폭 사슬 막힘(부품 chain.blocked)은 사슬 없는 한 칸이라 해당 없음
+         너비·길이 = 한 칸(one · ↔/↕) · 패딩 = 축마다 제 상한(좌우 2000 · 상하 120) */
       sec('size', `
+      <div id="dvd-width-row" style="display:${isVertical || lineWidthPct < 100 ? 'none' : 'block'}">${layoutSizeRowHTML({ prefix: 'dvd-w', one: { id: 'dvd-width-number', label: 'Width', min: 20, max: fullW, value: lineWidth } })}</div>
+      <div id="dvd-length-row" style="display:${isVertical?'block':'none'}">${layoutSizeRowHTML({ prefix: 'dvd-l', one: { id: 'dvd-length-number', label: 'Length', icon: 'h', min: 20, max: 400, value: lineLength } })}</div>`),
+      sec('padding', layoutPadSlotHTML({ xId: 'dvd-padx-number', yId: 'dvd-pady-number', x: padH, y: padV, xMax: 2000, yMax: 120 })),
+      sec('position', positionSectionHTML({ prefix: 'dvd', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'dvd', ialId: 'dvd-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절
+      sec('appearance', appearanceSectionHTML({ prefix: 'dvd', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'dvd' }) }),   // A4 Opacity 만(모서리 없음)
+      /* C7c merge · 탑 판정(13427 ③ «남는 차이 = Component») — 9470 10 DIVIDER «너비 %·정렬·px 로 되돌리기» = Component · id·키·배선 무변 · %<100 이면 위 Width 칸 숨김 */
+      sec('special', `
       <div class="prop-row" id="dvd-wpct-row" style="display:${isVertical?'none':'flex'}">
         <span class="prop-label" title="가로 선의 너비 — 줄 폭의 % (칸 안 구분선 줄과 같은 자)">너비 %</span>
         <input type="range" class="prop-slider" id="dvd-wpct-slider" min="5" max="100" step="1" value="${lineWidthPct}">
@@ -81,32 +95,13 @@ export function showDividerProperties(block) {
       </div>
       ${hasPct ? `<div class="prop-row" style="display:${isVertical?'none':'flex'}">
         <button class="prop-btn" id="dvd-wpct-reset" style="width:100%" title="%너비·정렬 키를 지우고 px 너비(가운데)로">px 로 되돌리기</button>
-      </div>` : ''}
-      <div class="prop-row" id="dvd-width-row" style="display:${isVertical||lineWidthPct<100?'none':'flex'}">
-        <span class="prop-label" title="가로 선의 너비 — 끝까지 올리면 전폭">너비</span>
-        <input type="range" class="prop-slider" id="dvd-width-slider" min="20" max="${fullW}" step="4" value="${lineWidth}">
-        <input type="number" class="prop-number" id="dvd-width-number" min="20" max="${fullW}" value="${lineWidth}">
-      </div>
-      <div class="prop-row" id="dvd-length-row" style="display:${isVertical?'flex':'none'}">
-        <span class="prop-label">길이</span>
-        <input type="range" class="prop-slider" id="dvd-length-slider" min="20" max="400" step="4" value="${lineLength}">
-        <input type="number" class="prop-number" id="dvd-length-number" min="20" max="400" value="${lineLength}">
-      </div>`),
-      sec('padding', `
-      <div class="prop-row">
-        <span class="prop-label">상하패딩</span>
-        <input type="range" class="prop-slider" id="dvd-pady-slider" min="0" max="120" step="4" value="${padV}">
-        <input type="number" class="prop-number" id="dvd-pady-number" min="0" max="120" value="${padV}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">좌우패딩</span>
-        <input type="range" class="prop-slider" id="dvd-padx-slider" min="0" max="2000" step="4" value="${padH}">
-        <input type="number" class="prop-number" id="dvd-padx-number" min="0" max="2000" value="${padH}">
-      </div>`),
+      </div>` : ''}`, { title: 'Line width' }),
     ],
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
+  wireFloatToggle({ block: block, buttonId: 'dvd-float-toggle', rerender: () => { showDividerProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block: block, xId: 'dvd-x-number', yId: 'dvd-y-number' });
 
   // 방향 토글
   propPanel.querySelector('#dvd-dir-group').addEventListener('click', e => {
@@ -116,39 +111,22 @@ export function showDividerProperties(block) {
     const isVert = btn.dataset.dir === 'vertical';
     propPanel.querySelectorAll('#dvd-dir-group .prop-align-btn').forEach(b =>
       b.classList.toggle('active', b.dataset.dir === btn.dataset.dir));
-    propPanel.querySelector('#dvd-length-row').style.display = isVert ? 'flex' : 'none';
-    propPanel.querySelector('#dvd-width-row').style.display = isVert || 'lineWidthPct' in block.dataset ? 'none' : 'flex';
+    propPanel.querySelector('#dvd-length-row').style.display = isVert ? 'block' : 'none';
+    propPanel.querySelector('#dvd-width-row').style.display = isVert || 'lineWidthPct' in block.dataset ? 'none' : 'block';
     ['#dvd-wpct-row', '#dvd-align-row'].forEach((s) => { const r = propPanel.querySelector(s); if (r) r.style.display = isVert ? 'none' : 'flex'; });
     propPanel.querySelector('#dvd-wpct-reset')?.closest('.prop-row')?.style.setProperty('display', isVert ? 'none' : 'flex');
     window.applyDividerStyle(block);
     window.pushHistory();
   });
 
-  // 길이 슬라이더 (세로 전용)
-  const lenSlider = propPanel.querySelector('#dvd-length-slider');
-  const lenNumber = propPanel.querySelector('#dvd-length-number');
-  const applyLength = v => {
-    v = Math.min(400, Math.max(20, v));
-    block.dataset.lineLength = v;
-    window.applyDividerStyle(block);
-    lenSlider.value = v; lenNumber.value = v;
-  };
-  lenSlider.addEventListener('input',  () => applyLength(parseInt(lenSlider.value)));
-  lenNumber.addEventListener('change', () => { applyLength(parseInt(lenNumber.value)); window.pushHistory(); });
-  lenSlider.addEventListener('change', () => window.pushHistory());
-
-  // 너비 슬라이더 (가로 전용) — 끝(전폭)이면 값을 지운다: «전폭»은 숫자가 아니라 «없음»이다(섹션 폭이 바뀌어도 따라간다)
-  const wdSlider = propPanel.querySelector('#dvd-width-slider');
-  const wdNumber = propPanel.querySelector('#dvd-width-number');
-  const applyWidth = v => {
-    v = Math.min(fullW, Math.max(20, Number.isFinite(v) ? v : fullW));
+  /* 표준 Layout 배선(부품) — input = 범위 안이면 바로 · change = 잘라 + 이력 한 번 · 빈 칸 = 옛 값 되돌림 · 라벨 끌기 */
+  // 길이 (세로 전용)
+  wireLayoutSection({ w: { numberId: 'dvd-length-number', min: 20, max: 400, apply: (v) => { block.dataset.lineLength = v; window.applyDividerStyle(block); } } });
+  // 너비 (가로 전용) — 끝(전폭)이면 값을 지운다: «전폭»은 숫자가 아니라 «없음»이다(섹션 폭이 바뀌어도 따라간다)
+  wireLayoutSection({ w: { numberId: 'dvd-width-number', min: 20, max: fullW, apply: (v) => {
     if (v >= fullW) delete block.dataset.lineWidth; else block.dataset.lineWidth = v;
     window.applyDividerStyle(block);
-    wdSlider.value = v; wdNumber.value = v;
-  };
-  wdSlider.addEventListener('input',  () => applyWidth(parseInt(wdSlider.value)));
-  wdNumber.addEventListener('change', () => { applyWidth(parseInt(wdNumber.value)); window.pushHistory(); });
-  wdSlider.addEventListener('change', () => window.pushHistory());
+  } } });
 
   // %너비·정렬(가로 선이면 늘) — 100 이면 %키를 지운다(«꽉참»은 숫자가 아니라 «없음») · 가운데면 정렬 키를 지운다
   {
@@ -159,7 +137,7 @@ export function showDividerProperties(block) {
       if (v >= 100) delete block.dataset.lineWidthPct; else block.dataset.lineWidthPct = String(v);
       window.applyDividerStyle(block);
       pSlider.value = v; pNumber.value = v;
-      propPanel.querySelector('#dvd-width-row').style.display = v >= 100 ? 'flex' : 'none';   // px 칸 = % 100 일 때만
+      propPanel.querySelector('#dvd-width-row').style.display = v >= 100 ? 'block' : 'none';   // C7c 표준 Width 칸 = block 꼴   // px 칸 = % 100 일 때만
     };
     pSlider.addEventListener('input',  () => applyPct(parseInt(pSlider.value)));
     pNumber.addEventListener('change', () => { applyPct(parseInt(pNumber.value)); window.pushHistory(); });
@@ -204,29 +182,10 @@ export function showDividerProperties(block) {
   wNumber.addEventListener('change', () => { applyWeight(parseInt(wNumber.value)); window.pushHistory(); });
   wSlider.addEventListener('change', () => window.pushHistory());
 
-  const pySlider = document.getElementById('dvd-pady-slider');
-  const pyNumber = document.getElementById('dvd-pady-number');
-  const applyPadV = v => {
-    v = Math.min(120, Math.max(0, v));
-    block.dataset.padV = v;
-    applyAll();
-    pySlider.value = v; pyNumber.value = v;
-  };
-  pySlider.addEventListener('input',  () => applyPadV(parseInt(pySlider.value)));
-  pyNumber.addEventListener('change', () => { applyPadV(parseInt(pyNumber.value)); window.pushHistory(); });
-  pySlider.addEventListener('change', () => window.pushHistory());
-
-  const pxSlider = document.getElementById('dvd-padx-slider');
-  const pxNumber = document.getElementById('dvd-padx-number');
-  const applyPadH = v => {
-    v = Math.min(2000, Math.max(0, v));
-    block.dataset.padH = v;
-    applyAll();
-    pxSlider.value = v; pxNumber.value = v;
-  };
-  pxSlider.addEventListener('input',  () => applyPadH(parseInt(pxSlider.value)));
-  pxNumber.addEventListener('change', () => { applyPadH(parseInt(pxNumber.value)); window.pushHistory(); });
-  pxSlider.addEventListener('change', () => window.pushHistory());
+  // 패딩 슬롯 — 축마다 제 상한(상하 120 · 좌우 2000)
+  wireLayoutSection({ w: { numberId: 'dvd-pady-number', min: 0, max: 120, apply: (v) => { block.dataset.padV = v; applyAll(); } } });
+  wireLayoutSection({ w: { numberId: 'dvd-padx-number', min: 0, max: 2000, apply: (v) => { block.dataset.padH = v; applyAll(); } } });
+  wireAppearanceSection({ op: { numberId: 'dvd-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });   // A4 — 계약(갈래 E) 없으면 그리기 0
 }
 
 // Backward compat: classic scripts call these via window.*

@@ -18,12 +18,14 @@ function loadBranchStore() {
   try { return JSON.parse(localStorage.getItem(getBranchKey())) || null; } catch { return null; }
 }
 
-function saveBranchStore(store) {
+/* opts.initial = 첫 열기 기본 저장소(initBranchStore) — 편집이 아니라 meta updatedAt(목록 «최근»·카드 날짜)을 안 건드린다(408 · 지디 261205).
+   사람이 브랜치 만들기·바꾸기·지우기 = 편집 → 그대로 올린다. */
+function saveBranchStore(store, opts) {
   localStorage.setItem(getBranchKey(), JSON.stringify(store));
-  _persistBranchesToFile(store);
+  _persistBranchesToFile(store, opts);
 }
 
-async function _persistBranchesToFile(store) {
+async function _persistBranchesToFile(store, opts) {
   if (!activeProjectId || !IS_ELECTRON) return;
   try {
     // branches/currentBranch는 _meta.json에만 저장 (proj.json 경량화)
@@ -34,7 +36,7 @@ async function _persistBranchesToFile(store) {
     const meta = {
       branches: store.branches,
       currentBranch: store.current,
-      updatedAt: new Date().toISOString(),
+      ...(opts && opts.initial ? {} : { updatedAt: new Date().toISOString() }),   // 첫 기본값 = 있던 값 그대로 · 없으면 없음 그대로
     };
     await window.electronAPI.saveProjectMeta(activeProjectId, meta);
   } catch (e) { console.warn('[branch] 브랜치 meta 저장 실패:', e); }
@@ -75,7 +77,7 @@ async function initBranchStore() {
         dev:  { snapshot: snap, createdAt: Date.now(), updatedAt: Date.now() }
       }
     };
-    saveBranchStore(store);
+    saveBranchStore(store, { initial: true });
   }
   updateBranchIndicator(store.current);
   applyFocusMode(store.current);
@@ -175,6 +177,7 @@ function switchBranch(name) {
    *   아래 catch 의 return 도 이 finally 를 지나간다 — 그래서 catch 안의 해제는 지웠다. */
   const _asTok = window.AutoSaveSuppress.begin('branch-switch');
   try {
+    const _prevBranch = store.current;
     store.current = name;
     saveBranchStore(store);
     let data;
@@ -186,8 +189,12 @@ function switchBranch(name) {
       window.showToast?.('❌ 브랜치 데이터 손상 — 전환 취소');
       return;
     }
-    applyProjectData(data);
+    /* r3 R3-6 — 열기가 거부되면(정리 실패) 화면은 옛 가지 그대로다 ⇒ 가게 이름도 옛 가지로 되돌린다
+       (안 되돌리면 다음 스냅샷 저장이 옛 가지 편집을 새 이름 칸에 넣는다) */
+    try { applyProjectData(data); }
+    catch (e) { store.current = _prevBranch; try { saveBranchStore(store); } catch (_) {} throw e; }
   } finally { window.AutoSaveSuppress.end(_asTok); }
+  window.markProjectEdited?.();   // ★386 r1 ④ — 내용을 바꿨다 · 닫기 길이 «편집 0»으로 읽지 않게(옛 무조건 저장이 가려 주던 것)
   // 브랜치 전환 시 히스토리 스택 초기화 — applyProjectData 이후 호출해야 새 브랜치 상태가 초기 스냅샷으로 저장됨
   if (window.clearHistory) window.clearHistory();
   updateBranchIndicator(name);
@@ -315,6 +322,7 @@ function mergeBranch(fromName) {
   try {
     applyProjectData(mergedData);
   } finally { window.AutoSaveSuppress.end(_asTok); }
+  window.markProjectEdited?.();   // ★386 r1 ④ — 내용을 바꿨다 · 닫기 길이 «편집 0»으로 읽지 않게(옛 무조건 저장이 가려 주던 것)
   // 병합 후 히스토리 초기화 — applyProjectData 이후 호출해야 병합된 상태가 초기 스냅샷으로 저장됨
   if (window.clearHistory) window.clearHistory();
   updateBranchIndicator(toName);

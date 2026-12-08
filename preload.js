@@ -226,6 +226,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // [version-history] 버전 기록 — ★읽기 전용 3채널. 되돌리기·사본생성은 아직 노출하지 않는다.
   historyList:        ({ projectId })      => ipcRenderer.invoke('projects:history-list', { projectId }),
+  projectOutsideCheck: ({ projectId })     => ipcRenderer.invoke('projects:outside-check', { projectId }),   // FILE-OUTSIDE-NOTIFY-TIMING-01 — 앱으로 돌아올 때 읽기만
   historyRead:        ({ projectId, ts })  => ipcRenderer.invoke('projects:history-read', { projectId, ts }),
   historyDiffPayload: ({ projectId, ts })  => ipcRenderer.invoke('projects:history-diff-payload', { projectId, ts }),
   // 사본으로 열기 — 비파괴(새 프로젝트를 만들 뿐 기존 것을 안 건드린다). 되돌리기(파괴)는 아직 없다.

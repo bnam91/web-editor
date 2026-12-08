@@ -163,7 +163,7 @@ test('O4 눈 끄면 0겹(값 보존) · ✕ → 키 전부 지움 · outerHTML �
   await page.click('#txt-fxob-del');
   await page.waitForFunction(() => !document.getElementById('txt-fxob-card'));
   expect(await ds(page, 'eT')).toEqual({});
-  expect(await page.evaluate(() => { window.deselectAll?.(); return getComputedStyle(document.getElementById('eTF')).overflow; }), '✕ 뒤 프레임은 다시 자른다(옛 동작)').not.toBe('visible');
+  expect(await page.evaluate(() => { window.deselectAll?.(); return getComputedStyle(document.getElementById('eTF')).overflow; }), '✕ 뒤 프레임 = 글 프레임 기본(안 자름) — ★기대 바뀜 111 ⓑ(현빈 261129 16:59): 글 프레임 기본 안 자름(둥근·내용 자르기 켬·내부 외곽선만 자름)').toBe('visible');
   expect(await page.evaluate(() => document.getElementById('eT').outerHTML.replace(/ selected\b/g, '')), '★바이트 동일').toBe(before);
   expect(errs).toEqual([]);
 });
@@ -231,7 +231,7 @@ test('O7 내보내기 — HTML 에 오블리크 text-shadow · PNG(CDP 갈래)�
   expect(d1, '★PNG 에 롱섀도가 그려졌다(양성 ≫ 음성)').toBeGreaterThan(d0 + 2000);
 
   /* HTML — 저장되는 글자칸 인라인에 오블리크 겹이 있다(내보내기는 캔버스 DOM 을 그대로 싣는다) */
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
   const html = fs.readFileSync(await dh.path(), 'utf8');
   expect(html, '★HTML 에 끝 겹(24·cos45 = 17px)').toMatch(/17px 17px 0px/);
   expect(html).toContain('data-fx-oblique="on"');

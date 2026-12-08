@@ -4,6 +4,9 @@
 //   - makeBanner02Block / addBanner02Block — canvas-block과 동일 구조
 import { genId, showNoSelectionHint, insertAfterSelected, selectAllEditableContents } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 // 기존 BANNER_PRESETS 디자인을 variant로 포팅 (런타임 의존 없이 값 복사 — 두 시스템 분리)
 const BANNER02_VARIANTS = {
@@ -135,13 +138,13 @@ function renderBanner02(block) {
   const designW = parseInt(d.bannerW) || 780;
   let   designH = parseInt(d.bannerH) || 260;   // ⑸ 자동 높이에서 재대입될 수 있다
   const radius  = parseInt(d.radius) || 0;
-  const bg      = d.bg || '#f3f4f6';
+  const bg      = block.dataset?.fillHidden === '1' ? 'transparent' : (d.bg || '#f3f4f6');   // F6-2 숨김(키 = props/_fill-section setFillHiddenKey · import 0 = 하네스 단독 적재) — 칠만 안 함 · 색 키 그대로
   const align   = d.align || 'left';
 
   // 외곽
   if (block.style.position !== 'absolute') block.style.position = 'relative';   // 자유 프레임 자리를 안 지운다
   block.style.overflow = 'hidden';
-  block.style.borderRadius = radius + 'px';
+  block.style.borderRadius = cornersCss(readCorners(d, 'radius', radius), radius);   // 모서리 따로(7-3) — 꺼짐 = 옛 한 값 그대로
   block.style.background = bg;
   block.style.width = '100%';
   block.style.maxWidth = designW + 'px';
@@ -518,7 +521,7 @@ function updateBanner02Block(blockId, partial = {}) {
   };
   if (partial.width  !== undefined) { if (_setNum('bannerW', partial.width, 80, 4000))  applied.width  = Number(partial.width); }
   if (partial.height !== undefined) { if (_setNum('bannerH', partial.height, 40, 4000)) applied.height = Number(partial.height); }
-  if (partial.radius !== undefined) { if (_setNum('radius',  partial.radius, 0, 400))   applied.radius = Number(partial.radius); }
+  if (partial.radius !== undefined) { if (_setNum('radius',  partial.radius, 0, 400))   { applied.radius = Number(partial.radius); globalThis.cornerRadii?.writeCorners(block.dataset, 'radius', null); } }   // 한 값 씀 = 모서리 따로 끔(7-3 · 리뷰 N2)
   if (partial.bg !== undefined && partial.bg !== null) {
     block.dataset.bg = String(partial.bg);
     applied.bg = block.dataset.bg;

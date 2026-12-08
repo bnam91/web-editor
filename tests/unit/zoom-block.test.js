@@ -770,11 +770,11 @@ test('ⓐ-A4-5 A4 는 «도형»일 뿐 — 실루엣·그림자가 rect 와 «�
 });
 
 test('ⓑ-A4-6 [자리⑤] 프로퍼티 패널에 A4 버튼이 있다 — 없으면 사람이 못 고른다', () => {
-  assert.ok(/data-shape="a4"/.test(SRC.prop), '#zm-shape-group 에 A4 버튼이 없다');
-  // 활성 표시가 «다른 셋과 같은 관용구»로 붙는다(빠지면 눌러도 눌린 티가 안 난다)
-  assert.ok(/st\.shape === 'a4' \? ' active' : ''/.test(SRC.prop), 'A4 버튼의 active 분기가 없다');
+  // ★기대 바뀜(115 · 시안 20) — 모양 단추 묶음 → «모양» 드롭다운(#zm-shape) · A4 = 그 option · 골라짐 = 다른 셋과 같은 관용구(selected)
+  assert.ok(/\['a4', 'A4 \(세로\)'\]/.test(SRC.prop), '#zm-shape 에 A4 항목이 없다');
+  assert.ok(/st\.shape === v \? ' selected' : ''/.test(SRC.prop), '모양 드롭다운의 selected 분기가 없다');
   // ⛔가로형은 «안 넣는다» — 시키지 않은 것을 넣지 않았나를 같이 잰다
-  assert.equal(/data-shape="a4-landscape"|data-shape="a4l"/.test(SRC.prop), false, '가로형은 지시에 없다');
+  assert.equal(/'a4-landscape'|'a4l'/.test(SRC.prop), false, '가로형은 지시에 없다');
 });
 
 test('ⓐ-23 ⑥a·b 기본 위치는 «12시»다 — y 가 아래로 증가하니 재서 골랐다', async () => {
@@ -1003,20 +1003,20 @@ test('ⓑ-10 ⛔makeZoomBlock 은 a·b 를 «박지 않는다» (끌기 전까�
   assert.ok(SRC.block.includes('function clearPinnedShortEdge'), '자동으로 되돌리는 길이 있어야 한다');
 });
 
-test("ⓑ-14 ★그림자·테두리는 «라디오»다 (⛔체크박스 아님) — 그리고 켤 때 값을 «안 지운다»", () => {
+/* ★기대 바뀜(현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체) — 켬/끔 = check 부품(checkHTML) · 저장 값 'on'/'off' 그대로 */
+test("ⓑ-14 ★그림자·테두리는 «체크»다 — 그리고 켤 때 값을 «안 지운다»", () => {
   const s = SRC.prop;
-  assert.equal(/type="checkbox"/.test(s), false, '현빈이 「라디오버튼으로」라고 명시했다');
-  for (const name of ['zm-shadow', 'zm-bd']) {
-    const opts = [...s.matchAll(new RegExp(`type="radio" name="${name}" value="(on|off)"`, 'g'))].map(m => m[1]);
-    assert.deepEqual(opts.sort(), ['off', 'on'], `${name} 라디오가 켬/끔 두 벌이 아니다`);
+  for (const id of ['zm-shadow-on', 'zm-bd-on']) {
+    assert.match(s, new RegExp(`checkHTML\\(\\{ id: '${id}'`), `${id} 켬/끔 체크가 없다`);
   }
-  // ⛔라디오 핸들러가 그림자 값을 지우면 다시 켰을 때 안 돌아온다.
-  const body = sliceBlock(s, 'const bindRadio = (name, key, label) =>');
+  assert.equal(/type="radio" name="zm-(shadow|bd)"/.test(s), false, '옛 켬/끔 라디오가 남았다');
+  // ⛔체크 핸들러가 그림자 값을 지우면 다시 켰을 때 안 돌아온다.
+  const body = sliceBlock(s, 'const bindCheck = (id, key, label) =>');
   for (const k of ['angle', 'length', 'maxop', 'curve', 'narrow', 'spread']) {
     assert.equal(new RegExp(`delete\\s+block\\.dataset\\.${k}\\b`).test(body), false,
       `라디오가 dataset.${k} 를 지운다 — 다시 켜면 값이 사라진다`);
   }
-  assert.ok(/block\.dataset\[key\] = r\.value/.test(body), "라디오는 'on'/'off' 만 쓴다");
+  assert.ok(/block\.dataset\[key\] = on \? 'on' : 'off'/.test(body), "체크는 'on'/'off' 만 쓴다");
 });
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1638,7 +1638,7 @@ test('ⓑ-ROT-3 ★[함정3] 패널 동기는 «전용» — _syncNumSlider 는 
      zm-rot / zm-rot-num 이다. 둘이 «어긋난다»는 것이 함정의 실체다. */
   assert.ok(/function _syncNumSlider[\s\S]{0,300}?\$\{prefix\}-slider[\s\S]{0,120}?\$\{prefix\}-number/.test(rot),
     '양성대조 실패: _syncNumSlider 가 -slider/-number 를 안 찾으면 이 대조는 뜻이 없다');
-  assert.ok(/id="\$\{id\}-num"/.test(SRC.prop),
+  assert.ok(/id: `\$\{id\}-num`/.test(SRC.prop),   // ★기대 바뀜(std128 W1 · _pairRow = layoutSlotNumberHTML({ id: `${id}-num` }) · 만드는 id 같음)
     '양성대조 실패: _pairRow 가 -num 을 안 만들면 어긋남이 성립하지 않는다');
   assert.equal(/id="zm-rot-slider"|id="zm-rot-number"/.test(SRC.prop), false,
     '★어긋남이 사라졌다 — prop-zoom 이 -slider/-number 를 만들기 시작했다면 이 검사를 다시 써라');
@@ -1825,7 +1825,7 @@ test('ⓑ-ROT-6 ★회전 슬라이더는 «남는다» — 그리고 핸들과 
 
   // ── 본 단언 ① 슬라이더가 «살아 있다» (가려지지 않았다 + 바인딩까지 있다)
   /* ★기대 바뀜(Q20 · 현빈 GO 261120 · 시안 v10) — 회전은 슬라이더 대신 각도 칸(숫자 + ° · 회전 줄 한 벌). «정확히 치는 길»은 그 칸이 맡는다 */
-  assert.ok(/rotRowHTML\(\{ p: 'zm', numberId: 'zm-rot-num'/.test(SRC.prop),
+  assert.ok(/(rotRowHTML\(|rot: )\{ p: 'zm', numberId: 'zm-rot-num'/.test(SRC.prop),   /* 2026-11-24 기대 바뀜 — 표준 Position P3: 회전 줄 = 부품 positionSectionHTML({ rot: { p:'zm', numberId:'zm-rot-num' } })(안에서 rotRowHTML) */
     "★회전 각도 칸이 사라졌다 — 각도를 «정확히» 치는 길이 패널에 없다");
   assert.ok(/bindPair\('zm-rot',\s*'rot'/.test(SRC.prop),
     '★UI 만 있고 바인딩이 없다 — 슬라이더를 움직여도 아무 일도 안 난다');

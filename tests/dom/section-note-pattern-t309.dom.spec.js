@@ -23,6 +23,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { secFx, secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-bg-mesh · #sec-bg-note 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»(같은 숨은 단추를 누름)
 
 const raf2 = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -108,7 +109,7 @@ test('N1 화면 — 켜면 기본 줄눈 1겹 · 모눈 2겹 · 간격 칸이 �
   await pickSection(page, A);
   const off = await bgState(page, A);
   expect([off.note, off.lin], `전제: 켜기 전 무늬 없음 ${JSON.stringify(off)}`).toEqual([null, 0]);
-  await page.locator('#sec-bg-note').click();
+  await secFx(page, 'sec-bg-note');
   await raf2(page);
   const on = await bgState(page, A);
   expect(on.note, '켜면 기본값').toBe('lines|28|#9ca3af|1|100');
@@ -118,7 +119,7 @@ test('N1 화면 — 켜면 기본 줄눈 1겹 · 모눈 2겹 · 간격 칸이 �
     slider: document.getElementById('sec-note-gap-slider')?.type ?? null,
     number: document.getElementById('sec-note-gap-number')?.type ?? null,
   }));
-  expect([kinds.slider, kinds.number], `간격 줄 = ${JSON.stringify(kinds)}`).toEqual(['range', 'number']);
+  expect([kinds.slider, kinds.number], `간격 줄 = ${JSON.stringify(kinds)}`).toEqual([null, 'number']);   // ★기대 바뀜(표준 Layout 슬롯 숫자 · 탑 워커 261125 · std128-w6 슬라이더 걷음)
   await page.locator('#sec-note-kind').selectOption('grid');
   await raf2(page);
   const grid = await bgState(page, A);
@@ -199,7 +200,7 @@ test('N3 HTML — exportHTMLFile 산출을 띄우면 무늬 겹이 계산 스타
     let blob = null;
     const oC = URL.createObjectURL, oR = URL.revokeObjectURL, oClick = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = (b) => { blob = b; return 'blob:__stub__'; }; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
     const html = blob ? await blob.text() : '';
     /* 스크립트 막은 iframe 에 띄운다 — 산출이 «그 자체로» 무늬를 그리나 */
     const fr = document.createElement('iframe');

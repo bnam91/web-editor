@@ -10,7 +10,7 @@
  * 장면: bootApp → 섹션 비움(아래 섹션 hitzone 배제 — 별건) → addSection → 기본 글자 누름+Delete → addStickerBlock(highlightB · 끝점 명시 = 앱 입구, MCP 와 같은 문) · 누름·끌기는 실마우스 · 고정 대기 0(rAF 두 번·waitStableRect).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { bootApp, waitStableRect, waitStableRectOrNull } = require('./_root-harness.js');
 
 const f2 = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const tagAt = (page, x, y) => page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.id ? '#' + e.id : '') + '.' + String(e.className?.baseVal ?? e.className ?? e.tagName).split(' ')[0] + (e.dataset?.endpoint ? `[${e.dataset.endpoint}]` : '') : null; }, [x, y]);
@@ -49,7 +49,7 @@ async function scene(page, k) {
   await f2(page);
   return { errs, ...r };
 }
-const thickMid = (page, id) => page.evaluate((i) => { const h = document.getElementById(i).querySelector('.hlb-handle[data-endpoint="thick"]'); if (!h) return null; const q = h.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; }, id);
+const thickMid = (page, id) => waitStableRectOrNull(page, `#${id} .hlb-handle[data-endpoint="thick"]`).then((q) => q && { x: q.left + q.width / 2, y: q.top + q.height / 2 });
 const readS = (page, s) => page.evaluate((s) => ({ H: document.getElementById(s).offsetHeight, mh: document.getElementById(s).style.minHeight }), s);
 const readT = (page, id) => page.evaluate((i) => document.getElementById(i).dataset.thickness, id);
 async function drag(page, p, dy) { await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x, p.y + dy, { steps: 8 }); await page.mouse.up(); await f2(page); }

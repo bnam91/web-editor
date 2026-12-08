@@ -7,7 +7,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { ROOT, ORIGIN } = require('./_root-harness.js');
+const { ROOT, ORIGIN, waitStableRect } = require('./_root-harness.js');
 const PID = 'proj_1700000000778';
 test.describe.configure({ timeout: 60000 });
 const MIME = { '.js': 'application/javascript', '.mjs': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -34,7 +34,7 @@ async function boot(page) {
   await page.evaluate((pid) => { window.__saves = []; const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === `web-editor-autosave__${pid}`) window.__saves.push({ t: performance.now(), v: String(v) }); return o.call(this, k, v); }; }, PID);
   return { errs, id };
 }
-const handle = (page) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; }, SEL);
+const handle = (page) => waitStableRect(page, SEL).then((q) => ({ x: q.left + q.width / 2, y: q.top + q.height / 2 }));
 const saves = (page) => page.evaluate(() => window.__saves.length);
 const state = (page) => page.evaluate(() => window.__autoSaveDeferState());
 const widthOf = (page, id) => page.evaluate((id) => document.getElementById(id).dataset.width, id);

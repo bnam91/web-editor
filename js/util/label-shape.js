@@ -71,6 +71,7 @@ export function bindLabelItem(item, name, spec) {
   item.dataset.labelShape = name;
   item.dataset.bg = st.bg; item.dataset.color = st.color;
   item.dataset.radius = st.radius.endsWith('px') ? String(parseFloat(st.radius)) : st.radius;
+  globalThis.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 모양 묶음 = 모서리 따로 끔(7-3 · 리뷰 N2)
   return true;
 }
 
@@ -79,6 +80,7 @@ export function unbindLabelItem(item, spec) {
   if (!item) return;
   const st = shapeStyle(spec);
   item.style.backgroundColor = st.bg; item.style.color = st.color; item.style.borderRadius = st.radius;
+  globalThis.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 한 값 박음 = 모서리 따로 끔(7-3 · 리뷰 ❻)
   item.style.clipPath = st.clip === 'none' ? '' : st.clip; item.style.border = st.border === 'none' ? '' : st.border;
   delete item.dataset.labelShape;
 }

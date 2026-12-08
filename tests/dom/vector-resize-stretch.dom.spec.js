@@ -126,3 +126,31 @@ test('S4 떠 있는 벡터 nw 끌기 → se 꼭지 고정', async ({ page }) => 
   expect(+g.w).toBeGreaterThan(250);
   expect(Math.abs(g.se[0] - se0[0]) + Math.abs(g.se[1] - se0[1]), `se ${se0} → ${g.se}`).toBeLessThanOrEqual(2);
 });
+
+/* S5·S6 — 0.9.13 68행 재채점 결함: ⑴ 옆변 손잡이 없음(모서리 넷뿐) ⑵ 끈 뒤 패널 W/H 가 그대로 */
+test('S5 변 가운데 손잡이 넷 · e 끌기 = 폭만 · s 끌기 = 높이만', async ({ page }) => {
+  const errs = await setup(page);
+  await select(page);
+  for (const d of ['n', 's', 'e', 'w']) await expect(page.locator(`.vector-overlay-handle.${d}`), `★변 손잡이 ${d}`).toHaveCount(1);
+  const z = await page.evaluate(() => { const s = document.getElementById('sS'); return s.getBoundingClientRect().width / s.offsetWidth; });
+  await dragSe(page, 60 * z, 40 * z, false, 'e');
+  let g = await look(page);
+  expect([Math.abs(+g.w - 260) <= 2, g.h], `★e = 폭만 ${g.w}×${g.h}`).toEqual([true, '100']);
+  await dragSe(page, 40 * z, 50 * z, false, 's');
+  g = await look(page);
+  expect([Math.abs(+g.h - 150) <= 2, Math.abs(+g.w - 260) <= 2], `★s = 높이만 ${g.w}×${g.h}`).toEqual([true, true]);
+  expect(errs).toEqual([]);
+});
+
+test('S6 끈 뒤 패널 W/H 가 따라온다', async ({ page }) => {
+  const errs = await setup(page);
+  await select(page);
+  await expect(page.locator('#vb-w'), '[전제] 벡터 패널').toHaveValue('200');
+  const z = await page.evaluate(() => { const s = document.getElementById('sS'); return s.getBoundingClientRect().width / s.offsetWidth; });
+  await dragSe(page, 100 * z, 50 * z);
+  const g = await look(page);
+  await expect(page.locator('#vb-w'), `★패널 W = ${g.w}`).toHaveValue(g.w);
+  await expect(page.locator('#vb-h'), `★패널 H = ${g.h}`).toHaveValue(g.h);
+  expect(+g.w).toBeGreaterThan(280);
+  expect(errs).toEqual([]);
+});

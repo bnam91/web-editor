@@ -2,12 +2,42 @@
  * text-align (label / icon-text / 일반)
  * + icon-text 블록 전용 gap
  */
+import { wireLayoutSection } from './_layout-section.js';
+import { wireNumberScrub } from './_helpers.js';   // #181 아이콘 세로 숫자 칸 끌기
+import { wireAppearanceSection } from './_appearance-section.js';
+import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';   // 282 — 색 코드 칸 배선 한 자리(color-hex-wiring-ssot A)   // A4 Opacity(C3)   // 표준 Layout(C3 · 아이콘 크기 한 칸 · Gap 슬롯)
 
 /** ★가로 정렬 낱말 → 세로 flex 자식의 align-self — ★★이 사상표의 ★유일한 자리 (t7-03 · 2026-10-26 S3 · 지디 처방 ⒝).
  *  ★읽는 자 셋: 이 파일 정렬 단추(U10 · 커스텀 폭 박스) · js/editor.js alignSelectedToParent(⌥A/S/D) ·
  *    js/effects-freetransform.js applyFxFreeTransform(폭 100% → px 전이). ⛔다른 자리에 같은 표를 또 적지 마라
  *    (셋이 같은 답인지는 tests/unit/align-self-map-ssot.test.mjs 가 잰다). */
 export const ALIGN_SELF_OF = Object.freeze({ left: 'flex-start', center: 'center', right: 'flex-end' });
+
+/* 326 덧(지디 리뷰 1회차 ④⑤) — 흐름 안 글의 «자리 상자» = 가장 가까운 글 프레임 > 글 블럭 · 줄(.row) 안 맨 글 = 상자 없음(null · 줄은 손 0) */
+export function textFlowBoxOf(tb) {
+  const tf = tb.closest('.frame-block[data-text-frame="true"]');
+  if (tf) return tf;
+  return tb.closest('.row') ? null : tb;
+}
+/* 326-r4 ② — 잰 폭이 부모 안쪽 폭을 다 차면 정렬해도 자리가 안 바뀐다(어림 % 문자열 비교 ⛔) */
+export function flowBoxFull(box) {
+  const p = box?.parentElement; if (!p) return false;
+  const cs = getComputedStyle(p);
+  return box.offsetWidth >= p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 1;
+}
+/** 326 덧 — 흐름 정렬 키(dataset.align · 에셋과 같은 키)와 alignSelf 를 «같이» 쓰는 유일한 문(지디 리뷰 ①②③).
+ *  부르는 자: Position 산 단추 · ⌥A/S/D · MCP updateFrameBlock(키 있는 글 프레임 폭) · 자리 상자 없음·절대 요소 = false(아무 것도 안 씀 · 부르는 쪽이 옛 길). 이력은 부르는 쪽.
+ *  ⛔글 정렬 단추(Typography)는 이 문을 안 부른다 — 글만 정렬 · 상자 안 옮김(지디 판정 (a) · 326-r2 · Figma 글 정렬과 같음). */
+export function applyTextFlowAlign(tb, a) {
+  const box = textFlowBoxOf(tb);
+  if (!box || !ALIGN_SELF_OF[a] || getComputedStyle(box).position === 'absolute' || flowBoxFull(box)) return false;
+  box.dataset.align = a;
+  box.style.alignSelf = ALIGN_SELF_OF[a];
+  const ft = window.ftStateOf?.(tb); if (ft) delete ft.alignSetByFt;   // 326-r2 ① — 이제 이 alignSelf 의 임자는 키 · 자유 변형 끌 때 «제 것»이라 지우지 않게
+  if (tb.dataset?.tfCorners) window.applyFxFreeTransform?.(tb);   // ★141 ㉮ — 프레임 translate 가 정렬을 먹는다 ⇒ 다시 그림
+  return true;
+}
+if (typeof window !== 'undefined') window.applyTextFlowAlign = applyTextFlowAlign;
 
 /** ★★말풍선의 ★★발신자 이름표에 ★가로 정렬을 ★★같이 ★건다 — ★★★이 규칙의 ★유일한 자리.
  *
@@ -56,23 +86,16 @@ export function applyTextAlignToBlock(tb, contentEl, align) {
   window.syncTextGradGeometry?.(contentEl);   // t4-02: 글자 그라데이션 칠 구간이 글자를 따라간다(이력 «전»에 — 스냅샷에 실린다)
   /* ★말풍선 — ★이름표는 ★형제라 ★못 물려받는다 ⇒ ★★한 자리(위 함수)로 ★같이 ★건다 */
   applyBubbleSenderAlign(tb, align);
-  // U10: 커스텀 폭(width≠100%) 블록은 contentEl text-align만으론 박스가 좌측 고정
-  //  → section-inner{flex-direction:column}이라 자식 가로위치는 align-self가 지배.
-  //    박스 자체(폭을 보유한 flex 자식 = text-frame 래퍼 또는 tb)를 정렬한다.
-  //    규약은 #13 alignSelectedToParent(editor.js)와 동일: left→flex-start / center→center / right→flex-end.
-  //    기본폭(100%) 블록은 alignSelf 미설정 유지 → 기존 저장본(align-self 없이 text-align만) 회귀 방어.
-  const layoutEl = tb.closest('.frame-block[data-text-frame="true"]') || tb;
-  const w = layoutEl.style.width;
-  const isCustomWidth = !!w && w !== '100%' && w !== 'auto';
-  if (isCustomWidth) {
-    layoutEl.style.alignSelf = ALIGN_SELF_OF[align] || 'flex-start';   // 사상표 = 이 파일 위 ALIGN_SELF_OF 한 자리(t7-03)
-    window.scheduleAutoSave?.();
-  }
+  /* 326-r2 (a)(지디 판정 · Figma 기준) — 글 정렬 = 글만 · 상자(글 프레임·tb)는 안 옮긴다. 옛 U10(커스텀 폭이면 alignSelf 로 상자째) 걷음 ·
+     상자 가로 자리는 Position 정렬 셋·⌥A/S/D(applyTextFlowAlign 한 문)만 쓴다. */
   /* ★141 ㉮ — 자유변형 보정(글 프레임 translate)은 정렬 기준을 먹는다 ⇒ 정렬이 바뀌면 그리기 문 하나로 다시 그린다 */
   if (tb.dataset?.tfCorners) window.applyFxFreeTransform?.(tb);
 }
 
+if (typeof window !== 'undefined') window.applyTextAlignToBlock = applyTextAlignToBlock;   // C7 position_v1.6 사슬 «글자 정렬도 같이»(overlay-float 위임)가 이 문 하나로
+
 export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
+  wireAppearanceSection({ op: { numberId: 'txt-opacity', apply: (v) => window.setBlockOpacity?.(tb, v) } });   // A4 Opacity — 텍스트 패널 늘 부르는 배선 자리에 얹음(칸 없으면 무동작)
   /* 정렬 */
   propPanel.querySelectorAll('.prop-align-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -120,40 +143,59 @@ export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
     });
   }
 
+  /* ★282(지디 261205) — «아이콘 바꾸기» = 캔버스 더블클릭과 같은 문(window.itbOpenIconPick · 앵커 = 단추) · «아이콘 색» = svg 뿌리 다시 칠함(ifgPaintSvgRoot ← ifgSvgToIconSrc) →
+     updateIconTextBlock({imgSrc}) 한 곳 · 새 저장 키 0 · 적용 먼저 → pushHistory(이 파일 꼴 · PA-1) · 막힘(자리표 · 사진) = 칸 disabled */
+  if (isIconText) {
+    propPanel.querySelector('#itb-icon-pick-btn')?.addEventListener('click', (e) => window.itbOpenIconPick?.(tb, e.currentTarget));
+    const cPick = propPanel.querySelector('#itb-icon-color-color');
+    const cHex = propPanel.querySelector('#itb-icon-color-hex');
+    const slot = propPanel.querySelector('[data-slot-kind="icon-color"]');
+    if (slot && slot.hasAttribute('title')) { [cPick, cHex].forEach((el) => { if (el) { el.disabled = true; el.style.cursor = 'not-allowed'; } }); }
+    else if (cPick && cHex) {
+      const svgOf = () => { const m = /^data:image\/svg\+xml;base64,(.*)$/.exec(tb.dataset.imgSrc || ''); if (!m) return ''; try { return new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))); } catch { return ''; } };
+      const paint = (hex) => { const v = String(hex || '').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(v)) return;
+        const src = window.ifgSvgToIconSrc?.(svgOf(), v); if (!src || src === tb.dataset.imgSrc) return;
+        window.updateIconTextBlock?.(tb.id, { imgSrc: src }); cPick.value = v; const sw = cPick.closest('.prop-color-swatch'); if (sw) sw.style.background = v; };
+      const commit = () => { window.pushHistory?.('아이콘 색'); window.scheduleAutoSave?.(); };
+      cPick.addEventListener('input', () => { paint(cPick.value); cHex.value = formatHex6(cPick.value); });   // 고르개(swatch) = 태그 배경 꼴(prop-text-wireup-label)
+      cPick.addEventListener('change', () => { paint(cPick.value); commit(); });
+      wireHexText(cHex, { parse: parseHex6, format: formatHex6, getCurrent: () => cPick.value, onApply: (v) => paint(v), onCommit: () => commit() });   // 색 코드 칸 = wireHexText 한 자리
+    }
+  }
+
   /* ★ICONTEXT-ICON-SIZE-POSITION-01 — 아이콘 크기 · 세로(VALIGN-SLIDER-01 슬라이더). 쓰기 = block-factory.js «한 곳» · 적용 먼저 → pushHistory(위 방향 단추와 같은 순서). */
   if (isIconText) {
-    const sl = propPanel.querySelector('#itb-icon-size-slider');
+    /* ★표준 Layout(C3) — 아이콘 크기 슬라이더 걷음 · 한 칸 = 부품(범위 안 즉시 · change 한 번 이력) · 칸 값 = 블럭이 정규화한 값 */
     const num = propPanel.querySelector('#itb-icon-size-number');
-    if (sl && num) {
-      const live = (v) => { if (window.setIconTextIconSize?.(tb, v)) window.scheduleAutoSave?.(); const n = window.iconTextIconSizeOf?.(tb); sl.value = n; num.value = n; };
-      sl.addEventListener('input', () => live(sl.value));
-      sl.addEventListener('change', () => window.pushHistory?.('아이콘 크기'));   // 끄기 끝 표본 한 번
-      num.addEventListener('change', () => { live(num.value); window.pushHistory?.('아이콘 크기'); });
+    if (num) {
+      const live = (v) => { if (window.setIconTextIconSize?.(tb, v)) window.scheduleAutoSave?.(); const n = window.iconTextIconSizeOf?.(tb); if (n != null) num.value = n; };
+      wireLayoutSection({ commit: () => window.pushHistory?.('아이콘 크기'),
+        w: { numberId: 'itb-icon-size-number', min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200, apply: live } });
     }
     /* ★ICONTEXT-VALIGN-SLIDER-01 — 아이콘 세로 오프셋. 크기 줄과 같은 꼴(적용 먼저 → 끄기 끝 표본 한 번). 옛 valign 블럭은 첫 손에 등가 오프셋으로 옮겨진다(setIconTextDy). */
-    const dsl = propPanel.querySelector('#itb-dy-slider');
+    const dsl = propPanel.querySelector('#itb-dy-slider');   // #181 — 늘 보이는 슬라이더 걷음(없음 · 옛 마크업이면 그대로 배선)
     const dnum = propPanel.querySelector('#itb-dy-number');
-    if (dsl && dnum) {
-      const liveDy = (v) => { if (window.setIconTextDy?.(tb, v)) window.scheduleAutoSave?.(); const n = window.iconTextDyOf?.(tb); dsl.value = n; dnum.value = n; };
+    if (dnum) {
+      const liveDy = (v) => { if (window.setIconTextDy?.(tb, v)) window.scheduleAutoSave?.(); const n = window.iconTextDyOf?.(tb); if (dsl) dsl.value = n; dnum.value = n; };
       /* 손이 닿는 «그 순간» 화면 자리를 다시 잰다 — 글 높이는 패널을 그린 뒤에도 바뀐다(서체 로드·다시 감기 · 실측 154→205px).
          옛 valign 블럭은 이 값이 «등가 오프셋»이라, 첫 손이 이 값에서 출발해야 안 튄다(V2). */
-      const fresh = () => { const r = window.iconTextDyRange?.(tb); if (r) { dsl.min = dnum.min = r.min; dsl.max = dnum.max = r.max; } const n = window.iconTextDyOf?.(tb); if (n != null) { dsl.value = n; dnum.value = n; } };
-      dsl.addEventListener('pointerdown', fresh);
+      const fresh = () => { const r = window.iconTextDyRange?.(tb); if (r) { if (dsl) { dsl.min = r.min; dsl.max = r.max; } dnum.min = r.min; dnum.max = r.max; } const n = window.iconTextDyOf?.(tb); if (n != null) { if (dsl) dsl.value = n; dnum.value = n; } };
+      dsl?.addEventListener('pointerdown', fresh);
       dnum.addEventListener('focus', fresh);
-      dsl.addEventListener('input', () => liveDy(dsl.value));
-      dsl.addEventListener('change', () => window.pushHistory?.('아이콘 세로'));   // 끄기 끝 표본 한 번
+      dsl?.addEventListener('input', () => liveDy(dsl.value));
+      dsl?.addEventListener('change', () => window.pushHistory?.('아이콘 세로'));   // 끄기 끝 표본 한 번
       dnum.addEventListener('change', () => { liveDy(dnum.value); window.pushHistory?.('아이콘 세로'); });
+      /* #181(B8 Q1 · 지디 ⓑ+ⓒ) — 끌기(아이콘)·슬라이드 모드 슬라이더가 쏘는 input(사람이 친 글자 아님 = isTrusted false) = 그때그때 적용 · 끝 change 한 번 = 이력 한 칸 · 손으로 치는 중엔 옛처럼 change 때 */
+      dnum.addEventListener('input', (e) => { if (!e.isTrusted) liveDy(dnum.value); });
+      const scr = propPanel.querySelector('#itb-dy-number-scrub');
+      scr?.addEventListener('pointerdown', fresh, true);
+      wireNumberScrub(scr, dnum, { min: window.iconTextDyRange?.(tb).min ?? -60, max: window.iconTextDyRange?.(tb).max ?? 60 });
     }
   }
 
   /* 아이콘-텍스트 간격 */
   if (isIconText) {
-    const itbGapSlider = propPanel.querySelector('#itb-gap-slider');
-    const itbGapNumber = propPanel.querySelector('#itb-gap-number');
-    if (itbGapSlider && itbGapNumber) {
-      const applyItbGap = v => { tb.style.gap = v + 'px'; window.triggerAutoSave?.(); };
-      itbGapSlider.addEventListener('input', () => { itbGapNumber.value = itbGapSlider.value; applyItbGap(itbGapSlider.value); });
-      itbGapNumber.addEventListener('input', () => { itbGapSlider.value = itbGapNumber.value; applyItbGap(itbGapNumber.value); });
-    }
+    /* ★표준 Layout Gap 슬롯(C3) — 슬라이더 걷음 */
+    wireLayoutSection({ w: { numberId: 'itb-gap-number', max: 80, apply: (v) => { tb.style.gap = v + 'px'; window.triggerAutoSave?.(); } } });
   }
 }

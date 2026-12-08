@@ -7,13 +7,16 @@
  *    내장 양성대조(B1b): 같은 판정 함수로 Effects 카드 꼬리에 margin-bottom 을 심으면 그 절이 걸린다.
  *    바깥 양성대조: css/editor-props.css 패널 절 블록에서 «몸통 마지막 내용 margin-bottom 0» 줄을 지우면 B1 빨강.
  * R1 ★타입을 바꾸면 패널을 다시 그린다 — Tag 전용 칸(모서리=Appearance · 배경=Fill · 높이=Size)이 제 절에 서고, Body 로 돌아가면 걷힌다 · 포커스는 누른 단추로.
- *    양성대조: prop-text-wireup-type.js 의 `rerender?.()` 를 지우면 Tag 로 바꿔도 #label-radius-slider 가 없어 빨강.
+ *    양성대조: prop-text-wireup-type.js 의 `rerender?.()` 를 지우면 Tag 로 바꿔도 #label-radius-number 가 없어 빨강(A3 전엔 -slider).
  * 앱 통째(bootApp) · 헤드리스 · CDP·라이브 인스턴스 무접촉.
  */
 const { test, expect } = require('@playwright/test');
+const { addFx } = require('./_fx-add.js');
 /* ★기대 바뀜(시안 v10 · 현빈 GO 261120): 텍스트 Effects ＋ = 단추(#txt-fx-add-btn) → 종류 메뉴(#txt-fx-menu [data-fx]) — 옛 고르개 #txt-fx-add 없음 */
 const { bootApp } = require('./_root-harness.js');
 const { addKind } = require('./_block-roster-294.js');
+/* ★기대 바뀜(366 C 차례 5 · 근거 = pos f41843736 comp 절 Design 숨김 · ad894f04b kind 띠 Design 숨김 · C5 e840b7d31 합침 · 탑 차례 5 ②) — comp 칸(kind 띠·content)은 Component 탭 · 탭 줄 없는 패널엔 아무 일 0 */
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
 
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -53,7 +56,7 @@ const judgeGaps = ({ gaps, tok, tokLast }) => gaps.filter((g) => Math.abs(g.gap 
 test('B1 ★펼친 절 아래 여백이 전부 --ui-sec-body-pb — Effects(카드 있음)도 다른 절과 같다', async ({ page }) => {
   const errs = await scene(page);
   await openText(page);
-  await page.click('#txt-fx-add-btn').then(() => page.click('#txt-fx-menu [data-fx="reflect"]'));   // 카드가 있는 Effects — 옛 14px 자리
+  await addFx(page, 'txt', 'reflect');   // ★기대 바뀜(C7 넓은 판 · 13108 E1 — Effects 머리 [+] 걷음 → 몸 드롭다운 · grad _fx-add addFx/openFxBody · 탑 261208) — 옛 = #txt-fx-add-btn → [data-fx=reflect]   // 카드가 있는 Effects — 옛 14px 자리
   await expect(page.locator('#txt-fx-list'), '[전제] Effects 에 카드가 섰다').toBeAttached();
   const m = await readGaps(page);
   console.log('[B1] ' + JSON.stringify(m));
@@ -66,26 +69,31 @@ test('B1 ★펼친 절 아래 여백이 전부 --ui-sec-body-pb — Effects(카�
 test('B1b ★내장 양성대조 — Effects 카드 꼬리에 margin 을 심으면 판정이 그 절을 잡는다', async ({ page }) => {
   await scene(page);
   await openText(page);
-  await page.click('#txt-fx-add-btn').then(() => page.click('#txt-fx-menu [data-fx="reflect"]'));
+  await addFx(page, 'txt', 'reflect');   // ★기대 바뀜(C7 넓은 판 · 13108 E1 — Effects 머리 [+] 걷음 → 몸 드롭다운 · grad _fx-add addFx/openFxBody · 탑 261208) — 옛 = #txt-fx-add-btn → [data-fx=reflect]
   await expect(page.locator('#txt-fx-list')).toBeAttached();
   await page.evaluate(() => { const l = document.getElementById('txt-fx-list'); const last = l.lastElementChild || l; last.style.marginBottom = '17px'; });
   expect(judgeGaps(await readGaps(page)).join(' | '), '★꼬리 margin 을 못 잡는다 — B1 은 공짜 초록이다').toContain('effects=');
 });
 
+/* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3) — 태그 높이 = 부품 한 칸(#label-pill-height-number · Size 절 그대로) */
 test('R1 ★Body → Tag → Body — 태그 칸이 제 절(Appearance·Fill·Size)에 섰다 걷힌다(타입 바꿈 = 다시 그림)', async ({ page }) => {
   const errs = await scene(page);
   await openText(page);
-  const where = () => page.evaluate(() => Object.fromEntries(['label-radius-slider', 'label-bg-color', 'label-pill-height-slider', 'label-shape-pill']
+  /* ★기대 바뀜(표준 Appearance A3 · 현빈 261124 L-4/7) — 태그 모서리 = 숫자 칸 label-radius-number 하나(슬라이더 걷음) */
+  const where = () => page.evaluate(() => Object.fromEntries(['label-radius-number', 'label-bg-color', 'label-pill-height-number', 'label-shape-select']
     .map((id) => [id, document.getElementById(id)?.closest('.prop-section[data-sec]')?.dataset.sec ?? null])));
   expect(Object.values(await where()), '[전제] Body 엔 태그 칸 0').toEqual([null, null, null, null]);
+  await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · ad894f04b) — Type 띠(kind) = Component 탭
   await page.click('#type-section [data-cls="tb-label"]');
-  await expect(page.locator('#label-radius-slider')).toBeAttached();
-  expect(await where()).toEqual({ 'label-radius-slider': 'appearance', 'label-bg-color': 'fill', 'label-pill-height-slider': 'size', 'label-shape-pill': 'typography' });
+  await expect(page.locator('#label-radius-number')).toBeAttached();
+  expect(await where()).toEqual({ 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-pill-height-number': 'kind', 'label-shape-select': 'kind' });   // ★기대 바뀜(366 L · 현빈 12601 · f96e6b4d2) — 태그 높이 = 태그에만 있는 칸 → Kind   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style = Kind 절 «Style» 드롭다운 ·   // ★기대 바뀜(rpqa asks A8 · 지디 261128 «Tag Style = Appearance» — Tag 꼴 고르기 칩이 Typography 에서 Appearance 로)
   await expect(page.locator('#type-section [data-cls="tb-label"]'), '다시 그린 패널도 Tag 가 active').toHaveClass(/active/);
   /* a11y — 다시 그린 뒤 포커스가 누른 타입 단추에 있다. 양성대조: wireTypeSection 의 `…[data-cls=…]?.focus()` 를 지우면 빨강(포커스가 body) */
   expect(await page.evaluate(() => document.activeElement?.matches?.('#type-section [data-cls="tb-label"]') ?? false), '포커스가 Tag 단추로 돌아왔다').toBe(true);
+  await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · ad894f04b) — Type 띠(kind) = Component 탭
   await page.click('#type-section [data-cls="tb-body"]');
-  await expect(page.locator('#label-radius-slider')).toHaveCount(0);
-  await expect(page.locator('#panel-right .prop-section[data-sec="appearance"]'), 'Body 로 돌아가면 Appearance 절이 걷힌다').toHaveCount(0);
+  await expect(page.locator('#label-radius-number')).toHaveCount(0);
+  /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): A4 — Body 글에도 Appearance(Opacity 칸만)가 선다 ⇒ «절이 걷힌다» 가 아니라 «태그 모서리 칸이 걷힌다»(위 줄) + Opacity 칸만 남는다 */
+  await expect(page.locator('#panel-right .prop-section[data-sec="appearance"] #txt-opacity')).toHaveCount(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

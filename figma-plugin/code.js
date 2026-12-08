@@ -267,6 +267,8 @@ async function handleCommand(command, params) {
       return await convertToFrame(params);
     case "set_gradient":
       return await setGradient(params);
+    case "set_fills":
+      return await setFills(params);
     case "boolean_operation":
       return await booleanOperation(params);
     case "set_svg":
@@ -717,6 +719,10 @@ async function setStrokeColor(params) {
     nodeId,
     color: { r, g, b, a },
     strokeWeight,
+    sides,   // ★표준 Stroke 4-3(goditor 261124) — 선택: { top, right, bottom, left } → strokeTop/Right/Bottom/LeftWeight(면별) · 없으면 옛 동작
+    align,   // ★선택: 'INSIDE'|'CENTER'|'OUTSIDE' → strokeAlign(goditor CSS 테두리 = border-box = INSIDE) · 없으면 옛 동작
+    dashPattern,   // ★선택(goditor Stroke 점선 · 261124): [길이, 간격, …] → node.dashPattern · 없으면 옛 동작(실선)
+    strokeCap,     // ★선택(goditor Stroke 점 · 261124): 'NONE'|'ROUND'|'SQUARE' → node.strokeCap(점선 끝 · dotted = ROUND 로 둥근 점) · 없으면 옛 동작
   } = params || {};
 
   if (!nodeId) {
@@ -771,6 +777,18 @@ async function setStrokeColor(params) {
   // Set stroke weight if available
   if ("strokeWeight" in node) {
     node.strokeWeight = strokeWeightParsed;
+  }
+  if (sides && typeof sides === "object" && "strokeTopWeight" in node) {
+    for (const [k, prop] of [["top", "strokeTopWeight"], ["right", "strokeRightWeight"], ["bottom", "strokeBottomWeight"], ["left", "strokeLeftWeight"]]) {
+      const v = parseFloat(sides[k]);
+      if (!isNaN(v) && v >= 0) node[prop] = v;
+    }
+  }
+  if ((align === "INSIDE" || align === "CENTER" || align === "OUTSIDE") && "strokeAlign" in node) node.strokeAlign = align;
+  if ((strokeCap === "NONE" || strokeCap === "ROUND" || strokeCap === "SQUARE") && "strokeCap" in node) node.strokeCap = strokeCap;
+  if (Array.isArray(dashPattern) && "dashPattern" in node) {
+    const dp = dashPattern.map((v) => parseFloat(v)).filter((v) => !isNaN(v) && v >= 0);
+    if (dp.length === dashPattern.length) node.dashPattern = dp;
   }
 
   return {
@@ -4701,7 +4719,7 @@ async function batchExecute(params) {
 
 // Set node properties (visibility, lock, opacity)
 async function setNodeProperties(params) {
-  const { nodeId, visible, locked, opacity } = params || {};
+  const { nodeId, visible, locked, opacity, fillsVisible } = params || {};
 
   if (!nodeId) {
     throw new Error("Missing nodeId parameter");
@@ -4727,12 +4745,22 @@ async function setNodeProperties(params) {
     node.opacity = opacity;
   }
 
+  /* 고디터 표준 Fill 숨김(F7 · 지디 261124) — 노드가 아니라 «칠 페인트»마다 visible(Figma 의 Fill 눈과 같은 뜻 · 색·종류 그대로)
+     ⛔옛 플러그인은 이 인자를 모르고 조용히 버린다 → 돌려준 값에 fillsVisible 이 «없으면» 옛 플러그인(부르는 쪽이 경고) */
+  if (fillsVisible !== undefined) {
+    if (!("fills" in node) || !Array.isArray(node.fills)) {
+      throw new Error(`Node type ${node.type} does not support fills`);
+    }
+    node.fills = node.fills.map((f) => Object.assign({}, f, { visible: !!fillsVisible }));
+  }
+
   return {
     id: node.id,
     name: node.name,
     visible: node.visible,
     locked: node.locked,
-    opacity: "opacity" in node ? node.opacity : undefined
+    opacity: "opacity" in node ? node.opacity : undefined,
+    fillsVisible: ("fills" in node && Array.isArray(node.fills)) ? node.fills.every((f) => f.visible !== false) : undefined
   };
 }
 
@@ -4966,6 +4994,43 @@ async function setGradient(params) {
     name: node.name,
     fills: node.fills
   };
+}
+
+// 0.9.14 122 — 칠 여러 장을 한 번에(섹션 배경 메시 = SOLID 바탕 + GRADIENT_RADIAL 4). set_gradient 는 칠을 한 장으로 갈아 끼워 겹을 못 쌓는다.
+// 칠 = { type:'SOLID', color:{r,g,b,a?} } 또는 set_gradient 와 같은 { type:'GRADIENT_*', stops:[{position,color}], gradientTransform } · 배열 끝이 맨 위(Figma 그대로).
+// 하나라도 꼴이 틀리면 던지고 칠 손 0(반쯤 칠한 노드 없음).
+async function setFills(params) {
+  const { nodeId, paints } = params || {};
+  if (!nodeId) throw new Error("Missing nodeId parameter");
+  const node = await getNodeByIdSafe(nodeId);
+  if (!node) throw new Error(`Node not found with ID: ${nodeId}`);
+  if (!("fills" in node)) throw new Error(`Node type ${node.type} does not support fills`);
+  if (!Array.isArray(paints) || paints.length === 0) throw new Error("paints must be a non-empty array");
+  const rgb = (c) => {
+    if (!c || ![c.r, c.g, c.b].every((v) => typeof v === "number" && isFinite(v))) throw new Error("paint color needs numeric r,g,b");
+    return { r: c.r, g: c.g, b: c.b };
+  };
+  const GRAD = ["GRADIENT_LINEAR", "GRADIENT_RADIAL", "GRADIENT_ANGULAR", "GRADIENT_DIAMOND"];
+  const out = paints.map((p) => {
+    if (p && p.type === "SOLID") {
+      return { type: "SOLID", color: rgb(p.color), opacity: p.color.a !== undefined ? p.color.a : 1, visible: true, blendMode: "NORMAL" };
+    }
+    if (p && GRAD.includes(p.type)) {
+      if (!Array.isArray(p.stops) || p.stops.length < 2) throw new Error("Gradient requires at least 2 color stops");
+      const T = p.gradientTransform;
+      if (!Array.isArray(T) || T.length !== 2 || !T.every((r) => Array.isArray(r) && r.length === 3 && r.every((v) => typeof v === "number" && isFinite(v)))) {
+        throw new Error("gradientTransform must be [[a,b,c],[d,e,f]]");
+      }
+      return {
+        type: p.type,
+        gradientStops: p.stops.map((s) => ({ position: s.position, color: Object.assign(rgb(s.color), { a: s.color.a !== undefined ? s.color.a : 1 }) })),
+        gradientTransform: T, visible: true, opacity: 1, blendMode: "NORMAL",
+      };
+    }
+    throw new Error(`Unsupported paint type: ${p && p.type}`);
+  });
+  node.fills = out;
+  return { id: node.id, name: node.name, fills: node.fills };
 }
 
 // Boolean operation (union, subtract, intersect, exclude)

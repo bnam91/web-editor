@@ -8,6 +8,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 
 async function scene(page, grain) {
   await page.setViewportSize({ width: 1600, height: 1100 });
@@ -27,8 +28,8 @@ async function scene(page, grain) {
   const xy = await page.evaluate(() => { const e = document.getElementById('abG'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(xy[0], xy[1]);
   await page.evaluate(() => { if (!document.getElementById('asset-fx-add')) { window.selectBlock?.('abG'); window.showAssetProperties?.(document.getElementById('abG')); } });
-  await page.waitForFunction(() => !!document.querySelector('#asset-fx-add option[value="noise"]'), null, { timeout: 5000 });
-  await page.selectOption('#asset-fx-add', 'noise');
+  await page.waitForFunction(() => !!document.querySelector('#asset-fx-add option[value=\"noise\"]'), null, { timeout: 5000 });
+  await addFx(page, 'asset', 'noise');
   await page.waitForFunction(() => !!document.getElementById('asset-fxns-num'), null, { timeout: 5000 });
   if (!(await page.isVisible('#asset-fxns-num'))) await page.click('#asset-fxns-head');   // 카드 접혀 있으면 펼침
   await page.fill('#asset-fxns-num', String(grain)); await page.press('#asset-fxns-num', 'Enter');

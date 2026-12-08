@@ -82,7 +82,7 @@ test('D-ROUTE-1 ★배너를 넣은 «그 순간» 열리는 패널이 «배너 
     window.selectBlock(block.id);
     return {
       bannerFields: pb.querySelectorAll('[id^="bn2-"]').length,
-      hasVariant:   !!pb.querySelector('#bn2-variant-group'),
+      hasVariant:   !!pb.querySelector('#bn2-variant'),   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
       hasTextSize:  !!pb.querySelector('#txt-size-number'),
       name:         pb.querySelector('.prop-block-name')?.textContent || '(패널 없음)',
     };

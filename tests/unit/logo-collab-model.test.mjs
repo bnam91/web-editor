@@ -59,8 +59,7 @@ test('LM3 CSS 폴백 --collab-gap 의 px 와 COLLAB_GAP_DEFAULT 는 한 수다 (
 test('LM4 배선 잔존 — 패널 갯수 칸 · innerHTML 재작성 3자리 보존 · Figma 갈래 · 내보내기 HTML 제외', () => {
   const pa = read('js/props/prop-asset.js');
   assert.match(pa, /from '\.\.\/blocks\/logo-collab\.js'/, 'prop-asset 가 logo-collab 를 안 불러온다');
-  assert.match(pa, /id="asset-collab-count-slider" min="\$\{COLLAB_MIN\}" max="\$\{COLLAB_MAX\}"/, '갯수 slider 의 min/max 가 모델 상수가 아니다');
-  assert.match(pa, /id="asset-collab-count-num"/);
+  assert.match(pa, /layoutSlotNumberHTML\(\{ id: 'asset-collab-count-num',[^}]*min: COLLAB_MIN, max: COLLAB_MAX \}\)/, '갯수 칸의 min/max 가 모델 상수가 아니다');   // ★기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 std128-w7 261126)
   const ih = read('js/image-handling.js');
   /* ★줄 머리에서만 센다 — 주석 처리한 호출(// restoreAssetCollab…)을 «있다»로 세면 빠진 자리를 못 본다(음성대조에서 실제로 놓쳤다). */
   const cap = (ih.match(/^\s*const \w+ = captureAssetCollab\(ab\);/gm) || []).length;

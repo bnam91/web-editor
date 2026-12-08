@@ -11,6 +11,7 @@
  * ⛔화면 px 를 상수와 견주지 않는다(dom-screen-px-census) — 사각형끼리만 비교한다. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 const { addKind } = require('./_block-roster-294.js');
 
 const GAP = { cls: 'gap-block', entry: 'addGapBlock' };
@@ -100,7 +101,7 @@ test('S4 겹침 0 — 절 머리끼리 안 겹치고 패널 안 · 제목 글자
     const outside = heads.filter((h) => h.left < P.left - 0.5 || h.right > P.right + 0.5).length;
     return { n: heads.length, overlap, outside, small: fs.filter((v) => v < minFs).length };
   });
-  expect(r.n, '[전제] 브릿지 절 셋').toBe(3);
+  expect(r.n, '[전제] 브릿지 절 다섯').toBe(5);   /* ★기대 바뀜(dev 표준 A4 Appearance + 234 IAL Position · dev-af merge) — 재는 것(겹침·패널 밖·글자 크기) 무변 */
   expect(r.overlap, '★절 머리 겹침').toEqual([]);
   expect(r.outside, '★패널 밖 절 머리').toBe(0);
   expect(r.small, '★--ui-fs-10 보다 작은 제목').toBe(0);
@@ -150,7 +151,8 @@ test('S6 몸 아래 여백 = --ui-sec-body-pb 하나 — 숨은 꼬리는 건너
   /* ★보이는 몸이 없는 절(gap null — 예 접힌 Template 폼)은 S7 의 몫(아래 여백 0 · 9391 실측 blk-tpl-section pb 0). ⑶ 꼬리(지디 261123)로 Template 이 «끝 절»이 아니게 되어 여기 들어왔다 */
   for (const x of g.filter((y) => y.gap !== null)) expect(Math.abs(x.gap - pb), `★${x.id} 몸 아래 틈 ${x.gap} ≠ pb ${pb}`).toBeLessThanOrEqual(0.5);
   /* 양성대조 — 꼬리 줄의 margin 을 되살리면(=고치기 전) 틈이 pb 보다 커진다: 이 칸이 무엇을 잰다 */
-  await page.addStyleTag({ content: '.prop-sec-body > .prop-row { margin-bottom: var(--ui-space-2) !important; }' });
+  /* ★기대 바뀜(표준 부품 · 탑 통합 261125): 끝 줄 margin 이 부품(.ui-layout · .ui-appearance) 겉에 있다 → 되살릴 자리에 부품도 */
+  await page.addStyleTag({ content: '.prop-sec-body > .prop-row, .prop-sec-body > .ui-layout, .prop-sec-body > .ui-appearance { margin-bottom: var(--ui-space-2) !important; }' });
   /* ★기대 그대로 · 잴 자리만(261123): Size 는 Layout 묶음(f3c48611a · Q1) 안 조각 — bottomGaps 가 재는 줄은 묶음(psec-size-group) */
   const bad = (await bottomGaps(page)).find((x) => x.id === 'psec-size-group');
   expect(bad.gap - pb, '[양성대조] margin 을 되살렸는데 틈이 그대로다').toBeGreaterThan(0.5);
@@ -197,11 +199,11 @@ test('S8 옛 접기 기억이 있어도 Effects 에 효과 추가 → 새 카드
       renderPanel(ab, { sections: [sec('size', '<div class="prop-row"><input type="number" id="__sz"></div>'), sec('effects', p.body, { headTools: p.headTools, id: p.id })] });
       window.wireFxSection(ab, 'asset', draw); };
     draw();
-    return [...document.querySelectorAll('#asset-fx-add option')].map((o) => o.value).filter(Boolean);
+    return [...document.querySelectorAll('#asset-fx-add option[value]:not([value=""])')].map((o) => o.value).filter(Boolean);
   }, r.id);
   expect(opts.length, '[전제] 더할 효과가 있다').toBeGreaterThanOrEqual(1);
   await expect(page.locator('#psec-size-body'), '[전제] 옛 접기 기억이 절을 숨기지 않는다').toBeVisible();
-  await page.selectOption('#asset-fx-add', opts[0]);
+  await addFx(page, 'asset', opts[0]);
   await expect(page.locator('#asset-fx-section-body'), '★효과를 더했는데 Effects 몸이 안 보인다').toBeVisible();
   await expect(page.locator('#asset-fx-list > *').last(), '★새 카드가 안 보인다').toBeVisible();
   expect(errs, errs.join(' | ')).toEqual([]);

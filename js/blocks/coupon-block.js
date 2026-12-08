@@ -66,6 +66,8 @@
 import { insertAfterSelected, genId, keepFreePos, showNoSelectionHint } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
 import { paint } from './coupon-geometry.js';
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 /* ★허용값 명부·프리셋 명부는 ★한 자리다 — ★js/blocks/coupon-presets.js (2026-10-08).
    ⛔여기에 리터럴 배열을 ★되살리지 마라: 그 순간 명부가 둘이 되고 프리셋이 ★조용히 떨어진다.
    ★그 합침을 재는 자 = tests/unit/coupon-presets.test.mjs C-P6. */
@@ -189,6 +191,7 @@ function _cpnState(block) {
   return {
     cw: _num(block, 'cw', D.cw), ch: _num(block, 'ch', D.ch),
     radius: clampCoupon(_num(block, 'radius', D.radius), COUPON_LIMITS.radius),
+    corners: readCorners(block?.dataset, 'radius', block?.dataset?.radius)?.map((v) => clampCoupon(v, COUPON_LIMITS.radius)) || null,   // 모서리 따로(7-3) — 켰을 때만
     bgKind: COUPON_ENUMS.bgKind.includes(block?.dataset?.bgKind) ? block.dataset.bgKind : D.bgKind,
     canvasCol: _col(block, 'canvasCol', D.canvasCol),
     bodyCol: _col(block, 'bodyCol', D.bodyCol),
@@ -352,6 +355,7 @@ function _cpnScopeIds(svg, blockId) {
 function renderCouponBlock(block) {
   if (!block) return;
   const st = _cpnState(block);
+  if (block.dataset?.fillHidden === '1') st.bodyCol = 'transparent';   // F6-2 숨김(키 = props/_fill-section setFillHiddenKey · import 0 = 하네스 단독 적재) — 칠만 안 함 · 색 키 그대로 · _cpnState 는 순수 읽기(패널도 읽음)라 그리는 자리에서만
   const boxW = clampCoupon(_num(block, 'width', COUPON_DEFAULTS.width), COUPON_LIMITS.width);
   const boxH = _cpnBoxH(block, boxW);
 

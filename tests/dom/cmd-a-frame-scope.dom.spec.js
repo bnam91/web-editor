@@ -211,7 +211,7 @@ test('A3 ⌘A 두 번 = 같은 범위', async ({ page }) => {
 test('A4 안쪽 프레임에 들어가 있으면 그 안쪽만', async ({ page }) => {
   const ids = await scene(page);
   await enterByKid(page, ids);
-  await clickOn(page, ids.G, { dbl: true, fx: 0.5, fy: 0.9 });
+  await clickOn(page, ids.G, { dbl: true, fx: 0.5, fy: 0.45 });   // ★76행 리뷰3 ④(508aca91c) — G 는 F 보다 길어 아래가 F 밖(잘림)이다 · 옛 0.9 는 숨은 스크롤(F scrollTop 166)로만 보였다 · 지금 보이는 바닥 597 < 옛 점 672 ⇒ 보이는 여백(0.45)을 누른다 · 기대 그대로
   await page.waitForFunction((id) => window._enteredFrame?.id === id, ids.G);
   await cmd(page, 'a');
   expect(await leafSel(page, ids)).toEqual(['K3']);
@@ -219,10 +219,22 @@ test('A4 안쪽 프레임에 들어가 있으면 그 안쪽만', async ({ page }
 test('A5 프레임 안에서 안쪽 프레임을 고르고 ⌘A = 바깥 프레임 안 전부', async ({ page }) => {
   const ids = await scene(page);
   await enterByKid(page, ids);
-  await clickOn(page, ids.G, { fx: 0.5, fy: 0.9 });
+  await clickOn(page, ids.G, { fx: 0.5, fy: 0.45 });   // ★76행 리뷰3 ④(508aca91c) — G 는 F 보다 길어 아래가 F 밖(잘림)이다 · 옛 0.9 는 숨은 스크롤(F scrollTop 166)로만 보였다 · 지금 보이는 바닥 597 < 옛 점 672 ⇒ 보이는 여백(0.45)을 누른다 · 기대 그대로
   await page.waitForFunction((id) => document.getElementById(id).classList.contains('selected') && !document.getElementById(id).querySelector('.selected'), ids.G);
   await cmd(page, 'a');
   expect(await leafSel(page, ids)).toEqual(['K1', 'K2', 'K3']);
+});
+test('A5c [지킴] 잘린 곳을 누르면 안 잡힌다 — G 의 F 밖(잘린) 점 0.9 = G 안 골라짐(Figma 꼴 · 결함 가림 아님)', async ({ page }) => {
+  const ids = await scene(page);
+  await enterByKid(page, ids);
+  await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), ids.G);
+  await settled(page, ids.G);
+  const q = await pt(page, ids.G, 0.5, 0.9);
+  const fb = await page.evaluate((id) => document.getElementById(id).getBoundingClientRect().bottom, ids.F);
+  expect(q.y > fb, `[전제] 옛 점 y ${Math.round(q.y)} 이 F 보이는 바닥 ${Math.round(fb)} 밖(잘림)`).toBe(true);
+  await page.mouse.click(q.x, q.y);
+  await settled(page, ids.F);
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), ids.G), '잘린 점 = G 안 잡힘').toBe(false);
 });
 test('A6 프레임 안 글자에 밖 글자가 섞여 골라졌으면 «안»이 아니다 = 전과 같음', async ({ page }) => {
   const ids = await scene(page);

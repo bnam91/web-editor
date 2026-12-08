@@ -97,23 +97,24 @@ test('G2 ★내장 양성대조 — 뒤집은 순서·틀린 제목 표로 재�
   const panel = await readPanel(page);
   /* ★기대 바뀜(RP-PRD-PREEXIST-FAIL-01 · 261121) — ⑴ '__group' = 읽개(readPanel)가 Layout 묶음 머리에 붙이는 표식(750b9fae6 · 판정기도 절에서 뺀다) ⇒ 여기서도 뺀다
      ⑵ 블록 «Template» 절(c5686f5a7 · Q37 · 현빈 GO 261120)이 모든 블럭 패널 끝에 붙는다 */
-  expect(panel.secs.filter((s) => s.sec && s.sec !== '__group').map((s) => s.sec), '[전제] 브릿지 = Size·Fill·Tail·Template').toEqual(['size', 'fill', 'template', 'special']);   // ★기대 바뀜(지디 261123 ⑶ⓑ · 정본 v1 꼬리 Templates → [Special])
+  expect(panel.secs.filter((s) => s.sec && s.sec !== '__group').map((s) => s.sec), '[전제] 브릿지 = Position·Size·Fill·Appearance·Tail·Template').toEqual(['position', 'size', 'fill', 'appearance', 'special', 'template']);   // ★기대 바뀜(S5 · 정본 v1.1 꼬리 = effects→special→template→export · 블럭 고유 절이 Templates 앞 · QA g1#18 · 지디 판정서 11-29) · ★기대 바뀜(dev 표준 A4 Appearance + 234 IAL Position 절 · dev-af merge)
   expect(judgePanel(panel, SPEC), '[전제] 정본으론 통과').toEqual([]);
   expect(judgePanel(panel, SPEC, [...SPEC.SECTION_ORDER].reverse()).join(' | '), '★뒤집은 순서를 못 잡는다').toContain('순서 위반');
   const wrongTitles = { ...SPEC, SECTION_TITLE: { ...SPEC.SECTION_TITLE, size: 'Dimensions' } };
   expect(judgePanel(panel, wrongTitles).join(' | '), '★틀린 제목을 못 잡는다').toContain('제목 불일치');
   const dup = { ...panel, secs: [...panel.secs, panel.secs.find((s) => s.sec === 'size')] };
   expect(judgePanel(dup, SPEC).join(' | '), '★중복을 못 잡는다').toContain('중복 절');
-  // ★소유 — 진짜 DOM 에서 색 필드 절을 effects 로 바꾼 가짜 렌더(순서·제목은 정본 그대로 맞춰 «소유»만 틀리게)
-  await page.evaluate(() => { const s = document.getElementById('psec-fill'); s.dataset.sec = 'effects'; s.querySelector(':scope > .prop-sec-head .prop-sec-title-text').textContent = 'Effects'; });
+  // ★소유 — 진짜 DOM 에서 색 필드 절을 stroke 로 바꾼 가짜 렌더(순서·제목은 정본 그대로 맞춰 «소유»만 틀리게)
+  // ★기대 바뀜(P-2 v1) — 옛 가짜 = effects 였으나 v1 에선 effects 가 appearance 뒤라 «순서 위반»도 났다 ⇒ fill 자리에서 순서가 맞는 stroke(Fill → Stroke → Appearance)
+  await page.evaluate(() => { const s = document.getElementById('psec-fill'); s.dataset.sec = 'stroke'; s.querySelector(':scope > .prop-sec-head .prop-sec-title-text').textContent = 'Stroke'; });
   const moved = await readPanel(page);
-  expect(moved.secs.find((s) => s.sec === 'effects')?.controls.length, '[전제] 색 컨트롤이 effects 절로 갔다').toBeGreaterThan(0);
+  expect(moved.secs.find((s) => s.sec === 'stroke')?.controls.length, '[전제] 색 컨트롤이 stroke 절로 갔다').toBeGreaterThan(0);
   const v = judgePanel(moved, SPEC);
-  expect(v.join(' | '), '★색 필드가 effects 절에 있는데 못 잡는다').toContain('소유 위반: brg-color');
+  expect(v.join(' | '), '★색 필드가 stroke 절에 있는데 못 잡는다').toContain('소유 위반: brg-color');
   expect(v.filter((x) => !x.startsWith('소유 위반')), '[전제] 소유 «만» 틀린 가짜다').toEqual([]);
 });
 
-test('G2b ★순서 예외 — 섹션 패널만 Fill 이 머리 바로 아래(_section-spec SECTION_ORDER_EXCEPT · 현빈 261118 D5 ①) · 다른 패널은 전역 순서', async ({ page }) => {
+test('G2b ★순서 예외 — 섹션 패널 = Layout 묶음 안 Alignment(layout)가 Size 위 · Fill 은 전역 자리(현빈 261123 «섹션도 예외없이 layout 다음 fill» · D5 걷음) · 다른 패널은 전역 순서', async ({ page }) => {
   await scene(page);
   await page.evaluate(MANUAL.section);
   await page.waitForFunction(() => !!document.getElementById('sec-height-value') && !!document.querySelector('#panel-right .panel-body .prop-section[data-sec="fill"]'));
@@ -123,7 +124,10 @@ test('G2b ★순서 예외 — 섹션 패널만 Fill 이 머리 바로 아래(_s
   const keys = panel.secs.filter((s) => s.sec && s.sec !== '__group' && s.sec !== 'kind').map((s) => s.sec);
   expect(panel.order, '[전제] 섹션 패널 = 예외 이름 section').toBe('section');
   expect(keys, '★순서 = 예외표 몫의 부분열').toEqual(SPEC.sectionOrderFor('section').filter((k) => keys.includes(k)));
-  expect(keys[0], '★Fill 이 첫 절(예외표 first)').toBe(SPEC.SECTION_ORDER_EXCEPT.section.first[0]);
+  /* ★기대 바뀜(현빈 261123 «섹션도 예외없이 일단 layout 다음 fill» — 11-18 D5 «Fill 첫 절» 걷음) · 남은 섹션 예외 = before(layout → size) */
+  expect(keys.indexOf('layout'), '★Alignment(layout)이 Size 앞').toBeLessThan(keys.indexOf('size'));
+  expect(keys.indexOf('padding'), '★Layout 묶음(정렬·크기·여백)이 Fill 앞').toBeLessThan(keys.indexOf('fill'));
+  expect(SPEC.SECTION_ORDER_EXCEPT.section.first, '★섹션 «Fill 맨 앞» 예외가 되살아났다').toBeUndefined();
   expect(judgePanel(panel, SPEC), '정본(예외표)으론 통과').toEqual([]);
   expect(judgePanel(panel, SPEC, SPEC.SECTION_ORDER).join(' | '), '★양성대조 — 전역 순서로 재면 순서 위반').toContain('순서 위반');
   const r = await openKind(page, { cls: 'bridge-block', entry: 'addBridgeBlock' });
@@ -167,7 +171,7 @@ test('G6 반복 항목 카드는 Content 안에서만 판정 밖 — 같은 카�
   expect(judgePanel(await readPanel(page), SPEC), '[양성대조] Content 밖 카드는 판정').toEqual(['소유 위반: cmp-card-0-bg-color 는 fill 절 속성인데 size 절에 있다']);
   // 그 절을 Content 로(data-sec·제목만 — 순서는 content < fill < special 이라 정본 부분열) ⇒ 카드 안이라 판정 밖
   /* ★기대 바뀜(RP-PRD-PREEXIST-FAIL-01 · 261121) — Size 는 Layout 묶음(Q2 · 현빈 GO 261120) 안 몸(.prop-sec-part[data-sec=size] · 몸 #psec-size-body · 제목 = data-title)이다 — 그 몸을 Content 로 바꾼 가짜 */
-  await page.evaluate(() => { const s = document.getElementById('psec-size-body').closest('[data-sec]'); s.dataset.sec = 'content'; s.dataset.title = 'Content'; });
+  await page.evaluate(() => { document.getElementById('psec-position')?.remove(); const s = document.getElementById('psec-size-body').closest('[data-sec]'); s.dataset.sec = 'content'; s.dataset.title = 'Content'; });   /* ★기대 바뀜(234 · a1081c34d) — 브릿지에 Position 절(content < position < size)이 생겨 «Size → Content» 가짜가 순서 위반이 됨 → 가짜에서 Position 절도 뺀다(재는 것 = Content 안 카드 판정 밖 · 그대로) */
   expect(judgePanel(await readPanel(page), SPEC), '★Content 안 항목 카드인데 빨갛다').toEqual([]);
 });
 
@@ -179,7 +183,7 @@ test('G7 simple-card 꼴 항목 카드([data-card-index] · id 없는 칸) — C
   const red = judgePanel(await readPanel(page), SPEC);
   expect(red, '[양성대조] Size 절의 카드는 판정 — 색 칸 소유 위반 1건').toEqual(['소유 위반: card-index 0 color 는 fill 절 속성인데 size 절에 있다']);
   /* ★기대 바뀜(RP-PRD-PREEXIST-FAIL-01 · 261121) — Size 는 Layout 묶음(Q2 · 현빈 GO 261120) 안 몸(.prop-sec-part[data-sec=size] · 몸 #psec-size-body · 제목 = data-title)이다 — 그 몸을 Content 로 바꾼 가짜 */
-  await page.evaluate(() => { const s = document.getElementById('psec-size-body').closest('[data-sec]'); s.dataset.sec = 'content'; s.dataset.title = 'Content'; });
+  await page.evaluate(() => { document.getElementById('psec-position')?.remove(); const s = document.getElementById('psec-size-body').closest('[data-sec]'); s.dataset.sec = 'content'; s.dataset.title = 'Content'; });   /* ★기대 바뀜(234 · a1081c34d) — 브릿지에 Position 절(content < position < size)이 생겨 «Size → Content» 가짜가 순서 위반이 됨 → 가짜에서 Position 절도 뺀다(재는 것 = Content 안 카드 판정 밖 · 그대로) */
   expect(judgePanel(await readPanel(page), SPEC), '★Content 안 simple-card 항목 칸인데 빨갛다').toEqual([]);
 });
 
@@ -229,7 +233,41 @@ test('G3 접기 없음 — 머리를 눌러도 그대로 · 옛 접기 저장이
   await page.waitForFunction(() => typeof window.rebindAll === 'function' && typeof window.groupSelectedBlocks === 'function', null, { timeout: 20000 });
   await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection(); const sec = c.querySelector('.section-block'); window.__secEl = () => sec; });
   await openKind(page, { cls: 'bridge-block', entry: 'addBridgeBlock' });
-  await expect(page.locator('#brg-h-slider'), '[전제] 브릿지 패널').toBeAttached();
+  await expect(page.locator('#brg-h-number'), '[전제] 브릿지 패널').toBeAttached();
   await expect(body('size'), '★옛 접기 저장이 절을 숨겼다').toBeVisible();
   await expect(body('fill'), '★옛 접기 저장이 절을 숨겼다').toBeVisible();
+});
+
+/* G3 ★소리 없는 잘림 0(QA dev37 261123 치명 5 — 칸 넷짜리 줄이 줄 폭 183 을 넘어 .prop-row overflow:hidden 에 잘림: 슬라이드 칸 ✕ · W·H 의 H · 페이지 거터 · 캔버스 그라데이션).
+ * 판정 = 보이는 .prop-row 마다 scrollWidth ≤ clientWidth · 분모 = G1 과 같은 로스터 + 수동 입구(기본 상태). 양성대조 = G3b. */
+const clippedRows = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right .panel-body .prop-row')]
+  .filter((r) => r.getClientRects().length && getComputedStyle(r).visibility !== 'hidden' && r.scrollWidth > r.clientWidth)
+  .map((r) => `${r.closest('.prop-section')?.dataset.sec || '?'}›${(r.querySelector('.prop-label')?.textContent || r.id || r.className).trim().slice(0, 16)} sw${r.scrollWidth}>cw${r.clientWidth}`));
+test('G3 보이는 .prop-row 가 잘리지 않는다(scrollWidth ≤ clientWidth) — 전 패널', async ({ page }) => {
+  const errs = await scene(page);
+  const roster = await resolveRoster(page);
+  const fails = []; let judged = 0;
+  for (const kind of roster) {
+    if (!kind.entryOk) continue;
+    const r = await openKind(page, kind);
+    if (r.err) continue;
+    judged++; for (const b of await clippedRows(page)) fails.push(`${kind.cls}: ${b}`);
+  }
+  for (const [name, open] of Object.entries(MANUAL)) {
+    if (!open) continue;
+    await page.evaluate(open); judged++;
+    for (const b of await clippedRows(page)) fails.push(`${name}: ${b}`);
+  }
+  expect(judged, '[전제] 로스터 + 수동 입구를 다 쟀다').toBeGreaterThan(30);
+  expect(fails).toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+test('G3b ★양성대조 — 칸 넷짜리 줄을 넣으면 G3 판정이 잡는다(잘린 줄 1)', async ({ page }) => {
+  await scene(page);
+  const r = await openKind(page, { cls: 'bridge-block', entry: 'addBridgeBlock' });
+  expect(r.err, '[전제] 브릿지를 넣었다').toBeUndefined();
+  expect(await clippedRows(page), '[전제] 정본 패널은 잘림 0').toEqual([]);
+  await page.evaluate(() => { const body = document.querySelector('#panel-right .panel-body .prop-section[data-sec] > .prop-sec-body');
+    body.insertAdjacentHTML('beforeend', '<div class="prop-row" id="g3b-wide"><span class="prop-label">W</span><input type="number" class="prop-number"><span class="prop-label" style="width:56px">H</span><input type="number" class="prop-number"><input type="number" class="prop-number"></div>'); });
+  expect((await clippedRows(page)).join(' | '), '★넘친 줄을 못 잡는다').toMatch(/›W sw\d+>cw\d+/);   // 넣은 줄 = 라벨 W · H 라벨은 인라인 56 이라 둘째 라벨 규칙이 못 줄임
 });

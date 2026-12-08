@@ -52,7 +52,7 @@ function enterPreview() {
     inner.style.gap = gap + 'px';
     inner.setAttribute('style', inner.getAttribute('style') + ';--inv-zoom:1;' + presetVars);
 
-    inner.innerHTML = page.canvas || '';
+    inner.innerHTML = window.sanitizeCanvasHtml(page.canvas || '');   // SEC r1 F1 — 미리보기도 열기 정리기를 지난다
     // Documents(cert-block) — 미리보기도 출력 규칙(R1): 빈 용지 빼고 다시 배치 · 전부 비면 숨김(편집 화면·저장본 무변)
     inner.querySelectorAll('.cert-block').forEach((b) => window.renderCertBlock?.(b, { forOutput: true, showSamples: true }));
 
@@ -161,10 +161,8 @@ function enterPreview() {
 
 /* 가로 미리보기 «고른 섹션» 표시 — 미리보기 DOM 은 page.canvas 로 다시 지은 버릴 사본(저장 0)이라 인라인 테두리로 둔다(편집 .selected 클래스·CSS 를 빌리지 않음). */
 function _hzSelectSection(sec) {
-  document.querySelectorAll('#preview-content .section-block[data-pv-selected]').forEach(s => { delete s.dataset.pvSelected; s.style.outline = s.style.outlineOffset = ''; });
-  sec.dataset.pvSelected = '1';
-  sec.style.outline = '2px solid var(--ui-accent-primary)';
-  sec.style.outlineOffset = '-2px';
+  document.querySelectorAll('#preview-content .section-block[data-pv-selected]').forEach(s => { delete s.dataset.pvSelected; });
+  sec.dataset.pvSelected = '1';   // 그림 = css/editor-extra.css «미리보기 고른 섹션» ::after 덮개(콘텐츠 위 · 화면 두께 고정 --pv-inv) — 71 곁(현빈 261126 «피그마/피그크래프트 기준»)
 }
 
 /* 미리보기 섹션 id = page.canvas 문자열의 그 id(편집 캔버스와 같은 id) — exitPreview 가 미리보기를 비운 뒤라 getElementById 는 캔버스 것 하나다. */
@@ -458,7 +456,7 @@ function _renderSBSPanel(side, pageIdx, presetVars) {
   inner.className = 'preview-page-inner';
   inner.style.gap = gap + 'px';
   inner.setAttribute('style', (inner.getAttribute('style') || '') + ';--inv-zoom:1;' + presetVars);
-  inner.innerHTML = page.canvas || '';
+  inner.innerHTML = window.sanitizeCanvasHtml(page.canvas || '');   // SEC r1 F1 — 미리보기도 열기 정리기를 지난다
   inner.querySelectorAll('.cert-block').forEach((b) => window.renderCertBlock?.(b, { forOutput: true, showSamples: true }));   // Documents 출력 규칙(R1) — 나란히 보기도 같게
 
   block.appendChild(inner);
@@ -514,6 +512,7 @@ function _applyPreviewZoom() {
     content.style.transform       = _previewHz ? '' : `scale(${z})`;
     content.style.transformOrigin = _previewHz ? '' : 'top center';
     content.querySelectorAll('.preview-page-inner').forEach(el => { el.style.zoom = _previewHz ? String(z) : ''; });
+    content.style.setProperty('--pv-inv', String(1 / (z || 1)));   // 71 곁 — 고른 섹션 테두리를 배율과 무관한 화면 두께로(가로 = 줄 zoom · 세로 = 통째 scale 둘 다 z)
     _hzEdgeRoom();
   }
   const zd = document.getElementById('preview-zoom-display');

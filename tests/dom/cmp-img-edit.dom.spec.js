@@ -262,14 +262,15 @@ test('E9 문(MCP/AI) — cols 교체 뒤 imgX/imgY/imgScale 생존 · 범위 밖
   const errs = await setup(page);
   const r = await page.evaluate(() => {
     const b = document.getElementById(window.__bid);
+    const src1 = window.getComparisonCols(b.dataset)[1].rows[0].imgSrc;   // 0.9.13 96 — 그림 있는 칸에 imgSrc 없는 그림 칸 = 거절(그림 지움 막음) · 이 시험은 클램프·명부를 재니 그 칸 그림을 같이 보낸다
     const cols = window.getComparisonCols(b.dataset);
     Object.assign(cols[0].rows[0], { imgX: 12, imgY: 34, imgScale: 220 });
     window.setComparisonCols(b, cols);
     const res = window.updateComparisonBlock(b.id, { cols: window.getComparisonCols(b.dataset) });
     const kept = window.getComparisonCols(b.dataset)[0].rows[0];
-    const res2 = window.updateComparisonBlock(b.id, { columnPatch: [{ index: 1, rows: [{ type: 'image', imgSrc: '', imgX: 150, imgScale: 50 }] }] });
+    const res2 = window.updateComparisonBlock(b.id, { columnPatch: [{ index: 1, rows: [{ type: 'image', imgSrc: src1, imgX: 150, imgScale: 50 }] }] });
     const clamped = window.getComparisonCols(b.dataset)[1].rows[0];
-    const res3 = window.updateComparisonBlock(b.id, { columnPatch: [{ index: 1, rows: [{ type: 'image', imgSrc: '', imgX: 'abc' }] }] });
+    const res3 = window.updateComparisonBlock(b.id, { columnPatch: [{ index: 1, rows: [{ type: 'image', imgSrc: src1, imgX: 'abc' }] }] });
     return { ok: res.ok, kept: [kept.imgX, kept.imgY, kept.imgScale], ok2: res2.ok, clamped: [clamped.imgX, clamped.imgScale], ok3: res3.ok, code3: res3.code };
   });
   expect(r.ok, 'cols 교체 ok').toBe(true);

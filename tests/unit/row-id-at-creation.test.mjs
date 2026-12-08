@@ -117,6 +117,7 @@ const ROSTER = {
      2026-09-22 까지 id 를 «안» 주던 마지막 한 자리다(30 중 1). */
   'js/panels/layer-panel-items.js': ['r'],
   'js/panels/template-system.js':  ['row', 'row'],
+  'js/overlay-float.js':           ['row'],   // 0.9.13 225행 — IAL 끌 때 띄우며 걷은 빈 행을 껍데기로 되살림(_rowFromShell) · 만들 때 id
   'js/shape-frame.js':             ['row'],
 };
 

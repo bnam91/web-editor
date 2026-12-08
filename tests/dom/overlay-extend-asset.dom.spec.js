@@ -66,6 +66,8 @@ const COLOR_PICKER_STUB = `
   export const formatHex6 = (v) => String(v ?? '');
   export const alphaFromText = () => null;
   export const noticeAlphaText = () => {};
+  export const colorFieldHTML = () => '';   // 1642 ⑥ — 페이지 가이드 색칸 = 표준 colorField(이 스펙은 기하만 · 더블)
+  export const wireColorField = () => null;
 `;
 
 const STUBS = { '/js/globals.js': GLOBALS_STUB, '/js/canvas-contrast.js': CANVAS_CONTRAST_STUB, '/js/props/color-picker.js': COLOR_PICKER_STUB };
@@ -84,7 +86,7 @@ function blocksCss(oldZIndex) {
     throw new Error('★음성대조 치환 앵커를 못 찾음 — editor-blocks.css 의 오버레이 z-index 선택자가 바뀌었으면 여기도 고쳐라');
   }
   return BLOCKS_CSS.replace(NEW_ZIDX_SELECTOR, OLD_ZIDX_SELECTOR)
-                   .replace('z-index: 80 !important;', 'z-index: 80;');
+                   .replace('z-index: var(--ovz, 80) !important;', 'z-index: var(--ovz, 80);');   // 371 — 80 은 --ovz 기본값(층 올린 흐름이 없으면 그대로 80)
 }
 
 function harness({ oldZIndex = false } = {}) {
@@ -445,7 +447,8 @@ test('A9 ★떠 있을 때만 패널에 X/Y 두 칸이 나오고, 그 칸이 좌
     return { beforeHtml, html, seeded, moved, afterErase, restored: xN.value };
   });
   expect(errs, `페이지 에러: ${errs.join(' | ')}`).toEqual([]);
-  expect(r.beforeHtml, '오토레이아웃 상태에서도 좌표칸을 냈다 — 그때는 뜻이 없는 값이다').toBe('');
+  /* ★2026-11-24 기대 바뀜 — 표준 Position 6-2(현빈 확정 · 0.9.14 73행 P2): 흐름 안 X/Y = «있음 + disabled»(숨김 아님) — 흐름에선 «쓸 수 있는» 좌표칸이 아니라 disabled 칸이다 */
+  expect(/data-pos-flow="1"/.test(r.beforeHtml) && /id="asset-x-number"/.test(r.beforeHtml) && !/id="asset-x-number"[^>]*disabled/.test(r.beforeHtml), '오토레이아웃 상태 = 좌표칸 있음 · disabled 0').toBe(true);   // ★기대 바뀜(C7 ③ · 현빈 13320 · 탑 줄 거리 ③ · pos db2e0a850): 흐름 안 X/Y = 기본 활성(disabled 0 · 값 넣으면 IAL 켜짐)
   expect(r.html).toContain('id="asset-x-number"');
   expect(r.html).toContain('id="asset-y-number"');
   expect(r.seeded.x, '현재 좌표로 씨를 안 뿌렸다').not.toBe('');

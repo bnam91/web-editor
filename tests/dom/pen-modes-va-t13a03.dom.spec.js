@@ -8,6 +8,7 @@
  *   M7 펜 벡터 더블클릭 → 앵커 편집
  *   M8 펜 그리는 중 맨 V(진짜 키 · 공용 명부 js/tool-modes.js → 펜 출구) → 확정 + 펜 끔(선택 커서) · 에셋 메뉴·편집 아님
  *     양성대조(_patches/T13A03-CTL3-v.patch): registerToolModeExit('pen') 줄을 빼면 M8 빨강.
+ *   M9 펜 그리는 중 Enter(진짜 키) → 확정 + 펜 끔(선택 커서) — FigCraft keys.rs:11-14 · pen.rs:263 pen_enter = Move 도구로(시트 PEN-ENTER-STAYS-PEN-MODE-01 · 미카사 16판) · [지킴] 앵커 1 Enter = 안내 + 펜 그대로
  *   양성대조(_patches/T13A03-CTL.patch): editor.js 문맥 A 줄 · 바깥 누르기 리스너 · 더블클릭 · 출구의 확정을 빼면 M1·M2·M3·M6·M7 빨강 · M4·M5 초록.
  *   키·마우스 = 진짜 입력. ⛔고정 대기 0. */
 const { test, expect } = require('@playwright/test');
@@ -125,5 +126,21 @@ test('M8 펜 그리는 중 맨 V — 확정 + 펜 끔(선택 커서)', async ({ 
   await drawThree(page, sr);
   await page.keyboard.press('v');
   expect(await st(page)).toEqual({ pen: false, edit: false, asset: false, vec: 1, penVec: 1 });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('M9 펜 그리는 중 Enter — 확정 + 펜 끔(선택 커서) · [지킴] 앵커 1 이면 안내 + 펜 그대로', async ({ page }) => {
+  const { errs, sr } = await setup(page);
+  await drawThree(page, sr);
+  await page.evaluate(() => { window.__toasts = []; const o = window.showToast; window.showToast = (m, ...a) => { window.__toasts.push(String(m)); return o?.(m, ...a); }; });
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.__toasts), '★17판 곁 — Enter 안내 = 하나 · «유지 중» 아님').toEqual(['🖊 패스 생성']);
+  await expect.poll(() => st(page), '★Enter = 벡터 1 확정 + 펜 끔(옛 = 펜 켜진 채 «펜툴 유지 중»)').toEqual({ pen: false, edit: false, asset: false, vec: 1, penVec: 1 });
+  await page.mouse.move(sr.left + sr.width * 0.5, sr.top + sr.height * 0.8);
+  await page.keyboard.press('p');
+  await expect.poll(() => st(page).then((s) => s.pen), '[전제] 다시 펜').toBe(true);
+  await page.mouse.click(sr.left + sr.width * 0.3, sr.top + sr.height * 0.8);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => st(page).then((s) => [s.pen, s.vec]), '[지킴] 앵커 1 Enter = 패스 안 만듦 · 펜 그대로').toEqual([true, 1]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

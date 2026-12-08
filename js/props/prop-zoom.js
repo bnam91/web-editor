@@ -2,9 +2,17 @@
 // 헤더는 신규 블록 체크리스트가 요구하는 풀 구조:
 //   prop-block-label > prop-block-icon + prop-block-info + prop-block-id
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, rotRowHTML, wireRotRow } from './_helpers.js';
+import { blockHeaderHTML, wireRotRow, checkHTML, wireCheck, wireNumberScrub, alignBtn } from './_helpers.js';
+import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
 import { renderPanel, sec } from './_panel-frame.js';
+import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
+import { layoutSizeRowHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2 · C3)
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity(C3)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { strokeSectionHTML, wireStrokeSection, STROKE_POP_WHY } from './_stroke-section.js';
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
+import { effectRowHTML } from './_effects-section.js';
+import { fxAddOffHTML } from '../effects-registry.js';   // B13 — 붙일 효과 없음 = 비활성 «효과 추가…» 머리(prop-graph 꼴)   // 표준 Effects 줄(0.9.14 224)
 
 const D = () => (window.ZOOM_DEFAULTS || {});
 
@@ -16,14 +24,11 @@ function _esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/* 슬라이더 + 숫자 한 쌍. dataset[key] 에 쓰고 재렌더. */
+/* 숫자 한 칸(옛 «슬라이더 + 숫자 한 쌍»). dataset[key] 에 쓰고 재렌더.
+ * std128 W1 Zoom effects(MATRIX ③ Zoom :31 via :234·:239·:240) — 슬라이더 걷음 = 표준 Layout 슬롯 숫자(라벨 끌기) · 숫자 칸 id(`${id}-num`)·범위·키 무변 · 인자 여섯 그대로(zoom-panel-slim 이 잰다) */
+const _ZM_UNIT = { 'zm-spread': 'px', 'zm-maxop': '%', 'zm-curve': '%' };   // g2#28 — 단위는 라벨 말고 칸 끝(.prop-unit · 회전 «°» 꼴)
 function _pairRow(id, label, value, min, max, step) {
-  return `
-    <div class="prop-row">
-      <span class="prop-label">${label}</span>
-      <input type="range" class="prop-slider" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}">
-      <input type="number" class="prop-number" id="${id}-num" min="${min}" max="${max}" step="${step}" value="${value}">
-    </div>`;
+  return layoutSlotNumberHTML({ id: `${id}-num`, label, value, min, max, step, unit: _ZM_UNIT[id] });
 }
 
 export function showZoomProperties(block) {
@@ -44,6 +49,8 @@ export function showZoomProperties(block) {
   /* ★그림자 «끔»이면 그림자 값들은 흐리게 두되 «지우지 않는다» — 다시 켜면 그대로 돌아온다.
      (prop-laurel/prop-banner02 의 opacity:0.4;pointer-events:none 관례) */
   const dim = (on) => on ? '' : 'opacity:0.4;pointer-events:none;';
+  /* g2#26 — 흐린 묶음은 손이 안 닿아(pointer-events) 칸 title 이 안 뜬다 ⇒ 꺼졌을 때만 바깥 겹에 까닭 title(손이 닿는 첫 조상) */
+  const offOpen = (on, why) => (on ? '' : `<div title="${why}">`), offClose = (on) => (on ? '' : '</div>');
 
   /* ★★벌림은 «양(陽)만» — 현빈 2026-09-09 「벌림 음수 안 되게 양(陽) 간만」.
        슬라이더·숫자 상자의 하한을 −400 → 0 으로 올렸다(위 _pairRow 인자, 아래 bindPair 인자).
@@ -110,31 +117,11 @@ export function showZoomProperties(block) {
       // 옛 「Shape」 절 → 모양 단추=Type · 크기=Size · 회전=Position · 배경/색=Fill · 이미지=Content
       sec('kind', `
       <div class="prop-row">
-        <div class="prop-align-group" id="zm-shape-group">
-          <button class="prop-align-btn${st.shape === 'rect' ? ' active' : ''}" data-shape="rect" title="사각형 (기본)">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="4.5" width="13" height="7" rx="1"/></svg>
-          </button>
-          <button class="prop-align-btn${st.shape === 'circle' ? ' active' : ''}" data-shape="circle" title="원">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg>
-          </button>
-          <button class="prop-align-btn${st.shape === 'square' ? ' active' : ''}" data-shape="square" title="정사각형">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
-          </button>
-          <!-- ★A4 세로형 — 현빈 2026-09-09 「프리셋의 A4 사진 사각형도 1개 추가」+ 확답 「세로형」.
-               ⛔가로형은 «안 넣는다» — 시키지 않은 것을 넣지 않는다.
-               ★버튼이 넷이어도 한 줄에 들어간다(실측: 폭 66 → 49px). -->
-          <button class="prop-align-btn${st.shape === 'a4' ? ' active' : ''}" data-shape="a4" title="A4 (세로)">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.75" y="2" width="8.5" height="12" rx="1"/></svg>
-          </button>
-        </div>
+        <span class="prop-label">모양</span>
+        <select class="prop-select" id="zm-shape">${[['rect', '사각형'], ['circle', '원'], ['square', '정사각형'], ['a4', 'A4 (세로)']].map(([v, t]) => `<option value="${v}"${st.shape === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>`),
       sec('content', `
-      <div class="prop-row">
-        <span class="prop-label" style="font-size:10px;color:var(--ui-text-muted);">
-          ${hasImg ? '이미지 — 도형 «안»에 담긴다(모양·기하는 안 바뀐다)' : '이미지를 넣으면 도형 안을 채운다'}
-        </span>
-      </div>
-      <div id="zm-img-drop" style="border:2px dashed var(--ui-border-mid, #444);border-radius:6px;padding:18px 10px;text-align:center;color:var(--ui-text-muted);font-size:11px;cursor:pointer;background:var(--ui-bg-input);">
+      <div id="zm-img-drop" title="${hasImg ? '이미지 — 도형 «안»에 담긴다(모양·기하는 안 바뀐다)' : '이미지를 넣으면 도형 안을 채운다'}" style="border:2px dashed var(--ui-border-mid, #444);border-radius:6px;padding:18px 10px;text-align:center;color:var(--ui-text-muted);font-size:11px;cursor:pointer;background:var(--ui-bg-input);">
         ${hasImg ? `<img src="${_esc(st.imgSrc)}" style="max-width:80px;max-height:80px;object-fit:contain;display:block;margin:0 auto 6px;">` : ''}
         <div>이미지 드래그앤드롭<br>또는 클릭해서 선택</div>
       </div>
@@ -146,18 +133,15 @@ export function showZoomProperties(block) {
       <button class="prop-action-btn secondary" id="zm-img-btn" style="width:100%;margin-top:6px;">이미지 선택...</button>
       ${hasImg ? `<div class="prop-row"><button class="prop-action-btn" id="zm-img-clear" style="width:100%;">이미지 제거</button></div>` : ''}`),
       sec('position', `
-      <!-- ★회전° 슬라이더는 «남긴다» — 현빈 2026-09-09 의 말은 「회전 슬라이드«로만» 하니까
-             그것 좀 고쳐줘」였다. 고칠 대상은 «로만»이지 슬라이더 자체가 아니다.
-           ⇒ 캔버스 코너 바깥의 회전 핫존(.zm-rotate-handle)을 더해 「로만」을 없앴다.
-           ★남긴 이유 둘: ⑴ 각도를 «정확히» 치는 길이 여기뿐이다(핸들은 45° 스냅 아니면 1° 반올림)
-                          ⑵ 캔버스에서 돌리면 이 두 입력이 «따라 움직인다»(overlay-handles.js
-                             _syncZoomRotUI). 지우면 그 동기가 갈 곳을 잃는다.
-           ⛔id 규약은 zm-rot · zm-rot-num 이다 — -slider / -number 가 «아니다».
-             asset-rotate.js 의 _syncNumSlider 가 찾는 이름과 다르다(그래서 전용 동기를 뒀다).
-           ⚠️여기는 템플릿 리터럴 «안»이라 이 주석에 백틱을 쓰면 리터럴이 끊긴다 — 실제로 끊었다. -->
-      <span class="prop-field-label">Rotation</span>${rotRowHTML({ p: 'zm', numberId: 'zm-rot-num', value: st.rot, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' })}`),
-      sec('size', `
-      ${_pairRow('zm-size', '크기', Math.round(st.w ?? st.size), 20, 600, 2)}`),
+      <!-- ★현빈 2026-09-09 «회전 슬라이드«로만» 하니까 고쳐줘» = 고칠 대상은 «로만» — 캔버스 코너 바깥 회전 핫존(.zm-rotate-handle)이 그 답.
+           ★표준 Position P3(지디 261124): 슬라이더는 머리 «슬라이드 모드»(패널 설정 하나)가 가져간다 — 기본 숫자 칸 · 켜면 그 위 슬라이더 줄(zm-rot-num-slider).
+           ★캔버스에서 돌리면 숫자 칸·슬라이더가 따라 움직인다(overlay-handles.js _syncZoomRotUI).
+           ⛔id 규약은 zm-rot-num 이다 — -number 가 «아니다»(asset-rotate.js _syncNumSlider 와 다름 · 그래서 전용 동기).
+           ⚠️템플릿 리터럴 «안»이라 이 주석에 백틱 금지. -->
+      ${positionSectionHTML({ prefix: 'zm', posEl: null, xy: false, rot: { p: 'zm', numberId: 'zm-rot-num', value: st.rot, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'zm' }) }),   /* IAL 없음 = 일부러(0.9.13 234 · 탑 워커 fill 측정 ial-C Z0) — 줌은 늘 떠 있다(섹션 직속 · position:absolute · 제 x/y · 제 끌기) · 스티커와 같은 까닭(prop-sticker.js «IAL 없음») */
+      /* ★표준 Layout(C3 · 현빈 261124 L-4/7) — 크기 슬라이더 걷음 · 한 칸(크기 = 가로 · 모양이 정비율이라 사슬 없음) · 숫자 칸 id zm-size-num·범위 무변 */
+      sec('size', layoutSizeRowHTML({ prefix: 'zm-size', one: { id: 'zm-size-num', label: '크기', icon: 'px', min: 20, max: 600, value: Math.round(st.w ?? st.size) } })),
+      sec('appearance', appearanceSectionHTML({ prefix: 'zm', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'zm' }) }),   // std128 W1(MATRIX ③ Zoom «Appearance 머리») — 머리 눈 = 표준 보류 표식   // A4 Opacity(블럭)
       // 옛 「Text」 절 — 켬/끔·정렬·크기. 글자 색은 Fill 절(글자 꺼짐이면 흐리게)
       sec('typography', `
     <!-- ⚠️이 주석은 템플릿 리터럴 «안»이다 — ⛔백틱을 쓰면 리터럴이 «거기서 끝나» 터진다.
@@ -174,127 +158,94 @@ export function showZoomProperties(block) {
            ⇒ 글은 ★캔버스 더블클릭으로 넣는다. 이 절은 ★«입구(켬/끔)»와 ★«꾸밈»을 진다.
          ★켬/끔 라디오를 둔 까닭 = ★글자가 ★꺼져 있으면 ★더블클릭할 과녁이 ★없다(빈 확대블럭엔 글자 층이 0개).
            ⛔새 컨트롤이 아니다 — 줌 이펙트·테두리가 쓰는 ★그 라디오 꼴 그대로다. -->
-      <div class="prop-row">
-        <span class="prop-label">글자</span>
-        <div class="prop-radio-group" id="zm-tx-group">
-          <label class="prop-radio"><input type="radio" name="zm-tx" value="on"${txOn ? ' checked' : ''}> 켬</label>
-          <label class="prop-radio"><input type="radio" name="zm-tx" value="off"${txOn ? '' : ' checked'}> 끔</label>
-        </div>
+      <div class="prop-row" title="글은 캔버스에서 넣는다 — 도형을 더블클릭하면 글자가 열린다.">
+        ${checkHTML({ id: 'zm-tx-on', label: '글자', checked: txOn })}   <!-- 현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체 -->
       </div>
-      <div id="zm-tx-fields" style="${dim(txOn)}">
+      ${offOpen(txOn, '글자 꺼짐 — Typography 절 «글자»를 켜면 고칠 수 있다')}<div id="zm-tx-fields" style="${dim(txOn)}">
         <!-- ⛔안내문을 prop-label 안에 넣으면 «폭 56px 라벨 칸»에서 잘린다(이 파일 아래 실측 주석).
              ⇒ 폭을 다 쓰는 행에 둔다 — Handles 절(옛 「손잡이」)이 쓰는 그 꼴 그대로. -->
-        <div class="prop-row">
-          <span style="font-size:10px;color:var(--ui-text-muted);line-height:1.5;">
-            글은 캔버스에서 넣는다 — 도형을 더블클릭하면 글자가 열린다.
-          </span>
-        </div>
+        <!-- std128 W1 Zoom typography(MATRIX ③ :183-186) — 안내 날 span = 위 «글자» 줄 title · 정렬 손짠 글자 단추(:189-195) = 표준 정렬 단추 text 계열(모달 Text 정렬과 같은 그림) · data-txa·저장 키 txa 무변 -->
         <div class="prop-row">
           <span class="prop-label">정렬</span>
           <div class="prop-align-group" id="zm-txa-group">
-            <button class="prop-align-btn${st.txa === 'left'   ? ' active' : ''}" data-txa="left">왼쪽</button>
-            <button class="prop-align-btn${st.txa === 'center' ? ' active' : ''}" data-txa="center">가운데</button>
-            <button class="prop-align-btn${st.txa === 'right'  ? ' active' : ''}" data-txa="right">오른쪽</button>
+            ${alignBtn('text', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: st.txa === 'left',   attrs: { 'data-txa': 'left' } })}
+            ${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: st.txa === 'center', attrs: { 'data-txa': 'center' } })}
+            ${alignBtn('text', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: st.txa === 'right',  attrs: { 'data-txa': 'right' } })}
           </div>
         </div>
-        ${_pairRow('zm-txs', '크기', st.txs, 8, 200, 1)}
-      </div>`),
+        ${buildTypographySectionHtml({
+          p: 'zm-typo', bare: true, size: st.txs, sizeMin: 8, sizeMax: 200,
+          showFont: false, showWeight: false, showStyleGroup: false,
+          showLetterSpacing: false, showLineHeight: false, showHighlight: false,
+          omitHidden: true,   // 크기칸 #zm-typo-size-number(옛 zm-txs 쌍 · 부품 계약) · 저장 키 txs 그대로
+        })}
+      </div>${offClose(txOn)}`),
       sec('fill', `
-      <div class="prop-row">
-        <span class="prop-label">배경</span>
-        <div class="prop-radio-group" id="zm-bg-group">
-          <label class="prop-radio"><input type="radio" name="zm-bg" value="checker"${isChecker ? ' checked' : ''}> 체크패턴</label>
-          <label class="prop-radio"><input type="radio" name="zm-bg" value="color"${isChecker ? '' : ' checked'}> 색</label>
-        </div>
-      </div>
-      <div class="prop-color-row" style="${dim(!isChecker || hasImg)}">
-        <span class="prop-label">색</span>
-        ${colorFieldHTML({ idPrefix: 'zm-fill', hex: fillHex, alpha: fillAlpha })}
-      </div>
-      <div style="${dim(txOn)}">
+      ${fillSectionHTML({ prefix: 'zm-fillstd', hiddenWhy: '', hidden: fillHiddenOf(block), on: !isChecker, colorHtml: colorFieldHTML({ idPrefix: 'zm-fill', hex: fillHex, alpha: fillAlpha }) })}
+      ${offOpen(txOn, '글자 꺼짐 — Typography 절 «글자»를 켜면 고칠 수 있다')}<div style="${dim(txOn)}">
         <div class="prop-color-row">
           <span class="prop-label">글자 색</span>
           ${colorFieldHTML({ idPrefix: 'zm-txc', hex: st.txc, alpha: txcAlpha })}
         </div>
-      </div>`),
+      </div>${offClose(txOn)}`, { headTools: fillHeadToolsHTML({ prefix: 'zm-fillstd', on: !isChecker }) }),   // 표준 Fill F2-3 — 옛 «배경» 체크패턴/색 라디오 → 표준 줄(없음 = fill 'checker' = 옛 기본 · 캔버스 무늬) · 글자 색 = 부위 색 그대로
       // 옛 「Border」 절. 테두리 색(zm-bdc)은 Stroke — 소유 별칭 bdc→stroke(U0c)
+      /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 18) — ★켬/끔 정본 = 옛 «테두리» 라디오(dataset.bd · 현빈 261123 ⓐ «일단 그대로» · 지디: 머리 ＋/− 안 그림 = 두 손잡이 금지)
+         없음 = bd off(두께 값 보존) · 꺼지면 표준 몸 흐림(옛 dim 그대로) · 위치 = 바깥 막힘(zoom-geometry.js:598 «한 겹 큰 판»을 도형 뒤에 깖 = 바깥 · 실측) · 옛 id(zm-bdw-num · zm-bdc) 지킴 */
       sec('stroke', `
-      <div class="prop-row">
-        <span class="prop-label">테두리</span>
-        <div class="prop-radio-group" id="zm-bd-group">
-          <label class="prop-radio"><input type="radio" name="zm-bd" value="on"${bdOn ? ' checked' : ''}> 켬</label>
-          <label class="prop-radio"><input type="radio" name="zm-bd" value="off"${bdOn ? '' : ' checked'}> 끔</label>
-        </div>
-      </div>
-      <div id="zm-bd-fields" style="${dim(bdOn)}">
-      ${_pairRow('zm-bdw', '두께', st.bdw, 0, 80, 1)}
+      ${offOpen(bdOn, '테두리 꺼짐 — 아래 «테두리»를 켜면 고칠 수 있다')}<div id="zm-bd-fields" style="${dim(bdOn)}">${strokeSectionHTML({ prefix: 'zm-bd', pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, color: st.bdc, alpha: bdcAlpha, width: st.bdw, maxWidth: 80, align: 'outside', canAlign: false,
+        alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 바깥', widthId: 'zm-bdw-num', colorId: 'zm-bdc' })}
 ${bdrRow}
-      <div class="prop-color-row">
-        <span class="prop-label">색</span>
-        ${colorFieldHTML({ idPrefix: 'zm-bdc', hex: st.bdc, alpha: bdcAlpha })}
+      </div>${offClose(bdOn)}
+      <div class="ui-stroke-slot" data-slot="below" data-slot-kind="zoom-border">
+      <div class="prop-row">
+        ${checkHTML({ id: 'zm-bd-on', label: '테두리', checked: bdOn })}   <!-- 현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체 -->
       </div>
       </div>`),
       // 옛 「Zoom Effect」 + 「도형 그림자 (줌 이펙트와 별개)」 → Effects 한 절, 두 행 라벨(줌 이펙트 · 도형 그림자)로 가른다
       sec('effects', `
-      <!-- ★라벨만 «말을 바꿨다». 라디오 자체(name·value·id·핸들러)는 한 글자도 안 건드렸다.
+      <!-- ★라벨만 «말을 바꿨다»(현빈 261123 뒤로 켬/끔 = 체크 · 저장 키 st.shadow 'on'/'off' 그대로).
            ★이름 = 현빈 2026-09-09: 「이건 그림자랑 달라 zoom effect라고 우측패널에 바꿔줘」 — 이제 절 제목은 Effects, 이 줄 라벨이 「줌 이펙트」.
            같은 절 아래 줄 「도형 그림자」가 현빈이 말한 «박스에 거는 드롭섀도»(x·y로 조절, 텍스트블럭 라디오와
            같은 갈래 = CSS 그림자)다. 둘 다 「그림자」라 부르면 사람이 뭐가 뭔지 모른다.
            ⛔상태 키(st.shadow)와 id(zm-shadow*)는 그대로 둔다 — 바꾸면 저장된 프로젝트가 깨진다. -->
-      <div class="prop-row">
-        <span class="prop-label">줌 이펙트</span>
-        <div class="prop-radio-group" id="zm-shadow-group">
-          <label class="prop-radio"><input type="radio" name="zm-shadow" value="on"${shadowOn ? ' checked' : ''}> 켬</label>
-          <label class="prop-radio"><input type="radio" name="zm-shadow" value="off"${shadowOn ? '' : ' checked'}> 끔</label>
-        </div>
-      </div>
-      <div id="zm-shadow-fields" style="${dim(shadowOn)}">
+      ${effectRowHTML({ id: 'zm-fx-zoom', head: checkHTML({ id: 'zm-shadow-on', label: '줌 이펙트', checked: shadowOn }), body: `   <!-- 현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체 · 표준 Effects 줄 머리(0.9.14 224) -->
+      ${offOpen(shadowOn, '줌 이펙트 꺼짐 — 위 «줌 이펙트»를 켜면 고칠 수 있다')}<div id="zm-shadow-fields" style="${dim(shadowOn)}">
 ${angleRow}${lengthRow}
       ${_pairRow('zm-spread', '벌림', spreadShown, 0, 800, 1)}
       <div class="prop-color-row">
         <span class="prop-label">색</span>
         ${colorFieldHTML({ idPrefix: 'zm-shc', hex: st.shc, alpha: shcAlpha })}
       </div>
-      ${_pairRow('zm-maxop', '최대 농도%', st.maxop, 0, 100, 1)}
+      ${_pairRow('zm-maxop', '최대 농도', st.maxop, 0, 100, 1)}
       ${_pairRow('zm-curve', '농도 곡선', st.curve, 10, 400, 1)}
 ${narrowRow}
-      </div>
+      </div>${offClose(shadowOn)}` })}
     <!-- ★★도형 그림자 — 현빈 2026-09-08 「줌블럭에 쉐도우 온오프 기능도 «별도로»」.
          ★「광원」과 이것을 패널에서 가르는 법 = 세 겹으로 갈랐다:
            ① 말   — 위 줄 라벨은 「줌 이펙트」, 이 줄은 「도형 그림자」. 둘 다 '그림자'라 안 부른다.
            ② 자리 — U4(right-panel-unify) 뒤로는 둘 다 Effects 절 «안»의 줄이다(§2-1 효과는 한 절).
                     예전엔 Border 절을 사이에 끼워 떨어뜨렸지만, 이제 가르는 것은 ①의 줄 라벨과 ③의 컨트롤 모양이다.
-           ③ 생김 — 광원은 «라디오 켬/끔»(두 갈래), 이건 «버튼 3단»(prop-align-group).
+           ③ 생김 — 광원은 «체크 켬/끔», 이건 «버튼 3단»(prop-align-group).
                     컨트롤 «모양»이 달라 눈으로도 다른 것임을 안다.
-         ⛔체크박스로 만들면 안 된다 — 검사 ⓑ-14 가 이 파일에 체크박스 입력이 «없음»을 단언한다
-           (현빈이 「라디오버튼으로」라고 못박은 것). prop-sticker 의 prop-toggle 을 통째로
-           베끼지 않은 이유가 이것이다. 실측으로 확인하고 골랐다.
-         ⚠️그 «금지된 문자열»을 여기 주석에 그대로 적으면 검사가 오발한다 — 실제로 한 번 물렸다.
-           이 주석은 템플릿 리터럴 «안»이라 JS 주석 걷기가 못 걷어낸다. 말로만 적는다.
+         ★옛 «켬/끔 = 라디오»(현빈 「라디오버튼으로」) 결정은 현빈 261123 «온/오프 = 고디터 커스텀 체크 하나»(chku 1–3 GO)가 대체했다.
          ★어휘(없음/부드럽게/강하게 · none/soft/strong)는 prop-mockup.js:93-95 를 그대로 빌렸다. -->
+      ${effectRowHTML({ id: 'zm-fx-drop', head: '<span class="prop-label prop-label--auto" style="flex:1;">도형 그림자</span>', body: `
       <div class="prop-row">
-        <span class="prop-label prop-label--auto">도형 그림자</span>
         <div class="prop-align-group" id="zm-drop-group">
           <button class="prop-align-btn${st.dropShadow === 'none'   ? ' active' : ''}" data-val="none">없음</button>
           <button class="prop-align-btn${st.dropShadow === 'soft'   ? ' active' : ''}" data-val="soft">부드럽게</button>
           <button class="prop-align-btn${st.dropShadow === 'strong' ? ' active' : ''}" data-val="strong">강하게</button>
         </div>
-      </div>`),
+      </div>` })}`, { headTools: fxAddOffHTML('zm', '효과(줌 이펙트 · 도형 그림자)는 늘 다 있다 — 켜고 끄기는 각 줄에서') }),
       // 옛 「손잡이 (빛 · a · b)」 → 블록 고유 절 «Handles»(괄호 금지 규칙). 빛·a·b 설명은 절 안 안내문이 진다
       sec('special', `
       <!-- ★손잡이 셋 — 현빈 승인 2026-09-09. 색은 css/editor-blocks.css 가 칠한다(빨강 L · 보라 a·b).
            ⛔안내문을 prop-label 안에 넣으면 «폭 56px 라벨 칸»에서 잘린다(이 파일 아래 실측 주석 참조).
              그래서 안내문(빛·a·b 뜻)은 폭을 다 쓰는 행에 둔다 — 절 제목은 이제 «Handles»(괄호 금지 규칙)라 어휘를 안 진다. -->
-      <div class="prop-row" style="${dim(shadowOn)}">
-        <span style="font-size:10px;color:var(--ui-text-muted);line-height:1.5;">
-          빨간 점 = 빛. 짧은 변을 통째로 옮긴다.<br>
-          보라 점 = a·b. 각자 벌린다.<br>
-          ${pinned ? '지금 — 수동(끌어서 고정됨)' : '지금 — 자동(방향·길이를 따라감)'}
-        </span>
-      </div>
-      <div class="prop-row">
+      <div class="prop-row">${/* g2#29 — 늘 보이던 설명 세 줄(빛·a·b 뜻 · 지금 자동/수동) → 단추 title(B10 hint→title 꼴) · 막힘이면 까닭 · 막힌 단추도 title 이 뜨게 pointer-events 걷음(disabled 가 누름을 막는다) */ ''}
         <button class="prop-action-btn" id="zm-ab-reset" ${pinned ? '' : 'disabled'}
-          style="width:100%;${pinned ? '' : 'opacity:0.4;pointer-events:none;'}">손잡이 자동으로 되돌리기</button>
+          title="빨간 점 = 빛(짧은 변을 통째로 옮긴다) · 보라 점 = a·b(각자 벌린다) · ${pinned ? '지금 — 수동(끌어서 고정됨) · 누르면 자동으로' : '지금 — 자동(방향·길이를 따라감)이라 되돌릴 것이 없다'}"
+          style="width:100%;${pinned ? '' : 'opacity:0.4;'}">손잡이 자동으로 되돌리기</button>
       </div>`, { title: 'Handles' }),
     ],
   });
@@ -304,23 +255,19 @@ ${narrowRow}
   const rerender = () => window.renderZoomBlock?.(block);
 
   // Shape 프리셋 토글
-  propPanel.querySelectorAll('#zm-shape-group .prop-align-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const next = btn.dataset.shape;
-      if (block.dataset.shape === next) return;
-      window.pushHistory?.('확대블럭 모양');
-      propPanel.querySelectorAll('#zm-shape-group .prop-align-btn')
-        .forEach(b => b.classList.toggle('active', b === btn));
-      block.dataset.shape = next;
-      // ★모양이 바뀌면 실루엣이 통째로 달라진다 — 사람이 끈 a·b 는 «그 모양의» 값이라 뜻이 없다.
-      //   자동으로 되돌린다(고정을 남기면 광원과 그림자가 따로 논다).
-      window.clearPinnedZoomShortEdge?.(block);
-      // ★프리셋이 바뀌면 «비율»이 달라진다 — 핸들로 끈 w/h 를 남기면 프리셋이 구실을 못 한다.
-      window.clearZoomSizeOverride?.(block);
-      rerender();
-      showZoomProperties(block);
-      window.triggerAutoSave?.();
-    });
+  propPanel.querySelector('#zm-shape')?.addEventListener('change', (e) => {   // 115 — 변형 = 라벨 + 드롭다운(키 shape 무변)
+    const next = e.target.value;
+    if (block.dataset.shape === next) return;
+    block.dataset.shape = next;
+    // ★모양이 바뀌면 실루엣이 통째로 달라진다 — 사람이 끈 a·b 는 «그 모양의» 값이라 뜻이 없다.
+    //   자동으로 되돌린다(고정을 남기면 광원과 그림자가 따로 논다).
+    window.clearPinnedZoomShortEdge?.(block);
+    // ★프리셋이 바뀌면 «비율»이 달라진다 — 핸들로 끈 w/h 를 남기면 프리셋이 구실을 못 한다.
+    window.clearZoomSizeOverride?.(block);
+    rerender();
+    window.pushHistory?.('확대블럭 모양');   // push-after(0.9.14 94행) — tests/unit/prop-push-after PA-9
+    showZoomProperties(block);
+    window.triggerAutoSave?.();
   });
 
   /* 도형 그림자 3단 — Shape 프리셋 토글과 «같은 하네스»다(새 관용구를 안 만든다).
@@ -332,10 +279,10 @@ ${narrowRow}
     btn.addEventListener('click', () => {
       const next = btn.dataset.val;
       if (block.dataset.dropShadow === next) return;
-      window.pushHistory?.('확대블럭 도형 그림자');
       propPanel.querySelectorAll('#zm-drop-group .prop-align-btn')
         .forEach(b => b.classList.toggle('active', b === btn));
       block.dataset.dropShadow = next;
+      window.pushHistory?.('확대블럭 도형 그림자');   // push-after(0.9.14 94행) — tests/unit/prop-push-after PA-9
       window.triggerAutoSave?.();
     });
   });
@@ -344,7 +291,7 @@ ${narrowRow}
   const bindPair = (id, key, label, min, max) => {
     const s = propPanel.querySelector('#' + id);
     const n = propPanel.querySelector('#' + id + '-num');
-    if (!n || (!s && id !== 'zm-rot')) return;   // Q20(시안 v10) — 회전만 슬라이더 없이 각도 칸
+    if (!n) return;   // Q20(시안 v10) 회전 · std128 W1 _pairRow — 슬라이더 없이 숫자 칸(s 는 null)
     const apply = v => {
       const val = Math.min(max, Math.max(min, v));
       /* ★크기 슬라이더는 «덧씌우개»를 지운다 — 안 지우면 핸들로 한 번 끈 뒤로 슬라이더가
@@ -367,10 +314,15 @@ ${narrowRow}
     const commit = () => { window.pushHistory?.(label); window.triggerAutoSave?.(); };
     s?.addEventListener('change', commit);
     n.addEventListener('change', commit);
+    wireNumberScrub(propPanel.querySelector('#' + id + '-num-scrub'), n, { min, max });   // 옛 슬라이더 몫 = 라벨 끌기(없는 칸이면 조용히 0)
   };
-  bindPair('zm-size',   'size',   '확대블럭 크기',      20, 600);
+  /* ★크기 칸은 «덧씌우개»를 지운다 — 안 지우면 핸들로 한 번 끈 뒤로 칸이 아무 반응도 안 한다(w/h 가 이기기 때문 · 옛 bindPair 규율 그대로) */
+  wireLayoutSection({ commit: () => { window.pushHistory?.('확대블럭 크기'); window.triggerAutoSave?.(); },
+    w: { numberId: 'zm-size-num', min: 20, max: 600, apply: (v) => { window.clearZoomSizeOverride?.(block); block.dataset.size = String(v); rerender(); } } });
+  wireAppearanceSection({ op: { numberId: 'zm-opacity', apply: (v) => window.setBlockOpacity?.(block, v) } });
   bindPair('zm-rot',    'rot',    '확대블럭 회전',    -180, 180);
   wireRotRow({ p: 'zm', numberId: 'zm-rot-num', host: () => block });   // Q17 · Q20(시안 v10)
+  wirePositionSection({ prefix: 'zm', numberId: 'zm-rot-num', rerender: () => window.showZoomProperties?.(block) });
   // ★[숨김] 위 angleRow·lengthRow 와 «짝»이다 — UI 가 없는데 바인딩만 남기면 안 된다(bdr 과 같은 규율).
   // bindPair('zm-angle',  'angle',  '확대블럭 방향',    -180, 180);
   // bindPair('zm-length', 'length', '확대블럭 길이',       0, 1200);
@@ -379,47 +331,38 @@ ${narrowRow}
   bindPair('zm-curve',  'curve',  '확대블럭 농도곡선',  10, 400);
   // ★[숨김] 위 narrowRow 와 «짝». ⛔상태 키 st.narrow 와 기본값 62 는 «살아 있다».
   // bindPair('zm-narrow', 'narrow', '확대블럭 좁아짐',     0, 100);
-  bindPair('zm-txs',    'txs',    '확대블럭 글자 크기',    8, 200);
-  bindPair('zm-bdw',    'bdw',    '확대블럭 테두리 두께',  0, 80);
+  /* 글자 크기 — 표준 Typography 크기칸(input = 바로 그림 · change = 이력 · 옛 bindPair 와 같은 키·범위·라벨) */
+  const _txs = propPanel.querySelector('#zm-typo-size-number');
+  _txs?.addEventListener('input', () => { const v = parseFloat(_txs.value); if (Number.isFinite(v)) { block.dataset.txs = String(Math.min(200, Math.max(8, v))); rerender(); } });
+  _txs?.addEventListener('change', () => { window.pushHistory?.('확대블럭 글자 크기'); window.triggerAutoSave?.(); });
   // ★[숨김] 위 _pairRow 와 «짝»이다 — UI 가 없는데 바인딩만 남기면 안 된다. 같이 가린다.
   //   (bindPair 는 querySelector 결과가 없으면 조용히 return 하므로 남겨도 «오류는 안 난다» —
   //    실측으로 확인했다. 그래도 「없는 요소를 찾는 코드」는 다음 사람을 헷갈리게 하니 가린다.)
   // bindPair('zm-bdr',    'bdr',    '확대블럭 테두리 모서리', 0, 200);
 
-  /* 라디오 두 벌 — ⛔값을 «지우지 않는다». dataset 에 'on'/'off' 만 쓰고 재렌더한다.
+  /* 켬/끔 체크(옛 라디오 두 벌) — ⛔값을 «지우지 않는다». dataset 에 'on'/'off' 만 쓰고 재렌더한다.
      그래서 끄고 켜기를 반복해도 방향·길이·농도가 그대로 돌아온다(검사 ⓑ-14·변이 M14). */
-  const bindRadio = (name, key, label) => {
-    propPanel.querySelectorAll(`input[type="radio"][name="${name}"]`).forEach(r => {
-      r.addEventListener('change', () => {
-        if (!r.checked) return;
-        window.pushHistory?.(label);
-        block.dataset[key] = r.value;
-        rerender();
-        showZoomProperties(block);   // 흐리게/진하게 갱신
-        window.triggerAutoSave?.();
-      });
-    });
-  };
-  bindRadio('zm-shadow', 'shadow', '줌 이펙트');
-  /* 배경 라디오 — 'checker' 는 «색이 아니라 무늬»라 dataset.fill 에 그 낱말을 넣는다.
-     색으로 되돌릴 땐 피커가 들고 있던 색을 그대로 쓴다(따로 기억해 두지 않는다). */
-  propPanel.querySelectorAll('input[type="radio"][name="zm-bg"]').forEach(r => {
-    r.addEventListener('change', () => {
-      if (!r.checked) return;
-      window.pushHistory?.('확대블럭 배경');
-      block.dataset.fill = (r.value === 'checker')
-        ? 'checker'
-        : (propPanel.querySelector('#zm-fill-color')?.value || '#cfd6e0');
+  const bindCheck = (id, key, label) => {   // 현빈 261123 온/오프=체크 · chku 1–3 GO · ③ⓐ 세그먼트 — 옛 ‹라디오로› 결정 대체
+    wireCheck(id, { onChange: (on) => {
+      block.dataset[key] = on ? 'on' : 'off';
       rerender();
-      showZoomProperties(block);
+      window.pushHistory?.(label);   // push-after(0.9.14 80행) — 먼저 찍으면 켬이 자기 칸을 잃는다 · tests/unit/prop-push-after PA-7
+      showZoomProperties(block);   // 흐리게/진하게 갱신
       window.triggerAutoSave?.();
-    });
-  });
-  bindRadio('zm-bd',     'bd',     '확대블럭 테두리');
-  /* ★글자 켬/끔 — ★줌 이펙트·테두리와 ★같은 bindRadio 한 벌이다(⛔값은 안 지운다 ⇒ 껐다 켜도 글이 돌아온다).
+    } });
+  };
+  bindCheck('zm-shadow-on', 'shadow', '줌 이펙트');
+  /* 표준 Fill F2-3 — − = fill 'checker'(옛 «체크패턴» 라디오 값) · ＋ = 지난 색 · 없으면 #CFD6E0(옛 «색» 라디오가 피커에서 집던 기본) */
+  wireFillSection({ prefix: 'zm-fillstd', adapter: {
+    hide: (on) => { setFillHiddenKey(block, on); rerender(); window.triggerAutoSave?.(); },   // F6-2 숨김 — 키만 바꾸고 다시 그림(렌더러가 키를 보고 칠 안 함)
+    none: () => { fillLast.set(block.id, block.dataset.fill); block.dataset.fill = 'checker'; rerender(); window.triggerAutoSave?.(); showZoomProperties(block); },
+    add: () => { block.dataset.fill = fillLast.get(block.id, '#cfd6e0'); rerender(); window.triggerAutoSave?.(); showZoomProperties(block); },
+    commit: () => window.pushHistory?.('확대블럭 배경') } });
+  bindCheck('zm-bd-on',     'bd',     '확대블럭 테두리');
+  /* ★글자 켬/끔 — ★줌 이펙트·테두리와 ★같은 bindCheck 한 벌이다(⛔값은 안 지운다 ⇒ 껐다 켜도 글이 돌아온다).
      ★켜면 ★글이 비어 있어도 ★안내문구 층이 서서 ★더블클릭할 과녁이 생긴다
        (그리는 판정은 js/blocks/zoom-geometry.js `zoomTextVisible` ★한 자리). */
-  bindRadio('zm-tx',     'tx',     '확대블럭 글자');
+  bindCheck('zm-tx-on',     'tx',     '확대블럭 글자');
 
   /* 글자 정렬 3단 — ★Shape 프리셋·도형 그림자 토글과 ★같은 하네스다(새 관용구를 안 만든다).
      ★여기는 rerender() 를 ★부른다 — 도형 그림자와 ★다른 까닭: 정렬은 ★마크업의 text-align 으로 나간다
@@ -428,11 +371,11 @@ ${narrowRow}
     btn.addEventListener('click', () => {
       const next = btn.dataset.txa;
       if ((block.dataset.txa || D().txa) === next) return;
-      window.pushHistory?.('확대블럭 글자 정렬');
       propPanel.querySelectorAll('#zm-txa-group .prop-align-btn')
         .forEach(b => b.classList.toggle('active', b === btn));
       block.dataset.txa = next;
       rerender();
+      window.pushHistory?.('확대블럭 글자 정렬');   // push-after(0.9.14 94행) — tests/unit/prop-push-after PA-9
       window.triggerAutoSave?.();
     });
   });
@@ -456,11 +399,11 @@ ${narrowRow}
     onCommit: () => { window.pushHistory?.('확대블럭 줌 이펙트 색'); window.triggerAutoSave?.(); },
   });
 
-  wireColorField('zm-bdc', {
-    initialAlpha: bdcAlpha,
-    onApply: (c) => { block.dataset.bdc = c; rerender(); },
-    onCommit: () => { window.pushHistory?.('확대블럭 테두리 색'); window.triggerAutoSave?.(); },
-  });
+  /* 표준 Stroke 부품 배선 — 어댑터 = 옛 bindPair('zm-bdw')·wireColorField('zm-bdc') 의 쓰기·이력 이름 그대로(push-after) · 머리 없음(켬/끔 = 라디오) */
+  let _bdLast = '두께';
+  wireStrokeSection({ prefix: 'zm-bd', alpha: bdcAlpha, maxWidth: 80, widthId: 'zm-bdw-num', colorId: 'zm-bdc', headToggle: false,   // 켬/끔 = 블럭 체크 zm-bd-on(bindCheck) 정본 · 부품 머리 없음
+    adapter: { color: (c) => { _bdLast = '색'; block.dataset.bdc = c; rerender(); }, width: (v) => { _bdLast = '두께'; block.dataset.bdw = String(v); rerender(); },
+      commit: () => { window.pushHistory?.(`확대블럭 테두리 ${_bdLast}`); window.triggerAutoSave?.(); } } });
 
   /* ★㉒ 이미지 — 스티커의 전례를 그대로 따른다(prop-sticker.js:673~).
      ⛔dataset.imgSrc 에 넣는다 ⇒ 캔버스 HTML 스냅샷에 «자동으로» 실린다(저장/로드 별도 작업 없음).
@@ -511,18 +454,18 @@ ${narrowRow}
     drop.addEventListener('drop', (e) => _applyZoomImage(e.dataTransfer?.files?.[0]));
   }
   propPanel.querySelector('#zm-img-clear')?.addEventListener('click', () => {
-    window.pushHistory?.('확대블럭 이미지 제거');
     delete block.dataset.imgSrc;
     rerender();
+    window.pushHistory?.('확대블럭 이미지 제거');
     window.triggerAutoSave?.();
     showZoomProperties(block);
   });
 
   propPanel.querySelector('#zm-ab-reset')?.addEventListener('click', () => {
     if (!window.readPinnedZoomShortEdge?.(block)) return;
-    window.pushHistory?.('확대블럭 짧은 변 자동');
     window.clearPinnedZoomShortEdge?.(block);
     rerender();
+    window.pushHistory?.('확대블럭 짧은 변 자동');
     showZoomProperties(block);
     window.triggerAutoSave?.();
   });

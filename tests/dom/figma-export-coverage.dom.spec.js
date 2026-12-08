@@ -463,8 +463,12 @@ test('FX-5 ★글자 그라데이션 블럭은 style.fill(gradient) 과 함께 �
   expect(r.made, '★양성대조: 텍스트 블럭을 못 만들었다').toBe(2);
   expect(r.ok).toBe(true);
   expect(r.g, '그라데이션 블럭이 JSON 에 없다').toBeTruthy();
-  expect(r.g.style.fill).toEqual({ kind: 'gradient', type: 'linear', angle: 45, stops: [
+  /* ★기대 바뀜(0.9.14 11 TEXT-GRAD-FIGMA-PAINT-SPAN-01 · 샤샤 261126): 앱이 글자 폭 구간에만 칠하므로(t4-02) 상자보다 좁은 글은 fill.span = { w, at } 가 더 실린다.
+   * 이 블럭 = 왼쪽 정렬 자리표시 글(상자 860 보다 좁음) ⇒ span.at 0 · w < 860. 나머지 키는 옛 기대 그대로. */
+  const { span: _span, ..._fill } = r.g.style.fill;
+  expect(_fill).toEqual({ kind: 'gradient', type: 'linear', angle: 45, stops: [
     { color: '#cc2244', offset: 0, opacity: 1 }, { color: '#2244cc', offset: 1, opacity: 0.5 }] });
+  expect([_span && _span.at, _span && _span.w > 0 && _span.w < 860]).toEqual([0, true]);
   expect(r.g.style.color).toBe('rgb(204, 34, 68)');
   expect(r.plain, '단색 블럭이 JSON 에 없다').toBeTruthy();
   expect(r.plain.style.fill, '그라데이션 안 건 블럭에 fill 이 실렸다').toBeUndefined();

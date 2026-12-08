@@ -8,6 +8,7 @@
  * ★양성대조 판 = 커밋 sha 로 고정(GD1001_ROOT=<그 판 체크아웃>). pin 5015a2ab 에서는 frameifyModal 이 없어 M·P·U·K·R6·E 전부 빨강이어야 한다.
  * ⛔앱 무접촉 — bootApp(헤드리스 크로미움에 레포 파일만). */
 const { test, expect } = require('@playwright/test');
+const kindPick = async (page, k) => { await page.click('.prop-kind-trigger'); await page.click(`.prop-kind-item[data-kind="${k}"]`); };   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
 const { bootApp } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" id="sF" data-section="1" data-name="F"><div class="section-hitzone"></div><div class="section-inner" id="innerF" style="padding-left: 32px; padding-right: 32px;">
@@ -44,7 +45,7 @@ async function clickEl(page, sel, dx = null, dy = null, dbl = false) {
 async function frameifyByPanel(page) {
   await clickEl(page, '#mdlT');
   await expect.poll(() => page.evaluate(() => !!document.getElementById('mdl-variant')), { timeout: 2000 }).toBe(true);
-  await page.selectOption('#mdl-variant', '__frameify');
+  await kindPick(page, 'frame');
   await page.waitForTimeout(150);
   return page.evaluate(() => document.querySelector('#innerF > .frame-block[data-full-width="true"]')?.id || null);
 }
@@ -140,15 +141,18 @@ for (const variant of ['icon', 'grid-2']) {
 }
 
 // ── P 패널 ────────────────────────────────────────────────────────────────────
-test('P1 패널 — optgroup 「형태」(6)·「구조」(프레임화 하기) · select change 로 바뀐다 · 토스트에 ⌘Z · 「되돌릴 수 없」 0회', async ({ page }) => {
+/* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로): 형태 select = 변형 6 만(optgroup 0 · «구조» 칸 0) · 프레임화 = 머리 메뉴 «Frame» */
+test('P1 패널 — 형태 select = 변형 6(프레임화 칸 없음) · 머리 메뉴 Modal ✓ · Frame 으로 바뀐다 · 토스트에 ⌘Z · 「되돌릴 수 없」 0회', async ({ page }) => {
   await setup(page);
   await putModal(page, { variant: 'plain', text: '패널 길' });
   await page.evaluate(() => { window.__toasts = []; const o = window.showToast; window.showToast = (m) => { window.__toasts.push(String(m)); return o?.(m); }; });
   await clickEl(page, '#mdlT');
-  const g = await page.evaluate(() => [...document.querySelectorAll('#mdl-variant optgroup')].map(x => ({ l: x.label, o: [...x.querySelectorAll('option')].map(o => o.value + ':' + o.textContent + (o.disabled ? ':off' : '')) })));
-  expect(g.map(x => x.l)).toEqual(['형태', '구조']);
-  expect(g[0].o.length).toBe(6);
-  expect(g[1].o).toEqual(['__frameify:프레임화 하기']);
+  const g = await page.evaluate(() => ({ grp: document.querySelectorAll('#mdl-variant optgroup').length, o: [...document.querySelectorAll('#mdl-variant option')].map(o => o.value),
+    menu: [...document.querySelectorAll('.prop-kind-item')].map(b => b.dataset.kind + ':' + b.getAttribute('aria-checked')) }));
+  expect(g.grp).toBe(0);
+  expect(g.o.length).toBe(6);
+  expect(g.o).not.toContain('__frameify');
+  expect(g.menu).toEqual(['modal:true', 'frame:false']);
   const panelText = await page.evaluate(() => document.getElementById('prop-panel')?.innerHTML || document.body.innerHTML);
   expect(panelText).not.toContain('되돌릴 수 없');
   const fid = await frameifyByPanel(page);
@@ -160,13 +164,14 @@ test('P1 패널 — optgroup 「형태」(6)·「구조」(프레임화 하기) 
   expect(sel).toEqual({ sel: true, active: fid });
 });
 for (const variant of ['icon', 'grid-2']) {
-  test(`P2 가로 형태 ${variant} — 「프레임화 하기」 disabled · 까닭 툴팁(option·select 둘 다)`, async ({ page }) => {
+  /* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로): 못 하는 형태 = 항목째 없음(FigCraft right.rs:556 «쓸 수 없는 것은 빼라») — 옛 disabled+까닭 툴팁 자리 */
+  test(`P2 가로 형태 ${variant} — 머리 메뉴에 «Frame» 없음(메뉴 단추째 없음) · 형태 select 에 프레임화 칸 없음`, async ({ page }) => {
     await setup(page);
     await putModal(page, { variant, text: '가로' });
     await clickEl(page, '#mdlT');
-    const r = await page.evaluate(() => { const o = document.querySelector('#mdl-variant option[value="__frameify"]'); const s = document.getElementById('mdl-variant');
-      return { dis: o?.disabled, ot: o?.title, st: s?.title }; });
-    expect(r).toEqual({ dis: true, ot: H_REASON, st: H_REASON });
+    const r = await page.evaluate(() => ({ opt: !!document.querySelector('#mdl-variant option[value="__frameify"]'), trig: document.querySelectorAll('.prop-kind-trigger').length,
+      frame: document.querySelectorAll('.prop-kind-item[data-kind="frame"]').length, why: window.canFrameifyModal(document.getElementById('mdlT')).reason }));
+    expect(r).toEqual({ opt: false, trig: 0, frame: 0, why: H_REASON });
   });
 }
 
@@ -213,7 +218,7 @@ test('U3 패널 편집(push-after) → 프레임화 → ⌘Z 두 번 = 편집 �
   await page.dispatchEvent('#mdl-padx-number', 'change');
   await page.waitForTimeout(100);
   expect(await page.evaluate(() => document.getElementById('mdlT').dataset.padX)).toBe('44');
-  await page.selectOption('#mdl-variant', '__frameify'); await page.waitForTimeout(150);
+  await kindPick(page, 'frame'); await page.waitForTimeout(150);
   await keyN(page, 'Meta+z');
   expect(await page.evaluate(() => document.getElementById('mdlT')?.dataset.padX), '⌘Z 1 = 프레임화만').toBe('44');
   await keyN(page, 'Meta+z');

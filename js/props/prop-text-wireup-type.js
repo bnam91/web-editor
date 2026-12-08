@@ -2,8 +2,9 @@
  * 타입 전환 (H1/H2/H3/body/caption/label/bullet)
  * — bullet ↔ 일반 변형 전환 시 contentEl을 새 노드로 교체하므로 state.contentEl을 mutate
  */
-import { setTextTypeClass, afterTextTypeChange, BULLET_LIST_STYLE_VALUES } from './text-type-class.js';
+import { setTextTypeClass, afterTextTypeChange, BULLET_LIST_STYLE_VALUES, textLinesOf } from './text-type-class.js';
 import { markLabelAutoColor, dropLabelAutoColor } from './label-auto-color.js';
+import { wireKindMenu } from './_helpers.js';
 
 export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
   const typeMap2 = { 'tb-h1':'heading','tb-h2':'heading','tb-h3':'heading','tb-body':'body','tb-caption':'caption','tb-label':'label','tb-bullet':'bullet' };
@@ -25,12 +26,19 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
         for (const a of contentEl.attributes) newEl.setAttribute(a.name, a.value);
         // 내용 마이그레이션
         if (isBullet) {
-          // div → ul: 기존 텍스트를 단일 li로 감싸기
-          const txt = contentEl.textContent.trim();
-          newEl.innerHTML = `<li>${txt || '항목을 입력하세요'}</li>`;
+          // div → ul: 줄마다 li 하나(374 · 애플 노트처럼) — 빈 줄은 <li><br></li>(높이 유지 · 끄면 빈 줄로 돌아온다)
+          const lines = textLinesOf(contentEl);
+          newEl.replaceChildren(...(lines.length ? lines : ['항목을 입력하세요']).map((t) => {
+            const li = document.createElement('li');
+            // 빈 줄 = 점 없음·번호 안 먹음(애플 메모는 «목록 밖 빈 줄» · 374 2차) — 높이는 li 그대로 · 끄면 빈 줄로 돌아온다
+            if (t) li.textContent = t; else { li.appendChild(document.createElement('br')); li.style.listStyleType = 'none'; li.style.counterIncrement = 'list-item 0'; }
+            return li;
+          }));
         } else {
           // ul → div: 모든 li 텍스트를 줄바꿈으로 합치기
-          const items = [...contentEl.querySelectorAll('li')].map(li => li.textContent.trim()).filter(Boolean);
+          const items = [...contentEl.querySelectorAll('li')].map(li => li.textContent.trim());   // 374 — 가운데 빈 줄도 남긴다(켰다 끄면 원래 글)
+          while (items.length && !items[items.length - 1]) items.pop();
+          while (items.length && !items[0]) items.shift();
           newEl.textContent = items.join('\n') || (newEl.dataset.placeholder || '');
           newEl.style.whiteSpace = 'pre-wrap';
         }
@@ -48,18 +56,24 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
 
       const labelSection = document.getElementById('label-style-section');
       if (labelSection) labelSection.style.display = cls === 'tb-label' ? 'block' : 'none';
+      /* 현빈 12768 Q4 (나) — 옛 A8(태그면 글 좌우패딩 숨김 · txt-ph-wrap · [data-ph]) 걷음: 태그도 Design Padding 가로 칸(블럭 바깥) 보임 */
+      {   // 366 L(태양 리뷰 ⓑ) — 단추 눌림대로(풂 저장 그대로) · 현빈 12768 Q4 (나) — 태그도 같음(옛 «태그 = 접힌 꼴 + 상하 칸 라벨 Padding» 걷음)
+        const _ib = document.getElementById('txt-ph-chain'), _slot = _ib?.hasAttribute('data-indiv-btn') ? _ib.closest('.ui-lay-slot') : null;
+        if (_slot) { const fold = _ib.getAttribute('aria-pressed') !== 'true';   // 12768 — 태그도 단추 눌림대로
+          _slot.querySelectorAll('[data-indiv="off"]').forEach((e) => { e.hidden = !fold; }); _slot.querySelectorAll('[data-indiv="on"]').forEach((e) => { e.hidden = fold; }); }
+      }
       const _pxWrap = document.getElementById('txt-label-padx-wrap');   // 알약 안쪽 좌우 패딩 줄 — 라벨일 때만
       if (_pxWrap) _pxWrap.style.display = cls === 'tb-label' && contentEl.dataset.shape !== 'circle' ? 'block' : 'none';
       if (_pxWrap && cls === 'tb-label') {
         const _pxv = Math.round(parseFloat(getComputedStyle(contentEl).paddingLeft) || 0);
-        document.getElementById('txt-label-padx-slider').value = _pxv;
-        document.getElementById('txt-label-padx-number').value = _pxv;
+        const _pxn = document.getElementById('txt-label-padx-number'); if (_pxn) _pxn.value = _pxv;   // C3 — 슬라이더 걷음
       }
 
       // label로 전환 시 기본 스타일 적용, 다른 타입으로 전환 시 초기화
       if (cls === 'tb-label') {
         if (!contentEl.style.backgroundColor) contentEl.style.backgroundColor = getComputedStyle(document.documentElement).getPropertyValue('--preset-label-bg').trim() || '#111111';
         // textgrad-ok: 라벨 전환 — 아래에서 clearTextGradient(라벨은 그라데이션 불가)
+        if (contentEl.dataset.toneAuto && contentEl.style.color === contentEl.dataset.toneAuto) { contentEl.style.color = ''; delete contentEl.dataset.toneAuto; }   // 프레임 자동 대비 색(canvas-contrast.js syncFrameTextTone) = 사용자 색 아님 → 라벨 색이 넣는다(리뷰 2판③)
         if (!contentEl.style.color) {
           contentEl.style.color = getComputedStyle(document.documentElement).getPropertyValue('--preset-label-color').trim() || '#ffffff';
           markLabelAutoColor(contentEl);   // 0920r5 polish2: «라벨이 넣은 색» 표식 — 라벨을 벗어나면 이 색만 걷어낸다
@@ -70,9 +84,10 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
         contentEl.style.borderRadius = '';
         // 0920r5 polish2(T-059): 라벨이 넣은 흰 글자색이 남아 흰 섹션에서 글자가 안 보였다.
         //   표식이 달린 색(= 라벨이 넣은 그 색)일 때만 걷어낸다 — 사용자가 고른 색은 그대로 둔다.
-        dropLabelAutoColor(contentEl);
+        if (dropLabelAutoColor(contentEl)) window.__gdTextTone?.syncFrameTextTone?.(tb);   // 0.9.14 FRAME-TONE-LABEL-TO-BODY-01 — 라벨 색을 걷어 낸 글은 표식이 없어도 프레임 칠 대비를 다시 잰다(어두운 칠 위 어두운 글 방지)
       }
 
+      if (contentEl.dataset.toneAuto !== undefined) window.__gdTextTone?.syncFrameTextTone?.(tb);   // FRAME-TEXT-AUTO-TONE — 자동색 글의 태그를 바꾸면 새 역할색으로(옛 h3 표식이 본문에 남지 않게 · Z1)
       // 0918r2 textgrad: 라벨·불릿은 글자 그라데이션을 못 받는다(박스 배경이 같이 잘림 / ::marker 투명).
       //   그쪽으로 바꾸면 그라데이션을 풀고(인라인 color = «마지막 단색»이 그대로 드러난다), 글자색 피커 게이트도 다시 잰다.
       if (!window.textGradientAllowed?.(contentEl)) window.clearTextGradient?.(contentEl);
@@ -115,9 +130,8 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
  *   (isLiner||isIconText 로 display:none, 게다가 isLiner 는 wireTypeSection 자체가 안 불린다 — prop-text.js:275).
  */
 export function wireTextToQuote({ tb, propPanel, ctx }) {
-  const btn = propPanel.querySelector('#txt-to-quote');
-  if (!btn) return;
-  btn.addEventListener('click', () => {
+  /* ★117 — 누르는 자리 = 머리 이름 메뉴 «Quote»(옛 띠 #txt-to-quote 단추 · 시안 22) · 바꾸기 몸은 그대로 */
+  wireKindMenu(propPanel, (k) => { if (k !== 'quote') return;
     const contentEl = ctx.contentEl;
     if (!contentEl || !tb) return;
 

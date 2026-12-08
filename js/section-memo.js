@@ -1056,8 +1056,9 @@
       btn = document.createElement('button');
       btn.className = 'st-btn st-memo-btn';
       btn.title = '섹션 메모';
-      btn.textContent = '📝';
     }
+    /* 123 ② 옛 저장본의 📝 글자 단추 → 새 판(block-factory 섹션 툴바)과 같은 선 SVG · 툴바는 히스토리 비교에서 벗겨지는 크롬(history.js _CHROME_RE)이라 ⌘Z 칸 0 */
+    if (!btn.querySelector('svg')) btn.innerHTML = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7.4 1.5 H3 A1 1 0 0 0 2 2.5 V9.5 A1 1 0 0 0 3 10.5 H9 A1 1 0 0 0 10 9.5 V4.1"/><path d="M8.2 1.3 L10.7 3.8 L7.2 7.3 L5.6 7.7 L6 6.1 Z"/></svg>';
     // onclick은 직렬화(sanitizeCanvasHtml)가 on* 속성을 제거하므로 로드마다 항상 재설정.
     // 안 하면 버튼은 보이나 클릭 무반응 = "섹션 메모 패널 안 열림" 회귀.
     btn.setAttribute('onclick', 'window.toggleSectionMemoPopover(this)');

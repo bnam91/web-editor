@@ -197,6 +197,11 @@ async function centerOf(page, id) {
    하는 경로를 재려면 스텝 사이에 키를 넣어야 한다.
    steps = [[dx,dy], ...] 는 «누른 자리 기준» 누적 오프셋(화면px). metaDownAt/metaUpAt 은
    그 스텝 «직전»에 ⌘를 누르거나 뗀다. */
+/* 180(AUDIT1128-OVERLAY-DROP-LAG-01 · 지디 261202 = Figma) — 놓는 순간은 커서 자리로 간다. 이 파일이 재는 «손맛»(자석·저항 곡선)은 끄는 «중» 자리라
+   두 끌기 도우미가 놓기 직전 자리를 window.__mid 에 남기고, 놓은 뒤 자리를 재던 칸(E1·E2·E3·M1·M2·E6·C8·C9·C12)은 그것을 읽는다(곡선 수는 무변). */
+async function stashMid(page) { await page.evaluate(() => { const el = document.getElementById('tf1'); window.__mid = { left: parseFloat(el.style.left), top: parseFloat(el.style.top) }; }); }
+const mid = (page) => page.evaluate(() => window.__mid.left);
+
 async function dragPath(page, fromId, steps, { meta = false, metaDownAt = null, metaUpAt = null } = {}) {
   const c = await centerOf(page, fromId);
   let metaHeld = false;
@@ -208,6 +213,7 @@ async function dragPath(page, fromId, steps, { meta = false, metaDownAt = null, 
     if (metaUpAt === i) { await page.keyboard.up('Meta'); metaHeld = false; }
     await page.mouse.move(c.x + steps[i][0], c.y + steps[i][1]);
   }
+  await stashMid(page);
   await page.mouse.up();
   if (metaHeld) await page.keyboard.up('Meta');
 }
@@ -219,6 +225,7 @@ async function dragBy(page, fromId, dxPage, dyPage, { meta = false } = {}) {
   await page.mouse.down();
   await page.mouse.move(c.x + dxPage / 2, c.y + dyPage / 2);
   await page.mouse.move(c.x + dxPage, c.y + dyPage);
+  await stashMid(page);
   await page.mouse.up();
   if (meta) await page.keyboard.up('Meta');
 }
@@ -238,7 +245,7 @@ test('전제 — window._bindOverlayMoveDrag가 실제로 로드된다', async (
 test('E1 저항구간 안(magnet<over<=zone) — 화면 20px 왼쪽 드래그는 로컬 -3.5px 근처로 눌린다', async ({ page }) => {
   await boot(page, { zoom: 100, boxW: 300, boxH: 40, secW: 800, secH: 600 });
   await dragBy(page, 'tf1', -20, 0);
-  const left = await page.evaluate(() => parseFloat(document.getElementById('tf1').style.left));
+  const left = await mid(page);   // 180 — 손맛은 «끄는 중» 자리(놓으면 커서 자리 · overlay-drop-at-cursor)
   const expected = expectedElastic(-20, 500); // boundMax = secW-boxW = 500, magnet(10) 지나 저항구간
   expectNear(left, expected, `raw=-20일 때 기대 저항값(${expected})과 다르다: left=${left}`);
   expect(Math.abs(left), `저항 없이 그대로 -20 움직였다(고침 전 하드클램프/무저항과 구분 안 됨)`).toBeLessThan(15);
@@ -247,7 +254,7 @@ test('E1 저항구간 안(magnet<over<=zone) — 화면 20px 왼쪽 드래그는
 test('E2 저항구간을 다 채우고 나가면(over>40) 그 지점부터 1:1로 완전히 자유롭다', async ({ page }) => {
   await boot(page, { zoom: 100, boxW: 300, boxH: 40, secW: 800, secH: 600 });
   await dragBy(page, 'tf1', -100, 0);
-  const left = await page.evaluate(() => parseFloat(document.getElementById('tf1').style.left));
+  const left = await mid(page);   // 180 — 손맛은 «끄는 중» 자리(놓으면 커서 자리 · overlay-drop-at-cursor)
   const expected = expectedElastic(-100, 500); // = -((40-10)*0.35 + 60) = -70.5
   expectNear(left, expected, `raw=-100일 때 기대값(${expected})과 다르다: left=${left}`);
   // ★옛 하드클램프였다면 0에서 뚝 멈췄을 것 — 실제로는 경계(0)를 넘어 음수로 나갔다.
@@ -274,7 +281,7 @@ test('E3 재진입 — 이미 저항구간 밖(-74)에서 오른쪽으로 끌면
   await boot(page, { zoom: 100, boxW: 300, boxH: 40, secW: 800, secH: 600 });
   await page.evaluate(() => { document.getElementById('tf1').style.left = '-74px'; });
   await dragBy(page, 'tf1', 80, 0); // raw = -103.5 + 80 = -23.5 (magnet 지나 저항구간 «안»)
-  const left = await page.evaluate(() => parseFloat(document.getElementById('tf1').style.left));
+  const left = await mid(page);   // 180 — 손맛은 «끄는 중» 자리(놓으면 커서 자리 · overlay-drop-at-cursor)
   const raw = RAW_OF_M74 + 80;
   const expected = expectedElastic(raw, 500); // -((23.5-10)*0.35) = -4.725
   expectNear(left, expected, `재진입 시 기대 저항값(${expected})과 다르다: left=${left}`);
@@ -306,14 +313,14 @@ test('E5 [양성대조] 탄성 대신 하드클램프였다면 E2 기대값(-70.
 test('M1 ★핵심 — magnet구간 안(over<=10)에서는 경계값에 «딱 붙어» 전혀 안 움직인다', async ({ page }) => {
   await boot(page, { zoom: 100, boxW: 300, boxH: 40, secW: 800, secH: 600 });
   await dragBy(page, 'tf1', -7, 0); // over=7 <= magnet(10)
-  const left = await page.evaluate(() => parseFloat(document.getElementById('tf1').style.left));
+  const left = await mid(page);   // 180 — 손맛은 «끄는 중» 자리(놓으면 커서 자리 · overlay-drop-at-cursor)
   expect(left, `magnet구간 안인데도 경계(0)에 안 붙고 움직였다: left=${left}`).toBe(0);
 });
 
 test('M2 magnet구간을 넘으면(over>10) 그때부터 저항 커브를 따라 움직이기 시작한다', async ({ page }) => {
   await boot(page, { zoom: 100, boxW: 300, boxH: 40, secW: 800, secH: 600 });
   await dragBy(page, 'tf1', -15, 0); // over=15 > magnet(10)
-  const left = await page.evaluate(() => parseFloat(document.getElementById('tf1').style.left));
+  const left = await mid(page);   // 180 — 손맛은 «끄는 중» 자리(놓으면 커서 자리 · overlay-drop-at-cursor)
   const expected = expectedElastic(-15, 500); // -((15-10)*0.35) = -1.75
   expectNear(left, expected, `magnet 넘은 뒤 기대값(${expected})과 다르다: left=${left}`);
   expect(left, `magnet구간을 넘었는데도 여전히 0에 붙어 있다 — 캐치가 안 풀리는 회귀`).toBeLessThan(0);
@@ -336,7 +343,7 @@ test('E6 ★핵심 — 줌 40%에서도 저항폭은 «화면 30px» 기준으�
   await boot(page, { zoom: 40, boxW: 300, boxH: 40, secW: 800, secH: 600 });
   await page.evaluate(() => { document.getElementById('tf1').style.left = '500px'; }); // 경계(boundMax=500)에 둔다
   await dragBy(page, 'tf1', 30, 0); // 화면 30px만 오른쪽으로 — 옛(줌 무관) 버그라면 이미 저항구간(화면 16px) 밖
-  const left = await page.evaluate(() => parseFloat(document.getElementById('tf1').style.left));
+  const left = await mid(page);   // 180 — 손맛은 «끄는 중» 자리(놓으면 커서 자리 · overlay-drop-at-cursor)
   // 로컬 delta = 30 / 0.4 = 75. zone(로컬) = 40(화면px) / 0.4 = 100 → over=75<=100, 저항구간 안.
   const expected = expectedElastic(500 + 30 / 0.4, 500, 40 / 0.4); // ≈ 526.25
   expectNear(left, expected, `줌 40%에서 화면 30px 드래그의 기대 저항값(${expected})과 다르다: left=${left}`);
@@ -446,7 +453,7 @@ test('C8 드래그 «도중»에 ⌘를 떼면 그 순간 안 튀고 «저항이
      거기서 ⌘를 떼고 +15 까지 마저 끈다. 떼는 순간 505 를 raw(524.29)로 되돌려 이어가므로
      자리는 안 튀고, 그 뒤 10px 는 저항 커브를 탄다 → 505 → 508.5 (1:1이면 515였을 것). */
   await dragPath(page, 'tf1', [[5, 0], [10, 0], [15, 0]], { meta: true, metaUpAt: 1 });
-  const left = await page.evaluate(() => parseFloat(document.getElementById('tf1').style.left));
+  const left = await mid(page);   // 180 — 손맛은 «끄는 중» 자리(놓으면 커서 자리 · overlay-drop-at-cursor)
   const rawAt505 = (505 - 500) / RESIST_FACTOR + MAGNET_ZONE_SCREEN_PX + 500;   // = 524.286
   const expected = expectedElastic(rawAt505 + 10, 500);                          // = 508.5
   expectNear(left, expected, `⌘를 도중에 뗀 뒤 기대값(${expected})과 다르다`);
@@ -473,7 +480,7 @@ const APP_MAX_X = APP.secW - APP.boxW;   // 144
 async function placeAndDrag(page, left, dx, opts) {
   await page.evaluate((L) => { document.getElementById('tf1').style.left = L + 'px'; }, left);
   await dragPath(page, 'tf1', [[dx / 2, 0], [dx, 0]], opts);
-  return page.evaluate(() => parseFloat(document.getElementById('tf1').style.left));
+  return mid(page);   // 180 — 끄는 중 자리(C10 ⌘·C11 안쪽은 놓은 뒤와 같다)
 }
 
 test('C9 ★⑯ 밖 → 안: 들어올 때도 같은 곡선으로 저항이 걸린다(인계 통과표 그대로)', async ({ page }) => {

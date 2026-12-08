@@ -1,7 +1,7 @@
 /* freehand-tool.js — t13A-02(현빈 GO 261119) 연필(N) · 붓(⇧B) · 떨림 보정(공통 «보정 세기» 하나)
  *
  * 연필 = 끌며 모은 점 → freehand-fit 맞춤(오차 = 보정 세기) → 펜 노드 → pen-tool commitPenNodes(펜과 «같은» 확정 길):
- *        섹션 안 = 벡터 블럭(penNodes · 점 편집·두께·색 그대로) · 섹션 밖 = 스크래치 펜 항목(t13A-04 와 같은 길 · «시작한 곳» 기준).
+ *        섹션 안 = 벡터 블럭(penNodes · 점 편집·두께·색 그대로) · 섹션 밖 = 떠 있는 펜 벡터(★t13G-03 · 펜과 같은 _finalizeDraw 길 · «시작한 곳» 기준).
  * 붓   = 같은 맞춤 곡선의 «채운 외곽»(필압 없음 · 프리셋 둘: 양 끝 가늘게 · 서예 펜촉) — 획이 아니라 채움이라 점 편집은 없다(모양이 곧 붓).
  *        섹션 안 = 벡터 블럭(채움 #000000 = 벡터 색 칸이 바꾼다) · 섹션 밖 = 스크래치 그림.
  * 결과 꼴 근거(붓 = 채운 외곽): SVG 획은 한 줄에 굵기가 하나뿐이라 «가늘어지는 끝»을 못 그린다 — Illustrator Blob·perfect-freehand 와 같은 꼴(RESEARCH-t13A-02 §2 ②).
@@ -80,6 +80,13 @@ function _onUp(e) {
 
 /** 모은 점(host 로컬 px) → 확정. 시험·진단도 이 문(현재 도구·보정 세기·붓 프리셋을 따른다). 만든 것을 돌려준다(없으면 null). */
 function commitFreehand(host, pts, tool = _tool) {
+  /* 0.9.13 45행 — 섹션 «안» 연필·붓도 그린 자리에 떠 있는(IAL) 벡터: 점을 #canvas-scaler 좌표로 옮겨 섹션 밖과 «같은» 길(받을 섹션·조임·이력)로. 옛: 흐름 블럭(앞 선 아래로 쌓임) */
+  const scaler = document.getElementById('canvas-scaler');
+  if (scaler && host !== scaler && host.classList?.contains('section-block')) {
+    const z = _zoom(), hr = host.getBoundingClientRect(), sr = scaler.getBoundingClientRect(), dx = (hr.left - sr.left) / z, dy = (hr.top - sr.top) / z;
+    pts = pts.map((p) => ({ x: p.x + dx, y: p.y + dy }));
+    host = scaler;
+  }
   const segs = fitCurve(pts, smoothToError(_smooth()) / _zoom());   // 보정 오차 = 화면 px → 로컬 px
   if (!segs.length) { window.showToast?.('조금 더 길게 그려 주세요'); return null; }
   if (tool !== 'brush') return window.commitPenNodes?.(host, segmentsToPenNodes(segs), false) ?? null;
@@ -90,7 +97,16 @@ function commitFreehand(host, pts, tool = _tool) {
   const pad = 2, w = Math.max(20, Math.ceil(maxX - minX + pad * 2)), h = Math.max(20, Math.ceil(maxY - minY + pad * 2));
   const local = poly.map((p) => ({ x: p.x - minX + pad, y: p.y - minY + pad }));
   const svg = `<svg xmlns="${SVG_NS}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path d="${polygonToPath(local)}" fill="#000000"/></svg>`;
-  if (host.id === 'canvas-scaler') {   // 섹션 밖 = 스크래치 그림(재료 · t13A-04 와 같은 «시작한 곳» 규칙)
+  if (host.id === 'canvas-scaler') {
+    /* ★BRUSH-OUTSIDE-SECTION-FLOAT-01(0.9.13 211행 · 현빈 261124 [4]) — 섹션 밖 붓 = 그린 자리에 떠 있는(IAL) 그림(펜·연필 t13G-03 과 일관 · 받을 섹션 = penNearestSection · 그린 자리 그대로 = 조임 없음(185 마감 ◑ 261125) · 자르는 섹션이면 옛 조임 + 알림) · 이력 «붓» 한 칸(push-after) · 섹션 0 이면 옛 길(스크래치 그림) */
+    const z = _zoom(), hr = host.getBoundingClientRect();
+    const tgt = window.penNearestSection?.(hr.top + ((minY + maxY) / 2) * z);
+    if (tgt && typeof window.placeSvgVectorInSection === 'function') {
+      const tr = tgt.getBoundingClientRect();
+      const clips = tgt.dataset.overflowVisible !== 'true';   // 펜 pen-tool 과 같은 판정 — 자르는 섹션 = 옛 조임 + 알림(놓는 즉시 다 잘려 안 보이는 것 막기)
+      const vb = window.placeSvgVectorInSection(tgt, svg, w, h, Math.round((hr.left + (minX - pad) * z - tr.left) / z), Math.round((hr.top + (minY - pad) * z - tr.top) / z), 'Brush', { clamp: clips });
+      if (vb) { window.pushHistory?.('붓'); window.scheduleAutoSave?.(); if (clips) window.showToast?.('🖌 섹션 밖 보이기가 꺼진 섹션이라 안쪽에 넣었어요'); return vb; }
+    }
     window._scratchAddAndSave?.('data:image/svg+xml;base64,' + btoa(svg), Math.round(minX - pad), Math.round(minY - pad), w);
     return host;
   }

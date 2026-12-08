@@ -12,22 +12,30 @@
  * ⛔이 파일에는 색·px 리터럴 0 (scripts/check-design-tokens.sh 신규 층 하드게이트).
  */
 export const SECTION_ORDER = Object.freeze([
-  'kind', 'content', 'position', 'size', 'layout', 'padding', 'appearance',
-  'typography', 'fill', 'stroke', 'effects', 'template', 'export', 'special',   // ★꼬리 = 정본 v1(지디 261123 ⑶ⓑ) Templates → Export → [Special] · 다른 절 재배열은 PR-ORDER-V1 몫
+  'kind', 'content', 'position', 'size', 'layout', 'padding', 'fill',
+  'stroke', 'appearance', 'typography', 'selection', 'effects', 'special', 'gif', 'template', 'export',   // selection = 섹션 «Selection Colors»(현빈 261123 섹션 보강 · Figma 꼴 · 지디 261123 Title Case)   // ★정본 v1 전체(지디 승인 · P-2): Kind → Content → Position → Layout(size·layout·padding) → Fill → Stroke → Appearance → Typography → Selection Colors → Effects → GIF → Templates → Export → [Special]   // ★공용 S5(탑 · g1#18): special 을 template 앞으로 = … Effects → GIF → [Special] → Templates → Export
 ]);
-/** 절 정렬 수 — 블록 고유 «GIF»(special · 제목 GIF)만 Effects 바로 뒤(정본 v1 «Effects → GIF → Templates» · 지디 261123 ⑶ⓑ). 틀 정렬·게이트 판정이 이 한 자리를 쓴다.
- *  shortcut: GIF 가 special 로 사는 동안의 예외 한 줄 — PR-ORDER-V1 에서 GIF 를 제 key 로 가르면 걷는다. */
-export function sectionRank(order, key, title) { return key === 'special' && title === 'GIF' ? order.indexOf('effects') + 0.5 : order.indexOf(key); }
+/** 절 정렬 수 — 틀 정렬·게이트 판정이 이 한 자리를 쓴다(부르는 쪽 시그니처 그대로).
+ *  ★정본 v1.2(지디 120+333 판정 ⓐ 261201): … Effects → [Special] → Templates → Export(GIF 단추 포함) — 옛 v1/v1.1 «special:GIF = Effects 바로 뒤» 예외 걷음(GIF 가 Export 절로 감) */
+export function sectionRank(order, key, title) { return order.indexOf(key); }   // title = 옛 부르는 쪽 시그니처(안 씀)
 /** 패널별 순서 예외 — { 패널 이름: { first: [맨 앞으로 올릴 key…], why } }. ⛔드물게 · 예외는 «이 표 한 자리»
  *  (renderPanel({ panel }) 와 시험 _panel-sections.js 가 sectionOrderFor 로 읽는다 — 렌더러·시험에 순서를 따로 박지 마라).
- *  section = 섹션 패널만 Fill(옛 Background)을 머리 바로 아래로 — 현빈 261118 D5 ①(작은 창에서 배경·파티클 켜기가 굴리지 않고 보이게 · «앞 절 기본 접힘»③ 기각). */
+ *  section = Layout 묶음 안 Alignment 가 Size 위(텍스트와 같은 꼴) — ★11-18 D5 «섹션만 Fill 맨 앞»은 현빈 261123 «섹션도 예외없이 일단 layout 다음 fill»로 걷었다. */
 export const SECTION_ORDER_EXCEPT = Object.freeze({
-  section: Object.freeze({ first: Object.freeze(['fill']), why: '현빈 261118 D5 ① — 섹션 패널만 Fill 을 앞으로' }),
+  section: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '현빈 261123 «섹션도 예외없이 일단 layout 다음 fill»(11-18 D5 «Fill 맨 앞» 걷음) · 섹션 보강(v117a) — Layout 묶음 안 Alignment(layout)가 Size 위(텍스트와 같은 꼴)' }),
   /* before = [[옮길 key, 이 key 바로 앞]] */
   text: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '현빈 261120(재설계 v5 · Q21 텍스트만) — 가로 정렬(Layout)이 Size 위' }),
+  frame: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '366 L(탑 판정 ㉡ · ④ · 표준절 live 58224a7 상태 28) — 프레임 Layout 묶음 = Alignment(layout) → Dimensions(size) · prop-frame panel(옛 lead 와 같은 차례)' }),
+  itext: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: '366 T(탑 정함 · 8910 표준 덤프) — 아이콘텍스트 Layout 묶음 = Dimensions → Padding → 고유 줄(방향·아이콘 Y·간격) · 범위 옵트인(itext+std)에서만 부름' }),
+  quote: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: 'C7 ② layout_v1.30(현빈 13264 · 13262 · 지디) — 인용구 Layout 묶음 = Padding → Gap(itext 와 같은 꼴 · 세로 정렬은 Marks 로)' }),
+  page: Object.freeze({ before: Object.freeze([Object.freeze(['special', 'export'])]), why: '현빈 16:42 ⑧ 섹션 Export 와 같은 자리 = 레이아웃 가이드 아래' }),   // 탑 261126 공용 물음 ⑧ 답 OK(이 한 줄만 · W4 손)
 });
 /** 그 패널의 절 순서 — 예외가 없으면 SECTION_ORDER 그대로. */
+/* ★366 갈래 T(현빈 12581 · 지디 261206 · 8910 typography_v1.11) — 표준 절 순서 = typography 가 fill 바로 앞. 이름 꼬리 '+std'(빈 패널 = 'std') 로 옵트인 · 렌더러가 범위 블럭에만 붙인다(_panel-frame renderPanel) */
+const STD_ORDER_BEFORE = Object.freeze([Object.freeze(['typography', 'fill'])]);
 export function sectionOrderFor(panel) {
+  const m = /^(.*?)\+?std$/.exec(panel || '');
+  if (m) { const o = [...sectionOrderFor(m[1])]; for (const [k, at] of STD_ORDER_BEFORE) { o.splice(o.indexOf(k), 1); o.splice(o.indexOf(at), 0, k); } return Object.freeze(o); }
   const x = panel ? SECTION_ORDER_EXCEPT[panel] : null;
   if (!x) return SECTION_ORDER;
   const first = x.first || [];
@@ -36,6 +44,20 @@ export function sectionOrderFor(panel) {
   return Object.freeze(o);
 }
 
+/** ★절별 기본 항목(현빈 G 261123 · 레드팀 2차 ② · 태양 PLAN-ds-parts-state-261123 §4b 표 그대로) — 절 key → 부품(data-part) 목록.
+ *  부품 이름 = PLAN §2 «부품 이름 한 벌»(row·number·slider·toggle·select·color·tip·align-group·chain·end-slot·fx-card·rot). Kind·Content·[Special] 은 블럭마다 달라 «제외».
+ *  지금 읽는 자 = tools/panel-parts(카탈로그 판정기 · 기본 대비 빠짐/남음) · 다음 = §4 fromSpec(태양). 값 = 목표 꼴(데이터만 · 그리는 코드 무변).
+ *  결정 거리(PLAN §7): Layout W/H · Typography 크기의 기본이 number 냐 slider 냐 — 지금은 number. */
+export const SECTION_DEFAULTS = Object.freeze({
+  position: Object.freeze(['align-group', 'number', 'rot']),
+  layout: Object.freeze(['number', 'chain']),
+  fill: Object.freeze(['end-slot', 'color']),
+  stroke: Object.freeze(['end-slot', 'color', 'number', 'select']),
+  appearance: Object.freeze(['slider', 'number', 'check']),   // 보이기 = check(현빈 261123 · 태양 §2c — 옛 toggle)
+  effects: Object.freeze(['end-slot', 'fx-card']),
+  typography: Object.freeze(['select', 'number', 'align-group']),
+});
+export const PART_NAMES = Object.freeze(['row', 'number', 'slider', 'check', 'select', 'color', 'tip', 'align-group', 'chain', 'end-slot', 'fx-card', 'rot']);
 export const SECTION_TITLE = Object.freeze({
   kind: 'Type',
   content: 'Content',
@@ -48,8 +70,10 @@ export const SECTION_TITLE = Object.freeze({
   fill: 'Fill',
   stroke: 'Stroke',
   effects: 'Effects',
+  selection: 'Selection Colors',
+  gif: 'GIF',   // 현빈 12765 Q2 · 시안 gif_v1.3 — 어드민 애니 단추 절(Export 절 → Design 탭 표준 GIF 절 · 차례 Effects → [Special] → GIF → Templates → Export)
   export: 'Export',
-  template: 'Template',
+  template: 'Templates',   // 현빈 261126 16:42 ⑯ «Templates 뒤에 s» — 정본 v1 순서 «Effects → GIF → Templates»(현빈 261122) 낱말 그대로
 });
 
 /** 절 제목 규칙 — 단어(Title Case 「Abc」 또는 약어 [A-Z0-9]{2,4}) 1~2개 + 선택 개수 접미(「Cards 3」). 한글·괄호·기호면 거짓. */
@@ -89,6 +113,19 @@ export const OWNERSHIP_EXEMPT = Object.freeze({
 /** 꼴로는 못 가르는 id 줄기 → { 줄기: [절 key, 까닭] }. id 가 「줄기」 이거나 「줄기-」로 시작하면 이 절. ⛔드물게 — 규칙이 먼저다. */
 export const OWNERSHIP_ID_STEM = Object.freeze({
   'tbl-size': ['typography', '표 글자 크기(prop-table applySize → table.style.fontSize) — 접두 바로 뒤 size 라 «블록 크기»와 꼴이 같다'],
+  'ifc-accent': ['selection', '인포카드 부위 색(A11 지디 261129 — Fill 은 카드 배경 bg · 색 칸이라 꼴로는 fill 로 읽힌다)'],
+  'ifc-text': ['selection', '인포카드 부위 색(A11 — 위와 같음)'],
+  'ifc-sub': ['selection', '인포카드 부위 색(A11 — 위와 같음)'],
+  'sec-txt': ['selection', '섹션 «Selection Colors» 글자 색(sec-txt-<타입>) — 색 칸이라 꼴로는 fill 로 읽힌다(섹션 보강 · 현빈 261123)'],
+  'cmp-tfont-size': ['typography', '비교표 제목 글자 크기(std128 W5 dd689d78f · 공용 Typography 빌더 · 키 titleFont) — 부위 단어 tfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
+  'cmp-rfont-size': ['content', '비교표 행(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · 9fcb70dfa · 옛 std128 W5 dd689d78f = typography) — 부위 단어 rfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
+  /* ★C7 13320(현빈 «블럭 전용 칸 = Component» · 지디) — 옮긴 칸 = 지금 자리(칸 id·키 무변 · fill G1 33 줄 · /tmp/탑-fill-g1-violations.txt) */
+  'tbl-header-size': ['special:Column Colors', '표 헤더(둘째) 글자 크기 = Component(C7 13320 · 13073 T1 · 2dea6bdaa)'],
+  'grb-pct-size': ['content', '그래프 숫자(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · c638f8012)'],
+  'stb-desc-size': ['content', '스텝 설명(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · 6c7ecad10)'],
+  'cvb-text-bg': ['special:Label', '카드 «라벨 배경»·«상단 라벨 배경»(cvb-text-bg-* · -top-*) = Component(C7 13320 · ac7fb0178)'],
+  /* 비교표 칼럼 색 넷 × 칼럼 c0~c7 — shortcut: 8 = comparison-block.js CMP_COLS_MAX 를 손으로 맞춤, 그 상한이 바뀌면 여기도 */
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => ['HdBg', 'HdText', 'Bg', 'Text'].map((f) => [`cmp-c${i}${f}`, ['special:Column Colors', '비교표 칼럼 색(헤더 배경·헤더 글자·배경·텍스트) = Component(C7 13320 · ac7fb0178)']]))),
   'txt-size': ['typography', '텍스트 글자 크기(공용 Typography 빌더 p:\'txt\' → txt-size-number) — 접두 txt 에 글 부위 단어가 없어 «블록 크기»와 꼴이 같다'],
 });
 /** 줄임 단어 → 뜻 단어. ★id 의 «첫 단어»(블록 접두 — 스티커 stk-·…)에는 안 건다: stk-t-STK-c-color 의 둘째 stk 만 stroke. */

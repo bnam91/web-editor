@@ -49,6 +49,23 @@ export function bulletListStyleOf(el) {
   return BULLET_LIST_STYLE_VALUES.includes(v) ? v : '';
 }
 
+/** 374 TEXT-BULLET-PER-LINE-01 — 글 요소의 «줄» 목록(불릿 켜기 = 줄마다 li 하나 · 애플 노트처럼 문단 = 줄).
+ *  줄 경계 = <br> · 블럭 자식(div/p — 크롬 Enter 꼴) · pre 계열 white-space 의 \n. 상자 폭의 자동 줄바꿈은 줄이 아니다.
+ *  블럭 끝 <br>(빈 줄 자리표시 «<div><br></div>»)는 줄을 더 만들지 않는다 · 앞뒤 빈 줄은 떼고 가운데 빈 줄은 남긴다(끄면 원래 글). */
+export function textLinesOf(el) {
+  if (!el) return [];
+  const ws = (typeof getComputedStyle === 'function' && el.isConnected ? getComputedStyle(el).whiteSpace : el.style?.whiteSpace) || '';
+  const nlIsLine = /^pre|break-spaces/.test(ws);
+  const isBlk = (n) => n && (n.nodeName === 'DIV' || n.nodeName === 'P');
+  const walk = (n) => n.nodeType === 3 ? (nlIsLine ? n.nodeValue : n.nodeValue.replace(/\r?\n/g, ' '))
+    : n.nodeName === 'BR' ? (!n.nextSibling && isBlk(n.parentNode) ? '' : '\n')
+    : ((n !== el && isBlk(n) && n.previousSibling) ? '\n' : '') + [...n.childNodes].map(walk).join('');
+  const lines = walk(el).split(/\r?\n/).map(s => s.trim());
+  while (lines.length && !lines[0]) lines.shift();
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  return lines;
+}
+
 /** el 의 타입 클래스를 cls 하나로 맞춘다(다른 클래스는 순서까지 그대로).
  *  ★타입 클래스는 «맨 앞»에 둔다 — 레포 17곳이 `[class^="tb-"]`(클래스 문자열이 tb- 로 «시작») 로 글자 요소를 찾는다
  *    (block-edit.js:49 · canvas-state.js:54 · editor.js 크기 +/- · block-factory.js 다수 · overlay-handles.js …).

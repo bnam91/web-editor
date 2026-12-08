@@ -11,6 +11,9 @@
  * 실행: npm run test:dom -- label-inline-color
  */
 const { test, expect } = require('@playwright/test');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
+/* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
+const typeClick = async (page, sel) => { await (await showComp(page, sel, { what: `타입 단추 ${sel}` })).click(); await rpTab(page, 'design'); };
 const fs = require('fs');
 const path = require('path');
 
@@ -83,7 +86,7 @@ test('L1 Body → Tag → Body: 라벨이 넣은 흰 글자색이 남지 않는�
   const base = await look(page, 'tb1');
   expect(base.inline, '시작부터 인라인 색이 있다 — 검사 전제가 깨짐').toBe('');
 
-  await typeBtn(page, 'tb-label').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-label'}"]`);
   const lab = await look(page, 'tb1');
   expect(lab.inline, '★양성대조: 라벨이 인라인 흰색을 애초에 안 넣었다 — 이 검사는 아무것도 못 잰다').toBe('rgb(255, 255, 255)');
   expect(lab.mark, '라벨이 넣은 색 표식이 없다').toBe('rgb(255, 255, 255)');
@@ -101,7 +104,7 @@ test('L1 Body → Tag → Body: 라벨이 넣은 흰 글자색이 남지 않는�
   });
   expect(oldWay, '★음성대조: 옛 동작에서도 흰색이 안 남는다 — 검사가 증상을 못 잡는다').toBe('rgb(255, 255, 255)');
 
-  await typeBtn(page, 'tb-body').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-body'}"]`);
   const back = await look(page, 'tb1');
   expect(back.cls.split(' ')[0]).toBe('tb-body');
   expect(back.inline, '라벨이 넣은 인라인 색이 남았다(흰 섹션에서 글자가 안 보인다)').toBe('');
@@ -113,11 +116,11 @@ test('L1 Body → Tag → Body: 라벨이 넣은 흰 글자색이 남지 않는�
 test('L2 라벨 전에 «사용자가 고른 색»이 있으면 라벨도 그 색을 쓰고, 돌아와도 보존', async ({ page }) => {
   const errs = await boot(page);
   await select(page, 'tb2');
-  await typeBtn(page, 'tb-label').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-label'}"]`);
   const lab = await look(page, 'tb2');
   expect(lab.inline, '라벨이 사용자 색을 덮었다').toBe('rgb(204, 34, 68)');
   expect(lab.mark, '사용자 색에 «라벨이 넣은 색» 표식이 붙었다').toBe('');
-  await typeBtn(page, 'tb-h2').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-h2'}"]`);
   const back = await look(page, 'tb2');
   expect(back.inline, '사용자가 고른 색이 걷혔다').toBe('rgb(204, 34, 68)');
   expect(back.computed).toBe('rgb(204, 34, 68)');
@@ -127,13 +130,13 @@ test('L2 라벨 전에 «사용자가 고른 색»이 있으면 라벨도 그 �
 test('L3 라벨 «안»에서 색을 직접 고르면(피커 hex) 타입을 바꿔도 그 색이 남는다', async ({ page }) => {
   const errs = await boot(page);
   await select(page, 'tb1');
-  await typeBtn(page, 'tb-label').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-label'}"]`);
   expect((await look(page, 'tb1')).mark).toBe('rgb(255, 255, 255)');
   await page.fill('#txt-color-hex', '112233');
   const picked = await look(page, 'tb1');
   expect(picked.inline, '피커 hex 가 라벨 글자색에 안 먹었다 — 검사 전제가 깨짐').toBe('rgb(17, 34, 51)');
   expect(picked.mark, '사용자가 색을 고른 뒤에도 라벨 표식이 남았다').toBe('');
-  await typeBtn(page, 'tb-caption').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-caption'}"]`);
   const back = await look(page, 'tb1');
   expect(back.inline, '사용자가 라벨에서 고른 색이 걷혔다').toBe('rgb(17, 34, 51)');
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -142,12 +145,12 @@ test('L3 라벨 «안»에서 색을 직접 고르면(피커 hex) 타입을 바�
 test('L4 Tag → Tag 재진입: 두 번째 라벨도 같은 규칙(표식 갱신, 벗어나면 걷힘)', async ({ page }) => {
   const errs = await boot(page);
   await select(page, 'tb1');
-  await typeBtn(page, 'tb-label').click();
-  await typeBtn(page, 'tb-h3').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-label'}"]`);
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-h3'}"]`);
   expect((await look(page, 'tb1')).inline).toBe('');
-  await typeBtn(page, 'tb-label').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-label'}"]`);
   expect((await look(page, 'tb1')).mark).toBe('rgb(255, 255, 255)');
-  await typeBtn(page, 'tb-body').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-body'}"]`);
   const back = await look(page, 'tb1');
   expect(back.inline).toBe('');
   expect(back.computed).toBe('rgb(85, 85, 85)');
@@ -165,8 +168,9 @@ const bootTall = async (page) => { await page.setViewportSize({ width: 1280, hei
 test('L5 라벨 → 형태 «텍스트» → Body: 프리셋이 넣은 검은색이 남지 않는다(+음성대조: 표식이 없으면 잔류)', async ({ page }) => {
   const errs = await bootTall(page);
   await select(page, 'tb1');
-  await typeBtn(page, 'tb-label').click();
-  await page.click('#label-shape-text');
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-label'}"]`);
+  await showComp(page, '#label-shape-select', { what: 'Tag Style 드롭다운(Kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Design 숨음 + Component 보이고 눌림
+  await page.selectOption('#label-shape-select', 'text'); await rpTab(page, 'design');   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로)
   const pre = await look(page, 'tb1');
   expect(pre.inline, '★양성대조: 텍스트 프리셋이 인라인 색을 애초에 안 넣었다 — 이 검사는 아무것도 못 잰다').toBe('rgb(17, 17, 17)');
   expect(pre.mark, '프리셋이 넣은 색에 표식이 없다').toBe('rgb(17, 17, 17)');
@@ -183,7 +187,7 @@ test('L5 라벨 → 형태 «텍스트» → Body: 프리셋이 넣은 검은색
   });
   expect(oldWay, '★음성대조: 표식이 없어도 색이 걷힌다 — 검사가 증상을 못 잡는다').toBe('rgb(17, 17, 17)');
 
-  await typeBtn(page, 'tb-body').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-body'}"]`);
   const back = await look(page, 'tb1');
   expect(back.inline, '프리셋이 넣은 검은색이 남았다(어두운 섹션에서 글자가 안 보인다)').toBe('');
   expect(back.mark, '표식이 안 지워졌다').toBe('');
@@ -194,20 +198,22 @@ test('L5 라벨 → 형태 «텍스트» → Body: 프리셋이 넣은 검은색
 test('L6 프리셋 초기화는 옛 표식을 버리고, 사용자가 고른 색은 그대로 둔다(+음성대조: 옛 동작이면 표식 잔류)', async ({ page }) => {
   const errs = await bootTall(page);
   await select(page, 'tb1');
-  await typeBtn(page, 'tb-label').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-label'}"]`);
   expect((await look(page, 'tb1')).mark, '라벨 전환 표식이 없다 — 검사 전제가 깨짐').toBe('rgb(255, 255, 255)');
-  await page.click('#label-shape-text');
-  await page.click('#label-shape-pill');               // 공통 초기화 → 인라인 색 없음 + 표식 폐기
+  await showComp(page, '#label-shape-select', { what: 'Tag Style 드롭다운(Kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Design 숨음 + Component 보이고 눌림
+  await page.selectOption('#label-shape-select', 'text');
+  await page.selectOption('#label-shape-select', 'pill'); await rpTab(page, 'design');               // 공통 초기화 → 인라인 색 없음 + 표식 폐기
   const pill = await look(page, 'tb1');
   expect(pill.inline, 'pill 프리셋이 인라인 색을 남겼다 — 검사 전제가 깨짐').toBe('');
   // ★음성대조: 고치기 전엔 초기화가 색만 비우고 표식(rgb(255,255,255))을 남겼다 → 색과 안 맞는 표식이 떠돈다
   expect(pill.mark, '프리셋 초기화가 옛 표식을 안 버렸다').toBe('');
 
   // 사용자가 텍스트 프리셋 뒤 직접 고른 색은 타입을 바꿔도 보존(표식 폐기 = text-block-color 경로)
-  await page.click('#label-shape-text');
+  await rpTab(page, 'component');   // 앞 showComp 로 숨음·보임 단언됨 · 타입 바꾼 뒤 Design 으로 돌아왔으니 다시 Component
+  await page.selectOption('#label-shape-select', 'text'); await rpTab(page, 'design');   // 글자색(#txt-color-hex) = Typography/Fill = Design
   await page.fill('#txt-color-hex', '3366ff');
   expect((await look(page, 'tb1')).mark, '사용자가 색을 고른 뒤에도 프리셋 표식이 남았다').toBe('');
-  await typeBtn(page, 'tb-h2').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-h2'}"]`);
   expect((await look(page, 'tb1')).inline, '사용자가 고른 색이 걷혔다').toBe('rgb(51, 102, 255)');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -215,7 +221,7 @@ test('L6 프리셋 초기화는 옛 표식을 버리고, 사용자가 고른 색
 test('L7 MCP update_block 이 정한 색은 «라벨 기본색과 같아도» 타입 전환에서 살아남는다(표식 폐기 3자리 중 block-edit)', async ({ page }) => {
   const errs = await boot(page);
   await select(page, 'tb1');
-  await typeBtn(page, 'tb-label').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-label'}"]`);
   expect((await look(page, 'tb1')).mark).toBe('rgb(255, 255, 255)');
   // PM/MCP 가 «흰색»을 명시로 지정 — 값이 라벨 기본색과 같아 표식을 안 버리면 타입 전환에서 조용히 걷힌다
   await page.evaluate(() => window.editTextBlock('tb1', { color: '#ffffff' }));
@@ -235,7 +241,7 @@ test('L7 MCP update_block 이 정한 색은 «라벨 기본색과 같아도» �
   });
   expect(oldWay, '★음성대조: 표식이 남아 있어도 색이 살아남는다 — 검사가 증상을 못 잡는다').toBe('');
 
-  await typeBtn(page, 'tb-body').click();
+  await typeClick(page, `.prop-type-btn[data-cls="${'tb-body'}"]`);
   const back = await look(page, 'tb1');
   expect(back.inline, 'MCP 가 지정한 색이 조용히 걷혔다').toBe('rgb(255, 255, 255)');
   expect(errs, errs.join(' | ')).toEqual([]);

@@ -116,7 +116,7 @@ test('L1~L8 ★카드 성장 ＋(열·행)가 떠 있는 동안 제품의 읽기
     let blob = null;
     const oC = URL.createObjectURL, oR = URL.revokeObjectURL, oClick = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = (b) => { blob = b; return 'blob:__stub__'; }; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oC; URL.revokeObjectURL = oR; HTMLAnchorElement.prototype.click = oClick; }
     const html = blob ? await blob.text() : '';
     const body = html.replace(/<style[\s\S]*?<\/style>/gi, '');   // 숨김 CSS 줄(만약 있다면 .cvb-add-btn{display:none})은 «노드»가 아니다 — 본문만 본다
     // star note: same reason as L1 -- plain substring match would miss .cvb-grid-add-btn, so the pattern above is /cvb-(?:grid-)?add-btn/ (see the 261019 note at L1)

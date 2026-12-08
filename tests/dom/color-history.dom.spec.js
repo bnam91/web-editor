@@ -30,16 +30,26 @@ async function setup(page, { meta = false } = {}) {
   await page.mouse.click(st.left + 10, st.cy);
   /* ⚠️고정 대기(300ms)로 두면 부하에서 패널이 그려지기 «전»에 재서 흔들렸다(실측: --repeat-each=8 에서 72 중 14 빨강 — 전부
      칩 상자·최근 줄이 «아직 없음»). ⇒ 칩 상자가 붙을 때까지 기다린다(기능 탓 아님 — 시험 준비의 타이밍). */
-  await page.waitForSelector('#txt-color-chips + .cv-recent-row', { state: 'attached', timeout: 10000 });
+  /* ★기대 바뀜(373 · 현빈 12173④ — 최근 줄은 패널에서 걷고 색 고르개 견본 줄로) — 기다리는 것 = 칩 상자 자체 */
+  await page.waitForSelector('#txt-color-chips', { state: 'attached', timeout: 10000 });
   /* ⚠️프로젝트 id 는 블럭을 고른 «뒤»에 넣는다 — 먼저 넣으면 브랜치 시스템이 그 프로젝트를 «main(읽기 전용)»으로 잠가
      클릭이 선택이 안 됐다(실측: 「main은 읽기 전용이에요」 띠 · 부하에서 H7 8/8 빨강). 기능이 아니라 고정 데이터 순서 탓. */
   if (meta) await page.evaluate(() => { window.activeProjectId = 'pA'; });
 }
 const pre = (page) => page.evaluate(() => ({ panelW: Math.round(document.getElementById('panel-right').getBoundingClientRect().width), vars: Object.keys(window.DesignSystem.getColorVars()).length, box: !!document.getElementById('txt-color-chips') }));
 const hist = (page) => page.evaluate(() => window.DesignSystem.getColorHistory());
-const recentRow = (page) => page.evaluate(() => { const r = document.querySelector('#txt-color-chips + .cv-recent-row'); if (!r) return null;
-  return { hidden: r.hidden, chips: [...r.querySelectorAll('.cv-chip.recent')].map(c => c.dataset.cvRecent), labelText: [...r.querySelectorAll('.cv-chip.recent')].map(c => c.textContent.trim()).join(''),
-           tops: [...r.querySelectorAll('.cv-chip.recent')].map(c => Math.round(c.getBoundingClientRect().top)) }; });
+/* ★기대 바뀜(373 · 현빈 12173④·12175) — «최근» = 색 고르개 맨 아래 견본 줄(▾ 최근 사용색 · 최대 6). 패널 본체 줄은 없다(panelRows = 0).
+   고르개를 열고 ▾ 를 «최근 사용색» 으로 돌린 뒤 잰다 · 닫기는 부르는 쪽(Escape). */
+async function recentRow(page) {
+  await openSwatch(page);
+  await page.selectOption('.goya-cp-popover [data-el="swSrc"]', 'recent');
+  return page.evaluate(() => { const r = document.querySelector('.goya-cp-popover [data-el="swRow"]'); if (!r) return null; const sw = [...r.querySelectorAll('.goya-cp-swatch')];
+    return { panelRows: document.querySelectorAll('#panel-right .cv-recent-row').length, chips: sw.map(c => c.dataset.hex), labelText: sw.map(c => c.textContent.trim()).join(''), tops: sw.map(c => Math.round(c.getBoundingClientRect().top)) }; });
+}
+async function openSwatch(page) {
+  const sw = await page.evaluate(() => { const el = document.getElementById('txt-color').closest('.prop-color-swatch'); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await page.mouse.move(sw[0], sw[1]); await page.mouse.down(); await page.mouse.up(); await page.waitForSelector('.goya-cp-popover:not([hidden])', { timeout: 5000 });
+}
 const blockColor = (page) => page.evaluate(() => { const e = [...document.querySelectorAll('#tT, #tT *')].find(x => x.style && x.style.color); return e ? e.getAttribute('style').match(/color:\s*([^;]+)/)?.[1].trim() : null; });
 
 /* 색 팝업: 스와치 mousedown → 스펙트럼을 (fx,fy) 들에서 차례로 클릭(클릭마다 «확정») → Esc 로 닫기 */
@@ -80,38 +90,47 @@ test('H3 ★★누르면 하는 일이 다르다 — VAR 칩 = var(--color-…, 
   await page.waitForTimeout(100);
   await page.click('#txt-color-chips .cv-chip[data-cv-name="accent"]'); await page.waitForTimeout(150);
   expect(await blockColor(page)).toMatch(/^var\(--color-accent,\s*#ff6b6b\)$/);
-  await page.click('#txt-color-chips + .cv-recent-row .cv-chip.recent[data-cv-recent="#2e8b57"]'); await page.waitForTimeout(150);
+  /* ★기대 바뀜(373) — 최근 칩 자리 = 색 고르개 견본 줄(▾ 최근 사용색) */
+  await recentRow(page);
+  await page.click('.goya-cp-popover .goya-cp-swatch[data-hex="#2e8b57"]'); await page.waitForTimeout(150);
+  await page.keyboard.press('Escape'); await page.waitForSelector('.goya-cp-popover', { state: 'hidden' });
   const c = await blockColor(page);
   expect(c, '최근 칩은 var() 가 «아니다»').not.toMatch(/var\(/);
   expect(c.toLowerCase()).toMatch(/#2e8b57|rgb\(46,\s*139,\s*87\)/);
 });
-test('H4 변수 0 + 최근 있음 → VAR 줄 숨고 최근 줄은 보인다 · 최근 0 → 최근 줄 없음(숨김) · 점만(글자 없음)', async ({ page }) => {
+/* ★기대 바뀜(373 · 현빈 12173④) — 옛: 패널 «최근» 줄 보임/숨김 → 새: 패널 줄 0(늘) · 견본 줄(▾ 최근 사용색)에 점만 · 변수 0 이어도 고르개 견본은 그대로 */
+test('H4 변수 0 + 최근 있음 → VAR 줄 숨고 최근 견본은 고르개에 그대로 · 최근 0 → 견본 0 · 점만(글자 없음) · 패널 최근 줄 0', async ({ page }) => {
   await setup(page);
   expect(await pre(page), '전제 — 패널 폭 240 · 기본 변수 3 · 칩 자리').toEqual({ panelW: 240, vars: 3, box: true });
   let rr = await recentRow(page);
-  expect(rr.hidden, '최근 0 → 줄 숨김').toBe(true);
+  expect({ panelRows: rr.panelRows, chips: rr.chips }, '최근 0 → 견본 0').toEqual({ panelRows: 0, chips: [] });
+  await page.keyboard.press('Escape'); await page.waitForSelector('.goya-cp-popover', { state: 'hidden' });
   await page.evaluate(() => window.DesignSystem.pushColorHistory('#7b4397')); await page.waitForTimeout(100);
   rr = await recentRow(page);
-  expect({ hidden: rr.hidden, chips: rr.chips, labelText: rr.labelText }).toEqual({ hidden: false, chips: ['#7b4397'], labelText: '' });
+  expect({ panelRows: rr.panelRows, chips: rr.chips, labelText: rr.labelText }).toEqual({ panelRows: 0, chips: ['#7b4397'], labelText: '' });
+  await page.keyboard.press('Escape'); await page.waitForSelector('.goya-cp-popover', { state: 'hidden' });
   await page.evaluate(() => Object.keys(window.DesignSystem.getColorVars()).forEach(n => window.DesignSystem.removeColorVar(n))); await page.waitForTimeout(150);
   expect(await page.evaluate(() => Object.keys(window.DesignSystem.getColorVars()).length), '전제 — 변수 0').toBe(0);
   expect(await page.evaluate(() => document.getElementById('txt-color-chips').hidden)).toBe(true);
-  expect((await recentRow(page)).hidden).toBe(false);
+  expect((await recentRow(page)).chips).toEqual(['#7b4397']);
 });
-test('H5 ★최근 7개가 «한 줄»(모든 칩 top 같음) — 상수가 패널 폭과 맞다', async ({ page }) => {
+/* ★기대 바뀜(373 · 현빈 12173④ «최대 6개까지만 보이게») — 옛: 패널 줄 7(COLOR_HISTORY_MAX) → 새: 고르개 견본 6(저장은 7 그대로 · H2) */
+test('H5 ★최근 견본 6개가 «한 줄»(모든 견본 top 같음) — 저장 7 이어도 보이는 건 6', async ({ page }) => {
   await setup(page);
   expect(await pre(page), '전제 — 패널 폭 240 · 기본 변수 3 · 칩 자리').toEqual({ panelW: 240, vars: 3, box: true });
   await page.evaluate(() => { for (let i = 0; i < 12; i++) window.DesignSystem.pushColorHistory('#' + (0x101010 * (i + 1) % 0xffffff).toString(16).padStart(6, '0')); });
   await page.waitForTimeout(100);
   const rr = await recentRow(page);
-  expect(rr.chips.length).toBe(await page.evaluate(() => window.DesignSystem.COLOR_HISTORY_MAX));
-  expect(new Set(rr.tops).size, `칩 top 들: ${rr.tops.join(',')}`).toBe(1);
+  expect(rr.chips).toEqual((await hist(page)).slice(0, 6));
+  expect(new Set(rr.tops).size, `견본 top 들: ${rr.tops.join(',')}`).toBe(1);
 });
 test('H6 최근 칩 우클릭 → 인라인 이름 폼(디자인시스템 탭과 같은 꼴) → 그 색으로 변수가 생기고 VAR 줄에 나타난다', async ({ page }) => {
   await setup(page);
   expect(await pre(page), '전제 — 패널 폭 240 · 기본 변수 3 · 칩 자리').toEqual({ panelW: 240, vars: 3, box: true });
   await page.evaluate(() => window.DesignSystem.pushColorHistory('#c0392b')); await page.waitForTimeout(100);
-  await page.click('#txt-color-chips + .cv-recent-row .cv-chip.recent', { button: 'right' }); await page.waitForTimeout(150);
+  /* ★기대 바뀜(373) — 우클릭 자리 = 고르개 견본(▾ 최근 사용색) · 폼은 고르개 안에 선다 */
+  await recentRow(page);
+  await page.click('.goya-cp-popover .goya-cp-swatch[data-hex="#c0392b"]', { button: 'right' }); await page.waitForTimeout(150);
   expect(await page.evaluate(() => document.getElementById('cv-recent-var-form')?.className)).toBe('var-add-form');
   await page.keyboard.type('fromRecent'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
   expect(await page.evaluate(() => window.DesignSystem.getColorVars().fromRecent)).toBe('#c0392b');
@@ -142,7 +161,9 @@ test('H9 어두운 색 점도 보인다 — 최근 칩 점 테두리는 밝다 �
   await setup(page);
   expect(await pre(page), '전제 — 패널 폭 240 · 기본 변수 3 · 칩 자리').toEqual({ panelW: 240, vars: 3, box: true });
   await page.evaluate(() => window.DesignSystem.pushColorHistory('#1b1b1b')); await page.waitForTimeout(100);
-  const b = await page.evaluate(() => ({ recent: getComputedStyle(document.querySelector('.cv-chip.recent .cv-chip-dot')).borderTopColor, v: getComputedStyle(document.querySelector('#txt-color-chips .cv-chip-dot')).borderTopColor }));
-  expect(b.recent).toBe('rgba(255, 255, 255, 0.38)');
+  /* ★기대 바뀜(373) — 최근 점 자리 = 고르개 견본 · 밝은 테두리 = --ui-text-dim(#969696) 토큰 */
+  await recentRow(page);
+  const b = await page.evaluate(() => ({ recent: getComputedStyle(document.querySelector('.goya-cp-popover .goya-cp-swatch[data-hex="#1b1b1b"]')).borderTopColor, v: getComputedStyle(document.querySelector('#txt-color-chips .cv-chip-dot')).borderTopColor }));
+  expect(b.recent).toBe('rgb(150, 150, 150)');
   expect(b.v).toBe('rgba(0, 0, 0, 0.25)');
 });

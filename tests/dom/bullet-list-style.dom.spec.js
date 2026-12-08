@@ -54,6 +54,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
+const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
 
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1000 });
@@ -140,6 +142,7 @@ test('B1 ★「글머리」 절이 ★불릿일 때만 뜬다 · 단추 6개 · 
 test('B2 ★점·빈원·사각을 고르면 ★computed list-style-type 이 바뀐다 · 인라인에 실린다', async ({ page }) => {
   await scene(page);
   expect(await addBulletAndOpen(page), '[전제]').toBe(true);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   const before = await ulState(page);
   expect(before, '[전제] 아무것도 안 고른 불릿은 disc · 인라인 없음').toMatchObject({ tag: 'UL', listStyleType: 'disc', inlineLst: '' });
   for (const v of ['circle', 'square', 'disc']) {
@@ -154,6 +157,7 @@ test('B2 ★점·빈원·사각을 고르면 ★computed list-style-type 이 바
 test('B3 ★숫자(1.)·알파벳(a./A.) — ★`ul` 그대로 두고 뜬다(⛔ol 로 안 바꿨다)', async ({ page }) => {
   await scene(page);
   expect(await addBulletAndOpen(page), '[전제]').toBe(true);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   for (const v of ['decimal', 'lower-alpha', 'upper-alpha']) {
     await clickLst(page, v);
     const s = await ulState(page);
@@ -171,6 +175,7 @@ test('B3 ★숫자(1.)·알파벳(a./A.) — ★`ul` 그대로 두고 뜬다(⛔
 test('B4 ★명부 밖 값(「none」·「upper-roman」)은 ★거절된다 — 화면이 안 바뀐다', async ({ page }) => {
   await scene(page);
   expect(await addBulletAndOpen(page), '[전제]').toBe(true);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await clickLst(page, 'decimal');
   expect((await ulState(page)).listStyleType, '[전제] 먼저 decimal 로 세웠다').toBe('decimal');
   /* ★단추의 값을 ★명부 밖으로 갈아끼운 뒤 눌러 본다 — 배선이 ★같은 명부로 검문하나 */
@@ -190,6 +195,7 @@ test('B4 ★명부 밖 값(「none」·「upper-roman」)은 ★거절된다 —
 test('B5 ★지키는 자 — ①저장→다시 열기 뒤에도 모양이 남는다 ②크기(이미 되던 것)가 안 깨졌다', async ({ page }) => {
   await scene(page);
   expect(await addBulletAndOpen(page), '[전제]').toBe(true);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await clickLst(page, 'lower-alpha');
   /* ★크기 — ★이미 되던 것(실측 2026-10-07). ⛔`input` ＋ `change` 둘 다 쏜다(그게 사람이 하는 꼴) */
   await page.evaluate(async () => {
@@ -234,6 +240,7 @@ test('B5 ★지키는 자 — ①저장→다시 열기 뒤에도 모양이 남�
 test('B6 ★지키는 자 — 모양을 고른 뒤 ★타입을 바꿔도 깨지지 않고, ★다시 List 로 오면 그 모양이 살아 있다', async ({ page }) => {
   await scene(page);
   expect(await addBulletAndOpen(page), '[전제]').toBe(true);
+  await compTab(page);   // ★기대 바뀜(366 C 차례 5) — comp 칸은 Component 탭
   await clickLst(page, 'square');
   expect((await ulState(page)).listStyleType, '[전제] square 를 세웠다').toBe('square');
   /* ★Body 로 — 타입 전환이 ★노드를 갈아끼운다(ul → div). ★타입 클래스가 살아야 한다 */

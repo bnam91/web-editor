@@ -5,7 +5,7 @@
  */
 export const LOREM_UNITS = Object.freeze(['word', 'sentence', 'paragraph']);
 export const LOREM_LANGS = Object.freeze(['en', 'ko']);
-export const LOREM_MAX = Object.freeze({ word: 200, sentence: 30, paragraph: 10 });
+export const LOREM_MAX = Object.freeze({ word: 2000, sentence: 30, paragraph: 10 });   // 189: 낱말 상한 200 → 2000 — «더미» 켬 = 높이만큼 낱말로 꽉(1400px 상자도 다 채움 · 이분 탐색 ~11번)
 export const LOREM_DEFAULT = Object.freeze({ unit: 'sentence', count: 2, lang: 'en' });
 
 const EN = ('lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud ' +

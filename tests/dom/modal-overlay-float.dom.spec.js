@@ -1,3 +1,4 @@
+/* ★기대 바뀜(IAL-01 · 0.9.13 186행 · 현빈 승인 261122) — «오버레이» → «Ignore Auto Layout»(이력 이름 포함) */
 /* modal-overlay-float.dom.spec.js — T3 「모달 오버레이 기능이 안 보인다 ⇒ 추가」
  *   (현빈 섹션메모 `sec_3e0suk0` · 지디 발주 2026-10-07)
  *
@@ -114,7 +115,7 @@ test('M-OVL2 ★단추를 «진짜 눌러» 모달이 뜬다 — 그리고 다�
       position: getComputedStyle(pos).position,
       parent: pos.parentElement?.className || null,
       pressed: document.getElementById('mdl-float-toggle')?.getAttribute('aria-pressed'),
-      hasXY: !!document.getElementById('mdl-x-number'),
+      hasXY: !!document.getElementById('mdl-x-number') && !document.getElementById('mdl-x-number').disabled,   /* ★2026-11-24 기대 바뀜 — 표준 Position 6-2(현빈 확정): 흐름 안 X/Y = «있음 + disabled»(숨김 아님) ⇒ 「보인다」 = «쓸 수 있다»로 잰다 */
     };
   });
   /* ★전제 — ★posElOf 가 ★모달 ★자신을 돌려주나(착수 전 소스 실측의 ★행위 확인) */
@@ -123,7 +124,7 @@ test('M-OVL2 ★단추를 «진짜 눌러» 모달이 뜬다 — 그리고 다�
 
   const before = await read();
   expect(before.overlay, '처음엔 떠 있지 않아야 한다').not.toBe('true');
-  expect(before.hasXY, '떠 있지 않을 때 X/Y 칸이 보이면 안 된다').toBe(false);
+  expect(before.hasXY, '★흐름 안에서도 X/Y 칸 씀(값 넣으면 IAL 켜짐)').toBe(true);   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ①②③ · 현빈 13121·13264·13320 · pos db2e0a850)
 
   await page.locator('#mdl-float-toggle').click();
   await page.waitForTimeout(250);
@@ -138,7 +139,7 @@ test('M-OVL2 ★단추를 «진짜 눌러» 모달이 뜬다 — 그리고 다�
   await page.waitForTimeout(250);
   const back = await read();
   expect(back.overlay, '★다시 눌렀는데 안 돌아왔다').not.toBe('true');
-  expect(back.hasXY, '돌아왔는데 X/Y 칸이 남아 있다').toBe(false);
+  expect(back.hasXY, '★흐름으로 돌아와도 X/Y 칸 씀').toBe(true);   // ★기대 바뀜(C7 ③ · 현빈 13121·13264·13320 · pos db2e0a850 · 탑 판단 ①)
   expect(errs).toEqual([]);
 });
 
@@ -178,7 +179,7 @@ test('M-OVL3 ★오버레이 토글 한 번 = 히스토리가 «양쪽 끝»을 
   expect(r.liveExists, 'undo 뒤 모달이 사라졌다').toBe(true);
   expect(r.reQueried, '★undo 가 노드를 안 갈아끼웠다 — 이 칸의 «다시 집기» 전제가 바뀌었다').toBe(true);
   /* ★라벨로도 한 번 — 「오버레이로 전환」이 되돌려졌나 */
-  expect(r.labelBefore, `토글 뒤 꼭대기 라벨 ${r.labelBefore}`).toMatch(/오버레이/);
+  expect(r.labelBefore, `토글 뒤 꼭대기 라벨 ${r.labelBefore}`).toMatch(/Ignore Auto Layout/);
   expect(r.posAfter, `★⌘Z 한 번에 안 내려왔다 (${r.posBefore} → ${r.posAfter})`).not.toBe('true');
   expect(errs).toEqual([]);
 });

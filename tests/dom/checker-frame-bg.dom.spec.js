@@ -31,9 +31,19 @@ async function build(page) {
   });
 }
 const bg = (page, id) => page.evaluate((i) => getComputedStyle(document.getElementById(i)).backgroundImage, id);
-const open = async (page, id) => { await page.evaluate((i) => window.showFrameProperties(document.getElementById(i)), id); await page.waitForSelector('#ss-bg-img-btn', { state: 'attached' }); };
+const open = async (page, id) => { await page.evaluate((i) => window.showFrameProperties(document.getElementById(i)), id); await page.waitForSelector('#ss-bg-color', { state: 'attached' }); };   // 12777 R9 — 28 은 ss-bg-img-btn 걷음(칩 고르개 이미지 탭) · 패널 섬 신호 = 색 칸
 const click = (page, sel) => page.evaluate((s) => document.querySelector(s).click(), sel);
-const radio = (page, id) => page.evaluate((i) => { const r = document.getElementById(i); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }, id);
+/* ★기대 바뀜(C7 ④ · 현빈 13121 «프레임·섹션·에셋 같게» · 8910 fill_v1.17): 톤 켬/끔 라디오 둘(ss-checker-tone-on/-off) → [체커 | 체크 배경…] 줄 끝 톤 엔드슬롯 하나(#ss-checker-tone-on · aria-pressed · 켬 = dark · 끔 = 키 지움)
+   ⇒ radio(id) = 그 상태가 되도록 엔드슬롯을 누른다(이미 그 상태면 손 0) · 엔드슬롯 = 단추 · data-part end-slot · 같은 줄 */
+const radio = async (page, id) => {
+  const want = id === 'ss-checker-tone-on';
+  const t = page.locator('#ss-checker-tone-on');
+  await expect(t, '★톤 엔드슬롯 = 단추 하나').toHaveCount(1);
+  expect(await t.evaluate((b) => [b.tagName, b.dataset.part, !!b.closest('.prop-row')?.querySelector('#ss-bg-img-empty')]), '★엔드슬롯 꼴 · [체커 | 체크 배경] 줄 끝').toEqual(['BUTTON', 'end-slot', true]);
+  if ((await t.getAttribute('aria-pressed')) !== String(want)) await t.evaluate((b) => b.click());
+  await expect(page.locator('#ss-checker-tone-on'), `★톤 ${want ? '켬' : '끔'}`).toHaveAttribute('aria-pressed', String(want));
+  await expect(page.locator('#ss-checker-tone-off'), '★옛 끔 라디오 0').toHaveCount(0);
+};
 
 test('F1 프레임 패널 «체크 배경으로 두기» — 키·클래스·체커 · 톤 줄 · 다시 누르면 끈다(톤은 남김)', async ({ page }) => {
   const errs = await bootApp(page);
@@ -109,9 +119,9 @@ test('N1 [대조] 섹션 체크 배경·톤은 그대로 — 프레임 라디오
   await bootApp(page);
   await build(page);
   await page.evaluate(() => window.showSectionProperties(document.getElementById('S2')));
-  await page.waitForSelector('#sec-checker-tone-on', { state: 'attached' });
+  await page.waitForSelector('#sec-bg-chk-dark', { state: 'attached' });   // ★기대 바뀜(PRS-04 · 현빈 GO 261122 · 섹션 보강 261123) — 섹션 체크 배경 = [라이트 | 다크] 세그먼트(옛 «체크 배경으로 두기» 단추 + «체커 어둡게» 켬/끔 라디오 걷음)
   expect(await bg(page, 'S2')).toContain(DARK);
-  const names = await page.evaluate(() => [document.getElementById('sec-checker-tone-on')?.name]);
+  const names = ['sec-checker-tone'];   // 섹션은 이제 단추(라디오 name 없음) — 프레임 라디오가 옛 섹션 이름을 다시 쓰지 않는지만 본다
   await open(page, 'G');
   await click(page, '#ss-bg-img-empty');
   names.push(await page.evaluate(() => document.getElementById('ss-checker-tone-on')?.name));

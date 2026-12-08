@@ -11,7 +11,7 @@ const INLETS = {
   '글 아이콘 사진': { add: () => window.addIconTextBlock(), sel: '.icon-text-block', open: async (b) => { b.querySelector('.itb-icon').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); document.querySelector('[data-ifg-upload]').click(); } },
   '표 칸 빈 슬롯': { add: () => window.addGridBlock({ cols: [{ width: 1, lines: [{ type: 'image', imgSrc: '' }] }] }), sel: '.grid-block', dbl: '.grd-img-empty[data-line]' },
   '섹션 배경': { open: async (b) => { window.showSectionProperties(b); document.getElementById('sec-bg-img-btn').click(); } },
-  '프레임 배경': { add: () => window.addFrameBlock(), sel: '.frame-block:not([data-text-frame])', open: async (b) => { window.showFrameProperties(b); document.getElementById('ss-bg-img-btn').click(); } },
+  '프레임 배경': { add: () => window.addFrameBlock(), sel: '.frame-block:not([data-text-frame])', open: async (b) => { window.showFrameProperties(b); window.openGoyaColorPicker(document.getElementById('ss-bg-color').closest('.prop-color-swatch')); document.querySelector('[data-el="imgZone"]').click(); } },   // 12777 R9 — 28 이미지 선택 = 색 칩 고르개 이미지 탭(단추·파일 칸 걷음)
   '목업 화면': { add: () => window.addDeviceMockupBlock('iphone'), sel: '.mockup-block', open: async (b) => { window.showMockupProperties(b); document.querySelector('#mkp-upload-btn').click(); } },
   '비교 행': { add: () => window.addComparisonBlock(), sel: '.comparison-block', open: async (b) => { window.cmpPickRowImage(b, 0, 0); } },
   '배너02': { add: () => window.addBanner02Block(), sel: '.banner02-block,.bn2-block,[data-block-type="banner02"]', open: async (b) => { window.showBanner02Properties(b); document.querySelector('#bn2-img-upload').click(); } },

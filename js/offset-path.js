@@ -1,0 +1,63 @@
+/* offset-path.js — 0.9.13 77 t13B-04 Offset Path 1차(DOM). 셈 = offset-path-geom.js(순수).
+ * 꼴(현빈 261119 ⓑ 일러 꼴 · 지디 261125 R2·R3): 고른 사각·원 → «새 도형» 하나(원본 무변) = 같은 칠·선 · 상자 ±2d · 자리 −d ·
+ *   원본 «바로 아래 층»(같은 부모 안에서 원본 바로 앞 = 겹친 떠 있는 것끼리는 DOM 순서가 층) · 새 것이 골라짐 · 이력 한 칸(push-after).
+ * 1차 = «떠 있는» 원본만(IAL 섹션 오버레이 · 자유 프레임 안 절대 자리) — 흐름 원본은 떠 있는 새 도형을 그 아래 층에 둘 수 없다
+ *   (IAL = 섹션 직속 z 80 · 흐름 = section-inner 안) ⇒ «먼저 Ignore Auto Layout» 알림만(지디 판정 ⓐ).
+ * FigCraft 와 갈린 점: FigCraft vector.offset 은 그 도형을 제자리에서 벡터로 바꾼다(파괴 · crates/engine/src/vector_offset_tests.rs:41-49) — 현빈 결정(새 도형)이 우선. */
+import { offsetBox } from './offset-path-geom.js';
+import { posElOf, isFloat, _applyOverlayPos } from './overlay-float.js';
+
+const _wrapOf = (block) => (block?.parentElement?.matches?.('.frame-block') && block.parentElement.querySelector(':scope > .shape-block') === block) ? block.parentElement : block;
+/** 좌표를 가진 단위인가 — IAL(섹션·프레임 직속 떠 있음) 또는 자유 프레임 안 절대 자리 */
+function _isPositioned(unit) {
+  if (!unit) return false;
+  if (unit.dataset.overlayBlock === 'true') return true;
+  return !!unit.parentElement?.matches?.('.frame-block[data-free-layout="true"]') && getComputedStyle(unit).position === 'absolute';
+}
+
+/** @returns {{ok:true, block:Element}|{ok:false, why:string}} */
+export function applyOffsetPath(block, d, join = 'round') {
+  if (!block?.classList?.contains('shape-block')) return { ok: false, why: '도형이 아니에요' };
+  const type = block.dataset.shapeType || 'rectangle';
+  if (type !== 'rectangle' && type !== 'ellipse') return { ok: false, why: 'Offset Path 1차는 사각·원만 돼요' };
+  const unit = posElOf(block) || _wrapOf(block);
+  if (!_isPositioned(unit)) return { ok: false, why: '흐름 안 도형이에요 — 먼저 Ignore Auto Layout 으로 띄운 뒤 다시 해 주세요' };
+  /* ★327⑤ 도형 제 Corner radius(data-shape-radius · 사각형)가 있으면 그것 · 없으면 옛 바깥 그릇 radius 그대로
+     모서리 따로(네 값) = 사본 모서리마다 «각자 + 오프셋»(아래 own 갈래 · 3회차 덧) · 상자 크기·자리는 한 값(대표)으로 잰다 */
+  const own = type === 'rectangle' && block.dataset.shapeRadius != null;   // 키 data-shape-radius(리뷰 ① · 옛 data-radius = 이 파일이 써 온 그릇 꼴 · 손 0)
+  const w = unit.offsetWidth, h = unit.offsetHeight, r = parseFloat(own ? block.dataset.shapeRadius : unit.dataset.radius) || 0;
+  const box = offsetBox({ type, w, h, r, d: Number(d), join });
+  if (!box) return { ok: false, why: '안쪽으로 그만큼 줄이면 도형이 없어져요' };
+  const x0 = Number(unit.dataset.offsetX ?? parseFloat(unit.style.left)) || 0, y0 = Number(unit.dataset.offsetY ?? parseFloat(unit.style.top)) || 0;
+  const c = window.duplicateUnitBefore?.(unit);   // editor.js — 새 id · 원본 «바로 앞»(= 아래 층) · 고름 없음
+  if (!c) return { ok: false, why: '복제에 실패했어요' };
+  c.style.width = box.w + 'px'; c.style.height = box.h + 'px'; c.style.minHeight = box.h + 'px';
+  if (c.dataset.width != null || c.dataset.height != null) { c.dataset.width = String(box.w); c.dataset.height = String(box.h); }
+  if (own) {   // ★327⑤ 새 도형 제 키로(그릇 자르기 0) — 그리기 = 아래 refreshShapeInnerSVG
+    const nsb = c.querySelector(':scope > .shape-block') || c;
+    /* 327⑤ 3회차 덧(탑 261202) — 모서리 따로면 사본도 넷 «각자 + 오프셋»(0 은 0 유지 · 음수 0 하한) · 대표 한 값 = 그 최대(패널 규칙) · 넷 다 0 = 키 없음 */
+    const rc = window.cornerRadii?.readCorners(block.dataset, 'shapeRadius', block.dataset.shapeRadius) ?? null;
+    if (rc) {
+      const nc = rc.map((v) => (v > 0 ? Math.max(0, Math.round(v + Number(d))) : 0)), m = Math.max(...nc);
+      window.cornerRadii.writeCorners(nsb.dataset, 'shapeRadius', m > 0 ? nc : null);
+      if (m > 0) nsb.dataset.shapeRadius = String(m); else delete nsb.dataset.shapeRadius;
+    } else {
+      if (box.r > 0) nsb.dataset.shapeRadius = String(box.r); else delete nsb.dataset.shapeRadius;
+      window.cornerRadii?.writeCorners(nsb.dataset, 'shapeRadius', null);
+    }
+  } else if (type === 'rectangle') {
+    if (box.r > 0) { c.dataset.radius = String(box.r); c.style.borderRadius = box.r + 'px'; c.style.overflow = 'hidden'; }
+    else { delete c.dataset.radius; c.style.borderRadius = ''; }
+    window.cornerRadii?.writeCorners(c.dataset, 'radius', null);   // 한 값 쓰는 바깥 길 = 모서리 따로 끔(7-3 · 리뷰 ❻ · 복제본이 네 키를 물려받지 않게)
+  }
+  if (isFloat(c) || c.dataset.overlayBlock === 'true') _applyOverlayPos(c, Math.round(x0 + box.dx), Math.round(y0 + box.dy));
+  else { const nx = Math.round(x0 + box.dx), ny = Math.round(y0 + box.dy); c.style.left = nx + 'px'; c.style.top = ny + 'px'; c.dataset.offsetX = String(nx); c.dataset.offsetY = String(ny); }
+  const nb = c.querySelector(':scope > .shape-block') || c;
+  window.refreshShapeInnerSVG?.(nb);
+  window.buildLayerPanel?.();
+  window.deselectAll?.(); window.selectBlock?.(nb.id); window.showShapeProperties?.(nb);
+  window.pushHistory?.('Offset Path');
+  window.scheduleAutoSave?.();
+  return { ok: true, block: nb };
+}
+if (typeof window !== 'undefined') window.applyOffsetPath = applyOffsetPath;

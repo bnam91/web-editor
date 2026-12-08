@@ -284,17 +284,13 @@ test('V6-e ★분모는 «블럭 자신의 cw» 다 — 2단계에서 cw 가 바
 /* ═══ 떠 온 것이 ★바이트 그대로인가 — 「손으로 베끼지 마라」의 집행 ═══════════════ */
 
 test('SRC ★생성기 본문이 시안 파일과 «바이트 그대로»다 (손 베낌 0)', () => {
-  const MOCK = path.join(os.homedir(), '.claude/skills/지디/dashboard/artifacts/goditor-coupon-block.html');
-  if (!fs.existsSync(MOCK)) {
-    /* ⛔건너뛰기로 조용히 통과시키지 않는다 — 「시안을 못 찾았다」를 ★말하고 통과시킨다.
-       (시안은 레포 밖 파일이라 다른 기계에선 없을 수 있다. ★그 사실을 적는 것이 이 칸의 값이다.) */
-    assert.ok(true, `시안 파일이 이 기계에 없다: ${MOCK}`);
-    return;
-  }
-  const mock = readSrc(MOCK).split('\n');
-  const lifted = mock.slice(887, 1124).join('\n');          // 시안 :888~1124
+  /* ★레포 안 사본(286행 TEST-COUPON-PATH-READS-HOME-01 · 279 꼴): 옛 판은 ~/.claude/skills/지디/dashboard/artifacts/goditor-coupon-block.html
+     (레포 밖 · git 밖)을 읽어 ⓐ 없는 기계 = 조용히 통과 ⓑ 시안이 고쳐진 기계 = 빨강(261125 탑 tp/0914-corners «7-3 모서리 따로»가 시안·생성기를 같이
+     바꿨는데 dev 생성기는 옛 판 → 모든 판 유닛 «늘 1 빨강»). 이제 시안 :888~1124 를 이 생성기와 짝인 판으로 tests/fixtures 에 얼린다.
+     ★시안을 다시 뜨면(예: tp/0914-corners 통합) 생성기와 이 사본을 ★같은 커밋에서 함께 바꿔라. */
+  const lifted = fs.readFileSync(fileURLToPath(new URL('../fixtures/coupon-mock-888-1124.txt', import.meta.url)), 'utf8');
   assert.ok(GEO_SRC.includes(lifted),
-    '★생성기 본문이 시안과 다르다 — 시안을 고쳤으면 `sed -n \'888,1124p\'` 로 다시 떠라');
+    '★생성기 본문이 시안 사본과 다르다 — 시안을 고쳤으면 `sed -n \'888,1124p\'` 로 tests/fixtures/coupon-mock-888-1124.txt 를 다시 떠라(생성기와 같은 커밋)');
   /* ★음성대조 — 한 글자만 바꾼 사본은 ★안 들어 있어야 한다(포함 판정이 헐렁하지 않다). */
   assert.ok(!GEO_SRC.includes(lifted.replace('couponPath', 'couponPathX')),
     '★하네스가 헐렁하다 — 변이된 본문도 «들어 있다»고 말한다');

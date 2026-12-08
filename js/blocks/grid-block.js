@@ -45,6 +45,9 @@ import { bindBlock } from '../drag-drop.js';
  *   ⇒ ★허용 태그·style 명부는 ★그 모듈의 ★정의 자리 ★하나뿐이고, ★다음에 꼴이 하나 늘면
  *     ★거기만 고치면 ★세 소비자가 ★같이 따라온다. */
 import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
+/* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
+const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
+const cornersCss = (a, s) => globalThis.cornerRadii?.cornersCss(a, s) ?? `${s}px`;
 
 /* ★[M41] 새 칸의 기본 내용 — «한 줄». 열 추가(prop-grid.js)·행 추가도 이 값을 쓴다. */
 export const GRID_CELL_DEFAULT_TEXT = '내용을 입력하세요.';
@@ -431,12 +434,13 @@ function _gridCellBorder(block) {
  *  ⛔`cell.`/`pick('…')` 를 쓰지 않는다 — 이 값은 «칸»이 아니라 «블록»의 것이고,
  *    grid-patchcell-reject.test.js P7 이 renderGridBlock 본문의 그 두 꼴을 파싱해
  *    GRID_CELL_FIELDS 와 대조한다. 여기서 그 꼴을 쓰면 남의 명부를 오염시킨다. */
-function _gridCellBorderCss(bd, r, c, rowGapPx, colGapPx) {
+function _gridCellBorderCss(bd, r, c, rowGapPx, colGapPx, cut = null) {   // cut = 바깥 선이 «대신» 긋는 이 칸의 변(294 · _gridOutlineCut · 없으면 옛 식 그대로)
   if (!bd || !(bd.width > 0)) return '';
   const line = `${bd.width}px ${bd.style} ${bd.color}`;
-  if (bd.edges) return _gridCellEdgesCss(bd, line, r, c);   // ★1013t2F 구분선 모드 — 키가 없으면(null) 아래 옛 식 그대로(바이트 무변)
+  if (bd.edges) return _gridCellEdgesCss(bd, line, r, c);   // ★1013t2F 구분선 모드 — 키가 없으면(null) 아래 옛 식 그대로(바이트 무변) · 바깥 변은 처음부터 안 긋는다
   const top  = (rowGapPx > 0 || r === 0) ? line : '0';
   const left = (colGapPx > 0 || c === 0) ? line : '0';
+  if (cut) return `border-top:${cut.top ? '0' : top};border-left:${cut.left ? '0' : left};border-right:${cut.right ? '0' : line};border-bottom:${cut.bottom ? '0' : line};`;
   return `border-top:${top};border-left:${left};border-right:${line};border-bottom:${line};`;
 }
 
@@ -494,7 +498,24 @@ function _gridBlockOutline(block) {
   const on = {};
   for (const sd of GRID_OUTLINE_SIDES) on[sd] = list.includes(sd);
   const bd = _gridCellBorder(block);
-  return { on, width: bd.width > 0 ? bd.width : 1, color: bd.color, style: bd.style };
+  /* ★294 GRID-OUTLINE-WIDTH-KEY-01(현빈 11505 «스프레드시트 기준») — 굵기·색 키가 있으면 그것 · 없으면 옛 그대로(칸 테두리 따름 · 칸 끔이면 1px).
+     own = 굵기 키가 있음 = 스프레드시트 «바깥 테두리»: 바깥 선이 그 변의 칸 가장자리를 대신한다(_gridOutlineCut). 꼴(style)은 칸 꼴 그대로. */
+  const wOwn = _gridValidateBorderWidth(ds.blockOutlineWidth ?? NaN);
+  const own = wOwn !== null && wOwn > 0;   // 리뷰 M1·L1 — 0·''·' ' = 키 없음(스프레드시트: 굵기 없음 = 바깥 테두리 안 정함) · Number('')=0 이 «0px 선 + 칸 자르기»로 새지 않게
+  const cRaw = typeof ds.blockOutlineColor === 'string' ? ds.blockOutlineColor.trim() : '';
+  return { on, width: own ? wOwn : (bd.width > 0 ? bd.width : 1), color: _GRID_COLOR_RE.test(cRaw) ? cRaw : bd.color, style: bd.style, own };
+}
+
+/** 294 — 바깥 선이 칸 가장자리를 «대신» 긋는 변(스프레드시트 바깥 테두리). 굵기 키가 있고 · 배경 끔(켜면 선은 배경 바깥 .grd-edge 라 칸과 안 맞붙는다) ·
+ *  그 변을 따라 칸이 이어져 있을 때(위·아래 = 열 간격 0 · 왼·오른 = 행 간격 0 — 간격이 있으면 칸은 따로 상자다). */
+function _gridOutlineCut(block, rowGapPx, colGapPx) {
+  const o = _gridBlockOutline(block);
+  if (!o.own || _gridBlockBg(block).on) return null;
+  /* 리뷰 M2 — 그리드 밑 자식 그릇(.grd-children · 임시 띠 .grd-child-strip 은 아님)이 있으면 블럭 바닥 선은 자식 «밑»이라 끝 줄 칸 바닥과 안 맞붙는다 → 아래는 안 자름.
+     그릇이 생기고 걷힐 때 다시 그린다(grid-children.js ensureGridKidsBox · pruneGridKidsBox). */
+  const kids = [...(block.children || [])].some((ch) => ch.classList?.contains('grd-children') && !ch.classList.contains('grd-child-strip') && ch.childElementCount > 0);   // 리뷰 2회차 M2' — 빈 그릇은 같은 그리기의 셸 갈이가 걷는다 = 자식 없음
+  const cut = { top: o.on.top && colGapPx === 0, bottom: o.on.bottom && colGapPx === 0 && !kids, left: o.on.left && rowGapPx === 0, right: o.on.right && rowGapPx === 0 };
+  return (cut.top || cut.bottom || cut.left || cut.right) ? cut : null;
 }
 
 /** 블럭 style 에 외곽선을 건다. ★켠 변이 없고 블럭에 border-* 흔적도 없으면 «아무것도 안 만진다»
@@ -581,6 +602,7 @@ function _gridBlockBg(block) {
     padY: pick(ds.blockBgPadY, GRID_BLOCK_BG_PAD_Y_MAX, D.padY),
     padX: pick(ds.blockBgPadX, GRID_BLOCK_BG_PAD_X_MAX, D.padX),
     radius: pick(ds.blockBgRadius, GRID_BLOCK_BG_RADIUS_MAX, D.radius),
+    corners: readCorners(ds, 'blockBgRadius')?.map((v) => pick(v, GRID_BLOCK_BG_RADIUS_MAX, 0)) || undefined,   // 모서리 따로(7-3) — 켰을 때만 · 끔이면 키 없음(undefined) — null 이면 updateGridBlock applied.blockBg 계약(여덟 하위 키)에 corners:null 이 새어 B10 빨강
   };
 }
 
@@ -605,7 +627,7 @@ function _gridBlockBgHtml(block) {
   /* ★GRID-BG-RADIUS-SHADOW-01 — 모서리·그림자는 «그리드 전체 바깥 상자»(이 층) 하나에만 — 칸마다가 아니다.
      그림자 = 에셋 Effects 「그림자」와 같은 키 여섯(fxShadow*)·같은 식(effects-shadow.js fxShadowBoxOf) — 상자라 box-shadow
      (drop-shadow 와 같은 그림 · PNG html2canvas 폴백도 box-shadow 는 그린다). 둘 다 꺼져 있으면 한 글자도 안 붙는다(옛 바이트). */
-  if (bg.radius > 0) st += `border-radius:${bg.radius}px;`;
+  if (bg.corners) st += `border-radius:${cornersCss(bg.corners)};`; else if (bg.radius > 0) st += `border-radius:${bg.radius}px;`;
   const _sh = (typeof window !== 'undefined' && typeof window.fxShadowBoxOf === 'function') ? window.fxShadowBoxOf(block.dataset) : '';
   if (_sh) st += `box-shadow:${_sh};`;
   /* ★G17 겹침 — 안 A: 외곽선은 «배경 바깥 가장자리»에(띠가 곧 블럭의 보이는 크기). 같은 사각형 · 배경 «뒤» 형제라 그 위에 칠해진다.
@@ -615,7 +637,7 @@ function _gridBlockBgHtml(block) {
   if (GRID_OUTLINE_SIDES.some(sd => o.on[sd])) {
     const line = `${o.width}px ${o.style} ${o.color}`;
     const sides = GRID_OUTLINE_SIDES.map(sd => `border-${sd}:${o.on[sd] ? line : '0'};`).join('');
-    edge = `<div class="grd-edge" aria-hidden="true" style="position:absolute;top:${-t}px;right:${-r}px;bottom:${-b}px;left:${-l}px;z-index:-1;pointer-events:none;box-sizing:border-box;${sides}${bg.radius > 0 ? `border-radius:${bg.radius}px;` : ''}"></div>`;
+    edge = `<div class="grd-edge" aria-hidden="true" style="position:absolute;top:${-t}px;right:${-r}px;bottom:${-b}px;left:${-l}px;z-index:-1;pointer-events:none;box-sizing:border-box;${sides}${bg.corners ? `border-radius:${cornersCss(bg.corners)};` : bg.radius > 0 ? `border-radius:${bg.radius}px;` : ''}"></div>`;
   }
   return `<div class="grd-bg" aria-hidden="true" style="${st}"></div>${edge}`;
 }
@@ -800,6 +822,9 @@ function _gridSetFrozenWidth(block, v) {
   if (block.dataset.overlayFrozenWidth) block.dataset.overlayFrozenWidth = v + 'px';
 }
 /* ══ ★T5-⒜ — 「패딩제외를 했는데 모서리 핸들 조작했더니 풀려버린다」 (현빈 2026-10-07 · 지디 판정 ⒜) ══
+ *  ★★뒤집음(현빈 11585 · 330 Fixed · 329) — 켜진 채 폭을 바꾸면(손잡이·W칸·updateGridBlock{width}) 끄지 «않고»
+ *    data-fb-w 에 적는다(_gridFbOn · drag-utils setFullBleedWidth). 아래 「명시 폭이 이긴다 ⇒ 끈다」는 그 전 결정이다.
+ *    이 함수가 남은 자리 = 켬이 Fixed 를 못 받는 곳(자유 프레임 자식 · fitGridWidthToFreeFrame want) 뿐.
  *  ⛔설계는 ★안 바꾼다 — :2488 의 「명시 폭이 이긴다 · 둘은 같이 설 수 없다」는 그대로다.
  *    그 배타는 까닭이 ★살아 있다: 그걸 느슨하게 하면 현빈 2026-10-01 사고(grd_ts0he_lvy913j ·
  *    「왼쪽은 붙고 오른쪽만 패딩」)가 돌아온다. 그래서 «공존»으로 풀지 않는다.
@@ -821,7 +846,15 @@ function _gridDropFullBleedForManualWidth(block) {
      ★그 줄이 ★안 돌아 ★음수마진이 ★그대로 남는다(= 폭은 명시 500px 인데 마진은 -32px 인 ★반쪽 세트).
      ★실측 2026-10-07: 먼저 껐더니 F1 의 마진 단언이 ★빨강이었다 — ★내가 더한 것이 ★이미 있던 것을 껐다. */
   window.clearBlockFullBleed?.(block);
+  delete block.dataset.fbW;   // ★리뷰 330-r1 ④ 끄면 Fixed 키도(찌꺼기면 섹션에서 다시 켤 때 옛 Fixed 폭이 나온다)
   block.dataset.fullBleed = 'false';
+  /* 330-r6 ①·r7 ⌘G 가 적어 둔 흐름 자리(flowBack)도 «끈» 그리드로 — 모든 끄기 길(넘김·손잡이·패널 W)이 여기를 지난다.
+     안 고치면 ⌘⇧G 가 min() 폭·calc 음수 여백·fbMaxW 를 되살린다. 폭 = 묶을 때 px 상자(gw · 풀기는 지금 폭이 gw 일 때만 되돌린다) */
+  if (block.dataset.flowBack) try {
+    const fb = JSON.parse(block.dataset.flowBack);
+    Object.assign(fb, { w: fb.gw, ml: '', mr: '', mw: fb.fm ?? fb.mw }); delete fb.fm;
+    block.dataset.flowBack = JSON.stringify(fb);
+  } catch (_) { /* 깨진 표식 = 풀기가 옛 길 */ }
   /* 패널이 «이 블럭»을 보여주는 중이면 체크도 같이 내린다.
      ⛔안 내리면 「DOM 은 껐는데 패널만 켜진」 ★새 거짓말이 생긴다(둘을 같이 재는 단언이 그걸 잡는다). */
   try {
@@ -836,6 +869,12 @@ function _gridDropFullBleedForManualWidth(block) {
     if (cb && badge && block.id && badge.getAttribute('data-copy-id') === block.id) cb.checked = false;
   } catch (_) { /* 패널이 없는 판(단독 렌더·내보내기)에서는 할 일이 없다 */ }
   return true;
+}
+
+/** ★330 — 켜짐이 Fixed 폭(data-fb-w)을 받는 그리드인가(흐름 · 안 떠 있음 · 자유 프레임 자식 아님 — 그 자식은 켜면 프레임 끝까지가 정의다). */
+function _gridFbOn(block) {
+  return block.dataset.fullBleed === 'true' && block.dataset.overlayBlock !== 'true' && !gridFreeFrameChild(block)
+    && (window.effectiveSectionPadX?.(block) || 0) > 0;   // ★리뷰 330-r1 ③ 뚫을 패딩 0 = Fixed 자리 없음(프레임·에셋·cert·배너02·심플카드와 같은 자) — 옛 길(키 폭 · T5-⒜)
 }
 
 function applyGridOwnWidth(block, px) {
@@ -856,9 +895,14 @@ function applyGridOwnWidth(block, px) {
       return Math.round(avail);
     }
   }
+  if (_gridFbOn(block) && window.setFullBleedWidth) {     // ★330 켜진 채 폭 = data-fb-w(온 폭으로 죔) · 켬 유지(T5-⒜ 뒤집음)
+    const w = window.setFullBleedWidth(block, v);
+    renderGridBlock(block);
+    return w;
+  }
   block.dataset.gridWidth = String(v);
   delete block.dataset.gridWidthAuto;                      // 사람이 정한 폭 — 자동 출처 표시를 뗀다(updateGridBlock 과 같은 규칙)
-  _gridDropFullBleedForManualWidth(block);                 // ★T5-⒜ 사람이 정한 폭 ⇒ 패딩제외 표식도 같이 끈다
+  _gridDropFullBleedForManualWidth(block);                 // ★T5-⒜ 사람이 정한 폭 ⇒ 패딩제외 표식도 같이 끈다(켬이 Fixed 를 못 받는 자리만 여기 온다)
   if (block.dataset.overlayBlock === 'true') _gridSetFrozenWidth(block, v);
   renderGridBlock(block);
   return v;
@@ -1071,7 +1115,7 @@ const GRID_ALIGN_VALUES  = Object.keys(_GRID_ALIGN);
    (modal-block.js:166 이 2026-09-08 «정확히 같은 것»에 물려 고친 자국 — 같은 대안절을 쓴다).
    ⛔여는/닫는 괄호와 허용 글자를 좁게 유지한다 — 세미콜론·중괄호가 새면 선언을 깨고 뒤를 밀어낸다.
    지키는 검사: tests/unit/grid-color-re.test.mjs (U5). */
-const _GRID_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|transparent)$|^(rgb|rgba|hsl|hsla)\(\s*[\d.,\s%/]+\)$|^var\(\s*--[\w-]+\s*(?:,\s*[^;{}()]*)?\)$/;
+const _GRID_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|transparent)$|^(rgb|rgba|hsl|hsla)\(\s*[\d.,\s%/]+\)$|^var\(\s*--[\w-]+\s*(?:,\s*[^;{}()"'<>]*)?\)$/;   // var() 대체값에 따옴표·꺾쇠 거절 — style 속성 밖으로 못 나가게(_gridBgColorOk 와 같은 줄)
 /* 폰트 패밀리는 style 속성에 «그대로» 들어간다 — 세미콜론·중괄호가 새면 선언을 깨고
    그 뒤를 통째로 밀어낸다. modal-block.js 의 _MDL_FONT_RE 와 «같은 글자표»다.
    ⚠️_esc 는 & < > " 만 막는다 — «;» 와 «:» 는 «안» 막는다. 그래서 그 둘을 여기서 막아야 한다.
@@ -2645,15 +2689,15 @@ function _gridLineHtml(line, colAlign, depth = 0, addr = null, useRoleColor = fa
   if (line.type === 'graph') {
     const items = Array.isArray(line.items) ? line.items.slice(0, 10) : [];
     if (!items.length) return '';
-    const barColor   = (typeof line.barColor === 'string' && line.barColor) ? line.barColor : '#2d6fe8';
-    const trackColor = (typeof line.trackColor === 'string' && line.trackColor) ? line.trackColor : '#e8e8e8';
-    const valueColor = (typeof line.valueColor === 'string' && line.valueColor) ? line.valueColor : '#171717';
-    const labelColor = (typeof line.labelColor === 'string' && line.labelColor) ? line.labelColor : '#555555';
+    const barColor   = (typeof line.barColor === 'string' && line.barColor) ? _esc(line.barColor) : '#2d6fe8';   // 색 넷·bc = 저장본 값 → style 속성(따옴표·꺾쇠 이스케이프)
+    const trackColor = (typeof line.trackColor === 'string' && line.trackColor) ? _esc(line.trackColor) : '#e8e8e8';
+    const valueColor = (typeof line.valueColor === 'string' && line.valueColor) ? _esc(line.valueColor) : '#171717';
+    const labelColor = (typeof line.labelColor === 'string' && line.labelColor) ? _esc(line.labelColor) : '#555555';
     const labelSize  = Number(line.labelSize) || 20;
     const valueSize  = Number(line.valueSize) || Math.round(labelSize * 1.6);
     const rows = items.map(it => {
       const v = Math.max(0, Math.min(100, Number(it.value) || 0));
-      const bc = (typeof it.barColor === 'string' && it.barColor) ? it.barColor : barColor;
+      const bc = (typeof it.barColor === 'string' && it.barColor) ? _esc(it.barColor) : barColor;
       return `<div class="grd-graph-item" style="margin-top:18px;">` +
         `<div style="display:flex;align-items:baseline;gap:12px;">` +
           `<span style="font-size:${valueSize}px;font-weight:800;color:${valueColor};line-height:1;">${v}%</span>` +
@@ -2667,7 +2711,7 @@ function _gridLineHtml(line, colAlign, depth = 0, addr = null, useRoleColor = fa
   }
   const role = _GRID_ROLES[line.type] || _GRID_ROLES.body;
   const size = Number(line.fontSize) || role.size;
-  const weight = line.weight !== undefined ? String(line.weight) : String(role.weight);
+  const weight = line.weight !== undefined ? _esc(String(line.weight)) : String(role.weight);   // 저장본 값 → style 속성(따옴표·꺾쇠 이스케이프)
   const color = (typeof line.color === 'string' && _GRID_COLOR_RE.test(line.color.trim())) ? line.color.trim() : '';
   const align = _gridAlign(line.align, colAlign);   // ★명부 밖 값이 style 속성으로 새던 자리(T-170 ㈑)
   /* ★줄별 타이포 — 값이 «있을 때만» 역할값을 가린다(§0-⑷ 가 「role.* 만 먹는다」로 세어 둔 자리).
@@ -2903,6 +2947,7 @@ function renderGridBlock(block) {
   const { row: rowGapPx, col: colGapPx } = _gridGaps(block);
   const blockValign = _gridEnum(_GRID_VALIGN, block.dataset.valign) || 'flex-start';
   const cellBorder = _gridCellBorder(block);   // ★T-172 — «블록» 축. 칸 축(pick)과 섞지 않는다.
+  const outlineCut = _gridOutlineCut(block, rowGapPx, colGapPx);   // 294 — 없으면 null(칸 style 바이트 그대로)
   /* ⛔폐기(1017t1i3 · e0e32dd4) — 「블럭 외곽선 위 변 ×첫 행 칸 위 변」 겹침 가드(cellBorder.topShared)가 여기 있었다.
    * 까닭: _gridCellEdgesCss 가 이제 r===0 칸 위 변을 처음부터 안 긋는다(그 자리는 「블럭 외곽선」의 일로
    * 옮겼다) — 겹칠 수가 없어져 가드가 구조적으로 불필요해졌다. 재는 자 = tests/unit/grid-cell-border-edges.test.js N9
@@ -2914,11 +2959,22 @@ function renderGridBlock(block) {
      그리고 떠 있는 동안엔 「좌우 패딩 제외」를 안 건다 — 띄울 때 음수 마진을 걷어 두는데(_freezeMargins) 다시 걸면
      자리가 패딩만큼 밀린다. ⇒ 이 줄의 조건은 «둘»이다(떠 있음 · 패딩 제외). 둘 다 참일 때 = 떠 있음이 이긴다. */
   const floating = block.dataset.overlayBlock === 'true';
+  /* ★리뷰 330-r5 ② 프레임 자식엔 패딩 제외가 없다(Figma 도 그렇다 · 지디 261202) — Fixed(data-fb-w) 그리드가 자유 프레임·그룹에 들어와 있으면
+     들어올 때 놓인 px 상자(⌘G·끌어 넣기·고정 크기 프레임 놓기가 놓은 left·width)를 정본(offsetX·data-grid-width)으로 넘기고 끈다.
+     안 넘기면 아래 t2-08 ⓐ 줄이 left 0·폭 100% 로 펴 다음 그리기에 튄다. 섹션으로 다시 나와도 켜지지 않는다(끈 그리드와 같다). */
+  if (block.dataset.fbW && block.dataset.fullBleed === 'true' && gridFreeFrameChild(block)) {
+    const px = /px$/.test(block.style.width), w = px ? parseFloat(block.style.width) : Number(block.dataset.fbW);
+    if (px) block.dataset.offsetX = String(Math.round(parseFloat(block.style.left) || 0));   // px 아니면(늘인 옛 꼴) 있던 offsetX 그대로(리뷰 330-r6 ③)
+    _gridDropFullBleedForManualWidth(block);   // 흔적·data-fb-w·표식·패널 체크를 한 문으로
+    block.dataset.gridWidth = String(Math.round(w));
+    delete block.dataset.gridWidthAuto;   // 사람 px 상자 — 자유 프레임 입구의 «자동 폭» 표식이면 나갈 때 syncAutoGridWidth 가 폭을 지운다(330-r6 ②)
+  }
   /* ★G2-a 자체 너비 — 우선순위: 떠 있음(굳힌 폭) > data-grid-width > 100%.
      키가 있으면 「좌우 패딩 제외」(calc(100%+2·pad))와 «같이 설 수 없다» — 명시 폭이 이긴다.
      그래서 패딩제외의 흔적(음수 마진·calc 폭)을 걷고 그 함수는 «안» 부른다. ⛔dataset.fullBleed 는 안 지운다
      (켬/끔 상태는 사용자 것이다 — 키를 지우면 다시 패딩제외로 돌아간다). */
-  const ownW = floating ? null : getGridWidth(block);
+  /* ★330 두 키 규칙: 켬 ⇒ data-fb-w 가 이긴다(키 폭 안 봄 · applyBlockFullBleed 가 그린다) · 끔 ⇒ data-grid-width 가 이긴다. 켜기는 여전히 data-grid-width 를 지운다. */
+  const ownW = floating || (_gridFbOn(block) && block.dataset.fbW) ? null : getGridWidth(block);   // ★리뷰 330-r2 ③ 패딩 0 = 켬 아님(prop-grid 칸·updateGridBlock 과 같은 판정)
   if (ownW !== null) {
     if (block.dataset.fullBleed === 'true') window.clearBlockFullBleed?.(block);
     block.style.width = ownW + 'px';
@@ -3080,7 +3136,7 @@ function renderGridBlock(block) {
       const ruleHtml = _gridCellRuleHtml(rules, r, c, cols.length, rows.length, Math.max(0, rowGapPx), Math.max(0, colGapPx), re, ce, cut);
       const pullUp = rowGapPx < 0 && r > 0 ? `margin-top:${rowGapPx}px;` : '';   // 음수 행 간격 = 위 줄로 당긴다(GRID_ROW_GAP_MIN 주석)
       const pullLeft = colGapPx < 0 && c > 0 ? `margin-left:${colGapPx}px;` : '';   // ★t6-02 음수 열 간격 = 왼 칸으로 당긴다(GRID_COL_GAP_MIN 주석)
-      cellsHtml.push(`<div class="grd-cell${emptyCls}" data-r="${r}" data-c="${c}"${spanAttr} style="${place}min-width:0;min-height:${cellMinH};display:flex;flex-direction:column;justify-content:${cv};${ruleHtml ? 'position:relative;' : ''}${bg ? `background:${bg};` : ''}${imgCss}${padSides ? `padding:${padSides[0] + cellPadY}px ${padSides[1]}px ${padSides[2] + cellPadY}px ${padSides[3]}px;` : cellPadY > 0 ? `padding:${pad + cellPadY}px ${pad}px;` : (pad > 0 ? `padding:${pad}px;` : '')}${rad > 0 ? `border-radius:${rad}px;` : ''}${_gridCellBorderCss(cellBorder, r, c, rowGapPx, colGapPx)}${pullUp}${pullLeft}">
+      cellsHtml.push(`<div class="grd-cell${emptyCls}" data-r="${r}" data-c="${c}"${spanAttr} style="${place}min-width:0;min-height:${cellMinH};display:flex;flex-direction:column;justify-content:${cv};${ruleHtml ? 'position:relative;' : ''}${bg ? `background:${bg};` : ''}${imgCss}${padSides ? `padding:${padSides[0] + cellPadY}px ${padSides[1]}px ${padSides[2] + cellPadY}px ${padSides[3]}px;` : cellPadY > 0 ? `padding:${pad + cellPadY}px ${pad}px;` : (pad > 0 ? `padding:${pad}px;` : '')}${rad > 0 ? `border-radius:${rad}px;` : ''}${_gridCellBorderCss(cellBorder, r, c, rowGapPx, colGapPx, outlineCut && { top: outlineCut.top && r === 0, left: outlineCut.left && c === 0, bottom: outlineCut.bottom && re === rows.length - 1, right: outlineCut.right && ce === cols.length - 1 })}${pullUp}${pullLeft}">
         ${ruleHtml}${lines.map((l, li) => _gridLineHtml(l, align, 0, { r, c, li }, cellImg ? 'hex' : _cellTone(bg))).join('')}
       </div>`);
     }
@@ -3771,6 +3827,20 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
     if (v === '') outlineUnset = true; else next.blockOutline = v;
     applied.blockOutline = v;
   }
+  /* ★294 외곽선 굵기·색 — null/'' = 키 지움(옛 뜻: 칸 테두리 따름) · 굵기 0~${GRID_BORDER_W_MAX} · 색 = 칸 색과 같은 잣대 */
+  const oUnset = [];
+  if (partial.blockOutlineWidth !== undefined) {
+    if (partial.blockOutlineWidth === null || partial.blockOutlineWidth === '') oUnset.push('blockOutlineWidth');
+    else { const v = _gridValidateBorderWidth(partial.blockOutlineWidth); if (v === null) return { ok: false, code: 'INVALID', message: `blockOutlineWidth must be 0~${GRID_BORDER_W_MAX} (0 / null = follow cellBorderWidth)` }; if (v === 0) oUnset.push('blockOutlineWidth'); else next.blockOutlineWidth = String(v); }   // 리뷰 M1 — 0 = 키 지움
+    applied.blockOutlineWidth = next.blockOutlineWidth !== undefined ? Number(next.blockOutlineWidth) : null;
+  }
+  if (partial.blockOutlineColor !== undefined) {
+    const raw = String(partial.blockOutlineColor ?? '').trim();
+    if (raw === '') oUnset.push('blockOutlineColor');
+    else if (!_GRID_COLOR_RE.test(raw)) return { ok: false, code: 'INVALID', message: "blockOutlineColor must be a CSS color literal like cellBorderColor (null = follow cellBorderColor)" };
+    else next.blockOutlineColor = raw;
+    applied.blockOutlineColor = next.blockOutlineColor ?? null;
+  }
   /* ★G12 블럭 배경 — 하위 키 일곱을 «한 값»으로 받는다. null = 전부 지움 · 하위 null = 그 키만(기본값). 모르는 하위 키는 거절. */
   let bgDel = [];
   if (partial.blockBg !== undefined) {
@@ -3779,8 +3849,8 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
     Object.assign(next, plan.set);
     bgDel = plan.del.filter(k => !(k in plan.set));
   }
-  if (Object.keys(next).length === 0 && !widthUnset && !outlineUnset && !bgDel.length && !cellPadYUnset && !edgesUnset && !ifgUnset && !mergesUnset) {
-    return { ok: false, code: 'INVALID', message: 'no recognized fields — expected one of cols/patchCol/rows/cells/patchCell/gap/rowGap/colGap/valign/width/cellBorderWidth/cellBorderColor/cellBorderStyle/cellBorderEdges/{col,row}Rule{On,Width,Color,Inset,Span}/blockOutline/blockBg/ifgPreset/merges' };
+  if (Object.keys(next).length === 0 && !widthUnset && !outlineUnset && !oUnset.length && !bgDel.length && !cellPadYUnset && !edgesUnset && !ifgUnset && !mergesUnset) {
+    return { ok: false, code: 'INVALID', message: 'no recognized fields — expected one of cols/patchCol/rows/cells/patchCell/gap/rowGap/colGap/valign/width/cellBorderWidth/cellBorderColor/cellBorderStyle/cellBorderEdges/{col,row}Rule{On,Width,Color,Inset,Span}/blockOutline/blockOutlineWidth/blockOutlineColor/blockBg/ifgPreset/merges' };
   }
 
   /* ⛔되돌림 명부에 «새 키»를 같이 넣어라 — 빠지면 RENDER_ERROR 롤백이 테두리만 남겨
@@ -3807,9 +3877,11 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
     rowRuleInset: block.dataset.rowRuleInset,
     rowRuleSpan: block.dataset.rowRuleSpan,
     gridWidth: block.dataset.gridWidth,   // G2-a
+    fbW: block.dataset.fbW,               // ★330 — 켜진 채 W 는 여기 쓴다(롤백도 같이)
     cellPadY: block.dataset.cellPadY,     // 제4안 — 칸 위아래 여백
     gridWidthAuto: block.dataset.gridWidthAuto,   // F3 후속 — 출처 표시도 같이 되돌린다
     blockOutline: block.dataset.blockOutline,     // G17 — 블럭 외곽선
+    blockOutlineWidth: block.dataset.blockOutlineWidth, blockOutlineColor: block.dataset.blockOutlineColor,   // 294 — 외곽선 굵기·색
     /* G12 — 블럭 배경 여덟 키(GRID_BLOCK_BG_KEYS 와 같은 줄 · GRID-BG-RADIUS-SHADOW-01 radius 더함) */
     blockBgOn: block.dataset.blockBgOn, blockBgColor: block.dataset.blockBgColor, blockBgImg: block.dataset.blockBgImg,
     blockBgPos: block.dataset.blockBgPos, blockBgOpacity: block.dataset.blockBgOpacity,
@@ -3852,6 +3924,7 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
   if (widthUnset) delete block.dataset.gridWidth;
   if (cellPadYUnset) delete block.dataset.cellPadY;
   if (outlineUnset) delete block.dataset.blockOutline;
+  oUnset.forEach((k) => { delete block.dataset[k]; });
   if (edgesUnset) delete block.dataset.cellBorderEdges;
   if (ifgUnset) delete block.dataset.ifgPreset;
   if (mergesUnset) delete block.dataset.merges;
@@ -3876,7 +3949,12 @@ function updateGridBlock(blockId, partial = {}, opts = {}) {
   if (partial.width !== undefined) delete block.dataset.gridWidthAuto;   // 사람이 정한 폭 — 자동 출처 표시를 뗀다
   /* ★T5-⒜ — 폭을 «세울» 때만. ⛔widthUnset(width:null = 자동으로 되돌리기)은 제외한다 —
      그때는 ownW===null 로 가 패딩제외가 되살아나야 맞다(그 되살림이 :2508 의 일이다). */
-  if (partial.width !== undefined && !widthUnset) _gridDropFullBleedForManualWidth(block);
+  if (partial.width !== undefined && _gridFbOn(block) && window.setFullBleedWidth) {
+    /* ★330 — 켜진 채 W = data-fb-w(켬 유지 · T5-⒜ 뒤집음) · width:null = 온 폭으로(키 지움). data-grid-width 는 옛 값 그대로(끄면 그 폭). */
+    if (widthUnset) delete block.dataset.fbW; else applied.width = window.setFullBleedWidth(block, Number(next.gridWidth));   // 응답 = 죈 값
+    if (before.gridWidth === undefined) delete block.dataset.gridWidth; else block.dataset.gridWidth = before.gridWidth;
+  } else if (partial.width !== undefined && !widthUnset) _gridDropFullBleedForManualWidth(block);
+  else if (widthUnset) delete block.dataset.fbW;   // ★리뷰 330-r2 ① 패딩 0 자리의 width:null 도 옛 Fixed 키 지움
   try {
     renderGridBlock(block);
   } catch (e) {

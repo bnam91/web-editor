@@ -5,7 +5,7 @@
  * 고침 = overlay-float.js exitFloat «다른 섹션» 갈래에서 옛 overlayReturnParent 가 .row 이고 요소 자식이 없으면 지운다.
  * 길: 블럭 클릭(clickAt) → 패널 띄우기 토글 클릭 → 진짜 마우스로 끌어 다른 섹션 위 → 다시 골라 토글 클릭. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
 const KINDS = [
@@ -52,7 +52,7 @@ for (const kind of KINDS) {
     await pickAndToggle(page, block, kind.toggle, '띄우기 켬');
     expect(await page.evaluate((id) => document.getElementById(id).dataset.overlayBlock, block), '[전제] 떴다').toBe('true');
     const a = await page.evaluate((id) => { const b = document.getElementById(id); const e = b.querySelector('.icb-circle') || b; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, block);
-    const t = await page.evaluate(() => { const r = document.getElementById('sB').getBoundingClientRect(); return [r.top + 80]; });
+    const t = await waitStableRect(page, '#sB').then((r) => [r.top + 80]);
     await page.mouse.move(a[0], a[1]); await page.mouse.down();
     for (let i = 1; i <= 14; i++) await page.mouse.move(a[0], a[1] + (t[0] - a[1]) * i / 14);
     await page.mouse.up(); await page.waitForTimeout(300);

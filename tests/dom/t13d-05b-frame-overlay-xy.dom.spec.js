@@ -8,7 +8,8 @@
  * 양성대조: _patches/t13d-05b-CTL-xy.patch(prop-frame.js·overlay-float.js 고침 걷음) → X1·X2·X3 빨강 · X4 초록.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -39,7 +40,7 @@ async function pickFrame(page) {
   await raf(page);
 }
 async function toggle(page) {
-  const b = await page.evaluate(() => { const e = document.getElementById('ss-float-toggle'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+  const b = await settledRect(page, '#ss-float-toggle', { orNull: true }).then((q) => q && [q.left + q.width / 2, q.top + q.height / 2]);
   expect(b, '[전제] 프레임 패널에 오버레이 단추').toBeTruthy(); await page.mouse.click(b[0], b[1]); await raf(page);
 }
 /* 화면 실측 좌표(섹션 기준 · 배율 나눔) ↔ 패널 칸 */
@@ -76,6 +77,7 @@ test('X2 끌면 X/Y 칸이 새 화면 좌표를 따라옴', async ({ page }) => 
 test('X3 X 칸에 50 → 프레임이 섹션 왼쪽 50 · translate 안 씀', async ({ page }) => {
   const errs = await scene(page);
   await pickFrame(page); await toggle(page); await pickFrame(page);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.locator('#ss-pos-x').fill('50'); await page.locator('#ss-pos-x').press('Enter'); await raf(page);
   const s = await xy(page);
   expect(s.screen[0], `★화면 X = 50 ${JSON.stringify(s)}`).toBe(50);
@@ -88,6 +90,7 @@ test('X4 [지킴] 흐름(안 뜬) 프레임 X 칸 = translateX · 넣으면 tran
   await pickFrame(page);
   const a = await xy(page);
   expect([a.ov, a.panel && a.panel[0]], '[전제] 흐름 · X 칸 = translateX(0)').toEqual([null, 0]);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.locator('#ss-pos-x').fill('12'); await raf(page);
   const b = await xy(page);
   expect([b.ov, b.tx], '★흐름은 옛 그대로 translateX').toEqual([null, '12']);

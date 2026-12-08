@@ -32,6 +32,8 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { ROOT, bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
+/* ★기대 바뀜(366 C 차례 5 · f41843736 · 12829) — comp 칸(Bubble special)은 Component 탭 · 탭 줄 없는 패널엔 아무 일 0 */
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
 
 // 판 정체 — 이 검사가 «실제로 기대는» 파일(메뉴 · 글 블럭/이름표 리스너 · 줄 리스너 · ⌘V 블럭 붙여넣기 거름 · 문서 paste 리스너 전수
 //   (scratch-pad · prop-text-wireup-text-edit keepDotSpansOnEdit · prop-number-commit-guard capture · report-modal) · 목적지 기본 서식·말풍선 DOM(block-factory))
@@ -106,7 +108,7 @@ async function pickSec(page, id) {
 }
 async function newSection(page) {
   const before = await secIds(page);
-  await page.click('.fp-btn.primary[title="새 섹션 추가"]');
+  await page.click('.fp-btn.primary[title^="새 섹션 추가"]');
   await pollTrue(page, (n) => document.querySelectorAll('#canvas .section-block:not([data-ghost])').length > n, before.length);
   const id = (await secIds(page)).find((x) => !before.includes(x)) || null;
   pre(id, '새 섹션이 생겼다');
@@ -412,7 +414,9 @@ test.describe('S6 [10] ⑴ 붙여넣기 = 목적지 서식 잠금', () => {
         await bubbleScene(page, o, way === 'KEY');
         // 패널 「발신자 이름」 켜기(앱 문) — 기본은 숨김
         pre(await clickBlock(page, `[id="${o.B}"] .tb-bubble`, o.B), '말풍선 골라짐');
-        await page.locator('label.prop-toggle:has(#bubble-show-sender)').click();   // 토글 스위치(입력칸은 숨김)
+        await rpTabIf(page, 'component');   // ★기대 바뀜(366 C 차례 5 · 근거 pos f41843736 comp 절 Design 숨김 · 현빈 12829 잃는 칸 = Component) — 발신자 체크 = Bubble special 절
+        await expect(page.locator('label.ui-check:has(#bubble-show-sender)'), '★발신자 체크 = Component 에서 보임(기능 길 살아 있음)').toBeVisible();
+        await page.locator('label.ui-check:has(#bubble-show-sender)').click();   /* ★기대 바뀜(현빈 261123 ①②③ · check 부품) — 누르는 자리 = label.ui-check */
         pre(await pollTrue(page, () => document.getElementById('bubble-show-sender')?.checked === true, null, 3000), '패널 「발신자 이름」 켜짐');
         pre(await pollTrue(page, (s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && e.offsetWidth > 0; }, nameSel(o.B), 3000), '이름표가 보인다');
         await settle(page);

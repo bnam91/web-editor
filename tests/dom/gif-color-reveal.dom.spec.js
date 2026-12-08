@@ -11,6 +11,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { bootApp } = require('./_root-harness.js');
+/* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
+const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
 
 const OUT = process.env.REVEAL_PNG_DIR || path.join(os.homedir(), 'gd-team-261121', 'jn-color-reveal-png');
 
@@ -41,6 +43,7 @@ async function scene(page, { image = true } = {}) {
   return errs;
 }
 async function openReveal(page) {
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await expect(page.locator('#open-anim-btn'), '[전제] 에셋 패널 GIF 단추').toBeVisible();
   await page.click('#open-anim-btn');
   await expect(page.locator('#anim-gif-modal')).toBeVisible();
@@ -78,6 +81,7 @@ const savePng = async (page, i, name) => { fs.mkdirSync(OUT, { recursive: true }
 
 test('R1 GIF 패널 = 컬러 리빌 · 방향(기본 왼→오) · 머무름 · 다른 종류 칸 숨김', async ({ page }) => {
   const errs = await scene(page);
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await expect(page.locator('#open-anim-btn')).toBeVisible();
   await page.click('#open-anim-btn');
   expect(await page.evaluate(() => [...document.querySelectorAll('#anim-list .anim-item')].map((e) => e.dataset.id))).toEqual(['color-reveal']);
@@ -143,6 +147,7 @@ test('R4 저장 — 방향·머무름 data-anim-reveal · 저장 왕복 · 기�
 
 test('R5 그림 없는 에셋 = GIF 저장 막힘 · 글자 블럭 GIF 목록은 옛 그대로', async ({ page }) => {
   const errs = await scene(page, { image: false });
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   await expect(page.locator('#anim-gif-modal')).toBeVisible();
   await expect(page.locator('.anim-export-btn')).toHaveAttribute('aria-disabled', 'true');
@@ -153,5 +158,21 @@ test('R5 그림 없는 에셋 = GIF 저장 막힘 · 글자 블럭 GIF 목록은
   expect(ids, '글자 목록').toContain('typewriter');
   expect(ids).not.toContain('color-reveal');
   await expect(page.locator('#anim-reveal-row'), '방향 칸 숨김').toBeHidden();
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* GIF-COLOR-REVEAL-SIZE-01(0.9.14 40행 · 현빈 결정 B 261125 13:47) — 컬러 리빌 GIF 만 배율 ×1(블럭 폭 그대로 · 프레임 ≤60 · 품질·디더 손 0).
+ *   음성대조 = 슬라이드 GIF 는 ×2 그대로(slide-cell-shadow-gif S·폭 셈). */
+test('R6 ★GIF 크기 = 블럭 ×1(860×780 → 860×780 · 옛 1720×1560) · 프레임 ≤60', async ({ page }) => {
+  const errs = await scene(page);
+  await page.evaluate(() => { const ab = document.querySelector('#canvas .asset-block'); ab.style.width = '860px'; ab.style.height = '780px'; });
+  await openReveal(page);
+  const g = await captureGif(page);
+  const o = await page.evaluate(() => { const ab = document.querySelector('#canvas .asset-block'); return { bw: ab.offsetWidth, bh: ab.offsetHeight }; });
+  console.log(`[R6] 블럭 ${o.bw}×${o.bh} → GIF ${g.w}×${g.h} · 프레임 ${g.n}`);
+  expect(o, '[전제] 블럭 860×780').toEqual({ bw: 860, bh: 780 });
+  expect([g.w, g.h], '★GIF = 블럭 ×1').toEqual([860, 780]);
+  expect(g.n).toBeLessThanOrEqual(60);
+  expect(g.err).toBeNull();
   expect(errs, errs.join(' | ')).toEqual([]);
 });

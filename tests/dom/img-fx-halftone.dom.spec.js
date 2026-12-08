@@ -10,6 +10,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
 async function wireCdp(page) {
@@ -48,9 +49,9 @@ async function openPanel(page) {
 }
 async function addHalftone(page) {
   await openPanel(page);
-  const opts = await page.evaluate(() => [...document.getElementById('asset-fx-add').options].map((o) => o.value));
+  const opts = await page.evaluate(() => [...document.querySelectorAll('#asset-fx-add option[value]:not([value=""])')].map((o) => o.value));
   expect(opts, '[전제] 드롭다운에 «하프톤»').toContain('halftone');
-  await page.selectOption('#asset-fx-add', 'halftone'); await raf(page);
+  await addFx(page, 'asset', 'halftone'); await raf(page);
   await page.waitForFunction(() => document.querySelector('#abH .asset-img-clip > img.asset-halftone')?.complete, null, { timeout: 5000 }).catch(() => {});
 }
 /* 그림 한 장(data URL 또는 img)에서 «거의 흰 칸»·«어두운 칸» 비율 — 위 절반만(그라데이션 자리) */
@@ -122,7 +123,7 @@ test('H4 PNG·HTML·Figma 에 하프톤', async ({ page }) => {
   const out = await page.evaluate(async () => {
     let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = function (x) { blob = x; return oc.call(URL, x); }; HTMLAnchorElement.prototype.click = function () { if (!this.download) return ok.call(this); };
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
     const html = blob ? await blob.text() : '';
     const ov = document.querySelector('#abH img.asset-halftone').getAttribute('src');
     const j = await window.buildFigmaExportJSON(['sH']); let node = null; const walk = (o) => { if (!o || typeof o !== 'object' || node) return; if (o.id === 'abH') { node = o; return; } Object.values(o).forEach(walk); }; walk(j);

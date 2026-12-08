@@ -59,6 +59,7 @@ test('M3 테두리 4', async ({ page }) => {
   const errs = await boot(page);
   const id = await add(page, { shape: 'circle' });
   await panel(page, id);
+  await page.click('#panel-right label:has(#stk-ring-on)');   // std128 W5 — 테두리 = 표준 Stroke(머리 ＋ 로 켬)
   await setField(page, '#stk-ring-bw-num', '4');
   const w = await page.evaluate((id) => document.getElementById(id).querySelector('svg.stk-mark circle')?.getAttribute('stroke-width'), id);
   expect(w).toBe('4');

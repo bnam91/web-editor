@@ -7,7 +7,8 @@
 
 import { genId, showNoSelectionHint, insertAfterSelected } from '../drag-utils.js';
 import { bindBlock } from '../drag-drop.js';
-import { applyIconStroke } from './icon-variant.js';   // ICON-FEATHER-MATERIAL — 다시 그린 뒤에도 저장된 선 두께(data-icon-stroke)를 입힌다
+import { applyIconStroke } from './icon-variant.js';
+import { sanitizeIconMarkup } from '../util/sanitize-svg.js';   // OTHER-SINKS-01 — 온라인·MCP 로 온 아이콘 글은 그리기 전 세척   // ICON-FEATHER-MATERIAL — 다시 그린 뒤에도 저장된 선 두께(data-icon-stroke)를 입힌다
 
 function makeIconifyBlock(iconName = '', svgContent = '', size = 64) {
   const row   = document.createElement('div');
@@ -44,8 +45,9 @@ function _applyIconifyBlockStyle(block, content, size, rotation) {
     }
     return;
   }
-  if (content) {
-    block.innerHTML = content;
+  const _icon = content ? sanitizeIconMarkup(String(content)) : '';   // OTHER-SINKS-01 — 못 읽으면 '' → 빈 자리 그림
+  if (_icon) {
+    block.innerHTML = _icon;
     const svg = block.querySelector('svg');
     if (svg) { svg.setAttribute('width', size); svg.setAttribute('height', size); svg.style.display = 'block'; }
     applyIconStroke(block);

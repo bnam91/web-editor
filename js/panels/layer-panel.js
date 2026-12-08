@@ -3,7 +3,9 @@
    makeLayer* 렌더러는 layer-panel-items.js로 분리 (2025-03-31)
 ═══════════════════════════════════ */
 import { makeIndents, layerIcons, addLayerRename, makeLayerBlockItem, makeLayerGroupItem, makeLayerGridItem, layerHasKidsBox,
-         makeLayerFrameItem, makeLayerAssetItem } from './layer-panel-items.js';
+         makeLayerFrameItem, makeLayerAssetItem, makeLayerRowGroup } from './layer-panel-items.js';
+import { isFreeLayerBox } from './layer-panel-items.js';   // 306 — 자유 층 목록 판정 한 벌
+import { posElOf, isFloat, placeFloatInSection } from '../overlay-float.js';   // IAL-05 — 떠 있음 판정 정본
 
 // LP-COLLAPSE-DEFAULT (2026-05): 신규 row-group은 collapsed로 시작.
 // 사용자가 chevron을 직접 펼쳐야 _expandedRowGroupIds 에 등록되고, 이후 빌드에서도 펼침 유지.
@@ -41,18 +43,40 @@ function _rowGroupKey(wrapper) {
      position:absolute·left·top 이 그대로 남아 섹션 밖으로 삐져나갔다 — 실측 860×520 · top:704px 와 같은 꼴).
    ⇒ 자유 프레임에서 «흐름»으로 나온 것만 좌표를 걷는다 — 캔버스 끌어내기(block-drag.js 드래그아웃)와 같은 넷(position·left·top·offsetX/Y).
    ⛔자리 정본이 dataset.x/y 인 떠 있는 블럭(스티커·그라데이션·줌 · 오버레이)은 안 건드린다(section-drag.js ungroup 과 같은 가름).
-   ⛔이미 저장된 문서 자동 바로잡기는 안 한다(현빈 결정). */
+   ⛔이미 저장된 문서 자동 바로잡기는 안 한다(현빈 결정).
+   C7c merge — 몸은 C7c 꼴(101 폭 복원 · 303 rebirthFlowUnit · 산 노드 돌려줌) · 자리는 9470 꼴(모듈 하나 · 칸 줄 놓기도 같은 한 벌) */
 function _fromFree(el) { return !!el?.parentElement?.closest?.('.frame-block[data-free-layout="true"]'); }
 const _dropFreeCoords = (el, wasFree) => {
   if (!wasFree || !el?.style || el.style.position !== 'absolute') return;
   if (el.parentElement?.closest?.('.frame-block[data-free-layout="true"]')) return;   // 여전히 자유 프레임 안이면 좌표가 맞다
   if ((el.dataset.x != null && el.dataset.y != null) || el.dataset.overlayBlock === 'true' || el.matches?.('.gradient-block, .sticker-block')) return;
+  window.restoreFlowFillWidth?.(el);   // 101 — 자유 프레임에 넣을 때 맞춘 폭 그대로면 원래 폭(block-drag.js 머리말)
   el.style.position = ''; el.style.left = ''; el.style.top = '';
   delete el.dataset.offsetX; delete el.dataset.offsetY;
+  /* 0.9.14 303 ① — 끌기 처리기·draggable 은 바인드 때 position 으로 갈린다(bindPlacementDrag: absolute = draggable 없음).
+     좌표만 걷으면 흐름에 나와도 HTML5 끌기가 안 선다 → 캔버스 _acceptIntoFrame·그룹 풀기와 같은 rebirthFlowUnit 으로 다시 묶는다(새 노드). */
+  window.rebirthFlowUnit?.(el);
+  return el.isConnected ? el : document.getElementById(el.id);
 };
-/* 84 — 칸 줄 놓기(layer-panel-items.js makeLayerFrameItem)도 같은 규칙을 쓴다 */
+/* 84 — 칸 줄 놓기(layer-panel-items.js makeLayerFrameItem)도 같은 규칙을 쓴다 · 돌려준 값 = 산 노드(303 다시 태어남) */
 window.layerFromFree = _fromFree;
 window.layerDropFreeCoords = _dropFreeCoords;
+
+/* ★295 — 섹션 줄 ⇧ 범위(블럭 줄 _rowPick 과 같은 뜻 · layer-panel-items.js). 기준 = 마지막 홑클릭 섹션 · 새 ⇧ 는 앞 범위를 걷고 다시 · ⌘ 로 넣은 것은 둔다. */
+let _secAnchor = null, _secRange = [];
+function _secPick(e, sec) {
+  const tog = (s) => window.selectSectionWithModifier?.(s, { metaKey: true });
+  if (!(e.shiftKey || e.metaKey || e.ctrlKey)) { _secAnchor = sec; _secRange = []; return false; }
+  const secs = [...document.querySelectorAll('#canvas .section-block')];
+  const ia = e.shiftKey && !e.metaKey && !e.ctrlKey && _secAnchor?.isConnected ? secs.indexOf(_secAnchor) : -1;
+  if (ia < 0) { tog(sec); if (e.shiftKey && !e.metaKey && !e.ctrlKey) { _secAnchor = sec; _secRange = []; } return true; }
+  const ib = secs.indexOf(sec);
+  const keep = secs.slice(Math.min(ia, ib), Math.max(ia, ib) + 1);
+  keep.forEach((s) => { if (!s.classList.contains('selected')) tog(s); });
+  _secRange.forEach((s) => { if (!keep.includes(s) && s.isConnected && s.classList.contains('selected')) tog(s); });
+  _secRange = keep;
+  return true;
+}
 
 export function buildLayerPanel() {
   const panel = document.getElementById('layer-panel-body');
@@ -66,6 +90,23 @@ export function buildLayerPanel() {
 
   document.querySelectorAll('.section-block:not([data-ghost])').forEach((sec, si) => buildLayerSectionRow(sec, si, panel, collapsedSections));
   _buildLayerPanelTail(panel, collapsedSections);
+  _markIalLayerIcons(panel);
+}
+
+/* ★IAL-05(0.9.13 189행 · 현빈 261122 · 시안 8910 «ial» 열 레이어 띠) — Ignore Auto Layout 켠 블럭·프레임의 레이어 아이콘 = 그 아이콘 + 네 모서리 괄호(Figma «#» ↔ «# + 괄호»).
+   판정 = 떠 있음의 정본(overlay-float posElOf + isFloat) — 텍스트·도형·에셋·프레임 모두 같은 규칙. 아이템마다 따로 안 고치고 다 그린 뒤 한 번 훑는다(아이콘 표 무변). */
+const IAL_BRACKETS = '<path class="layer-ial-brackets" d="M.5 2.5V.5h2M9.5 .5h2v2M11.5 9.5v2h-2M2.5 11.5h-2v-2" fill="none" stroke="currentColor" stroke-width="1"></path>';
+function _markIalLayerIcons(panel) {
+  panel.querySelectorAll('.layer-item, .layer-row-header').forEach((item) => {
+    const t = item._dragTarget || item.parentElement?._dragTarget;
+    const pe = t ? posElOf(t) : null;
+    if (!pe || !isFloat(pe)) return;
+    const ic = item.querySelector(':scope > svg, :scope > .layer-item-icon, :scope svg.layer-item-icon');
+    if (!ic || ic.dataset.ial) return;
+    ic.dataset.ial = '1';
+    ic.innerHTML = IAL_BRACKETS + '<g transform="translate(1.5 1.5) scale(.75)">' + ic.innerHTML + '</g>';
+    item.setAttribute('data-ial', '1');
+  });
 }
 
 // GAP-003: per-section 레이어행 1개를 build+append. buildLayerPanel 전체루프와 appendLayerSection이 공용(본문 동일).
@@ -128,11 +169,9 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
     });
 
     header.addEventListener('click', (e) => {
-      if (e.shiftKey || e.metaKey || e.ctrlKey) {
-        /* ★MARK-MULTISELECT-PICKS-UNSELECTED-MIDDLE-01(현빈 0.9.10) — ⇧클릭 = 피그마식 토글(하나씩 더하기·빼기). 옛 «범위 선택»은 없앴다
-             (블럭 쪽 7042 와 맞춤). 쓰기 = editor.js selectSectionWithModifier 의 ⌘ 갈래 «한 곳»(multiSel · 여러 섹션 패널).
-             ⌘/Ctrl 도 같은 토글(옛: 머리 ⌘ = 그냥 고르기 — 문서 표 「Cmd+click = 개별 토글」과 어긋났다). 이름 글자 click 도 아래에서 같은 길. */
-        window.selectSectionWithModifier?.(sec, { metaKey: true });
+      if (_secPick(e, sec)) {
+        /* ★레이어 = Figma 레이어 꼴 · 현빈 11505(295) — ⌘/Ctrl = 하나씩 넣고 빼기 · ⇧ = 기준 섹션(마지막 홑클릭)부터 그 섹션까지 범위.
+             쓰기 = editor.js selectSectionWithModifier 의 ⌘ 갈래 «한 곳»(multiSel · 여러 섹션 패널). 캔버스 ⇧ 는 무변(넣고 빼기). 이름 글자 click 도 아래에서 같은 길. */
       } else {
         // 비활성 variant 클릭 시 해당 variant를 활성화한 뒤 이동 (nameEl 외 header 영역 클릭 포함)
         if (sec.dataset.variationActive === '0' && sec.dataset.variationGroup) {
@@ -157,7 +196,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
     nameEl.addEventListener('click', e => {
       e.stopPropagation();
       /* ★이름 글자 위 ⇧/⌘ 도 머리와 같은 토글 — 옛날엔 여기서 수식키를 무시해 «이름 위 ⇧클릭»이 단일 선택이 됐다(사람은 대개 이름을 누른다). */
-      if (e.shiftKey || e.metaKey || e.ctrlKey) { window.selectSectionWithModifier?.(sec, { metaKey: true }); return; }
+      if (_secPick(e, sec)) return;
       // 비활성 variant 클릭 시 해당 variant를 활성화한 뒤 이동
       if (sec.dataset.variationActive === '0' && sec.dataset.variationGroup) {
         const gid = sec.dataset.variationGroup;
@@ -204,6 +243,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
             window.transformSectionToBadge?.(sec, newName.replace(/^\*\*badge_/i, '').trim() || '정품인증');
             window.buildLayerPanel?.();   // BADGE-SECTION-LAYER-TREE-STALE-01: inner 를 통째로 갈았다 — 트리가 옛 자식(Gap/Heading…)을 그대로 보였다
           }
+          window.applyYoutubeThumbName?.(sec, prevName);   // ★«ytb_» 이스터에그(현빈 261123) — 이름이 ytb_ 로 시작하면 썸네일 섹션 · 떼면 원상복구 · 아래 pushHistory «앞» = ⌘Z 한 칸
           window.pushHistory?.('섹션명 변경');
           window.scheduleAutoSave?.(); // FIX-LP-01: 이름 변경 후 저장 보장
         } else {
@@ -234,6 +274,16 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
       // col 제거 후: 블록이 row 직속 자식
       const directBlocks = [...child.querySelectorAll(':scope > *')]
         .filter(el => !el.classList.contains('drop-indicator'));
+
+      /* ★여러 칸 Row(.col 둘↑ — 옛 저장본 flex/grid · Figma 가져오기 'cols')는 Row 머리 줄 밑에 편다(0.9.14 ROW-SELECT-UI-01).
+         302127c3e 전 isMultiCol 규칙 그대로 — 한 블럭 stack Row 는 지금처럼 블럭 줄만(트리 무변). */
+      if (child.querySelectorAll(':scope > .col').length > 1) {
+        const group = makeLayerRowGroup(child, directBlocks, sec, depth);
+        const outer = container;
+        container = group.querySelector(':scope > .layer-row-children');
+        depth += 1;
+        outer.appendChild(group);
+      }
 
       const renderBlock = (block) => {
         if (block.classList.contains('col')) {
@@ -314,7 +364,13 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
           : makeLayerBlockItem(child, child, sec, 1));
       }
     }
-    [...(sectionInner ? sectionInner.children : [])].forEach(walkInnerChild);
+    /* 371 — 층 올린 흐름 단위(data-z-layer)의 줄을 모아 두었다가 아래 떠 있는 토막의 제 층 자리로 옮긴다(Figma 한 줄 순서 · 지디 ㉮ ②) */
+    const _liftRows = [];
+    [...(sectionInner ? sectionInner.children : [])].forEach(ch => {
+      const n0 = children.childElementCount;
+      walkInnerChild(ch);
+      if (ch.dataset?.zLayer) _liftRows.push([window.OverlayFloat?.flowLayerK?.(ch) || 0, [...children.children].slice(n0)]);
+    });
 
     /* ★섹션 직속 플로팅 블록(확대·스티커·그라데이션·오버레이 텍스트…) — section-inner 의
        «형제»라 위 walkInnerChild 순회(section-inner 자식만 돈다)에 안 걸려 레이어패널에서
@@ -324,10 +380,13 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
        ★«이름 나열» 대신 «성질»로 잡는다 — -block 로 끝나는 클래스가 있으면 콘텐츠.
        주석 도구 미리보기(annot-preview 등)·A/B 배지(variation-badge)·배경편집 프록시
        (sec-bg-proxy)는 -block 클래스가 «없어서» 이 판정 하나로 자동 제외된다. */
+    const _ovRowAt = new Map();   // 371 — 떠 있는 것 → 그 줄이 들어간 자리(children 순번)
     [...sec.children]
       .filter(c => c !== sectionInner && c.nodeType === 1 && c.classList
         && [...c.classList].some(cn => cn.endsWith('-block')))
+      .reverse()   // ★306 — 섹션 직속 떠 있는 토막 = 자유 층 · 위 줄 = 위에 그려짐(DOM 뒤)
       .forEach(fc => {
+        if (fc.dataset.overlayBlock === 'true') _ovRowAt.set(fc, children.childElementCount);
         if (fc.classList.contains('frame-block') && fc.dataset.textFrame === 'true') {
           // 오버레이 텍스트 — text-frame 래퍼는 투명, 내부 text-block을 직접 렌더 (drag target은 래퍼)
           const tb = fc.querySelector(':scope > .text-block');
@@ -344,6 +403,13 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
           children.appendChild(makeLayerBlockItem(fc, fc, sec, 1));
         }
       });
+
+    if (_liftRows.length) {   // 371 — 떠 있는 것 k 번째(DOM 앞에서) 줄 «위»에 둔다 = 그것 위에 그려짐
+      const _ovs = [...sec.children].filter(c => c.dataset?.overlayBlock === 'true');
+      const _rowOf = (o) => (_ovRowAt.has(o) ? children.children[_ovRowAt.get(o)] : null);
+      const _anchors = _liftRows.map(([k]) => _rowOf(_ovs[Math.min(k, _ovs.length) - 1]));   // 옮기기 «전»에 닻을 다 집는다(순번이 밀리기 전)
+      _liftRows.forEach(([, rows], i) => { const at = _anchors[i]; if (at) rows.forEach(r => children.insertBefore(r, at)); });
+    }
 
     // 레이어 패널 드롭존 (Row/Gap 단위 재배치)
     // rAF throttle: getLayerDragAfterItem 내 getBoundingClientRect 호출 최적화 (DBG-11)
@@ -403,11 +469,28 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
         }
         return found;
       };
+      /* ★IAL-03 ①(188행) — 떠 있는 것은 흐름 순서 바꾸기로 .section-inner 에 넣지 않는다(그게 «흐름 줄 사이에 낀 떠 있는 상자»를 만들던 길).
+         섹션 직속 떠 있는 채 화면 자리 그대로: 다음 줄이 섹션 직속이면 그 앞 · 흐름 줄이면 떠 있는 것 중 맨 뒤 · 맨 끝이면 맨 앞. */
+      const _placeFloat = (domEl) => {
+        const pe = posElOf(domEl);
+        if (!isFloat(pe)) return false;
+        const nextT = indicator?.nextElementSibling?._dragTarget || null;
+        /* ★306 — 떠 있는 토막은 뒤집힌 목록(위 줄 = 위에 그려짐): 아래 줄이 떠 있는 것 = 그 «뒤»(위) · 아래 줄이 흐름(토막 위 = 맨 위) = 맨 뒤에 붙임(null) · 맨 아래 = 떠 있는 것 맨 앞(맨 아래 그림) */
+        const firstFloat = () => [...sec.children].find(c => c !== pe && c !== sectionInner && [...c.classList].some(cn => cn.endsWith('-block'))) || null;
+        let before;
+        if (nextT && nextT.parentElement === sec) { before = nextT.nextElementSibling; if (before === pe) before = pe.nextElementSibling; }
+        else before = nextT ? null : firstFloat();
+        placeFloatInSection(pe, sec, before);
+        return true;
+      };
+      const _tone = (el) => window.__gdTextTone?.syncFrameTextTone?.(el);   // 0.9.14 278 ③ — 레이어 끌어 넣기로 칠 프레임 안팎을 넘나든 글 = 문 ⓑ(캔버스 끌기와 같은 함수) · 각 갈래 pushHistory «앞»
       const insertIntoSec = (domEl) => {
+        if (_placeFloat(domEl)) { _tone(domEl); return; }
         const wasFree = _fromFree(domEl);
         _insertIntoSec(domEl);
-        _dropFreeCoords(domEl, wasFree);
-        window.ensureTextFrame?.(domEl);   // 레드팀 F7 — 칸에서 꺼낸 맨 글은 글 래퍼로(이 drop 의 이력 push 앞)
+        const _live = _dropFreeCoords(domEl, wasFree) || domEl;   // 303 — 다시 태어났으면 산 쪽
+        window.ensureTextFrame?.(_live);   // 레드팀 F7 — 칸에서 꺼낸 맨 글은 글 래퍼로(이 drop 의 이력 push 앞)
+        _tone(_live);
       };
       const _insertIntoSec = (domEl) => {
         if (!indicator) { sectionInner.appendChild(domEl); window.syncAutoGridWidth?.(domEl); return; }   // ⛔이 return 이 아래 sync 를 건너뛰었다(D2)
@@ -491,11 +574,13 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
           return 0;
         });
         sorted.forEach(target => {
+          if (_placeFloat(target)) { _tone(target); return; }   // IAL-03 ① — 위 한 줄 갈래와 같은 규칙
           const wasFree = _fromFree(target);
           if (refNode && sectionInner.contains(refNode)) sectionInner.insertBefore(target, refNode);
           else sectionInner.appendChild(target);
-          _dropFreeCoords(target, wasFree);   // FRAME-ABSOLUTE-COORDS-IN-STACK-SECTION-01 — 위 한 줄 갈래와 같은 규칙
-          window.syncAutoGridWidth?.(target);   // F3 후속 — 자동 폭 그리드를 새 자리에 맞춘다(떠나면 100%). 규약: grid-block.js syncAutoGridWidth
+          const live = _dropFreeCoords(target, wasFree) || target;   // FRAME-ABSOLUTE-COORDS-IN-STACK-SECTION-01 — 위 한 줄 갈래와 같은 규칙 · 303 다시 태어났으면 산 쪽
+          window.syncAutoGridWidth?.(live);   // F3 후속 — 자동 폭 그리드를 새 자리에 맞춘다(떠나면 100%). 규약: grid-block.js syncAutoGridWidth
+          _tone(live);
         });
         clearLayerIndicators();
         buildLayerPanel();
@@ -576,9 +661,7 @@ function _applyRowA11y(root) {
     const nm = row.querySelector('.layer-item-name')?.textContent?.trim();
     const ty = row.querySelector('.layer-item-type')?.textContent?.trim();
     if (nm) row.setAttribute('aria-label', `${nm}${ty ? ' ' + ty : ''}`);
-    row.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); }
-    });
+    row.addEventListener('keydown', e => window.layerRowKey?.(e, row, (row.closest('.layer-row-group') || row)._dragTarget));   // 리뷰3 D(C7c) — 이미 골라진 줄 Enter 는 캔버스 길로(layer-panel-items _rowKey)
   });
 }
 
@@ -901,7 +984,7 @@ export function appendLayerSection(sec) {
       const nm = row.querySelector('.layer-item-name')?.textContent?.trim();
       const ty = row.querySelector('.layer-item-type')?.textContent?.trim();
       if (nm) row.setAttribute('aria-label', `${nm}${ty ? ' ' + ty : ''}`);
-      row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); } });
+      row.addEventListener('keydown', e => window.layerRowKey?.(e, row, (row.closest('.layer-row-group') || row)._dragTarget));
     });
     el.querySelectorAll('.layer-row-group').forEach(g => { if (!g.classList.contains('collapsed')) g.classList.add('collapsed'); });
   }

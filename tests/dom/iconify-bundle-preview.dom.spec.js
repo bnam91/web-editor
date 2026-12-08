@@ -6,7 +6,7 @@
  * B1 mdi 별칭 — 격자 svg · 고른 미리보기 = 인라인 svg · 삽입한 캔버스 블럭 = <svg>(<img> 아님) · 낱개 svg 요청 0
  * B2 feather 걸러 검색 — 세트 목록 → 묶음 → 격자·미리보기 인라인 · 낱개 요청 0
  * B3 [지킴] 묶음이 429 면 낱개 <img> 폴백은 그대로 남는다(서버가 회복되면 저절로 그려지는 길)
- * 양성대조: _patches/iconify-CTL.patch(제품 고침 되돌림) ⇒ B1·B2 빨강.
+ * 양성대조: _renderGrid 의 모르는 칸을 '' 대신 _imgFallback(옛 «<img> 먼저») 으로 되돌리면 ⇒ B1·B2 빨강(261127 인텔 · 패치 파일은 판에 없다).
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -14,8 +14,13 @@ const { bootApp } = require('./_root-harness.js');
 const MDI_JSON = { prefix: 'mdi', aliases: { 'file-warning-outline': { parent: 'file-alert-outline' } }, width: 24, height: 24,
   icons: { 'file-alert-outline': { body: '<path fill="currentColor" d="M20 17h2v-2h-2zm0-10v6h2V7M4 2c-1.11 0-2 .89-2 2v16c0 1.11.89 2 2 2h12c1.11 0 2-.89 2-2V8l-6-6M4 4h7v5h5v11H4Z"/>' },
     home: { body: '<path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3L2 12h3v8z"/>' } } };
+/* ★B2 차례 빨강(아이맥 t0913k16 · 261127): Feather 탭 = 세트 «전체»(☐2 · _showWholeCollection) 격자를 먼저 그린다 — 옛 모의 묶음이 home 만 줘서
+   house-x·star 는 «묶음이 못 준 칸» = 낱개 <img> 폴백(제품 옳음 · B3 의 길) ⇒ 전체 격자 채우기가 'home' 검색보다 먼저 끝나면 낱개 2.
+   진짜 API 묶음은 물은 이름을 다 준다 ⇒ 모의도 세트 목록 셋을 다 준다(차례와 무관하게 낱개 0 · 뜻 그대로). */
 const FEATHER_JSON = { prefix: 'feather', aliases: {}, width: 24, height: 24,
-  icons: { home: { body: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m3 9l9-7l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></g>' } } };
+  icons: { 'house-x': { body: '<path fill="none" stroke="currentColor" stroke-width="2" d="M3 9l9-7l9 7v11H3zM9 13l6 6m0-6l-6 6"/>' },
+    star: { body: '<path fill="none" stroke="currentColor" stroke-width="2" d="m12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21L12 17.77L5.82 21L7 14.14L2 9.27l6.91-1.01z"/>' },
+    home: { body: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m3 9l9-7l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></g>' } } };
 
 async function scene(page, { bundleFails = false } = {}) {
   const hits = { single: 0, bundle: 0 };

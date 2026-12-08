@@ -142,9 +142,9 @@ test.describe('1017t1f4 — 그림자 x/y/blur/색상', () => {
   test('N4 패널 칸 라벨·범위가 js/effects-shadow.js 그대로(새 사용자 문장 0)', async ({ page }) => {
     const { id } = await setup(page, { type: 'pie', extra: { dropShadow: 'soft' } });
     await openPanel(page, id);
-    const labels = await page.locator('#grb-pie-sh-x-slider, #grb-pie-sh-y-slider, #grb-pie-sh-blur-slider').evaluateAll(els => els.map(el => el.closest('.prop-row').querySelector('.prop-label').textContent));
+    const labels = await page.locator('#grb-pie-sh-x-number, #grb-pie-sh-y-number, #grb-pie-sh-blur-number').evaluateAll(els => els.map(el => el.closest('.prop-row').querySelector('.prop-label').textContent));   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
     expect(labels).toEqual(['X', 'Y', 'Blur']);
-    const xRange = await page.evaluate(() => { const s = document.getElementById('grb-pie-sh-x-slider'); return [s.min, s.max]; });
+    const xRange = await page.evaluate(() => { const s = document.getElementById('grb-pie-sh-x-number'); return [s.min, s.max]; });   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
     expect(xRange).toEqual(['-20', '20']);
   });
 });

@@ -99,7 +99,7 @@ export function readLabelStyle(item, block) {
 /** 태그 하나에 꼴을 입힌다. 기본 4종은 bg·color·border 만 있어 그 셋만 바뀐다(옛 동작 그대로). */
 export function applyLabelStyleToItem(item, s) {
   if (!item || !s) return;
-  item.style.backgroundColor = s.bg;
+  item.style.background = s.bg;   // grad 2/5 — backgroundColor 는 그라데이션을 버린다
   item.style.color = s.color;
   item.style.border = s.border ?? 'none';
   item.dataset.bg = s.bg;
@@ -108,12 +108,13 @@ export function applyLabelStyleToItem(item, s) {
     const circle = s.shape === 'circle';
     item.dataset.shape = s.shape;
     item.classList.toggle('label-circle', circle);
-    if (circle) { item.style.borderRadius = '50%'; item.dataset.radius = '50%'; }
+    if (circle) { item.style.borderRadius = '50%'; item.dataset.radius = '50%'; globalThis.cornerRadii?.writeCorners(item.dataset, 'radius', null); }   // 원형 = 모서리 따로 끔(7-3 · 3회차 ②)
   }
   if (s.radius != null && item.dataset.shape !== 'circle') {
     const r = parseInt(s.radius, 10);
     const px = Number.isFinite(r) ? r : 40;
     item.style.borderRadius = px + 'px'; item.dataset.radius = String(px);
+    globalThis.cornerRadii?.writeCorners(item.dataset, 'radius', null);   // 한 값 씀 = 모서리 따로 끔(7-3 · 리뷰 N2)
   }
   if (s.padT != null) item.style.paddingTop = s.padT;
   if (s.padB != null) item.style.paddingBottom = s.padB;

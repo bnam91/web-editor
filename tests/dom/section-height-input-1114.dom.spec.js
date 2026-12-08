@@ -68,17 +68,17 @@ test('H1 숫자 넣기 → 핀 켜기 + 그 높이 · ⌘Z 한 걸음', async ({
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
-test('H2 범위 — 하한 = 손잡이 핀 하한 · 상한 20000 · Esc 는 안 바뀜', async ({ page }) => {
+test('H2 범위 — 하한 = 손잡이 핀 하한 · 상한 5000(★기대 바뀜 325 HEIGHT-MAX-5000-01 · 현빈 11577 · 옛 20000) · Esc 는 안 바뀜', async ({ page }) => {
   const errs = await setup(page);
   const floor = await page.evaluate(() => (parseFloat(getComputedStyle(document.getElementById('hA')).paddingBottom) || 0) + 20);
   expect(await page.evaluate(() => window.sectionPin.minH(document.getElementById('hA'))), '[전제] 하한 = 아래패딩+20').toBe(floor);
   await typeH(page, 5);
   await expect.poll(() => st(page), '5 → 하한').toMatchObject({ height: floor + 'px', value: String(floor), pin: 'true' });
   await typeH(page, 99999);
-  await expect.poll(() => st(page), '99999 → 20000').toMatchObject({ height: '20000px', value: '20000' });
+  await expect.poll(() => st(page), '99999 → 5000').toMatchObject({ height: '5000px', value: '5000' });
   const n = await page.evaluate(() => window.__push);
   await typeH(page, 333, 'Escape');
-  expect(await st(page), 'Esc = 되돌림').toMatchObject({ height: '20000px', value: '20000' });
+  expect(await st(page), 'Esc = 되돌림').toMatchObject({ height: '5000px', value: '5000' });
   expect(await page.evaluate(() => window.__push), 'Esc 는 기록 0').toBe(n);
   expect(errs, errs.join('\n')).toEqual([]);
 });

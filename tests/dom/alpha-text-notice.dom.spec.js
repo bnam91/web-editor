@@ -76,7 +76,7 @@ test('#dvd-alpha [음성] 「50%」 는 전처럼 50 · 말 없음, 1.5 → 2 �
 });
 
 for (const [name, open, sel] of [
-  ['그림자 #txt-shadow-color-alpha', async (p) => { await boot(p, 'addTextBlock', 'text-block'); await p.click('#txt-fx-add-btn').then(() => p.click('#txt-fx-menu [data-fx="shadow"]')); }, '#txt-shadow-color-alpha'],   /* ★t4-01 — 그림자는 Effects 목록에서 */
+  ['그림자 #txt-shadow-color-alpha', async (p) => { await boot(p, 'addTextBlock', 'text-block'); await require('./_fx-add.js').addFx(p, 'txt', 'shadow');   /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): Effects 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add */ }, '#txt-shadow-color-alpha'],   /* ★t4-01 — 그림자는 Effects 목록에서 */
   ['페이지 #page-bg-alpha-input', async (p) => { await boot(p, 'addDividerBlock', 'divider-block'); await p.evaluate(() => { window.switchToTab('inspector'); if (!document.getElementById('design-system-panel').classList.contains('open')) window.DesignSystem.togglePanel(); }); if (!(await p.locator('#page-bg-alpha-input').isVisible())) await p.locator('.ds-section-label', { hasText: '캔버스' }).click(); }, '#page-bg-alpha-input'],
   ['색 팝업 알파', async (p) => { await boot(p, 'addDividerBlock', 'divider-block'); await p.locator('#dvd-color').click(); }, '.goya-cp-alpha-input'],
 ]) {

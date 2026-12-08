@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* effects-registry.dom.spec.js — 효과 «명부»와 ★「고르는 목록」 (현빈 2026-10-06 발주 · 지디 승인)
  *
  * ★발주 원문 — 「텍스트 블럭 등 이펙트 섹션에 지금은 ＋만 눌리면 바로 리플렉션이 적용되는데,
@@ -116,7 +117,7 @@ test('A1 ★★가짜 효과를 «등록만» 하면 목록에 뜬다(옵션 +1)
   expect(fake, '★가짜가 목록에 떴다 — 이것이 합격 기준이다').toBeTruthy();
   expect(fake.t, '★식구가 준 label 이 그대로 보인다').toBe('가짜효과');
 
-  await page.selectOption('#shape-fx-add', '__fake'); await page.waitForTimeout(250);
+  await addFx(page, 'shape', '__fake'); await page.waitForTimeout(250);
   expect(await cards(page, 'shape'), '★고르면 그 식구의 카드가 생긴다').toContain('__fake');
   expect(await page.evaluate(() => document.getElementById('eSh').dataset.fxFakeOn)).toBe('1');
 
@@ -168,12 +169,12 @@ test('A4 ★목록을 열어도 아무것도 안 붙는다 — 고른 ★그것�
   }
   /* 도형에서 ★그림자를 고르면 — 그림자만 붙는다(반사 키는 0) */
   await pick(page, 'eSh');
-  await page.selectOption('#shape-fx-add', 'shadow'); await page.waitForTimeout(250);
+  await addFx(page, 'shape', 'shadow'); await page.waitForTimeout(250);
   expect(await ds(page, 'eSh'), '★그림자만').toEqual({ fxShadow: 'on' });
   expect(await cards(page, 'shape')).toEqual(['shadow']);
   /* 에셋에서 ★반사를 고르면 — 반사만 붙는다(그림자 키는 0) */
   await pick(page, 'eA');
-  await page.selectOption('#asset-fx-add', 'reflect'); await page.waitForTimeout(250);
+  await addFx(page, 'asset', 'reflect'); await page.waitForTimeout(250);
   expect(await ds(page, 'eA'), '★반사만').toEqual({ fxReflect: 'on' });
   expect(await cards(page, 'asset')).toEqual(['reflect']);
   expect(errs).toEqual([]);
@@ -183,8 +184,8 @@ test('A4 ★목록을 열어도 아무것도 안 붙는다 — 고른 ★그것�
 test('A5 겹침 — 도형에 둘 다 걸면 카드 2개 · box-reflect 와 filter 가 ★둘 다 산다(서로 안 지운다) · 같은 종류는 목록에서 사라진다', async ({ page }) => {
   const errs = await setup(page);
   await pick(page, 'eSh');
-  await page.selectOption('#shape-fx-add', 'reflect'); await page.waitForTimeout(250);
-  await page.selectOption('#shape-fx-add', 'shadow'); await page.waitForTimeout(250);
+  await addFx(page, 'shape', 'reflect'); await page.waitForTimeout(250);
+  await addFx(page, 'shape', 'shadow'); await page.waitForTimeout(250);
   expect(await cards(page, 'shape'), '카드 둘').toEqual(['reflect', 'shadow']);
   const st = await page.evaluate(() => { const e = document.getElementById('eSh'); return { r: e.style.webkitBoxReflect, f: e.style.filter }; });
   expect(st.r, '반사가 산다').toContain('below');
@@ -218,9 +219,9 @@ test('A6 그림자 카드 — 값(X·Y·Blur·불투명도·색상)이 텍스트
     .toEqual([want.x, want.y, want.blur, want.color, want.alpha]);
 
   await pick(page, 'eA');
-  await page.selectOption('#asset-fx-add', 'shadow'); await page.waitForTimeout(250);
+  await addFx(page, 'asset', 'shadow'); await page.waitForTimeout(250);
   const rows = await page.evaluate(() => [...document.querySelectorAll('#asset-fxsh-body .prop-label')].map(e => e.textContent.trim()));
-  expect(rows, '칸 = 그 절과 같은 말').toEqual(['X', 'Y', 'Blur', '불투명도', '색상']);
+  expect(rows, '칸 = 그 절과 같은 말 + Spread(★기대 바뀜 t13B-05 W1·W3 · 피그마 Effects 꼴 · 에셋 = 대성 261127 ⓐ)').toEqual(['X', 'Y', 'Blur', 'Spread', '불투명도', '색상']);
   /* ⚠️브라우저가 색을 «앞»으로 돌려 적는다(drop-shadow(rgba(...) 2px 2px 4px)) — 순서를 박지 않고 조각으로 잰다 */
   const f0 = await page.evaluate(() => document.getElementById('eA').style.filter);
   expect(f0, '기본값이 그대로 그려졌다').toContain('2px 2px 4px');
@@ -256,7 +257,7 @@ test('A7b ★전제 — ★★속성 ★없는 프레임은 ★`hidden` 이다(�
   expect(await page.evaluate(() => document.getElementById('eShF').dataset.clipContent ?? '(없음)'),
     '★전제 — 그 프레임엔 속성이 없다').toBe('(없음)');
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('eShF')).overflow),
-    '★전제 — 속성 없는 프레임의 computed overflow').toBe('hidden');
+    '★전제 — 속성 없는 프레임의 computed overflow').toBe('clip');
   expect(errs).toEqual([]);
 });
 

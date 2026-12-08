@@ -98,6 +98,106 @@ function _secClip(posEl) {
 if (typeof window !== 'undefined') window._overlaySecClip = _secClip;   // section-height.js 섹션 크기 바뀜 때(스티커 식 아님 — 섹션 사각형으로 자름)
 const _secClipRO = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => es.forEach((e) => _secClip(e.target))) : null;
 
+/* ★371 ZORDER-BRACKET-IN-SECTION-01(지디 판정 ㉮ 261203 · Figma 기준) — 흐름 블럭의 «그리는 층». 흐름 자리는 그대로다.
+   저장 키 data-z-layer = 흐름 단위(.section-inner 직속)가 «바로 위에» 그려지는 섹션 직속 떠 있는 것([data-overlay-block])의 id(닻). 없음 = 옛과 같음(떠 있는 것 전부 아래).
+     ★리뷰 r1 M1 — 개수가 아니라 닻(id)이다: 떠 있는 것을 지우거나·풀거나·묶거나·순서를 바꿔도 손 안 댄 것과 T 의 위아래가 그대로다.
+   그리기: 떠 있는 것은 CSS z 80(editor-blocks.css) — 층 올린 흐름이 있을 때만 그 아래 칸 떠 있는 것에 --ovz(80 미만)를, 흐름 단위에 --flz 를 적는다. 맨 위 칸은 80 그대로(값 안 씀) ⇒ 키 없는 문서는 바이트 무변.
+   가림막(shape-redact) 떠 있는 것은 81 고정(리뷰 r1 H1) — 흐름 층은 첫 가림막 «아래»까지만 오른다(패널·캔버스 같은 순서 · L2).
+   «겹침 있음» = 흐름 단위 상자와 떠 있는 것 상자가 섹션 좌표로 가로·세로 둘 다 ≥1px(tests/dom/zorder-flow-over-float-371). */
+const _ovsOf = (sec) => [...(sec?.children || [])].filter((c) => c.dataset?.overlayBlock === 'true');
+const _isRedact = (o) => !!(o.matches?.('.shape-block.shape-redact') || o.querySelector?.('.shape-block.shape-redact'));
+const _capOf = (ovs) => { const r = ovs.findIndex(_isRedact); return r < 0 ? ovs.length : r; };   // 흐름 층이 오를 수 있는 끝 = 첫 가림막 앞
+export function flowLayerUnitOf(el) {
+  const inner = el?.closest?.('.section-block > .section-inner');
+  if (!inner) return null;
+  let u = el; while (u && u.parentElement !== inner) u = u.parentElement;
+  return u && !u.classList.contains('drop-indicator') ? u : null;
+}
+/** 층 k = 닻 떠 있는 것의 DOM 순번(1부터) · 0 = 안 올림 */
+export function flowLayerK(unit) {
+  const id = unit?.dataset?.zLayer; if (!id) return 0;
+  const ovs = _ovsOf(unit.closest('.section-block'));
+  return Math.min(ovs.findIndex((o) => o.id === id) + 1, _capOf(ovs));
+}
+/** 흐름 단위와 겹친 떠 있는 것의 DOM 순번(1부터) */
+export function flowOverlaps(unit) {
+  const sec = unit?.closest?.('.section-block'); if (!sec) return [];
+  const s = sec.getBoundingClientRect(), k = (s.width / (sec.offsetWidth || 1)) || 1, r = unit.getBoundingClientRect();
+  return _ovsOf(sec).map((o, i) => { const q = o.getBoundingClientRect();
+    const w = (Math.min(r.right, q.right) - Math.max(r.left, q.left)) / k, h = (Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top)) / k;
+    return (w >= 1 && h >= 1) ? i + 1 : 0; }).filter(Boolean);
+}
+/** ⌘] = dir 'down'(앞으로) · ⌘[ = 'up' · toEnd = ⌘⌥(섹션 안 맨 앞/맨 뒤). 돌려줌: null = 흐름 갈래로 · 'end' = 더 갈 곳 없음 · 수 = 새 층 */
+export function planFlowLayer(unit, dir, toEnd) {
+  const ovs = _ovsOf(unit.closest('.section-block')), cap = _capOf(ovs), k = flowLayerK(unit);
+  const ov = flowOverlaps(unit).filter((i) => i <= cap);   // 리뷰 r2 N4 — 가림막(과 그 뒤)만 겹치면 겹침 없음과 같다 = 371 전 흐름 순서
+  if (!ov.length) return (k && dir === 'up') ? 0 : null;   // L3 — 올린 채 안 겹치게 된 단위는 ⌘[ 로 층을 내린다
+  let nk;
+  if (dir === 'down') nk = toEnd ? cap : ov.find((i) => i > k && i <= cap);
+  else if (toEnd) nk = 0;
+  else { const j = [...ov].reverse().find((i) => i <= k); nk = j == null ? undefined : j - 1; }
+  return (nk == null || nk === k) ? 'end' : nk;
+}
+const _dropLayer = (u) => { delete u.dataset.zLayer; u.style.removeProperty('--flz'); };
+export function setFlowLayer(unit, nk) {
+  const sec = unit.closest('.section-block');
+  if (nk > 0) unit.dataset.zLayer = _ensureId(_ovsOf(sec)[nk - 1]);
+  else _dropLayer(unit);
+  applySectionLayers(sec);
+}
+/* 닻 다시 잡기(리뷰 r1 M1·M2) — 마지막으로 적은 칸 값(--ovz < --flz = T 아래였던 것)이 «그때의 아래 묶음»을 들고 있다.
+   ㉠ 닻이 다른 섹션에 있다(붙여넣기·끌어 옮김) → 층 0 ㉡ 닻이 이 섹션 떠 있는 것에서 빠졌다(지움·풀기·묶기) → 아래였던 것 중 남은 맨 뒤
+   ㉢ 아래 묶음이 앞에서부터 이어지지 않는다(떠 있는 것 순서를 바꿨다) → 고른(옮긴) 것을 뺀 아래였던 것 중 맨 뒤 — 손 안 댄 것과 T 의 위아래는 그대로. */
+const _homeOf = new WeakMap();   // 단위 → 마지막으로 층을 받은 섹션(런타임만 · 저장 안 함 · 끌어 옮긴 T 와 떠난 닻을 가른다)
+function _reanchor(u, sec, ovs) {
+  const id = u.dataset.zLayer, a = ovs.find((o) => o.id === id), flz = parseInt(u.style.getPropertyValue('--flz'), 10);
+  const below = (o) => { const v = parseInt(o.style.getPropertyValue('--ovz'), 10); return v < flz; };
+  if (a && (isNaN(flz) || !ovs.some((o, i) => i && below(o) && !below(ovs[i - 1])))) return a;
+  if (!a) { const el = id && document.getElementById(id);
+    const stayed = _homeOf.has(u) ? _homeOf.get(u) === sec : (!el && ovs.some(below));   // 리뷰 r2 N3 — T 는 그대로고 닻만 다른 섹션으로 갔으면 지우기와 같은 길 · r3 F2(414) 칸 값 어림은 닻이 없을 때만(⌘Z 뒤 다른 섹션 닻 = 옮긴 T → 층 0)
+    if (isNaN(flz) || (el && el.closest('.section-block') !== sec && !stayed)) return null; }
+  const moved = (o) => !!(o.matches('.selected') || o.querySelector('.selected'));
+  return ovs.filter((o) => below(o) && !(a && moved(o))).pop() || null;
+}
+/** 섹션의 층 값(--ovz · --flz)을 data-z-layer 에서 다시 낸다 — 층 올린 흐름이 없으면 아무것도 안 남긴다 */
+export function applySectionLayers(sec) {
+  if (!sec?.classList?.contains('section-block')) return;
+  const ovs = _ovsOf(sec), inner = sec.querySelector(':scope > .section-inner');
+  const lifted = inner ? [...inner.querySelectorAll(':scope > [data-z-layer]')] : [];
+  lifted.forEach((u) => { const a = _reanchor(u, sec, ovs); if (!a) _dropLayer(u); else if (u.dataset.zLayer !== _ensureId(a)) u.dataset.zLayer = a.id; });   // 리뷰 r2 N1 같은 값은 안 쓴다(변이 0 · 130 값싼 문) · N5 id 없는 닻
+  const live = lifted.filter((u) => flowLayerK(u) > 0);
+  live.forEach((u) => _homeOf.set(u, sec));
+  lifted.forEach((u) => { if (!live.includes(u)) _dropLayer(u); });
+  const ks = [...new Set(live.map(flowLayerK))].sort((a, b) => a - b), base = 80 - 2 * ks.length;
+  const band = (i) => ks.filter((k) => k < i).length;   // 떠 있는 것 i 아래에 낀 흐름 층 수
+  ovs.forEach((o, ix) => { const z = base + 2 * band(ix + 1);
+    if (z === 80) o.style.removeProperty('--ovz'); else if (o.style.getPropertyValue('--ovz') !== String(z)) o.style.setProperty('--ovz', String(z)); });
+  live.forEach((u) => { const z = String(base + 2 * band(flowLayerK(u)) + 1); if (u.style.getPropertyValue('--flz') !== z) u.style.setProperty('--flz', z); });   // 떠 있는 것 k(같은 칸) 바로 위 · k+1 아래
+}
+/** 문서 전체 맞춤(pushHistory 머리 · 리뷰 r1 M1·M2) — 섹션 직속 흐름이 아니게 된 단위(⌘G·띄우기)는 층을 지우고, 층·칸 값이 있는 섹션만 다시 낸다. 키 없는 문서는 아무것도 안 쓴다 */
+export function reconcileLayers() {
+  if (typeof document === 'undefined') return;
+  const secs = new Set(), cv = document.getElementById('canvas'); if (!cv) return;   // r3 F5(416) — 캔버스만: 스크래치 칸 등 밖 단위의 키를 안 지운다(밖 변이 = 편집 세대 0)
+  cv.querySelectorAll('[data-z-layer]').forEach((u) => {
+    if (!u.parentElement?.matches('.section-block > .section-inner')) _dropLayer(u); else secs.add(u.closest('.section-block'));
+  });
+  cv.querySelectorAll('.section-block > [data-overlay-block][style*="--ovz"]').forEach((o) => secs.add(o.parentElement));
+  secs.forEach(applySectionLayers);
+}
+/** 리뷰 r2 N2 — id 를 새로 주는 사본(섹션 ⌘D·붙여넣기·변형·템플릿) «앞»에서 부른다: 닻을 요소로 쥐고, 돌려준 함수를 id 재발급 «뒤»에 부르면 새 id 로 옮겨 적는다(옛→새 지도) */
+export function holdLayerAnchors(root) {
+  const pairs = [...(root?.querySelectorAll?.('[data-z-layer]') || [])].filter((u) => u.dataset.zLayer).map((u) => [u, root.querySelector(`#${CSS.escape(u.dataset.zLayer)}`)]).filter(([, a]) => a);
+  return () => pairs.forEach(([u, a]) => { u.dataset.zLayer = a.id; });
+}
+/** 리뷰 r2 N6 — 닻(그룹)을 풀었다: 그 자리에 선 마지막 자식이 닻을 잇는다(Figma — 푼 자식은 그룹의 z 자리 그대로) */
+export function passLayerAnchor(fromId, sec, to) {
+  if (!fromId || !to || !sec) return;
+  const us = sec.querySelectorAll(`:scope > .section-inner > [data-z-layer="${CSS.escape(fromId)}"]`);
+  if (!us.length) return;
+  us.forEach((u) => { u.dataset.zLayer = _ensureId(to); });
+  applySectionLayers(sec);
+}
+
 /* 드래그로 움직인 좌표를 열려 있는 패널의 X/Y 칸에 되비친다 — block-drag.js:561 과 «같은 꼴»
    (거기도 열려 있는 패널의 첫 칸을 그냥 잡는다. 다른 블록 패널이 열려 있을 때 어긋날 수 있는
    약점까지 같다 — 고치려면 두 자리를 함께 고쳐야 하므로 여기서 혼자 갈라놓지 않는다).
@@ -110,7 +210,8 @@ function _syncPanelXY(posEl) {
                    || document.getElementById('icn-' + suf)
                    || document.getElementById('vb-' + suf)   // VECTOR-OVERLAY-TOGGLE-01 벡터 패널
                    || document.getElementById('lg-' + suf);
-  const xN = pick('x-number') || document.getElementById('ss-pos-x'), yN = pick('y-number') || document.getElementById('ss-pos-y');   // t13D-05 후속 — 떠 있는 프레임 패널(prop-frame.js 는 X/Y id 가 옛 ss-pos-*)
+  const anyN = (a) => document.querySelector(`#panel-right input[aria-label="${a} position"]`);   // 192 ⑤ — 표·카드·모달… 공용 floatPositionRowHTML(${prefix}-x-number) 도 같은 칸
+  const xN = pick('x-number') || document.getElementById('ss-pos-x') || anyN('X'), yN = pick('y-number') || document.getElementById('ss-pos-y') || anyN('Y');   // t13D-05 후속 — 떠 있는 프레임 패널(prop-frame.js 는 X/Y id 가 옛 ss-pos-*)
   if (xN && xN !== document.activeElement) xN.value = posEl.dataset.offsetX;
   if (yN && yN !== document.activeElement) yN.value = posEl.dataset.offsetY;
 }
@@ -221,11 +322,20 @@ function _floatRotationDeg(posEl) {
      (prop-text-wireup-position.js), 도형 래퍼는 _extendShapeFrameToSection 이 읽는 폭.
      그래서 dataset.width 에 쓰는 건 «텍스트프레임일 때만» 이다(기존 동작 그대로 보존).
      그 밖은 style.width 만 굳히고 원래 inline 값을 overlayPrevWidth 에 적어 둔다. */
-function _freezeWidth(posEl) {
+function _freezeWidth(posEl, seenW) {   // seenW = «보이던 폭»을 부르는 쪽이 미리 잰 값(풀기 = 그룹에서 꺼내기 «전» · IAL-UNGROUP-WIDTH-01) · 없으면 지금 잰다(켤 때)
+  const _seen = () => Math.round(seenW > 0 ? seenW : posEl.offsetWidth);
   if (posEl.dataset.textFrame === 'true') {
-    if (posEl.dataset.width) return;   // 원래 수동 너비가 있으면 건드리지 않는다
-    const w = Math.round(posEl.offsetWidth);
+    if (posEl.dataset.width) {   // 원래 수동 너비가 있으면 그 값(dataset.width · style.width)은 건드리지 않는다
+      /* IAL-WIDTH-CHANGES-ON-TOGGLE-01(현빈 12524 · 사본 tb_hutg1_7gn16xg) — 저장 폭이 흐름에서 max-width:100% 로 깎여 보이면(822 → 700) 띄우는 순간 섹션 기준으로 풀려 저장 폭으로 커졌다.
+         ⇒ 띄우는 동안만 max-width 를 «보이던 폭»으로 · 끄면 _unfreezeWidth 첫머리가 되돌림(저장 폭 값 손 0 · 왕복 바이트 그대로) */
+      const vw = _seen(), sw = parseFloat(posEl.style.width);
+      if (vw > 0 && sw > vw + 0.5) { posEl.dataset.overlayPrevMaxWidth = posEl.style.maxWidth || ''; posEl.style.maxWidth = vw + 'px'; posEl.dataset.overlayCapWidth = posEl.style.maxWidth; }
+      return;
+    }
+    const w = _seen();
     if (w > 0) {
+      posEl.dataset.overlayPrevWidth = posEl.style.width || '';   // IAL-WIDTH (가) — 켜기 전 인라인 폭·상한(예 «100%»)을 적어 두고 끌 때 그대로(옛: '' 로 지워 «width: 100%» 가 사라졌다)
+      posEl.dataset.overlayPrevMaxWidth = posEl.style.maxWidth || '';
       posEl.style.width = w + 'px';
       posEl.style.maxWidth = '100%';
       posEl.dataset.width = String(w);
@@ -235,8 +345,11 @@ function _freezeWidth(posEl) {
     return;
   }
   const inlineW = (posEl.style.width || '').trim();
-  if (/^\d+(\.\d+)?px$/.test(inlineW)) return;   // 이미 px 로 굳어 있다(도형 래퍼 대부분)
-  const w = Math.round(posEl.offsetWidth);
+  const w = _seen();
+  /* 이미 px 로 굳어 있다(도형 래퍼 대부분) — 단 «보이는 폭»과 같을 때만. 234 곁 ②(미카사 휴먼QA 01): 프레임 style.width 860px 를 흐름에선
+     max-width:100% 가 796(716)으로 깎아 보이다가, 띄우면 안 깎여 860 으로 커졌다 — IAL 은 크기를 안 바꾼다(FigCraft·Figma).
+     ⇒ 보이는 폭으로 굳히고 옛 값은 overlayPrevWidth 에 둔다(끄면 _unfreezeWidth 가 그대로 되돌림 = 저장 바이트 무변). */
+  if (/^\d+(\.\d+)?px$/.test(inlineW) && (w <= 0 || Math.abs(parseFloat(inlineW) - w) < 1)) return;
   if (w > 0) {
     posEl.dataset.overlayPrevWidth = inlineW;
     posEl.style.width = w + 'px';
@@ -295,7 +408,19 @@ function _unfreezeMargins(posEl) {
       풀블리드 폭의 정본은 prop-page.js `applyAssetFullBleed`(width + 음수마진을 «세트로» 계산,
       그 파일 주석의 「세트 규약」) 이지 우리가 베껴 둔 옛 문자열이 아니다.
    반환 true = «마진까지 이 함수가 이미 정했다»(호출부는 _unfreezeMargins 를 건너뛴다). */
+/* IAL-WIDTH 리뷰 r1 — 폭 노트 지우기 «한 함수»(네 자리가 같이 씀: _unfreezeWidth 첫머리 · exitFloat 손잡이 갈래 · block-factory 묶기 두 갈래 = window.dropOverlayWidthNotes)
+   상한 노트(overlayCapWidth)가 우리가 넣은 그대로면 max-width 를 켜기 전 값으로 · 그다음 폭 노트 둘(overlayCapWidth · overlayPrevMaxWidth)을 지운다(남으면 저장본에 실려 다음 켬이 굳은 값을 «켜기 전»으로 적는다) */
+export function dropOverlayWidthNotes(el) {
+  if (!el?.dataset) return;
+  if (el.dataset.overlayCapWidth !== undefined && (el.style.maxWidth || '') === el.dataset.overlayCapWidth) el.style.maxWidth = el.dataset.overlayPrevMaxWidth || '';
+  delete el.dataset.overlayCapWidth; delete el.dataset.overlayPrevMaxWidth;
+}
+if (typeof window !== 'undefined') window.dropOverlayWidthNotes = dropOverlayWidthNotes;
+/* IAL-UNGROUP-WIDTH-01(지디) — 풀기(section-drag.js ungroupBlock)가 자식을 «다시 떠 있게» 할 때 켤 때와 같은 결로 보이던 폭에 굳힌다(_freezeWidth 한 몸 · 노트 규칙 그대로) */
+export function freezeOverlayWidth(el, seenW) { if (el?.dataset) _freezeWidth(el, seenW); }
+if (typeof window !== 'undefined') window.freezeOverlayWidth = freezeOverlayWidth;
 function _unfreezeWidth(posEl) {
+  if (posEl.dataset.overlayCapWidth !== undefined) dropOverlayWidthNotes(posEl);   // IAL-WIDTH — _freezeWidth 가 건 «보이던 폭» 상한(우리가 넣은 그대로일 때만 되돌림 · 손잡이 등이 바꿨으면 그 값이 이긴다) · 상한 없을 땐 prev-max 는 아래 글 프레임 갈래가 쓴다
   if (posEl.dataset.overlayIntroducedWidth !== 'true') return false;
   const frozen = (posEl.dataset.overlayFrozenWidth || '').trim();
   const nowW   = (posEl.style.width || '').trim();
@@ -309,6 +434,7 @@ function _unfreezeWidth(posEl) {
     /* 사용자가 띄워 둔 사이에 잡은 폭이 이긴다. 텍스트프레임은 dataset.width 가 Position 절의
        «수동 너비»이므로 style 과 갈리지 않게 같이 맞춰 준다(갈리면 패널이 옛 값을 보여준다). */
     if (posEl.dataset.textFrame === 'true') {
+      delete posEl.dataset.overlayPrevMaxWidth;   // IAL-WIDTH (가) — 사람이 켠 동안 바꾼 W 가 이긴다(켜기 전 상한 메모만 걷음)
       const px = parseFloat(nowW);
       if (px > 0) posEl.dataset.width = String(Math.round(px));
       else delete posEl.dataset.width;
@@ -318,8 +444,9 @@ function _unfreezeWidth(posEl) {
   }
 
   if (posEl.dataset.textFrame === 'true') {
-    posEl.style.width = '';
-    posEl.style.maxWidth = '';
+    posEl.style.width = prevW;   // IAL-WIDTH (가) — 켜기 전 값 그대로(없었으면 '' = 걷음)
+    posEl.style.maxWidth = posEl.dataset.overlayPrevMaxWidth || '';
+    delete posEl.dataset.overlayPrevMaxWidth;
     delete posEl.dataset.width;
     return false;
   }
@@ -327,6 +454,13 @@ function _unfreezeWidth(posEl) {
   /* 풀블리드(calc) 는 SSOT 로 «다시 계산»한다 — 그 사이 padX 가 바뀌었을 수 있다.
      ⚠️호출 시점이 중요하다: exitFloat 이 흐름으로 되돌려 놓은 «뒤»라야 assetFullBleedWidth 가
        올바른 row/section-inner 를 읽는다(그 함수는 부모를 보고 padX 출처를 고른다). */
+  /* ★330(그리드 Fixed) — data-fb-w(min( 폭)는 SSOT 로 다시 — 떠 있는 동안 키는 잠자고(굳힌 px 가 정본) 풀 때 깨어난다(그 사이 패딩이 바뀌어도 새 패딩 마진 · 리뷰 330-r3 ①) */
+  if (posEl.dataset.fbW && posEl.dataset.fullBleed === 'true' && typeof window !== 'undefined' && window.applyBlockFullBleed) {
+    posEl.style.width = prevW;
+    window.applyBlockFullBleed(posEl);
+    _dropMarginMemo(posEl);
+    return true;
+  }
   if (/^calc\(/i.test(prevW)
       && posEl.classList.contains('asset-block')
       && typeof window !== 'undefined' && typeof window.applyAssetFullBleed === 'function') {
@@ -343,6 +477,24 @@ function _unfreezeWidth(posEl) {
    posEl 바깥 첫 일반 프레임(글 프레임·도형 래퍼 아님)이 같은 섹션 안에 있으면 그 프레임, 없으면 섹션.
    프레임 주인이면 좌표(dataset.offsetX/Y · left/top)는 그 프레임 기준이고 DOM 도 그 프레임 자식이다 ⇒ 프레임을 끌거나 순서를 바꾸면 같이 간다.
    ⛔섹션 오버레이는 무변(주인 = 섹션 · 섹션 넘나들기 그대로). */
+/* ★IAL-03 ①(0.9.13 188행 · 지디 실키 재현 gepsa) — 떠 있는 상자가 섹션 직속이 아니라 .section-inner(또는 합친 몸) «흐름 줄 사이»에 끼어 있으면
+   ⌘[ / ⌘] 겹침 순서(moveSelectedBlocks ㈎ = 섹션 직속만)가 그 상자를 지나쳤다. srv 재현(⌘D · ⌘C⌘V · ⌘↑↓ · 끌기 · ⌘Z/⇧⌘Z)으론 새는 길 0 —
+   옛 판에서 생긴 데이터로 보고 «쓰기 전에 바로잡는» 방어를 둔다: 화면 자리 그대로 섹션 직속으로 옮긴다(프레임 안 떠 있음 t13D-06 은 정당 — 손 안 댐).
+   돌려주는 값 = 옮겼으면 true. */
+export function rehomeStrayFloat(posEl) {
+  if (!isFloat(posEl)) return false;
+  const p = posEl.parentElement;
+  if (!p || !(p.classList.contains('section-inner') || p.classList.contains('section-merged-part'))) return false;
+  const sec = posEl.closest('.section-block');
+  if (!sec) return false;
+  const zoom = (window.currentZoom || 100) / 100;
+  const sr = sec.getBoundingClientRect(), er = posEl.getBoundingClientRect();
+  const x = Math.round((er.left - sr.left) / zoom), y = Math.round((er.top - sr.top) / zoom);
+  sec.appendChild(posEl);
+  _applyOverlayPos(posEl, x, y);
+  return true;
+}
+
 export function floatHostOf(posEl) {
   const sec = posEl?.closest?.('.section-block');
   if (!sec) return null;
@@ -352,6 +504,17 @@ export function floatHostOf(posEl) {
 }
 
 // 오토레이아웃 → 오버레이(플로팅) 전환
+/* enterFloat 첫 계산을 뽑음(바이트 같은 식) — 띄우기 전 «지금 그려진 자리»를 자리 주인 기준 좌표로 · 패널 흐름 X/Y 표시도 이걸 씀(C7 v1.6) */
+function _hostXY(posEl, sec) {
+  const _k = sec.offsetWidth ? sec.getBoundingClientRect().width / sec.offsetWidth : 0;
+  const zoom = _k > 0 ? _k : _zoom();
+  const host = floatHostOf(posEl) || sec;   // t13D-06 — 프레임 안이면 그 프레임 기준(패딩 상자 = 테두리 안쪽)
+  const secRect = host.getBoundingClientRect();
+  const elRect  = posEl.getBoundingClientRect();
+  const x = (elRect.left - secRect.left) / zoom - (host === sec ? 0 : (host.clientLeft || 0));
+  const y = (elRect.top  - secRect.top)  / zoom - (host === sec ? 0 : (host.clientTop || 0));
+  return { x, y, zoom, host, elRect };
+}
 export function enterFloat(posEl) {
   if (!posEl) return false;
   const sec = posEl.closest('.section-block');
@@ -364,9 +527,13 @@ export function enterFloat(posEl) {
   const prevSib  = posEl.previousElementSibling;
   posEl.dataset.overlayReturnParent = parentId;
   posEl.dataset.overlayReturnAfter  = prevSib ? _ensureId(prevSib) : '';
+  delete posEl.dataset.overlayReturnRow; delete posEl.dataset.overlayReturnSeq;   // 225행 — 옛 껍데기는 이번 자리와 무관(아래 foldEmptyReturnRow 가 다시 정한다)
   /* ★t13D-05 — 흐름 «프레임»은 흐름 끌기(네이티브 HTML5 · draggable=true)를 달고 있다 ⇒ 떠 있는 동안 그대로면 첫 움직임에 dragstart 가 끌기를 가로챈다
      (실측: 일반 프레임 오버레이 끌기 Δ 한 걸음만). 떠 있는 동안 끄고 해제 때 되돌린다(표식은 저장본에도 남아 다시 연 뒤 해제도 맞다). 글 프레임은 무접촉. */
-  if (posEl.matches?.('.frame-block:not([data-text-frame])') && posEl.getAttribute('draggable') === 'true') { posEl.dataset.overlayWasDraggable = '1'; posEl.setAttribute('draggable', 'false'); }
+  /* ★FLOAT-DRAG-NATIVE-DND-SWALLOW-01(0.9.13 · 지디 261123) — 위 t13D-05 를 «종류 무관»으로 넓힌다: 벡터(vector-block.js 가 블럭 자신에 draggable)·글 프레임도 떠 있는 동안 draggable 을 쥐면
+     마우스 끌기가 몇 px 뒤 HTML5 네이티브 끌기로 넘어가 mousemove/mouseup 이 끊긴다(실측 dragstart 1 · mouseup 0) → 떠 있는 끌기 세션이 안 끝나 블럭이 안 옮겨지고
+     다음 아무 클릭의 mouseup 에서 onUp → killClick 이 그 클릭을 삼켰다(패널 단추 첫 클릭 먹통). 되돌림은 exitFloat 의 overlayWasDraggable 그대로 · 시험 tests/dom/float-native-dnd */
+  if (posEl.getAttribute('draggable') === 'true') { posEl.dataset.overlayWasDraggable = '1'; posEl.setAttribute('draggable', 'false'); }
 
   _freezeWidth(posEl);
   /* ★재진입에도 «섹션 폭 밖» 을 유지한다 (T-068 후속, 2026-09-22 실측).
@@ -383,12 +550,9 @@ export function enterFloat(posEl) {
   if (posEl.dataset.overlayFreeWidth === 'true') posEl.style.maxWidth = 'none';
 
   // 현재 화면 위치 → 섹션 기준 좌표로 고정 (줌 보정, freeLayout 드래그와 같은 계산식)
-  const zoom = _zoom();
-  const host = floatHostOf(posEl) || sec;   // t13D-06 — 프레임 안이면 그 프레임 기준(패딩 상자 = 테두리 안쪽)
-  const secRect = host.getBoundingClientRect();
-  const elRect  = posEl.getBoundingClientRect();
-  let x = (elRect.left - secRect.left) / zoom - (host === sec ? 0 : (host.clientLeft || 0));
-  let y = (elRect.top  - secRect.top)  / zoom - (host === sec ? 0 : (host.clientTop || 0));
+  /* 234 공용(대성 ial-d · 묶음 B 곁 · 탑 실측 261126): «지금 화면에 그려진» 배율로 잰다 — _zoom()(목표값)은 배율 전이 도중 화면과 갈려
+     띄우는 순간 점프했다(100→60 직후 표 블럭 dx 21 · dy 177 · 전이 끝난 뒤 0). 섹션 그린 폭 ÷ 레이아웃 폭 = 실제 배율. */
+  let { x, y, zoom, host, elRect } = _hostXY(posEl, sec);   // C7 — 패널 흐름 X/Y 표시(_flowXYHTML)와 같은 잣대 한 벌
   /* ★posEl «자신»이 회전(transform)을 쥔 타입(아이콘 B1)은 rect 가 회전된 «외접 사각형»이라 left/top(회전 전 상자 기준)보다
      (외접−원래)/2 만큼 바깥이다 — 그대로 굳히면 띄우는 순간 그만큼 점프한다(45° 80px 아이콘 실측 34px). 회전은 중심축이라 반만큼 되돌린다.
      래퍼가 회전하지 않는 텍스트·도형은 transform 이 'none' 이라 이 두 줄이 0 을 더한다(동작 불변). */
@@ -396,12 +560,23 @@ export function enterFloat(posEl) {
     x += (elRect.width  / zoom - posEl.offsetWidth)  / 2;
     y += (elRect.height / zoom - posEl.offsetHeight) / 2;
   }
+  /* 234 공용 ②(묶음 B joker J1) — 흐름에서 이미 translate 로 옮겨진 블럭은 rect 에 그 이동이 들어 있다 · left/top 으로 굳힌 뒤에도
+     transform 은 남으므로 그대로 두면 이동이 «두 번» 걸린다 ⇒ 행렬의 이동분(e,f · 로컬 px)을 뺀다. 중심 회전만이면 e,f = 0(동작 불변). */
+  if (typeof getComputedStyle === 'function' && typeof DOMMatrixReadOnly === 'function') {
+    const _tf = getComputedStyle(posEl).transform;
+    if (_tf && _tf !== 'none') { const _m = new DOMMatrixReadOnly(_tf); x -= _m.e; y -= _m.f; }
+  }
   x = Math.round(x); y = Math.round(y);
   /* ⛔마진은 «좌표를 «재고 난 뒤»» 걷어낸다 — 지금 눈에 보이는 자리(=마진이 이미 반영된 rect)가
      우리가 유지해야 할 자리다. 먼저 걷어내고 재면 마진만큼 어긋난 자리를 «정답»으로 굳힌다. */
   _freezeMargins(posEl);
 
+  /* 234 공용 ①·바이트(묶음 A quote·coupon · C mockup · B joker): 끄면 «처음 바이트» — 흐름에서 원래 갖던 인라인 position·offsetX/Y 를 적어 두고 exitFloat 이 되돌린다
+     (옛: exitFloat 이 position 을 '' 로 · offsetX/Y 를 지워 «position: relative»·조커 offsetX/Y 0 이 사라졌다). */
+  posEl.dataset.overlayPrevPos = posEl.style.position || '';
+  if (posEl.dataset.offsetX !== undefined || posEl.dataset.offsetY !== undefined) posEl.dataset.overlayPrevOffset = JSON.stringify([posEl.dataset.offsetX ?? null, posEl.dataset.offsetY ?? null]);
   host.appendChild(posEl); // 섹션(또는 t13D-06 프레임) 직접 자식 — 스티커/확대블럭과 같은 스태킹(DOM 뒤 = 맨 위)
+  foldEmptyReturnRow(posEl);   // 225행 — 행의 마지막 요소였으면 빈 행을 흐름에 안 남긴다
   posEl.style.position = 'absolute';
   _applyOverlayPos(posEl, x, y);
   posEl.dataset.overlayBlock = 'true';
@@ -461,6 +636,64 @@ export function flowDropIndex(container, centerY, skipEl = null) {
   return kids.length;
 }
 
+/* ★OVERLAY-EMPTY-ROW-LEFT-IN-FLOW-01(0.9.13 225행) — 띄운 블럭이 행의 «마지막 요소»였으면 빈 .row(높이 0)가 흐름·저장본에 남아
+   ⌘] 첫 번이 그 빈 행을 지나갔다. ⇒ 행 껍데기(cloneNode(false) = 속성만)를 dataset.overlayReturnRow 에 담고, 돌아갈 자리를
+   «행의 부모 + 행의 앞 형제»로 바꾼 뒤 행을 걷는다. exitFloat 이 같은 섹션 복귀 때 껍데기로 행을 되살려 그 안에 넣는다(끈 뒤 DOM = 옛 그대로).
+   ⛔다른 떠 있는 블럭이 이 행으로 돌아갈 자리를 쥐고 있으면 안 걷는다(그쪽 복귀가 끊긴다). 열기(save-load migrateColsFromDOM)도 부른다 — 멱등.
+   돌려주는 값 = 걷었으면 true. */
+/* 껍데기 = 속성 JSON(class·id·style·draggable·data-* 만 · 행 끌기가 다는 draggable 포함). ⛔HTML 로 담아 innerHTML 로 풀지 않는다 — 만든 파일이 값 안에 <img onerror> 를 넣으면 끄는 순간 돈다(리뷰 F1). */
+const _shellAttrOk = (n) => n === 'class' || n === 'id' || n === 'style' || n === 'draggable' || n.startsWith('data-');
+function _rowFromShell(json) {
+  const row = document.createElement('div');
+  let a = null; try { a = JSON.parse(json); } catch { /* JSON 아님(옛 HTML 꼴 등) = 빈 .row */ }
+  if (a && typeof a === 'object' && !Array.isArray(a)) {
+    for (const [k, v] of Object.entries(a)) if (typeof v === 'string' && _shellAttrOk(k)) { try { row.setAttribute(k, v); } catch { /* 못 쓰는 이름 */ } }
+  }
+  row.classList.add('row');
+  /* 행은 만들 때 id(⌘Z 제자리 · tests/unit/row-id-at-creation) — 껍데기 id 가 없거나 이미 쓰이면(⌘D 사본 둘이 같은 껍데기) 새로 */
+  if (!row.id || document.getElementById(row.id)) row.id = typeof window.genId === 'function' ? window.genId('row') : ('row_' + Math.random().toString(36).slice(2, 9));
+  return row;
+}
+/* 고름 같은 일시 클래스(section-serialize runtimeMarkers 명부)는 껍데기에 안 베낀다 — 되살린 행이 묵은 고름 테두리를 달고 오고 파일에도 남는다(3회차 ①) */
+const _isTransientCls = (c) => (window.runtimeMarkers?.isRuntimeMarker?.(c)) || c === 'selected' || c === 'multi-selected';
+let _foldSeq = 0;   // 접은 차례(3회차 ②) — 같은 앞 형제를 기억한 두 블럭 중 «나중에 접힌» 쪽이 원래 뒤였다
+export function foldEmptyReturnRow(posEl) {
+  const row = document.getElementById(posEl?.dataset?.overlayReturnParent || '');
+  if (!row?.classList.contains('row') || !row.parentElement || row.contains(posEl)) return false;
+  if ([...row.children].some(k => !k.classList.contains('drop-indicator')) || row.textContent.trim()) return false;   // 요소 0 «그리고» 글 0(F6)
+  /* 꾸민 행(인라인 style · row 밖 클래스)은 높이 0 빈 행이 아니다 — 접으면 화면·PNG·Figma 높이가 바뀐다(F4) */
+  if (row.getAttribute('style') || [...row.classList].some(c => c !== 'row' && !_isTransientCls(c))) return false;
+  /* 다른 떠 있는 블럭이 이 행을 «돌아갈 부모»로 쥐면 안 걷는다(그 블럭이 이 행 안으로 돌아온다).
+     «앞 형제»로 쥔 것은 걷어도 된다 — exitFloat 이 사라진 앞 형제를 그 행 껍데기의 앞 형제로 따라간다(_resolveAfter).
+     ⛔옛(F2) 은 앞 형제로 쥐어도 안 걷었다 → 아래 블럭을 먼저 띄우면 위 행이 빈 채 남았다(미카사 9판 캔버스 카드 — 이너카드 return-after = 카드 행). */
+  const id = row.id;
+  if (id && [...document.querySelectorAll('[data-overlay-return-parent]')]
+    .some(f => f !== posEl && f.dataset.overlayReturnParent === id)) return false;
+  const prev = row.previousElementSibling;
+  const attrs = Object.fromEntries([...row.attributes].filter(x => _shellAttrOk(x.name)).map(x => [x.name, x.value]));
+  if (attrs.class != null) attrs.class = attrs.class.split(/\s+/).filter(c => c && !_isTransientCls(c)).join(' ');
+  posEl.dataset.overlayReturnRow = JSON.stringify(attrs);
+  posEl.dataset.overlayReturnSeq = String(_foldSeq = Math.max(Date.now(), _foldSeq + 1));
+  posEl.dataset.overlayReturnParent = _ensureId(row.parentElement);
+  posEl.dataset.overlayReturnAfter = prev ? _ensureId(prev) : '';
+  row.remove();
+  return true;
+}
+
+/* 앞 형제가 DOM 에 없으면 — 그 자리가 «다른 떠 있는 블럭이 걷은 행»이면 그 껍데기의 앞 형제로 이어 간다(같은 부모만).
+   그 행이 나중에 되살아나면 자기 앞 형제 바로 뒤로 오므로 원래 차례(앞 형제 → 그 행 → 나)가 그대로다. */
+function _resolveAfter(posEl, parentId, afterId) {
+  for (let i = 0; afterId && !document.getElementById(afterId) && i < 64; i++) {
+    const via = [...document.querySelectorAll('[data-overlay-return-row]')].find(f => {
+      if (f === posEl || f.dataset.overlayReturnParent !== parentId) return false;
+      try { return JSON.parse(f.dataset.overlayReturnRow)?.id === afterId; } catch { return false; }
+    });
+    if (!via) break;
+    afterId = via.dataset.overlayReturnAfter || '';
+  }
+  return afterId;
+}
+
 // 오버레이(플로팅) → 오토레이아웃 복귀
 export function exitFloat(posEl) {
   if (!posEl) return false;
@@ -494,15 +727,22 @@ export function exitFloat(posEl) {
   const _r = posEl.getBoundingClientRect?.();
   const _centerY = _r ? _r.top + _r.height / 2 : NaN;
 
+  /* 225행 — 띄울 때 걷은 행이 있으면(같은 섹션 복귀만) 껍데기로 되살려 «행째» 제자리에 넣는다. 다른 섹션 갈래 = 옛 E130 과 같이 행 없이. */
+  let node = posEl;
+  if (returnParentSameSection && posEl.dataset.overlayReturnRow) {
+    node = _rowFromShell(posEl.dataset.overlayReturnRow);
+  }
+
   if (target) {
-    const afterEl = afterId ? document.getElementById(afterId) : null;
+    const afterRef = returnParentSameSection ? _resolveAfter(posEl, parentId, afterId) : afterId;   // 걷힌 행을 앞 형제로 쥔 경우
+    const afterEl = afterRef ? document.getElementById(afterRef) : null;
     /* «원위치 기억»이 성한가 — 같은 섹션이고, 기억한 앞 형제가 지금도 그 부모 밑에 있는가.
        (기억이 "맨 앞"(afterId === '')이었다면 형제가 없는 게 정상이다.) */
-    const exactRestore = returnParentSameSection && (afterEl ? afterEl.parentElement === target : !afterId);
+    const exactRestore = returnParentSameSection && (afterEl ? afterEl.parentElement === target : !afterRef);
     if (exactRestore) {
       // ✔이 갈래는 손대지 않는다 — 같은 섹션 안에서 켰다 끄면 «원래 정확한 자리»로 복귀(㉘).
-      if (afterEl) afterEl.after(posEl);
-      else target.prepend(posEl);
+      if (afterEl) afterEl.after(node);
+      else target.insertBefore(node, target.firstElementChild);   // IAL-WIDTH (가) — «맨 앞 요소» 자리(옛 prepend 는 앞 빈칸 글자 앞으로 가 저장 바이트가 갈렸다 · 요소 순서는 같음)
     } else {
       /* ★2026-09-22 현빈 결정 — 여기가 바뀐 자리다. 그 전(2026-09-16 응급처치)에는
          target.prepend(posEl) 로 «무조건 맨 위»였다. 그건 "처음 섹션으로 순간이동"보다
@@ -512,8 +752,16 @@ export function exitFloat(posEl) {
          가로 자리는 오토레이아웃이 정한다 — 여기서 되살리는 것은 «세로 의도»뿐이다. */
       const kids = Array.from(target.children);           // flowDropIndex 가 본 것과 같은 배열
       const ref  = kids[flowDropIndex(target, _centerY, posEl)] || null;
-      if (ref) target.insertBefore(posEl, ref);
-      else target.appendChild(posEl);
+      if (ref) target.insertBefore(node, ref);
+      else target.appendChild(node);
+    }
+    if (node !== posEl) {
+      node.appendChild(posEl);
+      /* 3회차 ② — 나와 같은 «부모·앞 형제»를 기억한 채 나보다 나중에 접힌 떠 있는 블럭은 원래 내 행 «뒤»였다 → 그 기준을 되살린 내 행으로(끄는 순서와 무관하게 원래 차례) */
+      const seq = +posEl.dataset.overlayReturnSeq || 0;
+      if (exactRestore) document.querySelectorAll('[data-overlay-return-row]').forEach(f => {
+        if (f !== posEl && f.dataset.overlayReturnParent === parentId && (f.dataset.overlayReturnAfter || '') === (afterId || '') && (+f.dataset.overlayReturnSeq || 0) > seq) f.dataset.overlayReturnAfter = node.id;
+      });
     }
   }
 
@@ -521,16 +769,26 @@ export function exitFloat(posEl) {
      좌표 = 지금 자리(프레임 안 오버레이였으면 이미 그 프레임 기준 · dataset.offsetX/Y 그대로). 흐름 자리(섹션·스택 프레임)는 옛 그대로 푼다. */
   const _keepFree = !!target?.matches?.('.frame-block[data-free-layout="true"]') && !isShapeFrame(target) && posEl.parentElement === target;
   if (!_keepFree) {
-    posEl.style.position = '';
+    /* 234 — 흐름 때 인라인 position·offsetX/Y 는 «처음 부모로 정확히 돌아갈 때만» 되돌린다(끄면 처음 바이트).
+       다른 섹션으로 옮겨진 뒤 끄면(다른 부모 = 흐름 새 자리) 옛처럼 비운다(overlay-exit-return-section Q3).
+       offsetX/Y 는 «지우고 다시 쓰기»가 아니라 제자리 덮어쓰기 — 속성 순서까지 처음 그대로. */
+    const _back = !!returnParentSameSection;
+    posEl.style.position = _back ? (posEl.dataset.overlayPrevPos || '') : '';
     posEl.style.left = '';
     posEl.style.top  = '';
-    delete posEl.dataset.offsetX;
-    delete posEl.dataset.offsetY;
+    let _prevOff = null;
+    if (_back && posEl.dataset.overlayPrevOffset) { try { _prevOff = JSON.parse(posEl.dataset.overlayPrevOffset); } catch (_) {} }
+    if (_prevOff && _prevOff[0] != null) posEl.dataset.offsetX = _prevOff[0]; else delete posEl.dataset.offsetX;
+    if (_prevOff && _prevOff[1] != null) posEl.dataset.offsetY = _prevOff[1]; else delete posEl.dataset.offsetY;
   }
+  delete posEl.dataset.overlayPrevPos;
+  delete posEl.dataset.overlayPrevOffset;
   delete posEl.dataset.overlayBlock;
   posEl.style.removeProperty('--sec-clip');   // t13E-07 — 흐름으로 돌아오면 섹션 밖 크롭 값도 걷는다
   delete posEl.dataset.overlayReturnParent;
   delete posEl.dataset.overlayReturnAfter;
+  delete posEl.dataset.overlayReturnRow;
+  delete posEl.dataset.overlayReturnSeq;
   _selHostsOf(posEl).forEach(h => { delete h.dataset.selVariant; });
   if (!_unfreezeWidth(posEl)) _unfreezeMargins(posEl);
   /* ★모서리 리사이즈가 «섹션 폭 밖까지» 키우려고 풀어 둔 maxWidth 를 되돌린다
@@ -552,6 +810,7 @@ export function exitFloat(posEl) {
     delete posEl.dataset.overlayFrozenWidth;
     delete posEl.dataset.overlayPrevWidth;
     delete posEl.dataset.overlayIntroducedWidth;
+    dropOverlayWidthNotes(posEl);   // IAL-WIDTH 리뷰 r1 ① — 손잡이 갈래도 폭 노트(prev-max · 상한) 걷음(max-width 는 위에서 '' = 손잡이 규약 그대로)
     /* ⚠️«패널 값 811 vs 흐름 렌더 716» 은 여기서 «안» 고친다 — 흐름으로 돌아오면 CSS
        `.frame-block{max-width:100%}` 가 폭을 컨테이너로 깎는다. 실측으로 깎아 맞춰 봤더니
        그건 「사용자가 정한 폭은 남는다」(현빈 2026-09-20 결정 · 회귀 D7
@@ -566,6 +825,7 @@ export function exitFloat(posEl) {
      다시 그려지지 않아 키가 안 깨어나고, 화면은 100% · 키는 px 인 «두 명부»가 된다(다음 렌더 때 갑자기 폭이 튄다).
      ⇒ 키가 있는 그리드만 한 번 다시 그린다. 키가 없으면(한 번도 폭을 안 정했다) 아무것도 안 한다 = 옛 동작 그대로. */
   if (posEl.classList?.contains('grid-block') && window.getGridWidth?.(posEl) != null) window.renderGridBlock?.(posEl);
+  posEl.style.removeProperty('--ovz'); if (currentSec) applySectionLayers(currentSec);   // 371 — 떠 있는 것 순번이 줄었다 · 흐름 층 칸을 다시 맞춘다
   return true;
 }
 
@@ -578,6 +838,40 @@ export function exitFloat(posEl) {
    posEl 자체에 건다 — block-drag.js 의 bindBlock 이 블록 1개당 1회 호출한다(그쪽 참고),
    함수 내부에서 dataset.overlayBlock 을 매번 live로 재확인하므로 오버레이가 아닌 상태에서
    걸어놔도 안전하다(그때는 그냥 조용히 빠진다). */
+/* ★현빈 261123 F(IAL 1회차 S5-2 · S1-5 다름-치명) — 떠 있는 것을 «프레임 위에 놓으면» Figma 처럼 그 프레임 자식(떠 있는 채)이 된다.
+   전엔 끌기 중 «섹션»만 갈아탔다 ⇒ 프레임 위에 놓아도 섹션 자식 · 그룹째 끌어도 프레임에 못 넣음.
+   놓는 자리 아래 «맨 안쪽 일반 프레임»(글 프레임·도형 래퍼·그룹 틀 = 주인 아님 · floatHostOf 와 같은 잣대 + 그룹) → 없으면 그 섹션.
+   화면 자리 그대로 = 옛 주인 원점 − 새 주인 원점(패딩 상자 = rect + clientLeft/Top) 만큼 좌표를 옮긴다. */
+function _dropHostAt(posEl, sec, x, y) {
+  /* 현빈 261123 ⓐ — 커서가 프레임 «안»이면 상자가 걸쳐도 프레임 자식(Clip 이면 잘려 보임 = 의도) · 밖이면 섹션. 섹션 사이는 끌기 중 섹션 넘나들기가 sec 를 이미 커서 아래 섹션으로 바꿔 둔다(프레임을 벗어나면 섹션 끌기로 바뀜 · onMove). */
+  const OK = '.frame-block:not([data-text-frame])';
+  for (const el of document.elementsFromPoint?.(x, y) || []) {
+    if (posEl.contains(el) || !sec.contains(el)) continue;
+    let f = el.closest?.(OK);
+    while (f && (isShapeFrame(f) || f.dataset.group === 'true' || posEl.contains(f))) f = f.parentElement?.closest?.(OK);
+    return (f && sec.contains(f)) ? f : sec;
+  }
+  return sec;
+}
+function _rehost(posEl, host, before) {
+  const old = floatHostOf(posEl) || posEl.parentElement;
+  if (!host || (host === old && before === undefined)) return false;
+  const z = _zoom(), o = old.getBoundingClientRect(), n = host.getBoundingClientRect();
+  const x = (parseFloat(posEl.style.left) || 0) + (o.left - n.left) / z + (old.clientLeft || 0) - (host.clientLeft || 0);
+  const y = (parseFloat(posEl.style.top) || 0) + (o.top - n.top) / z + (old.clientTop || 0) - (host.clientTop || 0);
+  if (before && before !== posEl && before.parentElement === host) host.insertBefore(posEl, before);
+  else host.appendChild(posEl);
+  _applyOverlayPos(posEl, x, y);
+  window.__gdTextTone?.syncFrameTextTone?.(posEl);   // 0.9.14 278 ② — 주인 바뀜 = 바탕 바뀜 → 자동 색 다시(끌어 놓기·레이어 섹션 놓기·여럿 끌기 모두 이 문)
+  return true;
+}
+/* ★IAL-03 ①(188행 · 새는 길 = 레이어 패널 끌기) — 떠 있는 것을 레이어 섹션 목록에 놓으면 흐름(.section-inner)에 넣지 않는다:
+   섹션 직속 떠 있는 채 · 화면 자리 그대로 · before(섹션 직속 형제) 앞 = 그 뒤에 그려짐 · null = 맨 앞. */
+export function placeFloatInSection(posEl, sec, before = null) {
+  if (!isFloat(posEl) || !sec) return false;
+  return _rehost(posEl, sec, before);
+}
+
 export function bindFloatMoveDrag(posEl) {
   if (!posEl || posEl._overlayMoveBound) return;
   posEl._overlayMoveBound = true;
@@ -601,7 +895,8 @@ export function bindFloatMoveDrag(posEl) {
     if (!sec) return;
     /* t13D-06 — 자리 주인(box): 섹션 오버레이 = 섹션(넘나들기 그대로) · 프레임 안 오버레이 = 그 프레임(그 안에서 탄성 · 섹션 넘나들기 없음 · 가이드도 그 프레임 기준) */
     let box = floatHostOf(posEl) || sec;
-    const inFrame = box !== sec;
+    let inFrame = box !== sec;   // ★현빈 261123 ⓐ — 커서가 프레임을 벗어나면 아래 onMove 에서 섹션 끌기로 바뀐다(let)
+    const host0 = box;   // S5-2 — 놓은 뒤 주인이 바뀌었으면 레이어 패널을 다시 짠다
     const zoom = _zoom();
     /* ★2026-09-16h P0(현빈 실측 — "90도 회전 후 좌우 이동이 안 된다") — 회전된 오버레이는
        getBoundingClientRect()가 회전 «후» 화면상 축정렬 bounding box를 돌려준다(T-026과
@@ -619,10 +914,26 @@ export function bindFloatMoveDrag(posEl) {
     let startLeft = parseFloat(posEl.style.left) || 0;
     let startTop = parseFloat(posEl.style.top) || 0;
     let moved = false;
+    /* ★150 MULTISEL-DRAG-ONLY-GRABBED-01(미카사 7판 · 지디 261128 승인) — 고른 떠 있는 단위가 여럿이면 «같이» 끈다(FigCraft·Figma: 고른 것 전부 같은 델타).
+       자석·탄성은 잡은 것 기준 한 번 · 나머지는 잡은 것의 «캔버스 이동»(화면 rect 차 ÷ 줌 · 캔버스 원점 기준이라 끄는 중 스크롤에도 맞음)만큼 · 놓을 때 각자 제 섹션 안 주인 다시(_rehost).
+       잡은 것이 안 골라졌으면(고르지 않은 블럭을 바로 끔) 그것만 — 옛 그대로. ⌥끌기 복제도 이 길(사본들이 골라진 채 잡은 사본에 mousedown 이 넘어옴 · alt-click-layer-select.js). */
+    const _isSel = posEl.classList.contains('selected') || !!posEl.querySelector('.selected');
+    const peers = !_isSel ? [] : [...new Set([...document.querySelectorAll('#canvas .selected')].map((el) => el.closest?.('[data-overlay-block="true"]')).filter(Boolean))]
+      .filter((u) => u !== posEl && !u.contains(posEl) && !posEl.contains(u))
+      .filter((u, _i, a) => !a.some((o) => o !== u && o.contains(u)))
+      .map((u) => ({ el: u, l: parseFloat(u.style.left) || 0, t: parseFloat(u.style.top) || 0 }));
+    const _canvasEl = document.getElementById('canvas');
+    const _g0 = posEl.getBoundingClientRect(), _c0 = _canvasEl?.getBoundingClientRect();
+    const _movePeers = () => {
+      if (!peers.length || !_c0) return;
+      const r = posEl.getBoundingClientRect(), c = _canvasEl.getBoundingClientRect();
+      const dx = ((r.left - c.left) - (_g0.left - _c0.left)) / zoom, dy = ((r.top - c.top) - (_g0.top - _c0.top)) / zoom;
+      for (const p of peers) if (p.el.isConnected) _applyOverlayPos(p.el, p.l + dx, p.t + dy);
+    };
     /* ★히스토리는 «양쪽 끝»을 찍는다(js/drag-history.js). 옛 판은 시작만 찍어서
        ⑴뒤에 우측패널(push-after)이 오면 ⌘Z 한 번이 둘을 같이 먹고 ⑵undo→redo 로
        이동이 영영 사라졌다. 형제 제스처(T-068 리사이즈)는 이미 이 규약이다. */
-    const _hist = window.beginDragHistory?.('오버레이 이동');
+    const _hist = window.beginDragHistory?.('Ignore Auto Layout 이동');
 
     /* ★2026-09-16i P0(현빈 실측 — "움직임 범위에도 한정되어 있다") — _clampToSection에
        posEl.offsetWidth/offsetHeight(회전 «전» 크기)를 그대로 넘겨서, 예를 들어 가로로
@@ -662,13 +973,31 @@ export function bindFloatMoveDrag(posEl) {
        ⇒ 두 공간을 이름으로 구분한다 — freeSpace=true 면 startLeft/Top 은 «출력(보이는 자리)»
          공간, false 면 «raw» 공간. 정방향을 걸 쪽만 raw 로 되돌린다. */
     let freeSpace = e.metaKey;
-    if (!freeSpace) [startLeft, startTop] = _toRawStart(startLeft, startTop);
+    /* 180 회송(G3 · qa0920b A4) — 탄성 «밖»(섹션 밖)에서 시작하면 역함수가 raw 시작을 보이는 자리보다 바깥에 둔다(최대 저항 몫 29.5).
+       놓는 자리 = 보이는 시작 + 커서 이동 ⇒ raw 에서 이 차를 뺀다. 역함수 다시 걸 때(⌘ 뗌) 새로 · 프레임 밖 갈아타기(날 자리 시작) = 0 · 섹션 넘나들기 = 그대로. */
+    let _rawOff = [0, 0];
+    const _toRawStartOff = (l, t) => { const r = _toRawStart(l, t); _rawOff = [r[0] - l, r[1] - t]; return r; };
+    if (!freeSpace) [startLeft, startTop] = _toRawStartOff(startLeft, startTop);
     /* ★직전 이벤트의 커서 자리 — 드래그 «도중» ⌘를 누르거나 떼면 기준점을 다시 잡아야 하는데,
        그때 기준 커서를 «이번» 이벤트로 잡으면 직전 이벤트→이번 이벤트 사이의 이동량이
        통째로 삼켜진다(실측 20px 증발). 직전 자리를 기억해 그 델타를 살린다. */
     let lastClientX = e.clientX, lastClientY = e.clientY;
+    /* 180(AUDIT1128-OVERLAY-DROP-LAG-01 · 지디 261202 = Figma): 끄는 «동안» 탄성(자석·저항)은 손맛으로 두고 «놓는 순간»만 커서 자리(자석 가이드 붙임은 남김 = 탄성 앞 좌표).
+       없으면 저항 구간에서 놓을 때 커서보다 최대 29.5 화면px 뒤에 굳었다(실측 20·28·23 · tests/dom/overlay-drop-at-cursor). 섹션 기준 끌기만 — 프레임 안 끌기·⌘ 는 그대로. */
+    let _dropAt = null;
 
+    /* ★VECTOR-DUP-ID-AFTER-OVERLAY-UNDO-01(0.9.13 125 · 지디 261123 실측) — 끄는 «도중» 캔버스가 통째로 갈리면(⌘Z·⌘⇧Z = restoreSnapshot 의 innerHTML 교체)
+       이 세션은 «떨어져 나간» 옛 posEl·옛 섹션을 쥔 채 남는다 → 다음 움직임에 «커서 아래 라이브 섹션 ≠ 옛 섹션» 이라 아래 hover.appendChild(옛 posEl)
+       = 같은 id 사본이 라이브 섹션에 붙었다(DOM 2 · 저장본 2 · tests/dom/vector-dup-id D1). ⇒ 옛 posEl 이 문서에서 떨어졌으면 세션을 «조용히» 끝낸다
+       (붙이기·쓰기·끝 표본·클릭 삼킴 0 — 캔버스는 이미 되돌린 상태가 정답). */
+    const _endDetached = () => {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      window.SmartGuides?.hideGuides();
+      window.resumeAutoSave?.();
+    };
     const onMove = ev => {
+      if (!posEl.isConnected) { _endDetached(); return; }
       if (!moved) {
         if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 3) return;
         moved = true;
@@ -693,9 +1022,27 @@ export function bindFloatMoveDrag(posEl) {
       if (trulyFree !== freeSpace) {
         const curL = parseFloat(posEl.style.left) || 0;
         const curT = parseFloat(posEl.style.top) || 0;
-        [startLeft, startTop] = trulyFree ? [curL, curT] : _toRawStart(curL, curT);
+        [startLeft, startTop] = trulyFree ? [curL, curT] : _toRawStartOff(curL, curT);
         startClientX = lastClientX; startClientY = lastClientY;
         freeSpace = trulyFree;
+      }
+      /* ★현빈 261123 ⓐ «커서가 프레임 밖이면 섹션 자식으로 빠짐» — 프레임 안 오버레이는 프레임 상자 안에서 탄성으로 끌리는데(t13D-06), 커서가 프레임을 «벗어나면»
+         상자가 프레임 가장자리에 묶여 커서를 못 따라간다 → 놓으면 섹션 자식이 되어도 자리는 프레임 가장자리(다른 섹션이면 그 섹션 밖 = 잘려 안 보임).
+         ⇒ 커서가 프레임 밖으로 나간 순간 섹션 끌기로 바꾼다(지금 화면 자리 그대로 섹션 기준으로 다시 잡고 섹션 넘나들기도 아래 갈래 그대로). 놓을 때 주인은 _dropHostAt(커서) 이 정한다. */
+      if (inFrame && !trulyFree) {
+        const fr = box.getBoundingClientRect();
+        if (ev.clientX < fr.left || ev.clientX > fr.right || ev.clientY < fr.top || ev.clientY > fr.bottom) {
+          const sr = sec.getBoundingClientRect(), pr = posEl.getBoundingClientRect();
+          const dx = (pr.left - sr.left) / zoom - (parseFloat(posEl.style.left) || 0), dy = (pr.top - sr.top) / zoom - (parseFloat(posEl.style.top) || 0);   // 회전과 무관하게 «지금 보이는 자리»를 섹션 기준으로(옮기기 전 rect 차)
+          /* ★300행(IAL-GROUP-DROP-OUT-FRAME-Y22-01 · 미카사 14판) — 새 자리 = «커서가 가리키는 날 자리»(누른 점 오프셋 그대로). 옛 판은 «보이는 자리»(프레임 탄성에 뒤처진 값)를 이어받아
+             그 뒤처짐(줌 100 ≈ 22px)이 놓을 때까지 굳었다. FigCraft crates/engine/src/canvas/tools/drag.rs:211 d = 커서 − 누른 점(부모 상자에 묶는 자 없음). */
+          const nx = startLeft + (ev.clientX - startClientX) / zoom + dx, ny = startTop + (ev.clientY - startClientY) / zoom + dy;
+          sec.appendChild(posEl); box = sec; inFrame = false;
+          _applyOverlayPos(posEl, nx, ny);
+          /* ★300행 차례(261127 · 지디 결정 ㉠) — nx/ny 는 이미 «커서 날 자리»(탄성 전)다. 옛 판은 이걸 탄성 «출력»으로 보고 _toRawStart 로 되돌려
+             이 한 사건에 섹션 가장자리를 넘으면 탄성(자석·저항)을 건너뛰었다(손 1·2 걸음 = 커서 따라감 · 4 걸음 = 자석에 붙음). 날 자리 그대로 시작점 → 아래 탄성이 한 번 건다. */
+          [startLeft, startTop] = [nx, ny]; startClientX = ev.clientX; startClientY = ev.clientY; _rawOff = [0, 0];
+        }
       }
       const hover = (!trulyFree && !inFrame && window._findSectionAt) ? window._findSectionAt(ev.clientX, ev.clientY) : null;   // t13D-06 — 프레임 안 오버레이는 섹션을 안 넘나든다
       if (hover && hover !== sec) {
@@ -730,6 +1077,7 @@ export function bindFloatMoveDrag(posEl) {
          shortcut: 회전한 것은 건너뛴다(가이드가 회전 «전» 상자로 잰다) — 회전 상자 기준선이 필요해지면 rotatedAABB 로 엣지를 바꿔 넘긴다. */
       const SG = window.SmartGuides, _guide = !!SG && !trulyFree && !(rotDeg % 360);
       if (_guide) { const sn = SG.snapPosition(cx, cy, posEl, box, zoom); cx = sn.left; cy = sn.top; }
+      _dropAt = (!trulyFree && !inFrame) ? [cx, cy] : null;   // raw(가이드 붙임 포함) — 자석 판정은 raw 끼리 · 놓는 자리만 아래 onUp 에서 raw − _rawOff
       if (!trulyFree) {
         // ★회전 보정 — 탄성 클램프도 «화면에 실제로 보이는» 축정렬 박스(clampW×clampH)
         //   기준으로 해야 한다. 프레임 중심(회전 원점, transform-origin:center center)은
@@ -743,18 +1091,35 @@ export function bindFloatMoveDrag(posEl) {
         cy = clVisTop + clampH / 2 - posEl.offsetHeight / 2;
       }
       _applyOverlayPos(posEl, cx, cy);
+      _movePeers();   // 150 — 잡은 것이 간 만큼 나머지 고른 떠 있는 단위
       if (_guide) SG.showGuides(posEl, box, zoom); else SG?.hideGuides();
       lastClientX = ev.clientX; lastClientY = ev.clientY;
       window.scheduleAutoSave?.();
     };
     const onUp = () => {
+      if (!posEl.isConnected) { _endDetached(); return; }   // 125 — 위 _endDetached 머리말
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onUp);
       window.SmartGuides?.hideGuides();   // t13D-04
       if (moved) {
+        if (_dropAt && !freeSpace) {   // 180 — 위 _dropAt 머리말 · 지디 ⓑ: 축마다 «붙임»(자석 구간 = 탄성 앞뒤 차 ≤ 자석 폭)은 붙은 자리 그대로 · 저항(차 > 자석 폭)만 커서 자리
+          const m = OVERLAY_MAGNET_ZONE_SCREEN_PX / zoom, l = parseFloat(posEl.style.left) || 0, t = parseFloat(posEl.style.top) || 0;
+          _applyOverlayPos(posEl, Math.abs(_dropAt[0] - l) <= m ? l : _dropAt[0] - _rawOff[0], Math.abs(_dropAt[1] - t) <= m ? t : _dropAt[1] - _rawOff[1]); _movePeers();   // f7a8cb5bc D2 — 차를 미리 빼면 «보이는 자리 vs 탄성 뒤»로 견줘 섹션 밖 시작(회전 AABB) 도형이 자석 안인데도 커서로 감
+        }
+        if (!freeSpace) _rehost(posEl, _dropHostAt(posEl, sec, lastClientX, lastClientY));   // S5-2 · S1-5 — ⌘ = «이 좌표계 그대로»(재부모 안 함 · 끌기 중 섹션 넘나들기와 같은 어휘)
+        /* 150 — 같이 끈 단위도 «각자» 제 섹션 안에서 놓인 자리(가운데) 아래 주인으로(섹션은 안 갈아탐 · ⌘ 면 그대로) */
+        let _peerRehosted = false;
+        if (!freeSpace) for (const p of peers) {
+          const ps = p.el.isConnected && p.el.closest('.section-block');
+          if (!ps) continue;
+          const pr = p.el.getBoundingClientRect();
+          if (_rehost(p.el, _dropHostAt(p.el, ps, pr.left + pr.width / 2, pr.top + pr.height / 2))) _peerRehosted = true;
+        }
+        if ((floatHostOf(posEl) || sec) !== host0) window.__gdTextTone?.syncFrameTextTone?.(posEl);   // 0.9.14 278 ② — 프레임 밖으로 나간 순간 onMove 가 sec.appendChild 로 이미 옮겨 _rehost 는 «같은 주인»이라 빠진다 → 시작 주인과 견줘 맞춤(인텔 탐침 FL1)
+        if ((floatHostOf(posEl) || sec) !== host0 || _peerRehosted) window.buildLayerPanel?.();   // S5-2 «레이어 패널 갱신 안 됨»
         /* ★«끝 표본» — 시작 표본(_hist.arm)과 짝이다. 둘 다 있어야 앞뒤 어느 이웃
            (push-before 삽입 · push-after 패널)을 만나도 표본이 빈 칸 없이 이어진다. */
-        window.pushHistory?.('오버레이 이동');
+        window.pushHistory?.('Ignore Auto Layout 이동');
         window.triggerAutoSave?.();
         /* ★끌고 난 «뒤»의 합성 click 을 삼킨다 (2026-09-21 수리공 유닛 ②)
            브라우저는 누름·놓음의 «공통 조상»에서 click 을 새로 만든다. 오버레이는
@@ -795,7 +1160,7 @@ export function wireFloatToggle({ block, buttonId, rerender }) {
     const posEl = posElOf(block);
     if (!posEl) return;
     const wasOverlay = isFloat(posEl);
-    const label = wasOverlay ? '오버레이 해제' : '오버레이로 전환';
+    const label = wasOverlay ? 'Ignore Auto Layout 끔' : 'Ignore Auto Layout 켬';   // IAL-01 이름
     /* ★토글도 «양쪽 끝»을 찍는다(드래그와 같은 규약 — js/drag-history.js 머리말).
        옛 판은 «전»만 찍어서, 토글 뒤에 우측패널(push-after) 동작이 오면 그 사이에 표본이
        없어 ⌘Z 한 번이 둘을 같이 먹었다(실측: 에셋 오버레이 ON → radius 0→24 → ⌘Z =
@@ -822,7 +1187,29 @@ export function wireFloatToggle({ block, buttonId, rerender }) {
    ⛔빈 칸을 0 으로 «커밋»하지 않는다 — 백스페이스로 지우는 도중 블록이 (0,0) 으로 튄다
      (T-077 grad-alpha 가 같은 병으로 올라온 카드다). NaN 이면 조용히 무시하고, 확정(change)
      때 비어 있으면 현재 좌표를 도로 써서 칸을 되살린다. */
+/* ★현빈 261123 S1-4 — 떠 있는 블럭 «하나» 정렬 6칸(floatAlignRowHTML)의 배선. 기준 = 자리 주인(floatHostOf — 섹션 · 프레임 안이면 그 프레임)의 패딩 상자(좌표 원점과 같은 상자).
+   회전한 것은 «보이는» 축정렬 상자(rotatedAABB)로 맞춘다(끌기 클램프와 같은 잣대). 한 번 = ⌘Z 한 칸(push-after). 여럿 고름은 다중 선택 «서로 맞춤»(prop-multisel)이 맡는다. */
+export function wireFloatAlign({ block }) {
+  const posEl = posElOf(block);
+  if (!posEl || !isFloat(posEl) || typeof document === 'undefined') return;
+  document.querySelectorAll('#panel-right [data-float-align]').forEach((btn) => btn.addEventListener('click', () => {
+    const host = floatHostOf(posEl) || posEl.parentElement;
+    if (!host) return;
+    const W = host.clientWidth, H = host.clientHeight;
+    const { w, h } = rotatedAABB(posEl.offsetWidth, posEl.offsetHeight, _floatRotationDeg(posEl));
+    const ox = (posEl.offsetWidth - w) / 2, oy = (posEl.offsetHeight - h) / 2;   // left/top(회전 전 상자) ↔ 보이는 상자 왼·위의 차
+    let x = parseInt(posEl.dataset.offsetX, 10) || 0, y = parseInt(posEl.dataset.offsetY, 10) || 0;
+    const k = btn.dataset.floatAlign;
+    if (k === 'l') x = -ox; else if (k === 'c') x = (W - w) / 2 - ox; else if (k === 'r') x = W - w - ox;
+    else if (k === 't') y = -oy; else if (k === 'm') y = (H - h) / 2 - oy; else if (k === 'b') y = H - h - oy;
+    _applyOverlayPos(posEl, x, y);
+    window.pushHistory?.('떠 있는 블럭 정렬');
+    window.scheduleAutoSave?.();
+  }));
+}
+
 export function wireFloatPosition({ block, xId, yId }) {
+  wireFloatAlign({ block });   // S1-4 — X/Y 줄과 한 벌로 그려지는 정렬 6칸
   const xN = document.getElementById(xId);
   const yN = document.getElementById(yId);
   if (!xN && !yN) return;
@@ -848,14 +1235,24 @@ export function wireFloatPosition({ block, xId, yId }) {
 
 /* 패널 X/Y 두 칸의 마크업 — 세 패널이 «같은 것»을 쓴다(텍스트 Position 절과 같은 모양).
    떠 있지 않을 때는 아예 내지 않는다(오토레이아웃에서는 좌표가 뜻이 없다). */
-export function floatPositionRowHTML({ prefix, posEl }) {
-  if (!posEl || posEl.dataset.overlayBlock !== 'true') return '';
+/* ★표준 Position 6-2(현빈 확정 261124 · 0.9.14 73행 P2) — 흐름 안 블럭 = 정렬 6·X/Y 를 «같은 id 로 disabled + 툴팁»(숨김 아님). 소비자 전부가 이 함수 한 곳을 지난다.
+   flowAlign false = 그 블럭엔 흐름용 정렬이 따로 산다(에셋 가로 3칸 · S1-4) → 부모 기준 6칸(disabled)은 안 그린다. */
+export function floatPositionRowHTML({ prefix, posEl, flowAlign = true }) {
+  if (!posEl) return '';
+  /* ★C7 position_v1.6(현빈 13121 · 탑 ③ 담는 블럭 = 그리드 29) — 같은 정렬 6 = «안의 블럭» 정렬(떠 있든 흐름이든 · 배선 = 아래 _innerAlignTarget → 그 블럭 제 Cell alignment 단추) */
+  const inner = !!posEl.classList?.contains('grid-block');
+  if (inner && posEl.dataset.overlayBlock !== 'true') return ((typeof window !== 'undefined' && window.floatAlignRowHTML?.({ inner: true })) || '') + _flowXYHTML(prefix, posEl);
+  if (posEl.dataset.overlayBlock !== 'true') return (flowAlign && typeof flowAlign === 'object' ? ((typeof window !== 'undefined' && (flowAlign.why ? window.flowAlignDisabledHTML?.(flowAlign.why) : window.flowAlignLiveHTML?.(flowAlign.key, flowAlign.id))) || '')   // 326 덧 — { key } = 흐름 산 단추(텍스트)
+    : flowAlign ? ((typeof window !== 'undefined' && window.flowAlignDisabledHTML?.()) || '') : '') + _flowXYHTML(prefix, posEl);
   const x = parseInt(posEl.dataset.offsetX) || 0;
   const y = parseInt(posEl.dataset.offsetY) || 0;
-  /* 윗줄 라벨 = 「X / Y」 — ⛔「Position」 이면 틀의 Position 절 제목을 되풀이한다(panel-section-gate 라벨=제목 0).
+  /* 윗줄 라벨 = 「Position」(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577 · 옛 「X / Y」) — 절 제목과 같은 낱말이라 게이트(라벨=제목 0)의 예외 «이 줄 하나»:
+     표식 data-pos-xy 가 있는 라벨만 빠진다(panel-section-gate _panel-sections · panel-label-dup L1 — 다른 라벨의 «제목 되풀이»는 그대로 빨강).
      라벨 «자리»는 남긴다 — 패널마다 X/Y 줄 앞 형제가 같아야 grid-xy-position P1(에셋 꼴 == 그리드 꼴)이 선다. */
-  return `
-      <span class="prop-field-label">X / Y</span>
+  /* ★현빈 261123 S1-4 — 떠 있으면 «Alignment» 6칸(부모 기준)을 X/Y 위에(시안 8910 floatalign) · 그림 조립은 _helpers.js floatAlignRowHTML(이 파일은 순수 모듈만 import → window) */
+  const _align = (typeof window !== 'undefined' && window.floatAlignRowHTML?.(inner ? { inner: true } : undefined)) || '';
+  return `${_align}
+      <span class="prop-field-label" data-pos-xy="1">Position</span>
       <div class="prop-lhls-row">
         <div class="prop-lhls-col">
           <div class="prop-icon-input">
@@ -872,10 +1269,87 @@ export function floatPositionRowHTML({ prefix, posEl }) {
       </div>`;
 }
 
+/* 흐름 안 X/Y — floatPositionRowHTML «아래»에 둔다: panel-label-dup N1 변이(첫 «Position» 라벨 표식 걷기)가 떠 있는 줄을 집게(함수 선언은 끌어올려진다)
+   ★C7 v1.6(현빈 13259 «ial 눌러야만 … 기본 활성화» · 탑 ②) — disabled 걷음 · 값 = 지금 흐름 자리(_hostXY · 잴 요소 없음(글 패널 = 값만 넘김) = 0 · 8910 pos-16 빈 칸 → 0 과 같음) · 값을 확정하면 아래 _flowToFloat 가 그 블럭 IAL 단추를 눌러(옛 켜는 길 그대로) 띄운 뒤 같은 값을 떠 있는 칸에 다시 넣음 */
+function _flowXYHTML(prefix, posEl) {
+  const sec = posEl?.closest?.('.section-block');
+  const p = sec && posEl.isConnected ? _hostXY(posEl, sec) : null;
+  return `
+      <span class="prop-field-label" data-pos-xy="1">Position</span>
+      <div class="prop-lhls-row" data-pos-flow="1">
+        <div class="prop-lhls-col"><div class="prop-icon-input"><span class="prop-xy-label">X</span><input type="number" id="${prefix}-x-number" value="${p ? Math.round(p.x) : 0}" aria-label="X position"></div></div>
+        <div class="prop-lhls-col"><div class="prop-icon-input"><span class="prop-xy-label">Y</span><input type="number" id="${prefix}-y-number" value="${p ? Math.round(p.y) : 0}" aria-label="Y position"></div></div>
+      </div>`;
+}
+/* ★C7 v1.6(현빈 13259 · 탑 ②) — 흐름 안 Position 칸(X/Y [data-pos-flow] · 정렬 [data-float-align-row="flow"]) = 산 칸. 새 동작 0:
+   쓰면 그 패널의 IAL 단추를 눌러(wireFloatToggle 옛 길 = 이력·저장·레이어·다시 그림) 띄우고, 다시 그려진 떠 있는 칸(같은 id · 같은 정렬 키)에 같은 값을 넣음(옛 wireFloatPosition·wireFloatAlign).
+   ⌘Z = IAL 켬 한 칸 + 값 한 칸(옛 두 동작 그대로) · IAL 단추 없는 패널 = 아무 일 0 */
+function _flowToFloat(replay) {
+  const ial = document.querySelector('#panel-right .prop-chain-btn--overlay[aria-pressed="false"]');
+  if (!ial) return;
+  /* ★C7b(미카사 125 ⓐ · 지디 «사용자 동작 하나 = ⌘Z 하나» · FigCraft/Figma 오토레이아웃 자식 X → absolute 한 번에 되돌림) — IAL 켬 + 값 = 이력 한 칸:
+     시작 표본 하나 → 켬·값 사이 push 거둠(wireFloatToggle 끝 표본 · 떠 있는 칸 change · 정렬 push) → 다 넣은 뒤 push 한 번(push-after) */
+  const label = 'Ignore Auto Layout 켬', push = window.pushHistory;
+  if (typeof window.pushHistoryStartSample === 'function') window.pushHistoryStartSample(label); else push?.(label);
+  window.pushHistory = () => {};   // shortcut: 켬~값 사이(최대 10 틀) 다른 push 도 거둠 · 그 틈에 사람 손 동작이 겹치는 일이 나오면 이력 쪽 묶음 API 로
+  let ended = false;
+  const done = () => { if (ended) return; ended = true; window.pushHistory = push; push?.(label); };
+  try { ial.click(); } catch (err) { done(); throw err; }
+  let n = 0; const step = () => { let ok = false; try { ok = replay(); } catch (_) { ok = true; } if (ok || ++n > 10) { done(); return; } requestAnimationFrame(step); }; step();   // 다시 그림이 다음 틀일 수 있어 몇 틀 기다림 · 못 찾아도 끝 표본은 찍음
+}
+if (typeof document !== 'undefined') {
+  /* C7b — 흐름 칸은 떠 있는 칸과 같은 id(예 txt-x-number)라 블럭 제 배선(입력 = 자리 · change = push)이 먼저 돌았다 → 캡처에서 막고 이 위임 하나만 */
+  document.addEventListener('input', (e) => { if (e.target?.closest?.('#panel-right [data-pos-flow]')) e.stopImmediatePropagation(); }, true);
+  document.addEventListener('change', (e) => {
+    const inp = e.target; if (!inp?.closest?.('#panel-right [data-pos-flow]')) return;
+    e.stopImmediatePropagation();
+    const id = inp.id, val = inp.value; if (Number.isNaN(parseInt(val, 10))) return;
+    _flowToFloat(() => { const n = document.getElementById(id); if (!n || n.closest('[data-pos-flow]')) return false;
+      n.value = val; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); return true; });
+  }, true);
+  document.addEventListener('click', (e) => {
+    const b = e.target?.closest?.('#panel-right [data-float-align-row="flow"] [data-float-align]'); if (!b || b.disabled) return;
+    e.stopImmediatePropagation();
+    const k = b.dataset.floatAlign;
+    _flowToFloat(() => { const nb = document.querySelector(`#panel-right [data-float-align-row="parent"] [data-float-align="${k}"]`); if (!nb) return false; nb.click(); return true; });
+  }, true);
+}
+/* ★C7 position_v1.6(현빈 13121·13259 · 8910 cf9459dd pos-16 · 탑 답) — 정렬 줄 끝 사슬 «글자 정렬도 같이» + 담는 블럭 «안의 블럭» 정렬. 새 동작 0 · 새 키 0:
+   ① 사슬 누름 = 켬/끔(메모리 window.ALIGN_TEXT_CHAIN · 기본 켬)
+   ② 사슬 켬 + 가로(l·c·r) 누름 = 글 블럭 글자 정렬도 같은 쪽(applyTextAlignToBlock 한 문) — 고른 게 글 블럭이면 그것 · 담는 블럭이면 바로 안 글 블럭들 · 캡처라 그 단추 제 이력보다 먼저(같은 ⌘Z 칸)
+   ③ 담는 블럭 [data-float-align-row="inner"] = 그 블럭 제 정렬 단추를 누름(프레임 ss-align-* · 그리드 Cell alignment data-ha/va) */
+const _TXT_SEL = '.tb-h1,.tb-h2,.tb-h3,.tb-body,.tb-caption,.tb-label,.tb-bullet,.tb-liner,.itb-text';   // prop-text.js 글 칸 찾기와 같은 목록
+function _panelBlock() { const id = document.querySelector('#panel-right .prop-block-id[data-copy-id]')?.getAttribute('data-copy-id'); return id ? document.getElementById(id) : null; }
+function _alignTextOf(tb, align) {
+  if (tb.classList.contains('icon-text-block')) return;   // shortcut: 아이콘 텍스트 = 제 정렬 길(applyIconTextAlign) · 요청 나오면 그 문으로
+  const c = tb.querySelector('[contenteditable]') || tb.querySelector(_TXT_SEL); if (!c) return;
+  if (c.classList.contains('tb-label')) tb.style.textAlign = align; else window.applyTextAlignToBlock?.(tb, c, align);
+}
+const _INNER_TARGET = { frame: { l: '#ss-align-left', c: '#ss-align-hcenter', r: '#ss-align-right', t: '#ss-align-top', m: '#ss-align-vcenter', b: '#ss-align-bottom' },
+  grid: { l: '#grd-halign-group [data-ha="left"]', c: '#grd-halign-group [data-ha="center"]', r: '#grd-halign-group [data-ha="right"]', t: '#grd-valign-group [data-va="top"]', m: '#grd-valign-group [data-va="middle"]', b: '#grd-valign-group [data-va="bottom"]' } };
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    const chain = e.target?.closest?.('#panel-right [data-align-text-chain]');
+    if (chain) { const st = window.ALIGN_TEXT_CHAIN; if (!st) return; st.on = !st.on;
+      document.querySelectorAll('#panel-right [data-align-text-chain]').forEach((x) => { x.classList.toggle('active', st.on); x.setAttribute('aria-pressed', String(st.on)); }); return; }
+    const b = e.target?.closest?.('#panel-right [data-float-align-row] [data-float-align]'); if (!b || b.disabled) return;
+    const k = b.dataset.floatAlign, row = b.closest('[data-float-align-row]').dataset.floatAlignRow, blk = _panelBlock();
+    const align = { l: 'left', c: 'center', r: 'right' }[k];
+    if (align && window.ALIGN_TEXT_CHAIN?.on && blk) {
+      if (row === 'inner') [...blk.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block:not([data-text-frame="true"]), .grid-block') === blk)   /* 글 프레임(글 감싸개 frame-block)은 담는 블럭 아님 — C7 P6 */.forEach((t) => _alignTextOf(t, align));
+      else if (blk.classList.contains('text-block') || blk.classList.contains('icon-text-block')) _alignTextOf(blk, align);
+    }
+    if (row === 'inner') {
+      e.stopImmediatePropagation();
+      const m = document.querySelector('#panel-right #ss-align-left') ? _INNER_TARGET.frame : _INNER_TARGET.grid;
+      document.querySelector('#panel-right ' + m[k])?.click();
+    }
+  }, true);
+}
 /* classic script / 타 모듈용 전역 — 이름은 «옛 이름 그대로» 유지한다(block-drag.js 가 부른다). */
 if (typeof window !== 'undefined') {
   window._bindOverlayMoveDrag = bindFloatMoveDrag;
-  window.OverlayFloat = { posElOf, isFloat, floatHostOf, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, floatPositionRowHTML };
+  window.OverlayFloat = { flowLayerUnitOf, flowLayerK, flowOverlaps, planFlowLayer, setFlowLayer, applySectionLayers, reconcileLayers, holdLayerAnchors, passLayerAnchor, posElOf, isFloat, floatHostOf, rehomeStrayFloat, syncPanelXY: _syncPanelXY, foldEmptyReturnRow, enterFloat, exitFloat, bindFloatMoveDrag, wireFloatToggle, wireFloatPosition, wireFloatAlign, floatPositionRowHTML };
   /* ★1020t2f3 — 스티커 끌기(classic script js/sticker-select.js)가 오버레이와 «같은 탄성 곡선»을 쓰게 낸다.
      ⛔사본을 만들지 않는다 — 곡선이 둘이면 손맛이 조용히 갈라진다(T-068 이 이동·크기조절을 한 벌로 묶은 까닭과 같다). */
   window.OverlayFloat.elastic = { clamp: _elasticClampToSection, axisInverse: _elasticAxisInverse, zoneScreenPx: OVERLAY_RESIST_ZONE_SCREEN_PX };
@@ -886,4 +1360,43 @@ if (typeof window !== 'undefined') {   // Node 에서 직접 불러오는 unit �
   window.wireFloatToggle = wireFloatToggle;
   window.wireFloatPosition = wireFloatPosition;
   window.floatPositionRowHTML = floatPositionRowHTML;
+  /* ★226 OVERLAY-SHRINK-GAP-NATIVE-DRAG-01 — 오버레이로 섹션이 줄어 섹션 직속 떠 있는 블럭이 «자기 섹션 밖»에 걸리면 다음 섹션(z 2 쌓임 맥락)의 것이 누름을 가로챘다
+     (gap = 네이티브 끌기 · mouseup 0 / 섹션 사이 틈 = 다음 섹션 머리 히트존 → 섹션이 골라짐).
+     판정 = FigCraft hit_leaf(crates/doc/src/geometry.rs:151 «The innermost visible … node under pt, honouring clip content») — 맨 위에 «그려진» 것이 받는다:
+       ⑴ 섹션 사이 틈 = 다음 섹션 머리 히트존(투명 틀 · 라벨·배지 아님) 위 · 블럭이 안 잘림(clip-path none) ⇒ 그 자리 맨 위에 그려진 것 = 걸친 블럭 → 고른 것 아니어도
+       ⑵ 다음 섹션 몸 위(블럭이 가려짐) ⇒ 다음 섹션 몫 · 단 «고른» 블럭의 상자 안이면 그 블럭(고른 것의 상자 안 끌기 = 그것을 끎)
+     받을 때 = 원 누름 preventDefault(네이티브 끌기 막음) + 블럭 안 맨 위 요소에 같은 좌표 mousedown · 뒤따르는 click 도 그 요소로(그냥 클릭 = 블럭 고름).
+     window 캡처 = 다른 누름 처리기보다 먼저. ⛔⇧ 누름·같은 섹션 안 = 손 0.
+     shortcut: 회전한 블럭은 축정렬 상자로 잰다 — 모서리 빈 자리도 블럭이 받는다 · 문제 되면 elementsFromPoint 로 좁힌다. */
+  window.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || e.shiftKey || !e.isTrusted) return;
+    const tSec = e.target?.closest?.('.section-block');
+    if (!tSec) return;
+    /* ★192 ③(미카사 9·10판 실앱) — 고른 떠 있는 그룹·프레임의 안쪽을 누르면 «고른 것 그대로» 그것을 끈다(안쪽 블럭을 새로 고르지 않는다).
+       FigCraft: crates/doc/src/geometry.rs:340-353 level_target(고른 G 의 부모가 잎의 사슬에 있으면 대상 = G) · crates/engine/src/canvas/tools/drag.rs:105-129(대상이 고름 안이면 고름 유지 · 끎).
+       옛 판: 안쪽 도형 래퍼(그룹 자유 배치 자식)의 누름 처리기(block-drag.js 절대배치 프레임 갈래)가 고름을 그 래퍼로 갈아치우고 그것만 끌었다 → 프레임 Clip 에 잘려 안 보임 · 프레임 밖으로 못 뺌.
+       ⛔둘째 누름(detail 2 = 더블클릭 들어가기)·⌘(깊이 = 잎)·손잡이·글 편집·도형 래퍼(제 도형 = 한 단위) = 손 0. 안 움직인 그냥 클릭은 삼킴(고름 그대로 = drag.rs «release narrows to the clicked layer» 의 그 layer = G). */
+    const box = e.detail === 1 && !e.metaKey ? e.target.closest?.('.frame-block:not([data-text-frame])[data-overlay-block="true"].selected') : null;
+    if (box && box !== e.target && !isShapeFrame(box) && !e.target.closest('.resize-handle, .shape-handle, .ss-resize-handle, [contenteditable="true"]')) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      window.addEventListener('mouseup', () => window.swallowNextClick({ immediate: true }), { capture: true, once: true });
+      box.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: 0, buttons: 1, altKey: e.altKey, ctrlKey: e.ctrlKey }));
+      return;
+    }
+    const onHz = e.target.classList?.contains('section-hitzone');
+    for (const pe of document.querySelectorAll('.section-block > [data-overlay-block="true"]')) {
+      if (pe.parentElement === tSec) continue;
+      const sel = pe.classList.contains('selected') || !!pe.querySelector('.selected');
+      if (!sel && !(onHz && getComputedStyle(pe).clipPath === 'none')) continue;
+      const r = pe.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) continue;
+      e.preventDefault(); e.stopImmediatePropagation();   // preventDefault = 네이티브 끌기 시작 막음
+      const inner = document.elementsFromPoint(e.clientX, e.clientY).find((el) => pe.contains(el)) || pe;
+      const o = { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: 0, metaKey: e.metaKey, altKey: e.altKey, ctrlKey: e.ctrlKey };
+      /* 놓을 때: 진짜 click(다음 섹션 쪽)은 공용 0ms 삼키기로 먹고 다음 틱에 블럭 쪽 click — 끌었으면 bindFloatMoveDrag 의 120ms 삼키기가 그것도 먹는다(옛 끈 뒤 꼴 그대로) */
+      window.addEventListener('mouseup', () => { window.swallowNextClick({ immediate: true }); setTimeout(() => inner.dispatchEvent(new MouseEvent('click', { ...o, detail: 1 })), 0); }, { capture: true, once: true });
+      inner.dispatchEvent(new MouseEvent('mousedown', { ...o, buttons: 1 }));
+      return;
+    }
+  }, true);
 }

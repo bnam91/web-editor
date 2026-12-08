@@ -287,11 +287,12 @@ const _HARNESS_SLICES = Object.freeze({
         ★★«코드»와 ★«문자열»을 ★★못 가른다. ★★실측: ★D0 을 ★처음 돌린 ★그 회차가 ★★이것 ★하나를 ★잡았다
         (★`applyBlockFullBleed → calc`) ⇒ ★★거짓양성이라 ★★여기 ★올린다.
         ⚠️★★대가: ★★정말로 ★`calc` 라는 ★함수를 ★부르게 되면 ★★이 자가 ★★놓친다. ★그럴 ★일이 ★없다고 ★본다.
+     ⒜-2 `min` — ㉠영구. ⒜ 와 같은 꼴(330 Fixed 폭 `min(Npx, calc(…))` 의 CSS 글).
      ⒝ ★★`.` 뒤의 ★메서드(★`el.closest(`) — ★★㉠영구. ★정규식이 ★`[^.\w$]` 로 ★뺀다.
      ⇒ ★★그래서 ★★이 자의 ★「0건」은 ★★«전부»가 ★아니다 — ★★«떠낸 조각이 ★이름으로 ★직접 ★부르는 것»만이다. */
 const _NOT_A_CALLEE = new Set(['if', 'for', 'while', 'switch', 'return', 'typeof', 'catch', 'function',
   'parseInt', 'parseFloat', 'String', 'Number', 'Boolean', 'Array', 'Object', 'Math', 'isNaN', 'isFinite',
-  'calc']);
+  'calc', 'min']);
 /** ★조각 하나가 ★부르는 ★«남의 이름»을 ★뽑는다. ★제 이름과 ★인자는 ★뺀다. */
 function _calleesOf(name, src) {
   const body = src.slice(src.indexOf('{'));
@@ -444,6 +445,44 @@ test('F5 padX 가 바뀌어 다시 켜져도 «원래» max-width 를 덮어쓰�
   applyBlockFullBleed(block);
   applyBlockFullBleed(block);            // padX 변경 등으로 재적용
   assert.equal(block.dataset.fbMaxW, '100%', '두 번째 적용이 «none» 을 원본으로 적어 버렸다');
+});
+
+/* ── ★330 Fixed 폭(data-fb-w · 현빈 11585) — 폭 = min(fbW, 온 폭) · 자리 = 제 정렬대로 온 폭 안 · 마진+폭 = 100% ── */
+test('FW1 data-fb-w 없음 = 옛 온 폭 그대로(옛 문서 바이트) · 있음 = min(fbW, 온 폭)', () => {
+  const a = scene({ innerPadX: 40, blockDataset: { fullBleed: 'true' } }).block;
+  applyBlockFullBleed(a);
+  assert.equal(a.style.width, 'calc(100% + 80px)');
+  assert.equal(a.style.marginLeft, '-40px');
+  const b = scene({ innerPadX: 40, blockDataset: { fullBleed: 'true', fbW: '500' } }).block;
+  applyBlockFullBleed(b);
+  assert.equal(b.style.width, 'min(500px, 100% + 80px)', '상한(온 폭)이 CSS 안에 같이 있어야 한다');
+});
+
+test('FW2 자리 = align-self 대로 — 왼 = 바깥 왼끝(-N) · 오른 = 바깥 오른끝(-N) · 없음/가운데 = 반반', () => {
+  const W = 'min(500px, 100% + 80px)';
+  const L = scene({ innerPadX: 40, blockDataset: { fullBleed: 'true', fbW: '500' }, blockStyle: { alignSelf: 'flex-start' } }).block;
+  applyBlockFullBleed(L);
+  assert.equal(L.style.marginLeft, '-40px');
+  assert.equal(L.style.marginRight, `calc(100% + 40px - ${W})`);
+  const R = scene({ innerPadX: 40, blockDataset: { fullBleed: 'true', fbW: '500' }, blockStyle: { alignSelf: 'flex-end' } }).block;
+  applyBlockFullBleed(R);
+  assert.equal(R.style.marginRight, '-40px');
+  assert.equal(R.style.marginLeft, `calc(100% + 40px - ${W})`);
+  const C = scene({ innerPadX: 40, blockDataset: { fullBleed: 'true', fbW: '500' } }).block;
+  applyBlockFullBleed(C);
+  assert.equal(C.style.marginLeft, `calc((100% - ${W}) / 2)`);
+  assert.equal(C.style.marginRight, C.style.marginLeft);
+});
+
+test('FW3 on 인자(에셋 usePadx) — dataset.fullBleed 없이도 건다 · 끄기는 min 폭도 걷는다', () => {
+  const { block } = scene({ innerPadX: 40, blockDataset: { fbW: '300' } });
+  assert.equal(applyBlockFullBleed(block), 0, '음성대조 — 인자 없이 표식 없으면 끔');
+  assert.equal(applyBlockFullBleed(block, true), 40);
+  assert.equal(block.style.width, 'min(300px, 100% + 80px)');
+  clearBlockFullBleed(block);
+  assert.equal(block.style.width, '');
+  assert.equal(block.style.marginLeft, '');
+  assert.equal(block.dataset.fbW, '300', '끄기 흔적 지우기는 키를 안 지운다(끄는 토글의 몫 — 패딩 0 재적용이 키를 먹으면 안 된다)');
 });
 
 test('F6 사용자가 직접 준 px 폭은 «보존»한다 (calc 만 지운다)', () => {

@@ -581,26 +581,23 @@ test.describe('방사형 에셋 블럭 — 호 모드: 기본 꼴 = 반원 · �
         arcStage: !!b.querySelector(':scope > .rdl-stage--arc'), centers: b.querySelectorAll('.rdl-center').length, dots: b.querySelectorAll('.rdl-cell--dot').length, cells: b.querySelectorAll('.rdl-cell').length };
     }, id);
     // 패널을 이 블럭으로 (다시) 열고 그 버튼의 click 배선을 누른다 — 캔버스 클릭이 부르는 showRadialProperties 그대로. 포인터로 누르지는 않는다.
-    const press = (btnId) => page.evaluate(([blockId, bid]) => {
-      window.showRadialProperties(document.getElementById(blockId));
-      const el = document.getElementById(bid);
-      if (!el) return false;
-      el.click();
-      return true;
-    }, [madeId, btnId]);
+    /* ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변) */
+    const press = async (val) => { await page.evaluate((blockId) => window.showRadialProperties(document.getElementById(blockId)), madeId);
+      if (await page.locator('#rdl-shape').count() !== 1) return false;
+      await page.selectOption('#rdl-shape', val); return true; };
     const made = await page.evaluate((sid) => {
       if (window.deselectAll) window.deselectAll();
       window.selectSection(document.getElementById(sid));
       const r = window.addRadialBlock();   // 삽입 메뉴 「Radial」 이 부르는 꼴 그대로(원 · 261020 전 이름 「Proto: Radial Block」)
-      return (r && r.block) ? { id: r.block.id, head: (document.querySelector('#rdl-shape-group') ? 1 : 0) } : null;
+      return (r && r.block) ? { id: r.block.id, head: (document.querySelector('#rdl-shape') ? 1 : 0) } : null;
     }, CIRCLE_SEC);
     expect(made, '전제: 원 블럭이 만들어졌다').not.toBeNull();
     madeId = made.id;
-    expect(made.head, '전제: 패널이 이 블럭으로 열렸다(모양 버튼 묶음이 있다)').toBe(1);
+    expect(made.head, '전제: 패널이 이 블럭으로 열렸다(모양 드롭다운이 있다)').toBe(1);
     const c0 = await look(made.id);
     expect([c0.shape, c0.marker, c0.labelPos, c0.centerMode, c0.count], '전제: 원 블럭의 기본 모습').toEqual(['circle', 'cell', 'below', 'text', '6']);
 
-    expect(await press('rdl-shape-arc'), '전제: 「호」 버튼이 있다').toBe(true);
+    expect(await press('arc'), '전제: 모양 「호」 고름').toBe(true);
     await expect.poll(async () => (await look(made.id)).arcStage, '호로 바뀌어 다시 그려졌다').toBe(true);
     const a1 = await look(made.id);
     expect([a1.shape, a1.marker, a1.labelPos, a1.centerMode], '호로 처음 바꾸면 점 + 글').toEqual(['arc', 'dot', 'outside', 'none']);
@@ -609,12 +606,12 @@ test.describe('방사형 에셋 블럭 — 호 모드: 기본 꼴 = 반원 · �
     expectHalfCircle(h1, '패널 전환');
 
     // 원으로 돌아가면 원의 모습(그림 칸 · 가운데 글 · 라벨 아래)이 돌아온다
-    expect(await press('rdl-shape-circle'), '전제: 「원」 버튼이 있다').toBe(true);
+    expect(await press('circle'), '전제: 모양 「원」 고름').toBe(true);
     await expect.poll(async () => (await look(made.id)).shape, '원으로 돌아갔다').toBe('circle');
     const c1 = await look(made.id);
     expect([c1.marker, c1.labelPos, c1.centerMode, c1.startDeg, c1.arcStage, c1.centers, c1.dots], '원의 모습이 돌아왔다').toEqual(['cell', 'below', 'text', '-90', false, 1, 0]);
     // 다시 호로 — 한 번 쓴 호의 꼴이 그대로 돌아온다(여전히 반원)
-    expect(await press('rdl-shape-arc'), '전제: 「호」 버튼이 있다(다시)').toBe(true);
+    expect(await press('arc'), '전제: 모양 「호」 고름(다시)').toBe(true);
     await expect.poll(async () => (await look(made.id)).arcStage, '다시 호').toBe(true);
     const a2 = await look(made.id);
     expect([a2.marker, a2.labelPos, a2.centerMode], '호의 모습이 돌아왔다').toEqual(['dot', 'outside', 'none']);

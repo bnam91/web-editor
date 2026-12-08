@@ -1,3 +1,4 @@
+/* ★기대 바뀜(현빈 261123 «온/오프 = 고디터 커스텀 체크 하나» — 옛 켬/끔 라디오 쌍 대체) — 끄기 = 그 체크를 끈다(끔 라디오 없음) */
 /* pad-hint.dom.spec.js — 좌우 패딩 힌트의 «진짜 끝». (2026-09-08 신설)
  *
  * ★왜 필요한가
@@ -83,13 +84,13 @@ async function boot(page) {
 /** 섹션 프로퍼티 패널을 «진짜로» 연다. 슬라이더가 나올 때까지 기다린다. */
 async function openPanel(page, secId) {
   await page.evaluate((id) => window.__open(document.getElementById(id)), secId);
-  await page.waitForSelector('#sec-padx-slider', { state: 'attached' });
+  await page.waitForSelector('#sec-padx-number', { state: 'attached' });   // ★기대 바뀜(표준 Layout · 탑 워커 261125)
 }
 
 /** 진짜 슬라이더에 진짜 input 이벤트를 흘린다(사람이 끄는 것과 같은 경로). */
 async function slide(page, v) {
   await page.evaluate((v) => {
-    const s = document.getElementById('sec-padx-slider');
+    const s = document.getElementById('sec-padx-number');   // ★기대 바뀜(표준 Layout · 탑 워커 261125)
     s.value = String(v);
     s.dispatchEvent(new Event('input', { bubbles: true }));
   }, v);
@@ -115,7 +116,7 @@ test('D1 ★슬라이더를 «진짜로» 움직이면 띠 두께 = 패딩값 (�
 
   /* ★입력이 살아 있다 — 슬라이더가 진짜로 있고, 만지기 전엔 띠가 «없다».
      이 음성대조가 없으면 아래 40px 이 「원래 그랬던 것」과 구별되지 않는다. */
-  expect(await page.locator('#sec-padx-slider').count()).toBe(1);
+  expect(await page.locator('#sec-padx-number').count()).toBe(1);   // ★기대 바뀜(표준 Layout · 탑 워커 261125)
   const before = await bandOf(page, 'sec_1');
   expect(before.on, '만지기 전인데 body 에 gdt-pad-on 이 있다').toBe(false);
   expect(before.left, '만지기 전인데 띠가 있다').toBe('0px');
@@ -344,7 +345,7 @@ test('D7 ★기본은 켜짐 — 저장값이 «없을 때» 체크돼 있고 �
   const st = await page.evaluate(() => ({
     /* ★입력이 살아 있다 — 라디오 «쌍»이 실제로 있나. 0개면 아래 셋이 전부 공회전한다. */
     n: document.querySelectorAll('#page-pad-hint-on').length,
-    nOff: document.querySelectorAll('#page-pad-hint-off').length,
+    nOff: document.querySelectorAll('#page-pad-hint-off').length,   // 옛 끔 라디오 — 이제 0
     stored: localStorage.getItem('gdt.padHint'),
     checked: document.getElementById('page-pad-hint-on').checked,
     readsOn: window.readPadHintOn(),
@@ -358,8 +359,8 @@ test('D7 ★기본은 켜짐 — 저장값이 «없을 때» 체크돼 있고 �
   expect(st.readsOn, '★키가 없는데 readPadHintOn 이 false 다 — 기본이 뒤집혔다').toBe(true);
   expect(st.checked, '★기본인데 체크가 안 돼 있다').toBe(true);
   expect(st.sameSection, '★그리드 가이드와 «다른 절»에 있다').toBe(true);
-  expect(st.type, '★어휘가 라디오가 아니다 (현빈 2026-09-09)').toBe('radio');
-  expect(st.nOff, '★끔 라디오가 없다 — 라디오는 «짝»이 있어야 끌 수 있다').toBe(1);
+  expect(st.type, '★어휘 = 체크(현빈 261123 «온/오프 = 고디터 커스텀 체크 하나» — 옛 «라디오로»(2026-09-09) 결정 대체)').toBe('checkbox');
+  expect(st.nOff, '★옛 끔 라디오가 남았다 — 켬/끔은 체크 하나').toBe(0);
 
   /* 그리고 «실제로» 뜬다 */
   await openPanel(page, 'sec_1');
@@ -382,7 +383,7 @@ test('D8 ★T-off — 꺼 두면 슬라이더를 만져도 «아예» 안 뜬다
 
   /* 진짜 라디오를 진짜로 클릭해서 끈다 — ⛔켬을 다시 누르는 게 아니라 «끔»을 누른다 */
   await openPagePanel(page);
-  await page.click('#page-pad-hint-off');
+  await page.uncheck('#page-pad-hint-on');
   expect(await page.evaluate(() => window.readPadHintOn()), '껐는데 false 로 안 읽힌다').toBe(false);
 
   await openPanel(page, 'sec_1');
@@ -403,7 +404,7 @@ test('D9 ★T-persist — 껐다가 패널을 «다시 열면» 꺼져 있다 (�
   expect(await page.evaluate(() => document.getElementById('page-pad-hint-on').checked),
     '시작 상태가 켜짐이어야 한다').toBe(true);
 
-  await page.click('#page-pad-hint-off');                 // 끈다 (라디오는 «끔 쪽»을 누른다)
+  await page.uncheck('#page-pad-hint-on');                 // 끈다 (라디오는 «끔 쪽»을 누른다)
   const saved = await page.evaluate(() => localStorage.getItem('gdt.padHint'));
   expect(saved, '★저장이 «실제로» 되지 않았다 — 왕복을 잴 수 없다').toBe('{"on":false}');
 
@@ -415,7 +416,7 @@ test('D9 ★T-persist — 껐다가 패널을 «다시 열면» 꺼져 있다 (�
 
   /* ★라디오 고유 성질 — «켬을 다시 눌러도» 안 꺼진다(체크박스였다면 꺼졌다).
      이 줄이 없으면 「끔을 눌러야 꺼진다」가 우연히 맞은 건지 알 수 없다. */
-  await page.click('#page-pad-hint-off');
+  await page.uncheck('#page-pad-hint-on');
   expect(await page.evaluate(() => localStorage.getItem('gdt.padHint')),
     '★꺼진 상태에서 끔을 다시 눌렀더니 값이 바뀌었다').toBe('{"on":false}');
 
@@ -749,5 +750,60 @@ test('D12 ★내보내기가 «도는 동안» gdt-pad-on 이 꺼져 있다 (그
   expect(r.postPad,  '★내보낸 «뒤» gdt-pad-on 이 원복되지 않았다 — finally 가 죽었다').toBe(true);
   expect(r.postGrid, '★내보낸 «뒤» gdt-grid-on 이 원복되지 않았다').toBe(true);
 
+  expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
+});
+
+/* ★321 PAGE-PADDING-VISUAL-HIDDEN-ON-SLIDER-01(현빈 11577 · 0.9.14_t1): 패딩 비주얼 켠 채 «페이지» 패널 좌우 패딩을 만지면 띠가 안 보였다
+   — 섹션·프레임 패딩만 _showPadXHint 를 불렀다. ⇒ 페이지 패딩도 받은 섹션마다 같은 띠(켬/끔 게이트 · 400ms 거두기 그대로).
+   D13 켬 → 페이지 좌우 36 = 두 섹션 띠 36px · D13b 끔 → 페이지 좌우를 만져도 띠 0(게이트 같은 문) */
+async function slidePage(page, v) {
+  await page.evaluate((v) => { const s = document.getElementById('page-padx-number'); s.value = String(v); s.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+}
+test('D13 ★페이지 좌우 패딩을 만지는 «동안» 모든 섹션에 띠(321)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => localStorage.clear());
+  await openPagePanel(page);
+  await page.waitForSelector('#page-padx-number', { state: 'attached' });
+  const before = await bandOf(page, 'sec_1');
+  expect([before.on, before.left], '[음성] 만지기 전 띠 0').toEqual([false, '0px']);
+  await slidePage(page, 36);
+  const a = await bandOf(page, 'sec_1'), b = await bandOf(page, 'sec_2');
+  expect([a.padL, b.padL], '[전제] 페이지 패딩이 두 섹션에 먹음').toEqual(['36px', '36px']);
+  expect([a.on, a.left, a.right, b.left, b.right], '★페이지 패딩 = 섹션마다 띠 36px').toEqual([true, '36px', '36px', '36px', '36px']);
+  expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
+});
+test('D13b ★패딩 비주얼 끔이면 페이지 패딩을 만져도 띠 0(321 · 같은 게이트)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => window.savePadHintOn?.(false));
+  await openPagePanel(page);
+  await page.waitForSelector('#page-padx-number', { state: 'attached' });
+  await slidePage(page, 36);
+  const a = await bandOf(page, 'sec_1');
+  expect([a.padL, a.on, a.left], '★끔 = 패딩만 먹고 띠 0').toEqual(['36px', false, '0px']);
+  expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
+});
+
+/* ★322 PAGE-BULK-PADDING-SKIPS-FIRST-SECTION-01(현빈 11577 · 지디 261201 Figma 기준 «일괄이 덮고 override 지움»):
+   섹션 패딩을 먼저 만진 섹션(inner data-padding-x)은 페이지 일괄 좌우 패딩에서 빠졌다(재현 사본 proj_1796105305117 1번 섹션 = 74).
+   D14 섹션 1 override 74 → 페이지 좌우 30 = 두 섹션 30 · override 지움 · D14b 열기 길(applyPagePadX 직접) = override 존중 그대로 */
+test('D14 ★페이지 일괄 좌우 패딩 = 섹션 override 덮고 지움(322)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => { const i = document.querySelector('#sec_1 .section-inner'); i.dataset.paddingX = '74'; i.style.paddingLeft = '74px'; i.style.paddingRight = '74px'; });
+  await openPagePanel(page);
+  await page.waitForSelector('#page-padx-number', { state: 'attached' });
+  await slidePage(page, 30);
+  const r = await page.evaluate(() => ['sec_1', 'sec_2'].map((id) => { const i = document.querySelector('#' + id + ' .section-inner'); return { pl: getComputedStyle(i).paddingLeft, ov: i.dataset.paddingX ?? null }; }));
+  expect(r, '★두 섹션 = 30 · 섹션 1 override 지움').toEqual([{ pl: '30px', ov: null }, { pl: '30px', ov: null }]);
+  const b1 = await bandOf(page, 'sec_1'), b2 = await bandOf(page, 'sec_2');
+  expect([b1.left, b1.right, b2.left, b2.right], '★띠도 모든 섹션에(옛 override 섹션 포함 · 지디 261201)').toEqual(['30px', '30px', '30px', '30px']);
+  expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
+});
+test('D14b ★열기 길(applyPagePadX) 은 섹션 override 를 그대로 존중(322 범위 밖)', async ({ page }) => {
+  const errs = await boot(page);
+  await page.evaluate(() => { const i = document.querySelector('#sec_1 .section-inner'); i.dataset.paddingX = '74'; i.style.paddingLeft = '74px'; i.style.paddingRight = '74px'; });
+  await openPagePanel(page);
+  await page.evaluate(() => window.applyPagePadX(20));
+  const r = await page.evaluate(() => ['sec_1', 'sec_2'].map((id) => { const i = document.querySelector('#' + id + ' .section-inner'); return { pl: getComputedStyle(i).paddingLeft, ov: i.dataset.paddingX ?? null }; }));
+  expect(r, '★열기 길 = 섹션 1 은 74 그대로').toEqual([{ pl: '74px', ov: '74' }, { pl: '20px', ov: null }]);
   expect(errs, '콘솔 오류가 났다: ' + errs.join(' | ')).toEqual([]);
 });

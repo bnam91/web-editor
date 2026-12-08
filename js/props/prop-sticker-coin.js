@@ -19,6 +19,8 @@
  *   히스토리 = push-after(쓰고 그린 뒤 pushHistory) — glow 절과 같은 규약. 조작 한 번 = 한 칸.
  */
 import { coinLookHTML, wireCoinLook } from './_coin-look.js';
+import { checkHTML } from './_helpers.js';   // check 부품(현빈 261123 · 태양 §2c)
+import { positionSectionHTML } from './_position-section.js';   // 13320 표준 Position 공용(코인 X/Y)
 
 const SEED_MAX = 4294967295;   // uint32 — FxSeed.mulberry32 가 받는 범위
 
@@ -63,22 +65,10 @@ export function coinSections(block) {
   const off = locked ? ' disabled' : '';
   const [x, y] = posOf(block), r = keepRange(block);
   const hint = '섹션 밖으로 나가도 코인의 10% 는 섹션 안에 남는다 · 밖으로 나간 부분은 잘려 보인다';
+  /* 13320 — 옛 제 X/Y 두 칸 사본 → 공용 Position liveXY(블럭 옵션 = 범위·data-block-id·힌트 · id 무변 · 절 상자 id 지킴) */
   const position = `
-    <div id="stk-coin-pos-section">
-      <div class="prop-lhls-row">
-        <div class="prop-lhls-col">
-          <div class="prop-icon-input" title="${hint}">
-            <span class="prop-xy-label">X</span>
-            <input type="number" id="stk-coin-x" data-block-id="${block.id}" step="1" value="${x}"${lim(r, 'minX', 'maxX')} aria-label="X position">
-          </div>
-        </div>
-        <div class="prop-lhls-col">
-          <div class="prop-icon-input" title="${hint}">
-            <span class="prop-xy-label">Y</span>
-            <input type="number" id="stk-coin-y" data-block-id="${block.id}" step="1" value="${y}"${lim(r, 'minY', 'maxY')} aria-label="Y position">
-          </div>
-        </div>
-      </div>
+    <div id="stk-coin-pos-section">${positionSectionHTML({ prefix: 'stk-coin', posEl: null, xy: false, liveXY: { xId: 'stk-coin-x', yId: 'stk-coin-y', x, y, title: hint,
+      xAttrs: ` data-block-id="${block.id}" step="1"${lim(r, 'minX', 'maxX')}`, yAttrs: ` data-block-id="${block.id}" step="1"${lim(r, 'minY', 'maxY')}` } })}
     </div>`;
   const special = `
     <div id="stk-coin-section">
@@ -89,11 +79,8 @@ export function coinSections(block) {
         <input type="number" class="prop-number" id="stk-coin-seed" style="flex:1;min-width:0" min="0" max="${SEED_MAX}" step="1" value="${seed}" aria-label="무늬번호" title="같은 번호 = 같은 각도"${off}>
       </div>
 ${coinLookHTML('stk-coin', lookOf(d))}
-      <div class="prop-row"><span class="prop-label">각도 잠금</span>
-        <label class="prop-toggle" title="켜면 다시뽑기와 무늬번호가 이 코인의 각도를 바꾸지 않는다">
-          <input type="checkbox" id="stk-coin-lock" aria-label="각도 잠금"${locked ? ' checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
+      <div class="prop-row" title="켜면 다시뽑기와 무늬번호가 이 코인의 각도를 바꾸지 않는다">
+        ${checkHTML({ id: 'stk-coin-lock', label: '각도 잠금', checked: locked, attrs: 'aria-label="각도 잠금"' })}
       </div>
     </div>`;
   return { position, special: [['Coin', special]] };

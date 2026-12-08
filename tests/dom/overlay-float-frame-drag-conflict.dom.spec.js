@@ -208,6 +208,7 @@ async function dragRight(page, dx) {
   await page.mouse.move(c.x + dx / 3, c.y);
   await page.mouse.move(c.x + (dx * 2) / 3, c.y);
   await page.mouse.move(c.x + dx, c.y);
+  await page.evaluate(() => { window.__mid = parseFloat(document.getElementById('ss1').style.left) || 0; });   // 180 ⓑ — 놓기 직전(끄는 중) 자리 = 손맛
   await page.mouse.up();
 }
 const stateOf = (page) => page.evaluate(() => {
@@ -221,11 +222,14 @@ const EXPECT_ELASTIC = elastic(DX, HARD_MAX_LEFT); // 탄성(= 현빈 결정대�
 test('F1 ★떠 있는 도형(저장본 모양, position:absolute) — 프레임 드래그가 «비켜간다», 좌표는 탄성값', async ({ page }) => {
   const errs = await boot(page);
   await dragRight(page, DX);
+  const mid = await page.evaluate(() => window.__mid);
   const { left, offsetX } = await stateOf(page);
   expect(errs, `페이지 에러: ${errs.join(' | ')}`).toEqual([]);
-  expect(Math.abs(left - EXPECT_ELASTIC),
-    `탄성값이 아니다: left=${left}, 기대=${EXPECT_ELASTIC}, 하드클램프=${HARD_MAX_LEFT}`).toBeLessThanOrEqual(1.5);
-  expect(left, '섹션 경계(하드클램프)에서 멈췄다 — 프레임 드래그가 좌표를 덮었다').toBeGreaterThan(HARD_MAX_LEFT);
+  // ★기대 바뀜(180 ⓑ 판정 · 지디 261202): 저항 구간은 놓는 순간 커서 자리 · 손맛(탄성값)은 놓기 직전(끄는 중)에서 잼
+  expect(Math.abs(mid - EXPECT_ELASTIC),
+    `끄는 중 탄성값이 아니다: mid=${mid}, 기대=${EXPECT_ELASTIC}, 하드클램프=${HARD_MAX_LEFT}`).toBeLessThanOrEqual(1.5);
+  expect(mid, '끄는 중 섹션 경계(하드클램프)에서 멈췄다 — 프레임 드래그가 좌표를 덮었다').toBeGreaterThan(HARD_MAX_LEFT);
+  expect(Math.abs(left - DX), `놓은 뒤 = 커서 자리(시작 0 + ${DX}): left=${left}`).toBeLessThanOrEqual(1.5);
   /* 두 핸들러가 같은 키를 번갈아 쓰면 style.left 와 dataset.offsetX 가 갈린다(실앱 떨림의 지문). */
   expect(Math.abs(left - offsetX),
     `style.left(${left}) 와 dataset.offsetX(${offsetX}) 가 갈렸다 — 두 핸들러가 번갈아 썼다`).toBeLessThanOrEqual(1);

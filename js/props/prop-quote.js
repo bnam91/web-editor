@@ -36,6 +36,7 @@
 */
 import { propPanel } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 글자색 = 겹 줄(텍스트 F4 와 같은 까닭 글) · VAR·최근 줄·부호 색 = 그대로
 /* ★HTML 이스케이프는 ★정본 하나다 — ⛔제 사본을 만들지 마라
    (tests/unit/name-axes-to-markup X9 가 사본 수를 센다). */
 /* ★정렬 단추는 ★`alignBtn` ★한 곳에서 나온다 — ⛔SVG 를 ★여기 적지 마라
@@ -43,13 +44,20 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-pic
    ★`attrs` 는 ★`data-al` 이다 — ⛔`data-align` 을 ★쓰지 마라: prop-text-wireup-align.js:8 이
      `.prop-align-btn` 을 ★전부 잡아 `dataset.align` ★유무로만 거른다 ⇒ ★엉뚱한 블럭이
      ★조용히 정렬된다. ★prop-modal.js:263~265 가 ★같은 까닭으로 `data-al` 을 쓴다(그 선례를 베꼈다). */
-import { blockHeaderHTML, escHtml as _esc, alignBtn } from './_helpers.js';
+import { blockHeaderHTML, escHtml as _esc, alignBtn, checkHTML, wireKindMenu } from './_helpers.js';
+import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position(prop-cert 와 같은 꼴 · 회전 없음 = 슬라이드 disabled)
 /* ★★Typography 절은 ★정본 ★하나에서 온다 — ⛔글꼴·굵기·크기·줄간격·자간 칸을 ★손으로 만들지 마라
    (`js/props/_typo-section.js` 머리말 · `tests/unit/typo-section-ssot.test.mjs` 가 그 정본을 잠근다).
    ★폰트 ★위젯도 ★같은 벌이다(`_font-picker.js` `wireFontPicker`) — 우리는 ★«적용»만 준다. */
 import { buildTypographySectionHtml } from './_typo-section.js';
-import { strokeSection } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
-import { renderPanel, sec, hintHTML } from './_panel-frame.js';
+import { getSavedTextSelection, withTextSelection, clearTextSelection, applyStyleToRange } from './_text-selection.js';
+import { normalizeDotSpans } from './prop-text-wireup-text-edit.js';   // 372② 점 = 글자마다 span 불변식 한 자(텍스트·모달과 같은 것)   // 372 — 고른 글자 H(모달 rp119 와 같은 길)
+import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
+import { strokeSection, typoVAlignOffHTML } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
+import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 import { wireFontPicker } from './_font-picker.js';
 /* ★1012t1H5 — Fill VAR·최근 줄 / Stroke 절은 텍스트·모달 패널과 «같은 벌»을 부른다(⛔제 사본 0). */
 import { wireColorVarChips, parseColorVarName } from './color-var-chips.js';
@@ -57,9 +65,11 @@ import { wireStrokeSection } from './prop-text-wireup-stroke.js';
 import {
   QUOTE_SHAPES, QUOTE_SHAPE_KEYS, QUOTE_DEFAULTS, QUOTE_LIMITS, clampQuote,
   quoteShapeOf, quoteShapesAll, quoteStrokeOf,
+  quoteIsPlaceholder,   // 372 — 안내문구 글엔 고른 글자 H 안 함
 } from '../blocks/quote-block.js';
 
 const L = QUOTE_LIMITS;
+const V_STACK_WHY = '세로 정렬은 스택에서 쓰지 않습니다 — 부호가 글 위·아래에 차례로 서서 밀 틈이 없습니다. 세로로 밀려면 Marks 의 부호 위치를 쓰세요';
 
 /* ★★⚰️2026-10-12 현빈 1012t1H6 — 「＋ 블럭 넣기 (인용구 밑)」 select(`#qt-kid-add-kind`)를 걷었다.
      ★원문(1012t1H6): 「quote 블럭 : 불필요한 게 우측 프로퍼티에 있음 없애줄 것 ＋ 블럭 넣기 (인용구 밑)… / + 텍스트 / + 제목 / + 이미지 / + 여백」(ref/body.txt).
@@ -91,16 +101,6 @@ const _ICON = `          <svg width="12" height="12" viewBox="0 0 12 12" fill="n
             <path d="M3 8 Q3 4 5 3.5"/><path d="M7 8 Q7 4 9 3.5"/>
           </svg>`;
 
-/** 슬라이더＋숫자 한 쌍 — prop-coupon._pairRow 와 ★같은 꼴. */
-function _pairRow(id, label, val, min, max, step = 1) {
-  return `
-      <div class="prop-row">
-        <span class="prop-label">${_esc(label)}</span>
-        <input type="range" class="prop-slider" id="${id}-slider" min="${min}" max="${max}" step="${step}" value="${val}">
-        <input type="number" class="prop-number" id="${id}-number" min="${min}" max="${max}" step="${step}" value="${val}">
-      </div>`;
-}
-
 /**
  * 인용구 패널을 그린다.
  * @param {HTMLElement} block
@@ -112,6 +112,7 @@ export function showQuoteProperties(block) {
   const layout = block.dataset.layout === 'stack' ? 'stack' : 'inline';
   const markSize = clampQuote(Number(block.dataset.markSize) ?? QUOTE_DEFAULTS.markSize, L.markSize);
   const gap = clampQuote(Number(block.dataset.gap) ?? QUOTE_DEFAULTS.gap, L.gap);
+  const padX = clampQuote(block.dataset.padX ?? 0, L.padX), padY = clampQuote(block.dataset.padY ?? 0, L.padY);   // 156 — 키 없음 = 칸에 0(키는 사람이 만질 때만 생김)
   const fontSize = clampQuote(Number(block.dataset.fontSize) ?? QUOTE_DEFAULTS.fontSize, L.fontSize);
   const markColor = block.dataset.markColor || QUOTE_DEFAULTS.markColor;
   const textColor = block.dataset.textColor || QUOTE_DEFAULTS.textColor;
@@ -139,6 +140,9 @@ export function showQuoteProperties(block) {
   /* ★1012t1H5 — 텍스트블럭과 같은 단추 7 의 나머지 넷. 키 이름 = 단추 이름(dataset 이 진실 · quote-block.js _qtState 가 읽는다) */
   const underline = block.dataset.underline === '1';
   const highlight = block.dataset.highlight === '1';
+  /* 372(현빈 12173③) — 형광펜 켜짐 = 블럭 전체(dataset.highlight) «또는» 고른 글자(textHtml 의 span.tb-hl) */
+  const hlOn = highlight || /class="tb-hl"/.test(block.dataset.textHtml || '');
+  const hlColor = block.dataset.hlColor || getComputedStyle(block).getPropertyValue('--tb-hl-color').trim();
   const dot = block.dataset.dot === '1';
   const glow = block.dataset.glow === '1';
   const stroke = quoteStrokeOf(block);
@@ -171,7 +175,7 @@ export function showQuoteProperties(block) {
   /* ★★⚰️2026-10-17 현빈 1017t1a1 — 1012t1H2 가 「현빈 목록 밖」이라 남겨 둔 두 안내 중 ★하나(부호 y 바로 밑)를 ★이제 지운다.
      ★이번 발주가 ★그 판정을 ★뒤집는다 — 현빈이 이 문구를 ★직접 집어 없애 달라고 했다(ref: 「부호만 위아래로 밀립니다 — 글은 제자리입니다. 한 줄·스택 둘 다 먹습니다.」).
      ★지운 원문(바이트 그대로 — ⛔grep 오염 방지로 class 속성 인용부호는 전각 「"」로 적는다):
-       <div class=”prop-hint” style="padding:2px 8px;line-height:1.5">부호만 위아래로 밀립니다 — <b>글은 제자리</b>입니다. 한 줄·스택 <b>둘 다</b> 먹습니다.</div>
+       <div class="prop-hint" style="padding:2px 8px;line-height:1.5">부호만 위아래로 밀립니다 — <b>글은 제자리</b>입니다. 한 줄·스택 <b>둘 다</b> 먹습니다.</div>
      ★있던 자리: 「부호 y」(`qt-markdy`) 줄 바로 다음, 「간격」(`qt-gap`) 줄 바로 앞.
      ⛔:233(스택 전용 「세로 정렬은 스택에서 쓰지 않습니다…」)은 ★그대로 남는다 — 현빈이 이번에 집은 것은 ★이 문구 하나뿐이다.
      ★되살리는 법: 위 원문 그 줄을 `qt-markdy` pairRow 다음에 그대로 되돌려라. */
@@ -201,6 +205,10 @@ export function showQuoteProperties(block) {
 
   /* ★U2(right-panel-unify) — 절은 틀이 그린다(_panel-frame.js). 옛 「인용구(쉼표)」 한 절을 소유대로 갈랐다:
      부호 모양·크기·y·켜기 = special 「Marks」 · 간격·꼴·정렬 = Layout · 부호 색 = Fill(글자색 옆). id·data-* 는 그대로. */
+  /* 세로 정렬 = inline 에서만 먹는다(stack 은 1열×3행이라 밀 틈이 없다 · 실측은 quote-block.js QUOTE_DEFAULTS.vAlign 머리말).
+     stack 에서는 줄을 «disabled + 까닭 title» 로 보인다(옛 prop-hint 문장 자리 · 표준 128 · 흐름 X/Y 6-2 와 같은 꼴). */
+  const vOff = layout === 'stack';
+  const vDis = vOff ? { disabled: '', 'aria-disabled': 'true' } : {};
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: _ICON,
@@ -208,13 +216,52 @@ export function showQuoteProperties(block) {
       defaultName: 'Quote',
       crumb: window.getBlockBreadcrumb ? window.getBlockBreadcrumb(block) : '',
       id: block.id,
+      kinds: [{ k: 'text', label: 'Text' }, { k: 'quote', label: 'Quote', on: true }],   // ★117 — 종류 바꾸기 = 머리 이름 메뉴(옛 Type 절 #qt-to-text 단추 · 시안 22)
     }),
     sections: [
-      /* ★1017t1m1ⓑ — 텍스트 블럭 Type 절의 「Quote」(#txt-to-quote)의 «되돌림». */
-      sec('kind', `
-      <button class="prop-type-btn" id="qt-to-text" title="텍스트 블럭으로 되돌리기 — 인용 부호·꾸밈은 사라집니다">Text</button>`, { id: 'qt-type-section' }),
-      sec('layout', `
-${_pairRow('qt-gap', '간격', gap, L.gap.min, L.gap.max)}
+      sec('position', positionSectionHTML({ prefix: 'qt', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'qt', ialId: 'qt-float-toggle', ialOn: isFloat(block), rotCan: false }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
+      /* ★117 — 옛 Type 절(#qt-type-section · 「Text」 되돌림 단추 하나뿐) 걷음 → 머리 이름 메뉴 «Text» */
+      sec('layout', `   <!-- ★C7 ② layout_v1.30(현빈 13264 · 13262 · v1.29 «담는 블럭만 정렬 줄») — 인용구 Layout = Gap 만 · 세로 정렬은 블럭 자리가 아니라 부호·글 안쪽 정렬 → Marks(Component) «꼴» 밑(12829 · id·data-qv·배선 그대로 · 자리만) -->
+      ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
+`),
+      sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max, indivNA: '인용구는 왼·오른·위·아래 패딩을 따로 못 정해요' })),   // 366 L ㉠ — Individual padding 흐림   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
+      sec('appearance', appearanceSectionHTML({ prefix: 'qt', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'qt' }) }),   // A4 Opacity 만(모서리 없음)
+      sec('typography', buildTypographySectionHtml({
+        p: 'qt-typo', bare: true, fontLabel: false,   // 366 T — «Font» 라벨 글 걷음(typography_v1.3 · 이름 = 고르개 aria-label·title)
+        font: fontFamily, weight: String(weight), size: fontSize,
+        isBold: bold, isItalic: italic, isStrike: strike,
+        /* ★1012t1H5 현빈 「[B I S] 이것도 왜이리 적니?」 ⇒ 텍스트블럭과 같은 7개(B I U S H 점 글로우).
+           ★단추만 켠다 — 색·높이·크기·세기 «옵션 칸»(show*Opts)은 안 켠다: 그 칸의 배선은 텍스트 글자칸(부분 span) 전제라
+             인용구 dataset 모델로 옮기는 일은 따로다(⛔칸만 떠서 「눌리는데 안 먹는」 것을 만들지 않는다). 그리는 값 = CSS 기본값. */
+        isUnderline: underline, showUnderline: true,
+        isHighlight: hlOn, showHighlight: true,
+        /* 372 — 형광펜 색·바 높이·획 위치 칸(텍스트블럭과 같은 칸 · 값 = dataset hlColor·hlH·hlY → quote-block.js 가 --tb-hl-* 로 그림) */
+        showHighlightOpts: true, hlH: block.dataset.hlH ?? 100, hlY: block.dataset.hlY ?? 0,
+        hlColorHtml: colorFieldHTML({ idPrefix: 'qt-typo-hl-color', hex: _swatchHex(hlColor, hlColor), alpha: parseAlphaFromColor(hlColor) || 100 }),
+        isDot: dot, showDots: true,
+        isGlow: glow, showGlow: true,
+        lh: lineHeight, ls: letterSpacing,
+        /* ★범위는 ★리터럴이 ★아니다 — `QUOTE_LIMITS` ★한 표에서 온다(이 파일 머리말의 그 규약) */
+        sizeMin: L.fontSize.min, sizeMax: L.fontSize.max,
+      }) + `
+      <span class="prop-field-label" style="margin-top: var(--ui-space-1_5)">Text alignment</span>
+      <div class="prop-row" data-typo-align="" style="gap: var(--ui-space-1_5)"><div class="prop-align-group" id="qt-align-group" role="group" aria-label="Text align" style="flex-wrap: nowrap">
+          ${alignBtn('object-h', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: align === 'left',   style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'left' } })}
+          ${alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'center' } })}
+          ${alignBtn('object-h', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'right' } })}</div>
+          ${typoVAlignOffHTML()}</div>`, { std: true, fold: 'open' }),   // ★366 T(지디 12601 덧 · R8 + Q2) — 인용구 가로 정렬 = 글 블럭처럼 Typography 맨 아래 «Text alignment» 줄(id·data-al·배선 그대로 · 자리만) · 409 ⑤ 표준 꼴(지디 · data-std-form) · 366 T 머리 끝 공용 접기(처음 열림 · typography_v1.10)
+      sec('fill', `
+      ${fillSectionHTML({ prefix: 'qt-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
+        /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = 부위 색 줄(표준 128 · 슬롯 아래) */
+        slotsBelow: `
+        <div class="cv-chips" id="qt-textcol-chips" hidden></div>
+        <div class="prop-color-row"><span class="prop-label">부호 색</span>${colorFieldHTML({ idPrefix: 'qt-markcol', hex: _swatchHex(markColor, QUOTE_DEFAULTS.markColor), alpha: parseAlphaFromColor(markColor) })}</div>` })}
+`, { fold: 'open' }),   // 366 F ① 공용 접기(48ae1cdfd · UI 만) · 줄 끝 눈·− = data-std-form
+      strokeSection({
+        p: 'qt', stroke, fold: compTabInScope(block),
+        colorHtml: colorFieldHTML({ idPrefix: 'qt-stroke-color', hex: _swatchHex(stroke.color, '#000000'), alpha: parseAlphaFromColor(stroke.color) || 100 }),
+      }),
+      sec('special', `   <!-- ★366 L(현빈 12601 · 지디·탑) — «꼴(한 줄/스택)» = 인용구에만 있는 칸 → Layout 에서 Component(Marks) 맨 위로 · id·data-qt-layout·저장 키 layout 그대로 · 자리만 -->
       <div class="prop-row">
         <span class="prop-label">꼴</span>
         <div class="prop-type-group" id="qt-layout-group">
@@ -222,72 +269,25 @@ ${_pairRow('qt-gap', '간격', gap, L.gap.min, L.gap.max)}
           <button class="prop-type-btn${layout === 'stack' ? ' active' : ''}" data-qt-layout="stack">스택</button>
         </div>
       </div>
-      <!-- 1012t1H4 — 「정렬」 아이콘은 바로 밑 「세로 정렬」과 같은 꼴('object-h' ↔ 'object-v'). -->
+      ${/* 13262 ⓑ — 반 칸에 단추 셋이 2+1 로 꺾이던 것 = layout_v1.16 꼴(아래 Text alignment 줄과 같은 min-width 0 · flex 1 1 0 · 새 px 0) */ ''}${layoutAlignHTML({
+        v: { id: 'qt-valign-group', title: vOff ? V_STACK_WHY : '', html: `
+          ${alignBtn('object-v', 'top',    { label: '위쪽 정렬',          title: vOff ? V_STACK_WHY : '위쪽 정렬',          active: !vOff && vAlign === 'top',    style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'top', ...vDis } })}
+          ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: vOff ? V_STACK_WHY : '가운데 정렬 (수직)', active: !vOff && vAlign === 'middle', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'middle', ...vDis } })}
+          ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: vOff ? V_STACK_WHY : '아래쪽 정렬',        active: !vOff && vAlign === 'bottom', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
+      })}
+      <span class="prop-field-label">모양</span>
       <div class="prop-row">
-        <span class="prop-label">정렬</span>
-        <div class="prop-align-group" id="qt-align-group">
-          ${alignBtn('object-h', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: align === 'left',   attrs: { 'data-al': 'left' } })}
-          ${alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-al': 'center' } })}
-          ${alignBtn('object-h', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  attrs: { 'data-al': 'right' } })}
-        </div>
-      </div>
-${layout === 'inline' ? `
-      <div class="prop-row">
-        <span class="prop-label">세로 정렬</span>
-        <div class="prop-align-group" id="qt-valign-group">
-          ${alignBtn('object-v', 'top',    { label: '위쪽 정렬',          title: '위쪽 정렬',          active: vAlign === 'top',    attrs: { 'data-qv': 'top' } })}
-          ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: '가운데 정렬 (수직)', active: vAlign === 'middle', attrs: { 'data-qv': 'middle' } })}
-          ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: '아래쪽 정렬',        active: vAlign === 'bottom', attrs: { 'data-qv': 'bottom' } })}
-        </div>
-      </div>` : `
-      ${hintHTML('<b>세로 정렬</b>은 스택에서 쓰지 않습니다 — 축이 돌아 부호가 글 <b>위·아래</b>에 차례로 서므로 밀 틈이 없습니다. 세로로 밀려면 <b>Marks</b> 의 <b>부호 y</b>를 쓰세요.')}`}`),
-      sec('typography', buildTypographySectionHtml({
-        p: 'qt-typo', bare: true,
-        font: fontFamily, weight: String(weight), size: fontSize,
-        isBold: bold, isItalic: italic, isStrike: strike,
-        /* ★1012t1H5 현빈 「[B I S] 이것도 왜이리 적니?」 ⇒ 텍스트블럭과 같은 7개(B I U S H 점 글로우).
-           ★단추만 켠다 — 색·높이·크기·세기 «옵션 칸»(show*Opts)은 안 켠다: 그 칸의 배선은 텍스트 글자칸(부분 span) 전제라
-             인용구 dataset 모델로 옮기는 일은 따로다(⛔칸만 떠서 「눌리는데 안 먹는」 것을 만들지 않는다). 그리는 값 = CSS 기본값. */
-        isUnderline: underline, showUnderline: true,
-        isHighlight: highlight, showHighlight: true,
-        isDot: dot, showDots: true,
-        isGlow: glow, showGlow: true,
-        lh: lineHeight, ls: letterSpacing,
-        /* ★범위는 ★리터럴이 ★아니다 — `QUOTE_LIMITS` ★한 표에서 온다(이 파일 머리말의 그 규약) */
-        sizeMin: L.fontSize.min, sizeMax: L.fontSize.max,
-      })),
-      sec('fill', `
-      <div class="prop-color-row">
-        <span class="prop-label">글자색</span>
-        ${colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) })}
-      </div>
-      <!-- 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다(텍스트·모달 패널과 같은 벌) -->
-      <div class="cv-chips" id="qt-textcol-chips" hidden></div>
-      <div class="prop-row">
-        <span class="prop-label">부호 색</span>
-        ${colorFieldHTML({ idPrefix: 'qt-markcol', hex: _swatchHex(markColor, QUOTE_DEFAULTS.markColor), alpha: parseAlphaFromColor(markColor) })}
-      </div>`),
-      strokeSection({
-        p: 'qt', stroke,
-        colorHtml: colorFieldHTML({ idPrefix: 'qt-stroke-color', hex: _swatchHex(stroke.color, '#000000'), alpha: parseAlphaFromColor(stroke.color) || 100 }),
-      }),
-      sec('special', `
-      <div class="prop-row" style="align-items:flex-start">
-        <span class="prop-label">모양</span>
         <div class="prop-align-group" id="qt-shape-group">${shapeBtns}</div>
       </div>
-${_pairRow('qt-marksize', '부호 크기', markSize, L.markSize.min, L.markSize.max)}
-${_pairRow('qt-markdy', '부호 y', markDy, L.markDy.min, L.markDy.max)}
+${layoutSlotNumberHTML({ id: 'qt-marksize-number', label: '부호 크기', value: markSize, min: L.markSize.min, max: L.markSize.max })}
+${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: markDy, min: L.markDy.min, max: L.markDy.max })}
       <div class="prop-row">
         <span class="prop-label">부호 켜기</span>
-        <label class="prop-none-check" title="앞쪽 부호를 보일지">
-          <input type="checkbox" id="qt-pre-on"${preOn ? ' checked' : ''} aria-label="앞 부호"> 앞
-        </label>
-        <label class="prop-none-check" title="뒤쪽 부호를 보일지">
-          <input type="checkbox" id="qt-post-on"${postOn ? ' checked' : ''} aria-label="뒤 부호"> 뒤
-        </label>
+        ${checkHTML({ id: 'qt-pre-on', label: '앞', checked: preOn, attrs: 'title="앞쪽 부호를 보일지"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${checkHTML({ id: 'qt-post-on', label: '뒤', checked: postOn, attrs: 'title="뒤쪽 부호를 보일지"' })}
       </div>`, { title: 'Marks', id: 'qt-marks-section' }),
     ],
+    panel: 'quote',   // ★C7 ② layout_v1.30(현빈 13264) — Layout 묶음 = Padding → Gap(_section-spec 예외표 quote · itext 와 같은 꼴)
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
@@ -301,7 +301,7 @@ ${_pairRow('qt-markdy', '부호 y', markDy, L.markDy.min, L.markDy.max)}
      ★이력 = push-before(그쪽과 같은 규약 · 블럭을 갈아끼우는 구조 전환).
      ★글은 dataset.text 그대로(줄바꿈 유지) · 비었으면(안내문구 중) 새 텍스트 블럭도 안내문구로 둔다.
      ★잃는 것 — 부호·부호 색·간격·글자 꾸밈(인용구 전용 dataset) ⇒ 토스트로 알린다(⌘Z 로 복구). */
-  document.getElementById('qt-to-text')?.addEventListener('click', () => {
+  wireKindMenu(propPanel, (k) => { if (k !== 'text') return;   // ★117 — 누르는 자리 = 머리 이름 메뉴 «Text»(몸 그대로)
     const raw = String(block.dataset.text ?? '');
     const text = raw.trim() === '' ? '' : raw.replace(/\r\n?/g, '\n');   /* 비었으면 = 안내문구 중(quote-block.js 의 같은 판정) */
     if (typeof window.makeTextBlock !== 'function' || typeof window._makeTextFrame !== 'function') return;
@@ -320,24 +320,14 @@ ${_pairRow('qt-markdy', '부호 y', markDy, L.markDy.min, L.markDy.max)}
     window.showToast?.('인용 부호·꾸밈이 사라졌습니다 — ⌘Z 로 되돌릴 수 있습니다');
   });
 
-  // ── 슬라이더 + 숫자 «쌍» ──
-  const wireNum = (id, key, min, max) => {
-    const s = document.getElementById(`${id}-slider`);
-    const n = document.getElementById(`${id}-number`);
-    if (!s || !n) return;
-    const apply = (val) => {
-      const x = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
-      block.dataset[key] = String(x);
-      rerender();
-      s.value = x; n.value = x;
-    };
-    s.addEventListener('input', () => apply(parseInt(s.value, 10)));
-    s.addEventListener('change', commit);
-    n.addEventListener('change', () => { apply(parseInt(n.value, 10)); commit(); });
-  };
-  wireNum('qt-marksize', 'markSize', L.markSize.min, L.markSize.max);
-  wireNum('qt-markdy', 'markDy', L.markDy.min, L.markDy.max);
-  wireNum('qt-gap', 'gap', L.gap.min, L.gap.max);
+  // ── Marks 숫자 칸 = 표준 슬롯(옛 슬라이더＋숫자 쌍 걷음 · 숫자 칸 id·키·범위·이력 무변 · 표준 128) ──
+  for (const [numberId, key, lim] of [['qt-marksize-number', 'markSize', L.markSize], ['qt-markdy-number', 'markDy', L.markDy]])
+    wireLayoutSection({ commit, w: { numberId, min: lim.min, max: lim.max, apply: (v) => { block.dataset[key] = String(v); rerender(); } } });
+  /* 간격 = 표준 Layout 슬롯(부품 배선: input = 범위 안이면 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 옛 값 · 라벨 끌기) */
+  wireLayoutSection({ commit, w: { numberId: 'qt-gap-number', min: L.gap.min, max: L.gap.max, apply: (v) => { block.dataset.gap = String(v); rerender(); } } });
+  wireLayoutSection({ commit, w: { numberId: 'qt-padx-number', min: L.padX.min, max: L.padX.max, apply: (v) => { block.dataset.padX = String(v); rerender(); } } });   // 156 — 좌우
+  wireLayoutSection({ commit, w: { numberId: 'qt-pady-number', min: L.padY.min, max: L.padY.max, apply: (v) => { block.dataset.padY = String(v); rerender(); } } });   // 156 — 상하
+  wireAppearanceSection({ op: { numberId: 'qt-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit } });   // A4 — 계약(갈래 E) 없으면 그리기 0
 
   /* ── ★★Typography 절 ★배선 (현빈 `1010t2c1-②`) ─────────────────────────────────
      ★마크업은 ★정본(`_typo-section.js`)이 낸다 · ★«적용»은 ★여기서 준다 — ★모달과 ★같은 가름
@@ -361,6 +351,7 @@ ${_pairRow('qt-markdy', '부호 y', markDy, L.markDy.min, L.markDy.max)}
 
   /* 굵기 select — ★`weight` ★그 키에 쓴다(⛔`fontWeight` 라는 둘째 키를 만들지 않는다) */
   document.getElementById('qt-typo-font-weight')?.addEventListener('change', (e) => {
+    if (_qtPartial((r, h) => applyStyleToRange(r, h, 'fontWeight', e.target.value))) { commit(); return; }   // 372② 고른 글자만
     setDs('weight', e.target.value); commit();
   });
 
@@ -371,7 +362,9 @@ ${_pairRow('qt-markdy', '부호 y', markDy, L.markDy.min, L.markDy.max)}
   const _fsNum = document.getElementById('qt-typo-size-number');
   _fsNum?.addEventListener('change', () => {
     const x = clampQuote(parseInt(_fsNum.value, 10), L.fontSize);
-    _fsNum.value = x; setDs('fontSize', x); commit();
+    _fsNum.value = x;
+    if (_qtPartial((r, h) => applyStyleToRange(r, h, 'fontSize', x + 'px'))) { commit(); return; }   // 372② 고른 글자만(모달 rp119 크기와 같은 길)
+    setDs('fontSize', x); commit();
   });
 
   /* B / I / S — ⚠️★블럭 ★«전체»에만 걸린다. ★글은 `textContent` 평문으로 dataset 에 사니
@@ -381,15 +374,95 @@ ${_pairRow('qt-markdy', '부호 y', markDy, L.markDy.min, L.markDy.max)}
      (B/I/S 와 같은 한계 그대로 — 글 전체에 걸린다). 그리는 자 = quote-block.js _qtTypoCss(밑줄) · _lineFx(H·점·글로우). */
   for (const [id, key] of [['qt-typo-bold-btn', 'bold'], ['qt-typo-italic-btn', 'italic'],
                            ['qt-typo-underline-btn', 'underline'], ['qt-typo-strike-btn', 'strike'],
-                           ['qt-typo-highlight-btn', 'highlight'], ['qt-typo-dot-btn', 'dot'],
+                           ['qt-typo-dot-btn', 'dot'],
                            ['qt-typo-glow-btn', 'glow']]) {
     const btn = document.getElementById(id);
     btn?.addEventListener('click', () => {
+      if (_qtPartialFx(key)) { commit(); return; }   // 372② 고른 글자가 있으면 그 글자만(텍스트블럭 부분 갈래와 같은 기전) · 블럭 전체 dataset 무변
       const next = block.dataset[key] !== '1';
       btn.classList.toggle('active', next);
       btn.setAttribute('aria-pressed', next ? 'true' : 'false');
       setDs(key, next ? '1' : null); commit();
     });
+  }
+
+  /* ── 372(현빈 12173③ «부분 선택영역만 안먹네 … 바높이나 획위치 조절») — H = 모달 rp119 와 같은 길 ──
+     고른 글자(인용구 글 편집 중 저장 선택)가 있으면 그 글자만 span.tb-hl 로 두르고 textHtml 로 커밋 ·
+     없으면 켜고 끄기 = 블럭 전체(dataset.highlight) · 끌 때는 고른 글자 획도 같이 걷는다(단추 하나가 «형광펜 있음»을 보이므로). */
+  const _qtSel = () => { const x = getSavedTextSelection(block); return (x && x.host.classList.contains('tb-qt-body') && !quoteIsPlaceholder(block)) ? x : null; };
+  const _qtCommitHtml = (host) => {
+    const html = sanitizeRichTextHtml(host.innerHTML, window.QUOTE_RICH_TEXT_OPTS);
+    window.commitQuoteText?.(block, block.dataset.text || '', richTextHasFormatting(html, window.QUOTE_RICH_TEXT_OPTS) ? html : '');
+  };
+  /* 372②(탑 «다른 서식도 … 다른 칸만») — 고른 글자가 있으면 fn(range, host) 로 그 글자만 → textHtml 커밋 → 다시 그림 · 없으면 false(블럭 전체 갈래) */
+  const _qtPartial = (fn) => {
+    if (!_qtSel()) return false;
+    withTextSelection((range, host) => {
+      const out = fn(range, host);
+      /* 다시 그린 뒤 되찾은 범위는 앞 글자 노드 «끝»에서 시작해 옛 span 을 반만 걸친다 ⇒ extractContents 가 빈 껍데기 span 을 남긴다(글자색 hex 2회째 실측) · 글자 없는 span 은 그림이 없으니 걷음 */
+      host.querySelectorAll("span").forEach((sp) => { if (!sp.textContent) sp.remove(); });
+      _qtCommitHtml(host); return out;
+    }, { within: block });
+    rerender(); return true;
+  };
+  /* B/I/U/S = execCommand(텍스트블럭 applyExecCmd 와 같은 꼴) · 점 = 글자 노드마다 두르고 normalizeDotSpans 가 한 글자 한 span·자리번호 · 글로우 = span 하나(옛 tb-glow 걷고) */
+  const QT_EXEC = { bold: 'bold', italic: 'italic', underline: 'underline', strike: 'strikeThrough' };
+  const _qtPartialFx = (key) => _qtPartial((range, host) => {
+    if (QT_EXEC[key]) {
+      const was = host.contentEditable; host.contentEditable = 'true'; host.focus();
+      const s = getSelection(); s.removeAllRanges(); s.addRange(range);
+      document.execCommand(QT_EXEC[key], false, null);
+      host.contentEditable = was; return null;
+    }
+    const cls = key === 'dot' ? 'tb-dot' : 'tb-glow';
+    const frag = range.extractContents();
+    frag.querySelectorAll('span.' + cls).forEach((sp) => sp.replaceWith(...sp.childNodes));
+    if (key === 'dot') {
+      const tn = []; const w = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) tn.push(n);
+      for (const n of tn) { const sp = document.createElement('span'); sp.className = cls; n.replaceWith(sp); sp.appendChild(n); }
+      range.insertNode(frag); normalizeDotSpans(host);
+    } else { const sp = document.createElement('span'); sp.className = cls; sp.appendChild(frag); range.insertNode(sp); }
+    clearTextSelection(); return null;
+  });
+  const HL_OPT_ROWS = ['qt-typo-hl-color-row', 'qt-typo-hl-h-row', 'qt-typo-hl-y-row'];
+  const _hlRows = (on) => { for (const k of HL_OPT_ROWS) { const e = document.getElementById(k); if (e) e.style.display = on ? 'flex' : 'none'; } };
+  document.getElementById('qt-typo-hl-code-row')?.remove();   // 372 — 스타일 번호 줄은 텍스트블럭 배선(인용구엔 없음) ⇒ 안 눌리는 칸을 세우지 않는다
+  const hlBtn = document.getElementById('qt-typo-highlight-btn');
+  hlBtn?.addEventListener('click', () => {
+    const x = _qtSel();
+    let on;
+    if (x) {
+      withTextSelection((range, host) => {
+        const sp = document.createElement('span'); sp.className = 'tb-hl';
+        try { range.surroundContents(sp); } catch (_) { sp.appendChild(range.extractContents()); range.insertNode(sp); }
+        _qtCommitHtml(host); return null;
+      }, { within: block });
+      clearTextSelection(); on = true;
+    } else {
+      on = !(block.dataset.highlight === '1' || /class="tb-hl"/.test(block.dataset.textHtml || ''));
+      if (on) block.dataset.highlight = '1';
+      else {
+        delete block.dataset.highlight;
+        const t = document.createElement('div'); t.innerHTML = block.dataset.textHtml || '';
+        t.querySelectorAll('span.tb-hl').forEach((sp) => sp.replaceWith(...sp.childNodes));
+        const h = sanitizeRichTextHtml(t.innerHTML, window.QUOTE_RICH_TEXT_OPTS);
+        window.commitQuoteText?.(block, block.dataset.text || '', richTextHasFormatting(h, window.QUOTE_RICH_TEXT_OPTS) ? h : '');
+      }
+    }
+    hlBtn.classList.toggle('active', on);
+    hlBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    _hlRows(on);
+    rerender(); commit();
+  });
+  /* 형광펜 색 · 바 높이(%) · 획 위치(px) — 슬라이더·숫자칸이 같은 값 · input = 그림만 · change = 저장 한 번 */
+  wireColorField('qt-typo-hl-color', { initialAlpha: 100, onApply: (c) => { block.dataset.hlColor = c; rerender(); }, onCommit: commit });
+  for (const [rid, nid, key, lim] of [['qt-typo-hl-h', 'qt-typo-hl-h-num', 'hlH', QUOTE_LIMITS.hlH], ['qt-typo-hl-y', 'qt-typo-hl-y-num', 'hlY', QUOTE_LIMITS.hlY]]) {
+    const r = document.getElementById(rid), n = document.getElementById(nid);
+    if (!r || !n) continue;
+    const sync = (v, save) => { const x = clampQuote(parseInt(v, 10), lim); r.value = n.value = String(x); block.dataset[key] = String(x); rerender(); if (save) commit(); };
+    r.addEventListener('input', () => sync(r.value, false)); r.addEventListener('change', () => sync(r.value, true));
+    n.addEventListener('input', () => { if (n.value !== '' && n.value !== '-') sync(n.value, false); }); n.addEventListener('change', () => sync(n.value, true));
   }
 
   // 줄간격 / 자간 — ★범위는 ★칸의 min/max 그대로(_typo-section 이 낸 그 수)
@@ -409,7 +482,10 @@ ${_pairRow('qt-markdy', '부호 y', markDy, L.markDy.min, L.markDy.max)}
     if (!document.getElementById(`${prefix}-color`)) return;
     wireColorField(prefix, {
       initialAlpha: parseAlphaFromColor(block.dataset[key] || ''),
-      onApply: (c) => { block.dataset[key] = c; rerender(); },
+      onApply: (c) => {
+        if (key === 'textColor' && _qtPartial((r, h) => applyStyleToRange(r, h, 'color', c))) return;   // 372② 글자색 = 고른 글자만(같은 span 을 다시 씀 · 커밋은 onCommit)
+        block.dataset[key] = c; rerender();
+      },
       onCommit: commit,
     });
   };
@@ -556,6 +632,8 @@ ${_pairRow('qt-markdy', '부호 y', markDy, L.markDy.min, L.markDy.max)}
 
   /* ★★⚰️2026-10-11 — ★«글» 배선(`qt-text` change)이 ★여기 있었다. ★걷은 까닭·되살리는 법은
      ★이 함수 ★위쪽의 ★⚰️ 주석 ★한 자리에 ★모아 뒀다(⛔까닭을 ★두 곳에 ★적지 않는다). */
+  wireFloatToggle({ block, buttonId: 'qt-float-toggle', rerender: () => { showQuoteProperties(block); window.showHandlesFor?.(block); } });   // 234 IAL
+  wireFloatPosition({ block, xId: 'qt-x-number', yId: 'qt-y-number' });
 }
 
 window.showQuoteProperties = showQuoteProperties;

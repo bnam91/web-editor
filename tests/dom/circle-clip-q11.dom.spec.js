@@ -102,7 +102,7 @@ async function pngLayer(page) {
 }
 async function htmlShip(page, context) {
   const body = await page.evaluate(async () => { const OB = window.Blob, oc = HTMLAnchorElement.prototype.click; let b = null; HTMLAnchorElement.prototype.click = function () {};
-    window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); }; try { await window.exportHTMLFile(); } catch (e) { b = 'THREW:' + (e && e.message); } window.Blob = OB; HTMLAnchorElement.prototype.click = oc; return b; });
+    window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); }; try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } catch (e) { b = 'THREW:' + (e && e.message); } window.Blob = OB; HTMLAnchorElement.prototype.click = oc; return b; });
   expect(String(body).startsWith('THREW'), '내보내기가 던졌다: ' + String(body).slice(0, 200)).toBe(false);
   const p2 = await context.newPage(); await p2.route('**/*', (r) => r.fulfill({ contentType: 'text/html', body })); await p2.goto('http://export.q11.test/x.html');
   const r = await p2.evaluate((src) => new Function('return ' + src)()(document), overflows.toString()); await p2.close(); return r;
@@ -224,7 +224,7 @@ test('Q7 테두리 준 서클 끔 — 테두리 자리 = 테두리색 · 원 밖
   const errs = await scene(page);
   await installCdpCapture(page);
   await page.evaluate(OPEN.icb); await until(page, () => !!document.querySelector('#icb-border-select'));
-  await page.selectOption('#icb-border-select', 'solid');
+  await page.click('#panel-right label:has(#icb-stroke-on)');   // ★전제 바뀜(현빈 261123 표준 Stroke 부품 · 8910 strokestd2 4): 새 서클 = 테두리 없음 → 몸(스타일 select 포함) 숨김 · 사람은 머리 ＋ 로 켬 = 실선(옛 select «실선» 고르기와 같은 값 · 아래 전제 줄이 잰다)
   await until(page, () => document.querySelector('#iQ .icb-circle')?.dataset.border === 'solid');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('#iQ .icb-circle')).borderLeftWidth), '[전제] 테두리 3px').toBe('3px');
   const onLive = await ringLive(page), onPng = await ringPng(page);

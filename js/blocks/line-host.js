@@ -643,16 +643,18 @@ export function lnClickAddr(block, target, wasSole) {
 }
 
 /* ══ 패널 — 텍스트 패널(버블)·챗 패널에 «같은» 줄 절을 얹는다 ═══════════════════ */
-function _insertAfterHeader(html) {
+function _insertAfterHeader(html, block) {
   const panel = document.querySelector('#panel-right .panel-body');
   const head = panel && panel.querySelector('.prop-section');
+  /* 13113(현빈 · 탑) — 말풍선 줄 절 = Component 쪽(special:Bubble 몸 맨 앞) · Bubble 절 없으면 옛 자리(머리 뒤) · 챗·비교·laurel·카드 = 옛 자리 */
+  const bub = block?.classList?.contains('speech-bubble-block') ? panel?.querySelector('#txt-bubble-section > .prop-sec-body') : null;
   if (!head) return null;
   const tmp = document.createElement('div');
   tmp.innerHTML = html;
   const box = document.createElement('div');
   box.id = 'ln-line-panel';
   while (tmp.firstChild) box.appendChild(tmp.firstChild);
-  head.after(box);
+  if (bub) bub.prepend(box); else head.after(box);
   return box;
 }
 function _mountLineUi(block, host, addr, { synthetic = false } = {}) {
@@ -666,7 +668,9 @@ function _mountLineUi(block, host, addr, { synthetic = false } = {}) {
     + (anyHit && anyHit.li !== null ? grdLineUi.lineSectionHtml(anyHit, block, host) : '')
     + (img ? grdLineUi.imageSectionHtml(anyHit, block, host) : '')
     + (hit ? grdLineUi.typoSectionsHtml(hit, block) : '');
-  if (!_insertAfterHeader(html)) return;
+  if (!_insertAfterHeader(html, block)) return;
+  const lbl = document.querySelector('#panel-right .prop-block-label');
+  if (lbl) lbl.title = anyHit ? '' : host.noHitHint || '';   // 공용 S7 — 옛 noHit 힌트 줄 → 이름줄 title(같은 문장)
   if (cur) grdLineUi.wireLineBar(block, cur, host);
   if (cur && cur.li !== null) grdLineUi.wireLineSection(block, cur, host);
   if (img) grdLineUi.wireImageSection(block, cur, host);
@@ -688,11 +692,16 @@ function _hideBlockTypo() {
   const hide = (el) => { if (el) el.style.display = 'none'; };
   hide(panel.querySelector('#type-section'));
   hide(panel.querySelector('#txt-font-picker')?.closest('.prop-section'));
-  hide(panel.querySelector('#txt-color')?.closest('.prop-section'));
+  /* 공용 S14(rpqa 0914 g1 typo#17) — Fill 절은 «글자색 칸만» 숨긴다(말풍선 배경 = 같은 절 below 슬롯 · 줄 모드에도 산다) · 슬롯이 없으면 옛 그대로 절째 */
+  const fill = panel.querySelector('#txt-color')?.closest('.prop-section');
+  hide(fill?.querySelector('#txt-color')?.closest('[data-part="fill"]'));
+  if (fill && !fill.querySelector('.ui-fill-slot[data-slot="below"]')) hide(fill);
   /* ★U2(right-panel-unify) — 블럭 정렬은 Position 이 아니라 Layout 절의 #txt-align-group 이다(틀 이관). 라벨째 숨기고,
      그 절에 보일 것이 안 남으면(말풍선 Layout = 정렬뿐) 절 머리도 숨긴다 — 빈 「Layout」 머리만 떠 있지 않게. */
   const grp = panel.querySelector('#txt-align-group');
-  hide(grp); hide(grp?.previousElementSibling?.classList.contains('prop-field-label') ? grp.previousElementSibling : null);
+  const grpRow = grp?.closest('[data-typo-align]');   // 366 T — 범위 판 = Typography 정렬 한 줄(세로 3 포함)째 · 라벨째
+  if (grpRow) { hide(grpRow); hide(grpRow.previousElementSibling?.classList.contains('prop-field-label') ? grpRow.previousElementSibling : null); }
+  else { hide(grp); hide(grp?.previousElementSibling?.classList.contains('prop-field-label') ? grp.previousElementSibling : null); }
   /* ★Q1(Layout 묶음 · 시안 v10) — 정렬은 묶음 안 «layout 몸» 하나다. 그 몸만 숨기고, 묶음의 몸이 다 숨었을 때만 머리째 숨긴다(Size·Padding 은 남는다). */
   const body = grp?.closest('.prop-sec-body');
   if (body && ![...body.children].some((e) => e.style.display !== 'none')) hide(body);

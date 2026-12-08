@@ -80,6 +80,7 @@ export const CLIP_DEFAULTS = Object.freeze({
   /* ★★★«왜 ★이 계열이 ★이 기본값인가»를 ★★한 줄씩 적는다 (지디 조건 2026-10-10).
      ⛔까닭을 ★안 적으면 ★★다음 사람이 ★★«하나로 ★통일하자»를 ★한다 — ★★그 셋은 ★★까닭이 ★다르다. */
   frame: true,       /* `.frame-block` — ★현빈 1009t3-② 로 ★기본이 ★자름이 됐다(★CSS 맨 위) */
+  textFrame: false,  /* `.frame-block[data-text-frame]`(둥근 모서리 없음) — ★111 ⓑ(현빈 261129) 글 프레임은 기본 «안 자름»(css/editor-blocks.css 규칙 하나) · 켬('true')·둥근 모서리만 자름(둥근 것은 frame 계열로 간다) */
   asset: true,       /* `.asset-block` — ★`.asset-img-clip { overflow: hidden }` 래퍼가 ★자른다
                         ★＋ `io/save-load.js` 가 ★옛 데이터에 ★그 래퍼를 ★마이그레이션으로 ★붙인다 */
   gridCircle: true,  /* `.grd-img-frame.grd-img-circle` — ★렌더러가 ★인라인으로 ★박는다(grid-block.js · ★앵커 「`grd-img-circle" style="${box}overflow:hidden;`」)
@@ -107,7 +108,16 @@ export const CLIP_DEFAULTS = Object.freeze({
 export function clipFamily(el) {
   if (!el || !el.classList) return null;
   const c = el.classList;
-  if (c.contains('frame-block')) return 'frame';
+  if (c.contains('frame-block')) {
+    const ds = el.dataset || {};
+    if (ds.textFrame !== 'true') return 'frame';
+    /* 111 ⓑ — 글 프레임이 «지금 자르나»는 CSS 규칙 여럿(둥근 · 내부 외곽선 · 효과 = 보임 · 켬/끔)이 명시도로 정한다 ⇒ 붙은 요소는 그려진 값(computed)을 읽어 표 = CSS 를 한 자리로 둔다
+       (리뷰4 ❶ — JS 로 규칙을 베끼면 명시도가 어긋날 때 술어만 틀린다 · ⑤ data-radius="" 도 CSS 와 같이 읽힌다). 안 붙은 요소(시험·클론 전)는 옛 표식 판정. */
+    const cs = (el.isConnected && typeof getComputedStyle === 'function') ? getComputedStyle(el) : null;
+    if (cs) return cs.overflowY === 'visible' ? 'textFrame' : 'frame';
+    const clipsAnyway = (ds.radius != null && ds.radius !== '0') || !!el.querySelector?.('[data-stroke-on="true"][data-stroke-align="inside"]');   // 둥근 모서리 · 내부 외곽선 = CSS 가 계속 자른다
+    return clipsAnyway ? 'frame' : 'textFrame';
+  }
   if (c.contains('asset-block')) return 'asset';
   if (c.contains('icon-circle-block')) return 'icb';
   if (c.contains('radial-block')) return 'radial';

@@ -127,10 +127,7 @@ function enterImageEditMode(ab, opts = {}) {
           <span class="prop-label">너비</span>
           <input type="number" class="prop-number" id="img-w" style="width:64px" value="${w}" min="40">
         </div>
-        <div class="prop-row">
-          <span class="prop-label">높이</span>
-          <input type="number" class="prop-number" id="img-h" style="width:64px" value="${Math.round(img.offsetHeight)}" disabled>
-        </div>
+        <!-- 높이 칸 없음: 높이는 너비·원본 비율이 정한다(늘 막힌 칸이라 안 그림 · R5 현빈 261123) -->
       </div>
       <div class="prop-section">
         <div class="prop-section-title">정렬</div>
@@ -170,8 +167,6 @@ function enterImageEditMode(ab, opts = {}) {
       img.style.width = v + 'px';
       ab.dataset.imgW = v;
       syncHandles();
-      const hEl = document.getElementById('img-h');
-      if (hEl) hEl.value = Math.round(img.offsetHeight);
     });
 
     const savePos = () => {
@@ -193,11 +188,9 @@ function enterImageEditMode(ab, opts = {}) {
     const xEl = document.getElementById('img-x');
     const yEl = document.getElementById('img-y');
     const wEl = document.getElementById('img-w');
-    const hEl = document.getElementById('img-h');
     if (xEl) xEl.value = Math.round(parseFloat(img.style.left) || 0);
     if (yEl) yEl.value = Math.round(parseFloat(img.style.top)  || 0);
     if (wEl) wEl.value = Math.round(img.offsetWidth);
-    if (hEl) hEl.value = Math.round(img.offsetHeight);
   }
 
   // 핸들 + 경계선 모두 오버레이에 배치 — section-inner overflow 제약 없이 표시
@@ -895,6 +888,8 @@ function clearAssetImage(ab) {
   delete ab.dataset.gifPlaying;
   /* ★블러(Redact)도 그림과 같이 걷는다(그레인이 innerHTML 재작성으로 사라지는 것과 같은 동작, 1012t1 C1).
      안 걷으면 빈 칸에 속성이 남아 «다음에 넣는 그림이 말없이 흐려진다». */
+  delete ab.dataset.decorBlur;      /* 흐림(js/effects-decor-blur.js)도 같이(DECORBLUR-CLEAR-KEEPS-KEY-01) — applyRedact «앞»이라 그 recomposeHost 가 --decor-blur 까지 치운다 */
+  delete ab.dataset.decorBlurOff;
   applyRedact(ab, 0);
   delete ab.dataset.redactOff;   /* ★눈 끈 블러(js/effects-blur.js)도 같이 — 남기면 다음 그림에 «끈 블러 카드»가 말없이 붙는다 */
   const prevOverlayEl2 = ab.querySelector('.asset-overlay');
@@ -1899,7 +1894,11 @@ function setAssetImageWithFx(ab, src, fx) {
     let ov = ab.querySelector(':scope > .asset-overlay');
     if (!ov) { ov = document.createElement('div'); ov.className = 'asset-overlay'; ab.appendChild(ov); }
     if (fx.overlay.style) ov.setAttribute('style', fx.overlay.style);
-    ov.innerHTML = fx.overlay.html || '';
+    /* OTHER-SINKS-01 — 마켓 스크래치 그림 겹(fx.overlay.html)도 남이 만든 글 ⇒ 정리기 + div 맥락 노드 · 거부 = 겹 비움 + 알림 */
+    let _ovHtml = '';
+    try { _ovHtml = window.sanitizeCanvasHtml(fx.overlay.html || ''); }
+    catch (e) { console.warn('[overlay] 정리 실패 — 겹 비움', e); window.showToast?.('⚠️ 안전하게 읽지 못한 그림 겹은 넣지 않았습니다'); }
+    ov.replaceChildren(window.canvasFragment(_ovHtml));
   }
   if (fx.grain && !ab.querySelector('.asset-grain')) restoreAssetGrain(ab, fx.grain);
   setAssetImageFromSrc(ab, src, fx.ds?.motion === 'gif' ? fx.ds.gifSrc : undefined);
@@ -2059,9 +2058,7 @@ function enterCircleImageEditMode(icb) {
         <div class="prop-row"><span class="prop-label">너비</span>
           <input type="number" class="prop-number" id="icb-img-w" style="width:64px" value="${w}" min="40">
         </div>
-        <div class="prop-row"><span class="prop-label">높이</span>
-          <input type="number" class="prop-number" id="icb-img-h" style="width:64px" value="${Math.round(img.offsetHeight)}" disabled>
-        </div>
+        <!-- 높이 칸 없음(R5 · 위 이미지 편집과 같음) -->
       </div>
       <div class="prop-section" style="color:#555;font-size:11px;padding-top:0;">
         Esc 또는 블록 밖 클릭으로 편집 종료
@@ -2081,8 +2078,6 @@ function enterCircleImageEditMode(icb) {
       img.style.width = v + 'px';
       icb.dataset.imgW = v;
       syncHandles();
-      const hEl = document.getElementById('icb-img-h');
-      if (hEl) hEl.value = Math.round(img.offsetHeight);
     });
   }
 
@@ -2090,11 +2085,9 @@ function enterCircleImageEditMode(icb) {
     const xEl = document.getElementById('icb-img-x');
     const yEl = document.getElementById('icb-img-y');
     const wEl = document.getElementById('icb-img-w');
-    const hEl = document.getElementById('icb-img-h');
     if (xEl) xEl.value = Math.round(parseFloat(img.style.left) || 0);
     if (yEl) yEl.value = Math.round(parseFloat(img.style.top)  || 0);
     if (wEl) wEl.value = Math.round(img.offsetWidth);
-    if (hEl) hEl.value = Math.round(img.offsetHeight);
   }
 
   // 8 핸들 (icb 기준, circle offsetLeft/Top 보정)

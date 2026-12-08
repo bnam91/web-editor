@@ -174,6 +174,7 @@ function ungroupBlock(groupEl) {
     const _secBox = el => { const r = el.getBoundingClientRect(), s = _secEl.getBoundingClientRect(); return { x: r.left - s.left, y: r.top - s.top }; };
     const _ownBox = new Map(kids.filter(c => _toFlow && _secEl && c.dataset.x != null && c.dataset.y != null && c.dataset.overlayBlock !== 'true').map(c => [c, _secBox(c)]));
     kids.forEach(c => {
+      const _seenW = c.offsetWidth;   // IAL-UNGROUP-WIDTH-01 — 그룹에서 꺼내기 «전» 보이던 폭(아래 다시 떠 있게 할 때 굳힘)
       const cl = (parseInt(c.style.left) || 0) + gx;
       const ct = (parseInt(c.style.top) || 0) + gy;
       /* 자리 정본이 dataset.x/y 인 떠 있는 블럭(줌·그라데이션·스티커)은 묶기(block-factory.js _shiftXY)가 정본째 밀었다 ⇒ 정본째 되민다.
@@ -213,8 +214,17 @@ function ungroupBlock(groupEl) {
       if (_toFlow && !_ownXY && (_back || !c.matches('.gradient-block, .sticker-block, .chat-block, .laurel-block, .joker-block')) && c.dataset.overlayBlock !== 'true') {
         c.style.position = ''; c.style.left = ''; c.style.top = '';
         delete c.dataset.offsetX; delete c.dataset.offsetY;
+        /* IAL-UNGROUP(22742fa36 수지맥 U3 빨강 · 탑 읽음) — 흐름으로 돌아올 때 묶기가 남긴 «되돌아갈 자리»(IAL 켜기 전 부모·앞 형제)가 이 섹션에 살아 있으면 «그 자리에 넣은 뒤» 노트를 걷는다
+           (옛 덧 = 쓰지 않고 걷어 그룹 풀기 순서대로 C 뒤로 감). 노트 없음·부모 사라짐 = 옛 그대로(그룹 자리) */
+        { const _rp = c.dataset.overlayReturnParent ? document.getElementById(c.dataset.overlayReturnParent) : null, _ra = c.dataset.overlayReturnAfter || '';
+          if (_rp && _secEl && _secEl.contains(_rp)) { const _ae = _ra ? document.getElementById(_ra) : null;
+            if (_ae && _ae !== c && _ae.parentElement === _rp) _ae.after(c); else if (!_ra) _rp.insertBefore(c, _rp.firstElementChild); } }
+        delete c.dataset.overlayReturnParent; delete c.dataset.overlayReturnAfter; delete c.dataset.overlayReturnRow; delete c.dataset.overlayReturnSeq;   // 다 쓴 노트 = 찌꺼기 0
         if (_back) {
-          if (c.style.width === _back.gw) { c.style.width = _back.w; c.style.marginLeft = _back.ml; c.style.marginRight = _back.mr; c.style.marginTop = _back.mt; c.style.marginBottom = _back.mb; c.style.maxWidth = _back.mw; if (_back.fm != null) c.dataset.fbMaxW = _back.fm; }   /* 다시 열기는 그룹 자식의 max-width·fbMaxW 를 고쳐 쓴다 */
+          /* 330-r8 묶을 때 패딩 제외 켜짐(fbMaxW 적힘 · min(/calc 폭)이었는데 그룹 안에서 꺼졌으면 그 폭·여백·maxW 는 되살리지 않는다 — 어느 끄기 길이든(체크·W·넘김·앞으로 생길 길)
+             330-r9 «꺼짐» = 깃발이 'false' 일 때만(끄기 길은 다 'false' 를 쓴다) — 이미지·브릿지·그라데이션은 깃발 없이 제 손으로 calc 폭·음수 여백을 쓴다 */
+          const _fbGone = c.dataset.fullBleed === 'false' && (_back.fm != null || /min\(|calc\(/.test(_back.w || ''));
+          if (c.style.width === _back.gw && !_fbGone) { c.style.width = _back.w; c.style.marginLeft = _back.ml; c.style.marginRight = _back.mr; c.style.marginTop = _back.mt; c.style.marginBottom = _back.mb; c.style.maxWidth = _back.mw; if (_back.fm != null) c.dataset.fbMaxW = _back.fm; }   /* 다시 열기는 그룹 자식의 max-width·fbMaxW 를 고쳐 쓴다 */
           /* 이동값(translate)은 묶기가 left·top 으로 옮겼다 — 그룹 안에서 돌리지 않았으면 그대로 되돌린다 */
           if (c.style.transform === _back.gt) { c.style.transform = _back.tf; if (_back.tx != null) c.dataset.translateX = _back.tx; if (_back.ty != null) c.dataset.translateY = _back.ty; }
           window.applyFrameRotationMargin?.(c);
@@ -244,22 +254,32 @@ function ungroupBlock(groupEl) {
             : ('anchor_' + Math.random().toString(36).slice(2, 9));
         }
         c.dataset.overlayBlock = 'true';
-        c.dataset.overlayReturnParent = _inner ? _inner.id : '';
-        c.dataset.overlayReturnAfter = '';
+        /* IAL-UNGROUP-RETURN-POS-01 — 묶기 전 IAL 이 적은 «되돌아갈 자리»가 살아 있으면(묶기가 남김 · 그 부모가 이 섹션에 있음) 그대로 둔다 = 끄면 원래 앞뒤 형제 사이로.
+           없거나 그 부모가 사라졌으면 옛 그대로 본문 맨 앞(exitFloat fallback 과 같은 자리). */
+        const _retP = c.dataset.overlayReturnParent ? document.getElementById(c.dataset.overlayReturnParent) : null;
+        if (!(_retP && parent.contains(_retP))) {
+          c.dataset.overlayReturnParent = _inner ? _inner.id : '';
+          c.dataset.overlayReturnAfter = '';
+        }
         c.dataset.selVariant = 'sticker';
+        if (c.dataset.textFrame === 'true') window.freezeOverlayWidth?.(c, _seenW);   // IAL-UNGROUP-WIDTH-01 — 글 프레임만(보고된 길 · 도형·에셋 풀기 손 0) · 켤 때와 같은 결(섹션 기준으로 풀려 커지는 것 막음)
         const _inShape = c.querySelector?.(':scope > .shape-block');
         if (_inShape) _inShape.dataset.selVariant = 'sticker';
         window._bindOverlayMoveDrag?.(c);
       }
     });
     groupEl.remove();
+    window.OverlayFloat?.passLayerAnchor?.(groupEl.id, _secEl, kids.filter(c => c.parentElement === _secEl && c.dataset.overlayBlock === 'true').pop());   // 371 리뷰 r2 N6 — 닻 그룹을 풀면 자식이 T 아래 그대로 · r3 F3 닻은 오버레이 float 만(스티커·그라데이션·줌은 _ovsOf 밖)
     /* 끌기 처리기는 바인드 때의 position 으로 갈린다(absolute 면 좌표 끌기 · 흐름이면 HTML5) ⇒ 푼 자식만 새로 태어나게 해 다시 묶는다. 맨몸 블록은 끌어내기처럼 줄로 감싼다.
        ⛔rebindAll 금지 — 안 바꾼 프레임까지 _subSecBound 를 풀어 리스너가 겹치고(⌘클릭이 두 번 돌아 선택이 안 된다) 옵션 없이는 이력도 지운다. */
+    const _gz = groupEl.dataset.zLayer;   // 415(371 r3 F4) — 층 올린 흐름 그룹을 풀면 흐름으로 돌아온 단위가 그 닻을 잇는다(Figma — 푼 자식은 그룹의 z 자리 그대로)
     _flowed.forEach(c => {
       const unit = (c.classList.contains('frame-block') || c.classList.contains('row')) ? c : toFlowUnit(c);
       if (_flowPos.get(c)) c.style.position = _flowPos.get(c);
+      if (_gz && unit.parentElement?.matches('.section-block > .section-inner')) unit.dataset.zLayer = _gz;
       rebirthFlowUnit(unit);
     });
+    if (_gz && _secEl) window.OverlayFloat?.applySectionLayers?.(_secEl);
     window.deselectAll?.();
     window._activeFrame = (parent && parent.dataset?.freeLayout === 'true') ? parent : null;
     window.buildLayerPanel();
@@ -396,6 +416,8 @@ function bindSectionDropZone(sec) {
   // 빈 row를 다른 섹션으로 이동하려면 row에 직접 draggable+dragstart 바인딩 필요.
   // 현재는 실용적 빈도 낮으므로 미수정; 빈 row 생성 시 row.setAttribute('draggable','true') 추가 필요.
   const inner = sec.querySelector('.section-inner');
+  /* 390 — inner 없는 섹션(파일·협업이 심은 꼴)에서 던지면 rebindAll 섹션 고리가 멈춰 뒤 섹션이 안 묶인다 · 부르는 곳 7 곳 공용이라 여기 한 곳에서 건너뜀 */
+  if (!inner) { console.warn('[bindSectionDropZone] .section-inner 없는 섹션 — 놓기 자리 건너뜀', sec.id); return; }
   // rAF throttle: getBoundingClientRect()를 dragover 매 이벤트마다 호출하지 않도록 (DBG-11)
   let _innerDragRafId = null;
   const _placeIndicator = (clientX, clientY) => {
@@ -437,7 +459,7 @@ function bindSectionDropZone(sec) {
     /* G19 — 그리드 «밑» 자리면 그 그리드의 자식으로 넣는다. 아니면 임시 띠만 걷고 종전 그대로(js/grid-children.js). */
     if (window.gridChildDrop?.(e, inner, dragState.dragSrc)) { dragState.dragSrc = null; return; }
     /* G9 — 글자 블럭을 «그리드 칸» 위에 놓았으면 칸의 한 줄로 받는다(prop-grid.js grdDropTextBlockOnCell — 거짓이면 종전 그대로). */
-    if (window.grdDropTextBlockOnCell?.(e, dragState.dragSrc)) {
+    if (window.grdDropTextBlockOnCell?.(e, dragState.dragSrc) || window.grdDropAssetOnCell?.(e, dragState.dragSrc)) {   // 203 — 에셋도 칸의 그림 줄로
       clearDropIndicators();
       dragState.dragSrc = null;
       return;
@@ -449,6 +471,7 @@ function bindSectionDropZone(sec) {
     else inner.appendChild(dragState.dragSrc);
     window.pruneGridKidsBox?.(_fromKids);
     window.syncAutoGridWidth?.(dragState.dragSrc);   // F3 후속 — 자동 폭 그리드를 새 자리에 맞춘다(떠나면 100%). 규약: grid-block.js syncAutoGridWidth
+    window.OverlayFloat?.reconcileLayers?.();   // 414 Y2 — 위 pushHistory 는 옮기기 «앞»(그 안 reconcile = 옮기기 전 자리) → 옮긴 뒤 층 맞춤(다른 섹션 닻 키·--flz 지움 · 두 섹션 --ovz) · ungroupBlock 과 같은 꼴
     clearDropIndicators();
     window.buildLayerPanel();
     dragState.dragSrc = null;

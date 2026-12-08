@@ -12,7 +12,9 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js text-selection-panel
  */
 const { test, expect } = require('@playwright/test');
+const { addFx } = require('./_fx-add.js');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 /* 「바깥」 = 캔버스 빈 곳(패널은 x≥1360). 섹션 아래 회색 바탕. */
 const OUTSIDE = { x: 800, y: 960 };
@@ -285,12 +287,12 @@ test('T5 표 칸 글자색 두 번 연달아(hex 칸) — 둘 다 BBB 에만', a
   await editAndSelectBBB(page, host, { type: true, preClick: true });
   await assertPremise(page, host);
   const base = await split(page, host, 'color');
-  await clickField(page, '#tbl-text-hex');
-  expect(await act(page)).toBe('tbl-text-hex');
+  await clickField(page, '#tblc-color-hex');   // ★칸 바뀜(0.9.14 표 S4 42c3cc49a): 본문 칸을 고르면 «칸 패널»(prop-table-cell.js)이 옛 표 패널을 갈아 끼움 → 글자색 hex 칸 = #tblc-color-hex(뜻 그대로 · BBB 에만)
+  expect(await act(page)).toBe('tblc-color-hex');
   await page.keyboard.press('ControlOrMeta+a'); await typeEnter(page, 'CC2929');
   let r = await split(page, host, 'color');
   expect(r.inB).toEqual(['rgb(204, 41, 41)']); expect(r.out).toEqual(base.out);
-  await clickField(page, '#tbl-text-hex');
+  await clickField(page, '#tblc-color-hex');
   await page.keyboard.press('ControlOrMeta+a'); await typeEnter(page, '2929CC');
   r = await split(page, host, 'color');
   expect(r.inB, '★2회: 같은 BBB (옛 판 = 표 기본색으로 빠짐)').toEqual(['rgb(41, 41, 204)']);
@@ -330,29 +332,96 @@ test('T6 그리드 줄 — 크기 칸 첫 클릭이 «안 먹힌다» · 누른 
 });
 
 /* ══ 모달 ═════════════════════════════════════════════════════════ */
-test('T7 모달 본문 — 크기 칸을 눌러도·적용해도 BBB 선택이 남는다(두 번)', async ({ page }) => {
+/* ★기대 바뀜(RP-MODAL-HIGHLIGHT-SELECTION-01 · 시트 119 · 현빈 승인 261119 · AUDIT-right-panel-261119 R1·R2) —
+ *   옛 T7 은 «BBB 칠은 남는데 크기 44 는 슬롯 전체»를 정상으로 잠갔다(AUDIT R2 — 보이는 선택과 먹는 자리가 갈렸다).
+ *   새 동작 = 텍스트블럭과 같다: 고른 글자가 있으면 크기는 «그 글자만»(span font-size · dataset.<slot>Html) · 슬롯 크기(dataset.fontSize) 무변 · 선택은 두 번 다 남는다. */
+test('T7 모달 본문 — 크기 칸을 눌러도·적용해도 BBB 선택이 남고, 크기는 BBB 에만 간다(두 번)', async ({ page }) => {
   const errs = await setup(page);
   const id = await insert(page, 'modal'); expect(id).toBeTruthy();
   const host = `#${id} .tb-mdl-text`;
   await editAndSelectBBB(page, host, { type: true, preClick: true });
   await assertPremise(page, host);
+  const base = await page.evaluate((h) => getComputedStyle(document.querySelector(h)).fontSize, host);
   await clickField(page, '#mdl-typo-size-number');
   expect(await act(page)).toBe('mdl-typo-size-number');
   expect(await highlight(page), '누른 순간 BBB 선택이 보인다').toEqual(['BBB']);
   await typeEnter(page, '40');
   expect(await page.evaluate((h) => document.querySelector(h)?.textContent, host), '친 글자가 남는다').toBe('AAA BBB CCC');
+  expect(await split(page, host, 'fontSize'), '★1회 — BBB 만 40px · 밖은 그대로').toEqual({ text: 'AAABBBCCC', inB: ['40px'], out: [base] });
   expect(await highlight(page), '★1회 뒤(모달을 다시 그렸어도) BBB 선택이 남는다').toEqual(['BBB']);
   await clickField(page, '#mdl-typo-size-number');
   await typeEnter(page, '44');
-  expect(await page.evaluate((h) => getComputedStyle(document.querySelector(h)).fontSize, host)).toBe('44px');
+  expect(await split(page, host, 'fontSize'), '★2회 — 같은 BBB 에 44px').toEqual({ text: 'AAABBBCCC', inB: ['44px'], out: [base] });
+  expect(await page.evaluate((h) => getComputedStyle(document.querySelector(h)).fontSize, host), '★슬롯 크기 무변').toBe(base);
   expect(await highlight(page), '★2회 뒤에도 남는다').toEqual(['BBB']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── 119 모달 H(형광펜) — 텍스트블럭과 같은 기전(span.tb-hl · 글자 길이) ── */
+const mdlHl = (page, host) => page.evaluate((h) => { const el = document.querySelector(h); const b = el.closest('.modal-block');
+  return { spans: [...el.querySelectorAll('span.tb-hl')].map((s) => s.textContent), slotBg: getComputedStyle(el).backgroundColor,
+    hasKey: 'highlight' in b.dataset, html: /tb-hl/.test(b.dataset.textHtml || '') }; }, host);
+
+test('T7h 모달 본문 BBB 고르고 H — 고른 글자만 노랑(span.tb-hl) · 슬롯 상자 칠 0 · 저장 = textHtml', async ({ page }) => {
+  const errs = await setup(page);
+  const id = await insert(page, 'modal');
+  const host = `#${id} .tb-mdl-text`;
+  await editAndSelectBBB(page, host, { type: true, preClick: true });
+  await assertPremise(page, host);
+  await clickField(page, '#mdl-typo-highlight-btn');
+  await page.waitForFunction((h) => !!document.querySelector(h + ' span.tb-hl'), host);   // 단추 뒤 모달 다시 그림(span 이 선다)
+  expect(await page.evaluate((h) => document.querySelector(h)?.textContent, host)).toBe('AAA BBB CCC');
+  expect(await mdlHl(page, host), '★고른 글자만').toEqual({ spans: ['BBB'], slotBg: 'rgba(0, 0, 0, 0)', hasKey: false, html: true });
+  const bg = await page.evaluate((h) => getComputedStyle(document.querySelector(h + ' span.tb-hl')).backgroundImage, host);
+  expect(bg, '★획 = .tb-hl 그라데이션(색 변수가 모달에서도 선다)').toMatch(/linear-gradient\(.*rgb/);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('T7w 모달 선택 없이 H — 글자 전체를 span.tb-hl 로(상자 칠 아님) · 다시 누르면 걷힘', async ({ page }) => {
+  const errs = await setup(page);
+  const id = await insert(page, 'modal');
+  const host = `#${id} .tb-mdl-text`;
+  await page.evaluate((id) => { const b = document.getElementById(id); window.commitModalSlot(b, 'text', 'AAA BBB CCC', ''); window.renderModalBlock(b); window.deselectAll(); window.selectBlock(id); }, id);
+  await clickField(page, '#mdl-typo-highlight-btn');
+  expect(await mdlHl(page, host), '★켬 = 글자 전체').toEqual({ spans: ['AAA BBB CCC'], slotBg: 'rgba(0, 0, 0, 0)', hasKey: false, html: true });
+  expect(await page.evaluate(() => document.getElementById('mdl-typo-highlight-btn').classList.contains('active')), '단추 켜짐').toBe(true);
+  await clickField(page, '#mdl-typo-highlight-btn');
+  expect(await mdlHl(page, host), '★끔 = 걷힘').toEqual({ spans: [], slotBg: 'rgba(0, 0, 0, 0)', hasKey: false, html: false });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('T7m 옛 저장본(모달 dataset.highlight=1) — 열면 글자 길이 span.tb-hl 로 이관 · 상자 칠 0 · 옛 키 지움', async ({ page }) => {
+  const errs = await setup(page);
+  const id = await insert(page, 'modal');
+  const host = `#${id} .tb-mdl-text`;
+  await page.evaluate((id) => { const b = document.getElementById(id); b.dataset.textText = 'Old <b>A</b>'; delete b.dataset.textHtml; b.dataset.highlight = '1'; window.renderModalBlock(b); }, id);
+  expect(await mdlHl(page, host)).toEqual({ spans: ['Old <b>A</b>'], slotBg: 'rgba(0, 0, 0, 0)', hasKey: false, html: true });
+  expect(await page.evaluate((h) => document.querySelector(h).querySelectorAll('b').length, host), '평문 < > 는 글자 그대로(escape)').toBe(0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('T7x 모달 BBB 고른 뒤 «슬롯 전체» 칸(굵기) — 선택 칠이 남지 않는다(보이는 선택 ≠ 먹는 자리 0)', async ({ page }) => {
+  const errs = await setup(page);
+  const id = await insert(page, 'modal');
+  const host = `#${id} .tb-mdl-text`;
+  await editAndSelectBBB(page, host, { type: true, preClick: true });
+  await assertPremise(page, host);
+  await page.locator('#mdl-typo-font-weight').selectOption('700');
+  await page.waitForFunction((id) => document.getElementById(id)?.dataset.fontWeight === '700', id);
+  expect(await highlight(page), '★슬롯 전체에 먹었으면 BBB 칠은 걷힌다').toBeNull();
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
 /* ══ 예외 칸 · Mixed · 폴백 · 곁가지 ═══════════════════════════════ */
 test('E1 예외 칸은 그대로 일한다 — 슬라이더(range)는 끌린다 · 숫자칸은 타이핑된다(편집 중에)', async ({ page }) => {
   const errs = await setup(page);
+  /* ★슬라이더 = Position 회전 슬라이더(goditor.rotSlideMode — 사용자 설정 · 켜면 늘 보임). 옛 전제의 Content «더미 글» 개수 슬라이더는 189 더미 켬/끔(da408cad8 · 현빈 11577)이 걷었다 —
+     텍스트 패널엔 늘 보이는 다른 range 가 없다(그림자·강조 슬라이더는 켤 때만) ⇒ 설정 하나만 켜고 같은 «예외 칸 = range» 를 잰다(앱 코드 무변). */
+  /* ★기대 바뀜(C7 넓은 판 · 13121 P2 Position 슬라이드 엔드슬롯 걷음 · 탑 261208): 옛 전제 range = Position 회전 슬라이더(rotSlideMode) — 걷혀 텍스트 패널에 늘 보이는 range 0
+     → 같은 «예외 칸 = range» 를 Effects 글로우 카드 슬라이더(#txt-fxgl-*-slider · effects-glow.js:165)로 잰다(편집 «전»에 붙임 · 앱 코드 무변 · 단언 그대로) */
   const id = await insert(page, 'text');
+  await addFx(page, 'txt', 'glow');
+  await expect(page.locator('#panel-right input[type=range][id^="txt-fxgl-"]').first(), '[전제] 글로우 카드 슬라이더').toBeVisible();   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   const host = `#${id} [class^="tb-"]`;
   await editAndSelectBBB(page, host, { preClick: true });
   await assertPremise(page, host);

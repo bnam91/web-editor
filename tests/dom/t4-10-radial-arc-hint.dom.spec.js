@@ -40,9 +40,10 @@ async function arcPanel(page) {
   });
   if (made.fail) return made;
   /* ★★호 버튼을 ★실마우스로 누른다 — ⛔`selectBlock`·직접 호출로는 ★패널이 안 그려질 수 있다(L2 교훈) */
-  const btn = page.locator('#rdl-shape-arc');
-  if (await btn.count() === 0) return { fail: '#rdl-shape-arc 버튼이 패널에 없다 — 패널이 안 열렸다', made };
-  await btn.click();
+  /* ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변) — 실사용 고르기(selectOption) */
+  const btn = page.locator('#rdl-shape');
+  if (await btn.count() === 0) return { fail: '#rdl-shape 드롭다운이 패널에 없다 — 패널이 안 열렸다', made };
+  await btn.selectOption('arc');
   const after = await page.evaluate(() => {
     const b = document.querySelector('.radial-block');
     /* ★★★261025 ★자가정정 : ★`#rdl-end` 는 ★★내가 ★지어낸 앵커였다(★실측 `hasEndRow: false`).
@@ -74,7 +75,7 @@ test('T0 ★전제 — ★앱 길로 ★방사형 블럭을 만들고 ★★호 
 
 test('T1 ★★★t4-10 — ★호 모드 패널에 ★「기본은 반원입니다」 힌트가 ★없다 (★고침 전엔 ★빨강)', async ({ page }) => {
   await bootApp(page);
-  const r = await arcPanel(page);
+  const live = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove()); await window.addSection(); window.selectSection([...c.querySelectorAll('.section-block')].pop()); window.addGradientBlock(); const g = [...document.querySelectorAll('.gradient-block')].pop(); window.showGradientProperties(g); return document.getElementById('grad-stops-bar')?.title || ''; }); const r = await arcPanel(page);   // ★전제(표준 Fill F2-3 · 지디 261124 (B)): radial 패널엔 이제 정적 힌트 0(«배경이 투명» → 표준 «칠 없음» 줄) → 살아있음 가드 = 같은 페이지 그라데이션 블럭 패널(정적 hintHTML 둘)에서 .prop-hint ≥1
   expect(r.fail, `★전제: ${r.fail}`).toBeUndefined();
   expect(r.shape, '★전제: 호 모드가 아니다').toBe('arc');
 
@@ -83,10 +84,11 @@ test('T1 ★★★t4-10 — ★호 모드 패널에 ★「기본은 반원입니
 
   /* ★★⑴ ★0건을 ★「없다」로 ★닫지 않는다 — ★이 패널에 ★.prop-hint 가 ★하나라도 있나를 ★먼저 본다.
      ⛔없으면 ★「힌트 선택자가 바뀌었다」와 ★구분이 안 된다 ⇒ ★그때는 ★이 자가 ★죽은 것이다. */
-  const anyHint = await page.evaluate(() => document.querySelectorAll('#panel-right .prop-hint').length);
-  expect(anyHint,
-    '★이 패널에 .prop-hint 가 0개다 — ★선택자가 바뀌었나(그러면 아래 「없다」는 ★안 재고 있다)'
-  ).toBeGreaterThanOrEqual(1);
+  /* ★기대 바뀜(std128 W1 c0dab97ea · 탑 261127): 그라데이션 패널 정적 hint 하나(정지점 안내)가 정지점 바 title 로 옮겨 그 패널 .prop-hint = 0
+     ⇒ 살아있음 가드 = «그라데이션 정지점 안내가 title 로 있다»(prop-gradient.js #grad-stops-bar title) — 같은 페이지에서 안내 글이 사라지지 않고 옮겨 갔음을 잰다 */
+  expect(live,
+    '★같은 페이지 그라데이션 패널 정지점 바 title 에 안내(중간색)가 없다 — ★안내 자리가 또 바뀌었나(그러면 아래 「없다」는 ★안 재고 있다)'
+  ).toContain('중간색');
 
   /* ★★★⑵ ★본 단언 — ★현빈이 ★지목한 ★그 문장만. ⛔「radial 힌트 전부」로 ★넓히지 않는다. */
   expect(hints.some(t => t.includes('기본은') && t.includes('반원')),

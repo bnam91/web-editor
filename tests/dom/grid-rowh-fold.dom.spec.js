@@ -71,7 +71,7 @@ const probe = (page) => page.evaluate(() => {
   const body = document.getElementById('grd-rowh-body');
   const panel = document.querySelector('#panel-right .panel-body');
   return {
-    headText: head ? head.textContent.trim() : null,
+    headText: head ? (head.closest('.prop-row') || head).textContent.replace(/\s+/g, ' ').trim() : null,   // 기대 바뀜(343 · 지디 판정 ①) — 머리 = 세 칸 [Row height · N행 · 토글]
     headVisible: !!(head && head.getBoundingClientRect().height > 0),
     bodyDisplay: body ? getComputedStyle(body).display : null,
     itemN: document.querySelectorAll('#grd-rowh-body .grd-rowh-list .grd-rowh-item-row .grd-row-h-item').length,
@@ -90,7 +90,7 @@ test('R1 4×4 — 기본 접힘: 머리는 보이고 몸은 숨고, 행 높이 �
   await page.evaluate((f) => window.__mount(f, null), fx(4));
   const p = await probe(page);
   expect(errs).toEqual([]);
-  expect(p.headText, '★「행 높이」 접이식 머리가 없다').toContain('행 높이 (4행)');
+  expect(p.headText, '★「행 높이」 접이식 머리가 없다').toMatch(/Row height 4행/);   // 기대 바뀜(343 · 지디 판정 ①) — 옛 «행 높이 (4행)»
   expect(p.headVisible).toBe(true);
   expect(p.bodyDisplay, '★기본이 펼침이다 — 발주는 «기본 접힘»').toBe('none');
   expect(p.itemN, '★접었더니 칸이 DOM 에서 빠졌다').toBe(4);

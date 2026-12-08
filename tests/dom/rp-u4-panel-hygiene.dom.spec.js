@@ -26,6 +26,7 @@ const judge = (page) => page.evaluate(() => {
   const empty = [...body.querySelectorAll('.prop-section[data-sec]')].filter((s) => {
     const sb = s.querySelector(':scope > .prop-sec-body');
     if (sb?.hidden) return false;   // 사람이 접은 절은 판정 밖
+    if (!s.getClientRects().length) return false;   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 · 탑 261208) — 탭 보기로 절 «통째» 안 그려짐(Design 의 Component 절 display:none) = 빈 머리 아님 · 판정 밖
     const tools = [...(s.querySelector(':scope > .prop-sec-head')?.children || [])].some((c) => !c.classList.contains('prop-section-title') && c.getClientRects().length);
     const vis = sb && [...sb.querySelectorAll('*')].some((e) => e.getClientRects().length && e.getBoundingClientRect().width > 0);
     return !tools && !vis;
@@ -42,7 +43,7 @@ const STATES = {
   },
   async 'shape 원+가림막+레거시 모자이크'(page) {
     await page.evaluate(() => { const b = window.__add('shape-block', () => window.addShapeBlock('ellipse')); b.dataset.shapeRedact = 'true'; b.dataset.shapeRedactMode = 'mosaic'; window.showShapeProperties(b); });
-    return page.evaluate(() => ({ legacy: !!document.getElementById('shape-redact-legacy-note'), countHint: !!document.getElementById('shape-ellipse-count-hint') }));
+    return page.evaluate(() => ({ legacy: !!document.getElementById('shape-redact-legacy-note'), countHint: !!document.getElementById('shape-ellipse-count-num')?.closest('.prop-row')?.title })); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   },
   async 'shape 사각+가림막(토글로 켬)'(page) {
     await page.evaluate(() => { const b = window.__add('shape-block', () => window.addShapeBlock('rectangle')); window.showShapeProperties(b); document.getElementById('shape-redact-toggle').click(); });

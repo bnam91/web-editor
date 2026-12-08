@@ -403,7 +403,8 @@ test('기준판 ⒜ — 파생된 값이 «판번호 최댓값»이다 (★자�
   assert.equal(r.status, 0, 'tag --merged 가 죽었다');
   const tags = r.stdout.trim().split('\n').filter(Boolean);
   assert.ok(tags.includes(d.base), `파생값 ${d.base} 이 ${d.mainRef} 에 머지된 태그 명부에 ★없다`);
-  const num = (t) => (t.replace(/^v/, '').split('.').map(Number).concat([0, 0, 0]).slice(0, 3));
+  const num = (t) => (t.replace(/^v/, '').split('-')[0].split('.').map(Number).concat([0, 0, 0]).slice(0, 3));   // ★'-' 뒤(프리릴리즈 0.9.14-dev) 떼고 코어만 — 안 떼면 [0,9,NaN] 이라 ⒜2 가 거짓 빨강(지디 261201)
+  assert.deepEqual(num('v0.9.14-dev'), [0, 9, 14], 'num 은 프리릴리즈 꼬리를 뗀다');
   const cmp = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
   const max = tags.reduce((m, t) => (cmp(num(t), num(m)) > 0 ? t : m), tags[0]);
   assert.equal(d.base, max,

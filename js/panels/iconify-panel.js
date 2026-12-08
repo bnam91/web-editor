@@ -64,14 +64,14 @@ function _createModal() {
       </div>
 
       <!-- [subpanel: iconify] Icon grid -->
-      <div id="iconify-grid" data-subview="iconify" data-display="grid" style="flex:1;overflow-y:auto;padding:12px 16px;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;min-height:200px;max-height:360px;">
+      <div id="iconify-grid" data-subview="iconify" data-display="grid" style="flex:1;overflow-y:auto;padding:12px 16px;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;min-height:200px;max-height:360px;align-content:start;">
         <div style="grid-column:1/-1;text-align:center;color:#555;font-size:12px;padding:40px 0;font-family:Pretendard,-apple-system,sans-serif;">
           위에서 아이콘을 검색해보세요
         </div>
       </div>
 
       <!-- [subpanel: favorite] Favorite grid -->
-      <div id="iconify-fav-grid" data-subview="favorite" data-display="grid" style="flex:1;overflow-y:auto;padding:12px 16px;display:none;grid-template-columns:repeat(8,1fr);gap:6px;min-height:200px;max-height:360px;"></div>
+      <div id="iconify-fav-grid" data-subview="favorite" data-display="grid" style="flex:1;overflow-y:auto;padding:12px 16px;display:none;grid-template-columns:repeat(8,1fr);gap:6px;min-height:200px;max-height:360px;align-content:start;"></div>
 
       <!-- Footer -->
       <div style="padding:12px 16px;border-top:1px solid #222;display:flex;align-items:center;gap:10px;">
@@ -84,7 +84,7 @@ function _createModal() {
           style="width:56px;background:#111;border:1px solid #333;border-radius:4px;color:#ddd;font-size:12px;padding:5px 7px;text-align:center;font-family:Pretendard,-apple-system,sans-serif;">
         <span style="font-size:11px;color:#666;font-family:Pretendard,-apple-system,sans-serif;">px</span>
         <button id="iconify-insert-btn"
-          style="background:var(--ui-accent-primary);border:none;border-radius:6px;color:#fff;font-size:12px;padding:7px 18px;cursor:pointer;font-weight:600;font-family:Pretendard,-apple-system,sans-serif;opacity:0.4;" disabled>
+          style="background:var(--ui-bg-input);border:none;border-radius:6px;color:var(--ui-text-muted);font-size:12px;padding:7px 18px;cursor:default;font-weight:600;font-family:Pretendard,-apple-system,sans-serif;" disabled title="아이콘을 먼저 고르세요">
           삽입
         </button>
       </div>
@@ -120,6 +120,7 @@ function openIconifyModal(onPick, options = {}) {
   _setSubTab('iconify');                 // 기본 탭 = Iconify
   if (_favEnabled) _renderFavGrid();     // 프로퍼티 패널에서 추가된 최신 즐겨찾기 반영
   _modal.style.display = 'flex';
+  if (!_currentQuery && _NO_INDEX.has(_currentPrefix)) _showWholeCollection(_currentPrefix);   // ☐2 — 색인 밖 세트로 미리 걸러 열면 검색 없이 전체
   setTimeout(() => document.getElementById('iconify-search-input')?.focus(), 50);
 }
 window.openIconifyModal = openIconifyModal;
@@ -246,7 +247,7 @@ function _bindModalEvents() {
   searchInput.addEventListener('input', () => {
     clearTimeout(_searchTimer);
     _currentQuery = searchInput.value.trim();
-    if (!_currentQuery) { _setGridMessage('위에서 아이콘을 검색해보세요'); return; }
+    if (!_currentQuery) { if (_NO_INDEX.has(_currentPrefix)) _showWholeCollection(_currentPrefix); else _setGridMessage('위에서 아이콘을 검색해보세요'); return; }   /* ☐2(현빈 261123) — 색인 밖 세트(Feather)는 빈 검색 = 세트 전체 */
     _setGridMessage('검색 중...');
     _searchTimer = setTimeout(() => _doSearch(_currentQuery, _currentPrefix), 400);
   });
@@ -269,6 +270,7 @@ function _bindModalEvents() {
       b.classList.toggle('active', b === btn);
     });
     if (_currentQuery) _doSearch(_currentQuery, _currentPrefix);
+    else if (_NO_INDEX.has(_currentPrefix)) _showWholeCollection(_currentPrefix);   /* ☐2 — Feather 탭을 누르면 검색 없이도 286 전체 */
   });
 
   // 아이콘 그리드 클릭
@@ -296,11 +298,23 @@ function _bindModalEvents() {
 }
 
 /* ★미카사 채점 261121 ② — Iconify 는 «feather» 세트(286개)를 검색 색인에서 뺐다(/collections 에 없고 /search?prefix=feather 는 늘 0 · /collection?prefix=feather 는 준다).
-   세트를 걸러 찾았는데 0 이면 그 세트 목록을 받아 이름에 검색어가 든 것을 고른다(세트당 한 번 받아 둔다 · 검색 결과와 같은 꼴 'set:name' · 상한 80). */
+   세트를 걸러 찾았는데 0 이면 그 세트 목록을 받아 이름에 검색어가 든 것을 고른다(세트당 한 번 받아 둔다 · 검색 결과와 같은 꼴 'set:name' · 상한 없음 — ☐2 현빈 261123). */
 const _COLLECTION_NAMES = new Map();
+/* ☐2(현빈 261123) — 검색 색인 밖 세트. 빈 검색이면 세트 «전체»를 보인다(Feather 286 · 묶음 미리보기는 세트당 100개씩 끊어 받는다 · _fillPreviews) */
+const _NO_INDEX = new Set(['feather']);
+async function _showWholeCollection(prefix) {
+  _setGridMessage('불러오는 중...');
+  const names = await _collectionNames(prefix);
+  if (_currentQuery || _currentPrefix !== prefix) return;   // 기다리는 사이 검색어·세트가 바뀌었으면 그쪽이 주인
+  _renderGrid([...names].sort().map((n) => `${prefix}:${n}`));
+}
 async function _searchInCollection(query, prefix) {
   const q = String(query || '').trim().toLowerCase();
   if (!q) return [];
+  const names = await _collectionNames(prefix);
+  return names.filter((n) => n.includes(q)).sort((a, b) => (a === q ? -1 : b === q ? 1 : a.length - b.length)).map((n) => `${prefix}:${n}`);   /* ☐2 — 상한 80 걷음(세트 하나 안이라 많아야 세트 크기) */
+}
+async function _collectionNames(prefix) {
   let names = _COLLECTION_NAMES.get(prefix);
   if (!names) {
     try {
@@ -310,7 +324,7 @@ async function _searchInCollection(query, prefix) {
     } catch (_) { names = []; }
     if (names.length) _COLLECTION_NAMES.set(prefix, names);
   }
-  return names.filter((n) => n.includes(q)).sort((a, b) => (a === q ? -1 : b === q ? 1 : a.length - b.length)).slice(0, 80).map((n) => `${prefix}:${n}`);
+  return names;
 }
 
 async function _doSearch(query, prefix) {
@@ -405,7 +419,9 @@ async function _fillPreviews(icons, grid, gen) {
     cell.innerHTML = hit ? _cellSvg(hit) : _imgFallback(full, 24, 0.75);
   }
 }
-const _cellSvg = (hit) => `<svg viewBox="0 0 ${hit.w} ${hit.h}" width="24" height="24" style="color:#bfbfbf;pointer-events:none;">${hit.body}</svg>`;
+/* SEC O7-2 — 몸통은 원격 API 글 ⇒ 격자·미리보기도 sanitizeIconMarkup 을 지난 «속»만 쓴다(겉 svg 는 우리 것 · 검색만으로 도는 길). 칸마다 한 번(hit 에 쥠) */
+const _safeBody = (hit) => hit.safe ??= (/^<svg[^>]*>([\s\S]*)<\/svg>$/.exec(sanitizeIconMarkup(`<svg viewBox="0 0 ${hit.w} ${hit.h}">${hit.body}</svg>`)) || [])[1] || '';
+const _cellSvg = (hit) => `<svg viewBox="0 0 ${hit.w} ${hit.h}" width="24" height="24" style="color:#bfbfbf;pointer-events:none;">${_safeBody(hit)}</svg>`;
 function _imgFallback(full, px, inv) {
   const [prefix, iconName] = String(full).split(':');
   return `<img src="${_escAttr(`${ICONIFY_API}/${prefix}/${iconName}.svg`)}" width="${px}" height="${px}" style="filter:invert(${inv});pointer-events:none;" loading="lazy" alt="${_escAttr(full)}">`;
@@ -427,8 +443,7 @@ function _updateSelectedPreview(sel) {
   if (!sel || !sel.name) {
     preview.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
     nameEl.textContent = '선택된 아이콘 없음';
-    insertBtn.disabled = true;
-    insertBtn.style.opacity = '0.4';
+    _paintInsert(insertBtn, false);
     return;
   }
 
@@ -442,13 +457,22 @@ function _updateSelectedPreview(sel) {
   } else {
     const hit = _ICONIFY_BODY.get(sel.name);   // t13E-01·02 — 격자가 받은 몸통이 있으면 인라인(낱개 svg 요청 0)
     preview.innerHTML = hit
-      ? `<svg viewBox="0 0 ${hit.w} ${hit.h}" width="22" height="22" style="color:#ccc;pointer-events:none;">${hit.body}</svg>`
+      ? `<svg viewBox="0 0 ${hit.w} ${hit.h}" width="22" height="22" style="color:#ccc;pointer-events:none;">${_safeBody(hit)}</svg>`
       : _imgFallback(sel.name, 22, 0.8);
   }
   nameEl.textContent = sel.name;
   nameEl.style.color = '#ccc';
-  insertBtn.disabled = false;
-  insertBtn.style.opacity = '1';
+  _paintInsert(insertBtn, true);
+}
+/* 237(현빈QA 261126) — 막힌 삽입 = FigCraft 막힌 주 단추 꼴(widgets.rs:1334-1349: 회색 바탕 field + 흐린 글 text_tertiary · 안 눌림).
+   옛 «흐린 파랑 + 손가락»은 눌리는 줄 알고 눌렀다가 조용히 무반응으로 보였다. */
+function _paintInsert(btn, on) {
+  btn.disabled = !on;
+  btn.style.opacity = '';
+  btn.style.background = on ? 'var(--ui-accent-primary)' : 'var(--ui-bg-input)';
+  btn.style.color = on ? '#fff' : 'var(--ui-text-muted)';
+  btn.style.cursor = on ? 'pointer' : 'default';
+  btn.title = on ? '' : '아이콘을 먼저 고르세요';
 }
 
 async function _doInsert() {
@@ -492,6 +516,7 @@ async function _doInsert() {
   }
   closeIconifyModal();
   if (pick) pick({ name, svg: svgText, size, iconColor });
+  else if (window.ifgInsertIntoSelectedLine?.({ name, svg: svgText, size })) { /* 0.9.13 110행 — 인포그래픽 원 줄을 골라 뒀으면 그 원 안(grid-ifg-icon-pick.js) */ }
   else window.addIconifyBlock(name, svgText, size);
 }
 

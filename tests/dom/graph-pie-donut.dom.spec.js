@@ -112,29 +112,29 @@ test('P3 패널 배치 — 유형 버튼 ★6개가 안 넘치고 · 구멍 줄�
   expect(g0.ids).toEqual(['grb-type-v', 'grb-type-h', 'grb-type-line', 'grb-type-pair', 'grb-type-pie', 'grb-type-radial']);
   expect(g0.labels.slice(4)).toEqual(['원형', '방사형']);   /* ★261020 b8055ada 방사형 이식으로 ＋1 — ⛔slice(4) 는 «마지막부터»가 아니라 «5번째부터»다 */
   expect(g0).toMatchObject({ active: ['grb-type-v'], fits: true, widths: true });
-  expect(await page.locator('#grb-bar-thickness-slider').count(), '전제: 막대에선 두께 줄이 있다').toBe(1);
+  expect(await page.locator('#grb-bar-thickness-number').count(), '전제: 막대에선 두께 줄이 있다').toBe(1);
   await page.locator('#grb-type-pie').click();
   await expect.poll(() => ds(page, id, 'chartType')).toBe('pie');
   expect(await page.locator('#grb-pie-donut-toggle').count(), '전제: 원형이면 도너츠 토글이 있다').toBe(1);
-  expect(await page.locator('#grb-pie-hole-slider').count(), '전제: 토글을 켜기 전엔 구멍 줄 없음').toBe(0);
+  expect(await page.locator('#grb-pie-hole-number').count(), '전제: 토글을 켜기 전엔 구멍 줄 없음').toBe(0);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   await page.locator('#grb-pie-donut-toggle').locator('xpath=..').click();
   await expect.poll(() => ds(page, id, 'pieDonut')).toBe('1');
   expect(await ds(page, id, 'chartType'), '도너츠 = 원형 + 토글(유형은 pie 그대로)').toBe('pie');
   expect(await grp()).toMatchObject({ active: ['grb-type-pie'], fits: true, widths: true });
-  expect(await page.locator('#grb-pie-hole-slider').count()).toBe(1);
+  expect(await page.locator('#grb-pie-hole-number').count()).toBe(1);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   expect(await page.locator('#grb-pie-hole-number').count()).toBe(1);
-  expect(await page.locator('#grb-bar-thickness-slider').count(), '도넛: 막대 설정 없음').toBe(0);
+  expect(await page.locator('#grb-bar-thickness-number').count(), '도넛: 막대 설정 없음').toBe(0);
   expect((await dOf(page, id)).filter(Boolean).length, '캔버스도 도넛으로 그려졌다 — 기본 5항목이 다 조각').toBe(5);
   await page.locator('#grb-pie-donut-toggle').locator('xpath=..').click();
   await expect.poll(() => ds(page, id, 'pieDonut')).toBeNull();
   expect(await ds(page, id, 'chartType')).toBe('pie');
   expect(await grp()).toMatchObject({ active: ['grb-type-pie'], fits: true, widths: true });
-  expect(await page.locator('#grb-pie-hole-slider').count(), '원형: 구멍 줄 없음').toBe(0);
-  expect(await page.locator('#grb-bar-thickness-slider').count()).toBe(0);
+  expect(await page.locator('#grb-pie-hole-number').count(), '원형: 구멍 줄 없음').toBe(0);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
+  expect(await page.locator('#grb-bar-thickness-number').count()).toBe(0);
   /* 기존 유형으로 돌아가는 길도 그대로 */
   await page.locator('#grb-type-h').click();
   await expect.poll(() => ds(page, id, 'chartType')).toBe('bar-h');
-  expect(await page.locator('#grb-bar-thickness-slider').count()).toBe(1);
+  expect(await page.locator('#grb-bar-thickness-number').count()).toBe(1);
   expect(errs).toEqual([]);
 });
 
@@ -143,20 +143,20 @@ test('P4 구멍 슬라이더 — 끌면 그려지고 · 숫자칸은 한계에�
   await openPanel(page, id);
   const d0 = await dOf(page, id);
   expect(d0.length, '전제: 조각이 있다').toBeGreaterThan(0);
-  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-hole-slider'), n = document.getElementById('grb-pie-hole-number'); return [s.min, s.max, s.value, n.min, n.max, n.value]; }),
+  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-hole-number'), n = document.getElementById('grb-pie-hole-number'); return [s.min, s.max, s.value, n.min, n.max, n.value]; }),   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
     '칸의 한계·기본 = GRAPH_LIMITS').toEqual(await page.evaluate(() => { const L = window.GRAPH_LIMITS; const a = [String(L.PIE_HOLE_MIN), String(L.PIE_HOLE_MAX), String(L.PIE_HOLE_DEFAULT)]; return [...a, ...a]; }));
-  await page.evaluate(() => { const s = document.getElementById('grb-pie-hole-slider'); s.value = '70'; s.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.evaluate(() => { const s = document.getElementById('grb-pie-hole-number'); s.value = '70'; s.dispatchEvent(new Event('input', { bubbles: true })); });   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   expect(await ds(page, id, 'pieHole')).toBe('70');
   const d70 = await dOf(page, id);
   expect(d70, '구멍이 바뀌면 조각 길이 바뀐다').not.toEqual(d0);
   expect(await page.inputValue('#grb-pie-hole-number')).toBe('70');
-  await page.evaluate(() => document.getElementById('grb-pie-hole-slider').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸
+  await page.evaluate(() => document.getElementById('grb-pie-hole-number').dispatchEvent(new Event('change', { bubbles: true })));   // 놓기 = 히스토리 한 칸   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   /* 숫자칸 실타이핑 999 → 위 끝으로 되써진다 */
   await page.locator('#grb-pie-hole-number').fill('999');
   await page.locator('#grb-pie-hole-number').press('Enter');
   await expect.poll(() => ds(page, id, 'pieHole')).toBe('80');
   expect(await page.inputValue('#grb-pie-hole-number')).toBe('80');
-  expect(await page.inputValue('#grb-pie-hole-slider')).toBe('80');
+  expect(await page.inputValue('#grb-pie-hole-number')).toBe('80');   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   /* ⌘Z 한 번 = 직전 확정(70) */
   await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('Meta+z');
@@ -166,11 +166,12 @@ test('P4 구멍 슬라이더 — 끌면 그려지고 · 숫자칸은 한계에�
   await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate(() => { const g = document.querySelector('#sG .graph-block'); return g ? [g.dataset.chartType, g.dataset.pieHole ?? null] : null; })).toEqual(['donut', null]);
   expect(await page.evaluate(() => [...document.querySelectorAll('#sG .graph-block .grb-pie-slice')].map(p => p.getAttribute('d')))).toEqual(d0);
-  /* 빈 숫자칸이 확정돼도 NaN 이 안 들어간다 — 기본값으로 */
+  /* 빈 숫자칸이 확정돼도 NaN 이 안 들어간다 — 앞 값으로(표준 숫자 슬롯 = 빈 칸 확정은 «아무 일 없음»: 키·이력 0 · 칸만 앞 값) */
   await openPanel(page, await page.evaluate(() => document.querySelector('#sG .graph-block').id));
   await page.evaluate(() => { const n = document.getElementById('grb-pie-hole-number'); n.value = ''; n.dispatchEvent(new Event('change', { bubbles: true })); });
-  expect(await page.evaluate(() => document.querySelector('#sG .graph-block').dataset.pieHole)).toBe('55');
+  expect(await page.evaluate(() => document.querySelector('#sG .graph-block').dataset.pieHole ?? null), '키 없음 그대로 = 기본 구멍').toBeNull();   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 옛 = 빈 칸 확정이 기본값 '55' 를 «써 넣음» · 표준 = 안 씀(_layout-section.js wireLayoutSection change: 값 없음 = 되돌림 · apply·이력 0)
   expect(await page.inputValue('#grb-pie-hole-number')).toBe('55');
+  expect(await page.evaluate(() => [...document.querySelectorAll('#sG .graph-block .grb-pie-slice')].map(p => p.getAttribute('d'))), '그림 그대로 = 기본 구멍').toEqual(d0);
   expect(errs).toEqual([]);
 });
 

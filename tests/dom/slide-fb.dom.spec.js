@@ -1,8 +1,9 @@
+/* ★기대 바뀜(현빈 261123 ①②③ · 태양 §2c check) — 바뀐 칸의 토글 스위치(label.prop-toggle · .prop-toggle-track) → check 부품(label.ui-check · input.ui-check-box) */
 /* slide-fb — 현빈 슬라이드 피드백 261118(지디/handoff/ANALYSIS-slide-feedback-261118.md 1·2절) · 가지 ty/slide-fb-261118.
  * F1 SLIDE-SCRATCH-DND-01: 스크래치 그림을 슬라이드 위에 놓으면 → 판정 'slide' · 안내 «슬라이드에 추가» · 슬라이드 «끝»에 한 장 · 옆에 새 에셋 0
  *    · 12장 가득이면 안 붙고 false · 받지 않는 주소(javascript:)도 false
  *    (js/canvas-scratch-drop.js 의 진짜 판정·실행 = scratch-pad onUp 이 부르는 previewScratchDropAt·commitScratchDropAt — cert-block S1 과 같은 꼴)
- * F2 SLIDE-PADDING-EXCLUDE-01: 섹션 좌우 패딩 40 → 패널 «패딩 제외»(#sld-fullbleed · Padding 절) 켜기 = 슬라이드 폭 = 섹션 안쪽 + 2·40 · 왼끝 = 섹션 왼끝 ·
+ * F2 SLIDE-PADDING-EXCLUDE-01: 섹션 좌우 패딩 40 → 패널 «패딩 제외»(#sld-fullbleed · Layout 절 맨 아래 — g3#26) 켜기 = 슬라이드 폭 = 섹션 안쪽 + 2·40 · 왼끝 = 섹션 왼끝 ·
  *    섹션 패딩 20 으로 바꾸면 따라감(−20) · 끄기 = 원래 폭 · ⌘Z 한 번 = 켜기 전
  * 양성대조(CTL · _patches/): F1 = slide-fb-CTL1-no-branch.patch(케이스 A4 판정 덩이 삭제) → F1 빨강(rowLike insert = 옆에 새 에셋)
  * F3 SLIDE-CELL-SIZE-EACH-01: 패널 사진 줄 폭 %(.sld-w) — 사진1 30 · 사진2 50 → 첫 장면 카드 폭 = 블럭 폭 30%·50% · GIF(slidePlan draw t=0)가 같은 자리
@@ -71,7 +72,7 @@ const geo = (page, id) => page.evaluate((id) => {
 
 /* 토글 = 보이는 스위치(label.prop-toggle:has(#id)) 를 누른다 — 체크박스는 0×0·opacity 0 숨은 것(css/editor-props.css .prop-toggle input · cert-block toggle 과 같은 길) */
 async function flip(page, on) {
-  const sw = page.locator('label.prop-toggle:has(#sld-fullbleed)');
+  const sw = page.locator('label.ui-check:has(#sld-fullbleed)');
   await sw.scrollIntoViewIfNeeded();
   await expect(sw, '[전제] «패딩 제외» 스위치가 패널에 보인다').toBeVisible();
   await sw.click();
@@ -84,7 +85,7 @@ test('F2 패딩 제외 — 켜면 섹션 끝까지 · 패딩 바뀌면 따라감
   const g0 = await geo(page, id);
   expect(g0.left, '[전제] 꺼짐 = 섹션 패딩 안쪽').toBe(40);
   await page.evaluate((id) => window.selectBlock(id), id);
-  await expect(page.locator('#sld-fullbleed'), '[전제] Padding 절에 «패딩 제외»').toHaveCount(1);
+  await expect(page.locator('#sld-fullbleed'), '[전제] Layout 절에 «패딩 제외»(g3#26)').toHaveCount(1);
   await flip(page, true);
   const g1 = await geo(page, id);
   expect({ fb: g1.fb, left: g1.left, w: g1.w }).toEqual({ fb: 'true', left: 0, w: g0.w + 80 });

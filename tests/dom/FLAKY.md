@@ -425,7 +425,6 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 - (고침 별도) `ft-overlay-corner-123.dom.spec.js:111` O — 인텔 cand13 전수 1/1 · 인텔 ×3 1/3 빨강 → ty/flaky-x6-o 에서 시험 고침(조건 대기).
 - 덧(cand14 · 40d59ea22): `scratch-x-flush-now.dom.spec.js:69` 새 [전제](✕ 가 그 좌표의 주인) — 지혜맥 workers4 ×10 9 빨강(X2 4 · X6 4 · X7 1) → 장면 전제(장 그림 다 뜸) 더함.
 ## 2026-11-19 · cand14 전수(e94a22d7f · 인텔·지혜맥 2분할) — 이름 ＋ 수 (⛔원인 라벨 없이)
-- `u3-purple-outline-geometry.dom.spec.js:144` U2 «보라 bottom 가 파란 밖이다» — cand14 전수 1/1 빨강(받은 값 0.5 · 문턱 toBeLessThan(0.5) 와 같은 값) · 지혜맥 ×3 0/3.
 - (고침 별도) `legacy-tpl-empty-rows-0912.dom.spec.js:149` dblPick «[전제] 더블클릭으로 그 글이 골라졌다» — 지혜맥 전수 E8 1/1 · 지혜맥 ×3 3/105(E4·E6·E8 각 1) → ty/flaky-x6-o 에서 시험 고침(조건 대기).
 ## 2026-11-19 · cand15 전수(933ccec3f) — 이름 ＋ 수 (⛔원인 라벨 없이)
 - (고침 별도) `t13a-01-grid-img-paste.dom.spec.js:96` I3 — 지혜맥 전수 1/1 · ×3(workers2) 0/3 · 919fb30cb workers1 연기 1/1 · CTL 판 1/1 빨강 → ty/flaky-c15 에서 시험 고침(조건 대기).
@@ -448,3 +447,68 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 - `frame-resize-panel-width.dom.spec.js:71` FP2 — srv 프레임 손잡이 이웃 12 spec 묶음 workers 1 · retries 0 (판 9a3c1cfd3 직전 작업트리) 빨강 1/1 · 같은 판 단독 ×2 0/2 · B3 뺀 판(HEAD 8 파일 되돌림) 단독 ×2 0/2.
 - `frame-grid-p1.dom.spec.js:124` G4 — srv frame-grid-p2a·p1·이웃 4 spec 묶음 workers 1 · retries 0 (판 455d0daf4 직전 작업트리) 빨강 1/1 · 같은 판 단독 ×4 0/4.
 - `grid-row-gutter-longtask-207-208.dom.spec.js:101` N1 — 인텔 표적 253 spec workers 4 · retries 1 (판 a0a174ec2) flaky 1 · 같은 판 단독 workers 1 ×3(retries 0) 0/3.
+
+## 2026-11-24 · cert-block RH1 (tp/0914-position-std) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `cert-block.dom.spec.js:688` RH1 «모서리 손잡이로 폭 조절 · ⌘Z» — srv 표적 1 워커 flaky 1/1 · 머리 144117799 workers 1 ×8: 3/8 · 0/8 · 1/8 빨강 · 제품 파일을 ed5971b62(Position 앞)로 바꾼 판 ×8: 5/8 · 2/8 빨강.
+
+## 2026-11-24 · Position frame·zoom 표적 (tp/0914-position-std 4e1e23489) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `t13d-02-grid-handles-on-create.dom.spec.js:17` A1 — srv 표적 1 워커 flaky 1/1 · 머리 ×5 0/5 · 제품 파일 c04fbfb8b 판 ×5 0/5 빨강.
+- `u3-purple-outline-geometry.dom.spec.js:131` U2 — srv 표적 1 워커 flaky 1/1 · 머리 ×5 0/5 · 제품 파일 c04fbfb8b 판 ×5 0/5 빨강.
+- `slide-frame-cells.dom.spec.js:408` R3 — srv 공유 DOM 10 파일 1 워커(94) 빨강 1/1(놓기 = insert, 기대 slidecell) · 단독 ×3 0/3(통합 9b7820839+)
+- `iconify-bundle-preview.dom.spec.js:59 B2` — 수지 합친 판 표적 651abaee6(5443 · 1 워커) 빨강 1/1 · 단독 ×3 0/3(651abaee6)
+- `itb-photo-upload-door.dom.spec.js:121 U1` — 수지 합친 판 표적 651abaee6(5443 · 1 워커) 빨강 1/1 · 단독 ×3 0/3(651abaee6)
+- `sec-asset-url-card-noop.dom.spec.js:89 U3` — 수지 합친 판 표적 651abaee6(5443 · 1 워커) 빨강 1/1 · 단독 ×3 0/3(651abaee6)
+- `slide-fb.dom.spec.js:57 F1b` — 수지 합친 판 표적 651abaee6(5443 · 1 워커) 빨강 1/1 · 단독 ×3 0/3(651abaee6)
+- `ial-0913b.dom.spec.js:54 I2` — 수지 2차 합친 판 표적 7250496e2 빨강 1/1 · srv 단독 ×3 0/3(2aec0dbe9)
+- `t13d-02-grid-handles-on-create.dom.spec.js:17 A1(수지 두 번 빨강 · srv 늘 초록 — 기계 몫 의심)` — 수지 2차 합친 판 표적 7250496e2 빨강 1/1 · srv 단독 ×3 0/3(2aec0dbe9)
+- `w2c-1020t2.dom.spec.js:306 F4b` — srv 꼬리 빨강 1/1 · 다시 0/1(2aec0dbe9)
+## 2026-11-23 · 통일판 2맥(아이맥·수지) 전수 — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `t13d-02-grid-handles-on-create.dom.spec.js:17` A1 — 2맥(아이맥·수지) 전수(f7bda8bd8) 1/1 빨강 · 앞 판 7b69bcbd5 전수(수지 샤드) 1/1 빨강 · f7bda8bd8 수지 단독 workers 1 ×3 0/3.
+
+## 2026-11-23 · tp/0913-check 묶음 2(srv 좁게) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `cert-block.dom.spec.js:646` IE1 — srv 6 spec 묶음 workers 1 · retries 1(판 3bd41ee18 작업트리) 첫 시도 빨강 1/1 · 재시도 초록.
+- `cert-block.dom.spec.js:688` RH1 — 같은 판 · 같은 묶음 첫 시도 빨강 1/1 · 재시도 초록.
+
+## 2026-11-23 · tp/0913-check 050b801e8(수지맥 70벌 + census) — ★흔들림 아님 · 조사 중 → 갈림(아래)
+- `cert-block.dom.spec.js:646` IE1 — 수지맥 050b801e8 전수 · w1 재실행에서 RH1 과 번갈아 빨강 1 · tp/front f27025897 판 같은 범위 39/39 초록.
+- `cert-block.dom.spec.js:688` RH1 — 같은 판 · 같은 재실행에서 IE1 과 번갈아 빨강 1.
+
+## 2026-11-24 · ★위 cert-block IE1 · RH1 = «흔들림 아님» 정정(지디 261123 — 4번 중 3번 빨강 · w1 단독도 빨강)
+- srv 1 워커 ×5: tp/front f27025897 = 10/10 초록 · check 50020b0c5 = RH1 3/5 빨강 ⇒ check 가지 탓.
+- 파일 갈라 보기(복사로 끼움): prop-cert.js 옛 판 = 여전히 빨강 · CSS 옛 판 = 빨강 · 섹션 두 파일 옛 판 = 5/5 초록(하나씩은 2/5 빨강).
+- 실측: 블럭이 두 자리 중 하나에 선다(se 손잡이 906,621 / 1257,1096 = 화면 밖) — 부트 뒤 배율 맞추기와 재는 때가 겹침(하네스 waitStableRect 머리말의 그 병).
+- 고침 = 시험(제품 아님): IE1 틀 · RH1 블럭·손잡이를 waitStableRect 로 멈춘 뒤 잼 → srv 1 워커 ×5 10/10 · ×10 20/20.
+
+## 2026-11-24 · tp/0913-grid-paste 30bcb7f38(수지맥 관련 89벌) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `t902-copy4.dom.spec.js:71` C3 ⌘D(CELLS 표 C3 줄) — 수지맥 89벌 1/1 빨강 · workers 1 재실행 5/5 초록 · 인텔 열차 전수에서도 같은 파일 빨강 기록(지디).
+
+## 2026-11-24 · slide-frame-cells U1 (ty/0913b-sbar) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `slide-frame-cells.dom.spec.js:570` U1 «한 번 = 슬라이드만 · 두 번 = 펼침 · 덮개 배율 10 에서도» — srv 단발(safe-run · workers 1 · retries 0 · 판 b41407a81 = 219b40101 + 시험 글자만) 빨강 1/1(«★두 번 = 펼침») · 같은 판 바로 다시 0/1(40/40).
+
+## 2026-11-24 · 열차 train/0913-c 재전수(5d4338419 · 인텔 workers 2) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `iconify-bundle-preview.dom.spec.js:59` B2 — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3 · srv workers 1 ×5 0/5 · srv workers 2 ×3 0/3.
+- `s3v-icon-text.dom.spec.js:122` ⒤⒦ — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3.
+- `ft-restore-remeasures-at-other-width.dom.spec.js:112` X0 — 인텔 전수 1/1 빨강 · 인텔 workers 1 ×3 0/3(앞 2026-11-21 dev16 줄과 같은 칸).
+
+## 2026-11-24 · ds/0914-table-unify S2 이웃 묶음(srv workers 1 · 3파일씩) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `asset-imgedit-copy-scratch-1116.dom.spec.js:88` S3 — srv 묶음 1/1 빨강(재시도 초록) · srv workers 1 단독 ×3 0/3.
+
+## 2026-11-24 · train/0913-d 표적 438(e301ce57f) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `text-dot-anchor-clip.dom.spec.js:118` S2 — srv 표적 1 워커 flaky 1/1 · 머리 ×6 0/6 · dev bb85e952f 제품 판 ×6 0/6 빨강.
+
+## 2026-11-24 · tp/0914-applayout-std 표적 621(A2 e106672c7) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `grid-bg-radius-handle.dom.spec.js:123` H4 — srv 표적 1 워커 빨강 1/1 · 단독 ×3 0/3.
+- `slide-frame-cells.dom.spec.js:571` U1 — srv 표적 1 워커 빨강 1/1 · 단독 ×3 0/3.
+
+## 2026-11-25 · tp/0914-applayout-std 통합 표적(C3 a5d39dac4) — 이름 ＋ 수
+- `u3-purple-outline-geometry.dom.spec.js:131` U2 — 수지 표적 1 워커 빨강 1/1 · 단독 ×3 0/3(C3 머리) · P 머리 ×3 0/3.
+
+## 2026-11-24 · tp/0913-ifg-edit 표적 — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `itb-photo-upload-door.dom.spec.js:165` U2 — 파일 통째 srv workers 1 ×5: tp/front(f27025897 파일) 2/5 흔들림 · 가지(c033b6ba1) 3/5 흔들림 · U2 단독 ×5 둘 다 0/5.
+- `itb-photo-upload-door.dom.spec.js:146` U3 — 표적(가지 a~g 고침 · 파일 통째 · srv workers 1) 1/1 빨강 · 같은 판 ×3 0/3. 같은 파일 `:121` U1 — 922cd91ae ×3 1/3.
+
+## 2026-11-28 · 아이맥 전수 t0913k24(train 48ed1c272) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `ft-restore-remeasures-at-other-width.dom.spec.js:112` X0 — 아이맥 전수 1/1 빨강(«폭이 같다 169 vs 169») · 앞 전수 t0913k22(4689b2140) 초록 · 인텔 workers 1 ×3 = 4689b2140 0/3 · 48ed1c272 0/3 · c30194832 0/3(앞 2026-11-21 dev16 · 2026-11-24 train/0913-c 줄과 같은 칸 · 세 번째).
+
+## 2026-11-28 · 유닛 tests/unit/minify-dist.test.mjs M6(ty/bgremove-free 판 · 인텔 esbuild) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `minify-dist.test.mjs` M6 «asar 검증 — 스테이징 asar 통과…» — 인텔 유닛 전수(판 dd593a376 + 29행 패치) 1/1 빨강(«스테이징 사본과 다름: js/io/c.js · main.js · 고지 사라짐 main.js») · 같은 패치 앞 전수 0/1 · 그 파일 단독 ×5 0/5 · 다시 전수 0/1. ★DOM 이 아니라 유닛 칸 — 이 명부(DOM)에 «유닛 흔들림»도 같이 적음(유닛 명부 없음).

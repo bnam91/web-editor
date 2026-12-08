@@ -327,30 +327,27 @@ test('T5 ★힌트는 «좌우»와 «아래» 두 곳에서 불린다 (그 밖�
    ⇒ 절의 어휘가 «라디오»로 바뀌었다. 옛 단언을 남겨 두면 «현빈이 시킨 것»을 검사가 도로 막는다.
    ⛔그래서 지우는 게 아니라 «방향을 뒤집어» 그대로 세운다 — 어휘가 섞이면 안 된다는 «규칙 자체»는 살아 있다.
      (체크박스가 몰래 돌아오는 것도 여전히 빨강이다. 조건이 하나 늘었지 줄지 않았다.) */
-test('T6 ★페이지 패널 Grid 절 «안»에 패딩 비주얼 «라디오 쌍»이 있다 (어휘가 안 섞인다)', () => {
+/* ★기대 바뀜(현빈 261123 «온/오프 = 고디터 커스텀 체크 하나» — 옛 «켬/끔 라디오 쌍»(현빈 2026-09-09 «라디오버튼으로») 결정 대체) — 어휘 = 체크 */
+test('T6 ★페이지 패널 Grid 절 «안»에 패딩 비주얼 «체크»가 있다 (어휘가 안 섞인다)', () => {
   const src = codeOnly(PAGE);
 
   /* ★입력이 살아 있다 — Grid 절을 «실제로» 찾았나. 못 찾으면 아래는 통째로 공회전이다. */
-  /* ★U3(right-panel-unify) — 절은 틀에 등록된다: Grid 절 = sec('special', `…`, { title: 'Grid' }). 시작 = 그 호출, 끝 = 그 제목 인자. */
+  /* ★U3(right-panel-unify) — 절은 틀에 등록된다: Grid 절 = sec('special', `…`, { title: 'Grid' }) → ★261124 «Layout Guide»(현빈 0.9.13 214행 · 기대 바뀜). 시작 = 그 호출, 끝 = 그 제목 인자. */
   const gi = src.indexOf("sec('special', `");
   assert.ok(gi > 0, 'Grid 절(special) 등록을 못 찾았다 — 페이지 패널 구조가 바뀌었나');
   /* 절의 끝 = 그 절의 제목 인자. ⛔고정 창으로 자르지 않는다. */
-  const nx = src.indexOf("{ title: 'Grid' }", gi);
+  const nx = src.indexOf("{ title: 'Layout Guide'", gi);   // 끝 = 제목 인자 첫머리(409 ③ std: true 덧 · 지디 ⓑ)
   assert.ok(nx > gi, '이 special 절이 Grid 가 아니다 — 엉뚱한 절을 떴다');
   const grid = src.slice(gi, nx);
   assert.ok(grid.length > 200 && grid.length < 6000,
     `Grid 절을 ${grid.length}자로 떴다 — 0 이면 잴 게 없고, 너무 크면 절 경계를 놓쳤다`);
 
   /* 형제(그리드 가이드)가 «같은 절 안»에 있나 — 이 절을 제대로 떴다는 양성대조. */
-  assert.match(grid, /id="page-grid-on"/, 'Grid 절 안에 그리드 가이드 체크박스가 없다 — 엉뚱한 덩이를 떴다');
+  assert.match(grid, /id: 'page-grid-on'/, 'Grid 절 안에 그리드 가이드 체크가 없다 — 엉뚱한 덩이를 떴다');
 
-  assert.match(grid, /type="radio"[^>]*id="page-pad-hint-on"/,
-    '★Grid 절 안에 패딩 비주얼 «라디오»가 없다 (현빈 2026-09-09)');
-  assert.match(grid, /id="page-pad-hint-off"/,
-    '★끔 라디오가 없다 — 라디오는 «짝»이 있어야 끌 수 있다(.checked=false 로는 못 끈다)');
-  /* ⛔한 절에 두 어휘를 섞지 않는다 — 이제 어휘는 «라디오»다. 체크박스가 돌아오면 빨강. */
-  assert.doesNotMatch(grid, /type="checkbox"/,
-    '★같은 절에 체크박스가 섞였다 — 이 절의 어휘는 라디오다');
+  assert.match(grid, /checkHTML\(\{ id: 'page-pad-hint-on'/, '★Grid 절 안에 패딩 비주얼 «체크»가 없다');
+  /* ⛔한 절에 두 어휘를 섞지 않는다 — 이제 어휘는 «체크»다. 라디오가 돌아오면 빨강. */
+  assert.doesNotMatch(grid, /type="radio"/, '★같은 절에 라디오가 섞였다 — 이 절의 어휘는 체크다');
 });
 
 /* ⇐ 되돌리면 빨강: `raw === null` 분기를 지우거나 `!!o.on` 으로 바꾸면(=기본 꺼짐) 터진다. */
@@ -505,37 +502,41 @@ test('T13 ★색 피커 둘이 Grid 절 «안»에 각자 자기 로우에 있�
   /* ★입력이 살아 있다 — Grid 절을 실제로 떴나(T6 과 같은 자르개). */
   const gi = src.indexOf("sec('special', `");   // ★U3 — T6 과 같은 자르개(틀 등록)
   assert.ok(gi > 0, 'Grid 절(special) 등록을 못 찾았다 — 페이지 패널 구조가 바뀌었나');
-  const nx = src.indexOf("{ title: 'Grid' }", gi);
+  const nx = src.indexOf("{ title: 'Layout Guide'", gi);   // 끝 = 제목 인자 첫머리(409 ③ std: true 덧 · 지디 ⓑ)
   assert.ok(nx > gi, '이 special 절이 Grid 가 아니다 — 엉뚱한 절을 떴다');
   const grid = src.slice(gi, nx);
   assert.ok(grid.length > 200 && grid.length < 6000, `Grid 절을 ${grid.length}자로 떴다`);
-  assert.match(grid, /id="page-grid-on"/, 'Grid 절 안에 그리드 라디오가 없다 — 엉뚱한 덩이를 떴다');
+  assert.match(grid, /id: 'page-grid-on'/, 'Grid 절 안에 그리드 체크가 없다 — 엉뚱한 덩이를 떴다');   // ★기대 바뀜(현빈 261123 «온/오프 = 고디터 커스텀 체크 하나» — 옛 «켬/끔 라디오 쌍»(현빈 2026-09-09 «라디오버튼으로») 결정 대체)
 
-  assert.match(grid, /type="color"[^>]*id="page-grid-color"/,
-    '★그리드 가이드 색 피커가 Grid 절 안에 없다 (현빈 ②「그리드 가이드 켬 라디오 같은 로우에」)');
-  assert.match(grid, /type="color"[^>]*id="page-pad-hint-color"/,
-    '★패딩 비주얼 색 피커가 Grid 절 안에 없다 (현빈 ②「패딩비쥬얼 로우에도」)');
+  /* ★기대 바뀜(현빈 QA 1642 ⑥ «색 코드 + 불투명도» — 피커 = 표준 colorFieldHTML(idPrefix → id `${p}-color` 그대로) · 체크 줄 바로 밑 줄) */
+  assert.match(grid, /colorFieldHTML\(\{ idPrefix: 'page-grid',/,
+    '★그리드 가이드 색 칸(colorField)이 Grid 절 안에 없다 (현빈 ② · 1642 ⑥)');
+  assert.match(grid, /colorFieldHTML\(\{ idPrefix: 'page-pad-hint',/,
+    '★패딩 비주얼 색 칸(colorField)이 Grid 절 안에 없다 (현빈 ② · 1642 ⑥)');
 
   /* ★각 피커가 «자기 로우» 안에 있나 — 한 로우에 둘이 몰리면 폭이 넘친다(211px 실측). */
   for (const [pickId, radioId] of [['page-grid-color', 'page-grid-on'], ['page-pad-hint-color', 'page-pad-hint-on']]) {
-    const pi = grid.indexOf('id="' + pickId + '"');
-    const ri = grid.indexOf('id="' + radioId + '"');
+    const pi = grid.indexOf("idPrefix: '" + pickId.replace(/-color$/, '') + "'");   // ★기대 바뀜(1642 ⑥) — colorField 접두
+    const ri = grid.indexOf("id: '" + radioId + "'");   // check 부품(checkHTML) 꼴
     assert.ok(pi > ri && pi > 0 && ri > 0, `★${pickId} 가 ${radioId} 보다 앞에 있다 — 로우 짝이 어긋났다`);
     /* 그 사이에 «다음 로우의 시작»이 끼면 다른 로우에 붙은 것이다. */
     const between = grid.slice(ri, pi);
-    assert.ok(!between.includes('<div class="prop-row">'),
-      `★${pickId} 가 ${radioId} 의 로우가 아니라 «다음 로우»에 붙었다`);
+    /* ★기대 바뀜(305 ⓑ 현빈 11-30 — 색 칸 = 체크와 «같은» .prop-row 오른쪽 끝 · 옛 307 «체크 줄 바로 밑 자기 줄» 대체) — 사이에 줄 시작·줄 닫힘 0 */
+    assert.strictEqual((between.match(/<div class="prop-row/g) || []).length, 0,
+      `★${pickId} 와 ${radioId} 사이에 줄이 끼었다 — 색 칸은 체크 줄 안`);
+    assert.ok(!between.includes('</div>'), `★${pickId} 가 ${radioId} 줄 밖이다(사이에 줄 닫힘)`);
+    assert.match(between, /\}\)\}(?:\s|<!--[\s\S]*?-->)*\$\{colorFieldHTML\(\{ $/, `★${pickId} 가 체크 바로 뒤 칸이 아니다`);
   }
 
   /* ★키 넷이 모두 다르다 — 한 키에 섞으면 토글 한 번이 색을 지운다(그 까닭이 코드 주석에 있다). */
   const keys = {};
-  for (const name of ['PAD_HINT_KEY', 'GRID_KEY', 'PAD_HINT_COLOR_KEY', 'GRID_COLOR_KEY']) {
+  for (const name of ['PAD_HINT_KEY', 'GRID_KEY', 'PAD_HINT_COLOR_KEY', 'GRID_COLOR_KEY', 'PAD_HINT_ALPHA_KEY', 'GRID_ALPHA_KEY']) {   // 1642 ⑥ 불투명도 키 둘(따로)
     const m = src.match(new RegExp('const ' + name + "\\s*=\\s*'([^']+)'"));
     assert.ok(m, `★${name} 를 못 찾았다`);
     keys[name] = m[1];
   }
   const vals = Object.values(keys);
-  assert.strictEqual(new Set(vals).size, 4,
+  assert.strictEqual(new Set(vals).size, 6,
     `★저장 키가 겹친다: ${JSON.stringify(keys)} — 한쪽 저장이 다른 쪽을 지운다`);
 
   /* ★칠하는 식은 «한 곳»에서만 온다 — 패널 열 때와 피커 만질 때가 갈리면 색이 두 벌이 된다. */

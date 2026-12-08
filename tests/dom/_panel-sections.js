@@ -55,7 +55,7 @@ const readPanel = (page, spec = loadSectionSpec(), live = LIVE_SEL) => page.eval
     groupKeys: groupKeys || null,
     isHeader,
     title,
-    labels: [...e.querySelectorAll('.prop-label, .prop-field-label')].filter((l) => !l.classList.contains('prop-sec-sub') && !(band && band.contains(l))).map((l) => l.textContent.trim()),
+    labels: [...e.querySelectorAll('.prop-label, .prop-field-label')].filter((l) => !l.classList.contains('prop-sec-sub') && !(band && band.contains(l)) && !l.hasAttribute('data-pos-xy')).map((l) => l.textContent.trim()),   // 예외 한 줄(323 · 현빈 11577): Position 절 X/Y 줄 윗라벨 «Position»(표식 data-pos-xy · overlay-float.js) — 그 밖 라벨의 제목 되풀이는 그대로 판정
     /* 보이는 컨트롤 수 — 머리 손잡이 포함 · ★접힘(몸 hidden)은 «비었다»가 아니라서 몸 자신의 숨김은 건너뛴다 */
     liveControls: [...e.querySelectorAll(live)].filter((c) => {
       /* 절 «자기» 머리 제목은 내용이 아니다 — disclosureSectionHtml 이 role="button" 으로 그려 ⑴ 이 모든 절을 «안 빔»으로 셌다(G9 양성대조 빨강 · 94bbec1a3) */

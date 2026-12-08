@@ -262,7 +262,7 @@ test('OS-20 R1 기획 카드 📁 — 비활성(aria-disabled, ⛔disabled 속�
   const i = CODE.indexOf('const folderBtnHtml =');
   const blk = CODE.slice(i, CODE.indexOf(';', CODE.indexOf('openFolderMenuUI(event', i)));
   assert.match(blk, /isPlanning\s*\?\s*`<button type="button" class="card-action card-folder-move is-disabled" aria-disabled="true" title="기획 프로젝트는 아직 폴더에 넣을 수 없습니다">/);
-  const planBtn = blk.slice(blk.indexOf('is-disabled'), blk.indexOf('📁'));
+  const planBtn = blk.slice(blk.indexOf('is-disabled'), blk.indexOf('</button>', blk.indexOf('is-disabled')));  // ★기대 바뀜(123 ⑤ 카드 폴더 단추 = 선 SVG · 탑 워커 261126)
   assert.ok(!/onclick|\sdisabled[\s>=]/.test(planBtn), '★기획 📁 에 onclick 이나 disabled 속성이 붙었다(툴팁이 안 뜬다)');
   assert.match(CODE, /if \(isPlanning\) e\.dataTransfer\.setData\('text\/x-goditor-planning', '1'\)/);
   for (const head of ["tiles.addEventListener('dragover', (e) => {", "tiles.addEventListener('drop', async (e) => {",

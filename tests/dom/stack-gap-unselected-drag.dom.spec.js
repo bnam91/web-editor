@@ -2,7 +2,7 @@
    목업을 넣은 직후에는 프레임이 안 골라졌는데 그 자리 임자가 gap 이다.
    변이: js/block-drag.js dragstart 의 _gapSurfacePress 줄을 빼면 D1 빨강 · pointerdown 의 !_gapAsSurface 를 빼면 C1 빨강. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { bootApp, waitStableRect, openPos } = require('./_root-harness.js');
 
 async function insertMockup(page) {
   if (!(await page.isVisible('#plugin-mockup'))) await page.click('#fp-plugin-btn');
@@ -42,6 +42,7 @@ test('C1 그냥 누르면 프레임 패널이 뜬다(gap 까지 안 내려간다
   const { errs, fid, pt } = await scene(page);
   await page.mouse.click(pt[0], pt[1]);
   await expect.poll(() => page.evaluate((f) => document.getElementById(f).classList.contains('selected'), fid)).toBe(true);
+  await openPos(page);   // ★기대 바뀜(현빈 12581 STD_FOLD_366 — 프레임 Position 처음 접힘 · #ss-flip-h = Position 칸) · 사람처럼 접기 단추 진짜 클릭(이미 열렸으면 손 0)
   await page.waitForSelector('#ss-flip-h');
   expect(await page.evaluate(() => document.querySelectorAll('#canvas .gap-block.selected').length)).toBe(0);
   expect(errs).toEqual([]);

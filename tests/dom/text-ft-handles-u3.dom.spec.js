@@ -22,7 +22,7 @@
  *     ★여기서는 ★★«U3 의 손잡이가 ★실제로 ★몇 개인가»를 ★★제 이름으로 ★잰다.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(시안 v10): 텍스트 효과 추가 = ＋ 메뉴 · 도형·에셋 = 고르개(공용 꼴)
 
 const PANEL_OF = { ftTB: 'txt' };
@@ -46,7 +46,7 @@ async function setup(page) {
 const pick = async (page, id) => {
   await expect(async () => {
     await page.evaluate((i) => document.getElementById(i).scrollIntoView({ block: 'center' }), id);
-    const p = await page.evaluate((i) => { const q = document.getElementById(i).getBoundingClientRect(); return [q.left + 6, q.top + q.height / 2]; }, id);
+    const p = await waitStableRect(page, '#' + id).then((q) => [q.left + 6, q.top + q.height / 2]);
     await page.evaluate(() => { window.deselectAll?.(); });
     await page.mouse.click(p[0], p[1]);
     await page.waitForFunction(([i, P]) => document.getElementById(i).classList.contains('selected') && !!document.getElementById(`${P}-fx-section`),

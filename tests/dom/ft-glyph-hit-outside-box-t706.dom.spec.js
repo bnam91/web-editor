@@ -109,7 +109,7 @@ test('A 원 장면 — ab 가운데의 임자가 ab 다(전엔 tb 글자칸이 �
 
 test('G 원 장면 — tb 클릭 → ab ⌘클릭 → ⌘G = 두 블럭이 한 그룹', async ({ page }) => {
   const errs = await setupOrig(page);
-  const pt = (id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  const pt = (id) => waitStableRect(page, '#' + id).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   const t = await pt('tb_ts0he_qg5wypv'), a = await pt('ab_ts0he_cvtvnr1');
   await page.mouse.click(t[0], t[1]);
   await page.waitForFunction(() => document.getElementById('tb_ts0he_qg5wypv').classList.contains('selected'));

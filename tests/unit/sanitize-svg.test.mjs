@@ -36,7 +36,7 @@ const MOD = 'js/util/sanitize-svg.js';
 function load() {
   const src = readSrc(REPO, MOD);
   const names = [...src.matchAll(/export\s+(?:const|function)\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]);
-  assert.deepEqual(names.sort(), ['SVG_ALLOWED_TAGS', 'SVG_MAX_LEN', 'SVG_MAX_LEN_CEIL', 'sanitizeIconMarkup', 'sanitizeSvgString'], '★전제: 내보내는 이름 넷(SEC-VECTOR-SVG-RAW-01 이 천장 상수를 더했다)');
+  assert.deepEqual(names.sort(), ['SVG_ALLOWED_TAGS', 'SVG_MAX_LEN', 'SVG_MAX_LEN_CEIL', 'sanitizeIconMarkup', 'sanitizeSvgString', 'svgDroppedNote'], '★전제: 내보내는 이름(SEC-VECTOR-SVG-RAW-01 이 천장 상수를 · 144(261126) 가 «빠진 요소» 낱말 한 벌을 더했다)');
   return new Function(src.replace(/\bexport\s+/g, '') + `\n;return { ${names.join(', ')} };`)();
 }
 const { sanitizeSvgString: clean, sanitizeIconMarkup: icon, SVG_ALLOWED_TAGS, SVG_MAX_LEN, SVG_MAX_LEN_CEIL } = load();

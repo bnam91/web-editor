@@ -31,7 +31,7 @@ const U = async (page) => { await page.keyboard.press('Meta+Shift+g'); await raf
 const pickOnlyGroup = (page) => page.evaluate(() => { window.deselectAll(); document.querySelector('#canvas .frame-block[data-group="true"]').classList.add('selected'); });
 
 /* 흐름 자리에서 묶는 종(앞 값: S3 표 · t9-06 표에서 자리가 바뀌던 칸) */
-const FLOW = [['아이콘', 'addIconifyBlock', ['', '', 64]], ['목업', 'addMockupBlock', []], ['벡터', 'addVectorBlock', [SVG]], ['배너', 'addBannerBlock', []], ['버즈', 'addBuzzBlock', []], ['챗', 'addChatBlock', []], ['월계', 'addLaurelBlock', []], ['조커', 'addJokerBlock', []]];
+const FLOW = [['아이콘', 'addIconifyBlock', ['', '', 64]], ['목업', 'addMockupBlock', []], ['벡터', 'addVectorBlock', [SVG]], ['배너', 'addBannerBlock', []], ['버즈', 'addBuzzBlock', []], ['챗', 'addChatBlock', []], ['월계', 'addLaurelBlock', []], ['조커', 'addJokerBlock', []], ['이미지', 'addAssetBlock', []]];   // 이미지 = 패딩 제외 기본(깃발 없음 · calc 폭) — 330-r9
 /* 정본이 dataset.x/y 인 떠 있는 종 */
 const FLOAT = [['스티커', 'addStickerBlock', []], ['선 스티커', 'addStickerBlock', [{ shape: 'arrow' }]], ['줌', 'addZoomBlock', []], ['그라데', 'addGradientBlock', []]];
 

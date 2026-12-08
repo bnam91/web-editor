@@ -65,6 +65,7 @@ export function ensureGridKidsBox(grid) {
     box = document.createElement('div');
     box.className = KIDS;
     grid.appendChild(box);
+    if (grid.dataset?.blockOutlineWidth) queueMicrotask(() => window.renderGridBlock?.(grid));   // 294 리뷰 M2 — 그릇이 생기면 외곽선 아래 변의 «칸 대신»을 다시 정한다(grid-block.js _gridOutlineCut) · 부르는 쪽이 자식을 넣은 «뒤»에(빈 그릇이면 셸 갈이가 그릇을 걷는다)
   }
   applyGridChildGap(grid);
   return box;
@@ -127,7 +128,9 @@ if (typeof document !== 'undefined') {
 /** 빈 그릇을 걷는다(요소 자식 0개일 때만). 걷었으면 true. */
 export function pruneGridKidsBox(box) {
   if (!box || !box.classList?.contains(KIDS) || box.childElementCount > 0) return false;
+  const grid = box.parentElement;
   box.remove();
+  if (grid?.dataset?.blockOutlineWidth) window.renderGridBlock?.(grid);   // 294 리뷰 M2 — 그릇이 걷히면 다시 아래 변을 바깥 선이 대신
   return true;
 }
 
@@ -221,7 +224,7 @@ export function gridChildDragOver(container, x, y, src) {
   /* ★C5 — 격자 자리에 G9 가 받는 글자를 끌고 있으면 «칸»을 표시하고 섹션 표시선을 안 그린다(true).
      예전엔 칸 위를 지나는 동안 표시선이 그리드 앞/뒤에 그려졌는데 놓으면 칸으로 들어갔다(측정 M3 D2·D3 — 표시가 거짓말).
      판정은 놓기와 «같은» 두 함수(grdTextDropSource · grdCellAtPoint)다. */
-  if (hit.zone === 'inner' && window.grdTextDropSource?.(src)) {
+  if (hit.zone === 'inner' && (window.grdTextDropSource?.(src) || window.grdAssetDropSource?.(src))) {   // 203 — 에셋도 같은 칸 강조(놓기와 같은 판정)
     const cell = window.grdCellAtPoint?.(container, x, y, src);
     if (cell) {
       cell.classList.add(CELL_DROP);

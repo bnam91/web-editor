@@ -12,6 +12,7 @@
  * ★양성대조(실측): 772ccadc(GD1001_ROOT) → A1·A2·A3 빨강(「왼쪽」 켜짐) · A4 초록 · A5 두 판 다 같은 값(L=250) = 기존 결함.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/frame-align-display.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { showComp, rpTab } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 이음 가름 · 366 C 차례 5 — Free/Stack = kind «Type»(8910 psec-kind) · Design 숨김 → 지디 ⑴ 단언 둘(Design 숨음 + Component 보임·눌림) · 탑 261208)
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
@@ -56,12 +57,13 @@ test('A2 ★실제 stack 단추로 변환 → 그 자리 그대로 「가운데�
     ';height:300px;');
   await page.evaluate(() => { const ss = document.getElementById(window.__ss); ss.dataset.freeLayout = 'true'; delete ss.dataset.fullWidth; ss.dataset.height = '300'; window.showFrameProperties(ss); });
   const btn = page.locator('#ss-to-stack-btn');
-  await expect(btn, '전제: 자유배치 프레임엔 stack 단추가 있다').toBeVisible();
+  await showComp(page, '#ss-to-stack-btn', { what: '전제: 자유배치 프레임엔 stack 단추가 있다' });
   const egg = await page.evaluate(() => !window.isEasterEggEnabled || window.isEasterEggEnabled('freeLayoutAnalyze'));
   test.skip(!egg, 'SKIP: freeLayoutAnalyze 이스터에그가 꺼져 변환 단추가 동작하지 않는 판 — 범위 밖');
   const b = await waitStableRect(page, '#ss-to-stack-btn');
   await clickAt(page, b.cx, b.cy, { sel: '[id="ss-to-stack-btn"]' }, { label: 'stack' });
   await expect.poll(() => page.evaluate(() => document.getElementById(window.__ss).dataset.freeLayout || '')).toBe('');
+  await rpTab(page, 'design');   // ★기대 바뀜(C6b · 차례 5) — 정렬 단추 = Design Layout · Component 보기 머묾에서 돌아옴
   await expect(page.locator('#ss-align-left')).toBeVisible();
   const p = await kidPos(page, 'k1');
   expect(Math.abs(p.left - p.right), `전제: 변환 뒤 자식 가운데 L=${p.left} R=${p.right}`).toBeLessThanOrEqual(1);

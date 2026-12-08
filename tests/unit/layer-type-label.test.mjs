@@ -63,3 +63,7 @@ test('★남은 뭉뚱그림을 «세어 둔다» — 줄어들면 이 숫자를
     `'Component' 를 공유하는 타입이 ${generic.length}종이다(${generic.join(', ')}) — ` +
     '의도적으로 바꿨다면 이 숫자를 갱신하고, 아니라면 누가 라벨을 뭉갠 것이다');
 });
+
+test('★미카사 15판 C — 그라데이션 블럭 타입 라벨은 «Gradient» 다(STICKER 로 나오던 것 · 슬라이드 블럭 커밋에서 잘못 들어감)', () => {
+  assert.equal(typeLbls.gradient, 'Gradient', `그라데이션 타입 라벨이 '${typeLbls.gradient}' 다`);
+});

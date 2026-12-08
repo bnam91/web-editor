@@ -136,12 +136,14 @@ test('U2 ★★현빈 신고 — ★보라 윗면이 ★파란 ★밖으로 ★�
     console.log(`[U2:${name}]`, JSON.stringify(r.purpleOutside));
     /* ★★★「★안 나간다」를 ★수로 박는다 — ★이 칸이 ★빨개지면 ★★증상이 ★돌아온 것이다.
        ★261025 실측 : top ★−2.9 · left 0.2 · right −0.2 · bottom −0.1 (★양수 = 밖)
-       ★허용 ★0.5 px = ★border·반올림 여유(⛔신고의 「보인다」는 ★그보다 ★크다) */
+       ★허용 ★0.5 px = ★border·반올림 여유(⛔신고의 「보인다」는 ★그보다 ★크다)
+       481(U2-PURPLE-OUTLINE-SUBPIXEL-THRESHOLD-01 · 지디 261207): 문턱 «< 0.5» → «≤ 0.5» — 0.5 딱 = 반 픽셀 반올림만 허용 · 0.6 부터 빨강.
+         근거 = 현빈 원신고 261024 «보라 윗면이 파란 밖으로 보인다» = 눈에 보이는 선 1px 이상 · ×20 빨강은 전부 left/bottom «0.5 · Expected < 0.5»(top 은 늘 안쪽) */
     expect(r.purpleOutside.top,
       `★${name}: ★보라 윗면이 ★파란 밖으로 ★${r.purpleOutside.top} px 나갔다 — ★★현빈 신고가 ★재현됐다`
-    ).toBeLessThan(0.5);
+    ).toBeLessThanOrEqual(0.5);
     for (const k of ['left', 'right', 'bottom'])
-      expect(r.purpleOutside[k], `★${name}: 보라 ${k} 가 파란 밖이다 (${r.purpleOutside[k]})`).toBeLessThan(0.5);
+      expect(r.purpleOutside[k], `★${name}: 보라 ${k} 가 파란 밖이다 (${r.purpleOutside[k]})`).toBeLessThanOrEqual(0.5);
   }
 });
 

@@ -190,7 +190,7 @@ const DOORS_MEASURED = [
   ['메뉴 추가', 'grad', /sec\.appendChild\(block\);/],
   ['저장→재열기', 'load', /function applyProjectData\(/],
   ['페이지 전환', 'load', /async function switchPage\(/],
-  ['⌘z 되돌리기', 'hist', /canvasEl\.innerHTML = snap\.canvas/],
+  ['⌘z 되돌리기', 'hist', /canvasEl\.innerHTML = _html;/],
   ['섹션 복제 ⌘D', 'editor', /function _insertPastedSection\(/],
   ['A/B 사본', 'variation', /function createVariation\(/],
   ['섹션 템플릿 넣기', 'template', /async function insertTemplate\(/],

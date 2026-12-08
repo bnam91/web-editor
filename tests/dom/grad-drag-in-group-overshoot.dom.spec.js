@@ -291,6 +291,9 @@ test('D2 ★그룹 안 눌린 블럭(B)이 포인터만큼 움직인다 — data
   console.log('[D2-scene]', JSON.stringify(s));
   expect(s.inFrame, '★전제: 그룹 안이 아니다 — ⌘G 가 안 묶였나').toBe(true);
   expect(s.smaller, '★전제: 그라데가 섹션보다 작지 않다').toBe(true);
+  /* ★기대 바뀜(판 · 192 ③ 4516bd8e6 · FigCraft crates/engine/src/canvas/tools/drag.rs:105-129 «고름 안 누름 = 고름 유지·끎»): ⌘G 뒤엔 그룹이 골라져 있어 안쪽 누름 = 그룹째 끎(수지 261127 탐침: mousedown 임자 = 고른 그룹 frame · B 화면 +32 1:1 · B dataset 그대로 = 그룹이 움직임 · Figma 와 같음)
+     ⇒ 이 칸의 물음(그룹 «안» 그라데를 끌면 1:1 · 덧움직임 0)은 그룹에 들어가 B 를 고른 뒤 끈다(사람 길 = 더블클릭으로 들어감 · 여기선 selectBlock) · 뜻 그대로 */
+  await page.evaluate(() => { const b = document.querySelector('#gdoSec .gradient-block[data-probe="B"]'); window.deselectAll?.(); window.selectBlock?.(b.id); });
   const r = await dragBy(page, s, 32, 32, 'B');
   console.log('[D2]', JSON.stringify(r));
   /* ★«내가 본 블럭» = «눌린 블럭» 을 id 로 단언 — 없으면 다음 사람이 또 다른 블럭을 보며 «끌기가 안 먹었다» 로 읽는다(지디 D2INTEL) */

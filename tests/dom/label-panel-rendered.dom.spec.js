@@ -16,6 +16,7 @@
 const { test, expect } = require('@playwright/test');
 const { boot } = require('./_root-harness');
 const { clickAt } = require('./_click-at.js');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 
 const HARNESS = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="/css/editor-base.css">
@@ -51,11 +52,12 @@ const real = (page) => page.evaluate(() => {
            inlinePad: p.style.padding || p.style.paddingTop || '' };
 });
 const val = (page, id) => page.locator('#' + id).inputValue();
-const lit = (page) => page.evaluate(() => [...document.querySelectorAll('#label-style-section .prop-btn-full.active')].map(b => b.id));
+const lit = (page) => page.evaluate(() => { const s = document.getElementById('label-shape-select'); return s && s.value ? ['label-shape-' + s.value] : []; });   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로) — 켜짐 = 드롭다운 값
 async function open(page) {
   await page.setViewportSize({ width: 1300, height: 1800 });   // 하네스 패널은 position:fixed · 스크롤 없음 — Tag Style 단추가 기본 720 아래(y≈813)라 화면을 키운다
   await boot(page, HARNESS);
   await page.evaluate(() => window.__text(document.getElementById('tb1')));
+  await showComp(page, '#label-pill-height-number', { what: '태그 높이(Tag Style = Kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Design 숨음 + Component 보이고 눌림
   await expect(page.locator('#label-pill-height-number')).toBeVisible();
 }
 
@@ -80,11 +82,8 @@ test('R3 ★Tag Style 켜짐 — 맨 라벨 = Box 하나 · 단추를 누르면 
   /* 다섯 모양을 «실제로» 골라 놓고 판정이 맞히나 — 5/5 (지디: 분류기는 추론이라 양성 다섯). 두 길 다 잰다:
      ⒜ 누른 직후(wireup 의 다시 판정) ⒝ 패널을 «다시 열었을 때»(prop-text.js → 템플릿 길). */
   for (const k of ['pill', 'outline', 'text', 'circle', 'box']) {
-    const loc = page.locator('#label-shape-' + k);
-    await loc.scrollIntoViewIfNeeded();
-    await expect.poll(async () => { const a = await loc.boundingBox(); const b2 = await loc.boundingBox(); return a && b2 && a.y === b2.y; }).toBe(true);
-    const b = await loc.boundingBox();
-    await clickAt(page, b.x + b.width / 2, b.y + b.height / 2, { sel: '#label-shape-' + k }, { label: k });
+    await page.locator('#label-shape-select').scrollIntoViewIfNeeded();
+    await page.selectOption('#label-shape-select', k);   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로) — 진짜 마우스 단추 누름 → 드롭다운 고름(단추가 없다)
     await expect.poll(() => lit(page), { message: `⒜ ${k} 를 눌렀는데 켜짐이 다르다` }).toEqual(['label-shape-' + k]);
     await page.evaluate(() => window.__text(document.getElementById('tb1')));
     await expect.poll(() => lit(page), { message: `⒝ ${k} 로 둔 라벨을 다시 열었는데 켜짐이 다르다` }).toEqual(['label-shape-' + k]);
@@ -94,6 +93,7 @@ test('R3 ★Tag Style 켜짐 — 맨 라벨 = Box 하나 · 단추를 누르면 
 test('R5 음성 — 어느 단추와도 안 맞는 모습(채움 없음 + 둥근 모서리 + 테두리 없음)이면 «아무것도» 안 켠다', async ({ page }) => {
   await boot(page, HARNESS);
   await page.evaluate(() => { const p = document.querySelector('#tb1 .tb-label'); p.style.backgroundColor = 'transparent'; p.style.borderRadius = '8px'; window.__text(document.getElementById('tb1')); });
+  await showComp(page, '#label-pill-height-number', { what: '태그 높이(Tag Style = Kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Design 숨음 + Component 보이고 눌림
   await expect(page.locator('#label-pill-height-number')).toBeVisible();
   expect(await lit(page)).toEqual([]);
 });

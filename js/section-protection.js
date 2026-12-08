@@ -200,8 +200,16 @@
     btn.title = on
       ? `보호됨${sec.dataset.protectedReason ? ' — ' + sec.dataset.protectedReason : ''}`
       : '섹션 보호 (잠금)';
-    btn.textContent = on ? '🔒' : '🔓';
+    /* 꼴이 같으면 안 쓴다 — 부를 때마다 innerHTML 이면 새 <svg> 요소가 생겨 «새로 생긴 것»을 세는 감시·시험이 헛것을 본다(frame-paste-target-c1 ㉡㉡㉢㉤ · 인텔 bisect 261127) */
+    const want = on ? _LOCK_ON_SVG : _LOCK_OFF_SVG;
+    if (_lockShackle(btn) !== _lockShackle(want)) btn.innerHTML = want;
   }
+
+  /* 123 ② 섹션 툴바 한 세트 — 자물쇠도 이웃(AI 채우기·메모)과 같은 선 SVG(12 상자 · 굵기 1.3 · currentColor). 켜짐 = 고리 닫힘 · is-on 색은 CSS 그대로 */
+  const _LOCK_ON_SVG  = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>';
+  const _LOCK_OFF_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 3.9-.6"/></svg>';
+  /* 고리 path(d) — 켜짐/꺼짐을 가르는 한 칸 · 단추면 그려진 것 · 글이면 그 SVG 글(옛 🔒🔓 글자 단추 = 없음 ⇒ 한 번 갈아씀) */
+  const _lockShackle = (x) => (typeof x === 'string' ? (/<path d="([^"]*)"/.exec(x) || [])[1] : x.querySelector('svg path')?.getAttribute('d')) || null;
 
   function _ensureProtectionButton(sec) {
     if (!sec) return;
@@ -212,7 +220,7 @@
       btn = document.createElement('button');
       btn.className = 'st-btn st-protected-btn';
       btn.type = 'button';
-      btn.textContent = '🔓';
+      btn.innerHTML = _LOCK_OFF_SVG;
       btn.title = '섹션 보호 (잠금)';
     }
     /* ★★onclick 은 «있든 없든 매번» 다시 건다 (T-094 ⒞ · 2026-09-22 실앱 실측).

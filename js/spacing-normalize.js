@@ -230,7 +230,22 @@
     return { ok: true, applied: inserted + removed + resized, inserted: inserted, removed: removed, resized: resized, misses: misses, pushedHistory: pushed };
   }
 
+  /**
+   * window.readSectionKidsSig() — 섹션마다 «직속 자식(흐름 안) id · 줄/프레임 자식 타입» 한 줄.
+   * ★MCP 가 히스토리 전후로 비교해 «블럭을 넣거나 지운 섹션»에만 감수를 건다(값만 고친 update_* 는 무변).
+   *   감수가 읽는 것과 같은 리더(_readOne)라 «판정»과 «손댈 자리»가 어긋나지 않는다.
+   */
+  function readSectionKidsSig() {
+    var out = {};
+    (_sections(null) || []).forEach(function (s) {
+      var r = _readOne(s);
+      if (r.sectionId) out[r.sectionId] = r.items.map(function (i) { return i.id + (i.childTypes ? '[' + i.childTypes.join('/') + ']' : ''); }).join(',');
+    });
+    return out;
+  }
+
   window.readSpacingSequence = readSpacingSequence;
+  window.readSectionKidsSig = readSectionKidsSig;
   window.applySpacingOps = applySpacingOps;
   window.markGapAuto = markGapAuto;
   window.markGapManual = markGapManual;

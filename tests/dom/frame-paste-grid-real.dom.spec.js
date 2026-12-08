@@ -11,7 +11,7 @@
  * ★양성대조: GD1001_ROOT=<bf9161d0 체크아웃> → 프레임 안·다른 자리 시험이 빨강.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=2 frame-paste-grid-real */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const COLS = '[{&quot;width&quot;:0.67,&quot;lines&quot;:[{&quot;type&quot;:&quot;body&quot;,&quot;text&quot;:&quot;왼쪽 칸 글&quot;}]},{&quot;width&quot;:1.33,&quot;lines&quot;:[{&quot;type&quot;:&quot;body&quot;,&quot;text&quot;:&quot;오른쪽 칸 첫 줄&quot;},{&quot;type&quot;:&quot;gap&quot;,&quot;height&quot;:16},{&quot;type&quot;:&quot;body&quot;,&quot;text&quot;:&quot;&quot;}]}]';
 const LINE = 'font-size:22px;font-weight:400;line-height:1.6;letter-spacing:0;text-align:left;color:#555555;white-space:pre-wrap;word-break:keep-all;';
@@ -38,9 +38,9 @@ async function setup(page, where) {
   return errs;
 }
 async function pickGrid(page) {
-  const fr = await page.evaluate(() => { const r = document.getElementById('ssF2a').getBoundingClientRect(); return [r.left + r.width * 0.5, r.top + 12]; });
+  const fr = await waitStableRect(page, '#ssF2a').then((r) => [r.left + r.width * 0.5, r.top + 12]);
   await page.mouse.click(fr[0], fr[1]);                       // 그리드 위(top 43 위쪽) 프레임 빈 자리 — 프레임 선택
-  const g = await page.evaluate(() => { const r = document.getElementById('grdF2a').getBoundingClientRect(); return [r.left + r.width * 0.5, r.top + r.height * 0.5]; });
+  const g = await waitStableRect(page, '#grdF2a').then((r) => [r.left + r.width * 0.5, r.top + r.height * 0.5]);
   await page.mouse.dblclick(g[0], g[1]);   // B안(현빈 261107): 프레임 뒤 그리드는 더블클릭 진입으로(옛: 한 번 클릭 드릴인)
   await expect.poll(() => page.evaluate(() => document.getElementById('grdF2a').classList.contains('selected')), { timeout: 2000 }).toBe(true);
 }

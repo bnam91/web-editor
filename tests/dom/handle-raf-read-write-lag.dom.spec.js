@@ -3,7 +3,7 @@
  * 칸: 핸들 쓰기 뒤 같은 rAF 안 프레임 읽기 0 · [음성] 핸들 자리가 프레임 네 귀와 맞다(값은 그대로) · [음성] 회전한 프레임도 맞다.
  * 변이: 읽고 바로 쓰는 옛 꼴로 되돌리면 첫 칸 빨강 · 음성 둘 초록. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const FR = '.frame-block:not([data-text-frame])';
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page, rot) {
@@ -11,7 +11,7 @@ async function scene(page, rot) {
   const id = await page.evaluate(async ([FR, rot]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove()); await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null; window.addFrameBlock(); const f = [...sec.querySelectorAll(FR)].pop(); window.updateFrameBlock(f.id, { width: 500, height: 300 }); if (rot) window.updateFrameBlock(f.id, { rotateDeg: rot }); window.deselectAll(); return f.id; }, [FR, rot]);
   await raf(page);
   for (let i = 0; i < 4; i++) {
-    const b = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; }, id);
+    const b = await waitStableRect(page, '#' + id).then((r) => [r.cx, r.cy]);
     await page.mouse.click(b[0], b[1]); await raf(page); await page.waitForTimeout(150);
     if (await page.evaluate(() => [...document.querySelectorAll('.ss-resize-handle')].some((h) => h.style.left))) break;
   }

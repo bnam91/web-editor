@@ -1,3 +1,4 @@
+/* ★기대 바뀜(현빈 261123 ①②③ · 태양 §2c check) — 바뀐 칸의 토글 스위치(label.prop-toggle · .prop-toggle-track) → check 부품(label.ui-check · input.ui-check-box) */
 /* buzz-frame.dom.spec.js — 버즈(1012t1Z5): 자유배치 프레임 + 진짜 모달 N개 묶음을 «진짜 앱»에서 잰다.
  *
  * 버즈는 새 블럭이 아니다 — 프레임에 표식 data-buzz="1" 이 붙고, 프레임 패널 맨 위에 「Buzz」 절이 뜬다
@@ -207,7 +208,7 @@ test('BZ-01 삽입 메뉴 「Buzz」 → 표식 붙은 자유배치 프레임 + 
   expect(outsideOf(st), '모든 낱개가 프레임 안').toEqual([]);
   /* 패널 꼴(판정서 M4): 버즈 프레임에는 프레임의 Layout 절(free → stack)이 없다 · 단추 묶음과 다음 라벨이 붙지 않는다 */
   /* ★U3 — 옛 「Layout 절 없음」은 «free → stack 단추 없음»이 뜻이었다(아래 줄이 잰다). Layout 절은 이제 Child Align·간격을 담아 있다. */
-  expect(await page.evaluate(() => !!document.querySelector('#panel-right .prop-section[data-sec="fill"] #ss-bg-color')), '나머지 프레임 절(배경 = Fill)은 그대로').toBe(true);
+  expect(await page.evaluate(() => !!document.querySelector('#panel-right .prop-section[data-sec="fill"] :is(#ss-bg-color, #ss-fill-add)')), '나머지 프레임 절(배경 = Fill)은 그대로').toBe(true);   // ★기대 바뀜(표준 Fill F2 · 지디 (ㄱ) 261124): 버즈 기본 bg transparent = «칠 없음» → 색 칸 대신 머리 ＋(#ss-fill-add)
   await expect(page.locator('#ss-to-stack-btn'), '버즈 프레임에는 「stack」 변환 단추가 없다').toHaveCount(0);
   const gaps = await page.evaluate(() => {
     const top = (el) => el.getBoundingClientRect().top, bottom = (el) => el.getBoundingClientRect().bottom;
@@ -440,9 +441,10 @@ test('BZ-07 개수 +/− — 흩어짐에서는 남은 것의 자리를 안 건�
 });
 
 test('BZ-08 배치 — 스택이면 DOM 순서대로 세로로 쌓고 ∓엇갈림/2 · 슬라이더 줄이 갈린다 · 흩어짐으로 돌아온다', async ({ page }) => {
+  /* ★기대 바뀜(rpqa g2#30 · 탑 261128) — 흩어짐·엇갈림 슬라이더 걷음 → 같은 줄의 숫자 칸(-number)으로 «줄이 갈린다»를 잰다 */
   const { errs } = await setup(page);
   const fid = await insertBuzz(page);
-  await expect(page.locator('#bzf-spread-slider'), '전제: 흩어짐 줄이 있다').toHaveCount(1);
+  await expect(page.locator('#bzf-spread-number'), '전제: 흩어짐 줄이 있다').toHaveCount(1);
   await page.locator('#bzf-layout [data-val="stack"]').click();
   await expect.poll(() => page.evaluate((fid) => document.getElementById(fid).dataset.buzzLayout, fid)).toBe('stack');
   const st = await stateOf(page, fid);
@@ -455,20 +457,20 @@ test('BZ-08 배치 — 스택이면 DOM 순서대로 세로로 쌓고 ∓엇갈�
     const want = st.cw / 2 + (i % 2 ? offset / 2 : -offset / 2);
     expect(Math.abs((r.ol + r.ow / 2) - want) <= 1, `#${i} 가로 중심 ${r.ol + r.ow / 2} ≈ ${want}`).toBe(true);
   });
-  await expect(page.locator('#bzf-offset-slider')).toHaveCount(1);
-  await expect(page.locator('#bzf-gap-slider')).toHaveCount(1);
-  await expect(page.locator('#bzf-spread-slider'), '스택에서는 흩어짐 줄이 없다').toHaveCount(0);
+  await expect(page.locator('#bzf-offset-number')).toHaveCount(1);
+  await expect(page.locator('#bzf-gap-number')).toHaveCount(1);   // ★기대 바뀜(표준 Layout · 탑 워커 261125)
+  await expect(page.locator('#bzf-spread-number'), '스택에서는 흩어짐 줄이 없다').toHaveCount(0);
   await expect(page.locator('#bzf-overlap')).toHaveCount(0);
   await expect(page.locator('#bzf-layout .active')).toHaveText('스택');
   /* 안내(판정서 L-1): 처음 높이의 카드 스택은 간격만 줄었을 뿐 상자가 안 겹친다 → 「겹쳐 놓았습니다」가 꺼져 있어야 한다 */
   const gap0 = await page.evaluate(async (fid) => (await import('/js/blocks/buzz-frame.js')).getBuzz(document.getElementById(fid), 'gap'), fid);
   const gaps = st.rows.slice(1).map((r, i) => r.ot - (st.rows[i].ot + st.rows[i].oh));
   expect(gaps.every((g) => g >= 0) && Math.max(...gaps) < gap0, `전제: 간격이 설정(${gap0})보다 줄었지만 겹치지는 않았다 ${gaps}`).toBe(true);
-  await expect(page.locator('#bzf-squeeze'), '안 겹쳤으면 「겹쳐 놓았습니다」 안내는 꺼져 있다').toBeHidden();
+  await expect(page.locator('#bzf-n-row'), '안 겹쳤으면 「겹쳐 놓았습니다」 안내는 꺼져 있다').toHaveAttribute('title', ''); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   await page.locator('#bzf-layout [data-val="scatter"]').click();
   await expect.poll(() => page.evaluate((fid) => document.getElementById(fid).dataset.buzzLayout, fid)).toBe('scatter');
-  await expect(page.locator('#bzf-spread-slider')).toHaveCount(1);
-  await expect(page.locator('#bzf-offset-slider')).toHaveCount(0);
+  await expect(page.locator('#bzf-spread-number')).toHaveCount(1);
+  await expect(page.locator('#bzf-offset-number')).toHaveCount(0);
   expect(errs).toEqual([]);
 });
 
@@ -487,15 +489,15 @@ test('BZ-09 ★⑵ 스택이 넘치면 간격을 고르게 줄여(겹쳐) 프레
   const last = a.rows[a.rows.length - 1];
   expect(last.ot + last.oh <= a.ch, `마지막 밑변 ${last.ot + last.oh} ≤ ${a.ch}`).toBe(true);
   expect(outsideOf(a)).toEqual([]);
-  await expect(page.locator('#bzf-squeeze'), '겹쳐 놓았다는 안내가 보인다').toBeVisible();
+  await expect(page.locator('#bzf-n-row'), '겹쳐 놓았다는 안내가 보인다').toHaveAttribute('title', /겹쳐 놓았습니다/); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   await pickFrame(page, fid);
-  await expect(page.locator('#bzf-squeeze'), '패널을 다시 열어도 안내가 보인다').toBeVisible();
+  await expect(page.locator('#bzf-n-row'), '패널을 다시 열어도 안내가 보인다').toHaveAttribute('title', /겹쳐 놓았습니다/); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   await setFrameHeight(page, fid, 1200);
   await page.locator('#bzf-redraw').click();
   const b = await stateOf(page, fid);
   const gap = await page.evaluate(async (fid) => (await import('/js/blocks/buzz-frame.js')).getBuzz(document.getElementById(fid), 'gap'), fid);
   expect(gapsOf(b).every((g) => Math.abs(g - gap) <= 1), `넉넉하면 설정 간격 ${gap} 그대로 ${gapsOf(b)}`).toBe(true);
-  await expect(page.locator('#bzf-squeeze'), '안내가 꺼진다').toBeHidden();
+  await expect(page.locator('#bzf-n-row'), '안내가 꺼진다').toHaveAttribute('title', ''); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   expect(errs).toEqual([]);
 });
 
@@ -715,7 +717,7 @@ test('BZ-15 내보내기 — PNG(html2canvas 길)가 돈다 · HTML 에 장식 �
     let captured = null;
     URL.createObjectURL = (b) => { captured = b; return 'blob:buzz-spec'; };
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
     return captured ? await captured.text() : null;
   });
   expect(typeof html, '전제: 내보낸 HTML 을 가로챘다').toBe('string');
@@ -930,7 +932,7 @@ test('BZ-20 ★⑵ 패널 높이 칸으로 줄인 «직후» 말풍선이 프레
   await page.locator('#bzf-redraw').click();
   const spread = await stateOf(page, fid);
   expect(Math.max(...spread.rows.map((r) => r.ot + r.oh)) > 300, '전제: 1000 에서는 300 아래까지 펼쳐져 있다').toBe(true);
-  await expect(page.locator('#bzf-squeeze'), '전제: 1000 에서는 안내가 꺼져 있다').toBeHidden();
+  await expect(page.locator('#bzf-n-row'), '전제: 1000 에서는 안내가 꺼져 있다').toHaveAttribute('title', ''); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   const r = await expectOneUndoStep(page, async () => {
     await setFrameHeight(page, fid, 300);
     const now = await stateOf(page, fid);
@@ -938,7 +940,7 @@ test('BZ-20 ★⑵ 패널 높이 칸으로 줄인 «직후» 말풍선이 프레
     expect(outsideOf(now), '줄인 직후 — 프레임 밖 말풍선 0(↻ 없이)').toEqual([]);
     expect(Math.max(...now.rows.map((x) => x.ot + x.oh)) <= now.ch, '줄인 직후 — 맨 아래 밑변이 프레임 안').toBe(true);
     expect(now.attrs['data-buzz-seed'], '같은 무늬번호로 다시 놓았다').toBe(spread.attrs['data-buzz-seed']);
-    await expect(page.locator('#bzf-squeeze'), '줄인 직후 — 겹쳐 놓았다는 안내가 켜진다').toBeVisible();
+    await expect(page.locator('#bzf-n-row'), '줄인 직후 — 겹쳐 놓았다는 안내가 켜진다').toHaveAttribute('title', /겹쳐 놓았습니다/); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   }, '버즈 프레임 높이 1000 → 300');
   expect(r.undoDPos, '높이 변경 + 다시 놓기 = ⌘Z 한 칸').toBe(-1);
   const back = await stateOf(page, fid);
@@ -979,7 +981,7 @@ test('BZ-21 내보낸 HTML 을 글꼴 없는 화면에서 열어도 말풍선 �
     let captured = null;
     URL.createObjectURL = (b) => { captured = b; return 'blob:buzz-spec'; };
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
     return captured ? await captured.text() : null;
   });
   const rename = (html) => html.replace(/Pretendard/g, NO_FONT);
@@ -1235,7 +1237,7 @@ test('BZ-25 1013t2D2⒞ Buzz 절 「배경」 묶음 — 그라데이션 프리�
     let captured = null;
     URL.createObjectURL = (b) => { captured = b; return 'blob:buzz-spec'; };
     HTMLAnchorElement.prototype.click = function () {};
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = origCreate; HTMLAnchorElement.prototype.click = origClick; }
     return captured ? await captured.text() : null;
   });
   expect(typeof html, '전제: 내보낸 HTML 을 가로챘다').toBe('string');
@@ -1263,9 +1265,9 @@ test('BZ-26 1013t2D1⒜ 새 버즈(기본 스타일)의 프레임 배경 = 투�
   expect(await bgOf(page, fid), '새 버즈: 프레임 배경이 투명(색 · 그림 없음)').toEqual({ data: 'transparent', color: CLEAR, image: 'none' });
   const panel = () => page.evaluate(() => {
     const hex = document.getElementById('ss-bg-hex');
-    return { label: hex?.closest('.prop-color-row')?.querySelector('.prop-label')?.textContent.trim() ?? null, alpha: document.getElementById('ss-bg-alpha')?.value ?? null };
+    return { none: !!document.getElementById('ss-fill-add'), colorRow: !!hex };   // ★기대 바뀜(표준 Fill F2 · 지디 (ㄱ) 261124): 옛 «배경색 (투명)» 라벨·0% = 이제 «칠 없음» + 머리 ＋(같은 값 bg transparent · 바이트 무변)
   });
-  expect(await panel(), '패널 Background: 「배경색 (투명)」 · 불투명도 0').toEqual({ label: '배경색 (투명)', alpha: '0' });
+  expect(await panel(), '패널 Fill: 「칠 없음」 + 머리 ＋(옛 「배경색 (투명)」 · 0%)').toEqual({ none: true, colorRow: false });   // ★기대 바뀜(표준 Fill F2 · (ㄱ))
   /* 투명이면 뒤의 섹션 색이 그대로 보인다 — 프레임의 빈 자리에서 «보이는 색» = 섹션 배경 */
   const secBg = await page.evaluate((secId) => getComputedStyle(document.getElementById(secId)).backgroundColor, secId);
   expect(rgbaOf(secBg)?.a, `전제: 섹션에 불투명한 배경이 있다(${secBg})`).toBe(1);
@@ -1277,7 +1279,7 @@ test('BZ-26 1013t2D1⒜ 새 버즈(기본 스타일)의 프레임 배경 = 투�
   }
   const T = ['transparent', CLEAR, 'none'];
   expect(seen, '스타일 6종의 프레임 기본 배경: 알약만 #5f564e · 나머지 5종은 투명').toEqual({ bubble: T, tail: T, tape: T, strip: T, pill: ['#5f564e', PILL_SOLID, 'none'], card: T });
-  expect(await panel(), '카드로 돌아온 뒤 패널도 투명').toEqual({ label: '배경색 (투명)', alpha: '0' });
+  expect(await panel(), '카드로 돌아온 뒤 패널도 «칠 없음»').toEqual({ none: true, colorRow: false });   // ★기대 바뀜(표준 Fill F2 · (ㄱ))
   const errs2 = await reopen(page, fid);
   expect(await bgOf(page, fid), '다시 연 뒤에도 투명').toEqual({ data: 'transparent', color: CLEAR, image: 'none' });
   expect([errs, errs2]).toEqual([[], []]);
@@ -1313,7 +1315,7 @@ test('BZ-27 1013t2D1⒝ 새 버즈는 「패딩 제외」가 켜져 있다 — �
   await wnum.press('Tab');
   const wide = await stateOf(page, fid);
   expect(wide.rows.every((r) => r.ow > a.innerW - a.padL - a.padR) && outsideOf(wide).length === 0, `전제: 말풍선 폭(${wide.rows[0].ow})이 끈 뒤의 프레임 폭(${a.innerW - a.padL - a.padR})보다 넓고, 지금은 다 안에 있다`).toBe(true);
-  const sw = page.locator('label.prop-toggle:has(#ss-fullbleed-toggle)');
+  const sw = page.locator('label.ui-check:has(#ss-fullbleed-toggle)');
   await sw.scrollIntoViewIfNeeded();
   await sw.click();
   await expect.poll(async () => (await bleedOf(page, fid)).flag, { message: '스위치를 끄면 표식이 없어진다' }).toBeNull();
@@ -1383,7 +1385,7 @@ test('BZ-29 1013t2D 게이트 — 버즈 «아닌» 보통 자유배치 프레�
   expect([off0.flag, off0.cw, off0.toggle], '전제: 패딩 제외 꺼짐 · 프레임이 패딩 안쪽 폭 · 스위치를 누를 수 있다').toEqual([null, off0.innerW - off0.padL - off0.padR, [false, false]]);
   const right = kids0[1][5] + kids0[1][7];
   expect(right > off0.cw && right <= off0.innerW, `전제: 둘째 모달의 오른쪽 끝(${right})이 끈 폭(${off0.cw}) 밖으로 걸치고 켠 폭(${off0.innerW}) 안에는 든다`).toBe(true);
-  const sw = page.locator('label.prop-toggle:has(#ss-fullbleed-toggle)');
+  const sw = page.locator('label.ui-check:has(#ss-fullbleed-toggle)');
   await sw.scrollIntoViewIfNeeded();
   /* 켬 */
   await sw.click();

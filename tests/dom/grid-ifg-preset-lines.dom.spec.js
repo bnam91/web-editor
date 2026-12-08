@@ -129,7 +129,7 @@ const INSTALL = () => {
     return {
       modeLines: ap(q('[data-edges-mode="lines"]')), modeBox: ap(q('[data-edges-mode="box"]')),
       top: ap(q('[data-edge="top"]')), vsep: ap(q('[data-edge="vsep"]')),
-      ifgActive: [...document.querySelectorAll('#grd-ifg-preset-group [data-ifg-pick]')].filter(b => b.classList.contains('active')).map(b => b.dataset.ifgPick),
+      ifgActive: (s => (s ? [s.value] : []))(document.querySelector('#grd-ifg-preset')),   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변) — 고른 값 = 드롭다운 값
       outlineTitle: (q('#grd-outline-group') || {}).getAttribute?.('aria-label') || null,
     };
   };
@@ -213,7 +213,7 @@ test('P3 ★패널 [칸 사이] — 누르면 칸 사이 세로가 사라지고 
 test('P4 ★「블럭 외곽선」과 독립 — 바깥 변은 블럭 자기 border · 1017t1i3: 위를 켜도 칸 표는 «무변»(가드가 필요 없어졌다)', async ({ page }) => {
   const errs = await boot(page);
   await page.evaluate(() => { window.__lines(); });
-  for (const sd of ['bottom', 'left', 'right']) await page.click(`#grd-outline-group [data-outline-side="${sd}"]`);
+  await page.click('label:has(> #grd-outline-on)'); await page.click('#grd-outline-group [data-outline-side="top"]');   // ★기대 바뀜(A6 · 판정서) — ＋ = 네 변 → 위 끔 = 아래·왼·오(같은 끝 상태 · 변 고르개는 ＋ 뒤에만)
   const a = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
   expect(a, '★외곽선 아래·왼·오를 켰더니 칸 표가 바뀌었거나 블럭 변이 안 생겼다')
     .toEqual(with_(P1_TABLE, { 'B.B': LINE, 'B.L': LINE, 'B.R': LINE }));
@@ -235,7 +235,7 @@ test('Y2(P12) ★손잡이는 「뺀」게 아니라 「옮겼다」 — 「블�
   const errs = await boot(page);
   await page.evaluate(() => { window.__lines(); });
   const before = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
-  await page.click('#grd-outline-group [data-outline-side="top"]');
+  await page.click('label:has(> #grd-outline-on)');   // ★기대 바뀜(A6 · 판정서) — 외곽선 ＋ = 네 변(위 포함) · 변 고르개는 ＋ 뒤에만 · 아래는 «칸 표 무변»만 잰다
   const after = await page.evaluate(() => window.__screen(document.querySelector('#host .grid-block')));
   expect(after['B.T'], '★블럭 외곽선 위 변을 켰는데 안 섰다 — 맨 위 선을 되찾을 길이 없다').toBe(LINE);
   const cellKeys = Object.keys(P1_TABLE).filter(k => !k.startsWith('B.'));
@@ -339,7 +339,7 @@ test('P8 ★기본 프리셋 — 패널 [기본] 클릭 → 칸 선 0 · 선 자
   const errs = await boot(page);
   await page.evaluate(() => { window.__lines(); });
   expect(await page.evaluate(() => window.__panel().ifgActive), '★전제: 인포그래픽 절이 구분선을 안 말한다').toEqual(['lines']);
-  await page.click('#grd-ifg-preset-group [data-ifg-pick="basic"]');
+  await page.selectOption('#grd-ifg-preset', 'basic');   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
   const r = await page.evaluate(() => {
     const b = document.querySelector('#host .grid-block');
     return { s: window.__screen(b), ds: { ...b.dataset }, p: window.__panel(), hist: window.__hist.length };

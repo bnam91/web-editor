@@ -24,19 +24,19 @@ async function setup(page) {
 }
 const btns = (page) => page.evaluate(() => [...document.querySelectorAll('#canvas > .section-block')].map(s => {
   const b = s.querySelector('.section-toolbar .st-ab-btn');
-  return { v: s.dataset.variation || null, text: b?.textContent ?? null, title: b?.title ?? null };
+  return { v: s.dataset.variation || null, text: b ? b.textContent.trim() : null, title: b?.title ?? null };  // ★기대 바뀜(123 ② 섹션 툴바 선 SVG · 탑 워커 261126)
 }));
 const settle = (page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
 test('C1·C2 만든 직후 A=▷ B · B=▷ A · ⌘Z→⌘⇧Z 뒤에도 같다', async ({ page }) => {
   const errs = await setup(page);
-  expect((await btns(page))[0].text, '[전제] 베리에이션 없는 단추').toBe('A/B');
+  expect((await btns(page))[0].text, '[전제] 베리에이션 없는 단추(아이콘만)').toBe('');  // ★기대 바뀜(123 ② 섹션 툴바 선 SVG · 탑 워커 261126)
   await page.evaluate(() => { const s = document.querySelector('#canvas > .section-block'); window.selectSection?.(s); window.createVariation(s); });
   await settle(page);
   const made = await btns(page);
   expect(made, '★만든 직후 A 단추가 틀렸다(그룹 하나일 때 묶임)').toEqual([
-    { v: 'A', text: '▷ B', title: 'B안으로 전환' },
-    { v: 'B', text: '▷ A', title: 'A안으로 전환' },
+    { v: 'A', text: 'B', title: 'B안으로 전환' },  // ★기대 바뀜(123 ② 섹션 툴바 선 SVG · 탑 워커 261126)
+    { v: 'B', text: 'A', title: 'A안으로 전환' },  // ★기대 바뀜(123 ② 섹션 툴바 선 SVG · 탑 워커 261126)
   ]);
   await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('Meta+z');
@@ -52,6 +52,6 @@ test('N1 음성 — ⌘Z 뒤 원래 섹션 단추는 «A/B»', async ({ page }) 
   await settle(page);
   await page.evaluate(() => document.activeElement?.blur?.());
   await page.keyboard.press('Meta+z');
-  await expect.poll(() => btns(page)).toEqual([{ v: null, text: 'A/B', title: 'A/B 베리에이션 생성' }]);
+  await expect.poll(() => btns(page)).toEqual([{ v: null, text: '', title: 'A/B 베리에이션 생성' }]);  // ★기대 바뀜(123 ② 섹션 툴바 선 SVG · 탑 워커 261126)
   expect(errs).toEqual([]);
 });

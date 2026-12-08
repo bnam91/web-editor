@@ -3,7 +3,7 @@
  *     N1 [음성] 맨 위 프레임 ⌘D 흐름 — 좌표 없음 · N2 [음성] 스택 프레임 안 자식 ⌘D — 좌표 없음
  * 양성대조: _stepPastedFreeChild 호출 둘을 걷으면 D1·D2·C1·E1·G1 빨강 · N1·N2 초록. 장면 준비만 evaluate — 고르기·키는 진짜. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 const FR = '.frame-block:not([data-text-frame])';
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page) {
@@ -18,7 +18,7 @@ async function scene(page) {
 }
 const pos = (page) => page.evaluate((FR) => Object.fromEntries([...document.querySelectorAll('#canvas ' + FR)].map((f) => [f.id, { par: f.parentElement.closest(FR)?.id || null, at: [f.style.position, f.style.left, f.style.top], off: [f.dataset.offsetX, f.dataset.offsetY], prev: f.previousElementSibling?.id || null }])), FR);
 /* 자리 비율로 누른다 — 좌표 px 를 안 박아 배율을 안 탄다 */
-const clickAt = async (page, id, fx, fy, mod, dbl) => { const r = await page.evaluate((id) => { const q = document.getElementById(id).getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }, id); if (mod) await page.keyboard.down(mod); if (dbl) await page.mouse.dblclick(r[0] + r[2] * fx, r[1] + r[3] * fy); else await page.mouse.click(r[0] + r[2] * fx, r[1] + r[3] * fy); if (mod) await page.keyboard.up(mod); await raf(page); };
+const clickAt = async (page, id, fx, fy, mod, dbl) => { const r = await waitStableRect(page, '#' + id).then((q) => [q.left, q.top, q.width, q.height]); if (mod) await page.keyboard.down(mod); if (dbl) await page.mouse.dblclick(r[0] + r[2] * fx, r[1] + r[3] * fy); else await page.mouse.click(r[0] + r[2] * fx, r[1] + r[3] * fy); if (mod) await page.keyboard.up(mod); await raf(page); };
 const isSel = (page, id) => page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id);
 const pick = async (page, P, kid) => { await clickAt(page, P, 0.5, 0.6); await clickAt(page, kid, 0.5, 0.5, null, true);   /* B안(현빈 261107): 자식은 더블클릭 진입(옛: 한 번 클릭 드릴인) */ expect(await isSel(page, kid), '[전제] 자식 고름').toBe(true); };
 const fresh = async (page, before, n) => { await expect.poll(async () => Object.keys(await pos(page)).filter((i) => !before[i]).length, '[전제] 사본 수').toBe(n); const now = await pos(page); return { now, ids: Object.keys(now).filter((i) => !before[i]) }; };

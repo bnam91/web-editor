@@ -14,6 +14,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
+const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
 
 const GREEN = '#00ff00';
 async function scene(page) {
@@ -48,6 +50,7 @@ const green = (page, sel) => page.evaluate((sel) => {
   return { n, cx: n ? Math.round(sx / n / (W / 3)) : -1 };   // cx = 몇 번째 칸 쪽(0·1·2)
 }, sel);
 async function openOutline(page) {
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await expect(page.locator('#open-anim-btn'), '[전제] 그리드 패널 GIF 단추').toBeVisible();
   await page.click('#open-anim-btn');
   await expect(page.locator('#anim-gif-modal')).toBeVisible();
@@ -56,6 +59,7 @@ async function openOutline(page) {
 
 test('G1 GIF 패널 = 신호등 셋 · 칸 · 미리보기 강조가 칸을 옮겨 감', async ({ page }) => {
   const errs = await scene(page);
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await expect(page.locator('#open-anim-btn'), '[전제] 그리드 패널 GIF 단추').toBeVisible();
   await page.click('#open-anim-btn');
   expect(await page.evaluate(() => [...document.querySelectorAll('#anim-list .anim-item')].map((e) => e.dataset.id)), '★효과 목록이 신호등이 아니다').toEqual(['step-fill', 'step-outline', 'step-pop']);
@@ -104,6 +108,7 @@ test('G2 GIF 저장 — 오염 0 · ≤60 · 강조 색 · 폭 · 바탕 그림'
 
 test('G3 저장 — dataset · 저장 왕복', async ({ page }) => {
   const errs = await scene(page);
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   await page.click('#anim-list .anim-item[data-id="step-pop"]');
   await page.selectOption('#anim-step-past', 'stack');

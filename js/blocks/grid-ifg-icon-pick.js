@@ -292,6 +292,28 @@ export function ifgIconDblclick(block, frame) {
   return true;
 }
 
+/* 0.9.13 110행 t13C-07 되돌림 — 인포그래픽 «원 줄»을 고른 채 Plugins › Iconify «삽입» = 섹션에 아이콘 블럭이 아니라 그 원 안 아이콘으로 ·
+ *  원 줄 패널 «아이콘 교체…» = 파일 창이 아니라 Iconify(현빈 1017t1i2 «인포그라피 블럭에서는 이미지 넣을 일이 없어» · 여는 자리 = prop-grid.js — 이 파일의 «모달 여는 자리 하나»(유닛 B4)를 지킨다). 커밋 길은 ifgCommitIcon 하나. */
+/** 지금 고른 원 줄 → {block, target} · 아니면 null(인포그래픽 아님 · 줄 안 고름 · 중첩 줄 · 사진 줄) */
+export function ifgSelectedIconLine() {
+  const blocks = document.querySelectorAll('#canvas .grid-block.selected');
+  if (blocks.length !== 1 || !blocks[0].dataset.ifgPreset) return null;
+  const block = blocks[0], a = window.grdGetActiveLine?.(block);
+  if (!a || a.np != null || !Number.isInteger(a.r) || !Number.isInteger(a.c) || !Number.isInteger(a.li)) return null;
+  let line = null;
+  try { line = window.getGridModel?.(block)?.cells?.[a.r]?.[a.c]?.lines?.[a.li] || null; } catch (_) { line = null; }
+  if (!line || line.type !== 'image' || (line.imgSrc && !ifgIsIconSrc(line.imgSrc))) return null;
+  return { block, target: { r: a.r, c: a.c, li: a.li, color: ifgIconSrcColor(line.imgSrc) || _presetIconColor(block) } };
+}
+/** 고른 원 줄에 넣는다 — 했으면 true(못 받은 svg 도 토스트 내고 true = 섹션에 블럭으로 새지 않게) */
+export function ifgInsertIntoSelectedLine(picked) {
+  const hit = ifgSelectedIconLine();
+  if (!hit || !picked) return false;
+  const res = ifgCommitIcon(hit.block, hit.target, picked);
+  if (res && res.ok) { try { ifgRememberLook(hit.block, picked.name); } catch (_) {} }
+  return true;
+}
+
 /* ══ 내장 35종을 쓰는 도구 ═══════════════════════════════════════════════ */
 export const IFG_ICON_VB = '-4.5 -4.5 33 33';        // 원형 틀에 선이 안 잘리게 24 상자 둘레 4.5 여백(자리표시와 같은 값)
 export const IFG_ICON_PREVIEW_VB = '0 0 24 24';      // 팝오버 미리보기(네모 단추라 여백이 필요 없다 · 시안 그대로)
@@ -454,6 +476,7 @@ export function closeIfgIconPopover() {
   if (_popOff) { _popOff(); _popOff = null; }
   if (_pop && _pop.parentNode) _pop.parentNode.removeChild(_pop);
   _pop = null;
+  if (typeof window !== 'undefined') window.ifgEditRecheck?.();   // 377 ⓐ ★f — 인포그래픽 편집 모드 안이면 팝오버 0 = 편집 패널로(편집 모드 밖이면 할 일 없음)
 }
 
 /** 칸의 아이콘 프레임 옆에 팝오버를 띄운다.
@@ -557,7 +580,7 @@ export function openIfgIconPopover(anchorEl, onPick, look, opts) {
   el.addEventListener('dblclick', e => e.stopPropagation());
 
   const onDocDown = (e) => { if (!el.contains(e.target)) closeIfgIconPopover(); };
-  const onDocKey = (e) => { if (e.key === 'Escape') closeIfgIconPopover(); };
+  const onDocKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIfgIconPopover(); } };   // 377 — Esc = 팝오버만: 전파를 막아야 에디터 Esc(document bubble · 고름 풂)가 안 돎(117 wireKindMenu onKey 와 같은 꼴)
   /* 캡처 단계 — 캔버스 쪽 리스너가 stopPropagation 을 걸어도 바깥 클릭이 닫히게. */
   document.addEventListener('mousedown', onDocDown, true);
   document.addEventListener('keydown', onDocKey, true);
@@ -574,6 +597,10 @@ if (typeof window !== 'undefined') {
   window.ifgIconDblclick = ifgIconDblclick;          // ★block-drag.js 가 «부를 때» 읽는다(import 안 한다 — 기존 관례)
   window.ifgIconPickTarget = ifgIconPickTarget;
   window.ifgCommitIcon = ifgCommitIcon;
+  window.ifgSelectedIconLine = ifgSelectedIconLine;
+  window.ifgIconLook = ifgIconLook;
+  window.ifgIsIconSrc = ifgIsIconSrc;
+  window.ifgInsertIntoSelectedLine = ifgInsertIntoSelectedLine;
   window.ifgSvgToIconSrc = ifgSvgToIconSrc;        // ★1017t1m2 — 아이콘 텍스트 블럭(block-drag.js)이 같은 변환을 쓴다
   window.ifgPaintSvgRoot = ifgPaintSvgRoot;
   window.openIfgIconPopover = openIfgIconPopover;

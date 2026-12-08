@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* free-frame-fullwidth-drag.dom.spec.js — F3 (현빈 「프레임블럭 안에 그리드 블럭을 넣었을 뿐인데 자유이동이 안 되고 수직 이동만」)
  * 원인(Evaluator 36cbe872): T-088 클램프가 x 를 [0, 프레임폭−폭] 으로 죄는데, 입구 셋이 그리드를 «프레임 폭 이상»으로 넣어 [0,0].
  *   패널 삽입(settleRowInFreeFrame) 764 · 드롭(makeAbsolute) 860 · _insertToFlowFrame '100%'.
@@ -7,7 +8,7 @@
  * 하네스 = _root-harness bootApp(앱 통째 헤드리스). ★배율 100% 를 첫 전제로 단언한다(모델 px = 화면 px).
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const FW = 764;   // 현빈 실기 프레임 ss_ts0he_rwpnswe 와 같은 폭
 const SEC = `<div class="section-block" id="sF" data-section="1" data-name="sF"><div class="section-hitzone"></div><div class="section-inner" id="innerF">
@@ -46,7 +47,7 @@ const geo = (page, id) => page.evaluate((id) => {
 async function dragBy(page, id, dx, dy) {
   await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock?.(id); }, id);
   await page.waitForTimeout(80);
-  const b = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + Math.min(40, r.width / 4), r.top + r.height / 2]; }, id);
+  const b = await waitStableRect(page, '#' + id).then((r) => [r.left + Math.min(40, r.width / 4), r.top + r.height / 2]);
   await page.mouse.move(b[0], b[1]);
   await page.mouse.down();
   for (let i = 1; i <= 12; i++) await page.mouse.move(b[0] + dx * i / 12, b[1] + dy * i / 12);
@@ -78,7 +79,7 @@ async function judge(page, id, label, { side } = {}) {
     expect(axis.attr === null || axis.attr === 'true',
       `[${label}] ★전제: `+'`clip`'+` 라 선언했는데 ★속성이 ${axis.attr} 다`).toBe(true);
     expect(axis.ov, `[${label}] ★★전제: ★속성 ${axis.attr === null ? '없음(기본)' : axis.attr} 인데 ★안 자른다`
-      + ' — ★2026-10-10 의 ★«기본 = 자름»이 ★죽었다').toBe('hidden');
+      + ' — ★2026-10-10 의 ★«기본 = 자름»이 ★죽었다').toBe('clip');
   }
   const g0 = await geo(page, id);
   expect(g0 && g0.inFrame, `[${label}] 전제 — 프레임 안에 들어갔다`).toBe(true);
@@ -148,7 +149,7 @@ test('E1c ★★「내용 자르기」 ★켬(`true`) — ★★기본과 ★같
   });
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('frF')).overflow),
-    '★전제: 토글을 켰는데 computed overflow 가 ★hidden 이 아니다 — CSS 가 바뀌었다').toBe('hidden');
+    '★전제: 토글을 켰는데 computed overflow 가 ★hidden 이 아니다 — CSS 가 바뀌었다').toBe('clip');
   const r = await judge(page, id, '패널 삽입(켬)', { side: 'clip' });
   expect(r.g2.left + r.g2.uw - r.g2.fw, '★켬에서도 ★넘긴 50px 이 ★남아야 한다 — ★죔은 ★꺼졌다').toBe(50);
   expect(errs).toEqual([]);
@@ -184,8 +185,8 @@ test('E2 ★드롭 — 섹션 흐름 그리드를 진짜 마우스로 프레임�
   await page.waitForTimeout(200);
   expect((await geo(page, id)).inFrame, '전제 — 처음엔 프레임 밖(섹션 흐름)').toBe(false);
   await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock?.(id); }, id);
-  const src = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + 60, r.top + r.height / 2]; }, id);
-  const dst = await page.evaluate(() => { const r = document.getElementById('frF').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height - 40]; });
+  const src = await waitStableRect(page, '#' + id).then((r) => [r.left + 60, r.top + r.height / 2]);
+  const dst = await waitStableRect(page, '#frF').then((r) => [r.left + r.width / 2, r.top + r.height - 40]);
   await page.mouse.move(src[0], src[1]); await page.mouse.down();
   for (let i = 1; i <= 16; i++) await page.mouse.move(src[0] + (dst[0] - src[0]) * i / 16, src[1] + (dst[1] - src[1]) * i / 16);
   await page.waitForTimeout(100); await page.mouse.up(); await page.waitForTimeout(400);

@@ -17,7 +17,7 @@ const ROWS = [
   ['text',          "addTextBlock('body')",    '.text-block',          { selected: true, editing: true,  aeTag: 'tb-body',     chooser: 0 }],
   ['asset',         'addAssetBlock()',         '.asset-block',         { selected: true, editing: false, aeTag: null,          chooser: 1 }],
   ['icon-circle',   'addIconCircleBlock()',    '.icon-circle-block',   { selected: true, editing: false, aeTag: null,          chooser: 1 }],
-  ['table',         'addTableBlock()',         '.table-block',         { selected: true, editing: true,  aeTag: 'TH',          chooser: 0 }],
+  ['table',         'addTableBlock()',         '.table-block',         { selected: true, editing: true,  aeTag: 'cell-selected', chooser: 0 }, 0.25],   // ★누를 점·기대 바뀜(0.9.14 표 42c3cc49a · 인텔 탐침): 새 표 2열 = 가로 가운데가 열 경계 = 골라진 동안 177 열 폭 손잡이(tbl-gutter col) 자리 → 첫 머리 칸 안(¼) · 포커스는 그대로 TH 인데 머리 칸 고르기 표식 th.cell-selected(table-cell-select.js 머리 병합 · 본문과 같은 표식)가 첫 클래스로 붙음 · 뜻(머리 칸 더블클릭 = 편집) 그대로
   ['label-group',   'addLabelGroupBlock()',    '.label-group-block',   { selected: true, editing: false, aeTag: null,          chooser: 0 }],
   ['icon-text',     'addIconTextBlock()',      '.icon-text-block',     { selected: true, editing: true,  aeTag: 'itb-text',    chooser: 0 }],
   ['grid',          'addGridBlock()',          '.grid-block',          { selected: true, editing: false, aeTag: null,          chooser: 0 }],
@@ -32,7 +32,7 @@ const ROWS = [
   ['graph',         'addGraphBlock()',         '.graph-block',         { selected: true, editing: false, aeTag: null,          chooser: 0 }],
 ];
 
-for (const [name, call, sel, want] of ROWS) {
+for (const [name, call, sel, want, fx = 0.5] of ROWS) {
   test(`DU ${name} — 프레임 밖 더블클릭 끝 상태가 기준선과 같다`, async ({ page }) => {
     await page.setViewportSize({ width: 1500, height: 1100 });
     await bootApp(page);
@@ -52,7 +52,7 @@ for (const [name, call, sel, want] of ROWS) {
     expect(info, `[전제] ${name} 블럭이 만들어졌다`).toBeTruthy();
     expect(info.inFrame, `[전제] ${name} 는 프레임 «밖»(섹션 직속)이다`).toBe(false);
     await page.waitForTimeout(700);
-    const p = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width * 0.5, y: r.top + Math.min(r.height * 0.5, 20) }; }, info.id);
+    const p = await page.evaluate(([id, fx]) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + r.width * fx, y: r.top + Math.min(r.height * 0.5, 20) }; }, [info.id, fx]);
     const hit = await page.evaluate(({ x, y, id }) => !!document.elementFromPoint(x, y)?.closest('#' + id), { ...p, id: info.id });
     expect(hit, `[전제] 누르는 점이 ${name} 위다`).toBe(true);
     await page.mouse.dblclick(p.x, p.y);

@@ -25,6 +25,8 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+/* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
+const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
 
 /** 빨강·파랑 PNG 를 페이지 캔버스로 만들어 받는다(파일창에 넣을 바이트 · 가짜 읽기 IPC 값). */
 async function pngs(page) {
@@ -117,6 +119,7 @@ test('M1 추가 메뉴(관리자) · 오른쪽 패널 사진 넣기·순서·빼
 
 test('M2 GIF 버튼 → GIF 패널: 슬라이드 효과만 · 글자 칸 숨김 · 미리보기에 사진(IPC data)', async ({ page }) => {
   const s = await withPhotos(page);
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   await expect(page.locator('#anim-gif-modal'), '[전제] GIF 패널').toBeVisible();
   expect(await page.evaluate(() => [...document.querySelectorAll('#anim-list .anim-item')].map((e) => e.dataset.id)), '★효과 목록이 슬라이드 것이 아니다').toEqual(['slide-flow', 'slide-swipe', 'slide-vflow', 'slide-vstep', 'slide-fade', 'slide-cut', 'slide-center', 'slide-wipe', 'slide-trail', 'slide-gridzoom', 'slide-flow2', 'slide-vflow2']);   // ★기대 바뀜(SLIDE-EFFECT-SAMPLES-QA-01 ③ 현빈 261123 · 지디 ⓐ — 고정 꼴 두 줄 더함)   // 2단계에서 세로 둘 · SLIDE-FX-SINGLE-FRAME-MULTI-01 에서 제자리 둘 · CENTER-CAROUSEL 하나 더함(같은 정확 일치)
@@ -134,6 +137,7 @@ test('M2 GIF 버튼 → GIF 패널: 슬라이드 효과만 · 글자 칸 숨김 
 
 test('M3 GIF 저장 — 프레임마다 getImageData 오염 0 · 프레임 수 = 안내 줄(≤60) · 사진 · 폭 = 블럭×2', async ({ page }) => {
   const s = await withPhotos(page);
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   await expect.poll(() => colors(page, '#anim-preview-canvas'), { timeout: 10000 }).toMatchObject({ red: true });
   await page.evaluate(() => {
@@ -179,6 +183,7 @@ test('M4 캔버스 재생 — 호버 ▶ · 덮개에 사진 · 멈춤 없이 �
 
 test('M5 저장 왕복 · 글자 블럭 GIF 패널은 옛 그대로', async ({ page }) => {
   const s = await withPhotos(page);
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   await page.click('#anim-list .anim-item[data-id="slide-swipe"]');
   await page.selectOption('#anim-slide-dir', 'right');
@@ -217,6 +222,7 @@ test('M7 세로 — 고르면 첫 장면 세로 · 위로/아래로 · 미리보
   const cards = () => page.evaluate(() => [...document.querySelectorAll('#canvas .slide-block .sld-card')].map((c) => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
   const [h0, h1] = await cards();
   expect(h1[0] > h0[0] && h1[1] === h0[1], `[전제] 가로 첫 장면 — ${JSON.stringify([h0, h1])}`).toBe(true);
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   await page.click('#anim-list .anim-item[data-id="slide-vflow"]');
   const [v0, v1] = await cards();
@@ -241,6 +247,7 @@ test('M7 세로 — 고르면 첫 장면 세로 · 위로/아래로 · 미리보
   await page.keyboard.press('Meta+z');   // 세로 흐름 → 가로 흐름(고른 «뒤» pushHistory 라 한 번에 한 칸)
   await expect.poll(isVert, { message: '★⌘Z 로 가로 첫 장면에 안 돌아간다' }).toBe('h');
   await page.evaluate(() => window.selectBlock(document.querySelector('#canvas .slide-block').id));   // 가운데 클릭은 ▶ 단추와 겹칠 수 있어 함수로
+  await openGif(page);   // ★기대 바뀜(12765 Q2) — GIF 단추 = 접힌 GIF 절 몸 · 머리 접기 단추로 펼침
   await page.click('#open-anim-btn');
   await page.click('#anim-list .anim-item[data-id="slide-vflow"]');
   await page.evaluate(() => window.closeAnimModal());

@@ -19,7 +19,7 @@
  */
 const { test, expect } = require('@playwright/test');
 /* ★기대 바뀜(시안 v10 · 현빈 GO 261120): 텍스트 Effects ＋ = 단추(#txt-fx-add-btn) → 종류 메뉴(#txt-fx-menu [data-fx]) — 옛 고르개 #txt-fx-add 없음 */
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, settledRect } = require('./_root-harness.js');
 
 async function setup(page, { ft = true, tall = true } = {}) {
   await page.setViewportSize({ width: 1700, height: 1200 });
@@ -29,7 +29,7 @@ async function setup(page, { ft = true, tall = true } = {}) {
     const c = document.getElementById('canvas');
     c.querySelectorAll('.section-block').forEach((s) => s.remove());
     window.addSection();
-    const sec = c.querySelector('.section-block');
+    const sec = c.querySelector('.section-block'); delete sec.dataset.overflowVisible;   // ★전제 바뀜(현빈 261123 E — 새 섹션 Clip content 기본 끔 · cf2dfa743): 이 파일 장면은 «켬»(섹션 밖 잘림) 전제 — C2 가 그 잘림을 잰다 → 켠 섹션(키 없음 = 자름)
     if (tall) sec.style.minHeight = '420px';   // ★전제 바뀜(현빈 261123 t13E-07 Clip content 기본 켬 · ⓐ 확정): 새 섹션(283) 아래로 글상자가 19px 걸쳐 se·sw 모서리가 섹션 밖 = 잘림(실측 · 열차 전수) — 모서리를 섹션 안에 두는 장면
     window.selectSection(sec);
     window.addTextBlock('h1', { content: '오버레이 자유변형' });
@@ -42,7 +42,7 @@ async function setup(page, { ft = true, tall = true } = {}) {
   const mid = () => page.evaluate(() => { const r = window.__tb.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   let p = await mid(); await page.mouse.click(p[0], p[1]);
   await page.waitForFunction(() => window.__tb.classList.contains('selected') && !!document.getElementById('txt-overlay-toggle'));
-  const t = await page.evaluate(() => { const e = document.getElementById('txt-overlay-toggle'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const t = await settledRect(page, '#txt-overlay-toggle').then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
   await page.mouse.click(t[0], t[1]);
   await page.waitForFunction(() => window.__tb.closest('[data-overlay-block="true"]'));
   /* 오버레이 손잡이는 «캔버스 클릭»으로 붙는다 — 한 번 비우고 다시 진짜 클릭 */

@@ -142,7 +142,7 @@ test('D2 ★벌림 슬라이더를 실제로 움직이면 A·B 가 «도형 선 
   await mount(page);
   await page.evaluate(() => window.__open(window.__z));
 
-  const slider = page.locator('#zm-spread');
+  const slider = page.locator('#zm-spread-num');   // ★기대 바뀜(std128 W1 · 벌림 슬라이더 걷음 → 표준 슬롯 숫자 칸 · fill() = input 으로 bindPair 가 다시 그린다 · 같은 길)
   await expect(slider, '벌림 슬라이더가 패널에 없다 — 아래는 잴 것이 없다').toHaveCount(1);
 
   // T0 ★입력이 살아 있다 — 사다리꼴이 «그려져» 있고 좌표가 숫자다

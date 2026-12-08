@@ -1,7 +1,7 @@
 /* free-frame-pos-survives-render — 자유 프레임 안 자리가 다시 그리기·저장 왕복·⌘Z 에서 안 풀린다.
  * 렌더러가 cssText 통째 쓰기 · position='relative' 로 absolute·left·top 을 지워 7종이 흐름으로 떨어졌다. 음성: 프레임 밖 블럭은 흐름 그대로. */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const KINDS = [['innercard-block', 'addInnerCardBlock', 'renderInnerCardBlock'], ['modal-block', 'addModalBlock', 'renderModalBlock'], ['banner02-block', 'addBanner02Block', 'renderBanner02'], ['comparison-block', 'addComparisonBlock', 'renderComparison'], ['canvas-block', 'addCanvasBlock', 'renderCanvas'], ['coupon-block', 'addCouponBlock', 'renderCouponBlock'], ['quote-block', 'addQuoteBlock', 'renderQuoteBlock']];
 const STEPS = 8;
@@ -12,7 +12,7 @@ const scene = (page, cls, entry) => page.evaluate(async ({ cls, entry }) => {
   window.deselectAll(); window.selectSection(sec); window._activeFrame = null; await window[entry](); const k = sec.querySelector('.' + cls); if (!k.id) k.id = 'k_' + Math.random().toString(36).slice(2, 8);
   window.deselectAll(); window.clearHistory?.(); F.scrollIntoView({ block: 'start' }); return { id: k.id, f: F.id };
 }, { cls, entry });
-const mid = (page, id) => page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+const mid = (page, id) => waitStableRect(page, '#' + id).then((r) => [r.left + r.width / 2, r.top + r.height / 2]);
 const drag = async (page, from, to) => { await page.mouse.move(from[0], from[1]); await page.mouse.down(); for (let i = 1; i <= STEPS; i++) { await page.mouse.move(from[0] + (to[0] - from[0]) * i / STEPS, from[1] + (to[1] - from[1]) * i / STEPS); await raf(page); } await page.mouse.up(); await raf(page); };
 const pos = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); return { p: e.style.position, l: e.style.left, t: e.style.top, x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, par: e.parentElement.id }; }, id);
 const reopen = async (page) => { await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); }); await raf(page); };

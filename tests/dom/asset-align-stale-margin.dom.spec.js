@@ -9,6 +9,7 @@
  * ★양성대조: GD1001_ROOT=<604602cd 체크아웃> 이면 같은 시험이 옛 판을 잰다(빨강이어야 한다). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const SEC = (abHtml) => `<div class="section-block" data-section="1" id="sec1"><div class="section-hitzone"></div>
   <div class="section-inner" style="padding-left: 60px; padding-right: 60px;" data-padding-x="60">
@@ -36,7 +37,9 @@ const pos = (page) => page.evaluate(() => {
 const pressAlign = async (page, a) => {
   await page.evaluate(() => window.showAssetProperties(document.getElementById('ab')));
   await page.waitForTimeout(100);
-  await page.click(`#asset-align-group [data-align="${a}"]`);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
+  /* ★기대 바뀜(C7 ③ · 현빈 13320 · pos db2e0a850): 에셋 흐름 정렬 제 단추(data-align) → 공용 Position 정렬(data-float-align l·c·r · #asset-align-group id 그대로) · 배선 applyAlign 같은 길(PA-3) */
+  await page.click(`#asset-align-group [data-float-align="${{ left: 'l', center: 'c', right: 'r' }[a]}"]`);
   await page.waitForTimeout(100);
 };
 

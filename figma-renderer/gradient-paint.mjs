@@ -92,7 +92,19 @@ export function angularTransform(angleDeg, w, h) {
 }
 
 /** CSS 그라데이션 모델 + 노드 크기 → set_gradient 인자(nodeId 제외). 모델이 못 쓰면 null. */
+/** 0.9.14 11 TEXT-GRAD-FIGMA-PAINT-SPAN-01 — 칠 구간(span = { w: 앱이 잰 칠 폭 px, at: 정렬 0|0.5|1 })이 있으면 그 구간 상자로 그라데이션을 짓고
+ *  노드 좌표로 옮긴다: uw = w/노드폭 · u0 = (1−uw)·at · 노드 x → 구간 x' = (x−u0)/uw ⇒ T 각 행 [a,b,c] → [a/uw, b, c − a·u0/uw](선형·방사·원뿔 공통).
+ *  앱 = text-block-color.js syncTextGradGeometry(background-size w px · position 정렬 % · origin content-box). span 없음·꽉 참(uw ≥ 0.999) = 옛 값 그대로. */
 export function cssGradientToFigmaPaint(model, w, h) {
+  const sp = model && model.span, W = Number(w);
+  const uw = sp && Number(sp.w) > 0 && W > 0 ? Number(sp.w) / W : 1;
+  if (!(uw < 0.999)) return _boxGradientPaint(model, w, h);
+  const at = Math.max(0, Math.min(1, Number(sp.at) || 0)), u0 = (1 - uw) * at;
+  const p = _boxGradientPaint(model, W * uw, h);
+  if (p) p.gradientTransform = p.gradientTransform.map(([a, b, c]) => [a / uw, b, c - a * u0 / uw]);
+  return p;
+}
+function _boxGradientPaint(model, w, h) {
   if (!model || !Array.isArray(model.stops) || model.stops.length < 2) return null;
   if (model.type === 'conic') return { type: 'GRADIENT_ANGULAR', stops: figmaStops(model.stops), gradientTransform: angularTransform(model.angle, w, h) };   // FX-GRADIENT-GAZE-01 원뿔형
   const radial = model.type === 'radial';
@@ -107,4 +119,20 @@ export function cssGradientToFigmaPaint(model, w, h) {
     T[0] = [T[0][0] / span, T[0][1] / span, (T[0][2] - range.lo) / span];
   }
   return { type: 'GRADIENT_LINEAR', stops: figmaStops(model.stops, range), gradientTransform: T };
+}
+
+/** 0.9.14 122 SECTION-MESH-FIGMA — 섹션 배경 메시(앱 js/props/prop-section.js sectionMeshCss) → 칠 5겹 [SOLID 바탕, BL, BR, TR, TL].
+ *  입력 = 내보내기 bgMesh { base:'rgb(…)', layers:[{x,y,rx,ry(단위 % · 100 = 상자 폭·높이), stops:[{color,offset,opacity}]}×4 TL·TR·BR·BL] }.
+ *  CSS `ellipse rx% ry% at x% y%` 는 정규좌표 타원이라 변환이 크기와 무관: 그라데이션 공간 (0.5,0.5)에서 거리 0.5 = t 1(radialTransform 과 같은 규약).
+ *  차례: CSS 는 첫 겹(TL)이 맨 위 · Figma fills 는 끝이 맨 위 ⇒ 뒤집음 · 섞기 NORMAL(앱 MESH_BLEND normal). 꼴이 틀리면 null(렌더러는 바탕 단색 그대로). */
+export function meshPaints(mesh) {
+  const L = mesh && Array.isArray(mesh.layers) ? mesh.layers : null;
+  if (!L || L.length !== 4) return null;
+  const ok = (l) => l && [l.x, l.y, l.rx, l.ry].every(Number.isFinite) && l.rx > 0 && l.ry > 0 && Array.isArray(l.stops) && l.stops.length >= 2;
+  if (!L.every(ok)) return null;
+  const radial = (l) => {
+    const a = 50 / l.rx, d = 50 / l.ry;
+    return { type: 'GRADIENT_RADIAL', stops: figmaStops(l.stops), gradientTransform: [[a, 0, 0.5 - a * l.x / 100], [0, d, 0.5 - d * l.y / 100]] };
+  };
+  return [{ type: 'SOLID', color: _colorOf(mesh.base) }, ...L.slice().reverse().map(radial)];
 }

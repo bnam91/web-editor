@@ -12,6 +12,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js quote-to-text-back
  */
 const { test, expect } = require('@playwright/test');
+const kindPick = async (page, k) => { await page.click('.prop-kind-trigger'); await page.click(`.prop-kind-item[data-kind="${k}"]`); };   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
 const { bootApp } = require('./_root-harness.js');
 
 const TEXT = '되돌리기 글\n둘째 줄';
@@ -47,8 +48,8 @@ const count = (page) => page.evaluate(() => {
 
 async function toQuote(page) {
   await page.evaluate(() => { const tb = window.__sec.querySelector('.text-block'); window.selectBlock(tb.id); });
-  await page.waitForFunction(() => !!document.getElementById('txt-to-quote'));
-  await page.click('#txt-to-quote');
+  await page.waitForFunction(() => !!document.querySelector('.prop-kind-trigger'));
+  await kindPick(page, 'quote');
   await page.waitForFunction(() => window.__sec.querySelectorAll('.quote-block').length === 1);
 }
 
@@ -67,8 +68,8 @@ test('B 인용구 패널 「Text」 → 텍스트 블럭 하나 · 글 두 줄 �
   const errs = await setup(page);
   await toQuote(page);
   await page.waitForFunction(() => !!document.getElementById('qt-shape-group'));
-  expect(await page.locator('#qt-to-text').count()).toBe(1);
-  await page.click('#qt-to-text');
+  expect(await page.locator('.prop-kind-item[data-kind="text"]').count()).toBe(1);
+  await kindPick(page, 'text');
   await page.waitForFunction(() => window.__sec.querySelectorAll('.text-block').length === 1);
   const r = await count(page);
   expect(r).toMatchObject({ text: 1, quote: 0, tbText: TEXT, selectedText: true });
@@ -79,7 +80,7 @@ test('U 그 뒤 ⌘Z → 인용구로 돌아온다', async ({ page }) => {
   const errs = await setup(page);
   await toQuote(page);
   await page.waitForFunction(() => !!document.getElementById('qt-shape-group'));
-  await page.click('#qt-to-text');
+  await kindPick(page, 'text');
   await page.waitForFunction(() => window.__sec.querySelectorAll('.text-block').length === 1);
   await page.evaluate(() => { document.activeElement?.blur?.(); window.undo(); });
   await page.waitForFunction(() => document.querySelectorAll('.section-block .quote-block').length === 1);

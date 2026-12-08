@@ -1,3 +1,4 @@
+/* ★기대 바뀜(76행 t13B-03 리뷰3 ④ · 508aca91c): 자르는 프레임의 computed overflow = hidden → clip(자르기 그대로 · 숨은 스크롤 상자 없음 · FigCraft crates/doc/src/node.rs:492-494 · crates/pdf/src/draw.rs:370-378). 뜻 그대로 · 값만. */
 /* ft-frame-no-clip-outside-box.dom.spec.js — PNG72 자유변형 글자는 선택을 풀어도·HTML 내보내기에서도 글상자 프레임에 안 잘린다.
  * 자 ↔ 양: 글자 프레임 computed overflow ↔ 자르나 · 글자 범위가 프레임 왼·오른 변을 넘은 큰 쪽 ↔ 밖으로 나갔나(전제) · offsetHeight ↔ 레이아웃.
  * PNG·편집 화면의 픽셀은 앱 값으로 잰다(이 판 하네스는 네이티브 캡처가 없다).
@@ -48,7 +49,7 @@ test('F1 밖으로 나간 자유변형 글자 — 선택을 풀어도 프레임�
   expect([forced.fH, forced.secH], '자르던 때와 높이가 같다').toEqual([a.fH, a.secH]);
 });
 
-test('F2 HTML 내보내기 — 자유변형 프레임은 visible, 안 건 글자 프레임은 그대로 hidden', async ({ page }) => {
+test('F2 HTML 내보내기 — 자유변형 프레임은 visible, 안 건 글자 프레임도 visible(111 ⓑ 기본)', async ({ page }) => {
   await bootApp(page);
   await scene(page, OUT_LEFT);
   const r = await page.evaluate(async () => {
@@ -57,7 +58,7 @@ test('F2 HTML 내보내기 — 자유변형 프레임은 visible, 안 건 글자
     await window.addTextBlock('body');
     const orig = URL.createObjectURL; let got = null;
     URL.createObjectURL = (b) => { got = b; return orig.call(URL, b); };
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = orig; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = orig; }
     const fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;left:0;top:0;width:860px;height:800px';
     document.body.appendChild(fr);
     const html = await got.text();
@@ -68,18 +69,18 @@ test('F2 HTML 내보내기 — 자유변형 프레임은 visible, 안 건 글자
     fr.remove();
     return out;
   });
-  expect(r).toEqual({ ft: 'visible', plain: 'hidden' });
+  expect(r, '안 건 글자 프레임 — ★기대 바뀜 111 ⓑ(현빈 261129 16:59): 글 프레임 기본 안 자름(둥근·내용 자르기 켬·내부 외곽선만 자름)').toEqual({ ft: 'visible', plain: 'visible' });
 });
 
-test('F3 음성 — 둥근 프레임·「내용 자르기」 켬·자유변형 없는 글자는 계속 자른다', async ({ page }) => {
+test('F3 음성 — 둥근 프레임·「내용 자르기」 켬은 계속 자른다 · 자유변형 없는 글자는 기본 안 자름(111 ⓑ)', async ({ page }) => {
   await bootApp(page);
   for (const data of [{ radius: '8' }, { clipContent: 'true' }]) {
     await scene(page, OUT_LEFT, data);
-    expect((await read(page)).ov, JSON.stringify(data)).toBe('hidden');
+    expect((await read(page)).ov, JSON.stringify(data)).toBe('clip');
   }
   await scene(page, null);
   const plain = await page.evaluate(() => { const b = document.createElement('div'); b.className = 'frame-block'; b.dataset.textFrame = 'true'; document.querySelector('#canvas .section-inner').appendChild(b); const v = getComputedStyle(b).overflow; b.remove(); return v; });
-  expect(plain).toBe('hidden');
+  expect(plain, '자유변형 없는 글자 프레임 — ★기대 바뀜 111 ⓑ(현빈 261129 16:59): 글 프레임 기본 안 자름(둥근·내용 자르기 켬·내부 외곽선만 자름)').toBe('visible');
 });
 
 test('F4 「내용 자르기」 끔 — 자유변형 프레임은 그대로 안 자른다', async ({ page }) => {

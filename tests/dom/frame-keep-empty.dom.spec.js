@@ -21,6 +21,7 @@
  *   capture-safety.js stripEditorOnlyForCapture 의 `.selected` 제거를 무력화하면 E 가 빨강(PNG 클론 outline = solid · 실측 2026-10-06).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 frame-keep-empty */
 const { test, expect } = require('@playwright/test');
+const { showComp, rpTab } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 이음 가름 · 366 C 차례 5 — Free/Stack = kind «Type»(8910 psec-kind) · Design 숨김 → 지디 ⑴ 단언 둘(Design 숨음 + Component 보임·눌림) · 탑 261208)
 const { bootApp } = require('./_root-harness.js');
 
 const SHOT_DIR = process.env.T099_SHOT_DIR || '';
@@ -118,8 +119,11 @@ for (const kind of ['free', 'flow']) {
       expect(sel.af).toBe('FR');
       expect(sel.outline, '골라지면 선택 실선이 빈 표시를 이긴다').toBe('solid');
       // ⑶ 프레임 속성 패널
-      const panel = await page.evaluate(() => (document.querySelector('#panel-right')?.innerText || '').replace(/\s+/g, ' '));
-      expect(panel, '프레임 패널이 안 떴다').toMatch(/Frame FR Position /);   // 058e3e7d0 ① 패널 머리 «Properties» 줄 걷음 → Type 띠 «Frame FR» 바로 뒤 Position 절로 잰다
+      /* ★기대 바뀜(409② · 지디 (가)) — 탭 줄(.prop-panel-tabs) 요소의 글만 뺀다(정규식으로 글 거르기 0) */
+      const panel = await page.evaluate(() => { const n = (x) => x.replace(/\s+/g, ' '); const t = document.querySelector('#panel-right .prop-panel-tabs'); const all = n(document.querySelector('#panel-right')?.innerText || ''); return t ? n(all.replace(n(t.innerText).trim(), '')) : all; });
+      expect(panel, '프레임 패널이 안 떴다(Design 보기 = Type 띠 «Frame FR» 뒤 바로 Position · Free|Stack 칩 = Component)').toMatch(/Frame FR Position /);   // ★기대 바뀜(C6b 이음 · 차례 5) — 옛 /Frame FR Free Stack Position /
+      await showComp(page, '#ss-layout-mode', { what: 'Free|Stack 칩(ss-layout-mode)' }); await rpTab(page, 'design');   // 058e3e7d0 ① 패널 머리 «Properties» 줄 걷음 → Type 띠 «Frame FR» 바로 뒤 Position 절로 잰다
+      /* ★기대 바뀜(asks A3 · 지디 261128 g3#13 «고르는 줄 = Type 띠 맨 위 · 칩 한 줄») — Position 앞에 Free|Stack 칩(ss-layout-mode)이 선다 · 근거: 53fbdc9a4 실앱 패널 글 «Frame FR Free Stack Position X Y …»(인텔 · 네 칸 같음) */
       expect(panel, '★지운 안내(「…이 안으로 들어갑니다」 · 지디 ㉮ 2026-11-09)가 프레임 패널에 다시 떴다').not.toContain('이 안으로 들어갑니다');
       /* ⑷ 패널 삽입 — 진짜 단추(Body)를 누른다.
          ★㉠(2026-11-09, t3-01/t3-07): ⒜(빈 프레임 = 안쪽)를 걷었다. 옛 단언 = 「클릭으로 고른 빈 프레임에 Body → «안»」({inFrame:1, all:1}).
@@ -233,7 +237,7 @@ for (const kind of ['free', 'flow']) {
       let out = null;
       const oc = URL.createObjectURL; URL.createObjectURL = (b) => { out = b; return 'blob:none'; };
       const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
-      try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
+      try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ck; }
       return out ? await out.text() : null;
     });
     expect(html, 'HTML 산출물을 못 받았다').toBeTruthy();

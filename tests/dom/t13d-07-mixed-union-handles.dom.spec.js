@@ -11,12 +11,12 @@
  *   프레임 화면 상자 그대로. 양성대조: _patches/t13d-07-CTL-hclip.patch(가로 밖 → 패딩 제외 갈래 걷음) → G2 빨강.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const UH = (d) => `#ss-handles-overlay .ss-union-handle.${d}`;
 const uh = (page) => page.evaluate(() => [...document.querySelectorAll('#ss-handles-overlay .ss-union-handle')].filter((h) => h.getBoundingClientRect().width > 0 && getComputedStyle(h).display !== 'none').length);
-const mid = (page, sel) => page.evaluate((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel);
+const mid = (page, sel) => waitStableRect(page, sel).then((q) => [q.cx, q.cy]);
 async function pick(page, sels) {
   let [x, y] = await mid(page, sels[0]); await page.mouse.click(x, y);
   await page.keyboard.down('Shift');

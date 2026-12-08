@@ -72,9 +72,34 @@ function _flushColorHistory() {
   }
 }
 
+/* 373 견본 줄 — On this page = 캔버스 섹션 안 인라인 색(글·배경·테두리·SVG fill/stroke) 많이 쓴 순 · 최근 = DesignSystem 컬러 히스토리 맨 앞부터.
+   개수: 한 줄 = 고르개 안쪽 폭(184)에 견본(--ui-icon-md 16) + 사이(--ui-space-2 8) → 8 · 최근은 현빈 12173④ «최대 6».
+   shortcut: 인라인 style·fill/stroke 속성만 센다(클래스·CSS 로 칠한 색은 안 셈) — 빠진 색이 보고되면 계산된 색으로 넓힌다. */
+const SW_PAGE_MAX = 8, SW_RECENT_MAX = 6;
+function _pageColors() {
+  const cnt = new Map();
+  document.querySelectorAll('#canvas .section-block, #canvas .section-block [style], #canvas .section-block [fill], #canvas .section-block [stroke]').forEach((el) => {
+    const st = el.style;
+    [st && st.color, st && st.backgroundColor, st && st.borderColor, el.getAttribute('fill'), el.getAttribute('stroke')].forEach((v) => {
+      if (!v || /transparent|none|rgba\([^)]*,\s*0\s*\)/i.test(v)) return;
+      const h = swatchHex(v, null);
+      if (h) cnt.set(h, (cnt.get(h) || 0) + 1);
+    });
+  });
+  return [...cnt].sort((x, y) => y[1] - x[1]).map((e) => e[0]);
+}
+function _renderSwatches() {
+  if (!_els || !_els.swRow) return;
+  let list = [];
+  if (_els.swSrc.value === 'recent') { try { list = (window.DesignSystem?.getColorHistory?.() || []).slice(0, SW_RECENT_MAX); } catch (_) { list = []; } }
+  else list = _pageColors().slice(0, SW_PAGE_MAX);
+  _els.swRow.innerHTML = list.map((h) => `<button type="button" class="goya-cp-swatch" data-hex="${escHtml(h)}" title="${escHtml(h)}" aria-label="${escHtml(h)}" style="background:${escHtml(h)}"></button>`).join('');
+}
+
 function _closePicker() {
   if (!_pop) return;
   _flushColorHistory();
+  _pop.querySelector('#cv-recent-var-form')?.remove();   // 373 — 견본 우클릭 이름 폼은 고르개 안에 선다 · 닫을 때 같이 걷음
   _pop.hidden = true;
   if (_outsideHandler) {
     document.removeEventListener('mousedown', _outsideHandler, true);
@@ -175,6 +200,14 @@ function _ensurePopover() {
           </label>
         </div>
       </div>
+      <!-- 373(현빈 12173④·12175) — Figma «On this page» 꼴: 맨 아래 [출처 ▾] + 견본 한 줄 · ▾ = On this page(지금 페이지에 쓰인 색) / 최근 사용색(최대 6) -->
+      <div class="goya-cp-swatches">
+        <select class="goya-cp-swatch-src" data-el="swSrc" aria-label="견본 출처">
+          <option value="page">On this page</option>
+          <option value="recent">최근 사용색</option>
+        </select>
+        <div class="goya-cp-swatch-row" data-el="swRow"></div>
+      </div>
     </div>
 
     <!-- Gradient panel — N-stop bar + angle dial (2026-09 재설계) -->
@@ -206,7 +239,7 @@ function _ensurePopover() {
           <input type="range" data-el="gradStopOpacity" min="0" max="100" value="100" aria-label="스톱 투명도">
           <span data-el="gradStopOpacityLabel">100%</span>
         </div>
-        <button type="button" class="goya-cp-grad-stop-del" data-el="gradStopDel" title="스톱 삭제(최소 2개)">×</button>
+        <button type="button" class="prop-icon-btn goya-cp-grad-stop-del" data-el="gradStopDel" title="삭제" aria-label="삭제">−</button>
       </div>
     </div>
 
@@ -222,6 +255,10 @@ function _ensurePopover() {
           <option value="crop">Crop</option>
           <option value="tile">Tile</option>
         </select>
+      </div>
+      <!-- 409①(현빈 12417 · 지디 12455) — 체크 배경 [라이트 | 다크] · 받는 칸이 data-cp-image-tone 을 가질 때만(섹션 배경) · 꼴 = 섹션 Fill 체크 배경 단추(.prop-type-group · .prop-type-btn) 그대로 -->
+      <div class="goya-cp-image-opts" data-el="imgToneRow" style="display:none">
+        <div class="prop-type-group"><button type="button" class="prop-type-btn" data-cp-tone="light" aria-pressed="false">라이트</button><button type="button" class="prop-type-btn" data-cp-tone="dark" aria-pressed="false">다크</button></div>
       </div>
     </div>
 
@@ -381,6 +418,14 @@ function _targetModes(inp) {
   return set;
 }
 const _MODE_LABEL = { gradient: '그라데이션', image: '이미지' };
+/* 409① — 이미지 쪽 [라이트 | 다크] 칩: 받는 칸이 data-cp-image-tone 을 가질 때만 보이고 값('light'·'dark'·'')대로 켜짐 */
+function _syncImgTone() {
+  const row = _pop && _pop.querySelector('[data-el="imgToneRow"]'); if (!row) return;
+  const has = !!(_targetInput && _targetInput.dataset && _targetInput.dataset.cpImageTone != null);
+  row.style.display = has ? '' : 'none';
+  const tone = has ? _targetInput.dataset.cpImageTone : '';
+  row.querySelectorAll('[data-cp-tone]').forEach((b) => { const on = b.dataset.cpTone === tone; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+}
 function _applyModeGate(inp) {
   if (!_pop) return;
   const modes = _targetModes(inp);
@@ -429,6 +474,35 @@ function _wireEvents(pop) {
     if (_state) _state.transparentHidden = false;   // 알파를 직접 만지면 그 값이 정본
     _state.a = x;
     _applySolidAndEmit(commit ? { commit: true } : undefined);
+  });
+
+  /* 373 견본 줄 — 출처 고르개 바꾸면 다시 그림 · 견본 누름 = 그 색 «고정 hex» 확정(hex 칸 Enter 와 같은 길) */
+  _els.swSrc.addEventListener('change', _renderSwatches);
+  _els.swRow.addEventListener('click', (e) => {
+    const b = e.target.closest('.goya-cp-swatch');
+    if (!b || !_state) return;
+    const { r, g, b: bl } = hexToRgb(b.dataset.hex);
+    const { h, s, v } = rgbToHsv(r, g, bl);
+    _unhideTransparentOnColorPick();
+    _state.h = h; _state.s = s; _state.v = v;
+    _applySolidAndEmit({ commit: true });
+  });
+  /* 우클릭 «변수로 만들기» — 옛 패널 «최근» 줄(color-var-chips.js · 2026-10-02 B안)에 있던 길을 견본 줄로 옮김(같은 인라인 이름 폼) */
+  _els.swRow.addEventListener('contextmenu', (e) => {
+    const b = e.target.closest('.goya-cp-swatch');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const hex = b.dataset.hex;
+    window.DesignSystem?.openInlineNameForm?.(_els.swRow, {
+      id: 'cv-recent-var', placeholder: `변수 이름 (${hex})`, submitLabel: '변수로',
+      onSubmit: (raw) => {
+        const name = (raw || '').trim();
+        if (!name) { window.showToast?.('변수명을 입력하세요'); return false; }
+        if (Object.prototype.hasOwnProperty.call(window.DesignSystem?.getColorVars?.() || {}, name)) { window.showToast?.(`'${name}' 변수가 이미 있어요`); return false; }
+        window.DesignSystem?.setColorVar?.(name, hex);
+        return true;
+      },
+    });
   });
 
   /* Hex input (# 있어도 없어도 허용) — 배선은 wireHexText 한 자리에서 온다.
@@ -485,12 +559,8 @@ function _wireEvents(pop) {
 
   /* Image upload */
   const imgZone = pop.querySelector('[data-el="imgZone"]');
-  imgZone.addEventListener('click', () => {
-    const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = 'image/*';
-    inp.onchange = () => {
-      const file = inp.files?.[0];
-      if (!file) return;
+  /* 254 — 고름(click)·끌어놓기(drop) 한 길: 같은 읽기 → 같은 goya-cp:image(commit 1회 = ⌘Z 한 걸음) */
+  const readImgFile = (file) => {
       const reader = new FileReader();
       const target = _targetInput;
       reader.onload = async e => {
@@ -508,8 +578,23 @@ function _wireEvents(pop) {
         }));
       };
       reader.readAsDataURL(file);
-    };
+  };
+  /* 409① 체크 배경 톤 칩 — 누름 = 받는 칸에 goya-cp:image{ tone } 한 번(받는 쪽이 저장 키·되돌림·패널 단추를 맡음) → 칩은 받는 칸 표식으로 다시 맞춤 */
+  pop.querySelectorAll('[data-el="imgToneRow"] [data-cp-tone]').forEach((b) => b.addEventListener('click', () => {
+    _targetInput?.dispatchEvent(new CustomEvent('goya-cp:image', { bubbles: true, detail: { src: null, placeholder: true, tone: b.dataset.cpTone, commit: true } }));
+    _syncImgTone();
+  }));
+  imgZone.addEventListener('click', () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => { const file = inp.files?.[0]; if (file) readImgFile(file); };
     inp.click();
+  });
+  imgZone.addEventListener('dragover', (e) => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; });
+  imgZone.addEventListener('drop', (e) => {
+    e.preventDefault(); e.stopPropagation();   // 캔버스·스크래치 drop 처리기가 같은 파일을 또 넣지 않게
+    const file = [...(e.dataTransfer?.files || [])].find((f) => /^image\//.test(f.type));
+    if (file) readImgFile(file);
   });
 
   /* Gradient — N-stop bar(드래그 이동·더블클릭 추가) + 각도 다이얼 → CSS gradient + 메타 emit.
@@ -709,7 +794,7 @@ function _wireEvents(pop) {
     const opPct = _aClamp((s.opacity ?? 1) * 100);
     if (gradStopOpacity) gradStopOpacity.value = String(opPct);
     if (gradStopOpacityLabel) gradStopOpacityLabel.textContent = opPct + '%';
-    if (gradStopDel) gradStopDel.disabled = g.stops.length <= 2;
+    if (gradStopDel) { gradStopDel.disabled = g.stops.length <= 2; gradStopDel.title = gradStopDel.disabled ? '스톱이 둘뿐이라 못 뺀다' : '삭제'; }
   }
   function _mutateSelectedStop(fn, commit) {
     const g = _grad();
@@ -914,6 +999,7 @@ function _wireEvents(pop) {
       _targetInput?.dispatchEvent(new CustomEvent('goya-cp:image', {
         bubbles: true, detail: { src: null, placeholder: true, commit: true },
       }));
+      _syncImgTone();
     }
   }
   pop.querySelectorAll('.goya-cp-tab').forEach(tab => {
@@ -972,6 +1058,7 @@ function openPicker(swatch) {
 
   // 탭 능력 게이트 + solid 탭으로 초기화(UI만)
   const modes = _applyModeGate(nativeInp);
+  _syncImgTone();
   _showTab('solid');
   _pop.querySelectorAll('.goya-cp-tab.tip-hide').forEach(t => t.classList.remove('tip-hide'));  // 새로 열면 설명 다시 허용
   // 이미지 드롭존은 스와치마다 새로 — 이전 스와치에 올린 사진이 남아 보이지 않게
@@ -982,6 +1069,7 @@ function openPicker(swatch) {
     imgZone.innerHTML = '이미지를 클릭하거나<br>드래그해서 업로드';
   }
 
+  _renderSwatches();   // 373 — 열 때마다 지금 페이지·최근 색으로(자리 잡기 «전» — 높이가 바뀐다)
   _pop.hidden = false;
   _position(swatch);
   _syncSolidUI();
@@ -1269,7 +1357,9 @@ export function noticeAlphaText(raw, value) {
   else if (n !== value) window.showToast?.(`⚠️ 0~100 값만 쓸 수 있어요 — 입력 ${t} → 적용 ${value}`);
 }
 
-export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', gradientCss = '' }) {
+/* SHARED-PARTS ①(0.9.14 142 · 탑 261127) — 더하기만 · 옵션 안 주면 산출 바이트 같음(tests/unit/colorfield-opts G0 골든)
+ *   alpha:false = 투명도 칸 안 냄 · empty:true = HEX 빈 값 + 스와치 swatch-none(배경 없음) · ids:{color,hex} = 옛 id 지킴 · label = HEX aria-label */
+export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', gradientCss = '', empty = false, ids = null, label = 'Color' }) {
   // gradientCss가 있으면 swatch 배경을 그라데이션으로, picker/hex는 첫 stop 색
   const h = _hex6(hex);
   const hexUp = h.replace('#','').toUpperCase();
@@ -1279,16 +1369,18 @@ export function colorFieldHTML({ idPrefix, hex, alpha = 100, placeholder = '', g
      표시가 한 글자도 안 바뀐다(속성 값은 파서가 엔티티를 되돌린다). ⛔이스케이프를 빼지 마라 — tests/dom/section-bg-gradient X2.
      h 는 _hex6 를 거친 #rrggbb 라 안전하다. placeholder 는 호출측 상수지만 같은 자리라 같이 감싼다. */
   const swatchBg = escHtml(gradientCss || h);
-  return `
-    <div class="prop-color-field">
-      <div class="prop-color-swatch" style="background:${swatchBg}">
-        <input type="color" id="${idPrefix}-color" value="${h}">
-      </div>
-      <input type="text" class="prop-color-hex" id="${idPrefix}-hex" value="${hexUp}" maxlength="7" aria-label="Color"${placeholder ? ` placeholder="${escHtml(placeholder)}"` : ''}>
+  const swatch = empty ? '<div class="prop-color-swatch swatch-none">' : `<div class="prop-color-swatch" style="background:${swatchBg}">`;
+  const alphaHtml = alpha === false ? '' : `
       <label class="prop-color-alpha" title="Opacity">
         <input type="text" class="prop-color-alpha-input" id="${idPrefix}-alpha" value="${alpha}" aria-label="Opacity">
         <span class="prop-color-alpha-suffix">%</span>
-      </label>
+      </label>`;
+  return `
+    <div class="prop-color-field">
+      ${swatch}
+        <input type="color" id="${ids?.color || `${idPrefix}-color`}" value="${h}">
+      </div>
+      <input type="text" class="prop-color-hex" id="${ids?.hex || `${idPrefix}-hex`}" value="${empty ? '' : hexUp}" maxlength="7" aria-label="${escHtml(label)}"${placeholder ? ` placeholder="${escHtml(placeholder)}"` : ''}>${alphaHtml}
     </div>
   `;
 }
@@ -1337,6 +1429,12 @@ export function wireColorField(idPrefix, { initialAlpha = 100, onApply, onCommit
   //   cpAlpha 로 심지 않는 이유: cpAlpha 는 «사용자가 명시한 알파»로 읽혀 단색을 새로 골라도 투명에 갇힌다(_bumpAlphaIfHidden 무력화).
   if (_seedAlpha == null && initialAlpha === 0 && (picker.dataset.cpAlpha == null || picker.dataset.cpAlpha === '')) {
     picker.dataset.cpSolidAlpha = '0';
+  }
+
+  // 302 COLOR-PICKER-ALPHA-RESET-01: 고르개는 열 때 % 를 cpAlpha 로만 읽는다 → 단색 칸의 지금 % 를 심는다(없으면 100 으로 열려 색띠 한 번에 패널 % 가 100 으로 튐).
+  //   0 은 안 심는다 — 투명은 위 cpSolidAlpha·_bumpAlphaIfHidden 길(색을 고르면 불투명)이 맡는다.
+  if (_seedAlpha == null && initialAlpha > 0 && (picker.dataset.cpAlpha == null || picker.dataset.cpAlpha === '')) {
+    picker.dataset.cpAlpha = String(initialAlpha);
   }
 
   // 탭 능력 선언 — 호출측이 이미 정했으면 존중, 아니면 onGradient 유무로 자동(color-picker 게이트가 읽음)
@@ -1424,6 +1522,7 @@ export function wireColorField(idPrefix, { initialAlpha = 100, onApply, onCommit
     const p = alphaFromText(alpha.value);
     if (p === null) return;
     _a = p;
+    picker.dataset.cpAlpha = String(p);   // 302: 칸에 친 % = 다음에 여는 고르개 %
     apply();
   });
   /* ★Enter = 확정하고 포커스를 뺀다 (현빈 2026-09-30 「투명으로 했는데 ⌘Z 가 안 된다」).

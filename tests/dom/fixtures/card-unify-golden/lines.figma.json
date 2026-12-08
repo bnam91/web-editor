@@ -1,0 +1,50 @@
+{
+ "type": "card-grid",
+ "id": "ID5",
+ "cards": [
+  {
+   "title": "",
+   "lines": [
+    {
+     "type": "title",
+     "text": "줄 제목"
+    },
+    {
+     "type": "body",
+     "text": "줄 본문"
+    }
+   ]
+  },
+  {
+   "title": "",
+   "lines": [
+    {
+     "type": "body",
+     "text": "줄B"
+    }
+   ]
+  }
+ ],
+ "gridCols": 2,
+ "gridRows": 1,
+ "cardGap": 12,
+ "canvasW": 240,
+ "canvasH": 300,
+ "radius": 12,
+ "imgRatio": 60,
+ "cardMode": "simple",
+ "textBg": "#a2abb8",
+ "labelPos": "below",
+ "overlayHeight": 180,
+ "overlayWidth": 100,
+ "gradientBg": "",
+ "imgShape": "rect",
+ "titleSize": 45,
+ "descSize": 26,
+ "titleColor": "",
+ "descColor": "",
+ "iconColor": "",
+ "textAlign": "center",
+ "padX": 0,
+ "height": 485
+}

@@ -1,0 +1,40 @@
+{
+ "type": "card-grid",
+ "id": "ID5",
+ "cards": [
+  {
+   "titleTop": "위A",
+   "descTop": "위설명",
+   "titleBottom": "아래A",
+   "descBottom": "아래설명",
+   "imgSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjYzAzOTJiIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iOSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg=="
+  },
+  {
+   "titleTop": "위B",
+   "titleBottom": "아래B",
+   "imgSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSIzMCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjMmU4NmRlIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIxNSIgcj0iOSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg=="
+  }
+ ],
+ "gridCols": 2,
+ "gridRows": 1,
+ "cardGap": 12,
+ "canvasW": 240,
+ "canvasH": 300,
+ "radius": 12,
+ "imgRatio": 60,
+ "cardMode": "simple",
+ "textBg": "#a2abb8",
+ "labelPos": "both",
+ "overlayHeight": 180,
+ "overlayWidth": 100,
+ "gradientBg": "",
+ "imgShape": "rect",
+ "titleSize": 45,
+ "descSize": 26,
+ "titleColor": "",
+ "descColor": "",
+ "iconColor": "",
+ "textAlign": "center",
+ "padX": 0,
+ "height": 485
+}

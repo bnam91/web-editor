@@ -10,6 +10,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // ★기대 바뀜(332 · 탑 261201): Effects 더하기 = 머리 ＋ → 종류 메뉴(옛 «효과 추가…» select 걷음)
 /* captureTruth(PNG 길)는 electronAPI.captureSectionCdp 로 찍는다 — 하네스 electronAPI 는 «모든 키가 함수»인 Proxy 라 그대로 두면 null → base64,null → ci.onerror(Event).
    CDP Page.captureScreenshot 으로 갈아 끼운다(slide-frame-cells wireCdp 꼴 · 지디 Electron 전수 261122 «page.evaluate: Event» 11건 = 이 배선 빠짐). */
 async function wireCdp(page) {
@@ -41,7 +42,7 @@ async function openPanel(page) {
   const xy = await page.evaluate(() => { const e = document.getElementById('abD'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(xy[0], xy[1]); await raf(page);
   await page.evaluate(() => { if (!document.getElementById('asset-fx-add')) { window.selectBlock?.('abD'); window.showAssetProperties?.(document.getElementById('abD')); } });
-  await page.waitForFunction(() => !!document.getElementById('asset-fx-add'), null, { timeout: 5000 });
+  await page.waitForFunction(() => !!document.getElementById('asset-fx-add'), null, { timeout: 5000 });   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): Effects 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add
 }
 const st = (page) => page.evaluate(() => { const ab = document.getElementById('abD'), img = ab.querySelector('.asset-img');
   return { on: ab.dataset.decorBlur || null, off: ab.dataset.decorBlurOff || null, redact: ab.dataset.redact || null, filter: getComputedStyle(img).filter }; });
@@ -57,13 +58,13 @@ const sharpPng = (page) => page.evaluate(async () => {
 const figNode = (page) => page.evaluate(async () => { const j = await window.buildFigmaExportJSON(['sD']); let node = null; const walk = (o) => { if (!o || typeof o !== 'object' || node) return; if (o.id === 'abD') { node = o; return; } Object.values(o).forEach(walk); }; walk(j);
   const orig = document.querySelector('#abD .asset-img').getAttribute('src'); return node ? { srcIsOrig: node.src === orig, srcNull: node.src === null, decorBlur: node.decorBlur ?? null } : null; });
 
-test('D1 드롭다운 «가림»·«흐림» · 흐림 고르기 → blur(8px) · 픽셀 흐려짐', async ({ page }) => {
+test('D1 드롭다운 «Layer blur» · 고르기 → blur(8px) · 픽셀 흐려짐', async ({ page }) => {
   const errs = await scene(page);
   const s0 = await sharpPng(page);
   await openPanel(page);
-  const opts = await page.evaluate(() => [...document.getElementById('asset-fx-add').options].map((o) => [o.value, o.textContent.trim()]));
-  expect(opts.filter(([v]) => v === 'blur' || v === 'decorblur'), '★이름 갈림').toEqual([['blur', '가림'], ['decorblur', '흐림']]);
-  await page.selectOption('#asset-fx-add', 'decorblur'); await raf(page);
+  const opts = await page.evaluate(() => [...(document.getElementById('asset-fx-add')?.options || [])].filter((o) => o.value).map((o) => [o.value, o.textContent.trim()]));
+  expect(opts.filter(([v]) => v === 'blur' || v === 'decorblur' || v === 'layerblur'), '★한 항목 «Layer blur»(흐림 = 원본 숨김 끔)').toEqual([['layerblur', 'Layer blur']]); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
+  await addFx(page, 'asset', 'layerblur'); await raf(page);
   const a = await st(page);
   expect([a.on, a.filter], `★data-decor-blur 8 · blur(8px) ${JSON.stringify(a)}`).toEqual(['8', 'blur(8px)']);
   const s1 = await sharpPng(page); console.log(`[D1 실측] ${JSON.stringify([s0, s1])}`);
@@ -74,17 +75,17 @@ test('D1 드롭다운 «가림»·«흐림» · 흐림 고르기 → blur(8px) �
 
 test('D2 숫자 20 → blur(20px) · 눈 끔 = filter 없음 · 값 보존', async ({ page }) => {
   const errs = await scene(page);
-  await openPanel(page); await page.selectOption('#asset-fx-add', 'decorblur'); await raf(page);
-  await page.evaluate(() => { const b = document.getElementById('asset-fxdb-body'); if (b?.hidden) document.getElementById('asset-fxdb-head').click(); });
-  await page.fill('#asset-fxdb-num', '20'); await page.press('#asset-fxdb-num', 'Enter'); await raf(page);
-  expect((await st(page)).filter, '★20px').toBe('blur(20px)');
-  await page.click('#asset-fxdb-eye'); await raf(page);
+  await openPanel(page); await addFx(page, 'asset', 'layerblur'); await raf(page); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
+  await page.evaluate(() => { const b = document.getElementById('asset-fxlb-body'); if (b?.hidden) document.getElementById('asset-fxlb-head').click(); });
+  await page.fill('#asset-fxlb-num', '20'); await page.press('#asset-fxlb-num', 'Enter'); await raf(page);
+  expect((await st(page)).filter, '★20px').toBe('blur(20px)'); expect(await page.evaluate(() => document.querySelector('#asset-fxlb-body .prop-label')?.textContent.trim() ?? null), '★값 라벨 = «Blur»(FigCraft effects.rs:231 · 가림/흐림 갈림은 «원본 숨김» 체크)').toBe('Blur'); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
+  await page.click('#asset-fxlb-eye'); await raf(page); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
   const b = await st(page);
   expect([b.on, b.off, b.filter], `★끔 ${JSON.stringify(b)}`).toEqual([null, '20', 'none']);
   expect(errs).toEqual([]);
 });
 
-test('D3 저장 → 다시 열기 = 흐림 그대로 · 옛 data-redact = 가림 카드', async ({ page }) => {
+test('D3 저장 → 다시 열기 = 흐림 그대로 · 옛 data-redact = Layer blur 카드(원본 숨김 켬)', async ({ page }) => {
   const errs = await scene(page);
   await page.evaluate(() => window.setFxDecorBlur(document.getElementById('abD'), { state: 'on', v: 12 }));
   const h = await page.evaluate(() => window.getSerializedCanvas());
@@ -94,8 +95,8 @@ test('D3 저장 → 다시 열기 = 흐림 그대로 · 옛 data-redact = 가림
   expect((await st(page)).filter, '★다시 열면 합성이 흐림을 다시 씀').toBe('blur(12px)');
   await page.evaluate(() => { const ab = document.getElementById('abD'); window.setFxDecorBlur(ab, { state: 'none' }, { history: false }); ab.dataset.redact = '40'; window.rebindAll?.(); });
   await openPanel(page);
-  const card = await page.evaluate(() => ({ type: document.querySelector('#asset-fxbl-card')?.dataset.fxType || null, title: document.querySelector('#asset-fxbl-card .prop-cell-card-title')?.textContent.trim() || null, decor: !!document.querySelector('[data-fx-type="decorblur"]') }));
-  expect(card, '★옛 블러 = 가림 카드').toEqual({ type: 'blur', title: '가림', decor: false });
+  const card = await page.evaluate(() => ({ type: document.querySelector('#asset-fxlb-card')?.dataset.fxType || null, title: document.querySelector('#asset-fxlb-card .prop-cell-card-title')?.textContent.trim() || null, legacy: !!document.getElementById('asset-fxlb-legacy'), checkbox: !!document.getElementById('asset-fxlb-hide') }));
+  expect(card, '★옛 블러 = Layer blur 카드 · 옛 가림 줄 · 체크 0').toEqual({ type: 'layerblur', title: 'Layer blur', legacy: true, checkbox: false }); // ★기대 바뀜(172 (라)+ⓒ 체크 걷음 · 옛 가림 = API(옛 문서 꼴) · 탑 워커 261127)
   expect(errs).toEqual([]);
 });
 
@@ -108,7 +109,7 @@ test('D4 PNG 흐림 · HTML 원본+filter · Figma 원본+decorBlur', async ({ p
   const html = await page.evaluate(async () => {
     let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click;
     URL.createObjectURL = function (x) { blob = x; return oc.call(URL, x); }; HTMLAnchorElement.prototype.click = function () { if (!this.download) return ok.call(this); };
-    try { await window.exportHTMLFile(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+    try { await (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
     const t = blob ? await blob.text() : ''; const m = /<img[^>]*class="[^"]*asset-img[^"]*"[^>]*>/.exec(t); return { tag: m ? m[0].replace(/src="[^"]{40,}"/, 'src="…"') : null, hasData: m ? /src="data:image\/png;base64,/.test(m[0]) : false };
   });
   expect([html.hasData, /blur\(8px\)/.test(html.tag || '')], `★HTML 원본 src + filter blur ${JSON.stringify(html)}`).toEqual([true, true]);

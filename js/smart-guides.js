@@ -283,6 +283,16 @@ export function showGuides(dragEl, parentFrame, scale) {
   });
 }
 
+/** 266 — 선 하나만(밖에서 정렬을 잰 곳 · 슬라이드 가운데). 화면(viewport) px · 옛 선은 걷는다. */
+export function showLineGuide(dir, x, y, len) {
+  hideGuides();
+  const overlay = _getOverlay();
+  if (!overlay) return;
+  const g = _createGuideLine(dir, x, y, len, false);
+  overlay.appendChild(g);
+  _activeGuides.push(g);
+}
+
 /**
  * 모든 스마트 가이드 선 제거
  */

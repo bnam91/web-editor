@@ -119,7 +119,7 @@ async function scene(page) {
   await zoom100(page);
   let sec = await page.evaluate(() => document.querySelector('#canvas .section-block:not([data-ghost])')?.id || null);
   if (!sec) {
-    await page.click('.fp-btn.primary[title="새 섹션 추가"]');
+    await page.click('.fp-btn.primary[title^="새 섹션 추가"]');
     expect(await poll(page, () => !!document.querySelector('#canvas .section-block:not([data-ghost])'), null, 5000), '전제: 섹션').toBe(true);
     sec = await page.evaluate(() => document.querySelector('#canvas .section-block:not([data-ghost])').id);
   }
@@ -174,6 +174,7 @@ test('A ⓐ 섹션 PNG(«이 섹션 내보내기») — 펜 어노테이션·치
   expect(hzHit.ok, `전제: 섹션 히트존을 맞힘(${hzHit.hit})`).toBe(true);
   await page.mouse.click(hz.x + 10, hz.cy);
   expect(await poll(page, (i) => window.getSelectedSection?.()?.id === i && !!document.getElementById('sec-export-btn'), ids.sec, 4000), '전제: 섹션 골라 Export 단추').toBe(true);
+  await page.click('#sec-export-toggle');   // ★기대 바뀜(Q33 · 섹션 보강 현빈 261123) — Export 는 접힘 · 머리 ＋ 로 펼친다(사람이 하는 길)
   await page.selectOption('#sec-export-format', 'png');
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('#sec-export-btn')]);
   const buf = fs.readFileSync(await dl.path());
@@ -209,7 +210,7 @@ test('H ⓒ 단독 HTML — 둘이 실리고 열면 보인다 · N 음성대조:
   await page.click('#fp-pen-menu .fp-menu-item[onclick*="togglePenMode"]');
   await penClickIn(page, ids.sec, 300, 150);
   expect(await poll(page, () => document.querySelectorAll('.annot-preview').length >= 1, null, 4000), '전제: 라이브에 .annot-preview 있음').toBe(true);
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
   const html = fs.readFileSync(await dh.path(), 'utf8');
   const cnt = (re) => (html.match(re) || []).length;
   const str = { annot: cnt(/class="[^"]*\bannotation-block\b/g), dim: cnt(/data-annot-kind="dim"/g), prev: cnt(/class="[^"]*\bannot-preview\b/g) };
@@ -256,7 +257,7 @@ test('H2 ⓒ 단독 HTML <style> — 콘텐츠 annot 규칙은 실리고 편집 
   expect(await poll(page, (i) => document.getElementById(i).classList.contains('selected') && document.querySelectorAll(`#${i} .annot-handle`).length >= 1, ids.dim, 3000), '전제: 치수선 고름 · 라이브 손잡이 ≥1').toBe(true);
   const live = await page.evaluate((i) => ({ handle: document.querySelectorAll(`#${i} .annot-handle`).length, selbox: document.querySelectorAll(`#${i} .annot-selbox`).length }), ids.dim);
   log('H2-live', live);
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { (window.__admin._forceState({ ok: true, isAdmin: true }), window.exportHTMLFile()); return null; })]);
   const html = fs.readFileSync(await dh.path(), 'utf8');
   const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
   const rules = (re) => (css.match(re) || []).length;

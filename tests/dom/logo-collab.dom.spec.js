@@ -31,7 +31,8 @@ async function setup(page, preset = 'logo') {
   }, [SEC, preset]);
   await page.waitForFunction(() => !!document.querySelector('#canvas .asset-block'));
   await page.evaluate(() => window.showAssetProperties?.(document.querySelector('#canvas .asset-block')));
-  await page.waitForFunction(() => !!document.getElementById('asset-h-slider'));
+  /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 폭·높이 슬라이더 없음 → 같은 값·min 을 가진 숫자 칸(옛 id)으로 잰다 */
+  await page.waitForFunction(() => !!document.getElementById('asset-h-number'));
   return errs;
 }
 const pre = (page) => page.evaluate(() => {
@@ -57,7 +58,13 @@ async function setRange(page, id, v) {
   }, [id, v]);
 }
 async function toCount(page, n) {
-  await setRange(page, 'asset-collab-count-slider', n);
+  /* ★기대 바뀜(219 RPQA-G1-COLLAB-01 · 차례 6 · 탑 261208) — 꺼짐이면 개수 칸 disabled(사람은 못 씀) → 켜는 길 = 콜라보 체크(켜면 2) · 그 뒤 개수 칸 */
+  if (n >= 2 && await page.evaluate(() => document.getElementById('asset-collab-count-num')?.disabled)) {
+    await page.evaluate(() => { const t = document.getElementById('asset-collab-toggle'); t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); });
+    await page.waitForFunction(() => (document.querySelector('#canvas .asset-block').dataset.collab || '1') !== '1');
+  }
+  if ((await page.evaluate(() => document.querySelector('#canvas .asset-block').dataset.collab || '1')) === String(n)) return;
+  await setRange(page, 'asset-collab-count-num', n);   // ★기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 std128-w7 261126)
   await page.waitForFunction((n) => (document.querySelector('#canvas .asset-block').dataset.collab || '1') === String(n), n);
 }
 const look = (page) => page.evaluate(() => {
@@ -81,15 +88,15 @@ test('LC1 패널 — 메뉴 로고에 「Collab」 절(콜라보·갯수 1~3) ·
   await assertLogoPre(page);
   const p1 = await page.evaluate(() => {
     const sec = document.getElementById('asset-collab-section');
-    const s = document.getElementById('asset-collab-count-slider');
+    const s = document.getElementById('asset-collab-count-num');   // ★기대 바뀜(표준 블럭 슬롯 숫자 · 탑 워커 std128-w7 261126)
     /* U4: 절 제목은 틀 머리(.prop-sec-head .prop-sec-title-text) · special 절이다 */
     return { sec: !!sec && sec.dataset.sec === 'special', title: sec?.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(),
-      labels: sec ? [...sec.querySelectorAll('.prop-label')].map((e) => e.textContent.trim()) : [],
+      labels: sec ? [...sec.querySelectorAll('.prop-label, .ui-check-label')].map((e) => e.textContent.trim()) : [],   /* ★2026-11-24 기대 바뀜 — 「콜라보」 = 체크 부품(checkHTML · .ui-check-label) · 열차 train/0913-c 전수 빨강 */
       min: s?.min, max: s?.max, val: s?.value, toggle: !!document.getElementById('asset-collab-toggle') };
   });
   expect(p1.sec).toBe(true);
   expect(p1.title).toBe('Collab');
-  expect(p1.labels, '꺼짐이면 간격·X 줄 없음').toEqual(['콜라보', '갯수']);
+  expect(p1.labels, '꺼짐이면 간격·X 줄 없음').toEqual(['콜라보', '개수']);   // ★기대 바뀜(rpqa g1#27 · 탑 261128) — «갯수» → 표준어 «개수»
   expect([p1.min, p1.max, p1.val]).toEqual(['1', '3', '1']);
   expect(p1.toggle).toBe(true);
   /* 표식 없는 옛 로고(200×64 근사) — inspector 근사와 같은 판정이라 나와야 한다 */
@@ -131,7 +138,7 @@ test('LC2 갯수 2 — [로고1 × 로고2] 한 블록 안 · 폭 464 · 가로 
   expect(L.xRects[0].r).toBeLessThanOrEqual(L.slotRects[0].l + 0.5);
   expect(L.slotRects[0].r).toBeLessThanOrEqual(L.abRect.r + 0.5);
   /* 켜지면 간격·X 크기·X 색 줄이 생긴다 */
-  const labels = await page.evaluate(() => [...document.querySelectorAll('#asset-collab-section .prop-label')].map((e) => e.textContent.trim()));
+  const labels = await page.evaluate(() => [...document.querySelectorAll('#asset-collab-section .prop-label, #asset-collab-section .ui-check-label')].map((e) => e.textContent.trim()));
   for (const want of ['간격', 'X 크기', 'X 색', '로고 2']) expect(labels).toContain(want);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

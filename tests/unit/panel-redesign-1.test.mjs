@@ -41,11 +41,16 @@ test('R11 #txt-align-group · #txt-style-group 켜짐 = border-mid 바탕 · bor
   const props = css('css/editor-props.css');
   const m = /#txt-align-group \.prop-align-btn\.active,\s*#txt-style-group \.prop-style-btn\.active\s*\{([^}]*)\}/.exec(props);
   assert.ok(m, '★두 묶음 켜짐 규칙이 없다');
-  assert.match(m[1], /background:\s*var\(--ui-border-mid\)/);
-  assert.match(m[1], /border-color:\s*var\(--ui-border-strong\)/);
-  assert.match(m[1], /color:\s*var\(--ui-text\)/);
+  assert.match(m[1], /background:\s*var\(--ui-sel-neutral-on-bg\)/);
+  assert.match(m[1], /border-color:\s*var\(--ui-sel-neutral-on-border\)/);
+  assert.match(m[1], /color:\s*var\(--ui-sel-neutral-on-text\)/);
   assert.doesNotMatch(m[1], /#[0-9a-f]{3,8}\b|accent/i, '★리터럴 색·파란 채움');
-  assert.match(props, /\.prop-align-btn\.active\s*\{[^}]*--ui-accent-primary/, '[대조] 다른 묶음의 파란 켜짐은 그대로');
+  /* ★기대 바뀜(현빈 261123 — 정렬·서식 켜짐 = 회색 «공용» · 진짜 켬/끔[외곽선 변·반전]만 파랑) — 옛 대조 «다른 묶음 파란 켜짐 그대로» 걷음 */
+  assert.match(props, /\.prop-align-btn\.active\s*\{[^}]*--ui-sel-neutral-on-bg/, '★정렬 묶음 공용 켜짐 = 중립 토큰');
+  assert.match(props, /\.prop-style-btn\.active\s*\{[^}]*--ui-sel-neutral-on-bg/, '★서식 공용 켜짐 = 중립 토큰');
+  assert.match(props, /\n\.prop-type-btn\.active\s*\{[^}]*--ui-sel-neutral-on-bg/, '★세그먼트 켜짐 = 같은 중립 토큰(현빈 261123)');
+  assert.match(css('css/editor-base.css'), /--ui-sel-neutral-on-bg:\s*var\(--ui-divider\)/, '★켜짐 회색 = 2단(--ui-divider #555 · 꺼짐 대비 1.93:1)');
+  assert.match(props, /\.prop-align-btn\[data-outline-side\]\.active,\s*\.prop-rot-row \.prop-align-btn\.active\s*\{[^}]*--ui-accent-primary/, '★진짜 켬/끔(외곽선 변·반전)은 파랑');
 });
 
 /* ⑩ 텍스트 패널 «Font»·«글자색» 라벨 글 걷음 — 칸은 그대로 · 이름은 aria-label. 다른 패널(모달·그리드)은 기본 인자 = 라벨 그대로.
@@ -59,7 +64,7 @@ test('R10 텍스트 패널 산출에 «Font»·«글자색» 라벨 0 · 고르�
   assert.match(html, /<input type="color" id="txt-color" value="[^"]*" aria-label="글자색">/);
   const typo = readSrc(ROOT, 'js/props/_typo-section.js');
   assert.match(typo, /fontLabel = true/, '[대조] 공용 빌더 기본 = 라벨 있음(모달·그리드 바이트 동일)');
-  assert.match(typo, /colorLabel = true/);
+  assert.doesNotMatch(typo, /colorLabel = true/, '★기대 바뀜(표준 Fill F4 · 현빈 GO 261124): 글자색 «라벨 줄» = 모든 패널에서 표준 겹 줄(라벨 없음 · 이름 = 칸 aria-label «글자색»)');
 });
 
 /* ⑥ 텍스트 Size = 너비 숫자 칸(칸 안 라벨 · 끌기) + 꺼진 높이 칸 «auto». 양성대조: 옛 슬라이더 줄로 되돌리면 빨강 */
@@ -69,10 +74,14 @@ test('R6 텍스트 Size — 너비 슬라이더 없음 · 너비/높이 칸 한 
   const size = /data-sec="size"[^>]*>[\s\S]*?<div class="prop-sec-body" id="psec-size-body">([\s\S]*?)\n {6}<\/div>/.exec(html)?.[1] || '';   // ★기대 바뀜(Q1) — Size 는 Layout 묶음 안 몸
   assert.ok(size, '[전제] Size 절 몸을 찾았다');
   assert.doesNotMatch(size, /txt-width-slider|type="range"/, '★너비 슬라이더가 남았다');
-  assert.match(size, /<div class="prop-lhls-row">[\s\S]*id="txt-width-scrub"[^>]*>너비<\/span>\s*<input type="number" class="prop-number" id="txt-width-number"[\s\S]*<span class="prop-xy-label">높이<\/span>\s*<input type="number" id="txt-height-number" disabled placeholder="auto"/);
+  /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 너비/높이 = 표준 Layout 부품 한 줄(칸 안 끌기 손잡이 #txt-width-number-scrub) · 높이 꺼짐 placeholder «자동» · 끌기 배선 = 부품 wireLayoutSection → _helpers wireNumberScrub */
+  /* ★기대 바뀜(409 ⑤ · 지디 261205 표준 꼴 갈래): 부품 뿌리에 data-std-form 표가 붙을 수 있음(새 동작 0 · std-form-seam 이 «표 빼면 옛 바이트»를 잼) */
+  /* ★기대 바뀜(366 L · layout_v1.13 ④ · 표준 덤프 8910 58224a7): W·H 줄 라벨 = W 칸 «Dimensions» · H 칸 빈칸(옛 «Height») · 칸 id·aria-label(Width/Height)·끌기 그대로 */
+  assert.match(size, /<div class="ui-layout" data-part="layout"(?: data-std-form="")?>[\s\S]*id="txt-width-number-scrub"[\s\S]*?<input type="number" class="prop-number" id="txt-width-number"[\s\S]*<span><\/span>[\s\S]*?<input type="number" class="prop-number" id="txt-height-number"[^>]*placeholder="Hug"[^>]* disabled /);   // ★기대 바뀜(표준 Layout · 탑 워커 261125 — 크기 모드 낱말 Hug)
   const wire = stripComments(readSrc(ROOT, 'js/props/prop-text-wireup-position.js'));
-  assert.match(wire, /getElementById\('txt-width-scrub'\)[\s\S]*pointermove[\s\S]*lostpointercapture[\s\S]*pushHistory/, '★라벨 끌기 배선이 없다');
-  assert.match(wire, /addEventListener\('pointerdown', \(e\) => \{\s*if \(e\.button\) return;/, '★오른쪽 클릭으로도 끌린다(QA 경2)');
+  assert.match(wire, /wireLayoutSection\(\{ commit: \(\) => window\.pushHistory\?\.\(\), w: \{ numberId: 'txt-width-number', min: 80, max: 860,/, '★라벨 끌기 배선이 없다(부품 + 이력)');
+  const helpers = stripComments(readSrc(ROOT, 'js/props/_helpers.js'));
+  assert.match(helpers, /export function wireNumberScrub[\s\S]*?addEventListener\('pointerdown', \(e\) => \{\s*if \(e\.button \|\| input\.disabled\) return;[\s\S]*?pointermove[\s\S]*?lostpointercapture/, '★오른쪽 클릭으로도 끌린다(QA 경2)');
   assert.doesNotMatch(wire, /txt-width-slider/);
   /* QA 경1 — 너비 칸은 .prop-number 를 지녀 포커스 때 값 전체선택(editor.js _AUTO_SELECT_SEL)이 그대로 걸린다 */
   assert.match(stripComments(readSrc(ROOT, 'js/editor.js')), /const _AUTO_SELECT_SEL = '\.prop-number/);
@@ -86,7 +95,7 @@ test('R4 sectionOrderFor(text) = layout 이 size 바로 앞 · 다른 패널 그
   assert.equal(t.indexOf('layout') + 1, t.indexOf('size'), '★텍스트 Layout 이 Size 바로 앞이 아니다');
   assert.deepEqual([...t].sort(), [...SECTION_ORDER].sort(), '★키가 빠지거나 늘었다');
   assert.ok(SECTION_ORDER.indexOf('size') < SECTION_ORDER.indexOf('layout'), '[대조] 전역 순서는 그대로(Size → Layout)');
-  assert.equal(sectionOrderFor('section')[0], 'fill', '[대조] 섹션 예외 그대로');
+  assert.equal(sectionOrderFor('section').indexOf('layout') + 1, sectionOrderFor('section').indexOf('size'), '[대조] 섹션도 Layout(정렬) 이 Size 바로 앞');   // ★기대 바뀜(현빈 261123 «섹션도 예외없이 일단 layout 다음 fill» — 옛 대조 «섹션 [0] = fill» 걷음)
   const { loadTextTemplate, GOLDEN_STATE } = _req('./_text-template-harness.js');
   const html = loadTextTemplate().buildTextPropsHtml(GOLDEN_STATE);
   /* ★기대 바뀜(Q1 · 현빈 GO 261120) — 셋은 «Layout» 머리 하나 아래 몸(순서 layout → size → padding) */
@@ -101,10 +110,12 @@ test('R12 타입 12칸 순서·글 · 바꾸기 없는 넷 disabled · 줄바꿈
   const html = loadTextTemplate().buildTextPropsHtml(GOLDEN_STATE);
   const g = /<div class="prop-type-group" id="txt-kind-group">([\s\S]*?)\n {6}<\/div>/.exec(html)?.[1] || '';
   const btns = [...g.matchAll(/<button ([^>]*)>([^<]*)<\/button>/g)].map((m) => ({ a: m[1], t: m[2] }));
-  assert.deepEqual(btns.map((b) => b.t), ['H1', 'H2', 'H3', 'Body', 'Cap', 'Bullet', 'Label', 'Tags', 'Icon', 'Bubble', 'Quote', 'Liner']);
-  assert.deepEqual(btns.filter((b) => / disabled/.test(b.a)).map((b) => b.t), ['Tags', 'Icon', 'Bubble', 'Liner']);
+  /* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 · 띠 disabled 넷·Quote 걷음) */
+  assert.deepEqual(btns.map((b) => b.t), ['H1', 'H2', 'H3', 'Body', 'Cap', 'Bullet', 'Label']);
+  assert.deepEqual(btns.filter((b) => / disabled/.test(b.a)).map((b) => b.t), []);
   assert.deepEqual(btns.filter((b) => /data-cls=/.test(b.a)).map((b) => b.t), ['H1', 'H2', 'H3', 'Body', 'Cap', 'Bullet', 'Label'], '★바꾸기 배선(data-cls) 칸이 바뀌었다');
-  assert.match(g, /id="txt-to-quote"[^>]*>Quote</, '★Quote 가 묶음 밖이다');
+  assert.doesNotMatch(html, /id="txt-to-quote"/, '★띠에 Quote 단추가 남았다');
+  assert.match(html, /class="prop-block-name prop-kind-trigger"[\s\S]*?data-kind="text"><span[^>]*>✓<\/span>Text<\/button>[\s\S]*?data-kind="quote"><span[^>]*><\/span>Quote</, '★머리 메뉴 = Text · Quote');
   const props = css('css/editor-props.css');
   /* ★기대 바뀜(시안 v10 ① — 6 × 2 격자 · 가로 2 · 세로 4 · 칸 안 좌우 0. QA 경6 «세로도 2px» 를 시안이 덮었다) */
   assert.match(props, /#txt-kind-group\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(6, auto\);\s*column-gap:\s*var\(--ui-space-0_5\);\s*row-gap:\s*var\(--ui-space-1\)/);
@@ -120,11 +131,12 @@ test('R5a 패딩 새 이름 — 블럭 줄 «상하패딩·좌우패딩·좌측�
     assert.doesNotMatch(src, /(?:sliderRowHTML|_pairRow)\([^,]+, '(?:상하 패딩|좌우 패딩)'/, `★${f}: 옛 패딩 이름(줄 부품)`);
   }
   const src = Object.fromEntries(files);
-  assert.match(src['prop-step'], />좌측패딩<[\s\S]*id="stb-padl-slider"/);
-  assert.match(src['prop-table'], />좌우패딩</, '★표 «좌우 여백» → «좌우패딩»(v6)');
-  assert.match(src['prop-text-template'], /sliderRowHTML\('태그 좌우', 'txt-label-padx-slider'[^\n]*title="태그 좌우패딩"/, '★태그 알약 여백 = 짧은 라벨 «태그 좌우» + title(시안 v9 · Q24)');
+  assert.match(src['prop-step'], /layoutPadSlotHTML\(\{ lId: 'stb-padl-number', rId: 'stb-padr-number'/, '★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C2): 좌측·우측 패딩 = 표준 패딩 슬롯 L/R(stb-padl-number · stb-padr-number)');
+  assert.match(src['prop-table'], /layoutPadSlotHTML\(\{\s*xId:\s*'tbl-padx-number'/, '★표 좌우패딩 = 표준 Layout 패딩 슬롯 x(tbl-padx-number · C1 59b15b04d 를 T1 이 받음 — 옛 «좌우패딩» 라벨 줄은 걷혔다 · 지디 261125 (나))');
+  /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 태그 알약 여백 = 표준 Layout 한 칸(짧은 라벨 «태그 좌우» 그대로 · 옛 줄 title «태그 좌우패딩» 은 부품 손잡이 title 로 갈음되어 뺌) */
+  assert.match(src['prop-text-template'], /layoutSizeRowHTML\(\{ prefix: 'txt-label-padx', one: \{ id: 'txt-label-padx-number', label: '태그 좌우'/, '★태그 알약 여백 = 짧은 라벨 «태그 좌우»(시안 v9 · Q24)');
   /* Q27 — 뜻이 다른 줄은 그대로 */
-  assert.match(stripComments(readSrc(ROOT, 'js/props/prop-section.js')), /아래 패딩/);
+  assert.match(stripComments(readSrc(ROOT, 'js/props/prop-section.js')), /bId: 'sec-padb-number'/);   // ★기대 바뀜(표준 Layout 슬롯 라벨 영어 · 탑 워커 261125 · std128-w6) → ★기대 바뀜(현빈 12781 · 시안 layout_v1.23·70): 아래 = Individual padding 아래 칸(aria Bottom padding)
   assert.match(stripComments(readSrc(ROOT, 'js/props/prop-grid.js')), /위아래 여백/);
 });
 
@@ -132,19 +144,27 @@ test('R5b 텍스트 좌우패딩 — 잠금 = 한 줄(#txt-ph-*) · 풂 = 그 �
   const { loadTextTemplate, GOLDEN_STATE } = _req('./_text-template-harness.js');
   const T = loadTextTemplate();
   const on = T.buildTextPropsHtml({ ...GOLDEN_STATE, currentPadL: 8, currentPadR: 8, phLinked: true });
-  assert.match(on, /<div class="prop-row" id="txt-ph-row">\s*<span class="prop-label">좌우패딩<\/span>\s*<input type="range"[^>]*id="txt-ph-slider"[^>]*value="8">\s*<input type="number"[^>]*id="txt-ph-number"[^>]*value="8">\s*<button class="prop-chain-btn active" id="txt-ph-chain"[^>]*aria-pressed="true"/);
-  assert.match(on, /id="txt-pl-row" hidden>/); assert.match(on, /id="txt-pr-row" hidden>/);
+  /* ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C3): 잠금 한 줄 = 라벨 + 빈 채움 + 숫자 칸(#txt-ph-number) + 사슬 · 풂 때 가리는 것 = 그 숫자 칸 */
+  /* ★기대 바뀜(rpqa 0914 공용 S15 · g1#24 · A8 그릇 때문에 한 줄 대신 세 줄): 잠금 줄 = 표준 패딩 슬롯(↔ 한 칸 + 옛 사슬 끝 칸 · id txt-ph-row) · 풂 줄 = L/R 슬롯 하나(id txt-pl-row · 좌·우 칸 둘) */
+  /* ★기대 바뀜(366 L · layout_v1.23 · 글 패딩 판정 (가) 탑 · 지디 Q3 · 탑 OK 261206): 옛 세 줄(잠금 줄 id txt-ph-row · 풂 줄 id txt-pl-row · 사슬 그림 이어짐/끊김) → 표준 한 줄[좌우 txt-ph · 상하 txt-pv] + Individual padding 엔드슬롯
+     옛 → 새 단언마다: ① 잠금 줄(data-slot="pad" id="txt-ph-row" + 사슬 active·aria-pressed="true") → 접힘 칸(data-indiv="off") 좌우·상하 + 엔드슬롯 aria-pressed="false"(★뜻 뒤집힘: 눌림 = Individual 펼침 = 풂)
+     ② 풂 줄(data-slot="pad-lr" id="txt-pl-row" L/R) → 펼침 칸(data-indiv="on") 왼·위 / 오른·아래(줄 id 둘 빠짐) ③ 풂 = 좌우 칸 «visibility:hidden» → 접힘 칸 hidden ④ 사슬 그림 이어짐/끊김 → 네 면 그림 고정(aria-label·title «Individual padding» = 눌림 뜻과 같음) · 뜻 단언 넷(아래) 그대로 */
+  assert.match(on, /data-slot="pad-indiv">\s*<div class="ui-s2-main prop-row"><div class="ui-s2-cell" data-indiv="off" data-ph="">[^]*?id="txt-ph-number"[^>]*value="8"[^]*?<div class="ui-s2-cell" data-indiv="off">[^]*?id="txt-pv-number"/, '①잠금 = 한 줄 좌우·상하 보임');
+  assert.match(on, /<button type="button" class="prop-chain-btn" id="txt-ph-chain" data-part="end-slot" data-indiv-btn="" data-ph="" aria-pressed="false" aria-label="Individual padding" title="Individual padding">/, '①잠금 = 엔드슬롯 안 눌림(Individual 접힘)');
+  assert.match(on, /<div class="ui-s2-cell" data-indiv="on" hidden data-ph="">[^]*?id="txt-pl-number"[^]*?<div class="ui-s2-main prop-row" data-indiv="on" hidden>[^]*?id="txt-pr-number"/, '②잠금 = 왼·오 칸 숨김');
+  assert.doesNotMatch(on, /id="txt-p[hl]-row"/, '②옛 줄 id 둘 빠짐');
   const off = T.buildTextPropsHtml({ ...GOLDEN_STATE, phLinked: false });
-  assert.match(off, /id="txt-ph-slider"[^>]*style="visibility:hidden"/, '★풀었는데 한 줄 슬라이더가 보인다');
-  assert.match(off, /id="txt-pl-row">\s*<span class="prop-label">좌측패딩/);
-  /* QA 경3 — 그림이 저장된 상태를 따른다(풂 = 끊긴 사슬 · 잠금 = 이어진 사슬 · aria-pressed 와 같은 뜻) */
-  assert.match(off, /id="txt-ph-chain"[\s\S]*?<line x1="5\.2" y1="4\.8" x2="6\.8" y2="7\.2"/, '★풂인데 이어진 사슬 그림');
-  assert.match(on, /id="txt-ph-chain"[\s\S]*?<line x1="4\.5" y1="6" x2="7\.5" y2="6"/); assert.match(off, /id="txt-pr-row">\s*<span class="prop-label">우측패딩/);
+  assert.match(off, /<div class="ui-s2-cell" data-indiv="off" hidden data-ph="">[^]*?id="txt-ph-number"/, '③풀었는데 한 줄 칸이 보인다');
+  assert.match(off, /<div class="ui-s2-cell" data-indiv="on" data-ph=""><span>Padding<\/span>[^]*?id="txt-pl-number"/, '②풂 = 왼 칸 보임');
+  assert.match(off, /<div class="ui-s2-main prop-row" data-indiv="on"><div class="ui-s2-cell" data-indiv="on" data-ph="">[^]*?id="txt-pr-number"/, '②풂 = 오른 칸 보임');
+  assert.match(off, /<button type="button" class="prop-chain-btn active" id="txt-ph-chain"[^>]*aria-pressed="true" aria-label="Individual padding" title="Individual padding">/, '①풂 = 엔드슬롯 눌림(Individual 펼침)');
+  const icon = (h) => h.match(/id="txt-ph-chain"[^>]*>(<svg[^]*?<\/svg>)<\/button>/)?.[1];
+  assert.ok(icon(on) && icon(on) === icon(off), '④엔드슬롯 그림 = 잠금·풂 같은 네 면 그림(고정)');
   const read = stripComments(readSrc(ROOT, 'js/props/prop-text.js'));
   assert.match(read, /phLinked\s*=\s*tb\.dataset\.padXLinked != null \? tb\.dataset\.padXLinked === '1' : currentPadL === currentPadR/, '★잠금을 저장값에서 안 읽는다(Q26)');
   const wire = stripComments(readSrc(ROOT, 'js/props/prop-text-wireup-padding.js'));
   assert.match(wire, /tb\.dataset\.padXLinked = phLinked \? '1' : '0';[\s\S]*showLinked\(\);\s*window\.pushHistory\?\.\(/, '★사슬이 블럭에 쓰고 이력을 남기지 않는다');
-  assert.match(wire, /phSlider\?\.addEventListener\('input', \(\) => setL\(/);
+  assert.match(wire, /phNumber\?\.addEventListener\('input', \(\) => setL\(/);
   assert.match(wire, /if \(phLinked\) \{[\s\S]*?tb\.dataset\.customPadR = '1';[\s\S]*?_syncBubbleTail\(\);\s*\}\s*showLinked\(\);/, '★다시 잠글 때 손댐 표시·꼬리 맞춤이 빠졌다(QA 경3)');
 });
 
@@ -165,10 +185,12 @@ test('R9 Stroke 머리 = 단추꼴 label 안 체크박스 + ＋/− 그림 · Ef
   assert.match(on, /<label class="prop-chain-btn prop-sec-add"[^>]*>\s*<input type="checkbox" id="txt-stroke-on"\s+aria-label="Stroke">\s*<svg class="prop-sec-add-plus"[\s\S]*?<svg class="prop-sec-add-minus"/);
   assert.doesNotMatch(on, /id="txt-stroke-section"[\s\S]*?prop-toggle-track[\s\S]*?id="txt-stroke-section-body"/, '★Stroke 머리에 옛 켜기 토글이 남았다');
   /* ★기대 바뀜(시안 v10 · 현빈 GO 261120) — Effects ＋ = 22 단추 + 종류 메뉴(.fp-menu-item) · 고르개 아님 */
-  assert.match(on, /<button type="button" class="prop-chain-btn prop-fx-add-btn" id="txt-fx-add-btn"[^>]*aria-haspopup="menu"[^>]*>[\s\S]*?<div class="prop-fx-menu" id="txt-fx-menu" role="menu" hidden><button type="button" class="fp-menu-item" role="menuitem" data-fx="/);
-  assert.doesNotMatch(on, /id="txt-fx-add"/);
+  /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5) — 머리 [+]·메뉴 0 → 펼친 몸 맨 위 고르개 #txt-fx-add(첫 칸 «+ 효과 추가…») */
+  assert.doesNotMatch(on, /id="txt-fx-add-btn"|id="txt-fx-menu"/, '★Effects 머리 [+]·메뉴가 남았다');
+  assert.match(on, /id="txt-fx-section-body"[^>]*>\s*<select class="prop-select" id="txt-fx-add" style="width:100%"[^>]*>\s*<option value="">\+ /, '★Effects 몸 맨 위 = 효과 고르개');
   const props = css('css/editor-props.css');
-  assert.match(props, /\.prop-sec-add:has\(> input:checked\) > \.prop-sec-add-plus,\s*\.prop-sec-add:not\(:has\(> input:checked\)\) > \.prop-sec-add-minus\s*\{\s*display:\s*none/);
+  /* ★기대 바뀜(:has 는 주어 겹에만 · 대성 성능 · 지디 261125) — 같은 뜻을 형제 결합자로: 위 174 가 «input 이 svg 앞» 을 잠근다(~ 의 전제) */
+  assert.match(props, /\.prop-sec-add > input:checked ~ \.prop-sec-add-plus,\s*\.prop-sec-add > input:not\(:checked\) ~ \.prop-sec-add-minus\s*\{\s*display:\s*none/);
   assert.match(stripComments(readSrc(ROOT, 'js/effects-registry.js')), /<option value="">\$\{FX_ADD_HEAD_LABEL\}<\/option>/, '[대조] 다른 패널(plus 없음)은 옛 «효과 추가…» 그대로');
 });
 
@@ -185,7 +207,9 @@ test('R12b 켜짐 = 정확히 한 칸 — H1·Label·Bubble · 곡선/아이콘�
   assert.deepEqual(on({ currentClass: 'tb-h1' }), ['H1']);
   assert.deepEqual(on({ currentClass: 'tb-label', isLabel: true }), ['Label']);
   /* Bullet 상태는 이 하네스가 글머리 명부(text-type-class)를 안 실어 못 그린다 — DOM P12b 가 잰다 */
-  assert.deepEqual(on({ currentClass: 'tb-body', isSpeechBubble: true }), ['Bubble'], '★말풍선에 Body 가 같이 켜진다');
+  /* ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 · 띠 disabled 넷·Quote 걷음): 말풍선 = 띠엔 켜진 칸 0(Body 안 켜짐 그대로) · 지금 종류 = 머리 메뉴 «Bubble ✓» */
+  assert.deepEqual(on({ currentClass: 'tb-body', isSpeechBubble: true }), [], '★말풍선에 Body 가 같이 켜진다');
+  assert.match(html({ currentClass: 'tb-body', isSpeechBubble: true }), /aria-checked="true" data-kind="bubble"/, '★머리 메뉴 Bubble ✓');
   assert.doesNotMatch(html({ currentClass: 'tb-liner', isLiner: true }), /id="txt-kind-group"|data-sec="kind"/, '★곡선에 타입 절이 생겼다(시안 v10 = 칸 0)');
   assert.doesNotMatch(html({ isIconText: true }), /id="txt-kind-group"|data-sec="kind"/, '★아이콘텍스트에 타입 절이 생겼다(시안 v10 = 칸 0)');
 });
@@ -228,7 +252,7 @@ test('R17 block-flip — 켜고 끄기 · 회전과 한 transform · 멱등 · �
   const b = mk(''); F.toggleFlip(b, 'flipH'); F.toggleFlip(b, 'flipH');
   assert.equal(b.style.transform, '', '★아무 것도 없으면 transform 도 없다');
   const tpl = stripComments(readSrc(ROOT, 'js/props/prop-text-template.js'));
-  assert.match(tpl, /rotRowHTML\(\{ p: 'txt', numberId: 'txt-rot-number'/);
+  assert.match(tpl, /rotRowHTML\(\{ p: 'txt', numberId: 'txt-rot-number'|rot: \{ p: 'txt', numberId: 'txt-rot-number'/);   // ★기대 바뀜(표준 Position · 탑 워커 261125) — 회전 줄 = 부품 positionSectionHTML({ rot })(안에서 rotRowHTML)
   assert.doesNotMatch(tpl, /txt-rot-slider/, '★회전 슬라이더가 남았다(Q20)');
 });
 
@@ -279,7 +303,7 @@ test('R19 writeRotation — 순서 rotate → scale 고정 · 종류별 키 · 0
   const z = mk(''); F.writeRotation(z, 0);
   assert.equal(z.style.transform, '', '★아무 것도 없으면 transform 도 없다');
   const sites = [
-    ['js/asset-rotate.js', 5], ['js/props/prop-shape.js', 1], ['js/props/prop-text-wireup-position.js', 1], ['js/block-factory.js', 1],
+    ['js/asset-rotate.js', 5], ['js/props/prop-shape.js', 1], ['js/props/prop-text-wireup-position.js', 1], ['js/block-factory.js', 2],   // + convertAssetToRect(207행 · 에셋 회전 → 사각형 shapeRotation)
     ['js/section-drag.js', 1], ['js/sticker-select.js', 1], ['js/blocks/iconify-block.js', 2], ['js/blocks/modal-block.js', 1], ['js/props/prop-vector.js', 1], ['js/frame-geometry.js', 1],
   ];
   for (const [f, n] of sites) {

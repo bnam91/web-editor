@@ -1,8 +1,14 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, rotRowHTML, wireRotRow } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { blockHeaderHTML, rotRowHTML, wireRotRow, checkHTML } from './_helpers.js';
+import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position P3
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { pushHistory } from '../editor.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 단색 vb / 여러 색 = 색 1(vb-g0) = 겹 줄 · 색 2… = 부위 줄 · 펜 «채움» 체크 = 그대로(펜 색 칸 vb 는 Stroke 에 · 한 id 두 칸 금지 — 탑에 올림)
+const _VB_RM_WHY = '벡터 색은 지울 수 없어요 — 투명도 0 으로 숨기세요';
+import { strokeSectionHTML, wireStrokeSection, strokeHeadToolsHTML, STROKE_POP_WHY } from './_stroke-section.js';
+import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(Opacity 만)
+import { layoutSizeRowHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout L2
 
 /** 아무 css 색 → colorField 가 받는 #rrggbb(알파는 parseAlphaFromColor 가 따로 읽는다) */
 function _hex(c) {
@@ -31,11 +37,20 @@ export function showVectorProperties(block) {
   const fillOn      = penFill && penFill !== 'none';
   // P2 — 가져온 SVG 의 색 무리(둘 이상이면 무리마다 한 줄 · 패널 열 때 얼린다) · 선(두께·끝모양·점선)
   const groups = hasPen ? [] : (window.vectorPaintGroups?.(block) || []);
+  const fillColor = groups.length === 1 ? groups[0].color : color;   // 한 색 가져온 SVG = 그 칠(검정 무리면 data-color 와 같음) · 옛 판은 data-color 만 읽어 빨강 SVG 가 000000 으로 보였다
   const multi  = groups.length >= 2;
   const stroke = window.vectorStrokeInfo?.(block) || { has: hasPen, width: strokeWidth, cap: 'round', dash: 'solid' };
   const capOpts  = [['butt', '평평'], ['round', '둥글게'], ['square', '네모']];
   const dashOpts = [['solid', '실선'], ['dash', '대시'], ['dot', '점']];
   const optHtml = (list, cur) => list.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('');
+
+  /* 284 RPQA-NEW-VECTOR-STROKE-FX-01 — 선 없는(칠만) 벡터 = 표준 Stroke ＋ 외곽선(data-vb-outline · data-vb-outline-w · 그리기 = renderVector) · 펜·선 있는 벡터 = 옛 편집 그대로 */
+  const outlineMode = !stroke.has;   // 455 — 펜도 선 없으면(penStroke none = 가져온 칠만 SVG) 외곽선 · 선 있는 펜·SVG = 옛 편집
+  const olWhy = outlineMode ? (window.vectorOutlineWhy?.(block) || '') : '';   // r3 B — 대상 밖 = ＋ 흐림 + title 까닭 · 그림·키 손 0
+  const olCap = window.vectorOutlineCap?.(block) || 40;                       // r3 C ⑤ — 패널 상한 = 그리는 상한
+  const olOn = outlineMode && !olWhy && !!block.dataset.vbOutline && parseFloat(block.dataset.vbOutlineW) > 0;
+  const olColor = block.dataset.vbOutline || '#000000', olW = Math.min(olCap, parseFloat(block.dataset.vbOutlineW) || 2);
+  const _fx = window.fxSectionParts?.(block, 'vb');   // 표준 Effects(＋ 메뉴 · 명부 supports — 반사 · 그림자)
 
   /* VECTOR-OVERLAY-TOGGLE-01(현빈 261118): 오버레이(플로팅) — 에셋·아이콘 패널과 «같은 함수»(js/overlay-float.js · window 로 받는다 = prop-iconify 꼴). */
   const OF = window.OverlayFloat;
@@ -53,51 +68,38 @@ export function showVectorProperties(block) {
       id: block.id,
     }),
     sections: [
-      sec('size', `
-      <div class="prop-row">
-        <span class="prop-label">W</span>
-        <input type="number" class="prop-number" id="vb-w" value="${w}" min="10" max="1200">
-        <span class="prop-label" style="margin-left:8px">H</span>
-        <input type="number" class="prop-number" id="vb-h" value="${h}" min="10" max="2000">
-      </div>`),
+      /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 숫자 칸 id·범위·dataset.w/h 무변 · 비율 사슬 기본 끔(dataset.ratioLock 다를 때만) */
+      sec('size', layoutSizeRowHTML({ prefix: 'vb', chain: { on: ratioLockOn(block, false) },
+        w: { id: 'vb-w', value: w, min: 10, max: 1200 }, h: { id: 'vb-h', value: h, min: 10, max: 2000 }, std: true }), { std: true }),   // 409 ⑥ 표준 꼴(지디 · data-std-form · ③ 꼴)
+      sec('appearance', appearanceSectionHTML({ prefix: 'vb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'vb' }) }),   // 표준 Appearance A4 — Opacity 만(새 절)
       // 옛 「Path」 절 → 패스 편집=Content · 선 두께=Stroke · 닫힌 패스 채움=Fill(색 옆)
       sec('content', hasPen ? `
       <div class="prop-row">
         <button class="prop-btn-full" id="vb-pen-edit">패스 편집</button>
       </div>` : ''),
-      sec('fill', (multi ? groups.map((g, k) => `
+      sec('fill', (multi ? groups.map((g, k) => k === 0 ? `
+      ${fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: 'vb-g0', hex: _hex(g.color), alpha: parseAlphaFromColor(g.color) }).replace('aria-label="Color"', 'aria-label="색 1"') })}` : `
       <div class="prop-row">
         <span class="prop-label">색 ${k + 1}</span>
         ${colorFieldHTML({ idPrefix: `vb-g${k}`, hex: _hex(g.color), alpha: parseAlphaFromColor(g.color) })}
-      </div>`).join('') : `
-      <div class="prop-row">
-        <span class="prop-label">색</span>
-        ${colorFieldHTML({ idPrefix: 'vb', hex: color, alpha: colorAlpha })}
-      </div>`) + `${hasPen && penClosed ? `
-      <div class="prop-row" style="margin-top:6px;">
-        <span class="prop-label">채움</span>
-        <label class="prop-toggle" title="닫힌 패스 채움 토글" style="margin-left:auto;">
-          <input type="checkbox" id="vb-pen-fill" ${fillOn ? 'checked' : ''}>
-          <span class="prop-toggle-track"></span>
-        </label>
-      </div>` : ''}`),
-      sec('stroke', stroke.has ? `
-      <div class="prop-row">
-        <span class="prop-label">선 두께</span>
-        <input type="range" class="prop-slider" id="vb-stroke-w" min="0.5" max="40" step="0.5" value="${stroke.width}">
-        <input type="number" class="prop-number" id="vb-stroke-w-num" min="0.5" max="40" step="0.5" value="${stroke.width}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">끝모양</span>
-        <select class="prop-select" id="vb-stroke-cap" style="flex:1">${optHtml(capOpts, stroke.cap)}</select>
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">선 꼴</span>
-        <select class="prop-select" id="vb-stroke-dash" style="flex:1">${optHtml(dashOpts, stroke.dash)}</select>
-      </div>` : ''),
-      sec('position', `${OF?.floatPositionRowHTML({ prefix: 'vb', posEl: floatPosEl }) || ''}
-      <span class="prop-field-label">Rotation</span>${/* Q17 · Q20(시안 v10) — 각도 칸 + 90° · 반전 한 줄(옛 id · 옛 배선 그대로) */
-      rotRowHTML({ numberId: 'vb-rotate-deg', value: rotateDeg, min: -360, max: 360, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1', ids: { r90: 'vb-rotate-90', fh: 'vb-flip-h', fv: 'vb-flip-v' } })}`, { headTools: window.overlayToggleBtnHTML?.({ id: 'vb-float-toggle', active: floating }) || '' }),
+      </div>`).join('') : hasPen ? '' : `
+      ${fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: 'vb', hex: _hex(fillColor), alpha: parseAlphaFromColor(fillColor) }) })}`) + `${hasPen && penClosed ? `
+      <div class="prop-row" style="margin-top:6px;" title="닫힌 패스 채움 토글">
+        ${checkHTML({ id: 'vb-pen-fill', label: '채움', checked: fillOn })}
+      </div>` : ''}`, { fold: 'open' }),   // 366 F ① 공용 접기(48ae1cdfd · UI 만) · 줄 끝 눈·− = data-std-form
+      /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 선 블럭: ＋/− 없음 · 위치 칸 없음(가운데 고정) · 펜 = 색 줄(옛 Fill «색» 한 칸을 옮김 — 같은 id vb · 한 값 한 손잡이) · 가져온 SVG = 굵기만(색은 Fill = 그림 전체 바꾸기)
+         ⫶ 설정 = 끝모양(늘 보임) · 선 꼴(옛 값 solid/dash/dot · 옛 id vb-stroke-dash) · 꼭짓점·점선 길이 = 막힘(렌더 고정 round · 길이 = 굵기 파생) · 옛 id vb-stroke-w-num */
+      sec('stroke', stroke.has ? strokeSectionHTML({ prefix: 'vb-stroke', color, alpha: colorAlpha, colorId: 'vb', noColor: !hasPen, noAlign: true, width: stroke.width, minWidth: 0.5, maxWidth: 40, step: 0.5, widthId: 'vb-stroke-w-num',
+        pop: { styles: [['solid', '— 실선'], ['dash', '- - 대시'], ['dot', '· · 점']], style: stroke.dash, styleId: 'vb-stroke-dash', live: { cap: true }, look: { cap: ({ butt: 'none', round: 'round', square: 'square' })[stroke.cap] || 'round' },
+          capAlways: true, capLabel: '끝모양', why: STROKE_POP_WHY.soon } })
+        : outlineMode ? strokeSectionHTML({ prefix: 'vb-stroke', on: olOn, color: _hex(olColor), alpha: parseAlphaFromColor(olColor), width: olW, minWidth: 0.5, maxWidth: olCap, step: 0.5,
+            canAlign: false, alignWhy: 'SVG 선은 가운데만 그려요' }) : '',
+        { std: true, fold: outlineMode && !olWhy && compTabInScope(block) ? (olOn ? 'open' : 'closed') : undefined, headTools: !outlineMode ? '' : olWhy   // 12384④ stroke_v1.9 — 외곽선 머리 = 공용 접기 토글(열림 = 켜짐 · 처음 = 저장 상태 · 0ea47e216 꼴) · olWhy 막힘 = 흐린 ＋ 그대로(막힌 칸 안 살림) · 펜/선 있는 벡터 = 머리 빈 칸 그대로
+          ? strokeHeadToolsHTML({ prefix: 'vb-stroke', on: false }).replace('title="Stroke 추가"', `title="${olWhy}" aria-disabled="true" style="opacity:.4"`).replace('<input type="checkbox"', '<input type="checkbox" disabled')
+          : strokeHeadToolsHTML({ prefix: 'vb-stroke', on: olOn, fold: compTabInScope(block) }) }),
+      sec('effects', _fx?.body || '', { fold: compTabInScope(block) ? 'open' : undefined, headTools: _fx?.headTools || '', id: _fx?.id, std: true }),   // 284 RPQA-NEW-VECTOR-STROKE-FX-01 ⓐ — 표준 Effects(그림자·반사) · 366 A 접기
+      sec('position', positionSectionHTML({ prefix: 'vb', posEl: floatPosEl, xy: true, rot: { numberId: 'vb-rotate-deg', value: rotateDeg, min: -360, max: 360, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1', ids: { r90: 'vb-rotate-90', fh: 'vb-flip-h', fv: 'vb-flip-v' } } }),
+        { headTools: positionHeadToolsHTML({ prefix: 'vb', ialId: 'vb-float-toggle', ialOn: floating }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL] · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,
     ],
   });
 
@@ -111,18 +113,13 @@ export function showVectorProperties(block) {
   }
 
   // ── 크기 ──────────────────────────────────────────────────────────────────────
-  document.getElementById('vb-w')?.addEventListener('change', () => {
-    block.dataset.w = parseInt(document.getElementById('vb-w').value) || w;
-    window.renderVector(block);
-    window.scheduleAutoSave?.();
-    pushHistory();
-  });
-  document.getElementById('vb-h')?.addEventListener('change', () => {
-    block.dataset.h = parseInt(document.getElementById('vb-h').value) || h;
-    window.renderVector(block);
-    window.scheduleAutoSave?.();
-    pushHistory();
-  });
+  /* 표준 Layout L2 — 부품 배선(input = 바로 그림 · change = 잘라 + 이력 한 칸 · 빈 칸 = 되돌림 · 라벨 끌기 · 비율 사슬) */
+  const _vbSize = (key) => (v) => { block.dataset[key] = v; window.renderVector(block); };
+  wireLayoutSection({ commit: () => { window.scheduleAutoSave?.(); (window.pushHistory || pushHistory)(); if (outlineMode && !olWhy && window.vectorOutlineCap?.(block) !== olCap) showVectorProperties(block); },   // 455 덤 — 외곽선 굵기 상한(상자 짧은 변 반)이 바뀌면 패널을 다시 짓는다(열 때 얼린 상한 = 낡음)   // 문 = window 쪽(편집기 안에선 같은 함수 · 감싼 이력 세기도 본다)
+    w: { numberId: 'vb-w', min: 10, max: 1200, apply: _vbSize('w'), read: () => parseInt(block.dataset.w) || w },
+    h: { numberId: 'vb-h', min: 10, max: 2000, apply: _vbSize('h'), read: () => parseInt(block.dataset.h) || h },
+    chain: { id: 'vb-ratio', on: ratioLockOn(block, false), set: (on) => setRatioLock(block, on, false) } });
+  wireAppearanceSection({ op: { numberId: 'vb-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit: () => { (window.pushHistory || pushHistory)(); window.scheduleAutoSave?.(); } } });   // A4 — 계약(갈래 E) 없으면 그리기 0
 
   // ── 색상 ──────────────────────────────────────────────────────────────────────
   wireColorField('vb', {
@@ -181,24 +178,27 @@ export function showVectorProperties(block) {
     window.enterPenEditMode?.(block);
   });
   // F13: 선 두께 슬라이더 ↔ 숫자 동기 (annotation 패널과 동형). input=라이브, change=히스토리 1회.
-  const strokeSlider = document.getElementById('vb-stroke-w');
-  const strokeNum    = document.getElementById('vb-stroke-w-num');
-  function applyStroke(v) {
-    if (!Number.isFinite(v) || v <= 0) return;
-    if (strokeSlider) strokeSlider.value = v;
-    if (strokeNum)    strokeNum.value    = v;
-    if (window.setVectorStroke?.(block, { width: v })) { window.renderVector(block); window.scheduleAutoSave?.(); }
+  /* 표준 Stroke 2-5 — 부품 배선 · 어댑터 = 옛 setVectorStroke 한 문 그대로(굵기·끝모양·선 꼴 · input = 라이브 · change = 이력 한 칸) · 색은 펜일 때만(옛 vb wireColorField 가 그대로 씀 → 여기선 색 배선 안 함) */
+  if (document.getElementById('vb-stroke-w-num')) wireStrokeSection({ prefix: 'vb-stroke', widthId: 'vb-stroke-w-num', minWidth: 0.5, maxWidth: 40, step: 0.5, noColor: true,
+    adapter: {
+      width: (v) => { if (Number.isFinite(v) && v > 0 && window.setVectorStroke?.(block, { width: v })) { window.renderVector(block); window.scheduleAutoSave?.(); } },
+      look: (part) => { const p = {}; if (part.style) p.dash = part.style; if (part.cap) p.cap = ({ none: 'butt', round: 'round', square: 'square' })[part.cap]; if (Object.keys(p).length && window.setVectorStroke?.(block, p)) { window.renderVector(block); window.scheduleAutoSave?.(); } },
+      commit: () => pushHistory(),
+    } });
+  /* 284 — 외곽선 어댑터(부품은 블럭을 모른다) · ＋ = width(2) · − = none() · 끈 동안 고른 색은 다음 ＋ 에 쓴다 · 이력 = commit 한 칸 */
+  if (outlineMode && !olWhy) {
+    let olPick = olColor, olChanged = false;   // VECTOR-OUTLINE-STROKE-01 r4 덜한 것 — 바뀐 게 있을 때만 이력 한 칸(꺼진 채 색 확정 = 빈 칸 0)
+    const _olDraw = () => { olChanged = true; window.renderVector(block); window.scheduleAutoSave?.(); };
+    wireStrokeSection({ prefix: 'vb-stroke', alpha: parseAlphaFromColor(olColor), minWidth: 0.5, maxWidth: olCap, step: 0.5, onWidth: Math.min(2, olCap),
+      adapter: {
+        color: (c) => { olPick = c; if (block.dataset.vbOutlineW) { block.dataset.vbOutline = c; _olDraw(); } },
+        width: (v) => { if (Number.isFinite(v) && v > 0) { block.dataset.vbOutline = block.dataset.vbOutline || olPick; block.dataset.vbOutlineW = String(v); } else { delete block.dataset.vbOutline; delete block.dataset.vbOutlineW; } _olDraw(); },
+        none: () => { delete block.dataset.vbOutline; delete block.dataset.vbOutlineW; _olDraw(); },
+        commit: () => { if (!olChanged) return; olChanged = false; (window.pushHistory || pushHistory)(); },
+      } });
   }
-  for (const [id, key] of [['vb-stroke-cap', 'cap'], ['vb-stroke-dash', 'dash']]) {
-    document.getElementById(id)?.addEventListener('change', (e) => {
-      if (!window.setVectorStroke?.(block, { [key]: e.target.value })) return;
-      window.renderVector(block); window.scheduleAutoSave?.(); pushHistory();
-    });
-  }
-  strokeSlider?.addEventListener('input', () => applyStroke(parseFloat(strokeSlider.value)));
-  strokeNum?.addEventListener('input',    () => applyStroke(parseFloat(strokeNum.value)));
-  strokeSlider?.addEventListener('change', () => pushHistory());
-  strokeNum?.addEventListener('change',    () => pushHistory());
+  window.wireFxSection?.(block, 'vb', () => showVectorProperties(block));   // 표준 Effects 배선(명부 — 카드·＋ 메뉴)
+
   // F9: 채움 토글 표준 스위치(checkbox change)
   document.getElementById('vb-pen-fill')?.addEventListener('change', (e) => {
     const on = e.target.checked;
@@ -229,6 +229,7 @@ export function showVectorProperties(block) {
 
   // ── 반전 ──────────────────────────────────────────────────────────────────────
   wireRotRow({ numberId: 'vb-rotate-deg', host: () => block, scrubOnly: true });   // 아이콘 끌기만(90°·반전은 옛 배선)
+  wirePositionSection({ prefix: 'vb', numberId: 'vb-rotate-deg', rerender: () => window.showVectorProperties?.(block) });   // 슬라이드 모드 토글·슬라이더만
   document.getElementById('vb-flip-h')?.addEventListener('click', () => {
     block.dataset.flipH = block.dataset.flipH === '1' ? '0' : '1';
     document.getElementById('vb-flip-h')?.classList.toggle('active', block.dataset.flipH === '1');

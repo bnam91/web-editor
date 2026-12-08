@@ -136,7 +136,7 @@ function _cancelDraw() {
 
 // ── 마우스 다운: 앵커 추가 (드래그 시작 시 스무드 핸들 생성 준비) ──────────────
 /* t13A-04(현빈 GO 261119 · DESIGN-t13A-04 ⓐ) — 섹션 «밖»(캔버스 빈 곳 · 스크래치 자리)에서 시작한 패스는 #canvas-scaler 좌표로 그리고
-   확정하면 스크래치 «펜 항목»이 된다(재료 · 결과물엔 안 나옴). 섹션 안에서 시작하면 지금 그대로(섹션 블럭). 한 패스는 «시작한 곳» 기준. */
+   확정하면 ★t13G-03 부터 가장 가까운 섹션의 떠 있는 펜 벡터(_finalizeDraw · 섹션이 없을 때만 스크래치 «펜 항목»). 섹션 안에서 시작하면 지금 그대로(섹션 블럭). 한 패스는 «시작한 곳» 기준. */
 function _penHost(e) {
   const sec = e.target.closest?.('.section-block');
   if (sec) return sec;
@@ -146,6 +146,15 @@ function _penHost(e) {
   return (t.closest?.('#canvas-scaler') || t.id === 'canvas-wrap') && !t.closest?.('#canvas') ? scaler : null;
 }
 const _isScratchHost = (h) => !!h && h.id === 'canvas-scaler';
+
+/** 섹션 밖 그림의 «받을 섹션» — 화면 y(그린 것 세로 가운데)가 걸친 섹션, 없으면 위·아래 가장 가까운 것(바깥 .svg 드랍과 같은 규칙) · 섹션 0 이면 null.
+ *  펜·연필(t13G-03)·붓(BRUSH-OUTSIDE-SECTION-FLOAT-01)이 같이 쓴다. */
+export function penNearestSection(midY) {
+  const secs = [...document.querySelectorAll('#canvas .section-block')];
+  if (!secs.length) return null;
+  const dist = (s) => { const q = s.getBoundingClientRect(); return midY < q.top ? q.top - midY : midY > q.bottom ? midY - q.bottom : 0; };
+  return secs.reduce((a, s) => (dist(s) < dist(a) ? s : a));
+}
 
 function _onMouseDown(e) {
   if (!_mode || e.button !== 0) return;
@@ -446,7 +455,7 @@ function _anchor(svg, n, isFirst, idx, selected) {
 // F17: penNodes JSON dataset 저장 길이 한도 (vector-block updateVectorBlock의 svg 한도와 동일)
 const PEN_NODES_MAX = 200000;
 
-function _finalizeDraw() {
+function _finalizeDraw(opts = {}) {   // opts.exiting = 확정 뒤 펜을 끈다(V·Enter 출구) — 끝 안내 글만 다름
   // A1: 앵커가 2개 미만이면 패스를 만들 수 없음 → 토스트 안내 + 펜딩 정리
   if (!_draw || _draw.nodes.length < 2) {
     if (_draw && _draw.nodes.length > 0) {
@@ -494,7 +503,27 @@ function _finalizeDraw() {
   /* t13A-04 — 섹션 밖에서 시작한 패스 = 스크래치 펜 항목. 펜 데이터는 그 SVG 안(data-goditor-pen)에 싣는다 —
      스크래치의 모든 길(저장 외부화·다른 맥·⌘Z·복제·자르기)이 src 하나를 나르므로 칸을 따로 안 늘린다.
      src = base64 SVG data URL(저장 때 기존 외부화가 goya-asset .svg 로 · DESIGN §7). 섹션에 끌어 놓으면 펜 벡터(scratch-pad onUp). */
+  /* ★t13G-03(0.9.13 185행 · 현빈 결정 261124 야간) — 섹션 밖 선 = «그린 자리»에 IAL(떠 있는) 펜 벡터. 임시보관함 아님 · 흐름 흡수 아님.
+     섹션 = 그린 패스 세로 가운데가 걸친(없으면 위·아래 가장 가까운) 섹션 — 바깥 .svg 드랍(vector-block _nearestSection)과 같은 규칙 ·
+     자리 = 그린 화면 자리 그대로 — 조임 없음(0.9.13 마감 ◑ 지디 261125: 옛 «섹션 상자 안 조임»은 왼쪽 밖 선을 ~193px 옮겼다) · 단 받을 섹션이 섹션 밖을 자르면 옛 조임 + 알림(아래 clips). 이력 = 놓은 «뒤» 한 칸(스크래치→섹션 변환과 같은 push-after).
+     shortcut: 섹션이 하나도 없을 때만 옛 길(스크래치 펜 항목) — 그릴 섹션이 생기는 설계가 필요하면 그때. */
   if (_isScratchHost(sec)) {
+    const z = _zoom(), hr = sec.getBoundingClientRect();
+    const tgt = penNearestSection(hr.top + ((bb.minY + bb.maxY) / 2) * z);
+    if (tgt && typeof window.placePenVectorInSection === 'function') {
+      const tr = tgt.getBoundingClientRect();
+      /* 받을 섹션이 섹션 밖을 자르면(Clip content 켬 = overflowVisible 키 없음/false) 그린 자리에 두면 놓는 즉시 다 잘려 «안 그려진다»(실앱 261125) ⇒ 옛 조임(섹션 안쪽) + 알림 · 자르지 않으면 그린 자리 — 지디 판정 ① · Figma «그린 선은 보인다» */
+      const clips = tgt.dataset.overflowVisible !== 'true';
+      const vb = window.placePenVectorInSection(tgt, { nodes: norm, closed: !!closed, sw: strokeWidth, color, fill, w, h },
+        Math.round((hr.left + (bb.minX - pad) * z - tr.left) / z), Math.round((hr.top + (bb.minY - pad) * z - tr.top) / z), { clamp: clips });
+      if (vb) {
+        window.pushHistory?.('펜 패스');
+        _cancelDraw();
+        window.scheduleAutoSave?.();
+        window.showToast?.(clips ? '🖊 섹션 밖 보이기가 꺼진 섹션이라 안쪽에 넣었어요' : '🖊 섹션 밖 패스 — 떠 있는 벡터로(Ignore Auto Layout)');
+        return vb;
+      }
+    }
     const meta = encodeURIComponent(JSON.stringify({ nodes: norm, closed: !!closed, sw: strokeWidth, color, fill, w, h }));
     const tagged = svg.replace('<svg ', `<svg data-goditor-pen="${meta}" `);
     const src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(tagged)));
@@ -532,7 +561,7 @@ function _finalizeDraw() {
 
   _cancelDraw();
   window.scheduleAutoSave?.();
-  window.showToast?.('🖊 패스 생성 — 펜툴 유지 중(ESC 종료)');
+  window.showToast?.(opts.exiting ? '🖊 패스 생성' : '🖊 패스 생성 — 펜툴 유지 중(ESC 종료)');   // 304 곁(17판) — 끄는 길에 «유지 중» 거짓 안내 · 토스트 하나
   return vb;
 }
 
@@ -560,7 +589,10 @@ function _onDrawKeydown(e) {
     if (_draw && _draw.nodes.length >= 1) {
       e.stopPropagation();
       e.preventDefault();
-      _finalizeDraw();
+      /* PEN-ENTER-STAYS-PEN-MODE-01(미카사 16판) — Enter = 패스 끝 + 선택 커서(V 출구와 같은 길) · FigCraft keys.rs:11-14 · pen.rs:263 pen_enter → Move 도구
+         (닫는 클릭·더블클릭은 옛 그대로 펜 유지 · 앵커 1 = 옛 안내 + 펜 그대로) */
+      if (_draw.nodes.length >= 2) penToolExitToSelect();   // 안내 = _finalizeDraw 한 번(17판 곁 «토스트 둘» 걷음)
+      else _finalizeDraw();
     }
     return;
   }
@@ -827,6 +859,7 @@ function _commitEdit({ keepBox = false } = {}) {
     const { vw, vh } = _viewBoxOf(b);
     b.dataset.svg = _buildSvg(nodesToSvgPath(_edit.nodes, _edit.closed), vw, vh, _edit.color, _edit.strokeWidth || 2, _edit.fill);
     b.dataset.penNodes = JSON.stringify(_edit.nodes);
+    if (b.dataset.penStroke !== 'none') { delete b.dataset.vbOutline; delete b.dataset.vbOutlineW; }   // 284 r1 ⓐ — 선 있는 펜 = 외곽선 키 없음(두 겹 선 ⛔) · 455 선 없는(칠만) 펜은 외곽선 그대로
     // cand16 합침: 끝모양·점선·이음·채움만(P2 04cc5fa15 · P5 b139a7ce1)을 고른 펜은 점 추가 뒤에도 공용 재빌드(viewBox 그대로) — 아래 정규화 길과 같은 줄
     if (b.dataset.strokeCap || b.dataset.strokeDash || b.dataset.strokeJoin || b.dataset.penStroke) window.rebuildPenSvg?.(b);
     window.renderVector?.(b);
@@ -854,6 +887,7 @@ function _commitEdit({ keepBox = false } = {}) {
   b.dataset.w = String(Math.max(20, Math.round(vw * kx)));
   b.dataset.h = String(Math.max(20, Math.round(vh * ky)));
   b.dataset.penNodes = JSON.stringify(_edit.nodes);
+  if (b.dataset.penStroke !== 'none') { delete b.dataset.vbOutline; delete b.dataset.vbOutlineW; }   // 284 r1 ⓐ — 선 있는 펜 = 외곽선 키 없음(두 겹 선 ⛔) · 455 선 없는(칠만) 펜은 외곽선 그대로
   // 끝모양·점선을 고른 펜이면 공용 재빌드로 다시 짓는다(방금 쓴 viewBox 그대로 · _buildSvg 는 둥근 끝 실선만 안다 — P2)
   if (b.dataset.strokeCap || b.dataset.strokeDash || b.dataset.strokeJoin || b.dataset.penStroke) window.rebuildPenSvg?.(b);
   window.renderVector?.(b);
@@ -897,7 +931,7 @@ function _onEditOutsideDown(e) {
 function penToolExitToSelect() {
   let vb = null;
   if (_mode) {
-    if (_draw && _draw.nodes.length >= 2) vb = _finalizeDraw() || null;
+    if (_draw && _draw.nodes.length >= 2) vb = _finalizeDraw({ exiting: true }) || null;
     exitVectorPenMode();
   }
   exitPenEditMode();
@@ -924,7 +958,7 @@ window.enterVectorPenMode  = enterVectorPenMode;
 window.exitVectorPenMode   = exitVectorPenMode;
 window.toggleVectorPenMode = toggleVectorPenMode;
 window.enterPenEditMode    = enterPenEditMode;
-/* t13A-02 연필 — 맞춘 노드(host 좌표)를 펜과 «같은» 확정 길(_finalizeDraw: 섹션 = 벡터 블럭 · 섹션 밖 = 스크래치 펜 항목)로. 그리던 펜 패스가 있으면 건드리지 않는다. */
+/* t13A-02 연필 — 맞춘 노드(host 좌표)를 펜과 «같은» 확정 길(_finalizeDraw: 섹션 = 벡터 블럭 · 섹션 밖 = 떠 있는 펜 벡터 t13G-03)로. 그리던 펜 패스가 있으면 건드리지 않는다. */
 window.penHostOf = _penHost;
 window.commitPenNodes = (host, nodes, closed = false) => {
   if (_draw || !host || !Array.isArray(nodes) || nodes.length < 2) return null;
@@ -932,6 +966,7 @@ window.commitPenNodes = (host, nodes, closed = false) => {
   return _finalizeDraw();
 };
 window.exitPenEditMode     = exitPenEditMode;
+window.penNearestSection   = penNearestSection;   // 붓(freehand-tool) 섹션 밖 = 같은 받을 섹션 규칙
 window.nodesToSvgPath      = nodesToSvgPath;
 window.penToolExitToSelect = penToolExitToSelect;
 window.penEditFromContext  = penEditFromContext;

@@ -69,7 +69,7 @@ test('G 그래프 — 유형마다 패널이 열리고 그 유형 칸 하나가 
   expect(await click(page, '#grb-type-v')).toBe(true);
   expect(await put(page, '#grb-shape-select', 'person'), '[전제] 모양 고르기').toBe(true);
   await expect.poll(() => ds(page, id, 'barShape')).toBe('person');
-  expect(await page.locator('#grb-bar-thickness-slider').count(), '실루엣: 두께 줄 없음(절 분기)').toBe(0);
+  expect(await page.locator('#grb-bar-thickness-number').count(), '실루엣: 두께 줄 없음(절 분기)').toBe(0);   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음 · C1): 두께 = 숫자 칸(-slider 는 늘 0 이라 눈멂)
   expect(await put(page, '#grb-fillmax-number', 80), '실루엣: 최대값 칸').toBe(true);
   expect(await ds(page, id, 'fillMax')).toBe('80');
   expect(errs).toEqual([]);
@@ -103,7 +103,7 @@ test('B 배너02 — 변형마다 · 줄 전체/추가에서 패널이 열리고
   const variants = await page.evaluate(() => Object.keys(window.BANNER02_VARIANTS || {}));
   expect(variants.length, '[전제] 변형 ≥ 2').toBeGreaterThanOrEqual(2);
   for (const v of variants) {
-    expect(await click(page, `[data-variant="${v}"]`), `[전제] 변형 단추 ${v}`).toBe(true);
+    expect((await page.selectOption('#bn2-variant', v)).length, `[전제] 변형 드롭다운 ${v}`).toBe(1);   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
     await expect.poll(() => ds(page, id, 'variant'), { message: v }).toBe(v);
     await page.evaluate((id) => window.selectBlock(id), id);
     expect(await put(page, '#bn2-w', 700), `${v}: 너비 칸`).toBe(true);

@@ -3,7 +3,7 @@
  *   R0 [전제] 거절이 정말 일어났다(값 안 바뀜 · 칸 원복) — 없으면 R1·R2 가 «장면이 안 섬» 과 안 갈린다.
  *   N  [음성] 받아들여지는 입력엔 말이 안 뜬다 — 늘 뜨면 자가 아니다.
  * ★말을 읽는 자리 = #editor-toast.show (js/drag-utils.js showToast). 기다림은 조건(expect.poll) · 고정 대기 0.
- * ⛔이 자가 안 재는 것: 말의 문구 · 토스트 밖 안내(칸 옆 글·title·콘솔) · 표 패널의 다른 거절(행·열 추가 등 prop-table.js:626·644·674 는 이미 말한다) ·
+ * ⛔이 자가 안 재는 것: 말의 문구 · 토스트 밖 안내(칸 옆 글·title·콘솔) · 표 패널의 다른 거절(행·열 추가 등 — ★현빈 17:36 B 결정으로 뜻 바뀜(jj/0914-table-merge-push): 칸 수 바꾸기의 «병합이 있으면 거절»은 없어지고 합친 칸을 시트 규칙으로 밀어준다 = tests/dom/table-merge-push.dom.spec.js 가 잰다) ·
  *   updateTableBlock 을 MCP 로 부른 거절(패널 길만) · 실앱(하네스).
  */
 const { test, expect } = require('@playwright/test');
@@ -17,8 +17,8 @@ async function setup(page) {
     await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec); window.addTableBlock();
     window.__t = sec.querySelector('.table-block');
   });
-  const r = await page.evaluate(() => { const b = window.__t.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
-  await page.mouse.click(r[0], r[1]);
+  // 0.9.14 표 3단계부터 «골라진 표의 칸 클릭 = 그 칸 고르기(칸 패널)» → 표 고르기 클릭은 칸 밖 위 여백(표 블럭 padding 8px) · 옛 자리 = 표 한가운데(칸)
+  await page.locator(`#${await page.evaluate(() => window.__t.id)}`).click({ position: { x: 40, y: 3 } });   // 위 여백(칸 밖) · 클릭 때 다시 잼(안정 대기 = Playwright actionability)
   await expect(page.locator('#tbl-merge-headers'), '[전제] 표 패널이 열렸다').toBeVisible();
   return errs;
 }

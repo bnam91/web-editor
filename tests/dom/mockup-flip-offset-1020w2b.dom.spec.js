@@ -15,6 +15,7 @@
  * ★양성대조: GD1001_ROOT=<a42d76d5 풀 sha 아카이브> 로 돌리면 M-flipH·M-both·M-rot90 이 빨갛다(×3 실측 — 보고서). */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
 const ZOOM = 40;
 /* ★꼴마다 ★손으로 적은 기대값(⛔피검 코드에서 뽑지 않는다):
@@ -81,6 +82,7 @@ async function scene(page, form) {
   // 프레임 선택 → 꼴 단추
   const fr2 = await rect2(page, '#' + fid);
   await page.mouse.click(fr2.left + 5, fr2.top + 5);
+  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.waitForSelector('#ss-flip-h');
   for (const c of form.clicks) await page.click(c);
   await page.evaluate((z) => window.applyZoom(z), ZOOM);

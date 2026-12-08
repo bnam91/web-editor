@@ -1,18 +1,15 @@
-/* t13G-02 — 갭 블럭 높이 라벨(관리자만 · 현빈 261122 시안 승인 «딱 좋다 이대로»).
+/* t13G-02 — 갭 블럭 높이 라벨(현빈 261122 시안 승인 «딱 좋다 이대로» · 319 현빈 11573 = 일반 계정에도 · 미리보기에선 숨김).
  *   갭 블럭 «하나»를 고르면 블럭 오른쪽에 «H N» 라벨(피그마 치수 라벨 꼴) → 누르면 그 자리 입력 → Enter 적용 · Esc 취소 · 바깥 누름(blur) = 적용.
  *   ★자리 = #ss-handles-overlay(고정층 · #canvas «밖») — 저장 창 밖이라 저장·내보내기·캡처에 안 실린다(js/io/editor-ui-roster.js 계약에 안 걸림).
  *     위치는 선택 오버레이(js/selection-overlay.js)와 같은 꼴: 캔버스 class 변화(MO) 로 깨고 rAF 가 화면 사각형을 좇는다(스크롤·배율 따라감).
- *   ★관리자 판정 = 앱의 문지기 그대로(window.animGifVisible(true, __admin.state()) — ADMIN 배지·서버 role · js/feature-flags.js). 새 판정 0.
  *   ★높이 바꾸기 = 우측 패널(js/props/prop-gap.js)과 같은 길: pushHistory 한 번(⌘Z 한 번에 되돌림) → height → markGapManual → scheduleAutoSave → 패널 다시 그림(값 같이).
  *   ⛔캔버스 리사이즈 손잡이는 없다(현빈: 지금처럼). */
 import { GAP_MIN, GAP_MAX } from './blocks/gap-limits.js';
 
 let _el = null, _gap = null, _raf = null, _editing = false;
 
-const _isAdmin = () => !!window.animGifVisible?.(true, window.__admin?.state?.() ?? null);
-
 function _target() {
-  if (document.body.classList.contains('preview-mode') || !_isAdmin()) return null;
+  if (document.body.classList.contains('preview-mode')) return null;
   const sel = document.querySelectorAll('#canvas .gap-block.selected');
   if (sel.length !== 1) return null;
   const g = sel[0];   // 실앱 클릭은 갭과 함께 그 섹션에도 .selected 를 단다 — 조상은 괜찮고 다른 블럭이 같이 골라지면(다중 선택) 안 띄운다

@@ -787,6 +787,16 @@ function _renderBrowserCards() {
       _selectBrowserTemplate(card.dataset.tplId);
     });
 
+    /* 355(지디) — 블럭 카드 더블클릭 = 넣기(Enter·넣기 단추와 같은 문 _applySelectedBrowserTemplate) · 섹션·컴포넌트 카드는 지금처럼 고르기만 */
+    card.addEventListener('dblclick', e => {
+      if (e.target.closest('.tb-card-edit-btn') || e.target.closest('.tb-card-del-btn') || e.target.closest('.tb-card-star-btn')) return;
+      const t = loadTemplates().find(x => x.id === card.dataset.tplId);
+      if (!t || t.type !== 'block') return;
+      _depth = 2;
+      _selectBrowserTemplate(card.dataset.tplId);
+      _applySelectedBrowserTemplate();
+    });
+
     // 드래그 앤 드롭으로 섹션 추가
     card.addEventListener('mousedown', e => {
       if (e.target.closest('.tb-card-edit-btn') || e.target.closest('.tb-card-del-btn') || e.target.closest('.tb-card-star-btn')) return;
@@ -1009,6 +1019,9 @@ function _renderTagChips(filteredTemplates) {
 function _syncInsertBtn() {
   const btn = document.getElementById('tpl-browser-insert-btn');
   if (btn) {
+    /* 355(지디) — 블럭 템플릿이면 «+ 블럭 추가» · 그 밖(섹션·컴포넌트·안 고름) = index.html 옛 글 그대로 */
+    const _t = _browserSelected ? loadTemplates().find(x => x.id === _browserSelected) : null;
+    btn.textContent = _t && _t.type === 'block' ? '+ 블럭 추가' : '+ 섹션 추가';
     btn.disabled = !_browserSelected;
     btn.style.opacity = _browserSelected ? '1' : '0.4';
     btn.style.cursor  = _browserSelected ? 'pointer' : 'default';

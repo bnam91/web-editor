@@ -12,7 +12,7 @@
  *   F6 절 머리 = 제목 글자만(쉐브론·role=button·aria-expanded 없음) · 몸 hidden 없음
  *   F7 disclosureSectionHtml(하위 접기) 산출은 바이트 그대로(그리드 골든 보호) — 4인자 «틀 판» 갈래는 걷었다
  *   F10 렌더된 틀 마크업(머리·껍데기)에 색·px·rem·em 리터럴 0 — check-design-tokens.sh 하드게이트와 같은 정규식
- *   F11 docs/styleguide.html 정적 14행 표 == SECTION_ORDER · SECTION_TITLE (문서 순서 기계검사)
+ *   F11 docs/styleguide.html 정적 15행 표 == SECTION_ORDER · SECTION_TITLE (문서 순서 기계검사 · ★15 = selection 더함 · 현빈 261123 섹션 보강)
  *   N2 ★양성대조 — 그 표의 두 행을 맞바꾼 판이면 F11 판정이 빨강
  *   F12 소유 규칙 ownerOf/controlIdent — 컨트롤 id·data·«색이다» 표식 → 있어야 할 절(게이트의 본 칼날) · class 는 안 본다 · 표의 절 key 는 정본에 있다
  *   F14 unwrapSection — 절 통째 → 몸 · 몸통만 → 그대로(U0c ⑨ · shortcut — U6 에서 걷는다)
@@ -20,6 +20,8 @@
  *   F8 정본 표 — SECTION_ORDER 와 SECTION_TITLE 가 special 외 1:1 · 모든 제목이 규칙을 지킨다
  *   F9 파일럿 — prop-gap.js · prop-bridge.js 는 propPanel.innerHTML 대신 renderPanel 을 쓴다
  *   N1 ★양성대조 — SECTION_ORDER 를 뒤집은 판을 올리면 F1 의 기대가 깨진다
+ *   F15 Design / Component 탭(STD-SECTION-SHARED-PARTS-01 ② · 꼴 = 시안 a1828b8 #comptab) — Component 절 = content · kind · special:*(GIF · Layout Guide 빼고 · 12407)
+ *       · Component 0 = 탭 disabled + aria-disabled + title «이 블럭은 Component 칸이 없어요» · 몸통 글 0 · 고른 탭 = aria-selected · 마크업 색·px 리터럴 0
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -55,7 +57,8 @@ function loadFrame({ storage, specPatch = (s) => s } = {}) {
   vm.createContext(ctx);
   vm.runInContext(parts.join('\n;\n') + `
 ;globalThis.__F = { sec, renderPanel, buildPanelHTML,
-  fieldRowHTML, hintHTML, scopeChipsHTML, unwrapSection, expandSection, disclosureSectionHtml, disclosureChevronHtml, SECTION_ORDER, SECTION_ORDER_EXCEPT, sectionOrderFor, SECTION_TITLE, isValidSectionTitle, OWNERSHIP, OWNERSHIP_EXEMPT_SCOPES, controlIdent, ownerOf };`, ctx);
+  fieldRowHTML, hintHTML, scopeChipsHTML, unwrapSection, expandSection, disclosureSectionHtml, disclosureChevronHtml, SECTION_ORDER, SECTION_ORDER_EXCEPT, sectionOrderFor, SECTION_TITLE, isValidSectionTitle, OWNERSHIP, OWNERSHIP_EXEMPT_SCOPES, controlIdent, ownerOf,
+  panelTabsHTML: typeof panelTabsHTML === 'function' ? panelTabsHTML : undefined, panelHasComp: typeof panelHasComp === 'function' ? panelHasComp : undefined, COMP_NONE_WHY: typeof COMP_NONE_WHY === 'string' ? COMP_NONE_WHY : undefined, compTabInScope: typeof compTabInScope === 'function' ? compTabInScope : undefined, COMP_TAB_SCOPE: typeof COMP_TAB_SCOPE !== 'undefined' ? COMP_TAB_SCOPE : undefined };`, ctx);
   return { ...ctx.__F, propPanel };
 }
 
@@ -74,21 +77,28 @@ function orderedAsExpected(F) {
 
 test('F1 정렬 — SECTION_ORDER 순 · special 은 선언순', () => {
   const r = orderedAsExpected(loadFrame());
-  assert.deepEqual(r.secs, ['kind', 'size', 'fill', 'template', 'special', 'special']);   // ★기대 바뀜(지디 261123 ⑶ⓑ · 정본 v1 꼬리 Templates → Export → [Special])
-  assert.deepEqual(r.titles, ['Layout', 'Fill', 'Template', 'First', 'Second']);   // ★기대 바뀜(Q2 Type 머리 없음 · Q1 Size → «Layout» 머리)
+  assert.deepEqual(r.secs, ['kind', 'size', 'fill', 'special', 'special', 'template']);   // ★기대 바뀜(rpqa 공용 S5 · g1#18 — 블럭 고유 절이 Templates·Export 밑 맨 끝 → [Special] → Templates → Export)
+  assert.deepEqual(r.titles, ['Layout', 'Fill', 'First', 'Second', 'Templates']);   // ★기대 바뀜(공용 S5)   // ★기대 바뀜(Q2 Type 머리 없음 · Q1 Size → «Layout» 머리)
   assert.match(r.html, /id="psec-special-0"[\s\S]*First[\s\S]*id="psec-special-1"[\s\S]*Second/, '★special id 가 선언순으로 안 붙는다');
 });
 
-test('F1b 순서 예외 — panel 이름이 SECTION_ORDER_EXCEPT 에 있으면 그 first 가 맨 앞(섹션 = 현빈 261118 D5 ①) · 없으면 전역 · data-order 표식', () => {
+test('F1b 순서 예외 — panel 이름이 SECTION_ORDER_EXCEPT 에 있으면 그 예외(before)대로 · 없으면 전역 · data-order 표식', () => {
+  /* ★기대 바뀜(현빈 261123 «섹션도 예외없이 일단 layout 다음 fill») — 섹션 예외 first(fill 맨 앞 · 11-18 D5 ①) 걷음 · 남은 섹션 예외 = before(layout 이 size 앞 · 섹션 보강 v117a) */
   const F = loadFrame();
-  const mk = (panel) => F.buildPanelHTML({ panel, sections: [F.sec('kind', 'k'), F.sec('size', 's'), F.sec('fill', 'f')] });
+  const mk = (panel) => F.buildPanelHTML({ panel, sections: [F.sec('kind', 'k'), F.sec('size', 's'), F.sec('layout', 'l'), F.sec('fill', 'f')] });
   /* ★기대 바뀜(Q2 · 현빈 GO 261120) — kind 는 순서와 상관없이 이름표 아래 띠(맨 앞) · 나머지가 예외 순서 */
-  const want = ['kind', ...[...F.sectionOrderFor('section')].filter((k) => ['size', 'fill'].includes(k))];   // 기대는 예외표에서 — 순서를 여기 박지 않는다 · [...] = vm(다른 realm) 배열을 이 realm 배열로(assert/strict 는 프로토타입까지 견준다 — 이 파일의 [...F.SECTION_ORDER] 꼴)
+  const want = ['kind', ...[...F.sectionOrderFor('section')].filter((k) => ['size', 'layout', 'fill'].includes(k))];   // 기대는 예외표에서 — 순서를 여기 박지 않는다 · [...] = vm(다른 realm) 배열을 이 realm 배열로
   assert.deepEqual(secsOf(mk('section')), want);
-  assert.equal(want[1], F.SECTION_ORDER_EXCEPT.section.first[0], '★예외 first 가 (띠 다음) 맨 앞이 아니다');
-  assert.notDeepEqual(want, ['kind', 'size', 'fill'], '[전제] 예외가 전역 순서와 실제로 다르다');
+  assert.deepEqual(want, ['kind', 'layout', 'size', 'fill'], '★섹션 = Layout(정렬) → Size → Fill(예외 first 없음)');
+  assert.equal(F.SECTION_ORDER_EXCEPT.section.first, undefined, '★섹션 «Fill 맨 앞» 예외가 되살아났다(현빈 261123 걷음)');
   assert.match(mk('section'), /data-order="section"/);
-  for (const p of ['', 'nope']) { assert.deepEqual(secsOf(mk(p)), ['kind', 'size', 'fill'], `★예외 없는 패널(${p || '없음'})이 전역 순서가 아니다`); assert.doesNotMatch(mk(p), /data-order/); }
+  for (const p of ['', 'nope']) { assert.deepEqual(secsOf(mk(p)), ['kind', 'size', 'layout', 'fill'], `★예외 없는 패널(${p || '없음'})이 전역 순서가 아니다`); assert.doesNotMatch(mk(p), /data-order/); }
+  /* ★기대 바뀜(현빈 16:42 ⑧ · 탑 261126 공용 물음 답) — 페이지 = Export 가 Layout Guide(special) 아래 · 다른 순서 그대로 */
+  const pg = [...F.sectionOrderFor('page')];
+  assert.equal(pg.indexOf('special') + 1, pg.indexOf('export'), '★페이지 Export 가 Layout Guide 바로 아래가 아니다');
+  assert.deepEqual(pg.filter((k) => k !== 'special'), [...F.SECTION_ORDER].filter((k) => k !== 'special'), '★페이지 예외가 special 말고 다른 절 순서까지 바꿨다');
+  const pgHtml = F.buildPanelHTML({ panel: 'page', sections: [F.sec('export', 'e'), F.sec('special', 'g', { title: 'Layout Guide' })] });
+  assert.deepEqual(secsOf(pgHtml), ['special', 'export']);
 });
 
 test('F2 중복 — 같은 key 두 번 · 같은 special 제목 두 번 → throw', () => {
@@ -195,10 +205,10 @@ const styleguideMismatch = (rows, F) => {
   return JSON.stringify(rows) === JSON.stringify(want) ? null : { rows, want };
 };
 
-test('F11 docs/styleguide.html 정적 14행 표 == SECTION_ORDER · SECTION_TITLE', () => {
+test('F11 docs/styleguide.html 정적 15행 표 == SECTION_ORDER · SECTION_TITLE', () => {
   const F = loadFrame();
   const rows = styleguideRows(readSrc(ROOT, 'docs/styleguide.html'));
-  assert.equal(rows.length, 14, `[전제] 표 ${rows.length}행`);
+  assert.equal(rows.length, 16, `[전제] 표 ${rows.length}행`);   // ★기대 바뀜 15→16 — gif(GIF · 현빈 12765 Q2 · 시안 gif_v1.3)   // ★기대 바뀜 14→15 — selection(Selection Colors · 현빈 261123 섹션 보강)
   assert.equal(styleguideMismatch(rows, F), null, '★문서 표가 정본과 갈렸다 — docs/styleguide.html 패널 절 표를 고쳐라');
 });
 
@@ -211,14 +221,14 @@ test('N2 ★양성대조 — 문서 표 두 행을 맞바꾸면 F11 판정이 �
 
 test('F8 정본 표 — ORDER 와 TITLE 이 special 외 1:1 · 모든 제목이 규칙을 지킨다', () => {
   const F = loadFrame();
-  assert.equal(F.SECTION_ORDER.length, 14);
+  assert.equal(F.SECTION_ORDER.length, 16);   // ★기대 바뀜 15→16 — gif(현빈 12765 Q2 · 어드민 애니 단추 Export → 표준 GIF 절)   // ★기대 바뀜 14→15 — selection(현빈 261123 섹션 보강 · 지디 261123 «Selection Colors» Title Case)
   assert.deepEqual([...F.SECTION_ORDER].filter((k) => k !== 'special').sort(), Object.keys(F.SECTION_TITLE).sort());
   for (const [k, t] of Object.entries(F.SECTION_TITLE)) assert.ok(F.isValidSectionTitle(t), `${k}: ${t}`);
   /* ★현빈 확정 라벨(2026-11-13 Q1 정정 · 지디 확정값) — 바꾸려면 현빈 결정이 먼저다 */
   assert.deepEqual({ ...F.SECTION_TITLE }, { kind: 'Type', content: 'Content', position: 'Position', size: 'Size', layout: 'Layout',
     padding: 'Padding', appearance: 'Appearance', typography: 'Typography', fill: 'Fill', stroke: 'Stroke', effects: 'Effects',
-    export: 'Export', template: 'Template' });
-  assert.equal(new Set(Object.values(F.SECTION_TITLE)).size, 13, '★제목이 겹친다');
+    selection: 'Selection Colors', gif: 'GIF', export: 'Export', template: 'Templates' });   // ★gif 더함 — 현빈 12765 Q2(시안 gif_v1.3 절 이름 «GIF»)   // ★selection 더함 — 현빈 261123 섹션 보강(근거 8910 v117a 상태 70 · 지디 261123 이름 판정)
+  assert.equal(new Set(Object.values(F.SECTION_TITLE)).size, 15, '★제목이 겹친다');   // ★기대 바뀜 14→15 — GIF
 });
 
 test('F9 파일럿 — prop-gap.js · prop-bridge.js 는 renderPanel 을 쓰고 propPanel.innerHTML 을 안 쓴다', () => {
@@ -233,13 +243,13 @@ test('F9 파일럿 — prop-gap.js · prop-bridge.js 는 renderPanel 을 쓰고 
 });
 
 test('N1 ★양성대조 — SECTION_ORDER 를 뒤집은 판이면 F1 의 기대가 깨진다', () => {
-  const ANCHOR = "'kind', 'content', 'position', 'size', 'layout', 'padding', 'appearance',\n  'typography', 'fill', 'stroke', 'effects', 'template', 'export', 'special',";
+  const ANCHOR = "'kind', 'content', 'position', 'size', 'layout', 'padding', 'fill',\n  'stroke', 'appearance', 'typography', 'selection', 'effects', 'special', 'gif', 'template', 'export',";   // ★닻 바뀜(공용 S5 — special 을 template 앞으로)   // ★기대 바뀜(P-2 SECTION_ORDER v1 · 지디 승인)   // ★닻 바뀜 — selection(현빈 261123 섹션 보강)
   const src = readSrc(ROOT, 'js/props/_section-spec.js');
   assert.ok(src.includes(ANCHOR), '★변이 닻을 못 찾았다 — 이 양성대조는 «안 재고» 있다');
   const rev = ANCHOR.replace(/\n/, ' ').split(',').map((s) => s.trim()).filter(Boolean).reverse().join(', ') + ',';
   const r = orderedAsExpected(loadFrame({ specPatch: (s) => s.replace(ANCHOR, rev) }));
-  assert.notDeepEqual(r.secs, ['kind', 'size', 'fill', 'template', 'special', 'special'], '★순서를 뒤집어도 같은 결과 — F1 이 순서를 안 잰다');
-  assert.equal(r.secs[1], 'special', '[전제] 뒤집힌 판이 실제로 올라갔다(★기대 바뀜 Q2 — kind 는 순서와 상관없이 이름표 아래 띠라 늘 맨 앞)');
+  assert.notDeepEqual(r.secs, ['kind', 'size', 'fill', 'special', 'special', 'template'], '★순서를 뒤집어도 같은 결과 — F1 이 순서를 안 잰다');
+  assert.equal(r.secs[1], 'template', '[전제] 뒤집힌 판이 실제로 올라갔다(★기대 바뀜 공용 S5 — 뒤집으면 export → template 이 맨 앞 · Q2 — kind 는 순서와 상관없이 이름표 아래 띠라 늘 맨 앞)');
 });
 
 test('F12 소유 규칙 ownerOf/controlIdent — 컨트롤 식별 → 있어야 할 절', () => {
@@ -256,8 +266,8 @@ test('F12 소유 규칙 ownerOf/controlIdent — 컨트롤 식별 → 있어야 
     'stk-t-sh-num': 'effects', 'stk-t-sh-c-color color': 'effects',
     'stk-t-fill-color color': 'fill', 'stk-color color': 'fill', 'stk-x': 'position',   // ★함정: 첫 단어 stk(스티커 접두)는 stroke 가 아니다
     /* U0c ① 글 부위 단어 바로 뒤 size = 글자 크기 · 표 글자 크기는 id 줄기 · 그냥 블록 size-w/h 는 Size */
-    'stb-title-size-slider': 'typography', 'stb-desc-size-number': 'typography', 'chb-typo-size-number': 'typography',
-    'tbl-header-size-slider': 'typography', 'grb-pct-size-number': 'typography', 'cpn-slot-size-slider': 'typography',
+    'stb-title-size-slider': 'typography', 'stb-desc-size-number': 'content' /* ★기대 바뀜(C7 13320 · 13073 T1 둘째 크기 = Component Content · 6c7ecad10 · comp3 61db2ed03 표) · 옛 typography */, 'chb-typo-size-number': 'typography',
+    'tbl-header-size-slider': 'special:Column Colors' /* ★기대 바뀜(C7 13320 · 2dea6bdaa · comp3 61db2ed03 표) · 옛 typography */, 'grb-pct-size-number': 'content' /* ★기대 바뀜(C7 13320 · c638f8012 · comp3 61db2ed03 표) · 옛 typography */, 'cpn-slot-size-slider': 'typography',
     'tbl-size-slider': 'typography', 'tbl-size-number': 'typography', 'stb-size-w': 'size', 'mck-size-h': 'size', 'tbl-sizer-w': null,   // 줄기 tbl-size 는 「tbl-size」·「tbl-size-」만 — tbl-sizer 는 아니다
     'stb-title-gap-size': 'size',   // title 바로 뒤가 size 가 아니다(인접 규칙)
     /* U0c ⑪ 공용 Typography 빌더(_typo-section)의 글자 크기 칸 — 접두만 다르고 typo-size 꼴 하나 ⇒ 같은 규칙(그리드 제외 없이) */
@@ -441,4 +451,67 @@ test('F18 Layout 묶음 — 머리 «Layout» 하나 · 몸 = 옛 절(.prop-sect
   assert.doesNotMatch(one, /prop-sec-sub/, '★하나뿐인데 작은 제목');
   const text = F.buildPanelHTML({ panel: 'text', sections: [F.sec('size', 'S'), F.sec('layout', 'L')] });
   assert.match(text, /data-sec-group="layout size" data-order="text"[\s\S]*id="psec-layout-head"[\s\S]*data-sec="layout"[\s\S]*data-sec="size"[\s\S]*>Size</, '★텍스트 순서(Layout → Size) · 머리 id = 첫 몸');
+});
+
+test('F15 Design / Component 탭 — Component 절 가름 · 0 블럭 = disabled + title · 몸통 글 0', () => {
+  const F = loadFrame();
+  assert.equal(typeof F.panelTabsHTML, 'function', 'panelTabsHTML 없음');
+  assert.equal(typeof F.panelHasComp, 'function', 'panelHasComp 없음');
+  assert.equal(F.COMP_NONE_WHY, '이 블럭은 Component 칸이 없어요');
+  const S = (k, h, t) => F.sec(k, h, t ? { title: t } : {});
+  assert.equal(F.panelHasComp([S('kind', 'k'), S('fill', 'f')]), true, 'kind = Component');
+  assert.equal(F.panelHasComp([S('content', 'c')]), true, 'content = Component');
+  assert.equal(F.panelHasComp([S('special', 'x', 'Grid')]), true, 'special:* = Component');
+  assert.equal(F.panelHasComp([S('special', 'g', 'GIF'), S('special', 'l', 'Layout Guide'), S('fill', 'f')]), false, 'GIF · Layout Guide = Design(12407)');
+  assert.equal(F.panelHasComp([S('kind', '  '), S('position', 'p')]), false, '빈 절은 절 아님(틀이 안 그림)');
+  assert.equal(F.panelHasComp([null, '', S('fill', 'f')]), false);
+  const off = F.panelTabsHTML(false, 'design');
+  assert.match(off, /role="tablist"/);
+  assert.match(off, /data-rp-tab="design"[^>]*aria-selected="true"/);
+  assert.match(off, /data-rp-tab="component"[^>]*disabled[^>]*aria-disabled="true"[^>]*title="이 블럭은 Component 칸이 없어요"/);
+  const on = F.panelTabsHTML(true, 'component');
+  assert.match(on, /data-rp-tab="component"[^>]*aria-selected="true"/);
+  assert.doesNotMatch(on, /disabled|title=/, 'Component 있는 블럭 = 막힘·title 0');
+  const text = (h) => h.replace(/<[^>]*>/g, '|').split('|').map((x) => x.trim()).filter(Boolean);
+  assert.deepEqual(text(off), ['Design', 'Component'], '탭 이름 말고 글 0(몸통 글 0)');
+  for (const h of [off, on]) assert.doesNotMatch(h, /#[0-9a-fA-F]{3,8}\b|rgba?\(|[0-9]+(px|r?em)\b/, '마크업 색·px 리터럴 0');
+});
+
+test('F19 탭 줄 범위(409② · 0.9.14 = 범위 26 상태만 · 지디 · 현빈 12490/12414/12421) — 블럭 꼴로 가름 · 페이지 = page 표식 · 목록 한 곳', () => {
+  const F = loadFrame();
+  assert.equal(typeof F.compTabInScope, 'function');
+  /* 가짜 블럭 — matches 는 가장 흔한 꼴(클래스 · [data-*] · :not([data-*]))만 읽는다 */
+  const el = (cls, data = {}) => ({ matches: (q) => q.split(',').some((one) => { const m = /^\.([\w-]+)((?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*)$/.exec(one.trim()); if (!m || m[1] !== cls) return false;
+    return [...m[2].matchAll(/(:not\()?\[([\w-]+)(?:="([^"]*)")?\]\)?/g)].every(([, not, k, v]) => { const has = k in data && (v === undefined || data[k] === v); return not ? !has : has; }); }) });
+  const IN = [el('text-block'), el('icon-text-block'), el('quote-block'), el('asset-block'), el('shape-block', { 'data-shape-type': 'polygon' }), el('frame-block'), el('joker-block'), el('vector-block'), el('section-block')];
+  const OUT = [el('shape-block', { 'data-shape-type': 'rectangle' }), el('shape-block', { 'data-shape-type': 'ellipse' }), el('frame-block', { 'data-buzz': '1' }), el('frame-block', { 'data-banner-preset': 'frame_8' }), el('label-group-block'), el('table-block'), el('grid-block'), el('sticker-block'), el('infocard-block')];
+  IN.forEach((b, i) => assert.equal(F.compTabInScope(b), true, '범위 안 ' + i));
+  OUT.forEach((b, i) => assert.equal(F.compTabInScope(b), false, '범위 밖 ' + i));
+  assert.equal(F.compTabInScope(null, true), true, '75 페이지 = page 표식');
+  assert.equal(F.compTabInScope(null), false, '고른 것 없는 다른 패널(72 여러 개 고름 등) = 밖');
+});
+
+/* ★366 갈래 T(현빈 12581 · 지디 261206 · 8910 typography_v1.11 · 표준 절 순서): 범위 블럭 = position → layout → typography → fill → stroke → appearance → effects → template
+ *   옵트인 — 범위(compTabInScope) 블럭이고 그 패널에 typography 절이 있을 때만 '+std' 순서 · 그 밖 = 옛 순서·옛 바이트 그대로 */
+const T_SECS = (F) => [F.sec('template', 't'), F.sec('effects', 'e'), F.sec('typography', 'ty'), F.sec('appearance', 'a'), F.sec('stroke', 'st'), F.sec('fill', 'f'), F.sec('layout', 'l'), F.sec('position', 'p')];
+test('T1 366 절 순서 — 「+std」 = typography 가 fill 바로 앞 · 다른 절 순서·예외 그대로', () => {
+  const F = loadFrame();
+  for (const p of ['', 'text', 'section', 'page']) {
+    const base = [...F.sectionOrderFor(p)], std = [...F.sectionOrderFor(p ? p + '+std' : 'std')];
+    assert.equal(std.indexOf('typography') + 1, std.indexOf('fill'), `★${p || '전역'}+std: typography 가 fill 바로 앞이 아니다`);
+    assert.deepEqual(std.filter((k) => k !== 'typography'), base.filter((k) => k !== 'typography'), `★${p || '전역'}+std: typography 말고 다른 절 순서가 바뀌었다`);
+  }
+  assert.deepEqual(secsOf(F.buildPanelHTML({ panel: 'text+std', sections: T_SECS(F) })), ['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template'], '★표준 절 순서(8910) 아님');
+  assert.match(F.buildPanelHTML({ panel: 'text+std', sections: T_SECS(F) }), /data-order="text\+std"/, '★순서 표식(data-order)이 게이트가 읽을 이름이 아니다');
+  assert.deepEqual(secsOf(F.buildPanelHTML({ panel: 'text', sections: T_SECS(F) })), ['position', 'layout', 'fill', 'stroke', 'appearance', 'typography', 'effects', 'template'], '★옛 text 순서가 바뀌었다');
+});
+test('T2 366 옵트인 — renderPanel: 범위 + typography 절 = +std · 범위 밖·typography 없음 = 옛 바이트 그대로', () => {
+  const F = loadFrame();
+  const IN = { matches: (q) => q === '.text-block' }, OUT = { matches: () => false };
+  const old = (panel, secs) => F.buildPanelHTML({ panel, sections: secs });
+  assert.deepEqual(secsOf(F.renderPanel(IN, { panel: 'text', sections: T_SECS(F) }).innerHTML), ['position', 'layout', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'template'], '★범위 글 블럭이 표준 순서가 아니다');
+  assert.equal(F.renderPanel(OUT, { panel: 'text', sections: T_SECS(F) }).innerHTML, old('text', T_SECS(F)), '★범위 밖 패널 바이트가 바뀌었다');
+  const noTy = (G, lay = {}) => [G.sec('fill', 'f'), G.sec('layout', 'l', lay), G.sec('export', 'x')];
+  /* ★기대 바뀜(열차 ba7c24565 merge · 366 L+P 공용 접기 — 범위 패널 Layout = 머리 끝 접기 'open'(renderPanel _withStdFolds)): 견줄 옛 바이트 = 같은 절에 L+P 접기만 얹은 꼴 · T 가 typography 없는 패널에 손 안 댐 뜻은 그대로 */
+  assert.equal(F.renderPanel(IN, { panel: 'section', sections: noTy(F) }).innerHTML.replace(/<div class="prop-panel-tabs[\s\S]*$/, ''), old('section', noTy(F, { fold: 'open' })), '★typography 없는 범위 패널 바이트가 바뀌었다');
 });

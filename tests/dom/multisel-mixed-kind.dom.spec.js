@@ -313,6 +313,8 @@ async function runLayerClick(page, body, which, mods) {
       _isShapeFrameEl: () => false,
       _scrollCanvasToBlock: () => {},   // 91 ad227909d — layer-panel-items.js 모듈 함수(블럭 줄·프레임 줄 클릭이 부름) · 배선 scope 빈 함수(wiring-scope-names W1)
       group: document.createElement('div'),
+      // 295: 레이어 줄 보조키는 _rowPick 한 자리(⌘ = 넣고 빼기 · ⇧ = 범위 · 현빈 11505) — 보조키면 처리하고 true
+      _rowPick: (ev, unit) => { if (!(ev.shiftKey || ev.metaKey || ev.ctrlKey)) return false; calls.push((ev.shiftKey ? 'pick-shift' : 'pick-meta') + (unit === ssEl ? '' : ':다른 단위')); return true; },
     };
     const e = { target: document.createElement('span'), shiftKey: !!m.shift, metaKey: !!m.meta, ctrlKey: !!m.ctrl };
     e.target.closest = () => null;
@@ -326,10 +328,10 @@ for (const which of ['wrapper', 'header']) {
   test(`L-${which} ★레이어패널 프레임 줄도 ⇧/⌘ 는 «같은 판정»으로 보낸다 (캔버스와 한 자리)`, async ({ page }) => {
     const errs = await boot(page);
     const sh = await runLayerClick(page, LP_BODIES[which], which, { shift: 1 });
-    // 현빈 7042 피그마식: ⇧ = ⌘ = 넣고 빼기(옛 기대 'range' = 없앤 ⇧ 범위선택)
-    expect(sh.calls, `⇧클릭이 toggleBlockSelect 로 안 갔다 (calls=${sh.calls})`).toEqual(['toggle']);
+    // ★기대 바뀜(295 · 현빈 11505 레이어 = Figma 레이어 꼴): 레이어 줄 보조키는 블럭 줄과 같은 _rowPick 한 자리로(그 프레임 단위) — ⇧ 범위·⌘ 넣고 빼기는 layer-shift-range 가 실클릭으로 잰다
+    expect(sh.calls, `⇧클릭이 _rowPick 으로 안 갔다 (calls=${sh.calls})`).toEqual(['pick-shift']);
     const cm = await runLayerClick(page, LP_BODIES[which], which, { meta: 1 });
-    expect(cm.calls, `⌘클릭이 toggleBlockSelect 로 안 갔다 (calls=${cm.calls})`).toEqual(['toggle']);
+    expect(cm.calls, `⌘클릭이 _rowPick 으로 안 갔다 (calls=${cm.calls})`).toEqual(['pick-meta']);
     const pl = await runLayerClick(page, LP_BODIES[which], which, {});
     expect(pl.calls[0], '평범한 클릭이 단독 선택으로 시작하지 않는다 — 가드가 너무 넓다').toBe('deselect');
     expect(errs, `pageerror: ${errs.join(' | ')}`).toEqual([]);

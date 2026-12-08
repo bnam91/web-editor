@@ -1562,16 +1562,19 @@ function _renderGridFromCache() {
     //   (끊기·초대 관리는 환경설정 「협업」 탭이 맡는다. 카드에 다 넣으면 카드가 도구상자가 된다.)
     //   ★킬스위치(js/feature-flags.js COLLAB_ENABLED) 를 «여기서도» 본다 — 2026-09-02 이전에는
     //   안 봤다. 그래서 스위치를 꺼도 이 버튼만 살아남아 「눌리는데 서버가 404」였다.
+    /* 123 ⑤ 폴더·공유 단추 = 선 SVG currentColor — 이모지(📁👥)는 제 색으로 그려져 .card-action 의 color·hover 가 안 먹었다 */
+    const cardIconFolder = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5a1 1 0 0 1 1-1h2.2l1 1.2h3.8a1 1 0 0 1 1 1v4.3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/></svg>';
+    const cardIconShare  = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.5" cy="4" r="1.8"/><path d="M1.5 10a3 3 0 0 1 6 0"/><circle cx="8.5" cy="4.5" r="1.4"/><path d="M8 7.2a2.6 2.6 0 0 1 2.8 2.8"/></svg>';
     const shareBtnHtml = (!window.COLLAB_ENABLED || isCollab || !window.electronAPI?.collab)
       ? ''
-      : `<button class="card-action card-share" onclick="shareProjectUI(event, '${safeId}')" title="원격으로 올리기 — 다른 사람을 초대해 같이 편집합니다">👥</button>`;
+      : `<button class="card-action card-share" onclick="shareProjectUI(event, '${safeId}')" title="원격으로 올리기 — 다른 사람을 초대해 같이 편집합니다">${cardIconShare}</button>`;
     // [T-A] 폴더로 이동 — 항상 뜬다.
     //   [R1] 기획(plan_*) 프로젝트는 main/folders.js isProjId 가 거른다(moved 0) ⇒ UI 에서 막는다: 버튼은 «보이되» 비활성 + 이유 툴팁.
     //     ⛔disabled 속성 금지 — 크로미움은 disabled 버튼에 hover 를 안 줘 title 툴팁이 안 뜬다. onclick 도 안 단다.
     const folderBtnHtml = !window.electronAPI?.folders ? ''
       : isPlanning
-        ? `<button type="button" class="card-action card-folder-move is-disabled" aria-disabled="true" title="기획 프로젝트는 아직 폴더에 넣을 수 없습니다">📁</button>`
-        : `<button class="card-action card-folder-move" onclick="openFolderMenuUI(event, '${safeId}')" title="폴더로 이동">📁</button>`;
+        ? `<button type="button" class="card-action card-folder-move is-disabled" aria-disabled="true" title="기획 프로젝트는 아직 폴더에 넣을 수 없습니다">${cardIconFolder}</button>`
+        : `<button class="card-action card-folder-move" onclick="openFolderMenuUI(event, '${safeId}')" title="폴더로 이동">${cardIconFolder}</button>`;
     card.innerHTML = `
       <div class="card-thumb">${thumbContent}</div>
       <div class="card-body">

@@ -8,6 +8,8 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { expectOneUndoStep } = require('./_history-step.js');
+/* ★기대 바뀜(현빈 13113 · comp2 580e244ba 말풍선 줄 패널 = Bubble 절 = Component · pos f41843736 · e186c9fc7 탭 규칙) — 줄 패널 칸(Typography 크기·Fill 글자색 스와치·hex)은 Component 탭 · 탭 줄 없는 패널(laurel·챗·비교·그리드)엔 아무 일 0 */
+const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
 
 async function setup(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -55,6 +57,7 @@ test('B3 줄 글자 크기(Typography · begin 앞 표본만) — 날 변화 뒤
   const pt = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, sel);
   let p = await pt('#bB .tb-bubble'); await page.mouse.click(p[0], p[1]); await page.waitForTimeout(150);
   p = await pt('#bB .ln-row[data-ln="1"]'); await page.mouse.click(p[0], p[1]); await page.waitForTimeout(200);
+  await rpTabIf(page, 'component');   // ★기대 바뀜(13113) — 버블 줄 패널 = Component
   await expect(page.locator('#grd-typo-size-number'), '전제 — 줄 Typography 크기 칸').toBeVisible();
   await page.evaluate(() => window.clearHistory?.());               // 바닥 = 줄 고른 지금
   await raw(page, 83);

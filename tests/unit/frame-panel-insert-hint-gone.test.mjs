@@ -18,10 +18,10 @@ const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../js/pr
 export function check(raw) {
   assert.ok(templateBalanced(raw), 'prop-frame.js 템플릿 균형이 깨졌다 — 주석 걷기를 못 믿는다');
   const code = stripCommentsTA(raw);
-  assert.ok(code.includes('showFrameProperties') && code.includes('ss-fullbleed-why'), '입력이 죽었다 — 코드 본문이 안 남았다');
+  assert.ok(code.includes('showFrameProperties') && code.includes('ss-fullbleed-toggle'), '입력이 죽었다 — 코드 본문이 안 남았다'); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   assert.equal(code.split('이 안으로 들어갑니다').length - 1, 0, '지운 프레임 삽입 안내가 prop-frame.js 코드에 다시 있다');
   const hints = code.split('class="prop-hint').length - 1;
-  assert.equal(hints, 1, `prop-frame.js 의 살아 있는 prop-hint 가 1 이어야 한다(옛 2 − 지운 1). 잰 값 ${hints}`);
+  assert.equal(hints, 0, `prop-frame.js 의 살아 있는 prop-hint 가 0 이어야 한다(옛 2 − 지운 1 − 전폭 사유 → 체크 title). 잰 값 ${hints}`); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
 }
 
 test('H1 프레임 패널 — 「…이 안으로 들어갑니다」 안내가 0건이고 prop-hint 는 정확히 1(전폭 사유만)', () => {

@@ -11,28 +11,48 @@
  * ⛔이 파일에는 색·px 리터럴 0 — 모양은 css/editor-props.css 「패널 절」 블록(var(--ui-*))만 (check-design-tokens.sh 하드게이트).
  */
 import { propPanel } from '../globals.js';
-import { escHtml } from './_helpers.js';
+import { escHtml, foldToggleHTML, wireFolds } from './_helpers.js';
 import { SECTION_ORDER, SECTION_TITLE, isValidSectionTitle, sectionOrderFor, sectionRank } from './_section-spec.js';
 
 /** 절 하나 등록. title 은 special 에 필수, 그 밖엔 SECTION_TITLE 기본(주면 같은 영어 Title Case 규칙으로 검사). */
-export function sec(key, html, { title, headTools = '', id } = {}) {
+/* 표준 «Selection Colors» 절 몸(공용 S14 · RPQA-G1-BUBBLE-01 · 탑 판정) — 블럭 고유 글 부위 색(여럿) = Fill 밖 이 절
+ *   (지디 A11 선례 = Figma Selection colors · A1 «글자색은 Fill 아님» · Typography 는 글 하나의 색) · 칸 = 부르는 쪽이 쓰던 색 칸 그대로(id·배선·저장 무변)
+ *   data-own = 판정기가 색 칸을 fill 로 읽지 않게(_section-spec.js 명시 덮어쓰기) · 쓰는 곳: prop-chat · prop-simple-card · 다음 = asks A11 인포카드 */
+/** rows = [{ label, html, title? }] → 절 몸 HTML. 부르는 쪽이 sec('selection', …) 로 감싼다 · 빈 rows = '' (절 안 그림). */
+/* 표준 꼴 갈래 자리(409 ⑩ⓐ · 지디) — 부르는 쪽이 { std: true } 를 넘긴 부품만 뿌리에 data-std-form 표(참 true 만) · 새 동작 0 · ③·④ 고침이 이 표 위에 얹는다 */
+const _frameStdMark = (std) => (std === true ? ' data-std-form=""' : '');
+export function selectionColorsSectionHTML(rows, { wrapStyle = '', std } = {}) {
+  if (!rows.length) return '';
+  return `<div data-own="selection"${_frameStdMark(std)}${wrapStyle ? ` style="${wrapStyle}"` : ''}>${rows.map(({ label, html, title }) => `
+      <div class="prop-color-row"${title ? ` title="${escHtml(title)}"` : ''}>
+        <span class="prop-label">${escHtml(label)}</span>
+        ${html}
+      </div>`).join('')}</div>`;
+}
+
+export function sec(key, html, { title, headTools = '', id, std, fold } = {}) {   // fold = 'open' | 'closed'(366 ⑯ 공용 접기 · 옵트인 · 안 넘기면 옛 바이트)
   if (!SECTION_ORDER.includes(key)) throw new Error(`[panel-frame] 모르는 절 key: ${key}`);
   const t = title ?? SECTION_TITLE[key];
   if (key === 'special' && !title) throw new Error('[panel-frame] special 절은 title 이 필수다');
   if (!isValidSectionTitle(t)) throw new Error(`[panel-frame] 절 제목 규칙 위반(영어 Title Case/약어 1~2단어 · 한글/괄호/기호 없음): ${t}`);
-  return { key, html: html ?? '', title: t, headTools, id };
+  html = html ?? '';
+  return { key, html, title: t, headTools, id, std: std === true, ...(fold === 'open' || fold === 'closed' ? { fold } : {}) };
 }
 
 /* ── 시안 v10(현빈 GO 261120 «다 넣어 시안대로») — 머리 둘을 줄인다 ───────────────────────────────
  *  Q2 Type 띠: kind 절은 머리 없이 블록 이름표 바로 아래 띠(이름표 상자 안). data-sec="kind" · id · 몸 id 는 그대로(배선·시험이 #id 로 잰다).
  *  Q1 Layout 묶음: size · layout · padding 은 머리 «Layout» 하나 아래 몸 여럿(패널 순서 그대로). 몸마다 data-sec(key) · 옛 몸 id 그대로.
  *    작은 제목 «Size» · «Padding» 은 둘 이상 묶일 때만 · layout 몸은 작은 제목 없음(시안 v10 실측 — PLAN «시안 v10 실측표»).
+ *    표준 Layout 부품 몸(data-part="layout")은 작은 제목 대신 부품 안 작은 라벨 줄(PLAN-appearance-layout-std-261124 §7-2 · L1).
  *  key · SECTION_ORDER · OWNERSHIP 은 안 바뀐다 — 게이트(tests/dom/_panel-sections.js)는 묶음 안 몸을 절 하나로 읽는다. */
 export const LAYOUT_GROUP = Object.freeze(['size', 'layout', 'padding']);
 const GROUP_SUB = Object.freeze({ size: 'Size', padding: 'Padding' });
+/* 표준 Layout 부품(_layout-section.js · L1)을 쓰는 몸은 FigCraft 작은 라벨 줄(Width | Height · Padding · Gap)을 제 안에 갖는다 → 작은 제목을 또 안 단다(몸 id·key 무변 · 옛 몸은 그대로) */
+const _ownsLabels = (html) => String(html).includes('data-part="layout"');
 
 /** 절 목록 → 패널 HTML(순수 함수 — 유닛 시험이 이걸 본다). */
 export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) {   // panel = _section-spec SECTION_ORDER_EXCEPT 의 이름(없으면 전역 순서)
+  sections = sections.filter((s) => s && typeof s === 'object');   // 0.9.13 현빈QA ⑰ — `조건 ? panelSec(…) : ''` 의 빈 칸('' · null)은 절이 아니다(옛: String(undefined) 가 거름을 지나 «undefined» 절을 그림)
   const order = sectionOrderFor(panel);
   const seen = new Set();
   for (const s of sections) {
@@ -65,10 +85,11 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
     if (LAYOUT_GROUP.includes(s.key)) {
       if (s !== group[0]) continue;
       const multi = group.length > 1;
+      const gFold = group.find((g) => g.fold)?.fold;   // 366 ⑯ — 묶음 머리 하나 = 접기 하나(몸 여럿을 같이)
       /* 겉 = 머리 하나(data-sec 없음 · data-sec-group) · 몸 = 옛 절 그대로의 .prop-section[data-sec](id · 몸 id · data-sec-state) — closest('.prop-section[data-sec]') 이 key 를 그대로 준다 */
       out.push(`
-    <div class="prop-section prop-sec-group" data-sec-group="${group.map((g) => g.key).join(' ')}"${ord} id="${s.id}-group">${head(s.id, SECTION_TITLE.layout, group.map((g) => g.headTools).join(''))}${group.map((g) => `
-      <div class="prop-section prop-sec-part" data-sec="${g.key}" data-sec-state="${g.stKey}" data-title="${g.title}"${ord} id="${g.id}">${multi && GROUP_SUB[g.key] ? `
+    <div class="prop-section prop-sec-group" data-sec-group="${group.map((g) => g.key).join(' ')}"${ord} id="${s.id}-group">${head(s.id, SECTION_TITLE.layout, group.map((g) => g.headTools).join('') + (gFold ? foldToggleHTML({ forId: `${s.id}-group`, title: SECTION_TITLE.layout, open: gFold === 'open' }) : ''))}${group.map((g) => `
+      <div class="prop-section prop-sec-part" data-sec="${g.key}" data-sec-state="${g.stKey}" data-title="${g.title}"${_frameStdMark(g.std)}${ord} id="${g.id}"${gFold === 'closed' ? ' hidden' : ''}>${multi && GROUP_SUB[g.key] && !_ownsLabels(g.html) ? `
       <div class="prop-sec-sub-row"><span class="prop-field-label prop-sec-sub">${GROUP_SUB[g.key]}</span></div>` : ''}
       <div class="prop-sec-body" id="${g.id}-body">${g.html}
       </div>
@@ -77,8 +98,8 @@ export function buildPanelHTML({ header = '', sections = [], panel = '' } = {}) 
       continue;
     }
     out.push(`
-    <div class="prop-section" data-sec="${s.key}" data-sec-state="${s.stKey}"${ord} id="${s.id}">${head(s.id, s.title, s.headTools)}
-      <div class="prop-sec-body" id="${s.id}-body">${s.html}
+    <div class="prop-section" data-sec="${s.key}" data-sec-state="${s.stKey}"${_frameStdMark(s.std)}${ord} id="${s.id}">${head(s.id, s.title, s.headTools + (s.fold ? foldToggleHTML({ forId: s.id, title: s.title, open: s.fold === 'open' }) : ''))}
+      <div class="prop-sec-body" id="${s.id}-body"${s.fold === 'closed' ? ' hidden' : ''}>${s.html}
       </div>
     </div>`);
   }
@@ -88,21 +109,101 @@ ${header}${band}
     </div>` : '') + out.join('');
 }
 
-/** 옛 «절을 연다» 문 — 표준 절은 이제 늘 펼쳐져 있어 할 일이 없다.
- *  shortcut: 부르는 곳(15곳 · effects-registry window 다리)을 그대로 두려고 빈 함수로 남긴다 — 그 줄들을 걷을 때 같이 지운다. */
-export function expandSection() {}
+/** «절을 연다» 문(부르는 곳 15곳 · effects-registry window 다리) — ★366 ⑯ 접기가 생긴 뒤 뜻 생김: 그 절(또는 그 절이 든 Layout 묶음)이 접혀 있으면 편다
+ *  · 토글을 누른 것과 같음(블럭 기억 Map 도 펼침 · 저장 0) · 펼친 절·접기 없는 절·없는 키 = 아무 일 없음 */
+export function expandSection(key) {
+  if (!key || typeof document === 'undefined') return;
+  for (const btn of document.querySelectorAll('[data-fold-for]')) {
+    if (btn.getAttribute('aria-expanded') === 'true') continue;
+    const box = document.getElementById(btn.dataset.foldFor);
+    if (box && (box.dataset.sec === key || box.querySelector(`[data-sec="${key}"]`))) btn.click();
+  }
+}
 if (typeof window !== 'undefined') window.expandPanelSection = expandSection;
 
 /** 패널을 그린다 — 동기. block 은 지금 그리는 대상(배선 코드가 이어서 쓴다 · 틀은 아직 안 읽는다). */
 /* 패널 그리기 세대 — 비동기 렌더러(showSectionProperties 의 await)가 «기다리는 사이 다른 패널이 그려졌나»를 잰다(U6 R9). */
 let _renderGen = 0;
 export const panelRenderGen = () => _renderGen;
-export function renderPanel(block, { header = '', sections = [], panel = '' } = {}) {
+/* ★366 P·L(현빈 12581 · 지디 · 탑 판정 ⑯) — 범위 패널만(옵트인 · 범위 밖 = 옛 바이트): Position 절 = 처음 접힘(position_v1.3) · Layout 묶음 = 머리 끝 접기 · 처음 펼침(layout_v1.20)
+ *  범위 = COMP_TAB_SCOPE 26(compTabInScope) — 갈래 끝 넷(23 선 · 24 화살표 · 34 간격 · 72 다중 선택)은 다음 커밋 · 이미 fold 를 넘긴 절은 그대로 */
+const STD_FOLD_366 = { position: 'open',   /* C7 v1.6(13259) 처음 펼침 */ size: 'open', layout: 'open', padding: 'open' };
+/* 표준 덤프(8910 58224a7) — Layout 묶음 접기가 «없는» 블럭: 26 다각형·69 벡터(머리 [슬라이드]만 · v1.23 lay-123) · 14~19 에셋·56 조커(표준 Layout 없음 = 판정 거리) */
+const LAYOUT_FOLD_SKIP = '.shape-block[data-shape-type="polygon"], .vector-block, .asset-block, .joker-block';
+const _withStdFolds = (sections, block) => {
+  const noLay = !!block?.matches?.(LAYOUT_FOLD_SKIP);
+  return sections.map((s) => (s && typeof s === 'object' && !s.fold && STD_FOLD_366[s.key] && !(noLay && s.key !== 'position') ? { ...s, fold: STD_FOLD_366[s.key] } : s));
+};
+export function renderPanel(block, { header = '', sections = [], panel = '', page = false } = {}) {
   _renderGen++;
+  if (compTabInScope(block, page) || std366InScope(block)) sections = _withStdFolds(sections, block);   // 범위 30 = 26 + 갈래 끝(23 선·24 화살표 · 34 간격·72 다중 = 표준 몫 없음/표준 카드뿐 = 손 0) · 탭 줄 범위는 그대로 26
   const tpl = blockTemplateSection(block, sections);
-  propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel });
+  const std = compTabInScope(block, page) && sections.some((s) => s && s.key === 'typography');   // ★366 갈래 T — 범위 블럭 + typography 절 = 표준 절 순서(옵트인 · 그 밖 옛 바이트)
+  propPanel.innerHTML = buildPanelHTML({ header, sections: tpl ? [...sections, tpl] : sections, panel: std && !/std$/.test(panel) ? (panel ? panel + '+std' : 'std') : panel });
+  if (propPanel.querySelector) { if (compTabInScope(block, page)) mountPanelTabs(block, sections); else if (propPanel.hasAttribute('data-rp-view')) propPanel.removeAttribute('data-rp-view'); }   // 유닛 vm 의 가짜 propPanel(innerHTML 만)엔 DOM 이 없다 · 범위 밖 = 409② 전 바이트 그대로
   if (tpl) wireBlockTemplate(block);
+  if (propPanel.querySelector) wireFolds(propPanel, block?.id || (page ? '__page' : ''));   // 366 ⑯ 공용 접기(fold 절 있을 때만 일함)
   return propPanel;
+}
+
+/* ── 우측 패널 Design / Component 탭 틀(STD-SECTION-SHARED-PARTS-01 ② · 지디 12455 · 꼴 = 시안 a1828b8 #comptab) ──────────
+ *  탭 줄 = 앱 .panel-tabs / .panel-tab(왼쪽 패널 탭과 같은 부품) · 블럭 이름표(.prop-block-label) 바로 아래.
+ *  Component 절 = content · kind · special:*(GIF · Layout Guide 빼고 — 12407 표준 절과 같은 이름 = Design).
+ *  그 절이 0 인 블럭 = Component 탭 흐림 · disabled · title 한 줄(현빈 12431 ⑦ (가)) · 몸통 글 0.
+ *  ★366 C 차례 5(③~⑥ · 7bc524c4c ② «틀만» 뒤): Component 몸 = 그 블럭 Component 절(제자리 · 보기만 가름 · css) · Design = 그 절 숨김 · 절·마크업·배선·저장 손 0.
+ *  ★탭 고름 저장 0(UI 만) — 같은 블럭을 다시 그리면 유지 · 블럭이 바뀌면 Design. */
+export const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';
+/* ★0.9.14 탭 줄 범위(지디 409② 판정 · 현빈 12490/12414 «Component 탭 있는 블럭은 0.9.14 에 안 넣음» · 12421 글·섹션·프레임·에셋·페이지 + 시안 Component 0)
+ *  = 75 상태 표(/tmp/탑-typo-comp-tab-table.md «0.9.14 범위 예» 26)와 같은 목록 — 범위 밖 블럭 = 탭 줄 0(409② 전 패널 그대로) · 목록은 여기 한 곳 */
+export const COMP_TAB_SCOPE = [
+  ['.text-block', '01~08 글 · 11 말풍선 · 13 라이너'], ['.icon-text-block', '10 아이콘텍스트'], ['.quote-block', '12 인용구'], ['.asset-block', '14~19 에셋'],
+  ['.shape-block[data-shape-type="polygon"]', '26 다각형'], ['.frame-block:not([data-buzz]):not([data-banner-preset])', '28 프레임(buzz 39 · banner 48 빼고)'],
+  ['.joker-block', '56 조커'], ['.vector-block', '69 벡터'], ['.section-block', '70 · 71 · 74 섹션'],
+];   // + 75 페이지 = renderPanel(null, { page: true })(prop-page.js)
+export const compTabInScope = (block, page = false) => (block ? COMP_TAB_SCOPE.some(([q]) => block.matches?.(q)) : !!page);
+/* 366 범위 30 = 탭 줄 26 + 23 선 · 24 화살표 · 34 간격 · 72 다중(갈래 끝 넷 · 탑 366 지시) — 표준 절 꼴(접기 등)만 이 목록 · 탭 줄은 위 26 그대로 */
+export const STD366_EXTRA = ['.shape-block[data-shape-type="line"]', '.shape-block[data-shape-type="arrow"]', '.gap-block'];
+export const std366InScope = (block) => compTabInScope(block) || STD366_EXTRA.some((q) => block?.matches?.(q));
+const _isCompKey = (s) => s.key === 'content' || s.key === 'kind' || (s.key === 'special' && s.title !== 'GIF' && s.title !== 'Layout Guide');
+/** 그 패널에 Component 절이 있나 — 틀이 그리는 절(빈 절 = 안 그림)만 센다. */
+export function panelHasComp(sections = []) {
+  return sections.some((s) => s && typeof s === 'object' && _isCompKey(s) && (String(s.html ?? '').trim() !== '' || String(s.headTools ?? '').trim() !== ''));
+}
+/** 탭 줄 HTML(순수) — tab = 'design' | 'component'. */
+export function panelTabsHTML(hasComp, tab = 'design') {
+  const b = (k, name, extra = '') => `<button type="button" class="panel-tab${tab === k ? ' active' : ''}" role="tab" data-rp-tab="${k}" aria-selected="${tab === k}"${extra}>${name}</button>`;
+  return `<div class="panel-tabs prop-panel-tabs" role="tablist">${b('design', 'Design')}${b('component', 'Component', hasComp ? '' : ` disabled aria-disabled="true" title="${COMP_NONE_WHY}"`)}</div>`;
+}
+let _tabBlock = null, _tab = 'design';
+let _tabPrev = null;   // 같은 틱 안 «다른 패널 거쳐 같은 블럭으로» 되돌아옴(⌘Z 복원 = deselect → 섹션 패널 → 그 블럭) = 다시 그림으로 침 · 틱 넘으면 걷음(T4 블럭 바꿈 = Design 그대로)
+function mountPanelTabs(block, sections) {
+  const has = panelHasComp(sections);
+  const tabKey = block?.id || block;   // 366 C 차례 5 · l4b M2 — 열쇠 = id(⌘Z 복원 = 새 요소 · 같은 id)
+  if (tabKey !== _tabBlock) {
+    const back = _tabPrev && _tabPrev.key === tabKey ? _tabPrev.tab : null;
+    if (!_tabPrev) { _tabPrev = { key: _tabBlock, tab: _tab }; setTimeout(() => { _tabPrev = null; }, 0); }
+    _tabBlock = tabKey; _tab = back || 'design';
+  }
+  if (!has) _tab = 'design';
+  const lab = propPanel.querySelector('.prop-block-label');
+  if (lab) lab.insertAdjacentHTML('afterend', panelTabsHTML(has, _tab)); else propPanel.insertAdjacentHTML('afterbegin', panelTabsHTML(has, _tab));
+  _setPanelTab(_tab);
+  propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) _setPanelTab(b.dataset.rpTab); }));   // 단추마다(패널 위임 0 · F6) — 그릴 때마다 새 단추
+}
+/** 탭 셈 다시(LINER-COMP-TAB-GREY-LATE-SECTION-01 · 지디 261205) — 그린 «뒤» 덧붙은 절(placeTextPanelSection · 13 라이너 Curve)까지 센다.
+ *  셈 = panelHasComp 한 곳(지금 패널 DOM 의 절 → 같은 {key, title, html} 꼴) · 탭 줄 없으면(범위 밖) 손 0 · 켬/끔은 단추 속성만(그릴 때 panelTabsHTML 과 같은 값) */
+export function refreshPanelTabs(panel = propPanel) {
+  const btn = panel?.querySelector?.('.prop-panel-tabs [data-rp-tab="component"]'); if (!btn) return;
+  const has = panelHasComp([...panel.querySelectorAll('.prop-section[data-sec]')].map((e) => ({ key: e.dataset.sec, title: e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim(), html: e.innerHTML })));
+  btn.disabled = !has;
+  if (has) { btn.removeAttribute('aria-disabled'); btn.removeAttribute('title'); } else { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('title', COMP_NONE_WHY); if (_tab === 'component') _setPanelTab('design'); }
+}
+if (typeof window !== 'undefined') window.refreshPanelTabs = refreshPanelTabs;   // 클래식·증강 길(placeTextPanelSection)이 이름 import 없이 부름
+function _setPanelTab(k) {
+  _tab = k;
+  propPanel.querySelectorAll('.prop-panel-tabs [data-rp-tab]').forEach((b) => { const on = b.dataset.rpTab === k; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+  /* ★366 C 차례 5 — Component 몸 = 그 블럭 Component 절 제자리(빈 .prop-comp-body 걷음 · 절 옮김 0) · 보기 가름 = css editor-props.css panel-frame 블록(Component 보기 = Component 절만 · Design = 그 절 숨김) */
+  if (k === 'component') propPanel.setAttribute('data-rp-view', 'component'); else propPanel.removeAttribute('data-rp-view');
 }
 
 /* ── Q37(시안 v10 «제안» 꼴 · 현빈 GO 261120) — 블록 저장을 «Template» 절로 ────────────────────────────
@@ -110,8 +211,8 @@ export function renderPanel(block, { header = '', sections = [], panel = '' } = 
  *  ★저장 길 = 우클릭 «블록 템플릿으로 저장»(index.html #bcm-name-row → block-factory.js nameConfirm)과 같은 window.saveBlockAsTemplate
  *    (js/panels/template-system.js) — 새 저장 경로 0. 폴더 목록도 같은 listTemplateFolders(.., '블록').
  *  ★한 패널에 Template 절 하나: 패널이 이미 template 절을 내면(프레임 «컴포넌트로 저장» · QA 티켓) 안 붙인다. 섹션은 블럭 아님. */
-const _P8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M6 2v8M2 6h8"/></svg>';
-const _M8 = '<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 12 12" width="12"><path d="M2 6h8"/></svg>';
+const _P8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // ★현빈 12777(탑 ③) — 머리 여닫이 그림 = 셰브론(접힘 아래 · 펼침 위 · prop-grid _GRD_FOLD_DN/UP · _helpers _FOLD_P/M 와 같은 바이트)
+const _M8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';
 export function blockTemplateSection(block, sections = []) {
   const sel = typeof window !== 'undefined' ? window.SECTION_BLOCK_TYPE_SEL : '';
   if (!sel || !block?.matches?.(sel) || sections.some((x) => x.key === 'template')) return null;

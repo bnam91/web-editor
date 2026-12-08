@@ -107,47 +107,12 @@ export function renderColorVarChips(container, { activeName = null } = {}) {
 export function wireColorVarChips({ container, getActiveName, onPick, getFallbackHex } = {}) {
   if (!container) return null;
 
-  /* 최근 줄 = 컨테이너 «바로 아래 형제». VAR 줄(container)이 변수 0개로 숨어도 이 줄은 따로 보인다(결정 ⑥). */
-  let recentRow = container.nextElementSibling;
-  if (!recentRow || !recentRow.classList.contains('cv-recent-row')) {
-    recentRow = document.createElement('div');
-    recentRow.className = 'cv-chips cv-recent-row';
-    recentRow.hidden = true;
-    container.insertAdjacentElement('afterend', recentRow);
-  }
+  /* ★373(현빈 12173④·12175 · 0.9.14_t10) — 「최근」 줄은 패널 본체에서 걷고 색 고르개 맨 아래 견본 줄(▾ 최근 사용색 · 최대 6)로 옮겼다(color-picker.js _renderSwatches).
+     ⛔여기서 다시 붙이지 마라 — 두 자리에 같은 목록이 서면 현빈 12173④ 「컬러칩 패널 안으로」 와 어긋난다. */
   const refresh = () => {
     const active = (() => { try { return getActiveName?.() ?? null; } catch { return null; } })();
     renderColorVarChips(container, { activeName: active });
-    renderRecentColorChips(recentRow);
   };
-  // 최근 칩 클릭 → «고정 hex» 그대로(이름 없이). 소비자 onPick 은 첫 인자를 그대로 색으로 쓴다(var() 이든 #hex 든).
-  recentRow.addEventListener('click', (e) => {
-    const chip = e.target.closest('.cv-chip.recent');
-    if (!chip) return;
-    e.preventDefault();
-    const hex = chip.dataset.cvRecent;
-    try { onPick?.(hex, null, hex); } catch (err) { console.warn('[cv-chips] recent onPick failed', err); }
-    refresh();
-  });
-  // 우클릭 → 「변수로 만들기」 — 디자인시스템 탭과 «같은» 인라인 이름 폼(var-add-form) 재사용. 새 UI 없음.
-  recentRow.addEventListener('contextmenu', (e) => {
-    const chip = e.target.closest('.cv-chip.recent');
-    if (!chip) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const hex = chip.dataset.cvRecent;
-    window.DesignSystem?.openInlineNameForm?.(recentRow, {
-      id: 'cv-recent-var', placeholder: `변수 이름 (${hex})`, submitLabel: '변수로',
-      onSubmit: (raw) => {
-        const name = (raw || '').trim();
-        if (!name) { window.showToast?.('변수명을 입력하세요'); return false; }
-        if (Object.prototype.hasOwnProperty.call(getColorVars(), name)) { window.showToast?.(`'${name}' 변수가 이미 있어요`); return false; }
-        window.DesignSystem?.setColorVar?.(name, hex);   // → colorvars-changed → VAR 줄 다시 그림
-        return true;
-      },
-    });
-  });
-
   // 칩 클릭 → var() 바인딩 요청
   container.addEventListener('click', (e) => {
     const chip = e.target.closest('.cv-chip');
@@ -176,7 +141,6 @@ export function wireColorVarChips({ container, getActiveName, onPick, getFallbac
     document.removeEventListener('colorhistory-changed', window.__cvChipsChanged);
   }
   window.__cvChipsChanged = _onChanged;
-  document.addEventListener('colorhistory-changed', _onChanged);   // 최근 색이 쌓이면 최근 줄 갱신(같은 단일 슬롯)
 
   refresh();
   return { refresh };

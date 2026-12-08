@@ -1,0 +1,4 @@
+{
+  "machine": "hyeonbin-ui-MacBook-Pro.local",
+  "_how": "card-unify-golden 픽셀 기준판을 뜬 기계(os.hostname). 이 기계에서만 C0 픽셀 단언 · 다른 기계 = n·colors 적기만(지디 261202 ①). CARD_GOLDEN=update 가 다시 쓴다. 이 값 = srv-ts 의 hostname(쟝 261202 ssh 로 읽음) — 기준판(b82525b59 «srv 단발»)을 뜬 기계와 같은지는 대성 srv C0 한 판으로 확인."
+}

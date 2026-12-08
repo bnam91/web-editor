@@ -40,7 +40,7 @@ const blur = (page) => page.evaluate(() => document.activeElement?.blur?.());
 
 test('F0 새 그리드 — 「행 높이」 는 기본 접힘', async ({ page }) => {
   const s = await scene(page);
-  await expect(page.locator('#grd-rowh-toggle')).toContainText('행 높이 (3행)');
+  await expect(page.locator('.prop-row:has(> #grd-rowh-toggle)')).toContainText(/Row height\s*3행/);   // 기대 바뀜(343 · 지디 판정 ①) — 옛 «행 높이 (3행)» 꺾쇠 머리 → 세 칸 머리
   expect(await bodyDisplay(page)).toBe('none');
   expect(s.errs, s.errs.join(' | ')).toEqual([]);
 });

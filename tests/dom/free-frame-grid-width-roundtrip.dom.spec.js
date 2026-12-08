@@ -7,7 +7,7 @@
  * 하네스 = bootApp. 배율 100% 를 첫 전제로 단언한다.
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" id="sR" data-section="1" data-name="sR"><div class="section-hitzone"></div><div class="section-inner" id="innerR">
   <div class="gap-block" data-type="gap" style="height:20px"></div>
@@ -49,13 +49,13 @@ const st = (page, id) => page.evaluate((id) => {
            secW: (() => { const i = document.getElementById('innerR'), cs = getComputedStyle(i); return i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); })(),
            css: g.style.width, gap: g.dataset.gap };
 }, id);
-const center = (page, sel) => page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r]; }, sel);
+const center = (page, sel) => waitStableRect(page, sel).then((r) => [r.left + r.width / 2, r.top + r.height / 2, r]);
 
 /* 섹션 흐름 → 프레임: HTML5 끌어넣기(진짜 마우스) */
 async function dropInto(page, id, frId) {
   await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock?.(id); }, id);
-  const s = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + 40, r.top + r.height / 2]; }, id);
-  const d = await page.evaluate((f) => { const r = document.getElementById(f).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height - 30]; }, frId);
+  const s = await waitStableRect(page, '#' + id).then((r) => [r.left + 40, r.top + r.height / 2]);
+  const d = await waitStableRect(page, '#' + frId).then((r) => [r.left + r.width / 2, r.top + r.height - 30]);
   await page.mouse.move(s[0], s[1]); await page.mouse.down();
   for (let i = 1; i <= 16; i++) await page.mouse.move(s[0] + (d[0] - s[0]) * i / 16, s[1] + (d[1] - s[1]) * i / 16);
   await page.waitForTimeout(100); await page.mouse.up(); await page.waitForTimeout(350);
@@ -64,7 +64,7 @@ async function dropInto(page, id, frId) {
 async function dragOut(page, id) {
   await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock?.(id); }, id);
   await page.waitForTimeout(80);
-  const s = await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left + 40, r.top + r.height / 2]; }, id);
+  const s = await waitStableRect(page, '#' + id).then((r) => [r.left + 40, r.top + r.height / 2]);
   const [tx, ty] = await center(page, '#tailGap');
   await page.mouse.move(s[0], s[1]); await page.mouse.down();
   for (let i = 1; i <= 20; i++) await page.mouse.move(s[0] + (tx - s[0]) * i / 20, s[1] + (ty - s[1]) * i / 20);
