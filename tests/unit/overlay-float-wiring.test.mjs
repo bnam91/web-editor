@@ -228,7 +228,9 @@ test('T10 ★아이콘 패널이 공용 토글·X/Y 를 부르고, 떠 있으면
   assert.ok(icon.length > 500, '전제 — prop-iconify.js 를 읽었다');
   // 정적 import 가 아니라 window 로 부른다(unit 하네스 축소 복사 때문 — prop-grid 선례)
   assert.match(icon, /overlayToggleBtnHTML\?\.\(\s*\{\s*id:\s*'icn-float-toggle'|positionHeadToolsHTML\(\s*\{[^}]*ialId:\s*'icn-float-toggle'/, '아이콘 패널에 icn-float-toggle 이 없다'); /* 2026-11-24 기대 바뀜 — 표준 Position P3b: 부품 positionHeadToolsHTML({ ialId }) · positionSectionHTML({ prefix }) 도 같은 SSOT(안에서 overlayToggleBtnHTML·floatPositionRowHTML) */
-  assert.match(icon, /floatPositionRowHTML\?\.\(\s*\{\s*prefix:\s*'icn'/, "아이콘 패널에 floatPositionRowHTML(prefix 'icn') 이 없다");
+  /* ★기대 바뀜(C8 B · 현빈 13073 P1 · 13320 · pos): 아이콘 Position = 공용 부품 positionSectionHTML({ prefix: 'icn' })(안에서 floatPositionRowHTML · 흐름 정렬·X/Y 활성 · 회전 줄) — 옛 «floatPositionRowHTML?.({ prefix: 'icn'» 직접 부름 걷힘 */
+  assert.match(icon, /positionSectionHTML\(\s*\{\s*prefix:\s*'icn'/, "아이콘 패널에 positionSectionHTML(prefix 'icn') 이 없다");
+  assert.doesNotMatch(icon, /floatPositionRowHTML\?\.\(\s*\{\s*prefix:\s*'icn'/, '아이콘 패널이 옛 floatPositionRowHTML 직접 부름을 남겼다');
   assert.match(icon, /wireFloatToggle\?\.\(\s*\{[^}]*buttonId:\s*'icn-float-toggle'/, '아이콘 패널이 wireFloatToggle 을 안 부른다');
   assert.match(icon, /wireFloatPosition\?\.\(\s*\{[^}]*xId:\s*'icn-x-number'/, '아이콘 패널이 wireFloatPosition 을 안 부른다');
   assert.match(icon, /block\.dataset\.align && block\.dataset\.overlayBlock !== 'true'\)\s*applyAlign/,
