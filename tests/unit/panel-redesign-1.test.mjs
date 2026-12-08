@@ -100,8 +100,9 @@ test('R4 sectionOrderFor(text) = layout 이 size 바로 앞 · 다른 패널 그
   const html = loadTextTemplate().buildTextPropsHtml(GOLDEN_STATE);
   /* ★기대 바뀜(Q1 · 현빈 GO 261120) — 셋은 «Layout» 머리 하나 아래 몸(순서 layout → size → padding) */
   const secs = [...html.matchAll(/ data-sec="([a-z]+)"/g)].map((m) => m[1]).filter((k) => ['position', 'size', 'layout', 'padding'].includes(k));
-  assert.deepEqual(secs, ['position', 'layout', 'size', 'padding']);
-  assert.match(html, /data-sec-group="layout size padding" data-order="text"[\s\S]*?data-sec="layout"[^>]*id="psec-layout">[\s\S]*?id="txt-align-group"/, '★가로 정렬이 Layout 몸에 없다');
+  /* ★기대 바뀜(C8 A · comp3 aa102ca03 · 현빈 13073 L1 · 12601 R8): 366 범위 밖 글도 «Text align» = Typography 끝 · 범위 밖 글 Layout 절 없어짐 — 산출 순서 Position → Size → Padding · 정렬 = Typography(sectionOrderFor 정본 단언은 위 그대로) */
+  assert.deepEqual(secs, ['position', 'size', 'padding']);
+  assert.match(html, /data-sec="typography"[\s\S]*?id="txt-align-group"/, '★가로 정렬이 Typography 에 없다');
 });
 
 /* ⑫ 타입 12칸 두 줄 · Quote 도 같은 묶음 · 칸마다 네 테두리. 양성대조: CSS 의 #txt-kind-group 칸 규칙을 지우면 빨강 */

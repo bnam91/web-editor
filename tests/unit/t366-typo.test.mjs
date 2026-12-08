@@ -30,8 +30,10 @@ test('S2 Typography 머리 끝 공용 접기 토글 — 처음 열림', () => {
 });
 test('S3 옵트인 — std366 없으면 옛 꼴(정렬 Layout · 접기 0)', () => {
   const html = loadTextTemplate().buildTextPropsHtml(GOLDEN_STATE);
-  assert.match(secOf(html, 'layout'), /id="txt-align-group"/);
-  assert.doesNotMatch(html, /data-typo-align|data-fold-for="psec-typography"/);
+  /* ★기대 바뀜(C8 A · comp3 aa102ca03 · 현빈 13073 L1 · 12601 R8): 366 범위 밖 글도 «Text align» = Typography 끝 · 범위 밖 글 Layout 절 없어짐 — 옵트인 뜻 = 접기 토글만 범위(접기 0 그대로) */
+  assert.equal(secOf(html, 'layout'), '', '★범위 밖 글 Layout 절이 남았다');
+  assert.match(secOf(html, 'typography'), /id="txt-align-group"/, '★범위 밖 글 정렬이 Typography 에 없다');
+  assert.doesNotMatch(html, /data-fold-for="psec-typography"/);
 });
 test('S4 prop-text.js — 범위 블럭만 std366', () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-text.js'), 'utf8');
