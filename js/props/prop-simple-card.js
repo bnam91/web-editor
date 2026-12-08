@@ -16,6 +16,7 @@ import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillHiddenOf, setF
 import { CVB_H_MIN, CVB_H_MAX } from '../blocks/card-limits.js';   // #cvb-h min/max = updateCanvasBlock 의 자
 
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout(C2)
+import { buildTypographySectionHtml } from './_typo-section.js';   // C7 13320 — 표준 Typography 공용(크기 칸만)
 import { positionHeadToolsHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
 
 // ② 카드 텍스트 입력칸 펼침 상태 — 블록별 «펼친 카드 인덱스» 집합.
@@ -403,6 +404,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `텍스트 <span class="cvb-c
           </button>
         </div>
       </div>   <!-- ★327(지디·탑 261201) — 이미지 모양 = Content 절(카드 목록 아래 · 옛 자리 Appearance 슬롯) · data-img-shape·id 무변 -->
+      <div class="cvb-text-area-dim" style="${_taDim}">${layoutSlotNumberHTML({ id: 'cvb-desc-number', label: '설명 크기', value: descSize, min: 10, max: 40 })}</div>   <!-- ★C7 13320·13073 T1 — 둘째 글 크기(설명) = Component · 숫자칸 id·범위·키 descSize 무변 -->
 `),
       /* ★표준 Layout(C2) — W/H = 부품 한 줄(+비율 사슬 기본 끔) · 옛 슬라이더(이미지 비율·아이콘 크기·오버레이 높이/너비·세로 위치·Gap·좌우패딩) 걷음 → 블럭 슬롯·간격·패딩(좌우만) · 숫자 칸 id·범위·저장 키 무변 */
       sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },
@@ -502,18 +504,15 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'cvb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'cvb' }) }),
+      /* ★C7 13320(현빈 · 지디) — Typography = 공용 buildTypographySectionHtml 를 «쓰는 칸만»(크기 하나 · 렌더러가 dataset titleSize 만 읽음) · 숫자칸 id cvb-title-number 그대로(공용 id <p>-size-number → 옛 id 로) · 슬라이더 줄·배선 걷음(std128 «슬라이더 0» · 키 무변) · 둘째 크기(설명) = Component Content 끝(13073 T1) */
       sec('typography', `
       <div class="cvb-text-area-dim" style="${_taDim}">
-      <div class="prop-row">
-        <span class="prop-label">제목 크기</span>
-        <input type="range" class="prop-slider" id="cvb-title-slider" min="12" max="80" step="1" value="${titleSize}">
-        <input type="number" class="prop-number" id="cvb-title-number" min="12" max="80" value="${titleSize}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">설명 크기</span>
-        <input type="range" class="prop-slider" id="cvb-desc-slider" min="10" max="40" step="1" value="${descSize}">
-        <input type="number" class="prop-number" id="cvb-desc-number" min="10" max="40" value="${descSize}">
-      </div>
+      <span class="prop-field-label">제목</span>${buildTypographySectionHtml({
+        p: 'cvb-title', bare: true, size: titleSize, sizeMin: 12, sizeMax: 80,
+        showFont: false, showWeight: false, showStyleGroup: false,
+        showLetterSpacing: false, showLineHeight: false, showHighlight: false,
+        omitHidden: true,
+      }).replace('id="cvb-title-size-number"', 'id="cvb-title-number"')}
       </div>`),
       sec('fill', `
       <div class="prop-color-row">
@@ -1145,30 +1144,24 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   bindTextColor('cvb-desc-color-pick',  'cvb-desc-color-hex',  'descColor');
 
   // ── 제목 크기 ────────────────────────────────────────────────────────────────
-  const titleSlider = document.getElementById('cvb-title-slider');
   const titleNumber = document.getElementById('cvb-title-number');
   const applyTitleSize = v => {
     v = Math.min(80, Math.max(12, v));
     block.dataset.titleSize = v;
     window.renderCanvas(block);
-    titleSlider.value = v; titleNumber.value = v;
+    titleNumber.value = v;
   };
-  titleSlider.addEventListener('input',  () => applyTitleSize(parseInt(titleSlider.value)));
-  titleNumber.addEventListener('change', () => { applyTitleSize(parseInt(titleNumber.value)); window.pushHistory?.(); });
-  titleSlider.addEventListener('change', () => window.pushHistory?.());
+  titleNumber.addEventListener('change', () => { applyTitleSize(parseInt(titleNumber.value)); window.pushHistory?.(); });   // C7 13320 — 슬라이더 걷음(숫자칸 · 키 titleSize 무변)
 
   // ── 설명 크기 ────────────────────────────────────────────────────────────────
-  const descSlider = document.getElementById('cvb-desc-slider');
   const descNumber = document.getElementById('cvb-desc-number');
   const applyDescSize = v => {
     v = Math.min(40, Math.max(10, v));
     block.dataset.descSize = v;
     window.renderCanvas(block);
-    descSlider.value = v; descNumber.value = v;
+    descNumber.value = v;
   };
-  descSlider.addEventListener('input',  () => applyDescSize(parseInt(descSlider.value)));
-  descNumber.addEventListener('change', () => { applyDescSize(parseInt(descNumber.value)); window.pushHistory?.(); });
-  descSlider.addEventListener('change', () => window.pushHistory?.());
+  descNumber?.addEventListener('change', () => { applyDescSize(parseInt(descNumber.value)); window.pushHistory?.(); });   // C7 13320 — 둘째 크기 = Component Content · 슬라이더 걷음(키 descSize 무변)
 
   // ── 텍스트 세로위치 (px, 기존 padding 위에 가산) ─────────────────────────────
   wireLayoutSection({ w: { numberId: 'cvb-tvoffset-number', max: 100, apply: cvbSet('textVOffset') } });
