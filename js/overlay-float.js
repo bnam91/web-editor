@@ -1322,6 +1322,7 @@ function _alignTextOf(tb, align) {
   const c = tb.querySelector('[contenteditable]') || tb.querySelector(_TXT_SEL); if (!c) return;
   if (c.classList.contains('tb-label')) tb.style.textAlign = align; else window.applyTextAlignToBlock?.(tb, c, align);
 }
+if (typeof window !== 'undefined') window.__alignTextOf = _alignTextOf;   // 대성 T9 — 같은 함수 밖 문(옛 부름 그대로)
 const _INNER_TARGET = { frame: { l: '#ss-align-left', c: '#ss-align-hcenter', r: '#ss-align-right', t: '#ss-align-top', m: '#ss-align-vcenter', b: '#ss-align-bottom' },
   grid: { l: '#grd-halign-group [data-ha="left"]', c: '#grd-halign-group [data-ha="center"]', r: '#grd-halign-group [data-ha="right"]', t: '#grd-valign-group [data-va="top"]', m: '#grd-valign-group [data-va="middle"]', b: '#grd-valign-group [data-va="bottom"]' } };
 if (typeof document !== 'undefined') {

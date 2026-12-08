@@ -365,7 +365,7 @@ export function alignBtn(family, key, o = {}) {
 const ALIGN_TEXT_CHAIN_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7 7 5M4.2 5.6 3 6.8a1.7 1.7 0 0 0 2.4 2.4L6.6 8M7.8 6.4 9 5.2A1.7 1.7 0 0 0 6.6 2.8L5.4 4"/></svg>';
 export const ALIGN_TEXT_CHAIN = { on: true };
 if (typeof window !== 'undefined') window.ALIGN_TEXT_CHAIN = ALIGN_TEXT_CHAIN;   // overlay-float 위임이 읽고 씀(그 파일은 window 로)
-function _alignTextChainHTML() {
+export function _alignTextChainHTML() {   // 대성 T8 — 밖에서도 같은 바이트(이름·출력 무변)
   const on = ALIGN_TEXT_CHAIN.on;
   return `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" data-align-text-chain aria-pressed="${on}" aria-label="글자 정렬도 같이" title="글자 정렬도 같이 — 켜면 가로 정렬(왼 · 가운데 · 오른)을 누를 때 글 블럭의 Text alignment 도 같이 · 세로는 따로">${ALIGN_TEXT_CHAIN_ICON}</button>`;
 }
@@ -552,7 +552,7 @@ function _kindMenuHTML(shown, kinds) {
 /* ★현빈 12777(지디 · 탑) — 공용 접기 그림 = 셰브론(8910 MKPART.fold = 그리드 피커 v1.1 · prop-grid.js _GRD_FOLD_DN/UP 와 같은 바이트) · 접힘 = 아래 · 펼침 = 위 · 옛 ＋/− 걷음(Stroke·Effects «더하기 ＋» 는 더하기라 손 0) */
 const _FOLD_P = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // 접힘(펼치기) = 아래
 const _FOLD_M = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';   // 펼침(접기) = 위
-const _foldTip = (title, open) => `${title} ${open ? '접기' : '펼치기'}`;
+const _foldTip = (title, open) => `${title ? title + ' ' : ''}${open ? '접기' : '펼치기'}`;   // 빈 제목(새 그리드 M1 Grid picker 접기 끝 슬롯) = «접기»/«펼치기»만 · 제목 있으면 옛 바이트
 export function foldToggleHTML({ forId, title, open }) {
   const t = escHtml(_foldTip(title, open));
   return `<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="${escHtml(forId)}" data-fold-title="${escHtml(title)}" aria-expanded="${open ? 'true' : 'false'}" aria-label="${t}" title="${t}">${open ? _FOLD_M : _FOLD_P}</button>`;
