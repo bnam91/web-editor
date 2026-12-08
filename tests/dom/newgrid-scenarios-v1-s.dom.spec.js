@@ -496,7 +496,9 @@ test('S5 행 추가하며 채우기 — 2×1 [+] 행 ×4 → 칸마다 글 → �
   expect(rowGaps(bx).map((v) => Math.abs(v - NEW_GAP) <= 1), `S5 행 사이 ${JSON.stringify(rowGaps(bx))}`).toEqual([true, true, true, true]);
   const cells = await cellsOf(page, host);
   for (const k of cells) await fillCell(page, k.id, `${k.gr + 1}행 ${k.gc + 1}열`);
-  const got = await page.evaluate((ids) => ids.map((id) => [...document.getElementById(id).querySelectorAll('.text-block [class^="tb-"]')].map((t) => t.textContent.trim()).join('|')), cells.map((k) => k.id));
+  /* 아이맥 I75 진단(대성 · /tmp/ds-I75-diag/diag.txt): 마지막 칸 글이 «고른 채»라 고름 손잡이 tb-rotate-* 4 가 [class^=tb-] 에 같이 세져 «5행 2열||||» — 앱 결함 아님 · 시험 셈 탓
+     → 셈 = 글 칸만(tb-rotate 손잡이 뺌) · 단언 뜻 그대로(칸 10 다 글) */
+  const got = await page.evaluate((ids) => ids.map((id) => [...document.getElementById(id).querySelectorAll('.text-block [class^="tb-"]:not([class*="tb-rotate"])')].map((t) => t.textContent.trim()).join('|')), cells.map((k) => k.id));
   expect(got, 'S5 칸 10 다 글').toEqual(cells.map((k) => `${k.gr + 1}행 ${k.gc + 1}열`));
   bx = await cellBoxes(page, host);
   expect(rowGaps(bx).map((v) => Math.abs(v - NEW_GAP) <= 1), `S5 채운 뒤 행 사이 그대로 ${JSON.stringify(rowGaps(bx))}`).toEqual([true, true, true, true]);
