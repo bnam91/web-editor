@@ -8,7 +8,7 @@ import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
 import { panelRenderedPx } from './_panel-rendered.js';
 import { layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
 import { buildTypographySectionHtml } from './_typo-section.js';   // C7 13320 — 표준 Typography 공용(크기 칸만)
-import { positionHeadToolsHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
+import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 import { showTableCellProperties } from './prop-table-cell.js';   // 0.9.14 표 S4 — 고른 칸 패널
 
@@ -445,7 +445,7 @@ export function showTableProperties(block) {
     }),
     sections: [
       /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — Position 절 머리 = 공용 IAL 단추(툴팁 = 공용 IAL_TITLE · 제 글 0) · 떠 있으면 공용 X/Y(floatPositionRowHTML) · 공용 부품은 부르기만 */
-      sec('position', window.floatPositionRowHTML?.({ prefix: 'tbl', posEl: block }) || '', { headTools: positionHeadToolsHTML({ prefix: 'tbl', ialId: 'tbl-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
+      sec('position', positionSectionHTML({ prefix: 'tbl', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'tbl', ialId: 'tbl-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('kind', `
       <div class="prop-row">
         <span class="prop-label">테마</span>

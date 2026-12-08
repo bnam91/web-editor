@@ -1,6 +1,7 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, discSecOpen, discSecToggle, disclosureChevronHtml, overlayToggleBtnHTML } from './_helpers.js';
-import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
+import { blockHeaderHTML, discSecOpen, discSecToggle, disclosureChevronHtml } from './_helpers.js';
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // C8 13073 P1 — 표준 Position 공용(몸·머리)
+import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML, fillKindOfCss } from './_fill-section.js';
@@ -125,7 +126,7 @@ export function showLaurelProperties(block) {
       id: block.id,
     }),
     sections: [
-      sec('position', floatPositionRowHTML({ prefix: 'lrl', posEl: block }), { headTools: overlayToggleBtnHTML({ id: 'lrl-float-toggle', active: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
+      sec('position', positionSectionHTML({ prefix: 'lrl', posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'lrl-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('content', `
       <div id="lrl-cells-container">${cellsHtml}</div>
 `),
