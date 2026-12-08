@@ -265,16 +265,22 @@ let _leavingSelection = null;
 let _leavingUnfold = null;
 const _unfoldedSlideId = () => (typeof document !== 'undefined' && document.querySelector?.('#canvas .slide-block.sld-unfold')?.id) || null;
 
+/* ★C8b ⓑ(미카사 130 버블 · 131 PARITY 79 새 그리드 · 133 478 옛 그리드 · 지디 «공용 한 곳») — ⌘Z = «되돌리는 그 동작» 때의 고름(떠나는 칸 · push-after 라 그 동작 «뒤» 찍힘)이 먼저.
+   옛: 돌아가는 칸 고름이 이김 → 그 칸이 «앞 동작» 때 다른 블럭(아이콘·2번 글)을 고른 채 찍혔으면 ⌘Z 뒤 고름이 그리로 튀고 그리드 활성 줄(머리띠)도 풀림.
+   차례 = 떠나는 칸 → 돌아가는 칸(0920b 지운 블럭 ⌘Z = 지운 그 블럭 · 떠나는 칸 고름이 없거나 복원 캔버스에 없을 때) → 누른 순간(228). undo 만 채움(redo 는 갈 칸 = 그 동작 뒤라 옛 그대로). */
+let _undoActionSel = null;
 function _restoreSelection(snapSel) {
   const unf = _leavingUnfold; _leavingUnfold = null;
   try { const b = unf && document.getElementById(unf); if (b && b.closest('#canvas')) window.unfoldSlide?.(b, true); } catch (e) { console.warn('[history] 펼침 복원 실패:', e); }
   try {
     const fallback = _leavingSelection; _leavingSelection = null;
-    const own = snapSel && Array.isArray(snapSel.blockIds) ? snapSel.blockIds : null;
-    const ids = own || (fallback && Array.isArray(fallback.blockIds) ? fallback.blockIds : null);
-    const src = own ? snapSel : fallback;   // ids 를 준 쪽(그리드 활성 줄 주소도 그쪽 것)
-    if (!ids || ids.length !== 1) return;
+    const act = _undoActionSel; _undoActionSel = null;
     const canvas = document.getElementById('canvas');
+    const one = (x) => (x && Array.isArray(x.blockIds) && x.blockIds.length === 1 ? x : null);
+    const live = (x) => { const e = one(x) && document.getElementById(x.blockIds[0]); return !!(e && canvas && canvas.contains(e)); };
+    const src = [act, snapSel, fallback].find(live) || one(snapSel) || one(fallback);   // ids 를 준 쪽(그리드 활성 줄 주소도 그쪽 것)
+    const ids = src ? src.blockIds : null;
+    if (!ids || ids.length !== 1) return;
     const el = document.getElementById(ids[0]);
     if (!el || !canvas || !canvas.contains(el)) return;       // 복원된 캔버스에 실제로 있을 때만
     /* «선택+핸들+패널»을 자기가 한 벌로 처리하는 타입은 그 진입점에 통째로 맡긴다.
@@ -705,7 +711,7 @@ function restoreSnapshotScoped(fromSnap, toSnap, laterSnap) {
   }
 }
 
-function _undoRefused(e, msg = SAN_UNDO_REFUSED) { console.warn(e?.message, e?.cause); window.showToast?.(msg); _updateUndoRedoBtns(); }
+function _undoRefused(e, msg = SAN_UNDO_REFUSED) { _undoActionSel = null; console.warn(e?.message, e?.cause); window.showToast?.(msg); _updateUndoRedoBtns(); }
 
 function undo() {
   /* 라이브 상태(tip)가 스택에 없으면 먼저 적재 — 없으면 첫 undo 가 마지막 액션 이후
@@ -738,6 +744,7 @@ function undo() {
   try { window.closeGoyaColorPicker?.(); } catch (_) {}
   // 떠나는 snap의 onUndo (예: 스크래치 복원) — 캔버스 복원 *후* 실행해서 DOM 안정 상태에서 처리
   const leavingSnap = historyStack[historyPos];
+  _undoActionSel = leavingSnap?.selection || null;   // ★C8b ⓑ — 되돌리는 동작 때의 고름(_restoreSelection 이 먼저 봄 · 한 번 쓰고 비움)
   historyPos--;
   const targetSnap = historyStack[historyPos];
   // ★스코프 경로: from=leavingSnap(S[n]), to=targetSnap(S[n-1]). remoteKeys 는 «나중» 항목
@@ -829,6 +836,7 @@ function _restampRestored() {
 }
 
 function redo() {
+  _undoActionSel = null;   // C8b ⓑ — undo 몫(거절로 안 쓰인 것)이 redo 고름에 안 새게
   if (historyPos >= historyStack.length - 1) return;
   _leavingSelection = _captureSelection();   // ★228 — undo 와 대칭
   _leavingUnfold = _unfoldedSlideId();
