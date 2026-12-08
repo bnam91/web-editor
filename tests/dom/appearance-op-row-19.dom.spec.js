@@ -20,8 +20,9 @@ for (const mk of ["addShapeBlock('rectangle')", 'addModalBlock()']) {
     const measure = () => page.evaluate(() => {
       const cells = [...document.querySelectorAll('#panel-right .ui-appearance .ui-s2-cell')].filter((c) => c.offsetParent);
       const panel = document.getElementById('panel-right').getBoundingClientRect();
-      return cells.map((c) => { const l = c.querySelector(':scope > span').getBoundingClientRect(), f = c.querySelector('.prop-icon-input').getBoundingClientRect();
-        return { label: c.querySelector(':scope > span').textContent.trim(), dy: Math.abs((l.top + l.height / 2) - (f.top + f.height / 2)), fw: f.width, over: f.right > panel.right + 0.5 }; });
+      /* ★기대 바뀜(S0 362 · 현빈 11941·11958 · 079809ec6): 모서리 네 칸은 라벨 글(span) 0 — 이름은 입력 aria-label 로 읽고, 라벨 자리엔 끌기 손잡이(아이콘)를 대신 둔다(라벨 없는 칸의 dy 는 손잡이 대비 ≈ 0) */
+      return cells.map((c) => { const sp = c.querySelector(':scope > span'), l = (sp || c.querySelector('.prop-xy-label')).getBoundingClientRect(), f = c.querySelector('.prop-icon-input').getBoundingClientRect();
+        return { label: sp ? sp.textContent.trim() : c.querySelector('input').getAttribute('aria-label'), dy: Math.abs((l.top + l.height / 2) - (f.top + f.height / 2)), fw: f.width, over: f.right > panel.right + 0.5 }; });
     });
     let g = await measure();
     const cb = await page.evaluate(() => { const b = document.querySelector('#panel-right .ui-appearance [data-part="end-slot"][id$="-corners"]'); if (!b || b.getAttribute('aria-disabled') === 'true') return false; b.click(); return true; });
