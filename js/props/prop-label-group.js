@@ -169,7 +169,7 @@ function showLabelGroupProperties(block, selectedItem) {
       sec('selection', (!selectedItem || boundName) ? '' : selectionColorsSectionHTML([
         { label: '태그 글자', html: colorFieldHTML({ idPrefix: 'lg-item-color', hex: itemColor, alpha: itemColorAlpha }) },
       ])),
-      sec('stroke', strokeSectionHTML({ prefix: 'lg-stroke', color: swatchHex(strokeColor), alpha: parseAlphaFromColor(strokeColor), width: strokeW, mixed: strokeMixed, maxWidth: 20, align: 'inside', canAlign: false, alignWhy: LG_NA.strokeAlign, on: strokeOn }), { fold: strokeOn ? 'open' : 'closed', headTools: strokeHeadToolsHTML({ prefix: 'lg-stroke', on: strokeOn, fold: true }) }),   // ★C8b 09 — 안의 태그 style.border(프리셋·모양 변수와 같은 키)에 퍼뜨림 · 굵기 다르면 Mixed
+      sec('stroke', strokeSectionHTML({ prefix: 'lg-stroke', color: swatchHex(strokeColor), alpha: parseAlphaFromColor(strokeColor), width: strokeW, mixed: strokeMixed, maxWidth: 20, align: 'inside', canAlign: false, alignWhy: LG_NA.strokeAlign, on: strokeOn }), { fold: 'open'   /* 현빈 13540 ⑨ 절 늘 펼침(cea896474 꼴 · 새 태그 묶음도) */, headTools: strokeHeadToolsHTML({ prefix: 'lg-stroke', on: strokeOn, fold: true }) }),   // ★C8b 09 — 안의 태그 style.border(프리셋·모양 변수와 같은 키)에 퍼뜨림 · 굵기 다르면 Mixed
       sec('effects', '', { headTools: fxAddOffHTML('lg', '태그 묶음은 붙일 효과가 없어요') }),
       sec('gif', animGifBtnHTML(), { id: 'lg-anim-section', fold: 'closed' }),   // ★C8b 09 — 04 GIF 절 꼴 · 태그 묶음 = 흐림(LG_NA.gif)
     ],
