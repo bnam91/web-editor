@@ -70,7 +70,21 @@ export function showDividerProperties(block) {
         <span class="prop-label">굵기</span>
         <input type="range" class="prop-slider" id="dvd-weight-slider" min="1" max="40" step="1" value="${lineWeight}">
         <input type="number" class="prop-number" id="dvd-weight-number" min="1" max="40" value="${lineWeight}">
-      </div>`, { title: 'Line' }),   /* 굵기 상한 40 = 9470 10 DIVIDER(탑 판정 «상한 40 둠» · C7c merge) */
+      </div>      <!-- C7c merge · 탑 판정(13427 ③) — 9470 10 DIVIDER «너비 %·정렬·px 로 되돌리기» = Component(이 Line 절 · 따로 절 제목 0 = 절 제목 규칙) · id·키·배선 무변 -->
+      <div class="prop-row" id="dvd-wpct-row" data-own="special:Line" style="display:${isVertical?'none':'flex'}">
+        <span class="prop-label" title="가로 선의 너비 — 줄 폭의 % (칸 안 구분선 줄과 같은 자)">너비 %</span>
+        <input type="range" class="prop-slider" id="dvd-wpct-slider" min="5" max="100" step="1" value="${lineWidthPct}">
+        <input type="number" class="prop-number" id="dvd-wpct-number" min="5" max="100" value="${lineWidthPct}">
+      </div>
+      <div class="prop-row" id="dvd-align-row" data-own="special:Line" style="display:${isVertical?'none':'flex'}">
+        <span class="prop-label">정렬</span>
+        <div class="prop-align-group" id="dvd-align-group">
+          ${['left', 'center', 'right'].map((a) => `<button class="prop-align-btn${lineAlign === a ? ' active' : ''}" data-align="${a}">${{ left: '왼쪽', center: '가운데', right: '오른쪽' }[a]}</button>`).join('')}
+        </div>
+      </div>
+      ${hasPct ? `<div class="prop-row" data-own="special:Line" style="display:${isVertical?'none':'flex'}">
+        <button class="prop-btn" id="dvd-wpct-reset" style="width:100%" title="%너비·정렬 키를 지우고 px 너비(가운데)로">px 로 되돌리기</button>
+      </div>` : ''}`, { title: 'Line' }),   /* 굵기 상한 40 = 9470 10 DIVIDER(탑 판정 «상한 40 둠» · C7c merge) */
       /* ★표준 Layout L2·L3(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 dvd-width/length/pady/padx-slider 걷음 · 숫자 칸 id·키·범위 무변
          ★전폭 = 너비 칸 max(fullW) — 라벨 끌기·숫자로 max 에 닿으면 «전폭»(키 지움 · 탑 판정 261125 · 새 모드 0) · 전폭 사슬 막힘(부품 chain.blocked)은 사슬 없는 한 칸이라 해당 없음
          너비·길이 = 한 칸(one · ↔/↕) · 패딩 = 축마다 제 상한(좌우 2000 · 상하 120) */
@@ -80,22 +94,6 @@ export function showDividerProperties(block) {
       sec('padding', layoutPadSlotHTML({ xId: 'dvd-padx-number', yId: 'dvd-pady-number', x: padH, y: padV, xMax: 2000, yMax: 120 })),
       sec('position', positionSectionHTML({ prefix: 'dvd', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'dvd', ialId: 'dvd-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절
       sec('appearance', appearanceSectionHTML({ prefix: 'dvd', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'dvd' }) }),   // A4 Opacity 만(모서리 없음)
-      /* C7c merge · 탑 판정(13427 ③ «남는 차이 = Component») — 9470 10 DIVIDER «너비 %·정렬·px 로 되돌리기» = Component · id·키·배선 무변 · %<100 이면 위 Width 칸 숨김 */
-      sec('special', `
-      <div class="prop-row" id="dvd-wpct-row" style="display:${isVertical?'none':'flex'}">
-        <span class="prop-label" title="가로 선의 너비 — 줄 폭의 % (칸 안 구분선 줄과 같은 자)">너비 %</span>
-        <input type="range" class="prop-slider" id="dvd-wpct-slider" min="5" max="100" step="1" value="${lineWidthPct}">
-        <input type="number" class="prop-number" id="dvd-wpct-number" min="5" max="100" value="${lineWidthPct}">
-      </div>
-      <div class="prop-row" id="dvd-align-row" style="display:${isVertical?'none':'flex'}">
-        <span class="prop-label">정렬</span>
-        <div class="prop-align-group" id="dvd-align-group">
-          ${['left', 'center', 'right'].map((a) => `<button class="prop-align-btn${lineAlign === a ? ' active' : ''}" data-align="${a}">${{ left: '왼쪽', center: '가운데', right: '오른쪽' }[a]}</button>`).join('')}
-        </div>
-      </div>
-      ${hasPct ? `<div class="prop-row" style="display:${isVertical?'none':'flex'}">
-        <button class="prop-btn" id="dvd-wpct-reset" style="width:100%" title="%너비·정렬 키를 지우고 px 너비(가운데)로">px 로 되돌리기</button>
-      </div>` : ''}`, { title: 'Line width' }),
     ],
   });
 
