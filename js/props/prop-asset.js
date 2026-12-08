@@ -116,6 +116,17 @@ export function showAssetProperties(ab) {
      통째로 사라져, 이미 걸어 둔 그라데이션을 고칠 길도 지울 길도 없었다(값은 dataset.bgColor 에
      살아서 계속 칠해지는데 «닿는 문»만 없는 막다른 골목). ⇒ hasImage 분기 «밖»에 둔다.
      선례: prop-icon-circle.js 의 Color/배경 절도 hasImage 삼항 밖에 있다. */
+  /* ★118 RP-ASSET-IMAGE-AS-FILL-01(현빈 11101) — 그림 있는 에셋 Fill 맨 위 = [그림 칩] Image 칠 줄(Figma 꼴 · 빈 에셋 imgRow 짝 · 키 무변 · 새 저장 0)
+   *  칩 = 그림 교체(triggerAssetUpload · Content «이미지 교체»와 같은 길) · − = 그림 제거(clearAssetImage) · 눈·% = 키 없음 → 흐림 + 까닭 · 이름칸 = 읽기만
+   *  shortcut: 영상(video-pending)은 줄 없음(칩에 그릴 그림 없음) — 영상 칠 이름이 정해지면 같은 줄로 */
+  const _imgSrc = hasImage && !isVideo ? (ab.dataset.imgSrc || ab.querySelector('.asset-img')?.getAttribute('src') || '') : '';
+  const imgFillRow = !_imgSrc ? '' : fillSectionHTML({ prefix: 'asset-img-fill', kind: 'image', hiddenWhy: '이미지 숨기기 — 곧 지원', std: true,
+    colorHtml: colorFieldHTML({ idPrefix: 'asset-img', hex: '#a0a0a0', alpha: 100, gradientCss: `url("${_imgSrc.replace(/["\\]/g, encodeURIComponent)}") center / cover` })
+      .replace(/<input type="color"[^>]*>/, '')   // 칩 누름 = 색 고르개가 아니라 그림 교체(델리게이션은 input[type=color] 있을 때만 엶)
+      .replace('class="prop-color-swatch"', 'class="prop-color-swatch" id="asset-img-swatch" role="button" tabindex="0" title="이미지 교체"')
+      .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly')
+      .replace('id="asset-img-alpha"', 'id="asset-img-alpha" disabled aria-disabled="true" title="그림 투명도는 Appearance Opacity 로 고쳐요"') })
+    .replace('aria-label="칠 지우기" title="칠 지우기"', 'aria-label="이미지 제거" title="이미지 제거"');
   const bgSection = `
       <!-- ★207행 BLOCK-CONVERT ⓐ(지디 Q1 = 가) — 칠 종류: 이미지(지금 = 에셋) · 단색 = 사각형으로 바꿈(그림은 사각형 이미지 칠로 · 확인창 없이 · ⌘Z 한 칸) -->
       ${fillOn || hasImage ? `<!-- A7(지디 261129 · g1#25) — 칠 있을 때만(«칠 없음»과 같이 서지 않게 · 화면만) · 그림이 있으면 그림이 곧 칠(이미지 → 단색 바꿈 207 길 유지) -->
@@ -125,7 +136,7 @@ export function showAssetProperties(ab) {
           <option value="image" selected>이미지</option>
           <option value="solid">단색 — 사각형으로</option>
         </select>
-      </div>` : ''}
+      </div>` : ''}${imgFillRow}
       ${fillSectionHTML({ prefix: 'asset-fill', hiddenWhy: '', hidden: fillHiddenOf(ab), on: fillOn || imgRow, kind: imgRow ? 'image' : fillKindOfCss(assetBgGrad), colorHtml: colorFieldHTML({ idPrefix: 'asset-bg', hex: assetBgGrad || imgRow ? '#a0a0a0' : currentBgColor, alpha: imgRow ? 100 : currentBgAlpha, gradientCss: imgRow ? 'repeating-conic-gradient(var(--goya-checker-asset-a) 0% 25%, var(--goya-checker-asset-b) 0% 50%) 0 0 / var(--goya-checker-small-size) var(--goya-checker-small-size)' : assetBgGrad }), std: true })}
       <!-- 1120b A6(현빈 261120) — 「초기화」(#asset-bg-clear) 단추 걷음 -->
       ${hasImage ? '' : `<!-- ★t4-15 체커 톤(현빈 ④) — 꼴·어휘는 섹션 라디오 그대로(새 클래스 0).
@@ -573,6 +584,11 @@ export function showAssetProperties(ab) {
     document.getElementById('asset-pos-btn')?.addEventListener('click', () => window.enterPosDragMode(ab));
     document.getElementById('asset-replace-btn').addEventListener('click', () => window.triggerAssetUpload(ab));
     document.getElementById('asset-remove-btn').addEventListener('click', () => window.clearAssetImage(ab));
+    /* 118 — Fill Image 줄: 칩 = 교체 · − = 제거(위 두 단추와 같은 함수) */
+    const imgSw = document.getElementById('asset-img-swatch');
+    imgSw?.addEventListener('click', () => window.triggerAssetUpload(ab));
+    imgSw?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.triggerAssetUpload(ab); } });
+    document.getElementById('asset-img-fill-remove')?.addEventListener('click', () => window.clearAssetImage(ab));
     if (isVideo) wireVideoTrim(ab);
   }
 
