@@ -385,9 +385,14 @@ if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;
 /* ★표준 Position 6-2(현빈 확정 261124 · 0.9.14 73행 P2) — 흐름 안 블럭 = 같은 정렬 6칸을 disabled + 툴팁(숨김 아님) · 까닭 글 한 벌.
    여기(순수 모듈)에 두는 까닭: overlay-float.js 는 window 로 부르고 · 텍스트 패널·골든 하네스(vm)는 이 파일을 직접 싣는다. */
 export const POS_FLOW_WHY = '흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요';
-export function flowAlignDisabledHTML(why = POS_FLOW_WHY) {   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
+export function flowAlignDisabledHTML(why = '') {   // C7 — 기본 = 산 단추(흐름 안 전 블럭) · why 넘긴 자리만 막힘   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
   /* 326 POSITION-ALIGN-6-CONSISTENT-01(현빈 11577) — 흐름 안 = 가로 셋(에셋 흐름 정렬 3칸과 같은 수) · IAL 켜면 floatPositionRowHTML 이 여섯(부모 기준)
-     ★C7 v1.6(현빈 13259 · 탑 ②) — disabled 걷음(기본 활성) · 누르면 overlay-float _flowToFloat 가 IAL 켜는 옛 길 → 같은 키 정렬 · why = 이름만 남김(부르는 곳 손 0) */
+     ★C7 v1.6(현빈 13259 · 탑 ②) — 기본 활성 · 누르면 overlay-float _flowToFloat 가 IAL 켜는 옛 길 → 같은 키 정렬
+     ★탑 q326c 판정 — why 를 넘긴 자리(글: 자유 배치 프레임 안 절대 글 · 옛 여러 칸 줄 안 · 꽉 참) = «못 옮기는 자리» → 막힘 + 까닭 그대로(IAL 로 안 띄움) */
+  if (why) {
+    const dis = ` disabled aria-disabled="true" title="${why}"`;
+    return floatAlignRowHTML({ vertical: false }).replace(/<button class="prop-align-btn/g, `<button${dis} class="prop-align-btn`).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${why}"`);
+  }
   return floatAlignRowHTML({ vertical: false }).replace('data-float-align-row="parent"', 'data-float-align-row="flow"');
 }
 /* 326 덧((가) 살림 · 지디 · 현빈 11505) — 텍스트 흐름 안 = 같은 가로 셋을 «산 단추»로 · 키 = 자리 요소 dataset.align(left·center·right · 에셋과 같은 키) · 키 없음 = 아무 칸도 안 눌림(자리 손 0)
