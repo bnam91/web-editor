@@ -13,7 +13,7 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const writeStyleCorners = (...a) => globalThis.cornerRadii?.writeStyleCorners(...a);
-import { bindSlider, alignBtn, blockHeaderHTML, overlayToggleBtnHTML, wireRotRow, checkHTML, wireCheck, sliderRowHTML, animGifBtnHTML, wireAnimGifBtn, buildGridPicker } from './_helpers.js';   // 뒤 넷 = 9470 새 그리드(간격 줄·GIF·칸 수 피커 · C7c merge)
+import { bindSlider, alignBtn, blockHeaderHTML, overlayToggleBtnHTML, wireRotRow, checkHTML, wireCheck, sliderRowHTML, animGifBtnHTML, wireAnimGifBtn, buildGridPicker, foldToggleHTML } from './_helpers.js';   // 뒤 넷 = 9470 새 그리드(간격 줄·GIF·칸 수 피커 · C7c merge)
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
 import { applyFrameTransform, frameAlignOffset, framePadding, applyFrameHAlignToChild } from '../frame-geometry.js';
 import { isShapeFrame as _isShapeFrameEl } from '../shape-frame.js';
@@ -433,14 +433,13 @@ function _renderAutoPanel(ss) {
       <div class="prop-row"><button type="button" class="prop-action-btn secondary" id="ss-grid-bbg-off-self" style="flex:1 1 0;" title="바깥 프레임만 걷고 그리드·안 블럭은 제자리로(이 틀을 지우면 그리드까지 지워져요)">블럭 배경 끄기</button></div>` : '';
   /* C7c merge · 탑 판정(13427 ③ «남는 차이 = Component 탭» · 13108 G1 표준 L4 «Dimensions > Padding > 그리드 피커 > Gap») — 칸 수 피커·칸 간격 = Layout(Padding 절 아래) · 그 밖(블럭 배경·칸 합치기·열 비율·행 높이·칸 선·머리띠 판) = Component(special) · 마크업·id·배선 무변 */
   const _gridLayoutHtml = _gm && !_band ? `
-      <div class="prop-row" style="flex-direction:column;align-items:stretch;gap:var(--ui-space-1);">
-        <span class="prop-label">Grid (${_gm.cols.length}×${_gm.rows.length}) — 칸 수 바꾸기</span>
-        <div class="grid-picker" id="ss-grid-picker"></div>
-        <div class="grid-picker-label" id="ss-grid-picker-label">—</div>
-      </div>
-      <div class="prop-row" style="gap:var(--ui-space-1_5);">
-        <span class="prop-label">열</span><input type="number" class="prop-number" id="ss-grid-cols" min="1" max="8" value="${_gm.cols.length}" title="열 수(1~8)">
-        <span class="prop-label">행</span><input type="number" class="prop-number" id="ss-grid-rows" min="1" max="8" value="${_gm.rows.length}" title="행 수(1~8)">
+      <div class="ui-layout" data-part="layout">   <!-- M1(지디 · 현빈 13671 Grid picker 부품) — 머리 줄 = «Grid picker» 열·행 숫자 + 끝 슬롯 접기 · 몸 = 8×8 고르개 · 꼴 = _layout-section ui-s2-main/ui-s2-cell/prop-icon-input · 접기 = _helpers foldToggleHTML(wireFolds 메모리 유지 · 저장 0) · id·배선 무변 -->
+        <div class="ui-s2-main prop-row">
+          <div class="ui-s2-cell"><span>Grid picker</span><div class="prop-icon-input" data-part="number"><span class="prop-xy-label">열</span><input type="number" class="prop-number" id="ss-grid-cols" min="1" max="8" value="${_gm.cols.length}" aria-label="열"></div></div>
+          <div class="ui-s2-cell"><span>&#8203;</span><div class="prop-icon-input" data-part="number"><span class="prop-xy-label">행</span><input type="number" class="prop-number" id="ss-grid-rows" min="1" max="8" value="${_gm.rows.length}" aria-label="행"></div></div>
+          ${foldToggleHTML({ forId: 'ss-grid-picker-fold', title: '', open: true })}
+        </div>
+        <div id="ss-grid-picker-fold"><div class="grid-picker" id="ss-grid-picker"></div></div>
       </div>
       ${sliderRowHTML('열 간격', 'ss-grid-colgap-slider', 'ss-grid-colgap', { min: -50, max: 200, step: 2, value: _gm.colGap })}
       ${sliderRowHTML('행 간격', 'ss-grid-rowgap-slider', 'ss-grid-rowgap', { min: -50, max: 200, step: 2, value: _gm.rowGap })}
@@ -884,7 +883,7 @@ function _renderAutoPanel(ss) {
     document.getElementById('ss-grid-cols')?.addEventListener('change', (e) => { _resize(parseInt(e.target.value), window.readFrameGrid(ss).rows.length); _after(); });   // T2④(0.9.15 120행) — 피커 길과 같은 뒷정리: 머리띠·손잡이 다시(옛: 칸 수만 바뀌고 머리띠 낡음)
     /* 12818 ⓐ 옛 피커(prop-grid.js:4205 buildGridPicker 같은 부품) · 바꾼 뒤 = [+] 와 같은 뒷정리(손잡이 다시 · 패널 다시) */
     const _after = () => { const ov = document.getElementById('ss-handles-overlay'); if (ov) { window.frameGridHandlesRemove?.(ov); window.frameGridHandlesCreate?.(ov, ss); window.frameGridHandlesPosition?.(ov, ss); } showFrameProperties(ss); };
-    buildGridPicker(document.getElementById('ss-grid-picker'), document.getElementById('ss-grid-picker-label'), (C, R) => { _resize(C, R); _after(); },
+    buildGridPicker(document.getElementById('ss-grid-picker'), null, (C, R) => { _resize(C, R); _after(); },
       { max: 8, maxRows: 8, minCols: 1, minRows: 1, cur: { cols: _gm.cols.length, rows: _gm.rows.length } });
     /* 12818 ⓑ 균등(옛 #grd-col-ratio-reset) */
     /* 104·105 블럭 배경 — 켬 = 바깥 프레임(감쌈) · 켠 뒤 고름·패널 = 바깥 프레임(Fill·Padding·Appearance·Effects·Stroke) · 이력 한 칸 */

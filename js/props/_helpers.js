@@ -552,7 +552,7 @@ function _kindMenuHTML(shown, kinds) {
 /* ★현빈 12777(지디 · 탑) — 공용 접기 그림 = 셰브론(8910 MKPART.fold = 그리드 피커 v1.1 · prop-grid.js _GRD_FOLD_DN/UP 와 같은 바이트) · 접힘 = 아래 · 펼침 = 위 · 옛 ＋/− 걷음(Stroke·Effects «더하기 ＋» 는 더하기라 손 0) */
 const _FOLD_P = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // 접힘(펼치기) = 아래
 const _FOLD_M = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';   // 펼침(접기) = 위
-const _foldTip = (title, open) => `${title} ${open ? '접기' : '펼치기'}`;
+const _foldTip = (title, open) => `${title ? title + ' ' : ''}${open ? '접기' : '펼치기'}`;   // 제목 없으면 «접기»/«펼치기» 만(M1 Grid picker 부품 글 · 현빈 13671)
 export function foldToggleHTML({ forId, title, open }) {
   const t = escHtml(_foldTip(title, open));
   return `<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="${escHtml(forId)}" data-fold-title="${escHtml(title)}" aria-expanded="${open ? 'true' : 'false'}" aria-label="${t}" title="${t}">${open ? _FOLD_M : _FOLD_P}</button>`;
