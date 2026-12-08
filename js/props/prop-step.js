@@ -122,7 +122,13 @@ export function showStepProperties(block, activeIdxArg) {
       </div>`),
       sec('content', `
       ${chipStrip}
-      <div id="stb-steps-list">${stepsHtml()}</div>`, {
+      <div id="stb-steps-list">${stepsHtml()}</div>
+      <span class="prop-field-label">설명</span>${buildTypographySectionHtml({
+        p: 'stb-desc', bare: true, size: descSize, sizeMin: 10, sizeMax: 64,
+        showFont: false, showWeight: false, showStyleGroup: false,
+        showLetterSpacing: false, showLineHeight: false, showHighlight: false,
+        omitHidden: true,
+      })}`, {   /* ★C7 13320·13073 T1 — 둘째 글 크기 = Component Content 끝(Typography 와 같은 공용 크기 칸 · id stb-desc-size-number 무변) */
         headTools: `<button class="prop-btn" id="stb-add-step" style="padding:3px 6px;line-height:0" title="스텝 추가"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5.5" y1="1" x2="5.5" y2="10"/><line x1="1" y1="5.5" x2="10" y2="5.5"/></svg></button>`,
       }),
       /* ★표준 Layout(C2) — 옛 슬라이더 stb-num-size/gap/badge-gap/padl/padr 걷음 · 숫자 칸 id·범위·저장 키 무변 */
@@ -152,7 +158,7 @@ export function showStepProperties(block, activeIdxArg) {
       sec('padding', layoutPadSlotHTML({ lId: 'stb-padl-number', rId: 'stb-padr-number', l: stepPadL, r: stepPadR, max: 300,
         chainId: 'stb-ph-chain', chainOn: stepPadL === stepPadR, chainWhy: '좌우 잠금/풂' })),   // 옛 머리 사슬 stb-ph-chain 은 슬롯 끝 칸으로(id 무변)
       /* 표준 Typography — 부위마다 정본 한 벌(크기칸만 · 챗 선례). 접두 stb-title/stb-desc ⇒ 숫자칸 id(stb-*-size-number) 옛 그대로 · 저장 키 titleSize/descSize 그대로 · 옛 슬라이더 걷음 */
-      sec('typography', [['stb-title', '제목', titleSize, 12, 80], ['stb-desc', '설명', descSize, 10, 64]].map(([p, label, size, sizeMin, sizeMax]) => `
+      sec('typography', [['stb-title', '제목', titleSize, 12, 80]].map(([p, label, size, sizeMin, sizeMax]) => `   /* ★C7 13320·13073 T1 — 둘째 글 크기(설명 stb-desc-size-number) = Component Content 끝(위 sec content · 공용 크기 칸 그대로 · 키 descSize 무변) */
       <span class="prop-field-label">${label}</span>${buildTypographySectionHtml({
         p, bare: true, size, sizeMin, sizeMax,
         showFont: false, showWeight: false, showStyleGroup: false,

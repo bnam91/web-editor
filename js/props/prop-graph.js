@@ -523,7 +523,7 @@ ${_rd ? '' : `      <div class="prop-row">
             ${(chartType === 'bar-v' || chartType === 'bar-h') ? itemColorFieldHTML(item, i) : (_isPie ? itemColorFieldHTML(item, i, { solidOnly: true }) : '')}
           </div>${_segOn ? segListHTML(item, i) : ''}`).join('')}
       </div>
-      <button class="prop-btn-full" id="grb-add-item" data-own="content">+ 항목 추가</button>`),   /* data-own: 항목 «추가» 단추 — 바로 앞 형제(항목 목록)에 항목 색 칸이 들어 있어 게이트의 색짝 어림이 Fill 로 끈다(_panel-sections readPanel prev.querySelector) */
+      <button class="prop-btn-full" id="grb-add-item" data-own="content">+ 항목 추가</button>${_bar.typography || ''}`),   // C7 13320 — 둘째 글 크기(grb-pct · 공용 크기 칸 · id·키 무변) = Content 끝   /* data-own: 항목 «추가» 단추 — 바로 앞 형제(항목 목록)에 항목 색 칸이 들어 있어 게이트의 색짝 어림이 Fill 로 끈다(_panel-sections readPanel prev.querySelector) */
       /* ★표준 Layout L2 — 옛 grb-h-slider 걷음 · H 만 = 한 칸(one · 아이콘 ↕) */
       sec('size', `${layoutSizeRowHTML({ prefix: 'grb-h', one: { id: 'grb-h-number', label: 'Height', icon: 'h', min: 80, max: 2000, value: chartH } })}
 ${_bar.size || ''}`),
@@ -532,7 +532,7 @@ ${_bar.size || ''}`),
     ${chartType === 'line' ? `
       ${layoutPadSlotHTML({ xId: 'grb-padx-number', x: padX, max: 80 })}
 ` : ''}`),
-      sec('typography', `${_typoSize('grb-label', '라벨', labelSize, LABEL_SIZE_MIN, 28)}${_bar.typography || ''}`),   // 라벨 숫자칸 = grb-label-size-number(옛 grb-label-number · 부품 계약) · 저장 키 labelSize 그대로
+      sec('typography', `${_typoSize('grb-label', '라벨', labelSize, LABEL_SIZE_MIN, 28)}`),   // ★C7 13320·13073 T1 — 둘째 글 크기(숫자 grb-pct-size-number · _bar.typography) = Component Content 끝   // 라벨 숫자칸 = grb-label-size-number(옛 grb-label-number · 부품 계약) · 저장 키 labelSize 그대로
       /* rpqa g4 #9(탑 판정 0.9.14) — 값·카테고리 라벨 색 = 글 부위 색 → Fill 밖 Selection Colors(S14 · 채팅 본보기 · 칸·id·배선 그대로) · 글 아닌 부위 색(바·선·면·격자·트랙)은 지디 판정대로 Fill 부위 줄 그대로
          ★«카테고리 색상» 라벨 = .prop-label--auto(E103 U27 — 56px 에서 잘림) */
       sec('selection', selectionColorsSectionHTML([
