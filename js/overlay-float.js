@@ -1282,6 +1282,7 @@ function _flowXYHTML(prefix, posEl) {
 }
 /* ★현빈 13547·13550 — 흐름 블럭 Position = IAL 안 켬(옛 C7 v1.6 db2e0a850 _flowToFloat = IAL 켜고 띄움 → 회귀 · 걷음)
    X/Y = 흐름 자리 그대로 두고 그만큼 밂(0.9.11 aded4a28a prop-text-wireup-position.js:36-52 꼴 · 옛 키 dataset.offsetX/Y + style.left/top · 새 키 0)
+   left/top 이 먹는 까닭 = 흐름 자리 요소는 다 position relative(C8b 판1 탐침 · add*Block 41 종 computed static 0) — 인라인 position 은 안 씀
    정렬 = 흐름 안 부모 기준(editor alignSelectedToParent · align-self). 입력 = 자리 · change = 이력 한 칸(push-after) · 빈 칸 확정 = 옛 값 되살림 */
 function _flowOff(posEl, axis) { return parseInt(posEl?.style?.[axis === 'x' ? 'left' : 'top'] || posEl?.dataset?.[axis === 'x' ? 'offsetX' : 'offsetY'] || '0', 10) || 0; }
 function _flowPosEl() { const b = _panelBlock(), p = b && posElOf(b); return p && !isFloat(p) ? p : null; }
@@ -1292,7 +1293,6 @@ if (typeof document !== 'undefined') {
     e.stopImmediatePropagation();
     const v = parseInt(inp.value, 10), posEl = _flowPosEl(); if (Number.isNaN(v) || !posEl) return;   // 입력 도중(빈 칸·'-') = 아직 값 아님
     const x = /-x-number$/.test(inp.id);
-    if (getComputedStyle(posEl).position === 'static') posEl.style.position = 'relative';   // shortcut: 흐름 꼴이 static 인 블럭만 · 글·프레임은 css 가 이미 relative(바이트 무변)
     posEl.dataset[x ? 'offsetX' : 'offsetY'] = String(v); posEl.style[x ? 'left' : 'top'] = v + 'px';
     window.scheduleAutoSave?.();
   }, true);
@@ -1307,7 +1307,7 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => {
     const b = e.target?.closest?.('#panel-right [data-float-align-row="flow"] [data-float-align]'); if (!b || b.disabled) return;
     const blk = _panelBlock(), dir = { l: 'left', c: 'center', r: 'right' }[b.dataset.floatAlign]; if (!blk || !dir) return;
-    window.alignSelectedToParent?.(dir, [blk]);
+    window.alignSelectedToParent?.(dir, [posElOf(blk) || blk]);   // 흐름 자리 요소(도형 = 감싸는 frame-block · 글 = 글 프레임) — C8b 판1 A1 shape 실측
     b.closest('[data-float-align-row]').querySelectorAll('[data-float-align]').forEach((x) => x.classList.toggle('active', x === b));
   });
 }

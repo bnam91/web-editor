@@ -2672,6 +2672,17 @@ document.addEventListener('keyup', e => {
    폭 100% 블록(text-block 기본 width:100%)은 align-self로 시각 변화가 없다 — 무해.
    asset/frame/shape 등 커스텀 폭(<100%) 블록에서만 실제 좌우 이동이 보인다.
    섹션 자신을 선택한 경우는 부모가 캔버스라 여기 대상 셀렉터에 안 잡힘 → no-op. 대상 0개도 no-op. */
+/* 현빈 13547 · C8b 판1 실측(인텔 · A1 iconify·canvas·vector·mockup·coupon «r 눌러도 가운데 그대로») — flex 열에서 가로 auto 마진은 align-self 를 이긴다(css .icon-block 등 margin:0 auto · 쿠폰·목업 인라인).
+   align-self 만으로 그 쪽에 «안 섰을 때만» 가로 마진을 그 쪽으로 쓴다(왼 = 0/auto · 가운데 = auto/auto · 오른 = auto/0) — 이미 서는 블럭 = 바이트 무변 · 부모 내용 폭보다 넓은(풀블리드 등) = 손 0.
+   shortcut: 목업은 크기 바꿀 때 _centerMockup 이 margin auto 로 되돌림 — 그 블럭 정렬 유지 요청 나오면 거기서 dataset.align 을 읽게 */
+function _alignByMarginIfStuck(b, dir) {
+  const p = b.parentElement; if (!p) return;
+  const cs = getComputedStyle(p), pr = p.getBoundingClientRect(), z = p.offsetWidth ? pr.width / p.offsetWidth : 1;
+  const L = pr.left + (p.clientLeft + parseFloat(cs.paddingLeft)) * z, R = L + (p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * z;
+  const at = () => { const r = b.getBoundingClientRect(); return dir === 'left' ? Math.abs(r.left - L) <= 1 : dir === 'right' ? Math.abs(R - r.right) <= 1 : Math.abs((r.left - L) - (R - r.right)) <= 1; };
+  if (at() || b.getBoundingClientRect().width >= R - L - 1) return;
+  b.style.marginLeft = dir === 'left' ? '0px' : 'auto'; b.style.marginRight = dir === 'right' ? '0px' : 'auto';
+}
 function alignSelectedToParent(dir, only = null) {   // only = 이 블럭들만(Position 흐름 정렬 · 현빈 13547 · 패널 블럭 하나)
   const val = ALIGN_SELF_OF[dir];   /* ★사상표 한 자리(js/props/prop-text-wireup-align.js) — ⛔여기 다시 적지 않는다 */
   if (!val) return;
@@ -2685,6 +2696,7 @@ function alignSelectedToParent(dir, only = null) {   // only = 이 블럭들만(
     const tb = b.classList.contains('text-block') ? b : b.dataset.textFrame === 'true' ? b.querySelector('.text-block') : null;
     if (tb && (applyTextFlowAlign(tb, dir) || flowBoxFull(textFlowBoxOf(tb)))) return;   // 326-r4 ② 폭 꽉 참 = 아무것도 안 씀
     b.style.alignSelf = val;
+    _alignByMarginIfStuck(b, dir);   // 현빈 13547 — margin auto(css·인라인)가 align-self 를 이기는 블럭(아이콘·카드·벡터·목업·쿠폰)
     window.reapplyFixedFullBleed?.(b);   // ★330 그리드 Fixed 폭(data-fb-w)은 자리를 정렬에서 읽는다 — 정렬이 바뀌면 다시(키 없으면 무동작)
   });
   document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((x) => x.classList.toggle('active', x.dataset.floatAlign === dir[0]));   // 326-r4 ① Position 단추 클릭 길과 같은 갱신

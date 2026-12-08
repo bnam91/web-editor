@@ -44,9 +44,10 @@ function centerMockupBlock(block) {
     block.style.marginLeft = m + 'px';
     block.style.marginRight = m + 'px';
   } else {
-    // 콘텐츠폭 이하 → 기존 auto 중앙(콘텐츠칸 안).
-    block.style.marginLeft = 'auto';
-    block.style.marginRight = 'auto';
+    // 콘텐츠폭 이하 → 기존 auto 중앙(콘텐츠칸 안) · ★현빈 13547(C8b · 지디) — Position 흐름 정렬이 고른 쪽(alignSelf)이면 그 쪽 마진 유지(옛: 크기 바꾸면 가운데로 풀림)
+    const a = block.style.alignSelf;
+    block.style.marginLeft = a === 'flex-start' ? '0px' : 'auto';
+    block.style.marginRight = a === 'flex-end' ? '0px' : 'auto';
   }
 }
 
