@@ -2,7 +2,7 @@ import { propPanel } from '../globals.js';
 import { blockHeaderHTML, discSecOpen, discSecToggle, disclosureChevronHtml } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // C8 13073 P1 — 표준 Position 공용(몸·머리)
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
-import { renderPanel, sec, expandSection } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, compTabInScope } from './_panel-frame.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML, fillKindOfCss } from './_fill-section.js';
 const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
@@ -115,6 +115,7 @@ export function showLaurelProperties(block) {
      ★U6(수지 발주32) — 일괄 줄은 칸 카드와 «같은 이름표»라 어느 쪽이 일괄인지 사라졌다 ⇒ 그리드 범위 표기(「가로 정렬 · 모든 열」 · data-scope)와 같은 꼴로 「… · 모든 칸」 + data-scope="all" + title(56px 라벨에서 잘려도 전문).
      ★RP-LAUREL-SCOPE-LABEL-TRUNCATED-01(현빈 ⓑ 261117) — «잎 크기 · 모든 칸» 은 56px 라벨에서 «잎 크기 · …» 로 잘려 범위가 안 읽혔다 ⇒ 이름표를 «일괄 크기·간격·채움·색상» 으로 짧게(범위 낱말이 맨 앞) · title 전문·data-scope 그대로.
      「일괄」 값은 그 속성의 절(간격=Layout · 잎 크기=Size · 잎 채움/색=Fill)에, 칸 카드(per-cell)는 Content 한 절 안(§3-2 반복 항목). */
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-c — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 부위 색 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
@@ -133,7 +134,7 @@ export function showLaurelProperties(block) {
       /* ★표준 Layout(C2) — 옛 슬라이더 lrl-all-height 걷음 · 숫자 칸 id·범위 무변(잎 크기 · 모든 칸 일괄) */
       /*   이름표 = «일괄 크기·일괄 간격»(현빈 ⓑ 261117 RP-LAUREL-SCOPE-LABEL-TRUNCATED-01 · 56px 안 잘림) · 전문 = 줄 title */
       sec('size', `<div data-scope="all" title="잎 크기 · 모든 칸(일괄)">${layoutSlotNumberHTML({ id: 'lrl-all-height-num', label: '일괄 크기', min: 20, max: 600, value: parseInt(cells[0]?.height) > 0 ? parseInt(cells[0].height) : 140 })}</div>`),
-      sec('appearance', appearanceSectionHTML({ prefix: 'lrl', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'lrl' }) }),   // ★표준 Appearance A4(C2) — Opacity 만
+      sec('appearance', appearanceSectionHTML({ prefix: 'lrl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'lrl' }) }),   // ★표준 Appearance A4(C2) — Opacity 만
       sec('layout', `
       <div class="grid-picker" id="lrl-grid-picker"></div>
       <div class="grid-picker-label" id="lrl-grid-picker-label">${cols} × ${rows}</div>
@@ -178,7 +179,7 @@ export function showLaurelProperties(block) {
         </select>
       </div>
       </div>` })}</div>
-`),   // 표준 Fill F5-1 — 일괄 색 = 표준 줄(«일괄 색상» 이름표 지킴 = 칸 카드 «잎 색상»과 범위 가름 · RP-LAUREL-SCOPE-LABEL 현빈 ⓑ · − 막힘 = 잎이 안 보임 · 사실) · «일괄 채움» 프리셋 = 슬롯(below · leaf-fill-preset) · id·배선 무변 · 잎마다 색 = 부위 색(칸 절)
+`, _fd),   // 표준 Fill F5-1 — 일괄 색 = 표준 줄(«일괄 색상» 이름표 지킴 = 칸 카드 «잎 색상»과 범위 가름 · RP-LAUREL-SCOPE-LABEL 현빈 ⓑ · − 막힘 = 잎이 안 보임 · 사실) · «일괄 채움» 프리셋 = 슬롯(below · leaf-fill-preset) · id·배선 무변 · 잎마다 색 = 부위 색(칸 절)
     ],
   });
 
