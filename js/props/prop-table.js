@@ -3,7 +3,7 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-pic
 import { fillSectionHTML } from './_fill-section.js';   // C7 13320 — 표준 Fill 공용
 import { strokeSectionHTML, wireStrokeSection, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';
 import { parseRatio, parseRatioStrict, noticeRatioRejected, blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, buildGridPicker, alignBtn } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
 import { panelRenderedPx } from './_panel-rendered.js';
 import { layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
@@ -431,6 +431,7 @@ export function showTableProperties(block) {
      테마 → Type · 헤더 켜기 → Content · 이미지 행 높이 → Size · 행/열·비율·병합·정렬·행 높이 → Layout · 셀 패딩·좌우 여백 → Padding ·
      폰트·글자 크기(본문·헤더) → Typography · 글자색·헤더 배경·칼럼 색 → Fill · 선 → Stroke. 헤더 하위 칸 둘은 «헤더 켜짐» 때만(.tbl-header-ctl).
      prop-hint 는 패널당 ≤2(게이트) — 나머지 안내는 그 칸의 title 로 옮겼다. */
+  const _f6 = compTabInScope(block);   // ⑥ F6-a — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(접기·흐림) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
@@ -511,7 +512,7 @@ export function showTableProperties(block) {
       /* ★C8 A(현빈 13108 L4 · 13077 · 12829) — 옛 Layout 몸(비율·병합·글 정렬·세로 정렬·열/행 간격·행 높이) = 표 전용 칸 → Component Content 끝(id·키·배선 무변 · 자리만) · 표 Layout 절 없음 */
 
       sec('padding', `${layoutSlotNumberHTML({ id: 'tbl-pad-number', label: '셀 패딩', min: 0, max: 40, value: curPad })}${layoutPadSlotHTML({ xId: 'tbl-padx-number', x: curTablePadX, max: 120 })}`),
-      sec('appearance', appearanceSectionHTML({ prefix: 'tbl', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'tbl' }) }),   // A4 Opacity 만(모서리 없음)
+      sec('appearance', appearanceSectionHTML({ prefix: 'tbl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }), { fold: _f6 ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'tbl' }) }),   // A4 Opacity 만 · F6-a 깃발 = 모서리 칸 흐림+까닭(표는 반지름 키 없음 · 새 키 0)
       sec('typography', `
       <div class="prop-row">
         <span class="prop-label">폰트</span>
@@ -533,7 +534,7 @@ export function showTableProperties(block) {
         showFont: false, showWeight: false, showStyleGroup: false,
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,
-      })}`),   /* ★C7 13320(현빈 · 지디) — 크기 = 공용 buildTypographySectionHtml «크기 칸만»(id tbl-size-number = 공용 <p>-size-number 그대로 · 키 fontSize 무변) · 글꼴 select(tbl-font-family · 표 전용 목록) = 위 줄 그대로 · 슬라이더 둘·배선 걷음(std128 «슬라이더 0») · 둘째 크기(헤더 tbl-header-size-number) = Component(special 맨 위 · 13073 T1) */
+      })}`, _f6 ? { std: true, fold: 'open' } : {}),   // F6-a 256·419 — 머리 공용 접기(typography_v1.10) · 글꼴 select(tbl-font-family)는 표 전용 목록이라 그대로(키 fontFamily 꼴 무변)   /* ★C7 13320(현빈 · 지디) — 크기 = 공용 buildTypographySectionHtml «크기 칸만»(id tbl-size-number = 공용 <p>-size-number 그대로 · 키 fontSize 무변) · 글꼴 select(tbl-font-family · 표 전용 목록) = 위 줄 그대로 · 슬라이더 둘·배선 걷음(std128 «슬라이더 0») · 둘째 크기(헤더 tbl-header-size-number) = Component(special 맨 위 · 13073 T1) */
       /* C7 13320(현빈 · 지디 · 탑) — Fill 사본 → 공용 fillSectionHTML: 글자색 = 표준 칠 줄(칸 id tbl-text·배선 무변 · 눈 = 곧 지원 · − 막힘 = 글자가 안 보임) · 헤더 배경 = 아래 슬롯(.tbl-header-ctl·id tbl-header-bg 무변)
          칼럼 색(colored 표 전용 · 사본에만 있던 칸) = Component(special 「Column Colors」 · id tbl-col-bg/fg-N·배선 무변 · 자리만) */
       sec('fill', fillSectionHTML({ prefix: 'tbl-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'tbl-text', hex: _rgbToHex(curTextColor), alpha: curTextAlpha }),
@@ -542,7 +543,7 @@ export function showTableProperties(block) {
           <span class="prop-label">헤더 배경</span>
           ${colorFieldHTML({ idPrefix: 'tbl-header-bg', hex: _rgbToHex(curHeaderBg), alpha: curHeaderAlpha })}
         </div>
-      </div>` }), { std: true }),
+      </div>` }), { std: true, fold: _f6 ? 'open' : undefined }),   // F6-a 128 — 머리 공용 접기(fill_v1.11)
       sec('special', `    <div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}" title="0 = 본문 크기 상속">${layoutSlotNumberHTML({ id: 'tbl-header-size-number', label: '헤더 크기', min: 0, max: 60, value: curHeaderSize })}</div>   <!-- C7 13320·13073 T1 — 둘째 글 크기 = Component · id·범위·키 headerSize 무변 · 헤더 끄면 숨김 그대로 -->
     ${curStyle === 'colored' ? `
       <div id="tbl-col-colors-section">
@@ -564,7 +565,7 @@ export function showTableProperties(block) {
          표준 칸 = 선 색 + 굵기(외곽두께 1~6 · 하한 1 그대로) · 위치 = 가운데 막힘(.tb-table border-collapse:collapse = 선이 경계 가운데 · editor-blocks.css 실측) · 옛 id 지킴 */
       sec('stroke', strokeSectionHTML({ prefix: 'tbl-stroke', pop: { why: STROKE_POP_WHY.css, styleWhy: STROKE_POP_WHY.soon }, color: _rgbToHex(curLineColor), alpha: curLineAlpha, width: curOuterW, maxWidth: 6, minWidth: 1, align: 'center', canAlign: false,
         alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 가운데', widthId: 'tbl-outerw-number', colorId: 'tbl-line',
-        slotsBelow: edgeSelectHTML({ prefix: 'tbl-stroke', edges: TBL_EDGES, on: _tblEdgesOn(block) }) })),   // 단계 4: 옛 선 토글 넷 → edge-select(시안 12 · 변 6 · 좌우/상하 = 키 하나라 같이 움직임)
+        slotsBelow: edgeSelectHTML({ prefix: 'tbl-stroke', edges: TBL_EDGES, on: _tblEdgesOn(block) }) }), { fold: _f6 ? 'open' : undefined }),   // F6-a 196 — 머리 = 접기만(현빈 13540 ⑨ · ＋/− 없음 = 켬/끔은 edge-select 그대로)   // 단계 4: 옛 선 토글 넷 → edge-select(시안 12 · 변 6 · 좌우/상하 = 키 하나라 같이 움직임)
     ],
   });
   window.wireFloatToggle?.({ block, buttonId: 'tbl-float-toggle', rerender: () => { showTableProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL
