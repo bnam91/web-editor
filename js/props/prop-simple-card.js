@@ -2,7 +2,7 @@
 // prop-canvas.js에서 분리: 심플 카드 블록 프로퍼티 패널 (showSimpleCardProperties + _escHtml)
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, discSecOpen, discSecToggle, wireDisclosureSection, disclosureSectionHtml, checkHTML, wireCheck } from './_helpers.js';
-import { renderPanel, sec, expandSection, scopeChipsHTML, hintHTML, selectionColorsSectionHTML } from './_panel-frame.js';
+import { renderPanel, sec, expandSection, scopeChipsHTML, hintHTML, selectionColorsSectionHTML, compTabInScope } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
@@ -148,6 +148,7 @@ function _showCvbCardSel(block, ix) {
   const fit = _cvbSelSame(ms.map(m => m.imgFit || 'cover'));
   const anyImg = ms.some(m => m.imgSrc), allImg = ms.every(m => m.imgSrc);
   const noSlotWhy = '이 라벨 위치에선 카드마다 글자색 키가 없어요 — 블럭 Fill 의 제목 색/설명 색을 쓰세요(라벨 위치 위·위아래에서 카드별)';
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="1" width="10" height="10" rx="1"/><rect x="4" y="4" width="4" height="4"/></svg>`,
@@ -160,10 +161,10 @@ function _showCvbCardSel(block, ix) {
       ${hintHTML('Esc = 블럭 · ⇧ 사각 · ⌘ 한 장 · 더블클릭 = 글')}`),
       sec('typography', `<div class="cvb-text-area-dim" style="opacity:0.35;pointer-events:none;" title="글꼴·크기는 블럭 절 그대로(카드마다 안 쪼갬)">
       <div class="prop-row"><span class="prop-label">${scope === 'title' ? '제목 크기' : '설명 크기'}</span><input type="number" class="prop-number" id="cvbsel-size" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" disabled></div>
-      </div>`),
-      sec('fill', fillSectionHTML({ prefix: 'cvbsel-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: _cvbSelField('cvbsel-text', scope === 'title' ? '제목 색' : '설명 색', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy }) })),   // C7 13320 — 손짠 색 줄 → 공용 칠 줄(칸 id cvbsel-text-pick/-hex·배선 무변)
+      </div>`, _fd),
+      sec('fill', fillSectionHTML({ prefix: 'cvbsel-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: _cvbSelField('cvbsel-text', scope === 'title' ? '제목 색' : '설명 색', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy }) }), _fd),   // C7 13320 — 손짠 색 줄 → 공용 칠 줄(칸 id cvbsel-text-pick/-hex·배선 무변)
       /* 13320 C7(현빈 · 지디) — 표준 Stroke = 공용 strokeSectionHTML(쓰는 칸 = 색·굵기 · 위치 없음) · id cvbsel-border-pick/-hex·cvbsel-border-w · 키 borderColor/borderWidth · 배선 무변 */
-      sec('stroke', strokeSectionHTML({ prefix: 'cvbsel-border', noAlign: true, colorHtml: _cvbSelField('cvbsel-border', '테두리 색', bc), width: bw ?? 0, maxWidth: 20, widthId: 'cvbsel-border-w', mixed: bw === null })),
+      sec('stroke', strokeSectionHTML({ prefix: 'cvbsel-border', noAlign: true, colorHtml: _cvbSelField('cvbsel-border', '테두리 색', bc), width: bw ?? 0, maxWidth: 20, widthId: 'cvbsel-border-w', mixed: bw === null }), _fd),
       sec('special', `${_cvbSelColorRow('cvbsel-bg', '카드 배경', bg)}
       <button class="prop-btn-full" id="cvbsel-img-add">${allImg ? '그림 바꾸기…' : '그림 넣기…'}</button>
       <div class="prop-row"><span class="prop-label">맞춤</span><div class="prop-align-group" id="cvbsel-fit">
@@ -381,6 +382,24 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `텍스트 <span class="cvb-c
      속성마다 제 절로 갈랐다: 카드 수 = Layout 안 접이식(공용 discSec) · 라벨 모드/위치·글 세로 위치·정렬 = Layout · 이미지 모양·모서리 = Appearance ·
      색 = Fill · 글 크기 = Typography. 숨김 모드에서 글 칸이 흐려지는 것은 칸마다(옛 #cvb-text-area-controls 는 Fill 쪽 첫 칸). */
   const _taDim = `${textHide ? 'opacity:0.35;pointer-events:none;' : ''}`;
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
+  const _iconRows = iconMode ? `
+      <div class="prop-color-row">
+        <span class="prop-label">아이콘 색</span>
+        <div class="prop-color-swatch" style="background:${iconColor}">
+          <input type="color" id="cvb-icon-color-pick" value="${iconColor}">
+        </div>
+        <input type="text" class="prop-color-hex" id="cvb-icon-color-hex" value="${_hexBox(iconColor)}" maxlength="7" aria-label="Color">
+      </div>
+      <div class="prop-color-row">
+        <span class="prop-label">아이콘 배경</span>
+        <div class="prop-color-swatch" style="background:${isIconBgTransparent ? 'transparent' : iconBg}; ${isIconBgTransparent ? 'background-image:repeating-conic-gradient(#888 0% 25%,#555 0% 50%);background-size:8px 8px;' : ''}">
+          <input type="color" id="cvb-iconbg-pick" value="${iconBg}" ${isIconBgTransparent ? 'disabled' : ''}>
+        </div>
+        <input type="text" class="prop-color-hex" id="cvb-iconbg-hex" value="${isIconBgTransparent ? 'transparent' : _hexBox(iconBg)}" maxlength="11" aria-label="Color" ${isIconBgTransparent ? 'disabled' : ''}>
+        <button class="prop-align-btn prop-align-btn--aux${isIconBgTransparent ? ' active' : ''}" id="cvb-iconbg-transparent-btn">투명</button>
+      </div>
+` : '';   // F6-b — 아이콘 색·아이콘 배경 = 카드 부위 색(블럭 전용) → 깃발 켬 = Component «Icon»(13590 · id·배선 무변 · 자리만)
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
@@ -507,8 +526,8 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       ${/* C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변) */ layoutPadExcludeClipHTML({ exclude: { id: 'cvb-fullbleed-toggle', checked: block.dataset.fullBleed === 'true', attrs: 'title="켜면 카드가 섹션 좌우 패딩을 무시하고 가장자리까지 확장됩니다"' } })}
 `),
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'cvb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
-`, { headTools: appearanceHeadToolsHTML({ prefix: 'cvb' }) }),
+      ${appearanceSectionHTML({ prefix: 'cvb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 }, std366: _f6 })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
+`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'cvb' }) }),
       /* ★C7 13320(현빈 · 지디) — Typography = 공용 buildTypographySectionHtml 를 «쓰는 칸만»(크기 하나 · 렌더러가 dataset titleSize 만 읽음) · 숫자칸 id cvb-title-number 그대로(공용 id <p>-size-number → 옛 id 로) · 슬라이더 줄·배선 걷음(std128 «슬라이더 0» · 키 무변) · 둘째 크기(설명) = Component Content 끝(13073 T1) */
       sec('typography', `
       <div class="cvb-text-area-dim" style="${_taDim}">
@@ -518,7 +537,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,
       }).replace('id="cvb-title-size-number"', 'id="cvb-title-number"')}
-      </div>`),
+      </div>`, _fd),
       sec('fill', `
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="card-overlay">   <!-- 표준 Fill F5-2c — 어둠 그라데이션(프리셋·강도·시작 위치) = 슬롯 -->
       <div class="prop-row">   <!-- S17-2: --wide 걷음(끝 칸까지 28 넘침) · 칩 = 공용 칩 묶음(S17 줄어듦) -->
@@ -543,24 +562,9 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       </div>
       <div id="cvb-text-area-controls" style="${_taDim}">
       <span class="prop-label" title="모든 카드의 글 영역 배경">배경색 (일괄)</span>
-      ${fillSectionHTML({ prefix: 'cvb-textbg-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: !isTextBgTransparent, colorHtml: `<div class="prop-color-field"><div class="prop-color-swatch" style="background:${textBg}"><input type="color" id="cvb-textbg-pick" value="${textBg}"></div><input type="text" class="prop-color-hex" id="cvb-textbg-hex" value="${_hexBox(textBg)}" maxlength="11" aria-label="Color"></div>` })}   <!-- 표준 Fill F5-2c — 글 영역 배경(일괄) = 표준 줄 · 옛 «투명» 단추 = −/＋(같은 몸 setTextBgNone · 밝은 글자 자동 어둡게 그대로) · 이름표 «(일괄)» 지킴(카드별 색과 범위 가름) -->
-      </div>` + (iconMode ? `
-      <div class="prop-color-row">
-        <span class="prop-label">아이콘 색</span>
-        <div class="prop-color-swatch" style="background:${iconColor}">
-          <input type="color" id="cvb-icon-color-pick" value="${iconColor}">
-        </div>
-        <input type="text" class="prop-color-hex" id="cvb-icon-color-hex" value="${_hexBox(iconColor)}" maxlength="7" aria-label="Color">
-      </div>
-      <div class="prop-color-row">
-        <span class="prop-label">아이콘 배경</span>
-        <div class="prop-color-swatch" style="background:${isIconBgTransparent ? 'transparent' : iconBg}; ${isIconBgTransparent ? 'background-image:repeating-conic-gradient(#888 0% 25%,#555 0% 50%);background-size:8px 8px;' : ''}">
-          <input type="color" id="cvb-iconbg-pick" value="${iconBg}" ${isIconBgTransparent ? 'disabled' : ''}>
-        </div>
-        <input type="text" class="prop-color-hex" id="cvb-iconbg-hex" value="${isIconBgTransparent ? 'transparent' : _hexBox(iconBg)}" maxlength="11" aria-label="Color" ${isIconBgTransparent ? 'disabled' : ''}>
-        <button class="prop-align-btn prop-align-btn--aux${isIconBgTransparent ? ' active' : ''}" id="cvb-iconbg-transparent-btn">투명</button>
-      </div>
-` : ''), { headTools: fillHeadToolsHTML({ prefix: 'cvb-textbg-fill', on: !isTextBgTransparent }) }),   // 표준 Fill F5-2c — 글 영역 배경 없음이면 머리 ＋
+      ${fillSectionHTML({ prefix: 'cvb-textbg-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: !isTextBgTransparent, colorHtml: `<div class="prop-color-field"><div class="prop-color-swatch" style="background:${textBg}"><input type="color" id="cvb-textbg-pick" value="${textBg}"></div><input type="text" class="prop-color-hex" id="cvb-textbg-hex" value="${_hexBox(textBg)}" maxlength="11" aria-label="Color"></div>` })}   <!-- 표준 Fill F5-2c — 글 영역 배경(일괄) = 표준 줄 · 옛 «투명» 단추 = −/＋(같은 몸 setTextBgNone · 밝은 글자 자동 어둡게 그대로) · 이름표 «(일괄)» 지킴(카드별 색과 범위 가름) -->
+      </div>` + (iconMode && !_f6 ? _iconRows : ''), { headTools: fillHeadToolsHTML({ prefix: 'cvb-textbg-fill', std: _f6, on: !isTextBgTransparent }) }),   // 표준 Fill F5-2c — 글 영역 배경 없음이면 머리 ＋
+      sec('special', _iconRows && _f6 ? _iconRows : '', { title: 'Icon' }),   // F6-b — 아이콘 색·배경 = Component «Icon»(깃발 켬)
       /* C7 13320(현빈 · 지디 · 탑) — «라벨 배경»·«상단 라벨 배경» = 카드 블럭에만 있는 손짠 칸 → Component(special 「Label」 · 마크업·id cvb-text-bg-*·배선 무변 · 자리만) · Fill = 공용 칠 줄(글 영역 배경)만 */
       sec('special', `
       <div class="prop-color-row">
@@ -584,10 +588,10 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       </div>
 `, { title: 'Label' }),
       /* 공용 S14(RPQA-G1-BUBBLE-01) — 제목/설명 색 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸 꼴·id·배선 그대로 · 숨김 모드 흐림 = 옛 글 영역 묶음과 같은 _taDim) */
-      sec('selection', selectionColorsSectionHTML([
+      sec(_f6 ? 'special' : 'selection', selectionColorsSectionHTML([
         { label: '제목 색', html: window.colorFieldHTML({ idPrefix: 'cvb-title-color', hex: titleColor, alpha: false, ids: { color: 'cvb-title-color-pick', hex: 'cvb-title-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(titleColor) ? '' : titleColor }) },
         { label: '설명 색', html: window.colorFieldHTML({ idPrefix: 'cvb-desc-color', hex: descColor, alpha: false, ids: { color: 'cvb-desc-color-pick', hex: 'cvb-desc-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(descColor) ? '' : descColor }) },
-      ], { wrapStyle: _taDim })),
+      ], { wrapStyle: _taDim }), _f6 ? { title: 'Card' } : {}),   // F6-b — 제목/설명 색 = 카드 부위 색 → 깃발 켬 = Component «Card»(13590 · id·배선 무변)
     ],
   });
   window.wireFloatToggle?.({ block, buttonId: 'cvb-float-toggle', rerender: () => { showSimpleCardProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL(카드 모드 canvas)
