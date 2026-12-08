@@ -761,6 +761,29 @@ export function frameGridHandlesForInner(overlay, block) {
   _innerRaf = requestAnimationFrame(tick);
 }
 
+/* 합친 칸 안 띠(샤샤 1b569a38d MG1 · 대성 261209) — 열(행) 경계 i 를 «가로지르는» 합친 칸이 덮는 행(열) 구간은 띠에서 뺌(clip-path · 그 구간 누름 = 칸·글) · 살아 있는 칸 경계만 잡힘
+   구간 = 합친 칸의 첫 트랙 시작 ~ 끝 트랙 끝(사이 간격 포함) · 띠 길이 방향 좌표(캔버스 px × k) · 다 덮이면 띠 숨김 · 안 덮이면 clip 걷음(옛 바이트) */
+function _gutterClip(e, t, axis, i, len) {
+  const col = axis === 'col', along = col ? t.rows : t.cols, gap = col ? t.rg : t.cg;
+  const start = (j) => along.slice(0, j).reduce((a, b) => a + b, 0) + j * gap;
+  const cov = [];
+  for (const k of t.g.cells) {
+    const a0 = col ? k.c : k.r, aN = col ? k.c + k.cs - 1 : k.r + k.rs - 1;
+    if (!(a0 <= i && aN >= i + 1)) continue;   // 이 칸이 경계 i 를 가로지름
+    const b0 = col ? k.r : k.c, bN = col ? k.r + k.rs - 1 : k.c + k.cs - 1;
+    cov.push([start(b0), start(bN) + (along[bN] || 0)]);
+  }
+  e.style.display = '';
+  if (!cov.length) { e.style.clipPath = ''; return; }
+  cov.sort((p, q) => p[0] - q[0]);
+  const free = []; let at = 0;
+  for (const [c0, c1] of cov) { if (c0 > at) free.push([at, c0]); at = Math.max(at, c1); }
+  if (at < len) free.push([at, len]);
+  if (!free.length) { e.style.display = 'none'; return; }
+  const W = col ? '100%' : null, H = col ? null : '100%', px = (v) => `${Math.round(v * t.k)}px`;
+  const pts = []; for (const [f0, f1] of free) pts.push(...(col ? [`0 ${px(f0)}`, `${W} ${px(f0)}`, `${W} ${px(f1)}`, `0 ${px(f1)}`] : [`${px(f0)} 0`, `${px(f0)} ${H}`, `${px(f1)} ${H}`, `${px(f1)} 0`]));
+  e.style.clipPath = `polygon(${pts.join(', ')})`;
+}
 export function frameGridHandlesPosition(overlay, host) {
   if (isFrameGridCell(host)) host = host.parentElement;   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0)
   if (!overlay || !isFrameGridHost(host)) return;
@@ -775,10 +798,12 @@ export function frameGridHandlesPosition(overlay, host) {
     if (e.dataset.axis === 'col') {
       const x = ox + _edgeAt(t.cols, t.cg, i) * t.k;
       Object.assign(s, { left: (x - HIT / 2) + 'px', top: oy + 'px', width: HIT + 'px', height: innerH * t.k + 'px', cursor: 'col-resize' });
+      _gutterClip(e, t, 'col', i, innerH);
     } else {
       const last = e.classList.contains('fg-gutter-end');
       const y = oy + (last ? (innerH + Math.max(0, t.rg) / 2) : _edgeAt(t.rows, t.rg, i)) * t.k;   // 13407 T2 — 음수 행 간격(13160 · −50)이면 끝 손잡이가 칸 안으로 −25 들어와 1×1 칸 가운데를 덮었다(아이맥 I75 elementFromPoint = .fg-gutter-end) → 끝 손잡이는 간격 0 아래로 안 올림
       Object.assign(s, { left: ox + 'px', top: (y - HIT / 2) + 'px', width: innerW * t.k + 'px', height: HIT + 'px', cursor: 'row-resize' });
+      if (!last) _gutterClip(e, t, 'row', i, innerW);
     }
   });
   const BT = 16, BG = 4;   // 머리띠 두께·호스트와 사이(화면 px · 옛 GRD_BAND_T/GAP 와 같은 값)
