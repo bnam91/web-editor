@@ -4128,6 +4128,7 @@ const _GRD_TARGET_NAME = { block: '그리드 블럭', all: '모든 칸', row: '�
 /** html 이 있을 때만 스코프 표식 래퍼로 싼다(빈 문자열은 빈 문자열 — 틀이 빈 절을 숨긴다). */
 const _grdScopeWrap = (scope, html) => (String(html || '').trim() ? `<div data-scope="${scope}">${html}</div>` : '');
 const _grdScopesOf = (v) => { const p = String(v || '').split(/\s+/).filter(Boolean); return p.length === 1 && _GRD_SCOPE_MAP[p[0]] ? _GRD_SCOPE_MAP[p[0]] : p; };   // ★② U8 ① — 옛 낱말(line·col·row) 맵 = 홀로 쓴 옛 표식만 · 새 목록(«all row col» 등)은 그대로(옛: col → block col 이 새 목록에도 먹어 블럭 대상에서 모든 칸 칸이 삶 · ②시험 d676fc21e)
+const _GRD_DIM_TO = { 'grd-cellpady-number': ['block', '모든 칸'] };   // ★② U9(대성 판정 12-09) — 대상 이사(B → A · 시안 13678) 칸 = 흐림 title 에 «어디서 바꾸나» 짧게
 const _GRD_ID_SCOPE = { 'grd-app-eye': 'block all cell', 'grd-stroke-on': 'block all' };   // ★② U8 ② — Stroke 머리 켬/끔(공용 strokeHeadToolsHTML 단추) = B A(DESIGN-② §2 표 · ②시험 d676fc21e)   // ★② U5 ③ — 공용 머리 단추(appearanceHeadToolsHTML)라 마크업에 표식 못 닮 → id 로(시안 13678 B A K)
 function _grdTargetHtml(target, opts) {
   return `
@@ -4148,7 +4149,8 @@ function _grdApplyTarget(target) {
       const ok = (_GRD_ID_SCOPE[el.id] ? _grdScopesOf(_GRD_ID_SCOPE[el.id]) : tag && secEl.contains(tag) ? _grdScopesOf(tag.dataset.scope) : def).includes(target);
       if (ok) return;
       off++;
-      if (!el.disabled) { el.disabled = true; el.setAttribute('aria-disabled', 'true'); el.title = why; el.dataset.grdDim = ''; }
+      const to = _GRD_DIM_TO[el.id], w = to && to[0] === target ? `${why} — «${to[1]}»에서 바꿔요` : why;
+      if (!el.disabled) { el.disabled = true; el.setAttribute('aria-disabled', 'true'); el.title = w; el.dataset.grdDim = ''; }
     });
     if (n && off === n) { secEl.setAttribute('aria-disabled', 'true'); secEl.dataset.grdDim = ''; secEl.title = why; }
   });
