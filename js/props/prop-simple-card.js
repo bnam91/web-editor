@@ -120,6 +120,12 @@ function _cvbSelApply(block, ix, fn) {
   const r = window.updateCanvasBlock(block.id, { cards });
   if (r && r.ok === false) window.showToast?.(`카드 바꾸기 실패: ${r.message}`);
 }
+/* 색 칸(견본 + hex · _cvbSelColorRow 와 같은 칸) — 공용 칠 줄(fillSectionHTML colorHtml) 용 · id ${id}-pick/-hex 무변 */
+function _cvbSelField(id, label, val, { disabled = false, why = '' } = {}) {
+  const hex = val ? formatHex6(val) : '';
+  return `<div class="prop-color-field"${why ? ` title="${_escHtml(why)}"` : ''}><div class="prop-color-swatch" style="background:${val || 'transparent'}"><input type="color" id="${id}-pick" value="${parseHex6(val) || '#ffffff'}" aria-label="${label}"${disabled ? ' disabled' : ''}></div>
+        <input type="text" class="prop-color-hex" id="${id}-hex" value="${hex}" maxlength="7" aria-label="${label}"${val === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}${disabled ? ' disabled' : ''}></div>`;
+}
 function _cvbSelColorRow(id, label, val, { disabled = false, why = '' } = {}) {
   const hex = val ? formatHex6(val) : '';
   return `<div class="prop-color-row"${why ? ` title="${_escHtml(why)}"` : ''}>
@@ -154,7 +160,7 @@ function _showCvbCardSel(block, ix) {
       sec('typography', `<div class="cvb-text-area-dim" style="opacity:0.35;pointer-events:none;" title="글꼴·크기는 블럭 절 그대로(카드마다 안 쪼갬)">
       <div class="prop-row"><span class="prop-label">${scope === 'title' ? '제목 크기' : '설명 크기'}</span><input type="number" class="prop-number" id="cvbsel-size" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" disabled></div>
       </div>`),
-      sec('fill', _cvbSelColorRow('cvbsel-text', scope === 'title' ? '제목 색' : '설명 색', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy })),
+      sec('fill', fillSectionHTML({ prefix: 'cvbsel-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: _cvbSelField('cvbsel-text', scope === 'title' ? '제목 색' : '설명 색', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy }) })),   // C7 13320 — 손짠 색 줄 → 공용 칠 줄(칸 id cvbsel-text-pick/-hex·배선 무변)
       sec('stroke', `<div class="prop-row"><span class="prop-label">테두리</span><input type="number" class="prop-number" id="cvbsel-border-w" min="0" max="20" step="1" value="${bw ?? ''}"${bw === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}></div>
       ${_cvbSelColorRow('cvbsel-border', '테두리 색', bc)}`),
       sec('special', `${_cvbSelColorRow('cvbsel-bg', '카드 배경', bg)}
@@ -515,25 +521,6 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       }).replace('id="cvb-title-size-number"', 'id="cvb-title-number"')}
       </div>`),
       sec('fill', `
-      <div class="prop-color-row">
-        <span class="prop-label">라벨 배경</span>
-        <div class="prop-color-field">${/* B5(127) — colorFieldHTML 꼴(.prop-color-field > 견본 + 글 칸) · 글 칸이 그라데이션 글자도 받아(maxlength 없음 · colorFieldHTML 은 7 고정) 손 꼴 유지 · id·배선 무변 */ ''}
-        <div class="prop-color-swatch" id="cvb-text-bg-swatch" style="background:${(block.dataset.textBg || 'transparent').replace(/"/g, '&quot;')}" title="클릭해서 단색 선택">
-          <input type="color" id="cvb-text-bg-pick" value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBg || '') ? block.dataset.textBg : '#222222'}">
-        </div>
-        <input type="text" class="prop-color-hex" id="cvb-text-bg-raw" value="${_hexBox(block.dataset.textBg || '').replace(/"/g, '&quot;')}" placeholder="hex / rgba / linear-gradient(...)" title="${(block.dataset.textBg || '').replace(/"/g, '&quot;')}">
-        </div>
-      </div>
-      <div class="prop-color-row" title="상단 라벨(위쪽 라벨)만 별도 배경색. 비우면 '라벨 배경'을 그대로 사용.">
-        <span class="prop-label">상단 라벨 배경</span>
-        <div class="prop-color-field">
-        <div class="prop-color-swatch" id="cvb-text-bg-top-swatch" style="background:${(block.dataset.textBgTop || 'transparent').replace(/"/g, '&quot;')}">
-          <input type="color" id="cvb-text-bg-top-pick" value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBgTop || '') ? block.dataset.textBgTop : '#ffffff'}">
-        </div>
-        <input type="text" class="prop-color-hex" id="cvb-text-bg-top-raw" value="${_hexBox(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}" placeholder="상속" title="${(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}">
-        </div>
-        <button class="prop-align-btn prop-align-btn--aux" id="cvb-text-bg-top-clear" title="해제(상속)">✕</button>
-      </div>
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="card-overlay">   <!-- 표준 Fill F5-2c — 어둠 그라데이션(프리셋·강도·시작 위치) = 슬롯 -->
       <div class="prop-row">   <!-- S17-2: --wide 걷음(끝 칸까지 28 넘침) · 칩 = 공용 칩 묶음(S17 줄어듦) -->
         <span class="prop-label">그라데이션</span>
@@ -575,6 +562,28 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <button class="prop-align-btn prop-align-btn--aux${isIconBgTransparent ? ' active' : ''}" id="cvb-iconbg-transparent-btn">투명</button>
       </div>
 ` : ''), { headTools: fillHeadToolsHTML({ prefix: 'cvb-textbg-fill', on: !isTextBgTransparent }) }),   // 표준 Fill F5-2c — 글 영역 배경 없음이면 머리 ＋
+      /* C7 13320(현빈 · 지디 · 탑) — «라벨 배경»·«상단 라벨 배경» = 카드 블럭에만 있는 손짠 칸 → Component(special 「Label」 · 마크업·id cvb-text-bg-*·배선 무변 · 자리만) · Fill = 공용 칠 줄(글 영역 배경)만 */
+      sec('special', `
+      <div class="prop-color-row">
+        <span class="prop-label">라벨 배경</span>
+        <div class="prop-color-field">${/* B5(127) — colorFieldHTML 꼴(.prop-color-field > 견본 + 글 칸) · 글 칸이 그라데이션 글자도 받아(maxlength 없음 · colorFieldHTML 은 7 고정) 손 꼴 유지 · id·배선 무변 */ ''}
+        <div class="prop-color-swatch" id="cvb-text-bg-swatch" style="background:${(block.dataset.textBg || 'transparent').replace(/"/g, '&quot;')}" title="클릭해서 단색 선택">
+          <input type="color" id="cvb-text-bg-pick" value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBg || '') ? block.dataset.textBg : '#222222'}">
+        </div>
+        <input type="text" class="prop-color-hex" id="cvb-text-bg-raw" value="${_hexBox(block.dataset.textBg || '').replace(/"/g, '&quot;')}" placeholder="hex / rgba / linear-gradient(...)" title="${(block.dataset.textBg || '').replace(/"/g, '&quot;')}">
+        </div>
+      </div>
+      <div class="prop-color-row" title="상단 라벨(위쪽 라벨)만 별도 배경색. 비우면 '라벨 배경'을 그대로 사용.">
+        <span class="prop-label">상단 라벨 배경</span>
+        <div class="prop-color-field">
+        <div class="prop-color-swatch" id="cvb-text-bg-top-swatch" style="background:${(block.dataset.textBgTop || 'transparent').replace(/"/g, '&quot;')}">
+          <input type="color" id="cvb-text-bg-top-pick" value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBgTop || '') ? block.dataset.textBgTop : '#ffffff'}">
+        </div>
+        <input type="text" class="prop-color-hex" id="cvb-text-bg-top-raw" value="${_hexBox(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}" placeholder="상속" title="${(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}">
+        </div>
+        <button class="prop-align-btn prop-align-btn--aux" id="cvb-text-bg-top-clear" title="해제(상속)">✕</button>
+      </div>
+`, { title: 'Label' }),
       /* 공용 S14(RPQA-G1-BUBBLE-01) — 제목/설명 색 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸 꼴·id·배선 그대로 · 숨김 모드 흐림 = 옛 글 영역 묶음과 같은 _taDim) */
       sec('selection', selectionColorsSectionHTML([
         { label: '제목 색', html: window.colorFieldHTML({ idPrefix: 'cvb-title-color', hex: titleColor, alpha: false, ids: { color: 'cvb-title-color-pick', hex: 'cvb-title-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(titleColor) ? '' : titleColor }) },
