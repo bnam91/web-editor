@@ -735,6 +735,7 @@ function undo() {
        도형 페이지에서 «항상 거짓»이 돼 ⌘Z 를 누를 때마다 ⌘⇧Z 가 죽는다.
        그래서 이 변경 «앞»에 F2(복원 멱등, block-factory/annotation-block)가 먼저 들어갔다.
        ⛔F2 를 되돌리면 여기가 T-035 ① · T-059 ⑤ · T-073 ⌘⇧Z 축을 한꺼번에 깬다. */
+  const _topBefore = historyStack[historyPos], _actSelBefore = _topBefore?.selection || null;   // ★C8b ⓑ — 아래 checkpoint 가 꼭대기 고름을 «지금 고름»으로 다시 찍기(0920b grad-alpha C) «전» 값 = 되돌리는 동작 때 고름
   const _liveIsTop = ensureHistoryCheckpoint('현재 상태') === 'same';   // ★159 — 아래 «캔버스 복원 건너뛰기»가 쓴다
   if (historyPos <= 0) return;
   _leavingSelection = _captureSelection();   // ★228 — 누른 순간의 고름(복원이 deselectAll 하기 전)
@@ -744,7 +745,7 @@ function undo() {
   try { window.closeGoyaColorPicker?.(); } catch (_) {}
   // 떠나는 snap의 onUndo (예: 스크래치 복원) — 캔버스 복원 *후* 실행해서 DOM 안정 상태에서 처리
   const leavingSnap = historyStack[historyPos];
-  _undoActionSel = leavingSnap?.selection || null;   // ★C8b ⓑ — 되돌리는 동작 때의 고름(_restoreSelection 이 먼저 봄 · 한 번 쓰고 비움)
+  _undoActionSel = (leavingSnap === _topBefore ? _actSelBefore : leavingSnap?.selection) || null;   // ★C8b ⓑ — 되돌리는 동작 때의 고름(_restoreSelection 이 먼저 봄 · 한 번 쓰고 비움) · 꼭대기 그대로면 다시 찍기 전 값(지운 블럭 ⌘Z 뒤 다른 블럭 고른 채 = 0920b N3) · 새 칸이 생겼으면 그 칸 = 지금 고름
   historyPos--;
   const targetSnap = historyStack[historyPos];
   // ★스코프 경로: from=leavingSnap(S[n]), to=targetSnap(S[n-1]). remoteKeys 는 «나중» 항목
