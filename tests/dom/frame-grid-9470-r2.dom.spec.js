@@ -9,6 +9,11 @@
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/frame-grid-9470-r2.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showComp, rpTab } = require('./_comp-tab.js');
+/* ★기대 바뀜(C7c 합친 머리 · 네갭 ⑶ Wide 진단 · 대성): 에셋 패널 프리셋 단추(Standard·Square·…·Wide) = kind 띠(#psec-kind · _panel-frame.js:167 _isCompKey kind) = Component 탭
+   · Design 보기에선 editor-props.css:138 이 kind 띠를 숨겨 0×0 → 누르기 전 Component 탭(showComp 넷 · B 23 · 294l 과 같은 길) · 누른 뒤 Design 으로 · 누름 점(단추 가운데)·단언 그대로 */
+async function wideComp(page) { await rpTab(page, 'design'); await page.evaluate(() => { document.querySelectorAll('[data-ss-wide]').forEach((e) => e.removeAttribute('data-ss-wide')); const b = [...document.querySelectorAll('#panel-right .prop-preset-btn')].find((x) => /Wide/.test(x.textContent)); if (b) b.setAttribute('data-ss-wide', '1'); });
+  await showComp(page, '#panel-right [data-ss-wide="1"]', { what: '에셋 프리셋 «Wide»(kind · Component)' }); }
 
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
   Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
@@ -84,9 +89,10 @@ test('P2 81 칸 안 에셋 고르고 패널 «Wide» = 칸 안 너비 × 575:860
   await page.mouse.click(r.cx, r.cy); await frames2(page);   // 첫 = 그리드
   await page.mouse.click(r.cx, r.cy); await frames2(page);   // 둘째 = 에셋
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), '[전제] 진짜 클릭으로 에셋 고름').toBe(true);
+  await wideComp(page);
   const btn = page.locator('#panel-right .prop-preset-btn', { hasText: 'Wide' });
   await btn.scrollIntoViewIfNeeded(); const bb = await btn.boundingBox();
-  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page);
+  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page); await rpTab(page, 'design');
   const b = await box(page, id);
   expect({ inCell: b.inCell, w: Math.abs(b.w - b.cw) <= 1, h: Math.abs(b.h - Math.round(b.cw * RATIO.wide)) <= 1 }, `★받음 ${b.w}×${b.h} · 칸 ${b.cw}`).toEqual({ inCell: true, w: true, h: true });
   expect(s.errs).toEqual([]);
@@ -142,10 +148,11 @@ test('N88 칸 안 에셋 패널 프리셋 «Wide» = 저장 width 에 섹션 패
   await page.mouse.click(r.cx, r.cy); await frames2(page);   // 첫 = 그리드
   await page.mouse.click(r.cx, r.cy); await frames2(page);   // 둘째 = 에셋
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), '[전제] 진짜 클릭으로 에셋 고름').toBe(true);
+  await wideComp(page);
   const btn = page.locator('#panel-right .prop-preset-btn', { hasText: 'Wide' });
   await btn.scrollIntoViewIfNeeded(); const bb = await btn.boundingBox();
   expect(!!bb, '[전제] 패널 «Wide» 단추 보임').toBe(true);
-  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page);
+  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page); await rpTab(page, 'design');
   const got = await page.evaluate((id) => { const a = document.getElementById(id), inner = a.closest('.section-inner');
     const padX = inner && inner.dataset.paddingX !== '' && inner.dataset.paddingX !== undefined ? parseInt(inner.dataset.paddingX, 10) : (window.state.pageSettings.padX || 0);
     const num = document.getElementById('asset-w-number');
@@ -178,10 +185,11 @@ test('N88b 숨은 칸(display:none) 안 에셋 패널 프리셋 «Wide» = 저�
   const h0 = await page.evaluate((id) => document.getElementById(id).style.height, id);
   await page.evaluate((c) => { document.getElementById(c).style.display = 'none'; }, cellId); await frames2(page);   // 준비: 칸 숨김(패널은 그대로)
   expect(await page.evaluate((id) => document.getElementById(id).offsetWidth, id), '[전제] 숨은 칸 = 에셋 그려진 너비 0').toBe(0);
+  await wideComp(page);
   const btn = page.locator('#panel-right .prop-preset-btn', { hasText: 'Wide' });
   await btn.scrollIntoViewIfNeeded(); const bb = await btn.boundingBox();
   expect(!!bb, '[전제] 패널 «Wide» 단추 보임').toBe(true);
-  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page);
+  await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page); await rpTab(page, 'design');
   const got = await page.evaluate((id) => { const a = document.getElementById(id), n = document.getElementById('asset-w-number'); return { sh: a.style.height, num: n ? Number(n.value) : null }; }, id);
   expect({ h0px: got.sh === '0px', num0: got.num === 0 }, `N88b 숨은 칸 프리셋 뒤 저장 height=${got.sh}(전 ${h0}) · 패널 너비 ${got.num}`).toEqual({ h0px: false, num0: false });
   expect(s.errs).toEqual([]);
