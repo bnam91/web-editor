@@ -4,7 +4,7 @@
  *       · 칸2 같은 꼴 «행» · 끝 슬롯 button.prop-chain-btn[data-part=end-slot] 접기(aria-expanded) · 그 아래 접히는 몸 = .grid-picker 8열×8행 64칸 · 고른 범위 .active
  *   새 그리드 호스트 진짜 클릭 고름 → Layout 안:
  *     G1 머리 줄 꼴(위 클래스·차례 · 열/행 숫자 = 칸 수 · 숫자 칸 = 옛 id #ss-grid-cols/#ss-grid-rows)
- *     G2 끝 슬롯 진짜 클릭 = 피커 몸 접힘/펼침 · aria-expanded 따라 바뀜(두 번 = 처음)
+ *     G2 처음 = 펼침(aria-expanded true · 8910 grid-v1 실물) · 끝 슬롯 진짜 클릭 = 피커 몸 접힘/펼침 · aria-expanded 따라 바뀜(두 번 = 처음)
  *     G3 [지킴] 피커 64칸 · 8열 · 지금 범위(2×2)만 .active
  *     G4 [지킴] 열 숫자 진짜 입력 = 칸 수 바뀜 · 진짜 ⌘Z 한 번 = 처음 · 피커 칸 진짜 클릭도 칸 수 바뀜
  *     G5 [지킴] 옛 id(#ss-grid-picker · #ss-grid-cols · #ss-grid-rows) 그대로 · 간격 슬라이더(#ss-grid-colgap/rowgap) = 같은 Layout 묶음 · 피커 뒤 자리
@@ -63,7 +63,7 @@ test('G1 머리 줄 = .ui-s2-main.prop-row [칸 «Grid picker» 열 N | 칸 행 
   const s = await scene(page);
   const h = await head(page);
   expect(h, `G1 머리 줄 꼴(부품 13671 · 받은 ${JSON.stringify(h)})`).toEqual({ row: true, kinds: ['cell', 'cell', 'end'],
-    c1: { label: 'Grid picker', xy: '열', id: 'ss-grid-cols', val: '2' }, c2: { label: '', xy: '행', id: 'ss-grid-rows', val: '2' }, aria: h.aria === 'false' ? 'false' : 'true', inLayout: true });
+    c1: { label: 'Grid picker', xy: '열', id: 'ss-grid-cols', val: '2' }, c2: { label: '', xy: '행', id: 'ss-grid-rows', val: '2' }, aria: 'true', inLayout: true });   // 처음 = 펼침(대성 판정 · 8910 grid-v1 실물 aria-expanded="true" title «접기»)
   expect(s.errs).toEqual([]);
 });
 test('G2 끝 슬롯 진짜 클릭 = 피커 몸 접힘/펼침 · aria-expanded 따라감 · 두 번 = 처음', async ({ page }) => {
@@ -71,7 +71,7 @@ test('G2 끝 슬롯 진짜 클릭 = 피커 몸 접힘/펼침 · aria-expanded �
   await expect(page.locator(END), '[전제] 머리 줄 끝 슬롯(부품 13671)').toHaveCount(1);
   const st = async () => ({ aria: await page.locator(END).getAttribute('aria-expanded'), body: await vis(page, '#ss-grid-picker') });
   const a0 = await st();
-  expect(a0.body === (a0.aria === 'true'), `[전제] 처음 aria ↔ 몸 보임 맞음 ${JSON.stringify(a0)}`).toBe(true);
+  expect(a0, 'G2 처음 = 펼침(aria true · 몸 보임 · 대성 판정 = 8910 grid-v1 실물)').toEqual({ aria: 'true', body: true });
   await page.locator(END).scrollIntoViewIfNeeded(); const r = await waitStableRect(page, END);
   await page.mouse.click(r.cx, r.cy); await frames2(page);
   const a1 = await st();
