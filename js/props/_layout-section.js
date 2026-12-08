@@ -66,6 +66,7 @@ const _layModeCell = (label, m) => (m ? `<div class="ui-s2-cell"><div class="pro
  * @param {{w?:{id,value,options:[string,string][]}, h?:{…}}} [o.mode]
  * @param {{id:string, on?:boolean, title:string, icon?:string}} [o.end]  블럭이 이미 가진 끝 단추(id 그대로 · 배선 블럭 쪽) — 있으면 비율 사슬 대신(FigCraft layout_panel.rs dimensions :161~ · 탑 261125)
  *   w/h 에 readonly:true = 값 보이기만(readonly · 끌기 손잡이 없음 · 예 섹션 너비 = 페이지 폭)
+ *   w/h 에 why:'까닭' = S0-3(201 · ⚑5) 그 축만 흐림(disabled + title 까닭 · 끌기도 막힘) · 사슬도 그 까닭으로 막힘 · 안 넘기면 옛 바이트
  */
 export function layoutSizeRowHTML({ prefix, w, h, one, chain, mode, end, std, dims }) {   // dims = 366 L(layout_v1.13 ④) W·H 줄 위 라벨 «Dimensions» · H 칸 빈칸(옵트인 · 안 넘기면 옛 Width/Height)
   if (one) {
@@ -75,7 +76,7 @@ export function layoutSizeRowHTML({ prefix, w, h, one, chain, mode, end, std, di
       </div>`;
   }
   const inl = !!(mode && mode.inline && mode.w && w);   // 344(현빈 11612 · 지디 261205) — opt-in: W 칸 안에 Width sizing(Figma) · W 칸 = 줄 폭(빈 H 칸 안 그림 · 344 ◑ 회송 «Fil | F.» 잘림) · 안 켜면 옛 두 줄 바이트 그대로
-  const st = _layChainState(chain?.on, h?.auto ? LAY_AUTO_WHY : chain?.blocked || null);
+  const st = _layChainState(chain?.on, h?.auto ? LAY_AUTO_WHY : w?.why || h?.why || chain?.blocked || null);   // S0-3 — 한 축 흐림(why) = 비율 묶을 짝 없음
   const on = st.pressed, dis = st.title !== LAY_CHAIN_WHY, why = st.title;
   return `
       <div class="ui-layout" data-part="layout"${_layStdMark(std)}>
@@ -134,7 +135,8 @@ function _layPadIndivHTML({ xId, yId, x, y, X, Y, indiv, std }) {
 
 /** 간격 슬롯 — 한 칸({ id, value }) 또는 가로 ↔ / 세로 ↕ 두 칸({ xId, yId, x, y } — 열·줄 간격) · 작은 라벨 = label(기본 «Gap») */
 /* tip = 라벨 title(전문) · vertical = 한 칸 그림을 세로 간격(LAY_GAPY_ICON · 90°)으로 — 페이지 «Section gap»(335·336) · 둘 다 안 주면 옛 마크업 그대로 */
-export function layoutGapSlotHTML({ id, value, xId, yId, x, y, label = 'Gap', min = 0, max, xMin, xMax, yMin, yMax, mixed = false, tip = '', vertical = false, std }) {
+/* fit = S0-3(241 #2) — 끝 자리 맞춤 빈칸(spacer) 없이: 줄 폭 = 절 몸(끝 칼럼 안 씀 · 이웃 보통 줄과 같은 폭) · 값 끝 자리는 같음 · 안 넘기면 옛 바이트 */
+export function layoutGapSlotHTML({ id, value, xId, yId, x, y, label = 'Gap', min = 0, max, xMin, xMax, yMin, yMax, mixed = false, tip = '', vertical = false, std, fit = false }) {
   const two = !!(xId || yId);
   const cells = two
     ? (xId ? _layCell(label, 'layout-gap-x', LAY_GAP_ICON, { id: xId, value: x, min: xMin ?? min, max: xMax ?? max, mixed }) : _layEmpty)
@@ -142,7 +144,7 @@ export function layoutGapSlotHTML({ id, value, xId, yId, x, y, label = 'Gap', mi
     : _layCell(label, 'layout-gap', vertical ? LAY_GAPY_ICON : LAY_GAP_ICON, { id, value, min, max, mixed, tip }) + _layEmpty;
   return `
       <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="${two ? 'gap-xy' : 'gap'}"${_layStdMark(std)}>
-        <div class="ui-s2-main prop-row">${cells}${_LAY_SPACER}</div>
+        <div class="ui-s2-main prop-row">${cells}${fit ? '' : _LAY_SPACER}</div>
       </div>`;
 }
 
