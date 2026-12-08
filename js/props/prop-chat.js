@@ -1,14 +1,14 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, checkHTML } from './_helpers.js';
-import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
+import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection, selectionColorsSectionHTML } from './_panel-frame.js';
-import { positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 머리(시트 222) — 몸 = 부품에 칸 없음(옛 그대로 · 탑 보고)
+import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // 표준 Position 머리(시트 222) — 몸 = 부품에 칸 없음(옛 그대로 · 탑 보고)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A2 · A4 Opacity)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
-import { layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
+import { layoutPadSlotHTML, layoutPadExcludeClipHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C1)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML, wireFillSection, fillKindOfCss, setFillKindName, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill 칠 줄(미카사 18판 220)
 const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널 — 그라데이션 글자면 칩·시드 · 단색이면 ''
@@ -170,17 +170,14 @@ export function showChatProperties(block) {
       </div>
       <div id="chb-msg-list">${msgListHtml()}</div>
       <button class="prop-btn-full" id="chb-add-msg" style="margin-top:6px">+ 대화 추가하기</button>`),
-      sec('position', `${floatPositionRowHTML({ prefix: 'chb', posEl: block })}
+      sec('position', `${positionSectionHTML({ prefix: 'chb', posEl: block })}
 `, { headTools: positionHeadToolsHTML({ prefix: 'chb', ialId: 'chb-float-toggle', ialOn: isFloat(block), rotCan: false }) }),
       /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 *-range 슬라이더 여섯 걷음 · 숫자 칸 id·키·범위(CHAT_NUM_BOUNDS) 무변
          최대폭·꼬리·프로필·프로필 간격·말풍선 패딩 = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 패딩 = 네 면 한 값(allId) · 간격(chb-gap) = 표준 Gap 슬롯 */
       /* 미카사 20판 B 곁 — «말풍선 최대폭» 이 라벨 칸에서 잘림 → 짧은 낱말 «최대폭» + title 툴팁 · 읽기 이름(aria-label)은 온 낱말 그대로 · 부품(_layout-section) 손 0 */
       sec('size', `${layoutSlotNumberHTML({ id: 'chb-bubble-maxw-val', label: '최대폭', min: B.bubbleMaxW.min, max: B.bubbleMaxW.max, value: bubbleMaxW }).replace('<span class="prop-label">최대폭</span>', '<span class="prop-label" title="말풍선 최대폭(%)">최대폭</span>').replace('aria-label="최대폭"', 'aria-label="말풍선 최대폭"')}${layoutSlotNumberHTML({ id: 'chb-tail-val', label: '꼬리 크기', min: B.tailScale.min, max: B.tailScale.max, value: tailScale })}${layoutSlotNumberHTML({ id: 'chb-profile-size-num', label: '프로필', min: B.profileSize.min, max: B.profileSize.max, value: profileSize })}`),
       sec('layout', `${layoutGapSlotHTML({ id: 'chb-gap', value: gap, min: B.gap.min, max: B.gap.max })}${layoutSlotNumberHTML({ id: 'chb-profile-gap-num', label: '프로필 간격', min: B.profileGap.min, max: B.profileGap.max, value: profileGap })}<div data-own="layout">${layoutSlotNumberHTML({ id: 'chb-profile-y-num', label: '프로필 위치', min: B.profileOffsetY.min, max: B.profileOffsetY.max, value: profileOffsetY })}</div>`),   /* 표준 128 — 프로필 Y(말풍선 옆 프로필 세로 어긋남)는 블럭 위치가 아니다 → Position 에서 Layout 으로 · 슬라이더 걷음 · data-own = id 의 y 단어가 Position 으로 끄는 것을 막는다 */
-      sec('padding', `${layoutPadSlotHTML({ allId: 'chb-padding-val', all: padding, min: B.padding.min, max: B.padding.max })}${layoutSlotNumberHTML({ id: 'chb-bubble-padding-val', label: '말풍선 패딩', min: B.bubblePadding.min, max: B.bubblePadding.max, value: bubblePadding })}
-      <div class="prop-row">
-        ${checkHTML({ id: 'chb-fullbleed-toggle', label: '패딩 제외', checked: fullBleed })}
-      </div>
+      sec('padding', `${layoutPadSlotHTML({ allId: 'chb-padding-val', all: padding, min: B.padding.min, max: B.padding.max })}${layoutSlotNumberHTML({ id: 'chb-bubble-padding-val', label: '말풍선 패딩', min: B.bubblePadding.min, max: B.bubblePadding.max, value: bubblePadding })}${/* C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변) */ layoutPadExcludeClipHTML({ exclude: { id: 'chb-fullbleed-toggle', checked: fullBleed } })}
 `),
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'chb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'chb-radius', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, min: B.radius.min, max: B.radius.max } })}   <!-- ★표준 Appearance A2 — 말풍선 곡률 = 표준 R(시안 #mkp-appstd ②) · id chb-radius·dataset.radius·B.radius 무변 -->
@@ -254,8 +251,8 @@ export function showChatProperties(block) {
   // 패딩 제외(full-bleed) 토글 — 섹션 좌우패딩 무시. 적용/해제 모두 renderChatBlock이 처리.
   propPanel.querySelector('#chb-fullbleed-toggle')?.addEventListener('change', e => {
     block.dataset.fullBleed = e.target.checked ? 'true' : 'false';
+    rerender();   // ★C8 A 덧(grad c8-layout-std L1) — 그린 «뒤» 찍는다(push-after): 먼저 찍으면 렌더가 단 margin·width 가 꼭대기와 달라 ⌘Z 가 «현재 상태» 표본부터 찍고 반쪽 표본(키만 켬)으로 돌아감 · laurel·slide 와 같은 차례
     window.pushHistory?.('패딩 제외');
-    rerender();
   });
 
   /* ★⒝ 글자 크기 — 공용 Typography 절의 숫자칸(#chb-typo-size-number). 핸들러는 옛 #chb-fontsize 와 «한 글자도 다르지 않다».

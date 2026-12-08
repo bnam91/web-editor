@@ -98,8 +98,8 @@ const _layOwnChain = (id, on, title, icon = LAY_CHAIN_ICON) => (id ? `<button ty
  *   chainIcon = 블럭 옛 사슬 그림(잠금/풂 따라 · 없으면 공용 사슬) · rowId·rowHidden = 줄 id·숨김(블럭 배선이 그 id 로 켬/끔) · yWhy = 상하 칸 막힘 까닭(disabled + title)
  *   축마다 범위 = xMin/xMax · yMin/yMax(없으면 min/max) — 배선(wireLayoutSection)에도 축마다 그 수를 넘긴다.
  */
-export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, min = 0, max, xMin, xMax, yMin, yMax, mixed = false, chainId, chainOn = false, chainWhy = '좌우 같이', chainIcon, rowId, rowHidden = false, xHide = false, yWhy, rCellId, std, indiv, indivNA, na }) {   // na = C7 ② 13320(현빈 13108 L5a) — 그 블럭이 패딩을 못 받음: 좌우·상하·Individual 통째 흐림(id 없는 칸 · 끌기 없음 · disabled + 까닭 title) · 안 넘기면 옛 바이트 그대로   // indivNA = 366 L — 좌우·상하 두 칸 줄 끝에 Individual padding 흐림(disabled · title = 까닭 한 줄 · 옵트인)
-  const X = { min: xMin ?? min, max: xMax ?? max, mixed }, Y = { min: yMin ?? min, max: yMax ?? max, mixed, why: yWhy };
+export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, min = 0, max, xMin, xMax, yMin, yMax, mixed = false, chainId, chainOn = false, chainWhy = '좌우 같이', chainIcon, rowId, rowHidden = false, xHide = false, xWhy, yWhy, rCellId, std, indiv, indivNA, na }) {   // na = C7 ② 13320(현빈 13108 L5a) — 그 블럭이 패딩을 못 받음: 좌우·상하·Individual 통째 흐림(id 없는 칸 · 끌기 없음 · disabled + 까닭 title) · 안 넘기면 옛 바이트 그대로   // indivNA = 366 L — 좌우·상하 두 칸 줄 끝에 Individual padding 흐림(disabled · title = 까닭 한 줄 · 옵트인)
+  const X = { min: xMin ?? min, max: xMax ?? max, mixed, why: xWhy }, Y = { min: yMin ?? min, max: yMax ?? max, mixed, why: yWhy };
   if (indiv) return _layPadIndivHTML({ xId, yId, x, y, X, Y, indiv, std });
   let cells, kind;
   if (na) { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-x', LAY_PX_ICON, { value: '', min: 0, max: 0, why: na, aria: 'Padding' }) + _layCell('', 'layout-pad-y', LAY_PY_ICON, { value: '', min: 0, max: 0, why: na, aria: 'Vertical padding' })

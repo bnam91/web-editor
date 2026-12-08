@@ -13,7 +13,7 @@ import { readCertState, setCertList, CERT_SHADOWS } from '../blocks/cert-block.j
 const SHADOW_LABEL = { none: '없음', soft: '부드럽게', strong: '진하게' };
 const MODE_LABEL = { stack: '스택(겹침)', grid: '격자(A4 칸)' };
 import { CERT_PRESET_NAMES, CERT_MAX_SHEETS, CERT_MAX_GRID, CERT_SHEET_H } from '../blocks/cert-layout.js';
-import { layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
+import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutPadExcludeClipHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(C2)
 import { effectRowHTML } from './_effects-section.js';
 import { fxAddOffHTML } from '../effects-registry.js';   // B13 — 붙일 효과 없음 = 비활성 «효과 추가…» 머리(prop-graph 꼴)   // 표준 Effects 줄(0.9.14 224)
@@ -68,16 +68,16 @@ export function showCertProperties(block) {
       sec('size', isGrid ? '' : `
       ${layoutSlotNumberHTML({ id: 'crt-sheetw-number', label: '용지 크기', value: Math.round(st.sheetW * 100), min: 20, max: 45 })}
       ${sheetHRow}`),
-      sec('layout', isGrid ? `
-      ${sheetHRow}
+      sec('layout', isGrid ? `   <!-- ★C8 A(현빈 13108 L4) — 차례 = Gap → 특수(용지 높이) → 특수2(겹침 순서 맨 끝) · id·키 무변 -->
       ${layoutGapSlotHTML({ xId: 'crt-gapx-number', yId: 'crt-gapy-number', x: st.gapX, y: st.gapY, min: -80, max: 80 })}
+      ${sheetHRow}
       <div class="prop-row" title="간격이 음수일 때 겹친 칸의 위아래"><span class="prop-label">겹침 순서</span><select class="prop-select" id="crt-overlap">
         <option value="right"${st.overlap === 'left' ? '' : ' selected'}>오른쪽이 위</option><option value="left"${st.overlap === 'left' ? ' selected' : ''}>왼쪽이 위</option></select></div>` : `
       ${layoutSlotNumberHTML({ id: 'crt-jitter-number', label: '흩뿌림', value: Math.round(st.jitter * 100), min: 0, max: 100, step: 5 })}
       <div class="prop-row"><button class="prop-btn" id="crt-reshuffle" style="width:100%" title="흩뿌림이 0 보다 클 때 다른 배치로">다시 섞기</button></div>`),
       sec('appearance', appearanceSectionHTML({ prefix: 'crt', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'crt' }) }),   // ★표준 Appearance A4(C2) — Opacity 만
       sec('padding', canFB ? `
-      ${_checkRow('crt-fullbleed', '패딩 제외', block.dataset.fullBleed === 'true', '섹션 좌우 패딩을 무시하고 끝까지')}` : ''),
+      ${layoutPadExcludeClipHTML({ exclude: { id: 'crt-fullbleed', checked: block.dataset.fullBleed === 'true', attrs: 'title="섹션 좌우 패딩을 무시하고 끝까지"' } })}` : ''),   // C8 A(13320) — 공용 체크 줄 · id·키 무변
       sec('effects', `
       <div class="prop-row"><span class="prop-label">대상</span><select class="prop-select" id="crt-fx-target">
         <option value="all"${fxTarget === 'all' ? ' selected' : ''}>모든 용지</option>
