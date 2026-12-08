@@ -96,7 +96,9 @@ test('R5 ② 그리드 고른 뒤 칸 안 이미지 클릭 = 그 이미지', asy
   expect(s.errs).toEqual([]);
 });
 
-test('R6 [지킴] 그리드 통째 끌기 — 고른 채 테두리에서 끌면 호스트 · 레이어 호스트 줄 끌 수 있음', async ({ page }) => {
+/* ★기대 뒤집음(대성 판정 · 네갭 읽기 · 앱 결함 아님): 고른 그리드 «칸 자리» 누름 끌기 = 칸 범위(106 ① 지디 (ㄱ) «고른 그리드 안 칸 자리에서 시작한 끌기 = 칸 범위 · 그리드째 옮김 아님» · frame-grid.js _onRangePress 창 capture)
+   · 9470 새 그리드 = 칸이 호스트를 꽉 채움(패딩 0) → «칸 밖 테두리 점» 없음(왼 안 3px = 칸 c0 자리 · 지혜맥 cf5bc6d61 DBG) ⇒ 앞부분 = «범위 · 그리드째 0» · 그리드째 끌기 = 레이어 호스트 줄(뒷부분 그대로) */
+test('R6 [지킴] 고른 그리드 테두리(= 칸 자리) 끌기 = 칸 범위 · 그리드째 0 · 그리드째 끌기 = 레이어 호스트 줄', async ({ page }) => {
   const s = await scene(page);
   // 그리드 고르기 = 레이어 호스트 줄(틈 클릭으로 고르면 바로 이은 같은 자리 누름이 더블클릭 몸짓으로 읽힌다)
   await page.evaluate((id) => document.getElementById(id)._layerItem.click(), s.host); await frames2(page);
@@ -106,16 +108,17 @@ test('R6 [지킴] 그리드 통째 끌기 — 고른 채 테두리에서 끌면 
   /* ★누름 점 고침(빚 · 네갭 가름 · UI 판정 근거 있음): 왼 테두리 «가운데»는 9470 새 그리드 «변 손잡이»(overlay-handles.js:309 _grdHandlePoint — 변 = 두 모서리 가운데 · 설계된 UI)가 덮음
      → 같은 왼 테두리 안 3px · 세로 = 호스트 위끝에서 1/4(모서리 손잡이·변 손잡이 둘 다 피함) · 단언(그리드째 끌림·레이어 호스트 줄 끌기) 그대로 */
   const p = { x: hr.left + 3, y: hr.top + hr.height / 4 }, to = { x: p.x, y: p.y + 160 };   // waitStableRect = { left, top, width, height, cx, cy }(bottom 없음 · 634cab27f 의 NaN 고침)
-  expect(await page.evaluate(({ x, y, id }) => { const e = document.elementFromPoint(x, y); return !!e && document.getElementById(id).contains(e) && !e.closest('.fg-gutter'); }, { ...p, id: s.host }), '[전제] 테두리 점 = 호스트 안 · 손잡이 아님').toBe(true);
+  expect(await page.evaluate(({ x, y, id }) => { const e = document.elementFromPoint(x, y); return !!e && document.getElementById(id).contains(e) && !e.closest('.fg-gutter'); }, { ...p, id: s.host }), '[전제] 테두리 점(= 칸 c0 자리) = 호스트 안 · 손잡이 아님').toBe(true);
   await page.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); window.__dbg = { at: e ? `${e.id || '-'}.${String(e.className).split(' ')[0]}` : null, drg: e?.closest('[draggable="true"]')?.id || null,
     af: window._activeFrame?.id || null, ae: document.activeElement?.id || document.activeElement?.tagName, ev: [] };
     ['pointerdown', 'mousedown', 'dragstart'].forEach((t) => document.addEventListener(t, (ev) => window.__dbg.ev.push(`${t}:${ev.target.id || ev.target.className}:${ev.defaultPrevented}`), { capture: true, once: true })); }, p);
   await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 10, p.y + 10, { steps: 3 });
   await page.mouse.move(to.x, to.y, { steps: 12 }); await frames2(page);
   const drag = await page.evaluate((id) => [...document.querySelectorAll('.dragging')].map((e) => (e.id === id ? 'host' : e.id || e.className)), s.host);
+  const rangeDuring = await page.evaluate((id) => document.getElementById(id).querySelectorAll(':scope > .fg-cell-selected').length, s.host);   // 끄는 동안 칸 범위 표식(106 X1b 꼴)
   await page.mouse.up(); await page.waitForFunction(() => !document.querySelector('.dragging')); await frames2(page);
-  if (drag.length !== 1 || drag[0] !== 'host') console.log('DBG R6', JSON.stringify({ drag, ...(await page.evaluate(() => window.__dbg)) }));
-  expect(drag, '테두리에서 끌면 = 그리드째').toEqual(['host']);
+  if (drag.length !== 0 || rangeDuring < 1) console.log('DBG R6', JSON.stringify({ drag, rangeDuring, ...(await page.evaluate(() => window.__dbg)) }));
+  expect({ drag, range: rangeDuring >= 1 }, '고른 그리드 테두리(칸 자리) 끌기 = 칸 범위 · 그리드째 0(106 ① (ㄱ))').toEqual({ drag: [], range: true });
   expect(await page.evaluate((id) => { const it = document.getElementById(id)._layerItem; const h = it?.matches('[draggable="true"]') ? it : it?.querySelector('[draggable="true"]'); return !!h; }, s.host), '레이어 호스트 줄 끌기').toBe(true);
   expect(s.errs).toEqual([]);
 });
