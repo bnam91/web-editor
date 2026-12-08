@@ -49,19 +49,24 @@ async function expandMerge(page, host) {
   const a2 = await page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '1' && x.dataset.gc === '0'); const r = k.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; }, host);
   await page.mouse.click(a2.cx, a2.cy); await frames2(page);
   expect(await page.evaluate(() => window._activeFrame?.dataset.gridCell === 'true' && window._activeFrame.dataset.gr === '1' && window._activeFrame.dataset.gc === '0'), '[전제] A2 칸 진짜 클릭 = A2 고름').toBe(true);
+  /* ★기대 바뀜(현빈 13624): A2 오른쪽 = 2행 걸친 B1 → 패널 «오른쪽과 합치기» disabled(설명 0 · title 짧은 한 줄) · 진짜 클릭해도 칸 그대로 · 넓어지는 합치기는 범위·⌘M 길만 */
   await rpTab(page, 'design'); await showComp(page, '#ss-gcell-merge-right', { what: '오른쪽으로 합치기(Component)' });
+  const bs = await page.evaluate(() => { const b = document.getElementById('ss-gcell-merge-right'); return { disabled: !!b && (b.disabled || b.getAttribute('aria-disabled') === 'true'), title: b?.getAttribute('title') || '' }; });
+  expect({ disabled: bs.disabled, short: !bs.title.includes('\n') && bs.title.length <= 40 }, `걸침 = 오른쪽과 합치기 꺼짐 · title 짧은 한 줄(현빈 13624 · «${bs.title}»)`).toEqual({ disabled: true, short: true });
+  const m0 = await page.evaluate((host) => window.readFrameGrid(document.getElementById(host)).cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs })), host);
   await clickBox(page, page.locator('#ss-gcell-merge-right'), '오른쪽으로 합치기'); await rpTab(page, 'design');
   const m = await page.evaluate((host) => window.readFrameGrid(document.getElementById(host)).cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs })), host);
-  expect(m.some((k) => k.r === 0 && k.c === 0 && k.rs === 2 && k.cs === 2), `[전제] 넓어진 합치기 = (0,0) 2×2 · ${JSON.stringify(m)}`).toBe(true);
+  expect(m, '꺼진 단추 진짜 클릭 = 칸 그대로(현빈 13624)').toEqual(m0);
 }
 
-test('RF7 넓어지는 합치기 뒤 _activeFrame = 살아 있는 anchor 칸(0,0 · 2×2)', async ({ page }) => {
+/* ★기대 바뀜(현빈 13624): 패널 넓어짐 합치기 = 꺼짐 → RF7 = 막힌 뒤 _activeFrame = 살아 있는 A2 칸(1,0 · 1×1) · 뜻(고른 칸이 문서에 살아 있음) 그대로 */
+test('RF7 넓어짐 꼴 합치기 막힘(현빈 13624) 뒤 _activeFrame = 살아 있는 A2 칸(1,0 · 1×1)', async ({ page }) => {
   const s = await gridScene(page); await expandMerge(page, s.host);
   const a = await page.evaluate(() => { const f = window._activeFrame; return f ? { conn: f.isConnected, cell: f.dataset.gridCell === 'true', r: f.dataset.gr, c: f.dataset.gc, rs: f.dataset.grs || '1', cs: f.dataset.gcs || '1' } : null; });
-  expect(a, 'RF7').toEqual({ conn: true, cell: true, r: '0', c: '0', rs: '2', cs: '2' });
+  expect(a, 'RF7').toEqual({ conn: true, cell: true, r: '1', c: '0', rs: '1', cs: '1' });
   expect(s.errs).toEqual([]);
 });
-test('RF8 넓어지는 합치기 뒤 툴바 Body 넣기 = 새 글 문서에 남음(그리드 안) · 저장 → 다시 열기 뒤도', async ({ page }) => {
+test('RF8 넓어짐 꼴 합치기 막힘(현빈 13624) 뒤 툴바 Body 넣기 = 새 글 문서에 남음(그리드 안) · 저장 → 다시 열기 뒤도', async ({ page }) => {
   const s = await gridScene(page); await expandMerge(page, s.host);
   const n0 = await texts(page);
   await insertBody(page);
@@ -103,7 +108,7 @@ test('RF9 끊긴 _activeFrame(프레임 진짜 클릭 고름 → 문서에서 �
   expect({ plus1: got.n === n0 + 1, inSec: got.inSec }, `RF9 글 ${n0} → ${got.n}`).toEqual({ plus1: true, inSec: true });
   expect(errs).toEqual([]);
 });
-test('RF10 넓어진 합치기 → 툴바 Body 넣기 = 새 글 캔버스에 보임 · 진짜 ⌘Z 한 번 = 넣기 전 저장본', async ({ page }) => {
+test('RF10 넓어짐 꼴 합치기 막힘(현빈 13624) → 툴바 Body 넣기 = 새 글 캔버스에 보임 · 진짜 ⌘Z 한 번 = 넣기 전 저장본', async ({ page }) => {
   const s = await gridScene(page); await expandMerge(page, s.host);
   const before = await page.evaluate(() => [...document.querySelectorAll('#canvas .text-block')].map((t) => t.id || t.outerHTML.length));
   const ser0 = await page.evaluate(() => window.getSerializedCanvas());
