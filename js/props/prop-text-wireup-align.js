@@ -92,6 +92,8 @@ export function applyTextAlignToBlock(tb, contentEl, align) {
   if (tb.dataset?.tfCorners) window.applyFxFreeTransform?.(tb);
 }
 
+if (typeof window !== 'undefined') window.applyTextAlignToBlock = applyTextAlignToBlock;   // C7 position_v1.6 사슬 «글자 정렬도 같이»(overlay-float 위임)가 이 문 하나로
+
 export function wireAlignSection({ tb, ctx, propPanel, isIconText }) {
   wireAppearanceSection({ op: { numberId: 'txt-opacity', apply: (v) => window.setBlockOpacity?.(tb, v) } });   // A4 Opacity — 텍스트 패널 늘 부르는 배선 자리에 얹음(칸 없으면 무동작)
   /* 정렬 */
