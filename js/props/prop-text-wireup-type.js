@@ -42,6 +42,7 @@ export function wireTypeSection({ tb, propPanel, ctx, rerender }) {
       } else {
         setTextTypeClass(contentEl, cls);   // 0920r4 texttype: className 통째 대입 금지(효과 클래스 유실)
       }
+      window.frameGridCellTextSize?.(tb, contentEl, cls);   // 13249 ⑨ 칸 안 Type 바꿈 순간 = 칸 글 크기(36/32/28/24) · caption/label/bullet·칸 밖 손 0
       tb.dataset.type = typeMap2[cls];
       propPanel.querySelectorAll('.prop-type-btn[data-cls]').forEach(b => b.classList.toggle('active', b===btn));
 

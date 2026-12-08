@@ -3532,6 +3532,7 @@ document.addEventListener('keydown', e => {
       // 유형 변경 = 스타일 프리셋 적용. inline fontSize 제거 → CSS 유형 표준크기 적용
       // (tb-h1 104 / tb-h2 72 / tb-h3 52 / tb-body 36). 이후 +/-로 미세조정 가능.
       contentEl.style.fontSize = '';
+      window.frameGridCellTextSize?.(tb, contentEl, cls);   // 13249 ⑨ 칸 안이면 표준 대신 칸 글 크기(36/32/28/24) · 칸 밖 = 위 그대로
       // TODO-QA: 타입 변환 시 data-placeholder 텍스트도 새 타입에 맞게 갱신
       // 잘못 켜진 placeholder 플래그 정정 — 실제 글자가 있으면 플래그 끔(block-drag.js:496 자가보정과 동일 기준)
       if (contentEl.dataset.isPlaceholder === 'true' && contentEl.textContent.trim() !== '') {

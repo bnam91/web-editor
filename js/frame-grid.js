@@ -21,6 +21,9 @@ export const FRAME_GRID_MAX = 8;            // 열·행 상한 — 옛 그리드
 export const FRAME_GRID_GAP_MIN = -50;      // 현빈 13160 · 지디 103 — 음수 간격 −50 까지(옛 grid-block.js:202·206 과 같은 바닥) · 저장 = 같은 키에 숫자만
 export const FRAME_GRID_GAP_MAX = 200;      // 옛 GRID_GAP_MAX 와 같다. 음수 간격은 P3(변환) 결정 — 1단계는 0 이상만.
 export const FRAME_GRID_CELL_MIN_H = 72;    // 빈 칸·새 그리드 빈 행·[+] 새 행 최소 높이 한 값(현빈 12688 → 9470 ③ 지디 261207 · 8 배수 · 옛 기본 칸 실측 35.2 본문 한 줄 → 두 줄 · 옛 14 = GRID_EMPTY_CELL_MIN_H) — 옛 문서의 14·40px 는 로드 때 안 고침(D1)
+export const FRAME_GRID_NEW_ROW_H = 222;    // 13249 ① 현빈 «716 너비 기준으로 222» · 대성 판 = 고정 222px — 처음 넣기(단추) 행 track · 피커로 늘린 행은 _newRowSeed 가 직전 행 222px 를 이어받음 · opts 길·옛 문서 손 0
+/* 13249 ⑨ 현빈 «칸 안 기본 글 24 · 1 단축키 h1 도 그리드 특성상 36·32 꼴로 작게» · 대성 판 = 인라인 · 넣을 때 + Type 바꿈 순간만 · caption/label/bullet 손 0 */
+export const FRAME_GRID_CELL_TEXT_PX = { 'tb-h1': 36, 'tb-h2': 32, 'tb-h3': 28, 'tb-body': 24 };
 export const FRAME_GRID_NEW_GAP = 24;       // 처음 넣을 때(opts 없음 = 단추) 칼럼·행 간격 — 옛 GRID_DEFAULTS.gap(grid-block.js:71 · _gridGaps 가 둘 다 legacy gap) · 현빈 9470 ② · 12788
 
 const TRACK_RE = /^(\d+(?:\.\d+)?)(fr|px)$/;
@@ -1059,6 +1062,14 @@ if (typeof window !== 'undefined') {
 export const FRAME_GRID_CELL_NAME_SEP = '•';
 export const frameGridCellName = (r, c) => `${window.gridColLabel?.(c) ?? ''}${FRAME_GRID_CELL_NAME_SEP}${window.gridRowLabel?.(r) ?? ''}`;
 export const frameGridCellLabel = (k) => frameGridCellName(+k.dataset.gr || 0, +k.dataset.gc || 0);
+/** ctx 가 진짜 칸(isFrameGridCell) 안이면 contentEl 에 칸 글 크기(FRAME_GRID_CELL_TEXT_PX[cls])를 인라인으로 · 썼으면 true. 칸 밖·표 밖 타입 = 손 0 */
+export function frameGridCellTextSize(ctx, contentEl, cls) {
+  const px = FRAME_GRID_CELL_TEXT_PX[cls]; if (!px || !contentEl?.style) return false;
+  for (let f = ctx?.closest?.('[data-grid-cell="true"]'); f; f = f.parentElement?.closest('[data-grid-cell="true"]')) {
+    if (isFrameGridCell(f)) { contentEl.style.fontSize = px + 'px'; return true; }
+  }
+  return false;
+}
 export const frameGridCellDisplayName = (k) => (!k.dataset.layerName || _AUTO_NAME.test(k.dataset.layerName) ? frameGridCellLabel(k) : k.dataset.layerName);
 function _pathSegs() {
   const sel = [...document.querySelectorAll('#canvas .selected:not(.section-block)')];
@@ -1240,7 +1251,7 @@ export function addFrameGrid(opts) {
   const sec = window.getSelectedSection?.();
   if (!sec) { window.showNoSelectionHint?.(); return null; }
   const fresh = opts == null;   // 단추(처음 넣기) — opts 준 호출(시험·MCP·변환)은 바이트 0
-  const host = makeFrameGrid(fresh ? { colGap: FRAME_GRID_NEW_GAP, rowGap: FRAME_GRID_NEW_GAP } : opts);   // 잘못된 크기는 여기서 던진다 — pushHistory 전에
+  const host = makeFrameGrid(fresh ? { colGap: FRAME_GRID_NEW_GAP, rowGap: FRAME_GRID_NEW_GAP, rows: [FRAME_GRID_NEW_ROW_H] } : opts);   // 잘못된 크기는 여기서 던진다 — pushHistory 전에
   window.pushHistory?.();
   insertAfterSelected(sec, host);
   [host, ...host.children].forEach(f => window.bindFrameDropZone?.(f));
@@ -1252,7 +1263,8 @@ export function addFrameGrid(opts) {
       k.style.justifyContent = 'center'; k.dataset.justifyContent = 'center';   // 현빈 13038 86 — 새 칸 세로 가운데(옛 그리드 기본 = top · grid-block.js:69 · opts 길·옛 문서 손 0)
       const { block } = makeTextBlock('body');
       const ce = block.querySelector('[class^="tb-"]');
-      if (ce) { ce.style.whiteSpace = 'pre-wrap'; ce.textContent = txt; ce.dataset.isPlaceholder = 'true'; ce.dataset.placeholder = txt; }   // 12895 ① 플레이스홀더(옛 grid-block.js:2748 같은 표지)
+      if (ce) { ce.style.whiteSpace = 'pre-wrap'; ce.textContent = txt; ce.dataset.isPlaceholder = 'true'; ce.dataset.placeholder = txt; }
+      frameGridCellTextSize(k, ce, 'tb-body');   // 13249 ⑨ 칸 기본 글 24   // 12895 ① 플레이스홀더(옛 grid-block.js:2748 같은 표지)
       k.appendChild(block); window.bindBlock?.(block);
     });
     window.deselectAll?.();
@@ -1270,5 +1282,5 @@ if (typeof window !== 'undefined') {
   window.frameGridPickedRange = (host) => { const ks = [...host.querySelectorAll(':scope > .' + PICK)]; if (ks.length < 2) return null; const g = readFrameGrid(host), cs = g.cells.filter((k) => ks.includes(k.el));
     return { r0: Math.min(...cs.map((k) => k.r)), c0: Math.min(...cs.map((k) => k.c)), r1: Math.max(...cs.map((k) => k.r + k.rs - 1)), c1: Math.max(...cs.map((k) => k.c + k.cs - 1)), n: ks.length }; };
   window.frameGridClearPicks = () => { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); };
-  Object.assign(window, { frameGridBlockBg, frameGridBlockBgOff, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+  Object.assign(window, { frameGridBlockBg, frameGridBlockBgOff, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
 }

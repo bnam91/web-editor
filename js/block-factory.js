@@ -513,6 +513,7 @@ function addTextBlock(type, opts = {}) {
     const _hasAbsCoords = (opts.x !== undefined || opts.y !== undefined || opts.width !== undefined);
     const _newAlign = newTextAlignInFrame(activeSS, opts.align, _hasAbsCoords);
     const _opts = _newAlign ? { ...opts, align: _newAlign } : opts;
+    window.frameGridCellTextSize?.(activeSS, block.querySelector('[class^="tb-"]'), 'tb-' + type);   // 13249 ⑨ 칸 안 넣기 = 칸 글 크기(h1 36·h2 32·h3 28·body 24) · 줄 꼴·명시 opts 가 뒤에서 이김
     applyFrameRowTextStyle(activeSS, block, type);   // ★M1 R6 — 프레임에 심긴 줄 꼴(있을 때만). «앞»에 둔다: 명시 opts(MCP 등)가 이긴다
     applyTextOpts(block, tf, _opts, type);
     tf.appendChild(block);
@@ -635,6 +636,7 @@ function addBlankTextBlock(type = 'body', opts = {}) {
     window.pushHistory();
     const { block } = makeTextBlock(type, { blank: true });
     const tf = _makeTextFrame();
+    window.frameGridCellTextSize?.(activeSS, block.querySelector('[class^="tb-"]'), 'tb-' + type);   // 13249 ⑨ 칸 안 넣기 = 칸 글 크기(h1 36·h2 32·h3 28·body 24) · 줄 꼴·명시 opts 가 뒤에서 이김
     applyFrameRowTextStyle(activeSS, block, type);   // ★M1 R6 — addTextBlock 프레임 갈래와 같은 자리·같은 함수
     // ★(a) 신규 추가 — addTextBlock 과 «같은 술어»로 기본 정렬을 정한다(두 벌 금지).
     // addBlankTextBlock 은 좌표 옵션 자체가 없다(항상 스택) → hasExplicitCoords=false.
