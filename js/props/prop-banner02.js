@@ -5,13 +5,13 @@ const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, alignBtn } from './_helpers.js';
+import { blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, alignBtn } from './_helpers.js';
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 /* ★window.* 가 아니라 «import» 로 잡는다 — 로드 순서가 바뀌어도 토글이 조용히 사라지지 않는다. */
 import { effectiveSectionPadX, clearBlockFullBleed } from '../drag-utils.js';
-import { layoutSizeRowHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout L2
+import { layoutSizeRowHTML, layoutPadExcludeClipHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout L2
 import { positionSectionHTML } from './_position-section.js';   // A9 — 텍스트 X/Y = liveXY
 import { wireNumberScrub } from './_helpers.js';   // H 칸 라벨 끌기(«빈 값 = 자동» 칸이라 부품 배선 대신 옛 bindAutoNum + 끌기)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography(B7 · 0.9.14) — 줄마다 한 벌(step/graph «부위마다» 선례)
@@ -228,7 +228,12 @@ export function showBanner02Properties(block, activeIdxArg) {
         font: l.fontFamily || '', weight: String(l.fontWeight || 400), size: l.size, ls: l.letterSpacing || 0,
         sizeMin: 8, sizeMax: 200,
         showStyleGroup: false, showLineHeight: false, showHighlight: false,
-      }).replace(`id="bn2-line-${idx}-typo-size-number"`, `id="bn2-line-${idx}-typo-size-number" data-line-size-num="${idx}"`)}` : '').join('')),
+      }).replace(`id="bn2-line-${idx}-typo-size-number"`, `id="bn2-line-${idx}-typo-size-number" data-line-size-num="${idx}"`)}` : '').join('') + `
+      <span class="prop-field-label">Text alignment</span>   <!-- ★C8 A(layout_v1.29 · 현빈 13077 · 12601 R8 «글 정렬 = Typography») — Layout 에서 옮김 · id·data-align·배선 무변 -->
+      <div class="prop-align-group" id="bn2-align-group">
+        ${/* std128 W8 — 손짠 svg 단추 → 공용 alignBtn(text · _helpers.js:344) · data-align 값 그대로 */
+          [['left', '왼쪽 정렬'], ['center', '가운데 정렬'], ['right', '오른쪽 정렬']].map(([k, lab]) => alignBtn('text', k, { label: lab, title: lab, active: (d.align || 'left') === k, attrs: { 'data-align': k } })).join('')}
+      </div>`),
       sec('position', `
       <span class="prop-field-label" title="글 상자 자리(배너 안) — 비우면 프리셋 기본값">Text</span>${positionSectionHTML({ prefix: 'bn2', posEl: null, xy: false, liveXY: { xId: 'bn2-tx', yId: 'bn2-ty', x: d.textXTuned === '1' ? (parseInt(d.textX) || 0) : '', y: d.textYTuned === '1' ? (parseInt(d.textY) || 0) : '' } })}`),   // A9 — 텍스트 X/Y = liveXY 부품(id·키 무변)
       sec('size', `
@@ -242,16 +247,8 @@ export function showBanner02Properties(block, activeIdxArg) {
         <span class="prop-hint" id="bn2-hint"></span>
       </div>`),
       sec('layout', `
-      <div class="prop-row"><button class="prop-btn" id="bn2-swap" style="width:100%;">↔ 이미지·텍스트 좌우 바꾸기</button></div>
-      <div class="prop-align-group" id="bn2-align-group">
-        ${/* std128 W8 — 손짠 svg 단추 → 공용 alignBtn(text · _helpers.js:344) · data-align 값 그대로 */
-          [['left', '왼쪽 정렬'], ['center', '가운데 정렬'], ['right', '오른쪽 정렬']].map(([k, lab]) => alignBtn('text', k, { label: lab, title: lab, active: (d.align || 'left') === k, attrs: { 'data-align': k } })).join('')}
-      </div>`),
-      sec('padding', _bn2CanFullBleed ? `
-      <div class="prop-row">
-        ${checkHTML({ id: 'bn2-fullbleed-toggle', label: '패딩 제외', checked: _bn2IsFullBleed })}
-      </div>
-` : ''),
+      <div class="prop-row"><button class="prop-btn" id="bn2-swap" style="width:100%;">↔ 이미지·텍스트 좌우 바꾸기</button></div>`),
+      sec('padding', _bn2CanFullBleed ? layoutPadExcludeClipHTML({ exclude: { id: 'bn2-fullbleed-toggle', checked: _bn2IsFullBleed } }) : ''),   // C8 A(13320) — 공용 체크 줄
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'bn2', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'bn2-radius-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: parseInt(d.radius) || 0, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { headTools: appearanceHeadToolsHTML({ prefix: 'bn2' }) }),
       sec('fill', fillSectionHTML({ prefix: 'bn2-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: d.bg !== 'transparent', kind: fillKindOfCss(bgIsGrad ? d.bg : ''), colorHtml: colorFieldHTML({ idPrefix: 'bn2-bg', hex: bgIsGrad ? '#f3f4f6' : (d.bg || '#f3f4f6'), gradientCss: bgIsGrad ? d.bg : '' }) }),

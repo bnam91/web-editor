@@ -41,8 +41,7 @@ export function showIconCircleProperties(block) {
   //   → 값을 지우면 cols 에서 쓰던 사람이 잃는다. 그래서 «내리지 않고», 무효인 레이아웃에서만
   //     끄고 이유를 붙인다(prop-laurel/prop-banner02 의 opacity:0.4;pointer-events:none 관례).
   const _padXLive  = block.parentElement?.dataset.layout === 'cols';
-  const _padXOff   = _padXLive ? '' : 'opacity:0.4;pointer-events:none;';
-  const _padXTitle = _padXLive ? '' : ' title="이 행이 «가로 배치(cols)»일 때만 적용됩니다 — 세로 배치에서는 원이 가운데 정렬이라 좌우 패딩이 상쇄됩니다"';
+  const _padXWhy   = _padXLive ? undefined : '이 행이 «가로 배치(cols)»일 때만 적용됩니다 — 세로 배치에서는 원이 가운데 정렬이라 좌우 패딩이 상쇄됩니다';
 
   const hasImage = block.classList.contains('has-image');
 
@@ -58,7 +57,7 @@ export function showIconCircleProperties(block) {
       /* ★표준 Layout L4(현빈 261124 L-4 · 시안 #mkp-layoutstd «크기 한 칸») — 지름 = 정비율 한 칸 · 좌우패딩 = 패딩 슬롯(좌우만) · 슬라이더 걷음 · 숫자 칸 id·범위·키 무변 */
       sec('size', layoutSizeRowHTML({ prefix: 'icb', one: { id: 'icb-size-number', label: 'Size', icon: 'px', value: size, min: 40, max: 860 } })),
       sec('padding', `
-      <div${_padXTitle}>${_padXLive ? layoutPadSlotHTML({ xId: 'icb-padx-number', x: padX, min: 0, max: 200 }) : layoutPadSlotHTML({ xId: 'icb-padx-number', x: padX, min: 0, max: 200 }).replace('<div class="prop-icon-input"', `<div class="prop-icon-input" style="${_padXOff}"`).replace('id="icb-padx-number"', 'id="icb-padx-number" disabled')}</div>`),   /* rpqa g1#34 — 흐림·막힘은 숫자 칸만(라벨 «Padding» 은 또렷) · title 은 손 닿는 감싼 div 에(옛: 감싼 div 째 pointer-events:none 이라 title 이 안 떴다) */
+      ${layoutPadSlotHTML({ xId: 'icb-padx-number', x: padX, min: 0, max: 200, xWhy: _padXWhy })}`),   /* C8 A(13320) — 막힘 = 공용 xWhy(숫자 칸 disabled + 까닭 title · 흐림 = 공용 css · 라벨 «Padding» 또렷 · 끌기도 막힘) · 옛 바이트 replace 덧 걷음 · id·키 무변 */   /* rpqa g1#34 — 흐림·막힘은 숫자 칸만(라벨 «Padding» 은 또렷) · title 은 손 닿는 감싼 div 에(옛: 감싼 div 째 pointer-events:none 이라 title 이 안 떴다) */
       sec('appearance', appearanceSectionHTML({ prefix: 'icb', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'icb' }) }),   // 표준 Appearance A4 — Opacity 만(새 절 · 원 전체 = 옛 주석의 ㉡ «원 전체 투명도» 자리)
       sec('position', positionSectionHTML({ prefix: 'icb', posEl: null, xy: false, rot: { p: 'icb', numberId: 'icb-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
         { headTools: positionHeadToolsHTML({ prefix: 'icb', ialId: 'icb-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL] · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,   // 플로팅 = Position(§2-1)

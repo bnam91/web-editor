@@ -56,7 +56,7 @@ import { normalizeDotSpans } from './prop-text-wireup-text-edit.js';   // 372②
 import { sanitizeRichTextHtml, richTextHasFormatting } from '../util/sanitize-rich-text.js';
 import { strokeSection, typoVAlignOffHTML } from './prop-text-template.js';   /* ★1012t1H5 Stroke 절 — 텍스트 패널과 한 벌 */
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
-import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutSlotNumberHTML, layoutAlignHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L3 간격 슬롯 · C1)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity)
 import { wireFontPicker } from './_font-picker.js';
 /* ★1012t1H5 — Fill VAR·최근 줄 / Stroke 절은 텍스트·모달 패널과 «같은 벌»을 부른다(⛔제 사본 0). */
@@ -221,9 +221,8 @@ export function showQuoteProperties(block) {
     sections: [
       sec('position', positionSectionHTML({ prefix: 'qt', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'qt', ialId: 'qt-float-toggle', ialOn: isFloat(block), rotCan: false }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       /* ★117 — 옛 Type 절(#qt-type-section · 「Text」 되돌림 단추 하나뿐) 걷음 → 머리 이름 메뉴 «Text» */
-      sec('layout', `   <!-- ★C7 ② layout_v1.30(현빈 13264 · 13262 · v1.29 «담는 블럭만 정렬 줄») — 인용구 Layout = Gap 만 · 세로 정렬은 블럭 자리가 아니라 부호·글 안쪽 정렬 → Marks(Component) «꼴» 밑(12829 · id·data-qv·배선 그대로 · 자리만) -->
-      ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
-`),
+      /* ★C8 A(현빈 13417 · 지디) — 인용구 Layout = 다른 글 블럭과 같이 Dimensions(W·H Hug · 자연 폭 = 저장 키 없음 → 막힘 «Hug» 칸만 · 새 키 0) + Padding · Gap(부호↔글 간격) = 인용구 전용 → Marks · 13262 «Gap 하나» 해석 거둠 */
+      sec('size', layoutSizeRowHTML({ prefix: 'qt', w: { id: 'qt-width-number', auto: true }, h: { id: 'qt-height-number', auto: true }, std: true, dims: true }), { std: true }),
       sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max, indivNA: '인용구는 왼·오른·위·아래 패딩을 따로 못 정해요' })),   // 366 L ㉠ — Individual padding 흐림   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
       sec('appearance', appearanceSectionHTML({ prefix: 'qt', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'qt' }) }),   // A4 Opacity 만(모서리 없음)
       sec('typography', buildTypographySectionHtml({
@@ -281,13 +280,13 @@ export function showQuoteProperties(block) {
       </div>
 ${layoutSlotNumberHTML({ id: 'qt-marksize-number', label: '부호 크기', value: markSize, min: L.markSize.min, max: L.markSize.max })}
 ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: markDy, min: L.markDy.min, max: L.markDy.max })}
+      ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★C8 A(13417) — 부호↔글 간격 = Marks(Component) · id·키·배선 무변 · ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
       <div class="prop-row">
         <span class="prop-label">부호 켜기</span>
         ${checkHTML({ id: 'qt-pre-on', label: '앞', checked: preOn, attrs: 'title="앞쪽 부호를 보일지"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         ${checkHTML({ id: 'qt-post-on', label: '뒤', checked: postOn, attrs: 'title="뒤쪽 부호를 보일지"' })}
       </div>`, { title: 'Marks', id: 'qt-marks-section' }),
     ],
-    panel: 'quote',   // ★C7 ② layout_v1.30(현빈 13264) — Layout 묶음 = Padding → Gap(_section-spec 예외표 quote · itext 와 같은 꼴)
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
