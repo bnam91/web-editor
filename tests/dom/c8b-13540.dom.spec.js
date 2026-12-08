@@ -353,13 +353,15 @@ async function radiusScene(page, { radius = 300, width = 694 } = {}) {
     box.style.width = width + 'px'; box.dataset.width = String(width);
     const cfg = JSON.parse(b.dataset.liner || '{}'); if (radius) cfg.radius = radius; window.applyLiner(b, cfg);
     window.deselectAll(); window.selectBlock('c8b'); window.clearHistory?.(); }, { radius, width });
-  await page.locator('#ss-handles-overlay .ss-resize-handle.se').first().waitFor({ state: 'visible' });
+  await page.locator(LNR_W_HANDLE).first().waitFor({ state: 'visible' });
   return errs;
 }
-/* 진짜 손잡이 끌기 — 오른아래(se) 손잡이를 가로로만 (목표 폭 − 지금 폭) × 배율 */
+/* ★자 고침(pos Intel: se 모서리 손잡이 없음 · 30초 멈춤) — 흐름 글 상자 손잡이 = overlay-handles.js showTextBoxResizeHandles(.tfo-overlay-handle.tbx · data-tbx-dir) · 폭 = 오른 변 «e» */
+const LNR_W_HANDLE = '[data-tbx-dir="e"]';
+/* 진짜 손잡이 끌기 — 오른 변(e) 손잡이를 가로로만 (목표 폭 − 지금 폭) × 배율 */
 async function dragWidth(page, toW) {
   const { x, y, d } = await page.evaluate((toW) => { const b = document.getElementById('c8b'), sec = b.closest('.section-block'), z = sec.getBoundingClientRect().width / sec.offsetWidth, box = b.closest('.frame-block[data-text-frame="true"]') || b;
-    const h = document.querySelector('#ss-handles-overlay .ss-resize-handle.se').getBoundingClientRect(); return { x: h.left + h.width / 2, y: h.top + h.height / 2, d: (toW - box.getBoundingClientRect().width / z) * z }; }, toW);
+    const h = document.querySelector('[data-tbx-dir="e"]').getBoundingClientRect(); return { x: h.left + h.width / 2, y: h.top + h.height / 2, d: (toW - box.getBoundingClientRect().width / z) * z }; }, toW);
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + d, y, { steps: 8 }); await page.mouse.up();
 }
 const tipPos = (page) => page.evaluate(() => window.getHistoryTip().pos);
