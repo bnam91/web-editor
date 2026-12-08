@@ -102,7 +102,7 @@ test('T1 ★텍스트 패널 산출 HTML 이 추출 «전»과 한 글자도 다
   // 되돌리면 빨강: _typo-section.js 의 마크업을 한 글자라도 바꾸면(들여쓰기 포함).
   const CASES = [
     ['text-props-golden.html', GOLDEN_STATE, '보통 상태'],
-    ['text-props-golden-mix.html', GOLDEN_STATE_MIX, 'Mix + isLiner 상태'],
+    ['text-props-golden-mix.html', GOLDEN_STATE_MIX, 'Mix + isLiner 상태'],   // ★기대 바뀜(미카사 132 ② 라이너 절 차례 = 정본 v1.2 · 지디 261209 · pos ce10e96e3): 픽스처 data-order "text" → "liner" 다섯(이름만 · 다른 바이트 0)
   ];
   for (const [file, state, what] of CASES) {
     const want = fs.readFileSync(path.join(FIXDIR, file), 'utf8');
