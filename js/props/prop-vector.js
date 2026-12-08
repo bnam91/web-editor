@@ -20,6 +20,17 @@ function _hex(c) {
   return m ? '#' + m.slice(1, 4).map((n) => (+n).toString(16).padStart(2, '0')).join('') : '#000000';
 }
 
+/* 479 VECTOR-MULTICOLOR-FILL-ROWS-SAME-FORM-01(8910 fill_v1.14 · fill-479-rows) — 두 색 이상 SVG Fill = 색마다 첫 줄과 같은 칠 줄(.ui-fill-layer · Figma Selection colors 꼴)
+ *  «색 N» 글 0(이름 = hex aria-label «색 K») · 칸 id vb-gK-color·-hex·-alpha 무변 · 줄 단추(눈 · −) = 첫 줄 꼴(막힘) · 단추 id 는 첫 줄만 · 한 색 SVG = 옛 바이트 */
+const _vbLayerHTML = (k, g) => fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: `vb-g${k}`, hex: _hex(g.color), alpha: parseAlphaFromColor(g.color) }).replace('aria-label="Color"', `aria-label="색 ${k + 1}"`) });
+export function _vbMultiFill(groups) {
+  const first = _vbLayerHTML(0, groups[0]), end = first.lastIndexOf('</div>');
+  const rest = groups.slice(1).map((g, i) => { const h = _vbLayerHTML(i + 1, g);
+    return h.slice(h.indexOf('>', h.indexOf('<div class="ui-fill"')) + 1, h.lastIndexOf('</div>')).trim()
+      .replace('data-fill-index="0"', `data-fill-index="${i + 1}"`).replace(' id="vb-fill-eye"', '').replace(' id="vb-fill-remove"', ''); }).join('\n        ');
+  return '\n      ' + first.slice(0, end).trimStart() + (rest ? rest + '\n      ' : '') + first.slice(end);
+}
+
 export function showVectorProperties(block) {
   const w       = parseInt(block.dataset.w)        || 120;
   const h       = parseInt(block.dataset.h)        || 120;
@@ -77,12 +88,7 @@ export function showVectorProperties(block) {
       <div class="prop-row">
         <button class="prop-btn-full" id="vb-pen-edit">패스 편집</button>
       </div>` : ''),
-      sec('fill', (multi ? groups.map((g, k) => k === 0 ? `
-      ${fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: 'vb-g0', hex: _hex(g.color), alpha: parseAlphaFromColor(g.color) }).replace('aria-label="Color"', 'aria-label="색 1"') })}` : `
-      <div class="prop-row">
-        <span class="prop-label">색 ${k + 1}</span>
-        ${colorFieldHTML({ idPrefix: `vb-g${k}`, hex: _hex(g.color), alpha: parseAlphaFromColor(g.color) })}
-      </div>`).join('') : hasPen ? '' : `
+      sec('fill', (multi ? _vbMultiFill(groups) : hasPen ? '' : `
       ${fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: 'vb', hex: _hex(fillColor), alpha: parseAlphaFromColor(fillColor) }) })}`) + `${hasPen && penClosed ? `
       <div class="prop-row" style="margin-top:6px;" title="닫힌 패스 채움 토글">
         ${checkHTML({ id: 'vb-pen-fill', label: '채움', checked: fillOn })}
