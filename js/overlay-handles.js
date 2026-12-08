@@ -1147,7 +1147,7 @@ function _onAssetResizeHandleMouseDown(e, ab, dir) {
     /* 현빈 13131 94 — 칸 안 에셋 크기 늘리기 = 칸 자석(끄는 변 → 칸 안쪽 변·가운데 선 · 화면 8px · ⌥ 끔 · px 만 · 정렬 손 0) */
     const _snDir = _anchor0 ? dir.replace(/[wn]/g, '') : dir;   // srv D4 — 자유 배치(절대 자리) 에셋은 맞은편 꼭지 고정이라 e/s 변만 손 따라 1:1 · w/n 은 자리도 같이 밀려 잴 수 없음 → 뺌
     if (_snDir && ab.parentElement?.closest('[data-grid-cell="true"], .frame-block:not([data-text-frame])')) {   // 94 칸 자석 + 96 칸·프레임 턱
-      const _sn = window.cellMagnetResize?.(ab, _snDir, newW, newH, ev.altKey || ev.ctrlKey, (w, h) => { ab.style.width = w + 'px'; ab.style.marginLeft = ''; ab.style.marginRight = ''; ab.style.height = h + 'px'; });
+      const _sn = window.cellMagnetResize?.(ab, _snDir, newW, newH, ev.altKey, (w, h) => { ab.style.width = w + 'px'; ab.style.marginLeft = ''; ab.style.marginRight = ''; ab.style.height = h + 'px'; });
       if (_sn) { newW = _sn.w; newH = _sn.h; }
     }
     // 최대폭 복귀 시 ''로 지우면 패딩제외(full-bleed)의 calc()가 사라진다 → 공유 헬퍼로 복원 (08-27)

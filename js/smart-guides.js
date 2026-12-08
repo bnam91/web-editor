@@ -431,7 +431,7 @@ export const cellMagnet = {
   over(ev) {
     const s = this._s; if (!s) return;
     hideGuides(); s.h1 = s.v1 = null;
-    if (ev.altKey || ev.ctrlKey || !s.cell.isConnected) return;   // 지디 94 판정 — ⌃ = 자석·가이드 끔(Figma 실측 · ⌥ 옛 끔은 그대로 둠)
+    if (ev.altKey || !s.cell.isConnected) return;
     const cr = s.cell.getBoundingClientRect(); if (!(cr.width > 0)) return;
     const cs = getComputedStyle(s.cell), sc = cr.width / (s.cell.offsetWidth || cr.width);
     const L = cr.left + parseFloat(cs.paddingLeft) * sc, R = cr.right - parseFloat(cs.paddingRight) * sc;
