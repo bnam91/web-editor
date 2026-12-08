@@ -3,11 +3,11 @@
  *   차림: 2×2 · 행 120px · 칸마다 글(tA1 tB1 tA2 tB2) · 길 넷(진짜 손):
  *     Q1 패널 «오른쪽과 합치기»(#ss-gcell-merge-right · Component 탭) — A1 칸 고름
  *     Q2 패널 «아래와 합치기»(#ss-gcell-merge-down) — A1 칸 고름
- *     Q3 넓어짐(112 F4 꼴): B1 아래로 → A2 오른쪽으로 = 상자 (0,0)~(1,1) · anchor A1
+ *     Q3 (현빈 13624) B1 아래로 합친 뒤 A2 고름 → «오른쪽과 합치기» = 걸침이라 disabled · 눌러도 그대로 · Q1·Q2 = 걸침 없음 = 켜짐
  *     Q4 끌어 고른 범위 «칸 합치기 (N칸)»(#ss-grid-merge-range · Component 탭) — A1~B2
  *     Q5 ⌘M(진짜 키) — A1~B2 범위
  *   단언: ⑴ 알림 0 = showToast 엿보기 0 · #editor-toast 빈 글(합치기 전에 비움) ⑵ 왼쪽 위 글 그대로 · 나머지 글 DOM 에서 빠짐 ⑶ 진짜 ⌘Z 한 번 = 합치기 전 칸 수·span·지운 글 id 그대로
- *   기대(e941121dd): Q1·Q2·Q3 = 빨강(prop-frame.js:847 _do 토스트 «칸 N개의 내용이 지워졌어요») · Q4·Q5 = [지킴] 초록 · 칸 수 줄이기(K7)·머리띠 지우기 토스트 = 합치기 밖 손 0
+ *   기대(e941121dd): Q1·Q2·Q3 = 빨강(prop-frame.js:847 _do 토스트 · Q3 = 걸침 단추 켜져 있음) · Q4·Q5 = [지킴] 초록(걸침 범위 = 넓혀 합침 · 알림 0) · 칸 수 줄이기(K7)·머리띠 지우기 토스트 = 합치기 밖 손 0
  * ⛔고정 대기 0 · 인텔 = 문법만(대성 판) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
@@ -56,9 +56,13 @@ async function pickCell(page, host, mark, r, c) {
   await page.keyboard.press('Escape'); await frames2(page);
   expect(await page.evaluate(({ r, c }) => window._activeFrame?.dataset.gridCell === 'true' && +window._activeFrame.dataset.gr === r && +window._activeFrame.dataset.gc === c, { r, c }), `[전제] Esc = ${mark} 칸 고름`).toBe(true);
 }
-async function compClick(page, sel, what) {   // Component 탭(C7c · 탑 13427 ③) — showComp 넷 뒤 단추 가운데 진짜 클릭 · Design 으로
+/* 현빈 13624 — 패널 «오른쪽과/아래와 합치기» = 옆 칸과 행/열 크기 다르면(합친 칸 걸침) disabled · 설명 0(title 은 짧은 한 줄 · 12108) */
+const btnState = (page, sel) => page.evaluate((sel) => { const b = document.querySelector(sel); return b ? { disabled: b.disabled || b.getAttribute('aria-disabled') === 'true', title: b.getAttribute('title') || '' } : null; }, sel);
+const shortTitle = (t) => !t.includes('\n') && t.length <= 40;
+async function compClick(page, sel, what, { disabled = null } = {}) {   // Component 탭(C7c · 탑 13427 ③) — showComp 넷 뒤 단추 가운데 진짜 클릭 · Design 으로
   await rpTab(page, 'design');
   const loc = await showComp(page, sel, { what });
+  if (disabled !== null) { const st = await btnState(page, sel); expect({ disabled: st.disabled, shortTitle: shortTitle(st.title) }, `${what} 단추 ${disabled ? '꺼짐' : '켜짐'} · title 짧은 한 줄(현빈 13624 · 받은 «${st.title}»)`).toEqual({ disabled, shortTitle: true }); }
   const b = await loc.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page);
   await rpTab(page, 'design');
 }
@@ -86,7 +90,7 @@ test('Q1 패널 «오른쪽과 합치기» = 알림 0 · A1 만 · B1 글 빠짐
   const s = await scene(page);
   await pickCell(page, s.host, 'A1', 0, 0);
   const before = await state(page, s.host); await armToast(page);
-  await compClick(page, '#ss-gcell-merge-right', '오른쪽과 합치기');
+  await compClick(page, '#ss-gcell-merge-right', '오른쪽과 합치기', { disabled: false });   // 걸침 없음 = 켜짐(현빈 13624)
   await checkMerge(page, s, 'Q1', before, { texts: ['tA1', 'tA2', 'tB2'], a1: 'A1', cells: ['0,0 1×2 [tA1]', '1,0 1×1 [tA2]', '1,1 1×1 [tB2]'] });
   expect(s.errs).toEqual([]);
 });
@@ -94,22 +98,24 @@ test('Q2 패널 «아래와 합치기» = 알림 0 · A1 만 · A2 글 빠짐 ·
   const s = await scene(page);
   await pickCell(page, s.host, 'A1', 0, 0);
   const before = await state(page, s.host); await armToast(page);
-  await compClick(page, '#ss-gcell-merge-down', '아래와 합치기');
+  await compClick(page, '#ss-gcell-merge-down', '아래와 합치기', { disabled: false });   // 걸침 없음 = 켜짐(현빈 13624)
   await checkMerge(page, s, 'Q2', before, { texts: ['tA1', 'tB1', 'tB2'], a1: 'A1', cells: ['0,0 2×1 [tA1]', '0,1 1×1 [tB1]', '1,1 1×1 [tB2]'] });
   expect(s.errs).toEqual([]);
 });
-test('Q3 넓어짐(112 F4 꼴) — B1 아래로 → A2 오른쪽으로 = 2×2 anchor A1 · 둘 다 알림 0 · ⌘Z 한 번 = 둘째 합치기 전', async ({ page }) => {
+/* ★기대 바뀜(현빈 13624 «구구절절 설명 말고 비활성화») — 패널 단추 넓어짐 꼴(합친 칸 걸침) = disabled · 진짜 클릭해도 칸·span·글 그대로 · 넓어지는 합치기는 범위·⌘M(Q4·Q5)만 */
+test('Q3 B1 아래 합친 뒤 A2 고름 → «오른쪽과 합치기» disabled(걸침 · 현빈 13624) · 진짜 클릭해도 칸·span·글 그대로 · 알림 0', async ({ page }) => {
   const s = await scene(page);
   await pickCell(page, s.host, 'B1', 0, 1);
   await armToast(page);
-  await compClick(page, '#ss-gcell-merge-down', '아래와 합치기(B1)');
+  await compClick(page, '#ss-gcell-merge-down', '아래와 합치기(B1)', { disabled: false });
   const t1 = await toastNow(page);
   expect({ calls: t1.calls, text: t1.text }, 'Q3 첫 합치기(B1+B2) ⑴ 알림 0').toEqual({ calls: [], text: '' });
   expect((await state(page, s.host)).cells, '[전제] B1 2×1 · B2 글 빠짐').toEqual(['0,0 1×1 [tA1]', '0,1 2×1 [tB1]', '1,0 1×1 [tA2]']);
   await pickCell(page, s.host, 'A2', 1, 0);
   const before = await state(page, s.host); await armToast(page);
-  await compClick(page, '#ss-gcell-merge-right', '오른쪽과 합치기(A2 → 넓어짐)');
-  await checkMerge(page, s, 'Q3', before, FULL);
+  await compClick(page, '#ss-gcell-merge-right', '오른쪽과 합치기(A2 · 오른쪽 = 2행 걸친 B1)', { disabled: true });
+  const t2 = await toastNow(page);
+  expect({ calls: t2.calls, text: t2.text, st: await state(page, s.host) }, 'Q3 꺼진 단추 진짜 클릭 = 칸·span·글 그대로 · 알림 0').toEqual({ calls: [], text: '', st: before });
   expect(s.errs).toEqual([]);
 });
 test('Q4 [지킴] 끌어 고른 범위 «칸 합치기 (4칸)» = 알림 0 · A1 만 · ⌘Z 한 번', async ({ page }) => {
