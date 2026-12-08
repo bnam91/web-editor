@@ -2,7 +2,7 @@
  * 까닭(인텔 S8 실측): `X:has(…) Y` 꼴이 «하나라도» 있으면 크로미움이 :has 무효화를 닻 서브트리 통째로 쓴다 — 드롭마다 그리드 호스트 3274 요소.
  *   캔버스 10 만 지우거나 패널 4 만 지우면 무변 · 14 다 지우면 712(문서 하나로 같이 쓰는 꼴).
  * 고치는 꼴: :has 를 맨 오른쪽(주어) 겹으로 옮기거나 JS 표식 클래스(js/block-drag.js _hmApply · _hovApply).
- * WAIT = 탑 P 갈래 패널 4(editor-props.css) — 탑 줄 요청 중. 줄기만 한다: 목록에 없는 새 것 = 빨강 · 목록에 있는데 사라진 것도 빨강(목록에서 지워라). */
+ * WAIT = C7c 합친 머리 11 줄(아래 명부 머리 주석 · 옛 탑 패널 대기 5 줄은 C7c 로 사라져 걷음). 줄기만 한다: 목록에 없는 새 것 = 빨강 · 목록에 있는데 사라진 것도 빨강(목록에서 지워라). */
 import { test } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
@@ -10,12 +10,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+/* ★C7c 합친 머리 명부 바꿈(대성 승인 · 네갭 가름 /tmp/nk-c7c-unit5.md C1·C2 · 바탕 bcc8e150a)
+   — 옛 WAIT 5 줄(editor-props .prop-sec-body · .prop-sec-add ×2 · .prop-type-group ×2)은 C7c 표준 패널 CSS 로 사라짐 → 걷음(C2)
+   — 새 11 줄 = 전부 C7c 쪽(merge 부모 ce86d12d8 에 있고 9470 부모 7825f16f6 에 없음 · 실측) → 대기(C1) · 줄 번호 = 합친 머리 bcc8e150a
+   ⚠ 성능 줄 따로(지디): 캔버스 쪽 editor-blocks.css:359 .frame-block[data-group] :not(:has(.selected)) :is(…) 는 그리드 호스트 드롭 :has 무효화를 다시 키울 수 있음 */
 const WAIT = new Set([
-  'css/editor-props.css :: .prop-sec-body > :not([hidden]):not(:has(~ :not([hidden]))) > :not([hidden], [style*="display:none"], [style*="display: none"]):not(:has(~ :not([hidden], [style*="display:none"], [style*="display: none"])))',
-  'css/editor-props.css :: .prop-sec-add:has(> input:checked) > .prop-sec-add-plus',
-  'css/editor-props.css :: .prop-sec-add:not(:has(> input:checked)) > .prop-sec-add-minus',
-  'css/editor-props.css :: .prop-type-group:has(.prop-preset-btn) .prop-preset-btn.prop-type-btn',
-  'css/editor-props.css :: .prop-type-group:has(.prop-preset-btn) .prop-preset-btn.prop-type-btn.active',
+  'css/editor-blocks.css :: .frame-block[data-group="true"]:not(.frame-entered):not(:has(.selected)) :is(.shape-block, .shape-handle)',   // C7c · css/editor-blocks.css:359
+  'css/editor-blocks.css :: .table-block .tb-table:not(:has(> thead)) > tbody > tr:first-child > td',   // C7c · css/editor-blocks.css:1571
+  'css/editor-blocks.css :: .table-block[data-show-outer-y="false"] .tb-table:not(:has(> thead)) > tbody > tr:first-child > td',   // C7c · css/editor-blocks.css:1612
+  'css/editor-blocks.css :: .table-block[data-show-outer-y="false"] .tb-table:not(:has(> thead)) > tbody > tr:first-child',   // C7c · css/editor-blocks.css:1627
+  'css/editor-props.css :: .panel-body[data-rp-view="component"]:has(.prop-panel-tabs) > :not(.prop-panel-tabs):not(:has(.prop-panel-tabs)):not(.prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"]))',   // C7c · css/editor-props.css:136
+  'css/editor-props.css :: .panel-body:not([data-rp-view="component"]):has(.prop-panel-tabs) > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"])',   // C7c · css/editor-props.css:137
+  'css/editor-props.css :: .panel-body:not([data-rp-view="component"]):has(.prop-panel-tabs) > .prop-section > .prop-kind-band',   // C7c · css/editor-props.css:138
+  'css/editor-props.css :: .fxsh-row .prop-row:has(> .prop-label ~ .prop-label) > .prop-number',   // C7c · css/editor-props.css:166
+  'css/editor-props.css :: .prop-row > .prop-label + .prop-align-group:not(:has(> :nth-child(6))):not(:has(> [style*="flex"])) > .prop-align-btn',   // C7c · css/editor-props.css:523
+  'css/editor-props.css :: .ui-appearance .ui-s2-main:has(> .prop-chain-btn:last-child) > .ui-s2-cell',   // C7c · css/editor-props.css:1474
+  'css/section-bottom-handle.css :: .section-block:has(> .section-bottom-handle.sbh-hz-yield) + .section-block > .section-hitzone',   // C7c · css/section-bottom-handle.css:27
 ]);
 
 function splitTop(s, seps) {   // 괄호·따옴표 밖에서만 가른다
