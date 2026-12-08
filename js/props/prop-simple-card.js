@@ -17,6 +17,7 @@ import { CVB_H_MIN, CVB_H_MAX } from '../blocks/card-limits.js';   // #cvb-h min
 
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout(C2)
 import { buildTypographySectionHtml } from './_typo-section.js';   // C7 13320 — 표준 Typography 공용(크기 칸만)
+import { strokeSectionHTML } from './_stroke-section.js';   // 13320 표준 Stroke 공용
 import { positionHeadToolsHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
 
 // ② 카드 텍스트 입력칸 펼침 상태 — 블록별 «펼친 카드 인덱스» 집합.
@@ -161,8 +162,8 @@ function _showCvbCardSel(block, ix) {
       <div class="prop-row"><span class="prop-label">${scope === 'title' ? '제목 크기' : '설명 크기'}</span><input type="number" class="prop-number" id="cvbsel-size" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" disabled></div>
       </div>`),
       sec('fill', fillSectionHTML({ prefix: 'cvbsel-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: _cvbSelField('cvbsel-text', scope === 'title' ? '제목 색' : '설명 색', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy }) })),   // C7 13320 — 손짠 색 줄 → 공용 칠 줄(칸 id cvbsel-text-pick/-hex·배선 무변)
-      sec('stroke', `<div class="prop-row"><span class="prop-label">테두리</span><input type="number" class="prop-number" id="cvbsel-border-w" min="0" max="20" step="1" value="${bw ?? ''}"${bw === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}></div>
-      ${_cvbSelColorRow('cvbsel-border', '테두리 색', bc)}`),
+      /* 13320 C7(현빈 · 지디) — 표준 Stroke = 공용 strokeSectionHTML(쓰는 칸 = 색·굵기 · 위치 없음) · id cvbsel-border-pick/-hex·cvbsel-border-w · 키 borderColor/borderWidth · 배선 무변 */
+      sec('stroke', strokeSectionHTML({ prefix: 'cvbsel-border', noAlign: true, colorHtml: _cvbSelField('cvbsel-border', '테두리 색', bc), width: bw ?? 0, maxWidth: 20, widthId: 'cvbsel-border-w', mixed: bw === null })),
       sec('special', `${_cvbSelColorRow('cvbsel-bg', '카드 배경', bg)}
       <button class="prop-btn-full" id="cvbsel-img-add">${allImg ? '그림 바꾸기…' : '그림 넣기…'}</button>
       <div class="prop-row"><span class="prop-label">맞춤</span><div class="prop-align-group" id="cvbsel-fit">

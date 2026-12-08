@@ -33,9 +33,10 @@ export const STROKE_ALIGNS = Object.freeze([['inside', '안쪽'], ['center', '�
  * @param {object} [o.sides]   단계 4-2 면별 굵기 { w:{top,right,bottom,left}|null, std, open, mixed } — □ 단추 + «면별» 슬롯 · 어댑터 adapter.sides
  * @param {object} [o.pop]     ⫶ «Stroke 설정» 팝오버(단계 3 · §4c ②b) — strokePopHTML 인자(styles·style·styleId·why)
  * @param {boolean} [o.endCol]  12777 R10 옵트인(366 선·화살표) — 줄을 끝 옵션 칼럼까지 늘림(표준 8910 #mkp-linestroke 꼴 · 끝 자식이 숨은 팝오버라 공용 :has(> .prop-chain-btn:last-child) 늘림이 안 걸린다) · 기본 false = 바이트 무변
+ * @param {boolean} [o.mixed]  13320 — 고른 것들 굵기가 달라 한 값이 없음(표 칸 여럿) · sides 없이 Mixed 빈 칸
  * @param {string} [o.bodyId] · [o.widthId] · [o.colorId]  그 블럭이 옛부터 쓰던 id 를 지킬 때(시험·외부 배선이 그 id 로 찾는다 · 없으면 prefix 기본)
  */
-export function strokeSectionHTML({ prefix, color, alpha, width, maxWidth = 80, align = 'center', canAlign = true, alignWhy = '', slotsBelow = '', on = true, bodyId = '', widthId = '', colorId = '', step = 1, minWidth = 0, colorHtml = null, pop = null, sides = null, noAlign = false, noColor = false, endCol = false }) {
+export function strokeSectionHTML({ prefix, color, alpha, width, maxWidth = 80, align = 'center', canAlign = true, alignWhy = '', slotsBelow = '', on = true, bodyId = '', widthId = '', colorId = '', step = 1, minWidth = 0, colorHtml = null, pop = null, sides = null, noAlign = false, noColor = false, endCol = false, mixed = false }) {   // mixed(13320 표 칸 · 옵트인) = 여러 칸 굵기 다름 → 빈 값 + Mixed(sides.mixed 와 같은 꼴) · 기본 false = 바이트 무변
   const colorField = (colorHtml != null ? colorHtml : colorFieldHTML({ idPrefix: colorId || `${prefix}-color`, hex: color, alpha }))
     .replace('class="prop-color-field"', 'class="prop-color-field" data-part="color" data-field="stroke-color"');
   const blocked = canAlign ? '' : ` aria-disabled="true" tabindex="0" title="${alignWhy}"`;
@@ -45,7 +46,7 @@ export function strokeSectionHTML({ prefix, color, alpha, width, maxWidth = 80, 
           ${noColor ? '' : `<div class="prop-color-row ui-s2-layer">${colorField}</div>`}
           <div class="ui-s2-main prop-row"${endCol ? ' data-end-col' : ''}>
             ${noAlign ? '' : `<div class="ui-s2-cell"><span>위치</span><select class="prop-select" id="${prefix}-align" data-part="select" data-field="stroke-align" aria-label="위치"${blocked}>${STROKE_ALIGNS.map(([v, t]) => `<option value="${v}"${v === align ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`}
-            <div class="ui-s2-cell"><span>굵기</span><div class="prop-icon-input" data-part="number" data-field="stroke-width"><span class="prop-xy-label" title="굵기">${W_ICON}</span><input type="number" id="${widthId || `${prefix}-width`}" min="${minWidth}" max="${maxWidth}" step="${step}" value="${sides?.mixed ? '' : width}"${sides?.mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="굵기"></div></div>${_mainEnd(prefix, pop, sides)}
+            <div class="ui-s2-cell"><span>굵기</span><div class="prop-icon-input" data-part="number" data-field="stroke-width"><span class="prop-xy-label" title="굵기">${W_ICON}</span><input type="number" id="${widthId || `${prefix}-width`}" min="${minWidth}" max="${maxWidth}" step="${step}" value="${sides?.mixed || mixed ? '' : width}"${sides?.mixed || mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="굵기"></div></div>${_mainEnd(prefix, pop, sides)}
           </div>
         </div>${sides ? sidesSlotHTML({ prefix, ...sides }) : ''}${slotsBelow}
       </div>`;
