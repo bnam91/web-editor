@@ -521,7 +521,7 @@ test('NoNumberField ★우리 카드에 숫자·슬라이더 칸 0 (＋★_neg �
   const errs = await setup(page);
   await pick(page, 'ftTB');
   await addFt(page);
-  await page.click('#txt-fx-add-btn').then(() => page.click('#txt-fx-menu [data-fx="glow"]'));                 /* ★같은 패널에 ★이웃 카드를 띄운다 */
+  await require('./_fx-add.js').addFx(page, 'txt', 'glow');   /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): 머리 [+]·메뉴 → 펼친 몸 맨 위 고르개 #P-fx-add */                 /* ★같은 패널에 ★이웃 카드를 띄운다 */
   await page.waitForFunction(() => !!document.getElementById('txt-fxgl-card'));
   const r = await page.evaluate(() => {
     const q = (sel) => document.querySelectorAll(sel).length;
@@ -794,7 +794,7 @@ test('QA-1 ★불필요한 프롭힌트 0 — 진입 전/후 패널 행 id 를 �
   console.log('[QA-1] 후', after.rows.length, JSON.stringify(after.rows));
   console.log('[QA-1] added', JSON.stringify(added), 'addedHints', JSON.stringify(addedHints));
   /* ★전제 — 진입 «전»에 Effects 절이 ★떠 있었다(⛔안 떴으면 「0건」은 안 재고 있다) */
-  expect(before.rows, '★전제: 진입 전 Effects 절에 ＋ 목록이 있다').toContain('txt-fx-add-btn');
+  expect(before.rows, '★전제: 진입 전 Effects 절에 ＋ 목록이 있다').toContain('txt-fx-add');
   /* ★본 단언 — ★프롭힌트는 ★하나도 늘지 않았다(⛔「힌트 없애주기」 1020t2c3 과 같은 결) */
   expect(addedHints, `★우리 카드가 프롭힌트를 ${addedHints.length}개 더했다 — 현빈 「불필요한 프롭힌트는 없는지」`).toEqual([]);
   expect(addedPanelHints, `★우리 진입이 패널 전체에 프롭힌트를 ${addedPanelHints.length}개 더했다`).toEqual([]);

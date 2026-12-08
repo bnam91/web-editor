@@ -25,7 +25,7 @@ async function scene(page) {
 }
 const card = async (page) => {
   await page.evaluate(() => { window.selectBlock?.('shR'); window.showShapeProperties?.(document.getElementById('shR')); });
-  await page.waitForFunction(() => !!(document.getElementById('shape-fxholo-card') || document.getElementById('shape-fx-add-btn')), null, { polling: 100, timeout: 5000 });
+  await page.waitForFunction(() => !!(document.getElementById('shape-fxholo-card') || document.getElementById('shape-fx-add')), null, { polling: 100, timeout: 5000 });
   if (!(await page.$('#shape-fxholo-card'))) { await addFx(page, 'shape', 'holo'); await raf(page); }
   await page.evaluate(() => { const b = document.getElementById('shape-fxholo-body'); if (b && b.hidden) document.getElementById('shape-fxholo-head').click(); });
 };

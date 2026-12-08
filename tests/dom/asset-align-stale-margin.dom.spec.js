@@ -38,7 +38,8 @@ const pressAlign = async (page, a) => {
   await page.evaluate(() => window.showAssetProperties(document.getElementById('ab')));
   await page.waitForTimeout(100);
   await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
-  await page.click(`#asset-align-group [data-align="${a}"]`);
+  /* ★기대 바뀜(C7 ③ · 현빈 13320 · pos db2e0a850): 에셋 흐름 정렬 제 단추(data-align) → 공용 Position 정렬(data-float-align l·c·r · #asset-align-group id 그대로) · 배선 applyAlign 같은 길(PA-3) */
+  await page.click(`#asset-align-group [data-float-align="${{ left: 'l', center: 'c', right: 'r' }[a]}"]`);
   await page.waitForTimeout(100);
 };
 

@@ -96,7 +96,7 @@ async function cardScene(page) {
   await waitZoomSettled(page, 100);
   const p = await settledRect(page, '#uSh').then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
   await page.mouse.click(p[0], p[1]);
-  await expect.poll(() => page.evaluate(() => !!document.getElementById('shape-fx-add-btn'))).toBe(true);
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('shape-fx-add'))).toBe(true);
   await addFx(page, 'shape', 'shadow');
   await expect.poll(() => page.evaluate(() => !!document.getElementById('shape-fxsh-card'))).toBe(true);
   await page.evaluate(() => { const b = document.getElementById('shape-fxsh-body'); if (b && b.hidden) document.getElementById('shape-fxsh-head').click(); });

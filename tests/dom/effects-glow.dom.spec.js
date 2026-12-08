@@ -13,6 +13,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const { bootApp, ROOT } = require('./_root-harness.js');
+const { addFx } = require('./_fx-add.js');   // C7 ④ 13108 E1 — 몸 고르개(접힘 펼친 뒤)
 
 /* 장면: effects-registry.dom.spec.js setup 꼴 — [텍스트 eT 80px 파랑] [에셋 eA] [도형 eSh] */
 async function setup(page) {
@@ -73,13 +74,13 @@ const layers = (page) => page.evaluate(() => {
   return out;
 });
 const addGlow = async (page) => {
-  await page.click('#txt-fx-add-btn').then(() => page.click('#txt-fx-menu [data-fx="glow"]'));
+  await addFx(page, 'txt', 'glow');   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): Effects 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add
   await page.waitForFunction(() => !!document.getElementById('txt-fxgl-card'));
 };
 /** 텍스트 그림자 켬/끔 — ★t4-01 부터 Effects 「그림자」 카드(목록에서 고름 · ✕ 로 지움). 옛 Shadow 절 토글은 텍스트 블럭에서 사라졌다. */
 const shadowToggle = async (page, on) => {
   const has = (await page.locator('#txt-fxsh-card').count()) > 0;
-  if (on && !has) await page.click('#txt-fx-add-btn').then(() => page.click('#txt-fx-menu [data-fx="shadow"]'));
+  if (on && !has) await addFx(page, 'txt', 'shadow');   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): Effects 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add
   if (!on && has) await page.click('#txt-fxsh-del');
   await page.waitForFunction((on) => !!document.getElementById('txt-fxsh-card') === on
     && (document.querySelector('#eT [class^="tb-"]').dataset.shadowEnabled === 'true') === on, on);
@@ -93,7 +94,7 @@ test('G0 전제 — 명부에 glow · 텍스트 목록 = 반사·글로우 · �
   await pick(page, 'eT');
   const t = await addList(page, 'txt');
   expect(t, '★텍스트 목록에 반사와 함께 글로우').toEqual(expect.arrayContaining(['reflect', 'glow']));
-  expect(await page.evaluate(() => document.querySelector('#txt-fx-menu [data-fx="glow"]').textContent.trim()), '라벨').toBe('글로우');
+  expect(await page.evaluate(() => document.querySelector('#txt-fx-add option[value="glow"]').textContent.trim()), '라벨').toBe('글로우');   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): Effects 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add
   await pick(page, 'eSh'); expect(await addList(page, 'shape'), '도형 — 글로우 없음').not.toContain('glow');
   await pick(page, 'eA'); expect(await addList(page, 'asset'), '에셋 — 글로우 없음').not.toContain('glow');
   expect(errs).toEqual([]);
