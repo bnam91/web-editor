@@ -155,7 +155,9 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
   /* ★기대 바뀜(rpqa asks S13 g2#13): 150 → 140 — 코인 두께·광택·번짐 손짠 <input type=number> 셋이 공용 슬롯 숫자(layoutSlotNumberHTML 한 줄)로 들어감(148) · 양성대조 뜻(정규식이 0건을 세는가) 그대로 */
   /* ★기대 바뀜(rpqa 0914 공용 S15 · g1#24): 140 → 130 — 글 패딩 손짠 <input type=number> 넷(상하·좌우·좌측·우측)이 공용 패딩 슬롯(layoutPadSlotHTML · _layCell 한 줄)으로 들어감 = 144 → 140(−4 · S15 손짠 줄 → 슬롯) · 양성대조 뜻 그대로 */
   /* ★기대 바뀜(79 카드 통일 · train-5369 merge 496e03c07): 130 → 120 — C2 94d3f9206 표준 Layout 이 카드(canvas·simple-card) 손짠 <input type=number>(W·H·사진 영역·간격·좌우 패딩)를 공용 슬롯(layoutSizeRowHTML·layoutSlotNumberHTML·layoutGapSlotHTML·layoutPadSlotHTML)으로 옮김 → 128 · 양성대조 뜻(정규식이 0건 세고 초록 방지) 그대로 */
-  assert.ok(numberInputs > 120, `센서스가 깨졌다: input[type=number] 를 ${numberInputs}개밖에 못 셌다`);
+  /* ★기대 바뀜(C7 · 현빈 13320 사본 걷음 · 탑): 120 → 110 — 손짠 <input type=number> 9 칸이 공용 부품(layoutSlotNumberHTML·rotRowHTML·_stroke-section·positionSectionHTML liveXY 등 «템플릿 한 줄»)으로 들어가 소스 글자 수 125 → 116 · id 9 다 남음(공용이 그림 · 잃음 0)
+     줄어든 칸: prop-canvas cvb-rot-number · prop-simple-card cvb-title-number·cvb-desc-number·cvbsel-border-w · prop-sticker-coin stk-coin-x·stk-coin-y · prop-table tbl-size-number·tbl-header-size-number · prop-table-cell tblc-bd-number · 양성대조 뜻(정규식이 0건을 세는가) 그대로 */
+  assert.ok(numberInputs > 110, `센서스가 깨졌다: input[type=number] 를 ${numberInputs}개밖에 못 셌다`);
 
   // ⒝ ★핵심 — 옛 «목록»(.prop-number)은 이 중 일부만 덮었다. 타입 주도는 전부 덮는다.
   assert.ok(outsideList.length > 0,
@@ -166,7 +168,7 @@ test('N5 ★센서스 — js/ 의 «모든» input[type=number] 가 타입 주�
   // ⒠ ★래칫 — 표준 밖 칸(type=number · .prop-number 없음)이 «늘지 않는다» · 늘면 빨강 · 줄면 찍기만(dom-fixed-wait W3 꼴 · 줄었으면 기준선을 내려라)
   /* 기준선 26 = c2a861e43(열차)·4900ea97c(공용 머리)·S15 세 판 실측 26 · 탑 261130 ⒠
      ⚠️이 칸 전: js/ 에 표준 밖 칸 하나 심어도 N5 초록 — ⒜(numberInputs > 130)·⒝(outside > 0 · number > withProp)는 «증가»를 안 본다 */
-  const OUTSIDE_BASE = 26;
+  const OUTSIDE_BASE = 24;   // ★26 → 24(C7 13320 · 위 ⒜ 같은 까닭 · 표준 밖 손짠 칸 둘이 공용으로 · 로그 «줄었다 · 기준선을 내려라» 대로)
   if (outsideList.length < OUTSIDE_BASE) console.log(`[N5 ⒠] 표준 밖 칸 ${OUTSIDE_BASE} → ${outsideList.length} — 줄었다(좋다) · 기준선을 내려라`);
   assert.ok(outsideList.length <= OUTSIDE_BASE,
     `★표준 밖 칸이 ${OUTSIDE_BASE} → ${outsideList.length} 로 늘었다 — 새 칸은 .prop-number(공용 부품)로:\n${outsideList.join('\n')}`);
