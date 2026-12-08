@@ -270,8 +270,8 @@ const LAY_SLIDE_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="no
 export function laySlideOn() { try { return localStorage.getItem(LAY_SLIDE_KEY) === '1'; } catch (_) { return false; } }
 function _setLaySlide(on) { try { if (on) localStorage.setItem(LAY_SLIDE_KEY, '1'); else localStorage.removeItem(LAY_SLIDE_KEY); } catch (_) {} }
 
-/* 슬라이더를 달 숫자칸 — Layout 묶음(.prop-sec-group) 안 · 쓸 수 있고 범위가 있는 칸만 */
-const _slideTargets = (group) => [...group.querySelectorAll('input[type="number"]')].filter((n) => n.id && !n.disabled && !n.readOnly && n.style.visibility !== 'hidden'
+/* 슬라이더를 달 숫자칸 — Layout 묶음(.prop-sec-group) 안 · 쓸 수 있고 범위가 있는 칸만 · data-lay-noslide(칸 또는 조상) = 뺌(가족 ② 옛 그리드 전용 줄 · 대성) */
+const _slideTargets = (group) => [...group.querySelectorAll('input[type="number"]')].filter((n) => n.id && !n.closest('[data-lay-noslide]') && !n.disabled && !n.readOnly && n.style.visibility !== 'hidden'
   && Number.isFinite(parseFloat(n.min)) && Number.isFinite(parseFloat(n.max)) && !n.closest('.prop-row')?.querySelector('input[type="range"]:not([data-lay-for])'));
 
 function _addSlider(n) {
