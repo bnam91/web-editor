@@ -581,8 +581,12 @@ test('T9 칸 안 긴 글 붙여넣기 — 칸·행 높이 따라 늘어남 · �
     A.querySelector('.text-block').id = 'tLong'; h.scrollIntoView({ block: 'center', behavior: 'instant' }); return { hid: h.id, a: A.id, b: B.id }; });
   await settle(page);
   const geo = () => page.evaluate(({ a, b }) => { const A = document.getElementById(a), B = document.getElementById(b), t = document.getElementById('tLong'), ar = A.getBoundingClientRect(), tr = t.getBoundingClientRect();
-    const out = [...A.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().bottom > ar.bottom + 1).slice(0, 4).map((e) => e.tagName + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : ''));   // 칸 밖으로 나간 것(진단)
-    return { aH: A.offsetHeight, bH: B.offsetHeight, clip: A.scrollHeight - A.clientHeight, out, ov: getComputedStyle(A).overflowY, textInside: tr.bottom <= ar.bottom + 1, overflowMark: document.querySelectorAll('.fg-overflow, [data-fg-overflow], .smart-guide.overflow').length,
+    const out = [...A.querySelectorAll('*')].filter((e) => !e.closest('.tb-rotate-zone') && e.getBoundingClientRect().bottom > ar.bottom + 1).slice(0, 4).map((e) => e.tagName + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : ''));   // 칸 밖으로 나간 것(진단)
+    /* 판56 — 칸 밖 26px = DIV.tb-rotate-zone(글 회전 손잡이 · 편집 UI · 저장 안 됨) → clip 은 편집 UI 숨기고 잼(잰 뒤 되돌림)
+       shortcut: 편집 UI 목록 = 판에서 본 .tb-rotate-zone 하나, 다른 UI 가 칸 밖에 찍히면 여기 더함 */
+    const ui = [...A.querySelectorAll('.tb-rotate-zone')], keep = ui.map((e) => e.style.display); ui.forEach((e) => { e.style.display = 'none'; });
+    const clip = A.scrollHeight - A.clientHeight; ui.forEach((e, i) => { e.style.display = keep[i]; });
+    return { aH: A.offsetHeight, bH: B.offsetHeight, clip, out, ov: getComputedStyle(A).overflowY, textInside: tr.bottom <= ar.bottom + 1, overflowMark: document.querySelectorAll('.fg-overflow, [data-fg-overflow], .smart-guide.overflow').length,
       text: t.querySelector('[class^="tb-"]').textContent.trim(), ph: t.querySelector('[class^="tb-"]').dataset.isPlaceholder || null }; }, ids);
   const g0 = await geo();
   /* ② 안내 글 진짜 더블클릭 = 편집 → 긴 글 넣기(keyboard.insertText) → Esc */

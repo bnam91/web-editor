@@ -100,10 +100,19 @@ const isSel = (page, id) => page.evaluate((id) => { const e = document.getElemen
   return e.classList.contains('selected'); }, id);
 /* 진짜 클릭(via = 누를 요소 · 기본 자기)·Esc(한 겹 올라가기 frameGridEscUp)로 id 를 고름 — 상태를 보고 한 걸음씩(눈 감은 횟수 0) */
 async function selectEl(page, id, via = id, label = id) {
-  for (let i = 0; i < 5 && !(await isSel(page, id)); i++) {
+  for (let i = 0; i < 8 && !(await isSel(page, id)); i++) {   // 겹마다 한 클릭(그리드 → 칸 → 글) · Esc 걸음 포함
     const inside = await page.evaluate((id) => { const t = document.getElementById(id); return !!t.querySelector('.selected') || !!(window._activeFrame && window._activeFrame !== t && t.contains(window._activeFrame)) || !!t.querySelector('.editing'); }, id);
     if (inside) await page.keyboard.press('Escape');
-    else { const [x, y] = await pointOn(page, via); await clickAt(page, x, y, { sel: cssId(via) }, { label: `고르기 ${label}` }); }
+    else {   /* 수지 판56 — 첫 클릭 = 바깥(97 설계: 아직 안 들어간 프레임이 누름을 받음) → 그 바깥 고름 확인 → 다음 클릭에 한 겹 안 · 마지막 = via 자기(기대 그대로 · 누름 점 그대로) */
+      const [x, y] = await pointOn(page, via);
+      const h = await page.evaluate(({ x, y, via }) => { const e = document.elementFromPoint(x, y), v = document.getElementById(via); if (!e || !v) return { kind: 'none', d: e ? e.id || e.tagName : null };
+        if (e === v || v.contains(e)) return { kind: 'self' };
+        const f = e.closest('.frame-block'); return f && f.contains(v) && f !== v ? { kind: 'outer', id: f.id } : { kind: 'other', d: e.id || (typeof e.className === 'string' ? e.className : e.tagName) }; }, { x, y, via });
+      if (h.kind === 'outer') {
+        await clickAt(page, x, y, { sel: cssId(h.id) }, { label: `고르기 ${label} — 첫 클릭 = 바깥 ${h.id}` }); await frames2(page);
+        expect(await isSel(page, h.id) || await page.evaluate((o) => { const a = window._activeFrame; return !!a && document.getElementById(o).contains(a); }, h.id), `[전제] 첫 클릭 = 바깥 ${h.id} 고름(97)`).toBe(true);
+      } else await clickAt(page, x, y, { sel: cssId(via) }, { label: `고르기 ${label}` });
+    }
     await frames2(page);
   }
   expect(await isSel(page, id), `[전제] 진짜 클릭·Esc 로 ${label} 고름`).toBe(true);
