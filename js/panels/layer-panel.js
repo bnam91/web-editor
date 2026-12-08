@@ -378,6 +378,12 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
       e.stopPropagation();
       if (!window.layerDragSrc) return;
       const dragTarget = window.layerDragSrc._dragTarget;
+      /* 13249 ⑦ NEWGRID-CELL-DRAG-OUT-OF-GRID-01 — 칸은 자리: 섹션 목록에 놓으면 거절(옮김 0 · 이력 0). 같은 그리드 칸 순서는 _bindGridCellDrop 이 먼저 받음(13141 100) · 다중 끌기는 F1 이 칸 뺌 */
+      if (window.isFrameGridCell?.(dragTarget)) {
+        if (_layerDragRafId) { cancelAnimationFrame(_layerDragRafId); _layerDragRafId = null; }
+        clearLayerIndicators(); window.layerDragSrc = null; window.layerMultiDragTargets = null;
+        return;
+      }
       /* 부하 때 rAF 전에 놓으면 안내선이 아직 없어 아래 insertIntoSec 이 끝 여백 뒤로 넣었다(S3 B-6 새 발견, 33 번 중 1 번). 놓는 자리로 지금 세운다. */
       if (_layerDragRafId) { cancelAnimationFrame(_layerDragRafId); _layerDragRafId = null; }
       if (!children.querySelector('.layer-drop-indicator')) _placeLayerLine(e.clientY);
