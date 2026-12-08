@@ -8,6 +8,7 @@
  * ⛔못 보는 꼴: 실앱 창·배율 40% 그대로는 실앱 표가 잰다. E133 의 vector·mockup(같은 margin:auto)은 여기서 안 잰다.
  */
 const { test, expect } = require('@playwright/test');
+const { showComp } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
 const fs = require('fs');
 const path = require('path');
 const { ROOT, ORIGIN, bootApp } = require('./_root-harness.js');
@@ -121,6 +122,7 @@ async function frameWith(page, menuCall, sel) {
   const fid = await addInSection(page, 'window.addFrameBlock()', '#canvas .frame-block:not([data-text-frame])');
   await page.evaluate((fid) => { window.deselectAll?.(); window._activeFrame = document.getElementById(fid); window.addTextBlock('h2'); window._activeFrame = null; window.deselectAll?.(); }, fid);   // [전제·JS] 빈 프레임은 스택 변환이 막힌다
   await clickFrame(page, fid);
+  await showComp(page, '#ss-to-stack-btn', { ifExists: true });
   const st = await page.evaluate(() => { const b = document.getElementById('ss-to-stack-btn'); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   if (st) { await page.mouse.click(st.x, st.y); await page.waitForTimeout(450); }
   const bid = await page.evaluate(([fid, call, sel]) => { const f = document.getElementById(fid); const before = new Set([...document.querySelectorAll(sel)].map(e => e.id)); window.deselectAll?.(); window._activeFrame = f; (new Function(call))(); window._activeFrame = null; const made = [...document.querySelectorAll(sel)].find(e => !before.has(e.id)); return made && f.contains(made) ? made.id : null; }, [fid, menuCall, sel]);

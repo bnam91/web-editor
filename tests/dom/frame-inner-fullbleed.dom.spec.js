@@ -33,6 +33,7 @@
  * ★하네스 = ★`_root-harness bootApp` ＋ ★`_click-at clickAt`.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/frame-inner-fullbleed.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { showComp, rpTab } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
@@ -115,9 +116,11 @@ async function outerToStack(page) {
   await page.waitForFunction(() => document.getElementById('outerF')?.classList.contains('selected'),
     null, { timeout: 5000 }).catch(() => {});
   await page.waitForFunction(() => !!document.getElementById('ss-to-stack-btn'), null, { timeout: 5000 }).catch(() => {});
+  await showComp(page, '#ss-to-stack-btn', { ifExists: true });
   const btn = page.locator('#ss-to-stack-btn');
   const n = await btn.count();
   if (n === 1) await btn.click();
+  await rpTab(page, 'design');   // Component 보기 머묾 → 뒤 Design 칸(패딩 등) 손 · ★기대 바뀜(C6b · 차례 5)
   await page.waitForFunction(() => document.getElementById('outerF')?.dataset.freeLayout !== 'true',
     null, { timeout: 5000 }).catch(() => {});
   await page.waitForFunction(() => !!document.getElementById('ss-padx-num'), null, { timeout: 5000 }).catch(() => {});

@@ -3,6 +3,7 @@
  *     F5 끌기가 좌표로 된다 F6 free→stack→free 왕복 — 옛 free 좌표 안 되살림 · 자리 유지 F7 다시 묶어도(rebindAll) 유지 N1 [음성] 이웃·버즈 Layout 무접촉 N2 패딩 0 N3 옛 저장본 꼴 N4 free 에서 바꾼 폭 N5 정말 겹친 자식
  * 양성대조: _convertStackToFree 를 걷으면(free 단추 없음) F1~F7 빨강 · N1 초록. F8 은 그리드 폭 줄을, F9·F10 은 transform 푸는 줄을 걷으면 빨강. 장면 준비만 evaluate — 고르기·단추·끌기·키는 진짜. 자리는 offset(레이아웃 px)으로 재 줌을 안 탄다. */
 const { test, expect } = require('@playwright/test');
+const { showComp, rpTab } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 이음 가름 · 366 C 차례 5 — Free/Stack = kind «Type»(8910 psec-kind) · Design 숨김 → 지디 ⑴ 단언 둘(Design 숨음 + Component 보임·눌림) · 탑 261208)
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -34,7 +35,8 @@ async function scene(page, { zoom = 100, depth = 2, grid = false } = {}) {
 const snap = (page, root) => page.evaluate((rid) => { const r = document.getElementById(rid); const off = (el) => { let x = 0, y = 0; for (let e = el; e && e !== r; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; }; const it = {}; r.querySelectorAll('.text-block,.table-block,.frame-block,.grid-block').forEach((e) => { it[e.id] = [...off(e), e.offsetWidth, e.offsetHeight]; }); return { it, h: r.offsetHeight, w: r.offsetWidth, mode: r.dataset.freeLayout || 'stack', gaps: r.querySelectorAll(':scope > .gap-block').length }; }, root);
 const sameSpots = (a, b) => { expect(Object.keys(b.it).sort()).toEqual(Object.keys(a.it).sort()); for (const k of Object.keys(a.it)) a.it[k].forEach((v, i) => expect(Math.abs(b.it[k][i] - v), `${k} 칸${i}`).toBeLessThanOrEqual(1)); };
 const pickRoot = async (page, id) => { const L = await page.evaluate((id) => { const it = document.getElementById(id)._layerItem; it.scrollIntoView({ block: 'center' }); const q = it.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, id); await page.mouse.click(L[0], L[1]); await expect.poll(() => page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), '[전제] 프레임 고름').toBe(true); };
-const toFree = async (page) => { await page.locator('#ss-to-free-btn').click(); await expect(page.locator('#ss-to-stack-btn'), '패널이 free 로').toBeVisible(); };
+const toFree = async (page) => { await rpTab(page, 'design'); await (await showComp(page, '#ss-to-free-btn')).click(); await expect(page.locator('#ss-to-stack-btn'), '패널이 free 로(Component 보기)').toBeVisible(); await rpTab(page, 'design'); };
+const toStack = async (page) => { await rpTab(page, 'design'); await (await showComp(page, '#ss-to-stack-btn')).click(); await expect(page.locator('#ss-to-free-btn'), 'stack 으로(Component 보기)').toBeVisible(); await rpTab(page, 'design'); };   // ★기대 바뀜(C6b 이음 · 차례 5) — 옛 = #ss-to-stack-btn 곧장 click
 const nbBox = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); return [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight, e.dataset.freeLayout]; }, id);
 
 test('F1 stack → free — 자리·크기·프레임 그대로 · 자식 좌표 · 투명 간격 걷힘 · 이웃 그대로', async ({ page }) => {
@@ -87,7 +89,7 @@ test('F6 free → stack → free 왕복 — 자리 유지 · 옛 좌표 안 되�
   const { errs, root, text } = await scene(page); await pickRoot(page, root); await toFree(page); const s1 = await snap(page, root);
   await page.evaluate((id) => { const e = document.getElementById(id); e.style.top = (parseInt(e.style.top) + 3) + 'px'; }, text);   // free 에서 조금 옮긴 값 — 다음 전환이 흐름 자리로 세워야 한다
   const s1b = await snap(page, root);
-  await page.locator('#ss-to-stack-btn').click(); await expect(page.locator('#ss-to-free-btn'), 'stack 으로').toBeVisible(); const s2 = await snap(page, root);
+  await toStack(page); const s2 = await snap(page, root);
   await toFree(page); const s3 = await snap(page, root); sameSpots(s2, s3);
   expect(s3.mode).toBe('true'); expect(s1.mode).toBe('true'); expect(s1b.it[text][1]).toBe(s1.it[text][1] + 3);
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -136,7 +138,7 @@ test('F10 회전한 자식 — 그 자식 상자가 소수까지 안 튄다 · �
 /* 왕복 — 패딩·옛 저장본 꼴. 폭은 레이아웃 offsetWidth. */
 const padScene = async (page, pad, old) => { const r = await scene(page); await page.evaluate(({ root, text, pad, old }) => { const f = document.getElementById(root); f.style.width = f.offsetWidth + 'px'; f.dataset.padX = String(pad); f.style.paddingLeft = f.style.paddingRight = pad + 'px'; if (old) { const t = document.getElementById(text); t.dataset.stackW = String(old); t.style.alignSelf = 'center'; window._applyStackChildWidths(f); } window.clearHistory?.(); }, { ...r, pad, old }); await pickRoot(page, r.root); return r; };
 const widthOf = (page, id) => page.evaluate((id) => document.getElementById(id).offsetWidth, id);
-const trip = async (page) => { await toFree(page); await page.locator('#ss-to-stack-btn').click(); await expect(page.locator('#ss-to-free-btn'), 'stack 으로').toBeVisible(); };
+const trip = async (page) => { await toFree(page); await toStack(page); };
 test('F11 패딩 40 왕복 둘 — 자식 폭이 안 준다 · 파생 규약 그대로', async ({ page }) => {
   const { errs, root, text, nb } = await padScene(page, 40); const nb0 = await nbBox(page, nb); const w0 = await widthOf(page, text);
   expect(w0, '[전제] 패딩을 먹은 폭').toBe(await page.evaluate((id) => document.getElementById(id).clientWidth - 80, root));
@@ -149,7 +151,7 @@ test('F11 패딩 40 왕복 둘 — 자식 폭이 안 준다 · 파생 규약 그
 test('N2 [음성] 패딩 0 왕복 — 폭 그대로 · stackW 안 남긴다', async ({ page }) => {
   const { errs, text } = await padScene(page, 0); const w0 = await widthOf(page, text);
   await toFree(page); expect(await page.evaluate((id) => document.getElementById(id).dataset.stackW ?? null, text), 'free 에 뜻을 안 남긴다').toBeNull();
-  await page.locator('#ss-to-stack-btn').click(); await expect(page.locator('#ss-to-free-btn')).toBeVisible(); expect(await widthOf(page, text)).toBe(w0);
+  await toStack(page); expect(await widthOf(page, text)).toBe(w0);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 /* 62 IAL-FRAME-SIZE-PAD-01 — 옛 기대 «stackW − 2·pad»(현빈 10-11)를 지디 11505(Figma · Fixed 자식은 패딩에 안 깎임)로. N3 은 둘로 나눈다:
@@ -176,7 +178,7 @@ test('N3b 옛 저장본 꼴 — 패딩을 만지면 Fixed 뜻 300 으로(안 깎
 test('N4 [음성] free 에서 폭을 바꾸면 그 폭이 새 뜻 — Fixed 500 그대로(패딩 40 에 안 깎임 · 62 지디 11505)', async ({ page }) => {
   const { errs, text } = await padScene(page, 40); await toFree(page);
   await page.evaluate((id) => { document.getElementById(id).style.width = '500px'; }, text);
-  await page.locator('#ss-to-stack-btn').click(); await expect(page.locator('#ss-to-free-btn')).toBeVisible();
+  await toStack(page);
   expect(await page.evaluate((id) => { const e = document.getElementById(id); return [e.offsetWidth, e.dataset.stackW]; }, text)).toEqual([500, '500']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -190,13 +192,13 @@ const shapeWrap = async (page, w) => { await page.setViewportSize({ width: 1500,
 const padTo = async (page, v) => { const i = page.locator('#ss-padx-num'); await i.fill(String(v)); await i.press('Tab'); };
 test('F12 ⌘G 틀 100% — 도형 폭 150 이 stack 에서 안 늘어난다', async ({ page }) => {
   const { errs, f, a, b, sw } = await shapeWrap(page, 150); expect(sw, '[전제] 틀 100%').toBe('100%');
-  await page.locator('#ss-to-stack-btn').click(); await expect(page.locator('#ss-to-free-btn')).toBeVisible();
+  await toStack(page);
   expect([await widthOf(page, a), await widthOf(page, b)]).toEqual([150, 150]); expect(await page.evaluate((id) => document.getElementById(id).style.width, f)).toBe('100%');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 test('F13 ⌘G 틀 100% — 도형 80 · 패딩 40·50 에서 Fixed 80 그대로(안 풀리고 안 깎임 · 62 지디 11505)', async ({ page }) => {
   const { errs, a } = await shapeWrap(page, 80);
-  await page.locator('#ss-to-stack-btn').click(); await expect(page.locator('#ss-to-free-btn')).toBeVisible();
+  await toStack(page);
   await padTo(page, 40); await expect.poll(() => widthOf(page, a), '패딩 40').toBe(80);
   await padTo(page, 50); await expect.poll(() => widthOf(page, a), '패딩 50').toBe(80);
   await padTo(page, 0); await expect.poll(() => widthOf(page, a), '패딩 0').toBe(80);
@@ -219,7 +221,7 @@ test('N5 [음성] 정말 겹친 자식(2px 이상)은 여전히 나란함 — al
   const { errs, root, k } = await adjScene(page); const dialogs = []; page.on('dialog', (d) => { dialogs.push(d.message()); d.dismiss(); });
   await toFree(page); await page.evaluate((id) => { const e = document.getElementById(id); e.style.top = (parseFloat(e.style.top) - 2) + 'px'; }, k);
   /* ★DEV-BASELINE-RED-4-01 — 경고는 90f24acfd(FRAME-STACK-BUTTON-NATIVE-ALERT-01)부터 네이티브 alert 이 아니라 앱 안 토스트(#editor-toast) — frame-stack-sidebyside-toast SB1 과 같은 자로 잰다 */
-  await page.locator('#ss-to-stack-btn').click();
+  await rpTab(page, 'design'); await (await showComp(page, '#ss-to-stack-btn')).click();   // ★기대 바뀜(C6b 이음 · 차례 5)
   await expect.poll(() => page.evaluate(() => { const e = document.getElementById('editor-toast'); return e?.classList.contains('show') ? e.textContent : ''; }), '나란히 토스트').toContain('나란히');
   expect(dialogs, '네이티브 대화창 0').toEqual([]);
   expect((await snap(page, root)).mode).toBe('true');
@@ -250,6 +252,6 @@ test('F17 왕복 셋 — 자리·아래 이웃이 안 쌓인다', async ({ page 
 });
 test('N1 [음성] free 프레임은 stack 단추 그대로 · free 단추 없음', async ({ page }) => {
   const { errs, nb } = await scene(page); await pickRoot(page, nb);
-  await expect(page.locator('#ss-to-stack-btn')).toBeVisible(); await expect(page.locator('#ss-to-free-btn')).toHaveCount(0);
+  await showComp(page, '#ss-to-stack-btn'); await expect(page.locator('#ss-to-free-btn')).toHaveCount(0);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
