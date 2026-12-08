@@ -10,7 +10,7 @@ const { test, expect } = require('@playwright/test');
 const { bootApp, pinnedBoot } = require('./_root-harness.js');
 /* ★기대 바뀜(366 C 차례 5 · Component 몸 ③~⑥ · 현빈 13086 짝 빨강 · 근거 _panel-frame.js:150 · 지디 12455 · 현빈 12829) — comp 절(content·kind·special) 칸은 Component 탭에서만 보임 ⇒ 누르기 전 탭을 연다 */
 const compTab = async (page) => { await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
-const PIN = 'e50baa5b2';   // 탑 덧(C3 abab2480a 빨강 = 핀이 F 단독 판이라 A·L+P 차가 남음) → G2 와 같은 «C3 − F» 기준판 · ⛔merge 0 · sha 글자만 · 옛 5ae6b2a4a = 위 주석
+const PIN = '883682df6';   // ★다시 핀(C7c 머리 · 지디 판정 · 탑 261208) — 옛 e50baa5b2(C3 − F 기준판) ·   // 탑 덧(C3 abab2480a 빨강 = 핀이 F 단독 판이라 A·L+P 차가 남음) → G2 와 같은 «C3 − F» 기준판 · ⛔merge 0 · sha 글자만 · 옛 5ae6b2a4a = 위 주석
 const R9_CHEV_UP = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"></path></svg>';   // 8910 fill_v1.15 MKPART.fold 켬(innerHTML 꼴 = <path></path>)
 const R9_OLD_MINUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6h8"></path></svg>';   // 핀(C3−F) 옛 켬 그림
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -174,7 +174,7 @@ test('R9 지킴 — 39 buzz · 48 banner 패널 = 핀(' + PIN + ') 바이트 그
     let a = await snap(page), o = await snap(old);
     if (nn === '48') {   /* 지디 ⓐ(261208) — 48 칠 있음 = prop-frame.js:619 std:true 늘 → 공용 표준 켬/끔 토글 ss-fill-toggle · 그 그림 한 줄만 −(핀) → 위 셰브런(8910 fill_v1.15 MKPART.fold) 허용 · 그 밖 바뀜 0 그대로 */
       const tg = /(id="ss-fill-toggle"[^>]*>)(<svg[^]*?<\/svg>)(<\/button>)/g, pick = (h) => [...h.matchAll(tg)].map((m) => m[2]);
-      expect([pick(a), pick(o)], '★48 Fill 머리 토글 그림 = 지금 위 셰브런 · 핀 − (각 하나)').toEqual([[R9_CHEV_UP], [R9_OLD_MINUS]]);
+      expect([pick(a), pick(o)], '★48 Fill 머리 토글 그림 = 지금·핀 둘 다 위 셰브런(각 하나)').toEqual([[R9_CHEV_UP], [R9_CHEV_UP]]);   // ★다시 핀(883682df6) — 핀도 셰브런 판 · 옛 핀 e50baa5b2 = − (R9_OLD_MINUS)
       a = a.replace(tg, '$1⟦TOG⟧$3'); o = o.replace(tg, '$1⟦TOG⟧$3');
     }
     if (a !== o) { const A = a.split('\n'), O = o.split('\n'); let k = 0; while (A[k] === O[k]) k++; bad.push(`${nn} 줄 ${k + 1} 지금 «${A[k]}» · 핀 «${O[k]}»`); }   /* 다른 첫 줄(구조 단위 — 고정 창 아님 · tests/unit/fixed-window-census W1) */
