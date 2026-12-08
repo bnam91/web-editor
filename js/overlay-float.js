@@ -1287,21 +1287,32 @@ function _flowXYHTML(prefix, posEl) {
 function _flowToFloat(replay) {
   const ial = document.querySelector('#panel-right .prop-chain-btn--overlay[aria-pressed="false"]');
   if (!ial) return;
-  ial.click();
-  let n = 0; const step = () => { if (replay() || ++n > 10) return; requestAnimationFrame(step); }; step();   // 다시 그림이 다음 틀일 수 있어 몇 틀 기다림
+  /* ★C7b(미카사 125 ⓐ · 지디 «사용자 동작 하나 = ⌘Z 하나» · FigCraft/Figma 오토레이아웃 자식 X → absolute 한 번에 되돌림) — IAL 켬 + 값 = 이력 한 칸:
+     시작 표본 하나 → 켬·값 사이 push 거둠(wireFloatToggle 끝 표본 · 떠 있는 칸 change · 정렬 push) → 다 넣은 뒤 push 한 번(push-after) */
+  const label = 'Ignore Auto Layout 켬', push = window.pushHistory;
+  if (typeof window.pushHistoryStartSample === 'function') window.pushHistoryStartSample(label); else push?.(label);
+  window.pushHistory = () => {};   // shortcut: 켬~값 사이(최대 10 틀) 다른 push 도 거둠 · 그 틈에 사람 손 동작이 겹치는 일이 나오면 이력 쪽 묶음 API 로
+  let ended = false;
+  const done = () => { if (ended) return; ended = true; window.pushHistory = push; push?.(label); };
+  try { ial.click(); } catch (err) { done(); throw err; }
+  let n = 0; const step = () => { let ok = false; try { ok = replay(); } catch (_) { ok = true; } if (ok || ++n > 10) { done(); return; } requestAnimationFrame(step); }; step();   // 다시 그림이 다음 틀일 수 있어 몇 틀 기다림 · 못 찾아도 끝 표본은 찍음
 }
 if (typeof document !== 'undefined') {
+  /* C7b — 흐름 칸은 떠 있는 칸과 같은 id(예 txt-x-number)라 블럭 제 배선(입력 = 자리 · change = push)이 먼저 돌았다 → 캡처에서 막고 이 위임 하나만 */
+  document.addEventListener('input', (e) => { if (e.target?.closest?.('#panel-right [data-pos-flow]')) e.stopImmediatePropagation(); }, true);
   document.addEventListener('change', (e) => {
     const inp = e.target; if (!inp?.closest?.('#panel-right [data-pos-flow]')) return;
+    e.stopImmediatePropagation();
     const id = inp.id, val = inp.value; if (Number.isNaN(parseInt(val, 10))) return;
     _flowToFloat(() => { const n = document.getElementById(id); if (!n || n.closest('[data-pos-flow]')) return false;
       n.value = val; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); return true; });
-  });
+  }, true);
   document.addEventListener('click', (e) => {
-    const b = e.target?.closest?.('#panel-right [data-float-align-row="flow"] [data-float-align]'); if (!b) return;
+    const b = e.target?.closest?.('#panel-right [data-float-align-row="flow"] [data-float-align]'); if (!b || b.disabled) return;
+    e.stopImmediatePropagation();
     const k = b.dataset.floatAlign;
     _flowToFloat(() => { const nb = document.querySelector(`#panel-right [data-float-align-row="parent"] [data-float-align="${k}"]`); if (!nb) return false; nb.click(); return true; });
-  });
+  }, true);
 }
 /* ★C7 position_v1.6(현빈 13121·13259 · 8910 cf9459dd pos-16 · 탑 답) — 정렬 줄 끝 사슬 «글자 정렬도 같이» + 담는 블럭 «안의 블럭» 정렬. 새 동작 0 · 새 키 0:
    ① 사슬 누름 = 켬/끔(메모리 window.ALIGN_TEXT_CHAIN · 기본 켬)

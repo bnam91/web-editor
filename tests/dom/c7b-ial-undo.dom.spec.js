@@ -1,0 +1,67 @@
+/* c7b-ial-undo.dom.spec.js — C7b 짝 빨강(미카사 125 ⓐ · 지디 판정 묶음 · 고칠 손 = pos · 짠 손 = grad · 현빈 13086 짝 바꿈)
+ *   흐름 블럭에서 Position 칸을 만져 «떠 있음(IAL 켬)»이 된 한 동작 = ⌘Z «한 번»에 IAL 꺼짐 + 자리/값 복귀 · ⌘⇧Z «한 번»에 둘 다 다시
+ *   U1 스텝 — Position 흐름 정렬 오른쪽 누름 → 떠 있음 → ⌘Z 1 = 흐름 + 자리 복귀 → ⌘⇧Z 1 = 떠 있음 + 오른쪽 자리
+ *   U2 글 — Position X 값 넣음 → 떠 있음 · offsetX → ⌘Z 1 = 흐름 + 값 복귀(지금 = 3 번) → ⌘⇧Z 1 = 떠 있음 + 값
+ *   U3 스텝 — Position X 값 넣음 → 같은 꼴
+ * 빨강 증명 바탕 = C7 6e546c66f. ⛔앱 손 0. */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+
+async function scene(page, make, cls) {
+  await page.setViewportSize({ width: 1700, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async ({ make, cls }) => {
+    window.confirm = () => true;
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec);
+    await (0, eval)('window.' + make);
+    const b = [...sec.querySelectorAll('.' + cls)].pop(); b.id = 'u7b';
+    window.deselectAll(); window.selectBlock('u7b'); window.clearHistory?.();
+  }, { make, cls });
+  await page.locator('#panel-right .prop-section[data-sec="position"]').first().waitFor({ state: 'attached' });
+  return errs;
+}
+/* 떠 있음 여부 + 자리(섹션 기준 블럭 왼쪽 · 화면 px) + offsetX 키 */
+const state = (page) => page.evaluate(() => {
+  const b = document.getElementById('u7b'); const p = b.closest('[data-overlay-block="true"]') || b;
+  const s = b.closest('.section-block').getBoundingClientRect(), r = b.getBoundingClientRect();
+  return { on: p.dataset.overlayBlock === 'true', x: p.dataset.overlayBlock === 'true' ? String(parseInt(p.dataset.offsetX) || 0) : null, left: Math.round(r.left - s.left) };
+});
+const undo = (page) => page.evaluate(() => { document.activeElement?.blur?.(); window.undo(); });
+const redo = (page) => page.evaluate(() => { document.activeElement?.blur?.(); window.redo(); });
+const posBtn = (page, k) => page.locator(`#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"] [data-float-align="${k}"]`).first();
+
+test('U1 스텝 흐름 — 정렬 오른쪽 → 떠 있음 · ⌘Z 1 = IAL 꺼짐 + 자리 복귀 · ⌘⇧Z 1 = 둘 다 다시', async ({ page }) => {
+  const errs = await scene(page, 'addStepBlock()', 'step-block');
+  const s0 = await state(page);
+  expect(s0.on, '[전제] 흐름 안').toBe(false);
+  await expect(posBtn(page, 'r'), '[전제] 흐름 정렬 오른쪽 씀').toBeEnabled();
+  await posBtn(page, 'r').click();
+  await expect.poll(() => state(page).then((s) => s.on), { message: '★정렬 누름 = 떠 있음' }).toBe(true);
+  const s1 = await state(page);
+  await undo(page);
+  await expect.poll(() => state(page).then((s) => [s.on, s.left]), { message: '★⌘Z 한 번 = IAL 꺼짐 + 자리 복귀' }).toEqual([false, s0.left]);
+  await redo(page);
+  await expect.poll(() => state(page).then((s) => [s.on, s.left]), { message: '★⌘⇧Z 한 번 = 떠 있음 + 오른쪽 자리' }).toEqual([true, s1.left]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+for (const [name, make, cls, p] of [['글 body', "addTextBlock('body')", 'text-block', 'txt'], ['스텝', 'addStepBlock()', 'step-block', 'stb']]) {
+  test(`U2 ${name} 흐름 — X 값 넣음 → 떠 있음 · ⌘Z 1 = IAL 꺼짐 + 값 복귀 · ⌘⇧Z 1 = 둘 다 다시`, async ({ page }) => {
+    const errs = await scene(page, make, cls);
+    const s0 = await state(page);
+    expect(s0.on, '[전제] 흐름 안').toBe(false);
+    const x = page.locator(`#${p}-x-number`);
+    await expect(x, '[전제] X 칸 씀').toBeEnabled();
+    const x0 = await x.inputValue();
+    await x.fill('40'); await x.press('Enter');
+    await expect.poll(() => state(page), { message: '★X 확정 = 떠 있음 · offsetX 40' }).toEqual(expect.objectContaining({ on: true, x: '40' }));
+    const s1 = await state(page);
+    await undo(page);
+    await expect.poll(() => state(page).then((s) => [s.on, s.left]), { message: '★⌘Z 한 번 = IAL 꺼짐 + 자리 복귀(지금 = 세 번)' }).toEqual([false, s0.left]);
+    await expect.poll(() => page.locator(`#${p}-x-number`).inputValue(), { message: '★⌘Z 한 번 = X 칸 값 복귀' }).toBe(x0);
+    await redo(page);
+    await expect.poll(() => state(page).then((s) => [s.on, s.x, s.left]), { message: '★⌘⇧Z 한 번 = 떠 있음 + X 40 + 그 자리' }).toEqual([true, '40', s1.left]);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
