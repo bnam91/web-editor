@@ -20,6 +20,8 @@ const LAY_ALL_ICON = _layIcon('<path d="M1.5 1.5h9v9h-9z"/><path d="M4 4h4v4H4z"
 const LAY_GAPY_ICON = _layIcon('<path d="M2 1.5v3h8v-3M2 10.5v-3h8v3"/>');   // 줄 사이(세로) 간격
 const LAY_NUM_ICON = _layIcon('<path d="M2 4.5h8M2 7.5h8M4.5 2 3.5 10M8.5 2l-1 8"/>');   // 중립(블럭 슬롯 숫자)
 const _LAY_ONE_ICON = { w: LAY_W_ICON, h: LAY_H_ICON, px: LAY_NUM_ICON };
+/* W·H 두 칸 줄 = 칸 안 머리글 글자 W·H(layout_v1.12㉣ 현빈 12149 · v1.13④ 12163 · 8910 표준 = 전 소비자) · 한 칸(one) 줄은 아이콘 그대로 */
+const LAY_W_HEAD = 'W', LAY_H_HEAD = 'H';
 const LAY_MODE_ICON = _layIcon('<path d="M1.5 6h9M1.5 3.5v5M10.5 3.5v5"/>');
 /* 표준 꼴 갈래 자리(409 ⑩ⓐ · 지디) — 부르는 쪽이 { std: true } 를 넘긴 부품만 뿌리에 data-std-form 표(참 true 만) · 새 동작 0 · ③·④ 고침이 이 표 위에 얹는다 */
 const _layStdMark = (std) => (std === true ? ' data-std-form=""' : '');
@@ -41,7 +43,7 @@ export function setRatioLock(block, on, dflt) {
 const _layCell = (label, field, icon, c) => {
   const blank = c.mixed || c.auto;
   const ph = c.mixed ? ' placeholder="Mixed" data-empty="invalid"' : c.auto ? ` placeholder="Hug" data-empty="invalid" disabled title="${LAY_AUTO_WHY}"` : '';
-  const grip = c.readonly || !c.id ? `<span class="prop-xy-label">${icon}</span>` : `<span class="prop-xy-label ui-app-scrub" id="${c.id}-scrub" title="${label || field} — 좌우로 끌면 바뀐다">${icon}</span>`;   // 읽기전용·id 없는 흐림 칸 = 끌기 없음
+  const grip = c.readonly || !c.id ? `<span class="prop-xy-label">${icon}</span>` : `<span class="prop-xy-label ui-app-scrub" id="${c.id}-scrub" title="${c.aria || label || field} — 좌우로 끌면 바뀐다">${icon}</span>`;   // 끌기 이름 = aria 먼저(STD-VS-APP 13684 ③ — 빈 라벨 칸이 칸 id «layout-h» 를 툴팁에 흘렸다) · 읽기전용·id 없는 흐림 칸 = 끌기 없음
   return `<div class="ui-s2-cell"${c.cellId ? ` id="${c.cellId}"${c.cellHidden ? ' hidden' : ''}` : ''}${c.hide ? ' style="visibility:hidden"' : ''}${c.cellAttr || ''}><span${c.tip ? ` title="${c.tip}"` : ''}>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}">${grip}<input type="number" class="prop-number"${c.id ? ` id="${c.id}"` : ''} min="${c.min ?? 0}" max="${c.max}" step="${c.step ?? 1}" value="${blank ? '' : c.value}"${ph}${c.readonly ? ' readonly tabindex="-1" aria-readonly="true"' : ''}${c.why ? ` disabled title="${c.why}"` : ''} aria-label="${c.aria || label || field}"></div></div>`;   // why = 막힌 칸 까닭(공용 S15 · 말풍선 상하)
 };
 /* 344 mode.inline — W 칸(prop-icon-input) 끝에 sizing select 를 붙임 · select 꼴·id·aria·칸 이름표(data-field·title) = _layModeCell 그대로(배선 무변) */
@@ -80,7 +82,7 @@ export function layoutSizeRowHTML({ prefix, w, h, one, chain, mode, end, std, di
   const on = st.pressed, dis = st.title !== LAY_CHAIN_WHY, why = st.title;
   return `
       <div class="ui-layout" data-part="layout"${_layStdMark(std)}>
-        <div class="ui-s2-main prop-row">${w ? (inl ? _layInline(_layCell(dims ? 'Dimensions' : 'Width', 'layout-w', LAY_W_ICON, dims ? { ...w, aria: 'Width' } : w), mode.w) : _layCell(dims ? 'Dimensions' : 'Width', 'layout-w', LAY_W_ICON, dims ? { ...w, aria: 'Width' } : w)) : _layEmpty}${h ? _layCell(dims ? '' : 'Height', 'layout-h', LAY_H_ICON, dims ? { ...h, aria: 'Height' } : h) : (inl ? '' : _layEmpty)}
+        <div class="ui-s2-main prop-row">${w ? (inl ? _layInline(_layCell(dims ? 'Dimensions' : 'Width', 'layout-w', LAY_W_HEAD, dims ? { ...w, aria: 'Width' } : w), mode.w) : _layCell(dims ? 'Dimensions' : 'Width', 'layout-w', LAY_W_HEAD, dims ? { ...w, aria: 'Width' } : w)) : _layEmpty}${h ? _layCell(dims ? '' : 'Height', 'layout-h', LAY_H_HEAD, dims ? { ...h, aria: 'Height' } : h) : (inl ? '' : _layEmpty)}
           ${end ? _layOwnChain(end.id, end.on, end.title, end.icon) : `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" id="${prefix}-ratio" data-part="end-slot" aria-pressed="${on}"${dis ? ' aria-disabled="true"' : ''} aria-label="${why}" title="${why}">${LAY_CHAIN_ICON}</button>`}
         </div>${mode && ((mode.w && !inl) || mode.h) ? `
         <div class="ui-s2-main prop-row" data-part="layout-mode">${_layModeCell('너비', inl ? null : mode.w)}${_layModeCell('높이', mode.h)}${_LAY_SPACER}</div>` : ''}
