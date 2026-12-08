@@ -20,7 +20,9 @@ const CASES = [
 for (const [n, open, close, id] of CASES) {
   test(`B12 ${n} Padding 절 = checkHTML · 슬라이더 0`, () => {
     const s = src(n), b = padBody(s, open, close);
-    assert.match(b, n === 'cert' ? /_checkRow\('crt-fullbleed'/ : new RegExp(`checkHTML\\(\\{ id: '${id}'`));
+    assert.match(b, n === 'cert' ? /_checkRow\('crt-fullbleed'/
+      : n === 'asset' ? /layoutPadExcludeClipHTML\(\{ exclude: \{ id: 'asset-padx-toggle'/   // ★기대 바뀜 셋째(13320 · comp3 519d9a571): 에셋 = 공용 layoutPadExcludeClipHTML 에 id 넘김(부품 안 = checkHTML · 아래 단언)
+      : new RegExp(`checkHTML\\(\\{ id: '${id}'`));
     assert.doesNotMatch(b, /type="range"|sliderRowHTML|prop-slider/);
     assert.doesNotMatch(s, /_toggleRow/);
   });
@@ -32,4 +34,11 @@ test('B12 asset «패딩 제외» = Padding 절 «Clip content» 위 · Content 
   const s = src('asset'), pad = padBody(s, "sec('padding'", "sec('"), con = s.includes("sec('content'") ? padBody(s, "sec('content'", "sec('") : '';
   assert.ok(pad.indexOf("id: 'asset-padx-toggle'") >= 0 && pad.indexOf("id: 'asset-padx-toggle'") < pad.indexOf("id: 'asset-clip-toggle'"), '★패딩 제외가 Padding 절 Clip content 위에 없음');
   assert.doesNotMatch(con, /asset-padx-toggle/, '★패딩 제외가 아직 Content 절에 있음');
+});
+test('B12 공용 layoutPadExcludeClipHTML = prop-row + checkHTML(패딩 제외 → Clip content 차례 · 13320)', () => {
+  const L = fs.readFileSync(path.join(P, '_layout-section.js'), 'utf8'), i = L.indexOf('export function layoutPadExcludeClipHTML');
+  assert.ok(i >= 0, '★공용 layoutPadExcludeClipHTML 없음');
+  const body = L.slice(i, L.indexOf('\n}\n', i));
+  assert.match(body, /<div class="prop-row">\$\{checkHTML\(\{ \.\.\.exclude, label: '패딩 제외' \}\)\}[\s\S]*<div class="prop-row">\$\{checkHTML\(\{ \.\.\.clip, label: 'Clip content' \}\)\}/, '★공용 부품 = prop-row + checkHTML · 패딩 제외 → Clip content');
+  assert.doesNotMatch(body, /type="range"|sliderRowHTML|prop-slider/);
 });
