@@ -1,5 +1,6 @@
 import { propPanel, state } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { fillSectionHTML } from './_fill-section.js';   // C7 13320 — 표준 Fill 공용
 import { strokeSectionHTML, wireStrokeSection, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';
 import { parseRatio, parseRatioStrict, noticeRatioRejected, blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, buildGridPicker, alignBtn } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
@@ -538,18 +539,16 @@ export function showTableProperties(block) {
           <input type="number" class="prop-number" id="tbl-header-size-number" min="0" max="60" value="${curHeaderSize}" title="0 = 본문 크기 상속">
         </div>
       </div>`),
-      sec('fill', `
-      <div class="prop-color-row" style="margin-top:6px;">
-        <span class="prop-label">글자색</span>
-        ${colorFieldHTML({ idPrefix: 'tbl-text', hex: _rgbToHex(curTextColor), alpha: curTextAlpha })}
-      </div>
-      <div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}">
-        <div class="prop-color-row" style="margin-top:6px;">
+      /* C7 13320(현빈 · 지디 · 탑) — Fill 사본 → 공용 fillSectionHTML: 글자색 = 표준 칠 줄(칸 id tbl-text·배선 무변 · 눈 = 곧 지원 · − 막힘 = 글자가 안 보임) · 헤더 배경 = 아래 슬롯(.tbl-header-ctl·id tbl-header-bg 무변)
+         칼럼 색(colored 표 전용 · 사본에만 있던 칸) = Component(special 「Column Colors」 · id tbl-col-bg/fg-N·배선 무변 · 자리만) */
+      sec('fill', fillSectionHTML({ prefix: 'tbl-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'tbl-text', hex: _rgbToHex(curTextColor), alpha: curTextAlpha }),
+        slotsBelow: `<div class="ui-fill-slot tbl-header-ctl" data-slot="below" data-slot-kind="header-bg" style="display:${curShowHeader ? '' : 'none'}">
+        <div class="prop-color-row">
           <span class="prop-label">헤더 배경</span>
           ${colorFieldHTML({ idPrefix: 'tbl-header-bg', hex: _rgbToHex(curHeaderBg), alpha: curHeaderAlpha })}
         </div>
-      </div>
-    ${curStyle === 'colored' ? `
+      </div>` }), { std: true }),
+      sec('special', `    ${curStyle === 'colored' ? `
       <div id="tbl-col-colors-section">
       ${Array.from({ length: colCount }, (_, i) => `
         <div class="prop-row" style="gap:4px;">
@@ -564,7 +563,7 @@ export function showTableProperties(block) {
                  style="width:32px;height:24px;padding:0;border:1px solid #333;background:transparent;cursor:pointer;">
         </div>
       `).join('')}
-      </div>` : ''}`),
+      </div>` : ''}`, { title: 'Column Colors' }),
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 12 · 지디 판정) — 머리 ＋/− 안 그림 · ★켬/끔 정본 = 옛 선 토글 넷(edge-select 슬롯 · 단계 4 에서 10단추로)
          표준 칸 = 선 색 + 굵기(외곽두께 1~6 · 하한 1 그대로) · 위치 = 가운데 막힘(.tb-table border-collapse:collapse = 선이 경계 가운데 · editor-blocks.css 실측) · 옛 id 지킴 */
       sec('stroke', strokeSectionHTML({ prefix: 'tbl-stroke', pop: { why: STROKE_POP_WHY.css, styleWhy: STROKE_POP_WHY.soon }, color: _rgbToHex(curLineColor), alpha: curLineAlpha, width: curOuterW, maxWidth: 6, minWidth: 1, align: 'center', canAlign: false,

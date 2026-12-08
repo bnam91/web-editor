@@ -91,13 +91,14 @@ export function fxSectionParts(el, prefix, { plus = true, only = null } = {}) { 
   const types = fxTypesFor(el).filter(t => !only || only.includes(t.key));
   const present = types.filter(t => t.has(el));
   const missing = types.filter(t => !t.has(el) && typeof t.add === 'function');   /* ★E13 — 붙일 길 없는 종류는 안 보인다 */
-  /* plus(텍스트 · 시안 v8/v10) = 머리 ＋ 단추(22 · 끝 칼럼) → 종류 메뉴(앱 .fp-menu-item 꼴) → 고르면 카드. 메뉴 항목 = 같은 «아직 없는» 종류 · 같은 붙이기(wireFxSection) */
-  if (plus) return { headTools: missing.length ? `
-        <button type="button" class="prop-chain-btn prop-fx-add-btn" id="${P}-fx-add-btn" title="효과 추가" aria-label="효과 추가" aria-haspopup="menu" aria-expanded="false">${FX_PLUS_SVG}</button>
-        <div class="prop-fx-menu" id="${P}-fx-menu" role="menu" hidden>${missing.map(t => `<button type="button" class="fp-menu-item" role="menuitem" data-fx="${t.key}">${t.label}</button>`).join('')}</div>` : '',
-    body: present.length ? `
+  /* plus = 표준 Effects(8910 effects_v1.5 · 현빈 13108 E1 «엔드슬롯 [+] 말고 토글 열면 이펙트 드랍다운») — 머리 [+]·메뉴 걷음 → 몸 맨 위 고르개 하나(첫 칸 «+ 효과 추가…» · 항목 = 같은 «아직 없는» 종류 · 고름 = 아래 옛 select 와 같은 배선 #P-fx-add) · 몸 안이라 머리 접기 토글이 같이 접고 폄 */
+  if (plus) return { headTools: '',
+    body: (missing.length ? `
+      <select class="prop-select" id="${P}-fx-add" style="width:100%" title="고른 효과가 추가된다" aria-label="효과 추가">
+        <option value="">+ ${FX_ADD_HEAD_LABEL}</option>${missing.map(t => `<option value="${t.key}">${t.label}</option>`).join('')}
+      </select>` : '') + (present.length ? `
       <div id="${P}-fx-list">${present.map(t => t.card(el, P)).join('')}
-      </div>` : '', id: `${P}-fx-section` };
+      </div>` : ''), id: `${P}-fx-section` };
   const head = `
         <select class="prop-select" id="${P}-fx-add" style="flex:0 1 104px;min-width:0;width:auto;"
                 title="고른 효과가 추가된다" aria-label="효과 추가">
@@ -136,13 +137,6 @@ export function wireFxSection(el, prefix, rerender) {
   const types = fxTypesFor(el);
   const again = () => { try { rerender?.(); } catch (_) {} };
   const sel = document.getElementById(`${P}-fx-add`);
-  /* ＋ 단추 꼴(plus) — 메뉴를 열고 닫는다 · 항목 = 아래 붙이기와 같은 길 */
-  const btn = document.getElementById(`${P}-fx-add-btn`), menu = document.getElementById(`${P}-fx-menu`);
-  if (btn && menu) {
-    const close = (e) => { if (e && (menu.contains(e.target) || btn.contains(e.target))) return; menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', close, true); };
-    btn.addEventListener('click', () => { const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) document.addEventListener('pointerdown', close, true); else document.removeEventListener('pointerdown', close, true); });
-    menu.querySelectorAll('[data-fx]').forEach((it) => it.addEventListener('click', () => { close(); addKey(it.dataset.fx); }));
-  }
   sel?.addEventListener('change', () => {
     const key = sel.value;
     sel.value = '';                                   /* 머리로 되돌린다 — 다시 고를 수 있게(선례와 같은 결) */
