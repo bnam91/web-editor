@@ -3267,7 +3267,7 @@ function _grdPadExcludeSectionHtml(block) {
     /* ★«흐름 안에 있음»/«섹션 위에 떠 있음» 상태 줄 걷음(현빈 261124 19:22 «없어도 될 듯» · 6-2 disabled + 툴팁과 같은 말) — IAL 단추 = 표준 Position 머리 엔드슬롯(회전 없음 → 슬라이드 막힘) · id grd-float-toggle 무변 */
     positionHead: positionHeadToolsHTML({ prefix: 'grd', ialId: 'grd-float-toggle', ialOn: floating, rotCan: false }),
     position: `<div data-scope="block">
-      ${positionSectionHTML({ prefix: 'grd', posEl: block })}
+      ${/* ★② U3(현빈 13703 «포지션절» · 대성 판정) — 담는 블럭 안쪽 정렬 6 «안의 블럭 기준» + «글자 정렬도 같이» 사슬 = Position(프레임 C8 꼴) · 배선 0: overlay-float.js _INNER_TARGET.grid 가 #grd-halign-group/#grd-valign-group 단추를 누름(그 둘은 C8 자리 그대로 · 겹침 정리 0.9.15) */ ''}${positionSectionHTML({ prefix: 'grd', posEl: block, innerAlign: true })}
     </div>`,
   };
 }
