@@ -18,11 +18,20 @@
  *   ⛔고정 대기 0 · 인텔 = 문법만(대성 판) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showComp, rpTab } = require('./_comp-tab.js');
 
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
   Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
 const TOGGLE = '#ss-grid-bbg-toggle';
+/* C7c 합친 머리 e6fd32380 기대 고침(근거: 네갭 가름 srv /tmp/nk-c7c-51.md «B 옮김» · 탑 판정 13427 ③ — 새 그리드 판(블럭 배경 켬·끔·감싼 틀 끔) = Component 탭 special «Grid» · prop-frame.js sec('special', _bbgSelfHtml + _gridHostHtml))
+   → 누름은 Component 탭으로 바꾼 뒤(_comp-tab showComp 넷: Design 숨음 · 탭 진짜 누름 · Component 보임 · 눌림) · 누른 뒤 Design 으로 돌아옴 · 누름 점(단추 가운데)·단언 뜻 그대로 */
+async function compClick(page, sel, what) {
+  await rpTab(page, 'design');
+  const loc = await showComp(page, sel, { what });
+  const b = await loc.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page);
+  await rpTab(page, 'design');
+}
 
 async function scene(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -50,8 +59,8 @@ async function turnOn(page, s) {
   const k = await page.evaluate((host) => { const c = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '0' && x.dataset.gc === '1'); const b = c.getBoundingClientRect(); return { cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, s.host);
   await page.mouse.click(k.cx, k.cy); await frames2(page);
   expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 진짜 클릭 = 그리드 고름').toBe(true);
-  const t = page.locator(TOGGLE); expect(await t.count(), `[전제] 블럭 배경 켬 단추(${TOGGLE} 짐작)`).toBe(1);
-  await t.scrollIntoViewIfNeeded(); const b = await t.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page);
+  expect(await page.locator(TOGGLE).count(), `[전제] 블럭 배경 켬 단추 ${TOGGLE}`).toBe(1);
+  await compClick(page, TOGGLE, '블럭 배경 켬');
 }
 async function typeNum(page, sel, v) { const box = page.locator(sel); expect(await box.count(), `[전제] ${sel}`).toBe(1); await box.scrollIntoViewIfNeeded(); await box.click({ clickCount: 3 }); await page.keyboard.type(String(v)); await page.keyboard.press('Enter'); await frames2(page); }
 async function wrapperPanel(page, s) {   // 켠 뒤 패널 = 바깥 프레임(짐작 · [전제])
@@ -182,8 +191,8 @@ test('BG8 켬 → 끔(#ss-grid-bbg-off 진짜 클릭) = 감싼 틀 걷힘 · 켜
   expect((await geo(page, s.host)).wrapped, '[전제] 켬 = 감쌈').toBe(true);
   await selectGrid(page, s.host);   // 판26: 호스트 패널 끄기 단추는 호스트를 골라야 보임(켠 뒤 첫 클릭 = 바깥 → 들어감)
   // 네갭 3a05ec7cf: 끄기 = 따로 단추 #ss-grid-bbg-off(prop-frame.js:929 · 감싼 틀 걷고 제자리 · 밑 블럭 0 이면 켜기 전 바이트)
-  const off = page.locator('#ss-grid-bbg-off'); expect(await off.count(), '[전제] 끄기 단추 #ss-grid-bbg-off').toBe(1);
-  await off.scrollIntoViewIfNeeded(); const ob = await off.boundingBox(); await page.mouse.click(ob.x + ob.width / 2, ob.y + ob.height / 2); await frames2(page);
+  expect(await page.locator('#ss-grid-bbg-off').count(), '[전제] 끄기 단추 #ss-grid-bbg-off').toBe(1);
+  await compClick(page, '#ss-grid-bbg-off', '블럭 배경 끄기');
   expect({ wrapped: (await geo(page, s.host)).wrapped, back: (await page.evaluate(() => window.getSerializedCanvas())) === ser0 }, 'BG8').toEqual({ wrapped: false, back: true });
   expect(s.errs).toEqual([]);
 });
@@ -210,6 +219,7 @@ for (const kind of ['free', 'g19']) test(`BG9-${kind} ${'free' === kind ? '자�
   expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), ids.host), '[전제] 그리드 고름').toBe(true);
   const t = page.locator(TOGGLE);
   expect(await t.count(), `[전제] 켬 단추 ${TOGGLE}`).toBe(1);
+  await rpTab(page, 'design'); await showComp(page, TOGGLE, { what: 'BG9 켬 단추(Component)' });   // C7c — 막힘·title 은 Component 보기에서 잼
   const blocked = await t.first().isDisabled();
   if (!blocked) { const b = await t.first().boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page); }
   expect(blocked, `[막힘] ${kind}: 켬 단추 disabled(네갭 3a05ec7cf)`).toBe(true);
@@ -243,7 +253,8 @@ test('BG11 블리드(좌우 ≠ 섹션 패딩) 뒤 바깥 프레임 «패딩 제
   const c0 = (await geo(page, s.host)).cells;
   /* 네갭 cafb82185: 블럭 배경 틀에선 #ss-fullbleed-toggle disabled(좌우 Padding 이 블리드를 정함) → [전제] disabled · 그래도 진짜 클릭 두 번(무효여야) */
   const fb = page.locator('#ss-fullbleed-toggle'); expect(await fb.count(), '[전제] #ss-fullbleed-toggle').toBe(1);
-  expect(await fb.isDisabled(), '[전제] 블럭 배경 틀 = 패딩 제외(풀블리드) 토글 disabled(cafb82185)').toBe(true);
+  /* C7c 기대 고침(네갭 nk-c7c-51 BG11 덧): 패딩 제외 = checkHTML(_helpers.js:619 막힘 = aria-disabled + title · disabled 아님 · B10) → 막힘 뜻 그대로 둘 중 하나 */
+  expect(await fb.evaluate((e) => e.disabled || e.getAttribute('aria-disabled') === 'true'), '[전제] 블럭 배경 틀 = 패딩 제외(풀블리드) 토글 막힘(cafb82185 · C7c aria-disabled)').toBe(true);
   { await fb.scrollIntoViewIfNeeded(); const b = await fb.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page); }
   const c1 = (await geo(page, s.host)).cells;
   expect(c1.every((w, i) => Math.abs(w - c0[i]) <= 1), `BG11 칸 폭 ${JSON.stringify(c0)} → ${JSON.stringify(c1)}`).toBe(true);
@@ -258,8 +269,8 @@ test('BG12 감싼 틀 = 넘친 글 안 자름(clip 끔 · overflow visible)', as
 
 /* ── BG13~BG15 리뷰 2차(지디 · 3a05ec7cf) ── 끄기 = frameGridBlockBgOff · 블럭만 꺼냄(ungroupBlock section-drag.js:157 꼴) */
 const PNG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-async function clickOff(page, id = '#ss-grid-bbg-off') { const off = page.locator(id); expect(await off.count(), `[전제] 끄기 단추 ${id}`).toBe(1);
-  await off.scrollIntoViewIfNeeded(); const b = await off.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page); }
+async function clickOff(page, id = '#ss-grid-bbg-off') { expect(await page.locator(id).count(), `[전제] 끄기 단추 ${id}`).toBe(1);
+  await compClick(page, id, '블럭 배경 끄기 ' + id); }   // C7c — Component «Grid»
 /* 판26 차림 고침: 켠 뒤 첫 클릭 = 바깥 프레임 고름(9470 ① 첫 클릭 = 바깥) · 호스트 패널 끄기 단추는 호스트를 골라야 보임 → 호스트 아니면 들어가는 두 번째 진짜 클릭 */
 async function selectGrid(page, host) { await page.evaluate(() => { window.deselectAll(); window._activeFrame = null; }); await frames2(page);
   const k = await page.evaluate((host) => { const c = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '0' && x.dataset.gc === '1'); c.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = c.getBoundingClientRect(); return { cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; }, host);
