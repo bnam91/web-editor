@@ -37,6 +37,16 @@ const readCenter = (page, secId) => page.evaluate((id) => {
   const top = sb.top + parseFloat(getComputedStyle(s).borderTopWidth);
   return Math.round(((cb.top + cb.height / 2) - (top + sb.bottom) / 2) * 100) / 100;
 }, secId);
+/* ★기대 바뀜(13143 판정 · ab8c20700 · 탑 261208): «잼 = 머리 rect · pb8 은 머리 아래 여백» — 접힌 절 상자는 pb8 만큼 아래로 길어 상자 가운데가 4px 밀린다
+   → V1 손잡이 가운데 = 머리 줄(.prop-section-title-row) rect 기준 · 옛 readCenter(절 상자 기준)는 다른 단언(:81·:83)에 그대로 */
+const readHeadCenter = (page, secId) => page.evaluate((id) => {
+  const s = document.getElementById(id);
+  const row = s?.querySelector(':scope > .prop-section-title-row');
+  const ctl = row && [...row.children].find((c) => !c.classList.contains('prop-section-title') && c.getClientRects().length);
+  if (!ctl) return null;
+  const rb = row.getBoundingClientRect(), cb = ctl.getBoundingClientRect();
+  return Math.round(((cb.top + cb.height / 2) - (rb.top + rb.bottom) / 2) * 100) / 100;
+}, secId);
 
 test('V1 접힌 Stroke(꺼짐)·Effects(빈) — 손잡이가 위아래 구분선 사이 세로 가운데(≤0.5px)', async ({ page }) => {
   const errs = await setupText(page);
@@ -47,7 +57,7 @@ test('V1 접힌 Stroke(꺼짐)·Effects(빈) — 손잡이가 위아래 구분�
   /* ★기대 바뀜(13108 E1): 빈 Effects 도 몸 = 효과 드롭다운 → 처음 펼침 · 이 줄의 전제 «접힌 Effects» 는 머리 접기 단추를 진짜로 눌러 만든다 */
   const fxFold = page.locator('#txt-fx-section > .prop-sec-head [data-fold-for], #txt-fx-section > .prop-section-title-row [data-fold-for]').first();
   if ((await fxFold.count()) && (await fxFold.getAttribute('aria-expanded')) === 'true') await fxFold.click();
-  const d = { stroke: await readCenter(page, 'txt-stroke-section'), fx: await readCenter(page, 'txt-fx-section') };
+  const d = { stroke: await readHeadCenter(page, 'txt-stroke-section'), fx: await readHeadCenter(page, 'txt-fx-section') };
   console.log('[V1] 손잡이 − 구분선 중점(px) ' + JSON.stringify(d));
   expect(d.stroke, 'Stroke 토글').not.toBe(null);
   expect(d.fx, 'Effects 드롭다운').not.toBe(null);
