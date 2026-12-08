@@ -510,6 +510,22 @@ function applyLiner(block, opts) {
   // 원형: path 시작점=6시, 12시=둘레 50% 지점. startOffset(시작각 반영) + text-anchor=middle
   // ⇒ 텍스트 중앙이 12시(기본)에 오고, startAngle 만큼 시계방향 회전. arc/wave도 동일 보정.
   tp.setAttribute('startOffset', startPct + '%');
+  /* ★132 ⑦ⓐ(미카사 · 현빈 13540 «lnr… 아예 좌측 정렬이 안되네») — 곡선 글은 늘 가운데(startOffset·middle)라 글 정렬(미러 text-align · Typography·Position 사슬이 쓰는 그 값)이
+     폭 꽉 찬 라이너에서 눈에 안 보였다 → 왼/오른이면 글 상자(getBBox)가 그 쪽 안쪽 끝(P)에 닿게 startOffset 을 길 따라 민다(새 키 0 · 값 = 옛 미러 style · 가운데·키 없음 = 옛 그림 그대로)
+     원형(circle)·둥글게(round)는 닫힌 길이라 «왼쪽» 뜻 없음 → 손 0. shortcut: 6 번 다가감(길 방향 ≈ 가로인 호 · 닿지 못해도 그 자리) */
+  { const ta = String(mirror.style.textAlign || csEarly.textAlign || '').toLowerCase();
+    const side = (ta === 'left' || ta === 'start') ? 'l' : (ta === 'right' || ta === 'end') ? 'r' : '';
+    if (side && !isCircle && cfg.preset !== 'round') {
+      try {
+        const L = path.getTotalLength(); let pct = startPct;
+        for (let i = 0; i < 6 && L > 0; i++) {
+          const b = textEl.getBBox(), dx = side === 'l' ? (P - b.x) : ((W - P) - (b.x + b.width));
+          if (Math.abs(dx) < 0.5) break;
+          pct += (dx / L) * 100; tp.setAttribute('startOffset', pct + '%');
+        }
+      } catch (e) { /* getBBox 못 재는 판(숨김) = 가운데 그대로 */ }
+    }
+  }
 
   // 블록/섹션 차지 높이 동기 (#2: 위 콘텐츠와 겹침/잘림 방지)
   block.style.minHeight = H + 'px';
