@@ -4955,6 +4955,7 @@ function _onTextBoxResizeMouseDown(e, el, dir) {
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
     if (!moved) return;
+    window.linerFitOnResize?.(el);   // ★현빈 13540 ⑦ — 흐름 글 손잡이(라이너 글 프레임) = 프레임 손잡이와 같은 길(끝 표본 «앞» = 폭·반지름 한 칸)
     window.pushHistory?.(label);   // 끝 표본(drag-history 규약 · 시작 = hist.arm)
     if (!isGap) { const tb = el.matches('.text-block, .speech-bubble-block, .icon-text-block') ? el : el.querySelector('.text-block, .speech-bubble-block, .icon-text-block'); if (tb) window.showTextProperties?.(tb); }
     window.triggerAutoSave?.();
