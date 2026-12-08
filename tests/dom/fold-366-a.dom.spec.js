@@ -154,7 +154,7 @@ const strokeProbe = (page) => page.evaluate(() => {
   const t = s.querySelectorAll(`:scope > .prop-sec-head [data-fold-for="${s.id}"]`);
   return { labHidden: getComputedStyle(lab).display === 'none', fold: t.length, open: t[0] ? t[0].getAttribute('aria-expanded') : null, on: cb.checked };
 });
-test('S1·S2 범위 안 Stroke — ＋ 숨김 + 접기 토글(열림 = 켜짐) · 누르면 선 켬', async ({ page }) => {
+test('S1·S2 범위 안 Stroke — ＋ 숨김 + 접기 토글 · 늘 펼침 · 누르면 접기만(13540 ⑨)', async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);
   for (const st of pickStates(['04', '12', '14', '26', '28', '69'])) {   // 69 벡터 더함(grad 요청 · 현빈 12384④ stroke_v1.9 · C f3d71b4a2 실측 69 만 옛 ＋)
     await runState(page, st); const r = await strokeProbe(page);
@@ -162,12 +162,12 @@ test('S1·S2 범위 안 Stroke — ＋ 숨김 + 접기 토글(열림 = 켜짐) �
     expect.soft(r, `★S1 ${st[0]} stroke 절 없음`).not.toBe(null); if (!r) continue;
     expect.soft(r.labHidden, `★S1 ${st[0]} 옛 ＋ 보임`).toBe(true);
     expect.soft(r.fold, `★S1 ${st[0]} 접기 토글`).toBe(1);
-    expect.soft(r.open, `★S1 ${st[0]} 열림 = 켜짐`).toBe(String(r.on));
-    if (r.fold === 1 && !r.on) {
+    expect.soft(r.open, `★S1 ${st[0]} 늘 펼침(13540 ⑨ · 옛 «열림 = 켜짐»)`).toBe('true');   // ★기대 바뀜 현빈 13540 ⑨: 절 늘 펼침(꺼짐이어도) · 옛 toBe(String(r.on))
+    if (r.fold === 1) {
       await page.locator('#panel-right .prop-section[data-sec="stroke"] > .prop-sec-head [data-fold-for]').click();
       const z = await strokeProbe(page);
-      expect.soft(z && z.on, `★S2 ${st[0]} 토글 눌러도 선 안 켜짐`).toBe(true);
-      expect.soft(z && z.open, `★S2 ${st[0]} 펼침`).toBe('true');
+      expect.soft(z && z.on, `★S2 ${st[0]} 토글 = 접기만 · 선 켬/끔 무변(13540 ⑨)`).toBe(r.on);   // ★기대 바뀜 현빈 13540 ⑨: 옛 «누르면 선 켬»(true) → 켬/끔 그대로
+      expect.soft(z && z.open, `★S2 ${st[0]} 접힘(13540 ⑨)`).toBe('false');   // ★기대 바뀜 현빈 13540 ⑨: 옛 «누름 = 펼침» → 늘 펼침에서 누름 = 접힘
     }
   }
 });

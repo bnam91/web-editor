@@ -95,37 +95,42 @@ async function secPngRed(page, context, secId, native) {
     const d = x.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 245 && d[i + 1] < 10 && d[i + 2] < 10 && d[i + 3] > 200) n++; return n; }, b64);
 }
 async function stdOff(page, context, id, K, seed) {
-  const T = `#${K.p}-toggle`;
+  const T = `#${K.p}-toggle`, E = `#${K.p}-eye`;   // ★기대 바뀜(현빈 13540 ① · c8b): 머리 토글 = 접기/펴기만 · 잠시 숨김 = 눈(엔드슬롯 · pos 790532bb3 보임) → 아래 숨김/보임 누름 = E · T 는 «접어도 칠 그대로» 한 칸만
   const vis = () => page.evaluate(async (id) => { await Promise.all(document.getAnimations().map((an) => an.finished.catch(() => {}))); const b = document.getElementById(id);
     return [b, ...b.querySelectorAll('*')].some((e) => { const cs = getComputedStyle(e); return /rgb\(255, 0, 0\)/.test(cs.backgroundColor) || /rgb\(255, 0, 0\)/.test(cs.backgroundImage); }); }, id);
-  const k = async () => [await vis(), ...(await page.evaluate(([id, key, T]) => { const b = document.getElementById(id); return [b?.getAttribute('data-fill-hidden') ?? null, b?.dataset[key] ?? null, document.querySelector(T)?.getAttribute('aria-expanded') ?? null]; }, [id, K.key, T]))];
+  const k = async () => [await vis(), ...(await page.evaluate(([id, key, E]) => { const b = document.getElementById(id); return [b?.getAttribute('data-fill-hidden') ?? null, b?.dataset[key] ?? null, document.querySelector(E)?.getAttribute('aria-pressed') ?? null]; }, [id, K.key, E]))];
   const reopenPanel = () => page.evaluate(([id, show]) => { window.deselectAll(); const b = document.getElementById(id); window.selectBlock(id); window[show](b); }, [id, K.show]);
   const secId = await page.evaluate((id) => document.getElementById(id).closest('.section-block').id, id);
   expect(await page.locator(`#${K.p}-remove`).isVisible(), '[전제] 표준 꼴 = − 안 보임(id 남김)').toBe(false);
   expect(await page.locator(T).count(), '[전제] 머리 끝 접기 토글').toBe(1);
-  await expect.poll(k, { message: '[전제] 켬 = 칠 보임 · 키 없음 · 값 · 토글 펼침' }).toEqual([true, null, seed, 'true']);
+  await expect.poll(k, { message: '[전제] 켬 = 칠 보임 · 키 없음 · 값 · 눈 안 눌림' }).toEqual([true, null, seed, 'false']);   // ★기대 바뀜(13540 ①): 넷째 칸 = 옛 토글 aria-expanded → 눈 aria-pressed
+  /* ★13540 ① 덧 — 머리 토글 = 접기/펴기만: 접어도 칠 보임 · 키 없음 · 값 그대로 · 펴서 되돌림 */
+  await page.click(T); await raf(page);
+  await expect.poll(async () => [...(await k()).slice(0, 3), await page.locator(T).getAttribute('aria-expanded')], { message: '★토글 접기 = 칠 그대로(보임 · 키 없음 · 값) · 접힘(13540 ①)' }).toEqual([true, null, seed, 'false']);
+  await page.click(T); await raf(page);
+  await expect(page.locator(T), '토글 펴기').toHaveAttribute('aria-expanded', 'true');
   const shown = { native: await secPngRed(page, context, secId, true), h2c: await secPngRed(page, context, secId, false) };
   expect([shown.native > 0, shown.h2c > 0], `[전제] 켠 채 섹션 PNG = 칠 화소 있음 ${JSON.stringify(shown)}`).toEqual([true, true]);
   await reopenPanel(); await raf(page); await page.evaluate(() => window.clearHistory?.());
-  await page.click(T); await raf(page);
-  await expect.poll(k, { message: '★토글 끔 = 칠 안 보임 · 키 1 · 값 그대로 · 토글 접힘' }).toEqual([false, '1', seed, 'false']);
+  await page.click(E); await raf(page);   // ★기대 바뀜(13540 ①): 옛 T(토글 끔) → 눈
+  await expect.poll(k, { message: '★눈 = 칠 안 보임 · 키 1 · 값 그대로 · 눈 눌림' }).toEqual([false, '1', seed, 'true']);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page);
   await expect.poll(async () => (await k()).slice(0, 3), { message: '★⌘Z 한 칸 = 끄기 전(보임 · 키 없음 · 값 그대로)' }).toEqual([true, null, seed]);
   await page.keyboard.press('Meta+Shift+z'); await raf(page);
   await expect.poll(async () => (await k()).slice(0, 3), { message: '★다시 하기 = 다시 끔' }).toEqual([false, '1', seed]);
   await reopenPanel(); await raf(page);
-  await expect.poll(k, { message: '★다시 고름 = 끔 유지 · 토글 접힘' }).toEqual([false, '1', seed, 'false']);
-  await page.click(T); await raf(page);
-  await expect.poll(k, { message: '★켬 = 같은 값 돌아옴 · 토글 펼침' }).toEqual([true, null, seed, 'true']);
-  await page.click(T); await raf(page);
+  await expect.poll(k, { message: '★다시 고름 = 숨김 유지 · 눈 눌림' }).toEqual([false, '1', seed, 'true']);   // ★기대 바뀜(13540 ①): 넷째 칸 토글 'false' → 눈 'true'
+  await page.click(E); await raf(page);   // ★13540 ① 옛 T → 눈
+  await expect.poll(k, { message: '★눈 다시 = 같은 값 돌아옴 · 눈 안 눌림' }).toEqual([true, null, seed, 'false']);
+  await page.click(E); await raf(page);   // ★13540 ① 옛 T → 눈
   await reopenFile(page); await raf(page); await reopenPanel(); await raf(page);
-  await expect.poll(k, { message: '★끔 → 저장 → 다시 열기 = 여전히 안 보임 · 키 1 · 값 그대로 · 토글 접힘' }).toEqual([false, '1', seed, 'false']);
+  await expect.poll(k, { message: '★숨김 → 저장 → 다시 열기 = 여전히 안 보임 · 키 1 · 값 그대로 · 눈 눌림' }).toEqual([false, '1', seed, 'true']);   // ★13540 ① 넷째 칸 = 눈
   const hidden = { native: await secPngRed(page, context, secId, true), h2c: await secPngRed(page, context, secId, false) };
   console.log(`[D5·D7 std ${K.p} PNG]`, JSON.stringify({ shown, hidden }));
   expect(hidden, '★끔 저장·다시 연 뒤 섹션 PNG 칠 화소 0(옛 «칠 없음» 뜻 · 사람 길)').toEqual({ native: 0, h2c: 0 });
 }
 for (const [kind, K] of Object.entries(F2)) {
-  test(K.std ? `D5 ${kind} — 머리 토글 끔 = 칠 안 보임 · 값 그대로 · ⌘Z 한 칸 · 켬 = 같은 값 · 끔 저장 → 다시 열기 → PNG 칠 0` : `D5 ${kind} — − = ${K.key} transparent · ⌘Z 한 칸 · ＋ = 지난 색 · 옛 id`, async ({ page, context }) => {
+  test(K.std ? `D5 ${kind} — 눈(13540 ①) = 칠 안 보임 · 값 그대로 · ⌘Z 한 칸 · 켬 = 같은 값 · 끔 저장 → 다시 열기 → PNG 칠 0` : `D5 ${kind} — − = ${K.key} transparent · ⌘Z 한 칸 · ＋ = 지난 색 · 옛 id`, async ({ page, context }) => {
     if (K.std) test.setTimeout(180000);
     const { errs, id } = await scene2(page, K, K.seed);
     const s0 = await st2(page, id, K);
@@ -666,7 +671,7 @@ for (const [name, make, sel, show, px, hex] of F62B) {
     await expect.poll(vis, { message: '[전제] 유일 색이 계산된 그림에 보인다(배경 transition 이 있는 블럭 = 다 칠할 때까지 기다림)' }).toBe(true);
     /* ★409 ④(9528d8337 · 지디 판정 (ㄱ) · 현빈 12384② · 12383② · fill_v1.11) 옛 길 «칠 줄 끝 눈 #${px}-eye» → 새 길 «머리 토글 #${px}-toggle»(표준 꼴 블럭 = 섹션·에셋·프레임 · 눈 숨김) · 나머지 블럭 = 눈 그대로 */
     const std = !!(await page.$(`#${px}-toggle`));
-    const flip = async () => { await page.click(std ? `#${px}-toggle` : `#${px}-eye`); await raf(page); };
+    const flip = async () => { await page.click(`#${px}-eye`); await raf(page); };   // ★기대 바뀜(현빈 13540 ① · c8b): 표준 꼴도 숨김 = 눈(토글 = 접기만 · pos 790532bb3 눈 보임) · std 갈래(끔→켬→색) 길은 그대로 둠(눈으로도 같은 뜻)
     await flip();
     await expect.poll(async () => [await vis(), ...(await k())], { message: '★눈 = 안 보임 · 키 1 · 눈 눌림' }).toEqual([false, '1', 'true']);
     await reopenPanel(); await raf(page);
@@ -727,7 +732,7 @@ for (const [name, make, sel, show, px, hex, fig] of F62B) {
     const shown = { native: await png(true), h2c: await png(false), html: await html() };
     expect([shown.native > 0, shown.h2c > 0, shown.html], `[전제] 보일 때 내보내면 실린다 ${JSON.stringify(shown)}`).toEqual([true, true, true]);
     await page.evaluate(([id, show]) => { window.deselectAll(); const b = document.getElementById(id); window.selectBlock(id); window[show](b); }, [ids.id, show]);
-    await page.click((await page.$(`#${px}-toggle`)) ? `#${px}-toggle` : `#${px}-eye`); await raf(page);   // ★409 ④(9528d8337 · 지디 (ㄱ) · 현빈 12384②) 옛 길 «눈» → 표준 꼴 블럭(섹션·에셋·프레임) = 머리 토글 · 나머지 = 눈 그대로
+    await page.click(`#${px}-eye`); await raf(page);   // ★기대 바뀜(현빈 13540 ① · c8b): 숨김 = 눈(표준 꼴도 · 토글 = 접기만) · 옛 ★409 ④(9528d8337 · 지디 (ㄱ) · 현빈 12384②) 옛 길 «눈» → 표준 꼴 블럭(섹션·에셋·프레임) = 머리 토글 · 나머지 = 눈 그대로
     const hidden = { native: await png(true) };
     const cornerN = await corner(); hidden.h2c = await png(false); const cornerH = await corner(); hidden.html = await html();
     if (name === 'section') {   /* ★217 16판 ①(미카사 A-217-png-sec03) — 숨긴 섹션 PNG 바탕 = 앱 화면에서 섹션 뒤에 보이는 것(페이지 바탕 state.pageSettings.bg) · 옛 = native 가 불투명 #1A1A1A(밑바탕 샘) */

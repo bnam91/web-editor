@@ -1,7 +1,7 @@
 /* c8-pos-std.dom.spec.js — C8 B Position 짝 빨강(고칠 손 = pos · 짠 손 = grad · 현빈 13086 짝 바꿈 · 탑 C8 B)
  *   공용 꼴(positionSectionHTML · 근거 13073 P1 · 13320 · C7 ③ 줄 거리 ①~⑤):
  *     P1 Position 절 하나 · 머리 IAL 하나(슬라이드 0) · 흐름 정렬 가로 3(씀) · X/Y 씀 · 사슬 «글자 정렬도 같이» 하나 · (iconify = 회전 줄 하나)
- *     P2 X 값 넣으면 블럭 자리 바뀜(렌더러가 읽음) = IAL 켬 · offsetX · 그림 왼쪽 이동
+ *     P2 X 값 넣으면 블럭 자리 바뀜(렌더러가 읽음) = ★흐름 그대로(IAL 끔 · 현빈 13547·13550) · offsetX · 그림 +40
  *   B1(지금 · 1차 넷) = coupon 40 · graph 32 · innercard 50 · iconify 21
  *   B2(다음 차례 · comp3 뒤 · 요청서 미리) = chat · grid(정렬 6 = inner · ⑤) · laurel · simple-card · step · table
  * 빨강 증명 바탕 = C7c ce86d12d8. ⛔앱 손 0. */
@@ -44,7 +44,9 @@ const posLook = (page, p) => page.evaluate((p) => {
 }, p);
 const floatOf = (page, id) => page.evaluate((id) => { const b = document.getElementById(id); const p = b.closest('[data-overlay-block="true"]') || b;
   const s = b.closest('.section-block').getBoundingClientRect(), r = b.getBoundingClientRect();
-  return { on: p.dataset.overlayBlock === 'true', x: p.dataset.overlayBlock === 'true' ? String(parseInt(p.dataset.offsetX) || 0) : null, left: Math.round(r.left - s.left) }; }, id);
+  const anc = []; for (let e = b; e && !e.classList.contains('section-block'); e = e.parentElement) anc.push(e);
+  const car = anc.find((e) => e.dataset.offsetX !== undefined);   // ★기대 바뀜(현빈 13550 · c8b) — 흐름 밂 offsetX 도 읽음(옛: 떠 있을 때만)
+  return { on: p.dataset.overlayBlock === 'true', x: p.dataset.overlayBlock === 'true' ? String(parseInt(p.dataset.offsetX) || 0) : car ? String(parseInt(car.dataset.offsetX) || 0) : null, left: Math.round(r.left - s.left), lx: Math.round((r.left - s.left) / (s.width / b.closest('.section-block').offsetWidth)) }; }, id);
 
 /* [이름, make, 접두, show, 정렬 꼴, 회전 줄 수] */
 const B1 = [
@@ -78,15 +80,15 @@ for (const [grp, LIST] of [['B1', B1], ['B2', B2]]) {
         await expect(page.locator(`#${p}-x-number`), `★${name} X 칸 보임`).toBeVisible();
         expect(errs, errs.join(' | ')).toEqual([]);
       });
-      test(`${grp} P2 ${name} — X 40 → IAL 켬 · offsetX 40 · 그림 자리 바뀜(렌더러)`, async ({ page }) => {
+      test(`${grp} P2 ${name} — X 40 → 흐름 그대로(IAL 끔) · offsetX 40 · 그림 자리 바뀜(렌더러)`, async ({ page }) => {
         const { errs, id } = await scene(page, make, show);
         const x = page.locator(`#${p}-x-number`);
         await expect(x, `[전제] ${name} X 칸 씀`).toBeEnabled({ timeout: 3000 });
         const f0 = await floatOf(page, id);
         expect(f0.on, '[전제] 흐름 안').toBe(false);
         await x.fill('40'); await x.press('Enter');
-        await expect.poll(() => floatOf(page, id).then((f) => [f.on, f.x]), { message: `★${name} X 40 = IAL 켬 · offsetX 40` }).toEqual([true, '40']);
-        await expect.poll(() => floatOf(page, id).then((f) => f.left !== f0.left), { message: `★${name} 그림 자리 바뀜` }).toBe(true);
+        await expect.poll(() => floatOf(page, id).then((f) => [f.on, f.x]), { message: `★${name} X 40 = 흐름 그대로(IAL 끔) · offsetX 40` }).toEqual([false, '40']);   // ★기대 바뀜(현빈 13547·13550 · c8b): 옛 [true, '40'] = IAL 켬 → 흐름 그대로 밂
+        await expect.poll(() => floatOf(page, id).then((f) => f.lx - f0.lx), { message: `★${name} 그림 +40(흐름 자리에서 밂 · 13550)` }).toBe(40);   // ★기대 바뀜(13550): 옛 «자리 바뀜»(!==) → 정확히 +40(c8b-13550 X1 꼴)
         expect(errs, errs.join(' | ')).toEqual([]);
       });
     }
