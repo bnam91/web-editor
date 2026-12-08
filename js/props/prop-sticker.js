@@ -145,7 +145,7 @@ const _HLB_DOODLE_TITLE = {
 const _HLB_AMP_LABEL = { wavy: '진폭', circle: '높이', double: '간격' };
 
 /* ⑤ F5-a 230 — 네모 스티커 Stroke 흐림 까닭(281 새 Stroke 저장 키 수렴 전 · ULTRAPLAN-0914-PARALLEL §2 S0-B «문») */
-const STK_SQ_STROKE_WHY = 'Stroke 는 곧 저장돼요';
+const STK_SQ_STROKE_WHY = '원·톱니 테두리 길을 네모에 넓히려면 새 그리기가 필요해요 — 다음 판(0.9.15)';
 export function showStickerProperties(block) {
   const shape      = block.dataset.shape      || 'circle';
   const isText     = shape === 'text';
