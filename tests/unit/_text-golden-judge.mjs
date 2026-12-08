@@ -256,7 +256,7 @@ const MOVED = {
   'label-radius-slider': 'appearance', 'label-radius-number': 'appearance', 'label-bg-color': 'fill', 'label-bg-hex': 'fill', 'label-bg-none': 'fill',
   /* ★기대 바뀜(366 L · 현빈 12601 지디 덧 · f96e6b4d2): 한 블럭에만 있는 칸 = Component — 태그 높이 size → kind · 아이콘 크기 size → content · Icon Y·간격 = layout 그대로(Icon Y = A 갈래 #181 몫) */
   'label-pill-height-slider': 'kind', 'label-pill-height-number': 'kind', 'itb-icon-size-slider': 'content', 'itb-icon-size-number': 'content',
-  'itb-dy-slider': 'layout', 'itb-dy-number': 'layout', 'itb-gap-slider': 'layout', 'itb-gap-number': 'layout',
+  'itb-dy-slider': 'content', 'itb-dy-number': 'content',   /* ★기대 바뀜(366 A · 현빈 12601 · 탑 판): Icon Y = 이 블럭에만 있는 칸 → Component(Content 절 · prop-text-template.js _itbIconY) */ 'itb-gap-slider': 'layout', 'itb-gap-number': 'layout',
   'txt-x-number': 'position', 'txt-rot-number': 'position', 'txt-width-number': 'size', 'txt-pv-number': 'padding', 'bubble-bg-color': 'special',
   ...Object.fromEntries(['pill', 'box', 'outline', 'circle', 'oval', 'text'].map((k) => [`label-shape-${k}`, 'appearance'])), 'txt-label-padx-number': 'kind',   // rpqa asks A8 — Tag Style = Appearance · ★기대 바뀜(현빈 12768 Q4 (나)) 태그 좌우 = Kind(Component · 옛 Padding)
 };
@@ -275,7 +275,9 @@ const FEATURE_ADDED = [{ ticket: 'LABEL-OVAL(2749254f8)', n: 1, isCtl: (t) => /i
   /* ★기대 바뀜(189 · 현빈 11577): TEXT-LOREM-FILL-01 Content 절 «더미 글» 칸 10 을 걷음(템플릿 0) — 단추는 패널을 그린 뒤 Typography 머리에 끼움(wireLoremToggle · 템플릿 밖) ⇒ 이 줄 뺌 */];
 
 /* ★표준 Position P2(6-2) — 흐름 상태(새 산출에 data-float-align-row="flow")에서만: 옛 X/Y 칸(값 있음) → 같은 id 의 disabled · 값 비움 · 툴팁(숨김 아님) */
-const PS_P2_XY = (t) => t.replace(/^<input type="number" id="txt-([xy])-number" value="[^"]*" aria-label="([XY]) position">$/, '<input type="number" id="txt-$1-number" value="" aria-label="$2 position" disabled aria-disabled="true" title="흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요">');
+/* ★기대 바뀜(C7 ③ · 탑 C7 짝 빨강 · pos J1 짚음): 흐름 글 X/Y = 기본 활성(disabled·aria-disabled·막힘 title 걷힘 · 값 넣으면 IAL 켜짐) — 값은 옛·새 둘 다 걷고 잰다(흐름 자리 표시 = pos 몫) */
+const PS_P2_XY = (t) => t.replace(/^<input type="number" id="txt-([xy])-number" value="[^"]*" aria-label="([XY]) position">$/, '<input type="number" id="txt-$1-number" aria-label="$2 position">');
+const PS_P2_XY_NEW = (t) => t.replace(/^(<input type="number" id="txt-[xy]-number") value="[^"]*"/, '$1');
 /* ★표준 Stroke 이관(태양 · 지디 261124 · bt2-safety T6 strokeStd 절과 같은 꼴) — Stroke 절(id txt-stroke-section) «안»의 바뀜만 허용:
  *   옛 굵기 슬라이더·숫자·위치 select → 부품(굵기 칸 · 위치 select · ⫶ 설정 팝오버: 스타일·점선 길이·간격·점선 끝·꼭짓점·Miter) · 라벨 두께·색상·위치 → 팝오버 라벨.
  *   절 «밖»에 같은 컨트롤·라벨·id 가 생기면 그대로 빨강 — 내장 양성대조 ②(Position 절에 ⫶ 단추 + «스타일» 라벨 심기)가 매번 잰다. */
@@ -361,13 +363,18 @@ function withLayAppStd(sx, lx) { return { ...sx, cLost: sx.cLost.concat(lx.cLost
    조절칸(txt-shadow-* · X/Y/Blur/색상)은 그림자 카드 몸(effects-shadow _txtCardHtml = textShadowControlsHtml · 같은 id)으로 옮김 — 하네스 FX_STUB 은 카드가 빈 글이라 «잃음»으로 보인다(앱에선 카드 안에 그대로) */
 const S12_FX_STATES = ['label', 'label+circle', 'bubble', 'iconText-h', 'iconText-v'];
 const S12_FX_LABELS = ['X', 'Y', 'Blur', '색상'];
+/* ★기대 바뀜(차례 5 Component 틀 뒤 안 고친 줄 · 탑 C7): ① 아이콘텍스트 = «태그 좌우»(txt-label-padx) 0 — 태그 패딩은 태그(Label) Kind 절에만(현빈 12768 Q4 (나) · 480717c37) · 아이콘텍스트엔 Kind 절 없음(f41843736)
+   ② 아이콘텍스트 가로 «Icon Y» 라벨 = Content 절 칸 라벨(현빈 12601 366 A — Layout 슬롯 밖이라 LAYAPP_STD 이름 바꿈에 안 걸림) ③ GIF 절 머리 접기 단추(현빈 12765 Q2 · 첫 접힘) */
+const ITB_PADX_GONE = { ctl: /^<input type="(?:range|number)" class="prop-(?:slider|number)" id="txt-label-padx-(?:slider|number)" /, label: '태그 좌우', id: /^txt-label-padx-(?:wrap|slider|number)$/ };
+CTL_ADDED.push(/^<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="txt-anim-section" data-fold-title="GIF" aria-expanded="(?:true|false)"/);
 function judge(name, st, oldHtml, newHtml) {
+  const itb = name.startsWith('iconText');
   const s12 = S12_FX_STATES.includes(name);
   const bad = [];
   const flowNow = /data-float-align-row="flow(?:-live)?"/.test(newHtml);   // 326 덧 — 글 흐름 = flow-live
   const o = stripOldHidden(parse(oldHtml), st), nm = panelModel(newHtml), n = nm.root;
   /* ⑫ 매핑 교정 — 말풍선이면 Bubble 만 켜짐: 옛 판이 함께 켜던 Body(내용 칸 클래스 기준)는 꺼진 것이 맞다 */
-  const oc = ctl(o).map((t) => RENAME.reduce((s, [a, b]) => s.replace(a, b), t)).map((t) => (flowNow ? PS_P2_XY(t) : t)).map((t) => (name === 'bubble' ? t.replace(/^<button class="prop-type-btn active" (data-cls="tb-[a-z0-9]+")>$/, '<button class="prop-type-btn " $1>') : t)).filter((t) => !CTL_DROPPED.some((r) => r.test(t))), nc0 = ctl(n);
+  const oc = ctl(o).map((t) => RENAME.reduce((s, [a, b]) => s.replace(a, b), t)).map((t) => (flowNow ? PS_P2_XY(t) : t)).map((t) => (name === 'bubble' ? t.replace(/^<button class="prop-type-btn active" (data-cls="tb-[a-z0-9]+")>$/, '<button class="prop-type-btn " $1>') : t)).filter((t) => !CTL_DROPPED.some((r) => r.test(t))).filter((t) => !(itb && ITB_PADX_GONE.ctl.test(t))), nc0 = ctl(n).map((t) => (flowNow ? PS_P2_XY_NEW(t) : t));
   /* 병합(탑 261122): dev 쪽 «기능으로 더한 컨트롤»(FEATURE_ADDED — 더미 글 · Tag Oval)을 정확한 개수로 걷고 나서 저쪽(재설계) 규칙으로 잰다 */
   let nc = nc0, featLabels = [], featHit = [];
   for (const f of FEATURE_ADDED) {
@@ -386,9 +393,9 @@ function judge(name, st, oldHtml, newHtml) {
   const codeN = labels(o).filter((t) => t === '번호').length;
   const ol = minus(labels(o).map((t) => LABEL_RENAME[t] ?? t), ['Position', ...LABEL_DROPPED, ...Array(codeN).fill('번호'), ...(name === 'bubble' ? ['너비', '높이', '크기'] : [])])   /* 1120b B4 — 말풍선 너비·높이 라벨 글 → 칸 안 라벨(.prop-xy-label) · ★기대 바뀜(L4b · 현빈 L-2) «크기» = 옛 자동/고정 세그먼트 줄 라벨(→ 모드 드롭다운) */.concat(['형광펜', '점', '밑줄'].slice(0, codeN))
     .concat(ids(n).includes('txt-ph-chain') && !ids(n).includes('txt-ph-number-scrub') ? ['좌우패딩'] : [],   /* ★기대 바뀜(공용 S15) — 슬롯 판(끌기 손잡이 있음) = «좌우패딩» 줄 라벨 없음(슬롯 작은 라벨) */ ids(n).includes('label-style-section') ? ['Style'] : []);   /* ★기대 바뀜(327 ① 1eae55b00 — 옛 절 제목 «Tag Style» → field-label «Style» · 위 판정기 늙음 ① 과 짝) */   // ⑤ 옛 «L/R» 머리 → «좌우패딩» 줄
-  const nl = minus(minus(labels(n), featLabels), sx.lAdd), ol2 = minus(minus(ol, sx.lLost), s12 ? S12_FX_LABELS : []), l2 = minus(ol2, nl), e2 = minus(nl, ol2);
+  const nl = minus(minus(minus(labels(n), featLabels), sx.lAdd), name === 'iconText-h' ? ['Icon Y'] : []), ol2 = minus(minus(minus(ol, sx.lLost), s12 ? S12_FX_LABELS : []), itb ? [ITB_PADX_GONE.label] : []), l2 = minus(ol2, nl), e2 = minus(nl, ol2);
   if (l2.length || e2.length) bad.push(`J2 라벨: 잃음 ${JSON.stringify(l2)} · 생김 ${JSON.stringify(e2)}`);
-  const oi = minus(ids(o).filter((i) => !ID_REMOVED.includes(i) && !(s12 && /^txt-(?:shadow|fx-shadow)(?:-|$)/.test(i))), sx.iLost), ni = minus(ids(n), sx.iAdd).filter((i) => !(s12 && i === 'txt-fx-section') && !ID_ADDED.some((r) => r.test(i)) && !(drift && DRIFT_PRE.id.test(i)) && !featHit.some((f) => f.id.test(i)));
+  const oi = minus(ids(o).filter((i) => !(itb && ITB_PADX_GONE.id.test(i)) && !ID_REMOVED.includes(i) && !(s12 && /^txt-(?:shadow|fx-shadow)(?:-|$)/.test(i))), sx.iLost), ni = minus(ids(n), sx.iAdd).filter((i) => !(s12 && i === 'txt-fx-section') && !ID_ADDED.some((r) => r.test(i)) && !(drift && DRIFT_PRE.id.test(i)) && !featHit.some((f) => f.id.test(i)));
   const l4 = minus(oi, ni), e4 = minus(ni, oi);
   if (l4.length || e4.length) bad.push(`J4 id: 잃음 ${JSON.stringify(l4)} · 생김 ${JSON.stringify(e4)}`);
   for (const v of judgePanel(nm, SPEC)) bad.push(`J5 게이트: ${v}`);
