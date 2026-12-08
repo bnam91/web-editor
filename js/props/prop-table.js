@@ -465,23 +465,7 @@ export function showTableProperties(block) {
       <div class="prop-row"><span class="prop-label prop-label--auto" id="tbl-grid-picker-title">Table (${colCount}×${rowCount})</span></div>
       <div class="grid-picker" id="tbl-grid-picker" title="8×8 넘는 표는 캔버스 ＋ 로 한 줄씩 · 줄이면 잘린 칸 글은 사라진다(⌘Z 복원)"></div>
       <div class="grid-picker-label" id="tbl-grid-picker-label">—</div>
-      <div class="prop-hint">셀을 더블클릭하면 텍스트를 편집할 수 있습니다.</div>`),
-      /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 tbl-img-h/rowh/pad/padx 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
-         이미지 행·행 높이·셀 패딩(상하) = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 좌우패딩 = 패딩 슬롯 x 만 */
-      sec('size', `    ${(() => {
-      const imgRows = Array.from(table.querySelectorAll('tr[data-row-img="true"]'));
-      if (!imgRows.length) return '';
-      return `
-      <div id="tbl-img-rows-section">
-        ${imgRows.map((tr, i) => {
-          const curH = parseInt(tr.dataset.imgH) || 0;
-          return `
-          ${layoutSlotNumberHTML({ id: `tbl-img-h-num-${i}`, label: `이미지 행 ${i + 1}`, min: 0, max: 600, value: curH })}`;   /* 0 = 정사각형 자동 */
-        }).join('')}
-      </div>`;
-    })()}
-`),
-      sec('layout', `
+      <div class="prop-hint">셀을 더블클릭하면 텍스트를 편집할 수 있습니다.</div>
       <div class="prop-row">
         <span class="prop-label">비율</span>
         <input type="text" class="prop-input" id="tbl-col-ratio" placeholder="1:1:1" value="${curColRatio}" style="flex:1 1 0;min-width:0;font-size:11px;height:24px;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:0 8px;">
@@ -508,8 +492,24 @@ export function showTableProperties(block) {
       ${layoutSlotNumberHTML({ id: 'tbl-col-gap', label: '열 간격', min: 0, max: 40, value: parseInt(block.dataset.colGap) || 0 })}
       ${layoutSlotNumberHTML({ id: 'tbl-row-gap', label: '행 간격', min: 0, max: 40, value: parseInt(block.dataset.rowGap) || 0 })}
       ${layoutSlotNumberHTML({ id: 'tbl-rowh-number', label: '행 높이', min: 0, max: 160, value: curRowH })}
-      ${_perRowHeightHTML()}
+      ${_perRowHeightHTML()}`),
+      /* ★표준 Layout L2~L4(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 tbl-img-h/rowh/pad/padx 슬라이더 걷음 · 숫자 칸 id·키·범위 무변
+         이미지 행·행 높이·셀 패딩(상하) = 블럭 슬롯 숫자(layoutSlotNumberHTML) · 좌우패딩 = 패딩 슬롯 x 만 */
+      sec('size', `    ${(() => {
+      const imgRows = Array.from(table.querySelectorAll('tr[data-row-img="true"]'));
+      if (!imgRows.length) return '';
+      return `
+      <div id="tbl-img-rows-section">
+        ${imgRows.map((tr, i) => {
+          const curH = parseInt(tr.dataset.imgH) || 0;
+          return `
+          ${layoutSlotNumberHTML({ id: `tbl-img-h-num-${i}`, label: `이미지 행 ${i + 1}`, min: 0, max: 600, value: curH })}`;   /* 0 = 정사각형 자동 */
+        }).join('')}
+      </div>`;
+    })()}
 `),
+      /* ★C8 A(현빈 13108 L4 · 13077 · 12829) — 옛 Layout 몸(비율·병합·글 정렬·세로 정렬·열/행 간격·행 높이) = 표 전용 칸 → Component Content 끝(id·키·배선 무변 · 자리만) · 표 Layout 절 없음 */
+
       sec('padding', `${layoutSlotNumberHTML({ id: 'tbl-pad-number', label: '셀 패딩', min: 0, max: 40, value: curPad })}${layoutPadSlotHTML({ xId: 'tbl-padx-number', x: curTablePadX, max: 120 })}`),
       sec('appearance', appearanceSectionHTML({ prefix: 'tbl', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'tbl' }) }),   // A4 Opacity 만(모서리 없음)
       sec('typography', `
