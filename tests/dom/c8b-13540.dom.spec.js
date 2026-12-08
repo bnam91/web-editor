@@ -228,8 +228,12 @@ for (const [name, make, cls, p] of XY_TYPES) {
     expect(await page.evaluate(() => document.querySelectorAll('#c8s [data-overlay-block="true"]').length), '★떠 있는 블럭 수 무변').toBe(n0);
     const pt1 = await posTbl();
     expect(pt0.map((v, i) => (v[1] !== 'static' ? pt1[i]?.[0] : v[0])), '★이미 static 아닌 요소 = 인라인 position 무변(새로 안 씀)').toEqual(pt0.map((v) => v[0]));
+    /* 탑 판정(이력 규약 · history.js push-after · 묶음 0) — X 확정 · Y 확정 = 두 동작 = ⌘Z 칸마다 한 칸 */
+    const back = async () => { const g = await geo(page); return { ov: g.ov, ialOn: g.ialOn, dx: Math.round(g.x - g0.x), dy: Math.round(g.y - g0.y), chain: g.chain === g0.chain }; };
     await cmdZ(page);
-    await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, dx: Math.round(g.x - g0.x), dy: Math.round(g.y - g0.y) }; }, { message: `★${name} ⌘Z 한 번 = 흐름 자리(두 칸 = 한 걸음씩이면 Y 만 되돌아 빨강)` }).toEqual({ ov: false, dx: 0, dy: 0 });
+    await expect.poll(back, { message: `★${name} ⌘Z 1 = Y 만 되돌림(X 그대로 · 흐름 · IAL 끔)` }).toEqual({ ov: false, ialOn: false, dx: 40, dy: 0, chain: true });
+    await cmdZ(page);
+    await expect.poll(back, { message: `★${name} ⌘Z 2 = X 도 되돌림 = 흐름 자리` }).toEqual({ ov: false, ialOn: false, dx: 0, dy: 0, chain: true });
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
