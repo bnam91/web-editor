@@ -54,6 +54,7 @@
 /* 머리↔몸 간격 = 제목 아래 padding(--ui-sec-head-py) «하나». 옛 title-row 의 음수 margin · «다음 형제» margin-top 을 끈다. */
 .prop-section[data-sec] > .prop-sec-head { margin-bottom: 0; }
 .prop-section[data-sec] > .prop-sec-head + .prop-sec-body { margin-top: 0; }
+.prop-sec-head > button:not([hidden]) ~ button:not([hidden]) { margin-left: var(--ui-space-1); }   /* C7 ③ 덧(13262 ⓐ · 현빈 12058) — 머리 엔드슬롯 단추 사이 4 = 8910 8df11c7a MKPART.slotGapCss 같은 바이트(FigCraft section_header 단추 24 · 걸음 28) · 옛 gap 0 = «반쯤 잘림» */
 .prop-sec-head > .prop-section-title {   /* 제목 글자만 — 쉐브론·클릭 접기 없음(패널 재설계 1차) */
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center;
   font-size: var(--ui-sec-title-fs); color: var(--ui-sec-title-color);
@@ -76,7 +77,7 @@
 /* 13143 — 몸 있는 절이 공용 접기(wireFolds = 몸 자체 hidden)로 접히면 아래 여백 = space-2 하나(8910 표준 h45 · ⑰ 빈 몸 0 과 갈림 = 숨은 몸 안에 보일 자식이 있나) */
 /*   둘째 줄 = 제 토글로 접는 Template·Export(탑 13143 여쭘1 판정 · JS 손 0) — 그 토글이 이미 남기는 aria-expanded="false" 를 표지로 · Stroke 끔(＋ 더하기)·Effects 0 은 안 걸림 */
 .prop-section[data-sec]:has(> .prop-sec-body[hidden] > :not([hidden], [style*="display:none"], [style*="display: none"])),
-.prop-section[data-sec]:has(> .prop-sec-head :is(#blk-tpl-toggle, #ss-tpl-toggle, #sec-tpl-toggle, #page-export-toggle)[aria-expanded="false"]) { padding-bottom: var(--ui-space-2); }
+.prop-section[data-sec]:has(> .prop-sec-head :is(#blk-tpl-toggle, #ss-tpl-toggle, #sec-tpl-toggle, #page-export-toggle, #sec-export-toggle)[aria-expanded="false"]) { padding-bottom: var(--ui-space-2); }   /* #sec-export-toggle = C7 ③ 덧(미카사 124 ⓐ · 섹션 Export 접힘 0 → 8 · 13143 꼴) */
 /* 틀 절 몸 안의 옛 하위 절(.prop-section — 빌더가 절 통째를 줄 때) — 좌우 들임을 두 번 받지 않게(틀 절이 이미 들였다)
    ★R5(U6) — 둘째 줄: 그리드 _grdScopeWrap 이 옛 절을 [data-scope] 로 한 겹 감싼다(색 칸 133 < 149) */
 .prop-section[data-sec] > .prop-sec-body > .prop-section,
@@ -135,6 +136,8 @@
 .panel-body[data-rp-view="component"]:has(.prop-panel-tabs) > :not(.prop-panel-tabs):not(:has(.prop-panel-tabs)):not(.prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"])) { display: none; }
 .panel-body:not([data-rp-view="component"]):has(.prop-panel-tabs) > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"]) { display: none; }
 .panel-body:not([data-rp-view="component"]):has(.prop-panel-tabs) > .prop-section > .prop-kind-band { display: none; }   /* kind 띠 = 이름표 상자 안(손주 · buildPanelHTML header+band) → 위 «>» 규칙이 못 닿음 · Design 에선 숨김(comp3 코드 대조 · 에셋·프레임 Type 띠) */
+.ui-checker-swatch { display: block; width: var(--ui-space-3); height: var(--ui-space-3); border-radius: var(--ui-radius-sm); background-image: repeating-conic-gradient(var(--goya-checker-secbg-a) 0% 25%, var(--goya-checker-secbg-b) 0% 50%); background-size: var(--ui-space-1_5) var(--ui-space-1_5); }
+.prop-chain-btn[aria-pressed="true"] > .ui-checker-swatch { filter: brightness(0.6); }   /* C7 ④ 체커 톤 엔드슬롯 견본(_fill-section checkerToneEndSlotHTML) — 켬 = 어둡게 보임 · 어두운 쌍(editor-base.css [data-checker-tone="dark"]) ≈ 밝은 쌍 × 0.6 · 새 색·px 0 */
 /* panel-frame:END ════════════════════════════════════════════════════════════════════════ */
 /* Effects ＋ 메뉴(시안 v8/v10 .mk8-menu 값 — 머리 오른쪽 아래에 뜨는 앱 메뉴 꼴 · 항목 = .fp-menu-item) */
 .prop-sec-head:has(> .prop-fx-menu) { position: relative; }

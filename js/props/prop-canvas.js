@@ -5,7 +5,8 @@ const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { CVB_H_MIN, CVB_H_MAX } from '../blocks/card-limits.js';   // #cvb-h min/max = updateCanvasBlock 의 자
-import { blockHeaderHTML, escHtml } from './_helpers.js';
+import { blockHeaderHTML, escHtml, wireRotRow } from './_helpers.js';
+import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 13320 표준 Position 공용
 import { renderPanel, sec } from './_panel-frame.js';
 import { wireHexText, parseHex6OrTransparent, formatHex6OrTransparent } from './color-picker.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   /* 색 코드 칸 배선은 «한 자리»(유닛 colorhex) */
@@ -82,13 +83,8 @@ export function showCanvasProperties(block) {
       <div id="cvb-layer-list">${layerRows || '<div style="color:var(--ui-text-muted);font-size:11px;padding:6px 0">레이어 없음</div>'}</div>
 `),
       /* 0.9.13 234 IAL — 머리 = 공용 IAL 단추 · 떠 있으면 공용 X/Y 를 회전 줄 위에(공용 부품 부르기만) */
-      sec('position', `${window.floatPositionRowHTML?.({ prefix: 'cvb', posEl: block }) || ''}
-      <div class="prop-row">
-        <span class="prop-label">회전°</span>
-        <input type="range" class="prop-slider" id="cvb-rot-slider" min="-180" max="180" step="1" value="${parseInt(block.dataset.rotation || '0')}">
-        <input type="number" class="prop-number" id="cvb-rot-number" min="-180" max="180" value="${parseInt(block.dataset.rotation || '0')}">
-      </div>
-`, { headTools: window.overlayToggleBtnHTML?.({ id: 'cvb-float-toggle', active: block.dataset.overlayBlock === 'true' }) || '' }),
+      sec('position', positionSectionHTML({ prefix: 'cvb', posEl: block, rot: { p: 'cvb', numberId: 'cvb-rot-number', value: parseInt(block.dataset.rotation || '0'), flipWhy: '반전은 다음 판(새 저장 키 검토 뒤)' } }),   // 13320 — 옛 제 회전 줄(«회전°» + 슬라이더 사본) → 공용 Position(id·키 무변 · 슬라이더 = v1.6 슬라이드 0)
+        { headTools: positionHeadToolsHTML({ ialId: 'cvb-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) }),
       /* ★표준 Layout(C2) — W/H = 부품 한 줄(+비율 사슬 기본 끔) · 옛 슬라이더 cvb-img-ratio/gap/padx 걷음 → 블럭 슬롯·간격·패딩(좌우만) · 숫자 칸 id·범위·저장 키 무변 */
       sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },
         w: { id: 'cvb-w', min: 100, max: 1200, value: w },
@@ -166,17 +162,10 @@ export function showCanvasProperties(block) {
   wireLayoutSection({ commit: cvbCommit, w: { numberId: 'cvb-img-ratio-number', min: 0, max: 100, apply: cvbSet('imgRatio') } });
 
   // ── 회전 — 공유 헬퍼(applyRotationDeg, dataset.rotation)로 핫존과 동기 ──
-  const cRotS = document.getElementById('cvb-rot-slider');
   const cRotN = document.getElementById('cvb-rot-number');
-  if (cRotS && cRotN) {
-    const _cvbRot = v => {
-      v = Math.min(180, Math.max(-180, parseInt(v) || 0));
-      window.applyRotationDeg?.(block, v);
-      cRotS.value = v; cRotN.value = v;
-    };
-    cRotS.addEventListener('input',  () => _cvbRot(cRotS.value));
-    cRotN.addEventListener('input',  () => _cvbRot(cRotN.value));
-    cRotS.addEventListener('change', () => window.pushHistory?.());
+  if (cRotN) {
+    wireRotRow({ p: 'cvb', numberId: 'cvb-rot-number', host: () => block });   // 13320 공용 회전 줄 — 90°·끌기(반전 = 막힘 · 캔버스 반전 키 없음 = 새 키 0)
+    cRotN.addEventListener('input',  () => window.applyRotationDeg?.(block, Math.min(180, Math.max(-180, parseInt(cRotN.value) || 0))));
     cRotN.addEventListener('change', () => window.pushHistory?.());
   }
 

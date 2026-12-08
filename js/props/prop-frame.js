@@ -6,7 +6,7 @@ import { syncFrameBgVars, frameBgSize, applyFrameBgImageInline, setFrameBgOpacit
 import { clipsContent } from '../clip-content.js';   /* ★★켬 판정의 ★단 한 자리(2026-10-10 c2 · 지디 ㉠) */   /* ★프레임 배경 ★먹이는 한 자리(2026-10-10 ③) */
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_STYLES_CSS, STROKE_POP_WHY } from './_stroke-section.js';
-import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
+import { fillSectionHTML, fillHeadToolsHTML, checkerToneEndSlotHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { hasSides, readSides, writeSides, cssSideWidths, sidesMixed } from '../stroke-look.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A1 · 첫 소비자)
 /* 모서리 따로(7-3) — js/corner-radii.js 는 index.html 이 한 번 싣는다(window.cornerRadii) · 여기선 늦게 부름(단위 하네스 사본엔 없어도 옛 한 값 그대로) */
@@ -567,7 +567,7 @@ function _renderAutoPanel(ss) {
       </div>
 ` : '') + `
       ${/* 병합(탑 261122) · 1120b P4 X/Y = 부품 liveXY 예외(값 = 떠 있으면 offset · 아니면 translate · 현빈 261121 · 261124 14:13 (나)) · Q17 · Q20(시안 v10) — 각도 칸 + 90° · 반전 한 줄(옛 id · 옛 배선 그대로) · 표준 Position P3 부품(슬라이드 모드) */
-      positionSectionHTML({ prefix: 'ss', posEl: null, xy: false, liveXY: { xId: 'ss-pos-x', yId: 'ss-pos-y', x: _groupFloat ? (parseInt(ss.dataset.offsetX) || 0) : (parseInt(ss.dataset.translateX) || 0), y: _groupFloat ? (parseInt(ss.dataset.offsetY) || 0) : (parseInt(ss.dataset.translateY) || 0) }, rot: { numberId: 'ss-rotate-deg', value: parseInt(ss.dataset.rotateDeg) || 0, min: -360, max: 360, flipH: ss.dataset.flipH === '1', flipV: ss.dataset.flipV === '1', ids: { r90: 'ss-rotate-90', fh: 'ss-flip-h', fv: 'ss-flip-v' } } })}
+      positionSectionHTML({ prefix: 'ss', posEl: null, xy: false, innerAlign: true /* C7 position_v1.6 담는 블럭 */, liveXY: { xId: 'ss-pos-x', yId: 'ss-pos-y', x: _groupFloat ? (parseInt(ss.dataset.offsetX) || 0) : (parseInt(ss.dataset.translateX) || 0), y: _groupFloat ? (parseInt(ss.dataset.offsetY) || 0) : (parseInt(ss.dataset.translateY) || 0) }, rot: { numberId: 'ss-rotate-deg', value: parseInt(ss.dataset.rotateDeg) || 0, min: -360, max: 360, flipH: ss.dataset.flipH === '1', flipV: ss.dataset.flipV === '1', ids: { r90: 'ss-rotate-90', fh: 'ss-flip-h', fv: 'ss-flip-v' } } })}
 `, {
         /* 플로팅 토글 = Position 머리 손잡이(§2-1) */
         headTools: positionHeadToolsHTML({ prefix: 'ss' }) + (_canFloat ? overlayToggleBtnHTML({ id: 'ss-float-toggle', active: _groupFloat, title: 'Ignore Auto Layout — ' + (_isGroupFrame ? '그룹' : '프레임') + '을 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.' }) : ''),
@@ -607,14 +607,7 @@ function _renderAutoPanel(ss) {
       ${ss.dataset.bgImg ? '' : `<div id="ss-bg-empty-box">
       <div class="prop-row"><span class="prop-label">체커</span><button class="prop-action-btn ${_bgEmpty ? 'primary' : 'secondary'}" id="ss-bg-img-empty" style="flex:1"
         title="이미지를 넣기 «전»에 자리만 잡아 둔다. 내보내기엔 무늬가 안 나간다">
-        ${_bgEmpty ? '체크 배경 끄기' : '체크 배경으로 두기'}</button></div>${/* rpqa g4#4 — 맨 단추 줄 → 위 «이미지» 줄과 같은 «라벨 + 단추» 줄(id·글·배선 무변) */ ''}
-      ${_bgEmpty ? `<div class="prop-row" style="margin-top:4px;" title="이 프레임의 체크 배경만 어둡게 합니다 — 흰 글자가 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.">
-        <span class="prop-label prop-label--auto">체커 어둡게</span>
-        <div class="prop-radio-group">
-          <label class="prop-radio"><input type="radio" name="ss-checker-tone" id="ss-checker-tone-on" value="dark" ${_bgTone === 'dark' ? 'checked' : ''}> 켬</label>
-          <label class="prop-radio"><input type="radio" name="ss-checker-tone" id="ss-checker-tone-off" value="light" ${_bgTone === 'dark' ? '' : 'checked'}> 끔</label>
-        </div>
-      </div>` : ''}</div>`}
+        ${_bgEmpty ? '체크 배경 끄기' : '체크 배경으로 두기'}</button>${_bgEmpty ? checkerToneEndSlotHTML({ id: 'ss-checker-tone-on', dark: _bgTone === 'dark', title: '이 프레임의 체크 배경만 어둡게 합니다 — 흰 글자가 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' }) : ''}</div>${/* rpqa g4#4 — 맨 단추 줄 → 위 «이미지» 줄과 같은 «라벨 + 단추» 줄(id·글·배선 무변) · C7 ④(현빈 13121 «프레임·섹션·에셋 같게» · 8910 fill_v1.17) — 옛 «체커 어둡게 켬/끔» 라디오 줄 → 이 줄 끝 톤 엔드슬롯(체크 배경 켰을 때만 · id ss-checker-tone-on·키 checkerTone 그대로) */ ''}</div>`}
       ${_std28 ? '' : _bgImgRowsHTML}</div>
 `, { headTools: fillHeadToolsHTML({ prefix: 'ss-fill', on: fillOn, std: true, offToggle: _std28 }), std: true }),   // 표준 Fill F2 — 칠 없음이면 머리 ＋ 만(이미지·투명도 줄은 그대로 = 슬롯)
       /* ★표준 Stroke 절 부품(현빈 261123 GO · 8910 strokestd2) — 색 한 줄 · [위치|굵기] · 머리 ＋/−(없음 = 굵기 0 · §4c 없음 열) · 옛 «스타일» select 는 line-style 슬롯(단계 3 팝오버에서 «스타일» 칸으로 흡수)
@@ -914,16 +907,14 @@ function _renderAutoPanel(ss) {
     showFrameProperties(ss);
     window.pushHistory?.(on ? '프레임 체크 배경 끄기' : '프레임 체크 배경');
   });
-  const ckOn = document.getElementById('ss-checker-tone-on'), ckOff = document.getElementById('ss-checker-tone-off');
-  if (ckOn && ckOff) {
-    const applyTone = (dark) => {
-      if (dark) ss.dataset.checkerTone = 'dark'; else delete ss.dataset.checkerTone;
-      window.pushHistory?.(dark ? '프레임 체커 어둡게' : '프레임 체커 밝게');
-      window.scheduleAutoSave?.();
-    };
-    ckOn.addEventListener('change',  () => { if (ckOn.checked)  applyTone(true);  });
-    ckOff.addEventListener('change', () => { if (ckOff.checked) applyTone(false); });
-  }
+  const ckOn = document.getElementById('ss-checker-tone-on');
+  if (ckOn) ckOn.addEventListener('click', () => {   // C7 ④ 톤 엔드슬롯(켬 = dark · 끔 = 키 지움) · 적용 먼저 · pushHistory 나중
+    const dark = ckOn.getAttribute('aria-pressed') !== 'true';
+    if (dark) ss.dataset.checkerTone = 'dark'; else delete ss.dataset.checkerTone;
+    ckOn.setAttribute('aria-pressed', String(dark)); ckOn.classList.toggle('active', dark);
+    window.pushHistory?.(dark ? '프레임 체커 어둡게' : '프레임 체커 밝게');
+    window.scheduleAutoSave?.();
+  });
   /* ★★2026-10-10 (현빈 ③) — ★배경 크기 칸 배선. ★섹션(prop-section.js bgSizeEl)과 ★★같은 꼴:
        ⑴ dataset 에 ★쓰고(★정본 한 칸)  ⑵ ★두 그리는 길을 ★공용으로 ★다시 먹인다
        ⑶ pushHistory ★나중(push-after · 0.9.14 97행 — 먼저 찍으면 앞 칸이 push-after 일 때 이 변경이 제 칸을 잃는다)  ⑷ autosave

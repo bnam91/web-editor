@@ -7,7 +7,7 @@
  * 비율 사슬 키 = dataset.ratioLock('1'/'0') — ★기본과 다를 때만 쓴다(기본 = 에셋·이미지 켬 · 나머지 끔) ⇒ 옛 저장본 바이트 무변.
  * ⛔저장 키·옛 숫자 칸 id·몸 id(psec-size-body 등) 무변 — 값 적용은 블럭 어댑터(apply/read).
  */
-import { wireNumberScrub } from './_helpers.js';
+import { wireNumberScrub, checkHTML } from './_helpers.js';
 
 const _layIcon = (d) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const LAY_W_ICON = _layIcon('<path d="M1.5 6h9M3 4 1.5 6 3 8M9 4l1.5 2L9 8"/>');
@@ -98,11 +98,13 @@ const _layOwnChain = (id, on, title, icon = LAY_CHAIN_ICON) => (id ? `<button ty
  *   chainIcon = 블럭 옛 사슬 그림(잠금/풂 따라 · 없으면 공용 사슬) · rowId·rowHidden = 줄 id·숨김(블럭 배선이 그 id 로 켬/끔) · yWhy = 상하 칸 막힘 까닭(disabled + title)
  *   축마다 범위 = xMin/xMax · yMin/yMax(없으면 min/max) — 배선(wireLayoutSection)에도 축마다 그 수를 넘긴다.
  */
-export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, min = 0, max, xMin, xMax, yMin, yMax, mixed = false, chainId, chainOn = false, chainWhy = '좌우 같이', chainIcon, rowId, rowHidden = false, xHide = false, yWhy, rCellId, std, indiv, indivNA }) {   // indivNA = 366 L — 좌우·상하 두 칸 줄 끝에 Individual padding 흐림(disabled · title = 까닭 한 줄 · 옵트인)
+export function layoutPadSlotHTML({ xId, yId, allId, lId, rId, x, y, all, l, r, min = 0, max, xMin, xMax, yMin, yMax, mixed = false, chainId, chainOn = false, chainWhy = '좌우 같이', chainIcon, rowId, rowHidden = false, xHide = false, yWhy, rCellId, std, indiv, indivNA, na }) {   // na = C7 ② 13320(현빈 13108 L5a) — 그 블럭이 패딩을 못 받음: 좌우·상하·Individual 통째 흐림(id 없는 칸 · 끌기 없음 · disabled + 까닭 title) · 안 넘기면 옛 바이트 그대로   // indivNA = 366 L — 좌우·상하 두 칸 줄 끝에 Individual padding 흐림(disabled · title = 까닭 한 줄 · 옵트인)
   const X = { min: xMin ?? min, max: xMax ?? max, mixed }, Y = { min: yMin ?? min, max: yMax ?? max, mixed, why: yWhy };
   if (indiv) return _layPadIndivHTML({ xId, yId, x, y, X, Y, indiv, std });
   let cells, kind;
-  if (xId && chainId && !yId) { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-x', LAY_PX_ICON, { id: xId, value: x, ...X, hide: xHide }) + _layEmpty + _layOwnChain(chainId, chainOn, chainWhy, chainIcon); }   // 좌우 한 칸 + 블럭 옛 사슬(공용 S15 · 글 패딩 — 풂 = xHide · L/R 줄은 따로)
+  if (na) { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-x', LAY_PX_ICON, { value: '', min: 0, max: 0, why: na, aria: 'Padding' }) + _layCell('', 'layout-pad-y', LAY_PY_ICON, { value: '', min: 0, max: 0, why: na, aria: 'Vertical padding' })
+    + `<button type="button" class="prop-chain-btn" data-part="end-slot" disabled aria-disabled="true" aria-label="Individual padding" title="${na}">${LAY_ALL_ICON}</button>`; }
+  else if (xId && chainId && !yId) { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-x', LAY_PX_ICON, { id: xId, value: x, ...X, hide: xHide }) + _layEmpty + _layOwnChain(chainId, chainOn, chainWhy, chainIcon); }   // 좌우 한 칸 + 블럭 옛 사슬(공용 S15 · 글 패딩 — 풂 = xHide · L/R 줄은 따로)
   else if (allId) { kind = 'pad-all'; cells = _layCell('Padding', 'layout-pad-all', LAY_ALL_ICON, { id: allId, value: all, min, max, mixed }) + _layEmpty + _LAY_SPACER; }
   else if (lId || rId) { kind = 'pad-lr'; cells = _layCell('L', 'layout-pad-l', LAY_PX_ICON, { id: lId, value: l, ...X }) + _layCell('R', 'layout-pad-r', LAY_PX_ICON, { id: rId, value: r, ...X, cellId: rCellId, cellHidden: rowHidden })   /* rCellId = 옛 줄 id 를 칸에(공용 S15 · 글 txt-pr-row · 배선이 줄과 같이 hidden 토글) */ + _layOwnChain(chainId, chainOn, chainWhy); }
   else if (!xId) { kind = 'pad'; cells = _layCell('Padding', 'layout-pad-y', LAY_PY_ICON, { id: yId, value: y, ...Y }) + _layEmpty + _LAY_SPACER; }   // 상하만(공용 S2 · rpqa g3#3 grid 위아래 여백)
@@ -146,12 +148,26 @@ export function layoutGapSlotHTML({ id, value, xId, yId, x, y, label = 'Gap', mi
 
 /** 정렬 슬롯 — 가로 ↔ 세로 한 줄(FigCraft layout_panel alignment 꼴 · 공용 S10) · 단추는 부르는 쪽이 alignBtn 으로(SSOT) · id·data-* ·배선도 부르는 쪽
  *   h/v = { id, html, label?, title? } — 하나만 줘도 됨(빈 칸 자리) */
-export function layoutAlignHTML({ h, v, std }) {
+/* six = C7 ② 13320(layout_v1.29·v1.30 · 담는 블럭 정렬 줄) — 한 줄 단추 여섯(가로 3 + 세로 3 · 라벨 0) · 꼴 = 에셋 Position 정렬 줄과 같은 인라인(무리 flex 1 1 0 · nowrap · 단추 min-width 0) · 새 px 0
+ *   six = { id, html, end } — html = 부르는 쪽 alignBtn 여섯(옛 id·data-*·active 그대로 · 단추 style 은 여기서 안 건드림 → 부르는 쪽이 'flex:1 1 0;min-width:0;padding:0') · end = 줄 끝 엔드슬롯 html(«글자 정렬도 같이» 등 · 그 블럭에 있는 단추만 · 없으면 빈 자리) */
+export function layoutAlignHTML({ h, v, std, six }) {
+  if (six) return `
+      <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="align6"${_layStdMark(std)}>
+        <div class="ui-s2-main prop-row"><div class="prop-align-group" id="${six.id}" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">${six.html}</div>${six.end || _LAY_SPACER}</div>
+      </div>`;
   const cell = (c, label) => (c ? `<div class="ui-s2-cell"${c.title ? ` title="${c.title}"` : ''}><span>${c.label ?? label}</span><div class="prop-align-group" id="${c.id}">${c.html}</div></div>` : _layEmpty);
   return `
       <div class="ui-layout ui-lay-slot" data-part="layout" data-slot="align"${_layStdMark(std)}>
         <div class="ui-s2-main prop-row">${cell(h, '가로 정렬')}${cell(v, '세로 정렬')}${_LAY_SPACER}</div>
       </div>`;
+}
+
+/** C7 ② 13320(layout_v1.7 2군 · v1.31 L5a) — Padding 절 끝 «패딩 제외»·«Clip content» 체크 줄(한 줄에 하나 · 이 차례) · 각 = checkHTML 옵션(id·checked·blockedWhy …) · 안 넘긴 칸 = 안 그림(그 블럭에 있는 칸만) */
+export function layoutPadExcludeClipHTML({ exclude, clip } = {}) {
+  return (exclude ? `
+      <div class="prop-row">${checkHTML({ ...exclude, label: '패딩 제외' })}</div>` : '')
+    + (clip ? `
+      <div class="prop-row">${checkHTML({ ...clip, label: 'Clip content' })}</div>` : '');
 }
 
 /** 블럭 슬롯 숫자 한 줄(Layout 안 · 격자 간격·치수 등) — 이름 + [중립 아이콘(끌기) 숫자] · 끝 단추 없음 · 배선 = wireLayoutSection({ w: { numberId: id, … } }) */

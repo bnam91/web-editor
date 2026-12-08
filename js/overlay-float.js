@@ -504,6 +504,17 @@ export function floatHostOf(posEl) {
 }
 
 // 오토레이아웃 → 오버레이(플로팅) 전환
+/* enterFloat 첫 계산을 뽑음(바이트 같은 식) — 띄우기 전 «지금 그려진 자리»를 자리 주인 기준 좌표로 · 패널 흐름 X/Y 표시도 이걸 씀(C7 v1.6) */
+function _hostXY(posEl, sec) {
+  const _k = sec.offsetWidth ? sec.getBoundingClientRect().width / sec.offsetWidth : 0;
+  const zoom = _k > 0 ? _k : _zoom();
+  const host = floatHostOf(posEl) || sec;   // t13D-06 — 프레임 안이면 그 프레임 기준(패딩 상자 = 테두리 안쪽)
+  const secRect = host.getBoundingClientRect();
+  const elRect  = posEl.getBoundingClientRect();
+  const x = (elRect.left - secRect.left) / zoom - (host === sec ? 0 : (host.clientLeft || 0));
+  const y = (elRect.top  - secRect.top)  / zoom - (host === sec ? 0 : (host.clientTop || 0));
+  return { x, y, zoom, host, elRect };
+}
 export function enterFloat(posEl) {
   if (!posEl) return false;
   const sec = posEl.closest('.section-block');
@@ -541,13 +552,7 @@ export function enterFloat(posEl) {
   // 현재 화면 위치 → 섹션 기준 좌표로 고정 (줌 보정, freeLayout 드래그와 같은 계산식)
   /* 234 공용(대성 ial-d · 묶음 B 곁 · 탑 실측 261126): «지금 화면에 그려진» 배율로 잰다 — _zoom()(목표값)은 배율 전이 도중 화면과 갈려
      띄우는 순간 점프했다(100→60 직후 표 블럭 dx 21 · dy 177 · 전이 끝난 뒤 0). 섹션 그린 폭 ÷ 레이아웃 폭 = 실제 배율. */
-  const _k = sec.offsetWidth ? sec.getBoundingClientRect().width / sec.offsetWidth : 0;
-  const zoom = _k > 0 ? _k : _zoom();
-  const host = floatHostOf(posEl) || sec;   // t13D-06 — 프레임 안이면 그 프레임 기준(패딩 상자 = 테두리 안쪽)
-  const secRect = host.getBoundingClientRect();
-  const elRect  = posEl.getBoundingClientRect();
-  let x = (elRect.left - secRect.left) / zoom - (host === sec ? 0 : (host.clientLeft || 0));
-  let y = (elRect.top  - secRect.top)  / zoom - (host === sec ? 0 : (host.clientTop || 0));
+  let { x, y, zoom, host, elRect } = _hostXY(posEl, sec);   // C7 — 패널 흐름 X/Y 표시(_flowXYHTML)와 같은 잣대 한 벌
   /* ★posEl «자신»이 회전(transform)을 쥔 타입(아이콘 B1)은 rect 가 회전된 «외접 사각형»이라 left/top(회전 전 상자 기준)보다
      (외접−원래)/2 만큼 바깥이다 — 그대로 굳히면 띄우는 순간 그만큼 점프한다(45° 80px 아이콘 실측 34px). 회전은 중심축이라 반만큼 되돌린다.
      래퍼가 회전하지 않는 텍스트·도형은 transform 이 'none' 이라 이 두 줄이 0 을 더한다(동작 불변). */
@@ -1232,18 +1237,20 @@ export function wireFloatPosition({ block, xId, yId }) {
    떠 있지 않을 때는 아예 내지 않는다(오토레이아웃에서는 좌표가 뜻이 없다). */
 /* ★표준 Position 6-2(현빈 확정 261124 · 0.9.14 73행 P2) — 흐름 안 블럭 = 정렬 6·X/Y 를 «같은 id 로 disabled + 툴팁»(숨김 아님). 소비자 전부가 이 함수 한 곳을 지난다.
    flowAlign false = 그 블럭엔 흐름용 정렬이 따로 산다(에셋 가로 3칸 · S1-4) → 부모 기준 6칸(disabled)은 안 그린다. */
-const _flowWhy = () => (typeof window !== 'undefined' && window.POS_FLOW_WHY) || '';   // 글 한 벌 = _helpers.js POS_FLOW_WHY(이 파일은 순수 모듈만 import → window)
 export function floatPositionRowHTML({ prefix, posEl, flowAlign = true }) {
   if (!posEl) return '';
-  if (posEl.dataset.overlayBlock !== 'true') return (flowAlign && typeof flowAlign === 'object' ? ((typeof window !== 'undefined' && (flowAlign.why ? window.flowAlignDisabledHTML?.(flowAlign.why) : window.flowAlignLiveHTML?.(flowAlign.key))) || '')   // 326 덧 — { key } = 흐름 산 단추(텍스트)
-    : flowAlign ? ((typeof window !== 'undefined' && window.flowAlignDisabledHTML?.()) || '') : '') + _flowXYHTML(prefix);
+  /* ★C7 position_v1.6(현빈 13121 · 탑 ③ 담는 블럭 = 그리드 29) — 같은 정렬 6 = «안의 블럭» 정렬(떠 있든 흐름이든 · 배선 = 아래 _innerAlignTarget → 그 블럭 제 Cell alignment 단추) */
+  const inner = !!posEl.classList?.contains('grid-block');
+  if (inner && posEl.dataset.overlayBlock !== 'true') return ((typeof window !== 'undefined' && window.floatAlignRowHTML?.({ inner: true })) || '') + _flowXYHTML(prefix, posEl);
+  if (posEl.dataset.overlayBlock !== 'true') return (flowAlign && typeof flowAlign === 'object' ? ((typeof window !== 'undefined' && (flowAlign.why ? window.flowAlignDisabledHTML?.(flowAlign.why) : window.flowAlignLiveHTML?.(flowAlign.key, flowAlign.id))) || '')   // 326 덧 — { key } = 흐름 산 단추(텍스트)
+    : flowAlign ? ((typeof window !== 'undefined' && window.flowAlignDisabledHTML?.()) || '') : '') + _flowXYHTML(prefix, posEl);
   const x = parseInt(posEl.dataset.offsetX) || 0;
   const y = parseInt(posEl.dataset.offsetY) || 0;
   /* 윗줄 라벨 = 「Position」(323 POSITION-XY-LABEL-RENAME-01 · 현빈 11577 · 옛 「X / Y」) — 절 제목과 같은 낱말이라 게이트(라벨=제목 0)의 예외 «이 줄 하나»:
      표식 data-pos-xy 가 있는 라벨만 빠진다(panel-section-gate _panel-sections · panel-label-dup L1 — 다른 라벨의 «제목 되풀이»는 그대로 빨강).
      라벨 «자리»는 남긴다 — 패널마다 X/Y 줄 앞 형제가 같아야 grid-xy-position P1(에셋 꼴 == 그리드 꼴)이 선다. */
   /* ★현빈 261123 S1-4 — 떠 있으면 «Alignment» 6칸(부모 기준)을 X/Y 위에(시안 8910 floatalign) · 그림 조립은 _helpers.js floatAlignRowHTML(이 파일은 순수 모듈만 import → window) */
-  const _align = (typeof window !== 'undefined' && window.floatAlignRowHTML?.()) || '';
+  const _align = (typeof window !== 'undefined' && window.floatAlignRowHTML?.(inner ? { inner: true } : undefined)) || '';
   return `${_align}
       <span class="prop-field-label" data-pos-xy="1">Position</span>
       <div class="prop-lhls-row">
@@ -1262,15 +1269,71 @@ export function floatPositionRowHTML({ prefix, posEl, flowAlign = true }) {
       </div>`;
 }
 
-/* 흐름 안 X/Y(disabled) — floatPositionRowHTML «아래»에 둔다: panel-label-dup N1 변이(첫 «Position» 라벨 표식 걷기)가 떠 있는 줄을 집게(함수 선언은 끌어올려진다) */
-function _flowXYHTML(prefix) {
-  const why = _flowWhy(), dis = ` disabled aria-disabled="true" title="${why}"`;
+/* 흐름 안 X/Y — floatPositionRowHTML «아래»에 둔다: panel-label-dup N1 변이(첫 «Position» 라벨 표식 걷기)가 떠 있는 줄을 집게(함수 선언은 끌어올려진다)
+   ★C7 v1.6(현빈 13259 «ial 눌러야만 … 기본 활성화» · 탑 ②) — disabled 걷음 · 값 = 지금 흐름 자리(_hostXY · 잴 요소 없음(글 패널 = 값만 넘김) = 0 · 8910 pos-16 빈 칸 → 0 과 같음) · 값을 확정하면 아래 _flowToFloat 가 그 블럭 IAL 단추를 눌러(옛 켜는 길 그대로) 띄운 뒤 같은 값을 떠 있는 칸에 다시 넣음 */
+function _flowXYHTML(prefix, posEl) {
+  const sec = posEl?.closest?.('.section-block');
+  const p = sec && posEl.isConnected ? _hostXY(posEl, sec) : null;
   return `
       <span class="prop-field-label" data-pos-xy="1">Position</span>
-      <div class="prop-lhls-row" data-pos-flow="1" title="${why}">
-        <div class="prop-lhls-col"><div class="prop-icon-input"><span class="prop-xy-label">X</span><input type="number" id="${prefix}-x-number" value="" aria-label="X position"${dis}></div></div>
-        <div class="prop-lhls-col"><div class="prop-icon-input"><span class="prop-xy-label">Y</span><input type="number" id="${prefix}-y-number" value="" aria-label="Y position"${dis}></div></div>
+      <div class="prop-lhls-row" data-pos-flow="1">
+        <div class="prop-lhls-col"><div class="prop-icon-input"><span class="prop-xy-label">X</span><input type="number" id="${prefix}-x-number" value="${p ? Math.round(p.x) : 0}" aria-label="X position"></div></div>
+        <div class="prop-lhls-col"><div class="prop-icon-input"><span class="prop-xy-label">Y</span><input type="number" id="${prefix}-y-number" value="${p ? Math.round(p.y) : 0}" aria-label="Y position"></div></div>
       </div>`;
+}
+/* ★C7 v1.6(현빈 13259 · 탑 ②) — 흐름 안 Position 칸(X/Y [data-pos-flow] · 정렬 [data-float-align-row="flow"]) = 산 칸. 새 동작 0:
+   쓰면 그 패널의 IAL 단추를 눌러(wireFloatToggle 옛 길 = 이력·저장·레이어·다시 그림) 띄우고, 다시 그려진 떠 있는 칸(같은 id · 같은 정렬 키)에 같은 값을 넣음(옛 wireFloatPosition·wireFloatAlign).
+   ⌘Z = IAL 켬 한 칸 + 값 한 칸(옛 두 동작 그대로) · IAL 단추 없는 패널 = 아무 일 0 */
+function _flowToFloat(replay) {
+  const ial = document.querySelector('#panel-right .prop-chain-btn--overlay[aria-pressed="false"]');
+  if (!ial) return;
+  ial.click();
+  let n = 0; const step = () => { if (replay() || ++n > 10) return; requestAnimationFrame(step); }; step();   // 다시 그림이 다음 틀일 수 있어 몇 틀 기다림
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('change', (e) => {
+    const inp = e.target; if (!inp?.closest?.('#panel-right [data-pos-flow]')) return;
+    const id = inp.id, val = inp.value; if (Number.isNaN(parseInt(val, 10))) return;
+    _flowToFloat(() => { const n = document.getElementById(id); if (!n || n.closest('[data-pos-flow]')) return false;
+      n.value = val; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); return true; });
+  });
+  document.addEventListener('click', (e) => {
+    const b = e.target?.closest?.('#panel-right [data-float-align-row="flow"] [data-float-align]'); if (!b) return;
+    const k = b.dataset.floatAlign;
+    _flowToFloat(() => { const nb = document.querySelector(`#panel-right [data-float-align-row="parent"] [data-float-align="${k}"]`); if (!nb) return false; nb.click(); return true; });
+  });
+}
+/* ★C7 position_v1.6(현빈 13121·13259 · 8910 cf9459dd pos-16 · 탑 답) — 정렬 줄 끝 사슬 «글자 정렬도 같이» + 담는 블럭 «안의 블럭» 정렬. 새 동작 0 · 새 키 0:
+   ① 사슬 누름 = 켬/끔(메모리 window.ALIGN_TEXT_CHAIN · 기본 켬)
+   ② 사슬 켬 + 가로(l·c·r) 누름 = 글 블럭 글자 정렬도 같은 쪽(applyTextAlignToBlock 한 문) — 고른 게 글 블럭이면 그것 · 담는 블럭이면 바로 안 글 블럭들 · 캡처라 그 단추 제 이력보다 먼저(같은 ⌘Z 칸)
+   ③ 담는 블럭 [data-float-align-row="inner"] = 그 블럭 제 정렬 단추를 누름(프레임 ss-align-* · 그리드 Cell alignment data-ha/va) */
+const _TXT_SEL = '.tb-h1,.tb-h2,.tb-h3,.tb-body,.tb-caption,.tb-label,.tb-bullet,.tb-liner,.itb-text';   // prop-text.js 글 칸 찾기와 같은 목록
+function _panelBlock() { const id = document.querySelector('#panel-right .prop-block-id[data-copy-id]')?.getAttribute('data-copy-id'); return id ? document.getElementById(id) : null; }
+function _alignTextOf(tb, align) {
+  if (tb.classList.contains('icon-text-block')) return;   // shortcut: 아이콘 텍스트 = 제 정렬 길(applyIconTextAlign) · 요청 나오면 그 문으로
+  const c = tb.querySelector('[contenteditable]') || tb.querySelector(_TXT_SEL); if (!c) return;
+  if (c.classList.contains('tb-label')) tb.style.textAlign = align; else window.applyTextAlignToBlock?.(tb, c, align);
+}
+const _INNER_TARGET = { frame: { l: '#ss-align-left', c: '#ss-align-hcenter', r: '#ss-align-right', t: '#ss-align-top', m: '#ss-align-vcenter', b: '#ss-align-bottom' },
+  grid: { l: '#grd-halign-group [data-ha="left"]', c: '#grd-halign-group [data-ha="center"]', r: '#grd-halign-group [data-ha="right"]', t: '#grd-valign-group [data-va="top"]', m: '#grd-valign-group [data-va="middle"]', b: '#grd-valign-group [data-va="bottom"]' } };
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    const chain = e.target?.closest?.('#panel-right [data-align-text-chain]');
+    if (chain) { const st = window.ALIGN_TEXT_CHAIN; if (!st) return; st.on = !st.on;
+      document.querySelectorAll('#panel-right [data-align-text-chain]').forEach((x) => { x.classList.toggle('active', st.on); x.setAttribute('aria-pressed', String(st.on)); }); return; }
+    const b = e.target?.closest?.('#panel-right [data-float-align-row] [data-float-align]'); if (!b || b.disabled) return;
+    const k = b.dataset.floatAlign, row = b.closest('[data-float-align-row]').dataset.floatAlignRow, blk = _panelBlock();
+    const align = { l: 'left', c: 'center', r: 'right' }[k];
+    if (align && window.ALIGN_TEXT_CHAIN?.on && blk) {
+      if (row === 'inner') [...blk.querySelectorAll('.text-block')].filter((t) => t.parentElement?.closest('.frame-block, .grid-block') === blk).forEach((t) => _alignTextOf(t, align));
+      else if (blk.classList.contains('text-block') || blk.classList.contains('icon-text-block')) _alignTextOf(blk, align);
+    }
+    if (row === 'inner') {
+      e.stopImmediatePropagation();
+      const m = document.querySelector('#panel-right #ss-align-left') ? _INNER_TARGET.frame : _INNER_TARGET.grid;
+      document.querySelector('#panel-right ' + m[k])?.click();
+    }
+  }, true);
 }
 /* classic script / 타 모듈용 전역 — 이름은 «옛 이름 그대로» 유지한다(block-drag.js 가 부른다). */
 if (typeof window !== 'undefined') {

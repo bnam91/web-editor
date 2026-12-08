@@ -360,14 +360,25 @@ export function alignBtn(family, key, o = {}) {
  * ⛔data-align 금지(prop-text-wireup-align.js 가 data-align 단추를 «글자 정렬»로 잡는다) → data-float-align(l·c·r·t·m·b). 배선 = overlay-float.js wireFloatAlign.
  * 부르는 자: overlay-float.js floatPositionRowHTML(window 로 — 그 파일은 순수 모듈만 import) · prop-text-template.js(떠 있는 글자 Position 줄).
  */
-export function floatAlignRowHTML({ vertical = true, active = '' } = {}) {   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML) · active = 눌린 칸(l·c·r · 326 덧 흐름 산 단추)
+/* ★C7 position_v1.6(현빈 13121·13259 · 8910 cf9459dd pos-16) — 정렬 줄 끝 엔드슬롯 사슬 «글자 정렬도 같이» 하나 · 켬/끔 = 메모리만(새 키 0 · 기본 켬) · 배선 = overlay-float.js
+   그림 = 프레임 비율 사슬(#ss-ratio = _layout-section LAY_CHAIN_ICON) 같은 바이트 — shortcut: 그 파일이 이 파일을 import 해 거꾸로 못 끌어옴 · 그림 바뀌면 둘 다 */
+const ALIGN_TEXT_CHAIN_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7 7 5M4.2 5.6 3 6.8a1.7 1.7 0 0 0 2.4 2.4L6.6 8M7.8 6.4 9 5.2A1.7 1.7 0 0 0 6.6 2.8L5.4 4"/></svg>';
+export const ALIGN_TEXT_CHAIN = { on: true };
+if (typeof window !== 'undefined') window.ALIGN_TEXT_CHAIN = ALIGN_TEXT_CHAIN;   // overlay-float 위임이 읽고 씀(그 파일은 window 로)
+function _alignTextChainHTML() {
+  const on = ALIGN_TEXT_CHAIN.on;
+  return `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" data-align-text-chain aria-pressed="${on}" aria-label="글자 정렬도 같이" title="글자 정렬도 같이 — 켜면 가로 정렬(왼 · 가운데 · 오른)을 누를 때 글 블럭의 Text alignment 도 같이 · 세로는 따로">${ALIGN_TEXT_CHAIN_ICON}</button>`;
+}
+export function floatAlignRowHTML({ vertical = true, active = '', inner = false, hId = '' } = {}) {   // hId = 가로 묶음 id(13320 에셋 옛 #asset-align-group 지킴)   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML) · active = 눌린 칸(l·c·r · 326 덧 흐름 산 단추) · inner = C7 담는 블럭(같은 단추 = 안의 블럭 정렬)
   const st = 'flex:1 1 0;min-width:0;padding:0';
-  const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — 섹션 기준`, title: `${lab} — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때`, attrs: { type: 'button', 'data-float-align': k }, style: st, active: active === k });
-  const grp = (lab, inner) => `<div class="prop-align-group" role="group" aria-label="${lab}" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">${inner}</div>`;
-  return `<span class="prop-field-label" title="하나만 골랐을 때 = 섹션(부모) 기준 · 여럿 고르면 고른 것끼리">Alignment</span>`
-    + `<div class="prop-row" data-float-align-row="parent" style="gap:var(--ui-space-1_5)">`
-    + grp('가로 정렬(섹션 기준)', b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'))
-    + (vertical ? grp('세로 정렬(섹션 기준)', b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래')) : '')
+  const base = inner ? '안의 블럭' : '섹션';
+  const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — ${base} 기준`, title: inner ? `${lab} — 안의 블럭 기준으로 맞춤` : `${lab} — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때`, attrs: { type: 'button', 'data-float-align': k }, style: st, active: active === k });
+  const grp = (lab, inner, id = '') => `<div class="prop-align-group"${id ? ` id="${id}"` : ''} role="group" aria-label="${lab}" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">${inner}</div>`;
+  return `<span class="prop-field-label" title="${inner ? '안의 블럭을 이 블럭 안에서 맞춤' : '하나만 골랐을 때 = 섹션(부모) 기준 · 여럿 고르면 고른 것끼리'}">Alignment</span>`
+    + `<div class="prop-row" data-float-align-row="${inner ? 'inner' : 'parent'}" style="gap:var(--ui-space-1_5);flex-wrap:nowrap">`
+    + grp(`가로 정렬(${base} 기준)`, b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'), hId)
+    + (vertical ? grp(`세로 정렬(${base} 기준)`, b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래')) : '')
+    + _alignTextChainHTML()
     + `</div>`;
 }
 if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;   // overlay-float.js floatPositionRowHTML 이 window 로 부른다
@@ -375,16 +386,16 @@ if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;
    여기(순수 모듈)에 두는 까닭: overlay-float.js 는 window 로 부르고 · 텍스트 패널·골든 하네스(vm)는 이 파일을 직접 싣는다. */
 export const POS_FLOW_WHY = '흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요';
 export function flowAlignDisabledHTML(why = POS_FLOW_WHY) {   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
-  const dis = ` disabled aria-disabled="true" title="${why}"`;
-  /* 326 POSITION-ALIGN-6-CONSISTENT-01(현빈 11577) — 흐름 안 = 가로 셋(에셋 흐름 정렬 3칸과 같은 수 · disabled + 까닭) · IAL 켜면 floatPositionRowHTML 이 여섯(부모 기준) */
-  return floatAlignRowHTML({ vertical: false }).replace(/<button /g, `<button${dis} `).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${why}"`);
+  /* 326 POSITION-ALIGN-6-CONSISTENT-01(현빈 11577) — 흐름 안 = 가로 셋(에셋 흐름 정렬 3칸과 같은 수) · IAL 켜면 floatPositionRowHTML 이 여섯(부모 기준)
+     ★C7 v1.6(현빈 13259 · 탑 ②) — disabled 걷음(기본 활성) · 누르면 overlay-float _flowToFloat 가 IAL 켜는 옛 길 → 같은 키 정렬 · why = 이름만 남김(부르는 곳 손 0) */
+  return floatAlignRowHTML({ vertical: false }).replace('data-float-align-row="parent"', 'data-float-align-row="flow"');
 }
 /* 326 덧((가) 살림 · 지디 · 현빈 11505) — 텍스트 흐름 안 = 같은 가로 셋을 «산 단추»로 · 키 = 자리 요소 dataset.align(left·center·right · 에셋과 같은 키) · 키 없음 = 아무 칸도 안 눌림(자리 손 0)
    ⛔data-align 금지(prop-text-wireup-align 이 글 정렬로 잡는다) → data-float-align l·c·r 그대로 · 떠 있지 않으면 wireFloatAlign 무동작 · 배선 = prop-text-wireup-position.js */
 export const FLOW_ALIGN_KEY = { l: 'left', c: 'center', r: 'right' };
-export function flowAlignLiveHTML(key) {
+export function flowAlignLiveHTML(key, hId = '') {
   const k = Object.keys(FLOW_ALIGN_KEY).find((x) => FLOW_ALIGN_KEY[x] === key) || '';
-  return floatAlignRowHTML({ vertical: false, active: k }).replace('data-float-align-row="parent"', 'data-float-align-row="flow-live"');
+  return floatAlignRowHTML({ vertical: false, active: k, hId }).replace('data-float-align-row="parent"', 'data-float-align-row="flow-live"');
 }
 if (typeof window !== 'undefined') { window.flowAlignDisabledHTML = flowAlignDisabledHTML; window.flowAlignLiveHTML = flowAlignLiveHTML; window.POS_FLOW_WHY = POS_FLOW_WHY; }
 
@@ -638,9 +649,11 @@ const _ROT_BTN = {
   fv: ['상하 반전', '<svg fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M2 8h12M4 4l4-2 4 2M4 12l4 2 4-2" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/><path d="M5 8h6l-3 4z" fill="currentColor" opacity=".35"/></svg>'],
 };
 /** p = id 접두(기본 단추 id `${p}-rot-90` · `${p}-flip-h` · `${p}-flip-v`) · numberId = 옛 각도 숫자 칸 id · ids 로 단추 id 를 바꿔 줄 수 있다 */
-export function rotRowHTML({ p, numberId, value = 0, flipH = false, flipV = false, ids = {}, min = -180, max = 180 } = {}) {
+export function rotRowHTML({ p, numberId, value = 0, flipH = false, flipV = false, ids = {}, min = -180, max = 180, flipWhy = '' } = {}) {   // flipWhy = 반전 막힘 까닭(C7 에셋 · 새 저장 키 0)
   const id = { r90: ids.r90 || `${p}-rot-90`, fh: ids.fh || `${p}-flip-h`, fv: ids.fv || `${p}-flip-v` };
-  const btn = (k, on) => `<button type="button" class="prop-align-btn${on ? ' active' : ''}" id="${id[k]}" title="${_ROT_BTN[k][0]}" aria-label="${_ROT_BTN[k][0]}"${k === 'r90' ? '' : ` aria-pressed="${on}"`}>${_ROT_BTN[k][1]}</button>`;
+  const btn = (k, on) => (flipWhy && k !== 'r90')
+    ? `<button type="button" class="prop-align-btn" id="${id[k]}" disabled aria-disabled="true" title="${flipWhy}" aria-label="${_ROT_BTN[k][0]} — ${flipWhy}" aria-pressed="false">${_ROT_BTN[k][1]}</button>`
+    : `<button type="button" class="prop-align-btn${on ? ' active' : ''}" id="${id[k]}" title="${_ROT_BTN[k][0]}" aria-label="${_ROT_BTN[k][0]}"${k === 'r90' ? '' : ` aria-pressed="${on}"`}>${_ROT_BTN[k][1]}</button>`;
   return `
       <div class="prop-row prop-rot-row">
         <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" title="좌우로 끌면 각도가 바뀐다">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" aria-label="회전 각도"><span class="prop-unit">°</span></div>
