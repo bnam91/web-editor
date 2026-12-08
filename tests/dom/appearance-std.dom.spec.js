@@ -36,7 +36,7 @@ test('AS1 frame Appearance = 표준 꼴 — 슬라이더 없음 · 숫자 칸(�
       clip: !!document.getElementById('ss-clip-toggle'),
     };
   });
-  expect(o).toEqual({ slider: false, inPart: true, label: ['Opacity', 'Corner radius', 'Top left', 'Top right', 'Bottom left', 'Bottom right'], eye: ['true', true], corners: [null, false, true], clip: true });   // ★기대 바뀜(표준 Appearance 7-3 모서리 따로 GO 261125 · 보류 표식 걷음 = 산 단추 · 네 칸 라벨은 숨은 줄에 · 탑 워커 261127)
+  expect(o).toEqual({ slider: false, inPart: true, label: ['Opacity', 'Corner radius'], eye: ['true', true], corners: [null, false, true], clip: true });   // ★기대 바뀜(표준 Appearance 7-3 모서리 따로 GO 261125 · 보류 표식 걷음 = 산 단추 · 네 칸 라벨은 숨은 줄에 · 탑 워커 261127) · ★기대 바뀜(S0 362 · 079809ec6): 네 칸 라벨 글(Top left…) 걷힘 — 아이콘만 · 이름은 aria-label(S0-7 std0914-s0 이 잼) → 라벨 글 두 개만 남음
   expect(errs).toEqual([]);
 });
 
