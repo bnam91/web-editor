@@ -9,6 +9,7 @@ const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { colorFieldHTML, wireColorField } from './color-picker.js';
+import { fillSectionHTML } from './_fill-section.js';   // C7 13320 — 표준 Fill 공용
 import { buildTypographySectionHtml } from './_typo-section.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position(std128 W5 · 회전 없음 = rotCan false · 그리드 선례)   // B2 — 칸 판 글 서식 = 표준 부품 끼움(손 0 · 탑 표준 절)
 import { wireFontPicker } from './_font-picker.js';
@@ -188,7 +189,7 @@ export function showComparisonProperties(block) {
       <div class="prop-color-row"><span class="prop-label">글자색</span>${colorFieldHTML({ idPrefix: 'cmpc-text', hex: _fv('textColor') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'color') || '#1a1a1a' })}</div>` : '';
   const cellFill = _fmt && _fmt.nText > 0 ? `
       ${_fmt.nImg ? `<div class="prop-row"><span class="prop-label" id="cmpc-kinds">글 칸 ${_fmt.nText} · 그림 칸 ${_fmt.nImg} — 바탕은 글 칸만</span></div>` : ''}
-      <div class="prop-color-row"><span class="prop-label">칸 바탕</span>${colorFieldHTML({ idPrefix: 'cmpc-bg', hex: _fv('cellBg') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'backgroundColor') || '#ffffff' })}</div>` : '';
+      ${/* C7 13320(현빈 · 지디 · 탑) — 손짠 «칸 바탕» 줄 → 공용 칠 줄(fillSectionHTML · 칸 id cmpc-bg·배선 무변 · 눈 = 곧 지원 · − 막힘) */ ''}${fillSectionHTML({ prefix: 'cmpc-fill', std: true, removeWhy: '칸 바탕은 지울 수 없어요 — 색을 바꾸세요', colorHtml: colorFieldHTML({ idPrefix: 'cmpc-bg', hex: _fv('cellBg') || panelRenderedColor(block.querySelector(`.cmp-row[data-col-idx="${_cells[0].colIdx}"][data-row-idx="${_cells[0].rowIdx}"]`), 'backgroundColor') || '#ffffff' }) })}` : '';
   const featBtns = cols.map((c, i) =>
     `<button class="prop-align-btn${i === featuredIdx ? ' active' : ''}" data-feat="${i}" style="flex:1 0 auto;">칼럼 ${i + 1}</button>`).join('');
 
@@ -204,7 +205,7 @@ export function showComparisonProperties(block) {
     sections: [
       sec('content', `${imgSection}
       <button class="prop-btn" id="cmp-col-add" style="width:100%;margin-bottom:6px;">+ 칼럼 추가</button>
-      ${colParts.map(x => x.content).join('')}`),
+      ${colParts.map(x => x.content).join('')}${cellTypo ? '' : _typoSize('cmp-rfont', '내용', parseInt(d.rowFont) || 18, 10, 40)}`),   // ★C7 13320·13073 T1 — 둘째 글 크기(내용) = Component Content 끝 · 공용 크기 칸 그대로(id cmp-rfont-size-number · 키 rowFont 무변) · 칸 고른 때(cellTypo)는 옛 그대로
       // 띄우기 토글 = Position 절 머리 손잡이(안 띄웠으면 머리만 남는다) · 공용 X/Y 줄 라벨은 U0b 가 「X / Y」로 고쳤다(걷기 불필요)
       // std128 W5 — 표준 Position(몸 = positionSectionHTML · 머리 = [슬라이드 막힘][IAL] positionHeadToolsHTML · IAL id cmp-float-toggle 그대로 · 회전 없음)
       sec('position', positionSectionHTML({ prefix: 'cmp', posEl: block }), {
@@ -217,8 +218,10 @@ export function showComparisonProperties(block) {
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'cmp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cmp-rad-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: _num(d.radius, 20), max: 40 } })}${redactSection}`, { headTools: appearanceHeadToolsHTML({ prefix: 'cmp' }) }),   /* ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 */
       /* std128 W5 — 표준 Typography 크기칸 둘(그래프 _typoSize 선례 · 부위 이름 = 칸 위 field-label · 옛 슬라이더 쌍 걷음 · 숫자 칸 id = <p>-size-number 부품 계약 · 키 titleFont/rowFont 그대로) */
-      cellTypo ? sec('typography', cellTypo) : sec('typography', `${_typoSize('cmp-tfont', '제목', parseInt(d.titleFont) || 26, 12, 56)}${_typoSize('cmp-rfont', '내용', parseInt(d.rowFont) || 18, 10, 40)}`),
-      sec('fill', cellFill || colParts.map(x => x.fill).join('')),
+      cellTypo ? sec('typography', cellTypo) : sec('typography', `${_typoSize('cmp-tfont', '제목', parseInt(d.titleFont) || 26, 12, 56)}`),
+      sec('fill', cellFill),
+      /* C7 13320 — 칼럼마다 색 넷(헤더 배경·헤더 글자·배경·텍스트) = 비교표 칼럼에만 있는 손짠 칸 → Component(special 「Column Colors」 · 마크업·id cmp-cN*·배선 무변 · 자리만 · 칸 고름 땐 옛처럼 안 보임) */
+      sec('special', cellFill ? '' : colParts.map(x => x.fill).join(''), { title: 'Column Colors' }),
       // 옛 「강조 칼럼 (떠보이는 쪽)」 — 어느 칼럼을 띄울지 ＋ 얼마나
       sec('special', `${cellSection}
       <div class="prop-align-group" id="cmp-feat-group" style="display:flex;gap:4px;flex-wrap:wrap;">${featBtns}</div>

@@ -16,6 +16,7 @@ import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillHiddenOf, setF
 import { CVB_H_MIN, CVB_H_MAX } from '../blocks/card-limits.js';   // #cvb-h min/max = updateCanvasBlock 의 자
 
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout(C2)
+import { buildTypographySectionHtml } from './_typo-section.js';   // C7 13320 — 표준 Typography 공용(크기 칸만)
 import { positionHeadToolsHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
 
 // ② 카드 텍스트 입력칸 펼침 상태 — 블록별 «펼친 카드 인덱스» 집합.
@@ -119,6 +120,12 @@ function _cvbSelApply(block, ix, fn) {
   const r = window.updateCanvasBlock(block.id, { cards });
   if (r && r.ok === false) window.showToast?.(`카드 바꾸기 실패: ${r.message}`);
 }
+/* 색 칸(견본 + hex · _cvbSelColorRow 와 같은 칸) — 공용 칠 줄(fillSectionHTML colorHtml) 용 · id ${id}-pick/-hex 무변 */
+function _cvbSelField(id, label, val, { disabled = false, why = '' } = {}) {
+  const hex = val ? formatHex6(val) : '';
+  return `<div class="prop-color-field"${why ? ` title="${_escHtml(why)}"` : ''}><div class="prop-color-swatch" style="background:${val || 'transparent'}"><input type="color" id="${id}-pick" value="${parseHex6(val) || '#ffffff'}" aria-label="${label}"${disabled ? ' disabled' : ''}></div>
+        <input type="text" class="prop-color-hex" id="${id}-hex" value="${hex}" maxlength="7" aria-label="${label}"${val === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}${disabled ? ' disabled' : ''}></div>`;
+}
 function _cvbSelColorRow(id, label, val, { disabled = false, why = '' } = {}) {
   const hex = val ? formatHex6(val) : '';
   return `<div class="prop-color-row"${why ? ` title="${_escHtml(why)}"` : ''}>
@@ -153,7 +160,7 @@ function _showCvbCardSel(block, ix) {
       sec('typography', `<div class="cvb-text-area-dim" style="opacity:0.35;pointer-events:none;" title="글꼴·크기는 블럭 절 그대로(카드마다 안 쪼갬)">
       <div class="prop-row"><span class="prop-label">${scope === 'title' ? '제목 크기' : '설명 크기'}</span><input type="number" class="prop-number" id="cvbsel-size" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" disabled></div>
       </div>`),
-      sec('fill', _cvbSelColorRow('cvbsel-text', scope === 'title' ? '제목 색' : '설명 색', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy })),
+      sec('fill', fillSectionHTML({ prefix: 'cvbsel-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: _cvbSelField('cvbsel-text', scope === 'title' ? '제목 색' : '설명 색', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy }) })),   // C7 13320 — 손짠 색 줄 → 공용 칠 줄(칸 id cvbsel-text-pick/-hex·배선 무변)
       sec('stroke', `<div class="prop-row"><span class="prop-label">테두리</span><input type="number" class="prop-number" id="cvbsel-border-w" min="0" max="20" step="1" value="${bw ?? ''}"${bw === null ? ' placeholder="Mixed" data-empty="invalid"' : ''}></div>
       ${_cvbSelColorRow('cvbsel-border', '테두리 색', bc)}`),
       sec('special', `${_cvbSelColorRow('cvbsel-bg', '카드 배경', bg)}
@@ -403,6 +410,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `텍스트 <span class="cvb-c
           </button>
         </div>
       </div>   <!-- ★327(지디·탑 261201) — 이미지 모양 = Content 절(카드 목록 아래 · 옛 자리 Appearance 슬롯) · data-img-shape·id 무변 -->
+      <div class="cvb-text-area-dim" style="${_taDim}">${layoutSlotNumberHTML({ id: 'cvb-desc-number', label: '설명 크기', value: descSize, min: 10, max: 40 })}</div>   <!-- ★C7 13320·13073 T1 — 둘째 글 크기(설명) = Component · 숫자칸 id·범위·키 descSize 무변 -->
 `),
       /* ★표준 Layout(C2) — W/H = 부품 한 줄(+비율 사슬 기본 끔) · 옛 슬라이더(이미지 비율·아이콘 크기·오버레이 높이/너비·세로 위치·Gap·좌우패딩) 걷음 → 블럭 슬롯·간격·패딩(좌우만) · 숫자 칸 id·범위·저장 키 무변 */
       sec('size', `${layoutSizeRowHTML({ prefix: 'cvb', chain: { on: ratioLockOn(block, false) },
@@ -502,39 +510,17 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'cvb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'cvb' }) }),
+      /* ★C7 13320(현빈 · 지디) — Typography = 공용 buildTypographySectionHtml 를 «쓰는 칸만»(크기 하나 · 렌더러가 dataset titleSize 만 읽음) · 숫자칸 id cvb-title-number 그대로(공용 id <p>-size-number → 옛 id 로) · 슬라이더 줄·배선 걷음(std128 «슬라이더 0» · 키 무변) · 둘째 크기(설명) = Component Content 끝(13073 T1) */
       sec('typography', `
       <div class="cvb-text-area-dim" style="${_taDim}">
-      <div class="prop-row">
-        <span class="prop-label">제목 크기</span>
-        <input type="range" class="prop-slider" id="cvb-title-slider" min="12" max="80" step="1" value="${titleSize}">
-        <input type="number" class="prop-number" id="cvb-title-number" min="12" max="80" value="${titleSize}">
-      </div>
-      <div class="prop-row">
-        <span class="prop-label">설명 크기</span>
-        <input type="range" class="prop-slider" id="cvb-desc-slider" min="10" max="40" step="1" value="${descSize}">
-        <input type="number" class="prop-number" id="cvb-desc-number" min="10" max="40" value="${descSize}">
-      </div>
+      <span class="prop-field-label">제목</span>${buildTypographySectionHtml({
+        p: 'cvb-title', bare: true, size: titleSize, sizeMin: 12, sizeMax: 80,
+        showFont: false, showWeight: false, showStyleGroup: false,
+        showLetterSpacing: false, showLineHeight: false, showHighlight: false,
+        omitHidden: true,
+      }).replace('id="cvb-title-size-number"', 'id="cvb-title-number"')}
       </div>`),
       sec('fill', `
-      <div class="prop-color-row">
-        <span class="prop-label">라벨 배경</span>
-        <div class="prop-color-field">${/* B5(127) — colorFieldHTML 꼴(.prop-color-field > 견본 + 글 칸) · 글 칸이 그라데이션 글자도 받아(maxlength 없음 · colorFieldHTML 은 7 고정) 손 꼴 유지 · id·배선 무변 */ ''}
-        <div class="prop-color-swatch" id="cvb-text-bg-swatch" style="background:${(block.dataset.textBg || 'transparent').replace(/"/g, '&quot;')}" title="클릭해서 단색 선택">
-          <input type="color" id="cvb-text-bg-pick" value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBg || '') ? block.dataset.textBg : '#222222'}">
-        </div>
-        <input type="text" class="prop-color-hex" id="cvb-text-bg-raw" value="${_hexBox(block.dataset.textBg || '').replace(/"/g, '&quot;')}" placeholder="hex / rgba / linear-gradient(...)" title="${(block.dataset.textBg || '').replace(/"/g, '&quot;')}">
-        </div>
-      </div>
-      <div class="prop-color-row" title="상단 라벨(위쪽 라벨)만 별도 배경색. 비우면 '라벨 배경'을 그대로 사용.">
-        <span class="prop-label">상단 라벨 배경</span>
-        <div class="prop-color-field">
-        <div class="prop-color-swatch" id="cvb-text-bg-top-swatch" style="background:${(block.dataset.textBgTop || 'transparent').replace(/"/g, '&quot;')}">
-          <input type="color" id="cvb-text-bg-top-pick" value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBgTop || '') ? block.dataset.textBgTop : '#ffffff'}">
-        </div>
-        <input type="text" class="prop-color-hex" id="cvb-text-bg-top-raw" value="${_hexBox(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}" placeholder="상속" title="${(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}">
-        </div>
-        <button class="prop-align-btn prop-align-btn--aux" id="cvb-text-bg-top-clear" title="해제(상속)">✕</button>
-      </div>
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="card-overlay">   <!-- 표준 Fill F5-2c — 어둠 그라데이션(프리셋·강도·시작 위치) = 슬롯 -->
       <div class="prop-row">   <!-- S17-2: --wide 걷음(끝 칸까지 28 넘침) · 칩 = 공용 칩 묶음(S17 줄어듦) -->
         <span class="prop-label">그라데이션</span>
@@ -576,6 +562,28 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
         <button class="prop-align-btn prop-align-btn--aux${isIconBgTransparent ? ' active' : ''}" id="cvb-iconbg-transparent-btn">투명</button>
       </div>
 ` : ''), { headTools: fillHeadToolsHTML({ prefix: 'cvb-textbg-fill', on: !isTextBgTransparent }) }),   // 표준 Fill F5-2c — 글 영역 배경 없음이면 머리 ＋
+      /* C7 13320(현빈 · 지디 · 탑) — «라벨 배경»·«상단 라벨 배경» = 카드 블럭에만 있는 손짠 칸 → Component(special 「Label」 · 마크업·id cvb-text-bg-*·배선 무변 · 자리만) · Fill = 공용 칠 줄(글 영역 배경)만 */
+      sec('special', `
+      <div class="prop-color-row">
+        <span class="prop-label">라벨 배경</span>
+        <div class="prop-color-field">${/* B5(127) — colorFieldHTML 꼴(.prop-color-field > 견본 + 글 칸) · 글 칸이 그라데이션 글자도 받아(maxlength 없음 · colorFieldHTML 은 7 고정) 손 꼴 유지 · id·배선 무변 */ ''}
+        <div class="prop-color-swatch" id="cvb-text-bg-swatch" style="background:${(block.dataset.textBg || 'transparent').replace(/"/g, '&quot;')}" title="클릭해서 단색 선택">
+          <input type="color" id="cvb-text-bg-pick" value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBg || '') ? block.dataset.textBg : '#222222'}">
+        </div>
+        <input type="text" class="prop-color-hex" id="cvb-text-bg-raw" value="${_hexBox(block.dataset.textBg || '').replace(/"/g, '&quot;')}" placeholder="hex / rgba / linear-gradient(...)" title="${(block.dataset.textBg || '').replace(/"/g, '&quot;')}">
+        </div>
+      </div>
+      <div class="prop-color-row" title="상단 라벨(위쪽 라벨)만 별도 배경색. 비우면 '라벨 배경'을 그대로 사용.">
+        <span class="prop-label">상단 라벨 배경</span>
+        <div class="prop-color-field">
+        <div class="prop-color-swatch" id="cvb-text-bg-top-swatch" style="background:${(block.dataset.textBgTop || 'transparent').replace(/"/g, '&quot;')}">
+          <input type="color" id="cvb-text-bg-top-pick" value="${/^#[0-9a-fA-F]{6}$/.test(block.dataset.textBgTop || '') ? block.dataset.textBgTop : '#ffffff'}">
+        </div>
+        <input type="text" class="prop-color-hex" id="cvb-text-bg-top-raw" value="${_hexBox(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}" placeholder="상속" title="${(block.dataset.textBgTop || '').replace(/"/g, '&quot;')}">
+        </div>
+        <button class="prop-align-btn prop-align-btn--aux" id="cvb-text-bg-top-clear" title="해제(상속)">✕</button>
+      </div>
+`, { title: 'Label' }),
       /* 공용 S14(RPQA-G1-BUBBLE-01) — 제목/설명 색 = 글 부위 색 둘 → Fill 밖 «Selection Colors»(칸 꼴·id·배선 그대로 · 숨김 모드 흐림 = 옛 글 영역 묶음과 같은 _taDim) */
       sec('selection', selectionColorsSectionHTML([
         { label: '제목 색', html: window.colorFieldHTML({ idPrefix: 'cvb-title-color', hex: titleColor, alpha: false, ids: { color: 'cvb-title-color-pick', hex: 'cvb-title-color-hex' }, gradientCss: /^#[0-9a-f]{6}$/i.test(titleColor) ? '' : titleColor }) },
@@ -1145,30 +1153,24 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   bindTextColor('cvb-desc-color-pick',  'cvb-desc-color-hex',  'descColor');
 
   // ── 제목 크기 ────────────────────────────────────────────────────────────────
-  const titleSlider = document.getElementById('cvb-title-slider');
   const titleNumber = document.getElementById('cvb-title-number');
   const applyTitleSize = v => {
     v = Math.min(80, Math.max(12, v));
     block.dataset.titleSize = v;
     window.renderCanvas(block);
-    titleSlider.value = v; titleNumber.value = v;
+    titleNumber.value = v;
   };
-  titleSlider.addEventListener('input',  () => applyTitleSize(parseInt(titleSlider.value)));
-  titleNumber.addEventListener('change', () => { applyTitleSize(parseInt(titleNumber.value)); window.pushHistory?.(); });
-  titleSlider.addEventListener('change', () => window.pushHistory?.());
+  titleNumber.addEventListener('change', () => { applyTitleSize(parseInt(titleNumber.value)); window.pushHistory?.(); });   // C7 13320 — 슬라이더 걷음(숫자칸 · 키 titleSize 무변)
 
   // ── 설명 크기 ────────────────────────────────────────────────────────────────
-  const descSlider = document.getElementById('cvb-desc-slider');
   const descNumber = document.getElementById('cvb-desc-number');
   const applyDescSize = v => {
     v = Math.min(40, Math.max(10, v));
     block.dataset.descSize = v;
     window.renderCanvas(block);
-    descSlider.value = v; descNumber.value = v;
+    descNumber.value = v;
   };
-  descSlider.addEventListener('input',  () => applyDescSize(parseInt(descSlider.value)));
-  descNumber.addEventListener('change', () => { applyDescSize(parseInt(descNumber.value)); window.pushHistory?.(); });
-  descSlider.addEventListener('change', () => window.pushHistory?.());
+  descNumber?.addEventListener('change', () => { applyDescSize(parseInt(descNumber.value)); window.pushHistory?.(); });   // C7 13320 — 둘째 크기 = Component Content · 슬라이더 걷음(키 descSize 무변)
 
   // ── 텍스트 세로위치 (px, 기존 padding 위에 가산) ─────────────────────────────
   wireLayoutSection({ w: { numberId: 'cvb-tvoffset-number', max: 100, apply: cvbSet('textVOffset') } });
