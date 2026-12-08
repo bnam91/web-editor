@@ -2299,24 +2299,25 @@ const _grdUnset = () => null;
  *   사슬 단추 = 글자 패딩 「좌우 연동」과 같은 부품(.prop-chain-btn · prop-text-template.js). 다시 묶으면 위 값으로.
  *   SVG 는 그리드 패널 아이콘 규격(선끝 round · 잉크 1.5px — grid-panel-icon-spec A2·A3)을 따른다: 이 패널 안이라 글 패딩 사슬(1.3)과 굵기가 다르다. */
 const _GRD_PAD_KEYS = ['t', 'r', 'b', 'l'];
+/* ★② U6(탑 S0-3 · 대성) — 옛 그리드 전용 줄 = data-lay-noslide(공용 «슬라이드 모드» 가 슬라이더 안 붙임 · closest) · 표지만 · S0 전 효과 0 */
 function _grdPadRowsHtml(pre, label, pad, sides, placeholder) {
   const chain = `<button type="button" class="prop-chain-btn${sides ? '' : ' active'}" id="${pre}-pad-chain" title="${sides ? '네 변을 한 값으로 묶기' : '변마다 따로 정하기'}">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="0.75" y="3.75" width="3.75" height="4.5" rx="1.875"/><rect x="7.5" y="3.75" width="3.75" height="4.5" rx="1.875"/>${sides ? '<line x1="5.2" y1="4.8" x2="6.8" y2="7.2"/>' : '<line x1="4.5" y1="6" x2="7.5" y2="6"/>'}</svg>
           </button>`;
   if (!sides) return `
-        <div class="prop-row">
+        <div class="prop-row" data-lay-noslide>
           <span class="prop-label">${label}</span>
           <input type="number" class="prop-number" id="${pre}-padding" min="0" max="200" placeholder="${placeholder}" value="${pad}">
           ${chain}
         </div>`;
   const n = (i, ko) => `<input type="number" class="prop-number" id="${pre}-pad-${_GRD_PAD_KEYS[i]}" min="0" max="200" aria-label="${ko} 여백" value="${sides[i]}">`;
   return `
-        <div class="prop-row">
+        <div class="prop-row" data-lay-noslide>
           <span class="prop-label">위·아래</span>
           ${n(0, '위')}${n(2, '아래')}
           ${chain}
         </div>
-        <div class="prop-row">
+        <div class="prop-row" data-lay-noslide>
           <span class="prop-label">왼·오른</span>
           ${n(3, '왼쪽')}${n(1, '오른쪽')}
         </div>`;
@@ -2804,7 +2805,7 @@ function _grdFoldHeadHtml(id, name, value, open) {
 function _grdPickerHeadHtml(nCols, nRows, open) {
   const num = (id, lbl, v, min, max) => `<div class="prop-icon-input" data-part="number"><span class="prop-xy-label">${lbl}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${v}" aria-label="${lbl}"></div>`;
   return `
-      <div class="ui-layout" data-part="layout"><div class="ui-s2-main prop-row">
+      <div class="ui-layout" data-part="layout" data-lay-noslide><div class="ui-s2-main prop-row">
         <div class="ui-s2-cell"><span>Grid picker</span>${num('grd-cols-number', '열', nCols, MIN_COLS, MAX_COLS)}</div>
         <div class="ui-s2-cell"><span>&#8203;</span>${num('grd-rows-number', '행', nRows, MIN_ROWS, MAX_ROWS)}</div>
         <button type="button" class="prop-chain-btn" id="grd-size-toggle" data-part="end-slot" aria-expanded="${open}" title="${open ? '접기' : '펼치기'}">${open ? _GRD_FOLD_UP : _GRD_FOLD_DN}</button>
@@ -2829,7 +2830,7 @@ function _rowHeightHtml(rows, block) {
   const items = rows.map((r, ri) => `
       <div class="grd-rowh-item-row" style="display:flex;align-items:center;gap:6px;">
         <span class="prop-sublabel" style="width:40px;font-size:11px;color:#888;">행 ${ri + 1}</span>
-        <input type="number" class="prop-number grd-row-h-item" data-ri="${ri}" min="0" max="${gridRowFullH(block, ROW_H_MAX)}"
+        <input type="number" class="prop-number grd-row-h-item" data-lay-noslide data-ri="${ri}" min="0" max="${gridRowFullH(block, ROW_H_MAX)}"
                placeholder="${r.height === 'auto' ? _nowH(ri) : 'Hug'}" value="${r.height === 'auto' ? '' : gridRowFullH(block, r.height)}" style="width:70px;">
       </div>`).join('');
   return `
