@@ -62,13 +62,17 @@ async function pickFrame(page, s) {
 async function pickHost(page, s) {   // 9470 ① 첫 클릭 = 그리드(빈 칸 B)
   const k = await cellAt(page, s.host, 0, 1);
   await page.mouse.click(k.cx, k.cy); await frames2(page);
-  expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected') && window._activeFrame?.id === h, s.host), '[전제] 첫 클릭 = 그리드 호스트').toBe(true);
+  const got = await page.evaluate(() => ({ active: window._activeFrame?.id || null, cell: window._activeFrame?.dataset?.gridCell === 'true', sel: [...document.querySelectorAll('#canvas .selected')].map((e) => e.id).filter(Boolean) }));
+  expect(got.active === s.host && got.sel.includes(s.host), `[전제] 첫 클릭 = 그리드 호스트 · 고른 것 ${JSON.stringify(got)}`).toBe(true);
 }
+/* 판61 차림 고침: P1 은 호스트 표 뒤 호스트가 이미 골라진 채라 pickHost 의 같은 점 클릭이 «둘째 클릭 = 칸»이 돼 [전제]에서 섰다 → 호스트가 이미 골라져 있으면 첫 클릭 건너뜀(누름 점 그대로 = 칸 B 가운데) */
 async function pickCell(page, s) {   // 호스트 고른 채 둘째 클릭 = 칸 B
-  await pickHost(page, s);
+  const hostOn = await page.evaluate((h) => window._activeFrame?.id === h && document.getElementById(h).classList.contains('selected'), s.host);
+  if (!hostOn) await pickHost(page, s);
   const k = await cellAt(page, s.host, 0, 1);
   await page.mouse.click(k.cx, k.cy); await frames2(page);
-  expect(await page.evaluate((id) => window._activeFrame?.id === id, k.id), '[전제] 둘째 클릭 = 칸').toBe(true);
+  const got = await page.evaluate(() => window._activeFrame?.id || null);
+  expect(got, `[전제] 둘째 클릭 = 칸 B · 고른 것 ${got}`).toBe(k.id);
 }
 const SHARED = ['appearance', 'fill', 'stroke', 'effects'];
 const byKey = (row, k) => row.design.secs.find((x) => x.key.split(' ').includes(k));
