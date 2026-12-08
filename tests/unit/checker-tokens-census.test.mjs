@@ -207,7 +207,10 @@ test('C4b 톤 속성 이름 — CSS 선택자와 JS 가 거는 dataset 이 «같
   const secName = 'sec-checker-tone';   // 옛 섹션 라디오 이름 — 프레임 라디오가 이 글자를 다시 쓰지 않게만 본다
   /* 1120b A5(현빈 261120) — 에셋은 라디오 → 토글 체크박스(그룹 없음 ⇒ 섞일 name 이 없다) */
   /* ★기대 바뀜(현빈 261123 «온/오프 = 체크» · 태양 §2c) — 마크업은 checkHTML 이 찍는다(input type=checkbox) */
-  assert.match(ajs, /<button type="button" class="prop-action-btn [^"]*" id="asset-checker-tone-on"[^>]*aria-pressed=/, '에셋 «체커 어둡게» 단추가 없다(366 F 라 12354 — 체크 → 단추 · 꼴만 바꿈 · 뜻 무변)');
+  /* ★기대 바뀜(C7 ④ · 현빈 13121 «프레임·섹션·에셋 같게» · 8910 fill_v1.17) — 단추 → [체커 | 체크 배경으로 두기] 줄 끝 톤 엔드슬롯(checkerToneEndSlotHTML · aria-pressed) · id·키 무변 */
+  const fsrc = fs.readFileSync(path.join(ROOT, 'js', 'props', '_fill-section.js'), 'utf8');
+  assert.match(fsrc, /export function checkerToneEndSlotHTML\(\{ id, dark, title \}\) \{\s*return `<button type="button" class="prop-chain-btn[^`]*id="\$\{id\}" data-part="end-slot" aria-pressed=/, '톤 엔드슬롯 부품(단추 · aria-pressed)이 없다');
+  assert.match(ajs, /checkerToneEndSlotHTML\(\{ id: 'asset-checker-tone-on'/, '에셋 «체커 어둡게» 엔드슬롯이 없다');
   assert.doesNotMatch(ajs, /name="[^"]*" id="asset-checker-tone-on"/, '에셋 체커 톤이 다시 라디오가 됐다');
   /* 프레임(FRAME-BG-CHECKER-OPTIONS-01) — 같은 글자 대조 · 라디오 name 이 섹션·에셋과 다르다 */
   const fjs = fs.readFileSync(path.join(ROOT, 'js', 'props', 'prop-frame.js'), 'utf8');
@@ -215,8 +218,11 @@ test('C4b 톤 속성 이름 — CSS 선택자와 JS 가 거는 dataset 이 «같
   assert.ok(fm, "js/props/prop-frame.js 에 ss.dataset.<이름> = 'dark' 가 없다 — 프레임 켜는 문이 사라졌다");
   assert.equal(`.frame-block[data-${fm[1].replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="dark"]`, FRAME_TONE_SEL);
   assert.ok(stripCss(fs.readFileSync(path.join(ROOT, TOKEN_HOME), 'utf8')).includes(FRAME_TONE_SEL), '정본 CSS 에 프레임 톤 선택자가 없다');
+  /* ★기대 바뀜(C7 ④ · 현빈 13121) — 프레임 톤 라디오 켬/끔 → 같은 톤 엔드슬롯 하나(켬 = dark · 끔 = 키 지움 · 뜻 무변) ⇒ 그룹 name 없음(섞일 name 0) */
+  assert.match(fjs, /checkerToneEndSlotHTML\(\{ id: 'ss-checker-tone-on'/, '프레임 «체커 어둡게» 엔드슬롯이 없다');
   const frameName = nameOf(fjs, 'ss-checker-tone-on');
-  assert.ok(frameName && frameName !== secName, `프레임 라디오 name(${frameName})이 없거나 옛 섹션 이름과 같다(에셋은 1120b A5 · 섹션은 PRS-04 부터 단추)`);
+  assert.ok(!frameName || frameName !== secName, `프레임 톤 name(${frameName})이 옛 섹션 이름과 같다`);
+  assert.doesNotMatch(fjs, /id="ss-checker-tone-off"/, '프레임 톤이 다시 켬/끔 라디오 둘이 됐다');
   // ⛔전역 토글이 되살아나면 빨강 — 명부를 둘로 두지 않는다(2026-10-06 지디).
   for (const rel of ['js/checker-tokens.js', 'js/props/prop-page.js']) {
     const src = stripJs(fs.readFileSync(path.join(ROOT, rel), 'utf8'));

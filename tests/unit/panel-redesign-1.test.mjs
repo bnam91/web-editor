@@ -185,8 +185,9 @@ test('R9 Stroke 머리 = 단추꼴 label 안 체크박스 + ＋/− 그림 · Ef
   assert.match(on, /<label class="prop-chain-btn prop-sec-add"[^>]*>\s*<input type="checkbox" id="txt-stroke-on"\s+aria-label="Stroke">\s*<svg class="prop-sec-add-plus"[\s\S]*?<svg class="prop-sec-add-minus"/);
   assert.doesNotMatch(on, /id="txt-stroke-section"[\s\S]*?prop-toggle-track[\s\S]*?id="txt-stroke-section-body"/, '★Stroke 머리에 옛 켜기 토글이 남았다');
   /* ★기대 바뀜(시안 v10 · 현빈 GO 261120) — Effects ＋ = 22 단추 + 종류 메뉴(.fp-menu-item) · 고르개 아님 */
-  assert.match(on, /<button type="button" class="prop-chain-btn prop-fx-add-btn" id="txt-fx-add-btn"[^>]*aria-haspopup="menu"[^>]*>[\s\S]*?<div class="prop-fx-menu" id="txt-fx-menu" role="menu" hidden><button type="button" class="fp-menu-item" role="menuitem" data-fx="/);
-  assert.doesNotMatch(on, /id="txt-fx-add"/);
+  /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5) — 머리 [+]·메뉴 0 → 펼친 몸 맨 위 고르개 #txt-fx-add(첫 칸 «+ 효과 추가…») */
+  assert.doesNotMatch(on, /id="txt-fx-add-btn"|id="txt-fx-menu"/, '★Effects 머리 [+]·메뉴가 남았다');
+  assert.match(on, /id="txt-fx-section-body"[^>]*>\s*<select class="prop-select" id="txt-fx-add" style="width:100%"[^>]*>\s*<option value="">\+ /, '★Effects 몸 맨 위 = 효과 고르개');
   const props = css('css/editor-props.css');
   /* ★기대 바뀜(:has 는 주어 겹에만 · 대성 성능 · 지디 261125) — 같은 뜻을 형제 결합자로: 위 174 가 «input 이 svg 앞» 을 잠근다(~ 의 전제) */
   assert.match(props, /\.prop-sec-add > input:checked ~ \.prop-sec-add-plus,\s*\.prop-sec-add > input:not\(:checked\) ~ \.prop-sec-add-minus\s*\{\s*display:\s*none/);
