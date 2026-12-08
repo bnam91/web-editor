@@ -454,7 +454,7 @@ export function showAssetProperties(ab) {
       window.frameGridFitAsset?.(ab, h / w);   // 현빈 13038 81 — 칸 안 에셋이면 칸 안 너비 × 그 프리셋 비율(칸 밖 = 아무것도 안 함)
       /* 88 — 패널 Size = 칸 안에 그려진 크기 · 지디 0e6d6d1b0 ②: 숨은 칸·접힌 섹션·lazy 안 그림이면 offset 0 → 높이 0px 저장 막음(C26 덧 ① 같은 구멍) */
       if (!isLogo && !isA4 && ab.offsetWidth > 0 && ab.offsetHeight > 0 && window.isFrameGridCell?.(ab.parentElement?.closest('.frame-block'))) {
-        wSlider.value = wNumber.value = ab.offsetWidth; ab.dataset.baseHeight = ab.offsetHeight; applyH(ab.offsetHeight); }
+        wNumber.value = ab.offsetWidth; ab.dataset.baseHeight = ab.offsetHeight; applyH(ab.offsetHeight); }
       window.pushHistory();
       if (hadCollab || isLogoBlock(ab) !== wasLogo) showAssetProperties(ab);   // Collab 절을 «꺼짐»으로 · 124 ⓒ Logo 들고 남 = 절 보임/숨김 다시 그림(있는 갱신 함수)
     });
