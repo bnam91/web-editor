@@ -1275,6 +1275,18 @@ function _renderAutoPanel(ss) {
       window.ensureHistoryCheckpoint?.('그리드 높이 전'); delete ss.dataset.height; window.applyFrameGrid?.(ss); window.pushHistory?.('그리드 높이'); };
     _gHNum.addEventListener('change', _clearH, true); _gHNum.addEventListener('input', _clearH, true);
   }
+  /* PARITY 36(미카사 131 · 옛 그리드 prop-grid.js:3304·3333 · grid-block.js:766 «비우면 100%») — 그리드 호스트 폭 칸 비우고 Enter/blur = data-width 걷고 100%(새로 넣은 호스트와 같은 꼴 · 새 키 0)
+     KN4 와 같은 꼴(빈 값 뜻 선언 data-empty="auto" · capture 로 표준 배선의 «빈 칸 = 옛 값 되돌림» 앞에서 먹음) · 패딩 제외 켬이면 그 폭식으로 다시 */
+  const _gWNum = window.isFrameGridHost?.(ss) ? document.getElementById('ss-width-num') : null;
+  if (_gWNum) {
+    _gWNum.dataset.empty = 'auto'; _gWNum.placeholder = '100%';
+    const _clearW = (e) => { if (_gWNum.value.trim() !== '') return; e.stopImmediatePropagation();
+      if (e.type !== 'change' || ss.dataset.width === undefined) return;
+      window.ensureHistoryCheckpoint?.('그리드 폭 전'); delete ss.dataset.width; ss.style.width = '100%'; ss.style.margin = ''; ss.style.alignSelf = '';
+      if (ss.dataset.fullBleed === 'true') applyBlockFullBleed(ss);
+      window.applyFrameGrid?.(ss); window.pushHistory?.('그리드 폭'); showFrameProperties(ss); };
+    _gWNum.addEventListener('change', _clearW, true); _gWNum.addEventListener('input', _clearW, true);
+  }
 
   // 패딩 제외 (full-bleed) — 기본 «끔». 끄면 흔적만 지우고 제 폭을 되살린다.
   document.getElementById('ss-grid-bbg-off-self')?.addEventListener('click', () => {   // 지디 105 리뷰 2차 ③ — 감싼 틀 패널의 끄는 문
