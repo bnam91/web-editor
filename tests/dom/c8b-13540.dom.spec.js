@@ -172,20 +172,32 @@ const near = (a, b, t = 2) => Math.abs(a - b) <= t;
 const flowOk = (g, k) => g.fl + g.fr <= 2 || (k === 'l' ? near(g.fl, 0) : k === 'r' ? near(g.fr, 0) : near(g.fl, g.fr));   // 부모보다 넓거나 꽉 찬 블럭(에셋 풀폭 fl=fr=-32 실측) = 옮길 틈 없음 → 어느 쪽이든 그 자리
 const floatOk = (g, k) => ({ l: near(g.pl, 0), r: near(g.pr, 0), c: near(g.pl, g.pr), t: near(g.pt, 0), b: near(g.pb, 0), m: near(g.pt, g.pb) })[k];
 const alignBtnOf = (page, row, k) => page.locator(`#panel-right .prop-section[data-sec="position"] [data-float-align-row${row}] [data-float-align="${k}"]`).first();
+/* 정렬 누름이 바꿀 수 있는 것 전부(한 줄 글) — 자리(섹션 기준 레이아웃 px) · 블럭~섹션 길의 text-align·align-self·justify-content·margin 좌우 · data-align · 글 칸 text-align */
+const look = (page) => page.evaluate(() => {
+  const b = document.getElementById('c8b'); if (!b) return '';
+  const sec = b.closest('.section-block'), z = sec.getBoundingClientRect().width / sec.offsetWidth, r = b.getBoundingClientRect(), s = sec.getBoundingClientRect();
+  const chain = []; for (let e = b; e && e !== sec; e = e.parentElement) { const c = getComputedStyle(e); chain.push([c.textAlign, c.alignSelf, c.justifyContent, e.style.marginLeft, e.style.marginRight, e.dataset.align ?? ''].join(',')); }
+  const t = b.querySelector('[contenteditable], .tb-h1, .tb-h2, .tb-h3, .tb-body, .tb-caption, .tb-label, .tb-bullet, .tb-liner, .tb-bubble, .tb-qt-line');
+  return JSON.stringify({ x: Math.round((r.left - s.left) / z), ta: t ? getComputedStyle(t).textAlign : null, chain });
+});
 const cmdZ = async (page) => { await unfocus(page); await page.keyboard.press('Meta+z'); };
 
 for (const [name, make, cls] of FLOW_ALIGN_TYPES) {
   test(`A1 13547 ${name} 흐름 — Position 정렬 l·c·r = 부모 기준 자리만 · IAL 그대로 끔 · ⌘Z 한 번`, async ({ page }) => {
     const errs = await scene(page, make, cls, '#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"]');
     for (const k of ['r', 'c', 'l']) {
-      const g0 = await geo(page);
+      const g0 = await geo(page), l0 = await look(page);
       expect([g0.ov, g0.ialOn], `[전제] ${k} 앞 흐름(IAL 끔)`).toEqual([false, false]);
       await expect(alignBtnOf(page, '^="flow"', k), `[전제] 흐름 정렬 ${k} 산 단추`).toBeEnabled();
       await alignBtnOf(page, '^="flow"', k).click();
       await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, ialOn: g.ialOn, at: flowOk(g, k), fl: g.fl, fr: g.fr }; }, { message: `★${name} ${k} 누름 = IAL 그대로 끔 + 부모 기준 ${k} 자리(13547)` }).toEqual(expect.objectContaining({ ov: false, ialOn: false, at: true }));
-      if (near((await geo(page)).x, g0.x, 1)) continue;   // 이미 그 자리 = 바뀐 것 없음 → 이력 칸 없음(⌘Z 가 앞 칸을 되돌림) · ⌘Z 는 바뀐 누름만
+      /* ★미카사 9cb66a7b9 실앱(탑 덧): 흐름 글은 자리 무변 · 글자 정렬(사슬)만 바뀌고 이력 0 → 옛 «자리 같으면 건너뜀»은 헛초록. 바뀐 것 = 자리·글자 정렬·align-self·정렬 키 무엇이든 → ⌘Z 한 번 = 그 앞 꼴 그대로 */
+      await expect.poll(() => look(page), { message: `[전제] ${k} 누름 반영(틀 넘김)` }).not.toBe('');
+      const l1 = await look(page);
+      if (l1 === l0) continue;   // 정말 아무것도 안 바뀐 누름(이미 그 자리·그 정렬) = 이력 칸 없음 → ⌘Z 안 누름
       await cmdZ(page);
-      await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, x: near(g.x, g0.x, 1) }; }, { message: `★${name} ${k} ⌘Z 한 번 = 누르기 전 자리(${g0.x})` }).toEqual({ ov: false, x: true });
+      await expect.poll(() => look(page), { message: `★${name} ${k} ⌘Z 한 번 = 바뀐 것(자리·글자 정렬·align-self·키)을 누르기 전으로 — 지금 바뀐 것: ${l1}` }).toBe(l0);
+      await expect.poll(() => geo(page).then((g) => g.ov), { message: `★${name} ${k} ⌘Z 뒤 흐름 그대로` }).toBe(false);
     }
     expect(errs, errs.join(' | ')).toEqual([]);
   });
