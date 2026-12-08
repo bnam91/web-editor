@@ -4,6 +4,7 @@
  *   F1 툴바 새 그리드 → 피커 2×2 진짜 클릭 = 두 행 높이 같음 · 둘 다 222
  *   F2 같은 길 피커 3×3 = 세 행 다 222
  *   F3 칸 진짜 클릭 고름 → 툴바 Text ▸ Body 진짜 클릭 = 칸 안 새 글 24px
+ *   F3b 칸 안 «글» 진짜 클릭 고른 채(칸 고름 아님) → 툴바 Body = 새 글이 칸 안이면 24px · 칸 밖이면 그 자리 크기 기록만(지디 확인 · 대성 덧)
  *   F4 칸 안 글 진짜 클릭 고름 → 진짜 키 1·2·3 = 36 / 32 / 28
  *   F5 [지킴] 칸 밖 섹션 글 1·2·3 = 104 / 72 / 52(지금 크기 그대로)
  *   F6 [지킴] 칸 안 글을 레이어 진짜 끌기로 칸 밖(섹션)으로 꺼냄 = 크기 꺼내기 전 그대로(덮지 않음)
@@ -65,6 +66,29 @@ test('F3 칸 진짜 클릭 고름 → 툴바 Text ▸ Body 진짜 클릭 = 칸 �
   const nid = await page.evaluate(({ id, before }) => { const n = [...document.getElementById(id).querySelectorAll('.text-block')].find((t) => !before.includes(t.id)); if (n && !n.id) n.id = 'tNew'; return n ? n.id : null; }, { id: k.id, before });
   expect(nid, '[전제] 새 글 = 칸 안').toBeTruthy();
   expect(await fs(page, nid), 'F3 칸 안 Body').toBe(24);
+  expect(s.errs).toEqual([]);
+});
+
+/* F3b(지디 확인 · 대성 덧) — 칸 안 «글» 고른 채(칸 고름 아님) 툴바 Body = 새 글이 칸 안이면 24px · 칸 밖으로 가면 그 자리 크기 = 기록만(단언 0) */
+test('F3b 칸 안 글 진짜 클릭 고른 채 → 툴바 Text ▸ Body 진짜 클릭 = 새 글 칸 안이면 24px(칸 밖이면 기록만)', async ({ page }) => {
+  const s = await freshGrid(page);
+  const t = await page.evaluate((host) => { const c = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '0' && x.dataset.gc === '0'); const tb = c.querySelector('.text-block'); if (!tb) return null; tb.id = tb.id || 'tPh'; return tb.id; }, s.host);
+  expect(t, '[전제] 칸(0·0) 안 글(새 그리드 자리 글)').toBeTruthy();
+  const r = await waitStableRect(page, '#' + t);
+  for (let i = 0; i < 2; i++) {   // 그리드 골라진 채 → 칸 안 글 진짜 클릭(9470 ① · 둘째까지)
+    if (await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), t)) break;
+    await page.mouse.click(r.cx, r.cy); await frames2(page);
+  }
+  expect(await page.evaluate((id) => ({ sel: document.getElementById(id).classList.contains('selected'), editing: !!document.querySelector('.text-block.editing') }), t), '[전제] 칸 안 글 고름(편집 아님)').toEqual({ sel: true, editing: false });
+  const before = await page.evaluate(() => [...document.querySelectorAll('#canvas .text-block')].map((e) => e.id || (e.id = 'old_' + Math.random().toString(36).slice(2, 7))));
+  await page.locator('#fp-text-dropdown .fp-dropdown-trigger').click(); await frames2(page);
+  await page.locator('#fp-text-menu .fp-menu-item', { hasText: /^Body$/ }).click(); await frames2(page);
+  const n = await page.evaluate((before) => { const e = [...document.querySelectorAll('#canvas .text-block')].find((x) => !before.includes(x.id)); if (!e) return null; e.id = e.id || 'tNew3b'; const k = e.closest('[data-grid-cell="true"]'); return { id: e.id, inCell: !!k, cell: k?.id || null }; }, before);
+  expect(n, '[전제] 새 글 생김').toBeTruthy();
+  const size = await fs(page, n.id);
+  console.log('F3B ' + JSON.stringify({ ...n, size }));
+  test.info().annotations.push({ type: 'F3b 자리·크기', description: JSON.stringify({ ...n, size }) });
+  if (n.inCell) expect(size, 'F3b 칸 안 새 Body').toBe(24);
   expect(s.errs).toEqual([]);
 });
 
