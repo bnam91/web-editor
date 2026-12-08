@@ -3,7 +3,7 @@
  *   D1 글 스티커 그림자(prop-sticker.js:382 · stk-t-sh-*) = 효과 줄 껍데기 안 · 칸 id 그대로 · X 바꾸면 글 text-shadow 바뀜
  *   D2 글로우 스티커(prop-sticker-glow.js · stk-glow-*) = 효과 줄 껍데기 안 · 칸 id 그대로 · 세기 바꾸면 그림(feFuncA slope) 바뀜
  *   D3 슬라이드 칸 그림자 select(prop-slide.js:54 · #sld-cell-shadow) = 효과 줄 껍데기 안 · 바꾸면 칸 box-shadow 바뀜
- *   D4 글 그림자 색 칸(prop-text-template.js:399 · txt-shadow-color/-hex/-alpha) = colorFieldHTML 꼴(견본·hex·알파 — 공용 window.colorFieldHTML 산출과 태그·class·id·aria(알파 «Opacity») 같음 · 값·style 뺌)
+ *   D4 글 그림자 색 칸(prop-text-template.js:399 · txt-shadow-color/-hex/-alpha) = colorFieldHTML 꼴(견본·hex·알파 — 공용 window.colorFieldHTML 산출(옛 id 그대로 = ids { color: txt-shadow-color · hex: txt-shadow-color-hex })과 태그·class·id·aria(알파 «Opacity») 같음 · 값·style 뺌)
  *      · hex 바꾸면 글 text-shadow 색 바뀜
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/c8-fx-shell-rpqa.dom.spec.js */
 const { test, expect } = require('@playwright/test');
@@ -72,7 +72,7 @@ test('D4 글 그림자 색 칸 = colorFieldHTML 꼴 · hex 바꾸면 text-shadow
   await page.waitForFunction(() => !!document.getElementById('txt-shadow-color-hex'), null, { timeout: 10000 });
   const r = await page.evaluate(() => {
     const live = document.getElementById('txt-shadow-color-hex').closest('.prop-color-field');
-    const t = document.createElement('div'); t.innerHTML = window.colorFieldHTML({ idPrefix: 'txt-shadow-color', hex: '#000000', alpha: 50, label: document.getElementById('txt-shadow-color-hex').getAttribute('aria-label') || 'Color' });
+    const t = document.createElement('div'); t.innerHTML = window.colorFieldHTML({ idPrefix: 'txt-shadow-color', ids: { color: 'txt-shadow-color', hex: 'txt-shadow-color-hex' }, hex: '#000000', alpha: 50, label: document.getElementById('txt-shadow-color-hex').getAttribute('aria-label') || 'Color' });
     const sig = (root) => [root, ...root.querySelectorAll('*')].map((e) => e.tagName + '.' + [...e.classList].sort().join('.') + '#' + (e.id || '') + '[' + [...e.attributes].map((a) => a.name).filter((n) => !['value', 'style', 'class', 'id'].includes(n)).sort().join(',') + ']' + (e.classList.contains('prop-color-alpha-input') ? '{' + e.getAttribute('aria-label') + '}' : ''));
     return { live: sig(live), ref: sig(t.querySelector('.prop-color-field')) };
   });
