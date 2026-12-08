@@ -17,12 +17,14 @@ const _appIcon = (d) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="n
 const APP_EYE_ICON = _appIcon('<path d="M1 6s2-3.5 5-3.5S11 6 11 6 9 9.5 6 9.5 1 6 1 6z"/><circle cx="6" cy="6" r="1.4"/>');
 const APP_OP_ICON = _appIcon('<rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 10.5 10.5 1.5"/>');
 const APP_RADIUS_ICON = _appIcon('<path d="M1.5 10.5V6a4.5 4.5 0 0 1 4.5-4.5h4.5"/>');
+/* 362(현빈 11941·11958) — 모서리 칸 아이콘 = 자리마다 돌림(╭ 0 · ╮ 90 · ╯ 180 · ╰ 270 · Figma UI3) */
+const _APP_CORNER_ICON = (deg) => (deg ? _appIcon(`<path transform="rotate(${deg} 6 6)" d="M1.5 10.5V6a4.5 4.5 0 0 1 4.5-4.5h4.5"/>`) : APP_RADIUS_ICON);
 const APP_CORNERS_ICON = _appIcon('<path d="M1.5 4.5V2.5a1 1 0 0 1 1-1h2M7.5 1.5h2a1 1 0 0 1 1 1v2M10.5 7.5v2a1 1 0 0 1-1 1h-2M4.5 10.5h-2a1 1 0 0 1-1-1v-2"/>');
 export const APP_EYE_WHY = '블럭 보이기 — 보류(7-2 · 현빈 261124 10:59) · 지금은 섹션만';
 export const APP_CORNERS_WHY = 'Individual corners(모서리 따로) — 보류(7-3 · 현빈 261124 14:39)';
 export const APP_CORNERS_LIVE = 'Individual corners — 모서리 따로';
 export const APP_RADIUS_DIM_WHY = '이 블럭은 이 칸을 받지 않아요';   // 12777 R3 — 표준 appearance_v1 «못 받는 칸 = 흐림»(현빈 11848) · 시안 dimWhy 글 그대로
-const _CORNER_CELLS = [['tl', 'Top left', 0], ['tr', 'Top right', 1], ['bl', 'Bottom left', 3], ['br', 'Bottom right', 2]];   // [id 꼬리, 라벨, 배열 자리]
+const _CORNER_CELLS = [['tl', 'Top left', 0, 0], ['tr', 'Top right', 1, 90], ['bl', 'Bottom left', 3, 270], ['br', 'Bottom right', 2, 180]];   // [id 꼬리, 라벨, 배열 자리, 아이콘 돌림°]
 
 /** 머리 엔드슬롯 [눈] — 보류 표식 · id = `${prefix}-app-eye` */
 export function appearanceHeadToolsHTML({ prefix }) {
@@ -30,8 +32,8 @@ export function appearanceHeadToolsHTML({ prefix }) {
 }
 
 /* 칸 하나(작은 라벨 + [아이콘(끌기) 숫자 (단위)]) — Mixed = 빈 값 + placeholder + data-empty="invalid"(N9) */
-const _appCell = ({ label, field, id, icon, value, min, max, mixed, unit = '' }) =>
-  `<div class="ui-s2-cell"><span>${label}</span><div class="prop-icon-input" data-part="number" data-field="${field}"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} — 좌우로 끌면 바뀐다">${icon}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${mixed ? '' : value}"${mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="${label}">${unit ? `<span class="ui-app-unit">${unit}</span>` : ''}</div></div>`;
+const _appCell = ({ label, field, id, icon, value, min, max, mixed, unit = '', bare = false }) =>   // bare = 라벨 글 없이 아이콘만(362 모서리 네 칸 · 이름 = aria-label·title)
+  `<div class="ui-s2-cell">${bare ? '' : `<span>${label}</span>`}<div class="prop-icon-input" data-part="number" data-field="${field}"><span class="prop-xy-label ui-app-scrub" id="${id}-scrub" title="${label} — 좌우로 끌면 바뀐다">${icon}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${mixed ? '' : value}"${mixed ? ' placeholder="Mixed" data-empty="invalid"' : ''} aria-label="${label}">${unit ? `<span class="ui-app-unit">${unit}</span>` : ''}</div></div>`;
 
 /**
  * @param {object} o
@@ -49,7 +51,7 @@ export function appearanceSectionHTML({ prefix, op = null, radius: r = null, std
   const btn = !r ? '' : live
     ? `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" id="${prefix}-corners" data-part="end-slot" aria-pressed="${on}" aria-label="${APP_CORNERS_LIVE}" title="${APP_CORNERS_LIVE}">${APP_CORNERS_ICON}</button>`
     : `<button type="button" class="prop-chain-btn" id="${prefix}-corners" data-part="end-slot" aria-pressed="false" aria-disabled="true" aria-label="${APP_CORNERS_WHY}" title="${APP_CORNERS_WHY}">${APP_CORNERS_ICON}</button>`;
-  const cell = ([t, label, k]) => _appCell({ label, field: `appearance-radius-${t}`, id: `${r.numberId}-${t}`, icon: APP_RADIUS_ICON, value: on ? r.corners[k] ?? '' : '', min: r.min ?? 0, max: r.max, mixed: on && r.corners[k] == null });
+  const cell = ([t, label, k, deg]) => _appCell({ label, bare: true, field: `appearance-radius-${t}`, id: `${r.numberId}-${t}`, icon: _APP_CORNER_ICON(deg), value: on ? r.corners[k] ?? '' : '', min: r.min ?? 0, max: r.max, mixed: on && r.corners[k] == null });
   const rows = live ? `
         <div class="ui-app-corners" data-part="corners"${on ? '' : ' hidden'}>
           <div class="ui-s2-main prop-row">${cell(_CORNER_CELLS[0])}${cell(_CORNER_CELLS[1])}<span class="ui-lay-spacer" aria-hidden="true"></span></div>
@@ -59,7 +61,7 @@ export function appearanceSectionHTML({ prefix, op = null, radius: r = null, std
       <div class="ui-appearance" data-part="appearance"${std366 ? ' data-std366' : ''}>
         <div class="ui-s2-main prop-row">
           ${op ? _appCell({ label: 'Opacity', field: 'appearance-opacity', id: op.id || `${prefix}-opacity`, icon: APP_OP_ICON, value: op.value, min: 0, max: 100, mixed: op.mixed, unit: '%' }) : ''}${r ? `
-          ${_appCell({ label: 'Corner radius', field: 'appearance-radius', id: r.numberId, icon: APP_RADIUS_ICON, value: one.value, min: r.min ?? 0, max: r.max, mixed: one.mixed }).replace(`id="${r.numberId}" `, live ? `id="${r.numberId}" data-single="${r.mixed ? '' : r.value ?? ''}" ` : `id="${r.numberId}" `)}
+          ${_appCell({ label: 'Corner radius', field: 'appearance-radius', id: r.numberId, icon: on ? APP_CORNERS_ICON : APP_RADIUS_ICON, value: one.value, min: r.min ?? 0, max: r.max, mixed: one.mixed }).replace(`id="${r.numberId}" `, live ? `id="${r.numberId}" data-single="${r.mixed ? '' : r.value ?? ''}" ` : `id="${r.numberId}" `)}
           ${btn}` : std366 ? `
           <div class="ui-s2-cell" aria-disabled="true" title="${APP_RADIUS_DIM_WHY}"><span>Corner radius</span><div class="prop-icon-input" data-part="number"><span class="prop-xy-label">${APP_RADIUS_ICON}</span><input type="number" class="prop-number" disabled aria-disabled="true" aria-label="Corner radius — ${APP_RADIUS_DIM_WHY}" title="${APP_RADIUS_DIM_WHY}"></div></div>
           <button type="button" class="prop-chain-btn" id="${prefix}-corners" data-part="end-slot" aria-pressed="false" aria-disabled="true" aria-label="${APP_RADIUS_DIM_WHY}" title="${APP_RADIUS_DIM_WHY}">${APP_CORNERS_ICON}</button>` : ''}
@@ -115,6 +117,7 @@ function _appWireCorners(r) {
     const on = !!arr, u = on ? uniformCorners(arr) : null;
     if (btn) { btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); }
     if (box) box.hidden = !on;
+    const g = document.getElementById(`${r.numberId}-scrub`); if (g) g.innerHTML = on ? APP_CORNERS_ICON : APP_RADIUS_ICON;   // 362 — 켬 = 한 값 칸 아이콘도 네 모서리(Figma)
     if (on) {
       one.value = u ?? ''; if (u == null) { one.placeholder = 'Mixed'; one.dataset.empty = 'invalid'; } else { one.removeAttribute('placeholder'); delete one.dataset.empty; }
       _CORNER_CELLS.forEach(([t, , k]) => { const n = document.getElementById(`${r.numberId}-${t}`); if (n) n.value = arr[k] ?? ''; });
