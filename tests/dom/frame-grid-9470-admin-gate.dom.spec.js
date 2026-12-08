@@ -42,6 +42,8 @@ const makeGridAsAdmin = (page, sec) => page.evaluate((sec) => {
   const id = window.addFrameGrid({ cols: 2, rows: 2, colGap: 16, rowGap: 16, cellPad: 8 }); if (!id) return null; const h = document.getElementById(id);
   const k = [...h.children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '0' && x.dataset.gc === '0');
   window.deselectAll(); window.selectSection(S); window._activeFrame = k; window.addTextBlock('body', { content: '칸 A' }); [...k.querySelectorAll('.text-block')].pop().id = 'agA';
+  const kc = [...h.children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '1' && x.dataset.gc === '0');   // AG5 편집 대조 = 안 합친 칸(1·0) 글
+  window.deselectAll(); window.selectSection(S); window._activeFrame = kc; window.addTextBlock('body', { content: '칸 C' }); [...kc.querySelectorAll('.text-block')].pop().id = 'agC';
   window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
   return id;
 }, sec);
@@ -123,22 +125,24 @@ test('AG5 [지킴] admin 저장본을 비admin 으로 열기 = 저장 바이트 
      → 같은 저장본을 admin 으로 열어 저장(a) · 비admin 으로 열어 저장(b) · a === b = «관리자 상태가 저장 바이트에 아무것도 안 남김»(D1) · 첫 저장본과의 차이는 기록만(앞뒤 200자) */
   const saved = await page.evaluate(() => window.serializeProject());
   const reopen = (o) => page.evaluate(async (o) => { window.deselectAll(); window._activeFrame = null; document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); return window.serializeProject(); }, o);
-  /* ⌘M — 고른 그리드 칸 빈 곳에서 A→D 끌기(106 꼴) → 진짜 ⌘M · admin·비admin 같은 순서(대성: ⌘M 뒤 편집을 둘 다로 견줌) */
+  /* ⌘M — 고른 그리드 칸 빈 곳에서 A→B(위 한 줄) 끌기(106 꼴) → 진짜 ⌘M · admin·비admin 같은 순서
+     ★판정(대성 · 지혜맥 6cdb0a1e1 AG5CLICK): admin·비admin 똑같이 실패 = 관리자 무관 · 까닭 = A~D 통째 합친 칸 가운데를 열/행 띠(.fg-gutter)가 지나가 글 클릭을 먹음(별건 결함 · 따로 빨강 spec)
+     → 목적(비admin 도 편집 됨)에 맞게 «안 합친 칸» 글로 편집 대조: 위 한 줄만 합침(칸 3) · 편집 = 아래 칸(1·0) 글 agC(누름 점 옮김 아님 · 대상 칸 바꿈) */
   const cell = (r, c) => page.evaluate(({ host, r, c }) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === r && +x.dataset.gc === c); const b = k.getBoundingClientRect(); return { l: b.left, t: b.top }; }, { host, r, c });
   async function mergeAll(label) {
     await page.evaluate((h) => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; document.getElementById(h).scrollIntoView({ block: 'center', behavior: 'instant' }); }, host); await settle(page);
     const B = await cell(0, 1); await page.mouse.click(B.l + 4, B.t + 4); await frames2(page);
-    const A = await cell(0, 0), D = await cell(1, 1);
+    const A = await cell(0, 0), D = await cell(0, 1);
     await page.mouse.move(A.l + 4, A.t + 4); await page.mouse.down(); await page.mouse.move(A.l + 12, A.t + 12, { steps: 3 }); await page.mouse.move(D.l + 4, D.t + 4, { steps: 12 }); await frames2(page); await page.mouse.up(); await frames2(page);
-    expect(await page.evaluate((h) => document.getElementById(h).querySelectorAll(':scope > .fg-cell-selected').length, host), `[전제] ${label} 범위 넷`).toBe(4);
+    expect(await page.evaluate((h) => document.getElementById(h).querySelectorAll(':scope > .fg-cell-selected').length, host), `[전제] ${label} 범위 둘(위 한 줄)`).toBe(2);
     await page.keyboard.press('Meta+m'); await frames2(page);
-    expect(await page.evaluate((h) => window.readFrameGrid(document.getElementById(h)).cells.length, host), `AG5 ${label} ⌘M = 합침(칸 1)`).toBe(1);
+    expect(await page.evaluate((h) => window.readFrameGrid(document.getElementById(h)).cells.length, host), `AG5 ${label} ⌘M = 위 한 줄 합침(칸 3)`).toBe(3);
     await page.keyboard.press('Escape'); await frames2(page);
   }
   const a = await reopen(saved);
   await settle(page);
   await mergeAll('admin');
-  expect(await editText(page, 'agA', '관리자 고침', 'admin'), 'AG5 대조: admin ⌘M 뒤 칸 글 편집 됨(같은 길)').toBe('관리자 고침');
+  expect(await editText(page, 'agC', '관리자 고침', 'admin'), 'AG5 대조: admin ⌘M 뒤 칸 글 편집 됨(같은 길 · 안 합친 칸)').toBe('관리자 고침');
   await setAdmin(page, false);
   const b = await reopen(saved);
   await settle(page);
@@ -152,6 +156,6 @@ test('AG5 [지킴] admin 저장본을 비admin 으로 열기 = 저장 바이트 
   expect(dAB, 'AG5 같은 저장본: admin 으로 연 저장 = 비admin 으로 연 저장(assetsTree 뺀 바이트 · 관리자 상태가 바이트에 안 남음 · D1)').toBeNull();
   /* ⌘M → 칸 글 편집 — admin 과 같은 순서·같은 길 */
   await mergeAll('비admin');
-  expect(await editText(page, 'agA', '비관리자 고침', '비admin'), 'AG5 비admin 칸 글 편집 됨').toBe('비관리자 고침');
+  expect(await editText(page, 'agC', '비관리자 고침', '비admin'), 'AG5 비admin 칸 글 편집 됨(안 합친 칸)').toBe('비관리자 고침');
   expect(s.errs).toEqual([]);
 });
