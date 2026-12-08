@@ -4,12 +4,12 @@
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, wireRotRow, checkHTML, wireCheck, wireNumberScrub, alignBtn } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';   // ⑤ F5-b — 범위(f5 깃발) 뒤에만 표준 꼴 덧
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸만(챗 선례 prop-chat.js)
 import { layoutSizeRowHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2 · C3)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity(C3)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { strokeSectionHTML, wireStrokeSection, STROKE_POP_WHY } from './_stroke-section.js';
+import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, syncStrokeFold, STROKE_POP_WHY } from './_stroke-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { effectRowHTML } from './_effects-section.js';
 import { fxAddOffHTML } from '../effects-registry.js';   // B13 — 붙일 효과 없음 = 비활성 «효과 추가…» 머리(prop-graph 꼴)   // 표준 Effects 줄(0.9.14 224)
@@ -46,6 +46,7 @@ export function showZoomProperties(block) {
   const shadowOn  = st.shadow !== 'off';
   const bdOn      = st.bd === 'on';
   const hasImg    = !!st.imgSrc;
+  const std       = compTabInScope(block);   // ⑤ F5-b(196·230) — 범위면 «테두리» 체크 = Stroke 머리(C8b ⑨ 꼴: 절 늘 펼침 · 숨은 체크 zm-bd-on · 켬/끔 = 굵기 0/>0) · 범위 밖 = 옛 바이트
   /* ★그림자 «끔»이면 그림자 값들은 흐리게 두되 «지우지 않는다» — 다시 켜면 그대로 돌아온다.
      (prop-laurel/prop-banner02 의 opacity:0.4;pointer-events:none 관례) */
   const dim = (on) => on ? '' : 'opacity:0.4;pointer-events:none;';
@@ -191,7 +192,12 @@ export function showZoomProperties(block) {
       // 옛 「Border」 절. 테두리 색(zm-bdc)은 Stroke — 소유 별칭 bdc→stroke(U0c)
       /* ★표준 Stroke 부품(현빈 261123 · 8910 strokestd2 18) — ★켬/끔 정본 = 옛 «테두리» 라디오(dataset.bd · 현빈 261123 ⓐ «일단 그대로» · 지디: 머리 ＋/− 안 그림 = 두 손잡이 금지)
          없음 = bd off(두께 값 보존) · 꺼지면 표준 몸 흐림(옛 dim 그대로) · 위치 = 바깥 막힘(zoom-geometry.js:598 «한 겹 큰 판»을 도형 뒤에 깖 = 바깥 · 실측) · 옛 id(zm-bdw-num · zm-bdc) 지킴 */
-      sec('stroke', `
+      std ? sec('stroke', `
+      <div id="zm-bd-fields">${strokeSectionHTML({ prefix: 'zm-bd', pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, color: st.bdc, alpha: bdcAlpha, width: st.bdw, maxWidth: 80, align: 'outside', canAlign: false,
+        alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 바깥', widthId: 'zm-bdw-num', colorId: 'zm-bdc' })}
+${bdrRow}
+      </div>`, { fold: 'open', headTools: strokeHeadToolsHTML({ prefix: 'zm-bd', on: bdOn, fold: true }) })   /* 현빈 13540 ⑨ 절 늘 펼침 · 숨은 체크 id = 옛 zm-bd-on(bindCheck 그대로 · 키 bd) · 끔 = 굵기 칸 0(bdw 값은 남음) */
+      : sec('stroke', `
       ${offOpen(bdOn, '테두리 꺼짐 — 아래 «테두리»를 켜면 고칠 수 있다')}<div id="zm-bd-fields" style="${dim(bdOn)}">${strokeSectionHTML({ prefix: 'zm-bd', pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, color: st.bdc, alpha: bdcAlpha, width: st.bdw, maxWidth: 80, align: 'outside', canAlign: false,
         alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 바깥', widthId: 'zm-bdw-num', colorId: 'zm-bdc' })}
 ${bdrRow}
@@ -347,7 +353,7 @@ ${narrowRow}
       block.dataset[key] = on ? 'on' : 'off';
       rerender();
       window.pushHistory?.(label);   // push-after(0.9.14 80행) — 먼저 찍으면 켬이 자기 칸을 잃는다 · tests/unit/prop-push-after PA-7
-      showZoomProperties(block);   // 흐리게/진하게 갱신
+      if (!(std && key === 'bd')) showZoomProperties(block);   // 흐리게/진하게 갱신 · ⑤ F5-b ⑨ 머리 체크(bd)는 안 다시 그림 — 굵기 칸 change 가 이어서 쓴다(먼저 그리면 옛 굵기가 뜬다)
       window.triggerAutoSave?.();
     } });
   };
@@ -404,6 +410,7 @@ ${narrowRow}
   wireStrokeSection({ prefix: 'zm-bd', alpha: bdcAlpha, maxWidth: 80, widthId: 'zm-bdw-num', colorId: 'zm-bdc', headToggle: false,   // 켬/끔 = 블럭 체크 zm-bd-on(bindCheck) 정본 · 부품 머리 없음
     adapter: { color: (c) => { _bdLast = '색'; block.dataset.bdc = c; rerender(); }, width: (v) => { _bdLast = '두께'; block.dataset.bdw = String(v); rerender(); },
       commit: () => { window.pushHistory?.(`확대블럭 테두리 ${_bdLast}`); window.triggerAutoSave?.(); } } });
+  if (std) syncStrokeFold(propPanel.querySelector('#zm-bd-on'));   // ⑤ F5-b ⑨ — 굵기 0 = 끔(체크 change → bindCheck · bd off) · >0 = 켬
 
   /* ★㉒ 이미지 — 스티커의 전례를 그대로 따른다(prop-sticker.js:673~).
      ⛔dataset.imgSrc 에 넣는다 ⇒ 캔버스 HTML 스냅샷에 «자동으로» 실린다(저장/로드 별도 작업 없음).
