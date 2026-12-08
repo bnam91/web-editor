@@ -59,10 +59,27 @@ async function insertGrid(page) {
   await settle(page);
   return host;
 }
+/* 수지 판58 — C7c 합친 머리: 칸 선·블럭 배경·칸 합치기·열 비율·행 높이 = Component 탭 · 칸 수 피커·간격 = Design(Layout) (탑 판정 · 13427 ③)
+   → 우측 패널 칸이 지금 보기에서 숨었으면 다른 탭(Design|Component)을 진짜 클릭해 보이게(_comp-tab.js rpTab 꼴 · 이 파일 안 · 바탕 162f0f158 에 그 파일 없음) · 두 탭 다 안 보이면 빨강 */
+async function panelShow(page, sel, label) {
+  const vis = () => page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, sel);
+  if (await vis()) return;
+  const inPanel = await page.evaluate((s) => !!document.querySelector(s)?.closest('#panel-right'), sel);
+  if (!inPanel) return;
+  for (const k of ['component', 'design']) {
+    const t = `#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`;
+    const ok = await page.evaluate((t) => { const e = document.querySelector(t); return !!e && !e.disabled && e.getAttribute('aria-selected') !== 'true' && e.getClientRects().length > 0; }, t);
+    if (!ok) continue;
+    const r = await waitStableRect(page, t); await clickAt(page, r.cx, r.cy, { sel: `${t}, ${t} *` }, { label: `패널 ${k} 탭(${label})` }); await frames2(page);
+    if (await vis()) return;
+  }
+  expect(await vis(), `[전제] ${label}(${sel}) — Design·Component 어느 탭에서도 안 보임 = UI 없음 = 결함 후보`).toBe(true);
+}
 /* 패널·툴바 단추 진짜 클릭(누르기 직전 elementFromPoint) */
 async function clickUI(page, sel, label) {
   const loc = page.locator(sel);
   await expect(loc, `[전제] ${label} 있음(${sel}) — 없으면 UI 없음 = 결함 후보`).toHaveCount(1);
+  await panelShow(page, sel, label);
   await loc.scrollIntoViewIfNeeded();
   const r = await waitStableRect(page, sel);
   await page.mouse.move(r.cx, r.cy);
@@ -74,6 +91,7 @@ async function clickUI(page, sel, label) {
 async function typeNum(page, sel, v, label = sel) {
   const loc = page.locator(sel);
   await expect(loc, `[전제] ${label} 있음`).toHaveCount(1);
+  await panelShow(page, sel, label);
   await loc.scrollIntoViewIfNeeded();
   const r = await waitStableRect(page, sel);
   await page.mouse.click(r.cx, r.cy, { clickCount: 3 });
@@ -225,8 +243,13 @@ const layerRead = (page) => page.evaluate(({ DOT, BLK }) => {
   const sec = document.querySelector('#canvas .section-block'), inner = sec.querySelector('.section-inner') || sec;
   const pos = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left)]; };
   const byRead = (a, b) => { const p = pos(a), q = pos(b); return (p[0] - q[0]) || (p[1] - q[1]); };
-  const live = (e) => (e._layerItem && e._layerItem.isConnected ? e._layerItem : null);
-  const order = (els) => [...els.filter(live).sort((a, b) => (live(a).compareDocumentPosition(live(b)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)).map((e) => e.id), ...els.filter((e) => !live(e)).map((e) => '∅' + e.id)];
+  /* 판58 — C7c 합친 머리: 줄이 요소의 _layerItem 이 아니라 줄의 _dragTarget 로 걸린 꼴(layer-panel.js rowTop 꼴) · 글 래퍼(data-text-frame)·도형 래퍼 = 안 블럭 줄이 그 단위 줄 */
+  const rowOf = new Map(); document.querySelectorAll('#layer-panel-body *').forEach((r) => { if (r._dragTarget && !rowOf.has(r._dragTarget)) rowOf.set(r._dragTarget, r); });
+  const live = (e) => { if (e._layerItem && e._layerItem.isConnected) return e._layerItem; const r = rowOf.get(e); if (r && r.isConnected) return r;
+    const kid = e.matches('.frame-block[data-text-frame], .frame-block[data-free-layout]') && e.children.length === 1 ? e.firstElementChild : null;
+    return kid ? ((kid._layerItem && kid._layerItem.isConnected && kid._layerItem) || rowOf.get(kid) || null) : null; };
+  const tag = (e) => e.id + '(' + [...e.classList].slice(0, 2).join('.') + (e.dataset.textFrame ? ' text-frame' : '') + ')';   // 줄 없음 = 무엇인지 찍음
+  const order = (els) => [...els.filter(live).sort((a, b) => (live(a).compareDocumentPosition(live(b)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)).map((e) => e.id), ...els.filter((e) => !live(e)).map((e) => '∅' + tag(e))];
   const nm = (e) => (live(e) ? (live(e).querySelector('.layer-item-name')?.textContent || '').trim() : null);
   const col = (c) => { let s = ''; for (let n = c + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; };
   const top = [...inner.querySelectorAll(BLK + ', .frame-block')].filter((e) => !e.parentElement.closest('.frame-block'));
@@ -318,6 +341,11 @@ test('S1 3열 아이콘+글 — 넣기 → 3×1 → 아이콘·제목·본문 �
   content.forEach((c, i) => expect([...c].sort(), `S1 칸 ${i + 1} = 아이콘 + 제목 + 본문`).toEqual(['icon', `본문 ${i + 1}`, `제목 ${i + 1}`].sort()));
   /* 자석(13125 · 칸에 블럭 셋 = 가로만 붙음): 아이콘을 칸 안쪽 왼 4px → 붙음(start) → 가운데 4px → 붙음(center) */
   design('칸 안 블럭 끌기 = 칸 안쪽 왼·가운데 화면 8px 안이면 자석(frame-grid-9470-cell-magnet · 가로 = 늘)');
+  /* 판58 — 아이콘 기본 240(block-factory.js makeIconCircleBlock)이 3열 칸 안쪽을 거의 채워(틈 4.7px) 끌기 거리 −0.7px = 끌기 안 섬 → 자석을 잴 수 없음(시험 탓)
+     → 사용자처럼 패널 Size 를 120 으로 쳐서 줄인 뒤 잼(#icb-size-number · prop-icon-circle.js) · 자석 기대 그대로 */
+  await selectEl(page, icons[0], icons[0], '아이콘 1');
+  await typeNum(page, '#icb-size-number', 120, '아이콘 Size');
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id).dataset.size, icons[0]), { message: '[전제] 아이콘 Size 120' }).toBe('120');
   let g = await geoIn(page, cells[0].id, icons[0]);
   expect(g.blk.w < g.inner.r - g.inner.l, `[전제] 아이콘이 칸 안쪽보다 좁음(넓으면 칸 넘침 = 결함 후보) 아이콘 ${g.blk.w.toFixed(0)} · 칸 안쪽 ${(g.inner.r - g.inner.l).toFixed(0)}`).toBe(true);
   await dragBlock(page, icons[0], (x, y) => ({ x: x + (g.inner.l + 4 - g.blk.l), y }));   // 잡은 점 ↔ 블럭 왼 거리 그대로 옮김 · 세로 그대로
