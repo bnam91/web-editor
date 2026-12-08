@@ -453,7 +453,7 @@ export function showOverlayMultiSelPanel(units = getSelectedOverlayUnits(), anch
   const _ovPos = _ovGs && { xId: 'msp-x', yId: 'msp-y', x: _ovXY('x'), y: _ovXY('y'), xMixed: _ovXY('x') === 'mixed', yMixed: _ovXY('y') === 'mixed' };
   renderPanel(null, {
     header: blockHeaderHTML({ icon: MSP_ICON, name: `${n}개 선택됨`, crumb: '떠 있는 블럭 — 서로 맞춤' }),   // 137 B15 — 공용 머리
-    sections: [sec('appearance', _msOpHTML(units)),   // 125 B2 — 표준 Appearance A4 Opacity(freeLayout 판과 같은 꼴 · 다르면 Mixed)
+    sections: [sec('appearance', _msOpHTML([...units, ...anchors])),   // C7b 미카사 125 ⓑ — 섞인 고름 흐름(anchors)도 · 125 B2 — 표준 Appearance A4 Opacity(freeLayout 판과 같은 꼴 · 다르면 Mixed)
       sec('layout', `
       <div class="prop-row" style="gap:3px;justify-content:space-between;">
         ${alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { 'data-ov-align': 'left' }, base: 'msp-align-btn' })}
@@ -472,7 +472,7 @@ export function showOverlayMultiSelPanel(units = getSelectedOverlayUnits(), anch
       sec('fill', _fm ? _fm.html : '')],   // F6-3
   });
   _fm?.wire();
-  _msOpWire(units);
+  _msOpWire([...units, ...anchors]);   // C7b 125 ⓑ — 섞인 고름 흐름 블럭도 쓰기(떠 있는 것만 = anchors [] 그대로)
   if (_ovPos) ['x', 'y'].forEach((f) => {   // 0.9.14 MULTISEL-FLOAT-POSITION-01 — Enter/blur = 고른 것 모두에 · 이력 한 칸(freeLayout 갈래와 같은 꼴)
     const input = propPanel.querySelector(`#msp-${f}`);
     const apply = () => {
