@@ -49,6 +49,8 @@ async function mixed(page, stickerOp = 100) {
   await clickBlock(page, 'tbA', null);
   await clickBlock(page, sid, 'Shift');
   await expect.poll(() => page.evaluate((s) => [document.getElementById('tbA'), document.getElementById(s)].every((e) => e.classList.contains('selected') || e.closest('.selected')), sid), { message: '전제: 글 A + 스티커 둘 다 고름' }).toBe(true);
+  /* ★경합 고침(comp3 bisect · 탑 261208): «둘 다 .selected» 직후엔 아직 글 단일 패널(txt-opacity) — 섞인 고름 패널이 1~16ms 뒤 다시 그려진다 → 그 패널(#msp-opacity)이 선 뒤 읽는다 */
+  await expect.poll(() => page.evaluate(() => !!document.getElementById('msp-opacity')), { message: '★섞어 고름 패널(#msp-opacity)이 섰다' }).toBe(true);
   return { errs, ids: ['tbA', sid] };
 }
 
