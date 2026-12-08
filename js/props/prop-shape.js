@@ -241,21 +241,21 @@ export function showShapeProperties(block) {
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위(10~860)·래퍼 프레임 크기 무변 · 비율 사슬 기본 끔 */
       sec('size', layoutSizeRowHTML({ prefix: 'shape', chain: { on: ratioLockOn(block, false) },
         w: { id: 'shape-w-num', value: w, min: 10, max: 860 }, h: { id: 'shape-h-num', value: h, min: 10, max: 860 }, std: true, dims: isLineish }), { std: true }),   // 366 갈래 끝 — 23 선·24 화살표 W·H 라벨 «Dimensions»(표준 덤프 · 26 다각형 등 = Width/Height 그대로)   // 409 ⑥ 표준 꼴(지디 · data-std-form · ③ 꼴)
-      // 원·별 «갯수»·«간격» = Layout
+      // 원·별 «갯수»·«간격» = Layout · ★C7 ② layout_v1.30(현빈 13264) 차례 = Gap → 블럭 특수(개수) — 줄·id·배선 그대로 · 자리만
       sec('layout', `
       ${isEllipse ? `<!-- 1013t2A1 원 «갯수»·«간격» — 별의 「갯수」·「간격」과 같은 slider+number 쌍·같은 범위(1~10).
            갯수를 늘리면 블록이 옆으로 넓어진다(원 크기 유지). 간격 줄은 갯수>1 일 때만. -->
-      ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: '개수', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->
-      ${ellCount > 1 ? layoutGapSlotHTML({ id: 'shape-ellipse-gap-num', value: ellGap, min: ELLIPSE_GAP_MIN, max: ELLIPSE_GAP_MAX }) : ''}` : ''}
+      ${ellCount > 1 ? layoutGapSlotHTML({ id: 'shape-ellipse-gap-num', value: ellGap, min: ELLIPSE_GAP_MIN, max: ELLIPSE_GAP_MAX }) : ''}
+      ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: '개수', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->` : ''}
       ${shapeType === 'star' ? `
       <!-- ★별 «갯수»(현빈 2026-10-06 「우측패널에 갯수추가하기하면 별 갯수가 여러개 추가되게」).
            ★꼴은 새로 짓지 않았다 — 바로 위 「꼭짓점」·「W/H」·「두께」와 «같은» slider+number 쌍이다.
            ★갯수를 늘리면 블록이 «옆으로» 넓어진다(별 크기 유지 — 현빈 판정). -->
-      ${layoutSlotNumberHTML({ id: 'shape-star-count-num', label: '개수', value: starCount, min: STAR_COUNT_MIN, max: STAR_COUNT_MAX })}
       ${starCount > 1 ? `<!-- 별 «간격»(현빈 2026-10-07 「별 간격 조절되면 좋겠고」).
            ★갯수가 1 이면 이 줄을 안 그린다 — dx=0 이라 ★조용히 아무 일도 안 일어난다
              (「조용히 아무 일 없음」을 만들지 않는다). 갯수를 2 이상으로 올리면 나타난다. -->
-      ${layoutGapSlotHTML({ id: 'shape-star-gap-num', value: starGap, min: STAR_GAP_MIN, max: STAR_GAP_MAX })}` : ''}` : ''}`),   // ★표준 Layout L3·L4 — 갯수 = 블럭 슬롯 숫자 · 간격 = 간격 슬롯(슬라이더 걷음 · id·키·범위 무변 · 막힘(가림막·별점)은 배선에서 disabled)
+      ${layoutGapSlotHTML({ id: 'shape-star-gap-num', value: starGap, min: STAR_GAP_MIN, max: STAR_GAP_MAX })}` : ''}
+      ${layoutSlotNumberHTML({ id: 'shape-star-count-num', label: '개수', value: starCount, min: STAR_COUNT_MIN, max: STAR_COUNT_MAX })}` : ''}`),   // ★표준 Layout L3·L4 — 갯수 = 블럭 슬롯 숫자 · 간격 = 간격 슬롯(슬라이더 걷음 · id·키·범위 무변 · 막힘(가림막·별점)은 배선에서 disabled)
       /* ★표준 Appearance A4 — Opacity · 옛 «가림막» 줄은 Effects 로(A5 · 현빈 261124 7-4 · id·키·배선 무변) · ★327⑤(지디 261201) 사각형 = + Corner radius(새 키 data-shape-radius · 모서리 따로 data-shape-radius-tl… · ⛔옛 data-radius = Offset Path 것 · 리뷰 ①) */
       sec('appearance', appearanceSectionHTML({ prefix: 'shape', op: { value: window.readBlockOpacity?.(block) ?? 100 },
         radius: shapeType === 'rectangle' ? { numberId: 'shape-radius-number', value: parseFloat(block.dataset.shapeRadius) || 0, max: SHAPE_R_MAX, corners: readCorners(block.dataset, 'shapeRadius', block.dataset.shapeRadius) } : null, std366: std366InScope(block) }), { fold: std366InScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'shape' }) }),
