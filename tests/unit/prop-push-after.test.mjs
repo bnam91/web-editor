@@ -394,7 +394,7 @@ const PICK_SITES = [
   ['js/props/prop-mockup.js',     "'#mkp-shadow-group .prop-align-btn').forEach", "addEventListener('click'", '_applyShadow(block'],
   ['js/props/prop-mockup.js',     'async function _captureAndApply',           'try',                        '_applyScreenImage(block'],
   ['js/props/prop-modal.js',      "getElementById('mdl-typo-color-chips')",    'onPick:',                    "setDs('textColor'"],
-  ['js/props/prop-page.js',       'getElementById(`page-align-${align}`)',     "addEventListener('click'",   "'.label-group-block').forEach"],
+  /* ★기대 바뀜(PAGE-BULK-ALIGN-REMOVE-01 · 현빈 12635) — prop-page 쪽 일괄 정렬 배선 통째 걷음 → 그 줄 뺌 */
   ['js/props/prop-section.js',    'const _chk = (dark) =>',                    '=>',                         '_applySectionBg(sec)'],
   ['js/props/prop-section.js',    'bgSizeEl.addEventListener',                 "addEventListener('change'",  '_applySectionBg(sec)'],
   ['js/props/prop-section.js',    'bgImgRemove.addEventListener',              "addEventListener('click'",   '_applySectionBg(sec)'],

@@ -128,8 +128,8 @@ export const panelRenderGen = () => _renderGen;
 /* ★366 P·L(현빈 12581 · 지디 · 탑 판정 ⑯) — 범위 패널만(옵트인 · 범위 밖 = 옛 바이트): Position 절 = 처음 접힘(position_v1.3) · Layout 묶음 = 머리 끝 접기 · 처음 펼침(layout_v1.20)
  *  범위 = COMP_TAB_SCOPE 26(compTabInScope) — 갈래 끝 넷(23 선 · 24 화살표 · 34 간격 · 72 다중 선택)은 다음 커밋 · 이미 fold 를 넘긴 절은 그대로 */
 const STD_FOLD_366 = { position: 'open',   /* C7 v1.6(13259) 처음 펼침 */ size: 'open', layout: 'open', padding: 'open' };
-/* 표준 덤프(8910 58224a7) — Layout 묶음 접기가 «없는» 블럭: 26 다각형·69 벡터(머리 [슬라이드]만 · v1.23 lay-123) · 14~19 에셋·56 조커(표준 Layout 없음 = 판정 거리) */
-const LAYOUT_FOLD_SKIP = '.shape-block[data-shape-type="polygon"], .vector-block, .asset-block, .joker-block';
+/* Layout 묶음 접기가 «없는» 블럭 = 56 조커뿐(Layout 절 = ③ 몫) — 14~19 에셋·26 다각형·69 벡터는 접기 켬(8910 layout_v1.27~ · 현빈 12383·12385 «모든 절에 엔드슬롯 토글» · STD-VS-APP-13684 12행 · 옛 58224a7 덤프 근거 걷음) */
+const LAYOUT_FOLD_SKIP = '.joker-block';
 const _withStdFolds = (sections, block) => {
   const noLay = !!block?.matches?.(LAYOUT_FOLD_SKIP);
   return sections.map((s) => (s && typeof s === 'object' && !s.fold && STD_FOLD_366[s.key] && !(noLay && s.key !== 'position') ? { ...s, fold: STD_FOLD_366[s.key] } : s));
@@ -158,9 +158,23 @@ export const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';
 export const COMP_TAB_SCOPE = [
   ['.text-block', '01~08 글 · 11 말풍선 · 13 라이너'], ['.icon-text-block', '10 아이콘텍스트'], ['.quote-block', '12 인용구'], ['.asset-block', '14~19 에셋'],
   ['.shape-block[data-shape-type="polygon"]', '26 다각형'], ['.frame-block:not([data-buzz]):not([data-banner-preset])', '28 프레임(buzz 39 · banner 48 빼고)'],
-  ['.joker-block', '56 조커'], ['.vector-block', '69 벡터'], ['.section-block', '70 · 71 · 74 섹션'],
+  ['.label-group-block', '09 태그 묶음(C8b 현빈 13544)'], ['.joker-block', '56 조커'], ['.vector-block', '69 벡터'], ['.section-block', '70 · 71 · 74 섹션'],
 ];   // + 75 페이지 = renderPanel(null, { page: true })(prop-page.js)
-export const compTabInScope = (block, page = false) => (block ? COMP_TAB_SCOPE.some(([q]) => block.matches?.(q)) : !!page);
+/* ★0.9.14 S0-6(ULTRAPLAN-0914-PARALLEL §2) — 묶음 ①~⑦ 범위 = 묶음 깃발 뒤(묶음 머지 때 그 깃발만 켬) · 다 끔 = 위 목록만 = 옛 바이트 · 위 목록은 깃발과 무관하게 늘 범위
+ *  Component 칸 0 블럭(23 선 · 24 화살표 · 34 간격 등)도 깃발 켜면 탭 줄 + Component 흐림(COMP_NONE_WHY · mountPanelTabs panelHasComp) */
+export const COMP_TAB_FAMILY = { f1: false, f2: false, f3: false, f4: false, f5: false, f6: false, f7: false };
+export const COMP_TAB_FAMILY_SEL = Object.freeze({
+  f1: ['.frame-block[data-buzz]', '.frame-block[data-banner-preset]'],   // ① 프레임(prop-frame · prop-frame-buzz) — 그 밖 프레임은 위 28 줄
+  f2: ['.grid-block'],   // ② 옛 그리드(prop-grid)
+  f3: ['.icon-circle-block', '.icon-block', '.mockup-block'],   // ③ 에셋·이미지·영상(prop-icon-circle · prop-iconify · prop-mockup) — 에셋·조커는 위 목록
+  f4: ['.shape-block', '.gradient-block', '.divider-block', '.gap-block'],   // ④ 도형·선·화살표·그라디언트·구분선·간격(prop-shape · prop-gradient · prop-divider · prop-gap) — 벡터·다각형은 위 목록
+  f5: ['.sticker-block', '.annotation-block', '.zoom-block'],   // ⑤ 스티커(prop-sticker·-coin·-arrow·-count·-glow · prop-annotation · prop-zoom)
+  f6: ['.table-block', '.comparison-block', '.canvas-block', '.infocard-block', '.innercard-block', '.coupon-block', '.graph-block', '.radial-block', '.step-block', '.laurel-block',
+    '.chat-block', '.label-group-block', '.banner02-block', '.modal-block', '.cert-block', '.slide-block', '.bridge-block', '.qa-block'],   // ⑥ 복합(F6-a~e) — 인용구는 위 목록
+  f7: ['.frame-block[data-layout="grid"]', '.frame-block[data-grid-cell="true"]'],   // ⑦ 새 그리드 호스트·칸(frame-grid.js) — 지금도 위 28 줄에 걸림 · 깃발은 표지만
+});
+const _FAM_SEL = Object.keys(COMP_TAB_FAMILY).filter((k) => COMP_TAB_FAMILY[k]).flatMap((k) => COMP_TAB_FAMILY_SEL[k]);   // 다 끔 = [] (부를 일 0)
+export const compTabInScope = (block, page = false) => (block ? COMP_TAB_SCOPE.some(([q]) => block.matches?.(q)) || _FAM_SEL.some((q) => block.matches?.(q)) : !!page);
 /* 366 범위 30 = 탭 줄 26 + 23 선 · 24 화살표 · 34 간격 · 72 다중(갈래 끝 넷 · 탑 366 지시) — 표준 절 꼴(접기 등)만 이 목록 · 탭 줄은 위 26 그대로 */
 export const STD366_EXTRA = ['.shape-block[data-shape-type="line"]', '.shape-block[data-shape-type="arrow"]', '.gap-block'];
 export const std366InScope = (block) => compTabInScope(block) || STD366_EXTRA.some((q) => block?.matches?.(q));
@@ -213,20 +227,23 @@ function _setPanelTab(k) {
  *  ★한 패널에 Template 절 하나: 패널이 이미 template 절을 내면(프레임 «컴포넌트로 저장» · QA 티켓) 안 붙인다. 섹션은 블럭 아님. */
 const _P8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // ★현빈 12777(탑 ③) — 머리 여닫이 그림 = 셰브론(접힘 아래 · 펼침 위 · prop-grid _GRD_FOLD_DN/UP · _helpers _FOLD_P/M 와 같은 바이트)
 const _M8 = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';
-export function blockTemplateSection(block, sections = []) {
+/* S0 옵션(대성 ① T2) — opts.force = 고르개·«template 절 이미 있음» 검사 건너뜀(프레임 자기 Template 절) · opts.bodyOnly = sec 없이 여닫이 단추 + 폼 마크업만(→ 그 뒤 wireBlockTemplate(block)) */
+export function blockTemplateSection(block, sections = [], opts = {}) {
   const sel = typeof window !== 'undefined' ? window.SECTION_BLOCK_TYPE_SEL : '';
-  if (!sel || !block?.matches?.(sel) || sections.some((x) => x.key === 'template')) return null;
-  return sec('template', `
+  if (!opts.force && (!sel || !block?.matches?.(sel) || sections.some((x) => x.key === 'template'))) return null;
+  const form = `
       <div class="prop-tpl-form" id="blk-tpl-form" hidden>
         <input type="text" class="tpl-name-input" id="blk-tpl-name" placeholder="템플릿 이름" aria-label="템플릿 이름">
         <select class="prop-select prop-tpl-folder" id="blk-tpl-folder" aria-label="폴더"></select>
         <input type="text" class="tpl-name-input" id="blk-tpl-folder-new" placeholder="새 폴더 이름..." aria-label="새 폴더 이름" hidden>
         <input type="text" class="tpl-name-input" id="blk-tpl-tags" placeholder="태그 (쉼표 구분)" aria-label="태그">
         <button type="button" class="prop-action-btn primary" id="blk-tpl-save">블록 템플릿으로 저장</button>
-      </div>`, { id: 'blk-tpl-section', headTools: `
-        <button type="button" class="prop-chain-btn" id="blk-tpl-toggle" title="블록 템플릿으로 저장 — 펼치기" aria-expanded="false">${_P8}</button>` });
+      </div>`, tog = `
+        <button type="button" class="prop-chain-btn" id="blk-tpl-toggle" title="블록 템플릿으로 저장 — 펼치기" aria-expanded="false">${_P8}</button>`;
+  if (opts.bodyOnly) return tog + form;
+  return sec('template', form, { id: 'blk-tpl-section', headTools: tog });
 }
-function wireBlockTemplate(block) {
+export function wireBlockTemplate(block) {   // S0-6 T2 — 프레임 Template 절이 표준 «블록 템플릿으로 저장» 폼을 끼울 때 부름(대성 DESIGN-①-frame §5)
   const $ = (id) => document.getElementById(id);
   const tog = $('blk-tpl-toggle'), form = $('blk-tpl-form'), folder = $('blk-tpl-folder'), fnew = $('blk-tpl-folder-new');
   if (!tog || !form) return;

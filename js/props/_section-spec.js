@@ -27,6 +27,8 @@ export const SECTION_ORDER_EXCEPT = Object.freeze({
   text: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '현빈 261120(재설계 v5 · Q21 텍스트만) — 가로 정렬(Layout)이 Size 위' }),
   frame: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '366 L(탑 판정 ㉡ · ④ · 표준절 live 58224a7 상태 28) — 프레임 Layout 묶음 = Alignment(layout) → Dimensions(size) · prop-frame panel(옛 lead 와 같은 차례)' }),
   itext: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: '366 T(탑 정함 · 8910 표준 덤프) — 아이콘텍스트 Layout 묶음 = Dimensions → Padding → 고유 줄(방향·아이콘 Y·간격) · 범위 옵트인(itext+std)에서만 부름' }),
+  grid: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: 'layout_v1.31 L4(대성 DESIGN-②-grid §5 · D8) — 옛 그리드 Layout 묶음 = Dimensions → Padding → 피커 → Gap · prop-grid 가 panel: \'grid\' 넘길 때만(그 전 손 0)' }),
+  liner: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), stdKeep: true, why: '132 지디(미카사 · 라이너 Design = position·size·padding·stroke·typography·fill) — 정본 v1.2 차례(… Layout → Fill → Stroke → Appearance → Typography …) 그대로 · 표준 +std 의 typography→fill 앞 옮김 안 함(덧붙는 Curve·Stroke 절 = placeTextPanelSection 이 같은 표로 끼움) · 텍스트와 같은 Layout 위' }),
   page: Object.freeze({ before: Object.freeze([Object.freeze(['special', 'export'])]), why: '현빈 16:42 ⑧ 섹션 Export 와 같은 자리 = 레이아웃 가이드 아래' }),   // 탑 261126 공용 물음 ⑧ 답 OK(이 한 줄만 · W4 손)
 });
 /** 그 패널의 절 순서 — 예외가 없으면 SECTION_ORDER 그대로. */
@@ -34,6 +36,7 @@ export const SECTION_ORDER_EXCEPT = Object.freeze({
 const STD_ORDER_BEFORE = Object.freeze([Object.freeze(['typography', 'fill'])]);
 export function sectionOrderFor(panel) {
   const m = /^(.*?)\+?std$/.exec(panel || '');
+  if (m && SECTION_ORDER_EXCEPT[m[1]]?.stdKeep) return sectionOrderFor(m[1]);   // 132 — 라이너 = +std 라도 정본 차례
   if (m) { const o = [...sectionOrderFor(m[1])]; for (const [k, at] of STD_ORDER_BEFORE) { o.splice(o.indexOf(k), 1); o.splice(o.indexOf(at), 0, k); } return Object.freeze(o); }
   const x = panel ? SECTION_ORDER_EXCEPT[panel] : null;
   if (!x) return SECTION_ORDER;
@@ -125,8 +128,22 @@ export const OWNERSHIP_ID_STEM = Object.freeze({
   'cvb-text-bg': ['special:Label', '카드 «라벨 배경»·«상단 라벨 배경»(cvb-text-bg-* · -top-*) = Component(C7 13320 · ac7fb0178)'],
   /* 비교표 칼럼 색 넷 × 칼럼 c0~c7 — shortcut: 8 = comparison-block.js CMP_COLS_MAX 를 손으로 맞춤, 그 상한이 바뀌면 여기도 */
   ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => ['HdBg', 'HdText', 'Bg', 'Text'].map((f) => [`cmp-c${i}${f}`, ['special:Column Colors', '비교표 칼럼 색(헤더 배경·헤더 글자·배경·텍스트) = Component(C7 13320 · ac7fb0178)']]))),
+  'lg-size': ['typography', '09 태그 묶음 글자 크기(공용 Typography 빌더 p:\'lg\' → lg-size-number · C8b 13544 49f6a07bc) — txt-size 와 같은 꼴'],
+  'qt-markcol': ['special:Marks', '인용구 부호 색(qt-markcol-*) = Component Marks(C8b 13540 ⑤ · prop-quote.js) — 색 칸이라 꼴로는 fill 로 읽힌다'],
   'txt-size': ['typography', '텍스트 글자 크기(공용 Typography 빌더 p:\'txt\' → txt-size-number) — 접두 txt 에 글 부위 단어가 없어 «블록 크기»와 꼴이 같다'],
 });
+/** ★0.9.14 S0-6 — 묶음 ①~⑦ 패널 id 접두 → [묶음, 패널 파일]. 판정(ownerOf)은 안 읽는다(표지만 · 접두로 절을 정하면 그 블럭 칸이 한 절로 몰림) —
+ *  묶음이 «꼴로는 못 가르는 칸»을 찾으면 위 OWNERSHIP_ID_STEM 에 그 칸 줄기를 따로 넣는다. */
+export const OWNERSHIP_ID_PREFIX = Object.freeze({
+  ss: ['f1', 'prop-frame'], bzf: ['f1', 'prop-frame-buzz'],
+  grd: ['f2', 'prop-grid'],
+  asset: ['f3', 'prop-asset'], vtrim: ['f3', 'asset-video-trim'], icb: ['f3', 'prop-icon-circle'], icn: ['f3', 'prop-iconify'], mkp: ['f3', 'prop-mockup'], joker: ['f3', 'prop-joker'],
+  shape: ['f4', 'prop-shape'], vb: ['f4', 'prop-vector'], grad: ['f4', 'prop-gradient'], dvd: ['f4', 'prop-divider'], gap: ['f4', 'prop-gap'],
+  stk: ['f5', 'prop-sticker(-coin·-arrow·-count·-glow)'], annot: ['f5', 'prop-annotation'], zm: ['f5', 'prop-zoom'],
+  tbl: ['f6', 'prop-table'], tblc: ['f6', 'prop-table-cell'], cmp: ['f6', 'prop-comparison'], cmpc: ['f6', 'prop-comparison'], cvb: ['f6', 'prop-simple-card · prop-canvas'], cvbsel: ['f6', 'prop-simple-card'],
+  ifc: ['f6', 'prop-infocard'], icd: ['f6', 'prop-innercard'], cpn: ['f6', 'prop-coupon'], grb: ['f6', 'prop-graph'], rdl: ['f6', 'prop-radial'], stb: ['f6', 'prop-step'], lrl: ['f6', 'prop-laurel'],
+  chb: ['f6', 'prop-chat'], lg: ['f6', 'prop-label-group'], qt: ['f6', 'prop-quote'], bn2: ['f6', 'prop-banner02'], mdl: ['f6', 'prop-modal'], crt: ['f6', 'prop-cert'], sld: ['f6', 'prop-slide'], brg: ['f6', 'prop-bridge'], qa: ['f6', 'prop-qa'],
+});   // ⑦ 새 그리드 = prop-frame(ss) 안 호스트·칸 패널 — 접두 따로 없음
 /** 줄임 단어 → 뜻 단어. ★id 의 «첫 단어»(블록 접두 — 스티커 stk-·…)에는 안 건다: stk-t-STK-c-color 의 둘째 stk 만 stroke. */
 export const OWNERSHIP_ALIAS = Object.freeze({ stk: 'stroke', sh: 'shadow', bc: 'stroke', bdc: 'stroke', shc: 'shadow' });   // bc·bdc = 테두리 색(mdl-bc-* · zm-bdc-*) · shc = 효과 색(zm-shc-*)
 /** 판정 제외 그릇 — { 그릇 id: { sec, why } }. 그 그릇 «안»의 컨트롤만 뺀다(같은 컨트롤이 그릇 밖이면 판정한다).
@@ -177,4 +194,4 @@ export function explicitOwnOf(c) {
 }
 
 /* ★window 로도 낸다 — 정적 import 없이 읽는 DOM 게이트·styleguide 용. Node vm 하네스에는 window 가 없다. */
-if (typeof window !== 'undefined') window.__panelSectionSpec = { SECTION_ORDER, SECTION_TITLE, isValidSectionTitle, OWNERSHIP, OWNERSHIP_EXEMPT, OWNERSHIP_EXEMPT_SCOPES, OWNERSHIP_ALIAS, OWNERSHIP_ID_STEM, controlIdent, ownerOf, ownerOfControl, explicitOwnOf };
+if (typeof window !== 'undefined') window.__panelSectionSpec = { SECTION_ORDER, SECTION_TITLE, isValidSectionTitle, OWNERSHIP, OWNERSHIP_EXEMPT, OWNERSHIP_EXEMPT_SCOPES, OWNERSHIP_ALIAS, OWNERSHIP_ID_STEM, OWNERSHIP_ID_PREFIX, controlIdent, ownerOf, ownerOfControl, explicitOwnOf };

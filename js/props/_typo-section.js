@@ -95,6 +95,10 @@ export function typoLsColHTML({ colAttrs = '', id, min, max, step = 0.5, value, 
  * @param {string}  o.sizePh|lhPh|lsPh  ★값을 «안 정한» 칸의 회색 안내값(역할 기본값). value 는 비우고
  *                                      이것만 주면 「아무도 안 정했다」가 화면에 보인다. mix 가 이긴다.
  * @param {object}  o.mix               Figma "Mix" 정책 — 섞였으면 빈 값 + placeholder="Mix"
+ * @param {object}  o.dimWhy            ★S0-1(184·198·491 · ULTRAPLAN-0914 S0-A) «못 받는 칸 흐림» — { 칸: 까닭 } · 칸 = font·weight·size·style·lineHeight·letterSpacing
+ *                                      넘긴 칸만 disabled + aria-disabled="true" + title=까닭(숨김 아님 · 공용 막힘 꼴 = flowAlignDisabledHTML 과 같음)
+ *                                      속성은 태그 이름 바로 뒤에 찍는다 — 뒤에 같은 이름(title)이 또 있어도 HTML 은 앞 것을 쓴다(까닭이 이김)
+ *                                      ⛔안 넘기면(또는 빈 까닭) 한 글자도 안 찍는다 = 옛 바이트(T1 골든 무변) · 배선은 부르는 쪽(가족 옵트인)
  */
 export function buildTypographySectionHtml({
   p, font, weight, size,
@@ -111,6 +115,7 @@ export function buildTypographySectionHtml({
   isGlow = false, showGlow = false, showGlowOpts = false, glowColorHtml = '', glowK = 70,
   sizePh, lhPh, lsPh,
   mix,
+  dimWhy,
   bare = false,
   omitHidden = false,   /* true = 끈 칸(show*:false)을 숨기지 않고 «아예 안 그림»(R15 현빈 261123 · 챗처럼 배선이 그 칸을 안 찾는 패널만) · 기본 false = 바이트 동일 */
 } = {}) {
@@ -136,6 +141,7 @@ export function buildTypographySectionHtml({
      글로우 단추는 이 글자 서식의 일부라 Typography 절에 산다. 소유표 단어(color·size·x/y·glow)로 읽으면 fill/size/position/effects 로 오판된다.
      ⛔이 표식은 show*Opts·showGlow 분기 «안»에만 — 모달·그리드·챗 기본 산출은 바이트 동일(T1-e·공유 골든). */
   const _weightMixed = _mix.fontWeight.mixed;
+  const _d = (k) => (dimWhy && dimWhy[k] ? ` disabled aria-disabled="true" title="${escHtml(dimWhy[k])}"` : '');   /* S0-1 못 받는 칸 흐림 — 안 넘기면 '' = 옛 바이트 */
 
   /* ★★서식 단추 ★순서 = B · I · ★U · S · H · 점 (2026-10-08) — ★아래 `${p}-style-group` 의 그 줄.
      ★왜 이 순서인가 — ★발주서(수지 피드백 ⑤⑥)에 ★순서가 ★없었다. ⛔«내가 정했다»가 아니라
@@ -202,7 +208,7 @@ export function buildTypographySectionHtml({
   const _body = `${fontLabel && !(omitHidden && !showFont) ? `
       <span class="prop-field-label"${_hide(showFont)}>Font</span>` : ''}${O(showFont, `
       <div class="font-picker" id="${p}-font-picker"${_hide(showFont)}>
-        <button class="font-picker-trigger" id="${p}-font-trigger" type="button"${fontLabel ? '' : ' aria-label="Font" title="Font"'}>
+        <button${_d('font')} class="font-picker-trigger" id="${p}-font-trigger" type="button"${fontLabel ? '' : ' aria-label="Font" title="Font"'}>
           <span class="font-picker-current" id="${p}-font-name">${font ? escHtml(_fontDisplayName(font)) : '기본 (시스템)'}</span>
           <svg width="10" height="6" viewBox="0 0 10 6" fill="none" style="flex-shrink:0"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
         </button>
@@ -214,7 +220,7 @@ export function buildTypographySectionHtml({
       </div>`)}
 
       <div class="prop-row">
-        ${O(showWeight, `<select class="prop-select" id="${p}-font-weight" style="flex:2 1 0;min-width:0${showWeight ? '' : ';display:none'}">
+        ${O(showWeight, `<select${_d('weight')} class="prop-select" id="${p}-font-weight" style="flex:2 1 0;min-width:0${showWeight ? '' : ';display:none'}">
           ${_weightMixed ? '<option value="" selected disabled>Mix</option>' : ''}
           <option value="100" ${!_weightMixed && weight==='100'?'selected':''}>Thin 100</option>
           <option value="200" ${!_weightMixed && weight==='200'?'selected':''}>ExtraLight 200</option>
@@ -226,17 +232,17 @@ export function buildTypographySectionHtml({
           <option value="800" ${!_weightMixed && weight==='800'?'selected':''}>ExtraBold 800</option>
           <option value="900" ${!_weightMixed && weight==='900'?'selected':''}>Black 900</option>
         </select>`)}
-        <input type="number" class="prop-number prop-number-select" id="${p}-size-number" min="${sizeMin}" max="${sizeMax}" value="${_sizeVal}" placeholder="${_sizePh}"${_sizeEmptyAttr} style="flex:1 1 0;min-width:0;display:${showSize?'block':'none'}">
+        <input${_d('size')} type="number" class="prop-number prop-number-select" id="${p}-size-number" min="${sizeMin}" max="${sizeMax}" value="${_sizeVal}" placeholder="${_sizePh}"${_sizeEmptyAttr} style="flex:1 1 0;min-width:0;display:${showSize?'block':'none'}">
       </div>
 ${O(showStyleGroup, `
       <div class="prop-style-group" id="${p}-style-group" style="margin-top:6px;display:${showStyleGroup?'flex':'none'}">
-        <button class="prop-style-btn ${isBold?'active':''}" id="${p}-bold-btn" title="굵게 (⌘B)"><b>B</b></button>
-        <button class="prop-style-btn ${isItalic?'active':''}" id="${p}-italic-btn" title="기울임 (⌘I)"><i>I</i></button>${showUnderline ? `
-        <button class="prop-style-btn ${isUnderline?'active':''}" id="${p}-underline-btn" title="밑줄 (⌘U)"><u>U</u></button>` : ''}
-        <button class="prop-style-btn ${isStrike?'active':''}" id="${p}-strike-btn" title="취소선 (⌘⇧X)"><s>S</s></button>${showHighlight ? `
-        <button class="prop-style-btn ${isHighlight?'active':''}" id="${p}-highlight-btn" title="형광펜 (글자 길이만큼 — 선택이 있으면 그 글자만)">H</button>` : ''}${showDots ? `
-        <button class="prop-style-btn ${isDot?'active':''}" id="${p}-dot-btn" title="글자 위 점 찍기 (글자마다 하나 — 선택이 있으면 그 글자만)"><svg width="13" height="15" viewBox="0 0 13 15" fill="none" aria-hidden="true"><circle cx="6.5" cy="2.1" r="1.9" fill="currentColor"/><path d="M2 13.4 6.5 6.6l4.5 6.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.1 11.1h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>` : ''}${showGlow ? `
-        <button class="prop-style-btn ${isGlow?'active':''}" id="${p}-glow-btn" title="글로우 (선택이 있으면 그 글자만)" data-own="typography"><svg width="13" height="15" viewBox="0 0 13 15" fill="none" aria-hidden="true"><path d="M6.5 1v2.2M2.4 2.5l1.2 1.2M10.6 2.5 9.4 3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2 13.4 6.5 6.6l4.5 6.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.1 11.1h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>` : ''}
+        <button${_d('style')} class="prop-style-btn ${isBold?'active':''}" id="${p}-bold-btn" title="굵게 (⌘B)"><b>B</b></button>
+        <button${_d('style')} class="prop-style-btn ${isItalic?'active':''}" id="${p}-italic-btn" title="기울임 (⌘I)"><i>I</i></button>${showUnderline ? `
+        <button${_d('style')} class="prop-style-btn ${isUnderline?'active':''}" id="${p}-underline-btn" title="밑줄 (⌘U)"><u>U</u></button>` : ''}
+        <button${_d('style')} class="prop-style-btn ${isStrike?'active':''}" id="${p}-strike-btn" title="취소선 (⌘⇧X)"><s>S</s></button>${showHighlight ? `
+        <button${_d('style')} class="prop-style-btn ${isHighlight?'active':''}" id="${p}-highlight-btn" title="형광펜 (글자 길이만큼 — 선택이 있으면 그 글자만)">H</button>` : ''}${showDots ? `
+        <button${_d('style')} class="prop-style-btn ${isDot?'active':''}" id="${p}-dot-btn" title="글자 위 점 찍기 (글자마다 하나 — 선택이 있으면 그 글자만)"><svg width="13" height="15" viewBox="0 0 13 15" fill="none" aria-hidden="true"><circle cx="6.5" cy="2.1" r="1.9" fill="currentColor"/><path d="M2 13.4 6.5 6.6l4.5 6.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.1 11.1h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>` : ''}${showGlow ? `
+        <button${_d('style')} class="prop-style-btn ${isGlow?'active':''}" id="${p}-glow-btn" title="글로우 (선택이 있으면 그 글자만)" data-own="typography"><svg width="13" height="15" viewBox="0 0 13 15" fill="none" aria-hidden="true"><path d="M6.5 1v2.2M2.4 2.5l1.2 1.2M10.6 2.5 9.4 3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2 13.4 6.5 6.6l4.5 6.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.1 11.1h4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>` : ''}
       </div>`)}
 ${showHighlightOpts ? `      <!-- ★형광펜 색·바 높이 (2026-10-06 현빈 tb_5bkw8dq: 「색변경 및 하이라이트 바 높이 조절가능하게」).
            ★H 단추 «바로 아래» — 그 단추가 켜는 것을 고치는 칸이라 같은 자리가 맞다.
@@ -345,9 +351,9 @@ ${showHighlightOpts ? `      <!-- ★형광펜 색·바 높이 (2026-10-06 현�
           <span class="prop-field-label">Line Height</span>
           <div class="prop-icon-input">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M17.5 17a.5.5 0 0 1 0 1h-11a.5.5 0 0 1 0-1zm-5.25-9a.5.5 0 0 1 .476.347l2.25 7a.5.5 0 0 1-.952.306L13.494 14h-2.987l-.531 1.653a.5.5 0 0 1-.952-.306l2.25-7 .03-.075A.5.5 0 0 1 11.75 8zm-1.422 5h2.344L12 9.354zM17.5 6a.5.5 0 0 1 0 1h-11a.5.5 0 0 1 0-1z"/></svg>
-            <input type="number" id="${p}-lh-number" min="1" max="3" step="0.05" value="${lh}"${_ph(lhPh)} aria-label="줄간격">
+            <input${_d('lineHeight')} type="number" id="${p}-lh-number" min="1" max="3" step="0.05" value="${lh}"${_ph(lhPh)} aria-label="줄간격">
           </div>
-        </div>`)}${O(showLetterSpacing, typoLsColHTML({ colAttrs: ` id="${p}-ls-col" style="display:${showLetterSpacing?'block':'none'}"`, id: `${p}-ls-number`, min: -10, max: 40, value: ls, extra: _ph(lsPh) }))}
+        </div>`)}${O(showLetterSpacing, typoLsColHTML({ colAttrs: ` id="${p}-ls-col" style="display:${showLetterSpacing?'block':'none'}"`, id: `${p}-ls-number`, min: -10, max: 40, value: ls, extra: _ph(lsPh) + _d('letterSpacing') }))}
       </div>`)}
 `;
   /* ★bare(right-panel-unify U2) — 틀(_panel-frame.js sec('typography', …))에 넣을 «몸통»만. 껍데기(절·제목)는 틀이 그린다.

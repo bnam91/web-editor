@@ -1149,6 +1149,8 @@ const FLOW_BLOCK_SEL_SELECTED = '.text-block.selected, .asset-block.selected, .g
  *   ⚠️로드 순서: prop-multisel(index.html:988)이 editor.js(:1077)보다 «먼저» 로드된다.
  *     그래서 저쪽은 모듈 최상단이 아니라 «호출 시점»에 읽는다(패널은 사용자 조작 뒤에 뜬다). */
 if (typeof window !== 'undefined') window.FLOW_BLOCK_SEL_SELECTED = FLOW_BLOCK_SEL_SELECTED;
+if (typeof window !== 'undefined') window.alignSelectedToParent = (...a) => alignSelectedToParent(...a);   // 현빈 13547 — Position 흐름 정렬(overlay-float)이 같은 문으로(함수 선언은 끌어올려짐)
+if (typeof window !== 'undefined') window.alignByMarginIfStuck = (...a) => _alignByMarginIfStuck(...a);   // 132 ⑪ⓐ·⑦ — 글 흐름 정렬(버블 몸·라이너 글 프레임)도 같은 길
 
 /* ★「이 .selected 가 «여러 개 골랐을 때»의 한 «단위»인가」를 답하는 «한 자리».
    ⛔여기서 손목록을 늘리지 마라 — 프레임은 성질로 가른다:
@@ -2671,19 +2673,35 @@ document.addEventListener('keyup', e => {
    폭 100% 블록(text-block 기본 width:100%)은 align-self로 시각 변화가 없다 — 무해.
    asset/frame/shape 등 커스텀 폭(<100%) 블록에서만 실제 좌우 이동이 보인다.
    섹션 자신을 선택한 경우는 부모가 캔버스라 여기 대상 셀렉터에 안 잡힘 → no-op. 대상 0개도 no-op. */
-function alignSelectedToParent(dir) {
+/* 현빈 13547 · C8b 판1 실측(인텔 · A1 iconify·canvas·vector·mockup·coupon «r 눌러도 가운데 그대로») — flex 열에서 가로 auto 마진은 align-self 를 이긴다(css .icon-block 등 margin:0 auto · 쿠폰·목업 인라인).
+   align-self 만으로 그 쪽에 «안 섰을 때만» 가로 마진을 그 쪽으로 쓴다(왼 = 0/auto · 가운데 = auto/auto · 오른 = auto/0) — 이미 서는 블럭 = 바이트 무변 · 부모 내용 폭보다 넓은(풀블리드 등) = 손 0.
+   shortcut: 목업은 크기 바꿀 때 _centerMockup 이 margin auto 로 되돌림 — 그 블럭 정렬 유지 요청 나오면 거기서 dataset.align 을 읽게 */
+function _alignByMarginIfStuck(b, dir) {
+  if (dir !== 'left' && dir !== 'center' && dir !== 'right') return;   // 가로 셋만 — 아래 at() 가 그 밖(세로 t·m·b·undefined)을 가운데로 읽던 함정(지디 · S0 세로 = align-self 만)
+  const p = b.parentElement; if (!p) return;
+  const cs = getComputedStyle(p), pr = p.getBoundingClientRect(), z = p.offsetWidth ? pr.width / p.offsetWidth : 1;
+  const L = pr.left + (p.clientLeft + parseFloat(cs.paddingLeft)) * z, R = L + (p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * z;
+  const at = () => { const r = b.getBoundingClientRect(); return dir === 'left' ? Math.abs(r.left - L) <= 1 : dir === 'right' ? Math.abs(R - r.right) <= 1 : Math.abs((r.left - L) - (R - r.right)) <= 1; };
+  if (at() || b.getBoundingClientRect().width >= R - L - 1) return;
+  b.style.marginLeft = dir === 'left' ? '0px' : 'auto'; b.style.marginRight = dir === 'right' ? '0px' : 'auto';
+}
+function alignSelectedToParent(dir, only = null) {   // only = 이 블럭들만(Position 흐름 정렬 · 현빈 13547 · 패널 블럭 하나)
+  /* S0-5 ⓑ(지디 판정 · 13547) — 가로 줄 부모의 세로 = align-self 만(글 길·가로 마진 길 안 탐) · 패널 흐름 정렬만 부름(only 필수) */
+  const vSelf = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }[dir];
+  if (vSelf) { const bs = (only || []).filter((b) => b?.closest('.section-block')); if (!bs.length) return; bs.forEach((b) => { b.style.alignSelf = vSelf; }); window.pushHistory?.('부모 기준 정렬'); window.scheduleAutoSave?.(); return; }
   const val = ALIGN_SELF_OF[dir];   /* ★사상표 한 자리(js/props/prop-text-wireup-align.js) — ⛔여기 다시 적지 않는다 */
   if (!val) return;
   // 선택 집합 규약: FLOW_BLOCK_SEL_SELECTED(SSOT — 프레임 포함) + shape. 각 블록은 부모 섹션이 있어야 대상.
   // ★.frame-block.selected 는 2026-09-21(T-091)부터 SSOT 안에 있다 — 여기서 또 적으면 사본이다.
   const ALIGN_SEL = FLOW_BLOCK_SEL_SELECTED + ', .shape-block.selected';
-  const blocks = [...document.querySelectorAll(ALIGN_SEL)].filter(b => b.closest('.section-block'));
+  const blocks = (only || [...document.querySelectorAll(ALIGN_SEL)]).filter(b => b?.closest('.section-block'));
   if (!blocks.length) return; // 섹션만 선택/무선택 등 대상 없으면 no-op
   blocks.forEach(b => {   // 선택 상태(.selected)는 그대로 유지
     /* 326 덧 ①(지디 리뷰 1회차) — 글(글 블럭·글 프레임)은 흐름 정렬 문 하나로(키+자리+자유 변형 다시 그림) · 상자 없음·절대면 옛 길 */
     const tb = b.classList.contains('text-block') ? b : b.dataset.textFrame === 'true' ? b.querySelector('.text-block') : null;
     if (tb && (applyTextFlowAlign(tb, dir) || flowBoxFull(textFlowBoxOf(tb)))) return;   // 326-r4 ② 폭 꽉 참 = 아무것도 안 씀
     b.style.alignSelf = val;
+    _alignByMarginIfStuck(b, dir);   // 현빈 13547 — margin auto(css·인라인)가 align-self 를 이기는 블럭(아이콘·카드·벡터·목업·쿠폰)
     window.reapplyFixedFullBleed?.(b);   // ★330 그리드 Fixed 폭(data-fb-w)은 자리를 정렬에서 읽는다 — 정렬이 바뀌면 다시(키 없으면 무동작)
   });
   document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((x) => x.classList.toggle('active', x.dataset.floatAlign === dir[0]));   // 326-r4 ① Position 단추 클릭 길과 같은 갱신

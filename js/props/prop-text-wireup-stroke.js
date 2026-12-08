@@ -128,6 +128,7 @@ export function wireStrokeSection({ ctx, initial, p = 'txt', apply } = {}) {
   wNum?.addEventListener('change', () => window.pushHistory?.());
 
   alSel?.addEventListener('change', () => {
+    if (alSel.selectedOptions?.[0]?.getAttribute('aria-disabled') === 'true') { alSel.value = s.align; return; }   // 281 r1 F2 — 막힌 옵션(말풍선 안쪽)은 골라도 안 먹음 · 쓰기 0
     s.align = STROKE_ALIGNS.includes(alSel.value) ? alSel.value : 'outside';
     _apply();
     window.pushHistory?.();
