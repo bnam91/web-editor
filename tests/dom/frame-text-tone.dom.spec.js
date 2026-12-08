@@ -7,6 +7,9 @@
  *   양성대조 = 고침 앞 바탕 → F1 F2 F4 F5 빨강(F3 은 전제 빨강) · G1~G3 초록. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
+/* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
+const typeClick = async (page, sel) => { await (await showComp(page, sel, { what: `타입 단추 ${sel}` })).click(); await rpTab(page, 'design'); };
 
 const WHITE = 'rgb(255, 255, 255)', OFF = 'rgb(242, 242, 242)';
 const wait = (page) => page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(res, 300)))));
@@ -338,7 +341,7 @@ test('Q3 [그럴듯③] 자동색 글 → 라벨로 바꿈 → 자동 표식 걷
   expect(await fill(page, s.f, '#111111')).toBe(true);
   await expect.poll(async () => (await tone(page, s.ids[1])).mark).toBe(OFF);
   await page.evaluate((id) => { const tb = document.getElementById(id); window.deselectAll(); tb.classList.add('selected'); window.showTextProperties(tb); }, s.ids[1]);
-  await page.click('.prop-type-btn[data-cls="tb-label"]');
+  await typeClick(page, '.prop-type-btn[data-cls="tb-label"]');
   const lab = await page.evaluate((id) => { const e = document.getElementById(id).querySelector('.tb-label'); return { mark: e.dataset.toneAuto ?? null, labelMark: e.dataset.labelAutoColor ?? null, color: getComputedStyle(e).color }; }, s.ids[1]);
   expect([lab.mark, !!lab.labelMark]).toEqual([null, true]);
   expect(await fill(page, s.f, '#ffffff')).toBe(true);

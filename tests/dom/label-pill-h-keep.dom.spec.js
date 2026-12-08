@@ -5,6 +5,9 @@
  */
 const { test, expect } = require('@playwright/test');
 const { boot } = require('./_root-harness');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
+/* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
+const typeClick = async (page, sel) => { await (await showComp(page, sel, { what: `타입 단추 ${sel}` })).click(); await rpTab(page, 'design'); };
 
 const HARNESS = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="/css/editor-base.css">
@@ -39,6 +42,7 @@ const look = (page) => page.evaluate(() => {
 test('H1 ★박스 높이 40 → 배경색 input → 상하 padding·알약 높이가 그대로(옛 결함: 11px 기본으로 복귀)', async ({ page }) => {
   await boot(page, HARNESS);
   await page.evaluate(() => window.__text(document.getElementById('tb1')));
+  await showComp(page, '#label-pill-height-number', { what: '태그 높이(Tag Style = Kind 띠 · ad894f04b)' });
   await page.locator('#label-pill-height-number').fill('40');   // U22(2026-10-05) Padding 「박스 높이」 제거 → Tag Style 「높이」 (같은 setPillH)
   const b = await look(page);
   expect([b.padT, b.padB]).toEqual([20, 20]);                    // 전제: 높이가 실제로 서 있다
@@ -52,6 +56,7 @@ test('H1 ★박스 높이 40 → 배경색 input → 상하 padding·알약 높�
 test('H0 ★알약 높이 손잡이는 Tag Style 「높이」 «하나» — Padding 절에 「박스 높이」가 없다', async ({ page }) => {
   await boot(page, HARNESS);
   await page.evaluate(() => window.__text(document.getElementById('tb1')));
+  await showComp(page, '#label-pill-height-number', { what: '태그 높이(Tag Style = Kind 띠 · ad894f04b)' });
   await expect(page.locator('#label-pill-height-number')).toBeVisible();            // 전제: 라벨 패널이 열렸다
   await expect(page.locator('#txt-label-h-number, #txt-label-h-slider, #txt-label-h-row')).toHaveCount(0);
   await expect(page.locator('.prop-label', { hasText: /^박스 높이$/ })).toHaveCount(0);

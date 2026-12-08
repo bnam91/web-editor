@@ -10,6 +10,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { boot, src } = require('./_root-harness');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 
 const HARNESS = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="/css/editor-base.css">
@@ -74,6 +75,7 @@ test('L2 값을 넣으면 알약 «안쪽» padding·알약 폭·글자 위치�
   await open(page, 'tb1');
   const b = await measure(page, 'tb1');
   expect(b.padL).toBe(36);
+  await showComp(page, '#txt-label-padx-number', { what: '태그 좌우(Kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Design 숨음 + Component 보이고 눌림
   await page.locator('#txt-label-padx-number').fill('60');
   await page.locator('#txt-label-padx-number').blur();   // change = 확정(blur) — fill 은 input 만 낸다
   const a = await measure(page, 'tb1');
@@ -89,6 +91,7 @@ test('L2 값을 넣으면 알약 «안쪽» padding·알약 폭·글자 위치�
 test('L3 칸 입력 + 저장 왕복(직렬화→다시 열기)', async ({ page }) => {
   await boot(page, HARNESS);
   await open(page, 'tb1');
+  await showComp(page, '#txt-label-padx-number', { what: '태그 좌우(Kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Design 숨음 + Component 보이고 눌림
   await page.locator('#txt-label-padx-number').fill('10');   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 슬라이더 → 칸(input = 범위 안 즉시)
   expect((await measure(page, 'tb1')).padL).toBe(10);
   // 저장 왕복: outerHTML → 새 노드 → 패널
@@ -105,6 +108,7 @@ test('L4 형태 버튼(Box)을 누르면 값이 36 으로 돌아가고 줄도 �
   await boot(page, HARNESS);
   await open(page, 'tb2');
   expect(await page.locator('#txt-label-padx-number').inputValue()).toBe('20');   // 인라인 20px 를 읽는다
+  await showComp(page, '#label-shape-select', { what: 'Tag Style 드롭다운(Kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5)
   await page.selectOption('#label-shape-select', 'box');   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로)
   expect(await page.locator('#txt-label-padx-number').inputValue()).toBe('36');
   await page.selectOption('#label-shape-select', 'circle');   // ★기대 바뀜(327 · 지디·탑 261201): Tag Style 단추 6 → Kind 절 «Style» 드롭다운(#label-shape-select · 몸 그대로)
@@ -130,6 +134,7 @@ test('L5 기존 라벨은 «열기만 해서는» 그대로다(DOM 한 글자도
 test('L6 ★배경색을 바꿔도 좌우·상하 패딩이 안 지워진다(적대QA 재현: 60 → 배경색 input → 36 / 폭 194→146)', async ({ page }) => {
   await boot(page, HARNESS);
   await open(page, 'tb1');
+  await showComp(page, '#txt-label-padx-number', { what: '태그 좌우(Kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Design 숨음 + Component 보이고 눌림
   await page.locator('#txt-label-padx-number').fill('60');
   await page.locator('#label-pill-height-number').fill('40');   // 상하 20+20 · U22(2026-10-05) Padding 「박스 높이」 제거 → Tag Style 「높이」로 옮김 (옛 결함 계열: 높이도 같은 길로 지워졌다)
   const b = await measure(page, 'tb1');
@@ -144,6 +149,7 @@ test('L6 ★배경색을 바꿔도 좌우·상하 패딩이 안 지워진다(적
 test('L7 ★「배경 없음」: 켜면 0, 그 동안 바꾼 30 은 끌 때 살아 있다(30 → 36 유실 재현) · 줄은 계속 보인다(값이 실제로 먹는다)', async ({ page }) => {
   await boot(page, HARNESS);
   await open(page, 'tb1');
+  await showComp(page, '#txt-label-padx-number', { what: '태그 좌우(Kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Design 숨음 + Component 보이고 눌림
   await page.locator('#label-bg-none').evaluate((e) => e.click());
   expect((await measure(page, 'tb1')).padL).toBe(0);
   await expect(page.locator('#txt-label-padx-wrap')).toBeVisible();

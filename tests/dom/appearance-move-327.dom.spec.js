@@ -6,6 +6,9 @@
  * 빨강 기대: 바닥 1a85e808b = M1(셋)·M3·M4 빨강(옛 자리 Appearance). */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
+/* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
+const typeClick = async (page, sel) => { await (await showComp(page, sel, { what: `타입 단추 ${sel}` })).click(); await rpTab(page, 'design'); };
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGM4YWODFTEMLQkAZZlQAVIPr1MAAAAASUVORK5CYII=';   // 8×8 빨강(만든 것)
 async function scene(page, make, cls, after = '') {
@@ -20,7 +23,11 @@ async function scene(page, make, cls, after = '') {
     window.deselectAll(); window.selectBlock(b.id);
     if (after) await (0, eval)(after);   // 패널을 그 블럭 것으로(프레임 = showFrameProperties · 에셋 = 그림 넣고 다시 — 자르는 래퍼는 그림 있을 때만)
   }, { make, cls, after });
-  await page.waitForSelector('#panel-right .prop-section[data-sec]');
+  await page.locator('#panel-right .prop-section[data-sec]').first().waitFor({ state: 'attached' });
+  /* ★기대 바뀜(차례 5 · ad894f04b) — DOM 첫 절 = kind 띠(Design 숨김) → 띠는 «Design 숨음 + Component 보임» 단언 · 그 뒤 Design 에서 보이는 절 하나 이상 */
+  if (await page.locator('#panel-right .prop-kind-band').count() && await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]:not([disabled])').count()) {   // 탭 줄 범위 밖(radial 등 · 탭 없음) = 띠 그대로 보임 = 손 0
+ await showComp(page, '#panel-right .prop-kind-band', { what: 'kind 띠' }); await rpTab(page, 'design'); }
+  await page.locator('#panel-right .prop-section[data-sec]:visible').first().waitFor();
   return errs;
 }
 const secOf = (page, sel) => page.evaluate((sel) => document.querySelector(sel)?.closest('#panel-right .prop-section[data-sec]')?.dataset.sec || null, sel);
@@ -65,6 +72,7 @@ test('327 M3 라벨 태그 — Tag Style = Kind 절 드롭다운 · 고르면 �
   expect(await page.locator('#panel-right .prop-section[data-sec="appearance"] [id^="label-shape-"]').count(), '★Appearance 에 단추 안 남음').toBe(0);
   const look = () => page.evaluate(() => { const t = document.querySelector('#m327B .tb-label'); return { r: t.style.borderRadius, p: t.style.padding, bg: t.style.backgroundColor, bd: t.style.border, shape: t.dataset.shape ?? null }; });
   const before = await look();
+  await showComp(page, '#label-shape-select', { what: 'Tag Style 드롭다운(Kind 띠 · ad894f04b)' });
   await sel.selectOption('box');
   expect(await look(), '★옛 «Box» 단추와 같은 꼴(8px · 11px 36px)').toEqual({ ...before, r: '8px', p: '11px 36px', shape: null });
   await expect(sel, '★고른 값 표시 = 그려진 모양').toHaveValue('box');
