@@ -3690,7 +3690,7 @@ function _hmApply() {
   if (!area) return;
   const next = new Set();
   /* 현빈 13133 97 — 고른 일반 프레임 «자신»도 표식(덮개 풂 = 둘째 단일 클릭이 안 블럭 · 중첩은 안쪽 프레임 덮개가 한 겹씩) · 그리드 호스트·글 감싸개는 손 0 */
-  area.querySelectorAll('.frame-block.selected:not([data-layout="grid"]):not([data-text-frame])').forEach((f) => next.add(f));
+  area.querySelectorAll('.frame-block.selected:not([data-layout="grid"]):not([data-text-frame])').forEach((f) => { if (window.isFrameGridCell?.(f)) next.add(f); });   // 지디 261209 h11↔97 — «자신 표식»(덮개 풂)은 새 그리드 칸만 · 보통 프레임은 C8 h11 B안(자식 자리 단일 클릭 = 프레임 · 들어가기 = 더블클릭) · 그리드 호스트는 옛 그대로 뺌
   area.querySelectorAll('.selected').forEach((s) => { for (let p = s.parentElement?.closest('.frame-block'); p; p = p.parentElement?.closest('.frame-block')) { if (next.has(p)) break; next.add(p); } });
   _hmOn.forEach((el) => { if (!next.has(el)) el.classList.remove('gd-has-sel'); });
   next.forEach((el) => { if (!el.classList.contains('gd-has-sel')) el.classList.add('gd-has-sel'); });
