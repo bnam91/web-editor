@@ -3,7 +3,7 @@ import { blockHeaderHTML, escHtml, alignBtn, animGifBtnHTML } from './_helpers.j
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, selectionColorsSectionHTML } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
-import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
+import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from './color-picker.js';
 import { fillSectionHTML, fillKindOfCss, setFillKindName } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 고른 태그 배경 = 겹 줄 · 태그 글자 = 부위 줄 그대로
 import { panelRenderedPx } from './_panel-rendered.js';
 import {
@@ -17,21 +17,21 @@ const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const writeStyleCorners = (...a) => globalThis.cornerRadii?.writeStyleCorners(...a);
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
 import { buildTypographySectionHtml } from './_typo-section.js';   // ★C8b 09(현빈 13544) — 04 글 블럭 절 꼴(8910 8de8ac0f5) · 못 받는 칸 = 흐림 + 까닭
-import { strokeSectionHTML, strokeHeadToolsHTML } from './_stroke-section.js';
+import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection } from './_stroke-section.js';
 import { fxAddOffHTML } from '../effects-registry.js';
 import { typoAlignOffRowHTML } from './prop-text-template.js';
 
 /* ★C8b 09 — 태그 묶음에 저장 키가 없는 표준 칸 = 흐림 + 까닭(새 키 0) · 절 key → 까닭 · 그린 뒤 _lgDimNA 가 그 절 칸을 막는다 */
 const LG_NA = {
   typography: '태그 묶음은 글자 꼴 칸이 없어요 — 프리셋(Component)으로 바꿔요',
-  stroke: '태그 묶음은 테두리 칸이 없어요',
+  strokeAlign: '태그 테두리는 안쪽에만 그려져요(CSS border) — 위치는 못 바꿔요',
   gif: '태그 묶음은 아직 GIF 를 못 만들어요',
   fill: '태그를 눌러 고르면 그 태그 배경을 고쳐요',
   fillBound: '모양 변수를 쓰는 중 — 끊으면 색을 고칠 수 있어요(Appearance)',
   rot: '태그 묶음은 회전·반전이 없어요',
   kind: '태그 묶음은 글 블럭 종류로 바꿀 수 없어요',
   width: '흐름 안 태그 묶음은 줄 폭을 채워요',
-  pad: '태그 묶음 바깥 여백은 고정이에요 — 태그 높이(Component)로 고쳐요',
+  padX: '태그 좌우 안쪽 여백은 저장 칸이 없어요(CSS 고정)',
 };
 function _lgDimNA(root, q, why) {
   root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])`).forEach((el) => { el.disabled = true; el.setAttribute('aria-disabled', 'true'); el.title = why; });
@@ -42,9 +42,13 @@ function _applyPresetToItem(item, presetName) {
   const s = resolveLabelPreset(presetName);
   if (!s) return;
   // B1 — 프리셋을 «직접» 입히면 라벨 모양 변수 연결은 끊는다(값을 손으로 정한 것이 이긴다 · 변수가 나중에 덮지 않게)
-  if (item.dataset.labelShape) { delete item.dataset.labelShape; item.style.clipPath = ''; }
+  _lgUnbindShape(item);
   applyLabelStyleToItem(item, s);
 }
+/* B1 — 손으로 정한 값이 이긴다: 모양 변수 연결 끊음(프리셋 직접 입힘 · C8b 09 Stroke 퍼뜨림 같은 길) */
+function _lgUnbindShape(item) { if (item.dataset.labelShape) { delete item.dataset.labelShape; item.style.clipPath = ''; } }
+/* ★C8b 09(지디) — 표준 칸 → 안의 태그들에 퍼뜨림(옛 키: style.border · style.paddingTop/Bottom · 새 키 0) · 다르면 Mixed */
+const _lgBorderW = (it) => (it.style.borderTopStyle && it.style.borderTopStyle !== 'none' ? parseFloat(it.style.borderTopWidth) || 0 : 0);
 /* t3-01 — 패널을 다시 그려도 마지막에 고른 프리셋을 select 에 남긴다(저장·이름 변경 뒤 그 항목을 계속 가리키게). */
 let _lgLastPreset = 'Default';
 
@@ -58,6 +62,12 @@ function showLabelGroupProperties(block, selectedItem) {
   const jc         = block.style.justifyContent || 'flex-start';
   const align      = jc === 'center' ? 'center' : jc === 'flex-end' ? 'right' : 'left';
   const firstItem  = block.querySelector('.label-item');
+  const _items = [...block.querySelectorAll('.label-item')];
+  const _sw = _items.map(_lgBorderW), strokeW = _sw[0] ?? 0, strokeMixed = _sw.some((v) => v !== strokeW), strokeOn = _sw.some((v) => v > 0);
+  const _sItem = _items.find((it) => _lgBorderW(it) > 0);
+  let strokeColor = _sItem?.style.borderTopColor || firstItem?.dataset.color || '';   // 테두리 없으면 글자색으로 시작(새 값 0)
+  const _pv = _items.map((it) => [Math.round(panelRenderedPx(it, 'paddingTop')), Math.round(panelRenderedPx(it, 'paddingBottom'))]);
+  const padY = _pv[0]?.[0] ?? 0, padMixed = _pv.some(([t, b]) => t !== padY || b !== padY);
   const _cs = firstItem && globalThis.getComputedStyle ? getComputedStyle(firstItem) : null;   // C8b 09 Typography 보이기만(흐림 칸 값)
   /* 묶음 B E112 — 항목 높이 = «그려진» 위아래 패딩(_panel-rendered.js). 옛 `|| 4` 는 인라인이 비면 8 을 그렸다 — 실제 CSS .label-item 11+11=22(원형 20+20). */
   const allItemPadT = Math.round(panelRenderedPx(firstItem, 'paddingTop'));
@@ -132,7 +142,7 @@ function showLabelGroupProperties(block, selectedItem) {
       sec('position', positionSectionHTML({ prefix: 'lg', rot: { p: 'lg', numberId: 'lg-rot-number' }, ...((isAbsolute && !floating) ? { posEl: null, xy: false, liveXY: { xId: 'lg-x-number', yId: 'lg-y-number', x: currentX, y: currentY } } : { posEl: block }) }), { headTools: positionHeadToolsHTML({ prefix: 'lg', ialId: 'lg-float-toggle', ialOn: floating, rotCan: false }) }),   // 234 IAL — 흐름에서도 절 + 머리 IAL 단추
       /* ★C8b 09 — Layout 묶음 = 04 꼴 Dimensions(W · H Hug · 사슬 막힘) → Padding → Gap(지디 — 자동배치 간격 = Layout) · W = 옛 absolute 만 산 칸(lg-width-number) */
       sec('size', layoutSizeRowHTML({ prefix: 'lg', w: isAbsolute ? { id: 'lg-width-number', min: 40, max: 860, value: currentW } : { value: currentW, max: 860, why: LG_NA.width }, h: { id: 'lg-height-number', auto: true }, std: true, dims: true }), { std: true }),
-      sec('padding', layoutPadSlotHTML({ na: LG_NA.pad })),
+      sec('padding', layoutPadSlotHTML({ xId: 'lg-padx-number', yId: 'lg-pady-number', x: '', y: padMixed ? '' : padY, max: 60, xWhy: LG_NA.padX, mixed: padMixed, indivNA: LG_NA.padX })),   // ★C8b 09 — 상하 = 안의 태그 위·아래 패딩(전체 높이와 같은 키 · 다르면 Mixed) · 좌우 = 키 없음 흐림
       sec('layout', `
       ${layoutGapSlotHTML({ id: 'lg-gap-number', value: gap, max: 60 })}`),
       /* B1(dev) — 고른 태그가 «모양 변수»를 쓰면 모서리·색 대신 «변수 사용 중 · 끊기 · 바꾸기»(모양 = Appearance) · 색 칸은 끊어야 생긴다 */
@@ -156,7 +166,7 @@ function showLabelGroupProperties(block, selectedItem) {
       sec('selection', (!selectedItem || boundName) ? '' : selectionColorsSectionHTML([
         { label: '태그 글자', html: colorFieldHTML({ idPrefix: 'lg-item-color', hex: itemColor, alpha: itemColorAlpha }) },
       ])),
-      sec('stroke', strokeSectionHTML({ prefix: 'lg-stroke', noColor: true, width: 0, canAlign: false, alignWhy: LG_NA.stroke }), { headTools: strokeHeadToolsHTML({ prefix: 'lg-stroke', on: false }) }),   // ★C8b 09 — 키 없음 = 흐림
+      sec('stroke', strokeSectionHTML({ prefix: 'lg-stroke', color: swatchHex(strokeColor), alpha: parseAlphaFromColor(strokeColor), width: strokeW, mixed: strokeMixed, maxWidth: 20, align: 'inside', canAlign: false, alignWhy: LG_NA.strokeAlign, on: strokeOn }), { fold: strokeOn ? 'open' : 'closed', headTools: strokeHeadToolsHTML({ prefix: 'lg-stroke', on: strokeOn, fold: true }) }),   // ★C8b 09 — 안의 태그 style.border(프리셋·모양 변수와 같은 키)에 퍼뜨림 · 굵기 다르면 Mixed
       sec('effects', '', { headTools: fxAddOffHTML('lg', '태그 묶음은 붙일 효과가 없어요') }),
       sec('gif', animGifBtnHTML(), { id: 'lg-anim-section', fold: 'closed' }),   // ★C8b 09 — 04 GIF 절 꼴 · 태그 묶음 = 흐림(LG_NA.gif)
     ],
@@ -164,7 +174,6 @@ function showLabelGroupProperties(block, selectedItem) {
   });
   /* ★C8b 09 — 키 없는 표준 칸 = 흐림 + 까닭 */
   _lgDimNA(propPanel, '[data-sec="typography"]', LG_NA.typography);
-  _lgDimNA(propPanel, '[data-sec="stroke"]', LG_NA.stroke);
   _lgDimNA(propPanel, '[data-sec="gif"]', LG_NA.gif);
   _lgDimNA(propPanel, '.prop-rot-row', LG_NA.rot);
   if (!selectedItem || boundName) _lgDimNA(propPanel, '[data-sec="fill"]', boundName ? LG_NA.fillBound : LG_NA.fill);
@@ -246,6 +255,16 @@ function showLabelGroupProperties(block, selectedItem) {
   _wireLabelUserPresets(block, selectedItem, styleSelect);
   wireFloatToggle({ block, buttonId: 'lg-float-toggle', rerender: () => { showLabelGroupProperties(block, null); window.showHandlesFor?.(block); } });   // 234 IAL — ⛔아래 «항목 없음 return» 앞(블럭 전체 패널에서도 단추가 산다)
   wireFloatPosition({ block, xId: 'lg-x-number', yId: 'lg-y-number' });
+
+  /* ★C8b 09 — Stroke · Padding 상하 = 안의 태그 전부(옛 키 그대로 · 이력 = change 한 칸) */
+  let _strokeW = strokeOn ? (strokeMixed ? Math.max(..._sw) : strokeW) : 0;
+  const _paintBorder = () => _items.forEach((it) => { _lgUnbindShape(it); it.style.border = _strokeW > 0 ? `${_strokeW}px solid ${strokeColor}` : 'none'; });
+  wireStrokeSection({ prefix: 'lg-stroke', maxWidth: 20, alpha: parseAlphaFromColor(strokeColor), adapter: {
+    width: (v) => { _strokeW = v; _paintBorder(); },
+    color: (c) => { strokeColor = c; if (_strokeW > 0) _paintBorder(); },
+    commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); },
+  } });
+  wireLayoutSection({ w: { numberId: 'lg-pady-number', max: 60, apply: (v) => _items.forEach((it) => { it.style.paddingTop = v + 'px'; it.style.paddingBottom = v + 'px'; }) } });
 
   wireAppearanceSection({ op: { numberId: 'lg-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); } } });   // A4 — ★태그 안 골라도 블럭 칸(아래 «태그 없으면 return» 앞)
   if (!selectedItem) return;
