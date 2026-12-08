@@ -9,6 +9,7 @@ import { renderPanel, sec } from './_panel-frame.js';
 import { buildTypographySectionHtml, buildFillSectionHtml } from './_typo-section.js';
 import { wireFontPicker } from './_font-picker.js';
 import { colorFieldHTML } from './color-picker.js';
+import { strokeSectionHTML } from './_stroke-section.js';   // 13320 표준 Stroke 공용
 import { withTextSelection, spanExactlyCovering } from './_text-selection.js';
 
 const P = 'tblc';
@@ -68,10 +69,8 @@ export function showTableCellProperties(block, tds) {
       <div class="prop-color-row" title="칸 배경"><span class="prop-label">칸 배경</span>
         ${colorFieldHTML({ idPrefix: 'tblc-bg', hex: bgSet || '#ffffff', placeholder: bgSet === null ? 'Mix' : (bgSet ? '' : '없음') })}
         <button type="button" class="prop-icon-btn" id="tblc-bg-clear" title="칸 배경 지우기" aria-label="칸 배경 지우기">−</button></div>`),
-      sec('stroke', `
-      <div class="prop-row"><span class="prop-label">칸 테두리</span>
-        <input type="range" class="prop-slider" id="tblc-bd-slider" min="0" max="12" step="1" value="${bdSet || 0}">
-        <input type="number" class="prop-number" id="tblc-bd-number" min="0" max="12" value="${bdSet ?? ''}"${bdSet === null ? ' placeholder="Mix" data-empty="invalid"' : ''}></div>`),
+      /* 13320 C7(현빈 · 지디) — 표준 Stroke = 공용 strokeSectionHTML(쓰는 칸 = 굵기만 · 색·위치 없음) · id tblc-bd-number·키 --tc-bd·배선 무변 · 옛 슬라이더 = 표준 꼴 숫자칸만(std128 «슬라이더 0» · 탑 판정) → 걷음 */
+      sec('stroke', strokeSectionHTML({ prefix: 'tblc-bd', noColor: true, noAlign: true, width: bdSet ?? 0, maxWidth: 12, widthId: 'tblc-bd-number', mixed: bdSet === null })),
       sec('typography', buildTypographySectionHtml({
         p: P, font: ff || '', weight: fw || '400', size: fs || '', isBold: fw !== null && +fw >= 700, isItalic, isStrike,
         lh: lhRaw ? parseFloat(lhRaw) : '', ls: lsRaw ? parseFloat(lsRaw) : '', sizeMin: 8, sizeMax: 200, showHighlight: false, mix, bare: true,
@@ -121,7 +120,6 @@ export function showTableCellProperties(block, tds) {
   $('tblc-bg-clear')?.addEventListener('click', () => apply(setVar('--tc-bg', '')));
 
   const setBd = (v) => apply(setVar('--tc-bd', +v > 0 ? `${Math.min(12, +v)}px` : ''));
-  $('tblc-bd-slider')?.addEventListener('change', (e) => setBd(e.target.value));
   $('tblc-bd-number')?.addEventListener('change', (e) => e.target.value !== '' && setBd(e.target.value));
 
   wireFontPicker({ root: propPanel, p: P, getCurrent: () => ff || '', onPick: (v) => apply((t) => { t.style.fontFamily = v || ''; }) });
