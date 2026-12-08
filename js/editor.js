@@ -2673,6 +2673,9 @@ document.addEventListener('keyup', e => {
    asset/frame/shape 등 커스텀 폭(<100%) 블록에서만 실제 좌우 이동이 보인다.
    섹션 자신을 선택한 경우는 부모가 캔버스라 여기 대상 셀렉터에 안 잡힘 → no-op. 대상 0개도 no-op. */
 function alignSelectedToParent(dir, only = null) {   // only = 이 블럭들만(Position 흐름 정렬 · 현빈 13547 · 패널 블럭 하나)
+  /* S0-5 ⓑ(지디 판정 · 13547) — 가로 줄 부모의 세로 = align-self 만(글 길·가로 마진 길 안 탐) · 패널 흐름 정렬만 부름(only 필수) */
+  const vSelf = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }[dir];
+  if (vSelf) { const bs = (only || []).filter((b) => b?.closest('.section-block')); if (!bs.length) return; bs.forEach((b) => { b.style.alignSelf = vSelf; }); window.pushHistory?.('부모 기준 정렬'); window.scheduleAutoSave?.(); return; }
   const val = ALIGN_SELF_OF[dir];   /* ★사상표 한 자리(js/props/prop-text-wireup-align.js) — ⛔여기 다시 적지 않는다 */
   if (!val) return;
   // 선택 집합 규약: FLOW_BLOCK_SEL_SELECTED(SSOT — 프레임 포함) + shape. 각 블록은 부모 섹션이 있어야 대상.
