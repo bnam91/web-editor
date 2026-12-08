@@ -66,7 +66,7 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
 }
 
 /** 머리 ＋ — 칠이 없을 때만(시안 ① «빈 Fill(＋만)») · 있을 땐 빈 문자열
- *  std:true(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) = 머리 끝 접기 토글: 칠 없음 = 옛 ＋ 그대로 + aria-expanded=false(켬 = 더하기) · 칠 있음 = ${prefix}-toggle(끔/켬 = 몸 숨김 · 값 기억 = adapter.hide) */
+ *  std:true(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) = 머리 끝 접기 토글: 칠 없음 = 옛 ＋ 그대로 + aria-expanded=false(켬 = 더하기) · 칠 있음 = ${prefix}-toggle(접기/펴기만 · 현빈 13540 ①) */
 export function fillHeadToolsHTML({ prefix, on, std, addTitle = '칠 더하기', offToggle }) {   // addTitle = ＋ title opt-in(341ⓐ 그리드 «블럭 배경 칠 더하기») · 안 주면 바이트 그대로
   /* offToggle(12777 R6 · 현빈 12821 · 에셋만 opt-in) — 칠 없음도 ＋ 대신 접힌 토글 꼴(fill_v1.11 «모든 블럭 ＋ → 접기») · id ${prefix}-add·배선 그대로(누름 = adapter.add = 칠 켬) · 안 주면 바이트 그대로 */
   if (!on && std === true && offToggle === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)} aria-expanded="false" aria-label="Fill 펼치기" title="Fill 펼치기">${FOLD_DN}</button>`;
@@ -98,17 +98,13 @@ export function wireFillSection({ prefix, adapter }) {
     eye.addEventListener('click', (e) => e.preventDefault());
     eye.addEventListener('keydown', (e) => { if (e.key !== 'Tab') e.preventDefault(); });
   }
-  /* 409 ④ 표준 머리 토글(${prefix}-toggle · 칠 있을 때) — 끔 = 몸 숨김 + adapter.hide(true)(색 값 그대로) · 켬 = 몸 보임 + hide(false) · 숨겨 둔 칠 = 처음부터 접힘 · 숨은 눈 표식도 같이 맞춤 */
+  /* 409 ④ 표준 머리 토글(${prefix}-toggle · 칠 있을 때) — 현빈 13540 ① 접기/펴기만(몸 hidden) · 칠 빼기·숨김 = 눈 엔드슬롯 몫(옛: 끔 = adapter.hide(true) + 눈 맞춤 → 접으면 칠이 빠짐) · 이력 0(UI 만) */
   const tog = document.getElementById(`${prefix}-toggle`), body = tog?.closest('.prop-section')?.querySelector(':scope > .prop-sec-body');
-  if (tog && body && typeof adapter.hide === 'function') {
-    const set = (open) => {
-      body.hidden = !open; tog.setAttribute('aria-expanded', String(open)); tog.innerHTML = open ? FOLD_UP : FOLD_DN;
-      tog.setAttribute('aria-label', open ? 'Fill 접기' : 'Fill 펼치기'); tog.title = tog.getAttribute('aria-label');
-      if (eye) { eye.setAttribute('aria-pressed', String(!open)); eye.setAttribute('aria-label', open ? '숨기기' : '보이기'); eye.innerHTML = open ? EYE : EYE_OFF; const lay = eye.closest('.ui-fill-layer'); if (open) lay?.removeAttribute('data-hidden'); else lay?.setAttribute('data-hidden', '1'); }
-    };
-    if (eye?.getAttribute('aria-pressed') === 'true') set(false);
-    tog.addEventListener('click', () => { const open = tog.getAttribute('aria-expanded') !== 'true'; adapter.hide(!open); set(open); adapter.commit?.(); });
-  }
+  if (tog && body) tog.addEventListener('click', () => {
+    const open = tog.getAttribute('aria-expanded') !== 'true';
+    body.hidden = !open; tog.setAttribute('aria-expanded', String(open)); tog.innerHTML = open ? FOLD_UP : FOLD_DN;
+    tog.setAttribute('aria-label', open ? 'Fill 접기' : 'Fill 펼치기'); tog.title = tog.getAttribute('aria-label');
+  });
 }
 
 /* ── F6-3 여러 고름 — 종류 표(지디 261124 · 단색 일괄 v1) ─────────────────────────────────────────────

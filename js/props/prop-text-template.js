@@ -375,7 +375,7 @@ export function strokeSection({ p, stroke, colorHtml, fold = false } = {}) {   /
      옛 id 그대로: ${p}-stroke-on · -controls(몸) · -w-number · -align · -color · 절 id ${p}-stroke-section */
   return sec('stroke', strokeSectionHTML({ prefix: `${p}-stroke`, pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, colorHtml, width: stroke.width, maxWidth: 20, minWidth: 0.5, step: 0.5,
     align: stroke.align || 'outside', on: !!stroke.on, bodyId: `${p}-stroke-controls`, widthId: `${p}-stroke-w-number`, colorId: `${p}-stroke-color` }), {
-    id: `${p}-stroke-section`, ...(fold ? { fold: stroke.on ? 'open' : 'closed' } : {}),
+    id: `${p}-stroke-section`, ...(fold ? { fold: 'open' } : {}),
     headTools: strokeHeadToolsHTML({ prefix: `${p}-stroke`, on: !!stroke.on, fold }),   // 재설계 1차 ⑨ 머리 ＋/− 그대로(같은 체크박스 id)
   });
 }

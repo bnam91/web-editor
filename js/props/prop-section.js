@@ -608,7 +608,6 @@ async function showSectionProperties(sec) {
   const hasBgImg  = !!sec.dataset.bgImg;
   const bgSize    = sec.dataset.bgSize || 'cover';
   const secPadB   = parseInt(sec.style.paddingBottom) || 0;
-  const SEC_VALIGN_WHY = '섹션은 세로 정렬이 없어요 — 높이는 내용에 맞춰요';   // 현빈 12783 (가) — 세로 정렬 3 = 흐림(새 키 0)
   const inner     = sec.querySelector('.section-inner');
   const hasPadXOverride = inner?.dataset.paddingX !== '' && inner?.dataset.paddingX !== undefined;
   const secPadX        = hasPadXOverride
@@ -754,9 +753,8 @@ async function showSectionProperties(sec) {
       ${layoutAlignHTML({ six: { id: 'sec-align-group', html: [   /* ★C8 A(layout_v1.29·v1.30 · 13077 · 13320) — 담는 블럭 정렬 = 공용 한 줄 6 · «Alignment» 라벨 걷음 · 세로 3 흐림(까닭) 그대로 · id 무변 · 12781 (가) */
         alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'sec-align-left' } }),
         alignBtn('object-h', 'center', { label: '가운데 정렬', title: '가운데 정렬', attrs: { id: 'sec-align-center' } }),
-        alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'sec-align-right' } }),
-        ['top', 'middle', 'bottom'].map((k, n) => alignBtn('object-v', k, { label: ['위쪽 정렬', '가운데 정렬 (수직)', '아래쪽 정렬'][n], title: SEC_VALIGN_WHY, attrs: { disabled: '' } })).join('\n        ')
-      ].join('') } })}
+        alignBtn('object-h', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', attrs: { id: 'sec-align-right' } })
+      ].join('') } })}   <!-- ★현빈 13540 ⑩ — 활성 3 만(흐린 세로 3 걷음 · 옛 12783 (가) 까닭 툴팁째) -->
 `, { std: true }),   // 409 ④ 표준 꼴(지디 · 0.9.14 · 칸 id·저장 무변)
       panelSec('padding', `
       ${layoutPadSlotHTML({ xId: 'sec-padx-number', x: secPadX, max: 100, std: true,   /* ★현빈 12781 · 시안 layout_v1.23·70 — 두 칸 [↔ 좌우 = inner 그대로][↕ 흐림] + Individual padding · 켬 = 네 칸 · 왼·오른·위 흐림 · 아래 = sec-padb(옛 Bottom 줄 옮김 · id·키·배선 무변) · 새 키 0 */
