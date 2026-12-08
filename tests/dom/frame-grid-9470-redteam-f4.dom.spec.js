@@ -10,6 +10,7 @@
  *   ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showComp, rpTab } = require('./_comp-tab.js');   // C7c 합친 머리 — 칸 머리(합치기)·새 그리드 판 = Component 탭(네갭 nk-c7c-51 B · 탑 13427 ③)
 
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
@@ -42,11 +43,14 @@ async function expandMerge(page, host) {
   const b = await waitStableRect(page, '#tB1'); await page.mouse.click(b.cx, b.cy); await frames2(page); await page.mouse.click(b.cx, b.cy); await frames2(page);
   await page.keyboard.press('Escape'); await frames2(page);
   expect(await page.evaluate(() => window._activeFrame?.dataset.gridCell === 'true' && window._activeFrame.dataset.gr === '0' && window._activeFrame.dataset.gc === '1'), '[전제] Esc = B1 칸 고름').toBe(true);
-  await clickBox(page, page.locator('#ss-gcell-merge-down'), '아래로 합치기');
+  /* C7c 기대 고침(nk-c7c-51 B · RF7·RF8·RF10): 칸 합치기 단추 = kind 띠 _gcellHtml(prop-frame.js:636) = Component 탭 → showComp 넷 뒤 같은 단추 가운데 진짜 클릭 · 누른 뒤 Design */
+  await rpTab(page, 'design'); await showComp(page, '#ss-gcell-merge-down', { what: '아래로 합치기(Component)' });
+  await clickBox(page, page.locator('#ss-gcell-merge-down'), '아래로 합치기'); await rpTab(page, 'design');
   const a2 = await page.evaluate((host) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '1' && x.dataset.gc === '0'); const r = k.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; }, host);
   await page.mouse.click(a2.cx, a2.cy); await frames2(page);
   expect(await page.evaluate(() => window._activeFrame?.dataset.gridCell === 'true' && window._activeFrame.dataset.gr === '1' && window._activeFrame.dataset.gc === '0'), '[전제] A2 칸 진짜 클릭 = A2 고름').toBe(true);
-  await clickBox(page, page.locator('#ss-gcell-merge-right'), '오른쪽으로 합치기');
+  await rpTab(page, 'design'); await showComp(page, '#ss-gcell-merge-right', { what: '오른쪽으로 합치기(Component)' });
+  await clickBox(page, page.locator('#ss-gcell-merge-right'), '오른쪽으로 합치기'); await rpTab(page, 'design');
   const m = await page.evaluate((host) => window.readFrameGrid(document.getElementById(host)).cells.map((k) => ({ r: k.r, c: k.c, rs: k.rs, cs: k.cs })), host);
   expect(m.some((k) => k.r === 0 && k.c === 0 && k.rs === 2 && k.cs === 2), `[전제] 넓어진 합치기 = (0,0) 2×2 · ${JSON.stringify(m)}`).toBe(true);
 }

@@ -13,6 +13,7 @@
  * ⛔고정 대기 0. 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 tests/dom/frame-grid-9470-panel.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showComp, rpTab } = require('./_comp-tab.js');   // C7c 합친 머리 — 새 그리드 판 = Component 탭(네갭 nk-c7c-51 «B 옮김» · 탑 13427 ③)
 
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
   Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
@@ -64,8 +65,8 @@ test('K2 ⓑ 비율 1:2 → 균등 = 1fr 1fr · ⌘Z 한 번 = 1:2', async ({ pa
   const s = await scene(page);
   await page.evaluate((host) => { window.frameGridSetColRatio(document.getElementById(host), '1:2'); window.showFrameProperties(document.getElementById(host)); window.clearHistory?.(); window.pushHistory?.(); }, s.host);
   expect((await grid(page, s.host)).cols, '[전제] 1:2').toEqual(['1fr', '2fr']);
-  const b = page.locator('#ss-grid-ratio-reset');
-  expect(await b.count(), '★균등 단추').toBe(1);
+  expect(await page.locator('#ss-grid-ratio-reset').count(), '★균등 단추').toBe(1);
+  await rpTab(page, 'design'); const b = await showComp(page, '#ss-grid-ratio-reset', { what: 'K2 균등(Component «Grid»)' });   // C7c 기대 고침(nk-c7c-51 B) — 누름 점·단언 그대로
   await b.click(); await frames2(page);
   expect((await grid(page, s.host)).cols).toEqual(['1fr', '1fr']);
   await page.evaluate(() => window.undo()); await frames2(page);

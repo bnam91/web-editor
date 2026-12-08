@@ -25,6 +25,8 @@ async function shiftClick(page, id) {
   const a = await waitStableRect(page, `#${id}`);
   await page.keyboard.down('Shift'); await page.mouse.click(a.left + 6, a.top + 6); await page.keyboard.up('Shift');
 }
+/* C7c 기대 고침(nk-c7c-51 C · 표준 Fill F2 · ce86d12d8 prop-frame.js): 칠 없음이면 색 칸(#ss-bg-hex) 대신 머리 ＋(#ss-fill-add) → 차림 = ＋ 진짜 클릭으로 칠 켬(값 넣기 뜻 그대로) */
+async function fillOn(page) { if (await page.locator('#ss-bg-hex').count()) return; const a = page.locator('#ss-fill-add'); expect(await a.count(), '[전제] 칠 없음 = 머리 ＋(#ss-fill-add)').toBe(1); await a.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); expect(await page.locator('#ss-bg-hex').count(), '[전제] ＋ 뒤 색 칸').toBe(1); }
 const put = (page, id, v) => page.evaluate(({ id, v }) => {
   const el = document.getElementById(id); if (!el) return false;
   el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true;
@@ -39,6 +41,8 @@ test('B1 칸 고르고 ⇧클릭 = 칸 더 고르기 · 칸 패널 값 → 고�
   expect(await picked(page, s.host), '⇧클릭한 칸이 «고른 칸»에 든다(처음 칸 포함)').toEqual([s.c0, s.c2]);
   expect(await page.evaluate((c0) => window._activeFrame?.id === c0 && !!document.getElementById('ss-pady-num'), s.c0), '패널은 처음 칸 그대로').toBe(true);
   const before1 = (await look(page, [s.c1]))[0];
+  await fillOn(page);
+  expect(await picked(page, s.host), '[전제] ＋ 뒤도 고른 칸 그대로').toEqual([s.c0, s.c2]);
   expect(await put(page, 'ss-pady-num', 30)).toBe(true);
   expect(await put(page, 'ss-bg-hex', '#ffeecc')).toBe(true);
   expect(await put(page, 'ss-radius-num', 9)).toBe(true);
@@ -85,9 +89,12 @@ test('B4 칸 배경 이미지 — 파일 넣기 = 그 칸에만 그림 · 칸 �
   const s = await scene(page);
   await pickOnly(page, s.c1);
   const geo = () => page.evaluate((ids) => ids.map(id => { const k = document.getElementById(id); return [k.parentElement?.dataset.layout, k.style.gridColumn, k.offsetWidth, k.offsetHeight].join('|'); }), [s.c0, s.c1, s.c2]);
+  /* C7c 기대 고침(nk-c7c-51 C · 12777 R9): 28 프레임 = «이미지 선택» 파일 칸(#ss-bg-img-input) 걷힘 · 그림 넣기 = 색 칩 고르개 이미지 탭 goya-cp:image(prop-frame.js _putBgImg · 같은 키 dataset.bgImg) · C7c 시험 꼴(fill-12777 R9) */
+  await fillOn(page);
   const g0 = await geo();
   await page.evaluate(() => window.ensureHistoryCheckpoint?.('시험 기준'));
-  await page.setInputFiles('#ss-bg-img-input', { name: 'p.png', mimeType: 'image/png', buffer: PNG_1PX });
+  expect(await page.evaluate(() => document.getElementById('ss-bg-color')?.dataset.cpModes || ''), '[전제] 칩 고르개 이미지 탭').toContain('image');
+  await page.evaluate((src) => document.getElementById('ss-bg-color').dispatchEvent(new CustomEvent('goya-cp:image', { bubbles: true, detail: { src, fit: 'fill', commit: true } })), 'data:image/png;base64,' + PNG_1PX.toString('base64'));
   await page.waitForFunction((c1) => !!document.getElementById(c1).dataset.bgImg, s.c1);
   const r = await page.evaluate(({ c0, c1, c2 }) => ({
     img: getComputedStyle(document.getElementById(c1)).backgroundImage.startsWith('url('),
@@ -192,7 +199,7 @@ test('L2 ★층 0 — 저장본 · 복사 · 레이어 패널 (모델 data-grid-
   expect(copied.clones, '전제 — 복사가 호스트 html 을 묶음에 실었다').toBeGreaterThan(0);
   expect(copied.cloneLayers.every(n => n === 0), '복사 묶음 html 에 층 0').toBe(true);
   // HTML 내보내기 — 실제 다운로드 파일
-  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dh] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { /* C7c 7233679ed HTML-EXPORT-ADMIN-ONLY-01(export-html.js:100) — 관리자 켜기 = C7c 시험 꼴(block-opacity.dom.spec.js:88) */ window.__admin._forceState({ ok: true, isAdmin: true }); window.exportHTMLFile(); return null; })]);
   const html = require('fs').readFileSync(await dh.path(), 'utf8');
   // HTML 은 «문서»라 선이 보여야 한다(하프톤·원뿔 덮개 선례 · 지디 261124 정정) ⇒ 선 있는 그리드마다 층 «정확히 1»(두 겹 0)
   const hostsWithLines = (html.match(/data-grid-lines=/g) || []).length;

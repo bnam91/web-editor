@@ -13,6 +13,7 @@
  *   «보이는 높이» = 호스트 내용 상자(offsetHeight − 위·아래 패딩) · 열기 = serializeProject → applyProjectData(진짜 여는 길) · 리뷰 전문 /tmp/review-98-a1cf70736.md · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showComp, rpTab } = require('./_comp-tab.js');   // C7c 합친 머리 — 새 그리드 판 = Component 탭(네갭 nk-c7c-51 «B 옮김» · 탑 13427 ③)
 
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
@@ -144,10 +145,12 @@ test('KH5 칸 배경 · 칸 사이 선 · 바깥 선 켤 때마다 = 그려진 �
   await page.mouse.click(r.cx, r.cy); await frames2(page);
   expect(await page.evaluate((h) => document.getElementById(h).classList.contains('selected'), s.host), '[전제] 그리드 고름').toBe(true);
   for (const k of ['col', 'outer']) {
-    const w = page.locator(`#ss-gl-${k}-w`); expect(await w.count(), `[전제] #ss-gl-${k}-w`).toBe(1);
+    expect(await page.locator(`#ss-gl-${k}-w`).count(), `[전제] #ss-gl-${k}-w`).toBe(1);
+    await rpTab(page, 'design'); const w = await showComp(page, `#ss-gl-${k}-w`, { what: `KH5 ${k} 선(Component «Grid»)` });   // C7c 기대 고침(nk-c7c-51 B) — 입력 뜻 그대로
     await w.scrollIntoViewIfNeeded(); await w.click({ clickCount: 3 }); await page.keyboard.type('1'); await page.keyboard.press('Enter'); await frames2(page);
     expect(ok(await hostSt()), `KH5 ${k} 선 켠 뒤 ${JSON.stringify(await hostSt())}`).toBe(true);
   }
+  await rpTab(page, 'design');
   await page.evaluate(async () => { window.deselectAll(); window._activeFrame = null; const a = window.serializeProject(); const c = document.getElementById('canvas'); c.innerHTML = ''; await window.applyProjectData(JSON.parse(a)); window.clearHistory?.(); });
   await settle(page);
   expect(ok(await hostSt()), `KH5 다시 열기 뒤 ${JSON.stringify(await hostSt())}`).toBe(true);
@@ -189,7 +192,7 @@ test('KX3 옛 문서 HTML 내보내기 = 따로 연 페이지 그리드 높이 =
   await settle(page);
   const h = await drawnH(page, s.host), ser0 = await page.evaluate(() => window.serializeProject());
   const fmh0 = await page.evaluate((fid) => document.getElementById(fid).style.minHeight, fid);   // 일반 프레임 높이 길은 style.height + style.minHeight 같이 씀(prop-frame.js applyHeight · overlay-handles.js:463) → 열기 전부터 인라인 min-height 있음
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { window.exportHTMLFile(); return null; })]);
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.evaluate(() => { /* C7c 7233679ed HTML-EXPORT-ADMIN-ONLY-01(export-html.js:100) — 관리자 켜기 = C7c 시험 꼴(block-opacity.dom.spec.js:88) */ window.__admin._forceState({ ok: true, isAdmin: true }); window.exportHTMLFile(); return null; })]);
   const html = require('fs').readFileSync(await dl.path(), 'utf8');
   const ser1 = await page.evaluate(() => window.serializeProject());
   expect(ser1 === ser0, 'KX3 내보내기 전후 문서 저장 바이트 같음(사본만 · 원본 손 0)').toBe(true);
