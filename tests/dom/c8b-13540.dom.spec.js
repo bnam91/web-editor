@@ -334,3 +334,25 @@ test('R5 ⑤ 인용구 부호 색 = Component(Marks) · Fill 엔 없음 · 바�
   await expect.poll(mark, { message: '★부호 색 → 부호 computed' }).toBe('rgb(204, 34, 68)');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* ══ C8b ⑦(현빈 13540 «라이너 너비 핸들 줄이면 글자가 작아짐» · 694→430) — 라이너 폭 ≈62% 로 줄여도 글자 크기 값·보이는 글 높이 그대로 · ⌘Z 한 번 = 폭 되돌림 ══ */
+test('R7 ⑦ 라이너 너비 62% = 글자 크기 값·보이는 글 높이 그대로 · ⌘Z 한 번 = 폭', async ({ page }) => {
+  const errs = await scene(page, "addLinerBlock('arc-up')", 'liner-block', '#liner-controls-section');
+  await rpTab(page, 'design');
+  const m = () => page.evaluate(() => { const b = document.getElementById('c8b'), sec = b.closest('.section-block'), z = sec.getBoundingClientRect().width / sec.offsetWidth;
+    const t = b.querySelector('svg.lnr-svg text'), box = b.closest('.frame-block[data-text-frame="true"]') || b;
+    return { h: Math.round(t.getBoundingClientRect().height / z * 10) / 10, fs: document.getElementById('lnr-fontsize')?.value ?? null, w: Math.round(box.getBoundingClientRect().width / z) }; });
+  const W = page.locator('#txt-width-number');
+  await expect(W, '[전제] 폭 칸').toBeVisible();
+  const m0 = await m();
+  expect(m0.h, '[전제] 보이는 글 높이').toBeGreaterThan(0);
+  const w1 = Math.round(m0.w * 0.62);
+  await W.fill(String(w1)); await W.press('Enter');
+  await expect.poll(() => m().then((v) => Math.abs(v.w - w1) <= 2), { message: `[전제] 폭 ${m0.w} → ${w1}` }).toBe(true);
+  const m1 = await m();
+  expect(m1.fs, '★글자 크기 값 그대로').toBe(m0.fs);
+  expect(Math.abs(m1.h - m0.h), `★보이는 글 높이 그대로(±1px · ${m0.h} → ${m1.h} · 지금 = 줄어듦)`).toBeLessThanOrEqual(1);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+  await expect.poll(() => m().then((v) => Math.abs(v.w - m0.w) <= 2), { message: '★⌘Z 한 번 = 폭 되돌림' }).toBe(true);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
