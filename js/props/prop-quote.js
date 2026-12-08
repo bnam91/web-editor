@@ -269,11 +269,11 @@ export function showQuoteProperties(block) {
           <button class="prop-type-btn${layout === 'stack' ? ' active' : ''}" data-qt-layout="stack">스택</button>
         </div>
       </div>
-      ${layoutAlignHTML({
+      ${/* 13262 ⓑ — 반 칸에 단추 셋이 2+1 로 꺾이던 것 = layout_v1.16 꼴(아래 Text alignment 줄과 같은 min-width 0 · flex 1 1 0 · 새 px 0) */ ''}${layoutAlignHTML({
         v: { id: 'qt-valign-group', title: vOff ? V_STACK_WHY : '', html: `
-          ${alignBtn('object-v', 'top',    { label: '위쪽 정렬',          title: vOff ? V_STACK_WHY : '위쪽 정렬',          active: !vOff && vAlign === 'top',    attrs: { 'data-qv': 'top', ...vDis } })}
-          ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: vOff ? V_STACK_WHY : '가운데 정렬 (수직)', active: !vOff && vAlign === 'middle', attrs: { 'data-qv': 'middle', ...vDis } })}
-          ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: vOff ? V_STACK_WHY : '아래쪽 정렬',        active: !vOff && vAlign === 'bottom', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
+          ${alignBtn('object-v', 'top',    { label: '위쪽 정렬',          title: vOff ? V_STACK_WHY : '위쪽 정렬',          active: !vOff && vAlign === 'top',    style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'top', ...vDis } })}
+          ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: vOff ? V_STACK_WHY : '가운데 정렬 (수직)', active: !vOff && vAlign === 'middle', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'middle', ...vDis } })}
+          ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: vOff ? V_STACK_WHY : '아래쪽 정렬',        active: !vOff && vAlign === 'bottom', style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
       })}
       <span class="prop-field-label">모양</span>
       <div class="prop-row">
