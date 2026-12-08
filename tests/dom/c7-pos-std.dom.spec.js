@@ -73,16 +73,15 @@ for (const [name, make, cls, p, wantXY] of [['모달', 'addModalBlock({})', 'mod
   });
 }
 
-test('P3 모달 흐름 — X 확정 = IAL 켬 · 떠 있는 칸 같은 값 · ⌘Z 2칸(값 → 켬)', async ({ page }) => {
+test('P3 모달 흐름 — X 확정 = IAL 켬 · 떠 있는 칸 같은 값 · ⌘Z 한 번 = IAL 꺼짐(미카사 125 ⓐ)', async ({ page }) => {
   const errs = await scene(page, 'addModalBlock({})', 'modal-block');
   await expect(page.locator('#mdl-x-number'), '[전제] X 칸 씀').toBeEnabled();
   await page.locator('#mdl-x-number').fill('40'); await page.locator('#mdl-x-number').press('Enter');
   await expect.poll(() => isFloat(page), { message: '★X 확정 = IAL 켬 · offsetX 40' }).toEqual(expect.objectContaining({ on: true, x: '40' }));
   await expect.poll(() => page.locator('#mdl-x-number').inputValue(), { message: '★떠 있는 칸 = 같은 값' }).toBe('40');
+  /* ★기대 바뀜(미카사 125 ⓐ · 지디 판정 · 탑 C7b): 옛 «⌘Z 2칸(값 → 켬)» 걷음 → ⌘Z 한 번 = IAL 꺼짐 + 값 복귀(자세한 짝 빨강 = c7b-ial-undo U1~U2) */
   await page.evaluate(() => window.undo());
-  await expect.poll(() => isFloat(page).then((f) => [f.on, f.x !== '40']), { message: '★⌘Z 1 = 값만 되돌림(IAL 켬 남음)' }).toEqual([true, true]);
-  await page.evaluate(() => window.undo());
-  await expect.poll(() => isFloat(page).then((f) => f.on), { message: '★⌘Z 2 = IAL 끔' }).toBe(false);
+  await expect.poll(() => isFloat(page).then((f) => f.on), { message: '★⌘Z 한 번 = IAL 꺼짐(값 복귀 같이)' }).toBe(false);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
