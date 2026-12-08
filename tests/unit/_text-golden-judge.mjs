@@ -213,6 +213,9 @@ ID_REMOVED.push('bubble-size-group'); ID_ADDED.push(/^bubble-size-mode$/);
 /* Q17 회전 줄 단추 셋(시안 v10 · 현빈 GO 261120) */
 CTL_ADDED.push(/^<button type="button" class="prop-align-btn(?: active)?" id="txt-(?:rot-90|flip-h|flip-v)" title="[^"]*" aria-label="[^"]*"(?: aria-pressed="(?:true|false)")?>$/,
   /^<button type="button" class="prop-chain-btn prop-fx-add-btn" id="txt-fx-add-btn" [^>]*>$/, /^<button type="button" class="fp-menu-item" role="menuitem" data-fx="(?:shadow|reflect)">$/);
+/* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · 8910 effects_v1.5) — Effects 머리 [+]·메뉴 걷음 → 몸 맨 위 고르개(#txt-fx-add · 첫 칸 «+ 효과 추가…» · 옵션 = 같은 «아직 없는» 종류) · 옛 고르개(⑨ 걷음)와 같은 id·배선 */
+CTL_ADDED.push(/^<select class="prop-select" id="txt-fx-add" style="width:100%" title="고른 효과가 추가된다" aria-label="효과 추가">$/, /^<option value="(?:|shadow|reflect)" in="txt-fx-add">$/);
+ID_ADDED.push(/^txt-fx-add$/);
 ID_ADDED.push(/^txt-fx-(?:add-btn|menu)$/, /^txt-rot-number-scrub$/, /^txt-(?:rot-90|flip-h|flip-v)$/, /^txt-width-scrub$/, /^txt-height-number$/, /^txt-kind-group$/, /^txt-(?:ph|pl|pr)-row$/, /^txt-ph-(?:slider|number)$/);
 /* 1120b R2c(현빈 261121 «형광펜·점·글로우 최근 = 셋 합쳐 한 줄») — kind 별 최근 줄 둘(골든엔 글로우 칸 없음) → 합친 줄 하나 */
 ID_REMOVED.push('txt-hl-recent-row', 'txt-dot-recent-row'); ID_ADDED.push(/^txt-fx-recent-row$/);
@@ -367,6 +370,8 @@ const S12_FX_LABELS = ['X', 'Y', 'Blur', '색상'];
    ② 아이콘텍스트 가로 «Icon Y» 라벨 = Content 절 칸 라벨(현빈 12601 366 A — Layout 슬롯 밖이라 LAYAPP_STD 이름 바꿈에 안 걸림) ③ GIF 절 머리 접기 단추(현빈 12765 Q2 · 첫 접힘) */
 const ITB_PADX_GONE = { ctl: /^<input type="(?:range|number)" class="prop-(?:slider|number)" id="txt-label-padx-(?:slider|number)" /, label: '태그 좌우', id: /^txt-label-padx-(?:wrap|slider|number)$/ };
 CTL_ADDED.push(/^<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="txt-anim-section" data-fold-title="GIF" aria-expanded="(?:true|false)"/);
+/* ★기대 바뀜(C7 ③ · 탑 줄 거리 ④ · pos db2e0a850): Position 흐름 정렬 줄 끝 사슬 «글자 정렬도 같이»([data-align-text-chain] · prop-chain-btn · 켬 기본 · 메모리 · 새 키 0) */
+CTL_ADDED.push(/^<button type="button" class="prop-chain-btn(?: active)?" data-part="end-slot" data-align-text-chain aria-pressed="(?:true|false)" aria-label="글자 정렬도 같이" title="글자 정렬도 같이 — [^"]*">$/);
 function judge(name, st, oldHtml, newHtml) {
   const itb = name.startsWith('iconText');
   const s12 = S12_FX_STATES.includes(name);
