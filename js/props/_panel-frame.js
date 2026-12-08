@@ -160,7 +160,21 @@ export const COMP_TAB_SCOPE = [
   ['.shape-block[data-shape-type="polygon"]', '26 다각형'], ['.frame-block:not([data-buzz]):not([data-banner-preset])', '28 프레임(buzz 39 · banner 48 빼고)'],
   ['.joker-block', '56 조커'], ['.vector-block', '69 벡터'], ['.section-block', '70 · 71 · 74 섹션'],
 ];   // + 75 페이지 = renderPanel(null, { page: true })(prop-page.js)
-export const compTabInScope = (block, page = false) => (block ? COMP_TAB_SCOPE.some(([q]) => block.matches?.(q)) : !!page);
+/* ★0.9.14 S0-6(ULTRAPLAN-0914-PARALLEL §2) — 묶음 ①~⑦ 범위 = 묶음 깃발 뒤(묶음 머지 때 그 깃발만 켬) · 다 끔 = 위 목록만 = 옛 바이트 · 위 목록은 깃발과 무관하게 늘 범위
+ *  Component 칸 0 블럭(23 선 · 24 화살표 · 34 간격 등)도 깃발 켜면 탭 줄 + Component 흐림(COMP_NONE_WHY · mountPanelTabs panelHasComp) */
+export const COMP_TAB_FAMILY = { f1: false, f2: false, f3: false, f4: false, f5: false, f6: false, f7: false };
+export const COMP_TAB_FAMILY_SEL = Object.freeze({
+  f1: ['.frame-block[data-buzz]', '.frame-block[data-banner-preset]'],   // ① 프레임(prop-frame · prop-frame-buzz) — 그 밖 프레임은 위 28 줄
+  f2: ['.grid-block'],   // ② 옛 그리드(prop-grid)
+  f3: ['.icon-circle-block', '.icon-block', '.mockup-block'],   // ③ 에셋·이미지·영상(prop-icon-circle · prop-iconify · prop-mockup) — 에셋·조커는 위 목록
+  f4: ['.shape-block', '.gradient-block', '.divider-block', '.gap-block'],   // ④ 도형·선·화살표·그라디언트·구분선·간격(prop-shape · prop-gradient · prop-divider · prop-gap) — 벡터·다각형은 위 목록
+  f5: ['.sticker-block', '.annotation-block', '.zoom-block'],   // ⑤ 스티커(prop-sticker·-coin·-arrow·-count·-glow · prop-annotation · prop-zoom)
+  f6: ['.table-block', '.comparison-block', '.canvas-block', '.infocard-block', '.innercard-block', '.coupon-block', '.graph-block', '.radial-block', '.step-block', '.laurel-block',
+    '.chat-block', '.label-group-block', '.banner02-block', '.modal-block', '.cert-block', '.slide-block', '.bridge-block', '.qa-block'],   // ⑥ 복합(F6-a~e) — 인용구는 위 목록
+  f7: ['.frame-block[data-layout="grid"]', '.frame-block[data-grid-cell="true"]'],   // ⑦ 새 그리드 호스트·칸(frame-grid.js) — 지금도 위 28 줄에 걸림 · 깃발은 표지만
+});
+const _FAM_SEL = Object.keys(COMP_TAB_FAMILY).filter((k) => COMP_TAB_FAMILY[k]).flatMap((k) => COMP_TAB_FAMILY_SEL[k]);   // 다 끔 = [] (부를 일 0)
+export const compTabInScope = (block, page = false) => (block ? COMP_TAB_SCOPE.some(([q]) => block.matches?.(q)) || _FAM_SEL.some((q) => block.matches?.(q)) : !!page);
 /* 366 범위 30 = 탭 줄 26 + 23 선 · 24 화살표 · 34 간격 · 72 다중(갈래 끝 넷 · 탑 366 지시) — 표준 절 꼴(접기 등)만 이 목록 · 탭 줄은 위 26 그대로 */
 export const STD366_EXTRA = ['.shape-block[data-shape-type="line"]', '.shape-block[data-shape-type="arrow"]', '.gap-block'];
 export const std366InScope = (block) => compTabInScope(block) || STD366_EXTRA.some((q) => block?.matches?.(q));
