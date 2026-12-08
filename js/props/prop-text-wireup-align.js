@@ -13,11 +13,13 @@ import { wireHexText, parseHex6, formatHex6 } from './color-picker.js';   // 282
  *    (셋이 같은 답인지는 tests/unit/align-self-map-ssot.test.mjs 가 잰다). */
 export const ALIGN_SELF_OF = Object.freeze({ left: 'flex-start', center: 'center', right: 'flex-end' });
 
-/* 326 덧(지디 리뷰 1회차 ④⑤) — 흐름 안 글의 «자리 상자» = 가장 가까운 글 프레임 > 글 블럭 · 줄(.row) 안 맨 글 = 상자 없음(null · 줄은 손 0) */
+/* 326 덧(지디 리뷰 1회차 ④⑤) — 흐름 안 글의 «자리 상자» = 가장 가까운 글 프레임 > 글 블럭 · «여러 칸» 줄(.row data-layout ≠ stack) 안 맨 글 = 상자 없음(null · 줄은 손 0)
+   ★C8b ⓒ(지디 · 현빈 13540 ⑧ itb_rdm5r_lsxxhrs) — 한 칸 줄(stack = flex 열) 안 글(아이콘텍스트 등)은 글 블럭이 그 줄의 흐름 자식 → 자리 상자 = 글 블럭(옛: 줄이면 다 null → «여러 칸 줄» 까닭으로 정렬 3 흐림) */
 export function textFlowBoxOf(tb) {
   const tf = tb.closest('.frame-block[data-text-frame="true"]');
   if (tf) return tf;
-  return tb.closest('.row') ? null : tb;
+  const row = tb.closest('.row');
+  return row && (row.dataset.layout || 'stack') !== 'stack' ? null : tb;
 }
 /* 326-r4 ② — 잰 폭이 부모 안쪽 폭을 다 차면 정렬해도 자리가 안 바뀐다(어림 % 문자열 비교 ⛔) */
 export function flowBoxFull(box) {
