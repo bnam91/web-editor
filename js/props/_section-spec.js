@@ -118,7 +118,14 @@ export const OWNERSHIP_ID_STEM = Object.freeze({
   'ifc-sub': ['selection', '인포카드 부위 색(A11 — 위와 같음)'],
   'sec-txt': ['selection', '섹션 «Selection Colors» 글자 색(sec-txt-<타입>) — 색 칸이라 꼴로는 fill 로 읽힌다(섹션 보강 · 현빈 261123)'],
   'cmp-tfont-size': ['typography', '비교표 제목 글자 크기(std128 W5 dd689d78f · 공용 Typography 빌더 · 키 titleFont) — 부위 단어 tfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
-  'cmp-rfont-size': ['typography', '비교표 행 글자 크기(std128 W5 dd689d78f · 공용 Typography 빌더 · 키 rowFont) — 부위 단어 rfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
+  'cmp-rfont-size': ['content', '비교표 행(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · 9fcb70dfa · 옛 std128 W5 dd689d78f = typography) — 부위 단어 rfont 가 «font» 낱말과 안 맞아 «블록 크기»로 읽혔다'],
+  /* ★C7 13320(현빈 «블럭 전용 칸 = Component» · 지디) — 옮긴 칸 = 지금 자리(칸 id·키 무변 · fill G1 33 줄 · /tmp/탑-fill-g1-violations.txt) */
+  'tbl-header-size': ['special:Column Colors', '표 헤더(둘째) 글자 크기 = Component(C7 13320 · 13073 T1 · 2dea6bdaa)'],
+  'grb-pct-size': ['content', '그래프 숫자(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · c638f8012)'],
+  'stb-desc-size': ['content', '스텝 설명(둘째) 글자 크기 = Component Content 끝(C7 13320 · 13073 T1 · 6c7ecad10)'],
+  'cvb-text-bg': ['special:Label', '카드 «라벨 배경»·«상단 라벨 배경»(cvb-text-bg-* · -top-*) = Component(C7 13320 · ac7fb0178)'],
+  /* 비교표 칼럼 색 넷 × 칼럼 c0~c7 — shortcut: 8 = comparison-block.js CMP_COLS_MAX 를 손으로 맞춤, 그 상한이 바뀌면 여기도 */
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => ['HdBg', 'HdText', 'Bg', 'Text'].map((f) => [`cmp-c${i}${f}`, ['special:Column Colors', '비교표 칼럼 색(헤더 배경·헤더 글자·배경·텍스트) = Component(C7 13320 · ac7fb0178)']]))),
   'txt-size': ['typography', '텍스트 글자 크기(공용 Typography 빌더 p:\'txt\' → txt-size-number) — 접두 txt 에 글 부위 단어가 없어 «블록 크기»와 꼴이 같다'],
 });
 /** 줄임 단어 → 뜻 단어. ★id 의 «첫 단어»(블록 접두 — 스티커 stk-·…)에는 안 건다: stk-t-STK-c-color 의 둘째 stk 만 stroke. */
