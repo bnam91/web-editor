@@ -977,14 +977,19 @@ function _onCellPickPress(e) {
   if (e.type !== 'pointerdown') { if (_pickSwallow) { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'click') _pickSwallow = false; } return; }
   _pickSwallow = false;
   const cur = window._activeFrame;
-  if (!e.shiftKey) { if (e.target?.closest?.('#canvas-area, #canvas')) { _picks().forEach(k => k.classList.remove(PICK)); _rangeRectSync(); } return; }
+  const tog = e.metaKey || e.ctrlKey;
+  if (!e.shiftKey && !tog) { if (e.target?.closest?.('#canvas-area, #canvas')) { _picks().forEach(k => k.classList.remove(PICK)); _rangeRectSync(); } return; }
   if (e.button !== 0 || !isFrameGridCell(cur) || !cur.classList.contains('selected')) return;
+  /* PARITY 22(미카사 131 · 지디 261209 · 엑셀·Figma 꼴) — «칸»을 고른 채(블럭 고름 아님) 같은 그리드 다른 칸 누름: ⇧ = 앵커(고른 칸)~누른 칸 직사각형 범위(합친 칸 걸치면 넓힘 = _rangeMark 같은 셈) · ⌘ = 그 칸 하나 더함/뺌
+     누른 자리가 칸 빈 곳이든 칸 안 블럭 위든 같음 · 12248 #9 = 블럭 고름 때 그대로(⇧ = 블럭 다중) · 칸 고름 때만 범위(PARITY 22 · 지디 13617 엑셀처럼 · 대성 261209 판) */
   const k = _cellOf(cur.parentElement, e.target);
-  if (!k || k === cur || e.target !== k) return;   // 12248 ⓐ #9(지디 261203) — 칸 ⇧ = 칸 «빈 곳»만 · 칸 안 블럭 위 ⇧ = 공용 블럭 다중(toggleBlockSelect)
+  if (!k || k === cur) return;
   e.preventDefault(); e.stopImmediatePropagation(); _pickSwallow = true;
   [..._picks()].filter(x => x.parentElement !== cur.parentElement).forEach(x => x.classList.remove(PICK));
+  if (e.shiftKey) { _rangeMark(cur.parentElement, cur, k); return; }
   cur.classList.add(PICK); k.classList.toggle(PICK);
   if (cur.parentElement.querySelectorAll(':scope > .' + PICK).length < 2) cur.classList.remove(PICK);
+  _rangeRectSync();
 }
 /* 현빈 13168 106 ① · 지디 (ㄱ) — «고른» 그리드 안 칸 빈 곳에서 시작한 끌기 = 칸 범위(.fg-cell-selected + 범위 상자 .grd-range-rect 바로 보임) · 그리드째 옮김 아님
    · 칸 안 블럭 위에서 시작 = 그 블럭 끌기 우선(이 누름 동안만 덮개를 풀어 블럭이 맞게) · 안 고른 그리드 = 지금처럼 그리드째(9470 ① · webflow-select W10) · 놓은 뒤 click 은 먹음(②A 내려가기 막음) */
@@ -1012,10 +1017,13 @@ function _onRangePress(e) {
   if (e.type === 'mousedown') { if (_range?.swallowDown) { e.preventDefault(); e.stopImmediatePropagation(); _range.swallowDown = false; } return; }
   if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey) return;
   const host = e.target?.closest?.('.frame-block[data-layout="grid"]');
-  if (!host || !host.classList.contains('selected') || host._selAtPress === false) return;
+  if (!host) return;
+  /* PARITY 22 — «칸»을 고른 채(누르기 전부터) 그 칸에서 시작한 끌기도 범위(엑셀 꼴 · 옛: 호스트 고름일 때만 → 칸 고른 채 끌면 그리드째) */
+  const cur = window._activeFrame, cellAnchor = isFrameGridCell(cur) && cur.parentElement === host && cur.classList.contains('selected') && cur._selAtPress !== false;
+  if (!cellAnchor && (!host.classList.contains('selected') || host._selAtPress === false)) return;
   const t = _pickAt(host, e.clientX, e.clientY), k0 = t && _cellOf(host, t);
   if (!k0) return;
-  if (t !== k0 && t.closest?.(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block, .frame-block')) {   // X1d 블럭 위 = 블럭 끌기 · 이 누름 동안만 덮개 풂
+  if (!(cellAnchor && k0 === cur) && t !== k0 && t.closest?.(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block, .frame-block')) {   // X1d 블럭 위 = 블럭 끌기 · 이 누름 동안만 덮개 풂
     host.classList.add('frame-entered');
     const off = () => { host.classList.remove('frame-entered'); ['pointerup', 'dragend', 'pointercancel'].forEach((ev) => window.removeEventListener(ev, off, true)); };
     ['pointerup', 'dragend', 'pointercancel'].forEach((ev) => window.addEventListener(ev, off, true));
