@@ -221,15 +221,7 @@ export function showQuoteProperties(block) {
     sections: [
       sec('position', positionSectionHTML({ prefix: 'qt', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'qt', ialId: 'qt-float-toggle', ialOn: isFloat(block), rotCan: false }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       /* ★117 — 옛 Type 절(#qt-type-section · 「Text」 되돌림 단추 하나뿐) 걷음 → 머리 이름 메뉴 «Text» */
-      sec('layout', `
-      <span class="prop-field-label">Alignment</span>   <!-- ★366 L(layout_v1.21 ② · 탑 판정 ㉠) — 정렬 줄 = Layout 맨 위 + «Alignment» 라벨(그 아래 Gap·꼴 = 남김 Q4 · id·data-al·data-qv 그대로) -->
-      <!-- 1012t1H4 — 「정렬」 아이콘은 바로 옆 「세로 정렬」과 같은 꼴('object-h' ↔ 'object-v'). 공용 S10 — 표준 정렬 슬롯(layoutAlignHTML · id·data-al·data-qv 그대로) · ★366 T(지디 12601 덧) — 가로 정렬 무리는 Typography 맨 아래 «Text alignment» 줄로 감 · 여기 = 세로만 -->
-      ${layoutAlignHTML({
-        v: { id: 'qt-valign-group', title: vOff ? V_STACK_WHY : '', html: `
-          ${alignBtn('object-v', 'top',    { label: '위쪽 정렬',          title: vOff ? V_STACK_WHY : '위쪽 정렬',          active: !vOff && vAlign === 'top',    attrs: { 'data-qv': 'top', ...vDis } })}
-          ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: vOff ? V_STACK_WHY : '가운데 정렬 (수직)', active: !vOff && vAlign === 'middle', attrs: { 'data-qv': 'middle', ...vDis } })}
-          ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: vOff ? V_STACK_WHY : '아래쪽 정렬',        active: !vOff && vAlign === 'bottom', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
-      })}
+      sec('layout', `   <!-- ★C7 ② layout_v1.30(현빈 13264 · 13262 · v1.29 «담는 블럭만 정렬 줄») — 인용구 Layout = Gap 만 · 세로 정렬은 블럭 자리가 아니라 부호·글 안쪽 정렬 → Marks(Component) «꼴» 밑(12829 · id·data-qv·배선 그대로 · 자리만) -->
       ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
 `),
       sec('padding', layoutPadSlotHTML({ xId: 'qt-padx-number', yId: 'qt-pady-number', x: padX, y: padY, xMin: L.padX.min, xMax: L.padX.max, yMin: L.padY.min, yMax: L.padY.max, indivNA: '인용구는 왼·오른·위·아래 패딩을 따로 못 정해요' })),   // 366 L ㉠ — Individual padding 흐림   // 156 QUOTE-PADDING-KEYS-01 — 표준 Layout 패딩 슬롯(좌우 ↔ · 상하 ↕ · divider·comparison 꼴 · 슬라이드 모드 = 부품이 저절로)
@@ -277,6 +269,12 @@ export function showQuoteProperties(block) {
           <button class="prop-type-btn${layout === 'stack' ? ' active' : ''}" data-qt-layout="stack">스택</button>
         </div>
       </div>
+      ${layoutAlignHTML({
+        v: { id: 'qt-valign-group', title: vOff ? V_STACK_WHY : '', html: `
+          ${alignBtn('object-v', 'top',    { label: '위쪽 정렬',          title: vOff ? V_STACK_WHY : '위쪽 정렬',          active: !vOff && vAlign === 'top',    attrs: { 'data-qv': 'top', ...vDis } })}
+          ${alignBtn('object-v', 'middle', { label: '가운데 정렬 (수직)', title: vOff ? V_STACK_WHY : '가운데 정렬 (수직)', active: !vOff && vAlign === 'middle', attrs: { 'data-qv': 'middle', ...vDis } })}
+          ${alignBtn('object-v', 'bottom', { label: '아래쪽 정렬',        title: vOff ? V_STACK_WHY : '아래쪽 정렬',        active: !vOff && vAlign === 'bottom', attrs: { 'data-qv': 'bottom', ...vDis } })}` },
+      })}
       <span class="prop-field-label">모양</span>
       <div class="prop-row">
         <div class="prop-align-group" id="qt-shape-group">${shapeBtns}</div>
@@ -289,6 +287,7 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
         ${checkHTML({ id: 'qt-post-on', label: '뒤', checked: postOn, attrs: 'title="뒤쪽 부호를 보일지"' })}
       </div>`, { title: 'Marks', id: 'qt-marks-section' }),
     ],
+    panel: 'quote',   // ★C7 ② layout_v1.30(현빈 13264) — Layout 묶음 = Padding → Gap(_section-spec 예외표 quote · itext 와 같은 꼴)
   });
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);

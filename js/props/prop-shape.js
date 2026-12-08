@@ -220,7 +220,11 @@ export function showShapeProperties(block) {
              ★dataset 에는 안 쓴다. 사람이 그 칸을 만진 뒤부터 비로 계산한다. -->
       ${layoutSlotNumberHTML({ id: 'shape-star-inner-num', label: '통통함', value: starInner ?? STAR_INNER_DISPLAY, min: STAR_INNER_MIN, max: STAR_INNER_MAX })}
       <!-- 꼭짓점 둥글기(현빈 QA 261116 «star 도 꼭짓점 곡률») — 톱니 스탬프 «끝 둥글기 %»와 같은 꼴(slider+number) · 같은 깎기(roundPolyPoints) -->
-      ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: '둥글기', value: starRound, min: ROUND_MIN, max: ROUND_MAX }).replace('<span class="prop-label">둥글기</span>', '<span class="prop-label" title="꼭짓점 둥글기(%)">둥글기</span>').replace('aria-label="둥글기"', 'aria-label="꼭짓점 둥글기 %"')}${/* g2#20 — «꼭짓점 둥글기 %» 라벨 칸 잘림 72/56 → 짧은 낱말 + title · aria 온 낱말(6a300a8b2 꼴 · 부품 손 0) */ ''}` : ''),   // 표준 블럭 슬롯 숫자(std128-w7 · 별 슬라이더 셋 걷음 · id·키·범위 무변)
+      ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: '둥글기', value: starRound, min: ROUND_MIN, max: ROUND_MAX }).replace('<span class="prop-label">둥글기</span>', '<span class="prop-label" title="꼭짓점 둥글기(%)">둥글기</span>').replace('aria-label="둥글기"', 'aria-label="꼭짓점 둥글기 %"')}${/* g2#20 — «꼭짓점 둥글기 %» 라벨 칸 잘림 72/56 → 짧은 낱말 + title · aria 온 낱말(6a300a8b2 꼴 · 부품 손 0) */ ''}
+      ${layoutSlotNumberHTML({ id: 'shape-star-count-num', label: '개수', value: starCount, min: STAR_COUNT_MIN, max: STAR_COUNT_MAX })}   <!-- ★C7 ② layout_v1.31·component_v1.6(현빈 13108 L5 · 탑) — 별 «개수» = Design Layout 아니라 Component(이 절 끝) · id·배선·키 그대로 -->
+      ` : isEllipse ? `
+      ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: '개수', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->   <!-- ★C7 ② 같은 줄 — 원 «개수» = Component · id·막힘 title·배선 그대로 -->
+      ` : ''),   // 표준 블럭 슬롯 숫자(std128-w7 · 별 슬라이더 셋 걷음 · id·키·범위 무변)
       // 별점(평점) 켬·수
       sec('content', shapeType === 'star' ? `
       <!-- ★별 «평점»(별점) — 현빈 2026-10-10 1010t1b3 「★별점기능이 들어가야함 ★챗블럭에 ★이미 있는 기능인데
@@ -240,18 +244,16 @@ export function showShapeProperties(block) {
       ${positionSectionHTML({ prefix: 'shape', posEl: floatPosEl, rot: { p: 'shape', numberId: 'shape-rot-num', value: parseInt(block.dataset.shapeRotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`, { headTools: positionHeadToolsHTML({ prefix: 'shape', ialId: 'shape-overlay-toggle', ialOn: isFloatOverlay }) }),
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위(10~860)·래퍼 프레임 크기 무변 · 비율 사슬 기본 끔 */
       sec('size', layoutSizeRowHTML({ prefix: 'shape', chain: { on: ratioLockOn(block, false) },
-        w: { id: 'shape-w-num', value: w, min: 10, max: 860 }, h: { id: 'shape-h-num', value: h, min: 10, max: 860 }, std: true, dims: isLineish }), { std: true }),   // 366 갈래 끝 — 23 선·24 화살표 W·H 라벨 «Dimensions»(표준 덤프 · 26 다각형 등 = Width/Height 그대로)   // 409 ⑥ 표준 꼴(지디 · data-std-form · ③ 꼴)
-      // 원·별 «갯수»·«간격» = Layout
+        w: { id: 'shape-w-num', value: w, min: 10, max: 860 }, h: { id: 'shape-h-num', value: h, min: 10, max: 860 }, std: true, dims: true }), { std: true }),   // ★C7 ② layout_v1.31 L5(현빈 13108) — 22~27 도형 전부 W·H 위 «Dimensions»(절 몸 = 표준 frame 판)   // 366 갈래 끝 — 23 선·24 화살표 W·H 라벨 «Dimensions»(표준 덤프 · 26 다각형 등 = Width/Height 그대로)   // 409 ⑥ 표준 꼴(지디 · data-std-form · ③ 꼴)
+      // 원·별 «간격» = Layout(Gap) · «개수» = Component(kind · C7 ② layout_v1.31 L5 · 현빈 13108)
       sec('layout', `
       ${isEllipse ? `<!-- 1013t2A1 원 «갯수»·«간격» — 별의 「갯수」·「간격」과 같은 slider+number 쌍·같은 범위(1~10).
            갯수를 늘리면 블록이 옆으로 넓어진다(원 크기 유지). 간격 줄은 갯수>1 일 때만. -->
-      ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: '개수', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->
       ${ellCount > 1 ? layoutGapSlotHTML({ id: 'shape-ellipse-gap-num', value: ellGap, min: ELLIPSE_GAP_MIN, max: ELLIPSE_GAP_MAX }) : ''}` : ''}
       ${shapeType === 'star' ? `
       <!-- ★별 «갯수»(현빈 2026-10-06 「우측패널에 갯수추가하기하면 별 갯수가 여러개 추가되게」).
            ★꼴은 새로 짓지 않았다 — 바로 위 「꼭짓점」·「W/H」·「두께」와 «같은» slider+number 쌍이다.
            ★갯수를 늘리면 블록이 «옆으로» 넓어진다(별 크기 유지 — 현빈 판정). -->
-      ${layoutSlotNumberHTML({ id: 'shape-star-count-num', label: '개수', value: starCount, min: STAR_COUNT_MIN, max: STAR_COUNT_MAX })}
       ${starCount > 1 ? `<!-- 별 «간격»(현빈 2026-10-07 「별 간격 조절되면 좋겠고」).
            ★갯수가 1 이면 이 줄을 안 그린다 — dx=0 이라 ★조용히 아무 일도 안 일어난다
              (「조용히 아무 일 없음」을 만들지 않는다). 갯수를 2 이상으로 올리면 나타난다. -->
