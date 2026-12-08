@@ -1,5 +1,5 @@
 /* liner-std — 라이너(곡선 텍스트) Curve 절 표준 꼴(탑 261127 · 미카사 18판 곁)
- *   L1 슬라이더 0 · 다섯 칸(lnr-fontsize·-curvature·-letterspacing·-startangle·-outline-width) = 숫자 칸(표준 블럭 슬롯 숫자 · 라벨 끌기 손잡이) · 옛 «-val» 글 0
+ *   L1 슬라이더 = Radius 하나(현빈 13540 ③) · 넷 칸(lnr-fontsize·-curvature·-letterspacing·-startangle) = 숫자 칸(표준 블럭 슬롯 숫자 · 라벨 끌기 손잡이) · -outline-width = Curve 밖(Stroke · 13540 ②) · 옛 «-val» 글 0
  *   L2 프리셋 다섯 판 모두 — 보이는 라벨(.prop-label · .ui-check-label)·프리셋 select 글이 칸 폭 안(잘림 0)
  *   L3 숫자 칸 입력 = 옛 슬라이더와 같은 길(dataset.liner 키 그대로 · change = ⌘Z 한 칸)
  * 바탕(refs/tp-srv/std128-h e72248414) = L1·L2 빨강 기대 */
@@ -36,15 +36,21 @@ const cut = (page) => page.evaluate(() => {
     .filter((e) => e.offsetParent && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 0.5).concat(sel)
     .map((e) => (e.tagName === 'SELECT' ? e.selectedOptions[0].textContent : e.textContent).trim()); });
 
-test('L1 슬라이더 0 · 다섯 칸 = 숫자 칸 + 끌기 손잡이 · -val 글 0', async ({ page }) => {
+test('L1 Curve 슬라이더 = Radius 하나(③) · 넷 칸 = 숫자 칸 + 끌기 손잡이 · 외곽선 굵기 Curve 밖(②) · -val 글 0', async ({ page }) => {
   const errs = await scene(page);
-  const r = await page.evaluate((ids) => ({
-    range: document.querySelectorAll('#liner-controls-section input[type="range"]').length,
-    kinds: ids.map((id) => document.getElementById(id)?.type ?? null),
-    scrub: ids.map((id) => !!document.getElementById(`${id}-scrub`)),
+  /* ★기대 바뀜(c8b · 현빈 13540 ②③):
+   *   ③ Curve Radius = 공용 슬라이더 → Curve 절 range 0 → 1(그 하나 = radius)
+   *   ② 외곽선 굵기(lnr-outline-width) = Curve 를 떠나 Stroke 절 → Curve 다섯 칸 → 넷(숫자 칸·끌기 손잡이 단언은 넷에 그대로) · Curve 안 lnr-outline-width(-scrub) 0 으로 따로 잼
+   *   -val 글 0 = 다섯 id 그대로 잼(뺀 단언 0) */
+  const CURVE = IDS.filter((id) => id !== 'lnr-outline-width');
+  const r = await page.evaluate(([ids, curve]) => ({
+    range: [...document.querySelectorAll('#liner-controls-section input[type="range"]')].map((e) => /radius/.test(e.id)),
+    kinds: curve.map((id) => document.getElementById(id)?.type ?? null),
+    scrub: curve.map((id) => !!document.getElementById(`${id}-scrub`)),
     val: ids.filter((id) => document.getElementById(`${id}-val`)),
-  }), IDS);
-  expect(r).toEqual({ range: 0, kinds: IDS.map(() => 'number'), scrub: IDS.map(() => true), val: [] });
+    outlineInCurve: !!document.querySelector('#liner-controls-section #lnr-outline-width, #liner-controls-section #lnr-outline-width-scrub'),
+  }), [IDS, CURVE]);
+  expect(r).toEqual({ range: [true], kinds: CURVE.map(() => 'number'), scrub: CURVE.map(() => true), val: [], outlineInCurve: false });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

@@ -26,6 +26,8 @@ const add = (page, make, cls, id) => page.evaluate(async ({ make, cls, id }) => 
   const b = [...sec.querySelectorAll('.' + cls)].find((x) => !before.has(x)); b.id = id; return true;
 }, { make, cls, id });
 const pick = (page, id) => page.evaluate((id) => { window.deselectAll(); window.selectBlock(id); }, id);
+/* ★진짜 누름(pos Intel: selectBlock 길로는 S1·S2 가 바탕에서 초록 = 미카사 결함 못 재현 · 고름 이력은 사람 누름 길이 쌓음) — 블럭(또는 그 안 점) 가운데를 마우스로 */
+const clickOn = async (page, sel) => { const p = await page.evaluate((sel) => { const e = document.querySelector(sel); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel); await page.mouse.click(p.x, p.y); };
 const selIds = (page) => page.evaluate(() => [...document.querySelectorAll('#canvas .selected')].map((e) => e.id).filter(Boolean));
 const cmdZ = async (page) => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); };
 const flowBtn = (page, k) => page.locator(`#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"] [data-float-align="${k}"]`).first();
@@ -39,39 +41,43 @@ const look = (page, id) => page.evaluate((id) => {
   return JSON.stringify({ x: Math.round((r.left - s.left) / z), ta: t ? getComputedStyle(t).textAlign : null, chain });
 }, id);
 
-test('S1 ⓑ 말풍선 — Position 글 정렬 r → ⌘Z → 고름 = 그 말풍선(딴 아이콘 블럭 아님)', async ({ page }) => {
+test('S1 ⓑ 말풍선(미카사 130 ⓑ) — 아이콘 누른 뒤 말풍선 누름 → Position 글 정렬 r → ⌘Z → 고름 = 말풍선(앞에 고른 icn_ 아님)', async ({ page }) => {
   const errs = await boot(page);
-  await add(page, "addIconifyBlock('', '', 64)", 'icon-block', 'c8icon');   // 미끼 — 딴 곳 아이콘 블럭
+  await add(page, "addIconifyBlock('', '', 64)", 'icon-block', 'c8icon');   // 앞에 고를 아이콘(icn_ · 고름 이력)
   await add(page, "addSpeechBubbleBlock('left')", 'speech-bubble-block', 'c8sb');
-  await pick(page, 'c8sb');
+  await page.evaluate(() => window.deselectAll());
+  await clickOn(page, '#c8icon');
+  await expect.poll(() => selIds(page), { message: '[전제] 아이콘 골라짐(진짜 누름)' }).toEqual(expect.arrayContaining(['c8icon']));
+  await clickOn(page, '#c8sb');
+  await expect.poll(() => selIds(page), { message: '[전제] 말풍선 골라짐(진짜 누름)' }).toEqual(expect.arrayContaining(['c8sb']));
   await expect(flowBtn(page, 'r'), '[전제] 말풍선 Position 정렬 r 산 단추').toBeEnabled();
-  await page.evaluate(() => window.clearHistory?.());
   const l0 = await look(page, 'c8sb');
   await flowBtn(page, 'r').click();
   await expect.poll(() => look(page, 'c8sb'), { message: '[전제] r 누름 = 정렬 바뀜' }).not.toBe(l0);
   await cmdZ(page);
+  await expect.poll(() => selIds(page), { message: '★⌘Z 뒤 고름 = 그 말풍선(미카사: icn_ 로 튐)' }).toEqual(expect.arrayContaining(['c8sb']));
+  expect(await selIds(page), '★앞에 고른 아이콘 아님').not.toContain('c8icon');
   await expect.poll(() => look(page, 'c8sb'), { message: '★⌘Z 한 번 = 앞 꼴' }).toBe(l0);
-  await expect.poll(() => selIds(page), { message: '★⌘Z 뒤 고름 = 그 말풍선(아이콘 블럭 아님)' }).toEqual(expect.arrayContaining(['c8sb']));
-  expect(await selIds(page), '★아이콘 블럭 안 골라짐').not.toContain('c8icon');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('S2 ⓑ 그리드 — 열 간격 50 → ⌘Z → 간격 되돌림 + 머리띠 수 그대로 + 고름 = 그 그리드', async ({ page }) => {
+/* S2 미카사 133-478 «옛 그리드» — 사본이 없어 addGridBlock(두 열 이상) · 그리드 칸을 «진짜 누름»(줄 주소 = 머리띠 서는 길) → 열 간격 → 50 → ⌘Z */
+test('S2 ⓑ 그리드(133-478) — 칸 누름 → 열 간격 50 → ⌘Z → 간격 되돌림 + 머리띠 수 그대로(0 아님) + 고름 = 그 그리드', async ({ page }) => {
   const errs = await boot(page);
   await add(page, 'addGridBlock()', 'grid-block', 'c8grid');
-  await pick(page, 'c8grid');
+  await page.evaluate(() => window.deselectAll());
+  await clickOn(page, '#c8grid');
+  const bands = () => page.evaluate(() => document.querySelectorAll('#ss-handles-overlay .grd-headband').length);
+  await expect.poll(bands, { message: '[전제] 그리드 누름 = 머리띠(줄바) 섬' }).toBeGreaterThan(0);
   const gap = page.locator('#grd-col-gap-number');
   await expect(gap, '[전제] 열 간격 칸(두 열 이상)').toHaveCount(1);
-  const bands = () => page.evaluate(() => document.querySelectorAll('#ss-handles-overlay .grd-headband').length);
-  await expect.poll(bands, { message: '[전제] 그리드 고름 = 머리띠 있음' }).toBeGreaterThan(0);
   const n0 = await bands(), g0 = await gap.inputValue();
   expect(g0, '[전제] 처음 간격 ≠ 50').not.toBe('50');
-  await page.evaluate(() => window.clearHistory?.());
   await gap.fill('50'); await gap.press('Enter');
   await expect.poll(() => page.locator('#grd-col-gap-number').inputValue(), { message: '[전제] 간격 50' }).toBe('50');
   await cmdZ(page);
-  await expect.poll(() => page.locator('#grd-col-gap-number').inputValue(), { message: '★⌘Z = 패널 간격 칸 되돌림' }).toBe(g0);
-  await expect.poll(bands, { message: '★⌘Z 뒤 머리띠(줄바) 수 그대로' }).toBe(n0);
+  await expect.poll(() => page.locator('#grd-col-gap-number').inputValue(), { message: `★⌘Z = 간격 ${g0}` }).toBe(g0);
+  await expect.poll(bands, { message: `★⌘Z 뒤 머리띠(줄바) ${n0}(미카사: 0)` }).toBe(n0);
   expect(await selIds(page), '★⌘Z 뒤 고름 = 그 그리드').toEqual(expect.arrayContaining(['c8grid']));
   expect(errs, errs.join(' | ')).toEqual([]);
 });
