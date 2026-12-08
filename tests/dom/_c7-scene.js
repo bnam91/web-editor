@@ -85,7 +85,8 @@ const tally = (a) => a.reduce((m, x) => ((m[x] = (m[x] || 0) + 1), m), {});
 /* 사라져도 되는 id(다른 C7 판정이 일부러 걷음 · 머리 b6ecb1583 실측 261208) — 이름째 까닭:
  *   -rot-slide = 13121 P2 Position 슬라이드바 엔드슬롯 걷음 · -fx-add-btn/-fx-menu = 13108 E1 effects_v1.5 머리 [+] → 몸 드롭다운
  *   -(title|desc|size|header-size)-slider = 13320 슬라이더 0 · psec-* = 틀(_panel-frame)이 절 있을 때만 그리는 절 머리·몸 id(절 옮김·합침) */
-const LOST_OK = [/-rot-slide$/, /-fx-add-btn$/, /-fx-menu$/, /-(title|desc|size|header-size)-slider$/, /^psec-/];
+const LOST_OK = [/-rot-slide$/, /-fx-add-btn$/, /-fx-menu$/, /-(title|desc|size|header-size)-slider$/, /^psec-/,
+  /^lnr-outline-width-scrub$/];   // ★기대 바뀜 현빈 13540 ②(c8b): 라이너 외곽선 굵기 = 표준 Stroke 절로 · 표준 Stroke 부품엔 끌기 손잡이 없음(다른 글 Stroke 와 같은 꼴)
 const lostIds = (R, B, nns) => nns.map((n) => { const now = tally(R[n].ids), was = tally(B[n].ids); return [n, Object.keys(was).filter((k) => (now[k] || 0) < was[k] && !LOST_OK.some((r) => r.test(k)))]; }).filter(([, l]) => l.length);
 
 /** 블럭 하나 넣고 골라 패널 멈춤까지(새 부팅) — 쪽 시험(렌더러 읽음 등)용 */

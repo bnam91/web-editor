@@ -352,6 +352,8 @@ async function radiusScene(page, { radius = 300, width = 694 } = {}) {
   await page.evaluate(({ radius, width }) => { const b = document.getElementById('c8b'), box = b.closest('.frame-block[data-text-frame="true"]') || b;
     box.style.width = width + 'px'; box.dataset.width = String(width);
     const cfg = JSON.parse(b.dataset.liner || '{}'); if (radius) cfg.radius = radius; window.applyLiner(b, cfg);
+    /* ★자 고침(pos run 3): 흐름 글 파란 상자 손잡이 = 관리자만(overlay-handles.js boxOk = animGifVisible · t13E-10 현빈) → c8b-13550-check B2 와 같이 관리자 켬 뒤 다시 고름 */
+    window.__admin?._forceState?.({ ok: true, isAdmin: true });
     window.deselectAll(); window.selectBlock('c8b'); window.clearHistory?.(); }, { radius, width });
   await page.locator(LNR_W_HANDLE).first().waitFor({ state: 'visible' });
   return errs;
