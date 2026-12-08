@@ -240,7 +240,7 @@ export function blockTemplateSection(block, sections = []) {
       </div>`, { id: 'blk-tpl-section', headTools: `
         <button type="button" class="prop-chain-btn" id="blk-tpl-toggle" title="블록 템플릿으로 저장 — 펼치기" aria-expanded="false">${_P8}</button>` });
 }
-function wireBlockTemplate(block) {
+export function wireBlockTemplate(block) {   // S0-6 T2 — 프레임 Template 절이 표준 «블록 템플릿으로 저장» 폼을 끼울 때 부름(대성 DESIGN-①-frame §5)
   const $ = (id) => document.getElementById(id);
   const tog = $('blk-tpl-toggle'), form = $('blk-tpl-form'), folder = $('blk-tpl-folder'), fnew = $('blk-tpl-folder-new');
   if (!tog || !form) return;

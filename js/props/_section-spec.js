@@ -27,6 +27,7 @@ export const SECTION_ORDER_EXCEPT = Object.freeze({
   text: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '현빈 261120(재설계 v5 · Q21 텍스트만) — 가로 정렬(Layout)이 Size 위' }),
   frame: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '366 L(탑 판정 ㉡ · ④ · 표준절 live 58224a7 상태 28) — 프레임 Layout 묶음 = Alignment(layout) → Dimensions(size) · prop-frame panel(옛 lead 와 같은 차례)' }),
   itext: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: '366 T(탑 정함 · 8910 표준 덤프) — 아이콘텍스트 Layout 묶음 = Dimensions → Padding → 고유 줄(방향·아이콘 Y·간격) · 범위 옵트인(itext+std)에서만 부름' }),
+  grid: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: 'layout_v1.31 L4(대성 DESIGN-②-grid §5 · D8) — 옛 그리드 Layout 묶음 = Dimensions → Padding → 피커 → Gap · prop-grid 가 panel: \'grid\' 넘길 때만(그 전 손 0)' }),
   page: Object.freeze({ before: Object.freeze([Object.freeze(['special', 'export'])]), why: '현빈 16:42 ⑧ 섹션 Export 와 같은 자리 = 레이아웃 가이드 아래' }),   // 탑 261126 공용 물음 ⑧ 답 OK(이 한 줄만 · W4 손)
 });
 /** 그 패널의 절 순서 — 예외가 없으면 SECTION_ORDER 그대로. */
