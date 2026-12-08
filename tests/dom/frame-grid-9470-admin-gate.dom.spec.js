@@ -50,7 +50,18 @@ const makeGridAsAdmin = (page, sec) => page.evaluate((sec) => {
 async function editText(page, id, text, label) {
   await page.evaluate((id) => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; document.activeElement?.blur?.(); document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' }); }, id);
   await settle(page);
-  for (let i = 0; i < 4 && !(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id)); i++) { const r = await waitStableRect(page, '#' + id); await page.mouse.click(r.cx, r.cy); await frames2(page); }
+  /* 진단(대성 · 지혜맥 376b8a324 비admin [전제] 실패): 클릭마다 _activeFrame · 고른 id · 누른 점 elementFromPoint · 그 글 DOM 에 있나 → annotation «AG5CLICK <label>» */
+  const look = (id, x, y) => page.evaluate(({ id, x, y }) => { const e = document.elementFromPoint(x, y); return { exists: !!document.getElementById(id), sel: !!document.getElementById(id)?.classList.contains('selected'),
+    af: window._activeFrame?.id || null, ent: window._enteredFrame?.id || null, picked: [...document.querySelectorAll('#canvas .selected')].map((x) => x.id || x.className.split(' ')[0]), hit: e ? `${e.id || '-'}.${String(e.className).split(' ')[0]}` : null }; }, { id, x, y });
+  const log = [];
+  for (let i = 0; i < 4; i++) {
+    if (!(await page.evaluate((id) => !!document.getElementById(id), id))) { log.push({ i, gone: true }); break; }
+    if (await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id)) break;
+    const r = await waitStableRect(page, '#' + id); const pre = await look(id, r.cx, r.cy);
+    await page.mouse.click(r.cx, r.cy); await frames2(page);
+    log.push({ i, pre, post: await look(id, r.cx, r.cy) });
+  }
+  console.log(`AG5CLICK ${label} ` + JSON.stringify(log)); test.info().annotations.push({ type: `AG5CLICK ${label}`, description: JSON.stringify(log) });
   expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), `[전제] ${label} 클릭 한 겹씩 = 칸 글 고름`).toBe(true);
   const r = await waitStableRect(page, '#' + id); await page.mouse.dblclick(r.cx, r.cy);
   await expect.poll(() => page.evaluate((id) => document.getElementById(id).classList.contains('editing'), id), { message: `[전제] ${label} 고른 글 더블클릭 = 편집` }).toBe(true);
@@ -112,9 +123,22 @@ test('AG5 [지킴] admin 저장본을 비admin 으로 열기 = 저장 바이트 
      → 같은 저장본을 admin 으로 열어 저장(a) · 비admin 으로 열어 저장(b) · a === b = «관리자 상태가 저장 바이트에 아무것도 안 남김»(D1) · 첫 저장본과의 차이는 기록만(앞뒤 200자) */
   const saved = await page.evaluate(() => window.serializeProject());
   const reopen = (o) => page.evaluate(async (o) => { window.deselectAll(); window._activeFrame = null; document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); return window.serializeProject(); }, o);
+  /* ⌘M — 고른 그리드 칸 빈 곳에서 A→D 끌기(106 꼴) → 진짜 ⌘M · admin·비admin 같은 순서(대성: ⌘M 뒤 편집을 둘 다로 견줌) */
+  const cell = (r, c) => page.evaluate(({ host, r, c }) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === r && +x.dataset.gc === c); const b = k.getBoundingClientRect(); return { l: b.left, t: b.top }; }, { host, r, c });
+  async function mergeAll(label) {
+    await page.evaluate((h) => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; document.getElementById(h).scrollIntoView({ block: 'center', behavior: 'instant' }); }, host); await settle(page);
+    const B = await cell(0, 1); await page.mouse.click(B.l + 4, B.t + 4); await frames2(page);
+    const A = await cell(0, 0), D = await cell(1, 1);
+    await page.mouse.move(A.l + 4, A.t + 4); await page.mouse.down(); await page.mouse.move(A.l + 12, A.t + 12, { steps: 3 }); await page.mouse.move(D.l + 4, D.t + 4, { steps: 12 }); await frames2(page); await page.mouse.up(); await frames2(page);
+    expect(await page.evaluate((h) => document.getElementById(h).querySelectorAll(':scope > .fg-cell-selected').length, host), `[전제] ${label} 범위 넷`).toBe(4);
+    await page.keyboard.press('Meta+m'); await frames2(page);
+    expect(await page.evaluate((h) => window.readFrameGrid(document.getElementById(h)).cells.length, host), `AG5 ${label} ⌘M = 합침(칸 1)`).toBe(1);
+    await page.keyboard.press('Escape'); await frames2(page);
+  }
   const a = await reopen(saved);
   await settle(page);
-  expect(await editText(page, 'agA', '관리자 고침', 'admin'), 'AG5 대조: admin 칸 글 편집 됨(같은 길)').toBe('관리자 고침');
+  await mergeAll('admin');
+  expect(await editText(page, 'agA', '관리자 고침', 'admin'), 'AG5 대조: admin ⌘M 뒤 칸 글 편집 됨(같은 길)').toBe('관리자 고침');
   await setAdmin(page, false);
   const b = await reopen(saved);
   await settle(page);
@@ -126,17 +150,8 @@ test('AG5 [지킴] admin 저장본을 비admin 으로 열기 = 저장 바이트 
   console.log('AG5DIAG first-save vs 비admin 열기 ' + JSON.stringify(d0)); console.log('AG5DIAG admin 열기 vs 비admin 열기 ' + JSON.stringify(dAB));
   test.info().annotations.push({ type: 'AG5DIAG 첫 저장 vs 비admin 열기', description: JSON.stringify(d0) }, { type: 'AG5DIAG admin 열기 vs 비admin 열기', description: JSON.stringify(dAB) });
   expect(dAB, 'AG5 같은 저장본: admin 으로 연 저장 = 비admin 으로 연 저장(assetsTree 뺀 바이트 · 관리자 상태가 바이트에 안 남음 · D1)').toBeNull();
-  /* ⌘M — 고른 그리드 칸 빈 곳에서 A→D 끌기(106 꼴) → 진짜 ⌘M */
-  const cell = (r, c) => page.evaluate(({ host, r, c }) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === r && +x.dataset.gc === c); const b = k.getBoundingClientRect(); return { l: b.left, t: b.top }; }, { host, r, c });
-  await page.evaluate((h) => document.getElementById(h).scrollIntoView({ block: 'center', behavior: 'instant' }), host); await settle(page);
-  const B = await cell(0, 1); await page.mouse.click(B.l + 4, B.t + 4); await frames2(page);
-  const A = await cell(0, 0), D = await cell(1, 1);
-  await page.mouse.move(A.l + 4, A.t + 4); await page.mouse.down(); await page.mouse.move(A.l + 12, A.t + 12, { steps: 3 }); await page.mouse.move(D.l + 4, D.t + 4, { steps: 12 }); await frames2(page); await page.mouse.up(); await frames2(page);
-  expect(await page.evaluate((h) => document.getElementById(h).querySelectorAll(':scope > .fg-cell-selected').length, host), '[전제] 범위 넷').toBe(4);
-  await page.keyboard.press('Meta+m'); await frames2(page);
-  expect(await page.evaluate((h) => window.readFrameGrid(document.getElementById(h)).cells.length, host), 'AG5 비admin ⌘M = 합침(칸 1)').toBe(1);
-  /* 칸 글 편집 — admin 과 같은 길(editText) */
-  await page.keyboard.press('Escape'); await frames2(page);
+  /* ⌘M → 칸 글 편집 — admin 과 같은 순서·같은 길 */
+  await mergeAll('비admin');
   expect(await editText(page, 'agA', '비관리자 고침', '비admin'), 'AG5 비admin 칸 글 편집 됨').toBe('비관리자 고침');
   expect(s.errs).toEqual([]);
 });
