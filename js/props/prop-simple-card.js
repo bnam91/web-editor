@@ -15,7 +15,7 @@ import { panelRenderedColor } from './_panel-rendered.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill F5-2c
 import { CVB_H_MIN, CVB_H_MAX } from '../blocks/card-limits.js';   // #cvb-h min/max = updateCanvasBlock 의 자
 
-import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout(C2)
+import { layoutSizeRowHTML, layoutPadSlotHTML, layoutPadExcludeClipHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout(C2)
 import { buildTypographySectionHtml } from './_typo-section.js';   // C7 13320 — 표준 Typography 공용(크기 칸만)
 import { strokeSectionHTML } from './_stroke-section.js';   // 13320 표준 Stroke 공용
 import { positionHeadToolsHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
@@ -504,9 +504,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
 `),
       sec('padding', `
       ${layoutPadSlotHTML({ xId: 'cvb-padx-number', x: padX, max: 80 })}
-      <div class="prop-row" title="켜면 카드가 섹션 좌우 패딩을 무시하고 가장자리까지 확장됩니다">
-        ${checkHTML({ id: 'cvb-fullbleed-toggle', label: '패딩 제외', checked: block.dataset.fullBleed === 'true' })}
-      </div>
+      ${/* C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변) */ layoutPadExcludeClipHTML({ exclude: { id: 'cvb-fullbleed-toggle', checked: block.dataset.fullBleed === 'true', attrs: 'title="켜면 카드가 섹션 좌우 패딩을 무시하고 가장자리까지 확장됩니다"' } })}
 `),
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'cvb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'cvb-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->
