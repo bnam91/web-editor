@@ -768,7 +768,32 @@ window.linerArcSagitta       = linerArcSagitta;
 window.linerArcRadius        = linerArcRadius;
 window.normStartAngle        = normStartAngle;
 window.linerStartOffsetPct   = linerStartOffsetPct;
+/* ★현빈 13540 ⑦ «텍스트 블럭 아웃라인 너비를 줄이려 핸들을 움직이니 텍스트가 작아지네» · 지디 ⓐ(261209) — 사람이 폭을 바꿀 때만 부름(프레임 손잡이 onUp · 글 패널 폭 칸 applyW · 둘 다 이력 push «앞»).
+   ① 새 폭으로 다시 그림(옛: 폭만 바뀌고 .lnr-svg width:100% 라 viewBox 째 통째 줄어 보임)
+   ② 반지름 모드(arc-up/down · radius > 0)에서 맞춤(fitAndTighten·넘침 고리)이 글을 줄이면 → 글 크기를 지키는 가장 큰 반지름으로 낮춤(이분 찾기 · 아래 = 글 길이가 원 둘레를 넘지 않는 반지름)
+   곡률 모드 = ① 만(지디 ④) · 로드·렌더·저장·패널 열기 = 안 부름(옛 저장본 그림·바이트 그대로 · 지디 ①).
+   shortcut: 폭을 다시 넓혀도 반지름은 안 커짐(사람이 Radius 칸으로 · 지디 ③) · 떠 있는 라이너 손잡이(_onTextOverlayResizeMouseDown)는 아직 안 이음 — 요청 나오면 그 onUp 에 한 줄 */
+function linerFitOnResize(host) {
+  const blocks = host?.classList?.contains('liner-block') ? [host] : [...(host?.querySelectorAll?.('.liner-block[data-liner]') || [])];
+  for (const block of blocks) {
+    applyLiner(block);
+    let cfg = {}; try { cfg = JSON.parse(block.dataset.liner || '{}'); } catch (e) { cfg = {}; }
+    const r = normRadius(cfg.radius);
+    if (!((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && r > 0)) continue;
+    const shrunk = () => { const m = findLinerMirror(block), t = block.querySelector('svg.lnr-svg text'); if (!m || !t) return false;
+      const u = safeFontPx(m.style.fontSize, safeFontPx(getComputedStyle(m).fontSize, 28)); return (parseFloat(t.getAttribute('font-size')) || u) < u - 0.5; };
+    if (!shrunk()) continue;
+    let lo = Math.max(8, Math.ceil((block.__lnrUserLen || 0) / (2 * Math.PI)) + 1), hi = r;
+    if (lo >= hi) continue;
+    for (let i = 0; i < 12 && hi - lo > 1; i++) { const mid = Math.floor((lo + hi) / 2); applyLiner(block, { radius: mid }); if (shrunk()) hi = mid; else lo = mid; }
+    applyLiner(block, { radius: lo });
+    const rIn = document.getElementById('lnr-radius'), rs = document.getElementById('lnr-radius-slider');
+    if (rIn && document.querySelector('#lnr-radius-hint')?._lnrBlock === block) { rIn.value = String(lo); if (rs) rs.value = String(lo); }
+  }
+}
+
 window.applyLiner            = applyLiner;
+window.linerFitOnResize      = linerFitOnResize;
 window.applyLinerText        = applyLinerText;
 window.ensureLiner           = ensureLiner;
 window.enhanceLinerPropPanel = enhanceLinerPropPanel;

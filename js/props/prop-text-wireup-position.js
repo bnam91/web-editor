@@ -50,6 +50,7 @@ export function wirePositionSection({ tb }) {
         /* 376 ㉯(지디) — 375 ③ 아이콘 텍스트와 같은 꼴: 행 상한(max-width:100%)에 깎였으면 쓴 폭 = 그리는 폭(넘친 저장값 0) */
         const d = box.offsetWidth; if (d < v) { box.style.width = d + 'px'; box.dataset.width = d; }
       }
+      window.linerFitOnResize?.(tb);   // ★현빈 13540 ⑦ — 폭 칸도 사람 조작 = 손잡이와 같은 길(라이너만 · 이력 push 는 부품 change 가 뒤에서 한 칸)
       window.scheduleAutoSave?.();
     };
     /* ★표준 Layout(C3) — 칸·라벨 끌기(#txt-width-number-scrub) = 부품 한 벌(범위 안 즉시 · change 잘라 + 이력 한 번 · 빈 칸 되돌림) · 높이 = 자동이라 사슬 없음 */
