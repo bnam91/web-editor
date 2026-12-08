@@ -23,10 +23,9 @@ import { typoAlignOffRowHTML } from './prop-text-template.js';
 
 /* ★C8b 09 — 태그 묶음에 저장 키가 없는 표준 칸 = 흐림 + 까닭(새 키 0) · 절 key → 까닭 · 그린 뒤 _lgDimNA 가 그 절 칸을 막는다 */
 const LG_NA = {
-  typography: '태그 묶음은 글자 꼴 칸이 없어요 — 프리셋(Component)으로 바꿔요',
+  typography: '태그 글꼴은 아직 저장 안 됨',
   strokeAlign: '태그 테두리는 안쪽에만 그려져요(CSS border) — 위치는 못 바꿔요',
   gif: '태그 묶음은 아직 GIF 를 못 만들어요',
-  fill: '태그를 눌러 고르면 그 태그 배경을 고쳐요',
   fillBound: '모양 변수를 쓰는 중 — 끊으면 색을 고칠 수 있어요(Appearance)',
   rot: '태그 묶음은 회전·반전이 없어요',
   kind: '태그 묶음은 글 블럭 종류로 바꿀 수 없어요',
@@ -68,6 +67,8 @@ function showLabelGroupProperties(block, selectedItem) {
   let strokeColor = _sItem?.style.borderTopColor || firstItem?.dataset.color || '';   // 테두리 없으면 글자색으로 시작(새 값 0)
   const _pv = _items.map((it) => [Math.round(panelRenderedPx(it, 'paddingTop')), Math.round(panelRenderedPx(it, 'paddingBottom'))]);
   const padY = _pv[0]?.[0] ?? 0, padMixed = _pv.some(([t, b]) => t !== padY || b !== padY);
+  const _bgs = _items.map((it) => it.dataset.bg || it.style.background || ''), allBg = _bgs[0] || '', bgMixed = _bgs.some((b) => b !== allBg);
+  const allBgGrad = fillKindOfCss(allBg) === 'solid' ? '' : allBg;
   const _cs = firstItem && globalThis.getComputedStyle ? getComputedStyle(firstItem) : null;   // C8b 09 Typography 보이기만(흐림 칸 값)
   /* 묶음 B E112 — 항목 높이 = «그려진» 위아래 패딩(_panel-rendered.js). 옛 `|| 4` 는 인라인이 비면 8 을 그렸다 — 실제 CSS .label-item 11+11=22(원형 20+20). */
   const allItemPadT = Math.round(panelRenderedPx(firstItem, 'paddingTop'));
@@ -158,8 +159,10 @@ function showLabelGroupProperties(block, selectedItem) {
       ${_shapeNames.length ? `<div class="prop-row"><span class="prop-label">모양 변수</span><select class="prop-select" id="lg-shape-link"><option value="">연결 안 함</option>${_shapeOpts('')}</select></div>` : ''}`), { fold: 'open', headTools: appearanceHeadToolsHTML({ prefix: selectedItem ? 'lg-item' : 'lg' }) }),   // 표준 128 — 머리 = 늘(블럭 Opacity 는 안 골라도 있다)
       /* ★C8b 09 — Typography = 04 공용 빌더(키 없음 → 흐림 · 값 = 첫 태그가 그려진 꼴 보이기만) + Text alignment 흐림 줄 */
       sec('typography', buildTypographySectionHtml({ p: 'lg', bare: true, fontLabel: false, font: (_cs?.fontFamily || '').split(',')[0].replace(/["']/g, ''), weight: _cs?.fontWeight || '', size: parseInt(_cs?.fontSize) || '', lh: '', ls: '', showUnderline: true, showDots: true, showGlow: true }) + typoAlignOffRowHTML(LG_NA.typography), { std: true, fold: 'open' }),
-      sec('fill', (!selectedItem || boundName)
-        ? fillSectionHTML({ prefix: 'lg-fill', colorHtml: colorFieldHTML({ idPrefix: 'lg-fill', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha }) })   /* ★C8b 09 — 고른 태그 없음·변수 = 흐림 칸(아래 _lgDimNA) · 색 = 옛 기본 그대로 */
+      sec('fill', !selectedItem
+        ? fillSectionHTML({ prefix: 'lg-fill', kind: fillKindOfCss(allBgGrad), removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-fill', hex: swatchHex(allBg, itemBg), alpha: parseAlphaFromColor(allBg), gradientCss: allBgGrad, empty: bgMixed, placeholder: bgMixed ? 'Mixed' : '' }) })   /* ★C8b 09(지디) — 고른 태그 없음 = 안의 태그 전부 배경(dataset.bg · 옛 키) · 다르면 Mixed */
+        : boundName
+        ? fillSectionHTML({ prefix: 'lg-fill', colorHtml: colorFieldHTML({ idPrefix: 'lg-fill', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha }) })   /* 모양 변수 = 흐림 칸(아래 _lgDimNA) */
         : `
       ${fillSectionHTML({ prefix: 'lg-item-fill', kind: fillKindOfCss(itemBgGrad), removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-item-bg', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha, gradientCss: itemBgGrad }) })}`, { std: true }),
       /* 309 LABELGROUP-TAG-TEXT-COLOR-IN-FILL-01 — 태그 글자 = Fill 밖 Selection Colors(S14 공용 부품 · 칸·id·배선 그대로) */
@@ -176,7 +179,7 @@ function showLabelGroupProperties(block, selectedItem) {
   _lgDimNA(propPanel, '[data-sec="typography"]', LG_NA.typography);
   _lgDimNA(propPanel, '[data-sec="gif"]', LG_NA.gif);
   _lgDimNA(propPanel, '.prop-rot-row', LG_NA.rot);
-  if (!selectedItem || boundName) _lgDimNA(propPanel, '[data-sec="fill"]', boundName ? LG_NA.fillBound : LG_NA.fill);
+  if (selectedItem && boundName) _lgDimNA(propPanel, '[data-sec="fill"]', LG_NA.fillBound);
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
 
@@ -264,6 +267,15 @@ function showLabelGroupProperties(block, selectedItem) {
     color: (c) => { strokeColor = c; if (_strokeW > 0) _paintBorder(); },
     commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); },
   } });
+  /* ★C8b 09(지디) — Fill = 고른 태그 없을 때 안의 태그 전부(lg-item-bg 배선과 같은 키 · background + dataset.bg) */
+  const _paintBg = (c) => _items.forEach((it) => { _lgUnbindShape(it); it.style.background = c; it.dataset.bg = c; });
+  if (!selectedItem) wireColorField('lg-fill', {
+    initialAlpha: parseAlphaFromColor(allBg),
+    gradientValue: allBgGrad,
+    onApply: (c) => { _paintBg(c); setFillKindName(document.getElementById('lg-fill-hex'), 'solid'); },
+    onGradient: (css, commit) => { _paintBg(css); setFillKindName(document.getElementById('lg-fill-hex'), fillKindOfCss(css)); if (commit) window.pushHistory?.(); },
+    onCommit: () => window.pushHistory?.(),
+  });
   wireLayoutSection({ w: { numberId: 'lg-pady-number', max: 60, apply: (v) => _items.forEach((it) => { it.style.paddingTop = v + 'px'; it.style.paddingBottom = v + 'px'; }) } });
 
   wireAppearanceSection({ op: { numberId: 'lg-opacity', apply: (v) => window.setBlockOpacity?.(block, v), commit: () => { window.pushHistory?.(); window.scheduleAutoSave?.(); } } });   // A4 — ★태그 안 골라도 블럭 칸(아래 «태그 없으면 return» 앞)
