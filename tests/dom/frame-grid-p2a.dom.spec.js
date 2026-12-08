@@ -47,7 +47,8 @@ test('H1 칸 끌기 — 고른 칸을 섹션으로 끌어도 칸은 제자리', 
   expect(s.errs).toEqual([]);
 });
 
-test('H2 레이어 패널 — 칸 줄은 끌기 시작이 막힌다', async ({ page }) => {
+/* ★기대 바뀜(9392 merge 전 빚 · 시험 기대 · 네갭 가름 · 13141 100 78547b61d · layer-panel-items.js:950·1039): 칸 줄 끌기 = 자리 다시 채움 · «합친 칸 있는 그리드에서만» 시작 막힘(옛 P2a H2 = 늘 막음) */
+test('H2 레이어 패널 — 보통 그리드 칸 줄 = 끌기 시작 됨 · 합친 칸 있는 그리드 칸 줄 = 시작 막힘(13141 100)', async ({ page }) => {
   const s = await scene(page);
   const r = await page.evaluate((c0) => {
     window.buildLayerPanel();   // 칸에 자식이 생긴 뒤의 줄(자식 있으면 묶음 머리 · 없으면 낱 줄 — 두 꼴 다 makeLayerFrameItem)
@@ -61,7 +62,14 @@ test('H2 레이어 패널 — 칸 줄은 끌기 시작이 막힌다', async ({ p
     return handles.map(el => { const ev = new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }); window.layerDragSrc = null; el.dispatchEvent(ev); return { prevented: ev.defaultPrevented, src: !!window.layerDragSrc }; });
   }, s.c0);
   expect(Array.isArray(r) && r.length === 2, '전제 — 칸 두 꼴(묶음 머리·낱 줄)의 레이어 줄').toBe(true);
-  expect(r.every(x => x.prevented && !x.src), '칸 줄 끌기 = 시작부터 막힘').toBe(true);
+  expect(r.every(x => !x.prevented && x.src), '보통 그리드 칸 줄 끌기 = 시작 됨(13141 100)').toBe(true);
+  const m = await page.evaluate(({ host, c0 }) => {
+    window.frameGridMerge(document.getElementById(host), 0, 0, 0, 1); window.buildLayerPanel();   // 합친 칸 그리드(1×2 → 한 칸)
+    const h = document.getElementById(host); h._layerGroup?.classList.contains('collapsed') && h._layerGroup.querySelector(':scope > .layer-row-header .layer-chevron')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const k = [...h.children].find((x) => window.isFrameGridCell(x)); const el = k?._layerItem; if (!el) return { noRow: true };
+    const ev = new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }); window.layerDragSrc = null; el.dispatchEvent(ev); return { prevented: ev.defaultPrevented, src: !!window.layerDragSrc };
+  }, s);
+  expect(m, '합친 칸 있는 그리드 칸 줄 끌기 = 시작 막힘(13141 100)').toEqual({ prevented: true, src: false });
   expect(s.errs).toEqual([]);
 });
 
@@ -146,6 +154,8 @@ test('M8 칸 패널·손잡이 — 위치·크기·템플릿 절과 크기 손�
 
 test('M9 updateFrameBlock(MCP) — 칸 폭·높이 · 호스트 간격·정렬·높이는 거절(이유) · 칸 정렬·칠은 받음', async ({ page }) => {
   const s = await scene(page);
+  /* ★기대 바뀜(빚 · 네갭 가름): 새 그리드는 칸 인라인 폭을 더 안 씀(받은 cellStyleW "") → 칸 폭 단언 = «update_frame_block 거절 전·후 같음»(전 값과 견줌) · 거절 다섯(block-factory.js:7163) 그대로 */
+  const w0 = await page.evaluate(({ c0 }) => document.getElementById(c0).style.width, s);
   const r = await page.evaluate(({ c0, host }) => ({
     cellW: window.updateFrameBlock(c0, { width: 200 }).ok,
     cellH: window.updateFrameBlock(c0, { height: 300 }).ok,
@@ -155,7 +165,7 @@ test('M9 updateFrameBlock(MCP) — 칸 폭·높이 · 호스트 간격·정렬·
     cellBg: window.updateFrameBlock(c0, { bg: '#ffeecc' }).ok,
     cellStyleW: document.getElementById(c0).style.width, hostDisplay: document.getElementById(host).style.display, hostGapStyle: document.getElementById(host).style.columnGap,
   }), s);
-  expect(r).toEqual({ cellW: false, cellH: false, hostGap: false, hostAlign: false, hostH: false, cellBg: true, cellStyleW: '100%', hostDisplay: 'grid', hostGapStyle: '0px' });
+  expect(r).toEqual({ cellW: false, cellH: false, hostGap: false, hostAlign: false, hostH: false, cellBg: true, cellStyleW: w0, hostDisplay: 'grid', hostGapStyle: '0px' });
   expect(s.errs).toEqual([]);
 });
 
@@ -256,9 +266,11 @@ test('Y2 열·행 수 — 늘리면 빈 칸 · 줄이면 밖 칸 빠짐(내용 �
   const s = await scene(page);
   await hostPanel(page, s.host);
   await setNum(page, 'ss-grid-cols', 3);
+  /* ★기대 바뀜(빚 · 12690 _newRowSeed · frame-grid.js:249): 늘린 새 행 = 직전 행 높이 px(옛 «auto auto») → 늘리기 «전» 직전 행 그려진 높이를 재 둠 · 줄이기 알림 단언 그대로 */
+  const h0 = await page.evaluate(({ host }) => Math.round(parseFloat(getComputedStyle(document.getElementById(host)).gridTemplateRows.split(' ').pop())), s);
   await setNum(page, 'ss-grid-rows', 2);
   const grown = await page.evaluate(({ host }) => { const h = document.getElementById(host); return { cells: h.querySelectorAll(':scope > [data-grid-cell]').length, cols: h.style.gridTemplateColumns, rows: h.style.gridTemplateRows }; }, s);
-  expect(grown).toEqual({ cells: 6, cols: '1fr 1fr 1fr', rows: 'auto auto' });
+  expect(grown).toEqual({ cells: 6, cols: '1fr 1fr 1fr', rows: `auto minmax(${h0}px, auto)` });
   await setNum(page, 'ss-grid-cols', 1);   // 칸 (0,1) 에 gap 내용이 있다 → 지워짐 + 알림
   const shrunk = await page.evaluate(({ host }) => ({ cells: document.getElementById(host).querySelectorAll(':scope > [data-grid-cell]').length, toast: document.body.innerText.includes('내용이 지워졌어요') }), s);
   expect(shrunk).toEqual({ cells: 2, toast: true });

@@ -137,15 +137,19 @@ test('W9 #9 칸 고른 뒤 ⇧+다른 칸 «블럭 위» = 블럭 더함 · 칸 
   expect(s.errs).toEqual([]);
 });
 
-test('W10 #12 그리드 고른 채 칸 안 블럭을 잡아 끌면 = 그리드째 끌림 · 블럭은 제 칸 그대로', async ({ page }) => {
+/* ★기대 바뀜(빚 · 네갭 가름 · 현빈 13125·13131 94 «칸 안 블럭 끌기 = 그 블럭» · block-drag.js:663): 고른 그리드에서도 칸 안 블럭을 잡아 끌면 = 그 블럭 · 옛 #12(그리드째) → 94 로 뒤집힘 · 둘째 짝 = «호스트 제자리(부모·차례 같음)» · 놓은 칸 기록만(대성 확인) */
+test('W10 #12 그리드 고른 채 칸 안 블럭을 잡아 끌면 = 그 블럭 끌림 · 그리드(호스트)는 제자리', async ({ page }) => {
   const s = await scene(page);
   await pickOnly(page, s.host); await frames2(page);
   const p = await pt.text(page, 'tA'), to = await pt.cellCorner(page, s.c1);
   await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 10, p.y + 10, { steps: 3 });
   await page.mouse.move(to.x + 30, to.y + 30, { steps: 12 }); await frames2(page);
-  const drag = await page.evaluate((id) => [...document.querySelectorAll('.dragging')].map((e) => (e.id === id ? 'host' : e.id || e.className)), s.host);
+  const hostAt0 = await page.evaluate((id) => { const h = document.getElementById(id); return [h.parentElement?.id || h.parentElement?.className, [...h.parentElement.children].indexOf(h)]; }, s.host);
+  const drag = await page.evaluate((id) => { const ds = [...document.querySelectorAll('.dragging')], t = document.getElementById('tA'); return { n: ds.length, host: ds.some((e) => e.id === id), block: ds.length === 1 && (ds[0] === t || ds[0].contains(t)) }; }, s.host);
   await page.mouse.up(); await frames2(page);
-  expect(drag, '끌리는 것 = 그리드(호스트)').toEqual(['host']);
-  expect(await page.evaluate((c0) => document.getElementById('tA').closest('[data-grid-cell]')?.id === c0, s.c0), '블럭은 제 칸').toBe(true);
+  expect(drag, '끌리는 것 = 그 블럭(호스트 아님)').toEqual({ n: 1, host: false, block: true });
+  const after = await page.evaluate((id) => { const h = document.getElementById(id); return { at: [h.parentElement?.id || h.parentElement?.className, [...h.parentElement.children].indexOf(h)], cell: document.getElementById('tA').closest('[data-grid-cell]')?.id || null }; }, s.host);
+  test.info().annotations.push({ type: 'W10 놓은 뒤 블럭 칸', description: String(after.cell) });
+  expect(after.at, '그리드(호스트)는 제자리(옛 «블럭은 제 칸» 의 짝 = 끌린 쪽이 아닌 것은 그대로)').toEqual(hostAt0);
   expect(s.errs).toEqual([]);
 });
