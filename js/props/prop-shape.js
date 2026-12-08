@@ -138,7 +138,7 @@ export function showShapeProperties(block) {
   // polygon/star/line/arrow처럼 실제 윤곽이 사각형이 아닌 도형엔 시각적으로 안 맞는다.
   /* ★1013t2A1 원 «갯수·간격·원마다 색·이너 그림자» — 상태는 dataset, 그리개는 refreshShapeInnerSVG 하나. */
   const isEllipse   = shapeType === 'ellipse';
-  const isPolyStd   = compTabInScope(block);   // 366 F 26(지디) — 범위 표지 = COMP_TAB_SCOPE(다각형만 · _panel-frame.js:143) — 다각형만 409④ 꼴(− 숨김 · 끄기 = 머리 토글 data-fill-hidden) · 22·25·27 바이트 그대로
+  const isPolyStd   = compTabInScope(block);   // 366 F 26(지디) — 범위 표지 = compTabInScope — 409④ 꼴(− 숨김 · 끄기 = 머리 토글 data-fill-hidden) · 0.9.14 F4-a: 깃발 COMP_TAB_FAMILY.f4 켜면 22~27 도형 전부(Design 표준 Fill) · 끄면 다각형만 = 옛 바이트
   const isLineish   = shapeType === 'line' || shapeType === 'arrow';   // A7(지디 261129) — 면이 없다 ⇒ Fill 절 없음 · 선 색이 촉 색(shapeColor = currentColor)도 쓴다
   const ellCount    = isEllipse ? clampEllipseCount(block.dataset.ellipseCount) : 1;   // 키 없음 = 1 = 옛 원
   const ellGap      = clampEllipseGap(block.dataset.ellipseGap);                        // 키 없음 = 기본 20
