@@ -58,7 +58,7 @@ test('S1 패널 — 배경 켜면 「코너」 + Effects(그림자 하나) · �
   const p = await page.evaluate(() => ({
     slider: !!document.getElementById('grd-bbg-radius-slider'), num: document.getElementById('grd-bbg-radius-num')?.className,
     max: document.getElementById('grd-bbg-radius-num')?.max, part: !!document.getElementById('grd-bbg-radius-num')?.closest('[data-part="appearance"]'),
-    opts: [...document.querySelectorAll('#grdbb-fx-menu [data-fx]')].map((o) => o.dataset.fx).filter(Boolean),
+    opts: [...document.querySelectorAll('#grdbb-fx-add option[value]:not([value=""])')].map((o) => o.value).filter(Boolean),
   }));
   expect(p).toEqual({ slider: false, num: 'prop-number', max: '80', part: true, opts: ['shadow'] });   /* ★기대 바뀜(표준 Appearance A3 · 현빈 261124 L-4/7 슬라이더 걷음) — 모서리 = 숫자 칸 하나(같은 id·키·상한)  · 옛 «투명도 슬라이더와 폭 같음» 은 슬라이더가 없어 걷음 */
   await addFx(page, 'grdbb', 'shadow');

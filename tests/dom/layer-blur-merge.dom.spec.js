@@ -72,7 +72,7 @@ const png = (page) => page.evaluate(async () => {
 test('L1 ＋ 목록 = «Layer blur» 하나 · 고르면 흐림 8px · 체크 끔', async ({ page }) => {
   const errs = await scene(page);
   await openPanel(page);
-  const opts = await page.evaluate(() => [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => [o.dataset.fx, o.textContent.trim()]));
+  const opts = await page.evaluate(() => [...(document.getElementById('asset-fx-add')?.options || [])].filter((o) => o.value).map((o) => [o.value, o.textContent.trim()]));
   expect(opts.filter(([v]) => ['blur', 'decorblur', 'layerblur'].includes(v)), '★목록 한 항목 «Layer blur»(옛 가림·흐림 0)').toEqual([['layerblur', 'Layer blur']]);
   await addFx(page, 'asset', 'layerblur'); await raf(page);
   expect(await st(page)).toEqual({ redact: null, redactOff: null, decor: '8', decorOff: null, filter: 'blur(8px)' });

@@ -54,7 +54,7 @@ test('P·E1~E5 ★그리드 원형이미지 — 에셋과 같은 Effects 로 그
   const { errs, sel } = await setup(page);
   const s0 = await st(page, sel);
   expect(s0.filter, 'P 처음엔 filter 없음').toBe('none');
-  const addSel = await page.evaluate(() => { const s = document.querySelector('#panel-right [id$="-fx-menu"]'); return s ? { P: s.id.replace(/-fx-menu$/, ''), opts: [...s.querySelectorAll('[data-fx]')].map(o => o.textContent.trim()) } : null; });   // ★기대 바뀜(332 · 탑 261201): select → 머리 ＋ 종류 메뉴
+  const addSel = await page.evaluate(() => { const s = document.querySelector('#panel-right select[id$="-fx-add"]'); return s ? { P: s.id.replace(/-fx-add$/, ''), opts: [...s.options].filter((o) => o.value).map(o => o.textContent.trim()) } : null;   /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): Effects 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add */ });   // ★기대 바뀜(332 · 탑 261201): select → 머리 ＋ 종류 메뉴
   expect(addSel, 'E1 원 줄 패널에 Effects 추가 목록').not.toBeNull();
   expect(addSel.opts, 'E1 「그림자」').toContain('그림자');
   await addFx(page, addSel.P, 'shadow');

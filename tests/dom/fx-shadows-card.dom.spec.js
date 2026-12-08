@@ -35,7 +35,7 @@ async function setup(page) {
 const pick = async (page, id, P) => {
   const p = await settledRect(page, '#' + id).then((q) => [q.left + q.width / 2, q.top + q.height / 2]);
   await page.evaluate(() => window.deselectAll?.()); await page.mouse.click(p[0], p[1]);
-  await expect.poll(() => page.evaluate((P) => !!document.getElementById(`${P}-fx-add-btn`), P)).toBe(true);
+  await expect.poll(() => page.evaluate((P) => !!document.getElementById(`${P}-fx-add`), P)).toBe(true);
 };
 const addShadow = async (page, P) => {
   await addFx(page, P, 'shadow');

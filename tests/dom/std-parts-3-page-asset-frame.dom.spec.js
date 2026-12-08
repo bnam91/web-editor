@@ -14,7 +14,7 @@ const { bootApp } = require('./_root-harness.js');
 /* [이름, 찾기(css · 글이면 { css, text }), 시안 절] */
 const ASSET = [
   ['Width', '#asset-w-number', 'layout'], ['Height', '#asset-h-number', 'layout'], ['비율 사슬', '#asset-ratio', 'layout'],
-  ['padx-toggle', '#asset-padx-toggle', 'content'], ['칠 더하기', '#asset-fill-add', 'fill'],
+  ['padx-toggle', '#asset-padx-toggle', 'layout'],   /* ★기대 바뀜(C7 · 현빈 13320 · comp3 519d9a571 · fill 83d746d90 B12): 에셋 «패딩 제외» = 공용 layoutPadExcludeClipHTML(Layout 묶음 Padding 절 · clip-toggle 과 같은 잼 · Clip content 위 · 327 Padding 맨 아래 줄 짝) · 옛 시안 content */ ['칠 더하기', '#asset-fill-add', 'fill'],
   ['clip-toggle', '#asset-clip-toggle', 'layout'] ];   // 지디 ⓐ(가) — ★327 Clip content = Layout 묶음 Padding 맨 아래(Figma 꼴 · 시안 layout_v1.4~1.7 Layout 2군) · ⑨ «appearance» = 327 전 캡처
 const ASSET2 = [['checker-tone-on', '#asset-checker-tone-on', 'fill'], ['어드민 계정 단추', '#open-anim-btn', 'gif']]   /* ★기대 바뀜(현빈 12765 Q2) — Export → 표준 GIF 절(std 그대로) */;   // 15~19(14 = 허용 목록 asset-checker-tone · export-sections-only)
 const STATES = [

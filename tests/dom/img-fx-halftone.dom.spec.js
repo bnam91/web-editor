@@ -44,12 +44,12 @@ async function scene(page) {
 async function openPanel(page) {
   const xy = await page.evaluate(() => { const e = document.getElementById('abH'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(xy[0], xy[1]); await raf(page);
-  await page.evaluate(() => { const ab = document.getElementById('abH'); if (!document.getElementById('asset-fx-add-btn')) { window.selectBlock?.('abH'); window.showAssetProperties?.(ab); } });
-  await page.waitForFunction(() => !!document.getElementById('asset-fx-add-btn'), null, { timeout: 5000 });
+  await page.evaluate(() => { const ab = document.getElementById('abH'); if (!document.getElementById('asset-fx-add')) { window.selectBlock?.('abH'); window.showAssetProperties?.(ab); } });
+  await page.waitForFunction(() => !!document.getElementById('asset-fx-add'), null, { timeout: 5000 });
 }
 async function addHalftone(page) {
   await openPanel(page);
-  const opts = await page.evaluate(() => [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => o.dataset.fx));
+  const opts = await page.evaluate(() => [...document.querySelectorAll('#asset-fx-add option[value]:not([value=""])')].map((o) => o.value));
   expect(opts, '[전제] 드롭다운에 «하프톤»').toContain('halftone');
   await addFx(page, 'asset', 'halftone'); await raf(page);
   await page.waitForFunction(() => document.querySelector('#abH .asset-img-clip > img.asset-halftone')?.complete, null, { timeout: 5000 }).catch(() => {});
