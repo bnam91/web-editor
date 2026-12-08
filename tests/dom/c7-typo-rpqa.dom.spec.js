@@ -22,12 +22,16 @@ test.describe.serial('C7 장면 · 판정(장면 R 공유 = 한 일꾼 · 판정
 scenes(test, R);
 
 test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 단계를 안 가림)', async () => {
-  await test.step('T1 12 인용구 · 13 라이너 Typography 칸 꼬리 다중집합 = 8910 typography_v1.13', async () => {
-  const tail = (n) => (id) => id.slice(PFX[n].length);
-  const own = (id) => id.startsWith('qt-typo-');   // 표준 칸 = qt-typo-* 키(탑 «키 그대로») · 시안 txt-* 줄(팝오버 사본)·qt-align-group 등은 짝 밖
-  const out = Object.fromEntries(['12'].map((n) => [n, (R[n].secIds.typography || []).filter(own).map(tail(n)).sort()]));
-  console.log('T1', JSON.stringify(out));
-  for (const n of ['12']) expect.soft(out[n], `★${n} Typography 칸 꼬리 = 표준(${PFX[n]}* 키 그대로)`).toEqual(STD[n].filter(own).map(tail(n)).sort());
+  await test.step('T1 12 인용구 Typography 칸 = 8910 typography_v1.13 꼬리 짝(qt-typo-X ↔ txt-X = 같은 칸 · 키·id 무변 · 탑 261208 판정)', async () => {
+    const tail = (id) => id.replace(/^(qt-typo-|qt-|txt-)/, '');
+    const app = (R['12'].secIds.typography || []).map(tail), std = STD['12'].map(tail);
+    /* (a) 앱 칸마다 표준 이름 짝 있음 — align-group = S14 «Text alignment» Typography 맨 아래(지디 12601 덧 · 시안 v1.13 보다 뒤 판정) 만 뺌
+       (b) 표준 본 칸(시안 qt-typo-* = 글꼴·굵기·크기·스타일 단추·줄간격·자간) 전부 앱에 있음 — 시안 txt-dot/glow/ul/code 줄은 그 스타일 켤 때만 그리는 팝오버 줄(앱 omitHidden)이라 (b) 밖 */
+    const foreign = app.filter((t) => t !== 'align-group' && !std.includes(t));
+    const missing = STD['12'].filter((id) => id.startsWith('qt-typo-')).map(tail).filter((t) => !app.includes(t));
+    console.log('T1', JSON.stringify({ foreign, missing, n: app.length }));
+    expect.soft(foreign, '★(a) 12 앱 Typography 칸 = 표준 이름 짝(꼬리)').toEqual([]);
+    expect.soft(missing, '★(b) 표준 본 칸(qt-typo-*) 전부 앱에').toEqual([]);
   });
   await test.step('T2 31·32·35·43·30 둘째 글 크기 칸 = Component 쪽 1 · Design Typography 0', async () => {
   const B = base();

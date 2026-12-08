@@ -82,7 +82,8 @@ for (const [n, add] of ASSET.map((n, i) => [n, ["addAssetBlock('standard')", "ad
     const { errs, r } = await live(page, add, 'asset-block', ASSETM);
     console.log('L4', n, JSON.stringify(r));
     expect.soft(r.lay, '★Layout 절 있음').toBe(true);
-    expect.soft({ wh: r.wh.length === 2 && r.wh.every((s) => !/\[dis\]/.test(s)), pad: r.pad.length > 0 && r.pad.every((s) => /\[dis\]/.test(s)), padEx: r.padEx, clip: r.clip }, '★W·H 살아 · Padding 전부 disabled · 패딩 제외·Clip 살아').toEqual({ wh: true, pad: true, padEx: 'ok', clip: 'ok' });
+    const whOk = n === '19' ? r.wh.length === 2 && !/\[dis\]/.test(r.wh[1]) : r.wh.length === 2 && r.wh.every((s) => !/\[dis\]/.test(s));   // ★기대(탑 261208): 19 로고 W = 바탕부터 disabled(로고 너비 잠금) → H 만 살아 있음
+    expect.soft({ wh: whOk, pad: r.pad.length > 0 && r.pad.every((s) => /\[dis\]/.test(s)), padEx: r.padEx, clip: r.clip }, '★W·H 살아 · Padding 전부 disabled · 패딩 제외·Clip 살아').toEqual({ wh: true, pad: true, padEx: 'ok', clip: 'ok' });
     expect.soft(errs, errs.join(' | ')).toEqual([]);
   });
 }
