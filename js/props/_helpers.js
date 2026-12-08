@@ -365,19 +365,19 @@ export function alignBtn(family, key, o = {}) {
 const ALIGN_TEXT_CHAIN_ICON = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7 7 5M4.2 5.6 3 6.8a1.7 1.7 0 0 0 2.4 2.4L6.6 8M7.8 6.4 9 5.2A1.7 1.7 0 0 0 6.6 2.8L5.4 4"/></svg>';
 export const ALIGN_TEXT_CHAIN = { on: true };
 if (typeof window !== 'undefined') window.ALIGN_TEXT_CHAIN = ALIGN_TEXT_CHAIN;   // overlay-float 위임이 읽고 씀(그 파일은 window 로)
-function _alignTextChainHTML() {
+export function _alignTextChainHTML() {   // 대성 T8 — 밖에서도 같은 바이트(이름·출력 무변)
   const on = ALIGN_TEXT_CHAIN.on;
   return `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" data-part="end-slot" data-align-text-chain aria-pressed="${on}" aria-label="글자 정렬도 같이" title="글자 정렬도 같이 — 켜면 가로 정렬(왼 · 가운데 · 오른)을 누를 때 글 블럭의 Text alignment 도 같이 · 세로는 따로">${ALIGN_TEXT_CHAIN_ICON}</button>`;
 }
-export function floatAlignRowHTML({ vertical = true, active = '', inner = false, hId = '' } = {}) {   // hId = 가로 묶음 id(13320 에셋 옛 #asset-align-group 지킴)   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML) · active = 눌린 칸(l·c·r · 326 덧 흐름 산 단추) · inner = C7 담는 블럭(같은 단추 = 안의 블럭 정렬)
+export function floatAlignRowHTML({ vertical = true, active = '', inner = false, hId = '', vWhy = '', hWhy = '' } = {}) {   // vWhy·hWhy = S0-5 세로·가로 셋 흐림 까닭(흐름 안 정렬 6 · 부모 축에 따라 한쪽) · 안 넘기면 옛 바이트   // hId = 가로 묶음 id(13320 에셋 옛 #asset-align-group 지킴)   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML) · active = 눌린 칸(l·c·r · 326 덧 흐름 산 단추) · inner = C7 담는 블럭(같은 단추 = 안의 블럭 정렬)
   const st = 'flex:1 1 0;min-width:0;padding:0';
   const base = inner ? '안의 블럭' : '섹션';
   const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — ${base} 기준`, title: inner ? `${lab} — 안의 블럭 기준으로 맞춤` : `${lab} — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때`, attrs: { type: 'button', 'data-float-align': k }, style: st, active: active === k });
   const grp = (lab, inner, id = '') => `<div class="prop-align-group"${id ? ` id="${id}"` : ''} role="group" aria-label="${lab}" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">${inner}</div>`;
   return `<span class="prop-field-label" title="${inner ? '안의 블럭을 이 블럭 안에서 맞춤' : '하나만 골랐을 때 = 섹션(부모) 기준 · 여럿 고르면 고른 것끼리'}">Alignment</span>`
     + `<div class="prop-row" data-float-align-row="${inner ? 'inner' : 'parent'}" style="gap:var(--ui-space-1_5);flex-wrap:nowrap">`
-    + grp(`가로 정렬(${base} 기준)`, b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'), hId)
-    + (vertical ? grp(`세로 정렬(${base} 기준)`, b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래')) : '')
+    + grp(`가로 정렬(${base} 기준)`, hWhy ? _disBtns(b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'), hWhy) : b('object-h', 'left', 'l', '왼쪽') + b('object-h', 'center', 'c', '가로 가운데') + b('object-h', 'right', 'r', '오른쪽'), hId)
+    + (vertical ? grp(`세로 정렬(${base} 기준)`, vWhy ? _disBtns(b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래'), vWhy) : b('object-v', 'top', 't', '위') + b('object-v', 'middle', 'm', '세로 가운데') + b('object-v', 'bottom', 'b', '아래')) : '')
     + _alignTextChainHTML()
     + `</div>`;
 }
@@ -385,24 +385,35 @@ if (typeof window !== 'undefined') window.floatAlignRowHTML = floatAlignRowHTML;
 /* ★표준 Position 6-2(현빈 확정 261124 · 0.9.14 73행 P2) — 흐름 안 블럭 = 같은 정렬 6칸을 disabled + 툴팁(숨김 아님) · 까닭 글 한 벌.
    여기(순수 모듈)에 두는 까닭: overlay-float.js 는 window 로 부르고 · 텍스트 패널·골든 하네스(vm)는 이 파일을 직접 싣는다. */
 export const POS_FLOW_WHY = '흐름 안 블럭은 자리가 흐름으로 정해져요 — 괄호 단추(Ignore Auto Layout)를 켜면 써요';
-export function flowAlignDisabledHTML(why = '') {   // C7 — 기본 = 산 단추(흐름 안 전 블럭) · why 넘긴 자리만 막힘   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
+/* ★S0-5(199·490 · 지디 판정 · 현빈 13547·13121 P2·11848 · 8910 position v1.6) — 흐름 안 정렬 «6 꼴» 옵트인 · 움직이는 것 = 부모 흐름의 가로지르는 축만(align-self · alignSelectedToParent 한 문 · IAL 안 켬 · 새 키 0):
+   ⓐ 부모 세로 쌓기 = 가로 셋 산 · 세로 셋 흐림+까닭  ⓑ 부모 가로 줄 = 세로 셋 산 · 가로 셋 흐림+까닭 — 부모 축 판정 = flowCrossAxis 한 곳 · six 안 넘기면 옛 바이트(가로 셋) */
+export const POS_FLOW_V_WHY = '세로 자리는 흐름 차례가 정해요';
+export const POS_FLOW_H_WHY = '가로 자리는 흐름 차례가 정해요';
+/** 흐름 블럭이 움직일 수 있는 축(부모 흐름의 가로지르는 축) — 'v' = 부모 가로 줄(flex row) · 'h' = 그 밖(세로 쌓기 · 섹션·세로 스택 프레임) · shortcut: grid 부모(.row[data-layout=grid])도 'h', 그리드 줄 정렬 요청 나오면 여기서 */
+export function flowCrossAxis(el) {
+  const p = el?.parentElement, cs = p && typeof getComputedStyle === 'function' ? getComputedStyle(p) : null;
+  return cs && /flex/.test(cs.display) && /^row/.test(cs.flexDirection) ? 'v' : 'h';
+}
+const _SIX = (axis) => axis === 'v' ? { hWhy: POS_FLOW_H_WHY } : { vWhy: POS_FLOW_V_WHY };
+const _disBtns = (html, why) => html.replace(/<button class="prop-align-btn/g, `<button disabled aria-disabled="true" class="prop-align-btn`).replace(/ title="[^"]*"/g, ` title="${why}"`);
+export function flowAlignDisabledHTML(why = '', { six = false, axis = 'h' } = {}) {   // six = S0-5 흐름 정렬 6 · axis = flowCrossAxis(산 쪽)   // C7 — 기본 = 산 단추(흐름 안 전 블럭) · why 넘긴 자리만 막힘   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
   /* 326 POSITION-ALIGN-6-CONSISTENT-01(현빈 11577) — 흐름 안 = 가로 셋(에셋 흐름 정렬 3칸과 같은 수) · IAL 켜면 floatPositionRowHTML 이 여섯(부모 기준)
-     ★C7 v1.6(현빈 13259 · 탑 ②) — 기본 활성 · 누르면 overlay-float _flowToFloat 가 IAL 켜는 옛 길 → 같은 키 정렬
+     ★C7 v1.6(현빈 13259 · 탑 ②) — 기본 활성 · ★현빈 13547 — 누르면 IAL 안 켬 · 흐름 안 부모 기준 정렬(overlay-float → editor alignSelectedToParent)
      ★탑 q326c 판정 — why 를 넘긴 자리(글: 자유 배치 프레임 안 절대 글 · 옛 여러 칸 줄 안 · 꽉 참) = «못 옮기는 자리» → 막힘 + 까닭 그대로(IAL 로 안 띄움) */
   if (why) {
     const dis = ` disabled aria-disabled="true" title="${why}"`;
-    return floatAlignRowHTML({ vertical: false }).replace(/<button class="prop-align-btn/g, `<button${dis} class="prop-align-btn`).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${why}"`);
+    return floatAlignRowHTML(six ? {} : { vertical: false }).replace(/<button class="prop-align-btn/g, `<button${dis} class="prop-align-btn`).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${why}"`);
   }
-  return floatAlignRowHTML({ vertical: false }).replace('data-float-align-row="parent"', 'data-float-align-row="flow"');
+  return floatAlignRowHTML(six ? _SIX(axis) : { vertical: false }).replace('data-float-align-row="parent"', 'data-float-align-row="flow"');
 }
 /* 326 덧((가) 살림 · 지디 · 현빈 11505) — 텍스트 흐름 안 = 같은 가로 셋을 «산 단추»로 · 키 = 자리 요소 dataset.align(left·center·right · 에셋과 같은 키) · 키 없음 = 아무 칸도 안 눌림(자리 손 0)
    ⛔data-align 금지(prop-text-wireup-align 이 글 정렬로 잡는다) → data-float-align l·c·r 그대로 · 떠 있지 않으면 wireFloatAlign 무동작 · 배선 = prop-text-wireup-position.js */
 export const FLOW_ALIGN_KEY = { l: 'left', c: 'center', r: 'right' };
-export function flowAlignLiveHTML(key, hId = '') {
+export function flowAlignLiveHTML(key, hId = '', { six = false, axis = 'h' } = {}) {   // six = S0-5 흐름 정렬 6 · axis = flowCrossAxis(산 쪽 · 'v' 면 눌림 = t·m·b)
   const k = Object.keys(FLOW_ALIGN_KEY).find((x) => FLOW_ALIGN_KEY[x] === key) || '';
-  return floatAlignRowHTML({ vertical: false, active: k, hId }).replace('data-float-align-row="parent"', 'data-float-align-row="flow-live"');
+  return floatAlignRowHTML(six ? { active: six && axis === 'v' ? ({ l: 't', c: 'm', r: 'b' }[k] || '') : k, hId, ..._SIX(axis) } : { vertical: false, active: k, hId }).replace('data-float-align-row="parent"', 'data-float-align-row="flow-live"');
 }
-if (typeof window !== 'undefined') { window.flowAlignDisabledHTML = flowAlignDisabledHTML; window.flowAlignLiveHTML = flowAlignLiveHTML; window.POS_FLOW_WHY = POS_FLOW_WHY; }
+if (typeof window !== 'undefined') { window.flowAlignDisabledHTML = flowAlignDisabledHTML; window.flowAlignLiveHTML = flowAlignLiveHTML; window.POS_FLOW_WHY = POS_FLOW_WHY; window.POS_FLOW_V_WHY = POS_FLOW_V_WHY; window.POS_FLOW_H_WHY = POS_FLOW_H_WHY; window.flowCrossAxis = flowCrossAxis; }
 
 /* ★문자열 조립은 «한 벌» — alignBtn 과 borderBtn 이 같이 쓴다(G17 에서 뽑아냄, 산출 바이트 불변).
  *   ⛔두 헬퍼에 조립을 따로 적지 마라 — 위 「하지 않는 것」 넷이 한쪽에서만 지켜지게 된다. */
@@ -552,7 +563,7 @@ function _kindMenuHTML(shown, kinds) {
 /* ★현빈 12777(지디 · 탑) — 공용 접기 그림 = 셰브론(8910 MKPART.fold = 그리드 피커 v1.1 · prop-grid.js _GRD_FOLD_DN/UP 와 같은 바이트) · 접힘 = 아래 · 펼침 = 위 · 옛 ＋/− 걷음(Stroke·Effects «더하기 ＋» 는 더하기라 손 0) */
 const _FOLD_P = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';   // 접힘(펼치기) = 아래
 const _FOLD_M = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7.5 6 4.5l3 3"/></svg>';   // 펼침(접기) = 위
-const _foldTip = (title, open) => `${title} ${open ? '접기' : '펼치기'}`;
+const _foldTip = (title, open) => `${title ? title + ' ' : ''}${open ? '접기' : '펼치기'}`;   // 빈 제목(새 그리드 M1 Grid picker 접기 끝 슬롯) = «접기»/«펼치기»만 · 제목 있으면 옛 바이트
 export function foldToggleHTML({ forId, title, open }) {
   const t = escHtml(_foldTip(title, open));
   return `<button type="button" class="prop-chain-btn ui-fold" data-part="end-slot" data-fold-for="${escHtml(forId)}" data-fold-title="${escHtml(title)}" aria-expanded="${open ? 'true' : 'false'}" aria-label="${t}" title="${t}">${open ? _FOLD_M : _FOLD_P}</button>`;
@@ -654,7 +665,8 @@ const _ROT_BTN = {
   fv: ['상하 반전', '<svg fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M2 8h12M4 4l4-2 4 2M4 12l4 2 4-2" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/><path d="M5 8h6l-3 4z" fill="currentColor" opacity=".35"/></svg>'],
 };
 /** p = id 접두(기본 단추 id `${p}-rot-90` · `${p}-flip-h` · `${p}-flip-v`) · numberId = 옛 각도 숫자 칸 id · ids 로 단추 id 를 바꿔 줄 수 있다 */
-export function rotRowHTML({ p, numberId, value = 0, flipH = false, flipV = false, ids = {}, min = -180, max = 180, flipWhy = '' } = {}) {   // flipWhy = 반전 막힘 까닭(C7 에셋 · 새 저장 키 0)
+export function rotRowHTML({ p, numberId, value = 0, flipH = false, flipV = false, ids = {}, min = -180, max = 180, flipWhy = '', why = '' } = {}) {   // flipWhy = 반전 막힘 까닭(C7 에셋 · 새 저장 키 0) · why = S0-2 줄 통째 흐림 까닭(199·490 회전 못 받는 블럭) · 안 넘기면 옛 바이트
+  if (why) return _rotRowOffHTML({ p, numberId, value, ids, min, max, why });
   const id = { r90: ids.r90 || `${p}-rot-90`, fh: ids.fh || `${p}-flip-h`, fv: ids.fv || `${p}-flip-v` };
   const btn = (k, on) => (flipWhy && k !== 'r90')
     ? `<button type="button" class="prop-align-btn" id="${id[k]}" disabled aria-disabled="true" title="${flipWhy}" aria-label="${_ROT_BTN[k][0]} — ${flipWhy}" aria-pressed="false">${_ROT_BTN[k][1]}</button>`
@@ -663,6 +675,17 @@ export function rotRowHTML({ p, numberId, value = 0, flipH = false, flipV = fals
       <div class="prop-row prop-rot-row">
         <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" title="좌우로 끌면 각도가 바뀐다">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}" aria-label="회전 각도"><span class="prop-unit">°</span></div>
         <div class="prop-align-group prop-rot-btns">${btn('r90', false)}${btn('fh', flipH)}${btn('fv', flipV)}</div>
+      </div>`;
+}
+/* S0-2 — 회전 줄 통째 흐림(같은 id · 같은 꼴 · 칸·단추 다 disabled + 까닭 title · 줄에도 title) · 반전 눌림 0 */
+function _rotRowOffHTML({ p, numberId, value, ids, min, max, why }) {
+  const id = { r90: ids.r90 || `${p}-rot-90`, fh: ids.fh || `${p}-flip-h`, fv: ids.fv || `${p}-flip-v` };
+  const dis = ` disabled aria-disabled="true" title="${why}"`;
+  const btn = (k) => `<button type="button" class="prop-align-btn" id="${id[k]}"${dis} aria-label="${_ROT_BTN[k][0]} — ${why}"${k === 'r90' ? '' : ' aria-pressed="false"'}>${_ROT_BTN[k][1]}</button>`;
+  return `
+      <div class="prop-row prop-rot-row" data-rot-off title="${why}">
+        <div class="prop-icon-input"><span class="prop-rot-scrub" id="${numberId}-scrub" aria-disabled="true" title="${why}">${_ROT_ICON}</span><input type="number" class="prop-number" id="${numberId}" min="${min}" max="${max}" step="1" value="${value}"${dis} aria-label="회전 각도 — ${why}"><span class="prop-unit">°</span></div>
+        <div class="prop-align-group prop-rot-btns">${btn('r90')}${btn('fh')}${btn('fv')}</div>
       </div>`;
 }
 /** 회전 줄 배선 — 90°(옛 각도 칸에 값을 넣고 input·change 를 쏜다 = 그 블럭의 회전·이력 길 그대로) · 반전(host dataset · push-after) · 아이콘 끌기.
@@ -693,7 +716,7 @@ export function wireRotRow({ p, numberId, host, ids = {}, scrubOnly = false } = 
   }
   const sc = document.getElementById(`${numberId}-scrub`);
   sc?.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
+    if (e.button || n.disabled) return;   // S0-2 흐림 줄 = 끌기 0
     const x0 = e.clientX, v0 = parseInt(n.value) || 0;
     const move = (ev) => set(v0 + Math.round(ev.clientX - x0), false);
     sc.setPointerCapture(e.pointerId);

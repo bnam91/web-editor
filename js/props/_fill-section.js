@@ -49,8 +49,9 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
  * @param {boolean|'mixed'} [o.hidden] 숨김 중(눈 눌림 · 줄 흐림 · fillHiddenOf(block)) · 'mixed' = 여러 고름에서 일부만(눈 aria-pressed=mixed · 누르면 전부 숨김)
  * @param {string} [o.slotsBelow] 블럭 슬롯(.ui-stroke-slot 꼴)
  * @param {string} [o.removeWhy]  − 막힘 까닭(칠을 못 지우는 블럭 · 예: 그라데이션 블럭) · '' 면 산다
+ * @param {true|string} [o.varChips] S0-4(195·492 · 8910 fill_v1.16~1.18 «색 줄 바로 아래 VAR 줄») 옵트인 — true = 빈 줄 `${prefix}-color-chips`(부르는 쪽이 wireColorVarChips) · 글자 = 못 받는 블럭 흐림 줄(title = 까닭 · 칩 막힘) · 안 넘기면 옛 바이트
  */
-export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = '숨기기 — 곧 지원', hidden = false, slotsBelow = '', removeWhy = '', std }) {
+export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', hiddenWhy = '숨기기 — 곧 지원', hidden = false, slotsBelow = '', removeWhy = '', std, varChips }) {
   let field = String(colorHtml || '').replace('class="prop-color-field"', 'class="prop-color-field" data-part="color" data-field="fill-color"');
   if (FILL_KIND_NAME[kind]) field = field.replace(/(<input type="text" class="prop-color-hex"[^>]*?) value="([^"]*)"/, `$1 value="${FILL_KIND_NAME[kind]}" data-fill-kind="${kind}" data-fill-hex="$2"`);
   const eyeDis = hiddenWhy ? ` aria-disabled="true" tabindex="0" title="${hiddenWhy}"` : '';
@@ -62,11 +63,15 @@ export function fillSectionHTML({ prefix, colorHtml, on = true, kind = 'solid', 
   return `
       <div class="ui-fill" data-part="fill"${on ? '' : ' data-empty="1"'}${_fillStdMark(std)}>
         ${on ? layer : ''}${slotsBelow}
-      </div>`;
+      </div>${on && varChips ? fillVarChipsHTML(prefix, varChips) : ''}`;
 }
+/** VAR 줄(색 줄 바로 아래 · .ui-fill 다음 칸 = 시안 live 자리) — 산 줄 = 옛 `${p}-color-chips` 꼴(_typo-section.js) · 막힌 줄 = aria-disabled + 까닭 title + «VAR» 라벨만 보임(흐림 = 기존 토큰) · 까닭 글 = 손 이스케이프(이 파일은 import 0 — 하네스가 글자로 올림) */
+export const fillVarChipsHTML = (prefix, why) => (why === true
+  ? `<div class="cv-chips" id="${prefix}-color-chips" hidden></div>`
+  : `<div class="cv-chips" id="${prefix}-color-chips" aria-disabled="true" title="${String(why).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" style="opacity:var(--ui-disabled-opacity)"><span class="cv-chips-label">VAR</span></div>`);
 
 /** 머리 ＋ — 칠이 없을 때만(시안 ① «빈 Fill(＋만)») · 있을 땐 빈 문자열
- *  std:true(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) = 머리 끝 접기 토글: 칠 없음 = 옛 ＋ 그대로 + aria-expanded=false(켬 = 더하기) · 칠 있음 = ${prefix}-toggle(끔/켬 = 몸 숨김 · 값 기억 = adapter.hide) */
+ *  std:true(409 ④ · 지디 (ㄱ) · 현빈 12384② · fill_v1.11 ②) = 머리 끝 접기 토글: 칠 없음 = 옛 ＋ 그대로 + aria-expanded=false(켬 = 더하기) · 칠 있음 = ${prefix}-toggle(접기/펴기만 · 현빈 13540 ①) */
 export function fillHeadToolsHTML({ prefix, on, std, addTitle = '칠 더하기', offToggle }) {   // addTitle = ＋ title opt-in(341ⓐ 그리드 «블럭 배경 칠 더하기») · 안 주면 바이트 그대로
   /* offToggle(12777 R6 · 현빈 12821 · 에셋만 opt-in) — 칠 없음도 ＋ 대신 접힌 토글 꼴(fill_v1.11 «모든 블럭 ＋ → 접기») · id ${prefix}-add·배선 그대로(누름 = adapter.add = 칠 켬) · 안 주면 바이트 그대로 */
   if (!on && std === true && offToggle === true) return `<button type="button" class="prop-chain-btn" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)} aria-expanded="false" aria-label="Fill 펼치기" title="Fill 펼치기">${FOLD_DN}</button>`;
@@ -98,17 +103,13 @@ export function wireFillSection({ prefix, adapter }) {
     eye.addEventListener('click', (e) => e.preventDefault());
     eye.addEventListener('keydown', (e) => { if (e.key !== 'Tab') e.preventDefault(); });
   }
-  /* 409 ④ 표준 머리 토글(${prefix}-toggle · 칠 있을 때) — 끔 = 몸 숨김 + adapter.hide(true)(색 값 그대로) · 켬 = 몸 보임 + hide(false) · 숨겨 둔 칠 = 처음부터 접힘 · 숨은 눈 표식도 같이 맞춤 */
+  /* 409 ④ 표준 머리 토글(${prefix}-toggle · 칠 있을 때) — 현빈 13540 ① 접기/펴기만(몸 hidden) · 칠 빼기·숨김 = 눈 엔드슬롯 몫(옛: 끔 = adapter.hide(true) + 눈 맞춤 → 접으면 칠이 빠짐) · 이력 0(UI 만) */
   const tog = document.getElementById(`${prefix}-toggle`), body = tog?.closest('.prop-section')?.querySelector(':scope > .prop-sec-body');
-  if (tog && body && typeof adapter.hide === 'function') {
-    const set = (open) => {
-      body.hidden = !open; tog.setAttribute('aria-expanded', String(open)); tog.innerHTML = open ? FOLD_UP : FOLD_DN;
-      tog.setAttribute('aria-label', open ? 'Fill 접기' : 'Fill 펼치기'); tog.title = tog.getAttribute('aria-label');
-      if (eye) { eye.setAttribute('aria-pressed', String(!open)); eye.setAttribute('aria-label', open ? '숨기기' : '보이기'); eye.innerHTML = open ? EYE : EYE_OFF; const lay = eye.closest('.ui-fill-layer'); if (open) lay?.removeAttribute('data-hidden'); else lay?.setAttribute('data-hidden', '1'); }
-    };
-    if (eye?.getAttribute('aria-pressed') === 'true') set(false);
-    tog.addEventListener('click', () => { const open = tog.getAttribute('aria-expanded') !== 'true'; adapter.hide(!open); set(open); adapter.commit?.(); });
-  }
+  if (tog && body) tog.addEventListener('click', () => {
+    const open = tog.getAttribute('aria-expanded') !== 'true';
+    body.hidden = !open; tog.setAttribute('aria-expanded', String(open)); tog.innerHTML = open ? FOLD_UP : FOLD_DN;
+    tog.setAttribute('aria-label', open ? 'Fill 접기' : 'Fill 펼치기'); tog.title = tog.getAttribute('aria-label');
+  });
 }
 
 /* ── F6-3 여러 고름 — 종류 표(지디 261124 · 단색 일괄 v1) ─────────────────────────────────────────────

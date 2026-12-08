@@ -8,7 +8,7 @@
  * ⛔새 배선을 짓지 않는다 — 떠 있기·X/Y·정렬·회전은 지금 wireFloatToggle·wireFloatPosition·wireFloatAlign·wireRotRow 그대로. 이 파일은 슬라이드 토글·슬라이더만 잇는다.
  * ⛔저장 키·옛 id 무변(어댑터 = 블럭 패널이 지금 쓰는 id 를 그대로 넘긴다).
  */
-import { overlayToggleBtnHTML, rotRowHTML, POS_FLOW_WHY, floatAlignRowHTML } from './_helpers.js';
+import { overlayToggleBtnHTML, rotRowHTML, POS_FLOW_WHY, floatAlignRowHTML, flowAlignDisabledHTML, flowAlignLiveHTML, flowCrossAxis } from './_helpers.js';
 import { floatPositionRowHTML } from '../overlay-float.js';
 export { POS_FLOW_WHY };
 
@@ -26,14 +26,23 @@ export function positionHeadToolsHTML({ ialId = '', ialOn = false } = {}) {   //
  * @param {boolean} [o.xy=true]  false = 정렬·X/Y 줄 없음(그 블럭엔 자리 칸이 없다)
  * @param {object} [o.rot]  rotRowHTML 인자(p·numberId·value·flipH·flipV·ids) — 없으면 회전 줄 0
  * @param {boolean} [o.flowAlign=true]  false = 흐름 안 정렬 6(disabled) 안 그림 — 제 흐름 정렬 칸이 따로 있는 블럭(에셋 3칸) · floatPositionRowHTML 로 그대로 넘김
+ * @param {boolean} [o.flowAlign6=false]  S0-5 흐름 안 정렬 6 꼴(부모 축 flowCrossAxis 로 산 쪽 셋 · 다른 셋 흐림+까닭 POS_FLOW_V_WHY/H_WHY · 글 블럭은 넘기지 말 것 = 13259 가로 3) — 흐름 블럭만(떠 있음·그리드 안 = 옛 길) · flowAlign false 면 무시 · 안 넘기면 옛 바이트
+ * @param {object} [o.rot]  …rot.why = S0-2 회전 줄 통째 흐림(까닭 title · rotRowHTML)
  * @param {object} [o.liveXY]  ★예외 = 흐름 안에서도 X/Y «씀» { xId, yId, x, y, xMixed?, yMixed? } — Mixed = 빈 값 + placeholder «Mixed» + data-empty=invalid(_appearance-section _appCell 꼴 · FigCraft number_field_mixed · 멀티셀렉) — 프레임만(현빈 261121 «흐름 프레임 X/Y = translate 덧 이동» · 261124 14:13 (나) 예외 유지 · 6-2 disabled 는 다른 블럭만). 값·배선은 블럭 쪽(떠 있으면 offset · 아니면 translate)
  */
-export function positionSectionHTML({ prefix, posEl, xy = true, rot = null, liveXY = null, flowAlign, innerAlign = false }) {   // innerAlign = C7 담는 블럭(프레임 28) — 정렬 6 = 안의 블럭 정렬
-  const place = (innerAlign ? floatAlignRowHTML({ inner: true }) : '') + (liveXY ? _liveXYHTML(liveXY) : xy ? floatPositionRowHTML(flowAlign === undefined ? { prefix, posEl } : { prefix, posEl, flowAlign }) : '');   // 떠 있음 = S1-4 · 흐름 = disabled(6-2) — 둘 다 공용 한 곳(overlay-float)
+export function positionSectionHTML({ prefix, posEl, xy = true, rot = null, liveXY = null, flowAlign, innerAlign = false, flowAlign6 = false }) {   // innerAlign = C7 담는 블럭(프레임 28) — 정렬 6 = 안의 블럭 정렬
+  const six = flowAlign6 && flowAlign !== false && xy && !liveXY && posEl && posEl.dataset?.overlayBlock !== 'true' && !posEl.classList?.contains('grid-block');
+  const place = (innerAlign ? floatAlignRowHTML({ inner: true }) : '') + (liveXY ? _liveXYHTML(liveXY) : six ? _flowAlign6HTML(flowAlign, flowCrossAxis(posEl)) + floatPositionRowHTML({ prefix, posEl, flowAlign: false }) : xy ? floatPositionRowHTML(flowAlign === undefined ? { prefix, posEl } : { prefix, posEl, flowAlign }) : '');   // 떠 있음 = S1-4 · 흐름 = disabled(6-2) — 둘 다 공용 한 곳(overlay-float)
   if (!rot) return place;
 
   return `${place}
       <span class="prop-field-label">Rotation</span>${rotRowHTML(rot)}`;
+}
+
+/** S0-5 — floatPositionRowHTML 흐름 갈래와 같은 flowAlign 뜻({ why } 막힘 · { key, id } 산 눌림 · 그 밖 = 기본 산) 그대로 · 6 꼴만 덧 */
+function _flowAlign6HTML(fa, axis) {
+  if (fa && typeof fa === 'object') return fa.why ? flowAlignDisabledHTML(fa.why, { six: true, axis }) : flowAlignLiveHTML(fa.key, fa.id, { six: true, axis });
+  return flowAlignDisabledHTML('', { six: true, axis });
 }
 
 /** 흐름 안에서도 쓰는 X/Y 두 칸(텍스트 Position 절과 같은 prop-lhls-row 꼴 · .prop-number = 포커스 때 전체선택) — 옛 프레임 마크업 그대로 옮김 */

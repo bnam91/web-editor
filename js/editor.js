@@ -1149,6 +1149,7 @@ const FLOW_BLOCK_SEL_SELECTED = '.text-block.selected, .asset-block.selected, .g
  *   ⚠️로드 순서: prop-multisel(index.html:988)이 editor.js(:1077)보다 «먼저» 로드된다.
  *     그래서 저쪽은 모듈 최상단이 아니라 «호출 시점»에 읽는다(패널은 사용자 조작 뒤에 뜬다). */
 if (typeof window !== 'undefined') window.FLOW_BLOCK_SEL_SELECTED = FLOW_BLOCK_SEL_SELECTED;
+if (typeof window !== 'undefined') window.alignSelectedToParent = (...a) => alignSelectedToParent(...a);   // 현빈 13547 — Position 흐름 정렬(overlay-float)이 같은 문으로(함수 선언은 끌어올려짐)
 
 /* ★「이 .selected 가 «여러 개 골랐을 때»의 한 «단위»인가」를 답하는 «한 자리».
    ⛔여기서 손목록을 늘리지 마라 — 프레임은 성질로 가른다:
@@ -2671,13 +2672,16 @@ document.addEventListener('keyup', e => {
    폭 100% 블록(text-block 기본 width:100%)은 align-self로 시각 변화가 없다 — 무해.
    asset/frame/shape 등 커스텀 폭(<100%) 블록에서만 실제 좌우 이동이 보인다.
    섹션 자신을 선택한 경우는 부모가 캔버스라 여기 대상 셀렉터에 안 잡힘 → no-op. 대상 0개도 no-op. */
-function alignSelectedToParent(dir) {
+function alignSelectedToParent(dir, only = null) {   // only = 이 블럭들만(Position 흐름 정렬 · 현빈 13547 · 패널 블럭 하나)
+  /* S0-5 ⓑ(지디 판정 · 13547) — 가로 줄 부모의 세로 = align-self 만(글 길·가로 마진 길 안 탐) · 패널 흐름 정렬만 부름(only 필수) */
+  const vSelf = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }[dir];
+  if (vSelf) { const bs = (only || []).filter((b) => b?.closest('.section-block')); if (!bs.length) return; bs.forEach((b) => { b.style.alignSelf = vSelf; }); window.pushHistory?.('부모 기준 정렬'); window.scheduleAutoSave?.(); return; }
   const val = ALIGN_SELF_OF[dir];   /* ★사상표 한 자리(js/props/prop-text-wireup-align.js) — ⛔여기 다시 적지 않는다 */
   if (!val) return;
   // 선택 집합 규약: FLOW_BLOCK_SEL_SELECTED(SSOT — 프레임 포함) + shape. 각 블록은 부모 섹션이 있어야 대상.
   // ★.frame-block.selected 는 2026-09-21(T-091)부터 SSOT 안에 있다 — 여기서 또 적으면 사본이다.
   const ALIGN_SEL = FLOW_BLOCK_SEL_SELECTED + ', .shape-block.selected';
-  const blocks = [...document.querySelectorAll(ALIGN_SEL)].filter(b => b.closest('.section-block'));
+  const blocks = (only || [...document.querySelectorAll(ALIGN_SEL)]).filter(b => b?.closest('.section-block'));
   if (!blocks.length) return; // 섹션만 선택/무선택 등 대상 없으면 no-op
   blocks.forEach(b => {   // 선택 상태(.selected)는 그대로 유지
     /* 326 덧 ①(지디 리뷰 1회차) — 글(글 블럭·글 프레임)은 흐름 정렬 문 하나로(키+자리+자유 변형 다시 그림) · 상자 없음·절대면 옛 길 */

@@ -10,9 +10,9 @@ export { textFlowBoxOf };
 
 export function wirePositionSection({ tb }) {
   document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((btn) => btn.addEventListener('click', () => {
-    if (!applyTextFlowAlign(tb, { l: 'left', c: 'center', r: 'right' }[btn.dataset.floatAlign])) return;   // 자리 상자 없음·절대 = 아무 일 0(이력도 0)
-    btn.parentElement.querySelectorAll('[data-float-align]').forEach((b) => b.classList.toggle('active', b === btn));
-    window.pushHistory?.();   // 한 클릭 = ⌘Z 한 칸(에셋 단추와 같은 push-after)
+    if (applyTextFlowAlign(tb, { l: 'left', c: 'center', r: 'right' }[btn.dataset.floatAlign])) btn.parentElement.querySelectorAll('[data-float-align]').forEach((b) => b.classList.toggle('active', b === btn));
+    /* ★미카사 130(현빈 13547 덧) — 꽉 찬 글 = 자리 0 이어도 사슬(«글자 정렬도 같이» · 캡처라 먼저)이 글 정렬을 바꿨을 수 있다 → 늘 push(무변화면 history.js 가 버림) · 옛: 자리 못 옮기면 return = 글 정렬 바뀜에 이력 0 */
+    window.pushHistory?.('부모 기준 정렬');   // 한 클릭 = ⌘Z 한 칸(push-after)
     window.scheduleAutoSave?.();
   }));
   const wNumber = document.getElementById('txt-width-number');
