@@ -8,6 +8,7 @@
  *   고름 = 칸 빈 곳 진짜 클릭(9470 ①) · ⛔고정 대기 0 */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { showComp, rpTab } = require('./_comp-tab.js');   // X2 — C7c 합친 머리 «칸 합치기 (N칸)» = Component 탭(탑 13427 ③)
 
 const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
@@ -98,6 +99,8 @@ test('X1e [지킴] 안 고른 그리드 칸에서 끌기 = 그리드째(범위 0
 test('X2 범위 뒤 패널 «합치기/병합» 단추 진짜 클릭 = 한 칸이 2×2 · 진짜 ⌘Z 한 번 = 네 칸', async ({ page }) => {
   const s = await scene(page);
   await rangeDrag(page, s.host);
+  /* ★기대 바뀜(C7c 합친 머리 · 네갭 ⑷ · 탑 13427 ③): #ss-grid-merge-range = special «Grid» = Component 탭 → 누르기 전 Component 탭 진짜 클릭(showComp 넷) · 단언(2×2 · ⌘Z 한 번) 그대로 */
+  await rpTab(page, 'design'); await showComp(page, '#ss-grid-merge-range', { what: 'X2 칸 합치기(Component)' });
   const btn = page.locator('#panel-right button', { hasText: /합치기|병합|Merge/ }).filter({ hasNot: page.locator('[disabled]') }).first();
   expect(await btn.count(), '[전제] 패널에 합치기/병합 단추').toBe(1);
   await btn.scrollIntoViewIfNeeded(); const bb = await btn.boundingBox(); await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await frames2(page);

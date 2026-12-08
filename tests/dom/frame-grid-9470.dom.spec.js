@@ -13,6 +13,9 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
+/* ★찾개 바뀜(C7c 합친 머리 · 네갭 ⑷ 읽기 · 대성): C7c 235 _paintShortcutTips(js/settings/settings-store.js:209)가 새 섹션 단추 title 을 «새 섹션 추가  단축키» 로 고침(index.html:644 data-sc="addSection") → [title="새 섹션 추가"] 못 찾음
+   → 같은 단추를 onclick 으로(C7c 툴바 시험 꼴 corrupt-open.dom.spec.js:8 · data-tip 은 settings:ready 뒤에야 생겨 onclick 이 늘 서 있음) · 누름 점(단추 가운데)·단언 그대로 */
+const ADD_SEC = '.fp-btn.primary[onclick="addSection()"]';
 
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
   Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
@@ -110,8 +113,8 @@ test('F6 ① 안 고른 그리드 칸 안 글 더블클릭 = 그 글 고름 · �
 async function viaButton(page) {
   await page.setViewportSize({ width: 1500, height: 1000 });
   const errs = await bootApp(page);
-  const add = await waitStableRect(page, '.fp-btn.primary[title="새 섹션 추가"]');
-  await clickAt(page, add.cx, add.cy, { sel: '.fp-btn.primary[title="새 섹션 추가"], .fp-btn.primary[title="새 섹션 추가"] *' }, { label: 'add-section' });
+  const add = await waitStableRect(page, ADD_SEC);
+  await clickAt(page, add.cx, add.cy, { sel: `${ADD_SEC}, ${ADD_SEC} *` }, { label: 'add-section' });
   await expect.poll(() => page.evaluate(() => !!window.getSelectedSection?.())).toBe(true);
   const b = await waitStableRect(page, '#fp-newgrid-btn');
   await clickAt(page, b.cx, b.cy, { sel: '#fp-newgrid-btn, #fp-newgrid-btn *' }, { label: 'newgrid' });
