@@ -223,18 +223,22 @@ function _makeScrollBar(block) {
   r.type = 'range'; r.className = 'sld-hscroll'; r.min = '0'; r.step = '1'; r.title = '가로로 밀어 보기(임시 · «스크롤 고정» 켜면 그 자리로 내보냄)';
   r.style.cssText = 'position:absolute;pointer-events:auto;transform:translate(0,-50%);accent-color:var(--ui-accent-primary);';
   r.addEventListener('mousedown', (e) => e.stopPropagation());
+  /* ★현빈 13611 — 자석 안내선은 이 막대가 켠 것만 끔: 놓음(pointerup · 자석에 붙어 값이 같으면 change 가 안 뜸)·change·초점 잃음·막대 걷음(_sldS 걷는 자리) — 옛: change 뿐 → 빨간 선 남음 */
+  let guide = false;
+  r._sldGuideOff = () => { if (guide) { guide = false; hideGuides(); } };
+  for (const ev of ['pointerup', 'blur']) r.addEventListener(ev, r._sldGuideOff);
   r.addEventListener('input', () => {
     /* 266 SLIDE-CENTER-GUIDE-01 — 칸 가운데가 블럭 가운데에 화면 SNAP_PX 안이면 자석(그 자리로) + 가운데 세로 안내선(smart-guides 선 · 블럭 끌기와 같은 꼴) */
     let v = +r.value;
     const z = (window.currentZoom || 40) / 100, br = block.getBoundingClientRect(), bc = (br.left + br.right) / 2, x0 = _fixedX(block) || _hsX(block);
     const near = [...(block.querySelector(':scope > .sld-track')?.children || [])].map((c) => { const cr = c.getBoundingClientRect(); return Math.round(x0 + ((cr.left + cr.right) / 2 - bc) / z); })
       .filter((t) => t >= 0 && t <= +r.max).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
-    if (near !== undefined && Math.abs(near - v) * z <= SLIDE_SNAP_PX) { v = near; r.value = String(v); showLineGuide('vertical', bc, br.top, br.height); }
-    else hideGuides();
+    if (near !== undefined && Math.abs(near - v) * z <= SLIDE_SNAP_PX) { v = near; r.value = String(v); showLineGuide('vertical', bc, br.top, br.height); guide = true; }
+    else r._sldGuideOff();
     if (_fixedX(block)) { block.dataset.scrollX = String(v); renderSlideBlock(block); }   // 고정 중 = 고정 값을 옮김
     else _setHScroll(block, v);   // 임시(저장 흔적 0 — 134 부터 scrollLeft 대신 값+translate)
   });
-  r.addEventListener('change', () => { hideGuides(); if (_fixedX(block)) { window.pushHistory?.('슬라이드 스크롤 고정'); window.scheduleAutoSave?.(); } });
+  r.addEventListener('change', () => { r._sldGuideOff(); if (_fixedX(block)) { window.pushHistory?.('슬라이드 스크롤 고정'); window.scheduleAutoSave?.(); } });
   return r;
 }
 
@@ -378,9 +382,9 @@ function _syncSlidePlus() {
   _syncOutCells(sel && !sel.classList.contains('sld-unfold') ? sel : null, L);   // 269 ⓑ — 펼친 동안은 칸이 다 보이니 0   // 267 — 블럭 높이 = 공용 모서리 손잡이 넷(overlay-handles · 옛 .sld-h-handle 갈음 · 숨김은 그쪽 rAF)
   /* 임시 가로 막대 — 고른 슬라이드(접힘)이고 트랙이 블럭보다 넓을 때 · 블럭 바로 아래 */
   const sb = sel && !sel.classList.contains('sld-unfold') && _scrollMax(sel) > 0 && !slideCentered(readSlideState(sel).fx) ? sel : null;
-  if (!sb || !L) { if (_sldS) { _sldS.el.remove(); _sldS = null; } }
+  if (!sb || !L) { if (_sldS) { _sldS.el._sldGuideOff?.(); _sldS.el.remove(); _sldS = null; } }
   else {
-    if (!_sldS || _sldS.block !== sb || !_sldS.el.isConnected) { _sldS?.el.remove(); _sldS = { block: sb, el: _makeScrollBar(sb) }; L.appendChild(_sldS.el); }
+    if (!_sldS || _sldS.block !== sb || !_sldS.el.isConnected) { _sldS?.el._sldGuideOff?.(); _sldS?.el.remove(); _sldS = { block: sb, el: _makeScrollBar(sb) }; L.appendChild(_sldS.el); }
     const r = sb.getBoundingClientRect(), sr = L.parentElement.getBoundingClientRect(), z = (window.currentZoom || 40) / 100, el = _sldS.el;
     el.max = String(_scrollMax(sb));
     if (document.activeElement !== el) el.value = String(_fixedX(sb) || _hsX(sb));
