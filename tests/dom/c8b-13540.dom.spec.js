@@ -338,7 +338,7 @@ test('R5 ⑤ 인용구 부호 색 = Component(Marks) · Fill 엔 없음 · 바�
 /* ══ C8b ⑦(현빈 13540 «라이너 너비 핸들 줄이면 글자가 작아짐» · 694→430) · 지디 판정 ⓐ ══
  *   사람이 폭 «손잡이»를 좁히면(반지름 모드) = 반지름을 맞춰 줄이고 글자 크기는 그대로
  *   R7  손잡이 끌기 694→430: 글자 크기 값 그대로 · 보이는 글 높이 ±1px · 반지름 < 300 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름 둘 다
- *   R7b 패널 폭 칸 같은 길? = 기대 미정(pos 회신 대기 · fixme)
+ *   R7b 패널 폭 칸 = 같은 길(pos 회신 · 사람 손) · 떠 있는(IAL) 라이너 = 범위 밖(손잡이 배선 아직)
  *   R7c 다시 넓혀도 반지름 저절로 안 커짐 · R7d 열기·그리기·저장·패널 열기 = 쓰기 0(옛 프로젝트 꼴 = 다시 저장 바이트 같음) · R7e 곡률 모드 = 손 0 */
 const lnr = () => ({
   m: (page) => page.evaluate(() => { const b = document.getElementById('c8b'), sec = b.closest('.section-block'), z = sec.getBoundingClientRect().width / sec.offsetWidth;
@@ -416,17 +416,22 @@ test('R7e ⑦ 곡률 모드(반지름 0) 폭 손잡이 좁힘 = 라이너 값 �
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-/* R7b 패널 폭 칸 = 손잡이와 같은 길인가 — 기대 미정(pos 회신 대기 · 지디 ⓐ 는 «사람 손잡이 끌기»만 정함) · 옛 R7(패널 칸 62%) 몸 그대로 보관 */
-test.fixme('R7b ⑦ 패널 폭 칸 62% — 기대 미정(pos 회신 뒤 정함)', async ({ page }) => {
-  const errs = await scene(page, "addLinerBlock('arc-up')", 'liner-block', '#liner-controls-section');
+/* R7b 패널 폭 칸 = 사람 손 · 손잡이와 같은 길(pos 회신 · 탑): 반지름 맞춤 · 글자 그대로 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름 · 떠 있는(IAL) 라이너 = 범위 밖(pos 손잡이 배선 아직) */
+test('R7b ⑦ 라이너(반지름 모드) 패널 폭 칸 694→430 = 손잡이와 같음(글자·보이는 높이 그대로 · 반지름 줄어듦 · 이력 한 칸 · ⌘Z 한 번 = 폭·반지름)', async ({ page }) => {
+  const errs = await radiusScene(page);
   await rpTab(page, 'design');
   const W = page.locator('#txt-width-number');
-  const m0 = await L.m(page);
-  const w1 = Math.round(m0.w * 0.62);
-  await W.fill(String(w1)); await W.press('Enter');
-  await expect.poll(() => L.m(page).then((v) => Math.abs(v.w - w1) <= 2)).toBe(true);
+  await expect(W, '[전제] 폭 칸').toBeVisible();
+  const m0 = await L.m(page), p0 = await tipPos(page);
+  expect([m0.w, m0.r], '[전제] 폭 694 · 반지름 300').toEqual([694, 300]);
+  await W.fill('430'); await W.press('Enter');
+  await expect.poll(() => L.m(page).then((v) => Math.abs(v.w - 430) <= 3), { message: '[전제] 패널로 폭 ≈430' }).toBe(true);
   const m1 = await L.m(page);
-  expect(m1.fs, '글자 크기 그대로').toBe(m0.fs);
-  expect(Math.abs(m1.h - m0.h), '보이는 글 높이 ±1px').toBeLessThanOrEqual(1);
+  expect(m1.fs, '★글자 크기 값 그대로').toBe(m0.fs);
+  expect(Math.abs(m1.h - m0.h), `★보이는 글 높이 ±1px(${m0.h} → ${m1.h})`).toBeLessThanOrEqual(1);
+  expect(m1.r, '★반지름 맞춰 줄어듦(지디 ⓐ · 패널 = 사람 손)').toBeLessThan(300);
+  expect((await tipPos(page)) - p0, '★폭 확정 한 번 = 이력 한 칸(폭·반지름 같이)').toBe(1);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+  await expect.poll(() => L.m(page).then((v) => ({ w: Math.abs(v.w - 694) <= 2, r: v.r })), { message: '★⌘Z 한 번 = 폭 694 · 반지름 300 둘 다' }).toEqual({ w: true, r: 300 });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
