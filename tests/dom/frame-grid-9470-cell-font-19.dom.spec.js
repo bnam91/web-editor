@@ -19,11 +19,14 @@ const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimation
 const fs = (page, id) => page.evaluate((id) => { const e = document.getElementById(id)?.querySelector('.tb-h1,.tb-h2,.tb-h3,.tb-body,.tb-caption'); return e ? Math.round(parseFloat(getComputedStyle(e).fontSize)) : null; }, id);
 
 /* ── ① 툴바 새 그리드 + 피커 ── */
+/* 판54 차림 고침(대성): 하네스 부팅 = globals.js:13 레거시 폴백 padX 32(저장본에 padX 없는 옛 문서용) → 섹션 안 폭 860−64 = 796 · 실앱 새 프로젝트 기본 = padX 72(io/empty-project.js:15) → 860−144 = 716
+   ⇒ 페이지 padX 72 로 맞춤(state.pageSettings + 지금 페이지 + applyPagePadX · prop-page.js:282) · 시험 창 1440×900 · 단언·누름 점 무변 */
 async function freshGrid(page) {
-  await page.setViewportSize({ width: 1500, height: 1100 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   const errs = await bootApp(page);
   await page.evaluate(async () => { window.applyZoom?.(100); const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
-    await window.addSection(); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.(); });
+    const st = window.state; st.pageSettings.padX = 72; const pg = st.pages.find((p) => p.id === st.currentPageId) || st.pages[0]; if (pg?.pageSettings) pg.pageSettings.padX = 72;
+    await window.addSection(); window.applyPagePadX(72); const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.(); });
   await settle(page);
   const n0 = await page.evaluate(() => document.querySelectorAll('#canvas .frame-block[data-layout="grid"]').length);
   await page.locator('#fp-newgrid-btn').click(); await frames2(page);
