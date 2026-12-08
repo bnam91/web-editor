@@ -79,9 +79,16 @@ for (const [n, size, font] of [['31', 'cvb-title-number', null], ['30', 'tbl-siz
     expect.soft(errs, errs.join(' | ')).toEqual([]);
   });
 }
+const FILL = {
+  '31': () => { const b = window.__ccT; const n = JSON.parse(b.dataset.cards || '[]').length || 1; return window.updateCanvasBlock(b.id, { patchCards: Array.from({ length: n }, (_, index) => ({ index, desc: '설명 글 ' + (index + 1) })) }); },   // canvas-block.js patchCards(desc)
+  '43': () => window.updateComparisonBlock(window.__ccT.id, { columnPatch: [{ index: 0, rows: ['행 글 A', '행 글 B'] }, { index: 1, rows: ['행 글 C', '행 글 D'] }] }),   // comparison-block.js columnPatch rows
+};
 for (const n of SN) {
   test(`P2 ${n} 둘째 글 크기(${SECOND[n]}) = Component 쪽 · showComp · 슬라이더 0 · 바꾸면 그 글 크기 바뀜`, async ({ page }) => {
     const errs = await openBlock(page, ...ADD[n]);
+    /* 그 글이 기본 장면에 없는 블럭(typo 탐침 261208 — 31 기본 카드 desc «» · 43 기본 행 글 0) → 그 글 든 장면으로(앱 문 그대로 · 앱 손 0) */
+    if (FILL[n]) { const r = await page.evaluate(FILL[n]); expect.soft(r && r.ok !== false, `전제: ${n} 글 넣기 ${JSON.stringify(r)}`).toBe(true);
+      await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)))); }
     const tabbed = await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]').count();
     const loc = tabbed ? await showComp(page, '#' + SECOND[n], { what: `${n} 둘째 크기 칸` })   // 탭 있는 블럭 = 지디 ⑴ 단언 넷
       : page.locator('#' + SECOND[n]);   // 탭 줄 범위 밖(comp-tab-scope · 머리 b6ecb1583 실측) = 탭 없음 → Component 쪽 절 + 보임 + 눌림으로
