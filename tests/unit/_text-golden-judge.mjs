@@ -128,8 +128,8 @@ const S = (name, over) => [name, { ...GOLDEN_STATE, ...over, tb: { ...GOLDEN_STA
 const STROKE_ON = { on: true, width: 2, align: 'center', color: '#000000' };
 const STATES = [
   ['plain', GOLDEN_STATE],
-  S('label', { isLabel: true, currentClass: 'tb-label', labelShape: 'pill', currentBgColor: '#111111', labelPadX: 12 }),
-  S('label+circle', { isLabel: true, currentClass: 'tb-label', labelShape: 'circle', labelIsCircle: true, currentBgColor: 'transparent' }),
+  S('label', { isLabel: true, currentClass: 'tb-label', labelShape: 'pill', currentBgColor: '#111111', labelPadX: 12, stroke: { ...STROKE_ON, on: false }, strokeColorHtml: '' }),   /* ★C7 ⑤ J8 전제(grad · 탑 T1): 앱 prop-text.js 는 태그에도 stroke 를 넘긴다(da2e91132 = 태그 Stroke 절) — 하네스 태그 상태에 stroke 없으면 J8 이 «절 없음»으로 헛빨강 */
+  S('label+circle', { isLabel: true, currentClass: 'tb-label', labelShape: 'circle', labelIsCircle: true, currentBgColor: 'transparent', stroke: { ...STROKE_ON, on: false }, strokeColorHtml: '' }),
   S('bubble', { isSpeechBubble: true, currentBubbleStyle: 'imessage', bubbleSizeFixed: true, bubbleW: 240, bubbleH: 80, showSender: true }),
   S('iconText-h', { isIconText: true, itbVertical: false }),
   S('iconText-v', { isIconText: true, itbVertical: true }),
@@ -393,7 +393,7 @@ function judge(name, st, oldHtml, newHtml) {
    *   새 판 Stroke 절(data-sec=stroke · 컨트롤 있음) «안» 컨트롤·라벨·id 만 생김 허용(옛 판에 그 절이 없을 때만) · 새 판에 없으면 빨강 J8 */
   if (drift) { const sn = all(n).find((k) => k.attrs['data-sec'] === 'stroke' && ctl(k).length), so = all(o).find((k) => k.attrs['data-sec'] === 'stroke' && ctl(k).length);
     if (!sn) bad.push('J8 C7⑤: 태그 Stroke 절(data-sec=stroke · 컨트롤 있음) 없음');
-    else if (!so) { sx.cAdd = sx.cAdd.concat(ctl(sn)); sx.lAdd = sx.lAdd.concat(labels(sn)); sx.iAdd = sx.iAdd.concat(ids(sn)); } }
+    else if (!so) { sx.cAdd = sx.cAdd.concat(ctl(sn)); sx.lAdd = sx.lAdd.concat(labels(sn)); sx.iAdd = sx.iAdd.concat(ids(sn), sn.attrs.id ? [sn.attrs.id] : []); } }   // ★절 제 id(txt-stroke-section)도 생김 허용(절 «안» id 만 받던 구멍 · grad T1)
   nc = minus(nc, sx.cAdd);
   const ocS = s12 ? oc.filter((t) => !/ id="txt-(?:shadow|fx-shadow)-/.test(t)) : oc;   // S12 위
   const l1 = minus(minus(ocS, sx.cLost), nc), e1 = minus(nc, minus(ocS, sx.cLost)).filter((t) => !CTL_ADDED.some((r) => r.test(t)) && !(drift && DRIFT_PRE.ctl.test(t)));
