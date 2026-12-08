@@ -45,6 +45,18 @@ const makeGridAsAdmin = (page, sec) => page.evaluate((sec) => {
   window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
   return id;
 }, sec);
+/* 칸 글 편집 들어가기 — newgrid-scenarios-v1-s typeInto 길 그대로(97/9470: 클릭 한 겹씩 = 그리드 → 칸 → 글 고름 · 고른 글 더블클릭 = 편집) · 고름 전 상태 비움(차림)
+   지혜맥 e80398065: 옛 길(바로 더블클릭 ×3)은 [전제] «편집 들어감» 실패 = 증명 아님 → 이 길로 · 같은 길을 admin 으로도 한 번(관리자 상태 무관 확인) */
+async function editText(page, id, text, label) {
+  await page.evaluate((id) => { window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; document.activeElement?.blur?.(); document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' }); }, id);
+  await settle(page);
+  for (let i = 0; i < 4 && !(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id)); i++) { const r = await waitStableRect(page, '#' + id); await page.mouse.click(r.cx, r.cy); await frames2(page); }
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), id), `[전제] ${label} 클릭 한 겹씩 = 칸 글 고름`).toBe(true);
+  const r = await waitStableRect(page, '#' + id); await page.mouse.dblclick(r.cx, r.cy);
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id).classList.contains('editing'), id), { message: `[전제] ${label} 고른 글 더블클릭 = 편집` }).toBe(true);
+  await page.keyboard.press('Meta+a'); await page.keyboard.type(text); await page.keyboard.press('Escape'); await frames2(page);
+  return page.evaluate((id) => (document.getElementById(id).querySelector('[class^="tb-"]')?.textContent || '').trim(), id);
+}
 const pickHost = (page, id) => page.evaluate((id) => { const h = document.getElementById(id); window.deselectAll(); h.closest('.section-block')?.classList.add('selected'); h.classList.add('selected'); window._activeFrame = h; }, id);
 
 test('AG1 비admin = 툴바 «그리드(새)» 안 보임', async ({ page }) => {
@@ -101,6 +113,8 @@ test('AG5 [지킴] admin 저장본을 비admin 으로 열기 = 저장 바이트 
   const saved = await page.evaluate(() => window.serializeProject());
   const reopen = (o) => page.evaluate(async (o) => { window.deselectAll(); window._activeFrame = null; document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); return window.serializeProject(); }, o);
   const a = await reopen(saved);
+  await settle(page);
+  expect(await editText(page, 'agA', '관리자 고침', 'admin'), 'AG5 대조: admin 칸 글 편집 됨(같은 길)').toBe('관리자 고침');
   await setAdmin(page, false);
   const b = await reopen(saved);
   await settle(page);
@@ -121,12 +135,8 @@ test('AG5 [지킴] admin 저장본을 비admin 으로 열기 = 저장 바이트 
   expect(await page.evaluate((h) => document.getElementById(h).querySelectorAll(':scope > .fg-cell-selected').length, host), '[전제] 범위 넷').toBe(4);
   await page.keyboard.press('Meta+m'); await frames2(page);
   expect(await page.evaluate((h) => window.readFrameGrid(document.getElementById(h)).cells.length, host), 'AG5 비admin ⌘M = 합침(칸 1)').toBe(1);
-  /* 칸 글 편집 — 글 진짜 더블클릭 → 치기 */
+  /* 칸 글 편집 — admin 과 같은 길(editText) */
   await page.keyboard.press('Escape'); await frames2(page);
-  const t = await waitStableRect(page, '#agA');
-  for (let i = 0; i < 3 && !(await page.evaluate(() => !!document.querySelector('#agA.editing'))); i++) { await page.mouse.dblclick(t.cx, t.cy); await frames2(page); }
-  expect(await page.evaluate(() => !!document.querySelector('#agA.editing')), '[전제] 칸 글 편집 들어감').toBe(true);
-  await page.keyboard.press('Meta+a'); await page.keyboard.type('비관리자 고침'); await page.keyboard.press('Escape'); await frames2(page);
-  expect(await page.evaluate(() => (document.querySelector('#agA [class^="tb-"]')?.textContent || '').trim()), 'AG5 비admin 칸 글 편집 됨').toBe('비관리자 고침');
+  expect(await editText(page, 'agA', '비관리자 고침', '비admin'), 'AG5 비admin 칸 글 편집 됨').toBe('비관리자 고침');
   expect(s.errs).toEqual([]);
 });
