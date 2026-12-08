@@ -777,7 +777,7 @@ export function frameGridHandlesPosition(overlay, host) {
       Object.assign(s, { left: (x - HIT / 2) + 'px', top: oy + 'px', width: HIT + 'px', height: innerH * t.k + 'px', cursor: 'col-resize' });
     } else {
       const last = e.classList.contains('fg-gutter-end');
-      const y = oy + (last ? (innerH + t.rg / 2) : _edgeAt(t.rows, t.rg, i)) * t.k;
+      const y = oy + (last ? (innerH + Math.max(0, t.rg) / 2) : _edgeAt(t.rows, t.rg, i)) * t.k;   // 13407 T2 — 음수 행 간격(13160 · −50)이면 끝 손잡이가 칸 안으로 −25 들어와 1×1 칸 가운데를 덮었다(아이맥 I75 elementFromPoint = .fg-gutter-end) → 끝 손잡이는 간격 0 아래로 안 올림
       Object.assign(s, { left: ox + 'px', top: (y - HIT / 2) + 'px', width: innerW * t.k + 'px', height: HIT + 'px', cursor: 'row-resize' });
     }
   });
@@ -807,7 +807,7 @@ export function frameGridHandlesPosition(overlay, host) {
     Object.assign(s, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', borderRadius: '50%', cursor: 'pointer', userSelect: 'none' });   // 자리·크기만 인라인 · 꼴 = CSS #ss-handles-overlay > .fg-add(12671 옛 ＋ 검정 꼴)
     const col = b.dataset.axis === 'col';
     let x = col ? t.r.right + 6 : t.r.left + t.r.width / 2 - D / 2, y = col ? t.r.top + t.r.height / 2 - D / 2 : t.r.bottom + 6;
-    if (!col) y = Math.max(y, oy + (innerH + t.rg / 2) * t.k + HIT / 2 + 4);   // 미카사 122 F5 덧(지디 OK) — 행 [+] 처음 자리 = 끝 경계 손잡이(fg-gutter-end) 아래로 비킴(가운데서 손잡이를 덮던 것)
+    if (!col) y = Math.max(y, oy + (innerH + Math.max(0, t.rg) / 2) * t.k + HIT / 2 + 4);   // (T2 같은 자 — 끝 손잡이와 함께)   // 미카사 122 F5 덧(지디 OK) — 행 [+] 처음 자리 = 끝 경계 손잡이(fg-gutter-end) 아래로 비킴(가운데서 손잡이를 덮던 것)
     /* 미카사 120 ③(지디 ⓐ) — 하단 툴바·오른쪽 패널·캔버스 스크롤바와 겹치면 호스트 «안쪽» 끝으로(숨김 아님 · 클릭이 툴바로 새지 않게) */
     const hit = (e) => { const q = e && e.getBoundingClientRect(); return q && q.width && x < q.right && x + D > q.left && y < q.bottom && y + D > q.top; };
     const cw = document.getElementById('canvas-wrap'), cwr = cw && cw.getBoundingClientRect();
