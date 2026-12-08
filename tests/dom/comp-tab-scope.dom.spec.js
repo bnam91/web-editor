@@ -94,7 +94,8 @@ const snap = (page) => page.evaluate(() => {
   ids.forEach((id, i) => { h = h.split(id).join('⟦ID' + i + '⟧'); });
   const t = body.querySelector('.prop-panel-tabs');
   const tb = window.__ccT && window.__ccT.getBoundingClientRect ? window.__ccT.getBoundingClientRect() : null;
-  return { bh: tb ? Math.round(tb.height * 100) / 100 : null, fonts: document.fonts.status, h, tabs: !!t, afterLabel: !!t && !!t.previousElementSibling && t.previousElementSibling.classList.contains('prop-block-label'), view: body.getAttribute('data-rp-view'), compBody: !!body.querySelector('.prop-comp-body') };
+  const lab = body.querySelector('.prop-block-label'); const diag = { cls: window.__ccT ? String(window.__ccT.className).slice(0, 80) : null, panel: !!pr, tabRow: !!t, label: !!lab, imgsPending: [...pr.querySelectorAll('img')].filter((i) => !i.complete).length, mut: window.__ccMut || 0, ms: Math.round(performance.now() - (window.__ccT0 || 0)) };
+  return { diag, bh: tb ? Math.round(tb.height * 100) / 100 : null, fonts: document.fonts.status, h, tabs: !!t, afterLabel: !!t && !!t.previousElementSibling && t.previousElementSibling.classList.contains('prop-block-label'), view: body.getAttribute('data-rp-view'), compBody: !!body.querySelector('.prop-comp-body') };
 });
 
 /** 상태 하나 — 블럭 넣고 고르고 패널이 멈출 때까지(옛 한 장 판의 장면 코드 그대로) · 셈 행 하나 */
@@ -140,10 +141,11 @@ async function runState(page, [nn, name, add, cls]) {
       } else if (nn === '75') {
         await page.evaluate(() => window.deselectAll?.());
       }
-      /* ★고정 시간 대신 «조건 대기»(지디 261123 — 수지맥 16분 판에서 장면이 시간 안에 못 끝나 못 엶 4) — 패널 HTML 이 rAF 두 번 연속 같을 때까지 */
-      await expect.poll(async () => { const a = await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => res(document.getElementById('panel-right').innerHTML))));
-        const b = await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => res(document.getElementById('panel-right').innerHTML)))));
-        return a === b && a.length > 0; }, { timeout: 60000, message: nn + ' 패널이 안 멈춘다' }).toBe(true);
+      /* ★«조건 대기» — 패널 안 변화(MutationObserver 셈)가 rAF 세 번 연속 0 · 글꼴 다 실림 · 패널 안 그림 다 실림(S-08 흔들림: 옛 «HTML 두 번 같음»은 mockup/sticker 의 늦은 다시 그림 앞에서 통과해 두 페이지가 다른 때에 찍힘) */
+      await page.evaluate(() => { window.__ccT0 = performance.now(); if (!window.__ccMO) { window.__ccMut = 0; window.__ccMO = new MutationObserver((l) => { window.__ccMut += l.length; }); window.__ccMO.observe(document.getElementById('panel-right'), { subtree: true, childList: true, attributes: true, characterData: true }); } });
+      await expect.poll(() => page.evaluate(() => new Promise((res) => { const pr = document.getElementById('panel-right'); const m = window.__ccMut;
+        requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => res(m === window.__ccMut && pr.innerHTML.length > 0 && document.fonts.status === 'loaded' && [...pr.querySelectorAll('img')].every((i) => i.complete))))); })),
+        { timeout: 60000, message: nn + ' 패널이 안 멈춘다' }).toBe(true);
       return { nn, name, ...(await snap(page)) };
 }
 
@@ -172,13 +174,14 @@ GROUPS.forEach((grp, gi) => {
     for (const st of grp) {
       let a, o;
       try { a = await runState(page, st); o = await runState(old, st); } catch (e) { errs.push(st[0] + ' ' + st[1] + ': ' + String(e.message).slice(0, 160)); continue; }
-      const inS = SCOPE.includes(st[0]), same = a.h === o.h;
+      const inS = SCOPE.includes(st[0]), same = a.h === o.h, nb = bad.length;
       if (o.tabs) bad.push(`[전제] ${st[0]} ${st[1]} 핀 페이지에 탭 줄 — 핀이 안 먹음`);   // 핀(409② 전) = 어느 상태도 탭 줄 0
       ROWS.push({ nn: st[0], name: st[1], scope: inS, tabs: a.tabs, same });
       if (inS && !(a.tabs && a.afterLabel)) bad.push(`S1 ${st[0]} ${st[1]} 범위 안인데 탭 줄 ${a.tabs ? '자리 틀림' : '없음'}`);
       if (!inS && (a.tabs || a.view || a.compBody)) bad.push(`S2 ${st[0]} ${st[1]} 범위 밖인데 탭 줄 ${a.tabs} · view ${a.view} · 몸 ${a.compBody}`);
       if (!inS && !same && !STD366.includes(st[0])) { let i = 0; while (a.h[i] === o.h[i]) i++; const k = a.h.slice(0, i).split('<').length - 1;   /* 다른 자리 = 그 글자가 든 태그 하나(고정 창 0) */
         bad.push(`S3 ${st[0]} ${st[1]} 범위 밖 패널 ≠ 409② 전 @${i} 태그 ${k}: 지금 «<${a.h.split('<')[k]}» · 전 «<${o.h.split('<')[k]}» · 블럭 높이 지금 ${a.bh} · 전 ${o.bh} · 글꼴 ${a.fonts}/${o.fonts}`); }
+      if (bad.length > nb) console.log('  [범위·진단] ' + st[0] + ' ' + st[1] + ' · 범위 ' + inS + ' · 지금 ' + JSON.stringify(a.diag) + ' · 전 ' + JSON.stringify(o.diag));   // 다음 빨강이 원인을 말하게
     }
     await old.close();
     bad.forEach((x) => console.log('  [범위] ' + x)); errs.forEach((x) => console.log('  [못 엶] ' + x));
