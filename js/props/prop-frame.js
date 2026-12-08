@@ -598,8 +598,8 @@ function _renderAutoPanel(ss) {
       <!-- ★327 — 내용 자르기 줄은 Padding 절 맨 아래로(켬 판정 참값 = js/clip-content.js 술어 하나 · 기본 = 자름 · 현빈 1009t3-②) -->
 `, { fold: compTabInScope(ss) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'ss' }) }),
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'ss-fill', hiddenWhy: '', hidden: fillHiddenOf(ss), on: fillOn, kind: fillKindOfCss(bgGradCss), colorHtml: colorFieldHTML({ idPrefix: 'ss-bg', hex: hexBg, alpha: bgAlpha, gradientCss: bgGradCss }), std: true })}
-      ${_std28 ? '<div class="cv-chips" id="ss-bg-chips" hidden></div>' : _bgOpaHTML}   <!-- ① 195 VAR 칩 줄 = 색 줄 → VAR → 체커(섹션 #sec-bg-chips 꼴) · 28(+깃발 f1 39·48) 만 · 칸 = 손 0 -->
+      ${fillSectionHTML({ prefix: 'ss-fill', hiddenWhy: '', hidden: fillHiddenOf(ss), on: fillOn, kind: fillKindOfCss(bgGradCss), colorHtml: colorFieldHTML({ idPrefix: 'ss-bg', hex: hexBg, alpha: bgAlpha, gradientCss: bgGradCss }), std: true, varChips: _std28 || undefined /* ① 195 — S0-4 VAR 줄(#ss-fill-color-chips · 색 줄 바로 아래) · 28 + 깃발 f1 뒤 39·48 · 프레임 배경은 var() 받음(frame-bg --frame-bg) = 흐림 0 */ })}
+      ${_std28 ? '' : _bgOpaHTML}
       <div class="ui-fill-slot" data-slot="below" data-slot-kind="${_std28 ? 'checker' : 'bg-image'}">${_std28 ? '' : `<div class="prop-row"><span class="prop-label">이미지</span><button class="prop-action-btn secondary" id="ss-bg-img-btn" style="flex:1">이미지 선택</button></div>
       <input type="file" id="ss-bg-img-input" accept="image/*" style="display:none">`}
       ${ss.dataset.bgImg ? '' : `<div id="ss-bg-empty-box">
@@ -962,7 +962,7 @@ ${_blkTpl?.html || ''}`, { headTools: `
     onCommit: () => window.pushHistory?.(),
   });
   if (_std28) wireColorVarChips({   // ① 195 — VAR = var() 바인딩(frame-bg 가 --frame-bg 로 그대로 먹임 · 투명도 ::before 도 같은 값)
-    container: document.getElementById('ss-bg-chips'),
+    container: document.getElementById('ss-fill-color-chips'),
     getActiveName: () => parseColorVarName(ss.dataset.bg || ''),
     onPick: (cssRef) => { applyBgSolid(cssRef); window.pushHistory?.(); showFrameProperties(ss); },
   });
