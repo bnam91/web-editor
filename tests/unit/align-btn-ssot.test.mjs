@@ -39,7 +39,7 @@ const HELPERS = 'js/props/_helpers.js';
 /* ★이관 진행도 래칫 — 이관 커밋과 «같은 커밋»에서 올린다. 안 올리면 빨강이 뜬다.
  *   ⛔하한(≥)이 아니라 «등호»다. 하한은 까먹어도 초록이고, 등호는 까먹으면 빨강이다.
  *     그게 의도다 — 이 숫자를 고치는 손이 「내가 몇 개를 옮겼는지」를 한 번은 세게 만든다. */
-const RATCHET = { calls: 82, files: 15 };   // ← ★82·파일 15(현빈 12781 · 12783 (가) 섹션 Layout 세로 정렬 3 흐림 = prop-section.js alignBtn('object-v') map 1 · 파일 그대로) · ★81·파일 15(merge train/0914-a 65b326412 into ds/0914-table-unify 261129 = 열차 77·13 + 표 T1 4·파일 2 — prop-table.js 가로 3+세로 · prop-table-cell.js 가로/세로 · 실측 셈) · ★77·파일 13 ★77·파일 13(merge train-k11 · fill 261127 = 판 74·12 + std128 W1 줌 글자 정렬 alignBtn('text') 3·prop-zoom.js 1 · ★기대 바뀜) · ★74·파일 12(탑 261127 std128 모음 = 71·11 + W2 태그 묶음 Layout 정렬 3·파일 1) · ★71·파일 11(W6 70·10 + W8 배너2 1·1) · ★64(1120b A4): 에셋 「텍스트 막」 위치 3곳 걷음(prop-asset.js · 현빈 261120)
+const RATCHET = { calls: 79, files: 15 };   // ← ★79·파일 15(C7 ③ · 현빈 13320 · pos — 에셋 흐름 정렬 제 단추 3(prop-asset.js alignBtn 3) → 공용 Position 정렬(floatAlignRowHTML · 파일은 다른 alignBtn 남아 그대로) · ★82 ★82·파일 15(현빈 12781 · 12783 (가) 섹션 Layout 세로 정렬 3 흐림 = prop-section.js alignBtn('object-v') map 1 · 파일 그대로) · ★81·파일 15(merge train/0914-a 65b326412 into ds/0914-table-unify 261129 = 열차 77·13 + 표 T1 4·파일 2 — prop-table.js 가로 3+세로 · prop-table-cell.js 가로/세로 · 실측 셈) · ★77·파일 13 ★77·파일 13(merge train-k11 · fill 261127 = 판 74·12 + std128 W1 줌 글자 정렬 alignBtn('text') 3·prop-zoom.js 1 · ★기대 바뀜) · ★74·파일 12(탑 261127 std128 모음 = 71·11 + W2 태그 묶음 Layout 정렬 3·파일 1) · ★71·파일 11(W6 70·10 + W8 배너2 1·1) · ★64(1120b A4): 에셋 「텍스트 막」 위치 3곳 걷음(prop-asset.js · 현빈 261120)
 /* ★합계가 146 → 149 로 «늘어난다». 이건 이관이 아니라 «새로 편입»이다 —
    모달 정렬 3개는 원래 class="prop-type-btn" 이라 LITERAL_BTN(align-btn) 정규식에
    «애초에 안 걸려 있었다». 즉 146 인구조사에 든 적이 없다. 리터럴이 줄지 않고 호출만
@@ -277,7 +277,7 @@ const OBJ_FILES = [
   'js/props/prop-grid.js',
   'js/props/prop-multisel.js',
 ];
-const OBJ_CALLS = 45;   // 45 = 48 − 1120b A4 에셋 「텍스트 막」 위치 3곳(prop-asset.js · 현빈 261120 걷음) · 48 = 45 + 2026-11-10 TWOCELL D2ⓐ 「두 칸 열 세로」 3곳(prop-grid.js · 이름은 정본 셋 그대로) · 45 = 39 + 2026-10-04 G4 칸 배경 위치 6곳(prop-grid.js) · 39 = 33 + 2026-10-04 G12 배경 위치 6곳(prop-grid.js) · 33 = 27 + 2026-10-01 A2 오버레이 «서로 맞춤» 패널 6곳(multisel). 이름은 정본 6개 그대로
+const OBJ_CALLS = 42;   // 42 = 45 − C7 ③ 에셋 흐름 정렬 제 단추 3(prop-asset.js · 현빈 13320 · pos → 공용 Position 정렬 · 이름 셋은 공용 floatAlignRowHTML 이 낸다) · 45 = 48 − 1120b A4 에셋 「텍스트 막」 위치 3곳(prop-asset.js · 현빈 261120 걷음) · 48 = 45 + 2026-11-10 TWOCELL D2ⓐ 「두 칸 열 세로」 3곳(prop-grid.js · 이름은 정본 셋 그대로) · 45 = 39 + 2026-10-04 G4 칸 배경 위치 6곳(prop-grid.js) · 39 = 33 + 2026-10-04 G12 배경 위치 6곳(prop-grid.js) · 33 = 27 + 2026-10-01 A2 오버레이 «서로 맞춤» 패널 6곳(multisel). 이름은 정본 6개 그대로
 
 /* ★이름 «여섯». 이 벌을 고른 이유는 다수결이 아니라 «애매함이 없어서»다 —
  *   전에는 「중앙 정렬」이 파일마다 가로/세로로 갈렸다. (수평)·(수직)이 그걸 없앤다. */

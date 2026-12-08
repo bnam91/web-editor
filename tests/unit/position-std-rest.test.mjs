@@ -69,6 +69,9 @@ test('PP2 liveXY Mixed — 안 주면 옛 마크업 바이트 그대로 · 주�
   assert.match(h, /id="a-y" value="4" aria-label="Y position"/);
 });
 test('PP3 asset·multisel 몸 = 부품(asset flowAlign:false · multisel liveXY Mixed)', () => {
-  assert.match(src('prop-asset'), /positionSectionHTML\(\{ prefix: 'asset', posEl: floatPosEl, flowAlign: false \}\)/);
+  /* ★기대 바뀜(C7 ③ ⑥ · 탑 줄 거리 확정 · pos): 에셋 Position 끝 = Rotation 줄(asset-rot-number · 90° · 끌기) · 반전 2 = 막힘 + «반전은 다음 판(새 저장 키 검토 뒤)» · 흐름 정렬 = 제 3칸 → 공용 Position 정렬(현빈 13320) */
+  assert.match(src('prop-asset'), /positionSectionHTML\(\{ prefix: 'asset', posEl: floatPosEl[^\n]*rot: /, '에셋 Position = 공용 부품 + 회전 줄(13320 · 옛 flowAlign:false 제 3칸 → 공용 정렬)');
+  assert.match(src('prop-asset'), /numberId: 'asset-rot-number'/, '에셋 회전 칸(asset-rot-number)이 없다');
+  assert.match(src('prop-asset'), /반전은 다음 판/, '에셋 반전 막힘 까닭이 없다');
   assert.match(src('prop-multisel'), /positionSectionHTML\(\{ prefix: 'msp'[^\n]*liveXY: \{ xId: 'msp-x', yId: 'msp-y'/);
 });
