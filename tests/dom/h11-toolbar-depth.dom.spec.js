@@ -57,7 +57,8 @@ async function drillIn(page) {
   await page.waitForTimeout(400);   // 두 번 클릭이 «더블클릭»으로 묶이지 않게(앱의 들어가기 = 따로 두 번)
   /* ★기대 바뀜(지디 (가) · 현빈 13133 ③ «프레임 블럭에서 첫 클릭은 프레임 … 한번 더 클릭해도 블럭이 선택되게» · 261208 판정 = 97 보통 프레임도): 들어가기 = 고른 프레임 위 «둘째 단일 클릭» = 안 블럭(중첩은 한 겹씩)
      옛 B안(자식 더블클릭) 걷음 · 누름 점(자식 글 자리) 그대로 · 위 400ms = 첫 클릭과 묶여 더블클릭(글 편집)이 되지 않게(옛 그대로) · 툴바 «프레임 안» 단언 그대로 */
-  await clickAt(page, k[0], k[1], { sel: '#FR' }, { label: '고른 프레임 위 둘째 단일 클릭(97 들어가기)' });   // 옛 꼬리 주석: 안 들어간 프레임 위는 덮개(#FR)가 맞는다
+  /* 지혜맥 f1f895872(대성): 97 에선 프레임 고른 뒤 덮개가 풀려 그 점의 임자 = 자식 글(tb-h2) → 맞힌 요소 기대 = 그 자식(#kid · 안쪽) · 누름 점 그대로 */
+  await clickAt(page, k[0], k[1], { sel: '#kid, #kid *' }, { label: '고른 프레임 위 둘째 단일 클릭(97 들어가기)' });   // 옛 꼬리 주석: 안 들어간 프레임 위는 덮개(#FR)가 맞는다
   await expect.poll(() => page.evaluate(() => document.getElementById('FR').classList.contains('selected') && !!document.querySelector('#FR .text-block.selected')), { message: '[전제] 들어간 상태(프레임 + 자식 골라짐)' }).toBe(true);
 }
 async function toolbar(page, p) {
