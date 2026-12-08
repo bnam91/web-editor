@@ -1,5 +1,5 @@
 /* c8b-132.dom.spec.js — 실앱 점검 132 되돌림(바탕 8070fcf7e 빨강 기대) · ⛔앱 손 0 · srv 안 돎(DOM 문 밖)
- *   T1 ⑧ⓑ 아이콘텍스트 · T2 ⑪ⓐ 말풍선(지디 판정: 몸 + 글자 정렬 사슬 같이) · T3 ⑦ 라이너 — 부모보다 좁은 흐름 블럭: Position 정렬 r·c·l = 블럭 상자가 부모 안쪽 오른·가운데·왼(±1px) · IAL 끔 · ⌘Z 한 번 = 앞 꼴
+ *   T1 ⑧ⓑ 아이콘텍스트(안 내용 .itb-icon∪.itb-text · 블럭 안쪽 기준) · T2 ⑪ⓐ 말풍선(몸 .tb-bubble · 블럭 안쪽 기준 · 지디 판정: 몸 + 글자 정렬 사슬 같이) · T3 ⑦ 라이너(폭 300 · 글 프레임 · 부모 안쪽 기준) — Position 정렬 r·c·l = 그 쪽(±1px) · IAL 끔 · ⌘Z 한 번 = 앞 꼴
  *   T4 ⑨ⓑ Stroke 끔 = 굵기 칸 0 + Enter → 선 없음 · 칸 0 그대로(0.5 로 안 돌아감) · ⌘Z 한 번 = 2 (글 04 · 인용구 12)
  *   T5 ⑨ⓐ 글 메뉴 Tags 길(addLabelGroupBlock() · index.html fp-text-dropdown) 새 태그 묶음 = 첫 패널에서 Stroke 절 펼침
  * 기다림 = 값·요소 조건 */
@@ -21,50 +21,60 @@ async function scene(page, make, cls, ready) {
 }
 const cmdZ = async (page) => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); };
 const enter = async (page, sel, v) => { const n = page.locator(sel).first(); await n.fill(String(v)); await n.press('Enter'); };
-/* 부모(.section-inner) 안쪽 기준 블럭 상자 왼·오 틈(레이아웃 px) · IAL · 글 칸 text-align */
-const box = (page) => page.evaluate(() => {
-  const b = document.getElementById('c8b'), sec = b.closest('.section-block'), inner = b.closest('.section-inner') || sec, z = sec.getBoundingClientRect().width / sec.offsetWidth;
-  const ir = inner.getBoundingClientRect(), cs = getComputedStyle(inner), cl = ir.left + (parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth)) * z, cr = ir.right - (parseFloat(cs.paddingRight) + parseFloat(cs.borderRightWidth)) * z;
-  const r = b.getBoundingClientRect(), t = b.querySelector('[contenteditable], .tb-bubble, .itb-text, .tb-body');
-  return { fl: Math.round((r.left - cl) / z * 10) / 10, fr: Math.round((cr - r.right) / z * 10) / 10, w: Math.round(r.width / z), ov: !!b.closest('[data-overlay-block="true"]') || b.dataset.overlayBlock === 'true', ta: t ? getComputedStyle(t).textAlign : null };
-});
+/* ★잴 요소 고침(pos 53cbbcdda 뒤 · 탑): 무엇이 움직이고 무엇에 견주나(mode)
+ *   itb    = 블럭은 한 칸 줄에서 꽉 폭(stretch) → 움직이는 것 = 안 내용(.itb-icon ∪ .itb-text) · 기준 = 블럭 안쪽 상자
+ *   bubble = 블럭 100% 폭 → 움직이는 것 = 몸 .tb-bubble · 기준 = 블럭 안쪽 상자
+ *   liner  = 라이너는 글 프레임과 같이 움직임 → 글 프레임(없으면 블럭) · 기준 = 그 부모 안쪽 상자 */
+const box = (page, mode) => page.evaluate((mode) => {
+  const b = document.getElementById('c8b'), sec = b.closest('.section-block'), z = sec.getBoundingClientRect().width / sec.offsetWidth;
+  const inBox = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return { l: r.left + (parseFloat(c.paddingLeft) + parseFloat(c.borderLeftWidth)) * z, r: r.right - (parseFloat(c.paddingRight) + parseFloat(c.borderRightWidth)) * z }; };
+  let mv, ref;
+  if (mode === 'itb') { const parts = [...b.querySelectorAll('.itb-icon, .itb-text')].map((e) => e.getBoundingClientRect()).filter((r) => r.width); mv = parts.length ? { left: Math.min(...parts.map((r) => r.left)), right: Math.max(...parts.map((r) => r.right)) } : null; ref = inBox(b); }
+  else if (mode === 'bubble') { mv = b.querySelector('.tb-bubble')?.getBoundingClientRect() || null; ref = inBox(b); }
+  else { const f = b.closest('.frame-block[data-text-frame="true"]') || b; mv = f.getBoundingClientRect(); ref = inBox(f.parentElement); }
+  const t = b.querySelector('[contenteditable], .tb-bubble, .itb-text, .tb-body');
+  return { fl: mv ? Math.round((mv.left - ref.l) / z * 10) / 10 : null, fr: mv ? Math.round((ref.r - mv.right) / z * 10) / 10 : null, w: mv ? Math.round((mv.right - mv.left) / z) : null,
+    ov: !!b.closest('[data-overlay-block="true"]') || b.dataset.overlayBlock === 'true', ta: t ? getComputedStyle(t).textAlign : null };
+}, mode);
 const atSide = (g, k) => (k === 'l' ? Math.abs(g.fl) <= 1 : k === 'r' ? Math.abs(g.fr) <= 1 : Math.abs(g.fl - g.fr) <= 2);
 const TA = { l: ['left', 'start'], c: ['center'], r: ['right', 'end'] };
 const flowBtn = (page, k) => page.locator(`#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"] [data-float-align="${k}"]`).first();
 
-async function alignCase(page, name, { width = 300, chain = false } = {}) {
-  await enter(page, '#txt-width-number', width);
-  await expect.poll(() => box(page).then((g) => Math.abs(g.w - width) <= 2), { message: `[전제] ${name} 폭 ${width}(부모보다 좁음)` }).toBe(true);
-  expect((await box(page)).fl + (await box(page)).fr, `[전제] ${name} 옮길 틈 있음`).toBeGreaterThan(20);
+async function alignCase(page, name, { mode, width = null, chain = false } = {}) {
+  const bx = () => box(page, mode);
+  if (width) { await enter(page, '#txt-width-number', width); await expect.poll(() => bx().then((g) => Math.abs(g.w - width) <= 2), { message: `[전제] ${name} 폭 ${width}(부모보다 좁음)` }).toBe(true); }
+  const gs = await bx();
+  expect(gs.fl, `[전제] ${name} 잴 요소 있음(${mode})`).not.toBe(null);
+  expect(gs.fl + gs.fr, `[전제] ${name} 옮길 틈 있음(${mode})`).toBeGreaterThan(20);
   await page.evaluate(() => window.clearHistory?.());
   for (const k of ['r', 'c', 'l']) {
-    const g0 = await box(page);
+    const g0 = await bx();
     await expect(flowBtn(page, k), `[전제] ${name} 흐름 정렬 ${k} 산 단추`).toBeEnabled();
     await flowBtn(page, k).click();
-    await expect.poll(async () => { const g = await box(page); return { ov: g.ov, at: atSide(g, k), ...(chain ? { ta: TA[k].includes(g.ta) } : {}), fl: g.fl, fr: g.fr }; },
+    await expect.poll(async () => { const g = await bx(); return { ov: g.ov, at: atSide(g, k), ...(chain ? { ta: TA[k].includes(g.ta) } : {}), fl: g.fl, fr: g.fr }; },
       { message: `★${name} ${k} = 블럭 상자 부모 안쪽 ${k}(±1px)${chain ? ' + 글자 정렬 같이' : ''} · IAL 끔` }).toEqual(expect.objectContaining({ ov: false, at: true, ...(chain ? { ta: true } : {}) }));
-    const g1 = await box(page);
+    const g1 = await bx();
     if (g1.fl === g0.fl && g1.ta === g0.ta) continue;   // 이미 그 자리·그 정렬 = 이력 없음
     await cmdZ(page);
-    await expect.poll(async () => { const g = await box(page); return { ov: g.ov, fl: g.fl, ta: g.ta }; }, { message: `★${name} ${k} ⌘Z 한 번 = 자리${chain ? '·글자 정렬' : ''} 둘 다 앞 꼴` }).toEqual({ ov: false, fl: g0.fl, ta: g0.ta });
+    await expect.poll(async () => { const g = await bx(); return { ov: g.ov, fl: g.fl, ta: g.ta }; }, { message: `★${name} ${k} ⌘Z 한 번 = 자리${chain ? '·글자 정렬' : ''} 둘 다 앞 꼴` }).toEqual({ ov: false, fl: g0.fl, ta: g0.ta });
   }
 }
 
-test('T1 132 ⑧ⓑ 아이콘텍스트 좁힘 — 정렬 r·c·l = 블럭 상자 옮김 · IAL 끔 · ⌘Z 한 번', async ({ page }) => {
+test('T1 132 ⑧ⓑ 아이콘텍스트 — 정렬 r·c·l = 안 내용(아이콘+글) 옮김(블럭 안쪽 기준) · IAL 끔 · ⌘Z 한 번', async ({ page }) => {
   const errs = await scene(page, 'addIconTextBlock()', 'icon-text-block', '#txt-width-number');
-  await alignCase(page, '아이콘텍스트');
+  await alignCase(page, '아이콘텍스트', { mode: 'itb' });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('T2 132 ⑪ⓐ 말풍선 몸 좁힘 — 정렬 r·c·l = 몸 옮김 + 글자 정렬 같이 · ⌘Z 한 번 = 둘 다 · IAL 끔', async ({ page }) => {
+test('T2 132 ⑪ⓐ 말풍선 — 정렬 r·c·l = 몸 .tb-bubble 옮김(블럭 안쪽 기준) + 글자 정렬 같이 · ⌘Z 한 번 = 둘 다 · IAL 끔', async ({ page }) => {
   const errs = await scene(page, "addSpeechBubbleBlock('left')", 'speech-bubble-block', '#txt-width-number');
-  await alignCase(page, '말풍선', { chain: true });
+  await alignCase(page, '말풍선', { mode: 'bubble', chain: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
 test('T3 132 ⑦ 라이너 좁힘 — 정렬 l·c·r = 라이너 몸 옮김 · ⌘Z 한 번', async ({ page }) => {
   const errs = await scene(page, "addLinerBlock('arc-up')", 'liner-block', '#txt-width-number');
-  await alignCase(page, '라이너');
+  await alignCase(page, '라이너', { mode: 'liner', width: 300 });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
