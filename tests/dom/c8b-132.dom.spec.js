@@ -45,7 +45,8 @@ async function alignCase(page, name, { mode, width = null, chain = false } = {})
   if (width) { await enter(page, '#txt-width-number', width); await expect.poll(() => bx().then((g) => Math.abs(g.w - width) <= 2), { message: `[전제] ${name} 폭 ${width}(부모보다 좁음)` }).toBe(true); }
   const gs = await bx();
   expect(gs.fl, `[전제] ${name} 잴 요소 있음(${mode})`).not.toBe(null);
-  expect(gs.fl + gs.fr, `[전제] ${name} 옮길 틈 있음(${mode})`).toBeGreaterThan(20);
+  /* ★자 고침(pos run 3): itb 글 칸 = 처음 flex:1 로 블럭을 채워 틈 0 → 첫 정렬 누름 뒤(flex 0 1 auto)에 틈을 잼 · 나머지는 처음에 */
+  if (mode !== 'itb') expect(gs.fl + gs.fr, `[전제] ${name} 옮길 틈 있음(${mode})`).toBeGreaterThan(20);
   await page.evaluate(() => window.clearHistory?.());
   for (const k of ['r', 'c', 'l']) {
     const g0 = await bx();
@@ -54,6 +55,7 @@ async function alignCase(page, name, { mode, width = null, chain = false } = {})
     await expect.poll(async () => { const g = await bx(); return { ov: g.ov, at: atSide(g, k), ...(chain ? { ta: TA[k].includes(g.ta) } : {}), fl: g.fl, fr: g.fr }; },
       { message: `★${name} ${k} = 블럭 상자 부모 안쪽 ${k}(±1px)${chain ? ' + 글자 정렬 같이' : ''} · IAL 끔` }).toEqual(expect.objectContaining({ ov: false, at: true, ...(chain ? { ta: true } : {}) }));
     const g1 = await bx();
+    if (k === 'r') expect(g1.fl + g1.fr, `[전제] ${name} 첫 누름 뒤 옮길 틈 있음(${mode} · 없으면 어느 쪽이든 «그 자리» 헛초록)`).toBeGreaterThan(20);
     if (g1.fl === g0.fl && g1.ta === g0.ta) continue;   // 이미 그 자리·그 정렬 = 이력 없음
     await cmdZ(page);
     await expect.poll(async () => { const g = await bx(); return { ov: g.ov, fl: g.fl, ta: g.ta }; }, { message: `★${name} ${k} ⌘Z 한 번 = 자리${chain ? '·글자 정렬' : ''} 둘 다 앞 꼴` }).toEqual({ ov: false, fl: g0.fl, ta: g0.ta });
