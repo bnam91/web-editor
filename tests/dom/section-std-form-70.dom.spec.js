@@ -61,9 +61,9 @@ test('F2 Fill 머리 — ＋ 없음 · 맨 끝 접기 토글(처음 펼침)', as
   expect(errs).toEqual([]);
 });
 
-test('F3 Fill 칠 줄 끝 눈·− 안 보임(id 남김)', async ({ page }) => {
+test('F3 Fill 칠 줄 끝 눈 보임 · − 안 보임(id 남김 · 13540 ①)', async ({ page }) => {
   const errs = await setup(page); await show(page, 'sf70');
-  expect(await vis(page, '#sec-fill-eye'), '눈').toBe(false);
+  expect(await vis(page, '#sec-fill-eye'), '★눈 보임(잠시 숨김 = 눈 · 13540 ①)').toBe(true);   // ★기대 바뀜 현빈 13540 ①(pos 790532bb3): 옛 눈 안 보임(false)
   expect(await vis(page, '#sec-fill-remove'), '−').toBe(false);
   expect(await page.locator('#panel-right #sec-fill-eye').count(), 'id 남김').toBe(1);
   expect(errs).toEqual([]);

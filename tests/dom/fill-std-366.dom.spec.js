@@ -232,11 +232,11 @@ test('R2 409④ 머리 토글(글 01~08 · 10 · 11 · 13 · 26 다각형) — a
   expect(bad, '★표준 Fill 머리 토글 = 접기만 · 숨김 = 눈(13540 ①)').toEqual([]);
 });
 
-test('R3 줄 끝 눈·− 안 보임(범위 Fill 14 상태)', () => {
+test('R3 줄 끝 눈 보임 · − 안 보임(범위 Fill 14 상태 · 13540 ①)', () => {
   const bad = [];
   for (const nn of FILL) { const r = ROWS[nn]; if (!r) { bad.push(nn + ' 못 잼'); continue; } const b = r.probe.s0.btns;
-    if (!b || b.length === 0) bad.push(`${nn} Fill 줄 끝 단추를 못 찾음(id 남김이어야 함)`); else if (b.some((d) => d !== 'none')) bad.push(`${nn} 줄 끝 ${JSON.stringify(b)}`); }
-  expect(bad, '★줄 끝 눈·− (data-std-form · id·동작 남김 · 안 보임)').toEqual([]);
+    if (!b || b.length === 0) bad.push(`${nn} Fill 줄 끝 단추를 못 찾음(id 남김이어야 함)`); else if (!(b[0] !== 'none' && b.slice(1).every((d) => d === 'none'))) bad.push(`${nn} 줄 끝 ${JSON.stringify(b)}`); }   // ★기대 바뀜 현빈 13540 ①(pos 790532bb3): 첫 단추 눈 = 보임 · − = 안 보임(옛 둘 다 none) · 차례 = fillSectionHTML 눈 → −
+  expect(bad, '★줄 끝 눈 보임 · − 안 보임(data-std-form · id·동작 남김 · 13540 ①)').toEqual([]);
 });
 
 const OLD_TONE_TITLE = '이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.';
