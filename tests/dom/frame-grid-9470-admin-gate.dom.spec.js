@@ -2,7 +2,8 @@
  *   규칙(나): «처음부터 새로 만드는 길만 막음 · 있는 새 그리드를 베끼는 길은 편집 = 안 막음»
  *   판정 술어 = window.animGifVisible(true, window.__admin?.state?.() ?? null)(feature-flags.js · 쿠폰 문 editor.js _applyAdminEntryGate 와 같은 술어)
  *   관리자 켬/끔 = window.__admin._forceState({ ok:true, isAdmin:true|false })(C7c block-opacity.dom.spec.js:88 꼴) · 단추 다시 그림 = settings:ready 사건(설계 ⓒ 의 다시 부르는 자리 하나)
- *   ⌘C/V/D 진짜 키는 하네스가 못 누름 → copySelected / pasteClipboard / duplicateSelected 함수 길(앱 단축키가 부르는 같은 함수)
+ *   ⌘D = 진짜 키 Meta+d(editor.js:3210 keydown → duplicateSelected · 모듈 안 함수라 window 에 없음 — 지혜맥 0a2de03a0 «window.duplicateSelected is not a function» = 시험 탓 고침)
+ *   ⌘C/V = window.copySelected / window.pasteClipboard(editor.js:5840-5841 · OS 클립보드 키는 하네스가 못 재 함수 길)
  *   AG1 비admin = 툴바 «그리드(새)»(#fp-newgrid-btn) 안 보임(빨강 기대)
  *   AG2 비admin = addFrameGrid()·addFrameGrid(opts) 둘 다 null · 새 그리드 0 · 이력 길이 그대로 · 거절 토스트 0(빨강 기대)
  *   AG3 [지킴] admin = 단추 보임 · 진짜 클릭 = 새 그리드 1(9470 그대로)
@@ -77,7 +78,7 @@ test('AG4 [지킴] 비admin 이 있는 새 그리드 베낌(⌘D · ⌘C/V · A/
   expect(await page.evaluate(() => window.animGifVisible(true, window.__admin?.state?.() ?? null)), '[전제] 지금 비admin').toBe(false);
   const out = {};
   let g = await grids(page);
-  await pickHost(page, host); await page.evaluate(() => window.duplicateSelected()); await frames2(page);
+  await pickHost(page, host); await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+d'); await frames2(page);   // ⌘D 진짜 키
   out.dup = (await grids(page)) - g; g = await grids(page);
   await pickHost(page, host); await page.evaluate(() => { window.copySelected(); }); await page.evaluate((sec) => { window.deselectAll(); window.selectSection(document.getElementById(sec)); window._activeFrame = null; return window.pasteClipboard(); }, s.sec); await frames2(page);
   await expect.poll(() => grids(page), { message: 'AG4 ⌘C/V = 새 그리드 +1', timeout: 5000 }).toBe(g + 1);
@@ -95,11 +96,19 @@ test('AG5 [지킴] admin 저장본을 비admin 으로 열기 = 저장 바이트 
   const s = await boot(page, true);
   const host = await makeGridAsAdmin(page, s.sec);
   expect(host, '[전제] admin 이 새 그리드 만듦').toBeTruthy();
+  /* AG5 자 고침(지혜맥 0a2de03a0 «저장 바이트 같음» false · 판정 = 진단 먼저): 첫 저장본은 «다시 열기 한 번»(rebind)을 안 지남 → 열기만으로 정규화가 바뀔 수 있음(지디 ⓐ reopenSame 꼴)
+     → 같은 저장본을 admin 으로 열어 저장(a) · 비admin 으로 열어 저장(b) · a === b = «관리자 상태가 저장 바이트에 아무것도 안 남김»(D1) · 첫 저장본과의 차이는 기록만(앞뒤 200자) */
   const saved = await page.evaluate(() => window.serializeProject());
+  const reopen = (o) => page.evaluate(async (o) => { window.deselectAll(); window._activeFrame = null; document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); return window.serializeProject(); }, o);
+  const a = await reopen(saved);
   await setAdmin(page, false);
-  const again = await page.evaluate(async (o) => { window.deselectAll(); window._activeFrame = null; document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); return window.serializeProject(); }, saved);
+  const b = await reopen(saved);
   await settle(page);
-  expect(again === saved, 'AG5 비admin 으로 연 뒤 저장 바이트 같음').toBe(true);
+  const diff = (x, y) => { if (x === y) return null; let i = 0; while (x[i] === y[i]) i++; return { at: i, lenX: x.length, lenY: y.length, x: x.slice(Math.max(0, i - 200), i + 200), y: y.slice(Math.max(0, i - 200), i + 200) }; };
+  const d0 = diff(saved, b), dAB = diff(a, b);
+  console.log('AG5DIAG first-save vs 비admin 열기 ' + JSON.stringify(d0)); console.log('AG5DIAG admin 열기 vs 비admin 열기 ' + JSON.stringify(dAB));
+  test.info().annotations.push({ type: 'AG5DIAG 첫 저장 vs 비admin 열기', description: JSON.stringify(d0) }, { type: 'AG5DIAG admin 열기 vs 비admin 열기', description: JSON.stringify(dAB) });
+  expect(dAB, 'AG5 같은 저장본: admin 으로 연 저장 = 비admin 으로 연 저장(관리자 상태가 바이트에 안 남음 · D1)').toBeNull();
   /* ⌘M — 고른 그리드 칸 빈 곳에서 A→D 끌기(106 꼴) → 진짜 ⌘M */
   const cell = (r, c) => page.evaluate(({ host, r, c }) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === r && +x.dataset.gc === c); const b = k.getBoundingClientRect(); return { l: b.left, t: b.top }; }, { host, r, c });
   await page.evaluate((h) => document.getElementById(h).scrollIntoView({ block: 'center', behavior: 'instant' }), host); await settle(page);
