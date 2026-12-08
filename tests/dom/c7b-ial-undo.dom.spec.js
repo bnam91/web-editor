@@ -27,13 +27,15 @@ const state = (page) => page.evaluate(() => {
   const s = b.closest('.section-block').getBoundingClientRect(), r = b.getBoundingClientRect();
   return { on: p.dataset.overlayBlock === 'true', x: p.dataset.overlayBlock === 'true' ? String(parseInt(p.dataset.offsetX) || 0) : null, left: Math.round(r.left - s.left) };
 });
+/* 자리 안착 기다림(pos 가름 · 탑): 새 스텝 left = 처음 14 → ~500ms 뒤 13 안착 — s0 를 안착 «뒤»에 읽는다(같은 값 두 번 연속 = 안착) */
+const settled = async (page) => { let prev = null; await expect.poll(async () => { const s = await state(page); const same = prev && s.left === prev.left && s.on === prev.on; prev = s; return !!same; }, { intervals: [120, 120, 250, 250, 500] }).toBe(true); return prev; };
 const undo = (page) => page.evaluate(() => { document.activeElement?.blur?.(); window.undo(); });
 const redo = (page) => page.evaluate(() => { document.activeElement?.blur?.(); window.redo(); });
 const posBtn = (page, k) => page.locator(`#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"] [data-float-align="${k}"]`).first();
 
 test('U1 스텝 흐름 — 정렬 오른쪽 → 떠 있음 · ⌘Z 1 = IAL 꺼짐 + 자리 복귀 · ⌘⇧Z 1 = 둘 다 다시', async ({ page }) => {
   const errs = await scene(page, 'addStepBlock()', 'step-block');
-  const s0 = await state(page);
+  const s0 = await settled(page);   // ★시험 경합 고침(pos 가름): 안착 전 left 를 읽던 것
   expect(s0.on, '[전제] 흐름 안').toBe(false);
   await expect(posBtn(page, 'r'), '[전제] 흐름 정렬 오른쪽 씀').toBeEnabled();
   await posBtn(page, 'r').click();
@@ -49,7 +51,7 @@ test('U1 스텝 흐름 — 정렬 오른쪽 → 떠 있음 · ⌘Z 1 = IAL 꺼�
 for (const [name, make, cls, p] of [['글 body', "addTextBlock('body')", 'text-block', 'txt'], ['스텝', 'addStepBlock()', 'step-block', 'stb']]) {
   test(`U2 ${name} 흐름 — X 값 넣음 → 떠 있음 · ⌘Z 1 = IAL 꺼짐 + 값 복귀 · ⌘⇧Z 1 = 둘 다 다시`, async ({ page }) => {
     const errs = await scene(page, make, cls);
-    const s0 = await state(page);
+    const s0 = await settled(page);   // ★시험 경합 고침(pos 가름 · 탑): 새 스텝 left 14 → 13 안착 뒤에 읽는다
     expect(s0.on, '[전제] 흐름 안').toBe(false);
     const x = page.locator(`#${p}-x-number`);
     await expect(x, '[전제] X 칸 씀').toBeEnabled();
