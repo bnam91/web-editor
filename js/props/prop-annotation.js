@@ -322,6 +322,9 @@ function _rerenderAnnotation(block) {
 }
 
 // ── 우측 패널 빌더 ──────────────────────────────────────────────────────
+/* ⑤ 되돌림(f4 13/14) — 흐린 «되돌리기» 단추 까닭(흐림 칸 = title 규칙) */
+const ANNOT_LABEL_AUTO_WHY = '라벨이 이미 자동 배치예요 — 끌거나 X/Y 를 바꾸면 켜져요';
+const ANNOT_ROT_AUTO_WHY = '시작점이 이미 자동 방향이에요 — 회전°를 바꾸면 켜져요';
 export function showAnnotationProperties(block) {
   if (!block) return;
   const st = _readState(block);
@@ -484,13 +487,13 @@ export function showAnnotationProperties(block) {
       <div data-own="special:Endpoints">${layoutSlotNumberHTML({ id: 'annot-anchor-size-num', label: st.annotKind === 'dim' ? '길이' : '크기', value: st.anchorSize, min: 2, max: 24 })}</div>
       ${rotatable ? `
       ${layoutSlotNumberHTML({ id: 'annot-anchor-rot-num', label: '회전°', value: st.anchorRot, min: LIM.anchorRot.min, max: LIM.anchorRot.max })}
-      <button class="prop-btn-full" id="annot-anchor-rot-reset"${st.anchorRot !== 0 ? '' : ' disabled'}>자동 방향으로 되돌리기</button>
+      <button class="prop-btn-full" id="annot-anchor-rot-reset"${st.anchorRot !== 0 ? '' : ` disabled title="${ANNOT_ROT_AUTO_WHY}"`}>자동 방향으로 되돌리기</button>
       ` : ''}`, { title: 'Endpoints' }),
       // std128 W8b R1 — 라벨 덧 이동(옛 「라벨 위치」 · id annot-label-pos-section 이 절로) = 표준 숫자 슬롯 둘 + 라벨 끌기 · id annot-label-dx/dy · 키 labelDx/Dy 무변
       sec('special', `
       ${layoutSlotNumberHTML({ id: 'annot-label-dx', label: 'X', value: st.labelDx, min: LIM.labelDx.min, max: LIM.labelDx.max })}
       ${layoutSlotNumberHTML({ id: 'annot-label-dy', label: 'Y', value: st.labelDy, min: LIM.labelDy.min, max: LIM.labelDy.max })}
-      <button class="prop-btn-full" id="annot-label-reset"${manual ? '' : ' disabled'}>자동 배치로 되돌리기</button>`, { id: 'annot-label-pos-section', title: 'Label Offset' }),
+      <button class="prop-btn-full" id="annot-label-reset"${manual ? '' : ` disabled title="${ANNOT_LABEL_AUTO_WHY}"`}>자동 배치로 되돌리기</button>`, { id: 'annot-label-pos-section', title: 'Label Offset' }),
     ],
   });
 
@@ -619,7 +622,7 @@ export function showAnnotationProperties(block) {
   const applyRot = (v) => {
     window.annotSetAnchorRot?.(block, parseFloat(v) || 0);
     const r = window.annotAnchorRotOf?.(block) || 0;
-    if (rotReset) rotReset.disabled = r === 0;
+    if (rotReset) { rotReset.disabled = r === 0; rotReset.title = r === 0 ? ANNOT_ROT_AUTO_WHY : ''; }
     return r;
   };
   if (rotN) {   // std128 W8 — 슬라이더 걷음 · 감기(wrap) 배선은 옛 숫자 칸 그대로 + 라벨 끌기
