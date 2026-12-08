@@ -1,5 +1,5 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, escHtml, alignBtn } from './_helpers.js';
+import { blockHeaderHTML, escHtml, alignBtn, animGifBtnHTML } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, selectionColorsSectionHTML } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
@@ -15,7 +15,27 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const writeStyleCorners = (...a) => globalThis.cornerRadii?.writeStyleCorners(...a);
-import { layoutSizeRowHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
+import { buildTypographySectionHtml } from './_typo-section.js';   // ★C8b 09(현빈 13544) — 04 글 블럭 절 꼴(8910 8de8ac0f5) · 못 받는 칸 = 흐림 + 까닭
+import { strokeSectionHTML, strokeHeadToolsHTML } from './_stroke-section.js';
+import { fxAddOffHTML } from '../effects-registry.js';
+import { typoAlignOffRowHTML } from './prop-text-template.js';
+
+/* ★C8b 09 — 태그 묶음에 저장 키가 없는 표준 칸 = 흐림 + 까닭(새 키 0) · 절 key → 까닭 · 그린 뒤 _lgDimNA 가 그 절 칸을 막는다 */
+const LG_NA = {
+  typography: '태그 묶음은 글자 꼴 칸이 없어요 — 프리셋(Component)으로 바꿔요',
+  stroke: '태그 묶음은 테두리 칸이 없어요',
+  gif: '태그 묶음은 아직 GIF 를 못 만들어요',
+  fill: '태그를 눌러 고르면 그 태그 배경을 고쳐요',
+  fillBound: '모양 변수를 쓰는 중 — 끊으면 색을 고칠 수 있어요(Appearance)',
+  rot: '태그 묶음은 회전·반전이 없어요',
+  kind: '태그 묶음은 글 블럭 종류로 바꿀 수 없어요',
+  width: '흐름 안 태그 묶음은 줄 폭을 채워요',
+  pad: '태그 묶음 바깥 여백은 고정이에요 — 태그 높이(Component)로 고쳐요',
+};
+function _lgDimNA(root, q, why) {
+  root.querySelectorAll?.(`${q} :is(input, select, button, textarea):not([data-fold-for])`).forEach((el) => { el.disabled = true; el.setAttribute('aria-disabled', 'true'); el.title = why; });
+}
 
 /** 단일 label-item에 스타일 프리셋 적용 — 기본 4종 또는 'user:<id>'(t3-01 내 프리셋) */
 function _applyPresetToItem(item, presetName) {
@@ -38,6 +58,7 @@ function showLabelGroupProperties(block, selectedItem) {
   const jc         = block.style.justifyContent || 'flex-start';
   const align      = jc === 'center' ? 'center' : jc === 'flex-end' ? 'right' : 'left';
   const firstItem  = block.querySelector('.label-item');
+  const _cs = firstItem && globalThis.getComputedStyle ? getComputedStyle(firstItem) : null;   // C8b 09 Typography 보이기만(흐림 칸 값)
   /* 묶음 B E112 — 항목 높이 = «그려진» 위아래 패딩(_panel-rendered.js). 옛 `|| 4` 는 인라인이 비면 8 을 그렸다 — 실제 CSS .label-item 11+11=22(원형 20+20). */
   const allItemPadT = Math.round(panelRenderedPx(firstItem, 'paddingTop'));
   const allItemPadB = Math.round(panelRenderedPx(firstItem, 'paddingBottom'));
@@ -67,12 +88,16 @@ function showLabelGroupProperties(block, selectedItem) {
             <rect x="7" y="3" width="4" height="6" rx="3"/>
           </svg>`,
       name: block.dataset.layerName,
-      defaultName: 'Tags',
+      defaultName: 'Text Block',   // ★C8b 09 — 8910 머리 = 04 글 블럭과 같은 이름(종류 = Component Type «Tags» 눌림)
       crumb: window.getBlockBreadcrumb?.(block) || '',
       id: block.id,
     }),
     sections: [
       sec('kind', `
+      <div class="prop-type-group" id="lg-kind-group">${[['tb-h1', 'H1'], ['tb-h2', 'H2'], ['tb-h3', 'H3'], ['tb-body', 'Body'], ['tb-caption', 'Cap'], ['tb-bullet', 'Bullet'], ['tb-label', 'Label']].map(([c, l]) => `
+        <button class="prop-type-btn" data-cls="${c}" disabled aria-disabled="true" title="${LG_NA.kind}">${l}</button>`).join('')}
+        <button class="prop-type-btn active" aria-pressed="true">Tags</button>
+      </div>   <!-- ★C8b 09 — 04 Type 줄 + Tags 눌림(8910) · 바꾸기 없음 -->
       <div class="prop-row">
         <span class="prop-label">프리셋</span>
         <select class="prop-select" id="lg-style-select"${selectedItem ? '' : ' title="태그를 눌러 고르면 그 태그에 바로 입힙니다 · 색은 태그를 고른 뒤 Fill 에서"'}>
@@ -101,33 +126,48 @@ function showLabelGroupProperties(block, selectedItem) {
       <div class="prop-row">   <!-- ★C8 A(layout_v1.29 · 13077 · 12829) — 태그 줄 정렬 = 블럭 전용 칸 → Component Type 끝 · Layout «Alignment» 걷음 · data-align·배선 무변 -->
         <span class="prop-label">정렬</span>
         <div class="prop-align-group">${alignBtn('text', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: align === 'left', attrs: { 'data-align': 'left' } })}${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-align': 'center' } })}${alignBtn('text', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right', attrs: { 'data-align': 'right' } })}</div>   <!-- 표준 128 — 손짠 정렬 단추 셋 → 공용 alignBtn · 그림·data-align 그대로 -->
-      </div>`),   /* 표준 128 — 옛 hint «태그를 눌러 색 바꾸기»(R8ⓐ) → 프리셋 고르개 title(안 골랐을 때만) · 안 골랐을 땐 Fill 절이 없다(컨트롤 0 절 금지) */
-      /* 표준 Position — 옛 absolute(서브섹션 안 · IAL 아님)일 때만 X/Y = style.left/top(부품 liveXY · id·배선 무변) · 회전 없음 */
-      sec('position', (isAbsolute && !floating) ? positionSectionHTML({ prefix: 'lg', posEl: null, xy: false, liveXY: { xId: 'lg-x-number', yId: 'lg-y-number', x: currentX, y: currentY } }) : positionSectionHTML({ prefix: 'lg', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'lg', ialId: 'lg-float-toggle', ialOn: floating, rotCan: false }) }),   // 234 IAL — 흐름에서도 절 + 머리 IAL 단추(흐름 = X/Y disabled · 떠 있음 = 공용 줄 · 옛 절대 꼴만 liveXY)
-      /* ★표준 Layout(현빈 261124 L-4/7 · C3) — 옛 슬라이더 걷음 · 숫자 칸 id·범위 무변 · 높이 = 태그 상하 패딩이라 W/H 짝 아님 → 한 칸씩(사슬 없음) */
-      sec('size', (!isAbsolute ? '' : layoutSizeRowHTML({ prefix: 'lg-w', one: { id: 'lg-width-number', label: 'Width', min: 40, max: 860, value: currentW } }))
-        + layoutSizeRowHTML({ prefix: 'lg-all-h', one: { id: 'lg-all-height-number', label: '전체 높이', icon: 'h', min: 0, max: 120, value: allItemH } })
-        + (!selectedItem ? '' : layoutSizeRowHTML({ prefix: 'lg-item-h', one: { id: 'lg-item-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: itemH } }))),
+      </div>
+      <div data-own="kind">${layoutSizeRowHTML({ prefix: 'lg-all-h', one: { id: 'lg-all-height-number', label: '전체 높이', icon: 'h', min: 0, max: 120, value: allItemH } })}${!selectedItem ? '' : layoutSizeRowHTML({ prefix: 'lg-item-h', one: { id: 'lg-item-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: itemH } })}</div>`),   /* ★C8b 09 — 태그 높이 둘 = 블럭에만 있는 칸 → Component(Kind · 06 태그 높이와 같은 길) · id·범위·배선 무변 */
+      /* 표준 Position — 옛 absolute(서브섹션 안 · IAL 아님)일 때만 X/Y = style.left/top(부품 liveXY · id·배선 무변) · 회전 = 키 없음 → 흐림(C8b 09 · 8910 Rotation 줄) */
+      sec('position', positionSectionHTML({ prefix: 'lg', rot: { p: 'lg', numberId: 'lg-rot-number' }, ...((isAbsolute && !floating) ? { posEl: null, xy: false, liveXY: { xId: 'lg-x-number', yId: 'lg-y-number', x: currentX, y: currentY } } : { posEl: block }) }), { headTools: positionHeadToolsHTML({ prefix: 'lg', ialId: 'lg-float-toggle', ialOn: floating, rotCan: false }) }),   // 234 IAL — 흐름에서도 절 + 머리 IAL 단추
+      /* ★C8b 09 — Layout 묶음 = 04 꼴 Dimensions(W · H Hug · 사슬 막힘) → Padding → Gap(지디 — 자동배치 간격 = Layout) · W = 옛 absolute 만 산 칸(lg-width-number) */
+      sec('size', layoutSizeRowHTML({ prefix: 'lg', w: isAbsolute ? { id: 'lg-width-number', min: 40, max: 860, value: currentW } : { value: currentW, max: 860, why: LG_NA.width }, h: { id: 'lg-height-number', auto: true }, std: true, dims: true }), { std: true }),
+      sec('padding', layoutPadSlotHTML({ na: LG_NA.pad })),
       sec('layout', `
       ${layoutGapSlotHTML({ id: 'lg-gap-number', value: gap, max: 60 })}`),
       /* B1(dev) — 고른 태그가 «모양 변수»를 쓰면 모서리·색 대신 «변수 사용 중 · 끊기 · 바꾸기»(모양 = Appearance) · 색 칸은 끊어야 생긴다 */
-      /* A4 Opacity(블럭 · 계약 window.readBlockOpacity) — 태그 모서리·모양 변수는 고른 태그가 있을 때만 */
-      sec('appearance', appearanceSectionHTML({ prefix: 'lg', op: { value: window.readBlockOpacity?.(block) ?? 100 } }) + (!selectedItem ? '' : boundName ? `
+      /* A4 Opacity(블럭 · 계약 window.readBlockOpacity) — ★C8b 09 표준 한 줄 [Opacity | Corner radius | ⧉](06 태그 꼴) · 태그 안 고름·변수 = 모서리 흐림 */
+      sec('appearance', ((!selectedItem || boundName)
+        ? appearanceSectionHTML({ prefix: 'lg', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: true })
+        : appearanceSectionHTML({ prefix: 'lg-item', op: { value: window.readBlockOpacity?.(block) ?? 100, id: 'lg-opacity' }, radius: { numberId: 'lg-item-radius-number', value: itemRadius, max: 50, corners: readCorners(selectedItem.dataset, 'radius', selectedItem.dataset.radius) }, std366: true })) + (!selectedItem ? '' : boundName ? `
       <div class="prop-row" id="lg-shape-bound" data-shape="${escHtml(boundName)}">
         <span class="prop-label" style="flex:1" title="좌측 Design System 의 라벨 모양 변수를 쓰는 중 — 값은 거기서 고친다">모양: 변수 <b>${escHtml(boundName)}</b> 사용 중</span>   <!-- 표준 128 — prop-hint → 보통 라벨 -->
         <button class="prop-btn" id="lg-shape-unlink" style="width:auto;padding:0 8px" title="지금 모양 그대로 이 칸에 박고 변수 연결을 끊는다(끊어야 색·모서리를 따로 고칠 수 있다)">끊기</button>
       </div>
       ${_shapeNames.length > 1 ? `<div class="prop-row"><span class="prop-label">바꾸기</span><select class="prop-select" id="lg-shape-switch">${_shapeOpts(boundName)}</select></div>` : ''}` : `
-      ${appearanceSectionHTML({ prefix: 'lg-item', radius: { numberId: 'lg-item-radius-number', value: itemRadius, max: 50, corners: readCorners(selectedItem.dataset, 'radius', selectedItem.dataset.radius) } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
-      ${_shapeNames.length ? `<div class="prop-row"><span class="prop-label">모양 변수</span><select class="prop-select" id="lg-shape-link"><option value="">연결 안 함</option>${_shapeOpts('')}</select></div>` : ''}`), { headTools: appearanceHeadToolsHTML({ prefix: selectedItem ? 'lg-item' : 'lg' }) }),   // 표준 128 — 머리 = 늘(블럭 Opacity 는 안 골라도 있다)
-      sec('fill', (!selectedItem || boundName) ? '' : `
-      ${fillSectionHTML({ prefix: 'lg-item-fill', kind: fillKindOfCss(itemBgGrad), removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-item-bg', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha, gradientCss: itemBgGrad }) })}`),
+      ${_shapeNames.length ? `<div class="prop-row"><span class="prop-label">모양 변수</span><select class="prop-select" id="lg-shape-link"><option value="">연결 안 함</option>${_shapeOpts('')}</select></div>` : ''}`), { fold: 'open', headTools: appearanceHeadToolsHTML({ prefix: selectedItem ? 'lg-item' : 'lg' }) }),   // 표준 128 — 머리 = 늘(블럭 Opacity 는 안 골라도 있다)
+      /* ★C8b 09 — Typography = 04 공용 빌더(키 없음 → 흐림 · 값 = 첫 태그가 그려진 꼴 보이기만) + Text alignment 흐림 줄 */
+      sec('typography', buildTypographySectionHtml({ p: 'lg', bare: true, fontLabel: false, font: (_cs?.fontFamily || '').split(',')[0].replace(/["']/g, ''), weight: _cs?.fontWeight || '', size: parseInt(_cs?.fontSize) || '', lh: '', ls: '', showUnderline: true, showDots: true, showGlow: true }) + typoAlignOffRowHTML(LG_NA.typography), { std: true, fold: 'open' }),
+      sec('fill', (!selectedItem || boundName)
+        ? fillSectionHTML({ prefix: 'lg-fill', colorHtml: colorFieldHTML({ idPrefix: 'lg-fill', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha }) })   /* ★C8b 09 — 고른 태그 없음·변수 = 흐림 칸(아래 _lgDimNA) · 색 = 옛 기본 그대로 */
+        : `
+      ${fillSectionHTML({ prefix: 'lg-item-fill', kind: fillKindOfCss(itemBgGrad), removeWhy: '태그 배경은 지울 수 없어요 — 투명도 0 으로 숨기세요', colorHtml: colorFieldHTML({ idPrefix: 'lg-item-bg', hex: itemBgGrad ? '#111111' : itemBg, alpha: itemBgAlpha, gradientCss: itemBgGrad }) })}`, { std: true }),
       /* 309 LABELGROUP-TAG-TEXT-COLOR-IN-FILL-01 — 태그 글자 = Fill 밖 Selection Colors(S14 공용 부품 · 칸·id·배선 그대로) */
       sec('selection', (!selectedItem || boundName) ? '' : selectionColorsSectionHTML([
         { label: '태그 글자', html: colorFieldHTML({ idPrefix: 'lg-item-color', hex: itemColor, alpha: itemColorAlpha }) },
       ])),
+      sec('stroke', strokeSectionHTML({ prefix: 'lg-stroke', noColor: true, width: 0, canAlign: false, alignWhy: LG_NA.stroke }), { headTools: strokeHeadToolsHTML({ prefix: 'lg-stroke', on: false }) }),   // ★C8b 09 — 키 없음 = 흐림
+      sec('effects', '', { headTools: fxAddOffHTML('lg', '태그 묶음은 붙일 효과가 없어요') }),
+      sec('gif', animGifBtnHTML(), { id: 'lg-anim-section', fold: 'closed' }),   // ★C8b 09 — 04 GIF 절 꼴 · 태그 묶음 = 흐림(LG_NA.gif)
     ],
+    panel: 'itext',   // ★C8b 09 — Layout 묶음 차례 = 아이콘글과 같은 Dimensions → Padding → 고유 줄(Gap) · 틀이 +std 붙임
   });
+  /* ★C8b 09 — 키 없는 표준 칸 = 흐림 + 까닭 */
+  _lgDimNA(propPanel, '[data-sec="typography"]', LG_NA.typography);
+  _lgDimNA(propPanel, '[data-sec="stroke"]', LG_NA.stroke);
+  _lgDimNA(propPanel, '[data-sec="gif"]', LG_NA.gif);
+  _lgDimNA(propPanel, '.prop-rot-row', LG_NA.rot);
+  if (!selectedItem || boundName) _lgDimNA(propPanel, '[data-sec="fill"]', boundName ? LG_NA.fillBound : LG_NA.fill);
 
   if (window.setRpIdBadge) window.setRpIdBadge(block.id || null);
 

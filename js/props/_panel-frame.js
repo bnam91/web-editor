@@ -158,7 +158,7 @@ export const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';
 export const COMP_TAB_SCOPE = [
   ['.text-block', '01~08 글 · 11 말풍선 · 13 라이너'], ['.icon-text-block', '10 아이콘텍스트'], ['.quote-block', '12 인용구'], ['.asset-block', '14~19 에셋'],
   ['.shape-block[data-shape-type="polygon"]', '26 다각형'], ['.frame-block:not([data-buzz]):not([data-banner-preset])', '28 프레임(buzz 39 · banner 48 빼고)'],
-  ['.joker-block', '56 조커'], ['.vector-block', '69 벡터'], ['.section-block', '70 · 71 · 74 섹션'],
+  ['.label-group-block', '09 태그 묶음(C8b 현빈 13544)'], ['.joker-block', '56 조커'], ['.vector-block', '69 벡터'], ['.section-block', '70 · 71 · 74 섹션'],
 ];   // + 75 페이지 = renderPanel(null, { page: true })(prop-page.js)
 export const compTabInScope = (block, page = false) => (block ? COMP_TAB_SCOPE.some(([q]) => block.matches?.(q)) : !!page);
 /* 366 범위 30 = 탭 줄 26 + 23 선 · 24 화살표 · 34 간격 · 72 다중(갈래 끝 넷 · 탑 366 지시) — 표준 절 꼴(접기 등)만 이 목록 · 탭 줄은 위 26 그대로 */
