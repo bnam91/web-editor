@@ -483,8 +483,8 @@ test('F19 탭 줄 범위(409② · 0.9.14 = 범위 26 상태만 · 지디 · 현
   /* 가짜 블럭 — matches 는 가장 흔한 꼴(클래스 · [data-*] · :not([data-*]))만 읽는다 */
   const el = (cls, data = {}) => ({ matches: (q) => q.split(',').some((one) => { const m = /^\.([\w-]+)((?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*)$/.exec(one.trim()); if (!m || m[1] !== cls) return false;
     return [...m[2].matchAll(/(:not\()?\[([\w-]+)(?:="([^"]*)")?\]\)?/g)].every(([, not, k, v]) => { const has = k in data && (v === undefined || data[k] === v); return not ? !has : has; }); }) });
-  const IN = [el('text-block'), el('icon-text-block'), el('quote-block'), el('asset-block'), el('shape-block', { 'data-shape-type': 'polygon' }), el('frame-block'), el('joker-block'), el('vector-block'), el('section-block'), el('label-group-block')];   // ★기대 바뀜(현빈 13544 · c8b) — 09 태그 묶음 = 탭 줄 범위 안(옛: OUT)
-  const OUT = [el('shape-block', { 'data-shape-type': 'rectangle' }), el('shape-block', { 'data-shape-type': 'ellipse' }), el('frame-block', { 'data-buzz': '1' }), el('frame-block', { 'data-banner-preset': 'frame_8' }), el('table-block'), el('grid-block'), el('sticker-block'), el('infocard-block')];
+  const IN = [el('text-block'), el('icon-text-block'), el('quote-block'), el('asset-block'), el('shape-block', { 'data-shape-type': 'polygon' }), el('frame-block'), el('joker-block'), el('vector-block'), el('section-block'), el('label-group-block'), el('sticker-block'), el('annotation-block'), el('zoom-block')];   // ★기대 바뀜(현빈 13544 · c8b) — 09 · ⑤ f5 깃발(ULTRAPLAN-0914 S0-6 · F5) — 스티커·주석·줌 태그 묶음 = 탭 줄 범위 안(옛: OUT)
+  const OUT = [el('shape-block', { 'data-shape-type': 'rectangle' }), el('shape-block', { 'data-shape-type': 'ellipse' }), el('frame-block', { 'data-buzz': '1' }), el('frame-block', { 'data-banner-preset': 'frame_8' }), el('table-block'), el('grid-block'), el('infocard-block')];
   IN.forEach((b, i) => assert.equal(F.compTabInScope(b), true, '범위 안 ' + i));
   OUT.forEach((b, i) => assert.equal(F.compTabInScope(b), false, '범위 밖 ' + i));
   assert.equal(F.compTabInScope(null, true), true, '75 페이지 = page 표식');
