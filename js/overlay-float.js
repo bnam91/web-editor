@@ -1306,7 +1306,7 @@ if (typeof document !== 'undefined') {
   /* 정렬 — 버블 단계 = 사슬(글자 정렬도 같이 · 캡처) 먼저 → 같은 이력 칸 */
   document.addEventListener('click', (e) => {
     const b = e.target?.closest?.('#panel-right [data-float-align-row="flow"] [data-float-align]'); if (!b || b.disabled) return;
-    const blk = _panelBlock(), dir = { l: 'left', c: 'center', r: 'right' }[b.dataset.floatAlign]; if (!blk || !dir) return;
+    const blk = _panelBlock(), dir = { l: 'left', c: 'center', r: 'right', t: 'top', m: 'middle', b: 'bottom' }[b.dataset.floatAlign];   // t·m·b = S0-5 ⓑ 가로 줄 부모 세로(산 칸일 때만 · 흐림이면 위에서 끝) if (!blk || !dir) return;
     window.alignSelectedToParent?.(dir, [blk]);
     b.closest('[data-float-align-row]').querySelectorAll('[data-float-align]').forEach((x) => x.classList.toggle('active', x === b));
   });
