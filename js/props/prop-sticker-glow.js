@@ -7,6 +7,7 @@
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { checkHTML, wireNumberScrub } from './_helpers.js';
 import { layoutSlotNumberHTML } from './_layout-section.js';
+import { effectRowHTML } from './_effects-section.js';   // 13320 C8 표준 Effects 줄
 
 const KIND_LABEL = { star: '별 반짝이', flare: '렌즈 플레어', dot: '빛점' };
 
@@ -22,7 +23,8 @@ export function glowSectionHTML(block) {
   const rays = parseInt(d.rays, 10);
   const raysOn = kind !== 'dot';
   const kinds = (window.GlowFx && window.GlowFx.KINDS) || ['star', 'flare', 'dot'];
-  return `
+  /* 13320 C8 D(현빈 · 지디) — 표준 Effects 줄 = 공용 effectRowHTML 껍데기(이름 «글로우» · 몸 = 옛 칸 마크업·id 바이트 그대로 · 저장 키·배선 무변) */
+  return effectRowHTML({ id: 'stk-fx-glow', label: '글로우', body: `
     <div id="stk-glow-section">
       <div class="prop-row">
         <div class="prop-align-group" id="stk-glow-kind">
@@ -44,7 +46,7 @@ export function glowSectionHTML(block) {
       <div class="prop-row">
         <button class="prop-action-btn" id="stk-glow-reroll" style="width:100%;" title="모양만 새로 뿌린다(색·세기는 그대로)">다시 뿌리기</button>
       </div>
-    </div>`;
+    </div>` });
 }
 
 /** @param {HTMLElement} panel  propPanel · @param {Function} rerender  renderStickerBlock + rememberStickerStyle */

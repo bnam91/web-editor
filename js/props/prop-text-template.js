@@ -5,6 +5,7 @@ import { blockHeaderHTML, sliderRowHTML, checkHTML, animGifBtnHTML, ALIGN_ICONS 
 import { sec, buildPanelHTML, compTabInScope } from './_panel-frame.js';
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222 DS-POSITION-STD-REST-01)
 import { strokeSectionHTML, strokeHeadToolsHTML, STROKE_POP_WHY } from './_stroke-section.js';
+import { colorFieldHTML } from './color-picker.js';   // 13320 C8 글 그림자 색 = 공용 색 칸(_stroke-section 이 이미 color-picker 를 진짜 import · 하네스 스텁에 colorFieldHTML 있음)
 import { sectionOrderFor, sectionRank } from './_section-spec.js';
 import { fxSectionParts } from '../effects-registry.js';   // 전역 숨은 의존 0 — S12 뒤 태그·라벨도 늘 부름(하네스가 registry 안 실어도)
 /* T7 — 글머리 명부·판정은 ★한 자리(text-type-class.js). 패널과 배선이 ★같은 하나를 본다. */
@@ -396,17 +397,8 @@ export function textShadowControlsHtml(_sh) {
         ${layoutSlotNumberHTML({ id: 'txt-shadow-y-number', label: 'Y', value: _sh.y, min: -20, max: 20, slide: true })}
         ${layoutSlotNumberHTML({ id: 'txt-shadow-blur-number', label: 'Blur', value: _sh.blur, min: 0, max: 40, slide: true })}
         <div class="prop-color-row">
-          <span class="prop-label">색상</span>
-          <div class="prop-color-field">
-            <div class="prop-color-swatch" style="background:${_shSwatchBg}">
-              <input type="color" id="txt-shadow-color" value="${_shHexLow}">
-            </div>
-            <input type="text" class="prop-color-hex" id="txt-shadow-color-hex" value="${_shHex}" maxlength="7" aria-label="Shadow color">
-            <label class="prop-color-alpha" title="Opacity">
-              <input type="text" class="prop-color-alpha-input" id="txt-shadow-color-alpha" value="${_sh.alpha}" aria-label="Shadow opacity">
-              <span class="prop-color-alpha-suffix">%</span>
-            </label>
-          </div>
+          <span class="prop-label">색상</span>${/* 13320 C8 D(현빈 · 지디) — 색 칸 = 공용 colorFieldHTML(id txt-shadow-color · -hex · -alpha 무변 · 견본 = 알파 섞은 색 그대로 · 배선 무변) */ ''}
+          ${colorFieldHTML({ idPrefix: 'txt-shadow-color', ids: { color: 'txt-shadow-color', hex: 'txt-shadow-color-hex' }, hex: _shHexLow, alpha: _sh.alpha, gradientCss: _shSwatchBg, label: 'Shadow color' })}
         </div>
       </div>`;
 }

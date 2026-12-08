@@ -10,6 +10,7 @@ import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHidd
 import { panelRenderedColor } from './_panel-rendered.js';
 import { sanitizeIconMarkup } from '../util/sanitize-svg.js';
 import { glowSectionHTML, wireGlowSection } from './prop-sticker-glow.js';
+import { effectRowHTML } from './_effects-section.js';   // 13320 C8 표준 Effects 줄
 import { countSections, wireCountSection, syncCountGroup } from './prop-sticker-count.js';
 import { coinSections, wireCoinSection } from './prop-sticker-coin.js';
 import { arrowSections, wireArrowSection } from './prop-sticker-arrow.js';
@@ -379,7 +380,8 @@ export function showStickerProperties(block) {
        위치 = 바깥 막힘: 렌더가 -webkit-text-stroke 를 «두께×2» 로 긋고 paint-order:stroke fill 로 안쪽 절반을 글자 밑에 묻는다 = 보이는 건 바깥(sticker-block.js:280 실측 · 시안의 «안쪽»은 기본값 그림) */
     put('stroke', strokeSectionHTML({ prefix: 'stk-t-stk', pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, color: tStrokeColor, alpha: tStrokeAlpha, width: tStrokeWidth, maxWidth: 50, step: 0.5, align: 'outside', canAlign: false,
       alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 바깥', on: tStrokeWidth > 0, bodyId: 'stk-text-stroke-section', widthId: 'stk-t-stk-w-num', colorId: 'stk-t-stk-c' }));
-    put('effects', `
+    /* 13320 C8 D(현빈 · 지디) — 글 스티커 그림자 = 공용 effectRowHTML 껍데기(이름 «그림자» · 몸 = 옛 칸 마크업·id stk-t-sh-* 바이트 그대로 · 저장 키·배선 무변) */
+    put('effects', effectRowHTML({ id: 'stk-t-fx-shadow', label: '그림자', body: `
       <div id="stk-t-shadow-detail">
         <div class="prop-row">
           <span class="prop-label">X</span>
@@ -400,7 +402,7 @@ export function showStickerProperties(block) {
           <span class="prop-label">색상</span>
           ${colorFieldHTML({ idPrefix: 'stk-t-sh-c', hex: tShadowColor, alpha: tShadowAlpha })}
         </div>
-      </div>`);
+      </div>` }));
     put('padding', `
     <div id="stk-text-pad-section">${layoutPadSlotHTML({ xId: 'stk-t-pad-x-num', yId: 'stk-t-pad-y-num', x: tPadX, y: tPadY, max: 400 })}
     </div>`);   // ★표준 Layout(C2) — 옛 슬라이더 stk-t-pad-x/y 걷음

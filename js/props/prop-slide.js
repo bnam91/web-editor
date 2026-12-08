@@ -12,6 +12,7 @@ import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadExcludeClipHTML, layoutS
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField } from './color-picker.js';
+import { effectRowHTML } from './_effects-section.js';   // 13320 C8 표준 Effects 줄
 import { grdPickImageFile } from './prop-grid.js';
 import { syncFrameBgVars } from '../frame-bg.js';
 import { readSlideState, setSlideList, setSlideLayout, isFrameSlide, slideCells, addSlideCell, renderSlideBlock, convertSlideToFrames, setSlideScrollFix } from '../blocks/slide-block.js';
@@ -51,10 +52,10 @@ function _cellPartsHTML(c, k, st) {
       <div class="prop-row"><button class="prop-btn" id="sld-cell-back" style="width:100%">슬라이드 전체 설정</button></div>`;
 }
 /* 그림자 = Effects 절(일반 프레임과 같은 절 이름) · 저장 키 dataset.shadow 그대로(GIF deco·103 기본값이 읽는다) */
-function _cellShadowHTML(c) {
-  return `<div class="prop-row"><span class="prop-label">그림자</span><select class="prop-select" id="sld-cell-shadow">
+function _cellShadowHTML(c) {   /* 13320 C8 D(현빈 · 지디) — 표준 Effects 줄 = 공용 effectRowHTML 껍데기(이름 «그림자» · 몸 = 옛 select #sld-cell-shadow 바이트 그대로 · 키 dataset.shadow·배선 무변) */
+  return effectRowHTML({ id: 'sld-cell-fx-shadow', label: '그림자', body: `<div class="prop-row"><span class="prop-label">그림자</span><select class="prop-select" id="sld-cell-shadow">
         ${[['', '없음'], ['soft', '옅게'], ['strong', '짙게']].map(([v, t]) => `<option value="${v}"${(c.dataset.shadow || '') === v ? ' selected' : ''}>${t}</option>`).join('')}
-      </select></div>`;
+      </select></div>` });
 }
 
 /** 칸 줄 + 고른 칸 부품 배선 — 슬라이드 패널(고른 칸 없음)과 «칸의 프레임 패널» 슬라이드 칸 절(142 · 고른 칸) 둘 다 이 한 벌. */
