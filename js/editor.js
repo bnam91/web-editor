@@ -1150,6 +1150,7 @@ const FLOW_BLOCK_SEL_SELECTED = '.text-block.selected, .asset-block.selected, .g
  *     그래서 저쪽은 모듈 최상단이 아니라 «호출 시점»에 읽는다(패널은 사용자 조작 뒤에 뜬다). */
 if (typeof window !== 'undefined') window.FLOW_BLOCK_SEL_SELECTED = FLOW_BLOCK_SEL_SELECTED;
 if (typeof window !== 'undefined') window.alignSelectedToParent = (...a) => alignSelectedToParent(...a);   // 현빈 13547 — Position 흐름 정렬(overlay-float)이 같은 문으로(함수 선언은 끌어올려짐)
+if (typeof window !== 'undefined') window.alignByMarginIfStuck = (...a) => _alignByMarginIfStuck(...a);   // 132 ⑪ⓐ·⑦ — 글 흐름 정렬(버블 몸·라이너 글 프레임)도 같은 길
 
 /* ★「이 .selected 가 «여러 개 골랐을 때»의 한 «단위»인가」를 답하는 «한 자리».
    ⛔여기서 손목록을 늘리지 마라 — 프레임은 성질로 가른다:

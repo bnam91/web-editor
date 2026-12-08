@@ -10,7 +10,18 @@ export { textFlowBoxOf };
 
 export function wirePositionSection({ tb }) {
   document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((btn) => btn.addEventListener('click', () => {
-    if (applyTextFlowAlign(tb, { l: 'left', c: 'center', r: 'right' }[btn.dataset.floatAlign])) btn.parentElement.querySelectorAll('[data-float-align]').forEach((b) => b.classList.toggle('active', b === btn));
+    const dir = { l: 'left', c: 'center', r: 'right' }[btn.dataset.floatAlign];
+    /* ★132 실앱채점2(지디 판정) — «눌렀는데 눈에 안 움직임» 셋: ⑧ⓑ 아이콘텍스트 = 한 칸 줄에서 폭 꽉(stretch) → 섹션 Layout 정렬과 같은 문(alignFlowBlock · 안 내용 justify-content)
+       ⑪ⓐ 버블 = 블럭 폭 100% · 몸(.tb-bubble)이 margin 으로 섬 → 몸을 그 쪽으로 · ⑦ 라이너 = 글 프레임(폭 694)이 margin auto 로 가운데 → 그 쪽으로(A1 _alignByMarginIfStuck 같은 길 · 이미 서면·꽉 차면 손 0)
+       글 정렬 사슬(«글자 정렬도 같이» · 캡처)은 그대로 먼저 · IAL 0 · 이력 한 칸(아래 push) */
+    let moved;
+    if (tb.classList.contains('icon-text-block') && window.alignFlowBlock) { window.alignFlowBlock(tb, dir); moved = true; }
+    else {
+      moved = applyTextFlowAlign(tb, dir);
+      const body = tb.classList.contains('speech-bubble-block') ? tb.querySelector(':scope > .tb-bubble') : textFlowBoxOf(tb);
+      if (body && window.alignByMarginIfStuck) { const r0 = body.getBoundingClientRect().left; window.alignByMarginIfStuck(body, dir); moved = moved || body.getBoundingClientRect().left !== r0; }
+    }
+    if (moved) btn.parentElement.querySelectorAll('[data-float-align]').forEach((b) => b.classList.toggle('active', b === btn));
     /* ★미카사 130(현빈 13547 덧) — 꽉 찬 글 = 자리 0 이어도 사슬(«글자 정렬도 같이» · 캡처라 먼저)이 글 정렬을 바꿨을 수 있다 → 늘 push(무변화면 history.js 가 버림) · 옛: 자리 못 옮기면 return = 글 정렬 바뀜에 이력 0 */
     window.pushHistory?.('부모 기준 정렬');   // 한 클릭 = ⌘Z 한 칸(push-after)
     window.scheduleAutoSave?.();
