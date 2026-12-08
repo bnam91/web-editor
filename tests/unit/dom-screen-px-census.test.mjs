@@ -127,8 +127,8 @@ const ROSTER = {
   'k5-grid-8x8.dom.spec.js:41': 'risky',
   /* ★261126 — ★줄이 ★움직였다(:360 → :421 · :394 → :455). rp119(RP-MODAL-HIGHLIGHT-SELECTION-01) 가 T7 을 고치고 T7h·T7w·T7m·T7x 를 ★그 앞에 더했다 ⇒ ★순 ＋61.
      ★★두 줄(E1 슬라이더 폭 · 대조 숫자칸 폭)의 ★글자는 ★바이트 그대로 ⇒ ★태그를 ★그대로 ★옮긴다(판정 다시 안 지음). */
-  'text-selection-panel.dom.spec.js:426': 'risky',   // E1 — 4292f8006 가 위에 3줄(rotSlideMode) 넣어 421→424 · 3b2e3e89b 가 import·openPos 2줄 넣어 424→426 · 판정 그대로
-  'text-selection-panel.dom.spec.js:460': 'risky',   // E2 — 같은 3줄 밀림 455→458 · 3b2e3e89b 2줄 밀림 458→460 · 판정 그대로
+  'text-selection-panel.dom.spec.js:429': 'risky',   // E1 — 4292f8006 가 위에 3줄(rotSlideMode) 넣어 421→424 · 3b2e3e89b 가 import·openPos 2줄 넣어 424→426 · fill 1e1f6f49d(C7 넓은 판 E1 range 전제 = 글로우 카드 · import 1 + 주석 2 + addFx·expect 2 − rotSlideMode·openPos 2) 3줄 밀림 426→429 · 판정 그대로(같은 «width > 40» 줄)
+  'text-selection-panel.dom.spec.js:463': 'risky',   // E2 — 같은 3줄 밀림 455→458 · 3b2e3e89b 2줄 밀림 458→460 · fill 1e1f6f49d 3줄 밀림 460→463 · 판정 그대로
   'sec-layout-12781.dom.spec.js:116': 'risky',   // E8 12777 R4(탑 (가)) — 글 블럭 Layout 줄 높이 = 40(표준 · 옛 38) 화면 px 를 숫자와 견줌 · 단언 세기 지킴(탑 261207 «약해졌으면 되돌리고 명부 열쇠로»)
   'graph-colorfield.dom.spec.js:30': 'loop',
   'graph-e152-escape.dom.spec.js:47': 'loop',
