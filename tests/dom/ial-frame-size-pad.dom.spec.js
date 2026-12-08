@@ -8,6 +8,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js ial-frame-size-pad --workers=2 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미
 
 async function pickFrame(page) {   // 드릴인 피함 — 고른 프레임을 다시 누르면 자식을 고른다
   await page.evaluate(() => window.deselectAll?.());
@@ -53,7 +54,9 @@ async function scene(page) {
   });
   await pickFrame(page);
   await setPad(page, 20);
-  await page.click('#ss-to-stack-btn');
+  /* ★기대 바뀜(0.9.14 탭 나눔 · 프레임 Type 띠 «Layout mode» = sec('kind')(prop-frame.js:553) = Component(_panel-frame.js _isCompKey kind) · 탑 가름): 단추 앞 Component 탭(Design 숨음 + Component 보이고 눌림) → 누른 뒤 Design(재는 폭·패딩 = Design 그대로) */
+  await (await showComp(page, '#ss-to-stack-btn', { what: '프레임 Layout mode «Stack»(Type 띠 · Component)' })).click();
+  await rpTab(page, 'design');
   await pickFrame(page);
   const pre = await read(page);
   expect(pre.F, '전제: F 화면 폭 600').toBe(600);
