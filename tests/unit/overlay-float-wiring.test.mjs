@@ -102,7 +102,10 @@ test('T2-b ★버튼 id 셋이 서로 다르고, 에셋은 Text Overlay 의 id �
   assert.ok(!ids.includes('asset-overlay-toggle'),
     '플로팅 토글이 Text Overlay 의 id(asset-overlay-toggle)를 가로챘다');
   /* 1120b A4(현빈 261120 「텍스트 막 토글 CSS·기능 없앨 것」) — 옛 Text Overlay 체크박스는 걷혔다(그 id 를 다른 것이 다시 쓰지도 않는다) */
-  assert.doesNotMatch(SRC.asset, /id="asset-overlay-toggle"/, 'Text Overlay 체크박스가 되살아났다(1120b A4 에서 걷음)');
+  /* ★기대 바뀜(C7 ④ · 현빈 13121·13123 · 8910 fill_v1.17) — 0.9.11 «어두운 막»(data-overlay · .asset-overlay)이 Fill 머리 엔드슬롯 켬/끔 단추로 돌아옴(id asset-overlay-toggle) · 슬라이더 0
+     옛 Text Overlay(막+글 · 1120b A4 걷음)의 체크박스·세기 슬라이더는 그대로 0 · 플로팅 토글과 id 안 겹침(위 단언) */
+  assert.match(SRC.asset, /<button type="button" class="prop-chain-btn[^"]*" id="asset-overlay-toggle" data-part="end-slot" aria-pressed=/, '어두운 막 = Fill 머리 엔드슬롯 단추가 아니다');
+  assert.doesNotMatch(SRC.asset, /<input[^>]*id="asset-overlay-toggle"|id="asset-overlay-(?:opacity|slider|range)/, 'Text Overlay 체크박스·세기 슬라이더가 되살아났다(1120b A4 에서 걷음)');
   assert.match(SRC.asset, /asset-float-toggle/, '에셋 플로팅 토글 id 가 없다');
 });
 
