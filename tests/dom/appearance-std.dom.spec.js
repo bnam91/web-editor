@@ -4,6 +4,9 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/appearance-std.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
+/* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
+const typeClick = async (page, sel) => { await (await showComp(page, sel, { what: `타입 단추 ${sel}` })).click(); await rpTab(page, 'design'); };
 
 async function frameScene(page) {
   await page.setViewportSize({ width: 1700, height: 1100 });
@@ -156,7 +159,7 @@ const A3 = [
   { name: 'asset', numId: 'asset-r-number', eye: 'asset-app-eye', add: 'window.addAssetBlock()',
     read: "[...document.querySelectorAll('#canvas .asset-block')].pop()?.style.borderRadius ?? null", want: (v) => v + 'px' },
   { name: 'text-tag', numId: 'label-radius-number', eye: 'label-app-eye', add: "window.addTextBlock('body')",
-    after: async (page) => { await page.evaluate(() => window.selectBlock([...document.querySelectorAll('#canvas .text-block')].pop().id)); await page.click('#type-section [data-cls="tb-label"]'); },
+    after: async (page) => { await page.evaluate(() => window.selectBlock([...document.querySelectorAll('#canvas .text-block')].pop().id)); await typeClick(page, '#type-section [data-cls="tb-label"]'); },
     read: "document.querySelector('#canvas .tb-label')?.style.borderRadius ?? null", want: (v) => v + 'px' },
   { name: 'label-group', numId: 'lg-item-radius-number', eye: 'lg-item-app-eye', add: "window.addLabelGroupBlock(); { const b = [...document.querySelectorAll('#canvas .label-group-block')].pop(); window.showLabelGroupProperties(b, b.querySelector('.label-item')); }",
     read: "[...document.querySelectorAll('#canvas .label-group-block')].pop()?.querySelector('.label-item')?.dataset.radius ?? null", want: (v) => String(v) },

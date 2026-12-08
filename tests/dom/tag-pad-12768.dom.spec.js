@@ -10,6 +10,9 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
+/* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
+const typeClick = async (page, sel) => { await (await showComp(page, sel, { what: `타입 단추 ${sel}` })).click(); await rpTab(page, 'design'); };
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 async function scene(page, html) {
@@ -34,6 +37,7 @@ const OLD = '<div class="text-block" id="tbOld" data-type="label" style="padding
 test('G1 태그 고름 — Padding 가로 칸 보임 · 태그 좌우 = Component(kind) 칸', async ({ page }) => {
   const { errs } = await scene(page);
   expect(await where(page, 'txt-ph-number'), '★태그인데 Design Padding 가로 칸(블럭 바깥)이 안 보인다(옛 A8 숨김)').toEqual({ sec: 'padding', shown: true });
+  await showComp(page, '#txt-label-padx-number', { what: '태그 좌우(kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — kind 칸 = Design 숨음 + Component 보이고 눌림
   expect(await where(page, 'txt-label-padx-number'), '★태그 좌우(알약 안쪽) = Component 태그 전용 칸(kind 절)이 아니다').toEqual({ sec: 'kind', shown: true });
   expect(await page.evaluate(() => document.querySelectorAll('#panel-right .prop-section[data-sec="padding"] #txt-label-padx-number').length), '★Padding 절에 태그 좌우가 남음').toBe(0);
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -65,9 +69,10 @@ test('G3 [지킴] 옛 저장본 열기 — 두 칸 값 그대로 · 저장 바�
 test('G4 타입 바꿈 Body → Label — Padding 가로 칸 보임 그대로', async ({ page }) => {
   const { errs } = await scene(page, '');
   expect((await where(page, 'txt-ph-number')).shown, '[전제] 본문 = 보임').toBe(true);
-  await page.click('#txt-kind-group [data-cls="tb-label"]'); await raf(page);
+  await typeClick(page, '#txt-kind-group [data-cls="tb-label"]'); await raf(page);
   expect(await page.evaluate(() => [...document.querySelectorAll('#sG .text-block')].pop().dataset.type), '[전제] 태그로 바뀜').toBe('label');
   expect((await where(page, 'txt-ph-number')).shown, '★타입 바꿈으로 태그가 되니 Padding 가로 칸이 숨었다(옛 A8)').toBe(true);
+  await showComp(page, '#txt-label-padx-number', { what: '태그 좌우(kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Component 에서 보임
   expect((await where(page, 'txt-label-padx-number')).shown, '[전제] 태그 좌우 보임').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

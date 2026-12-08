@@ -8,6 +8,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 test.describe.configure({ mode: 'serial' });
 
 async function clickEl(page, expr) {
@@ -55,8 +56,9 @@ test('L1·L2·L3 라이너 Typography — 자리 · 배선 · 흐림', async ({ 
   const lsv = await page.evaluate(() => JSON.parse(window.__ln.dataset.liner || '{}').letterSpacing);
   if (lsv !== 3) bad.push('L2 자간 배선 ' + lsv);
   /* L4 끌기 */
-  for (const [h, n, k, home] of [['#lnr-fontsize-scrub', '#lnr-fontsize', 'design', '#liner-controls-section'], ['#lnr-letterspacing-scrub', '#lnr-letterspacing', 'design', '.prop-section[data-sec="typography"]']]) {
-    await tab(page, k);
+  for (const [h, n, k, home] of [['#lnr-fontsize-scrub', '#lnr-fontsize', 'component', '#liner-controls-section'], ['#lnr-letterspacing-scrub', '#lnr-letterspacing', 'design', '.prop-section[data-sec="typography"]']]) {
+    /* ★기대 바뀜(차례 5 · pos f41843736 · 12829): 글자크기 끌기 = Curve(special) = Component — Design 숨음 + Component 보이고 눌림 단언 뒤 끌기 · 자간 = Typography(Design) 그대로 */
+    if (k === 'component') { await tab(page, 'design'); await showComp(page, h, { what: `라이너 끌기 손잡이 ${h}` }); } else await tab(page, k);
     const box = await page.evaluate(([h, home]) => { const e = document.querySelector(h), ty = document.querySelector('#panel-right ' + home); if (!e || !ty || !ty.contains(e) || !e.getClientRects().length) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, [h, home]);
     if (!box) { bad.push(`L4 끌기 손잡이 없음(${home} 안 · ${k} 탭에서 보임) ${h}`); continue; }
     const v0 = await page.evaluate((n) => +document.querySelector(n).value, n);
@@ -71,6 +73,7 @@ test('L1·L2·L3 라이너 Typography — 자리 · 배선 · 흐림', async ({ 
 test('L5 라이너 글자크기 숫자 보임 — 1440×900 창(미카사 107)', async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 1440, height: 900 }); await bootApp(page);
   await pickLiner(page);   // Curve = Component 절이지만 이 열차의 Component 탭 몸은 아직 빈 틀(7bc524c4c ②) — 절은 Design 보기에 그려짐
+  await showComp(page, '#lnr-fontsize', { what: '라이너 글자크기(Curve · special · f41843736 · 12829)' });   // ★기대 바뀜(차례 5) — Curve = Component(옛 주석 «Design 보기에 그려짐» 걷힘) · 잼은 Component 에서
   const r = await page.evaluate(() => { const n = document.querySelector('#lnr-fontsize'), box = n.closest('.prop-icon-input');
     const fit = () => n.scrollWidth <= n.clientWidth && n.clientWidth > 0;   // 두 측정 견줌(화면 px 상수 0)
     const ok = fit(), was = box.style.flex; box.style.flex = '0 1 0'; const ctl = fit(); box.style.flex = was;   // 양성대조 — 상자를 0 으로 줄이면 숫자가 넘쳐야

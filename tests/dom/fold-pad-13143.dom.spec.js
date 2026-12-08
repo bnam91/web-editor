@@ -12,7 +12,7 @@ const { bootApp } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const PB_FOLD = 8, PB_EMPTY = 0, PB_OPEN = 16, HEAD = 37;   // claude-tg 8910 실측(탑 13143 확정) — 계측 대상과 다른 경로로 손으로 박음
-const SAMPLES = [['01', "addTextBlock('h1')", 'text-block', 'showTextProperties'], ['28', 'addFrameBlock()', 'frame-block', 'showFrameProperties'], ['14', "addAssetBlock('standard')", 'asset-block', 'showAssetProperties'], ['75', 'PAGE', '', 'showPageProperties']];
+const SAMPLES = [['01', "addTextBlock('h1')", 'text-block', 'showTextProperties'], ['28', 'addFrameBlock()', 'frame-block', 'showFrameProperties'], ['14', "addAssetBlock('standard')", 'asset-block', 'showAssetProperties'], ['75', 'PAGE', '', 'showPageProperties'], ['70', 'SECTION', '', 'showSectionProperties']];   // ★덧 70 섹션(탑 · 미카사 124 ⓐ · 13143) — Export 접힘(#sec-export-toggle)
 
 /** Design 에 보이는 틀 절 + Layout 묶음 겉 — 접힘·몸 있음·padding-bottom·머리·높이 */
 const read = (page) => page.evaluate(() => {
@@ -21,9 +21,9 @@ const read = (page) => page.evaluate(() => {
   const shown = (e) => !e.hidden && getComputedStyle(e).display !== 'none';
   return [...P.querySelectorAll(':scope > .prop-section[data-sec], :scope > .prop-sec-group')].filter(vis).map((s) => {
     const head = s.querySelector(':scope > .prop-sec-head'), body = s.querySelector(':scope > .prop-sec-body'), cs = getComputedStyle(s);
-    const tg = head?.querySelector(`[data-fold-for="${s.id}"], #blk-tpl-toggle, #page-export-toggle`);   // 그 절 제 여닫이만(머리 끝 다른 메뉴 aria-expanded 는 셈 밖)
+    const tg = head?.querySelector(`[data-fold-for="${s.id}"], #blk-tpl-toggle, #ss-tpl-toggle, #sec-tpl-toggle, #page-export-toggle, #sec-export-toggle`);   // 제 토글 명부 = editor-props.css:80 13143 규칙과 같은 다섯   // 그 절 제 여닫이만(머리 끝 다른 메뉴 aria-expanded 는 셈 밖)
     const key = s.dataset.sec || 'layout-group';
-    const own = tg && (tg.id === 'blk-tpl-toggle' || tg.id === 'page-export-toggle' || tg.hasAttribute('aria-controls'));   // 제 토글이 폼을 여닫는 절(Template · Export)
+    const own = tg && (tg.id === 'blk-tpl-toggle' || tg.id === 'page-export-toggle' || tg.id === 'sec-export-toggle' || tg.id === 'sec-tpl-toggle' || tg.id === 'ss-tpl-toggle' || tg.hasAttribute('aria-controls'));   // 제 토글이 폼을 여닫는 절(Template · Export)
     const hasBody = own ? true : key === 'layout-group' ? !!s.querySelector(':scope .prop-section[data-sec]') : !!body && [...body.children].some(shown);   // 몸 hidden 은 접힘 표 — 자식 기준으로 «펴면 보일 것» · Layout 묶음 = 속 절
     return { id: s.id, key, folded: tg ? tg.getAttribute('aria-expanded') === 'false' : false, hasBody,
       pb: parseFloat(cs.paddingBottom), head: head ? Math.round(head.getBoundingClientRect().height * 10) / 10 : null,   // 머리 = .prop-sec-head rect(탑 13143 잼 기준 · 절 사이 구분선 border-top = 셈 밖)
@@ -34,6 +34,8 @@ const read = (page) => page.evaluate(() => {
 async function open(page, [nn, add, cls, show]) {
   if (add === 'PAGE') { await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection(); window.deselectAll(); window.showPageProperties(); });
     await page.waitForFunction(() => !!document.getElementById('page-export-toggle')); await raf(page); return; }
+  if (add === 'SECTION') { await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); });
+    await page.waitForFunction(() => !!document.getElementById('sec-export-toggle')); await raf(page); return; }
   await page.evaluate(async ([add, cls, show]) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection();
     const sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); (0, eval)(add);
@@ -68,3 +70,22 @@ for (const smp of SAMPLES) {
     expect(errs, errs.join(' | ')).toEqual([]);
   });
 }
+
+/* ★덧(탑 · 미카사 124 ⓐ · 현빈 13143): 섹션 70 Export — 처음 접힘(#sec-export-toggle aria-expanded=false) = 머리 rect 37 + pb 8 · 펼침 = pb 16 */
+test('F5 70 섹션 Export — 접힘 = 머리 37 + pb 8 · 펼침 pb 16', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1100 });
+  const errs = await bootApp(page);
+  await open(page, SAMPLES.find((x) => x[0] === '70'));
+  const exId = await page.evaluate(() => document.getElementById('sec-export-toggle')?.closest('.prop-section[data-sec]')?.id || null);
+  expect(exId, '[전제] Export 절 id').toBeTruthy();
+  const ex = async () => (await read(page)).find((r) => r.id === exId);
+  const t = page.locator('#sec-export-toggle');
+  await expect(t, '[전제] 섹션 Export 접힘').toHaveAttribute('aria-expanded', 'false');
+  const a = await ex();
+  expect(a && [a.folded, a.hasBody, a.head, a.pb], `★접힘 = 몸 있음 · 머리 ${HEAD} + pb ${PB_FOLD} · 받음 ${JSON.stringify(a)}`).toEqual([true, true, HEAD, PB_FOLD]);
+  await t.click(); await raf(page);
+  await expect(t, '[전제] 펼침').toHaveAttribute('aria-expanded', 'true');
+  const b = await ex();
+  expect(b && [b.folded, b.pb], `★펼침 = pb ${PB_OPEN} · 받음 ${JSON.stringify(b)}`).toEqual([false, PB_OPEN]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

@@ -4,6 +4,9 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
+/* ★기대 바뀜(차례 5 · pos ad894f04b — Type 띠(kind) = Design 숨김 · Component 에서만): 타입 단추 = «Design 숨음 + Component 보이고 눌림» 단언 뒤 누름 → Design 으로 돌아옴(뒤 칸은 옛 길 그대로) */
+const typeClick = async (page, sel) => { await (await showComp(page, sel, { what: `타입 단추 ${sel}` })).click(); await rpTab(page, 'design'); };
 
 async function boot(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -27,7 +30,8 @@ for (const [mk, id] of [["window.addRadialBlock()", 'rdl-typo-size-number'], ["w
 test('A4 L1 라이너 자간 = Typography · 크기 = Curve(12777 R14 현빈 12829: 표준 Typography 에 없는 칸 = Component 탭)', async ({ page }) => {
   const errs = await boot(page);
   await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); window.addLinerBlock('arc-up'); const b = sec.querySelector('.liner-block'); window.selectBlock?.(b.id); window.showTextProperties?.(b); });
-  await page.waitForSelector('#lnr-preset', { timeout: 5000 });
+  await page.waitForSelector('#lnr-preset', { state: 'attached', timeout: 5000 });
+  await showComp(page, '#lnr-preset', { what: 'Curve 프리셋(special · f41843736 · 12829)' });
   const sec = (id) => page.evaluate((id) => document.getElementById(id)?.closest('.prop-section[data-sec]')?.dataset.sec || null, id);
   expect([await sec('lnr-fontsize'), await sec('lnr-letterspacing'), await sec('lnr-preset')]).toEqual(['special', 'typography', 'special']);
   expect(await page.evaluate(() => document.querySelectorAll('#lnr-fontsize').length), '두 벌 0').toBe(1);

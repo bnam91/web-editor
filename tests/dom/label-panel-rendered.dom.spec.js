@@ -16,6 +16,7 @@
 const { test, expect } = require('@playwright/test');
 const { boot } = require('./_root-harness');
 const { clickAt } = require('./_click-at.js');
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 
 const HARNESS = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="/css/editor-base.css">
@@ -56,6 +57,7 @@ async function open(page) {
   await page.setViewportSize({ width: 1300, height: 1800 });   // 하네스 패널은 position:fixed · 스크롤 없음 — Tag Style 단추가 기본 720 아래(y≈813)라 화면을 키운다
   await boot(page, HARNESS);
   await page.evaluate(() => window.__text(document.getElementById('tb1')));
+  await showComp(page, '#label-pill-height-number', { what: '태그 높이(Tag Style = Kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Design 숨음 + Component 보이고 눌림
   await expect(page.locator('#label-pill-height-number')).toBeVisible();
 }
 
@@ -91,6 +93,7 @@ test('R3 ★Tag Style 켜짐 — 맨 라벨 = Box 하나 · 단추를 누르면 
 test('R5 음성 — 어느 단추와도 안 맞는 모습(채움 없음 + 둥근 모서리 + 테두리 없음)이면 «아무것도» 안 켠다', async ({ page }) => {
   await boot(page, HARNESS);
   await page.evaluate(() => { const p = document.querySelector('#tb1 .tb-label'); p.style.backgroundColor = 'transparent'; p.style.borderRadius = '8px'; window.__text(document.getElementById('tb1')); });
+  await showComp(page, '#label-pill-height-number', { what: '태그 높이(Tag Style = Kind 띠 · ad894f04b)' });   // ★기대 바뀜(차례 5) — Design 숨음 + Component 보이고 눌림
   await expect(page.locator('#label-pill-height-number')).toBeVisible();
   expect(await lit(page)).toEqual([]);
 });

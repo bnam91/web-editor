@@ -15,6 +15,7 @@ const { bootApp, waitStableRect } = require('./_root-harness.js');
 const SEC = `<div class="section-block" data-section="1" id="sI"><div class="section-hitzone"></div>
   <div class="section-inner" style="padding-left: 60px; padding-right: 60px;" data-padding-x="60"></div></div>`;
 const { _goldDir, _mutForWrite, _expectNoDeletes } = require('./_golden-guard.js');   // ★212 ⑵ — 갱신 길의 지움 가드(공용)
+const { rpTab, showComp } = require('./_comp-tab.js');   // 차례 5 Component 틀 공용 도우미(Design 숨음 + Component 보이고 눌림 · 지디 C7 조건)
 const GOLD = path.join(_goldDir(__dirname), 's3v-icon-text-golden.json');
 const UPDATE = process.env.S3V_GOLDEN === 'update';
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAAABJRU5ErkJggg==';
@@ -45,7 +46,7 @@ async function addItb(page, text = '본문 내용') {
 async function click(page, sel) { const r = await waitStableRect(page, sel); await page.mouse.click(r.cx, r.cy); await page.waitForTimeout(120); }
 async function selectItb(page, id) { await page.evaluate(() => window.deselectAll?.()); await click(page, `#${id} .itb-text`); }
 async function alignBtn(page, a) { await page.locator(`#panel-right .prop-align-btn[data-align="${a}"]`).first().click(); await page.waitForTimeout(120); }
-async function dirBtn(page, d) { await expect(page.locator('#itb-dir-group'), '패널에 「방향」 단추 묶음').toHaveCount(1, { timeout: 2000 }); await page.locator(`#itb-dir-group .prop-align-btn[data-dir="${d}"]`).click(); await page.waitForTimeout(150); }
+async function dirBtn(page, d) { await expect(page.locator('#itb-dir-group'), '패널에 「방향」 단추 묶음').toHaveCount(1, { timeout: 2000 }); await rpTab(page, 'design'); await (await showComp(page, `#itb-dir-group .prop-align-btn[data-dir="${d}"]`, { what: `아이콘글 방향 ${d}(Content 절 · 현빈 12601 366 L · f41843736)` })).click(); await page.waitForTimeout(150); await rpTab(page, 'design'); }   // ★기대 바뀜(차례 5) — 방향 = Component · Design 숨음 + Component 보이고 눌림 뒤 누름 → Design
 /** 아이콘·글의 화면 자리 — 블럭 기준 상대 px(줌 영향 → 비교는 같은 판 안에서만) */
 const geo = (page, id) => page.evaluate((id) => {
   const b = document.getElementById(id), i = b.querySelector('.itb-icon'), t = b.querySelector('.itb-text');
