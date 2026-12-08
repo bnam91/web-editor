@@ -16,7 +16,7 @@
  * ⛔고정 대기 0 · ⛔점 옮겨 초록 0 · 인텔 = 문법만(대성 판) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect, waitZoomSettled } = require('./_root-harness.js');
-const { clickAt } = require('./_click-at.js');
+const { clickAt, freePointOn } = require('./_click-at.js');
 
 test.describe.configure({ timeout: 240000 });   // 시나리오 한 판 = 진짜 손 수십 걸음(30s 기본 턱은 걸음 수 몫 · 대기 아님)
 
@@ -93,8 +93,8 @@ async function reopen(page) {   // 저장 → 다시 열기(serializeProject →
 async function undoKey(page) { await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+z'); await frames2(page); }
 async function redoKey(page) { await page.evaluate(() => { window.deselectAll(); document.activeElement?.blur?.(); }); await page.keyboard.press('Meta+Shift+z'); await frames2(page); }
 async function expectHit(page, pt, sel) {
-  const ok = await page.evaluate(({ x, y, sel }) => { const e = document.elementFromPoint(x, y); return !!e && (e.matches(sel) || !!e.closest(sel)); }, { ...pt, sel });
-  expect(ok, `[전제] 누를 점 = ${sel}`).toBe(true);
+  const r = await page.evaluate(({ x, y, sel }) => { const e = document.elementFromPoint(x, y); const d = e && (e.id ? '#' + e.id : (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).join('.') : e.tagName)); return { ok: !!e && (e.matches(sel) || !!e.closest(sel)), d }; }, { ...pt, sel });
+  expect(r.ok, `[전제] 누를 점 = ${sel} · 맞힌 요소 ${r.d}`).toBe(true);   // 수지 판55 T3·T4 — 무엇이 덮었나 찍음
 }
 /* 그리드 고름 = 고름 푼 뒤 첫 칸 진짜 클릭(9470 ① 첫 = 그리드) · 손잡이 섬 */
 async function pickGrid(page, hid) {
@@ -137,8 +137,10 @@ async function gutterDrag(page, axis, i, d, { alt = false } = {}) {
 async function bandDrag(page, axis, from, slot) {
   const band = (i) => `#ss-handles-overlay .fg-band[data-axis="${axis}"][data-i="${i}"]`, col = axis === 'col';
   const n = await page.evaluate((axis) => document.querySelectorAll(`#ss-handles-overlay .fg-band[data-axis="${axis}"]`).length, axis);
-  const a = await waitStableRect(page, band(from)), b = await waitStableRect(page, band(Math.min(slot, n - 1)));
+  await waitStableRect(page, band(from)); const b = await waitStableRect(page, band(Math.min(slot, n - 1)));
   const f = slot >= n ? 0.9 : 0.25, tx = col ? b.left + b.width * f : b.cx, ty = col ? b.cy : b.top + b.height * f;
+  /* 수지 판55 T3·T4 — 머리띠 가운데가 덮인 적 있음(무엇인지 = expectHit 글) → 머리띠 «위에서 실제로 맞는 점»(_click-at.js freePointOn · 못 찾으면 가운데 → expectHit 빨강) · 점은 늘 그 머리띠 안 */
+  const [ax0, ay0] = await freePointOn(page, band(from)), a = { cx: ax0, cy: ay0 };
   await expectHit(page, { x: a.cx, y: a.cy }, band(from));
   await page.mouse.move(a.cx, a.cy); await page.mouse.down(); await page.mouse.move(a.cx + (col ? 6 : 0), a.cy + (col ? 0 : 6), { steps: 2 });
   await page.mouse.move(tx, ty, { steps: 10 }); await frames2(page); await page.mouse.up(); await frames2(page);
@@ -579,7 +581,8 @@ test('T9 칸 안 긴 글 붙여넣기 — 칸·행 높이 따라 늘어남 · �
     A.querySelector('.text-block').id = 'tLong'; h.scrollIntoView({ block: 'center', behavior: 'instant' }); return { hid: h.id, a: A.id, b: B.id }; });
   await settle(page);
   const geo = () => page.evaluate(({ a, b }) => { const A = document.getElementById(a), B = document.getElementById(b), t = document.getElementById('tLong'), ar = A.getBoundingClientRect(), tr = t.getBoundingClientRect();
-    return { aH: A.offsetHeight, bH: B.offsetHeight, clip: A.scrollHeight - A.clientHeight, textInside: tr.bottom <= ar.bottom + 1, overflowMark: document.querySelectorAll('.fg-overflow, [data-fg-overflow], .smart-guide.overflow').length,
+    const out = [...A.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().bottom > ar.bottom + 1).slice(0, 4).map((e) => e.tagName + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : ''));   // 칸 밖으로 나간 것(진단)
+    return { aH: A.offsetHeight, bH: B.offsetHeight, clip: A.scrollHeight - A.clientHeight, out, ov: getComputedStyle(A).overflowY, textInside: tr.bottom <= ar.bottom + 1, overflowMark: document.querySelectorAll('.fg-overflow, [data-fg-overflow], .smart-guide.overflow').length,
       text: t.querySelector('[class^="tb-"]').textContent.trim(), ph: t.querySelector('[class^="tb-"]').dataset.isPlaceholder || null }; }, ids);
   const g0 = await geo();
   /* ② 안내 글 진짜 더블클릭 = 편집 → 긴 글 넣기(keyboard.insertText) → Esc */
@@ -593,7 +596,7 @@ test('T9 칸 안 긴 글 붙여넣기 — 칸·행 높이 따라 늘어남 · �
   await settle(page);
   const g1 = await geo();
   expect({ text: g1.text, ph: g1.ph, grew: g1.aH > g0.aH, row: Math.abs(g1.aH - g1.bH) <= 1, clip: g1.clip <= 1, textInside: g1.textInside, overflowMark: g1.overflowMark },
-    `T9② 긴 글 = 칸이 따라 늘어남(${g0.aH}→${g1.aH}) · 같은 행 칸 같은 높이 · 잘림 0 · 넘침 표시 0`).toEqual({ text: LONG, ph: null, grew: true, row: true, clip: true, textInside: true, overflowMark: 0 });
+    `T9② 긴 글 = 칸이 따라 늘어남(${g0.aH}→${g1.aH}) · 같은 행 칸 같은 높이 · 잘림 0(clip = 칸 scrollHeight−clientHeight ≤ 1 · 잰 값 ${g1.clip}px · overflow ${g1.ov} · 칸 밖 ${g1.out.join(',') || 0}) · 넘침 표시 0`).toEqual({ text: LONG, ph: null, grew: true, row: true, clip: true, textInside: true, overflowMark: 0 });
   await structure(page, 'T9②');
   await layerCheck(page, 'T9', errs);   // ⌘Z/⇧⌘Z · 저장→다시 열기 포함
   /* ③ 다시 연 뒤(layerCheck 안) = 글·높이 같음 */

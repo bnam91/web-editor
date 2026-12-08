@@ -66,7 +66,7 @@ async function clickUI(page, sel, label) {
   await loc.scrollIntoViewIfNeeded();
   const r = await waitStableRect(page, sel);
   await page.mouse.move(r.cx, r.cy);
-  const hit = await clickAt(page, r.cx, r.cy, { sel }, { label });
+  const hit = await clickAt(page, r.cx, r.cy, { sel: `${sel}, ${sel} *` }, { label });   // 단추 안 아이콘(svg line)을 맞혀도 그 단추 — fp-new-grid-btn.dom.spec.js:23 꼴(수지 판55 «맞힌 요소 line»)
   await frames2(page);
   return hit;
 }
