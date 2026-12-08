@@ -6,7 +6,7 @@
  *   S2  2×2 이미지+캡션: 칸마다 에셋(Square·Wide 메뉴) = 칸 안 너비 × 프리셋 비율 · 캡션 치기 → 가운데 정렬 단추 = text-align center
  *   S3  표처럼: 4×3 · 첫 행 머리 글 · 나머지 숫자 → 행 높이 칸 셋 80 = 행마다 칸 높이 같음 · 칸 테두리 1 = 선 층(.fg-lines) 그려짐
  *   S4  합치기: 3×3 · A•1 오른쪽과 합치기 ×2 = 머리 띠(3칸 · 칸 7) → 띠 안 글 → 풀기 = 칸 9 · 글 A•1 → ⌘Z = 다시 띠 · 글 그대로
- *   S5  행 [+] ×4: 2×1 → 행 5 · 새 빈 칸 높이 72(최소) · 행 사이 24 같음 → 칸 10 다 글 → 행 사이 그대로
+ *   S5  행 [+] ×4: 2×1 → 행 5 · 새 행 높이 = 직전 행(기본 222 · 13249 ① · 12690) · 행 사이 24 같음 → 칸 10 다 글 → 행 사이 그대로
  *   S6  에셋 비율: 칸 A 에셋(Square) → 패널 Wide = 칸 너비 × 575/860 → 칸 밖(아래 글 아래)으로 끌어 빼기 = 그리드 밖 · 크기 그대로 → 칸 B 에 다시 넣기 = 칸 B 안 · 칸 너비 안
  *   S7  거터: 칸 고른 채 거터 +60 → 50:50 4px 모자란 자리 = 같음(자석) → 피커 3×1 → «균등» = 세 열 같음 → 열 [+] = 새 열 너비 = 다른 열
  *   S8  복붙·되돌리기: 칸 A 글 ⌘C → 칸 B 글 고름 ⌘V = 칸 B 안 · 그리드 ⌘D = 그리드 둘 → ⌘Z 한 칸씩(복제 → 붙임) → ⇧⌘Z 한 칸씩
@@ -25,7 +25,7 @@ test.describe.configure({ timeout: 240000 });
 const DOT = '•';
 const BLK = '.text-block, .asset-block, .icon-circle-block';
 const NEW_GAP = 24;   // js/frame-grid.js FRAME_GRID_NEW_GAP — 단추로 넣은 그리드 열·행 간격
-const MIN_ROW = 72;   // 빈 행 최소(frame-grid-9470-minrow Q1)
+const ROW0 = 222;   // 새 그리드 기본 행 높이(13249 ① · 0f710619a) — 판62 대성·네갭: 옛 «빈 행 최소 72» 기대는 이것·12690 과 부딪힘
 const COL_GAP = 40;   // S1 사용자가 치는 열 간격
 const ROW_H = 80;     // S3 사용자가 치는 행 높이
 const CANVAS_REF_W = 860;   // 에셋 프리셋 높이의 기준 폭(js/drag-utils.js ASSET_PRESETS · 860 기준)
@@ -293,15 +293,19 @@ async function layerCheck(page, label) {
   /* 판62 — ③ 다섯(S1 S2 S3 S6 S11) 같은 꼴 빨강 → 가름용 진단: 걸음마다 이력 끝(getHistoryTip) · 문서 첫 다른 곳 앞뒤 글 찍음(단언 그대로)
      ⌘Z 와 ⇧⌘Z 사이에 이력이 늘면(레이어 꺾쇠 클릭·Esc 가 이력 한 칸?) = 다시하기 줄이 끊긴 것 → 빨강 글에 hist 로 보임 */
   const tip = () => page.evaluate(() => { const t = window.getHistoryTip?.(); return t ? JSON.stringify(t) : '-'; });
+  /* 판66 S10 — ⌘Z 때 이력 4→5(패널 칸 입력이 ⌘Z 순간 커밋된 꼴) → ⌘Z 전에 포커스 풀어(사용자가 빈 데 누르는 것과 같은 커밋) 이력 끝이 멈춘 뒤 잼 */
+  await page.evaluate(() => document.activeElement?.blur?.()); await settle(page);
   const hist = [['전', await tip()]];
-  const ser0 = await page.evaluate(() => window.getSerializedCanvas());
+  /* 판66 S1 — 첫 다름 = 칸 div draggable="true"↔"false" 하나뿐 = 런타임 속성(block-drag.js:3054 가 칸을 false 로 다시 씀 · 내용 아님) → 견줄 때 draggable 만 뺌 */
+  const norm = (x) => x.replace(/ draggable="(?:true|false)"/g, '');
+  const ser0 = norm(await page.evaluate(() => window.getSerializedCanvas()));
   await page.keyboard.press('Meta+z'); await settle(page); hist.push(['⌘Z', await tip()]);
   await layerEqCanvas(page, `${label} ③ ⌘Z 뒤`);
   await escAll(page); hist.push(['레이어·Esc 뒤', await tip()]);
   await page.keyboard.press('Meta+Shift+z'); await settle(page); hist.push(['⇧⌘Z', await tip()]);
   await layerEqCanvas(page, `${label} ③ ⇧⌘Z 뒤`);
   await escAll(page); hist.push(['끝', await tip()]);
-  const ser1 = await page.evaluate(() => window.getSerializedCanvas());
+  const ser1 = norm(await page.evaluate(() => window.getSerializedCanvas()));
   let at = 0; while (at < ser0.length && ser0[at] === ser1[at]) at++;
   const W = 90, cut = (x) => x.slice(Math.max(0, at - W), at + W);
   expect(ser1 === ser0, `«레이어 확인» ${label} ③ ⌘Z → ⇧⌘Z = 문서 그대로 · 이력 ${hist.map(([k, v]) => k + ' ' + v).join(' → ')} · 길이 ${ser0.length}→${ser1.length} · 첫 다름 @${at} 전«${cut(ser0)}» 뒤«${cut(ser1)}»`).toBe(true);
@@ -486,9 +490,9 @@ test('S5 행 추가하며 채우기 — 2×1 [+] 행 ×4 → 칸마다 글 → �
   const rowGaps = (bx) => [1, 2, 3, 4].map((r) => Math.min(...bx.filter((b) => b.gr === r).map((b) => b.t)) - Math.max(...bx.filter((b) => b.gr === r - 1).map((b) => b.b)));
   let bx = await cellBoxes(page, host);
   expect(bx.length, 'S5 칸 10').toBe(10);
-  const empties = await page.evaluate(({ ids, BLK }) => ids.filter((id) => !document.getElementById(id).querySelector(BLK)), { ids: bx.map((b) => b.id), BLK });
-  design(`새 빈 행 = 최소 ${MIN_ROW}(minrow Q1) · 행 사이 = 넣을 때 간격 ${NEW_GAP}`);
-  expect(bx.filter((b) => empties.includes(b.id)).map((b) => b.h), 'S5 새 빈 칸 높이 = 최소').toEqual(empties.map(() => MIN_ROW));
+  design(`새 행 높이 = 직전 행 높이(12690 «[+] 새 행 = 직전 행 통째 · 높이 px 면 그 값») · 첫 행 = 기본 ${ROW0}(13249 ①) · 행 사이 = 넣을 때 간격 ${NEW_GAP}`);
+  const rowH = [0, 1, 2, 3, 4].map((r) => Math.round(Math.max(...bx.filter((b) => b.gr === r).map((b) => b.h))));
+  expect({ row0: Math.abs(rowH[0] - ROW0) <= 1, same: rowH.slice(1).map((h, i) => Math.abs(h - rowH[i]) <= 1) }, `S5 행 높이 ${JSON.stringify(rowH)} = 첫 행 ${ROW0} · 새 행 = 직전 행`).toEqual({ row0: true, same: [true, true, true, true] });
   expect(rowGaps(bx).map((v) => Math.abs(v - NEW_GAP) <= 1), `S5 행 사이 ${JSON.stringify(rowGaps(bx))}`).toEqual([true, true, true, true]);
   const cells = await cellsOf(page, host);
   for (const k of cells) await fillCell(page, k.id, `${k.gr + 1}행 ${k.gc + 1}열`);
