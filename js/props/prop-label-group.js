@@ -97,6 +97,10 @@ function showLabelGroupProperties(block, selectedItem) {
         <input type="text" class="prop-text" id="lg-preset-name-input" maxlength="40" placeholder="프리셋 이름" aria-label="프리셋 이름">
         <button class="prop-action-btn primary" id="lg-preset-name-ok" style="flex:0 0 52px;margin-top:0">확인</button>
         <button class="prop-action-btn secondary" id="lg-preset-name-cancel" style="flex:0 0 52px;margin-top:0">취소</button>
+      </div>
+      <div class="prop-row">   <!-- ★C8 A(layout_v1.29 · 13077 · 12829) — 태그 줄 정렬 = 블럭 전용 칸 → Component Type 끝 · Layout «Alignment» 걷음 · data-align·배선 무변 -->
+        <span class="prop-label">정렬</span>
+        <div class="prop-align-group">${alignBtn('text', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: align === 'left', attrs: { 'data-align': 'left' } })}${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-align': 'center' } })}${alignBtn('text', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right', attrs: { 'data-align': 'right' } })}</div>   <!-- 표준 128 — 손짠 정렬 단추 셋 → 공용 alignBtn · 그림·data-align 그대로 -->
       </div>`),   /* 표준 128 — 옛 hint «태그를 눌러 색 바꾸기»(R8ⓐ) → 프리셋 고르개 title(안 골랐을 때만) · 안 골랐을 땐 Fill 절이 없다(컨트롤 0 절 금지) */
       /* 표준 Position — 옛 absolute(서브섹션 안 · IAL 아님)일 때만 X/Y = style.left/top(부품 liveXY · id·배선 무변) · 회전 없음 */
       sec('position', (isAbsolute && !floating) ? positionSectionHTML({ prefix: 'lg', posEl: null, xy: false, liveXY: { xId: 'lg-x-number', yId: 'lg-y-number', x: currentX, y: currentY } }) : positionSectionHTML({ prefix: 'lg', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'lg', ialId: 'lg-float-toggle', ialOn: floating, rotCan: false }) }),   // 234 IAL — 흐름에서도 절 + 머리 IAL 단추(흐름 = X/Y disabled · 떠 있음 = 공용 줄 · 옛 절대 꼴만 liveXY)
@@ -105,8 +109,6 @@ function showLabelGroupProperties(block, selectedItem) {
         + layoutSizeRowHTML({ prefix: 'lg-all-h', one: { id: 'lg-all-height-number', label: '전체 높이', icon: 'h', min: 0, max: 120, value: allItemH } })
         + (!selectedItem ? '' : layoutSizeRowHTML({ prefix: 'lg-item-h', one: { id: 'lg-item-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: itemH } }))),
       sec('layout', `
-      <span class="prop-field-label">Alignment</span>
-      <div class="prop-align-group">${alignBtn('text', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', active: align === 'left', attrs: { 'data-align': 'left' } })}${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-align': 'center' } })}${alignBtn('text', 'right', { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right', attrs: { 'data-align': 'right' } })}</div>   <!-- 표준 128 — 손짠 정렬 단추 셋 → 공용 alignBtn · 그림·data-align 그대로 -->
       ${layoutGapSlotHTML({ id: 'lg-gap-number', value: gap, max: 60 })}`),
       /* B1(dev) — 고른 태그가 «모양 변수»를 쓰면 모서리·색 대신 «변수 사용 중 · 끊기 · 바꾸기»(모양 = Appearance) · 색 칸은 끊어야 생긴다 */
       /* A4 Opacity(블럭 · 계약 window.readBlockOpacity) — 태그 모서리·모양 변수는 고른 태그가 있을 때만 */

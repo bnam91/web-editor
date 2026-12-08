@@ -11,7 +11,7 @@ import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-pic
 import { strokeSectionHTML, wireStrokeSection, STROKE_STYLES_SVG, STROKE_POP_WHY } from './_stroke-section.js';
 import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { readLook, writeLook } from '../stroke-look.js';
-import { blockHeaderHTML, escHtml as _esc, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml as _esc } from './_helpers.js';
 import { renderPanel, sec } from './_panel-frame.js';
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 크기칸 + 굵기 select(400·700 · 저장 bold/normal)
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
@@ -26,7 +26,7 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 const readCorners = (...a) => globalThis.cornerRadii?.readCorners(...a) ?? null;
 const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
-import { layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout L3·L4
+import { layoutPadSlotHTML, layoutPadExcludeClipHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout L3·L4
 
 const L = RADIAL_LIMITS;
 
@@ -232,14 +232,10 @@ export function showRadialProperties(block, idx) {
       <button class="prop-btn-full" id="rdl-angle-reset" style="margin-top:4px">각도 처음으로 되돌리기</button>
 ` : ''}`),
       sec('padding', `
-      ${_rdlCanFB ? `
-      <div class="prop-row">
-        ${checkHTML({ id: 'rdl-fullbleed-toggle', label: '패딩 제외', checked: block.dataset.fullBleed === 'true' })}
-      </div>` : ''}
       ${layoutPadSlotHTML({ xId: 'rdl-padx-number', x: st.padX, min: L.padX.min, max: L.padX.max })}
-      ${isDot ? '' : `<div class="prop-row">
-        ${checkHTML({ id: 'rdl-clip-toggle', label: 'Clip content', checked: window.clipsContent?.(block) !== false })}
-      </div>`}`),   // ★327(지디·탑 261201) — 내용 자르기 = Padding 절 맨 아래 «Clip content» · 키 clipContent 그대로 · 칸 마커만(옛 그대로)   // 표준 Layout L3 패딩 슬롯(좌우만 · 슬라이더 걷음 · id·키·범위 무변 · step = 배선 snap)
+      ${layoutPadExcludeClipHTML({   /* C8 A(13320 · layout_v1.7) — 패딩 슬롯 → 패딩 제외 → Clip 차례 · 공용 체크 줄 · id·키 무변 */
+        exclude: _rdlCanFB ? { id: 'rdl-fullbleed-toggle', checked: block.dataset.fullBleed === 'true' } : null,
+        clip: isDot ? null : { id: 'rdl-clip-toggle', checked: window.clipsContent?.(block) !== false } })}`),   // ★327(지디·탑 261201) — 내용 자르기 = Padding 절 맨 아래 «Clip content» · 키 clipContent 그대로 · 칸 마커만(옛 그대로)   // 표준 Layout L3 패딩 슬롯(좌우만 · 슬라이더 걷음 · id·키·범위 무변 · step = 배선 snap)
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'rdl', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: !isDot && st.cellShape === 'round' ? { numberId: 'rdl-cellradius-number', value: st.cellRadius, min: L.cellRadius.min, max: L.cellRadius.max, corners: readCorners(block.dataset, 'cellRadius', st.cellRadius) } : null })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->
 `, { headTools: appearanceHeadToolsHTML({ prefix: 'rdl' }) }),   // A4 — 점 마커도 Opacity(절이 늘 선다 · 모서리·자르기는 칸 마커만 · 옛 그대로)
