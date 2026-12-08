@@ -1,5 +1,5 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, discSecOpen, discSecToggle, disclosureChevronHtml, checkHTML, overlayToggleBtnHTML } from './_helpers.js';
+import { blockHeaderHTML, discSecOpen, discSecToggle, disclosureChevronHtml, overlayToggleBtnHTML } from './_helpers.js';
 import { wireFloatToggle, wireFloatPosition, floatPositionRowHTML, isFloat } from '../overlay-float.js';   // 234 IAL — 공용 꼴(prop-cert 와 같은 길)
 import { renderPanel, sec, expandSection } from './_panel-frame.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
@@ -8,7 +8,7 @@ const _gradOf = (c) => (fillKindOfCss(c) === 'solid' ? '' : c);   // grad 패널
 
 import { gridNumOr } from '../blocks/grid-block.js';   /* ★C 181 — 0 을 살려 읽는 문 하나(렌더러 laurel-block.js 와 같은 함수 · 두 벌 금지) */
 
-import { layoutSlotNumberHTML, layoutGapSlotHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
+import { layoutSlotNumberHTML, layoutGapSlotHTML, layoutPadExcludeClipHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(C2)
 
 function _readCells(block) {
@@ -142,10 +142,7 @@ export function showLaurelProperties(block) {
         xId: cols > 1 ? 'lrl-grid-col-gap-num' : null, x: gridNumOr(parseInt(block.dataset.gridColGap), 32),
         yId: rows > 1 ? 'lrl-grid-row-gap-num' : null, y: gridNumOr(parseInt(block.dataset.gridRowGap), 24) }) : ''}
 `),
-      sec('padding', _lrlCanFB ? `
-      <div class="prop-row">
-        ${checkHTML({ id: 'lrl-fullbleed-toggle', label: '패딩 제외', checked: block.dataset.fullBleed === 'true' })}
-      </div>` : ''),
+      sec('padding', _lrlCanFB ? layoutPadExcludeClipHTML({ exclude: { id: 'lrl-fullbleed-toggle', checked: block.dataset.fullBleed === 'true' } }) : ''),   // C8 A(13320) — 패딩 제외 = 공용 체크 줄(id·키·배선 무변)
       sec('fill', `
       <div data-scope="all" title="잎 색상 · 모든 칸(일괄)"><span class="prop-label" title="잎 색상 · 모든 칸(일괄)">일괄 색상</span>${fillSectionHTML({ prefix: 'lrl-fill', removeWhy: '잎이 안 보이게 되는 길이라 지금은 못 지워요',
         /* 단색일 때만 = 색 칸만 흐림(data-solid-only) — 프리셋 슬롯은 안 흐린다(단색으로 되돌아오는 길) */
