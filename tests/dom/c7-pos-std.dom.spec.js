@@ -12,19 +12,19 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 
 /* 새 섹션에 make 로 블럭 하나 → 고르기(패널). inFrame = 프레임 안에 글 하나 더 */
-async function scene(page, make, cls, { inFrameText = false } = {}) {
+async function scene(page, make, cls, { inFrameText = false, id = 'c7b', show = null } = {}) {
   await page.setViewportSize({ width: 1700, height: 1100 });
   const errs = await bootApp(page);
-  await page.evaluate(async ({ make, cls, inFrameText }) => {
+  await page.evaluate(async ({ make, cls, inFrameText, id, show }) => {
     window.confirm = () => true;
     try { localStorage.removeItem('goditor.rotSlideMode'); } catch (_) {}
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec);
     await (0, eval)('window.' + make);
-    const b = [...sec.querySelectorAll('.' + cls)].pop(); b.id = 'c7b';
+    const b = [...sec.querySelectorAll('.' + cls)].pop(); b.id = id;   // 캔버스 = cvb_ 머리 그대로(updateCanvasBlock 머리 검사 · F7 과 같은 까닭)
     if (inFrameText) { window.deselectAll(); window.selectSection(sec); window._activeFrame = b; await window.addTextBlock('body'); window._activeFrame = null; const t = [...b.querySelectorAll('.text-block')].pop(); if (t) t.id = 'c7in'; }
-    window.deselectAll(); window.selectBlock('c7b'); if (cls === 'frame-block') window.showFrameProperties?.(document.getElementById('c7b')); window.clearHistory?.();
-  }, { make, cls, inFrameText });
+    window.deselectAll(); window.selectBlock(id); if (cls === 'frame-block') window.showFrameProperties?.(document.getElementById(id)); if (show) window[show]?.(document.getElementById(id)); window.clearHistory?.();
+  }, { make, cls, inFrameText, id, show });
   await page.locator('#panel-right .prop-section[data-sec="position"]').first().waitFor({ state: 'attached' });
   return errs;
 }
@@ -189,16 +189,17 @@ for (const [name, make, cls, sec] of [['인용구 Position', 'addQuoteBlock({})'
 const posLoc = (page, s) => page.locator(`#panel-right .prop-section[data-sec="position"] ${s}`);
 const setNum = (page, loc, v) => loc.evaluate((n, v) => { n.value = String(v); n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, v);
 test('P10 캔버스 31 — Position Rotation 숫자 → dataset.rotation·transform · 90° 단추 · 반전 막힘+까닭', async ({ page }) => {
-  const errs = await scene(page, 'addCanvasBlock()', 'canvas-block');
+  /* ★시험 탓 고침(pos 가름 ab0f7bb28): addCanvasBlock() 기본 = Simple Card(회전 줄 원래 0) → 레이어 모드 캔버스(layers[] · showCanvasProperties) */
+  const errs = await scene(page, "addCanvasBlock({ layers: [{ type: 'image', src: '', x: 0, y: 0, w: 300, h: 200 }] })", 'canvas-block', { id: 'cvb_c7b', show: 'showCanvasProperties' });
   const num = posLoc(page, '.prop-rot-row input[type="number"]');
   await expect(num, '★회전 칸 = Position 안').toHaveCount(1);
   await expect(num, '★회전 칸 보이고 씀').toBeEnabled();
   await setNum(page, num, 30);
-  await expect.poll(() => page.evaluate(() => { const b = document.getElementById('c7b'); return [b.dataset.rotation ?? null, getComputedStyle(b).transform !== 'none']; }), { message: '★30 → dataset.rotation 30 · transform 걸림' }).toEqual(['30', true]);
+  await expect.poll(() => page.evaluate(() => { const b = document.getElementById('cvb_c7b'); return [b.dataset.rotation ?? null, getComputedStyle(b).transform !== 'none']; }), { message: '★30 → dataset.rotation 30 · transform 걸림' }).toEqual(['30', true]);
   const r90 = posLoc(page, '.prop-rot-btns button[id$="-rot-90"]');
   await expect(r90, '★90° 단추 씀').toBeEnabled();
   await r90.click();
-  await expect.poll(() => page.evaluate(() => document.getElementById('c7b').dataset.rotation ?? null), { message: '★90° = 120' }).toBe('120');
+  await expect.poll(() => page.evaluate(() => document.getElementById('cvb_c7b').dataset.rotation ?? null), { message: '★90° = 120' }).toBe('120');
   for (const s of ['[id$="-flip-h"]', '[id$="-flip-v"]']) {
     await expect(posLoc(page, s), `★반전 ${s} 막힘`).toBeDisabled();
     expect(await posLoc(page, s).getAttribute('title'), `★반전 ${s} 까닭`).toMatch(/\S/);
@@ -213,13 +214,17 @@ test('P11 코인 스티커 — Position X/Y → 자리 · 범위 밖 막힘(섹�
   await expect(y, '★Y 칸 = Position 안').toHaveCount(1);
   await expect(x, '★X 씀').toBeEnabled();
   const rect = () => page.evaluate(() => { const b = document.getElementById('c7b').getBoundingClientRect(), s = document.getElementById('c7b').closest('.section-block').getBoundingClientRect(); return { l: b.left - s.left, t: b.top - s.top, r: b.right, sr: s.right, b: b.bottom, sb: s.bottom }; });
+  await setNum(page, x, 60);   // 가둠(10% 남김)에 안 걸리는 가운데 쪽에서 잰다(첫 자리 = 끝 근처일 수 있음)
   const r0 = await rect();
-  const x0 = Number(await x.inputValue());
-  await setNum(page, x, x0 + 40);
+  await setNum(page, x, 100);
   const zs = await page.evaluate(() => { const e = document.getElementById('c7b'); return e.getBoundingClientRect().width / (e.offsetWidth || 1); });   // 캔버스 줌(화면 px ↔ 블럭 px)
-  await expect.poll(() => rect().then((r) => Math.round((r.l - r0.l) / zs)), { message: '★X +40 → 그림 +40(블럭 px)' }).toBe(40);
+  await expect.poll(() => page.evaluate(() => document.getElementById('c7b').dataset.x ?? null), { message: '★X 100 → 키 x 100' }).toBe('100');
+  await expect.poll(() => rect().then((r) => Math.abs((r.l - r0.l) / zs - 40) <= 3), { message: '★X +40 → 그림 +40(블럭 px · 줌 반올림 ±3)' }).toBe(true);
   await setNum(page, x, 99999);
-  await expect.poll(() => rect().then((r) => r.r <= r.sr + 1), { message: '★범위 밖 X = 섹션 밖으로 안 나감' }).toBe(true);
+  /* ★시험 탓 고침(pos 가름 · js/sticker-select.js _clampCoinKeep): 범위 밖 = «코인 면적 10% 는 섹션 안에 남김»(섹션 밖 0 아님) */
+  const keep = () => page.evaluate(() => { const b = document.getElementById('c7b').getBoundingClientRect(), s = document.getElementById('c7b').closest('.section-block').getBoundingClientRect(); const w = Math.max(0, Math.min(b.right, s.right) - Math.max(b.left, s.left)), h = Math.max(0, Math.min(b.bottom, s.bottom) - Math.max(b.top, s.top)); return (w * h) / (b.width * b.height || 1); });
+  await expect.poll(keep, { message: '★범위 밖 X = 코인 면적 10% 이상 섹션 안에 남음' }).toBeGreaterThanOrEqual(0.09);
+  expect(await keep(), '[대조] 99999 = 일부는 밖(가둠이 «통째 안»으로 끌어오지 않음)').toBeLessThan(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

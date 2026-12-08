@@ -86,6 +86,8 @@ test('F5 70 섹션 Export — 접힘 = 머리 37 + pb 8 · 펼침 pb 16', async 
   await t.click(); await raf(page);
   await expect(t, '[전제] 펼침').toHaveAttribute('aria-expanded', 'true');
   const b = await ex();
-  expect(b && [b.folded, b.pb], `★펼침 = pb ${PB_OPEN} · 받음 ${JSON.stringify(b)}`).toEqual([false, PB_OPEN]);
+  /* ★시험 탓 고침(pos 가름): 펼친 절 pb = 16 · 단 패널 끝 절이면 옛 «:last-child = space-2» 규칙(13143 줄 아님) → 8 */
+  const last = await page.evaluate((id) => { const s = document.getElementById(id); const vis = [...s.parentElement.children].filter((e) => e.getClientRects().length); return vis[vis.length - 1] === s; }, exId);
+  expect(b && [b.folded, b.pb], `★펼침 = pb ${last ? 8 : PB_OPEN}(끝 절 ${last}) · 받음 ${JSON.stringify(b)}`).toEqual([false, last ? 8 : PB_OPEN]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
