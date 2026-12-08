@@ -1,0 +1,120 @@
+/* frame-grid-9470-admin-gate.dom.spec.js — 13579 ④ 새 그리드 관리자 문(현빈 «관리자 계정에게만 보이는 걸로» · 지디 꼴 A + (나) 고쳐 정함 · 설계 srv ~/Downloads/goditor-newgrid-status/ADMIN-GATE-13579.md) · 시험 = 샤샤 · 고침 = 네갭
+ *   규칙(나): «처음부터 새로 만드는 길만 막음 · 있는 새 그리드를 베끼는 길은 편집 = 안 막음»
+ *   판정 술어 = window.animGifVisible(true, window.__admin?.state?.() ?? null)(feature-flags.js · 쿠폰 문 editor.js _applyAdminEntryGate 와 같은 술어)
+ *   관리자 켬/끔 = window.__admin._forceState({ ok:true, isAdmin:true|false })(C7c block-opacity.dom.spec.js:88 꼴) · 단추 다시 그림 = settings:ready 사건(설계 ⓒ 의 다시 부르는 자리 하나)
+ *   ⌘C/V/D 진짜 키는 하네스가 못 누름 → copySelected / pasteClipboard / duplicateSelected 함수 길(앱 단축키가 부르는 같은 함수)
+ *   AG1 비admin = 툴바 «그리드(새)»(#fp-newgrid-btn) 안 보임(빨강 기대)
+ *   AG2 비admin = addFrameGrid()·addFrameGrid(opts) 둘 다 null · 새 그리드 0 · 이력 길이 그대로 · 거절 토스트 0(빨강 기대)
+ *   AG3 [지킴] admin = 단추 보임 · 진짜 클릭 = 새 그리드 1(9470 그대로)
+ *   AG4 [지킴] 비admin 이 있는 새 그리드 베낌 = ⌘D(duplicateSelected) · ⌘C/V(copySelected/pasteClipboard) · A/B 시안(createVariation) · 템플릿 넣기(insertTemplate) → 새 그리드 그대로 늘어남 · 거절 토스트 0
+ *   AG5 [지킴] admin 이 만든 저장본을 비admin 으로 열기 = 저장 바이트 같음 · ⌘M(범위 합치기) 됨 · 칸 안 글 편집 됨
+ * ⛔고정 대기 0 · 인텔 = 문법만 · 판은 자물쇠(대성) */
+const { test, expect } = require('@playwright/test');
+const { bootApp, waitStableRect } = require('./_root-harness.js');
+
+const frames2 = (page) => page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))).then(() =>
+  Promise.all(document.getElementById('canvas-scaler').getAnimations().map((a) => a.finished.catch(() => null)))));
+const setAdmin = (page, on) => page.evaluate((on) => { window.__admin._forceState({ ok: true, isAdmin: on }); window.dispatchEvent(new Event('settings:ready')); }, on);
+const grids = (page) => page.evaluate(() => document.querySelectorAll('#canvas .frame-block[data-layout="grid"]').length);
+const histLen = (page) => page.evaluate(() => window.getHistoryTip?.().len ?? null);
+const spyToast = (page) => page.evaluate(() => { window.__agToasts = []; if (!window.__agOrig) { window.__agOrig = window.showToast; window.showToast = (m, ...a) => { window.__agToasts.push(String(m)); return window.__agOrig?.(m, ...a); }; } });
+const toasts = (page) => page.evaluate(() => window.__agToasts || []);
+const NG_TOAST = /그리드|관리자|admin/i;
+
+async function boot(page, admin) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page);
+  await setAdmin(page, admin);
+  const sec = await page.evaluate(async () => {
+    window.applyZoom?.(100);
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    await window.addSection(); const s = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(s); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
+    return s.id;
+  });
+  await settle(page);
+  return { errs, sec };
+}
+/* admin 으로 새 그리드 하나 차림(칸 A 글) — 그 뒤 비admin 으로 바꿔 «있는 새 그리드» 꼴 */
+const makeGridAsAdmin = (page, sec) => page.evaluate((sec) => {
+  const S = document.getElementById(sec); window.deselectAll(); window.selectSection(S); window._activeFrame = null;
+  const id = window.addFrameGrid({ cols: 2, rows: 2, colGap: 16, rowGap: 16, cellPad: 8 }); if (!id) return null; const h = document.getElementById(id);
+  const k = [...h.children].find((x) => window.isFrameGridCell(x) && x.dataset.gr === '0' && x.dataset.gc === '0');
+  window.deselectAll(); window.selectSection(S); window._activeFrame = k; window.addTextBlock('body', { content: '칸 A' }); [...k.querySelectorAll('.text-block')].pop().id = 'agA';
+  window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
+  return id;
+}, sec);
+const pickHost = (page, id) => page.evaluate((id) => { const h = document.getElementById(id); window.deselectAll(); h.closest('.section-block')?.classList.add('selected'); h.classList.add('selected'); window._activeFrame = h; }, id);
+
+test('AG1 비admin = 툴바 «그리드(새)» 안 보임', async ({ page }) => {
+  const s = await boot(page, false);
+  const st = await page.evaluate(() => { const b = document.getElementById('fp-newgrid-btn'); return { have: !!b, vis: !!b && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== 'hidden' }; });
+  expect(st, 'AG1 비admin 툴바 새 그리드 단추').toEqual({ have: st.have, vis: false });
+  expect(s.errs).toEqual([]);
+});
+test('AG2 비admin = addFrameGrid() · addFrameGrid(opts) 둘 다 null · 새 그리드 0 · 이력 그대로 · 거절 토스트 0', async ({ page }) => {
+  const s = await boot(page, false); await spyToast(page);
+  const g0 = await grids(page), h0 = await histLen(page);
+  const r = await page.evaluate((sec) => { const S = document.getElementById(sec); window.deselectAll(); window.selectSection(S); window._activeFrame = null;
+    const a = window.addFrameGrid(); window.deselectAll(); window.selectSection(S); const b = window.addFrameGrid({ cols: 2, rows: 1 }); return { a: a ?? null, b: b ?? null }; }, s.sec);
+  expect({ ...r, grids: await grids(page), hist: await histLen(page), toast: (await toasts(page)).filter((t) => NG_TOAST.test(t)) }, 'AG2 비admin 새로 만들기 0').toEqual({ a: null, b: null, grids: g0, hist: h0, toast: [] });
+  expect(s.errs).toEqual([]);
+});
+test('AG3 [지킴] admin = 툴바 단추 보임 · 진짜 클릭 = 새 그리드 1', async ({ page }) => {
+  const s = await boot(page, true);
+  const g0 = await grids(page);
+  const b = await waitStableRect(page, '#fp-newgrid-btn');
+  await page.mouse.click(b.cx, b.cy); await frames2(page);
+  expect(await grids(page), 'AG3 admin 단추 = 새 그리드 1').toBe(g0 + 1);
+  expect(s.errs).toEqual([]);
+});
+test('AG4 [지킴] 비admin 이 있는 새 그리드 베낌(⌘D · ⌘C/V · A/B 시안 · 템플릿 넣기) = 그대로 늘어남 · 거절 토스트 0', async ({ page }) => {
+  const s = await boot(page, true);
+  const host = await makeGridAsAdmin(page, s.sec);
+  expect(host, '[전제] admin 이 새 그리드 만듦').toBeTruthy();
+  const tplHtml = await page.evaluate((sec) => window.serializeSectionClone(document.getElementById(sec)), s.sec);   // 템플릿 본문(그 섹션 직렬화본 · coin-sticker 꼴)
+  await setAdmin(page, false); await spyToast(page);
+  expect(await page.evaluate(() => window.animGifVisible(true, window.__admin?.state?.() ?? null)), '[전제] 지금 비admin').toBe(false);
+  const out = {};
+  let g = await grids(page);
+  await pickHost(page, host); await page.evaluate(() => window.duplicateSelected()); await frames2(page);
+  out.dup = (await grids(page)) - g; g = await grids(page);
+  await pickHost(page, host); await page.evaluate(() => { window.copySelected(); }); await page.evaluate((sec) => { window.deselectAll(); window.selectSection(document.getElementById(sec)); window._activeFrame = null; return window.pasteClipboard(); }, s.sec); await frames2(page);
+  await expect.poll(() => grids(page), { message: 'AG4 ⌘C/V = 새 그리드 +1', timeout: 5000 }).toBe(g + 1);
+  out.paste = (await grids(page)) - g; g = await grids(page);
+  await page.evaluate((sec) => window.createVariation(document.getElementById(sec)), s.sec); await frames2(page);
+  out.variation = (await grids(page)) - g > 0; g = await grids(page);
+  await page.evaluate((html) => { const real = { loadTemplateCanvas: async () => html }; window.electronAPI = new Proxy(real, { get: (t, k) => (k in t ? t[k] : () => Promise.resolve(null)) }); }, tplHtml);
+  await page.evaluate(() => window.insertTemplate({ id: 'tpl_ag', name: 'ag', type: 'section', tags: [] }));
+  await expect.poll(() => grids(page), { message: 'AG4 템플릿 넣기 = 새 그리드 늘어남', timeout: 5000 }).toBeGreaterThan(g);
+  out.template = true;
+  expect({ ...out, toast: (await toasts(page)).filter((t) => NG_TOAST.test(t)) }, 'AG4 비admin 베끼기 = 막지 않음').toEqual({ dup: 1, paste: 1, variation: true, template: true, toast: [] });
+  expect(s.errs).toEqual([]);
+});
+test('AG5 [지킴] admin 저장본을 비admin 으로 열기 = 저장 바이트 같음 · ⌘M 범위 합치기 됨 · 칸 글 편집 됨', async ({ page }) => {
+  const s = await boot(page, true);
+  const host = await makeGridAsAdmin(page, s.sec);
+  expect(host, '[전제] admin 이 새 그리드 만듦').toBeTruthy();
+  const saved = await page.evaluate(() => window.serializeProject());
+  await setAdmin(page, false);
+  const again = await page.evaluate(async (o) => { window.deselectAll(); window._activeFrame = null; document.getElementById('canvas').innerHTML = ''; await window.applyProjectData(JSON.parse(o)); return window.serializeProject(); }, saved);
+  await settle(page);
+  expect(again === saved, 'AG5 비admin 으로 연 뒤 저장 바이트 같음').toBe(true);
+  /* ⌘M — 고른 그리드 칸 빈 곳에서 A→D 끌기(106 꼴) → 진짜 ⌘M */
+  const cell = (r, c) => page.evaluate(({ host, r, c }) => { const k = [...document.getElementById(host).children].find((x) => window.isFrameGridCell(x) && +x.dataset.gr === r && +x.dataset.gc === c); const b = k.getBoundingClientRect(); return { l: b.left, t: b.top }; }, { host, r, c });
+  await page.evaluate((h) => document.getElementById(h).scrollIntoView({ block: 'center', behavior: 'instant' }), host); await settle(page);
+  const B = await cell(0, 1); await page.mouse.click(B.l + 4, B.t + 4); await frames2(page);
+  const A = await cell(0, 0), D = await cell(1, 1);
+  await page.mouse.move(A.l + 4, A.t + 4); await page.mouse.down(); await page.mouse.move(A.l + 12, A.t + 12, { steps: 3 }); await page.mouse.move(D.l + 4, D.t + 4, { steps: 12 }); await frames2(page); await page.mouse.up(); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).querySelectorAll(':scope > .fg-cell-selected').length, host), '[전제] 범위 넷').toBe(4);
+  await page.keyboard.press('Meta+m'); await frames2(page);
+  expect(await page.evaluate((h) => window.readFrameGrid(document.getElementById(h)).cells.length, host), 'AG5 비admin ⌘M = 합침(칸 1)').toBe(1);
+  /* 칸 글 편집 — 글 진짜 더블클릭 → 치기 */
+  await page.keyboard.press('Escape'); await frames2(page);
+  const t = await waitStableRect(page, '#agA');
+  for (let i = 0; i < 3 && !(await page.evaluate(() => !!document.querySelector('#agA.editing'))); i++) { await page.mouse.dblclick(t.cx, t.cy); await frames2(page); }
+  expect(await page.evaluate(() => !!document.querySelector('#agA.editing')), '[전제] 칸 글 편집 들어감').toBe(true);
+  await page.keyboard.press('Meta+a'); await page.keyboard.type('비관리자 고침'); await page.keyboard.press('Escape'); await frames2(page);
+  expect(await page.evaluate(() => (document.querySelector('#agA [class^="tb-"]')?.textContent || '').trim()), 'AG5 비admin 칸 글 편집 됨').toBe('비관리자 고침');
+  expect(s.errs).toEqual([]);
+});
