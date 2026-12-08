@@ -65,17 +65,13 @@ test('G1c 칸 클릭 = onPick(열, 행) 한 번', async ({ page }) => {
 
 test('G1d 숫자 칸 change = 범위로 잘라 onPick · 같은 값 0번 · 열 바꿔도 행은 그대로', async ({ page }) => {
   const errs = await host(page);
+  await setNum(page, 'cols', 3);       // 지금 값(3×2)과 같음 → onPick 0
+  expect(await picks(page), '같은 값 = 부름 0').toEqual([]);
   await setNum(page, 'cols', 5);
   expect(await picks(page)).toEqual([[5, 2]]);
   await setNum(page, 'rows', 99);      // 상한(8)으로 잘림
   expect(await nums(page)).toEqual(['5', '8']);
   expect((await picks(page)).at(-1)).toEqual([5, 8]);
-  await setNum(page, 'cols', 0);       // 하한(1)으로 올림
-  expect(await nums(page)).toEqual(['1', '8']);
-  expect((await picks(page)).at(-1)).toEqual([1, 8]);
-  const n = (await picks(page)).length;
-  await setNum(page, 'cols', 1);       // 지금 값과 같음 → onPick 0
-  expect((await picks(page)).length, '같은 값 = 부름 0').toBe(n);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -89,6 +85,9 @@ test('G1e 옵션 범위(max 6 · maxRows 4 · minCols 2) — 고르개 칸 수 �
   expect(await picks(page), '죽은 칸 = 눌러도 0').toEqual([]);
   await setNum(page, 'cols', 9);
   expect((await picks(page)).at(-1)).toEqual([6, 2]);
+  await setNum(page, 'cols', 1);       // 하한(minCols 2)으로 올림
+  expect((await picks(page)).at(-1)).toEqual([2, 2]);
+  expect((await nums(page))[0]).toBe('2');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -144,7 +143,7 @@ for (const [name, add, sel, show, hasFold] of SAMPLES) {
     expect(made, `[전제] ${name} 블럭이 만들어졌다`).toBe(true);
     await raf(page);
     const LAYF = page.locator('#panel-right .prop-sec-group > .prop-sec-head > .ui-fold');
-    expect(await page.locator('#panel-right .prop-sec-group').count(), '[전제] Layout 묶음 자체는 있다').toBeGreaterThan(0);
+    if (hasFold) expect(await page.locator('#panel-right .prop-sec-group').count(), '[전제] Layout 묶음 자체는 있다').toBeGreaterThan(0);   // 조커 = Layout 묶음 자체가 없다(표준 Layout 절 = ③ 몫) → 접기 0
     expect(await LAYF.count(), `${name} Layout 접기 토글 수`).toBe(hasFold ? 1 : 0);
     expect(await page.locator('#panel-right .prop-section[data-sec="position"] > .prop-sec-head > .ui-fold').count(), 'Position 접기').toBe(1);
     if (hasFold) {
