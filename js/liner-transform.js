@@ -625,6 +625,7 @@ function enhanceLinerPropPanel(block) {
      id lnr-outline-color·-hex·lnr-outline-width · 키 strokeColor·strokeWidth · 배선(아래 read·이력) 무변 — 자리만 */
   if (_lnrStd.stroke) window.placeTextPanelSection?.(propPanel, 'stroke', _lnrStd.stroke({ prefix: 'lnr-outline', widthId: 'lnr-outline-width', noAlign: true, width: cfg.strokeWidth || 0, minWidth: 0, maxWidth: LINER_STROKE_MAX, step: 0.5,
     colorHtml: window.colorFieldHTML({ idPrefix: 'lnr-outline', hex: cfg.strokeColor || '#000000', alpha: false, label: 'Outline color' }) }), { id: 'lnr-stroke-section' });
+  propPanel.querySelector('#lnr-stroke-section [data-field="stroke-width"] .prop-xy-label')?.setAttribute('id', 'lnr-outline-width-scrub');   // ② 덧(S0 c7-stroke-rpqa S3) — 옛 끌기 손잡이 id·동작 지킴(아래 LNR_NUM_IDS 끌기 배선이 이 id 로 잡음 · 표준 굵기 칸 = 아이콘 라벨이 손잡이) · px 글자는 표준 Stroke 꼴 따름
   { propPanel.querySelector('#lnr-typo-slots')?.remove();   // 다시 부를 때 두 벌 안 되게
     /* ★366 갈래 T 라이너 (가)(탑 정함 · 8910 typography_v1.3 typo-liner) — 범위 판(틀이 data-order 꼬리 std 를 찍은 Typography)이면
        같은 두 칸(id·범위·배선 그대로)을 표준 자리에: 글자크기 = Font 줄 굵기 옆(표준 크기 칸 자리) · 자간 = Line Height 옆 LS 열 · 곡선이 못 받는 칸 = 흐림 + 까닭 */
