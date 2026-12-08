@@ -1,0 +1,320 @@
+/* c8b-13540.dom.spec.js — C8b 현빈 13540 빨강(짠 손 = srv-탑-c8b-test · 고칠 손 = srv-탑-c8b-fix · 앱 손 0) · 바탕 9cb66a7b9
+ *   ④ 페이지 Bulk alignment = 받은 시험 셋(063008893 의 3a49e418f · 6e780ad58 · 72d11613b · 9cb66a7b9 빨강 확인) — 여기 새 시험 0
+ *   ① F1 글(04) · F2 섹션 — Fill 머리 토글 = 접기/펴기만(칠·블럭 바이트 무변 · data-fill-hidden 0) · F3 잠시 숨김 = 눈(-eye) 보임·눌림 · ⌘Z 한 번
+ *   ⑨ S1 글(04) · S2 에셋 — Stroke 절 = 처음부터 펼침 · 선 없는 블럭 = 굵기 0 · 머리 토글 = 접기/펴기만 · 0 = 없음 · 새 블럭 stroke 키 0(새 저장 키·기본 선 0)
+ *   ⑩ P1 섹션 Layout 정렬 = 보이는 활성 단추 3(흐린 세로 3 0)
+ * 양성대조 = 각 시험 안 «바꾸면 그림이 바뀜»(눈 → 글자 칠 투명 · 굵기 2 → 선 그려짐) 줄. 기다림 = 값·요소 조건(고정 sleep 0). */
+const { test, expect } = require('@playwright/test');
+const { bootApp } = require('./_root-harness.js');
+const { showComp, rpTab } = require('./_comp-tab.js');
+
+async function scene(page, make, cls, ready) {
+  await page.setViewportSize({ width: 1700, height: 1100 });
+  const errs = await bootApp(page);
+  await page.evaluate(async ({ make, cls }) => {
+    window.confirm = () => true;
+    const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+    const sec = await window.addSection(); sec.id = 'c8s'; window.deselectAll(); window.selectSection(sec);
+    if (make) { await (0, eval)('window.' + make); const b = [...sec.querySelectorAll('.' + cls)].pop(); b.id = 'c8b'; b.scrollIntoView({ block: 'center' }); window.deselectAll(); window.selectBlock('c8b'); }
+    window.clearHistory?.();
+  }, { make, cls });
+  await page.locator(ready || '#panel-right .prop-section[data-sec]').first().waitFor({ state: 'attached' });
+  return errs;
+}
+const vis = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return !e ? 'none' : e.getClientRects().length ? 'vis' : 'hid'; }, sel);
+const html = (page, sel) => page.evaluate((s) => document.querySelector(s).outerHTML, sel);
+const hitOk = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e) return false; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === e || e.contains(h)); }, sel);
+const secBody = (secSel) => `${secSel} > .prop-sec-body`;
+/* 새 블럭 stroke 저장 키 — 블럭과 속의 data-*stroke* 속성 · 인라인 text-stroke(⑨ 새 키·기본 선 0) */
+const strokeKeys = (page) => page.evaluate(() => { const b = document.getElementById('c8b'); const out = [];
+  for (const e of [b, ...b.querySelectorAll('*')]) { for (const a of e.attributes) if (/^data-.*stroke/i.test(a.name)) out.push(a.name); if (/text-stroke/i.test(e.getAttribute('style') || '')) out.push('style:text-stroke'); }
+  return out; });
+const unfocus = (page) => page.evaluate(() => document.activeElement?.blur?.());
+
+/* ── ① Fill 머리 토글 = 접기/펴기만 ─────────────────────────────── */
+const txtInk = (page) => page.evaluate(() => { const e = document.querySelector('#c8b .tb-body'); const cs = getComputedStyle(e); return { color: cs.color, fill: cs.webkitTextFillColor }; });
+
+test('F1 ① 글(04) Fill 머리 토글 = 접기/펴기만 — 칠·블럭 바이트 무변 · data-fill-hidden 0 · 몸 숨김/보임', async ({ page }) => {
+  const errs = await scene(page, "addTextBlock('body')", 'text-block', '#txt-fill-toggle');
+  const S = '#panel-right .prop-section[data-sec="fill"]';
+  const b0 = await html(page, '#c8b'), ink0 = await txtInk(page);
+  expect(await vis(page, secBody(S)), '[전제] Fill 몸 처음 보임').toBe('vis');
+  await page.locator('#txt-fill-toggle').click();
+  await expect(page.locator('#txt-fill-toggle'), '접힘 = aria-expanded false').toHaveAttribute('aria-expanded', 'false');
+  await expect.poll(() => vis(page, secBody(S)), { message: '접힘 = 몸 숨음' }).toBe('hid');
+  expect(await page.evaluate(() => document.getElementById('c8b').getAttribute('data-fill-hidden')), '★접기가 칠을 빼지 않음(data-fill-hidden 0 · 현빈 13540)').toBe(null);
+  expect(await txtInk(page), '★접어도 글자 칠 그대로').toEqual(ink0);
+  expect(await html(page, '#c8b'), '★접어도 블럭 바이트 무변').toBe(b0);
+  await page.locator('#txt-fill-toggle').click();
+  await expect(page.locator('#txt-fill-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(() => vis(page, secBody(S)), { message: '펴면 몸 보임' }).toBe('vis');
+  expect(await html(page, '#c8b'), '★펴도 블럭 바이트 무변').toBe(b0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('F2 ① 섹션 Fill 머리 토글 = 접기/펴기만 — 섹션 배경·data-fill-hidden 무변', async ({ page }) => {
+  const errs = await scene(page, null, null, '#sec-fill-toggle');
+  const S = '#panel-right .prop-section[data-sec="fill"]';
+  const bg = () => page.evaluate(() => { const s = document.getElementById('c8s'); const cs = getComputedStyle(s); return { hid: s.getAttribute('data-fill-hidden'), style: s.getAttribute('style'), bg: cs.backgroundColor, img: cs.backgroundImage }; });
+  const s0 = await bg();
+  await page.locator('#sec-fill-toggle').click();
+  await expect(page.locator('#sec-fill-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await expect.poll(() => vis(page, secBody(S)), { message: '접힘 = 몸 숨음' }).toBe('hid');
+  expect(await bg(), '★접어도 섹션 배경·키 그대로(data-fill-hidden 0)').toEqual(s0);
+  await page.locator('#sec-fill-toggle').click();
+  await expect(page.locator('#sec-fill-toggle')).toHaveAttribute('aria-expanded', 'true');
+  expect(await bg(), '★펴도 그대로').toEqual(s0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('F3 ① 글(04) 잠시 숨김 = 눈(#txt-fill-eye) — Design 에서 보임·눌림 · 누르면 글자 칠 숨김 · ⌘Z 한 번에 돌아옴', async ({ page }) => {
+  const errs = await scene(page, "addTextBlock('body')", 'text-block', '#txt-fill-eye');
+  await rpTab(page, 'design');
+  const ink0 = await txtInk(page);
+  expect(ink0.fill, '[전제] 처음 글자 칠 보임').not.toBe('rgba(0, 0, 0, 0)');
+  expect(await vis(page, '#txt-fill-eye'), '★눈 = Design 에서 보임(지금 std-form css 로 숨음)').toBe('vis');
+  expect(await hitOk(page, '#txt-fill-eye'), '★눈 = 눌림(가운데 점 = 눈)').toBe(true);
+  await page.locator('#txt-fill-eye').click();
+  await expect.poll(() => page.evaluate(() => document.getElementById('c8b').getAttribute('data-fill-hidden')), { message: '눈 = 숨김 키' }).toBe('1');
+  await expect.poll(() => txtInk(page).then((i) => i.fill), { message: '양성대조 — 눈 누르면 글자 칠 투명' }).toBe('rgba(0, 0, 0, 0)');
+  await unfocus(page);
+  await page.keyboard.press('Meta+z');
+  await expect.poll(() => page.evaluate(() => document.getElementById('c8b')?.getAttribute('data-fill-hidden') ?? null), { message: '★⌘Z 한 번 = 숨김 풀림' }).toBe(null);
+  await expect.poll(() => txtInk(page), { message: '★⌘Z 한 번 = 칠 돌아옴' }).toEqual(ink0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── ⑨ Stroke = 늘 펼침 · 끔 = 굵기 0 · 토글 = 접기/펴기만 ─────────────────── */
+async function strokeCase(page, { secSel, wSel, drawn, label }) {
+  const fold = page.locator(`[data-fold-for="${secSel.slice(1)}"]`);
+  expect(await strokeKeys(page), `★${label} 새 블럭 = stroke 저장 키 0(새 키·기본 선 0)`).toEqual([]);
+  expect(await vis(page, wSel), `★${label} Stroke 절 처음 펼침 — 굵기 칸 보임(지금 접힘 = 끔)`).toBe('vis');
+  if (await fold.count()) await expect(fold, `★${label} 머리 토글 처음 펼침`).toHaveAttribute('aria-expanded', 'true');
+  expect(await page.locator(wSel).inputValue(), `★${label} 선 없는 블럭 = 굵기 0`).toBe('0');
+  expect(await drawn(page), `[전제] ${label} 선 안 그려짐`).toBe(false);
+  const b0 = await html(page, '#c8b');
+  if (await fold.count()) {
+    await fold.click();
+    await expect(fold).toHaveAttribute('aria-expanded', 'false');
+    await expect.poll(() => vis(page, wSel), { message: `${label} 접힘 = 몸 숨음` }).toBe('hid');
+    expect(await html(page, '#c8b'), `★${label} 접기 = 블럭 바이트 무변(켬/끔 아님)`).toBe(b0);
+    await fold.click();
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    await expect.poll(() => vis(page, wSel)).toBe('vis');
+    expect(await html(page, '#c8b'), `★${label} 펴기 = 블럭 바이트 무변(기본 선 안 생김)`).toBe(b0);
+  }
+  await page.locator(wSel).fill('2'); await page.locator(wSel).dispatchEvent('change');
+  await expect.poll(() => drawn(page), { message: `양성대조 — ${label} 굵기 2 = 선 그려짐` }).toBe(true);
+  await page.locator(wSel).fill('0'); await page.locator(wSel).dispatchEvent('change');
+  await expect.poll(() => drawn(page), { message: `★${label} 굵기 0 = 없음` }).toBe(false);
+  expect(await page.locator(wSel).inputValue(), `★${label} 0 이 칸에 남음(하한에 안 잘림)`).toBe('0');
+  expect(await vis(page, wSel), `★${label} 0 이어도 절 펼침 그대로`).toBe('vis');
+}
+
+test('S1 ⑨ 글(04) Stroke — 늘 펼침 · 굵기 0 · 머리 토글 = 접기/펴기만 · 0 = 없음 · 새 키 0', async ({ page }) => {
+  const errs = await scene(page, "addTextBlock('body')", 'text-block', '#txt-stroke-section');
+  await rpTab(page, 'design');
+  await strokeCase(page, { secSel: '#txt-stroke-section', wSel: '#txt-stroke-w-number', label: '글',
+    drawn: (p) => p.evaluate(() => { const e = document.querySelector('#c8b .tb-body'); const cs = getComputedStyle(e); return (parseFloat(cs.webkitTextStrokeWidth) || 0) > 0 || /url\(/.test(cs.filter || ''); }) });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('S2 ⑨ 에셋 Stroke — 늘 펼침 · 굵기 0 · 머리 토글 = 접기/펴기만 · 0 = 없음 · 새 키 0', async ({ page }) => {
+  const errs = await scene(page, "addAssetBlock('standard')", 'asset-block', '#asset-stroke-section');
+  await rpTab(page, 'design');
+  await strokeCase(page, { secSel: '#asset-stroke-section', wSel: '#asset-stroke-num', label: '에셋',
+    drawn: (p) => p.evaluate(() => (parseFloat(getComputedStyle(document.getElementById('c8b')).borderTopWidth) || 0) > 0) });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── ⑩ 섹션 Layout 정렬 = 활성 3 ───────────────────────────────── */
+test('P1 ⑩ 섹션 Layout 정렬 = 보이는 활성 단추 3 · 흐린 단추 0', async ({ page }) => {
+  const errs = await scene(page, null, null, '#sec-align-left');
+  const r = await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="layout"]');
+    const bs = [...s.querySelectorAll('.prop-align-group button')].filter((b) => b.getClientRects().length);
+    return { on: bs.filter((b) => !b.disabled && b.getAttribute('aria-disabled') !== 'true').map((b) => b.id || b.getAttribute('aria-label')), off: bs.filter((b) => b.disabled || b.getAttribute('aria-disabled') === 'true').length }; });
+  expect(r.on, '[전제] 가로 정렬 셋 살아 있음').toEqual(expect.arrayContaining(['sec-align-left', 'sec-align-center', 'sec-align-right']));
+  expect(r, '★보이는 정렬 단추 = 활성 3 · 흐린 것 0(현빈 13540 ⑩)').toEqual({ on: ['sec-align-left', 'sec-align-center', 'sec-align-right'], off: 0 });
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+
+/* ══ 현빈 13547 — Position 정렬 = 자리만 · IAL(떠 있음) 상태는 절대 안 바꿈(전 블럭) · C7 ③ «흐름 정렬 = _flowToFloat → IAL 켬» 뒤집음 ══
+ *   A1 흐름 블럭(Position 정렬 줄 있는 29 종 · 탐색 실측 9cb66a7b9) — 가로 l·c·r 누름마다: IAL 그대로 끔(data-overlay-block 0 · IAL 단추 안 눌림) · 자리 = 부모(.section-inner 내용 상자) 기준 그 쪽 · ⌘Z 한 번 = 누르기 전 자리
+ *   A2 떠 있는 블럭(같은 종 중 10) — 여섯 l·c·r·t·m·b 누름마다 IAL 그대로 켬 · 자리 = 섹션 패딩 상자 기준 그 쪽 · ⌘Z 한 번
+ *   (icon-text = 흐름 정렬 막힘(탐색 on 0) · frame·grid·banner02·joker·zoom·icon-circle = 흐름 정렬 줄 없음 → 범위 밖)
+ * ══ 현빈 13550 — 흐름 블럭 Position X/Y 칸 = 흐름 그대로 그만큼 밀기(0.9.11 aded4a28a prop-text-wireup-position.js:36~52 · style.left/top + dataset.offsetX/Y · IAL 손 0)
+ *   X1 글·스텝·에셋 — X 40 · Y 20 확정 → IAL 끔 · 같은 부모·차례 · 그려진 자리 = 흐름 자리 + (40,20) · offsetX/Y 40/20 · ⌘Z 한 번 = 되돌림
+ *   X2 저장→열기(serializeProject → applyProjectData) = 밀림·흐름 그대로 · X3 0.9.11 꼴 저장본(흐름 + offsetX/Y 든 글 프레임) = 그 밀림으로 열림 · IAL 끔
+ *   새 저장 키 0(offsetX/Y = 옛 키) */
+const FLOW_ALIGN_TYPES = [["text-body","addTextBlock('body')",'text-block'],["text-h1","addTextBlock('h1')",'text-block'],["label-group","addLabelGroupBlock()",'label-group-block'],["bubble","addSpeechBubbleBlock('left')",'text-block'],["quote","addQuoteBlock()",'quote-block'],["liner","addLinerBlock('arc-up')",'text-block'],["asset","addAssetBlock('standard')",'asset-block'],["iconify","addIconifyBlock('', '', 64)",'icon-block'],["shape-rect","addShapeBlock('rectangle')",'shape-block'],["shape-poly","addShapeBlock('polygon')",'shape-block'],["table","addTableBlock()",'table-block'],["card","addCanvasBlock()",'canvas-block'],["graph","addGraphBlock()",'graph-block'],["divider","addDividerBlock()",'divider-block'],["step","addStepBlock()",'step-block'],["chat","addChatBlock()",'chat-block'],["modal","addModalBlock()",'modal-block'],["coupon","addCouponBlock()",'coupon-block'],["cert","addCertBlock()",'cert-block'],["slides","addSlideBlock()",'slide-block'],["comparison","addComparisonBlock()",'comparison-block'],["laurel","addLaurelBlock()",'laurel-block'],["bridge","addBridgeBlock()",'bridge-block'],["radial","addRadialBlock()",'radial-block'],["infocard","addInfoCardBlock()",'infocard-block'],["innercard","addInnerCardBlock()",'innercard-block'],["qa","addQABlock()",'qa-block'],["mockup","addMockupBlock()",'mockup-block'],["vector","addVectorBlock()",'vector-block']];
+const FLOAT_TYPES = ['text-body', 'quote', 'asset', 'iconify', 'shape-rect', 'table', 'card', 'step', 'modal', 'vector'];
+/* 자리 재기(레이아웃 px = 화면 px ÷ 배율) — ov = 떠 있음 · ialOn = 패널 IAL 단추 눌림 · fl/fr = 흐름 부모(.section-inner 내용 상자) 기준 왼·오 틈 · pl/pr/pt/pb = 떠 있는 자리 요소의 섹션 패딩 상자 기준 틈
+ *   x/y = 섹션 기준 블럭 왼·위 · ox/oy = 블럭~섹션 사이 offsetX/Y 가진 첫 요소 값 · chain = 블럭→섹션 부모·차례 길(흐름 그대로 재기) */
+const geo = (page) => page.evaluate(() => {
+  const b = document.getElementById('c8b'); if (!b) return null;
+  const sec = b.closest('.section-block'), inner = b.closest('.section-inner') || sec, z = sec.getBoundingClientRect().width / sec.offsetWidth;
+  const p = b.closest('[data-overlay-block="true"]') || b;
+  const ial = document.querySelector('#panel-right .prop-chain-btn--overlay');
+  const ir = inner.getBoundingClientRect(), ics = getComputedStyle(inner);
+  const cl = ir.left + (parseFloat(ics.paddingLeft) + parseFloat(ics.borderLeftWidth)) * z, cr = ir.right - (parseFloat(ics.paddingRight) + parseFloat(ics.borderRightWidth)) * z;
+  const s = sec.getBoundingClientRect(), sl = s.left + sec.clientLeft * z, st = s.top + sec.clientTop * z, sr = sl + sec.clientWidth * z, sb = st + sec.clientHeight * z;
+  const r = b.getBoundingClientRect(), q = p.getBoundingClientRect();
+  const anc = []; for (let e = b; e && e !== sec; e = e.parentElement) anc.push(e);
+  const car = anc.find((e) => e.dataset.offsetX !== undefined || e.dataset.offsetY !== undefined);
+  const R = (v) => Math.round(v * 10) / 10;
+  return { ov: p !== b || b.dataset.overlayBlock === 'true', ialOn: ial?.getAttribute('aria-pressed') === 'true',
+    fl: R((r.left - cl) / z), fr: R((cr - r.right) / z), pl: R((q.left - sl) / z), pr: R((sr - q.right) / z), pt: R((q.top - st) / z), pb: R((sb - q.bottom) / z),
+    x: R((r.left - s.left) / z), y: R((r.top - s.top) / z), ox: car?.dataset.offsetX ?? null, oy: car?.dataset.offsetY ?? null,
+    chain: anc.map((e) => `${e.tagName}.${(e.className || '').toString().split(' ')[0]}:${[...e.parentElement.children].indexOf(e)}`).join('<') };
+});
+const near = (a, b, t = 2) => Math.abs(a - b) <= t;
+const flowOk = (g, k) => g.fl + g.fr <= 2 || (k === 'l' ? near(g.fl, 0) : k === 'r' ? near(g.fr, 0) : near(g.fl, g.fr));   // 부모보다 넓거나 꽉 찬 블럭(에셋 풀폭 fl=fr=-32 실측) = 옮길 틈 없음 → 어느 쪽이든 그 자리
+const floatOk = (g, k) => ({ l: near(g.pl, 0), r: near(g.pr, 0), c: near(g.pl, g.pr), t: near(g.pt, 0), b: near(g.pb, 0), m: near(g.pt, g.pb) })[k];
+const alignBtnOf = (page, row, k) => page.locator(`#panel-right .prop-section[data-sec="position"] [data-float-align-row${row}] [data-float-align="${k}"]`).first();
+const cmdZ = async (page) => { await unfocus(page); await page.keyboard.press('Meta+z'); };
+
+for (const [name, make, cls] of FLOW_ALIGN_TYPES) {
+  test(`A1 13547 ${name} 흐름 — Position 정렬 l·c·r = 부모 기준 자리만 · IAL 그대로 끔 · ⌘Z 한 번`, async ({ page }) => {
+    const errs = await scene(page, make, cls, '#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"]');
+    for (const k of ['r', 'c', 'l']) {
+      const g0 = await geo(page);
+      expect([g0.ov, g0.ialOn], `[전제] ${k} 앞 흐름(IAL 끔)`).toEqual([false, false]);
+      await expect(alignBtnOf(page, '^="flow"', k), `[전제] 흐름 정렬 ${k} 산 단추`).toBeEnabled();
+      await alignBtnOf(page, '^="flow"', k).click();
+      await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, ialOn: g.ialOn, at: flowOk(g, k), fl: g.fl, fr: g.fr }; }, { message: `★${name} ${k} 누름 = IAL 그대로 끔 + 부모 기준 ${k} 자리(13547)` }).toEqual(expect.objectContaining({ ov: false, ialOn: false, at: true }));
+      if (near((await geo(page)).x, g0.x, 1)) continue;   // 이미 그 자리 = 바뀐 것 없음 → 이력 칸 없음(⌘Z 가 앞 칸을 되돌림) · ⌘Z 는 바뀐 누름만
+      await cmdZ(page);
+      await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, x: near(g.x, g0.x, 1) }; }, { message: `★${name} ${k} ⌘Z 한 번 = 누르기 전 자리(${g0.x})` }).toEqual({ ov: false, x: true });
+    }
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+for (const [name, make, cls] of FLOW_ALIGN_TYPES.filter(([n]) => FLOAT_TYPES.includes(n))) {
+  test(`A2 13547 ${name} 떠 있음 — Position 정렬 여섯 = 자리만 · IAL 그대로 켬 · ⌘Z 한 번`, async ({ page }) => {
+    const errs = await scene(page, make, cls, '#panel-right .prop-chain-btn--overlay');
+    await page.locator('#panel-right .prop-chain-btn--overlay').first().click();
+    await expect.poll(() => geo(page).then((g) => g.ov), { message: '[전제] IAL 켬 = 떠 있음' }).toBe(true);
+    await page.locator('#panel-right [data-float-align-row="parent"]').first().waitFor({ state: 'visible' });
+    for (const k of ['r', 'b', 'c', 'm', 'l', 't']) {
+      const g0 = await geo(page);
+      await alignBtnOf(page, '="parent"', k).click();
+      await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, at: floatOk(g, k), pl: g.pl, pr: g.pr, pt: g.pt, pb: g.pb }; }, { message: `★${name} ${k} 누름 = IAL 그대로 켬 + 섹션 기준 ${k} 자리` }).toEqual(expect.objectContaining({ ov: true, at: true }));
+      { const g = await geo(page); if (near(g.x, g0.x, 1) && near(g.y, g0.y, 1)) continue; }   // 바뀐 것 없음 = 이력 칸 없음 → ⌘Z 는 IAL 켬 칸을 되돌린다(시험 탓 · 1판 실측) · 바뀐 누름만
+      await cmdZ(page);
+      await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, x: near(g.x, g0.x, 1), y: near(g.y, g0.y, 1) }; }, { message: `★${name} ${k} ⌘Z 한 번 = 누르기 전 자리 · 떠 있음 그대로` }).toEqual({ ov: true, x: true, y: true });
+    }
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+/* ── 13550 X/Y 칸 = 흐름 그대로 밀기 ── */
+const XY_TYPES = [['글 body', "addTextBlock('body')", 'text-block', 'txt'], ['스텝', 'addStepBlock()', 'step-block', 'stb'], ['에셋', "addAssetBlock('standard')", 'asset-block', 'asset']];
+const setXY = async (page, p, x, y) => { for (const [ax, v] of [['x', x], ['y', y]]) { const n = page.locator(`#${p}-${ax}-number`); await n.fill(String(v)); await n.press('Enter'); } };
+for (const [name, make, cls, p] of XY_TYPES) {
+  test(`X1 13550 ${name} 흐름 — X 40 · Y 20 = 흐름 그대로 (40,20) 밀림 · offsetX/Y · IAL 끔 · ⌘Z 한 번`, async ({ page }) => {
+    const errs = await scene(page, make, cls, `#${p}-x-number`);
+    const g0 = await geo(page);
+    expect([g0.ov, g0.ialOn], '[전제] 흐름(IAL 끔)').toEqual([false, false]);
+    await expect(page.locator(`#${p}-x-number`), '[전제] X 칸 씀').toBeEnabled();
+    const n0 = await page.evaluate(() => document.querySelectorAll('#c8s [data-overlay-block="true"]').length);
+    /* pos 덧(탑): 이미 relative/absolute 인 요소엔 새 인라인 position 을 안 씀(static 인 것만 relative) — 블럭→섹션 길의 인라인 position 표 */
+    const posTbl = () => page.evaluate(() => { const b = document.getElementById('c8b'), sec = b.closest('.section-block'); const o = []; for (let e = b; e && e !== sec; e = e.parentElement) o.push([e.style.position, getComputedStyle(e).position]); return o; });
+    const pt0 = await posTbl();
+    await setXY(page, p, 40, 20);
+    await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, ialOn: g.ialOn, ox: g.ox, oy: g.oy, dx: Math.round(g.x - g0.x), dy: Math.round(g.y - g0.y), chain: g.chain === g0.chain }; },
+      { message: `★${name} X/Y = IAL 끔 · 같은 부모·차례 · 흐름 자리 + (40,20) · offsetX/Y 40/20(13550)` }).toEqual({ ov: false, ialOn: false, ox: '40', oy: '20', dx: 40, dy: 20, chain: true });
+    expect(await page.evaluate(() => document.querySelectorAll('#c8s [data-overlay-block="true"]').length), '★떠 있는 블럭 수 무변').toBe(n0);
+    const pt1 = await posTbl();
+    expect(pt0.map((v, i) => (v[1] !== 'static' ? pt1[i]?.[0] : v[0])), '★이미 static 아닌 요소 = 인라인 position 무변(새로 안 씀)').toEqual(pt0.map((v) => v[0]));
+    await cmdZ(page);
+    await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, dx: Math.round(g.x - g0.x), dy: Math.round(g.y - g0.y) }; }, { message: `★${name} ⌘Z 한 번 = 흐름 자리(두 칸 = 한 걸음씩이면 Y 만 되돌아 빨강)` }).toEqual({ ov: false, dx: 0, dy: 0 });
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}
+
+/* 저장 → 새로 띄움 → 열기 · 다시 잰 자리를 흐름 자리(g0)와 맞댐 */
+async function reopen(page) {
+  const snap = await page.evaluate(() => window.serializeProject());
+  const errs = await bootApp(page);
+  await page.evaluate((d) => window.applyProjectData(JSON.parse(d)), snap);
+  await page.locator('#c8b').waitFor({ state: 'attached' });
+  return { errs, snap };
+}
+test('X2 13550 글 body — X/Y 밀림 저장→열기 = 밀림·흐름 그대로', async ({ page }) => {
+  const errs = await scene(page, "addTextBlock('body')", 'text-block', '#txt-x-number');
+  const g0 = await geo(page);
+  await setXY(page, 'txt', 40, 20);
+  await expect.poll(() => geo(page).then((g) => [g.ov, g.ox, g.oy]), { message: '★X/Y 확정 = 흐름 그대로 밀림 40/20(13550 · 지금 = IAL 켬)' }).toEqual([false, '40', '20']);
+  const { errs: e2 } = await reopen(page);
+  await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, ox: g.ox, oy: g.oy, dx: Math.round(g.x - g0.x), dy: Math.round(g.y - g0.y), chain: g.chain === g0.chain }; },
+    { message: '★다시 열어도 흐름 + (40,20) 밀림' }).toEqual({ ov: false, ox: '40', oy: '20', dx: 40, dy: 20, chain: true });
+  expect([...errs, ...e2], errs.join(' | ')).toEqual([]);
+});
+
+test('X3 13550 0.9.11 꼴 저장본(흐름 글 프레임 + style left/top + offsetX/Y) = 그 밀림으로 열림 · IAL 끔', async ({ page }) => {
+  const errs = await scene(page, "addTextBlock('body')", 'text-block', '#txt-x-number');
+  const g0 = await geo(page);
+  /* 0.9.11 aded4a28a prop-text-wireup-position.js:36~52 이 쓰던 그대로(글 프레임 있으면 그것 · 없으면 글 블럭) */
+  await page.evaluate(() => { const tb = document.getElementById('c8b'); const el = tb.closest('.frame-block[data-text-frame="true"]') || tb;
+    el.style.left = '40px'; el.dataset.offsetX = '40'; el.style.top = '20px'; el.dataset.offsetY = '20'; });
+  const { errs: e2 } = await reopen(page);
+  await page.evaluate(() => { window.deselectAll(); window.selectBlock('c8b'); });
+  await page.locator('#panel-right .prop-chain-btn--overlay').first().waitFor({ state: 'attached' });
+  await expect.poll(async () => { const g = await geo(page); return { ov: g.ov, ialOn: g.ialOn, ox: g.ox, oy: g.oy, dx: Math.round(g.x - g0.x), dy: Math.round(g.y - g0.y) }; },
+    { message: '★옛 저장본 = 흐름(IAL 끔) + (40,20) 밀림 그대로' }).toEqual({ ov: false, ialOn: false, ox: '40', oy: '20', dx: 40, dy: 20 });
+  await expect(page.locator('#txt-x-number'), '★패널 X = 40').toHaveValue('40');
+  await expect(page.locator('#txt-y-number'), '★패널 Y = 20').toHaveValue('20');
+  expect([...errs, ...e2], errs.join(' | ')).toEqual([]);
+});
+
+/* ══ 현빈 13540 ②③⑤ — 라이너(13 · addLinerBlock('arc-up') — addTextBlock('liner') 길은 없음 · 탐색) · 인용구(12 · addQuoteBlock()) ══
+ *   R2 ② 라이너 Design 에 Stroke 절(굵기 바꾸면 곡선 글자 외곽선 그려짐) · Component(Curve) 엔 외곽선 칸 0
+ *   R3 ③ 라이너 Curve Radius = input[type=range](공용 슬라이더 .prop-slider) · Design 숨음 / Component 보임·눌림 · 바꾸면 곡선 path 바뀜
+ *   R5 ⑤ 인용구 부호 색 = Component(Marks) · Fill 엔 없음 · Design 숨음 / Component 보임·눌림 · 바꾸면 부호 색 바뀜 */
+const lnrStroke = (page) => page.evaluate(() => { const t = document.querySelector('#c8b svg.lnr-svg text'); return t ? (parseFloat(t.getAttribute('stroke-width')) || 0) : -1; });
+const lnrPath = (page) => page.evaluate(() => document.querySelector('#c8b svg.lnr-svg path')?.getAttribute('d') || '');
+
+test('R2 ② 라이너 — Design 에 Stroke 절(굵기 → 외곽선) · Component Curve 엔 외곽선 칸 0', async ({ page }) => {
+  const errs = await scene(page, "addLinerBlock('arc-up')", 'liner-block', '#liner-controls-section');
+  await rpTab(page, 'design');
+  const S = '#panel-right .prop-section[data-sec="stroke"]';
+  expect(await vis(page, S), '★Design 에 Stroke 절 보임(지금 isLiner = 빈 절)').toBe('vis');
+  const w = page.locator(`${S} input[type="number"]`).first();
+  await expect(w, '★Stroke 절 굵기 칸 보임').toBeVisible();
+  expect(await lnrStroke(page), '[전제] 처음 외곽선 0').toBe(0);
+  await w.fill('3'); await w.press('Enter');
+  await expect.poll(() => lnrStroke(page), { message: '양성대조 — Stroke 굵기 3 = 곡선 글자 외곽선 3' }).toBe(3);
+  expect(await page.evaluate(() => [...document.querySelectorAll('#liner-controls-section [id^="lnr-outline"], #liner-controls-section [title*="외곽선"]')].map((e) => e.id || e.title)), '★Component(Curve) 에 외곽선 칸 0').toEqual([]);
+  expect(await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec="special"] .prop-label')].map((l) => l.textContent.trim()).filter((t) => /outline|stroke/i.test(t))), '★Component 에 Outline/Stroke 이름 0').toEqual([]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('R3 ③ 라이너 Curve Radius = 공용 슬라이더(input[type=range]) · Component 보임·눌림 · 바꾸면 곡선 바뀜', async ({ page }) => {
+  const errs = await scene(page, "addLinerBlock('arc-up')", 'liner-block', '#liner-controls-section');
+  await rpTab(page, 'design');
+  const R = '#liner-controls-section input[type="range"][id*="radius"]';
+  expect(await page.locator(R).count(), '★Radius 슬라이더 = input[type=range](지금 #lnr-radius = number)').toBe(1);
+  expect(await page.locator(R).evaluate((e) => e.classList.contains('prop-slider')), '★공용 슬라이더 꼴(.prop-slider)').toBe(true);
+  await showComp(page, R, { what: 'Curve Radius 슬라이더' });
+  const d0 = await lnrPath(page);
+  expect(d0, '[전제] 곡선 path').not.toBe('');
+  await page.locator(R).evaluate((e) => { e.value = String(Math.min(+e.max || 400, 200)); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect.poll(() => lnrPath(page), { message: '★Radius 바꾸면 곡선 path 바뀜' }).not.toBe(d0);
+  await expect.poll(() => page.evaluate(() => JSON.parse(document.getElementById('c8b').dataset.liner || '{}').radius ?? null), { message: '★저장 키 = 옛 liner.radius(새 키 0)' }).toBeGreaterThan(0);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+test('R5 ⑤ 인용구 부호 색 = Component(Marks) · Fill 엔 없음 · 바꾸면 부호 색 바뀜', async ({ page }) => {
+  const errs = await scene(page, 'addQuoteBlock()', 'quote-block', '#qt-markcol-hex');
+  await rpTab(page, 'design');
+  const where = await page.evaluate(() => { const n = document.getElementById('qt-markcol-hex'); const s = n.closest('.prop-section[data-sec]'); return { sec: s?.dataset.sec ?? null, inFill: !!n.closest('.prop-section[data-sec="fill"]'), marks: !!n.closest('#qt-marks-section') }; });
+  expect(where, '★부호 색 = Component Marks 절(지금 Fill 슬롯)').toEqual({ sec: 'special', inFill: false, marks: true });
+  await showComp(page, '#qt-markcol-hex', { what: '부호 색(Marks)' });
+  const mark = () => page.evaluate(() => getComputedStyle(document.querySelector('#c8b .tb-qt-mark')).color);
+  expect(await mark(), '[전제] 처음 부호 색 ≠ 바꿀 색').not.toBe('rgb(204, 34, 68)');
+  await page.evaluate(() => { const n = document.getElementById('qt-markcol-hex'); n.value = '#cc2244'; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); n.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  await expect.poll(mark, { message: '★부호 색 → 부호 computed' }).toBe('rgb(204, 34, 68)');
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
