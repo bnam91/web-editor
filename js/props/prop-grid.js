@@ -2750,6 +2750,18 @@ function _grdFoldHeadHtml(id, name, value, open) {
         <button type="button" class="prop-chain-btn" id="${id}" data-part="end-slot" aria-expanded="${open}" title="${open ? '접기' : '펼치기'}">${open ? _GRD_FOLD_UP : _GRD_FOLD_DN}</button>
       </div>`;
 }
+/* ★② D7(대성 0914 · 현빈 13671 «그리드 피커의 부품» · PART-grid-picker-13671.md) — 칸 수 고르기 머리 = 8910 grid-v1 «Grid picker» 부품 꼴
+ *  [Grid picker 열 □ | ​ 행 □ | 접기 end-slot] · 접기 단추 = 옛 #grd-size-toggle(같은 바이트 쉐브론 · _grdWireFold 그대로) · 몸 = 옛 #grd-size-body · 피커 = 옛 #grd-grid-picker
+ *  열/행 두 칸(#grd-cols-number · #grd-rows-number 새) = 피커와 같은 _pick 콜백 · 옛 «열 N, 행 M» 값 글·hover «c × r» 걷음(두 칸이 지금 값) */
+function _grdPickerHeadHtml(nCols, nRows, open) {
+  const num = (id, lbl, v, min, max) => `<div class="prop-icon-input" data-part="number"><span class="prop-xy-label">${lbl}</span><input type="number" class="prop-number" id="${id}" min="${min}" max="${max}" step="1" value="${v}" aria-label="${lbl}"></div>`;
+  return `
+      <div class="ui-layout" data-part="layout"><div class="ui-s2-main prop-row">
+        <div class="ui-s2-cell"><span>Grid picker</span>${num('grd-cols-number', '열', nCols, MIN_COLS, MAX_COLS)}</div>
+        <div class="ui-s2-cell"><span>&#8203;</span>${num('grd-rows-number', '행', nRows, MIN_ROWS, MAX_ROWS)}</div>
+        <button type="button" class="prop-chain-btn" id="grd-size-toggle" data-part="end-slot" aria-expanded="${open}" title="${open ? '접기' : '펼치기'}">${open ? _GRD_FOLD_UP : _GRD_FOLD_DN}</button>
+      </div></div>`;
+}
 function _grdWireFold(block, key, btnId, bodyId) {
   const btn = document.getElementById(btnId), body = document.getElementById(bodyId);
   btn?.addEventListener('click', () => {
@@ -4198,15 +4210,15 @@ export function showGridProperties(block, addrArg) {
       </div>`),
       sec('position', _pad3.position, { headTools: _pad3.positionHead }),
       /* ★344(현빈 11612 · 지디 261205) — Layout 맨 위 = 그리드 피커(size 파트 첫 줄 · 그 아래 Width 한 줄) · 343 머리 = [Grid picker · 열 N, 행 M · 접기 토글] · 몸에 열/행 다시 안 나옴(옛 #grd-grid-picker-label 걷음) */
-      sec('size', `
+      sec('size', _pad3.size),
+      sec('layout', `
     <div class="prop-section" data-scope="block"${_sizeOpen ? '' : ' style="padding-bottom:0;"'}>
-${_grdFoldHeadHtml('grd-size-toggle', 'Grid picker', `열 ${cols.length}, 행 ${rows.length}`, _sizeOpen)}
+${/* ★② D7·D8 — 피커 = Layout 파트 맨 위(Dimensions → Padding → 피커 → 비율 → 행 높이 → Gap · layout_v1.31 L4) · 머리 = 부품 꼴 */ _grdPickerHeadHtml(cols.length, rows.length, _sizeOpen)}
       <div id="grd-size-body" style="display:${_sizeOpen ? 'block' : 'none'};">
         <div class="grid-picker" id="grd-grid-picker"></div>
 ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이면 잘린 칸 내용은 사라진다 (⌘Z 복원)」·「행 높이는 «최소» — 내용이 크면 늘어난다」 걷음 */ ''}${_flattenRowHtml(rows, cols)}
       </div>
-    </div>${_pad3.size}`),
-      sec('layout', `
+    </div>
       ${_ratioRowHtml(cols)}
       ${_rowHeightHtml(rows, block)}
       ${_gapRowHtml(cols, rows, _colGap, _rowGap)}
@@ -4279,14 +4291,10 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
    *   prop-canvas.js)는 피커를 통째로 복붙해 각자 갖고 있다.
    *   ⇒ 여기 고친 것이 그쪽에 «안 간다». 피커 동작을 바꿀 땐 그 세 곳을 따로 봐야 한다.
    *   (공용화는 별건 — 지금 묶으면 세 블록의 UX 를 동시에 바꾸는 셈이라 발주가 필요하다.) */
-  buildGridPicker(
-    document.getElementById('grd-grid-picker'),
-    /* 343 F4(지디 판정 ①) — 몸 안 «c × r» 라벨 걷음 → hover 미리 글은 머리 값 칸에(«c × r») · 벗어나면(공용 피커가 «—» 를 씀) 지금 값 «열 N, 행 M» 으로 돌림 · 새 칸 0 · 공용 _helpers 무변 */
-    (() => { const v = document.getElementById('grd-size-toggle')?.closest('.prop-row')?.children[1]; if (!v) return null; const now = v.textContent, cur = `${cols.length} × ${rows.length}`; return { set textContent(t) { v.textContent = (t === '—' || t === cur) ? now : t; } }; })(),   // 처음 칠하기(공용 피커가 지금 칸 수를 «c × r» 로 씀)·벗어남(«—») = «열 N, 행 M» 그대로 · 다른 칸 hover 만 «c × r»
-    (nCols, nRows) => {
+  const _pick = (nCols, nRows) => {
       /* ★G15(2026-10-04) — 몸통(데이터 바꾸기·렌더·자동저장·pushHistory)은 grid-block.js gridResizeTo 로 옮겼다.
          캔버스 ＋ 가 «같은 함수»를 지나게 하려고다(⛔두 벌이 되면 피커 결과 ≠ ＋ 결과로 따로 늙는다). */
-      if (!gridResizeTo(block, nCols, nRows)) return;
+      if (!gridResizeTo(block, nCols, nRows)) return false;   // ★② — 거절 = false(열/행 칸이 값 되돌림)
       /* ★거터를 «명시적으로» 걷고 다시 세운다.
        * showGridProperties 끝에도 showGridGutters 가 있지만 피커 경로에서는 그것만으로 안 따라온다 —
        * 실측: 2x1 → 3x3 으로 바꿔도 거터가 col 1개 그대로였다(2초 뒤에도).
@@ -4296,7 +4304,12 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
          (손으로 눌러 보기 전엔 안 보이는 자리 — tests/dom/grid-typo.dom.spec.js D5 가 검사). */
       showGridProperties(block, _curAddr);
       showGridGutters(block);                   // 패널 재생성(칸/행 수가 바뀌면 섹션도 바뀐다)
-    },
+      return true;
+  };   // ★② D7 — 피커·열/행 두 칸이 같은 콜백
+  buildGridPicker(
+    document.getElementById('grd-grid-picker'),
+    null,   /* ★② D7 — 머리 값 글 걷음(열/행 두 칸이 지금 값) · hover 미리보기 = 칸 칠하기로만(_helpers 손 0) */
+    _pick,
     /* ★cur — 「지금 몇 칸인가」를 피커가 «펼치자마자» 그림으로 말하게 한다(2026-09-25).
        절이 기본 접힘이 되면서, 펼친 사람이 맨 먼저 묻는 것이 이것이 됐다.
        ⛔hover 하기 전엔 한 칸도 안 칠해지던 것이 옛 동작이다 — _helpers.js 가 까닭을 적어 뒀다. */
@@ -4317,6 +4330,12 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
     showGridGutters(block);
   });
   _grdWireFold(block, 'size', 'grd-size-toggle', 'grd-size-body');
+  /* ★② D7 — 열/행 두 칸: 범위 자름 → _pick(피커와 같은 길 · 이력 = gridResizeTo 안) · 거절·빈 값 = 지금 값으로 되돌림 */
+  [['grd-cols-number', MIN_COLS, MAX_COLS, cols.length, (v) => _pick(v, rows.length)], ['grd-rows-number', MIN_ROWS, MAX_ROWS, rows.length, (v) => _pick(cols.length, v)]].forEach(([id, lo, hi, now, go]) => {
+    const inp = document.getElementById(id); if (!inp) return;
+    inp.addEventListener('change', () => { const n = Math.round(Number(inp.value)); if (inp.value === '' || !Number.isFinite(n)) { inp.value = now; return; }
+      const v = Math.min(hi, Math.max(lo, n)); inp.value = v; if (v !== now && go(v) === false) inp.value = now; });
+  });
   document.getElementById('grd-nest-outer-btn')?.addEventListener('click', () => grdSelectOuterLine(block));   // ★1109t1A1
   if (_nestHit && !_nestHit.np.includes('/')) {   // ★1109t1A2 — 중첩 열에 줄 추가: 같은 select 배선, 주인만 그 열
     const ci = Number(_nestHit.np.split('.')[0]);
