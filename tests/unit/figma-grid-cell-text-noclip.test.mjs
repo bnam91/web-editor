@@ -3,7 +3,7 @@
  *   칸 안 글 상자는 칸에 꼭 맞게 놓이므로 Figma 에서 글을 늘리면 잘린다(미카사 ①). ⇒ 내보내기가 칸 안 글에 `noClip:true` 를 달고
  *   렌더러는 그 글 상자만 clipsContent:false. ⛔다른 글 상자는 «옛 인자 그대로»(키 0) — 모든 내보내기의 글 모양을 바꾸지 않는다.
  * 자: 진짜 sangpe_to_figma.mjs + 가짜 figma_cmd.mjs(명령 기록) · ⛔실 Figma·REST·토큰 0 (figma-slide-cell-shadow 와 같은 하네스).
- * N1 noClip 글 → 글 상자 create_frame 에 clipsContent:false · N2 [지킴] 보통 글 → 글 상자 인자에 clipsContent 키 없음
+ * N1 noClip 글 → 글 상자 create_frame 에 clipsContent:false · N2 [지킴] 보통 글 → 글 상자 clipsContent:false 명시(C7c 68 정본 · 옛 «키 없음»)
  * 양성대조: 렌더러 고치기 전(455d0daf4)에서 N1 빨강.
  */
 import test from 'node:test';
@@ -41,10 +41,12 @@ test('N1 칸 안 글(noClip) → 글 상자 자르기 끔', () => {
   assert.deepEqual([b.params.x, b.params.y, b.params.width, b.params.height], [12, 12, 167, 58], '자리·크기 = 칸 기준 그대로');
 });
 
-test('N2 [지킴] 보통 글 → 글 상자 인자에 clipsContent 키 없음(옛 그대로)', () => {
+/* ★기대 바뀜(C7c 합친 머리 · 대성 승인 · 네갭 가름 /tmp/nk-c7c-unit5.md N2): C7c 68 FIGMA-TEXT-BOX-CLIP-DEFAULT-01(bbfc46089 «Figma 글 상자 프레임 clipsContent:false 늘 명시»)이 정본
+   — 9470 noClip(칸 글만 false)은 그 위 집합이라 보통 글도 false 명시 · 뜻(보통 글 상자는 안 자른다 = Figma 기본 true 에 안 기댐) 그대로 */
+test('N2 [지킴] 보통 글 → 글 상자 인자 clipsContent:false 명시(C7c 68 정본 · 옛 «키 없음»)', () => {
   const b = box(render([text('t2')]), 't2');
   assert.ok(b);
-  assert.equal(Object.prototype.hasOwnProperty.call(b.params, 'clipsContent'), false);
+  assert.equal(b.params.clipsContent, false);
 });
 
 /* ③d(미카사 재실기 2 · 261124) — 칸 프레임도 자르기 끔. 앱은 칸이 내용만큼 자라(행 track auto/최소 px · 실측: 긴 글 → 칸 715px · scrollH = clientH) 글을 안 자른다.
