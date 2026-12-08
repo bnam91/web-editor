@@ -384,12 +384,13 @@ test('Z2 칸 패널 — 자유/스택 바꾸기 없음 · 칸 머리(R·C · spa
   expect(s.errs).toEqual([]);
 });
 
-test('Z3 오른쪽과 합치기 — 앵커 span 2 · 가려진 칸 빠짐(내용 지움 + 알림) · ⌘Z 한 번 · 풀기 = 빈 칸 다시', async ({ page }) => {
+test('Z3 오른쪽과 합치기 — 앵커 span 2 · 가려진 칸 빠짐(내용 지움 · 알림 0 = 현빈 13613·13617) · ⌘Z 한 번 · 풀기 = 빈 칸 다시', async ({ page }) => {
   const s = await scene(page);
   await panel_(page, s.c0);
   await page.evaluate(() => document.getElementById('ss-gcell-merge-right').click());
   const m = await page.evaluate(({ host, c0 }) => { const h = document.getElementById(host), k = document.getElementById(c0); return { cells: h.querySelectorAll(':scope > [data-grid-cell]').length, span: [k.dataset.grs, k.dataset.gcs], col: k.style.gridColumn, toast: document.body.innerText.includes('내용이 지워졌어요') }; }, s);
-  expect(m).toEqual({ cells: 1, span: ['1', '2'], col: '1 / span 2', toast: true });
+  /* ★기대 바뀜(현빈 확정 13613·13617 · 대성): 새 그리드 합치기 = 엑셀 꼴 · 알림 0(합친 뒤 토스트·경고 0) → toast false · 내용 지움·⌘Z 기대는 그대로 */
+  expect(m).toEqual({ cells: 1, span: ['1', '2'], col: '1 / span 2', toast: false });
   await page.evaluate(() => window.undo());
   expect(await page.evaluate(({ host }) => document.getElementById(host).querySelectorAll(':scope > [data-grid-cell]').length, s), '⌘Z 한 번 = 합치기 전').toBe(2);
   await panel_(page, s.c0);
