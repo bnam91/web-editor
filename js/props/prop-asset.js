@@ -1,7 +1,7 @@
 import { propPanel, state } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor, swatchHex } from './color-picker.js';
 import { strokeSectionHTML, strokeHeadToolsHTML, wireStrokeSection, STROKE_POP_WHY } from './_stroke-section.js';
-import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
+import { fillSectionHTML, fillHeadToolsHTML, checkerToneEndSlotHTML, wireFillSection, setFillKindName, fillLast, fillKindOfCss, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';
 import { hasSides, readSides, writeSides, cssSideWidths, sidesMixed } from '../stroke-look.js';
 import { alignBtn, blockHeaderHTML, animGifBtnHTML, wireAnimGifBtn, checkHTML, wireNumberScrub } from './_helpers.js';
 import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
@@ -92,6 +92,9 @@ export function showAssetProperties(ab) {
 
   // 그레인(필름 노이즈) 덧층은 Effects «Noise» 카드가 다룬다(js/effects-noise.js · 패널을 열기만 해선 안 만든다 — 그 규약 그대로).
 
+  /* C7 ④(현빈 13121 · 13123 · 8910 fill_v1.17) — 0.9.11 «어두운 막»(aded4a28a #asset-overlay-toggle · data-overlay · .asset-overlay) = Fill 머리 접기 토글 옆 엔드슬롯 켬/끔 · 슬라이더 0 · 세기 = css 기본 0.35(저장본 ovOpacity 는 그대로 그림) */
+  const _ovOn = ab.dataset.overlay === 'true';
+  const _ovBtn = `<button type="button" class="prop-chain-btn${_ovOn ? ' active' : ''}" id="asset-overlay-toggle" data-part="end-slot" aria-pressed="${_ovOn}" aria-label="어두운 막" title="어두운 막 — 이미지 위에 어두운 막을 깔기 켬/끔(세기 고정)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/><path d="M1.5 6.5h9v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>`;
   const currentBgColor = ab.dataset.bgColor || '#a0a0a0';
   /* ★t4-15 에셋 체커 톤 — 정본은 이 dataset 하나(섹션 sec.dataset.checkerTone 과 같은 이름 · 다른 요소).
      키가 없으면 라이트 = 지금까지 저장된 프로젝트는 픽셀 동일(마이그레이션 0). ⛔전역 보기설정을 되살리지 마라. */
@@ -127,10 +130,10 @@ export function showAssetProperties(ab) {
            ★입구 조건 없음 — 현빈 「에셋블럭은 최초 추가시에 체크배경으로 두기를 켤 필요가 없지 않아?」(빈 에셋은 늘 체커다).
            ★이미지가 있으면 숨긴다 — 체커가 안 보이니 정할 것이 없다(현빈 QA 자 「불필요한 프롭힌트는 없는지」).
            (옛 라디오 name 함정은 체크박스가 되며 사라졌다 — 1120b A5) -->
-      <div class="ui-fill-slot" data-slot="below" data-slot-kind="checker"><div class="prop-row">
-        <!-- 366 F 라 12354(현빈 MOCK-STD-FILL-CHECKER-UNIFY-01 · 261123 «온/오프 = 체크» 보다 뒤 지시) — 체크 → 28·70 꼴 [체커 | 단추] 줄(prop-frame #ss-bg-empty-box 꼴) · id asset-checker-tone-on·키 그대로(켬 = dataset.checkerTone 'dark' · 끔 = 키 지움) · 글 = 뜻 «체커 어둡게»(대성 ③) · title = 옛 줄 -->
-        <span class="prop-label">체커</span><button type="button" class="prop-action-btn ${_ckTone === 'dark' ? 'primary' : 'secondary'}" id="asset-checker-tone-on" style="flex:1" aria-pressed="${_ckTone === 'dark'}" title="이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.">체커 어둡게</button>
-      </div></div>`}
+      <div class="ui-fill-slot" data-slot="below" data-slot-kind="checker"><div id="asset-bg-empty-box"><div class="prop-row">
+        <!-- C7 ④(현빈 13121 · 8910 fill_v1.17 · 탑 ⓑ) — 섹션·프레임 꼴 [체커 | 체크 배경으로 두기] + 톤 엔드슬롯 · 빈 에셋은 늘 체커 = «두기» 막힘 + 까닭 · 톤 = id asset-checker-tone-on·키 checkerTone 그대로(켬 = 'dark' · 끔 = 키 지움) -->
+        <span class="prop-label">체커</span><button type="button" class="prop-action-btn secondary" id="asset-bg-img-empty" style="flex:1" disabled aria-disabled="true" title="빈 에셋은 늘 체크 배경이에요 — 이미지를 넣으면 사라져요">체크 배경으로 두기</button>${checkerToneEndSlotHTML({ id: 'asset-checker-tone-on', dark: _ckTone === 'dark', title: '이 에셋블럭의 체크무늬만 어둡게 합니다 — 흰 그림이 체커 위에서 보이게. 내보내기에는 체커가 나가지 않습니다.' })}
+      </div></div></div>`}
   `;
   const imageSection = hasImage ? `
       <div class="prop-row">
@@ -241,7 +244,7 @@ export function showAssetProperties(ab) {
              (★2026-10-10 에 ★실제로 ★끊었다 · ★내 명부의 ★「in-template 주석이 ★JS 를 깨뜨렸다」 그 자리) -->
 `, { fold: compTabInScope(ab) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'asset' }), std: true }),   /* 옛 «그레인» 줄 → Effects «Noise» 카드(js/effects-noise.js · 현빈 261123) · 머리 눈 = 표준 Appearance A3 */
       // 옛 「Background」
-      sec('fill', bgSection, { headTools: fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn, std: true, offToggle: true }), std: true }),   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커) · 12777 R6(현빈 12821) = ＋ 대신 접힌 토글 꼴(누름 = :615 adapter.add 그대로)
+      sec('fill', bgSection, { headTools: _ovBtn + fillHeadToolsHTML({ prefix: 'asset-fill', on: fillOn, std: true, offToggle: true }), std: true }),   // 표준 Fill F2-2 — 칠 없음(키 없음 = 체커) · 12777 R6(현빈 12821) = ＋ 대신 접힌 토글 꼴(누름 = :615 adapter.add 그대로)
       // 옛 「Border」
       /* 1120b A2(현빈 261120 「Stroke 절도 text-h1 처럼 [+]」) — 머리 «＋»(켜면 «−») · 몸 줄 = 텍스트 Stroke 와 같은 마크업(strokeSection: 두께 → 색상).
          켬 = strokeWidth > 0(저장 꼴 그대로 · 새 키 0). 위치(내부/외부)는 에셋 테두리에 없어 줄이 없다. */
@@ -626,10 +629,21 @@ export function showAssetProperties(ab) {
     };
     ckOn.addEventListener('click', () => {   // 366 F 라 12354 — 단추 누름(aria-pressed · 켬 = primary · prop-frame 꼴) · 뜻 = 옛 토글 그대로(켬 = dark · 끔 = 키 지움)
       const on = ckOn.getAttribute('aria-pressed') !== 'true';
-      ckOn.setAttribute('aria-pressed', String(on)); ckOn.classList.toggle('primary', on); ckOn.classList.toggle('secondary', !on);
+      ckOn.setAttribute('aria-pressed', String(on)); ckOn.classList.toggle('active', on);
       applyTone(on);
     });
   }
+
+  /* 어두운 막 켬끔 — 0.9.11 배선 그대로(data-overlay 'true'/'false' · 막 요소 없으면 만듦) · 적용 먼저 · pushHistory 나중(push-after) */
+  const ovBtn = document.getElementById('asset-overlay-toggle');
+  ovBtn?.addEventListener('click', () => {
+    const on = ovBtn.getAttribute('aria-pressed') !== 'true';
+    if (on && !ab.querySelector(':scope > .asset-overlay')) { const ov = document.createElement('div'); ov.className = 'asset-overlay'; ab.appendChild(ov); }
+    ab.dataset.overlay = on ? 'true' : 'false';
+    ovBtn.setAttribute('aria-pressed', String(on)); ovBtn.classList.toggle('active', on);
+    window.pushHistory?.(on ? '어두운 막 켬' : '어두운 막 끔');
+    window.scheduleAutoSave?.();
+  });
 
   window.wireFxSection?.(ab, 'asset', () => showAssetProperties(ab));   // ★E1 Effects
 

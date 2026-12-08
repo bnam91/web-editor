@@ -74,6 +74,11 @@ export function fillHeadToolsHTML({ prefix, on, std, addTitle = '칠 더하기',
   return on ? '' : `<button type="button" class="prop-chain-btn prop-sec-add ui-fill-add" id="${prefix}-add" data-part="end-slot"${_fillStdMark(std)}${std === true ? ' aria-expanded="false"' : ''} aria-label="칠 더하기" title="${addTitle}">${PLUS}</button>`;
 }
 
+/** 체커 톤 엔드슬롯(8910 fill_v1.15/1.17 · 현빈 13121 «프레임·섹션·에셋 같게») — [체커 | 단추] 줄 끝 켬끔(켬 = 어둡게 · aria-pressed) · 견본 = 기존 체커 토큰 · 키·배선은 부르는 쪽(checkerTone) */
+export function checkerToneEndSlotHTML({ id, dark, title }) {
+  return `<button type="button" class="prop-chain-btn${dark ? ' active' : ''}" id="${id}" data-part="end-slot" aria-pressed="${!!dark}" aria-label="체커 어둡게" title="${title}"><span aria-hidden="true" style="display:block;width:var(--ui-space-3);height:var(--ui-space-3);border-radius:var(--ui-radius-sm);background-image:repeating-conic-gradient(var(--goya-checker-secbg-a) 0% 25%, var(--goya-checker-secbg-b) 0% 50%);background-size:var(--ui-space-1_5) var(--ui-space-1_5)"></span></button>`;
+}
+
 /** 배선 — ＋ = adapter.add · − = adapter.none(숨김 중이면 숨김 먼저 걷음 — 다시 ＋ 했을 때 숨은 채로 안 남게) · 눈 = adapter.hide(켬/끔 · 줄은 제자리에서 바꿈) · 각 이력 한 칸(commit) · 눈 막힘이면 열림·누름 막음 */
 export function wireFillSection({ prefix, adapter }) {
   if (!adapter) return;
