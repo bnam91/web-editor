@@ -41,8 +41,8 @@ async function scene(page) {
 async function openPanel(page) {
   const xy = await page.evaluate(() => { const e = document.getElementById('abD'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(xy[0], xy[1]); await raf(page);
-  await page.evaluate(() => { if (!document.getElementById('asset-fx-add-btn')) { window.selectBlock?.('abD'); window.showAssetProperties?.(document.getElementById('abD')); } });
-  await page.waitForFunction(() => !!document.getElementById('asset-fx-add-btn'), null, { timeout: 5000 });
+  await page.evaluate(() => { if (!document.getElementById('asset-fx-add')) { window.selectBlock?.('abD'); window.showAssetProperties?.(document.getElementById('abD')); } });
+  await page.waitForFunction(() => !!document.getElementById('asset-fx-add'), null, { timeout: 5000 });   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): Effects 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add
 }
 const st = (page) => page.evaluate(() => { const ab = document.getElementById('abD'), img = ab.querySelector('.asset-img');
   return { on: ab.dataset.decorBlur || null, off: ab.dataset.decorBlurOff || null, redact: ab.dataset.redact || null, filter: getComputedStyle(img).filter }; });
@@ -62,7 +62,7 @@ test('D1 드롭다운 «Layer blur» · 고르기 → blur(8px) · 픽셀 흐려
   const errs = await scene(page);
   const s0 = await sharpPng(page);
   await openPanel(page);
-  const opts = await page.evaluate(() => [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => [o.dataset.fx, o.textContent.trim()]));
+  const opts = await page.evaluate(() => [...(document.getElementById('asset-fx-add')?.options || [])].filter((o) => o.value).map((o) => [o.value, o.textContent.trim()]));
   expect(opts.filter(([v]) => v === 'blur' || v === 'decorblur' || v === 'layerblur'), '★한 항목 «Layer blur»(흐림 = 원본 숨김 끔)').toEqual([['layerblur', 'Layer blur']]); // ★기대 바뀜(표준 Effects «Layer blur» · 탑 워커 261125)
   await addFx(page, 'asset', 'layerblur'); await raf(page);
   const a = await st(page);

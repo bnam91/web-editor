@@ -125,7 +125,7 @@ async function openCmp(page) {
 test('C1 Comparison — Position = 표준(머리 슬라이드 + IAL · positionHeadToolsHTML)', async ({ page }) => {
   const errs = await bootApp(page);
   await openCmp(page);
-  expect(await q(page, '[data-sec="position"] .prop-sec-head #cmp-rot-slide'), '★표준 머리 [슬라이드]').toBe(1);
+  expect(await q(page, '#panel-right #cmp-rot-slide'), '★슬라이드 엔드슬롯 걷음(13121 P2 · position_v1.6)').toBe(0);   // ★기대 바뀜 · 옛 = 머리 [슬라이드] 1
   expect(await q(page, '[data-sec="position"] .prop-sec-head #cmp-float-toggle'), 'IAL id 그대로').toBe(1);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -135,7 +135,8 @@ test('C2 Comparison — Typography = 표준 크기칸 둘 · 슬라이더 0 · �
   const id = await openCmp(page);
   expect(await q(page, '[data-sec="typography"] input[type="range"]'), '슬라이더').toBe(0);
   expect(await q(page, '[data-sec="typography"] #cmp-tfont-size-number'), '★제목 크기칸').toBe(1);
-  expect(await q(page, '[data-sec="typography"] #cmp-rfont-size-number'), '★내용 크기칸').toBe(1);
+  expect(await q(page, '[data-sec="content"] #cmp-rfont-size-number'), '★내용 크기칸 = Component Content(C7 ① 13264·13320 둘째 크기)').toBe(1);   // ★기대 바뀜 · 옛 = typography
+  expect(await q(page, '[data-sec="typography"] #cmp-rfont-size-number'), '★Design Typography 엔 0').toBe(0);
   await setNum(page, '#panel-right #cmp-tfont-size-number', '30');
   expect(await page.evaluate((id) => document.getElementById(id).dataset.titleFont, id)).toBe('30');
   expect(errs, errs.join(' | ')).toEqual([]);

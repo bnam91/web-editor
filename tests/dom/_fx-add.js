@@ -9,8 +9,15 @@ async function addFx(page, P, key) {
     await page.click(`#${P}-fx-menu [data-fx="${key}"]`);
     return;
   }
+  /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): 머리 [+]·메뉴 걷음 → 고르개 #<P>-fx-add = 펼친 Effects 몸 맨 위 — 접혀 있으면 머리 접기 토글을 먼저 누른다(사람 길) */
+  await openFxBody(page, P);
   await page.locator(`#${P}-fx-add`).scrollIntoViewIfNeeded();
   await page.selectOption(`#${P}-fx-add`, key);
+}
+/** Effects 절 몸 펼치기(접힌 경우만 · 머리 접기 토글) — 고르개가 몸 안이라 접힌 채면 안 보인다 */
+async function openFxBody(page, P) {
+  const t = page.locator(`#${P}-fx-section > .prop-sec-head [data-fold-for], #panel-right .prop-section[data-sec="effects"]:has(#${P}-fx-add) > .prop-sec-head [data-fold-for]`).first();
+  if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click();
 }
 /** 지금 «더할 수 있는» 종류 키 목록(메뉴 항목 또는 고르개 option) · 둘 다 없으면 null */
 function fxAddKeys(page, P) {
@@ -30,4 +37,4 @@ function fxAddLabel(page, P, key) {
 }
 /** 패널에 «효과 추가» 입구(단추 또는 고르개)가 있나 */
 const FX_ADD_SEL = (P) => `#${P}-fx-add-btn, #${P}-fx-add`;
-module.exports = { addFx, fxAddKeys, fxAddLabel, FX_ADD_SEL };
+module.exports = { addFx, fxAddKeys, fxAddLabel, FX_ADD_SEL, openFxBody };

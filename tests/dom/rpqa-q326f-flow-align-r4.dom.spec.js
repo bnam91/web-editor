@@ -74,7 +74,7 @@ test('W2 ② 폭 꽉 찬 글 — 정렬 칸 막힘 + 까닭 · ⌥D(진짜 키) 
   await page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const key = (await place(page)).key;
   expect({ dis: u.dis, title: u.title, key, same: (await s()) === before })
-    .toEqual({ dis: 3, title: '폭이 꽉 차 자리를 옮길 수 없어요 — 폭을 줄이면 정렬돼요', key: null, same: true });
+    .toEqual({ dis: 0, title: '왼쪽 — 섹션(부모) 기준으로 맞춤 · 하나만 골랐을 때', key: null, same: true });   // ★기대 바뀜(C7 ③ · 탑 줄 거리 ③ «흐름 안 정렬 가로 3 · disabled 0» · 현빈 13320 · pos «꽉 참 글 = 산 단추»): 꽉 찬 글도 막힘 0(옛 막힘+까닭 걷힘) · ⌥D 키 0·바이트 같음 그대로
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

@@ -26,7 +26,7 @@ async function scene(page, { image = true, grain = null } = {}) {
   await page.evaluate(() => { window.selectBlock?.('abN'); window.showAssetProperties(document.getElementById('abN')); });
   return errs;
 }
-const opts = (page) => page.evaluate(() => [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => o.dataset.fx).filter(Boolean));
+const opts = (page) => page.evaluate(() => [...document.querySelectorAll('#asset-fx-add option[value]:not([value=""])')].map((o) => o.value).filter(Boolean));
 const layer = (page) => page.evaluate(() => { const g = document.querySelector('#abN > .asset-grain'); return g ? { v: g.dataset.grainIntensity ?? null, off: g.dataset.grainOff ?? null, op: g.style.opacity } : null; });
 
 test('N1 그림 든 에셋 — 그림자 다음 Noise · 옛 줄 없음 · 카드 세기 30', async ({ page }) => {

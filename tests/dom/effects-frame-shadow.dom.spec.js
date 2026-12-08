@@ -58,9 +58,9 @@ async function setup(page) {
 
 /** 그 패널의 «추가 목록» — 머리 option 과 고를 수 있는 효과들. */
 const addList = (page, P) => page.evaluate((P) => {
-  const a = document.getElementById(`${P}-fx-menu`);   // ★기대 바뀜(332 · 탑 261201): 옛 «효과 추가…» select → 머리 ＋ 종류 메뉴
+  const a = document.getElementById(`${P}-fx-add`);   // ★기대 바뀜(332 · 탑 261201): 옛 «효과 추가…» select → 머리 ＋ 종류 메뉴
   if (!a) return null;
-  return { opts: [...a.querySelectorAll('[data-fx]')].map((o) => o.dataset.fx) };
+  return { opts: [...a.options].filter((o) => o.value).map((o) => o.value) };   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): 머리 [+]·메뉴 → 펼친 몸 맨 위 고르개 #P-fx-add
 }, P);
 const cards = (page, P) => page.evaluate((P) => [...document.querySelectorAll(`#${P}-fx-list .prop-cell-card`)].map((e) => e.dataset.fxType), P);
 

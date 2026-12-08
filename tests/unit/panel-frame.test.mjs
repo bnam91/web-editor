@@ -266,8 +266,8 @@ test('F12 소유 규칙 ownerOf/controlIdent — 컨트롤 식별 → 있어야 
     'stk-t-sh-num': 'effects', 'stk-t-sh-c-color color': 'effects',
     'stk-t-fill-color color': 'fill', 'stk-color color': 'fill', 'stk-x': 'position',   // ★함정: 첫 단어 stk(스티커 접두)는 stroke 가 아니다
     /* U0c ① 글 부위 단어 바로 뒤 size = 글자 크기 · 표 글자 크기는 id 줄기 · 그냥 블록 size-w/h 는 Size */
-    'stb-title-size-slider': 'typography', 'stb-desc-size-number': 'typography', 'chb-typo-size-number': 'typography',
-    'tbl-header-size-slider': 'typography', 'grb-pct-size-number': 'typography', 'cpn-slot-size-slider': 'typography',
+    'stb-title-size-slider': 'typography', 'stb-desc-size-number': 'content' /* ★기대 바뀜(C7 13320 · 13073 T1 둘째 크기 = Component Content · 6c7ecad10 · comp3 61db2ed03 표) · 옛 typography */, 'chb-typo-size-number': 'typography',
+    'tbl-header-size-slider': 'special:Column Colors' /* ★기대 바뀜(C7 13320 · 2dea6bdaa · comp3 61db2ed03 표) · 옛 typography */, 'grb-pct-size-number': 'content' /* ★기대 바뀜(C7 13320 · c638f8012 · comp3 61db2ed03 표) · 옛 typography */, 'cpn-slot-size-slider': 'typography',
     'tbl-size-slider': 'typography', 'tbl-size-number': 'typography', 'stb-size-w': 'size', 'mck-size-h': 'size', 'tbl-sizer-w': null,   // 줄기 tbl-size 는 「tbl-size」·「tbl-size-」만 — tbl-sizer 는 아니다
     'stb-title-gap-size': 'size',   // title 바로 뒤가 size 가 아니다(인접 규칙)
     /* U0c ⑪ 공용 Typography 빌더(_typo-section)의 글자 크기 칸 — 접두만 다르고 typo-size 꼴 하나 ⇒ 같은 규칙(그리드 제외 없이) */

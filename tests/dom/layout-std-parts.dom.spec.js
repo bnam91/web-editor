@@ -41,7 +41,7 @@ test('AL1 asset Layout = 표준 꼴 — 슬라이더 0 · 작은 라벨 Width | 
       cellH: Math.round(document.querySelector('[data-field="layout-w"]')?.getBoundingClientRect().height || 0),
     };
   });
-  expect(o).toEqual({ body: true, sliders: 0, labels: ['Width', 'Height'], w: true, h: true, sizeSub: false, padSub: 'Padding', chain: ['end-slot', 'false', 'true', '너비가 줄 폭에 맞춰져 있어 비율을 묶을 수 없어요', true], cellH: 24 });
+  expect(o).toEqual({ body: true, sliders: 0, labels: ['Width', 'Height'], w: true, h: true, sizeSub: false, padSub: null /* ★기대 바뀜(C7 ② 13108 L5a · comp3 519d9a571 에셋 Padding = 공용 layoutPadSlotHTML(na) 흐린 슬롯 · 작은 제목 0) · 옛 'Padding' */, chain: ['end-slot', 'false', 'true', '너비가 줄 폭에 맞춰져 있어 비율을 묶을 수 없어요', true], cellH: 24 });
   expect((await blockWH(page)).lock, '★기본(켬)이면 키를 안 쓴다 — 옛 저장본 바이트 무변').toBe(null);
   expect(errs).toEqual([]);
 });

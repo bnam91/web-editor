@@ -199,7 +199,7 @@ test('S8 옛 접기 기억이 있어도 Effects 에 효과 추가 → 새 카드
       renderPanel(ab, { sections: [sec('size', '<div class="prop-row"><input type="number" id="__sz"></div>'), sec('effects', p.body, { headTools: p.headTools, id: p.id })] });
       window.wireFxSection(ab, 'asset', draw); };
     draw();
-    return [...document.querySelectorAll('#asset-fx-menu [data-fx]')].map((o) => o.dataset.fx).filter(Boolean);
+    return [...document.querySelectorAll('#asset-fx-add option[value]:not([value=""])')].map((o) => o.value).filter(Boolean);
   }, r.id);
   expect(opts.length, '[전제] 더할 효과가 있다').toBeGreaterThanOrEqual(1);
   await expect(page.locator('#psec-size-body'), '[전제] 옛 접기 기억이 절을 숨기지 않는다').toBeVisible();

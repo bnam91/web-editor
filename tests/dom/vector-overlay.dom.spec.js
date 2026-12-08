@@ -65,7 +65,7 @@ test('V1 ★벡터 패널 토글 → 뜬다 · X/Y · 다시 누르면 원래 �
   expect(g0).toMatchObject({ float: false, inRow: true });
   await openPanel(page);
   await expect(page.locator('#vb-float-toggle'), '벡터 패널에 오버레이 버튼').toBeVisible();
-  await expect(page.locator('#vb-x-number')).toBeDisabled();   // ★2026-11-24 기대 바뀜 — 표준 Position 6-2: 안 떴을 땐 X/Y «있음 + disabled»(옛: 없음)
+  await expect(page.locator('#vb-x-number')).toBeEnabled();   // ★기대 바뀜(C7 ③ · 현빈 13320 · 탑 줄 거리 ③ · pos db2e0a850): 흐름 안 X/Y = 기본 활성(disabled 0 · 값 넣으면 IAL 켜짐)
   await toggle(page);
   const g1 = await geo(page);
   expect(g1.float).toBe(true);

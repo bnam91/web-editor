@@ -33,7 +33,7 @@ test('B1 에셋 흐름 정렬 줄 = 텍스트 흐름 정렬 줄과 같은 꼴(�
   await page.evaluate(() => { window.deselectAll?.(); document.getElementById('sec1').classList.add('selected'); window.addAssetBlock(); const ab = [...document.querySelectorAll('#sec1 .asset-block')].pop(); ab.id = 'aQ'; window.selectBlock('aQ'); });
   await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   await page.waitForSelector('#asset-align-group');
-  const a = await geo(page, '#asset-align-group [data-align]');
+  const a = await geo(page, '#asset-align-group [data-float-align]');   // ★기대 바뀜(C7 ③ · 13320 · pos): 에셋 정렬 = 공용 Position 정렬(data-float-align) · #asset-align-group id 그대로
   expect(t.inRow, '[전제] 텍스트 = 공통 줄').toBe(true);
   expect(a).toEqual(t);
   expect(errs).toEqual([]);

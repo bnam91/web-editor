@@ -12,6 +12,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js text-selection-panel
  */
 const { test, expect } = require('@playwright/test');
+const { addFx } = require('./_fx-add.js');
 const { bootApp } = require('./_root-harness.js');
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 
@@ -416,9 +417,11 @@ test('E1 예외 칸은 그대로 일한다 — 슬라이더(range)는 끌린다 
   const errs = await setup(page);
   /* ★슬라이더 = Position 회전 슬라이더(goditor.rotSlideMode — 사용자 설정 · 켜면 늘 보임). 옛 전제의 Content «더미 글» 개수 슬라이더는 189 더미 켬/끔(da408cad8 · 현빈 11577)이 걷었다 —
      텍스트 패널엔 늘 보이는 다른 range 가 없다(그림자·강조 슬라이더는 켤 때만) ⇒ 설정 하나만 켜고 같은 «예외 칸 = range» 를 잰다(앱 코드 무변). */
-  await page.evaluate(() => localStorage.setItem('goditor.rotSlideMode', '1'));
+  /* ★기대 바뀜(C7 넓은 판 · 13121 P2 Position 슬라이드 엔드슬롯 걷음 · 탑 261208): 옛 전제 range = Position 회전 슬라이더(rotSlideMode) — 걷혀 텍스트 패널에 늘 보이는 range 0
+     → 같은 «예외 칸 = range» 를 Effects 글로우 카드 슬라이더(#txt-fxgl-*-slider · effects-glow.js:165)로 잰다(편집 «전»에 붙임 · 앱 코드 무변 · 단언 그대로) */
   const id = await insert(page, 'text');
-  await openPos(page);   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
+  await addFx(page, 'txt', 'glow');
+  await expect(page.locator('#panel-right input[type=range][id^="txt-fxgl-"]').first(), '[전제] 글로우 카드 슬라이더').toBeVisible();   // ★기대 바뀜(366 P · 현빈 12581 Position 처음 접힘) — Position 칸 만지기 전 접기 단추 누름 · 단언 그대로
   const host = `#${id} [class^="tb-"]`;
   await editAndSelectBBB(page, host, { preClick: true });
   await assertPremise(page, host);

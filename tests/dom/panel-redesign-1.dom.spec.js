@@ -3,6 +3,7 @@
  * 앱 통째(bootApp) · 헤드리스 · CDP·라이브 인스턴스 무접촉.
  */
 const { test, expect } = require('@playwright/test');
+const { addFx, fxAddKeys, openFxBody } = require('./_fx-add.js');
 /* 지디 규칙 261204(×20 · 12248 G1 교훈) — 빨강 난 그 판에 남길 뿌리 로그: 누름마다 e.target · elementFromPoint · 고른 id · 포커스 */
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { window.__clkLog = []; const id = (e) => (e && (e.id || (e.className && String(e.className).split(' ')[0]) || e.tagName)) || null;
   ['pointerdown', 'click'].forEach((t) => document.addEventListener(t, (e) => { window.__clkLog.push({ t, x: e.clientX, y: e.clientY, target: id(e.target), efp: id(document.elementFromPoint(e.clientX, e.clientY)),
@@ -326,12 +327,12 @@ test('P9 Stroke ＋ 누르면 두께·색·위치가 펼쳐지고 단추가 − 
   await add.click();
   await expect(page.locator('#txt-stroke-controls'), '★− 를 눌렀는데 그대로다').toBeHidden();
   /* ★기대 바뀜(시안 v10) — ＋ 단추(22 · 끝 칼럼) → 종류 메뉴 → 항목 */
-  expect(await page.evaluate(() => document.getElementById('txt-fx-add-btn').offsetWidth), '★Effects ＋ 폭(시안 22 · 레이아웃 px)').toBe(22);
-  await page.click('#txt-fx-add-btn');
-  await expect(page.locator('#txt-fx-menu'), '★메뉴가 안 뜬다').toBeVisible();
-  const items = await page.locator('#txt-fx-menu [data-fx]').allTextContents();
-  expect(items.length, '[전제] 더할 효과').toBeGreaterThan(0);
-  await page.locator('#txt-fx-menu [data-fx]').first().click();
+  /* ★기대 바뀜(C7 넓은 판 · 13108 E1 effects_v1.5 — Effects 머리 [+] 걷음 → 펼친 몸 맨 위 효과 드롭다운 #<P>-fx-add · 탑 261208) — 옛 = ＋ 단추(22px) → #txt-fx-menu [data-fx] 첫 항목 */
+  expect(await page.locator('#txt-fx-add-btn').count(), '★Effects 머리 ＋ 0').toBe(0);
+  await openFxBody(page, 'txt');
+  const items = await fxAddKeys(page, 'txt');
+  expect(items && items.length, '[전제] 더할 효과').toBeGreaterThan(0);
+  await addFx(page, 'txt', items[0]);
   await expect(page.locator('#txt-fx-list > *').first(), '★효과를 골랐는데 카드가 없다').toBeVisible();
   expect(errs, errs.join(' | ')).toEqual([]);
 });

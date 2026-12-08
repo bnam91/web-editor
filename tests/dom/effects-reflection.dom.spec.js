@@ -127,9 +127,9 @@ test('R1 ★패널(진짜 마우스) — 텍스트·도형·에셋 셋 다 「Ef
     expect(sec.prevOk, '텍스트 = Stroke 절 뒤 · Shadow 절 없음(t4-01 — Shadow 절은 Effects 카드로 · v1 순서)').toBe(true);
     /* ★기대 바뀜(시안 v10 · 현빈 GO 261120 · ★332 탑 261201 = 도형·에셋도): 머리 ＋ 단추 → 종류 메뉴 — «고르는 목록»의 뜻(열어도 안 붙고 고른 것만)은 그대로 잰다 */
     expect(await fxAddKeys(page, P), '목록 = 아직 안 걸린 효과 — 반사가 들어 있다').toContain('reflect');
-    await click(`#${P}-fx-add-btn`);
+    await require('./_fx-add.js').openFxBody(page, P);   // ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): 머리 [+]·메뉴 → 펼친 몸 맨 위 고르개 #P-fx-add · 펼치기만 = 키 0
     expect(await ds(page, id), '★열기만 = 아무 키도 안 붙는다').toEqual({});
-    await page.click(`#${P}-fx-menu [data-fx="reflect"]`);
+    await page.selectOption(`#${P}-fx-add`, 'reflect');
     await page.waitForTimeout(250);
     expect(await ds(page, id), '★고른 것만 붙는다').toEqual({ fxReflect: 'on' });
     const card = await page.evaluate((P) => ({ rows: [...document.querySelectorAll(`#${P}-fx-body .prop-label`)].map(e => e.textContent.trim()),
@@ -320,7 +320,7 @@ test('R8 ★E64 — 도형 회전 여백과 «합» · 말풍선 Effects 절 없
     try { window.showTextProperties(bb); out.bubble = !!document.getElementById('txt-fx-section'); } catch (e) { out.bubble = 'err:' + e.message; }
     const { block: g } = window.makeGridBlock({}); document.getElementById('eR4').appendChild(g); window.renderGridBlock(g);
     try { window.showGridProperties(g); const fs = document.querySelector('#panel-right [id$="-fx-section"]');
-      out.grid = { sec: !!fs, reflect: !!document.querySelector('#panel-right [id$="-fx-menu"] [data-fx="reflect"]'), addOff: !!document.getElementById('grd-fx-add-btn')?.disabled /* ★기대 바뀜(332 · 탑 261201): select → ＋ 단추·메뉴 */ }; } catch (e) { out.grid = 'err:' + e.message; }
+      out.grid = { sec: !!fs, reflect: !!document.querySelector('#panel-right [id$="-fx-add"] option[value="reflect"]'), addOff: (() => { const a = document.getElementById('grd-fx-add'); return !a || a.disabled; })() /* ★기대 바뀜(C7 ④ · 13108 E1 · comp2 63889aeca effects-registry fxSectionParts): 붙일 효과 없음 = 고르개 «안 그림»(옛 = 비활성 단추) — 뜻(추가 못 함) 그대로 */ /* ★기대 바뀜(332 · 탑 261201): select → ＋ 단추·메뉴 */ }; } catch (e) { out.grid = 'err:' + e.message; }
     return out;
   });
   /* ★기대 바뀜(224 · 미카사 18판 A · 지디 판정 «그래프·그리드 Effects 절 있어야» · 탑 261127) — E64 뜻 = «반사는 그리드 대상 밖»(effects-reflect.js supports) 은 그대로.

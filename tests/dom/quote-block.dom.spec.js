@@ -52,6 +52,7 @@
  *   ★살아남은 것 = 「★★빈 줄은 건너뛴다」 ★하나다(M1 이 그 자리를 그대로 잡는다).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/quote-block.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { showComp } = require('./_comp-tab.js');
 const { bootApp, waitStableRect, waitZoomSettled } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };   // 차례 5 Component 틀(pos f41843736·ad894f04b) — 탭 없는 패널엔 아무 일 0
@@ -1017,6 +1018,7 @@ test('Q15 ★★⒝ 부호 ★y 슬라이더(두 꼴 ★모두) ＋ ★세로 �
     `  지금 잰 라벨: ${JSON.stringify(ci.labels)}`).toBe(1);
   expect(ci.valignBtns, '★단추 ★셋 = top/middle/bottom ★그 순서').toEqual(['top', 'middle', 'bottom']);
 
+  await showComp(page, '#qt-valign-group', { what: 'Q15 세로 정렬(C7 ② special:Marks)' });   // ★기대 바뀜(C7 ② 13262 · 세로 정렬 = Component Marks «꼴» 밑) — Design 숨음 + Component 보임·눌림
   const vseen = {};
   for (const qv of ['top', 'bottom', 'middle']) {   /* ⛔기본값 middle 을 ★먼저 누르지 않는다 */
     const r = await page.evaluate((k) => {
