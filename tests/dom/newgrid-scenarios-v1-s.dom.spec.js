@@ -290,14 +290,21 @@ async function layerCheck(page, label) {
     .toEqual({ row: true, active: true, visible: true, parentsOpen: true });
   /* ③ ⌘Z 뒤 레이어 = 캔버스 · ⇧⌘Z 뒤 = 그대로 */
   await escAll(page);
+  /* 판62 — ③ 다섯(S1 S2 S3 S6 S11) 같은 꼴 빨강 → 가름용 진단: 걸음마다 이력 끝(getHistoryTip) · 문서 첫 다른 곳 앞뒤 글 찍음(단언 그대로)
+     ⌘Z 와 ⇧⌘Z 사이에 이력이 늘면(레이어 꺾쇠 클릭·Esc 가 이력 한 칸?) = 다시하기 줄이 끊긴 것 → 빨강 글에 hist 로 보임 */
+  const tip = () => page.evaluate(() => { const t = window.getHistoryTip?.(); return t ? JSON.stringify(t) : '-'; });
+  const hist = [['전', await tip()]];
   const ser0 = await page.evaluate(() => window.getSerializedCanvas());
-  await page.keyboard.press('Meta+z'); await settle(page);
+  await page.keyboard.press('Meta+z'); await settle(page); hist.push(['⌘Z', await tip()]);
   await layerEqCanvas(page, `${label} ③ ⌘Z 뒤`);
-  await escAll(page);
-  await page.keyboard.press('Meta+Shift+z'); await settle(page);
+  await escAll(page); hist.push(['레이어·Esc 뒤', await tip()]);
+  await page.keyboard.press('Meta+Shift+z'); await settle(page); hist.push(['⇧⌘Z', await tip()]);
   await layerEqCanvas(page, `${label} ③ ⇧⌘Z 뒤`);
-  await escAll(page);
-  expect(await page.evaluate(() => window.getSerializedCanvas()) === ser0, `«레이어 확인» ${label} ③ ⌘Z → ⇧⌘Z = 문서 그대로`).toBe(true);
+  await escAll(page); hist.push(['끝', await tip()]);
+  const ser1 = await page.evaluate(() => window.getSerializedCanvas());
+  let at = 0; while (at < ser0.length && ser0[at] === ser1[at]) at++;
+  const W = 90, cut = (x) => x.slice(Math.max(0, at - W), at + W);
+  expect(ser1 === ser0, `«레이어 확인» ${label} ③ ⌘Z → ⇧⌘Z = 문서 그대로 · 이력 ${hist.map(([k, v]) => k + ' ' + v).join(' → ')} · 길이 ${ser0.length}→${ser1.length} · 첫 다름 @${at} 전«${cut(ser0)}» 뒤«${cut(ser1)}»`).toBe(true);
   /* ④ 저장 → 다시 열기 = 처음 접힘(그리드·칸 줄) · 이름·순서 그대로 */
   await expandGrids(page);
   const pre = await layerRead(page);
@@ -657,6 +664,11 @@ test('S10 내보내기(PNG) — 섹션 내보내기 진짜 클릭 · 그림 크�
   await clickUI(page, '#gf-path .gf-path-seg[data-gf-path="section"]', '경로 섹션 마디');
   await expect(page.locator('#sec-export-btn'), '[전제] 섹션 패널 «이 섹션 내보내기»').toHaveCount(1);
   expect(await page.evaluate(() => [document.getElementById('sec-export-format').value, document.getElementById('sec-export-width').value]), '[전제] 기본 = PNG 860').toEqual(['png', '860']);
+  /* 판62 «#sec-export-btn 어느 탭에도 안 보임» = 결함 아님: Export 절은 처음 머리만(Q33 현빈 261120 · js/props/prop-section.js:792 #sec-export-form hidden) → 머리 ＋(#sec-export-toggle) 진짜 클릭으로 폄 */
+  if (await page.evaluate(() => document.getElementById('sec-export-form')?.hidden === true)) {
+    await clickUI(page, '#sec-export-toggle', 'Export 펼치기(＋)');
+    await expect.poll(() => page.evaluate(() => document.getElementById('sec-export-form')?.hidden), { message: '[전제] Export 절 펼침' }).toBe(false);
+  }
   await clickUI(page, '#sec-export-btn', '이 섹션 내보내기');
   await expect.poll(() => page.evaluate(() => window.__blobs.length), { message: 'S10 PNG 파일 하나 나옴', timeout: 20000 }).toBeGreaterThan(0);
   const r = await page.evaluate(async ({ host, COLORS }) => {
