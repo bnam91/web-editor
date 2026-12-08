@@ -105,11 +105,12 @@ test('S13 13 라이너 글자크기 = Curve 표준 슬롯 줄 그대로(12777 R1
   assert.doesNotMatch(src, /fsBox/, '★글자크기가 아직 Font 줄 끼움 상자(fsBox) — 표준 Typography 13 = 굵기 select 하나');
 });
 
-test('S14 12 인용구 가로 정렬(#qt-align-group) = Typography 맨 아래 «Text alignment» 줄(지디 12601 덧 판정 · R8 + Q2 «글 정렬 = Typography») · Layout 정렬 슬롯엔 세로(#qt-valign-group)만 · id·data-al 그대로', () => {
+test('S14 12 인용구 가로 정렬(#qt-align-group) = Typography 맨 아래 «Text alignment» 줄(지디 12601 덧 판정 · R8 + Q2 «글 정렬 = Typography») · ★기대 바뀜(C7 ② · 탑 261208): Layout 정렬 슬롯 걷힘 — 세로(#qt-valign-group)도 Layout 0(→ Component Marks «꼴» 밑 · c7-layout-rpqa.dom L1) · id·data-al 그대로', () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/props/prop-quote.js'), 'utf8');
-  const lay = /sec\('layout',[\s\S]*?\n      sec\('padding'/.exec(src)[0], ty = /sec\('typography',[\s\S]*?\{ std: true, fold: 'open' \}\)/.exec(src)[0];
+  const lay = (/sec\('layout',[\s\S]*?\n      sec\('/.exec(src) || [''])[0], ty = /sec\('typography',[\s\S]*?\{ std: true, fold: 'open' \}\)/.exec(src)[0];
   assert.doesNotMatch(lay, /qt-align-group/, '★가로 정렬이 Layout 에 남음');
-  assert.match(lay, /qt-valign-group/, '★세로 정렬(Layout 남김)이 사라짐');
+  assert.doesNotMatch(lay, /qt-valign-group/, '★세로 정렬이 아직 Layout 정렬 슬롯에 남음(C7 ② = 걷힘)');
+  assert.match(src, /qt-valign-group/, '★세로 정렬 id(qt-valign-group)가 사라짐 — id 그대로 옮겨야');
   assert.match(ty, /Text alignment[\s\S]*id="qt-align-group"/, '★Typography 에 «Text alignment» + #qt-align-group 없음');
   for (const a of ['left', 'center', 'right']) assert.match(ty, new RegExp(`'data-al': '${a}'`), '★data-al 바뀜 ' + a);
 });
