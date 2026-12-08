@@ -457,14 +457,18 @@ function _renderAutoPanel(ss) {
       </div>${_glHtml(window.readFrameGridLines?.(ss) || {})}` : '';
   /* 그리드 칸 — Layout 절의 자유/스택 바꾸기(칸을 깨는 것) 대신 «칸 머리»(자리·span) + 합치기/풀기(옛 그리드 우클릭 합치기 · 대조표 C·F · P2 B2) */
   const _gcell = ss.dataset.gridCell === 'true' && ss.parentElement?.dataset?.layout === 'grid' ? { r: +ss.dataset.gr || 0, c: +ss.dataset.gc || 0, rs: +ss.dataset.grs || 1, cs: +ss.dataset.gcs || 1, g: window.readFrameGrid?.(ss.parentElement) } : null;
+  /* 현빈 13624 — 패널 «오른쪽과/아래와 합치기» = 옆 칸이 같은 행/열 크기일 때만(걸치면 frameGridMerge 가 넓힘 → 막음 · 범위 «칸 합치기»·⌘M 은 13617 그대로) · 이웃 없음/빠진 자리도 막음 · 판정 = readFrameGrid 칸 셈 한 자리 */
+  const _gNb = (dr, dc) => { const g = _gcell?.g; if (!g) return null; const r = _gcell.r + dr, c = _gcell.c + dc; return g.cells.find((k) => k.r <= r && r < k.r + k.rs && k.c <= c && c < k.c + k.cs) || null; };
+  const _gRightNo = _gcell ? (() => { const n = _gNb(0, _gcell.cs); return !n || n.r !== _gcell.r || n.rs !== _gcell.rs ? (n ? 'span' : 'end') : ''; })() : '';
+  const _gDownNo = _gcell ? (() => { const n = _gNb(_gcell.rs, 0); return !n || n.c !== _gcell.c || n.cs !== _gcell.cs ? (n ? 'span' : 'end') : ''; })() : '';
   const _gcellHtml = _gcell ? `
       <div class="prop-row" style="gap:var(--ui-space-1_5);">
         <span id="ss-gcell-at" style="font-size:var(--ui-fs-base);font-weight:500;flex:1;">칸 ${_gcell.r + 1}·${_gcell.c + 1}</span>
         <span id="ss-gcell-span" style="font-size:var(--ui-fs-base);color:var(--ui-text-muted);">${_gcell.rs > 1 || _gcell.cs > 1 ? `${_gcell.rs}×${_gcell.cs} 합침` : ''}</span>
       </div>
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-action-btn secondary" id="ss-gcell-merge-right" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gcell.g && _gcell.c + _gcell.cs >= _gcell.g.cols.length ? ' disabled' : ''}>오른쪽과 합치기</button>
-        <button class="prop-action-btn secondary" id="ss-gcell-merge-down" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gcell.g && _gcell.r + _gcell.rs >= _gcell.g.rows.length ? ' disabled' : ''}>아래와 합치기</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-merge-right" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gRightNo ? ` disabled${_gRightNo === 'span' ? ' title="크기가 다른 칸과는 합칠 수 없어요"' : ''}` : ''}>오른쪽과 합치기</button>
+        <button class="prop-action-btn secondary" id="ss-gcell-merge-down" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gDownNo ? ` disabled${_gDownNo === 'span' ? ' title="크기가 다른 칸과는 합칠 수 없어요"' : ''}` : ''}>아래와 합치기</button>
         <button class="prop-action-btn secondary" id="ss-gcell-unmerge" style="height:var(--ui-input-h);padding:0 var(--ui-space-2);font-size:var(--ui-fs-base);flex:1 1 0;"${_gcell.rs > 1 || _gcell.cs > 1 ? '' : ' disabled'}>풀기</button>
       </div>` : '';
   const rawBg  = ss.style.backgroundColor || ss.dataset.bg || '#f5f5f5';
@@ -839,12 +843,11 @@ function _renderAutoPanel(ss) {
   };
 
   // 현재 상태 반영
-  /* 그리드 칸 — 합치기/풀기(⌘Z 한 번 = 한 바꿈 · 잘린 칸 내용은 알림) · 바꾼 뒤 패널은 그 칸으로 다시 그린다 */
+  /* 그리드 칸 — 합치기/풀기(⌘Z 한 번 = 한 바꿈 · 합치기 = 엑셀 꼴 · 왼쪽 위 칸 값만 남고 나머지 지움 · 알림 0 = 현빈 13613·13617) · 바꾼 뒤 패널은 그 칸으로 다시 그린다 */
   if (_gcell) {
     const _at = document.getElementById('ss-gcell-at'); if (_at && window.frameGridCellName) _at.textContent = window.frameGridCellName(_gcell.r, _gcell.c);   // 12800 — 보이는 이름 A•1 = 글자로(마크업 틀 밖 · name-axes-to-markup X5)
     const host = ss.parentElement;
     const _do = (label, fn) => { window.ensureHistoryCheckpoint?.(label + ' 전'); const r = fn(); window.pushHistory?.(label);
-      if (r && r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
       /* 레드팀 F4 — 넓어진 합치기는 누른 칸을 지우고 다른 칸(anchor · frame-grid.js frameGridMerge)이 남는다 ⇒ 남은 칸을 고르고 그 패널 · 같으면 옛 그대로 */
       const to = r && r.anchor && r.anchor !== ss && r.anchor.isConnected ? r.anchor : ss;
       if (to !== ss) {
