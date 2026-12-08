@@ -878,7 +878,7 @@ function _renderAutoPanel(ss) {
       const r = window.frameGridResize?.(ss, C, R);
       if (r && r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
     });
-    document.getElementById('ss-grid-cols')?.addEventListener('change', (e) => _resize(parseInt(e.target.value), window.readFrameGrid(ss).rows.length));
+    document.getElementById('ss-grid-cols')?.addEventListener('change', (e) => { _resize(parseInt(e.target.value), window.readFrameGrid(ss).rows.length); _after(); });   // T2④(0.9.15 120행) — 피커 길과 같은 뒷정리: 머리띠·손잡이 다시(옛: 칸 수만 바뀌고 머리띠 낡음)
     /* 12818 ⓐ 옛 피커(prop-grid.js:4205 buildGridPicker 같은 부품) · 바꾼 뒤 = [+] 와 같은 뒷정리(손잡이 다시 · 패널 다시) */
     const _after = () => { const ov = document.getElementById('ss-handles-overlay'); if (ov) { window.frameGridHandlesRemove?.(ov); window.frameGridHandlesCreate?.(ov, ss); window.frameGridHandlesPosition?.(ov, ss); } showFrameProperties(ss); };
     buildGridPicker(document.getElementById('ss-grid-picker'), document.getElementById('ss-grid-picker-label'), (C, R) => { _resize(C, R); _after(); },
@@ -905,7 +905,7 @@ function _renderAutoPanel(ss) {
       if (_band && Number.isFinite(v) && v > 0) { w[_band.i] = v; window.frameGridSetColRatio?.(ss, w.join(':')); }
     }));
     document.getElementById('ss-grid-band-rowh')?.addEventListener('change', (e) => _commit('그리드 행 높이', () => { if (_band) window.frameGridSetRowHeight?.(ss, _band.i, e.target.value); }));
-    document.getElementById('ss-grid-rows')?.addEventListener('change', (e) => _resize(window.readFrameGrid(ss).cols.length, parseInt(e.target.value)));
+    document.getElementById('ss-grid-rows')?.addEventListener('change', (e) => { _resize(window.readFrameGrid(ss).cols.length, parseInt(e.target.value)); _after(); });   // T2④(0.9.15 120행) — 피커 길과 같은 뒷정리: 머리띠·손잡이 다시(옛: 칸 수만 바뀌고 머리띠 낡음)
     document.getElementById('ss-grid-ratio')?.addEventListener('change', (e) => _commit('그리드 열 비율', () => {
       if (!window.frameGridSetColRatio?.(ss, e.target.value)) { e.target.value = window.readFrameGrid(ss).cols.map((t) => (/fr$/.test(t) ? parseFloat(t) : t)).join(':'); window.showToast?.('열 비율은 열 수만큼 «1:2:1» 꼴로 적어 주세요'); }
     }));
