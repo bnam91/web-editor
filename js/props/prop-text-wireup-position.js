@@ -11,11 +11,11 @@ export { textFlowBoxOf };
 export function wirePositionSection({ tb }) {
   document.querySelectorAll('#panel-right [data-float-align-row="flow-live"] [data-float-align]').forEach((btn) => btn.addEventListener('click', () => {
     const dir = { l: 'left', c: 'center', r: 'right' }[btn.dataset.floatAlign];
-    /* ★132 실앱채점2(지디 판정) — «눌렀는데 눈에 안 움직임» 셋: ⑧ⓑ 아이콘텍스트 = 한 칸 줄에서 폭 꽉(stretch) → 섹션 Layout 정렬과 같은 문(alignFlowBlock · 안 내용 justify-content)
+    /* ★132 실앱채점2(지디 판정) — «눌렀는데 눈에 안 움직임» 셋: ⑧ⓑ 아이콘텍스트 = 한 칸 줄에서 폭 꽉(stretch) → itb 제 정렬 문(applyIconTextAlign · 방향 맞는 축)
        ⑪ⓐ 버블 = 블럭 폭 100% · 몸(.tb-bubble)이 margin 으로 섬 → 몸을 그 쪽으로 · ⑦ 라이너 = 글 프레임(폭 694)이 margin auto 로 가운데 → 그 쪽으로(A1 _alignByMarginIfStuck 같은 길 · 이미 서면·꽉 차면 손 0)
        글 정렬 사슬(«글자 정렬도 같이» · 캡처)은 그대로 먼저 · IAL 0 · 이력 한 칸(아래 push) */
     let moved;
-    if (tb.classList.contains('icon-text-block') && window.alignFlowBlock) { window.alignFlowBlock(tb, dir); moved = true; }
+    if (tb.classList.contains('icon-text-block') && window.applyIconTextAlign) { moved = window.applyIconTextAlign(tb, dir); }   // ★132 ⑧ⓑ 다시 — 방향 맞는 축(가로 줄 = justify-content · 세로 쌓기 = align-items + 남은 align-self) · itb 제 정렬 단추와 같은 문
     else {
       moved = applyTextFlowAlign(tb, dir);
       const body = tb.classList.contains('speech-bubble-block') ? tb.querySelector(':scope > .tb-bubble') : textFlowBoxOf(tb);
