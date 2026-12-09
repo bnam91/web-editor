@@ -649,12 +649,17 @@ function _insertAfterHeader(html, block) {
   /* 13113(현빈 · 탑) — 말풍선 줄 절 = Component 쪽(special:Bubble 몸 맨 앞) · Bubble 절 없으면 옛 자리(머리 뒤) · 챗·비교·laurel·카드 = 옛 자리 */
   const bub = block?.classList?.contains('speech-bubble-block') ? panel?.querySelector('#txt-bubble-section > .prop-sec-body') : null;
   if (!head) return null;
+  /* ⑥ B7(탑 261210 · 13590 «블럭 전용 칸 = Component» · 위 13113 말풍선과 같은 뜻) — 챗(버블과 «같은» 줄 기능 · bt2-lines T3)이 깃발 f6 로 탭 줄을 얻으면
+     Component 보기는 Component 절(content·kind·special:* · GIF·Layout Guide 빼고)만 보인다(editor-props.css:136) → 챗 줄 절 = 첫 Component 절 몸 맨 앞 · 탭 없는 패널 = 옛 자리
+     shortcut: 비교·월계관·카드 줄 절은 옛 자리(Design 보기 · ⑥ 시험이 그 자리로 맞춰 둠) — 그 셋도 Component 로 갈지 판정 오면 여기 chat-block 조건만 넓힘 */
+  const comp = !bub && block?.classList?.contains('chat-block') && panel.querySelector('.prop-panel-tabs')
+    ? panel.querySelector(':scope > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"]) > .prop-sec-body') : null;
   const tmp = document.createElement('div');
   tmp.innerHTML = html;
   const box = document.createElement('div');
   box.id = 'ln-line-panel';
   while (tmp.firstChild) box.appendChild(tmp.firstChild);
-  if (bub) bub.prepend(box); else head.after(box);
+  if (bub) bub.prepend(box); else if (comp) comp.prepend(box); else head.after(box);
   return box;
 }
 function _mountLineUi(block, host, addr, { synthetic = false } = {}) {
