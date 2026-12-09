@@ -1,0 +1,50 @@
+/* 대성 ② 5-6·5-1(지디 판정) — 떠 있는 담는 블럭(그리드) Position = 제 자리 6(부모 기준 · 사슬 없음) + 안의 블럭 6(사슬 하나) + X/Y
+ *   floatAlignRowHTML chain 옵션(기본 = 옛 바이트) · 안 담는 떠 있는 블럭 = 옛 바이트
+ *   옛 바이트 = 부모 커밋 105cc2f18(top/0914-S0-FROZEN) 출력의 sha256 앞 16자(그 커밋에서 잰 값 · git 없이 돈다) */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'fs';
+import vm from 'node:vm';
+import crypto from 'node:crypto';
+const rd = (f) => fs.readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+const strip = (s) => s.replace(/^import[^\n]*\n/gm, '').replace(/^export\s*\{[^}]*\};?[^\n]*$/gm, '').replace(/^export\s+/gm, '');
+const c = { getComputedStyle: (p) => p.__cs }; c.window = c; vm.createContext(c);
+vm.runInContext(strip(rd('js/props/_helpers.js')) + ';globalThis.__H = { floatAlignRowHTML, flowAlignDisabledHTML, flowAlignLiveHTML };', c);
+const H = c.__H;
+const m = /export function floatPositionRowHTML\([\s\S]*?\n\}/.exec(rd('js/overlay-float.js'));
+assert.ok(m, '★floatPositionRowHTML 을 못 찾았다');
+const FPR = new Function('window', m[0].replace('export ', '') + '; return floatPositionRowHTML;')(c);
+const el = (cls, ov) => ({ dataset: { overlayBlock: ov, offsetX: '12', offsetY: '34' }, classList: { contains: (k) => k === cls } });
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
+const n = (s, re) => (s.match(re) || []).length;
+const CHAIN = /data-align-text-chain/g;
+
+test('FI1 기본 부름 = 부모 커밋 바이트 그대로(floatAlignRowHTML·flow*·안 담는 떠 있는 블럭)', () => {
+  const now = {
+    def: H.floatAlignRowHTML(), inner: H.floatAlignRowHTML({ inner: true }), v0: H.floatAlignRowHTML({ vertical: false, active: 'c', hId: 'h' }),
+    why: H.floatAlignRowHTML({ vWhy: 'V', hWhy: 'W' }), dis: H.flowAlignDisabledHTML('W'), live: H.flowAlignLiveHTML('left', 'h', { six: true, axis: 'v' }),
+    floatPlain: FPR({ prefix: 'asset', posEl: el('', 'true') }), floatFrame: FPR({ prefix: 'shape', posEl: el('frame-block', 'true') }),
+  };
+  const PARENT = { def: '5f31cd5d7328af30', inner: '900b1e852f910afd', v0: '45d11d6d19dd8380', why: 'bc9dd1b903923440', dis: '7bcb4a6ca5531d01', live: '69eab76b20839cb0', floatPlain: '3e2a7b635e97c3cc', floatFrame: '67df5d8763413e06' };
+  assert.deepEqual(Object.fromEntries(Object.entries(now).map(([k, v]) => [k, sha(v)])), PARENT);
+  assert.equal(H.floatAlignRowHTML({ chain: true }), H.floatAlignRowHTML());
+  assert.equal(n(now.floatPlain, CHAIN), 1, '★양성대조 — 안 담는 떠 있는 블럭 = 정렬 한 줄 · 사슬 하나');
+});
+
+test('FI2 chain:false = 사슬만 빠짐(나머지 바이트 같음)', () => {
+  const on = H.floatAlignRowHTML(), off = H.floatAlignRowHTML({ chain: false });
+  assert.equal(n(off, CHAIN), 0);
+  assert.equal(off, on.replace(/<button[^>]*data-align-text-chain[\s\S]*?<\/button>/, ''));
+});
+
+test('FI3 떠 있는 그리드 = 제 자리 6(사슬 없음) + 안의 블럭 6 + X/Y · 사슬 하나', () => {
+  const s = FPR({ prefix: 'grd', posEl: el('grid-block', 'true') });
+  const rows = [...s.matchAll(/data-float-align-row="([^"]+)"/g)].map((x) => x[1]);
+  assert.deepEqual(rows, ['parent', 'inner']);
+  assert.equal(n(s, /data-float-align="/g), 12);
+  assert.equal(n(s, CHAIN), 1, '★사슬은 두 줄 합쳐 하나');
+  assert.ok(s.indexOf('data-align-text-chain') > s.indexOf('data-float-align-row="inner"'), '★사슬 = 안의 블럭 줄에');
+  assert.match(s, /id="grd-x-number" value="12"[\s\S]*id="grd-y-number" value="34"/);
+  assert.ok(s.startsWith(H.floatAlignRowHTML({ chain: false }) + H.floatAlignRowHTML({ inner: true })));
+});
+
