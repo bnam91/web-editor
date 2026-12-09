@@ -1116,7 +1116,7 @@ ${disclosureSectionHtml('cvb-grid-toggle', `Card Grid ${gridCols}×${gridRows}`,
   };
   textBgTransBtn?.addEventListener('click', () => setTextBgNone(!textBgTransBtn.classList.contains('active')));
   wireFillSection({ prefix: 'cvb-textbg-fill', adapter: { none: () => setTextBgNone(true), add: () => setTextBgNone(false),
-    hide: (on) => { setFillHiddenKey(block, on); if (_f6) { if (on) darkenLightText(); else restoreText(); } window.renderCanvas(block);   /* ⑥ 지디 D20 ⓑ — 표준 꼴은 − 가 숨어 눈이 «잠시 빼기» 길 → 숨김 = 글 영역 투명이라 밝은 글자 자동 어둡게 · 되살림 = 앞 색(같은 이력 한 칸) · 끔 = 옛 길(숨김은 글자 손 0) */ window.scheduleAutoSave?.(); window.pushHistory?.(); },   // F6-2b 숨김 — 키 + 다시 그림(렌더러 textBg 한 줄) · commit 이 빈 함수라 이력은 여기서 한 칸 · ⛔setTextBgNone 의 글자 자동 어둡게는 안 탐(숨김은 지우기가 아님)
+    hide: (on) => { setFillHiddenKey(block, on); if (_f6) { if (on) darkenLightText(); else restoreText(); } window.renderCanvas(block);   /* ⑥ 지디 D20 ⓑ — 표준 꼴은 − 가 숨어 눈이 «잠시 빼기» 길 → 숨김 = 글 영역 투명이라 밝은 글자 자동 어둡게 · 되살림 = 앞 색(같은 이력 한 칸) · 끔 = 옛 길(숨김은 글자 손 0) */ window.scheduleAutoSave?.(); window.pushHistory?.(); if (_f6 && block.classList.contains('selected')) window.showSimpleCardProperties?.(block); },   /* 감사 ③ — 어둡게 바뀐 제목/설명 색 칸(Card) 맞춤 = setTextBgNone 과 같이 패널 다시 그림 */   // F6-2b 숨김 — 키 + 다시 그림(렌더러 textBg 한 줄) · commit 이 빈 함수라 이력은 여기서 한 칸 · ⛔setTextBgNone 의 글자 자동 어둡게는 안 탐(숨김은 지우기가 아님)
     commit: () => {} } });   // 이력 = 몸 안 pushHistory 한 칸
 
   textBgPick?.addEventListener('input',  () => applyTextBg(textBgPick.value));

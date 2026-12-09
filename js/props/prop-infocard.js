@@ -6,7 +6,7 @@ import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typ
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast } from './_fill-section.js';   // A11 — 카드 배경 = 표준 Fill 겹(기존 bg 키)
+import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // A11 — 카드 배경 = 표준 Fill 겹(기존 bg 키)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity · std128-W4 모 칸)
 import { layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // rpqa g4#40 — Padding 절(prop-innercard 꼴)
 
@@ -69,7 +69,7 @@ export function showInfoCardProperties(block) {
         omitHidden: true,   // 배선은 크기칸(#ifc-typo-size-number) 하나만 찾는다 · 옛 슬라이더 ifc-num-slider 걷음 · 저장 키 numSize 그대로
       }).replace('<input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number"', '<span class="prop-label" title="숫자 글자 크기(px)">크기</span><input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number" aria-label="숫자 글자 크기"') : '', _fd),   // g3#27 — 글꼴·굵기 줄 없이 크기 칸만 남아 무슨 크기인지 모름 → 라벨(부품 손 0)
       /* A11(지디 261129) — 카드 배경 = 표준 Fill 겹 on 기존 bg 키(빈 = 칠 없음 = 옛 모습) · 부위 색 셋 = Selection Colors(R-2 «Fill 아래» 자리 바꿈 · 되돌리기 = 아래 sec('selection' → sec('fill' 한 줄) */
-      sec('fill', fillSectionHTML({ prefix: 'ifc-fill', std: _f6, on: !!bgc, colorHtml: colorFieldHTML({ idPrefix: 'ifc-bg', hex: bgc || '#ffffff', alpha: parseAlphaFromColor(bgc) }) }), { headTools: fillHeadToolsHTML({ prefix: 'ifc-fill', std: _f6, on: !!bgc }) }),   // F6-b — 깃발 켬 = 머리 접기 토글(fill_v1.11)
+      sec('fill', fillSectionHTML({ prefix: 'ifc-fill', std: _f6, ...(_f6 ? { hiddenWhy: '', hidden: fillHiddenOf(block) } : {}), on: !!bgc, colorHtml: colorFieldHTML({ idPrefix: 'ifc-bg', hex: bgc || '#ffffff', alpha: parseAlphaFromColor(bgc) }) }), { headTools: fillHeadToolsHTML({ prefix: 'ifc-fill', std: _f6, on: !!bgc }) }),   // F6-b — 깃발 켬 = 머리 접기 토글(fill_v1.11)
       sec(_f6 ? 'special' : 'selection', `
       <div class="prop-row"><span class="prop-label" title="Accent">강조</span>${colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })}</div>
       <div class="prop-row"><span class="prop-label" title="Text">글자</span>${colorFieldHTML({ idPrefix: 'ifc-text', hex: text, alpha: parseAlphaFromColor(text) })}</div>
@@ -126,6 +126,7 @@ export function showInfoCardProperties(block) {
   wireC('ifc-sub', 'subColor');
   wireC('ifc-bg', 'bg');
   wireFillSection({ prefix: 'ifc-fill', adapter: {
+    hide: (on) => { setFillHiddenKey(block, on); window.renderInfoCardBlock?.(block); window.scheduleAutoSave?.(); },   // 감사 ① — ⑥ 표준 꼴 − 숨음 → 눈 = 칠 숨김(키 = 렌더러가 읽음 · 값 지킴) · 이력 = commit 한 칸
     none: () => { fillLast.set(block.id, block.dataset.bg); block.dataset.bg = ''; window.renderInfoCardBlock?.(block); window.scheduleAutoSave?.(); showInfoCardProperties(block); },
     add: () => { block.dataset.bg = fillLast.get(block.id, '#ffffff'); window.renderInfoCardBlock?.(block); window.scheduleAutoSave?.(); showInfoCardProperties(block); },
     commit: () => window.pushHistory?.() } });

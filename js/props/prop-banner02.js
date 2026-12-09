@@ -366,7 +366,7 @@ export function showBanner02Properties(block, activeIdxArg) {
 
   /* 표준 Fill F2-2 — − = 'transparent' · ＋ = 지난 색 · 없으면 #F3F4F6(블럭 기본) */
   wireFillSection({ prefix: 'bn2-fill', adapter: {
-    hide: (on) => { setFillHiddenKey(block, on); rerender(); window.scheduleAutoSave?.(); },   // F6-2 숨김 — 키만 바꾸고 다시 그림(렌더러가 키를 보고 칠 안 함)
+    hide: (on) => { setFillHiddenKey(block, on); rerender(); if (on) window.hideGradientLine?.(block); else window.showGradientLine?.(block); window.scheduleAutoSave?.(); },   // 감사 ② — 옛 − 가 걷던 캔버스 그라데이션 손잡이 = 숨김도 걷음 · 되살림 = 패널 열 때와 같이 다시 보임   // F6-2 숨김 — 키만 바꾸고 다시 그림(렌더러가 키를 보고 칠 안 함)
     none: () => { fillLast.set(block.id, block.dataset.bg); block.dataset.bg = 'transparent'; window.hideGradientLine?.(block); rerender(); window.scheduleAutoSave?.(); showBanner02Properties(block, activeIdx); },
     add: () => { block.dataset.bg = fillLast.get(block.id, '#f3f4f6'); rerender(); window.scheduleAutoSave?.(); showBanner02Properties(block, activeIdx); },
     commit } });
