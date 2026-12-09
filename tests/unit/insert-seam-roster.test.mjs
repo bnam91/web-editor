@@ -52,6 +52,15 @@ const SURFACE = (() => {
       const mm = /window\.(add[A-Za-z0-9_]+)\s*=\s*[^=]/.exec(l);
       if (mm) { if (!m.has(mm[1])) m.set(mm[1], []); m.get(mm[1]).push({ file: p, line: i + 1 }); }
     });
+    /* ★레드팀 F3(NEWGRID-RT-F3-INSERT-UNDO-TWO-STEPS-01 · 대성·네갭 261208) — `Object.assign(window, { addFrameGrid, … })` 꼴도 window 에 «대입»이다.
+       옛 훑기는 `window.addX =` 꼴만 봐서 frame-grid.js 의 addFrameGrid(넣기 입구)가 통째로 빠졌다 → 넣기 끝 표본 0 · ⌘Z 두 걸음. 키 이름(단축 · 키: 값 둘 다)을 센다. */
+    const code = stripComments(s);
+    for (const am of code.matchAll(/Object\.assign\(\s*window\s*,\s*\{([\s\S]*?)\}\s*\)/g)) {
+      const at = code.slice(0, am.index).split('\n').length;
+      for (const km of am[1].matchAll(/(?:^|[,{\s])(add[A-Za-z0-9_]+)\s*(?=[,:}\s]|$)/g)) {
+        if (!m.has(km[1])) m.set(km[1], []); m.get(km[1]).push({ file: p, line: at });
+      }
+    }
   }
   return m;
 })();

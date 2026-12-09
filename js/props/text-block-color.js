@@ -42,6 +42,37 @@ export function resolveTextContentEl(blockEl) {
   return _resolveContentEl(blockEl);
 }
 
+/* ★P1.5 ⓔ(261125) 글자 그라데이션 «표식» = 런타임 클래스 gd-tg-host — 진실원은 인라인 style(background-clip:text) 그대로, 표식은 파생.
+   CSS 가 [style*=…] + 변수 + @container style() 로 판정하던 때는 인라인 style 쓰기(#canvas-scaler 높이 등)마다 자손 전부를 다시 쟀다
+   (S8 드롭 뒤 패스 8159 → 4209 요소 · 실측). 거는·걷는 길(패널·MCP·로드·붙여넣기·⌘Z·템플릿)이 많아 길마다 손대지 않고
+   캔버스 하나를 지켜본다 — style 속성 바뀜·노드 추가 때 그 요소만 맞춘다. 저장·히스토리에선 section-serialize RUNTIME_MARKER_CLS 가 벗긴다. */
+const TG_HOST = 'gd-tg-host';
+const _TG_RE = /background-clip:\s*text/;
+function _syncTgHost(el) {
+  if (el.nodeType !== 1) return;
+  const want = _TG_RE.test(el.getAttribute('style') || '');
+  if (want !== el.classList.contains(TG_HOST)) el.classList.toggle(TG_HOST, want);
+}
+function _syncTgTree(root) {
+  _syncTgHost(root);
+  root.querySelectorAll?.(`[style*="background-clip"],.${TG_HOST}`).forEach(_syncTgHost);
+}
+export function installTgHostMarks(scope = document.getElementById('canvas-scaler') || document.body) {   // 하네스(앱 껍데기 없음)는 body
+  if (!scope || scope._tgHostMo) return;
+  _syncTgTree(scope);
+  scope._tgHostMo = new MutationObserver((recs) => {
+    for (const r of recs) {
+      if (r.type === 'attributes') _syncTgHost(r.target);
+      else r.addedNodes.forEach((n) => { if (n.nodeType === 1) _syncTgTree(n); });
+    }
+  });
+  scope._tgHostMo.observe(scope, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => installTgHostMarks());
+  else installTgHostMarks();
+}
+
 function _resolveContentEl(blockEl) {
   if (!blockEl) return null;
   return blockEl.querySelector('[contenteditable]')

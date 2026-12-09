@@ -216,6 +216,8 @@ function _applyDimension(wrappers, field, value, commit = true) {
       wrapper.style.width = num + 'px';
       // X/Y(offsetX/Y)와 동일하게 dataset도 항상 기록 — 재로드 시 width 폴백 일관성 확보
       wrapper.dataset.width = String(num);
+    } else if (field === 'h' && window.isFrameGridHost?.(wrapper)) {
+      wrapper.dataset.height = String(num); window.applyFrameGrid?.(wrapper);   // 지디 98 다시 — 그리드 호스트 높이 = data-height → min-height 그리기
     } else if (field === 'h') {
       wrapper.style.height = num + 'px';
       // ★260 — 월계수 높이 정본은 cells[].height 라 이 키 대신 칸을 겉 상자에 맞춘다
@@ -575,6 +577,7 @@ function _alignFreeLayoutContents(b, dir) {
      제자리였다. 타입별 분기는 «여기 한 벌»만 둔다 — 사본이 둘이면 다음 블록에서 또 갈린다. */
 if (typeof window !== 'undefined') window.alignFlowBlock = (...a) => alignFlowBlock(...a);   // 132 ⑧ⓑ — 글 패널 흐름 정렬(아이콘텍스트)이 섹션 정렬과 같은 문(함수 선언은 끌어올려짐)
 export function alignFlowBlock(b, dir) {
+  if (b.dataset?.gridCell === 'true') return;   // 그리드 칸 — alignSelf 는 그리드에선 세로 정렬이라 행 높이로 안 늘어난다(P2a L12)
   const selfMap = { left: 'flex-start', center: 'center', right: 'flex-end' };
   const jcMap   = { left: 'flex-start', center: 'center', right: 'flex-end' };
   if (b.classList.contains('text-block')) {

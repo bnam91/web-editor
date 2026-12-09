@@ -513,6 +513,7 @@ function addTextBlock(type, opts = {}) {
     const _hasAbsCoords = (opts.x !== undefined || opts.y !== undefined || opts.width !== undefined);
     const _newAlign = newTextAlignInFrame(activeSS, opts.align, _hasAbsCoords);
     const _opts = _newAlign ? { ...opts, align: _newAlign } : opts;
+    window.frameGridCellTextSize?.(activeSS, block.querySelector('[class^="tb-"]'), 'tb-' + type);   // 13249 ⑨ 칸 안 넣기 = 칸 글 크기(h1 36·h2 32·h3 28·body 24) · 줄 꼴·명시 opts 가 뒤에서 이김
     applyFrameRowTextStyle(activeSS, block, type);   // ★M1 R6 — 프레임에 심긴 줄 꼴(있을 때만). «앞»에 둔다: 명시 opts(MCP 등)가 이긴다
     applyTextOpts(block, tf, _opts, type);
     tf.appendChild(block);
@@ -635,6 +636,7 @@ function addBlankTextBlock(type = 'body', opts = {}) {
     window.pushHistory();
     const { block } = makeTextBlock(type, { blank: true });
     const tf = _makeTextFrame();
+    window.frameGridCellTextSize?.(activeSS, block.querySelector('[class^="tb-"]'), 'tb-' + type);   // 13249 ⑨ 칸 안 넣기 = 칸 글 크기(h1 36·h2 32·h3 28·body 24) · 줄 꼴·명시 opts 가 뒤에서 이김
     applyFrameRowTextStyle(activeSS, block, type);   // ★M1 R6 — addTextBlock 프레임 갈래와 같은 자리·같은 함수
     // ★(a) 신규 추가 — addTextBlock 과 «같은 술어»로 기본 정렬을 정한다(두 벌 금지).
     // addBlankTextBlock 은 좌표 옵션 자체가 없다(항상 스택) → hasExplicitCoords=false.
@@ -939,6 +941,15 @@ function addAssetBlock(preset, opts = {}) {
       block.style.width = `calc(100% + ${px * 2}px)`;
     }
   };
+  /* 12895 ④ · 현빈 13038 81 — 칸 안 = 칸 안 너비 × «에셋 프리셋 비율 그대로»(프리셋 없음 = Standard) · 프리셋 없이 그림만 받은 넣기(MCP·붙여넣기)는 그림 비율(읽힌 뒤) */
+  const _fitAssetToGridCell = (block) => {
+    const P = ASSET_PRESETS[preset], pr = P ? _assetPresetRatio(P) : null;
+    if (!_fitToGridCell(block, pr ?? _assetPresetRatio(ASSET_PRESETS.standard))) return;
+    if (pr) return;
+    const img = block.querySelector('img');
+    const fit = () => { if (img?.naturalWidth > 0) _fitToGridCell(block, img.naturalHeight / img.naturalWidth); };
+    if (img?.src && !img.complete) img.addEventListener('load', fit, { once: true }); else fit();
+  };
   // 이미지 자동 박기 (opts.imgSrc | opts.scratchId)
   const applyImageIfAny = (block) => {
     let src = opts.imgSrc;
@@ -973,7 +984,7 @@ function addAssetBlock(preset, opts = {}) {
     insertedBlock = block;
     return { row, block };
   }, opts)) {
-    if (insertedBlock) { applyExcludePadX(insertedBlock); applyImageIfAny(insertedBlock); }
+    if (insertedBlock) { applyExcludePadX(insertedBlock); applyImageIfAny(insertedBlock); _fitAssetToGridCell(insertedBlock); }
     return;
   }
   const sec = window.getSelectedSection();
@@ -1943,7 +1954,8 @@ function _insertToFlowFrame(makeBlockFn, opts = {}) {
     const stackY = hasAbsCoords ? (opts.y ?? 0) : _calcFreeLayoutStackY(ss);
     const leftPx = hasAbsCoords ? (opts.x ?? 0) : framePadding(ss).l;   // F5
     // opts.width 없으면 preset이 설정한 width 유지 (logo 등 고정 너비 preset 보호)
-    const widthVal = opts.width ? opts.width + 'px' : ((block.style.width && block.style.width !== '100%') ? block.style.width : innerFullWidth(ss));   // F5: 100% 는 안쪽 상자 폭
+    const _fillsFrame = !opts.width && !(block.style.width && block.style.width !== '100%');
+    const widthVal = opts.width ? opts.width + 'px' : (!_fillsFrame ? block.style.width : innerFullWidth(ss));   // F5: 100% 는 안쪽 상자 폭
     block.style.position = 'absolute';
     block.style.left     = leftPx + 'px';
     block.style.top      = stackY + 'px';
@@ -1958,6 +1970,9 @@ function _insertToFlowFrame(makeBlockFn, opts = {}) {
        폭은 그리드 폭 모델로 준다(opts.width 가 있으면 그 값을 키로). 규칙은 grid-block.js fitGridWidthToFreeFrame 한 곳.
        append «뒤»라 프레임 폭을 잰다 · 아래 중앙 놓기가 줄어든 폭으로 가운데를 잡는다. */
     if (block.classList.contains('grid-block')) window.fitGridWidthToFreeFrame?.(block, ss, opts.width);
+    /* ⓑ(지디 261125 · FigCraft crates/layout/src/lib.rs:186-192 «흐름 부모 없음 = Fill → Fixed») — 자유 프레임에 «새로» 넣은 블럭의 꽉 폭(100%·calc)을
+       지금 안쪽 상자 폭 px 로 굳힌다(끌어 넣기·붙여넣기와 같은 꼴 · 28). append «뒤» 잰다 · clientWidth = 배율 무관 모델 px. ⛔옛 문서 다시 열기는 이 길을 안 지난다. */
+    else if (_fillsFrame) { const _p = framePadding(ss); block.style.width = Math.max(1, Math.round(ss.clientWidth - _p.l - _p.r)) + 'px'; }
     // #3 «블록을 프레임 중앙에 놓기» — 좌표 미지정 삽입의 기본값을 프레임 중앙으로.
     // append «뒤»에 불러야 offsetWidth/Height 가 실측된다. hasAbsCoords(MCP·명시좌표)면 유지.
     if (!hasAbsCoords) _placeAtFrameCenter(block, ss);
@@ -2281,6 +2296,7 @@ function wrapSelectedBlocksInFrame(opts = {}) {
   )];
   // text-frame 래퍼는 그룹 대상이 아님 (안의 text-block이 실제 선택 단위)
   selected = selected.filter(el => el.dataset?.textFrame !== 'true');
+  selected = selected.filter(el => el.dataset?.gridCell !== 'true');   // 그리드 칸도 자리다(P2a H3 · 칸 «안» 블럭은 묶을 수 있다)
   selected = selected.filter(el => el.dataset?.sldCell !== '1');   // SLIDE-CELL-AS-FRAME-01 — 슬라이드 칸은 트랙 자리라 묶어 빼지 않는다(칸 «안» 블럭은 묶을 수 있다)
   // ★도형은 «래퍼째» 한 단위다(0918 A안, T-057) — shape-block 을 그 도형 래퍼로 바꿔 묶는다.
   //   안 바꾸면 ① freeLayout 분기에서 closest 가 도형 래퍼 자신을 잡아 새 그룹/프레임이 래퍼 «안»에 생기고
@@ -3207,6 +3223,29 @@ function makeShapeBlock(type = 'rectangle') {
 
 // ── Annotation Block → js/blocks/annotation-block.js 로 분리 (2026-06-14, block-factory 책임 분해) ──
 
+/* 12895 ④(현빈 · 대성 261207) — 새 그리드 칸에 넣은 에셋·사각형 = 칸 안 너비 기준 · 높이 = 비율
+   옛 그리드 칸 그림 = 칸 안 너비 100%(grid-block.js:2448-2450) · 높이 = 그림 비율(:2584) · 빈 자리 최소 180(:245 GRID_IMG_EMPTY_MIN_H)
+   칸이 아니면 false(아무것도 안 함). ratio = 높이/너비 · fixedH 를 주면 그 높이. */
+/* 프리셋 비율 = 높이 / (고정 너비 || 바탕 860) — 패널 프리셋 단추와 같은 바탕(prop-asset.js:203-208 data-w 860 · Logo 200 · A4 410) */
+const ASSET_BASE_W = 860;
+const _assetPresetRatio = (P) => P.height / (P.width || ASSET_BASE_W);
+function _fitToGridCell(el, ratio, fixedH) {
+  const cell = el?.parentElement?.closest('.frame-block');
+  if (!window.isFrameGridCell?.(cell)) return false;
+  const cs = getComputedStyle(cell);
+  const w = Math.round(cell.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
+  if (!(w > 0)) return false;
+  /* 지디 C26 판정(261207) — 칸 너비 맞춤은 «고정 px 폭» 블럭에만. 빈 폭(CSS 100%)·%·calc(«패딩 제외» calc(100% + 2·padX)·음수 마진) 은
+     너비 저장값 손 0(칸 너비가 바뀌면 따라가야 · 칸 밖으로 옮기면 꽉 채움 복귀 · 칸 안 맞춤은 CSS 몫 — frame-grid-cell-size C26) → 높이만 그려진 너비 기준 */
+  const keepW = !/^\d+(\.\d+)?px$/.test(el.style.width || '');
+  let bw = keepW ? el.offsetWidth : w;
+  if (keepW && !(bw > 0)) bw = w;   // 접힌 섹션·lazy 숨김(display:none)이면 offsetWidth 0 → 높이 0px 저장 막음 = 칸 안 너비로(지디 84ed0310e 덧 ①)
+  const h = fixedH ?? Math.round(bw * ratio);
+  if (!keepW) el.style.width = w + 'px';
+  el.style.height = h + 'px';
+  return { w: bw, h };
+}
+window.frameGridFitAsset = (el, ratio) => _fitToGridCell(el, ratio);   // 패널 프리셋 단추(prop-asset.js)가 칸 안 에셋에 부름 — 칸 아니면 false
 function addShapeBlock(type = 'rectangle') {
   const sec = window.getSelectedSection();
   if (!sec) { showNoSelectionHint(); return; }
@@ -3264,7 +3303,7 @@ function addShapeBlock(type = 'rectangle') {
         ss.style.left = '20px';
         ss.style.top  = stackY + 'px';
       }
-      selSS.appendChild(ss);
+      (window.frameGridInsertTarget?.(selSS) || selSS).appendChild(ss);   // 그리드 호스트면 칸으로(frame-grid.js)
       _followFrameHAlign(selSS, ss);   // E122
     } else {
       // 섹션 레벨에 삽입 (shape frame은 다른 ss 중첩 금지)
@@ -3279,6 +3318,8 @@ function addShapeBlock(type = 'rectangle') {
     }
   }
 
+  { const f = _fitToGridCell(ss, 1);   // 12895 ④ 칸 = 칸 안 너비 · 1:1(100×100 비율)
+    if (f) { ss.dataset.width = String(f.w); ss.dataset.height = String(f.h); ss.style.minHeight = f.h + 'px'; } }
   window.bindFrameDropZone?.(ss);
   window.buildLayerPanel();
   // ★0919 QA: 새 도형을 «선택»한다 — 예전엔 _activeFrame=래퍼 + 래퍼 프레임 속성만 열고 .selected 는 직전 블럭에
@@ -3521,7 +3562,9 @@ function addLinerBlock(preset) {
 // 지원 필드 (data-* 매핑):
 //   - lineColor  (color)        → dataset.lineColor
 //   - lineStyle  (enum)         → dataset.lineStyle  (solid|dashed|dotted)
-//   - lineWeight (int 1~24)     → dataset.lineWeight
+//   - lineWeight (int 1~40)     → dataset.lineWeight   (★10 DIVIDER — 칸 안 구분선 줄 상한과 같게 40)
+//   - lineWidthPct (int 5~100)  → dataset.lineWidthPct (100 = 키 지움 = 옛 꽉참/px)
+//   - lineAlign  (enum)         → dataset.lineAlign    (left|center|right · center = 키 지움)
 //   - padV       (int 0~120)    → dataset.padV
 //   - padH       (int 0~2000)    → dataset.padH
 //   - lineDir    (enum)         → dataset.lineDir    (horizontal|vertical)
@@ -3548,6 +3591,8 @@ function updateDividerBlock(blockId, partial = {}) {
     padH:       block.dataset.padH,
     lineDir:    block.dataset.lineDir,
     lineLength: block.dataset.lineLength,
+    lineWidthPct: block.dataset.lineWidthPct,
+    lineAlign:  block.dataset.lineAlign,
   };
 
   window.pushHistory?.();
@@ -3589,10 +3634,10 @@ function updateDividerBlock(blockId, partial = {}) {
     applied.lineStyle = partial.lineStyle;
   }
 
-  // 3) lineWeight (1~24)
+  // 3) lineWeight (1~40 · ★10 DIVIDER — 칸 안 구분선 줄 GRID_DIVIDER_H_MAX 와 같게)
   if (partial.lineWeight !== undefined && partial.lineWeight !== null) {
-    if (!_setInt('lineWeight', partial.lineWeight, 1, 24)) {
-      return { ok: false, code: 'INVALID', message: `invalid lineWeight: ${partial.lineWeight} (1~24)` };
+    if (!_setInt('lineWeight', partial.lineWeight, 1, 40)) {
+      return { ok: false, code: 'INVALID', message: `invalid lineWeight: ${partial.lineWeight} (1~40)` };
     }
     applied.lineWeight = Number(block.dataset.lineWeight);
   }
@@ -3628,6 +3673,23 @@ function updateDividerBlock(blockId, partial = {}) {
       return { ok: false, code: 'INVALID', message: `invalid lineLength: ${partial.lineLength} (20~400)` };
     }
     applied.lineLength = Number(block.dataset.lineLength);
+  }
+
+  // 7b) lineWidthPct (5~100 · 100 = 키 지움) · lineAlign (left|center|right · center = 키 지움) — ★10 DIVIDER(PLAN §⑦-3)
+  if (partial.lineWidthPct !== undefined && partial.lineWidthPct !== null) {
+    const n = Number(partial.lineWidthPct);
+    if (!Number.isFinite(n) || n < 5 || n > 100) {
+      return { ok: false, code: 'INVALID', message: `invalid lineWidthPct: ${partial.lineWidthPct} (5~100)` };
+    }
+    if (n >= 100) delete block.dataset.lineWidthPct; else block.dataset.lineWidthPct = String(Math.trunc(n));
+    applied.lineWidthPct = n >= 100 ? 100 : Math.trunc(n);
+  }
+  if (partial.lineAlign !== undefined && partial.lineAlign !== null) {
+    if (!['left', 'center', 'right'].includes(partial.lineAlign)) {
+      return { ok: false, code: 'INVALID', message: `invalid lineAlign: ${partial.lineAlign}` };
+    }
+    if (partial.lineAlign === 'center') delete block.dataset.lineAlign; else block.dataset.lineAlign = partial.lineAlign;
+    applied.lineAlign = partial.lineAlign;
   }
 
   // 8) 실 스타일 반영 (필수)
@@ -6146,6 +6208,16 @@ window.deactivateFrame = deactivateFrame;
 //    free-layout frame 안 삽입 처리할 때 사용. block-factory 내부 헬퍼 노출.
 window._insertToFlowFrame = _insertToFlowFrame;
 window._makeTextFrame     = _makeTextFrame;
+/* 레드팀 F7 · 지디 — 칸 → 흐름으로 나간 «맨 text-block» 을 글 래퍼(frame-block[data-text-frame])로 감쌈(js-structure 규칙 = 흐름의 글은 래퍼 안)
+   칸 안 글은 맨 text-block 이 맞음(frame-grid.js 넣기) · 이미 래퍼 안 · 오버레이 · 자유 배치 프레임 안은 손 0 · 돌려줌 = 새 래퍼 | null */
+window.ensureTextFrame = (el) => {
+  if (!el?.classList?.contains('text-block') || !el.isConnected) return null;
+  const p = el.parentElement;
+  if (!p || p.matches('.frame-block[data-text-frame]') || p.dataset.gridCell === 'true' || p.closest('.asset-overlay') || p.matches('.frame-block[data-free-layout="true"]')) return null;
+  if (!(p.matches('.section-inner, .section-merged-part') || p.matches('.frame-block:not([data-text-frame])'))) return null;
+  const tf = _makeTextFrame(); p.insertBefore(tf, el); tf.appendChild(el);
+  return tf;
+};
 window.applyTextOpts      = applyTextOpts;
 window.applyRowTextStyle      = applyRowTextStyle;        // M1 R6 — 줄 글자 꼴(modal-frameify.js 가 본문 줄을 같은 함수로 칠한다)
 window.applyFrameRowTextStyle = applyFrameRowTextStyle;
@@ -6369,7 +6441,7 @@ window.SHAPE_DEFS             = SHAPE_DEFS; // updateShapeBlock 에서 shapeType
        고침 — 증거 커밋 3f832141: block 갈래가 넣는 블록과 안의 [id] 를 새로 주고 section 갈래와 같은 묶기 도우미(_bindInsertedTree)를 탄다.
        (실앱 왕복 = 프레임 저장 → 넣기 → 클릭·끌기: reports/lane-drag 실앱 표.) */
     const saveTplItem = document.getElementById('bcm-save-template');
-    if (saveTplItem) saveTplItem.style.display = '';
+    if (saveTplItem) saveTplItem.style.display = block?.dataset?.gridCell === 'true' ? 'none' : '';   // 그리드 칸 하나는 템플릿 단위가 아니다(호스트 없는 낡은 칸 · P2a L14)
 
     /* ★U17② 「바로 아래에 여백 넣기 (G)」 — 블럭·프레임 모두. 자리 = _gapAnchorOf(누른 그것).
        ⛔자유배치 프레임 «안»에선 안 보인다 — 거기 흐름 갭은 좌표 자식들과 겹쳐 y=0 에 선다.
@@ -7090,6 +7162,13 @@ function updateFrameBlock(blockId, partial = {}) {
   }
   if (Object.keys(partial).length === 0) {
     return { ok: false, code: 'INVALID', message: 'partial must have at least 1 field' };
+  }
+  /* 그리드(frame-grid.js) — 칸 크기는 track 이 · 호스트 간격·정렬·높이는 그리드 모델이 정한다. 이 문으로 쓰면 인라인 grid 를 덮어
+     data-grid-* 가 낡는다(P2a M9). 거절하고 이유를 준다(조용히 버리지 않는다). */
+  {
+    const _gk = block.dataset.gridCell === 'true' ? ['width', 'height'] : block.dataset.layout === 'grid' ? ['gap', 'alignItems', 'justifyContent', 'height'] : [];
+    const _hit = _gk.filter((k) => partial[k] !== undefined);
+    if (_hit.length) return { ok: false, code: 'INVALID', message: `${_hit.join(', ')}: ${block.dataset.gridCell === 'true' ? 'grid cell size comes from the grid tracks' : 'grid host layout comes from data-grid-* (frame-grid)'} — not settable via update_frame_block` };
   }
 
   // before 스냅샷 (mutate / pushHistory 이전)

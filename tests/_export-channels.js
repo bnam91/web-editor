@@ -203,6 +203,8 @@ const CHANNELS = [
          '까닭: 이 함수를 «실행하는» DOM 검사 9벌이 부분 하네스라 section-serialize.js 를 안 싣는다' },
   { file: 'js/editor.js', kind: 'transient', axes: ['marker'], strips: null,
     why: '⑴ 절대배치 블록 «복제»(라이브 캔버스로 들어간다) ⑵ 히트존 노드 교체(리스너 초기화)' },
+  { file: 'js/frame-grid.js', kind: 'transient', axes: ['marker'], strips: null,
+    why: '복사 묶음 html 에서 칸 선 층(파생)만 걷는 클론(frameGridHtmlSansLines · P2 D4) — 옛 outerHTML 복사와 같은 내용 · 붙이면 라이브 캔버스로 들어간다' },
   { file: 'js/block-factory.js', kind: 'transient', axes: ['marker'], strips: null,
     why: '히트존 노드 교체(리스너 초기화) — 내용 클론이 아니다' },
   { file: 'js/branch-system.js', kind: 'transient', axes: ['marker'], strips: null,
@@ -437,6 +439,7 @@ const CAPTURE_VERDICT = {
   /* ── 정본 «밖» — 'no' 의 보기 ── */
   'img.asset-halftone':   { v: 'no', why: 'IMG-FX-HALFTONE-01(현빈 261121) — 하프톤 덮개는 data-halftone 에서 구운 «보이는 그림»이다 · 저장은 파생이라 빼지만 PNG·HTML 엔 그 점무늬가 나가야 한다 ⇒ 캡처에서 남는다', exception: 'HALFTONE-OVERLAY-STAYS-IN-CAPTURE-01' },
   '.shape-conic-ov':      { v: 'no', why: 'FX-GRADIENT-GAZE-01(현빈 261121) — 도형 원뿔형 칠 덮개는 dataset.shapeGradient 에서 그린 «보이는 칠»이다 · 저장은 파생이라 빼지만 PNG·HTML 엔 그 칠이 나가야 한다 ⇒ 캡처에서 남는다', exception: 'SHAPE-CONIC-OVERLAY-STAYS-IN-CAPTURE-01' },
+  '.fg-lines':            { v: 'no', why: 'GRID-FRAME-MODE P2 D4(지디 261124) — 그리드 칸 선 층은 data-grid-lines 에서 그린 «보이는 선»이다 · 저장·복사는 파생이라 빼지만 PNG·HTML 엔 선이 나가야 한다 ⇒ 캡처에서 남는다', exception: 'GRID-LINES-LAYER-STAYS-IN-CAPTURE-01' },
   '.annotation-block':    { v: 'no', why: '현빈 261022 결정 ⒝ — 어노테이션·치수선은 최종 이미지에 보인다 ⇒ 캡처에서 남는다', exception: 'ANNOTATION-STAYS-IN-CAPTURE-01' },
 };
 const CAPTURE_VERDICT_VALUES = ['yes', 'no', 'unmeasured'];
@@ -450,6 +453,8 @@ const EDITOR_NODE_EXCEPTIONS = [
     why: 'IMG-FX-HALFTONE-01 — 하프톤 덮개는 산출물(PNG·HTML)에 보여야 하는 그림 · 저장에서만 뺀다(열기·undo 때 다시 굽는 파생)', since: '2026-11-21 (현빈 0.9.14 · 태양)' },
   { id: 'SHAPE-CONIC-OVERLAY-STAYS-IN-CAPTURE-01', sel: '.shape-conic-ov', effect: 'stays', exempts: ['capture', 'html'],
     why: 'FX-GRADIENT-GAZE-01 — SVG 에 원뿔형이 없어 도형 위 CSS 덮개(도형 모양 mask)가 칠을 그린다 · 산출물(PNG·HTML)에 보여야 하고 저장에서만 뺀다(열기·undo 때 다시 그리는 파생)', since: '2026-11-21 (현빈 원뿔형 결정 · 지디 ⓒ · 태양)' },
+  { id: 'GRID-LINES-LAYER-STAYS-IN-CAPTURE-01', sel: '.fg-lines', effect: 'stays', exempts: ['capture', 'html'],
+    why: 'GRID-FRAME-MODE P2 D4 — 그리드 칸 선 층(js/frame-grid.js)은 산출물(PNG·HTML)에 보여야 하는 선 · 저장·복사에서만 빼고 열기·undo 때 다시 그리는 파생(하프톤·원뿔 덮개 선례)', since: '2026-11-24 (지디 D4 ⒜ · 대성)' },
   ...DROP_DESIGN_EXCLUSIONS.map(x => ({ id: x.id, sel: x.sel, effect: 'design', exempts: ['capture', 'html'], why: x.what + ' — ' + x.how, since: x.since })),
 ];
 

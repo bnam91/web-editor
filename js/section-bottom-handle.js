@@ -235,13 +235,21 @@
     if (sec.classList.contains('section-bottom-dragging')) return;
     const h = sec.querySelector(':scope > .' + CLS);
     if (!h) return;
+    /* P1.5 ㉠ — 읽기를 모두 먼저(쓰기 뒤 읽기 = 강제 재계산) · 블럭 전수 재기는 띠 근처에서만(가운데 움직임은 손 0 · 인텔 S8 59ms).
+       ⛔rAF 로 미루지 않는다 — 움직인 «바로 뒤» 누름이 비킨 자리를 봐야 한다(Y1·Y2). */
     const r = sec.getBoundingClientRect();
-    h.classList.toggle(PASS_CLS, onGrip(sec, ev) || overGrid(sec, ev, r));   // ★142 — 손잡이 위에선 띠가 누름을 안 가져간다(스티커 밖 띠는 그대로 끈다) · 253 그리드 위(경계 안)도
+    const grip = onGrip(sec, ev) || overGrid(sec, ev, r);   // ★142 — 손잡이 위에선 띠가 누름을 안 가져간다(스티커 밖 띠는 그대로 끈다) · 253 그리드 위(경계 안)도
     const band = 4;   // ⑬ 곁 — 띠가 섹션 «안»으로 먹는 화면 px(경계에 걸친 화면 8 의 안쪽 반) · 화면 px — css/section-bottom-handle.css 띠 높이 8px × --inv-zoom 과 같은 값(0.9.13 현빈QA ⑬ · 옛 10 × 배율)
-    const reaches = (t) => t.getBoundingClientRect().bottom > r.bottom - band && !window.sectionPin?.isFullyHidden(t, sec);   // ⑦ 핀에 완전히 숨은 블럭은 띠에 안 닿는다
-    h.classList.toggle(OUT_CLS, [...sec.querySelectorAll('.text-block, .sticker-block')].some(reaches)
-      || (roomBelow(sec, r, 8) && [...sec.querySelectorAll('.frame-block')].some(reaches)));   // ⑬ 곁 — 비킨 띠는 섹션 밖에 화면 8 을 통째로 차지한다 · 틈 판정은 «안으로 먹는 4»(band)가 아니라 띠 전체 8(F3 좁은 틈에서 비키던 것 · srv 실측)
+    let out = h.classList.contains(OUT_CLS);
+    if (ev.clientY > r.bottom - band - SBH_NEAR_PX) {   // shortcut: 바닥에서 먼 동안 글자가 바뀌면 sbh-out 은 다음에 바닥 근처로 올 때 고친다
+      const reaches = (t) => t.getBoundingClientRect().bottom > r.bottom - band && !window.sectionPin?.isFullyHidden(t, sec);   // ⑦ 핀에 완전히 숨은 블럭은 띠에 안 닿는다
+      out = [...sec.querySelectorAll('.text-block, .sticker-block')].some(reaches)
+        || (roomBelow(sec, r, 8) && [...sec.querySelectorAll('.frame-block')].some(reaches));   // ⑬ 곁 — 비킨 띠는 섹션 밖에 화면 8 을 통째로 차지한다 · 틈 판정은 띠 전체 8
+    }
+    h.classList.toggle(PASS_CLS, grip);
+    h.classList.toggle(OUT_CLS, out);
   }
+  const SBH_NEAR_PX = 48;   // 띠 위로 이만큼(화면 px) 안에 들어와야 비키기를 다시 잰다 — 띠에 닿기 전 몇 번의 움직임 몫
   /* 337 — 끌기 중에는 띠가 놓는 자리를 먹지 않게 비킨다(그 자리에서 dragover 가 inner 로 안 가 drop 이 안 났다).
      행·블럭 dragstart 가 stopPropagation 하니 capture 로 받는다. 원본이 놓는 중 사라지면 dragend 가 안 오고,
      dragstart 가 취소되면 끌기가 없으니 drop·포인터로도 푼다. */

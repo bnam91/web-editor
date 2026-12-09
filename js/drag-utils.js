@@ -372,6 +372,7 @@ function reapplyFixedFullBleed(el) {
 /** 패딩제외를 끌 때 «그 흔적만» 지운다. 자연 폭 복원은 호출부 몫(제 규약을 아는 건 호출부다). */
 function clearBlockFullBleed(el) {
   if (!el?.style) return;
+  if (el.dataset) delete el.dataset.bleedX;   // 105 그리드 블럭 배경 틀의 제 블리드 키 — 여백·calc 를 걷는 자리에서 같이(낡은 키 0 · 지디 105 리뷰)
   el.style.marginLeft  = '';
   el.style.marginRight = '';
   if (!el.style.width || /calc|min\(/.test(el.style.width)) el.style.width = '';   // min( = 330 Fixed 폭
@@ -484,6 +485,7 @@ function frameSelectedAsObject(section) {
   const ok = (f) => f && f.classList?.contains('frame-block') && f.classList.contains('selected')
     && !isShapeFrame(f) && !f.dataset?.textFrame && !f.dataset?.bannerPreset
     && f.dataset?.group !== 'true'                                  // 그룹(⌘G)은 F1 범위 밖 — 예전대로 «안»
+    && f.dataset?.gridCell !== 'true'                               // 그리드 칸(frame-grid.js) — 슬라이드 칸과 같은 까닭: 고르면 늘 «안»(다음 형제 = 호스트 직속 = 없는 칸)
     && f.dataset?.sldCell !== '1'                                   // SLIDE-CELL-AS-FRAME-01 — 슬라이드 칸은 «오브젝트»가 아니다(옮기기·묶기 0) ⇒ 고르면 늘 «안»(옛 H11 갈래면 다음 형제가 트랙 안 낱 요소로 끼었다)
     && (!section || f.closest('.section-block') === section);
   const act = window._activeFrame;
@@ -520,13 +522,33 @@ function _innermostEntryFrame(node, withGroup) {
 }
 if (typeof window !== 'undefined') window._innermostEntryFrame = _innermostEntryFrame;   // ⌘A 범위(editor.js _selectAllFrame)
 let _dblGesture = null;   // { frame, entered } — 제스처 첫 mousedown 때 찍는다
+/* 12895 ①(현빈 · 대성 261207) — 새 그리드 칸의 안내 글(플레이스홀더 · data-is-placeholder)은 일반 글 블럭처럼 더블클릭 = 바로 입력.
+   덮개 밑이라 e.target = 그리드/칸 → 자리로 찾는다 · 9470 ⓑ (가)(더블클릭 = 고름만)는 안내 글 아닌 글에 그대로. */
+let _phRedispatch = false;
+function _gridPhTextAt(e) {
+  const gh = e.target?.closest?.('.frame-block[data-layout="grid"]'); if (!gh) return null;
+  return [...gh.querySelectorAll(':scope > [data-grid-cell="true"] > .text-block')].find((tb) => {
+    if (tb.classList.contains('editing') || !tb.querySelector('[data-is-placeholder="true"]')) return false;
+    const r = tb.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  }) || null;
+}
 if (typeof document !== 'undefined') {
   document.addEventListener('mousedown', (e) => {
     if (e.button !== 0 || e.detail !== 1) return;
-    const f = _innermostEntryFrame(e.target, true);
+    const f = _innermostEntryFrame(e.target, true);   // 9470 ⓑ (가)(지디 261207) — 그리드 칸 안 더블클릭도 한 겹 내려가기(그 글 고름 · 편집은 그다음) · ~~12248 ⓐ #4 칸 안 멈춤 해제~~ 뒤집음
     _dblGesture = f ? { frame: f, entered: !!f.querySelector('.selected') || window._enteredFrame === f } : null;
   }, true);
   document.addEventListener('dblclick', (e) => {
+    const ph = _phRedispatch ? null : _gridPhTextAt(e);
+    if (ph) {
+      e.stopPropagation(); _dblGesture = null;
+      if (ph.id) window.selectBlock?.(ph.id);
+      window.restoreFrameSelectionFor?.(ph);   // 칸·그리드 .selected(블럭 고름과 같은 꼴 · block-drag.js:188)
+      _phRedispatch = true;
+      try { ph.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: 2, view: window })); }
+      finally { _phRedispatch = false; }   // 글 블럭 dblclick = 편집 + 안내 글 전체 고름(block-drag.js 글 dblclick)
+      return;
+    }
     const g = _dblGesture;
     if (!g || g.entered || !g.frame.isConnected || !g.frame.contains(e.target)) return;
     if (e.target.closest?.('.grb-bar-label, .grb-bar-h-desc')) return;   // ★6634 현빈 — 막대 그래프 범주 라벨은 프레임 안에서도 첫 더블클릭에 글이 열린다(다른 글은 한 겹 그대로)
@@ -675,7 +697,7 @@ function insertAfterSelected(section, el) {
       /* ★H11 — 10-05 재지시: 한 번 클릭(오브젝트 선택)은 «밖»(다음 형제). 아래 «안» 줄은 09-23 결정의 기록으로 남는다(들어간 상태에서만 탄다). */
       _placeAfterFrameAsSibling(selSS, el);
     } else {
-      selSS.appendChild(el);           // 진짜 프레임 = 화면이 약속한 대로 «안»에
+      (window.frameGridInsertTarget?.(selSS) || selSS).appendChild(el);   // 진짜 프레임 = 화면이 약속한 대로 «안»에 · 그리드 호스트면 칸으로(frame-grid.js)
       window.settleRowInFreeFrame?.(selSS, el, 'stack');     // B2
     }
     return;
@@ -2071,7 +2093,14 @@ function applyDividerStyle(block) {
     /* ★가로 «너비»(현빈 2026-10-01) — dataset.lineWidth(px)가 있을 때만 가운데로 줄인다. 없으면 지금처럼 전폭(옛 블록 무변화).
        ⛔lineLength 를 쓰지 않는다 — 옛 가로 디바이더에도 기본값 80 이 박혀 있어 그걸 너비로 읽으면 전부 줄어든다. */
     const lineW = parseInt(block.dataset.lineWidth) || 0;
-    hr.style.cssText = `border-top:${weight}px ${style} ${color};` + (lineW > 0 ? `width:${lineW}px;max-width:100%;margin-left:auto;margin-right:auto;` : '');
+    /* ★10 DIVIDER(PLAN 그리드=프레임모드 §⑦-3) — 칸 안 구분선 줄을 무손실로 받는 키 둘: lineWidthPct(5~100 % · 100 이상/아님 = 없음) · lineAlign(left|right · 그 밖 = 가운데).
+       %가 있으면 px(lineWidth)보다 먼저 · 정렬은 줄어든 선에만 뜻이 있다 · ⛔둘 다 없으면 옛 바이트 그대로(px 가운데 · 꽉참). */
+    const pctRaw = Number(block.dataset.lineWidthPct);
+    const pct = Number.isFinite(pctRaw) && pctRaw < 100 ? Math.max(5, pctRaw) : 0;
+    const al = block.dataset.lineAlign;
+    const mCss = al === 'left' ? 'margin-left:0;margin-right:auto;' : al === 'right' ? 'margin-left:auto;margin-right:0;' : 'margin-left:auto;margin-right:auto;';
+    const wCss = pct > 0 ? `width:${pct}%;` : lineW > 0 ? `width:${lineW}px;max-width:100%;` : '';
+    hr.style.cssText = `border-top:${weight}px ${style} ${color};` + (wCss ? wCss + mCss : '');
     block.style.padding = `${padV}px ${padH}px`;
     block.style.display = '';
   }

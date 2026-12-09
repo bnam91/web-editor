@@ -76,23 +76,25 @@ for (const kind of ['flow', 'free']) {
     expect(await page.evaluate(() => document.getElementById('T').classList.contains('selected')), '글자는 안 골라짐').toBe(false);
     expect(errs).toEqual([]);
   });
-  /* ★B안(현빈 261107 · 정의 ORDER-frame-dblclick-focus §1): 진입 전 «두 번째 단일 클릭»은 자식으로 안 내려간다 — 맞힌 요소도 선택도 프레임 그대로.
-     옛 기대(2회 = 글자)는 10-05 드릴인 규칙이었다. 뒤집힘 = 정의 변경(회귀 아님). 자식은 더블클릭으로 고른다(frame-dblclick-overlay OV-c). */
-  test(`② ${name} — 같은 자리를 한 번 더 눌러도 선택 = 프레임(진입 전엔 자식으로 안 내려간다 · B안)`, async ({ page }) => {
+  /* ★현빈 13133 ③ 97(지디 판정 · 대성 261208) = B안(현빈 261107 · ORDER-frame-dblclick-focus §1 «둘째 단일 클릭도 프레임») 뒤집음 — 새 그리드 9470 ① 과 같게
+     첫 진짜 클릭 = 프레임 · 둘째 진짜 클릭 = 안의 블럭(글) · 더블클릭 = 한 겹씩 고름(편집 바로 진입 ✕ · frame-dblclick-overlay 그대로) */
+  test(`② ${name} — 같은 자리를 한 번 더 누르면 선택 = 안의 글(97 · B안 뒤집음)`, async ({ page }) => {
     await scene(page, kind);
     await press(page, { sel: '#F' }, () => document.getElementById('F').classList.contains('selected'), `${kind} 1회`);
-    await press(page, { sel: '#F' }, () => document.getElementById('F').classList.contains('selected'), `${kind} 2회`);
+    await press(page, { sel: '#T, #T *' }, () => document.getElementById('T').classList.contains('selected'), `${kind} 2회`);
     const s = await sel(page);
-    expect(s.includes('F') && !s.includes('T'), `2회 뒤 선택 ${JSON.stringify(s)}`).toBe(true);
+    expect(s.includes('T'), `2회 뒤 선택 ${JSON.stringify(s)}`).toBe(true);
   });
 }
 
-/* ★B안(현빈 261107): 단일 클릭 세 번은 바깥 F 에 머문다(옛: 1=F·2=F2·3=글자). 중첩으로 내려가는 길은 더블클릭 — frame-dblclick-overlay OV-g. */
-test('④ 중첩 프레임(F > F2 > 글자) — 단일 클릭 «세 번»이어도 F 에 머문다(B안)', async ({ page }) => {
+/* ★97(현빈 13133 ③ · B안 261107 뒤집음): 단일 클릭 한 번에 한 겹씩 — 1 = F · 2 = F2 · 3 = 글(옛 10-05 드릴인 꼴로 돌아감 · 새 그리드 9470 ① 과 같음) */
+test('④ 중첩 프레임(F > F2 > 글자) — 단일 클릭 세 번 = F → F2 → 글(97 · 한 겹씩)', async ({ page }) => {
   await scene(page, 'nested');
   expect(await page.evaluate(() => !document.getElementById('F').classList.contains('selected') && !document.getElementById('F2').classList.contains('selected')), '전제 — 두 프레임 다 안 골라짐').toBe(true);
-  for (const n of [1, 2, 3]) await press(page, { sel: '#F' }, () => document.getElementById('F').classList.contains('selected'), `중첩 ${n}회`);
-  expect(await page.evaluate(() => ({ F2: document.getElementById('F2').classList.contains('selected'), T: document.getElementById('T').classList.contains('selected') })), '세 번 뒤에도 F2·글자 안 골라짐').toEqual({ F2: false, T: false });
+  await press(page, { sel: '#F' }, () => document.getElementById('F').classList.contains('selected'), '중첩 1회 = F');
+  await press(page, { sel: '#F2' }, () => document.getElementById('F2').classList.contains('selected'), '중첩 2회 = F2');
+  await press(page, { sel: '#T, #T *' }, () => document.getElementById('T').classList.contains('selected'), '중첩 3회 = 글');
+  expect(await page.evaluate(() => document.getElementById('T').classList.contains('selected')), '세 번 뒤 글 골라짐').toBe(true);
 });
 
 /* ── U16① · U17② — 우클릭 메뉴 ── */

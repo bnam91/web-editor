@@ -13,10 +13,54 @@ import { posElOf, isFloat, placeFloatInSection } from '../overlay-float.js';   /
 const _seenRowGroupIds = new Set();
 const _expandedRowGroupIds = new Set();
 
+/* P1.5 ⑵-b — 그리드 호스트·칸 접힘(layer-panel-items.js makeLayerFrameItem)이 «펼친 적 있나»를 묻는 문. */
+window._layerGroupExpanded = (id) => _expandedRowGroupIds.has(id);
+/* 현빈 13111 ⑤ · 대성 판정 (가)(261208) — 프로젝트를 «열 때»(탭 열기·전환·로드 = save-load.js applyProjectData) 펼침 기억을 비움 = Figma «처음 접힘».
+   ⛔restoreSnapshot(⌘Z) 길은 안 부름 — 되돌릴 때마다 접히면 안 됨. 고름 펼침(_revealGridAncestors)은 세션 안에선 그대로 기억(Figma 와 같음). */
+window._layerFoldReset = () => { _expandedRowGroupIds.clear(); _seenRowGroupIds.clear(); };
+/* 레드팀 F6 — 꺾쇠로 펼친 그리드·칸도 «기억» (위임 동기화가 다시 그리기 뒤 패널 몸통이 바뀌면 놓쳐, 놓기 뒤 다시 그리면 펼쳐 둔 그리드가 접혔다) · 꺾쇠 처리기가 바로 부름 */
+window._layerGroupRemember = (id, open) => { if (!id) return; _seenRowGroupIds.add(id); if (open) _expandedRowGroupIds.add(id); else _expandedRowGroupIds.delete(id); };
+/* 캔버스에서 그리드 칸 안 블럭을 고르면 그 칸까지 펼친다(Figma 꼴) — 안 그린 칸이면 그때 그린다. 그 블럭의 레이어 줄을 돌려준다. */
+function _revealGridAncestors(block) {
+  // 12248 ⓔ — 그리드 호스트 자신을 고르면 자기 칸 목록도 펼친다(옛: 조상만)
+  const chain = []; let f = block && (block.dataset?.layout === 'grid' ? block : block.parentElement && block.parentElement.closest('.frame-block'));
+  while (f) { if (f.dataset.layout === 'grid' || f.dataset.gridCell === 'true') chain.unshift(f); f = f.parentElement && f.parentElement.closest('.frame-block'); }
+  for (const fr of chain) {
+    if (fr.id) { _expandedRowGroupIds.add(fr.id); _seenRowGroupIds.add(fr.id); }
+    const g = fr._layerGroup; if (!g || !g.isConnected) continue;
+    if (g._lazyFill) { const fn = g._lazyFill; g._lazyFill = null; fn(); }
+    g.classList.remove('collapsed');
+  }
+  return block && block._layerItem;
+}
+
 function _rowGroupKey(wrapper) {
   // 안정적인 식별자: _dragTarget.id 우선. 없으면 별도 키 생성 불가 → 매번 신규로 간주(=collapsed)
   return wrapper && wrapper._dragTarget && wrapper._dragTarget.id ? wrapper._dragTarget.id : null;
 }
+
+/* ★FRAME-ABSOLUTE-COORDS-IN-STACK-SECTION-01(현빈 0.9.10 · 재현: 자유 프레임 안 자식 프레임을 레이어에서 섹션 흐름으로 끌면
+     position:absolute·left·top 이 그대로 남아 섹션 밖으로 삐져나갔다 — 실측 860×520 · top:704px 와 같은 꼴).
+   ⇒ 자유 프레임에서 «흐름»으로 나온 것만 좌표를 걷는다 — 캔버스 끌어내기(block-drag.js 드래그아웃)와 같은 넷(position·left·top·offsetX/Y).
+   ⛔자리 정본이 dataset.x/y 인 떠 있는 블럭(스티커·그라데이션·줌 · 오버레이)은 안 건드린다(section-drag.js ungroup 과 같은 가름).
+   ⛔이미 저장된 문서 자동 바로잡기는 안 한다(현빈 결정).
+   C7c merge — 몸은 C7c 꼴(101 폭 복원 · 303 rebirthFlowUnit · 산 노드 돌려줌) · 자리는 9470 꼴(모듈 하나 · 칸 줄 놓기도 같은 한 벌) */
+function _fromFree(el) { return !!el?.parentElement?.closest?.('.frame-block[data-free-layout="true"]'); }
+const _dropFreeCoords = (el, wasFree) => {
+  if (!wasFree || !el?.style || el.style.position !== 'absolute') return;
+  if (el.parentElement?.closest?.('.frame-block[data-free-layout="true"]')) return;   // 여전히 자유 프레임 안이면 좌표가 맞다
+  if ((el.dataset.x != null && el.dataset.y != null) || el.dataset.overlayBlock === 'true' || el.matches?.('.gradient-block, .sticker-block')) return;
+  window.restoreFlowFillWidth?.(el);   // 101 — 자유 프레임에 넣을 때 맞춘 폭 그대로면 원래 폭(block-drag.js 머리말)
+  el.style.position = ''; el.style.left = ''; el.style.top = '';
+  delete el.dataset.offsetX; delete el.dataset.offsetY;
+  /* 0.9.14 303 ① — 끌기 처리기·draggable 은 바인드 때 position 으로 갈린다(bindPlacementDrag: absolute = draggable 없음).
+     좌표만 걷으면 흐름에 나와도 HTML5 끌기가 안 선다 → 캔버스 _acceptIntoFrame·그룹 풀기와 같은 rebirthFlowUnit 으로 다시 묶는다(새 노드). */
+  window.rebirthFlowUnit?.(el);
+  return el.isConnected ? el : document.getElementById(el.id);
+};
+/* 84 — 칸 줄 놓기(layer-panel-items.js makeLayerFrameItem)도 같은 규칙을 쓴다 · 돌려준 값 = 산 노드(303 다시 태어남) */
+window.layerFromFree = _fromFree;
+window.layerDropFreeCoords = _dropFreeCoords;
 
 /* ★295 — 섹션 줄 ⇧ 범위(블럭 줄 _rowPick 과 같은 뜻 · layer-panel-items.js). 기준 = 마지막 홑클릭 섹션 · 새 ⇧ 는 앞 범위를 걷고 다시 · ⌘ 로 넣은 것은 둔다. */
 let _secAnchor = null, _secRange = [];
@@ -250,11 +294,11 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
           return;
         }
         if (block.classList.contains('frame-block')) {
-          const ssItem = makeLayerFrameItem(block, sec, appendRowToLayer);
+          const ssItem = makeLayerFrameItem(block, sec, appendRowToLayer, depth);   // 12675 — row 속 줄도 제 깊이(칸 안 row = 칸+1)
           ssItem._dragTarget = child;
           container.appendChild(ssItem);
         } else if (block.classList.contains('asset-block')) {
-          container.appendChild(makeLayerAssetItem(block, child, sec));
+          container.appendChild(makeLayerAssetItem(block, child, sec, depth));
         } else if (layerHasKidsBox(block)) {
           // ★표 한 자리에서 — G19 그리드 «밑» · G14 서클 «원 안» · ★1011t1C 인용구 «밑»(0개면 makeLayerBlockItem 과 같은 말단 줄)
           //   ⛔클래스를 여기 또 적지 마라 — 명부는 `layer-panel-items.js` 의 `LAYER_KIDS_BOX_BY_CLASS` 하나다
@@ -267,6 +311,7 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
       directBlocks.forEach(renderBlock);
     }
 
+    sec._layerAppendRow = appendRowToLayer;   // P1.5 ㉯ refreshLayerFrames 가 그 섹션 줄 짓기를 다시 쓴다
     // ★합쳐 넣은 상자(.section-merged-part)는 «레이어에 안 보인다» — 안의 것들을 같은 깊이로 편다.
     //   상자는 배경·좌표를 이고 있는 «껍데기»지 사용자가 다루는 대상이 아니다.
     function walkInnerChild(child) {
@@ -399,6 +444,12 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
       e.stopPropagation();
       if (!window.layerDragSrc) return;
       const dragTarget = window.layerDragSrc._dragTarget;
+      /* 13249 ⑦ NEWGRID-CELL-DRAG-OUT-OF-GRID-01 — 칸은 자리: 섹션 목록에 놓으면 거절(옮김 0 · 이력 0). 같은 그리드 칸 순서는 _bindGridCellDrop 이 먼저 받음(13141 100) · 다중 끌기는 F1 이 칸 뺌 */
+      if (window.isFrameGridCell?.(dragTarget)) {
+        if (_layerDragRafId) { cancelAnimationFrame(_layerDragRafId); _layerDragRafId = null; }
+        clearLayerIndicators(); window.layerDragSrc = null; window.layerMultiDragTargets = null;
+        return;
+      }
       /* 부하 때 rAF 전에 놓으면 안내선이 아직 없어 아래 insertIntoSec 이 끝 여백 뒤로 넣었다(S3 B-6 새 발견, 33 번 중 1 번). 놓는 자리로 지금 세운다. */
       if (_layerDragRafId) { cancelAnimationFrame(_layerDragRafId); _layerDragRafId = null; }
       if (!children.querySelector('.layer-drop-indicator')) _placeLayerLine(e.clientY);
@@ -417,24 +468,6 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
           cur = lastPart;
         }
         return found;
-      };
-      /* ★FRAME-ABSOLUTE-COORDS-IN-STACK-SECTION-01(현빈 0.9.10 · 재현: 자유 프레임 안 자식 프레임을 레이어에서 섹션 흐름으로 끌면
-           position:absolute·left·top 이 그대로 남아 섹션 밖으로 삐져나갔다 — 실측 860×520 · top:704px 와 같은 꼴).
-         ⇒ 자유 프레임에서 «흐름»으로 나온 것만 좌표를 걷는다 — 캔버스 끌어내기(block-drag.js 드래그아웃)와 같은 넷(position·left·top·offsetX/Y).
-         ⛔자리 정본이 dataset.x/y 인 떠 있는 블럭(스티커·그라데이션·줌 · 오버레이)은 안 건드린다(section-drag.js ungroup 과 같은 가름).
-         ⛔이미 저장된 문서 자동 바로잡기는 안 한다(현빈 결정). */
-      const _fromFree = (el) => !!el?.parentElement?.closest?.('.frame-block[data-free-layout="true"]');
-      const _dropFreeCoords = (el, wasFree) => {
-        if (!wasFree || !el?.style || el.style.position !== 'absolute') return;
-        if (el.parentElement?.closest?.('.frame-block[data-free-layout="true"]')) return;   // 여전히 자유 프레임 안이면 좌표가 맞다
-        if ((el.dataset.x != null && el.dataset.y != null) || el.dataset.overlayBlock === 'true' || el.matches?.('.gradient-block, .sticker-block')) return;
-        window.restoreFlowFillWidth?.(el);   // 101 — 자유 프레임에 넣을 때 맞춘 폭 그대로면 원래 폭(block-drag.js 머리말)
-        el.style.position = ''; el.style.left = ''; el.style.top = '';
-        delete el.dataset.offsetX; delete el.dataset.offsetY;
-        /* 0.9.14 303 ① — 끌기 처리기·draggable 은 바인드 때 position 으로 갈린다(bindPlacementDrag: absolute = draggable 없음).
-           좌표만 걷으면 흐름에 나와도 HTML5 끌기가 안 선다 → 캔버스 _acceptIntoFrame·그룹 풀기와 같은 rebirthFlowUnit 으로 다시 묶는다(새 노드). */
-        window.rebirthFlowUnit?.(el);
-        return el.isConnected ? el : document.getElementById(el.id);
       };
       /* ★IAL-03 ①(188행) — 떠 있는 것은 흐름 순서 바꾸기로 .section-inner 에 넣지 않는다(그게 «흐름 줄 사이에 낀 떠 있는 상자»를 만들던 길).
          섹션 직속 떠 있는 채 화면 자리 그대로: 다음 줄이 섹션 직속이면 그 앞 · 흐름 줄이면 떠 있는 것 중 맨 뒤 · 맨 끝이면 맨 앞. */
@@ -455,7 +488,9 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
         if (_placeFloat(domEl)) { _tone(domEl); return; }
         const wasFree = _fromFree(domEl);
         _insertIntoSec(domEl);
-        _tone(_dropFreeCoords(domEl, wasFree) || domEl);   // 303 — 다시 태어났으면 산 쪽
+        const _live = _dropFreeCoords(domEl, wasFree) || domEl;   // 303 — 다시 태어났으면 산 쪽
+        window.ensureTextFrame?.(_live);   // 레드팀 F7 — 칸에서 꺼낸 맨 글은 글 래퍼로(이 drop 의 이력 push 앞)
+        _tone(_live);
       };
       const _insertIntoSec = (domEl) => {
         if (!indicator) { sectionInner.appendChild(domEl); window.syncAutoGridWidth?.(domEl); return; }   // ⛔이 return 이 아래 sync 를 건너뛰었다(D2)
@@ -598,6 +633,38 @@ function buildLayerSectionRow(sec, si, panel, collapsedSections) {
 }
 
 // GAP-003: buildLayerPanel 후처리(variation 그룹화·row-group collapse 기본값·a11y) — 전체 재빌드 경로 전용.
+/* 꼬리 후처리 둘 — 통째(_buildLayerPanelTail)와 «바뀐 줄만»(refreshLayerFrames)이 같은 몸을 쓴다(P1.5 ㉯ 에서 꺼냄 · 몸 무변). */
+function _applyRowGroupCollapse(root) {
+  [...(root.matches?.('.layer-row-group') ? [root] : []), ...root.querySelectorAll('.layer-row-group')].forEach(g => {
+    const id = _rowGroupKey(g);
+    if (!id) {
+      // id 없으면 매번 신규로 간주 → collapsed
+      if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
+      return;
+    }
+    if (_seenRowGroupIds.has(id)) {
+      // 이미 본 row-group: 사용자가 펼친 적이 있으면 펼침 유지, 아니면 닫힌 채 유지
+      if (_expandedRowGroupIds.has(id)) g.classList.remove('collapsed');
+      else if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
+    } else {
+      // 신규 row-group → collapsed
+      if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
+      _seenRowGroupIds.add(id);
+    }
+  });
+}
+function _applyRowA11y(root) {
+  [...(root.matches?.('.layer-item, .layer-row-header') ? [root] : []), ...root.querySelectorAll('.layer-item, .layer-row-header')].forEach(row => {
+    if (row.getAttribute('role')) return;
+    row.tabIndex = 0;
+    row.setAttribute('role', 'button');
+    const nm = row.querySelector('.layer-item-name')?.textContent?.trim();
+    const ty = row.querySelector('.layer-item-type')?.textContent?.trim();
+    if (nm) row.setAttribute('aria-label', `${nm}${ty ? ' ' + ty : ''}`);
+    row.addEventListener('keydown', e => window.layerRowKey?.(e, row, (row.closest('.layer-row-group') || row)._dragTarget));   // 리뷰3 D(C7c) — 이미 골라진 줄 Enter 는 캔버스 길로(layer-panel-items _rowKey)
+  });
+}
+
 function _buildLayerPanelTail(panel, collapsedSections) {
 
   // variation 그룹 포스트 처리: A/B 쌍을 wrapper로 묶기
@@ -729,35 +796,10 @@ function _buildLayerPanelTail(panel, collapsedSections) {
   // - 처음 보는 row-group → collapsed (사용자 미접촉 = 닫혀있어야 함)
   // - 기존 seen + expanded 상태 → 펼친 채로 유지
   // - variation inactive 처럼 buildLayerPanel 도중 강제로 .collapsed 가 부여된 경우는 그대로 보존
-  panel.querySelectorAll('.layer-row-group').forEach(g => {
-    const id = _rowGroupKey(g);
-    if (!id) {
-      // id 없으면 매번 신규로 간주 → collapsed
-      if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
-      return;
-    }
-    if (_seenRowGroupIds.has(id)) {
-      // 이미 본 row-group: 사용자가 펼친 적이 있으면 펼침 유지, 아니면 닫힌 채 유지
-      if (_expandedRowGroupIds.has(id)) g.classList.remove('collapsed');
-      else if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
-    } else {
-      // 신규 row-group → collapsed
-      if (!g.classList.contains('collapsed')) g.classList.add('collapsed');
-      _seenRowGroupIds.add(id);
-    }
-  });
+  _applyRowGroupCollapse(panel);
 
   // a11y(N8): 키보드 포커스/활성화를 모든 인터랙티브 레이어 행에 보장 (개별 생성부 누락 방지 후처리).
-  // role이 이미 부여된 행(개별 생성부에서 처리)은 건너뛰어 이중 keydown 바인딩을 막는다.
-  panel.querySelectorAll('.layer-item, .layer-row-header').forEach(row => {
-    if (row.getAttribute('role')) return;
-    row.tabIndex = 0;
-    row.setAttribute('role', 'button');
-    const nm = row.querySelector('.layer-item-name')?.textContent?.trim();
-    const ty = row.querySelector('.layer-item-type')?.textContent?.trim();
-    if (nm) row.setAttribute('aria-label', `${nm}${ty ? ' ' + ty : ''}`);
-    row.addEventListener('keydown', e => window.layerRowKey?.(e, row, (row.closest('.layer-row-group') || row)._dragTarget));   // 리뷰3 D — 이미 골라진 줄 Enter 는 캔버스 길로(layer-panel-items _rowKey)
-  });
+  _applyRowA11y(panel);
 
   if (window.buildFilePageSection) window.buildFilePageSection();
 
@@ -882,6 +924,10 @@ export function syncLayerActive(sec) {
 }
 
 export function highlightBlock(block, layerItem) {
+  /* 현빈 13038 79 — 칸 안 콘텐츠 고름의 «모든» 길(글·에셋·도형·아이콘… 블럭마다 제 손잡이 길이 따로라 showHandlesFor 를 안 타는 길이 있었다 — 에셋 클릭 block-drag.js:1716)이
+     여기를 부른다(고름 → 레이어 줄 맞춤) ⇒ 그 그리드 열·행 손잡이 유지를 한 자리에서. 칸·호스트·그리드 밖 = frameGridHandlesForInner 가 아무것도 안 함 */
+  window.frameGridHandlesForInner?.(document.getElementById('ss-handles-overlay'), block);
+  if (block && block.closest && block.closest('[data-layout="grid"]')) layerItem = _revealGridAncestors(block) || layerItem;   // P1.5 ⑵-b 칸 자동 펼침
   document.querySelectorAll('.layer-item').forEach(i => { i.classList.remove('active'); i.style.background = ''; });
   document.querySelectorAll('.layer-row-header.active').forEach(h => h.classList.remove('active'));
   if (layerItem) {
@@ -945,8 +991,42 @@ export function appendLayerSection(sec) {
   if (window.buildFilePageSection) window.buildFilePageSection();
 }
 
+/* P1.5 ㉯(261125 · 지디 GO) — 드롭으로 바뀐 «프레임 줄만» 갈아 끼운다(통째 다시 짓기 0). 인텔 S8: 드롭 작업 안 레이어 통째 = 패스 요소 ≈935.
+   frames = 옛 부모·새 부모(글 프레임은 투명 줄이라 그 위 비글자 프레임으로). 바깥 것만 다시 짓는다(안 것은 따라 지어진다).
+   아직 안 지은(접힌 채 늦게 짓는 _lazyFill) 줄은 할 일 없음 — 펼칠 때 지금 DOM 으로 짓는다.
+   안전 폴백(정확성 우선): 섹션 밖에서 왔거나 · 줄을 못 찾거나 · 짓기 문맥(섹션 줄 짓기·깊이)이 없으면 통째. 반환 = 통째로 갔으면 false. */
+export function refreshLayerFrames(frames) {
+  const panel = document.getElementById('layer-panel-body');
+  const fs = [...new Set(frames.map((f) => f && (f.matches?.('.frame-block[data-text-frame]') ? f.parentElement?.closest('.frame-block:not([data-text-frame])') : f)))];
+  if (!panel || fs.some((f) => !f || !f.isConnected || !f.matches('.frame-block'))) { buildLayerPanel(); return false; }
+  const outer = fs.filter((f) => !fs.some((g) => g !== f && g.contains(f)));
+  const plan = [];
+  for (const f of outer) {
+    const node = (f._layerGroup && f._layerGroup.isConnected) ? f._layerGroup : (f._layerItem && f._layerItem.isConnected && !f._layerItem.matches('.layer-row-header') ? f._layerItem : null);
+    if (!node) {
+      const lazyAnc = (() => { for (let p = f.parentElement?.closest('.frame-block'); p; p = p.parentElement?.closest('.frame-block')) if (p._layerGroup?._lazyFill) return true; return false; })();
+      if (lazyAnc) continue;   // 아직 안 지은 자리 — 펼칠 때 지금 DOM 으로
+      buildLayerPanel(); return false;
+    }
+    const sec = f.closest('.section-block');
+    if (!panel.contains(node) || !sec?._layerAppendRow || typeof f._layerDepth !== 'number') { buildLayerPanel(); return false; }
+    plan.push({ f, node, sec });
+  }
+  for (const { f, node, sec } of plan) {
+    const fresh = makeLayerFrameItem(f, sec, sec._layerAppendRow, f._layerDepth);
+    fresh._dragTarget = node._dragTarget;
+    node.replaceWith(fresh);
+    _applyRowGroupCollapse(fresh);
+    _applyRowA11y(fresh);
+  }
+  if (window.buildFilePageSection) window.buildFilePageSection();
+  if (document.querySelector('.tab-btn[data-tab="inspector"]')?.classList.contains('active')) window.renderInspectorPanel?.();
+  return true;
+}
+
 // Backward compat
 window.buildLayerPanel = buildLayerPanel;
+window.refreshLayerFrames = refreshLayerFrames;
 window.appendLayerSection = appendLayerSection;
 window.syncLayerActive = syncLayerActive;
 window.syncLayerRow    = syncLayerRow;

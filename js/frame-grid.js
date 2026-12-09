@@ -1,0 +1,1348 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FRAME GRID — 프레임의 세 번째 레이아웃 모드 «그리드» (GRID-FRAME-MODE-P1-01 · 설계 = 지디 handoff/PLAN-grid-frame-mode-261123.md)
+
+   모양: .frame-block[data-layout="grid"]                     ← 호스트 (CSS display:grid)
+           data-grid-cols='[{"s":"1fr"},…]'  data-grid-rows='[{"s":"auto"}|{"s":"120px"},…]'
+           data-grid-col-gap · data-grid-row-gap
+           └ .frame-block[data-grid-cell] data-gr data-gc data-grs data-gcs   ← 칸 = 보통 흐름(stack) 프레임
+                └ 진짜 블럭(글자·에셋·갭…) — 넣기·끌기·패널은 기존 흐름 프레임 길을 그대로 탄다.
+
+   ★옛 grid-block 과 아무것도 나누지 않는다(옛 산출 바이트 무변 · 옛 시험 무변).
+   ★D1 — 로드 때 아무것도 안 바꾼다. 상태는 dataset + 인라인 style 이라 저장·로드·내보내기에 그대로 산다.
+     (2026-06-08 NewGrid 봉인 4367cea40 = 로드 자동 변환 좀비. ⛔여기에 «로드 때 고치기»를 붙이지 마라.)
+   ★D7 — 화면 이름은 «그리드». 입구는 window.addFrameGrid 하나(UI 단추·MCP 도구 0 — 1단계는 숨김).
+   ⛔옛 그리드처럼 문자열로 칸을 다시 짓지 않는다 — applyFrameGrid 는 «스타일만» 고친다(칸 안 블럭은 안 만진다).
+═══════════════════════════════════════════════════════════════════════════ */
+import { insertAfterSelected } from './drag-utils.js';
+import { makeFrameBlock, makeTextBlock } from './block-factory.js';
+import { isBlockEl, isEmptyShell } from './shape-frame.js';
+
+export const FRAME_GRID_MAX = 8;            // 열·행 상한 — 옛 그리드와 같다(D6 «같은 기능»). 칸당 블럭·깊이 한도는 1단계 측정 뒤.
+export const FRAME_GRID_GAP_MIN = -50;      // 현빈 13160 · 지디 103 — 음수 간격 −50 까지(옛 grid-block.js:202·206 과 같은 바닥) · 저장 = 같은 키에 숫자만
+export const FRAME_GRID_GAP_MAX = 200;      // 옛 GRID_GAP_MAX 와 같다. 음수 간격은 P3(변환) 결정 — 1단계는 0 이상만.
+export const FRAME_GRID_CELL_MIN_H = 72;    // 빈 칸·새 그리드 빈 행·[+] 새 행 최소 높이 한 값(현빈 12688 → 9470 ③ 지디 261207 · 8 배수 · 옛 기본 칸 실측 35.2 본문 한 줄 → 두 줄 · 옛 14 = GRID_EMPTY_CELL_MIN_H) — 옛 문서의 14·40px 는 로드 때 안 고침(D1)
+export const FRAME_GRID_NEW_ROW_H = 222;    // 13249 ① 현빈 «716 너비 기준으로 222» · 대성 판 = 고정 222px — 처음 넣기(단추) 행 track · 피커로 늘린 행은 _newRowSeed 가 직전 행 222px 를 이어받음 · opts 길·옛 문서 손 0
+/* 13249 ⑨ 현빈 «칸 안 기본 글 24 · 1 단축키 h1 도 그리드 특성상 36·32 꼴로 작게» · 대성 판 = 인라인 · 넣을 때 + Type 바꿈 순간만 · caption/label/bullet 손 0 */
+export const FRAME_GRID_CELL_TEXT_PX = { 'tb-h1': 36, 'tb-h2': 32, 'tb-h3': 28, 'tb-body': 24 };
+export const FRAME_GRID_NEW_GAP = 24;       // 처음 넣을 때(opts 없음 = 단추) 칼럼·행 간격 — 옛 GRID_DEFAULTS.gap(grid-block.js:71 · _gridGaps 가 둘 다 legacy gap) · 현빈 9470 ② · 12788
+
+const TRACK_RE = /^(\d+(?:\.\d+)?)(fr|px)$/;
+
+/** 'free' | 'stack' | 'grid' — 프레임 레이아웃 판정 한 자리(새 모드만 명시 키, free/stack 은 옛 플래그 그대로). */
+export function frameLayoutOf(el) {
+  if (!el || !el.classList || !el.classList.contains('frame-block')) return null;
+  if (el.dataset.layout === 'grid') return 'grid';
+  return el.dataset.freeLayout === 'true' ? 'free' : 'stack';
+}
+export const isFrameGridHost = (el) => frameLayoutOf(el) === 'grid';
+export const isFrameGridCell = (el) => !!(el && el.classList && el.classList.contains('frame-block') && el.dataset.gridCell === 'true' && isFrameGridHost(el.parentElement));
+
+/* 열 track: 숫자(=fr) | 'Nfr' | 'Npx' → 'Nfr'|'Npx'. 행 track: 'auto' | 숫자(=px) | 'Npx' → 'auto'|'Npx'. 못 읽으면 null. */
+function _colTrack(v) {
+  if (typeof v === 'number') return v > 0 ? `${v}fr` : null;
+  const m = TRACK_RE.exec(String(v ?? '').trim());
+  return m && Number(m[1]) > 0 ? `${Number(m[1])}${m[2]}` : null;
+}
+function _rowTrack(v) {
+  if (v === 'auto' || v == null || v === '') return 'auto';
+  if (typeof v === 'number') return v >= 0 ? `${v}px` : null;
+  const m = TRACK_RE.exec(String(v).trim());
+  return m && m[2] === 'px' ? `${Number(m[1])}px` : null;
+}
+const _gap = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.max(FRAME_GRID_GAP_MIN, Math.min(FRAME_GRID_GAP_MAX, Math.round(n))) : 0; };
+const _json = (s, d) => { try { const v = JSON.parse(s); return Array.isArray(v) ? v : d; } catch (_) { return d; } };
+
+/** 호스트 dataset → 모델. 칸 = 호스트의 직계 칸 프레임(DOM 순서). */
+export function readFrameGrid(host) {
+  const cols = _json(host.dataset.gridCols, []).map(t => _colTrack(t && t.s)).filter(Boolean);
+  const rows = _json(host.dataset.gridRows, []).map(t => _rowTrack(t && t.s)).filter(Boolean);
+  const cells = [...host.children].filter(isFrameGridCell).map(el => ({
+    el, r: +el.dataset.gr || 0, c: +el.dataset.gc || 0, rs: Math.max(1, +el.dataset.grs || 1), cs: Math.max(1, +el.dataset.gcs || 1),
+  }));
+  return { cols: cols.length ? cols : ['1fr'], rows: rows.length ? rows : ['auto'], colGap: _gap(host.dataset.gridColGap), rowGap: _gap(host.dataset.gridRowGap), cells };
+}
+
+/** 모델대로 «스타일만» 다시 건다(호스트 track·간격 · 칸 자리). 칸 안 블럭은 안 만진다. 반환 = 호스트. */
+/* 현빈 13137 · 지디 98 다시(독립 리뷰 a1cf70736 미수렴 B1~B4 → «그리는 길만»): 그리드 호스트 높이 = data-height 를 style.height 대신 min-height 로 그림
+   보이는 높이 = max(행 track, data-height) · 칸이 호스트를 다 덮음(track auto·minmax(px, auto) 가 align-content 기본 stretch 로 min-height 를 채움) = 테두리·손잡이 = 칸
+   저장값(data-height)·행 track·auto 손 0 · 이주(행 고쳐 쓰기) 0 · 인라인 height 는 data-height 의 파생이라 걷음 */
+const _gridHostMinH = (host) => { const H = parseFloat(host.dataset.height); return H > 0 ? H : 0; };
+export function applyFrameGrid(host) {
+  if (!isFrameGridHost(host)) return host;
+  const g = readFrameGrid(host);
+  const s = host.style;
+  s.display = 'grid';
+  s.gridTemplateColumns = g.cols.join(' ');
+  s.gridTemplateRows = g.rows.map(t => (t === 'auto' ? 'auto' : `minmax(${t}, auto)`)).join(' ');   // 행 px = «최소 높이»(옛 그리드와 같은 뜻)
+  /* 13160 음수 간격 — CSS gap 은 음수 불가 → gap 0 + 칸마다 겹침 보정(n 열 · 겹침 o · 시작 열 c · span cs: margin-left −c·o/n · 너비 +(n−cs)·o/n = 이웃끼리 정확히 o 겹침 · 전체 너비 그대로)
+     ★보정 style 은 저장 안 함(section-serialize.js frameGridStripNegGap) — 다시 열 때 이 함수가 다시 건다(지디 103 ③) */
+  s.columnGap = Math.max(0, g.colGap) + 'px';
+  s.rowGap = Math.max(0, g.rowGap) + 'px';
+  { const H = _gridHostMinH(host); s.height = ''; s.minHeight = H ? `${H}px` : '0px'; }   // 98 — data-height = 최소 높이로만 그림 · 없으면 .frame-block 기본 60 을 풂
+  s.setProperty('--fg-cell-min', FRAME_GRID_CELL_MIN_H + 'px');   // 9470 ③ 지디 261207 — 최소는 «빈 칸만»(css/editor-blocks.css 빈 칸 규칙) · 글 든 칸 = 내용 높이(변환 겉 같음)
+  for (const k of g.cells) {
+    const cs = k.el.style;
+    cs.gridRow = `${k.r + 1} / span ${k.rs}`;
+    cs.gridColumn = `${k.c + 1} / span ${k.cs}`;
+    cs.minWidth = '0px';
+    const nC = g.cols.length, nR = g.rows.length, oC = Math.max(0, -g.colGap), oR = Math.max(0, -g.rowGap);
+    cs.marginLeft = oC ? `${-(k.c * oC / nC)}px` : ''; cs.width = oC ? `calc(100% + ${(nC - k.cs) * oC / nC}px)` : '';
+    cs.maxWidth = oC ? 'none' : '';   // .frame-block{max-width:100%}(editor-blocks.css:8)가 calc 폭을 깎아 겹침이 반만 남던 것(srv G5 −25 · 옛 NEGGAP ccf5eb649 와 같은 까닭)
+    cs.marginTop = oR ? `${-(k.r * oR / nR)}px` : ''; cs.height = oR ? `calc(100% + ${(nR - k.rs) * oR / nR}px)` : '';
+    cs.minHeight = '';   // 옛 판이 칸마다 박던 인라인 최소(14·40)는 이 그리드를 다시 그릴 때 걷는다(로드만으로는 안 고침 · D1) — 최소는 CSS 빈 칸 규칙 하나
+  }
+  frameGridLinesSync(host);
+  return host;
+}
+
+/* ══ P2 D4 칸 선 한 벌 — 호스트 data-grid-lines(JSON) 하나가 정본 · 화면은 «파생 층»(.fg-lines) 하나가 그린다 ══
+   모델 = { box:{w,color,style}            칸마다 네 변(옛 cellBorder*)
+           col:{on,w,color,inset,span}     열 사이 줄(on = true | 경계별 [bool] · span 'cell' = 행마다 끊고 들임 · 'through' = 이어서)
+           row:{…}                         행 사이 줄
+           outer:{sides:[t,r,b,l],w,color,style} }  그리드 바깥 선(옛 blockOutline 변별)
+   층은 저장·복사·HTML 에서 걷히고(section-serialize 임시 DOM 명부) 로드·⌘Z(rebindAll)·applyFrameGrid·크기 바뀜 때 다시 그린다.
+   ⛔«호스트 직속 = 칸뿐» 가드가 층을 볼 땐 isGridLinesLayer 하나로 거른다(자리마다 따로 쓰지 않는다). */
+/* 13160 — 저장·복사 html 에서 음수 간격 보정 style 을 걷음(파생 · 다시 열 때 applyFrameGrid 가 다시 검 · 지디 103 ③ «두 번 먹음» 막음) */
+export function frameGridStripNegGap(root) {
+  root.querySelectorAll?.('[data-layout="grid"]').forEach((h) => {
+    const nc = +h.dataset.gridColGap < 0, nr = +h.dataset.gridRowGap < 0; if (!nc && !nr) return;
+    [...h.children].forEach((k) => { if (k.dataset?.gridCell !== 'true') return; if (nc) { k.style.marginLeft = ''; k.style.width = ''; k.style.maxWidth = ''; } if (nr) { k.style.marginTop = ''; k.style.height = ''; } });
+    h.style.columnGap = ''; h.style.rowGap = '';
+  });
+}
+export const isGridLinesLayer = (el) => !!(el && el.classList && el.classList.contains('fg-lines'));
+export function readFrameGridLines(host) {
+  let m = null; try { m = JSON.parse(host?.dataset?.gridLines || 'null'); } catch (_) {}
+  return m && typeof m === 'object' && !Array.isArray(m) ? m : null;
+}
+const _num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+const _col = (v, d) => (typeof v === 'string' && /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent)$/i.test(v.trim()) ? v.trim() : d);
+const _sty = (v) => (['solid', 'dashed', 'dotted'].includes(v) ? v : 'solid');
+function _normLines(m) {
+  if (!m || typeof m !== 'object') return null;
+  const out = {};
+  if (m.box && _num(m.box.w, 0, 20, 0) > 0) out.box = { w: _num(m.box.w, 0, 20, 1), color: _col(m.box.color, '#d1d5db'), style: _sty(m.box.style) };
+  for (const ax of ['col', 'row']) {
+    const a = m[ax]; if (!a) continue;
+    const on = Array.isArray(a.on) ? a.on.map(Boolean) : !!a.on;
+    if (!(Array.isArray(on) ? on.some(Boolean) : on) || !(_num(a.w, 0, 20, 0) > 0)) continue;
+    out[ax] = { on, w: _num(a.w, 0, 20, 1), color: _col(a.color, '#d1d5db'), inset: _num(a.inset, 0, 400, 0), span: a.span === 'through' ? 'through' : 'cell' };
+  }
+  if (m.outer && _num(m.outer.w, 0, 20, 0) > 0) {
+    const sd = Array.isArray(m.outer.sides) && m.outer.sides.length === 4 ? m.outer.sides.map(Boolean) : [true, true, true, true];
+    if (sd.some(Boolean)) out.outer = { sides: sd, w: _num(m.outer.w, 0, 20, 1), color: _col(m.outer.color, '#111827'), style: _sty(m.outer.style) };
+  }
+  return Object.keys(out).length ? out : null;
+}
+/** 칸 선 모델을 쓰고(정규화 · 비면 지움) 층을 다시 그린다. 반환 = 쓴 모델(null = 선 없음). */
+export function frameGridSetLines(host, m) {
+  if (!isFrameGridHost(host)) return null;
+  const n = _normLines(m);
+  if (n) host.dataset.gridLines = JSON.stringify(n); else delete host.dataset.gridLines;
+  frameGridLinesSync(host);
+  return n;
+}
+/* 층이 그릴 선 목록(호스트 안쪽 좌표 · 층 = padding 상자) — 그리기·Figma 내보내기가 같은 자를 쓴다. */
+export function frameGridLineRects(host) {
+  const m = readFrameGridLines(host); if (!m) return [];
+  const g = readFrameGrid(host), cs = getComputedStyle(host);
+  const px = (s) => String(s).split(/\s+/).map(parseFloat).filter(Number.isFinite);
+  const W = px(cs.gridTemplateColumns), H = px(cs.gridTemplateRows);
+  if (W.length !== g.cols.length || H.length !== g.rows.length) return [];
+  const pl = parseFloat(cs.paddingLeft) || 0, pt = parseFloat(cs.paddingTop) || 0;
+  const starts = (sz, gap, p) => { const a = []; let x = p; sz.forEach((s) => { a.push(x); x += s + gap; }); return a; };
+  const X = starts(W, g.colGap, pl), Y = starts(H, g.rowGap, pt);
+  const gw = X[X.length - 1] + W[W.length - 1] - pl, gh = Y[Y.length - 1] + H[H.length - 1] - pt;
+  const out = [];
+  const covered = (ax, i, t) => g.cells.some((k) => ax === 'col' ? (k.c <= i && k.c + k.cs - 1 > i && k.r <= t && t < k.r + k.rs) : (k.r <= i && k.r + k.rs - 1 > i && k.c <= t && t < k.c + k.cs));
+  for (const ax of ['col', 'row']) {
+    const a = m[ax]; if (!a) continue;
+    const S = ax === 'col' ? X : Y, Z = ax === 'col' ? W : H, gap = ax === 'col' ? g.colGap : g.rowGap;
+    const T = ax === 'col' ? Y : X, TZ = ax === 'col' ? H : W;
+    for (let i = 0; i < S.length - 1; i++) {
+      if (Array.isArray(a.on) ? !a.on[i] : !a.on) continue;
+      const mid = S[i] + Z[i] + gap / 2;
+      const segs = [];   // 덮이지 않은 이웃 track 들을 이어 붙인 [시작, 끝]
+      for (let t = 0; t < T.length; t++) {
+        if (covered(ax, i, t)) continue;
+        const s0 = T[t], s1 = T[t] + TZ[t];
+        if (a.span === 'through' && segs.length && segs[segs.length - 1].t === t - 1) { segs[segs.length - 1].e = s1; segs[segs.length - 1].t = t; } else segs.push({ s: s0, e: s1, t });
+      }
+      for (const sg of segs) {
+        const s = sg.s + a.inset, e = sg.e - a.inset; if (e - s <= 0) continue;
+        out.push(ax === 'col' ? { kind: 'rule', x: mid - a.w / 2, y: s, w: a.w, h: e - s, color: a.color } : { kind: 'rule', x: s, y: mid - a.w / 2, w: e - s, h: a.w, color: a.color });
+      }
+    }
+  }
+  if (m.box) for (const k of g.cells) {
+    const x = X[k.c], y = Y[k.r], w = X[k.c + k.cs - 1] + W[k.c + k.cs - 1] - x, h = Y[k.r + k.rs - 1] + H[k.r + k.rs - 1] - y;
+    // 간격 0 인 축에선 맞닿은 변을 «한 줄»로 — 오른·아래는 늘 · 위·왼은 첫 행·첫 열만(옛 그리드와 같은 자리 · lines-parity 실측 261124)
+    out.push({ kind: 'box', x, y, w, h, bw: m.box.w, color: m.box.color, style: m.box.style, sides: [g.rowGap > 0 || k.r === 0, true, true, g.colGap > 0 || k.c === 0] });
+  }
+  if (m.outer) out.push({ kind: 'box', x: pl, y: pt, w: gw, h: gh, bw: m.outer.w, color: m.outer.color, style: m.outer.style, sides: m.outer.sides });
+  return out;
+}
+const _ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((es) => { for (const e of es) { if (!e.target.isConnected) { _roDrop(e.target); continue; } const h = isFrameGridHost(e.target) ? e.target : e.target.parentElement; if (isFrameGridHost(h)) _linesSoon(h); } }) : null;
+/* ⑦ r1 L5(지디) — 관찰한 것 명부 · 떨어진 호스트·칸(⌘Z·⌘⇧Z rebindAll 이 캔버스를 새 노드로 세움 · 지운 그리드)은 놓는다(떨어진 DOM 을 쥐지 않게) */
+const _roSeen = new Set();
+function _roWatch(el) { if (_ro && !_roSeen.has(el)) { _ro.observe(el); _roSeen.add(el); } }
+function _roDrop(el) { if (_ro && _roSeen.delete(el)) _ro.unobserve(el); }
+function _roSweep() { for (const el of [..._roSeen]) if (!el.isConnected) _roDrop(el); }
+const _soon = new Set(); let _soonRaf = 0;
+function _linesSoon(h) { _soon.add(h); if (!_soonRaf) _soonRaf = requestAnimationFrame(() => { _soonRaf = 0; const a = [..._soon]; _soon.clear(); a.forEach((x) => x.isConnected && frameGridLinesSync(x, true)); }); }
+/** 층을 모델대로 «정확히 하나» 그린다(선 없으면 층 0). fromRo = 크기 바뀜에서 왔다(관찰 다시 안 건다). */
+export function frameGridLinesSync(host, fromRo) {
+  if (!isFrameGridHost(host)) return;
+  const layers = [...host.children].filter(isGridLinesLayer);
+  const rects = frameGridLineRects(host);
+  if (!readFrameGridLines(host)) { layers.forEach((l) => l.remove()); _roDrop(host); [...host.children].forEach(_roDrop); return; }
+  let L = layers[0]; layers.slice(1).forEach((l) => l.remove());
+  if (!L) { L = document.createElement('div'); L.className = 'fg-lines'; L.setAttribute('aria-hidden', 'true'); L.contentEditable = 'false'; host.appendChild(L); }
+  L.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;'; // 선 조각마다 none — .frame-block.selected * { auto } 가 상속을 깨고 칸을 덮는다(NEWGRID-CELL-SELECT-LOST-01)
+  const html = rects.map((r) => r.kind === 'rule'
+    ? `<i style="position:absolute;pointer-events:none;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background:${r.color};"></i>`
+    : `<i style="position:absolute;pointer-events:none;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;box-sizing:border-box;border-style:${r.style};border-color:${r.color};border-width:${r.sides.map((s) => (s ? r.bw : 0) + 'px').join(' ')};"></i>`).join('');
+  if (L.innerHTML !== html) L.innerHTML = html;
+  if (_ro && !fromRo) { _roWatch(host); g_cells(host).forEach(_roWatch); }
+}
+const g_cells = (host) => [...host.children].filter(isFrameGridCell);
+/* 붙여넣기·템플릿·⌘D·MCP 등 «그리드가 새로 들어오는» 모든 입구 — 모델(data-grid-lines)은 실려 오고 층은 안 실려 온다(파생) ⇒ 들어온 호스트를 한 자리에서 다시 그린다 */
+if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+  const _mo = new MutationObserver((ms) => {
+    for (const m of ms) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1 || isGridLinesLayer(n)) continue;
+      if (n.matches?.('.frame-block[data-layout="grid"][data-grid-lines]')) frameGridLinesSync(n);
+      n.querySelectorAll?.('.frame-block[data-layout="grid"][data-grid-lines]').forEach((h) => frameGridLinesSync(h));
+    }
+  });
+  const _arm = () => { const c = document.getElementById('canvas'); if (c) _mo.observe(c, { childList: true, subtree: true }); };
+  if (document.getElementById('canvas')) _arm(); else document.addEventListener('DOMContentLoaded', _arm, { once: true });
+}
+/** 칸 선 층을 뺀 outerHTML — 복사 묶음용(층은 파생 · 붙인 뒤 위 관찰자가 다시 그린다). 층 없으면 그대로. */
+export function frameGridHtmlSansLines(el) {
+  if (!el.querySelector('.fg-lines')) return el.outerHTML;
+  const c = el.cloneNode(true); c.querySelectorAll('.fg-lines').forEach((x) => { if (isGridLinesLayer(x)) x.remove(); }); return c.outerHTML;
+}
+export function frameGridLinesSyncAll(root) { _roSweep(); (root || document).querySelectorAll('.frame-block[data-layout="grid"]').forEach((h) => { if (h.dataset.gridLines || h.querySelector(':scope > .fg-lines')) frameGridLinesSync(h); }); }
+
+/** 합친 칸 목록을 검사해 «쓸 수 있는 것만» 돌려준다 — 범위 밖은 자르고, 1×1·겹침은 버린다(옛 gridMerges 와 같은 규칙). */
+function _cleanMerges(merges, R, C) {
+  const out = [];
+  const hit = (a, b) => a.r < b.r + b.rs && b.r < a.r + a.rs && a.c < b.c + b.cs && b.c < a.c + a.cs;
+  for (const m of Array.isArray(merges) ? merges : []) {
+    if (!m || ![m.r, m.c, m.rs, m.cs].every(Number.isInteger) || m.r < 0 || m.c < 0 || m.rs < 1 || m.cs < 1 || m.r >= R || m.c >= C) continue;
+    const g = { r: m.r, c: m.c, rs: Math.min(m.rs, R - m.r), cs: Math.min(m.cs, C - m.c) };
+    if (g.rs * g.cs < 2 || out.some(o => hit(o, g))) continue;
+    out.push(g);
+  }
+  return out;
+}
+
+function _makeCell(r, c, rs, cs, opts) {
+  const cell = makeFrameBlock({ fullWidth: true, bg: opts.cellBg || 'transparent' });
+  cell.dataset.gridCell = 'true';
+  Object.assign(cell.dataset, { gr: String(r), gc: String(c), grs: String(rs), gcs: String(cs) });
+  cell.dataset.layerName = `칸 ${r + 1}·${c + 1}`;
+  const p = Math.max(0, Math.min(200, Number(opts.cellPad) || 0));
+  if (p) { cell.dataset.padY = String(p); cell.dataset.padX = String(p); cell.style.padding = p + 'px'; }
+  return cell;
+}
+
+/* [+] 새 행 = 직전 행 통째(옛 grid-block.js gridResizeTo t5-15 · 현빈 12690) — 높이(px 면 그 값 · auto 면 그려진 높이 · 최소 FRAME_GRID_CELL_MIN_H)
+ *  + 칸마다 바로 위 칸 꾸밈(인라인 style · dataset 중 자리 키 뺀 것) · 칸 안 블럭은 안 베낌. 바꾸기 «전»에 재고 copy() 는 새 칸이 선 «뒤»에. */
+const _CELL_PLACE_KEYS = new Set(['gridCell', 'gr', 'gc', 'grs', 'gcs', 'layerName']);
+function _newRowSeed(host, g, R) {
+  const last = g.rows.length - 1;
+  if (R <= g.rows.length) return { track: 'auto', copy() {} };
+  const m = TRACK_RE.exec(g.rows[last]);
+  const h = m ? Number(m[1]) : (_px(getComputedStyle(host).gridTemplateRows)[last] || 0);
+  return {
+    track: `${Math.max(FRAME_GRID_CELL_MIN_H, Math.round(h))}px`,
+    copy() {
+      for (const k of host.children) {
+        if (!isFrameGridCell(k) || +k.dataset.gr <= last) continue;
+        const src = g.cells.find(o => o.el.isConnected && o.r <= last && last < o.r + o.rs && o.c <= +k.dataset.gc && +k.dataset.gc < o.c + o.cs);
+        if (!src) continue;
+        k.style.cssText = src.el.style.cssText;
+        for (const [key, v] of Object.entries(src.el.dataset)) if (!_CELL_PLACE_KEYS.has(key)) k.dataset[key] = v;
+      }
+    },
+  };
+}
+
+/**
+ * 새 그리드 호스트(DOM 에 안 붙임). opts:
+ *   cols: 열 수 | track 배열(숫자=fr · 'Nfr' · 'Npx') · rows: 행 수 | track 배열('auto' · 숫자=px · 'Npx')
+ *   colGap · rowGap(0~200) · merges [{r,c,rs,cs}] · cellPad(칸 안쪽 여백 px) · cellBg · bg(호스트 바탕, 기본 투명)
+ * 잘못된 크기는 던진다(조용히 고치지 않는다).
+ */
+export function makeFrameGrid(opts = {}) {
+  const colIn = Array.isArray(opts.cols) ? opts.cols : Array.from({ length: Number.isInteger(opts.cols) ? opts.cols : 2 }, () => 1);
+  const rowIn = Array.isArray(opts.rows) ? opts.rows : Array.from({ length: Number.isInteger(opts.rows) ? opts.rows : 1 }, () => 'auto');
+  const cols = colIn.map(_colTrack), rows = rowIn.map(_rowTrack);
+  if (!cols.length || cols.length > FRAME_GRID_MAX || cols.includes(null)) throw new Error(`frame-grid: cols must be 1~${FRAME_GRID_MAX} tracks (fr|px)`);
+  if (!rows.length || rows.length > FRAME_GRID_MAX || rows.includes(null)) throw new Error(`frame-grid: rows must be 1~${FRAME_GRID_MAX} tracks (auto|px)`);
+  const R = rows.length, C = cols.length;
+  const host = makeFrameBlock({ fullWidth: true, bg: opts.bg || 'transparent' });
+  host.dataset.layout = 'grid';
+  host.dataset.layerName = 'Grid';   // 현빈 13111 90 — 영문 꼴(칸 = A•1) · 옛 문서 저장 이름 '그리드' 는 손 0
+  host.dataset.gridCols = JSON.stringify(cols.map(s => ({ s })));
+  host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
+  host.dataset.gridColGap = String(_gap(opts.colGap));
+  host.dataset.gridRowGap = String(_gap(opts.rowGap));
+  const merges = _cleanMerges(opts.merges, R, C);
+  const covered = (r, c) => merges.some(m => r >= m.r && r < m.r + m.rs && c >= m.c && c < m.c + m.cs && !(r === m.r && c === m.c));
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    if (covered(r, c)) continue;
+    const m = merges.find(o => o.r === r && o.c === c);
+    host.appendChild(_makeCell(r, c, m ? m.rs : 1, m ? m.cs : 1, opts));
+  }
+  return applyFrameGrid(host);
+}
+
+/** 빠진 칸(어느 칸의 span 에도 안 덮인 자리)을 빈 칸 프레임으로 세운다. 세운 수를 돌려준다. 칸 안 내용·있는 칸은 안 만진다.
+ *  ★까닭(P2 ① U3) — 칸이 다 빠진 호스트는 넣기가 호스트 직속으로 가 «없는 칸»을 만들었다. 칸을 지우는 문은 막았지만(H7a·U1·U2)
+ *    옛 저장본·모르는 길로 빠진 상태가 올 수 있다 ⇒ 넣기 직전에 메운다(사용자 동작 안에서 · ⌘Z 는 그 넣기와 한 칸). */
+export function ensureFrameGridCells(host) {
+  if (!isFrameGridHost(host)) return 0;
+  const g = readFrameGrid(host);
+  const R = g.rows.length, C = g.cols.length;
+  const cover = (r, c) => g.cells.some(k => r >= k.r && r < k.r + k.rs && c >= k.c && c < k.c + k.cs);
+  let n = 0;
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    if (cover(r, c)) continue;
+    const cell = _makeCell(r, c, 1, 1, {});
+    /* 현빈 13038 86 — 같은 행 왼쪽 이웃 칸의 세로 정렬을 이어받음(새 그리드 = 가운데 · 옛 문서 = 이웃에 값 없음 → 손 0) */
+    const nb = g.cells.find((k) => k.r <= r && r < k.r + k.rs && k.c + k.cs === c)?.el;
+    if (nb?.dataset.justifyContent) { cell.style.justifyContent = nb.dataset.justifyContent; cell.dataset.justifyContent = nb.dataset.justifyContent; }
+    host.appendChild(cell); g.cells.push({ el: cell, r, c, rs: 1, cs: 1 }); n++;
+    window.bindFrameDropZone?.(cell);
+  }
+  if (n) { applyFrameGrid(host); window.buildLayerPanel?.(); }
+  return n;
+}
+
+/** 열·행 수 바꾸기(패널 숫자 칸 · P2 ②). 늘리면 새 track(열 = 지금 fr 열 평균 · fr 열 없으면 1fr(12895 ③ⓐ) · 행 = 직전 행(12690)) + 빈 칸 · 줄이면 밖으로 나간 칸을 뺀다(합친 칸은 안으로 줄임).
+ *  옛 그리드와 같은 규약: 잘려 나간 칸의 내용은 지워지고 ⌘Z 가 되돌린다(부르는 쪽이 바꾸기 «전·뒤»를 찍는다).
+ *  반환 = { ok, removed: 뺀 칸 수, lost: 내용이 있던 칸 수 } · 범위 밖이면 { ok:false }. */
+/* 12895 ③ 지디 리뷰(ff34bcfc1) — fr 숫자는 소수 넷째(둘째면 1200px 짝 끌기가 ≈6px 계단) · 바닥 FR_EPS(0fr·음수 = _colTrack 거절 → 열 빠지고 뒤 칸 밀림) */
+const FR_EPS = 0.0001;
+const _r4 = (v) => Math.round(v * 10000) / 10000;
+export function frameGridResize(host, nCols, nRows) {
+  if (!isFrameGridHost(host)) return { ok: false };
+  const C = Number(nCols), R = Number(nRows);
+  if (![C, R].every(n => Number.isInteger(n) && n >= 1 && n <= FRAME_GRID_MAX)) return { ok: false };
+  const g = readFrameGrid(host);
+  const seed = _newRowSeed(host, g, R);   // [+] 새 행 = 직전 행 높이·칸 꾸밈(12690)
+  /* 12895 ③ⓐ — 새 열 = 옛 fr 열 평균(옛 끌기가 남긴 357.97fr 334.03fr 꼴에 '1fr' 를 붙이면 새 열 ≈ 1px) · 넣을 때만 · 옛 열 글자 손 0 */
+  const frs = g.cols.filter((x) => x.endsWith('fr')).map(parseFloat);
+  const newCol = frs.length ? `${Math.max(FR_EPS, _r4(frs.reduce((a, b) => a + b, 0) / frs.length))}fr` : '1fr';   // 바닥 = 0fr 은 _colTrack 이 못 읽어 열이 빠진다(지디 리뷰 ff34bcfc1 ②)
+  const cols = g.cols.slice(0, C); while (cols.length < C) cols.push(newCol);
+  const rows = g.rows.slice(0, R); while (rows.length < R) rows.push(seed.track);
+  host.dataset.gridCols = JSON.stringify(cols.map(s => ({ s })));
+  host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
+  let removed = 0, lost = 0;
+  for (const k of g.cells) {
+    if (k.r >= R || k.c >= C) { removed++; if (k.el.children.length) lost++; k.el.remove(); continue; }
+    if (k.r + k.rs > R) k.el.dataset.grs = String(R - k.r);
+    if (k.c + k.cs > C) k.el.dataset.gcs = String(C - k.c);
+  }
+  ensureFrameGridCells(host);
+  seed.copy();
+  _settleCells(host); applyFrameGrid(host);
+  window.buildLayerPanel?.();
+  window.scheduleAutoSave?.();
+  return { ok: true, removed, lost };
+}
+
+/** 열/행 간격(0~200 · 옛 그리드 GRID_GAP_MAX 와 같은 위). 반환 = 넣은 값. */
+export function frameGridSetGap(host, axis, v) {
+  if (!isFrameGridHost(host)) return null;
+  const n = _gap(v);
+  host.dataset[axis === 'row' ? 'gridRowGap' : 'gridColGap'] = String(n);
+  _settleCells(host); applyFrameGrid(host);
+  window.scheduleAutoSave?.();
+  return n;
+}
+
+/** 열 비율 «1:2:1»(옛 그리드 grd-col-ratio 와 같은 글꼴) — 열 수와 같고 모두 양수일 때만 fr track 으로 쓴다. 반환 = 썼으면 true. */
+export function frameGridSetColRatio(host, text) {
+  if (!isFrameGridHost(host)) return false;
+  const parts = String(text ?? '').split(':').map(t => t.trim());
+  const n = parts.map(Number);
+  if (n.length !== readFrameGrid(host).cols.length || !n.every(v => Number.isFinite(v) && v > 0)) return false;
+  host.dataset.gridCols = JSON.stringify(n.map(v => ({ s: `${v}fr` })));
+  _settleCells(host); applyFrameGrid(host);
+  window.scheduleAutoSave?.();
+  return true;
+}
+
+export const FRAME_GRID_ROW_H_MAX = 3000;   // 행 최소 높이 상한(옛 그리드 상한과 다른 이름·수 — 그쪽 «리터럴 검사»(grid-callsite-ssot)를 안 건드린다)
+/** 행 높이 — '' · 'auto' = auto · 0~3000 숫자 = 최소 px(옛 그리드와 같은 뜻 · 내용이 크면 자란다). 반환 = 쓴 track | null. */
+export function frameGridSetRowHeight(host, r, v) {
+  if (!isFrameGridHost(host)) return null;
+  const rows = readFrameGrid(host).rows;
+  if (!Number.isInteger(r) || r < 0 || r >= rows.length) return null;
+  const raw = String(v ?? '').trim();
+  let t;
+  if (raw === '' || raw === 'auto') t = 'auto';
+  else { const n = Math.round(Number(raw)); if (!Number.isFinite(n) || n < 0 || n > FRAME_GRID_ROW_H_MAX) return null; t = `${n}px`; }
+  rows[r] = t;
+  host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
+  _settleCells(host); applyFrameGrid(host);
+  window.scheduleAutoSave?.();
+  return t;
+}
+
+/** 크기 손잡이(대조표 #1 · overlay-handles.js) — 쥔 때 그려진 행 높이 rows0(px)를 합이 +dH 가 되게 비례로 px track 에 쓴다(행마다 칸 최소 높이~상한).
+ *  호스트 height 는 안 쓴다 — 높이는 행이 정한다(update_frame_block 거절과 같은 뜻). ⌘Z 는 부르는 쪽(손잡이 arm·pushHistory). */
+export function frameGridScaleRows(host, rows0, dH) {
+  if (!isFrameGridHost(host) || !Array.isArray(rows0) || rows0.length !== readFrameGrid(host).rows.length) return null;
+  const sum = rows0.reduce((a, b) => a + b, 0);
+  const f = sum > 0 ? Math.max(0, sum + dH) / sum : 1;
+  const rows = rows0.map(t => `${Math.min(FRAME_GRID_ROW_H_MAX, Math.max(FRAME_GRID_CELL_MIN_H, Math.round(t * f)))}px`);
+  host.dataset.gridRows = JSON.stringify(rows.map(s => ({ s })));
+  _settleCells(host); applyFrameGrid(host);
+  return rows;
+}
+
+/** 칸 합치기 — 범위(r0,c0)~(r1,c1)를 걸친 합친 칸까지 «통째로» 덮게 넓힌 뒤 왼쪽 위 칸이 span 을 갖고 나머지 칸은 빠진다(내용째 · 옛 그리드 엑셀 규약).
+ *  반환 = { ok, anchor, lost: 내용이 있던 빠진 칸 수 } | { ok:false }. ⌘Z 는 부르는 쪽(패널)이 «전·뒤»를 찍는다. */
+export function frameGridMerge(host, r0, c0, r1, c1) {
+  if (!isFrameGridHost(host)) return { ok: false };
+  const g0 = readFrameGrid(host), R = g0.rows.length, C = g0.cols.length;
+  const box = { r0: Math.min(r0, r1), c0: Math.min(c0, c1), r1: Math.max(r0, r1), c1: Math.max(c0, c1) };
+  if (box.r0 < 0 || box.c0 < 0 || box.r1 >= R || box.c1 >= C || (box.r0 === box.r1 && box.c0 === box.c1)) return { ok: false };
+  const hits = (k) => k.r <= box.r1 && box.r0 < k.r + k.rs && k.c <= box.c1 && box.c0 < k.c + k.cs;
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const k of g0.cells) {
+      if (!hits(k)) continue;
+      const n = { r0: Math.min(box.r0, k.r), c0: Math.min(box.c0, k.c), r1: Math.max(box.r1, k.r + k.rs - 1), c1: Math.max(box.c1, k.c + k.cs - 1) };
+      if (n.r0 !== box.r0 || n.c0 !== box.c0 || n.r1 !== box.r1 || n.c1 !== box.c1) { Object.assign(box, n); grew = true; }
+    }
+  }
+  ensureFrameGridCells(host);   // 빠진 자리가 있으면 앵커가 없을 수 있다 — 먼저 메운다
+  const g = readFrameGrid(host);
+  const anchor = g.cells.find(k => k.r === box.r0 && k.c === box.c0);
+  if (!anchor) return { ok: false };
+  let lost = 0;
+  for (const k of g.cells) {
+    if (k === anchor || !hits(k)) continue;
+    if (k.el.children.length) lost++;
+    k.el.remove();
+  }
+  anchor.el.dataset.grs = String(box.r1 - box.r0 + 1);
+  anchor.el.dataset.gcs = String(box.c1 - box.c0 + 1);
+  _settleCells(host); applyFrameGrid(host);
+  window.buildLayerPanel?.();
+  window.scheduleAutoSave?.();
+  return { ok: true, anchor: anchor.el, lost };
+}
+
+/** 칸 풀기 — span 을 1×1 로 · 비는 자리는 빈 칸으로 다시(내용은 앵커에 그대로). 반환 = 풀었으면 true. */
+export function frameGridUnmerge(cell) {
+  if (!isFrameGridCell(cell)) return false;
+  if (cell.dataset.grs === '1' && cell.dataset.gcs === '1') return false;
+  cell.dataset.grs = '1'; cell.dataset.gcs = '1';
+  const host = cell.parentElement;
+  ensureFrameGridCells(host);
+  _settleCells(host); applyFrameGrid(host);
+  window.buildLayerPanel?.();
+  window.scheduleAutoSave?.();
+  return true;
+}
+
+/* ══ 행·열 옮기기·지우기(P2 B4a · 옛 그리드 moveGridRow/Col · removeGridRow/Col 과 같은 뜻) ══ */
+const _AUTO_NAME = /^(칸 \d+·\d+|[A-Z]+•\d+)$/;   // 지디 99 ⓐⓓ — 옛 «칸 r·c» + 새 «A•1» 둘 다 자동 이름(박혀 저장된 것도 읽을 때 지금 자리로 다시 매김 · 옛 문서 다시 쓰기 0)
+/* 현빈 13168 106 ③ — [+] 로 생긴 끝 행(열)이 바로 앞 행(열)을 베낌: 행 = track 높이 + 칸 꾸밈 · 열 = 칸 꾸밈(열 너비는 ③ 평균 규칙 그대로) · 칸 안 내용도 베낌(옛 그리드 [+] 와 같게 · 지디 106)
+   꾸밈 = 칸 인라인 꾸밈 style + 같은 뜻 dataset(배경·패딩·모서리·정렬·테두리) · 합친 칸(span)은 건너뜀 */
+const _CELL_DECO_CSS = ['background', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderRadius', 'justifyContent', 'alignItems', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
+const _CELL_DECO_DS = ['bg', 'bgOpacity', 'bgImg', 'bgImgEmpty', 'bgSize', 'bgPos', 'borderStyle', 'justifyContent', 'alignItems', 'radius', 'padding', 'paddingX', 'paddingY', 'border', 'borderColor', 'borderWidth'];
+function _copyPrevTrack(host, axis) {
+  const g = readFrameGrid(host), row = axis === 'row', n = row ? g.rows.length : g.cols.length;
+  if (n < 2) return;
+  const last = n - 1, prev = n - 2;
+  if (row) { const rows = g.rows.slice(); rows[last] = rows[prev]; host.dataset.gridRows = JSON.stringify(rows.map((s) => ({ s }))); }
+  const at = (r, c) => g.cells.find((k) => k.r === r && k.c === c && k.rs === 1 && k.cs === 1)?.el;
+  const m = row ? g.cols.length : g.rows.length;
+  for (let i = 0; i < m; i++) {
+    const src = row ? at(prev, i) : at(i, prev), dst = row ? at(last, i) : at(i, last);
+    if (!src || !dst) continue;
+    _CELL_DECO_CSS.forEach((k) => { dst.style[k] = src.style[k]; });
+    _CELL_DECO_DS.forEach((k) => { if (src.dataset[k] != null) dst.dataset[k] = src.dataset[k]; else delete dst.dataset[k]; });
+    /* 미카사 121 X3 — 배경 불투명 칸은 CSS 변수 + has-bg-opacity 클래스 + dataset.bgOpacity 로 ::before 가 그림(save-load.js 열기 복원 꼴) → 셋 다 베껴야 [+] 새 칸이 바로 칠해짐(= 실제 고친 것 · 수지 판36 X3c 고침 전 빨강 증명).
+       ⚠️3fed55913 커밋 글의 까닭(«'background' 줄임말이 낱 값 칸을 '' 로 읽어 화면 0»)은 판36 X3b(인라인 낱 값 칸)가 고침 전에도 초록이라 안 섬 → X3b = 지킴 · 위 목록의 낱 값 키는 해 없는 덧(대성 261208) */
+    dst.style.setProperty('--frame-bg-opacity', src.style.getPropertyValue('--frame-bg-opacity')); dst.classList.toggle('has-bg-opacity', src.classList.contains('has-bg-opacity')); if (dst.classList.contains('has-bg-opacity')) window.syncFrameBgVars?.(dst);
+    /* 지디 106 X3 확인 — 옛 그리드 [+] 는 내용까지 베낌(grid-block.js:4139-4144 copyCell(…, false) = 꾸밈 + lines · :4184-4189 새 행 = 직전 행 칸) → 칸 안 블럭도 베낌 · id 는 붙이기와 같은 _freshId(:590) */
+    if (!dst.children.length) [...src.children].forEach((ch) => { const cl = ch.cloneNode(true); if (cl.id) cl.id = _freshId(cl.id); cl.querySelectorAll('[id]').forEach((e) => { e.id = _freshId(e.id); }); dst.appendChild(cl); });
+    /* 베낀 블럭 묶기 — 붙이기(frameGridPasteCells)와 같은 꼴 · ⛔rebindAll 금지(이력을 처음부터 다시 세워 ⌘Z 가 못 되돌림) */
+    dst.querySelectorAll(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block, .gap-block').forEach((b) => { b._blockBound = false; window.bindBlock?.(b); });
+    dst.querySelectorAll('.frame-block').forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });
+  }
+  applyFrameGrid(host);
+}
+/* 현빈 13236 104·105 NEWGRID-BLOCK-BG-WRAP-01(ds /tmp/ds-105-wrap.md) — 새 그리드 «블럭 배경» = 바깥 프레임(stack · data-grid-bbg="1")이 그리드(+ 밑 블럭)를 감쌈
+   Fill·Padding·Appearance·Effects·Stroke = 그 프레임의 보통 프레임 패널 · 좌우 Padding = 풀블리드 꼴(drag-utils.js applyBlockFullBleed 세 줄 · 칸 폭 옛과 같음)
+   저장: 좌우 여백 = 섹션 패딩이면 기존 data-full-bleed(+fbMaxW)만 · 다르면 새 키 data-bleed-x 하나 ★저장 구조 바뀜 → 지디 독립 적대 리뷰 */
+export const FRAME_GRID_BBG_DEFAULT = '#F5F5F5';
+export const isGridBbgWrap = (el) => !!(el && el.dataset && el.dataset.gridBbg === '1');
+/** 켤 수 없는 까닭(없으면 '') — 지디 105 리뷰 ⑦: G19 감싸기 안(두 겹 → 「옛 그리드로」 고아) · 자유 배치/absolute(감싼 틀 높이 0) */
+export function frameGridBlockBgBlocked(host) {
+  const p = host && host.parentElement;
+  if (!p || isGridBbgWrap(p)) return '';
+  if (p.dataset.gfWrap !== undefined) return '옛 그리드에서 바꾼 «밑 블럭 감싼 틀» 안이라 블럭 배경을 켤 수 없어요';
+  if (host.style.position === 'absolute' || p.dataset.freeLayout === 'true') return '자유 배치 프레임 안 그리드는 블럭 배경을 켤 수 없어요';
+  return '';
+}
+/* 좌우 Padding = 풀블리드(칸 폭 옛과 같음) — 섹션 안쪽에 바로 놓였을 때만(프레임·칸 안이면 부모 자름에 잘림 → 안 함)
+   기준 = effectiveSectionPadX(패딩 제외 토글·폭 슬라이더·리사이즈·그룹 묶기가 applyBlockFullBleed 로 다시 잴 때와 같은 자 · 지디 105 리뷰)
+   padX = 그 값이면 기존 data-full-bleed(+fbMaxW)만 · 다르면 data-bleed-x 하나 · 갈래 바뀌면 다른 쪽 키 걷음 */
+export function frameGridBbgBleed(w) {
+  if (!isGridBbgWrap(w)) return;
+  const padX = parseFloat(w.dataset.padX) || 0;
+  const flow = w.parentElement && w.parentElement.classList.contains('section-inner');
+  const secPad = flow ? (window.effectiveSectionPadX?.(w) || 0) : -1;
+  const clear = () => { w.style.marginLeft = ''; w.style.marginRight = ''; if (!w.style.width || w.style.width.includes('calc')) w.style.width = '100%'; if (w.dataset.fbMaxW !== undefined) { w.style.maxWidth = w.dataset.fbMaxW; delete w.dataset.fbMaxW; } };
+  delete w.dataset.bleedX; delete w.dataset.fullBleed; clear();
+  if (!(padX > 0) || !flow) return;
+  if (padX === secPad) { w.dataset.fullBleed = 'true'; window.applyBlockFullBleed?.(w); return; }
+  w.dataset.bleedX = String(padX);
+  w.style.marginLeft = `${-padX}px`; w.style.marginRight = `${-padX}px`; w.style.width = `calc(100% + ${padX * 2}px)`;
+  w.dataset.fbMaxW = w.style.maxWidth || ''; w.style.maxWidth = 'none';
+}
+/** 블럭 배경 켬 — 감싼 바깥 프레임을 돌려줌 · 막힌 자리면 null · 이력은 부르는 쪽 */
+export function frameGridBlockBg(host) {
+  if (!isFrameGridHost(host) || frameGridBlockBgBlocked(host)) return null;
+  let w = host.parentElement;
+  if (isGridBbgWrap(w)) return w;
+  w = window.makeFrameBlock?.({ fullWidth: true, bg: FRAME_GRID_BBG_DEFAULT }); if (!w) return null;
+  w.dataset.gridBbg = '1';
+  w.dataset.clipContent = 'false';   // 호스트(clipContent false)의 넘친 글을 감싼 틀이 자르지 않게(지디 105 리뷰)
+  host.parentElement.insertBefore(w, host); w.appendChild(host);
+  w._subSecBound = false; window.bindFrameDropZone?.(w);
+  window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  return w;
+}
+/** 블럭 배경 끔 — 감싼 틀을 걷고 호스트(+ 틀 안에 넣은 밑 블럭, 순서대로)를 그 자리로 · 밑 블럭 없으면 켜기 전 바이트 */
+export function frameGridBlockBgOff(host) {
+  const w = host && host.parentElement;
+  if (!isGridBbgWrap(w)) return false;
+  /* 블럭만 꺼냄(ungroupBlock section-drag.js:157 거름과 같은 술어 shape-frame.js isBlockEl/isEmptyShell) — 장식(.sec-bg-clip 배경 층 · 리사이즈 손잡이 · 빈 껍데기)은 틀과 같이 감(지디 105 리뷰 2차) */
+  const kids = [...w.children].filter((c) => !c.classList.contains('frame-resize-handle') && !c.classList.contains('sec-bg-clip') && (isBlockEl(c) || !isEmptyShell(c)));
+  /* 105 ③ — absolute 자식은 기준 상자가 틀 → 섹션 쪽으로 바뀜 → 꺼내기 «전» 화면 자리를 재 두고 뒤에 left·top 을 그만큼 되민다(ungroupBlock 좌표 옮김과 같은 뜻) */
+  const abs = kids.filter((c) => getComputedStyle(c).position === 'absolute').map((c) => ({ c, r: c.getBoundingClientRect() }));
+  w.replaceWith(...kids);
+  for (const { c, r } of abs) {
+    const r2 = c.getBoundingClientRect(), k = c.offsetWidth ? (r2.width / c.offsetWidth) || 1 : 1;
+    const dx = Math.round((r.left - r2.left) / k), dy = Math.round((r.top - r2.top) / k);
+    if (!dx && !dy) continue;
+    c.style.left = `${(parseFloat(c.style.left) || 0) + dx}px`; c.style.top = `${(parseFloat(c.style.top) || 0) + dy}px`;
+    if (c.dataset.offsetX !== undefined) c.dataset.offsetX = String((parseFloat(c.dataset.offsetX) || 0) + dx);
+    if (c.dataset.offsetY !== undefined) c.dataset.offsetY = String((parseFloat(c.dataset.offsetY) || 0) + dy);
+  }
+  /* 105 ① — 캔버스로 틀 안에 넣으며 흐름 폭이 px 로 굳은 단위는 끌기 시작 때 폭으로(block-drag.js dragstart 가 _bbgW0 적음)
+     shortcut: 이 세션에서 끌어 넣은 단위만(다시 열기·⌘Z 뒤엔 기록 없음 → px 그대로), 넣는 길이 폭 기록을 남기게 되면 그걸로 */
+  for (const c of kids) {
+    const rec = c._bbgW0; c._bbgW0 = undefined;
+    if (rec && !rec.fromWrap && c.style.position !== 'absolute') c.style.width = rec.w;
+  }
+  window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  return true;
+}
+/* 레드팀 NEWGRID-RT-F2(지디 261208) — 칸을 더하고 빼고 합치고 푸는 문은 다 끝에 이 한 자리(Resize·Merge·Unmerge·MoveTrack·Reflow·RemoveTrack + 간격·열 비율·행 높이 = 그리드 편집 전부 · srv RF4 «다음 편집 = 열 간격 입력») · 로드 때는 안 부름(D1 · 옛 저장본 굳은 순서는 다음 편집 때 정렬) */
+function _settleCells(host) {   // 칸 DOM 순서 = (행, 열) · 자동 이름표 다시 — 레이어·내보내기 순서가 화면과 같게
+  const ks = [...host.children].filter(isFrameGridCell).sort((a, b) => (+a.dataset.gr - +b.dataset.gr) || (+a.dataset.gc - +b.dataset.gc));
+  ks.forEach((k) => { host.appendChild(k); if (!k.dataset.layerName || _AUTO_NAME.test(k.dataset.layerName)) k.dataset.layerName = `칸 ${+k.dataset.gr + 1}·${+k.dataset.gc + 1}`; });
+}
+/** 행/열 하나를 from → to 로(삽입 꼴 · 그 track 크기도 따라간다). 합친 칸이 찢어지면 막는다. 반환 = { ok, why? }. */
+export function frameGridMoveTrack(host, axis, from, to) {
+  if (!isFrameGridHost(host)) return { ok: false };
+  const g = readFrameGrid(host), col = axis === 'col';
+  const tracks = (col ? g.cols : g.rows).slice(), n = tracks.length;
+  if (![from, to].every((v) => Number.isInteger(v) && v >= 0 && v < n) || from === to) return { ok: false };
+  const order = [...Array(n).keys()]; const [m] = order.splice(from, 1); order.splice(to, 0, m);   // order[새 자리] = 옛 자리
+  const at = new Map(order.map((old, k) => [old, k]));
+  const P = col ? 'c' : 'r', S = col ? 'cs' : 'rs';
+  const upd = [];
+  for (const k of g.cells) {
+    const idx = []; for (let j = 0; j < k[S]; j++) idx.push(at.get(k[P] + j));
+    idx.sort((a, b) => a - b);
+    if (idx.some((v, j) => v !== idx[0] + j)) return { ok: false, why: 'merge' };
+    upd.push([k.el, idx[0]]);
+  }
+  host.dataset[col ? 'gridCols' : 'gridRows'] = JSON.stringify(order.map((old) => ({ s: tracks[old] })));
+  upd.forEach(([el, p]) => { el.dataset[col ? 'gc' : 'gr'] = String(p); });
+  _settleCells(host); applyFrameGrid(host);
+  window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  return { ok: true };
+}
+/* 현빈 13141 · 지디 100 판정(미카사 Figma 실측) — 레이어 칸 줄 끌기 = 칸들이 «읽는 순서»(왼→오 · 위→아래)로 자리 다시 채움(맞바꿈 아님) · 칸 안 블럭은 칸 따라감
+   합친 칸(span)이 있으면 막음(false) · 저장 = 칸 gr·gc 만 바뀜(저장 꼴 같음) · 이름은 99 자동 이름이라 읽을 때 다시 매김 · 이력은 부르는 쪽 한 칸 */
+export const frameGridHasMerges = (host) => readFrameGrid(host).cells.some((k) => k.rs > 1 || k.cs > 1);
+export function frameGridReflowCells(host, dragCell, refCell, after) {
+  if (!isFrameGridHost(host) || frameGridHasMerges(host) || dragCell === refCell) return false;
+  const byPos = (a, b) => (+a.dataset.gr - +b.dataset.gr) || (+a.dataset.gc - +b.dataset.gc);
+  const cells = [...host.children].filter(isFrameGridCell).sort(byPos);
+  if (!cells.includes(dragCell) || !cells.includes(refCell)) return false;
+  const pos = cells.map((k) => [k.dataset.gr, k.dataset.gc]);
+  const order = cells.filter((k) => k !== dragCell);
+  order.splice(order.indexOf(refCell) + (after ? 1 : 0), 0, dragCell);
+  order.forEach((k, i) => { k.dataset.gr = pos[i][0]; k.dataset.gc = pos[i][1]; });
+  _settleCells(host); applyFrameGrid(host);
+  window.scheduleAutoSave?.();
+  return true;
+}
+/** 행/열 i 지우기 — 그 안 칸은 내용째 빠진다(합친 칸은 한 칸 줄어든다). 마지막 하나는 막는다. 반환 = { ok, lost, last? }. */
+export function frameGridRemoveTrack(host, axis, i) {
+  if (!isFrameGridHost(host)) return { ok: false };
+  const g = readFrameGrid(host), col = axis === 'col';
+  const tracks = (col ? g.cols : g.rows).slice();
+  if (!Number.isInteger(i) || i < 0 || i >= tracks.length) return { ok: false };
+  if (tracks.length <= 1) return { ok: false, last: true };
+  const P = col ? 'c' : 'r', S = col ? 'cs' : 'rs', PK = col ? 'gc' : 'gr', SK = col ? 'gcs' : 'grs';
+  let lost = 0;
+  for (const k of g.cells) {
+    if (i >= k[P] && i < k[P] + k[S]) {
+      if (k[S] > 1) k.el.dataset[SK] = String(k[S] - 1);
+      else { if (k.el.children.length) lost++; k.el.remove(); }
+    } else if (k[P] > i) k.el.dataset[PK] = String(k[P] - 1);
+  }
+  tracks.splice(i, 1);
+  host.dataset[col ? 'gridCols' : 'gridRows'] = JSON.stringify(tracks.map((t) => ({ s: t })));
+  ensureFrameGridCells(host); _settleCells(host); applyFrameGrid(host);
+  window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  return { ok: true, lost };
+}
+
+/* ══ 칸 범위 복사/붙여넣기(P2 B4b · 옛 t3-04 U2b grdCopyRange/grdPasteRange 와 같은 규약) ══
+   복사 = «칸만» 골라져 있고(한 그리드 · 칸 안 고른 것 0) → 그 칸들의 감싸는 사각형을 칸 통째(내용 HTML + 칸 꾸밈)로 담는다.
+   «최신» = 복사 순간의 window._internalClipboardTime 을 쥐고, 붙일 때 같을 때만(뒤에 다른 고디터 복사가 있으면 그쪽이 이긴다).
+   붙이기 = 칸 «하나»가 골라져 있을 때 그 칸을 왼쪽 위로 · 그리드 밖·합친 칸에 가린 자리는 버리고 알림 · ⌘Z 한 번(체크포인트 + 표본). */
+const _DECO_DS = ['bg', 'radius', 'padY', 'padX', 'alignItems', 'justifyContent'];
+const _DECO_ST = ['background', 'borderRadius', 'padding', 'alignItems', 'justifyContent'];
+let _fgClip = null, _fgClipAt = 0;
+function _selectedCellsOneHost() {
+  const sel = [...document.querySelectorAll('#canvas .selected')].filter((e) => !e.classList.contains('section-block'));
+  const cells = [...new Set([...sel.filter(isFrameGridCell), ...document.querySelectorAll('#canvas .fg-cell-selected')])];   // D3 ⇧로 고른 칸도 칸 범위
+  if (!cells.length) return null;
+  const host = cells[0].parentElement;
+  if (!cells.every((k) => k.parentElement === host)) return null;
+  if (sel.some((e) => !cells.includes(e) && e !== host)) return null;     // 칸 밖 · 칸 안에 고른 것이 있으면 칸 범위가 아니다
+  return { host, cells };
+}
+export function frameGridCopyCells() {
+  const s = _selectedCellsOneHost();
+  if (!s) return false;
+  const g = readFrameGrid(s.host);
+  const sel = g.cells.filter((k) => s.cells.includes(k.el));
+  const r0 = Math.min(...sel.map((k) => k.r)), c0 = Math.min(...sel.map((k) => k.c));
+  const r1 = Math.max(...sel.map((k) => k.r + k.rs - 1)), c1 = Math.max(...sel.map((k) => k.c + k.cs - 1));
+  const items = g.cells.filter((k) => k.r >= r0 && k.r <= r1 && k.c >= c0 && k.c <= c1).map((k) => ({
+    dr: k.r - r0, dc: k.c - c0, rs: k.rs, cs: k.cs, html: [...k.el.children].map((c) => c.outerHTML).join(''),   // 레드팀 H2 — 합친 칸 span 도 담음
+    ds: Object.fromEntries(_DECO_DS.filter((d) => k.el.dataset[d] != null).map((d) => [d, k.el.dataset[d]])),
+    st: Object.fromEntries(_DECO_ST.map((p) => [p, k.el.style[p]])),
+  }));
+  _fgClip = { h: r1 - r0 + 1, w: c1 - c0 + 1, items };
+  /* ⑶ OS 에도 TSV(옛 그리드 grdCopyRange 와 같은 자 · 합친 칸은 머리 칸에만 글) — claimInternalClipboard 가 «고디터 복사가 최신» 시각도 찍는다 */
+  const txt = (el) => [...el.querySelectorAll('.text-block')].map((t) => t.innerText.trim()).filter(Boolean).join(' ').replace(/[\t\r\n]+/g, ' ');
+  const grid = Array.from({ length: _fgClip.h }, () => Array(_fgClip.w).fill(''));
+  items.forEach((it) => { grid[it.dr][it.dc] = txt(g.cells.find((k) => k.r - r0 === it.dr && k.c - c0 === it.dc).el); });
+  const tsv = grid.map((row) => row.join('\t')).join('\n');
+  if (window.claimInternalClipboard) window.claimInternalClipboard(tsv.replace(/[\t\n]/g, '') ? tsv : `고디터 그리드 칸 ${_fgClip.w}×${_fgClip.h}`);
+  else window._internalClipboardTime = Date.now();
+  _fgClipAt = window._internalClipboardTime;
+  window.showToast?.(`칸 ${_fgClip.w}×${_fgClip.h} 복사했어요`);
+  return true;
+}
+export function frameGridClipInfo() { return _fgClip ? { h: _fgClip.h, w: _fgClip.w, fresh: _fgClipAt === (window._internalClipboardTime || 0) } : null; }
+const _freshId = (old) => `${String(old).split('_')[0] || 'id'}_${Math.random().toString(36).slice(2, 9)}`;
+export function frameGridPasteCells() {
+  if (!_fgClip || _fgClipAt !== (window._internalClipboardTime || 0)) return false;
+  const s = _selectedCellsOneHost();
+  if (!s || s.cells.length !== 1) return false;
+  const host = s.host, tgt = s.cells[0];
+  const g = readFrameGrid(host);
+  const R = g.rows.length, C = g.cols.length, r = +tgt.dataset.gr, c = +tgt.dataset.gc;
+  window.ensureHistoryCheckpoint?.('칸 범위 붙여넣기 전');
+  /* 레드팀 H2 — 복사한 합친 칸(span)을 붙인 자리에도 합침(그리드 안에 다 들 때만) · 이력은 이 붙여넣기 한 칸 안(frameGridMerge 는 이력 안 찍음) · 합친 뒤 모델 다시 읽음 */
+  let merged = 0;
+  for (const it of _fgClip.items) { if ((it.rs || 1) < 2 && (it.cs || 1) < 2) continue;
+    const tr = r + it.dr, tc = c + it.dc, er = tr + (it.rs || 1) - 1, ec = tc + (it.cs || 1) - 1;
+    if (er < R && ec < C && frameGridMerge(host, tr, tc, er, ec)?.ok) merged++; }
+  const g2 = merged ? readFrameGrid(host) : g;
+  let written = 0, dropped = 0;
+  for (const it of _fgClip.items) {
+    const tr = r + it.dr, tc = c + it.dc;
+    const k = tr < R && tc < C ? g2.cells.find((x) => x.r === tr && x.c === tc) : null;
+    if (!k) { dropped++; continue; }
+    [...k.el.children].forEach((ch) => ch.remove());
+    const tpl = document.createElement('template'); tpl.innerHTML = it.html;
+    tpl.content.querySelectorAll('[id]').forEach((e) => { e.id = _freshId(e.id); });
+    /* ❶ 다섯째 길(지디 261125) — 복사가 칸 자식의 살아 있는 outerHTML 이라 지나감 표식(gd-hov-*)·gd-has-sel 등 런타임 표식이 실려 온다 → 앱 명부 통째로 벗김.
+       KEEP 없음: editor.js 붙여넣기는 고름(selected·multi-selected)을 남겨 패널이 사본을 잡지만, 여긴 원래도 .selected 를 벗기는 자리(고름은 칸이 들고 사본 자식은 안 고름) */
+    window.runtimeMarkers?.stripTree?.(tpl.content);
+    tpl.content.querySelectorAll('.selected').forEach((e) => e.classList.remove('selected'));
+    k.el.appendChild(tpl.content);
+    _DECO_DS.forEach((d) => { if (it.ds[d] != null) k.el.dataset[d] = it.ds[d]; else delete k.el.dataset[d]; });
+    _DECO_ST.forEach((p) => { k.el.style[p] = it.st[p] || ''; });
+    written++;
+  }
+  /* 새로 든 블럭 묶기 — ⛔rebindAll 금지(로드용 · 이력을 처음부터 다시 세워 ⌘Z 가 이 붙여넣기를 못 되돌렸다 · 실측) */
+  for (const k of g2.cells) {
+    k.el.querySelectorAll(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block, .gap-block').forEach((b) => { b._blockBound = false; window.bindBlock?.(b); });
+    k.el.querySelectorAll('.frame-block').forEach((f) => { f._subSecBound = false; window.bindFrameDropZone?.(f); });
+  }
+  window.pushHistory?.('칸 범위 붙여넣기');
+  if (dropped) window.showToast?.(`그리드 밖이거나 합친 칸에 가린 ${dropped}칸은 버렸어요`);
+  window.buildLayerPanel?.(); window.scheduleAutoSave?.();
+  return written > 0 || dropped > 0;
+}
+
+/* ══ 캔버스 손잡이(P2 B3 · 옛 그리드 거터 끌기·끝 ＋) — 오버레이(#ss-handles-overlay · position:fixed · 저장·내보내기 밖)에만 선다.
+   overlay-handles.js showFrameHandles / _updateHandlePositions / hideFrameHandles 가 window 로 이 셋을 부른다(그 파일엔 한 줄씩만).
+   자리 = 호스트 화면 사각형 + 계산된 track px(getComputedStyle grid-template-*) × 배율 — 칸 사각형에 기대지 않는다(합친 칸이 경계를 가린다). */
+const _px = (s) => String(s || '').split(/\s+/).map(parseFloat).filter(Number.isFinite);
+function _trackGeom(host) {
+  const cs = getComputedStyle(host), r = host.getBoundingClientRect(), k = host.offsetWidth ? r.width / host.offsetWidth : 1;
+  const g = readFrameGrid(host);
+  return { r, k, cols: _px(cs.gridTemplateColumns), rows: _px(cs.gridTemplateRows), cg: g.colGap, rg: g.rowGap,
+    pl: parseFloat(cs.paddingLeft) || 0, pt: parseFloat(cs.paddingTop) || 0, bl: parseFloat(cs.borderLeftWidth) || 0, bt: parseFloat(cs.borderTopWidth) || 0, g };
+}
+/* i 번째 경계(트랙 i | i+1)의 «간격 가운데» — 캔버스 px(호스트 안쪽 원점) */
+const _edgeAt = (sizes, gap, i) => sizes.slice(0, i + 1).reduce((a, b) => a + b, 0) + i * gap + gap / 2;
+
+export function frameGridHandlesCreate(overlay, host) {
+  if (isFrameGridCell(host)) host = host.parentElement;   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0)
+  if (!overlay || !isFrameGridHost(host)) return;
+  const g = readFrameGrid(host);
+  const mk = (cls, axis, i, title) => { const e = document.createElement('div'); e.className = cls; e.dataset.axis = axis; if (i != null) e.dataset.i = String(i); e.title = title; overlay.appendChild(e); return e; };
+  for (let i = 0; i < g.cols.length - 1; i++) mk('fg-gutter', 'col', i, '끌어서 열 너비').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'col', i));
+  for (let i = 0; i < g.rows.length - 1; i++) mk('fg-gutter', 'row', i, '끌어서 행 높이').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'row', i));
+  /* 끝 행은 아래 경계가 없다 — 그 행 높이는 «아래 끝» 손잡이로(옛 그리드 마지막 행 끌기와 같은 일) */
+  mk('fg-gutter fg-gutter-end', 'row', g.rows.length - 1, '끌어서 마지막 행 높이').addEventListener('mousedown', (e) => _onGutterDown(e, host, 'row', g.rows.length - 1));
+  const add = (axis) => {
+    const b = mk('fg-add', axis, null, axis === 'col' ? '열 하나 더하기' : '행 하나 더하기');
+    b.innerHTML = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';   // 12793 ⓐ — 글자 '+' 는 글꼴 기준선이라 원 가운데서 어긋났다 → 선 둘(가운데 = 상자 가운데)
+    b.addEventListener('mousedown', (e) => e.stopPropagation());
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const cur = readFrameGrid(host);
+      const C = cur.cols.length + (axis === 'col' ? 1 : 0), R = cur.rows.length + (axis === 'row' ? 1 : 0);
+      if (C > FRAME_GRID_MAX || R > FRAME_GRID_MAX) { window.showToast?.(`그리드는 ${FRAME_GRID_MAX}×${FRAME_GRID_MAX} 까지예요`); return; }
+      window.ensureHistoryCheckpoint?.('그리드 칸 수 전');
+      frameGridResize(host, C, R);
+      _copyPrevTrack(host, axis);   // 현빈 13168 106 ③ — [+] = 앞 줄(앞 열) 베끼기(옛 그리드 꼴)
+      window.pushHistory?.('그리드 칸 수');
+      frameGridHandlesRemove(overlay); frameGridHandlesCreate(overlay, host); frameGridHandlesPosition(overlay, host);
+      window.showFrameProperties?.(host);
+    });
+  };
+  add('col'); add('row');
+  /* 머리띠(옛 t3-04 U2a) — 열 = 그 열 «위» · 행 = 그 행 «왼쪽»(호스트 상자 밖 · 칸 안 누름을 안 덮는다) */
+  /* 12690(현빈 · 지디) — 꼴 = 옛 머리띠 .grd-headband 그대로(css/editor-blocks.css · 점선 --ui-divider · --ui-handle-border-w · 글 A·B / 1·2) · 고름 = 옛 범위 상자 .grd-range-rect(12795 · frameGridHandlesPosition .fg-range) */
+  const band = (axis, i, title, lab) => { const e = mk('fg-band grd-headband', axis, i, title); e.textContent = lab; e.addEventListener('mousedown', (ev) => _onBandDown(ev, host, axis, i)); };
+  g.cols.forEach((_, i) => band('col', i, `${i + 1}열 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, window.gridColLabel?.(i) ?? String(i + 1)));   // 12800 — 옛 gridColLabel(Z 다음 AA)
+  g.rows.forEach((_, i) => band('row', i, `${i + 1}행 — 끌어서 옮기기 · 눌러 고른 뒤 ⌫ 지우기`, String(i + 1)));
+}
+
+/* 12895 ②(현빈 · 대성 261207) — 칸 안 콘텐츠(글·에셋·사각형·안 프레임)를 골라도 그 그리드 열·행 손잡이 유지(옛 그리드: 줄을 골라도 그리드 블럭이 고름이라
+   showGridGutters 가 늘 섰다 — prop-grid.js:4500 · overlay-handles.js:2219). 칸·호스트 고름은 제 길(showFrameHandles) · 여기는 «그 안 블럭» 몫만.
+   지우기 = deselectAll → hideFrameHandles → frameGridHandlesRemove(그대로) · 자리 = 고른 블럭이 고름인 동안 rAF(제가 만든 것만 · 다른 고름이 새로 만든 손잡이 손 0). */
+let _innerRaf = 0;
+export function frameGridHandlesForInner(overlay, block) {
+  if (!overlay || !block?.closest || isFrameGridHost(block) || isFrameGridCell(block)) return;
+  const cell = block.closest('[data-grid-cell="true"]');
+  if (!isFrameGridCell(cell)) return;
+  const host = cell.parentElement;
+  frameGridHandlesRemove(overlay); frameGridHandlesCreate(overlay, host); frameGridHandlesPosition(overlay, host);
+  const mine = [...overlay.querySelectorAll('.fg-gutter, .fg-add, .fg-band')]; mine.forEach((e) => { e._fgInner = block; });
+  cancelAnimationFrame(_innerRaf);
+  const tick = () => {
+    if (!mine.some((e) => e.isConnected)) { _innerRaf = 0; return; }
+    if (!block.isConnected || !block.classList.contains('selected') || !host.isConnected) { mine.forEach((e) => e.remove()); overlay.querySelectorAll('.fg-range, .grd-headband-drop.fg-drop').forEach((e) => e.remove()); _innerRaf = 0; return; }
+    frameGridHandlesPosition(overlay, host); _innerRaf = requestAnimationFrame(tick);
+  };
+  _innerRaf = requestAnimationFrame(tick);
+}
+
+/* 합친 칸 안 띠(샤샤 1b569a38d MG1 · 대성 261209) — 열(행) 경계 i 를 «가로지르는» 합친 칸이 덮는 행(열) 구간은 띠에서 뺌(clip-path · 그 구간 누름 = 칸·글) · 살아 있는 칸 경계만 잡힘
+   구간 = 합친 칸의 첫 트랙 시작 ~ 끝 트랙 끝(사이 간격 포함) · 띠 길이 방향 좌표(캔버스 px × k) · 다 덮이면 띠 숨김 · 안 덮이면 clip 걷음(옛 바이트) */
+function _gutterClip(e, t, axis, i, len) {
+  const col = axis === 'col', along = col ? t.rows : t.cols, gap = col ? t.rg : t.cg;
+  const start = (j) => along.slice(0, j).reduce((a, b) => a + b, 0) + j * gap;
+  const cov = [];
+  for (const k of t.g.cells) {
+    const a0 = col ? k.c : k.r, aN = col ? k.c + k.cs - 1 : k.r + k.rs - 1;
+    if (!(a0 <= i && aN >= i + 1)) continue;   // 이 칸이 경계 i 를 가로지름
+    const b0 = col ? k.r : k.c, bN = col ? k.r + k.rs - 1 : k.c + k.cs - 1;
+    cov.push([start(b0), start(bN) + (along[bN] || 0)]);
+  }
+  e.style.display = '';
+  if (!cov.length) { e.style.clipPath = ''; return; }
+  cov.sort((p, q) => p[0] - q[0]);
+  const free = []; let at = 0;
+  for (const [c0, c1] of cov) { if (c0 > at) free.push([at, c0]); at = Math.max(at, c1); }
+  if (at < len) free.push([at, len]);
+  if (!free.length) { e.style.display = 'none'; return; }
+  const W = col ? '100%' : null, H = col ? null : '100%', px = (v) => `${Math.round(v * t.k)}px`;
+  const pts = []; for (const [f0, f1] of free) pts.push(...(col ? [`0 ${px(f0)}`, `${W} ${px(f0)}`, `${W} ${px(f1)}`, `0 ${px(f1)}`] : [`${px(f0)} 0`, `${px(f0)} ${H}`, `${px(f1)} ${H}`, `${px(f1)} 0`]));
+  e.style.clipPath = `polygon(${pts.join(', ')})`;
+}
+export function frameGridHandlesPosition(overlay, host) {
+  if (isFrameGridCell(host)) host = host.parentElement;   // 12690 — 칸을 골라도 그 그리드 거터(칸 고름 = ss 가 칸 · 옛: 호스트만 → 거터 0)
+  if (!overlay || !isFrameGridHost(host)) return;
+  const t = _trackGeom(host);
+  const ox = t.r.left + (t.bl + t.pl) * t.k, oy = t.r.top + (t.bt + t.pt) * t.k;
+  const innerW = t.cols.reduce((a, b) => a + b, 0) + t.cg * Math.max(0, t.cols.length - 1);
+  const innerH = t.rows.reduce((a, b) => a + b, 0) + t.rg * Math.max(0, t.rows.length - 1);
+  const HIT = 8;   // 화면 px — 잡기 폭(배율 무관)
+  overlay.querySelectorAll('.fg-gutter').forEach((e) => {
+    const i = +e.dataset.i, s = e.style;
+    s.position = 'fixed'; s.zIndex = '97'; s.pointerEvents = 'auto';
+    if (e.dataset.axis === 'col') {
+      const x = ox + _edgeAt(t.cols, t.cg, i) * t.k;
+      Object.assign(s, { left: (x - HIT / 2) + 'px', top: oy + 'px', width: HIT + 'px', height: innerH * t.k + 'px', cursor: 'col-resize' });
+      _gutterClip(e, t, 'col', i, innerH);
+    } else {
+      const last = e.classList.contains('fg-gutter-end');
+      const y = oy + (last ? (innerH + Math.max(0, t.rg) / 2) : _edgeAt(t.rows, t.rg, i)) * t.k;   // 13407 T2 — 음수 행 간격(13160 · −50)이면 끝 손잡이가 칸 안으로 −25 들어와 1×1 칸 가운데를 덮었다(아이맥 I75 elementFromPoint = .fg-gutter-end) → 끝 손잡이는 간격 0 아래로 안 올림
+      Object.assign(s, { left: ox + 'px', top: (y - HIT / 2) + 'px', width: innerW * t.k + 'px', height: HIT + 'px', cursor: 'row-resize' });
+      if (!last) _gutterClip(e, t, 'row', i, innerW);
+    }
+  });
+  const BT = 16, BG = 4;   // 머리띠 두께·호스트와 사이(화면 px · 옛 GRD_BAND_T/GAP 와 같은 값)
+  overlay.querySelectorAll('.fg-band').forEach((e) => {
+    const i = +e.dataset.i, s = e.style, col = e.dataset.axis === 'col';
+    const sizes = col ? t.cols : t.rows, gap = col ? t.cg : t.rg;
+    const start = (sizes.slice(0, i).reduce((a, b) => a + b, 0) + i * gap) * t.k;
+    Object.assign(s, { position: 'fixed', zIndex: '97', pointerEvents: 'auto' });   // 자리·크기·z 만 인라인(옛 머리띠와 같은 관례) · 꼴 = CSS .grd-headband · 고름 = .fg-range 상자(12795)
+    if (col) Object.assign(s, { left: (ox + start) + 'px', top: (t.r.top - BG - BT) + 'px', width: (sizes[i] * t.k) + 'px', height: BT + 'px' });
+    else Object.assign(s, { left: (t.r.left - BG - BT) + 'px', top: (oy + start) + 'px', width: BT + 'px', height: (sizes[i] * t.k) + 'px' });
+  });
+  /* 12795(현빈 · 지디 261207) — 고른 머리띠 = 옛 범위 꼴: 그 행/열 칸 전부를 감싼 실선 상자(.grd-range-rect 옛 토큰 · overlay-handles.js:2957 _updateGridRangeRect) · 머리띠 자신은 그대로 */
+  let rr = overlay.querySelector(':scope > .fg-range');
+  const bs = _bandSel && _bandSel.host === host ? _bandSel : null;
+  if (!bs) rr?.remove();
+  else {
+    if (!rr) { rr = document.createElement('div'); rr.className = 'grd-range-rect fg-range'; overlay.appendChild(rr); }
+    const col = bs.axis === 'col', sizes = col ? t.cols : t.rows, gap = col ? t.cg : t.rg;
+    const start = (sizes.slice(0, bs.i).reduce((a, b) => a + b, 0) + bs.i * gap) * t.k, len = (sizes[bs.i] || 0) * t.k;
+    Object.assign(rr.style, { position: 'fixed', zIndex: '96', pointerEvents: 'none' }, col
+      ? { left: (ox + start) + 'px', top: oy + 'px', width: len + 'px', height: innerH * t.k + 'px' }
+      : { left: ox + 'px', top: (oy + start) + 'px', width: innerW * t.k + 'px', height: len + 'px' });
+  }
+  overlay.querySelectorAll('.fg-add').forEach((b) => {
+    const s = b.style, D = 18;
+    Object.assign(s, { position: 'fixed', zIndex: '98', pointerEvents: 'auto', width: D + 'px', height: D + 'px', borderRadius: '50%', cursor: 'pointer', userSelect: 'none' });   // 자리·크기만 인라인 · 꼴 = CSS #ss-handles-overlay > .fg-add(12671 옛 ＋ 검정 꼴)
+    const col = b.dataset.axis === 'col';
+    let x = col ? t.r.right + 6 : t.r.left + t.r.width / 2 - D / 2, y = col ? t.r.top + t.r.height / 2 - D / 2 : t.r.bottom + 6;
+    if (!col) y = Math.max(y, oy + (innerH + Math.max(0, t.rg) / 2) * t.k + HIT / 2 + 4);   // (T2 같은 자 — 끝 손잡이와 함께)   // 미카사 122 F5 덧(지디 OK) — 행 [+] 처음 자리 = 끝 경계 손잡이(fg-gutter-end) 아래로 비킴(가운데서 손잡이를 덮던 것)
+    /* 미카사 120 ③(지디 ⓐ) — 하단 툴바·오른쪽 패널·캔버스 스크롤바와 겹치면 호스트 «안쪽» 끝으로(숨김 아님 · 클릭이 툴바로 새지 않게) */
+    const hit = (e) => { const q = e && e.getBoundingClientRect(); return q && q.width && x < q.right && x + D > q.left && y < q.bottom && y + D > q.top; };
+    const cw = document.getElementById('canvas-wrap'), cwr = cw && cw.getBoundingClientRect();
+    const offView = cwr && (col ? x + D > cwr.left + cw.clientWidth : y + D > cwr.top + cw.clientHeight);
+    const fp = document.getElementById('floating-panel'), pr = document.getElementById('panel-right');
+    if (offView || hit(fp) || hit(pr)) {
+      /* 안쪽 끝 = 호스트 끝·보이는 캔버스 끝·막는 상자 앞쪽 중 가장 안쪽(수지 판25 S3b — 호스트 끝이 패널 뒤로 들어가면 호스트 끝 기준은 여전히 패널 안) */
+      const ends = [col ? t.r.right : t.r.bottom];
+      if (cwr) ends.push(col ? cwr.left + cw.clientWidth : cwr.top + cw.clientHeight);
+      for (const e of [fp, pr]) { if (hit(e)) { const q = e.getBoundingClientRect(); ends.push(col ? q.left : q.top); } }
+      let lim = Math.min(...ends) - D - 6;
+      if (col) x = lim; else y = lim;
+      /* 미카사 121 120 ③ 덧 — 처음 자리가 막는 상자 «밖»(예: 150% 에서 툴바보다 아래)이면 위 ends 에 그 상자가 안 들어가 옮긴 자리가 툴바와 겹쳤다 → 옮긴 뒤 한 번 더 */
+      for (const e of [fp, pr]) { if (hit(e)) { const q = e.getBoundingClientRect(); lim = Math.min(lim, (col ? q.left : q.top) - D - 6); } }
+      if (col) x = lim; else y = lim;
+    }
+    s.left = x + 'px'; s.top = y + 'px';
+  });
+}
+
+export function frameGridHandlesRemove(overlay) {
+  overlay?.querySelectorAll('.fg-gutter, .fg-add, .fg-band, .fg-range, .grd-headband-drop.fg-drop').forEach((e) => e.remove());
+  _bandSel = null;
+}
+function _refreshHandles(host) {
+  const ov = document.getElementById('ss-handles-overlay');
+  if (!ov) return;
+  const keep = _bandSel;
+  ov.querySelectorAll('.fg-gutter, .fg-add, .fg-band, .fg-range').forEach((e) => e.remove());
+  _bandSel = keep && keep.host === host ? keep : null;
+  frameGridHandlesCreate(ov, host); frameGridHandlesPosition(ov, host);
+}
+
+/* 머리띠 누름 — 4px 넘게 끌면 옮기기(놓은 자리 = track 가운데 기준 «삽입 자리») · 안 끌면 «고름»(⌫ 로 지우기). 바꾸기 = 체크포인트 + 표본(⌘Z 한 번). */
+let _bandSel = null;   // { host, axis, i } — 저장 안 되는 «손잡이 고름» 상태(dataset 에 안 쓴다)
+function _onBandDown(e, host, axis, from) {
+  if (e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation();
+  /* 12797(현빈 · 대성 261207) — 끄는 동안 = 옛 _bandDragReorder(overlay-handles.js:2750) 그대로: 놓을 자리 선 .grd-headband-drop(:2779 · 2px GRD_BAND_DROP_T :2632 · 바탕 선택색 editor-blocks.css:1870)
+     · 자리 = 삽입 자리 경계(:2683 _grdBandSlotEdge — 사이 = 틈 가운데 · 맨 앞·맨 뒤 = 끝) · 길이 = 안쪽 통째 · 끄는 머리띠 .is-dragging · 임계 3px(:3650) · Esc = 끌기 취소(:2809 · 쓰기 0) */
+  const band = e.currentTarget, ov = band?.parentElement, col = axis === 'col';
+  const x0 = e.clientX, y0 = e.clientY, DROP_T = 2;
+  let dragging = false, slot = null, line = null;
+  const slotAt = (ev) => {
+    const t = _trackGeom(host), sizes = col ? t.cols : t.rows, gap = col ? t.cg : t.rg;
+    const o = col ? t.r.left + (t.bl + t.pl) * t.k : t.r.top + (t.bt + t.pt) * t.k;
+    const p = ((col ? ev.clientX : ev.clientY) - o) / (t.k || 1);
+    let k = sizes.length;
+    for (let j = 0, acc = 0; j < sizes.length; acc += sizes[j] + gap, j++) if (p < acc + sizes[j] / 2) { k = j; break; }
+    const end = (j) => sizes.slice(0, j).reduce((a, b) => a + b, 0) + Math.max(0, j - 1) * gap;   // j 째 트랙 앞까지(틈 j-1 개)
+    const edge = k === 0 ? 0 : k === sizes.length ? end(k) : end(k) + gap / 2;
+    const ox = t.r.left + (t.bl + t.pl) * t.k, oy = t.r.top + (t.bt + t.pt) * t.k;
+    const inner = (col ? t.rows : t.cols).reduce((a, b) => a + b, 0) + (col ? t.rg : t.cg) * Math.max(0, (col ? t.rows : t.cols).length - 1);
+    return { k, at: o + edge * t.k, ox, oy, len: inner * t.k };
+  };
+  const onMove = (ev) => {
+    if (!dragging) { if (Math.abs(ev.clientX - x0) < 3 && Math.abs(ev.clientY - y0) < 3) return; dragging = true; band?.classList.add('is-dragging'); }
+    const g = slotAt(ev); slot = g.k;
+    if (!ov) return;
+    if (!line) { line = document.createElement('div'); line.className = 'grd-headband-drop fg-drop'; line.dataset.axis = axis; ov.appendChild(line); }
+    line.dataset.at = String(slot);
+    Object.assign(line.style, { position: 'fixed', zIndex: '97', pointerEvents: 'none' }, col
+      ? { left: (g.at - DROP_T / 2) + 'px', width: DROP_T + 'px', top: g.oy + 'px', height: g.len + 'px' }
+      : { top: (g.at - DROP_T / 2) + 'px', height: DROP_T + 'px', left: g.ox + 'px', width: g.len + 'px' });
+  };
+  let done = false;
+  const cleanup = () => {
+    if (done) return; done = true;
+    document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); window.removeEventListener('keydown', onKey, true);
+    band?.classList.remove('is-dragging'); line?.remove();
+  };
+  const onKey = (ev) => { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopImmediatePropagation(); cleanup(); };
+  const onUp = () => {
+    cleanup();
+    if (!dragging) { _bandSel = { host, axis, i: from }; _refreshHandles(host); if (host.classList.contains('selected')) window.showFrameProperties?.(host); return; }   // 12818 ⓒ — 패널 = 그 열 비율/그 행 높이
+    if (slot === null) return;
+    const to = slot > from ? slot - 1 : slot;
+    if (to === from) return;
+    window.ensureHistoryCheckpoint?.('그리드 순서 전');
+    const r = frameGridMoveTrack(host, axis, from, to);
+    if (!r.ok) { if (r.why === 'merge') window.showToast?.('합친 칸이 갈라져서 옮길 수 없어요 — 먼저 풀어 주세요'); return; }
+    window.pushHistory?.('그리드 순서');
+    _bandSel = null; _refreshHandles(host);
+    if (host.classList.contains('selected')) window.showFrameProperties?.(host);
+  };
+  document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp); window.addEventListener('keydown', onKey, true);
+}
+/* 고른 머리띠 ⌫·Delete = 그 행/열 지우기 — ★창 캡처 단계에서 먼저 받는다(호스트가 골라진 채라 편집기 ⌫ 가 그리드째 지우기 전에) */
+function _onBandKey(e) {
+  if (!_bandSel) return;
+  const mod = (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey;
+  const cut = mod && e.code === 'KeyX', copy = mod && e.code === 'KeyC', esc = e.key === 'Escape';
+  if (!cut && !copy && !esc && e.key !== 'Delete' && e.key !== 'Backspace') return;
+  const tg = e.target;
+  if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+  const { host, axis, i } = _bandSel;
+  if (!host.isConnected) { _bandSel = null; return; }
+  e.preventDefault(); e.stopImmediatePropagation();
+  /* 대조표 ⑸(#47·#48 · 지디 261207) — 고른 머리띠 위 ⌘X·⌘C 가 고른 호스트로 흘러 그리드 통째를 자르거나 담았다(데이터 잃음) → 옛처럼 삼키고 토스트(prop-grid.js:700 · editor.js:2332)
+     12795 — Esc 첫 번 = 머리띠 고름만 풂(옛 editor.js:3487 첫 Esc = 범위만) · 그리드 고름 그대로 */
+  if (cut || copy) { window.showToast?.(cut ? '칸 범위 지우기·잘라내기는 아직 안 돼요' : '행·열 복사는 아직 안 돼요 — 칸을 골라 ⌘C 해 주세요'); return; }
+  if (esc) { _bandSel = null; _refreshHandles(host); if (host.classList.contains('selected')) window.showFrameProperties?.(host); return; }
+  const n = (axis === 'col' ? readFrameGrid(host).cols : readFrameGrid(host).rows).length;
+  if (n <= 1) { window.showToast?.(axis === 'col' ? '마지막 열은 지울 수 없어요' : '마지막 행은 지울 수 없어요'); return; }
+  window.ensureHistoryCheckpoint?.('그리드 행·열 지우기 전');
+  const r = frameGridRemoveTrack(host, axis, i);
+  if (!r.ok) return;
+  window.pushHistory?.('그리드 행·열 지우기');
+  if (r.lost) window.showToast?.(`칸 ${r.lost}개의 내용이 지워졌어요 — ⌘Z 로 되돌릴 수 있어요`);
+  _bandSel = null; _refreshHandles(host);
+  if (host.classList.contains('selected')) window.showFrameProperties?.(host);
+}
+function _onAnyDown(e) {   // 머리띠 밖을 누르면 머리띠 고름을 푼다
+  if (!_bandSel || e.target?.closest?.('.fg-band, #panel-right')) return;   // 12818 — 패널(그 열 비율·그 행 높이 칸) 누름은 고름을 안 푼다
+  const h = _bandSel.host; _bandSel = null;
+  document.querySelectorAll('#ss-handles-overlay > .fg-range').forEach((b) => b.remove());
+  if (h?.isConnected) { const ov = document.getElementById('ss-handles-overlay'); if (ov) frameGridHandlesPosition(ov, h); }
+}
+/* P2a L11 — 칸만 고르고 ⌘[ ⌘] = 무동작(칸 자리는 track·span · DOM 순서만 바뀌면 레이어·내보내기가 어긋난다).
+   editor.js moveSelectedBlocks 는 바이트 잠금(scratch-layer-order U0) · ⌘[ 갈래는 400자 창(W1)이라 여기 capture 로 먼저 먹는다. */
+function _onCellOrderKey(e) {
+  if (!(e.metaKey || e.ctrlKey) || (e.code !== 'BracketLeft' && e.code !== 'BracketRight')) return;
+  const tg = e.target;
+  if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+  const f = window._activeFrame;
+  if (!isFrameGridCell(f) || !f.classList.contains('selected') || f.querySelector('.selected')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}
+/* P2 D3 — 여러 칸 골라 일괄(옛 그리드 «모든 칸» 여백·배경·모서리 자리 · 열 기본값 없이 칸마다 박는다).
+   칸 하나 고른 뒤 ⇧클릭 = 같은 그리드 칸 더하기/빼기(표식 = 저장에서 걷히는 런타임 클래스) · ⇧ 없이 캔버스를 누르면 풀림.
+   칸 패널은 처음 칸 그대로 — 패널 입력이 처음 칸에 쓴 «바뀐 것만»(인라인 스타일·data-·클래스) 고른 칸에 똑같이 쓰고, 그 입력이 쌓은 히스토리 꼭대기를 다시 찍는다(⌘Z 한 번).
+   shortcut: 패널 밖에서 쓰는 값(색 고르개 팝업·배경 이미지 자식 요소)은 안 옮긴다 — 필요해지면 그 입구에서 같은 _bulkApply 를 부른다. */
+const PICK = 'fg-cell-selected';
+const _cellOf = (host, el) => { while (el && el.parentElement !== host) el = el.parentElement; return el && isFrameGridCell(el) ? el : null; };
+const _picks = () => document.querySelectorAll('.' + PICK);
+let _pickSwallow = false;
+function _onCellPickPress(e) {
+  /* 9470 ①(지혜맥 표적 261207 W1·W2·W7·R1·R2) — 같은 누름 안에서 다른 길이 호스트를 먼저 골라도(_pressPicked 없이) click 의 «고른 그리드 덮개 위 = 칸으로 내려가기»(block-drag.js ②A)가
+     첫 클릭에 칸·글로 내려갔다 ⇒ 누름 «맨 처음»(창 capture)에 그리드마다 «누르기 전에 골라져 있었나»를 적어 두고 ②A 는 그것만 본다 */
+  /* 현빈 13133 97 — 그리드만이 아니라 모든 프레임(글 감싸개 제외)에 «누르기 전에 골라져 있었나» 적음(block-drag.js ②A 가 프레임 둘째 클릭 = 안 블럭에 씀) */
+  if (e.type === 'pointerdown') for (let h = e.target?.closest?.('.frame-block:not([data-text-frame])'); h; h = h.parentElement?.closest('.frame-block:not([data-text-frame])')) h._selAtPress = h.classList.contains('selected');
+  if (e.type !== 'pointerdown') { if (_pickSwallow) { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'click') _pickSwallow = false; } return; }
+  _pickSwallow = false;
+  const cur = window._activeFrame;
+  const tog = e.metaKey || e.ctrlKey;
+  if (!e.shiftKey && !tog) { if (e.target?.closest?.('#canvas-area, #canvas')) { _picks().forEach(k => k.classList.remove(PICK)); _rangeRectSync(); } return; }
+  if (e.button !== 0 || !isFrameGridCell(cur) || !cur.classList.contains('selected') || cur.querySelector('.selected')) return;   // 칸 «자신»이 고름(잎)일 때만 — 칸 안 블럭을 고른 채면 칸에도 .selected 가 붙어 있어(block-drag.js:188-199) 새던 것(S6 · 대성 261209)
+  /* PARITY 22(미카사 131 · 지디 261209 · 엑셀·Figma 꼴) — «칸»을 고른 채(블럭 고름 아님) 같은 그리드 다른 칸 누름: ⇧ = 앵커(고른 칸)~누른 칸 직사각형 범위(합친 칸 걸치면 넓힘 = _rangeMark 같은 셈) · ⌘ = 그 칸 하나 더함/뺌
+     누른 자리가 칸 빈 곳이든 칸 안 블럭 위든 같음 · 12248 #9 = 블럭 고름 때 그대로(⇧ = 블럭 다중) · 칸 고름 때만 범위(PARITY 22 · 지디 13617 엑셀처럼 · 대성 261209 판) */
+  const k = _cellOf(cur.parentElement, e.target);
+  if (!k || k === cur) return;
+  e.preventDefault(); e.stopImmediatePropagation(); _pickSwallow = true;
+  [..._picks()].filter(x => x.parentElement !== cur.parentElement).forEach(x => x.classList.remove(PICK));
+  if (e.shiftKey) { _rangeMark(cur.parentElement, cur, k); return; }
+  cur.classList.add(PICK); k.classList.toggle(PICK);
+  if (cur.parentElement.querySelectorAll(':scope > .' + PICK).length < 2) cur.classList.remove(PICK);
+  _rangeRectSync();
+}
+/* 현빈 13168 106 ① · 지디 (ㄱ) — «고른» 그리드 안 칸 빈 곳에서 시작한 끌기 = 칸 범위(.fg-cell-selected + 범위 상자 .grd-range-rect 바로 보임) · 그리드째 옮김 아님
+   · 칸 안 블럭 위에서 시작 = 그 블럭 끌기 우선(이 누름 동안만 덮개를 풀어 블럭이 맞게) · 안 고른 그리드 = 지금처럼 그리드째(9470 ① · webflow-select W10) · 놓은 뒤 click 은 먹음(②A 내려가기 막음) */
+let _range = null;
+const _pickAt = (host, x, y) => { host.classList.add('frame-entered'); const t = document.elementFromPoint(x, y); host.classList.remove('frame-entered'); return t; };
+function _rangeRectSync() {
+  const ov = document.getElementById('ss-handles-overlay'); let rr = document.getElementById('fg-range-pick');
+  const ks = [..._picks()];
+  if (!ks.length) { rr?.remove(); return; }
+  if (!rr && ov) { rr = document.createElement('div'); rr.id = 'fg-range-pick'; rr.className = 'grd-range-rect fg-range-pick'; ov.appendChild(rr); }
+  if (!rr) return;
+  const bs = ks.map((k) => k.getBoundingClientRect()), l = Math.min(...bs.map((b) => b.left)), t = Math.min(...bs.map((b) => b.top)), r = Math.max(...bs.map((b) => b.right)), b = Math.max(...bs.map((x) => x.bottom));
+  Object.assign(rr.style, { position: 'fixed', left: l + 'px', top: t + 'px', width: (r - l) + 'px', height: (b - t) + 'px', pointerEvents: 'none', zIndex: '96' });
+}
+function _rangeMark(host, k0, k1) {
+  const g = readFrameGrid(host), f = (k) => g.cells.find((x) => x.el === k);
+  const a = f(k0), b = f(k1); if (!a || !b) return;
+  let r0 = Math.min(a.r, b.r), c0 = Math.min(a.c, b.c), r1 = Math.max(a.r + a.rs, b.r + b.rs) - 1, c1 = Math.max(a.c + a.cs, b.c + b.cs) - 1;
+  for (let grew = true; grew;) { grew = false; for (const k of g.cells) { const hit = k.r <= r1 && k.r + k.rs - 1 >= r0 && k.c <= c1 && k.c + k.cs - 1 >= c0;   // 합친 칸이 걸치면 감싸게 넓힘
+    if (!hit) continue; const nr0 = Math.min(r0, k.r), nc0 = Math.min(c0, k.c), nr1 = Math.max(r1, k.r + k.rs - 1), nc1 = Math.max(c1, k.c + k.cs - 1); if (nr0 !== r0 || nc0 !== c0 || nr1 !== r1 || nc1 !== c1) { r0 = nr0; c0 = nc0; r1 = nr1; c1 = nc1; grew = true; } } }
+  g.cells.forEach((k) => k.el.classList.toggle(PICK, k.r >= r0 && k.r + k.rs - 1 <= r1 && k.c >= c0 && k.c + k.cs - 1 <= c1));
+  _rangeRectSync();
+}
+function _onRangePress(e) {
+  if (e.type === 'mousedown') { if (_range?.swallowDown) { e.preventDefault(); e.stopImmediatePropagation(); _range.swallowDown = false; } return; }
+  if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey) return;
+  const host = e.target?.closest?.('.frame-block[data-layout="grid"]');
+  if (!host) return;
+  /* PARITY 22 — «칸»을 고른 채(누르기 전부터) 그 칸에서 시작한 끌기도 범위(엑셀 꼴 · 옛: 호스트 고름일 때만 → 칸 고른 채 끌면 그리드째) */
+  const cur = window._activeFrame, cellAnchor = isFrameGridCell(cur) && cur.parentElement === host && cur.classList.contains('selected') && !cur.querySelector('.selected') && cur._selAtPress !== false;
+  if (!cellAnchor && (!host.classList.contains('selected') || host._selAtPress === false)) return;
+  const t = _pickAt(host, e.clientX, e.clientY), k0 = t && _cellOf(host, t);
+  if (!k0) return;
+  if (!(cellAnchor && k0 === cur) && t !== k0 && t.closest?.(window.SECTION_BLOCK_TYPE_SEL || '.text-block, .asset-block, .frame-block')) {   // X1d 블럭 위 = 블럭 끌기 · 이 누름 동안만 덮개 풂
+    host.classList.add('frame-entered');
+    const off = () => { host.classList.remove('frame-entered'); ['pointerup', 'dragend', 'pointercancel'].forEach((ev) => window.removeEventListener(ev, off, true)); };
+    ['pointerup', 'dragend', 'pointercancel'].forEach((ev) => window.addEventListener(ev, off, true));
+    return;
+  }
+  _range = { host, k0, x0: e.clientX, y0: e.clientY, moved: false, swallowDown: true };   // 칸 빈 곳 = 범위 후보 · mousedown 을 먹어 그리드째 끌기가 안 서게
+  const move = (ev) => {
+    if (!_range) return;
+    if (!_range.moved && Math.hypot(ev.clientX - _range.x0, ev.clientY - _range.y0) < 4) return;
+    _range.moved = true;
+    const tk = _pickAt(host, ev.clientX, ev.clientY), k1 = tk && _cellOf(host, tk);
+    if (k1) _rangeMark(host, _range.k0, k1);
+  };
+  const up = () => {
+    window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true);
+    const moved = _range?.moved; _range = null;
+    if (moved) { _pickSwallow = true; window.showFrameProperties?.(host); }   // 놓은 뒤 click(②A 내려가기) 먹음 · 패널에 범위 합치기 단추
+  };
+  window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true);
+}
+const _SKIP_DATA = new Set(['data-gr', 'data-gc', 'data-grs', 'data-gcs', 'data-grid-cell', 'data-layer-name', 'data-name']);
+const _RUNTIME_CLS = /selected|dragging|entered|see-through|hover|drag-over/;
+function _snapCell(k) {
+  const st = {}; for (let i = 0; i < k.style.length; i++) { const p = k.style[i]; if (!p.startsWith('grid')) st[p] = [k.style.getPropertyValue(p), k.style.getPropertyPriority(p)]; }
+  const at = {}; for (const a of k.attributes) if (a.name.startsWith('data-') && !_SKIP_DATA.has(a.name)) at[a.name] = a.value;
+  return { st, at, cls: new Set([...k.classList].filter(c => !_RUNTIME_CLS.test(c))) };
+}
+export function _bulkApply(primary, before, others) {
+  const now = _snapCell(primary);
+  for (const k of others) {
+    for (const p of new Set([...Object.keys(before.st), ...Object.keys(now.st)])) {
+      const a = before.st[p], b = now.st[p];
+      if (a && b && a[0] === b[0] && a[1] === b[1]) continue;
+      if (b) k.style.setProperty(p, b[0], b[1]); else k.style.removeProperty(p);
+    }
+    for (const n of new Set([...Object.keys(before.at), ...Object.keys(now.at)])) {
+      if (before.at[n] === now.at[n]) continue;
+      if (n in now.at) k.setAttribute(n, now.at[n]); else k.removeAttribute(n);
+    }
+    for (const c of now.cls) if (!before.cls.has(c)) k.classList.add(c);
+    for (const c of before.cls) if (!now.cls.has(c)) k.classList.remove(c);
+  }
+}
+let _bulk = null;
+function _onPanelCapture(e) {
+  _bulk = null;
+  const cur = window._activeFrame;
+  if (!isFrameGridCell(cur) || !cur.classList.contains(PICK) || !e.target?.closest?.('#panel-right')) return;
+  const others = [...cur.parentElement.querySelectorAll(':scope > .' + PICK)].filter(k => k !== cur);
+  if (others.length) _bulk = { ev: e, cur, others, before: _snapCell(cur), seq: window.getHistoryTip?.()?.seq };
+}
+function _onPanelBubble(e) {
+  const b = _bulk; if (!b || b.ev !== e) return; _bulk = null;
+  _bulkApply(b.cur, b.before, b.others);
+  const seq = window.getHistoryTip?.()?.seq;
+  if (seq != null && seq !== b.seq && !window.restampHistoryTop?.(seq)) window.pushHistory?.('그리드 칸 일괄');
+}
+/* 미카사 79(C8b ⓑ 뒤 · 지디 판 = 새 그리드 쪽) — ⌘Z 뒤 새 그리드 칸·호스트 고름이 풀리던 것: history.js 고름 찍기는 블럭 목록(CANVAS_SEL_BLOCKS · .frame-block 없음)만 봐 칸·호스트는 안 찍혔다
+   ⇒ history.js 확장 문 두 개(탑 요청 · 블럭 고름 0 일 때만 부름)에 칸·호스트 고름(+ 여러 칸 PICK id)을 담고 되살림 · 꼴 = { blockIds:[id] } 그대로(C8b ⓑ 차례·live 판정·stampTopSelection 이 같이 씀) */
+const _selExtraOk = (f) => !!f && (isFrameGridCell(f) || isFrameGridHost(f));
+function _captureSelectionExtra() {
+  const f = window._activeFrame;
+  if (!_selExtraOk(f) || !f.classList.contains('selected') || !f.id || f.querySelector('.selected')) return null;
+  const picks = isFrameGridCell(f) ? [...f.parentElement.querySelectorAll(':scope > .' + PICK)].map((k) => k.id).filter(Boolean) : [];
+  return picks.length > 1 ? { blockIds: [f.id], fgPicks: picks } : { blockIds: [f.id] };
+}
+function _restoreSelectionExtra(el, src) {
+  if (!_selExtraOk(el)) return false;
+  const sec = el.closest('.section-block'); if (sec) { sec.classList.add('selected'); window.syncLayerActive?.(sec); }   // 손 고름 꼴(prop-frame.js 블럭 배경 끄기 뒤 호스트 고름과 같은 줄)
+  el.classList.add('selected'); window._activeFrame = el; window.highlightBlock?.(el, el._layerItem);
+  (src?.fgPicks || []).forEach((id) => { const k = document.getElementById(id); if (k && k.parentElement === el.parentElement) k.classList.add(PICK); });
+  _rangeRectSync();
+  window.showFrameProperties?.(el); window.showFrameHandles?.(el);
+  return true;
+}
+if (typeof window !== 'undefined') {
+  window.captureSelectionExtra = _captureSelectionExtra; window.restoreSelectionExtra = _restoreSelectionExtra;
+  for (const t of ['pointerdown', 'mousedown', 'click']) window.addEventListener(t, _onCellPickPress, true);
+  for (const t of ['pointerdown', 'mousedown']) window.addEventListener(t, _onRangePress, true);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && _picks().length) { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); } }, true);   // 106 X1c Esc = 범위 풂
+  for (const t of ['input', 'change', 'click']) { document.addEventListener(t, _onPanelCapture, true); document.addEventListener(t, _onPanelBubble, false); }
+}
+/* 12248 ⓑ(현빈 12248 · 지디 261203) — 경로 «섹션 › 그리드 › 칸 r·c › 블럭»(#gf-path · 오른쪽 패널 맨 위) · 마디 누름 = 그 단계 고름(한 단계씩 올라감)
+   다시 그리는 때 = 패널 몸(.panel-body)이 갈릴 때 = 고르기가 바뀔 때(모든 패널 길이 propPanel.innerHTML 을 간다) · Esc 손 0(editor.js:3276)
+   잎 = 고른 것 중 다른 고른 것을 품지 않은 것 하나(블럭을 고르면 그 칸에도 .selected — block-drag.js:188-199) · 여럿이면 경로 없음 */
+/* 12800(현빈 · 지디 판정 261207) — 칸 «보이는 이름» = 열 글자 • 행 숫자(A•1 · 현빈 글 그대로 · 옛 범위 이름 A1 과 따로) · 열 글자 = 옛 gridColLabel(grid-block.js:4527 · Z 다음 AA)
+   ★보일 때만 — data-layer-name·주소(data-gr/gc)·저장 키 무변 · 저장 이름이 자동 꼴(«칸 r·c» · 없음)이면 새 이름 · 사용자가 바꾼 이름은 그대로 */
+export const FRAME_GRID_CELL_NAME_SEP = '•';
+export const frameGridCellName = (r, c) => `${window.gridColLabel?.(c) ?? ''}${FRAME_GRID_CELL_NAME_SEP}${window.gridRowLabel?.(r) ?? ''}`;
+export const frameGridCellLabel = (k) => frameGridCellName(+k.dataset.gr || 0, +k.dataset.gc || 0);
+/** ctx 가 진짜 칸(isFrameGridCell) 안이면 contentEl 에 칸 글 크기(FRAME_GRID_CELL_TEXT_PX[cls])를 인라인으로 · 썼으면 true. 칸 밖·표 밖 타입 = 손 0 */
+export function frameGridCellTextSize(ctx, contentEl, cls) {
+  const px = FRAME_GRID_CELL_TEXT_PX[cls]; if (!px || !contentEl?.style) return false;
+  for (let f = ctx?.closest?.('[data-grid-cell="true"]'); f; f = f.parentElement?.closest('[data-grid-cell="true"]')) {
+    if (isFrameGridCell(f)) { contentEl.style.fontSize = px + 'px'; return true; }
+  }
+  return false;
+}
+export const frameGridCellDisplayName = (k) => (!k.dataset.layerName || _AUTO_NAME.test(k.dataset.layerName) ? frameGridCellLabel(k) : k.dataset.layerName);
+function _pathSegs() {
+  const sel = [...document.querySelectorAll('#canvas .selected:not(.section-block)')];
+  const leaves = sel.filter((e) => !sel.some((o) => o !== e && e.contains(o)));
+  const leaf = leaves.length === 1 ? leaves[0] : null;
+  const host = leaf && (isFrameGridHost(leaf) ? leaf : leaf.parentElement?.closest('.frame-block[data-layout="grid"]'));
+  const sec = host?.closest('.section-block');
+  if (!sec) return [];
+  const cell = leaf === host ? null : _cellOf(host, leaf);
+  const segs = [['section', sec, '섹션'], ['grid', host, 'Grid']];   // 미카사 118 ②(샤샤 N90p) — 레이어 이름 Grid(13111 90)와 같게 · '섹션' 은 판정 밖 손 0
+  if (cell) segs.push(['cell', cell, frameGridCellLabel(cell)]);
+  if (leaf !== host && leaf !== cell) segs.push(['block', leaf, leaf.dataset.layerName || '블럭']);
+  return segs;
+}
+let _pathEls = [];
+function _renderPath() {
+  const bar = document.getElementById('gf-path'); if (!bar) return;
+  const segs = _pathSegs(); _pathEls = segs.map((s) => s[1]);
+  bar.replaceChildren(...segs.flatMap(([lv, , t], i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'gf-path-seg'; b.dataset.gfPath = lv; b.dataset.i = i; b.textContent = t;
+    if (!i) return [b];
+    const sep = document.createElement('span'); sep.className = 'gf-path-sep'; sep.textContent = '›';
+    return [sep, b];
+  }));
+}
+/* 프레임(그리드·칸) 고르기 = 레이어 줄 클릭과 같은 길(layer-panel-items.js:867-890) · 줄이 없으면(접힌 그리드) 그 길의 몸만 */
+function _pickFrame(f) {
+  if (f._layerItem?.isConnected) { f._layerItem.click(); return; }
+  window.deselectAll?.();
+  f.closest('.section-block')?.classList.add('selected');
+  f.classList.add('selected'); window._activeFrame = f;
+  window.showFrameProperties?.(f);
+}
+/** 대조표 ⑶(#9 · 지디 261207) — Esc 한 겹 올라가기(editor.js Esc 가 deselectAll 직전에 부름) · 칸 안 블럭 → 그 칸 · 칸 → 그리드 · 그리드·그 밖 = false(옛대로 풂) · 경로(#gf-path)와 같은 단계 셈 */
+/** 12818 ⓒ — 지금 고른 머리띠 { host, axis, i } | null(패널이 «고른 것 따라» 그린다) */
+export const frameGridBandSel = () => (_bandSel && _bandSel.host?.isConnected ? { ..._bandSel } : null);
+export function frameGridEscUp() {
+  const segs = _pathSegs(); if (segs.length < 3) return false;
+  const leaf = segs[segs.length - 1];
+  _pickFrame(leaf[0] === 'block' ? segs[2][1] : segs[1][1]);
+  _renderPath();
+  return true;
+}
+function _onPathClick(e) {
+  const b = e.target?.closest?.('.gf-path-seg'); if (!b) return;
+  const el = _pathEls[+b.dataset.i]; if (!el?.isConnected || b.dataset.gfPath === 'block') return;
+  if (b.dataset.gfPath === 'section') window.selectSection?.(el); else _pickFrame(el);
+  _renderPath();
+}
+if (typeof document !== 'undefined') {
+  const _armPath = () => {
+    const pb = document.querySelector('#panel-right .panel-body');
+    if (pb) new MutationObserver(_renderPath).observe(pb, { childList: true });
+    document.getElementById('gf-path')?.addEventListener('click', _onPathClick);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _armPath, { once: true }); else _armPath();
+}
+/* 12248 ⓓ(현빈 12248 · 지디 261203) — 칸 안팎으로 끌 때 표시만(놓기 길 손 0 · 칸 사이 틈에 놓기는 지금처럼 안 받음 block-drag.js:3137)
+   들어갈 칸 = 이름표 «칸 r·c»(칸 왼쪽 위) + 레이어 칸 줄 표식(.fg-layer-drop) · 칸 테두리는 있는 .ss-drag-over · 틈 = «놓을 수 없음»(커서 옆) · 그리드 밖 = 아무것도
+   대상 = dragover 의 e.target(끄는 블럭은 .dragging pointer-events none 이라 그 아래가 잡힌다) · 놓기/끝 = 다 걷음 */
+let _dropLab = null, _dropCell = null;
+function _dropMark(cell) {
+  if (cell === _dropCell) return;
+  _dropCell?._layerItem?.classList.remove('fg-layer-drop');
+  _dropCell = cell; cell?._layerItem?.classList.add('fg-layer-drop');
+}
+function _dropClear() { _dropMark(null); if (_dropLab) _dropLab.hidden = true; }
+function _onGridDragOver(e) {
+  if (!document.querySelector('#canvas .dragging')) return;
+  const t = e.target instanceof Element ? e.target : null;
+  const host = t?.closest('#canvas .frame-block[data-layout="grid"]');
+  if (!host) { _dropClear(); return; }
+  const cell = _cellOf(host, t);
+  _dropMark(cell);
+  if (!_dropLab) { _dropLab = document.createElement('div'); _dropLab.id = 'fg-drop-label'; document.body.appendChild(_dropLab); }
+  const r = cell?.getBoundingClientRect();
+  _dropLab.textContent = cell ? frameGridCellLabel(cell) : '놓을 수 없음';
+  _dropLab.classList.toggle('fg-no-drop', !cell);
+  _dropLab.style.left = `${cell ? r.left : e.clientX + 12}px`; _dropLab.style.top = `${cell ? r.top : e.clientY + 12}px`;
+  _dropLab.hidden = false;
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('dragover', _onGridDragOver, true);
+  for (const t of ['drop', 'dragend']) document.addEventListener(t, _dropClear, true);
+}
+if (typeof window !== 'undefined') { window.addEventListener('keydown', _onCellOrderKey, true); window.addEventListener('keydown', _onBandKey, true); window.addEventListener('mousedown', _onAnyDown, true); }
+
+/* 경계 끌기 — 열: 이웃 두 열의 합을 지키며 나눔(두 열 다 fr = 그 둘의 fr 합 안에서만 · 12895 ③ⓑ — 옛: 모든 열을 px 숫자 fr 로 다시 써 뒤에 붙는 1fr 열이 ≈1px)
+ *            행: 그 행의 최소 높이(px) = 지금 높이 + 끈 만큼(옛 그리드 행 끌기와 같은 뜻).
+ * 히스토리 = js/CLAUDE.md «드래그는 양쪽 끝»: 누를 때 beginDragHistory · 첫 실제 이동에 arm · 놓을 때 pushHistory. */
+function _onGutterDown(e, host, axis, i) {
+  if (e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation();
+  const _hist = window.beginDragHistory?.('그리드 경계');
+  const t = _trackGeom(host);
+  const sizes = (axis === 'col' ? t.cols : t.rows).slice();
+  /* 레드팀 F5 · 지디 (ㄴ) — 행 바닥 = 끄는 순간 그 행 «내용 최소»(그 행 track 을 잠깐 0 으로 두고 그려진 track 을 잼 · 빈 행은 칸 최소 CSS --fg-cell-min 이 그대로 잡힘) → 모델 = 화면 · 옛 바닥 0 은 내용이 밀어 화면 ≠ 숫자 */
+  let rowFloor = 0;
+  if (axis === 'row') {
+    const tpl0 = host.style.gridTemplateRows, parts = readFrameGrid(host).rows.map((x) => (x === 'auto' ? 'auto' : `minmax(${x}, auto)`));
+    parts[i] = 'auto'; host.style.gridTemplateRows = parts.join(' ');
+    rowFloor = Math.ceil(parseFloat(getComputedStyle(host).gridTemplateRows.split(/\s+/)[i]) || 0);
+    host.style.gridTemplateRows = tpl0;
+  }
+  const tr0 = readFrameGrid(host).cols;   // 누를 때 열 글자(12895 ③ⓑ)
+  const rows0 = host.dataset.gridRows;   // 레드팀 교차점(RF19) — 세로 0 이면 누를 때 행 글자 그대로
+  const x0 = e.clientX, y0 = e.clientY;
+  const MIN = 20;
+  const onMove = (ev) => {
+    if (!host.isConnected) { onUp(); return; }   // 레드팀 H7 — 복원 등으로 호스트가 떨어졌으면 끌기 끝(떨어진 호스트에 쓰지 않음)
+    const d = ((axis === 'col' ? ev.clientX - x0 : ev.clientY - y0)) / (t.k || 1);
+    _hist?.arm(axis === 'col' ? d : 0, axis === 'col' ? 0 : d);
+    if (axis === 'col') {
+      const pair = sizes[i] + sizes[i + 1];
+      let a = Math.max(MIN, Math.min(pair - MIN, sizes[i] + d));
+      /* 현빈 13145 — 균등 자리 자석(94·96 과 같은 거리 화면 8px · ⌥ 끔): 두 칸 50:50 · 이웃(다른 열) 하나와 같은 너비(왼 열 = 그 너비 또는 오른 열 = 그 너비) · 전 열 균등은 그 안에 듦
+         붙으면 같은 너비 칸들 위에 같은 크기 힌트(smart-guide) · 저장 = 아래 ③ fr 규칙 그대로(소수 넷 · FR_EPS 바닥 · 다른 열 글자 손 0) */
+      let eq = null;
+      if (!ev.altKey) {
+        const lim = (window.CELL_SNAP_SCREEN_PX || 8) / (t.k || 1);
+        const cands = [{ a: pair / 2, cols: [i, i + 1] }];
+        sizes.forEach((w, j) => { if (j === i || j === i + 1) return; cands.push({ a: w, cols: [j, i] }, { a: pair - w, cols: [j, i + 1] }); });
+        const best = cands.filter((c) => c.a >= MIN && c.a <= pair - MIN).reduce((b, c) => (Math.abs(c.a - a) < Math.abs(b.a - a) ? c : b), { a: Infinity });
+        if (Math.abs(best.a - a) <= lim) { a = best.a; eq = best.cols; }
+      }
+      let out;
+      const fSum = tr0[i]?.endsWith('fr') && tr0[i + 1]?.endsWith('fr') ? parseFloat(tr0[i]) + parseFloat(tr0[i + 1]) : NaN;
+      if (fSum >= 2 * FR_EPS) {
+        /* 12895 ③ⓑ — 두 fr 열의 fr 합을 지키며 나눔 = 다른 열 글자·너비 손 0 · px 숫자를 fr 로 남기지 않음 */
+        const fa = Math.min(_r4(fSum - FR_EPS), Math.max(FR_EPS, _r4(fSum * a / pair)));   // 반올림 «뒤» 양쪽 바닥
+        out = tr0.slice(); out[i] = `${fa}fr`; out[i + 1] = `${Math.max(FR_EPS, _r4(fSum - fa))}fr`;
+      } else {
+        /* px 열이 낀 짝(또는 짝 fr 합 < 2·FR_EPS) — 옛처럼 모두 «지금 px 비율» fr 로 · 단 합 = 열 수(평균 1fr)로 맞춤 */
+        const next = sizes.slice(); next[i] = a; next[i + 1] = pair - a;
+        const sum = next.reduce((x, y) => x + y, 0) || 1;
+        out = next.map((w) => `${Math.max(FR_EPS, _r4(w * next.length / sum))}fr`);
+      }
+      host.dataset.gridCols = JSON.stringify(out.map((v) => ({ s: v })));
+      applyFrameGrid(host);
+      if (eq) {   // 같은 너비 힌트 — 그 열들(맨 윗줄 칸)의 화면 상자
+        const cs = [...host.children].filter(isFrameGridCell);
+        const rs = eq.map((c) => cs.filter((k) => +k.dataset.gc === c).sort((x, y) => +x.dataset.gr - +y.dataset.gr)[0]?.getBoundingClientRect()).filter(Boolean);
+        window.smartGuideMarkEqual?.(rs);
+      } else window.hideSmartGuides?.();
+    } else {
+      /* 레드팀 교차점(RF19) — 열·행 경계가 겹친 자리를 잡아 옆으로만 끌면 d=0 에도 auto 행이 지금 px 로 굳었다 → 세로 0 이면 누를 때 행 글자로 */
+      if (Math.round(d) === 0) { if (host.dataset.gridRows !== rows0) { if (rows0 === undefined) delete host.dataset.gridRows; else host.dataset.gridRows = rows0; applyFrameGrid(host); } }
+      else frameGridSetRowHeight(host, i, Math.max(rowFloor, Math.round(sizes[i] + d)));   // F5 바닥 = 내용 최소
+    }
+    const ov = document.getElementById('ss-handles-overlay');
+    if (ov) frameGridHandlesPosition(ov, host);
+  };
+  const onUp = () => {
+    if (window.__fgGutterDragEnd === onUp) window.__fgGutterDragEnd = null;
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    window.hideSmartGuides?.();   // 13145 힌트 걷음
+    window.pushHistory?.('그리드 경계');
+    window.scheduleAutoSave?.();
+    if (host.classList.contains('selected')) window.showFrameProperties?.(host);   // 패널 숫자(비율·행 높이)를 새 값으로
+  };
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+  window.__fgGutterDragEnd = onUp;   // 레드팀 H7(RF18) — 끌기 중 ⌘Z 면 history.js undo 가 먼저 이 끌기를 끝냄(한 칸 쌓고 그 칸을 되돌림 · ⇧⌘Z = 끈 뒤 꼴)
+}
+
+/** 넣기 문이 «호스트»를 받았을 때 대신 쓸 칸 — 고른 것이 든 칸, 없으면 첫 칸. 호스트가 아니면 그대로. */
+export function frameGridInsertTarget(frame) {
+  if (!isFrameGridHost(frame)) return frame;
+  if (typeof window.frameTakesInsert === 'function' && !window.frameTakesInsert(frame)) return frame;   // H11 — 오브젝트로 고른 호스트 = 밖(다음 형제)
+  ensureFrameGridCells(frame);   // 칸이 빠졌으면(옛 저장본·모르는 길) 넣기 «직전»에 빈 칸으로 다시 세운다 — 로드 때는 안 한다(D1)
+  const cells = [...frame.children].filter(isFrameGridCell);
+  const sel = frame.querySelector('.selected');
+  return (sel && cells.find(k => k.contains(sel))) || cells[0] || frame;
+}
+
+/** ★명시 입구(1단계 유일 · 숨김) — 고른 섹션의 넣기 자리에 새 그리드. 반환 = 호스트 id | null. */
+/* 13579 관리자 문(꼴 A · 지디 261209 · srv ADMIN-GATE-13579.md 결정) — 새 그리드 «새로 만드는 입구»만 막음 · 저장본은 누구나 보기·편집·저장
+   판정 = feature-flags animGifVisible 한 술어(쿠폰 문 editor.js _applyAdminEntryGate 와 같음 · 새 명부 0) · 공개 범위일 뿐 접근통제 아님(export-html.js:91 같은 말 · 콘솔 직부름은 막혀도 좁은 쪽)
+   ★처음부터 새로 만드는 길만(툴바·이 함수 · 옛→새 변환은 이미 admin) — 있는 새 그리드 베끼기(붙여넣기·⌘D·템플릿·A/B 시안) = 편집 = 안 막음(지디 «고쳐 정함») */
+export const frameGridCreateOk = () => !!window.animGifVisible?.(true, window.__admin?.state?.() ?? null);
+export function addFrameGrid(opts) {
+  if (!frameGridCreateOk()) return null;   // 13579 — 비admin = 새로 넣기 0(단추도 안 보임 · 토스트 0)
+  const sec = window.getSelectedSection?.();
+  if (!sec) { window.showNoSelectionHint?.(); return null; }
+  const fresh = opts == null;   // 단추(처음 넣기) — opts 준 호출(시험·MCP·변환)은 바이트 0
+  const host = makeFrameGrid(fresh ? { colGap: FRAME_GRID_NEW_GAP, rowGap: FRAME_GRID_NEW_GAP, rows: [FRAME_GRID_NEW_ROW_H] } : opts);   // 잘못된 크기는 여기서 던진다 — pushHistory 전에
+  window.pushHistory?.();
+  insertAfterSelected(sec, host);
+  [host, ...host.children].forEach(f => window.bindFrameDropZone?.(f));
+  if (fresh) {
+    /* 대조표 ⑴(#62·#66 · 지디 261207) — 옛 두 칸 꼴: 칸마다 본문 «내용을 입력하세요.»(grid-block.js:53·78-79 GRID_CELL_DEFAULT_TEXT) · 넣은 뒤 그 그리드 고름(옛 :3384-3387)
+       글은 같은 넣기 한 걸음 안(pushHistory 뒤 · 더 안 쌓음 = ⌘Z 한 번에 그리드째) */
+    const txt = window.GRID_CELL_DEFAULT_TEXT || '내용을 입력하세요.';
+    [...host.children].filter(isFrameGridCell).forEach((k) => {
+      k.style.justifyContent = 'center'; k.dataset.justifyContent = 'center';   // 현빈 13038 86 — 새 칸 세로 가운데(옛 그리드 기본 = top · grid-block.js:69 · opts 길·옛 문서 손 0)
+      const { block } = makeTextBlock('body');
+      const ce = block.querySelector('[class^="tb-"]');
+      if (ce) { ce.style.whiteSpace = 'pre-wrap'; ce.textContent = txt; ce.dataset.isPlaceholder = 'true'; ce.dataset.placeholder = txt; }
+      frameGridCellTextSize(k, ce, 'tb-body');   // 13249 ⑨ 칸 기본 글 24   // 12895 ① 플레이스홀더(옛 grid-block.js:2748 같은 표지)
+      k.appendChild(block); window.bindBlock?.(block);
+    });
+    window.deselectAll?.();
+    sec.classList.add('selected'); window.syncLayerActive?.(sec);
+    host.classList.add('selected'); window._activeFrame = host;
+    window.showFrameProperties?.(host); window.showFrameHandles?.(host);
+    host.scrollIntoView?.({ block: 'nearest' });
+  }
+  window.buildLayerPanel?.();
+  window.scheduleAutoSave?.();
+  return host.id;
+}
+
+if (typeof window !== 'undefined') {
+  window.frameGridPickedRange = (host) => { const ks = [...host.querySelectorAll(':scope > .' + PICK)]; if (ks.length < 2) return null; const g = readFrameGrid(host), cs = g.cells.filter((k) => ks.includes(k.el));
+    return { r0: Math.min(...cs.map((k) => k.r)), c0: Math.min(...cs.map((k) => k.c)), r1: Math.max(...cs.map((k) => k.r + k.rs - 1)), c1: Math.max(...cs.map((k) => k.c + k.cs - 1)), n: ks.length }; };
+  window.frameGridClearPicks = () => { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); };
+  Object.assign(window, { frameGridBlockBg, frameGridBlockBgOff, frameGridBlockBgBlocked, frameGridBbgBleed, isGridBbgWrap, frameGridStripNegGap, frameGridHasMerges, frameGridReflowCells, frameGridHandlesForInner, frameLayoutOf, isFrameGridHost, isFrameGridCell, readFrameGrid, applyFrameGrid, makeFrameGrid, addFrameGrid, frameGridScaleRows, frameGridEscUp, frameGridBandSel, frameGridCellName, frameGridCellLabel, frameGridCellDisplayName, frameGridCellTextSize, frameGridCreateOk, frameGridInsertTarget, ensureFrameGridCells, frameGridResize, frameGridSetGap, frameGridSetColRatio, frameGridSetRowHeight, frameGridMerge, frameGridUnmerge, frameGridHandlesCreate, frameGridHandlesPosition, frameGridHandlesRemove, frameGridMoveTrack, frameGridRemoveTrack, frameGridCopyCells, frameGridPasteCells, frameGridClipInfo, isGridLinesLayer, readFrameGridLines, frameGridSetLines, frameGridLineRects, frameGridLinesSync, frameGridLinesSyncAll, frameGridHtmlSansLines });
+}

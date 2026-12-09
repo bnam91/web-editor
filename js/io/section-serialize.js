@@ -254,6 +254,9 @@
                                                  //   ★짝 `star-cell-selected` 는 ★RE 가 잡는다(`-cell-selected`) ⇒ ★여기 안 적는다.
                                                  //   ★선례이자 경고: `stb-step-selected` 가 규칙 밖 이름이라 ★저장본에 샜다(2026-09-15).
     'dragging', 'ss-drag-over', 'drag-over', 'hovered',
+    'gd-tg-host',
+    'gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov',
+    'gd-has-sel', 'gd-tfc-sel', 'gd-scr-sel', 'gd-scr-multi', 'gd-scr-slice', 'gd-scr-hovsel',   // P1.5 ⓗ :has 비주어 자리 표식(js/block-drag.js _hmApply)   // P1.5 ㉮ 지나감 대상 표식(js/block-drag.js _hovApply) — 규칙 밖 이름                                // P1.5 ⓔ 글자 그라데이션 표식(js/props/text-block-color.js — 인라인 style 에서 파생) — 규칙 밖 이름
     'frame-see-through',                         // t2-07(261112) 지나감 아웃라인 표식(js/block-drag.js mouseenter) — 규칙 밖 이름이라 손으로 든다. 안 들면 저장본·⌘Z 표본에 샜다(nested-frame-width-cap W1)
     'pin-peek',                                  // ⑦ 섹션 핀 «전체 보기»(js/section-pin.js) — 저장·히스토리에 안 남긴다
     'sld-unfold',                                // SLIDE-CLICK-SELECT-DBL-UNFOLD-01 슬라이드 «펼침»(두 번 누름) — 편집 상태 · 저장·히스토리에 안 남긴다
@@ -273,6 +276,22 @@
     const hits = String(el.getAttribute('class') || '').split(/\s+/).filter(isRuntimeMarker);
     if (hits.length) { el.classList.remove(...hits); if (!String(el.getAttribute('class') || '').trim()) el.removeAttribute('class'); }   // 마커만 있던 요소 = class 속성째(빈 class="" 를 남기면 옛 문서 바이트가 바뀐다 · 표 리뷰 1차 ②)
     return el;
+  }
+  /** 사본·클론 «하위 트리 통째»의 런타임 표식을 벗긴다(root 자신 포함) — keep 에 든 이름만 남긴다.
+   *  쓰는 곳(P1.5 ❶ · 261125 리뷰): 붙여넣기·⌘D·⌥끌기 공용 문(editor.js _bindPastedEl · keep = 고름 둘 + gd-tg-host) ·
+   *  PNG 클론(export-image.js · keep = gd-tg-host — 그림에 쓰는 표식) · 칸 범위 붙여넣기(frame-grid.js · keep 없음) · 섹션 변형 · 컴포넌트 선반. */
+  function stripRuntimeMarkersTree(root, keep) {
+    if (!root) return root;
+    const nodes = root.querySelectorAll ? [root, ...root.querySelectorAll('[class]')] : [root];
+    if (!keep || !keep.size) { nodes.forEach(stripRuntimeMarkers); return root; }
+    nodes.forEach((el) => {
+      if (!el.getAttribute || !el.classList) return;
+      const hits = String(el.getAttribute('class') || '').split(/\s+/).filter((c) => c && isRuntimeMarker(c) && !keep.has(c));
+      if (!hits.length) return;
+      el.classList.remove(...hits);
+      if (!String(el.getAttribute('class') || '').trim()) el.removeAttribute('class');
+    });
+    return root;
   }
 
   /** ★★파티클 ★움직임을 ★«쉬는 자리»로 되돌린다 (v1.5 ⑴ · 2026-10-09).
@@ -384,6 +403,8 @@
     root.querySelectorAll('.section-block[data-ghost]').forEach(el => el.remove());
     /* .annot-preview(주석·치수선 «그리는 중» 미리보기) — 만들기 «전» 표본에 실려 ⌘Z 가 캔버스에 되살렸다(ANNOT-PREVIEW-LEFT-AFTER-UNDO-01 · 261114) */
     root.querySelectorAll('.block-resize-handle, .img-corner-handle, .img-edge-handle, .img-edit-hint, .img-boundary, .img-rotate-zone, .ci-handle, .shape-handle, .sticker-corner-handle, .gradient-corner-handle, .hlb-handle, .grad-line-overlay, .mesh-corner-overlay, .vpen-preview, .annot-preview, .vpen-edit-overlay, .ab-rotate-zone, .shape-rotate-zone, .sticker-rotate-zone, .tb-rotate-zone, .icn-rotate-zone, .mkp-rotate-zone, .cvb-rotate-zone, .icb-rotate-zone, .vb-rotate-zone, .mdl-rotate-zone, .mdl-profile-x, .sec-bg-proxy, .grd-add-btn, .section-height-badge, .annot-handle, .annot-selbox, .tfh-handle, .tfh-grid, .tfh-fx, .tfh-edge, .tfh-layer, .annot-point-angle, .section-bottom-handle').forEach(el => el.remove());
+    root.querySelectorAll('.fg-lines').forEach(el => { if (window.isGridLinesLayer?.(el)) el.remove(); });
+    window.frameGridStripNegGap?.(root);   // 13160 음수 간격 칸 겹침 보정(파생) — 저장 0(지디 103 ③)   // 그리드 칸 선 층(frame-grid.js · P2 D4) — 파생 · 로드·⌘Z 때 다시 그린다
     /* ★.annot-handle · .annot-selbox (1013t1A3) — 어노테이션을 «고른 동안»만 사는 점 손잡이·선택 상자(js/annotation-select.js).
        빠져 있어 선택 중 찍은 히스토리 표본에 손잡이가 실렸고, ⌘Z 복원(rebindAll 이 팩토리로 다시 그림 = 손잡이 없음)과
        «내용이 다른» 표본이 되어 라벨 끌기 한 번의 ⌘Z 가 조작 전과 갈렸다(tests/dom/annotation-1013 AN7 실측: svg 자식 4 vs 2).
@@ -598,7 +619,7 @@
   /* ★비교 채널(js/market-merge.js · js/version-diff.js)이 «같은 자»를 쓰게 내준다.
      그쪽은 결과물이 아니라 «비교 키»를 만들지만, 마커가 남으면 「줄을 골랐을 뿐인데 변경됨」
      오탐이 난다. 목록이 두 벌이면 한쪽만 고쳐지는 날이 온다 — 그래서 여기가 유일한 원본이다. */
-  window.runtimeMarkers = { isRuntimeMarker, stripRuntimeMarkers, LIST: RUNTIME_MARKER_CLS, RE: RUNTIME_MARKER_RE };
+  window.runtimeMarkers = { isRuntimeMarker, stripRuntimeMarkers, stripTree: stripRuntimeMarkersTree, LIST: RUNTIME_MARKER_CLS, RE: RUNTIME_MARKER_RE };
   /* ★★움직이개(js/fx/particles-animate.js)가 ★«쉬는 꼴로 되돌리기»를 ★같이 쓴다 —
      ★모션 감소에서 ★멈출 때 ★제자리로 ★돌려놓아야 한다. ⛔거기에 ★사본을 지으면 ★명부가 ★둘이다
      (★꼬리표 꼴 `x,y,vj,dir,rot0` 을 ★두 곳이 ★읽게 된다). ⇒ ★임자는 ★여기 하나다. */

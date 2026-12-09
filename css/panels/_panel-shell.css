@@ -152,4 +152,12 @@ body.right-panel-collapsed #tb-toggle-right-panel .pg-fill { opacity: 0; }
 #rp-height-total .rp-ht-val   { color: var(--ui-text, #ddd); font-size: var(--ui-fs-base);
                                 font-weight: var(--ui-fw-semibold); font-variant-numeric: tabular-nums; }
 #rp-height-total .rp-ht-count { color: var(--ui-text-muted); margin-left: auto; flex: 0 0 auto; }
+/* 12248 ⓑ — 프레임 그리드 경로(js/frame-grid.js _renderPath) · 줄 높이 = 정수(위 합계 줄과 같은 까닭 · 토큰 3+0.5)
+   토큰만 씀(check-design-tokens 래칫) */
+#gf-path { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-0_5); margin: var(--ui-space-2) var(--ui-space-3) 0; font-size: var(--ui-fs-10); line-height: calc(var(--ui-space-3) + var(--ui-space-0_5)); }
+#gf-path:empty { display: none; }
+#gf-path .gf-path-seg { background: none; border: 0; padding: var(--ui-space-0_5) var(--ui-space-1); border-radius: var(--ui-radius-md); color: var(--ui-text-muted); font: inherit; cursor: pointer; }
+#gf-path .gf-path-seg:hover { color: var(--ui-text); background: var(--ui-bg-input); }
+#gf-path .gf-path-seg:last-child { color: var(--ui-text); cursor: default; }
+#gf-path .gf-path-sep { color: var(--ui-text-dim); }
 

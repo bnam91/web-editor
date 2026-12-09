@@ -5,6 +5,10 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const J = require('./_frame-judge-294.js');
+const { showComp, rpTab } = require('./_comp-tab.js');
+/* ★기대 바뀜(옛 빚 · 대성 GO · 진단 _diag-294l-stack 지혜맥 69cb927a2·ce86d12d8 같은 값): Free/Stack(#ss-layout-mode) = kind 절 = Component 탭(366 C 차례 5 · _panel-frame.js:167 _isCompKey)
+   · Design 보기에선 editor-props.css:138 이 kind 띠(#psec-kind)를 display:none → 누르기 전 Component 탭(showComp 넷) → 같은 단추 누름 → Design 으로 · 누름 점·단언 그대로(탑 grad d137dbda3 ial-frame-size-pad 와 같은 길) */
+async function toStackBtn(page) { await rpTab(page, 'design'); await (await showComp(page, '#ss-to-stack-btn', { what: 'Free/Stack «Stack»(kind · Component)' })).click(); await J.settle(page); await rpTab(page, 'design'); }
 const FR = '.frame-block:not([data-text-frame])';
 
 async function scene(page) {
@@ -61,7 +65,12 @@ test('B-2 ⌘X → 안쪽 프레임을 오브젝트로 고름 → ⌘V 는 그 �
   const nid = await page.evaluate(() => document.querySelector('[data-j294l]').id);
   expect(await page.evaluate(([GS, id]) => { const e = document.getElementById(id); const u = e.closest('.frame-block[data-text-frame]') || (e.parentElement.classList.contains('row') ? e.parentElement : e); return u.previousElementSibling?.id === GS; }, [ids.GS, nid]), 'GS 바로 다음').toBe(true);
   const mx = await page.evaluate(([G1, id]) => { const e = document.getElementById(id); const u = e.closest('.frame-block[data-text-frame]') || (e.parentElement.classList.contains('row') ? e.parentElement : e); const g = document.getElementById(G1); return [Math.max(0, g.clientWidth - u.offsetWidth), Math.max(0, g.clientHeight - u.offsetHeight)]; }, [ids.G1, nid]);
-  expect(await unitOf(nid), '좌표째 · 원본+20 (G1 안으로 클램프)').toEqual(['absolute', Math.min(o[1] + 20, mx[0]), Math.min(o[2] + 20, mx[1])]);
+  /* 기대 = 붙여넣기 자리 규칙 한 벌(editor.js _placePastedOverlay): 원본+20 → G1 안으로 클램프 → 그 자리에 «같은 좌표» 형제(절대배치)가 있으면 20 계단.
+     (ⓑ bb11d932c 뒤 자유 프레임에 새로 넣은 표가 고정 px 폭이 되어 클램프 자리가 (0,20) → (20,20) = 형제 GG 자리 → 계단 (40,40). 옛 기대는 계단을 안 셌다 — 100% 폭일 때만 우연히 맞았다.) */
+  const taken = await page.evaluate(([G1, id]) => { const e = document.getElementById(id); const u = e.closest('.frame-block[data-text-frame]') || (e.parentElement.classList.contains('row') ? e.parentElement : e); return [...document.getElementById(G1).children].filter((c) => c !== u && c.style.position === 'absolute').map((c) => [parseInt(c.style.left) || 0, parseInt(c.style.top) || 0]); }, [ids.G1, nid]);
+  let ex = Math.min(o[1] + 20, mx[0]), ey = Math.min(o[2] + 20, mx[1]);
+  for (let i = 0; i < 20 && taken.some(([x, y]) => Math.abs(x - ex) < 2 && Math.abs(y - ey) < 2); i++) { if (ex >= mx[0] && ey >= mx[1]) break; ex = Math.min(ex + 20, mx[0]); ey = Math.min(ey + 20, mx[1]); }
+  expect(await unitOf(nid), '좌표째 · 원본+20 (G1 안으로 클램프 · 같은 자리면 20 계단)').toEqual(['absolute', ex, ey]);
 });
 
 /* ★기대 바뀜(66행 LAYER-PANEL-DROP-INTO-FRAME-01 · 지디 GO 261125): 옛 «지금은 섹션 직속» → 프레임 줄 가운데 1/2 = 그 프레임 «안»(캔버스 끌어 넣기와 같은 받기 몸) */
@@ -79,7 +88,7 @@ test('B-6 값: 패널에서 프레임 행 가운데에 놓으면 그 프레임(G
 test('A 왕복: 자식 찬 프레임 stack 변환 뒤 자식 수·부모 유지, ⌘Z 로 자유 복귀, 다시 열어도 같은 모드', async ({ page }) => {
   const { ids } = await scene(page);
   const p = await layerRowCenter(page, ids.G1); await page.mouse.click(p[0], p[1]); await J.settle(page);
-  await page.locator('#ss-to-stack-btn').click(); await J.settle(page);
+  await toStackBtn(page);
   const read = () => page.evaluate(({ FR, ids }) => { const g = document.getElementById(ids.G1); return { free: g.dataset.freeLayout === 'true', kids: [...g.querySelectorAll(FR)].map((x) => x.id).sort(), ggPar: document.getElementById(ids.GG).parentElement.closest(FR)?.id }; }, { FR, ids });
   const s = await read(); expect(s.free).toBe(false); expect(s.kids).toEqual([ids.GG, ids.GS].sort()); expect(s.ggPar).toBe(ids.G1);
   await J.reopen(page); expect((await read()).free).toBe(false);
@@ -91,7 +100,7 @@ const addText = (page, secId, frameId) => page.evaluate(({ secId, frameId }) => 
 async function toStack(page, ids) {
   for (const f of [ids.GG, ids.GS]) await addText(page, ids.sec, f);
   await J.settle(page);
-  for (const id of [ids.GG, ids.GS, ids.G1, ids.R]) { const p = await layerRowCenter(page, id); await page.mouse.click(p[0], p[1]); await J.settle(page); await page.locator('#ss-to-stack-btn').click(); await J.settle(page); }
+  for (const id of [ids.GG, ids.GS, ids.G1, ids.R]) { const p = await layerRowCenter(page, id); await page.mouse.click(p[0], p[1]); await J.settle(page); await toStackBtn(page); }
   expect(await page.evaluate((l) => l.filter((id) => document.getElementById(id).dataset.freeLayout).length, [ids.GG, ids.GS, ids.G1, ids.R]), '[전제] 넷 다 stack').toBe(0);
 }
 async function pickMarked(page) { for (let i = 0; i < 6; i++) { if (await page.evaluate(() => document.querySelector('[data-j294l]').classList.contains('selected'))) return true; const m = await marked(page); await page.mouse.dblclick(m.x, m.y);  /* B안(현빈 261107): 자식은 더블클릭으로 진입해야 잡힌다 — 한 번 클릭은 바깥 프레임 */ await J.settle(page); } return false; }

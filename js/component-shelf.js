@@ -31,7 +31,11 @@ function _genId() {
  * @param {string} html  저장할 outerHTML
  * @returns {string} 생성된 컴포넌트 id
  */
+/* P1.5 ❶ 리뷰(261125) — 선반은 살아 있는 outerHTML 을 localStorage 에 담는다 → 고름·지나감 표식·gd-has-sel 이 영구 저장돼 넣을 때마다 사본에 실렸다.
+   저장할 때 앱 명부 통째로 벗기고(고름도 — 저장본은 고른 상태가 아니다), 넣을 때도 한 번 더(이 고침 전에 저장된 것). */
+function _cleanHtml(html) { const t = document.createElement('template'); t.innerHTML = html; window.runtimeMarkers?.stripTree?.(t.content); return t.innerHTML; }
 function saveAsComponent(name, html) {
+  html = _cleanHtml(html);
   const list = _load();
   const id = _genId();
   list.push({ id, name, html, createdAt: new Date().toISOString() });
@@ -72,6 +76,7 @@ function insertComponent(id) {
   try { _html = window.sanitizeCanvasHtml(comp.html || ''); }
   catch (e) { console.warn('[component] 정리 실패 — 안 넣음', e); window.showToast?.('⚠️ 컴포넌트를 안전하게 읽지 못해 넣지 않았습니다'); return; }
   const tmp = window.canvasFragment(_html);
+  window.runtimeMarkers?.stripTree?.(tmp);   // 옛 저장본이 품고 온 표식(위 _cleanHtml 주석) — tmp 자신은 껍데기라 자식만 남는다
 
   // 각 자식 노드를 캔버스에 추가
   while (tmp.firstChild) {

@@ -70,9 +70,11 @@ test('G3 [지킴] 그라데이션 밖은 안 바뀐다', async ({ page }) => {
   expect(v.sel, '선택 규칙이 안 걸린다').toBe(v.selBase);
 });
 
-test('X1 내보내기 CSS 수확 — 형광펜 규칙이 @container 와 함께 실린다', async ({ page }) => {
+/* ★기대 바뀜(P1.5 ⓔ 261125 · 지디 GO): 표식 = 런타임 클래스 .gd-tg-host — 변수·@container style() 걷음(그 꼴이 인라인 style 쓰기마다 자손을 다시 쟀다 · S8 실측). */
+test('X1 내보내기 CSS 수확 — 형광펜 규칙이 .gd-tg-host 꼴로 실리고 style 쿼리는 없다', async ({ page }) => {
   await boot(page);
   const css = await page.evaluate(async () => { const { collectCanvasCss } = await import('/js/io/export-css-collect.js'); return collectCanvasCss(document.getElementById('probe'), document); });
-  expect(css).toContain('--gd-tg-host');
-  expect(css).toMatch(/@container[^{]*--gd-tg-host[^{]*\{[^}]*span\[style\*="background-color"\]/);
+  expect(css).toMatch(/\.gd-tg-host span\[style\*="background-color"\]/);
+  expect(css).not.toContain('--gd-tg-host');
+  expect(css).not.toMatch(/@container\s+style\(/);
 });

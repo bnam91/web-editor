@@ -443,6 +443,11 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 ## 2026-11-21 · dev16 전수 — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `ft-restore-remeasures-at-other-width` X0 — 인텔 dev16 전수(e648a47b2) 1/1 빨강 · 같은 sha 아이맥 재기 0/1.
 
+## 2026-11-24 · 그리드=프레임모드 트랙(ds/grid-frame-mode) — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `frame-resize-panel-width.dom.spec.js:71` FP2 — srv 프레임 손잡이 이웃 12 spec 묶음 workers 1 · retries 0 (판 9a3c1cfd3 직전 작업트리) 빨강 1/1 · 같은 판 단독 ×2 0/2 · B3 뺀 판(HEAD 8 파일 되돌림) 단독 ×2 0/2.
+- `frame-grid-p1.dom.spec.js:124` G4 — srv frame-grid-p2a·p1·이웃 4 spec 묶음 workers 1 · retries 0 (판 455d0daf4 직전 작업트리) 빨강 1/1 · 같은 판 단독 ×4 0/4.
+- `grid-row-gutter-longtask-207-208.dom.spec.js:101` N1 — 인텔 표적 253 spec workers 4 · retries 1 (판 a0a174ec2) flaky 1 · 같은 판 단독 workers 1 ×3(retries 0) 0/3.
+
 ## 2026-11-24 · cert-block RH1 (tp/0914-position-std) — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `cert-block.dom.spec.js:688` RH1 «모서리 손잡이로 폭 조절 · ⌘Z» — srv 표적 1 워커 flaky 1/1 · 머리 144117799 workers 1 ×8: 3/8 · 0/8 · 1/8 빨강 · 제품 파일을 ed5971b62(Position 앞)로 바꾼 판 ×8: 5/8 · 2/8 빨강.
 

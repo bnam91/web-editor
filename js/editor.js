@@ -1374,6 +1374,7 @@ function duplicateSelected() {
   const selSS = window._leafSelFrames?.()[0] || document.querySelector('.frame-block.selected:not([data-text-frame])');
   const selSection = document.querySelector('.section-block.selected');
   /* SLIDE-CELL-AS-FRAME-01 적대 리뷰 [중간4] — 칸만 고른 ⌘D 가 아래 폴백(copySelected+paste)으로 슬라이드 «통째»를 그 칸 «안»에 중첩 복제했다 ⇒ 칸만 골랐으면 무시(알림) · 칸 «안» 블럭을 고른 ⌘D 는 위 블럭 갈래 그대로 */
+  if (selSS && selSS.dataset.gridCell === 'true' && !selBlock) { window.showToast?.('칸은 복제할 수 없어요 — 칸 안 블럭을 고르세요'); return; }   // 그리드 칸(P2a H7 · 슬라이드 칸 아래 줄과 같은 결)
   if (selSS && selSS.dataset.sldCell === '1' && !selBlock) { window.showToast?.('칸은 복제할 수 없어요 — 패널 «프레임 추가하기»를 쓰세요'); return; }
 
   // freeLayout 내 절대 배치 블록: text-frame 또는 shape-frame 래퍼 복제
@@ -1594,7 +1595,7 @@ function _leafSelFrames() {
    ⇒ 프레임이 둘 이상 골라졌으면(자손을 품은 조상은 맥락이라 뺀다) 그 묶음을 돌려준다 · 아니면 null(여태 길).
    ★부모가 달라도 묶음이다(현빈 0.9.10 FRAME-GROUP-PASTE-TARGET-RULE-01 「선택된 곳에 붙여넣기」 · 1109t1C1 들어간 프레임 → 그 안 끝 · 밖에서 고른 프레임 → 다음 자리 · 섹션만 고름 → 섹션 끝 — 자리 규칙은 _pasteTarget·_pastePickedFrames). ★2026-11-10 현빈 «진입 기반 일관»으로 FRAME-GROUP-PASTE-TARGET-RULE-01 의 이 칸 갱신(옛: 다른 자유 프레임 밖에서 클릭 = 안 → 새: 다음 자리 · «안»은 들어간 뒤 · 1109t1C1 ⑴ 제거). ⛔오버레이는 null. 시험: tests/dom/multi-frame-copy-294.dom.spec.js */
 function _pickedFrames() {
-  const picked = _leafSelFrames();
+  const picked = _leafSelFrames().filter(f => !window.isFrameGridCell?.(f));   // 레드팀 F9 — 칸 판정 = 술어(호스트 직속만) · 다른 칸에 박힌 «칸 표식 프레임»은 보통 프레임   // 그리드 칸은 자리다 — 묶음 ⌫·⌘X·⌘C 의 «프레임 묶음»에 안 든다(P2 ① U1 · 실측: 칸 둘 ⌫ 가 여기서 칸째 지웠다)
   if (picked.length < 2 || picked.some(f => f.dataset.overlayBlock === 'true')) return null;
   return picked;
 }
@@ -1655,9 +1656,11 @@ function _deletePickedFrames() {
 window._leafSelFrames = _leafSelFrames;
 window._deletePickedFrames = _deletePickedFrames;
 
+/* 그리드 칸 선 층(frame-grid.js · P2 D4)은 파생이라 복사에 안 싣는다 — 붙인 뒤 모델(data-grid-lines)에서 다시 그린다 */
+const _htmlSansGridLines = (f) => (window.frameGridHtmlSansLines ? window.frameGridHtmlSansLines(f) : f.outerHTML);
 function _frameItem(f) {
   const r = f.getBoundingClientRect(), k = (r.width / (f.offsetWidth || 1)) || 1;   // 묶음 상대 배치는 부모가 달라도 재야 해서 화면 값 ÷ 배율
-  return { html: f.outerHTML, srcId: f.id, parentId: f.parentElement.id || null, secId: f.closest('.section-block')?.id || null,
+  return { html: _htmlSansGridLines(f), srcId: f.id, parentId: f.parentElement.id || null, secId: f.closest('.section-block')?.id || null,
     absAt: f.style.position === 'absolute' ? [parseInt(f.style.left) || 0, parseInt(f.style.top) || 0] : null, at: [r.left / k, r.top / k] };
 }
 
@@ -1728,7 +1731,7 @@ function copySelected() {
       if (!seen.has(ref)) {
         seen.add(ref);
         const banner = ref.closest?.('.frame-block[data-banner-preset]');
-        items.push({ html: ref.outerHTML, sourceBannerId: banner?.id || null });
+        items.push({ html: _htmlSansGridLines(ref), sourceBannerId: banner?.id || null });
       }
     });
     clipboard = { type: 'multi-block', items };
@@ -1747,7 +1750,7 @@ function copySelected() {
     const ss = selShape.closest('.frame-block');
     const rowEl = ss?.closest('.row') || ss || selShape;
     const banner = rowEl.closest?.('.frame-block[data-banner-preset]');
-    clipboard = { type: 'block', html: rowEl.outerHTML, sourceBannerId: banner?.id || null };
+    clipboard = { type: 'block', html: _htmlSansGridLines(rowEl), sourceBannerId: banner?.id || null };
   } else if (selNormal) {
     // free-layout 프레임 내 블록: absolute 래퍼(text-frame) 또는 자신(absolute)을 복사해
     // 좌표·절대배치를 보존(안 그러면 붙여넣기 시 일반 플로우로 들어가 스택됨).
@@ -1790,17 +1793,17 @@ function copySelected() {
       : _flowTf ? _flowTf
       : ((_row1 && _isRowFullySelected(_row1, ALL_TYPES_SEL)) ? _row1 : selNormal);
     const banner = target.closest?.('.frame-block[data-banner-preset]');
-    clipboard = { type: 'block', html: target.outerHTML, sourceBannerId: banner?.id || null };
-  } else if (selSS && selSS.dataset.sldCell === '1') {
+    clipboard = { type: 'block', html: _htmlSansGridLines(target), sourceBannerId: banner?.id || null };
+  } else if (selSS && (selSS.dataset.sldCell === '1' || selSS.dataset.gridCell === 'true')) {   // + 그리드 칸(P2a H7 — 칸을 담으면 .row 째 = 그리드 통째)
     /* SLIDE-CELL-AS-FRAME-01 적대 리뷰 [높음1] — 칸을 고른 ⌘C/⌘X/⌘D 가 아래 갈래로 «슬라이드 줄 통째»를 담았다 ⇒ 칸은 복사 단위가 아니다(트랙 밖에 칸을 붙일 자리가 없다) · 클립보드 무변 */
     window.showToast?.('칸은 복사할 수 없어요 — 칸 안 블럭을 고르세요');
     return;
   } else if (selSS) {
     // 서브섹션은 row > col > frame-block 구조이므로 row 단위로 복사
     const rowEl = selSS.closest('.row') || selSS;
-    clipboard = { type: 'block', html: rowEl.outerHTML, srcId: selSS.id };   // 1109t1C1 — 제 프레임을 고른 채 ⌘V 는 «안»이 아니라 다음 자리(_pasteTarget)
+    clipboard = { type: 'block', html: _htmlSansGridLines(rowEl), srcId: selSS.id };   // 1109t1C1 — 제 프레임을 고른 채 ⌘V 는 «안»이 아니라 다음 자리(_pasteTarget)
   } else if (selRow) {
-    clipboard = { type: 'block', html: selRow.outerHTML };
+    clipboard = { type: 'block', html: _htmlSansGridLines(selRow) };
   } else if (selSection) {
     /* ★T-031 — 원본 outerHTML 을 그대로 복사하면 video-pending(트림 확정 전 영상)의
      *   원본 data URL 이 세척 없이 클립보드 객체에 «한 벌 더» 남는다(T-012 는 저장·undo
@@ -1815,7 +1818,17 @@ function copySelected() {
 }
 
 /* 붙여넣기 후 블록 이벤트 재바인딩 공통 함수 */
+/* P1.5 ❶(태양 실측 · 지디 261125 · 독립 리뷰로 공용 문에 모음) — 사본엔 런타임 표식 0: 복사·복제는 살아 있는 DOM 을 담아 지나감 표식(gd-hov-* · frame-see-through)·gd-has-sel 등이
+   사본에 따라오고, 지나감 손(_hovSwap)·고름 자리 손(_hmApply)은 제가 단 요소만 벗겨 사본은 영영 품는다(→ 사본 위 hover outline 이 잘못 서고 · 사본 안 프레임 자식이 바로 눌림).
+   이 문 하나가 붙여넣기 넷·배너·⌘D 절대배치·⌥끌기(duplicateInPlace)·섹션/그라데 넣기를 다 지난다. 앱 명부 그대로(section-serialize RUNTIME_MARKER_CLS).
+   KEEP: 고름 둘 — 붙여넣기는 «고른 상태»를 사본에 실어 패널·뒤 손이 사본을 잡는다(t4-12 P1·P2 · 벗기면 패널이 사본을 못 잡음). 복제 갈래는 제가 고름을 다시 정한다(select:'from' 은 걷고 'copy' 는 deselectAll 뒤 다시 닮).
+         gd-tg-host — 그림에 쓰는 파생 표식(그라데이션 글자 안 형광펜 · text-block-color.js 감시가 다시 맞춘다 · 남겨도 같은 값). */
+const _PASTE_KEEP_CLS = new Set(['selected', 'multi-selected', 'gd-tg-host']);
 function _bindPastedEl(el) {
+  window.runtimeMarkers?.stripTree?.(el, _PASTE_KEEP_CLS);
+  /* ❹(리뷰 261125 · 2회차 N1) — 편집 중 복사한 사본: 'editing' 은 위 명부가 벗기지만 contenteditable="true" 는 남았다 → 쉬는 상태 «false» 로 둔다(앱 관례 — clearSelectionMarks ·
+     save-load 다시 열기 · line-host 가 다 false 로 쉰다 · 지우면 더블클릭 편집 editEls·텍스트 패널 [contenteditable] 조회가 사본에서 죽을 수 있다) */
+  [el, ...el.querySelectorAll('[contenteditable]')].forEach((n) => { const v = n.getAttribute?.('contenteditable'); if (v != null && v !== 'false') n.setAttribute('contenteditable', 'false'); });
   /* ★t13G-01 ② — 그리드 그림 줄 복사분(data-paste-ratio)은 «붙은 뒤» 실제 폭으로 높이를 세운다(정방형 방지 · 한 번 쓰고 지움) */
   [el, ...(el.querySelectorAll?.('.asset-block[data-paste-ratio]') || [])].forEach((a) => {
     if (!a.classList?.contains('asset-block') || !a.dataset.pasteRatio) return;
@@ -2230,7 +2243,7 @@ function _pasteTarget(dup) {
   const f = fr.length === 1 ? fr[0] : null;
   if (!f || f.querySelector('.selected') || isShapeFrame(f) || f.dataset.bannerPreset || f.dataset.group === 'true') return null;
   if ((clipboard.items ? clipboard.items.map(i => i.srcId) : [clipboard.srcId]).includes(f.id)) return null;   // 제 프레임을 고른 채 ⌘C⌘V = 다음 자리(frame-insert-sibling S1a)
-  return window._enteredFrame === f ? { into: f } : null;
+  return window._enteredFrame === f ? { into: window.frameGridInsertTarget?.(f) || f } : null;   // 그리드 호스트에 들어갔으면 칸으로(P2a H4)
 }
 /* into 면 그 프레임 끝(자유면 좌표 단위로 쌓기) · 아니면 키보드 입구 옛 문. */
 function _putIn(t, sec, el) {
@@ -2287,6 +2300,7 @@ function _copyGridImgLineAsAsset() {
    글 고침·입력칸·글 선택(네이티브 글 복사)은 손 안 댐. */
 let _keyCopyAt = 0, _keyPasteAt = 0, _keyCutAt = 0;
 function _appCopy() {
+  if (window.frameGridCopyCells?.()) return;   // 프레임 그리드 칸 범위(frame-grid.js · P2 B4b) — 칸만 골라졌을 때만 참(9470 · C7c merge 로 옮겨 심음)
   if (window.cvbCopyCards?.()) return;   // 0.9.14 카드 C3 — 고른 카드가 있을 때만 참(canvas-block.js · TSV + 장 사본)
   if (window.grdCopyRange?.()) return;   // ★t3-04 U2b — 칸 범위가 있을 때만 참(prop-grid.js)
   if (window.tblCopyRange?.()) return;   // 0.9.14 표 S2 — 표 본문 칸 범위가 있을 때만 참(table-cell-select.js · TSV)
@@ -2304,6 +2318,7 @@ function _appCut() {
   deleteSelectedFromCanvas({ isCut: true });   // [#16-DEL] ⌘X=이동 ⇒ ⛔스크래치를 안 건드린다
 }
 function _appPaste(e) {
+  if (window.frameGridPasteCells?.()) return;   // 프레임 그리드 칸 범위 클립이 최신 + 칸 하나 골랐을 때만 참(frame-grid.js · P2 B4b · C7c merge 로 옮겨 심음)
   if (window.grdPasteRange?.(e)) return;   // ★t3-04 U2b — 범위 클립이 최신일 때만 참(prop-grid.js · e = 맥 Control+v 무장 0 판정)
   if (window.grdPasteLines?.()) return;
   /* ★누가 최신인지는 여기(keydown)서 못 정한다 — OS 클립보드 «내용»은 뒤따르는 paste 이벤트에만 실려 온다.
@@ -2721,6 +2736,8 @@ function alignSelectedToParent(dir, only = null) {   // only = 이 블럭들만(
    `.section-block.selected` 만 보면 «거의 항상 참»이고, 블록 하나 고른 사람이
    ⌘M 을 누르면 섹션이 통째로 합쳐진다(실측: 3→2).
    ⇒ 섹션 아닌 .selected 가 하나라도 있으면 「섹션을 고른 것」이 아니다. */
+/* 13249 ⑤ — 끌어 고른 새 그리드 칸(.fg-cell-selected)의 호스트 · 없으면 null(frameGridPickedRange 는 null 호스트에서 던짐) */
+const _fgPickHost = () => document.querySelector('#canvas .fg-cell-selected')?.parentElement || null;
 function _sectionOnlySelection() {
   const sec = document.querySelector('.section-block.selected');
   if (!sec) return false;
@@ -2835,6 +2852,16 @@ function _freePositionedAncestor(el) {
 /** t13D-01 — 고른 것의 «흐름 단위»(섹션 .section-inner 의 직속 자식 · 오버레이·absolute 는 아님)에서 dir(±1) 만큼 옆 단위를 고른다(끝↔처음 순환).
  *  여러 개 고름이면 _deepestCanvasSelection 이 준 하나 기준(⑤) · 고르기 = 정본 한 자리 selectBlock(js/block-edit.js) + 클릭 경로처럼 손잡이(showHandlesFor — t13D-02 와 같은 이유) · 화면 밖이면 가까이 스크롤. */
 function _selectFlowSibling(sel, dir) {
+  /* 레드팀 H6(RF17) — 칸을 고른 채 ⇧↑/⇧↓ = 같은 그리드 안 앞·뒤 칸(읽는 순서 gr·gc · 끝에서 돌아감) · 흐름 형제(DOM 순서)로 가면 그리드 밖 Gap 이 골라졌다 */
+  if (window.isFrameGridCell?.(sel)) {
+    const cells = [...sel.parentElement.children].filter((k) => window.isFrameGridCell(k)).sort((a, b) => (+a.dataset.gr - +b.dataset.gr) || (+a.dataset.gc - +b.dataset.gc));
+    const nx = cells[(cells.indexOf(sel) + dir + cells.length) % cells.length];
+    if (!nx || nx === sel) return false;
+    window.deselectAll?.(); const sec = nx.closest('.section-block'); if (sec) { sec.classList.add('selected'); window.syncLayerActive?.(sec); }
+    nx.classList.add('selected'); window._activeFrame = nx; window.highlightBlock?.(nx, nx._layerItem); window.showFrameProperties?.(nx); window.showFrameHandles?.(nx);
+    nx.scrollIntoView?.({ block: 'nearest' });
+    return true;
+  }
   const inner = sel.closest('.section-inner');
   if (!inner) return false;
   let unit = sel; while (unit && unit.parentElement !== inner) unit = unit.parentElement;
@@ -3038,6 +3065,12 @@ document.addEventListener('keydown', e => {
       const g = document.querySelector('#canvas .grid-block.selected');
       if (window.grdMergeAction?.(g)) window.grdMergeToggle?.(g);
       else window.showToast?.('합칠 칸 범위가 없어요 — 칸을 끌어 두 칸 이상 골라 주세요');
+    } else if (_fgPickHost() && window.frameGridPickedRange?.(_fgPickHost())) {
+      /* 13249 ⑤ — 새 그리드 칸 범위(2칸+) = 범위 통째 병합 · 패널 «칸 합치기»(prop-frame.js:936)와 같은 문 · 이력 한 칸 */
+      const h = _fgPickHost(), R = window.frameGridPickedRange(h);
+      window.ensureHistoryCheckpoint?.('칸 합치기 전'); window.frameGridMerge?.(h, R.r0, R.c0, R.r1, R.c1); window.frameGridClearPicks?.(); window.pushHistory?.('칸 합치기');
+      const ov = document.getElementById('ss-handles-overlay'); if (ov) { window.frameGridHandlesRemove?.(ov); window.frameGridHandlesCreate?.(ov, h); window.frameGridHandlesPosition?.(ov, h); }
+      window.showFrameProperties?.(h);
     } else if (_sectionOnlySelection()) {
       /* 섹션 합치기 (section-merge.js) — 「바로 위 섹션과 하나로」 */
       window.mergeSelectedSectionUp?.();
@@ -3516,6 +3549,7 @@ document.addEventListener('keydown', e => {
     }
     if (window.cvbClearCardSel?.()) return;   // 0.9.14 C1 — 첫 Esc 는 고른 카드만 푼다(블럭은 남음)
     if (window.lnEscLine?.()) return;   // ★BT2 D10 — 말풍선·챗도 «줄 선택만» 먼저 푼다(그리드와 같은 규칙)
+    if (window.frameGridEscUp?.()) return;   // 대조표 ⑶(#9 · 지디 261207) — 새 그리드도 한 겹씩: 블럭 → 칸 → 그리드 → 풂(옛 :3487-3501 와 같은 결)
     deselectAll();
   }
 
@@ -3706,6 +3740,7 @@ document.addEventListener('keydown', e => {
       // 유형 변경 = 스타일 프리셋 적용. inline fontSize 제거 → CSS 유형 표준크기 적용
       // (tb-h1 104 / tb-h2 72 / tb-h3 52 / tb-body 36). 이후 +/-로 미세조정 가능.
       contentEl.style.fontSize = '';
+      window.frameGridCellTextSize?.(tb, contentEl, cls);   // 13249 ⑨ 칸 안이면 표준 대신 칸 글 크기(36/32/28/24) · 칸 밖 = 위 그대로
       // TODO-QA: 타입 변환 시 data-placeholder 텍스트도 새 타입에 맞게 갱신
       // 잘못 켜진 placeholder 플래그 정정 — 실제 글자가 있으면 플래그 끔(block-drag.js:496 자가보정과 동일 기준)
       if (contentEl.dataset.isPlaceholder === 'true' && contentEl.textContent.trim() !== '') {
@@ -3837,12 +3872,18 @@ document.addEventListener('keydown', e => {
         && el.id);
     const selBlock = _selCands.find(el => !_selCands.some(o => o !== el && el.contains(o)));
     const selSection = document.querySelector('.section-block.selected');
-    const moveTarget = selBlock
+    /* 현빈 13111 89 — 새 그리드 칸 안 블럭 = 칸 직속 자식(블럭 또는 그 row)을 칸 안 형제끼리 옮김. 옛 길은 closest('.row'/'.frame-block') 가
+       칸 자체를 집어 칸끼리 DOM 순서만 바꿈(칸 자리 = grid-row/column 이라 캔버스 무변 · 레이어만 바뀜) */
+    /* 레드팀 NEWGRID-RT-F8 — 칸 «자체»를 고르고 ⌘↑↓ = 무동작 · 이력 0(칸 자리는 grid-row/column 이라 DOM 순서만 바뀌어 캔버스 무변·레이어 꼬임·먹통 한 칸) · ⌘[ ⌘](frame-grid.js:771)와 같게 */
+    if (window.isFrameGridCell?.(selBlock)) {   /* F9 술어(탑 리뷰 nit) */ e.preventDefault(); return; }
+    const _gcell = selBlock && !window.isFrameGridCell?.(selBlock) ? selBlock.parentElement?.closest('[data-grid-cell="true"]') : null;
+    const _inCell = _gcell ? [..._gcell.children].find((ch) => ch.contains(selBlock)) : null;
+    const moveTarget = _inCell || (selBlock
       ? (selBlock.classList.contains('gap-block') || selBlock.classList.contains('frame-block')
           ? selBlock
           // row 없으면 frame-block fallback — text-block이 frame-block 직접 자식 케이스 등
           : (selBlock.closest('.row') || selBlock.closest('.frame-block') || selBlock))
-      : selSection;
+      : selSection);
     if (moveTarget) {
       e.preventDefault();
       const parent = moveTarget.parentElement;
@@ -4260,6 +4301,12 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
         .some(el => el !== selSS && !selSS.contains(el) && !el.contains(selSS));
       /* SLIDE-CELL-AS-FRAME-01 적대 리뷰 [높음1] — 슬라이드 칸(data-sld-cell)만 골라 ⌫/Delete/⌘X 면 아래 «프레임 줄째 삭제»가 selSS.closest('.row') = 슬라이드 줄 «통째»를 지웠다.
          ⇒ 칸 둘 이상 = 그 칸만 빼기(패널 ✕ 와 같은 일) · 한 칸 = 무동작(알림) · ⌘X(잘라내기)는 칸이면 무동작(복사도 막았다 — 아래 copySelected) */
+      /* 그리드 칸(frame-grid.js) — 칸 하나 ⌫ 가 아래 «프레임 줄째 삭제»로 호스트가 든 .row 통째를 지웠다(P2a H7). 칸은 자리다 ⇒ 무동작(알림) · 행·열 지우기는 그리드 쪽 일 */
+      if (!ssHasSelectedChild && !_selOutsideSS && window.isFrameGridCell?.(selSS)) {   // 레드팀 F9 — 호스트 직속 칸만 자리
+        consumed = true;
+        window.showToast?.(isCut ? '칸은 잘라낼 수 없어요 — 칸 안 블럭을 고르세요' : '칸은 지울 수 없어요 — 칸 안 블럭을 고르세요');
+        return consumed;
+      }
       if (!ssHasSelectedChild && !_selOutsideSS && selSS.dataset.sldCell === '1') {
         consumed = true;
         const sl = selSS.closest('.slide-block');
@@ -4300,7 +4347,8 @@ function deleteSelectedFromCanvas({ isCut = false } = {}) {
        ⚠️«자식이 골라진» 프레임은 뺀다 — 그건 「프레임은 두고 안의 블록만 지운다」는 기존 규약이고
          도형 래퍼 프레임도 그 꼴이다(래퍼는 allSelShapes 경로가 이미 줄째 지운다). */
     const allSelFrames = [...document.querySelectorAll('.frame-block.selected')]
-      .filter(f => !f.querySelector(SECTION_BLOCK_TYPE_SEL_SELECTED) && !f.querySelector('.frame-block.selected:not([data-text-frame])'));
+      .filter(f => !f.querySelector(SECTION_BLOCK_TYPE_SEL_SELECTED) && !f.querySelector('.frame-block.selected:not([data-text-frame])'))
+      .filter(f => !window.isFrameGridCell?.(f));   // 레드팀 F9 술어 · 그리드 칸은 자리다 — 일괄 ⌫ 에서도 빼고 안 지운다(P2 ① U1 · 칸 안 «골라진 블럭»은 위 allSelBlocks 가 지운다)
     if (allSelShapes.length > 0 || allSelBlocks.length > 0 || allSelFrames.length > 0) {
       consumed = true;
       // A13: 보호섹션(메모 '삭제하지말것' 등) 내부 블록/도형 삭제 우회 차단.
@@ -5312,6 +5360,7 @@ function deleteBlock(blockIdOrEl) {
   if (!block) return false;
   // section은 deleteSection 별도
   if (block.classList.contains('section-block')) return false;
+  if (window.isFrameGridCell?.(block)) return false;   // 레드팀 F9 술어 · 그리드 칸은 자리다(MCP delete_block·정리 길 · P2 ① U2) — 그리드째는 호스트 id 로
   pushHistory('블록 삭제 전');
   // 삭제 전 부모 text-frame 캡처 — 삭제 후 빈 wrapper(orphan) 정리용
   const parentTf = block.closest?.('.frame-block[data-text-frame="true"]');
@@ -5385,6 +5434,8 @@ function moveBlock(blockId, { beforeId, afterId } = {}) {
   if (!refUnit || refUnit === unit) return false;
   // 순환 방지 — 기준이 이동 대상 내부(또는 그 반대)면 거부
   if (unit.contains(refUnit) || refUnit.contains(unit)) return false;
+  /* 그리드(frame-grid.js) — 칸은 옮기지 않고, 칸 «옆»(= 호스트 직속)으로도 안 옮긴다(P2a H5) */
+  if (unit.dataset?.gridCell === 'true' || window.isFrameGridHost?.(refUnit.parentElement)) return false;
   // ★moveSection의 실수(이동 «후»에 pushHistory → undo가 대기중 변경까지 뭉갬, INV-B3 ②)를
   //   복제하지 않는다 — 검증을 모두 끝낸 뒤, mutate «전»에 pushHistory.
   pushHistory('블록 이동 전');
@@ -5403,7 +5454,8 @@ function insertGapAfterBlock(blockId, height) {
   if (!block) return null;
   const gb = window.makeGapBlock?.() || (() => { const d = document.createElement('div'); d.className = 'gap-block'; d.dataset.type = 'gap'; d.id = 'gb_' + Math.random().toString(36).slice(2,8); return d; })();
   if (height) gb.style.height = height + 'px';
-  anchorUnitOf(block).after(gb);   // shp_ 기준이면 래퍼 뒤(래퍼 안 ✗)
+  if (block.dataset?.gridCell === 'true') block.appendChild(gb);   // 그리드 칸 «바로 아래» = 칸 안 끝(호스트 직속 = 없는 칸 · P2a H6)
+  else anchorUnitOf(block).after(gb);   // shp_ 기준이면 래퍼 뒤(래퍼 안 ✗)
   if (typeof window.bindBlock === 'function') { try { window.bindBlock(gb); } catch (_) {} }
   pushHistory('갭 삽입 전');
   window.buildLayerPanel?.();
@@ -5437,6 +5489,14 @@ function toggleFpDropdown(id) {
 }
 /* 관리자만 보이는 입구 — t13C-05 쿠폰 «넣기» · t13F-01 무료 이미지 플러그인. 판정은 feature-flags.js animGifVisible 한 자리(서버 role ∨ 앱 관리자 · 모르면 «아님»).
    공개 범위일 뿐 접근통제 아님 — 저장본의 쿠폰은 누구나 열고 고친다(입구만 가린다) · 무료 이미지는 openFreeImageModal 첫 줄도 같은 판정으로 막는다. */
+/* 13579 — 툴바 «그리드(새)» = 관리자만(같은 술어 · 처음 «아님» = 숨김 → 서버 상태·앱 관리자 IPC 답 뒤 다시 잼)
+   shortcut: IPC 답 알림 사건이 없어 로드 뒤(바로·1.5초)·settings:ready 에 다시 잼 — 그보다 늦게 오면 숨김 그대로(좁은 쪽) · 늦게 오는 판이 보이면 그때 사건 하나 */
+if (typeof window !== 'undefined') {
+  const _ngGate = () => _applyAdminEntryGate('fp-newgrid-btn', true);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _ngGate); else _ngGate();
+  window.addEventListener('settings:ready', _ngGate); setTimeout(_ngGate, 1500);
+  window.addEventListener('admin:state', () => _applyAdminEntryGate('fp-newgrid-btn', false));   // ⑦ r1 L2 — 로그인·로그아웃·계정 바뀜 = 관리자 여부 바뀜 사건(settings-admin.js)
+}
 function _applyAdminEntryGate(id, pull) {
   const it = document.getElementById(id);
   if (!it) return;

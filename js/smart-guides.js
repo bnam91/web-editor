@@ -414,3 +414,96 @@ function _computeSpacingGuides(elL, elR, elT, elB, siblings, frameW, frameH, toV
 /* t13D-04 — 섹션 오버레이 끌기(overlay-float.js)도 같은 가이드를 쓴다. 그 모듈은 «순수 import 만» 규칙(DOM 하네스가 그래프를 그대로 서빙)이라
    import 대신 이 전역으로 부른다 — 하네스엔 이 모듈이 없어 종전대로(가이드 없음). */
 if (typeof window !== 'undefined') window.SmartGuides = { snapPosition, showGuides, hideGuides };
+
+/* ── 새 그리드 칸 자석(현빈 13125 · 시트 0.9.15 NEWGRID-CELL-TEXT-MAGNET-SNAP-01 · 지디 안 OK 261208) ──
+   칸 안 글 블럭을 끌 때(HTML5 끌기) 블럭 상자의 변·가운데가 칸 안쪽(패딩 뺀) 왼·가운데·오른 / 위·가운데·아래 선에서 화면 8px 안이면 붙음.
+   칸은 흐름 배치라 좌표가 아니라 «정렬 값»으로 붙음 — 가로 = 블럭 align-self · 세로 = 칸 justify-content(블럭 하나일 때만). ⌥ = 끔. 선 = 위 smart-guide 꼴. */
+export const CELL_SNAP_SCREEN_PX = 8;   // 화면 px(= 8 ÷ scale 캔버스 px) — 줌 40% 에서도 손에 붙는 거리(지디 ⓑ)
+const _CELL_DECO = '.fg-lines, .sec-bg-clip, .drop-indicator';
+export const cellMagnet = {
+  _s: null,
+  start(block, cell, ev) {
+    const r = block.getBoundingClientRect();
+    const kids = [...cell.children].filter((k) => !k.matches(_CELL_DECO));
+    this._s = { block, cell, ox: ev.clientX - r.left, oy: ev.clientY - r.top, w: r.width, h: r.height, single: kids.length === 1, h1: null, v1: null, seq: window.getHistoryTip?.()?.seq };
+    this.startSeq = this._s.seq;   // 지디 94 덧(MZ) — 끌기 이력과 한 칸으로 합칠 때 «끌기 뒤 새 칸»을 가름
+  },
+  over(ev) {
+    const s = this._s; if (!s) return;
+    hideGuides(); s.h1 = s.v1 = null;
+    if (ev.altKey || !s.cell.isConnected) return;
+    const cr = s.cell.getBoundingClientRect(); if (!(cr.width > 0)) return;
+    const cs = getComputedStyle(s.cell), sc = cr.width / (s.cell.offsetWidth || cr.width);
+    const L = cr.left + parseFloat(cs.paddingLeft) * sc, R = cr.right - parseFloat(cs.paddingRight) * sc;
+    const T = cr.top + parseFloat(cs.paddingTop) * sc, B = cr.bottom - parseFloat(cs.paddingBottom) * sc;
+    const l = ev.clientX - s.ox, t = ev.clientY - s.oy;
+    if (ev.clientX < cr.left || ev.clientX > cr.right || ev.clientY < cr.top || ev.clientY > cr.bottom) return;   // 칸 밖 = 자석 0(빼기·다른 칸 넣기는 옛 길)
+    const pick = (cands) => cands.reduce((b, c) => (c.d < b.d ? c : b), { d: CELL_SNAP_SCREEN_PX + 0.001 });
+    const hx = pick([{ v: 'flex-start', d: Math.abs(l - L), x: L }, { v: 'center', d: Math.abs(l + s.w / 2 - (L + R) / 2), x: (L + R) / 2 }, { v: 'flex-end', d: Math.abs(R - (l + s.w)), x: R }]);
+    const vy = s.single ? pick([{ v: 'flex-start', d: Math.abs(t - T), y: T }, { v: 'center', d: Math.abs(t + s.h / 2 - (T + B) / 2), y: (T + B) / 2 }, { v: 'flex-end', d: Math.abs(B - (t + s.h)), y: B }]) : { d: Infinity };
+    const ov = _getOverlay(); const or = ov?.getBoundingClientRect(); const os = ov && ov.offsetWidth ? or.width / ov.offsetWidth : 1;
+    const put = (dir, x, y, len) => { if (!ov) return; const g = _createGuideLine(dir, (x - or.left) / os, (y - or.top) / os, len / os); ov.appendChild(g); _activeGuides.push(g); };
+    if (hx.v) { s.h1 = hx.v; put('vertical', hx.x, T, B - T); }
+    if (vy.v) { s.v1 = vy.v; put('horizontal', L, vy.y, R - L); }
+  },
+  /* 현빈 13131 94 — 칸 안 블럭 크기 늘리기(모서리·변 손잡이) 중 끄는 변이 칸 안쪽 변·가운데 선에서 화면 8px 안이면 붙음 · 붙은 너비·높이 px 만(정렬 손 0)
+     apply(w,h) = 그 크기를 블럭에 씀(손잡이 길마다 쓰는 법이 달라 부르는 쪽이 줌). 정렬(가운데·끝)에 따라 변이 크기 1 에 얼마나 움직이는지 다르므로 «재서» 맞춤.
+     돌려줌 = 쓴 {w,h}(붙었으면 고친 값) · 칸 밖·⌥ 이면 손 0 */
+  resizeSnap(block, dir, w, h, alt, apply) {
+    hideGuides();
+    /* 현빈 13135 96 (가) — 턱 = 부모가 넘침을 허락하는 곳(칸 · 프레임 안)에만 · 섹션 직속 프레임은 옛 벽(overlay-handles.js:422-431) 그대로 */
+    const cell = block.parentElement?.closest('[data-grid-cell="true"], .frame-block:not([data-text-frame])');
+    if (!cell) return { w, h };
+    const _isCell = cell.dataset.gridCell === 'true';   // 현빈 13194 — 칸 = 끝에서 멈춤(넘어가지 않음 · ⌥ 여도) · 일반 프레임 = 턱(붙음)만
+    const cr = cell.getBoundingClientRect(); if (!(cr.width > 0)) return { w, h };
+    const cs = getComputedStyle(cell), sc = cr.width / (cell.offsetWidth || cr.width);
+    const L = cr.left + parseFloat(cs.paddingLeft) * sc, R = cr.right - parseFloat(cs.paddingRight) * sc;
+    const T = cr.top + parseFloat(cs.paddingTop) * sc, B = cr.bottom - parseFloat(cs.paddingBottom) * sc;
+    const ov = _getOverlay(); const or = ov?.getBoundingClientRect(); const os = ov && ov.offsetWidth ? or.width / ov.offsetWidth : 1;
+    const put = (dir2, x, y, len) => { if (!ov) return; const g = _createGuideLine(dir2, (x - or.left) / os, (y - or.top) / os, len / os); ov.appendChild(g); _activeGuides.push(g); };
+    const axes = [];
+    const _c = cell.dataset.gridCell === 'true';   // 가운데 선 = 칸만(13131) · 일반 프레임은 테두리 턱만(96)
+    if (dir.includes('e')) axes.push({ k: 'w', side: 'right', lines: _c ? [R, (L + R) / 2] : [R] });
+    if (dir.includes('w')) axes.push({ k: 'w', side: 'left', lines: _c ? [L, (L + R) / 2] : [L] });
+    if (dir.includes('s')) axes.push({ k: 'h', side: 'bottom', lines: _c ? [B, (T + B) / 2] : [B] });
+    if (dir.includes('n')) axes.push({ k: 'h', side: 'top', lines: _c ? [T, (T + B) / 2] : [T] });
+    let out = { w, h };
+    for (const ax of axes) {
+      apply(out.w, out.h);
+      const e1 = block.getBoundingClientRect()[ax.side];
+      let best = ax.lines.map((v) => ({ v, d: v - e1 })).reduce((b, c) => (Math.abs(c.d) < Math.abs(b.d) ? c : b));
+      /* 13194 칸 끝 막힘 — 칸 안쪽 테두리를 넘었으면(⌥ 여부 무관) 그 테두리로 · ⌥ = 붙는 힘만 끔(지디 D3 · Figma ⌥ 스냅 끔 꼴) */
+      const edge = ax.lines[0], past = ax.side === 'right' || ax.side === 'bottom' ? e1 > edge + 0.5 : e1 < edge - 0.5;
+      if (_isCell && past) best = { v: edge, d: edge - e1, wall: true };
+      else if (alt || Math.abs(best.d) > CELL_SNAP_SCREEN_PX) continue;
+      const step = 8, probe = { ...out, [ax.k]: out[ax.k] + step };
+      apply(probe.w, probe.h);
+      const m = (block.getBoundingClientRect()[ax.side] - e1) / step;   // 크기 1(캔버스 px)당 이 변의 화면 이동
+      apply(out.w, out.h);
+      if (Math.abs(m) < 0.05) continue;   // 이 정렬에선 이 변이 안 움직임 = 붙일 수 없음
+      out = { ...out, [ax.k]: (best.wall ? Math.floor : Math.round)(out[ax.k] + best.d / m) };   // 막힘은 내림(테두리를 1px 도 안 넘게)
+      if (!best.wall) { if (ax.k === 'w') put('vertical', best.v, T, B - T); else put('horizontal', L, best.v, R - L); }
+    }
+    if (_isCell && (dir.includes('e') || dir.includes('w'))) { const maxW = Math.floor((R - L) / sc); if (out.w > maxW) out = { ...out, w: maxW }; }   // 13194 — 저장 너비도 칸 안쪽 폭까지(CSS max-width 가 그림만 깎아 패널 숫자 ≠ 그려진 크기가 되지 않게)
+    apply(out.w, out.h);
+    /* 13194 — 넘침 표시 걷음(칸은 끝에서 멈춤 · 13135 (가) «넘어감» 거둠) */
+    return out;
+  },
+  /* 놓은 뒤(dragend) — 붙은 값 저장 · 블럭이 여전히 그 칸 안일 때만 · 바뀐 게 있으면 true */
+  end() {
+    const s = this._s; this._s = null; hideGuides();
+    if (!s || !s.block.isConnected || s.block.parentElement?.closest('[data-grid-cell="true"]') !== s.cell) return false;
+    let ch = false;
+    if (s.h1 && s.block.style.alignSelf !== s.h1) { s.block.style.alignSelf = s.h1; ch = true; }
+    if (s.v1 && s.cell.dataset.justifyContent !== s.v1) { s.cell.style.justifyContent = s.v1; s.cell.dataset.justifyContent = s.v1; ch = true; }
+    return ch;
+  },
+};
+
+/* 현빈 13145 — 거터 균등 자석의 «같은 너비» 힌트: 같은 너비가 된 칸들 위에 가로 선(smart-guide 꼴 · Figma 같은 크기 힌트) · rects = 화면 상자 */
+export function markEqualSpans(rects) {
+  hideGuides();
+  const ov = _getOverlay(); if (!ov) return;
+  const or = ov.getBoundingClientRect(); const os = ov.offsetWidth ? or.width / ov.offsetWidth : 1;
+  rects.forEach((r) => { const g = _createGuideLine('horizontal', (r.left - or.left) / os, (r.top - 6 - or.top) / os, r.width / os); ov.appendChild(g); _activeGuides.push(g); });
+}

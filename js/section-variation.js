@@ -119,6 +119,7 @@ function createVariation(sec) {
   // 편집 전용 임시 DOM 은 복제하지 않는다 — 사본에 클릭을 막는 투명 오버레이가 영구히 남는다
   clone.querySelectorAll('.sec-bg-proxy, .img-edit-hint, .img-boundary').forEach(el => el.remove());
   clone.classList.remove('sec-bg-editing');
+  window.runtimeMarkers?.stripTree?.(clone, new Set(['selected', 'multi-selected', 'gd-tg-host']));   // P1.5 ❶ 리뷰(261125) — 날 cloneNode 가 지나감 표식·gd-has-sel 을 사본에 영구히 실었다 · 고름은 종전대로 둔다(뒤 손이 정함)
   clone.id = window.genId ? window.genId('sec') : 'sec_' + Math.random().toString(36).slice(2, 9);
   const _zl = window.OverlayFloat?.holdLayerAnchors?.(clone);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   clone.querySelectorAll('[id]').forEach(el => {
@@ -207,6 +208,7 @@ function addVariation(sec) {
   // 편집 전용 임시 DOM 은 복제하지 않는다 — 사본에 클릭을 막는 투명 오버레이가 영구히 남는다
   clone.querySelectorAll('.sec-bg-proxy, .img-edit-hint, .img-boundary').forEach(el => el.remove());
   clone.classList.remove('sec-bg-editing');
+  window.runtimeMarkers?.stripTree?.(clone, new Set(['selected', 'multi-selected', 'gd-tg-host']));   // P1.5 ❶ 리뷰(261125) — 날 cloneNode 가 지나감 표식·gd-has-sel 을 사본에 영구히 실었다 · 고름은 종전대로 둔다(뒤 손이 정함)
   clone.id = window.genId ? window.genId('sec') : 'sec_' + Math.random().toString(36).slice(2, 9);
   const _zl = window.OverlayFloat?.holdLayerAnchors?.(clone);   // 371 리뷰 r2 N2 — 닻 id 옛→새
   clone.querySelectorAll('[id]').forEach(el => {

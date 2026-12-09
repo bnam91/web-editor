@@ -92,7 +92,8 @@
   /** 패턴 밖인데 «삽입»인 것 — 손으로 더한다.
    *  addGridChild(G19 그리드 «밑» 블럭 넣기) — 이름이 …Block 이 «아니라» 여기 적는다: tests/dom/figma-export-coverage 가
    *  window.add*Block 전수를 «인자 없이» 불러 블럭이 생기는지 재는데, 이 입구는 그리드(인자)가 있어야만 넣는다. */
-  var EXTRA = ['addSection', 'addPresetRow', 'addGridChild', 'addCircleChild', 'addQuoteChild', 'addGridCircleChild', 'addVectorFromSvgText', 'addYoutubeThumbSection'];
+  var EXTRA = ['addSection', 'addPresetRow', 'addGridChild', 'addCircleChild', 'addQuoteChild', 'addGridCircleChild', 'addVectorFromSvgText', 'addYoutubeThumbSection', 'addFrameGrid'];
+  //   addFrameGrid = 새 그리드 넣기(js/frame-grid.js · 레드팀 NEWGRID-RT-F3) — 이름이 …Block 이 아니라 MATCH 밖 · 빠져 넣기 끝 표본 0 → 넣자마자 다른 편집 뒤 ⌘Z 한 번에 그리드째 사라짐
   //   addYoutubeThumbSection = t13C-03 유튜브 썸네일(js/block-factory.js) — 안에서 addSection + 핀 484 를 쓰는 감싸기(⌘Z 한 번 · 끝 표본은 핀 뒤).
   //   addCircleChild = G14 서클 «원 안» 넣기(같은 까닭) · addQuoteChild = ★1011t1C 인용구 «밑» 넣기(★같은 까닭 — 이름이 …Block 이 아니다)
   //   addGridCircleChild = ★t5-12ⓑ 그리드 «원 줄» 위 넣기(같은 까닭 — 그리드·줄 주소 인자가 있어야만 넣는다)
@@ -104,6 +105,7 @@
        비삽입 add* 8자리(addGhostSection·addPage·addSectionToScope·addStickerFavorite·
        addToImageGallery·addChecklistItem·addChecklistSection·addVariation)는 전부
        패턴 밖이라 여기 적을 것이 없다. 새 이름이 생기면 «이유와 함께» 여기에.) */
+    'addFxShadowRow': '효과 카드 그림자 줄 하나(js/effects-shadow.js · C7c 78 t13B-05 · Object.assign(window) 꼴이라 레드팀 F3 넓힌 훑기에 걸림) — 블럭 넣기 입구 아님 · 그 블럭 효과 패널 ＋ 단추 몫',
     'addSlideCell': '슬라이드 블럭 «안» 칸 하나(캔버스 삽입 입구 아님) · 부르는 자 = 패널 «+ 프레임 추가»(prop-slide.js 가 import 로 직접 부르고 이력 한 칸 commit) · window 노출은 검사용',
   };
   /** 되돌리기 버튼 툴팁용 라벨(cosmetic). 없으면 기본값. */

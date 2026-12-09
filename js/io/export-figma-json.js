@@ -880,6 +880,9 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
         type: 'divider', id: el.id || '',
         color: el.dataset.lineColor || '#cccccc',
         weight, lineLength, dir, padV, height, ...drawn,
+        /* ★10 DIVIDER(PLAN §⑦-3) — %너비·정렬 키가 있을 때만 싣는다(없으면 옛 바이트 그대로) · 그려진 폭(drawn · 277)이 있으면 렌더러가 그것을 먼저 씀 */
+        ...(() => { const p = Number(el.dataset.lineWidthPct); if (!(Number.isFinite(p) && p < 100)) return {};
+          const al = el.dataset.lineAlign; return { widthPct: Math.max(5, p), align: al === 'left' || al === 'right' ? al : 'center' }; })(),
       };
     }
     // ── GRAPH (graph-block) : 막대/라인 차트 ──
@@ -1526,7 +1529,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       let n = 0;
       [...fb.children].forEach(c => {
         const at = blocks.length;
-        if (c.classList.contains('frame-block')) _processFrameBlock(c, m);
+        if (c.classList.contains('frame-block')) { if (c.dataset.layout === 'grid') blocks.push(_frameBlock(c)); else _processFrameBlock(c, m); }   // 그리드 호스트 = 노드 하나(P2 ③ · 9470 · C7c merge 로 DOM 차례 고리 안에 옮겨 심음)
         else if (_isContentBlock(c)) _blockAll(c, psEx).forEach(x => {   // G19 — 그리드면 자식 블럭까지
           if (m < 1 && x.type !== 'gap') x.opacity = Math.round((x.opacity ?? 1) * m * 1000) / 1000;
           blocks.push(x);
@@ -1536,7 +1539,66 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       });
     }
     // free-layout 프레임: 절대배치 구조 보존(높이·배경·자식 위치) → 렌더 충실도↑.
+    /* 그리드 호스트(frame-grid.js · P2 ③) — 흐름 프레임 길(_processFrameBlock)은 칸을 섹션 흐름으로 «펴서» 세로로 쌓았고,
+       자유 프레임 안이면 _frameBlock 이 칸을 모두 0,0 에 포갰다. ⇒ 호스트 = 자유 프레임 노드 · 칸 = 그 안 자유 프레임(살아 있는 배치 자리) ·
+       칸 안 = 칸 안 자리(offsetLeft/Top — 줌 transform 무관 · 호스트·칸은 position:relative 라 offsetParent 가 곧 그 그릇).
+       내보내기는 파싱한 사본에서 돌 수 있다 ⇒ 자리는 «같은 id 의 살아 있는 요소»로 잰다(없으면 세로로 쌓아 둠 — 빠지지는 않게). */
+    function _gridHostBlock(fb) {
+      const live = (el) => (el && el.id && document.getElementById(el.id)) || null;
+      const box = (el, i, acc) => { const L = live(el); return L ? { x: L.offsetLeft, y: L.offsetTop, w: L.offsetWidth, h: L.offsetHeight } : { x: 0, y: acc, w: 0, h: 0 }; };
+      const node = (el, kidsOf) => {
+        const L = live(el);
+        const out = { type: 'frame', id: el.id || '', width: L ? L.offsetWidth : (parseInt(el.dataset.width) || null), height: L ? L.offsetHeight : 0,
+          bg: el.dataset.bg || '', radius: parseInt(el.dataset.radius) || 0, free: true, children: [] };
+        /* 0.9.14 71행 칸 몫 — 배경 그림 키 둘. _frameBlock(태양 a4c5dfab1)과 «같은 식»(원문 src · 없음·자리표시 = 키 0 = 옛 바이트) — 렌더러 frame 갈래가 그대로 그린다 */
+        if (el.dataset.bgImg && el.dataset.bgImgEmpty !== '1') { out.bgImg = el.dataset.bgImg; out.bgSize = el.dataset.bgSize || 'cover'; }
+        let acc = 0;
+        kidsOf(el).forEach((c, i) => {
+          const b = box(c, i, acc);
+          const inner = kidsOf === _cellKids ? _cellChild(c, b) : node(c, _cellKids);
+          if (inner) { out.children.push({ x: b.x, y: b.y, w: b.w || out.width || 716, block: inner }); acc = b.y + b.h; }
+        });
+        return out;
+      };
+      /* 칸 안 한 단위 → 노드. 미카사 실기(261124): 글자 틀을 _frameBlock 에 넣으면 «흐름» 글자 틀이라 높이 0·폭 null 프레임이 되고
+         그 안 글은 섹션 기준 폭(716)으로 나와 칸 밖에서 잘렸다(Clip). ⇒ 글자 틀은 «벗겨» 글 블럭을 칸 기준 자리·폭으로 바로 놓는다
+         (자유 프레임 갈래와 같은 꼴: 글 padding 0). 그 밖 프레임은 살아 있는 폭·높이로 메운다(흐름 프레임은 dataset 크기가 없다). */
+      const _cellChild = (c, b) => {
+        if (c.classList.contains('frame-block') && c.dataset.textFrame === 'true') {
+          const tb = c.querySelector(':scope > .text-block');
+          const t = tb ? _block(tb, psEx) : null;
+          if (t) { t.padding = { top: 0, right: 0, bottom: 0, left: 0 }; if (b.w) t.liveWidth = b.w; if (b.h && !(t.height > 0)) t.height = b.h; t.noClip = true; }   // noClip — 렌더러 글 상자(모든 글에 씌우는 `<variant>_<id>` 프레임) 자르기 끔: 칸에 꼭 맞게 놓여 Figma 에서 글을 늘리면 잘렸다(미카사 재실기 ③c)
+          return t;
+        }
+        if (c.classList.contains('frame-block')) {
+          const f = _frameBlock(c);
+          if (f && f.type === 'frame') { if (!(f.width > 0) && b.w) f.width = b.w; if (!(f.height > 0) && b.h) f.height = b.h; }
+          return f;
+        }
+        return _block(c, psEx);
+      };
+      const _cells = (h) => [...h.children].filter((k) => k.dataset && k.dataset.gridCell === 'true');
+      /* 12675 — 칸에 넣은 에셋은 .row 감싸개째 들어온다(넣기 길 = 보통 프레임과 같음). row 를 _block 에 주면 GENERIC 상자로 떨어져 그림이 빠졌다 ⇒ row 는 벗겨 안 블럭을 칸 단위로.
+         shortcut: row > .col(멀티 카드) 는 한 겹만 벗긴다 — 칸 안 .col 이 실제로 생기면 _row 꼴로 넓힐 때. */
+      const _cellKids = (k) => [...k.children].flatMap((c) => (c.classList.contains('row') ? [...c.children] : [c])).filter((c) => !c.classList.contains('drop-indicator'));
+      const out = node(fb, _cells);
+      out.children.forEach((c) => { c.block.noClip = true; });
+      /* 12800 — 칸 프레임 Figma 레이어 이름 = 보이는 이름(A•1 · 사용자 이름) · 칸만(렌더러는 noClip 칸에서만 name 을 씀 = 다른 프레임 바이트 0) */
+      if (window.frameGridCellDisplayName) out.children.forEach((c) => { const k = c.block.id && _cells(fb).find((x) => x.id === c.block.id); if (k) c.block.name = window.frameGridCellDisplayName(k); });
+      /* P2 D4 칸 선 — Figma 엔 그리드 선이 없다 ⇒ 선 하나 = 칠한 사각형 프레임 노드(PLAN ②-4) · 자는 화면 층과 같은 frameGridLineRects.
+         shortcut: 점선·파선도 실선 사각형으로 나간다 — Figma 점선이 필요해지면 렌더러에 stroke 선 노드를 더할 때. */
+      const _rect = (x, y, w, h, color) => (w > 0 && h > 0 ? { x, y, w, block: { type: 'frame', id: '', name: 'grid-line', width: w, height: h, bg: color, radius: 0, free: true, children: [] } } : null);
+      const _L = live(fb);
+      (_L && window.frameGridLineRects ? window.frameGridLineRects(_L) : []).forEach((r) => {
+        const rs = r.kind === 'rule' ? [_rect(r.x, r.y, r.w, r.h, r.color)]
+          : [r.sides[0] && _rect(r.x, r.y, r.w, r.bw, r.color), r.sides[1] && _rect(r.x + r.w - r.bw, r.y, r.bw, r.h, r.color),
+             r.sides[2] && _rect(r.x, r.y + r.h - r.bw, r.w, r.bw, r.color), r.sides[3] && _rect(r.x, r.y, r.bw, r.h, r.color)];
+        rs.filter(Boolean).forEach((n) => out.children.push(n));
+      });   // ③d — 칸 프레임 자르기 끔: 앱은 칸이 내용만큼 자라 글을 안 자른다(행 track auto/최소 px) · Figma 칸은 고정 크기라 켜 두면 앱과 다르다(미카사 재실기 2)
+      return out;
+    }
     function _frameBlock(fb) {
+      if (fb.dataset && fb.dataset.layout === 'grid') return _gridHostBlock(fb);
       // ★0919 QA: 폭 = 캔버스에서 «보이는» 폭. dataset.width(860)인데 max-width:100% 로 716 에 눌린 프레임이
       //   Figma 에선 860 으로 나갔다. 지금 페이지의 살아 있는 요소가 있으면 그 layout 폭(줌 transform 무관)이 더 좁을 때 그걸 쓴다.
       const _liveFb = fb.id ? document.getElementById(fb.id) : null;
@@ -1608,7 +1670,7 @@ function buildFigmaExportJSON(selectedIds, nodeMap) {
       } else if (child.classList.contains('gap-block')) {
         blocks.push({ type: 'gap', height: parseFloat(child.style.height) || 50 });
       } else if (child.classList.contains('frame-block')) {
-        if (child.dataset.freeLayout === 'true') blocks.push(_frameBlock(child));
+        if (child.dataset.freeLayout === 'true' || child.dataset.layout === 'grid') blocks.push(_frameBlock(child));   // + 그리드 호스트(P2 ③)
         else _processFrameBlock(child);
       } else if (_isContentBlock(child)) {
         // section-inner 직속 콘텐츠 블록(row/frame 미포함) — 드롭 방지. G19 — 그리드면 자식 블럭까지.

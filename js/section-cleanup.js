@@ -18,6 +18,7 @@
     const hasBgImg = (el) => /url\(/.test(el.style.backgroundImage || '');
     const isEmptyContainer = (el) => {
       if (!el.classList.contains('row') && !el.classList.contains('frame-block')) return false;
+      if (el.dataset?.layout === 'grid' || el.querySelector?.('[data-layout="grid"]')) return false;   // 그리드(frame-grid.js) — 칸이 다 비어도 그릇이 아니라 배치다(P2a M10)
       const txt = (el.textContent || '').trim();
       if (txt) return false;
       // 의도적 빈 줄(data-blank) 텍스트블럭은 비어 보여도 사용자 콘텐츠 → 정리 대상에서 제외

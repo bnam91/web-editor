@@ -44,6 +44,13 @@
    *   ⛔권한과 무관하다 — 서버는 이 값을 모른다. 여기를 admin 으로 채워도 POST 는 403 이다. */
   let _override = null;
 
+  /* ⑦ r1 L2(지디) — 관리자 여부가 «바뀌면» 사건 하나(admin:state) · 관리자 입구(툴바 «그리드(새)» 등)가 로그인·로그아웃·계정 바뀜 뒤 다시 잰다.
+     shortcut: 이 함수(fetchState)가 도는 때만 안다(설정 창 열기·__admin.refresh·문 첫 pull) — 설정 밖에서 계정이 바뀌는 길이 생기면 그 길에서 refresh 부르기 */
+  function _emitIfChanged(prev) {
+    if (!!(prev && prev.isAdmin) === !!(_state && _state.isAdmin)) return;
+    try { w.dispatchEvent(new CustomEvent('admin:state', { detail: _state })); } catch (_) {}
+  }
+
   async function fetchState(force) {
     const a = api();
     if (_override) return (_state = _override);
@@ -52,7 +59,9 @@
     _inflight = (async () => {
       let r = null;
       try { r = await a.state({ force: !!force }); } catch (_) { r = null; }
+      const _prev = _state;
       _state = r || { ok: false, isAdmin: false, hasRoleField: false, reason: 'ipc_failed' };
+      _emitIfChanged(_prev);
       /* ★「탭이 왜 없나」의 이유를 «가려서» 한 번 남긴다.
        *   hasRoleField 는 3값이다(main/admin/index.js): true=일반 / false=구버전 서버 / null=못 봄.
        *   ⛔null 과 false 를 같이 다루지 마라 — 「구버전 서버」와 「로그아웃」은 할 일이 다르다. */
@@ -601,6 +610,6 @@
     state: () => _state,
     refresh: () => fetchState(true),
     /** 판정식이 헛도는지 재는 용도 — 실제 권한과 무관하다(서버가 거부한다). null 이면 해제. */
-    _forceState: (s) => { _override = s; _state = s; _inflight = null; },
+    _forceState: (s) => { const _prev = _state; _override = s; _state = s; _inflight = null; _emitIfChanged(_prev); },
   };
 })(window, document);

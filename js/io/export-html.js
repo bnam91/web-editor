@@ -189,10 +189,16 @@ async function exportHTMLFile() {
   // #16: 참고이미지 연결(data-ref-links)은 ScratchPadDB 참조 «기획 메타» — export엔 그 DB가 없어 死참조.
   //   배송본에서 제거(저장 경로 serializeCleanRoot에선 유지 → 로드 복원 가능).
   clone.querySelectorAll('[data-ref-links]').forEach(el => el.removeAttribute('data-ref-links'));
+  /* 현빈 13137 · 지디 98 ⓓ 덧 — 그리드 호스트 data-height 최소 높이를 내보내기 «사본»에만 인라인으로(바깥 브라우저 = 사파리 고객은 typed attr() 를 몰라
+     앱 CSS 규칙 .frame-block[data-layout="grid"][data-height] 의 min-height 줄을 버림) · cloneNode 뒤 사본 DOM 만 · 원본 문서 손 0 · 옛 인라인 height 도 사본에서 걷음 */
+  clone.querySelectorAll('.frame-block[data-layout="grid"][data-height]').forEach((h) => { const H = parseFloat(h.dataset.height); if (H > 0) { h.style.minHeight = `${H}px`; h.style.height = ''; } });
+  // 그리드=프레임모드 변환기 되돌림 표식(data-gf-* · js/frame-grid-convert.js) — 옛 줄 JSON·숨은 칸 글이 배송본에 새지 않게 걷는다(저장 경로엔 유지 → 다시 열어도 되돌리기 · 리뷰 2 ⑤ · G19 감싼 프레임 data-gf-wrap* 도 · 리뷰 G19 ②)
+  clone.querySelectorAll('.frame-block[data-gf-from], .frame-block[data-gf-from] *, .frame-block[data-gf-wrap]').forEach(el => { for (const a of [...el.attributes]) if (a.name.startsWith('data-gf-')) el.removeAttribute(a.name); });
   clone.querySelectorAll('[data-tone-auto]').forEach(el => el.removeAttribute('data-tone-auto'));
   clone.querySelectorAll('[data-lorem-before]').forEach(el => el.removeAttribute('data-lorem-before'));   // 356 — 더미로 가린 «원래 글» = 편집 메타 · 배송본에 안 나감(저장 경로엔 유지 → 다시 열고 끄면 원래 글)   // 프레임 자동 대비 표식 = 편집 메타(색은 인라인으로 남는다 · 저장 경로에선 유지 → 왕복)
   clone.querySelectorAll('[data-overlay-return-parent], [data-overlay-return-after], [data-overlay-return-row], [data-overlay-return-seq]').forEach(el => ['data-overlay-return-parent', 'data-overlay-return-after', 'data-overlay-return-row', 'data-overlay-return-seq'].forEach(a => el.removeAttribute(a)));   // 225행 — IAL 끌 때 돌아갈 자리 = 편집기 몫 · 배송본엔 死참조
   clone.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+  ['gd-tg-host', 'gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov', 'gd-has-sel'].forEach(c => clone.querySelectorAll('.' + c).forEach(el => { el.classList.remove(c); if (!el.getAttribute('class')) el.removeAttribute('class'); })); // P1.5 ⓔ 편집용 파생 표식 — 배송본은 아래 [style*=…] 규칙이 맡는다
   clone.querySelectorAll('.cell-selected').forEach(el => el.classList.remove('cell-selected')); // #5-b 테이블 셀 선택 마킹 (UI 상태 — export 유출 방지). rowspan/colspan은 HTML 속성이라 그대로 보존.
   clone.querySelectorAll('.dragging').forEach(el => el.classList.remove('dragging'));
   /* ★별 한 개 고르기(1010t1b2) — ★★이 파일은 ★`runtimeMarkers` 를 ★안 쓰고 ★제 명부를 든다
@@ -314,6 +320,7 @@ body{background:${bg};font-family:'Noto Sans KR',sans-serif;}
 [style*="--gd-stroke-filter"]{filter:var(--gd-stroke-filter);}
 /* 그라데이션 글자 안 형광펜 span — 앱의 style 쿼리 블록을 Firefox 150 이하·Safari 17 이하는 버려 글자가 사라진다. 배송본은 인라인 스타일을 안 고치니 이 꼴의 재계산 값을 안 치른다. */
 [style*="background-clip: text"] span[style*="background-color"]{-webkit-text-fill-color:currentColor;}
+[style*="background-clip: text"]::selection,[style*="background-clip: text"] ::selection{background-color:Highlight;color:HighlightText;-webkit-text-fill-color:HighlightText;}
 .tgs{text-shadow:none!important;filter:var(--gd-stroke-filter,) var(--tgs-filter)!important;}
 `;
 

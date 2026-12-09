@@ -428,6 +428,43 @@ export function resetFrameTextTone(el) {
   return 1;
 }
 
+/* ── 39 프레임 그리드 칸 글 자동 대비(GRID-FRAME-GAP-TEXTTONE-01 · 대성 261126 판정) ──────────────────────────
+ * 바탕 = backdropRgbAt(글) — 옛 그리드와 같은 자. ★그리드 «안» 층(칸·호스트 Fill · 칸 안 프레임)에 칠이 있을 때만 뒤집는다
+ *   (섹션만 어두우면 = 섹션/테마 몫 — 같은 섹션 그리드 밖 글·테마 프리셋과 안 갈라지게).
+ * 색 = 옛 그리드 표 grid-block.js _GRID_ROLE_COLOR_ON_DARK(window.__gdGridRoleOnDark · 사본 0).
+ * 쓰기 = 인라인 color + 표식 data-tone-auto(= 넣은 값 · label-auto-color.js 선례) → 저장·⌘Z·HTML·PNG·Figma(인라인 먼저) 다 실림.
+ * ⛔표식 없는 인라인 색 · 표식과 다른 인라인 색 = 사용자 색 → 안 덮음(다르면 표식만 폐기). 바탕이 밝아지면 표식 값 그대로인 것만 걷는다. */
+export const FRAME_GRID_HOST_SEL = '.frame-block[data-layout="grid"]';
+/* _ROLE_RE·_colorProbe·_normColor = 위(C7c 프레임 글 톤)와 같은 식 한 벌 — C7c merge 로 두 선언이 겹쳐 하나만 둠(9470 칸 글 톤도 그것을 씀) */
+function _gridLayerPainted(el, host) {
+  for (let e = el.parentElement; e; e = e.parentElement) {
+    const cs = _cs(e); if (!cs) return false;
+    const c = _parseWithAlpha(cs.backgroundColor);
+    if ((c && c.a > 0) || (cs.backgroundImage && cs.backgroundImage !== 'none')) return true;
+    if (e === host) return false;
+  }
+  return false;
+}
+/** 그 호스트(바로 그 그리드)의 칸 글 블럭 톤을 맞춘다. @returns 바꾼 요소 수 */
+export function syncFrameGridTextTone(host) {
+  const map = typeof window !== 'undefined' ? window.__gdGridRoleOnDark : null;
+  if (!host || !host.querySelectorAll || !map) return 0;
+  let n = 0;
+  host.querySelectorAll('.text-block').forEach((tb) => {
+    if (tb.closest(OWN_TONE_BLOCK_SEL) || tb.closest(FRAME_GRID_HOST_SEL) !== host) return;   // 옛 그리드·표·그래프 안 = 제 길 · 안쪽 그리드 = 제 호스트
+    if (tb.querySelector('[contenteditable="true"]')) return;                                  // 편집 중 = 안 건드림
+    tb.querySelectorAll(_CONTENT_SEL).forEach((el) => {
+      const cur = el.style.color || '', mark = el.dataset.toneAuto;
+      if (cur && cur !== mark) { if (mark !== undefined) delete el.dataset.toneAuto; delete el.dataset.toneLegacy; return; }   // 사용자 색(변환 표식도 걷음 → 새 꼴로 수렴)
+      const light = (_gridLayerPainted(el, host) || el.dataset.toneLegacy !== undefined) && textToneOver(backdropRgbAt(el)) === 'light';   // 변환에서 온 글(data-tone-legacy · frame-grid-convert.js)만 섹션 톤도 따름(옛 그리드처럼 · 대성 261126) · 새 글 = ① 그대로
+      const want = light ? _normColor(map[(el.className.match(_ROLE_RE) || [])[1]] || map.body) : '';
+      if (want) { if (cur !== want) { el.style.color = want; n++; } el.dataset.toneAuto = want; }
+      else if (mark !== undefined) { el.style.color = ''; delete el.dataset.toneAuto; n++; }
+    });
+  });
+  return n;
+}
+
 /* 1013t1C3 고침 — 원형 조각 안 라벨을 «재서 맞춘» 결과(폭·높이 한계 · 라벨 숨김 · 이름 숨김 · 이름 줄 수 · 고침 2: 줄인 글자 크기 --grb-pie-tag-fs). 쓰는 자 = drag-utils.js grbPieFitTags(이 이름들을 여기서 읽어 간다 — 목록은 한 벌).
    그려진 글자 크기에서 나온 값이라 저장에 굳히지 않는다(열면 아래 syncGraphTone 이 다시 재게 한다) ⇒ 파생 변수 목록에 올린다. 읽는 자 = css/editor-graph.css .grb-pie-tag / .grb-pie-name. */
 export const GRAPH_PIE_FIT_VARS = ['--grb-pie-tag-w', '--grb-pie-tag-h', '--grb-pie-tag-d', '--grb-pie-name-d', '--grb-pie-name-lines', '--grb-pie-tag-fs'];
@@ -587,6 +624,7 @@ export function installTextToneObserver(root, { onGrid } = {}) {
     else if (el.classList.contains('table-block')) out.add(el);
     else if (el.classList.contains('graph-block')) out.add(el);   // H6
     else el.querySelectorAll?.(OWN_TONE_BLOCK_SEL).forEach(b => out.add(b));
+    const fg = el.closest?.(FRAME_GRID_HOST_SEL); if (fg) out.add(fg); el.querySelectorAll?.(FRAME_GRID_HOST_SEL).forEach(h => out.add(h));   // 39 프레임 그리드(칸·호스트·섹션 바뀜 · 칸에 글 들어옴)
   };
   _toneObs = new MutationObserver((muts) => {
     const hit = new Set();
@@ -612,6 +650,7 @@ export function installTextToneObserver(root, { onGrid } = {}) {
     }
     hit.forEach(b => {
       if (!b.isConnected) return;
+      if (b.matches?.(FRAME_GRID_HOST_SEL)) { syncFrameGridTextTone(b); return; }   // 39
       if (b.classList.contains('table-block')) syncTableHeaderTone(b);
       else if (b.classList.contains('graph-block')) syncGraphTone(b);   // H6
       else if (onGrid && (textToneAt(b) === 'light' ? 'light' : '') !== (b.dataset.textTone || '')) onGrid(b);
@@ -633,7 +672,7 @@ if (typeof window !== 'undefined') {
     (typeof document !== 'undefined' && document.getElementById('canvas-wrap')?.style.background) || ''
   );
   /* ★G5·G6 글자 톤 — grid-block.js 는 import 대신 이 전역으로 받는다(그 파일 renderGridBlock 의 주석 참조). */
-  window.__gdTextTone = { backdropRgbAt, textToneOver, textToneAt, syncTableHeaderTone, syncGraphTone, DERIVED_AUTO_VARS, graphFieldShown, GRAPH_PIE_FIT_VARS, syncFrameTextTone, resetFrameTextTone };
+  window.__gdTextTone = { backdropRgbAt, textToneOver, textToneAt, syncTableHeaderTone, syncGraphTone, DERIVED_AUTO_VARS, graphFieldShown, GRAPH_PIE_FIT_VARS, syncFrameGridTextTone, syncFrameTextTone, resetFrameTextTone };   // C7c merge — 새 그리드 칸 글 톤(9470) + 프레임 글 톤(C7c) 둘 다
   /* ⓑ 끌어 옮김 — 캔버스 HTML5 끌기(block-drag·section-drag 의 drop 이 모두 dragState.dragSrc 를 옮긴다)는 drop 다음 dragend 가 끌린 요소에 온다
      ⇒ 놓은 뒤 «담은 프레임·섹션»이 바뀌었을 때만 그 글을 잰다(제자리 놓기·취소 = 무변). 마우스 끌기(자유배치 밖으로 꺼냄)는 block-drag.js 가 부른다. */
   const _dragFrom = new WeakMap();

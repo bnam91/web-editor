@@ -989,11 +989,18 @@ function _isNonContentUiMutation(m) {
      (characterData 쪽도 같은 한 줄이 덮는다 — 장식 «안»이면 무엇이 바뀌든 편집이 아니다.)
      ⇒ 옛 꼴(childList 전용)도 그대로 참이다 — 이 줄은 그 위에 «안쪽»을 더한 것이다. */
   const tgt = m.target?.nodeType === 1 ? m.target : m.target?.parentElement;
-  if (tgt?.closest?.(NON_CONTENT_UI_SELECTOR)) return true;
+  if (tgt?.closest?.(NON_CONTENT_UI_SELECTOR) || _inGridLinesLayer(tgt)) return true;
   if (m.type !== 'childList') return false;
   const nodes = [...m.addedNodes, ...m.removedNodes];
   if (!nodes.length) return false;
-  return nodes.every(n => n.nodeType === 1 && n.matches?.(NON_CONTENT_UI_SELECTOR));
+  return nodes.every(n => n.nodeType === 1 && (n.matches?.(NON_CONTENT_UI_SELECTOR) || _inGridLinesLayer(n)));
+}
+/* ⑦ r1 M2(지디) — 새 그리드 칸 선 층(.fg-lines · frame-grid.js 파생 · 로드·⌘Z·관찰자·ResizeObserver 가 붙이고 다시 씀)은 저장에서 걷힌다(section-serialize.js:406)
+   ⇒ «편집 아님». ⛔NON_CONTENT_UI_SELECTOR(명부)에 넣지 마라 — 그 명부는 캡처(PNG·HTML·썸네일 · capture-safety.js:559)도 걷어 내보낸 칸 선이 사라진다.
+   층 판정 = frame-grid 술어(isGridLinesLayer · 호스트 직속 층만) · 술어 없으면(모듈 전) 이름만. */
+function _inGridLinesLayer(el) {
+  const L = el?.closest?.('.fg-lines');
+  return !!L && (typeof window.isGridLinesLayer === 'function' ? window.isGridLinesLayer(L) : true);
 }
 
 function serializeProject() {
@@ -1054,6 +1061,7 @@ function healAssetsBeyondSectionEdge(root) {
 
 function applyProjectData(data) {
   _emptyByRestoreOwner = null;
+  window._layerFoldReset?.();   // 13111 ⑤ (가) — 열 때 레이어 펼침 기억 비움(처음 접힘) · ⌘Z(restoreSnapshot) 길 손 0
   /* ★[H6] 여기는 «일부러» 직접 대입으로 둔다(허용목록 — tests/unit/autosave-suppress.test.js).
    *   AutoSaveSuppress 로 바꾸면 이 창이 «부르는 쪽»(탭전환·브랜치전환·커밋복원)의 창에 중첩돼
    *   해제가 한 프레임 밀린다. 그러면 복원 직후 MutationObserver 가 «억제 안에서» 발화해
@@ -1958,7 +1966,8 @@ function rebindAll(opts = {}) {
     const _legacyFloor = !ss.style.height && ss.dataset.freeLayout !== 'true' && parseInt(ss.style.minHeight) === parseInt(ss.dataset.height);
     /* SLIDE-CELL-AS-FRAME-01 적대 리뷰 [높음2] — 슬라이드 칸은 높이를 트랙(renderSlideBlock)이 정한다 ⇒ 여기서 px 를 박지 않는다
        (옛 판: makeFrameBlock 기본 data-height 520 이 다시 열기·⌘Z 마다 칸에 박혀 칸·cover 사진이 잘리고 GIF/Figma 비율이 틀렸다) */
-    if (_ssH && !_legacyFloor && ss.dataset.sldCell !== '1') ss.style.height = _ssH + 'px';
+    /* ★그리드 칸(frame-grid.js) — 슬라이드 칸과 같은 까닭: 높이는 행 track 이 정한다. min-height 14(빈 칸 바닥)를 높이로 박으면 칸이 안 자란다(frame-grid-p1 G5). */
+    if (_ssH && !_legacyFloor && ss.dataset.sldCell !== '1' && ss.dataset.gridCell !== 'true') ss.style.height = _ssH + 'px';
     /* ★도형 프레임은 minHeight 도 «세트로» 복원한다 (2026-09-21 최종통합 QA medium ③ 후속)
        .frame-block 엔 CSS 바닥이 있다 — css/editor-blocks.css `.frame-block { min-height: 60px }`.
        위 줄은 height 만 되돌려서, 60 아래로 줄여 둔 도형을 다시 열면 style.height 는 30 인데
@@ -2088,6 +2097,9 @@ function rebindAll(opts = {}) {
      ⛔import 하지 않는다(★이 파일은 ★io 층) — ★`window.X?.()` 관용구.
      ★재는 자 = `tests/dom/text-ft-handles-u3.dom.spec.js` ★H7 */
   window.watchAllFx?.(canvasEl || document);
+  window.frameGridLinesSyncAll?.(canvasEl || document);
+  /* 13160 음수 간격 칸 겹침 보정은 저장 0(파생) ⇒ 열기·전환·⌘Z 때 그 그리드만 다시 검(srv G5 «다시 열면 겹침 0») */
+  (canvasEl || document).querySelectorAll?.('.frame-block[data-layout="grid"]').forEach((h) => { if (+h.dataset.gridColGap < 0 || +h.dataset.gridRowGap < 0) window.applyFrameGrid?.(h); });   // 그리드 칸 선 층(frame-grid.js · P2 D4) — 저장본엔 층이 없다(파생) ⇒ 로드·⌘Z 마다 다시 그린다
   window.rewatchHiddenTextFrames?.(_canvasAll() || document);   // ★397 진짜 캔버스(관찰자 통째) · ★111 리뷰5 ❶ — ⌘Z/⌘⇧Z 가 캔버스를 새 노드로 세우면 «숨은 글 프레임 보일 때 올림» 관찰이 옛 노드를 쥔다 ⇒ 같은 정본 자리에서 다시 건다(관찰만 · DOM 손 0 = 복원 멱등)
 }
 

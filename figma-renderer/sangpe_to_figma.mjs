@@ -300,7 +300,7 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
     }
     const frame = run('create_frame', wrap
       ? { x: 0, y: pad, width: fw, height: fh, name: `frame_${block.id || ''}`, parentId: wrap.id, clipsContent: false }
-      : { x: fx, y, width: fw, height: fh, name: `frame_${block.id || ''}`, parentId, ...(block.clip === false ? { clipsContent: false } : {}) });   // 110 — 보내는 쪽 clip:false(그림자 도형 껍데기) · 없으면 키 0
+      : { x: fx, y, width: fw, height: fh, name: (block.noClip && block.name) || `frame_${block.id || ''}`, parentId, ...((block.noClip || block.clip === false) ? { clipsContent: false } : {}) });   // 12800 — 그리드 칸만 보내는 쪽 이름(A•1 · 사용자 이름) · 그리드 칸(noClip) · 110 보내는 쪽 clip:false(그림자 도형 껍데기) · 둘 다 아니면 키 0
     if (!frame) return fh;
     applyBorder(frame.id, block.border);   // 표준 Stroke 4-3 — 프레임 테두리(없으면 옛 명령 그대로)
     /* 슬라이드 칸 그림자(block.shadow) + 블럭 그림자(block.effects · FIGMA-EXPORT-SHADOW-REFLECTION-SHAPES-01)를 한 번에(set_effects 는 덮어쓰기라 두 번 ⛔) */
@@ -1208,8 +1208,9 @@ function renderBlockInner(block, parentId, x, y, availableWidth) {
     let lineW, lineH;
     if (block.dir === 'vertical') { lineW = weight; lineH = block.lineLength || 100; }
     else if (block.drawnW > 0) { lineW = Math.min(Math.round(block.drawnW), availableWidth); lineH = weight; }   // 0.9.13 277 — 앱에 그려진 폭(내보내기가 잼)
-    else { lineW = Math.round(availableWidth * (block.lineLength || 100) / 100); lineH = weight; }   // 옛 JSON(drawnW 없음) = 옛 식
-    const lx = x + (block.dir !== 'vertical' && block.drawnW > 0 ? Math.max(0, Math.min(Math.round(block.drawnX || 0), availableWidth - lineW)) : Math.round((availableWidth - lineW) / 2));
+    else { lineW = Math.round(availableWidth * (block.widthPct || block.lineLength || 100) / 100); lineH = weight; }   // ★10 DIVIDER — drawnW 없는 JSON 에 widthPct 가 있으면 그것 · 없으면 옛 lineLength
+    const lx = x + (block.dir !== 'vertical' && block.drawnW > 0 ? Math.max(0, Math.min(Math.round(block.drawnX || 0), availableWidth - lineW))
+      : block.widthPct && block.align === 'left' ? 0 : block.widthPct && block.align === 'right' ? availableWidth - lineW : Math.round((availableWidth - lineW) / 2));
     const ly = y + padV;
     const line = run('create_frame', { x: lx, y: ly, width: Math.max(1, lineW), height: Math.max(1, lineH), name: `divider_${block.id || ''}`, parentId });
     if (line) run('set_fill_color', { nodeId: line.id, color: hex(block.color || '#cccccc') });

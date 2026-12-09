@@ -572,6 +572,7 @@ export function growFrameToFitChildren(frameEl) {
   let kid = null, kidH = 0;
   const flush = () => {
     for (const [f, h] of writes) {
+      if (window.isFrameGridHost?.(f)) { f.dataset.height = String(h); window.applyFrameGrid?.(f); continue; }   // 지디 98 다시 — 그리드 호스트 = min-height 꼴
       f.style.height    = `${h}px`;
       f.style.minHeight = `${h}px`;
       f.dataset.height  = String(h);
@@ -674,6 +675,7 @@ export function growGroupToFitChildren(el) {
  * @param {string} alignItems 'flex-start' | 'center' | 'flex-end' */
 export function applyFrameHAlignToChild(child, alignItems) {
   if (!child || !child.classList) return;
+  if (child.parentElement?.dataset?.layout === 'grid') return;   // 그리드 호스트의 칸 — 자리는 track 이 정한다(P2a L13)
   const selfOf   = { 'flex-start': 'flex-start', 'center': 'center', 'flex-end': 'flex-end' };
   const marginOf = { 'flex-start': '0',          'center': '0 auto',  'flex-end': '0' };
   const alignKey = { 'flex-start': 'left',       'center': 'center',   'flex-end': 'right' };

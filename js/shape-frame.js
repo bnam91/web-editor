@@ -36,12 +36,15 @@ export function shapeFrameOf(node) {
 
 /** 블록을 «넣을 프레임» 해석 — 도형 래퍼면 위로 올라가 실제 프레임을, 없으면 null(섹션 레벨). */
 export function resolveInsertFrame(af) {
-  let cur = af || null;
+  /* 레드팀 F4 — 문서에서 떨어진 프레임(넓어진 합치기로 지워진 칸 등)을 붙잡고 있으면 넣은 블럭이 허공으로 간다 ⇒ 떨어졌으면 null(섹션 기본 길) · 넣기 입구 10 자리가 다 이 문을 지남 */
+  let cur = af && af.isConnected !== false ? af : null;
   let guard = 0;
   while (cur && isShapeFrame(cur) && guard++ < 64) {
     cur = cur.parentElement?.closest('.frame-block:not([data-text-frame])') || null;
   }
-  return cur;
+  /* ★그리드 호스트(frame-grid.js)는 칸만 자식으로 받는다 — 호스트에 바로 넣으면 CSS grid 가 «없는 칸»을 만든다 ⇒ 칸으로 내린다. */
+  const _fg = typeof window !== 'undefined' ? window.frameGridInsertTarget : null;
+  return cur && _fg ? _fg(cur) : cur;
 }
 
 /** `X.after(newEl)` 의 X 로 쓸 단위 — shape-block 이면 그 래퍼(래퍼가 .row 직속이면 row). 아니면 el. */

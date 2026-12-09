@@ -50,6 +50,8 @@ export function showAssetProperties(ab) {
        두 곳에 따로 적으면 패널이 여는 순간의 값과 되돌리는 값이 갈라진다. */
   const readW = () => {
     const raw = ab.style.width;
+    /* 미카사 118 ①(샤샤 N88c) — 새 그리드 칸 안 = 칸이 그린 너비(빈 폭·calc 둘 다 칸 꽉) · 88 가드 d06883082 와 같은 바닥(offset 0 = 숨은 칸·접힌 섹션이면 옛 길) */
+    if (!/px$/.test(raw) && ab.offsetWidth > 0 && window.isFrameGridCell?.(ab.parentElement?.closest('.frame-block'))) return Math.round(ab.offsetWidth);
     if (!raw) return 860;
     if (raw.endsWith('%')) return Math.round(parseFloat(raw) * 860 / 100);
     /* calc(100% + Npx) — 풀블리드·스크래치 «넘침» 밴드의 관용구(prop-page.js applyAssetFullBleed,
@@ -418,8 +420,13 @@ export function showAssetProperties(ab) {
         // 일반 프리셋: Logo 해제
         delete ab.dataset.preset;
         setWSliderDisabled(false);
+        /* 0.9.15 88 NEWGRID-CELL-ASSET-PRESET-SAVED-WIDTH-01(샤샤 N88) — 칸 안 에셋은 섹션 padX(음수 마진·calc(100% + 2·padX))를 안 씀:
+           섹션 여백용 꼴이 칸 안에 저장돼 패널 Size ≠ 그려진 크기 → 칸 안 = 빈 폭(칸 안 너비 100%) · 높이 = 아래 frameGridFitAsset(프리셋 비율) */
+        const _inCell = !!window.isFrameGridCell?.(ab.parentElement?.closest('.frame-block'));
 
-        if (ab.dataset.usePadx !== 'false') {
+        if (_inCell) {
+          ab.style.marginLeft = ''; ab.style.marginRight = ''; ab.style.width = '';
+        } else if (ab.dataset.usePadx !== 'false') {
           // 패딩 제외 ON: 토글 핸들러와 동일하게 음수 마진 방식 적용
           const inner = ab.closest('.section-inner');
           const hasPadXOverride = inner?.dataset.paddingX !== '' && inner?.dataset.paddingX !== undefined;
@@ -457,6 +464,10 @@ export function showAssetProperties(ab) {
           applyW(860);
         }
       }
+      window.frameGridFitAsset?.(ab, h / w);   // 현빈 13038 81 — 칸 안 에셋이면 칸 안 너비 × 그 프리셋 비율(칸 밖 = 아무것도 안 함)
+      /* 88 — 패널 Size = 칸 안에 그려진 크기 · 지디 0e6d6d1b0 ②: 숨은 칸·접힌 섹션·lazy 안 그림이면 offset 0 → 높이 0px 저장 막음(C26 덧 ① 같은 구멍) */
+      if (!isLogo && !isA4 && ab.offsetWidth > 0 && ab.offsetHeight > 0 && window.isFrameGridCell?.(ab.parentElement?.closest('.frame-block'))) {
+        wNumber.value = ab.offsetWidth; ab.dataset.baseHeight = ab.offsetHeight; applyH(ab.offsetHeight); }
       window.pushHistory();
       if (hadCollab || isLogoBlock(ab) !== wasLogo) showAssetProperties(ab);   // Collab 절을 «꺼짐»으로 · 124 ⓒ Logo 들고 남 = 절 보임/숨김 다시 그림(있는 갱신 함수)
     });

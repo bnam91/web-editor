@@ -171,6 +171,7 @@ export function duplicateSlideCell(block, src) {
   const c = from.cloneNode(true);
   [c, ...c.querySelectorAll('[id]')].forEach((el) => { el.id = genId(String(el.id).split('_')[0] || 'el'); });
   [c, ...c.querySelectorAll('.selected')].forEach((el) => el.classList.remove('selected'));
+  window.runtimeMarkers?.stripTree?.(c, new Set(['gd-tg-host']));   // 2회차 리뷰 N2 — 살아 있는 칸 사본에 지나감 표식·gd-has-sel 이 따라왔다(공용 helper · gd-tg-host 는 그림 파생 표식이라 남김)
   from.after(c);
   window.rerenderTree?.(c);   // 지디 리뷰 ① — 사본 안 블럭을 새 id 로 다시 그린다(채팅 꼬리·월계 잎 그라데이션 정의가 원본을 가리키지 않게)
   renderSlideBlock(block);

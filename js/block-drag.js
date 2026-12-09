@@ -18,7 +18,12 @@ import {
   placeCaretAtClickPoint,
   bindGraphEdits,
 } from './drag-utils.js';
-import { snapPosition, showGuides, hideGuides } from './smart-guides.js';
+import { snapPosition, showGuides, hideGuides, cellMagnet, CELL_SNAP_SCREEN_PX, markEqualSpans } from './smart-guides.js';
+/* 현빈 13125 칸 자석 — 끄는 동안 문서 dragover(캡처: 칸 드롭존이 막아도 받음)로 붙을 자리·선 · dragend 에 정렬 값 저장 */
+const _cellMagnetOver = (ev) => cellMagnet.over(ev);
+window.cellMagnetResize = (b, d, w, h, alt, apply) => cellMagnet.resizeSnap(b, d, w, h, alt, apply);   // overlay-handles 손잡이 길이 부름(모듈 순환 피함)
+window.hideSmartGuides = hideGuides;
+window.smartGuideMarkEqual = markEqualSpans; window.CELL_SNAP_SCREEN_PX = CELL_SNAP_SCREEN_PX;   // 13145 거터 균등(frame-grid.js)
 /* ★1020t1d — 화면 Δ → «담은 상자의 로컬» Δ. ★조상 프레임의 flip·rotate 를 ★측정으로 되돌린다.
    ★frame-geometry.js 는 「다른 모듈을 import 하지 않는 순수 계산 + 얇은 DOM 어댑터」라 그래프가 안 무거워진다(그 파일 머리말). */
 import { measureLocalBasis, localDeltaFromBasis, localStartFromStyle, anchoredLeftTop, blockRotationDeg } from './frame-geometry.js';
@@ -92,6 +97,8 @@ function _isInsideUnselectedFrame(block) {
   if (!ss) return false;
   // text-frame은 선택 투명 — 클릭 시 바로 text-block 선택
   if (ss.dataset.textFrame === 'true') return false;
+  // 12248 ⓐ 판정 ①(지디 261204) — 프레임 그리드 칸도 투명: 칸 직속 이미지·아이콘 첫 클릭 = 그 블럭(글의 text-frame 예외와 같은 꼴)
+  if (ss.dataset.gridCell === 'true') return false;
   return !(ss.classList.contains('selected') && window._activeFrame === ss);
 }
 
@@ -674,6 +681,10 @@ function bindPlacementDrag(unitEl, block) {
     if (block.classList.contains('editing')) { e.preventDefault(); return; }
     _suppressDragSave();
     dragState.dragSrc = unitEl;
+    /* 현빈 13038 85 — 칸 안 에셋의 «지금 그려진» 크기(놓을 때 칸 밖이면 너비를 이 px 로 굳힘 · dragend) */
+    unitEl._fgCellBox = block.classList.contains('asset-block') && block.closest('[data-grid-cell="true"]') ? { w: block.offsetWidth, seq: window.getHistoryTip?.()?.seq } : null;
+    unitEl._bbgW0 = { w: unitEl.style.width, fromWrap: !!unitEl.parentElement?.closest?.('[data-grid-bbg="1"]') };   // 105 ① — 블럭 배경 틀에 넣었다 끌 때 되돌릴 흐름 폭(frame-grid.js frameGridBlockBgOff)
+    unitEl._f7Seq = block.classList.contains('text-block') && block.parentElement?.dataset?.gridCell === 'true' ? window.getHistoryTip?.()?.seq : undefined;   // 레드팀 F7 — 칸 안 맨 글 끌기 시작
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
     /* C1(2026-10-01) — 에셋이면 «에셋 블럭이다» 표식 타입을 싣는다. 섹션 밖(스크래치 바닥)에 놓으면 스크래치패드가
@@ -685,9 +696,26 @@ function bindPlacementDrag(unitEl, block) {
     document.body.appendChild(ghost);
     e.dataTransfer.setDragImage(ghost, 0, 0);
     setTimeout(() => ghost.remove(), 0);
+    { const _mc = block.parentElement?.closest('[data-grid-cell="true"]') || null;   // 13125 칸 안 글 → 13131 94 칸 안 모든 블럭
+      if (_mc) { cellMagnet.start(block, _mc, e); document.addEventListener('dragover', _cellMagnetOver, true); } }
     requestAnimationFrame(() => unitEl.classList.add('dragging'));
   });
   unitEl.addEventListener('dragend', () => {
+    document.removeEventListener('dragover', _cellMagnetOver, true);
+    /* 13125 — 붙은 정렬 값 저장 · 지디 94 덧(MZ): 끌기(놓기) 이력과 한 칸 = ⌘Z 한 번에 옮김 전 — 끌기 뒤 새 칸이 생겼으면 그 칸을 다시 찍고(85b 와 같은 restampHistoryTop) 없으면 한 칸 쌓음 */
+    if (cellMagnet.end()) { const _t = window.getHistoryTip?.()?.seq; if (!(_t != null && _t !== cellMagnet.startSeq && window.restampHistoryTop?.(_t))) window.pushHistory?.('칸 자석'); }
+    /* 현빈 13038 85(대성 261207 (가)) — 칸 → 칸 밖에 놓였으면 그 순간 그려진 너비를 px 로(높이는 이미 px) · 칸 안 동안 저장값 손 0(C26·T5)
+       너비 저장값이 빈 폭·%·calc(«패딩 제외») 면 칸 밖에선 섹션 폭으로 펴진다 → 굳힘 · 패딩 제외 음수 마진도 걷음(고정 폭엔 뜻 없음) */
+    const _cb = unitEl._fgCellBox; unitEl._fgCellBox = null;
+    if (_cb && block.isConnected && !block.closest('[data-grid-cell="true"]') && !/^\d+(\.\d+)?px$/.test(block.style.width || '') && _cb.w > 0) {
+      block.style.width = _cb.w + 'px'; block.style.marginLeft = ''; block.style.marginRight = '';
+      /* 지디 c48b8183b ①: 놓기 이력은 drop 에서 이미 쌓임(dragend 보다 먼저) → 꼭대기 칸에 px 를 다시 찍음(안 찍으면 ⇧⌘Z 가 칸 밖 860 으로 펴짐) · 끌기 뒤 새 칸이 생겼을 때만 */
+      const tip = window.getHistoryTip?.()?.seq; if (tip != null && tip !== _cb.seq) window.restampHistoryTop?.(tip);
+      window.scheduleAutoSave?.();
+    }
+    /* 레드팀 F7 — 칸 안 맨 글을 칸 밖(흐름)에 놓았으면 글 래퍼로 감쌈 · 놓기 이력이 먼저 쌓였으면 꼭대기 칸 다시 찍음(85b 와 같은 restampHistoryTop) */
+    if (unitEl._f7Seq !== undefined) { const s0 = unitEl._f7Seq; unitEl._f7Seq = undefined;
+      if (window.ensureTextFrame?.(block)) { const t = window.getHistoryTip?.()?.seq; if (!(t != null && t !== s0 && window.restampHistoryTop?.(t))) window.pushHistory?.('글 래퍼'); window.scheduleAutoSave?.(); } }
     _resumeDragSave();
     unitEl.classList.remove('dragging');
     clearDropIndicators();
@@ -3097,14 +3125,14 @@ function bindBlock(block) {
 // bindFrameDropZone 전체를 재호출하면(_subSecBound 리셋) click 등 다른 리스너까지 중복 부착되므로
 // 이 부분만 독립적으로 재호출 가능하게 한다. ss._frameDragBound 가드로 리스너는 1회만 부착.
 function _bindFrameOwnDrag(ss) {
-  ss.setAttribute('draggable', ss.dataset.sldCell === '1' ? 'false' : 'true');   // SLIDE-CELL-AS-FRAME-01 — 슬라이드 칸은 트랙이 자리를 정한다(끌어 빼기 0 · 순서는 패널 ↑↓)
+  ss.setAttribute('draggable', (ss.dataset.sldCell === '1' || ss.dataset.gridCell === 'true') ? 'false' : 'true');   // + 그리드 칸(frame-grid.js) — 칸은 자리다(P2a H1)   // SLIDE-CELL-AS-FRAME-01 — 슬라이드 칸은 트랙이 자리를 정한다(끌어 빼기 0 · 순서는 패널 ↑↓)
   if (ss._frameDragBound) return;
   ss._frameDragBound = true;
   ss.addEventListener('dragstart', e => {
     // 자식 블록이 시작한 드래그가 버블링된 경우 — 이 핸들러는 프레임 자체 드래그만 처리
     // (preventDefault나 dragSrc 덮어쓰기로 자식 드래그를 깨뜨리면 안 됨)
     if (e.target !== ss) return;
-    if (ss.dataset.sldCell === '1') { e.preventDefault(); return; }   // 슬라이드 칸 — 칸 자체 끌기 0(press-end 가 draggable 을 되켜도 여기서 막는다)
+    if (ss.dataset.sldCell === '1' || ss.dataset.gridCell === 'true') { e.preventDefault(); return; }   // + 그리드 칸(P2a H1)   // 슬라이드 칸 — 칸 자체 끌기 0(press-end 가 draggable 을 되켜도 여기서 막는다)
     // 선택된 프레임이 아니면 드래그 취소
     if (!ss.classList.contains('selected') && ss._gapSurfacePress) _pickFrameOnPress(ss);   // 면으로 친 gap 에서 시작한 끌기 — 누를 때 안 골랐으니 여기서 고른다
     if (!ss.classList.contains('selected')) { e.preventDefault(); return; }
@@ -3120,7 +3148,10 @@ function _bindFrameOwnDrag(ss) {
     setTimeout(() => ghost.remove(), 0);
     requestAnimationFrame(() => ss.classList.add('dragging'));
   });
-  ss.addEventListener('dragend', () => {
+  ss.addEventListener('dragend', (e) => {
+    // P1.5 ⑴ — dragstart 와 같은 자: 프레임 «자체» 끌기만. 자식 블럭 끌기의 dragend 가 조상 프레임마다 올라와
+    //   buildLayerPanel 을 그 수만큼 돌렸다(그리드 칸 → 호스트 = 2번 · 인텔 trace 90+83ms). 자식 정리는 블럭 dragend·document 캡처가 한다.
+    if (e.target !== ss) return;
     _resumeDragSave();
     ss.classList.remove('dragging');
     clearDropIndicators();
@@ -3138,6 +3169,17 @@ function _pickFrameOnPress(ss) {
   window._activeFrame = ss;
   window.highlightBlock?.(ss, ss._layerItem);
   window.showFrameProperties?.(ss);
+  ss._pressPicked = true;   // 같은 누름의 click 이 «이미 고른 그대로»인지 본다(아래 click 의 _samePick)
+}
+/** 이 누름이 _pickFrameOnPress 로 고른 «그대로»인가 — 캔버스 .selected 가 이 프레임·그 섹션 둘뿐이고 편집 중인 것이 없다.
+ *  (deselectAll 의 곁일 — 글 편집 확정·pushHistory·다중 고름·들어간 프레임·손잡이·패널 — 은 그 누름에서 이미 돌았다) */
+function _samePick(ss, parentSec) {
+  if (!ss._pressPicked || !ss.classList.contains('selected')) return false;
+  const canvas = document.getElementById('canvas');
+  if (!canvas || canvas.querySelector('.editing, .multi-selected')) return false;
+  const sel = canvas.querySelectorAll('.selected');
+  const want = parentSec ? 2 : 1;
+  return sel.length === want && [...sel].every((el) => el === ss || el === parentSec);
 }
 
 /* 흐름 프레임의 «드롭 자리»(dragover·dragleave·drop). */
@@ -3149,6 +3191,22 @@ function _bindFrameFlowDrop(ss) {
   let _rafId = null;
 
   const _placeIndicator = (clientX, clientY) => {
+    /* ★P1.5 끌기 성능(GRID-FRAME-MODE-P15-01) — 표시선이 «이미 그 자리»면 DOM 을 안 만진다.
+       옛 판은 rAF 마다 표시선을 떼고 다시 꽂았다(+ ss-drag-over 떼고 붙이기). 바뀜 하나하나가 조상들의 :has() 규칙을 다시 재게 해
+       칸이 많은 프레임(그리드 8×8·칸당 10)에서 재계산 한 번에 요소 ≈6,000 · 끌기 p95 2~4배(추적 tests/measure/frame-grid-perf/drag-invalidation).
+       ⛔G19(그리드 밑 자리)가 있을 수 있는 프레임(안에 .grid-block)은 종전 길 — 그 판정은 매번 다시 해야 한다. */
+    if (ss.dataset.freeLayout !== 'true' && !inner.querySelector('.grid-block')) {
+      const inds = document.querySelectorAll('.drop-indicator');
+      if (inds.length === 1 && inds[0].parentElement === inner) {
+        const after = getDragAfterElement(inner, clientY) || null;
+        let nx = inds[0].nextElementSibling;
+        while (nx && (nx === dragState.dragSrc || nx.classList.contains('sp2c-insert-indicator'))) nx = nx.nextElementSibling;
+        if (nx === after) {
+          document.querySelectorAll('.ss-drag-over').forEach(el => { if (el !== ss) el.classList.remove('ss-drag-over'); });
+          return;
+        }
+      }
+    }
     clearDropIndicators();
     /* G19 — 그리드 «밑» 자리(사각형 판정)면 표시선을 그 그릇 안에 그렸다(js/grid-children.js). */
     if (window.gridChildDragOver?.(inner, clientX, clientY, dragState.dragSrc)) return;
@@ -3178,6 +3236,8 @@ function _bindFrameFlowDrop(ss) {
     if (!dragState.dragSrc) return;
     if (_handOffDeeper(e)) return;
     if (isShapeFrame()) return; // shape frame은 외부 블록 수신 차단
+    /* ★그리드 호스트(frame-grid.js) — 칸 «사이»(간격)는 받는 자리가 아니다(호스트에 넣으면 없는 칸이 생긴다). 칸 위는 위 _handOffDeeper 가 칸에 넘긴다. */
+    if (ss.dataset.layout === 'grid') { e.stopPropagation(); clearDropIndicators(); return; }
     e.preventDefault();
     e.stopPropagation();
     e.dataTransfer.dropEffect = 'move';
@@ -3186,9 +3246,8 @@ function _bindFrameFlowDrop(ss) {
     _rafId = requestAnimationFrame(() => {
       _rafId = null;
       if (!dragState.dragSrc) return;
-      clearDropIndicators();
-      _placeIndicator(clientX, clientY);
-      ss.classList.add('ss-drag-over');   // 표시선 «뒤»에 붙인다 — _placeIndicator 의 clearDropIndicators 가 테두리까지 지웠다(t2-09)
+      _placeIndicator(clientX, clientY);   // ★P1.5 — 앞의 clearDropIndicators 를 뗐다: _placeIndicator 가 «자리가 바뀔 때만» 스스로 지운다
+      ss.classList.add('ss-drag-over');   // 표시선 «뒤»에 붙인다 — _placeIndicator 의 clearDropIndicators 가 테두리까지 지웠다(t2-09) · 이미 있으면 바뀜 0
     });
   });
 
@@ -3306,8 +3365,8 @@ function _bindFrameFlowDrop(ss) {
         }, 0);
         if (nextY > 0) nextY += 16;
         blocks.forEach(block => {
+          inner.appendChild(block);   // ★28 — 붙인 «뒤» 잰다(makeAbsolute 가 offsetWidth 를 px 로 굳힘). 앞에서 재면 옛 칸 row 안 폭이 박혔다(실앱: 칸 358 → F 안 표 358px) · 단일 블럭 갈래와 같은 차례
           makeAbsolute(block, 0, nextY);
-          inner.appendChild(block);
           nextY += (block.offsetHeight || 60) + 16;
         });
         // ★365 — 옮긴 것이 없거나 명부 밖 알맹이가 남았으면 row 를 지우지 않는다(제자리). 지우면 저장본에서도 사라진다.
@@ -3394,12 +3453,15 @@ function _bindFrameFlowDrop(ss) {
     // dragging 클래스 고착 방지
     src?.classList.remove('dragging', 'section-dragging', 'layer-dragging');
     clearDropIndicators();
-    window.buildLayerPanel();
+    /* P1.5 ㉯ — 옛 부모·새 부모 프레임 줄만 갈아 끼움(섹션 밖에서 왔으면 통째 · layer-panel.js refreshLayerFrames). */
+    const _fromFrame = _fromKids?.isConnected ? _fromKids.closest('.frame-block') : null;
+    if (_fromFrame && window.refreshLayerFrames) window.refreshLayerFrames([_fromFrame, ss]); else window.buildLayerPanel();
     dragState.dragSrc = null;
   };
   /* 66행 — 레이어 패널 넣기 입구: 캔버스와 같은 받기 몸. before = 그 앞에 넣을 직계 자식(없으면 끝) · 거절이면 false(DOM·기록 손 0) */
   ss._acceptIntoFrame = (src, before) => {
     if (!src || src === ss || src.contains(ss) || isShapeFrame()) return false;
+    if (ss.dataset.layout === 'grid' || window.isFrameGridCell?.(src)) return false;   // C7c merge · 9470 — 그리드 호스트는 칸만 받고(캔버스 drop 과 같은 막음) · 칸은 제 그리드 밖으로 안 나감(13249 ⑦ 과 같은 규약)
     clearDropIndicators();
     if (ss.dataset.freeLayout !== 'true') {
       const ind = document.createElement('div');
@@ -3421,6 +3483,7 @@ function _bindFrameFlowDrop(ss) {
   };
   inner.addEventListener('drop', e => {
     if (dragState.dragSrc && _handOffDeeper(e)) return;
+    if (ss.dataset.layout === 'grid') { e.stopPropagation(); return; }   // ★그리드 호스트 — 위 dragover 와 같은 까닭(9470 · C7c merge 로 옮겨 심음)
     e.preventDefault();
     e.stopPropagation();
     if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
@@ -3445,11 +3508,13 @@ function _frameUnderPointer(x, y, dragEl, section, keepAncestors = false) {
   /* keepAncestors — 부모 «밖»에서 놓을 자리를 찾을 때만: 지금 부모 프레임은 빼되 그 위 조상(할아버지 R 등)은 받는 자리로 둔다.
      ★296(미카사 26판 · 지디) — 옛: 조상을 통째로 빼서 R › B › 원 의 원을 R 빈 자리에 놓으면 받는 자리 0 → 섹션 흐름 맨 위로 빠지고 R 이 밀렸다. */
   const own = keepAncestors ? dragEl.parentElement?.closest('.frame-block') : null;
-  return [...section.querySelectorAll('.frame-block:not([data-text-frame])')].reverse().find((f) => {
+  const f = [...section.querySelectorAll('.frame-block:not([data-text-frame])')].reverse().find((f) => {
     if ((f.contains(dragEl) && (!keepAncestors || f === own)) || dragEl.contains(f) || f.dataset.overlayBlock === 'true' || f.closest('[data-group="true"]') || _isShapeFrameEl(f)) return false;
     const r = f.getBoundingClientRect();
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   }) || null;
+  /* ★그리드 호스트(frame-grid.js) — 가장 깊은 것이 호스트 = 칸 «사이» 간격이다. 놓을 자리가 아니다(칸 위면 칸이 더 깊어 먼저 잡힌다). */
+  return f && f.dataset.layout === 'grid' ? null : f;
 }
 
 /* 커서 아래 «놓을» 다른 프레임 — 부모 밖이면 어느 프레임이든, 부모 «안»이면 그 부모 안의 프레임(형제·형제의 자손)만. 없으면 null = 제자리.
@@ -3556,6 +3621,104 @@ function _frameIsSeeThrough(ss) {
   return p.a === 0 || (p.a === 1 && p.rgb === '255,255,255');
 }
 if (typeof window !== 'undefined') window._frameIsSeeThrough = _frameIsSeeThrough;
+/* P1.5 ⑶ — 포인터가 칸으로 들어오면 호스트·칸 «조상마다» mouseenter 가 온다. 사건마다 읽기(getComputedStyle)→쓰기(class·레이어 배경)를 하면
+   다음 읽기가 스타일을 다시 잰다(인텔 S8 강제 3회 · 요소 12k). ⇒ 한 프레임에 모아 «읽기 전부 → 쓰기 전부». 판정은 여전히 live(그 프레임의 값). */
+const _hoverQ = new Set(); let _hoverRaf = 0;
+function _queueFrameHover(ss) {
+  _hoverQ.add(ss);
+  if (_hoverRaf) return;
+  _hoverRaf = requestAnimationFrame(() => {
+    _hoverRaf = 0;
+    const list = [..._hoverQ].filter((f) => f.isConnected); _hoverQ.clear();
+    const see = list.map(_frameIsSeeThrough);
+    list.forEach((f, i) => {
+      f.classList.toggle('frame-see-through', see[i]);   // t2-07 — 지나갈 때 아웃라인(css .frame-see-through:hover)
+      if (f._layerItem && !f._layerItem.classList.contains('active')) f._layerItem.style.background = 'var(--ui-bg-card)';
+    });
+  });
+}
+
+/* P1.5 ㉮(261125) — «지나감 대상» 런타임 표식. CSS 의 :has(…:hover) 넷(editor-blocks.css 프레임 아웃라인·글자 감싸개 · editor-canvas.css 스크래치 손잡이·섹션 칠)은
+   hover 가 옮길 때마다 :has 무효화로 그리드 호스트 서브트리를 통째 다시 쟀다(인텔 S8 드롭 뒤 3274 요소 ×2 → 넷 걷으면 712 ×1).
+   ⇒ 포인터 아래 요소(= :hover 사슬의 맨 끝)를 한 프레임에 한 번 보고, 대상에만 좁은 클래스를 단다. 고름·투명 판정은 CSS 가 그대로 본다.
+     gd-hov-frame  맨 안쪽 비글자 프레임(옛 :hover:not(:has(.frame-block…:hover)))  · gd-hov-tbwrap 지나가는 글자 블럭을 품은 .row·글자 프레임
+     gd-hov-sec    hitzone 을 지나가는 섹션 · gd-hov  지나가는 #canvas-scaler 직계 스크래치 장
+   저장·히스토리에선 section-serialize RUNTIME_MARKER_CLS 가 벗긴다. */
+const HOV_CLS = ['gd-hov-frame', 'gd-hov-tbwrap', 'gd-hov-sec', 'gd-hov'];
+let _hovTarget = null, _hovRaf2 = 0;
+const _hovOn = new Map(HOV_CLS.map((c) => [c, []]));
+function _hovSwap(cls, next) {
+  const prev = _hovOn.get(cls);
+  prev.forEach((el) => { if (!next.includes(el)) el.classList.remove(cls); });
+  next.forEach((el) => { if (!el.classList.contains(cls)) el.classList.add(cls); });
+  _hovOn.set(cls, next);
+}
+function _hovApply() {
+  _hovRaf2 = 0;
+  const t = _hovTarget && _hovTarget.isConnected ? (_hovTarget.nodeType === 1 ? _hovTarget : _hovTarget.parentElement) : null;
+  const fr = t?.closest('.frame-block:not([data-text-frame])');
+  _hovSwap('gd-hov-frame', fr ? [fr] : []);
+  const wraps = [];
+  for (let p = t?.closest('.text-block')?.parentElement; p; p = p.parentElement) if (p.matches('.row, .frame-block[data-text-frame="true"]')) wraps.push(p);
+  _hovSwap('gd-hov-tbwrap', wraps);
+  const sec = t?.closest('.section-hitzone')?.closest('.section-block');
+  _hovSwap('gd-hov-sec', sec ? [sec] : []);
+  const si = t?.closest('.scratch-item');
+  _hovSwap('gd-hov', si && si.parentElement?.id === 'canvas-scaler' ? [si] : []);
+}
+function _hovQueue(t) { _hovTarget = t; if (!_hovRaf2) _hovRaf2 = requestAnimationFrame(_hovApply); }
+
+/* P1.5 ⓗ(261125) — «:has 비주어 자리» 표식. CSS 에 `X:has(…) Y` 꼴(:has 겹 뒤에 조합자)이 하나라도 있으면 크로미움이 :has 무효화를
+   «닻 서브트리 통째»로 쓴다 — 드롭의 DOM 옮김마다 그리드 호스트 서브트리 3274 요소(인텔 S8 · 14 다 걷으면 712). 다시 쓰기:
+     gd-has-sel   .selected 를 품은 .frame-block 조상 전부(옛 .frame-block:not(:has(.selected)) * 덮개 — 현빈 B안 «자손 선택 = 진입»)
+     gd-tfc-sel   #canvas-area — 고른 글상자에 자유변형 모서리(data-tf-corners)가 있음(옛 #canvas-area:has(.text-block.selected[data-tf-corners]) …)
+     gd-scr-sel · gd-scr-multi · gd-scr-slice · gd-scr-hovsel  #canvas-scaler — 직계 스크래치 장 고름 ≥1 · ≥2 · 잘라내기 모드 · 고른 장 지나감
+   MutationObserver 한 문(#canvas-area · class·data-tf-corners·childList) — 뜻 있는 낱말이 바뀐 기록에만 다시 셈(지나감·끌기 표식은 거름). */
+const _HM_TOK = new Set(['selected', 'scratch-selected', 'scratch-slice-mode', 'gd-hov']);
+const _hmOn = [];
+function _hmRelevant(recs) {
+  for (const r of recs) {
+    if (r.type === 'childList') { if ([...r.addedNodes, ...r.removedNodes].some((n) => n.nodeType === 1)) return true; continue; }
+    if (r.attributeName === 'data-tf-corners') return true;
+    const was = new Set((r.oldValue || '').split(/\s+/)), now = r.target.classList;
+    for (const t of _HM_TOK) if (was.has(t) !== now.contains(t)) return true;
+  }
+  return false;
+}
+function _hmApply() {
+  const area = document.getElementById('canvas-area'), scaler = document.getElementById('canvas-scaler');
+  if (!area) return;
+  const next = new Set();
+  /* 현빈 13133 97 — 고른 일반 프레임 «자신»도 표식(덮개 풂 = 둘째 단일 클릭이 안 블럭 · 중첩은 안쪽 프레임 덮개가 한 겹씩) · 그리드 호스트·글 감싸개는 손 0 */
+  area.querySelectorAll('.frame-block.selected:not([data-layout="grid"]):not([data-text-frame])').forEach((f) => next.add(f));
+  area.querySelectorAll('.selected').forEach((s) => { for (let p = s.parentElement?.closest('.frame-block'); p; p = p.parentElement?.closest('.frame-block')) { if (next.has(p)) break; next.add(p); } });
+  _hmOn.forEach((el) => { if (!next.has(el)) el.classList.remove('gd-has-sel'); });
+  next.forEach((el) => { if (!el.classList.contains('gd-has-sel')) el.classList.add('gd-has-sel'); });
+  _hmOn.length = 0; _hmOn.push(...next);
+  const tog = (el, c, on) => { if (el && el.classList.contains(c) !== on) el.classList.toggle(c, on); };
+  tog(area, 'gd-tfc-sel', !!area.querySelector('.text-block.selected[data-tf-corners]'));
+  if (scaler) {
+    const sel = scaler.querySelectorAll(':scope > .scratch-item.scratch-selected');
+    tog(scaler, 'gd-scr-sel', sel.length >= 1);
+    tog(scaler, 'gd-scr-multi', sel.length >= 2);
+    tog(scaler, 'gd-scr-slice', !!scaler.querySelector(':scope > .scratch-item.scratch-slice-mode'));
+    tog(scaler, 'gd-scr-hovsel', [...sel].some((s) => s.classList.contains('gd-hov')));
+  }
+}
+function _installHasMarks() {
+  const area = document.getElementById('canvas-area');
+  if (!area || area._hmMo) return;
+  _hmApply();
+  area._hmMo = new MutationObserver((recs) => { if (_hmRelevant(recs)) _hmApply(); });
+  area._hmMo.observe(area, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'data-tf-corners'], attributeOldValue: true });
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _installHasMarks); else _installHasMarks();
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('mouseover', (e) => _hovQueue(e.target), true);
+  document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) _hovQueue(null); }, true);   // 창 밖으로
+}
 
 /* SLIDE-CELL-AS-FRAME-01 — 슬라이드 칸(data-sld-cell)을 고르면 프레임 패널(px 폭·높이·오버레이·⌘G 단추) 대신 «슬라이드 패널 + 그 칸» · 프레임 px 손잡이 0.
    칸 크기는 트랙(패널 %)이 정한다 — 프레임 손잡이·패널이 px 를 박으면 트랙 배치를 깬다. 칸이면 true. */
@@ -3586,6 +3749,22 @@ function bindFrameDropZone(ss) {
   // ── 공통 click 핸들러 (modifier 다중선택 지원) ──
   // absolute 셀로 바인딩됐다가 flow로 변환된 frame도 click이 동작하도록 항상 바인딩
   ss.addEventListener('click', e => {
+    /* 12248 ⓐ 판정 ②A(지디 261204 · Figma) — 고른 그리드 호스트의 덮개 위 «클릭»(끌기 아님)은 그 자리 칸·칸 안 블럭으로 내려간다.
+       덮개(css/editor-blocks.css 그리드 «골랐을 때만» 덮개)는 그대로 ⇒ 누르고 끌면 여전히 그리드째(webflow-select W10) · 틈은 호스트 그대로.
+       내려가기 = 덮개를 잠깐 걷고 그 점 맨 위 요소를 재서 그 요소의 클릭 길(칸 = 이 함수 · 블럭 = bindBlock)에 같은 클릭을 넘긴다. */
+    /* «누르기 전에» 이미 고른 그리드만 — 이 누름이 고른 것(_pressPicked · 안 고른 호스트 첫 클릭)은 옛 길 그대로(덮개 걷기 = 호스트 통째 재계산 둘 · frame-host-select-recalc H1) */
+    /* 현빈 13133 97(B안 261107 뒤집음 · 샤샤 809ea3424) — 새 그리드 첫 클릭 규칙과 같게: 일반 프레임도 «누르기 전에 고른» 프레임 덮개 위 클릭 = 그 점 맨 위 자식으로 내려감(둘째 단일 클릭 = 안 블럭 · 중첩은 한 겹씩)
+       도형 프레임은 손 0(도형 = 그 자체) · 덮개 CSS(css/editor-blocks.css 322 «진입해야 풀림»)는 그대로 = 누르고 끌면 프레임째 */
+    const _gridHost = ss.dataset.layout === 'grid';
+    if (e.target === ss && (_gridHost || !isShapeFrame()) && ss.classList.contains('selected') && !ss._pressPicked && ss._selAtPress !== false && !(e.metaKey || e.ctrlKey || e.shiftKey)) {   // 9470 ① — _selAtPress = 누르기 전 고름(frame-grid.js _onCellPickPress · 합성 click 은 undefined = 옛대로)
+      ss.classList.add('frame-entered'); const t = document.elementFromPoint(e.clientX, e.clientY); ss.classList.remove('frame-entered');
+      if (t && t !== ss && ss.contains(t) && (!_gridHost || t.closest('[data-grid-cell]'))) {
+        e.stopImmediatePropagation();   // 같은 호스트에 걸린 뒤 click 리스너(프레임 고르기)가 다시 호스트를 고르지 않게
+        e.preventDefault();
+        t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, button: 0, detail: e.detail }));
+        return;
+      }
+    }
     // 내부 자식 블록 click은 자식 핸들러가 처리
     // FIX(T5): .mockup-block 누락 — 프레임 안 mockup 클릭 시 자식 핸들러로 위임 안 되고
     // 프레임이 선택돼버려 mockup 선택/드래그 흐름이 깨지는 문제 수정
@@ -3598,14 +3777,21 @@ function bindFrameDropZone(ss) {
     const parentSec = ss.closest('.section-block');
     if (e.metaKey || e.ctrlKey || e.shiftKey) { window.toggleBlockSelect?.(ss, parentSec); return; }
     // 일반 click — 단일 선택
-    window.deselectAll?.();
-    if (parentSec) {
-      parentSec.classList.add('selected');
-      window.syncLayerActive?.(parentSec);
+    /* P1.5 호스트 고르기(지디 261125 · 태양 trace): 같은 누름의 pointerdown 이 _pickFrameOnPress 로 «이미 이 상태»를 만들었으면
+       deselectAll(고른 selected 를 벗김 → 그 끝 showPageProperties 가 «안 고른 상태»를 강제 계산) → 같은 selected 다시 쓰기 → highlightBlock 읽기를 건너뛴다
+       = 큰 그리드 호스트(S8 3300 요소) 통째 재계산 셋 → 하나. 상태·패널·손잡이·앵커는 옛 길과 같다(아래 줄은 그대로 돈다). */
+    const _same = _samePick(ss, parentSec);
+    ss._pressPicked = false;
+    if (!_same) {
+      window.deselectAll?.();
+      if (parentSec) {
+        parentSec.classList.add('selected');
+        window.syncLayerActive?.(parentSec);
+      }
+      ss.classList.add('selected');
     }
-    ss.classList.add('selected');
     window._activeFrame = ss;   // ★슬라이드 칸도 같다 — 고른 칸 = 들어간 칸(추가 메뉴·라이브러리·스크래치가 _insertToFlowFrame 로 이 칸 안에 넣는다)
-    window.highlightBlock?.(ss, ss._layerItem);
+    if (!_same) window.highlightBlock?.(ss, ss._layerItem);
     window.setBlockAnchor?.(ss);
     if (_pickSlideCell(ss)) return;
     window.showFrameProperties?.(ss);
@@ -3902,6 +4088,7 @@ function bindFrameDropZone(ss) {
   // FIX(T5): .mockup-block 누락 시 mockup pointerdown → deselectAll 후 frame 재선택되어
   // 직후 mousedown drag 핸들러의 selected 체크에 걸려 드래그 시작이 막힘 (asset 등 다른 블록은 정상)
   ss.addEventListener('pointerdown', e => {
+    ss._pressPicked = false;   // 누름마다 새로 — 아래 _pickFrameOnPress 가 골랐을 때만 참
     /* 손으로 적은 목록이 chat·coupon·quote·radial·laurel·qa 를 빠뜨려, 프레임 안 그 블럭을 끌면 그릇 프레임의 HTML5 끌기가 시작됐다
        (FREE-FRAME-BLOCK-DRAG-GRABS-CONTAINER-01 · 앞서 I4-F1 의 .icon-block · FIX(T5) 의 .mockup-block 도 같은 병). ⛔다시 손으로 적지 마라 — 정본에서 읽는다. 시험: tests/dom/frame-block-drag-container.dom.spec.js */
     const isInnerBlock = e.target.closest(window.SECTION_BLOCK_TYPE_SEL);
@@ -3957,13 +4144,10 @@ function bindFrameDropZone(ss) {
   });
 
   // 프레임 자체 hover → 레이어 패널 하이라이트
-  ss.addEventListener('mouseenter', () => {
-    ss.classList.toggle('frame-see-through', _frameIsSeeThrough(ss));   // t2-07 — 지나갈 때 아웃라인(css .frame-see-through:hover) · 판정은 매번 live
-    if (ss._layerItem && !ss._layerItem.classList.contains('active'))
-      ss._layerItem.style.background = 'var(--ui-bg-card)';
-  });
+  ss.addEventListener('mouseenter', () => _queueFrameHover(ss));   // t2-07 지나감 판정 + 레이어 하이라이트 — 한 프레임에 묶어서(아래)
   ss.addEventListener('mouseleave', e => {
     if (ss.contains(e.relatedTarget)) return; // ss 내부로 이동 시 유지
+    _hoverQ.delete(ss);   // 아직 안 칠한 지나감은 버린다(P1.5 ⑶ 한 프레임 묶음)
     if (ss._layerItem && !ss._layerItem.classList.contains('active'))
       ss._layerItem.style.background = '';
   });
@@ -4002,6 +4186,7 @@ export function selectShapeBlock(block) {
   window.highlightBlock?.(block, layerItem);
   window.setBlockAnchor?.(block);
   window.showShapeProperties?.(block);
+  window.frameGridHandlesForInner?.(document.getElementById('ss-handles-overlay'), ss || block);   // 12895 ② 칸 안 도형도 그 그리드 손잡이 유지(이 길은 showHandlesFor 를 안 탄다 · 지혜맥 전 인텔 S2)
   return true;
 }
 if (typeof window !== 'undefined') window.selectShapeBlock = selectShapeBlock;

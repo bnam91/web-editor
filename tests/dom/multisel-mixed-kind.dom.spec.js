@@ -311,6 +311,7 @@ async function runLayerClick(page, body, which, mods) {
       ssEl, sec: document.getElementById('sec1'),
       wrapper: document.createElement('div'), header: document.createElement('div'),
       _isShapeFrameEl: () => false,
+      _scrollCanvasToBlock: () => {},   // 91 ad227909d — layer-panel-items.js 모듈 함수(블럭 줄·프레임 줄 클릭이 부름) · 배선 scope 빈 함수(wiring-scope-names W1)
       group: document.createElement('div'),
       // 295: 레이어 줄 보조키는 _rowPick 한 자리(⌘ = 넣고 빼기 · ⇧ = 범위 · 현빈 11505) — 보조키면 처리하고 true
       _rowPick: (ev, unit) => { if (!(ev.shiftKey || ev.metaKey || ev.ctrlKey)) return false; calls.push((ev.shiftKey ? 'pick-shift' : 'pick-meta') + (unit === ssEl ? '' : ':다른 단위')); return true; },

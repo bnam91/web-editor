@@ -269,6 +269,33 @@
   outline-offset: calc(-1 * var(--sel-outline-w));
   cursor: grab;
 }
+/* 그리드 여러 칸 고름(P2 D3) — 고른 칸과 같은 외곽선 */
+.frame-block[data-grid-cell].fg-cell-selected {
+  outline: var(--sel-outline-w) solid var(--sel-color);
+  outline-offset: calc(-1 * var(--sel-outline-w));
+}
+/* 12690(현빈 · 지디) — 그리드 호스트를 고른 동안 칸마다 경계 점선 = 옛 그리드 칸 경계(#canvas .grid-block.selected > .grd-inner > .grd-cell) 꼴 그대로
+   (--sel-outline-w dashed --sel-color-hover · offset 안쪽 · 블럭 실선보다 한 단계 약하게) · 고른 칸(.fg-cell-selected · .selected)은 제 실선 · #canvas 스코프 = 내보내기 클론 밖 */
+#canvas .frame-block[data-layout="grid"].selected > .frame-block[data-grid-cell]:not(.fg-cell-selected):not(.selected) {
+  outline: var(--sel-outline-w) dashed var(--sel-color-hover);
+  outline-offset: calc(-1 * var(--sel-outline-w));
+}
+/* GRID-FRAME-CELL-ASSET-BLEED-01(현빈 261125 실측) — «패딩 제외(꽉 채움)» 에셋의 음수 마진 + calc(100% + 2·padX)(block-factory.js applyExcludePadX)는
+   «섹션» 여백을 먹는 값이다. 칸 안에선 칸 밖 섹션 여백까지 좌우로 넘쳤다 ⇒ 칸 안에서만 마진 0 · 칸 폭을 넘지 않게. 저장값(인라인)은 그대로 — 칸에서 빼면 원래 꽉 채움으로. */
+.frame-block[data-grid-cell] .asset-block {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  max-width: 100%;   /* 현빈 13194(지디 96 정리) — 칸 장치 그대로 = 옛 문서 손 0 · 528369f59 «calc 꼴에만» 을 판에서 뺌(되돌림 커밋 아닌 원래 줄 다시 씀) */
+}
+/* GRID-FRAME-CELL-SHAPE-OVERFLOW-01(현빈 261125 실측) — 칸보다 넓은 도형(래퍼 프레임 고정 px)이 칸을 넘쳤다 ⇒ 칸 «바로 아래» 도형 래퍼만 칸 폭에 맞춰 줄이고
+   비율은 래퍼 저장값(data-width/data-height)으로 지킨다. 저장값 무변 — 칸에서 빼면 원래 크기. :has 는 «주어 자리 · 칸 직계»만(P1.5 ⓗ 가 걷은 «:has 뒤 자손 조합자» 꼴 아님). */
+.frame-block[data-grid-cell] > .frame-block:has(> .shape-block)[data-width][data-height] {
+  min-width: 0 !important;   /* 실앱 실측: 래퍼 인라인 max-width:none · min 값이 칸 폭 맞춤을 이겼다(270 > 칸 161) */
+  min-height: 0 !important;  /* 인라인 min-height(도형 래퍼 기본 200) 가 aspect-ratio 높이를 이겨 비율이 1.79 로 깨졌다 */
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: attr(data-width type(<number>)) / attr(data-height type(<number>));
+}
 /* banner-preset 외곽도 통일 토큰 사용 (다른 component blocks와 일관) */
 .frame-block[data-banner-preset].selected {
   outline: var(--sel-outline-w) solid var(--sel-color);
@@ -285,7 +312,9 @@
 /* t2-07(현빈 261112 Q9) — 배경이 안 보이는(투명·순백) 프레임은 지나갈 때 경계 아웃라인(Figma식). 클릭 규칙 무변.
    ★«맨 안쪽» 지나가는 프레임만 — 안에서 다른 프레임이 :hover 면 바깥은 안 긋는다(덮개 아래 자식은 pointer-events:none 이라 :hover 가 안 선다 = 클릭이 고를 그 프레임).
    표식 .frame-see-through 은 js/block-drag.js _frameIsSeeThrough 가 mouseenter 때 단다. */
-.frame-block.frame-see-through:not([data-text-frame]):not(.selected):hover:not(:has(.frame-block:not([data-text-frame]):hover)) {
+/* P1.5 ㉮ — :has(…:hover) 대신 JS 가 다는 «지나감 대상» 표식(js/block-drag.js _hovApply) — hover 옮김마다 호스트 서브트리 통째 재계산이 났다. ⛔:has(…:hover) 로 되돌리지 마라. */
+/* 특이도 = 옛 규칙과 같게(0,8,0) — 옛 :not(:has(…)) 몫(3)을 같은 클래스 세 번으로 */
+.frame-block.frame-see-through.gd-hov-frame.gd-hov-frame.gd-hov-frame:not([data-text-frame]):not(.selected):hover {
   outline: var(--sel-outline-w) solid var(--sel-color);
   outline-offset: calc(-1 * var(--sel-outline-w));
 }
@@ -300,9 +329,28 @@
    ⇒ 프레임을 한 번 골라도 자식 자리 누름은 프레임으로 간다(끌면 프레임째). 정의 원문 handoff ORDER-frame-dblclick-focus §1. */
 /* SLIDE-CELL-CHILD-SELECT-OUTLINE-01(현빈 피드백 3 ③) — 펼친 슬라이드의 칸은 «진입한» 것으로 본다(펼침이 이미 두 번 누름 · 칸마다 또 두 번 = 세 겹) ⇒ 칸 안 블럭 한 번 누름 = 그 블럭.
    접힌 칸은 위 .slide-block:not(.sld-unfold) .sld-cell 규칙이 그대로 막는다. */
-.frame-block:not(.frame-entered):not([data-text-frame]):not(:has(.selected)):not(.slide-block.sld-unfold .sld-cell) *:not(.shape-block):not(.shape-handle) {
+/* ★그리드 칸(프레임 그리드 모듈의 칸 프레임)은 덮개를 «자기» 몫으로 안 갖는다 — 덮개는 그리드 호스트 하나가 진다(GRID-FRAME-MODE-P15-01 · 지디 GO 261124).
+   까닭 둘: ⑴ 클릭 깊이 = 옛 그리드(블럭 한 번 → 줄 한 번)와 같게 «호스트 → 칸 안 블럭» 두 겹(칸을 한 겹 더 거치지 않는다)
+           ⑵ 끄는 동안 칸 안 바뀜마다 칸마다의 이 규칙(고른 자손 여부 + 그 아래 모든 자손 다시 맞춤)을 재지 않는다 — 추적 = 지디 handoff P15 끌기 추적 문서(261124)
+   ⛔여기 선택자 꼴을 적지 마라(이 파일을 정규식으로 훑는 검사가 있다 — 맨 위 프레임 규칙 머리 주석). ★머지 전 전수 대상(파급 큰 변경 ②). */
+/* P1.5 ⓗ — :has 를 «맨 오른쪽(주어) 겹»에만(또는 JS 표식 js/block-drag.js _hmApply). `X:has(…) Y` 꼴 하나가 문서의 :has 무효화를 «닻 서브트리 통째»로 만든다 — 다시 쓰지 마라(tests/unit/css-has-subject-only 가 막는다). */
+/* 9470 ①(현빈 12784 실앱 새 판정 · 지디 261207) — 프레임 그리드 호스트도 다른 프레임처럼 늘 덮개: 첫 클릭 = 그리드 전체(옛 그리드 프레임처럼) · 칸 안 = 두 번째 클릭(block-drag.js 12248 ⓐ ②A 길) 또는 더블클릭(drag-utils.js R1)
+   ~~12248 ⓐ(지디 261203) «안 골랐으면 칸·칸 안 블럭이 한 번 클릭에 맞는다» — :not([data-layout="grid"]:not(.selected)) 절~~ 뒤집음 */
+/* 현빈 13133 97 — 고른 일반 프레임도 덮개를 풂: CSS 에 .selected 를 조상 겹으로 쓰면 이름 없는 주어(*)라 서브트리 통째 재계산(유닛 css-hover-subject-named H1) → JS 표식 gd-has-sel 을 고른 프레임 «자신»에도 붙임(block-drag.js _hmApply) · 그리드 호스트는 안 붙임(고른 뒤에도 덮개 · 9470 ①) */
+.frame-block:not(.frame-entered):not([data-text-frame]):not([data-grid-cell]):not(.gd-has-sel):not(.slide-block.sld-unfold .sld-cell) *:not(.shape-block):not(.shape-handle) {
   pointer-events: none;
 }
+/* 9470 ③(현빈 12785 · 지디 261207) — 새 그리드 최소 높이(FRAME_GRID_CELL_MIN_H · 호스트 --fg-cell-min)는 «빈 칸»에만 · 글 든 칸 = 내용 높이(옛 그리드 변환 겉 같음 지킴)
+   빈 칸 = 끌기 표시(.drop-indicator) 말고 자식 0 · :has 는 주어 겹(css-has-subject-only) */
+/* 현빈 13137 · 지디 98 ⓓ — 그리드 호스트 높이 = data-height 를 «최소»로만 그림(CSS 만 · 로드 DOM·저장 바이트·더티·이력 0 · D1 지킴)
+   옛 문서의 인라인 height(옛 패널 높이 칸이 박은 값)는 이 규칙이 덮음 → 보이는 높이 = max(행 track, data-height) · 칸이 호스트를 다 덮음
+   ⛔[data-layout="grid"] 한정 — 일반 프레임 data-height 손 0 · typed attr() = 아래 칸 도형 aspect-ratio 와 같은 꼴(Electron 확인 C27) */
+.frame-block[data-layout="grid"][data-height] {
+  height: auto !important;
+  min-height: attr(data-height px) !important;   /* ⑦ UNIT9 #1(지디 261210) — attr() 단위형 = 곱셈 단위 리터럴 0(design-tokens 래칫 손 0) · 같은 typed attr() 꼴 */
+}
+.frame-block[data-grid-cell] { min-height: 0; }   /* .frame-block 기본 최소(위 60)를 칸에선 푼다 — 글 든 칸 = 내용 높이 */
+.frame-block[data-grid-cell]:not(:has(> :not(.drop-indicator))) { min-height: var(--fg-cell-min); }
 /* 선택 상태: 자식 pointer-events 복원 */
 .frame-block.selected * {
   pointer-events: auto;
@@ -314,6 +362,14 @@
 .frame-block.ss-drag-over {
   outline: 2px dashed var(--sel-color);
 }
+/* 12248 ⓓ(현빈 12248 · 지디 261203) — 프레임 그리드 끌기 표시(js/frame-grid.js _onGridDragOver) · 칸 테두리는 위 .ss-drag-over 그대로
+   원래 자리 흐리게(그리드 칸 안에서 끄는 블럭만) · 이름표 «칸 r·c»/«놓을 수 없음»(몸 끝에 붙는 고정 상자 · 저장 밖) · 레이어 칸 줄 표식 */
+#canvas [data-grid-cell] .dragging { opacity: 0.4; }
+#fg-drop-label { position: fixed; z-index: 10000; pointer-events: none; padding: var(--ui-space-0_5) var(--ui-space-1_5); border-radius: var(--ui-radius-md);
+  background: var(--sel-color); color: var(--ui-accent-text); font-size: var(--ui-fs-10); font-weight: var(--ui-fw-semibold); white-space: nowrap; }
+#fg-drop-label[hidden] { display: none; }
+#fg-drop-label.fg-no-drop { background: var(--ui-danger); }
+.layer-item.fg-layer-drop, .layer-row-header.fg-layer-drop { outline: var(--ui-space-0_5) dashed var(--sel-color); outline-offset: calc(-1 * var(--ui-space-0_5)); }
 /* ★★[폐기 2026-10-06] «빈 프레임 자리 표시»(점선 아웃라인)를 ★없앴다 — 규칙 4줄을 지웠다.
    ⛔이 비석을 지우지 마라. 없으면 다음 사람이 「흰 프레임이 안 보인다」를 ★새 버그로 다시 신고한다.
 
@@ -490,6 +546,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 }
 .ss-resize-handle.ne,
 .ss-resize-handle.sw { cursor: nesw-resize; }
+.ss-resize-handle.n, .ss-resize-handle.s { cursor: ns-resize; }   /* 변 손잡이 = 새 그리드 호스트만(대조표 #1) */
+.ss-resize-handle.e, .ss-resize-handle.w { cursor: ew-resize; }
 .ss-union-handle.ne, .ss-union-handle.sw { cursor: nesw-resize; }
 .ss-union-handle.n, .ss-union-handle.s { cursor: ns-resize; }
 .ss-union-handle.e, .ss-union-handle.w { cursor: ew-resize; }
@@ -1086,9 +1144,6 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 .gap-block::before { display: none; }
 .gap-block:hover::before { display: none; }
 
-/* 첫 번째 블록 라벨 ↔ 섹션 라벨 겹침 방지 */
-.section-block:hover .section-inner > :first-child::before,
-.section-block.selected .section-inner > :first-child::before { display: none; }
 
 .gap-block.selected {
   outline: var(--sel-outline-w) solid var(--sel-color);
@@ -1366,7 +1421,8 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 /* 그림 위치 조절 중엔 원이 overflow:visible 이 된다 — 그동안 자식은 숨겨 그림만 보이게 */
 .icon-circle-block.img-editing .icb-children { visibility: hidden; }
 /* 자식이 있으면 빈 원 자리표시는 숨긴다 */
-.icb-circle:has(> .icb-children:not(:empty)) > .icb-placeholder { display: none; }
+/* P1.5 ⓗ — :has 를 «맨 오른쪽(주어) 겹»에만(또는 JS 표식 js/block-drag.js _hmApply). `X:has(…) Y` 꼴 하나가 문서의 :has 무효화를 «닻 서브트리 통째»로 만든다 — 다시 쓰지 마라(tests/unit/css-has-subject-only 가 막는다). */
+.icb-circle > .icb-placeholder:has(~ .icb-children:not(:empty)) { display: none; }   /* 그릇은 원 맨 끝에 붙는다(js/icb-children.js ensureIcbKidsBox) */
 
 /* ═══════════════════════════════════
    TABLE BLOCK
@@ -1875,6 +1931,18 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
 #ss-handles-overlay > .grd-headband:hover { border-color: var(--ui-accent-primary); color: var(--ui-accent-primary); }
 #ss-handles-overlay > .grd-headband.is-dragging { opacity: var(--ui-disabled-opacity); cursor: grabbing; }
 #ss-handles-overlay > .grd-headband-drop { background: var(--sel-color); }
+/* ~~12690 새 그리드 머리띠 고름 = 머리띠 칠(.fg-band-on)~~ → 12795(지디 261207) 옛 범위 꼴: 그 줄 칸 상자 .grd-range-rect(아래 · frame-grid.js .fg-range) · 머리띠 칠 걷음 */
+/* 12671·12793(현빈 · 지디 261207) — 새 그리드 [+] = 옛 그리드 ＋(#grd-plus-layer > .grd-add-btn 바로 위) 검정 꼴 · 토큰만 · 자리·크기는 JS 인라인 그대로
+   (border-box = 테두리를 18 안에 · 현빈이 파랑으로 하라 하면 background·color 두 줄만 선택색·흰 글로) */
+#ss-handles-overlay > .fg-add {
+  box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  border: var(--ui-handle-border-w) dashed var(--ui-divider);
+  background: var(--ui-bg-elevated);
+  color: var(--ui-text-muted);
+}
+#ss-handles-overlay > .fg-add:hover { border-color: var(--ui-accent-primary); color: var(--ui-accent-primary); }
+#ss-handles-overlay > .fg-add > svg { display: block; pointer-events: none; }
 /* ── t3-04 U2b 칸 범위(끌어서 A2:C3) — 선택색 테두리 하나 · 토큰만(현빈 QA 자 «디자인 일관성»). 자리·z 96 은 JS 인라인(js/overlay-handles.js U2b 절). */
 #ss-handles-overlay > .grd-range-rect {
   box-sizing: border-box;
@@ -2410,13 +2478,15 @@ body.sel-ov #canvas .sticker-block.selected[data-shape="highlight"]::after {
    ⇒ 자유변형이 걸린 글상자를 «고른 동안»만 오버레이 모서리 손잡이를 숨긴다(편집 중 숨김과 같은 뜻 · 자유변형을 빼면 돌아온다).
    ⛔js/overlay-handles.js 무접촉 — U3 는 제 층을 쓴다(text-freetransform U2-SCOPE 가 잠근다).
    ★rAF(overlay-handles.js _startTextOverlayResizeRaf)는 인라인 display 를 '' 로만 쓴다 ⇒ 이 규칙이 이긴다 · 편집 중 'none' 과도 안 싸운다. */
-#canvas-area:has(.text-block.selected[data-tf-corners]) #ss-handles-overlay > .tfo-overlay-handle {
+/* P1.5 ⓗ — :has 를 «맨 오른쪽(주어) 겹»에만(또는 JS 표식 js/block-drag.js _hmApply). `X:has(…) Y` 꼴 하나가 문서의 :has 무효화를 «닻 서브트리 통째»로 만든다 — 다시 쓰지 마라(tests/unit/css-has-subject-only 가 막는다). */
+#canvas-area.gd-tfc-sel.gd-tfc-sel.gd-tfc-sel #ss-handles-overlay > .tfo-overlay-handle {   /* 특이도 옛과 같게(2,4,0) */
   display: none;
 }
 /* T6: outline 2겹 픽스 — 부모 row/text-frame이 outline을 책임지면
    .text-block.selected의 자체 outline은 transparent로 되돌려 한 겹만 보이게 한다.
    (text-block은 padding/border-box 변화로 부모와 미세 어긋남이 생겨 2겹으로 보였음) */
-.row:has(.text-block.selected) > .text-block.selected,
+/* P1.5 ⓗ — :has 를 «맨 오른쪽(주어) 겹»에만(또는 JS 표식 js/block-drag.js _hmApply). `X:has(…) Y` 꼴 하나가 문서의 :has 무효화를 «닻 서브트리 통째»로 만든다 — 다시 쓰지 마라(tests/unit/css-has-subject-only 가 막는다). */
+.row > .text-block.selected.selected.selected,   /* 옛 .row:has(.text-block.selected) > … — 자기가 그 .selected 라 :has 는 늘 참 · 특이도 옛과 같게(0,5,0) */
 .frame-block[data-text-frame="true"] > .text-block.selected {
   outline: var(--sel-outline-w) solid transparent;
 }
@@ -2979,8 +3049,9 @@ body.redact-mosaic-off .shape-block.shape-redact[data-shape-redact-mode="mosaic"
 .frame-block[data-text-frame="true"]:not(.selected) .speech-bubble-block:hover::after {
   display: none !important;
 }
-.frame-block:not(.selected) .row:has(.text-block:hover),
-.frame-block:not(.selected) .frame-block[data-text-frame="true"]:has(.text-block:hover) {
+/* P1.5 ㉮ — :has(…:hover) 대신 JS 가 다는 «지나감 대상» 표식(js/block-drag.js _hovApply) — hover 옮김마다 호스트 서브트리 통째 재계산이 났다. ⛔:has(…:hover) 로 되돌리지 마라. */
+.frame-block:not(.selected) .row.gd-hov-tbwrap:hover,
+.frame-block:not(.selected) .frame-block[data-text-frame="true"].gd-hov-tbwrap:hover {
   outline: none !important;
 }
 
@@ -4919,21 +4990,16 @@ html.tgs-selecting .tgs:focus-within {
    ② 부분 형광펜 span: span 배경이 부모의 «글자 모양 그라데이션»을 덮어 글자가 안 보인다 → 그 span 만 글자색으로 채운다.
    ★250C — ⛔`[style*=…] 자손` 꼴로 되돌리지 마라. 속성 style 이 조상 칸에 있으면 «어느 요소든» 인라인 스타일을 쓸 때 그 아래 자손을 전부 다시 계산한다
      (#canvas-scaler 높이 한 번 = 요소 5만 개 800ms · 큰 프로젝트 끌기 멈춤의 주범 · 앱 실측). 표식을 상속 변수로 내려 자손 칸이 조상 속성을 안 보게 한다. */
-[style*="background-clip: text"] { --gd-tg-host: 1; }
-[style*="background-clip: text"]::selection {
+/* ★P1.5 ⓔ(261125) — 표식 = 런타임 클래스 .gd-tg-host(js/props/text-block-color.js installTgHostMarks 가 인라인 style 에서 파생해 붙임).
+   ⛔[style*=…] · 변수 + @container style() 꼴로 되돌리지 마라 — 인라인 style 쓰기 한 번마다 자손 판정을 다시 해 S8 드롭 뒤 패스가 요소 8159(→ 4209)·최대 프레임 233~250ms(→ 150) 였다. */
+.gd-tg-host::selection,
+.gd-tg-host ::selection {
   background-color: Highlight;
   color: HighlightText;
   -webkit-text-fill-color: HighlightText;
 }
-@container style(--gd-tg-host: 1) {
-  ::selection {
-    background-color: Highlight;
-    color: HighlightText;
-    -webkit-text-fill-color: HighlightText;
-  }
-  span[style*="background-color"] {
-    -webkit-text-fill-color: currentColor;
-  }
+.gd-tg-host span[style*="background-color"] {
+  -webkit-text-fill-color: currentColor;
 }
 
 /* ── 패널에 포커스가 간 동안의 «보이는 글자 선택» (TX1 · 2026-10-03) ──
