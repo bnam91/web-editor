@@ -31,7 +31,7 @@ function _stbSyncMark(block, activeIdx) {
   /* ★이름은 «-line-selected» 로 끝나야 한다(2026-09-15 현빈 제보: 선택 해제해도 테두리가 안 사라짐).
    *   옛 이름 stb-step-selected 는 이 레포의 규칙(section-serialize.js RUNTIME_MARKER_RE)에 안 걸려
    *   선택 해제 sweep·저장·PNG 어디서도 안 걷혔다. 옛 이름도 같이 걷는다(이미 저장된 프로젝트). */
-  block.querySelectorAll('.stb-line-selected, .stb-step-selected').forEach(el => el.classList.remove('stb-line-selected', 'stb-step-selected'));
+  block.querySelectorAll('.stb-line-selected, .stb-step-selected').forEach(el => { el.classList.remove('stb-line-selected', 'stb-step-selected'); if (!el.classList.length) el.removeAttribute('class'); });   // ⑥ F6-1 — 빈 class="" 안 남김(editor.js 해제 줄과 짝)
   if (activeIdx == null) return;
   block.querySelector(`[data-step-idx="${activeIdx}"]`)?.classList.add('stb-line-selected');
 }
