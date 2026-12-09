@@ -1148,7 +1148,7 @@ ${_blkTpl}`, { headTools: `
   // 패딩
   const applyPadY  = (v) => {
     ss.dataset.padY = v; ss.style.paddingTop = v + 'px'; ss.style.paddingBottom = v + 'px';
-    if (ss.dataset.gridCell === 'true' || window.isGridBbgWrap?.(ss)) window._showPadTHint?.(ss, v);   // 13249 ③ — 칸·블럭 배경 감싼 틀만(지디 원문 판 · 보통 프레임 손 0)
+    window._showPadTHint?.(ss, v);   // 13249 ③ B1(대성 ① 한 줄 · S0 얼림 105cc2f18 pad-band-tb-13249 B1) — 상하 패딩 띠 · 그리기만(저장 꼴 0)
   };
   /* 좌우 패딩(F5) — 섹션 «좌우 패딩» 과 같은 띠 힌트(_showPadXHint)를 쓴다(마크업 = 표준 패딩 슬롯 · L3).
      자유 프레임은 자식이 절대배치라 CSS padding 이 안 먹는다 — 정렬·삽입·끌기 죔이 framePadding 으로 이 값을 읽는다. */
