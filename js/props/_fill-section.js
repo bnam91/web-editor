@@ -81,17 +81,17 @@ export function checkerToneEndSlotHTML({ id, dark, title }) {
 
 /** 배선 — ＋ = adapter.add · − = adapter.none(숨김 중이면 숨김 먼저 걷음 — 다시 ＋ 했을 때 숨은 채로 안 남게) · 눈 = adapter.hide(켬/끔 · 줄은 제자리에서 바꿈) · 각 이력 한 칸(commit) · 눈 막힘이면 열림·누름 막음 */
 export function wireFillSection({ prefix, adapter }) {
+  /* 산 눈 = title 없음 · 이름 = aria-label(숨기기/보이기 · 마크업 + 누를 때 아래) · title 은 막힌 눈의 까닭 전용(지디 261209 규약 · fill-std D1) */
   if (!adapter) return;
   document.getElementById(`${prefix}-add`)?.addEventListener('click', () => { adapter.add(); adapter.commit?.(); });
   const rm = document.getElementById(`${prefix}-remove`);
   const eye = document.getElementById(`${prefix}-eye`);
   const eyeLive = !!eye && eye.getAttribute('aria-disabled') !== 'true' && typeof adapter.hide === 'function';
   if (rm?.getAttribute('aria-disabled') !== 'true') rm?.addEventListener('click', () => { if (eyeLive && eye.getAttribute('aria-pressed') === 'true') adapter.hide(false); adapter.none(); adapter.commit?.(); });
-  if (eyeLive) eye.title = eye.getAttribute('aria-label');   // ★134(실앱채점2) — 산 눈 툴팁 = 이름(숨기기/보이기 · 막힌 눈은 까닭 title 그대로) · 블럭마다 같게
   if (eyeLive) eye.addEventListener('click', () => {
     const on = eye.getAttribute('aria-pressed') !== 'true';
     adapter.hide(on);
-    eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', on ? '보이기' : '숨기기'); eye.title = eye.getAttribute('aria-label'); eye.innerHTML = on ? EYE_OFF : EYE;
+    eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', on ? '보이기' : '숨기기'); eye.innerHTML = on ? EYE_OFF : EYE;
     const lay = eye.closest('.ui-fill-layer'); if (on) lay?.setAttribute('data-hidden', '1'); else lay?.removeAttribute('data-hidden');
     adapter.commit?.();
   });
