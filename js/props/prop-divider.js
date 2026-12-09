@@ -32,6 +32,7 @@ export function showDividerProperties(block) {
   const posEl = posElOf(block);
   const flowLine = compTabInScope(block) && !isFloat(posEl) && flowCrossAxis(posEl) === 'h';   // 세로 쌓기 부모 = 가로 셋 산 갈래만
   const LINE_FULL_WHY = '선이 꽉 차서 정렬할 자리가 없어요 — 선 폭을 줄이세요';
+  const LINE_KEY_WHY = '선 정렬(왼·오른쪽)이 정해져 있어요 — 선 정렬을 가운데로 두면 여기서 정렬해요';   // merge ①×nk — 10 DIVIDER lineAlign 키 = 그 정본(applyDividerStyle) · 흐름 정렬은 흐림+까닭(죽은 산 칸 0)
   const lineFull = () => (block.dataset.lineDir || 'horizontal') !== 'vertical' && !(parseInt(block.dataset.lineWidth) > 0) && !(Number(block.dataset.lineWidthPct) < 100);   // merge ①×nk — 10 DIVIDER % 너비 < 100 도 줄인 선
   /* shortcut: applyDividerStyle(drag-utils 공용)이 선 margin·justify 를 가운데로 되씀 → 이 패널 안 다시 그림 뒤엔 restyle 이 되살림 · API(setDivider…) 길로 다시 그리면 가운데로 감 — 그 요청 나오면 applyDividerStyle 이 align-self 를 읽게 */
   const hrAlign = (dir = { 'flex-start': 'l', 'flex-end': 'r' }[block.style.alignSelf] || 'c') => {
@@ -41,6 +42,7 @@ export function showDividerProperties(block) {
     hr.style.marginLeft = dir === 'l' ? '0px' : 'auto'; hr.style.marginRight = dir === 'r' ? '0px' : 'auto';
   };
   const restyle = () => { window.applyDividerStyle(block); hrAlign(); };
+  const flowWhy = () => (lineFull() ? LINE_FULL_WHY : 'lineAlign' in block.dataset ? LINE_KEY_WHY : '');
 
   renderPanel(block, {
     header: blockHeaderHTML({
@@ -106,7 +108,7 @@ export function showDividerProperties(block) {
       <div id="dvd-width-row" style="display:${isVertical || lineWidthPct < 100 ? 'none' : 'block'}">${layoutSizeRowHTML({ prefix: 'dvd-w', one: { id: 'dvd-width-number', label: 'Width', min: 20, max: fullW, value: lineWidth } })}</div>
       <div id="dvd-length-row" style="display:${isVertical?'block':'none'}">${layoutSizeRowHTML({ prefix: 'dvd-l', one: { id: 'dvd-length-number', label: 'Length', icon: 'h', min: 20, max: 400, value: lineLength } })}</div>`),
       sec('padding', layoutPadSlotHTML({ xId: 'dvd-padx-number', yId: 'dvd-pady-number', x: padH, y: padV, xMax: 2000, yMax: 120 })),
-      sec('position', positionSectionHTML({ prefix: 'dvd', flowAlign6: compTabInScope(block), ...(flowLine && lineFull() ? { flowAlign: { why: LINE_FULL_WHY } } : {}), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'dvd', ialId: 'dvd-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
+      sec('position', positionSectionHTML({ prefix: 'dvd', flowAlign6: compTabInScope(block), ...(flowLine && flowWhy() ? { flowAlign: { why: flowWhy() } } : {}), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'dvd', ialId: 'dvd-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
       sec('appearance', appearanceSectionHTML({ prefix: 'dvd', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'dvd' }) }),   // A4 Opacity 만(모서리 없음) · 0.9.14 F4-c — 깃발 f4 켜면 Design 표준 한 줄(Corner radius 흐림)·접기 · 끄면 옛 바이트
     ],
   });
@@ -138,16 +140,19 @@ export function showDividerProperties(block) {
   /* 표준 Layout 배선(부품) — input = 범위 안이면 바로 · change = 잘라 + 이력 한 번 · 빈 칸 = 옛 값 되돌림 · 라벨 끌기 */
   // 길이 (세로 전용)
   wireLayoutSection({ w: { numberId: 'dvd-length-number', min: 20, max: 400, apply: (v) => { block.dataset.lineLength = v; restyle(); } } });
+  const syncFlowRow = () => {
+    if (!flowLine) return;
+    // 꽉 폭 ↔ 줄임 · lineAlign 키 켬/끔(merge ①×nk) = 여섯 단추·줄 까닭을 첫 그림과 같은 공용 HTML(정렬 6 · 가로 쌓기)에서 그대로 옮김 — t·m·b 도(수지 f48367270)
+    const t = document.createElement('div'); t.innerHTML = flowAlignDisabledHTML(flowWhy(), { six: true, axis: 'h' });
+    const row = propPanel.querySelector('[data-float-align-row="flow"]'), src = t.querySelector('[data-float-align-row="flow"]');
+    const copy = (to, from, a) => { if (from.hasAttribute(a)) to.setAttribute(a, from.getAttribute(a)); else to.removeAttribute(a); };
+    if (row && src) { copy(row, src, 'title'); row.querySelectorAll('[data-float-align]').forEach((b) => { const f = src.querySelector(`[data-float-align="${b.dataset.floatAlign}"]`); if (f) ['disabled', 'aria-disabled', 'title'].forEach((a) => copy(b, f, a)); }); }
+  };
   // 너비 (가로 전용) — 끝(전폭)이면 값을 지운다: «전폭»은 숫자가 아니라 «없음»이다(섹션 폭이 바뀌어도 따라간다)
   wireLayoutSection({ w: { numberId: 'dvd-width-number', min: 20, max: fullW, apply: (v) => {
     if (v >= fullW) delete block.dataset.lineWidth; else block.dataset.lineWidth = v;
     restyle();
-    if (flowLine) {   // 꽉 폭 ↔ 줄임 = 여섯 단추·줄 까닭을 첫 그림과 같은 공용 HTML(정렬 6 · 가로 쌓기)에서 그대로 옮김 — t·m·b 도(수지 f48367270)
-      const t = document.createElement('div'); t.innerHTML = flowAlignDisabledHTML(lineFull() ? LINE_FULL_WHY : '', { six: true, axis: 'h' });
-      const row = propPanel.querySelector('[data-float-align-row="flow"]'), src = t.querySelector('[data-float-align-row="flow"]');
-      const copy = (to, from, a) => { if (from.hasAttribute(a)) to.setAttribute(a, from.getAttribute(a)); else to.removeAttribute(a); };
-      if (row && src) { copy(row, src, 'title'); row.querySelectorAll('[data-float-align]').forEach((b) => { const f = src.querySelector(`[data-float-align="${b.dataset.floatAlign}"]`); if (f) ['disabled', 'aria-disabled', 'title'].forEach((a) => copy(b, f, a)); }); }
-    }
+    syncFlowRow();
   } } });
 
   // %너비·정렬(가로 선이면 늘) — 100 이면 %키를 지운다(«꽉참»은 숫자가 아니라 «없음») · 가운데면 정렬 키를 지운다
@@ -160,6 +165,7 @@ export function showDividerProperties(block) {
       restyle();
       pSlider.value = v; pNumber.value = v;
       propPanel.querySelector('#dvd-width-row').style.display = v >= 100 ? 'block' : 'none';   // C7c 표준 Width 칸 = block 꼴   // px 칸 = % 100 일 때만
+      syncFlowRow();
     };
     pSlider.addEventListener('input',  () => applyPct(parseInt(pSlider.value)));
     pNumber.addEventListener('change', () => { applyPct(parseInt(pNumber.value)); window.pushHistory(); });
@@ -169,7 +175,7 @@ export function showDividerProperties(block) {
       if (!btn) return;
       if (btn.dataset.align === 'center') delete block.dataset.lineAlign; else block.dataset.lineAlign = btn.dataset.align;
       propPanel.querySelectorAll('#dvd-align-group .prop-align-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      restyle();
+      restyle(); syncFlowRow();
       window.pushHistory();
     });
     propPanel.querySelector('#dvd-wpct-reset')?.addEventListener('click', () => {
