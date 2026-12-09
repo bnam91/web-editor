@@ -38,14 +38,19 @@ test('S5-2 six = 6칸 · 가로 셋 산 · 세로 셋 흐림 + POS_FLOW_V_WHY', 
   const w = H.flowAlignDisabledHTML('X', { six: true });
   assert.equal((w.match(/<button disabled/g) || []).length, 6, 'why = 여섯 다 막힘');
 });
-test('S5-3 positionSectionHTML flowAlign6 — 흐름만 6 · 떠 있음/그리드/false/안 넘김 = 옛 길', () => {
+test('S5-3 positionSectionHTML flowAlign6 — 흐름·그리드(U10) 6 · 떠 있음/false/안 넘김 = 옛 길', () => {
   const flow = el();
   assert.equal(P.positionSectionHTML({ prefix: 'a', posEl: flow }), 'FPR{"prefix":"a","posEl":0}');
   const s = P.positionSectionHTML({ prefix: 'a', posEl: flow, flowAlign6: true });
   assert.ok(s.startsWith(H.flowAlignDisabledHTML('', { six: true })) && s.endsWith('FPR{"prefix":"a","posEl":0,"flowAlign":false}'));
   assert.ok(P.positionSectionHTML({ prefix: 'a', posEl: flow, flowAlign6: true, flowAlign: { key: 'right', id: 'g' } }).startsWith(H.flowAlignLiveHTML('right', 'g', { six: true })));
   assert.ok(P.positionSectionHTML({ prefix: 'a', posEl: flow, flowAlign6: true, flowAlign: { why: 'Z' } }).startsWith(H.flowAlignDisabledHTML('Z', { six: true })));
-  for (const [posEl, fa] of [[el({ overlayBlock: 'true' })], [el({}, 'grid-block')], [flow, false]])
+  const grid = el({}, 'grid-block');   // U10 — 그리드도 옵트인 = 6 + X/Y · 안 넘김 = 옛 바이트(리터럴)
+  assert.equal(P.positionSectionHTML({ prefix: 'a', posEl: grid }), 'FPR{"prefix":"a","posEl":0}');
+  const g = P.positionSectionHTML({ prefix: 'a', posEl: grid, flowAlign6: true });
+  assert.equal(g, H.flowAlignDisabledHTML('', { six: true }) + 'FPR{"prefix":"a","posEl":0,"flowAlign":false}');
+  assert.equal(P.positionSectionHTML({ prefix: 'a', posEl: el({}, 'grid-block', { display: 'flex', flexDirection: 'row' }), flowAlign6: true }), H.flowAlignDisabledHTML('', { six: true, axis: 'v' }) + 'FPR{"prefix":"a","posEl":0,"flowAlign":false}');
+  for (const [posEl, fa] of [[el({ overlayBlock: 'true' })], [grid, false], [flow, false]])
     assert.equal(P.positionSectionHTML({ prefix: 'a', posEl, flowAlign6: true, flowAlign: fa }), P.positionSectionHTML({ prefix: 'a', posEl, flowAlign: fa }));
   assert.match(P.positionSectionHTML({ prefix: 'a', posEl: flow, rot: { ...R, why: 'W' } }), /data-rot-off title="W"/);
 });
