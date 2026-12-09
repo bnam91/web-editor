@@ -99,3 +99,39 @@ for (const [kind, entry, opts, cls, prep, sels] of PAIRS_ANY) {
     });
   }
 }
+
+/* ★줄 절 Component 이사(⑥ · pos 068ed28f8 챗 + 넓힘 비교·월계관·카드 · 지디 261210 · 13590): 줄 절(#ln-line-panel · 「+ 줄 추가」)이
+   Component 보기에서 보이고 · 자리 = 첫 Component 절 몸 맨 앞(line-host _insertAfterHeader 와 같은 고름) · 진짜 안 그려지면(줄 절 없음) 빨강
+   주소 = 칸(li:null) 고름 → 패널 다시 열기(lnAugment*Panel 이 그 주소로 줄 절을 얹는다 · comp-body-c5 B2 챗과 같은 길) */
+const LINE_HOSTS = [
+  ['chat', 'addChatBlock', undefined, '.chat-block', 'showChatProperties', '', { r: 0, c: 0, li: null }],
+  ['comparison', 'addComparisonBlock', { cols: [{ title: 'A', rows: [{ type: 'text', text: 'a0' }] }, { title: 'B', rows: [{ type: 'text', text: 'b0' }] }] }, '.comparison-block', 'showComparisonProperties', '', { r: 0, c: 0, li: null }],
+  ['laurel', 'addLaurelBlock', { gridCols: 2 }, '.laurel-block', 'showLaurelProperties', '', { r: 0, c: 0, li: null }],
+  ['simple-card', 'addCanvasBlock', undefined, '.canvas-block', 'showSimpleCardProperties', "b.dataset.cardMode = 'simple';", { r: 0, c: 0, li: null }],
+];
+for (const [kind, entry, opts, cls, show, prep, addr] of LINE_HOSTS) {
+  test(`PL ${kind} — 줄 절(#ln-line-panel · 「+ 줄 추가」)이 Component 보기에 보인다 · 첫 Component 절 몸 맨 앞`, async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1100 });
+    const errs = await bootApp(page);
+    await page.evaluate(async ({ entry, opts, cls, show, prep, addr }) => {
+      const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
+      await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec); window._activeFrame = null;
+      const before = new Set(document.querySelectorAll(cls));
+      await window[entry](opts);
+      const b = [...document.querySelectorAll(cls)].find((x) => !before.has(x));
+      if (prep) new Function('b', prep)(b);
+      window.selectBlock(b.id); window.grdSetActiveLine(b, addr); window[show](b);
+    }, { entry, opts, cls, show, prep, addr });
+    await raf(page);
+    await expect(page.locator('#panel-right #ln-line-panel'), `★${kind} — 줄 절이 패널에 그려졌다(attached)`).toBeAttached();
+    await rpTab(page, 'component');
+    await expect(page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]'), `[전제] ${kind} — Component 탭이 눌려 있다`).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#panel-right #ln-line-panel'), `★${kind} — 줄 절이 Component 보기에서 보인다`).toBeVisible();
+    await expect(page.locator('#panel-right #grd-line-add-kind'), `★${kind} — 「+ 줄 추가」가 Component 보기에서 보인다`).toBeVisible();
+    const first = await page.evaluate(() => { const P = document.querySelector('#panel-right .panel-body');
+      const body = P.querySelector(':scope > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"]) > .prop-sec-body');
+      return !!body && body.firstElementChild?.id === 'ln-line-panel'; });
+    expect(first, `★${kind} — 줄 절 자리 = 첫 Component 절 몸 맨 앞`).toBe(true);
+    expect(errs, errs.join(' | ')).toEqual([]);
+  });
+}

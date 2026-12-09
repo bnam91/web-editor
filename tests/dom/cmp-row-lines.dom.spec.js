@@ -17,6 +17,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 const SEC = '<div class="section-block" data-section="1" id="sB"><div class="section-hitzone"></div><div class="section-inner"><div class="gap-block" data-type="gap" style="height:40px"></div></div></div>';
 /* 칼럼0(muted): [a0, a1] · 칼럼1(강조): [b0, b1] — 전부 글자 칸 · 줄 없음(= 옛 저장본 꼴) */
@@ -69,6 +70,7 @@ async function pickCell(page, c, r) {
 }
 /* 「+ 줄 추가▾」 — 그리드·버블·챗과 같은 id */
 async function addLine(page, kind) {
+  await rpTabFor(page, '#grd-line-add-kind');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590) — 비교 줄 절 = 첫 Component 절 몸 · 옛 자리(절 밖)면 아무 일 0
   await expect(page.locator('#grd-line-add-kind'), '전제: 「+ 줄 추가」가 패널에 있다').toBeVisible();
   await page.locator('#grd-line-add-kind').selectOption(kind);
 }
