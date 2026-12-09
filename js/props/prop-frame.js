@@ -643,7 +643,9 @@ function _renderAutoPanel(ss) {
   /* 142 — 칸이면 위치·크기(px)·템플릿·이펙트 목록(칸 그림자 = 3단 · Q4)을 빼고 맨 위 «슬라이드 칸»(Content) + Effects = 그림자 3단. 그 밖은 그대로 */
   /* 그리드 칸(frame-grid.js) — 크기·자리는 호스트 track·span 이 정한다 ⇒ 위치·크기(px)·템플릿 절 뺌(P2a M8 · 칸 정렬·칠·여백·모서리는 그대로) */
   const _gridCellPanel = ss.dataset.gridCell === 'true';
-  const _forCell = (list) => _gridCellPanel ? list.filter((x) => !['position', 'size', 'template'].includes(x.key)) : !_cellParts ? list
+  /* ⑦(goal ⑦ · DESIGN-⑦ Q2·Q3 · 지디) — 칸 = 못 받는 Position·Size·Template·회전을 «숨김» 대신 흐림 + 까닭(같은 id · 값 손 0 · 막힌 칸은 배선이 안 씀) */
+  const _CELL_WHY = { xy: '칸 자리는 그리드 열·행이 정해요', size: '칸 크기는 열 너비·행 높이로 정해요', rot: '칸은 돌릴 수 없어요 — 그리드가 깨져요', tpl: '칸 하나는 템플릿이 되지 않아요 — 그리드를 고르세요' };
+  const _forCell = (list) => _gridCellPanel ? list : !_cellParts ? list
     : [sec('content', _cellParts.content), ...list.filter((x) => !['position', 'size', 'template', 'effects', 'content'].includes(x.key)), sec('effects', _cellParts.effects)];
   renderPanel(ss, {
     header: _headerHTML(ss, 'auto'),
@@ -664,14 +666,14 @@ function _renderAutoPanel(ss) {
 ` : _gcell ? _gcellHtml : '')),   /* 12248 ⓒ(현빈 12248 · 지디 261203) — 칸 머리(칸 r·c · 합치기/풀기)는 머리 없는 Type 띠 맨 위 · 마크업·id·배선 그대로(C7c merge) */
       sec('position', `
       ${/* 병합(탑 261122) · 1120b P4 X/Y = 부품 liveXY 예외(값 = 떠 있으면 offset · 아니면 translate · 현빈 261121 · 261124 14:13 (나)) · Q17 · Q20(시안 v10) — 각도 칸 + 90° · 반전 한 줄(옛 id · 옛 배선 그대로) · 표준 Position P3 부품(슬라이드 모드) */
-      positionSectionHTML({ prefix: 'ss', posEl: _flow6 ? ss : null, flowAlign6: _flow6, xy: false, innerAlign: true /* C7 position_v1.6 담는 블럭 */, liveXY: { xId: 'ss-pos-x', yId: 'ss-pos-y', x: _groupFloat ? (parseInt(ss.dataset.offsetX) || 0) : (parseInt(ss.dataset.translateX) || 0), y: _groupFloat ? (parseInt(ss.dataset.offsetY) || 0) : (parseInt(ss.dataset.translateY) || 0) }, rot: { numberId: 'ss-rotate-deg', value: parseInt(ss.dataset.rotateDeg) || 0, min: -360, max: 360, flipH: ss.dataset.flipH === '1', flipV: ss.dataset.flipV === '1', ids: { r90: 'ss-rotate-90', fh: 'ss-flip-h', fv: 'ss-flip-v' } } })}
+      positionSectionHTML({ prefix: 'ss', posEl: _flow6 ? ss : null, flowAlign6: _flow6, ...(_gridCellPanel ? { flowAlign: { why: _CELL_WHY.xy } } : {}), xy: false, innerAlign: true /* C7 position_v1.6 담는 블럭 */, liveXY: _gridCellPanel ? { xId: 'ss-pos-x', yId: 'ss-pos-y', x: 0, y: 0, xAttrs: ' disabled', yAttrs: ' disabled', title: _CELL_WHY.xy } : { xId: 'ss-pos-x', yId: 'ss-pos-y', x: _groupFloat ? (parseInt(ss.dataset.offsetX) || 0) : (parseInt(ss.dataset.translateX) || 0), y: _groupFloat ? (parseInt(ss.dataset.offsetY) || 0) : (parseInt(ss.dataset.translateY) || 0) }, rot: { numberId: 'ss-rotate-deg', value: parseInt(ss.dataset.rotateDeg) || 0, min: -360, max: 360, flipH: ss.dataset.flipH === '1', flipV: ss.dataset.flipV === '1', ids: { r90: 'ss-rotate-90', fh: 'ss-flip-h', fv: 'ss-flip-v' }, ...(_gridCellPanel ? { why: _CELL_WHY.rot } : {}) } })}
 `, {
         /* 플로팅 토글 = Position 머리 손잡이(§2-1) */
         headTools: positionHeadToolsHTML({ prefix: 'ss' }) + (_canFloat ? overlayToggleBtnHTML({ id: 'ss-float-toggle', active: _groupFloat, title: 'Ignore Auto Layout — ' + (_isGroupFrame ? '그룹' : '프레임') + '을 자동배치에서 빼서 그 자리에 둔다(옛 «오버레이»). 다시 누르면 원래 자리로 돌아간다.' }) : ''),
       }),
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위·dataset.width/height 무변 · 비율 사슬 기본 끔 · 패딩 제외(꽉참) = 사슬 막힘 */
-      sec('size', layoutSizeRowHTML({ prefix: 'ss', chain: { on: ratioLockOn(ss, false), blocked: ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null },
-        w: { id: 'ss-width-num', value: width, min: minWidth, max: maxWidth }, h: { id: 'ss-height-num', value: height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200 }, std: true, dims: true }), { std: true }),   // 409 ③ 표준 꼴(지디 · data-std-form)
+      sec('size', layoutSizeRowHTML({ prefix: 'ss', chain: { on: ratioLockOn(ss, false), blocked: _gridCellPanel ? _CELL_WHY.size : ss.dataset.fullBleed === 'true' ? LAY_FULLW_WHY : null },
+        w: { id: 'ss-width-num', value: _gridCellPanel ? Math.round(ss.offsetWidth) : width, min: minWidth, max: maxWidth, ...(_gridCellPanel ? { why: _CELL_WHY.size } : {}) }, h: { id: 'ss-height-num', value: _gridCellPanel ? Math.round(ss.offsetHeight) : height, min: isShapeFrame ? Math.min(height, 20) : 100, max: 1200, ...(_gridCellPanel ? { why: _CELL_WHY.size } : {}) }, std: true, dims: true }), { std: true }),   // ⑦ 칸 = 그려진 칸 크기 · 흐림   // 409 ③ 표준 꼴(지디 · data-std-form)
       sec('layout', `
       ${layoutAlignHTML({ six: { id: 'ss-align-group', html: [   /* ★C8 A(layout_v1.29·v1.30 · 현빈 13077·13320) — 담는 블럭 정렬 = 공용 한 줄 6 · «Alignment» 라벨 걷음 · id·배선 무변 */
         alignBtn('object-h', 'left', { label: '왼쪽 정렬', title: '왼쪽 정렬', attrs: { id: 'ss-align-left' } }),
@@ -748,7 +750,7 @@ function _renderAutoPanel(ss) {
         </div>`;
       })()}
 ${_blkTpl}`, { headTools: `
-        <button type="button" class="prop-chain-btn" id="ss-tpl-toggle" title="컴포넌트로 저장 — 펼치기" aria-expanded="false">${_TPL_P}</button>`, std: true }),   // B16 — 표준 Template 절 꼴(_panel-frame blockTemplateSection 과 같은 머리 ＋ · 몸 접힘) · 단추·칸 id 그대로
+        <button type="button" class="prop-chain-btn" id="ss-tpl-toggle" ${_gridCellPanel ? `disabled aria-disabled="true" title="${_CELL_WHY.tpl}"` : 'title="컴포넌트로 저장 — 펼치기"'} aria-expanded="false">${_TPL_P}</button>`, std: true }),   /* ⑦ Q2 — 칸 = 절은 보이되 펼침 단추 막힘 + 까닭(몸은 접힌 채 · 안 열림) */   // B16 — 표준 Template 절 꼴(_panel-frame blockTemplateSection 과 같은 머리 ＋ · 몸 접힘) · 단추·칸 id 그대로
     ]),
     panel: 'frame',   // ★366 L(탑 ④ · 표준절 live 58224a7 상태 28) — Alignment(layout) → Dimensions(size) = _section-spec 예외표 frame(옛 lead 와 같은 차례 · 프레임 갈래 다) · ⛔_panel-frame 에서 새 이름 import 0(comp-tab-scope S3 = 핀 64715cd95 틀로 그림)
   });
