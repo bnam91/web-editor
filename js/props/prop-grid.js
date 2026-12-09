@@ -4159,7 +4159,7 @@ function _grdApplyTarget(target) {
 }
 function _grdWireTarget(block, inferred) {
   document.getElementById('grd-target')?.addEventListener('change', (e) => {
-    _grdScopeFilter.set(block.id, { scope: e.target.value, at: inferred });
+    _grdScopeFilter.set(block.id, { scope: e.target.value, at: inferred, node: block });
     showGridProperties(block);
   });
 }
@@ -4233,7 +4233,11 @@ export function showGridProperties(block, addrArg) {
    *   칩을 누르면 그 스코프 줄·절만 남기고 나머지를 숨긴다(그리드 패널 안 임시 · 저장 안 함 · 같은 칩 다시 누르면 풀림).
    *   ⛔칸 추가/삭제 손잡이는 패널에 없다(캔버스 전용 · 현빈 정정). 열/행 «개별» 고르기도 없다(모델에 없다).
    *   글줄 칩은 캔버스에서 칸/줄을 고른 뒤에만 — 아니면 disabled + 까닭은 title(R5: 「누르면」 지시는 prop-hint 로 안 낸다). */
-  if (addrArg === null) _grdScopeFilter.delete(block.id);
+  /* ★② 1-9 블럭 고름 길 — null = 블럭 다시 고름(사람 클릭 = 같은 노드)이면 대상 풀기 · ⌘Z 되살림(history.js:300 → panel-dispatch.js:54 도 null)은 캔버스를 갈아 «새 노드» → 기억 지키고 새 노드로 갈음 */
+  /* shortcut: ⌘Z 아닌 다른 다시 그림으로 노드가 갈린 뒤 사람이 다시 고르면 대상이 안 지워짐, 그게 문제면 history 되살림 표식(공용 · selhook 은 frame-grid 자리라 말고)으로 바꿈 */
+  const _fs0 = _grdScopeFilter.get(block.id);
+  if (addrArg === null && (!_fs0 || _fs0.node === block)) _grdScopeFilter.delete(block.id);
+  else if (_fs0) _fs0.node = block;
   const _lineOk = !!(_anyHit || _nestHit);
   const _tAt = _curAddr && Number.isInteger(_curAddr.r) && Number.isInteger(_curAddr.c) ? _curAddr : null;   // ② 대상 row·col·cell = 고른 칸 기준
   const _tOpts = [['block', '그리드 블럭'], ['all', '모든 칸']].concat(_lineOk && _tAt ? [['row', `Row ${window.gridRowLabel?.(_tAt.r) ?? _tAt.r + 1}`], ['col', `Column ${window.gridColLabel?.(_tAt.c) ?? _tAt.c + 1}`], ['cell', `칸 ${_grdA1(_tAt.r, _tAt.c)}`]] : []);
