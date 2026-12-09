@@ -740,7 +740,15 @@ for (const [name, make, sel, show, px, hex, fig] of F62B) {
     const shown = { native: await png(true), h2c: await png(false), html: await html() };
     expect([shown.native > 0, shown.h2c > 0, shown.html], `[전제] 보일 때 내보내면 실린다 ${JSON.stringify(shown)}`).toEqual([true, true, true]);
     await page.evaluate(([id, show]) => { window.deselectAll(); const b = document.getElementById(id); window.selectBlock(id); window[show](b); }, [ids.id, show]);
-    await page.click(`#${px}-eye`); await raf(page);   // ★기대 바뀜(현빈 13540 ① · c8b): 숨김 = 눈(표준 꼴도 · 토글 = 접기만) · 옛 ★409 ④(9528d8337 · 지디 (ㄱ) · 현빈 12384②) 옛 길 «눈» → 표준 꼴 블럭(섹션·에셋·프레임) = 머리 토글 · 나머지 = 눈 그대로
+    /* ★흔들림 고침(section 3/20 · 바탕 1/5 · 240s 멈춤): 바로 앞 HTML 내보내기가 띄운 결과 창(#exres-modal)은 png() 만 닫고 html() 은 안 닫음 →
+       섹션 패널(Export 펼침으로 길어짐)의 Fill 눈이 그 창 밑에 깔려 page.click 이 «누를 수 있나»를 끝까지 기다림. 창 닫고 · 눈이 붙음·보임·산 단추·가운데 점 임자 = 눈 일 때까지(값 조건) 기다린 뒤 누름 */
+    await page.evaluate(() => document.querySelector('#exres-modal [data-act="close"]')?.click());
+    const eyeL = page.locator(`#${px}-eye`).first();
+    await expect(eyeL, `[전제] ${px}-eye 붙음·보임(패널 다시 그림 끝)`).toBeVisible({ timeout: 15000 });
+    await expect(eyeL, `[전제] ${px}-eye 산 단추`).toBeEnabled();
+    await expect.poll(() => page.evaluate((id) => { const e = document.getElementById(id); if (!e) return 'none'; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return h && (h === e || e.contains(h)) ? 'ok' : `덮음: ${h ? (h.id || String(h.className).slice(0, 40) || h.tagName) : '없음'}`; }, `${px}-eye`), { message: `[전제] ${px}-eye 가운데 점 = 눈(안 덮임)`, timeout: 15000 }).toBe('ok');
+    await eyeL.click({ timeout: 10000 }); await raf(page);   // ★기대 바뀜(현빈 13540 ① · c8b): 숨김 = 눈(표준 꼴도 · 토글 = 접기만) · 옛 ★409 ④(9528d8337 · 지디 (ㄱ) · 현빈 12384②) 옛 길 «눈» → 표준 꼴 블럭(섹션·에셋·프레임) = 머리 토글 · 나머지 = 눈 그대로
     const hidden = { native: await png(true) };
     const cornerN = await corner(); hidden.h2c = await png(false); const cornerH = await corner(); hidden.html = await html();
     if (name === 'section') {   /* ★217 16판 ①(미카사 A-217-png-sec03) — 숨긴 섹션 PNG 바탕 = 앱 화면에서 섹션 뒤에 보이는 것(페이지 바탕 state.pageSettings.bg) · 옛 = native 가 불투명 #1A1A1A(밑바탕 샘) */
