@@ -2,6 +2,7 @@
  * ★기대 바뀜(패널 재설계 1차 · 현빈 확정 «표준 절 접기 없음») — 옛 판은 «접힌 Content 를 더하기가 연다(expandSection)»를 쟀다.
  *   이제 머리를 눌러도 안 접힌다 ⇒ 누른 뒤에도 보이고, 더한 뒤에도 보인다. */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 const CASES = [
@@ -25,6 +26,7 @@ for (const C of CASES) {
       const b = [...document.querySelectorAll('.' + cls)].find((x) => !before.has(x));
       window.selectBlock(b.id);
     }, C);
+    await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — Content 절 = Component 탭
     const sec = page.locator('#panel-right .prop-section[data-sec="content"]');
     const body = sec.locator(':scope > .prop-sec-body');
     await expect(body, '[전제] Content 절이 있고 펼쳐져 있다').toBeVisible();

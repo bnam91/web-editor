@@ -6,6 +6,7 @@
  *   양성대조 = 바탕 06a4da438(손짠 range · prop-hint) ⇒ W1~W6 빨강
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/std128-w2-c.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
+const { rpTab, rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 async function setup(page, type, extra = {}, items = null) {
@@ -33,7 +34,7 @@ const std = (page, sec, ids) => page.evaluate(([sec, ids]) => {
     hints: document.querySelectorAll('#panel-right .prop-hint').length };
 }, [sec, ids]);
 const ds = (page, id, k) => page.evaluate(([id, k]) => document.getElementById(id).dataset[k] ?? null, [id, k]);
-const typeEnter = async (page, sel, v) => { await page.locator(sel).fill(String(v)); await page.locator(sel).press('Enter'); };
+const typeEnter = async (page, sel, v) => { await rpTabFor(page, sel); await page.locator(sel).fill(String(v)); await page.locator(sel).press('Enter'); };
 const undo = async (page) => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); };
 
 test('W1 꺾은선 — Fill 면 투명도 · Special 점 크기 = 표준 숫자 슬롯 · 슬라이더 0 · 「부드러운 곡선」 · 값 왕복 + ⌘Z', async ({ page }) => {
@@ -80,6 +81,7 @@ const pick = (page, id, i) => page.evaluate(([id, i]) => { const b = document.ge
 test('W4 Slice — 크기·밀어내기 = 표준 숫자 슬롯 · 슬라이더 0 · 온 원이면 칸이 잠기고 까닭은 title(안내 줄 0) · 크기 왕복', async ({ page }) => {
   const { errs, id } = await setup(page, 'pie', {}, [{ label: '가', value: 1 }, { label: '나', value: 1 }, { label: '다', value: 2 }]);
   await pick(page, id, 1);
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — Slice 절 = Special(Component 탭)
   await page.waitForSelector('#grb-pie-slice-section');
   expect(await std(page, 'special', ['grb-pie-grow-number', 'grb-pie-pull-number'])).toEqual({ ranges: 0, inSlot: [true, true], hints: 0 });
   await typeEnter(page, '#grb-pie-grow-number', 15);
@@ -87,6 +89,7 @@ test('W4 Slice — 크기·밀어내기 = 표준 숫자 슬롯 · 슬라이더 0
   /* 온 원 */
   const solo = await setup(page, 'pie', {}, [{ label: '하나', value: 5 }]);
   await pick(page, solo.id, 0);
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 새 블럭이라 탭이 Design 으로 돌아옴 · Slice 절 = Special(Component 탭)
   await page.waitForSelector('#grb-pie-slice-section');
   expect(await page.evaluate(() => ['grb-pie-grow-number', 'grb-pie-pull-number'].map(i => { const n = document.getElementById(i); return [n.disabled, n.title]; }).concat([document.querySelectorAll('#panel-right .prop-hint').length])))
     .toEqual([[true, '조각이 하나라 적용되지 않음'], [true, '조각이 하나라 적용되지 않음'], 0]);

@@ -5,7 +5,9 @@
  *  T3 39 buzz 칠 있음 머리 켬/끔 토글 그림 = 셰브런(지디 ⓐ 261208 · 아래 주석)
  *  고정 대기 0 — 패널 멈춤 = rAF 두 번 HTML 같음(expect.poll) */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, ROOT } = require('./_root-harness.js');
+/* ① f1 켬(통합 줄 27fbc486b · 지디 261209 · 대성 261210): 39 buzz·48 banner = 탭 줄 범위 안(_panel-frame.js COMP_TAB_FAMILY_SEL.f1) → 표준 꼴(깃발 읽어 범위 정함 · 끄면 옛 기대) */
+const F1ON = /COMP_TAB_FAMILY = \{[^}]*\bf1: true/.test(require('fs').readFileSync(require('path').join(ROOT, 'js/props/_panel-frame.js'), 'utf8'));
 
 async function clickEl(page, expr) {   // fill-12777 그대로 — 그 요소에 직접 누름 사건(std 꼴 줄 끝 − 는 안 보여도 id·동작 남김)
   const ok = await page.evaluate((e) => { const el = (0, eval)(e); if (!el) return false; el.scrollIntoView({ block: 'center', inline: 'center' }); const b = el.getBoundingClientRect();
@@ -57,7 +59,8 @@ test('T2 [지킴] 39 buzz 프레임 — 칠 없음 머리 = 옛 ＋ 그대로(�
   const pre = await page.evaluate(() => { const fs = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); return [!!fs, !!(fs && fs.querySelector('.ui-fill-layer')), !!document.getElementById('ss-fill-remove')]; });
   expect(pre, '[전제] buzz 패널 Fill 절 있음 · 칠 없음(겹 0 · − 0)').toEqual([true, false, false]);
   const s0 = await head(page, 'ss-bg-hex'); console.log('DBG T2 s0 ' + JSON.stringify(s0));
-  expect(s0.bs && s0.bs.map((b) => [b.id, b.cls]), '[지킴] buzz = 옛 ＋').toEqual([['ss-fill-add', 'prop-chain-btn prop-sec-add ui-fill-add']]);
+  /* ① f1 켬 = 39 buzz 범위 안 → 칠 없음 머리 = T1 과 같은 접힌 토글 꼴(prop-chain-btn · ＋ 꼴 클래스 0) · 끈 판 = 옛 ＋ 그대로 */
+  expect(s0.bs && s0.bs.map((b) => [b.id, b.cls]), F1ON ? '① f1 켬 buzz = 표준 접힌 토글(T1 꼴)' : '[지킴] buzz = 옛 ＋').toEqual([['ss-fill-add', F1ON ? 'prop-chain-btn' : 'prop-chain-btn prop-sec-add ui-fill-add']]);
   expect(errs).toEqual([]);
 });
 

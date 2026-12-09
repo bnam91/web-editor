@@ -4,6 +4,7 @@
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-shared-s17.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 test('S17 코인 기호 칩 줄 = 라벨 + 칩 다섯 한 줄', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -14,6 +15,8 @@ test('S17 코인 기호 칩 줄 = 라벨 + 칩 다섯 한 줄', async ({ page })
     const b = window.makeStickerBlock({ shape: 'coin', seed: 201, x: 120, y: 80 }); (sec.querySelector('.section-inner') || sec).appendChild(b); window.bindStickerSelect?.(b);
     window.deselectAll?.(); window.selectBlock?.(b.id) ?? b.click();
   });
+  await page.waitForSelector('#stk-coin-glyphs [data-coin-glyph]', { state: 'attached' });
+  await rpTabFor(page, '#stk-coin-glyphs');   // ★⑤ f5 켬(COMP_TAB_FAMILY.f5 · 현빈 13590): 코인 기호 칩 = Special 절 = Component 탭
   await page.waitForSelector('#stk-coin-glyphs [data-coin-glyph]');
   const r = await page.evaluate(() => { const g = document.getElementById('stk-coin-glyphs'); const chips = [...g.querySelectorAll('[data-coin-glyph]')];
     const row = g.closest('.prop-row'), metal = document.getElementById('stk-coin-metal')?.closest('.prop-row');
@@ -65,6 +68,8 @@ test('S17-2 코인 기호 칩 — 글자 꺾임 0 · 안 잘림 · 한 줄', asy
     const b = window.makeStickerBlock({ shape: 'coin', seed: 201, x: 120, y: 80 }); (sec.querySelector('.section-inner') || sec).appendChild(b); window.bindStickerSelect?.(b);
     window.deselectAll?.(); window.selectBlock?.(b.id) ?? b.click();
   });
+  await page.waitForSelector('#stk-coin-glyphs [data-coin-glyph]', { state: 'attached' });
+  await rpTabFor(page, '#stk-coin-glyphs');   // ★⑤ f5 켬(COMP_TAB_FAMILY.f5 · 현빈 13590): 코인 기호 칩 = Special 절 = Component 탭
   await page.waitForSelector('#stk-coin-glyphs [data-coin-glyph]');
   const chips = await chipText(page, '#stk-coin-glyphs [data-coin-glyph]');
   const row = await page.evaluate(() => { const g = document.getElementById('stk-coin-glyphs'); const r = g.closest('.prop-row'); return { sw: r.scrollWidth, cw: r.clientWidth, tops: new Set([...g.children].map((b) => Math.round(b.getBoundingClientRect().top))).size }; });

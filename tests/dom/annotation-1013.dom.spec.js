@@ -23,6 +23,7 @@ const path = require('path');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt, hitAt } = require('./_click-at.js');
 const { expectOneUndoStep } = require('./_history-step.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
 
 const SEC = '[id="secA"]';
 
@@ -130,7 +131,7 @@ test('AN4 기본 글자 크기 24 — 만든 직후 · 프리셋을 눌러도 �
   await selectByLabel(page, id);
   expect((await fs()).panel, '패널 「크기」 칸').toBe('24');
   const before = await page.evaluate((id) => document.getElementById(id).dataset.strokeColor, id);
-  await page.selectOption('#panel-right #annot-preset-select', '0');
+  await rpTabFor(page, '#annot-preset-select'); await page.selectOption('#panel-right #annot-preset-select', '0');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id).dataset.strokeColor, id), '★전제: 프리셋이 먹었다(선 색이 바뀜)').not.toBe(before);
   expect(await fs(), '프리셋 뒤에도 24').toEqual({ data: '24', drawn: '24px', panel: '24' });
 });
@@ -163,7 +164,7 @@ test('AN11 다시 그려도 라벨 테두리 «대시»가 남는다 (rebindAll 
   await setup(page);
   const id = await makeAnnotation(page);
   await selectByLabel(page, id);
-  await page.click('#annot-lb-more'); await page.selectOption('#annot-border-style', 'dashed');   // ★전제 바뀜(표준 Stroke 2-5 · 현빈 261124 ⓑ): 라벨 테두리 «선 꼴» = ⫶ 팝오버 select(옛 단추 셋 걷음 · 값 그대로)
+  await rpTabFor(page, '#annot-lb-more'); await page.click('#annot-lb-more'); await page.selectOption('#annot-border-style', 'dashed');   // ★전제 바뀜(표준 Stroke 2-5 · 현빈 261124 ⓑ): 라벨 테두리 «선 꼴» = ⫶ 팝오버 select(옛 단추 셋 걷음 · 값 그대로)
   const read = () => page.evaluate((id) => { const b = document.getElementById(id); const l = b.querySelector('.annot-label');
     return { data: b.dataset.labelBorderStyle, drawn: getComputedStyle(l).borderTopStyle, css: l.style.cssText }; }, id);
   const live = await read();
@@ -257,18 +258,18 @@ test('AN9 패널 숫자칸으로 옮기고 「자동 배치로 되돌리기」�
   await selectByLabel(page, id);
   const btn = () => page.evaluate(() => { const b = document.getElementById('annot-label-reset'); return b ? b.disabled : null; });
   expect(await btn(), '★전제: 오프셋 없으면 단추가 꺼져 있다').toBe(true);
-  await page.click('#annot-label-dx');
+  await rpTabFor(page, '#annot-label-dx'); await page.click('#annot-label-dx');
   await page.keyboard.press('Meta+a');
   await page.keyboard.type('15');
   await page.keyboard.press('Enter');
-  await page.click('#annot-label-dy');
+  await rpTabFor(page, '#annot-label-dy'); await page.click('#annot-label-dy');
   await page.keyboard.press('Meta+a');
   await page.keyboard.type('-12');
   await page.keyboard.press('Enter');
   await expect.poll(async () => { const s = await labelState(page, id); return [s.dx, s.dy, s.translate]; }, '숫자칸 값이 먹었다').toEqual(['15', '-12', '15px -12px']);
   await expect.poll(btn, '오프셋이 생기면 단추가 켜진다').toBe(false);
   const tip0 = await page.evaluate(() => window.getHistoryTip().pos);
-  await page.click('#annot-label-reset');
+  await rpTabFor(page, '#annot-label-reset'); await page.click('#annot-label-reset');
   await expect.poll(async () => { const s = await labelState(page, id); return [s.dx, s.dy, s.translate]; }, '되돌리기 → 키 없음 · translate 없음').toEqual([null, null, '']);
   await expect.poll(btn, '되돌린 뒤 단추가 꺼진다').toBe(true);
   expect(await page.evaluate(() => window.getHistoryTip().action), '되돌리기도 히스토리 한 칸').toBe('라벨 위치 되돌리기');
@@ -354,7 +355,7 @@ test('AN14(1017t1h7) 프리셋 드롭다운 — option 수 · 값 리터럴 · .
   const headVal = await page.evaluate(() => document.querySelector('#panel-right #annot-preset-select option')?.value);
   expect(headVal, '머리 option 값은 빈 문자열').toBe('');
 
-  await page.selectOption('#panel-right #annot-preset-select', '0');
+  await rpTabFor(page, '#annot-preset-select'); await page.selectOption('#panel-right #annot-preset-select', '0');
   const stroke = await page.evaluate((id) => document.getElementById(id).dataset.strokeColor, id);
   expect(stroke, "'0'을 고르면 strokeColor 가 '#e74c3c'(값 자체를 리터럴로 잠근다 — 같은 소스 파싱만으론 항등식)").toBe('#e74c3c');
 

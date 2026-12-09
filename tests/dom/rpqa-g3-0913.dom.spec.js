@@ -11,6 +11,7 @@
  *   R27 g3#27 infocard(countup) Typography 크기 칸에 라벨
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-g3-0913.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 목업 섹션 ID 칸(#mkp-sec-id-input · Content 절) = Component 탭 — Design 보기에선 숨음(폭 0) → 폭을 «재는» 시험은 탭을 연 뒤에 잰다(안 열면 «글자 49px > 칸 −28px» 처럼 숨은 칸을 재다 빨강)
 const kindPick = async (page, k) => { await page.click('.prop-kind-trigger'); await page.click(`.prop-kind-item[data-kind="${k}"]`); };   // ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
 const { bootApp } = require('./_root-harness.js');
 
@@ -97,6 +98,7 @@ test('R15 modal Width 막힘 까닭 title', async ({ page }) => {
 
 test('R20 mockup 섹션 칸 폭', async ({ page }) => {
   const errs = await open(page, 'window.addMockupBlock()', 'mockup-block', 'showMockupProperties');
+  await rpTabFor(page, '#mkp-sec-id-input');   // ★f3 켬 13590
   const w = await page.evaluate(() => document.getElementById('mkp-sec-id-input').getBoundingClientRect().width);
   console.log('R20', w);
   expect(w, '섹션 ID 칸 폭(placeholder sec_xxx 보일 만큼)').toBeGreaterThanOrEqual(60);
@@ -106,6 +108,7 @@ test('R20 mockup 섹션 칸 폭', async ({ page }) => {
 async function slideFrame(page) {
   const errs = await open(page, 'window.addSlideBlock()', 'slide-block', 'showSlideProperties');
   if (await page.locator('.prop-kind-item[data-kind="frame"]').count()) await kindPick(page, 'frame');   // 기본 슬라이드가 이미 프레임이면 항목 없음 · ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
+  await rpTabFor(page, '.sld-cell-row');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.waitForSelector('.sld-cell-row');
   return errs;
 }

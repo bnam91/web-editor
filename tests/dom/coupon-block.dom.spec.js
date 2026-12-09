@@ -16,6 +16,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js coupon-block
  */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -320,8 +321,9 @@ test('C-PANEL5 ★칸 목록의 라벨·토글·체크박스가 «한 줄»에 �
   // ⇐ 되돌리기: 토글을 다시 «글자 단추»(.prop-btn 「열기」)로 바꾸면 그 칸이 2줄이 되어 빨강
   const errs = await boot(page);
   await mount(page);
+  await page.evaluate(() => window.__open(window.__block));
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 칸 목록(data-cpn-open) = Content(Component 탭) · 잴 때 보여야 함
   const r = await page.evaluate(() => {
-    window.__open(window.__block);
     const pr = document.getElementById('panel-right');
     const rows = [...pr.querySelectorAll('.prop-row')].filter(x => x.querySelector('[data-cpn-open]'));
     const split = [], seen = [];

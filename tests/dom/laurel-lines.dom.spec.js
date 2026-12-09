@@ -20,6 +20,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 const SEC = '<div class="section-block" data-section="1" id="sB"><div class="section-hitzone"></div><div class="section-inner"><div class="gap-block" data-type="gap" style="height:40px"></div></div></div>';
 
@@ -258,14 +259,15 @@ test.describe('laurel 줄 — C2 네 번째 주인(캔버스 2단 선택 · 줄�
         marked: [...document.querySelectorAll('#sB .laurel-block .ln-line-selected')].map(e => `${e.dataset.lnM}:${e.dataset.ln}`),
         lineCards: P.querySelectorAll('.prop-line-card, .lrl-line-add, .lrl-line-remove').length, cellCards: P.querySelectorAll('.prop-cell-card').length,
         expanded: [...P.querySelectorAll('.prop-cell-card.expanded')].map(e => e.dataset.cellIdx),
-        barAfterHeader: P.querySelector('.prop-section + #ln-line-panel') !== null };
+        barAfterHeader: P.querySelector('.prop-panel-tabs') ? (() => { const body = P.querySelector(':scope > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]):not([data-sec-state="special:GIF"], [data-sec-state="special:Layout Guide"]) > .prop-sec-body'); return !!body && body.firstElementChild?.id === 'ln-line-panel'; })()
+          : P.querySelector('.prop-section + #ln-line-panel') !== null };   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590) — 탭 줄 있으면 줄 절 = 첫 Component 절 몸 맨 앞(line-host _insertAfterHeader 와 같은 고름) · 없으면 옛 «헤더 바로 아래»
     });
     expect(s2.kinds, '줄바 명부 = 그리드 명부 그대로(C4 에서 그림까지 열었다)').toEqual(gridKinds);
     expect(s2.summary, '줄바 머리 = 칸 1 · 2번째 줄').toContain('칸 1');
     expect(s2.summary).toContain('2번째 줄');
     expect(s2.kindSel, '줄 꾸미기(종류) 절').toBe(true);
     expect(s2.marked, '줄 표시 1 = 고른 줄').toEqual(['0:1']);
-    expect(s2.barAfterHeader, '줄 절이 헤더 바로 아래').toBe(true);
+    expect(s2.barAfterHeader, '줄 절 자리 = 첫 Component 절 몸 맨 앞(탭 줄 없으면 헤더 바로 아래)').toBe(true);
     expect(s2.lineCards, '칸 카드의 줄 카드·「+ 줄 추가」·× = 0(걷었다)').toBe(0);
     expect(s2.cellCards, '칸 카드는 그대로(2×2 = 4)').toBe(4);
     expect(s2.expanded, '고른 칸 카드가 펼쳐져 있다').toContain('0');
@@ -588,6 +590,7 @@ test.describe('laurel 줄 — C4 그림(에셋) 줄', () => {
         this.dispatchEvent(new Event('change'));
       };
     });
+    await rpTabFor(page, '#grd-img-pick-btn');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590)
     await page.click('#grd-img-pick-btn');
     await expect.poll(async () => String((await cellsOf(page))[1].lines[1].imgSrc).slice(0, 22), '그 줄 imgSrc = 고른 파일의 data URL').toBe('data:image/png;base64,');
     expect(await page.evaluate(() => window.__fileClicks), '파일창 부르기 1번(열지 않음)').toBe(1);
@@ -717,6 +720,7 @@ test.describe('laurel 줄 — 이벨류 고침', () => {
     expect(r.shown, '패널 글꼴 칸 = 그려진 글꼴').toBe('Pretendard');
     expect((await cellsOf(page))[0].lines[1].type, '모델 무변 — 패널을 열기만 해서 새 꼴로 쓰지 않는다').toBe(undefined);
     // 「기본 (시스템)」 고르기 = fontFamily 를 «안 정함»으로 — 이미 안 정한 줄에선 화면이 그대로다(OS 시스템 글꼴로 바뀌지 않는다)
+    await rpTabFor(page, '#grd-typo-font-trigger');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590)
     await page.click('#grd-typo-font-trigger');
     await page.locator('#grd-typo-font-list .font-item[data-value=""]').first().click();
     await expect.poll(async () => (await cellsOf(page))[0].lines[1].type, '고르기 = 쓰기 한 번(새 꼴로)').toBe('body');

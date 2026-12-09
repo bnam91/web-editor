@@ -6,9 +6,9 @@
  */
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML, escHtml, animGifBtnHTML, wireAnimGifBtn, checkHTML, wireKindMenu } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // A4 Opacity(C3)
-import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadExcludeClipHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2·L3 · C3)
+import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadExcludeClipHTML, layoutPadSlotHTML, layoutSlotNumberHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(L2·L3 · C3)
 import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay-float.js';   // 234 IAL 모든 블럭(현빈 00:57 · prop-cert 꼴)
 import { positionSectionHTML, positionHeadToolsHTML } from './_position-section.js';   // 표준 Position 절(시트 222) — 234 IAL 머리 = positionHeadToolsHTML ialId(prop-cert 꼴)
 import { colorFieldHTML, wireColorField } from './color-picker.js';
@@ -54,7 +54,7 @@ function _cellPartsHTML(c, k, st) {
 /* 그림자 = Effects 절(일반 프레임과 같은 절 이름) · 저장 키 dataset.shadow 그대로(GIF deco·103 기본값이 읽는다) */
 function _cellShadowHTML(c) {   /* 13320 C8 D(현빈 · 지디) — 표준 Effects 줄 = 공용 effectRowHTML 껍데기(이름 «그림자» · 몸 = 옛 select #sld-cell-shadow 바이트 그대로 · 키 dataset.shadow·배선 무변) */
   return effectRowHTML({ id: 'sld-cell-fx-shadow', label: '그림자', body: `<div class="prop-row"><span class="prop-label">그림자</span><select class="prop-select" id="sld-cell-shadow">
-        ${[['', '없음'], ['soft', '옅게'], ['strong', '짙게']].map(([v, t]) => `<option value="${v}"${(c.dataset.shadow || '') === v ? ' selected' : ''}>${t}</option>`).join('')}
+        ${[['', '없음'], ['soft', '부드럽게'], ['strong', '강하게']].map(([v, t]) => `<option value="${v}"${(c.dataset.shadow || '') === v ? ' selected' : ''}>${t}</option>`).join('')}
       </select></div>` });
 }
 
@@ -102,6 +102,7 @@ function _wireCellSection(block, st, selCell) {
   $('sld-cell-back')?.addEventListener('click', () => { window.deselectAll?.(); window.selectBlock?.(block.id); showSlideProperties(block); });   // 142 칸 패널 → 슬라이드 전체 설정
 }
 
+const SLD_PAD_NA_WHY = '슬라이드는 패딩 값이 없어요 — 사진 사이는 Gap · 카드 크기는 Size 로';
 export function showSlideProperties(block, opts = {}) {
   if (!block) return;
   const st = readSlideState(block);
@@ -142,9 +143,10 @@ export function showSlideProperties(block, opts = {}) {
       <div class="prop-row">
         ${checkHTML({ id: 'sld-scroll-fix', label: '스크롤 고정', checked: block.dataset.scrollX })}
       </div>`}${/* g3#26(지디 · layout_v1.4 2군) — «패딩 제외» = Layout 맨 아래 · 같은 줄·부품·id · 체크 하나뿐이던 Padding 절 걷음 */ canFB ? layoutPadExcludeClipHTML({ exclude: { id: 'sld-fullbleed', checked: block.dataset.fullBleed === 'true' } }) : ''}`),   // C8 A(13320) — 공용 체크 줄
-      sec('appearance', appearanceSectionHTML({ prefix: 'sld', op: { value: window.readBlockOpacity?.(block) ?? 100 } }), { headTools: appearanceHeadToolsHTML({ prefix: 'sld' }) }),   // A4 Opacity(블럭) · B13 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)
+      sec('padding', compTabInScope(block) ? layoutPadSlotHTML({ na: SLD_PAD_NA_WHY }) : ''),   // 242 RPQA-G3-PADDING-01 ⑥ — 슬라이드는 패딩 값이 없다 = 흐림 + 까닭(id 없는 칸 · 새 키 0 · 깃발 f6 뒤 · 끄면 절 0 = 옛 바이트)
+      sec('appearance', appearanceSectionHTML({ prefix: 'sld', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'sld' }) }),   // 0.9.14 F6-e — 깃발 f6 켜면 Design 표준 한 줄·접기   // A4 Opacity(블럭) · B13 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)
       sec('gif', animGifBtnHTML(), { id: 'sld-anim-section', fold: 'closed' }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(첫 접힘)
-      sec('position', positionSectionHTML({ prefix: 'sld', posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'sld', ialId: 'sld-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
+      sec('position', positionSectionHTML({ prefix: 'sld', flowAlign6: compTabInScope(block), posEl: posElOf(block) }), { headTools: positionHeadToolsHTML({ prefix: 'sld', ialId: 'sld-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
 

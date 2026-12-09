@@ -6,7 +6,9 @@
  *   ⛔text-template 의 종류 단추(Text/Quote …) = «종류 바꾸기» → 117(머리 이름 메뉴) 몫 · 여기서 안 잰다
  * 빨강 기대: 바닥 463b8b3f2 = V1·V2 6 패널 빨강(select 없음) · V3 초록(이미 머리 밖). */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');
 
 async function scene(page, make, sel) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -59,10 +61,13 @@ for (const [name, make, sel, picks] of PANELS) {
 
   test(`115 V2 ${name} — 드롭다운 바꾸면 옛 저장 키에 씀`, async ({ page }) => {
     const errs = await scene(page, make, sel);
+    // ★기대 바뀜(a95404185 COMP_TAB_FAMILY.f5 켬 · 현빈 13590 ⑤ 탭 표) — Kind 절(zm-shape 등) = Component 탭 칸 · Design 보기에선 숨음 → 진짜 마우스 전에 Component 탭(rpTab = 탭 없거나 흐림이면 무일)
+    await rpTab(page, 'component');
     for (const [id, , to0, read] of picks) {
       const s = page.locator(`#panel-right select#${id}`);
       await expect(s, `★${id} 있음`).toHaveCount(1);
       const to = to0 !== '@other' ? to0 : await s.evaluate((el) => [...el.options].find((o) => !o.selected).value);
+      await rpTabFor(page, `#panel-right select#${id}`);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
       await s.selectOption(to);
       expect(read(await ds(page)), `★${id} → 저장 키`).toBe(to);
       await expect(page.locator(`#panel-right select#${id}`), `★${id} 다시 그린 패널도 그 값`).toHaveValue(to);
@@ -82,6 +87,7 @@ for (const [name, make, sel, picks] of PANELS) {
 
 test('115 V2b radial — 모양 드롭다운 «5각» = 다각형 · 꼭짓점 5(옛 단추 data-shape="5" 와 같은 키)', async ({ page }) => {
   const errs = await scene(page, 'window.addRadialBlock()', '.radial-block');
+  await rpTabFor(page, '#panel-right select#rdl-shape');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#panel-right select#rdl-shape').selectOption('5');
   const d = await ds(page);
   expect([d.shape, d.count]).toEqual(['poly', '5']);

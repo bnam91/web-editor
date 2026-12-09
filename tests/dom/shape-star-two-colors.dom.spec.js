@@ -20,6 +20,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 별 별점·두 색 칸(Content 절) = Component 탭 — 칸마다 탭을 알아서
 
 const ON_PIN = '#ff0000';          /* ★사람이 ★고른 ★채운 색 — ★기본(주황)과 ★★다른 값이어야 ★뜻이 선다 */
 const OFF_PIN = '#add8e6';         /* ★사람이 ★고른 ★빈 색 — ★기본(#d6d6d6)과 ★★다르다 */
@@ -42,6 +43,7 @@ async function openStarPanel(page) {
   await page.evaluate(() => window.showShapeProperties?.(document.querySelector('#canvas .shape-block')));
   /* ★★패널이 ★그려졌음을 ★먼저 ★기다린다 — ⛔이 줄을 ★빼면 ★토글을 ★30s ★기다리다 ★죽는다(★실측) */
   await page.waitForFunction(() => !!document.getElementById('shape-star-count-num'));
+  await rpTabFor(page, '#shape-star-rating-toggle');   // ★f4 켬 13590
   await page.locator('#shape-star-rating-toggle').click();
   await page.waitForFunction(() => !!document.getElementById('shape-star-fill-on-hex'));
   return errs;
@@ -58,6 +60,7 @@ const look = (page) => page.evaluate(() => {
 
 /** ★사람처럼 — ★hex 칸을 ★누르고 ★치고 ★Enter. ⛔`dataset` 에 ★직접 ★쓰지 ★않는다 */
 async function typeHex(page, idPrefix, hex) {
+  await rpTabFor(page, `#${idPrefix}-hex`);   // ★f4 켬 13590
   const el = page.locator(`#${idPrefix}-hex`);
   await expect(el, `★전제 — ★${idPrefix} 글자칸이 ★화면에 ★있다`).toBeVisible();
   await el.click();
@@ -74,6 +77,7 @@ test('X1 ★★사람 경로 — ★hex 칸을 ★치면 ★두 색이 ★★데
   /* ★전제 ⒝ — ★★별이 ★★5개 ★그려져 있다(⛔0개면 ★아래 ★칠 단언이 ★전부 ★빈 배열로 ★참이 된다) */
   expect(base.fills.length, `★전제 — ★별 polygon 수 (잰 값: ${base.fills.length})`).toBe(5);
 
+  await rpTabFor(page, '#shape-star-rating-num');   // ★f4 켬 13590
   await page.locator('#shape-star-rating-num').fill(String(RATING));
   await page.locator('#shape-star-rating-num').press('Enter');
   await typeHex(page, 'shape-star-fill-on', ON_PIN);
@@ -92,6 +96,7 @@ test('X1 ★★사람 경로 — ★hex 칸을 ★치면 ★두 색이 ★★데
 
 test('X2 ★★왕복 — ★저장했다 ★다시 열면 ★두 색이 ★★칠까지 ★돌아온다', async ({ page }) => {
   await openStarPanel(page);
+  await rpTabFor(page, '#shape-star-rating-num');   // ★f4 켬 13590
   await page.locator('#shape-star-rating-num').fill(String(RATING));
   await page.locator('#shape-star-rating-num').press('Enter');
   await typeHex(page, 'shape-star-fill-on', ON_PIN);

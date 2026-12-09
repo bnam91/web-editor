@@ -7,6 +7,7 @@
  *   ③ prop-table.js discSecOpen(block, 'tbl-rowh') 를 요소 키 상태로 되돌리면 U3 빨강.
  *   [전제] 칸마다 «⌘Z 뒤 요소가 실제로 갈렸다»(old !== new)를 먼저 단언 — 안 갈리면 이 시험은 아무것도 안 잰다. */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 async function scene(page) {
@@ -46,6 +47,7 @@ test('U1 월계관 칸 카드 — 칸 1 을 펼친 채 ⌘Z 뒤에도 펼침(기
   const exp = () => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-cell-card.expanded')].map((e) => e.dataset.cellIdx));
   expect(await page.locator('#panel-right .prop-cell-card').count(), '[전제] 칸 카드 ≥ 2').toBeGreaterThanOrEqual(2);
   expect(await exp(), '[전제] 기본 = 칸 0 만 펼침').toEqual(['0']);
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 칸 카드 = Content(Component 탭)
   await page.locator('#panel-right .prop-cell-card[data-cell-idx="1"] .lrl-cell-toggle').click();
   expect(await exp()).toEqual(['0', '1']);
   expect(await page.locator('#panel-right .prop-cell-card[data-cell-idx="1"] .lrl-cell-toggle svg').getAttribute('style'), '쉐브론 = 공용 한 벌(펼침 0°)').toContain('rotate(0deg)');
@@ -60,6 +62,7 @@ test('U2 배너02 줄 카드 — 접은 줄이 ⌘Z 뒤에도 접힘', async ({ 
   const head = page.locator('#bn2-line-head-0');
   await expect(head, '[전제] 줄 0 머리(비어 있지 않은 줄)').toBeAttached();
   const before = await head.getAttribute('aria-expanded');
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 줄 카드 = Content(Component 탭)
   await head.click();
   const after = await page.locator('#bn2-line-head-0').getAttribute('aria-expanded');
   expect(after, '[전제] 클릭이 접기 상태를 바꿨다').not.toBe(before);
@@ -73,6 +76,7 @@ test('U3 표 행별 높이 — 펼친 채 ⌘Z 뒤에도 펼침(기본 접힘)',
   const id = await add(page, 'table-block', 'addTableBlock');
   const body = () => page.evaluate(() => getComputedStyle(document.getElementById('tbl-rowh-body')).display);
   expect(await body(), '[전제] 기본 접힘').toBe('none');
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 행별 높이 = Content(Component 탭)
   await page.locator('#tbl-rowh-toggle').click();
   expect(await body()).not.toBe('none');
   expect((await undoSwap(page, id)).swapped, '[전제] ⌘Z 가 블록 요소를 갈았다').toBe(true);

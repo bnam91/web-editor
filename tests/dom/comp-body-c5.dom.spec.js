@@ -11,7 +11,7 @@
  *   «보임» = checkVisibility()(display:none 조상 · hidden 이면 false) — 장면 = liner-comp-tab.dom.spec.js 와 같은 실마우스 고름
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { bootApp, waitZoomSettled, waitStableRect } = require('./_root-harness.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const COMP_NONE_WHY = '이 블럭은 Component 칸이 없어요';   // _panel-frame.js COMP_NONE_WHY 를 손으로 옮겨 박음(계측 대상과 다른 경로)
@@ -134,7 +134,7 @@ for (const [nn, add, cls, ids] of KIND) {
 /* ── B(현빈 13113 · 탑 짝 빨강 · 고칠 손 = srv-탑-comp2): 11 말풍선 «+ 줄 추가» 줄 패널 = Component 탭으로
  *   지금: line-host.js _insertAfterHeader 가 #ln-line-panel(select #grd-line-add-kind · prop-grid.js lineBarHtml)을 머리 .prop-section 뒤(panel-body 직속 · 절 아님)에 끼움 → Design 에 보임
  *   B1 11 말풍선 Design → #ln-line-panel 안 보임 · Component 탭 → 보임(#grd-line-add-kind 보임 · 같은 요소 · 자리 = #txt-bubble-section 몸 맨 앞)
- *   B2 [지킴] 챗(36 · 탭 줄 범위 밖) 줄 패널 = 그대로 보임 */
+ *   B2 챗(36) — ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590): 챗도 탭 줄(⑥ f6) · 줄 패널 = 첫 Component 절 몸 맨 앞 · Component 탭에서 보임 (옛 «챗 = 탭 줄 범위 밖 · 그대로 보임») */
 const bubbleScene = async (page, add, cls, show) => {
   await page.setViewportSize({ width: 1600, height: 1100 });
   const errs = await bootApp(page);
@@ -164,10 +164,15 @@ test('B1 11 말풍선 «+ 줄 추가» 줄 패널 — Design 안 보임 · Compo
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('B2 [지킴] 챗 줄 패널 = 그대로 보임(탭 줄 범위 밖)', async ({ page }) => {
+test('B2 챗 줄 패널 = 첫 Component 절 몸 맨 앞 · Component 탭에서 보임(⑥ · 지디 261210)', async ({ page }) => {
   const errs = await bubbleScene(page, 'window.addChatBlock()', '.chat-block', 'showChatProperties');
+  /* ★기대 바뀜(pos DOM 확인 261210 · 13590) — «+ 줄 추가»(#grd-line-add-kind)는 메시지를 «고른 뒤»에만 선다(bt2-lines T2-c 와 같은 길) · 장면이 코드로 줄만 켠 것 → 진짜 클릭으로 첫 메시지 고름 */
+  const msg = await waitStableRect(page, '#bS .chb-btext[data-msg-idx="0"]'); await page.mouse.click(msg.cx, msg.cy); await raf(page);
+  await tab(page, 'component'); await raf(page);
   const r = await lnVis(page);
+  const compFirst = await page.evaluate(() => { const p = document.getElementById('ln-line-panel'), b = p?.parentElement;
+    return !!b?.matches('#panel-right .panel-body > .prop-section:is([data-sec-state="content"], [data-sec-state="kind"], [data-sec-state^="special:"]) > .prop-sec-body') && b.firstElementChild === p; });
   console.log('[B2]', JSON.stringify(r));
-  expect({ tabs: r.tabs, panel: r.panel }, '★챗 = 탭 줄 없음 · 줄 패널 보임').toEqual({ tabs: false, panel: true });
+  expect({ tabs: r.tabs, panel: r.panel, kind: r.kind, compFirst }, '★챗 = 탭 줄 있음 · Component 탭에서 줄 패널·「+ 줄 추가」 보임 · 자리 = 첫 Component 절 몸 맨 앞').toEqual({ tabs: true, panel: true, kind: true, compFirst: true });   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590) — 옛 { tabs: false, panel: true }
   expect(errs, errs.join(' | ')).toEqual([]);
 });

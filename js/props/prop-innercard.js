@@ -7,7 +7,7 @@ const writeCorners = (...a) => globalThis.cornerRadii?.writeCorners(...a);
 const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? true;
 import { propPanel } from '../globals.js';
 import { blockHeaderHTML } from './_helpers.js';
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224 · RPQA-G3 245 #31)
 import { fxAddOffHTML } from '../effects-registry.js';   // RPQA-G3 245 — Effects 머리 = 막힌 «효과 추가»(까닭 title · zoom·cert 꼴)
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
@@ -25,6 +25,7 @@ export function showInnerCardProperties(block) {
   const shadow = block.dataset.shadow || 'none';
   const _esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
@@ -38,7 +39,7 @@ export function showInnerCardProperties(block) {
     // 옛 「Card」 절 하나 → 소유 절로 나눔(배경=Fill · 모서리=Appearance · 패딩=Padding · 그림자=Effects)
     sections: [
       /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — Position 절 머리 = 공용 IAL 단추(툴팁 = 공용 IAL_TITLE · 제 글 0) · 떠 있으면 공용 X/Y(floatPositionRowHTML) · 공용 부품은 부르기만 */
-      sec('position', positionSectionHTML({ prefix: 'icd', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'icd', ialId: 'icd-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
+      sec('position', positionSectionHTML({ prefix: 'icd', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'icd', ialId: 'icd-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('content', `${lines.map((l, li) => (l.type === 'image' || l.type === 'gap') ? '' : `
       <div class="prop-row">
         <span class="prop-label">${_esc(({ h1: 'H1', h2: 'H2', h3: 'H3', body: 'Body', caption: 'Cap', label: 'Label', bullet: 'Bullet' })[l.type || 'body'] || l.type)}</span>
@@ -47,15 +48,15 @@ export function showInnerCardProperties(block) {
       <div class="prop-hint">줄 더하기·빼기는 아직 패널에 없습니다 — 글은 위 칸이나 캔버스에서 고칩니다</div>`),
       sec('padding', layoutPadSlotHTML({ allId: 'icd-pad-number', all: padding, max: 120 })),   // ★표준 Layout(C2) — 네 면 한 값 한 칸 · 옛 슬라이더 icd-pad-slider 걷음 · 숫자 칸 id·범위·dataset.padding 무변
       sec('appearance', `
-      ${appearanceSectionHTML({ prefix: 'icd', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'icd-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { headTools: appearanceHeadToolsHTML({ prefix: 'icd' }) }),
-      sec('fill', fillSectionHTML({ prefix: 'icd-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'icd-bg', hex: bg, alpha: parseAlphaFromColor(bg) }) }),
-        { headTools: fillHeadToolsHTML({ prefix: 'icd-fill', on: bg !== 'transparent' }) }),   // 표준 Fill F2 — 없음 = bg 'transparent'(블럭 색 검사가 이미 받는 값)
+      ${appearanceSectionHTML({ prefix: 'icd', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'icd-radius-number', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: radius, max: 60 }, std366: _f6 })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'icd' }) }),
+      sec('fill', fillSectionHTML({ prefix: 'icd-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', colorHtml: colorFieldHTML({ idPrefix: 'icd-bg', hex: bg, alpha: parseAlphaFromColor(bg) }) }),
+        { headTools: fillHeadToolsHTML({ prefix: 'icd-fill', std: _f6, on: bg !== 'transparent' }) }),   // 표준 Fill F2 — 없음 = bg 'transparent'(블럭 색 검사가 이미 받는 값)
       sec('effects', effectRowHTML({ id: 'icd-fx-shadow', label: '그림자', body: `
       <div class="prop-align-group">
         <button class="prop-align-btn${shadow === 'none' ? ' active' : ''}" data-sh="none">없음</button>
         <button class="prop-align-btn${shadow === 'soft' ? ' active' : ''}" data-sh="soft">부드럽게</button>
         <button class="prop-align-btn${shadow === 'strong' ? ' active' : ''}" data-sh="strong">강하게</button>
-      </div>` }), { headTools: fxAddOffHTML('icd', '효과(그림자)는 늘 있다 — 단계는 줄에서') }),   // RPQA-G3 245 #31 — 손짠 세그먼트(틈 0) → 효과 줄 + mockup 과 같은 단추 묶음 · data-sh 배선·저장 키 그대로 · 354 «소프트» → «부드럽게»(목업·모달·줌·그래프·cert 와 한 이름 · 보이는 글만)
+      </div>` }), { ..._fd, headTools: fxAddOffHTML('icd', '효과(그림자)는 늘 있다 — 단계는 줄에서') }),   // RPQA-G3 245 #31 — 손짠 세그먼트(틈 0) → 효과 줄 + mockup 과 같은 단추 묶음 · data-sh 배선·저장 키 그대로 · 354 «소프트» → «부드럽게»(목업·모달·줌·그래프·cert 와 한 이름 · 보이는 글만)
     ],
   });
   window.wireFloatToggle?.({ block, buttonId: 'icd-float-toggle', rerender: () => { showInnerCardProperties(block); window.showHandlesFor?.(block); } });   // 0.9.13 234 IAL

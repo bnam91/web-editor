@@ -6,6 +6,7 @@
  *     파티클 색 칩 · 섹션 메시 스톱 · 그리드 줄 삭제(줄 고름 = 그 spec 들의 전용 하네스)
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/del-btn-consistency.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 const { expectOneUndoStep } = require('./_history-step.js');   // 「한 조작 = ⌘Z 한 걸음」 스택(pos·len·seq)·화면 바이트 둘로 잼 — 수지맥 2판 «⌘Z 뒤 3≠2» 가름용
 
@@ -38,6 +39,7 @@ for (const [name, add, cls, show, sel, grow, k] of [
     expect(n0, `[전제] ${name} 항목 둘 이상`).toBeGreaterThanOrEqual(2);
     /* 가름(탑 · 수지맥 2판): 누름 = 하나 지움은 맞고 ⌘Z 한 번 뒤 수가 안 돌아옴 → 공용 헬퍼로 스택을 직접 봄(soft = 수를 찍고 아래서 단언)
        r.undoDLen = 1 · undoDPos = 0 이면 «구제»(지운 뒤 끝 표본과 라이브가 갈림 · 옛 결함 DEF-01 꼴) · −1 인데 수가 안 돌면 다른 까닭 */
+    await rpTabFor(page, '#panel-right ' + sel);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
     const r = await expectOneUndoStep(page, async () => { await page.locator('#panel-right ' + sel).first().click(); }, `${name} 삭제`, { soft: true });
     console.log('W', name, JSON.stringify({ dPos: r.dPos, dLen: r.dLen, seqNew: r.seqNew, undoDPos: r.undoDPos, undoDLen: r.undoDLen, changed: r.changed, restored: r.restored, top: r.topAction }));
     await expect.poll(() => items(page, k), { message: `${name} ⌘Z 한 번 뒤 항목 수(헬퍼가 ⌘Z 한 번 누름) · 스택 ${JSON.stringify({ undoDPos: r.undoDPos, undoDLen: r.undoDLen })}`, timeout: 5000 }).toBe(n0);
@@ -64,6 +66,7 @@ for (const [name, add, cls, show, sel, extra] of SITES) {
   test(`C ${name} — 삭제 단추 계산 색 빨강 아님`, async ({ page }) => {
     const errs = await scene(page, add, cls, show);
     if (extra === 'photo') {
+      await rpTabFor(page, '#sld-add');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
       const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#sld-add')]);
       await fc.setFiles([{ name: 'p.png', mimeType: 'image/png', buffer: PNG1 }]);
       await expect.poll(() => count(page, sel), { message: '[전제] 사진 줄 삭제 단추', timeout: 5000 }).toBeGreaterThan(0);

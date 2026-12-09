@@ -25,7 +25,7 @@ test('#4 banner Fill 맨 단추 줄 0 · 슬라이더 0 · 점선 0', async ({ p
   const r = await page.evaluate(() => {
     const s = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
     const vis = (e) => !!e.offsetParent;
-    const bare = [...s.querySelectorAll('button')].filter((b) => vis(b) && !b.closest('.prop-sec-head, .ui-fill, .prop-color-field'))
+    const bare = [...s.querySelectorAll('button')].filter((b) => vis(b) && !b.closest('.prop-sec-head, .ui-fill, .prop-color-field, #ss-fill-color-chips'))   /* ① f1 켬(27fbc486b · 대성 261210): 48 banner = 탭 줄 범위 안 → 표준 S0-4 VAR 칩 줄(#ss-fill-color-chips · 28 프레임과 같은 부품) = 맨 단추 줄 아님 */
       .filter((b) => !b.closest('.prop-row')?.querySelector(':scope > .prop-label')).map((b) => b.id || b.textContent.trim());
     const sliders = [...s.querySelectorAll('input[type="range"]')].filter(vis).map((e) => e.id);
     const dashed = [...s.querySelectorAll('*')].filter((e) => vis(e) && ['Top', 'Bottom'].some((k) => getComputedStyle(e)['border' + k + 'Style'] === 'dashed')).map((e) => e.className);

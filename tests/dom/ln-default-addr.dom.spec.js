@@ -15,6 +15,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 /* ★기대 바뀜(366 C 차례 5 · 현빈 13113 · 근거 지디 차례 5 판정 · 탑) — 말풍선 줄 절(#ln-line-panel)·comp 칸은 Component 탭 · Fill·Appearance 등은 Design 탭 · 탭 줄 없는 패널(챗 등)엔 아무 일 0 */
+const { rpTabFor } = require('./_comp-tab.js');
 const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
 
 const SEC = `<div class="section-block" data-section="1" id="sL"><div class="section-hitzone"></div>
@@ -143,6 +144,7 @@ test('P4 ★첫 클릭에서 바로 줄을 더할 수 있다 — 챗도 버블�
   const ch = await addChat(page, 1);
   await page.evaluate(() => window.deselectAll?.());
   await clickOnce(page, `#${ch} .chb-btext[data-msg-idx="0"]`);
+  await rpTabFor(page, '#grd-line-add-kind');   // ★기대 바뀜(⑥ 줄 절 Component 이사 · pos 068ed28f8+ · 지디 261210 · 13590) — 챗 줄 절 = Component 탭
   await page.locator('#grd-line-add-kind').selectOption('h2');
   await page.waitForTimeout(220);
   const lines = await page.evaluate((id) => JSON.parse(document.getElementById(id).dataset.messages)[0].lines, ch);

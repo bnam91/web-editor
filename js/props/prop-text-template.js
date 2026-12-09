@@ -16,6 +16,7 @@ import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutSlotNumb
 /* 366 T — Typography «Text alignment» 줄 세로 3 = 앱 기능 0 → 흐림(typography_v1.4 · title 0 = v1.5) · 그림 = 시안 8910 그 판 그대로
  *   12777 R13·R15 — 인용(prop-quote)·다중(prop-multisel)도 이 한 벌 · why = 까닭 title(다중 = 줄 전체가 흐림이라 붙임) */
 const _vIcon = (d) => `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+export const TYPO_V_WHY = '글 블럭 정렬은 가로만 — 세로 자리는 글 높이가 정해요';   // 13259 글 계열 = 가로 3 + 사슬 · 세로 셋 = 흐림+까닭(QA-REQ-⑥ 12 칸)
 export function typoVAlignOffHTML(why = '') {
   return `<div class="prop-align-group" role="group" aria-label="Vertical align" style="flex-wrap: nowrap">${[['top', 'M2 2h8M6 10V4M4 6l2-2 2 2'], ['middle', 'M2 6h8M6 1v3M6 11V8M4.5 2.5 6 4l1.5-1.5M4.5 9.5 6 8l1.5 1.5'], ['bottom', 'M2 10h8M6 2v6M4 6l2 2 2-2']].map(([k, d]) => `<button type="button" class="prop-align-btn" disabled aria-disabled="true" aria-label="Align ${k}"${why ? ` title="${why}"` : ''} style="min-width: 0; flex: 1 1 0">${_vIcon(d)}</button>`).join('')}</div>`;
 }
@@ -160,7 +161,7 @@ export function buildTextPanelSpec(state) {
   const _alignStd = !std366 ? '' : `
       <span class="prop-field-label" style="margin-top: var(--ui-space-1_5)">Text alignment</span>
       <div class="prop-row" data-typo-align="" style="gap: var(--ui-space-1_5)">${_alignGrp}
-      ${typoVAlignOffHTML()}
+      ${typoVAlignOffHTML(TYPO_V_WHY)}
       </div>`;
 
   /* ★Icon Text — 방향·아이콘 세로·간격 = Layout · 아이콘 크기 = Size (OWNERSHIP: size). 아이콘텍스트일 때만. */
@@ -307,7 +308,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
         ${_kb('tb-bullet', 'Bullet')}
         ${_kb('tb-label', 'Label')}
         <!-- ★117 — 바꿀 수 없는 종류 disabled 넷(Tags·Icon·Bubble·Liner) 걷음(FigCraft :556) · «Quote» = 머리 이름 메뉴로(시안 22) · 띠 = 글 타입만 -->
-      </div>${_tagShape}${_tagH}${_tagPadX}`, { id: 'type-section' }),
+      </div>${_tagShape}${_tagH}${_tagPadX}${_tagBg && `<div data-own="kind">${_tagBg}</div>`}`, { id: 'type-section' }),   /* ★⑥-d ①(지디 판정) — 06 태그 배경색 = 블럭 전용 칸 → Component Type(Tag) · 줄 마크업·id·배선 무변(꼴 손 0) */
       /* 12777 R11(현빈 12829 · 대성) — 범위(10 아이콘텍스트)만: «아이콘» 색 슬롯 = Fill → Content 절(Component 열쇠 · 8910 fill 표준에 없는 칸) · 슬롯 마크업·id·배선(prop-text-wireup-align.js:147 #id) 그대로 · 범위 밖 = 옛 Fill 자리 */
       sec('content', _bulletSec + _loremSec + _itbPick + (std366 && _itbIconColor ? `<div data-own="content">${_itbIconColor}</div>` : '') + _itbDir + _itbIconY + _itbSize, { id: _bulletSec ? 'bullet-style-section' : undefined }),   /* 병합(탑 261122): dev 더미 글(_loremSec) 절 유지 · 불릿이면 옛 id 그대로 */
       /* ★2026-09-16g(T-001) — Ignore Auto Layout 토글은 Position «절 머리» 오른쪽 끝(Figma). id·배선 그대로 — 자리 = headTools. */
@@ -320,12 +321,12 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
         ? appearanceSectionHTML({ prefix: 'label', op: { value: window.readBlockOpacity?.(tb) ?? 100, id: 'txt-opacity' }, radius: { numberId: 'label-radius-number', value: currentRadius, max: 40, corners: labelCorners }, std366: true })
         : appearanceSectionHTML({ prefix: 'txt', op: { value: window.readBlockOpacity?.(tb) ?? 100 }, std366: compTabInScope(tb) }) + _tagRadius), { fold: compTabInScope(tb) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: _tagRadius ? 'label' : 'txt' }) }),   /* rpqa g1 #12 — 머리 눈(보류 표식) 글 전부 · 태그 = 옛 id */   /* A4 Opacity(블럭 · C3) — 배선 = prop-text-wireup-align.js */
       sec('typography', _typo + (std366 ? _alignStd : _alignBtns), { std: true, ...(std366 ? { fold: 'open' } : {}) }),   // 366 T — 처음 열림(typography_v1.10)   // 409 ⑤ — 라이너 Size·Spacing 은 liner-transform.js 가 이 몸에 꽂음(손 0)
-      sec('fill', _fill + (_tagBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="tag-bg">${_tagBg}</div>`) + (_bubbleBg && `<div class="ui-fill-slot" data-slot="below" data-slot-kind="bubble-bg">${_bubbleBg}</div>`) + (std366 ? '' : _itbIconColor), { std: true, ...(std366 ? { headTools: fillHeadToolsHTML({ prefix: 'txt-fill', on: true, std: true }) } : {}) }),   // 366 F ② 409④ 머리 토글 · 범위 = std366(끔 = data-fill-hidden · 배선 prop-text.js wireFillSection hide) —   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
+      sec('fill', _fill + (std366 ? '' : _itbIconColor), { std: true, ...(std366 ? { headTools: fillHeadToolsHTML({ prefix: 'txt-fill', on: true, std: true }) } : {}) }),   // 366 F ② 409④ 머리 토글 · 범위 = std366(끔 = data-fill-hidden · 배선 prop-text.js wireFillSection hide) —   // 표준 Fill F4 — 태그 배경 = Fill 슬롯(below · tag-bg) · 쓰는 자리에서 감쌈(_tagBg 줄 무변 = dev «체크» 이관 b74749fbc 와 안 겹침 · 탑 261124)
       /* ★1012t1E1/E1 — Stroke(글자 윤곽선 — §8 「Stroke 절 안 행」) · Effects. 대상 밖 = 말풍선·아이콘텍스트(+liner 는 Stroke 만). 13264 C7 ⑤ — 태그(06)는 8910 stroke_v1.11 꼴로 Stroke 절 넣음(04 와 같은 절 · 배선 prop-text.js wireStrokeSection 그대로). */
       /* ★S0-B 281(ULTRAPLAN-0914 · S0B-281-DESIGN.md) — 아이콘글(.itb-text)·말풍선(.tb-bubble)도 같은 글자칸 키 한 벌(data-stroke-on/-w/-color/-align) · 말풍선 = 안쪽 막힘(배경 상자 가장자리를 깎음) */
       (!stroke || isLiner) ? sec('stroke', '') : strokeSection({ p: 'txt', stroke, colorHtml: strokeColorHtml, fold: compTabInScope(tb), noInside: isSpeechBubble }),
       _effects,
-      sec('special', _bubble, { title: 'Bubble', id: 'txt-bubble-section' }),
+      sec('special', _bubble + (_bubbleBg && `<div data-own="special:Bubble">${_bubbleBg}</div>`), { title: 'Bubble', id: 'txt-bubble-section' }),   /* ★⑥-d ① — 11 말풍선 배경색 = Component Bubble(블럭 전용 칸) · 줄 마크업·id(bubble-bg-*)·배선 무변 */
       sec('gif', _anim, { id: 'txt-anim-section', ...(_anim ? { fold: 'closed' } : {}) }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(시안 gif_v1.3 · 첫 접힘 · id·배선 그대로 · 단추 없는 글 = 빈 절 그대로)   /* ★120+333 — Export 절(id 그대로) · 몸 = 전폭 GIF 단추 · 절 순서 정본 v1.2 맨 끝 */
     ],
     panel: isLiner ? 'liner' : std366 ? (isIconText ? 'itext+std' : 'text+std') : 'text',   // ★132·134(지디 정정) — 라이너 = 텍스트와 같은 표준 차례(_section-spec liner · Typography 가 Fill 위)

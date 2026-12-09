@@ -5,9 +5,10 @@
 const { test, expect } = require('@playwright/test');
 /* ★기대 바뀜(시안 v10 · 현빈 GO 261120): 텍스트 Effects ＋ = 단추(#txt-fx-add-btn) → 종류 메뉴(#txt-fx-menu [data-fx]) — 옛 고르개 #txt-fx-add 없음 */
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 구분선 색·알파(#dvd-color · #dvd-alpha) = Special «Line» 절 = Component 탭 — 칸마다 탭을 알아서
 
 const toast = (page) => page.evaluate(() => { const t = document.getElementById('editor-toast'); return t && t.classList.contains('show') ? t.textContent : null; });
-const put = async (page, sel, v) => { const i = page.locator(sel).first(); await i.click(); await i.press('ControlOrMeta+a'); if (v) await page.keyboard.type(v); else await page.keyboard.press('Backspace'); await page.keyboard.press('Enter'); await page.evaluate(() => document.activeElement?.blur?.()); };
+const put = async (page, sel, v) => { await rpTabFor(page, sel); const i = page.locator(sel).first(); await i.click(); await i.press('ControlOrMeta+a'); if (v) await page.keyboard.type(v); else await page.keyboard.press('Backspace'); await page.keyboard.press('Enter'); await page.evaluate(() => document.activeElement?.blur?.()); };
 const hideToast = (page) => page.evaluate(() => document.getElementById('editor-toast')?.classList.remove('show'));
 
 async function boot(page, add, cls) {
@@ -31,6 +32,7 @@ for (const f of FIELDS) {
   test.describe(f.name, () => {
     test.beforeEach(async ({ page }) => {
       page.__errs = await boot(page, f.add, f.cls);
+      await rpTabFor(page, f.sel);   // ★f4 켬 13590 — 구분선 #dvd-alpha = Component 탭(텍스트·그라데이션 칸은 Design 그대로)
       await expect(page.locator(f.sel).first(), '[전제] 칸이 보인다').toBeVisible();
       await expect.poll(() => f.model(page), { message: '[전제] 처음 값' }).toBe(f.full);
     });
@@ -78,7 +80,7 @@ test('#dvd-alpha [음성] 「50%」 는 전처럼 50 · 말 없음, 1.5 → 2 �
 for (const [name, open, sel] of [
   ['그림자 #txt-shadow-color-alpha', async (p) => { await boot(p, 'addTextBlock', 'text-block'); await require('./_fx-add.js').addFx(p, 'txt', 'shadow');   /* ★기대 바뀜(C7 ④ · 현빈 13108 E1 · comp2): Effects 머리 [+]·메뉴 걷음 → 펼친 몸 맨 위 고르개 #P-fx-add */ }, '#txt-shadow-color-alpha'],   /* ★t4-01 — 그림자는 Effects 목록에서 */
   ['페이지 #page-bg-alpha-input', async (p) => { await boot(p, 'addDividerBlock', 'divider-block'); await p.evaluate(() => { window.switchToTab('inspector'); if (!document.getElementById('design-system-panel').classList.contains('open')) window.DesignSystem.togglePanel(); }); if (!(await p.locator('#page-bg-alpha-input').isVisible())) await p.locator('.ds-section-label', { hasText: '캔버스' }).click(); }, '#page-bg-alpha-input'],
-  ['색 팝업 알파', async (p) => { await boot(p, 'addDividerBlock', 'divider-block'); await p.locator('#dvd-color').click(); }, '.goya-cp-alpha-input'],
+  ['색 팝업 알파', async (p) => { await boot(p, 'addDividerBlock', 'divider-block'); await rpTabFor(p, '#dvd-color'); await p.locator('#dvd-color').click(); }, '.goya-cp-alpha-input'],
 ]) {
   test(`${name} — -1 은 0 으로 죄고 말한다 · abc 는 말한다`, async ({ page }) => {
     await open(page);

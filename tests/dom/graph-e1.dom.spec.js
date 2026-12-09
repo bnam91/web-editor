@@ -7,6 +7,7 @@
  * 양성대조: d1f642ff 나무 안 → T1 T2 T3 C1 C2 빨강 · T4 초록 (predict: $S/e1/predict.md).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/graph-e1.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
@@ -69,6 +70,7 @@ test('T4 지킴 — 가로 막대 두께 상한 60 그대로', async ({ page }) 
 });
 
 async function gridOn(page) {
+  await rpTabFor(page, '#grb-show-grid');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 격자선 켜기 = Content/Special(Component 탭) · 재기 전에
   const r = await waitStableRect(page, 'label.ui-check:has(#grb-show-grid)');
   await clickAt(page, r.cx, r.cy, { sel: '.ui-check' }, { label: '격자선 켜기' });
   await page.waitForFunction(() => document.getElementById('grb-show-grid').checked, null, { timeout: 3000 });
@@ -94,6 +96,7 @@ test('C2 ★H7 — 패널 hex 에 FF0000 → 격자선 #ff0000 · 불투명 · �
   await pick(page, id);
   await gridOn(page);
   await page.waitForFunction(() => !!document.getElementById('grb-grid-hex'), null, { timeout: 3000 });
+  await rpTabFor(page, '#grb-grid-hex');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.fill('#grb-grid-hex', 'FF0000');
   await page.press('#grb-grid-hex', 'Enter');
   await expect.poll(() => gridLine(page, id)).toMatchObject({ op: '1' });

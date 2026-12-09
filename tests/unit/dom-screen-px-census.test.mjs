@@ -96,7 +96,8 @@ const ROSTER_HOW = [
 const ROSTER = {
   /* ★표준 Stroke 4-2b S12(태양 triage 261124 · 지디 재판정 가능): ★safe — 화면 px 를 «숫자»와 견주지 않는다: PNG 의 칸 = (화면 좌표 − 섹션 왼위) × k(= PNG 폭 / 섹션 화면 폭 · 두 측정의 비) 이고,
      재는 자리 = 도형 상자의 «비율»(가운데 · 변에서 1.5/100) · 판정 = 그 PNG 픽셀의 어둡/밝음(색 < 80) — 배율이 바뀌어도 같은 자리를 잰다(S8c 와 같은 손). */
-  'stroke-std.dom.spec.js:621': 'safe',   // ★줄만 옮김(A6 99b0c5919 — S10b 에 하위 머리 ＋ 한 줄 더해 아래가 한 줄 밀림 · 같은 PNG 픽셀 표본 줄 · 판정 그대로)
+  'stroke-std.dom.spec.js:639': 'safe',   // ★줄만 옮김(A6 99b0c5919 — S10b 에 하위 머리 ＋ 한 줄 더해 아래가 한 줄 밀림 · ⑤ 빚 고침 b61c4fda8 이 위에 18 줄 덧 :621→:639 · 같은 PNG 픽셀 표본 줄 · 판정 그대로)
+  'divider-flow-align-keep.dom.spec.js:36': 'safe',   // ★새 자리 triage(탑 261210 · ④ 구분선 지킴 시험 962c4729d) — br·hr 둘 다 화면 px 이고 z = br.width / offsetWidth 로 나눠 배율을 걷은 뒤 견줌(두 측정 서로 견주기 = 처방 그대로)
   /* ★C4 422ebb2b1(표준 Layout 끝 단추 = 옵션 칼럼 · 탑 triage 261125 · 지디 재판정 가능): ★safe — «32» 는 scrollWidth − clientWidth(레이아웃 px)와의 비교 ·
      화면 px(getBoundingClientRect)는 끝 단추 right ↔ 패널 몸 right «두 측정끼리»만(+0.5) — 배율이 바뀌어도 둘이 같이 바뀐다(처방 «두 측정을 서로 견주어라» 그대로) */
   'redact-toggle-label-clip.dom.spec.js:99': 'safe',
@@ -104,7 +105,7 @@ const ROSTER = {
   /* ★cand7 t11(태양 triage · 지디 재판정 가능): ★safe — 자가 잡은 «두 자리 상수» = 바로 아래 줄 `+g.w > 250` 은 dataset.w(모델 px)와의 비교다(화면 px 아님).
      이 줄의 화면 px 비교(se 꼭지 이동)는 `≤ 2` 한 자리라 어림 밖 · 그 값은 끌기 거리를 배율 z 로 곱해 준 같은 화면 좌표계 안의 차다. */
   'vector-resize-stretch.dom.spec.js:125': 'safe',
-  'coupon-presets.dom.spec.js:158': 'risky',   // U6: U5 가 위에 주석 한 줄을 더해 :157 → :158 (같은 자리 · 칩 높이 > 40)
+  'coupon-presets.dom.spec.js:160': 'risky',   // U6: U5 가 위에 주석 한 줄을 더해 :157 → :158 · ⑥ 탭 고침 rpTab require·호출 두 줄로 :158 → :160 (같은 자리 · 칩 높이 > 40)
   /* ★t2-07(태양 · 그리드 배경 코너 손잡이) — 자가 새로 잡았다 · 태양 triage(지디 t3-06 선례대로 · 지디 재판정 가능): ★risky.
      H4b 의 [전제] «배경 상자 높이(getBoundingClientRect · 화면 px) < 24» 를 절대 숫자 24 와 견준다 — 제품 규칙(24px 미만 상자는 점 넷 숨김)이 화면 px 라도
      «제품이 화면 px 로 정의했다 ≠ 자가 배율 무관»(t3-06 판정). 장면이 zoom 40 을 박아 둬 지금은 맞지만 배율이 바뀌면 전제가 흔들린다 = risky. */
@@ -116,8 +117,8 @@ const ROSTER = {
      ⚠️명부 열쇠가 «파일:줄» 이라 spec 이 위에서 밀리면 또 빨개진다(138 과 같은 병 · 다음 릴리스 몫 · 지금 안 고침). */
   'fix5-section-memo-t306.dom.spec.js:328': 'risky',
   'graph-gr1-gradient.dom.spec.js:93': 'risky',
-  'graph-u26-u27.dom.spec.js:80': 'risky',
-  'graph-u26-u27.dom.spec.js:85': 'risky',
+  'graph-u26-u27.dom.spec.js:82': 'risky',   // ⑥ 탭 고침 rpTab 두 줄로 :80 → :82 (같은 자리)
+  'graph-u26-u27.dom.spec.js:87': 'risky',   // ⑥ 탭 고침 rpTab 두 줄로 :85 → :87 (같은 자리)
   /* ★261026 — ★줄이 ★움직였다(:301 → :304 · :300 → :303). ★미카사 0c929f2f(t5-15 가 ★남의 검사 기대값을 고침)이
      ★그 파일을 ★＋6 −3 했다 ⇒ ★순 ＋3. ★★두 줄의 ★글자는 ★★바이트까지 ★같다(내가 c278bc39 와 ★견줬다)
      ⇒ ★★태그는 ★그대로 ★옮긴다. ⛔판정을 ★다시 지어내지 ★않는다 — ★같은 자리다. */

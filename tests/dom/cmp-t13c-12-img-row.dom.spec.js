@@ -10,6 +10,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js cmp-t13c-12-img-row
  */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -59,6 +60,7 @@ test('B1 이미지 행 — 「+ 이미지/교체」 줄과 「꽉 채우기·원
       sels: [...document.querySelectorAll('#canvas .selected')].map((q) => `${q.className.split(' ')[0]}#${q.id}`) });
   }, [pre, rc.cx, rc.cy]), { message: '[전제] 블럭 고름 · 패널 이미지 행 2 · 받은 값 = 진단 JSON', timeout: 5000 }).toMatch(/^\{"sel":true,"img":2,/);
 
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 이미지 행 단추 = Content(Component 탭) · 잴 때 보여야 함
   const geo = await page.evaluate(() => [0, 1].map(col => {
     const img = document.querySelector(`#panel-right .cmp-row-img[data-col="${col}"][data-idx="0"]`);
     const fits = [...document.querySelectorAll(`#panel-right .cmp-row-fit[data-col="${col}"][data-idx="0"]`)];

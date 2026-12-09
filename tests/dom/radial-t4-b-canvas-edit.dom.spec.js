@@ -31,6 +31,7 @@
  *     R1 고침 뒤 삽입 직후 고름은 캔버스 클릭이 아니라 걸쇠가 없다(그리드 정본 block-drag.js:76-78 «삽입 직후 … «첫» 클릭은 사용자에겐 첫 클릭이라 블럭 선택») ⇒
  *     그 칸들은 장면에 «㉠ 캔버스 첫 클릭(latchByCanvas)» 한 번을 앞에 더했다. 단언은 안 바꿨다. */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -71,6 +72,7 @@ async function assertStep(name, fn) { return test.step('단언 — ' + name, fn)
 
 /** 멈춘 사각형을 두 번 재서 같은지 본다 — 다르면 빨강(옛 좌표로 누르지 않는다). */
 async function stableTwice(page, sel, opts = {}) {
+  await rpTabFor(page, sel);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   const a = await waitStableRect(page, sel, opts);
   const b = await waitStableRect(page, sel, opts);
   expect([b.left, b.top, b.width, b.height], `${sel}[${opts.index || 0}] 두 번 잰 사각형이 같다`).toEqual([a.left, a.top, a.width, a.height]);
@@ -363,6 +365,7 @@ test.describe('S6 t4 ⒝ radial 캔버스 편집 · 가운데 지우기 · 체�
   test('B4b 라벨 더블클릭 → 바로 입력 (호 · 옆 라벨 · 넘침 0)', async ({ page }) => {
     const { errs, id } = await makeRadial(page);
     await scene('패널 「호」 → .rdl-stage--arc · 옆 라벨', async () => {
+      await rpTabFor(page, '#rdl-shape');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
       await page.selectOption('#rdl-shape', 'arc');   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변)
       await page.waitForFunction((bid) => !!document.querySelector(`[id="${bid}"] > .rdl-stage--arc .rdl-label--side`), id, { timeout: 15000 });
       expect((await stateOf(page, id)).labelPos, '옆 라벨').toBe('outside');
@@ -427,6 +430,7 @@ test.describe('S6 t4 ⒝ radial 캔버스 편집 · 가운데 지우기 · 체�
       const q = await labelPoint(page, id, 3);
       await clickAt(page, q.x, q.y, { sel: `[id="${id}"] .rdl-item[data-rdl-idx="3"]` }, { label: '항목 3 고르기' });
       await expect(page.locator('#rdl-item-label')).toHaveCount(1);
+      await rpTabFor(page, '#rdl-item-label');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
       await page.locator('#rdl-item-label').fill(RAW);
       await page.locator('#rdl-item-label').dispatchEvent('change');
       await expect.poll(() => page.evaluate((bid) => document.querySelectorAll(`[id="${bid}"] .rdl-item[data-rdl-idx="3"] .rdl-label-text b`).length, id), { message: '<b> 1' }).toBe(1);

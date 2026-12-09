@@ -15,6 +15,7 @@
  * 양성대조: GD1001_ROOT=<07d8178b 체크아웃> 로 돌리면 «고침을 재는» 시험이 빨강이어야 한다.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js bt-bubble-chat --workers=1 */
 const { test, expect } = require('@playwright/test');
+const { rpTab, rpTabFor } = require('./_comp-tab.js');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 
 const SEC = `<div class="section-block" data-section="1" id="sBT"><div class="section-hitzone"></div>
@@ -252,7 +253,7 @@ test('BT3-4 스타일을 고른 뒤 배경색을 손으로 바꾸면 그 색이 
   const id = await addBubble(page);
   await selectBubble(page, id);
   await page.locator('#bubble-style-select').selectOption('imessage');
-  await page.locator('#panel-right .prop-panel-tabs [data-rp-tab="design"]').click();   // ★기대 바뀜(366 C 차례 5) — 말풍선 배경색 = Fill 슬롯(bubble-bg · prop-text-template.js:322) = Design 탭 · 스타일은 Component 에서 골랐다
+  await rpTabFor(page, '#bubble-bg-hex');   // ★기대 바뀜(⑥-d 7dc0e6379 D14 · 13590) — 말풍선 배경색 = Component 칸(prop-text-template.js:329) · 옛 «Design 탭 누름»(366 C 차례 5 때 Fill 슬롯이던 자리) → 칸이 있는 탭으로(rpTabFor) · 단언 그대로
   const hex = page.locator('#bubble-bg-hex');
   await hex.fill('FF0000');
   await hex.press('Enter');
@@ -266,9 +267,11 @@ test('BT3-C 챗블럭 — 스타일 드롭다운에 해당하는 칸이 «없다
   const id = await addChat(page);
   const r = await waitStableRect(page, `#${id} .chb-bubble`);
   await page.mouse.click(r.cx, r.cy);
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 챗 패널 칸 = Content(Component 탭)
   await expect(page.locator('#chb-add-msg'), '전제: 챗 패널이 열렸다').toBeVisible();
-  const all = await page.evaluate(() => [...document.querySelectorAll('#panel-right select, .panel-right select')].filter(s => s.offsetParent !== null)
+  const readSelects = () => page.evaluate(() => [...document.querySelectorAll('#panel-right select, .panel-right select')].filter(s => s.offsetParent !== null)
     .map(s => ({ id: s.id || s.className, inLinePanel: !!s.closest('#ln-line-panel') })));
+  const all = await readSelects(); await rpTab(page, 'design'); all.push(...await readSelects());   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 두 탭에서 다 잰다(수를 줄이지 않는다)
   test.info().annotations.push({ type: 'selects', description: JSON.stringify(all) });
   /* ★BT2(2026-10-04) — 챗에 «줄바»(#ln-line-panel: 「+ 줄 추가▾」·줄 종류·줄 정렬)가 생겼다. 그건 «스타일 드롭다운»이 아니다.
      ⛔수를 느슨하게(≤N) 하지 않는다 — 줄바 그릇 «밖»의 셀렉트가 0 이어야 한다(이 시험의 뜻 = 챗에 BT3 스타일 칸 없음). */

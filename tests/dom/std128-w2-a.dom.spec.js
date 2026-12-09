@@ -48,8 +48,8 @@ test('C1 chat Content — 줄 메시지 = prop-hint 0 · 읽기 전용 칸 + tit
   const errs = await chat(page, [{ text: 'a', align: 'left', lines: [{ type: 'body', text: 'a' }, { type: 'body', text: 'b' }] }]);
   const o = await page.evaluate((P) => { const h = document.querySelector(`${P} .chb-lines-hint`);
     /* ★기대 바뀜(표준 128 · 탑 워커 261126) — 셈 범위 = Content 절만. 패널 전체로 세면 #ln-line-panel(line-host 줄 띠 · prop-grid _grdLineBarHtml noHitHint/머리)의 .prop-hint 가 걸린다 — 그건 이 칸(Content «줄 메시지» 줄)이 아니고 ln-default-addr P3 이 «안내 있음»으로 잠근 다른 칸이다(srv 261127: hints 1 · ro·tip·ta 맞음) */
-    return { hints: document.querySelectorAll(`${P} .prop-section[data-sec="content"] .prop-hint`).length, ro: !!h?.readOnly, tip: !!h?.title, ta: document.querySelectorAll(`${P} .chb-text-input`).length }; }, P);
-  expect(o, '힌트 0 · 읽기 전용 · title · 글칸 0').toEqual({ hints: 0, ro: true, tip: true, ta: 0 });
+    return { hints: document.querySelectorAll(`${P} .prop-section[data-sec="content"] .prop-hint:not(#ln-line-panel *)`).length, ro: !!h?.readOnly, tip: !!h?.title, ta: document.querySelectorAll(`${P} .chb-text-input`).length }; }, P);
+  expect(o, '힌트 0 · 읽기 전용 · title · 글칸 0').toEqual({ hints: 0, ro: true, tip: true, ta: 0 });   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 챗 줄 패널(#ln-line-panel)이 첫 Component 절 = Content 몸으로 이사(pos 51f500206 · 지디 261210) → 그 안 .prop-hint 는 «줄 메시지» 줄이 아니라 제외(셈 범위 뜻 그대로)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

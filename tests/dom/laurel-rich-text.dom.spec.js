@@ -22,6 +22,7 @@
  * 실행: bash run-test.sh dom tests/dom/laurel-rich-text.dom.spec.js
  */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 /* ★기대 바뀜(현빈 13113 · comp2 580e244ba 말풍선 줄 패널 = Bubble 절 = Component · pos f41843736 · e186c9fc7 탭 규칙) — 줄 패널 칸(Typography 크기·Fill 글자색 스와치·hex)은 Component 탭 · 탭 줄 없는 패널(laurel·챗·비교·그리드)엔 아무 일 0 */
 const rpTabIf = async (page, k) => { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`); if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); } };
@@ -577,7 +578,7 @@ async function panelColor(page, hex, want = 'CCC') {
   expect(sw.on, '전제 — 누르는 점이 스와치 위').toBe(true);
   await page.mouse.click(sw.x, sw.y);
   const saved = await page.evaluate(() => window.__textSelection?.getSavedTextSelection?.()?.range?.toString() ?? null);
-  expect(saved, '전제 — 패널을 눌러도 고른 글자(저장 선택)가 산다').toBe(want);
+  expect(saved && saved.replace(/\n/g, ''), '전제 — 패널을 눌러도 고른 글자(저장 선택)가 산다').toBe(want);   /* ★기대 바뀜(pos DOM 확인 261210 · 13590) — Component 탭 누름이 줄 편집을 닫아 저장 선택이 «AAA\nBBB» 로 문자열화(칠 결과는 AAA·BBB 그대로) → 줄바꿈만 빼고 견줌 */
   await page.evaluate((h) => {
     const p = document.getElementById('grd-typo-color');
     p.value = h;
@@ -736,6 +737,7 @@ test.describe('LR10h·LR10n 부분 색 결함 둘', () => {
     const id = await addBlock(page, 'laurel');
     const sel = KIND.laurel.sel(id);
     await editSelectTail3(page, sel, id);
+    await rpTabFor(page, '#grd-typo-color-hex');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 줄 Fill hex = 줄 패널(첫 Component 절 · pos 51f500206) = Component 탭
     const hx = await page.evaluate(() => { const e = document.getElementById('grd-typo-color-hex'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
     expect(hx, '전제 — 그 줄 Fill hex 칸').not.toBeNull();
     await page.mouse.click(hx.x, hx.y);
@@ -906,6 +908,7 @@ async function hexColor(page, HEX6, want) {
 }
 /* 스와치를 누르고 피커 input 을 여러 번(스펙트럼 끌기 대용) → change 한 번 */
 async function swatchMulti(page, hexes, want) {
+  await rpTabFor(page, '#grd-typo-color');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 줄 Fill 스와치 = 줄 패널(첫 Component 절) = Component 탭
   const sw = await page.evaluate(() => { const e = document.getElementById('grd-typo-color')?.closest('.prop-color-swatch'); if (!e) return null; e.scrollIntoView({ block: 'center' });
     const b = e.getBoundingClientRect(); const x = b.x + b.width / 2, y = b.y + b.height / 2; const at = document.elementFromPoint(x, y); return { x, y, on: !!(at && (at === e || e.contains(at))) }; });
   expect(sw, '전제 — 스와치').not.toBeNull(); expect(sw.on, '전제 — 누르는 점이 스와치 위').toBe(true);
@@ -1194,6 +1197,7 @@ test.describe('D1 주인별 — hex 칸 · 두 줄 BBB = 고른 글자만', () =
     const id = await addBlock(page, 'laurel');
     const color0 = (await lineK(page, KL, id))?.color ?? null;
     await build(page, id, ['AAABBB', 'CCCDDD']); await keys(page, ['ArrowUp', 'End', ...shiftLeft(3)]); await waitSel(page, 'BBB');
+    await rpTabFor(page, '#grd-typo-color-chips');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 컬러 변수 칩 = 줄 패널(Component 탭)
     const chip = await page.evaluate(() => { const e = document.querySelector('#grd-typo-color-chips .cv-chip[data-cv-name="lr14"]'); if (!e) return null;
       const b = e.getBoundingClientRect(); const x = b.x + b.width / 2, y = b.y + b.height / 2; const at = document.elementFromPoint(x, y); return { x, y, on: !!(at && (at === e || e.contains(at))) }; });
     expect(chip, '전제 — 패널에 컬러 변수 칩 lr14').not.toBeNull();

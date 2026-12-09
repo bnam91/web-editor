@@ -9,6 +9,7 @@
  *   고침 = 기본값 «한 자리» GRAPH_LIMITS.BAR_THICKNESS_DEFAULT 를 패널·렌더 셋이 읽는다.
  */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
@@ -67,6 +68,7 @@ for (const ct of ['bar-v', 'bar-pair', 'bar-h']) {
 
   test(`U27 [새 것] ${ct} — 「카테고리 색상」·「카테고리 표시」 라벨이 안 잘린다`, async ({ page }) => {
     const { errs, id } = await setup(page, ct);
+    await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 카테고리 라벨 = Content(Component 탭) · 재기 전에
     const m = await measure(page, id);
     expect(m.labels.map(l => l.text).sort(), `[전제] 두 라벨이 보인다 ${JSON.stringify(m.labels)}`).toEqual(['카테고리 색상', '카테고리 표시']);
     for (const l of m.labels) expect(l.sw, `★「${l.text}」 scrollWidth ${l.sw} ≤ clientWidth ${l.cw} (${ct})`).toBeLessThanOrEqual(l.cw);

@@ -18,6 +18,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
 
 async function boot(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -55,7 +56,7 @@ test('Z1 펜 ▾ 에 «BEST 스탬프» 없음 · Sticker → 톱니로 만든�
   const id = await page.evaluate((before) => { const b = [...document.querySelectorAll('#canvas .sticker-block')].find((x) => !before.includes(x.id)); if (!b) return null; b.id = b.id || 'stk_menu'; return b.id; }, before);
   expect(id, '[전제] Sticker 메뉴로 스티커가 생겼다').toBeTruthy();
   await panel(page, id);
-  await page.click('#stk-shape-group .prop-align-btn[data-shape="burst"]');
+  await rpTabFor(page, '#stk-shape-group'); await page.click('#stk-shape-group .prop-align-btn[data-shape="burst"]');
   const r = await read(page, id);
   expect([r.n, r.ring], '모양 «톱니» = 다각형 48 · 안쪽 링').toEqual([48, 1]);
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -74,10 +75,10 @@ test('Z2 패널 — 톱니 수·깊이·링', async ({ page }) => {
   const id = await addBurst(page);
   await panel(page, id);
   await expect(page.locator('#stk-burst-section')).toHaveCount(1);
-  await page.fill('#stk-burst-teeth-num', '12'); await page.dispatchEvent('#stk-burst-teeth-num', 'change');
-  await page.fill('#stk-burst-depth-num', '30'); await page.dispatchEvent('#stk-burst-depth-num', 'change');
+  await rpTabFor(page, '#stk-burst-teeth-num'); await page.fill('#stk-burst-teeth-num', '12'); await page.dispatchEvent('#stk-burst-teeth-num', 'change');
+  await rpTabFor(page, '#stk-burst-depth-num'); await page.fill('#stk-burst-depth-num', '30'); await page.dispatchEvent('#stk-burst-depth-num', 'change');
   // 체크박스는 .prop-toggle 안에 숨어 있다(css/editor-props.css:242 opacity 0 · width 0) — 다른 스펙처럼 라벨을 누른다
-  await page.click('label.ui-check:has(#stk-burst-ring)');
+  await rpTabFor(page, '#stk-burst-ring'); await page.click('label.ui-check:has(#stk-burst-ring)');
   await expect(page.locator('#stk-burst-ring')).not.toBeChecked();
   const r = await read(page, id);
   expect([r.n, r.valley, r.ring]).toEqual([24, 35, 0]);
@@ -89,11 +90,11 @@ test('Z3 원형 ↔ 톱니', async ({ page }) => {
   const id = await page.evaluate(() => { const sec = document.querySelector('#canvas .section-block'); const before = new Set(sec.querySelectorAll('.sticker-block'));
     window.addStickerBlock({ shape: 'circle' }); const b = [...sec.querySelectorAll('.sticker-block')].find((x) => !before.has(x)); b.id = 'stk_c'; return b.id; });
   await panel(page, id);
-  await page.click('#stk-shape-group .prop-align-btn[data-shape="burst"]');
+  await rpTabFor(page, '#stk-shape-group'); await page.click('#stk-shape-group .prop-align-btn[data-shape="burst"]');
   let r = await read(page, id);
   expect(r.n, '★톱니로 바꿨는데 다각형이 없다').toBe(48);
   expect(await page.evaluate((id) => [document.getElementById(id).dataset.burstTeeth, document.getElementById(id).dataset.burstDepth], id)).toEqual(['24', '14']);
-  await page.click('#stk-shape-group .prop-align-btn[data-shape="circle"]');
+  await rpTabFor(page, '#stk-shape-group'); await page.click('#stk-shape-group .prop-align-btn[data-shape="circle"]');
   r = await read(page, id);
   expect(r.n).toBe(0);
   expect(r.bg).not.toBe('rgba(0, 0, 0, 0)');
@@ -140,7 +141,7 @@ test('Z7 끝 둥글기 — 톱니 끝이 안쪽으로 둥글어짐 · 0 = 옛 �
   }, id);
   const g0 = await geo();
   expect([g0.n, g0.rMax], '[전제] 기본 = 뾰족(끝 반지름 50)').toEqual([48, 50]);
-  await page.fill('#stk-burst-round-num', '50'); await page.dispatchEvent('#stk-burst-round-num', 'change');
+  await rpTabFor(page, '#stk-burst-round-num'); await page.fill('#stk-burst-round-num', '50'); await page.dispatchEvent('#stk-burst-round-num', 'change');
   const g1 = await geo();
   expect(g1.n, '★꼭짓점마다 곡선(48 × 7)').toBe(48 * 7);
   expect(g1.rMax, '★톱니 끝이 안 둥글다(끝 반지름 50 그대로)').toBeLessThan(49.5);
@@ -150,7 +151,7 @@ test('Z7 끝 둥글기 — 톱니 끝이 안쪽으로 둥글어짐 · 0 = 옛 �
   const fig = await page.evaluate((id) => { const all = []; const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.type) all.push(o); Object.values(o).forEach(walk); } };
     window.flushCurrentPage?.(); walk(window.buildFigmaExportJSON(null)); const b = all.find((x) => x.id === id); return b ? (/points="([^"]*)"/.exec(b.svg || '') || [])[1] || null : null; }, id);
   expect(fig, '★Figma 내보내기 다각형 = 화면').toBe((await page.evaluate((id) => document.getElementById(id).querySelector('svg.stk-burst polygon').getAttribute('points'), id)));
-  await page.fill('#stk-burst-round-num', '0'); await page.dispatchEvent('#stk-burst-round-num', 'change');
+  await rpTabFor(page, '#stk-burst-round-num'); await page.fill('#stk-burst-round-num', '0'); await page.dispatchEvent('#stk-burst-round-num', 'change');
   expect([(await geo()).n, (await geo()).rMax], '0 = 옛 꼴').toEqual([48, 50]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });

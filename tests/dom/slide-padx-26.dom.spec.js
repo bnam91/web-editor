@@ -35,7 +35,7 @@ test('P1·P2 slide 패딩 제외 = Layout 맨 아래 · Padding 절 없음', asy
   const r = await where(page);
   console.log('P1', JSON.stringify(r));
   expect(await page.evaluate(() => window.__b.dataset.cellMode), '[전제] 새 슬라이드 = 프레임 칸 모드').toBe('frame');
-  expect(r).toEqual({ sec: 'layout', last: true, part: true, padSec: false });
+  expect(r).toEqual({ sec: 'layout', last: true, part: true, padSec: true });   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — f6: Padding 절 = 흐림 + 까닭 칸(prop-slide.js:146 · 242 RPQA-G3-PADDING-01 ⑥) · «패딩 제외» 는 그대로 Layout 맨 아래(위 sec/last)
   expect(errs, errs.join('\n')).toEqual([]);
 });
 
@@ -55,6 +55,6 @@ test('P4 사진 모드(옛 저장본)도 Layout 맨 아래', async ({ page }) =>
   expect(await page.evaluate(() => window.__b.dataset.cellMode || null), '[전제] 사진 모드 = cellMode 없음').toBe(null);
   const r = await where(page);
   console.log('P4', JSON.stringify(r));
-  expect(r).toEqual({ sec: 'layout', last: true, part: true, padSec: false });
+  expect(r).toEqual({ sec: 'layout', last: true, part: true, padSec: true });   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — f6: Padding 절 = 흐림 + 까닭 칸(prop-slide.js:146 · 242 RPQA-G3-PADDING-01 ⑥) · «패딩 제외» 는 그대로 Layout 맨 아래(위 sec/last)
   expect(errs, errs.join('\n')).toEqual([]);
 });
