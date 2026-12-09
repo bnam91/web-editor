@@ -510,6 +510,22 @@ function applyLiner(block, opts) {
   // 원형: path 시작점=6시, 12시=둘레 50% 지점. startOffset(시작각 반영) + text-anchor=middle
   // ⇒ 텍스트 중앙이 12시(기본)에 오고, startAngle 만큼 시계방향 회전. arc/wave도 동일 보정.
   tp.setAttribute('startOffset', startPct + '%');
+  /* ★132 ⑦ⓐ(미카사 · 현빈 13540 «lnr… 아예 좌측 정렬이 안되네») — 곡선 글은 늘 가운데(startOffset·middle)라 글 정렬(미러 text-align · Typography·Position 사슬이 쓰는 그 값)이
+     폭 꽉 찬 라이너에서 눈에 안 보였다 → 왼/오른이면 글 상자(getBBox)가 그 쪽 안쪽 끝(P)에 닿게 startOffset 을 길 따라 민다(새 키 0 · 값 = 옛 미러 style · 가운데·키 없음 = 옛 그림 그대로)
+     원형(circle)·둥글게(round)는 닫힌 길이라 «왼쪽» 뜻 없음 → 손 0. shortcut: 6 번 다가감(길 방향 ≈ 가로인 호 · 닿지 못해도 그 자리) */
+  { const ta = String(mirror.style.textAlign || csEarly.textAlign || '').toLowerCase();
+    const side = (ta === 'left' || ta === 'start') ? 'l' : (ta === 'right' || ta === 'end') ? 'r' : '';
+    if (side && !isCircle && cfg.preset !== 'round') {
+      try {
+        const L = path.getTotalLength(); let pct = startPct;
+        for (let i = 0; i < 6 && L > 0; i++) {
+          const b = textEl.getBBox(), dx = side === 'l' ? (P - b.x) : ((W - P) - (b.x + b.width));
+          if (Math.abs(dx) < 0.5) break;
+          pct += (dx / L) * 100; tp.setAttribute('startOffset', pct + '%');
+        }
+      } catch (e) { /* getBBox 못 재는 판(숨김) = 가운데 그대로 */ }
+    }
+  }
 
   // 블록/섹션 차지 높이 동기 (#2: 위 콘텐츠와 겹침/잘림 방지)
   block.style.minHeight = H + 'px';
@@ -614,7 +630,7 @@ function enhanceLinerPropPanel(block) {
       </div>
       <div title="${cfg.preset === 'circle' ? '원 크기' : '곡률'}${_curvOff ? ' — 반지름을 넣으면 곡률 대신 반지름이 휨을 정합니다' : ''}">${layoutSlotNumberHTML({ id: 'lnr-curvature', label: cfg.preset === 'circle' ? 'Circle' : 'Bend', value: cfg.curvature, min: 0, max: cfg.preset === 'circle' ? LINER_CIRCLE_SIZE_MAX : 100 })}</div>
       <div title="시작 위치(°)">${layoutSlotNumberHTML({ id: 'lnr-startangle', label: 'Start', value: cfg.startAngle, min: 0, max: 360, unit: '°' })}</div>
-      ${/* ★현빈 13540 ③ — Radius = 공용 슬라이더 줄(sliderRowHTML · 슬라이더 id lnr-radius-slider) · 숫자 칸 id lnr-radius·키 radius·자동(빈 칸)·배선 무변 */ ''}${_lnrStd.sliderRow('Radius', 'lnr-radius-slider', 'lnr-radius', { min: 0, max: LINER_RADIUS_MAX, step: 1, value: cfg.radius || 0 }).replace('<div class="prop-row">', `<div class="prop-row" data-own="special:Curve" id="lnr-radius-row"${cfg.preset === 'arc-up' || cfg.preset === 'arc-down' || cfg.preset === 'round' ? '' : ' hidden'}>`).replace(/(id="lnr-radius" [^>]*?) value="[^"]*">/, `$1 step="1" value="${cfg.radius || ''}" placeholder="자동" data-empty="auto" title="px · 비우면 블럭 폭 기준 곡률 · 넣으면 그 반지름 원 위에 글 길이만큼(반원 넘게도)">`)}
+      ${/* ★현빈 13540 ③ — Radius = 공용 슬라이더 줄(sliderRowHTML · 슬라이더 id lnr-radius-slider) · 숫자 칸 id lnr-radius·키 radius·자동(빈 칸)·배선 무변 */ ''}${_lnrStd.sliderRow('Radius', 'lnr-radius-slider', 'lnr-radius', { min: 0, max: LINER_RADIUS_MAX, step: 1, value: cfg.radius || 0 }).replace('<div class="prop-row">', `<div class="prop-row" data-own="special:Curve" id="lnr-radius-row"${cfg.preset === 'arc-up' || cfg.preset === 'arc-down' || cfg.preset === 'round' ? '' : ' hidden'}>`).replace(/(id="lnr-radius" [^>]*?) value="[^"]*">/, `$1 step="1" value="${cfg.radius || ''}" placeholder="자동" title="px · 비우면 블럭 폭 기준 곡률 · 넣으면 그 반지름 원 위에 글 길이만큼(반원 넘게도)">`)}
       <div class="prop-hint" id="lnr-radius-hint"${cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}><span class="lnr-hint-nums">${linerRadiusHintNums(block)}</span><span class="lnr-hint-auto"${cfg.preset === 'round' ? '' : ' hidden'}> · 반지름을 비우면 글 길이 기준으로 자동(글을 고치면 따라감)</span></div>
       <div class="prop-row" id="lnr-flip-row" title="안쪽 뒤집기"${cfg.preset === 'circle' || cfg.preset === 'round' || ((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && cfg.radius > 0) ? '' : ' hidden'}>
         ${window.checkHTML({ id: 'lnr-flip', label: 'Flip', checked: !!cfg.flip })}   <!-- 현빈 261123 «온/오프 = 체크» -->
@@ -625,6 +641,7 @@ function enhanceLinerPropPanel(block) {
      id lnr-outline-color·-hex·lnr-outline-width · 키 strokeColor·strokeWidth · 배선(아래 read·이력) 무변 — 자리만 */
   if (_lnrStd.stroke) window.placeTextPanelSection?.(propPanel, 'stroke', _lnrStd.stroke({ prefix: 'lnr-outline', widthId: 'lnr-outline-width', noAlign: true, width: cfg.strokeWidth || 0, minWidth: 0, maxWidth: LINER_STROKE_MAX, step: 0.5,
     colorHtml: window.colorFieldHTML({ idPrefix: 'lnr-outline', hex: cfg.strokeColor || '#000000', alpha: false, label: 'Outline color' }) }), { id: 'lnr-stroke-section' });
+  propPanel.querySelector('#lnr-stroke-section [data-field="stroke-width"] .prop-xy-label')?.setAttribute('id', 'lnr-outline-width-scrub');   // ② 덧(S0 c7-stroke-rpqa S3) — 옛 끌기 손잡이 id·동작 지킴(아래 LNR_NUM_IDS 끌기 배선이 이 id 로 잡음 · 표준 굵기 칸 = 아이콘 라벨이 손잡이) · px 글자는 표준 Stroke 꼴 따름
   { propPanel.querySelector('#lnr-typo-slots')?.remove();   // 다시 부를 때 두 벌 안 되게
     /* ★366 갈래 T 라이너 (가)(탑 정함 · 8910 typography_v1.3 typo-liner) — 범위 판(틀이 data-order 꼬리 std 를 찍은 Typography)이면
        같은 두 칸(id·범위·배선 그대로)을 표준 자리에: 글자크기 = Font 줄 굵기 옆(표준 크기 칸 자리) · 자간 = Line Height 옆 LS 열 · 곡선이 못 받는 칸 = 흐림 + 까닭 */
@@ -718,7 +735,9 @@ function enhanceLinerPropPanel(block) {
   });
   // LINETEXT-ARC — 반지름(px) · 안쪽 뒤집기 · 외곽선: 적용 뒤 기록(push-after · 이웃 칸과 같은 규약)
   propPanel.querySelector('#lnr-radius')?.addEventListener('change', () => { read(); window.pushHistory?.('곡선 텍스트 반지름'); window.scheduleAutoSave?.(); });
-  { const rs = propPanel.querySelector('#lnr-radius-slider'), rIn = propPanel.querySelector('#lnr-radius');   // 13540 ③ — 끌기 = 칸에 쓰고 바로 그림(0 = 빈 칸 = 자동) · 놓기 = 칸 change(이력 한 칸 · 위 배선)
+  { const rs = propPanel.querySelector('#lnr-radius-slider'), rIn = propPanel.querySelector('#lnr-radius');
+    if (rIn) rIn.dataset.empty = 'auto';   // 빈 칸 = 자동(normRadius '' → 0 = 옛 곡률·둥글게 글 길이) — 칸을 공용 sliderRowHTML 이 그려 마크업에 못 박음 → 배선이 단다(가드는 실행 때 data-empty 를 읽음 · N9 runtime 선언 · banner02 bindAutoNum 꼴)
+    // 13540 ③ — 끌기 = 칸에 쓰고 바로 그림(0 = 빈 칸 = 자동) · 놓기 = 칸 change(이력 한 칸 · 위 배선)
     rs?.addEventListener('input', () => { if (rIn) rIn.value = +rs.value > 0 ? rs.value : ''; read(); });
     rs?.addEventListener('change', () => rIn?.dispatchEvent(new Event('change'))); }
   propPanel.querySelector('#lnr-flip')?.addEventListener('change', () => { read(); window.pushHistory?.('곡선 텍스트 뒤집기'); window.scheduleAutoSave?.(); });
@@ -766,7 +785,32 @@ window.linerArcSagitta       = linerArcSagitta;
 window.linerArcRadius        = linerArcRadius;
 window.normStartAngle        = normStartAngle;
 window.linerStartOffsetPct   = linerStartOffsetPct;
+/* ★현빈 13540 ⑦ «텍스트 블럭 아웃라인 너비를 줄이려 핸들을 움직이니 텍스트가 작아지네» · 지디 ⓐ(261209) — 사람이 폭을 바꿀 때만 부름(프레임 손잡이 onUp · 글 패널 폭 칸 applyW · 둘 다 이력 push «앞»).
+   ① 새 폭으로 다시 그림(옛: 폭만 바뀌고 .lnr-svg width:100% 라 viewBox 째 통째 줄어 보임)
+   ② 반지름 모드(arc-up/down · radius > 0)에서 맞춤(fitAndTighten·넘침 고리)이 글을 줄이면 → 글 크기를 지키는 가장 큰 반지름으로 낮춤(이분 찾기 · 아래 = 글 길이가 원 둘레를 넘지 않는 반지름)
+   곡률 모드 = ① 만(지디 ④) · 로드·렌더·저장·패널 열기 = 안 부름(옛 저장본 그림·바이트 그대로 · 지디 ①).
+   shortcut: 폭을 다시 넓혀도 반지름은 안 커짐(사람이 Radius 칸으로 · 지디 ③) · 떠 있는 라이너 손잡이(_onTextOverlayResizeMouseDown)는 아직 안 이음 — 요청 나오면 그 onUp 에 한 줄 */
+function linerFitOnResize(host) {
+  const blocks = host?.classList?.contains('liner-block') ? [host] : [...(host?.querySelectorAll?.('.liner-block[data-liner]') || [])];
+  for (const block of blocks) {
+    applyLiner(block);
+    let cfg = {}; try { cfg = JSON.parse(block.dataset.liner || '{}'); } catch (e) { cfg = {}; }
+    const r = normRadius(cfg.radius);
+    if (!((cfg.preset === 'arc-up' || cfg.preset === 'arc-down') && r > 0)) continue;
+    const shrunk = () => { const m = findLinerMirror(block), t = block.querySelector('svg.lnr-svg text'); if (!m || !t) return false;
+      const u = safeFontPx(m.style.fontSize, safeFontPx(getComputedStyle(m).fontSize, 28)); return (parseFloat(t.getAttribute('font-size')) || u) < u - 0.5; };
+    if (!shrunk()) continue;
+    let lo = Math.max(8, Math.ceil((block.__lnrUserLen || 0) / (2 * Math.PI)) + 1), hi = r;
+    if (lo >= hi) continue;
+    for (let i = 0; i < 12 && hi - lo > 1; i++) { const mid = Math.floor((lo + hi) / 2); applyLiner(block, { radius: mid }); if (shrunk()) hi = mid; else lo = mid; }
+    applyLiner(block, { radius: lo });
+    const rIn = document.getElementById('lnr-radius'), rs = document.getElementById('lnr-radius-slider');
+    if (rIn && document.querySelector('#lnr-radius-hint')?._lnrBlock === block) { rIn.value = String(lo); if (rs) rs.value = String(lo); }
+  }
+}
+
 window.applyLiner            = applyLiner;
+window.linerFitOnResize      = linerFitOnResize;
 window.applyLinerText        = applyLinerText;
 window.ensureLiner           = ensureLiner;
 window.enhanceLinerPropPanel = enhanceLinerPropPanel;

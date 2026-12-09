@@ -524,6 +524,7 @@ function _onHandleMouseDown(e, ss, dir) {
     /* 버즈(1012t1Z5 D-1) — 손잡이를 놓았을 때 말풍선이 프레임 밖이면 같은 무늬번호로 안에 다시 맞춘다(안 나갔으면 무동작).
        ⛔끝 표본 «앞»이어야 한다 — 크기 변경과 다시 놓기가 히스토리 한 칸이 된다. */
     window.refitBuzzOnResize?.(ss);
+    window.linerFitOnResize?.(ss);   // ★현빈 13540 ⑦ — 글 프레임 안 라이너 = 새 폭으로 다시 그림 + 반지름 모드는 글 크기 지키게 반지름 낮춤(끝 표본 «앞» = 폭·반지름 한 칸)
     _rekeepCoins(groupSnap);   // t2-02 — 코인 마킹은 줄어든 뒤 다시 가둔다(단일 모서리 끌기와 같게)
     window.pushHistory?.();
     window.resumeAutoSave?.();   // ★250B ① — 미룬 동안 들어온 예약을 «한 번» 다시 건다(끝 표본 뒤)
@@ -4954,6 +4955,7 @@ function _onTextBoxResizeMouseDown(e, el, dir) {
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
     if (!moved) return;
+    window.linerFitOnResize?.(el);   // ★현빈 13540 ⑦ — 흐름 글 손잡이(라이너 글 프레임) = 프레임 손잡이와 같은 길(끝 표본 «앞» = 폭·반지름 한 칸)
     window.pushHistory?.(label);   // 끝 표본(drag-history 규약 · 시작 = hist.arm)
     if (!isGap) { const tb = el.matches('.text-block, .speech-bubble-block, .icon-text-block') ? el : el.querySelector('.text-block, .speech-bubble-block, .icon-text-block'); if (tb) window.showTextProperties?.(tb); }
     window.triggerAutoSave?.();
