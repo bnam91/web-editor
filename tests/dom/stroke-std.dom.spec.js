@@ -23,7 +23,10 @@ test('S1·S2 도형 Stroke = 표준 부품 · 굵기 입력 = 옛 키 · svg · 
   const ui = await page.evaluate(() => { const u = document.querySelector('#panel-right .prop-section[data-sec="stroke"] .ui-stroke2[data-part="stroke"]'); return u && { fields: [...u.querySelectorAll('[data-field]')].filter((e) => !e.closest('.ui-stroke-pop, .ui-stroke-slot')).map((e) => e.dataset.field), oldSlider: !!document.getElementById('shape-stroke-slider') }; });
   expect(ui, '★Stroke 절 = 표준 부품 · 칸 셋 · 옛 슬라이더 없음').toEqual({ fields: ['stroke-color', 'stroke-align', 'stroke-width'], oldSlider: false });
   const w0 = await page.evaluate((id) => document.getElementById(id).dataset.shapeStrokeWidth ?? null, id);
-  await page.click('#panel-right .prop-section:has(#shape-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible'); await page.waitForSelector('#shape-stroke-width', { state: 'visible' });   // 새 도형 = 테두리 없음(굵기 0) → 머리 ＋ 로 켬
+  const plusHid = await page.evaluate(() => { const l = document.getElementById('shape-stroke-on')?.closest('label'); return !!l && getComputedStyle(l).display === 'none'; });
+  await page.waitForSelector('#shape-stroke-width', { state: 'visible' }); await fillChange(page, '#shape-stroke-width', '2');   // 현빈 13540 ⑨(도형 = 범위 안 f4): Stroke 절 늘 펼침 · ＋ 숨김 · 켬 = 굵기 칸 0 에서 2 로(옛 ＋ 의 기본 2 와 같은 값)
+  const onChk = await page.evaluate(() => document.getElementById('shape-stroke-on').checked);
+  expect([plusHid, onChk], '★13540 ⑨ — ＋ 숨김 · 굵기 > 0 = 숨은 체크 켬').toEqual([true, true]);
   await page.fill('#shape-stroke-width', '7'); await page.locator('#shape-stroke-width').dispatchEvent('change'); await raf(page);
   const w1 = await page.evaluate((id) => { const b = document.getElementById(id); return { ds: b.dataset.shapeStrokeWidth, svg: b.querySelector('svg')?.style.strokeWidth ?? null }; }, id);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page);
@@ -36,7 +39,7 @@ test('S1·S2 도형 Stroke = 표준 부품 · 굵기 입력 = 옛 키 · svg · 
 
 test('S3 위치 = 막힘(칸만) · 까닭 툴팁 · 값 = 지금 그려지는 쪽 · 키로 안 바뀜', async ({ page }) => {
   const { errs } = await scene(page);
-  await page.click('#panel-right .prop-section:has(#shape-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible'); await page.waitForSelector('#shape-stroke-align', { state: 'visible' });
+  await fillChange(page, '#shape-stroke-width', '2'); await page.waitForSelector('#shape-stroke-align', { state: 'visible' });   // 현빈 13540 ⑨ — 켬 = 굵기 칸 > 0(절은 늘 펼침 · ＋ 숨김)
   const a0 = await page.evaluate(() => { const a = document.getElementById('shape-stroke-align'); return { v: a.value, dis: a.getAttribute('aria-disabled'), why: !!a.title, tab: a.tabIndex }; });
   await page.focus('#shape-stroke-align'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await raf(page);
   const v1 = await page.evaluate(() => document.getElementById('shape-stroke-align').value);
@@ -46,8 +49,8 @@ test('S3 위치 = 막힘(칸만) · 까닭 툴팁 · 값 = 지금 그려지는 �
 });
 
 const KINDS = {
-  asset: { make: "window.addAssetBlock()", sel: '.asset-block', show: 'showAssetProperties', on: '#asset-stroke-on', key: 'strokeWidth', onW: '2', width: '#asset-stroke-num' },
-  frame: { make: "window.addFrameBlock()", sel: '.frame-block:not([data-text-frame])', show: 'showFrameProperties', on: '#ss-stroke-on', key: 'borderWidth', onW: '1', width: '#ss-border-w-num' },
+  asset: { make: "window.addAssetBlock()", sel: '.asset-block', show: 'showAssetProperties', on: '#asset-stroke-on', key: 'strokeWidth', onW: '2', width: '#asset-stroke-num', fold: true },
+  frame: { make: "window.addFrameBlock()", sel: '.frame-block:not([data-text-frame])', show: 'showFrameProperties', on: '#ss-stroke-on', key: 'borderWidth', onW: '1', width: '#ss-border-w-num', fold: true },   // fold = 범위 안 블럭(현빈 13540 ⑨): 절 늘 펼침 · ＋ 숨김 · 켬/끔 = 굵기 칸 > 0 / 0
   modal: { make: "window.addModalBlock()", sel: '.modal-block', show: 'showModalProperties', on: '#mdl-stroke-on', key: 'borderW', onW: null, width: '#mdl-bw-number' },
 };
 for (const [kind, K] of Object.entries(KINDS)) {
@@ -56,20 +59,26 @@ for (const [kind, K] of Object.entries(KINDS)) {
     const errs = await bootApp(page);
     const id = await page.evaluate(async ([make, sel, show]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); const before = new Set(sec.querySelectorAll(sel)); eval(make); const b = [...sec.querySelectorAll(sel)].find((x) => !before.has(x)); b.id = b.id || 'kS'; window.deselectAll(); window.selectBlock?.(b.id); window[show]?.(b); window.clearHistory?.(); return b.id; }, [K.make, K.sel, K.show]);   // eslint-disable-line no-eval
     await page.waitForSelector('#panel-right [data-part="stroke"]', { state: 'attached' });
-    const st = () => page.evaluate(([id, key, on, width]) => { const b = document.getElementById(id), u = document.querySelector('#panel-right [data-part="stroke"]'); return { w: b.dataset[key] ?? null, on: document.querySelector(on)?.checked ?? null, hidden: u.hidden, fieldW: document.querySelector(width)?.value ?? null }; }, [id, K.key, K.on, K.width]);
+    const st = () => page.evaluate(([id, key, on, width]) => { const b = document.getElementById(id), u = document.querySelector('#panel-right [data-part="stroke"]'); const pl = document.querySelector(on)?.closest('label'); return { w: b.dataset[key] ?? null, on: document.querySelector(on)?.checked ?? null, hidden: u.hidden, fieldW: document.querySelector(width)?.value ?? null, plusHidden: !!pl && getComputedStyle(pl).display === 'none' }; }, [id, K.key, K.on, K.width]);
+    const toggle = (v) => (K.fold ? fillChange(page, K.width, v) : page.click(`#panel-right .prop-section:has(${K.on}) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible`));   // fold 블럭 = 굵기 칸으로 켬/끔(＋ 숨김 · 접기 토글을 누르면 접히기만 한다) · 모달 = 옛 ＋
     const s0 = await st();
-    if (s0.on) { await page.click(`#panel-right .prop-section:has(${K.on}) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible`); }   // 켜진 채 시작하는 변형(모달 기본 테두리 등)은 먼저 끔 → 아래에서 켬
+    if (s0.on) { await toggle('0'); }   // 켜진 채 시작하는 변형(모달 기본 테두리 등)은 먼저 끔 → 아래에서 켬
     const sOff0 = await st();
-    await page.click(`#panel-right .prop-section:has(${K.on}) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible`);
+    await toggle('3');
     const sOn = await st();
-    await page.click(`#panel-right .prop-section:has(${K.on}) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible`);
+    await toggle('0');
     const sOff = await st();
     await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
     const sU = await page.evaluate(([id, key]) => document.getElementById(id)?.dataset[key] ?? null, [id, K.key]);
     console.log(`[S4 ${kind} 실측]`, JSON.stringify({ s0, sOff0, sOn, sOff, sU }));
     expect([sOn.on, sOn.hidden, Number(sOn.w) > 0], `★${kind} 켬 = 체크 · 몸 보임 · 굵기 > 0`).toEqual([true, false, true]);
-    if (K.onW) expect(sOn.w, `★${kind} 처음 켬 = 블럭 기본 굵기(${K.onW})`).toBe(K.onW);
-    expect([sOff.on, sOff.hidden, sOff.w], `★${kind} 끔 = 없음(${K.key} 0) · 몸 숨김`).toEqual([false, true, '0']);
+    if (K.fold) {   // 현빈 13540 ⑨ — 켬 = 친 굵기 그대로(3) · ＋ 숨김 · 끔 = 굵기 0 인데 몸은 늘 보임(접기 토글만 접는다) · 칸도 0
+      expect([sOn.w, sOn.fieldW, sOn.plusHidden, sOff.plusHidden], `★${kind} 굵기 3 = 키 3 · 칸 3 · ＋ 숨김`).toEqual(['3', '3', true, true]);
+      expect([sOff.on, sOff.hidden, sOff.w, sOff.fieldW], `★${kind} 끔 = 굵기 0(${K.key}) · 체크 해제 · 몸 늘 보임`).toEqual([false, false, '0', '0']);
+    } else {
+      expect(sOn.w, `★${kind} 처음 켬 = 블럭 기본 굵기(${K.onW ?? '없음'})`).toBe(K.onW ?? sOn.w);
+      expect([sOff.on, sOff.hidden, sOff.w], `★${kind} 끔 = 없음(${K.key} 0) · 몸 숨김`).toEqual([false, true, '0']);
+    }
     expect(sU, `★${kind} ⌘Z 한 칸 = 끄기 전(켠 굵기)`).toBe(sOn.w);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
@@ -119,33 +128,41 @@ test('S5b icon-circle — ★옛 저장본(키 없음·solid) 그대로 = 3px·�
   const s5 = await st();
   await fillChange(page, '#icb-stroke-width', '3');
   const s3 = await st();
-  await page.click('#panel-right .prop-section:has(#icb-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
+  await fillChange(page, '#icb-stroke-width', '0');   // 현빈 13540 ⑨ + 지디 ⑨ⓑ e69da8188 — ＋/− 없음 · 굵기 칸 0 = 끔(숨은 체크 해제 → 어댑터 none) · 몸은 늘 펼침
   const sOff = await st();
-  console.log('[S5b 실측]', JSON.stringify({ s0, tok, panel0, s5, s3, sOff }));
+  const offUi = await page.evaluate(() => [document.getElementById('icb-stroke-on').checked, document.getElementById('icb-stroke-width').value, document.querySelector('#panel-right [data-part="stroke"]').hidden]);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+  const sU = await st();
+  console.log('[S5b 실측]', JSON.stringify({ s0, tok, panel0, s5, s3, sOff, offUi, sU }));
   expect([s0.bw, s0.bc, s0.cw, s0.cc, s0.cst, s0.style.includes('--icb')], '★옛 저장본 그대로 열면 3px · 옛 색(--ui-border) · 키·변수 없음').toEqual([null, null, '3px', tok, 'solid', false]);
   expect(panel0, '★패널 = 켬 · 굵기 3(옛 고정값)').toEqual([true, '3']);
   expect([s5.bw, s5.cw, s5.style.includes('--icb-bw')], '★굵기 5 = 키 + 변수 → 5px').toEqual(['5', '5px', true]);
   expect([s3.bw, s3.cw, s3.style.includes('--icb')], '★기본(3)으로 되돌리면 키·변수 둘 다 사라짐(옛 저장본 바이트)').toEqual([null, '3px', false]);
-  expect([sOff.border, sOff.cst], '★− = data-border none(옛 «없음»)').toEqual(['none', 'none']);
+  expect([sOff.border, sOff.cst], '★굵기 0 = 끔 = data-border none(옛 «없음») · 선 안 그림').toEqual(['none', 'none']);
+  expect(offUi, '★끔 = 체크 해제 · 칸 0 · 몸 늘 보임(13540 ⑨)').toEqual([false, '0', false]);
+  expect([sU.border, sU.cst], '★⌘Z = 끄기 전(실선 되돌림)').toEqual(['solid', 'solid']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-test('S5c zoom — 머리 ＋/− 없음 · 켬/끔 = 체크(bd · 옛 라디오 → dev 체크 이관 · 기대 바뀜 train/0913-d) · 끄면 표준 몸 흐림 · 굵기 칸 = bdw · 위치 = 바깥 막힘', async ({ page }) => {
+test('S5c zoom — ★기대 바뀜(13540 ⑨ · ⑤ f5): 켬/끔 = 굵기 칸 0/>0 → 숨은 체크(bd) · 머리 ＋/− 없음 · 켬/끔 = 체크(bd · 옛 라디오 → dev 체크 이관 · 기대 바뀜 train/0913-d) · 끄면 표준 몸 흐림 · 굵기 칸 = bdw · 위치 = 바깥 막힘', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addZoomBlock()', '.zoom-block', 'showZoomProperties');
   await page.waitForSelector('#zm-bdw-num', { state: 'attached' });
-  const r = await page.evaluate(() => ({ head: !!document.querySelector('button#zm-bd-on'), radios: document.querySelectorAll('input#zm-bd-on.ui-check-box').length, align: [document.getElementById('zm-bd-align').value, document.getElementById('zm-bd-align').getAttribute('aria-disabled')] }));
-  await page.check('#zm-bd-on');
-  await page.waitForFunction(() => document.getElementById('zm-bd-fields')?.style.opacity === '');
+  /* 현빈 13540 ⑨ + ⑤ f5(줌 = 범위 안 · 11386·11388): 켬/끔 체크 #zm-bd-on 은 숨은 체크(머리 ＋ 숨김 · 눌러 켤 수 없다) · 절 늘 펼침 · 켬/끔 = 굵기 칸 > 0 / 0 → 체크 change → bd on/off · 끔 = 몸 안 흐림 */
+  const r = await page.evaluate(() => ({ head: !!document.querySelector('button#zm-bd-on'), hiddenChk: document.querySelectorAll('input#zm-bd-on[type="checkbox"]').length, plusHidden: getComputedStyle(document.getElementById('zm-bd-on').closest('label')).display === 'none', align: [document.getElementById('zm-bd-align').value, document.getElementById('zm-bd-align').getAttribute('aria-disabled')] }));
+  const bdOf = (id) => page.evaluate((id) => [document.getElementById(id).dataset.bd, document.getElementById(id).dataset.bdw, document.getElementById('zm-bd-on').checked, document.getElementById('zm-bd-fields').style.opacity], id);
+  await fillChange(page, '#zm-bdw-num', '0');   // 처음 켜져 있어도 먼저 끔 → 아래에서 굵기 > 0 으로 켬
+  const off0 = await bdOf(id);
   await fillChange(page, '#zm-bdw-num', '9');
-  const bdw = await page.evaluate((id) => document.getElementById(id).dataset.bdw, id);
-  await page.uncheck('#zm-bd-on');
-  const off = await page.evaluate((id) => [document.getElementById(id).dataset.bd, document.getElementById(id).dataset.bdw, document.getElementById('zm-bd-fields').style.opacity], id);
-  console.log('[S5c 실측]', JSON.stringify({ r, bdw, off }));
-  expect(r, '★머리 없음 · 켬/끔 체크 하나(옛 라디오 둘 → dev 체크) · 위치 바깥 막힘').toEqual({ head: false, radios: 1, align: ['outside', 'true'] });
-  expect(bdw).toBe('9');
-  expect(off, '★없음 = bd off · 굵기 값 보존 · 몸 흐림').toEqual(['off', '9', '0.4']);
+  const on = await bdOf(id);
+  await fillChange(page, '#zm-bdw-num', '0');
+  const off = await bdOf(id);
+  console.log('[S5c 실측]', JSON.stringify({ r, off0, on, off }));
+  expect(r, '★머리 단추 없음 · 숨은 체크 하나 · ＋ 숨김 · 위치 바깥 막힘').toEqual({ head: false, hiddenChk: 1, plusHidden: true, align: ['outside', 'true'] });
+  expect([off0[0], off0[2]], '★굵기 0 = bd off · 체크 해제').toEqual(['off', false]);
+  expect(on, '★굵기 9 = bd on · 굵기 9 · 체크 켬 · 몸 안 흐림').toEqual(['on', '9', true, '']);
+  expect(off, '★굵기 0 = bd off · 굵기 값 9 보존 · 체크 해제 · 몸 안 흐림(늘 펼침)').toEqual(['off', '9', false, '']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -232,7 +249,7 @@ test('S7a frame — ⫶ 열면 스타일 = 실선·점선·점(값 그대로) ·
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addFrameBlock()', '.frame-block:not([data-text-frame])', 'showFrameProperties');
-  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
+  await fillChange(page, '#ss-border-w-num', '1');   // 현빈 13540 ⑨ — 프레임 = 범위 안: 절 늘 펼침 · ＋ 숨김 · 켬 = 굵기 칸 > 0(옛 ＋ 의 기본 1 과 같은 값)
   const p0 = await popState(page, 'ss-stroke');
   await page.click('#ss-stroke-more');
   const p1 = await popState(page, 'ss-stroke');
@@ -273,7 +290,7 @@ test('S7c asset — ⫶ 팝오버 열림 · 칸 전부 막힘(스타일 키 없�
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   await openNew(page, 'window.addAssetBlock()', '.asset-block', 'showAssetProperties');
-  await page.click('#panel-right .prop-section:has(#asset-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
+  await fillChange(page, '#asset-stroke-num', '2');   // 현빈 13540 ⑨ — 에셋 = 범위 안: 켬 = 굵기 칸 > 0(옛 ＋ 의 기본 2)
   await page.click('#asset-stroke-more');
   const r = await page.evaluate(() => { const pop = document.getElementById('asset-stroke-pop'), panel = document.getElementById('panel-right').getBoundingClientRect(), pr = pop.getBoundingClientRect(); return { open: !pop.hidden, styleDis: pop.querySelector('[data-field="stroke-style"]').getAttribute('aria-disabled'), inside: pr.left >= panel.left - 1 && pr.right <= panel.right + 1 && pr.top >= panel.top - 1 && pr.bottom <= panel.bottom + 1, h: Math.round(pr.height) }; });
   const v0 = await page.evaluate(() => document.querySelector('#asset-stroke-pop [data-field="stroke-style"]').value);
@@ -289,7 +306,7 @@ test('S7d 자리 — ⫶ 를 패널 아래쪽에서 열고 «점»을 골라 줄
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   await openNew(page, 'window.addFrameBlock()', '.frame-block:not([data-text-frame])', 'showFrameProperties');
-  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
+  await fillChange(page, '#ss-border-w-num', '1');   // 현빈 13540 ⑨ — 프레임 = 범위 안: 켬 = 굵기 칸 > 0
   await page.evaluate(() => document.querySelector('#ss-stroke-more').scrollIntoView({ block: 'start' }));   // ★전제: 단추가 패널 위쪽 → 아래 자리 ≈ 패널 끝까지(실측 878 → 1114 > 1100 이 났던 장면)
   await page.click('#ss-stroke-more'); await page.selectOption('#ss-border-style', 'dotted');
   const r = await page.evaluate(() => { const pop = document.getElementById('ss-stroke-pop').getBoundingClientRect(), box = document.querySelector('#panel-right .panel-body').getBoundingClientRect(); return { top: Math.round(pop.top), bottom: Math.round(pop.bottom), boxTop: Math.round(box.top), boxBottom: Math.round(box.bottom), up: document.getElementById('ss-stroke-pop').classList.contains('ui-stroke-pop--up') }; });
@@ -544,7 +561,7 @@ test('S11a 프레임 — □ 열기 · 왼쪽 끔 = 키 넷 + CSS · 표준 칸 
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addFrameBlock()', '.frame-block:not([data-text-frame])', 'showFrameProperties');
-  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');   // 켬 = 1px
+  await fillChange(page, '#ss-border-w-num', '1');   // 켬 = 1px · 현빈 13540 ⑨ — 범위 안 프레임은 굵기 칸으로 켬(＋ 숨김)
   const sel = `#${id}`;
   const slot0 = await page.evaluate(() => document.getElementById('ss-stroke-sides').hidden);
   await page.click('#ss-stroke-sides-btn');
@@ -579,7 +596,7 @@ test('S11b 모달·에셋 — 사용자 굵기 넷 = 렌더 border-width 4값(�
   const out = {};
   for (const [k, make, selq, show, pfx, sel] of [['modal', 'window.addModalBlock()', '.modal-block', 'showModalProperties', 'mdl-stroke', (id) => `#${id} .modal-box, #${id} > div`], ['asset', 'window.addAssetBlock()', '.asset-block', 'showAssetProperties', 'asset-stroke', (id) => `#${id}`]]) {
     const id = await openNew(page, make, selq, show);
-    await page.click(`#panel-right .prop-section:has(#${pfx}-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible`);   // 366 A — 에셋(범위 안) = 접기 토글 · 모달(범위 밖) = 옛 ＋ label
+    if (k === 'asset') await fillChange(page, '#asset-stroke-num', '2'); else await page.click(`#panel-right .prop-section:has(#${pfx}-on) > .prop-sec-head label.prop-sec-add:visible`);   // 현빈 13540 ⑨ — 에셋(범위 안) = 굵기 칸 > 0 으로 켬(＋ 숨김 · 접기 토글은 접기만) · 모달(범위 밖) = 옛 ＋ label
     await page.click(`#${pfx}-sides-btn`); await page.click(`#${pfx}-sides-edges [data-edge-preset="custom"]`);
     for (const [s, v] of [['top', '5'], ['right', '0'], ['bottom', '2'], ['left', '0']]) { await page.fill(`#${pfx}-w-${s}`, v); await page.locator(`#${pfx}-w-${s}`).dispatchEvent('change'); }
     out[k] = await page.evaluate(([id, k]) => { const b = document.getElementById(id); const el = k === 'modal' ? ([...b.querySelectorAll('*')].find((e) => parseFloat(getComputedStyle(e).borderTopWidth) === 5) || b) : b; const cs = getComputedStyle(el); return { keys: ['strokeWidthTop', 'strokeWidthRight', 'strokeWidthBottom', 'strokeWidthLeft'].map((x) => b.dataset[x] ?? null), css: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth] }; }, [id, k]);
@@ -594,7 +611,7 @@ test('S11c 프레임 면별 — 저장 → 다시 열기(applyProjectData · sav
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await openNew(page, 'window.addFrameBlock()', '.frame-block:not([data-text-frame])', 'showFrameProperties');
-  await page.click('#panel-right .prop-section:has(#ss-stroke-on) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');
+  await fillChange(page, '#ss-border-w-num', '1');   // 현빈 13540 ⑨ — 프레임 = 범위 안: 켬 = 굵기 칸 > 0
   await page.click('#ss-stroke-sides-btn'); await page.click('#ss-stroke-sides-edges [data-edge-preset="custom"]');
   for (const [s, v] of [['top', '6'], ['right', '0'], ['bottom', '3'], ['left', '0']]) { await page.fill(`#ss-stroke-w-${s}`, v); await page.locator(`#ss-stroke-w-${s}`).dispatchEvent('change'); }
   const before = await sidesOf(page, `#${id}`);
@@ -669,7 +686,8 @@ test('S11d ⫶·□ 둘 다 있는 Stroke 절 — 잘림 0(줄 끝 = 팝오버 d
   const out = {};
   for (const [k, make, sel, show, on] of [['frame', 'window.addFrameBlock()', '.frame-block:not([data-text-frame])', 'showFrameProperties', '#ss-stroke-on'], ['modal', 'window.addModalBlock()', '.modal-block', 'showModalProperties', '#mdl-stroke-on'], ['asset', 'window.addAssetBlock()', '.asset-block', 'showAssetProperties', '#asset-stroke-on'], ['shape', "window.addShapeBlock('rectangle')", '.shape-block', 'showShapeProperties', '#shape-stroke-on']]) {
     await openNew(page, make, sel, show);
-    if (!(await page.locator(on).isChecked())) await page.click(`#panel-right .prop-section:has(${on}) > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible`);
+    const plus = page.locator(`#panel-right .prop-section:has(${on}) > .prop-sec-head label.prop-sec-add:visible`);   // 현빈 13540 ⑨ — 범위 안(에셋·프레임·도형)은 ＋ 숨김 · 절 늘 펼침 = 누를 것 없음(옛 선택자의 접기 토글을 누르면 접혀 잘림 검사가 빈손 통과)
+    if (!(await page.locator(on).isChecked()) && await plus.count()) await plus.click();
     out[k] = await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="stroke"]'); return [s, ...s.querySelectorAll('*')].filter((e) => e.scrollWidth > e.clientWidth && e.clientWidth > 0 && !e.closest('[hidden]')).map((e) => `${String(e.className).slice(0, 30)}:${e.scrollWidth}>${e.clientWidth}`); });
   }
   console.log('[S11d 실측]', JSON.stringify(out));
@@ -814,7 +832,9 @@ test('S14d 주석 선 ⫶ — 선 꼴(실선·대시·점) · 키 lineStyle(실�
   const st = () => page.evaluate(() => { const b = document.getElementById('anD'), l = b.querySelector('.annot-line'); return { key: b.dataset.lineStyle ?? null, dash: l?.getAttribute('stroke-dasharray') ?? null }; });
   const s0 = await st();
   const opts = await page.evaluate(() => [...document.querySelectorAll('#annot-line-style option')].map((o) => o.value));
+  await rpTabFor(page, '#annot-lb-on');   // 현빈 13590 ⑤ f5 — Label Border = Special 절 = Component 탭(Design 에선 숨음 → 면적 0)
   const lb = await page.evaluate(() => { const i = document.getElementById('annot-lb-on'), lab = i?.closest('label'); const r = lab?.getBoundingClientRect(); const sh = (sel) => { const e = lab?.querySelector(sel); return e ? getComputedStyle(e).display !== 'none' : false; }; return { on: !!i?.checked, box: !!r && r.width > 4 && r.height > 4, minus: sh('.prop-sec-add-minus'), plus: sh('.prop-sec-add-plus') }; });
+  await rpTabFor(page, '#annot-line-more');   // 곁 확인 뒤 선 절(Design)로 돌아옴
   await page.click('#annot-line-more');
   await page.selectOption('#annot-line-style', 'dashed');
   const s1 = await st();

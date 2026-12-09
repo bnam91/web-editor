@@ -289,6 +289,7 @@ test('C3-a 「번짐」 행 — 광택 다음 · 섹션 파티클의 「번짐�
   expect([part.label, part.range, part.number], '★전제: 파티클 「번짐」 행 — 0~14').toEqual(['번짐', null, ['0', '14']]);   /* ★기대 바뀜(rpqa asks S13 g2#13 · 탑 261128 ⓑ — 코인 두께·광택·번짐 · 파티클 번짐 = 표준 슬롯 숫자(슬라이더 걷음 · 숫자 칸 id·범위 무변)) */
   /* ② 코인의 「번짐」 행 */
   await pick(page, id);
+  await rpTabFor(page, '#stk-coin-blur-num');   // ⑤ f5(a95404185 · 현빈 13590): 코인 «Coin» 절 = Special = Component 탭 — Design 에선 숨어 면적 0(labW·numH·rowH 0) → 탭만 옮겨 잼
   const coin = await rowSig('#stk-coin-blur-num');
   /* ★기대 바뀜(rpqa asks S13 g2#13) — 둘 다 같은 슬롯 숫자 부품 · 숫자 칸 폭은 그릇 폭을 따른다(파티클 = 카드 안 · 좁다) ⇒ 폭만 빼고 꼴을 맞댄다 */
   { const { numW: _a, ...c } = coin, { numW: _b, ...p } = part; expect(c, '코인 「번짐」 행이 파티클 「번짐」 행과 꼴이 다르다').toEqual(p); }
