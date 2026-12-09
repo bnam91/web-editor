@@ -19,16 +19,20 @@ const PAIRS = [
   ['count(marking icon)', 'sticker', { shape: 'circle' }, "b.dataset.count = '1'; b.dataset.countStyle = 'icon';", ['#stk-count-glyph', '#stk-count-icon-pick']],
   ['coin', 'sticker', { shape: 'coin', seed: 201 }, '', ['#stk-coin-reroll', '#stk-coin-seed', '#stk-coin-metal', '#stk-coin-glyphs', '#stk-coin-glyph', '#stk-coin-k-num', '#stk-coin-gloss-num', '#stk-coin-blur-num', 'label.ui-check:has(#stk-coin-lock)']],
   ['coin custom', 'sticker', { shape: 'coin', seed: 201, coinMetal: 'custom' }, '', ['#stk-coin-face-hex', '#stk-coin-side-hex']],
-  ['arrow', 'sticker', { shape: 'arrow', x1: 100, y1: 200, x2: 300, y2: 200 }, '', ['#stk-arrow-kind', '#stk-arrow-head', '#stk-arrow-tip', '#stk-arrow-dash', '#stk-arrow-thick-num']],
+  ['arrow', 'sticker', { shape: 'arrow', x1: 100, y1: 200, x2: 300, y2: 200 }, '', ['#stk-arrow-kind', '#stk-arrow-head', '#stk-arrow-tip']],   // 선 칩·굵기 = B14 표준 Stroke 절(Design) → 아래 DESIGN_PAIRS
   ['arrow curve', 'sticker', { shape: 'arrow', arrowKind: 'curve', x1: 100, y1: 200, x2: 300, y2: 200 }, '', ['#stk-arrow-bend-num']],
   ['arrow hand', 'sticker', { shape: 'arrow', arrowKind: 'hand', x1: 100, y1: 200, x2: 300, y2: 200 }, '', ['#stk-arrow-reroll']],
   ['annotation', 'annot', { points: [[200, 160], [500, 160]], text: '라벨' }, '', ['#annot-preset-select', '#annot-shape-group', '#annot-label-dx', '#annot-label-dy', '#annot-label-reset', '#annot-lb-more', '#annot-label-border-alpha']],
   ['annotation triangle', 'annot', { points: [[200, 160], [500, 160]], text: '라벨' }, "b.dataset.anchorShape = 'triangle'; window.renderAnnotation?.(b);", ['#annot-anchor-rot-num', '#annot-anchor-rot-reset']],
 ];
 
-for (const [kind, how, opts, prep, sels] of PAIRS) {
+/* ★기대 바뀜(870dc10de probe 빨강 2 · 앱 손 0): 화살표 선 칩 #stk-arrow-dash · 굵기 #stk-arrow-thick-num = B14 표준 Stroke 절(prop-sticker-arrow.js:80 · sticker-arrow-c4 :518)
+   = Design 탭 칸 — 옛 시험(sticker-arrow-c4 :238 :529)도 rpTabFor 가 Design 으로 감 · 여기선 «Design 탭에 붙고 보인다» 로 잰다(진짜 빠짐이면 여전히 빨강) */
+const DESIGN_PAIRS = [['arrow', 'sticker', { shape: 'arrow', x1: 100, y1: 200, x2: 300, y2: 200 }, '', ['#stk-arrow-dash', '#stk-arrow-thick-num']]];
+
+for (const [kind, how, opts, prep, sels, tabK = 'component'] of [...PAIRS, ...DESIGN_PAIRS.map((p) => [...p, 'design'])]) {
   for (const sel of sels) {
-    test(`P ${kind} — ${sel} 이 Component 탭에 붙고 보인다`, async ({ page }) => {
+    test(`P ${kind} — ${sel} 이 ${tabK === 'design' ? 'Design' : 'Component'} 탭에 붙고 보인다`, async ({ page }) => {
       await page.setViewportSize({ width: 1500, height: 1100 });
       const errs = await bootApp(page);
       const id = await page.evaluate(({ how, opts, prep }) => {
@@ -48,13 +52,13 @@ for (const [kind, how, opts, prep, sels] of PAIRS) {
         return b.id;
       }, { how, opts, prep });
       await raf(page);
-      await rpTab(page, 'component');
-      const tab = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]');
-      await expect(tab, `[전제] ${kind} — Component 탭이 살아 있다`).toBeEnabled();
-      await expect(tab, `[전제] ${kind} — Component 탭이 눌려 있다`).toHaveAttribute('aria-selected', 'true');
+      await rpTab(page, tabK);
+      const tab = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${tabK}"]`);
+      await expect(tab, `[전제] ${kind} — ${tabK} 탭이 살아 있다`).toBeEnabled();
+      await expect(tab, `[전제] ${kind} — ${tabK} 탭이 눌려 있다`).toHaveAttribute('aria-selected', 'true');
       const f = page.locator(`#panel-right ${sel}`).first();
       await expect(f, `★${kind} ${sel} — 패널에 그려졌다(attached)`).toBeAttached();
-      await expect(f, `★${kind} ${sel} — Component 탭에서 보인다(visible)`).toBeVisible();
+      await expect(f, `★${kind} ${sel} — ${tabK} 탭에서 보인다(visible)`).toBeVisible();
       expect(errs, errs.join(' | ')).toEqual([]);
       expect(id).toBeTruthy();
     });
