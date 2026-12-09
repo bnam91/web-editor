@@ -84,3 +84,41 @@ test('3 그림 든 에셋 Image 줄 눈 = aria-disabled + «이미지 숨기기�
   expect(await tip(page), '이력 칸').toEqual(h0);
   expect(errs).toEqual([]);
 });
+
+test('4 그림 든 에셋 Image 줄 hex 칸 = readonly + aria-disabled + title(칸·감싸개) · 진짜 클릭·블러 뒤에도 «Image» 그대로 · 이력 0 (d017fef6e)', async ({ page }) => {
+  const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
+  await page.evaluate((png) => { window.pushHistory('자리'); window.setAssetImageFromSrc(document.getElementById('qa34aB'), png); window.pushHistory('그림'); }, PNG);
+  await realClickBlock(page, 'asset-block'); await panelStill(page);
+  await rpTabFor(page, '#asset-img-hex'); await panelStill(page);
+  const WHY = '그림 칠은 색 값이 없어요';
+  const r = await page.evaluate(() => { const h = document.getElementById('asset-img-hex'); return h && { v: h.value, ro: h.readOnly, aria: h.getAttribute('aria-disabled'), t: h.title, wT: h.closest('.prop-color-field')?.title }; });
+  expect(r, '#asset-img-hex 없음').toBeTruthy();
+  expect([r.v, r.ro, r.aria, r.t, r.wT], '칸 값 · readonly · aria-disabled · 칸 title · 감싸개 title').toEqual(['Image', true, 'true', WHY, WHY]);
+  const before = await page.evaluate(() => document.getElementById('qa34aB').outerHTML), h0 = await tip(page);
+  const c = await center(page, '#asset-img-hex'); await page.mouse.click(c.x, c.y);
+  expect(await page.evaluate(() => document.activeElement?.id), '진짜 누름이 칸에 닿음').toBe('asset-img-hex');
+  expect(await page.evaluate(() => document.getElementById('asset-img-hex').value), '누른 채: A0A0A0 로 안 바뀜').toBe('Image');
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement?.id), '칸을 떠남').not.toBe('asset-img-hex');
+  expect(await page.evaluate(() => document.getElementById('asset-img-hex').value), '블러 뒤').toBe('Image');
+  expect(await page.evaluate(() => document.getElementById('qa34aB').outerHTML)).toBe(before);
+  expect(await tip(page), '이력 칸').toEqual(h0);
+  expect(errs).toEqual([]);
+});
+
+test('5 짝 가드: 그라디언트 칠 hex 칸(aria-disabled 아님) = 옛 그대로 — 누르면 이름(Linear) → HEX · 블러하면 이름 복귀', async ({ page }) => {
+  const errs = await scene(page, "addAssetBlock('standard')", 'asset-block');
+  await page.evaluate(() => { document.getElementById('qa34aB').dataset.bgColor = 'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)'; });
+  await realClickBlock(page, 'asset-block'); await panelStill(page);
+  await rpTabFor(page, '#asset-bg-hex'); await panelStill(page);
+  const r = await page.evaluate(() => { const h = document.getElementById('asset-bg-hex'); return h && { v: h.value, aria: h.getAttribute('aria-disabled'), kind: h.dataset.fillKind, hex: h.dataset.fillHex }; });
+  expect(r, '#asset-bg-hex 없음').toBeTruthy();
+  expect([r.v, r.aria, r.kind], '이름 Linear · aria-disabled 아님').toEqual(['Linear', null, 'linear']);
+  expect(r.hex, '이름 뒤에 숨은 HEX 가 있음').toBeTruthy();
+  const c = await center(page, '#asset-bg-hex'); await page.mouse.click(c.x, c.y);
+  expect(await page.evaluate(() => document.activeElement?.id), '진짜 누름이 칸에 닿음').toBe('asset-bg-hex');
+  expect(await page.evaluate(() => document.getElementById('asset-bg-hex').value), '누르면 숨은 HEX 로 바뀜(옛 그대로)').toBe(r.hex);
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.getElementById('asset-bg-hex').value), '블러하면 이름 복귀').toBe('Linear');
+  expect(errs).toEqual([]);
+});
