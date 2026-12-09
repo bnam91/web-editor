@@ -1107,7 +1107,12 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
   window.showToast?.(cut ? `⚠️ ${what} ${put}장 붙임 · ${cut}장은 격자 밖이라 잘림(격자는 안 키움)` : `${what} ${put}장 붙임`);
 });
 
+/* 렌더는 흐름 margin 을 '' 로 걷는다(아래 풀블리드 분기 짝) — 흐름 정렬 자리(align-self + margin 짝)는 drag-utils keepFlowAlign 이 되돌린다(return 여럿이라 감쌈) */
 function renderCanvas(block) {
+  const _keepAlign = window.keepFlowAlign?.(block);   // 창 이름 = import 줄 바이트 그대로(cvb 유닛이 import 줄을 글자째 맞춤)
+  try { _renderCanvasBody(block); } finally { _keepAlign?.(); }
+}
+function _renderCanvasBody(block) {
   const layers   = JSON.parse(block.dataset.layers || '[]');
   const designW  = parseInt(block.dataset.canvasW) || 360;
   const designH  = parseInt(block.dataset.canvasH) || 400;
