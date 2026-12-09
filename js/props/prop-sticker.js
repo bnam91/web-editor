@@ -1,7 +1,7 @@
 import { propPanel } from '../globals.js';
-import { blockHeaderHTML, escHtml, wireRotRow, checkHTML } from './_helpers.js';
+import { blockHeaderHTML, escHtml, wireRotRow, checkHTML, wireNumberScrub } from './_helpers.js';
 import { positionSectionHTML, positionHeadToolsHTML, wirePositionSection } from './_position-section.js';   // 표준 Position 절(0.9.14 73행 P3)
-import { renderPanel, sec } from './_panel-frame.js';
+import { renderPanel, sec, compTabInScope } from './_panel-frame.js';   // ⑤ F5-a — 범위(COMP_TAB_FAMILY.f5) 뒤에만 표준 꼴 덧(깃발 끔 = 옛 바이트)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography 절(시트 221) — 기본·텍스트 스티커 같은 한 벌(p 'stk-typo')
 import { wireFontPicker } from './_font-picker.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
@@ -11,6 +11,7 @@ import { panelRenderedColor } from './_panel-rendered.js';
 import { sanitizeIconMarkup } from '../util/sanitize-svg.js';
 import { glowSectionHTML, wireGlowSection } from './prop-sticker-glow.js';
 import { effectRowHTML } from './_effects-section.js';   // 13320 C8 표준 Effects 줄
+import { fxAddOffHTML } from '../effects-registry.js';   // ⑤ F5-a 197 — 붙일 효과 없음 = 막힌 ＋ 머리(prop-zoom · prop-innercard 꼴)
 import { countSections, wireCountSection, syncCountGroup } from './prop-sticker-count.js';
 import { coinSections, wireCoinSection } from './prop-sticker-coin.js';
 import { arrowSections, wireArrowSection } from './prop-sticker-arrow.js';
@@ -143,6 +144,8 @@ const _HLB_DOODLE_TITLE = {
 /* 진폭 칸은 갈래마다 뜻이 다르다 — 없으면 칸을 숨긴다. 주기 칸은 wavy 만. */
 const _HLB_AMP_LABEL = { wavy: '진폭', circle: '높이', double: '간격' };
 
+/* ⑤ F5-a 230 — 네모 스티커 Stroke 흐림 까닭(281 새 Stroke 저장 키 수렴 전 · ULTRAPLAN-0914-PARALLEL §2 S0-B «문») */
+const STK_SQ_STROKE_WHY = '원·톱니 테두리 길을 네모에 넓히려면 새 그리기가 필요해요 — 다음 판(0.9.15)';
 export function showStickerProperties(block) {
   const shape      = block.dataset.shape      || 'circle';
   const isText     = shape === 'text';
@@ -155,6 +158,7 @@ export function showStickerProperties(block) {
   const isCoin    = shape === 'coin';   // 코인 스티커 — 자기 절(prop-sticker-coin.js)만 보인다
   const isArrow   = shape === 'arrow';  // 화살표 스티커(1013t2C4) — 자기 절(prop-sticker-arrow.js)만 · 각도는 두 끝점이 정한다
   const hideBasic = isAnyHl || isText || isIcon || isGlow || isCoin || isArrow;
+  const std = compTabInScope(block);   // ⑤ F5-a(ULTRAPLAN-0914) — 범위면 Design 표준 꼴 덧(197·230·231) · 범위 밖 = 옛 바이트
   // 카운트 스티커(data-count · 1012t1Z4) — circle/square 의 변형. 자기 절(prop-sticker-count.js)을 끼우고
   //   글자·이미지 모드·Shape 절과 «크기» 행은 숨긴다(글자 = 번호, 모양·크기는 Count 절이 든다).
   const isCount   = !!block.dataset.count && !hideBasic;
@@ -381,8 +385,13 @@ export function showStickerProperties(block) {
     put('stroke', strokeSectionHTML({ prefix: 'stk-t-stk', pop: { why: STROKE_POP_WHY.soon, styleWhy: STROKE_POP_WHY.soon }, color: tStrokeColor, alpha: tStrokeAlpha, width: tStrokeWidth, maxWidth: 50, step: 0.5, align: 'outside', canAlign: false,
       alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 바깥', on: tStrokeWidth > 0, bodyId: 'stk-text-stroke-section', widthId: 'stk-t-stk-w-num', colorId: 'stk-t-stk-c' }));
     /* 13320 C8 D(현빈 · 지디) — 글 스티커 그림자 = 공용 effectRowHTML 껍데기(이름 «그림자» · 몸 = 옛 칸 마크업·id stk-t-sh-* 바이트 그대로 · 저장 키·배선 무변) */
-    put('effects', effectRowHTML({ id: 'stk-t-fx-shadow', label: '그림자', body: `
+    /* ⑤ F5-a 197 — 범위면 켬/끔 체크 = 줄 머리(줌 «줌 이펙트» 줄 꼴 · id stk-t-shadow-on 무변) · 절 머리 = 막힌 ＋(아래 OPTS.effects) */
+    put('effects', effectRowHTML({ id: 'stk-t-fx-shadow', label: '그림자', head: std ? checkHTML({ id: 'stk-t-shadow-on', label: '그림자', checked: tShadowOn }) : '', body: `
       <div id="stk-t-shadow-detail">
+${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 슬롯 숫자(숫자 칸 id·범위·키 무변 · 글로우 g2#14 꼴) */ `
+        ${layoutSlotNumberHTML({ id: 'stk-t-sh-x-num', label: 'X', min: -20, max: 20, value: tShadowX })}
+        ${layoutSlotNumberHTML({ id: 'stk-t-sh-y-num', label: 'Y', min: -20, max: 20, value: tShadowY })}
+        ${layoutSlotNumberHTML({ id: 'stk-t-sh-b-num', label: 'Blur', min: 0, max: 40, value: tShadowBlur })}` : `
         <div class="prop-row">
           <span class="prop-label">X</span>
           <input type="range" class="prop-slider" id="stk-t-sh-x" min="-20" max="20" step="1" value="${tShadowX}">
@@ -397,7 +406,7 @@ export function showStickerProperties(block) {
           <span class="prop-label">Blur</span>
           <input type="range" class="prop-slider" id="stk-t-sh-b" min="0" max="40" step="1" value="${tShadowBlur}">
           <input type="number" class="prop-number" id="stk-t-sh-b-num" min="0" max="40" step="1" value="${tShadowBlur}">
-        </div>
+        </div>`}
         <div class="prop-color-row">
           <span class="prop-label">색상</span>
           ${colorFieldHTML({ idPrefix: 'stk-t-sh-c', hex: tShadowColor, alpha: tShadowAlpha })}
@@ -440,15 +449,34 @@ export function showStickerProperties(block) {
   if (isMark) put('stroke', strokeSectionHTML({ prefix: 'stk-ring', noAlign: true, width: _ringBW, maxWidth: 12, widthId: 'stk-ring-bw-num', colorId: 'stk-ring-stk', on: _ringBW > 0,
     color: block.dataset.ringBorderColor || block.dataset.textColor || '#ffffff', alpha: parseAlphaFromColor(block.dataset.ringBorderColor || block.dataset.textColor || '#ffffff') }));   // std128 W5 — 인증마크 테두리 = 표준 Stroke(옛 Mark 절 슬라이더 stk-ring-bw · 없음 = 굵기 0 · 키 ringBorderW/ringBorderColor 그대로)
   if (!isText) put('appearance', appearanceSectionHTML({ prefix: 'stk', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: extra.appearanceRadius || null }));   // 마킹 사각 = 모서리 칸 함께(std128 W5)   // ★표준 Appearance A4(C2) — 글 밖 모양 = Opacity 만(모서리 없음)
+  /* ⑤ F5-a(ULTRAPLAN-0914 · 231 · 230) — 범위면 Design 표준 절 꼴로 덧(새 저장 키 0 · 못 받는 칸 = 흐림 + 까닭 title · 새 배선 0):
+     231 X/Y = 스티커 자리 키(dataset.x/y)는 있으나 패널 쓰기 길이 아직 없음 → 흐림(코인만 제 X/Y 산 칸) · 선 스티커(화살표·선 형광펜)는 두 끝점이 자리
+     231 Layout = 이펙트·코인 = 캔버스 모서리 끌기만 · 선 스티커 = 두 끝점 → W/H 흐림
+     230 네모 Stroke = 281(새 Stroke 저장 키) 수렴 전 «흐림 자리» — 수렴 뒤 이 줄을 281 모듈로 바꿔 살림 */
+  if (std) {
+    const isLine = isArrow || isHlB;
+    const xyWhy = isLine ? '선 스티커 자리는 두 끝점이 정해요 — 캔버스에서 끝점을 끌어요' : '스티커 자리는 캔버스에서 끌어 옮겨요 — X/Y 칸은 곧 지원';
+    const na = ' disabled';
+    if (!isCoin) P.position = positionSectionHTML({ prefix: 'stk-xy', posEl: null, xy: false, liveXY: { xId: 'stk-xy-x', yId: 'stk-xy-y', x: parseInt(block.dataset.x, 10) || 0, y: parseInt(block.dataset.y, 10) || 0, xAttrs: na, yAttrs: na, title: xyWhy } }) + (P.position || '');
+    if (!P.size) {
+      const sizeWhy = isLine ? '선 스티커 크기는 두 끝점이 정해요 — 캔버스에서 끝점을 끌어요' : '크기는 캔버스에서 모서리를 끌어 바꿔요 — 칸은 곧 지원';
+      const sw = isLine ? '' : (parseInt(block.dataset.sizeW, 10) || size), shh = isLine ? '' : (parseInt(block.dataset.sizeH, 10) || size);
+      put('size', layoutSizeRowHTML({ prefix: 'stk-na', w: { value: sw, max: 0, why: sizeWhy }, h: { value: shh, max: 0, why: sizeWhy } }));
+    }
+  }
+  const sqStrokeNA = std && shape === 'square' && !isCount && !P.stroke;
   const KEYS = ['kind', 'content', 'position', 'size', 'padding', 'appearance', 'typography', 'fill', 'stroke', 'effects'];
   const OPTS = {
     kind: { id: 'stk-fav-section', headTools: `
         <button class="prop-action-btn" id="stk-fav-add" title="${FAV_ALLOWED_SHAPES.includes(shape) ? '현재 스티커 스타일을 즐겨찾기에 추가' : '이 스티커 꼴은 즐겨찾기에 못 넣어요(원·사각·톱니·글·형광펜·아이콘만)'}"${FAV_ALLOWED_SHAPES.includes(shape) ? '' : ' aria-disabled="true"'}
           style="width:auto;padding:2px 8px;font-size:11px;${FAV_ALLOWED_SHAPES.includes(shape) ? '' : 'opacity:0.4;cursor:not-allowed;'}">★ 추가</button>` },
     position: (isText || isIcon || basic || isGlow || isCoin) ? { headTools: positionHeadToolsHTML({ prefix: isText ? 'stk-t' : isIcon ? 'stk-icon' : 'stk' }) } : {},   // 표준 Position P3 — 머리 [슬라이드](IAL 없음 · 옛도 없음) · S13 g2#12 — 이펙트·코인도 회전 칸(stk-rot-num)이 생겨 슬라이드 산다(옛 코인 막힘 걷음)
-    stroke: isText ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-t-stk', on: tStrokeWidth > 0 }) } : isMark ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-ring', on: _ringBW > 0 }) } : {},
-    effects: isText ? { id: 'stk-text-shadow-section', headTools: `
-        ${checkHTML({ id: 'stk-t-shadow-on', label: '켜기', checked: tShadowOn, attrs: 'aria-label="그림자 켜기"' })}` } : {},   /* ②ⓒ(현빈 261123) — 이름 없이 홀로 선 켬/끔 = 체크 + 옆에 «켜기» 글 */
+    stroke: isText ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-t-stk', on: tStrokeWidth > 0 }) } : isMark ? { headTools: strokeHeadToolsHTML({ prefix: 'stk-ring', on: _ringBW > 0 }) }
+      : sqStrokeNA ? { headTools: `
+        <button type="button" class="prop-chain-btn prop-sec-add" id="stk-sq-stroke-add" disabled aria-disabled="true" title="${STK_SQ_STROKE_WHY}" aria-label="Stroke 추가"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></button>` } : {},   // 230 흐림 자리(머리 ＋ 막힘 · 몸 0)
+    effects: isText ? { id: 'stk-text-shadow-section', headTools: std ? fxAddOffHTML('stk-t', '효과(그림자)는 늘 있다 — 켜고 끄기는 줄에서') : `
+        ${checkHTML({ id: 'stk-t-shadow-on', label: '켜기', checked: tShadowOn, attrs: 'aria-label="그림자 켜기"' })}` }
+      : isGlow && std ? { headTools: fxAddOffHTML('stk-glow', '효과(글로우)는 늘 있다 — 꼴·세기는 줄에서') } : {},   // ⑤ F5-a 197 — 글로우 절 머리 = 막힌 ＋(머리 꼴 맞춤)   /* ②ⓒ(현빈 261123) — 이름 없이 홀로 선 켬/끔 = 체크 + 옆에 «켜기» 글 */
     appearance: { headTools: appearanceHeadToolsHTML({ prefix: isText ? 'stk-t' : 'stk' }) },   // 표준 Appearance A3 — 글 스티커만(머리 눈 = 7-2 보류 표식)
   };
   if (isText) OPTS.fill = { headTools: fillHeadToolsHTML({ prefix: 'stk-t-fill', on: bgColor !== 'transparent' }) };   // 표준 Fill F5-2b — 글 스티커 배경 없음이면 머리 ＋ (OPTS 밖 한 줄 = dev 효과 머리 체크 이관 줄과 안 겹침)
@@ -562,6 +590,13 @@ export function showStickerProperties(block) {
   _bindTPair('stk-t-sh-x',  'stk-t-sh-x-num',  'shadowX',       -20,  20,  1);
   _bindTPair('stk-t-sh-y',  'stk-t-sh-y-num',  'shadowY',       -20,  20,  1);
   _bindTPair('stk-t-sh-b',  'stk-t-sh-b-num',  'shadowBlur',    0,    40,  1);
+  /* ⑤ F5-a 197 — 슬라이더 걷은 판(범위)이면 라벨 끌기 + 끄는 동안 바로 그림(옛 슬라이더 input 자리) · 끝 change = _bindTPair 이력 그대로 */
+  for (const [nid, key] of [['stk-t-sh-x-num', 'shadowX'], ['stk-t-sh-y-num', 'shadowY'], ['stk-t-sh-b-num', 'shadowBlur']]) {
+    const n = propPanel.querySelector('#' + nid);
+    if (!n || propPanel.querySelector('#' + nid.slice(0, -4))) continue;
+    wireNumberScrub(propPanel.querySelector('#' + nid + '-scrub'), n, { min: +n.min, max: +n.max });
+    n.addEventListener('input', () => { const v = parseInt(n.value, 10); if (Number.isFinite(v)) { block.dataset[key] = Math.min(+n.max, Math.max(+n.min, v)); rerender(); } });
+  }
   _bindTPair('stk-t-rot',   'stk-t-rot-num',   'rotation',      -180, 180, 1);
   wireRotRow({ p: 'stk-t', numberId: 'stk-t-rot-num', host: () => block });   // Q17 · Q20(시안 v10)
   wirePositionSection({ prefix: 'stk-t', numberId: 'stk-t-rot-num', rerender: () => showStickerProperties(block) });
