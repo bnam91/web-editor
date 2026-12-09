@@ -1,6 +1,6 @@
 /* sec-layout-12781.dom.spec.js — 현빈 12781(결정노트 3 · 섹션 Layout (B) 표준 꼴) + 12783 (가) · 시안 layout_v1.23·70 · 탑 판정
  *   새 키 0 · 섹션이 못 받는 칸 = 흐림(disabled + 까닭 title · v1.4 꼴) · id·배선·저장 무변
- *   E1 Alignment = 한 줄 6(#sec-align-group) · 가로 3 = 옛 단추(sec-align-left/center/right · 그림 = 8910 표준 object-h · 현빈 12935) · 세로 3 = 흐림(못 누름 · 까닭 title · 12783)
+ *   E1 Alignment(#sec-align-group) · 가로 3 = 옛 단추(sec-align-left/center/right · 그림 = 8910 표준 object-h · 현빈 12935) · ★흐린 세로 3 걷음 = 활성 3 만(현빈 13540 ⑩ · 옛 12783)
  *   E2 Padding = 두 칸 [↔ sec-padx] [↕ 흐림] + 엔드슬롯 «Individual padding» · 켬 = 네 칸 [↔(좌우 한 값 · 왼 자리)·위]/[오른·아래] · 오른·위 흐림 · 아래 = #sec-padb-number(옮김) · 따로 Bottom 줄 0
  *   E3 [지킴] 옮긴 아래 칸 = 옛 배선(섹션 padding-bottom) · 좌우 칸 = 옛 배선(inner padding)
  *   E4 Dimensions 끝 = 📌(sec-pin-btn · 현빈 12942 · 12198 layout_v1.18 · 12781 Component 옮김 되돌림) · 숨은 블럭 줄 = 그 밑  · 섹션 Content 절 0(12939) · Component 탭 = 비어 막힘(12944)
@@ -26,14 +26,14 @@ async function scene(page) {
 }
 const COMP = ['kind', 'content', 'special'];
 
-test('E1 Alignment 한 줄 6 — 가로 3 옛 단추 · 세로 3 흐림(까닭)', async ({ page }) => {
+test('E1 Alignment = 가로 3 옛 단추 · 활성 3 만(13540 ⑩)', async ({ page }) => {
   const errs = await scene(page);
   const r = await page.evaluate(() => { const g = document.getElementById('sec-align-group'); if (!g) return null;
-    return [...g.querySelectorAll('button')].map((b) => ({ id: b.id || null, dis: b.disabled, why: !!(b.disabled && b.title), sec: g.closest('.prop-section[data-sec]')?.dataset.sec })); });
+    return [...g.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => ({ id: b.id || null, dis: b.disabled, why: !!(b.disabled && b.title), sec: g.closest('.prop-section[data-sec]')?.dataset.sec })); });   // ★현빈 13540 ⑩: 보이는 단추만 셈
   expect(r, '★Alignment 한 줄 묶음(#sec-align-group) 없음').not.toBeNull();
-  expect(r.map((b) => b.id), '★가로 3 = 옛 id · 세로 3 = 새 키 없음(id 0)').toEqual(['sec-align-left', 'sec-align-center', 'sec-align-right', null, null, null]);
-  expect(r.map((b) => b.dis), '★세로 3 = 흐림(못 누름)').toEqual([false, false, false, true, true, true]);
-  expect(r.slice(3).every((b) => b.why), '★세로 3 = 까닭 title').toBe(true);
+  expect(r.map((b) => b.id), '★가로 3 = 옛 id · 흐린 세로 3 걷음(13540 ⑩)').toEqual(['sec-align-left', 'sec-align-center', 'sec-align-right']);   // ★기대 바뀜 현빈 13540 ⑩(옛 12783 (가) 세로 3 null 갈음)
+  expect(r.map((b) => b.dis), '★보이는 3 = 모두 활성(13540 ⑩)').toEqual([false, false, false]);   // ★기대 바뀜 현빈 13540 ⑩(옛 세로 3 true)
+  expect(r.filter((b) => b.dis).length, '★흐린 단추 0(13540 ⑩ · 옛 «세로 3 = 까닭 title»)').toBe(0);   // ★기대 바뀜 현빈 13540 ⑩: 흐린 세로가 없어 까닭 단언 대상 0
   expect(r[0].sec, '[전제] Layout 절').toBe('layout');
   const svg = await page.evaluate(() => ['sec-align-left', 'sec-align-center', 'sec-align-right'].map((id) => document.querySelector(`#${id} svg path`)?.getAttribute('d')?.slice(0, 10) ?? null));
   expect(svg, '★가로 3 그림 = 8910 표준 바이트(object-h 칠 그림 · 표준 카드 #ss-align-* 와 같음 · 현빈 12935)').toEqual(['M3 2h1.5v1', 'M7.25 2h1.', 'M11.5 2H13']);

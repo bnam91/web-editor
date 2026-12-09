@@ -36,7 +36,7 @@
 */
 import { propPanel } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 글자색 = 겹 줄(텍스트 F4 와 같은 까닭 글) · VAR·최근 줄·부호 색 = 그대로
+import { fillSectionHTML, wireFillSection, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 글자색 = 겹 줄(텍스트 F4 와 같은 까닭 글) · VAR·최근 줄·부호 색 = 그대로
 /* ★HTML 이스케이프는 ★정본 하나다 — ⛔제 사본을 만들지 마라
    (tests/unit/name-axes-to-markup X9 가 사본 수를 센다). */
 /* ★정렬 단추는 ★`alignBtn` ★한 곳에서 나온다 — ⛔SVG 를 ★여기 적지 마라
@@ -250,7 +250,7 @@ export function showQuoteProperties(block) {
           ${alignBtn('object-h', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'right' } })}</div>
           ${typoVAlignOffHTML()}</div>`, { std: true, fold: 'open' }),   // ★366 T(지디 12601 덧 · R8 + Q2) — 인용구 가로 정렬 = 글 블럭처럼 Typography 맨 아래 «Text alignment» 줄(id·data-al·배선 그대로 · 자리만) · 409 ⑤ 표준 꼴(지디 · data-std-form) · 366 T 머리 끝 공용 접기(처음 열림 · typography_v1.10)
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'qt-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
+      ${fillSectionHTML({ prefix: 'qt-fill', std: true, hiddenWhy: '', hidden: block.getAttribute('data-fill-hidden') === '1' /* ★132 ①ⓑ — 눈 = 임시 숨김(글·섹션과 같은 키 data-fill-hidden · 790532bb3 길) */, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
         /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = Marks(현빈 13540 ⑤) */
         slotsBelow: `
         <div class="cv-chips" id="qt-textcol-chips" hidden></div>` })}
@@ -490,6 +490,7 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
   };
   wireColor('qt-markcol', 'markColor');
   wireColor('qt-textcol', 'textColor');
+  wireFillSection({ prefix: 'qt-fill', adapter: { hide: (on) => { setFillHiddenKey(block, on); window.scheduleAutoSave?.(); }, commit: () => window.pushHistory?.() } });   // ★132 ①ⓑ(미카사 · 현빈 13540 ①) — 눈 = 글자 칠 잠시 숨김(이력 한 칸 · − 는 막힘 그대로)
 
   /* ── ★1012t1H5 Fill VAR·최근 — 모달 패널(prop-modal.js mdl-typo-color-chips)과 같은 꼴 ──
      VAR = var(--color-<name>, #hex) «바인딩»(quote-block.js _QT_COLOR_RE 가 var() 를 받게 넓혔다) · 최근 = 고정 hex.
