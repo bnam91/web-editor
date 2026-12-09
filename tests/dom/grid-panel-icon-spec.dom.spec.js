@@ -177,7 +177,12 @@ const SURVEY = (page) => page.evaluate(async (addr) => {
          잉크 = 선언 굵기 × (화면 폭 ÷ viewBox 폭). */
       const vb = (s.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
       const vbW = (vb.length === 4 && vb[2] > 0) ? vb[2] : null;
-      const shownW = s.getBoundingClientRect().width;
+      let shownW = s.getBoundingClientRect().width;
+      if (!shownW) {   // ② f2 켬 — 그 절이 Component 탭이라 Design 보기에서 숨음: 그 탭을 잠깐 열어 «보이는 그림»의 잉크를 잰다(여전히 0 이면 0 그대로 빨강)
+        const tab = (k) => document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${k}"]`);
+        const raf2 = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (tab('component')) { tab('component').click(); await raf2(); shownW = s.getBoundingClientRect().width; tab('design')?.click(); await raf2(); }
+      }
       const scale = vbW ? (shownW / vbW) : null;
       const declSw = parseFloat(cs.strokeWidth);
       const ink = (scale !== null && !Number.isNaN(declSw)) ? +(declSw * scale).toFixed(3) : null;
