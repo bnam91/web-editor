@@ -10,6 +10,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -41,7 +42,7 @@ const clickCheck = (id) => (page) => page.evaluate((id) => document.getElementBy
 const clickOther = (group) => (page) => page.evaluate((g) => [...document.querySelectorAll(`${g} .prop-align-btn`)].find((b) => !b.classList.contains('active')).click(), group);
 
 /* 드롭다운에서 «지금 아닌» 값 하나 고름 — ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변) */
-const selectOther = (sel) => async (page) => { const v = await page.evaluate((s) => { const e = document.querySelector(s); return [...e.options].find((o) => o.value !== e.value).value; }, sel); await page.selectOption(sel, v); };
+const selectOther = (sel) => async (page) => { await rpTab(page, 'component'); /* a95404185 f5 켬 · 13590 — zm-shape = Kind(Component 탭) */ const v = await page.evaluate((s) => { const e = document.querySelector(s); return [...e.options].find((o) => o.value !== e.value).value; }, sel); await page.selectOption(sel, v); };
 /* [이름, 장면, 누를 자리(대기용 셀렉터), 누르기] */
 const SITES = [
   ['asset-clip-toggle',      'asset',  '#asset-clip-toggle',      clickCheck('asset-clip-toggle')],

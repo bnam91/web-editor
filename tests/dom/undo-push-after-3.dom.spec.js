@@ -12,6 +12,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTab } = require('./_comp-tab.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
@@ -110,6 +111,7 @@ const fill = (sel, v) => (page) => fillChange(page, sel, v);
 const SITES = [
   ['annotation:637 label-mode',      'annot',     '#annot-label-mode-group', click('#annot-label-mode-group [data-mode="image"]')],
   ['annotation:688 label-img-upload', 'annotImg', '#annot-label-img-upload', async (page) => {
+    await rpTab(page, 'component');   // ★기대 바뀜(a95404185 f5 켬 · 13590) — 라벨 올리기 = Content(Component 탭) · 진짜 마우스 전에 탭
     const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#annot-label-img-upload')]);
     await fc.setFiles({ name: 'u3.gif', mimeType: 'image/gif', buffer: Buffer.from(GIF_B64, 'base64') });
   }, { settleMs: 800 }],
