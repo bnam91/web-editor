@@ -41,8 +41,10 @@ async function scene(page, kind) {
 const convert = async (page) => { const r = await page.evaluate(() => { const f = window.gfConvertGridToFrame(document.getElementById('gX')); window.deselectAll(); return f.ok ? 'ok' : f.why; }); await raf(page); return r; };
 const pngOf = (page) => page.evaluate(async () => { const out = {}; const s = document.querySelector('#canvas .section-block');
   for (const w of [860, 780]) { const r = await window.__exportGate.captureTruth(s, w, window.__exportGate.sectionBgColor(s)); out[w] = r.canvas.toDataURL('image/png'); } return out; });
-const htmlOf = (page) => page.evaluate(async () => { const OB = window.Blob, oc = HTMLAnchorElement.prototype.click; let b = ''; HTMLAnchorElement.prototype.click = function () {};
-  window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); }; try { await window.exportHTMLFile(); } finally { window.Blob = OB; HTMLAnchorElement.prototype.click = oc; } return b; });
+/* 관리자 문(export-html.js:101 · C7c 7233679ed HTML-EXPORT-ADMIN-ONLY-01) — 관리자 켜기 = gf-convert-out.dom.spec.js:46 꼴 · GF_NOADMIN=1 = 양성대조(안 켬 → Blob 0 바이트 = 빨강이어야 함 · 대성 261209) */
+const GF_ADMIN = process.env.GF_NOADMIN !== '1';
+const htmlOf = (page) => page.evaluate(async (admin) => { if (admin) window.__admin._forceState({ ok: true, isAdmin: true }); const OB = window.Blob, oc = HTMLAnchorElement.prototype.click; let b = ''; HTMLAnchorElement.prototype.click = function () {};
+  window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); }; try { await window.exportHTMLFile(); } finally { window.Blob = OB; HTMLAnchorElement.prototype.click = oc; } return b; }, GF_ADMIN);
 async function openHtml(context, html) {   // 내보낸 문서를 새 쪽에 열어 글 줄 상자·글꼴을 잰다(옛 = .grd-line · 새 = tb-*)
   const p = await context.newPage(); await p.setViewportSize({ width: 1000, height: 900 }); await p.setContent(html, { waitUntil: 'load' });
   const out = await p.evaluate(async () => { await document.fonts.ready; return [...document.querySelectorAll('.grd-line, [class^="tb-"]')].filter((e) => !e.dataset.isPlaceholder && !e.closest('[data-text-frame] [data-is-placeholder]'))
@@ -72,6 +74,7 @@ test('X2 HTML — 글 상자 자리 옛 = 새(±1) · 바꾼 HTML 에 grd-*·dat
   const h0 = await htmlOf(page);
   expect(await convert(page)).toBe('ok');
   const h1 = await htmlOf(page);
+  expect([h0.length > 1000, h1.length > 1000], '[전제] 옛·새 HTML 둘 다 찍힘(0 바이트끼리 같음 = 판정 없음 · 대성 261209)').toEqual([true, true]);
   const [a, b] = [await openHtml(context, h0), await openHtml(context, h1)];
   const lines = (xs) => xs.filter((x) => x.t && x.t !== '제목을 입력하세요');
   const A = lines(a), B = lines(b);

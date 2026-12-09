@@ -1,5 +1,7 @@
 /* frame-grid-p2b.dom.spec.js — P2 남은 넷 (GRID-FRAME-MODE · 지디 261124 GO)
  * B1~B3 = D3 «여러 칸 골라 일괄»: 칸 하나 고른 뒤 ⇧클릭으로 같은 그리드의 칸을 더 고르고, 칸 패널에서 바꾼 값이 고른 칸 모두에 들어간다.
+ *   ★기대 고침(PARITY 22 · 지디 261209 · frame-grid.js:983-984 «칸 고른 채 ⇧ = 앵커~누른 칸 직사각형 범위» · 엑셀 꼴 · 네갭 가름 · 샤샤):
+ *     B1·B2 ⇧ 끝 칸 = 3×1 범위 [c0,c1,c2] · B1 장면 3×2 = 범위 밖(아래 줄) 칸 무변 · B3 ⇧ 다시 = 앵커~새 칸으로 범위 다시 잡음(빼기 없음)
  *   (옛 그리드 «모든 칸» 여백·배경·모서리 = 대조표 A 행 · 열 기본값 없이 칸마다 박는다 = D3)
  * ⛔앱 0 · 9510 무접촉(_root-harness). 고정 대기 0(dom-fixed-wait-census).
  */
@@ -7,18 +9,20 @@ const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 require('./_ng-admin.js');   // 13579 ④ 새 그리드 «처음부터 만들기» = 관리자 입구(ADMIN-GATE-13579 꼴 A · (나)) → 이 spec 차림 = 관리자 켬(우리 도움 한 자리 · _root-harness 손 0)
 
-async function scene(page) {
+async function scene(page, { rows = 1 } = {}) {
   await page.setViewportSize({ width: 1500, height: 1400 });
   const errs = await bootApp(page);
-  const ids = await page.evaluate(async () => {
+  const ids = await page.evaluate(async (rows) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove());
     await window.addSection(); const sec = c.querySelector('.section-block');
     window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
     const id = window.addFrameGrid({ cols: 3, rows: 1, cellPad: 24 }); const h = document.getElementById(id);
     for (const k of h.children) { const g = document.createElement('div'); g.className = 'gap-block'; g.dataset.type = 'gap'; g.style.height = '80px'; k.appendChild(g); }
+    if (rows === 2) { window.frameGridResize(h, 3, 2); for (const k of h.children) if (window.isFrameGridCell(k) && !k.querySelector('.gap-block')) { const g = document.createElement('div'); g.className = 'gap-block'; g.dataset.type = 'gap'; g.style.height = '80px'; k.appendChild(g); } }
     window.rebindAll(); window.deselectAll(); window._activeFrame = null; window._enteredFrame = null; window.clearHistory?.();
-    return { host: id, c0: h.children[0].id, c1: h.children[1].id, c2: h.children[2].id };
-  });
+    const ks = [...h.children].filter((k) => window.isFrameGridCell(k)).sort((a, b) => (+a.dataset.gr - +b.dataset.gr) || (+a.dataset.gc - +b.dataset.gc));
+    return { host: id, c0: ks[0].id, c1: ks[1].id, c2: ks[2].id, below: ks.slice(3).map((k) => k.id) };
+  }, rows);
   return { errs, ...ids };
 }
 const pickOnly = (page, id) => page.evaluate((id) => { window.deselectAll(); const k = document.getElementById(id); k.classList.add('selected'); window._activeFrame = k; window.showFrameProperties(k); }, id);
@@ -35,49 +39,51 @@ const put = (page, id, v) => page.evaluate(({ id, v }) => {
 const look = (page, ids) => page.evaluate((ids) => ids.map(id => { const cs = getComputedStyle(document.getElementById(id)); return [cs.paddingTop, cs.backgroundColor, cs.borderTopLeftRadius].join(' '); }), ids);
 const picked = (page, host) => page.evaluate((host) => [...document.getElementById(host).children].filter(k => k.classList.contains('fg-cell-selected')).map(k => k.id), host);
 
-test('B1 칸 고르고 ⇧클릭 = 칸 더 고르기 · 칸 패널 값 → 고른 칸 모두(안 고른 칸 무변)', async ({ page }) => {
-  const s = await scene(page);
+test('B1 칸 고르고 ⇧클릭 = 앵커~누른 칸 범위(3×1) · 칸 패널 값 → 범위 칸 모두(범위 밖 아래 줄 무변)', async ({ page }) => {
+  const s = await scene(page, { rows: 2 });
+  expect(s.below.length, '[전제] 3×2 = 아래 줄 셋').toBe(3);
   await pickOnly(page, s.c0);
   await shiftClick(page, s.c2);
-  expect(await picked(page, s.host), '⇧클릭한 칸이 «고른 칸»에 든다(처음 칸 포함)').toEqual([s.c0, s.c2]);
+  expect(await picked(page, s.host), '⇧클릭 = 앵커(c0)~누른 칸(c2) 범위(PARITY 22)').toEqual([s.c0, s.c1, s.c2]);
   expect(await page.evaluate((c0) => window._activeFrame?.id === c0 && !!document.getElementById('ss-pady-num'), s.c0), '패널은 처음 칸 그대로').toBe(true);
-  const before1 = (await look(page, [s.c1]))[0];
+  const beforeBelow = await look(page, s.below);
   await fillOn(page);
-  expect(await picked(page, s.host), '[전제] ＋ 뒤도 고른 칸 그대로').toEqual([s.c0, s.c2]);
+  expect(await picked(page, s.host), '[전제] ＋ 뒤도 고른 칸 그대로').toEqual([s.c0, s.c1, s.c2]);
   expect(await put(page, 'ss-pady-num', 30)).toBe(true);
   expect(await put(page, 'ss-bg-hex', '#ffeecc')).toBe(true);
   expect(await put(page, 'ss-radius-num', 9)).toBe(true);
   const [l0, l1, l2] = await look(page, [s.c0, s.c1, s.c2]);
   expect(l0).toBe('30px rgb(255, 238, 204) 9px');
-  expect(l2, '⇧로 고른 칸에도 같은 값').toBe(l0);
-  expect(l1, '안 고른 칸은 무변').toBe(before1);
+  expect([l1, l2], '범위 칸 모두 같은 값').toEqual([l0, l0]);
+  expect(await look(page, s.below), '범위 밖(아래 줄) 칸 무변').toEqual(beforeBelow);
   expect(s.errs).toEqual([]);
 });
 
 test('B2 일괄 바꿈 = ⌘Z 한 번에 고른 칸 모두 되돌림', async ({ page }) => {
   const s = await scene(page);
-  const orig = await look(page, [s.c0, s.c2]);
+  const orig = await look(page, [s.c0, s.c1, s.c2]);
   await pickOnly(page, s.c0);
   await shiftClick(page, s.c2);
-  expect(await picked(page, s.host)).toEqual([s.c0, s.c2]);
+  expect(await picked(page, s.host), '[전제] ⇧ = 범위 3×1').toEqual([s.c0, s.c1, s.c2]);
   await page.evaluate(() => window.ensureHistoryCheckpoint?.('시험 기준'));
   expect(await put(page, 'ss-pady-num', 30)).toBe(true);
-  const mid = await look(page, [s.c0, s.c2]);
-  expect(mid[0].startsWith('30px') && mid[1].startsWith('30px'), '전제 — 둘 다 바뀌었다').toBe(true);
+  const mid = await look(page, [s.c0, s.c1, s.c2]);
+  expect(mid.every((x) => x.startsWith('30px')), '전제 — 셋 다 바뀌었다').toBe(true);
   await page.evaluate(() => window.undo());
-  expect(await look(page, [s.c0, s.c2]), '⌘Z 한 번 = 둘 다 원래').toEqual(orig);
+  expect(await look(page, [s.c0, s.c1, s.c2]), '⌘Z 한 번 = 셋 다 원래').toEqual(orig);
   expect(s.errs).toEqual([]);
 });
 
-test('B3 ⇧ 없는 클릭이면 고른 칸이 풀린다 · 저장본에 «고름» 표식 0 · 다시 ⇧클릭 = 빼기', async ({ page }) => {
+test('B3 ⇧ 없는 클릭이면 고른 칸이 풀린다 · 저장본에 «고름» 표식 0 · 다시 ⇧클릭 = 앵커~새 칸 범위 다시(엑셀 꼴 · 빼기 없음)', async ({ page }) => {
   const s = await scene(page);
   await pickOnly(page, s.c0);
   await shiftClick(page, s.c1);
+  expect(await picked(page, s.host), '⇧ c1 = 범위 c0~c1').toEqual([s.c0, s.c1]);
   await shiftClick(page, s.c2);
-  expect(await picked(page, s.host)).toEqual([s.c0, s.c1, s.c2]);
+  expect(await picked(page, s.host), '⇧ c2 = 범위 c0~c2').toEqual([s.c0, s.c1, s.c2]);
   expect(await page.evaluate(() => (window.getSerializedCanvas?.() || '').includes('fg-cell-selected')), '저장본에 고름 표식이 안 샌다').toBe(false);
   await shiftClick(page, s.c1);
-  expect(await picked(page, s.host), '다시 ⇧클릭 = 빼기').toEqual([s.c0, s.c2]);
+  expect(await picked(page, s.host), '다시 ⇧ c1 = 앵커 c0~c1 범위로 다시 잡음(빼기 아님)').toEqual([s.c0, s.c1]);
   const a = await waitStableRect(page, `#${s.c1}`);
   await page.mouse.click(a.left + 6, a.top + 6);
   expect(await picked(page, s.host), '⇧ 없는 클릭 = 풀림').toEqual([]);

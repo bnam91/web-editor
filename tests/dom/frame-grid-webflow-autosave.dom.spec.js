@@ -2,7 +2,7 @@
  *   ②A = js/block-drag.js 프레임 click(~3583): 고른 그리드 클릭 때 호스트 class frame-entered 를 붙였다 떼고 elementFromPoint.
  *   자동저장 감시 = js/io/save-load.js autoSaveObserver(:2839 · #canvas attributes 전부) — 판정 :2816 «class 바뀜은 편집 아님».
  * A1 그리드 고른 뒤(레이어 호스트 줄) 칸 빈 곳 클릭 ×5:
- *   [전제] 매번 칸 고름 · frame-entered 떼기 기록 5(②A 가 돌았다)
+ *   [전제] 매번 칸 고름 · frame-entered 떼기 기록 10 = 클릭마다 둘(②A click 엿봄 block-drag.js:3760 + 칸 범위 누름 엿봄 _onRangePress→_pickAt frame-grid.js:997 · 13168 106 ① 뒤 · 둘 다 붙였다 바로 뗌 · 시험 기대 낡음 고침 샤샤 261209)
  *   잼 ① scheduleAutoSave 호출 수 = #autosave-indicator className='saving' 쓰기 수(scheduleAutoSave 의 동기 줄 :2488 · 감시자 길도 셈)
  *        — 클릭 창(누름~두 프레임)과 앞 단계(레이어 줄 고르기) 창을 따로 센다
  *      ② 클릭마다 window.hasUnsavedChanges()(:3382 → :258 · 더러움·미룸 예약·디바운스 타이머·파일 저장 중) = false
@@ -91,7 +91,7 @@ test('A1 그리드 고른 뒤 칸 클릭 ×5 — frame-entered 붙였다 떼기�
   const ts1 = await tsNow(page);
   const newSaves = out.saves.slice(saves0);
   console.log('[AS]', JSON.stringify({ per, fe: out.fe, ts0, ts1, newSaves }));
-  expect(out.fe, '[전제] ②A 가 돌았다(frame-entered 떼기 5)').toBe(5);
+  expect(out.fe, '[전제] ②A + 범위 누름 엿봄이 돌았다(frame-entered 떼기 클릭마다 둘 = 10)').toBe(10);
   expect(per.map((p) => p.click), '클릭 창 scheduleAutoSave 0').toEqual([0, 0, 0, 0, 0]);
   expect(per.map((p) => p.dirty), '클릭마다 저장 예약 없음(hasUnsavedChanges)').toEqual([false, false, false, false, false]);
   expect({ ts: ts1 === ts0, saves: newSaves.length }, `클릭 구간 새 저장 0(타임스탬프·updatedAt) ${JSON.stringify({ per, ts0, ts1, newSaves, T: await page.evaluate(() => ({ sv: window.__sv || [], saves: window.__saves.map((x) => `${x.k}@${x.at}`) })) })}`).toEqual({ ts: true, saves: 0 });

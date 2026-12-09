@@ -72,16 +72,19 @@ test('Q4 ④ 저장·다시 열기(캔버스 HTML 다시 읽음 + rebindAll) 뒤
   expect(errs).toEqual([]);
 });
 
+/* 관리자 문(export-html.js:101 · C7c 7233679ed HTML-EXPORT-ADMIN-ONLY-01) — 관리자 켜기 = gf-convert-out.dom.spec.js:46 꼴 · GF_NOADMIN=1 = 양성대조(안 켬 → Blob 0 바이트 = 빨강이어야 함 · 네갭 가름 · 대성 261209) */
+const GF_ADMIN = process.env.GF_NOADMIN !== '1';
 test('Q5 ⑤ HTML 내보내기에 data-gf-* 없음(숨은 칸 옛 글이 안 샘)', async ({ page }) => {
   const { errs, id } = await scene(page, { merges: JSON.stringify([{ r: 0, c: 0, rs: 2, cs: 1 }]) });
-  const html = await page.evaluate(async (id) => {
+  const html = await page.evaluate(async ({ id, admin }) => {
     window.gfConvertGridToFrame(document.getElementById(id));
+    if (admin) window.__admin._forceState({ ok: true, isAdmin: true });
     const OB = window.Blob, oc = HTMLAnchorElement.prototype.click; let b = '';
     HTMLAnchorElement.prototype.click = function () {};
     window.Blob = function (p, o) { b = (p || []).join(''); return new OB(p, o); };
     try { await window.exportHTMLFile(); } finally { window.Blob = OB; HTMLAnchorElement.prototype.click = oc; }
     return b;
-  }, id);
+  }, { id, admin: GF_ADMIN });
   expect(html.length).toBeGreaterThan(1000);
   expect(html.match(/data-gf-[a-z-]+/g) || []).toEqual([]);
   expect(html).not.toContain('숨은 옛 줄');
