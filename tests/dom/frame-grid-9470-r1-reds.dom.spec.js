@@ -282,3 +282,54 @@ test('TP3 [지킴] 호스트 고름 = 블록 템플릿 펼침 → 이름 → 저
   expect(n).toBe(1);
   expect(errs).toEqual([]);
 });
+
+/* BL2 — BL 차림 그대로(같은 스크립트 몸) · 본 단언만 다름 */
+test('BL2 패딩 제외 에셋 줄였다가 자석으로 꽉 참(≥860)에 맞춤 = 폭 calc(…) 그대로(px 로 안 굳음) · 음수 margin', async ({ page }) => {
+  const errs = await boot(page);
+  const s = await page.evaluate(async () => {
+    const c = document.getElementById('canvas'), sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const b = new Set(c.querySelectorAll('.frame-block')); await window.addFrameBlock(); const f = [...c.querySelectorAll('.frame-block')].find((e) => !b.has(e)); f.id = f.id || 'blf';
+    f.style.paddingLeft = '24px'; f.style.paddingRight = '24px'; f.dataset.padX = '24';
+    const add = () => { const before = new Set(f.querySelectorAll('.asset-block')); window.deselectAll(); window.selectSection(sec); window._activeFrame = f; window.addAssetBlock?.(); return [...f.querySelectorAll('.asset-block')].find((e) => !before.has(e)); };
+    const nb = add(), ab = add(); if (!nb || !ab) return null;
+    nb.id = nb.id || 'bln'; ab.id = ab.id || 'bla';
+    nb.style.width = '400px'; nb.style.height = '120px'; ab.style.height = '160px';
+    window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
+    ab.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return { f: f.id, nb: nb.id, ab: ab.id };
+  });
+  expect(s, '[차림:stack 프레임 안 에셋 둘(이웃 400 · 패딩 제외 에셋)]').toBeTruthy();
+  await settle(page);
+  const look = () => page.evaluate((id) => { const e = document.getElementById(id); return { fb: e.dataset.fullBleed ?? null, padx: e.dataset.usePadx ?? null, ml: e.style.marginLeft, mr: e.style.marginRight, w: Math.round(e.getBoundingClientRect().width), on: document.querySelector('#panel-right #asset-padx-toggle')?.checked ?? null }; }, s.ab);
+  const neg = (b) => parseFloat(b.ml) < 0 && parseFloat(b.mr) < 0;
+  /* 진짜 클릭으로 에셋 고름(프레임 → 안 블럭 = 97 한 겹씩) → 에셋 패널 «패딩 제외»(#asset-padx-toggle) 진짜 클릭 */
+  for (let i = 0; i < 3 && !(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.ab)); i++) { const p = await ctr(page, s.ab); await page.mouse.click(p.x, p.y); await frames2(page); }
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.ab), '[차림:에셋 고름]').toBe(true);
+  const tried = [await look()];
+  for (let i = 0; i < 2 && !neg(tried[tried.length - 1]); i++) {   // 에셋 «패딩 제외» 토글 진짜 클릭(켬/끔 뜻 = 앱 · 음수 margin 서면 멈춤)
+    const sw = page.locator('#panel-right label:has(#asset-padx-toggle)').first(); await sw.scrollIntoViewIfNeeded(); const r = await sw.boundingBox();
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await frames2(page); tried.push(await look());
+  }
+  const b0 = tried[tried.length - 1];
+  expect(neg(b0), `[차림:패딩 제외 = 음수 margin · 토글 자취 ${JSON.stringify(tried)}]`).toBe(true);
+  /* 자석 과녁 = 보통 프레임 «안쪽 오른 변»(smart-guides.js:465-469 resizeSnap · 가운데 선 = 칸만 13131 · 이웃 폭 과녁 아님 · 네갭 가름 대성 261210) */
+  const inR = await page.evaluate((id) => { const f = document.getElementById(id), r = f.getBoundingClientRect(), cs = getComputedStyle(f); return r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight); }, s.f);
+  const h = await page.evaluate(() => { const e = document.querySelector('#ss-handles-overlay .asset-overlay-handle.se'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  expect(h, '[차림:에셋 코너 손잡이 se]').toBeTruthy();
+  const right0 = await page.evaluate((id) => document.getElementById(id).getBoundingClientRect().right, s.ab);
+  await page.evaluate(() => { window.__blSnap = []; const o = window.cellMagnetResize; window.cellMagnetResize = (...a) => { const r = o?.(...a); window.__blSnap.push({ hand: a[2], w: r ? r.w : null }); return r; }; });   // 붙음 = 자석 값 ≠ 손 값(실제로 끌어당김 · resizeSnap 은 늘 {w,h} 돌려줌 → «값 있음»은 헛초록)
+  const dx = (inR - 3) - right0;
+  await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + dx / 2, h.y, { steps: 4 }); await page.mouse.move(h.x + dx, h.y, { steps: 4 }); await page.mouse.up(); await frames2(page);
+  const b1 = await look();
+  const snaps = await page.evaluate(() => window.__blSnap || []);
+  /* BL2 둘째 끌기(탑 리뷰 잔손 · 대성 261210): 같은 se 손잡이로 바깥(처음 오른 변 +40)까지 = 꽉 참(≥860) 자리 → 폭 = calc(…) 꼴(옛 applyAssetFullBleed 세트) · 음수 margin · px 로 굳으면 빨강 */
+  const h2 = await page.evaluate(() => { const e = document.querySelector('#ss-handles-overlay .asset-overlay-handle.se'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  expect(h2, '[차림:둘째 끌기 손잡이 se]').toBeTruthy();
+  const right1b = await page.evaluate((id) => document.getElementById(id).getBoundingClientRect().right, s.ab);
+  const dx2 = (right0 + 40) - right1b;
+  await page.mouse.move(h2.x, h2.y); await page.mouse.down(); await page.mouse.move(h2.x + dx2 / 2, h2.y, { steps: 4 }); await page.mouse.move(h2.x + dx2, h2.y, { steps: 4 }); await page.mouse.up(); await frames2(page);
+  const b2 = await page.evaluate((id) => { const e = document.getElementById(id); return { w: e.style.width, ml: e.style.marginLeft, mr: e.style.marginRight, px: Math.round(e.getBoundingClientRect().width) }; }, s.ab);
+  console.log('BL2 기록 ' + JSON.stringify({ b0, b1, b2 }));
+  expect({ calc: /calc\(/.test(b2.w), ml: b2.ml, mr: b2.mr }, `BL2 꽉 참 = 폭 calc(…) · 음수 margin(받음 ${JSON.stringify(b2)})`).toEqual({ calc: true, ml: b0.ml, mr: b0.mr });
+  expect(errs).toEqual([]);
+});
