@@ -722,7 +722,7 @@ function _renderAutoPanel(ss) {
       </div>
       </div>` : '', { title: 'Banner' }),   // ① DESIGN §0 e — 배너 안쪽 X = 표준 Position 에 없는 칸 → Component(현빈 12829) · 마크업·id·배선(bindSlider) 그대로 · 슬라이더 = 0.9.15 손 0
       sec('special', _bbgSelfHtml + _gridHostHtml, { title: 'Grid' }),   // C7c merge · 탑 판정(13427 ③) — 새 그리드 고유(블럭 배경·칸 합치기·열 비율·행 높이·칸 선·머리띠 판 · 감싼 틀 끄기) = Component
-      sec('export', _gm ? animGifBtnHTML() : '', { id: 'ss-anim-section' }),   // 15 GRIDSTEP — 그리드 호스트 = 옛 그리드와 같은 GIF 입구(prop-grid.js grd-anim-section)
+      sec('gif', _gm ? animGifBtnHTML() : '', { id: 'ss-anim-section', ...(_gm ? { fold: 'closed' } : {}) }),   // 15 GRIDSTEP — 그리드 호스트(·머리띠) = 옛 그리드와 같은 GIF 입구 · 탑 14052 교차 — 현빈 12765 Q2 표준 GIF 절(첫 접힘 · prop-grid.js:4233 꼴) · Export 절에 GIF 0
       sec('special', _std28 ? `
       ${_bgOpaHTML}
       ${_bgImgRowsHTML && `<div data-own="special:Background">${_bgImgRowsHTML}</div>`}
