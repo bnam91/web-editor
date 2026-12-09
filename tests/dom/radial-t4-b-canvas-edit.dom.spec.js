@@ -31,6 +31,7 @@
  *     R1 고침 뒤 삽입 직후 고름은 캔버스 클릭이 아니라 걸쇠가 없다(그리드 정본 block-drag.js:76-78 «삽입 직후 … «첫» 클릭은 사용자에겐 첫 클릭이라 블럭 선택») ⇒
  *     그 칸들은 장면에 «㉠ 캔버스 첫 클릭(latchByCanvas)» 한 번을 앞에 더했다. 단언은 안 바꿨다. */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -71,6 +72,7 @@ async function assertStep(name, fn) { return test.step('단언 — ' + name, fn)
 
 /** 멈춘 사각형을 두 번 재서 같은지 본다 — 다르면 빨강(옛 좌표로 누르지 않는다). */
 async function stableTwice(page, sel, opts = {}) {
+  await rpTabFor(page, sel);   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   const a = await waitStableRect(page, sel, opts);
   const b = await waitStableRect(page, sel, opts);
   expect([b.left, b.top, b.width, b.height], `${sel}[${opts.index || 0}] 두 번 잰 사각형이 같다`).toEqual([a.left, a.top, a.width, a.height]);

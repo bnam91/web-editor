@@ -51,7 +51,7 @@ test('309 스텝 — 배지 글자·제목·설명 색 = Selection Colors · 배
   await page.waitForSelector('#stb-num-color-hex', { state: 'attached' });
   const r = await where(page, ['stb-num-color-hex', 'stb-title-color-hex', 'stb-desc-color-hex', 'stb-num-bg-hex']);
   console.log('309 step', JSON.stringify(r));
-  expect([r['stb-num-color-hex'], r['stb-title-color-hex'], r['stb-desc-color-hex']], '★글 부위 색 = Selection Colors').toEqual(Array(3).fill('selection:Selection Colors'));
+  expect([r['stb-num-color-hex'], r['stb-title-color-hex'], r['stb-desc-color-hex']], '★글 부위 색 = Selection Colors').toEqual(Array(3).fill('special:Step'));   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — f6: 스텝 부위 색 = Component special «Step»(prop-step)
   expect((r['stb-num-bg-hex'] || '').split(':')[0], '[지킴] 배지 배경 = Fill').toBe('fill');
   const before = await page.evaluate(() => ({ ...document.getElementById('stB').dataset }));
   await page.fill('#stb-title-color-hex', '456789'); await page.press('#stb-title-color-hex', 'Enter');

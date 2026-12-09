@@ -20,6 +20,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js t4-10-radial-arc-hint
  */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 /** ★섹션 ＋ 방사형 블럭을 ★앱 길로 만들고 ★★호 모드로 ★실클릭 전환한다. */
@@ -43,6 +44,7 @@ async function arcPanel(page) {
   /* ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변) — 실사용 고르기(selectOption) */
   const btn = page.locator('#rdl-shape');
   if (await btn.count() === 0) return { fail: '#rdl-shape 드롭다운이 패널에 없다 — 패널이 안 열렸다', made };
+  await rpTabFor(page, '#rdl-shape');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await btn.selectOption('arc');
   const after = await page.evaluate(() => {
     const b = document.querySelector('.radial-block');

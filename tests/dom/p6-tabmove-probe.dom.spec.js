@@ -13,15 +13,19 @@ const GRAPH_PREP = (extra) => `b.dataset.pieName='1'; b.dataset.pieRank='1'; ${e
 const PAIRS = [
   ['chat', 'addChatBlock', undefined, '.chat-block', '', ['#chb-add-msg']],
   ['comparison', 'addComparisonBlock', { cols: [{ title: 'A', rows: [{ type: 'image', text: '', imgSrc: '', imgFit: 'cover' }, { type: 'text', text: 'a1' }] }, { title: 'B', rows: [{ type: 'text', text: 'b0' }, { type: 'text', text: 'b1' }] }] }, '.comparison-block', '', ['.cmp-row-h', '.cmp-row-del', '.cmp-row-img']],
-  ['table', 'addTableBlock', undefined, '.table-block', '', ['#tbl-col-ratio', '#tbl-merge-headers', '#tbl-valign-group', '#tbl-rowh-toggle']],
+  ['table', 'addTableBlock', undefined, '.table-block', '', ['#tbl-col-ratio', '#tbl-merge-headers', '#tbl-valign-group', '#tbl-rowh-toggle', '#tbl-grid-picker', '#tbl-col-gap', '#tbl-row-gap']],
+  ['cert', 'addCertBlock', undefined, '.cert-block', '', ['#crt-mode', '#crt-grid-picker']],   // 5차(p6x · idgrep)
+  ['slide photo', 'addSlideBlock', { cellMode: 'photo' }, '.slide-block', '', ['#sld-add']],
+  ['slide frame', 'addSlideBlock', undefined, '.slide-block', '', ['#sld-add-cell', '.sld-cell-row', '.sld-ch']],
+  ['bridge', 'addBridgeBlock', undefined, '.bridge-block', '', ['#brg-shape']],
   ['laurel', 'addLaurelBlock', { gridCols: 2 }, '.laurel-block', '', ['.lrl-cell-toggle']],
-  ['banner02', 'addBanner02Block', undefined, '.banner02-block', '', ['#bn2-variant', '#bn2-line-head-0']],
+  ['banner02', 'addBanner02Block', undefined, '.banner02-block', '', ['#bn2-variant', '#bn2-line-head-0', '[data-line-remove]']],
   ['radial', 'addRadialBlock', undefined, '.radial-block', '', ['#rdl-shape', '#rdl-marker']],
-  ['step', 'addStepBlock', undefined, '.step-block', '', ['#stb-orient']],
+  ['step', 'addStepBlock', undefined, '.step-block', '', ['#stb-orient', '.stb-del-btn']],
   ['infocard', 'addInfoCardBlock', undefined, '.infocard-block', '', ['#ifc-variant']],
   ['coupon', 'addCouponBlock', undefined, '.coupon-block', '', ['[data-cpn-preset]']],
   ['simple-card', 'addCanvasBlock', undefined, '.canvas-block', "b.dataset.cardMode='simple'; b.dataset.iconMode='true'; window.showSimpleCardProperties(b);", ['#cvb-text-bg-raw', '#cvb-icon-color-hex', '#cvb-iconbg-hex']],
-  ['graph bar-v', 'addGraphBlock', { chartType: 'bar-v' }, '.graph-block', '', ['#grb-type-v', '#grb-type-line', '#grb-data-list', '#grb-shape-select']],
+  ['graph bar-v', 'addGraphBlock', { chartType: 'bar-v' }, '.graph-block', '', ['#grb-type-v', '#grb-type-line', '#grb-data-list', '#grb-shape-select', '#grb-show-grid', '#grb-show-axis', '#grb-xlabel-hex']],
   ['graph line', 'addGraphBlock', { chartType: 'line' }, '.graph-block', '', ['#grb-pointstyle-select', '#grb-point-number']],
   ['graph pie', 'addGraphBlock', { chartType: 'pie' }, '.graph-block', GRAPH_PREP(), ['#grb-pie-donut-toggle', '#grb-pie-gap-number', '#grb-pie-start-number', '#grb-pie-name-fs', '#grb-pie-rank-fs']],
   ['graph pie donut', 'addGraphBlock', { chartType: 'pie' }, '.graph-block', GRAPH_PREP("b.dataset.pieDonut='1';"), ['#grb-pie-hole-number']],   // 구멍 칸 = 도너츠 토글 켠 때만 그려짐(prop-graph _donut)

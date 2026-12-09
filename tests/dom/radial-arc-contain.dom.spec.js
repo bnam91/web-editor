@@ -32,6 +32,7 @@
  * 넘침은 «레이아웃 px»(화면 px ÷ 배율)로 잰다 — 배율이 작아도 허용 오차가 느슨해지지 않는다.
  * ★내용 상자 위 · 아래 · 오른쪽에 여유 16px 이 있어 «넘침 ≤ 허용 오차»는 그쪽 16px 까지의 어긋남은 못 본다(그 안쪽은 유닛 radial-arc-geom 의 몫). 왼쪽 여유는 0 이다. */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const fs = require('fs');
 const path = require('path');
 const { bootApp, ROOT, waitStableRect } = require('./_root-harness.js');
@@ -584,6 +585,7 @@ test.describe('방사형 에셋 블럭 — 호 모드: 기본 꼴 = 반원 · �
     /* ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 원·호·3~8각 단추 묶음 #rdl-shape-group → 드롭다운 #rdl-shape · 키 shape·count 무변) */
     const press = async (val) => { await page.evaluate((blockId) => window.showRadialProperties(document.getElementById(blockId)), madeId);
       if (await page.locator('#rdl-shape').count() !== 1) return false;
+      await rpTabFor(page, '#rdl-shape');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
       await page.selectOption('#rdl-shape', val); return true; };
     const made = await page.evaluate((sid) => {
       if (window.deselectAll) window.deselectAll();

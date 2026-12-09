@@ -8,6 +8,7 @@
  *   #33 banner02 이름 없는 «추가» 단추(이미지) · #35 banner02 이름표 아이콘 없음
  */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 async function insert(page, entry, arg) {
@@ -54,6 +55,7 @@ test('G#24·#25 price·review — 괄호 라벨 0 · 잘림 0 · 본문 = 여러
   const read = () => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-section[data-sec="content"] .prop-label')]
     .map((l) => ({ t: l.textContent.trim(), cut: l.scrollWidth > l.clientWidth + 0.5 })));
   for (const v of ['price', 'review']) {
+    await rpTabFor(page, '#panel-right #ifc-variant');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
     await page.selectOption('#panel-right #ifc-variant', v);   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
     await page.waitForSelector(`#panel-right .ifc-field[data-key="${v === 'price' ? 'extrasText' : 'body'}"]`);
     const ls = await read();

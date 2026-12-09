@@ -23,7 +23,7 @@ test('S14 채팅 — 좌측/우측 글자 = Selection Colors · 배경 = Fill', 
   await page.waitForSelector('#chb-color-left-hex', { state: 'attached' });
   const r = await where(page, ['chb-color-left-hex', 'chb-color-right-hex', 'chb-bg-left-hex', 'chb-bg-right-hex']);
   console.log('S14 chat', JSON.stringify(r));
-  expect([r['chb-color-left-hex'], r['chb-color-right-hex']], '★글자색 = Selection Colors').toEqual(['selection:Selection Colors', 'selection:Selection Colors']);
+  expect([r['chb-color-left-hex'], r['chb-color-right-hex']], '★글자색 = Selection Colors').toEqual(['special:Chat', 'special:Chat']);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — f6: 채팅 글자색 = Component special «Chat»
   expect([r['chb-bg-left-hex'], r['chb-bg-right-hex']].map((s) => s && s.split(':')[0]), '[지킴] 배경 = Fill').toEqual(['fill', 'fill']);
   await enter(page, 'chb-color-left-hex', '123456');
   await expect.poll(() => page.evaluate(() => (window.__b.dataset.colorLeft || '').toLowerCase())).toContain('123456');
@@ -36,7 +36,7 @@ test('S14 단순카드 — 제목/설명 색 = Selection Colors · 글 배경 = 
   await page.waitForSelector('#cvb-title-color-hex', { state: 'attached' });
   const r = await where(page, ['cvb-title-color-hex', 'cvb-desc-color-hex', 'cvb-textbg-hex']);
   console.log('S14 card', JSON.stringify(r));
-  expect([r['cvb-title-color-hex'], r['cvb-desc-color-hex']], '★글자색 = Selection Colors').toEqual(['selection:Selection Colors', 'selection:Selection Colors']);
+  expect([r['cvb-title-color-hex'], r['cvb-desc-color-hex']], '★글자색 = Selection Colors').toEqual(['special:Card', 'special:Card']);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — f6: 심플카드 제목·설명 색 = Component special «Card»
   expect((r['cvb-textbg-hex'] || '').split(':')[0], '[지킴] 글 배경 = Fill').toBe('fill');
   await enter(page, 'cvb-title-color-hex', '654321');
   await expect.poll(() => page.evaluate(() => (window.__b.dataset.titleColor || '').toLowerCase())).toContain('654321');

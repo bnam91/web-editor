@@ -24,6 +24,7 @@
  *   window.addSection · selectSection · selectBlock · flushCurrentPage · #anim-slide-dir option(animation-engine.js _syncKindRows) · addTextBlock · openAnimModal · closeAnimModal · serializeProject · applyProjectData · buildFigmaExportJSON · __admin(state)
  */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 /* 현빈 12765 Q2 — GIF 단추 = 표준 GIF 절 몸(첫 접힘) · 누르기 전 사람 길대로 절 머리 접기 단추(＋)를 누름(펼쳐 있으면 그대로) */
 const openGif = async (page) => { await page.waitForSelector('#open-anim-btn', { state: 'attached' }); const t = page.locator('#panel-right .prop-section[data-sec="gif"] > .prop-sec-head [data-fold-for]'); if ((await t.count()) && (await t.getAttribute('aria-expanded')) !== 'true') await t.click(); };
@@ -67,6 +68,7 @@ async function addPhotoSlide(page) {
   await expect(page.locator('#sld-add'), '[전제] 오른쪽 패널 = 사진 줄').toHaveCount(1);
 }
 async function addPhoto(page, buf, name) {
+  await rpTabFor(page, '#sld-add');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#sld-add')]);
   await fc.setFiles([{ name, mimeType: 'image/png', buffer: buf }]);
 }

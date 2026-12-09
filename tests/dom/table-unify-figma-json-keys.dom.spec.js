@@ -4,6 +4,7 @@
  *   J2 칸 그림(tblCellImgSet + 끌기/휠/높이가 남기는 인라인) → 그 칸 img{src,size,pos,h}
  *   J3 [음성] 새 키 안 쓴 표 = 키 0(옛 바이트 · S0 골든과 같음) */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 const IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 async function setup(page) {
@@ -22,7 +23,7 @@ const tableJson = (page) => page.evaluate(async () => { const j = await window.b
 test('J1 열/행 간격 · 세로 정렬 · 표 폭 → JSON', async ({ page }) => {
   const errs = await setup(page);
   await page.evaluate(() => window.selectBlock(window.__id));
-  for (const [id, v] of [['#tbl-col-gap', '10'], ['#tbl-row-gap', '6']]) { await page.fill(id, v); await page.press(id, 'Enter'); }
+  for (const [id, v] of [['#tbl-col-gap', '10'], ['#tbl-row-gap', '6']]) { await rpTabFor(page, id); await page.fill(id, v); await page.press(id, 'Enter'); }
   await page.evaluate(() => { const b = document.getElementById(window.__id); b.dataset.cellVAlign = 'top'; b.dataset.tableW = '600'; });
   const t = await tableJson(page);
   expect({ colGap: t.colGap, rowGap: t.rowGap, cellVAlign: t.cellVAlign, tableW: t.tableW }).toEqual({ colGap: 10, rowGap: 6, cellVAlign: 'top', tableW: 600 });

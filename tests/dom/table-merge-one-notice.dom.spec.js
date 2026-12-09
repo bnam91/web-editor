@@ -2,6 +2,7 @@
  * ⛔이 자가 안 재는 것: 2 열 밖의 표 · 병합 여럿 중 일부만 푸는 입력(앱 값 없음).
  */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 async function setup(page) {
@@ -13,6 +14,7 @@ async function setup(page) {
     window.__id = sec.querySelector('.table-block').id;
     window.selectBlock(window.__id);
   });
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 병합 칸 = Content(Component 탭)
   await expect(page.locator('#tbl-merge-headers'), '[전제] 병합 칸이 보인다').toBeVisible();
   return errs;
 }

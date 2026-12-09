@@ -77,6 +77,7 @@ const snap = (page) => page.evaluate(() => {
 /* 12777(현빈 12829 · 대성) 기대 바뀜 — R11 10 아이콘 색 = Fill → Content · R9 28 Fill 3줄 + Background 절 · R8 70 Fill 체커 줄 · 이 셋은 G2 를 «절 단위»로(Fill·Background 빼고 · 탭 줄 = comp-tab-scope 몫) */
 const CHG12777 = ['10', '28', '70'];
 const MOVED12777 = { '10': ['itb-icon-color-color', 'itb-icon-color-hex'],
+  '06': ['label-bg-color', 'label-bg-hex', 'label-bg-none'], '11': ['bubble-bg-color', 'bubble-bg-hex', 'bubble-bg-alpha'],   /* ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 06 태그·11 말풍선 배경색 줄 = Fill → Component(id 그대로 · 패널엔 있어야) */
   '12': ['qt-markcol-color', 'qt-markcol-hex', 'qt-markcol-alpha'] };   // Fill 밖으로 옮긴 id(id 그대로 · 패널엔 있어야) · ★기대 바뀜 현빈 13540 ⑤: 인용구 부호 색 = Component Marks 절(c8b)
 
 async function runState(page, [nn, name, add, cls]) {   // comp-tab-scope runState 그대로(73 뺌)
