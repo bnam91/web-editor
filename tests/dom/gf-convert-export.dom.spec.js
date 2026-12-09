@@ -74,6 +74,7 @@ test('X2 HTML — 글 상자 자리 옛 = 새(±1) · 바꾼 HTML 에 grd-*·dat
   const h0 = await htmlOf(page);
   expect(await convert(page)).toBe('ok');
   const h1 = await htmlOf(page);
+  expect([h0.length > 1000, h1.length > 1000], '[전제] 옛·새 HTML 둘 다 찍힘(0 바이트끼리 같음 = 판정 없음 · 대성 261209)').toEqual([true, true]);
   const [a, b] = [await openHtml(context, h0), await openHtml(context, h1)];
   const lines = (xs) => xs.filter((x) => x.t && x.t !== '제목을 입력하세요');
   const A = lines(a), B = lines(b);
