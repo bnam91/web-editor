@@ -229,9 +229,14 @@ test('O5 compTabInScope — 다 켬 = 옛 ∪ 가족 · 선(line)은 f4 켜야 �
 });
 
 /* ───────── O6 section order grid ───────── */
-test('O6 SECTION_ORDER_EXCEPT.grid — padding 이 layout 앞 · 새 키 하나 · 다른 패널 순서 무변', () => {
+test('O6 SECTION_ORDER_EXCEPT.grid — padding 이 layout 앞 · 새 키 = grid + liner(132 ②) · 다른 패널 순서 무변', () => {
   const added = Object.keys(nSpec.SECTION_ORDER_EXCEPT).filter((k) => !(k in oSpec.SECTION_ORDER_EXCEPT));
-  assert.deepEqual(added, ['grid']);
+  assert.deepEqual(added.sort(), ['grid', 'liner']);   // ★기대 바뀜(미카사 132 ② 라이너 절 차례 = 정본 v1.2 · 지디 261209 · pos ce10e96e3): 새 키 = grid(S0) + liner(C8b 132) · 옛 ['grid'] 하나
+  /* ★132 ② liner — layout 이 size 앞(정본 v1.2) · stdKeep = liner+std 도 같은 차례 · 절 집합 = 기본과 같음(순서만) */
+  const ln = nSpec.sectionOrderFor('liner');
+  assert.ok(ln.indexOf('layout') < ln.indexOf('size'), `liner 순서 layout 이 size 앞 ${ln}`);   // ★미카사 132 ②
+  assert.deepEqual([...nSpec.sectionOrderFor('liner+std')], [...ln], 'liner+std = liner(stdKeep · 132 ②)');   // ★미카사 132 ②
+  assert.deepEqual([...ln].sort(), [...nSpec.SECTION_ORDER].sort(), 'liner 절 집합 = 기본(순서만 · 132 ②)');   // ★미카사 132 ②
   const g = nSpec.sectionOrderFor('grid');
   assert.equal(g.indexOf('padding'), g.indexOf('layout') - 1, `grid 순서 ${g}`);
   assert.deepEqual([...g].sort(), [...nSpec.SECTION_ORDER].sort(), '절 집합은 같다(순서만)');

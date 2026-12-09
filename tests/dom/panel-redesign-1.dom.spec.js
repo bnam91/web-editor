@@ -314,18 +314,19 @@ test('P8 옵션 칼럼 — 상하패딩 숫자 끝 = 좌우패딩 숫자 끝 · 
 });
 
 /* ⑨ Stroke «＋» → 몸 펼침 · «−» → 접힘 / Effects «＋» → 종류를 고르면 카드. CTL prd1-09-plus.patch(＋/− 그림 바꿔 끼우는 CSS 삭제) → 빨강 */
-test('P9 Stroke ＋ 누르면 두께·색·위치가 펼쳐지고 단추가 − · 다시 누르면 머리만 / Effects ＋ 에서 고르면 카드가 생긴다', async ({ page }) => {
+test('P9 Stroke 늘 펼침 · 굵기 0 · 머리 토글 = 접기만(13540 ⑨) / Effects ＋ 에서 고르면 카드가 생긴다', async ({ page }) => {
   const errs = await scene(page);
   await open(page, 'text-block', 'addTextBlock');
   const add = page.locator('#txt-stroke-section > .prop-sec-head :is([data-fold-for], label.prop-sec-add):visible');   // ★기대 바뀜(366 A · 0ea47e216 Stroke ＋ 숨김 · 27c228dd0 와 같은 길) — 범위 안 = 보이는 머리 단추(접기 토글 · 585bb56f9 체크박스 따라감) · 범위 밖 = 옛 ＋ label · 누르는 손잡이만 바뀜 · ＋/− 그림 단언 그대로
   const icon = () => page.evaluate(() => { const l = document.querySelector('#txt-stroke-section label.prop-sec-add'); const v = (c) => getComputedStyle(l.querySelector(c)).display !== 'none'; return { plus: v('.prop-sec-add-plus'), minus: v('.prop-sec-add-minus') }; });
-  await expect(page.locator('#txt-stroke-controls'), '[전제] Stroke 꺼짐 = 머리만').toBeHidden();
+  await expect(page.locator('#txt-stroke-controls'), '[전제] Stroke 꺼짐 = 늘 펼침(13540 ⑨ · 옛 머리만)').toBeVisible();   // ★기대 바뀜 현빈 13540 ⑨: 옛 toBeHidden
+  await expect(page.locator('#txt-stroke-w-number'), '[전제] 꺼짐 = 굵기 0(13540 ⑨)').toHaveValue('0');   // ★현빈 13540 ⑨ «끔» = 굵기 0
   expect(await icon(), '★꺼진 Stroke 머리가 ＋ 가 아니다').toEqual({ plus: true, minus: false });
   await add.click();
-  await expect(page.locator('#txt-stroke-controls'), '★＋ 를 눌렀는데 Stroke 가 안 펼쳐진다').toBeVisible();
-  expect(await icon(), '★켜진 Stroke 머리가 − 가 아니다').toEqual({ plus: false, minus: true });
+  await expect(page.locator('#txt-stroke-controls'), '★머리 토글 = 접기만(13540 ⑨)').toBeHidden();   // ★기대 바뀜 현빈 13540 ⑨: 옛 «＋ = 켬·펼침»(toBeVisible) → 늘 펼침에서 누름 = 접힘
+  expect(await icon(), '★접어도 선 켬/끔 그대로(＋ · 13540 ⑨)').toEqual({ plus: true, minus: false });   // ★기대 바뀜 현빈 13540 ⑨: 옛 «켜짐 = −» → 토글은 켬/끔 아님
   await add.click();
-  await expect(page.locator('#txt-stroke-controls'), '★− 를 눌렀는데 그대로다').toBeHidden();
+  await expect(page.locator('#txt-stroke-controls'), '★다시 누름 = 펼침(13540 ⑨)').toBeVisible();   // ★기대 바뀜 현빈 13540 ⑨: 옛 «− = 머리만»(toBeHidden)
   /* ★기대 바뀜(시안 v10) — ＋ 단추(22 · 끝 칼럼) → 종류 메뉴 → 항목 */
   /* ★기대 바뀜(C7 넓은 판 · 13108 E1 effects_v1.5 — Effects 머리 [+] 걷음 → 펼친 몸 맨 위 효과 드롭다운 #<P>-fx-add · 탑 261208) — 옛 = ＋ 단추(22px) → #txt-fx-menu [data-fx] 첫 항목 */
   expect(await page.locator('#txt-fx-add-btn').count(), '★Effects 머리 ＋ 0').toBe(0);

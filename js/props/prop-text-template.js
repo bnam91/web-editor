@@ -328,7 +328,8 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
       sec('special', _bubble, { title: 'Bubble', id: 'txt-bubble-section' }),
       sec('gif', _anim, { id: 'txt-anim-section', ...(_anim ? { fold: 'closed' } : {}) }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(시안 gif_v1.3 · 첫 접힘 · id·배선 그대로 · 단추 없는 글 = 빈 절 그대로)   /* ★120+333 — Export 절(id 그대로) · 몸 = 전폭 GIF 단추 · 절 순서 정본 v1.2 맨 끝 */
     ],
-    panel: std366 ? (isIconText ? 'itext+std' : 'text+std') : 'text',   // 366 T — 표준 절 순서(typography 가 fill 앞 · _section-spec sectionOrderFor 꼬리 std)   /* _section-spec SECTION_ORDER_EXCEPT.text — Layout(가로 정렬)이 Size 위(재설계 1차 ④) */
+    panel: isLiner ? 'liner' : std366 ? (isIconText ? 'itext+std' : 'text+std') : 'text',   // ★132(지디) — 라이너 = 정본 v1.2 차례(_section-spec liner · stdKeep)
+      // 366 T — 표준 절 순서(typography 가 fill 앞 · _section-spec sectionOrderFor 꼬리 std)   /* _section-spec SECTION_ORDER_EXCEPT.text — Layout(가로 정렬)이 Size 위(재설계 1차 ④) */
   };
 }
 
@@ -348,7 +349,7 @@ export function placeTextPanelSection(panel, key, html, { title, id } = {}) {
     if (body) { body.insertAdjacentHTML('beforeend', html); window.refreshPanelTabs?.(panel); return; }
   }
   if (id) panel.querySelector(`:scope > #${id}`)?.remove();
-  const order = sectionOrderFor('text');
+  const order = sectionOrderFor(panel.querySelector(':scope > .prop-section[data-order]')?.dataset.order || 'text');   // 132 — 그려진 판 차례 그대로(라이너 = liner+std · 옛: 늘 'text' 라 +std 판과 어긋나 Stroke 가 Typography 앞에 끼임)
   const out = buildPanelHTML({ sections: [sec(key, html, { title, id })], panel: 'text' });
   // 자리 = 틀과 같은 정렬 수(sectionRank) — 9c2e19fcd ⑶ⓑ 뒤 GIF 는 Effects 바로 뒤라, 옛 «GIF 앞에» 규칙은 Curve 를 GIF 앞(Template 위)에 넣었다
   const rank = (e) => sectionRank(order, e.dataset.sec, e.querySelector(':scope > .prop-sec-head .prop-sec-title-text')?.textContent.trim());

@@ -185,6 +185,7 @@ export function syncStrokeFold(chk) {
   const sec = chk?.closest('.prop-section'), fb = sec?.id && document.querySelector(`[data-fold-for="${sec.id}"]`);
   if (!fb) return;
   const ui = sec.querySelector('.ui-stroke'), w = ui?.querySelector('[data-field="stroke-width"] input');
+  if (w) w.min = '0';   // ★132 ⑨ⓑ(실앱채점2) — 하한 0.5(글·제목·인용)이면 숫자 칸 가드(prop-number-commit-guard · 칸 min 이 SSOT)가 0 을 0.5 로 되써 «끌 길 없음» → 0 = 끔이 칸에 닿게
   const show = () => { if (ui) ui.hidden = false; if (w && !chk.checked) w.value = '0'; };
   show();
   chk.addEventListener('change', show);   // 부르는 쪽 듣개(끄면 몸 숨김) 뒤에 붙음 → 다시 보임
