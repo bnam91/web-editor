@@ -40,6 +40,7 @@ const EDITOR_ONLY_SEL = new RegExp([
      ★★증상은 ★클래스만 벗기면(capture-safety) ★안 보이지만, ★이 레포의 원칙은
        「★숨기는 CSS 한 줄로 ★때우지 마라 · ★있을 이유 없는 것은 ★버린다」이다. */
   '\\.frame-see-through',   /* t2-07(261112) 지나감 아웃라인 — 편집 전용 */
+  '\\.gdt-pad-on',   /* 패딩 띠(body.gdt-pad-on) — 편집 보조 · 띠 켠 채 내보내도 규칙이 안 실린다(pad-band B3) */
   '\\.img-editing', '\\.img-edit-hint', '\\.img-boundary', '\\.img-corner-handle', '\\.img-edge-handle', '\\.img-rotate-zone',
   '\\.section-label', '\\.section-toolbar', '\\.section-hitzone', '\\.variation-badge', '\\.section-height-badge', '(?<!:not\\()\\.pin-peek',   /* ⑦ «전체 보기가 켜는» 규칙만 — `:not(.pin-peek)`(핀 중 inner min-height:0)은 배송본에 남아야 한다(Codex r2 ②) */
   /* ★★★2026-10-24 — ★`ANNOT-CSS-FILTERED-01`. ★★★두 사람의 고침을 ★합쳤다.
