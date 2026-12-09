@@ -1,13 +1,8 @@
-/* grid-scope-chips.dom.spec.js — 그리드 패널 ⑥ 스코프칩 v1(현빈 Q3 · right-panel-unify U1 · ULTRAPLAN §4-1)
- *   + GRID-PANEL-EMPTY-TYPOGRAPHY-TITLE-ONLY-01 · prop-hint ≤2 · 틀(data-sec) 이관.
- *
- * v1 = 열 때 선택에서 스코프를 추론해 칩만 켠다(절은 전부 보임) · 칩을 누르면 그 스코프 줄·절만 보인다 · 같은 칩을 다시 누르면 풀린다.
- *   필터는 그리드 패널 안 임시(블럭별 메모리) — 다시 그려도(updateGridBlock) 유지, 명시적 null 재선택이면 풀린다.
+/* grid-scope-chips.dom.spec.js — 그리드 패널 ⑥ «대상» 기억 + GRID-PANEL-EMPTY-TYPOGRAPHY-TITLE-ONLY-01 · prop-hint ≤2 · 틀(data-sec) 이관.
+ *   ★기대 바뀜(② U2 · 345 grid v1.1 현빈 OK 13678 · DESIGN-② D6) — 스코프칩(블록·열·행·글줄) 걷힘 → #grd-target 고르개.
+ *   옛 S1·S1b·S2·S3(칩 모양·누름·숨김)은 걷음 — 고르개 값·흐림은 grid-dc-0914 T1·T2. 파일 이름은 이력 때문에 그대로.
  * 양성대조(되돌리면 빨강):
- *   S1 ← prop-grid.js scopeChipsHTML 호출에서 disabled: !_scopeOk[scope] 를 false 로 → 글줄 칩 disabled 단언 빨강.
- *   S2 ← _inferred 를 'block' 고정 → 줄 고른 상태 current=line 단언 빨강.
- *   S3 ← _grdApplyScopeFilter 본문을 비우면 → 「다른 스코프 줄 숨김」 단언 빨강.
- *   S4 ← showGridProperties 의 `if (addrArg === null) _grdScopeFilter.delete(block)` 를 지우면 → 재선택 뒤 필터 남음 빨강.
+ *   S4 ← showGridProperties 의 `if (addrArg === null) _grdScopeFilter.delete(block)` 를 지우면 → 재선택 뒤 대상 남음 빨강.
  *   S5 ← _grdTypoParts 의 `if (!hit) return { typo: '', fill: '' }` 를 옛 「Typography 제목만」 절로 되돌리면 빨강.
  *   S6 ← 지운 힌트 하나(예: 「행/열 사이 간격(px)」)를 되살리면 줄 선택 상태 prop-hint 3 → 빨강. */
 const { test, expect } = require('@playwright/test');
@@ -26,81 +21,17 @@ async function scene(page, { rows = 2, cols = 2 } = {}) {
   return errs;
 }
 const open = (page, addr) => page.evaluate((addr) => window.showGridProperties(document.getElementById('kG'), addr), addr);
-const chips = (page) => page.evaluate(() => [...document.querySelectorAll('#grd-scope-chips button[data-scope]')].map(b => ({
-  id: b.id, scope: b.dataset.scope, active: b.classList.contains('active'), pressed: b.getAttribute('aria-pressed'), current: b.getAttribute('aria-current') === 'true', disabled: b.disabled, title: b.title || '',
-})));
 const shown = (page, sel) => page.evaluate((sel) => { const el = document.querySelector(sel); return !!el && !!el.offsetParent; }, sel);
-/* ★기대 바뀜(Q1 · Q2 · 현빈 GO 261120) — 묶음 몸(size·layout·padding) · Type 띠도 절이다(겉 직속만 보면 Layout 이 안 잡힌다). 보임 = 자기와 묶음 겉이 다 보일 때 */
-const secShown = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#panel-right .panel-body .prop-section[data-sec]')].map(s => [s.dataset.sec, s.style.display !== 'none' && s.closest('.prop-sec-group')?.style.display !== 'none'])));
+const target = (page) => page.locator('#grd-target');
 
-test('S1 블럭만 고른 상태 — 칩 넷 · 추론 = 블록(aria-current · 눌림 아님) · 글줄 칩 disabled + 까닭 title · 걸러 보기 없음', async ({ page }) => {
+test('S4 «대상» 은 다시 그려도 유지(updateGridBlock) · 명시적 null 재선택이면 처음 값', async ({ page }) => {
   const errs = await scene(page);
   await open(page, null);
-  const c = await chips(page);
-  expect(c.map(x => x.id)).toEqual(['grd-scope-block', 'grd-scope-col', 'grd-scope-row', 'grd-scope-line']);
-  expect(c.find(x => x.scope === 'block'), '★추론은 «지금 것»(current)이지 «눌림»이 아니다(M3)').toMatchObject({ current: true, active: false, pressed: 'false', disabled: false });
-  expect(c.filter(x => x.pressed === 'true' || x.active), '★필터 없을 때 눌린 칩 0').toEqual([]);
-  expect(c.find(x => x.scope === 'line')).toMatchObject({ current: false, pressed: 'false', disabled: true });
-  expect(c.find(x => x.scope === 'line').title, '★disabled 까닭').toMatch(/캔버스/);
-  expect(await page.evaluate(() => document.getElementById('grd-scope-chips').dataset.filter ?? null), '열 때는 걸러 보지 않는다(v1)').toBe(null);
-  expect(Object.values(await secShown(page)).every(Boolean), '열 때 절은 전부 보인다').toBe(true);
-  expect(errs).toEqual([]);
-});
-
-test('S1b 1행 1열 그리드 — 행 칩 disabled + 까닭 title · 열 칩은 켜짐(가로 정렬 · 모든 열은 1열에도 있다)', async ({ page }) => {
-  const errs = await scene(page, { rows: 1, cols: 1 });
-  await open(page, null);
-  const c = await chips(page);
-  expect(c.find(x => x.scope === 'row')).toMatchObject({ disabled: true });
-  expect(c.find(x => x.scope === 'row').title, '★행 칩 disabled 까닭').toMatch(/1행/);
-  expect(c.find(x => x.scope === 'col').disabled).toBe(false);
-  expect(errs).toEqual([]);
-});
-
-test('S2 줄을 고른 상태 — 추론 active=글줄 · 글줄 칩 켜짐', async ({ page }) => {
-  const errs = await scene(page);
-  await open(page, { r: 0, c: 0, li: 0 });
-  const c = await chips(page);
-  expect(c.find(x => x.scope === 'line')).toMatchObject({ current: true, pressed: 'false', disabled: false });
-  expect(c.find(x => x.scope === 'block').current).toBe(false);
-  expect(errs).toEqual([]);
-});
-
-test('S3 칩 누르기 = 그 스코프만 보기 · 다시 누르면 풀림 · disabled 칩은 아무 일 없음', async ({ page }) => {
-  const errs = await scene(page);
-  await open(page, null);
-  expect(await shown(page, '#grd-valign-group'), '[전제] 세로 정렬(블록) 보임').toBe(true);
-  await page.click('#grd-scope-col');
-  expect(await page.evaluate(() => document.getElementById('grd-scope-chips').dataset.filter)).toBe('col');
-  expect(await shown(page, '#grd-col-ratio'), '열 = 비율 보임').toBe(true);
-  expect(await shown(page, '#grd-halign-group'), '열 = 가로 정렬 · 모든 열 보임').toBe(true);
-  expect(await shown(page, '#grd-valign-group'), '★블록 줄(세로 정렬 · 블록)은 숨김').toBe(false);
-  expect(await shown(page, '#grd-border-w-slider'), '★블록 절(Stroke)은 숨김').toBe(false);
-  const s = await secShown(page);
-  expect(s.layout, 'Layout 절은 남는다').toBe(true);
-  expect(s.stroke, '★열 줄이 없는 절은 절째 숨김').toBe(false);
-  expect((await chips(page)).find(x => x.scope === 'col'), '걸러 보는 칩 = 눌림').toMatchObject({ active: true, pressed: 'true' });
-  expect((await chips(page)).find(x => x.scope === 'block'), '추론 칩은 current 로 남는다').toMatchObject({ current: true, pressed: 'false' });
-  expect(await page.evaluate(() => getComputedStyle(document.getElementById('grd-scope-chips')).backgroundColor), '★걸러 보는 중 = 그룹 배경(data-filter)').not.toBe('rgba(0, 0, 0, 0)');
-  await page.click('#grd-scope-row');
-  expect(await shown(page, '#grd-rowh-toggle'), '행 = 행 높이 보임').toBe(true);
-  expect(await shown(page, '#grd-col-ratio'), '행 = 비율 숨김').toBe(false);
-  await page.click('#grd-scope-row');
-  expect(await page.evaluate(() => document.getElementById('grd-scope-chips').dataset.filter ?? null), '같은 칩 다시 = 풀림').toBe(null);
-  expect(Object.values(await secShown(page)).every(Boolean)).toBe(true);
-  await page.locator('#grd-scope-line').click({ force: true });
-  expect(await page.evaluate(() => document.getElementById('grd-scope-chips').dataset.filter ?? null), 'disabled 글줄 칩 = 무반응').toBe(null);
-  expect(errs).toEqual([]);
-});
-
-test('S4 걸러 보기는 다시 그려도 유지(updateGridBlock) · 명시적 null 재선택이면 풀림', async ({ page }) => {
-  const errs = await scene(page);
-  await open(page, null);
-  await page.click('#grd-scope-col');
+  await page.selectOption('#grd-target', 'all');
   await page.evaluate(() => window.updateGridBlock('kG', { colGap: 30 }));
-  expect(await page.evaluate(() => document.getElementById('grd-scope-chips')?.dataset.filter ?? null), '★다시 그려도 유지').toBe('col');
+  await expect(target(page), '★다시 그려도 유지').toHaveValue('all');
   await open(page, null);
-  expect(await page.evaluate(() => document.getElementById('grd-scope-chips').dataset.filter ?? null), '★재선택 = 풀림').toBe(null);
+  await expect(target(page), '★재선택 = 처음 값').toHaveValue('block');
   expect(errs).toEqual([]);
 });
 
@@ -184,7 +115,7 @@ for (const [name, mk] of [['grid', (p) => scene(p)], ['duo', (p) => kindScene(p,
   });
 }
 
-/* S7 ★소유 제외는 «그릇» 단위다(U0b OWNERSHIP_EXEMPT_SCOPES · #grd-cell-body/#grd-line-body/#grd-rule-body) — 같은 컨트롤이 하위 접기 «밖»이면 빨강.
+/* S7 ★기대 바뀜(② U4 · DESIGN-② D3) — #grd-cell-body 접이는 걷혔다: 칸 여백·모서리·배경은 제 표준 절(Padding·Appearance·Fill)에 있어 판정에 안 걸리고, 딴 절(Content)로 옮기면 빨강.
  *   양성대조 그 자체: 칸 여백 줄(#grd-cell-padding)을 몸통 밖(Content 절 몸 바로 아래)으로 옮기면 judgePanel 이 「소유 위반: grd-cell-padding」을 낸다.
  *   (이 단언이 빨강이면 = 제외가 id/접두 전역으로 새고 있다.) */
 const { loadSectionSpec, readPanel, judgePanel } = require('./_panel-sections.js');
@@ -193,22 +124,22 @@ test('S7 ★하위 접기 안 = 제외 · 밖으로 옮기면 소유 위반(그�
   const SPEC = loadSectionSpec();
   await open(page, { r: 0, c: 0, li: 0 });
   const inside = judgePanel(await readPanel(page), SPEC).filter(v => /grd-cell-(padding|radius|bg)\b/.test(v));
-  expect(inside, '[전제] #grd-cell-body 안의 칸 여백·모서리·배경은 판정 밖').toEqual([]);
+  expect(inside, '[전제] 표준 절에 있는 칸 여백·모서리·배경은 위반 0').toEqual([]);
   await page.evaluate(() => {
     const row = document.getElementById('grd-cell-padding').closest('.prop-row');
     document.querySelector('#panel-right .panel-body > [data-sec="content"] > .prop-sec-body').appendChild(row);
   });
   const outside = judgePanel(await readPanel(page), SPEC);
-  expect(outside.join(' | '), '★몸통 밖으로 나온 칸 여백을 못 잡는다 — 제외가 그릇이 아니라 전역이다').toContain('소유 위반: grd-cell-padding');
+  expect(outside.join(' | '), '★Content 로 옮긴 칸 여백을 못 잡는다 — 제외가 전역으로 샌다').toContain('소유 위반: grd-cell-padding');
   expect(errs).toEqual([]);
 });
 
-/* S8 ★칩 필터 × 고른 것 전수 — 페이지 에러 0 (U5 평가자 교차 지적: 조건부 마크업을 null 가드 없이 찾는 배선은 «기본 아닌 상태»에서만 죽는다).
- *   고른 것 7: 블럭 · 블럭(배경 켬 = Effects 절) · 글자 줄 · 그림 줄 · 원 그림 줄(원 효과) · 빈 칸 · 중첩(두 칸) 안 줄 — 열/행 «개별 선택»은 모델에 없어 칩 필터(col/row)로 덮는다.
- *   필터 5: 없음 · 블록 · 열 · 행 · 글줄(켜진 칩만 누른다 · disabled 는 건너뜀을 센다). 각 판 뒤 updateGridBlock 으로 한 번 더 그려 «필터가 걸린 채 재배선»도 지난다.
+/* S8 ★대상 × 고른 것 전수 — 페이지 에러 0 (U5 평가자 교차 지적: 조건부 마크업을 null 가드 없이 찾는 배선은 «기본 아닌 상태»에서만 죽는다).
+ *   고른 것 7: 블럭 · 블럭(배경 켬 = Effects 절) · 글자 줄 · 그림 줄 · 원 그림 줄(원 효과) · 빈 칸 · 중첩(두 칸) 안 줄 — 열/행은 대상(row/col)으로 덮는다.
+ *   대상 5: block · all · row · col · cell(없는 값 = 건너뜀을 센다 — 블럭만 고른 상태). 각 판 뒤 updateGridBlock 으로 한 번 더 그려 «대상이 걸린 채 재배선»도 지난다.
  *   양성대조: prop-grid.js 의 `document.getElementById('grd-nest-outer-btn')?.addEventListener` 에서 `?.` 를 `.` 로 바꾸면
  *     중첩 아닌 상태 전부에서 TypeError → 이 시험 빨강(errs ≠ []). */
-test('S8 ★칩 필터 5 × 고른 것 7 — 페이지 에러 0 · 판마다 패널이 섰다', async ({ page }) => {
+test('S8 ★대상 5 × 고른 것 7 — 페이지 에러 0 · 판마다 패널이 섰다', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   await page.evaluate(() => {
@@ -225,32 +156,28 @@ test('S8 ★칩 필터 5 × 고른 것 7 — 페이지 에러 0 · 판마다 패
   const ran = [];
   for (const [kind, addr] of KINDS) {
     await page.evaluate((on) => window.updateGridBlock('kG', { blockBg: { on } }), kind === 'blockBg');
-    for (const filter of [null, 'block', 'col', 'row', 'line']) {
+    for (const filter of ['block', 'all', 'row', 'col', 'cell']) {
       await open(page, addr);
-      if (filter) {
-        const ok = await page.evaluate((f) => { const b = document.getElementById('grd-scope-' + f); return !!b && !b.disabled; }, filter);
-        if (!ok) { ran.push(`${kind}×${filter}:skip(disabled)`); continue; }
-        await page.click('#grd-scope-' + filter);
-      }
-      await page.evaluate(() => window.updateGridBlock('kG', { colGap: 20 + Math.floor(Math.random() * 10) }));   // 필터 걸린 채 다시 그리기·배선
+      if (!await page.locator(`#grd-target option[value="${filter}"]`).count()) { ran.push(`${kind}×${filter}:skip(없음)`); continue; }
+      await page.selectOption('#grd-target', filter);
+      await page.evaluate(() => window.updateGridBlock('kG', { colGap: 20 + Math.floor(Math.random() * 10) }));   // 대상 걸린 채 다시 그리기·배선
       expect(await page.evaluate(() => !!document.querySelector('#panel-right .panel-body > .prop-section[data-sec]')), `${kind}×${filter}: 패널`).toBe(true);
       ran.push(`${kind}×${filter}`);
     }
   }
-  expect(ran.filter(r => !r.endsWith('skip(disabled)')).length, '[전제] 판 수(켜진 칩만)').toBeGreaterThanOrEqual(25);
+  expect(ran.filter(r => !r.endsWith('skip(없음)')).length, '[전제] 판 수(있는 대상만)').toBeGreaterThanOrEqual(25);
   expect(errs, `★페이지 에러 — 판: ${ran.join(', ')}`).toEqual([]);
 });
 
-/* S9 M3 — 추론 스코프가 바뀌면 필터가 풀린다(블록 필터 중 글줄을 고르면 블록 필터가 남아 글줄 절을 숨기던 것). 양성대조: _grdScopeFilter 의 at 비교를 지우면 빨강. */
-test('S9 필터는 «건 때의 추론»에 묶인다 — 블록 필터 중 글자 줄을 고르면 풀림 · 같은 추론의 재그리기는 유지', async ({ page }) => {
+/* S9 M3 — 추론이 바뀌면(블럭↔칸) 고른 대상이 풀린다. 양성대조: _grdScopeFilter 의 at 비교를 지우면 빨강. */
+test('S9 «대상» 은 «고른 때의 추론»에 묶인다 — 모든 칸을 보던 중 글자 줄을 고르면 칸 · 같은 추론의 재그리기는 유지', async ({ page }) => {
   const errs = await scene(page);
   await open(page, null);
-  await page.click('#grd-scope-block');
-  expect(await page.evaluate(() => document.getElementById('grd-scope-chips').dataset.filter)).toBe('block');
+  await page.selectOption('#grd-target', 'all');
   await page.evaluate(() => window.updateGridBlock('kG', { colGap: 28 }));
-  expect(await page.evaluate(() => document.getElementById('grd-scope-chips').dataset.filter), '같은 추론 = 유지').toBe('block');
+  await expect(target(page), '같은 추론 = 유지').toHaveValue('all');
   await open(page, { r: 0, c: 0, li: 0 });
-  expect(await page.evaluate(() => document.getElementById('grd-scope-chips').dataset.filter ?? null), '★추론이 글줄로 바뀌면 풀림').toBe(null);
+  await expect(target(page), '★추론이 칸으로 바뀌면 풀림').toHaveValue('cell');
   expect(await shown(page, '#grd-line-summary'), '글줄 요약이 보인다').toBe(true);
   expect(errs).toEqual([]);
 });

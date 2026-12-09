@@ -194,7 +194,7 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
   /* ★U1(right-panel-unify · 2026-11-13) 골든 재생성 «판정식»(플랜 §6-2) — 옛 골든 → 새 산출의 차이가 «아래 뜻한 꼴뿐»일 때만 쓴다(덮어쓰기 아님).
    *   뜻한 차이(U1 명세):
    *   ① 틀 껍데기 — 맨 위 절이 .prop-section[data-sec] + 머리(.prop-sec-head) 로 바뀐다 → 비교 «밖»(껍데기는 panel-section-gate 가 잰다).
-   *   ② 머리에 스코프칩 넷(#grd-scope-block/col/row/line) «더함» — 컨트롤 비교에서 그 넷만 더해도 된다.
+   *   ② ★기대 바뀜(345 grid v1.1 · 현빈 OK 13678 · DESIGN-② D6) — 머리 스코프칩 넷 걷힘 → «대상» 고르개 #grd-target 하나(상태마다 있어야 한다).
    *   ③ 컨트롤(input/select/button/textarea)의 {태그·id·type·data-*·checked·disabled·value·placeholder} 다중집합은 «같다»
    *      (data-scope 는 새 표식이라 뺀다 · 이름만 바뀐 data: bbg-x/y → bbg-h/v · cpos-x/y → cpos-h/v · ★title 만 비교 밖 — 까닭 문구가 title 로 옮겨 갔다).
    *      placeholder 뜻한 바뀜은 PH_CHANGE 한 줄뿐: 행 높이 칸(.grd-row-h-item) 「auto」 → 「자동」/「자동 · <n>」(⑦-A 실측 높이).
@@ -206,7 +206,11 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
    *            aria 값 뜻한 바뀜은 ARIA_CHANGE 둘뿐(★기대 바뀜 · 크기 모드 영어) · BT2_T6_MUT=ariaval(aria-label 하나 값 바꿈) → ③-aria 빨강 · 갱신 거절.
    *            BT2_T6_MUT=add 는 ③ 통과(id 있는 빈 줄 — 컨트롤 0). */
   const T6_SPEC = {
-    added: ['grd-scope-block', 'grd-scope-col', 'grd-scope-row', 'grd-scope-line'],
+    added: ['grd-target'],
+    /* ★② 0914(345 · 현빈 OK 13678 · 13671 · 11848 · DESIGN-② D3·D6·D7) — 지움 = 칩 넷 · 더함 = 열/행 두 칸 + 모든 칸 조각(이제 칸을 골라도 그림) ·
+       못 받는 칸의 disabled(data-grd-dim)는 키에서 뺀다(흐림 표는 grid-dc-0914 T2) · 접이 제목 «칸 꾸미기…» 걷힘 */
+    target13678: { removedIds: ['grd-scope-block', 'grd-scope-col', 'grd-scope-row', 'grd-scope-line'], addedIds: ['grd-cols-number', 'grd-rows-number'],
+      scope: '[data-scope="all row col"], [data-scope="all"], [data-scope="all col"], [data-scope="all row"]', titleGone: '^칸 꾸미기' },
     /* ★U1 뒤 갱신(261118 cand3 · 태양) — 옛 골든에 이미 있는 컨트롤은 «더함» 면제 없이 ③ 그대로 견준다(아래 :pool) ·
        그 뒤 뜻한 «더함»은 상태를 못박아 한 줄씩: 0.9.13 MOTION ea315d24e 블럭만 고른 판의 GIF 단추. */
     addedLater: [{ id: 'open-anim-btn', states: ['block'], why: '0.9.13 MOTION 3단계 신호등 ea315d24e — _helpers.js animGifBtnHTML' },
@@ -233,7 +237,11 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
       scope: '[data-part="layout"], [data-part="appearance"], .prop-sec-head .ui-app-eye' },
     PH_CHANGE: [{ sel: '.grd-row-h-item', from: '^auto$', to: '^Hug( · \\d+)?$' }],   // ★기대 바뀜(크기 모드 영어 · 현빈 261125 17:36)
     /* ★기대 바뀜(표준 Layout 크기 모드 영어 · 현빈 261125 17:36 layout-en · 탑 워커 261125) — aria 값 바뀜은 이 명부 둘뿐 · 바뀐 토막 밖 글자는 그대로여야(밖 바뀜 = 빨강 · BT2_T6_MUT=ariaval 양성대조) */
-    ARIA_CHANGE: [{ sel: '#grd-width-mode', attr: 'aria-label', from: '^너비 모드$', to: '^Width sizing$' }, { sel: '#grd-ratio', attr: 'aria-label', from: '\\(자동\\)', to: '\\(Hug\\)' }],
+    ARIA_CHANGE: [{ sel: '#grd-width-mode', attr: 'aria-label', from: '^너비 모드$', to: '^Width sizing$' }, { sel: '#grd-ratio', attr: 'aria-label', from: '\\(자동\\)', to: '\\(Hug\\)' },
+      /* ★기대 바뀜(U10 · 지디 13678 Position 흐름 정렬 6) — 바깥 줄은 «섹션 기준» · 「안의 블럭 기준」은 inner 줄이 따로 맡는다(바깥 l/c/r 단추 aria-label 끝말만 바뀜) */
+      { sel: '[data-float-align]', attr: 'aria-label', from: '안의 블럭 기준$', to: '섹션 기준$' },
+      /* ★기대 바뀜(U11 · 지디 13671) — Grid picker 처음 펼침(옛 골든 = 접힘 aria-expanded=false → true · 값 한 쌍만) */
+      { sel: '#grd-size-toggle', attr: 'aria-expanded', from: '^false$', to: '^true$' }],
     /* ★기대 바뀜(rpqa asks A5 · 지디 261128 g3#4) — 블럭 배경 켬/끔 = 옛 머리 체크(grd-bbg-toggle) → 표준 Fill 머리 ＋(grd-bbg-fill-add · fillHeadToolsHTML) · 키 blockBgOn 무변 · 이 한 쌍만(옛 것이 없고 새 것이 선 때만) · 그 밖의 지움/더함은 그대로 거절(del 양성대조) */
     SWAP: [{ from: 'grd-bbg-toggle', to: 'grd-bbg-fill-add', title: '블럭 배경', why: 'rpqa asks A5 b168e6ba9 — 체크 줄 하위 제목 «블럭 배경»도 같이 감(이름 = Fill 절 머리 · 절 title)' },
       /* ★기대 바뀜(332 · 탑 261201) — Effects 머리 비활성 «효과 추가…» select → 막힌 ＋ 단추(fxAddOffHTML · 같은 자리 · 같은 까닭 title·aria-label) · 이 한 쌍만 */
@@ -262,9 +270,9 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
         return ch ? `«${ch.sel}»` : (v ?? '');
       };
       const ctrlKey = (c) => {
-        const data = [...c.attributes].filter(a => a.name.startsWith('data-') && a.name !== 'data-scope' && !S.strokeStd.keyDrop.includes(a.name)).map(a => `${S.dataRename[a.name] || a.name}=${a.value}`).sort();
+        const data = [...c.attributes].filter(a => a.name.startsWith('data-') && !['data-scope', 'data-grd-dim', 'data-lay-noslide'].includes(a.name) && !S.strokeStd.keyDrop.includes(a.name)).map(a => `${S.dataRename[a.name] || a.name}=${a.value}`).sort();
         const typ = (c.tagName === 'BUTTON' && c.closest(S.strokeStd.scope) && c.getAttribute('type') === 'button') ? '' : (c.getAttribute('type') || '');   // Stroke 부품 단추 = type=button 명시(뜻 같음)
-        return JSON.stringify([c.tagName, c.id, typ, data, c.hasAttribute('checked'), c.hasAttribute('disabled'), c.getAttribute('value') ?? '', S.layAppStd.phDrop.includes(c.id) ? '' : ph(c)]);
+        return JSON.stringify([c.tagName, c.id, typ, data, c.hasAttribute('checked'), c.hasAttribute('disabled') && !c.hasAttribute('data-grd-dim'), c.getAttribute('value') ?? '', S.layAppStd.phDrop.includes(c.id) ? '' : ph(c)]);
       };
       const aria = (c) => Object.fromEntries([...c.attributes].filter(a => a.name.startsWith('aria-')).map(a => [a.name, a.value]));
       const rowKey = (l) => { const c = l.closest('.prop-row, .prop-color-row')?.querySelector('input,select,button,textarea'); if (!c) return null; if (c.id) return c.id; const d = [...c.attributes].find(a => a.name.startsWith('data-') && a.name !== 'data-scope'); return d ? d.name : null; };
@@ -278,19 +286,19 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
         for (const c of b.querySelectorAll('input,select,button,textarea')) { if (S.added.includes(c.id) && !a.querySelector('#' + c.id)) continue; if (S.addedLater.some(x => x.id === c.id && x.states.includes(k)) && !a.querySelector('#' + c.id)) continue; const key = ctrlKey(c); if (!pool.has(key)) pool.set(key, []); pool.get(key).push(c); }
         for (const ca of a.querySelectorAll('input,select,button,textarea')) {
           const key = ctrlKey(ca), q = pool.get(key);
-          if (!q || !q.length) { if (S.a6.goneIn.some((g) => ca.closest(g) && !b.querySelector(g))) continue; if (ca.closest(S.pos13121.scope) && (S.pos13121.removedIds.includes(ca.id) || ca.hasAttribute('data-float-align'))) continue; if ((S.strokeStd.removedIds.includes(ca.id) || S.layAppStd.removedIds.includes(ca.id) || S.SWAP.some(x => x.from === ca.id && b.querySelector('#' + x.to))) && !b.querySelector('#' + ca.id)) continue; out.push(`${k} ③ 컨트롤 사라짐/바뀜 ${key}`); continue; }
+          if (!q || !q.length) { if (S.a6.goneIn.some((g) => ca.closest(g) && !b.querySelector(g))) continue; if (ca.closest(S.pos13121.scope) && (S.pos13121.removedIds.includes(ca.id) || ca.hasAttribute('data-float-align') || ca.hasAttribute('data-align-text-chain'))) continue; if ((S.target13678.removedIds.includes(ca.id) || S.strokeStd.removedIds.includes(ca.id) || S.layAppStd.removedIds.includes(ca.id) || S.SWAP.some(x => x.from === ca.id && b.querySelector('#' + x.to))) && !b.querySelector('#' + ca.id)) continue; out.push(`${k} ③ 컨트롤 사라짐/바뀜 ${key}`); continue; }
           const cb = q.shift(), ab = aria(cb);
           const ariaOk = (n, v, w) => w != null && S.ARIA_CHANGE.some(x => x.attr === n && cb.matches(x.sel) && new RegExp(x.from).test(v) && new RegExp(x.to).test(w) && v.replace(new RegExp(x.from), '') === w.replace(new RegExp(x.to), ''));   // ★ARIA_CHANGE 명부만 받는다
           for (const [n, v] of Object.entries(aria(ca))) if (ab[n] !== v && !ariaOk(n, v, ab[n])) out.push(`${k} ③-aria ${key} ${n}: 「${v}」 → ${n in ab ? `「${ab[n]}」` : '(지워짐)'}`);
         }
-        for (const [key, q] of pool) q.forEach((el) => { if ((el.closest(S.pos13121.scope) && (el.hasAttribute('data-float-align') || el.hasAttribute('data-align-text-chain'))) || el.closest(S.a6.scope) || el.closest(S.strokeStd.scope) || el.closest(S.posFlow.scope) || el.closest(S.layAppStd.scope) || S.posHead.addedIds.includes(el.id) || S.pick343.addedIds.includes(el.id) || el.matches(S.gif12765.foldSel) || S.SWAP.some(x => x.to === el.id && a.querySelector('#' + x.from) && !b.querySelector('#' + x.from))) return; out.push(`${k} ③ 컨트롤 더해짐 ${key}`); });   // + Position P2 흐름 줄 범위 안   // Stroke 부품 범위 안 더함만 면제(밖은 그대로 거절 — plant 양성대조)
-        if (S.added.some(id => !b.querySelector('#' + id))) out.push(`${k} ② 스코프칩 넷이 없다`);
+        for (const [key, q] of pool) q.forEach((el) => { if ((el.closest(S.pos13121.scope) && (el.hasAttribute('data-float-align') || el.hasAttribute('data-align-text-chain'))) || el.closest(S.a6.scope) || S.target13678.addedIds.includes(el.id) || (el.closest(S.target13678.scope) && /^grd-cellall-/.test(el.id)) || el.closest(S.strokeStd.scope) || el.closest(S.posFlow.scope) || el.closest(S.layAppStd.scope) || S.posHead.addedIds.includes(el.id) || S.pick343.addedIds.includes(el.id) || el.matches(S.gif12765.foldSel) || S.SWAP.some(x => x.to === el.id && a.querySelector('#' + x.from) && !b.querySelector('#' + x.from))) return; out.push(`${k} ③ 컨트롤 더해짐 ${key}`); });   // + Position P2 흐름 줄 범위 안   // Stroke 부품 범위 안 더함만 면제(밖은 그대로 거절 — plant 양성대조)
+        if (S.added.some(id => !b.querySelector('#' + id))) out.push(`${k} ② «대상» 고르개가 없다`);
         // ④ 라벨
         /* ★기대 바뀜(현빈 261123 «온/오프 = 체크» · 태양 §2c) — 켬/끔 줄의 이름은 .prop-label 이 아니라 체크 옆 글(.ui-check-label)로 옮겼다 · 컨트롤(③)은 그대로 */
         const lb = new Map([...b.querySelectorAll('.prop-label, .ui-check-label')].map(l => [rowKey(l), l.textContent.trim()]));
         for (const l of a.querySelectorAll('.prop-label')) { const key = rowKey(l); if (!key || S.a6.goneIn.some((g) => l.closest(g) && !b.querySelector(g)) || S.posHead.labelGone.includes(key) || S.align340.labelGone.includes(key) || l.closest(S.strokeStd.scope) || (S.strokeStd.labelGone.includes(key) && !b.querySelector('#' + key)) || (S.layAppStd.removedIds.includes(key) && !b.querySelector('#' + key)) || (key === 'grd-typo-color' && b.querySelector('#' + key)?.closest('[data-part="fill"]')) || (key === 'grd-cellpady-number' && b.querySelector('#' + key)?.closest('[data-part="layout"]'))) continue;   /* ★기대 바뀜(rpqa 공용 S2 g3#3 · 탑 261129) — 위아래 여백 손짠 «라벨 줄» → 표준 패딩 슬롯(상하만 · 이름 = 칸 aria-label «Padding» · 긴 뜻 = 감싼 title) — 그 칸이 Layout 부품 안으로 간 때만 */   /* ★표준 Fill F4: 글자색 «라벨 줄» → 표준 겹 줄(라벨 없음 · 이름 = 칸 aria-label) — 그 칸이 Fill 부품 안으로 간 때만 */   /* Stroke 부품 안 라벨은 stroke-std 가 잰다 — 팝오버 «점선 끝»·«꼭짓점» 줄은 첫 컨트롤 키(data-value)가 같아 짝이 엇갈린다(같은 골든끼리도 거짓 거절 · 실측) */ const want = S.LABEL_TO[key] || l.textContent.trim(); if (lb.get(key) !== want) out.push(`${k} ④ 라벨 ${key}: 「${l.textContent.trim()}」 → 「${lb.get(key)}」(기대 「${want}」)`); }
         // ⑤ 하위 제목
-        const ta = subTitles(a).filter(t => !(t.text === 'Layout' || (t.text === 'Typography' && t.n === 0))).filter(t => !S.pick343.titleGone.some(re => new RegExp(re).test(t.text))).map(t => t.text).filter(t => !S.SWAP.some(x => x.title === t && a.querySelector('#' + x.from) && !b.querySelector('#' + x.from) && b.querySelector('#' + x.to))).sort();   // 순서는 틀이 정한다(SECTION_ORDER) — 집합만 견준다
+        const ta = subTitles(a).filter(t => !(t.text === 'Layout' || (t.text === 'Typography' && t.n === 0))).filter(t => ![...S.pick343.titleGone, S.target13678.titleGone].some(re => new RegExp(re).test(t.text))).map(t => t.text).filter(t => !S.SWAP.some(x => x.title === t && a.querySelector('#' + x.from) && !b.querySelector('#' + x.from) && b.querySelector('#' + x.to))).sort();   // 순서는 틀이 정한다(SECTION_ORDER) — 집합만 견준다
         const tb = subTitles(b).map(t => t.text).sort();
         if (JSON.stringify(ta) !== JSON.stringify(tb)) out.push(`${k} ⑤ 하위 제목 ${JSON.stringify(ta)} → ${JSON.stringify(tb)}`);
         // ⑥ 힌트

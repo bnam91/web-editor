@@ -116,7 +116,7 @@ test('K4 ⑶ 행 옮기기 ⇒ 따라감 · 행 줄이기 ⇒ 같이 사라짐',
   const gr = await waitStableRect(page, '#gG .grd-cell[data-r="0"][data-c="1"]');
   await page.mouse.click(gr.cx, gr.cy);
   await page.waitForFunction(() => !!document.querySelector('#grd-grid-picker .grid-picker-cell'), null, { timeout: 3000 });
-  /* 칸 수 절은 기본 접힘 — 펼친다(사람 길) */
+  /* 칸 수 절은 처음 펼침(② U11 · 13671) — 접혀 있으면(기억) 편다 */
   if (await page.evaluate(() => (document.querySelector('#grd-grid-picker .grid-picker-cell')?.getBoundingClientRect().width || 0) === 0)) {
     await page.click('#grd-size-toggle');
     await page.waitForFunction(() => (document.querySelector('#grd-grid-picker .grid-picker-cell')?.getBoundingClientRect().width || 0) > 0, null, { timeout: 3000 });

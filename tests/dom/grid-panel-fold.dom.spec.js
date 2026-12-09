@@ -1,5 +1,6 @@
 /* grid-panel-fold.dom.spec.js — 「Grid (N×M)」 절을 «접는다»(현빈 발주, 2026-09-25 · 시안2).
  * 기준선 ed74f65.
+ * ★기대 바뀜(② U11 · 지디 판정 · 13671 부품 꼴 · 343 원문에 «처음 접힘» 없음) — 처음 = 펼침 · 첫 누름 = 접힘 · 접은 기억 그대로. 접힘이 DOM 을 안 지운다는 명제(F2)는 그대로.
  *
  * ★이 파일이 있어야 하는 까닭 — 이 변경은 패널 높이를 «크게 줄인다». 그런데 이 저장소의
  *   높이 그물(grid-cell-panel-handles G2)은 ⛔「Δ<0 은 «절이 하나 안 뜬» 사고일 수 있다」고
@@ -71,7 +72,8 @@ function installMount(page) {
       const label = document.getElementById('grd-grid-picker-label');
       const cells = picker ? [...picker.querySelectorAll('.grid-picker-cell')] : [];
       return {
-        headText: head ? (head.closest('.prop-row') || head).textContent.replace(/\s+/g, ' ').trim() : null, /* 기대 바뀜(343 · 현빈 11612·11762 · 지디 261205): 머리 = 세 칸 [Grid picker · 열 N, 행 M · 접기 토글] · 몸 안 «c × r» 라벨 걷음 → 값은 머리가 말함 */
+        /* 기대 바뀜(② D7 · 345 · 현빈 13671) — 머리 값 글 «열 N, 행 M» → 숫자 두 칸(#grd-cols-number·#grd-rows-number). 값 = 칸에서 읽는다 */
+        headText: head ? `${(head.closest('.prop-row') || head).textContent.includes('Grid picker') ? 'Grid picker ' : ''}열 ${document.getElementById('grd-cols-number')?.value}, 행 ${document.getElementById('grd-rows-number')?.value}` : null,
         headVisible: !!(head && head.getBoundingClientRect().height > 0),
         bodyDisplay: sbody ? getComputedStyle(sbody).display : null,
         // ─ 보이는 것 ─
@@ -90,7 +92,7 @@ function installMount(page) {
         activeN: cells.filter(c => c.classList.contains('active')).length,
         activeMax: cells.filter(c => c.classList.contains('active'))
           .reduce((a, c) => ({ c: Math.max(a.c, +c.dataset.c), r: Math.max(a.r, +c.dataset.r) }), { c: 0, r: 0 }),
-        labelText: head && head.closest('.prop-row') ? head.closest('.prop-row').children[1]?.textContent.trim() ?? null : (label ? label.textContent.trim() : null),   // 기대 바뀜(343) — 머리 값 칸
+        labelText: `열 ${document.getElementById('grd-cols-number')?.value}, 행 ${document.getElementById('grd-rows-number')?.value}`,
       };
     };
   });
@@ -146,12 +148,15 @@ const FIX_2x2 = {
 /* ── F1 ────────────────────────────────────────────────────────────────────
  * 깨뜨리면 빨개지는 것: 기본값을 «펼침»으로 되돌리는 순간(_grdSecOpen(block,'size') 를
  *   true 로 두거나 display 를 block 으로 고정). 그리고 제목에서 (N×M) 을 빼는 순간. */
-test('F1 ★기본은 «접힘»이고, 접힌 제목이 «지금 몇 칸인지»를 스스로 말한다', async ({ page }) => {
+test('F1 ★기본은 «펼침»이고, 머리가 «지금 몇 칸인지»를 말한다 · 첫 누름 = 접힘', async ({ page }) => {
   const errs = await boot(page);
   const p = await page.evaluate((fx) => { window.__mount(fx, { r: 0, c: 0, li: 1 }); return window.__foldProbe(); }, FIX_4x4);
   expect(errs).toEqual([]);
   expect(p.headText, '★절 머리(#grd-size-toggle)가 아예 없다 — 이 검사는 아무것도 안 본다').not.toBe(null);
-  expect(p.bodyDisplay, '★기본이 «펼침»이다 — 발주(시안2 「위를 접는다」)는 «기본 접힘»이다').toBe('none');
+  expect(p.bodyDisplay, '★기대 바뀜(② U11 · 지디 판정 · 13671 부품 꼴 · 343 원문에 «처음 접힘» 없음) — 처음 = 펼침').toBe('block');
+  const shut = await page.evaluate(() => { document.getElementById('grd-size-toggle').click(); return window.__foldProbe(); });
+  expect(shut.bodyDisplay, '★첫 누름 = 접힘').toBe('none');
+  expect(shut.headVisible, '★접어도 머리는 남는다').toBe(true);
   expect(p.headVisible, '★접었더니 제목까지 사라졌다 — 그러면 «몇 칸인지»를 알 길이 없다').toBe(true);
   /* ★현빈 말씀 「제목만으로 지금 몇 칸인지 알려 준다」를 기계로 옮긴 줄이다. */
   expect(p.headText, `★접힌 제목이 «지금 몇 칸인지»를 안 말한다 (지금 제목: "${p.headText}")`).toContain('열 4, 행 4');   // 기대 바뀜(343) — 옛 «Grid (4×4) — 칸 수 바꾸기»
@@ -166,9 +171,9 @@ test('F2 ★줄어든 것은 «접힌» 것이지 «빠진» 것이 아니다 �
   const errs = await boot(page);
   const r = await page.evaluate((fx) => {
     window.__mount(fx, { r: 0, c: 0, li: 1 });
+    const open = window.__foldProbe();                      // ② U11 — 처음 = 펼침
+    document.getElementById('grd-size-toggle').click();     // 사람이 누르는 그 길로 접는다
     const folded = window.__foldProbe();
-    document.getElementById('grd-size-toggle').click();     // 사람이 누르는 그 길로 편다
-    const open = window.__foldProbe();
     return { folded, open };
   }, FIX_4x4);
   expect(errs).toEqual([]);
@@ -178,7 +183,7 @@ test('F2 ★줄어든 것은 «접힌» 것이지 «빠진» 것이 아니다 �
               `   펼침 sec ${open.sectionH}px · 패널 ${open.panelScrollH}px`;
 
   // ⑴ 실제로 접혔다 — «보이는 높이»는 줄었다.
-  expect(open.bodyDisplay, '★눌러도 안 펴진다 — 배선(_grdWireDisclosure)이 안 붙었다').toBe('block');
+  expect(open.bodyDisplay, '★처음에 안 펴져 있다 — 배선(_grdWireDisclosure)이 안 붙었다').toBe('block');
   expect(folded.sectionH, `★접었는데 절 높이가 안 줄었다.${rep}`).toBeLessThan(open.sectionH);
   expect(folded.panelScrollH, `★접었는데 패널 높이가 안 줄었다.${rep}`).toBeLessThan(open.panelScrollH);
 
@@ -206,7 +211,6 @@ test('F3 ★펼치면 «지금 칸»이 칠해져 있다 — hover 하기 전에
     const out = {};
     for (const [k, fx] of Object.entries(fxs)) {
       window.__mount(fx, null);
-      document.getElementById('grd-size-toggle').click();
       out[k] = window.__foldProbe();
     }
     return out;
@@ -231,7 +235,6 @@ test('F4 ★마우스가 스쳤다 나가면 «빈 피커»가 아니라 지금 
   const errs = await boot(page);
   const r = await page.evaluate((fx) => {
     window.__mount(fx, null);
-    document.getElementById('grd-size-toggle').click();
     const picker = document.getElementById('grd-grid-picker');
     const c2r2 = [...picker.querySelectorAll('.grid-picker-cell')].find(c => c.dataset.c === '2' && c.dataset.r === '2');
     c2r2.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
@@ -242,7 +245,7 @@ test('F4 ★마우스가 스쳤다 나가면 «빈 피커»가 아니라 지금 
   }, FIX_4x4);
   expect(errs).toEqual([]);
   expect(r.hovering.activeN, '★hover 미리보기가 안 먹는다 — 전제가 안 선다').toBe(4);
-  expect(r.hovering.labelText).toBe('2 × 2');   // 기대 바뀜(343 · 지디 판정 ①) — hover 미리 «c × r» 글 = 머리 값 칸(글 자리만 바뀜 · 기능 그대로)
+  expect(r.hovering.labelText, '② D7 — hover 미리보기는 칸 칠하기로만, 두 칸은 지금 값').toBe('열 4, 행 4');
   expect(r.after.activeN, `★마우스가 나가자 피커가 비었다(칠해진 칸 ${r.after.activeN}개). ` +
     '사용자는 이걸 「내가 뭘 지웠다」로 읽는다').toBe(16);
   expect(r.after.labelText, '★마우스가 나가자 라벨이 «—» 로 떨어졌다').toBe('열 4, 행 4');   // 기대 바뀜(343)
@@ -264,7 +267,7 @@ test('F5 ★접고 펴는 것은 «저장본»을 한 글자도 안 건드린다
   expect(errs).toEqual([]);
   expect(r.opened, '★절을 펴자 dataset 이 바뀌었다 — 저장 포맷이 움직였다').toBe(r.before);
   expect(r.closed, '★절을 다시 접자 dataset 이 바뀌었다').toBe(r.before);
-  expect(r.display, '★두 번 눌렀는데 안 닫혔다 — 토글이 한 방향으로만 돈다').toBe('none');
+  expect(r.display, '★두 번 눌렀는데 처음(펼침 · ② U11)으로 안 돌아왔다 — 토글이 한 방향으로만 돈다').toBe('block');
 });
 
 /* ── F6 ────────────────────────────────────────────────────────────────────
@@ -279,7 +282,6 @@ test('F6 ★칸 수를 고른 «뒤»에도 절이 열려 있고, 제목·피커
   const errs = await boot(page);
   const r = await page.evaluate((fx) => {
     window.__mount(fx, null);
-    document.getElementById('grd-size-toggle').click();
     const picker = document.getElementById('grd-grid-picker');
     const c3r2 = [...picker.querySelectorAll('.grid-picker-cell')].find(c => c.dataset.c === '3' && c.dataset.r === '2');
     c3r2.dispatchEvent(new MouseEvent('click', { bubbles: true }));   // 사람이 누르는 그 길
@@ -292,4 +294,16 @@ test('F6 ★칸 수를 고른 «뒤»에도 절이 열려 있고, 제목·피커
   expect(r.p.headText, `★제목이 옛 값을 말한다 (지금 제목: "${r.p.headText}")`).toContain('열 3, 행 2');   // 기대 바뀜(343)
   expect(r.p.activeN, `★새로 그린 피커가 «새 값»을 안 칠한다 (칠해진 칸 ${r.p.activeN}개, 6 이어야 한다)`).toBe(6);
   expect(r.p.labelText, '★라벨이 새 값을 안 말한다').toBe('열 3, 행 2');   // 기대 바뀜(343)
+});
+
+test('F7 ★접은 기억 — 같은 블럭 패널을 다시 그려도 접힌 채', async ({ page }) => {
+  const errs = await boot(page);
+  const r = await page.evaluate((fx) => {
+    const b = window.__mount(fx, null);
+    document.getElementById('grd-size-toggle').click();
+    window.__open(b, null);
+    return window.__foldProbe();
+  }, FIX_4x4);
+  expect(errs).toEqual([]);
+  expect(r.bodyDisplay, '★다시 그리자 접은 것이 풀렸다').toBe('none');
 });

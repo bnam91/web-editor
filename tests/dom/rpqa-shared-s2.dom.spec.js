@@ -19,6 +19,7 @@ async function insert(page, entry, arg) {
 
 test('S2 grid 위아래 여백 = 표준 패딩 슬롯(상하만)', async ({ page }) => {
   const errs = await insert(page, 'addGridBlock');
+  await page.selectOption('#grd-target', 'all');   // ② U5(345 · 현빈 OK 13678) — 위아래 여백 = 칸 몫(A·R·C·K) · «그리드 블럭» 대상에선 흐림
   const r = await page.evaluate(() => { const n = document.getElementById('grd-cellpady-number'); if (!n) return null;
     const slot = n.closest('.ui-lay-slot'); return { slot: slot?.dataset.slot || '', part: n.closest('[data-part]')?.dataset.part || '', grip: !!document.getElementById('grd-cellpady-number-scrub'),
       sec: n.closest('.prop-section')?.dataset.sec || '', title: n.closest('[title]')?.title || '' }; });
@@ -33,6 +34,7 @@ test('S2 grid 위아래 여백 = 표준 패딩 슬롯(상하만)', async ({ page
 
 test('S2 [지킴] 위아래 여백 Enter = cellPadY', async ({ page }) => {
   const errs = await insert(page, 'addGridBlock');
+  await page.selectOption('#grd-target', 'all');   // ② U5(345 · 현빈 OK 13678) — 위아래 여백 = 칸 몫(A·R·C·K) · «그리드 블럭» 대상에선 흐림
   await page.fill('#grd-cellpady-number', '12'); await page.press('#grd-cellpady-number', 'Enter');
   await expect.poll(() => page.evaluate(() => document.querySelector('.grid-block')?.dataset.cellPadY)).toBe('12');
   expect(errs, errs.join('\n')).toEqual([]);

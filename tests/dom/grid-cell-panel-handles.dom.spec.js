@@ -1219,6 +1219,8 @@ test('E16 ★「칸 사이 줄」을 «펼쳐도» 패널이 가로로 안 넘�
     const { row, block } = window.__mk(JSON.parse(JSON.stringify(fx)));
     HOST.appendChild(row); block.classList.add('selected');
     window.__open(block, addr);
+    /* ② U2(345 · 현빈 11848) — 칸을 고른 채면 «대상»=칸이라 블럭 절(칸 사이 줄)은 흐림 → 대상을 블럭으로 바꾼 뒤 ＋ */
+    const t = document.getElementById('grd-target'); t.value = 'block'; t.dispatchEvent(new Event('change', { bubbles: true }));
     const head = document.querySelector('label:has(> #grd-rule-on)');   // ★기대 바뀜(A6 · 판정서) — 접이 머리(grd-rule-toggle) → 하위 머리 ＋/−: ＋ = 경계 모두 켬 = 몸이 선다
     if (head) head.click();                       // 펼친다(＋ · 켜진 동안 몸이 선다)
     window.__open(block, addr);                   // 다시 그려도 «펼친 채»여야 한다

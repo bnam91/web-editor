@@ -19,7 +19,7 @@
  *     그건 26패널 전역 사안이라 이 그물의 범위 밖이고, 보고서에 «갈래»로 올렸다.
  *
  * ★모수를 «이름으로 안 센다»
- *   세 절은 소스에 실재하는 id 로 찾는다 — #grd-cell-body · #grd-line-body · #grd-line-add-kind.
+ *   세 절은 소스에 실재하는 id 로 찾는다 — 칸 = data-scope=cell 조각 · #grd-line-body · #grd-line-add-kind.
  *   A1 이 그 셋이 «실제로 떴는지»를 먼저 단언한다. ⛔안 그러면 절이 안 떠도 「svg 0개 = 전부 통과」
  *     라는 «빈 초록»이 난다(이 레포가 여러 번 당한 갈래).
  *
@@ -153,16 +153,17 @@ const SURVEY = (page) => page.evaluate(async (addr) => {
   await new Promise(r => setTimeout(r, 30));
 
   /* 세 절 — 소스에 실재하는 id 로 찾는다(이름을 짓지 않는다). */
-  const ANCHORS = { cell: 'grd-cell-body', line: 'grd-line-body', add: 'grd-line-add-kind' };
+  const ANCHORS = { cell: 'grd-cell-align', line: 'grd-line-body', add: 'grd-line-add-kind' };
+  /* ② U4(345 · 현빈 OK 13678 · DESIGN-② D3) — «이 칸» 접이 절이 걷혀 칸 칸은 Fill·Padding·Appearance·Layout 에 흩어짐 → «칸» = data-scope=cell 조각 전부(grd-cell-* 가 든 것) */
+  const cellParts = () => [...PANEL.querySelectorAll('[data-scope="cell"]')].filter((w) => w.querySelector('[id^="grd-cell-"]'));
   const secs = {};
   for (const [k, id] of Object.entries(ANCHORS)) {
     const el = document.getElementById(id);
-    secs[k] = { found: !!el, sec: el ? el.closest('.prop-section') : null };
+    secs[k] = { found: !!el, sec: !el ? [] : k === 'cell' ? cellParts() : [el.closest('.prop-section')] };
   }
   const svgs = [];
   for (const [k, v] of Object.entries(secs)) {
-    if (!v.sec) continue;
-    for (const s of v.sec.querySelectorAll('svg')) {
+    for (const s of v.sec.flatMap((w) => [...w.querySelectorAll('svg')])) {
       /* ★그려진 값을 잰다 — 속성이 아니라 계산된 스타일. CSS 가 덮으면 속성은 거짓말이 된다.
          stroke 를 «실제로 긋는» 자식(또는 svg 자신)에서 읽는다. */
       const painters = [...s.querySelectorAll('*')].filter(e => {
@@ -367,8 +368,8 @@ test.describe('그리드 패널 세 절 — 아이콘 한 규격', () => {
       /* ★이름을 짓지 않는다 — 세 절 안의 «정렬 뜻을 가진 드롭다운»을 옵션 명부로 찾는다.
          (기본/왼쪽/가운데/오른쪽 또는 기본/위/가운데/아래 — _GRD_CELL_ALIGNS/VALIGNS 가 그 값이다) */
       const out = [];
-      for (const id of ['grd-cell-body', 'grd-line-body', 'grd-line-add-kind']) {
-        const sec = document.getElementById(id)?.closest('.prop-section');
+      for (const id of ['grd-cell-align', 'grd-line-body', 'grd-line-add-kind']) {   // ② U4 — 칸 정렬 둘 = Layout 의 data-scope=cell 조각
+        const sec = document.getElementById(id)?.closest(id === 'grd-cell-align' ? '[data-scope="cell"]' : '.prop-section');
         if (!sec) continue;
         for (const sel of sec.querySelectorAll('select')) {
           const opts = [...sel.options].map(o => o.text);

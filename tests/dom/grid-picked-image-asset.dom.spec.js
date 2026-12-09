@@ -127,8 +127,7 @@ test('P3 [새 것] 그리드 블럭 배경 이미지 → 자산 URL', async ({ p
 test('P0 [지킴] 칸 배경(G4) 파일창 = 자산 URL 그대로', async ({ page }) => {
   const errs = await setup(page); const { f } = await noisePng(page);
   await selectImageLineJS(page);
-  const open = await page.evaluate(() => { const b = document.getElementById('grd-cell-body'); return b && getComputedStyle(b).display !== 'none'; });
-  if (!open) { await page.click('#grd-cell-toggle'); await page.waitForTimeout(200); }
+  await expect(page.locator('#grd-target')).toHaveValue('cell');   // ② U4(345 grid v1.1 · 현빈 OK 13678 · DESIGN-② D6): 접이 «칸 꾸미기»(grd-cell-toggle/body) 걷음 → 칸 칸은 표준 절에 늘 펼쳐 있다(대상 = 칸)
   const before = await serLen(page);
   await page.setInputFiles('#grd-cell-img-input', f);
   await expectAsset(page, before, 'P0');
