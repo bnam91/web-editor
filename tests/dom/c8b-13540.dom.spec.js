@@ -354,7 +354,7 @@ const L = lnr();
 const HB_TEXT = '곡선텍스트 반갑습니다.', LNR_TEXT = `${HB_TEXT} ${HB_TEXT}`, LNR_FS = 28;
 async function radiusScene(page, { radius = 300, width = 694, text = LNR_TEXT, fs = LNR_FS, cfgExtra = {} } = {}) {
   const errs = await scene(page, "addLinerBlock('arc-up')", 'liner-block', '#liner-controls-section');
-  await page.evaluate(({ radius, width, text, fs }) => { const b = document.getElementById('c8b'), box = b.closest('.frame-block[data-text-frame="true"]') || b;
+  await page.evaluate(({ radius, width, text, fs, cfgExtra }) => { const b = document.getElementById('c8b'), box = b.closest('.frame-block[data-text-frame="true"]') || b;
     const mr = b.querySelector('.tb-liner'); if (mr && text) { mr.textContent = text; mr.removeAttribute('data-is-placeholder'); mr.style.fontSize = fs + 'px'; }
     box.style.width = width + 'px'; box.dataset.width = String(width);
     const cfg = { ...JSON.parse(b.dataset.liner || '{}'), ...cfgExtra }; if (radius) cfg.radius = radius; window.applyLiner(b, cfg);
