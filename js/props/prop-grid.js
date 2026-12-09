@@ -2393,7 +2393,7 @@ function _grdPatchAllCells(block, fields, pick = null) {   // ★② U4 pick(r,c
     for (let c = 0; c < colN; c++) {
       /* ★기존 칸을 «덮지» 않고 «얹는다» — lines(내용)를 잃으면 안 된다. */
       const cell0 = (src[r] || [])[c] || {};
-      row.push(pick && !pick(r, c) ? cell0 : { ...cell0, ...(typeof fields === 'function' ? fields(cell0) : fields) });   // ★② U5 — 함수 = 칸마다 값(위아래 패딩)
+      row.push(pick && !pick(r, c) ? cell0 : { ...cell0, ...(typeof fields === 'function' ? fields(cell0, (model.cols || [])[c] || {}) : fields) });   // ★② U5 — 함수 = 칸마다 값(위아래 패딩) · 둘째 = 그 열 기본값(2-6)
     }
     cells.push(row);
   }
@@ -3381,11 +3381,13 @@ function _grdCellPadYRowHtml(block) {
  *   읽기 = 칸마다 위==아래 ? 그 값 : 갈림 → 칸끼리 같으면 그 값 · 아니면 빈 칸 «여러 값» · C = 열 기본값(patchCol · 판정 Q3) */
 let _grdTgtNow = { t: 'block', at: null };   // showGridProperties 가 그릴 때 정함(배선이 읽음)
 const _grdVPadOf = (o) => { const sd = _grdPadSidesOf(o && o.padSides); if (sd) return sd[0] === sd[2] ? sd[0] : NaN; return Math.max(0, Number(o && o.padding) || 0); };
+/* ★② 2-6 — 칸에 «지금 먹는» 여백 = 렌더(grid-block.js pick: 칸 값 !== undefined ? 칸 : 열 기본값)와 같은 잣대 · 블럭엔 좌우 기본 없음(cellPadY = 위아래만) */
+const _grdPadEff = (cell, col) => ({ padSides: cell && cell.padSides !== undefined ? cell.padSides : col && col.padSides, padding: cell && cell.padding !== undefined ? cell.padding : col && col.padding });
 const _grdWithVPad = (o, v) => { const sd = _grdPadSidesOf(o && o.padSides), p = Math.max(0, Number(o && o.padding) || 0); return { padSides: [v, sd ? sd[1] : p, v, sd ? sd[3] : p] }; };
 function _grdTgtVPad(block, t, at) {
   let m; try { m = getGridModel(block); } catch (_) { return null; }
   const pick = _grdTgtPick(t, at); let first, seen = false;
-  (m.cells || []).forEach((row, r) => (row || []).forEach((cell, c) => { if (!pick(r, c)) return; const v = _grdVPadOf(cell); if (!seen) { first = v; seen = true; } else if (!(v === first)) first = NaN; }));
+  (m.cells || []).forEach((row, r) => (row || []).forEach((cell, c) => { if (!pick(r, c)) return; const v = _grdVPadOf(_grdPadEff(cell, (m.cols || [])[c])); if (!seen) { first = v; seen = true; } else if (!(v === first)) first = NaN; }));
   return seen && Number.isFinite(first) ? first : null;
 }
 function _grdWireCellPadY(block) {
@@ -3401,7 +3403,7 @@ function _grdWireCellPadY(block) {
     if (!Number.isFinite(n)) { number.value = window.getGridCellPadY?.(block) ?? 0; return; }
     const v = Math.min(max, Math.max(0, Math.round(n)));
     if (cellT) {   // ★② U5 ② — R C K = 칸 padSides 위·아래(C 도 그 열 칸마다 · 2-6) · 적용 먼저 → pushHistory(push-after 규약)
-      _grdPatchAllCells(block, (cell) => _grdWithVPad(cell, v), _grdTgtPick(tNow, aNow));   // ★② 2-6 — C 도 그 열 칸마다(옛: 열 기본값 padSides [v,0,v,0] 이 칸 좌우를 덮음)
+      _grdPatchAllCells(block, (cell, col) => _grdWithVPad(_grdPadEff(cell, col), v), _grdTgtPick(tNow, aNow));   // ★② 2-6 — C 도 그 열 칸마다 · 좌우 = 그 칸에 지금 먹는 값(칸 → 열 기본값 · 옛: 칸 제 값만 → 열 기본만 있으면 좌우 0 박힘)
       window.pushHistory?.(); return;
     }
     if (_grdToastCellFail(window.updateGridBlock?.(block.id, { cellPadY: v }))) number.value = window.getGridCellPadY?.(block) ?? 0;
