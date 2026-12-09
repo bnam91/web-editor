@@ -524,9 +524,15 @@ function _renderAutoPanel(ss) {
   const _std28 = compTabInScope(ss) && ss.dataset.sldCell !== '1';   // ① DESIGN §0 a — 탭 줄 범위 그대로(COMP_TAB_SCOPE 28 줄 + S0-6 깃발 f1 = 39 Buzz·48 Banner · 깃발 끔 = 옛 바이트) · 슬라이드 칸 빼고 · offToggle(486)·칩 이미지 탭(R9)이 같이 따라감 · import 늘지 않음(:26 이미 있음)
   /* ① 203(DESIGN §7 Q2 «둘 다 둠») — S0 tplforce 01fa3b04f: bodyOnly = «blk-tpl-toggle 단추 + blk-tpl-form» 글. 단추는 몸 안 이름 줄로, 폼은 그 아래 */
   const _blkTplRaw = _std28 ? (_pf.blockTemplateSection?.(ss, [], { force: true, bodyOnly: true }) || '') : '';
-  const _blkTplCut = _blkTplRaw.indexOf('<div class="prop-tpl-form"');
+  /* ⑦ 지디 판정 ⑴(261210) — 칸·범위 고름 = 몸 안 «블록 템플릿으로 저장» 펼침 단추도 흐림 + 같은 까닭(머리 ＋ ss-tpl-toggle 과 한 벌) · 호스트·머리띠 = 산 그대로 */
+  const _CELL_TPL_WHY = '칸 하나는 템플릿이 되지 않아요 — 그리드를 고르세요';
+  const _blkTplHtml = ss.dataset.gridCell !== 'true' ? _blkTplRaw : _blkTplRaw   // 펼침 단추 + 폼 넷(이름·폴더·새 폴더·태그·저장) = disabled · 까닭 = 단추 title · 폼 title(조상)
+    .replace('id="blk-tpl-toggle" title="블록 템플릿으로 저장 — 펼치기"', `id="blk-tpl-toggle" disabled aria-disabled="true" title="${_CELL_TPL_WHY}"`)
+    .replace('<div class="prop-tpl-form" id="blk-tpl-form"', `<div class="prop-tpl-form" id="blk-tpl-form" title="${_CELL_TPL_WHY}"`)
+    .replace(/id="(blk-tpl-(?:name|folder|folder-new|tags|save))"/g, 'id="$1" disabled aria-disabled="true"');
+  const _blkTplCut = _blkTplHtml.indexOf('<div class="prop-tpl-form"');
   const _blkTpl = _blkTplCut > 0
-    ? `<div class="prop-row" style="margin-top:var(--ui-space-1_5);"><span class="prop-label" style="flex:1">블록 템플릿으로 저장</span>${_blkTplRaw.slice(0, _blkTplCut)}</div>${_blkTplRaw.slice(_blkTplCut)}`
+    ? `<div class="prop-row" style="margin-top:var(--ui-space-1_5);"><span class="prop-label" style="flex:1">블록 템플릿으로 저장</span>${_blkTplHtml.slice(0, _blkTplCut)}</div>${_blkTplHtml.slice(_blkTplCut)}`
     : '';   // 28 범위 밖(깃발 끔 39·48 · 슬라이드 칸) = '' = 옛 바이트
   const _BUZZ_KIND_WHY = '버즈는 자유 배치로 돌아요 — 쌓기는 Buzz 절의 배치 «스택»';   // ① 39 Type 띠 흐림 까닭(아래 wireBuzzSection 앞 주석 · 2026-10-13 실측)
   const borderWidth = hasSides(ss.dataset) ? (Number(ss.dataset.borderWidth) || 0) : Math.round(panelRenderedPx(ss, 'borderTopWidth'));   /* 단계 4-2: 면별이면 그려진 위 변 ≠ 표준 → 표준 = 저장 키 borderWidth */   // 묶음 B E114 — 그려진 테두리(쓰기 키는 dataset.borderW · 옛 표시는 dataset.borderWidth 를 읽어 늘 0)
@@ -644,7 +650,7 @@ function _renderAutoPanel(ss) {
   /* 그리드 칸(frame-grid.js) — 크기·자리는 호스트 track·span 이 정한다 ⇒ 위치·크기(px)·템플릿 절 뺌(P2a M8 · 칸 정렬·칠·여백·모서리는 그대로) */
   const _gridCellPanel = ss.dataset.gridCell === 'true';
   /* ⑦(goal ⑦ · DESIGN-⑦ Q2·Q3 · 지디) — 칸 = 못 받는 Position·Size·Template·회전을 «숨김» 대신 흐림 + 까닭(같은 id · 값 손 0 · 막힌 칸은 배선이 안 씀) */
-  const _CELL_WHY = { xy: '칸 자리는 그리드 열·행이 정해요', size: '칸 크기는 열 너비·행 높이로 정해요', rot: '칸은 돌릴 수 없어요 — 그리드가 깨져요', tpl: '칸 하나는 템플릿이 되지 않아요 — 그리드를 고르세요' };
+  const _CELL_WHY = { xy: '칸 자리는 그리드 열·행이 정해요', size: '칸 크기는 열 너비·행 높이로 정해요', rot: '칸은 돌릴 수 없어요 — 그리드가 깨져요', tpl: _CELL_TPL_WHY };
   const _forCell = (list) => _gridCellPanel ? list : !_cellParts ? list
     : [sec('content', _cellParts.content), ...list.filter((x) => !['position', 'size', 'template', 'effects', 'content'].includes(x.key)), sec('effects', _cellParts.effects)];
   renderPanel(ss, {
