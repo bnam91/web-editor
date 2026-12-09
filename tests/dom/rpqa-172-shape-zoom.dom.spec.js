@@ -9,7 +9,7 @@
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-172-shape-zoom.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
-const { rpTab } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 도형 Kind·Content 칸(개수 · 꼭짓점 …)은 Component 탭 — 라벨 읽기는 두 탭을 다 훑는다
+const { rpTab, rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 도형 Kind·Content 칸(개수 · 꼭짓점 …)은 Component 탭 — 라벨 읽기는 두 탭을 다 훑는다
 
 async function open(page, add, cls, openFn, prep = '') {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -30,6 +30,8 @@ const labels = async (page) => { await rpTab(page, 'design'); const d = await la
 
 test('A20 별 꼭짓점 둥글기 라벨 잘림 0 · title', async ({ page }) => {
   const errs = await shape(page, 'star');
+  await rpTabFor(page, '#shape-star-round-num');   // ★f4 켬 13590: 별 둥글기 = Kind 절 = Component — Design 에선 숨어 scrollWidth 0 ≤ clientWidth 0 으로 헛초록이던 것 · 보이는 라벨을 잰다(빨강이면 B)
+  expect(await page.evaluate(() => !!document.getElementById('shape-star-round-num').closest('.prop-row').querySelector('.prop-label').offsetParent), '[전제] 라벨이 보인다(헛초록 막음)').toBe(true);
   const r = await page.evaluate(() => { const n = document.getElementById('shape-star-round-num'); const l = n.closest('.prop-row').querySelector('.prop-label');
     return { text: l.textContent.trim(), title: l.getAttribute('title') || '', sw: l.scrollWidth, cw: l.clientWidth, aria: n.getAttribute('aria-label') }; });
   console.log('A20', JSON.stringify(r));

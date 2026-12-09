@@ -376,7 +376,13 @@ test('K10 간격 정리 시퀀스 — 자식이 들어가도 서클 줄의 자�
   expect(errs).toEqual([]);
 });
 
-test('K11 ★빈 원 패널 = 「채움 끔」(E48 — 지금은 E8E8E8 100% 로 거짓) · 켜면 색이 칠해지고 끄면 transparent + 체커', async ({ page }) => {
+/* ★K11·K11b — f3 켬 표준 Fill(13540 ①): «−»는 안 보임 → 사람 길 = 눈(#icb-fill-eye · 숨김/보임 · 색 키 그대로 · 이력 한 칸씩).
+ *   (옛 «−» = 값 'transparent' + 체커 길은 사람이 못 가므로 dispatchEvent 로 억지 호출하지 않는다 — 안 보이는 단추를 눌러 «사람이 못 가는 길»을 재고 동작 손실을 가리지 않게)
+ *   숨김 = data-fill-hidden="1" + 원 배경 transparent(css editor-blocks.css:5042) · 색(bgColor)은 남음 · 체커는 «인라인 색이 있고 data-bg-color≠transparent» 면 걷힘(:1300) → 숨김 픽셀 = 섹션 바탕 */
+const fillSt = (page, id) => page.evaluate((id) => { const b = document.getElementById(id); return { hidden: b.getAttribute('data-fill-hidden') === '1', bg: b.dataset.bgColor, bgc: getComputedStyle(b.querySelector('.icb-circle')).backgroundColor }; }, id);
+const eyeClick = async (page) => { await rpTabFor(page, '#icb-fill-eye'); await page.locator('#icb-fill-eye').click(); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
+
+test('K11 ★빈 원 패널 = 「채움 끔」(E48 — 지금은 E8E8E8 100% 로 거짓) · 켜면 색이 칠해지고 눈으로 숨기면 안 칠해진다(색 키 그대로) · ⌘Z 한 칸', async ({ page }) => {
   const { errs, id } = await setup(page);
   expect(await selectCircle(page, id)).toBe(true);
   const t0 = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"] [data-part="fill"]'); return f ? { checked: !document.getElementById('icb-fill-add') } : null; });   // ★전제(표준 Fill F2-3 · 지디 261124): 옛 «채움» 토글 → 머리 ＋ / 줄 − · 켬 = ＋ 없음
@@ -386,19 +392,27 @@ test('K11 ★빈 원 패널 = 「채움 끔」(E48 — 지금은 E8E8E8 100% 로
   await page.mouse.click(tg[0], tg[1]);
   await waitCirclePaint(page, id, 'rgb(232, 232, 232)');   // 켜면 색이 칠해진다(상태 조건 — 고정 대기 아님)
   await expect(page.locator('#icb-fill-remove'), '★표준 꼴 = − 안 보임(f3 켬 · 13540 ① · css:1528 · f34b-divider-iconcircle :89 와 같은 판정)').toBeHidden();
-  await page.locator('#icb-fill-remove').dispatchEvent('click');   // ★기대 바뀜(f3 표준 Fill · fill-std.dom.spec :40~41 꼴): − 는 숨김 · 배선(none = transparent)만 잼 — 옛 page.click 은 «안 보임» 으로 90s 멈춤
-  await waitCirclePaint(page, id, 'rgba(0, 0, 0, 0)', { checker: true });
-  const off = await page.evaluate((id) => document.getElementById(id).dataset.bgColor, id);
-  expect(off, '끔 = 기존 값 transparent').toBe('transparent');
+  await expect(page.locator('#icb-fill-eye'), '★표준 꼴 = 눈 보임').toBeVisible();
+  expect(await fillSt(page, id), '[전제] 칠 보임').toEqual({ hidden: false, bg: '#e8e8e8', bgc: 'rgb(232, 232, 232)' });
+  await eyeClick(page);   // ★사람 길: 눈 = 숨김
+  await waitCirclePaint(page, id, 'rgba(0, 0, 0, 0)');
+  expect(await fillSt(page, id), '★숨김 = 안 칠해짐 · 색 키 그대로').toEqual({ hidden: true, bg: '#e8e8e8', bgc: 'rgba(0, 0, 0, 0)' });
+  await undo(page);   // ⌘Z 한 칸 = 숨김 앞(칠 보임)
+  await waitCirclePaint(page, id, 'rgb(232, 232, 232)');
+  expect((await fillSt(page, id)).hidden, '★⌘Z 한 칸 = 보임').toBe(false);
+  expect(await selectCircle(page, id)).toBe(true);
+  await eyeClick(page);   // 다시 숨김 — 아래 픽셀 판정
+  await waitCirclePaint(page, id, 'rgba(0, 0, 0, 0)');
   await page.evaluate(() => window.deselectAll()); await park(page);
   const s = await kidState(page, id);
-  await waitCirclePaint(page, id, 'rgba(0, 0, 0, 0)', { checker: true });
+  await waitCirclePaint(page, id, 'rgba(0, 0, 0, 0)');
   const px = await pixelAt(page, s.circ.cx, s.circ.cy);
-  expect(isChecker(px), `끔 = 체커 — px=${px}`).toBe(true);
+  expect(near(px, [255, 255, 255]), `숨김 = 안 칠함(섹션 바탕 흰색) — px=${px}`).toBe(true);
+  expect(near(px, [0xe8, 0xe8, 0xe8]), `숨김인데 칠이 남음 — px=${px}`).toBe(false);
   expect(errs).toEqual([]);
 });
 
-test('K11b 색을 고른 원은 «채움 켬»으로 보이고, 끈 뒤 다시 켜면 그 색으로 돌아온다(데이터 키 추가 없음)', async ({ page }) => {
+test('K11b 색을 고른 원은 «채움 켬»으로 보이고, 눈으로 숨겼다 다시 보이면 그 색으로 돌아온다(데이터 키 추가 없음) · ⌘Z 한 칸씩', async ({ page }) => {
   const { errs, id } = await setup(page);
   expect(await selectCircle(page, id)).toBe(true);
   await rpTabFor(page, '#icb-fill-add');
@@ -406,15 +420,26 @@ test('K11b 색을 고른 원은 «채움 켬»으로 보이고, 끈 뒤 다시 �
   await waitCirclePaint(page, id, 'rgb(51, 102, 255)');
   await page.evaluate(() => window.deselectAll());
   expect(await selectCircle(page, id)).toBe(true);
-  expect(await page.evaluate(() => !document.getElementById('icb-fill-add') && !!document.getElementById('icb-fill-remove')), '색 있는 원 = 켬').toBe(true);   // ★전제: 켬 = ＋ 없음 · − 있음
-  /* ★전제(표준 Fill F2-3): 옛 토글 좌표 두 번 누름 → 끄기 − · 켜기 ＋ 를 id 로(아래 두 줄) */
+  expect(await page.evaluate(() => !document.getElementById('icb-fill-add') && !!document.getElementById('icb-fill-remove')), '색 있는 원 = 켬').toBe(true);   // ★전제: 켬 = ＋ 없음 · − 있음(마크업)
   await expect(page.locator('#icb-fill-remove'), '★표준 꼴 = − 안 보임(f3 켬 · 13540 ①)').toBeHidden();
-  await page.locator('#icb-fill-remove').dispatchEvent('click'); await page.waitForTimeout(200);   // ★기대 바뀜(f3 · 13540 ①): − 숨김 · 배선만 잼
-  await rpTabFor(page, '#icb-fill-add');
-  await page.click('#icb-fill-add'); await page.waitForTimeout(200);
+  await eyeClick(page);   // 숨김
+  await waitCirclePaint(page, id, 'rgba(0, 0, 0, 0)');
+  expect(await fillSt(page, id), '★숨김 · 색 키 그대로').toEqual({ hidden: true, bg: '#3366ff', bgc: 'rgba(0, 0, 0, 0)' });
+  await undo(page);   // ⌘Z 한 칸 = 보임
+  await waitCirclePaint(page, id, 'rgb(51, 102, 255)');
+  expect((await fillSt(page, id)).hidden, '★⌘Z 한 칸 = 보임').toBe(false);
+  expect(await selectCircle(page, id)).toBe(true);
+  await eyeClick(page);   // 숨김
+  await waitCirclePaint(page, id, 'rgba(0, 0, 0, 0)');
+  await eyeClick(page);   // 다시 보임 = 같은 색
+  await waitCirclePaint(page, id, 'rgb(51, 102, 255)');
   const ds = await page.evaluate((id) => ({ ...document.getElementById(id).dataset }), id);
   expect(ds.bgColor).toBe('#3366ff');
   expect(Object.keys(ds).sort(), '새 dataset 키 없음').toEqual(['bgColor', 'border', 'size', 'type'].sort());
+  expect(await page.evaluate((id) => document.getElementById(id).hasAttribute('data-fill-hidden'), id), '다시 보임 = 숨김 표지 걷힘').toBe(false);
+  await undo(page);   // ⌘Z 한 칸 = 다시 숨김
+  await waitCirclePaint(page, id, 'rgba(0, 0, 0, 0)');
+  expect((await fillSt(page, id)).hidden, '★⌘Z 한 칸 = 숨김').toBe(true);
   expect(errs).toEqual([]);
 });
 
