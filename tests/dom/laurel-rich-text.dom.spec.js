@@ -548,7 +548,8 @@ test('J1 0번 실측 — GRID_RICH_TEXT_OPTS sanitize 가 color span 을 남기�
 
 /* 편집 들어가 'AAABBBCCC' → 끝 3글자 선택(편집은 연 채) */
 async function editSelectTail3(page, sel, id) {
-  await rpTabIf(page, 'component');   // ★기대 바뀜(13113) — 버블 줄 패널 = Component(편집 들어가기 전 · 고른 블럭이면)
+  // ★② f2 켬(쟝 가름 261210) — 그리드 글자색 스와치는 Design 탭: Component 로 옮겨 두면 패널에서 되돌릴 때 열린 편집이 blur 로 닫힌다. 버블 줄만 Component(13113).
+  await rpTabIf(page, (await page.evaluate((i) => document.getElementById(i).classList.contains('grid-block'), id)) ? 'design' : 'component');
   await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel);
   const r = await waitStableRect(page, sel);
   await page.mouse.dblclick(r.cx, r.cy);
@@ -563,7 +564,7 @@ async function editSelectTail3(page, sel, id) {
 }
 /* 패널 Fill 글자색 스와치를 마우스로 누르고(편집 blur) 피커 값을 바꾼다 */
 async function panelColor(page, hex, want = 'CCC') {
-  await rpTabIf(page, 'component');   // ★기대 바뀜(13113) — 버블 줄 패널 = Component(편집 뒤 다시 그림 대비)
+  // ★② f2 켬 — 여기서 무조건 Component 로 옮기면 열린 그리드 편집이 blur 로 닫힌다: 탭은 showAny 가 «스와치가 안 보일 때만» 옮긴다.
   /* ★기대 바뀜(P-2 SECTION_ORDER v1 · 탑 통합 261125) — Typography 가 패널 아래로 내려가 1000px 창에서 화면 밖(실측 y 1018) → 누르기 전 스크롤 */
   await showAny(page, '#grd-typo-color');   // ② f2 켬 — 그 칸이 보이는 탭을 가려 보임
   const sw = await page.evaluate(() => {
