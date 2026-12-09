@@ -194,9 +194,9 @@ test('BL 패딩 제외 에셋(data-full-bleed · 음수 margin) 이웃 폭 자�
   await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + dx / 2, h.y, { steps: 4 }); await page.mouse.move(h.x + dx, h.y, { steps: 4 }); await page.mouse.up(); await frames2(page);
   const b1 = await look();
   const snaps = await page.evaluate(() => window.__blSnap || []);
-  const pulled = snaps.filter((x) => x.w !== null && x.w !== x.hand);
-  expect(pulled.length > 0, `[차림:자석 붙음 = 자석 값 ≠ 손 값 · 부름 ${snaps.length} · 끌어당김 ${pulled.length} · 끝 ${JSON.stringify(snaps.slice(-2))} · 폭 ${b0.w}→${b1.w}]`).toBe(true);
-  expect({ fb: b1.fb, padx: b1.padx, ml: b1.ml, mr: b1.mr }, 'BL 붙은 뒤 패딩 제외 키(data-full-bleed·data-use-padx)·음수 margin 그대로(폭만 바뀜)').toEqual({ fb: b0.fb, padx: b0.padx, ml: b0.ml, mr: b0.mr });
+  /* 붙음 = 자석 값 ≠ 손 값(실제로 끌어당김) — be9 = 첫 자석 부름 콜백이 음수 margin 을 걷어 자리가 밀려 «안 붙음»도 결함의 꼴 → [전제] 아닌 본 단언 한 덩이(네갭 탐침 고침 판 = 849→…→780 끌어당김 · -32px 그대로 · 1 passed) */
+  const pulled = snaps.filter((x) => x.w !== null && x.w !== x.hand).length;
+  expect({ pulled: pulled > 0, fb: b1.fb, padx: b1.padx, ml: b1.ml, mr: b1.mr }, `BL 안쪽 오른 변 자석 붙음 + 패딩 제외 키·음수 margin 그대로(폭만 ${b0.w}→${b1.w} · 자석 부름 ${snaps.length} · 끌어당김 ${pulled} · 끝 ${JSON.stringify(snaps.slice(-2))})`).toEqual({ pulled: true, fb: b0.fb, padx: b0.padx, ml: b0.ml, mr: b0.mr });
   expect(errs).toEqual([]);
 });
 
