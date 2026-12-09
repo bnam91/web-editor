@@ -446,7 +446,7 @@ export function showTableProperties(block) {
     }),
     sections: [
       /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — Position 절 머리 = 공용 IAL 단추(툴팁 = 공용 IAL_TITLE · 제 글 0) · 떠 있으면 공용 X/Y(floatPositionRowHTML) · 공용 부품은 부르기만 */
-      sec('position', positionSectionHTML({ prefix: 'tbl', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'tbl', ialId: 'tbl-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
+      sec('position', positionSectionHTML({ prefix: 'tbl', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'tbl', ialId: 'tbl-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('kind', `
       <div class="prop-row">
         <span class="prop-label">테마</span>

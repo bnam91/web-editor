@@ -112,7 +112,7 @@ export function showStepProperties(block, activeIdxArg) {
     /* 옛 절 → 틀 절: Direction·Style → Type · Steps → Content · Badge 크기 → Size · Align·간격·연결선 → Layout ·
        L/R Padding → Padding · 글자 크기 → Typography · 색 전부(카드 배경·배지·제목·설명) → Fill · 배지 시작·형식 → Badge */
     sections: [
-      sec('position', positionSectionHTML({ prefix: 'stb', posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'stb-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
+      sec('position', positionSectionHTML({ prefix: 'stb', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ ialId: 'stb-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', `
       <div class="prop-row">
         <span class="prop-label">방향</span>

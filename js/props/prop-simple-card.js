@@ -414,7 +414,7 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `텍스트 <span class="cvb-c
     }),
     sections: [
       /* 0.9.13 234(현빈 00:57 «IAL 은 모든 블럭») — 카드 모드 canvas 의 Position 절 머리 = 공용 IAL 단추 · 떠 있으면 공용 X/Y · 공용 부품은 부르기만 */
-      sec('position', positionSectionHTML({ prefix: 'cvb', posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'cvb', ialId: 'cvb-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
+      sec('position', positionSectionHTML({ prefix: 'cvb', flowAlign6: compTabInScope(block), posEl: block }), { headTools: positionHeadToolsHTML({ prefix: 'cvb', ialId: 'cvb-float-toggle', ialOn: block.dataset.overlayBlock === 'true', rotCan: false }) }),
       sec('content', `
       <span class="prop-field-label">Cards ${cards.length}</span>
       <div class="prop-hint">캔버스에서 ＋ 로 줄 추가 · 더블클릭으로 수정</div>
