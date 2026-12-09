@@ -60,7 +60,7 @@ export function showIconCircleProperties(block) {
       sec('padding', `
       ${layoutPadSlotHTML({ xId: 'icb-padx-number', x: padX, min: 0, max: 200, xWhy: _padXWhy })}`),   /* C8 A(13320) — 막힘 = 공용 xWhy(숫자 칸 disabled + 까닭 title · 흐림 = 공용 css · 라벨 «Padding» 또렷 · 끌기도 막힘) · 옛 바이트 replace 덧 걷음 · id·키 무변 */   /* rpqa g1#34 — 흐림·막힘은 숫자 칸만(라벨 «Padding» 은 또렷) · title 은 손 닿는 감싼 div 에(옛: 감싼 div 째 pointer-events:none 이라 title 이 안 떴다) */
       sec('appearance', appearanceSectionHTML({ prefix: 'icb', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: std }), { fold: std ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'icb' }) }),   // 표준 Appearance A4 — Opacity 만(새 절 · 원 전체 = 옛 주석의 ㉡ «원 전체 투명도» 자리)
-      sec('position', positionSectionHTML({ prefix: 'icb', posEl: null, xy: false, rot: { p: 'icb', numberId: 'icb-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
+      sec('position', positionSectionHTML({ prefix: 'icb', ...(std ? { posEl: block, flowAlign6: true } : { posEl: null, xy: false }), rot: { p: 'icb', numberId: 'icb-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
         { headTools: positionHeadToolsHTML({ prefix: 'icb', ialId: 'icb-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL] · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,   // 플로팅 = Position(§2-1)
       // 옛 「Image」 절 + 원 안 블럭 넣기 = Content
       sec('content', `${hasImage ? `
@@ -101,6 +101,7 @@ export function showIconCircleProperties(block) {
   /* B1 — 오버레이(플로팅) 토글: prop-iconify.js 와 «같은» 공용 길(js/overlay-float.js · posElOf = 서클 «자기 자신»).
      ⛔정적 import 안 한다(같은 까닭 — unit 하네스 축소 복사). 원 안 자식(G14)은 블럭 안이라 통째로 뜬다. */
   window.wireFloatToggle?.({ block, buttonId: 'icb-float-toggle', rerender: () => showIconCircleProperties(block) });
+  if (std) window.wireFloatPosition?.({ block, xId: 'icb-x-number', yId: 'icb-y-number' });   // QA34 3-5 — f3 범위 = Position Alignment·X/Y(아이코니파이·목업과 같은 공용 길 · posElOf = 서클 자기 자신) · 끔 = 옛 회전 줄만
   /* 프로토 Z6-C — 샘플 그림 줄(js/radial-arrange.js · 배치 프레임의 칸에서만 나온다). */
   window.wireCircleSampleRow?.(block, () => showIconCircleProperties(block));
 
