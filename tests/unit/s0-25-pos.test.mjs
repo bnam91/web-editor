@@ -48,8 +48,8 @@ test('S5-3 positionSectionHTML flowAlign6 — 흐름·그리드(U10) 6 · 떠 �
   const grid = el({}, 'grid-block');   // U10 — 그리드도 옵트인 = 6 + X/Y · 안 넘김 = 옛 바이트(리터럴)
   assert.equal(P.positionSectionHTML({ prefix: 'a', posEl: grid }), 'FPR{"prefix":"a","posEl":0}');
   const g = P.positionSectionHTML({ prefix: 'a', posEl: grid, flowAlign6: true });
-  assert.equal(g, H.flowAlignDisabledHTML('', { six: true }) + 'FPR{"prefix":"a","posEl":0,"flowAlign":false}');
-  assert.equal(P.positionSectionHTML({ prefix: 'a', posEl: el({}, 'grid-block', { display: 'flex', flexDirection: 'row' }), flowAlign6: true }), H.flowAlignDisabledHTML('', { six: true, axis: 'v' }) + 'FPR{"prefix":"a","posEl":0,"flowAlign":false}');
+  assert.equal(g, H.flowAlignDisabledHTML('', { six: true, chain: false }) + 'FPR{"prefix":"a","posEl":0,"flowAlign":false}');
+  assert.equal(P.positionSectionHTML({ prefix: 'a', posEl: el({}, 'grid-block', { display: 'flex', flexDirection: 'row' }), flowAlign6: true }), H.flowAlignDisabledHTML('', { six: true, axis: 'v', chain: false }) + 'FPR{"prefix":"a","posEl":0,"flowAlign":false}');
   for (const [posEl, fa] of [[el({ overlayBlock: 'true' })], [grid, false], [flow, false]])
     assert.equal(P.positionSectionHTML({ prefix: 'a', posEl, flowAlign6: true, flowAlign: fa }), P.positionSectionHTML({ prefix: 'a', posEl, flowAlign: fa }));
   assert.match(P.positionSectionHTML({ prefix: 'a', posEl: flow, rot: { ...R, why: 'W' } }), /data-rot-off title="W"/);
@@ -64,10 +64,19 @@ test('S5-7 liveXY + flowAlign6(대성 ① 프레임) — 안 넘김 = 옛 바이
     assert.equal(P.positionSectionHTML(o({ posEl, innerAlign: true })), IN + LXY);
   }
   assert.equal(P.positionSectionHTML(o({ posEl: col, flowAlign6: true })), H.flowAlignDisabledHTML('', { six: true }) + LXY);
-  assert.equal(P.positionSectionHTML(o({ posEl: row, flowAlign6: true, innerAlign: true })), IN + H.flowAlignDisabledHTML('', { six: true, axis: 'v' }) + LXY);
+  assert.equal(P.positionSectionHTML(o({ posEl: row, flowAlign6: true, innerAlign: true })), IN + H.flowAlignDisabledHTML('', { six: true, axis: 'v', chain: false }) + LXY);   // 13121 P2 · 7b68f115f — 담는 블럭 = 흐름 줄 사슬 뺌(사슬 = inner 줄 하나)
   assert.ok(P.positionSectionHTML(o({ posEl: col, flowAlign6: true, flowAlign: { key: 'right', id: 'g' } })).startsWith(H.flowAlignLiveHTML('right', 'g', { six: true })));
   for (const x of [{ posEl: null }, { posEl: el({ overlayBlock: 'true' }) }, { posEl: col, flowAlign: false }])
     assert.equal(P.positionSectionHTML(o({ ...x, flowAlign6: true })), LXY, '떠 있음·posEl 없음·flowAlign false = liveXY 만');
+});
+test('S5-8 담는 블럭(프레임 innerAlign · 그리드) six = 사슬 하나 · 카드(담는 블럭 아님) = 옛 바이트(사슬 둘)', () => {   // 13121 P2 · 7b68f115f
+  const n = (s) => (s.match(/data-align-text-chain/g) || []).length;
+  const fr = P.positionSectionHTML({ prefix: 'ss', xy: false, liveXY: { xId: 'x', yId: 'y', x: 0, y: 0 }, posEl: el(), flowAlign6: true, innerAlign: true });
+  assert.equal(n(fr), 1, '프레임 innerAlign + six');
+  assert.equal(n(P.positionSectionHTML({ prefix: 'a', posEl: el({}, 'grid-block'), flowAlign6: true })), 0, '그리드 = 흐름 줄 사슬 0 + 실 floatPositionRowHTML inner 줄 하나(모의엔 없음 · DOM spec 이 합 1 잼)');
+  const card = P.positionSectionHTML({ prefix: 'a', posEl: el({}, 'card-block'), flowAlign6: true });
+  assert.equal(n(card), 1, '카드 = 흐름 줄 사슬 그대로');
+  assert.equal(card, H.flowAlignDisabledHTML('', { six: true }) + 'FPR{"prefix":"a","posEl":0,"flowAlign":false}');
 });
 test('S5-4 flowCrossAxis — 부모 flex row = v · column·block·grid·부모 없음 = h', () => {
   assert.equal(H.flowCrossAxis(el({}, '', { display: 'flex', flexDirection: 'row' })), 'v');

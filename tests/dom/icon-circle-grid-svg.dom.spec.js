@@ -10,6 +10,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 const SHOT = process.env.S2_SHOT_DIR || '';
 const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive: true }); await page.screenshot({ path: path.join(SHOT, name) }); } };
@@ -54,7 +55,9 @@ test('S2-1 서클블럭: 레이어 행 아이콘이 그리드 칸 원형 svg 상
 test('S2-2 서클블럭: 행을 눌러 고르면 우측 헤더 아이콘이 같은 상수다', async ({ page }) => {
   await setup(page);
   await rowByName(page, 'Asset-Circle').click();
-  await page.waitForSelector('#icb-pos-btn, #icb-upload-btn', { timeout: 5000 });   // 전제: 서클블럭 패널이 떴다
+  await page.waitForSelector('#icb-pos-btn, #icb-upload-btn', { state: 'attached', timeout: 5000 });
+  await rpTabFor(page, '#icb-upload-btn');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 서클 Content 절 단추 = Component 탭
+  await page.waitForSelector('#icb-pos-btn, #icb-upload-btn', { state: 'visible', timeout: 5000 });   // 전제: 서클블럭 패널이 떴다
   await shot(page, 'prop-header.png');
   const k = await constants(page);
   const hd = await page.locator('#prop-panel .prop-block-icon svg, #panel-right .prop-block-icon svg').first()

@@ -6,6 +6,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★⑤ f5 켬(COMP_TAB_FAMILY.f5 · 현빈 13590): Mark·Burst 절(Special) = Component 탭 — Design 보기에선 숨음(offsetParent null → «잘림 0» 이 비어서 참이 되지 않게 탭을 연다)
 
 async function open(page, shape) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -16,6 +17,8 @@ async function open(page, shape) {
     const before = new Set(sec.querySelectorAll('.sticker-block')); window.addStickerBlock({ shape });
     const b = [...sec.querySelectorAll('.sticker-block')].find((x) => !before.has(x)); window.showStickerProperties(b);
   }, shape);
+  await page.waitForSelector('#stk-mark-section', { state: 'attached' });
+  await rpTabFor(page, '#stk-mark-section');   // ★f5 켬 13590
   await page.waitForSelector('#stk-mark-section');
   return errs;
 }

@@ -7,6 +7,7 @@
  * 양성대조: GD1001_ROOT=<36cbe872 체크아웃> → 전부 빨강(패널에 줄이 없다). 변이: 가드 빼고 항상 다시 쓰기 → S4 빨강. */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 별 «꼭짓점»(#shape-star-num) = Content 절 = Component 탭
 
 const GRAD = 'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)';
 const STAR = `<div class="section-block" id="sS1" data-section="1"><div class="section-hitzone"></div><div class="section-inner" style="padding-left: 32px; padding-right: 32px;"><div class="row" data-layout="stack"><div class="frame-block" id="ss_star1" data-free-layout="true" data-width="200" data-height="190" data-layer-name="star" style="width:200px;height:190px;min-height:190px;padding:0;margin:0 auto;align-self:center;background-color:transparent;"><div class="shape-block" data-type="shape" data-shape-type="star" data-shape-color="#cccccc" data-shape-stroke-width="0" id="shp_star1" style="position:absolute;left:0;top:0;"><svg class="shape-svg" viewBox="0 0 200 190" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="color:#cccccc;stroke-width:0;fill:currentColor;stroke:currentColor;"><polygon points="100,8 122,70 188,70 135,110 155,172 100,132 45,172 65,110 12,70 78,70"></polygon></svg></div></div></div></div></div>`;
@@ -30,6 +31,7 @@ const nPairs = async (page) => (await pts(page)).trim().split(/\s+/).length;
 const ds = (page) => page.evaluate((id) => document.getElementById(id).dataset.starPoints ?? null, ID);
 async function setStar(page, v) {
   await page.evaluate((id) => window.selectBlock(id), ID);
+  await rpTabFor(page, '#shape-star-num');   // ★f4 켬 13590
   const inp = page.locator('#shape-star-num');
   await inp.fill(String(v));
   await inp.press('Enter');

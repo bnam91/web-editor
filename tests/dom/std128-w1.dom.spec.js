@@ -42,6 +42,7 @@ test('C1 Asset Collab — 갯수·간격·X 크기 = 표준 슬롯 숫자(슬라
 test('C2 Shape 별 kind — 꼭짓점·통통함·둥글기 = 표준 슬롯 숫자(슬라이더 0) · 칸 → starPoints', async ({ page }) => {
   const errs = await scene(page, "window.addShapeBlock('star')");
   await expect(page.locator('#shape-star-num')).toHaveCount(1);
+  await showComp(page, '#shape-star-num');   // ★기대 바뀜(④ f4 켬 · COMP_TAB_FAMILY.f4 · 현빈 13590): 별 Kind 절 = Component — Design 보기 숨김 → 탭 열고 누름(C1 과 같은 꼴 · 숨음→보임 단언 포함)
   const ids = ['shape-star-num', 'shape-star-inner-num', 'shape-star-round-num'];
   expect(await secLook(page, '.prop-section[data-sec="kind"]', ids)).toEqual({ range: 0, hint: 0, slot: ids });
   await setNum(page, 'shape-star-num', 7);

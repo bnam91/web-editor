@@ -7,6 +7,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 
 async function scene(page, mk, sel) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -35,6 +36,7 @@ test('A3 K1 frame — Free|Stack 칩 = Type 띠 첫 줄 · Layout 엔 없음', a
 test('A3 K2 mockup 기기 select — 이 블럭 바뀜 · ⌘Z 한 칸', async ({ page }) => {
   const errs = await scene(page, "await window.addDeviceMockupBlock('iphone', 360); const b = document.querySelector('#canvas .mockup-block'); window.selectBlock?.(b.id); window.showMockupProperties(b); window.clearHistory?.();", '#mkp-device-select, #mkp-change-device-btn');
   expect(await firstPick(page)).toBe('mkp-device-select');
+  await rpTabFor(page, '#mkp-device-select');   // ★③ f3 켬(COMP_TAB_FAMILY.f3 · 현빈 13590): 목업 기기 select = Kind 띠 = Component 탭
   await page.selectOption('#mkp-device-select', 'browser');
   const dev = () => page.evaluate(() => document.querySelector('#canvas .mockup-block').dataset.device);
   expect(await dev()).toBe('browser');

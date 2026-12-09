@@ -5,6 +5,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/layout-std-c4.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ★④ f4 켬(COMP_TAB_FAMILY.f4 · 현빈 13590): 별점 토글(#shape-star-rating-toggle) = Content 절 = Component 탭
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
 const FULLW = '너비가 줄 폭에 맞춰져 있어 비율을 묶을 수 없어요';
@@ -156,6 +157,7 @@ test('LC6 shape 별 갯수·간격 = 블럭 슬롯 숫자 + 간격 슬롯(옛 id
     scrub: ['shape-star-count-num-scrub', 'shape-star-gap-num-scrub'].map((id) => !!document.getElementById(id)),
   }));
   expect(o).toEqual({ sl: [false, false], count: true, gap: true, scrub: [true, true] });
+  await rpTabFor(page, '#shape-star-rating-toggle');   // ★f4 켬 13590
   await page.click('#shape-star-rating-toggle');
   await expect.poll(() => page.evaluate(() => document.getElementById('shape-star-count-num')?.disabled)).toBe(true);
   expect(errs).toEqual([]);

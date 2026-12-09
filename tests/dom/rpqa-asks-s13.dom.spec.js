@@ -5,6 +5,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');
 const { openPos } = require('./_root-harness.js');   // ★366 P — 접기 단추 누름(사람처럼)
 const { secFxPart } = require('./_sec-std-paths.js');   // ★409 ④(0b45e11bf · 지디 판정 ① (가) · 현빈 12381 · fill_v1.10 · ④ F5) 옛 길 «#sec-fxpart-toggle 단추» → 새 길 «Effects 드롭다운 #sec-fx-select»
 
@@ -30,6 +31,8 @@ for (const shape of ['glow', 'coin']) {
 test('S13 P2 코인 슬롯 숫자 · 파티클 번짐 = 슬롯', async ({ page }) => {
   const errs = await boot(page);
   await sticker(page, 'coin');
+  await page.waitForSelector('#stk-coin-blur-num', { state: 'attached' });
+  await rpTabFor(page, '#stk-coin-blur-num');   // ★⑤ f5 켬(COMP_TAB_FAMILY.f5 · 현빈 13590): 코인 슬롯 숫자 = Special 절 = Component 탭
   await page.waitForSelector('#stk-coin-blur-num');
   const r = await page.evaluate(() => ({
     range: document.querySelectorAll('#stk-coin-section input[type="range"]').length,

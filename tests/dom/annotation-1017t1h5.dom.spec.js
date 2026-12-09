@@ -11,6 +11,7 @@
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ⑤ f5 켬(a95404185 · 현빈 13590): 스티커·주석·줌의 Kind/Content/Special 칸 = Component 탭 — 칸 누르기 전 rpTabFor(탭만 바꿈 · 단언 0 뺌/약화 0)
 
 const SEC = '[id="secA"]';
 
@@ -56,6 +57,7 @@ async function selectByLabel(page, id) {
 
 /* 패널 숫자칸에 값을 넣는다(선택 전체 → 입력 → change). */
 async function setNum(page, id, value) {
+  await rpTabFor(page, `#${id}`);
   await page.click(`#panel-right #${id}`);
   await page.keyboard.press('Meta+a');
   await page.keyboard.type(String(value));
@@ -67,9 +69,9 @@ test('PD1 배경·테두리 알파 0 → 그려진 색 알파 0 · 두께 0 → 
   await setup(page);
   const id = await makeAnnotation(page);
   await selectByLabel(page, id);
-  await page.fill('#panel-right #annot-label-bg-alpha', '0');
+  await rpTabFor(page, '#annot-label-bg-alpha'); await page.fill('#panel-right #annot-label-bg-alpha', '0');
   await page.keyboard.press('Enter');
-  await page.fill('#panel-right #annot-label-border-alpha', '0');
+  await rpTabFor(page, '#annot-label-border-alpha'); await page.fill('#panel-right #annot-label-border-alpha', '0');
   await page.keyboard.press('Enter');
   await setNum(page, 'annot-border-w-num', 0);
   const r = () => page.evaluate((id) => {
@@ -114,10 +116,10 @@ test('PD4(음성·계측기 자가검사) 알파 0 → swatch-none 켜짐 · 100
   await selectByLabel(page, id);
   const swOn = () => page.evaluate(() => document.querySelector('#panel-right #annot-label-bg-color')?.closest('.prop-color-swatch')?.classList.contains('swatch-none'));
   expect(await swOn(), '★전제: 기본 배경(흰색, 알파100)은 swatch-none 이 꺼져 있다').toBe(false);
-  await page.fill('#panel-right #annot-label-bg-alpha', '0');
+  await rpTabFor(page, '#annot-label-bg-alpha'); await page.fill('#panel-right #annot-label-bg-alpha', '0');
   await page.keyboard.press('Enter');
   await expect.poll(swOn, '알파 0 → swatch-none 켜짐(발견 가능성이 실제로 보인다)').toBe(true);
-  await page.fill('#panel-right #annot-label-bg-alpha', '100');
+  await rpTabFor(page, '#annot-label-bg-alpha'); await page.fill('#panel-right #annot-label-bg-alpha', '100');
   await page.keyboard.press('Enter');
   await expect.poll(swOn, '알파 100으로 돌리면 꺼진다').toBe(false);
 });
