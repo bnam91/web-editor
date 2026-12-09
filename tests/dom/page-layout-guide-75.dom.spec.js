@@ -109,21 +109,17 @@ test('G4 ⌘Z — 여닫이 이력 0: 진짜 편집만 되돌림 · 엔드슬롯
   const errs = await setup(page);
   await gridOn(page, true);
   const before = await page.evaluate(() => getComputedStyle(document.getElementById('canvas')).gap);
-  // 여닫이만 → ⌘Z: 이력 그대로. 꼭대기는 체크 켬 뒤 가라앉힌 다음 잼(체크·여닫이 몫을 가름 — 첫 판: 체크 켬 뒤 곧바로 재면 len 1→2)
-  const tipNow = () => page.evaluate(() => JSON.stringify(window.getHistoryTip?.() ?? null));
-  await page.waitForTimeout(400); const tSettle = await tipNow(); await page.waitForTimeout(400);
-  console.log('P75 tip 체크 켬 뒤', tSettle, '· 0.4초 뒤', await tipNow());
-  // 이력 바탕 = 지금 캔버스(시험 차림이 섹션을 이력 밖에서 넣음 → 판2: 바탕 없이 ⌘Z 면 «초기 상태»(섹션 넣기 전)로 돌아가 바이트가 바뀜 = 차림 탓 · 여닫이 무관)
+  // 여닫이만 → ⌘Z: 이력 그대로
+  // 이력 바탕 = 지금 캔버스(시험 차림이 섹션을 이력 밖에서 넣음 → 바탕 없이 ⌘Z 면 «초기 상태»(섹션 넣기 전)로 돌아가 바이트가 바뀜 = 차림 탓 · 여닫이 무관 · 7ba9f4059 판2 실측)
   await page.evaluate(() => { window.clearHistory?.(); window.pushHistory?.('p75 바탕'); });
-  console.log('P75 tip 바탕', await tipNow());
   const t0 = await snap(page);
   await page.locator(ES).click();
+  await expect(page.locator(ES), '누름 = 열림').toHaveAttribute('aria-pressed', 'true');
   await page.evaluate(() => document.activeElement?.blur?.());
-  await page.waitForTimeout(300);
-  const tc = await snap(page); console.log('P75 tip 여닫이 뒤', tc.tip);
-  expect(tc.tip, '여닫이 = 이력 0(⌘Z 앞)').toBe(t0.tip);
+  expect((await snap(page)).tip, '여닫이 = 이력 0(⌘Z 앞)').toBe(t0.tip);
   await page.keyboard.press('Meta+z');
-  const t1 = await snap(page); console.log('P75 tip ⌘Z 뒤', t1.tip, '· 섹션 남음', t1.bytes.includes('sP75'));
+  const t1 = await snap(page);
+  expect(t1.tip, '⌘Z 뒤 이력 꼭대기 그대로(되돌릴 것 없음)').toBe(t0.tip);
   expect(t1.bytes === t0.bytes, '여닫이 뒤 ⌘Z — 바이트 그대로').toBe(true);
   expect(await page.locator(ES).getAttribute('aria-pressed'), '⌘Z 가 여닫이를 안 되돌림').toBe('true');
   // 진짜 편집(섹션 간격 · commit = pushHistory) → ⌘Z = 그 편집만
