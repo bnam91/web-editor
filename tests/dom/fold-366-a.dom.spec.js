@@ -6,7 +6,9 @@
  * 장면 = check-census 75상태 그대로(같은 블럭 추가식·고르기 길·패널 멈춤)
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const { bootApp, ROOT } = require('./_root-harness.js');
+/* ① f1 켬(통합 줄 27fbc486b · 지디 261209 · 대성 261210): 39 buzz·48 banner = 탭 줄 범위 안(_panel-frame.js COMP_TAB_FAMILY_SEL.f1) → 표준 꼴(깃발 읽어 범위 정함 · 끄면 옛 기대) */
+const F1ON = /COMP_TAB_FAMILY = \{[^}]*\bf1: true/.test(require('fs').readFileSync(require('path').join(ROOT, 'js/props/_panel-frame.js'), 'utf8'));
 
 const ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='currentColor'/></svg>";
 const STATES = [
@@ -118,7 +120,7 @@ const probe = (page) => page.evaluate(() => {
   out.oldTpl = !!document.getElementById('blk-tpl-toggle');
   return out;
 });
-const IN = ['04', '12', '14', '22', '26', '28', '69'], OUT = ['29', '39'];   // ★기대 바뀜(④ F4 깃발 켬 · MERGE-PLAN · 통합 줄 2f8f3f3cc): 22 사각형 = 탭 줄 범위 안 → 표준 접기 토글 생김 = A1·A2 쪽으로(옛 OUT)
+const IN = ['04', '12', '14', '22', '26', '28', '69', ...(F1ON ? ['39'] : [])], OUT = ['29', ...(F1ON ? [] : ['39'])];   // ★① f1 켬 = 39 buzz 범위 안(접기 토글 생김 = A1·A2 쪽 · 탐침 zz-f1probe 끔 판 = 토글 0 · 켬 판 = position·stroke·appearance·effects 토글)   // ★기대 바뀜(④ F4 깃발 켬 · MERGE-PLAN · 통합 줄 2f8f3f3cc): 22 사각형 = 탭 줄 범위 안 → 표준 접기 토글 생김 = A1·A2 쪽으로(옛 OUT)
 const pickStates = (ids) => STATES.filter(([nn]) => ids.includes(nn));
 test('A1·A2 범위 안 — appearance·effects 머리 접기 토글(처음 펼침) · Template 토글(처음 접힘) · 옛 ＋ 0', async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 1500, height: 1100 }); await bootApp(page);

@@ -122,7 +122,8 @@ test('P6 프레임 28 — ⑤ 정렬 6(row inner · «안의 블럭 기준») �
   await expect(row, '★Position 정렬 줄 = inner').toHaveCount(1);
   expect(await row.evaluate((r) => `${r.getAttribute('title') || ''} ${r.getAttribute('aria-label') || ''} ${[...r.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label')).join(' ')}`), '★«안의 블럭 기준»').toMatch(/안의 블럭 기준/);
   expect(await row.locator('[data-float-align]').count(), '★정렬 6').toBe(6);
-  await expect(pos(page).locator('[data-align-text-chain]'), '★사슬 하나 · 켬').toHaveAttribute('aria-pressed', 'true');
+  /* 통합 줄 ① merge(0abc24218 · S0 liveXY six) 뒤: 섹션 바로 아래 프레임 = Position 에 flow 줄도 제 사슬(탐침 zz-f1probe2 · f1 켬/끔 같음) → «inner 줄» 사슬 하나 · 켬 */
+  await expect(pos(page).locator('[data-float-align-row="inner"] [data-align-text-chain]'), '★inner 줄 사슬 하나 · 켬').toHaveAttribute('aria-pressed', 'true');
   await row.locator('[data-float-align="r"]').click();
   await expect.poll(() => snap(page), { message: '★inner r = ss-align-right 와 같은 결과' }).toBe(want);
   await expect.poll(() => textAlignOf(page, 'c7in'), { message: '★사슬 켬 = 안 글 블럭 글자 정렬 right' }).toBe('right');
