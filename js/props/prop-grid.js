@@ -4121,8 +4121,8 @@ function _grdRefreshSummary(block, addr, host = null) {
  * ★칸마다 data-scope(공백 목록) → 대상이 목록에 없으면 «흐림 + 까닭»(disabled · aria-disabled · title 한 줄 · 숨김 0 — 현빈 11848·358·12108 · 대성 판정 12-09)
  *   절 안 칸이 전부 못 받으면 절째 흐림(aria-disabled · Q4 판정). 표식 없는 칸 = 가장 가까운 표식 → 없으면 절 기본(content = cell · 그 밖 = block).
  *   옛 표식 이름은 그대로 읽음(줄 html 은 버블·챗이 빌려 써 바이트 무변): line → cell · col → block col · row → row.
- * ★대상은 블럭별 WeakMap(메모리 · 저장 0) — 다시 그려도 유지 · 명시 null 재선택·추론 바뀜(블럭↔칸)이면 풀림. */
-const _grdScopeFilter = new WeakMap();
+ * ★대상은 블럭 id 별 Map(메모리 · 저장 0 · 1-9) — 다시 그려도 유지 · 명시 null 재선택·추론 바뀜(블럭↔칸)이면 풀림. */
+const _grdScopeFilter = new Map();   // ★② 1-9 — 열쇠 = block.id(⌘Z 가 노드를 갈아 끼워도 대상 되찾음 · 옛 WeakMap(노드))
 const _GRD_SCOPE_MAP = { line: ['cell'], col: ['block', 'col'], row: ['row'] };
 const _GRD_TARGET_NAME = { block: '그리드 블럭', all: '모든 칸', row: '행', col: '열', cell: '칸' };
 /** html 이 있을 때만 스코프 표식 래퍼로 싼다(빈 문자열은 빈 문자열 — 틀이 빈 절을 숨긴다). */
@@ -4157,7 +4157,7 @@ function _grdApplyTarget(target) {
 }
 function _grdWireTarget(block, inferred) {
   document.getElementById('grd-target')?.addEventListener('change', (e) => {
-    _grdScopeFilter.set(block, { scope: e.target.value, at: inferred });
+    _grdScopeFilter.set(block.id, { scope: e.target.value, at: inferred });
     showGridProperties(block);
   });
 }
@@ -4231,16 +4231,16 @@ export function showGridProperties(block, addrArg) {
    *   칩을 누르면 그 스코프 줄·절만 남기고 나머지를 숨긴다(그리드 패널 안 임시 · 저장 안 함 · 같은 칩 다시 누르면 풀림).
    *   ⛔칸 추가/삭제 손잡이는 패널에 없다(캔버스 전용 · 현빈 정정). 열/행 «개별» 고르기도 없다(모델에 없다).
    *   글줄 칩은 캔버스에서 칸/줄을 고른 뒤에만 — 아니면 disabled + 까닭은 title(R5: 「누르면」 지시는 prop-hint 로 안 낸다). */
-  if (addrArg === null) _grdScopeFilter.delete(block);
+  if (addrArg === null) _grdScopeFilter.delete(block.id);
   const _lineOk = !!(_anyHit || _nestHit);
   const _tAt = _curAddr && Number.isInteger(_curAddr.r) && Number.isInteger(_curAddr.c) ? _curAddr : null;   // ② 대상 row·col·cell = 고른 칸 기준
   const _tOpts = [['block', '그리드 블럭'], ['all', '모든 칸']].concat(_lineOk && _tAt ? [['row', `Row ${window.gridRowLabel?.(_tAt.r) ?? _tAt.r + 1}`], ['col', `Column ${window.gridColLabel?.(_tAt.c) ?? _tAt.c + 1}`], ['cell', `칸 ${_grdA1(_tAt.r, _tAt.c)}`]] : []);
   const _scopeOk = Object.fromEntries(_tOpts.map(([v]) => [v, true]));
   const _inferred = _lineOk && _tAt ? 'cell' : 'block';
   /* 필터는 «건 때의 추론 스코프»와 함께 기억한다 — 고른 것이 바뀌어 추론이 달라지면(블록 필터 중 글줄 클릭 등) 필터를 푼다. */
-  const _fs = _grdScopeFilter.get(block) || null;
+  const _fs = _grdScopeFilter.get(block.id) || null;
   let _filter = _fs && _fs.at === _inferred && _scopeOk[_fs.scope] ? _fs.scope : null;
-  if (_fs && !_filter) _grdScopeFilter.delete(block);
+  if (_fs && !_filter) _grdScopeFilter.delete(block.id);
   const _target = _filter || _inferred;   // ② 늘 한 대상(옛 «필터 없음» 0)
   _grdTgtNow = { t: _target, at: _tAt };   // ★② U5 — 배선(위아래 패딩)이 읽음
   const _blk = !_anyHit || _target === 'block';   // ② 칸 고른 채 대상 = 블럭 → 블럭 몫 절(블럭 배경·블럭 넣기·GIF)도 그림
