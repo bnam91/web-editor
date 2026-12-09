@@ -182,7 +182,12 @@ export function frameGridLineRects(host) {
   if (m.outer) out.push({ kind: 'box', x: pl, y: pt, w: gw, h: gh, bw: m.outer.w, color: m.outer.color, style: m.outer.style, sides: m.outer.sides });
   return out;
 }
-const _ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((es) => { for (const e of es) { const h = isFrameGridHost(e.target) ? e.target : e.target.parentElement; if (isFrameGridHost(h)) _linesSoon(h); } }) : null;
+const _ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((es) => { for (const e of es) { if (!e.target.isConnected) { _roDrop(e.target); continue; } const h = isFrameGridHost(e.target) ? e.target : e.target.parentElement; if (isFrameGridHost(h)) _linesSoon(h); } }) : null;
+/* ⑦ r1 L5(지디) — 관찰한 것 명부 · 떨어진 호스트·칸(⌘Z·⌘⇧Z rebindAll 이 캔버스를 새 노드로 세움 · 지운 그리드)은 놓는다(떨어진 DOM 을 쥐지 않게) */
+const _roSeen = new Set();
+function _roWatch(el) { if (_ro && !_roSeen.has(el)) { _ro.observe(el); _roSeen.add(el); } }
+function _roDrop(el) { if (_ro && _roSeen.delete(el)) _ro.unobserve(el); }
+function _roSweep() { for (const el of [..._roSeen]) if (!el.isConnected) _roDrop(el); }
 const _soon = new Set(); let _soonRaf = 0;
 function _linesSoon(h) { _soon.add(h); if (!_soonRaf) _soonRaf = requestAnimationFrame(() => { _soonRaf = 0; const a = [..._soon]; _soon.clear(); a.forEach((x) => x.isConnected && frameGridLinesSync(x, true)); }); }
 /** 층을 모델대로 «정확히 하나» 그린다(선 없으면 층 0). fromRo = 크기 바뀜에서 왔다(관찰 다시 안 건다). */
@@ -190,7 +195,7 @@ export function frameGridLinesSync(host, fromRo) {
   if (!isFrameGridHost(host)) return;
   const layers = [...host.children].filter(isGridLinesLayer);
   const rects = frameGridLineRects(host);
-  if (!readFrameGridLines(host)) { layers.forEach((l) => l.remove()); if (_ro) { _ro.unobserve(host); [...host.children].forEach((k) => _ro.unobserve(k)); } return; }
+  if (!readFrameGridLines(host)) { layers.forEach((l) => l.remove()); _roDrop(host); [...host.children].forEach(_roDrop); return; }
   let L = layers[0]; layers.slice(1).forEach((l) => l.remove());
   if (!L) { L = document.createElement('div'); L.className = 'fg-lines'; L.setAttribute('aria-hidden', 'true'); L.contentEditable = 'false'; host.appendChild(L); }
   L.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;'; // 선 조각마다 none — .frame-block.selected * { auto } 가 상속을 깨고 칸을 덮는다(NEWGRID-CELL-SELECT-LOST-01)
@@ -198,7 +203,7 @@ export function frameGridLinesSync(host, fromRo) {
     ? `<i style="position:absolute;pointer-events:none;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background:${r.color};"></i>`
     : `<i style="position:absolute;pointer-events:none;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;box-sizing:border-box;border-style:${r.style};border-color:${r.color};border-width:${r.sides.map((s) => (s ? r.bw : 0) + 'px').join(' ')};"></i>`).join('');
   if (L.innerHTML !== html) L.innerHTML = html;
-  if (_ro && !fromRo) { _ro.observe(host); g_cells(host).forEach((k) => _ro.observe(k)); }
+  if (_ro && !fromRo) { _roWatch(host); g_cells(host).forEach(_roWatch); }
 }
 const g_cells = (host) => [...host.children].filter(isFrameGridCell);
 /* 붙여넣기·템플릿·⌘D·MCP 등 «그리드가 새로 들어오는» 모든 입구 — 모델(data-grid-lines)은 실려 오고 층은 안 실려 온다(파생) ⇒ 들어온 호스트를 한 자리에서 다시 그린다 */
@@ -218,7 +223,7 @@ export function frameGridHtmlSansLines(el) {
   if (!el.querySelector('.fg-lines')) return el.outerHTML;
   const c = el.cloneNode(true); c.querySelectorAll('.fg-lines').forEach((x) => { if (isGridLinesLayer(x)) x.remove(); }); return c.outerHTML;
 }
-export function frameGridLinesSyncAll(root) { (root || document).querySelectorAll('.frame-block[data-layout="grid"]').forEach((h) => { if (h.dataset.gridLines || h.querySelector(':scope > .fg-lines')) frameGridLinesSync(h); }); }
+export function frameGridLinesSyncAll(root) { _roSweep(); (root || document).querySelectorAll('.frame-block[data-layout="grid"]').forEach((h) => { if (h.dataset.gridLines || h.querySelector(':scope > .fg-lines')) frameGridLinesSync(h); }); }
 
 /** 합친 칸 목록을 검사해 «쓸 수 있는 것만» 돌려준다 — 범위 밖은 자르고, 1×1·겹침은 버린다(옛 gridMerges 와 같은 규칙). */
 function _cleanMerges(merges, R, C) {
