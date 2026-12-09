@@ -139,12 +139,14 @@ test('T1v 132 ⑧ⓑ 아이콘텍스트 세로 쌓기 + 아이콘 align-self:cen
     return { dir: b.dataset.itbDir ?? null, icon: side(ic), text: side(tx), ta: getComputedStyle(tx).textAlign, iconAS: ic.style.alignSelf, textAS: tx.style.alignSelf,
       ov: !!b.closest('[data-overlay-block="true"]') || b.dataset.overlayBlock === 'true' };
   });
-  const g0 = await g();
+  /* ★자 고침(pos Intel: 첫 그림이 덜 멈춘 채 «앞»을 읽어 글 상자 x 99→95 · ⌘Z 10px 헛빨강) — 두 틀 연달아 같은 값이 될 때까지 기다린 뒤 읽음(c7b-ial-undo settled 꼴 · 고정 sleep 0) */
+  const settled = async () => { let prev = null; await expect.poll(async () => { const s = JSON.stringify(await g()); const same = prev === s; prev = s; return same; }, { intervals: [50, 50, 100, 100, 200] }).toBe(true); return JSON.parse(prev); };
+  const g0 = await settled();
   expect([g0.dir, g0.iconAS, g0.textAS], '[전제] 세로 쌓기 · 아이콘 인라인 align-self center · 글 인라인 align-self 없음').toEqual(['v', 'center', '']);
   const on = (s, k) => (k === 'l' ? Math.abs(s.fl) <= 1 : k === 'r' ? Math.abs(s.fr) <= 1 : Math.abs(s.fl - s.fr) <= 2);
   let first = true;
   for (const k of ['r', 'c', 'l']) {
-    const a = await g();
+    const a = await settled();   // ★자 고침: 누르기 «앞» = 멈춘 값
     await expect(flowBtn(page, k), `[전제] 정렬 ${k} 산 단추`).toBeEnabled();
     await flowBtn(page, k).click();
     await expect.poll(async () => { const s = await g(); return { ov: s.ov, icon: on(s.icon, k), text: on(s.text, k), ta: TA[k].includes(s.ta), textAS: s.textAS, icon_: s.icon, text_: s.text }; },
