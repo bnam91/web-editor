@@ -2960,7 +2960,7 @@ function _grdStrokePresetHtml(bd, block) {
   const cur = _grdStrokePresetOf(bd, gridBlockOutline(block)), noV = !(Number(bd.nCols) > 1);
   const btn = ([k, ko, tip]) => `<button type="button" class="prop-type-btn${cur === k ? ' active' : ''}" data-stroke-preset="${k}" aria-pressed="${cur === k}"${k === 'v' && noV ? ' disabled' : ''} title="${k === 'v' && noV ? '1열이라 칸 사이가 없습니다' : tip}">${ko}</button>`;
   return `
-    <div class="prop-row" id="grd-stroke-preset">
+    <div class="prop-row" id="grd-stroke-preset" data-scope="block all">
       <div class="prop-type-group" role="group" aria-label="테두리 미리셋" style="flex:1;min-width:0;margin-bottom:0;">
         ${_GRD_STROKE_PRESETS.map(btn).join('')}
       </div>
