@@ -127,7 +127,7 @@ export function showAssetProperties(ab) {
       .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly')
       .replace('id="asset-img-alpha"', 'id="asset-img-alpha" disabled aria-disabled="true" title="그림 투명도는 Appearance Opacity 로 고쳐요"') })
     .replace('aria-label="칠 지우기" title="칠 지우기"', 'aria-label="이미지 제거" title="이미지 제거"')
-    .replace(/<button type="button" class="prop-icon-btn ui-fill-btn" id="asset-img-fill-eye"[\s\S]*?<\/button>/, (b) => `<span title="이미지 숨기기는 다음 판" style="display:inline-flex">${b.replace(' aria-disabled="true"', ' disabled aria-disabled="true"')}</span>`);   // QA34 3-2(지디 확정) — 눈 = 눌리는데 안 먹는 칸 금지 → disabled(.prop-icon-btn:disabled 흐림) + 감싸개 title(C34 · 막힌 단추 위 호버도 까닭) · 기능 바뀜 0
+    .replace(/<button type="button" class="prop-icon-btn ui-fill-btn" id="asset-img-fill-eye"[\s\S]*?<\/button>/, (b) => `<span title="이미지 숨기기는 다음 판" style="display:inline-flex">${b.replace(' aria-disabled="true"', ' aria-disabled="true" style="opacity:var(--ui-disabled-opacity)"')}</span>`);   // QA34 3-2(지디 확정) — 눈 = 눌리는데 안 먹는 칸 금지 → aria-disabled(⛔disabled = 맥 따라 호버 title 안 뜸 · C34·281 F2) + 흐림 토큰 + 감싸개 title · 누름 = 아래 처리기 첫 줄 가드
   const bgSection = `
       <!-- ★207행 BLOCK-CONVERT ⓐ(지디 Q1 = 가) — 칠 종류: 이미지(지금 = 에셋) · 단색 = 사각형으로 바꿈(그림은 사각형 이미지 칠로 · 확인창 없이 · ⌘Z 한 칸) -->
       ${fillOn || hasImage ? `<!-- A7(지디 261129 · g1#25) — 칠 있을 때만(«칠 없음»과 같이 서지 않게 · 화면만) · 그림이 있으면 그림이 곧 칠(이미지 → 단색 바꿈 207 길 유지) -->
@@ -599,6 +599,7 @@ export function showAssetProperties(ab) {
     imgSw?.addEventListener('click', () => window.triggerAssetUpload(ab));
     imgSw?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.triggerAssetUpload(ab); } });
     document.getElementById('asset-img-fill-remove')?.addEventListener('click', () => window.clearAssetImage(ab));
+    document.getElementById('asset-img-fill-eye')?.addEventListener('click', (e) => { if (e.currentTarget.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; } });   // QA34 3-2 — 막힌 눈 = 첫 줄 가드(눌러도 바뀜 0 · 숨기기가 생기면 이 줄 아래에)
     if (isVideo) wireVideoTrim(ab);
   }
 
