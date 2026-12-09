@@ -27,7 +27,7 @@ export const SECTION_ORDER_EXCEPT = Object.freeze({
   text: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '현빈 261120(재설계 v5 · Q21 텍스트만) — 가로 정렬(Layout)이 Size 위' }),
   frame: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '366 L(탑 판정 ㉡ · ④ · 표준절 live 58224a7 상태 28) — 프레임 Layout 묶음 = Alignment(layout) → Dimensions(size) · prop-frame panel(옛 lead 와 같은 차례)' }),
   itext: Object.freeze({ before: Object.freeze([Object.freeze(['padding', 'layout'])]), why: '366 T(탑 정함 · 8910 표준 덤프) — 아이콘텍스트 Layout 묶음 = Dimensions → Padding → 고유 줄(방향·아이콘 Y·간격) · 범위 옵트인(itext+std)에서만 부름' }),
-  liner: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), stdKeep: true, why: '132 지디(미카사 · 라이너 Design = position·size·padding·stroke·typography·fill) — 정본 v1.2 차례(… Layout → Fill → Stroke → Appearance → Typography …) 그대로 · 표준 +std 의 typography→fill 앞 옮김 안 함(덧붙는 Curve·Stroke 절 = placeTextPanelSection 이 같은 표로 끼움) · 텍스트와 같은 Layout 위' }),
+  liner: Object.freeze({ before: Object.freeze([Object.freeze(['layout', 'size'])]), why: '★정정(지디 261209 · 현빈 11972/11977 «Typography 만 Fill 위로» · 8910 live 13) — 라이너 = Position › Layout › Typography › Fill › Stroke › Appearance › Effects = 텍스트와 같은 표 + 표준 +std(typography→fill 앞) · 옛 132 stdKeep(정본 v1.2 그대로) 걷음 · 덧붙는 Curve·Stroke 절 = placeTextPanelSection 이 그려진 판 data-order 로 끼움' }),
   page: Object.freeze({ before: Object.freeze([Object.freeze(['special', 'export'])]), why: '현빈 16:42 ⑧ 섹션 Export 와 같은 자리 = 레이아웃 가이드 아래' }),   // 탑 261126 공용 물음 ⑧ 답 OK(이 한 줄만 · W4 손)
 });
 /** 그 패널의 절 순서 — 예외가 없으면 SECTION_ORDER 그대로. */
@@ -35,7 +35,6 @@ export const SECTION_ORDER_EXCEPT = Object.freeze({
 const STD_ORDER_BEFORE = Object.freeze([Object.freeze(['typography', 'fill'])]);
 export function sectionOrderFor(panel) {
   const m = /^(.*?)\+?std$/.exec(panel || '');
-  if (m && SECTION_ORDER_EXCEPT[m[1]]?.stdKeep) return sectionOrderFor(m[1]);   // 132 — 라이너 = +std 라도 정본 차례
   if (m) { const o = [...sectionOrderFor(m[1])]; for (const [k, at] of STD_ORDER_BEFORE) { o.splice(o.indexOf(k), 1); o.splice(o.indexOf(at), 0, k); } return Object.freeze(o); }
   const x = panel ? SECTION_ORDER_EXCEPT[panel] : null;
   if (!x) return SECTION_ORDER;

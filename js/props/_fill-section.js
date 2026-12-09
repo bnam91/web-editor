@@ -87,10 +87,11 @@ export function wireFillSection({ prefix, adapter }) {
   const eye = document.getElementById(`${prefix}-eye`);
   const eyeLive = !!eye && eye.getAttribute('aria-disabled') !== 'true' && typeof adapter.hide === 'function';
   if (rm?.getAttribute('aria-disabled') !== 'true') rm?.addEventListener('click', () => { if (eyeLive && eye.getAttribute('aria-pressed') === 'true') adapter.hide(false); adapter.none(); adapter.commit?.(); });
+  if (eyeLive) eye.title = eye.getAttribute('aria-label');   // ★134(실앱채점2) — 산 눈 툴팁 = 이름(숨기기/보이기 · 막힌 눈은 까닭 title 그대로) · 블럭마다 같게
   if (eyeLive) eye.addEventListener('click', () => {
     const on = eye.getAttribute('aria-pressed') !== 'true';
     adapter.hide(on);
-    eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', on ? '보이기' : '숨기기'); eye.innerHTML = on ? EYE_OFF : EYE;
+    eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', on ? '보이기' : '숨기기'); eye.title = eye.getAttribute('aria-label'); eye.innerHTML = on ? EYE_OFF : EYE;
     const lay = eye.closest('.ui-fill-layer'); if (on) lay?.setAttribute('data-hidden', '1'); else lay?.removeAttribute('data-hidden');
     adapter.commit?.();
   });

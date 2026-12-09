@@ -327,7 +327,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
       sec('special', _bubble, { title: 'Bubble', id: 'txt-bubble-section' }),
       sec('gif', _anim, { id: 'txt-anim-section', ...(_anim ? { fold: 'closed' } : {}) }),   // 현빈 12765 Q2 — Export → 표준 GIF 절(시안 gif_v1.3 · 첫 접힘 · id·배선 그대로 · 단추 없는 글 = 빈 절 그대로)   /* ★120+333 — Export 절(id 그대로) · 몸 = 전폭 GIF 단추 · 절 순서 정본 v1.2 맨 끝 */
     ],
-    panel: isLiner ? 'liner' : std366 ? (isIconText ? 'itext+std' : 'text+std') : 'text',   // ★132(지디) — 라이너 = 정본 v1.2 차례(_section-spec liner · stdKeep)
+    panel: isLiner ? 'liner' : std366 ? (isIconText ? 'itext+std' : 'text+std') : 'text',   // ★132·134(지디 정정) — 라이너 = 텍스트와 같은 표준 차례(_section-spec liner · Typography 가 Fill 위)
       // 366 T — 표준 절 순서(typography 가 fill 앞 · _section-spec sectionOrderFor 꼬리 std)   /* _section-spec SECTION_ORDER_EXCEPT.text — Layout(가로 정렬)이 Size 위(재설계 1차 ④) */
   };
 }
