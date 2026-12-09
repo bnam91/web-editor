@@ -1081,7 +1081,26 @@ function _onPanelBubble(e) {
   const seq = window.getHistoryTip?.()?.seq;
   if (seq != null && seq !== b.seq && !window.restampHistoryTop?.(seq)) window.pushHistory?.('그리드 칸 일괄');
 }
+/* 미카사 79(C8b ⓑ 뒤 · 지디 판 = 새 그리드 쪽) — ⌘Z 뒤 새 그리드 칸·호스트 고름이 풀리던 것: history.js 고름 찍기는 블럭 목록(CANVAS_SEL_BLOCKS · .frame-block 없음)만 봐 칸·호스트는 안 찍혔다
+   ⇒ history.js 확장 문 두 개(탑 요청 · 블럭 고름 0 일 때만 부름)에 칸·호스트 고름(+ 여러 칸 PICK id)을 담고 되살림 · 꼴 = { blockIds:[id] } 그대로(C8b ⓑ 차례·live 판정·stampTopSelection 이 같이 씀) */
+const _selExtraOk = (f) => !!f && (isFrameGridCell(f) || isFrameGridHost(f));
+function _captureSelectionExtra() {
+  const f = window._activeFrame;
+  if (!_selExtraOk(f) || !f.classList.contains('selected') || !f.id || f.querySelector('.selected')) return null;
+  const picks = isFrameGridCell(f) ? [...f.parentElement.querySelectorAll(':scope > .' + PICK)].map((k) => k.id).filter(Boolean) : [];
+  return picks.length > 1 ? { blockIds: [f.id], fgPicks: picks } : { blockIds: [f.id] };
+}
+function _restoreSelectionExtra(el, src) {
+  if (!_selExtraOk(el)) return false;
+  const sec = el.closest('.section-block'); if (sec) { sec.classList.add('selected'); window.syncLayerActive?.(sec); }   // 손 고름 꼴(prop-frame.js 블럭 배경 끄기 뒤 호스트 고름과 같은 줄)
+  el.classList.add('selected'); window._activeFrame = el; window.highlightBlock?.(el, el._layerItem);
+  (src?.fgPicks || []).forEach((id) => { const k = document.getElementById(id); if (k && k.parentElement === el.parentElement) k.classList.add(PICK); });
+  _rangeRectSync();
+  window.showFrameProperties?.(el); window.showFrameHandles?.(el);
+  return true;
+}
 if (typeof window !== 'undefined') {
+  window.captureSelectionExtra = _captureSelectionExtra; window.restoreSelectionExtra = _restoreSelectionExtra;
   for (const t of ['pointerdown', 'mousedown', 'click']) window.addEventListener(t, _onCellPickPress, true);
   for (const t of ['pointerdown', 'mousedown']) window.addEventListener(t, _onRangePress, true);
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && _picks().length) { _picks().forEach((k) => k.classList.remove(PICK)); _rangeRectSync(); } }, true);   // 106 X1c Esc = 범위 풂
