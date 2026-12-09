@@ -2296,6 +2296,7 @@ window.insertBeforeBottomGap      = insertBeforeBottomGap;
 window.insertAfterSelected        = insertAfterSelected;
 window.frameSelectedAsObject      = frameSelectedAsObject;
 window.insertAfterSelectedAsSibling = insertAfterSelectedAsSibling;
+window.keepFlowAlign = keepFlowAlign;   // canvas-block renderCanvas 가 부름(import 줄 무변)
 window.settleRowInFreeFrame       = settleRowInFreeFrame;
 window.effectiveSectionPadX       = effectiveSectionPadX;
 window.framePadXData              = framePadXData;
