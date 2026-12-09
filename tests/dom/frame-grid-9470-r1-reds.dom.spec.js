@@ -333,3 +333,54 @@ test('BL2 패딩 제외 에셋 줄였다가 자석으로 꽉 참(≥860)에 맞�
   expect({ calc: /calc\(/.test(b2.w), ml: b2.ml, mr: b2.mr }, `BL2 꽉 참 = 폭 calc(…) · 음수 margin(받음 ${JSON.stringify(b2)})`).toEqual({ calc: true, ml: b0.ml, mr: b0.mr });
   expect(errs).toEqual([]);
 });
+
+/* BL3·BL4(지디 BL2 꼴 OK · 대성 261210 · 바탕 = 네갭 머리 3a81c34d2 초록 기대): 최대폭 끌기 = 풀블리드 세트 복원 · padX 출처만 쥔 때 음수 margin 짝 · 최대폭 밑 손 0
+   BL3 패딩 제외 에셋 = 꽉 참(오른 변 바깥으로 +40) 끌어 놓음 → 폭 style·음수 margin = 쥐기 전과 같음
+   BL4 [대조] 패딩 제외 아닌 에셋 = 꽉 참 끌어 놓음 → 옛 그대로(폭 style '' · margin 손 0 '') */
+async function blSetup(page, padOn) {
+  const s = await page.evaluate(async () => {
+    const c = document.getElementById('canvas'), sec = c.querySelector('.section-block'); window.deselectAll(); window.selectSection(sec); window._activeFrame = null;
+    const b = new Set(c.querySelectorAll('.frame-block')); await window.addFrameBlock(); const f = [...c.querySelectorAll('.frame-block')].find((e) => !b.has(e)); f.id = f.id || 'bl3f';
+    f.style.paddingLeft = '24px'; f.style.paddingRight = '24px'; f.dataset.padX = '24';
+    const before = new Set(f.querySelectorAll('.asset-block')); window.deselectAll(); window.selectSection(sec); window._activeFrame = f; window.addAssetBlock?.();
+    const ab = [...f.querySelectorAll('.asset-block')].find((e) => !before.has(e)); if (!ab) return null; ab.id = ab.id || 'bl3a'; ab.style.height = '160px';
+    window.rebindAll?.({ preserveHistory: true }); window.deselectAll(); window._activeFrame = null; window.clearHistory?.(); window.pushHistory?.();
+    ab.scrollIntoView({ block: 'center', behavior: 'instant' }); return { f: f.id, ab: ab.id };
+  });
+  expect(s, '[차림:stack 프레임(패딩 24) 안 에셋]').toBeTruthy();
+  await settle(page);
+  const look = () => page.evaluate((id) => { const e = document.getElementById(id), f = e.closest('.frame-block'), cs = getComputedStyle(f); return { sw: e.style.width, ml: e.style.marginLeft, mr: e.style.marginRight, padx: e.dataset.usePadx ?? null, w: Math.round(e.getBoundingClientRect().width), fi: Math.round(f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) }; }, s.ab);   // fi = 프레임 안쪽 폭(꽉 참 견줌 · 화면 px 문턱 숫자 0)
+  const neg = (b) => parseFloat(b.ml) < 0 && parseFloat(b.mr) < 0;
+  for (let i = 0; i < 3 && !(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.ab)); i++) { const p = await ctr(page, s.ab); await page.mouse.click(p.x, p.y); await frames2(page); }
+  expect(await page.evaluate((id) => document.getElementById(id).classList.contains('selected'), s.ab), '[차림:에셋 고름]').toBe(true);
+  const tried = [await look()];
+  for (let i = 0; i < 2 && neg(tried[tried.length - 1]) !== padOn; i++) {   // 에셋 «패딩 제외» 토글 진짜 클릭(원하는 쪽 = 음수 margin 있음/없음 설 때까지)
+    const sw = page.locator('#panel-right label:has(#asset-padx-toggle)').first(); await sw.scrollIntoViewIfNeeded(); const r = await sw.boundingBox();
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await frames2(page); tried.push(await look());
+  }
+  const b0 = tried[tried.length - 1];
+  expect(neg(b0), `[차림:패딩 제외 ${padOn ? '켬 = 음수 margin' : '끔 = 음수 margin 0'} · 자취 ${JSON.stringify(tried)}]`).toBe(padOn);
+  return { s, look, b0 };
+}
+async function dragFull(page, s) {   // se 손잡이 → 오른 바깥 +200(꽉 참 ≥860 · 폭 상한 860 에서 멈춤 · BL4 첫 판 748→788 = 덜 끎) · 놓음
+  const h = await page.evaluate(() => { const e = document.querySelector('#ss-handles-overlay .asset-overlay-handle.se'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  expect(h, '[차림:에셋 코너 손잡이 se]').toBeTruthy();
+  await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + 100, h.y, { steps: 6 }); await page.mouse.move(h.x + 200, h.y, { steps: 6 }); await page.mouse.up(); await frames2(page);
+}
+test('BL3 패딩 제외 에셋 꽉 참 끌어 놓음 = 폭 style·음수 margin 쥐기 전과 같음', async ({ page }) => {
+  const errs = await boot(page);
+  const { s, look, b0 } = await blSetup(page, true);
+  await dragFull(page, s);
+  const b1 = await look();
+  expect({ sw: b1.sw, ml: b1.ml, mr: b1.mr }, `BL3 놓은 뒤 = 쥐기 전(${JSON.stringify(b0)} → ${JSON.stringify(b1)})`).toEqual({ sw: b0.sw, ml: b0.ml, mr: b0.mr });
+  expect(errs).toEqual([]);
+});
+test('BL4 [대조] 패딩 제외 아닌 에셋 꽉 참 끌어 놓음 = 옛 그대로(폭 style \'\' · margin 손 0)', async ({ page }) => {
+  const errs = await boot(page);
+  const { s, look, b0 } = await blSetup(page, false);
+  await dragFull(page, s);
+  const b1 = await look();
+  expect(b1.w >= b1.fi, `[차림:꽉 참 닿음(프레임 안쪽 폭 ${b1.fi} 이상 · 받음 ${b1.w})]`).toBe(true);
+  expect({ sw: b1.sw, ml: b1.ml, mr: b1.mr }, `BL4 꽉 참 = 폭 '' · margin 손 0(${JSON.stringify(b0)} → ${JSON.stringify(b1)})`).toEqual({ sw: '', ml: b0.ml, mr: b0.mr });
+  expect(errs).toEqual([]);
+});

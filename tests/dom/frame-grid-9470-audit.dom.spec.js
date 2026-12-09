@@ -113,3 +113,37 @@ test('A5 ⑺ 안 고른 그리드 칸 위 지나감 = 그리드 통째(호스트
   expect(h.fill, '★호스트 통째 칠(::after)').toBe(true);
   expect(s.errs).toEqual([]);
 });
+
+/* A6·A6b(대성 261210 · 미카사 줄 5·6a «실클릭 ⌘C/V/X 금지 규칙» 을 갈음하는 헤드리스 근거 · 시험 = 샤샤):
+   머리띠 고른 채 ⌘C·⌘X = 시스템 클립보드 무변 — OS 쓰기 문(electronAPI.clipboardWriteText · editor.js _writeInternalClipboardToOS) · navigator.clipboard.write(Text) 부름 0
+   + 앱 안 클립 상태(window._internalClipboardTime · _internalClipboardText) 누르기 전과 같음 · 양성대조 A6b = 칸 범위(⇧) 고른 채 ⌘C = OS 쓰기 1(p2b R5 꼴 · 엿봄이 산 것) */
+const clipSpy = (page) => page.evaluate(() => {
+  window.__osw = [];
+  const ea = window.electronAPI || {};
+  window.electronAPI = new Proxy(ea, { get: (t, k) => (k === 'clipboardWriteText' ? (x) => { window.__osw.push(['electronAPI', String(x).length]); return Promise.resolve({ ok: true }); } : t[k]) });
+  if (navigator.clipboard) for (const k of ['writeText', 'write']) { const o = navigator.clipboard[k]?.bind(navigator.clipboard); try { Object.defineProperty(navigator.clipboard, k, { configurable: true, value: (...a) => { window.__osw.push(['navigator.' + k, 1]); return o ? o(...a).catch(() => null) : Promise.resolve(); } }); } catch (_) { /* 못 덮으면 electronAPI 만 */ } }
+});
+const clipState = (page) => page.evaluate(() => ({ t: window._internalClipboardTime ?? null, text: window._internalClipboardText ?? null }));
+test('A6 머리띠 고른 채 ⌘C·⌘X = 시스템 클립보드 무변(OS 쓰기 0) · 앱 안 클립 상태 무변', async ({ page }) => {
+  const s = await scene(page);
+  await hostThenBand(page, s);
+  await clipSpy(page);
+  const st0 = await clipState(page);
+  await page.keyboard.press('Meta+c'); await frames2(page);
+  await page.keyboard.press('Meta+x'); await frames2(page);
+  expect({ os: await page.evaluate(() => window.__osw), st: await clipState(page), grids: await grids(page) }, 'A6 머리띠 ⌘C·⌘X = OS 쓰기 0 · 앱 안 클립 그대로 · 그리드 그대로').toEqual({ os: [], st: st0, grids: 1 });
+  expect(s.errs).toEqual([]);
+});
+test('A6b [양성대조] 칸 범위(⇧) 고른 채 ⌘C = OS 쓰기 1(엿봄 산 것)', async ({ page }) => {
+  const s = await scene(page);
+  const ctr = (id) => page.evaluate((id) => { const b = document.getElementById(id).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height - 8 }; }, id);
+  const cells = await page.evaluate((h) => [...document.getElementById(h).children].filter((k) => window.isFrameGridCell(k)).map((k) => k.id), s.host);
+  const p0 = await ctr(cells[0]); await page.mouse.click(p0.x, p0.y); await frames2(page);   // 첫 클릭 = 호스트
+  await page.mouse.click(p0.x, p0.y); await frames2(page);                                   // 둘째 = 칸
+  const p1 = await ctr(cells[1]); await page.keyboard.down('Shift'); await page.mouse.click(p1.x, p1.y); await page.keyboard.up('Shift'); await frames2(page);
+  expect(await page.evaluate((h) => document.getElementById(h).querySelectorAll(':scope > .fg-cell-selected').length, s.host), '[전제] 칸 범위 둘').toBe(2);
+  await clipSpy(page);
+  await page.keyboard.press('Meta+c'); await frames2(page);
+  await expect.poll(() => page.evaluate(() => window.__osw.length), { message: 'A6b 칸 범위 ⌘C = OS 쓰기 1', timeout: 3000 }).toBe(1);
+  expect(s.errs).toEqual([]);
+});

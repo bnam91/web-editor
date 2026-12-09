@@ -93,19 +93,20 @@ test('S3 창 1440×700 · 그리드 아래 끝 = 하단 툴바 근처 · 행 [+]
     const sc = h.closest('#canvas-wrap, .canvas-wrap') || document.scrollingElement; const want = h.getBoundingClientRect().bottom - (t.top + 6); sc.scrollTop += want;   // 호스트 아래 끝 = 툴바 위 끝 + 6
     const b = h.getBoundingClientRect(); return { hb: Math.round(b.bottom), tt: Math.round(t.top), tb: Math.round(t.bottom) }; }, host);
   await settle(page);
-  expect(Math.abs(near.hb - near.tt) <= 40, `[전제] 호스트 아래 끝이 툴바 근처 ${JSON.stringify(near)}`).toBe(true);
+  expect(Math.abs(near.hb - near.tt) <= near.tb - near.tt, `[전제] 호스트 아래 끝이 툴바 근처(툴바 높이 안 · 화면 px 절댓값 0 · UNIT9 #6 Z3 상대 판정) ${JSON.stringify(near)}`).toBe(true);
   const { r, grew } = await plusCheck(page, host, 'row', '#floating-panel');
   expect({ area: r.area, inHost: r.inHost, hits: r.hits, grew }, `S3 [+] ${JSON.stringify(r.add)} · 툴바 ${JSON.stringify(r.bar)} · 호스트 ${JSON.stringify(r.host)}`).toEqual({ area: 0, inHost: true, hits: true, grew: true });
   expect(errs).toEqual([]);
 });
 test('S3b 호스트 오른쪽 끝 = 오른쪽 패널 근처 · 열 [+] ∩ #panel-right = 0 · 호스트 안쪽 · 진짜 클릭 맞힘', async ({ page }) => {
   const { errs, host } = await gridScene(page, { width: 1440, height: 900 });
-  const near = await page.evaluate(async (host) => { const p = document.getElementById('panel-right').getBoundingClientRect(); let z = 100, b;
-    for (; z <= 300; z += 10) { window.applyZoom?.(z); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); b = document.getElementById(host).getBoundingClientRect(); if (b.right >= p.left - 10) break; }
+  /* UNIT9 #6(dom-screen-px Z3 · 지디 261210): 화면 px 절댓값(±10 · 배율 300) 대신 상대 판정 — 배율 걸음 목록을 돌고 «근처» = 배율 한 걸음이 늘린 폭 안(자·배율 무관) */
+  const near = await page.evaluate(async (host) => { const p = document.getElementById('panel-right').getBoundingClientRect(); const ZS = Array.from({ length: 21 }, (_, k) => k * 10 + 100); let z, b, prevR = null, step = 0;
+    for (z of ZS) { window.applyZoom?.(z); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); b = document.getElementById(host).getBoundingClientRect(); if (prevR !== null) step = b.right - prevR; prevR = b.right; if (b.right >= p.left - step) break; }
     document.getElementById(host).scrollIntoView({ block: 'center', behavior: 'instant' }); b = document.getElementById(host).getBoundingClientRect();
-    return { z, hr: Math.round(b.right), pl: Math.round(p.left) }; }, host);
+    return { z, hr: Math.round(b.right), pl: Math.round(p.left), step: Math.round(step) }; }, host);
   await settle(page);
-  expect(near.hr >= near.pl - 10, `[전제] 호스트 오른쪽 끝이 오른쪽 패널 근처·밑 ${JSON.stringify(near)}`).toBe(true);
+  expect(near.hr >= near.pl - near.step, `[전제] 호스트 오른쪽 끝이 오른쪽 패널 근처·밑(배율 한 걸음 폭 안 · 상대 판정) ${JSON.stringify(near)}`).toBe(true);
   const { r, grew } = await plusCheck(page, host, 'col', '#panel-right');
   expect({ area: r.area, inHost: r.inHost, hits: r.hits, grew }, `S3b [+] ${JSON.stringify(r.add)} · 패널 ${JSON.stringify(r.bar)} · 호스트 ${JSON.stringify(r.host)}`).toEqual({ area: 0, inHost: true, hits: true, grew: true });
   expect(errs).toEqual([]);

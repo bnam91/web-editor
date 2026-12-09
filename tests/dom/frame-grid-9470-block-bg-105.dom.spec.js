@@ -276,6 +276,28 @@ test('BG12 감싼 틀 = 넘친 글 안 자름(clip 끔 · overflow visible)', as
   expect(s.errs).toEqual([]);
 });
 
+/* BG12b(UNIT9 #3·#4 · clip-axis R2·R4 · 지디 261210 · 대성): 감싼 틀(블럭 배경) clip 축 «양쪽» — 패널 Clip content(#ss-clip-toggle) 진짜 클릭
+   켬 = data-clip-content 'true' · computed overflow clip(또는 hidden) · 끔 = 'false'(명시 끔 · 현빈 2026-09-28 끔) · computed overflow visible
+   ⑦ 결정 = 감싼 틀 기본 clip 끔(BG12 · 넘친 글 안 자름) — 끔 쪽이 «있음»이라 R2 끔 칸 = 이 칸 */
+test('BG12b 감싼 틀 Clip content 켬 = overflow clip · 끔 = data-clip-content false · overflow visible(축 양쪽 · 진짜 클릭)', async ({ page }) => {
+  const s = await scene(page); await turnOn(page, s); const g = await wrapperPanel(page, s);
+  const look = () => page.evaluate((wid) => { const w = document.getElementById(wid); return { attr: w.dataset.clipContent ?? null, ov: getComputedStyle(w).overflow }; }, g.wId);
+  const flip = async () => {
+    for (const tab of ['design', 'component']) { if (await page.locator('#panel-right label:has(#ss-clip-toggle)').first().isVisible()) break;
+      const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${tab}"]`); if (await t.count() && !(await t.isDisabled())) { await t.click(); await frames2(page); } }
+    const l = page.locator('#panel-right label:has(#ss-clip-toggle)').first(); expect(await l.isVisible(), '[전제] Clip content 스위치 보임').toBe(true);
+    await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await frames2(page);
+  };
+  const g0 = await look();
+  expect(g0.ov, `[전제] 감싼 틀 기본 = overflow visible(BG12 · ${JSON.stringify(g0)})`).toBe('visible');
+  await flip(); const g1 = await look();
+  expect({ attr: g1.attr, ov: ['clip', 'hidden'].includes(g1.ov) }, `BG12b 켬 = 'true' · overflow clip/hidden(${JSON.stringify(g1)})`).toEqual({ attr: 'true', ov: true });
+  await flip(); const g2 = await look();
+  expect(g2.attr, 'BG12b 끔 = 명시 끔').toBe('false');
+  expect(g2.ov, 'BG12b 끔 = overflow visible').toBe('visible');
+  expect(s.errs).toEqual([]);
+});
+
 /* ── BG13~BG15 리뷰 2차(지디 · 3a05ec7cf) ── 끄기 = frameGridBlockBgOff · 블럭만 꺼냄(ungroupBlock section-drag.js:157 꼴) */
 const PNG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 async function clickOff(page, id = '#ss-grid-bbg-off') { expect(await page.locator(id).count(), `[전제] 끄기 단추 ${id}`).toBe(1);
