@@ -3316,7 +3316,7 @@ function _grdPadExcludeSectionHtml(block) {
     /* ★«흐름 안에 있음»/«섹션 위에 떠 있음» 상태 줄 걷음(현빈 261124 19:22 «없어도 될 듯» · 6-2 disabled + 툴팁과 같은 말) — IAL 단추 = 표준 Position 머리 엔드슬롯(회전 없음 → 슬라이드 막힘) · id grd-float-toggle 무변 */
     positionHead: positionHeadToolsHTML({ prefix: 'grd', ialId: 'grd-float-toggle', ialOn: floating, rotCan: false }),
     position: `<div data-scope="block">
-      ${/* ★② U8 ③ — U3 innerAlign 걷음: C8 overlay-float.js floatPositionRowHTML 이 흐름 안 그리드에 «안의 블럭 기준» 정렬 6 + 사슬을 이미 그림(13703 꼴 = 그 한 벌) · U3 가 둘째 벌(단추 12 · ②시험 d676fc21e) */ ''}${positionSectionHTML({ prefix: 'grd', posEl: block })}
+      ${/* ★② U8 ③ — U3 innerAlign 걷음: C8 overlay-float.js floatPositionRowHTML 이 흐름 안 그리드에 «안의 블럭 기준» 정렬 6 + 사슬을 이미 그림(13703 꼴 = 그 한 벌) · U3 가 둘째 벌(단추 12 · ②시험 d676fc21e) */ ''}${/* ★② U10(지디 S0-5 · 탑 S0 얼림 9776a7846 · grid-block 허용) — 흐름 안 «제 자리 정렬 6»(부모 축 따라 산 셋 · 다른 셋 흐림+까닭) + floatPositionRowHTML 의 «안의 블럭 기준» 6 + 사슬(13703) = 두 벌 · 대상 표식 = 감싼 data-scope «block» */ ''}${positionSectionHTML({ prefix: 'grd', posEl: block, flowAlign6: true })}
     </div>`,
   };
 }
