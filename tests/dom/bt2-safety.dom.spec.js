@@ -255,7 +255,7 @@ test('T6 그리드 패널 — 상태 7가지의 우측 패널 HTML 이 핀과 �
     /* ★기대 바뀜 ⑦(343 GRID-PANEL-PICKER-LABEL-ENDSLOT-01 · 현빈 11612·11762 · 지디 261205 판정 ①) — 접이식 머리 꼴 = 세 칸 [Grid picker · 열 N, 행 M · 엔드슬롯 토글] / [Row height · N행 · 토글]:
        ③ 더함 = 엔드슬롯 토글 단추 둘(옛 머리 = div role=button 이라 컨트롤로 안 셌음 · id 그대로) · ⑤ 빠짐 = 옛 하위 제목 «Grid (N×M) — 칸 수 바꾸기» · «행 높이 (N행)»(값은 머리 줄 글) · 그 밖의 지움/더함은 그대로 거절 */
     /* ★기대 바뀜(현빈 12765 Q2 · 969006274) — 애니 단추 Export → 표준 GIF 절(첫 접힘) ⇒ 그 절 머리 접기 단추 하나 더함(id 없음 · data-fold-for=grd-anim-section) · 단추 #open-anim-btn 은 그대로 · 그 밖의 더함은 그대로 거절 */
-    gif12765: { foldSel: '[data-fold-for="grd-anim-section"]' },
+    gif12765: { foldSel: '[data-fold-for="grd-anim-section"], [data-fold-for="psec-position"], [data-fold-for="psec-size-group"]' },   // + f2 켬(59204886c · 쟝): Design 탭 Position·Layout 절 접기 단추 둘(탭 옮김 뒤 새 절 머리 = 표준 엔드슬롯)
     pick343: { addedIds: ['grd-size-toggle', 'grd-rowh-toggle'], titleGone: ['^Grid \\(\\d+×\\d+\\) — 칸 수 바꾸기$', '^행 높이 \\(\\d+행\\)$'] },
     LABEL_TO: { 'data-ha': '가로 정렬', 'data-va': '세로 정렬',   /* ★기대 바뀜(rpqa g3#1 · 탑 261128) — «가로 정렬 · 모든 열»(80/56)·«세로 정렬 · 블록»(68/56) 라벨 칸 잘림 → 짧은 낱말 · 긴 이름 = 라벨 title */ 'grd-cell-align': '가로 정렬 · 이 칸', 'grd-cell-valign': '세로 정렬 · 이 칸', 'grd-line-align': '가로 정렬 · 이 줄', 'data-nva': '세로 정렬 · 이 열' },
     HINT_GONE: ['^가로×세로 칸 수를 고른다$', '^줄이면 잘린 칸 내용은 사라진다', '^예: 1:1:2', '^행/열 사이 간격', '^격자와 아래 블럭 사이', '^칸 하나만 바꾸려면', '^이 칸에만 적용된다', '^칸과 칸 «사이»', '^자르기 전에는', '^그림 폭이 100%', '^비우면 자동', '행을 열 \\d+개의', '^이 열에 기본값이 걸려'],   // 마지막 = 칸 꾸미기 접기 제목 「· 열 기본값 있음」으로(M4 예산)

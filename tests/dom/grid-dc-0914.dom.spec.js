@@ -80,11 +80,19 @@ async function judge(page, targets = Object.values(T)) {
   for (const t of targets) {
     await target(page, t);
     await openFolds(page);
-    const got = await page.evaluate((sels) => sels.map((s) => {
+    const probe = () => page.evaluate((sels) => sels.map((s) => {
       const el = document.querySelector('#panel-right ' + s); if (!el) return { st: '없음' };
       if (!el.getClientRects().length) return { st: '숨음' };
       return { st: el.disabled ? '흐림' : '산', aria: el.getAttribute('aria-disabled'), title: el.title };
     }), TABLE.map(([s]) => s));
+    const got = await probe();
+    const compTab = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="component"]');   // f2 켬 머리 — 그리드 전용 칸은 Component 탭에 산다: 숨은 칸만 그 탭에서 다시 본다
+    if (got.some((g) => g.st === '숨음') && await compTab.count()) {
+      await compTab.click(); await openFolds(page);
+      const got2 = await probe();
+      got2.forEach((g, i) => { if (got[i].st === '숨음') got[i] = g; });
+      await page.click('#panel-right .prop-panel-tabs [data-rp-tab="design"]');
+    }
     TABLE.forEach(([sel, live], i) => {
       const want = [...live].some((k) => T[k] === t) ? '산' : '흐림', g = got[i];
       if (g.st !== want) bad.push(`${t} ${sel}: ${g.st}(기대 ${want})`);
@@ -417,6 +425,35 @@ test('T14 Position 절 «글자 정렬도 같이» 사슬 = 절마다 하나', a
   expect(await page.locator('#panel-right [data-sec="position"] [data-align-text-chain]').count()).toBe(1);
   expect(errs).toEqual([]);
 });
+
+/* 대성·지디 ② 문 덧 ⑵(37) — T4g 를 «인포그래픽» 블럭에도: 대상 모든 칸·행·열 × Enter·Tab → 칸 배경 + ⌘Z 한 번. 칸 수는 블럭이 정한다 → 기대 칸은 DOM 의 data-r·data-c 로 셈. */
+for (const t of ['all', 'row', 'col']) for (const key of ['Enter', 'Tab']) {
+  test(`T4i 인포그래픽 「${t}」 배경 hex ${key} — 칸 배경 바뀜 · ⌘Z 한 번 = 앞 값`, async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1100 });
+    const errs = await bootApp(page);
+    const sel = await page.evaluate(async () => {
+      const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove());
+      await window.addSection(); window.deselectAll?.(); const sec = c.querySelector('.section-block'); window.selectSection(sec);
+      const before = new Set(sec.querySelectorAll('.grid-block')); window.addInfographicBlock();
+      const g = [...sec.querySelectorAll('.grid-block')].find((x) => !before.has(x)); if (!g) throw new Error('새 grid-block 없음');
+      g.id = 'kG'; g.classList.add('selected'); window.showGridProperties(g, null);
+      const m = window.getGridModel(g); const r = Math.min(1, m.rows.length - 1), cc = Math.min(1, m.cols.length - 1);
+      const addr = { r, c: cc, li: 0 }; window.grdSetActiveLine(g, addr); window.showGridProperties(g, addr);
+      return addr;
+    });
+    await target(page, t);
+    const cellsOf = () => page.evaluate(({ t, sel }) => [...document.querySelectorAll('#kG .grd-cell')].filter((el) => t === 'all' || (t === 'row' ? +el.dataset.r === sel.r : +el.dataset.c === sel.c)).map((el) => `${el.dataset.r},${el.dataset.c}`).sort(), { t, sel });
+    const cells = await cellsOf();
+    expect(cells.length, '[전제] 대상 칸 있음').toBeGreaterThan(0);
+    const before = await canvas(page);
+    const after = await writes(page, `인포그래픽 ${t} hex ${key}`, hexCommit(page, '#FF0000', key), 'bg', cells);
+    expect(cells.map((k) => after[k].bg), '★칸 배경').toEqual(cells.map(() => 'rgb(255, 0, 0)'));
+    await page.evaluate(() => document.activeElement?.blur?.());
+    await page.keyboard.press('Meta+z');
+    await expect.poll(async () => changed(before, await canvas(page), 'bg'), { message: '★⌘Z 한 번 = 앞 값' }).toEqual([]);
+    expect(errs).toEqual([]);
+  });
+}
 
 /* 미카사 ◑ 1-4(지디 판정 · 쟝 가름 = 살림 data-scope="block all") — 대상 «모든 칸» 에서 Stroke 미리셋 단추가 산다 + 누르면 캔버스 칸 테두리가 바뀐다. 지금 흐림이면 빨강. */
 test('T15 대상 = 모든 칸 — Stroke 미리셋 단추가 산다 · 누르면 칸 테두리가 바뀐다', async ({ page }) => {
