@@ -11,7 +11,7 @@ import { sliceBlock } from './_slice-block.js';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const EXPORT = rd('js/io/export-html.js');
-const FN = sliceBlock(EXPORT, 'async function exportHTMLFile() {', 'export-html.js');
+const FN = sliceBlock(EXPORT, 'async function exportHTMLFile(', 'export-html.js');
 
 /* 작은 가짜 DOM — style(순서 있는 이름 목록 + removeProperty) · classList · '[style*="x"]' / '.cls' 고르기만 */
 function el(styles = {}, classes = [], kids = []) {
@@ -42,7 +42,7 @@ function runExportBandStrip(clone) {
   const prefix = page.match(/export const PAD_HINT_VAR_PREFIX = '[^']+';/);
   assert.ok(prefix, '⛔prop-page.js 에서 PAD_HINT_VAR_PREFIX 를 못 떼었다');
   const sweepSrc = prefix[0].replace(/^export /, '') + '\n' +
-    sliceBlock(page, 'export function sweepPadHintVars(root = document) {', 'prop-page.js').replace(/^export /, '');
+    sliceBlock(page, 'export function sweepPadHintVars(', 'prop-page.js').replace(/^export /, '');
   const lines = FN.split('\n').filter((l) => /sweepPadHintVars\(clone\)/.test(l));
   assert.equal(lines.length, 1, `★exportHTMLFile 에 sweepPadHintVars(clone) 줄이 ${lines.length} 개 — 하나여야 한다`);
   new Function('clone', 'document', `${sweepSrc}\n${lines.join('\n')}`)(clone, null);
