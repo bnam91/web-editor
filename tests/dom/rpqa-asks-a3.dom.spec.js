@@ -6,6 +6,7 @@
  *   K5 modal 형태(g3#18) — 이미 맞음(Type 띠 첫 줄 = select #mdl-variant) · 지킴
  */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');
 
@@ -49,6 +50,7 @@ test('A3 K2 mockup 기기 select — 이 블럭 바뀜 · ⌘Z 한 칸', async (
 test('A3 K3 cert 격자 고르기 = Type 띠', async ({ page }) => {
   const errs = await scene(page, "window.addCertBlock();", '#crt-mode');
   if (await page.evaluate(() => document.getElementById('crt-mode').value) !== 'grid') await page.selectOption('#crt-mode', 'grid');
+  await rpTabFor(page, '#crt-grid-picker');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.waitForSelector('#crt-grid-picker');
   expect(await secOf(page, 'crt-grid-picker')).toBe('kind');
   expect(errs, errs.join(' | ')).toEqual([]);

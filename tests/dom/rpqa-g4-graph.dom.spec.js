@@ -25,8 +25,8 @@ for (const t of ['bar-v', 'bar-h', 'line', 'pie', 'radial']) {
   test(`#9 ${t} — 값·카테고리 색 = Selection Colors · Fill = 표준 겹(라벨 색상) + 글 아닌 부위 색`, async ({ page }) => {
     const errs = await boot(page);
     await setType(page, t);
-    expect(await secOf(page, 'grb-xlabel-hex'), '카테고리 색').toBe('selection');
-    expect(await secOf(page, 'grb-vlabel-hex'), '값 색').toBe(t === 'radial' ? null : 'selection');   // 방사형 = 값 색 칸 안 그림(R16)
+    expect(await secOf(page, 'grb-xlabel-hex'), '카테고리 색').toBe('special');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 부위 색 절 키 selection → special(sec(_f6 ? 'special' : 'selection') · 절 이름 «Selection Colors» 그대로)
+    expect(await secOf(page, 'grb-vlabel-hex'), '값 색').toBe(t === 'radial' ? null : 'special');   // 방사형 = 값 색 칸 안 그림(R16)
     expect(await page.evaluate(() => !!document.getElementById('grb-label-hex')?.closest('.prop-section[data-sec="fill"] .ui-fill[data-part="fill"] > .ui-fill-layer')), '라벨 색상 = 표준 겹').toBe(true);
     if (t === 'bar-v' || t === 'bar-h' || t === 'line') expect(await secOf(page, 'grb-bar-hex'), '바/선 색 = Fill 그대로(지디 판정)').toBe('fill');
     expect(errs, errs.join(' | ')).toEqual([]);

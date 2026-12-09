@@ -29,13 +29,14 @@ test('S14 줄 모드 말풍선 — Fill 절에 배경 칸이 보이고 글자색
   await expect.poll(() => page.evaluate((id) => JSON.parse(document.getElementById(id).dataset.lines || '[]').length, id), '[전제] 줄 모드').toBeGreaterThan(1);
   await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock(id); }, id);
   await expect(page.locator('#bubble-bg-hex')).toBeAttached();
-  await rpTabIf(page, 'design');   // ★기대 바뀜(366 C 차례 5 · 13113) — 배경 칸·글자색·글꼴 = Design 절
+  await rpTabIf(page, 'component');   // ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 배경 칸(bubble-bg) = Component special «Bubble» · 글자색·글꼴 = Design 절(아래서 Design 으로)
   const r = await page.evaluate(() => ({ sec: document.getElementById('bubble-bg-hex').closest('.prop-section[data-sec]')?.dataset.sec || '',
     slot: document.getElementById('bubble-bg-hex').closest('.ui-fill-slot')?.dataset.slotKind || '' }));
   console.log('S14', JSON.stringify(r));
-  expect(r.sec, '배경 칸 = Fill 절').toBe('fill');
-  expect(r.slot, 'Fill 슬롯(bubble-bg)').toBe('bubble-bg');
+  expect(r.sec, '배경 칸 = Component Bubble 절').toBe('special');   // ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590)
+  expect(r.slot, 'Fill 슬롯 밖(bubble-bg 칸 = Component Bubble 절 · Fill 부품 슬롯 아님)').toBe('');   // ★기대 바뀜(a7dfa34db «태그·말풍선 배경색 = Component» · 지디 261209 · 13590) — 옛 «Fill 슬롯 bubble-bg»
   expect(await shown(page, '#bubble-bg-hex'), '★줄 모드에도 배경 칸 보임').toBe(true);
+  await rpTabIf(page, 'design');   // ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 글자색·글꼴 칸은 Design 절
   expect(await shown(page, '#txt-color-hex'), '글자색 칸 숨김(줄마다 인라인 값)').toBe(false);
   expect(await shown(page, '#txt-font-picker'), '[지킴] 블럭 글꼴 절 숨김').toBe(false);
   expect(errs, errs.join('\n')).toEqual([]);
@@ -43,8 +44,10 @@ test('S14 줄 모드 말풍선 — Fill 절에 배경 칸이 보이고 글자색
 
 test('S14 [지킴] 줄 없음 말풍선 — 배경 칸 = --bubble-bg', async ({ page }) => {
   const { errs, id } = await open(page);
+  await rpTabIf(page, 'component');   // ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 말풍선 배경 = Component Bubble
   await page.fill('#bubble-bg-hex', '336699'); await page.press('#bubble-bg-hex', 'Enter');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id).style.getPropertyValue('--bubble-bg').trim().toLowerCase(), id)).toBe('#336699');
+  await rpTabIf(page, 'design');   // ★기대 바뀜(⑥-d ① 7dc0e6379 · 13590) — 글자색 칸 = Design
   expect(await shown(page, '#txt-color-hex'), '줄 없음 = 글자색 칸 보임').toBe(true);
   expect(errs, errs.join('\n')).toEqual([]);
 });

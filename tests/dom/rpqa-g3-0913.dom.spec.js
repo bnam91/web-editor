@@ -108,6 +108,7 @@ test('R20 mockup 섹션 칸 폭', async ({ page }) => {
 async function slideFrame(page) {
   const errs = await open(page, 'window.addSlideBlock()', 'slide-block', 'showSlideProperties');
   if (await page.locator('.prop-kind-item[data-kind="frame"]').count()) await kindPick(page, 'frame');   // 기본 슬라이드가 이미 프레임이면 항목 없음 · ★기대 바뀜(117 RP-KIND-CONVERT-MENU-01 · 시안 22 — 종류 바꾸기 = 머리 이름 메뉴 종류 체크 항목 · 몸(바꾸기 함수) 그대로)
+  await rpTabFor(page, '.sld-cell-row');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.waitForSelector('.sld-cell-row');
   return errs;
 }

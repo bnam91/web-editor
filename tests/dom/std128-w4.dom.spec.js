@@ -6,6 +6,7 @@
  *   B1 Bridge.special   Tail 슬라이더 다섯(물결 둘 · V 셋) → layoutSlotNumberHTML(키 bridgeWave*·bridgeWidth·Depth·Arc)
  * 빨강 기대: 0fcfcf4bf = D1(×2)·I1·R1·B1(×2) 빨강 6 · 탑 261126 몫 줄임 = IAL-B 패널만(Page·Section·Row·Gap = W6) · Q1(QA 안내 <p> → title · 탑 판정) 빨강 1 더 · R2(×2)·F1(위험 칸 GO 현빈 02:01 · 저장 무변) 빨강 3 더. */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 async function scene(page, body) {
@@ -66,6 +67,7 @@ test('R1 Radial.special Center — 크기·가로 밀기 = 슬롯 숫자(슬라�
 for (const shape of ['round', 'v']) {
   test(`B1 Bridge.special Tail ${shape} — 수 칸 = 슬롯 숫자(슬라이더 0) · 치면 키`, async ({ page }) => {
     const errs = await blockScene(page, 'window.addBridgeBlock()', 'bridge-block', 'showBridgeProperties');
+    await rpTabFor(page, '#brg-shape');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
     if (shape === 'round') { await page.selectOption('#brg-shape', 'round'); }
     const ids = shape === 'round' ? ['brg-wa-number', 'brg-wn-number'] : ['brg-w-number', 'brg-d-number', 'brg-a-number'];
     await expect(page.locator('#' + ids[0])).toBeAttached();
@@ -106,7 +108,7 @@ test('F1 InfoCard.fill 색 셋 — 이름 영어 Accent/Text/Sub · solid colorF
   const errs = await blockScene(page, 'window.addInfoCardBlock()', 'infocard-block', 'showInfoCardProperties');
   const r = await page.evaluate(() => ['ifc-accent', 'ifc-text', 'ifc-sub'].map((p) => { const c = document.getElementById(p + '-color');
     return [c?.closest('.prop-row')?.querySelector('.prop-label')?.textContent.trim() ?? null, c?.closest('.prop-section[data-sec]')?.dataset.sec || null]; }));
-  expect(r, '★이름 영어 · ★기대 바뀜(A11 · 판정서) Selection Colors 절(R-2 «Fill 아래» → 지디 261129)').toEqual([['강조', 'selection'], ['글자', 'selection'], ['보조', 'selection']]);   // ★기대 바뀜(rpqa g4#40 · 탑 261202 «보이는 라벨 글만 한글» · id·키 무변)
+  expect(r, '★이름 영어 · ★기대 바뀜(A11 · 판정서) Selection Colors 절(R-2 «Fill 아래» → 지디 261129)').toEqual([['강조', 'special'], ['글자', 'special'], ['보조', 'special']]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 키 selection → special(infocard-a11 과 같은 뜻) ·   // ★기대 바뀜(rpqa g4#40 · 탑 261202 «보이는 라벨 글만 한글» · id·키 무변)
   expect(await page.evaluate(() => [...document.querySelectorAll('#panel-right [data-part="fill"]')].filter((f) => f.querySelector('#ifc-accent-color, #ifc-text-color, #ifc-sub-color')).length), '★부위 색 셋은 fillSectionHTML 밖(그라데이션 길 0) · ★기대 바뀜(A11 · 판정서) Fill 겹은 카드 배경(bg)만').toBe(0);
   await page.evaluate(() => { const h = document.getElementById('ifc-text-hex'); h.value = '112233'; h.dispatchEvent(new Event('input', { bubbles: true })); h.dispatchEvent(new Event('change', { bubbles: true })); h.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
   expect(await page.evaluate(() => [...document.querySelectorAll('#canvas .infocard-block')].pop().dataset.textColor), '★키 textColor 그대로').toMatch(/^#112233$/i);

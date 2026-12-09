@@ -4,6 +4,7 @@
  * ⛔이 자가 안 재는 것: 실앱(Electron) 창 · 다른 패널의 거절 · 원문 ⬜ 의 update*Block 전수 · ⌘Z 를 두 번 눌렀을 때. 재기 전 부름 = bootApp·evaluate·마우스·키보드(스크린샷 0).
  */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 async function setup(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -12,6 +13,7 @@ async function setup(page) {
     await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec); window.addTableBlock(); window.__t = sec.querySelector('.table-block'); });
   // 0.9.14 표 3단계부터 «골라진 표의 칸 클릭 = 그 칸 고르기(칸 패널)» → 표 고르기 클릭은 칸 밖 위 여백(표 블럭 padding 8px) · 옛 자리 = 표 한가운데(칸)
   await page.locator(`#${await page.evaluate(() => window.__t.id)}`).click({ position: { x: 40, y: 3 } });   // 위 여백(칸 밖) · 클릭 때 다시 잼(안정 대기 = Playwright actionability)
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 병합 칸 = Content(Component 탭)
   await expect(page.locator('#tbl-merge-headers')).toBeVisible();
   await page.evaluate(() => window.clearHistory?.());
 }

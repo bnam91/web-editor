@@ -29,6 +29,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/fix5-t417-x.dom.spec.js --workers=1 --retries=0
  */
 const { test, expect } = require('@playwright/test');
+const { rpTab } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 const PIE_ITEMS = [{ label: '가', value: 40 }, { label: '나', value: 35 }, { label: '다', value: 25 }];
@@ -68,6 +69,7 @@ const phLead = async (page) => { const p = await phOf(page); return { name: pars
 const phOf = (page) => page.evaluate(() => ({ name: document.getElementById('grb-pie-name-fs').placeholder, rank: document.getElementById('grb-pie-rank-fs').placeholder }));
 /** 진짜 키보드 — 칸을 고르고 전부 지운 뒤(Backspace) 글자를 치고 확정 키. */
 async function typeIn(page, part, text, commitKey = 'Enter') {
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 원형 이름/순위 글자 칸 = Special Pie(Component 탭)
   await page.click(`#grb-pie-${part}-fs`);
   await page.keyboard.press('Meta+a');
   await page.keyboard.press('Backspace');

@@ -5,6 +5,7 @@
  * 양성대조: d1f642ff 나무 안 → R1 R2 R3 빨강. 변형(park 를 끈 임시 커밋) → R2 R3 빨강 · R1 초록.
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/graph-label-reveal.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
@@ -77,6 +78,7 @@ test('R3 ★편집 중 «카테고리 색상» HEX 칸 실클릭 → 값: 칸이
   await page.keyboard.press('Meta+a'); await page.keyboard.type('색편집');
   await page.evaluate(() => { document.getElementById('grb-xlabel-hex').__mark = 'h'; });
   /* ★기대 바뀜(표준 Appearance/Layout C1 · 현빈 261124) — 패널 길어짐 = 새 Appearance·Layout 줄 · 동작 무변 → 좌표 클릭 전에 사람처럼 굴려 칸을 화면 안으로 */
+  await rpTabFor(page, '#grb-xlabel-hex');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-xlabel-hex').scrollIntoViewIfNeeded();
   const h = await stableEl(page, `document.getElementById('grb-xlabel-hex')`);
   await clickAt(page, h.x, h.y, { sel: '#grb-xlabel-hex' }, { label: '카테고리 색 HEX' });

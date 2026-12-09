@@ -66,16 +66,17 @@ test('D4 [음성] 옛 알파 0 도형 = «켬·0%» · 내보내기 color 바이
 /* F2-1 — 단색 블럭 묶음(프레임·모달·인너카드·브릿지) · 없음 = 그 블럭 색 키 'transparent'(도형 (ㄱ)과 같은 결 · 각 블럭 색 검사가 이미 받는 값) · 옛 id 그대로
  * D5 − = 키 transparent · 패널 «칠 없음» + 머리 ＋ · ⌘Z 한 칸 = 옛 색 · ＋ = 지난 색 · D6 새 프레임 = 칠 켬(#EFEFEF · 실측 — block-factory 의 bg transparent 는 텍스트 프레임만) · 저장 bg transparent = 칠 없음 · 알파 0 rgba 프레임 = 켬·0%
  * 양성대조: _patches/fill-f2-1-CTL.patch(프레임 어댑터 none 이 bg 를 안 씀) ⇒ D5 frame 빨강 */
+/* ★기대 바뀜(0d3262457 f6 켬 · 13590) — ⑥ 복합(modal · innercard · bridge · banner02 · radial · coupon · 심플카드 글 영역 배경)의 Fill = 표준 꼴(fillSectionHTML std: _f6 · 눈·접기 토글 · −(#p-remove)는 id 만 남고 안 보임) · 옛 «− 누름» 기대는 비 ⑥ 에만 남김 → ⑥ 는 K.std(stdOff) 길. 근거 = prop-modal/innercard/bridge/banner02/radial/coupon/simple-card 의 fillSectionHTML({ std: … }) · 13540 ① 규칙(frame·asset 과 같은 길) · MISSING-⑥ «fill-remove ×6» 판정 문서는 이 checkout 에 없어 코드로 근거함 */
 const F2 = {
   frame:     { make: 'window.addFrameBlock()', sel: '.frame-block:not([data-text-frame])', show: 'showFrameProperties', p: 'ss-fill', hex: 'ss-bg-hex', key: 'bg', seed: '#ff0000', std: true },
-  modal:     { make: 'window.addModalBlock()', sel: '.modal-block', show: 'showModalProperties', p: 'mdl-fill', hex: 'mdl-bg-hex', key: 'bg', seed: '#ff0000' },
-  innercard: { make: 'window.addInnerCardBlock()', sel: '.innercard-block', show: 'showInnerCardProperties', p: 'icd-fill', hex: 'icd-bg-hex', key: 'bg', seed: '#ff0000' },
-  bridge:    { make: 'window.addBridgeBlock()', sel: '.bridge-block', show: 'showBridgeProperties', p: 'brg-fill', hex: 'brg-hex', key: 'bridgeColor', seed: '#ff0000' },
+  modal:     { make: 'window.addModalBlock()', sel: '.modal-block', show: 'showModalProperties', p: 'mdl-fill', hex: 'mdl-bg-hex', key: 'bg', seed: '#ff0000', std: true },
+  innercard: { make: 'window.addInnerCardBlock()', sel: '.innercard-block', show: 'showInnerCardProperties', p: 'icd-fill', hex: 'icd-bg-hex', key: 'bg', seed: '#ff0000', std: true },
+  bridge:    { make: 'window.addBridgeBlock()', sel: '.bridge-block', show: 'showBridgeProperties', p: 'brg-fill', hex: 'brg-hex', key: 'bridgeColor', seed: '#ff0000', std: true },
 };
 async function scene2(page, K, seed) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
-  const id = await page.evaluate(async ([make, sel, show, key, seed]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await eval(make); const b = sec.querySelector(sel); b.id = b.id || 'f2B'; if (seed) { b.dataset[key] = seed; if (key === 'bg' && b.classList.contains('frame-block')) { b.style.backgroundColor = seed; } window.renderModalBlock?.(b); window.renderInnerCardBlock?.(b); } window.selectBlock?.(b.id); window[show](b); window.clearHistory?.(); return b.id; }, [K.make, K.sel, K.show, K.key, seed]);
+  const id = await page.evaluate(async ([make, sel, show, key, seed]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await eval(make); const b = sec.querySelector(sel); b.id = b.id || 'f2B'; if (seed) { b.dataset[key] = seed; if (key === 'bg' && b.classList.contains('frame-block')) { b.style.backgroundColor = seed; } window.renderModalBlock?.(b); window.renderInnerCardBlock?.(b); if (b.classList.contains('bridge-block')) window.renderBridgeBlock?.(b); }   /* ★다시 그리기 덧(f3 탐침 · ⑥ D5 bridge — 씨앗 뒤 안 그리면 path = 옛 색 · renderBridgeBlock 은 종류 안 가림 = bridge 만 · 단언 그대로) */ window.selectBlock?.(b.id); window[show](b); window.clearHistory?.(); return b.id; }, [K.make, K.sel, K.show, K.key, seed]);
   await page.waitForSelector('#panel-right .prop-section[data-sec="fill"] [data-part="fill"]', { state: 'attached' });
   return { errs, id };
 }
@@ -100,7 +101,7 @@ async function secPngRed(page, context, secId, native) {
 async function stdOff(page, context, id, K, seed) {
   const T = `#${K.p}-toggle`, E = `#${K.p}-eye`;   // ★기대 바뀜(현빈 13540 ① · c8b): 머리 토글 = 접기/펴기만 · 잠시 숨김 = 눈(엔드슬롯 · pos 790532bb3 보임) → 아래 숨김/보임 누름 = E · T 는 «접어도 칠 그대로» 한 칸만
   const vis = () => page.evaluate(async (id) => { await Promise.all(document.getAnimations().map((an) => an.finished.catch(() => {}))); const b = document.getElementById(id);
-    return [b, ...b.querySelectorAll('*')].some((e) => { const cs = getComputedStyle(e); return /rgb\(255, 0, 0\)/.test(cs.backgroundColor) || /rgb\(255, 0, 0\)/.test(cs.backgroundImage); }); }, id);
+    return [b, ...b.querySelectorAll('*')].some((e) => { const cs = getComputedStyle(e); return /rgb\(255, 0, 0\)/.test(cs.backgroundColor) || /rgb\(255, 0, 0\)/.test(cs.backgroundImage) || (e instanceof SVGElement && /rgb\(255, 0, 0\)/.test(cs.fill) && parseFloat(cs.fillOpacity) > 0); }); }, id);   /* ★보임 판정 덧(⑥ D5 bridge · F6-2b 숨김 = svg fill-opacity:0 · path fill 색 그대로 — 안 보이는 칠은 칠 아님 · 단언 그대로) */   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 쿠폰 몸 색 = svg path fill(CSS 배경 아님) · 칠 «보임» 판정에 svg fill 도 셈(숨김 판정은 더 엄하지 않고 같다: 숨기면 fill 이 빠짐)
   const k = async () => [await vis(), ...(await page.evaluate(([id, key, E]) => { const b = document.getElementById(id); return [b?.getAttribute('data-fill-hidden') ?? null, b?.dataset[key] ?? null, document.querySelector(E)?.getAttribute('aria-pressed') ?? null]; }, [id, K.key, E]))];
   const reopenPanel = () => page.evaluate(([id, show]) => { window.deselectAll(); const b = document.getElementById(id); window.selectBlock(id); window[show](b); }, [id, K.show]);
   const secId = await page.evaluate((id) => document.getElementById(id).closest('.section-block').id, id);
@@ -174,7 +175,7 @@ test('D6 새 프레임 = 칠 켬 · 저장 bg transparent = 칠 없음 · 알파
 const F22 = {
   asset:    { make: 'window.addAssetBlock()', sel: '.asset-block', show: 'showAssetProperties', p: 'asset-fill', hex: 'asset-bg-hex', key: 'bgColor', none: 'transparent', std: true },
   canvas:   { make: "window.addCanvasBlock({ layers: [{ type: 'image', src: '', x: 0, y: 0, w: 300, h: 200 }] })", sel: '.canvas-block', show: 'showCanvasProperties', p: 'cvb-fill', hex: 'cvb-bg-hex', key: 'bg', none: 'transparent' },
-  banner02: { make: 'window.addBanner02Block()', sel: '.banner02-block', show: 'showBanner02Properties', p: 'bn2-fill', hex: 'bn2-bg-hex', key: 'bg', none: 'transparent' },
+  banner02: { make: 'window.addBanner02Block()', sel: '.banner02-block', show: 'showBanner02Properties', p: 'bn2-fill', hex: 'bn2-bg-hex', key: 'bg', none: 'transparent' , std: true },
 };
 for (const [kind, K] of Object.entries(F22)) {
   test(K.std ? `D7 ${kind} — 머리 토글 끔 = 칠 안 보임 · 값 그대로 · ⌘Z 한 칸 · 켬 = 같은 값 · 끔 저장 → 다시 열기 → PNG 칠 0` : `D7 ${kind} — − = ${K.none === null ? `${K.key} 키 지움` : `${K.key} transparent`} · ⌘Z 한 칸 · ＋ = 지난 색 · 옛 id`, async ({ page, context }) => {
@@ -222,18 +223,20 @@ test('D8 새 에셋(키 없음) = 옛 그대로 켬·A0A0A0 · 체커 줄 = 슬�
  * D9 − = 그 «없음» · «칠 없음» + 머리 ＋ · ⌘Z 한 칸 = 옛 색 · ＋ = 지난 색 · D10 새 radial·zoom = «칠 없음»(옛 기본값 그대로) · 옛 «배경 지우기» 단추·체크패턴 라디오 없음
  * 양성대조: _patches/fill-f2-3-CTL.patch(zoom 어댑터 none 이 fill 을 안 씀) ⇒ D9 zoom 빨강 */
 const F23 = {
-  radial: { make: 'window.addRadialBlock()', sel: '.radial-block', show: 'showRadialProperties', p: 'rdl-fill', hex: 'rdl-bg-hex', key: 'bg', none: '', fresh: '' },
+  radial: { make: 'window.addRadialBlock()', sel: '.radial-block', show: 'showRadialProperties', p: 'rdl-fill', hex: 'rdl-bg-hex', key: 'bg', none: '', fresh: '' , std: true },
   zoom:   { make: 'window.addZoomBlock()', sel: '.zoom-block', show: 'showZoomProperties', p: 'zm-fillstd', hex: 'zm-fill-hex', key: 'fill', none: 'checker', fresh: 'checker' },
 };
 const mk23 = (page, K, seed) => page.evaluate(async ([make, sel, show, key, seed]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await eval(make); const b = [...sec.querySelectorAll(sel)].pop(); b.id = b.id || 'f23B'; if (seed) { b.dataset[key] = seed; if (b.classList.contains('radial-block')) window.renderRadialBlock(b); else window.renderZoomBlock(b); } window.selectBlock?.(b.id); window[show](b); window.clearHistory?.(); return b.id; }, [K.make, K.sel, K.show, K.key, seed]);
 for (const [kind, K] of Object.entries(F23)) {
-  test(`D9 ${kind} — − = ${K.key} ${JSON.stringify(K.none)} · ⌘Z 한 칸 · ＋ = 지난 색 · 옛 id`, async ({ page }) => {
+  test(K.std ? `D9 ${kind} — 눈(13540 ①) = 칠 안 보임 · 값 그대로 · ⌘Z 한 칸 · 켬 = 같은 값 · 끔 저장 → 다시 열기 → PNG 칠 0` : `D9 ${kind} — − = ${K.key} ${JSON.stringify(K.none)} · ⌘Z 한 칸 · ＋ = 지난 색 · 옛 id`, async ({ page, context }) => {
+    if (K.std) test.setTimeout(180000);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — ⑥ radial = 표준 Fill
     await page.setViewportSize({ width: 1500, height: 1100 });
     const errs = await bootApp(page);
     const id = await mk23(page, K, '#ff0000');
     await page.waitForSelector('#panel-right .prop-section[data-sec="fill"] [data-part="fill"]', { state: 'attached' });
     const s0 = await st2(page, id, K);
     expect([s0.layers, s0.add, s0.hex], '[전제] 칠 있음 · 옛 색 칸 id(HEX) 그대로').toEqual([1, false, 'FF0000']);
+    if (K.std) { await stdOff(page, context, id, K, '#ff0000'); expect(errs, errs.join(' | ')).toEqual([]); return; }   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 표준 꼴 = 눈 길(stdOff)
     await page.click(`#${K.p}-remove`); await raf(page);
     const s1 = await st2(page, id, K);
     expect([s1.v, s1.layers, s1.add], '★− = 그 블럭 «없음» · «칠 없음» · 머리 ＋').toEqual([K.none, 0, true]);
@@ -324,7 +327,7 @@ test('D13 텍스트 Fill = 표준 겹 줄 · 옛 id · 눈·− 막힘 · 글자
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
-/* F4 나머지 — 글자 그라데이션 이름칸(Linear/Radial · 읽기 전용 · 단색 복귀 = HEX) · 태그 배경 = Fill 슬롯(tag-bg · id 무변) · − 막힘 까닭 = 사실(지디 (가))
+/* F4 나머지 — 글자 그라데이션 이름칸(Linear/Radial · 읽기 전용 · 단색 복귀 = HEX) · 태그·말풍선 배경 = Component(13590 · 8910 Tag/Bubble · 지디 261209 · 옛: Fill 슬롯 tag-bg) · − 막힘 까닭 = 사실(지디 (가))
  * D14 텍스트 그라데이션(goya-cp:gradient) → 이름칸 «Linear»(패널 다시 열어도) · 라벨 = tag-bg 슬롯 안 label-bg-* · − 까닭 «지금은 못 지워요»
  * 양성대조: _patches/fill-f4b-CTL.patch(_syncGradUi 이름칸 줄 뺌) ⇒ D14 빨강 */
 test('D14 글자 그라데이션 이름칸 · 태그 배경 슬롯 · − 까닭', async ({ page }) => {
@@ -342,8 +345,18 @@ test('D14 글자 그라데이션 이름칸 · 태그 배경 슬롯 · − 까닭
   expect(g2, '★패널 다시 열어도 «Linear»').toEqual(['Linear', 'linear']);
   const lid = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addTextBlock('label'); const b = [...sec.querySelectorAll('.text-block')].pop(); window.selectBlock?.(b.id); window.showTextProperties?.(b); return b.id; });
   await page.waitForSelector('#label-bg-color', { state: 'attached' });
-  const slot = await page.evaluate(() => ['label-bg-color', 'label-bg-hex', 'label-bg-none'].every((i) => !!document.querySelector('#panel-right .prop-section[data-sec="fill"] .ui-fill-slot[data-slot="below"][data-slot-kind="tag-bg"] #' + i)));
-  expect(slot, '★태그 배경 = Fill 슬롯(tag-bg) 안 · 옛 id 셋 그대로').toBe(true);
+  /* ★기대 바뀜 — 태그·말풍선 배경 = Component(13590 · 8910 Tag/Bubble · 지디 261209) · ⑥-d 7dc0e6379: 06 = Type 끝 data-own=kind · 11 = Bubble 절 끝 data-own=special:Bubble · Fill 엔 없음 · id 그대로 · 값 바꾸면 캔버스 배경 바뀜 */
+  const where = (ids, box) => page.evaluate(([ids, box]) => ids.map((i) => { const e = document.getElementById(i); return [e?.closest('.prop-section[data-sec]')?.dataset.sec ?? null, !!e?.closest(box), !!e?.closest('#panel-right .prop-section[data-sec="fill"]')]; }), [ids, box]);
+  const setHex = (sel, v) => page.evaluate(([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
+  const painted = (bid, rgb) => page.evaluate(([bid, rgb]) => { const b = document.getElementById(bid); return [b, ...b.querySelectorAll('*')].some((e) => e.style.backgroundColor === rgb); }, [bid, rgb]);
+  expect(await where(['label-bg-color', 'label-bg-hex', 'label-bg-none'], '#type-section [data-own="kind"]'), '★06 태그 배경 = Component Type 끝 · Fill 엔 없음 · id 셋 그대로').toEqual([['kind', true, false], ['kind', true, false], ['kind', true, false]]);
+  await setHex('#label-bg-hex', 'ff0000');
+  expect(await painted(lid, 'rgb(255, 0, 0)'), '★06 태그 배경 hex 바꾸면 캔버스 배경 바뀜').toBe(true);
+  const bid = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addSpeechBubbleBlock('left'); const b = [...sec.querySelectorAll('.text-block')].pop(); window.selectBlock?.(b.id); window.showTextProperties?.(b); return b.id; });
+  await page.waitForSelector('#bubble-bg-color', { state: 'attached' });
+  expect(await where(['bubble-bg-color', 'bubble-bg-hex', 'bubble-bg-alpha'], '#txt-bubble-section [data-own="special:Bubble"]'), '★11 말풍선 배경 = Component Bubble 절 끝 · Fill 엔 없음 · id 셋 그대로').toEqual([['special', true, false], ['special', true, false], ['special', true, false]]);
+  await setHex('#bubble-bg-hex', '00ff00');
+  expect(await painted(bid, 'rgb(0, 255, 0)'), '★11 말풍선 배경 hex 바꾸면 캔버스 배경 바뀜').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -370,17 +383,19 @@ test('D15 그라데이션 이름칸 포커스 = HEX · 나가면 이름 · HEX �
  * D16 쿠폰·스텝 − = 키 transparent · ⌘Z 한 칸 · ＋ = 지난 색 · 월계수 − 막힘(까닭) · 프리셋 select = 슬롯(leaf-fill-preset) 안
  * 양성대조: _patches/fill-f5-1-CTL.patch(쿠폰 어댑터 none 이 bodyCol 을 안 씀) ⇒ D16 coupon 빨강 */
 const F51 = {
-  coupon: { make: 'window.addCouponBlock()', sel: '.coupon-block', show: 'showCouponProperties', p: 'cpn-fill', hex: 'cpn-body-hex', key: 'bodyCol', none: 'transparent', pre: {} },
-  step:   { make: 'window.addStepBlock()', sel: '.step-block', show: 'showStepProperties', p: 'stb-fill', hex: 'stb-card-bg-hex', key: 'stepCardBg', none: 'transparent', pre: { stepStyle: 'card' } },
+  coupon: { make: 'window.addCouponBlock()', sel: '.coupon-block', show: 'showCouponProperties', p: 'cpn-fill', hex: 'cpn-body-hex', key: 'bodyCol', none: 'transparent', pre: {}, std: true, render: 'renderCouponBlock' },
+  step:   { make: 'window.addStepBlock()', sel: '.step-block', show: 'showStepProperties', p: 'stb-fill', hex: 'stb-card-bg-hex', key: 'stepCardBg', none: 'transparent', pre: { stepStyle: 'card' }, std: true, render: 'renderStepBlock' },
 };
 for (const [kind, K] of Object.entries(F51)) {
-  test(`D16 ${kind} — − = ${K.key} transparent · ⌘Z 한 칸 · ＋ = 지난 색 · 옛 id`, async ({ page }) => {
+  test(K.std ? `D16 ${kind} — 눈(13540 ①) = 칠 안 보임 · 값 그대로 · ⌘Z 한 칸 · 켬 = 같은 값 · 끔 저장 → 다시 열기 → PNG 칠 0` : `D16 ${kind} — − = ${K.key} transparent · ⌘Z 한 칸 · ＋ = 지난 색 · 옛 id`, async ({ page, context }) => {
+    if (K.std) test.setTimeout(180000);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — ⑥ coupon = 표준 Fill
     await page.setViewportSize({ width: 1500, height: 1100 });
     const errs = await bootApp(page);
-    const id = await page.evaluate(async ([make, sel, show, key, pre]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await eval(make); const b = [...sec.querySelectorAll(sel)].pop(); b.id = b.id || 'f51B'; Object.assign(b.dataset, pre); b.dataset[key] = '#ff0000'; window.selectBlock?.(b.id); window[show](b); window.clearHistory?.(); return b.id; }, [K.make, K.sel, K.show, K.key, K.pre]);
+    const id = await page.evaluate(async ([make, sel, show, key, pre, render]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); await eval(make); const b = [...sec.querySelectorAll(sel)].pop(); b.id = b.id || 'f51B'; Object.assign(b.dataset, pre); b.dataset[key] = '#ff0000'; window[render]?.(b); window.selectBlock?.(b.id); window[show](b); window.clearHistory?.(); return b.id; }, [K.make, K.sel, K.show, K.key, K.pre, K.render]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 씨앗 뒤 다시 그리기(coupon·step · 칠이 svg/CSS 로 «그려져야» stdOff 보임 판정이 섬 · D5 bridge 와 같은 꼴 · 단언 그대로)
     await page.waitForSelector('#panel-right .prop-section[data-sec="fill"] [data-part="fill"]', { state: 'attached' });
     const s0 = await st2(page, id, K);
     expect([s0.layers, s0.add, s0.hex], '[전제] 칠 있음 · 옛 색 칸 id(HEX) 그대로').toEqual([1, false, 'FF0000']);
+    if (K.std) { await stdOff(page, context, id, K, '#ff0000'); expect(errs, errs.join(' | ')).toEqual([]); return; }   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 표준 꼴 = 눈 길(stdOff)
     await page.click(`#${K.p}-remove`); await raf(page);
     const s1 = await st2(page, id, K);
     expect([s1.v, s1.layers, s1.add], '★− = 키 transparent · «칠 없음» · 머리 ＋').toEqual([K.none, 0, true]);
@@ -469,25 +484,58 @@ test('D19 글 스티커 배경 − / ⌘Z / ＋ · 아이콘·형광펜·원 = �
 /* F5-2c — 심플카드: 글 영역 배경(일괄) = 표준 줄(옛 «투명» 단추 = −/＋ · 같은 몸 setTextBgNone = 밝은 글자 자동 어둡게 그대로) · 어둠 그라데이션 = 슬롯(card-overlay) · 라벨 배경·제목·설명·아이콘 = 부위 색
  * D20 − = textBg transparent + 흰 제목 자동 어둡게(옛 몸) · ⌘Z 한 칸 · ＋ = 지난 색 · 슬롯 card-overlay 안 cvb-grad-op-row
  * 양성대조: _patches/fill-f5-2c-CTL.patch(− 어댑터가 몸을 안 부름) ⇒ D20 빨강 */
-test('D20 심플카드 글 영역 배경 − / ⌘Z / ＋ · 옛 «투명» 몸 · 어둠 그라데이션 슬롯', async ({ page }) => {
+test('D20a 심플카드 글 영역 배경 눈(13540 ①) + D20·D20-guard 지디 ⓐ · ⌘Z · 옛 id · 어둠 그라데이션 슬롯', async ({ page, context }) => {
+  test.setTimeout(180000);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — ⑥ 심플카드 글 영역 배경 = 표준 Fill(− 안 보임 · 눈 길 = stdOff)
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
   const id = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addCanvasBlock({ cardMode: 'simple' }); const b = [...sec.querySelectorAll('.canvas-block')].pop(); b.dataset.textBg = '#ff0000'; b.dataset.titleColor = '#ffffff'; window.renderCanvas?.(b); window.selectBlock?.(b.id); window.showSimpleCardProperties(b); window.clearHistory?.(); return b.id; });
   await page.waitForSelector('#cvb-textbg-hex', { state: 'attached' });
   const pre = await page.evaluate(() => ({ slot: !!document.querySelector('.ui-fill-slot[data-slot-kind="card-overlay"] #cvb-grad-op-row'), layer: !!document.querySelector('.ui-fill-layer #cvb-textbg-hex'), hex: document.getElementById('cvb-textbg-hex')?.value }));
   expect(pre, '[전제] 겹 줄 · 옛 id · 어둠 그라데이션 = 슬롯').toEqual({ slot: true, layer: true, hex: 'FF0000' });
-  await page.click('#cvb-textbg-fill-remove'); await raf(page);
-  const s1 = await page.evaluate((id) => { const b = document.getElementById(id); return { bg: b.dataset.textBg, title: b.dataset.titleColor, add: !!document.getElementById('cvb-textbg-fill-add') }; }, id);
-  expect(s1, '★− = transparent · 흰 제목 자동 어둡게(옛 몸) · 머리 ＋').toEqual({ bg: 'transparent', title: '#222222', add: true });
-  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
-  await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.textBg ?? null, id), { message: '★⌘Z 한 칸 = 지우기 전 색' }).toBe('#ff0000');
-  await page.keyboard.press('Meta+Shift+z'); await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.textBg ?? null, id)).toBe('transparent');
-  await page.evaluate((id) => { const b = document.getElementById(id); window.selectBlock?.(id); window.showSimpleCardProperties(b); }, id);
-  await page.click('#cvb-textbg-fill-add'); await raf(page);
-  const s3 = await page.evaluate((id) => { const b = document.getElementById(id); return { bg: b.dataset.textBg, title: b.dataset.titleColor }; }, id);
-  expect(s3, '★＋ = 지난 색 · 제목 색 되돌림(옛 몸)').toEqual({ bg: '#ff0000', title: '#ffffff' });
+  await stdOff(page, context, id, { p: 'cvb-textbg-fill', key: 'textBg', show: 'showSimpleCardProperties' }, '#ff0000');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 옛 «− → transparent · 제목 자동 어둡게 · ＋ → 지난 색» 몸은 옛 기대(비 ⑥ 없음) — 표준 꼴은 눈(값 그대로 · ⌘Z 한 칸 · 저장 왕복 · PNG 칠 0)
+  await d20Steps(page, errs);   // D20 · D20-guard(지디 ⓐ) — 같은 앱 부트
   expect(errs, errs.join(' | ')).toEqual([]);
 });
+
+/* D20 지디 ⓐ(원 뜻) — 심플카드: 표준 Fill 눈(− 는 숨음) = 글 영역 투명 + 밝은 제목 자동 어둡게 · 눈 다시 = 앞 색 · 제목 색 되돌림 · ⌘Z 한 칸씩 · 저장 → 다시 열기 유지
+ * 앱 = 808095933(prop-simple-card hide 어댑터 darkenLightText·restoreText) · 양성대조 = a988fe110(그 길 없음) ⇒ 이 시험 빨강 */
+const d20Card = (page) => page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addCanvasBlock({ cardMode: 'simple' }); const b = [...sec.querySelectorAll('.canvas-block')].pop(); b.dataset.textBg = '#ff0000'; b.dataset.titleColor = '#ffffff'; window.renderCanvas?.(b); window.selectBlock?.(b.id); window.showSimpleCardProperties(b); window.clearHistory?.(); return b.id; });
+async function d20Steps(page, errs) {   // 같은 부트에서 D20a 뒤에 돈다(bootApp 걸쇠 ≤33) — D20 · D20-guard 단언 그대로
+  const id = await d20Card(page);
+  await page.waitForSelector('#cvb-textbg-fill-eye', { state: 'attached' });
+  const k = () => page.evaluate(async (id) => { await Promise.all(document.getAnimations().map((an) => an.finished.catch(() => {}))); const b = document.getElementById(id);
+    const t = b.querySelector('.cvb-card-title'); return { red: [b, ...b.querySelectorAll('*')].some((e) => /rgb\(255, 0, 0\)/.test(getComputedStyle(e).backgroundColor) || /rgb\(255, 0, 0\)/.test(getComputedStyle(e).backgroundImage)),
+      title: t ? getComputedStyle(t).color : null, key: b.dataset.titleColor ?? null, hid: b.getAttribute('data-fill-hidden'), len: window.getHistoryTip().len, pos: window.getHistoryTip().pos }; }, id);
+  const reopenPanel = () => page.evaluate((id) => { window.deselectAll(); const b = document.getElementById(id); window.selectBlock(id); window.showSimpleCardProperties(b); }, id);
+  const s0 = await k();
+  expect([s0.red, s0.title, s0.hid], '[전제] 켬 = 빨강 칠 보임 · 흰 제목').toEqual([true, 'rgb(255, 255, 255)', null]);
+  await page.click('#cvb-textbg-fill-eye');
+  await expect.poll(async () => { const s = await k(); return [s.red, s.hid, s.title, s.key]; }, { message: '★눈 = 칠 투명(computed) · 제목 자동 어두움 #222' }).toEqual([false, '1', 'rgb(34, 34, 34)', '#222222']);
+  const s1 = await k();
+  expect(s1.pos, '★눈 한 번 = 이력 +1').toBe(s0.pos + 1);
+  await reopenPanel(); await page.click('#cvb-textbg-fill-eye');
+  await expect.poll(async () => { const s = await k(); return [s.red, s.hid, s.title, s.key]; }, { message: '★눈 다시 = 앞 색(빨강 그대로) · 제목 흰색 되돌림' }).toEqual([true, null, 'rgb(255, 255, 255)', '#ffffff']);
+  expect((await k()).pos, '★눈 두 번째 = 이력 +1 더').toBe(s0.pos + 2);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+  await expect.poll(async () => { const s = await k(); return [s.red, s.title, s.pos]; }, { message: '★⌘Z 한 칸 = 숨김 + 어두운 제목 상태' }).toEqual([false, 'rgb(34, 34, 34)', s0.pos + 1]);
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => { const s = await k(); return [s.red, s.title, s.pos]; }, { message: '★⌘Z 또 한 칸 = 처음(빨강 · 흰 제목)' }).toEqual([true, 'rgb(255, 255, 255)', s0.pos]);
+  await page.keyboard.press('Meta+Shift+z'); await reopenPanel(); await page.waitForSelector('#cvb-textbg-fill-eye', { state: 'attached' });
+  await expect.poll(async () => (await k()).title, { message: '다시 하기 = 숨김 상태' }).toBe('rgb(34, 34, 34)');
+  await page.evaluate(() => { const d = JSON.parse(window.serializeProject()); document.getElementById('canvas').innerHTML = ''; window.applyProjectData(d); window.clearHistory?.(); });
+  await expect.poll(async () => { const s = await k(); return [s.red, s.hid, s.title]; }, { message: '★저장 → 다시 열기 = 투명 · 어두운 제목 유지' }).toEqual([false, '1', 'rgb(34, 34, 34)']);
+  /* D20-guard(같은 부트) — ⑥ 다른 블럭(인포카드): 표준 눈 = 칠 숨김만 · 제목·글자 색 키 손 0 */
+  await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((x) => x.remove());
+    await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec); await window.addInfoCardBlock(); window.__b = sec.querySelector('.infocard-block'); window.selectBlock(window.__b.id); document.activeElement?.blur?.();
+    window.__b.dataset.bg = '#ff0000'; window.showInfoCardProperties(window.__b); });
+  await page.waitForSelector('#ifc-fill-eye', { state: 'attached' });
+  const colors = () => page.evaluate(() => JSON.stringify(Object.entries(window.__b.dataset).filter(([n]) => /color|bg$/i.test(n) && n !== 'bg').sort()));
+  const before = await colors();
+  await page.click('#ifc-fill-eye');
+  await expect.poll(() => page.evaluate(() => window.__b.getAttribute('data-fill-hidden')), { message: '★D20-guard 눈 = 숨김 키 1' }).toBe('1');
+  expect(await colors(), '★D20-guard 글자·부위 색 키 그대로').toBe(before);
+  expect(await page.evaluate(() => window.__b.dataset.bg), '★D20-guard 칠 값 그대로').toBe('#ff0000');
+}
 
 /* F5-3(현빈 «표준 줄 없이 부위 색만» · 구분선 = Special «Line» · Stroke 2-2 이사와 같게)
  * D21 구분선 — Fill 절 없음 · 색 칸(dvd-* 옛 id) = Special «Line» 첫 줄 · 색 바꾸면 lineColor 그대로 씀
@@ -519,7 +567,7 @@ test('D22-ifc infocard-block — Fill = 표준 겹(빈 = ＋) · 부위 색 = Se
   const errs = await bootBlk(page, 'addInfoCardBlock', 'infocard-block');
   const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
     return { fill: !!f, std: !!f?.querySelector('[data-part="fill"]'), add: !!document.getElementById('ifc-fill-add'), part: document.getElementById('ifc-accent-hex')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null }; });
-  expect(ui, '★기대 바뀜(A11 · 판정서)').toEqual({ fill: true, std: true, add: true, part: 'selection' });
+  expect(ui, '★기대 바뀜(A11 · 판정서)').toEqual({ fill: true, std: true, add: true, part: 'special' });   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — f6 켬: 부위 색 셋 = sec(_f6 ? 'special' : 'selection') · 절 이름 «Selection Colors» 그대로 · 키만 special(infocard-a11 과 같은 뜻)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 for (const [add, cls, part] of [['addComparisonBlock', 'comparison-block', 'cmp-c0HdBg-hex']]) {
@@ -528,7 +576,7 @@ for (const [add, cls, part] of [['addComparisonBlock', 'comparison-block', 'cmp-
     const ui = await page.evaluate((part) => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
       return { fill: !!f, std: !!f?.querySelector('[data-part="fill"]'), add: !!f?.querySelector('[id$="-fill-add"]') || !!f?.closest('.prop-section')?.querySelector('.prop-section-header [id$="-fill-add"]'), part: !!f?.contains(document.getElementById(part)) }; }, part);
     /* ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 비교표 칼럼 색 = Component special «Column Colors»(손짠 Fill 사본 걷음 · comp2 ac7fb0178) → 블럭 패널 Fill 절 0 · 부위 색 칸 옛 id 그대로 special */
-    expect(ui, '★Fill 절 0 · 표준 부품 0 · ＋ 0').toEqual({ fill: false, std: false, add: false, part: false });
+    expect(ui, '★f6: Fill 절 = 표준 부품 흐림 통째(dimAllWhy) · ＋ 0 · 부위 색 칸은 Fill 밖(special Column Colors)').toEqual({ fill: true, std: true, add: false, part: false });   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — prop-comparison sec('fill', cellFill || (_f6 ? fillSectionHTML({ std: true, dimAllWhy }) : ''))
     expect(await page.evaluate((part) => { const e = document.getElementById(part); const s = e?.closest('.prop-section[data-sec]'); return [s?.dataset.sec ?? null, (s?.querySelector('.prop-sec-title-text, .prop-section-title')?.textContent || '').trim()]; }, part), '★부위 색 칸 옛 id = special «Column Colors»').toEqual(['special', 'Column Colors']);
     expect(errs, errs.join(' | ')).toEqual([]);
   });

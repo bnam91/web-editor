@@ -17,6 +17,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js color-hex-round2
  */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -138,6 +139,7 @@ async function boot(page) {
 
 /** 칸에 «사람처럼» 친다 — maxlength 가 실제로 자르는지까지 그대로 겪는다. */
 async function typeInto(page, id, text) {
+  await rpTabFor(page, `#${id}`);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 칸이 Component 절이면 그 탭 · 아니면 Design
   await page.locator(`#${id}`).click();
   await page.locator(`#${id}`).fill('');
   await page.locator(`#${id}`).type(text, { delay: 5 });

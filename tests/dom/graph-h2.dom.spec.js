@@ -9,6 +9,7 @@
  * 양성대조: d1f642ff 나무 안 → P1 빨강(막대 위 격자선 = 빨강) · P2 P3 초록 (predict: $S/e1/predict.md).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/graph-h2.dom.spec.js */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp, waitStableRect } = require('./_root-harness.js');
 const { clickAt } = require('./_click-at.js');
 
@@ -31,6 +32,7 @@ async function setup(page) {
   return { errs, id };
 }
 async function toggle(page, inputId) {
+  await rpTabFor(page, `#${inputId}`);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 격자선·축 토글 = Component 칸이면 그 탭
   await page.evaluate((i) => document.getElementById(i).closest('.ui-check').scrollIntoView({ block: 'center' }), inputId);
   const r = await waitStableRect(page, `label.ui-check:has(#${inputId})`);
   await clickAt(page, r.cx, r.cy, { sel: '.ui-check' }, { label: inputId });

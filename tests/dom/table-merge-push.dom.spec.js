@@ -6,6 +6,7 @@
  * 유닛 짝: tests/unit/table-merge-push.test.mjs(규칙·가짜 DOM). 이 자 = 진짜 앱 길(피커 클릭 → _tblResizeTo → 렌더·토스트·이력).
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js tests/dom/table-merge-push.dom.spec.js --workers=1 */
 const { test, expect } = require('@playwright/test');
+const { rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 
 async function setup(page, opts) {
@@ -22,7 +23,7 @@ async function setup(page, opts) {
   await expect(page.locator('#tbl-grid-picker')).toHaveCount(1);
   return errs;
 }
-const pick = (page, c, r) => page.locator(`#tbl-grid-picker .grid-picker-cell[data-r="${r}"][data-c="${c}"]`).click();
+const pick = async (page, c, r) => { await rpTabFor(page, '#tbl-grid-picker'); await page.locator(`#tbl-grid-picker .grid-picker-cell[data-r="${r}"][data-c="${c}"]`).click(); };   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 격자 고르개 = Content(Component 탭)
 const head = (page) => page.evaluate(() => [...document.getElementById(window.__b.id).querySelectorAll('.tb-table thead th')].map((th) => [th.textContent.trim(), Number(th.getAttribute('colspan') || 1)]));
 const key = (page) => page.evaluate(() => document.getElementById(window.__b.id).dataset.mergedHeaderCols ?? null);   // ⌘Z 복원은 블럭 DOM 을 갈아 끼운다 — 잡아 둔 노드 말고 id 로 다시 찾는다
 const toast = (page) => page.evaluate(() => { const t = document.getElementById('editor-toast'); return t && t.classList.contains('show') ? t.textContent : null; });

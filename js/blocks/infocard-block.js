@@ -47,7 +47,7 @@ function renderInfoCardBlock(block) {
 
   const align   = block.dataset.align === 'left' ? 'left' : 'center';
   const accent  = _esc(block.dataset.accentColor || '#2d6fe8');   // 색 셋 = 저장본 값 → style 속성(따옴표·꺾쇠 이스케이프)
-  const bg      = block.dataset.bg          || '';
+  const bg      = block.dataset?.fillHidden === '1' ? '' : (block.dataset.bg || '');   // 감사 ① 숨김(키 = props/_fill-section setFillHiddenKey) — 칠만 안 함 · 값 지킴 · 대비도 숨긴 칠로 잼(innercard 꼴)
   // 테마어웨어 (2026-07-04 제니 발주): 배경 컨텍스트(자체 bg > 섹션 bg)가 다크인데 텍스트색이
   // 라이트 기본값 그대로면 라이트 팔레트로 — 다크온다크(#222 on dark, bench S04) 방지.
   // make가 기본값을 dataset에 굽기 때문에 "정확히 기본값 = 미지정"으로 취급(커스텀 색은 그대로).

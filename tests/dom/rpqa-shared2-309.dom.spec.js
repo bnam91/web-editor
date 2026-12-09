@@ -4,6 +4,7 @@
  * 실행(인텔 자물쇠): npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/rpqa-shared2-309.dom.spec.js */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
+const { rpTabFor } = require('./_comp-tab.js');   // ⑥ f6 켬(13590) — 칸마다 탭
 
 async function boot(page, pick) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -51,9 +52,10 @@ test('309 스텝 — 배지 글자·제목·설명 색 = Selection Colors · 배
   await page.waitForSelector('#stb-num-color-hex', { state: 'attached' });
   const r = await where(page, ['stb-num-color-hex', 'stb-title-color-hex', 'stb-desc-color-hex', 'stb-num-bg-hex']);
   console.log('309 step', JSON.stringify(r));
-  expect([r['stb-num-color-hex'], r['stb-title-color-hex'], r['stb-desc-color-hex']], '★글 부위 색 = Selection Colors').toEqual(Array(3).fill('selection:Selection Colors'));
+  expect([r['stb-num-color-hex'], r['stb-title-color-hex'], r['stb-desc-color-hex']], '★글 부위 색 = Selection Colors').toEqual(Array(3).fill('special:Step'));   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — f6: 스텝 부위 색 = Component special «Step»(prop-step)
   expect((r['stb-num-bg-hex'] || '').split(':')[0], '[지킴] 배지 배경 = Fill').toBe('fill');
   const before = await page.evaluate(() => ({ ...document.getElementById('stB').dataset }));
+  await rpTabFor(page, '#stb-title-color-hex');   // ★기대 바뀜(⑥ f6 켬 · 13590 · p6x 새 빨강) — 칸 = 다른 탭 · 누르기 전 그 탭
   await page.fill('#stb-title-color-hex', '456789'); await page.press('#stb-title-color-hex', 'Enter');
   await expect.poll(() => page.evaluate(() => JSON.stringify(document.getElementById('stB').dataset).toLowerCase())).toContain('456789');
   const after = await page.evaluate(() => ({ ...document.getElementById('stB').dataset }));

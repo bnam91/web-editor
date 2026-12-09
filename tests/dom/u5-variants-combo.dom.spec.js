@@ -12,6 +12,7 @@
  *   ⑤ prop-coupon.js 의 cpn-slot-weight 배선을 지우면 V-K2 빨강.
  *   ⑥ prop-step.js 패딩 배선(setL)을 지우면 V-S2 빨강. */
 const { test, expect } = require('@playwright/test');
+const { rpTab, rpTabFor } = require('./_comp-tab.js');
 const { bootApp } = require('./_root-harness.js');
 const { loadSectionSpec, readPanel, judgePanel } = require('./_panel-sections.js');
 const SPEC = loadSectionSpec();
@@ -86,6 +87,7 @@ test.describe('radial', () => {
       const errs = await scene(page);
       const id = await add(page, 'radial-block', 'addRadialBlock');
       await open(page, 'showRadialProperties', id);
+      if (typeof btn !== 'string') await rpTabFor(page, btn[0]);   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 변형 드롭다운 = Kind(Component 탭)
       expect(typeof btn === 'string' ? await click(page, btn) : (await page.selectOption(btn[0], btn[1])).length === 1, `[전제] ${btn}`).toBe(true);
       expect((await ds(page, id))[want[0]]).toBe(want[1]);
       for (const idx of [undefined, 0]) {
@@ -147,6 +149,7 @@ test('V-S1/S2 step — 세로: 간격 → dataset.gap · 가로: 왼쪽 패딩 �
   await open(page, 'showStepProperties', id);
   expect(await put(page, '#stb-gap-number', '40', ['change'])).toBe(true);
   expect((await ds(page, id)).gap).toBe('40');
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   expect((await page.selectOption('#stb-orient', 'horizontal')).length).toBe(1);   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
   expect((await ds(page, id)).stepOrient).toBe('horizontal');
   await open(page, 'showStepProperties', id);
@@ -175,6 +178,7 @@ test('V-I1/I2 infocard — countup: 숫자 크기 → dataset.numSize · price: 
   await open(page, 'showInfoCardProperties', id);
   expect(await put(page, '#ifc-typo-size-number', '120', ['change']), '[전제] countup 숫자 크기 칸').toBe(true);   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   expect((await ds(page, id)).numSize).toBe('120');
+  await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   expect((await page.selectOption('#ifc-variant', 'price')).length).toBe(1);   // ★기대 바뀜(115 RP-VARIANT-DROPDOWN-01 · d31e28f77 — 변형 단추 묶음 → 라벨+드롭다운 · 키 무변)
   await expect(page.locator('#panel-right #ifc-typo-size-number'), 'price 갈래엔 숫자 크기 없음').toHaveCount(0);   // ★기대 바뀜(표준 Typography · 탑 워커 261125)
   expect(await put(page, '.ifc-field[data-key="label"]', 'u5가격', ['change'])).toBe(true);
