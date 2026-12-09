@@ -1,10 +1,9 @@
 /* frame-inner-valign-stack-6-1.dom.spec.js — ① 빨강 6-1(미카사 c6e841b92 · f1 켬 · 대성 261209) · 시험 = 샤샤 · 고칠 손 = ①
- *   재현: 28S = 프레임 Free(#ss-to-free-btn 진짜 클릭) → 안에 Body 글 둘 → Stack(#ss-to-stack-btn 진짜 클릭) → Position «안의 블럭 기준» 세로 «아래» 진짜 클릭
- *        = 안 블럭 둘이 같은 y 로 겹침(하나만 보임) · ⌘Z = 되돌아감 · 가로 가운데 ✅ (스샷 아이맥 ~/goditor-mikasa-1119/shots-1f/6-1-inner-b.png)
- *   V-t/V-m/V-b  세로 위·가운데·아래 각각: 자식 둘 겹침 0(둘 다 보임) · 사이 = 누르기 전 사이(gap) 그대로 · 묶음이 프레임 안쪽 위/가운데/아래에 붙음 · ⌘Z 한 번 = 누르기 전 자리
- *   V-hist ◑  Free→Stack 전환 = 이력 한 칸(⌘Z 한 번 = Free 로 돌아감)
+ *   ★정정(대성 261209 · 미카사): 겹침 빨강 거둠 — 전환 이력 0 탓에 앞 ⌘Z 가 Free(absolute)로 되돌린 판을 잰 것 · 남는 결함 = Free→Stack 전환 이력 0
+ *   차림(미카사 꼴): 28S = 프레임 Free(#ss-to-free-btn 진짜 클릭) → 안에 Body 글 둘 → 폭 860 · 높이 520 진짜 입력(#ss-width-num·#ss-height-num · 이력 두 칸) → Stack(#ss-to-stack-btn 진짜 클릭)
+ *   V-hist 빨강 본 칸  ⌘Z 한 번 = Free 로(전환만 되돌림 · 높이 520 그대로 · 자식 둘 그대로) · ⌘Z 두 번째 = 그 앞 편집(높이 520 전 값)
+ *   V-t/V-m/V-b [지킴]  세로 위·가운데·아래 각각: 자식 둘 겹침 0(둘 다 보임) · 사이 = 누르기 전 사이(gap) 그대로 · 묶음이 프레임 안쪽 위/가운데/아래에 붙음 · ⌘Z 한 번 = 누르기 전 자리
  *   «안쪽» = 프레임 rect − 테두리 − 패딩(computed) · 묶음 = 첫 자식 top ~ 끝 자식 bottom · 허용 1px
- *   ⚠ 프레임 높이가 묶음보다 넉넉하지 않으면(여유 < 40px) 높이 칸(#ss-height-num)에 진짜 입력 500 — 정렬이 눈에 보일 자리 만들기(차림)
  * ⛔고정 대기 0 · 공유 하네스 손 0 · 인텔 = 문법만(판 = 인텔 줄 · 넓은 판 뒤) */
 const { test, expect } = require('@playwright/test');
 const { bootApp, openPos } = require('./_root-harness.js');
@@ -17,6 +16,7 @@ async function clickSel(page, sel) {   // 진짜 마우스 · 누를 점 임자 
   expect(await page.evaluate(({ sel, x, y }) => { const e = document.querySelector(sel), h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h)); }, { sel, x, y }), `[전제] ${sel} 누를 점 임자`).toBe(true);
   await page.mouse.click(x, y); await frames2(page);
 }
+async function typeNum(page, sel, v) { await clickSel(page, sel); await page.keyboard.press('Meta+a'); await page.keyboard.type(String(v)); await page.keyboard.press('Enter'); await frames2(page); await page.evaluate(() => document.activeElement?.blur?.()); await frames2(page); }
 async function undo(page) { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await frames2(page); }
 const panelOf = (page, id) => page.evaluate((id) => { const f = document.getElementById(id); window.deselectAll(); f.classList.add('selected'); window._activeFrame = f; window.showFrameProperties(f); }, id);
 
@@ -51,8 +51,11 @@ async function scene(page, { toStack = true } = {}) {
   expect(kids.length, '[전제] 안 Body 둘').toBe(2);
   await panelOf(page, id); await frames2(page);
   await page.evaluate(() => { window.clearHistory?.(); window.pushHistory?.(); });
+  const pre = await page.evaluate((id) => { const f = document.getElementById(id); return { w: f.dataset.width ?? null, h: f.dataset.height ?? null }; }, id);
+  await typeNum(page, '#panel-right #ss-width-num', 860); await typeNum(page, '#panel-right #ss-height-num', 520);
+  expect(await page.evaluate((id) => { const f = document.getElementById(id); return { w: f.dataset.width, h: f.dataset.height, free: f.dataset.freeLayout }; }, id), '[전제] 미카사 꼴 폭 860 · 높이 520 · Free').toEqual({ w: '860', h: '520', free: 'true' });
   if (toStack) { await clickSel(page, '#panel-right #ss-to-stack-btn'); expect(await page.evaluate((id) => document.getElementById(id).dataset.freeLayout ?? null, id), '[전제] Stack').not.toBe('true'); await panelOf(page, id); await frames2(page); }
-  return { errs, id, kids };
+  return { errs, id, kids, pre };
 }
 /* 프레임 안쪽 + 자식 rect(뷰포트 px · 줌 100) */
 const geo = (page, id, kids) => page.evaluate(({ id, kids }) => {
@@ -65,15 +68,10 @@ const geo = (page, id, kids) => page.evaluate(({ id, kids }) => {
 const r1 = (v) => Math.round(v);
 
 for (const [k, name] of [['t', '위'], ['m', '세로 가운데'], ['b', '아래']]) {
-  test(`V-${k} 28S(Free→Stack · 안 Body 둘) Position 안의 블럭 기준 세로 «${name}» = 겹침 0 · 사이 그대로 · 묶음 ${name} 붙음 · ⌘Z 한 번 = 전 자리`, async ({ page }) => {
+  test(`V-${k} [지킴] 28S(Free→Stack · 안 Body 둘) Position 안의 블럭 기준 세로 «${name}» = 겹침 0 · 사이 그대로 · 묶음 ${name} 붙음 · ⌘Z 한 번 = 전 자리`, async ({ page }) => {
     const s = await scene(page);
     await openPos(page); await frames2(page);
-    let g0 = await geo(page, s.id, s.kids);
-    if (g0.inner.bottom - g0.inner.top - (g0.ks[1].bottom - g0.ks[0].top) < 40) {   // 정렬 보일 자리(차림)
-      await clickSel(page, '#panel-right #ss-height-num'); await page.keyboard.press('Meta+a'); await page.keyboard.type('500'); await page.keyboard.press('Enter'); await frames2(page);
-      await page.evaluate(() => document.activeElement?.blur?.()); await openPos(page); await frames2(page);
-      g0 = await geo(page, s.id, s.kids);
-    }
+    const g0 = await geo(page, s.id, s.kids);
     const gap0 = g0.ks[1].top - g0.ks[0].bottom;
     expect({ apart: gap0 >= -0.5, room: g0.inner.bottom - g0.inner.top - (g0.ks[1].bottom - g0.ks[0].top) >= 40 }, '[전제] 누르기 전 = 겹침 0 · 여유 40+').toEqual({ apart: true, room: true });
     await clickSel(page, `#panel-right .prop-section[data-sec="position"] [data-float-align-row="inner"] [data-float-align="${k}"]`);
@@ -88,9 +86,13 @@ for (const [k, name] of [['t', '위'], ['m', '세로 가운데'], ['b', '아래'
   });
 }
 
-test('V-hist ◑ Free→Stack 진짜 전환 = 이력 한 칸 · ⌘Z 한 번 = Free', async ({ page }) => {
+test('V-hist 28S(미카사 꼴) Free→Stack 진짜 전환 = 이력 한 칸 · ⌘Z 한 번 = Free(높이 520 · 자식 둘 그대로) · ⌘Z 두 번째 = 그 앞 편집(높이 전 값)', async ({ page }) => {
   const s = await scene(page);
+  const look = () => page.evaluate(({ id, kids }) => { const f = document.getElementById(id); return { free: f?.dataset.freeLayout ?? null, h: f?.dataset.height ?? null, kids: kids.filter((k) => f?.contains(document.getElementById(k))).length }; }, { id: s.id, kids: s.kids });
   await undo(page);
-  expect(await page.evaluate((id) => document.getElementById(id)?.dataset.freeLayout ?? null, s.id), 'V-hist ⌘Z = Free 로 돌아감').toBe('true');
+  const u1 = await look();
+  await undo(page);
+  const u2 = await look();
+  expect({ u1, u2 }, 'V-hist ⌘Z 한 번 = 전환만 · 두 번째 = 높이 520 전').toEqual({ u1: { free: 'true', h: '520', kids: 2 }, u2: { free: 'true', h: s.pre.h, kids: 2 } });
   expect(s.errs).toEqual([]);
 });
