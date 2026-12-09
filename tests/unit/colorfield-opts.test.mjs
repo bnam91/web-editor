@@ -71,3 +71,28 @@ test('C9 손짠 swatch 0 — 그 8칸 id 로 된 <input type="color" 직접 0(�
   assert.ok(!hand(code('props/prop-text-template.js'), 'label-bg-color'));
   assert.ok(!hand(code('props/prop-section.js'), 'sec-txt-${t}'));
 });
+
+/* S0 대성 ⑧ · 지디 13249 — mixed:true(여럿 고름 값 다름 = Mixed). 기본 끔 = 바이트 0(M0 글자 = 바닥 top/0914-S0-freeze2 산출) */
+const M0_BASE = "\n    <div class=\"prop-color-field\">\n      <div class=\"prop-color-swatch\" style=\"background:#336699\">\n        <input type=\"color\" id=\"m-color\" value=\"#336699\">\n      </div>\n      <input type=\"text\" class=\"prop-color-hex\" id=\"m-hex\" value=\"336699\" maxlength=\"7\" aria-label=\"Color\" placeholder=\"x\">\n      <label class=\"prop-color-alpha\" title=\"Opacity\">\n        <input type=\"text\" class=\"prop-color-alpha-input\" id=\"m-alpha\" value=\"40\" aria-label=\"Opacity\">\n        <span class=\"prop-color-alpha-suffix\">%</span>\n      </label>\n    </div>\n  ";
+test('M0 mixed 안 줌·false = 바닥 산출 글자 그대로', () => {
+  const o = { idPrefix: 'm', hex: '#336699', alpha: 40, placeholder: 'x' };
+  assert.equal(cf(o), M0_BASE);
+  assert.equal(cf({ ...o, mixed: false }), M0_BASE);
+  assert.deepEqual(DEFAULT_CASES.map((c) => cf({ ...c, mixed: false })), DEFAULT_CASES.map(cf));
+});
+
+test('M1 mixed:true — 칸 data-mixed="1" · HEX 빈 값 + placeholder Mixed · 스와치 인라인 색 없음', () => {
+  const s = cf({ idPrefix: 'm', hex: '#336699', placeholder: 'x', mixed: true });
+  assert.match(s, /<div class="prop-color-field" data-mixed="1">/);
+  assert.match(s, /id="m-hex" value="" maxlength="7"/);
+  assert.match(s, /placeholder="Mixed"/);
+  assert.ok(!s.includes('placeholder="x"'));
+  assert.match(s, /<div class="prop-color-swatch">\s*<input type="color" id="m-color" value="#336699">/);
+});
+
+test('M2 배선 — 섞임 중 blur 는 빈 칸 지킴(getCurrent null) · 칠하면 data-mixed 걷힘 · 빗금 css 는 data-mixed 칸에만', () => {
+  const js = code('props/color-picker.js');
+  assert.match(js, /getCurrent: \(\) => \(swatch\.parentElement\?\.dataset\.mixed === '1' \? null :/);
+  assert.match(js, /const apply = \(\) => \{[^}]*swatch\.parentElement\?\.removeAttribute\('data-mixed'\)/);
+  assert.match(readSrc(HERE, '../../css', 'color-picker.css'), /\.prop-color-field\[data-mixed="1"\] > \.prop-color-swatch \{ background: repeating-linear-gradient/);
+});
