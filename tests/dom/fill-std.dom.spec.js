@@ -293,7 +293,8 @@ test('D12 옛 종류 select → 이름칸·시드 따라옴 · − 막힘(까닭
   const r = await page.evaluate(() => ({ name: document.getElementById('grad-fill-hex')?.value, seed: JSON.parse(document.getElementById('grad-fill-color')?.dataset.cpGradient || '{}').type, rm: document.getElementById('grad-fill-remove')?.getAttribute('aria-disabled'), why: document.getElementById('grad-fill-remove')?.title || '' }));
   expect([r.name, r.seed], '★종류 select = Radial → 이름칸·탭 시드 Radial').toEqual(['Radial', 'radial']);
   expect([r.rm, /지울 수 없/.test(r.why)], '★− 막힘 + 까닭').toEqual(['true', true]);
-  await page.click('#grad-fill-remove', { force: true });
+  await expect(page.locator('#grad-fill-remove'), '★표준 꼴 = − 안 보임(13540 ① · css:1528)').toBeHidden();   // ★기대 바뀜 현빈 13540 ①(통합 줄 · 수지 5c2860436): 옛 force 누름 = «not visible»
+  await page.locator('#grad-fill-remove').dispatchEvent('click');   // ★13540 ① − 숨김 · 배선(막힘 그대로) 잼 — 옛 page.click({ force })
   expect(await page.evaluate((id) => !!document.getElementById(id)?.dataset.gradStops || !!document.getElementById(id)?.dataset.gradStart, id), '★막힌 − = 칠 그대로').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
