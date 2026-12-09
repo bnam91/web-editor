@@ -268,9 +268,18 @@ function _convertFreeLayoutToStack(ss) {
     window.showToast?.('나란히 놓인 자식이 있으면 stack 으로 바꿀 수 없습니다. 위아래로 옮긴 뒤 다시 눌러 주세요.');   // 네이티브 alert 은 렌더러를 얼리고 CDP 도 막는다
     return false;
   }
-  if (a.rows.length === 0) {
-    window.showToast?.('빈 프레임은 stack 으로 바꿀 수 없습니다. 자식을 넣은 뒤 다시 눌러 주세요.');   // 네이티브 alert 은 렌더러를 얼린다(FRAME-STACK-EMPTY-FRAME-NATIVE-ALERT-01)
-    return false;
+  if (a.rows.length === 0) {   // 지디 2-1 ⓑ — 빈 프레임도 모드 값만 바꿈(옛: 토스트로 막음) · 아래 끝 줄과 같은 꼴 · 이력 한 칸(push-after)
+    window.pushHistory?.();
+    delete ss.dataset.freeLayout;
+    delete ss.dataset.height;
+    ss.dataset.fullWidth = 'true';
+    ss.style.height = '';
+    ss.style.minHeight = '';
+    window.pushHistory?.('stack 으로 전환');
+    window.scheduleAutoSave?.();
+    window.buildLayerPanel?.();
+    window.showFrameProperties?.(ss);
+    return true;
   }
 
   window.pushHistory?.();
@@ -331,6 +340,7 @@ function _convertFreeLayoutToStack(ss) {
   orderedItems.forEach(it => window.rebirthFlowUnit?.(it.el));   // absolute 때 묶인 처리기(드롭 자리 없음·옛 좌표 끌기)를 버리고 다시 연 판과 같게 묶는다 — S3 B-5 · S6 ④⑤
   _applyStackChildWidths(ss);   // 위 다시 묶기가 다시 그리며 캔버스 등의 폭을 모델 값으로 되쓴다 ⇒ 파생 폭을 다시 놓는다(P7)
 
+  window.pushHistory?.('stack 으로 전환');   // 지디 2-1 ⓐ — 끝 표본(push-after) · 앞 표본(위 push-before)은 그대로 · Stack→Free «전/후» 짝과 같은 꼴
   window.scheduleAutoSave?.();
   window.buildLayerPanel?.();
   window.showFrameProperties?.(ss);
